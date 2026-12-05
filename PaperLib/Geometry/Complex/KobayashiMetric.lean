@@ -99,8 +99,10 @@ lemma property {D : Set V} (x : KobayashiDomain D) : x.val ∈ D := x.toSubtype.
 
 @[simp] lemma toSubtype_ofSubtype {D : Set V} (x : {x : V // x ∈ D}) :
     (ofSubtype x).toSubtype = x := rfl
+
 @[simp] lemma ofSubtype_toSubtype {D : Set V} (x : KobayashiDomain D) :
     ofSubtype x.toSubtype = x := rfl
+
 @[simp] lemma val_ofSubtype {D : Set V} (x : {x : V // x ∈ D}) :
     (ofSubtype x).val = x.1 := rfl
 
@@ -113,6 +115,7 @@ def equivSubtype (D : Set V) : KobayashiDomain D ≃ {x : V // x ∈ D} where
 
 @[simp] lemma equivSubtype_apply {D : Set V} (x : KobayashiDomain D) :
     equivSubtype D x = x.toSubtype := rfl
+
 @[simp] lemma equivSubtype_symm_apply {D : Set V} (x : {x : V // x ∈ D}) :
     (equivSubtype D).symm x = ofSubtype x := rfl
 
@@ -236,13 +239,17 @@ namespace KobayashiStep
 
 /-- Starting point $\varphi(0)$ of a Kobayashi step. -/
 def start {D : Set V} (s : KobayashiStep D) : V := s.φ 0
+
 /-- Ending point $\varphi(r)$ of a Kobayashi step. -/
 def stop {D : Set V} (s : KobayashiStep D) : V := s.φ (s.r : ℂ)
+
 /-- Hyperbolic length $\mathrm{artanh}(r)$ of a Kobayashi step. -/
 noncomputable def length {D : Set V} (s : KobayashiStep D) : ℝ := Real.artanh s.r
 
 lemma start_def {D : Set V} (s : KobayashiStep D) : s.start = s.φ 0 := rfl
+
 lemma stop_def {D : Set V} (s : KobayashiStep D) : s.stop = s.φ (s.r : ℂ) := rfl
+
 lemma length_def {D : Set V} (s : KobayashiStep D) :
     s.length = Real.artanh s.r := rfl
 
@@ -262,8 +269,10 @@ def const {D : Set V} {z : V} (hz : z ∈ D) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r 
 
 @[simp] lemma const_start {D : Set V} {z : V} (hz : z ∈ D) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (const hz hr0 hr1).start = z := rfl
+
 @[simp] lemma const_stop {D : Set V} {z : V} (hz : z ∈ D) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (const hz hr0 hr1).stop = z := rfl
+
 @[simp] lemma const_length {D : Set V} {z : V} (hz : z ∈ D) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     (const hz hr0 hr1).length = Real.artanh r := rfl
 
@@ -283,8 +292,10 @@ noncomputable def reverse {D : Set V} (s : KobayashiStep D) : KobayashiStep D wh
 
 @[simp] lemma reverse_start {D : Set V} (s : KobayashiStep D) : s.reverse.start = s.stop := by
   simp [reverse, start, stop]
+
 @[simp] lemma reverse_stop {D : Set V} (s : KobayashiStep D) : s.reverse.stop = s.start := by
   simp [reverse, start, stop]
+
 @[simp] lemma reverse_length {D : Set V} (s : KobayashiStep D) : s.reverse.length = s.length := rfl
 
 /-- Pushforward of a Kobayashi step along a holomorphic map $f : D_1 \to D_2$. -/
@@ -295,9 +306,11 @@ def map {D₁ : Set V} {D₂ : Set W} (s : KobayashiStep D₁) {f : V → W}
 @[simp] lemma map_start {D₁ : Set V} {D₂ : Set W} (s : KobayashiStep D₁) {f : V → W}
     (hf : DifferentiableOn ℂ f D₁) (hfm : Set.MapsTo f D₁ D₂) :
     (s.map hf hfm).start = f s.start := rfl
+
 @[simp] lemma map_stop {D₁ : Set V} {D₂ : Set W} (s : KobayashiStep D₁) {f : V → W}
     (hf : DifferentiableOn ℂ f D₁) (hfm : Set.MapsTo f D₁ D₂) :
     (s.map hf hfm).stop = f s.stop := rfl
+
 @[simp] lemma map_length {D₁ : Set V} {D₂ : Set W} (s : KobayashiStep D₁) {f : V → W}
     (hf : DifferentiableOn ℂ f D₁) (hfm : Set.MapsTo f D₁ D₂) :
     (s.map hf hfm).length = s.length := rfl
@@ -322,10 +335,13 @@ noncomputable def split {D : Set V} (s : KobayashiStep D) {a b : ℝ} (ha : 0 �
 
 lemma split_fst_start {D : Set V} (s : KobayashiStep D) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (s.split ha hb).1.start = s.start := rfl
+
 lemma split_fst_length {D : Set V} (s : KobayashiStep D) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (s.split ha hb).1.length = a := by simp [split, length_def, Real.artanh_tanh]
+
 lemma split_snd_length {D : Set V} (s : KobayashiStep D) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (s.split ha hb).2.length = b := by simp [split, length_def, Real.artanh_tanh]
+
 lemma split_mid {D : Set V} (s : KobayashiStep D) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     (s.split ha hb).2.start = (s.split ha hb).1.stop := by simp [split, start, stop]
 
@@ -415,6 +431,7 @@ lemma totalLength_nonneg {D : Set V} {z w : V} (c : KobayashiChain D z w) :
 def nil (D : Set V) (z : V) : KobayashiChain D z z := ⟨[], rfl⟩
 
 @[simp] lemma nil_steps (D : Set V) (z : V) : (nil D z).steps = [] := rfl
+
 @[simp] lemma nil_totalLength (D : Set V) (z : V) : (nil D z).totalLength = 0 := by
   simp [totalLength_def, nil]
 
@@ -423,6 +440,7 @@ def single {D : Set V} (s : KobayashiStep D) : KobayashiChain D s.start s.stop :
   ⟨[s], ⟨rfl, rfl⟩⟩
 
 @[simp] lemma single_steps {D : Set V} (s : KobayashiStep D) : (single s).steps = [s] := rfl
+
 @[simp] lemma single_totalLength {D : Set V} (s : KobayashiStep D) :
     (single s).totalLength = s.length := by simp [totalLength_def, single]
 
@@ -433,6 +451,7 @@ def append {D : Set V} {x y z : V} (c₁ : KobayashiChain D x y) (c₂ : Kobayas
 
 @[simp] lemma append_steps {D : Set V} {x y z : V} (c₁ : KobayashiChain D x y)
     (c₂ : KobayashiChain D y z) : (c₁.append c₂).steps = c₁.steps ++ c₂.steps := rfl
+
 @[simp] lemma append_totalLength {D : Set V} {x y z : V} (c₁ : KobayashiChain D x y)
     (c₂ : KobayashiChain D y z) :
     (c₁.append c₂).totalLength = c₁.totalLength + c₂.totalLength := by

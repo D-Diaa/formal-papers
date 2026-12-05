@@ -13,14 +13,12 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Sum
 
 /-!
-# Reduction-Based QBF Resolution Calculi (`Q-Res` through `LQU⁺-Res`)
+# Reduction-Based QBF Resolution Calculi: Syntax and Verifiers
 
-This module formalizes the hierarchy of reduction-based QBF resolution proof systems:
+This module defines the syntax, bit-string encodings, polynomial-time Boolean verifiers, and
+structural derivation lemmas for the hierarchy of reduction-based QBF resolution proof systems:
 `Q-Res` (Kleine Büning–Karpinski–Flögel 1995), `QU-Res` (Van Gelder 2012), `LD-Q-Res`
-(Balabanov–Jiang 2012), and `LQU-Res` / `LQU⁺-Res` (Balabanov–Widmer–Jiang 2014). Every calculus
-is packaged as a Cook–Reckhow `QBFProofSystem` under standard Lean axioms, together with rule-set
-p-simulations, refutational soundness and completeness, and closure under existential restrictions
-(Beame–Kautz–Sabharwal naturalness).
+(Balabanov–Jiang 2012), and `LQU-Res` / `LQU⁺-Res` (Balabanov–Widmer–Jiang 2014).
 
 ## Main definitions
 
@@ -28,25 +26,21 @@ p-simulations, refutational soundness and completeness, and closure under existe
   `PaperLib.PrenexQBF.LDStep`, `PaperLib.PrenexQBF.LDMode`: universal literal polarities
   (including merged literals `u*`), long-distance clauses, inference steps, and the five calculus
   modes.
+* `PaperLib.PrenexQBF.encUnivEntry`, `PaperLib.PrenexQBF.encLDClause`,
+  `PaperLib.PrenexQBF.encLDStep`, `PaperLib.PrenexQBF.encLDEntry`: injective bit-string encodings
+  with total polynomial-degree decoders.
 * `PaperLib.PrenexQBF.checkLDStepB`, `PaperLib.PrenexQBF.checkLDDerivB`: polynomial-time
   Boolean verifiers for reduction-based QBF resolution refutations.
-* `PaperLib.PrenexQBF.qRes`, `PaperLib.PrenexQBF.quRes`,
-  `PaperLib.PrenexQBF.ldQRes`, `PaperLib.PrenexQBF.lquRes`,
-  `PaperLib.PrenexQBF.lquPlusRes`: Cook–Reckhow QBF proof systems.
+* `PaperLib.PrenexQBF.IsLDDeriv`: validity predicate for a step list of `Φ`.
 
 ## Main results
 
-* `PaperLib.PrenexQBF.sound_checkLDDerivB`: refutational soundness of all five calculi.
-* `PaperLib.PrenexQBF.complete_checkLDDerivB`: refutational completeness (via `Q-Res`).
-* `PaperLib.PrenexQBF.psimulates_quRes_qRes`,
-  `PaperLib.PrenexQBF.psimulates_ldQRes_qRes`,
-  `PaperLib.PrenexQBF.psimulates_lquRes_quRes`,
-  `PaperLib.PrenexQBF.psimulates_lquRes_ldQRes`,
-  `PaperLib.PrenexQBF.psimulates_lquPlusRes_lquRes`: canonical p-simulation hierarchy.
-* `PaperLib.PrenexQBF.isNatural_qRes`, `PaperLib.PrenexQBF.isNatural_quRes`,
-  `PaperLib.PrenexQBF.isNatural_ldQRes`, `PaperLib.PrenexQBF.isNatural_lquRes`,
-  `PaperLib.PrenexQBF.isNatural_lquPlusRes`: all five calculi are closed under existential
-  restrictions and hence natural.
+* `PaperLib.PrenexQBF.computableInPolyTime_checkLDDerivB`: `checkLDDerivB mode` is computable in
+  polynomial time for every `mode : LDMode`.
+* `PaperLib.PrenexQBF.IsLDDeriv.reduce_to_empty`: any valid derivation containing a clause with no
+  existential literals can be extended by universal reduction steps to derive `LDClause.empty`.
+* `PaperLib.PrenexQBF.checkLDDerivB_mono`: monotonicity of valid derivations with respect to the
+  three feature flags (`allowsUnivPivot`, `allowsExistMerge`, `allowsUnivMerge`) of `LDMode`.
 
 ## References
 

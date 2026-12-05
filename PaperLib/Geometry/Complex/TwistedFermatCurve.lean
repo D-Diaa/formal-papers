@@ -45,7 +45,9 @@ private def vec3 (x y z : ℂ) : EuclideanSpace ℂ (Fin 3) :=
   WithLp.toLp 2 ![x, y, z]
 
 private lemma vec3_apply_zero (x y z : ℂ) : vec3 x y z 0 = x := rfl
+
 private lemma vec3_apply_one (x y z : ℂ) : vec3 x y z 1 = y := rfl
+
 private lemma vec3_apply_two (x y z : ℂ) : vec3 x y z 2 = z := rfl
 
 private lemma vec3_ext {u v : EuclideanSpace ℂ (Fin 3)}

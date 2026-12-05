@@ -69,8 +69,10 @@ def fromUnits : List DyckWord → DyckWord
   | u :: t => u.nest + fromUnits t
 
 @[simp] theorem fromUnits_nil : fromUnits [] = 0 := rfl
+
 @[simp] theorem fromUnits_cons (u : DyckWord) (t : List DyckWord) :
     fromUnits (u :: t) = u.nest + fromUnits t := rfl
+
 @[simp] theorem fromUnits_append (L₁ L₂ : List DyckWord) :
     fromUnits (L₁ ++ L₂) = fromUnits L₁ + fromUnits L₂ := by
   induction L₁ with | nil => simp | cons u t ih => simp [ih, add_assoc]
@@ -114,14 +116,19 @@ def equivUnits : DyckWord ≃ List DyckWord where
   right_inv := by exact toUnits_fromUnits
 
 @[simp] theorem equivUnits_symm_apply (L : List DyckWord) : equivUnits.symm L = fromUnits L := rfl
+
 @[simp] theorem fromUnits_equivUnits (d : DyckWord) : fromUnits (equivUnits d) = d :=
   equivUnits.symm_apply_apply d
+
 @[simp] theorem equivUnits_fromUnits (L : List DyckWord) : equivUnits (fromUnits L) = L :=
   equivUnits.apply_symm_apply L
+
 @[simp] theorem equivUnits_zero : equivUnits (0 : DyckWord) = [] := by
   rw [← fromUnits_nil, equivUnits_fromUnits]
+
 @[simp] theorem equivUnits_add (p q : DyckWord) :
     equivUnits (p + q) = equivUnits p ++ equivUnits q := by apply equivUnits.symm.injective; simp
+
 @[simp] theorem equivUnits_nest (u : DyckWord) : equivUnits u.nest = [u] := by
   rw [← add_zero u.nest, ← fromUnits_nil, ← fromUnits_cons, equivUnits_fromUnits]
 
@@ -132,6 +139,7 @@ theorem semilength_fromUnits (L : List DyckWord) :
 
 /-- A Dyck word is *primitive* if it has a single unit (`(equivUnits d).length = 1`). -/
 def IsPrimitive (d : DyckWord) : Prop := (equivUnits d).length = 1
+
 theorem isPrimitive_def (d : DyckWord) : d.IsPrimitive ↔ (equivUnits d).length = 1 := Iff.rfl
 
 /-- A Dyck word is primitive if and only if it is of the form `u.nest`. -/
@@ -146,11 +154,14 @@ theorem isPrimitive_iff_exists_nest (d : DyckWord) :
 /-- A Dyck word has a *short unit* if `0` appears among its primitive units (equivalently, `UD`
 appears at ground level). -/
 def HasShortUnit (d : DyckWord) : Prop := (0 : DyckWord) ∈ equivUnits d
+
 theorem hasShortUnit_def (d : DyckWord) : d.HasShortUnit ↔ (0 : DyckWord) ∈ equivUnits d := Iff.rfl
 
 @[simp] theorem not_hasShortUnit_zero : ¬ (0 : DyckWord).HasShortUnit := by simp [HasShortUnit]
+
 @[simp] theorem hasShortUnit_add_iff (p q : DyckWord) :
     (p + q).HasShortUnit ↔ p.HasShortUnit ∨ q.HasShortUnit := by simp [HasShortUnit]
+
 @[simp] theorem hasShortUnit_nest_iff (u : DyckWord) : u.nest.HasShortUnit ↔ u = 0 := by
   simp [HasShortUnit, eq_comm]
 
@@ -306,9 +317,12 @@ def dyckUnitWeight (L : List DyckWord) : ℕ := (L.map fun u : DyckWord ↦ u.se
 
 @[simp] private lemma semilength_fromUnits_eq (L : List DyckWord) :
     (fromUnits L).semilength = dyckUnitWeight L := semilength_fromUnits L
+
 @[simp] private lemma dyckUnitWeight_nil : dyckUnitWeight [] = 0 := rfl
+
 @[simp] private lemma dyckUnitWeight_cons (u : DyckWord) (L : List DyckWord) :
     dyckUnitWeight (u :: L) = (u.semilength + 1) + dyckUnitWeight L := rfl
+
 @[simp] private lemma dyckUnitWeight_append (L₁ L₂ : List DyckWord) :
     dyckUnitWeight (L₁ ++ L₂) = dyckUnitWeight L₁ + dyckUnitWeight L₂ := by simp [dyckUnitWeight]
 
@@ -580,22 +594,26 @@ theorem exists_noShortDyck_three_witnesses :
   ⟨(0 : DyckWord).nest.nest.nest, ((0 : DyckWord).nest + (0 : DyckWord).nest).nest,
     (0 : DyckWord).nest + (0 : DyckWord).nest.nest, by decide, by simp, by decide, by simp,
     by decide, by decide, by simp⟩
+
 /-- Concrete witnesses for special peaks and special valleys. -/
 theorem exists_specialPeak_and_specialValley_witnesses :
     ∃ dPeak dNoPeak dVal dNoVal : DyckWord, dPeak.HasSpecialPeak ∧
       ¬dNoPeak.HasSpecialPeak ∧ dVal.HasSpecialValley ∧ ¬dNoVal.HasSpecialValley :=
   ⟨(0 : DyckWord).nest.nest, (0 : DyckWord).nest, ((0 : DyckWord).nest + (0 : DyckWord).nest).nest,
     (0 : DyckWord).nest, by simp, by simp, ⟨2, by decide⟩, by decide⟩
+
 private lemma dyckReturnCount_one_right (m : ℕ) : dyckReturnCount (m + 1) 1 = catalan m := by
   rw [dyckReturnCount_succ_succ]; simp_rw [dyckReturnCount_zero_right]
   refine (Finset.sum_eq_single (0, m) (fun ⟨a, b⟩ hab hne ↦ ?_) (fun h ↦ by simp at h)).trans
     (by simp)
   rw [Finset.mem_antidiagonal] at hab
   simp [show a ≠ 0 from fun h0 ↦ hne (by ext <;> simp [h0]; omega)]
+
 /-- Exact count `dyckReturnCount 3 2 = 2` of Dyck words of semilength `3` with `2` returns. -/
 theorem dyckReturnCount_three_two : dyckReturnCount 3 2 = 2 := by
   rw [dyckReturnCount_succ_succ, show Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} by decide]
   simp [dyckReturnCount_zero_succ 0, dyckReturnCount_one_right 0, dyckReturnCount_one_right 1]
+
 /-- Concrete witnesses exhibiting the two distinct Dyck words of semilength `3` with `2` returns. -/
 theorem exists_dyckReturn_three_two_witnesses : ∃ d₁ d₂ : DyckWord, d₁.semilength = 3 ∧
     (equivUnits d₁).length = 2 ∧ d₂.semilength = 3 ∧ (equivUnits d₂).length = 2 ∧ d₁ ≠ d₂ :=

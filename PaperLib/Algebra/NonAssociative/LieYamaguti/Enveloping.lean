@@ -275,19 +275,28 @@ variable {R : Type u} {E : Type v} [CommRing R] [AddCommGroup E] [Module R E]
   Prod.ext hhol hvec
 
 @[simp] theorem mk_hol (ξ : envelopingHolonomy R E) (v : E) : (mk ξ v).hol = ξ := rfl
+
 @[simp] theorem mk_vec (ξ : envelopingHolonomy R E) (v : E) : (mk ξ v).vec = v := rfl
+
 @[simp] theorem mk_hol_vec (X : EnvelopingLie R E) : mk X.hol X.vec = X := rfl
 
 instance instAddCommGroup : AddCommGroup (EnvelopingLie R E) :=
   inferInstanceAs (AddCommGroup (envelopingHolonomy R E × E))
 
 @[simp] theorem zero_hol : (0 : EnvelopingLie R E).hol = 0 := rfl
+
 @[simp] theorem zero_vec : (0 : EnvelopingLie R E).vec = 0 := rfl
+
 @[simp] theorem add_hol (X Y : EnvelopingLie R E) : (X + Y).hol = X.hol + Y.hol := rfl
+
 @[simp] theorem add_vec (X Y : EnvelopingLie R E) : (X + Y).vec = X.vec + Y.vec := rfl
+
 @[simp] theorem neg_hol (X : EnvelopingLie R E) : (-X).hol = -X.hol := rfl
+
 @[simp] theorem neg_vec (X : EnvelopingLie R E) : (-X).vec = -X.vec := rfl
+
 @[simp] theorem sub_hol (X Y : EnvelopingLie R E) : (X - Y).hol = X.hol - Y.hol := rfl
+
 @[simp] theorem sub_vec (X Y : EnvelopingLie R E) : (X - Y).vec = X.vec - Y.vec := rfl
 end Operations
 end EnvelopingLie
@@ -558,6 +567,7 @@ instance instLieAlgebraEnvelopingLie : LieAlgebra R (EnvelopingLie R E) where
 
 @[simp] theorem EnvelopingLie.smul_hol (c : R) (X : EnvelopingLie R E) :
     (c • X).hol = c • X.hol := rfl
+
 @[simp] theorem EnvelopingLie.smul_vec (c : R) (X : EnvelopingLie R E) :
     (c • X).vec = c • X.vec := rfl
 

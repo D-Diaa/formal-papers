@@ -43,14 +43,17 @@ open scoped NNReal ENNReal Topology
 section ZeroOccupation
 
 private abbrev ll (f : ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ := Function.leftLim f s
+
 private abbrev stMeas (d : ℝ≥0 → ℝ) (hm : Monotone d) (hc : IsCadlag d) : Measure ℝ≥0 :=
   (stieltjesOfCadlagMono d hm hc).measure
 
 private lemma nnvIic (t : ℝ≥0) :
     nnvolume.restrict (Iic t) = nnvolume.restrict (Set.Ioc 0 t) := by
   rw [← Set.Icc_bot, ← restrict_Ioc_eq_restrict_Icc]; rfl
+
 private lemma intIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     ∫ s in Iic t, f s ∂nnvolume = ∫ s in Set.Ioc 0 t, f s ∂nnvolume := by rw [nnvIic]
+
 private lemma intOnIic {f : ℝ≥0 → ℝ} (t : ℝ≥0) :
     IntegrableOn f (Iic t) nnvolume ↔ IntegrableOn f (Set.Ioc 0 t) nnvolume := by
   simp only [IntegrableOn, nnvIic]
@@ -73,20 +76,28 @@ private lemma llLe {d : ℝ≥0 → ℝ} (hd : Monotone d) {s : ℝ≥0} (hs : 0
   let : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩; hd.leftLim_le le_rfl
 
 private def tentBump (u : ℝ) : ℝ := max 0 (1 - |u|)
+
 private lemma tentBump_nonneg (u : ℝ) : 0 ≤ tentBump u := le_max_left _ _
+
 private lemma tentBump_le_one (u : ℝ) : tentBump u ≤ 1 :=
   max_le zero_le_one (by linarith [abs_nonneg u])
+
 private lemma tentBump_zero : tentBump 0 = 1 := by simp [tentBump]
+
 private lemma tentBump_of_one_le {u : ℝ} (hu : 1 ≤ |u|) : tentBump u = 0 :=
   max_eq_left (by linarith)
+
 private lemma continuous_tentBump : Continuous tentBump :=
   continuous_const.max (continuous_const.sub continuous_abs)
 
 private def tentInt1 (u : ℝ) : ℝ := ∫ t in (0 : ℝ)..u, tentBump t
+
 private lemma hasDerivAt_tentInt1 (u : ℝ) : HasDerivAt tentInt1 (tentBump u) u :=
   (continuous_tentBump.integral_hasStrictDerivAt 0 u).hasDerivAt
+
 private lemma continuous_tentInt1 : Continuous tentInt1 :=
   continuous_iff_continuousAt.mpr fun u ↦ (hasDerivAt_tentInt1 u).continuousAt
+
 private lemma abs_tentInt1_le_one (u : ℝ) : |tentInt1 u| ≤ 1 := by
   have hint (a b : ℝ) : IntervalIntegrable tentBump volume a b :=
     continuous_tentBump.intervalIntegrable a b
@@ -123,8 +134,10 @@ private lemma abs_tentInt1_le_one (u : ℝ) : |tentInt1 u| ≤ 1 := by
       rw [h0, zero_add]; exact (hb_le1 (-1) 0 (by norm_num)).trans (by norm_num)
 
 private def tentInt2 (u : ℝ) : ℝ := ∫ t in (0 : ℝ)..u, tentInt1 t
+
 private lemma hasDerivAt_tentInt2 (u : ℝ) : HasDerivAt tentInt2 (tentInt1 u) u :=
   (continuous_tentInt1.integral_hasStrictDerivAt 0 u).hasDerivAt
+
 private lemma contDiff_two_tentInt2 : ContDiff ℝ 2 tentInt2 := by
   rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiff_succ_iff_deriv]
   refine ⟨fun u ↦ (hasDerivAt_tentInt2 u).differentiableAt, ?_, ?_⟩
@@ -134,6 +147,7 @@ private lemma contDiff_two_tentInt2 : ContDiff ℝ 2 tentInt2 := by
     exact ⟨fun u ↦ (hasDerivAt_tentInt1 u).differentiableAt, by simp, by
       rw [show deriv tentInt1 = tentBump from funext fun u ↦ (hasDerivAt_tentInt1 u).deriv]
       exact continuous_tentBump⟩
+
 private lemma abs_tentInt2_le (u : ℝ) : |tentInt2 u| ≤ |u| := by
   dsimp only [tentInt2]; rw [← Real.norm_eq_abs]
   exact (intervalIntegral.norm_integral_le_of_norm_le_const (C := 1) fun t _ ↦ by
@@ -141,6 +155,7 @@ private lemma abs_tentInt2_le (u : ℝ) : |tentInt2 u| ≤ |u| := by
 
 private def zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (1 / ((n : ℝ) + 1)) ^ 2 * tentInt2 ((x - a) * ((n : ℝ) + 1))
+
 private lemma hasDerivAt_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     HasDerivAt (zeroOccFn a n) ((1 / ((n : ℝ) + 1)) * tentInt1 ((x - a) * ((n : ℝ) + 1))) x := by
   have h1 : HasDerivAt (fun y ↦ (y - a) * ((n : ℝ) + 1)) ((n : ℝ) + 1) x := by
@@ -149,14 +164,17 @@ private lemma hasDerivAt_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     ((1 / ((n : ℝ) + 1)) ^ 2)
   refine h2.congr_deriv ?_; have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [hn]
+
 private lemma deriv_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     deriv (zeroOccFn a n) x = (1 / ((n : ℝ) + 1)) * tentInt1 ((x - a) * ((n : ℝ) + 1)) :=
   (hasDerivAt_zeroOccFn a n x).deriv
+
 private lemma continuous_deriv_zeroOccFn (a : ℝ) (n : ℕ) : Continuous (deriv (zeroOccFn a n)) := by
   rw [show deriv (zeroOccFn a n) = fun y ↦
       (1 / ((n : ℝ) + 1)) * tentInt1 ((y - a) * ((n : ℝ) + 1)) from funext (deriv_zeroOccFn a n)]
   exact continuous_const.mul
     (continuous_tentInt1.comp ((continuous_id.sub continuous_const).mul continuous_const))
+
 private lemma hasDerivAt_deriv_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     HasDerivAt (deriv (zeroOccFn a n)) (tentBump ((x - a) * ((n : ℝ) + 1))) x := by
   rw [show deriv (zeroOccFn a n) = fun y ↦
@@ -168,12 +186,15 @@ private lemma hasDerivAt_deriv_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     (1 / ((n : ℝ) + 1))
   refine h2.congr_deriv ?_; have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [hn]
+
 private lemma deriv_deriv_zeroOccFn (a : ℝ) (n : ℕ) (x : ℝ) :
     deriv (deriv (zeroOccFn a n)) x = tentBump ((x - a) * ((n : ℝ) + 1)) :=
   (hasDerivAt_deriv_zeroOccFn a n x).deriv
+
 private lemma contDiff_two_zeroOccFn (a : ℝ) (n : ℕ) : ContDiff ℝ 2 (zeroOccFn a n) :=
   contDiff_const.mul (contDiff_two_tentInt2.comp
     ((contDiff_id.sub contDiff_const).mul contDiff_const))
+
 private lemma abs_zeroOccFn_le (a : ℝ) (n : ℕ) (x : ℝ) :
     |zeroOccFn a n x| ≤ (1 / ((n : ℝ) + 1)) * |x - a| := by
   dsimp only [zeroOccFn]
@@ -182,10 +203,12 @@ private lemma abs_zeroOccFn_le (a : ℝ) (n : ℕ) (x : ℝ) :
   rw [abs_mul, abs_of_pos (show (0 : ℝ) < (n : ℝ) + 1 by positivity)]
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [hn]
+
 private lemma abs_deriv_zeroOccFn_le (a : ℝ) (n : ℕ) (x : ℝ) :
     |deriv (zeroOccFn a n) x| ≤ 1 / ((n : ℝ) + 1) := by
   rw [deriv_zeroOccFn, abs_mul, abs_of_nonneg (by positivity)]
   simpa using mul_le_mul_of_nonneg_left (abs_tentInt1_le_one _) (by positivity)
+
 private lemma tendsto_deriv_deriv_zeroOccFn (a x : ℝ) :
     Tendsto (fun n ↦ deriv (deriv (zeroOccFn a n)) x) atTop
       (𝓝 (if x = a then (1 : ℝ) else 0)) := by
@@ -535,11 +558,13 @@ end ZeroOccupation
 section Witness
 
 private def stepHalf (t : ℝ≥0) : ℝ := (t : ℝ) + if (1 / 2 : ℝ≥0) ≤ t then (1 : ℝ) else 0
+
 private lemma monotone_stepHalf : Monotone stepHalf := fun a b hab ↦ add_le_add
   (NNReal.coe_le_coe.mpr hab) (by
     by_cases ha : (1 / 2 : ℝ≥0) ≤ a
     · rw [ite_eq_left ha, ite_eq_left (ha.trans hab)]
     · rw [ite_eq_right ha]; split_ifs <;> norm_num)
+
 private lemma tendsto_stepHalf_left (s : ℝ≥0) :
     Tendsto (fun t : ℝ≥0 ↦ if (1 / 2 : ℝ≥0) ≤ t then (1 : ℝ) else 0) (𝓝[<] s)
       (𝓝 (if (1 / 2 : ℝ≥0) < s then (1 : ℝ) else 0)) := by
@@ -551,6 +576,7 @@ private lemma tendsto_stepHalf_left (s : ℝ≥0) :
     exact tendsto_const_nhds.congr' (hmem.mono fun t ht ↦ by
       dsimp only
       rw [ite_eq_right hs, ite_eq_right fun h : (1 / 2 : ℝ≥0) ≤ t ↦ hs (h.trans_lt ht)])
+
 private lemma isCadlag_stepHalf : IsCadlag stepHalf := by
   refine ⟨fun t ↦ NNReal.continuous_coe.continuousAt.continuousWithinAt.add ?_, fun t ↦
     ⟨_, (NNReal.continuous_coe.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).add

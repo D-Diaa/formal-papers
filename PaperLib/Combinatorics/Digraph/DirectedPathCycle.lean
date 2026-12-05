@@ -69,27 +69,35 @@ variable {V : Type*}
 and every consecutive pair of vertices is joined by a directed arc of `D`. -/
 def IsDirectedPath (D : Digraph V) (P : List V) : Prop :=
   P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj
+
 /-- Definitional unfolding of `Digraph.IsDirectedPath`. -/
 lemma isDirectedPath_def (D : Digraph V) (P : List V) :
     D.IsDirectedPath P = (P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj) := rfl
+
 /-- Characterization of `Digraph.IsDirectedPath`. -/
 @[simp, grind =] theorem isDirectedPath_iff {D : Digraph V} {P : List V} :
     D.IsDirectedPath P ↔ P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj := .rfl
+
 /-- A directed path is nonempty. -/
 theorem IsDirectedPath.ne_nil {D : Digraph V} {P : List V} (hP : D.IsDirectedPath P) : P ≠ [] :=
   hP.1
+
 /-- A directed path has no duplicate vertices. -/
 theorem IsDirectedPath.nodup {D : Digraph V} {P : List V} (hP : D.IsDirectedPath P) : P.Nodup :=
   hP.2.1
+
 /-- Consecutive vertices of a directed path are adjacent in `D`. -/
 theorem IsDirectedPath.isChain {D : Digraph V} {P : List V} (hP : D.IsDirectedPath P) :
     P.IsChain D.Adj := hP.2.2
+
 /-- A directed path has positive length. -/
 theorem IsDirectedPath.length_pos {D : Digraph V} {P : List V} (hP : D.IsDirectedPath P) :
     0 < P.length := List.length_pos_iff.mpr hP.1
+
 /-- Any singleton vertex list is a directed path in `D`. -/
 theorem isDirectedPath_singleton (D : Digraph V) (v : V) : D.IsDirectedPath [v] :=
   ⟨List.cons_ne_nil _ _, List.nodup_singleton v, List.isChain_singleton v⟩
+
 /-- Directed paths are preserved under spanning subdigraph inclusion. -/
 theorem IsDirectedPath.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {P : List V}
     (hP : D₁.IsDirectedPath P) : D₂.IsDirectedPath P :=
@@ -123,27 +131,34 @@ theorem IsDirectedPath.map_subtypeVal {D : Digraph V} {S : Set V} {P : List S}
 first vertex is `u` and whose last vertex is `v`. -/
 def IsDirectedPathFromTo (D : Digraph V) (P : List V) (u v : V) : Prop :=
   D.IsDirectedPath P ∧ P.head? = some u ∧ P.getLast? = some v
+
 /-- Definitional unfolding of `Digraph.IsDirectedPathFromTo`. -/
 lemma isDirectedPathFromTo_def (D : Digraph V) (P : List V) (u v : V) :
     D.IsDirectedPathFromTo P u v =
       (D.IsDirectedPath P ∧ P.head? = some u ∧ P.getLast? = some v) := rfl
+
 /-- Characterization of `Digraph.IsDirectedPathFromTo`. -/
 @[simp, grind =] theorem isDirectedPathFromTo_iff {D : Digraph V} {P : List V} {u v : V} :
     D.IsDirectedPathFromTo P u v ↔
       D.IsDirectedPath P ∧ P.head? = some u ∧ P.getLast? = some v := .rfl
+
 /-- Extract `D.IsDirectedPath P` from `D.IsDirectedPathFromTo P u v`. -/
 theorem IsDirectedPathFromTo.isDirectedPath {D : Digraph V} {P : List V} {u v : V}
     (hP : D.IsDirectedPathFromTo P u v) : D.IsDirectedPath P := hP.1
+
 /-- Extract `P.head? = some u` from `D.IsDirectedPathFromTo P u v`. -/
 theorem IsDirectedPathFromTo.head?_eq {D : Digraph V} {P : List V} {u v : V}
     (hP : D.IsDirectedPathFromTo P u v) : P.head? = some u := hP.2.1
+
 /-- Extract `P.getLast? = some v` from `D.IsDirectedPathFromTo P u v`. -/
 theorem IsDirectedPathFromTo.getLast?_eq {D : Digraph V} {P : List V} {u v : V}
     (hP : D.IsDirectedPathFromTo P u v) : P.getLast? = some v := hP.2.2
+
 /-- Endpoint-constrained directed paths are preserved under spanning subdigraph inclusion. -/
 theorem IsDirectedPathFromTo.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {P : List V} {u v : V}
     (hP : D₁.IsDirectedPathFromTo P u v) : D₂.IsDirectedPathFromTo P u v :=
   ⟨hP.1.mono hle, hP.2.1, hP.2.2⟩
+
 /-- Mapping a directed path from `u` to `v` in `D.induce S` along `Subtype.val` yields a directed
 path from `u.1` to `v.1` in `D`. -/
 theorem IsDirectedPathFromTo.map_subtypeVal {D : Digraph V} {S : Set V} {P : List S} {u v : S}
@@ -187,14 +202,19 @@ theorem IsDirectedPathFromTo.append_tail {D : Digraph V} {P Q : List V} {u v w :
 
 /-- The interior vertices of a vertex list `P`, obtained by removing its first and last entries. -/
 def pathInterior (P : List V) : List V := P.tail.dropLast
+
 /-- Definitional unfolding of `Digraph.pathInterior`. -/
 lemma pathInterior_def (P : List V) : pathInterior P = P.tail.dropLast := rfl
+
 /-- The empty list has empty path interior. -/
 @[simp] theorem pathInterior_nil : pathInterior ([] : List V) = [] := rfl
+
 /-- A singleton path has empty interior. -/
 @[simp] theorem pathInterior_singleton (v : V) : pathInterior [v] = [] := rfl
+
 /-- A two-vertex path has empty interior. -/
 @[simp] theorem pathInterior_pair (u v : V) : pathInterior [u, v] = [] := rfl
+
 /-- Every vertex in `pathInterior P` belongs to `P`. -/
 theorem pathInterior_subset (P : List V) : pathInterior P ⊆ P := fun _ hw ↦
   List.mem_of_mem_tail (List.mem_of_mem_dropLast hw)
@@ -233,6 +253,7 @@ theorem mem_pathInterior_iff {P : List V} (hnd : P.Nodup) {u v : V} (hu : P.head
 theorem IsDirectedPath.head_notMem_pathInterior {D : Digraph V} {P : List V}
     (hP : D.IsDirectedPath P) {u : V} (hu : P.head? = some u) : u ∉ pathInterior P := fun hw ↦
   ((mem_pathInterior_iff hP.nodup hu (List.getLast?_eq_some_getLast hP.ne_nil)).mp hw).2.1 rfl
+
 /-- The terminal vertex of a directed path does not lie in its interior. -/
 theorem IsDirectedPath.getLast_notMem_pathInterior {D : Digraph V} {P : List V}
     (hP : D.IsDirectedPath P) {v : V} (hv : P.getLast? = some v) : v ∉ pathInterior P := fun hw ↦
@@ -337,26 +358,33 @@ variable {V : Type*}
 `D.Adj`, and has a closing arc from its last vertex back to its first vertex. -/
 def IsDirectedCycle (D : Digraph V) (C : List V) : Prop :=
   ∃ h : C ≠ [], C.Nodup ∧ C.IsChain D.Adj ∧ D.Adj (C.getLast h) (C.head h)
+
 /-- Definitional unfolding of `Digraph.IsDirectedCycle`. -/
 lemma isDirectedCycle_def (D : Digraph V) (C : List V) :
     D.IsDirectedCycle C =
       ∃ h : C ≠ [], C.Nodup ∧ C.IsChain D.Adj ∧ D.Adj (C.getLast h) (C.head h) := rfl
+
 /-- Characterization of `Digraph.IsDirectedCycle`. -/
 @[simp, grind =] theorem isDirectedCycle_iff {D : Digraph V} {C : List V} :
     D.IsDirectedCycle C ↔
       ∃ h : C ≠ [], C.Nodup ∧ C.IsChain D.Adj ∧ D.Adj (C.getLast h) (C.head h) := .rfl
+
 /-- A directed cycle is nonempty. -/
 theorem IsDirectedCycle.ne_nil {D : Digraph V} {C : List V} (hC : D.IsDirectedCycle C) :
     C ≠ [] := hC.1
+
 /-- A directed cycle has no duplicate vertices. -/
 theorem IsDirectedCycle.nodup {D : Digraph V} {C : List V} (hC : D.IsDirectedCycle C) :
     C.Nodup := hC.2.1
+
 /-- Consecutive vertices of a directed cycle are adjacent in `D`. -/
 theorem IsDirectedCycle.isChain {D : Digraph V} {C : List V} (hC : D.IsDirectedCycle C) :
     C.IsChain D.Adj := hC.2.2.1
+
 /-- A directed cycle has a closing arc from its last vertex to its first vertex. -/
 theorem IsDirectedCycle.adj_getLast_head {D : Digraph V} {C : List V} (hC : D.IsDirectedCycle C) :
     D.Adj (C.getLast hC.ne_nil) (C.head hC.ne_nil) := hC.2.2.2
+
 /-- Every directed cycle in a loopless digraph has length at least `2`. -/
 theorem IsDirectedCycle.two_le_length_of_isLoopless {D : Digraph V} {C : List V}
     (hC : D.IsDirectedCycle C) (hloop : D.IsLoopless) : 2 ≤ C.length := by
@@ -366,9 +394,11 @@ theorem IsDirectedCycle.two_le_length_of_isLoopless {D : Digraph V} {C : List V}
     cases t with
     | nil => exact (hloop a hC.adj_getLast_head).elim
     | cons b t' => simp
+
 /-- Every directed cycle is, in particular, a directed path. -/
 theorem IsDirectedCycle.isDirectedPath {D : Digraph V} {C : List V} (hC : D.IsDirectedCycle C) :
     D.IsDirectedPath C := ⟨hC.ne_nil, hC.nodup, hC.isChain⟩
+
 /-- Directed cycles are preserved under spanning subdigraph inclusion. -/
 theorem IsDirectedCycle.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {C : List V}
     (hC : D₁.IsDirectedCycle C) : D₂.IsDirectedCycle C :=
@@ -406,9 +436,11 @@ theorem IsDirectedCycle.rotate {D : Digraph V} {C : List V} (hC : D.IsDirectedCy
   induction k with
   | zero => simpa using hC
   | succ k ih => rw [← List.rotate_rotate]; exact ih.rotate_one
+
 /-- Any list rotation-equivalent to a directed cycle is itself a directed cycle. -/
 theorem IsDirectedCycle.of_isRotated {D : Digraph V} {C C' : List V} (hC : D.IsDirectedCycle C)
     (hrot : C ~r C') : D.IsDirectedCycle C' := by obtain ⟨k, rfl⟩ := hrot; exact hC.rotate k
+
 /-- Mapping a directed cycle in `D.induce S` along `Subtype.val` yields a directed cycle in `D`. -/
 theorem IsDirectedCycle.map_subtypeVal {D : Digraph V} {S : Set V} {C : List S}
     (hC : (D.induce S).IsDirectedCycle C) : D.IsDirectedCycle (C.map Subtype.val) := by
@@ -487,22 +519,28 @@ theorem exists_isDirectedCycle_length_card_iff_hasDirectedHamiltonCycle [Fintype
 /-- A list `P` is a cyclic subpath of `C` if `P` is a prefix of some cyclic rotation of `C`. -/
 def IsCycleSubpath (C P : List V) : Prop :=
   ∃ C', C ~r C' ∧ P <+: C'
+
 /-- Definitional unfolding of `Digraph.IsCycleSubpath`. -/
 lemma isCycleSubpath_def (C P : List V) : IsCycleSubpath C P = ∃ C', C ~r C' ∧ P <+: C' := rfl
+
 /-- Characterization of `Digraph.IsCycleSubpath`. -/
 @[simp, grind =] theorem isCycleSubpath_iff {C P : List V} :
     IsCycleSubpath C P ↔ ∃ C', C ~r C' ∧ P <+: C' := .rfl
+
 /-- Every list is a cyclic subpath of itself. -/
 theorem isCycleSubpath_self (C : List V) : IsCycleSubpath C C :=
   ⟨C, .refl C, List.prefix_refl C⟩
+
 /-- Every vertex of a cyclic subpath of `C` belongs to `C`. -/
 theorem IsCycleSubpath.subset {C P : List V} (h : IsCycleSubpath C P) : P ⊆ C := by
   obtain ⟨C', hrot, hpref⟩ := h
   exact fun _ hw ↦ hrot.mem_iff.mpr (hpref.subset hw)
+
 /-- Cyclic subpath membership is invariant under rotating the ambient cycle. -/
 theorem IsCycleSubpath.of_isRotated {C C' P : List V} (hrot : C ~r C')
     (h : IsCycleSubpath C P) : IsCycleSubpath C' P := by
   obtain ⟨C'', hrot', hpref⟩ := h; exact ⟨C'', hrot.symm.trans hrot', hpref⟩
+
 /-- Every nonempty cyclic subpath of a directed cycle is a directed path. -/
 theorem IsCycleSubpath.isDirectedPath {D : Digraph V} {C P : List V} (hC : D.IsDirectedCycle C)
     (hP : IsCycleSubpath C P) (hne : P ≠ []) : D.IsDirectedPath P := by
@@ -674,18 +712,23 @@ variable {V : Type*}
 directed cycles) of `D` if `(v, σ v)` is an arc of `D` for every vertex `v : V`. -/
 def IsOneFactor (D : Digraph V) (σ : Equiv.Perm V) : Prop :=
   ∀ v : V, D.Adj v (σ v)
+
 /-- Definitional unfolding of `Digraph.IsOneFactor`. -/
 lemma isOneFactor_def (D : Digraph V) (σ : Equiv.Perm V) :
     D.IsOneFactor σ = ∀ v : V, D.Adj v (σ v) := rfl
+
 /-- Characterization of `Digraph.IsOneFactor`. -/
 @[simp, grind =] theorem isOneFactor_iff {D : Digraph V} {σ : Equiv.Perm V} :
     D.IsOneFactor σ ↔ ∀ v : V, D.Adj v (σ v) := .rfl
+
 /-- Directed 1-factors are preserved under spanning subdigraph inclusion. -/
 theorem IsOneFactor.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {σ : Equiv.Perm V}
     (hσ : D₁.IsOneFactor σ) : D₂.IsOneFactor σ := fun v ↦ hle (hσ v)
+
 /-- Inverting a directed 1-factor of `D` yields a directed 1-factor of the converse `D.reverse`. -/
 theorem IsOneFactor.reverse {D : Digraph V} {σ : Equiv.Perm V} (hσ : D.IsOneFactor σ) :
     D.reverse.IsOneFactor σ⁻¹ := fun v ↦ by simpa [Digraph.reverse_adj] using hσ (σ⁻¹ v)
+
 /-- In a loopless digraph, no directed 1-factor fixes any vertex. -/
 theorem IsOneFactor.ne_self_of_isLoopless {D : Digraph V} {σ : Equiv.Perm V}
     (hσ : D.IsOneFactor σ) (hloop : D.IsLoopless) (v : V) : σ v ≠ v := fun h ↦ by
@@ -707,9 +750,11 @@ theorem exists_isOneFactor_iff_hall [Finite V] (D : Digraph V) :
 generated by iterating a permutation `σ` from `v`. -/
 noncomputable def permCycleList (σ : Equiv.Perm V) (v : V) : List V :=
   (List.range (Function.minimalPeriod σ v)).map fun i ↦ (σ^[i]) v
+
 /-- Definitional unfolding of `Digraph.permCycleList`. -/
 lemma permCycleList_def (σ : Equiv.Perm V) (v : V) :
     permCycleList σ v = (List.range (Function.minimalPeriod σ v)).map fun i ↦ (σ^[i]) v := rfl
+
 /-- The length of `permCycleList σ v` equals `Function.minimalPeriod σ v`. -/
 @[simp, grind =] theorem permCycleList_length (σ : Equiv.Perm V) (v : V) :
     (permCycleList σ v).length = Function.minimalPeriod σ v := by simp [permCycleList]

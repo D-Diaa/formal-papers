@@ -64,14 +64,18 @@ abbrev SoftSet (X A : Type*) : Type _ := A → Set X
 
 /-- A soft set `F : SoftSet X A` is null if every fiber `F a` is empty. -/
 def IsNullSoftSet (F : SoftSet X A) : Prop := ∀ a : A, F a = ∅
+
 lemma isNullSoftSet_def (F : SoftSet X A) : IsNullSoftSet F ↔ ∀ a : A, F a = ∅ := Iff.rfl
+
 @[grind =]
 lemma isNullSoftSet_iff (F : SoftSet X A) : IsNullSoftSet F ↔ ∀ a : A, F a = ∅ := Iff.rfl
 
 /-- A soft set `F : SoftSet X A` is non-null if some fiber `F a` is nonempty. -/
 def IsNonNullSoftSet (F : SoftSet X A) : Prop := ∃ a : A, (F a).Nonempty
+
 lemma isNonNullSoftSet_def (F : SoftSet X A) :
     IsNonNullSoftSet F ↔ ∃ a : A, (F a).Nonempty := Iff.rfl
+
 @[grind =]
 lemma isNonNullSoftSet_iff (F : SoftSet X A) :
     IsNonNullSoftSet F ↔ ∃ a : A, (F a).Nonempty := Iff.rfl
@@ -83,7 +87,9 @@ lemma not_isNullSoftSet_iff (F : SoftSet X A) : ¬ IsNullSoftSet F ↔ IsNonNull
 variable (X A) in
 /-- The absolute soft set on `X` parametrized by `A`, taking every parameter to `Set.univ`. -/
 def absSoftSet : SoftSet X A := fun _ ↦ Set.univ
+
 lemma absSoftSet_def : absSoftSet X A = fun _ ↦ Set.univ := by funext _; rw [absSoftSet]
+
 @[simp, grind =] lemma absSoftSet_apply (a : A) : absSoftSet X A a = Set.univ := by
   rw [absSoftSet]
 
@@ -93,18 +99,24 @@ lemma isNonNullSoftSet_absSoftSet [Nonempty A] [Nonempty X] :
 
 /-- Membership of a soft element `x : A → X` in a soft set `F : SoftSet X A`. -/
 def softMem (x : A → X) (F : SoftSet X A) : Prop := ∀ a : A, x a ∈ F a
+
 lemma softMem_def (x : A → X) (F : SoftSet X A) : softMem x F ↔ ∀ a : A, x a ∈ F a := Iff.rfl
+
 @[grind =]
 lemma softMem_iff (x : A → X) (F : SoftSet X A) : softMem x F ↔ ∀ a : A, x a ∈ F a := Iff.rfl
+
 lemma softMem_absSoftSet (x : A → X) : softMem x (absSoftSet X A) := fun _ ↦ Set.mem_univ _
 
 /-- The collection `SE(F, A)` of all soft elements belonging to `F : SoftSet X A`. -/
 def softElements (F : SoftSet X A) : Set (A → X) := { x : A → X | softMem x F }
+
 lemma softElements_def (F : SoftSet X A) : softElements F = { x : A → X | softMem x F } := by
   rw [softElements]
+
 @[simp, grind =]
 lemma mem_softElements_iff (x : A → X) (F : SoftSet X A) :
     x ∈ softElements F ↔ softMem x F := Iff.rfl
+
 @[simp, grind =]
 lemma softElements_absSoftSet : softElements (absSoftSet X A) = Set.univ := by
   ext x; simp [softMem_iff]
@@ -205,11 +217,14 @@ namespace SoftRealSet
 instance {A : Type*} : FunLike (SoftRealSet A) A (Set ℝ) where
   coe := SoftRealSet.toFun
   coe_injective _ _ h := SoftRealSet.ext h
+
 @[simp, grind =]
 lemma coe_mk {A : Type*} (f : A → Set ℝ) (hne : ∀ a, (f a).Nonempty)
     (hb : ∀ a, Bornology.IsBounded (f a)) : ⇑(mk f hne hb) = f := rfl
+
 /-- Every fiber of a soft real set is nonempty. -/
 lemma nonempty {A : Type*} (F : SoftRealSet A) (a : A) : (F a).Nonempty := F.nonempty' a
+
 /-- Every fiber of a soft real set is bounded. -/
 lemma isBounded {A : Type*} (F : SoftRealSet A) (a : A) : Bornology.IsBounded (F a) := F.bounded' a
 end SoftRealSet
@@ -219,12 +234,15 @@ def toSoftRealSet {A : Type*} (α : A → ℝ) : SoftRealSet A where
   toFun a := {α a}
   nonempty' a := Set.singleton_nonempty (α a)
   bounded' _ := Bornology.isBounded_singleton
+
 lemma toSoftRealSet_def {A : Type*} (α : A → ℝ) :
     (toSoftRealSet α : A → Set ℝ) = fun a ↦ {α a} := by
   rw [toSoftRealSet]; rfl
+
 @[simp, grind =]
 lemma toSoftRealSet_apply {A : Type*} (α : A → ℝ) (a : A) : toSoftRealSet α a = {α a} := by
   rw [toSoftRealSet]; rfl
+
 /-- The singleton embedding of soft real numbers into soft real sets is injective. -/
 lemma toSoftRealSet_injective {A : Type*} : Function.Injective (toSoftRealSet (A := A)) :=
   fun _ _ h ↦ funext fun a ↦ by simpa using congrArg (fun F : SoftRealSet A ↦ F a) h
@@ -244,11 +262,14 @@ namespace SoftComplexSet
 instance {A : Type*} : FunLike (SoftComplexSet A) A (Set ℂ) where
   coe := SoftComplexSet.toFun
   coe_injective _ _ h := SoftComplexSet.ext h
+
 @[simp, grind =]
 lemma coe_mk {A : Type*} (f : A → Set ℂ) (hne : ∀ a, (f a).Nonempty)
     (hb : ∀ a, Bornology.IsBounded (f a)) : ⇑(mk f hne hb) = f := rfl
+
 /-- Every fiber of a soft complex set is nonempty. -/
 lemma nonempty {A : Type*} (F : SoftComplexSet A) (a : A) : (F a).Nonempty := F.nonempty' a
+
 /-- Every fiber of a soft complex set is bounded. -/
 lemma isBounded {A : Type*} (F : SoftComplexSet A) (a : A) : Bornology.IsBounded (F a) :=
   F.bounded' a
@@ -259,13 +280,16 @@ def toSoftComplexSet {A : Type*} (α : A → ℂ) : SoftComplexSet A where
   toFun a := {α a}
   nonempty' a := Set.singleton_nonempty (α a)
   bounded' _ := Bornology.isBounded_singleton
+
 lemma toSoftComplexSet_def {A : Type*} (α : A → ℂ) :
     (toSoftComplexSet α : A → Set ℂ) = fun a ↦ {α a} := by
   rw [toSoftComplexSet]; rfl
+
 @[simp, grind =]
 lemma toSoftComplexSet_apply {A : Type*} (α : A → ℂ) (a : A) :
     toSoftComplexSet α a = {α a} := by
   rw [toSoftComplexSet]; rfl
+
 /-- The singleton embedding of soft complex numbers into soft complex sets is injective. -/
 lemma toSoftComplexSet_injective {A : Type*} :
     Function.Injective (toSoftComplexSet (A := A)) :=
@@ -273,32 +297,42 @@ lemma toSoftComplexSet_injective {A : Type*} :
 
 /-- The constant soft element `a ↦ c` associated to a scalar or vector `c`. -/
 @[expose] def softConst (A : Type*) {α : Type*} (c : α) : A → α := fun _ ↦ c
+
 lemma softConst_def (A : Type*) {α : Type*} (c : α) : softConst A c = fun _ ↦ c := rfl
+
 @[simp, grind =]
 lemma softConst_apply (A : Type*) {α : Type*} (c : α) (a : A) : softConst A c a = c := rfl
 
 /-- Soft non-strict inequality `α ≤̃ β`, holding pointwise at every parameter `a : A`. -/
 def SoftLe {A : Type*} (α β : A → ℝ) : Prop := ∀ a : A, α a ≤ β a
+
 lemma softLe_def {A : Type*} (α β : A → ℝ) : SoftLe α β ↔ ∀ a : A, α a ≤ β a := Iff.rfl
+
 @[grind =]
 lemma softLe_iff {A : Type*} (α β : A → ℝ) : SoftLe α β ↔ ∀ a : A, α a ≤ β a := Iff.rfl
 
 /-- Soft non-strict reverse inequality `α ≥̃ β`, holding pointwise at every parameter `a : A`. -/
 def SoftGe {A : Type*} (α β : A → ℝ) : Prop := ∀ a : A, β a ≤ α a
+
 lemma softGe_def {A : Type*} (α β : A → ℝ) : SoftGe α β ↔ ∀ a : A, β a ≤ α a := Iff.rfl
+
 @[grind =]
 lemma softGe_iff {A : Type*} (α β : A → ℝ) : SoftGe α β ↔ ∀ a : A, β a ≤ α a := Iff.rfl
 
 /-- Soft strict inequality `α <̃ β`, requiring `α a < β a` at every parameter `a : A`.
 This is strictly stronger than the product order `α < β` when `A` has at least two elements. -/
 def SoftLt {A : Type*} (α β : A → ℝ) : Prop := ∀ a : A, α a < β a
+
 lemma softLt_def {A : Type*} (α β : A → ℝ) : SoftLt α β ↔ ∀ a : A, α a < β a := Iff.rfl
+
 @[grind =]
 lemma softLt_iff {A : Type*} (α β : A → ℝ) : SoftLt α β ↔ ∀ a : A, α a < β a := Iff.rfl
 
 /-- Soft strict reverse inequality `α >̃ β`, requiring `β a < α a` at every parameter `a : A`. -/
 def SoftGt {A : Type*} (α β : A → ℝ) : Prop := ∀ a : A, β a < α a
+
 lemma softGt_def {A : Type*} (α β : A → ℝ) : SoftGt α β ↔ ∀ a : A, β a < α a := Iff.rfl
+
 @[grind =]
 lemma softGt_iff {A : Type*} (α β : A → ℝ) : SoftGt α β ↔ ∀ a : A, β a < α a := Iff.rfl
 
@@ -398,33 +432,49 @@ variable {A : Type*} (X : Type*) (a : A)
 
 /-- Canonical inclusion of a vector `v : X` into the parameter fiber `SoftFiber X a`. -/
 @[expose] def of (v : X) : SoftFiber X a := ⟨v⟩
+
 lemma of_def (v : X) : of X a v = ⟨v⟩ := rfl
+
 @[simp, grind =] lemma val_of (v : X) : (of X a v).val = v := rfl
+
 @[simp, grind =] lemma of_val (u : SoftFiber X a) : of X a u.val = u := rfl
 
 variable {X a}
 
 /-- Fiber zero element. -/
 instance instZero [Zero X] : Zero (SoftFiber X a) := ⟨⟨0⟩⟩
+
 /-- Fiber addition. -/
 instance instAdd [Add X] : Add (SoftFiber X a) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Fiber negation. -/
 instance instNeg [Neg X] : Neg (SoftFiber X a) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Fiber subtraction. -/
 instance instSub [Sub X] : Sub (SoftFiber X a) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Fiber scalar multiplication. -/
 instance instSMul {R : Type*} [SMul R X] : SMul R (SoftFiber X a) := ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp] lemma val_zero [Zero X] : (0 : SoftFiber X a).val = 0 := rfl
+
 @[simp] lemma val_add [Add X] (u v : SoftFiber X a) : (u + v).val = u.val + v.val := rfl
+
 @[simp] lemma val_neg [Neg X] (u : SoftFiber X a) : (-u).val = -u.val := rfl
+
 @[simp] lemma val_sub [Sub X] (u v : SoftFiber X a) : (u - v).val = u.val - v.val := rfl
+
 @[simp] lemma val_smul {R : Type*} [SMul R X] (c : R) (u : SoftFiber X a) :
     (c • u).val = c • u.val := rfl
+
 @[simp] lemma of_zero [Zero X] : of X a (0 : X) = 0 := rfl
+
 @[simp] lemma of_add [Add X] (u v : X) : of X a (u + v) = of X a u + of X a v := rfl
+
 @[simp] lemma of_neg [Neg X] (u : X) : of X a (-u) = -of X a u := rfl
+
 @[simp] lemma of_sub [Sub X] (u v : X) : of X a (u - v) = of X a u - of X a v := rfl
+
 @[simp] lemma of_smul {R : Type*} [SMul R X] (c : R) (u : X) :
     of X a (c • u) = c • of X a u := rfl
 
@@ -462,6 +512,7 @@ def equiv [Semiring 𝕜] [AddCommGroup X] [Module 𝕜 X] : SoftFiber X a ≃�
 @[simp] lemma equiv_apply (𝕜 : Type*) [Semiring 𝕜] [AddCommGroup X] [Module 𝕜 X]
     (u : SoftFiber X a) : equiv 𝕜 u = u.val := by
   rw [equiv]; rfl
+
 @[simp] lemma equiv_symm_apply (𝕜 : Type*) [Semiring 𝕜] [AddCommGroup X] [Module 𝕜 X] (v : X) :
     (equiv 𝕜).symm v = of X a v := by
   rw [equiv]; rfl
@@ -535,6 +586,7 @@ uniformly across all parameters `a : A`. -/
 def IsSoftCauchy (u : ℕ → A → X) : Prop :=
   ∀ ε : A → ℝ, SoftLt (softConst A 0) ε →
     ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, SoftLt (softNorm (u m - u n)) ε
+
 lemma isSoftCauchy_def (u : ℕ → A → X) :
     IsSoftCauchy u ↔ ∀ ε : A → ℝ, SoftLt (softConst A 0) ε →
       ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, SoftLt (softNorm (u m - u n)) ε := Iff.rfl
@@ -543,6 +595,7 @@ lemma isSoftCauchy_def (u : ℕ → A → X) :
 for every strictly positive soft real `ε`, `softNorm (u i - x) <̃ ε` eventually along `l`. -/
 def SoftTendsto {ι : Type*} (u : ι → A → X) (l : Filter ι) (x : A → X) : Prop :=
   ∀ ε : A → ℝ, SoftLt (softConst A 0) ε → ∀ᶠ i in l, SoftLt (softNorm (u i - x)) ε
+
 lemma softTendsto_def {ι : Type*} (u : ι → A → X) (l : Filter ι) (x : A → X) :
     SoftTendsto u l x ↔
       ∀ ε : A → ℝ, SoftLt (softConst A 0) ε → ∀ᶠ i in l, SoftLt (softNorm (u i - x)) ε :=
@@ -551,6 +604,7 @@ lemma softTendsto_def {ι : Type*} (u : ι → A → X) (l : Filter ι) (x : A �
 /-- Unconditional soft convergence of a soft vector series `∑ i, f i = x`. -/
 def SoftHasSum {ι : Type*} (f : ι → A → X) (x : A → X) : Prop :=
   SoftTendsto (fun s : Finset ι ↦ ∑ i ∈ s, f i) atTop x
+
 lemma softHasSum_def {ι : Type*} (f : ι → A → X) (x : A → X) :
     SoftHasSum f x ↔ SoftTendsto (fun s : Finset ι ↦ ∑ i ∈ s, f i) atTop x := Iff.rfl
 
@@ -558,6 +612,7 @@ lemma softHasSum_def {ι : Type*} (f : ι → A → X) (x : A → X) :
 def SoftRealHasSum {ι : Type*} (f : ι → A → ℝ) (s : A → ℝ) : Prop :=
   ∀ ε : A → ℝ, SoftLt (softConst A 0) ε →
     ∀ᶠ t : Finset ι in atTop, SoftLt (fun a ↦ |(∑ i ∈ t, f i) a - s a|) ε
+
 lemma softRealHasSum_def {ι : Type*} (f : ι → A → ℝ) (s : A → ℝ) :
     SoftRealHasSum f s ↔
       ∀ ε : A → ℝ, SoftLt (softConst A 0) ε →
@@ -928,6 +983,7 @@ instance instSoftInnerProductSpaceSelf : SoftInnerProductSpace 𝕜 𝕜 A where
 
 @[simp, grind =]
 lemma softNorm_self_apply (x : A → 𝕜) (a : A) : softNorm x a = ‖x a‖ := rfl
+
 @[grind =]
 lemma softInner_self_apply (x y : A → 𝕜) (a : A) :
     softInner x y a = x a * starRingEnd 𝕜 (y a) := rfl
@@ -955,29 +1011,39 @@ variable (H A : Type*)
 
 /-- Embed `v : H` into `ConstSoftHilbert H A`. -/
 @[expose] def of (v : H) : ConstSoftHilbert H A := ⟨v⟩
+
 @[simp, grind =] lemma val_of (v : H) : (of H A v).val = v := rfl
+
 @[simp, grind =] lemma of_val (u : ConstSoftHilbert H A) : of H A u.val = u := rfl
 
 variable {H A}
 
 /-- Zero element of `ConstSoftHilbert H A`. -/
 instance instZero [Zero H] : Zero (ConstSoftHilbert H A) := ⟨⟨0⟩⟩
+
 /-- Addition on `ConstSoftHilbert H A`. -/
 instance instAdd [Add H] : Add (ConstSoftHilbert H A) := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Negation on `ConstSoftHilbert H A`. -/
 instance instNeg [Neg H] : Neg (ConstSoftHilbert H A) := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Subtraction on `ConstSoftHilbert H A`. -/
 instance instSub [Sub H] : Sub (ConstSoftHilbert H A) := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Scalar multiplication on `ConstSoftHilbert H A`. -/
 instance instSMul {R : Type*} [SMul R H] : SMul R (ConstSoftHilbert H A) :=
   ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp] lemma val_zero [Zero H] : (0 : ConstSoftHilbert H A).val = 0 := rfl
+
 @[simp] lemma val_add [Add H] (u v : ConstSoftHilbert H A) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp] lemma val_neg [Neg H] (u : ConstSoftHilbert H A) : (-u).val = -u.val := rfl
+
 @[simp] lemma val_sub [Sub H] (u v : ConstSoftHilbert H A) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp] lemma val_smul {R : Type*} [SMul R H] (c : R) (u : ConstSoftHilbert H A) :
     (c • u).val = c • u.val := rfl
 
@@ -1005,6 +1071,7 @@ def equiv (𝕜 : Type*) [Semiring 𝕜] [AddCommGroup H] [Module 𝕜 H] :
 @[simp] lemma equiv_apply (𝕜 : Type*) [Semiring 𝕜] [AddCommGroup H] [Module 𝕜 H]
     (u : ConstSoftHilbert H A) : equiv 𝕜 u = u.val := by
   rw [equiv]; rfl
+
 @[simp] lemma equiv_symm_apply (𝕜 : Type*) [Semiring 𝕜] [AddCommGroup H] [Module 𝕜 H] (v : H) :
     (equiv 𝕜).symm v = of H A v := by
   rw [equiv]; rfl
@@ -1032,6 +1099,7 @@ instance instSoftInnerProductSpace : SoftInnerProductSpace 𝕜 (ConstSoftHilber
 
 @[simp, grind =]
 lemma softNorm_apply (x : A → ConstSoftHilbert H A) (a : A) : softNorm x a = ‖(x a).val‖ := rfl
+
 @[grind =]
 lemma softInner_apply (x y : A → ConstSoftHilbert H A) (a : A) :
     softInner x y a = ⟪(y a).val, (x a).val⟫_𝕜 := rfl
@@ -1108,6 +1176,7 @@ def weightedSoftWeight (a : Fin 2) : Fin 2 → ℝ := if a = 0 then ![1, 2] else
 
 @[simp, grind =] lemma weightedSoftWeight_zero : weightedSoftWeight 0 = ![1, 2] := by
   simp [weightedSoftWeight]
+
 @[simp, grind =] lemma weightedSoftWeight_one : weightedSoftWeight 1 = ![3, 1] := by
   simp [weightedSoftWeight]
 
@@ -1134,25 +1203,35 @@ namespace WeightedSoftHilbert
 
 /-- Embed `v : EuclideanSpace ℂ (Fin 2)` into `WeightedSoftHilbert`. -/
 @[expose] def of (v : EuclideanSpace ℂ (Fin 2)) : WeightedSoftHilbert := ⟨v⟩
+
 @[simp, grind =] lemma val_of (v : EuclideanSpace ℂ (Fin 2)) : (of v).val = v := rfl
+
 @[simp, grind =] lemma of_val (u : WeightedSoftHilbert) : of u.val = u := rfl
 
 /-- Zero element of `WeightedSoftHilbert`. -/
 instance instZero : Zero WeightedSoftHilbert := ⟨⟨0⟩⟩
+
 /-- Addition on `WeightedSoftHilbert`. -/
 instance instAdd : Add WeightedSoftHilbert := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Negation on `WeightedSoftHilbert`. -/
 instance instNeg : Neg WeightedSoftHilbert := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Subtraction on `WeightedSoftHilbert`. -/
 instance instSub : Sub WeightedSoftHilbert := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Scalar multiplication on `WeightedSoftHilbert`. -/
 instance instSMul {R : Type*} [SMul R (EuclideanSpace ℂ (Fin 2))] : SMul R WeightedSoftHilbert :=
   ⟨fun c u ↦ ⟨c • u.val⟩⟩
 
 @[simp] lemma val_zero : (0 : WeightedSoftHilbert).val = 0 := rfl
+
 @[simp] lemma val_add (u v : WeightedSoftHilbert) : (u + v).val = u.val + v.val := rfl
+
 @[simp] lemma val_neg (u : WeightedSoftHilbert) : (-u).val = -u.val := rfl
+
 @[simp] lemma val_sub (u v : WeightedSoftHilbert) : (u - v).val = u.val - v.val := rfl
+
 @[simp] lemma val_smul {R : Type*} [SMul R (EuclideanSpace ℂ (Fin 2))] (c : R)
     (u : WeightedSoftHilbert) : (c • u).val = c • u.val := rfl
 
@@ -1178,6 +1257,7 @@ def equiv : WeightedSoftHilbert ≃ₗ[ℂ] EuclideanSpace ℂ (Fin 2) where
 
 @[simp] lemma equiv_apply (u : WeightedSoftHilbert) : equiv u = u.val := by
   rw [equiv]; rfl
+
 @[simp] lemma equiv_symm_apply (v : EuclideanSpace ℂ (Fin 2)) : equiv.symm v = of v := by
   rw [equiv]; rfl
 

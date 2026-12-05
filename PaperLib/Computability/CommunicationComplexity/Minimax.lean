@@ -42,12 +42,15 @@ universe u v w
 
 private abbrev pmfH {α : Type*} [Fintype α] (p : PMF α) : ℝ :=
   Cslib.Probability.PMF.entropy p * Real.log 2
+
 private lemma pmfHD {α : Type*} [Fintype α] (p : PMF α) :
     pmfH p = ∑ a : α, Real.negMulLog (p a).toReal := by
   rw [pmfH, Cslib.Probability.PMF.entropy_eq_sum, div_mul_cancel₀ _ (Real.log_pos one_lt_two).ne']
+
 private lemma pmfHInj {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) {f : α → β}
     (hf : Function.Injective f) : pmfH (p.map f) = pmfH p := by
   rw [pmfH, pmfH, Cslib.Probability.PMF.entropy_map_of_injective p hf]
+
 private lemma pmfHInjOn {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) {f : α → β}
     (hf : Set.InjOn f p.support) : pmfH (p.map f) = pmfH p := by
   rw [pmfH, pmfH, Cslib.Probability.PMF.entropy_map_of_injOn p hf]
@@ -56,28 +59,36 @@ public section
 section PMFHelpers
 private def eFin (α : Type*) [Fintype α] [Nonempty α] : α ≃ Fin (Fintype.card α - 1 + 1) :=
   (Fintype.equivFin α).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm)
+
 private lemma pSum1 {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, p a = 1 := by
   simpa [tsum_fintype] using p.tsum_coe
+
 private lemma pSum1R {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, ENNReal.toReal (p a) = 1 := by
   rw [← ENNReal.toReal_sum fun a _ ↦ p.apply_ne_top a, pSum1, ENNReal.toReal_one]
+
 private lemma pMapE {α β : Type*} (p : PMF α) (e : α ≃ β) (b : β) : p.map e b = p (e.symm b) := by
   classical rw [PMF.map_apply, tsum_eq_single (e.symm b)]; · simp
   · exact fun a ha ↦ by simp [show b ≠ e a from fun h ↦ ha (by simpa using congrArg e.symm h.symm)]
+
 private lemma pMapS {α β : Type*} [Fintype α] (p : PMF α) (f : α → β) (b : β) :
     p.map f b = ∑ a : α, @ite ℝ≥0∞ (b = f a) (Classical.propDecidable _) (p a) 0 := by
       classical rw [PMF.map_apply, tsum_fintype]
+
 private lemma pMapU {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (a₀ : α)
     (h0 : b = f a₀) (hu : ∀ a, b = f a → a = a₀) : p.map f b = p a₀ := by
   classical let _ := Fintype.ofFinite α
   rw [pMapS, Finset.sum_eq_single a₀ (fun a _ ha ↦ ite_eq_right fun h ↦ ha (hu a h))
     (fun h ↦ (h (Finset.mem_univ _)).elim), ite_eq_left h0]
+
 private lemma pMapZ {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (hz : ∀ a, b ≠ f a) :
     p.map f b = 0 := by
   classical let _ :=
     Fintype.ofFinite α; rw [pMapS]; exact Finset.sum_eq_zero fun a _ ↦ ite_eq_right (hz a)
+
 private lemma iInv {A B : Type*} (g : A → B) (inv : B →
     A) (h : ∀ a, inv (g a) = a) : Function.Injective g :=
   fun _ _ e ↦ by simpa [h] using congrArg inv e
+
 private lemma sumImg0 {A B M : Type*} [Fintype A] [Fintype B] [AddCommMonoid M] (emb : A → B)
     (hinj : Function.Injective emb) (g : B → M) (hz : ∀ b, (¬ ∃ a, b = emb a) → g b = 0) :
     ∑ b, g b = ∑ a, g (emb a) := by
@@ -85,6 +96,7 @@ private lemma sumImg0 {A B M : Type*} [Fintype A] [Fintype B] [AddCommMonoid M] 
   rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb)),
     Finset.sum_image fun _ _ _ _ h ↦ hinj h]
   exact fun b _ hb ↦ hz b fun ⟨a, ha⟩ ↦ hb (Finset.mem_image.2 ⟨a, Finset.mem_univ _, ha.symm⟩)
+
 private lemma prodImg1 {A B M : Type*} [Fintype A] [Fintype B] [CommMonoid M] (emb : A → B)
     (hinj : Function.Injective emb) (g : B → M) (h1 : ∀ b, (¬ ∃ a, b = emb a) → g b = 1) :
     ∏ b, g b = ∏ a, g (emb a) := by
@@ -92,15 +104,18 @@ private lemma prodImg1 {A B M : Type*} [Fintype A] [Fintype B] [CommMonoid M] (e
   rw [← Finset.prod_subset (Finset.subset_univ (Finset.univ.image emb)),
     Finset.prod_image fun _ _ _ _ h ↦ hinj h]
   exact fun b _ hb ↦ h1 b fun ⟨a, ha⟩ ↦ hb (Finset.mem_image.2 ⟨a, Finset.mem_univ _, ha.symm⟩)
+
 private lemma eInj {Ω A B : Type*} [Fintype A] [Fintype B] (p : PMF Ω) (f : Ω → A) (g : A → B)
     (hg : Function.Injective g) : pmfH (p.map fun w ↦ g (f w)) = pmfH (p.map f) := by
   rw [show (fun w ↦ g (f w)) = g ∘ f from rfl, ← PMF.map_comp, pmfHInj _ hg]
+
 private lemma eKer {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) (K : α → PMF β)
     (q : PMF (α × β)) (hq : ∀ a b, q (a, b) = p a * K a b) :
     pmfH q = pmfH p + ∑ a : α, ENNReal.toReal (p a) * pmfH (K a) := by
   rw [pmfHD, pmfHD, Fintype.sum_prod_type]
   simp_rw [hq, ENNReal.toReal_mul, Real.negMulLog_mul, Finset.sum_add_distrib, ← Finset.sum_mul,
     ← Finset.mul_sum, pSum1R, one_mul, ← pmfHD]
+
 private lemma ent_sigma {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ i, Fintype (β i)] (w : ι → ℝ)
     (hw₀ : ∀ i, 0 ≤ w i) (K : ∀ i, PMF (β i)) (q : PMF (Σ i, β i))
     (hq : ∀ i b, q ⟨i, b⟩ = ENNReal.ofReal (w i) * K i b) :
@@ -111,6 +126,7 @@ private lemma ent_sigma {ι : Type*} [Fintype ι] {β : ι → Type*} [∀ i, Fi
     simp_rw [hq, ENNReal.toReal_mul, ENNReal.toReal_ofReal (hw₀ i), Real.negMulLog_mul,
       Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, pSum1R, one_mul,
       ← pmfHD], Finset.sum_add_distrib]
+
 private def rIC {X Y M T : Type*} [Fintype X] [Fintype Y] [Fintype M] [Fintype T]
     (q : PMF (X × Y × M × T)) : ℝ :=
   (pmfH (q.map fun w ↦ (w.2.2.2, w.2.1, w.2.2.1)) - pmfH (q.map fun w ↦ (w.2.1, w.2.2.1)) -
@@ -119,6 +135,7 @@ private def rIC {X Y M T : Type*} [Fintype X] [Fintype Y] [Fintype M] [Fintype T
   (pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.2.1)) - pmfH (q.map fun w ↦ (w.1, w.2.2.1)) -
    pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) +
      pmfH (q.map fun w ↦ (w.1, w.2.1, w.2.2.1)))
+
 private lemma rIC_inj {X Y R₁ R₂ T₁ T₂ : Type*} [Fintype X] [Fintype Y] [Fintype R₁] [Fintype R₂]
     [Fintype T₁] [Fintype T₂] (q : PMF (X × Y × R₁ × T₁)) (f₀ : R₁ → R₂) (fT : T₁ → T₂)
     (h₀ : Function.Injective f₀) (hT : Function.Injective fT) :
@@ -140,6 +157,7 @@ section SharedHelpers
 open RandomizedProtocol
 variable {X : Type u} {Y : Type v} {Z : Type w}
 private abbrev sum_exec_tr := @RandomizedProtocol.sum_execPMF_transcript
+
 private lemma joint_map_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) (x : X) (y : Y) (m₀ : P.Pub) :
     (P.jointPMF μ).map (fun w ↦ (w.1, w.2.1, w.2.2.1)) (x, y, m₀) = μ (x, y) * P.pubCoin m₀ := by
@@ -153,6 +171,7 @@ private lemma joint_map_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X
     Finset.sum_eq_single m₀ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [h.symm])
       (fun h ↦ (h (Finset.mem_univ _)).elim)]
   simp only [↓reduceIte]; simp_rw [jointPMF_apply, ← Finset.mul_sum, sum_exec_tr]
+
 private lemma ent_joint_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) :
     pmfH ((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1)) = pmfH μ + pmfH P.pubCoin := by
@@ -163,6 +182,7 @@ private lemma ent_joint_xym₀ [Fintype X] [Fintype Y] (P : RandomizedProtocol X
     (((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1)).map e2)
     fun ⟨x, y⟩ m₀ ↦ by rw [pMapE]; exact joint_map_xym₀ P μ x y m₀, ← Finset.sum_mul, pSum1R,
       one_mul]
+
 private lemma joint_condEnt_exec [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) :
     pmfH ((P.jointPMF μ).map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) -
@@ -182,10 +202,12 @@ private lemma joint_condEnt_exec [Fintype X] [Fintype Y] (P : RandomizedProtocol
       fun ⟨_, _⟩ ⟨_, _⟩ ↦ by rw [pMapE]; rfl
   rw [hH1, ent_joint_xym₀]; simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, pSum1R,
     one_mul]; ring
+
 private lemma ic_eq_raw [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     P.internalInfoCost μ = (Real.log 2)⁻¹ * rIC (P.jointPMF μ) := by
   have h2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
   rw [internalInfoCost_def, rIC]; dsimp only [pmfH]; field_simp [h2]
+
 private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r : ℕ}
     {Ω : Fin r → Type*} [Fintype R₀] [Nonempty R₀] [Fintype R₀'] [∀ t, Fintype (Ω t)]
     [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -214,6 +236,7 @@ private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r :
   rw [ic_eq_raw, hJm]
   exact congrArg ((Real.log 2)⁻¹ * ·)
     (rIC_inj q (eR.trans e₀) eTr (eR.trans e₀).injective eTr.injective)
+
 private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z) :
     RandomizedProtocol X Y Z :=
   ofFintype (Ω := fun _ : Fin 2 ↦ X ⊕ Y) (PMF.pure (0 : Fin 1))
@@ -221,6 +244,7 @@ private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y 
     (fun _ tr ↦ match tr 0, tr 1 with
       | Sum.inl x, Sum.inr y => f (x, y)
       | _, _ => f (Classical.arbitrary X, Classical.arbitrary Y))
+
 private lemma inputErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (x : X) (y : Y) : (inRev f).inputError f x y = 0 := by
   classical rw [inRev, inputError_ofFintype]
@@ -235,6 +259,7 @@ private lemma inputErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f 
       rw [hx, hy])
     simp [PMF.pure_apply, ite_eq_right hy]
   · simp [PMF.pure_apply, ite_eq_right hx]
+
 private lemma distErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (μ : PMF (X × Y)) : (inRev f).distError f μ = 0 := by rw [distError_def]; simp [inputErr_rev]
 end SharedHelpers
@@ -245,28 +270,36 @@ open RandomizedProtocol
 variable {X : Type u} {Y : Type v} {Z : Type w}
 @[reducible] private def muxR {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) : ℕ :=
   Finset.univ.sup fun j ↦ (Ps j).rounds
+
 @[reducible] private def muxMC {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z)
     (t : Fin (muxR Ps)) : ℕ :=
   Finset.univ.sup fun j ↦ if h : t.1 < (Ps j).rounds then (Ps j).msgCard ⟨t.1, h⟩ else 0
+
 private lemma le_muxR {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N) :
     (Ps j).rounds ≤ muxR Ps := Finset.le_sup (f := fun i ↦ (Ps i).rounds) (Finset.mem_univ j)
+
 private lemma le_muxMC {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N)
     (t : Fin (muxR Ps)) (ht : t.1 < (Ps j).rounds) : (Ps j).msgCard ⟨t.1, ht⟩ ≤ muxMC Ps t :=
   (by simp [ht] : (Ps j).msgCard ⟨t.1, ht⟩ ≤ _).trans
     (Finset.le_sup (f := fun i ↦ if h : t.1 < (Ps i).rounds then (Ps i).msgCard ⟨t.1, h⟩ else 0)
       (Finset.mem_univ j))
+
 private def muxTr {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N)
     (tr : (Ps j).Transcript) : ∀ t : Fin (muxR Ps), Fin (muxMC Ps t + 1) := fun t ↦
   if ht : t.1 < (Ps j).rounds then
     Fin.castLE (Nat.succ_le_succ (le_muxMC Ps j t ht)) (tr ⟨t.1, ht⟩) else 0
+
 private def muxExtr {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N)
     (tr : ∀ t : Fin (muxR Ps), Fin (muxMC Ps t + 1)) : (Ps j).Transcript := fun t ↦
   if hm : (tr ⟨t.1, t.2.trans_le (le_muxR Ps j)⟩).1 < (Ps j).msgCard t + 1 then ⟨_, hm⟩ else 0
+
 private lemma muxExtr_muxTr {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N)
     (tr : (Ps j).Transcript) : muxExtr Ps j (muxTr Ps j tr) = tr := funext fun t ↦
   Fin.ext (by simp [muxExtr, muxTr, t.2, Nat.lt_succ_iff.1 (tr t).2])
+
 private lemma muxTr_inj {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z) (j : Fin N) :
     Function.Injective (muxTr Ps j) := iInv (muxTr Ps j) (muxExtr Ps j) (muxExtr_muxTr Ps j)
+
 private lemma castLE_pmf {a b : ℕ} (hab : a ≤ b) (p : PMF (Fin a)) (m : Fin b) :
     p.map (Fin.castLE hab) m = if hm : m.1 < a then p ⟨m.1, hm⟩ else 0 := by
   classical rw [PMF.map_apply]; split_ifs with hm
@@ -275,6 +308,7 @@ private lemma castLE_pmf {a b : ℕ} (hab : a ≤ b) (p : PMF (Fin a)) (m : Fin 
         hk (Fin.ext (congrArg Fin.val he).symm)]
   · rw [tsum_fintype, Finset.sum_eq_zero fun k _ ↦ by simp [show m ≠ Fin.castLE hab k from
       fun he ↦ hm (by rw [congrArg Fin.val he]; exact k.2)]]
+
 private lemma sum_sigma_ofReal_mul {ι : Type*} [Fintype ι] {α : ι → Type*} [∀ i, Fintype (α i)]
     (w : ι → ℝ) (hw₀ : ∀ j, 0 ≤ w j) (hw₁ : ∑ j, w j = 1) (K : ∀ i, PMF (α i)) :
     ∑ s : (Σ j, α j), ENNReal.ofReal (w s.1) * K s.1 s.2 = 1 := by
@@ -282,10 +316,12 @@ private lemma sum_sigma_ofReal_mul {ι : Type*} [Fintype ι] {α : ι → Type*}
     ENNReal.ofReal (w j) * K j y) = ENNReal.ofReal (w j) by
       rw [← Finset.mul_sum, pSum1, mul_one]),
     ← ENNReal.ofReal_sum_of_nonneg (fun j _ ↦ hw₀ j), hw₁, ENNReal.ofReal_one]
+
 private def muxPub {N : ℕ} (w : Fin N → ℝ) (hw₀ : ∀ j, 0 ≤ w j) (hw₁ : ∑ j, w j = 1)
     (Ps : Fin N → RandomizedProtocol X Y Z) : PMF (Σ j : Fin N, (Ps j).Pub) :=
   PMF.ofFintype (fun jm ↦ ENNReal.ofReal (w jm.1) * (Ps jm.1).pubCoin jm.2)
     (sum_sigma_ofReal_mul w hw₀ hw₁ fun j ↦ (Ps j).pubCoin)
+
 private def muxStep {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z)
     (fn : ∀ (j : Fin N) (t : Fin (Ps j).rounds), (Ps j).Pub →
       (∀ s : Fin t.1, (Ps j).Msg ⟨s.1, s.2.trans t.2⟩) → PMF ((Ps j).Msg t))
@@ -396,6 +432,7 @@ private def muxEmb {N : ℕ} (Ps : Fin N → RandomizedProtocol X Y Z)
     (s : Σ j : Fin N, X × Y × (Ps j).Pub × (Ps j).Transcript) :
     X × Y × (Σ j : Fin N, (Ps j).Pub) × (∀ t : Fin (muxR Ps), Fin (muxMC Ps t + 1)) :=
   (s.2.1, s.2.2.1, ⟨s.1, s.2.2.2.1⟩, muxTr Ps s.1 s.2.2.2.2)
+
 private lemma muxEmb_inj {N : ℕ} (Ps : Fin N →
     RandomizedProtocol X Y Z) : Function.Injective (muxEmb Ps) := by
   rintro ⟨i, _, _, _, _⟩ ⟨j, _, _, _, _⟩ h
@@ -474,15 +511,18 @@ theorem RandomizedProtocol.internalInfoCost_mux [Fintype X] [Fintype Y] {N : ℕ
       exact hex ⟨s.2.2.2.2, htr⟩
 
 private def simplexSet (ι : Type*) [Fintype ι] : Set (ι → ℝ) := {v | (∀ i, 0 ≤ v i) ∧ ∑ i, v i = 1}
+
 private lemma simplex_ne {ι : Type*} [Fintype ι] [Nonempty ι] : (simplexSet ι).Nonempty := by
   classical
   let i₀ := Classical.arbitrary ι
   exact ⟨fun i ↦ if i = i₀ then 1 else 0, fun i ↦ by dsimp only; split_ifs <;> norm_num, by simp⟩
+
 private lemma simplex_conv (ι : Type*) [Fintype ι] : Convex ℝ (simplexSet ι) := by
   rintro u ⟨hu0, hu1⟩ v ⟨hv0, hv1⟩ a b ha hb hab
   exact ⟨fun i ↦ add_nonneg (mul_nonneg ha (hu0 i)) (mul_nonneg hb (hv0 i)),
     by simp [Finset.sum_add_distrib, ← Finset.mul_sum,
       hu1, hv1, hab]⟩
+
 private lemma simplex_cpt (ι : Type*) [Fintype ι] : IsCompact (simplexSet ι) :=
   IsCompact.of_isClosed_subset (isCompact_univ_pi fun _ ↦ isCompact_Icc (a := (0 : ℝ)) (b := 1))
     ((show IsClosed {v : ι → ℝ | ∀ i, 0 ≤ v i} by
@@ -490,9 +530,11 @@ private lemma simplex_cpt (ι : Type*) [Fintype ι] : IsCompact (simplexSet ι) 
       exact isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
       (isClosed_eq (by fun_prop) continuous_const))
     fun v ⟨hv0, hv1⟩ i _ ↦ ⟨hv0 i, hv1 ▸ Finset.single_le_sum (fun j _ ↦ hv0 j) (Finset.mem_univ i)⟩
+
 private def pmfSimp {ι : Type*} [Fintype ι] {v : ι → ℝ} (hv : v ∈ simplexSet ι) : PMF ι :=
   PMF.ofFintype (fun i ↦ ENNReal.ofReal (v i))
     (by rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hv.1 i), hv.2, ENNReal.ofReal_one])
+
 private lemma simplex_linear_conc {ι : Type*} [Fintype ι] (c : ι → ℝ) :
     ConcaveOn ℝ (simplexSet ι) (fun v ↦ ∑ i, v i * c i) :=
   ⟨simplex_conv _, fun _ _ _ _ _ _ _ _ _ ↦ by
@@ -579,6 +621,7 @@ private lemma negMulLog_sub_concave {ι α β : Type*} [Fintype ι] [Fintype α]
 private def kerCoord {C : Type*} (P : RandomizedProtocol X Y Z) (coord : X × Y → C)
     (xy : X × Y) (tr : P.Transcript) (cm₀ : C × P.Pub) : ℝ :=
   @ite ℝ (coord xy = cm₀.1) (Classical.propDecidable _) (P.execPMF xy.1 xy.2 (cm₀.2, tr)).toReal 0
+
 private def icVec [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (v : X × Y → ℝ) : ℝ :=
   (Real.log 2)⁻¹ * (((∑ tr, ∑ ym₀, Real.negMulLog (∑ xy, v xy * kerCoord P Prod.snd xy tr ym₀)) -
       ∑ ym₀, Real.negMulLog (∑ xy, v xy * ∑ tr, kerCoord P Prod.snd xy tr ym₀)) +

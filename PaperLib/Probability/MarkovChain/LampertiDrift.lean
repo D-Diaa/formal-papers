@@ -91,6 +91,7 @@ private lemma one_div_pow_nat_eq_rpow_neg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
   rw [one_div, ← Real.rpow_natCast, ← Real.rpow_neg hx]
 
 private def trW0 (α u : ℝ) : ℝ := (u + 1) ^ (-α)
+
 private def trW (α x : ℝ) : ℝ := trW0 α (max x 0)
 
 private lemma hasDerivAt_trW0_chain {α u : ℝ} (hu : 0 < u) :

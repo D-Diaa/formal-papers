@@ -479,10 +479,15 @@ private lemma revIsAsc_imp_revIsDesc (l : List ℤ) (h : revIsAsc l = true) :
   exact h
 
 private def revMkF (x y : List ℤ) : Atom revWitnessSig := ⟨.relF, (x, y)⟩
+
 private def revMkP₁ (x : List ℤ) (v₁ : Bool) : Atom revWitnessSig := ⟨.relP₁, (x, v₁)⟩
+
 private def revMkQ₁ (x : List ℤ) (w₁ : ℕ) : Atom revWitnessSig := ⟨.relQ₁, (x, w₁)⟩
+
 private def revMkP₂ (y : List ℤ) (v₂ : Bool) : Atom revWitnessSig := ⟨.relP₂, (y, v₂)⟩
+
 private def revMkQ₂ (y : List ℤ) (w₂ : ℕ) : Atom revWitnessSig := ⟨.relQ₂, (y, w₂)⟩
+
 private def revMkNewF (v₁ : Bool) (w₁ : ℕ) (v₂ : Bool) (w₂ : ℕ) : Atom revWitnessSig :=
   ⟨.newF, (v₁, w₁, v₂, w₂)⟩
 

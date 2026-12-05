@@ -41,6 +41,7 @@ namespace PaperLib.KnotTheory.Virtual
 open _root_.KnotTheory _root_.KnotTheory.Virtual
 
 private abbrev V3 := (Fin 3 × Bool × Bool) ⊕ (Fin 3 × Bool)
+
 private abbrev B3 := Fin 3 × Bool
 
 private def signZ (b : Bool) : ℤ := if b then 1 else -1
@@ -245,8 +246,11 @@ private abbrev RetCheckNormProp (b₀ b₁ : Bool) : Prop :=
     st^[res.1] (Sum.inr b) = Sum.inr res.2
 
 private lemma omega3_ret_check_ff : RetCheckNormProp false false := by decide
+
 private lemma omega3_ret_check_ft : RetCheckNormProp false true := by decide
+
 private lemma omega3_ret_check_tf : RetCheckNormProp true false := by decide
+
 private lemma omega3_ret_check_tt : RetCheckNormProp true true := by decide
 
 private lemma omega3_ret_check :
@@ -416,6 +420,7 @@ private abbrev RetBucketFastProp (isR : Bool) : Prop :=
           traceRetAux (0, false) stOpp wOpp 8 0 (Sum.inr b)
 
 private lemma omega3_ret_bucket_fast_f : RetBucketFastProp false := by decide
+
 private lemma omega3_ret_bucket_fast_t : RetBucketFastProp true := by decide
 
 private lemma omega3_ret_bucket_fast_pair (isR e₁ e₂ e₃ : Bool)
@@ -510,8 +515,11 @@ private abbrev ClosedBdryNormProp (b₀ b₁ : Bool) : Prop :=
       8 0 (Sum.inl v)).isSome = true
 
 private lemma omega3_closed_bdry_norm_ff : ClosedBdryNormProp false false := by decide
+
 private lemma omega3_closed_bdry_norm_ft : ClosedBdryNormProp false true := by decide
+
 private lemma omega3_closed_bdry_norm_tf : ClosedBdryNormProp true false := by decide
+
 private lemma omega3_closed_bdry_norm_tt : ClosedBdryNormProp true true := by decide
 
 private lemma coherent_ne_norm (isR e₁ e₂ e₃ d σ₀ σ₁ σ₂ : Bool)

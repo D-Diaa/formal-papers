@@ -144,18 +144,24 @@ variable {ι : Type*}
 
 /-- Total voting weight $\sum_{i \in C} w_i$ of a finite coalition $C \subseteq \iota$. -/
 def coalitionWeight (G : WeightedVotingGame ι) (C : Finset ι) : ℝ := ∑ i ∈ C, G.weights i
+
 theorem coalitionWeight_def (G : WeightedVotingGame ι) (C : Finset ι) :
     G.coalitionWeight C = ∑ i ∈ C, G.weights i := rfl
+
 @[simp, grind =] theorem coalitionWeight_empty (G : WeightedVotingGame ι) :
     G.coalitionWeight ∅ = 0 := Finset.sum_empty
+
 @[simp, grind =] theorem coalitionWeight_singleton (G : WeightedVotingGame ι) (i : ι) :
     G.coalitionWeight {i} = G.weights i := Finset.sum_singleton G.weights i
+
 theorem coalitionWeight_insert [DecidableEq ι] (G : WeightedVotingGame ι) {i : ι} {C : Finset ι}
     (hi : i ∉ C) : G.coalitionWeight (insert i C) = G.weights i + G.coalitionWeight C :=
   Finset.sum_insert hi
+
 theorem coalitionWeight_erase [DecidableEq ι] (G : WeightedVotingGame ι) {i : ι} {C : Finset ι}
     (hi : i ∈ C) : G.coalitionWeight (C.erase i) = G.coalitionWeight C - G.weights i := by
   simpa only [coalitionWeight_def] using Finset.sum_erase_eq_sub hi
+
 /-- Coalition weight is monotone under inclusion when weights are nonnegative. -/
 theorem coalitionWeight_mono (G : WeightedVotingGame ι) {C D : Finset ι} (hCD : C ⊆ D)
     (hw : ∀ i ∈ D, 0 ≤ G.weights i) : G.coalitionWeight C ≤ G.coalitionWeight D :=
@@ -163,8 +169,10 @@ theorem coalitionWeight_mono (G : WeightedVotingGame ι) {C D : Finset ι} (hCD 
 
 /-- A coalition `C` is winning in `G` if its total weight meets or exceeds `G.quota`. -/
 def IsWinning (G : WeightedVotingGame ι) (C : Finset ι) : Prop := G.quota ≤ G.coalitionWeight C
+
 theorem isWinning_def (G : WeightedVotingGame ι) (C : Finset ι) :
     G.IsWinning C = (G.quota ≤ G.coalitionWeight C) := rfl
+
 @[simp, grind =] theorem isWinning_iff {G : WeightedVotingGame ι} {C : Finset ι} :
     G.IsWinning C ↔ G.quota ≤ G.coalitionWeight C := Iff.rfl
 
@@ -184,9 +192,11 @@ theorem IsWinning.nonempty_of_quota_pos {G : WeightedVotingGame ι} {C : Finset 
 `i`'s weight drops the total weight strictly below `G.quota`. -/
 def IsCritical (G : WeightedVotingGame ι) (i : ι) (C : Finset ι) : Prop :=
   i ∈ C ∧ G.IsWinning C ∧ G.coalitionWeight C - G.weights i < G.quota
+
 theorem isCritical_def (G : WeightedVotingGame ι) (i : ι) (C : Finset ι) :
     G.IsCritical i C = (i ∈ C ∧ G.IsWinning C ∧ G.coalitionWeight C - G.weights i < G.quota) :=
   rfl
+
 @[simp, grind =] theorem isCritical_iff {G : WeightedVotingGame ι} {i : ι} {C : Finset ι} :
     G.IsCritical i C ↔ i ∈ C ∧ G.IsWinning C ∧ G.coalitionWeight C - G.weights i < G.quota :=
   Iff.rfl
@@ -201,8 +211,10 @@ theorem isCritical_iff_erase [DecidableEq ι] {G : WeightedVotingGame ι} {i : �
 
 theorem IsCritical.mem {G : WeightedVotingGame ι} {i : ι} {C : Finset ι}
     (h : G.IsCritical i C) : i ∈ C := h.1
+
 theorem IsCritical.isWinning {G : WeightedVotingGame ι} {i : ι} {C : Finset ι}
     (h : G.IsCritical i C) : G.IsWinning C := h.2.1
+
 theorem IsCritical.sub_lt_quota {G : WeightedVotingGame ι} {i : ι} {C : Finset ι}
     (h : G.IsCritical i C) : G.coalitionWeight C - G.weights i < G.quota := h.2.2
 
@@ -225,10 +237,12 @@ variable {ι : Type*} [Fintype ι]
 /-- Finset of coalitions in which player `i` is critical. -/
 noncomputable def criticalCoalitions (G : WeightedVotingGame ι) (i : ι) : Finset (Finset ι) :=
   @Finset.filter (Finset ι) (fun C ↦ G.IsCritical i C) (Classical.decPred _) Finset.univ
+
 theorem criticalCoalitions_def (G : WeightedVotingGame ι) (i : ι) :
     G.criticalCoalitions i =
       @Finset.filter (Finset ι) (fun C ↦ G.IsCritical i C) (Classical.decPred _) Finset.univ :=
   rfl
+
 @[simp, grind =] theorem mem_criticalCoalitions {G : WeightedVotingGame ι} {i : ι}
     {C : Finset ι} : C ∈ G.criticalCoalitions i ↔ G.IsCritical i C := by
   simp only [criticalCoalitions_def, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -242,6 +256,7 @@ theorem criticalCoalitions_eq_empty_of_weights_nonpos {G : WeightedVotingGame ι
 /-- Number of coalitions in which player `i` is critical. -/
 noncomputable def criticalCount (G : WeightedVotingGame ι) (i : ι) : ℕ :=
   (G.criticalCoalitions i).card
+
 theorem criticalCount_def (G : WeightedVotingGame ι) (i : ι) :
     G.criticalCount i = (G.criticalCoalitions i).card := rfl
 
@@ -257,6 +272,7 @@ theorem criticalCount_eq_zero_of_weights_nonpos {G : WeightedVotingGame ι} {i :
 
 /-- Total number of critical player-coalition pairs across all players. -/
 noncomputable def totalCriticalCount (G : WeightedVotingGame ι) : ℕ := ∑ i : ι, G.criticalCount i
+
 theorem totalCriticalCount_def (G : WeightedVotingGame ι) :
     G.totalCriticalCount = ∑ i : ι, G.criticalCount i := rfl
 
@@ -278,6 +294,7 @@ theorem totalCriticalCount_pos_iff {G : WeightedVotingGame ι} :
 /-- Absolute Banzhaf power index $\beta_i(G) = \gamma_i(G) / 2^{|\iota| - 1}$ of player `i`. -/
 noncomputable def absBanzhafIndex (G : WeightedVotingGame ι) (i : ι) : ℝ :=
   (G.criticalCount i : ℝ) / (2 : ℝ) ^ (Fintype.card ι - 1)
+
 theorem absBanzhafIndex_def (G : WeightedVotingGame ι) (i : ι) :
     G.absBanzhafIndex i = (G.criticalCount i : ℝ) / (2 : ℝ) ^ (Fintype.card ι - 1) := rfl
 
@@ -310,6 +327,7 @@ theorem sum_absBanzhafIndex_eq (G : WeightedVotingGame ι) :
 player `i` (returning `0` by Lean division totalization when `G.totalCriticalCount = 0`). -/
 noncomputable def normBanzhafIndex (G : WeightedVotingGame ι) (i : ι) : ℝ :=
   (G.criticalCount i : ℝ) / (G.totalCriticalCount : ℝ)
+
 theorem normBanzhafIndex_def (G : WeightedVotingGame ι) (i : ι) :
     G.normBanzhafIndex i = (G.criticalCount i : ℝ) / (G.totalCriticalCount : ℝ) := rfl
 
@@ -354,14 +372,19 @@ variable {ι κ μ : Type*}
 def reindex (G : WeightedVotingGame ι) (e : ι ≃ κ) : WeightedVotingGame κ where
   weights j := G.weights (e.symm j)
   quota := G.quota
+
 theorem reindex_def (G : WeightedVotingGame ι) (e : ι ≃ κ) :
     G.reindex e = ⟨fun j ↦ G.weights (e.symm j), G.quota⟩ := rfl
+
 @[simp, grind =] theorem reindex_weights (G : WeightedVotingGame ι) (e : ι ≃ κ) (j : κ) :
     (G.reindex e).weights j = G.weights (e.symm j) := rfl
+
 @[simp, grind =] theorem reindex_quota (G : WeightedVotingGame ι) (e : ι ≃ κ) :
     (G.reindex e).quota = G.quota := rfl
+
 @[simp] theorem reindex_refl (G : WeightedVotingGame ι) : G.reindex (Equiv.refl ι) = G := by
   ext <;> rfl
+
 theorem reindex_trans (G : WeightedVotingGame ι) (e₁ : ι ≃ κ) (e₂ : κ ≃ μ) :
     (G.reindex e₁).reindex e₂ = G.reindex (e₁.trans e₂) := rfl
 
@@ -426,12 +449,16 @@ theorem absBanzhafIndex_eq_of_weights_eq [Fintype ι] (G : WeightedVotingGame ι
 def scale (G : WeightedVotingGame ι) (c : ℝ) : WeightedVotingGame ι where
   weights i := c * G.weights i
   quota := c * G.quota
+
 theorem scale_def (G : WeightedVotingGame ι) (c : ℝ) :
     G.scale c = ⟨fun i ↦ c * G.weights i, c * G.quota⟩ := rfl
+
 @[simp, grind =] theorem scale_weights (G : WeightedVotingGame ι) (c : ℝ) (i : ι) :
     (G.scale c).weights i = c * G.weights i := rfl
+
 @[simp, grind =] theorem scale_quota (G : WeightedVotingGame ι) (c : ℝ) :
     (G.scale c).quota = c * G.quota := rfl
+
 @[simp, grind =] theorem coalitionWeight_scale (G : WeightedVotingGame ι) (c : ℝ) (C : Finset ι) :
     (G.scale c).coalitionWeight C = c * G.coalitionWeight C := by
   simp only [coalitionWeight_def, scale_weights, Finset.mul_sum]
@@ -493,21 +520,27 @@ variable {ι : Type*} {k : ℕ}
 /-- Total voting weight $\sum_{i \in C} w_{i, r}$ of coalition `C` in coordinate `r : Fin k`. -/
 def coalitionWeight (G : MultiWeightedVotingGame ι k) (C : Finset ι) (r : Fin k) : ℝ :=
   ∑ i ∈ C, G.weights i r
+
 theorem coalitionWeight_def (G : MultiWeightedVotingGame ι k) (C : Finset ι) (r : Fin k) :
     G.coalitionWeight C r = ∑ i ∈ C, G.weights i r := rfl
+
 @[simp, grind =] theorem coalitionWeight_empty (G : MultiWeightedVotingGame ι k) (r : Fin k) :
     G.coalitionWeight ∅ r = 0 := Finset.sum_empty
+
 @[simp, grind =] theorem coalitionWeight_singleton (G : MultiWeightedVotingGame ι k) (i : ι)
     (r : Fin k) : G.coalitionWeight {i} r = G.weights i r :=
   Finset.sum_singleton (fun j ↦ G.weights j r) i
+
 theorem coalitionWeight_insert [DecidableEq ι] (G : MultiWeightedVotingGame ι k) {i : ι}
     {C : Finset ι} (hi : i ∉ C) (r : Fin k) :
     G.coalitionWeight (insert i C) r = G.weights i r + G.coalitionWeight C r :=
   Finset.sum_insert hi
+
 theorem coalitionWeight_erase [DecidableEq ι] (G : MultiWeightedVotingGame ι k) {i : ι}
     {C : Finset ι} (hi : i ∈ C) (r : Fin k) :
     G.coalitionWeight (C.erase i) r = G.coalitionWeight C r - G.weights i r := by
   simpa only [coalitionWeight_def] using Finset.sum_erase_eq_sub hi
+
 /-- Coordinatewise coalition weight is monotone under inclusion when weights are nonnegative. -/
 theorem coalitionWeight_mono (G : MultiWeightedVotingGame ι k) {C D : Finset ι} (hCD : C ⊆ D)
     (hw : ∀ i ∈ D, ∀ r : Fin k, 0 ≤ G.weights i r) (r : Fin k) :
@@ -517,8 +550,10 @@ theorem coalitionWeight_mono (G : MultiWeightedVotingGame ι k) {C D : Finset ι
 /-- Coalition `C` is winning in a multi-quota game `G` if it meets every quota coordinate `r`. -/
 def IsWinning (G : MultiWeightedVotingGame ι k) (C : Finset ι) : Prop :=
   ∀ r : Fin k, G.quota r ≤ G.coalitionWeight C r
+
 theorem isWinning_def (G : MultiWeightedVotingGame ι k) (C : Finset ι) :
     G.IsWinning C = (∀ r : Fin k, G.quota r ≤ G.coalitionWeight C r) := rfl
+
 @[simp, grind =] theorem isWinning_iff {G : MultiWeightedVotingGame ι k} {C : Finset ι} :
     G.IsWinning C ↔ ∀ r : Fin k, G.quota r ≤ G.coalitionWeight C r := Iff.rfl
 
@@ -531,10 +566,12 @@ theorem IsWinning.mono {G : MultiWeightedVotingGame ι k} {C D : Finset ι} (hC 
 winning, and removing `i` causes at least one quota criterion `r : Fin k` to fail. -/
 def IsCritical (G : MultiWeightedVotingGame ι k) (i : ι) (C : Finset ι) : Prop :=
   i ∈ C ∧ G.IsWinning C ∧ ∃ r : Fin k, G.coalitionWeight C r - G.weights i r < G.quota r
+
 theorem isCritical_def (G : MultiWeightedVotingGame ι k) (i : ι) (C : Finset ι) :
     G.IsCritical i C =
       (i ∈ C ∧ G.IsWinning C ∧ ∃ r : Fin k, G.coalitionWeight C r - G.weights i r < G.quota r) :=
   rfl
+
 @[simp, grind =] theorem isCritical_iff {G : MultiWeightedVotingGame ι k} {i : ι} {C : Finset ι} :
     G.IsCritical i C ↔
       i ∈ C ∧ G.IsWinning C ∧ ∃ r : Fin k, G.coalitionWeight C r - G.weights i r < G.quota r :=
@@ -550,6 +587,7 @@ theorem isCritical_iff_erase [DecidableEq ι] {G : MultiWeightedVotingGame ι k}
 
 theorem IsCritical.mem {G : MultiWeightedVotingGame ι k} {i : ι} {C : Finset ι}
     (h : G.IsCritical i C) : i ∈ C := h.1
+
 theorem IsCritical.isWinning {G : MultiWeightedVotingGame ι k} {i : ι} {C : Finset ι}
     (h : G.IsCritical i C) : G.IsWinning C := h.2.1
 
@@ -573,10 +611,12 @@ variable {ι : Type*} [Fintype ι] {k : ℕ}
 noncomputable def criticalCoalitions (G : MultiWeightedVotingGame ι k) (i : ι) :
     Finset (Finset ι) :=
   @Finset.filter (Finset ι) (fun C ↦ G.IsCritical i C) (Classical.decPred _) Finset.univ
+
 theorem criticalCoalitions_def (G : MultiWeightedVotingGame ι k) (i : ι) :
     G.criticalCoalitions i =
       @Finset.filter (Finset ι) (fun C ↦ G.IsCritical i C) (Classical.decPred _) Finset.univ :=
   rfl
+
 @[simp, grind =] theorem mem_criticalCoalitions {G : MultiWeightedVotingGame ι k} {i : ι}
     {C : Finset ι} : C ∈ G.criticalCoalitions i ↔ G.IsCritical i C := by
   simp only [criticalCoalitions_def, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -590,6 +630,7 @@ theorem criticalCoalitions_eq_empty_of_weights_nonpos {G : MultiWeightedVotingGa
 /-- Number of coalitions in which player `i` is critical in a multi-quota game. -/
 noncomputable def criticalCount (G : MultiWeightedVotingGame ι k) (i : ι) : ℕ :=
   (G.criticalCoalitions i).card
+
 theorem criticalCount_def (G : MultiWeightedVotingGame ι k) (i : ι) :
     G.criticalCount i = (G.criticalCoalitions i).card := rfl
 
@@ -606,6 +647,7 @@ theorem criticalCount_eq_zero_of_weights_nonpos {G : MultiWeightedVotingGame ι 
 /-- Total number of critical player-coalition pairs across all players in a multi-quota game. -/
 noncomputable def totalCriticalCount (G : MultiWeightedVotingGame ι k) : ℕ :=
   ∑ i : ι, G.criticalCount i
+
 theorem totalCriticalCount_def (G : MultiWeightedVotingGame ι k) :
     G.totalCriticalCount = ∑ i : ι, G.criticalCount i := rfl
 
@@ -628,6 +670,7 @@ theorem totalCriticalCount_pos_iff {G : MultiWeightedVotingGame ι k} :
 game. -/
 noncomputable def absBanzhafIndex (G : MultiWeightedVotingGame ι k) (i : ι) : ℝ :=
   (G.criticalCount i : ℝ) / (2 : ℝ) ^ (Fintype.card ι - 1)
+
 theorem absBanzhafIndex_def (G : MultiWeightedVotingGame ι k) (i : ι) :
     G.absBanzhafIndex i = (G.criticalCount i : ℝ) / (2 : ℝ) ^ (Fintype.card ι - 1) := rfl
 
@@ -662,6 +705,7 @@ theorem sum_absBanzhafIndex_eq (G : MultiWeightedVotingGame ι k) :
 multi-quota game (returning `0` by Lean division totalization when `G.totalCriticalCount = 0`). -/
 noncomputable def normBanzhafIndex (G : MultiWeightedVotingGame ι k) (i : ι) : ℝ :=
   (G.criticalCount i : ℝ) / (G.totalCriticalCount : ℝ)
+
 theorem normBanzhafIndex_def (G : MultiWeightedVotingGame ι k) (i : ι) :
     G.normBanzhafIndex i = (G.criticalCount i : ℝ) / (G.totalCriticalCount : ℝ) := rfl
 
@@ -710,14 +754,19 @@ variable {ι κ μ : Type*} {k : ℕ}
 def reindex (G : MultiWeightedVotingGame ι k) (e : ι ≃ κ) : MultiWeightedVotingGame κ k where
   weights j r := G.weights (e.symm j) r
   quota := G.quota
+
 theorem reindex_def (G : MultiWeightedVotingGame ι k) (e : ι ≃ κ) :
     G.reindex e = ⟨fun j r ↦ G.weights (e.symm j) r, G.quota⟩ := rfl
+
 @[simp, grind =] theorem reindex_weights (G : MultiWeightedVotingGame ι k) (e : ι ≃ κ) (j : κ)
     (r : Fin k) : (G.reindex e).weights j r = G.weights (e.symm j) r := rfl
+
 @[simp, grind =] theorem reindex_quota (G : MultiWeightedVotingGame ι k) (e : ι ≃ κ)
     (r : Fin k) : (G.reindex e).quota r = G.quota r := rfl
+
 @[simp] theorem reindex_refl (G : MultiWeightedVotingGame ι k) :
     G.reindex (Equiv.refl ι) = G := by ext <;> rfl
+
 theorem reindex_trans (G : MultiWeightedVotingGame ι k) (e₁ : ι ≃ κ) (e₂ : κ ≃ μ) :
     (G.reindex e₁).reindex e₂ = G.reindex (e₁.trans e₂) := rfl
 
@@ -784,12 +833,16 @@ theorem absBanzhafIndex_eq_of_weights_eq [Fintype ι] (G : MultiWeightedVotingGa
 def scaleVec (G : MultiWeightedVotingGame ι k) (c : Fin k → ℝ) : MultiWeightedVotingGame ι k where
   weights i r := c r * G.weights i r
   quota r := c r * G.quota r
+
 theorem scaleVec_def (G : MultiWeightedVotingGame ι k) (c : Fin k → ℝ) :
     G.scaleVec c = ⟨fun i r ↦ c r * G.weights i r, fun r ↦ c r * G.quota r⟩ := rfl
+
 @[simp, grind =] theorem scaleVec_weights (G : MultiWeightedVotingGame ι k) (c : Fin k → ℝ)
     (i : ι) (r : Fin k) : (G.scaleVec c).weights i r = c r * G.weights i r := rfl
+
 @[simp, grind =] theorem scaleVec_quota (G : MultiWeightedVotingGame ι k) (c : Fin k → ℝ)
     (r : Fin k) : (G.scaleVec c).quota r = c r * G.quota r := rfl
+
 @[simp, grind =] theorem coalitionWeight_scaleVec (G : MultiWeightedVotingGame ι k)
     (c : Fin k → ℝ) (C : Finset ι) (r : Fin k) :
     (G.scaleVec c).coalitionWeight C r = c r * G.coalitionWeight C r := by
@@ -835,10 +888,13 @@ theorem normBanzhafIndex_scaleVec [Fintype ι] {G : MultiWeightedVotingGame ι k
 /-- Uniform scalar scaling of a multi-quota weighted voting game by `c : ℝ`. -/
 def scale (G : MultiWeightedVotingGame ι k) (c : ℝ) : MultiWeightedVotingGame ι k :=
   G.scaleVec fun _ ↦ c
+
 theorem scale_def (G : MultiWeightedVotingGame ι k) (c : ℝ) :
     G.scale c = G.scaleVec (fun _ ↦ c) := rfl
+
 @[simp, grind =] theorem scale_weights (G : MultiWeightedVotingGame ι k) (c : ℝ) (i : ι)
     (r : Fin k) : (G.scale c).weights i r = c * G.weights i r := rfl
+
 @[simp, grind =] theorem scale_quota (G : MultiWeightedVotingGame ι k) (c : ℝ) (r : Fin k) :
     (G.scale c).quota r = c * G.quota r := rfl
 
@@ -866,12 +922,16 @@ variable {ι : Type*}
 def WeightedVotingGame.toMulti (G : WeightedVotingGame ι) : MultiWeightedVotingGame ι 1 where
   weights i _ := G.weights i
   quota _ := G.quota
+
 theorem WeightedVotingGame.toMulti_def (G : WeightedVotingGame ι) :
     G.toMulti = ⟨fun i _ ↦ G.weights i, fun _ ↦ G.quota⟩ := rfl
+
 @[simp, grind =] theorem WeightedVotingGame.toMulti_weights (G : WeightedVotingGame ι) (i : ι)
     (r : Fin 1) : G.toMulti.weights i r = G.weights i := rfl
+
 @[simp, grind =] theorem WeightedVotingGame.toMulti_quota (G : WeightedVotingGame ι)
     (r : Fin 1) : G.toMulti.quota r = G.quota := rfl
+
 @[simp, grind =] theorem WeightedVotingGame.coalitionWeight_toMulti (G : WeightedVotingGame ι)
     (C : Finset ι) (r : Fin 1) : G.toMulti.coalitionWeight C r = G.coalitionWeight C := rfl
 
@@ -929,10 +989,13 @@ theorem WeightedVotingGame.toMulti_scale (G : WeightedVotingGame ι) (c : ℝ) :
 def MultiWeightedVotingGame.toSingle (G : MultiWeightedVotingGame ι 1) : WeightedVotingGame ι where
   weights i := G.weights i 0
   quota := G.quota 0
+
 theorem MultiWeightedVotingGame.toSingle_def (G : MultiWeightedVotingGame ι 1) :
     G.toSingle = ⟨fun i ↦ G.weights i 0, G.quota 0⟩ := rfl
+
 @[simp, grind =] theorem MultiWeightedVotingGame.toSingle_weights (G : MultiWeightedVotingGame ι 1)
     (i : ι) : G.toSingle.weights i = G.weights i 0 := rfl
+
 @[simp, grind =] theorem MultiWeightedVotingGame.toSingle_quota (G : MultiWeightedVotingGame ι 1) :
     G.toSingle.quota = G.quota 0 := rfl
 
@@ -947,6 +1010,7 @@ def WeightedVotingGame.equivMulti (ι : Type*) :
 
 @[simp] theorem WeightedVotingGame.equivMulti_apply (G : WeightedVotingGame ι) :
     WeightedVotingGame.equivMulti ι G = G.toMulti := rfl
+
 @[simp] theorem WeightedVotingGame.equivMulti_symm_apply (G : MultiWeightedVotingGame ι 1) :
     (WeightedVotingGame.equivMulti ι).symm G = G.toSingle := rfl
 
@@ -1070,10 +1134,14 @@ section Witnesses
 def majorityThreeGame : WeightedVotingGame (Fin 3) where
   weights _ := 1
   quota := 2
+
 theorem majorityThreeGame_def : majorityThreeGame = ⟨fun _ ↦ 1, 2⟩ := rfl
+
 @[simp, grind =] theorem majorityThreeGame_weights (i : Fin 3) :
     majorityThreeGame.weights i = 1 := rfl
+
 @[simp, grind =] theorem majorityThreeGame_quota : majorityThreeGame.quota = 2 := rfl
+
 @[simp, grind =] theorem coalitionWeight_majorityThreeGame (C : Finset (Fin 3)) :
     majorityThreeGame.coalitionWeight C = (C.card : ℝ) := by
   simp [WeightedVotingGame.coalitionWeight_def]
@@ -1097,12 +1165,15 @@ theorem isCritical_majorityThreeGame_iff {i : Fin 3} {C : Finset (Fin 3)} :
 theorem isWinning_majorityThreeGame_pair :
     majorityThreeGame.IsWinning ({0, 1} : Finset (Fin 3)) := by
   rw [isWinning_majorityThreeGame_iff]; decide
+
 theorem not_isWinning_majorityThreeGame_singleton :
     ¬ majorityThreeGame.IsWinning ({0} : Finset (Fin 3)) := by
   rw [isWinning_majorityThreeGame_iff]; decide
+
 theorem isCritical_majorityThreeGame_pair :
     majorityThreeGame.IsCritical 0 ({0, 1} : Finset (Fin 3)) := by
   rw [isCritical_majorityThreeGame_iff]; decide
+
 theorem not_isCritical_majorityThreeGame_univ :
     ¬ majorityThreeGame.IsCritical 0 (Finset.univ : Finset (Fin 3)) := by
   rw [isCritical_majorityThreeGame_iff]; decide
@@ -1140,12 +1211,16 @@ weight `0`, and `quota = 1`. -/
 def dictatorGame {ι : Type*} [DecidableEq ι] (d : ι) : WeightedVotingGame ι where
   weights i := if i = d then 1 else 0
   quota := 1
+
 theorem dictatorGame_def {ι : Type*} [DecidableEq ι] (d : ι) :
     dictatorGame d = ⟨fun i ↦ if i = d then 1 else 0, 1⟩ := rfl
+
 @[simp, grind =] theorem dictatorGame_weights {ι : Type*} [DecidableEq ι] (d i : ι) :
     (dictatorGame d).weights i = if i = d then 1 else 0 := rfl
+
 @[simp, grind =] theorem dictatorGame_quota {ι : Type*} [DecidableEq ι] (d : ι) :
     (dictatorGame d).quota = 1 := rfl
+
 @[simp, grind =] theorem coalitionWeight_dictatorGame {ι : Type*} [DecidableEq ι] (d : ι)
     (C : Finset ι) : (dictatorGame d).coalitionWeight C = if d ∈ C then 1 else 0 := by
   simp only [WeightedVotingGame.coalitionWeight_def, dictatorGame_weights, Finset.sum_ite_eq']
@@ -1222,6 +1297,7 @@ def dualQuotaThreeGame : MultiWeightedVotingGame (Fin 3) 2 where
   quota r := match r with
     | 0 => 2
     | 1 => 1
+
 theorem dualQuotaThreeGame_def :
     dualQuotaThreeGame =
       ⟨fun i r ↦ match r with | 0 => 1 | 1 => if i = 0 then 1 else 0,

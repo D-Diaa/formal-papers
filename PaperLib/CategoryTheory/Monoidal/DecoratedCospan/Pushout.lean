@@ -107,6 +107,7 @@ theorem pushoutInr_def (f : Y ⟶ X) (g : Y ⟶ Z) :
 
 @[simp, grind =] theorem pushoutInl_apply (f : Y ⟶ X) (g : Y ⟶ Z) (x : X) :
     pushoutInl f g x = Quot.mk _ (Sum.inl x) := (rfl)
+
 @[simp, grind =] theorem pushoutInr_apply (f : Y ⟶ X) (g : Y ⟶ Z) (z : Z) :
     pushoutInr f g z = Quot.mk _ (Sum.inr z) := (rfl)
 
@@ -138,6 +139,7 @@ theorem pushoutDesc_def {f : Y ⟶ X} {g : Y ⟶ Z} (h : X ⟶ W) (k : Z ⟶ W)
 
 @[simp, grind =] theorem pushoutDesc_mk_inl {f : Y ⟶ X} {g : Y ⟶ Z} (h : X ⟶ W) (k : Z ⟶ W)
     (w : f ≫ h = g ≫ k) (x : X) : pushoutDesc h k w (Quot.mk _ (Sum.inl x)) = h x := (rfl)
+
 @[simp, grind =] theorem pushoutDesc_mk_inr {f : Y ⟶ X} {g : Y ⟶ Z} (h : X ⟶ W) (k : Z ⟶ W)
     (w : f ≫ h = g ≫ k) (z : Z) : pushoutDesc h k w (Quot.mk _ (Sum.inr z)) = k z := (rfl)
 
@@ -190,8 +192,10 @@ def pushoutSymmEquiv (f : Y ⟶ X) (g : Y ⟶ Z) : PushoutType f g ≃ PushoutTy
 
 @[simp, grind =] theorem pushoutSymmEquiv_mk_inl (f : Y ⟶ X) (g : Y ⟶ Z) (x : X) :
     pushoutSymmEquiv f g (Quot.mk _ (Sum.inl x)) = Quot.mk _ (Sum.inr x) := (rfl)
+
 @[simp, grind =] theorem pushoutSymmEquiv_mk_inr (f : Y ⟶ X) (g : Y ⟶ Z) (z : Z) :
     pushoutSymmEquiv f g (Quot.mk _ (Sum.inr z)) = Quot.mk _ (Sum.inl z) := (rfl)
+
 @[simp, grind =] theorem pushoutSymmEquiv_symm (f : Y ⟶ X) (g : Y ⟶ Z) :
     (pushoutSymmEquiv f g).symm = pushoutSymmEquiv g f := (rfl)
 
@@ -207,8 +211,10 @@ def pushoutLeftIdEquiv (g : Y ⟶ Z) : PushoutType (𝟙 Y) g ≃ Z where
 
 @[simp, grind =] theorem pushoutLeftIdEquiv_mk_inl (g : Y ⟶ Z) (y : Y) :
     pushoutLeftIdEquiv g (dsimp% Quot.mk _ (Sum.inl y)) = g y := (rfl)
+
 @[simp, grind =] theorem pushoutLeftIdEquiv_mk_inr (g : Y ⟶ Z) (z : Z) :
     pushoutLeftIdEquiv g (dsimp% Quot.mk _ (Sum.inr z)) = z := (rfl)
+
 @[simp, grind =] theorem pushoutLeftIdEquiv_symm_apply (g : Y ⟶ Z) (z : Z) :
     (pushoutLeftIdEquiv g).symm z = Quot.mk _ (Sum.inr z) := (rfl)
 
@@ -217,6 +223,7 @@ def pushoutLeftIdIso (g : Y ⟶ Z) : pushoutObj (𝟙 Y) g ≅ Z := equivEquivIs
 
 @[simp, grind =] theorem pushoutLeftIdIso_hom (g : Y ⟶ Z) :
     (pushoutLeftIdIso g).hom = homMk (pushoutLeftIdEquiv g) := (rfl)
+
 @[simp, grind =] theorem pushoutLeftIdIso_inv (g : Y ⟶ Z) :
     (pushoutLeftIdIso g).inv = homMk (pushoutLeftIdEquiv g).symm := (rfl)
 
@@ -232,8 +239,10 @@ def pushoutRightIdEquiv (f : Y ⟶ X) : PushoutType f (𝟙 Y) ≃ X where
 
 @[simp, grind =] theorem pushoutRightIdEquiv_mk_inl (f : Y ⟶ X) (x : X) :
     pushoutRightIdEquiv f (dsimp% Quot.mk _ (Sum.inl x)) = x := (rfl)
+
 @[simp, grind =] theorem pushoutRightIdEquiv_mk_inr (f : Y ⟶ X) (y : Y) :
     pushoutRightIdEquiv f (dsimp% Quot.mk _ (Sum.inr y)) = f y := (rfl)
+
 @[simp, grind =] theorem pushoutRightIdEquiv_symm_apply (f : Y ⟶ X) (x : X) :
     (pushoutRightIdEquiv f).symm x = Quot.mk _ (Sum.inl x) := (rfl)
 
@@ -243,6 +252,7 @@ def pushoutRightIdIso (f : Y ⟶ X) : pushoutObj f (𝟙 Y) ≅ X :=
 
 @[simp, grind =] theorem pushoutRightIdIso_hom (f : Y ⟶ X) :
     (pushoutRightIdIso f).hom = homMk (pushoutRightIdEquiv f) := (rfl)
+
 @[simp, grind =] theorem pushoutRightIdIso_inv (f : Y ⟶ X) :
     (pushoutRightIdIso f).inv = homMk (pushoutRightIdEquiv f).symm := (rfl)
 
@@ -263,9 +273,11 @@ def pushoutSurjectiveSelfEquiv (h : Y ⟶ X) (hh : Function.Surjective h) :
 @[simp, grind =] theorem pushoutSurjectiveSelfEquiv_mk_inl (h : Y ⟶ X)
     (hh : Function.Surjective h) (x : X) :
     pushoutSurjectiveSelfEquiv h hh (Quot.mk _ (Sum.inl x)) = x := (rfl)
+
 @[simp, grind =] theorem pushoutSurjectiveSelfEquiv_mk_inr (h : Y ⟶ X)
     (hh : Function.Surjective h) (x : X) :
     pushoutSurjectiveSelfEquiv h hh (Quot.mk _ (Sum.inr x)) = x := (rfl)
+
 @[simp, grind =] theorem pushoutSurjectiveSelfEquiv_symm_apply (h : Y ⟶ X)
     (hh : Function.Surjective h) (x : X) :
     (pushoutSurjectiveSelfEquiv h hh).symm x = Quot.mk _ (Sum.inl x) := (rfl)
@@ -276,6 +288,7 @@ def pushoutSurjectiveSelfIso (h : Y ⟶ X) (hh : Function.Surjective h) : pushou
 
 @[simp, grind =] theorem pushoutSurjectiveSelfIso_hom (h : Y ⟶ X) (hh : Function.Surjective h) :
     (pushoutSurjectiveSelfIso h hh).hom = homMk (pushoutSurjectiveSelfEquiv h hh) := (rfl)
+
 @[simp, grind =] theorem pushoutSurjectiveSelfIso_inv (h : Y ⟶ X) (hh : Function.Surjective h) :
     (pushoutSurjectiveSelfIso h hh).inv = homMk (pushoutSurjectiveSelfEquiv h hh).symm := (rfl)
 
@@ -288,6 +301,7 @@ def pushoutEmptyEquiv (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y] : PushoutType f g 
 
 @[simp, grind =] theorem pushoutEmptyEquiv_mk (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y] (s : X ⊕ Z) :
     pushoutEmptyEquiv f g (Quot.mk _ s) = s := (rfl)
+
 @[simp, grind =] theorem pushoutEmptyEquiv_symm_apply (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y]
     (s : X ⊕ Z) : (pushoutEmptyEquiv f g).symm s = Quot.mk _ s := (rfl)
 
@@ -298,6 +312,7 @@ def pushoutEmptyIso (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y] :
 
 @[simp, grind =] theorem pushoutEmptyIso_hom (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y] :
     (pushoutEmptyIso f g).hom = homMk (pushoutEmptyEquiv f g) := (rfl)
+
 @[simp, grind =] theorem pushoutEmptyIso_inv (f : Y ⟶ X) (g : Y ⟶ Z) [IsEmpty Y] :
     (pushoutEmptyIso f g).inv = homMk (pushoutEmptyEquiv f g).symm := (rfl)
 
@@ -321,10 +336,13 @@ theorem PushoutMonicRel_def (f : Y ⟶ X) (g : Y ⟶ Z) (a b : X ⊕ Z) :
 
 @[simp, grind =] theorem pushoutMonicRel_inl_inl (f : Y ⟶ X) (g : Y ⟶ Z) (x₁ x₂ : X) :
     PushoutMonicRel f g (Sum.inl x₁) (Sum.inl x₂) ↔ x₁ = x₂ := Iff.rfl
+
 @[simp, grind =] theorem pushoutMonicRel_inr_inr (f : Y ⟶ X) (g : Y ⟶ Z) (z₁ z₂ : Z) :
     PushoutMonicRel f g (Sum.inr z₁) (Sum.inr z₂) ↔ z₁ = z₂ := Iff.rfl
+
 @[simp, grind =] theorem pushoutMonicRel_inl_inr (f : Y ⟶ X) (g : Y ⟶ Z) (x : X) (z : Z) :
     PushoutMonicRel f g (Sum.inl x) (Sum.inr z) ↔ ∃ y : Y, f y = x ∧ g y = z := Iff.rfl
+
 @[simp, grind =] theorem pushoutMonicRel_inr_inl (f : Y ⟶ X) (g : Y ⟶ Z) (z : Z) (x : X) :
     PushoutMonicRel f g (Sum.inr z) (Sum.inl x) ↔ ∃ y : Y, f y = x ∧ g y = z := Iff.rfl
 
@@ -412,6 +430,7 @@ noncomputable def pushoutMonicEquiv (f : Y ⟶ X) {g : Y ⟶ Z} (hg : Function.I
 @[simp, grind =] theorem pushoutMonicEquiv_mk_inl (f : Y ⟶ X) {g : Y ⟶ Z}
     (hg : Function.Injective g) (x : X) :
     pushoutMonicEquiv f hg (Quot.mk _ (Sum.inl x)) = Sum.inl x := (rfl)
+
 @[simp, grind =] theorem pushoutMonicEquiv_mk_inr_of_notMem (f : Y ⟶ X) {g : Y ⟶ Z}
     (hg : Function.Injective g) {z : Z} (hz : z ∉ Set.range g) :
     pushoutMonicEquiv f hg (Quot.mk _ (Sum.inr z)) = Sum.inr ⟨z, hz⟩ := by
@@ -419,13 +438,16 @@ noncomputable def pushoutMonicEquiv (f : Y ⟶ X) {g : Y ⟶ Z} (hg : Function.I
   change (if hz' : z ∈ Set.range g then Sum.inl (f (Set.mem_range.mp hz').choose)
     else Sum.inr (⟨z, hz'⟩ : { z : Z // z ∉ Set.range g })) = Sum.inr ⟨z, hz⟩
   split_ifs; rfl
+
 @[simp, grind =] theorem pushoutMonicEquiv_mk_inr_apply (f : Y ⟶ X) {g : Y ⟶ Z}
     (hg : Function.Injective g) (y : Y) :
     pushoutMonicEquiv f hg (Quot.mk _ (Sum.inr (g y))) = Sum.inl (f y) := by
   rw [← pushoutInr_apply, ← pushoutInl_apply_eq_pushoutInr_apply]; rfl
+
 @[simp, grind =] theorem pushoutMonicEquiv_symm_inl (f : Y ⟶ X) {g : Y ⟶ Z}
     (hg : Function.Injective g) (x : X) :
     (pushoutMonicEquiv f hg).symm (Sum.inl x) = Quot.mk _ (Sum.inl x) := (rfl)
+
 @[simp, grind =] theorem pushoutMonicEquiv_symm_inr (f : Y ⟶ X) {g : Y ⟶ Z}
     (hg : Function.Injective g) (z : { z : Z // z ∉ Set.range g }) :
     (pushoutMonicEquiv f hg).symm (Sum.inr z) = Quot.mk _ (Sum.inr z.1) := (rfl)
@@ -488,6 +510,7 @@ theorem finObjEquiv_def (n : ℕ) : finObjEquiv.{u} n = Equiv.ulift := (rfl)
 
 @[grind =] theorem finObjEquiv_apply (n : ℕ) (x : finObj.{u} n) :
     finObjEquiv.{u} n x = x.down := (rfl)
+
 @[grind =] theorem finObjEquiv_symm_apply (n : ℕ) (i : Fin n) :
     (finObjEquiv.{u} n).symm i = ULift.up i := (rfl)
 

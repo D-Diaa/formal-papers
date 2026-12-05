@@ -8,48 +8,28 @@ public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import TauCeti.GroupTheory.Perm.WreathProduct.Basic
 
 /-!
-# Affine Groups, Twisted Wreath Products, and Primitive Wreath Embeddings
+# Primitive Wreath Embeddings
 
-This module develops the group constructions and (under standard Lean axioms) permutation-group
-embedding theorems
-underlying the Liebeck–Praeger–Saxl O'Nan–Scott classification:
+This module proves the unified Krasner–Kaloujnine primitive wreath embedding theorem underlying the
+product-action, compound-diagonal, and holomorph-compound cases of the Liebeck–Praeger–Saxl
+O'Nan–Scott classification.
 
-1. **Affine general linear groups and twisted wreath products**:
-   $\mathrm{AGL}_R(V) = V \rtimes \mathrm{GL}_R(V)$ (`AffineGeneralLinearGroup`,
-   `semidirectSubgroup`, `IsIrreducibleLinearSubgroup`) and B. H. Neumann's twisted wreath product
-   $T \;\mathrm{twr}_\varphi\; P = B_\varphi \rtimes P$ (`twistedWreathBase`, `twistedWreathConj`,
-   `TwistedWreathProduct`, `TwistedWreathProduct.instMulActionBase`).
-2. **Unified Krasner–Kaloujnine primitive wreath embedding
-   (`MulAction.exists_primitive_wreath_embedding`)**: embeds a finite faithful primitive action
-   whose transitive normal subgroup $M \simeq^* S^m$ ($m \ge 2$) has product-type stabilizer
-   $M_{\omega_0} = \prod_i R_i$ into a wreath product $H \wr \mathrm{Sym}(m)$ acting primitively
-   on $\mathrm{Fin}(d)$ with exact base-factor correspondence, handling types $\mathrm{PA}$,
-   $\mathrm{CD}$, and $\mathrm{HC}$ simultaneously.
-3. **Structural case builders**: primitive coordinate permutation for simple diagonal actions
-   (`Subgroup.isPreprimitive_coordPermHom_of_fullDiagonal`), equivariant block partitions for
-   compound diagonal actions (`MulAction.exists_blockEquiv_of_invariant_setoid`), outer-automorphism
-   embeddings for two minimal normal subgroups (`MulAction.exists_inj_outAut_of_two_minimalNormal`),
-   affine semidirect realizations (`MulAction.exists_agl_semidirect_of_elementaryAbelian_socle`),
-   and twisted wreath realizations (`MulAction.exists_twistedWreath_equiv_of_regular_finPi_socle`).
-4. **Type-uniqueness invariants**: minimal normality of an almost simple socle and the
-   diagonal-stabilizer separation distinguishing product action $\mathrm{PA}$ from $\mathrm{SD}$
-   and $\mathrm{CD}$.
+Given a finite faithful primitive permutation group $(G, \Omega)$ with a transitive normal subgroup
+$M \simeq^* S^m$ ($m \ge 2$) whose factors are permuted transitively by $G$-conjugation and whose
+basepoint stabilizer splits as a Cartesian product $M_{\omega_0} = \prod_i R_i$ with $R_0 < S$,
+the theorem embeds $(G, \Omega)$ permutationally into a wreath product $H \wr \mathrm{Sym}(m)$
+acting on $\mathrm{Fin}(m) \to \mathrm{Fin}(d)$ with $H \le \mathrm{Sym}(d)$ primitive
+($d = [S : R_0] \ge 2$) and an exact base-factor correspondence $\varphi_0 \colon S \to H$.
 
-## Main declarations
+## Main results
 
-- `AffineGeneralLinearGroup`, `AffineGeneralLinearGroup.linearHom`,
-  `AffineGeneralLinearGroup.semidirectSubgroup`,
-  `AffineGeneralLinearGroup.semidirectSubgroupBotMulEquiv`,
-  `AffineGeneralLinearGroup.IsIrreducibleLinearSubgroup`.
-- `twistedWreathBase`, `twistedWreathShiftEquiv`, `twistedWreathConj`, `TwistedWreathProduct`,
-  `TwistedWreathProduct.instMulActionBase`, `TwistedWreathProduct.isRegular_inl_range`,
-  `TwistedWreathProduct.faithfulSMul_iff_injective`.
-- `MulAction.exists_primitive_wreath_embedding`: unified Krasner–Kaloujnine wreath embedding.
+- `MulAction.exists_primitive_wreath_embedding`: unified Krasner–Kaloujnine primitive wreath
+  embedding.
 -/
 
 @[expose] public section
 
-/-! ### 2. Unified Krasner–Kaloujnine primitive wreath embedding -/
+/-! ### Unified Krasner–Kaloujnine primitive wreath embedding -/
 
 namespace MulAction
 

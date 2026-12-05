@@ -73,14 +73,17 @@ namespace Projectivization
 
 /-- The point at infinity `[1 : 0]` on the real projective line `ℙ ℝ (Fin 2 → ℝ)`. -/
 noncomputable def infty : ℙ ℝ (Fin 2 → ℝ) := mk ℝ ![1, 0] (by simp)
+
 theorem infty_def : infty = mk ℝ ![1, 0] (by simp) := rfl
 
 /-- The affine embedding `x ↦ [x : 1]` of `ℝ` into the real projective line `ℙ ℝ (Fin 2 → ℝ)`. -/
 noncomputable def ofReal (x : ℝ) : ℙ ℝ (Fin 2 → ℝ) := mk ℝ ![x, 1] (by simp)
+
 theorem ofReal_def (x : ℝ) : ofReal x = mk ℝ ![x, 1] (by simp) := rfl
 
 @[grind =] theorem equivProjectivization_coe (x : ℝ) :
     OnePoint.equivProjectivization ℝ (x : OnePoint ℝ) = ofReal x := rfl
+
 @[grind =] theorem equivProjectivization_infty :
     OnePoint.equivProjectivization ℝ ∞ = infty := rfl
 
@@ -90,8 +93,10 @@ theorem ofReal_injective : Function.Injective ofReal := fun _ _ h ↦
 
 @[simp, grind =] theorem ofReal_inj {x y : ℝ} : ofReal x = ofReal y ↔ x = y :=
   ofReal_injective.eq_iff
+
 @[simp] theorem ofReal_ne_infty (x : ℝ) : ofReal x ≠ infty := fun h ↦
   OnePoint.coe_ne_infty x ((OnePoint.equivProjectivization ℝ).injective h)
+
 @[simp] theorem infty_ne_ofReal (x : ℝ) : infty ≠ ofReal x := (ofReal_ne_infty x).symm
 
 /-- Every point of `ℙ ℝ (Fin 2 → ℝ)` is either `infty` or `ofReal x` for some `x : ℝ`. -/
@@ -109,8 +114,10 @@ noncomputable def onePointHomeomorph : OnePoint ℝ ≃ₜ ℙ ℝ (Fin 2 → �
 
 theorem onePointHomeomorph_toEquiv :
     onePointHomeomorph.toEquiv = OnePoint.equivProjectivization ℝ := rfl
+
 @[simp, grind =] theorem onePointHomeomorph_apply (z : OnePoint ℝ) :
     onePointHomeomorph z = OnePoint.equivProjectivization ℝ z := rfl
+
 @[simp, grind =] theorem onePointHomeomorph_symm_apply (p : ℙ ℝ (Fin 2 → ℝ)) :
     onePointHomeomorph.symm p = (OnePoint.equivProjectivization ℝ).symm p := rfl
 
@@ -198,6 +205,7 @@ theorem equivProjectivization_pgl_smul {K : Type*} [Field K] [DecidableEq K]
 noncomputable def realCrossRatio (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) : ℝ :=
   (detFinTwo p₃.rep p₁.rep * detFinTwo p₂.rep p₀.rep) /
     (detFinTwo p₃.rep p₀.rep * detFinTwo p₂.rep p₁.rep)
+
 theorem realCrossRatio_def (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) :
     realCrossRatio p₀ p₁ p₂ p₃ = (detFinTwo p₃.rep p₁.rep * detFinTwo p₂.rep p₀.rep) /
       (detFinTwo p₃.rep p₀.rep * detFinTwo p₂.rep p₁.rep) := rfl
@@ -229,6 +237,7 @@ theorem realCrossRatio_ofReal (a b c d : ℝ) :
 @[simp, grind =] theorem realCrossRatio_standard (x : ℝ) :
     realCrossRatio (ofReal 0) infty (ofReal x) (ofReal 1) = x := by
   rw [ofReal_def, infty_def, ofReal_def, ofReal_def, realCrossRatio_mk]; simp [detFinTwo_def]
+
 @[simp, grind =] theorem realCrossRatio_infty_zero_one (x : ℝ) :
     realCrossRatio infty (ofReal 0) (ofReal 1) (ofReal x) = x := by
   rw [infty_def, ofReal_def, ofReal_def, ofReal_def, realCrossRatio_mk]; simp [detFinTwo_def]
@@ -262,6 +271,7 @@ theorem crossRatio_eq_coe_realCrossRatio {p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 �
 @[simp, grind =] theorem realCrossRatio_pgl_smul (g : PGL(2, ℝ)) (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) :
     realCrossRatio (g • p₀) (g • p₁) (g • p₂) (g • p₃) = realCrossRatio p₀ p₁ p₂ p₃ := by
   induction g using Matrix.ProjGenLinGroup.induction_on with | mk A => simp [realCrossRatio_gl_smul]
+
 @[simp, grind =] theorem realCrossRatio_psl_smul (g : PSL(2, ℝ)) (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) :
     realCrossRatio (g • p₀) (g • p₁) (g • p₂) (g • p₃) = realCrossRatio p₀ p₁ p₂ p₃ := by
   rw [← toPGL_smul g p₀, ← toPGL_smul g p₁, ← toPGL_smul g p₂, ← toPGL_smul g p₃,
@@ -351,6 +361,7 @@ theorem continuous_realCrossRatio_injective :
 /-- Circular orientation of an ordered triple `(p₀, p₁, p₂)` in `ℙ ℝ (Fin 2 → ℝ)`. -/
 noncomputable def tripleOrient (p₀ p₁ p₂ : ℙ ℝ (Fin 2 → ℝ)) : SignType :=
   SignType.sign (detFinTwo p₀.rep p₁.rep * detFinTwo p₁.rep p₂.rep * detFinTwo p₂.rep p₀.rep)
+
 theorem tripleOrient_def (p₀ p₁ p₂ : ℙ ℝ (Fin 2 → ℝ)) :
     tripleOrient p₀ p₁ p₂ = SignType.sign
       (detFinTwo p₀.rep p₁.rep * detFinTwo p₁.rep p₂.rep * detFinTwo p₂.rep p₀.rep) := rfl
@@ -511,9 +522,11 @@ theorem normalizingPGL_spec (t : {p : Fin 3 → ℙ ℝ (Fin 2 → ℝ) // Funct
 @[simp, grind =] theorem normalizingPGL_smul_zero
     (t : {p : Fin 3 → ℙ ℝ (Fin 2 → ℝ) // Function.Injective p}) :
     normalizingPGL t • t.1 0 = ofReal 0 := (normalizingPGL_spec t).1
+
 @[simp, grind =] theorem normalizingPGL_smul_one
     (t : {p : Fin 3 → ℙ ℝ (Fin 2 → ℝ) // Function.Injective p}) :
     normalizingPGL t • t.1 1 = infty := (normalizingPGL_spec t).2.1
+
 @[simp, grind =] theorem normalizingPGL_smul_two
     (t : {p : Fin 3 → ℙ ℝ (Fin 2 → ℝ) // Function.Injective p}) :
     normalizingPGL t • t.1 2 = ofReal 1 := (normalizingPGL_spec t).2.2
@@ -706,8 +719,10 @@ theorem exists_psl_smul_four_iff_realCrossRatio_and_orient_eq
 `p₃` lie in opposite circular orientations relative to `(p₀, p₁)`. -/
 def PairsSeparate (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) : Prop :=
   tripleOrient p₀ p₂ p₁ * tripleOrient p₀ p₃ p₁ = -1
+
 theorem pairsSeparate_def (p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)) :
     PairsSeparate p₀ p₁ p₂ p₃ = (tripleOrient p₀ p₂ p₁ * tripleOrient p₀ p₃ p₁ = -1) := rfl
+
 @[grind =] theorem pairsSeparate_iff {p₀ p₁ p₂ p₃ : ℙ ℝ (Fin 2 → ℝ)} :
     PairsSeparate p₀ p₁ p₂ p₃ ↔ tripleOrient p₀ p₂ p₁ * tripleOrient p₀ p₃ p₁ = -1 := Iff.rfl
 
@@ -972,7 +987,9 @@ namespace Matrix.SpecialLinearGroup
 
 /-- The maximal compact subgroup `SO(2) ≤ SL(2, ℝ)`. -/
 def so2Subgroup : Subgroup SL(2, ℝ) := (unitarySubgroup (GL (Fin 2) ℝ)).comap toGL
+
 theorem so2Subgroup_def : so2Subgroup = (unitarySubgroup (GL (Fin 2) ℝ)).comap toGL := rfl
+
 @[simp, grind =] theorem mem_so2Subgroup_iff {g : SL(2, ℝ)} :
     g ∈ so2Subgroup ↔ toGL g ∈ unitarySubgroup (GL (Fin 2) ℝ) := Iff.rfl
 
@@ -1132,6 +1149,7 @@ noncomputable def sl2QuotSO2HomeomorphUpperHalfPlane : SL(2, ℝ) ⧸ so2Subgrou
 
 @[simp, grind =] theorem sl2QuotSO2HomeomorphUpperHalfPlane_mk (g : SL(2, ℝ)) :
     sl2QuotSO2HomeomorphUpperHalfPlane (QuotientGroup.mk g) = g • UpperHalfPlane.I := rfl
+
 @[simp, grind =] theorem sl2QuotSO2HomeomorphUpperHalfPlane_smul
     (g : SL(2, ℝ)) (q : SL(2, ℝ) ⧸ so2Subgroup) :
     sl2QuotSO2HomeomorphUpperHalfPlane (g • q) =
@@ -1144,13 +1162,16 @@ noncomputable def sl2QuotSO2HomeomorphUpperHalfPlane : SL(2, ℝ) ⧸ so2Subgrou
 noncomputable def sl2QuotSO2HomeomorphUnitDisc : SL(2, ℝ) ⧸ so2Subgroup ≃ₜ 𝔻 :=
   sl2QuotSO2HomeomorphUpperHalfPlane.trans
     (UpperHalfPlane.discCoordinateHomeomorph UpperHalfPlane.I)
+
 theorem sl2QuotSO2HomeomorphUnitDisc_def : sl2QuotSO2HomeomorphUnitDisc =
     sl2QuotSO2HomeomorphUpperHalfPlane.trans
       (UpperHalfPlane.discCoordinateHomeomorph UpperHalfPlane.I) := rfl
+
 @[simp, grind =] theorem sl2QuotSO2HomeomorphUnitDisc_apply (q : SL(2, ℝ) ⧸ so2Subgroup) :
     sl2QuotSO2HomeomorphUnitDisc q =
       UpperHalfPlane.discCoordinateHomeomorph UpperHalfPlane.I
         (sl2QuotSO2HomeomorphUpperHalfPlane q) := rfl
+
 theorem sl2QuotSO2HomeomorphUnitDisc_mk_one :
     sl2QuotSO2HomeomorphUnitDisc (QuotientGroup.mk 1) = 0 := by ext; simp
 
@@ -1174,6 +1195,7 @@ def sl2PosBorel : Subgroup SL(2, ℝ) where
 
 @[simp, grind =] theorem mem_sl2PosBorel_iff {g : SL(2, ℝ)} :
     g ∈ sl2PosBorel ↔ g 1 0 = 0 ∧ 0 < g 0 0 := Iff.rfl
+
 theorem sl2PosBorel_coe : (sl2PosBorel : Set SL(2, ℝ)) = {g | g 1 0 = 0 ∧ 0 < g 0 0} := rfl
 
 /-- `-1` does NOT belong to `sl2PosBorel`. -/
@@ -1268,9 +1290,11 @@ noncomputable def sl2QuotBorelHomeomorph :
 
 @[simp, grind =] theorem sl2QuotBorelHomeomorph_mk (g : SL(2, ℝ)) :
     sl2QuotBorelHomeomorph (QuotientGroup.mk g) = g • Projectivization.infty := rfl
+
 theorem sl2QuotBorelHomeomorph_mk_one :
     sl2QuotBorelHomeomorph (QuotientGroup.mk 1) = Projectivization.infty := by
   rw [sl2QuotBorelHomeomorph_mk, one_smul]
+
 @[simp, grind =] theorem sl2QuotBorelHomeomorph_smul
     (g : SL(2, ℝ)) (q : SL(2, ℝ) ⧸ TauCeti.SL2Borel ℝ) :
     sl2QuotBorelHomeomorph (g • q) = g • sl2QuotBorelHomeomorph q := by

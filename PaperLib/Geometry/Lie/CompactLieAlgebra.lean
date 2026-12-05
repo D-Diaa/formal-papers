@@ -840,9 +840,12 @@ private instance instGroupZ2Group : Group Z2Group where
   inv_mul_cancel := fun ⟨a⟩ ↦ by cases a <;> rfl
 
 private instance instTopologicalSpaceZ2Group : TopologicalSpace Z2Group := ⊥
+
 private instance instDiscreteTopologyZ2Group : DiscreteTopology Z2Group := ⟨rfl⟩
+
 private instance instFiniteZ2Group : Finite Z2Group :=
   Finite.of_injective Z2Group.val fun _ _ h ↦ Z2Group.ext h
+
 private instance instCompactSpaceZ2Group : CompactSpace Z2Group := Finite.compactSpace
 
 private def z2Chart (a : Z2Group) : OpenPartialHomeomorph Z2Group PUnit.{1} where

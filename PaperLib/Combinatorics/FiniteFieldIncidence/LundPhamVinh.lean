@@ -119,8 +119,10 @@ private lemma pointLineIncidences_image_equiv [Fintype F] [DecidableEq F]
 
 private lemma rpow_mul_rpow_eq {x : ℝ} (hx : 0 < x) {a b : ℝ} (c : ℝ) (h : a + b = c) :
     x ^ a * x ^ b = x ^ c := by rw [← rpow_add hx, h]
+
 private lemma rpow_mul_pow_eq {x : ℝ} (hx : 0 < x) {a : ℝ} {n : ℕ} (c : ℝ) (h : a + (n : ℝ) = c) :
     x ^ a * x ^ n = x ^ c := by rw [← rpow_natCast, ← rpow_add hx, h]
+
 private lemma pow_rpow_eq {x : ℝ} (hx : 0 ≤ x) {n : ℕ} {b : ℝ} (c : ℝ) (h : (n : ℝ) * b = c) :
     (x ^ n) ^ b = x ^ c := by rw [← rpow_natCast, ← rpow_mul hx, h]
 

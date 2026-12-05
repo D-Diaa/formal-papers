@@ -164,12 +164,16 @@ private lemma sq_norm_euclid (x : EuclideanSpace ℝ (Fin 2)) :
 
 @[simp, grind =] lemma euclidToComplex_re (x : EuclideanSpace ℝ (Fin 2)) :
     (euclidToComplex x).re = x.ofLp 0 := rfl
+
 @[simp, grind =] lemma euclidToComplex_im (x : EuclideanSpace ℝ (Fin 2)) :
     (euclidToComplex x).im = x.ofLp 1 := rfl
+
 @[simp, grind =] lemma euclidToComplex_symm_zero (z : ℂ) :
     (euclidToComplex.symm z).ofLp 0 = z.re := rfl
+
 @[simp, grind =] lemma euclidToComplex_symm_one (z : ℂ) :
     (euclidToComplex.symm z).ofLp 1 = z.im := rfl
+
 @[simp] lemma euclidToComplex_zero : euclidToComplex 0 = 0 := by apply Complex.ext <;> rfl
 
 /-- `euclidToComplex` preserves Euclidean norms. -/
@@ -189,6 +193,7 @@ theorem norm_euclidToComplex_symm (z : ℂ) : ‖euclidToComplex.symm z‖ = ‖
   euclidToComplex.symm (z : ℂ)
 
 lemma circleToEuclid_def (z : Circle) : circleToEuclid z = euclidToComplex.symm (z : ℂ) := rfl
+
 @[simp, grind =] lemma euclidToComplex_circleToEuclid (z : Circle) :
     euclidToComplex (circleToEuclid z) = (z : ℂ) := euclidToComplex.apply_symm_apply (z : ℂ)
 
@@ -217,11 +222,15 @@ theorem continuous_circleToEuclid : Continuous circleToEuclid :=
 
 @[simp, grind =] lemma reflectX_apply_zero (x : EuclideanSpace ℝ (Fin 2)) :
     (reflectX x).ofLp 0 = -x.ofLp 0 := rfl
+
 @[simp, grind =] lemma reflectX_apply_one (x : EuclideanSpace ℝ (Fin 2)) :
     (reflectX x).ofLp 1 = x.ofLp 1 := rfl
+
 @[simp] lemma reflectX_symm : reflectX.symm = reflectX := rfl
+
 @[simp, grind =] lemma reflectX_reflectX (x : EuclideanSpace ℝ (Fin 2)) :
     reflectX (reflectX x) = x := reflectX.left_inv x
+
 @[simp] lemma reflectX_zero : reflectX 0 = 0 := by ext i; fin_cases i <;> simp
 
 /-- `reflectX` is norm-preserving. -/
@@ -278,8 +287,10 @@ theorem reflectX_weightedCrossingCount_le {V : Type*} {k : ℕ}
 @[expose] noncomputable def reflectCircle (z : Circle) : Circle := -z⁻¹
 
 lemma reflectCircle_def (z : Circle) : reflectCircle z = -z⁻¹ := rfl
+
 @[simp, grind =] lemma reflectCircle_reflectCircle (z : Circle) :
     reflectCircle (reflectCircle z) = z := by simp [reflectCircle]
+
 lemma reflectCircle_injective : Function.Injective reflectCircle :=
   Function.LeftInverse.injective reflectCircle_reflectCircle
 
@@ -310,6 +321,7 @@ theorem separates_reflectCircle (a b c d : Circle) :
 
 lemma circleBtw_def (x y z : Circle) :
     circleBtw x y z = (Circle.IsStrictCyclicTriple x y z ∨ x = y ∨ y = z ∨ z = x) := rfl
+
 @[simp, grind =] lemma circleBtw_iff {x y z : Circle} :
     circleBtw x y z ↔ Circle.IsStrictCyclicTriple x y z ∨ x = y ∨ y = z ∨ z = x := Iff.rfl
 
@@ -767,6 +779,7 @@ equipped with its canonical cyclic order. -/
 @[expose] def coHole (n : ℕ) : _root_.SimpleGraph (Fin n) := (cycleGraph n)ᶜ
 
 lemma coHole_def (n : ℕ) : coHole n = (cycleGraph n)ᶜ := rfl
+
 @[simp, grind =] lemma coHole_adj_iff {n : ℕ} {u v : Fin n} :
     (coHole n).Adj u v ↔ u ≠ v ∧ ¬ (cycleGraph n).Adj u v :=
   _root_.SimpleGraph.compl_adj _ _ _
@@ -792,6 +805,7 @@ embedding `f : F ↪g G`. -/
 lemma isCyclicIndContained_def {V W : Type*} [CircularOrder V] [CircularOrder W]
     (F : _root_.SimpleGraph V) (G : _root_.SimpleGraph W) :
     IsCyclicIndContained F G = (∃ f : F ↪g G, Order.Circular.PreservesCyclicOrder f) := rfl
+
 @[grind =] lemma isCyclicIndContained_iff {V W : Type*} [CircularOrder V] [CircularOrder W]
     {F : _root_.SimpleGraph V} {G : _root_.SimpleGraph W} :
     IsCyclicIndContained F G ↔ ∃ f : F ↪g G, Order.Circular.PreservesCyclicOrder f := Iff.rfl
@@ -819,6 +833,7 @@ lemma hasAlternatingEdgeObstruction_def {V : Type*} [CircularOrder V]
     HasAlternatingEdgeObstruction G =
       (∃ a b c d : V, sbtw a b c ∧ sbtw c d a ∧
         G.Adj a c ∧ G.Adj b d ∧ ¬ G.Adj a b ∧ ¬ G.Adj b c ∧ ¬ G.Adj c d ∧ ¬ G.Adj d a) := rfl
+
 @[grind =] lemma hasAlternatingEdgeObstruction_iff {V : Type*} [CircularOrder V]
     {G : _root_.SimpleGraph V} :
     HasAlternatingEdgeObstruction G ↔
@@ -923,6 +938,7 @@ cyclically ordered induced subgraph for some `n ≥ 4`. -/
 
 lemma hasInducedCoHole_def {V : Type*} [CircularOrder V] (G : _root_.SimpleGraph V) :
     HasInducedCoHole G = (∃ n ≥ 4, IsCyclicIndContained (coHole n) G) := rfl
+
 @[grind =] lemma hasInducedCoHole_iff {V : Type*} [CircularOrder V] {G : _root_.SimpleGraph V} :
     HasInducedCoHole G ↔ ∃ n ≥ 4, IsCyclicIndContained (coHole n) G := Iff.rfl
 
@@ -963,6 +979,7 @@ lemma isOuterStringObstruction_def {V : Type*} [CircularOrder V] (F : _root_.Sim
       (¬ IsConstrainedOuterString F ∧
         ∀ v : V, @IsConstrainedOuterString {u : V // u ≠ v}
           Order.Circular.instSubtypeCircularOrder (F.induce {u | u ≠ v})) := rfl
+
 @[grind =] lemma isOuterStringObstruction_iff {V : Type*} [CircularOrder V]
     {F : _root_.SimpleGraph V} :
     IsOuterStringObstruction F ↔

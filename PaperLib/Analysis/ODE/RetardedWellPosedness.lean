@@ -26,6 +26,7 @@ open scoped ContDiff NNReal Topology
 namespace ODE
 local notation "H[" τ ", " E "]" => C(Icc (-τ) 0, E)
 private abbrev zIcc {τ : ℝ} (hτ : 0 ≤ τ) : Icc (-τ) 0 := ⟨0, neg_nonpos.mpr hτ, le_rfl⟩
+
 private lemma nhdsWithin_Ici_sub_Icc {a b r : ℝ} (hr : r < b) : Icc a b ∈ 𝓝[Ici a] r :=
   mem_nhdsWithin.mpr ⟨Iio b, isOpen_Iio, hr, fun _ ⟨h1, h2⟩ ↦ ⟨h2, h1.le⟩⟩
 section HistoryLemmas
@@ -43,36 +44,45 @@ theorem historySlice_def (τ : ℝ) (y : ℝ → E) (t : ℝ) : historySlice τ 
   (Icc (t - τ) t)) (Classical.propDecidable _) (fun hy ↦ ⟨fun s ↦ y (t + s.1), hy.comp_continuous
   (continuous_const.add continuous_subtype_val) fun s ↦ ⟨by linarith [s.2.1], by linarith [s.2.2]⟩⟩)
   (fun _ ↦ 0) := rfl
+
 @[simp, grind =] theorem historySlice_apply_of_continuousOn (hy : ContinuousOn y (Icc (t - τ) t))
     (s : Icc (-τ) 0) : historySlice τ y t s = y (t + s.1) := by simp [historySlice, hy]
+
 @[grind =] theorem historySlice_apply_of_continuous (hy : Continuous y) (s : Icc (-τ) 0) :
     historySlice τ y t s = y (t + s.1) := historySlice_apply_of_continuousOn hy.continuousOn s
+
 private lemma hslice_congr (h : EqOn y z (Icc (t - τ) t)) : sl τ y t = sl τ z t := by
   have hiff : ContinuousOn y (Icc (t - τ) t) ↔ ContinuousOn z (Icc (t - τ) t) := ⟨fun hy ↦ hy.congr
     h.symm, fun hz ↦ hz.congr h⟩; exact (Classical.em (ContinuousOn y (Icc (t - τ) t))).elim (fun hy
     ↦ by ext s; rw [historySlice_apply_of_continuousOn hy, historySlice_apply_of_continuousOn
     (hiff.1 hy)]; exact h ⟨by linarith [s.2.1], by linarith [s.2.2]⟩) (fun hy ↦ by simp
     [historySlice, hy, mt hiff.2 hy])
+
 theorem historySlice_add_of_continuousOn (hy : ContinuousOn y (Icc (t - τ) t))
     (hz : ContinuousOn z (Icc (t - τ) t)) :
     historySlice τ (y + z) t = historySlice τ y t + historySlice τ z t :=
   ContinuousMap.ext fun s ↦ by simp [historySlice_apply_of_continuousOn (hy.add hz), hy, hz]
+
 theorem historySlice_sub_of_continuousOn (hy : ContinuousOn y (Icc (t - τ) t))
     (hz : ContinuousOn z (Icc (t - τ) t)) :
     historySlice τ (y - z) t = historySlice τ y t - historySlice τ z t :=
   ContinuousMap.ext fun s ↦ by simp [historySlice_apply_of_continuousOn (hy.sub hz), hy, hz]
+
 theorem historySlice_smul_of_continuousOn {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 E]
     [NormSMulClass 𝕜 E] (c : 𝕜) (hy : ContinuousOn y (Icc (t - τ) t)) :
     historySlice τ (c • y) t = c • historySlice τ y t :=
   ContinuousMap.ext fun s ↦ by simp [historySlice_apply_of_continuousOn (hy.const_smul c), hy]
+
 theorem norm_le_norm_historySlice (hτ : 0 ≤ τ) (hy : ContinuousOn y (Icc (t - τ) t)) : ‖y t‖ ≤
   ‖historySlice τ y t‖ := by
   simpa [historySlice_apply_of_continuousOn hy] using (sl τ y t).norm_coe_le_norm ⟨0, neg_nonpos.mpr
     hτ, le_rfl⟩
+
 theorem norm_historySlice_le_of_continuousOn (hC : 0 ≤ C) (hy : ContinuousOn y (Icc (t - τ) t)) (h :
   ∀ r ∈ Icc (t - τ) t, ‖y r‖ ≤ C) : ‖historySlice τ y t‖ ≤ C := (ContinuousMap.norm_le _ hC).mpr fun
   s ↦ by
     rw [historySlice_apply_of_continuousOn hy]; exact h _ ⟨by linarith [s.2.1], by linarith [s.2.2]⟩
+
 theorem continuousOn_historySlice (hy : ContinuousOn y (Icc (a - τ) b)) : ContinuousOn (historySlice
   τ y) (Icc a b) := by
   rw [Metric.continuousOn_iff]; intro r hr ε hε; obtain ⟨δ, hδ, huc⟩ := uniformContinuousOn_iff.mp
@@ -84,21 +94,28 @@ theorem continuousOn_historySlice (hy : ContinuousOn y (Icc (a - τ) b)) : Conti
     historySlice_apply_of_continuousOn (hyq hr'), ← dist_eq_norm]; exact (huc _
     ⟨by linarith [hr'.1, s.2.1], by linarith [hr'.2, s.2.2]⟩ _
     ⟨by linarith [hr.1, s.2.1], by linarith [hr.2, s.2.2]⟩ (by simpa [dist_eq] using hd)).le
+
 theorem continuousOn_historySlice_Ici (hy : ContinuousOn y (Ici (a - τ))) : ContinuousOn
   (historySlice τ y) (Ici a) := fun r (hr : a ≤ r) ↦ ((continuousOn_historySlice (hy.mono
   (Icc_subset_Ici_self : Icc (a - τ) (r + 1) ⊆ _))) r ⟨hr, by linarith⟩).mono_of_mem_nhdsWithin
   (nhdsWithin_Ici_sub_Icc (lt_add_one r))
+
 theorem continuous_historySlice (hy : Continuous y) : Continuous (historySlice τ y) :=
   continuous_iff_continuousAt.mpr fun r ↦ (continuousOn_historySlice (a := r - 1) (b := r + 1)
   hy.continuousOn).continuousAt (Icc_mem_nhds (by linarith) (by linarith))
+
 /-- Constant history `c_{y₀} ∈ C(Icc (-τ) 0, E)` taking value `y₀` across `[-τ, 0]`. -/
 def constHistory (τ : ℝ) (y₀ : E) : H[τ, E] := .const (Icc (-τ) 0) y₀
+
 theorem constHistory_def (τ : ℝ) (y₀ : E) : constHistory τ y₀ = .const (Icc (-τ) 0) y₀ := rfl
+
 @[simp, grind =] theorem constHistory_apply (τ : ℝ) (y₀ : E) (s : Icc (-τ) 0) : constHistory τ y₀ s
   = y₀ := rfl
+
 theorem norm_constHistory (hτ : 0 ≤ τ) (y₀ : E) : ‖constHistory τ y₀‖ = ‖y₀‖ := le_antisymm
   ((ContinuousMap.norm_le _ (norm_nonneg y₀)).mpr fun _ ↦ le_rfl) ((constHistory τ
   y₀).norm_coe_le_norm ⟨0, neg_nonpos.mpr hτ, le_rfl⟩)
+
 theorem norm_constHistory_sub (hτ : 0 ≤ τ) (x y : E) : ‖constHistory τ x - constHistory τ y‖ = ‖x -
   y‖ := by
   rw [show constHistory τ x - constHistory τ y = constHistory τ (x - y) by ext; rfl,
@@ -106,10 +123,13 @@ theorem norm_constHistory_sub (hτ : 0 ≤ τ) (x y : E) : ‖constHistory τ x 
 variable [NormedSpace ℝ E]
 /-- Bounded `ℝ`-linear embedding sending `y₀ : E` to `ODE.constHistory τ y₀`. -/
 def constHistoryCLM (τ : ℝ) : E →L[ℝ] H[τ, E] := .const ℝ (Icc (-τ) 0)
+
 theorem constHistoryCLM_def (τ : ℝ) : (constHistoryCLM τ : E →L[ℝ] H[τ, E]) = .const ℝ (Icc (-τ) 0)
   := rfl
+
 @[simp, grind =] theorem constHistoryCLM_apply (τ : ℝ) (y₀ : E) : constHistoryCLM τ y₀ =
   constHistory τ y₀ := rfl
+
 theorem contDiff_constHistory {n : ℕ∞ω} (τ : ℝ) : ContDiff ℝ n (constHistory τ : E → H[τ, E]) :=
   (constHistoryCLM τ : E →L[ℝ] H[τ, E]).contDiff
 end HistoryAPI
@@ -119,26 +139,33 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (τ : ℝ) (F : 
 /-- Finite-horizon solution on `[t₀ - τ, b]` of `y'(t) = F (t, historySlice τ y t)`. -/
 def IsNonautRetardedSolOn : Prop := 0 ≤ τ ∧ t₀ ≤ b ∧ ContinuousOn y (Icc (t₀ - τ) b) ∧ (∀ s : Icc
   (-τ) 0, y (t₀ + s.1) = u s) ∧ ∀ t ∈ Icc t₀ b, HasDerivWithinAt y (F (t, sl τ y t)) (Icc t₀ b) t
+
 @[grind =] theorem isNonautRetardedSolOn_iff : IsNonautRetardedSolOn τ F t₀ b u y ↔ 0 ≤ τ ∧ t₀ ≤ b ∧
   ContinuousOn y (Icc (t₀ - τ) b) ∧ (∀ s : Icc (-τ) 0, y (t₀ + s.1) = u s) ∧ ∀ t ∈ Icc t₀ b,
   HasDerivWithinAt y (F (t, sl τ y t)) (Icc t₀ b) t := Iff.rfl
+
 /-- Local solution in `Ω` on `[t₀ - τ, t₀ + c)` (`0 < c`) of `y'(t) = F (t, historySlice τ y t)`. -/
 def IsLocalNonautRetardedSol : Prop := 0 ≤ τ ∧ 0 < c ∧ ContinuousOn y (Ico (t₀ - τ) (t₀ + c)) ∧ (∀ s
   : Icc (-τ) 0, y (t₀ + s.1) = u s) ∧ (∀ t ∈ Ico t₀ (t₀ + c), (t, sl τ y t) ∈ Ω) ∧ ∀ t ∈ Ico t₀ (t₀
   + c), HasDerivWithinAt y (F (t, sl τ y t)) (Ici t₀) t
+
 @[grind =] theorem isLocalNonautRetardedSol_iff : IsLocalNonautRetardedSol τ F Ω t₀ c u y ↔ 0 ≤ τ ∧
   0 < c ∧ ContinuousOn y (Ico (t₀ - τ) (t₀ + c)) ∧ (∀ s : Icc (-τ) 0, y (t₀ + s.1) = u s) ∧ (∀ t ∈
   Ico t₀ (t₀ + c), (t, sl τ y t) ∈ Ω) ∧ ∀ t ∈ Ico t₀ (t₀ + c), HasDerivWithinAt y (F (t, sl τ y t))
   (Ici t₀) t := Iff.rfl
+
 /-- Forward-global solution on `[t₀ - τ, ∞)` of `y'(t) = F (t, historySlice τ y t)`. -/
 def IsGlobalNonautRetardedSol : Prop := 0 ≤ τ ∧ ContinuousOn y (Ici (t₀ - τ)) ∧ (∀ s : Icc (-τ) 0, y
   (t₀ + s.1) = u s) ∧ ∀ t ∈ Ici t₀, HasDerivWithinAt y (F (t, sl τ y t)) (Ici t₀) t
+
 @[grind =] theorem isGlobalNonautRetardedSol_iff : IsGlobalNonautRetardedSol τ F t₀ u y ↔ 0 ≤ τ ∧
   ContinuousOn y (Ici (t₀ - τ)) ∧ (∀ s : Icc (-τ) 0, y (t₀ + s.1) = u s) ∧ ∀ t ∈ Ici t₀,
   HasDerivWithinAt y (F (t, sl τ y t)) (Ici t₀) t := Iff.rfl
+
 /-- All-time solution on `ℝ` of `y'(t) = F (t, historySlice τ y t)`. -/
 def IsAllTimeNonautRetardedSol : Prop := 0 ≤ τ ∧ Continuous y ∧ ∀ t : ℝ, HasDerivAt y (F (t, sl τ y
   t)) t
+
 @[grind =] theorem isAllTimeNonautRetardedSol_iff : IsAllTimeNonautRetardedSol τ F y ↔ 0 ≤ τ ∧
   Continuous y ∧ ∀ t : ℝ, HasDerivAt y (F (t, sl τ y t)) t := Iff.rfl
 end PredDefs
@@ -150,28 +177,38 @@ section SolLemmas
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {τ t₀ b b' c c' t : ℝ} {F : ℝ × H[τ,
   E] → E} {Ω Ω₁ Ω₂ : Set (ℝ × H[τ, E])} {u : H[τ, E]} {y z : ℝ → E}
 theorem IsNonautRetardedSolOn.nonneg_delay (hy : Sol τ F t₀ b u y) : 0 ≤ τ := hy.1
+
 theorem IsNonautRetardedSolOn.le (hy : Sol τ F t₀ b u y) : t₀ ≤ b := hy.2.1
+
 theorem IsNonautRetardedSolOn.continuousOn (hy : Sol τ F t₀ b u y) : ContinuousOn y (Icc (t₀ - τ) b)
   := hy.2.2.1
+
 theorem IsNonautRetardedSolOn.init_apply (hy : Sol τ F t₀ b u y) (s : Icc (-τ) 0) : y (t₀ + s.1) = u
   s := hy.2.2.2.1 s
+
 theorem IsNonautRetardedSolOn.hasDerivWithinAt (hy : Sol τ F t₀ b u y) (ht : t ∈ Icc t₀ b) :
   HasDerivWithinAt y (F (t, sl τ y t)) (Icc t₀ b) t := hy.2.2.2.2 t ht
+
 theorem IsNonautRetardedSolOn.hasDerivAt (hy : Sol τ F t₀ b u y) (ht : t ∈ Ioo t₀ b) : HasDerivAt y
   (F (t, sl τ y t)) t := (hy.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds
   ht.1 ht.2)
+
 theorem IsNonautRetardedSolOn.apply_init (hy : Sol τ F t₀ b u y) : y t₀ = u ⟨0, neg_nonpos.mpr hy.1,
   le_rfl⟩ := by simpa using hy.init_apply (zIcc hy.1)
+
 theorem IsNonautRetardedSolOn.historySlice_init (hy : Sol τ F t₀ b u y) : sl τ y t₀ = u :=
   ContinuousMap.ext fun s ↦ (historySlice_apply_of_continuousOn (hy.continuousOn.mono
   (Icc_subset_Icc_right hy.le)) s).trans (hy.init_apply s)
+
 theorem IsNonautRetardedSolOn.mono (hy : Sol τ F t₀ b u y) (ht₀ : t₀ ≤ b') (hb' : b' ≤ b) : Sol τ F
   t₀ b' u y := ⟨hy.1, ht₀, hy.continuousOn.mono (Icc_subset_Icc_right hb'), hy.init_apply, fun _ hr
   ↦ (hy.hasDerivWithinAt ⟨hr.1, hr.2.trans hb'⟩).mono (Icc_subset_Icc_right hb')⟩
+
 private lemma IsNonautRetardedSolOn.comp_cont (hy : Sol τ F t₀ b u y) {G : ℝ × H[τ, E] → E} (hGc :
   ContinuousOn G Ω) (hyΩ : ∀ s ∈ Icc t₀ b, (s, sl τ y s) ∈ Ω) : ContinuousOn (fun s ↦ G (s, sl τ y
   s)) (Icc t₀ b) := hGc.comp (continuousOn_id.prodMk (continuousOn_historySlice hy.continuousOn))
   hyΩ
+
 private lemma IsNonautRetardedSolOn.congr (hy : Sol τ F t₀ b u y)
     (heq : EqOn y z (Icc (t₀ - τ) b)) : Sol τ F t₀ b u z :=
   ⟨hy.1, hy.le, hy.continuousOn.congr heq.symm,
@@ -183,6 +220,7 @@ private lemma IsNonautRetardedSolOn.congr (hy : Sol τ F t₀ b u y)
       exact (hy.hasDerivWithinAt hr).congr
         (fun _ hq ↦ (heq ⟨by linarith [hy.1, hq.1], hq.2⟩).symm)
         (heq ⟨by linarith [hy.1, hr.1], hr.2⟩).symm⟩
+
 theorem IsNonautRetardedSolOn.glue (hy : Sol τ F t₀ b u y) (hz : Sol τ F b b' (sl τ y b) z) :
     Sol τ F t₀ b' u (fun r ↦ if r ≤ b then y r else z r) := by
   let w (r : ℝ) : E := if r ≤ b then y r else z r
@@ -206,6 +244,7 @@ theorem IsNonautRetardedSolOn.glue (hy : Sol τ F t₀ b u y) (hz : Sol τ F b b
       exact (hy'.hasDerivWithinAt ⟨hy.le, le_rfl⟩).union (hz'.hasDerivWithinAt ⟨le_rfl, hz.le⟩)
     · exact (hz'.hasDerivWithinAt ⟨hgt.le, hr.2⟩).mono_of_mem_nhdsWithin <| mem_nhdsWithin.mpr
         ⟨Ioi b, isOpen_Ioi, hgt, fun _ ⟨h1, h2⟩ ↦ ⟨h1.le, h2.2⟩⟩
+
 theorem isNonautRetardedSolOn_iff_integral [CompleteSpace E] (hτ : 0 ≤ τ) (hab : t₀ ≤ b)
     (hyc : ContinuousOn y (Icc (t₀ - τ) b))
     (hFc : ContinuousOn (fun s ↦ F (s, sl τ y s)) (Icc t₀ b)) :
@@ -223,26 +262,32 @@ theorem isNonautRetardedSolOn_iff_integral [CompleteSpace E] (hτ : 0 ≤ τ) (h
   exact ((integral_hasDerivWithinAt_right (hFi hr)
     (hFc.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc r) (hFc r hr)).const_add _).congr
     (fun q hq ↦ hint q hq) (hint r hr)
+
 theorem IsLocalNonautRetardedSol.mono (hy : LSol τ F Ω₁ t₀ c u y) (hc' : 0 < c') (hle : c' ≤ c)
     (hΩ : Ω₁ ⊆ Ω₂) : LSol τ F Ω₂ t₀ c' u y :=
   ⟨hy.1, hc', hy.2.2.1.mono (Ico_subset_Ico_right (by linarith)), hy.2.2.2.1,
     fun r hr ↦ hΩ (hy.2.2.2.2.1 r ⟨hr.1, by linarith [hr.2]⟩),
     fun r hr ↦ hy.2.2.2.2.2 r ⟨hr.1, by linarith [hr.2]⟩⟩
+
 theorem IsLocalNonautRetardedSol.isNonautRetardedSolOn (hy : LSol τ F Ω t₀ c u y)
     (hb : b ∈ Ico t₀ (t₀ + c)) : Sol τ F t₀ b u y :=
   ⟨hy.1, hb.1, hy.2.2.1.mono (fun _ hr ↦ ⟨hr.1, hr.2.trans_lt hb.2⟩), hy.2.2.2.1,
     fun r hr ↦ (hy.2.2.2.2.2 r ⟨hr.1, hr.2.trans_lt hb.2⟩).mono Icc_subset_Ici_self⟩
+
 theorem IsNonautRetardedSolOn.isLocalNonautRetardedSol (hc : 0 < c) (hy : Sol τ F t₀ (t₀ + c) u y)
     (hΩ : ∀ r ∈ Ico t₀ (t₀ + c), (r, sl τ y r) ∈ Ω) : LSol τ F Ω t₀ c u y :=
   ⟨hy.1, hc, hy.continuousOn.mono Ico_subset_Icc_self, hy.init_apply, hΩ,
     fun _ hr ↦ (hy.hasDerivWithinAt (Ico_subset_Icc_self hr)).mono_of_mem_nhdsWithin
       (nhdsWithin_Ici_sub_Icc hr.2)⟩
+
 theorem IsGlobalNonautRetardedSol.hasDerivAt (hy : GSol τ F t₀ u y) (ht : t₀ < t) :
     HasDerivAt y (F (t, sl τ y t)) t := (hy.2.2.2 t ht.le).hasDerivAt (Ici_mem_nhds ht)
+
 theorem IsGlobalNonautRetardedSol.isNonautRetardedSolOn (hy : GSol τ F t₀ u y) (hb : t₀ ≤ b) :
     Sol τ F t₀ b u y :=
   ⟨hy.1, hb, hy.2.1.mono Icc_subset_Ici_self, hy.2.2.1,
     fun r hr ↦ (hy.2.2.2 r hr.1).mono Icc_subset_Ici_self⟩
+
 theorem isGlobalNonautRetardedSol_iff_forall_Icc :
     IsGlobalNonautRetardedSol τ F t₀ u y ↔ ∀ b ≥ t₀, IsNonautRetardedSolOn τ F t₀ b u y :=
   ⟨fun hy _ hb ↦ hy.isNonautRetardedSolOn hb, fun hall ↦
@@ -254,8 +299,10 @@ theorem isGlobalNonautRetardedSol_iff_forall_Icc :
       h0.init_apply,
       fun r (hr : t₀ ≤ r) ↦ ((hall (r + 1) (by linarith)).hasDerivWithinAt
         ⟨hr, by linarith⟩).mono_of_mem_nhdsWithin (nhdsWithin_Ici_sub_Icc (lt_add_one r))⟩⟩
+
 theorem IsAllTimeNonautRetardedSol.hasDerivAt (hy : ASol τ F y) (t : ℝ) :
     HasDerivAt y (F (t, sl τ y t)) t := hy.2.2 t
+
 theorem IsAllTimeNonautRetardedSol.isGlobalNonautRetardedSol (hy : ASol τ F y) (t₀ : ℝ) :
     GSol τ F t₀ (sl τ y t₀) y :=
   ⟨hy.1, hy.2.1.continuousOn,
@@ -270,10 +317,12 @@ variable {E : Type*} [TopologicalSpace E] {τ t₀ b : ℝ}
 private noncomputable def glueH (hτ : 0 ≤ τ) (hab : t₀ ≤ b) (u : H[τ, E]) (γ : C(Icc t₀ b, E))
     (r : ℝ) : E :=
   if r ≤ t₀ then u (projIcc (-τ) 0 (neg_nonpos.mpr hτ) (r - t₀)) else γ (projIcc t₀ b hab r)
+
 private lemma glueH_init (hτ : 0 ≤ τ) (hab : t₀ ≤ b) (u : H[τ, E]) (γ : C(Icc t₀ b, E))
     (s : Icc (-τ) 0) : glueH hτ hab u γ (t₀ + s.1) = u s := by
   rw [glueH, ite_eq_left_iff.mpr (absurd (by linarith [s.2.2]))]
   simp [projIcc_of_mem (neg_nonpos.mpr hτ) s.2]
+
 private lemma glueH_mem (hτ : 0 ≤ τ) (hab : t₀ ≤ b) {u : H[τ, E]} {γ : C(Icc t₀ b, E)}
     (hγ₀ : γ ⟨t₀, le_rfl, hab⟩ = u (zIcc hτ)) {r : ℝ} (hr : r ∈ Icc t₀ b) :
     glueH hτ hab u γ r = γ ⟨r, hr⟩ :=
@@ -282,6 +331,7 @@ private lemma glueH_mem (hτ : 0 ≤ τ) (hab : t₀ ≤ b) {u : H[τ, E]} {γ :
       rcases le_antisymm hrt hr.1 with rfl
       simpa [hγ₀] using glueH_init hτ hab u γ (zIcc hτ))
     (fun hrt ↦ by simp [glueH, hrt, projIcc_of_mem hab hr])
+
 private lemma cont_glueH (hτ : 0 ≤ τ) (hab : t₀ ≤ b) {u : H[τ, E]} {γ : C(Icc t₀ b, E)}
     (hγ₀ : γ ⟨t₀, le_rfl, hab⟩ = u (zIcc hτ)) : Continuous (glueH hτ hab u γ) :=
   Continuous.if_le
@@ -297,9 +347,11 @@ variable {F₁ E : Type*} [NormedAddCommGroup F₁] [NormedAddCommGroup E]
 def IsCompactLipschitzSnd (Ω : Set (ℝ × F₁)) (F : ℝ × F₁ → E) : Prop :=
   ∀ K' ⊆ Ω, IsCompact K' → ∃ L > 0, ∀ t u v, (t, u) ∈ K' → (t, v) ∈ K' →
     ‖F (t, u) - F (t, v)‖ ≤ L * ‖u - v‖
+
 @[grind =] theorem isCompactLipschitzSnd_iff (Ω : Set (ℝ × F₁)) (F : ℝ × F₁ → E) :
     IsCompactLipschitzSnd Ω F ↔ ∀ K' ⊆ Ω, IsCompact K' → ∃ L > 0,
       ∀ t u v, (t, u) ∈ K' → (t, v) ∈ K' → ‖F (t, u) - F (t, v)‖ ≤ L * ‖u - v‖ := Iff.rfl
+
 theorem isCompactLipschitzSnd_iff_locally_lipschitz {Ω : Set (ℝ × F₁)} {F : ℝ × F₁ → E}
     (hΩ : IsOpen Ω) (hFc : ContinuousOn F Ω) :
     IsCompactLipschitzSnd Ω F ↔ ∀ p ∈ Ω, ∃ δ > 0, ∃ L > 0, ball p δ ⊆ Ω ∧
@@ -429,6 +481,7 @@ theorem norm_historySlice_sub_le_of_perturbed_isNonautRetardedSolOn :
       (Eventually.of_forall fun _ ↦ norm_nonneg _) (hφi le_rfl hsb.1 hsb.2)
     linarith [mul_le_mul_of_nonneg_left hmono hL,
       mul_le_mul_of_nonneg_right (by linarith [hr.2, hs.2] : r - t₀ ≤ t - t₀) hδ]
+
 theorem norm_sub_le_of_perturbed_isNonautRetardedSolOn :
     ‖y t - z t‖ ≤ (‖u - v‖ + δ * (t - t₀)) * rexp (L * (t - t₀)) := by
   have hcy := hy.continuousOn.mono (Icc_subset_Icc (by linarith [ht.1] : t₀ - τ ≤ t - τ) ht.2)
@@ -456,6 +509,7 @@ private lemma eqOn_sol_Icc (hFc : ContinuousOn F Ω) (hcomp : CLip Ω F) (hy : S
         (fun s hs ↦ hL s _ _ (Or.inl ⟨s, hs, rfl⟩) (Or.inr ⟨s, hs, rfl⟩))
         (fun _ _ ↦ by simp) ⟨(not_le.mp hrt).le, hr.2⟩
       exact sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa using hbd)))
+
 theorem eqOn_of_isLocalNonautRetardedSol (hFc : ContinuousOn F Ω) (hcomp : CLip Ω F)
     (hy : LSol τ F Ω t₀ c₁ u y) (hz : LSol τ F Ω t₀ c₂ u z) :
     EqOn y z (Ico (t₀ - τ) (t₀ + min c₁ c₂)) := fun r hr ↦ by
@@ -467,6 +521,7 @@ theorem eqOn_of_isLocalNonautRetardedSol (hFc : ContinuousOn F Ω) (hcomp : CLip
     (hz.isNonautRetardedSolOn ⟨le_max_right _ _, hb₂⟩)
     (fun s hs ↦ hy.2.2.2.2.1 s ⟨hs.1, hs.2.trans_lt hb₁⟩)
     (fun s hs ↦ hz.2.2.2.2.1 s ⟨hs.1, hs.2.trans_lt hb₂⟩) ⟨hr.1, le_max_left r t₀⟩
+
 private lemma picard_sol (hτ : 0 ≤ τ) (hab : t₀ ≤ b) (hL : 0 < L) (hbL : (b - t₀) * L ≤ 1 / 2)
     {Ω₀ : Set (ℝ × H[τ, E])} (hFc : ContinuousOn F Ω₀)
     (hlip : ∀ s u₁ u₂, (s, u₁) ∈ Ω₀ → (s, u₂) ∈ Ω₀ → ‖F (s, u₁) - F (s, u₂)‖ ≤ L * ‖u₁ - u₂‖)
@@ -528,6 +583,7 @@ private lemma picard_sol (hτ : 0 ≤ τ) (hab : t₀ ≤ b) (hL : 0 < L) (hbL :
     fun t ht ↦ by
       rw [show z t = γs.1 ⟨t, ht⟩ from glueH_mem hτ hab γs.2.1 ht]
       exact mem_iInter.mp γs.2.2 ⟨t, ht⟩⟩
+
 theorem exists_local_sol_of_isCompactLipschitzSnd (hτ : 0 ≤ τ) (hΩ : IsOpen Ω)
     (hFc : ContinuousOn F Ω) (hcomp : CLip Ω F) {u₀ : H[τ, E]} (hu₀ : (t₀, u₀) ∈ Ω) :
     ∃ η > 0, ∃ c > 0, ∃ L > 0, ∃ sol : H[τ, E] → ℝ → E,
@@ -636,11 +692,15 @@ theorem exists_local_sol_of_isCompactLipschitzSnd (hτ : 0 ≤ τ) (hΩ : IsOpen
 end BanachWellPosed
 /-- Clamping of `t : ℝ` to `[a, b]`. -/
 def timeClamp (a b t : ℝ) : ℝ := max a (min b t)
+
 theorem timeClamp_def (a b t : ℝ) : timeClamp a b t = max a (min b t) := rfl
+
 @[simp, grind =] theorem timeClamp_of_mem_Icc {a b t : ℝ} (ht : t ∈ Icc a b) : timeClamp a b t = t
   := by rw [timeClamp, min_eq_right ht.2, max_eq_right ht.1]
+
 theorem timeClamp_mem_Icc {a b : ℝ} (hab : a ≤ b) (t : ℝ) : timeClamp a b t ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩
+
 theorem continuous_timeClamp (a b : ℝ) : Continuous (timeClamp a b) := continuous_const.max
   (continuous_const.min continuous_id)
 section DefsAndClamp
@@ -648,9 +708,11 @@ variable {E : Type*} [NormedAddCommGroup E] {τ : ℝ}
 /-- Weakly nonlinear vector field on `Ω` with explicit spatial Lipschitz constant `L ≥ 0`. -/
 def IsWeaklyNonlinearWith (L : ℝ) (Ω : Set (ℝ × H[τ, E])) (F : ℝ × H[τ, E] → E) : Prop := 0 ≤ L ∧
   ContinuousOn F Ω ∧ ∀ t u v, (t, u) ∈ Ω → (t, v) ∈ Ω → ‖F (t, u) - F (t, v)‖ ≤ L * ‖u - v‖
+
 /-- Weakly nonlinear vector field on `Ω` admitting some `L > 0`. -/
 def IsWeaklyNonlinear (Ω : Set (ℝ × H[τ, E])) (F : ℝ × H[τ, E] → E) : Prop := ∃ L > 0,
   IsWeaklyNonlinearWith L Ω F
+
 /-- Time-clamped extension `(t, u) ↦ F (timeClamp a b t, u)` of a retarded vector field. -/
 def timeClampField (a b : ℝ) (F : ℝ × H[τ, E] → E) (p : ℝ × H[τ, E]) : E := F (timeClamp a b p.1,
   p.2)
@@ -663,28 +725,37 @@ variable {E : Type*} [NormedAddCommGroup E] {τ : ℝ}
 @[grind =] theorem isWeaklyNonlinearWith_iff (L : ℝ) (Ω : Set (ℝ × H[τ, E])) (F : ℝ × H[τ, E] → E) :
   IsWeaklyNonlinearWith L Ω F ↔ 0 ≤ L ∧ ContinuousOn F Ω ∧ ∀ t u v, (t, u) ∈ Ω → (t, v) ∈ Ω → ‖F (t,
   u) - F (t, v)‖ ≤ L * ‖u - v‖ := Iff.rfl
+
 @[grind =] theorem isWeaklyNonlinear_iff (Ω : Set (ℝ × H[τ, E])) (F : ℝ × H[τ, E] → E) :
   IsWeaklyNonlinear Ω F ↔ ∃ L > 0, IsWeaklyNonlinearWith L Ω F := Iff.rfl
+
 theorem IsWeaklyNonlinearWith.isWeaklyNonlinear {L : ℝ} {Ω : Set (ℝ × H[τ, E])} {F : ℝ × H[τ, E] →
   E} (hF : WNLW L Ω F) : WNL Ω F := ⟨max L 1, lt_of_lt_of_le zero_lt_one (le_max_right L 1),
   le_trans zero_le_one (le_max_right L 1), hF.2.1, fun t u v hu hv ↦ (hF.2.2 t u v hu hv).trans
   (mul_le_mul_of_nonneg_right (le_max_left L 1) (norm_nonneg _))⟩
+
 theorem IsWeaklyNonlinear.isCompactLipschitzSnd {Ω : Set (ℝ × H[τ, E])} {F : ℝ × H[τ, E] → E} (hF :
   WNL Ω F) : CLip Ω F := let ⟨L, hL, hFL⟩ := hF; fun _ hK _ ↦ ⟨L, hL, fun t u v hu hv ↦ hFL.2.2 t u
   v (hK hu) (hK hv)⟩
+
 theorem IsWeaklyNonlinearWith.isCompactLipschitzSnd {L : ℝ} {Ω : Set (ℝ × H[τ, E])} {F : ℝ × H[τ, E]
   → E} (hF : WNLW L Ω F) : CLip Ω F := hF.isWeaklyNonlinear.isCompactLipschitzSnd
+
 theorem timeClampField_def (a b : ℝ) (F : ℝ × H[τ, E] → E) (p : ℝ × H[τ, E]) : timeClampField a b F
   p = F (timeClamp a b p.1, p.2) := rfl
+
 @[simp, grind =] theorem timeClampField_apply (a b : ℝ) (F : ℝ × H[τ, E] → E) (t : ℝ) (u : H[τ, E])
   : timeClampField a b F (t, u) = F (timeClamp a b t, u) := rfl
+
 theorem timeClampField_eq_of_mem_Icc {a b t : ℝ} (ht : t ∈ Icc a b) (F : ℝ × H[τ, E] → E) (u : H[τ,
   E]) : timeClampField a b F (t, u) = F (t, u) := by simp [ht]
+
 theorem isWeaklyNonlinearWith_timeClampField {a b L : ℝ} (hab : a ≤ b) {F : ℝ × H[τ, E] → E} (hF :
   WNLW L (Icc a b ×ˢ univ) F) : WNLW L univ (clF a b F) := ⟨hF.1, hF.2.1.comp
   (((continuous_timeClamp a b).comp continuous_fst).prodMk continuous_snd ).continuousOn (fun p _ ↦
   ⟨timeClamp_mem_Icc hab p.1, trivial⟩), fun t u v _ _ ↦ hF.2.2 (timeClamp a b t) u v
   ⟨timeClamp_mem_Icc hab t, trivial⟩ ⟨timeClamp_mem_Icc hab t, trivial⟩⟩
+
 theorem isWeaklyNonlinear_timeClampField {a b : ℝ} (hab : a ≤ b) {F : ℝ × H[τ, E] → E} (hF : WNL
   (Icc a b ×ˢ univ) F) : WNL univ (clF a b F) := let ⟨L, hL, hFL⟩ := hF; ⟨L, hL,
   isWeaklyNonlinearWith_timeClampField hab hFL⟩
@@ -706,6 +777,7 @@ local notation "flw" => nonautRetardedSol
   · rw [show flw τ F t₀ u = _ from dite_eq_right_of_eq_false (eq_false h),
       dite_eq_left_of_eq_true (eq_true hτ)]
     simp [projIcc_of_mem (neg_nonpos.mpr hτ) s.2]
+
 theorem isNonautRetardedSolOn_timeClampField_iff {τ a b t₀ c : ℝ} (ha : a ≤ t₀) (hc : c ≤ b) {F : ℝ
   × H[τ, E] → E} {u : H[τ, E]} {y : ℝ → E} : IsNonautRetardedSolOn τ (timeClampField a b F) t₀ c u y
   ↔ IsNonautRetardedSolOn τ F t₀ c u y := and_congr_right fun _ ↦ and_congr_right fun _ ↦
@@ -761,26 +833,32 @@ variable (hτ : 0 ≤ τ) (hF : WNL (Ici t₀ ×ˢ univ) F) (u : H[τ, E])
 include hτ hF
 private lemma flw_eq : flw τ F t₀ u = (exists_global hτ hF u).choose := dite_eq_left_of_eq_true
   (eq_true (exists_global hτ hF u))
+
 theorem continuous_nonautRetardedSol : Continuous (nonautRetardedSol τ F t₀ u) := flw_eq hτ hF u ▸
   (exists_global hτ hF u).choose_spec.1
+
 theorem continuousOn_nonautRetardedSol_Ici : ContinuousOn (nonautRetardedSol τ F t₀ u) (Ici (t₀ -
   τ)) := (continuous_nonautRetardedSol hτ hF u).continuousOn
+
 theorem isGlobalNonautRetardedSol_nonautRetardedSol : IsGlobalNonautRetardedSol τ F t₀ u
   (nonautRetardedSol τ F t₀ u) := flw_eq hτ hF u ▸ (exists_global hτ hF u).choose_spec.2
 end GlobalAPI
 theorem isNonautRetardedSolOn_nonautRetardedSol {b : ℝ} (hτ : 0 ≤ τ) (hb : t₀ ≤ b) (hF : WNL (Ici t₀
   ×ˢ univ) F) (u : H[τ, E]) : IsNonautRetardedSolOn τ F t₀ b u (nonautRetardedSol τ F t₀ u) :=
   (isGlobalNonautRetardedSol_nonautRetardedSol hτ hF u).isNonautRetardedSolOn hb
+
 theorem eqOn_nonautRetardedSol_of_isGlobalNonautRetardedSol (hF : WNL (Ici t₀ ×ˢ univ) F) {u : H[τ,
   E]} {y : ℝ → E} (hy : GSol τ F t₀ u y) : EqOn y (nonautRetardedSol τ F t₀ u) (Ici (t₀ - τ)) := fun
   r hr ↦ let ⟨_, _, hFL⟩ := hF; eqOn_sol_Icc hFL.2.1 hFL.isCompactLipschitzSnd
   (hy.isNonautRetardedSolOn (le_max_right r t₀)) (isNonautRetardedSolOn_nonautRetardedSol hy.1
   (le_max_right r t₀) hFL.isWeaklyNonlinear u) (fun _ hs ↦ ⟨hs.1, trivial⟩) (fun _ hs ↦ ⟨hs.1,
   trivial⟩) ⟨hr, le_max_left r t₀⟩
+
 theorem existsUnique_isGlobalNonautRetardedSol (hτ : 0 ≤ τ) (hF : WNL (Ici t₀ ×ˢ univ) F) (u : H[τ,
   E]) : ∃ y : ℝ → E, IsGlobalNonautRetardedSol τ F t₀ u y ∧ ∀ z : ℝ → E, IsGlobalNonautRetardedSol τ
   F t₀ u z → EqOn z y (Ici (t₀ - τ)) := ⟨flw τ F t₀ u, isGlobalNonautRetardedSol_nonautRetardedSol
   hτ hF u, fun _ hz ↦ eqOn_nonautRetardedSol_of_isGlobalNonautRetardedSol hF hz⟩
+
 private lemma flw_comp {b : ℝ} (hτ : 0 ≤ τ) (hb : t₀ ≤ b) (hF : WNLW L (Ici t₀ ×ˢ univ) F) (u : H[τ,
   E]) : ContinuousOn (fun s ↦ F (s, sl τ (flw τ F t₀ u) s)) (Icc t₀ b) :=
   (isNonautRetardedSolOn_nonautRetardedSol hτ hb hF.isWeaklyNonlinear u).comp_cont hF.2.1 fun _ hs ↦
@@ -802,6 +880,7 @@ theorem norm_historySlice_nonautRetardedSol_le :
     (flw_comp hτ (ht.1.trans ht.2) hF u) continuousOn_const hF.1 ((norm_nonneg _).trans (hM t ht))
     (fun s hs ↦ by simpa [hz0] using hF.2.2 s _ 0 ⟨hs.1, trivial⟩ ⟨hs.1, trivial⟩)
     (fun s hs ↦ by simpa [hz0] using hM s hs) ht
+
 theorem norm_nonautRetardedSol_le : ‖nonautRetardedSol τ F t₀ u t‖ ≤ (‖u‖ + M * (t - t₀)) * rexp (L
   * (t - t₀)) := (norm_le_norm_historySlice hτ (continuous_nonautRetardedSol hτ hF.isWeaklyNonlinear
   u).continuousOn).trans (norm_historySlice_nonautRetardedSol_le hτ hF hM u ht)
@@ -816,6 +895,7 @@ theorem norm_historySlice_nonautRetardedSol_sub_le : ‖sl τ (flw τ F t₀ u) 
     (isNonautRetardedSolOn_nonautRetardedSol hτ ht hF.isWeaklyNonlinear v) (flw_comp hτ ht hF u)
     (flw_comp hτ ht hF v) hF.1 le_rfl (fun s hs ↦ hF.2.2 s _ _ ⟨hs.1, trivial⟩ ⟨hs.1, trivial⟩)
     (fun _ _ ↦ by simp) ⟨ht, le_rfl⟩
+
 theorem norm_nonautRetardedSol_sub_le : ‖nonautRetardedSol τ F t₀ u t - nonautRetardedSol τ F t₀ v
   t‖ ≤ ‖u - v‖ * rexp (L * (t - t₀)) :=
   let hcu : ContinuousOn (flw τ F t₀ u) (Icc (t - τ) t) :=
@@ -844,6 +924,7 @@ theorem isWeaklyNonlinear_neg_eval_zero {τ : ℝ} (hτ : 0 ≤ τ) :
       change ‖-u s₀ - -v s₀‖ ≤ 1 * ‖u - v‖
       rw [one_mul, Real.norm_eq_abs, neg_sub_neg, abs_sub_comm]
       exact (u - v).norm_coe_le_norm s₀⟩
+
 theorem isCompactLipschitzSnd_sq_eval_zero {τ : ℝ} (hτ : 0 ≤ τ) : IsCompactLipschitzSnd univ (fun p
   : ℝ × H[τ, ℝ] ↦ (p.2 ⟨0, neg_nonpos.mpr hτ, le_rfl⟩) ^ 2) := by
   let s₀ := zIcc hτ; intro K' _ hK'; obtain ⟨R, hR⟩ := hK'.isBounded.subset_closedBall (0 : ℝ × H[τ,
@@ -854,6 +935,7 @@ theorem isCompactLipschitzSnd_sq_eval_zero {τ : ℝ} (hτ : 0 ≤ τ) : IsCompa
     - (v s₀) ^ 2‖ = |u s₀ + v s₀| * |u s₀ - v s₀| by rw [← abs_mul, sq_sub_sq]; rfl).trans_le
     ((mul_le_mul_of_nonneg_right hsum (abs_nonneg _)).trans (mul_le_mul_of_nonneg_left ((u -
     v).norm_coe_le_norm s₀) (by positivity)))
+
 theorem not_isWeaklyNonlinear_sq_eval_zero {τ : ℝ} (hτ : 0 ≤ τ) : ¬ IsWeaklyNonlinear univ (fun p :
   ℝ × H[τ, ℝ] ↦ (p.2 ⟨0, neg_nonpos.mpr hτ, le_rfl⟩) ^ 2) := by
   rintro ⟨L, hLp, _, _, hlip⟩; have hbd := hlip 0 (constHistory τ (L + 1)) 0 trivial trivial

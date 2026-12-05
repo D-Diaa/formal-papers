@@ -67,25 +67,31 @@ noncomputable def bivMonicJacobi (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × �
     Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ :=
   Matrix.BlockBanded.tridiag (fun n ↦ MvPolynomial.bivShift ℝ n i)
     (fun n ↦ bivMonicRecurrenceD μ Ω n i) (fun n ↦ bivMonicRecurrenceC μ Ω (n + 1) i)
+
 /-- Definitional expansion of `MeasureTheory.bivMonicJacobi`. -/
 theorem bivMonicJacobi_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) (i : Fin 2) :
     bivMonicJacobi μ Ω i = Matrix.BlockBanded.tridiag (fun n ↦ MvPolynomial.bivShift ℝ n i)
       (fun n ↦ bivMonicRecurrenceD μ Ω n i) (fun n ↦ bivMonicRecurrenceC μ Ω (n + 1) i) := rfl
+
 @[simp, grind =] theorem block_bivMonicJacobi_self (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) (n : ℕ) : (bivMonicJacobi μ Ω i).block n n = bivMonicRecurrenceD μ Ω n i := by
   rw [bivMonicJacobi_def, Matrix.BlockBanded.block_tridiag_self]
+
 @[simp, grind =] theorem block_bivMonicJacobi_succ_right (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) (n : ℕ) : (bivMonicJacobi μ Ω i).block n (n + 1) = MvPolynomial.bivShift ℝ n i := by
   rw [bivMonicJacobi_def, Matrix.BlockBanded.block_tridiag_succ_right]
+
 @[simp, grind =] theorem block_bivMonicJacobi_succ_left (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) (n : ℕ) :
     (bivMonicJacobi μ Ω i).block (n + 1) n = bivMonicRecurrenceC μ Ω (n + 1) i := by
   rw [bivMonicJacobi_def, Matrix.BlockBanded.block_tridiag_succ_left]
+
 /-- Off-tridiagonal blocks of `bivMonicJacobi μ Ω i` vanish. -/
 theorem block_bivMonicJacobi_eq_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) (i : Fin 2)
     {n m : ℕ} (h₁ : m ≠ n) (h₂ : m ≠ n + 1) (h₃ : n ≠ m + 1) :
     (bivMonicJacobi μ Ω i).block n m = 0 := by
   rw [bivMonicJacobi_def]; exact Matrix.BlockBanded.block_tridiag_eq_zero _ _ _ h₁ h₂ h₃
+
 /-- Every monic block Jacobi matrix has block bandwidth at most `1`. -/
 theorem isBandwidthLe_bivMonicJacobi_one (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) (i : Fin 2) :
     (bivMonicJacobi μ Ω i).IsBandwidthLe 1 := Matrix.BlockBanded.isBandwidthLe_tridiag_one _ _ _
@@ -98,33 +104,40 @@ noncomputable def bivOrthonormalJacobi (μ : Measure (ℝ × ℝ)) (Ω : Set (�
     (fun n ↦ bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i)
     (fun n ↦ bivOrthonormalRecurrenceB μ Ω (bivOrthonormalOPS μ Ω) n i)
     (fun n ↦ (bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i)ᵀ)
+
 /-- Definitional expansion of `MeasureTheory.bivOrthonormalJacobi`. -/
 theorem bivOrthonormalJacobi_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) (i : Fin 2) :
     bivOrthonormalJacobi μ Ω i = Matrix.BlockBanded.tridiag
       (fun n ↦ bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i)
       (fun n ↦ bivOrthonormalRecurrenceB μ Ω (bivOrthonormalOPS μ Ω) n i)
       (fun n ↦ (bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i)ᵀ) := rfl
+
 @[simp, grind =] theorem block_bivOrthonormalJacobi_self (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) (n : ℕ) : (bivOrthonormalJacobi μ Ω i).block n n =
       bivOrthonormalRecurrenceB μ Ω (bivOrthonormalOPS μ Ω) n i := by
   rw [bivOrthonormalJacobi_def, Matrix.BlockBanded.block_tridiag_self]
+
 @[simp, grind =] theorem block_bivOrthonormalJacobi_succ_right (μ : Measure (ℝ × ℝ))
     (Ω : Set (ℝ × ℝ)) (i : Fin 2) (n : ℕ) : (bivOrthonormalJacobi μ Ω i).block n (n + 1) =
       bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i := by
   rw [bivOrthonormalJacobi_def, Matrix.BlockBanded.block_tridiag_succ_right]
+
 @[simp, grind =] theorem block_bivOrthonormalJacobi_succ_left (μ : Measure (ℝ × ℝ))
     (Ω : Set (ℝ × ℝ)) (i : Fin 2) (n : ℕ) : (bivOrthonormalJacobi μ Ω i).block (n + 1) n =
       (bivOrthonormalRecurrenceA μ Ω (bivOrthonormalOPS μ Ω) n i)ᵀ := by
   rw [bivOrthonormalJacobi_def, Matrix.BlockBanded.block_tridiag_succ_left]
+
 /-- Off-tridiagonal blocks of `bivOrthonormalJacobi μ Ω i` vanish. -/
 theorem block_bivOrthonormalJacobi_eq_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) (i : Fin 2)
     {n m : ℕ} (h₁ : m ≠ n) (h₂ : m ≠ n + 1) (h₃ : n ≠ m + 1) :
     (bivOrthonormalJacobi μ Ω i).block n m = 0 := by
   rw [bivOrthonormalJacobi_def]; exact Matrix.BlockBanded.block_tridiag_eq_zero _ _ _ h₁ h₂ h₃
+
 /-- Every orthonormal block Jacobi matrix has block bandwidth at most `1`. -/
 theorem isBandwidthLe_bivOrthonormalJacobi_one (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) : (bivOrthonormalJacobi μ Ω i).IsBandwidthLe 1 :=
   Matrix.BlockBanded.isBandwidthLe_tridiag_one _ _ _
+
 /-- Symmetry $\bm{L}_i^{\top} = \bm{L}_i$ of the orthonormal block Jacobi matrix. -/
 @[simp] theorem transpose_bivOrthonormalJacobi (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i : Fin 2) : (bivOrthonormalJacobi μ Ω i).transpose = bivOrthonormalJacobi μ Ω i := by
@@ -135,19 +148,24 @@ theorem isBandwidthLe_bivOrthonormalJacobi_one (μ : Measure (ℝ × ℝ)) (Ω :
 noncomputable def bivGramBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ :=
   Matrix.BlockBanded.blockDiag (fun n ↦ bivGramMatrix μ Ω n)
+
 /-- Definitional expansion of `MeasureTheory.bivGramBlockDiag`. -/
 theorem bivGramBlockDiag_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     bivGramBlockDiag μ Ω = Matrix.BlockBanded.blockDiag (fun n ↦ bivGramMatrix μ Ω n) := rfl
+
 @[simp, grind =] theorem block_bivGramBlockDiag_self (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (n : ℕ) : (bivGramBlockDiag μ Ω).block n n = bivGramMatrix μ Ω n := by
   rw [bivGramBlockDiag_def, Matrix.BlockBanded.block_blockDiag_self]
+
 /-- Off-diagonal blocks of `bivGramBlockDiag μ Ω` vanish. -/
 theorem block_bivGramBlockDiag_of_ne (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     {n m : ℕ} (h : n ≠ m) : (bivGramBlockDiag μ Ω).block n m = 0 :=
   Matrix.BlockBanded.block_blockDiag_of_ne _ h
+
 /-- `bivGramBlockDiag μ Ω` has block bandwidth at most `0`. -/
 theorem isBandwidthLe_bivGramBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramBlockDiag μ Ω).IsBandwidthLe 0 := Matrix.BlockBanded.isBandwidthLe_blockDiag_zero _
+
 @[simp] theorem transpose_bivGramBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramBlockDiag μ Ω).transpose = bivGramBlockDiag μ Ω := by
   rw [bivGramBlockDiag_def, Matrix.BlockBanded.transpose_blockDiag]
@@ -158,24 +176,30 @@ theorem isBandwidthLe_bivGramBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω : Se
 noncomputable def bivGramSqrtBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ :=
   Matrix.BlockBanded.blockDiag (fun n ↦ CFC.sqrt (bivGramMatrix μ Ω n))
+
 /-- Definitional expansion of `MeasureTheory.bivGramSqrtBlockDiag`. -/
 theorem bivGramSqrtBlockDiag_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     bivGramSqrtBlockDiag μ Ω =
       Matrix.BlockBanded.blockDiag (fun n ↦ CFC.sqrt (bivGramMatrix μ Ω n)) := rfl
+
 @[simp, grind =] theorem block_bivGramSqrtBlockDiag_self (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (n : ℕ) : (bivGramSqrtBlockDiag μ Ω).block n n = CFC.sqrt (bivGramMatrix μ Ω n) := by
   rw [bivGramSqrtBlockDiag_def, Matrix.BlockBanded.block_blockDiag_self]
+
 /-- Off-diagonal blocks of `bivGramSqrtBlockDiag μ Ω` vanish. -/
 theorem block_bivGramSqrtBlockDiag_of_ne (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     {n m : ℕ} (h : n ≠ m) : (bivGramSqrtBlockDiag μ Ω).block n m = 0 :=
   Matrix.BlockBanded.block_blockDiag_of_ne _ h
+
 /-- `bivGramSqrtBlockDiag μ Ω` has block bandwidth at most `0`. -/
 theorem isBandwidthLe_bivGramSqrtBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramSqrtBlockDiag μ Ω).IsBandwidthLe 0 := Matrix.BlockBanded.isBandwidthLe_blockDiag_zero _
+
 private lemma cfcSqrt_transpose_real {k : ℕ} (H : Matrix (Fin k) (Fin k) ℝ) :
     (CFC.sqrt H)ᵀ = CFC.sqrt H := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial,
     (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg H)).isHermitian.eq]
+
 @[simp] theorem transpose_bivGramSqrtBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramSqrtBlockDiag μ Ω).transpose = bivGramSqrtBlockDiag μ Ω := by
   rw [bivGramSqrtBlockDiag_def, Matrix.BlockBanded.transpose_blockDiag]
@@ -186,20 +210,25 @@ private lemma cfcSqrt_transpose_real {k : ℕ} (H : Matrix (Fin k) (Fin k) ℝ) 
 noncomputable def bivGramInvBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ :=
   Matrix.BlockBanded.blockDiag (fun n ↦ (bivGramMatrix μ Ω n)⁻¹)
+
 /-- Definitional expansion of `MeasureTheory.bivGramInvBlockDiag`. -/
 theorem bivGramInvBlockDiag_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     bivGramInvBlockDiag μ Ω =
       Matrix.BlockBanded.blockDiag (fun n ↦ (bivGramMatrix μ Ω n)⁻¹) := rfl
+
 @[simp, grind =] theorem block_bivGramInvBlockDiag_self (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (n : ℕ) : (bivGramInvBlockDiag μ Ω).block n n = (bivGramMatrix μ Ω n)⁻¹ := by
   rw [bivGramInvBlockDiag_def, Matrix.BlockBanded.block_blockDiag_self]
+
 /-- Off-diagonal blocks of `bivGramInvBlockDiag μ Ω` vanish. -/
 theorem block_bivGramInvBlockDiag_of_ne (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     {n m : ℕ} (h : n ≠ m) : (bivGramInvBlockDiag μ Ω).block n m = 0 :=
   Matrix.BlockBanded.block_blockDiag_of_ne _ h
+
 /-- `bivGramInvBlockDiag μ Ω` has block bandwidth at most `0`. -/
 theorem isBandwidthLe_bivGramInvBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramInvBlockDiag μ Ω).IsBandwidthLe 0 := Matrix.BlockBanded.isBandwidthLe_blockDiag_zero _
+
 @[simp] theorem transpose_bivGramInvBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramInvBlockDiag μ Ω).transpose = bivGramInvBlockDiag μ Ω := by
   rw [bivGramInvBlockDiag_def, Matrix.BlockBanded.transpose_blockDiag]
@@ -210,22 +239,27 @@ theorem isBandwidthLe_bivGramInvBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω :
 noncomputable def bivGramInvSqrtBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ :=
   Matrix.BlockBanded.blockDiag (fun n ↦ (CFC.sqrt (bivGramMatrix μ Ω n))⁻¹)
+
 /-- Definitional expansion of `MeasureTheory.bivGramInvSqrtBlockDiag`. -/
 theorem bivGramInvSqrtBlockDiag_def (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     bivGramInvSqrtBlockDiag μ Ω =
       Matrix.BlockBanded.blockDiag (fun n ↦ (CFC.sqrt (bivGramMatrix μ Ω n))⁻¹) := rfl
+
 @[simp, grind =] theorem block_bivGramInvSqrtBlockDiag_self (μ : Measure (ℝ × ℝ))
     (Ω : Set (ℝ × ℝ)) (n : ℕ) :
     (bivGramInvSqrtBlockDiag μ Ω).block n n = (CFC.sqrt (bivGramMatrix μ Ω n))⁻¹ := by
   rw [bivGramInvSqrtBlockDiag_def, Matrix.BlockBanded.block_blockDiag_self]
+
 /-- Off-diagonal blocks of `bivGramInvSqrtBlockDiag μ Ω` vanish. -/
 theorem block_bivGramInvSqrtBlockDiag_of_ne (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     {n m : ℕ} (h : n ≠ m) : (bivGramInvSqrtBlockDiag μ Ω).block n m = 0 :=
   Matrix.BlockBanded.block_blockDiag_of_ne _ h
+
 /-- `bivGramInvSqrtBlockDiag μ Ω` has block bandwidth at most `0`. -/
 theorem isBandwidthLe_bivGramInvSqrtBlockDiag_zero (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramInvSqrtBlockDiag μ Ω).IsBandwidthLe 0 :=
   Matrix.BlockBanded.isBandwidthLe_blockDiag_zero _
+
 @[simp] theorem transpose_bivGramInvSqrtBlockDiag (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ)) :
     (bivGramInvSqrtBlockDiag μ Ω).transpose = bivGramInvSqrtBlockDiag μ Ω := by
   rw [bivGramInvSqrtBlockDiag_def, Matrix.BlockBanded.transpose_blockDiag]
@@ -262,29 +296,34 @@ theorem bivGramBlockDiag_mul_inv (hμ : IsPosDefBivMeasure μ Ω) :
   rw [bivGramBlockDiag_def, bivGramInvBlockDiag_def, Matrix.BlockBanded.blockDiag_mul_blockDiag,
     ← Matrix.BlockBanded.blockDiag_one]
   congr 1; funext n; exact Matrix.mul_nonsing_inv _ (isUnit_det_bivGramMatrix hμ n)
+
 /-- Left inverse identity $\bm{H}^{-1} \bm{H} = I$ in the block-banded algebra. -/
 theorem bivGramInvBlockDiag_mul (hμ : IsPosDefBivMeasure μ Ω) :
     bivGramInvBlockDiag μ Ω * bivGramBlockDiag μ Ω = 1 := by
   rw [bivGramInvBlockDiag_def, bivGramBlockDiag_def, Matrix.BlockBanded.blockDiag_mul_blockDiag,
     ← Matrix.BlockBanded.blockDiag_one]
   congr 1; funext n; exact Matrix.nonsing_inv_mul _ (isUnit_det_bivGramMatrix hμ n)
+
 /-- Square-root factorization $\bm{H}^{1/2} \bm{H}^{1/2} = \bm{H}$ in the block-banded algebra. -/
 theorem bivGramSqrtBlockDiag_mul_self (hμ : IsPosDefBivMeasure μ Ω) :
     bivGramSqrtBlockDiag μ Ω * bivGramSqrtBlockDiag μ Ω = bivGramBlockDiag μ Ω := by
   rw [bivGramSqrtBlockDiag_def, bivGramBlockDiag_def, Matrix.BlockBanded.blockDiag_mul_blockDiag]
   congr 1; funext n; exact CFC.sqrt_mul_sqrt_self _ (posDef_bivGramMatrix hμ n).posSemidef.nonneg
+
 /-- Right inverse identity $\bm{H}^{1/2} \bm{H}^{-1/2} = I$ in the block-banded algebra. -/
 theorem bivGramSqrtBlockDiag_mul_inv (hμ : IsPosDefBivMeasure μ Ω) :
     bivGramSqrtBlockDiag μ Ω * bivGramInvSqrtBlockDiag μ Ω = 1 := by
   rw [bivGramSqrtBlockDiag_def, bivGramInvSqrtBlockDiag_def,
     Matrix.BlockBanded.blockDiag_mul_blockDiag, ← Matrix.BlockBanded.blockDiag_one]
   congr 1; funext n; exact Matrix.mul_nonsing_inv _ (isUnit_det_sqrt_bivGramMatrix hμ n)
+
 /-- Left inverse identity $\bm{H}^{-1/2} \bm{H}^{1/2} = I$ in the block-banded algebra. -/
 theorem bivGramInvSqrtBlockDiag_mul (hμ : IsPosDefBivMeasure μ Ω) :
     bivGramInvSqrtBlockDiag μ Ω * bivGramSqrtBlockDiag μ Ω = 1 := by
   rw [bivGramInvSqrtBlockDiag_def, bivGramSqrtBlockDiag_def,
     Matrix.BlockBanded.blockDiag_mul_blockDiag, ← Matrix.BlockBanded.blockDiag_one]
   congr 1; funext n; exact Matrix.nonsing_inv_mul _ (isUnit_det_sqrt_bivGramMatrix hμ n)
+
 /-- Inverse square-root factorization $\bm{H}^{-1/2} \bm{H}^{-1/2} = \bm{H}^{-1}$. -/
 theorem bivGramInvSqrtBlockDiag_mul_self (hμ : IsPosDefBivMeasure μ Ω) :
     bivGramInvSqrtBlockDiag μ Ω * bivGramInvSqrtBlockDiag μ Ω = bivGramInvBlockDiag μ Ω := by
@@ -301,6 +340,7 @@ theorem bivGramInvSqrtBlockDiag_mul_self (hμ : IsPosDefBivMeasure μ Ω) :
     _ = bivGramInvBlockDiag μ Ω := by
       rw [← mul_assoc (bivGramInvSqrtBlockDiag μ Ω) (bivGramSqrtBlockDiag μ Ω),
         bivGramInvSqrtBlockDiag_mul hμ, one_mul, bivGramInvSqrtBlockDiag_mul hμ, one_mul]
+
 /-- Recovery identity $\bm{H}^{1/2} \widetilde{\bm{P}} = \bm{P}$ in `mulColSeq` form. -/
 theorem mulColSeq_bivGramSqrtBlockDiag_bivOrthonormalOPS (hμ : IsPosDefBivMeasure μ Ω) :
     (bivGramSqrtBlockDiag μ Ω).mulColSeq (bivOrthonormalOPS μ Ω) = bivMonicOPS μ Ω := by
@@ -471,6 +511,7 @@ theorem bivOrthonormalJacobi_pow_mul_pow_comm (hμ : IsPosDefBivMeasure μ Ω) (
     (bivOrthonormalJacobi μ Ω 0) ^ h * (bivOrthonormalJacobi μ Ω 1) ^ k =
       (bivOrthonormalJacobi μ Ω 1) ^ k * (bivOrthonormalJacobi μ Ω 0) ^ h :=
   (Commute.pow_pow (bivOrthonormalJacobi_comm hμ) h k).eq
+
 private lemma block_bivMonicJacobi_mul_succ_succ_left (μ : Measure (ℝ × ℝ)) (Ω : Set (ℝ × ℝ))
     (i j : Fin 2) (n : ℕ) :
     (bivMonicJacobi μ Ω i * bivMonicJacobi μ Ω j).block (n + 2) n =
@@ -484,6 +525,7 @@ private lemma block_bivMonicJacobi_mul_succ_succ_left (μ : Measure (ℝ × ℝ)
     · exact absurd rfl hkn1
     · rw [block_bivMonicJacobi_eq_zero μ Ω j (by omega) (by omega) (by omega), Matrix.mul_zero]
   · intro hmem; exact absurd (Finset.mem_range.mpr (by omega)) hmem
+
 /-- First block-entry commutativity relation $C_{n+1, 0} C_{n, 1} = C_{n+1, 1} C_{n, 0}$ for all
 `n : ℕ` (reading off block `(n + 2, n)` of $\bm{J}_0 \bm{J}_1 = \bm{J}_1 \bm{J}_0$ for `n ≥ 1`, and
 vanishing at `n = 0`). -/
@@ -495,6 +537,7 @@ theorem bivMonicRecurrenceC_mul_comm (hμ : IsPosDefBivMeasure μ Ω) (n : ℕ) 
   | succ m =>
     simpa only [block_bivMonicJacobi_mul_succ_succ_left] using
       congr_arg (fun M ↦ M.block (m + 2) m) (bivMonicJacobi_comm hμ)
+
 /-- Summed subdiagonal commutativity $C^{\mathrm{sum}}_{n+1} C_{n, i} =
 C_{n+1, i} C^{\mathrm{sum}}_n$ for all `n : ℕ` and `i : Fin 2`. -/
 theorem bivMonicRecurrenceCSum_mul_bivMonicRecurrenceC
@@ -559,6 +602,7 @@ private lemma block_bivMonicJacobi_mul_zero_zero (μ : Measure (ℝ × ℝ)) (Ω
     Finset.sum_range_succ, Finset.sum_range_one, block_bivMonicJacobi_self,
     block_bivMonicJacobi_self, block_bivMonicJacobi_succ_right, block_bivMonicJacobi_succ_left]
   exact add_comm _ _
+
 /-- Third block-entry commutativity relation at degree `0`:
 $L_{0, 0} C_{1, 1} + D_{0, 0} D_{0, 1} = L_{0, 1} C_{1, 0} + D_{0, 1} D_{0, 0}$. -/
 theorem bivShift_mul_bivMonicRecurrenceC_add_bivMonicRecurrenceD_zero_comm
@@ -586,6 +630,7 @@ private lemma block_bivMonicJacobi_mul_succ_self (μ : Measure (ℝ × ℝ)) (Ω
   rw [hzero, zero_add, block_bivMonicJacobi_succ_left, block_bivMonicJacobi_succ_right,
     block_bivMonicJacobi_self, block_bivMonicJacobi_self, block_bivMonicJacobi_succ_right,
     block_bivMonicJacobi_succ_left]; abel
+
 /-- Third block-entry commutativity relation at degree `n + 1`:
 $L_{n+1, 0} C_{n+2, 1} + D_{n+1, 0} D_{n+1, 1} + C_{n+1, 0} L_{n, 1} =
 L_{n+1, 1} C_{n+2, 0} + D_{n+1, 1} D_{n+1, 0} + C_{n+1, 1} L_{n, 0}$. -/
@@ -615,6 +660,7 @@ private lemma block_bivMonicJacobi_mul_succ_right (μ : Measure (ℝ × ℝ)) (�
   rw [hzero, zero_add, block_bivMonicJacobi_self, block_bivMonicJacobi_succ_right,
     block_bivMonicJacobi_succ_right, block_bivMonicJacobi_self]
   exact add_comm _ _
+
 /-- Fourth block-entry commutativity relation (superdiagonal block `(n, n + 1)`):
 $L_{n, 0} D_{n+1, 1} + D_{n, 0} L_{n, 1} = L_{n, 1} D_{n+1, 0} + D_{n, 1} L_{n, 0}$. -/
 theorem bivShift_mul_bivMonicRecurrenceD_comm (hμ : IsPosDefBivMeasure μ Ω) (n : ℕ) :
@@ -666,13 +712,17 @@ section Moments
 /-- Unit coordinate vector $e_{(0, 0)}$ on `Sigma (fun n ↦ Fin (n + 1))` equal to `1` at
 `⟨0, 0⟩` and `0` elsewhere. -/
 def bivUnitCoordVec : Sigma (fun n ↦ Fin (n + 1)) → ℝ := fun u ↦ if u = ⟨0, 0⟩ then 1 else 0
+
 /-- Definitional expansion of `MeasureTheory.bivUnitCoordVec`. -/
 theorem bivUnitCoordVec_def (u : Sigma (fun n ↦ Fin (n + 1))) :
     bivUnitCoordVec u = if u = ⟨0, 0⟩ then 1 else 0 := rfl
+
 @[simp, grind =] theorem bivUnitCoordVec_zero_zero : bivUnitCoordVec ⟨0, 0⟩ = 1 := rfl
+
 /-- `bivUnitCoordVec` vanishes away from `⟨0, 0⟩`. -/
 theorem bivUnitCoordVec_of_ne {u : Sigma (fun n ↦ Fin (n + 1))} (hu : u ≠ ⟨0, 0⟩) :
     bivUnitCoordVec u = 0 := ite_eq_right hu
+
 @[simp] theorem mulSeq_bivUnitCoordVec (M : Matrix.BlockBanded (fun n ↦ Fin (n + 1)) ℝ)
     (u : Sigma (fun n ↦ Fin (n + 1))) : M.mulSeq bivUnitCoordVec u = M u ⟨0, 0⟩ := by
   rw [Matrix.BlockBanded.mulSeq_def, finsum_eq_single _ ⟨0, 0⟩]
@@ -718,6 +768,7 @@ theorem bivMoment_eq_pow_bivMonicJacobi_entry (hμ : IsPosDefBivMeasure μ Ω) (
     bivMoment μ Ω h k =
       ((bivMonicJacobi μ Ω 0) ^ h * (bivMonicJacobi μ Ω 1) ^ k) ⟨0, 0⟩ ⟨0, 0⟩ :=
   bivMoment_eq_pow_bivMonicJacobi_block hμ h k
+
 /-- Coordinate-vector moment representation
 $\omega_{h, k} = ((\bm{J}_0^h \bm{J}_1^k) e_{(0, 0)})_{(0, 0)}$. -/
 theorem bivMoment_eq_mulSeq_bivUnitCoordVec (hμ : IsPosDefBivMeasure μ Ω) (h k : ℕ) :
@@ -774,12 +825,16 @@ section UnitSquare
 
 /-- The compact unit square $[0, 1] \times [0, 1] \subseteq \mathbb{R} \times \mathbb{R}$. -/
 def bivUnitSquare : Set (ℝ × ℝ) := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1
+
 /-- Definitional expansion of `MeasureTheory.bivUnitSquare`. -/
 theorem bivUnitSquare_def : bivUnitSquare = Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 := rfl
+
 @[simp, grind =] theorem mem_bivUnitSquare {z : ℝ × ℝ} :
     z ∈ bivUnitSquare ↔ z.1 ∈ Set.Icc (0 : ℝ) 1 ∧ z.2 ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
+
 /-- Compactness of `bivUnitSquare`. -/
 theorem isCompact_bivUnitSquare : IsCompact bivUnitSquare := isCompact_Icc.prod isCompact_Icc
+
 /-- Borel measurability of `bivUnitSquare`. -/
 theorem measurableSet_bivUnitSquare : MeasurableSet bivUnitSquare :=
   measurableSet_Icc.prod measurableSet_Icc
@@ -892,6 +947,7 @@ theorem bivMonicRecurrenceC_volume_bivUnitSquare_one_zero :
   rw [bivMonicRecurrenceC_succ, bivGramMatrix_volume_bivUnitSquare_one,
     bivGramMatrix_zero hμ, inv_one, Matrix.mul_one, Matrix.smul_mul, Matrix.one_mul]
   ext r c; rw [Fin.eq_zero c]; fin_cases r <;> norm_num [bivShift_zero, bivShift₁_apply]
+
 /-- Second degree-`1` subdiagonal recurrence matrix $C_{1, 1} = [0, \; 1/12]^{\top}$ for uniform
 Lebesgue measure on `[0, 1] × [0, 1]`. -/
 theorem bivMonicRecurrenceC_volume_bivUnitSquare_one_one :

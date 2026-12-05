@@ -47,12 +47,15 @@ open Convexity
 noncomputable def unifProb (V : Type*) [Fintype V] [Nonempty V] : unitInterval :=
   ⟨(Fintype.card V : ℝ)⁻¹, by positivity,
     inv_le_one_of_one_le₀ (by exact_mod_cast Fintype.card_pos (α := V))⟩
+
 /-- Definitional unfolding of `ProbabilityTheory.unifProb`. -/
 lemma unifProb_def (V : Type*) [Fintype V] [Nonempty V] :
     (unifProb V : ℝ) = (Fintype.card V : ℝ)⁻¹ := rfl
+
 /-- Real coercion of `ProbabilityTheory.unifProb`. -/
 @[simp, grind =] lemma coe_unifProb (V : Type*) [Fintype V] [Nonempty V] :
     (unifProb V : ℝ) = (Fintype.card V : ℝ)⁻¹ := rfl
+
 /-- Positivity of `ProbabilityTheory.unifProb`. -/
 lemma unifProb_pos (V : Type*) [Fintype V] [Nonempty V] : 0 < (unifProb V : ℝ) :=
   inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
@@ -67,24 +70,30 @@ lemma unifProb_pos (V : Type*) [Fintype V] [Nonempty V] : 0 < (unifProb V : ℝ)
 /-- The prefix of a `t`-round trajectory `ω` strictly before round `s : Fin t`. -/
 def prefixTraj {V : Type*} {t : ℕ} (ω : Fin t → V × V) (s : Fin t) : Fin s.1 → V × V :=
   fun j ↦ ω ⟨j.1, j.isLt.trans s.isLt⟩
+
 /-- Definitional unfolding of `ProbabilityTheory.prefixTraj`. -/
 lemma prefixTraj_def {V : Type*} {t : ℕ} (ω : Fin t → V × V) (s : Fin t) :
     prefixTraj ω s = fun j ↦ ω ⟨j.1, j.isLt.trans s.isLt⟩ := rfl
+
 /-- Evaluation of `ProbabilityTheory.prefixTraj` at index `j`. -/
 @[simp, grind =] lemma prefixTraj_apply {V : Type*} {t : ℕ} (ω : Fin t → V × V) (s : Fin t)
     (j : Fin s.1) : prefixTraj ω s j = ω ⟨j.1, j.isLt.trans s.isLt⟩ := rfl
+
 /-- Extending a trajectory by `Fin.snoc` does not alter prefixes strictly before `s.castSucc`. -/
 @[grind =] lemma prefixTraj_snoc_castSucc {V : Type*} {t : ℕ} (h : Fin t → V × V)
     (x : V × V) (s : Fin t) : prefixTraj (Fin.snoc h x) s.castSucc = prefixTraj h s :=
   funext fun j ↦ Fin.snoc_castSucc (α := fun _ ↦ V × V) x h ⟨j.1, j.isLt.trans s.isLt⟩
+
 /-- Extending a trajectory `h` by `Fin.snoc` has prefix `h` at `Fin.last t`. -/
 @[grind =] lemma prefixTraj_snoc_last {V : Type*} {t : ℕ} (h : Fin t → V × V) (x : V × V) :
     prefixTraj (Fin.snoc h x) (Fin.last t) = h :=
   funext fun j ↦ Fin.snoc_castSucc (α := fun _ ↦ V × V) x h j
+
 /-- Prefix before `s.castSucc` equals prefix of `Fin.init ω` before `s`. -/
 @[simp, grind =] lemma prefixTraj_castSucc {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V)
     (s : Fin t) : prefixTraj ω s.castSucc = prefixTraj (Fin.init ω) s := by
   conv_lhs => rw [← Fin.snoc_init_self ω]; exact prefixTraj_snoc_castSucc _ _ s
+
 /-- Prefix before `Fin.last t` equals `Fin.init ω`. -/
 @[simp, grind =] lemma prefixTraj_last_eq_init {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V) :
     prefixTraj ω (Fin.last t) = Fin.init ω := by
@@ -105,14 +114,17 @@ section SemiRandomProcessDefs
 @[ext] structure SemiRandomStrategy (V : Type*) where
   /-- Distribution over circle choices at round `s` given history `h` and square `u`. -/
   move : (s : ℕ) → (Fin s → V × V) → V → PMF V
+
 /-- Deterministic semi-random strategy selecting circle `f s h u` with probability `1`. -/
 noncomputable def SemiRandomStrategy.deterministic {V : Type*}
     (f : (s : ℕ) → (Fin s → V × V) → V → V) : SemiRandomStrategy V where
   move s h u := PMF.pure (f s h u)
+
 /-- Definitional unfolding of `SimpleGraph.SemiRandomStrategy.deterministic`. -/
 lemma SemiRandomStrategy.deterministic_def {V : Type*}
     (f : (s : ℕ) → (Fin s → V × V) → V → V) :
     SemiRandomStrategy.deterministic f = ⟨fun s h u ↦ PMF.pure (f s h u)⟩ := rfl
+
 /-- Evaluation of the move distribution of a deterministic strategy. -/
 @[simp, grind =] lemma SemiRandomStrategy.deterministic_move {V : Type*}
     (f : (s : ℕ) → (Fin s → V × V) → V → V) (s : ℕ) (h : Fin s → V × V) (u : V) :
@@ -124,13 +136,16 @@ noncomputable def semiRandomPMF {V : Type*} [Fintype V] [Nonempty V]
   | 0 => PMF.pure Fin.elim0
   | t + 1 => (semiRandomPMF S t).bind fun h ↦ (uniformPMF V).bind fun u ↦
       (S.move t h u).bind fun v ↦ PMF.pure (Fin.snoc h (u, v))
+
 /-- Base step of `SimpleGraph.semiRandomPMF` at horizon `0`. -/
 @[simp, grind =] lemma semiRandomPMF_zero {V : Type*} [Fintype V] [Nonempty V]
     (S : SemiRandomStrategy V) : semiRandomPMF S 0 = PMF.pure Fin.elim0 := rfl
+
 /-- Recursive step of `SimpleGraph.semiRandomPMF` at horizon `t + 1`. -/
 lemma semiRandomPMF_succ {V : Type*} [Fintype V] [Nonempty V] (S : SemiRandomStrategy V)
     (t : ℕ) : semiRandomPMF S (t + 1) = (semiRandomPMF S t).bind fun h ↦
       (uniformPMF V).bind fun u ↦ (S.move t h u).bind fun v ↦ PMF.pure (Fin.snoc h (u, v)) := rfl
+
 private lemma eq_snoc_iff {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V)
     (h : Fin t → V × V) (u v : V) :
     ω = Fin.snoc h (u, v) ↔ Fin.init ω = h ∧ (ω (Fin.last t)).1 = u ∧
@@ -160,6 +175,7 @@ private lemma eq_snoc_iff {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V)
       simp [show ¬ (Fin.init ω = h ∧ (ω (Fin.last t)).1 = u) from fun hc ↦ hune hc.2.symm]
   simp_rw [hv, hu]; rw [tsum_eq_single (Fin.init ω)]; · simp [mul_assoc]
   · intro h hhne; simp [hhne.symm]
+
 /-- Marginal of `SimpleGraph.semiRandomPMF S (t + 1)` on `Fin.init` equals `semiRandomPMF S t`. -/
 @[simp] lemma semiRandomPMF_init {V : Type*} [Fintype V] [Nonempty V] (S : SemiRandomStrategy V)
     (t : ℕ) : (semiRandomPMF S (t + 1)).map Fin.init = semiRandomPMF S t := by
@@ -174,6 +190,7 @@ private lemma eq_snoc_iff {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V)
     simp [ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := V)))
       (ENNReal.natCast_ne_top _)]
   · intro h' hh'; simp [hh'.symm]
+
 /-- Joint marginal of `semiRandomPMF S (t + 1)` on `(Fin.init ω, (ω (Fin.last t)).1)` equals the
 product of `semiRandomPMF S t` and `uniformPMF V`. -/
 lemma semiRandomPMF_init_last {V : Type*} [Fintype V] [Nonempty V] (S : SemiRandomStrategy V)
@@ -189,6 +206,7 @@ lemma semiRandomPMF_init_last {V : Type*} [Fintype V] [Nonempty V] (S : SemiRand
         ENNReal.tsum_mul_left, PMF.tsum_coe, mul_one, uniformPMF_apply]
     · intro u' hu'; simp [hu'.symm]
   · intro h' hh'; simp [hh'.symm]
+
 /-- Marginal of `semiRandomPMF S (t + 1)` on `(ω (Fin.last t)).1` is `uniformPMF V`. -/
 @[simp] lemma semiRandomPMF_last {V : Type*} [Fintype V] [Nonempty V] (S : SemiRandomStrategy V)
     (t : ℕ) : (semiRandomPMF S (t + 1)).map (fun ω ↦ (ω (Fin.last t)).1) = uniformPMF V := by
@@ -204,6 +222,7 @@ lemma semiRandomPMF_init_last {V : Type*} [Fintype V] [Nonempty V] (S : SemiRand
         rw [tsum_eq_single u]; · rw [ite_eq_left rfl, semiRandomPMF_init_last]
         · intro u' hu'; simp [hu'.symm]
     _ = uniformPMF V u := by rw [ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
+
 private lemma sum_fin_snoc {V M : Type*} [Fintype V] [AddCommMonoid M] {t : ℕ}
     (f : (Fin (t + 1) → V × V) → M) :
     ∑ ω : Fin (t + 1) → V × V, f ω =
@@ -233,14 +252,17 @@ lemma mem_support_semiRandomPMF_deterministic_iff {V : Type*} [Fintype V] [Nonem
 /-- The `t`-round probability measure on `Fin t → V × V` induced by `SimpleGraph.semiRandomPMF`. -/
 noncomputable def semiRandomMeasure {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
     (S : SemiRandomStrategy V) (t : ℕ) : Measure (Fin t → V × V) := (semiRandomPMF S t).toMeasure
+
 /-- Definitional unfolding of `SimpleGraph.semiRandomMeasure`. -/
 lemma semiRandomMeasure_def {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
     (S : SemiRandomStrategy V) (t : ℕ) :
     semiRandomMeasure S t = (semiRandomPMF S t).toMeasure := rfl
+
 /-- `SimpleGraph.semiRandomMeasure S t` is a probability measure. -/
 instance instIsProbabilityMeasureSemiRandomMeasure {V : Type*} [Fintype V] [Nonempty V]
     [MeasurableSpace V] (S : SemiRandomStrategy V) (t : ℕ) :
     IsProbabilityMeasure (semiRandomMeasure S t) := PMF.toMeasure.isProbabilityMeasure _
+
 /-- Measure-level prefix marginal: pushing `semiRandomMeasure S (t + 1)` forward by `Fin.init`. -/
 @[simp] lemma semiRandomMeasure_init {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
     (S : SemiRandomStrategy V) (t : ℕ) :
@@ -248,6 +270,7 @@ instance instIsProbabilityMeasureSemiRandomMeasure {V : Type*} [Fintype V] [None
   have hm : Measurable (Fin.init : (Fin (t + 1) → V × V) → (Fin t → V × V)) :=
     measurable_pi_iff.mpr fun i ↦ measurable_pi_apply i.castSucc
   rw [semiRandomMeasure_def, PMF.toMeasure_map _ _ hm, semiRandomPMF_init, ← semiRandomMeasure_def]
+
 /-- Measure-level final-square marginal: the final square under `semiRandomMeasure S (t + 1)` is
 uniform on `V`. -/
 @[simp] lemma semiRandomMeasure_last {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
@@ -263,16 +286,20 @@ def trajectoryGraph {V : Type*} {t : ℕ} (ω : Fin t → V × V) : SimpleGraph 
   Adj x y := x ≠ y ∧ ∃ s : Fin t, ω s = (x, y) ∨ ω s = (y, x)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp fun _ hs ↦ hs.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Adjacency characterization of `SimpleGraph.trajectoryGraph`. -/
 @[simp, grind =] lemma trajectoryGraph_adj {V : Type*} {t : ℕ} (ω : Fin t → V × V) (x y : V) :
     (trajectoryGraph ω).Adj x y ↔ x ≠ y ∧ ∃ s : Fin t, ω s = (x, y) ∨ ω s = (y, x) := Iff.rfl
+
 /-- Decidable adjacency instance for `SimpleGraph.trajectoryGraph`. -/
 instance instDecidableRelTrajectoryGraphAdj {V : Type*} [DecidableEq V] {t : ℕ}
     (ω : Fin t → V × V) : DecidableRel (trajectoryGraph ω).Adj :=
   fun x y ↦ inferInstanceAs (Decidable (x ≠ y ∧ ∃ s : Fin t, ω s = (x, y) ∨ ω s = (y, x)))
+
 /-- At horizon `0`, `SimpleGraph.trajectoryGraph` is the empty graph `⊥`. -/
 @[simp, grind =] lemma trajectoryGraph_zero {V : Type*} (ω : Fin 0 → V × V) :
     trajectoryGraph ω = ⊥ := by ext x y; simp
+
 /-- Extending a trajectory by `(u, v)` adds at most the edge `SimpleGraph.edge u v`. -/
 lemma trajectoryGraph_snoc {V : Type*} {t : ℕ} (h : Fin t → V × V) (u v : V) :
     trajectoryGraph (Fin.snoc h (u, v)) = trajectoryGraph h ⊔ SimpleGraph.edge u v := by
@@ -286,11 +313,13 @@ lemma trajectoryGraph_snoc {V : Type*} {t : ℕ} (h : Fin t → V × V) (u v : V
     · exact ⟨hne, Or.inl ⟨s, by simpa using hs⟩⟩
     · exact ⟨hne, Or.inr (Or.inl (by simp [h1, h2]))⟩
     · exact ⟨hne, Or.inr (Or.inr (by simp [h1, h2]))⟩
+
 /-- Truncating the final step decreases `SimpleGraph.trajectoryGraph`. -/
 lemma trajectoryGraph_init_le {V : Type*} {t : ℕ} (ω : Fin (t + 1) → V × V) :
     trajectoryGraph (Fin.init ω) ≤ trajectoryGraph ω := by
   conv_rhs => rw [← Fin.snoc_init_self ω, trajectoryGraph_snoc]
   exact le_sup_left
+
 /-- Any strict prefix `prefixTraj ω s` yields a subgraph of `trajectoryGraph ω`. -/
 lemma trajectoryGraph_prefixTraj_le {V : Type*} {t : ℕ} (ω : Fin t → V × V) (s : Fin t) :
     trajectoryGraph (prefixTraj ω s) ≤ trajectoryGraph ω :=
@@ -299,24 +328,29 @@ lemma trajectoryGraph_prefixTraj_le {V : Type*} {t : ℕ} (ω : Fin t → V × V
 /-- Number of squares landing on vertex `v` in a `t`-round trajectory `ω`. -/
 def squareCount {V : Type*} [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) (v : V) : ℕ :=
   #{s : Fin t | (ω s).1 = v}
+
 /-- Definitional unfolding of `SimpleGraph.squareCount`. -/
 lemma squareCount_def {V : Type*} [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) (v : V) :
     squareCount ω v = #{s : Fin t | (ω s).1 = v} := rfl
+
 /-- At horizon `0`, every vertex has square count `0`. -/
 @[simp, grind =] lemma squareCount_zero {V : Type*} [DecidableEq V] (ω : Fin 0 → V × V) (v : V) :
     squareCount ω v = 0 := by simp [squareCount_def]
+
 /-- Recurrence for `SimpleGraph.squareCount` under `Fin.snoc`. -/
 lemma squareCount_snoc {V : Type*} [DecidableEq V] {t : ℕ} (h : Fin t → V × V) (u v w : V) :
     squareCount (Fin.snoc h (u, v)) w = squareCount h w + if u = w then 1 else 0 := by
   simp only [squareCount_def, Finset.card_filter, Fin.sum_univ_castSucc]; congr 1
   · exact Finset.sum_congr rfl fun s _ ↦ by rw [Fin.snoc_castSucc (α := fun _ ↦ V × V)]
   · rw [Fin.snoc_last (α := fun _ ↦ V × V)]
+
 /-- The sum of square counts over all vertices equals the horizon `t`. -/
 lemma sum_squareCount_eq {V : Type*} [Fintype V] [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) :
     ∑ v : V, squareCount ω v = t := by
   simp_rw [squareCount_def]; rw [← Finset.card_eq_sum_card_fiberwise
     (f := fun s : Fin t ↦ (ω s).1) (t := Finset.univ) (fun _ _ ↦ Finset.mem_univ _),
     Finset.card_univ, Fintype.card_fin]
+
 /-- Any strict prefix square count `c < squareCount ω u` is realized at some step `s`. -/
 lemma exists_prefixTraj_squareCount_eq {V : Type*} [DecidableEq V] {t : ℕ}
     (ω : Fin t → V × V) {u : V} {c : ℕ} (hc : c < squareCount ω u) :
@@ -338,12 +372,15 @@ lemma exists_prefixTraj_squareCount_eq {V : Type*} [DecidableEq V] {t : ℕ}
 /-- Number of circles placed on vertex `v` in a `t`-round trajectory `ω`. -/
 def circleCount {V : Type*} [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) (v : V) : ℕ :=
   #{s : Fin t | (ω s).2 = v}
+
 /-- Definitional unfolding of `SimpleGraph.circleCount`. -/
 lemma circleCount_def {V : Type*} [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) (v : V) :
     circleCount ω v = #{s : Fin t | (ω s).2 = v} := rfl
+
 /-- At horizon `0`, every vertex has circle count `0`. -/
 @[simp, grind =] lemma circleCount_zero {V : Type*} [DecidableEq V] (ω : Fin 0 → V × V) (v : V) :
     circleCount ω v = 0 := by simp [circleCount_def]
+
 /-- The sum of circle counts over all vertices equals the horizon `t`. -/
 lemma sum_circleCount_eq {V : Type*} [Fintype V] [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) :
     ∑ v : V, circleCount ω v = t := by
@@ -371,6 +408,7 @@ lemma card_edgeFinset_induce_le_sum_squareCount {V : Type*} [DecidableEq V] {t :
     rcases hs with hs | hs <;> simp [hs, Sym2.eq_swap]
   exact (Finset.card_image_of_injective _ (Sym2.map.injective Subtype.val_injective)).symm.trans_le
     ((Finset.card_le_card hsub).trans Finset.card_image_le)
+
 /-- Deterministic total edge-count bound: `trajectoryGraph ω` has at most `t` edges. -/
 lemma card_edgeFinset_le {V : Type*} [Fintype V] [DecidableEq V] {t : ℕ} (ω : Fin t → V × V) :
     #(trajectoryGraph ω).edgeFinset ≤ t := by
@@ -382,6 +420,7 @@ lemma card_edgeFinset_le {V : Type*} [Fintype V] [DecidableEq V] {t : ℕ} (ω :
     refine Finset.mem_image.mpr ⟨s, Finset.mem_univ _, ?_⟩
     rcases hs with hs | hs <;> simp [hs, Sym2.eq_swap]
   exact (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (by simp))
+
 /-- Deterministic degree bound: the degree of `v` in `trajectoryGraph ω` is at most
 `squareCount ω v + circleCount ω v`. -/
 lemma degree_le_squareCount_add_circleCount {V : Type*} [Fintype V] [DecidableEq V] {t : ℕ}
@@ -459,6 +498,7 @@ lemma map_squares_semiRandomPMF {V : Type*} [Fintype V] [Nonempty V]
     (semiRandomPMF S t).map (fun ω s ↦ (ω s).1) = uniformPMF (Fin t → V) := by
   ext uSeq; rw [map_squares_semiRandomPMF_apply, uniformPMF_apply, Fintype.card_fun,
     Fintype.card_fin, Nat.cast_pow, ENNReal.inv_pow]
+
 /-- Measure-level pushforward of `semiRandomMeasure S t` onto the sequence of squares equals the
 product of `t` independent uniform vertex measures. -/
 lemma map_squares_semiRandomMeasure {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
@@ -474,6 +514,7 @@ lemma map_squares_semiRandomMeasure {V : Type*} [Fintype V] [Nonempty V] [Measur
   rw [show ({uSeq} : Set (Fin t → V)) = Set.univ.pi (fun s ↦ {uSeq s}) by
     ext x; simp [funext_iff], Measure.pi_pi]
   simp [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+
 /-- Each arriving square `(ω s).1` is uniformly distributed on `V` under `semiRandomMeasure S t`. -/
 lemma hasLaw_square_semiRandomMeasure {V : Type*} [Fintype V] [Nonempty V] [MeasurableSpace V]
     [MeasurableSingletonClass V] (S : SemiRandomStrategy V) {t : ℕ} (s : Fin t) :
@@ -496,15 +537,18 @@ theorem iIndepFun_squares_semiRandomMeasure {V : Type*} [Fintype V] [Nonempty V]
       (semiRandomMeasure S t) := (measurable_fst.comp (measurable_pi_apply s)).aemeasurable
   rw [iIndepFun_iff_map_fun_eq_pi_map hmeas, map_squares_semiRandomMeasure]
   congr 1; funext s; exact (hasLaw_square_semiRandomMeasure S s).map_eq.symm
+
 private def countFinset {α ι : Type*} [Fintype α] [Fintype ι] [DecidableEq ι] [DecidableEq α]
     (S : Finset α) (k : α → ℕ) (J : Finset ι) : Finset (ι → Option α) :=
   Finset.univ.filter fun f ↦ (∀ i, i ∉ J → f i = none) ∧
     (∀ i ∈ J, ∃ a ∈ S, f i = some a) ∧ (∀ a ∈ S, #{i ∈ J | f i = some a} = k a)
+
 private lemma mem_countFinset {α ι : Type*} [Fintype α] [Fintype ι] [DecidableEq ι] [DecidableEq α]
     {S : Finset α} {k : α → ℕ} {J : Finset ι} {f : ι → Option α} :
     f ∈ countFinset S k J ↔ (∀ i, i ∉ J → f i = none) ∧
       (∀ i ∈ J, ∃ a ∈ S, f i = some a) ∧ (∀ a ∈ S, #{i ∈ J | f i = some a} = k a) := by
   simp [countFinset]
+
 private lemma card_countFinset_eq_multinomial {α ι : Type*} [Fintype α] [Fintype ι]
     [DecidableEq ι] [DecidableEq α] (S : Finset α) (k : α → ℕ) :
     ∀ (J : Finset ι), ∑ a ∈ S, k a = #J → #(countFinset S k J) = Nat.multinomial S k := by
@@ -621,6 +665,7 @@ theorem hasLaw_squareCounts_multinomialMeasure {V : Type*} [Fintype V] [Decidabl
     have hne : (fun v : V ↦ #{s : Fin t | uSeq s = v}) ≠ k := fun heq ↦ hsum <| by
       rw [← heq]; simpa [squareCount_def] using sum_squareCount_eq (fun s ↦ (uSeq s, uSeq s))
     simp [hne]
+
 /-- Pushforward of `semiRandomMeasure S t` by the square-count vector equals
 `TauCeti.Probability.multinomialMeasure t (TauCeti.Probability.uniformSimplex V)`. -/
 lemma map_squareCounts_semiRandomMeasure {V : Type*} [Fintype V] [DecidableEq V]
@@ -730,6 +775,7 @@ theorem semiRandomPMF_prob_forall_mem_le {V : Type*} [Fintype V] [Nonempty V]
         rw [hT, Finset.forall_mem_map]; simp [Fin.init, prefixTraj_castSucc],
         ← PMF.toOuterMeasure_map_apply, semiRandomPMF_init]
       exact semiRandomPMF_prob_forall_mem_le S t T' A' L hAL'
+
 /-- Predictable filtration upper bound (real measure form): for any `T : Finset (Fin t)` and
 predictable vertex-finset family `A` with `#(A s h) ≤ L`, the probability that
 `(ω s).1 ∈ A s (prefixTraj ω s)` for every `s ∈ T` is at most `((L : ℝ) / Fintype.card V) ^ #T`. -/
@@ -780,28 +826,34 @@ section ExpectedCliques
 /-- The number of `r`-cliques in a simple graph `G`. -/
 noncomputable def cliqueFinsetCount {V : Type*} (r : ℕ) (G : SimpleGraph V) : ℕ :=
   (G.cliqueSet r).ncard
+
 /-- Definitional unfolding of `SimpleGraph.cliqueFinsetCount`. -/
 lemma cliqueFinsetCount_def {V : Type*} (r : ℕ) (G : SimpleGraph V) :
     cliqueFinsetCount r G = (G.cliqueSet r).ncard := rfl
+
 /-- Identification of `SimpleGraph.cliqueFinsetCount` with `#(G.cliqueFinset r)`. -/
 lemma cliqueFinsetCount_eq_card_cliqueFinset {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ)
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     cliqueFinsetCount r G = #(G.cliqueFinset r) := by
   rw [cliqueFinsetCount_def, ← G.coe_cliqueFinset r, Set.ncard_coe_finset]
+
 /-- Identification of `SimpleGraph.cliqueFinsetCount` with the filtered count of `r`-cliques. -/
 lemma cliqueFinsetCount_eq_card_filter {V : Type*} [Fintype V] [DecidableEq V] (r : ℕ)
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     cliqueFinsetCount r G = #{S : Finset V | #S = r ∧ G.IsClique (S : Set V)} := by
   rw [cliqueFinsetCount_eq_card_cliqueFinset]; congr 1; ext S
   simp [mem_cliqueFinset_iff, isNClique_iff, and_comm]
+
 /-- Monotonicity of `SimpleGraph.cliqueFinsetCount` under subgraph inclusion. -/
 lemma cliqueFinsetCount_mono {V : Type*} [Finite V] {r : ℕ} {G H : SimpleGraph V} (h : G ≤ H) :
     cliqueFinsetCount r G ≤ cliqueFinsetCount r H :=
   Set.ncard_le_ncard (cliqueSet_mono h) (Set.toFinite _)
+
 /-- The empty graph `⊥` has zero `r`-cliques for every `1 < r`. -/
 @[simp, grind =] lemma cliqueFinsetCount_bot {V : Type*} {r : ℕ} (hr : 1 < r) :
     cliqueFinsetCount r (⊥ : SimpleGraph V) = 0 := by
   simp [cliqueFinsetCount_def, cliqueSet_bot hr]
+
 /-- The number of `2`-cliques equals the number of edges. -/
 lemma cliqueFinsetCount_two_eq_card_edgeFinset {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : cliqueFinsetCount 2 G = #G.edgeFinset := by
@@ -828,6 +880,7 @@ lemma cliqueFinsetCount_two_eq_card_edgeFinset {V : Type*} [Fintype V]
     obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hS.2
     exact ⟨s(a, b), mem_edgeFinset.mpr (isClique_pair.mp (by simpa using hS.1) hab),
       Sym2.toFinset_mk_eq⟩
+
 private lemma cliqueFinsetCount_sup_edge_le {V : Type*} [Fintype V] [DecidableEq V]
     (r : ℕ) (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) :
     cliqueFinsetCount (r + 1) (G ⊔ SimpleGraph.edge u v) ≤
@@ -869,6 +922,7 @@ private lemma cliqueFinsetCount_sup_edge_le {V : Type*} [Fintype V] [DecidableEq
         ⟨Finset.mem_univ _, hEr, Finset.mem_erase.mpr ⟨hne, hu_mem C hC⟩⟩)
     · rw [Finset.not_nonempty_iff_eq_empty.mp hBne, Finset.card_empty]; exact Nat.zero_le _
   omega
+
 private lemma sum_card_clique_mem_eq {V : Type*} [Fintype V] [DecidableEq V]
     (r : ℕ) (G : SimpleGraph V) [DecidableRel G.Adj] :
     ∑ u : V, #{C : Finset V | G.IsNClique r C ∧ u ∈ C} = r * cliqueFinsetCount r G := by
@@ -882,6 +936,7 @@ private lemma sum_card_clique_mem_eq {V : Type*} [Fintype V] [DecidableEq V]
       ∑ _C ∈ G.cliqueFinset r, r :=
     Finset.sum_congr (by ext C; simp) fun C hC ↦ (mem_cliqueFinset_iff.mp hC).card_eq
   rw [hcl, Finset.sum_const, smul_eq_mul, mul_comm]
+
 private lemma add_mul_pow_pred_le_succ_pow (r t : ℕ) (hr : 2 ≤ r) :
     (t : ℝ) ^ r + (r : ℝ) * (t : ℝ) ^ (r - 1) ≤ ((t + 1 : ℕ) : ℝ) ^ r := by
   have hsub : ({r - 1, r} : Finset ℕ) ⊆ Finset.range (r + 1) := by
@@ -897,6 +952,7 @@ private lemma add_mul_pow_pred_le_succ_pow (r t : ℕ) (hr : 2 ≤ r) :
       rw [← Nat.choose_symm (by omega : r - 1 ≤ r), Nat.sub_sub_self (by omega),
         Nat.choose_one_right]]
   ring_nf; rfl
+
 private lemma sum_toReal_pmf {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, (p a).toReal = 1 := by
   have h : ∑ a : α, p a = 1 := (tsum_fintype _).symm.trans p.tsum_coe
   rw [← ENNReal.toReal_sum fun a _ ↦ p.apply_ne_top a, h, ENNReal.toReal_one]

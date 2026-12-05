@@ -285,26 +285,32 @@ def fold {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
 @[simp, grind =] theorem fold_spec {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) (j : ℕ) :
     (spec j).fold hspec hbot htop hcompl hsup hinf hevent = hspec j := by rfl
+
 @[simp, grind =] theorem fold_bot {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) :
     bot.fold hspec hbot htop hcompl hsup hinf hevent = hbot := by rfl
+
 @[simp, grind =] theorem fold_top {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) :
     top.fold hspec hbot htop hcompl hsup hinf hevent = htop := by rfl
+
 @[simp, grind =] theorem fold_compl {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) (t : BTermCode) :
     (compl t).fold hspec hbot htop hcompl hsup hinf hevent =
       hcompl (t.fold hspec hbot htop hcompl hsup hinf hevent) := by rfl
+
 @[simp, grind =] theorem fold_sup {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) (t₁ t₂ : BTermCode) :
     (sup t₁ t₂).fold hspec hbot htop hcompl hsup hinf hevent =
       hsup (t₁.fold hspec hbot htop hcompl hsup hinf hevent)
         (t₂.fold hspec hbot htop hcompl hsup hinf hevent) := by rfl
+
 @[simp, grind =] theorem fold_inf {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) (t₁ t₂ : BTermCode) :
     (inf t₁ t₂).fold hspec hbot htop hcompl hsup hinf hevent =
       hinf (t₁.fold hspec hbot htop hcompl hsup hinf hevent)
         (t₂.fold hspec hbot htop hcompl hsup hinf hevent) := by rfl
+
 @[simp, grind =] theorem fold_event {σ : Type*} (hspec : ℕ → σ) (hbot htop : σ) (hcompl : σ → σ)
     (hsup hinf : σ → σ → σ) (hevent : ℕ → List ℕ → σ) (c : ℕ) (args : List ℕ) :
     (event c args).fold hspec hbot htop hcompl hsup hinf hevent = hevent c args := by rfl
@@ -403,14 +409,20 @@ def mapEvent (tr : ℕ → ℕ) : BTermCode → BTermCode :=
 
 @[simp, grind =] theorem mapEvent_spec (tr : ℕ → ℕ) (j : ℕ) :
     (spec j).mapEvent tr = spec j := by rfl
+
 @[simp, grind =] theorem mapEvent_bot (tr : ℕ → ℕ) : bot.mapEvent tr = bot := by rfl
+
 @[simp, grind =] theorem mapEvent_top (tr : ℕ → ℕ) : top.mapEvent tr = top := by rfl
+
 @[simp, grind =] theorem mapEvent_compl (tr : ℕ → ℕ) (t : BTermCode) :
     (compl t).mapEvent tr = compl (t.mapEvent tr) := by rfl
+
 @[simp, grind =] theorem mapEvent_sup (tr : ℕ → ℕ) (t₁ t₂ : BTermCode) :
     (sup t₁ t₂).mapEvent tr = sup (t₁.mapEvent tr) (t₂.mapEvent tr) := by rfl
+
 @[simp, grind =] theorem mapEvent_inf (tr : ℕ → ℕ) (t₁ t₂ : BTermCode) :
     (inf t₁ t₂).mapEvent tr = inf (t₁.mapEvent tr) (t₂.mapEvent tr) := by rfl
+
 @[simp, grind =] theorem mapEvent_event (tr : ℕ → ℕ) (c : ℕ) (args : List ℕ) :
     (event c args).mapEvent tr = event (tr c) args := by rfl
 
@@ -1195,8 +1207,11 @@ private local instance (priority := 10000) haltSemiringStruct :
   RelMap {_} r _ := r.elim
 
 private abbrev srZero : Language.semiring.Functions 0 := semiringFunc.zero
+
 private abbrev srOne : Language.semiring.Functions 0 := semiringFunc.one
+
 private abbrev srAdd : Language.semiring.Functions 2 := semiringFunc.add
+
 private abbrev srMul : Language.semiring.Functions 2 := semiringFunc.mul
 
 private lemma funMap_srOne (args : Fin 0 → ℕ) : Structure.funMap srOne args = 1 := rfl
@@ -1205,6 +1220,7 @@ private lemma funMap_srMul (args : Fin 2 → ℕ) :
     Structure.funMap srMul args = haltMul (args 0) := rfl
 
 private def srZeroT : Language.semiring.Term (Fin 0 ⊕ Fin 0) := Term.func srZero Fin.elim0
+
 private def srOneT : Language.semiring.Term (Fin 0 ⊕ Fin 0) := Term.func srOne Fin.elim0
 
 private def srNumT : ℕ → Language.semiring.Term (Fin 0 ⊕ Fin 0)

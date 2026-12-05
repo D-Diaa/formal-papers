@@ -260,32 +260,40 @@ variable {s : ℕ} {F : ℕ → Subgroup G} {Γ : Subgroup G}
 private noncomputable def oneDimExp
     (X : Module.Basis (Fin 1) ℝ (LeftInvariantDerivation (𝓡 1) G)) (t : ℝ) : G :=
   lieExp (I := 𝓡 1) (t • X 0)
+
 private lemma oneDimExp_eq_malcevCoordInv (t : ℝ) :
     oneDimExp X t = malcevCoordInv X (fun _ ↦ t) := by simp [oneDimExp, malcevCoordInv_def]
+
 private noncomputable def oneDimPsi (hX : IsAdaptedMalcevBasis s F Γ X) (g : G) : ℝ :=
   (Equiv.ofBijective (malcevCoordInv X) hX.2.2.2.2.2.2.2.2.2.2.2.2.2.1).symm g 0
+
 private lemma oneDimPsi_malcevCoordInv (hX : IsAdaptedMalcevBasis s F Γ X) (t : Fin 1 → ℝ) :
     oneDimPsi hX (malcevCoordInv X t) = t 0 :=
   congrFun ((Equiv.ofBijective _ hX.2.2.2.2.2.2.2.2.2.2.2.2.2.1).symm_apply_apply t) 0
+
 private lemma oneDimPsi_oneDimExp (hX : IsAdaptedMalcevBasis s F Γ X) (t : ℝ) :
     oneDimPsi hX (oneDimExp X t) = t := by
   rw [oneDimExp_eq_malcevCoordInv, oneDimPsi_malcevCoordInv hX]
+
 private lemma oneDimExp_oneDimPsi (hX : IsAdaptedMalcevBasis s F Γ X) (g : G) :
     oneDimExp X (oneDimPsi hX g) = g := by
   rw [oneDimExp_eq_malcevCoordInv, show (fun _ : Fin 1 ↦ oneDimPsi hX g) =
     (Equiv.ofBijective _ hX.2.2.2.2.2.2.2.2.2.2.2.2.2.1).symm g from
       funext fun i ↦ by fin_cases i; rfl]
   exact (Equiv.ofBijective _ hX.2.2.2.2.2.2.2.2.2.2.2.2.2.1).apply_symm_apply g
+
 private lemma oneDimPsi_mul (hX : IsAdaptedMalcevBasis s F Γ X) (x y : G) :
     oneDimPsi hX (x * y) = oneDimPsi hX x + oneDimPsi hX y := by
   conv_lhs => rw [← oneDimExp_oneDimPsi hX x, ← oneDimExp_oneDimPsi hX y,
     oneDimExp, oneDimExp, ← lieExp_add_smul (I := 𝓡 1) (X 0), ← oneDimExp]
   exact oneDimPsi_oneDimExp hX _
+
 private lemma oneDimPsi_inv (hX : IsAdaptedMalcevBasis s F Γ X) (x : G) :
     oneDimPsi hX x⁻¹ = -oneDimPsi hX x := by
   have h0 : oneDimPsi hX (x * x⁻¹) = 0 := by
     rw [mul_inv_cancel, show (1 : G) = oneDimExp X 0 by simp [oneDimExp], oneDimPsi_oneDimExp hX]
   linarith [oneDimPsi_mul hX x x⁻¹]
+
 private lemma continuous_oneDimPsi (hX : IsAdaptedMalcevBasis s F Γ X) :
     Continuous (oneDimPsi hX) := by
   have _ : IsMulCommutative G := ⟨⟨fun x y ↦ by
@@ -306,6 +314,7 @@ private lemma continuous_oneDimPsi (hX : IsAdaptedMalcevBasis s F Γ X) :
     rw [show lieExp (I := 𝓡 1) (eExp.symm g) = g from eExp.apply_symm_apply g]
     exact (oneDimExp_oneDimPsi hX g).symm
   simp [hg]
+
 private lemma mk_oneDimExp_add_int (hX : IsAdaptedMalcevBasis s F Γ X) (t : ℝ) (z : ℤ) :
     (QuotientGroup.mk (s := Γ) (oneDimExp X (t + (z : ℝ)))) =
       QuotientGroup.mk (oneDimExp X t) := by
@@ -315,11 +324,14 @@ private lemma mk_oneDimExp_add_int (hX : IsAdaptedMalcevBasis s F Γ X) (t : ℝ
       oneDimExp_eq_malcevCoordInv _, hX.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
     exact ⟨_, ⟨fun _ ↦ z, rfl⟩, rfl⟩
   simpa [mul_assoc] using Γ.inv_mem hmem
+
 private noncomputable def oneDimHorizChar (hX : IsAdaptedMalcevBasis s F Γ X) (k : ℤ) (g : G) :
     AddCircle (1 : ℝ) := QuotientAddGroup.mk ((k : ℝ) * oneDimPsi hX g)
+
 private lemma isMalcevCharFreq_oneDimHorizChar (hX : IsAdaptedMalcevBasis s F Γ X) (k : ℤ) :
     IsMalcevCharFreq X (oneDimHorizChar hX k) (fun _ ↦ k) := fun _ ↦ by
   simp [oneDimHorizChar, oneDimPsi_malcevCoordInv hX]
+
 private lemma isHorizontalCharacter_oneDimHorizChar (hX : IsAdaptedMalcevBasis s F Γ X) (k : ℤ) :
     IsHorizontalCharacter Γ (oneDimHorizChar hX k) := by
   refine ⟨continuous_quotient_mk'.comp (continuous_const.mul (continuous_oneDimPsi hX)),
@@ -330,6 +342,7 @@ private lemma isHorizontalCharacter_oneDimHorizChar (hX : IsAdaptedMalcevBasis s
   rw [oneDimHorizChar, oneDimPsi_malcevCoordInv hX, QuotientAddGroup.eq_zero_iff,
     AddSubgroup.mem_zmultiples_iff]
   exact ⟨k * m 0, by simp [zsmul_eq_mul]⟩
+
 private lemma exists_linear_oneDimExp_of_poly (hX : IsAdaptedMalcevBasis 1 F Γ X)
     {g : ℤ → G} (hg : Group.IsPolySeq F g) :
     ∃ α₀ α₁ : ℝ, ∀ n : ℤ, g n = oneDimExp X (α₀ + (n : ℝ) * α₁) := by
@@ -355,6 +368,7 @@ private lemma exists_linear_oneDimExp_of_poly (hX : IsAdaptedMalcevBasis 1 F Γ 
       rw [show -(k : ℤ) - 1 + 1 = -(k : ℤ) by ring]
       push_cast at ih ⊢; exact ⟨by linarith, by linarith⟩
   exact ⟨α₀, α₁, fun n ↦ by rw [← (hlin n).1, oneDimExp_oneDimPsi hX]⟩
+
 private lemma oneDimHorizChar_comp_linear (hX : IsAdaptedMalcevBasis s F Γ X)
     (k : ℤ) (α₀ α₁ : ℝ) :
     oneDimHorizChar hX k ∘ (fun n : ℤ ↦ oneDimExp X (α₀ + (n : ℝ) * α₁)) =
@@ -367,6 +381,7 @@ private lemma oneDimHorizChar_comp_linear (hX : IsAdaptedMalcevBasis s F Γ X)
     Ring.choose_zero_right, one_smul, Ring.choose_one_right, ← QuotientAddGroup.mk_zsmul,
     zsmul_eq_mul, ← QuotientAddGroup.mk_add]
   congr 1; ring
+
 private lemma sum_range_mul (k P : ℕ) (g : ℕ → ℂ) :
     ∑ i ∈ Finset.range (k * P), g i =
       ∑ b ∈ Finset.range k, ∑ j ∈ Finset.range P, g (b * P + j) :=

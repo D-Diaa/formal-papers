@@ -46,17 +46,20 @@ private theorem vertexOf_facePerm (d : M.D) :
 /-- A face `2`-coloring (`true` = black, `false` = white) is proper if adjacent faces differ. -/
 def IsProperFaceColoring (color : M.Face → Bool) : Prop :=
   ∀ d : M.D, color (M.faceOf (M.edgeRev d)) ≠ color (M.faceOf d)
+
 theorem isProperFaceColoring_iff (color : M.Face → Bool) :
     M.IsProperFaceColoring color ↔ ∀ d, color (M.faceOf (M.edgeRev d)) ≠ color (M.faceOf d) := .rfl
 
 /-- `isFwd` is an edge orientation if it assigns opposite directions to `d` and `M.edgeRev d`. -/
 def IsEdgeOrientation (isFwd : M.D → Bool) : Prop := ∀ d : M.D, isFwd (M.edgeRev d) = !isFwd d
+
 theorem isEdgeOrientation_iff (isFwd : M.D → Bool) :
     M.IsEdgeOrientation isFwd ↔ ∀ d, isFwd (M.edgeRev d) = !isFwd d := .rfl
 
 /-- An edge orientation is face-consistent when `isFwd` is `facePerm`-invariant on every face. -/
 def IsFaceConsistent (isFwd : M.D → Bool) : Prop :=
   M.IsEdgeOrientation isFwd ∧ ∀ d : M.D, isFwd (M.facePerm d) = isFwd d
+
 theorem isFaceConsistent_iff (isFwd : M.D → Bool) :
     M.IsFaceConsistent isFwd ↔ M.IsEdgeOrientation isFwd ∧ ∀ d, isFwd (M.facePerm d) = isFwd d :=
   .rfl
@@ -73,6 +76,7 @@ theorem isFaceConsistent_iff_rot_alternating {isFwd : M.D → Bool} (h : M.IsEdg
     have hc : M.rot (M.facePerm d) = M.edgeRev d := by
       rw [M.facePerm_eq_rot_inv_mul_edgeRev, Perm.mul_apply, Perm.inv_def, M.rot.apply_symm_apply]
     rw [hc, h d] at h1; exact Bool.not_inj h1.symm
+
 /-- A face-consistent orientation alternates around every vertex under `M.rot`. -/
 theorem IsFaceConsistent.rot_eq {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (h : M.IsFaceConsistent isFwd) (d : M.D) : isFwd (M.rot d) = !isFwd d :=
@@ -97,12 +101,15 @@ def properFaceColoringEquivFaceConsistent :
     fun d ↦ by change o.1 (M.edgeRev d) ≠ o.1 d; rw [o.2.1 d]; cases o.1 d <;> decide⟩
   left_inv _ := Subtype.ext <| funext fun f ↦ Quotient.inductionOn f fun _ ↦ rfl
   right_inv _ := Subtype.ext <| funext fun _ ↦ rfl
+
 @[simp] theorem properFaceColoringEquivFaceConsistent_apply
     (c : { color : M.Face → Bool // M.IsProperFaceColoring color }) (d : M.D) :
     (M.properFaceColoringEquivFaceConsistent c).1 d = c.1 (M.faceOf d) := (rfl)
+
 @[simp] theorem properFaceColoringEquivFaceConsistent_symm_apply_faceOf
     (o : { isFwd : M.D → Bool // M.IsFaceConsistent isFwd }) (d : M.D) :
     (M.properFaceColoringEquivFaceConsistent.symm o).1 (M.faceOf d) = o.1 d := (rfl)
+
 /-- A ribbon graph is face-bipartite iff it admits a face-consistent edge orientation. -/
 theorem isFaceBipartite_iff_exists_isFaceConsistent :
     M.IsFaceBipartite ↔ ∃ isFwd : M.D → Bool, M.IsFaceConsistent isFwd :=
@@ -119,13 +126,16 @@ variable (M : RibbonGraph.{u})
 /-- Edge orientation whose inner faces (outside `boundaries`) are `facePerm`-consistent cycles. -/
 def IsInnerFaceConsistent (boundaries : Set M.Face) (isFwd : M.D → Bool) : Prop :=
   M.IsEdgeOrientation isFwd ∧ ∀ d : M.D, M.faceOf d ∉ boundaries → isFwd (M.facePerm d) = isFwd d
+
 theorem isInnerFaceConsistent_iff (boundaries : Set M.Face) (isFwd : M.D → Bool) :
     M.IsInnerFaceConsistent boundaries isFwd ↔
       M.IsEdgeOrientation isFwd ∧ ∀ d, M.faceOf d ∉ boundaries → isFwd (M.facePerm d) = isFwd d :=
   .rfl
+
 @[simp] theorem isInnerFaceConsistent_empty_iff (isFwd : M.D → Bool) :
     M.IsInnerFaceConsistent ∅ isFwd ↔ M.IsFaceConsistent isFwd := by
   simp [isInnerFaceConsistent_iff, isFaceConsistent_iff]
+
 /-- Every face-consistent orientation is inner-face-consistent for any boundary set. -/
 theorem IsFaceConsistent.isInnerFaceConsistent {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (h : M.IsFaceConsistent isFwd) (boundaries : Set M.Face) :
@@ -134,9 +144,11 @@ theorem IsFaceConsistent.isInnerFaceConsistent {M : RibbonGraph.{u}} {isFwd : M.
 /-- Directed graph on `M.Vertex` induced by forward darts of `isFwd`. -/
 def orientedDigraph (isFwd : M.D → Bool) : Digraph M.Vertex where
   Adj u v := ∃ d : M.D, isFwd d = true ∧ M.vertexOf d = u ∧ M.vertexOf (M.edgeRev d) = v
+
 @[simp] theorem orientedDigraph_adj (isFwd : M.D → Bool) (u v : M.Vertex) :
     (M.orientedDigraph isFwd).Adj u v ↔
       ∃ d : M.D, isFwd d = true ∧ M.vertexOf d = u ∧ M.vertexOf (M.edgeRev d) = v := .rfl
+
 /-- Reversing an edge orientation reverses the induced digraph. -/
 theorem orientedDigraph_not_eq_reverse {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (hori : M.IsEdgeOrientation isFwd) :
@@ -151,12 +163,15 @@ def IsOrientedWalk (isFwd : M.D → Bool) : M.Vertex → M.Vertex → List M.D �
   | u, v, [] => u = v
   | u, v, d :: ds =>
     isFwd d = true ∧ M.vertexOf d = u ∧ IsOrientedWalk isFwd (M.vertexOf (M.edgeRev d)) v ds
+
 @[simp] theorem isOrientedWalk_nil (isFwd : M.D → Bool) (u v : M.Vertex) :
     M.IsOrientedWalk isFwd u v [] ↔ u = v := .rfl
+
 @[simp] theorem isOrientedWalk_cons (isFwd : M.D → Bool) (u v : M.Vertex) (d : M.D)
     (ds : List M.D) : M.IsOrientedWalk isFwd u v (d :: ds) ↔
       isFwd d = true ∧ M.vertexOf d = u ∧
         M.IsOrientedWalk isFwd (M.vertexOf (M.edgeRev d)) v ds := .rfl
+
 /-- Concatenating two dart-level oriented walks yields an oriented walk. -/
 theorem IsOrientedWalk.append {M : RibbonGraph.{u}} {isFwd : M.D → Bool} {u v w : M.Vertex}
     {ds₁ ds₂ : List M.D} (h₁ : M.IsOrientedWalk isFwd u v ds₁)
@@ -175,22 +190,28 @@ structure OrientedWalk (isFwd : M.D → Bool) where
   darts : List M.D
   /-- Chaining and forward-orientation validity of `darts`. -/
   valid : M.IsOrientedWalk isFwd start target darts
+
 @[ext] theorem OrientedWalk.ext {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     {w₁ w₂ : M.OrientedWalk isFwd} (hs : w₁.start = w₂.start) (ht : w₁.target = w₂.target)
     (hd : w₁.darts = w₂.darts) : w₁ = w₂ := by
   cases w₁; cases w₂; simp only at hs ht hd; subst hs ht hd; rfl
+
 /-- The length (number of darts) of an oriented walk. -/
 def OrientedWalk.length {M : RibbonGraph.{u}} {isFwd : M.D → Bool} (w : M.OrientedWalk isFwd) : ℕ :=
   w.darts.length
+
 theorem OrientedWalk.length_def {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (w : M.OrientedWalk isFwd) : w.length = w.darts.length := (rfl)
+
 /-- Sequence of `ds.length + 1` vertices visited along `ds` starting at `u`. -/
 def vertexTrace : M.Vertex → List M.D → List M.Vertex
   | u, [] => [u]
   | u, d :: ds => u :: vertexTrace (M.vertexOf (M.edgeRev d)) ds
+
 /-- Sequence of vertices visited along an `OrientedWalk`. -/
 def OrientedWalk.vertexTrace {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (w : M.OrientedWalk isFwd) : List M.Vertex := M.vertexTrace w.start w.darts
+
 @[simp] theorem length_vertexTrace (u : M.Vertex) (ds : List M.D) :
     (M.vertexTrace u ds).length = ds.length + 1 := by
   induction ds generalizing u with | nil => rfl | cons _ _ ih => simp [vertexTrace, ih]
@@ -222,6 +243,7 @@ theorem IsOrientedWalk.edist_le_length {M : RibbonGraph.{u}} {isFwd : M.D → Bo
     have htri := Digraph.edist_triangle (M.orientedDigraph isFwd) u (M.vertexOf (M.edgeRev d)) v
     have hadj := Digraph.edist_le_of_adj (D := M.orientedDigraph isFwd) ⟨d, h.1, h.2.1, rfl⟩
     simpa [add_comm] using htri.trans (add_le_add hadj (ih h.2.2))
+
 /-- Reachability in `M.orientedDigraph isFwd` is equivalent to existence of an `OrientedWalk`. -/
 theorem reflTransGen_orientedDigraph_iff_exists_orientedWalk (isFwd : M.D → Bool)
     (u v : M.Vertex) : ReflTransGen (M.orientedDigraph isFwd).Adj u v ↔
@@ -229,6 +251,7 @@ theorem reflTransGen_orientedDigraph_iff_exists_orientedWalk (isFwd : M.D → Bo
   refine ⟨fun h ↦ ?_, fun ⟨w, hs, ht⟩ ↦ (hs ▸ ht ▸ w.valid).reflTransGen⟩
   obtain ⟨p⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr h
   obtain ⟨ds, hds, _⟩ := exists_isOrientedWalk_of_arrowWalk p; exact ⟨⟨u, v, ds, hds⟩, rfl, rfl⟩
+
 /-- `(M.orientedDigraph isFwd).edist u v ≤ n` iff an oriented walk of length `≤ n` exists. -/
 theorem edist_le_iff_exists_isOrientedWalk (isFwd : M.D → Bool) (u v : M.Vertex) (n : ℕ) :
     (M.orientedDigraph isFwd).edist u v ≤ n ↔
@@ -237,6 +260,7 @@ theorem edist_le_iff_exists_isOrientedWalk (isFwd : M.D → Bool) (u v : M.Verte
   exact ⟨fun ⟨p, hp⟩ ↦ let ⟨ds, hds, hlen⟩ := exists_isOrientedWalk_of_arrowWalk p
     ⟨ds, hds, hlen.le.trans hp⟩, fun ⟨_, hds, hlen⟩ ↦ Digraph.edist_le_iff_exists_arrowWalk.mp
       (hds.edist_le_length.trans (Nat.cast_le.mpr hlen))⟩
+
 /-- `(M.orientedDigraph isFwd).edist u v` equals the infimum of lengths of `OrientedWalk`s. -/
 theorem edist_orientedDigraph_eq_iInf_orientedWalk (isFwd : M.D → Bool) (u v : M.Vertex) :
     (M.orientedDigraph isFwd).edist u v =
@@ -268,6 +292,7 @@ theorem outDartCount_eq_inDartCount_of_not_incident {M : RibbonGraph.{u}}
     exact ⟨M.facePerm d', mem_filter.mpr ⟨mem_univ _, hvp,
       (hcons.2 d' ((M.faceOf_facePerm d') ▸ hv (M.facePerm d') hvp)).trans hd'f⟩,
       by rw [Perm.inv_def, M.facePerm.symm_apply_apply]⟩
+
 /-- **Vertex out/in balance**: under `IsFaceConsistent`, every vertex has equal out/in darts. -/
 theorem IsFaceConsistent.outDartCount_eq_inDartCount {M : RibbonGraph.{u}} {isFwd : M.D → Bool}
     (hcons : M.IsFaceConsistent isFwd) (v : M.Vertex) :
@@ -357,6 +382,7 @@ theorem IsConnected.isStronglyConnected_orientedDigraph {M : RibbonGraph.{u}}
   Digraph.isStronglyConnected_iff_forall_reflTransGen.mpr fun u ↦
     forall_reflTransGen_of_balanced_reachable hM hcons.1 u fun v _ ↦
       hcons.outDartCount_eq_inDartCount v
+
 /-- **Boundary accessibility**: every vertex reaches a vertex incident to `boundaries`. -/
 theorem IsConnected.exists_boundary_reachable_of_isInnerFaceConsistent {M : RibbonGraph.{u}}
     {boundaries : Set M.Face} {isFwd : M.D → Bool} (hM : M.IsConnected)
@@ -380,6 +406,7 @@ def IsGeodesicDart (isFwd : M.D → Bool) (d : M.D) (target : M.Vertex) : Prop :
   isFwd d = true ∧ (M.orientedDigraph isFwd).edist (M.vertexOf d) target ≠ ⊤ ∧
     (M.orientedDigraph isFwd).edist (M.vertexOf (M.edgeRev d)) target + 1 =
       (M.orientedDigraph isFwd).edist (M.vertexOf d) target
+
 @[grind =] theorem isGeodesicDart_iff (isFwd : M.D → Bool) (d : M.D) (target : M.Vertex) :
     M.IsGeodesicDart isFwd d target ↔
       isFwd d = true ∧ (M.orientedDigraph isFwd).edist (M.vertexOf d) target ≠ ⊤ ∧
@@ -415,6 +442,7 @@ noncomputable def leftmostGeodesicStep (isFwd : M.D → Bool) (κ : M.D) (target
   classical
   exact if h : ∃ k < M.vertexDegree (M.vertexOf κ), M.IsGeodesicDart isFwd ((M.rot⁻¹ ^ k) κ) target
     then some ((M.rot⁻¹ ^ Nat.find h) κ) else none
+
 /-- Exact minimal-clockwise-step specification of `leftmostGeodesicStep`. -/
 theorem leftmostGeodesicStep_eq_some_iff (isFwd : M.D → Bool) (κ d : M.D) (target : M.Vertex) :
     M.leftmostGeodesicStep isFwd κ target = some d ↔
@@ -430,12 +458,14 @@ theorem leftmostGeodesicStep_eq_some_iff (isFwd : M.D → Bool) (κ d : M.D) (ta
         by_contra hlt; exact hmin _ (Nat.lt_of_not_ge hlt) (Nat.find_spec h).2
       rw [le_antisymm hle hge, hkd]
   · simp only [false_iff]; rintro ⟨k, hkdeg, hkd, hgd, _⟩; exact h ⟨k, hkdeg, hkd.symm ▸ hgd⟩
+
 /-- Any dart selected by `leftmostGeodesicStep` starts at `M.vertexOf κ` and is geodesic. -/
 theorem leftmostGeodesicStep_spec {M : RibbonGraph.{u}} {isFwd : M.D → Bool} {κ d : M.D}
     {target : M.Vertex} (hd : M.leftmostGeodesicStep isFwd κ target = some d) :
     M.vertexOf d = M.vertexOf κ ∧ M.IsGeodesicDart isFwd d target :=
   let ⟨k, _, hk, hgd, _⟩ := (M.leftmostGeodesicStep_eq_some_iff isFwd κ d target).mp hd
   ⟨hk ▸ vertexOf_rot_inv_pow M κ k, hgd⟩
+
 /-- If `target` is reachable from `M.vertexOf κ` and `≠ M.vertexOf κ`, a geodesic step exists. -/
 theorem exists_leftmostGeodesicStep_of_ne_of_reflTransGen (isFwd : M.D → Bool) {κ : M.D}
     {target : M.Vertex} (hne : M.vertexOf κ ≠ target)
@@ -475,12 +505,15 @@ noncomputable def leftmostGeodesicAux (isFwd : M.D → Bool) (target : M.Vertex)
   | 0, _ => []
   | n + 1, κ => (M.leftmostGeodesicStep isFwd κ target).elim []
       fun d ↦ d :: leftmostGeodesicAux isFwd target n (M.facePerm d)
+
 /-- **Leftmost directed geodesic** from corner `κ` to `target` (`[]` if equal or unreachable). -/
 noncomputable def leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (target : M.Vertex) : List M.D :=
   M.leftmostGeodesicAux isFwd target ((M.orientedDigraph isFwd).dist (M.vertexOf κ) target) κ
+
 @[simp] theorem leftmostGeodesic_of_eq (isFwd : M.D → Bool) {κ : M.D} {target : M.Vertex}
     (heq : M.vertexOf κ = target) : M.leftmostGeodesic isFwd κ target = [] := by
   simp [leftmostGeodesic, heq, leftmostGeodesicAux]
+
 /-- When `target` is unreachable from `M.vertexOf κ`, `leftmostGeodesic` returns `[]`. -/
 theorem leftmostGeodesic_of_not_reflTransGen (isFwd : M.D → Bool) {κ : M.D} {target : M.Vertex}
     (hnr : ¬ ReflTransGen (M.orientedDigraph isFwd).Adj (M.vertexOf κ) target) :
@@ -553,12 +586,14 @@ theorem isOrientedWalk_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (targe
     (hreach : ReflTransGen (M.orientedDigraph isFwd).Adj (M.vertexOf κ) target) :
     M.IsOrientedWalk isFwd (M.vertexOf κ) target (M.leftmostGeodesic isFwd κ target) :=
   (M.geodesic_props_of_reflTransGen isFwd κ target hreach).1
+
 /-- Whenever `target` is reachable, `leftmostGeodesic` attains `(M.orientedDigraph isFwd).edist`. -/
 theorem length_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (target : M.Vertex)
     (hreach : ReflTransGen (M.orientedDigraph isFwd).Adj (M.vertexOf κ) target) :
     ((M.leftmostGeodesic isFwd κ target).length : ℕ∞) =
       (M.orientedDigraph isFwd).edist (M.vertexOf κ) target :=
   (M.geodesic_props_of_reflTransGen isFwd κ target hreach).2.1
+
 @[simp] theorem length_leftmostGeodesic_eq_dist (isFwd : M.D → Bool) (κ : M.D) (target : M.Vertex) :
     (M.leftmostGeodesic isFwd κ target).length =
       (M.orientedDigraph isFwd).dist (M.vertexOf κ) target := by
@@ -566,6 +601,7 @@ theorem length_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (target : M.Ve
   · simpa [Digraph.dist_def] using congrArg ENat.toNat (M.length_leftmostGeodesic isFwd κ target hr)
   · simp [M.leftmostGeodesic_of_not_reflTransGen isFwd hr, Digraph.dist_def,
       Digraph.edist_eq_top_iff_not_reflTransGen.mpr hr]
+
 /-- The vertex trace of `leftmostGeodesic` is duplicate-free (`List.Nodup`). -/
 theorem nodup_vertexTrace_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (target : M.Vertex) :
     (M.vertexTrace (M.vertexOf κ) (M.leftmostGeodesic isFwd κ target)).Nodup := by
@@ -577,7 +613,9 @@ theorem nodup_vertexTrace_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (ta
 def cornerAfter (κ : M.D) : List M.D → M.D
   | [] => κ
   | d :: ds => cornerAfter (M.facePerm d) ds
+
 @[simp] theorem cornerAfter_nil (κ : M.D) : M.cornerAfter κ [] = κ := (rfl)
+
 @[simp] theorem cornerAfter_cons (κ d : M.D) (ds : List M.D) :
     M.cornerAfter κ (d :: ds) = M.cornerAfter (M.facePerm d) ds := (rfl)
 
@@ -600,6 +638,7 @@ theorem drop_leftmostGeodesic (isFwd : M.D → Bool) (κ : M.D) (target : M.Vert
       rw [M.leftmostGeodesic_eq_cons_of_step isFwd hs, List.drop_succ_cons, List.take_succ_cons,
         cornerAfter_cons]
       exact ih (M.facePerm d)
+
 /-- **Corner coalescence**: leftmost geodesics reaching the same corner share their suffixes. -/
 theorem leftmostGeodesic_drop_eq_of_cornerAfter_eq (isFwd : M.D → Bool)
     (κ₁ κ₂ : M.D) (target : M.Vertex) (k₁ k₂ : ℕ)
@@ -609,6 +648,7 @@ theorem leftmostGeodesic_drop_eq_of_cornerAfter_eq (isFwd : M.D → Bool)
       (M.leftmostGeodesic isFwd κ₂ target).drop k₂ := by
   rw [M.drop_leftmostGeodesic isFwd κ₁ target k₁, M.drop_leftmostGeodesic isFwd κ₂ target k₂,
     hcorner]
+
 /-- **Step coalescence**: leftmost geodesics sharing a dart at `i` and `j` share their suffixes. -/
 theorem leftmostGeodesic_drop_eq_of_getElem_eq (isFwd : M.D → Bool)
     (κ₁ κ₂ : M.D) (target : M.Vertex) {i j : ℕ}
@@ -635,19 +675,23 @@ variable (M : RibbonGraph.{u})
 
 /-- Antisymmetric integer dart cocycle on `M` (`α (M.edgeRev d) = -α d`). -/
 def IsCocycle (α : M.D → ℤ) : Prop := ∀ d : M.D, α (M.edgeRev d) = -α d
+
 theorem isCocycle_iff (α : M.D → ℤ) :
     M.IsCocycle α ↔ ∀ d, α (M.edgeRev d) = -α d := .rfl
 
 /-- Circulation of `α : M.D → ℤ` around face `f`, summed over all darts incident to `f`. -/
 def faceCirculation (α : M.D → ℤ) (f : M.Face) : ℤ :=
   ∑ d ∈ univ.filter (fun d : M.D ↦ M.faceOf d = f), α d
+
 theorem faceCirculation_def (α : M.D → ℤ) (f : M.Face) :
     M.faceCirculation α f = ∑ d ∈ univ.filter (fun d : M.D ↦ M.faceOf d = f), α d := (rfl)
 
 /-- Lifted vertex rotation `(n, d) ↦ (n, M.rot d)` on `ℤ × M.D`. -/
 def coverRot : Perm (ℤ × M.D) := (Equiv.refl ℤ).prodCongr M.rot
+
 @[simp, grind =] theorem coverRot_apply (n : ℤ) (d : M.D) :
     M.coverRot (n, d) = (n, M.rot d) := (rfl)
+
 @[simp] theorem coverRot_inv_apply (n : ℤ) (d : M.D) :
     M.coverRot⁻¹ (n, d) = (n, M.rot⁻¹ d) := (rfl)
 
@@ -656,14 +700,18 @@ def coverEdgeRev (α : M.D → ℤ) (hα : M.IsCocycle α) : Perm (ℤ × M.D) :
   { toFun := fun p ↦ (p.1 + α p.2, M.edgeRev p.2), invFun := fun p ↦ (p.1 + α p.2, M.edgeRev p.2)
     left_inv := fun p ↦ Prod.ext (by dsimp only; rw [hα p.2]; ring) (M.edgeRev_apply_apply p.2)
     right_inv := fun p ↦ Prod.ext (by dsimp only; rw [hα p.2]; ring) (M.edgeRev_apply_apply p.2) }
+
 @[simp, grind =] theorem coverEdgeRev_apply (α : M.D → ℤ) (hα : M.IsCocycle α) (n : ℤ) (d : M.D) :
     M.coverEdgeRev α hα (n, d) = (n + α d, M.edgeRev d) := (rfl)
+
 /-- `coverEdgeRev` is an involution on `ℤ × M.D`. -/
 theorem involutive_coverEdgeRev (α : M.D → ℤ) (hα : M.IsCocycle α) :
     Function.Involutive (M.coverEdgeRev α hα) :=
   fun ⟨_, d⟩ ↦ Prod.ext (by simp [hα d]) (M.edgeRev_apply_apply d)
+
 @[simp] theorem coverEdgeRev_ne (α : M.D → ℤ) (hα : M.IsCocycle α) (p : ℤ × M.D) :
     M.coverEdgeRev α hα p ≠ p := fun h ↦ M.edgeRev_ne p.2 (congrArg Prod.snd h)
+
 /-- `coverEdgeRev` is a fixed-point-free involution (`TauCeti.IsPerfectMatching`) on `ℤ × M.D`. -/
 theorem isPerfectMatching_coverEdgeRev (α : M.D → ℤ) (hα : M.IsCocycle α) :
     IsPerfectMatching (M.coverEdgeRev α hα) :=
@@ -672,8 +720,10 @@ theorem isPerfectMatching_coverEdgeRev (α : M.D → ℤ) (hα : M.IsCocycle α)
 /-- Lifted face permutation `(coverEdgeRev * coverRot)⁻¹` on `ℤ × M.D`. -/
 def coverFacePerm (α : M.D → ℤ) (hα : M.IsCocycle α) : Perm (ℤ × M.D) :=
   (M.coverEdgeRev α hα * M.coverRot)⁻¹
+
 theorem coverFacePerm_def (α : M.D → ℤ) (hα : M.IsCocycle α) :
     M.coverFacePerm α hα = (M.coverEdgeRev α hα * M.coverRot)⁻¹ := (rfl)
+
 @[simp, grind =] theorem coverFacePerm_apply (α : M.D → ℤ) (hα : M.IsCocycle α) (n : ℤ)
     (d : M.D) : M.coverFacePerm α hα (n, d) = (n + α d, M.facePerm d) := by
   have hinv : (M.coverEdgeRev α hα)⁻¹ = M.coverEdgeRev α hα :=
@@ -683,19 +733,25 @@ theorem coverFacePerm_def (α : M.D → ℤ) (hα : M.IsCocycle α) :
 
 /-- Deck transformation `(n, d) ↦ (n + k, d)` on `ℤ × M.D`. -/
 def deckShift (k : ℤ) : Perm (ℤ × M.D) := (Equiv.addRight k).prodCongr (Equiv.refl M.D)
+
 @[simp, grind =] theorem deckShift_apply (k n : ℤ) (d : M.D) :
     M.deckShift k (n, d) = (n + k, d) := (rfl)
+
 @[simp] theorem deckShift_zero : M.deckShift 0 = 1 := by ext ⟨n, d⟩ <;> simp
+
 /-- Deck shifts compose additively (`deckShift (j + k) = deckShift k * deckShift j`). -/
 theorem deckShift_add (j k : ℤ) : M.deckShift (j + k) = M.deckShift k * M.deckShift j := by
   ext ⟨n, d⟩ <;> simp [add_assoc]
+
 /-- Deck transformations commute with `coverRot`. -/
 theorem deckShift_comm_coverRot (k : ℤ) :
     M.deckShift k * M.coverRot = M.coverRot * M.deckShift k := by ext ⟨n, d⟩ <;> simp
+
 /-- Deck transformations commute with `coverEdgeRev`. -/
 theorem deckShift_comm_coverEdgeRev (α : M.D → ℤ) (hα : M.IsCocycle α) (k : ℤ) :
     M.deckShift k * M.coverEdgeRev α hα = M.coverEdgeRev α hα * M.deckShift k := by
   ext ⟨n, d⟩ <;> simp [add_right_comm]
+
 /-- Deck transformations commute with `coverFacePerm`. -/
 theorem deckShift_comm_coverFacePerm (α : M.D → ℤ) (hα : M.IsCocycle α) (k : ℤ) :
     M.deckShift k * M.coverFacePerm α hα = M.coverFacePerm α hα * M.deckShift k := by
@@ -703,14 +759,18 @@ theorem deckShift_comm_coverFacePerm (α : M.D → ℤ) (hα : M.IsCocycle α) (
 
 /-- Lifted dart orientation `(n, d) ↦ isFwd d` on `ℤ × M.D`. -/
 def liftOrientation (isFwd : M.D → Bool) : ℤ × M.D → Bool := fun p ↦ isFwd p.2
+
 @[simp, grind =] theorem liftOrientation_apply (isFwd : M.D → Bool) (n : ℤ) (d : M.D) :
     M.liftOrientation isFwd (n, d) = isFwd d := (rfl)
+
 @[simp] theorem liftOrientation_deckShift (isFwd : M.D → Bool) (k : ℤ) (p : ℤ × M.D) :
     M.liftOrientation isFwd (M.deckShift k p) = M.liftOrientation isFwd p := (rfl)
+
 /-- Lifting an edge orientation is antisymmetric under `coverEdgeRev`. -/
 theorem liftOrientation_coverEdgeRev {M : RibbonGraph.{u}} {α : M.D → ℤ} (hα : M.IsCocycle α)
     {isFwd : M.D → Bool} (hori : M.IsEdgeOrientation isFwd) (p : ℤ × M.D) :
     M.liftOrientation isFwd (M.coverEdgeRev α hα p) = !M.liftOrientation isFwd p := hori p.2
+
 /-- Lifting a face-consistent orientation is `coverFacePerm`-invariant. -/
 theorem liftOrientation_coverFacePerm {M : RibbonGraph.{u}} {α : M.D → ℤ} (hα : M.IsCocycle α)
     {isFwd : M.D → Bool} (hcons : M.IsFaceConsistent isFwd) (p : ℤ × M.D) :
@@ -827,6 +887,7 @@ theorem minimalPeriod_coverFacePerm_of_faceCirculation_eq_zero (α : M.D → ℤ
     rw [Function.IsPeriodicPt, Function.IsFixedPt, ← Perm.coe_pow]; exact congrArg Prod.snd h1
   exact Nat.dvd_antisymm (Function.IsPeriodicPt.minimalPeriod_dvd hper)
     (M.faceDegree_faceOf_eq_minimalPeriod d ▸ Function.IsPeriodicPt.minimalPeriod_dvd hbase)
+
 /-- Over a zero-circulation face, `(n₁, d)` and `(n₂, d)` share a cycle iff `n₁ = n₂`. -/
 theorem sameCycle_coverFacePerm_iff_of_faceCirculation_eq_zero (α : M.D → ℤ) (hα : M.IsCocycle α)
     (n₁ n₂ : ℤ) (d : M.D) (hzero : M.faceCirculation α (M.faceOf d) = 0) :
@@ -834,6 +895,7 @@ theorem sameCycle_coverFacePerm_iff_of_faceCirculation_eq_zero (α : M.D → ℤ
   refine ⟨fun ⟨z, hz⟩ ↦ ?_, fun h ↦ h ▸ SameCycle.refl _ _⟩
   obtain ⟨_, _, hn⟩ := (M.coverFacePerm_zpow_eq_self_iff α hα z n₁ n₂ d).mp hz
   simp [hzero] at hn; exact hn.symm
+
 /-- Over a zero-circulation face, every lifted dart lies in the cycle of `(n, d)` for unique `n`. -/
 theorem existsUnique_sameCycle_coverFacePerm_of_faceCirculation_eq_zero (α : M.D → ℤ)
     (hα : M.IsCocycle α) (d : M.D) (hzero : M.faceCirculation α (M.faceOf d) = 0)
@@ -842,6 +904,7 @@ theorem existsUnique_sameCycle_coverFacePerm_of_faceCirculation_eq_zero (α : M.
   let ⟨n, hn⟩ := M.exists_sheet_sameCycle_coverFacePerm α hα d m x hx
   ⟨n, hn, fun n' hn' ↦ (M.sameCycle_coverFacePerm_iff_of_faceCirculation_eq_zero α hα n' n d
     hzero).mp (hn'.trans hn.symm)⟩
+
 /-- Over a unit-circulation face (`c ∈ {1, -1}`), all lifted darts lie in a single cycle. -/
 theorem sameCycle_coverFacePerm_of_faceCirculation_unit (α : M.D → ℤ) (hα : M.IsCocycle α)
     {f : M.Face} (hunit : M.faceCirculation α f = 1 ∨ M.faceCirculation α f = -1)
@@ -856,6 +919,7 @@ theorem sameCycle_coverFacePerm_of_faceCirculation_unit (α : M.D → ℤ) (hα 
     M.faceDegree (M.faceOf d), ?_⟩ hn₂)
   rw [M.coverFacePerm_zpow_mul_faceDegree]
   exact Prod.ext (by rw [mul_assoc, hsq, mul_one]; ring) rfl
+
 /-- Over any nonzero-circulation face, `z ↦ ((M.coverFacePerm α hα) ^ z) (n, d)` is injective. -/
 theorem injective_coverFacePerm_zpow_of_faceCirculation_ne_zero (α : M.D → ℤ) (hα : M.IsCocycle α)
     (n : ℤ) (d : M.D) (hne : M.faceCirculation α (M.faceOf d) ≠ 0) :
@@ -867,6 +931,7 @@ theorem injective_coverFacePerm_zpow_of_faceCirculation_ne_zero (α : M.D → �
   obtain ⟨q, hq, hn⟩ := (M.coverFacePerm_zpow_eq_self_iff α hα (z₁ - z₂) n n d).mp hdiff
   rw [(mul_eq_zero.mp (by linarith : q * M.faceCirculation α (M.faceOf d) = 0)).resolve_right hne,
     zero_mul] at hq; linarith
+
 /-- **Bi-infinite lift of a unit-circulation face** (`c ∈ {1, -1}`), shifted by `deckShift c` in
 `faceDegree` steps. -/
 theorem bijective_coverFacePerm_zpow_of_faceCirculation_unit (α : M.D → ℤ) (hα : M.IsCocycle α)
@@ -893,11 +958,13 @@ theorem bijective_coverFacePerm_zpow_of_faceCirculation_unit (α : M.D → ℤ) 
 
 /-- Elementary cocycle supported on `{e, M.edgeRev e}`: `+1` on `e`, `-1` on `M.edgeRev e`. -/
 def elemCocycle (e d : M.D) : ℤ := (if d = e then 1 else 0) - (if d = M.edgeRev e then 1 else 0)
+
 /-- Every elementary cocycle is antisymmetric under `M.edgeRev`. -/
 theorem isCocycle_elemCocycle (e : M.D) : M.IsCocycle (M.elemCocycle e) := fun d ↦ by
   have h1 : (M.edgeRev d = e) ↔ (d = M.edgeRev e) :=
     ⟨fun h ↦ by rw [← h, M.edgeRev_apply_apply], fun h ↦ by rw [h, M.edgeRev_apply_apply]⟩
   simp only [elemCocycle, h1, M.edgeRev.injective.eq_iff]; ring
+
 /-- Circulation of `M.elemCocycle e` on `f`: `δ_{M.faceOf e, f} - δ_{M.faceOf (edgeRev e), f}`. -/
 theorem faceCirculation_elemCocycle (e : M.D) (f : M.Face) :
     M.faceCirculation (M.elemCocycle e) f =
@@ -962,6 +1029,7 @@ def triangleMap : RibbonGraph.{0} where
   rot := Equiv.swap 0 5 * Equiv.swap 1 2 * Equiv.swap 3 4
   edgeRev := Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5
   isPerfectMatching_edgeRev := by rw [isPerfectMatching_iff]; decide
+
 @[simp] theorem card_D_triangleMap : Fintype.card triangleMap.D = 6 := Fintype.card_fin 6
 
 /-- `triangleMap` is connected. -/
@@ -989,6 +1057,7 @@ theorem isConnected_triangleMap : triangleMap.IsConnected := by
 
 /-- Canonical face-consistent orientation on `triangleMap` (`d.val % 2 == 0`). -/
 def triangleMapFwd : triangleMap.D → Bool := fun d : Fin 6 ↦ d.val % 2 == 0
+
 /-- `triangleMapFwd` is a face-consistent edge orientation on `triangleMap`. -/
 theorem isFaceConsistent_triangleMapFwd : triangleMap.IsFaceConsistent triangleMapFwd := by
   refine ⟨fun d ↦ by revert d; decide, fun d ↦ ?_⟩

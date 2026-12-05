@@ -240,23 +240,31 @@ variable {α : Type u}
 
 /-- Weight of an atomic `CommFLFormula` is `1`. -/
 @[simp] theorem weight_atom (a : α) : (atom a).weight = 1 := rfl
+
 /-- Weight of `.one` in `CommFLFormula` is `1`. -/
 @[simp] theorem weight_one : (one : CommFLFormula α).weight = 1 := rfl
+
 /-- Weight of `.zero` in `CommFLFormula` is `1`. -/
 @[simp] theorem weight_zero : (zero : CommFLFormula α).weight = 1 := rfl
+
 /-- Weight of `.top` in `CommFLFormula` is `1`. -/
 @[simp] theorem weight_top : (top : CommFLFormula α).weight = 1 := rfl
+
 /-- Weight of `.bot` in `CommFLFormula` is `1`. -/
 @[simp] theorem weight_bot : (bot : CommFLFormula α).weight = 1 := rfl
+
 /-- Weight of a multiplicative conjunction `A.tensor B`. -/
 @[simp] theorem weight_tensor (A B : CommFLFormula α) :
     (A.tensor B).weight = A.weight + B.weight + 1 := rfl
+
 /-- Weight of a linear implication `A.lolli B`. -/
 @[simp] theorem weight_lolli (A B : CommFLFormula α) :
     (A.lolli B).weight = A.weight + B.weight + 1 := rfl
+
 /-- Weight of an additive conjunction `A.«with» B`. -/
 @[simp] theorem weight_with (A B : CommFLFormula α) :
     (A.«with» B).weight = A.weight + B.weight + 1 := rfl
+
 /-- Weight of an additive disjunction `A.plus B`. -/
 @[simp] theorem weight_plus (A B : CommFLFormula α) :
     (A.plus B).weight = A.weight + B.weight + 1 := rfl
@@ -276,24 +284,32 @@ theorem weight_pos : ∀ A : CommFLFormula α, 0 < A.weight
 
 /-- Subformula singleton for an atomic `CommFLFormula`. -/
 @[simp] theorem subformulas_atom [DecidableEq α] (a : α) : (atom a).subformulas = {atom a} := rfl
+
 /-- Subformula singleton for `.one`. -/
 @[simp] theorem subformulas_one [DecidableEq α] : (one : CommFLFormula α).subformulas = {one} := rfl
+
 /-- Subformula singleton for `.zero`. -/
 @[simp] theorem subformulas_zero [DecidableEq α] :
     (zero : CommFLFormula α).subformulas = {zero} := rfl
+
 /-- Subformula singleton for `.top`. -/
 @[simp] theorem subformulas_top [DecidableEq α] : (top : CommFLFormula α).subformulas = {top} := rfl
+
 /-- Subformula singleton for `.bot`. -/
 @[simp] theorem subformulas_bot [DecidableEq α] : (bot : CommFLFormula α).subformulas = {bot} := rfl
+
 /-- Subformula decomposition for `A.tensor B`. -/
 @[simp] theorem subformulas_tensor [DecidableEq α] (A B : CommFLFormula α) :
     (A.tensor B).subformulas = insert (A.tensor B) (A.subformulas ∪ B.subformulas) := rfl
+
 /-- Subformula decomposition for `A.lolli B`. -/
 @[simp] theorem subformulas_lolli [DecidableEq α] (A B : CommFLFormula α) :
     (A.lolli B).subformulas = insert (A.lolli B) (A.subformulas ∪ B.subformulas) := rfl
+
 /-- Subformula decomposition for `A.«with» B`. -/
 @[simp] theorem subformulas_with [DecidableEq α] (A B : CommFLFormula α) :
     (A.«with» B).subformulas = insert (A.«with» B) (A.subformulas ∪ B.subformulas) := rfl
+
 /-- Subformula decomposition for `A.plus B`. -/
 @[simp] theorem subformulas_plus [DecidableEq α] (A B : CommFLFormula α) :
     (A.plus B).subformulas = insert (A.plus B) (A.subformulas ∪ B.subformulas) := rfl
@@ -1071,23 +1087,31 @@ variable {α : Type u} {L : Type v} [CommResiduatedLattice L] [BoundedOrder L]
 
 /-- Valuation of an atomic formula in `CommFLValuation`. -/
 @[simp] theorem eval_atom (M : CommFLValuation α L) (a : α) : M.eval (.atom a) = M.val a := rfl
+
 /-- Valuation of `.one` in `CommFLValuation`. -/
 @[simp] theorem eval_one (M : CommFLValuation α L) : M.eval .one = 1 := rfl
+
 /-- Valuation of `.zero` in `CommFLValuation`. -/
 @[simp] theorem eval_zero (M : CommFLValuation α L) : M.eval .zero = M.zeroElem := rfl
+
 /-- Valuation of `.top` in `CommFLValuation`. -/
 @[simp] theorem eval_top (M : CommFLValuation α L) : M.eval .top = ⊤ := rfl
+
 /-- Valuation of `.bot` in `CommFLValuation`. -/
 @[simp] theorem eval_bot (M : CommFLValuation α L) : M.eval .bot = ⊥ := rfl
+
 /-- Valuation of `A.tensor B` in `CommFLValuation`. -/
 @[simp] theorem eval_tensor (M : CommFLValuation α L) (A B : CommFLFormula α) :
     M.eval (A.tensor B) = M.eval A * M.eval B := rfl
+
 /-- Valuation of `A.lolli B` in `CommFLValuation`. -/
 @[simp] theorem eval_lolli (M : CommFLValuation α L) (A B : CommFLFormula α) :
     M.eval (A.lolli B) = M.eval A ⇨ M.eval B := rfl
+
 /-- Valuation of `A.«with» B` in `CommFLValuation`. -/
 @[simp] theorem eval_with (M : CommFLValuation α L) (A B : CommFLFormula α) :
     M.eval (A.«with» B) = M.eval A ⊓ M.eval B := rfl
+
 /-- Valuation of `A.plus B` in `CommFLValuation`. -/
 @[simp] theorem eval_plus (M : CommFLValuation α L) (A B : CommFLFormula α) :
     M.eval (A.plus B) = M.eval A ⊔ M.eval B := rfl
@@ -1102,12 +1126,15 @@ theorem ctxEval_def (M : CommFLValuation α L) (Γ : Multiset (CommFLFormula α)
 
 /-- Empty multiset context evaluates to `1`. -/
 @[simp] theorem ctxEval_zero (M : CommFLValuation α L) : M.ctxEval 0 = 1 := by simp [ctxEval_def]
+
 /-- Singleton multiset context `{A}` evaluates to `M.eval A`. -/
 @[simp] theorem ctxEval_singleton (M : CommFLValuation α L) (A : CommFLFormula α) :
     M.ctxEval {A} = M.eval A := by simp [ctxEval_def]
+
 /-- Context evaluation maps multiset addition to multiplication. -/
 @[simp] theorem ctxEval_add (M : CommFLValuation α L) (Γ Δ : Multiset (CommFLFormula α)) :
     M.ctxEval (Γ + Δ) = M.ctxEval Γ * M.ctxEval Δ := by simp [ctxEval_def]
+
 /-- Context evaluation on `A ::ₘ Γ`. -/
 @[simp] theorem ctxEval_cons (M : CommFLValuation α L) (A : CommFLFormula α)
     (Γ : Multiset (CommFLFormula α)) : M.ctxEval (A ::ₘ Γ) = M.eval A * M.ctxEval Γ := by
@@ -1353,8 +1380,10 @@ namespace CommThreePointNonIntegral
 
 /-- `CommThreePointNonIntegral.bot` embeds as `0`. -/
 @[simp] theorem toNat_bot : bot.toNat = 0 := rfl
+
 /-- `CommThreePointNonIntegral.one` embeds as `1`. -/
 @[simp] theorem toNat_one : one.toNat = 1 := rfl
+
 /-- `CommThreePointNonIntegral.top` embeds as `2`. -/
 @[simp] theorem toNat_top : top.toNat = 2 := rfl
 

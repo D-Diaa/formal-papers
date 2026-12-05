@@ -1409,20 +1409,25 @@ end SharpnessCounterexamples
 /-- Concrete rank-two unipotent Frobenius shear model over `ℚ` at norm `2` and shear `1`. -/
 def ratShearTwoTriangular : TriangularFrobWD 2 ℚ :=
   unipotentShearTriangular ℚ 2 1
+
 /-- Concrete rank-three deformed Steinberg model over `ℚ` at norm `2` and deformation `1`. -/
 def ratDeformedSteinbergThree : TriangularFrobWD 3 ℚ :=
   deformedSteinbergTriangular ℚ (Units.mk0 2 (by norm_num)) 1
+
 /-- Underlying `JordanFrobeniusPair` of `ratShearTwoTriangular` on `Fin 2 → ℚ`. -/
 noncomputable def ratShearTwoPair : JordanFrobeniusPair ℚ (Fin 2 → ℚ) :=
   ratShearTwoTriangular.toJordanFrobeniusPair
+
 /-- Underlying `JordanFrobeniusPair` of `ratDeformedSteinbergThree` on `Fin 3 → ℚ`. -/
 noncomputable def ratDeformedSteinbergThreePair : JordanFrobeniusPair ℚ (Fin 3 → ℚ) :=
   ratDeformedSteinbergThree.toJordanFrobeniusPair
+
 /-- Concrete rescaling equivalence between shear `2` and shear `1` on `Fin 2 → ℚ`. -/
 noncomputable def ratShearRescaleTwoEquiv :
     WDPairEquiv (unipotentShearPair ℚ 2 ((Units.mk0 (2 : ℚ) (by norm_num) : ℚˣ) : ℚ))
       (unipotentShearPair ℚ 2 1) :=
   shearRescaleEquiv ℚ 2 (Units.mk0 2 (by norm_num))
+
 /-- Concrete homothety `3 • id` self-equivalence on the dyadic rank-two Steinberg pair over `ℚ`. -/
 noncomputable def ratSteinbergTripleEquiv :
     WDPairEquiv (steinbergPair ℚ (Units.mk0 2 (by norm_num)))

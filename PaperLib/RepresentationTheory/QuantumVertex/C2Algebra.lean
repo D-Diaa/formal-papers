@@ -301,15 +301,23 @@ theorem ncoeff_zero_mem_c2Submodule_left {x : V} (hx : x ∈ c2Submodule A.va) (
   val : V ⧸ c2Submodule A.va
 
 instance instZeroC2Algebra : Zero (C2Algebra A) := ⟨⟨0⟩⟩
+
 instance instAddC2Algebra : Add (C2Algebra A) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNegC2Algebra : Neg (C2Algebra A) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSubC2Algebra : Sub (C2Algebra A) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instNSMulC2Algebra : SMul ℕ (C2Algebra A) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instZSMulC2Algebra : SMul ℤ (C2Algebra A) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance instSMulC2Algebra : SMul K (C2Algebra A) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance instAddCommGroupC2Algebra : AddCommGroup (C2Algebra A) :=
   Function.Injective.addCommGroup C2Algebra.val (fun _ _ h ↦ C2Algebra.ext h)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleC2Algebra : Module K (C2Algebra A) :=
   Function.Injective.module K
     { toFun := C2Algebra.val, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }

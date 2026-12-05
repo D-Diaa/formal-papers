@@ -309,8 +309,11 @@ theorem evalRatFunc_ratFuncDeriv_eventuallyEq (r : RatFunc ℂ) :
   rw [hdz, hdiv, ((r.num.hasDerivAt z).div (r.denom.hasDerivAt z) hqz).deriv]; simp
 
 @[simp] theorem ratFuncDeriv_C (c : ℂ) : ratFuncDeriv (RatFunc.C c) = 0 := by simp [ratFuncDeriv]
+
 @[simp] theorem ratFuncDeriv_zero : ratFuncDeriv 0 = 0 := by simpa using ratFuncDeriv_C 0
+
 @[simp] theorem ratFuncDeriv_one : ratFuncDeriv 1 = 0 := by simpa using ratFuncDeriv_C 1
+
 @[simp] theorem ratFuncDeriv_X : ratFuncDeriv (RatFunc.X : RatFunc ℂ) = 1 := by simp [ratFuncDeriv]
 
 /-- `ratFuncDeriv` on embedded polynomials equals `Polynomial.derivative`. -/

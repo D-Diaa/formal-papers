@@ -49,15 +49,19 @@ namespace Electromagnetism
 
 /-- Radial unit vector $(\sin\theta \cos\varphi, \sin\theta \sin\varphi, \cos\theta)^T$. -/
 def sphericalUnitR (θ φ : ℝ) : Vec3R := ![sin θ * cos φ, sin θ * sin φ, cos θ]
+
 /-- Colatitude unit vector $(\cos\theta \cos\varphi, \cos\theta \sin\varphi, -\sin\theta)^T$. -/
 def sphericalUnitTheta (θ φ : ℝ) : Vec3R := ![cos θ * cos φ, cos θ * sin φ, -sin θ]
+
 /-- Azimuthal unit vector $\hat{e}_r \times \hat{e}_\theta = (-\sin\varphi, \cos\varphi, 0)^T$. -/
 def sphericalUnitPhi (θ φ : ℝ) : Vec3R := sphericalUnitR θ φ ⨯₃ sphericalUnitTheta θ φ
 
 lemma sphericalUnitR_def (θ φ : ℝ) :
     sphericalUnitR θ φ = ![sin θ * cos φ, sin θ * sin φ, cos θ] := by rfl
+
 lemma sphericalUnitTheta_def (θ φ : ℝ) :
     sphericalUnitTheta θ φ = ![cos θ * cos φ, cos θ * sin φ, -sin θ] := by rfl
+
 lemma sphericalUnitPhi_def (θ φ : ℝ) : sphericalUnitPhi θ φ = ![-sin φ, cos φ, 0] := by
   ext i; fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, sphericalUnitPhi,
     sphericalUnitR, sphericalUnitTheta, cross_apply, cons_val_zero, cons_val_one, cons_val_two,
@@ -65,64 +69,84 @@ lemma sphericalUnitPhi_def (θ φ : ℝ) : sphericalUnitPhi θ φ = ![-sin φ, c
   · linear_combination -sin φ * Real.sin_sq_add_cos_sq θ
   · linear_combination cos φ * Real.sin_sq_add_cos_sq θ
   · ring
+
 @[simp] lemma sphericalUnitR_zero (θ φ : ℝ) : sphericalUnitR θ φ 0 = sin θ * cos φ := by rfl
+
 @[simp] lemma sphericalUnitR_one (θ φ : ℝ) : sphericalUnitR θ φ 1 = sin θ * sin φ := by rfl
+
 @[simp] lemma sphericalUnitR_two (θ φ : ℝ) : sphericalUnitR θ φ 2 = cos θ := by rfl
+
 @[simp] lemma sphericalUnitTheta_zero (θ φ : ℝ) : sphericalUnitTheta θ φ 0 = cos θ * cos φ := by rfl
+
 @[simp] lemma sphericalUnitTheta_one (θ φ : ℝ) : sphericalUnitTheta θ φ 1 = cos θ * sin φ := by rfl
+
 @[simp] lemma sphericalUnitTheta_two (θ φ : ℝ) : sphericalUnitTheta θ φ 2 = -sin θ := by rfl
+
 @[simp] lemma sphericalUnitPhi_zero (θ φ : ℝ) : sphericalUnitPhi θ φ 0 = -sin φ := by
   rw [sphericalUnitPhi_def]; rfl
+
 @[simp] lemma sphericalUnitPhi_one (θ φ : ℝ) : sphericalUnitPhi θ φ 1 = cos φ := by
   rw [sphericalUnitPhi_def]; rfl
+
 @[simp] lemma sphericalUnitPhi_two (θ φ : ℝ) : sphericalUnitPhi θ φ 2 = 0 := by
   rw [sphericalUnitPhi_def]; rfl
+
 /-- Unit squared norm of the radial spherical basis vector `sphericalUnitR θ φ`. -/
 @[simp] theorem normSqR_sphericalUnitR (θ φ : ℝ) : normSqR (sphericalUnitR θ φ) = 1 := by
   rw [normSqR_eq_sum_sq]; simp only [sphericalUnitR_zero, sphericalUnitR_one, sphericalUnitR_two]
   linear_combination sin θ ^ 2 * Real.cos_sq_add_sin_sq φ + Real.sin_sq_add_cos_sq θ
+
 /-- Unit squared norm of the colatitude spherical basis vector `sphericalUnitTheta θ φ`. -/
 @[simp] theorem normSqR_sphericalUnitTheta (θ φ : ℝ) : normSqR (sphericalUnitTheta θ φ) = 1 := by
   rw [normSqR_eq_sum_sq]; simp only [sphericalUnitTheta_zero, sphericalUnitTheta_one,
     sphericalUnitTheta_two]
   linear_combination cos θ ^ 2 * Real.cos_sq_add_sin_sq φ + Real.sin_sq_add_cos_sq θ
+
 /-- Unit squared norm of the azimuthal spherical basis vector `sphericalUnitPhi θ φ`. -/
 @[simp] theorem normSqR_sphericalUnitPhi (θ φ : ℝ) : normSqR (sphericalUnitPhi θ φ) = 1 := by
   rw [normSqR_eq_sum_sq]; simp only [sphericalUnitPhi_zero, sphericalUnitPhi_one,
     sphericalUnitPhi_two]; linear_combination Real.sin_sq_add_cos_sq φ
+
 /-- Orthogonality of `sphericalUnitR θ φ` and `sphericalUnitTheta θ φ`. -/
 @[simp] theorem dot_sphericalUnitR_sphericalUnitTheta (θ φ : ℝ) :
     sphericalUnitR θ φ ⬝ᵥ sphericalUnitTheta θ φ = 0 := by
   simp only [dotProduct, Fin.sum_univ_three, sphericalUnitR_zero, sphericalUnitR_one,
     sphericalUnitR_two, sphericalUnitTheta_zero, sphericalUnitTheta_one, sphericalUnitTheta_two]
   linear_combination sin θ * cos θ * Real.cos_sq_add_sin_sq φ
+
 /-- Orthogonality of `sphericalUnitR θ φ` and `sphericalUnitPhi θ φ`. -/
 @[simp] theorem dot_sphericalUnitR_sphericalUnitPhi (θ φ : ℝ) :
     sphericalUnitR θ φ ⬝ᵥ sphericalUnitPhi θ φ = 0 := by
   simp only [dotProduct, Fin.sum_univ_three, sphericalUnitR_zero, sphericalUnitR_one,
     sphericalUnitR_two, sphericalUnitPhi_zero, sphericalUnitPhi_one, sphericalUnitPhi_two]; ring
+
 /-- Orthogonality of `sphericalUnitTheta θ φ` and `sphericalUnitPhi θ φ`. -/
 @[simp] theorem dot_sphericalUnitTheta_sphericalUnitPhi (θ φ : ℝ) :
     sphericalUnitTheta θ φ ⬝ᵥ sphericalUnitPhi θ φ = 0 := by
   simp only [dotProduct, Fin.sum_univ_three, sphericalUnitTheta_zero, sphericalUnitTheta_one,
     sphericalUnitTheta_two, sphericalUnitPhi_zero, sphericalUnitPhi_one, sphericalUnitPhi_two]; ring
+
 /-- Unit radial normal of `r • sphericalUnitR θ φ` for $r > 0$. -/
 theorem unitRadialNormal_smul_sphericalUnitR {r : ℝ} (hr : 0 < r) (θ φ : ℝ) :
     unitRadialNormal (r • sphericalUnitR θ φ) = sphericalUnitR θ φ := by
   rw [unitRadialNormal_smul_pos hr, unitRadialNormal_def, euclidNormR_def, normSqR_sphericalUnitR,
     Real.sqrt_one, inv_one, one_smul]
+
 /-- Coordinate representation of `polarPoint3D r θ φ` as $r\,\hat{e}_r(\theta,\varphi)$. -/
 theorem ofLp_polarPoint3D (r θ φ : ℝ) : (polarPoint3D r θ φ).ofLp = r • sphericalUnitR θ φ := by
   ext i; fin_cases i <;> simp [mul_assoc]
+
 /-- Right-handed cross product $\hat{e}_r \times \hat{e}_\theta = \hat{e}_\varphi$. -/
 @[simp] theorem cross_sphericalUnitR_sphericalUnitTheta (θ φ : ℝ) :
     sphericalUnitR θ φ ⨯₃ sphericalUnitTheta θ φ = sphericalUnitPhi θ φ := by rfl
+
 /-- Right-handed cross product $\hat{e}_r \times \hat{e}_\varphi = -\hat{e}_\theta$. -/
 @[simp] theorem cross_sphericalUnitR_sphericalUnitPhi (θ φ : ℝ) :
     sphericalUnitR θ φ ⨯₃ sphericalUnitPhi θ φ = -sphericalUnitTheta θ φ := by
   rw [← cross_sphericalUnitR_sphericalUnitTheta]
   exact crossProduct_self_crossProduct_of_unit_of_ortho
     (by rw [← normSqR_def, normSqR_sphericalUnitR]) (dot_sphericalUnitR_sphericalUnitTheta θ φ)
+
 /-- Right-handed cross product $\hat{e}_\theta \times \hat{e}_\varphi = \hat{e}_r$. -/
 @[simp] theorem cross_sphericalUnitTheta_sphericalUnitPhi (θ φ : ℝ) :
     sphericalUnitTheta θ φ ⨯₃ sphericalUnitPhi θ φ = sphericalUnitR θ φ := by
@@ -165,6 +189,7 @@ private lemma contDiff_mvPolyEvalC (p : MvPolynomial (Fin 3) ℂ) :
     simp only [map_mul, MvPolynomial.eval_X, realToComplexVec_apply]
     exact hp.mul (Complex.ofRealCLM.contDiff.comp
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) j).contDiff)
+
 private lemma hasFDerivAt_mvPolyEvalC (p : MvPolynomial (Fin 3) ℂ) (x : Vec3R) :
     HasFDerivAt (fun y : Vec3R ↦ MvPolynomial.eval (realToComplexVec y) p)
       (∑ i : Fin 3, MvPolynomial.eval (realToComplexVec x) (MvPolynomial.pderiv i p) •
@@ -187,6 +212,7 @@ private lemma hasFDerivAt_mvPolyEvalC (p : MvPolynomial (Fin 3) ℂ) (x : Vec3R)
       MvPolynomial.pderiv_mul, MvPolynomial.pderiv_X, Pi.single_apply, map_add, map_mul,
       MvPolynomial.eval_X, realToComplexVec_apply, Fin.sum_univ_three]
     fin_cases j <;> simp <;> ring
+
 private lemma partialDerivC_mvPolyEvalC (p : MvPolynomial (Fin 3) ℂ) (i : Fin 3) (x : Vec3R) :
     partialDerivC i (fun y ↦ MvPolynomial.eval (realToComplexVec y) p) x =
       MvPolynomial.eval (realToComplexVec x) (MvPolynomial.pderiv i p) := by
@@ -194,6 +220,7 @@ private lemma partialDerivC_mvPolyEvalC (p : MvPolynomial (Fin 3) ℂ) (i : Fin 
   simp only [sum_apply, smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.proj_apply, Complex.ofRealCLM_apply, stdBasisR_apply, smul_eq_mul]
   rw [Finset.sum_eq_single i] <;> simp (contextual := true)
+
 private lemma solidHarmonicPoly3D_homog (l : ℕ) (m : ℤ) :
     (solidHarmonicPoly3D l m).IsHomogeneous l :=
   (mem_complexHarmonicHomog3D_iff.mp (solidHarmonicPoly3D_mem_complexHarmonicHomog3D l m)).1
@@ -201,11 +228,14 @@ private lemma solidHarmonicPoly3D_homog (l : ℕ) (m : ℤ) :
 /-- Cartesian evaluation $\Phi_l^m(x) = r^l Y_l^m(\hat{x})$ of `solidHarmonicPoly3D`. -/
 def solidHarmonicEval (l : ℕ) (m : ℤ) (x : Vec3R) : ℂ :=
   MvPolynomial.eval (realToComplexVec x) (solidHarmonicPoly3D l m)
+
 lemma solidHarmonicEval_def (l : ℕ) (m : ℤ) (x : Vec3R) : solidHarmonicEval l m x =
     MvPolynomial.eval (realToComplexVec x) (solidHarmonicPoly3D l m) := by rfl
+
 /-- Smoothness ($C^\infty$) of `solidHarmonicEval l m` on $\mathbb{R}^3$. -/
 theorem contDiff_solidHarmonicEval (l : ℕ) (m : ℤ) : ContDiff ℝ ⊤ (solidHarmonicEval l m) :=
   contDiff_mvPolyEvalC (solidHarmonicPoly3D l m)
+
 /-- Coordinate partial derivatives of `solidHarmonicEval l m` via polynomial derivatives. -/
 theorem partialDerivC_solidHarmonicEval (l : ℕ) (m : ℤ) (i : Fin 3) (x : Vec3R) :
     partialDerivC i (solidHarmonicEval l m) x =
@@ -221,6 +251,7 @@ theorem dot_grad3DC_solidHarmonicEval (l : ℕ) (m : ℤ) (x : Vec3R) :
   rw [map_sum, map_nsmul, nsmul_eq_mul] at heuler
   simpa only [dotProduct, grad3DC_apply, partialDerivC_solidHarmonicEval, map_mul,
     MvPolynomial.eval_X, solidHarmonicEval_def] using heuler
+
 /-- Harmonicity $\nabla \cdot \nabla \Phi_l^m(x) = 0$ of `solidHarmonicEval l m`. -/
 @[simp] theorem div3DC_grad3DC_solidHarmonicEval (l : ℕ) (m : ℤ) (x : Vec3R) :
     div3DC (grad3DC (solidHarmonicEval l m)) x = 0 := by
@@ -230,11 +261,13 @@ theorem dot_grad3DC_solidHarmonicEval (l : ℕ) (m : ℤ) (x : Vec3R) :
       MvPolynomial.eval (realToComplexVec y) (MvPolynomial.pderiv i (solidHarmonicPoly3D l m)) :=
     funext (partialDerivC_solidHarmonicEval l m i)
   rw [div3DC_def]; simp_rw [hfun, partialDerivC_mvPolyEvalC]; rw [← map_sum, hlap, map_zero]
+
 /-- Degree-$l$ homogeneity $\Phi_l^m(c x) = c^l \Phi_l^m(x)$ of `solidHarmonicEval l m`. -/
 theorem solidHarmonicEval_smul (l : ℕ) (m : ℤ) (c : ℝ) (x : Vec3R) :
     solidHarmonicEval l m (c • x) = (c : ℂ) ^ l * solidHarmonicEval l m x := by
   rw [solidHarmonicEval_def, realToComplexVec_smul, (solidHarmonicPoly3D_homog l m).eval_smul,
     solidHarmonicEval_def]
+
 /-- Degree-$(l-1)$ homogeneity $\nabla \Phi_l^m(c x) = c^{l-1} \nabla \Phi_l^m(x)$. -/
 theorem grad3DC_solidHarmonicEval_smul (l : ℕ) (m : ℤ) (c : ℝ) (x : Vec3R) :
     grad3DC (solidHarmonicEval l m) (c • x) =
@@ -249,17 +282,22 @@ def sphericalAngularHarmonic (l : ℕ) (m : ℤ) : AngularHarmonic :=
     fun x ↦ if x = 0 then 0 else grad3DC (solidHarmonicEval l m) (unitRadialNormal x) -
       ((l : ℂ) * solidHarmonicEval l m (unitRadialNormal x)) •
         realToComplexVec (unitRadialNormal x)⟩
+
 @[simp, grind =] lemma sphericalAngularHarmonic_degree (l : ℕ) (m : ℤ) :
     (sphericalAngularHarmonic l m).degree = l := by rfl
+
 @[simp, grind =] lemma sphericalAngularHarmonic_order (l : ℕ) (m : ℤ) :
     (sphericalAngularHarmonic l m).order = m := by rfl
+
 @[simp, grind =] lemma sphericalAngularHarmonic_eval (l : ℕ) (m : ℤ) (x : Vec3R) :
     (sphericalAngularHarmonic l m).eval x = solidHarmonicEval l m (unitRadialNormal x) := by rfl
+
 lemma sphericalAngularHarmonic_surfGrad (l : ℕ) (m : ℤ) (x : Vec3R) :
     (sphericalAngularHarmonic l m).surfGrad x = if x = 0 then 0
       else grad3DC (solidHarmonicEval l m) (unitRadialNormal x) -
         ((l : ℂ) * solidHarmonicEval l m (unitRadialNormal x)) •
           realToComplexVec (unitRadialNormal x) := by rfl
+
 lemma sphericalAngularHarmonic_surfGrad_of_ne_zero (l : ℕ) (m : ℤ) {x : Vec3R} (hx : x ≠ 0) :
     (sphericalAngularHarmonic l m).surfGrad x =
       grad3DC (solidHarmonicEval l m) (unitRadialNormal x) -
@@ -275,6 +313,7 @@ lemma sphericalAngularHarmonic_surfGrad_of_ne_zero (l : ℕ) (m : ℤ) {x : Vec3
   have hg (y : Vec3R) : grad3DC (solidHarmonicEval 0 m) y = 0 := by
     ext i; rw [grad3DC_apply, partialDerivC_def, hc]; simp
   by_cases hx : x = 0 <;> simp [sphericalAngularHarmonic_surfGrad, hx, hg]
+
 /-- Tangentiality $\hat{x} \cdot \mathrm{Grad}\, Y_l^m(\hat{x}) = 0$ of the surface gradient. -/
 @[simp] theorem dot_unitRadialNormal_sphericalAngularHarmonic_surfGrad (l : ℕ) (m : ℤ)
     (x : Vec3R) : realToComplexVec (unitRadialNormal x) ⬝ᵥ
@@ -292,17 +331,20 @@ theorem isAngularHarmonic_sphericalAngularHarmonic {l : ℕ} {m : ℤ} (hl : 1 �
     fun c hc x ↦ ⟨by simp [unitRadialNormal_smul_pos hc x], ?_⟩⟩
   by_cases hx : x = 0 <;> simp [sphericalAngularHarmonic_surfGrad, hx,
     unitRadialNormal_smul_pos hc, hc.ne']
+
 private lemma solidHarmonicEval_sphericalUnitR (l : ℕ) (m : ℤ) {θ : ℝ} (hθ : θ ∈ Icc 0 Real.pi)
     (φ : ℝ) : solidHarmonicEval l m (sphericalUnitR θ φ) = sphericalHarmonic l m φ θ := by
   rw [solidHarmonicEval_def, show sphericalUnitR θ φ = (polarPoint3D 1 θ φ).ofLp by
     rw [ofLp_polarPoint3D, one_smul], realToComplexVec_def]
   simpa using eval_solidHarmonicPoly3D_polarPoint3D l m 1 hθ φ
+
 /-- Polar evaluation of `sphericalAngularHarmonic` for $r > 0$ and $\theta \in [0,\pi]$. -/
 theorem sphericalAngularHarmonic_eval_polar (l : ℕ) (m : ℤ) {r : ℝ} (hr : 0 < r) {θ : ℝ}
     (hθ : θ ∈ Icc 0 Real.pi) (φ : ℝ) :
     (sphericalAngularHarmonic l m).eval (r • sphericalUnitR θ φ) = sphericalHarmonic l m φ θ := by
   rw [sphericalAngularHarmonic_eval, unitRadialNormal_smul_sphericalUnitR hr,
     solidHarmonicEval_sphericalUnitR l m hθ φ]
+
 private lemma hasDerivAt_vec3R {γ : ℝ → Vec3R} {γ' : Vec3R} {t₀ : ℝ}
     (h : ∀ i : Fin 3, HasDerivAt (fun t ↦ γ t i) (γ' i) t₀) : HasDerivAt γ γ' t₀ :=
   (hasFDerivAt_pi.mpr fun i ↦ (h i).hasFDerivAt).hasDerivAt.congr_deriv (by ext i; simp)
@@ -370,29 +412,36 @@ theorem sphericalAngularHarmonic_surfGrad_polar (l : ℕ) (m : ℤ) {r : ℝ} (h
 def vectorSphericalInner (F G : Vec3R → Vec3C) : ℂ :=
   ∫ u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
     hermitianDot (F u.1.ofLp) (G u.1.ofLp) ∂volume.toSphere
+
 lemma vectorSphericalInner_def (F G : Vec3R → Vec3C) :
     vectorSphericalInner F G = ∫ u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
       hermitianDot (F u.1.ofLp) (G u.1.ofLp) ∂volume.toSphere := by rfl
+
 /-- Left zero identity $\langle 0, G \rangle_{L^2(\mathbb{S}^2)^3} = 0$. -/
 @[simp] theorem vectorSphericalInner_zero_left (G : Vec3R → Vec3C) :
     vectorSphericalInner 0 G = 0 := by simp [vectorSphericalInner_def]
+
 /-- Right zero identity $\langle F, 0 \rangle_{L^2(\mathbb{S}^2)^3} = 0$. -/
 @[simp] theorem vectorSphericalInner_zero_right (F : Vec3R → Vec3C) :
     vectorSphericalInner F 0 = 0 := by simp [vectorSphericalInner_def]
+
 /-- Conjugate symmetry of `vectorSphericalInner`. -/
 theorem vectorSphericalInner_conj_symm (F G : Vec3R → Vec3C) :
     star (vectorSphericalInner F G) = vectorSphericalInner G F := by
   rw [vectorSphericalInner_def, vectorSphericalInner_def]
   simpa only [Complex.star_def, ← integral_conj] using
     integral_congr_ae (Eventually.of_forall fun _ ↦ hermitianDot_conj_symm _ _)
+
 /-- Conjugate linearity of `vectorSphericalInner` in its left argument. -/
 theorem vectorSphericalInner_smul_left (c : ℂ) (F G : Vec3R → Vec3C) :
     vectorSphericalInner (fun x ↦ c • F x) G = star c * vectorSphericalInner F G := by
   simp only [vectorSphericalInner_def, hermitianDot_smul_left, integral_const_mul]
+
 /-- Complex linearity of `vectorSphericalInner` in its right argument. -/
 theorem vectorSphericalInner_smul_right (c : ℂ) (F G : Vec3R → Vec3C) :
     vectorSphericalInner F (fun x ↦ c • G x) = c * vectorSphericalInner F G := by
   simp only [vectorSphericalInner_def, hermitianDot_smul_right, integral_const_mul]
+
 /-- Left additivity of `vectorSphericalInner` for integrable arguments. -/
 theorem vectorSphericalInner_add_left {F₁ F₂ G : Vec3R → Vec3C}
     (h₁ : Integrable (fun u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ↦
@@ -402,6 +451,7 @@ theorem vectorSphericalInner_add_left {F₁ F₂ G : Vec3R → Vec3C}
     vectorSphericalInner (fun x ↦ F₁ x + F₂ x) G =
       vectorSphericalInner F₁ G + vectorSphericalInner F₂ G := by
   simp only [vectorSphericalInner_def, hermitianDot_add_left]; exact integral_add h₁ h₂
+
 /-- Right additivity of `vectorSphericalInner` for integrable arguments. -/
 theorem vectorSphericalInner_add_right {F G₁ G₂ : Vec3R → Vec3C}
     (h₁ : Integrable (fun u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ↦
@@ -411,6 +461,7 @@ theorem vectorSphericalInner_add_right {F G₁ G₂ : Vec3R → Vec3C}
     vectorSphericalInner F (fun x ↦ G₁ x + G₂ x) =
       vectorSphericalInner F G₁ + vectorSphericalInner F G₂ := by
   simp only [vectorSphericalInner_def, hermitianDot_add_right]; exact integral_add h₁ h₂
+
 /-- Colatitude-azimuth integral representation of `vectorSphericalInner`. -/
 theorem vectorSphericalInner_eq_polarIntegral {F G : Vec3R → Vec3C}
     (hFG : Integrable (fun u : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 ↦
@@ -421,16 +472,20 @@ theorem vectorSphericalInner_eq_polarIntegral {F G : Vec3R → Vec3C}
   simp_rw [coe_colatSpherePoint, ofLp_polarPoint3D, one_smul]
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev UnitSphere3 := sphere (0 : E3) 1
+
 private lemma normSqR_ofLp_unitSphere (u : UnitSphere3) : normSqR u.1.ofLp = 1 := by
   have hsq : normSqR u.1.ofLp = ‖u.1‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, normSqR_eq_sum_sq, Fin.sum_univ_three]
     simp [Real.norm_eq_abs, sq_abs]
   rw [hsq, mem_sphere_zero_iff_norm.mp u.2, one_pow]
+
 private lemma unitRadialNormal_ofLp_sphere (u : UnitSphere3) :
     unitRadialNormal u.1.ofLp = u.1.ofLp := by
   rw [unitRadialNormal_def, euclidNormR_def, normSqR_ofLp_unitSphere u, Real.sqrt_one, inv_one,
     one_smul]
+
 private lemma ofLp_ne_zero_of_mem_unitSphere (u : UnitSphere3) : u.1.ofLp ≠ 0 := fun h0 ↦ by
   have hn := normSqR_ofLp_unitSphere u; rw [h0, normSqR_zero] at hn; exact zero_ne_one hn
 
@@ -454,15 +509,18 @@ theorem integral_sphere_hermitianDot_eq_sq_mul_vectorSphericalInner
 
 private lemma continuous_unitSphere_ofLp : Continuous (fun u : UnitSphere3 ↦ u.1.ofLp) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).continuous.comp continuous_subtype_val
+
 private lemma integrable_unitSphere_of_continuous {f : UnitSphere3 → ℂ} (hf : Continuous f) :
     Integrable f volume.toSphere := by
   have : IsFiniteMeasure (volume : MeasureTheory.Measure E3).toSphere :=
     ⟨by rw [TauCeti.toSphere_volume_apply_univ]; exact ENNReal.ofReal_lt_top⟩
   exact hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
 private lemma continuous_hermitianDot_comp {X : Type*} [TopologicalSpace X] {A B : X → Vec3C}
     (hA : Continuous A) (hB : Continuous B) : Continuous (fun x ↦ hermitianDot (A x) (B x)) := by
   simp only [hermitianDot_def]; exact continuous_finsetSum _ fun i _ ↦
     (continuous_star.comp ((continuous_apply i).comp hA)).mul ((continuous_apply i).comp hB)
+
 private lemma integrable_star_solidHarmonicEval_mul (l l' : ℕ) (m m' : ℤ) :
     Integrable (fun u : UnitSphere3 ↦
       star (solidHarmonicEval l m u.1.ofLp) * solidHarmonicEval l' m' u.1.ofLp) volume.toSphere :=
@@ -470,6 +528,7 @@ private lemma integrable_star_solidHarmonicEval_mul (l l' : ℕ) (m m' : ℤ) :
     (continuous_star.comp ((contDiff_solidHarmonicEval l m).continuous.comp
       continuous_unitSphere_ofLp)).mul
       ((contDiff_solidHarmonicEval l' m').continuous.comp continuous_unitSphere_ofLp)
+
 private lemma integral_unitSphere_star_solidHarmonicEval_mul
     {l l' : ℕ} {m m' : ℤ} (hm : |m| ≤ (l : ℤ)) (hm' : |m'| ≤ (l' : ℤ)) :
     (∫ u : UnitSphere3, star (solidHarmonicEval l m u.1.ofLp) *
@@ -561,6 +620,7 @@ private lemma partialDerivC_star {f : Vec3R → ℂ} {x : Vec3R} (hf : Different
       (Complex.conjCLE.toContinuousLinearMap.comp (fderiv ℝ f x)) x :=
     Complex.conjCLE.hasFDerivAt.comp x hf.hasFDerivAt
   change fderiv ℝ (fun y ↦ Complex.conjCLE (f y)) x (stdBasisR i) = _; rw [hcomp.fderiv]; rfl
+
 private lemma div3DC_smul_field {φ : Vec3R → ℂ} {u : Vec3R → Vec3C} {x : Vec3R}
     (hφ : DifferentiableAt ℝ φ x) (hu : DifferentiableAt ℝ u x) :
     div3DC (fun y ↦ φ y • u y) x = grad3DC φ x ⬝ᵥ u x + φ x * div3DC u x := by
@@ -569,6 +629,7 @@ private lemma div3DC_smul_field {φ : Vec3R → ℂ} {u : Vec3R → Vec3C} {x : 
   have hui : DifferentiableAt ℝ (fun y ↦ u y i) x :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℂ) i).differentiableAt.comp x hu
   simpa only [Pi.smul_apply, smul_eq_mul, grad3DC_apply] using partialDerivC_smul_field hφ hui i
+
 private lemma contDiff_grad3DC_solidHarmonicEval (l : ℕ) (m : ℤ) :
     ContDiff ℝ ⊤ (grad3DC (solidHarmonicEval l m)) :=
   contDiff_pi.mpr fun i ↦ by
@@ -577,11 +638,13 @@ private lemma contDiff_grad3DC_solidHarmonicEval (l : ℕ) (m : ℤ) :
           (MvPolynomial.pderiv i (solidHarmonicPoly3D l m)) :=
       funext (partialDerivC_solidHarmonicEval l m i)
     rw [hfun]; exact contDiff_mvPolyEvalC _
+
 private lemma grad3DC_star_solidHarmonicEval (l : ℕ) (m : ℤ) :
     grad3DC (fun y ↦ star (solidHarmonicEval l m y)) =
       fun x i ↦ star (grad3DC (solidHarmonicEval l m) x i) :=
   funext fun x ↦ funext fun i ↦
     partialDerivC_star ((contDiff_solidHarmonicEval l m).differentiable (by simp) x) i
+
 private lemma integral_Ioo_zero_one_pow (n : ℕ) :
     (∫ s in Ioo (0 : ℝ) 1, s ^ n) = 1 / ((n : ℝ) + 1) := by
   rw [← MeasureTheory.integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
@@ -704,6 +767,7 @@ theorem vectorSphericalInner_vectorHarmonicV {l l' : ℕ} {m m' : ℤ}
     hermitianDot_cross_realToComplexVec_of_unit_of_ortho
       (normSqR_unitRadialNormal (ofLp_ne_zero_of_mem_unitSphere u))
       (dot_unitRadialNormal_vectorHarmonicU hM (ofLp_ne_zero_of_mem_unitSphere u)))
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle U_l^m, V_{l'}^{m'} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_vectorHarmonicU_vectorHarmonicV
     (l : ℕ) (m : ℤ) (l' : ℕ) (m' : ℤ) :
@@ -752,39 +816,46 @@ theorem vectorSphericalInner_vectorHarmonicV {l l' : ℕ} {m m' : ℤ}
   simp only [Fin.sum_univ_three, cross_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
     realToComplexVec_apply, cons_val_zero, cons_val_one, cons_val_two, head_cons, tail_cons,
     Complex.star_def, map_sub, map_mul, Complex.conj_ofReal]; ring
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle V_l^m, U_{l'}^{m'} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_vectorHarmonicV_vectorHarmonicU (l : ℕ) (m : ℤ) (l' : ℕ)
     (m' : ℤ) : vectorSphericalInner (vectorHarmonicV (sphericalAngularHarmonic l m))
       (vectorHarmonicU (sphericalAngularHarmonic l' m')) = 0 := by
   rw [← vectorSphericalInner_conj_symm, vectorSphericalInner_vectorHarmonicU_vectorHarmonicV,
     star_zero]
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle U_l^m, Y_{l'}^{m'}\hat{x} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_vectorHarmonicU_radialHarmonicVec (l : ℕ) (m : ℤ) (l' : ℕ)
     (m' : ℤ) : vectorSphericalInner (vectorHarmonicU (sphericalAngularHarmonic l m))
       (radialHarmonicVec (sphericalAngularHarmonic l' m')) = 0 := by
   simp [vectorSphericalInner_def, vectorHarmonicU_def, radialHarmonicVec_def,
     hermitianDot_smul_right, hermitianDot_realToComplexVec_right]
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle Y_l^m\hat{x}, U_{l'}^{m'} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_radialHarmonicVec_vectorHarmonicU (l : ℕ) (m : ℤ) (l' : ℕ)
     (m' : ℤ) : vectorSphericalInner (radialHarmonicVec (sphericalAngularHarmonic l m))
       (vectorHarmonicU (sphericalAngularHarmonic l' m')) = 0 := by
   rw [← vectorSphericalInner_conj_symm, vectorSphericalInner_vectorHarmonicU_radialHarmonicVec,
     star_zero]
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle V_l^m, Y_{l'}^{m'}\hat{x} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_vectorHarmonicV_radialHarmonicVec (l : ℕ) (m : ℤ) (l' : ℕ)
     (m' : ℤ) : vectorSphericalInner (vectorHarmonicV (sphericalAngularHarmonic l m))
       (radialHarmonicVec (sphericalAngularHarmonic l' m')) = 0 := by
   simp [vectorSphericalInner_def, radialHarmonicVec_def, hermitianDot_smul_right,
     hermitianDot_realToComplexVec_right]
+
 /-- Mutual $L^2(\mathbb{S}^2)$ orthogonality $\langle Y_l^m\hat{x}, V_{l'}^{m'} \rangle = 0$. -/
 @[simp] theorem vectorSphericalInner_radialHarmonicVec_vectorHarmonicV (l : ℕ) (m : ℤ) (l' : ℕ)
     (m' : ℤ) : vectorSphericalInner (radialHarmonicVec (sphericalAngularHarmonic l m))
       (vectorHarmonicV (sphericalAngularHarmonic l' m')) = 0 := by
   rw [← vectorSphericalInner_conj_symm, vectorSphericalInner_vectorHarmonicV_radialHarmonicVec,
     star_zero]
+
 /-- At degree $l = 0$, $U_0^m$ vanishes identically on $\mathbb{R}^3$. -/
 @[simp] theorem vectorHarmonicU_sphericalAngularHarmonic_zero (m : ℤ) (x : Vec3R) :
     vectorHarmonicU (sphericalAngularHarmonic 0 m) x = 0 := by simp [vectorHarmonicU_def]
+
 /-- Sharpness at $l = 0$: $\langle U_0^m, U_0^{m'} \rangle = 0$ vs radial norm $1$. -/
 @[simp] theorem vectorSphericalInner_vectorHarmonicU_zero (m m' : ℤ) :
     vectorSphericalInner (vectorHarmonicU (sphericalAngularHarmonic 0 m))

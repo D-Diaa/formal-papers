@@ -54,6 +54,7 @@ open MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal Finset
 
 private abbrev RawAtt (n : ℕ) : Type := ∀ i : {i : Fin n // 0 < (i : ℕ)}, Fin (i : ℕ)
+
 private abbrev rawTree (n : ℕ) : RawAtt n → SimpleGraph (Fin n) :=
   PaperLib.SimpleGraph.recursiveTreeOfParent
 

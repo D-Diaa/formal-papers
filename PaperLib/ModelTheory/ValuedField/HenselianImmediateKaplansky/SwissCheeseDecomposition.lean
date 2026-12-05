@@ -197,18 +197,23 @@ noncomputable def acvfStructure {K : Type*} [Field K] (O : ValuationSubring K) :
     ⟨fun f _ ↦ f.elim, fun r x ↦ match r with | .div => O.valuation (x 0) ≤ O.valuation (x 1)⟩
 
 private def acvfAxTotal : acvfLang.Sentence := ∀' ∀' (acvfDivF &0 &1 ⊔ acvfDivF &1 &0)
+
 private def acvfAxTrans : acvfLang.Sentence :=
   ∀' ∀' ∀' (acvfDivF &0 &1 ⟹ (acvfDivF &1 &2 ⟹ acvfDivF &0 &2))
+
 private def acvfAxMul : acvfLang.Sentence :=
   ∀' ∀' ∀' (acvfDivF &0 &1 ⟹
     acvfDivF (acvfRingTerm (&0 * &2 : Language.ring.Term (Empty ⊕ Fin 3)))
       (acvfRingTerm (&1 * &2 : Language.ring.Term (Empty ⊕ Fin 3))))
+
 private def acvfAxAdd : acvfLang.Sentence :=
   ∀' ∀' ∀' (acvfDivF &0 &2 ⟹ (acvfDivF &1 &2 ⟹
     acvfDivF (acvfRingTerm (&0 + &1 : Language.ring.Term (Empty ⊕ Fin 3))) &2))
+
 private def acvfAxZero : acvfLang.Sentence :=
   ∀' (acvfDivF &0 (acvfRingTerm (0 : Language.ring.Term (Empty ⊕ Fin 1))) ⇔
     (&0 =' acvfRingTerm (0 : Language.ring.Term (Empty ⊕ Fin 1))))
+
 private def acvfAxNontriv : acvfLang.Sentence :=
   ∃' ((∼(&0 =' acvfRingTerm (0 : Language.ring.Term (Empty ⊕ Fin 1)))) ⊓
     (∼(acvfDivF (acvfRingTerm (1 : Language.ring.Term (Empty ⊕ Fin 1))) &0)))

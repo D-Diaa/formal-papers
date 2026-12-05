@@ -149,6 +149,7 @@ def mono (c : SectionalCover p A₂ n) (h : A₁ ⊆ A₂) : SectionalCover p A�
 
 /-- The empty sectional cover of `∅` of size `0`. -/
 def empty (p : C(E, B)) : SectionalCover p ∅ 0 := ⟨Fin.elim0, empty_subset _, fun i ↦ i.elim0⟩
+
 /-- A subset `A ⊆ B` admits a sectional cover of size `0` if and only if `A = ∅`. -/
 theorem nonempty_zero_iff : Nonempty (SectionalCover p A 0) ↔ A = ∅ := by
   refine ⟨fun ⟨c⟩ ↦ ?_, fun h ↦ h ▸ ⟨empty p⟩⟩

@@ -56,20 +56,25 @@ namespace TopologicalGroup
 /-- A topological group $G$ is **compactly generated** if some compact subset generates $G$. -/
 def IsCompactlyGenerated (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   ∃ K : Set G, IsCompact K ∧ Subgroup.closure K = ⊤
+
 /-- Definitional characterization of `TopologicalGroup.IsCompactlyGenerated`. -/
 lemma isCompactlyGenerated_def (G : Type*) [Group G] [TopologicalSpace G] :
     IsCompactlyGenerated G = (∃ K : Set G, IsCompact K ∧ Subgroup.closure K = ⊤) := rfl
+
 /-- Unfolding equivalence for `TopologicalGroup.IsCompactlyGenerated`. -/
 @[simp, grind =]
 theorem isCompactlyGenerated_iff (G : Type*) [Group G] [TopologicalSpace G] :
     IsCompactlyGenerated G ↔ ∃ K : Set G, IsCompact K ∧ Subgroup.closure K = ⊤ := Iff.rfl
+
 /-- Every finitely generated group is compactly generated under any group topology. -/
 theorem isCompactlyGenerated_of_fg (G : Type*) [Group G] [TopologicalSpace G] [Group.FG G] :
     IsCompactlyGenerated G :=
   let ⟨S, hS_cl, hS_fin⟩ := Group.fg_iff.mp ‹Group.FG G›; ⟨S, hS_fin.isCompact, hS_cl⟩
+
 /-- Every compact topological group is compactly generated. -/
 theorem isCompactlyGenerated_of_compactSpace (G : Type*) [Group G] [TopologicalSpace G]
     [CompactSpace G] : IsCompactlyGenerated G := ⟨Set.univ, isCompact_univ, Subgroup.closure_univ⟩
+
 /-- Continuous surjective homomorphisms push forward `IsCompactlyGenerated`. -/
 theorem IsCompactlyGenerated.of_surjective {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] {f : G →* H} (hf_cont : Continuous f) (hf_surj : Surjective f)
@@ -77,6 +82,7 @@ theorem IsCompactlyGenerated.of_surjective {G H : Type*} [Group G] [TopologicalS
   let ⟨K, hK_comp, hK_cl⟩ := hG
   ⟨f '' K, hK_comp.image hf_cont, by
     rw [← MonoidHom.map_closure, hK_cl, Subgroup.map_top_of_surjective f hf_surj]⟩
+
 /-- In a discrete group, `IsCompactlyGenerated` is equivalent to `Group.FG`. -/
 theorem isCompactlyGenerated_iff_fg_of_discreteTopology (G : Type*) [Group G] [TopologicalSpace G]
     [DiscreteTopology G] : IsCompactlyGenerated G ↔ Group.FG G :=
@@ -89,21 +95,26 @@ open PaperLib.Group
 /-- A group $G$ is **finitely generated and virtually abelian** if it is FG and virtually
 commutative. -/
 def IsFGVirtuallyAbelian (G : Type*) [Group G] : Prop := Group.FG G ∧ Group.IsVirtuallyCommutative G
+
 /-- Definitional characterization of `Group.IsFGVirtuallyAbelian`. -/
 lemma isFGVirtuallyAbelian_def (G : Type*) [Group G] :
     IsFGVirtuallyAbelian G = (Group.FG G ∧ Group.IsVirtuallyCommutative G) := rfl
+
 /-- Unfolding equivalence for `Group.IsFGVirtuallyAbelian`. -/
 @[simp, grind =]
 theorem isFGVirtuallyAbelian_iff (G : Type*) [Group G] :
     IsFGVirtuallyAbelian G ↔ Group.FG G ∧ Group.IsVirtuallyCommutative G := Iff.rfl
+
 /-- A group $G$ is **finitely generated and virtually abelian of rank $k$** if it has a
 finite-index subgroup isomorphic to `Fin k → Multiplicative ℤ`. -/
 def IsFGVirtuallyAbelianOfRank (G : Type*) [Group G] (k : ℕ) : Prop :=
   ∃ A : Subgroup G, A.FiniteIndex ∧ Nonempty (A ≃* (Fin k → Multiplicative ℤ))
+
 /-- Definitional characterization of `Group.IsFGVirtuallyAbelianOfRank`. -/
 lemma isFGVirtuallyAbelianOfRank_def (G : Type*) [Group G] (k : ℕ) :
     IsFGVirtuallyAbelianOfRank G k =
       (∃ A : Subgroup G, A.FiniteIndex ∧ Nonempty (A ≃* (Fin k → Multiplicative ℤ))) := rfl
+
 /-- Unfolding equivalence for `Group.IsFGVirtuallyAbelianOfRank`. -/
 @[simp, grind =]
 theorem isFGVirtuallyAbelianOfRank_iff (G : Type*) [Group G] (k : ℕ) :
@@ -934,7 +945,9 @@ theorem zero_mem_abRank_set {G : Type*} [Group G] [TopologicalSpace G] [T2Space 
 section Counterexample
 
 private instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 private abbrev BaseAdd := ℤ × ℤ_[2] × ℤ_[2]
+
 private abbrev BaseMul := Multiplicative BaseAdd
 
 private noncomputable def shear0AddEquiv : BaseAdd ≃+ BaseAdd where
@@ -1038,6 +1051,7 @@ private instance : IsTopologicalGroup CounterG where
       (by rw [SemidirectProduct.inv_right, hx])).symm
 
 private instance : T2Space CounterG := counterHomeoSigma.symm.t2Space
+
 private instance : TotallyDisconnectedSpace CounterG :=
   counterHomeoSigma.symm.totallyDisconnectedSpace
 

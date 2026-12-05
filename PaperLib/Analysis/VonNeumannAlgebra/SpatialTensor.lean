@@ -52,55 +52,66 @@ noncomputable def spatialTensorStarSubalgebra (M₁ : VonNeumannAlgebra H₁)
     StarSubalgebra ℂ (HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂) :=
   StarAlgebra.adjoin ℂ
     {T | ∃ (a : H₁ →L[ℂ] H₁) (b : H₂ →L[ℂ] H₂), a ∈ M₁ ∧ b ∈ M₂ ∧ HilbertTensor.mapL a b = T}
+
 /-- Definitional unfolding of `VonNeumannAlgebra.spatialTensorStarSubalgebra`. -/
 theorem spatialTensorStarSubalgebra_def (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     spatialTensorStarSubalgebra M₁ M₂ = StarAlgebra.adjoin ℂ {T | ∃ (a : H₁ →L[ℂ] H₁)
       (b : H₂ →L[ℂ] H₂), a ∈ M₁ ∧ b ∈ M₂ ∧ HilbertTensor.mapL a b = T} := by rfl
+
 /-- Spatial von Neumann tensor product $M_1 \mathbin{\bar{\otimes}} M_2$. -/
 noncomputable def spatialTensor (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     VonNeumannAlgebra (HilbertTensor ℂ H₁ H₂) :=
   adjoin {T | ∃ (a : H₁ →L[ℂ] H₁) (b : H₂ →L[ℂ] H₂), a ∈ M₁ ∧ b ∈ M₂ ∧ HilbertTensor.mapL a b = T}
+
 /-- Definitional unfolding of `VonNeumannAlgebra.spatialTensor`. -/
 theorem spatialTensor_def (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     spatialTensor M₁ M₂ = adjoin {T | ∃ (a : H₁ →L[ℂ] H₁) (b : H₂ →L[ℂ] H₂),
       a ∈ M₁ ∧ b ∈ M₂ ∧ HilbertTensor.mapL a b = T} := by rfl
+
 /-- Elementary tensors `mapL a b` ($a ∈ M₁$, $b ∈ M₂$) lie in `spatialTensorStarSubalgebra`. -/
 theorem mapL_mem_spatialTensorStarSubalgebra {M₁ : VonNeumannAlgebra H₁}
     {M₂ : VonNeumannAlgebra H₂} {a : H₁ →L[ℂ] H₁} {b : H₂ →L[ℂ] H₂} (ha : a ∈ M₁) (hb : b ∈ M₂) :
     HilbertTensor.mapL a b ∈ spatialTensorStarSubalgebra M₁ M₂ :=
   StarAlgebra.subset_adjoin ℂ _ ⟨a, b, ha, hb, rfl⟩
+
 /-- Elementary tensors `mapL a b` ($a ∈ M₁$, $b ∈ M₂$) lie in `spatialTensor M₁ M₂`. -/
 theorem mapL_mem_spatialTensor {M₁ : VonNeumannAlgebra H₁} {M₂ : VonNeumannAlgebra H₂}
     {a : H₁ →L[ℂ] H₁} {b : H₂ →L[ℂ] H₂} (ha : a ∈ M₁) (hb : b ∈ M₂) :
     HilbertTensor.mapL a b ∈ spatialTensor M₁ M₂ := subset_adjoin _ ⟨a, b, ha, hb, rfl⟩
+
 /-- Left factor inclusion `a ↦ a ⊗̂ 1` maps `M₁` into `spatialTensorStarSubalgebra M₁ M₂`. -/
 theorem includeLeft_mem_spatialTensorStarSubalgebra {M₁ : VonNeumannAlgebra H₁}
     {M₂ : VonNeumannAlgebra H₂} {a : H₁ →L[ℂ] H₁} (ha : a ∈ M₁) :
     HilbertTensor.includeLeftStarAlgHom ℂ H₁ H₂ a ∈ spatialTensorStarSubalgebra M₁ M₂ := by
   rw [HilbertTensor.includeLeftStarAlgHom_apply]
   exact mapL_mem_spatialTensorStarSubalgebra ha M₂.one_mem
+
 /-- Right factor inclusion `b ↦ 1 ⊗̂ b` maps `M₂` into `spatialTensorStarSubalgebra M₁ M₂`. -/
 theorem includeRight_mem_spatialTensorStarSubalgebra {M₁ : VonNeumannAlgebra H₁}
     {M₂ : VonNeumannAlgebra H₂} {b : H₂ →L[ℂ] H₂} (hb : b ∈ M₂) :
     HilbertTensor.includeRightStarAlgHom ℂ H₁ H₂ b ∈ spatialTensorStarSubalgebra M₁ M₂ := by
   rw [HilbertTensor.includeRightStarAlgHom_apply]
   exact mapL_mem_spatialTensorStarSubalgebra M₁.one_mem hb
+
 /-- Left factor inclusion `a ↦ a ⊗̂ 1` maps `M₁` into `spatialTensor M₁ M₂`. -/
 theorem includeLeft_mem_spatialTensor {M₁ : VonNeumannAlgebra H₁} {M₂ : VonNeumannAlgebra H₂}
     {a : H₁ →L[ℂ] H₁} (ha : a ∈ M₁) :
     HilbertTensor.includeLeftStarAlgHom ℂ H₁ H₂ a ∈ spatialTensor M₁ M₂ := by
   rw [HilbertTensor.includeLeftStarAlgHom_apply]; exact mapL_mem_spatialTensor ha M₂.one_mem
+
 /-- Right factor inclusion `b ↦ 1 ⊗̂ b` maps `M₂` into `spatialTensor M₁ M₂`. -/
 theorem includeRight_mem_spatialTensor {M₁ : VonNeumannAlgebra H₁} {M₂ : VonNeumannAlgebra H₂}
     {b : H₂ →L[ℂ] H₂} (hb : b ∈ M₂) :
     HilbertTensor.includeRightStarAlgHom ℂ H₁ H₂ b ∈ spatialTensor M₁ M₂ := by
   rw [HilbertTensor.includeRightStarAlgHom_apply]; exact mapL_mem_spatialTensor M₁.one_mem hb
+
 private lemma mapL_eq_includeLeft_mul_includeRight (a : H₁ →L[ℂ] H₁) (b : H₂ →L[ℂ] H₂) :
     HilbertTensor.mapL a b = HilbertTensor.includeLeftStarAlgHom ℂ H₁ H₂ a *
       HilbertTensor.includeRightStarAlgHom ℂ H₁ H₂ b := by
   rw [HilbertTensor.includeLeftStarAlgHom_apply, HilbertTensor.includeRightStarAlgHom_apply,
     ← HilbertTensor.mapL_mul]
   change HilbertTensor.mapL a b = HilbertTensor.mapL (a * 1) (1 * b); rw [mul_one, one_mul]
+
 /-- `spatialTensorStarSubalgebra M₁ M₂` equals the $*$-subalgebra join of the factor images. -/
 theorem spatialTensorStarSubalgebra_eq_sup_map (M₁ : VonNeumannAlgebra H₁)
     (M₂ : VonNeumannAlgebra H₂) : spatialTensorStarSubalgebra M₁ M₂ =
@@ -113,17 +124,20 @@ theorem spatialTensorStarSubalgebra_eq_sup_map (M₁ : VonNeumannAlgebra H₁)
       (le_sup_right (a := M₁.toStarSubalgebra.map _) (StarSubalgebra.mem_map.mpr ⟨b, hb, rfl⟩))
   · rintro _ ⟨a, ha, rfl⟩; exact includeLeft_mem_spatialTensorStarSubalgebra ha
   · rintro _ ⟨b, hb, rfl⟩; exact includeRight_mem_spatialTensorStarSubalgebra hb
+
 /-- `adjoin` of `spatialTensorStarSubalgebra M₁ M₂` is `spatialTensor M₁ M₂`. -/
 @[simp] theorem adjoin_spatialTensorStarSubalgebra (M₁ : VonNeumannAlgebra H₁)
     (M₂ : VonNeumannAlgebra H₂) :
     adjoin (spatialTensorStarSubalgebra M₁ M₂ : Set _) = spatialTensor M₁ M₂ :=
   adjoin_starAlgebraAdjoin _
+
 /-- `spatialTensor M₁ M₂` equals `adjoin` of the $*$-subalgebra join of the factor embeddings. -/
 theorem spatialTensor_eq_adjoin_sup_map (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     spatialTensor M₁ M₂ = adjoin ((M₁.toStarSubalgebra.map
       (HilbertTensor.includeLeftStarAlgHom ℂ H₁ H₂) ⊔ M₂.toStarSubalgebra.map
         (HilbertTensor.includeRightStarAlgHom ℂ H₁ H₂) : StarSubalgebra ℂ _) : Set _) := by
   rw [← spatialTensorStarSubalgebra_eq_sup_map, adjoin_spatialTensorStarSubalgebra]
+
 /-- Lattice-join characterization of `spatialTensor M₁ M₂` from the factor embeddings. -/
 theorem spatialTensor_eq_sup_adjoin_image (M₁ : VonNeumannAlgebra H₁)
     (M₂ : VonNeumannAlgebra H₂) : spatialTensor M₁ M₂ =
@@ -135,12 +149,14 @@ theorem spatialTensor_eq_sup_adjoin_image (M₁ : VonNeumannAlgebra H₁)
       (le_sup_right (a := adjoin _) (subset_adjoin _ ⟨b, hb, rfl⟩))
   · rintro _ ⟨a, ha, rfl⟩; exact includeLeft_mem_spatialTensor ha
   · rintro _ ⟨b, hb, rfl⟩; exact includeRight_mem_spatialTensor hb
+
 /-- Double-commutant characterization of `spatialTensor M₁ M₂`. -/
 theorem coe_spatialTensor (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     (spatialTensor M₁ M₂ : Set (HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂)) =
       (spatialTensorStarSubalgebra M₁ M₂ : Set _).centralizer.centralizer := by
   rw [← adjoin_spatialTensorStarSubalgebra]; exact coe_adjoin_of_star_subset fun x hx ↦ by
     simpa only [SetLike.mem_coe, star_star] using star_mem (Set.mem_star.mp hx)
+
 /-- Membership in `(spatialTensor M₁ M₂).commutant` via commutation with all `mapL a b`. -/
 theorem mem_commutant_spatialTensor_iff {M₁ : VonNeumannAlgebra H₁} {M₂ : VonNeumannAlgebra H₂}
     {C : HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂} :
@@ -157,6 +173,7 @@ theorem mem_commutant_spatialTensor_iff {M₁ : VonNeumannAlgebra H₁} {M₂ : 
     Set.union_eq_left.mpr hstar, Set.mem_centralizer_iff]
   exact ⟨fun h a ha b hb ↦ h (HilbertTensor.mapL a b) ⟨a, b, ha, hb, rfl⟩,
     fun h _ ⟨a, b, ha, hb, hEq⟩ ↦ hEq ▸ h a ha b hb⟩
+
 /-- Weak-operator topology closure characterization of `spatialTensor M₁ M₂`. -/
 theorem image_ofCLM_spatialTensor (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
     ContinuousLinearMapWOT.ofCLM ''
@@ -164,6 +181,7 @@ theorem image_ofCLM_spatialTensor (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeu
       closure (ContinuousLinearMapWOT.ofCLM '' (spatialTensorStarSubalgebra M₁ M₂ :
         Set (HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂))) :=
   image_ofCLM_adjoin_eq_closure _
+
 /-- Strong-operator topology closure characterization of `spatialTensor M₁ M₂`. -/
 theorem image_toPointwiseConvergenceCLM_spatialTensor (M₁ : VonNeumannAlgebra H₁)
     (M₂ : VonNeumannAlgebra H₂) :
@@ -173,10 +191,12 @@ theorem image_toPointwiseConvergenceCLM_spatialTensor (M₁ : VonNeumannAlgebra 
         (HilbertTensor ℂ H₁ H₂) (HilbertTensor ℂ H₁ H₂) ''
         (spatialTensorStarSubalgebra M₁ M₂ : Set _)) :=
   image_toPointwiseConvergenceCLM_adjoin_eq_closure _
+
 /-- Monotonicity of `spatialTensor` in both arguments. -/
 theorem spatialTensor_mono {M₁ N₁ : VonNeumannAlgebra H₁} {M₂ N₂ : VonNeumannAlgebra H₂}
     (h₁ : M₁ ≤ N₁) (h₂ : M₂ ≤ N₂) : spatialTensor M₁ M₂ ≤ spatialTensor N₁ N₂ :=
   adjoin_le_iff.mpr fun _ ⟨_, _, ha, hb, hEq⟩ ↦ hEq ▸ mapL_mem_spatialTensor (h₁ ha) (h₂ hb)
+
 /-- The spatial tensor product of scalar von Neumann algebras is `⊥`. -/
 @[simp] theorem spatialTensor_bot_bot :
     spatialTensor (⊥ : VonNeumannAlgebra H₁) (⊥ : VonNeumannAlgebra H₂) = ⊥ := by
@@ -185,6 +205,7 @@ theorem spatialTensor_mono {M₁ N₁ : VonNeumannAlgebra H₁} {M₂ N₂ : Von
   rw [SetLike.mem_coe, mem_bot]; refine ⟨c₂ * c₁, ?_⟩
   simp only [Algebra.algebraMap_eq_smul_one, HilbertTensor.mapL_smul_left,
     HilbertTensor.mapL_smul_right, HilbertTensor.mapL_one_one, smul_smul]
+
 /-- Braiding symmetry: conjugating `spatialTensor M₁ M₂` by `commIsometry` gives
 `spatialTensor M₂ M₁`. -/
 theorem mapLinearIsometryEquiv_commIsometry_spatialTensor (M₁ : VonNeumannAlgebra H₁)
@@ -198,6 +219,7 @@ theorem mapLinearIsometryEquiv_commIsometry_spatialTensor (M₁ : VonNeumannAlge
   congr 1; ext T; simp only [Set.mem_image, Set.mem_ofPred_eq]
   exact ⟨fun ⟨_, ⟨a, b, ha, hb, rfl⟩, hT⟩ ↦ ⟨b, a, hb, ha, (hconj a b).symm.trans hT⟩,
     fun ⟨b, a, hb, ha, hT⟩ ↦ ⟨HilbertTensor.mapL a b, ⟨a, b, ha, hb, rfl⟩, (hconj a b).trans hT⟩⟩
+
 /-- Spatial unitary functoriality under `HilbertTensor.congrIsometry U V`. -/
 theorem mapLinearIsometryEquiv_congrIsometry_spatialTensor (U : H₁ ≃ₗᵢ[ℂ] K₁) (V : H₂ ≃ₗᵢ[ℂ] K₂)
     (M₁ : VonNeumannAlgebra H₁) (M₂ : VonNeumannAlgebra H₂) :
@@ -226,27 +248,34 @@ variable {ι H₂ : Type*} [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂
 /-- Rank-one matrix unit $e_{k, i}(v) = \langle \psi_i, v \rangle \psi_k$ of a `HilbertBasis`. -/
 noncomputable def basisShift (ψ : HilbertBasis ι ℂ H₂) (k i : ι) : H₂ →L[ℂ] H₂ :=
   InnerProductSpace.rankOne ℂ (ψ k) (ψ i)
+
 /-- Definitional unfolding of `VonNeumannAlgebra.basisShift`. -/
 theorem basisShift_def (ψ : HilbertBasis ι ℂ H₂) (k i : ι) :
     basisShift ψ k i = InnerProductSpace.rankOne ℂ (ψ k) (ψ i) := by rfl
+
 /-- Pointwise evaluation of `basisShift ψ k i`. -/
 @[simp, grind =] theorem basisShift_apply (ψ : HilbertBasis ι ℂ H₂) (k i : ι) (v : H₂) :
     basisShift ψ k i v = ⟪ψ i, v⟫_ℂ • ψ k := InnerProductSpace.rankOne_apply (ψ k) (ψ i) v
+
 /-- `basisShift ψ k i` sends `ψ i` to `ψ k`. -/
 theorem basisShift_apply_self (ψ : HilbertBasis ι ℂ H₂) (k i : ι) :
     basisShift ψ k i (ψ i) = ψ k := by
   rw [basisShift_apply, inner_self_eq_norm_sq_to_K, ψ.orthonormal.1 i]; simp
+
 /-- `basisShift ψ k i` annihilates `ψ j` whenever `i ≠ j`. -/
 theorem basisShift_apply_of_ne (ψ : HilbertBasis ι ℂ H₂) {k i j : ι} (hij : i ≠ j) :
     basisShift ψ k i (ψ j) = 0 := by rw [basisShift_apply, ψ.orthonormal.2 hij, zero_smul]
+
 /-- Matrix-unit composition on matching inner indices: $e_{a, b} e_{b, d} = e_{a, d}$. -/
 @[simp] theorem basisShift_mul_basisShift_same (ψ : HilbertBasis ι ℂ H₂) (a b d : ι) :
     basisShift ψ a b * basisShift ψ b d = basisShift ψ a d := by
   ext v; simp [mul_apply_eq_comp, inner_self_eq_norm_sq_to_K, ψ.orthonormal.1 b]
+
 /-- Matrix-unit composition on distinct inner indices vanishes. -/
 theorem basisShift_mul_basisShift_of_ne (ψ : HilbertBasis ι ℂ H₂) {a b c d : ι} (hbc : b ≠ c) :
     basisShift ψ a b * basisShift ψ c d = 0 := by
   ext v; simp [mul_apply_eq_comp, ψ.orthonormal.2 hbc]
+
 /-- Full matrix-unit multiplication table $e_{a, b} e_{c, d} = \delta_{b, c} e_{a, d}$. -/
 theorem basisShift_mul_basisShift [DecidableEq ι] (ψ : HilbertBasis ι ℂ H₂) (a b c d : ι) :
     basisShift ψ a b * basisShift ψ c d = if b = c then basisShift ψ a d else 0 := by
@@ -258,15 +287,18 @@ variable [CompleteSpace H₂]
     star (basisShift ψ k i) = basisShift ψ i k := by
   rw [basisShift_def, basisShift_def, ContinuousLinearMap.star_eq_adjoint,
     InnerProductSpace.adjoint_rankOne]
+
 /-- Every matrix unit `basisShift ψ k i` is a partial isometry. -/
 theorem isPartialIsometry_basisShift (ψ : HilbertBasis ι ℂ H₂) (k i : ι) :
     IsPartialIsometry (basisShift ψ k i) := by
   rw [TauCeti.isPartialIsometry_iff, star_basisShift, basisShift_mul_basisShift_same,
     basisShift_mul_basisShift_same]
+
 /-- Every diagonal matrix unit `basisShift ψ k k` is a $*$-projection. -/
 theorem isStarProjection_basisShift_self (ψ : HilbertBasis ι ℂ H₂) (k : ι) :
     IsStarProjection (basisShift ψ k k) :=
   ⟨basisShift_mul_basisShift_same ψ k k k, star_basisShift ψ k k⟩
+
 /-- The rank-one matrix units of any `HilbertBasis` generate $\mathcal{B}(H_2) = \top$. -/
 theorem adjoin_basisShift (ψ : HilbertBasis ι ℂ H₂) :
     adjoin {W | ∃ k i : ι, basisShift ψ k i = W} = ⊤ := by
@@ -295,6 +327,7 @@ private lemma subsingleton_hilbertTensor_right (H₁ H₂ : Type*)
       HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂) = 0 :=
     HilbertTensor.hom_ext fun _ y ↦ by rw [Subsingleton.elim y 0]; simp
   exact ⟨fun w₁ w₂ ↦ (DFunLike.congr_fun hId w₁).trans (DFunLike.congr_fun hId w₂).symm⟩
+
 private lemma isFactor_mapLinearIsometryEquiv {A B : Type*}
     [NormedAddCommGroup A] [InnerProductSpace ℂ A] [CompleteSpace A]
     [NormedAddCommGroup B] [InnerProductSpace ℂ B] [CompleteSpace B]
@@ -316,11 +349,13 @@ private lemma isFactor_mapLinearIsometryEquiv {A B : Type*}
   rw [V.conjStarAlgEquiv.apply_symm_apply, Algebra.algebraMap_eq_smul_one, map_smul, map_one,
     ← Algebra.algebraMap_eq_smul_one] at hz'
   rw [mem_bot]; exact ⟨z, hz'⟩
+
 private lemma exists_unit_inner_eq_one {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [Nontrivial E] : ∃ u₀ : E, ⟪u₀, u₀⟫_ℂ = 1 := by
   obtain ⟨w, hw⟩ := exists_ne (0 : E); let u₀ : E := ((‖w‖⁻¹ : ℝ) : ℂ) • w
   have hn : ‖u₀‖ = 1 := by simp [u₀, norm_smul, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hw)]
   exact ⟨u₀, by rw [inner_self_eq_norm_sq_to_K, hn]; simp⟩
+
 private lemma includeLeft_injective {H₁ H₂ : Type*}
     [NormedAddCommGroup H₁] [InnerProductSpace ℂ H₁] [CompleteSpace H₁]
     [NormedAddCommGroup H₂] [InnerProductSpace ℂ H₂] [Nontrivial H₂] :
@@ -338,6 +373,7 @@ private lemma rightSlice_mul_mapL (u v : H₂) (A₁ A₂ : H₁ →L[ℂ] H₁)
     HilbertTensor.rightSlice u v (HilbertTensor.mapL A₁ B₁ * T * HilbertTensor.mapL A₂ B₂) =
       A₁ * HilbertTensor.rightSlice (B₁.adjoint u) (B₂ v) T * A₂ :=
   HilbertTensor.rightSlice_mapL_comp_comp_mapL u v A₁ A₂ B₁ B₂ T
+
 /-- Commutant theorem for $M_0 \mathbin{\bar{\otimes}} \mathcal{B}(H_2)$. -/
 theorem coe_commutant_spatialTensor_top_right (M₀ : VonNeumannAlgebra H₁) :
     ((spatialTensor M₀ (⊤ : VonNeumannAlgebra H₂)).commutant :
@@ -381,6 +417,7 @@ theorem coe_commutant_spatialTensor_top_right (M₀ : VonNeumannAlgebra H₁) :
       HilbertTensor.mapL c₀ 1 * HilbertTensor.mapL a b
     rw [← HilbertTensor.mapL_mul, ← HilbertTensor.mapL_mul, mul_one, one_mul,
       mem_commutant_iff.mp hc₀ a ha]
+
 /-- Unique left-factor witness for `(spatialTensor M₀ ⊤).commutant` under `[Nontrivial H₂]`. -/
 theorem existsUnique_mem_commutant_spatialTensor_top_right [Nontrivial H₂]
     (M₀ : VonNeumannAlgebra H₁) {C : HilbertTensor ℂ H₁ H₂ →L[ℂ] HilbertTensor ℂ H₁ H₂}
@@ -389,6 +426,7 @@ theorem existsUnique_mem_commutant_spatialTensor_top_right [Nontrivial H₂]
   have hmem : C ∈ ((spatialTensor M₀ (⊤ : VonNeumannAlgebra H₂)).commutant : Set _) := hC
   rw [coe_commutant_spatialTensor_top_right] at hmem; obtain ⟨c₀, hc₀, rfl⟩ := hmem
   exact ⟨c₀, ⟨hc₀, rfl⟩, fun _ ⟨_, hc₁⟩ ↦ includeLeft_injective hc₁⟩
+
 /-- The spatial tensor product of two full operator algebras is `⊤`. -/
 @[simp] theorem spatialTensor_top_top :
     spatialTensor (⊤ : VonNeumannAlgebra H₁) (⊤ : VonNeumannAlgebra H₂) = ⊤ := by
@@ -398,11 +436,13 @@ theorem existsUnique_mem_commutant_spatialTensor_top_right [Nontrivial H₂]
   rw [coe_commutant_spatialTensor_top_right, commutant_top] at hmem
   obtain ⟨c₀, hc₀, rfl⟩ := hmem; obtain ⟨z, rfl⟩ := mem_bot.mp hc₀
   rw [mem_bot]; exact ⟨z, ((HilbertTensor.includeLeftStarAlgHom ℂ H₁ H₂).commutes z).symm⟩
+
 /-- Factoriality is invariant under spatial unitary equivalence. -/
 theorem isFactor_mapLinearIsometryEquiv_iff (U : H₁ ≃ₗᵢ[ℂ] H₂)
     (M : VonNeumannAlgebra H₁) : (M.mapLinearIsometryEquiv U).IsFactor ↔ M.IsFactor :=
   ⟨fun h ↦ by rw [← mapLinearIsometryEquiv_symm_apply U M]; exact
     isFactor_mapLinearIsometryEquiv U.symm h, isFactor_mapLinearIsometryEquiv U⟩
+
 /-- Right tensoring with $\mathcal{B}(H_2) = \top$ (`[Nontrivial H₂]`) preserves factoriality. -/
 theorem isFactor_spatialTensor_top_right_iff [Nontrivial H₂] (M₀ : VonNeumannAlgebra H₁) :
     (spatialTensor M₀ (⊤ : VonNeumannAlgebra H₂)).IsFactor ↔ M₀.IsFactor := by
@@ -435,6 +475,7 @@ theorem isFactor_spatialTensor_top_right_iff [Nontrivial H₂] (M₀ : VonNeuman
     rw [coe_commutant_spatialTensor_top_right] at hC_comm; obtain ⟨c₀, _, rfl⟩ := hC_comm
     obtain ⟨z, rfl⟩ := mem_bot.mp (h ▸ (hcent c₀).mp hC)
     rw [mem_bot]; exact ⟨z, (φ.commutes z).symm⟩
+
 /-- Left tensoring with $\mathcal{B}(H_1) = \top$ (`[Nontrivial H₁]`) preserves factoriality. -/
 theorem isFactor_spatialTensor_top_left_iff [Nontrivial H₁] (M₂ : VonNeumannAlgebra H₂) :
     (spatialTensor (⊤ : VonNeumannAlgebra H₁) M₂).IsFactor ↔ M₂.IsFactor := by
@@ -458,6 +499,7 @@ private noncomputable def tmulSummand {E H_I : Type*}
   norm_map' y := by
     change ‖HilbertTensor.tmul ℂ y (ψ j)‖ = ‖y‖
     rw [HilbertTensor.norm_tmul, ψ.orthonormal.1 j, mul_one]
+
 private lemma isHilbertSum_tmulSummand {E H_I : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     [NormedAddCommGroup H_I] [InnerProductSpace ℂ H_I] (ψ : HilbertBasis ℕ ℂ H_I) :
@@ -500,6 +542,7 @@ private noncomputable def colSummand (h : IsColumnPartition M e₀ proj iso) (j 
         _ = ⟪y.1, y.1⟫_ℂ := by rw [hinit]
     simp only [inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap, ← Complex.ofReal_pow,
       Complex.ofReal_re] at hre; exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg y.1)).mp hre
+
 private lemma isHilbertSum_colSummand (h : IsColumnPartition M e₀ proj iso) :
     IsHilbertSum ℂ (fun _ : ℕ ↦ cornerSubspace e₀.1) (colSummand h) := by
   refine IsHilbertSum.mk (fun i j hij y z ↦ ?_) (fun x _ ↦ ?_)
@@ -516,11 +559,13 @@ private lemma isHilbertSum_colSummand (h : IsColumnPartition M e₀ proj iso) :
     exact ⟨⟨(star (iso j) : H →L[ℂ] H) x,
         mem_cornerSubspace_iff.mpr (DFunLike.congr_fun (congrArg Subtype.val he0_star) x)⟩,
       DFunLike.congr_fun (congrArg Subtype.val (h.iso_mul_star_self j)) x⟩
+
 /-- Canonical unitary equivalence $H \simeq_{\ell^2} p_0 H \mathbin{\widehat{\otimes}} H_I$. -/
 noncomputable def IsColumnPartition.hilbertTensorEquiv (h : IsColumnPartition M e₀ proj iso)
     (ψ : HilbertBasis ℕ ℂ H_I) : H ≃ₗᵢ[ℂ] HilbertTensor ℂ (cornerSubspace e₀.1) H_I :=
   (isHilbertSum_colSummand h).linearIsometryEquiv.trans
     (isHilbertSum_tmulSummand (E := cornerSubspace e₀.1) ψ).linearIsometryEquiv.symm
+
 /-- `hilbertTensorEquiv` maps `(iso j) y` to `tmul ℂ y (ψ j)`. -/
 @[simp] theorem IsColumnPartition.hilbertTensorEquiv_iso_coe (h : IsColumnPartition M e₀ proj iso)
     (ψ : HilbertBasis ℕ ℂ H_I) (y : cornerSubspace e₀.1) (j : ℕ) :
@@ -532,6 +577,7 @@ noncomputable def IsColumnPartition.hilbertTensorEquiv (h : IsColumnPartition M 
     rw [LinearIsometryEquiv.symm_apply_apply, S₁.linearIsometryEquiv_symm_apply_single]; rfl
   change S₂.linearIsometryEquiv.symm (S₁.linearIsometryEquiv ((iso j : H →L[ℂ] H) y.1)) = _
   rw [h1, S₂.linearIsometryEquiv_symm_apply_single]; rfl
+
 /-- `(hilbertTensorEquiv).symm` maps `tmul ℂ y (ψ j)` to `(iso j) y`. -/
 @[simp, grind =] theorem IsColumnPartition.hilbertTensorEquiv_symm_tmul
     (h : IsColumnPartition M e₀ proj iso) (ψ : HilbertBasis ℕ ℂ H_I)
@@ -539,6 +585,7 @@ noncomputable def IsColumnPartition.hilbertTensorEquiv (h : IsColumnPartition M 
     (h.hilbertTensorEquiv ψ).symm (HilbertTensor.tmul ℂ y (ψ j)) = (iso j : H →L[ℂ] H) y.1 :=
   (h.hilbertTensorEquiv ψ).injective
     (by rw [LinearIsometryEquiv.apply_symm_apply, h.hilbertTensorEquiv_iso_coe])
+
 /-- Conjugating `(iso k) * liftCornerOp e₀.1 a * star (iso i)` yields elementary matrix units. -/
 theorem IsColumnPartition.conj_hilbertTensorEquiv_liftCornerOp
     (h : IsColumnPartition M e₀ proj iso) (ψ : HilbertBasis ℕ ℂ H_I)
@@ -581,6 +628,7 @@ theorem IsColumnPartition.conj_hilbertTensorEquiv_liftCornerOp
         change (iso k : H →L[ℂ] H) (liftCornerOp e₀.1 a
           (star (iso i : H →L[ℂ] H) ((iso j : H →L[ℂ] H) y.1))) = 0; rw [h0, map_zero, map_zero]
       rw [hW, map_zero, basisShift_apply_of_ne ψ hij, HilbertTensor.tmul_zero]
+
 /-- Right slice of `(h.hilbertTensorEquiv ψ).conjStarAlgEquiv T` at `(ψ k, ψ i)`. -/
 theorem IsColumnPartition.rightSlice_conj_hilbertTensorEquiv (h : IsColumnPartition M e₀ proj iso)
     (ψ : HilbertBasis ℕ ℂ H_I) (T : H →L[ℂ] H) (k i : ℕ) :
@@ -616,6 +664,7 @@ private lemma mapL_basisShift_comp_comp {E : Type*} [NormedAddCommGroup E] [Inne
     h2, inner_smul_left, inner_smul_right, ← HilbertTensor.inner_rightSlice_apply,
     HilbertTensor.mapL_tmul, basisShift_apply, HilbertTensor.inner_tmul, inner_smul_right,
     inner_conj_symm u (ψ k)]; ring
+
 private lemma tendsto_sum_mapL_rightSlice_basisShift {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (ψ : HilbertBasis ℕ ℂ H_I)
     (S : HilbertTensor ℂ E H_I →L[ℂ] HilbertTensor ℂ E H_I) (w : HilbertTensor ℂ E H_I) :
@@ -692,6 +741,7 @@ private lemma tendsto_sum_mapL_rightSlice_basisShift {E : Type*} [NormedAddCommG
   · simpa [add_zero] using (tendsto_iff_norm_sub_tendsto_zero.mp
         ((S.continuous.tendsto w).comp (hQ_tendsto w))).add
       (tendsto_iff_norm_sub_tendsto_zero.mp (hQ_tendsto (S w)))
+
 private lemma mem_vonNeumannAlgebra_of_tendsto {K : Type*} [NormedAddCommGroup K]
     [InnerProductSpace ℂ K] [CompleteSpace K] {N : VonNeumannAlgebra K}
     {S : ℕ → (K →L[ℂ] K)} {T : K →L[ℂ] K}
@@ -702,6 +752,7 @@ private lemma mem_vonNeumannAlgebra_of_tendsto {K : Type*} [NormedAddCommGroup K
     ((B.continuous.tendsto (T w)).comp (hlim w)).congr fun n ↦
       DFunLike.congr_fun (mem_commutant_iff.mp hB (S n) (hS n)).symm w
   exact tendsto_nhds_unique h1 (hlim (B w))
+
 /-- Strong-operator matrix-unit approximation of `(h.hilbertTensorEquiv ψ).conjStarAlgEquiv T`. -/
 theorem IsColumnPartition.tendsto_sum_mapL_compressOp_basisShift {M : VonNeumannAlgebra H}
     {e₀ : M} {proj iso : ℕ → M} (h : IsColumnPartition M e₀ proj iso) (ψ : HilbertBasis ℕ ℂ H_I)
@@ -712,6 +763,7 @@ theorem IsColumnPartition.tendsto_sum_mapL_compressOp_basisShift {M : VonNeumann
       atTop (𝓝 (((h.hilbertTensorEquiv ψ).conjStarAlgEquiv T) w)) := by
   simpa only [← h.rightSlice_conj_hilbertTensorEquiv ψ T] using
     tendsto_sum_mapL_rightSlice_basisShift ψ ((h.hilbertTensorEquiv ψ).conjStarAlgEquiv T) w
+
 /-- **Column-partition spatial tensor decomposition (under standard Lean axioms).** -/
 theorem IsColumnPartition.mapLinearIsometryEquiv_hilbertTensorEquiv {M : VonNeumannAlgebra H}
     {e₀ : M} {proj iso : ℕ → M} (h : IsColumnPartition M e₀ proj iso) (ψ : HilbertBasis ℕ ℂ H_I) :
@@ -733,6 +785,7 @@ theorem IsColumnPartition.mapLinearIsometryEquiv_hilbertTensorEquiv {M : VonNeum
       ← SetLike.mem_coe, coe_mapLinearIsometryEquiv]
     refine ⟨_, mul_mem (mul_mem (iso k).2 ?_) (star_mem (iso i).2), rfl⟩
     rw [liftCornerOp_smul]; exact SMulMemClass.smul_mem _ (mem_cornerVonNeumannAlgebra_iff.mp ha)
+
 /-- Braided column-partition spatial tensor decomposition. -/
 theorem IsColumnPartition.mapLinearIsometryEquiv_hilbertTensorEquiv_comm
     {M : VonNeumannAlgebra H} {e₀ : M} {proj iso : ℕ → M}
@@ -752,11 +805,13 @@ theorem not_isFactor_spatialTensor_diagVonNeumannAlgebra_top :
     ¬ (spatialTensor diagVonNeumannAlgebra
         (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2)))).IsFactor := by
   rw [isFactor_spatialTensor_top_right_iff]; exact not_isFactor_diagVonNeumannAlgebra
+
 /-- Factor witness: `spatialTensor ⊤ ⊤` on `EuclideanSpace ℂ (Fin 2)` is a factor. -/
 theorem isFactor_spatialTensor_top_top_euclideanSpace_fin_two :
     (spatialTensor (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2)))
       (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2)))).IsFactor := by
   rw [spatialTensor_top_top]; exact isFactor_top
+
 /-- Sharpness of `[Nontrivial H₂]` in `isFactor_spatialTensor_top_right_iff` on `Fin 0`. -/
 theorem isFactor_spatialTensor_diagVonNeumannAlgebra_euclideanSpace_fin_zero :
     (spatialTensor diagVonNeumannAlgebra
@@ -764,6 +819,7 @@ theorem isFactor_spatialTensor_diagVonNeumannAlgebra_euclideanSpace_fin_zero :
   have := subsingleton_hilbertTensor_right (EuclideanSpace ℂ (Fin 2)) (EuclideanSpace ℂ (Fin 0))
   rw [isFactor_iff]; refine le_antisymm (fun _ _ ↦ ?_) bot_le
   rw [mem_bot]; exact ⟨0, Subsingleton.elim _ _⟩
+
 /-- Combined non-vacuity and sharpness summary on `ℂ²`, `ℂ⁰`, and `ℓ²(ℕ)`. -/
 theorem spatialTensor_factor_sharpness :
     ¬ (spatialTensor diagVonNeumannAlgebra

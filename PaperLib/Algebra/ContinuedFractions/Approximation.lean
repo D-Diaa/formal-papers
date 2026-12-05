@@ -94,6 +94,7 @@ theorem zero_le_contsAux_b (c : _root_.ContFract K) (n : ℕ) :
       have hb := c.property n gp.b (GenContFract.partDen_eq_s_b hs)
       have h0 := ih n (by omega); have h1 := ih (n + 1) (by omega)
       rw [GenContFract.contsAux_recurrence hs rfl rfl, ha]; dsimp only; positivity
+
 /-- Every denominator continuant `Bₙ` of `c : ContFract K` is strictly positive. -/
 theorem dens_pos (c : _root_.ContFract K) (n : ℕ) : 0 < (c : GenContFract K).dens n := by
   induction n with
@@ -108,9 +109,11 @@ theorem dens_pos (c : _root_.ContFract K) (n : ℕ) : 0 < (c : GenContFract K).d
         GenContFract.contsAux_recurrence hs rfl rfl, ha]
       rw [GenContFract.den_eq_conts_b, GenContFract.nth_cont_eq_succ_nth_contAux] at ih
       dsimp only; positivity
+
 /-- Every denominator continuant `Bₙ` of `c : ContFract K` is nonzero. -/
 theorem dens_ne_zero (c : _root_.ContFract K) (n : ℕ) : (c : GenContFract K).dens n ≠ 0 :=
   (dens_pos c n).ne'
+
 /-- If a regular continued fraction `c` has not terminated at index `n`, its one-step convergent
 difference satisfies `Cₙ₊₁ - Cₙ = (-1) ^ n / (Bₙ Bₙ₊₁)`. -/
 theorem convs_succ_sub_convs {c : _root_.ContFract K} {n : ℕ}
@@ -122,6 +125,7 @@ theorem convs_succ_sub_convs {c : _root_.ContFract K} {n : ℕ}
   rw [GenContFract.conv_eq_num_div_den, GenContFract.conv_eq_num_div_den,
     div_sub_div _ _ hB₁ hB₀, div_eq_div_iff (mul_ne_zero hB₁ hB₀) (mul_ne_zero hB₀ hB₁)]
   linear_combination -hdet * (c : GenContFract K).dens n * (c : GenContFract K).dens (n + 1)
+
 /-- If a regular continued fraction `c` has `(n + 1)`-st partial denominator `b`, its two-step
 convergent difference satisfies `Cₙ₊₂ - Cₙ = (-1) ^ n * b / (Bₙ Bₙ₊₂)`. -/
 theorem convs_add_two_sub_convs {c : _root_.ContFract K} {n : ℕ} {b : K}
@@ -143,6 +147,7 @@ theorem convs_add_two_sub_convs {c : _root_.ContFract K} {n : ℕ} {b : K}
   linear_combination -gp.b * hdet *
     (c : GenContFract K).dens n * (gp.b * (c : GenContFract K).dens (n + 1) +
       (c : GenContFract K).dens n)
+
 private lemma convs_even_lt_even_succ_of_not_terminated {c : _root_.ContFract K} {k : ℕ}
     (hk : ¬(c : GenContFract K).TerminatedAt (2 * k)) :
     (c : GenContFract K).convs (2 * k) < (c : GenContFract K).convs (2 * k + 2) := by
@@ -154,6 +159,7 @@ private lemma convs_even_lt_even_succ_of_not_terminated {c : _root_.ContFract K}
   · have hstep := convs_add_two_sub_convs hb; rw [pow_mul, neg_one_sq, one_pow, one_mul] at hstep
     linarith [div_pos (c.property (2 * k + 1) b hb)
       (mul_pos (dens_pos c (2 * k)) (dens_pos c (2 * k + 2)))]
+
 /-- `C₂ₖ < C₂ₖ₊₂` holds iff `c : ContFract K` has not terminated at `2 * k`. -/
 @[simp]
 theorem convs_even_lt_even_succ_iff (c : _root_.ContFract K) (k : ℕ) :
@@ -162,6 +168,7 @@ theorem convs_even_lt_even_succ_iff (c : _root_.ContFract K) (k : ℕ) :
   ⟨fun h ht ↦ lt_irrefl _
     (GenContFract.convs_stable_of_terminated (by omega : 2 * k ≤ 2 * k + 2) ht ▸ h),
     convs_even_lt_even_succ_of_not_terminated⟩
+
 /-- The even-indexed convergent subsequence `k ↦ C₂ₖ` of `c : ContFract K` is monotone. -/
 theorem monotone_convs_even (c : _root_.ContFract K) :
     Monotone fun k ↦ (c : GenContFract K).convs (2 * k) :=
@@ -169,6 +176,7 @@ theorem monotone_convs_even (c : _root_.ContFract K) :
     by_cases ht : (c : GenContFract K).TerminatedAt (2 * k)
     · exact (GenContFract.convs_stable_of_terminated (by omega : 2 * k ≤ 2 * (k + 1)) ht).ge
     · simpa only [Nat.mul_add, Nat.mul_one] using (convs_even_lt_even_succ_of_not_terminated ht).le
+
 private lemma convs_odd_succ_lt_odd_of_not_terminated {c : _root_.ContFract K} {k : ℕ}
     (hk : ¬(c : GenContFract K).TerminatedAt (2 * k + 1)) :
     (c : GenContFract K).convs (2 * k + 3) < (c : GenContFract K).convs (2 * k + 1) := by
@@ -182,6 +190,7 @@ private lemma convs_odd_succ_lt_odd_of_not_terminated {c : _root_.ContFract K} {
   · have hstep := convs_add_two_sub_convs hb; rw [hpow, neg_one_mul, neg_div] at hstep
     linarith [div_pos (c.property ((2 * k + 1) + 1) b hb)
       (mul_pos (dens_pos c (2 * k + 1)) (dens_pos c (2 * k + 3)))]
+
 /-- `C₂ₖ₊₃ < C₂ₖ₊₁` holds iff `c : ContFract K` has not terminated at `2 * k + 1`. -/
 @[simp]
 theorem convs_odd_succ_lt_odd_iff (c : _root_.ContFract K) (k : ℕ) :
@@ -190,6 +199,7 @@ theorem convs_odd_succ_lt_odd_iff (c : _root_.ContFract K) (k : ℕ) :
   ⟨fun h ht ↦ lt_irrefl _
     (GenContFract.convs_stable_of_terminated (by omega : 2 * k + 1 ≤ 2 * k + 3) ht ▸ h),
     convs_odd_succ_lt_odd_of_not_terminated⟩
+
 /-- The odd-indexed convergent subsequence `k ↦ C₂ₖ₊₁` of `c : ContFract K` is antitone. -/
 theorem antitone_convs_odd (c : _root_.ContFract K) :
     Antitone fun k ↦ (c : GenContFract K).convs (2 * k + 1) :=
@@ -198,21 +208,25 @@ theorem antitone_convs_odd (c : _root_.ContFract K) :
     · exact (GenContFract.convs_stable_of_terminated (by omega : 2 * k + 1 ≤ 2 * (k + 1) + 1) ht).le
     · simpa only [Nat.mul_add, Nat.mul_one, Nat.add_assoc] using
         (convs_odd_succ_lt_odd_of_not_terminated ht).le
+
 private lemma convs_even_lt_succ_of_not_terminated {c : _root_.ContFract K} {n : ℕ}
     (hn : ¬(c : GenContFract K).TerminatedAt (2 * n)) :
     (c : GenContFract K).convs (2 * n) < (c : GenContFract K).convs (2 * n + 1) := by
   have hstep := convs_succ_sub_convs hn; rw [pow_mul, neg_one_sq, one_pow] at hstep
   linarith [div_pos one_pos (mul_pos (dens_pos c (2 * n)) (dens_pos c (2 * n + 1)))]
+
 private lemma convs_even_le_succ (c : _root_.ContFract K) (n : ℕ) :
     (c : GenContFract K).convs (2 * n) ≤ (c : GenContFract K).convs (2 * n + 1) := by
   by_cases hn : (c : GenContFract K).TerminatedAt (2 * n)
   · exact (GenContFract.convs_stable_of_terminated (by omega) hn).ge
   · exact (convs_even_lt_succ_of_not_terminated hn).le
+
 /-- Every even-indexed convergent of `c : ContFract K` is at most every odd-indexed convergent. -/
 theorem convs_even_le_odd (c : _root_.ContFract K) (k m : ℕ) :
     (c : GenContFract K).convs (2 * k) ≤ (c : GenContFract K).convs (2 * m + 1) :=
   (monotone_convs_even c (le_max_left k m)).trans <|
     (convs_even_le_succ c (max k m)).trans (antitone_convs_odd c (le_max_right k m))
+
 /-- `C₂ₖ < C₂ₘ₊₁` holds iff `c : ContFract K` has not terminated at `min (2 * k) (2 * m + 1)`. -/
 @[simp]
 theorem convs_even_lt_odd_iff (c : _root_.ContFract K) (k m : ℕ) :
@@ -242,6 +256,7 @@ section Bracketing
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [FloorRing K]
 private lemma of_dens_pos (v : K) (n : ℕ) : 0 < (of v).dens n :=
   ContFract.dens_pos (_root_.ContFract.of v) n
+
 private lemma sub_of_convs_pos_or_neg {v : K} {n : ℕ} (hn : ¬(of v).TerminatedAt n) :
     ∃ d : K, 0 < d ∧ v - (of v).convs n = (-1) ^ n / d := by
   obtain ⟨gp, hs⟩ := Option.ne_none_iff_exists'.1 hn
@@ -254,38 +269,45 @@ private lemma sub_of_convs_pos_or_neg {v : K} {n : ℕ} (hn : ¬(of v).Terminate
   exact ⟨((of v).contsAux (n + 1)).b *
     (ifp.fr⁻¹ * ((of v).contsAux (n + 1)).b + ((of v).contsAux n).b), by positivity, by
     rw [sub_convs_eq hstream, ite_eq_right hfr]⟩
+
 private lemma of_convs_even_lt_of_not_terminated {v : K} {k : ℕ}
     (hk : ¬(of v).TerminatedAt (2 * k)) : (of v).convs (2 * k) < v := by
   obtain ⟨d, hd, heq⟩ := sub_of_convs_pos_or_neg hk
   rw [pow_mul, neg_one_sq, one_pow] at heq; linarith [div_pos one_pos hd]
+
 /-- `(of v).convs (2 * k) < v` holds iff `GenContFract.of v` has not terminated at `2 * k`. -/
 @[simp]
 theorem of_convs_even_lt_iff (v : K) (k : ℕ) :
     (of v).convs (2 * k) < v ↔ ¬(of v).TerminatedAt (2 * k) := by
   refine ⟨fun h ht ↦ ?_, of_convs_even_lt_of_not_terminated⟩
   rw [← of_correctness_of_terminatedAt ht] at h; exact lt_irrefl _ h
+
 /-- Every even-indexed convergent of `GenContFract.of v` is at most `v`. -/
 theorem of_convs_even_le (v : K) (k : ℕ) : (of v).convs (2 * k) ≤ v := by
   by_cases ht : (of v).TerminatedAt (2 * k)
   · exact (of_correctness_of_terminatedAt ht).symm.le
   · exact (of_convs_even_lt_of_not_terminated ht).le
+
 private lemma lt_of_convs_odd_of_not_terminated {v : K} {k : ℕ}
     (hk : ¬(of v).TerminatedAt (2 * k + 1)) : v < (of v).convs (2 * k + 1) := by
   obtain ⟨d, hd, heq⟩ := sub_of_convs_pos_or_neg hk
   have hpow : (-1 : K) ^ (2 * k + 1) = -1 := by
     rw [pow_succ, pow_mul, neg_one_sq, one_pow, one_mul]
   rw [hpow, neg_div] at heq; linarith [div_pos one_pos hd]
+
 /-- `v < (of v).convs (2 * k + 1)` holds iff `of v` has not terminated at `2 * k + 1`. -/
 @[simp]
 theorem lt_of_convs_odd_iff (v : K) (k : ℕ) :
     v < (of v).convs (2 * k + 1) ↔ ¬(of v).TerminatedAt (2 * k + 1) := by
   refine ⟨fun h ht ↦ ?_, lt_of_convs_odd_of_not_terminated⟩
   rw [← of_correctness_of_terminatedAt ht] at h; exact lt_irrefl _ h
+
 /-- Every odd-indexed convergent of `GenContFract.of v` is at least `v`. -/
 theorem le_of_convs_odd (v : K) (k : ℕ) : v ≤ (of v).convs (2 * k + 1) := by
   by_cases ht : (of v).TerminatedAt (2 * k + 1)
   · exact (of_correctness_of_terminatedAt ht).le
   · exact (lt_of_convs_odd_of_not_terminated ht).le
+
 /-- Consecutive convergent errors `v - Cₙ` and `v - Cₙ₊₁` of `of v` have opposite signs. -/
 theorem sub_of_convs_mul_sub_of_convs_succ_nonpos (v : K) (n : ℕ) :
     (v - (of v).convs n) * (v - (of v).convs (n + 1)) ≤ 0 := by
@@ -295,6 +317,7 @@ theorem sub_of_convs_mul_sub_of_convs_succ_nonpos (v : K) (n : ℕ) :
   · rw [show 2 * k + 1 + 1 = 2 * (k + 1) by omega]
     exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (le_of_convs_odd v k))
       (sub_nonneg.mpr (of_convs_even_le v (k + 1)))
+
 /-- Consecutive approximation errors of `GenContFract.of v` partition `|Cₙ₊₁ - Cₙ|`. -/
 theorem abs_sub_of_convs_add_abs_sub_of_convs_succ (v : K) (n : ℕ) :
     |v - (of v).convs n| + |v - (of v).convs (n + 1)| =
@@ -307,9 +330,11 @@ theorem abs_sub_of_convs_add_abs_sub_of_convs_succ (v : K) (n : ℕ) :
     have h1 := le_of_convs_odd v k; have h2 := of_convs_even_le v (k + 1)
     rw [abs_of_nonpos (sub_nonpos.mpr h1), abs_of_nonneg (sub_nonneg.mpr h2),
       abs_of_nonpos (sub_nonpos.mpr (h2.trans h1))]; ring
+
 private lemma dens_mul_sub_nums_eq_dens_mul_sub_convs (v : K) (n : ℕ) :
     (of v).dens n * v - (of v).nums n = (of v).dens n * (v - (of v).convs n) := by
   rw [conv_eq_num_div_den, mul_sub, mul_div_cancel₀ _ (of_dens_pos v n).ne']
+
 private lemma abs_dens_mul_sub_nums_eq {v : K} {n : ℕ} {ifp : IntFractPair K}
     (hstream : IntFractPair.stream v n = some ifp) (hfr : ifp.fr ≠ 0) :
     |(of v).dens n * v - (of v).nums n| =
@@ -324,6 +349,7 @@ private lemma abs_dens_mul_sub_nums_eq {v : K} {n : ℕ} {ifp : IntFractPair K}
   rw [dens_mul_sub_nums_eq_dens_mul_sub_convs, herr, abs_mul, abs_of_pos hB, abs_div, abs_pow,
     abs_neg, abs_one, one_pow, abs_of_pos (mul_pos hB (by positivity)), mul_one_div,
     div_mul_eq_div_div, div_self hB.ne', one_div]
+
 /-- When `of v` has not terminated at `n`, `|Bₙ₊₁ v - Aₙ₊₁| < |Bₙ v - Aₙ|`. -/
 theorem abs_dens_mul_sub_nums_succ_lt {v : K} {n : ℕ} (hn : ¬(of v).TerminatedAt n) :
     |(of v).dens (n + 1) * v - (of v).nums (n + 1)| < |(of v).dens n * v - (of v).nums n| := by
@@ -364,12 +390,14 @@ variable {K : Type*} [Field K] [LinearOrder K]
 def IsBestApproxFirstKind (v : K) (p q : ℤ) : Prop :=
   0 < q ∧ IsCoprime p q ∧ ∀ p' q' : ℤ, 0 < q' → q' ≤ q → (p : K) / q ≠ (p' : K) / q' →
     |v - (p : K) / q| < |v - (p' : K) / q'|
+
 /-- Unfolding equivalence characterizing `PaperLib.GenContFract.IsBestApproxFirstKind`. -/
 @[grind =]
 theorem isBestApproxFirstKind_iff {v : K} {p q : ℤ} :
     IsBestApproxFirstKind v p q ↔
       0 < q ∧ IsCoprime p q ∧ ∀ p' q' : ℤ, 0 < q' → q' ≤ q → (p : K) / q ≠ (p' : K) / q' →
         |v - (p : K) / q| < |v - (p' : K) / q'| := Iff.rfl
+
 /-- An integer pair `(p, q)` is a best rational approximation of the second kind to `v : K` if
 `0 < q` and every distinct integer pair `(p', q')` with `0 < q' ≤ q` has strictly larger linear
 form error `|q' * v - p'|`. -/
@@ -377,6 +405,7 @@ form error `|q' * v - p'|`. -/
 def IsBestApproxSecondKind (v : K) (p q : ℤ) : Prop :=
   0 < q ∧ ∀ p' q' : ℤ, 0 < q' → q' ≤ q → (p', q') ≠ (p, q) →
     |(q : K) * v - p| < |(q' : K) * v - p'|
+
 /-- Unfolding equivalence characterizing `PaperLib.GenContFract.IsBestApproxSecondKind`. -/
 @[grind =]
 theorem isBestApproxSecondKind_iff {v : K} {p q : ℤ} :
@@ -406,10 +435,12 @@ theorem IsBestApproxSecondKind.coprime {v : K} {p q : ℤ}
     rw [show (d : K) * q' * v - d * p' = d * ((q' : K) * v - p') by ring,
       abs_mul, abs_of_pos (Int.cast_pos.mpr hdZ_pos)]
   exact not_lt_of_ge (hscale ▸ le_mul_of_one_le_left (abs_nonneg _) (mod_cast hdZ_gt.le)) hlt
+
 /-- Every best rational approximation of the second kind `(p, q)` satisfies `IsCoprime p q`. -/
 theorem IsBestApproxSecondKind.isCoprime {v : K} {p q : ℤ}
     (h : IsBestApproxSecondKind v p q) : IsCoprime p q :=
   Int.isCoprime_iff_gcd_eq_one.mpr h.coprime
+
 /-- Every best rational approximation of the second kind is also of the first kind. -/
 theorem IsBestApproxSecondKind.isBestApproxFirstKind {v : K} {p q : ℤ}
     (h : IsBestApproxSecondKind v p q) : IsBestApproxFirstKind v p q := by
@@ -443,6 +474,7 @@ private lemma exists_int_contsAux_eq (v : K) (n : ℕ) :
       refine ⟨ifp.b * a₁ + a₀, ifp.b * b₁ + b₀, ?_⟩
       rw [contsAux_recurrence hs h₀ h₁, ha, ← hifp]
       simp [Int.cast_add, Int.cast_mul]
+
 private lemma isCoprime_of_nums_dens_int (v : K) (n : ℕ) {a b : ℤ}
     (ha : (of v).nums n = a) (hb : (of v).dens n = b) : IsCoprime a b := by
   induction n generalizing a b with
@@ -474,6 +506,7 @@ private lemma exists_int_of_nums_dens (v : K) (n : ℕ) :
   have hB : (of v).dens n = b := by rw [den_eq_conts_b, nth_cont_eq_succ_nth_contAux, h]
   exact ⟨a, b, hA, hB, Int.cast_pos.mp (hB ▸ of_dens_pos v n),
     isCoprime_of_nums_dens_int v n hA hB⟩
+
 private lemma abs_add_eq_of_mul_nonneg {x y : K} (hxy : 0 ≤ x * y) : |x + y| = |x| + |y| := by
   have hsq : |x + y| ^ 2 = (|x| + |y|) ^ 2 := by
     rw [sq_abs]
@@ -482,12 +515,14 @@ private lemma abs_add_eq_of_mul_nonneg {x y : K} (hxy : 0 ≤ x * y) : |x + y| =
         rw [sq_abs, sq_abs, ← abs_mul, abs_of_nonneg hxy]
       _ = (|x| + |y|) ^ 2 := by ring
   nlinarith [abs_nonneg (x + y), abs_nonneg x, abs_nonneg y]
+
 private lemma abs_dens_mul_sub_nums_pos {v : K} {n : ℕ} (hn : ¬(of v).TerminatedAt n) :
     0 < |(of v).dens n * v - (of v).nums n| := by
   obtain ⟨d, hd, heq⟩ := sub_of_convs_pos_or_neg hn; have hBn := of_dens_pos v n
   rw [dens_mul_sub_nums_eq_dens_mul_sub_convs, abs_mul, abs_of_pos hBn,
     heq, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_pos hd]
   exact mul_pos hBn (div_pos one_pos hd)
+
 private lemma linear_error_cramer {v : K} {n : ℕ} {p' q' : ℤ}
     (hn : ¬(of v).TerminatedAt n) (hq'_pos : 0 < (q' : K))
     (hq'_lt : (q' : K) < (of v).dens (n + 1))
@@ -546,6 +581,7 @@ private lemma linear_error_cramer {v : K} {n : ℕ} {p' q' : ℤ}
   rw [show (q' : K) * v - p' = (α : K) * E₀ + (β : K) * E₁ by
       rw [hq'K_eq, hp'K_eq]; simp only [E₀, E₁]; ring,
     abs_add_eq_of_mul_nonneg hsame_sign, abs_mul, abs_mul]
+
 /-- Every integer pair `(p', q')` with `0 < q' < Bₙ₊₁(v)` and `Bₙ(v) p' ≠ Aₙ(v) q'` has linear
 error at least `|Bₙ(v) v - Aₙ(v)|`. -/
 theorem abs_dens_mul_sub_nums_le_of_lt_dens_succ {v : K} {n : ℕ} {p' q' : ℤ}
@@ -559,6 +595,7 @@ theorem abs_dens_mul_sub_nums_le_of_lt_dens_succ {v : K} {n : ℕ} {p' q' : ℤ}
     rw [hdecomp]
     exact (le_mul_of_one_le_left (abs_nonneg _) (mod_cast Int.one_le_abs hα_ne)).trans
       (le_add_of_nonneg_right (mul_nonneg (abs_nonneg _) (abs_nonneg _)))
+
 /-- When `GenContFract.of v` has not terminated at `n + 1`, every integer pair `(p', q')` with
 `0 < q' < Bₙ₊₁(v)` and `Bₙ(v) p' ≠ Aₙ(v) q'` satisfies the strict inequality
 `|Bₙ(v) v - Aₙ(v)| < |q' v - p'|`. -/
@@ -573,6 +610,7 @@ theorem abs_dens_mul_sub_nums_lt_of_lt_dens_succ {v : K} {n : ℕ} {p' q' : ℤ}
   exact (le_mul_of_one_le_left (abs_nonneg _) (mod_cast Int.one_le_abs hα_ne)).trans_lt
     (lt_add_of_pos_right _
       (mul_pos (abs_pos.mpr (Int.cast_ne_zero.mpr hβ_ne)) (abs_dens_mul_sub_nums_pos hn1)))
+
 private lemma abs_dens_mul_sub_nums_lt_one_half {v : K} {n : ℕ}
     (hn_ge : 1 ≤ n) (hn : ¬(of v).TerminatedAt n) :
     |(of v).dens n * v - (of v).nums n| < 1 / 2 := by
@@ -590,6 +628,7 @@ private lemma abs_dens_mul_sub_nums_lt_one_half {v : K} {n : ℕ}
   refine one_div_lt_one_div_of_lt two_pos ?_
   nlinarith [(one_lt_inv₀ ((IntFractPair.nth_stream_fr_nonneg hstream).lt_of_ne' hfr)).mpr
     (IntFractPair.nth_stream_fr_lt_one hstream)]
+
 private lemma coprime_ne_proportional {a b p' q' : ℤ}
     (hcop : IsCoprime a b) (hq'_pos : 0 < q') (hq'_le : q' ≤ b)
     (hne : (p', q') ≠ (a, b)) : b * p' ≠ a * q' := by
@@ -597,6 +636,7 @@ private lemma coprime_ne_proportional {a b p' q' : ℤ}
   obtain rfl : q' = b :=
     le_antisymm hq'_le (Int.le_of_dvd hq'_pos (hcop.symm.dvd_of_dvd_mul_left ⟨p', heq.symm⟩))
   exact hne (Prod.ext (mul_left_cancel₀ hq'_pos.ne' (heq.trans (mul_comm a q'))) rfl)
+
 private lemma two_mul_dens_le_succ_of_terminatedAt_succ {v : K} {n : ℕ}
     (ht : ¬(of v).TerminatedAt n) (ht1 : (of v).TerminatedAt (n + 1)) :
     2 * (of v).dens n ≤ (of v).dens (n + 1) := by
@@ -619,6 +659,7 @@ private lemma two_mul_dens_le_succ_of_terminatedAt_succ {v : K} {n : ℕ}
     rw [← hgp_b, ← hof]; exact mod_cast (show 2 ≤ ⌊ifp.fr⁻¹⌋ by omega)
   exact (mul_le_mul_of_nonneg_right hfloor_ge_two (of_dens_pos v n).le).trans
     (le_of_succ_get?_den (partDen_eq_s_b hs))
+
 /-- Every active positive-index continuant pair `(Aₙ(v), Bₙ(v)) = (a, b)` (`n ≥ 1`, not terminated
 at `n - 1`) of `GenContFract.of v` is a best rational approximation of the second kind to `v`. -/
 theorem isBestApproxSecondKind_of_nums_dens {v : K} {n : ℕ} {a b : ℤ}
@@ -671,6 +712,7 @@ theorem isBestApproxSecondKind_of_nums_dens {v : K} {n : ℕ} {a b : ℤ}
         nlinarith [abs_dens_mul_sub_nums_pos ht, mul_nonneg (abs_nonneg (β : K))
           (abs_nonneg ((of v).dens (n + 1) * v - (of v).nums (n + 1)))]
       · exact abs_dens_mul_sub_nums_lt_of_lt_dens_succ ht1 hq'K_pos hq'K_lt_succ hneK
+
 /-- Every active positive-index continuant pair `(Aₙ(v), Bₙ(v)) = (a, b)` (`n ≥ 1`, not terminated
 at `n - 1`) of `GenContFract.of v` is a best rational approximation of the first kind to `v`. -/
 theorem isBestApproxFirstKind_of_nums_dens {v : K} {n : ℕ} {a b : ℤ}
@@ -678,6 +720,7 @@ theorem isBestApproxFirstKind_of_nums_dens {v : K} {n : ℕ} {a b : ℤ}
     (ha : (of v).nums n = a) (hb : (of v).dens n = b) :
     IsBestApproxFirstKind v a b :=
   (isBestApproxSecondKind_of_nums_dens hn_ge hn_pred ha hb).isBestApproxFirstKind
+
 /-- `(⌊v⌋, 1)` is a best approximation of the second kind to `v` iff `v - ⌊v⌋ < 1 / 2`. -/
 @[simp high]
 theorem isBestApproxSecondKind_floor_one_iff (v : K) :
@@ -698,6 +741,7 @@ theorem isBestApproxSecondKind_floor_one_iff (v : K) :
       rw [abs_of_nonneg (show 0 ≤ v - p' by linarith)]; linarith
     · have hp_ge : (⌊v⌋ : K) + 1 ≤ p' := mod_cast (show ⌊v⌋ + 1 ≤ p' by omega)
       rw [abs_of_nonpos (show v - p' ≤ 0 by linarith)]; linarith
+
 private lemma exists_index_dens_le_lt_succ {v : K} {q : ℤ} (hq : 1 ≤ q)
     (h_not_term : ∀ N, (of v).TerminatedAt N → (q : K) < (of v).dens N) :
     ∃ n : ℕ, ¬(of v).TerminatedAt n ∧ (of v).dens n ≤ q ∧ (q : K) < (of v).dens (n + 1) := by
@@ -719,6 +763,7 @@ private lemma exists_index_dens_le_lt_succ {v : K} {q : ℤ} (hq : 1 ≤ q)
     · exact ih hlt
     · exact ⟨m, fun htm ↦ not_lt_of_ge hge (dens_stable_of_terminated m.le_succ htm ▸ hM),
         hge, hM⟩
+
 /-- **Lagrange--Khinchin converse**: every best rational approximation of the second kind `(p, q)`
 to `v` arises as a continuant pair `(Aₙ(v), Bₙ(v)) = (p, q)` of `GenContFract.of v`. -/
 theorem exists_nums_dens_eq_of_isBestApproxSecondKind {v : K} {p q : ℤ}
@@ -769,6 +814,7 @@ private lemma abs_sub_of_convs_add_succ_eq_one_div {v : K} {n : ℕ}
     ContFract.convs_succ_sub_convs (c := _root_.ContFract.of v) hn
   rw [abs_sub_of_convs_add_abs_sub_of_convs_succ, hstep, abs_div, abs_pow, abs_neg, abs_one,
     one_pow, abs_of_pos (mul_pos (of_dens_pos v n) (of_dens_pos v (n + 1)))]
+
 private lemma dens_sq_add_dens_sq_le {v : K} {j : ℕ} {c : K} (hc : 0 < c)
     (hj : ¬(of v).TerminatedAt j)
     (h0 : 1 / (c * (of v).dens j ^ 2) ≤ |v - (of v).convs j|)
@@ -787,6 +833,7 @@ private lemma dens_sq_add_dens_sq_le {v : K} {j : ℕ} {c : K} (hc : 0 < c)
       (1 / ((of v).dens j * (of v).dens (j + 1))) =
       c * (of v).dens j * (of v).dens (j + 1) := by field_simp
   linarith
+
 /-- **Vahlen's theorem**: for every `v` in a strictly ordered floor field and every `n : ℕ`, at
 least one of two consecutive convergents `Cₙ`, `Cₙ₊₁` of `GenContFract.of v` satisfies
 `|v - Cₖ| < 1 / (2 * Bₖ ^ 2)`. -/
@@ -849,6 +896,7 @@ private lemma sq_add_sq_ne_five_mul_sq {x y : ℤ} (hcop : IsCoprime x y) :
       exact ⟨hp5.dvd_of_dvd_pow
         ((Int.dvd_add_left (dvd_trans h5y ⟨y, by ring⟩)).mp hdvd_sum), h5y⟩
   rcases Int.isUnit_iff.mp (hcop.isUnit_of_dvd' hdiv.1 hdiv.2) with h | h <;> omega
+
 private lemma dens_ratio_bounds_of_ge_sqrt_five {v : ℝ} {j : ℕ}
     (hj : ¬(of v).TerminatedAt j)
     (h0 : 1 / (Real.sqrt 5 * (of v).dens j ^ 2) ≤ |v - (of v).convs j|)
@@ -887,6 +935,7 @@ private lemma dens_ratio_bounds_of_ge_sqrt_five {v : ℝ} {j : ℕ}
     have hprod : (2 * (of v).dens (j + 1) - (Real.sqrt 5 - 1) * (of v).dens j) *
         (2 * (of v).dens (j + 1) - (Real.sqrt 5 + 1) * (of v).dens j) < 0 := by nlinarith [hsq5]
     nlinarith [show 0 < 2 * (of v).dens (j + 1) - (Real.sqrt 5 - 1) * (of v).dens j by nlinarith]
+
 /-- **Borel's three-convergent theorem**: for every real number `v` and every `n : ℕ`, at least one
 of three consecutive convergents `Cₙ`, `Cₙ₊₁`, `Cₙ₊₂` of `GenContFract.of v` satisfies
 `|v - Cₖ| < 1 / (√5 * Bₖ ^ 2)`. -/
@@ -926,6 +975,7 @@ private lemma abs_seven_tenths_mul_sub_gt {p' q' p₀ : ℤ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact (hlow hlt).trans_le (le_abs_self _)
   · exact (hhigh hgt).trans_le (by rw [← abs_neg, neg_sub]; exact le_abs_self _)
+
 private lemma abs_seven_tenths_sub_div_gt {p' q' p₀ : ℤ}
     (hlow : p' < p₀ → (1 : ℚ) / 5 < 7 / 10 - (p' : ℚ) / q')
     (hhigh : p₀ < p' → (1 : ℚ) / 5 < (p' : ℚ) / q' - 7 / 10) (hne : p' ≠ p₀) :
@@ -934,6 +984,7 @@ private lemma abs_seven_tenths_sub_div_gt {p' q' p₀ : ℤ}
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact (hlow hlt).trans_le (le_abs_self _)
   · exact (hhigh hgt).trans_le (by rw [← abs_neg, neg_sub]; exact le_abs_self _)
+
 /-- Positive witness on `ℚ`: `(2, 3)` is a best approximation of the second kind to `7 / 10`. -/
 theorem isBestApproxSecondKind_seven_tenths_two_three :
     IsBestApproxSecondKind (7 / 10 : ℚ) 2 3 := by
@@ -951,6 +1002,7 @@ theorem isBestApproxSecondKind_seven_tenths_two_three :
       (fun hlt ↦ by linarith [show (p' : ℚ) ≤ 1 from mod_cast (show p' ≤ 1 by omega)])
       (fun hgt ↦ by linarith [show (3 : ℚ) ≤ p' from mod_cast (show 3 ≤ p' by omega)])
       (fun hp ↦ hpq_ne (Prod.ext hp rfl))
+
 /-- Separation witness on `ℚ`: `(1, 2)` is first-kind best for `7 / 10`, but not second-kind. -/
 theorem isBestApproxFirstKind_seven_tenths_one_two :
     IsBestApproxFirstKind (7 / 10 : ℚ) 1 2 ∧
@@ -971,10 +1023,12 @@ theorem isBestApproxFirstKind_seven_tenths_one_two :
           push_cast; linarith [show (2 : ℚ) ≤ p' from mod_cast (show 2 ≤ p' by omega)])
         (fun hp ↦ hne (by rw [hp]))
   · have hlt := h.2 1 1 (by decide) (by decide) (by decide); norm_num at hlt
+
 /-- Negative witness on `ℚ`: `(0, 1)` is not a best approximation of the first kind to `7 / 10`. -/
 theorem not_isBestApproxFirstKind_seven_tenths_zero_one :
     ¬IsBestApproxFirstKind (7 / 10 : ℚ) 0 1 := by
   intro h; have hlt := h.2.2 1 1 (by decide) (by decide) (by norm_num); norm_num at hlt
+
 /-- Negative witness on `ℚ`: `(0, 2)` is not a best approximation of the first kind to `0`,
 since `0` and `2` are not coprime. -/
 theorem not_isBestApproxFirstKind_zero_zero_two :
@@ -994,6 +1048,7 @@ private lemma den_convergent (ξ : ℝ) (n : ℕ) :
     push_cast; rfl
   rw [hconv, hb]
   exact_mod_cast Rat.den_div_eq_of_coprime hb_pos (Int.isCoprime_iff_nat_coprime.mp hcop)
+
 private lemma tendsto_den_convergent {ξ : ℝ} (hξ : Irrational ξ) :
     Filter.Tendsto (fun n ↦ (ξ.convergent n).den) Filter.atTop Filter.atTop := by
   have hnt : ∀ n, ¬(_root_.GenContFract.of ξ).TerminatedAt n := fun n ht ↦ by
@@ -1006,6 +1061,7 @@ private lemma tendsto_den_convergent {ξ : ℝ} (hξ : Irrational ξ) :
   have hle : n + 1 ≤ Nat.fib (n + 1) := Nat.le_fib_self (by omega)
   have hden : n + 1 ≤ (ξ.convergent n).den := hle.trans (by exact_mod_cast hfib)
   omega
+
 /-- For every irrational real number `ξ`, the set of reduced-convergent approximations
 `ξ.convergent k` satisfying Hurwitz's bound
 `|ξ - ξ.convergent k| < 1 / (√5 * (ξ.convergent k).den ^ 2)` is infinite as a subset of `ℚ`. -/
@@ -1030,6 +1086,7 @@ theorem infinite_image_convergent_abs_sub_lt_one_div_sqrt_five_mul_den_sq {ξ : 
     ((tendsto_den_convergent hξ).eventually_gt_atTop M)
   obtain ⟨k, hkS, hk_gt⟩ := Set.infinite_iff_exists_gt.mp hS_inf N
   exact not_lt_of_ge (hM ⟨ξ.convergent k, ⟨k, hkS, rfl⟩, rfl⟩) (hN k hk_gt.le)
+
 /-- **Borel's irrationality corollary**: for every irrational real number `ξ`, infinitely many
 convergent indices `k : ℕ` satisfy `|ξ - ξ.convergent k| < 1 / (√5 * (ξ.convergent k).den ^ 2)`. -/
 theorem infinite_convergent_abs_sub_lt_one_div_sqrt_five_mul_den_sq {ξ : ℝ}

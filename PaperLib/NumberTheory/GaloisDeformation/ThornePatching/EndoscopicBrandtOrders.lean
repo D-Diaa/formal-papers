@@ -54,7 +54,9 @@ open HurwitzQuaternion (normSq_def normSq_eq_zero_iff normSq_star isUnit_iff_nor
   mem_normShell_iff CoordDvd coordDvd_iff_exists_mul card_normShell_of_odd_prime
   card_normShell_filter_coordDvd_mul_star)
 private abbrev HQ := HurwitzQuaternion
+
 /-! #### 1a. Mod-`N` Splitting of `HurwitzQuaternion` and Concrete `O_0(N_tr)` -/
+
 /-- **Existence of `-1` as a Sum of Two Squares mod Odd `N`**: `∃ u v : ZMod N, u^2 + v^2 = -1`. -/
 theorem exists_sq_add_sq_eq_neg_one_zmod (N : ℕ) (hodd : Odd N) :
     ∃ u v : ZMod N, u ^ 2 + v ^ 2 = -1 := by
@@ -111,23 +113,29 @@ theorem exists_sq_add_sq_eq_neg_one_zmod (N : ℕ) (hodd : Odd N) :
   have hz : ((u₁ : ZMod (p ^ k)) ^ 2 + (v₁ : ZMod (p ^ k)) ^ 2 + 1) = 0 := by
     simpa using (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ k)).mpr h1
   change (u₁ : ZMod (p ^ k)) ^ 2 + (v₁ : ZMod (p ^ k)) ^ 2 = -1; linear_combination hz
+
 /-- Canonical pair `(u, v) : ZMod N × ZMod N` satisfying `u^2 + v^2 = -1` for odd `N`. -/
 @[expose] def eichlerSplitPair (N : ℕ) (hodd : Odd N) : ZMod N × ZMod N :=
   ((exists_sq_add_sq_eq_neg_one_zmod N hodd).choose,
    (exists_sq_add_sq_eq_neg_one_zmod N hodd).choose_spec.choose)
+
 /-- Explicit `2⁻¹` in `ZMod N` for every odd `N`. -/
 @[expose] def halfZMod (N : ℕ) (hodd : Odd N) : ZMod N :=
   have _ : NeZero N := ⟨by rintro rfl; exact Nat.not_odd_zero hodd⟩
   (((ZMod.isUnit_iff_coprime 2 N).mpr (Nat.coprime_two_left.mpr hodd)).unit⁻¹ : (ZMod N)ˣ)
+
 theorem eichlerSplitPair_spec (N : ℕ) (hodd : Odd N) :
     (eichlerSplitPair N hodd).1 ^ 2 + (eichlerSplitPair N hodd).2 ^ 2 = -1 :=
   (exists_sq_add_sq_eq_neg_one_zmod N hodd).choose_spec.choose_spec
+
 theorem two_mul_halfZMod (N : ℕ) (hodd : Odd N) : (2 : ZMod N) * halfZMod N hodd = 1 :=
   have _ : NeZero N := ⟨by rintro rfl; exact Nat.not_odd_zero hodd⟩
   ((ZMod.isUnit_iff_coprime 2 N).mpr (Nat.coprime_two_left.mpr hodd)).mul_val_inv
+
 theorem four_mul_halfZMod_sq (N : ℕ) (hodd : Odd N) :
     (4 : ZMod N) * halfZMod N hodd ^ 2 = 1 := by
   linear_combination (2 * halfZMod N hodd + 1) * two_mul_halfZMod N hodd
+
 /-- Explicit mod-`N` splitting homomorphism `HurwitzQuaternion →+* M₂(ZMod N)` for odd `N`. -/
 @[expose] def hurwitzModMat (N : ℕ) (hodd : Odd N) :
     HurwitzQuaternion →+* Matrix (Fin 2) (Fin 2) (ZMod N) :=
@@ -169,6 +177,7 @@ theorem four_mul_halfZMod_sq (N : ℕ) (hodd : Odd N) :
       · linear_combination -h ^ 2 * (fB x * fB y + fD x * fD y) * huv + h ^ 2 * hA -
           h ^ 2 * u * hB - h ^ 2 * v * hD -
           h * (fA (x * y) - fB (x * y) * u - fD (x * y) * v) * h2h }
+
 theorem det_hurwitzModMat (N : ℕ) (hodd : Odd N) (x : HurwitzQuaternion) :
     (hurwitzModMat N hodd x).det = (x.normSq : ZMod N) := by
   rw [Matrix.det_fin_two, normSq_def]; simp only [hurwitzModMat, RingHom.coe_mk, MonoidHom.coe_mk,
@@ -178,6 +187,7 @@ theorem det_hurwitzModMat (N : ℕ) (hodd : Odd N) (x : HurwitzQuaternion) :
       eichlerSplitPair_spec N hodd +
     ((x.a : ZMod N) ^ 2 + x.b ^ 2 + x.c ^ 2 + x.d ^ 2 + x.a * x.d + x.b * x.d + x.c * x.d) *
       four_mul_halfZMod_sq N hodd
+
 theorem hurwitzModMat_surjective (N : ℕ) (hodd : Odd N) :
     Function.Surjective (hurwitzModMat N hodd) := fun M ↦ by
   set u := (eichlerSplitPair N hodd).1; set v := (eichlerSplitPair N hodd).2
@@ -197,6 +207,7 @@ theorem hurwitzModMat_surjective (N : ℕ) (hodd : Odd N) :
       M 1 0 * four_mul_halfZMod_sq N hodd
   · linear_combination 2 * h ^ 2 * (M 0 0 - M 1 1) * eichlerSplitPair_spec N hodd +
       M 1 1 * four_mul_halfZMod_sq N hodd
+
 /-- Concrete Eichler quaternion order `O_0(N_tr) ⊆ HurwitzQuaternion` of odd level `N_tr`. -/
 @[expose] def eichlerOrder (N : ℕ) (hodd : Odd N) : Subring HurwitzQuaternion where
   carrier := {x | hurwitzModMat N hodd x 1 0 = 0}
@@ -209,10 +220,12 @@ theorem hurwitzModMat_surjective (N : ℕ) (hodd : Odd N) :
     change hurwitzModMat N hodd (x + y) 1 0 = 0; rw [map_add, Matrix.add_apply, hx, hy, add_zero]
   neg_mem' {x} hx := by
     change hurwitzModMat N hodd (-x) 1 0 = 0; rw [map_neg, Matrix.neg_apply, hx, neg_zero]
+
 /-- Concrete Eichler order `O_0(N_tr)` embedded in `B_{2,∞} = QuaternionAlgebra ℚ (-1) 0 (-1)`. -/
 @[expose] def eichlerOrderRat (N : ℕ) (hodd : Odd N) :
     Subring (QuaternionAlgebra ℚ (-1) 0 (-1)) :=
   (eichlerOrder N hodd).map HurwitzQuaternion.toRatQuaternion
+
 /-- The additive index of `O_0(N_tr)` inside `HurwitzQuaternion` equals `N_tr`. -/
 theorem eichlerOrder_additive_index (N : ℕ) (hodd : Odd N) :
     (eichlerOrder N hodd).toAddSubgroup.index = N := by
@@ -223,6 +236,7 @@ theorem eichlerOrder_additive_index (N : ℕ) (hodd : Odd N) :
     exact ⟨x, by change hurwitzModMat N hodd x 1 0 = c; rw [hx]; rfl⟩
   rw [show (eichlerOrder N hodd).toAddSubgroup = f.ker from rfl, AddSubgroup.index_eq_card,
     Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective f hs).toEquiv, Nat.card_zmod]
+
 /-- Upper-triangular Borel subgroup `B_0(N)ˣ ≤ GL₂(ZMod N)`. -/
 @[expose] def borelUnits (N : ℕ) : Subgroup (GL (Fin 2) (ZMod N)) where
   carrier := {M | M.1 1 0 = 0}
@@ -236,29 +250,36 @@ theorem eichlerOrder_additive_index (N : ℕ) (hodd : Odd N) :
     rw [Matrix.mul_apply, Fin.sum_univ_two, hA, mul_zero, add_zero] at hm
     rw [Matrix.det_fin_two, hA, mul_zero, sub_zero] at hd
     exact (isUnit_of_mul_isUnit_left hd).mul_left_eq_zero.mp (by simpa [mul_comm] using hm)
+
 /-- Finite coset space `GL₂(ZMod N) / B_0(N)ˣ` parametrizing right `O_0(N)`-ideals. -/
 abbrev EichlerRightCoset (N : ℕ) := GL (Fin 2) (ZMod N) ⧸ borelUnits N
+
 /-- Group homomorphism `HurwitzQuaternionˣ →* GL₂(ZMod N)` induced by `hurwitzModMat`. -/
 @[expose] def hurwitzUnitsModGL (N : ℕ) (hodd : Odd N) :
     HurwitzQuaternionˣ →* GL (Fin 2) (ZMod N) := Units.map (hurwitzModMat N hodd).toMonoidHom
+
 /-- Left action of `HurwitzQuaternionˣ` on `EichlerRightCoset N`. -/
 @[expose, instance_reducible] def hurwitzUnitsActionRightCoset (N : ℕ) (hodd : Odd N) :
     MulAction HurwitzQuaternionˣ (EichlerRightCoset N) :=
   MulAction.compHom (EichlerRightCoset N) (hurwitzUnitsModGL N hodd)
+
 /-- Finite right-ideal class set `Cl(O_0(N)) = Hurwitzˣ \ GL₂(ZMod N) / B_0(N)ˣ`. -/
 abbrev EichlerClassSet (N : ℕ) (hodd : Odd N) :=
   @Quotient (EichlerRightCoset N) (@MulAction.orbitRel HurwitzQuaternionˣ _ _
     (hurwitzUnitsActionRightCoset N hodd))
+
 /-- Canonical projection `GL₂(ZMod N) → EichlerClassSet N hodd`. -/
 @[expose] def mkEichlerClass (N : ℕ) (hodd : Odd N) (g : GL (Fin 2) (ZMod N)) :
     EichlerClassSet N hodd :=
   @Quotient.mk' _ (@MulAction.orbitRel HurwitzQuaternionˣ _ _
     (hurwitzUnitsActionRightCoset N hodd)) (g : EichlerRightCoset N)
+
 /-- Canonical `GL₂(ZMod N)` representative of a class in `Cl(O_0(N))`. -/
 @[expose] def eichlerClassRep (N : ℕ) (hodd : Odd N) (c : EichlerClassSet N hodd) :
     GL (Fin 2) (ZMod N) :=
   Quotient.out (@Quotient.out _ (@MulAction.orbitRel HurwitzQuaternionˣ _ _
     (hurwitzUnitsActionRightCoset N hodd)) c)
+
 /-- Finiteness and nonemptiness of `Cl(O_0(N_tr))` for every odd `N_tr`. -/
 theorem finite_and_nonempty_eichlerClassSet (N : ℕ) (hodd : Odd N) :
     Finite (EichlerClassSet N hodd) ∧ Nonempty (EichlerClassSet N hodd) :=
@@ -268,6 +289,7 @@ theorem finite_and_nonempty_eichlerClassSet (N : ℕ) (hodd : Odd N) :
 /-! #### 1b. Hurwitz Prime Factorizations and Brandt-Matrix Hecke Commutation -/
 private lemma hurwitz_intCast_mul_comm (z : ℤ) (x : HQ) : (z : HQ) * x = x * (z : HQ) := by
   ext <;> simp <;> ring
+
 theorem hurwitz_mul_left_cancel {a x y : HurwitzQuaternion} (ha : a ≠ 0)
     (h : a * x = a * y) : x = y := by
   have h1 := congrArg (star a * ·) h; rw [← mul_assoc, ← mul_assoc, star_mul_self] at h1
@@ -277,8 +299,10 @@ theorem hurwitz_mul_left_cancel {a x y : HurwitzQuaternion} (ha : a ≠ 0)
     (mul_left_cancel₀ han (by simpa using congrArg HurwitzQuaternion.b h1))
     (mul_left_cancel₀ han (by simpa using congrArg HurwitzQuaternion.c h1))
     (mul_left_cancel₀ han (by simpa using congrArg HurwitzQuaternion.d h1))
+
 theorem unit_normSq_eq_one (u : HurwitzQuaternionˣ) : (u : HurwitzQuaternion).normSq = 1 :=
   (isUnit_iff_normSq_eq_one _).mp u.isUnit
+
 /-- **Exact Hurwitz Prime Factorization Multiplicity**: `24 * (p + 1)` if `p ∣ γ`, else `24`. -/
 theorem card_hurwitz_prime_factorizations {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {γ : HurwitzQuaternion} (hγ : γ.normSq = (p * n : ℕ)) :
@@ -321,6 +345,7 @@ theorem card_hurwitz_prime_factorizations {p n : ℕ} (hp : p.Prime) (hp2 : p �
       card_normShell_of_odd_prime hp (hp.odd_of_ne_two hp2)]
   · exact card_normShell_filter_coordDvd_mul_star hp ⟨n, by rw [normSq_star, hγ]; push_cast; rfl⟩
       (fun h ↦ hdvd (by simpa using h.star))
+
 /-- **Distinct-Prime Hurwitz Norm-Shell Convolution**: exact multiplicity `24` for `p ≠ q` odd. -/
 theorem sum_hurwitzNormShell_mul {M : Type*} [AddCommMonoid M] {p q : ℕ}
     (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2) (hne : p ≠ q) (F : HurwitzQuaternion → M) :
@@ -340,14 +365,17 @@ theorem sum_hurwitzNormShell_mul {M : Type*} [AddCommMonoid M] {p q : ℕ}
       zify; rw [Int.toNat_of_nonneg (HurwitzQuaternion.normSq_nonneg δ)]; linarith⟩)
   have h24 := card_hurwitz_prime_factorizations hp hp2 hγn
   rw [ite_eq_right_iff.mpr fun h ↦ absurd h hndvd] at h24; rw [h24]
+
 /-- Lifts any `α : HurwitzQuaternion` with `(α.normSq : ZMod N)` a unit to `GL₂(ZMod N)`. -/
 @[expose] def hurwitzModGL (N : ℕ) (hodd : Odd N) (α : HurwitzQuaternion)
     (hu : IsUnit (α.normSq : ZMod N)) : GL (Fin 2) (ZMod N) :=
   Matrix.nonsingInvUnit (hurwitzModMat N hodd α) (by rwa [det_hurwitzModMat])
+
 theorem isUnit_normSq_of_mem_normShell {N n : ℕ} (hodd : Odd N) (hcop : Nat.Coprime n N)
     {α : HurwitzQuaternion} (hα : α ∈ normShell n) : IsUnit (α.normSq : ZMod N) := by
   have _ : NeZero N := ⟨by rintro rfl; exact Nat.not_odd_zero hodd⟩
   rw [mem_normShell_iff.mp hα, Int.cast_natCast]; exact (ZMod.isUnit_iff_coprime n N).mpr hcop
+
 /-- Indicator weight for a quaternion transition `g ↦ φ(α) g` landing in class `c₁`. -/
 @[expose] def brandtInd (N : ℕ) (hodd : Odd N) (c₁ : EichlerClassSet N hodd)
     (g : GL (Fin 2) (ZMod N)) (α : HurwitzQuaternion) : ℚ :=
@@ -356,10 +384,12 @@ theorem isUnit_normSq_of_mem_normShell {N n : ℕ} (hodd : Odd N) (hcop : Nat.Co
   if hu : IsUnit (α.normSq : ZMod N) then
     if mkEichlerClass N hodd (hurwitzModGL N hodd α hu * g) = c₁ then 1 else 0
   else 0
+
 /-- Concrete Brandt matrix `B(p)` on `Cl(O_0(N))` for `p : ℕ`. -/
 @[expose] def brandtMatrix (N : ℕ) (hodd : Odd N) (p : ℕ) :
     Matrix (EichlerClassSet N hodd) (EichlerClassSet N hodd) ℚ :=
   Matrix.of fun c₁ c₂ ↦ (∑ α ∈ normShell p, brandtInd N hodd c₁ (eichlerClassRep N hodd c₂) α) / 24
+
 /-- **Brandt-Matrix Hecke Commutation** on `Cl(O_0(N))` for all primes `p, q ∤ 2 N`. -/
 theorem brandtMatrix_mul_comm (N : ℕ) (hodd : Odd N) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hcp : Nat.Coprime p (2 * N)) (hcq : Nat.Coprime q (2 * N)) :
@@ -438,85 +468,113 @@ theorem brandtMatrix_mul_comm (N : ℕ) (hodd : Odd N) {p q : ℕ} (hp : p.Prime
 /-! #### 1c. 4D Quaternionic Spherical Harmonics and 4D Harmonic Coset Theta Series -/
 /-- Ambient 4D Euclidean quaternion space `ℂ × ℂ` equipped with the `L²` inner product. -/
 abbrev QuatSpace4 := WithLp 2 (ℂ × ℂ)
+
 private abbrev Q4 := QuatSpace4
+
 private lemma q4_ext {p q : Q4} (h1 : p.fst.re = q.fst.re) (h2 : p.fst.im = q.fst.im)
     (h3 : p.snd.re = q.snd.re) (h4 : p.snd.im = q.snd.im) : p = q :=
   WithLp.ofLp_injective 2 (Prod.ext (Complex.ext h1 h2) (Complex.ext h3 h4))
+
 theorem finrank_quatSpace4 : Module.finrank ℝ QuatSpace4 = 4 := by
   rw [(WithLp.linearEquiv 2 ℝ (ℂ × ℂ)).finrank_eq, Module.finrank_prod,
     Complex.finrank_real_complex]
+
 /-- Norm-preserving embedding `HurwitzQuaternion → QuatSpace4` (`‖x‖² = normSq`). -/
 @[expose] def hurwitzToC2 (x : HurwitzQuaternion) : QuatSpace4 :=
   toLp 2 ((((x.a : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) + (((x.b : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) * I,
           (((x.c : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) + (((x.d : ℝ) / 2 : ℝ) : ℂ) * I)
+
 /-- Lattice-scaled embedding `hurwitzToLat x = √2 • hurwitzToC2 x` (`‖x‖² = 2 normSq`). -/
 @[expose] def hurwitzToLat (x : HurwitzQuaternion) : QuatSpace4 := Real.sqrt 2 • hurwitzToC2 x
+
 /-- Quaternion multiplication on `QuatSpace4 = ℂ ⊕ ℂ j`. -/
 @[expose] def quatMul4 (p q : QuatSpace4) : QuatSpace4 :=
   toLp 2 (p.fst * q.fst - p.snd * conj q.snd, p.fst * q.snd + p.snd * conj q.fst)
+
 /-- Standard `2 × 2` complex matrix representation of `QuatSpace4`. -/
 @[expose] def quatToMat2C (p : QuatSpace4) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![p.fst, p.snd], ![-conj p.snd, conj p.fst]]
+
 /-- Vector-valued harmonic monomials `P_m(p)_r = p₁^(m-r) (-conj p₂)^r` on `QuatSpace4`. -/
 @[expose] def quatHarmonicVec (m : ℕ) (p : QuatSpace4) : Fin (m + 1) → ℂ :=
   fun r ↦ p.fst ^ (m - r.1) * (-conj p.snd) ^ r.1
+
 /-- Finite-dimensional `ℂ`-space of homogeneous degree-`m` polynomials on `ℂ × ℂ`. -/
 @[expose] def HarmonicPolySpace (m : ℕ) : Submodule ℂ (ℂ × ℂ → ℂ) :=
   Submodule.span ℂ (Set.range fun r : Fin (m + 1) ↦ fun uv : ℂ × ℂ ↦ uv.1 ^ (m - r.1) * uv.2 ^ r.1)
+
 /-- Evaluation of `P : HarmonicPolySpace m` on `QuatSpace4` via `q ↦ (q.fst, -conj q.snd)`. -/
 @[expose] def evalHarmonic {m : ℕ} (P : HarmonicPolySpace m) (q : QuatSpace4) : ℂ :=
   P.1 (q.fst, -conj q.snd)
+
 theorem quatToMat2C_mul (p q : QuatSpace4) :
     quatToMat2C (quatMul4 p q) = quatToMat2C p * quatToMat2C q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [quatToMat2C, quatMul4, Matrix.mul_apply,
     Fin.sum_univ_two, map_sub, map_add, map_mul] <;> ring
+
 theorem norm_sq_hurwitzToC2 (x : HurwitzQuaternion) : ‖hurwitzToC2 x‖ ^ 2 = (x.normSq : ℝ) := by
   rw [hurwitzToC2, WithLp.prod_norm_sq_eq_of_L2, ← Complex.normSq_eq_norm_sq,
     ← Complex.normSq_eq_norm_sq, normSq_def]
   simp only [toLp_fst, toLp_snd, Complex.normSq_apply, Complex.add_re, Complex.ofReal_re,
     Complex.mul_re, Complex.I_re, Complex.I_im, Complex.ofReal_im, Complex.add_im, Complex.mul_im]
   push_cast; ring
+
 theorem norm_sq_hurwitzToLat (x : HurwitzQuaternion) :
     ‖hurwitzToLat x‖ ^ 2 = 2 * (x.normSq : ℝ) := by
   rw [hurwitzToLat, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg 2), mul_pow,
     Real.sq_sqrt (by norm_num), norm_sq_hurwitzToC2]
+
 theorem hurwitzToC2_mul (x y : HurwitzQuaternion) :
     hurwitzToC2 (x * y) = quatMul4 (hurwitzToC2 x) (hurwitzToC2 y) := by
   apply q4_ext <;> simp [hurwitzToC2, quatMul4, a_mul, b_mul, c_mul, d_mul, map_ofNat] <;> ring
+
 @[simp] theorem hurwitzToC2_zero : hurwitzToC2 0 = 0 := by apply q4_ext <;> simp [hurwitzToC2]
+
 theorem hurwitzToC2_add (x y : HurwitzQuaternion) :
     hurwitzToC2 (x + y) = hurwitzToC2 x + hurwitzToC2 y := by
   apply q4_ext <;> simp [hurwitzToC2] <;> ring
+
 theorem hurwitzToC2_neg (x : HurwitzQuaternion) : hurwitzToC2 (-x) = -hurwitzToC2 x := by
   apply q4_ext <;> simp [hurwitzToC2] <;> ring
+
 theorem hurwitzToC2_sub (x y : HurwitzQuaternion) :
     hurwitzToC2 (x - y) = hurwitzToC2 x - hurwitzToC2 y := by
   apply q4_ext <;> simp [hurwitzToC2] <;> ring
+
 theorem hurwitzToC2_one : hurwitzToC2 1 = toLp 2 (1, 0) := by apply q4_ext <;> simp [hurwitzToC2]
+
 theorem hurwitzToC2_natCast_mul (n : ℕ) (x : HurwitzQuaternion) :
     hurwitzToC2 ((n : HurwitzQuaternion) * x) = (n : ℝ) • hurwitzToC2 x := by
   induction n with
   | zero => simp only [Nat.cast_zero, zero_mul, hurwitzToC2_zero, zero_smul]
   | succ n ih =>
     rw [Nat.cast_succ, add_mul, one_mul, hurwitzToC2_add, ih, Nat.cast_succ, add_smul, one_smul]
+
 theorem hurwitzToC2_fst (x : HurwitzQuaternion) :
     (hurwitzToC2 x).fst =
       (((x.a : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) + (((x.b : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) * I := rfl
+
 theorem hurwitzToC2_snd (x : HurwitzQuaternion) :
     (hurwitzToC2 x).snd =
       (((x.c : ℝ) + (x.d : ℝ) / 2 : ℝ) : ℂ) + (((x.d : ℝ) / 2 : ℝ) : ℂ) * I := rfl
+
 theorem hurwitzToLat_eq (x : HurwitzQuaternion) : hurwitzToLat x = Real.sqrt 2 • hurwitzToC2 x :=
   rfl
+
 theorem quatMul4_fst (p q : QuatSpace4) :
     (quatMul4 p q).fst = p.fst * q.fst - p.snd * conj q.snd := rfl
+
 theorem quatMul4_snd (p q : QuatSpace4) :
     (quatMul4 p q).snd = p.fst * q.snd + p.snd * conj q.fst := rfl
+
 theorem quatMul4_add_left (p₁ p₂ q : QuatSpace4) :
     quatMul4 (p₁ + p₂) q = quatMul4 p₁ q + quatMul4 p₂ q := by
   apply q4_ext <;> simp [quatMul4] <;> ring
+
 theorem quatMul4_smul_left (r : ℝ) (p q : QuatSpace4) :
     quatMul4 (r • p) q = r • quatMul4 p q := by
   apply q4_ext <;> simp [quatMul4, Complex.real_smul] <;> ring
+
 theorem harmonicPoly_coeffs {m : ℕ} (P : HarmonicPolySpace m) :
     ∃ cf : Fin (m + 1) → ℂ,
       P.1 = ∑ r : Fin (m + 1), cf r • fun uv : ℂ × ℂ ↦ uv.1 ^ (m - r.1) * uv.2 ^ r.1 :=
@@ -529,6 +587,7 @@ theorem harmonicPoly_coeffs {m : ℕ} (P : HarmonicPolySpace m) :
       exact Finset.sum_congr rfl fun _ _ ↦ (add_smul _ _ _).symm⟩)
     (fun a _ _ ⟨c₁, h1⟩ ↦ ⟨a • c₁, by
       rw [h1, Finset.smul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ (smul_assoc _ _ _).symm⟩) P.2
+
 theorem harmonicPolySpace_homog {m : ℕ} (P : HarmonicPolySpace m) (t u v : ℂ) :
     P.1 (t * u, t * v) = t ^ m * P.1 (u, v) := by
   obtain ⟨cf, hcf⟩ := harmonicPoly_coeffs P
@@ -536,6 +595,7 @@ theorem harmonicPolySpace_homog {m : ℕ} (P : HarmonicPolySpace m) (t u v : ℂ
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [mul_pow, mul_pow, show t ^ m = t ^ (m - r.1) * t ^ r.1 by
     rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp r.2)]]; ring
+
 /-- Pullback linear action of `M ∈ M₂(ℂ)` on `HarmonicPolySpace m`. -/
 @[expose] def harmonicPolyAct (m : ℕ) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     HarmonicPolySpace m →ₗ[ℂ] HarmonicPolySpace m where
@@ -562,13 +622,16 @@ theorem harmonicPolySpace_homog {m : ℕ} (P : HarmonicPolySpace m) (t u v : ℂ
       (fun c _ _ ↦ (HarmonicPolySpace m).smul_mem c) P.2⟩
   map_add' _ _ := Subtype.ext rfl
   map_smul' _ _ := Subtype.ext rfl
+
 /-- Left multiplicative action of `HurwitzQuaternion` on `HarmonicPolySpace m` via `star`. -/
 @[expose] def hurwitzPolyAct (m : ℕ) (α : HurwitzQuaternion) :
     HarmonicPolySpace m →ₗ[ℂ] HarmonicPolySpace m :=
   harmonicPolyAct m (quatToMat2C (hurwitzToC2 (star α)))
+
 @[simp] theorem hurwitzPolyAct_one (m : ℕ) (P : HarmonicPolySpace m) : hurwitzPolyAct m 1 P = P :=
   Subtype.ext <| funext fun ⟨_, _⟩ ↦ by
     simp [hurwitzPolyAct, harmonicPolyAct, quatToMat2C, hurwitzToC2_one]
+
 theorem hurwitzPolyAct_neg_one (m : ℕ) (P : HarmonicPolySpace m) :
     hurwitzPolyAct m (-1) P = (-1 : ℂ) ^ m • P := by
   refine Subtype.ext (funext fun ⟨u, v⟩ ↦ ?_)
@@ -580,23 +643,29 @@ theorem hurwitzPolyAct_neg_one (m : ℕ) (P : HarmonicPolySpace m) :
     Matrix.cons_val_zero, Matrix.cons_val_one, neg_one_mul, zero_mul, add_zero, zero_add,
     Submodule.coe_smul, Pi.smul_apply, smul_eq_mul]
   simpa using harmonicPolySpace_homog P (-1) u v
+
 theorem hurwitzPolyAct_mul (m : ℕ) (α β : HurwitzQuaternion) (P : HarmonicPolySpace m) :
     hurwitzPolyAct m (α * β) P = hurwitzPolyAct m α (hurwitzPolyAct m β P) :=
   Subtype.ext <| funext fun ⟨_, _⟩ ↦ by
     simp only [hurwitzPolyAct, harmonicPolyAct, LinearMap.coe_mk, AddHom.coe_mk, star_mul,
       hurwitzToC2_mul, quatToMat2C_mul, Matrix.mul_apply, Fin.sum_univ_two]
     exact congrArg P.1 (Prod.ext (by ring) (by ring))
+
 @[simp] theorem evalHarmonic_zero {m : ℕ} (q : QuatSpace4) :
     evalHarmonic (0 : HarmonicPolySpace m) q = 0 := rfl
+
 @[simp] theorem evalHarmonic_smul {m : ℕ} (a : ℂ) (P : HarmonicPolySpace m) (q : QuatSpace4) :
     evalHarmonic (a • P) q = a * evalHarmonic P q := rfl
+
 theorem evalHarmonic_sum {m : ℕ} {ι : Type*} (s : Finset ι) (f : ι → HarmonicPolySpace m)
     (q : QuatSpace4) : evalHarmonic (∑ i ∈ s, f i) q = ∑ i ∈ s, evalHarmonic (f i) q := by
   simp only [evalHarmonic, Submodule.coe_sum, Finset.sum_apply]
+
 theorem evalHarmonic_real_smul {m : ℕ} (P : HarmonicPolySpace m) (r : ℝ) (q : QuatSpace4) :
     evalHarmonic P (r • q) = (r : ℂ) ^ m * evalHarmonic P q := by
   simp only [evalHarmonic, smul_fst, smul_snd, Complex.real_smul, map_mul, Complex.conj_ofReal,
     neg_mul_eq_mul_neg, harmonicPolySpace_homog]
+
 theorem evalHarmonic_hurwitzPolyAct_star {m : ℕ} (α : HurwitzQuaternion) (P : HarmonicPolySpace m)
     (q : QuatSpace4) :
     evalHarmonic (hurwitzPolyAct m (star α) P) q = evalHarmonic P (quatMul4 (hurwitzToC2 α) q) := by
@@ -604,9 +673,11 @@ theorem evalHarmonic_hurwitzPolyAct_star {m : ℕ} (α : HurwitzQuaternion) (P :
     star_star, quatToMat2C, quatMul4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     toLp_fst, toLp_snd, map_add, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply]
   exact congrArg P.1 (Prod.ext (by ring) (by ring))
+
 theorem quatMul4_assoc (p q r : QuatSpace4) :
     quatMul4 (quatMul4 p q) r = quatMul4 p (quatMul4 q r) := by
   apply q4_ext <;> simp [quatMul4] <;> ring
+
 theorem evalHarmonic_hurwitzPolyAct_unit {m : ℕ} {u : HurwitzQuaternion} (hu : u.normSq = 1)
     (P : HarmonicPolySpace m) (q : QuatSpace4) :
     evalHarmonic (hurwitzPolyAct m u P) (quatMul4 (hurwitzToC2 u) q) = evalHarmonic P q := by
@@ -614,6 +685,7 @@ theorem evalHarmonic_hurwitzPolyAct_unit {m : ℕ} {u : HurwitzQuaternion} (hu :
   rw [← star_star u, evalHarmonic_hurwitzPolyAct_star, star_star, ← quatMul4_assoc,
     ← hurwitzToC2_mul, hst, hurwitzToC2_one, show quatMul4 (toLp 2 (1, 0)) q = q by
       apply q4_ext <;> simp [quatMul4]]
+
 theorem exists_unit_evalHarmonic_ne_zero {m : ℕ} (hm : 1 ≤ m) {P : HarmonicPolySpace m}
     (hP : P ≠ 0) : ∃ q₁ : QuatSpace4, ‖q₁‖ = 1 ∧ evalHarmonic P q₁ ≠ 0 := by
   have ⟨uv, huv⟩ : ∃ uv : ℂ × ℂ, P.1 uv ≠ 0 := by
@@ -631,14 +703,17 @@ theorem exists_unit_evalHarmonic_ne_zero {m : ℕ} (hm : 1 ≤ m) {P : HarmonicP
     neg_mul_eq_mul_neg, w, toLp_fst, toLp_snd, map_neg, neg_neg, Complex.conj_conj,
     harmonicPolySpace_homog]
   exact mul_ne_zero (pow_ne_zero m (Complex.ofReal_ne_zero.mpr (inv_ne_zero hn.ne'))) huv
+
 /-- Single summand `P_m(w)_r · exp(π i ‖w‖² z)` of the 4D harmonic theta series. -/
 abbrev harmonicTheta4Term (m : ℕ) (r : Fin (m + 1)) (w : QuatSpace4) (z : ℂ) : ℂ :=
   quatHarmonicVec m w r * cexp (π * I * (‖w‖ ^ 2 : ℝ) * z)
+
 /-- 4D spherical-harmonic coset theta series of degree `m` and component `r` on `L ⊆ QuatSpace4`. -/
 @[expose] def harmonicTheta4 (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4)
     (m : ℕ) (r : Fin (m + 1)) (τ : ℍ) : ℂ :=
   ∑' v : L, quatHarmonicVec m (γ + (v : QuatSpace4)) r *
     cexp (π * I * (‖γ + (v : QuatSpace4)‖ ^ 2 : ℝ) * τ)
+
 private lemma norm_harmonicTheta4Term_le (m : ℕ) (r : Fin (m + 1)) {y : ℝ} (hy : 0 < y) (w : Q4)
     {z : ℂ} (hz : y ≤ z.im) : ‖harmonicTheta4Term m r w z‖ ≤
       (1 + (m.factorial : ℝ) / (π * y / 2) ^ m) * Real.exp (-(π * y / 2) * ‖w‖ ^ 2) := by
@@ -672,12 +747,14 @@ private lemma norm_harmonicTheta4Term_le (m : ℕ) (r : Fin (m + 1)) {y : ℝ} (
     (norm_nonneg _) (pow_nonneg (norm_nonneg w) m)).trans <| (le_of_eq (by
       rw [mul_assoc, ← Real.exp_add]; congr 2; simp only [c]; ring)).trans
     (mul_le_mul_of_nonneg_right h4 (Real.exp_pos _).le)
+
 theorem summable_norm_harmonicTheta4 (L : Submodule ℤ QuatSpace4) [DiscreteTopology L]
     (γ : QuatSpace4) (m : ℕ) (r : Fin (m + 1)) (τ : ℍ) :
     Summable fun v : L ↦ ‖harmonicTheta4Term m r (γ + (v : QuatSpace4)) τ‖ :=
   .of_nonneg_of_le (fun _ ↦ norm_nonneg _)
     (fun _ ↦ norm_harmonicTheta4Term_le m r τ.im_pos _ le_rfl)
     ((ZLattice.summable_exp_neg_mul_norm_add_sq L (c := π * τ.im / 2) (by positivity) γ).mul_left _)
+
 theorem mdifferentiable_harmonicTheta4 (L : Submodule ℤ QuatSpace4) [DiscreteTopology L]
     (γ : QuatSpace4) (m : ℕ) (r : Fin (m + 1)) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (harmonicTheta4 L γ m r) := by
@@ -691,6 +768,7 @@ theorem mdifferentiable_harmonicTheta4 (L : Submodule ℤ QuatSpace4) [DiscreteT
     (by filter_upwards [hU.mem_nhds (half_lt_self hz')] with w hw
         simp [harmonicTheta4, UpperHalfPlane.ofComplex_apply_of_im_pos
           (lt_trans (half_pos hz') hw)]) |>.differentiableWithinAt
+
 private lemma fourier_quatHarmonic_mul_gaussian {b : ℂ} (hb : 0 < b.re) (m : ℕ) (r : Fin (m + 1))
     (ξ : Q4) : 𝓕 (fun p : Q4 ↦ quatHarmonicVec m p r * cexp (-b * (‖p‖ ^ 2 : ℝ))) ξ =
       (π / b) ^ (m + 2) * (-I) ^ m * quatHarmonicVec m ξ r * cexp (-π ^ 2 * (‖ξ‖ ^ 2 : ℝ) / b) := by
@@ -727,6 +805,7 @@ private lemma fourier_quatHarmonic_mul_gaussian {b : ℂ} (hb : 0 < b.re) (m : �
     show -π ^ 2 * ((‖ξ.fst‖ ^ 2 + ‖ξ.snd‖ ^ 2 : ℝ) : ℂ) / b =
       (-π ^ 2 * ‖ξ.fst‖ ^ 2 / b) + (-π ^ 2 * ‖ξ.snd‖ ^ 2 / b) by push_cast; ring,
     Complex.exp_add]; ring
+
 /-- **4D Harmonic Poisson Inversion** for odd degree `2 * e₀ + 1` (weight `2 * e₀ + 3`). -/
 theorem harmonicTheta4_S_smul (L : Submodule ℤ QuatSpace4) [DiscreteTopology L] [IsZLattice ℝ L]
     (v : QuatSpace4) (e₀ : ℕ) (r : Fin (2 * e₀ + 2)) (τ : ℍ) :
@@ -768,6 +847,7 @@ theorem harmonicTheta4_S_smul (L : Submodule ℤ QuatSpace4) [DiscreteTopology L
       tsum_congr fun ℓ ↦ by rw [hΦ, neg_neg]; congr 2; push_cast; ring,
     SchwartzMap.tsum_eq_tsum_dual_fourier, ← tsum_mul_left, ← tsum_mul_left]
   exact tsum_congr fun m ↦ by rw [hF]; ring
+
 private lemma harmonicTheta4_neg_odd (L : Submodule ℤ Q4) (γ : Q4) (e₀ : ℕ) (r : Fin (2 * e₀ + 2)) :
     harmonicTheta4 L (-γ) (2 * e₀ + 1) r = -harmonicTheta4 L γ (2 * e₀ + 1) r := by
   ext τ; rw [Pi.neg_apply, harmonicTheta4, harmonicTheta4, ← (Equiv.neg L).tsum_eq, ← tsum_neg]
@@ -779,6 +859,7 @@ private lemma harmonicTheta4_neg_odd (L : Submodule ℤ Q4) (γ : Q4) (e₀ : �
     cexp (π * I * (‖γ + (v : Q4)‖ ^ 2 : ℝ) * τ) * (by
       rw [← pow_add, Nat.sub_add_cancel (by omega)]; exact Odd.neg_one_pow ⟨e₀, by omega⟩ :
       (-1 : ℂ) ^ (2 * e₀ + 1 - r.1) * (-1 : ℂ) ^ r.1 = -1)
+
 private lemma harmonicTheta4_smul (L : Submodule ℤ Q4) {c : ℝ} (hc : c ≠ 0) (γ : Q4) (m : ℕ)
     (r : Fin (m + 1)) (τ : ℍ) : harmonicTheta4 (c • L) (c • γ) m r τ = (c : ℂ) ^ m *
       harmonicTheta4 L γ m r ((⟨c ^ 2, sq_pos_of_ne_zero hc⟩ : {r : ℝ // 0 < r}) • τ) := by
@@ -797,6 +878,7 @@ private lemma harmonicTheta4_smul (L : Submodule ℤ Q4) {c : ℝ} (hc : c ≠ 0
     rw [show (c : ℂ) ^ m = (c : ℂ) ^ (m - r.1) * (c : ℂ) ^ r.1 by
       rw [← pow_add, Nat.sub_add_cancel (Nat.lt_succ_iff.mp r.2)]]; ring, mul_assoc]
   congr 3; push_cast; ring
+
 private lemma tsum_harmonicTheta4Term_fiber (L : Submodule ℤ Q4) {M : Submodule ℤ Q4} (hML : M ≤ L)
     (γ : Q4) (m : ℕ) (r : Fin (m + 1)) (y : L ⧸ M.submoduleOf L) (τ : ℍ) :
     ∑' b : (Submodule.Quotient.mk ⁻¹' {y} : Set L), harmonicTheta4Term m r (γ + ((b : L) : Q4)) τ =
@@ -809,6 +891,7 @@ private lemma tsum_harmonicTheta4Term_fiber (L : Submodule ℤ Q4) {M : Submodul
   rw [harmonicTheta4, ← e.tsum_eq]; exact tsum_congr fun v ↦ by
     rw [show ((e v : L) : Q4) = ((Quotient.out y : L) : Q4) + v by
       simp [e, AddMonoidHom.fiberEquivKer_symm_apply]; rfl, add_assoc]
+
 theorem harmonicTheta4_vadd_eq_mul (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4) (m : ℕ)
     (r : Fin (m + 1)) {t : ℝ} (h : ∀ v ∈ L, ∃ j : ℤ, (‖γ + v‖ ^ 2 - ‖γ‖ ^ 2) * t = 2 * j)
     (τ : ℍ) : harmonicTheta4 L γ m r (t +ᵥ τ) =
@@ -820,6 +903,7 @@ theorem harmonicTheta4_vadd_eq_mul (L : Submodule ℤ QuatSpace4) (γ : QuatSpac
       Complex.exp_eq_exp_iff_exists_int.mpr ⟨j, by
         linear_combination π * I * (by rw [← sub_mul]; exact_mod_cast hj :
           ((‖γ + (v : Q4)‖ ^ 2 : ℝ) : ℂ) * t - ((‖γ‖ ^ 2 : ℝ) : ℂ) * t = 2 * j)⟩]; ring
+
 theorem tendsto_sum_zero {ι : Type*} {l : Filter ℍ} (s : Finset ι) {f : ι → ℍ → ℂ}
     (h : ∀ i ∈ s, Tendsto (f i) l (𝓝 0)) : Tendsto (fun τ ↦ ∑ i ∈ s, f i τ) l (𝓝 0) := by
   classical
@@ -828,6 +912,7 @@ theorem tendsto_sum_zero {ι : Type*} {l : Filter ℍ} (s : Finset ι) {f : ι �
   | insert a t ha ih =>
     simp_rw [Finset.sum_insert ha]; simpa only [add_zero] using
       (h a (Finset.mem_insert_self a t)).add (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
+
 /-- **Cusp Vanishing at All Rational Cusps** for `harmonicTheta4` of odd degree `2 * e₀ + 1`. -/
 theorem isZeroAt_harmonicTheta4 {L : Submodule ℤ QuatSpace4} [DiscreteTopology L] [IsZLattice ℝ L]
     (hL : ZLattice.IsEven L) {γ : QuatSpace4} (hγ : γ ∈ dual L) (e₀ : ℕ) (r : Fin (2 * e₀ + 2))
@@ -907,6 +992,7 @@ theorem isZeroAt_harmonicTheta4 {L : Submodule ℤ QuatSpace4} [DiscreteTopology
     rw [SlashAction.slash_mul, hT, ModularForm.SL_smul_slash]
     change Tendsto (fun τ ↦ cexp (π * I * (‖(γ' : Q4)‖ ^ 2 : ℝ)) * _) atImInfty (𝓝 0)
     simpa only [mul_zero] using tendsto_const_nhds.mul (ih γ')
+
 private lemma harmonicTheta4_vadd_eq_sum {L : Submodule ℤ Q4} [DiscreteTopology L]
     (hL : ZLattice.IsEven L) (γ : dual L) (e₀ : ℕ) (r : Fin (2 * e₀ + 2)) (a : ℤ) {c : ℕ}
     [NeZero c] [Fintype (L ⧸ ((c : ℝ) • L).submoduleOf L)] (τ : ℍ) :
@@ -937,6 +1023,7 @@ private lemma harmonicTheta4_vadd_eq_sum {L : Submodule ℤ Q4} [DiscreteTopolog
   rw [norm_add_sq_real, show ((a • γ : dual L) : Q4) = (a : ℝ) • (γ : Q4) by
       simp [Int.cast_smul_eq_zsmul], inner_smul_right, real_inner_comm (v : Q4)]
   push_cast; field_simp [Complex.ofReal_ne_zero.mpr hcR]; ring
+
 /-- **4D Harmonic Coset Splitting Under `Γ₀(level L)`** for weight `2 * e₀ + 3`. -/
 theorem harmonicTheta4_slash_eq_gaussSum_smul {L : Submodule ℤ QuatSpace4} [DiscreteTopology L]
     [IsZLattice ℝ L] (hL : ZLattice.IsEven L) (A : SL(2, ℤ)) {c : ℕ} [NeZero c]
@@ -1052,22 +1139,27 @@ theorem harmonicTheta4_slash_eq_gaussSum_smul {L : Submodule ℤ QuatSpace4} [Di
     rw [tsum_mul_left]; simp_rw [wy, harmonicTheta4Term, ← mul_assoc]; ring
   · rw [hcollapse]; linear_combination (covolume L : ℂ)⁻¹ * (-I) ^ 2 * ZLattice.gaussSum L hL
       (A 0 0) c * e2 (A 0 0 * A 0 1 * ‖(γ : Q4)‖ ^ 2 / 2) * Θ L (A 0 0 • γ) τ * hfac
+
 /-- General harmonic-polynomial 4D coset theta series for `P : HarmonicPolySpace m`. -/
 @[expose] def harmonicTheta4Poly (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4)
     (m : ℕ) (P : HarmonicPolySpace m) (τ : ℍ) : ℂ :=
   ∑' v : L, evalHarmonic P (γ + (v : QuatSpace4)) *
     cexp (π * I * (‖γ + (v : QuatSpace4)‖ ^ 2 : ℝ) * τ)
+
 theorem harmonicTheta4Poly_apply (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4) (m : ℕ)
     (P : HarmonicPolySpace m) (τ : ℍ) :
     harmonicTheta4Poly L γ m P τ = ∑' v : L, evalHarmonic P (γ + (v : QuatSpace4)) *
       cexp (π * I * (‖γ + (v : QuatSpace4)‖ ^ 2 : ℝ) * τ) := rfl
+
 @[simp] theorem harmonicTheta4Poly_zero (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4) (m : ℕ)
     (τ : ℍ) : harmonicTheta4Poly L γ m 0 τ = 0 := by simp [harmonicTheta4Poly]
+
 theorem harmonicTheta4Poly_smul (L : Submodule ℤ QuatSpace4) (γ : QuatSpace4) (m : ℕ) (a : ℂ)
     (P : HarmonicPolySpace m) :
     harmonicTheta4Poly L γ m (a • P) = a • harmonicTheta4Poly L γ m P := by
   ext τ; rw [Pi.smul_apply, smul_eq_mul, harmonicTheta4Poly, harmonicTheta4Poly, ← tsum_mul_left]
   exact tsum_congr fun _ ↦ by simp only [evalHarmonic_smul, mul_assoc]
+
 theorem harmonicTheta4Poly_translate (L : Submodule ℤ QuatSpace4) {γ δ : QuatSpace4}
     (hsub : γ - δ ∈ L) (m : ℕ) (P : HarmonicPolySpace m) :
     harmonicTheta4Poly L γ m P = harmonicTheta4Poly L δ m P := by
@@ -1075,6 +1167,7 @@ theorem harmonicTheta4Poly_translate (L : Submodule ℤ QuatSpace4) {γ δ : Qua
   let e : L ≃ L := Equiv.addRight ⟨δ - γ, by simpa [neg_sub] using L.neg_mem hsub⟩
   rw [← e.tsum_eq]; exact tsum_congr fun v ↦ by
     rw [show γ + ((e v : L) : Q4) = δ + (v : Q4) by change γ + ((v : Q4) + (δ - γ)) = _; abel]
+
 theorem summable_harmonicTheta4Poly_term (L : Submodule ℤ QuatSpace4) [DiscreteTopology L]
     (γ : QuatSpace4) (m : ℕ) (P : HarmonicPolySpace m) (τ : ℍ) :
     Summable fun v : L ↦ evalHarmonic P (γ + (v : QuatSpace4)) *
@@ -1086,6 +1179,7 @@ theorem summable_harmonicTheta4Poly_term (L : Submodule ℤ QuatSpace4) [Discret
     rw [evalHarmonic, hcf]; simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
     exact Finset.sum_congr rfl fun r _ ↦ by rw [harmonicTheta4Term, quatHarmonicVec]; ring]
   exact summable_sum fun r _ ↦ ((summable_norm_harmonicTheta4 L γ m r τ).of_norm).mul_left _
+
 theorem harmonicTheta4Poly_eq_sum (L : Submodule ℤ QuatSpace4) [DiscreteTopology L]
     (m : ℕ) (P : HarmonicPolySpace m) : ∃ cf : Fin (m + 1) → ℂ, ∀ γ τ,
       harmonicTheta4Poly L γ m P τ = ∑ r : Fin (m + 1), cf r * harmonicTheta4 L γ m r τ := by
@@ -1105,8 +1199,10 @@ theorem harmonicTheta4Poly_eq_sum (L : Submodule ℤ QuatSpace4) [DiscreteTopolo
   zero_mem' := ⟨0, mul_zero _⟩
   add_mem' := fun ⟨a, ha⟩ ⟨b, hb⟩ ↦ ⟨a + b, by dsimp only at ha hb ⊢; rw [mul_add, ha, hb]⟩
   neg_mem' := fun ⟨a, ha⟩ ↦ ⟨-a, by dsimp only at ha ⊢; rw [mul_neg, ha]⟩
+
 private lemma hurwitzIdeal2_mul_right {z : HQ} (hz : z ∈ hurwitzIdeal2) (y : HQ) :
     z * y ∈ hurwitzIdeal2 := by rcases hz with ⟨w, rfl⟩; exact ⟨w * y, (mul_assoc _ _ _).symm⟩
+
 /-- `hurwitzIdeal2` is closed under left multiplication by `HurwitzQuaternion`. -/
 theorem hurwitzIdeal2_mul_left {z : HurwitzQuaternion} (hz : z ∈ hurwitzIdeal2)
     (y : HurwitzQuaternion) : y * z ∈ hurwitzIdeal2 := by
@@ -1114,12 +1210,14 @@ theorem hurwitzIdeal2_mul_left {z : HurwitzQuaternion} (hz : z ∈ hurwitzIdeal2
   refine ⟨⟨y.a + y.c + y.d, y.b + y.c + y.d, y.c + y.d, -2 * y.c - y.d⟩ * w, ?_⟩
   dsimp only; rw [← mul_assoc, ← mul_assoc]; congr 1
   ext <;> simp [a_mul, b_mul, c_mul, d_mul] <;> ring
+
 /-- Every multiple `(4 : ℤ) • x` lies in `hurwitzIdeal2`. -/
 theorem four_zsmul_mem_hurwitzIdeal2 (x : HurwitzQuaternion) : (4 : ℤ) • x ∈ hurwitzIdeal2 := by
   refine ⟨⟨1, -1, 0, 0⟩ * x, ?_⟩; dsimp only
   rw [← mul_assoc, show (⟨2, 2, 0, 0⟩ : HQ) * ⟨1, -1, 0, 0⟩ = ((4 : ℤ) : HQ) from by
     ext <;> simp only [a_mul, b_mul, c_mul, d_mul, a_intCast, b_intCast, c_intCast, d_intCast] <;>
       norm_num, zsmul_eq_mul]
+
 /-- Coordinate divisibility criterion for membership in `hurwitzIdeal2`. -/
 theorem mem_hurwitzIdeal2_of_coords {z : HurwitzQuaternion} (ha : 2 ∣ z.a) (hb : 2 ∣ z.b)
     (hc : 2 ∣ z.c)
@@ -1128,10 +1226,12 @@ theorem mem_hurwitzIdeal2_of_coords {z : HurwitzQuaternion} (ha : 2 ∣ z.a) (hb
   rcases hd with ⟨d₁, hd⟩; rcases hs with ⟨s, hs⟩
   refine ⟨⟨s + d₁, s - a₁, c₁ + d₁, -c₁⟩, ?_⟩
   dsimp only; ext <;> simp only [a_mul, b_mul, c_mul, d_mul] <;> omega
+
 private lemma eight_dvd_normSq_of_mem_hurwitzIdeal2 {z : HQ} (hz : z ∈ hurwitzIdeal2) :
     8 ∣ z.normSq := by
   rcases hz with ⟨y, rfl⟩
   exact ⟨y.normSq, by dsimp only; rw [HurwitzQuaternion.normSq_mul, normSq_def]; norm_num⟩
+
 /-- Adding an element of `hurwitzIdeal2` preserves `normSq` modulo `4`. -/
 theorem normSq_add_mod4_of_mem_hurwitzIdeal2 {z : HurwitzQuaternion} (hz : z ∈ hurwitzIdeal2)
     (x : HurwitzQuaternion) :
@@ -1144,10 +1244,13 @@ theorem normSq_add_mod4_of_mem_hurwitzIdeal2 {z : HurwitzQuaternion} (hz : z ∈
       rw [normSq_def, normSq_def]; simp only [HurwitzQuaternion.a_add, HurwitzQuaternion.b_add,
         HurwitzQuaternion.c_add, HurwitzQuaternion.d_add, a_mul, b_mul, c_mul, d_mul]; ring⟩
   dsimp only; omega
+
 /-- Finite quotient `HurwitzQuaternion ⧸ hurwitzIdeal2` of cardinality `64`. -/
 abbrev HurwitzMod2 := HurwitzQuaternion ⧸ hurwitzIdeal2
+
 /-- Canonical additive quotient projection `HurwitzQuaternion →+ HurwitzMod2`. -/
 @[expose] def hurwitzMod2Mk : HurwitzQuaternion →+ HurwitzMod2 := QuotientAddGroup.mk' hurwitzIdeal2
+
 /-- Ring multiplication induced on `HurwitzMod2`. -/
 @[expose] def hurwitzMod2Mul : HurwitzMod2 → HurwitzMod2 → HurwitzMod2 :=
   Quotient.lift₂ (fun x y : HurwitzQuaternion ↦ hurwitzMod2Mk (x * y)) fun x₁ y₁ x₂ y₂ hx hy ↦ by
@@ -1157,30 +1260,38 @@ abbrev HurwitzMod2 := HurwitzQuaternion ⧸ hurwitzIdeal2
     rw [show -(x₁ * y₁) + x₂ * y₂ = (-x₁ + x₂) * y₁ + x₂ * (-y₁ + y₂) by
       rw [add_mul, neg_mul, mul_add, mul_neg]; abel]
     exact hurwitzIdeal2.add_mem (hurwitzIdeal2_mul_right hx' y₁) (hurwitzIdeal2_mul_left hy' x₂)
+
 /-- Predicate selecting odd-norm residue classes in `HurwitzMod2`. -/
 @[expose] def hurwitzMod2OddPred : HurwitzMod2 → Prop :=
   Quotient.lift (fun x : HurwitzQuaternion ↦ Odd x.normSq) fun x y h ↦ propext <| by
     have hm := normSq_add_mod4_of_mem_hurwitzIdeal2 (QuotientAddGroup.leftRel_apply.mp h) x
     rw [show x + (-x + y) = y by abel] at hm; simp only [Int.odd_iff]; omega
+
 /-- Subtype of the `48` odd-norm classes in `HurwitzMod2`. -/
 abbrev HurwitzMod2Odd := {c : HurwitzMod2 // hurwitzMod2OddPred c}
+
 /-- Explicit norm-`7` involution `s = 1 + 2 ω ∈ HurwitzQuaternion` (`s² ≡ 1 mod I₂`). -/
 @[expose] def hurwitzInvS : HurwitzQuaternion := ⟨1, 0, 0, 2⟩
+
 private lemma hurwitzInvS_normSq : hurwitzInvS.normSq = 7 := by
   rw [hurwitzInvS, normSq_def]; norm_num
+
 /-- `hurwitzInvS` squares to `1` modulo `hurwitzIdeal2`. -/
 theorem hurwitzInvS_sq_sub_one : hurwitzInvS * hurwitzInvS - 1 ∈ hurwitzIdeal2 := by
   refine mem_hurwitzIdeal2_of_coords ?_ ?_ ?_ ?_ ?_ <;>
     simp [hurwitzInvS, a_mul, b_mul, c_mul, d_mul]
+
 /-- Compatibility of `hurwitzMod2Mul` with `hurwitzMod2Mk`. -/
 theorem hurwitzMod2Mul_mk (x y : HurwitzQuaternion) :
     hurwitzMod2Mul (hurwitzMod2Mk x) (hurwitzMod2Mk y) = hurwitzMod2Mk (x * y) := rfl
+
 /-- Associativity of `hurwitzMod2Mul`. -/
 theorem hurwitzMod2Mul_assoc (a b c : HurwitzMod2) :
     hurwitzMod2Mul (hurwitzMod2Mul a b) c = hurwitzMod2Mul a (hurwitzMod2Mul b c) := by
   obtain ⟨x, rfl⟩ := Quotient.exists_rep a; obtain ⟨y, rfl⟩ := Quotient.exists_rep b
   obtain ⟨z, rfl⟩ := Quotient.exists_rep c
   change hurwitzMod2Mk (x * y * z) = hurwitzMod2Mk (x * (y * z)); rw [mul_assoc]
+
 /-- Finiteness of the mod-`I₂` Hurwitz quotient `HurwitzMod2`. -/
 theorem finite_hurwitzMod2 : Finite HurwitzMod2 := by
   refine Finite.of_surjective (fun t : ZMod 4 × ZMod 4 × ZMod 4 × ZMod 4 ↦
@@ -1200,27 +1311,33 @@ theorem finite_hurwitzMod2 : Finite HurwitzMod2 := by
       HurwitzQuaternion.c_neg, HurwitzQuaternion.d_neg, a_mul, b_mul, c_mul, d_mul,
       a_intCast, b_intCast, c_intCast, d_intCast] <;> omega
   rw [heq]; exact four_zsmul_mem_hurwitzIdeal2 _
+
 /-- Canonical `Finite` instance on `HurwitzMod2`. -/
 instance instFiniteHurwitzMod2 : Finite HurwitzMod2 := finite_hurwitzMod2
+
 /-- Canonical `Fintype` instance on `HurwitzMod2Odd`. -/
 instance instFintypeHurwitzMod2Odd : Fintype HurwitzMod2Odd := Fintype.ofFinite _
+
 /-- Left multiplication on `HurwitzMod2Odd` by an odd-norm Hurwitz quaternion `α`. -/
 @[expose] def hurwitzMod2OddMulLeft (α : HurwitzQuaternion) (hα : Odd α.normSq)
     (c : HurwitzMod2Odd) : HurwitzMod2Odd :=
   ⟨hurwitzMod2Mul (hurwitzMod2Mk α) c.1, by
     obtain ⟨x, hx⟩ := Quotient.exists_rep c.1; have hc := c.2; rw [← hx] at hc ⊢
     change Odd (α * x).normSq; rw [HurwitzQuaternion.normSq_mul]; exact hα.mul hc⟩
+
 /-- Right multiplication by the norm-`7` involution `hurwitzInvS` on `HurwitzMod2Odd`. -/
 @[expose] def hurwitzMod2OddMulS (c : HurwitzMod2Odd) : HurwitzMod2Odd :=
   ⟨hurwitzMod2Mul c.1 (hurwitzMod2Mk hurwitzInvS), by
     obtain ⟨x, hx⟩ := Quotient.exists_rep c.1; have hc := c.2; rw [← hx] at hc ⊢
     change Odd (x * hurwitzInvS).normSq
     rw [HurwitzQuaternion.normSq_mul, hurwitzInvS_normSq]; exact hc.mul ⟨3, by norm_num⟩⟩
+
 /-- Negation involution `c ↦ -c` on `HurwitzMod2Odd`. -/
 @[expose] def hurwitzMod2OddNeg (c : HurwitzMod2Odd) : HurwitzMod2Odd :=
   ⟨-c.1, by
     obtain ⟨x, hx⟩ := Quotient.exists_rep c.1; have hc := c.2; rw [← hx] at hc ⊢
     change Odd (-x).normSq; rwa [HurwitzQuaternion.normSq_neg]⟩
+
 /-- Every odd-norm class in `HurwitzMod2Odd` has a unique unit representative modulo `s`. -/
 theorem hurwitzMod2Odd_unique_unit (c : HurwitzMod2Odd) :
     ∃! u : HurwitzQuaternionˣ,

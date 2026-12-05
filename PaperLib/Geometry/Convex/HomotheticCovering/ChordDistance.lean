@@ -50,6 +50,7 @@ variable {E : Type*} [TopologicalSpace E] [AddCommMonoid E]
 `(coveringNumberBy K (interior K)).toNat`. Guard callers with `IsConvexBody K` to avoid the
 totalized `ENat.toNat ⊤ = 0` default. -/
 noncomputable def interiorCoveringNumber (K : Set E) : ℕ := (coveringNumberBy K (interior K)).toNat
+
 theorem interiorCoveringNumber_def (K : Set E) :
     interiorCoveringNumber K = (coveringNumberBy K (interior K)).toNat := rfl
 end InteriorCoveringBasic
@@ -73,10 +74,12 @@ theorem coveringNumberBy_interior_lt_top {K : Set E} (hK : IsConvexBody K) :
 theorem coe_interiorCoveringNumber {K : Set E} (hK : IsConvexBody K) :
     (interiorCoveringNumber K : ℕ∞) = coveringNumberBy K (interior K) :=
   ENat.natCast_toNat (coveringNumberBy_interior_lt_top hK).ne
+
 /-- Order bridge between `interiorCoveringNumber K` and `coveringNumberBy K (interior K)`. -/
 theorem interiorCoveringNumber_le_iff {K : Set E} (hK : IsConvexBody K) {m : ℕ} :
     interiorCoveringNumber K ≤ m ↔ coveringNumberBy K (interior K) ≤ (m : ℕ∞) := by
   rw [← coe_interiorCoveringNumber hK]; exact_mod_cast Iff.rfl
+
 /-- Every full-dimensional convex body `K` satisfies `1 ≤ interiorCoveringNumber K`. -/
 theorem interiorCoveringNumber_pos {K : Set E} (hK : IsConvexBody K) :
     1 ≤ interiorCoveringNumber K := by
@@ -84,6 +87,7 @@ theorem interiorCoveringNumber_pos {K : Set E} (hK : IsConvexBody K) :
   have hcov0 : coveringNumberBy K (interior K) = 0 :=
     le_antisymm ((interiorCoveringNumber_le_iff hK).mp (by omega)) bot_le
   exact hK.nonempty.ne_empty (coveringNumberBy_eq_zero_iff.mp hcov0)
+
 /-- Affine invariance of `Convex.interiorCoveringNumber` in finite-dimensional normed spaces. -/
 theorem interiorCoveringNumber_image_affineEquiv {F : Type*} [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (e : E ≃ᵃ[ℝ] F) (K : Set E) :
@@ -137,9 +141,11 @@ variable {E : Type*} [PseudoMetricSpace E] [AddCommGroup E] [Module ℝ E]
 /-- Maximum length of a chord `[r, s]` (`r, s ∈ K`) parallel to `q - p`. -/
 noncomputable def maxParallelChordLength (K : Set E) (p q : E) : ℝ :=
   sSup {d : ℝ | ∃ r ∈ K, ∃ s ∈ K, (∃ t : ℝ, s - r = t • (q - p)) ∧ d = dist r s}
+
 theorem maxParallelChordLength_def (K : Set E) (p q : E) :
     maxParallelChordLength K p q =
       sSup {d : ℝ | ∃ r ∈ K, ∃ s ∈ K, (∃ t : ℝ, s - r = t • (q - p)) ∧ d = dist r s} := rfl
+
 /-- Symmetry of `Convex.maxParallelChordLength` in the endpoints `p, q`. -/
 theorem maxParallelChordLength_symm (K : Set E) (p q : E) :
     maxParallelChordLength K p q = maxParallelChordLength K q p := by
@@ -153,16 +159,20 @@ theorem maxParallelChordLength_symm (K : Set E) (p q : E) :
 `2 * dist p q / maxParallelChordLength K p q` when `p ≠ q`. -/
 noncomputable def minkowskiChordDist (K : Set E) (p q : E) : ℝ :=
   @ite _ (p = q) (Classical.propDecidable _) 0 (2 * dist p q / maxParallelChordLength K p q)
+
 theorem minkowskiChordDist_def (K : Set E) (p q : E) :
     minkowskiChordDist K p q = @ite _ (p = q) (Classical.propDecidable _) 0
       (2 * dist p q / maxParallelChordLength K p q) := rfl
+
 /-- `Convex.minkowskiChordDist` vanishes on the diagonal. -/
 @[simp] theorem minkowskiChordDist_self (K : Set E) (p : E) : minkowskiChordDist K p p = 0 := by
   simp [minkowskiChordDist]
+
 /-- Off-diagonal evaluation of `Convex.minkowskiChordDist`. -/
 theorem minkowskiChordDist_eq_of_ne {K : Set E} {p q : E} (hpq : p ≠ q) :
     minkowskiChordDist K p q = 2 * dist p q / maxParallelChordLength K p q := by
   simp [minkowskiChordDist, hpq]
+
 /-- Symmetry of `Convex.minkowskiChordDist` in `p` and `q`. -/
 theorem minkowskiChordDist_symm (K : Set E) (p q : E) :
     minkowskiChordDist K p q = minkowskiChordDist K q p := by
@@ -201,6 +211,7 @@ theorem minkowskiChordDist_pos_of_ne {K : Set E} (hK : IsConvexBody K) {p q : E}
     0 < minkowskiChordDist K p q := by
   rw [minkowskiChordDist_eq_of_ne hpq]
   exact div_pos (mul_pos zero_lt_two (dist_pos.mpr hpq)) (maxParallelChordLength_pos hK hpq)
+
 /-- Nonnegativity of `Convex.minkowskiChordDist` for a full-dimensional convex body `K`. -/
 theorem minkowskiChordDist_nonneg {K : Set E} (hK : IsConvexBody K) (p q : E) :
     0 ≤ minkowskiChordDist K p q := by
@@ -288,16 +299,20 @@ def IsParallelepiped {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
 theorem isParallelepiped_def {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d))) :
     IsParallelepiped K = (∃ e : EuclideanSpace ℝ (Fin d) ≃ᵃ[ℝ] EuclideanSpace ℝ (Fin d),
       K = e '' symmUnitCube d) := rfl
+
 @[simp, grind =] theorem isParallelepiped_iff {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))} :
     IsParallelepiped K ↔ ∃ e : EuclideanSpace ℝ (Fin d) ≃ᵃ[ℝ] EuclideanSpace ℝ (Fin d),
       K = e '' symmUnitCube d := Iff.rfl
+
 /-- The symmetric unit cube `Convex.symmUnitCube d` is a parallelepiped. -/
 theorem isParallelepiped_symmUnitCube (d : ℕ) : IsParallelepiped (symmUnitCube d) :=
   ⟨AffineEquiv.refl ℝ _, by simp⟩
+
 /-- Every parallelepiped in `EuclideanSpace ℝ (Fin d)` is a full-dimensional convex body. -/
 theorem IsParallelepiped.isConvexBody {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
     (hK : IsParallelepiped K) : IsConvexBody K := by
   obtain ⟨e, rfl⟩ := hK; exact (isConvexBody_symmUnitCube d).image_affineEquiv e
+
 /-- The empty set is never a parallelepiped. -/
 theorem not_isParallelepiped_empty (d : ℕ) :
     ¬ IsParallelepiped (∅ : Set (EuclideanSpace ℝ (Fin d))) :=
@@ -374,6 +389,7 @@ theorem hadwigerCoveringConjecture_def (d : ℕ) :
     HadwigerCoveringConjecture d = (∀ K : Set (EuclideanSpace ℝ (Fin d)), IsConvexBody K →
       interiorCoveringNumber K ≤ 2 ^ d ∧
         (interiorCoveringNumber K = 2 ^ d ↔ IsParallelepiped K)) := rfl
+
 @[simp, grind =] theorem hadwigerCoveringConjecture_iff {d : ℕ} :
     HadwigerCoveringConjecture d ↔ ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsConvexBody K →
       interiorCoveringNumber K ≤ 2 ^ d ∧

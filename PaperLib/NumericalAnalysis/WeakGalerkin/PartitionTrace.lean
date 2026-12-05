@@ -64,22 +64,26 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 private lemma nontrivialEuclid (T : PolytopalPartition d Ω) :
     Nontrivial (EuclideanSpace ℝ (Fin d)) :=
   have : NeZero d := ⟨T.dim_pos.ne'⟩; inferInstance
+
 private def extSubFacetsOnFace (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face) :
     Finset (Σ j : T.SubCell K, T.SubFacetIdx K j) := by
   classical
   exact Finset.univ.filter fun p ↦
     p ∉ T.internalSubFacets K ∧ T.subNormal K p.1 p.2 = T.outNormal K e
+
 private lemma mem_extSubFacetsOnFace_iff {T : PolytopalPartition d Ω} {K : T.Cell} {e : T.Face}
     {p : Σ j : T.SubCell K, T.SubFacetIdx K j} :
     p ∈ extSubFacetsOnFace T K e ↔
       p ∉ T.internalSubFacets K ∧ T.subNormal K p.1 p.2 = T.outNormal K e := by
   classical
   simp [extSubFacetsOnFace]
+
 private lemma measurableSet_face_inter_subFacet (T : PolytopalPartition d Ω) (K : T.Cell)
     (e : T.Face) (p : Σ j : T.SubCell K, T.SubFacetIdx K j) :
     MeasurableSet (T.face e ∩ T.subFacet K p.1 p.2) :=
   (T.measurableSet_face e).inter
     (TauCeti.measurableSet_polyhedronFacet (T.subNormal K p.1) (T.subOffset K p.1) p.2)
+
 private lemma ae_mem_extSubFacetsOnFace (T : PolytopalPartition d Ω) (K : T.Cell)
     (e : T.Face) (he : e ∈ T.cellFaces K) :
     ∀ᵐ x ∂(μHE[d - 1].restrict (T.face e)),
@@ -89,6 +93,7 @@ private lemma ae_mem_extSubFacetsOnFace (T : PolytopalPartition d Ω) (K : T.Cel
     (ae_eq_set.1 (T.face_ae_eq_biUnion_externalSubFacet K e he)).1] with x hx hxe
   by_contra hnot; refine hx ⟨hxe, fun hmem ↦ ?_⟩
   obtain ⟨p, hp, hxp⟩ := mem_iUnion₂.1 hmem; exact hnot ⟨p, mem_extSubFacetsOnFace_iff.2 hp, hxp⟩
+
 private def restrictSubFacetToPieceL (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face)
     (p : Σ j : T.SubCell K, T.SubFacetIdx K j) :
     Lp ℝ 2 ((μHE[finrank ℝ (EuclideanSpace ℝ (Fin d)) - 1] :
@@ -96,6 +101,7 @@ private def restrictSubFacetToPieceL (T : PolytopalPartition d Ω) (K : T.Cell) 
       Lp ℝ 2 (μHE[d - 1].restrict (T.face e ∩ T.subFacet K p.1 p.2)) :=
   Lp.LpToLpOfMeasureLeSMul (c := 1) ENNReal.one_ne_top (by
     rw [one_smul]; exact Measure.restrict_mono inter_subset_right (le_of_eq (by simp)))
+
 private lemma norm_restrictSubFacetToPieceL_le (T : PolytopalPartition d Ω) (K : T.Cell)
     (e : T.Face) (p : Σ j : T.SubCell K, T.SubFacetIdx K j)
     (f : Lp ℝ 2 ((μHE[finrank ℝ (EuclideanSpace ℝ (Fin d)) - 1] :
@@ -108,6 +114,7 @@ private lemma norm_restrictSubFacetToPieceL_le (T : PolytopalPartition d Ω) (K 
       (ν := (μHE[finrank ℝ (EuclideanSpace ℝ (Fin d)) - 1] :
         Measure (EuclideanSpace ℝ (Fin d))).restrict (T.subFacet K p.1 p.2))
       (by rw [one_smul]; exact Measure.restrict_mono inter_subset_right (le_of_eq (by simp)))))
+
 private def subFacetCellTraceL (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face)
     (p : Σ j : T.SubCell K, T.SubFacetIdx K j) :
     W1p volume (T.cell K) 2 →L[ℝ] Lp ℝ 2 (μHE[d - 1].restrict (T.face e)) :=
@@ -117,6 +124,7 @@ private def subFacetCellTraceL (T : PolytopalPartition d Ω) (K : T.Cell) (e : T
   extFace.comp ((restrictSubFacetToPieceL T K e p).comp
     ((W1p.polyhedronFacetTrace (by simp) (T.isBounded_subPoly K p.1) p.2).comp
       (W1p.restrictL (T.subPoly_subset K p.1))))
+
 private lemma subFacetCellTraceL_ae_mem [Nontrivial (EuclideanSpace ℝ (Fin d))]
     (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face)
     (p : Σ j : T.SubCell K, T.SubFacetIdx K j) (u : W1p volume (T.cell K) 2) :
@@ -130,6 +138,7 @@ private lemma subFacetCellTraceL_ae_mem [Nontrivial (EuclideanSpace ℝ (Fin d))
         (W1p.restrictL (T.subPoly_subset K p.1) u)))
   dsimp only [restrictSubFacetToPieceL] at h1
   exact h1.trans (Lp.coeFn_LpToLpOfMeasureLeSMul (c := 1) ENNReal.one_ne_top _ _)
+
 private lemma subFacetCellTraceL_ae_notMem
     (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face)
     (p : Σ j : T.SubCell K, T.SubFacetIdx K j) (u : W1p volume (T.cell K) 2) :
@@ -168,10 +177,12 @@ theorem cellFaceTrace_def (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face
     (u v : W1p volume (T.cell K) 2) :
     cellFaceTrace T K e (u + v) = cellFaceTrace T K e u + cellFaceTrace T K e v :=
   map_add (cellFaceTrace T K e) u v
+
 theorem cellFaceTrace_smul (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face)
     (c : ℝ) (u : W1p volume (T.cell K) 2) :
     cellFaceTrace T K e (c • u) = c • cellFaceTrace T K e u :=
   map_smul (cellFaceTrace T K e) c u
+
 @[simp] theorem cellFaceTrace_zero (T : PolytopalPartition d Ω) (K : T.Cell) (e : T.Face) :
     cellFaceTrace T K e 0 = 0 := map_zero (cellFaceTrace T K e)
 

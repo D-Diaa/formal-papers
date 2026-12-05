@@ -542,7 +542,7 @@ theorem map_classResidual_eq_of_classResidual_le (hℱ : PaperLib.Group.IsGroupC
 end ClassResidual
 
 /-- On finite groups, `PaperLib.Subgroup.classResidual` applied to the restriction of an ambient
-`GroupClass` coincides with `formationResidual`. -/
+`PaperLib.GroupClass` coincides with `PaperLib.formationResidual`. -/
 @[simp] theorem classResidual_groupClass_eq_formationResidual (ℭ : PaperLib.GroupClass.{u})
     (G : Type u) [Group G] [Finite G] :
     classResidual (fun H _ _ ↦ ℭ H) G = PaperLib.formationResidual ℭ G := by

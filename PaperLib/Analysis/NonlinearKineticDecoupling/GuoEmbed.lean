@@ -14,12 +14,18 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 /-!
 # Sobolev Embeddings on $\mathbb{T}^d \times \mathbb{R}^d$
 
-Lattice summability, Parseval Fourier-series Sobolev embedding on `UnitAddTorus (Fin d)`,
-velocity-localized Sobolev embedding via `ContDiffBump`, and the phase-space embeddings
-$H^{k_0}_x L^2_v \hookrightarrow L^\infty_x L^2_v$,
-$H^{k_0}_x L^2_\nu \hookrightarrow L^\infty_x L^2_\nu$, and
-$H^N(\mathbb{T}^d \times \mathbb{R}^d) \hookrightarrow L^\infty(\mathbb{T}^d \times \mathbb{R}^d)$
-for $k_0 = d / 2 + 1$ and $N \ge d + 2$.
+Lattice weight summability, Parseval Fourier-series Sobolev embedding on `UnitAddTorus (Fin d)`,
+and the phase-space embeddings $H^{k_0}_x L^2_v \hookrightarrow L^\infty_x L^2_v$ and
+$H^{k_0}_x L^2_\nu \hookrightarrow L^\infty_x L^2_\nu$ for $k_0 = d / 2 + 1$.
+
+## Main results
+
+- `MeasureTheory.summable_torusWeight_inv`: summability of inverse weights on $\mathbb{Z}^d$.
+- `MeasureTheory.integral_phasePartialDeriv_sq_le`: $L^2$ bound for phase partial derivatives.
+- `MeasureTheory.torus_pointwise_le_sobolev`: pointwise Sobolev embedding on $\mathbb{T}^d$.
+- `MeasureTheory.integral_vel_sq_le_torus`: $H^{k_0}_x L^2_v \hookrightarrow L^\infty_x L^2_v$.
+- `MeasureTheory.integral_nu_mul_sq_le_torus`:
+  $H^{k_0}_x L^2_\nu \hookrightarrow L^\infty_x L^2_\nu$ Sobolev embedding.
 -/
 
 @[expose] public section

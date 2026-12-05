@@ -39,9 +39,11 @@ variable {R : Type*} [Ring R]
 /-- Residual right ideal $(A :_r b) = \{r \in R \mid b r \in A\}$ of $A \le R_R$ at $b \in R$. -/
 def residualRightIdeal (A : Submodule Rᵐᵒᵖ R) (b : R) : Submodule Rᵐᵒᵖ R :=
   A.comap (LinearMap.mulLeft Rᵐᵒᵖ b)
+
 /-- Definitional unfolding of `residualRightIdeal`. -/
 theorem residualRightIdeal_def (A : Submodule Rᵐᵒᵖ R) (b : R) :
     residualRightIdeal A b = A.comap (LinearMap.mulLeft Rᵐᵒᵖ b) := rfl
+
 /-- Membership in `residualRightIdeal A b` holds iff `b * r ∈ A`. -/
 @[simp, grind =] theorem mem_residualRightIdeal_iff {A : Submodule Rᵐᵒᵖ R} {b r : R} :
     r ∈ residualRightIdeal A b ↔ b * r ∈ A := Iff.rfl
@@ -49,12 +51,15 @@ theorem residualRightIdeal_def (A : Submodule Rᵐᵒᵖ R) (b : R) :
 /-- `(A :_r b)` equals the kernel of $R \xrightarrow{b \cdot -} R \twoheadrightarrow R / A$. -/
 @[simp] theorem ker_mkQ_comp_mulLeft (A : Submodule Rᵐᵒᵖ R) (b : R) :
     LinearMap.ker (A.mkQ.comp (LinearMap.mulLeft Rᵐᵒᵖ b)) = residualRightIdeal A b := by ext r; simp
+
 /-- The residual right ideal `(b : ⊤)_R` equals `⊤`. -/
 @[simp] theorem residualRightIdeal_top (b : R) :
     residualRightIdeal (⊤ : Submodule Rᵐᵒᵖ R) b = ⊤ := by ext; simp
+
 /-- The residual right ideal `(0 : A)_R` at `0` equals `⊤`. -/
 @[simp] theorem residualRightIdeal_zero_right (A : Submodule Rᵐᵒᵖ R) :
     residualRightIdeal A 0 = ⊤ := by ext; simp
+
 /-- The residual right ideal `(1 : A)_R` at `1` equals `A`. -/
 @[simp] theorem residualRightIdeal_one_right (A : Submodule Rᵐᵒᵖ R) :
     residualRightIdeal A 1 = A := by ext; simp
@@ -62,6 +67,7 @@ theorem residualRightIdeal_def (A : Submodule Rᵐᵒᵖ R) (b : R) :
 /-- Monotonicity of `residualRightIdeal` in the right ideal $A$. -/
 theorem residualRightIdeal_mono {A₁ A₂ : Submodule Rᵐᵒᵖ R} (h : A₁ ≤ A₂) (b : R) :
     residualRightIdeal A₁ b ≤ residualRightIdeal A₂ b := fun _ hr ↦ h hr
+
 /-- `residualRightIdeal` distributes over binary intersections `A₁ ⊓ A₂`. -/
 @[simp] theorem residualRightIdeal_inf (A₁ A₂ : Submodule Rᵐᵒᵖ R) (b : R) :
     residualRightIdeal (A₁ ⊓ A₂) b = residualRightIdeal A₁ b ⊓ residualRightIdeal A₂ b := rfl
@@ -81,11 +87,13 @@ variable {R : Type*} [Ring R] [OreLocalization.OreSet R⁰]
 def subringInclusion (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) : R →+* T :=
   (OreLocalization.numeratorRingHom (R := R) (S := R⁰)).codRestrict T fun r ↦ hRT ⟨r, rfl⟩
+
 /-- Definitional unfolding of `subringInclusion`. -/
 theorem subringInclusion_def (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
     subringInclusion T hRT = (OreLocalization.numeratorRingHom (R := R) (S := R⁰)).codRestrict T
       fun r ↦ hRT ⟨r, rfl⟩ := rfl
+
 /-- Coercion of `subringInclusion T hRT r` to `GoldieQuotient R` equals `numeratorRingHom r`. -/
 @[simp, grind =] theorem coe_subringInclusion (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) (r : R) :
@@ -96,6 +104,7 @@ theorem subringInclusion_injective (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
     Function.Injective (subringInclusion T hRT) :=
   fun _ _ h ↦ GoldieQuotient.numeratorRingHom_injective (congr_arg Subtype.val h)
+
 /-- `subringInclusion T hRT r` vanishes if and only if `r = 0`. -/
 @[simp, grind =] theorem subringInclusion_eq_zero_iff (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) {r : R} :
@@ -113,20 +122,24 @@ def comapSubringRightIdeal (T : Subring (GoldieQuotient R))
     induction c using MulOpposite.rec' with | h c =>
     simpa only [Set.mem_ofPred_eq, MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, map_mul]
       using J.smul_mem (MulOpposite.op (subringInclusion T hRT c)) hr
+
 /-- Carrier characterization of `comapSubringRightIdeal`. -/
 theorem comapSubringRightIdeal_def (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     (J : Submodule Tᵐᵒᵖ T) :
     (comapSubringRightIdeal T hRT J : Set R) = {r : R | subringInclusion T hRT r ∈ J} := rfl
+
 /-- Membership in `comapSubringRightIdeal T hRT J` holds iff `subringInclusion T hRT r ∈ J`. -/
 @[simp, grind =] theorem mem_comapSubringRightIdeal_iff (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     {J : Submodule Tᵐᵒᵖ T} {r : R} :
     r ∈ comapSubringRightIdeal T hRT J ↔ subringInclusion T hRT r ∈ J := Iff.rfl
+
 /-- Contracting `⊤ : Submodule Tᵐᵒᵖ T` to `R` yields `⊤`. -/
 @[simp] theorem comapSubringRightIdeal_top (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
     comapSubringRightIdeal T hRT ⊤ = ⊤ := rfl
+
 /-- Contracting `⊥ : Submodule Tᵐᵒᵖ T` to `R` yields `⊥`. -/
 @[simp] theorem comapSubringRightIdeal_bot (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
@@ -143,6 +156,7 @@ def mapSubringRightIdeal (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     (I : Submodule Rᵐᵒᵖ R) : Submodule Tᵐᵒᵖ T :=
   Submodule.span Tᵐᵒᵖ (subringInclusion T hRT '' (I : Set R))
+
 /-- Definitional unfolding of `mapSubringRightIdeal`. -/
 theorem mapSubringRightIdeal_def (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
@@ -154,10 +168,12 @@ theorem subringInclusion_mem_mapSubringRightIdeal (T : Subring (GoldieQuotient R
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     {I : Submodule Rᵐᵒᵖ R} {r : R} (hr : r ∈ I) :
     subringInclusion T hRT r ∈ mapSubringRightIdeal T hRT I := Submodule.subset_span ⟨r, hr, rfl⟩
+
 /-- Extending `⊥ : Submodule Rᵐᵒᵖ R` to `T` yields `⊥`. -/
 @[simp] theorem mapSubringRightIdeal_bot (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
     mapSubringRightIdeal T hRT ⊥ = ⊥ := by simp [mapSubringRightIdeal_def]
+
 /-- Extending `⊤ : Submodule Rᵐᵒᵖ R` to `T` yields `⊤`. -/
 @[simp] theorem mapSubringRightIdeal_top (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T) :
@@ -245,6 +261,7 @@ noncomputable def tensorRelSubmodule (M : Type*) [AddCommGroup M] [Module Rᵐ�
         g = Finsupp.single (m₁ + m₂) 1 - Finsupp.single m₁ 1 - Finsupp.single m₂ 1} ∪
      {g : M →₀ Sᵐᵒᵖ | ∃ (m : M) (r : R),
         g = Finsupp.single (MulOpposite.op r • m) 1 - Finsupp.single m (MulOpposite.op (f r))})
+
 /-- Definitional unfolding of `tensorRelSubmodule`. -/
 theorem tensorRelSubmodule_def (M : Type*) [AddCommGroup M] [Module Rᵐᵒᵖ M] (f : R →+* S) :
     tensorRelSubmodule M f = Submodule.span Sᵐᵒᵖ
@@ -257,6 +274,7 @@ theorem tensorRelSubmodule_def (M : Type*) [AddCommGroup M] [Module Rᵐᵒᵖ M
 /-- Right-module tensor product $M \otimes_R S$ of a right $R$-module $M$ along $f : R \to+* S$. -/
 abbrev RightModuleTensorProduct (M : Type*) [AddCommGroup M] [Module Rᵐᵒᵖ M] (f : R →+* S) :
     Type _ := (M →₀ Sᵐᵒᵖ) ⧸ tensorRelSubmodule M f
+
 /-- Definitional unfolding of `RightModuleTensorProduct`. -/
 theorem RightModuleTensorProduct.def (M : Type*) [AddCommGroup M] [Module Rᵐᵒᵖ M] (f : R →+* S) :
     RightModuleTensorProduct M f = ((M →₀ Sᵐᵒᵖ) ⧸ tensorRelSubmodule M f) := rfl
@@ -266,6 +284,7 @@ noncomputable def RightModuleTensorProduct.tmul {M : Type*} [AddCommGroup M] [Mo
     (f : R →+* S) (m : M) : S →ₗ[Sᵐᵒᵖ] RightModuleTensorProduct M f :=
   (tensorRelSubmodule M f).mkQ.comp
     ((Finsupp.lsingle m).comp (MulOpposite.opLinearEquiv Sᵐᵒᵖ).toLinearMap)
+
 /-- Definitional unfolding of `RightModuleTensorProduct.tmul`. -/
 theorem RightModuleTensorProduct.tmul_def {M : Type*} [AddCommGroup M] [Module Rᵐᵒᵖ M]
     (f : R →+* S) (m : M) : RightModuleTensorProduct.tmul f m =
@@ -306,12 +325,14 @@ theorem RightModuleTensorProduct.tmul_def {M : Type*} [AddCommGroup M] [Module R
     [Module Rᵐᵒᵖ M] (f : R →+* S) (s : S) : RightModuleTensorProduct.tmul f (0 : M) s = 0 := by
   have h := RightModuleTensorProduct.add_tmul f (0 : M) 0 s
   rw [add_zero] at h; exact add_eq_left.mp h.symm
+
 /-- Negation in the left factor of `RightModuleTensorProduct.tmul`. -/
 @[simp, grind =] theorem RightModuleTensorProduct.neg_tmul {M : Type*} [AddCommGroup M]
     [Module Rᵐᵒᵖ M] (f : R →+* S) (m : M) (s : S) :
     RightModuleTensorProduct.tmul f (-m) s = -RightModuleTensorProduct.tmul f m s :=
   eq_neg_of_add_eq_zero_left <| by
     rw [← RightModuleTensorProduct.add_tmul, neg_add_cancel, RightModuleTensorProduct.zero_tmul]
+
 /-- Subtraction in the left factor of `RightModuleTensorProduct.tmul`. -/
 @[simp, grind =] theorem RightModuleTensorProduct.sub_tmul {M : Type*} [AddCommGroup M]
     [Module Rᵐᵒᵖ M] (f : R →+* S) (m₁ m₂ : M) (s : S) :
@@ -351,6 +372,7 @@ noncomputable def RightModuleTensorProduct.lift {M N : Type*} [AddCommGroup M] [
   Submodule.liftQ (tensorRelSubmodule M f) (Finsupp.linearCombination Sᵐᵒᵖ v) <| by
     rw [tensorRelSubmodule_def, Submodule.span_le]
     rintro _ (⟨m₁, m₂, rfl⟩ | ⟨m, r, rfl⟩) <;> simp [hadd, hsmul]
+
 /-- Definitional unfolding of `RightModuleTensorProduct.lift`. -/
 theorem RightModuleTensorProduct.lift_def {M N : Type*} [AddCommGroup M] [Module Rᵐᵒᵖ M]
     (f : R →+* S) [AddCommGroup N] [Module Sᵐᵒᵖ N] (v : M → N)
@@ -360,6 +382,7 @@ theorem RightModuleTensorProduct.lift_def {M N : Type*} [AddCommGroup M] [Module
       Submodule.liftQ (tensorRelSubmodule M f) (Finsupp.linearCombination Sᵐᵒᵖ v) (by
         rw [tensorRelSubmodule_def, Submodule.span_le]
         rintro _ (⟨m₁, m₂, rfl⟩ | ⟨m, r, rfl⟩) <;> simp [hadd, hsmul]) := rfl
+
 /-- Evaluation of `RightModuleTensorProduct.lift` on a pure tensor `tmul f m s`. -/
 @[simp, grind =] theorem RightModuleTensorProduct.lift_tmul {M N : Type*} [AddCommGroup M]
     [Module Rᵐᵒᵖ M] (f : R →+* S) [AddCommGroup N] [Module Sᵐᵒᵖ N] (v : M → N)
@@ -391,6 +414,7 @@ noncomputable def RightModuleTensorProduct.map {M₁ M₂ : Type*}
     (fun m r ↦ by
       rw [map_smul, RightModuleTensorProduct.smul_tmul, ← LinearMap.map_smul,
         MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul, mul_one])
+
 /-- Definitional unfolding of `RightModuleTensorProduct.map`. -/
 theorem RightModuleTensorProduct.map_def {M₁ M₂ : Type*}
     [AddCommGroup M₁] [Module Rᵐᵒᵖ M₁] [AddCommGroup M₂] [Module Rᵐᵒᵖ M₂]
@@ -401,6 +425,7 @@ theorem RightModuleTensorProduct.map_def {M₁ M₂ : Type*}
         (fun m r ↦ by
           rw [map_smul, RightModuleTensorProduct.smul_tmul, ← LinearMap.map_smul,
             MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul, mul_one]) := rfl
+
 /-- Action of `RightModuleTensorProduct.map` on a pure tensor `tmul f m s`. -/
 @[simp, grind =] theorem RightModuleTensorProduct.map_tmul {M₁ M₂ : Type*}
     [AddCommGroup M₁] [Module Rᵐᵒᵖ M₁] [AddCommGroup M₂] [Module Rᵐᵒᵖ M₂]
@@ -466,11 +491,13 @@ noncomputable def quotientTensorEquivQuotientSpan (f : R →+* S) (I : Submodule
     simpa only [← Submodule.Quotient.mk_smul, MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op,
       one_mul] using
       (RightModuleTensorProduct.smul_tmul f (Submodule.Quotient.mk (p := I) 1) r s).symm
+
 /-- Inverse evaluation of `quotientTensorEquivQuotientSpan` on `Submodule.Quotient.mk s`. -/
 @[simp, grind =] theorem quotientTensorEquivQuotientSpan_symm_mk (f : R →+* S)
     (I : Submodule Rᵐᵒᵖ R) (s : S) :
     (quotientTensorEquivQuotientSpan f I).symm (Submodule.Quotient.mk s) =
       RightModuleTensorProduct.tmul f (Submodule.Quotient.mk 1) s := rfl
+
 /-- Forward evaluation of `quotientTensorEquivQuotientSpan` on a pure tensor. -/
 @[simp, grind =] theorem quotientTensorEquivQuotientSpan_tmul (f : R →+* S) (I : Submodule Rᵐᵒᵖ R)
     (r : R) (s : S) :
@@ -504,11 +531,13 @@ noncomputable def quotientTensorSubringEquivQuotientMap (T : Subring (GoldieQuot
     RightModuleTensorProduct (R ⧸ I) (subringInclusion T hRT) ≃ₗ[Tᵐᵒᵖ]
       (T ⧸ mapSubringRightIdeal T hRT I) :=
   quotientTensorEquivQuotientSpan (subringInclusion T hRT) I
+
 /-- Definitional unfolding of `quotientTensorSubringEquivQuotientMap`. -/
 theorem quotientTensorSubringEquivQuotientMap_def (T : Subring (GoldieQuotient R))
     (hRT : Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T)
     (I : Submodule Rᵐᵒᵖ R) : quotientTensorSubringEquivQuotientMap T hRT I =
       quotientTensorEquivQuotientSpan (subringInclusion T hRT) I := rfl
+
 /-- Inverse evaluation of `quotientTensorSubringEquivQuotientMap` on `Submodule.Quotient.mk t`. -/
 @[simp, grind =] theorem quotientTensorSubringEquivQuotientMap_symm_mk
     (T : Subring (GoldieQuotient R))
@@ -516,6 +545,7 @@ theorem quotientTensorSubringEquivQuotientMap_def (T : Subring (GoldieQuotient R
     (I : Submodule Rᵐᵒᵖ R) (t : T) :
     (quotientTensorSubringEquivQuotientMap T hRT I).symm (Submodule.Quotient.mk t) =
       RightModuleTensorProduct.tmul (subringInclusion T hRT) (Submodule.Quotient.mk 1) t := rfl
+
 /-- Forward evaluation of `quotientTensorSubringEquivQuotientMap` on a pure tensor. -/
 @[simp, grind =] theorem quotientTensorSubringEquivQuotientMap_tmul
     (T : Subring (GoldieQuotient R))

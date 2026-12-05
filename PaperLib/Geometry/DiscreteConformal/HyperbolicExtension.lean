@@ -49,19 +49,24 @@ namespace DiscreteConformal
 /-- Open convex domain $U_\varepsilon = \{u : \mathrm{Fin}\,3 \to \mathbb{R} \mid
 \mathrm{HyperParamValid}\,\varepsilon\,u\}$ of generalized hyperbolic conformal factors. -/
 def hyperUDom (ε : Fin 3 → ℝ) : Set (Fin 3 → ℝ) := {u | HyperParamValid ε u}
+
 lemma hyperUDom_def (ε : Fin 3 → ℝ) : hyperUDom ε = {u | HyperParamValid ε u} := rfl
+
 @[simp, grind =] lemma mem_hyperUDom_iff {ε u : Fin 3 → ℝ} :
     u ∈ hyperUDom ε ↔ HyperParamValid ε u := Iff.rfl
 
 /-- Open admissible subset $\Omega_u^H = \{u : \mathrm{Fin}\,3 \to \mathbb{R} \mid
 \mathrm{IsHyperTriAdmissible}\,\varepsilon\,\eta\,u\} \subseteq U_\varepsilon$. -/
 def hyperUAdm (ε η : Fin 3 → ℝ) : Set (Fin 3 → ℝ) := {u | IsHyperTriAdmissible ε η u}
+
 lemma hyperUAdm_def (ε η : Fin 3 → ℝ) : hyperUAdm ε η = {u | IsHyperTriAdmissible ε η u} := rfl
+
 @[simp, grind =] lemma mem_hyperUAdm_iff {ε η u : Fin 3 → ℝ} :
     u ∈ hyperUAdm ε η ↔ IsHyperTriAdmissible ε η u := Iff.rfl
 
 lemma hyperUAdm_subset_hyperUDom (ε η : Fin 3 → ℝ) : hyperUAdm ε η ⊆ hyperUDom ε :=
   fun _ hu ↦ hu.1
+
 lemma isOpen_hyperUDom (ε : Fin 3 → ℝ) : IsOpen (hyperUDom ε) := isOpen_hyperParamValid ε
 
 lemma convex_hyperUDom (ε : Fin 3 → ℝ) : Convex ℝ (hyperUDom ε) := by
@@ -73,11 +78,15 @@ lemma convex_hyperUDom (ε : Fin 3 → ℝ) : Convex ℝ (hyperUDom ε) := by
 /-- Canonical basepoint $u_{\mathrm{base}}(\varepsilon)_a = \mathrm{hyperUOfF}(\varepsilon_a, 0)$ in
 `hyperUDom ε` corresponding to $f = 0 \in \mathbb{R}^3$. -/
 noncomputable def hyperBasepoint (ε : Fin 3 → ℝ) : Fin 3 → ℝ := fun a ↦ hyperUOfF (ε a) 0
+
 lemma hyperBasepoint_def (ε : Fin 3 → ℝ) : hyperBasepoint ε = fun a ↦ hyperUOfF (ε a) 0 := rfl
+
 @[simp, grind =] lemma hyperBasepoint_apply (ε : Fin 3 → ℝ) (a : Fin 3) :
     hyperBasepoint ε a = hyperUOfF (ε a) 0 := rfl
+
 lemma hyperBasepoint_mem_hyperUDom (ε : Fin 3 → ℝ) : hyperBasepoint ε ∈ hyperUDom ε :=
   hyperParamValid_hyperUOfF ε 0
+
 @[simp, grind =] lemma hyperBasepoint_comp_perm (ε : Fin 3 → ℝ) (σ : Equiv.Perm (Fin 3)) :
     hyperBasepoint (ε ∘ σ) = hyperBasepoint ε ∘ σ := rfl
 
@@ -581,6 +590,7 @@ noncomputable def hyperAngleExt (ε η u : Fin 3 → ℝ) (i : Fin 3) : ℝ := b
 $f$-coordinates. -/
 noncomputable def hyperAngleExtF (ε η f : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   hyperAngleExt ε η (fun a ↦ hyperUOfF (ε a) (f a)) i
+
 lemma hyperAngleExtF_def (ε η f : Fin 3 → ℝ) (i : Fin 3) :
     hyperAngleExtF ε η f i = hyperAngleExt ε η (fun a ↦ hyperUOfF (ε a) (f a)) i := rfl
 
@@ -731,6 +741,7 @@ theorem hyperAngleExt_sum_lt_pi_iff {ε η u : Fin 3 → ℝ} (h : HyperTriStruc
 $\varepsilon_j \in \{0, 1\}$. -/
 noncomputable def hyperCoshLowerConst (ηk : ℝ) : ℝ :=
   if 0 < ηk then min 1 ηk else (1 + ηk) / 2
+
 lemma hyperCoshLowerConst_def (ηk : ℝ) :
     hyperCoshLowerConst ηk = if 0 < ηk then min 1 ηk else (1 + ηk) / 2 := rfl
 

@@ -53,18 +53,23 @@ private lemma pow_isBigO_pow_of_le {m n : ℕ} (hmn : n ≤ m) :
   isBigO_iff.mpr ⟨1, eventually_of_mem (ball_mem_nhds 0 zero_lt_one) fun s hs ↦ by
     simpa only [one_mul, Real.norm_eq_abs, abs_pow] using pow_le_pow_of_le_one (abs_nonneg s)
       (by simpa [Real.dist_eq] using hs : |s| < 1).le hmn⟩
+
 private lemma pow_bigO_gt (m n : ℕ) (hmn : n ≤ m := by omega) :
     (fun s : ℝ ↦ s ^ m) =O[𝓝[>] (0 : ℝ)] fun s ↦ s ^ n :=
   (pow_isBigO_pow_of_le hmn).mono nhdsWithin_le_nhds
+
 private lemma tendsto_one_sub_sq_nhdsGT (c : ℝ) :
     Tendsto (fun r : ℝ ↦ 1 - c * r ^ 2) (𝓝[>] (0 : ℝ)) (𝓝 1) :=
   (Continuous.tendsto' (by fun_prop) 0 1 (by simp)).mono_left nhdsWithin_le_nhds
+
 private lemma tendsto_mul_pow_nhdsGT (c : ℝ) {k : ℕ} (hk : k ≠ 0) :
     Tendsto (fun r : ℝ ↦ c * r ^ k) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
   (Continuous.tendsto' (by fun_prop) 0 0 (by simp [zero_pow hk])).mono_left nhdsWithin_le_nhds
+
 private lemma isBigO_half_mul (f : ℝ → ℝ) (l : Filter ℝ) : f =O[l] fun r ↦ (1 / 2 : ℝ) * f r :=
   isBigO_iff.mpr ⟨2, .of_forall fun _ ↦ by
     simp only [Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith⟩
+
 private lemma isBigO_pow_succ_of_deriv {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
     {φ φ' : ℝ → G} {k : ℕ} (hder : ∀ᶠ r in 𝓝 (0 : ℝ), HasDerivAt φ (φ' r) r)
     (hφ' : φ' =O[𝓝 0] fun r ↦ r ^ k) (hφ0 : φ 0 = 0) : φ =O[𝓝 (0 : ℝ)] fun r ↦ r ^ (k + 1) :=
@@ -76,11 +81,13 @@ private lemma isBigO_pow_succ_of_deriv {G : Type*} [NormedAddCommGroup G] [Norme
     hφ0).trans (isBigO_iff.mpr ⟨1, .of_forall fun _ ↦ by
       simp only [one_mul, Real.norm_eq_abs, sub_zero, Real.rpow_natCast, abs_pow, abs_abs,
         show (k : ℝ) + 1 = ((k + 1 : ℕ) : ℝ) by push_cast; rfl]; exact le_rfl⟩)
+
 private lemma isBigO_inner {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     {l : Filter ℝ} {u v : ℝ → F} {f g : ℝ → ℝ} (hu : u =O[l] f) (hv : v =O[l] g) :
     (fun r ↦ ⟪u r, v r⟫_ℝ) =O[l] fun r ↦ f r * g r :=
   (isBigO_iff.mpr ⟨1, .of_forall fun r ↦ by
     simpa [abs_mul] using abs_real_inner_le_norm (u r) (v r)⟩).trans (hu.norm_left.mul hv.norm_left)
+
 private lemma isBigO_div_nhdsGT {num den g : ℝ → ℝ} {k : ℕ}
     (hg_pos : ∀ᶠ r in 𝓝[>] (0 : ℝ), 0 < g r) (hg_le : ∀ᶠ r in 𝓝[>] (0 : ℝ), g r ≤ den r)
     (hnum : num =O[𝓝[>] (0 : ℝ)] fun r ↦ g r * r ^ k) :
@@ -92,6 +99,7 @@ private lemma isBigO_div_nhdsGT {num den g : ℝ → ℝ} {k : ℕ}
     abs_of_pos hgp, div_le_iff₀ hdp] at hnr ⊢
   exact (hnr.trans_eq (by ring)).trans
     (mul_le_mul_of_nonneg_left hle (mul_nonneg hC_pos.le (pow_nonneg hr.le k)))
+
 private lemma isBigO_sqrt_quartic {f : ℝ → ℝ} (hf : ∀ r, 0 ≤ f r) (k : ℝ)
     (hsq : (fun r ↦ f r ^ 2 - (r ^ 2 - 2 * k * r ^ 4)) =O[𝓝[>] (0 : ℝ)] fun r ↦ r ^ 5) :
     (fun r ↦ f r - (r - k * r ^ 3)) =O[𝓝[>] (0 : ℝ)] fun r ↦ r ^ 4 := by
@@ -115,6 +123,7 @@ private lemma contDiffAt_deriv {α : ℝ → F} {n : ℕ} (hcd : ContDiffAt ℝ 
     ContDiffAt ℝ n (deriv α) 0 :=
   ((hcd.fderiv_right (m := n) le_rfl).clm_apply (contDiffAt_const (c := (1 : ℝ)))
     ).congr_of_eventuallyEq (.of_forall fun _ ↦ fderiv_apply_one_eq_deriv.symm)
+
 private lemma deriv_sub_v₀_taylor {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0) :
     (fun s : ℝ ↦ deriv α s - deriv α 0 - s • deriv (deriv α) 0) =O[𝓝 0] fun s : ℝ ↦ s ^ 2 :=
   have hd2 := contDiffAt_deriv (n := 2) hcd
@@ -123,6 +132,7 @@ private lemma deriv_sub_v₀_taylor {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 
       (by simpa using (hasDerivAt_id y).smul_const (deriv (deriv α) 0))) (by simpa only
     [sub_zero, pow_one] using ((contDiffAt_deriv (n := 1) hd2).differentiableAt
       one_ne_zero).isBigO_sub) (by simp)
+
 private lemma norm_sq_deriv_sub_v₀_taylor {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0) :
     (fun s : ℝ ↦ ‖deriv α s - deriv α 0‖ ^ 2 - ‖deriv (deriv α) 0‖ ^ 2 * s ^ 2) =O[𝓝 0]
       fun s : ℝ ↦ s ^ 3 := by
@@ -136,6 +146,7 @@ private lemma norm_sq_deriv_sub_v₀_taylor {α : ℝ → F} (hcd : ContDiffAt �
     (pow_isBigO_pow_of_le (m := 4) (n := 3) (by norm_num)))).congr_left fun s ↦ ?_
   rw [show ‖deriv α s - deriv α 0‖ ^ 2 = ‖s • a₀ + r s‖ ^ 2 by simp [r], norm_add_sq_real,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]; dsimp only [a₀]; ring
+
 private lemma inner_v₀_sub_taylor {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     (fun r : ℝ ↦ ⟪deriv α 0, α r - α 0⟫_ℝ - (r - (1 / 6 : ℝ) * ‖deriv (deriv α) 0‖ ^ 2 * r ^ 3))
@@ -149,6 +160,7 @@ private lemma inner_v₀_sub_taylor {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 
     (by norm_num)).hasDerivAt.sub_const _) : HasDerivAt (fun s ↦ ⟪v₀, α s - α 0⟫_ℝ) _ r).sub
     ((hasDerivAt_id' r).sub ((hasDerivAt_pow 3 r).const_mul ((1 / 6 : ℝ) * ‖a₀‖ ^ 2))))
     ).congr_deriv (by dsimp only [a₀]; norm_num; linarith)
+
 private lemma sub_taylor_two {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0) :
     (fun r : ℝ ↦ α r - α 0 - r • deriv α 0 - ((1 / 2 : ℝ) * r ^ 2) • deriv (deriv α) 0) =O[𝓝 0]
       fun r : ℝ ↦ r ^ 3 :=
@@ -159,6 +171,7 @@ private lemma sub_taylor_two {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0) :
         deriv (deriv α) 0 by rw [sub_zero, TauCeti.fderiv_fderiv_apply_eq_smul_iteratedDeriv,
           iteratedDeriv_succ, iteratedDeriv_one, smul_smul]; congr 1; ring]).trans
     (isBigO_iff.mpr ⟨1, .of_forall fun _ ↦ by simp⟩)
+
 private lemma inner_sub_deriv_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     (fun r : ℝ ↦ ⟪α r - α 0, deriv α r⟫_ℝ - (r - (1 / 6 : ℝ) * ‖deriv (deriv α) 0‖ ^ 2 * r ^ 3))
@@ -189,6 +202,7 @@ private lemma inner_sub_deriv_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3
   refine (((h1.add h2a).add h2b).add ((isBigO_inner (sub_taylor_two hcd) hW).congr_right
     fun _ ↦ by ring)).congr_left fun r ↦ ?_
   rw [show deriv α r = v₀ + W r by simp [W], inner_add_right, hW_exp r]; dsimp only [v₀, a₀]; ring
+
 /-- For a unit-speed `C³` curve `α : ℝ → F` at `0`, `⟪α'(0), α''(0)⟫ = 0`. -/
 theorem inner_deriv_deriv_deriv_eq_zero {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) : ⟪deriv α 0, deriv (deriv α) 0⟫_ℝ = 0 :=
@@ -196,6 +210,7 @@ theorem inner_deriv_deriv_deriv_eq_zero {α : ℝ → F} (hcd : ContDiffAt ℝ 3
     (hasDerivAt_const 0 1).congr_of_eventuallyEq (hspeed.mono fun _ hs ↦ by simp [hs])
   by linarith [((contDiffAt_deriv (n := 2) hcd).differentiableAt
     (by norm_num)).hasDerivAt.norm_sq.unique h0]
+
 /-- Squared arc-chord expansion: `‖α r - α 0‖² = r² - (1/12) ‖α''(0)‖² r⁴ + O(r⁵)` as `r → 0`. -/
 theorem norm_sub_sq_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
@@ -208,6 +223,7 @@ theorem norm_sub_sq_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (α 0)).norm_sq : HasDerivAt (fun s ↦ ‖α s - α 0‖ ^ 2) (2 * ⟪α r - α 0, deriv α r⟫_ℝ) r).sub
     ((hasDerivAt_pow 2 r).sub ((hasDerivAt_pow 4 r).const_mul
       ((1 / 12 : ℝ) * ‖deriv (deriv α) 0‖ ^ 2)))).congr_deriv (by norm_num; ring)
+
 /-- Linear arc-chord expansion: `‖α r - α 0‖ = r - (1/24) ‖α''(0)‖² r³ + O(r⁴)` as `r → 0⁺`. -/
 theorem norm_sub_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
@@ -215,6 +231,7 @@ theorem norm_sub_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
       =O[𝓝[>] (0 : ℝ)] fun r : ℝ ↦ r ^ 4 :=
   isBigO_sqrt_quartic (fun r ↦ norm_nonneg (α r - α 0)) ((1 / 24 : ℝ) * ‖deriv (deriv α) 0‖ ^ 2)
     (((norm_sub_sq_arc_chord hcd hspeed).mono nhdsWithin_le_nhds).congr_left fun _ ↦ by ring)
+
 private lemma norm_sub_ge_half_eventually {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     ∀ᶠ r in 𝓝[>] (0 : ℝ), (1 / 2 : ℝ) * r ≤ ‖α r - α 0‖ := by
@@ -225,6 +242,7 @@ private lemma norm_sub_ge_half_eventually {α : ℝ → F} (hcd : ContDiffAt ℝ
     (by decide)).eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2)] with r hr hbd _
   simp only [Real.norm_eq_abs, abs_pow, abs_of_pos hr] at hbd
   linarith [(abs_le.mp (hbd.trans (show C * r ^ 3 ≤ (1 / 2 : ℝ) * r by nlinarith [hr.le]))).1]
+
 /-- Radial derivative expansion: `r ↦ ‖α r - α 0‖` is differentiable on `(0, r₀)` for some
 `r₀ > 0`, with `d/dr ‖α r - α 0‖ = 1 - (1/8) ‖α''(0)‖² r² + O(r³)` as `r → 0⁺`. -/
 theorem deriv_norm_sub_arc_chord {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
@@ -278,14 +296,17 @@ theorem mean_value_norm_sub_arc_chord {α : ℝ → F} {r₀ r₁ r₂ : ℝ}
 
 /-- Canonical local inverse arc-length parameter `r(t)` of `r ↦ ‖α r - α 0‖`. -/
 def invChordParam (α : ℝ → F) (t : ℝ) : ℝ := sInf {r : ℝ | 0 ≤ r ∧ ‖α r - α 0‖ = t}
+
 /-- Definitional formula for `invChordParam α t`. -/
 theorem invChordParam_def (α : ℝ → F) (t : ℝ) :
     invChordParam α t = sInf {r : ℝ | 0 ≤ r ∧ ‖α r - α 0‖ = t} := by rfl
+
 /-- The inverse chord parameter `invChordParam α t` is always nonnegative. -/
 theorem invChordParam_nonneg (α : ℝ → F) (t : ℝ) : 0 ≤ invChordParam α t := by
   by_cases h : {r : ℝ | 0 ≤ r ∧ ‖α r - α 0‖ = t}.Nonempty
   · exact le_csInf h fun _ hr ↦ hr.1
   · rw [invChordParam_def, Set.not_nonempty_iff_eq_empty.mp h, Real.sInf_empty]
+
 /-- At chord distance `0`, `invChordParam α 0 = 0`. -/
 @[simp] theorem invChordParam_zero (α : ℝ → F) : invChordParam α 0 = 0 :=
   le_antisymm (csInf_le ⟨0, fun _ h ↦ h.1⟩ ⟨le_rfl, by simp⟩) (invChordParam_nonneg α 0)
@@ -319,6 +340,7 @@ private lemma exists_local_chord_monotone {α : ℝ → F} (hcd : ContDiffAt ℝ
   exact ⟨r₀, lt_min (half_pos hr₁) hr₃, hcont, fun r hr ↦ hdiff₁ r ⟨hr.1, by
     linarith [hr.2, min_le_left (r₁ / 2) r₃]⟩, hpos, strictMonoOn_of_deriv_pos (convex_Icc 0 r₀)
     hcont fun _ hr ↦ by rw [interior_Icc] at hr; exact hpos _ hr⟩
+
 /-- Local specification for `invChordParam`: two-sided monotone continuous inverse on `[0, t₀)`,
 differentiable on `(0, t₀)` with reciprocal derivative. -/
 theorem invChordParam_spec {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
@@ -370,23 +392,27 @@ theorem invChordParam_spec {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
       (hleft t ⟨ht.1.le, ht.2⟩).1.2⟩).ne' (eventually_of_mem (Ioo_mem_nhds ht.1 ht.2)
       fun _ hs ↦ (hleft _ ⟨hs.1.le, hs.2⟩).2)
   exact ⟨hinv.differentiableAt, hinv.deriv⟩
+
 /-- Eventually as `t → 0⁺`, `‖α (invChordParam α t) - α 0‖ = t`. -/
 theorem norm_invChordParam {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     ∀ᶠ t in 𝓝[≥] (0 : ℝ), ‖α (invChordParam α t) - α 0‖ = t :=
   let ⟨_, _, _, ht₀, hleft, _⟩ := invChordParam_spec hcd hspeed
   eventually_of_mem (Ico_mem_nhdsGE ht₀) fun _ ht ↦ (hleft _ ht).2
+
 /-- Eventually as `r → 0⁺`, `invChordParam α ‖α r - α 0‖ = r`. -/
 theorem invChordParam_norm {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     ∀ᶠ r in 𝓝[≥] (0 : ℝ), invChordParam α ‖α r - α 0‖ = r :=
   let ⟨_, hr₀, _, _, _, hright, _⟩ := invChordParam_spec hcd hspeed
   eventually_of_mem (Ico_mem_nhdsGE hr₀) fun _ hr ↦ (hright _ hr).2
+
 /-- `invChordParam α` is strictly increasing on `[0, t₀)` for some `t₀ > 0`. -/
 theorem strictMonoOn_invChordParam {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     ∃ t₀ > (0 : ℝ), StrictMonoOn (invChordParam α) (Set.Ico 0 t₀) :=
   let ⟨_, _, t₀, ht₀, _, _, hmono, _⟩ := invChordParam_spec hcd hspeed; ⟨t₀, ht₀, hmono⟩
+
 private lemma tendsto_invChordParam_nhdsGT {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     Tendsto (invChordParam α) (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) :=
@@ -397,6 +423,7 @@ private lemma tendsto_invChordParam_nhdsGT {α : ℝ → F} (hcd : ContDiffAt �
       (le_inf nhdsWithin_le_nhds (le_principal_iff.mpr (Ioo_mem_nhdsGT ht₀))))
     (eventually_of_mem (Ioo_mem_nhdsGT ht₀) fun _ ht ↦
       invChordParam_zero α ▸ hmono ⟨le_rfl, ht₀⟩ ⟨ht.1.le, ht.2⟩ ht.1)
+
 private lemma invChordParam_isBigO_id {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
     invChordParam α =O[𝓝[>] (0 : ℝ)] fun t : ℝ ↦ t := by
@@ -406,6 +433,7 @@ private lemma invChordParam_isBigO_id {α : ℝ → F} (hcd : ContDiffAt ℝ 3 �
     (nhdsWithin_mono 0 Ioi_subset_Ici_self)] with t ht hhalf hright
   rw [hright] at hhalf; simpa [Real.norm_eq_abs, abs_of_nonneg (invChordParam_nonneg α t),
     abs_of_pos ht] using (by linarith : invChordParam α t ≤ 2 * t)
+
 /-- Squared expansion: `(invChordParam α t)² = t² + (1/12) ‖α''(0)‖² t⁴ + O(t⁵)` as `t → 0⁺`. -/
 theorem invChordParam_sq {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
@@ -429,6 +457,7 @@ theorem invChordParam_sq {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     _))).congr_right fun _ ↦ by ring).trans (pow_bigO_gt 6 5)).const_mul_left
     ((1 / 12 : ℝ) * ‖a₀‖ ^ 2)).congr_left fun _ ↦ by ring
   exact (hstep.add hdiff).congr_left fun _ ↦ by dsimp only [a₀, r]; ring
+
 /-- Linear expansion: `invChordParam α t = t + (1/24) ‖α''(0)‖² t³ + O(t⁴)` as `t → 0⁺`. -/
 theorem invChordParam_linear {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
     (hspeed : ∀ᶠ s in 𝓝 (0 : ℝ), ‖deriv α s‖ = 1) :
@@ -436,6 +465,7 @@ theorem invChordParam_linear {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
       =O[𝓝[>] (0 : ℝ)] fun t ↦ t ^ 4 :=
   (isBigO_sqrt_quartic (invChordParam_nonneg α) (-((1 / 24 : ℝ) * ‖deriv (deriv α) 0‖ ^ 2))
     ((invChordParam_sq hcd hspeed).congr_left fun _ ↦ by ring)).congr_left fun _ ↦ by ring
+
 /-- Derivative expansion of `invChordParam α`: differentiable on `(0, t₀)` for some `t₀ > 0`,
 with `r'(t) = 1 + (1/8) ‖α''(0)‖² t² + O(t³)` as `t → 0⁺`. -/
 theorem deriv_invChordParam {α : ℝ → F} (hcd : ContDiffAt ℝ 3 α 0)
@@ -490,6 +520,7 @@ private lemma exp_smul_contDiffAt {ι : M → F}
     simpa using contMDiffAt_riemannianExp (I := I) (zero_mem_expDomain p)
   (contMDiffAt_iff_contDiffAt.mp ((hι.contMDiff.contMDiffAt).comp 0
     (hexp.comp 0 (contDiff_id.smul contDiff_const).contMDiff.contMDiffAt))).of_le (by simp)
+
 private lemma exp_smul_unitSpeed {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
     (hu : ‖u‖ = 1) : ∀ᶠ s in 𝓝 (0 : ℝ),
@@ -505,6 +536,7 @@ private lemma exp_smul_unitSpeed {ι : M → F}
       (by simp)))).deriv, ← norm_mfderiv_eq_norm_mvfderiv, hι.norm_mfderiv, hσ_eq,
     norm_eq_sqrt_real_inner, inner_curveVelocity_maximalGeodesic_self hs,
     real_inner_self_eq_norm_sq, hu, one_pow, Real.sqrt_one]
+
 /-- Along `s ↦ exp_p(s u)` under a smooth Riemannian isometric immersion `ι`, the second ambient
 derivative at `0` equals `II_ι(p)(u, u)`. -/
 theorem second_deriv_isometricImmersion_exp {ι : M → F}
@@ -548,6 +580,7 @@ theorem second_deriv_isometricImmersion_exp {ι : M → F}
     (hU.mdifferentiableAt_normalCoordinateField u hU.self_mem_image)
   simp only [X, hU.normalCoordinateField_self, hU.leviCivitaConnection_normalCoordinateField_self,
     zero_apply, map_zero, zero_add] at hgauss; exact hderiv2.trans hgauss
+
 /-- Squared chord-arc expansion along a unit-speed geodesic `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_chord_arc_sq {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -556,6 +589,7 @@ theorem isometricImmersion_chord_arc_sq {ι : M → F}
         =O[𝓝 (0 : ℝ)] fun r ↦ r ^ 5 := by
   simpa [riemannianExp_zero, second_deriv_isometricImmersion_exp hι p u] using
     norm_sub_sq_arc_chord (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Linear chord-arc expansion along a unit-speed geodesic `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_chord_arc {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -564,6 +598,7 @@ theorem isometricImmersion_chord_arc {ι : M → F}
         =O[𝓝[>] (0 : ℝ)] fun r ↦ r ^ 4 := by
   simpa [riemannianExp_zero, second_deriv_isometricImmersion_exp hι p u] using
     norm_sub_arc_chord (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Radial derivative expansion of the chord length along `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_deriv_norm_sub {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -574,6 +609,7 @@ theorem isometricImmersion_deriv_norm_sub {ι : M → F}
           =O[𝓝[>] (0 : ℝ)] fun r ↦ r ^ 3 := by
   simpa [riemannianExp_zero, second_deriv_isometricImmersion_exp hι p u] using
     deriv_norm_sub_arc_chord (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Squared inverse chord-arc expansion along a unit-speed geodesic `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_invChordParam_sq {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -582,6 +618,7 @@ theorem isometricImmersion_invChordParam_sq {ι : M → F}
         =O[𝓝[>] (0 : ℝ)] fun t ↦ t ^ 5 := by
   simpa [second_deriv_isometricImmersion_exp hι p u] using
     invChordParam_sq (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Linear inverse chord-arc expansion along a unit-speed geodesic `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_invChordParam_linear {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -590,6 +627,7 @@ theorem isometricImmersion_invChordParam_linear {ι : M → F}
         =O[𝓝[>] (0 : ℝ)] fun t ↦ t ^ 4 := by
   simpa [second_deriv_isometricImmersion_exp hι p u] using
     invChordParam_linear (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Derivative expansion of `invChordParam` along a unit-speed geodesic `s ↦ ι(exp_p(s u))`. -/
 theorem isometricImmersion_deriv_invChordParam {ι : M → F}
     (hι : IsIsometricImmersion I 𝓘(ℝ, F) ∞ ι) (p : M) {u : TangentSpace I p}
@@ -600,6 +638,7 @@ theorem isometricImmersion_deriv_invChordParam {ι : M → F}
           =O[𝓝[>] (0 : ℝ)] fun t ↦ t ^ 3 := by
   simpa [second_deriv_isometricImmersion_exp hι p u] using
     deriv_invChordParam (exp_smul_contDiffAt hι p u) (exp_smul_unitSpeed hι p hu)
+
 /-- Tangential and normal second-order Taylor expansions of `w ↦ ι(exp_p(w)) - ι(p)` around
 `0 : T_p M`, projecting onto `(dι_p).range` and `(dι_p).rangeᗮ`. -/
 theorem isometricImmersion_tangent_normal_expansion
@@ -664,6 +703,7 @@ section Witnesses
 private lemma norm_euclid_two {x y : ℝ} (h : x ^ 2 + y ^ 2 = 1) : ‖!₂[x, y]‖ = 1 :=
   have hsq : ‖!₂[x, y]‖ ^ 2 = 1 := by rw [EuclideanSpace.norm_sq_eq]; simpa [Fin.sum_univ_two]
   by nlinarith [norm_nonneg (!₂[x, y])]
+
 private lemma hasDerivAt_lp2 {c₁ c₂ : ℝ → ℝ} {v₁ v₂ t : ℝ}
     (h₁ : HasDerivAt c₁ v₁ t) (h₂ : HasDerivAt c₂ v₂ t) :
     HasDerivAt (fun s ↦ !₂[c₁ s, c₂ s]) !₂[v₁, v₂] t :=
@@ -671,21 +711,27 @@ private lemma hasDerivAt_lp2 {c₁ c₂ : ℝ → ℝ} {v₁ v₂ t : ℝ}
     t (hasDerivAt_pi.mpr fun i ↦ by fin_cases i <;> [exact h₁; exact h₂] :
       HasDerivAt (fun s ↦ ![c₁ s, c₂ s]) ![v₁, v₂] t)).congr_deriv
     (by ext i; fin_cases i <;> rfl)
+
 private lemma hasDerivAt_unitCircleCurve (θ : ℝ) :
     HasDerivAt (fun s ↦ !₂[Real.cos s, Real.sin s]) !₂[-Real.sin θ, Real.cos θ] θ :=
   hasDerivAt_lp2 (Real.hasDerivAt_cos θ) (Real.hasDerivAt_sin θ)
+
 /-- Unit-speed planar circle curve `θ ↦ (cos θ, sin θ)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def unitCircleCurve (θ : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.cos θ, Real.sin θ]
+
 /-- Definitional formula for `unitCircleCurve θ`. -/
 theorem unitCircleCurve_def (θ : ℝ) : unitCircleCurve θ = !₂[Real.cos θ, Real.sin θ] := by rfl
+
 /-- The planar unit circle curve is smooth (`C^∞`). -/
 theorem unitCircleCurve_contDiff : ContDiff ℝ ∞ unitCircleCurve :=
   contDiff_euclidean.mpr fun i ↦ by fin_cases i <;>
     [simpa [unitCircleCurve] using Real.contDiff_cos;
       simpa [unitCircleCurve] using Real.contDiff_sin]
+
 /-- At every parameter `θ`, the velocity of `unitCircleCurve` has unit norm. -/
 theorem norm_deriv_unitCircleCurve (θ : ℝ) : ‖deriv unitCircleCurve θ‖ = 1 :=
   (hasDerivAt_unitCircleCurve θ).deriv ▸ norm_euclid_two (by simp [Real.sin_sq_add_cos_sq])
+
 /-- At `0`, the acceleration of `unitCircleCurve` has unit norm (nonzero curvature witness). -/
 theorem norm_deriv_deriv_unitCircleCurve : ‖deriv (deriv unitCircleCurve) 0‖ = 1 := by
   rw [show deriv unitCircleCurve = fun θ ↦ !₂[-Real.sin θ, Real.cos θ] from
@@ -693,6 +739,7 @@ theorem norm_deriv_deriv_unitCircleCurve : ‖deriv (deriv unitCircleCurve) 0‖
     (hasDerivAt_lp2 (Real.hasDerivAt_sin 0).fun_neg (Real.hasDerivAt_cos 0)).deriv,
     Real.cos_zero, Real.sin_zero, neg_zero]
   exact norm_euclid_two (by norm_num)
+
 /-- Exact squared chord length `‖unitCircleCurve r - unitCircleCurve 0‖² = 4 sin²(r / 2)`. -/
 theorem norm_sub_sq_unitCircleCurve (r : ℝ) :
     ‖unitCircleCurve r - unitCircleCurve 0‖ ^ 2 = 4 * Real.sin (r / 2) ^ 2 := by
@@ -707,15 +754,20 @@ section LineCurves
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 /-- Unit-speed straight line `t ↦ t • e₀` in a real inner product space `F`. -/
 def lineCurve (e₀ : F) (t : ℝ) : F := t • e₀
+
 /-- Definitional formula for `lineCurve e₀ t`. -/
 theorem lineCurve_def (e₀ : F) (t : ℝ) : lineCurve e₀ t = t • e₀ := by rfl
+
 /-- The straight line `lineCurve e₀` is smooth (`C^∞`). -/
 theorem lineCurve_contDiff (e₀ : F) : ContDiff ℝ ∞ (lineCurve e₀) := contDiff_id.smul contDiff_const
+
 private lemma deriv_lineCurve (e₀ : F) (t : ℝ) : deriv (lineCurve e₀) t = e₀ := by
   change deriv (fun s : ℝ ↦ s • e₀) t = e₀; simpa using ((hasDerivAt_id t).smul_const e₀).deriv
+
 /-- For `‖e₀‖ = 1`, the straight line `lineCurve e₀` has unit speed at every parameter `t`. -/
 theorem norm_deriv_lineCurve {e₀ : F} (he₀ : ‖e₀‖ = 1) (t : ℝ) : ‖deriv (lineCurve e₀) t‖ = 1 := by
   rw [deriv_lineCurve, he₀]
+
 /-- The straight line `lineCurve e₀` has identically vanishing acceleration (`‖α''(0)‖ = 0`). -/
 theorem deriv_deriv_lineCurve (e₀ : F) (t : ℝ) : deriv (deriv (lineCurve e₀)) t = 0 := by
   rw [funext (deriv_lineCurve e₀), deriv_const']

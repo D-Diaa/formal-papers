@@ -1194,6 +1194,7 @@ private def prodSection :
     rfl
 
 private theorem prodSection_apply (g : Multiplicative (ZMod 3)) : prodSection g = (1, g) := (rfl)
+
 private theorem prodSection_one : prodSection 1 = 1 := by rw [prodSection_apply]; rfl
 
 /-- Witness 1 (direct product reconstruction): the extension `1 → ℤ/2ℤ → ℤ/2ℤ × ℤ/3ℤ → ℤ/3ℤ → 1`

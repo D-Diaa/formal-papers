@@ -448,11 +448,16 @@ instance instCompleteLattice : CompleteLattice (Subspace P L) where
      fun W hW _ hx ↦ Set.mem_iInter₂.mpr fun U hU ↦ hW hU hx⟩
 
 @[simp, grind =] theorem coe_bot : ((⊥ : Subspace P L) : Set P) = ∅ := rfl
+
 @[simp, grind =] theorem mem_bot {x : P} : x ∈ (⊥ : Subspace P L) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem coe_top : ((⊤ : Subspace P L) : Set P) = Set.univ := rfl
+
 @[simp] theorem mem_top {x : P} : x ∈ (⊤ : Subspace P L) := trivial
+
 @[simp, grind =] theorem coe_inf (U V : Subspace P L) :
     ((U ⊓ V : Subspace P L) : Set P) = (U : Set P) ∩ V := rfl
+
 @[simp, grind =] theorem mem_inf {U V : Subspace P L} {x : P} :
     x ∈ U ⊓ V ↔ x ∈ U ∧ x ∈ V := Iff.rfl
 
@@ -569,18 +574,26 @@ instance instSemilatticeInf : SemilatticeInf (SingularSubspace P L) where
 
 @[simp, grind =] theorem mem_toSubspace {X : SingularSubspace P L} {x : P} :
     x ∈ X.toSubspace ↔ x ∈ X := Iff.rfl
+
 @[simp, grind =] theorem coe_toSubspace (X : SingularSubspace P L) :
     (X.toSubspace : Set P) = X := rfl
+
 @[simp, grind =] theorem toSubspace_le_iff {X Y : SingularSubspace P L} :
     X.toSubspace ≤ Y.toSubspace ↔ X ≤ Y := Iff.rfl
+
 @[simp, grind =] theorem coe_bot : ((⊥ : SingularSubspace P L) : Set P) = ∅ := rfl
+
 @[simp, grind =] theorem mem_bot {x : P} : x ∈ (⊥ : SingularSubspace P L) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem toSubspace_bot :
     (⊥ : SingularSubspace P L).toSubspace = ⊥ := rfl
+
 @[simp, grind =] theorem coe_inf (X Y : SingularSubspace P L) :
     ((X ⊓ Y : SingularSubspace P L) : Set P) = (X : Set P) ∩ Y := rfl
+
 @[simp, grind =] theorem mem_inf {X Y : SingularSubspace P L} {x : P} :
     x ∈ X ⊓ Y ↔ x ∈ X ∧ x ∈ Y := Iff.rfl
+
 @[simp, grind =] theorem toSubspace_inf (X Y : SingularSubspace P L) :
     (X ⊓ Y).toSubspace = X.toSubspace ⊓ Y.toSubspace := rfl
 
@@ -1140,6 +1153,7 @@ instance instPartialOrder (M : SingularSubspace P L) : PartialOrder (Sub M) wher
 
 @[simp, grind =] theorem le_iff {M : SingularSubspace P L} {X Y : Sub M} :
     X ≤ Y ↔ X.val ≤ Y.val := Iff.rfl
+
 @[simp, grind =] theorem lt_iff {M : SingularSubspace P L} {X Y : Sub M} :
     X < Y ↔ X.val < Y.val := Iff.rfl
 
@@ -1166,6 +1180,7 @@ instance instBoundedOrder (M : SingularSubspace P L) : BoundedOrder (Sub M) wher
   le_top X := X.le'
 
 @[simp, grind =] theorem val_bot {M : SingularSubspace P L} : (⊥ : Sub M).val = ⊥ := rfl
+
 @[simp, grind =] theorem val_top {M : SingularSubspace P L} : (⊤ : Sub M).val = M := rfl
 
 /-- Dedekind modular law on singular subspaces contained in `M`. -/

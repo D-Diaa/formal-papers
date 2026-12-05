@@ -222,8 +222,11 @@ variable {C : Type u} [Category.{v} C] (J : Type w) (F : J → FormalProduct.{w}
     fun j ↦ ⟨fun i ↦ ⟨j, i⟩, fun i ↦ 𝟙 ((F j).obj i)⟩
 
 @[simp] lemma fan_pt_I : (fan J F).pt.I = ((j : J) × (F j).I) := rfl
+
 @[simp] lemma fan_pt_obj (p : (j : J) × (F j).I) : (fan J F).pt.obj p = (F p.1).obj p.2 := rfl
+
 @[simp] lemma fan_proj_f (j : J) (i : (F j).I) : ((fan J F).proj j).f i = ⟨j, i⟩ := rfl
+
 @[simp] lemma fan_proj_φ (j : J) (i : (F j).I) : ((fan J F).proj j).φ i = 𝟙 ((F j).obj i) := rfl
 
 /-- Universal bijection for morphisms into the explicit product fan `fan J F`. -/
@@ -304,6 +307,7 @@ singleton family. -/
 
 /-- `FormalProduct.incl C` is full. -/
 instance instFullIncl : (incl.{w} C).Full := (fullyFaithfulIncl (C := C)).full
+
 /-- `FormalProduct.incl C` is faithful. -/
 instance instFaithfulIncl : (incl.{w} C).Faithful := (fullyFaithfulIncl (C := C)).faithful
 
@@ -333,6 +337,7 @@ instance instFaithfulIncl : (incl.{w} C).Faithful := (fullyFaithfulIncl (C := C)
   Fan.mk X fun i ↦ Hom.toIncl i (𝟙 (X.obj i))
 
 @[simp] lemma selfFan_pt (X : FormalProduct.{w} C) : (selfFan X).pt = X := rfl
+
 @[simp] lemma selfFan_proj (X : FormalProduct.{w} C) (i : X.I) :
     (selfFan X).proj i = Hom.toIncl i (𝟙 (X.obj i)) := rfl
 
@@ -581,6 +586,7 @@ noncomputable def fullyFaithfulCoyonedaOp : (coyonedaOp C).FullyFaithful where
 
 /-- `FormalProduct.coyonedaOp C` is full. -/
 instance instFullCoyonedaOp : (coyonedaOp C).Full := (fullyFaithfulCoyonedaOp (C := C)).full
+
 /-- `FormalProduct.coyonedaOp C` is faithful. -/
 instance instFaithfulCoyonedaOp : (coyonedaOp C).Faithful :=
   (fullyFaithfulCoyonedaOp (C := C)).faithful

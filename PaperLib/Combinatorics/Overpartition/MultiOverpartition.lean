@@ -62,16 +62,19 @@ private theorem hasProd_of_eventually_coeff_eq {R : Type*} [CommSemiring R] [Top
     HasProd f g := by
   rw [HasProd, PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto]
   exact fun d ↦ tendsto_nhds_of_eventually_eq (h d)
+
 private theorem eventually_coeff_of_hasProd_discrete {R : Type*} [CommSemiring R]
     [TopologicalSpace R] [DiscreteTopology R] {f : ℕ → R⟦X⟧} {g : R⟦X⟧}
     (h : HasProd f g) (d : ℕ) :
     ∀ᶠ s : Finset ℕ in Filter.atTop, (∏ i ∈ s, f i).coeff d = g.coeff d := by
   rw [HasProd, PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto] at h
   have hd := h d; rwa [nhds_discrete, Filter.tendsto_pure] at hd
+
 private theorem hasProd_pow_discrete {R : Type*} [CommRing R] [TopologicalSpace R]
     [DiscreteTopology R] {f : ℕ → R⟦X⟧} {g : R⟦X⟧} (hf : HasProd f g) (k : ℕ) :
     HasProd (fun n ↦ f n ^ k) (g ^ k) := by
   induction k with | zero => simp [hasProd_one] | succ k ih => simpa only [pow_succ] using ih.mul hf
+
 private theorem ringInverse_eq_inv_of_mul_eq_one {K : Type*} [Field K] {a b : K⟦X⟧}
     (h : a * b = 1) : Ring.inverse b = b⁻¹ := by
   have hb : IsUnit b := .of_mul_eq_one_right a h
@@ -84,10 +87,12 @@ private theorem ringInverse_eq_inv_of_mul_eq_one {K : Type*} [Field K] {a b : K�
   rw [hinv]; calc a = a * (b * b⁻¹) := by rw [PowerSeries.mul_inv_cancel b h0, mul_one]
     _ = (a * b) * b⁻¹ := (mul_assoc a b _).symm
     _ = b⁻¹ := by rw [h, one_mul]
+
 private theorem sort_coe_of_pairwise {l : List ℕ} (h : l.Pairwise (· ≥ ·)) :
     (l : Multiset ℕ).sort (· ≥ ·) = l :=
   List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 ↦ by omega)
     (Multiset.pairwise_sort _ _) h (Multiset.coe_eq_coe.mp (Multiset.sort_eq (l : Multiset ℕ) _))
+
 private theorem sum_two_pow_eq_sum_image_sort {n : ℕ} (s : Finset (Nat.Partition n)) :
     ∑ p ∈ s, 2 ^ p.parts.toFinset.card =
       ∑ w ∈ s.image (fun p ↦ p.parts.sort (· ≥ ·)), 2 ^ w.toFinset.card := by
@@ -169,10 +174,13 @@ instance instFintypeOddMultiOverpartition (k n : ℕ) : Fintype (OddMultiOverpar
 
 /-- The `k`-component overpartition counting function `\overline{p}_k(n)`. -/
 def overpartitionMultiCount (k n : ℕ) : ℕ := Fintype.card (MultiOverpartition k n)
+
 theorem overpartitionMultiCount_def (k n : ℕ) :
     overpartitionMultiCount k n = Fintype.card (MultiOverpartition k n) := rfl
+
 /-- The `k`-component odd overpartition counting function `\overline{p}_{o,k}(n)`. -/
 def oddOverpartitionMultiCount (k n : ℕ) : ℕ := Fintype.card (OddMultiOverpartition k n)
+
 theorem oddOverpartitionMultiCount_def (k n : ℕ) :
     oddOverpartitionMultiCount k n = Fintype.card (OddMultiOverpartition k n) := rfl
 
@@ -183,8 +191,10 @@ def multiOverpartitionZeroEquiv (n : ℕ) : MultiOverpartition 0 n ≃ PLift (n 
   left_inv _ := MultiOverpartition.ext_parts (fun i ↦ Fin.elim0 i) (fun i ↦ Fin.elim0 i)
     (fun i ↦ Fin.elim0 i)
   right_inv _ := rfl
+
 theorem multiOverpartitionZeroEquiv_symm_apply_sizes (n : ℕ) (y : PLift (n = 0))
     (i : Fin 0) : ((multiOverpartitionZeroEquiv n).symm y).sizes i = Fin.elim0 i := Fin.elim0 i
+
 /-- Canonical equivalence identifying `0`-component odd overpartitions of `n` with
 `PLift (n = 0)`. -/
 def oddMultiOverpartitionZeroEquiv (n : ℕ) : OddMultiOverpartition 0 n ≃ PLift (n = 0) where
@@ -193,6 +203,7 @@ def oddMultiOverpartitionZeroEquiv (n : ℕ) : OddMultiOverpartition 0 n ≃ PLi
   left_inv _ := OddMultiOverpartition.ext_parts (fun i ↦ Fin.elim0 i) (fun i ↦ Fin.elim0 i)
     (fun i ↦ Fin.elim0 i)
   right_inv _ := rfl
+
 theorem oddMultiOverpartitionZeroEquiv_symm_apply_sizes (n : ℕ) (y : PLift (n = 0))
     (i : Fin 0) : ((oddMultiOverpartitionZeroEquiv n).symm y).sizes i = Fin.elim0 i := Fin.elim0 i
 
@@ -209,16 +220,21 @@ def multiOverpartitionOneEquiv (n : ℕ) :
     refine MultiOverpartition.ext_parts (fun i ↦ ?_) (fun i ↦ ?_) (fun i ↦ ?_) <;>
       rw [Subsingleton.elim i 0]; exact hx0.symm
   right_inv _ := Subtype.ext (Prod.ext (Nat.Partition.ext rfl) rfl)
+
 @[simp] theorem multiOverpartitionOneEquiv_apply_parts (n : ℕ) (x : MultiOverpartition 1 n) :
     (multiOverpartitionOneEquiv n x).1.1.parts = (x.parts 0).1.parts := rfl
+
 @[simp] theorem multiOverpartitionOneEquiv_apply_snd (n : ℕ) (x : MultiOverpartition 1 n) :
     (multiOverpartitionOneEquiv n x).1.2 = (x.parts 0).2 := rfl
+
 @[simp] theorem multiOverpartitionOneEquiv_symm_apply_sizes (n : ℕ)
     (y : {x // x ∈ overpartitions n}) (i : Fin 1) :
     ((multiOverpartitionOneEquiv n).symm y).sizes i = n := rfl
+
 @[simp] theorem multiOverpartitionOneEquiv_symm_apply_parts (n : ℕ)
     (y : {x // x ∈ overpartitions n}) (i : Fin 1) :
     ((multiOverpartitionOneEquiv n).symm y).parts i = y.1 := rfl
+
 /-- Canonical equivalence identifying `1`-component odd overpartitions of `n` with
 `oddOverpartitions n`. -/
 def oddMultiOverpartitionOneEquiv (n : ℕ) :
@@ -234,13 +250,17 @@ def oddMultiOverpartitionOneEquiv (n : ℕ) :
     refine OddMultiOverpartition.ext_parts (fun i ↦ ?_) (fun i ↦ ?_) (fun i ↦ ?_) <;>
       rw [Subsingleton.elim i 0]; exact hx0.symm
   right_inv _ := Subtype.ext (Prod.ext (Nat.Partition.ext rfl) rfl)
+
 @[simp] theorem oddMultiOverpartitionOneEquiv_apply_parts (n : ℕ) (x : OddMultiOverpartition 1 n) :
     (oddMultiOverpartitionOneEquiv n x).1.1.parts = (x.parts 0).1.parts := rfl
+
 @[simp] theorem oddMultiOverpartitionOneEquiv_apply_snd (n : ℕ) (x : OddMultiOverpartition 1 n) :
     (oddMultiOverpartitionOneEquiv n x).1.2 = (x.parts 0).2 := rfl
+
 @[simp] theorem oddMultiOverpartitionOneEquiv_symm_apply_sizes (n : ℕ)
     (y : {x // x ∈ oddOverpartitions n}) (i : Fin 1) :
     ((oddMultiOverpartitionOneEquiv n).symm y).sizes i = n := rfl
+
 @[simp] theorem oddMultiOverpartitionOneEquiv_symm_apply_parts (n : ℕ)
     (y : {x // x ∈ oddOverpartitions n}) (i : Fin 1) :
     ((oddMultiOverpartitionOneEquiv n).symm y).parts i = y.1 := rfl
@@ -303,11 +323,13 @@ def multiOverpartitionSuccEquiv (k n : ℕ) :
 @[simp] theorem multiOverpartitionSuccEquiv_apply_fst (k n : ℕ) (x : MultiOverpartition (k + 1) n) :
     (multiOverpartitionSuccEquiv k n x).1.1 =
       (∑ j : Fin k, x.sizes j.castSucc, x.sizes (Fin.last k)) := rfl
+
 @[simp] theorem multiOverpartitionSuccEquiv_symm_apply_sizes_castSucc (k n : ℕ)
     (z : Σ a : Finset.antidiagonal n,
       MultiOverpartition k a.1.1 × {x // x ∈ overpartitions a.1.2}) (j : Fin k) :
     ((multiOverpartitionSuccEquiv k n).symm z).sizes j.castSucc = z.2.1.sizes j := by
   dsimp [multiOverpartitionSuccEquiv]; simp [j.isLt]
+
 @[simp] theorem multiOverpartitionSuccEquiv_symm_apply_sizes_last (k n : ℕ)
     (z : Σ a : Finset.antidiagonal n,
       MultiOverpartition k a.1.1 × {x // x ∈ overpartitions a.1.2}) :
@@ -375,11 +397,13 @@ def oddMultiOverpartitionSuccEquiv (k n : ℕ) :
     (x : OddMultiOverpartition (k + 1) n) :
     (oddMultiOverpartitionSuccEquiv k n x).1.1 =
       (∑ j : Fin k, x.sizes j.castSucc, x.sizes (Fin.last k)) := rfl
+
 @[simp] theorem oddMultiOverpartitionSuccEquiv_symm_apply_sizes_castSucc (k n : ℕ)
     (z : Σ a : Finset.antidiagonal n,
       OddMultiOverpartition k a.1.1 × {x // x ∈ oddOverpartitions a.1.2}) (j : Fin k) :
     ((oddMultiOverpartitionSuccEquiv k n).symm z).sizes j.castSucc = z.2.1.sizes j := by
   dsimp [oddMultiOverpartitionSuccEquiv]; simp [j.isLt]
+
 @[simp] theorem oddMultiOverpartitionSuccEquiv_symm_apply_sizes_last (k n : ℕ)
     (z : Σ a : Finset.antidiagonal n,
       OddMultiOverpartition k a.1.1 × {x // x ∈ oddOverpartitions a.1.2}) :
@@ -393,11 +417,13 @@ theorem overpartitionMultiCount_zero_left (n : ℕ) :
     overpartitionMultiCount 0 n = if n = 0 then 1 else 0 := by
   rw [overpartitionMultiCount_def, Fintype.card_congr (multiOverpartitionZeroEquiv n)]
   split_ifs with h <;> simp [h]
+
 /-- Identification `\overline{p}_1(n) = \overline{p}(n)`. -/
 theorem overpartitionMultiCount_one_left (n : ℕ) :
     overpartitionMultiCount 1 n = overpartitionCount n := by
   rw [overpartitionMultiCount_def, Fintype.card_congr (multiOverpartitionOneEquiv n),
     Fintype.card_coe, overpartitionCount_def]
+
 /-- Inductive convolution recurrence for `\overline{p}_{k + 1}(n)`. -/
 theorem overpartitionMultiCount_succ_left (k n : ℕ) :
     overpartitionMultiCount (k + 1) n =
@@ -408,6 +434,7 @@ theorem overpartitionMultiCount_succ_left (k n : ℕ) :
     ← overpartitionCount_def]
   exact Finset.sum_coe_sort (Finset.antidiagonal n)
     (fun x ↦ overpartitionMultiCount k x.1 * overpartitionCount x.2)
+
 /-- Exact evaluation `\overline{p}_k(0) = 1` for all `k`. -/
 @[simp] theorem overpartitionMultiCount_zero_right (k : ℕ) : overpartitionMultiCount k 0 = 1 := by
   induction k with
@@ -415,16 +442,19 @@ theorem overpartitionMultiCount_succ_left (k n : ℕ) :
   | succ k ih =>
     rw [overpartitionMultiCount_succ_left, Finset.Nat.antidiagonal_zero, Finset.sum_singleton, ih,
       overpartitionCount_zero, mul_one]
+
 /-- Exact value of `\overline{p}_{o, 0}(n)`: `1` for `n = 0` and `0` otherwise. -/
 theorem oddOverpartitionMultiCount_zero_left (n : ℕ) :
     oddOverpartitionMultiCount 0 n = if n = 0 then 1 else 0 := by
   rw [oddOverpartitionMultiCount_def, Fintype.card_congr (oddMultiOverpartitionZeroEquiv n)]
   split_ifs with h <;> simp [h]
+
 /-- Identification `\overline{p}_{o, 1}(n) = \overline{p}_o(n)`. -/
 theorem oddOverpartitionMultiCount_one_left (n : ℕ) :
     oddOverpartitionMultiCount 1 n = oddOverpartitionCount n := by
   rw [oddOverpartitionMultiCount_def, Fintype.card_congr (oddMultiOverpartitionOneEquiv n),
     Fintype.card_coe, oddOverpartitionCount_def]
+
 /-- Inductive convolution recurrence for `\overline{p}_{o, k + 1}(n)`. -/
 theorem oddOverpartitionMultiCount_succ_left (k n : ℕ) :
     oddOverpartitionMultiCount (k + 1) n =
@@ -436,6 +466,7 @@ theorem oddOverpartitionMultiCount_succ_left (k n : ℕ) :
     ← oddOverpartitionCount_def]
   exact Finset.sum_coe_sort (Finset.antidiagonal n)
     (fun x ↦ oddOverpartitionMultiCount k x.1 * oddOverpartitionCount x.2)
+
 /-- Exact evaluation `\overline{p}_{o, k}(0) = 1` for all `k`. -/
 @[simp] theorem oddOverpartitionMultiCount_zero_right (k : ℕ) :
     oddOverpartitionMultiCount k 0 = 1 := by
@@ -458,6 +489,7 @@ def exampleOddMultiOverpartitionThreeFifteen : OddMultiOverpartition 3 15 where
       Finset.mem_univ, true_and, Nat.Partition.ofSums_parts,
       indiscrete_parts (by decide : (5 : ℕ) ≠ 0)] <;> decide
   sum_sizes := by decide
+
 /-- Positivity `\overline{p}_{o, 3}(15) > 0`. -/
 theorem oddOverpartitionMultiCount_three_fifteen_pos : 0 < oddOverpartitionMultiCount 3 15 :=
   Fintype.card_pos_iff.mpr ⟨exampleOddMultiOverpartitionThreeFifteen⟩
@@ -482,6 +514,7 @@ private theorem oddOverpartitionCount_three : oddOverpartitionCount 3 = 4 := by
       · exact ⟨⟨(↑[1, 1, 1] : Multiset ℕ), by simp, by simp⟩, by simp [odds, restricted],
           sort_coe_of_pairwise (by decide)⟩
   rw [himg]; decide
+
 private theorem oddOverpartitionCount_four : oddOverpartitionCount 4 = 6 := by
   rw [oddOverpartitionCount_eq_sum_two_pow, sum_two_pow_eq_sum_image_sort]
   have himg : (odds 4).image (fun p ↦ p.parts.sort (· ≥ ·)) = {[3, 1], [1, 1, 1, 1]} := by
@@ -508,22 +541,26 @@ private theorem oddOverpartitionCount_four : oddOverpartitionCount 4 = 6 := by
 /-- Exact evaluation `\overline{p}_{o, 3}(0) = 1`. -/
 theorem oddOverpartitionMultiCount_zero_three : oddOverpartitionMultiCount 3 0 = 1 :=
   oddOverpartitionMultiCount_zero_right 3
+
 private theorem oddOverpartitionMultiCount_two_one : oddOverpartitionMultiCount 2 1 = 4 := by
   rw [oddOverpartitionMultiCount_succ_left,
     show Finset.antidiagonal 1 = {(0, 1), (1, 0)} by decide, Finset.sum_pair (by decide)]
   simp [oddOverpartitionMultiCount_one_left, oddOverpartitionCount_zero, oddOverpartitionCount_one]
+
 /-- Exact evaluation `\overline{p}_{o, 3}(1) = 6`. -/
 theorem oddOverpartitionMultiCount_one_three : oddOverpartitionMultiCount 3 1 = 6 := by
   rw [oddOverpartitionMultiCount_succ_left,
     show Finset.antidiagonal 1 = {(0, 1), (1, 0)} by decide, Finset.sum_pair (by decide),
     oddOverpartitionMultiCount_two_one]
   simp [oddOverpartitionCount_zero, oddOverpartitionCount_one]
+
 /-- Exact evaluation `\overline{p}_{o, 2}(4) = 32`. -/
 theorem oddOverpartitionMultiCount_two_four : oddOverpartitionMultiCount 2 4 = 32 := by
   rw [oddOverpartitionMultiCount_succ_left,
     show Finset.antidiagonal 4 = {(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)} by decide]
   simp [oddOverpartitionMultiCount_one_left, oddOverpartitionCount_zero, oddOverpartitionCount_one,
     oddOverpartitionCount_two, oddOverpartitionCount_three, oddOverpartitionCount_four]
+
 /-- Exact evaluation `\overline{p}_{o, 4}(1) = 8`. -/
 theorem oddOverpartitionMultiCount_four_one : oddOverpartitionMultiCount 4 1 = 8 := by
   rw [oddOverpartitionMultiCount_succ_left,
@@ -538,14 +575,18 @@ section MultiGeneratingSeries
 /-- Ordinary generating series `∑_{n ≥ 0} overpartitionMultiCount k n X^n ∈ R⟦X⟧`. -/
 noncomputable def overpartitionMultiSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (overpartitionMultiCount k n : R)
+
 lemma overpartitionMultiSeries_def (R : Type*) [Semiring R] (k : ℕ) :
     overpartitionMultiSeries R k = PowerSeries.mk fun n ↦ (overpartitionMultiCount k n : R) := rfl
+
 @[simp, grind =] lemma coeff_overpartitionMultiSeries (R : Type*) [Semiring R] (k n : ℕ) :
     (overpartitionMultiSeries R k).coeff n = (overpartitionMultiCount k n : R) :=
   PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_overpartitionMultiSeries (R : Type*) [Semiring R] (k : ℕ) :
     (overpartitionMultiSeries R k).constantCoeff = 1 := by
   simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_overpartitionMultiSeries {R S : Type*} [Semiring R] [Semiring S]
     (f : R →+* S) (k : ℕ) :
     PowerSeries.map f (overpartitionMultiSeries R k) = overpartitionMultiSeries S k :=
@@ -554,15 +595,19 @@ lemma overpartitionMultiSeries_def (R : Type*) [Semiring R] (k : ℕ) :
 /-- Ordinary generating series `∑_{n ≥ 0} oddOverpartitionMultiCount k n X^n ∈ R⟦X⟧`. -/
 noncomputable def oddOverpartitionMultiSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (oddOverpartitionMultiCount k n : R)
+
 lemma oddOverpartitionMultiSeries_def (R : Type*) [Semiring R] (k : ℕ) :
     oddOverpartitionMultiSeries R k =
       PowerSeries.mk fun n ↦ (oddOverpartitionMultiCount k n : R) := rfl
+
 @[simp, grind =] lemma coeff_oddOverpartitionMultiSeries (R : Type*) [Semiring R] (k n : ℕ) :
     (oddOverpartitionMultiSeries R k).coeff n = (oddOverpartitionMultiCount k n : R) :=
   PowerSeries.coeff_mk n _
+
 @[simp] lemma constantCoeff_oddOverpartitionMultiSeries (R : Type*) [Semiring R] (k : ℕ) :
     (oddOverpartitionMultiSeries R k).constantCoeff = 1 := by
   simp [← PowerSeries.coeff_zero_eq_constantCoeff]
+
 @[simp] lemma map_oddOverpartitionMultiSeries {R S : Type*} [Semiring R] [Semiring S]
     (f : R →+* S) (k : ℕ) :
     PowerSeries.map f (oddOverpartitionMultiSeries R k) = oddOverpartitionMultiSeries S k :=
@@ -573,19 +618,23 @@ lemma oddOverpartitionMultiSeries_def (R : Type*) [Semiring R] (k : ℕ) :
     overpartitionMultiSeries R 0 = 1 := by
   ext n; rw [coeff_overpartitionMultiSeries, overpartitionMultiCount_zero_left,
     PowerSeries.coeff_one]; split_ifs <;> simp
+
 /-- Specialization `overpartitionMultiSeries R 1 = overpartitionSeries R`. -/
 @[simp] theorem overpartitionMultiSeries_one (R : Type*) [Semiring R] :
     overpartitionMultiSeries R 1 = overpartitionSeries R := by
   ext n; simp [overpartitionMultiCount_one_left]
+
 /-- Specialization `oddOverpartitionMultiSeries R 0 = 1`. -/
 @[simp] theorem oddOverpartitionMultiSeries_zero (R : Type*) [Semiring R] :
     oddOverpartitionMultiSeries R 0 = 1 := by
   ext n; rw [coeff_oddOverpartitionMultiSeries, oddOverpartitionMultiCount_zero_left,
     PowerSeries.coeff_one]; split_ifs <;> simp
+
 /-- Specialization `oddOverpartitionMultiSeries R 1 = oddOverpartitionSeries R`. -/
 @[simp] theorem oddOverpartitionMultiSeries_one (R : Type*) [Semiring R] :
     oddOverpartitionMultiSeries R 1 = oddOverpartitionSeries R := by
   ext n; simp [oddOverpartitionMultiCount_one_left]
+
 /-- Power identity `overpartitionMultiSeries R k = overpartitionSeries R ^ k`. -/
 theorem overpartitionMultiSeries_eq_pow (R : Type*) [Semiring R] (k : ℕ) :
     overpartitionMultiSeries R k = overpartitionSeries R ^ k := by
@@ -594,6 +643,7 @@ theorem overpartitionMultiSeries_eq_pow (R : Type*) [Semiring R] (k : ℕ) :
   | succ k ih =>
     ext n; rw [coeff_overpartitionMultiSeries, overpartitionMultiCount_succ_left, pow_succ,
       PowerSeries.coeff_mul, Nat.cast_sum, ← ih]; exact Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- Power identity `oddOverpartitionMultiSeries R k = oddOverpartitionSeries R ^ k`. -/
 theorem oddOverpartitionMultiSeries_eq_pow (R : Type*) [Semiring R] (k : ℕ) :
     oddOverpartitionMultiSeries R k = oddOverpartitionSeries R ^ k := by
@@ -630,12 +680,14 @@ theorem oddOverpartitionSeries_mul_pentagonal_sq_expand_four
       = (oddOverpartitionSeries R * O_) * O_ * E4 * E2 ^ 2 := by rw [hP]; ring
     _ = (Op * O_ * E4) * E2 ^ 2 := by rw [hO]
     _ = E2 ^ 3 := by rw [h4]; ring
+
 /-- Denominator-free pentagonal relation for `overpartitionMultiSeries R k`. -/
 theorem overpartitionMultiSeries_mul_pentagonalSeries_pow (R : Type*) [CommRing R] (k : ℕ) :
     overpartitionMultiSeries R k * pentagonalSeries R ^ (2 * k) =
       expand 2 (NeZero.ne 2) (pentagonalSeries R) ^ k := by
   rw [overpartitionMultiSeries_eq_pow, pow_mul, ← mul_pow,
     overpartitionSeries_mul_pentagonalSeries_sq]
+
 /-- Denominator-free pentagonal relation for `oddOverpartitionMultiSeries R k`. -/
 theorem oddOverpartitionMultiSeries_mul_pentagonalSeries_pow (R : Type*) [CommRing R] (k : ℕ) :
     oddOverpartitionMultiSeries R k * pentagonalSeries R ^ (2 * k) *
@@ -643,6 +695,7 @@ theorem oddOverpartitionMultiSeries_mul_pentagonalSeries_pow (R : Type*) [CommRi
       expand 2 (NeZero.ne 2) (pentagonalSeries R) ^ (3 * k) := by
   rw [oddOverpartitionMultiSeries_eq_pow, pow_mul, pow_mul, ← mul_pow, ← mul_pow,
     oddOverpartitionSeries_mul_pentagonal_sq_expand_four]
+
 /-- Infinite product `∏_{n ≥ 0} ((1 + X^{n + 1})(1 - X^{n + 1})^{-1})^k =
 overpartitionMultiSeries R k` in `PowerSeries.WithPiTopology`. -/
 theorem hasProd_overpartitionMultiSeries (R : Type*) [CommRing R] [TopologicalSpace R] (k : ℕ) :
@@ -652,12 +705,14 @@ theorem hasProd_overpartitionMultiSeries (R : Type*) [CommRing R] [TopologicalSp
   let top : TopologicalSpace R := ⊥; have hdisc : DiscreteTopology R := ⟨rfl⟩
   have hp := hasProd_pow_discrete (hasProd_overpartitionSeries R) k
   rw [← overpartitionMultiSeries_eq_pow] at hp; exact eventually_coeff_of_hasProd_discrete hp d
+
 /-- Quotient infinite product representation of `overpartitionMultiSeries R k`. -/
 theorem overpartitionMultiSeries_eq_tprod (R : Type*) [CommRing R] [TopologicalSpace R]
     [T2Space R] (k : ℕ) :
     overpartitionMultiSeries R k =
       (∏' n : ℕ, (1 + X ^ (n + 1))) ^ k * Ring.inverse (∏' n : ℕ, (1 - X ^ (n + 1))) ^ k := by
   rw [overpartitionMultiSeries_eq_pow, overpartitionSeries_eq_tprod, mul_pow]
+
 /-- Infinite product `∏_{n ≥ 0} ((1 + X^{2n + 1})(1 - X^{2n + 1})^{-1})^k =
 oddOverpartitionMultiSeries R k` in `PowerSeries.WithPiTopology`. -/
 theorem hasProd_oddOverpartitionMultiSeries (R : Type*) [CommRing R] [TopologicalSpace R]
@@ -668,6 +723,7 @@ theorem hasProd_oddOverpartitionMultiSeries (R : Type*) [CommRing R] [Topologica
   let top : TopologicalSpace R := ⊥; have hdisc : DiscreteTopology R := ⟨rfl⟩
   have hp := hasProd_pow_discrete (hasProd_oddOverpartitionSeries R) k
   rw [← oddOverpartitionMultiSeries_eq_pow] at hp; exact eventually_coeff_of_hasProd_discrete hp d
+
 /-- Quotient infinite product representation of `oddOverpartitionMultiSeries R k`. -/
 theorem oddOverpartitionMultiSeries_eq_tprod (R : Type*) [CommRing R] [TopologicalSpace R]
     [T2Space R] (k : ℕ) :
@@ -675,6 +731,7 @@ theorem oddOverpartitionMultiSeries_eq_tprod (R : Type*) [CommRing R] [Topologic
       (∏' n : ℕ, (1 + X ^ (2 * n + 1))) ^ k *
         Ring.inverse (∏' n : ℕ, (1 - X ^ (2 * n + 1))) ^ k := by
   rw [oddOverpartitionMultiSeries_eq_pow, oddOverpartitionSeries_eq_tprod, mul_pow]
+
 /-- Over a topological field `K`, `∏_{n ≥ 0} ((1 + X^{n + 1})(1 - X^{n + 1})⁻¹)^k =
 overpartitionMultiSeries K k`. -/
 theorem hasProd_overpartitionMultiSeries_inv (K : Type*) [Field K] [TopologicalSpace K]
@@ -684,6 +741,7 @@ theorem hasProd_overpartitionMultiSeries_inv (K : Type*) [Field K] [TopologicalS
   (hasProd_overpartitionMultiSeries K k).congr_fun fun n ↦ by
     rw [ringInverse_eq_inv_of_mul_eq_one
       (PowerSeries.inv_mul_cancel (1 - X ^ (n + 1) : K⟦X⟧) (by simp))]
+
 /-- Over a topological field `K`, `∏_{n ≥ 0} ((1 + X^{2n + 1})(1 - X^{2n + 1})⁻¹)^k =
 oddOverpartitionMultiSeries K k`. -/
 theorem hasProd_oddOverpartitionMultiSeries_inv (K : Type*) [Field K] [TopologicalSpace K]
@@ -693,12 +751,14 @@ theorem hasProd_oddOverpartitionMultiSeries_inv (K : Type*) [Field K] [Topologic
   (hasProd_oddOverpartitionMultiSeries K k).congr_fun fun n ↦ by
     rw [ringInverse_eq_inv_of_mul_eq_one
       (PowerSeries.inv_mul_cancel (1 - X ^ (2 * n + 1) : K⟦X⟧) (by simp))]
+
 /-- Over a Hausdorff field `K`, `overpartitionMultiSeries K k` as a quotient of `tprod`s. -/
 theorem overpartitionMultiSeries_eq_tprod_inv (K : Type*) [Field K] [TopologicalSpace K]
     [T2Space K] (k : ℕ) :
     overpartitionMultiSeries K k =
       (∏' n : ℕ, (1 + X ^ (n + 1))) ^ k * (∏' n : ℕ, (1 - X ^ (n + 1)))⁻¹ ^ k := by
   rw [overpartitionMultiSeries_eq_pow, overpartitionSeries_eq_tprod_inv, mul_pow]
+
 /-- Over a Hausdorff field `K`, `oddOverpartitionMultiSeries K k` as a quotient of `tprod`s. -/
 theorem oddOverpartitionMultiSeries_eq_tprod_inv (K : Type*) [Field K] [TopologicalSpace K]
     [T2Space K] (k : ℕ) :
@@ -761,6 +821,7 @@ theorem overpartitionSeries_eq_ramanujanPhi_mul_expand_two_overpartitionSeries_s
     _ = ramanujanPhi R * expand 2 (NeZero.ne 2) (overpartitionSeries R) ^ 2 *
           (pentagonalSeries R ^ 2 * expand 4 (NeZero.ne 4) (pentagonalSeries R) ^ 2) := by
         rw [← h3]; ring
+
 /-- Theta-product identity `oddOverpartitionSeries R = ramanujanPhi R *
 expand 2 (overpartitionSeries R)`. -/
 theorem oddOverpartitionSeries_eq_ramanujanPhi_mul_expand_two_overpartitionSeries
@@ -861,6 +922,7 @@ theorem hasProd_oddOverpartitionSeries_ramanujanPhi (R : Type*) [CommRing R]
       rw [Finset.prod_range_succ', mul_comm, show f 0 = ramanujanPhi R from rfl]; congr 1
     rw [hprod, mul_assoc, ← expand_two_overpartitionSeries_eq_prod_mul R d,
       oddOverpartitionSeries_eq_ramanujanPhi_mul_expand_two_overpartitionSeries]
+
 /-- Equality form of the **Hirschhorn–Sellers infinite theta product** over a Hausdorff ring `R`:
 `oddOverpartitionSeries R = ramanujanPhi R * ∏' i, expand (2^(i+1)) (ramanujanPhi R) ^ (2^i)`. -/
 theorem oddOverpartitionSeries_eq_ramanujanPhi_mul_tprod (R : Type*) [CommRing R]
@@ -884,6 +946,7 @@ theorem oddOverpartitionSeries_eq_ramanujanPhi_mul_tprod (R : Type*) [CommRing R
         (X_pow_dvd_expand_pow_sub_one (pow_ne_zero (d + 1) (NeZero.ne 2))
           (constantCoeff_overpartitionSeries R) (2 ^ d))
   rw [hp.tprod_eq, oddOverpartitionSeries_eq_ramanujanPhi_mul_expand_two_overpartitionSeries]
+
 /-- Theta-function identity `\overline{P}_o(X) \varphi(-X^2) = \varphi(X)` over any commutative
 ring `R`. -/
 theorem oddOverpartitionSeries_mul_expand_two_rescale_neg_one_ramanujanPhi
@@ -927,12 +990,14 @@ private theorem not_isSquare_and_two_dvd_isSquare_half :
       exact (Nat.not_even_iff_odd.mpr hsq) ⟨m' ^ 2, by linarith⟩
     obtain ⟨k', rfl⟩ := hk_even
     exact ih m' (by omega) (by omega) k' (by linarith)
+
 private theorem not_isSquare_and_two_dvd_isSquare_half_of_pos {n : ℕ} (hn : 1 ≤ n) :
     ¬ (IsSquare n ∧ 2 ∣ n ∧ IsSquare (n / 2)) := by
   rintro ⟨⟨m, hm⟩, h2, ⟨k, hk⟩⟩
   have hm0 : 0 < m := Nat.pos_of_ne_zero fun h ↦ by rw [h, zero_mul] at hm; omega
   have hmk : m ^ 2 = 2 * k ^ 2 := by have := Nat.mul_div_cancel' h2; nlinarith [sq m, sq k]
   exact not_isSquare_and_two_dvd_isSquare_half m hm0 k hmk
+
 private theorem coeff_two_mul_int (F : ℤ⟦X⟧) (m : ℕ) : (2 * F).coeff m = 2 * F.coeff m := by
   rw [show (2 : ℤ⟦X⟧) = PowerSeries.C 2 from rfl, PowerSeries.coeff_C_mul]
 
@@ -1009,6 +1074,7 @@ theorem oddOverpartitionCount_mod_four {n : ℕ} (hn : 1 ≤ n) :
         · rw [hk, (show Odd (2 * k + 1) from ⟨k, rfl⟩).neg_one_pow]; simp
       · simp [hsq, h2]
   exact_mod_cast hz
+
 /-- **Hirschhorn–Sellers modulo-4 congruence criterion**: for every `n ≥ 1`,
 `oddOverpartitionCount n ≡ 0 [MOD 4]` if and only if `n` is neither a square nor twice a square.
 -/

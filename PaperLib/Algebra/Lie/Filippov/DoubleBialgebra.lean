@@ -91,12 +91,14 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
   _root_.TensorProduct.ext_threefold fun u₁ u₂ u₃ ↦ by
     rw [cobracketTensor₃₁_tmul, _root_.LinearMap.smul_apply, ← _root_.TensorProduct.smul_tmul',
       ← _root_.TensorProduct.smul_tmul', ← cobracketTensor₃₁_tmul, ← _root_.LinearMap.smul_apply]
+
 @[simp, grind =] theorem cobracketTensor₃₂_smul (r : R) (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     cobracketTensor₃₂ (r • δ) = r • cobracketTensor₃₂ δ :=
   _root_.TensorProduct.ext_threefold fun u₁ u₂ u₃ ↦ by
     rw [cobracketTensor₃₂_tmul, _root_.LinearMap.smul_apply, _root_.TensorProduct.tmul_smul,
       ← _root_.TensorProduct.smul_tmul', _root_.LinearMap.map_smul, ← cobracketTensor₃₂_tmul,
       ← _root_.LinearMap.smul_apply]
+
 @[simp, grind =] theorem cobracketTensor₃₃_smul (r : R) (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     cobracketTensor₃₃ (r • δ) = r • cobracketTensor₃₃ δ :=
   _root_.TensorProduct.ext_threefold fun u₁ u₂ u₃ ↦ by
@@ -110,13 +112,16 @@ theorem IsCoFilippovJacobi.smul {δ : A →ₗ[R] A ⊗[R] A ⊗[R] A} (hJ : IsC
   simp only [cobracketTensor₃₁_smul, cobracketTensor₃₂_smul, cobracketTensor₃₃_smul,
     _root_.LinearMap.smul_apply, map_smul, smul_smul]
   rw [← smul_add, ← smul_add, isCoFilippovJacobi_iff.mp hJ x]
+
 /-- Negating a cobracket preserves `IsCoFilippovJacobi`. -/
 theorem IsCoFilippovJacobi.neg {δ : A →ₗ[R] A ⊗[R] A ⊗[R] A} (hJ : IsCoFilippovJacobi δ) :
     IsCoFilippovJacobi (-δ) := by simpa using hJ.smul (-1 : R)
+
 /-- Scalar multiples of a $3$-Lie coalgebra cobracket remain $3$-Lie coalgebra cobrackets. -/
 theorem IsThreeLieCoalgebra.smul {δ : A →ₗ[R] A ⊗[R] A ⊗[R] A} (hδ : IsThreeLieCoalgebra δ)
     (r : R) : IsThreeLieCoalgebra (r • δ) :=
   isThreeLieCoalgebra_iff.mpr ⟨hδ.isThreeLieCoskew.smul r, hδ.isCoFilippovJacobi.smul r⟩
+
 /-- Negating a $3$-Lie coalgebra cobracket preserves `IsThreeLieCoalgebra`. -/
 theorem IsThreeLieCoalgebra.neg {δ : A →ₗ[R] A ⊗[R] A ⊗[R] A} (hδ : IsThreeLieCoalgebra δ) :
     IsThreeLieCoalgebra (-δ) := by simpa using hδ.smul (-1 : R)
@@ -134,6 +139,7 @@ def IsDoubleThreeLieBialgebra (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (∀ x y z : A, δ (B x y z) = PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B y z) (δ x) +
       PaperLib.TensorProduct.mapTensor₃₂ (threeLieAd B y z) (δ x) +
       PaperLib.TensorProduct.mapTensor₃₁ (threeLieAd B y z) (δ x))
+
 /-- Definitional unfolding of `PaperLib.LinearMap.IsDoubleThreeLieBialgebra`. -/
 theorem isDoubleThreeLieBialgebra_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
@@ -144,6 +150,7 @@ theorem isDoubleThreeLieBialgebra_def (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A
       (∀ x y z : A, δ (B x y z) = PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B y z) (δ x) +
         PaperLib.TensorProduct.mapTensor₃₂ (threeLieAd B y z) (δ x) +
         PaperLib.TensorProduct.mapTensor₃₁ (threeLieAd B y z) (δ x))) := by rfl
+
 /-- The zero bracket and zero cobracket form a double construction $3$-Lie bialgebra. -/
 theorem isDoubleThreeLieBialgebra_zero :
     IsDoubleThreeLieBialgebra (0 : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
@@ -162,12 +169,15 @@ variable {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} {δ : A →ₗ[R] A ⊗[R] 
       (∀ x y z : A, δ (B x y z) = PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B y z) (δ x) +
         PaperLib.TensorProduct.mapTensor₃₂ (threeLieAd B y z) (δ x) +
         PaperLib.TensorProduct.mapTensor₃₁ (threeLieAd B y z) (δ x)) := by exact Iff.rfl
+
 /-- Underlying $3$-Lie bracket property from `PaperLib.LinearMap.IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.isThreeLieBracket (h : IsDoubleThreeLieBialgebra B δ) :
     IsThreeLieBracket B := h.1
+
 /-- Underlying $3$-Lie coalgebra property from `PaperLib.LinearMap.IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.isThreeLieCoalgebra (h : IsDoubleThreeLieBialgebra B δ) :
     IsThreeLieCoalgebra δ := h.2.1
+
 /-- Cyclic third-slot cobracket–bracket compatibility from
 `PaperLib.LinearMap.IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.cobracket_bracket_cyclic (h : IsDoubleThreeLieBialgebra B δ)
@@ -175,6 +185,7 @@ theorem IsDoubleThreeLieBialgebra.cobracket_bracket_cyclic (h : IsDoubleThreeLie
     δ (B x y z) = PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B y z) (δ x) +
       PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B z x) (δ y) +
       PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B x y) (δ z) := h.2.2.1 x y z
+
 /-- Three-slot inner-derivation cobracket–bracket compatibility from
 `PaperLib.LinearMap.IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.cobracket_bracket_derivation (h : IsDoubleThreeLieBialgebra B δ)
@@ -182,11 +193,13 @@ theorem IsDoubleThreeLieBialgebra.cobracket_bracket_derivation (h : IsDoubleThre
     δ (B x y z) = PaperLib.TensorProduct.mapTensor₃₃ (threeLieAd B y z) (δ x) +
       PaperLib.TensorProduct.mapTensor₃₂ (threeLieAd B y z) (δ x) +
       PaperLib.TensorProduct.mapTensor₃₁ (threeLieAd B y z) (δ x) := h.2.2.2 x y z
+
 /-- Any $3$-Lie bracket `B` forms a double construction $3$-Lie bialgebra with the zero
 cobracket `0`. -/
 theorem IsThreeLieBracket.isDoubleThreeLieBialgebra_zero (hB : IsThreeLieBracket B) :
     IsDoubleThreeLieBialgebra B 0 :=
   ⟨hB, isThreeLieCoalgebra_zero, fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
+
 /-- Any $3$-Lie coalgebra `(A, δ)` forms a double construction $3$-Lie bialgebra with the zero
 bracket `0`. -/
 theorem IsThreeLieCoalgebra.isDoubleThreeLieBialgebra_zero (hδ : IsThreeLieCoalgebra δ) :
@@ -194,6 +207,7 @@ theorem IsThreeLieCoalgebra.isDoubleThreeLieBialgebra_zero (hδ : IsThreeLieCoal
   have had : ∀ y z : A, threeLieAd (0 : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) y z = 0 := fun _ _ ↦ by
     rw [threeLieAd_def]; rfl
   exact ⟨isThreeLieBracket_zero, hδ, fun _ _ _ ↦ by simp [had], fun _ _ _ ↦ by simp [had]⟩
+
 /-- Rescaling the $3$-Lie bracket `B` by `r : R` preserves `IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.smul_left (h : IsDoubleThreeLieBialgebra B δ) (r : R) :
     IsDoubleThreeLieBialgebra (r • B) δ := by
@@ -206,6 +220,7 @@ theorem IsDoubleThreeLieBialgebra.smul_left (h : IsDoubleThreeLieBialgebra B δ)
   · rw [_root_.LinearMap.smul_apply, _root_.LinearMap.smul_apply, _root_.LinearMap.smul_apply,
       map_smul, h.cobracket_bracket_derivation x y z, smul_add, smul_add]
     simp only [had, map_smul, _root_.LinearMap.smul_apply]
+
 /-- Rescaling the $3$-Lie cobracket `δ` by `r : R` preserves `IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.smul_right (h : IsDoubleThreeLieBialgebra B δ) (r : R) :
     IsDoubleThreeLieBialgebra B (r • δ) := by
@@ -214,12 +229,15 @@ theorem IsDoubleThreeLieBialgebra.smul_right (h : IsDoubleThreeLieBialgebra B δ
     simp only [_root_.LinearMap.smul_apply, map_smul]
   · rw [_root_.LinearMap.smul_apply, h.cobracket_bracket_derivation x y z, smul_add, smul_add]
     simp only [_root_.LinearMap.smul_apply, map_smul]
+
 /-- Independent scalar rescaling of `B` and `δ` preserves `IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.smul (h : IsDoubleThreeLieBialgebra B δ) (r s : R) :
     IsDoubleThreeLieBialgebra (r • B) (s • δ) := (h.smul_left r).smul_right s
+
 /-- Negating the $3$-Lie bracket `B` preserves `IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.neg_left (h : IsDoubleThreeLieBialgebra B δ) :
     IsDoubleThreeLieBialgebra (-B) δ := by simpa using h.smul_left (-1 : R)
+
 /-- Negating the $3$-Lie cobracket `δ` preserves `IsDoubleThreeLieBialgebra`. -/
 theorem IsDoubleThreeLieBialgebra.neg_right (h : IsDoubleThreeLieBialgebra B δ) :
     IsDoubleThreeLieBialgebra B (-δ) := by simpa using h.smul_right (-1 : R)
@@ -234,6 +252,7 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 private lemma threeLieCoadjoint_eq_neg_comp (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (y z : A) (ξ : Module.Dual R A) :
     ξ ∘ₗ threeLieAd B y z = -threeLieCoadjoint B y z ξ := by ext u; simp
+
 private lemma evalPair₃_mapTensor₃₁_threeLieAd (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (y z x : A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃
@@ -242,6 +261,7 @@ private lemma evalPair₃_mapTensor₃₁_threeLieAd (B : A →ₗ[R] A →ₗ[R
   rw [PaperLib.TensorProduct.evalPair₃_mapTensor₃₁, threeLieCoadjoint_eq_neg_comp, map_neg,
     _root_.LinearMap.neg_apply, _root_.LinearMap.neg_apply, _root_.LinearMap.neg_apply,
     dualThreeLieBracket_apply]
+
 private lemma evalPair₃_mapTensor₃₂_threeLieAd (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (y z x : A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃
@@ -249,6 +269,7 @@ private lemma evalPair₃_mapTensor₃₂_threeLieAd (B : A →ₗ[R] A →ₗ[R
       -dualThreeLieBracket δ ξ₁ (threeLieCoadjoint B y z ξ₂) ξ₃ x := by
   rw [PaperLib.TensorProduct.evalPair₃_mapTensor₃₂, threeLieCoadjoint_eq_neg_comp, map_neg,
     _root_.LinearMap.neg_apply, _root_.LinearMap.neg_apply, dualThreeLieBracket_apply]
+
 private lemma evalPair₃_mapTensor₃₃_threeLieAd (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A)
     (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) (y z x : A) (ξ₁ ξ₂ ξ₃ : Module.Dual R A) :
     PaperLib.TensorProduct.evalPair₃ ξ₁ ξ₂ ξ₃
@@ -256,10 +277,12 @@ private lemma evalPair₃_mapTensor₃₃_threeLieAd (B : A →ₗ[R] A →ₗ[R
       -dualThreeLieBracket δ ξ₁ ξ₂ (threeLieCoadjoint B y z ξ₃) x := by
   rw [PaperLib.TensorProduct.evalPair₃_mapTensor₃₃, threeLieCoadjoint_eq_neg_comp, map_neg,
     _root_.LinearMap.neg_apply, dualThreeLieBracket_apply]
+
 variable (R) in
 private lemma eq_of_forall_dual_eq [Module.IsReflexive R A] {x₁ x₂ : A}
     (h : ∀ ζ : Module.Dual R A, ζ x₁ = ζ x₂) : x₁ = x₂ :=
   (Module.evalEquiv R A).injective (_root_.LinearMap.ext h)
+
 private lemma pair_bracket_evalThreeLieCoadjoint [Module.IsReflexive R A]
     {B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A} (hB : IsSkewTrilinear B)
     (BDual : Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A →ₗ[R] Module.Dual R A)
@@ -280,12 +303,14 @@ noncomputable def doubleThreeLieBracket [Module.IsReflexive R A]
       (A × Module.Dual R A) →ₗ[R] A × Module.Dual R A :=
   matchedPairThreeLie B (dualThreeLieBracket δ) (threeLieCoadjoint B)
     (evalThreeLieCoadjoint (dualThreeLieBracket δ))
+
 /-- Definitional unfolding of `PaperLib.LinearMap.doubleThreeLieBracket`. -/
 theorem doubleThreeLieBracket_def [Module.IsReflexive R A]
     (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A) :
     doubleThreeLieBracket B δ =
       matchedPairThreeLie B (dualThreeLieBracket δ) (threeLieCoadjoint B)
         (evalThreeLieCoadjoint (dualThreeLieBracket δ)) := by rfl
+
 @[simp, grind =] theorem doubleThreeLieBracket_apply [Module.IsReflexive R A]
     (B : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) (δ : A →ₗ[R] A ⊗[R] A ⊗[R] A)
     (p₁ p₂ p₃ : A × Module.Dual R A) :
@@ -434,6 +459,7 @@ theorem IsDoubleThreeLieBialgebra.isThreeLieMatchedPair
     IsThreeLieMatchedPair B (dualThreeLieBracket δ) (threeLieCoadjoint B)
       (evalThreeLieCoadjoint (dualThreeLieBracket δ)) :=
   (isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair hbi.isThreeLieBracket hδ_dual).mp hbi
+
 /-- Over a finitely generated free `R`-module `A` with `2`-torsion-free dual `Module.Dual R A`,
 given a $3$-Lie bracket `B` and a $3$-Lie coalgebra cobracket `δ` on `A`, `(A, B, δ)` is a double
 construction $3$-Lie bialgebra if and only if
@@ -447,6 +473,7 @@ theorem isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair_of_coalgebra
       IsThreeLieMatchedPair B (dualThreeLieBracket δ) (threeLieCoadjoint B)
         (evalThreeLieCoadjoint (dualThreeLieBracket δ)) :=
   isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair hB hδ.isThreeLieBracket_dualThreeLieBracket
+
 /-- Over a finitely generated free `R`-module `A` with `2`-torsion-free dual `Module.Dual R A`,
 every double construction $3$-Lie bialgebra `(A, B, δ)` induces a coadjoint matched pair of
 $3$-Lie algebras. -/
@@ -457,6 +484,7 @@ theorem IsDoubleThreeLieBialgebra.isThreeLieMatchedPair_of_coalgebra
     IsThreeLieMatchedPair B (dualThreeLieBracket δ) (threeLieCoadjoint B)
       (evalThreeLieCoadjoint (dualThreeLieBracket δ)) :=
   hbi.isThreeLieMatchedPair hbi.isThreeLieCoalgebra.isThreeLieBracket_dualThreeLieBracket
+
 /-- Variant of `PaperLib.LinearMap.isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair` for any dual
 $3$-Lie bracket `Bdual` satisfying
 `∀ ξ η ζ x, Bdual ξ η ζ x = PaperLib.TensorProduct.evalPair₃ ξ η ζ (δ x)`. -/
@@ -472,6 +500,7 @@ theorem isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair_of_dual
     ext ξ η ζ x; rw [dualThreeLieBracket_apply]; exact hBdual_eq ξ η ζ x
   rw [heq] at hBdual ⊢
   exact isDoubleThreeLieBialgebra_iff_isThreeLieMatchedPair hB hBdual
+
 /-- Over a finitely generated free `R`-module `A`, given a $3$-Lie bracket `B` on `A` and a
 cobracket `δ` whose dual bracket `dualThreeLieBracket δ` is a $3$-Lie bracket, `(A, B, δ)` is a
 double construction $3$-Lie bialgebra if and only if `doubleThreeLieBracket B δ` is a $3$-Lie
@@ -503,6 +532,7 @@ def duThreeLieCobracket :
       Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 -
       Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 -
       Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1) ∘ₗ _root_.LinearMap.proj 1
+
 /-- Definitional unfolding of `PaperLib.LinearMap.duThreeLieCobracket`. -/
 theorem duThreeLieCobracket_def :
     duThreeLieCobracket R =
@@ -514,6 +544,7 @@ theorem duThreeLieCobracket_def :
           Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 -
           Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1) ∘ₗ _root_.LinearMap.proj 1 := by
   rfl
+
 @[simp, grind =] theorem duThreeLieCobracket_apply (v : Fin 4 → R) :
     duThreeLieCobracket R v =
       v 1 • (Pi.single 0 (1 : R) ⊗ₜ[R] Pi.single 2 1 ⊗ₜ[R] Pi.single 3 1 +
@@ -522,6 +553,7 @@ theorem duThreeLieCobracket_def :
         Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 -
         Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 -
         Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1) := by rfl
+
 /-- Evaluation of `duThreeLieCobracket R` on `Pi.single 1 1` yields `e₀ ∧ e₂ ∧ e₃`. -/
 @[grind =] theorem duThreeLieCobracket_single_one :
     duThreeLieCobracket R (Pi.single 1 1) =
@@ -532,18 +564,22 @@ theorem duThreeLieCobracket_def :
         Pi.single 0 1 ⊗ₜ[R] Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 -
         Pi.single 3 1 ⊗ₜ[R] Pi.single 2 1 ⊗ₜ[R] Pi.single 0 1 := by
   rw [duThreeLieCobracket_apply, Pi.single_eq_same, one_smul]
+
 /-- `duThreeLieCobracket R` vanishes on `Pi.single i r` whenever `i ≠ 1`. -/
 theorem duThreeLieCobracket_single_of_ne {i : Fin 4} (hi : i ≠ 1) (r : R) :
     duThreeLieCobracket R (Pi.single i r) = 0 := by
   rw [duThreeLieCobracket_apply, Pi.single_eq_of_ne hi.symm, zero_smul]
+
 /-- `duThreeLieCobracket R` vanishes on `e₀ = Pi.single 0 1`. -/
 @[grind =] theorem duThreeLieCobracket_single_zero :
     duThreeLieCobracket R (Pi.single 0 1) = 0 :=
   duThreeLieCobracket_single_of_ne R (by decide) 1
+
 /-- `duThreeLieCobracket R` vanishes on `e₂ = Pi.single 2 1`. -/
 @[grind =] theorem duThreeLieCobracket_single_two :
     duThreeLieCobracket R (Pi.single 2 1) = 0 :=
   duThreeLieCobracket_single_of_ne R (by decide) 1
+
 /-- `duThreeLieCobracket R` vanishes on `e₃ = Pi.single 3 1`. -/
 @[grind =] theorem duThreeLieCobracket_single_three :
     duThreeLieCobracket R (Pi.single 3 1) = 0 :=
@@ -570,10 +606,12 @@ theorem isThreeLieBracket_dualThreeLieBracket_duThreeLieCobracket :
   · simp only [_root_.LinearMap.add_apply, dualThreeLieBracket_apply, duThreeLieCobracket_apply,
       map_smul, map_sub, map_add, PaperLib.TensorProduct.evalPair₃_tmul, smul_eq_mul,
       hvan _ _ _ 0 h0, hvan _ _ _ 2 h2, hvan _ _ _ 3 h3]; ring
+
 /-- `duThreeLieCobracket R` defines a $3$-Lie coalgebra on `Fin 4 → R` over any commutative ring
 `R`. -/
 theorem isThreeLieCoalgebra_duThreeLieCobracket : IsThreeLieCoalgebra (duThreeLieCobracket R) :=
   (isThreeLieBracket_dualThreeLieBracket_duThreeLieCobracket R).isThreeLieCoalgebra_of_dual
+
 /-- Dual basis evaluation `[e₀*, e₂*, e₃*]* = e₁*` for `duThreeLieCobracket R` on coordinate
 projections `_root_.LinearMap.proj i`. -/
 @[grind =] theorem dualThreeLieBracket_duThreeLieCobracket_proj :
@@ -602,6 +640,7 @@ private lemma heisenbergThreeLie_ad_single_zero (y z : Fin 4 → R) :
   have hc : y 1 * (z 2 * 0 - z 3 * 0) - y 2 * (z 1 * 0 - z 3 * 0) +
       y 3 * (z 1 * 0 - z 2 * 0) = 0 := by ring
   rw [threeLieAd_apply, heisenbergThreeLie_apply, h1, h2, h3, hc, zero_smul]
+
 private lemma heisenbergThreeLie_ad_single_two (y z : Fin 4 → R) :
     threeLieAd (heisenbergThreeLie R) y z (Pi.single 2 1) =
       (y 3 * z 1 - y 1 * z 3) • Pi.single 0 1 := by
@@ -609,6 +648,7 @@ private lemma heisenbergThreeLie_ad_single_two (y z : Fin 4 → R) :
   have h2 : (Pi.single 2 (1 : R) : Fin 4 → R) 2 = 1 := Pi.single_eq_same 2 1
   have h3 : (Pi.single 2 (1 : R) : Fin 4 → R) 3 = 0 := Pi.single_eq_of_ne (by decide) 1
   rw [threeLieAd_apply, heisenbergThreeLie_apply, h1, h2, h3]; congr 1; ring
+
 private lemma heisenbergThreeLie_ad_single_three (y z : Fin 4 → R) :
     threeLieAd (heisenbergThreeLie R) y z (Pi.single 3 1) =
       (y 1 * z 2 - y 2 * z 1) • Pi.single 0 1 := by
@@ -680,6 +720,7 @@ theorem isThreeLieMatchedPair_heisenberg_du :
       (evalThreeLieCoadjoint (dualThreeLieBracket (duThreeLieCobracket R))) :=
   (isDoubleThreeLieBialgebra_heisenberg_du R).isThreeLieMatchedPair
     (isThreeLieBracket_dualThreeLieBracket_duThreeLieCobracket R)
+
 /-- Eight-dimensional bicrossed-sum $3$-Lie bracket witness on
 `(Fin 4 → R) × Module.Dual R (Fin 4 → R)` built from `(heisenbergThreeLie R, duThreeLieCobracket R)`
 over any commutative ring `R`. -/
@@ -689,6 +730,7 @@ theorem isThreeLieBracket_doubleThreeLieBracket_heisenberg_du :
     isThreeLieBracket_heisenbergThreeLie
     (isThreeLieBracket_dualThreeLieBracket_duThreeLieCobracket R)).mp
     (isDoubleThreeLieBialgebra_heisenberg_du R)
+
 /-- Over any nontrivial commutative ring `R`, `duThreeLieCobracket R` is nonzero. -/
 theorem duThreeLieCobracket_ne_zero [Nontrivial R] : duThreeLieCobracket R ≠ 0 := by
   intro h0

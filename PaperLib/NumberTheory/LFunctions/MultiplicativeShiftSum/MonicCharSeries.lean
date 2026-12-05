@@ -1097,6 +1097,7 @@ theorem quadMulChar_apply (p : ℕ) [Fact p.Prime] (a : ZMod p) :
 theorem quadMulChar_zero (p : ℕ) [Fact p.Prime] : quadMulChar p 0 = 0 := by simp [quadMulChar]
 
 scoped instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 scoped instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- The quadratic character modulo `5` is nontrivial (`quadMulChar 5 ≠ 1`). -/

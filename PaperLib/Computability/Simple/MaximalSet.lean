@@ -87,19 +87,24 @@ and every $A$-c.e. superset `W ⊇ M` satisfies `(W \ M).Finite` or `Wᶜ.Finite
 def IsMaximalIn (M A : Set ℕ) : Prop :=
   REPredIn {A.oracle} (· ∈ M) ∧ Mᶜ.Infinite ∧
     ∀ W : Set ℕ, REPredIn {A.oracle} (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite
+
 /-- Definitional unfolding of `Set.IsMaximalIn`. -/
 theorem isMaximalIn_def (M A : Set ℕ) :
     M.IsMaximalIn A = (REPredIn {A.oracle} (· ∈ M) ∧ Mᶜ.Infinite ∧
       ∀ W : Set ℕ, REPredIn {A.oracle} (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite) := by rfl
+
 /-- Equivalence characterization of `Set.IsMaximalIn`. -/
 @[grind =] theorem isMaximalIn_iff {M A : Set ℕ} :
     M.IsMaximalIn A ↔ REPredIn {A.oracle} (· ∈ M) ∧ Mᶜ.Infinite ∧
       ∀ W : Set ℕ, REPredIn {A.oracle} (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite := Iff.rfl
+
 /-- An $A$-maximal set is $A$-c.e. -/
 theorem IsMaximalIn.rePredIn {M A : Set ℕ} (h : M.IsMaximalIn A) :
     REPredIn {A.oracle} (· ∈ M) := h.1
+
 /-- An $A$-maximal set has infinite complement. -/
 theorem IsMaximalIn.infinite_compl {M A : Set ℕ} (h : M.IsMaximalIn A) : Mᶜ.Infinite := h.2.1
+
 /-- An $A$-maximal set cannot be split into two infinite pieces by an $A$-c.e. superset. -/
 theorem IsMaximalIn.finite_sdiff_or_finite_compl {M A : Set ℕ} (h : M.IsMaximalIn A)
     {W : Set ℕ} (hW : REPredIn {A.oracle} (· ∈ W)) (hMW : M ⊆ W) :
@@ -110,18 +115,23 @@ c.e. superset `W ⊇ M` satisfies `(W \ M).Finite` or `Wᶜ.Finite`. -/
 def IsCEMaximal (M : Set ℕ) : Prop :=
   REPred (· ∈ M) ∧ Mᶜ.Infinite ∧
     ∀ W : Set ℕ, REPred (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite
+
 /-- Definitional unfolding of `Set.IsCEMaximal`. -/
 theorem isCEMaximal_def (M : Set ℕ) :
     M.IsCEMaximal = (REPred (· ∈ M) ∧ Mᶜ.Infinite ∧
       ∀ W : Set ℕ, REPred (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite) := by rfl
+
 /-- Equivalence characterization of `Set.IsCEMaximal`. -/
 @[simp, grind =] theorem isCEMaximal_iff {M : Set ℕ} :
     M.IsCEMaximal ↔ REPred (· ∈ M) ∧ Mᶜ.Infinite ∧
       ∀ W : Set ℕ, REPred (· ∈ W) → M ⊆ W → (W \ M).Finite ∨ Wᶜ.Finite := Iff.rfl
+
 /-- Every maximal set is computably enumerable. -/
 theorem IsCEMaximal.rePred {M : Set ℕ} (h : M.IsCEMaximal) : REPred (· ∈ M) := h.1
+
 /-- Every maximal set has infinite complement. -/
 theorem IsCEMaximal.infinite_compl {M : Set ℕ} (h : M.IsCEMaximal) : Mᶜ.Infinite := h.2.1
+
 /-- Every c.e. superset of a maximal set differs finitely from `M` or is cofinite. -/
 theorem IsCEMaximal.finite_sdiff_or_finite_compl {M : Set ℕ} (h : M.IsCEMaximal)
     {W : Set ℕ} (hW : REPred (· ∈ W)) (hMW : M ⊆ W) : (W \ M).Finite ∨ Wᶜ.Finite := h.2.2 W hW hMW
@@ -169,10 +179,12 @@ theorem IsMaximalIn.congr_oracle {M A₁ A₂ : Set ℕ} (hM : M.IsMaximalIn A�
     (hA : A₁.oracle ≡ᵀ A₂.oracle) : M.IsMaximalIn A₂ :=
   ⟨rePredIn_mono_oracle hA.1 hM.rePredIn, hM.infinite_compl,
     fun _ hW hMW ↦ hM.finite_sdiff_or_finite_compl (rePredIn_mono_oracle hA.2 hW) hMW⟩
+
 /-- Equivalence of `Set.IsMaximalIn` under Turing equivalence of the oracle. -/
 theorem isMaximalIn_congr_oracle {M A₁ A₂ : Set ℕ} (hA : A₁.oracle ≡ᵀ A₂.oracle) :
     M.IsMaximalIn A₁ ↔ M.IsMaximalIn A₂ :=
   ⟨fun h ↦ h.congr_oracle hA, fun h ↦ h.congr_oracle hA.symm⟩
+
 /-- Relative to any computable set `A`, $A$-maximality coincides with unrelativized maximality. -/
 theorem isMaximalIn_iff_isCEMaximal_of_computablePred {M A : Set ℕ}
     (hA : ComputablePred (· ∈ A)) : M.IsMaximalIn A ↔ M.IsCEMaximal :=
@@ -215,15 +227,18 @@ theorem isMaximalIn_congr_symmDiff_finite {M₁ M₂ A : Set ℕ} (h : (symmDiff
     M₁.IsMaximalIn A ↔ M₂.IsMaximalIn A :=
   ⟨fun hM₁ ↦ hM₁.of_symmDiff_finite h,
     fun hM₂ ↦ hM₂.of_symmDiff_finite (symmDiff_comm M₁ M₂ ▸ h)⟩
+
 /-- Maximality is invariant under finite symmetric difference. -/
 theorem isCEMaximal_congr_symmDiff_finite {M₁ M₂ : Set ℕ} (h : (symmDiff M₁ M₂).Finite) :
     M₁.IsCEMaximal ↔ M₂.IsCEMaximal := by
   rw [← isMaximalIn_empty_iff, ← isMaximalIn_empty_iff]; exact isMaximalIn_congr_symmDiff_finite h
+
 /-- Adjoining a finite set to an $A$-maximal set preserves $A$-maximality. -/
 theorem IsMaximalIn.union_finite {M F A : Set ℕ} (hM : M.IsMaximalIn A) (hF : F.Finite) :
     (M ∪ F).IsMaximalIn A :=
   hM.of_symmDiff_finite <| hF.subset fun _ hx ↦
     hx.elim (fun ⟨hxM, hxUF⟩ ↦ absurd (Or.inl hxM) hxUF) fun ⟨hxUF, hxM⟩ ↦ hxUF.resolve_left hxM
+
 /-- Removing a finite set from an $A$-maximal set preserves $A$-maximality. -/
 theorem IsMaximalIn.diff_finite {M F A : Set ℕ} (hM : M.IsMaximalIn A) (hF : F.Finite) :
     (M \ F).IsMaximalIn A :=
@@ -305,10 +320,12 @@ theorem IsMaximalIn.finite_of_rePredIn_subset_compl {M A U : Set ℕ} (hM : M.Is
 theorem IsMaximalIn.not_computablePredIn {M A : Set ℕ} (hM : M.IsMaximalIn A) :
     ¬ ComputablePredIn {A.oracle} (· ∈ M) := fun hc ↦
   hM.infinite_compl (hM.finite_of_rePredIn_subset_compl hc.not.rePredIn subset_rfl)
+
 /-- No $A$-maximal set is Turing reducible to `A`. -/
 theorem IsMaximalIn.not_turingReducible {M A : Set ℕ} (hM : M.IsMaximalIn A) :
     ¬ (M.oracle ≤ᵀ A.oracle) :=
   mt computablePredIn_singleton_iff_turingReducible_oracle.mpr hM.not_computablePredIn
+
 /-- Every maximal set is simple. -/
 theorem IsCEMaximal.simple {M : Set ℕ} (hM : M.IsCEMaximal) : M.Simple := by
   have hM₀ : M.IsMaximalIn ∅ := isMaximalIn_empty_iff.mpr hM
@@ -316,18 +333,23 @@ theorem IsCEMaximal.simple {M : Set ℕ} (hM : M.IsCEMaximal) : M.Simple := by
     fun _ hW hWinf hWM ↦
       hWinf (hM₀.finite_of_rePredIn_subset_compl
         (PaperLib.Computability.REPred.rePredIn hW) hWM)⟩⟩
+
 /-- No maximal set is computable. -/
 theorem IsCEMaximal.not_computablePred {M : Set ℕ} (hM : M.IsCEMaximal) :
     ¬ ComputablePred (· ∈ M) := hM.simple.not_computablePred
+
 /-- The empty set `∅` is not $A$-maximal for any oracle `A`. -/
 theorem not_isMaximalIn_empty (A : Set ℕ) : ¬ (∅ : Set ℕ).IsMaximalIn A :=
   fun h ↦ h.not_computablePredIn (computablePredIn_const_false _)
+
 /-- The universal set `Set.univ` is not $A$-maximal for any oracle `A`. -/
 theorem not_isMaximalIn_univ (A : Set ℕ) : ¬ (Set.univ : Set ℕ).IsMaximalIn A :=
   fun h ↦ h.infinite_compl (by simp)
+
 /-- The empty set `∅` is not maximal. -/
 theorem not_isCEMaximal_empty : ¬ (∅ : Set ℕ).IsCEMaximal :=
   isMaximalIn_empty_iff.not.mp (not_isMaximalIn_empty ∅)
+
 /-- The universal set `Set.univ` is not maximal. -/
 theorem not_isCEMaximal_univ : ¬ (Set.univ : Set ℕ).IsCEMaximal :=
   isMaximalIn_empty_iff.not.mp (not_isMaximalIn_univ ∅)
@@ -767,9 +789,11 @@ theorem IsMaximalIn.isDenseSimpleIn {M A : Set ℕ} (hM : M.IsMaximalIn A) :
 simple. -/
 theorem IsCEMaximal.isDenseSimple {M : Set ℕ} (hM : M.IsCEMaximal) : M.IsDenseSimple :=
   isDenseSimpleIn_empty_iff.mp (isMaximalIn_empty_iff.mpr hM).isDenseSimpleIn
+
 /-- Every maximal c.e. set is hypersimple. -/
 theorem IsCEMaximal.hypersimple {M : Set ℕ} (hM : M.IsCEMaximal) : M.Hypersimple :=
   hM.isDenseSimple.hypersimple
+
 /-- Post's simple set `TauCeti.postSimpleSet` is not maximal. -/
 theorem not_isCEMaximal_postSimpleSet : ¬ TauCeti.postSimpleSet.IsCEMaximal :=
   fun h ↦ not_isDenseSimple_postSimpleSet h.isDenseSimple

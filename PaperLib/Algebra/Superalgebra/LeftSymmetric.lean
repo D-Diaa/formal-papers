@@ -61,7 +61,9 @@ private lemma invOf_two_add_invOf_two {R : Type*} [CommRing R] [Invertible (2 : 
     ⅟(2 : R) + ⅟(2 : R) = 1 := by rw [← two_mul, mul_invOf_self]
 
 private lemma zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+
 private lemma zmod2_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
+
 private lemma zmod2_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
 
 private lemma mulAssociator_add_right {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]

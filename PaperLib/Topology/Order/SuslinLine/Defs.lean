@@ -75,19 +75,24 @@ lemma isAronszajnLine_iff :
 
 /-- Every Aronszajn line is uncountable. -/
 lemma IsAronszajnLine.uncountable (h : IsAronszajnLine X) : Uncountable X := h.1
+
 /-- An Aronszajn line admits no order embedding of $\omega_1$ (at universe `0`). -/
 lemma IsAronszajnLine.isEmpty_omega1_embedding_zero (h : IsAronszajnLine X) :
     IsEmpty ((Cardinal.aleph.{0} 1).ord.ToType ↪o X) := h.2.1
+
 /-- An Aronszajn line admits no order embedding of $\omega_1^{\mathrm{op}}$ (at universe `0`). -/
 lemma IsAronszajnLine.isEmpty_omega1_dual_embedding_zero (h : IsAronszajnLine X) :
     IsEmpty (((Cardinal.aleph.{0} 1).ord.ToType)ᵒᵈ ↪o X) := h.2.2.1
+
 /-- An Aronszajn line admits no order embedding of any uncountable subset of $\mathbb{R}$. -/
 lemma IsAronszajnLine.isEmpty_real_subset_embedding (h : IsAronszajnLine X)
     {S : Set ℝ} (hS : Uncountable S) : IsEmpty (S ↪o X) := h.2.2.2 S hS
+
 /-- An Aronszajn line admits no order embedding of $\omega_1$ in any universe `v`. -/
 lemma IsAronszajnLine.isEmpty_omega1_embedding (h : IsAronszajnLine X) :
     IsEmpty ((Cardinal.aleph.{v} 1).ord.ToType ↪o X) :=
   Ordinal.isEmpty_omega1_embedding_iff.{v}.mp h.isEmpty_omega1_embedding_zero
+
 /-- An Aronszajn line admits no order embedding of $\omega_1^{\mathrm{op}}$ in any universe `v`. -/
 lemma IsAronszajnLine.isEmpty_omega1_dual_embedding (h : IsAronszajnLine X) :
     IsEmpty (((Cardinal.aleph.{v} 1).ord.ToType)ᵒᵈ ↪o X) :=
@@ -207,8 +212,10 @@ lemma isSuslinLine_iff :
 
 /-- Every Suslin line carries its order topology. -/
 lemma IsSuslinLine.orderTopology (h : IsSuslinLine X) : OrderTopology X := h.1
+
 /-- Every Suslin line satisfies `TopologicalSpace.HasSuslinProperty`. -/
 lemma IsSuslinLine.hasSuslinProperty (h : IsSuslinLine X) : HasSuslinProperty X := h.2.1
+
 /-- No Suslin line is separable. -/
 lemma IsSuslinLine.not_separableSpace (h : IsSuslinLine X) : ¬ SeparableSpace X := h.2.2
 

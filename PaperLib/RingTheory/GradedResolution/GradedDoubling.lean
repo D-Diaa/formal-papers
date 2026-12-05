@@ -215,15 +215,19 @@ theorem subquotientIdealShortComplex_def {K I : Ideal (MvPolynomial V k)}
 @[simp] theorem subquotientIdealShortComplex_X₁ {K I : Ideal (MvPolynomial V k)}
     (hK : K.IsHomogeneous _) (hI : I.IsHomogeneous _) (hIK : I ≤ K) :
     (subquotientIdealShortComplex V k hK hI hIK).X₁ = subquotientIdealObj V k K I hK hI hIK := rfl
+
 @[simp] theorem subquotientIdealShortComplex_X₂ {K I : Ideal (MvPolynomial V k)}
     (hK : K.IsHomogeneous _) (hI : I.IsHomogeneous _) (hIK : I ≤ K) :
     (subquotientIdealShortComplex V k hK hI hIK).X₂ = quotientIdealObj V k I hI := rfl
+
 @[simp] theorem subquotientIdealShortComplex_X₃ {K I : Ideal (MvPolynomial V k)}
     (hK : K.IsHomogeneous _) (hI : I.IsHomogeneous _) (hIK : I ≤ K) :
     (subquotientIdealShortComplex V k hK hI hIK).X₃ = quotientIdealObj V k K hK := rfl
+
 @[simp] theorem subquotientIdealShortComplex_f {K I : Ideal (MvPolynomial V k)}
     (hK : K.IsHomogeneous _) (hI : I.IsHomogeneous _) (hIK : I ≤ K) :
     (subquotientIdealShortComplex V k hK hI hIK).f = subquotientIdealι V k K I hK hI hIK := rfl
+
 @[simp] theorem subquotientIdealShortComplex_g {K I : Ideal (MvPolynomial V k)}
     (hK : K.IsHomogeneous _) (hI : I.IsHomogeneous _) (hIK : I ≤ K) :
     (subquotientIdealShortComplex V k hK hI hIK).g = quotientFactorHom V k hI hK hIK := rfl

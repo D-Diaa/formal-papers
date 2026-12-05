@@ -225,7 +225,9 @@ instance instInv : Inv (SpecialEuclidean R) where
   inv C := ⟨C.rot⁻¹, -(C.rotMatᵀ *ᵥ C.trans)⟩
 
 @[simp, grind =] lemma one_rot : (1 : SpecialEuclidean R).rot = 1 := rfl
+
 @[simp, grind =] lemma one_rotMat : (1 : SpecialEuclidean R).rotMat = 1 := rfl
+
 @[simp, grind =] lemma one_trans : (1 : SpecialEuclidean R).trans = 0 := rfl
 
 @[simp, grind =]
@@ -307,8 +309,11 @@ lemma ofTrans_def (r : Fin 3 → R) : ofTrans r = ⟨1, r⟩ :=
   rfl
 
 @[simp, grind =] lemma ofTrans_rot (r : Fin 3 → R) : (ofTrans r).rot = 1 := rfl
+
 @[simp, grind =] lemma ofTrans_rotMat (r : Fin 3 → R) : (ofTrans r).rotMat = 1 := rfl
+
 @[simp, grind =] lemma ofTrans_trans (r : Fin 3 → R) : (ofTrans r).trans = r := rfl
+
 @[simp, grind =] lemma ofTrans_zero : ofTrans (0 : Fin 3 → R) = 1 := rfl
 
 @[simp, grind =]
@@ -556,16 +561,27 @@ instance instSMulInt : SMul ℤ (Screw R) where
   smul n X := ⟨n • X.ang, n • X.lin⟩
 
 @[simp, grind =] lemma zero_ang : (0 : Screw R).ang = 0 := rfl
+
 @[simp, grind =] lemma zero_lin : (0 : Screw R).lin = 0 := rfl
+
 @[simp, grind =] lemma add_ang (X Y : Screw R) : (X + Y).ang = X.ang + Y.ang := rfl
+
 @[simp, grind =] lemma add_lin (X Y : Screw R) : (X + Y).lin = X.lin + Y.lin := rfl
+
 @[simp, grind =] lemma neg_ang (X : Screw R) : (-X).ang = -X.ang := rfl
+
 @[simp, grind =] lemma neg_lin (X : Screw R) : (-X).lin = -X.lin := rfl
+
 @[simp, grind =] lemma sub_ang (X Y : Screw R) : (X - Y).ang = X.ang - Y.ang := rfl
+
 @[simp, grind =] lemma sub_lin (X Y : Screw R) : (X - Y).lin = X.lin - Y.lin := rfl
+
 @[simp, grind =] lemma nsmul_ang (n : ℕ) (X : Screw R) : (n • X).ang = n • X.ang := rfl
+
 @[simp, grind =] lemma nsmul_lin (n : ℕ) (X : Screw R) : (n • X).lin = n • X.lin := rfl
+
 @[simp, grind =] lemma zsmul_ang (n : ℤ) (X : Screw R) : (n • X).ang = n • X.ang := rfl
+
 @[simp, grind =] lemma zsmul_lin (n : ℤ) (X : Screw R) : (n • X).lin = n • X.lin := rfl
 
 instance instAddCommGroup : AddCommGroup (Screw R) where
@@ -640,6 +656,7 @@ instance instSMul : SMul R (Screw R) where
   smul c X := ⟨c • X.ang, c • X.lin⟩
 
 @[simp, grind =] lemma smul_ang (c : R) (X : Screw R) : (c • X).ang = c • X.ang := rfl
+
 @[simp, grind =] lemma smul_lin (c : R) (X : Screw R) : (c • X).lin = c • X.lin := rfl
 
 instance instModule : Module R (Screw R) where
@@ -689,8 +706,11 @@ def ofLin : (Fin 3 → R) →ₗ[R] Screw R where
   map_smul' _ _ := by ext <;> simp
 
 @[simp, grind =] lemma ofAng_ang (ω : Fin 3 → R) : (ofAng R ω).ang = ω := rfl
+
 @[simp, grind =] lemma ofAng_lin (ω : Fin 3 → R) : (ofAng R ω).lin = 0 := rfl
+
 @[simp, grind =] lemma ofLin_ang (v : Fin 3 → R) : (ofLin R v).ang = 0 := rfl
+
 @[simp, grind =] lemma ofLin_lin (v : Fin 3 → R) : (ofLin R v).lin = v := rfl
 
 /-- Decomposition $\mathbf{X} = \overset{\omega}{\mathbf{X}} + \overset{v}{\mathbf{X}}$ into pure
@@ -751,6 +771,7 @@ lemma pairing_comm (W V : Screw R) : pairing W V = pairing V W := by
   rw [pairing_eq_dotProduct_toVec, pairing_eq_dotProduct_toVec, dotProduct_comm]
 
 @[simp, grind =] lemma pairing_zero_left (V : Screw R) : pairing 0 V = 0 := by simp [pairing_def]
+
 @[simp, grind =] lemma pairing_zero_right (W : Screw R) : pairing W 0 = 0 := by simp [pairing_def]
 
 lemma pairing_add_left (W₁ W₂ V : Screw R) :

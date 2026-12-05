@@ -114,12 +114,16 @@ variable {E : Type u} {k n : ℕ}
 
 lemma isSource_def (l : SumLink E k n) :
     l.IsSource = match l with | source _ => True | real _ => False | terminal _ => False := rfl
+
 @[simp, grind =] theorem isSource_source (i : Fin k) :
     (source i : SumLink E k n).IsSource ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isSource_real (e : E) :
     (real e : SumLink E k n).IsSource ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isSource_terminal (j : Fin n) :
     (terminal j : SumLink E k n).IsSource ↔ False := Iff.rfl
+
 theorem isSource_iff {l : SumLink E k n} : l.IsSource ↔ ∃ i : Fin k, l = source i := by
   cases l <;> simp
 
@@ -134,12 +138,16 @@ instance instDecidablePredIsSource :
 
 lemma isReal_def (l : SumLink E k n) :
     l.IsReal = match l with | source _ => False | real _ => True | terminal _ => False := rfl
+
 @[simp, grind =] theorem isReal_source (i : Fin k) :
     (source i : SumLink E k n).IsReal ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isReal_real (e : E) :
     (real e : SumLink E k n).IsReal ↔ True := Iff.rfl
+
 @[simp, grind =] theorem isReal_terminal (j : Fin n) :
     (terminal j : SumLink E k n).IsReal ↔ False := Iff.rfl
+
 theorem isReal_iff {l : SumLink E k n} : l.IsReal ↔ ∃ e : E, l = real e := by
   cases l <;> simp
 
@@ -154,12 +162,16 @@ instance instDecidablePredIsReal :
 
 lemma isTerminal_def (l : SumLink E k n) :
     l.IsTerminal = match l with | source _ => False | real _ => False | terminal _ => True := rfl
+
 @[simp, grind =] theorem isTerminal_source (i : Fin k) :
     (source i : SumLink E k n).IsTerminal ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isTerminal_real (e : E) :
     (real e : SumLink E k n).IsTerminal ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isTerminal_terminal (j : Fin n) :
     (terminal j : SumLink E k n).IsTerminal ↔ True := Iff.rfl
+
 theorem isTerminal_iff {l : SumLink E k n} : l.IsTerminal ↔ ∃ j : Fin n, l = terminal j := by
   cases l <;> simp
 
@@ -170,14 +182,19 @@ instance instDecidablePredIsTerminal :
 
 @[simp] theorem isSource_or_isReal_or_isTerminal (l : SumLink E k n) :
     l.IsSource ∨ l.IsReal ∨ l.IsTerminal := by cases l <;> simp
+
 theorem not_isSource_iff {l : SumLink E k n} : ¬ l.IsSource ↔ l.IsReal ∨ l.IsTerminal := by
   cases l <;> simp
+
 theorem IsSource.not_isReal {l : SumLink E k n} (h : l.IsSource) : ¬ l.IsReal := by
   cases l <;> simp_all
+
 theorem IsSource.not_isTerminal {l : SumLink E k n} (h : l.IsSource) : ¬ l.IsTerminal := by
   cases l <;> simp_all
+
 theorem IsReal.not_isTerminal {l : SumLink E k n} (h : l.IsReal) : ¬ l.IsTerminal := by
   cases l <;> simp_all
+
 theorem isSource_iff_mem_range_source {l : SumLink E k n} :
     l.IsSource ↔ l ∈ Set.range (source (E := E) (k := k) (n := n)) := by cases l <;> simp
 
@@ -193,16 +210,22 @@ end SumLink
 lemma sumLinkEquiv_def (E : Type u) (k n : ℕ) :
     (sumLinkEquiv E k n : SumLink E k n → Fin k ⊕ E ⊕ Fin n) = fun l ↦ match l with
       | .source i => .inl i | .real e => .inr (.inl e) | .terminal j => .inr (.inr j) := rfl
+
 @[simp] theorem sumLinkEquiv_source (E : Type u) (k n : ℕ) (i : Fin k) :
     sumLinkEquiv E k n (.source i) = .inl i := rfl
+
 @[simp] theorem sumLinkEquiv_real (E : Type u) (k n : ℕ) (e : E) :
     sumLinkEquiv E k n (.real e) = .inr (.inl e) := rfl
+
 @[simp] theorem sumLinkEquiv_terminal (E : Type u) (k n : ℕ) (j : Fin n) :
     sumLinkEquiv E k n (.terminal j) = .inr (.inr j) := rfl
+
 @[simp] theorem sumLinkEquiv_symm_inl (E : Type u) (k n : ℕ) (i : Fin k) :
     (sumLinkEquiv E k n).symm (.inl i) = .source i := rfl
+
 @[simp] theorem sumLinkEquiv_symm_inr_inl (E : Type u) (k n : ℕ) (e : E) :
     (sumLinkEquiv E k n).symm (.inr (.inl e)) = .real e := rfl
+
 @[simp] theorem sumLinkEquiv_symm_inr_inr (E : Type u) (k n : ℕ) (j : Fin n) :
     (sumLinkEquiv E k n).symm (.inr (.inr j)) = .terminal j := rfl
 
@@ -242,6 +265,7 @@ variable {V : Type u} {E : Type v} {k n : ℕ}
 
 lemma toDigraph_def (N : SumNetwork V E k n) :
     N.toDigraph = ⟨fun u v ↦ ∃ e : E, N.tail e = u ∧ N.head e = v⟩ := rfl
+
 @[simp, grind =] theorem toDigraph_adj (N : SumNetwork V E k n) (u v : V) :
     N.toDigraph.Adj u v ↔ ∃ e : E, N.tail e = u ∧ N.head e = v := .rfl
 
@@ -249,6 +273,7 @@ lemma toDigraph_def (N : SumNetwork V E k n) :
 @[expose] def IsAcyclic (N : SumNetwork V E k n) : Prop := N.toDigraph.IsAcyclic
 
 lemma isAcyclic_def (N : SumNetwork V E k n) : N.IsAcyclic = N.toDigraph.IsAcyclic := rfl
+
 @[grind =] theorem isAcyclic_iff {N : SumNetwork V E k n} :
     N.IsAcyclic ↔ N.toDigraph.IsAcyclic := .rfl
 
@@ -258,10 +283,13 @@ lemma isAcyclic_def (N : SumNetwork V E k n) : N.IsAcyclic = N.toDigraph.IsAcycl
 
 lemma linkHead?_def (N : SumNetwork V E k n) : N.linkHead? = fun l ↦ match l with
     | .source i => some (N.src i) | .real e => some (N.head e) | .terminal _ => none := rfl
+
 @[simp, grind =] theorem linkHead?_source (N : SumNetwork V E k n) (i : Fin k) :
     N.linkHead? (.source i) = some (N.src i) := rfl
+
 @[simp, grind =] theorem linkHead?_real (N : SumNetwork V E k n) (e : E) :
     N.linkHead? (.real e) = some (N.head e) := rfl
+
 @[simp, grind =] theorem linkHead?_terminal (N : SumNetwork V E k n) (j : Fin n) :
     N.linkHead? (.terminal j) = none := rfl
 
@@ -271,10 +299,13 @@ lemma linkHead?_def (N : SumNetwork V E k n) : N.linkHead? = fun l ↦ match l w
 
 lemma linkTail?_def (N : SumNetwork V E k n) : N.linkTail? = fun l ↦ match l with
     | .source _ => none | .real e => some (N.tail e) | .terminal j => some (N.term j) := rfl
+
 @[simp, grind =] theorem linkTail?_source (N : SumNetwork V E k n) (i : Fin k) :
     N.linkTail? (.source i) = none := rfl
+
 @[simp, grind =] theorem linkTail?_real (N : SumNetwork V E k n) (e : E) :
     N.linkTail? (.real e) = some (N.tail e) := rfl
+
 @[simp, grind =] theorem linkTail?_terminal (N : SumNetwork V E k n) (j : Fin n) :
     N.linkTail? (.terminal j) = some (N.term j) := rfl
 
@@ -285,6 +316,7 @@ tail of `l₂`. -/
 
 lemma linkAdj_def (N : SumNetwork V E k n) (l₁ l₂ : SumLink E k n) :
     N.LinkAdj l₁ l₂ = ∃ v : V, N.linkHead? l₁ = some v ∧ N.linkTail? l₂ = some v := rfl
+
 theorem linkAdj_iff {N : SumNetwork V E k n} {l₁ l₂ : SumLink E k n} :
     N.LinkAdj l₁ l₂ ↔ ∃ v : V, N.linkHead? l₁ = some v ∧ N.linkTail? l₂ = some v := .rfl
 
@@ -301,14 +333,19 @@ instance instDecidableRelLinkAdj [DecidableEq V] (N : SumNetwork V E k n) :
 
 @[simp] theorem not_linkAdj_terminal_left (N : SumNetwork V E k n) (j : Fin n)
     (l : SumLink E k n) : ¬ N.LinkAdj (.terminal j) l := by rintro ⟨v, h, -⟩; simp at h
+
 @[simp] theorem not_linkAdj_source_right (N : SumNetwork V E k n) (l : SumLink E k n)
     (i : Fin k) : ¬ N.LinkAdj l (.source i) := by rintro ⟨v, -, h⟩; simp at h
+
 @[simp, grind =] theorem linkAdj_source_real_iff (N : SumNetwork V E k n) (i : Fin k) (e : E) :
     N.LinkAdj (.source i) (.real e) ↔ N.src i = N.tail e := by simp [LinkAdj, eq_comm]
+
 @[simp, grind =] theorem linkAdj_real_real_iff (N : SumNetwork V E k n) (e₁ e₂ : E) :
     N.LinkAdj (.real e₁) (.real e₂) ↔ N.head e₁ = N.tail e₂ := by simp [LinkAdj, eq_comm]
+
 @[simp, grind =] theorem linkAdj_real_terminal_iff (N : SumNetwork V E k n) (e : E) (j : Fin n) :
     N.LinkAdj (.real e) (.terminal j) ↔ N.head e = N.term j := by simp [LinkAdj, eq_comm]
+
 @[simp, grind =] theorem linkAdj_source_terminal_iff (N : SumNetwork V E k n) (i : Fin k)
     (j : Fin n) : N.LinkAdj (.source i) (.terminal j) ↔ N.src i = N.term j := by
   simp [LinkAdj, eq_comm]
@@ -325,6 +362,7 @@ private theorem isReal_of_linkAdj_both {N : SumNetwork V E k n} {a l b : SumLink
   Adj := N.LinkAdj
 
 lemma linkDigraph_def (N : SumNetwork V E k n) : N.linkDigraph = ⟨N.LinkAdj⟩ := rfl
+
 @[simp, grind =] theorem linkDigraph_adj (N : SumNetwork V E k n) (l₁ l₂ : SumLink E k n) :
     N.linkDigraph.Adj l₁ l₂ ↔ N.LinkAdj l₁ l₂ := .rfl
 
@@ -383,8 +421,10 @@ theorem IsAcyclic.linkDigraph {N : SumNetwork V E k n} (h : N.IsAcyclic) :
 
 lemma inLinkSet_def (N : SumNetwork V E k n) (l : SumLink E k n) :
     N.inLinkSet l = N.linkDigraph.inNeighborSet l := rfl
+
 @[simp, grind =] theorem mem_inLinkSet_iff {N : SumNetwork V E k n} {l₁ l₂ : SumLink E k n} :
     l₁ ∈ N.inLinkSet l₂ ↔ N.LinkAdj l₁ l₂ := .rfl
+
 @[simp] theorem inLinkSet_source (N : SumNetwork V E k n) (i : Fin k) :
     N.inLinkSet (.source i) = ∅ := by ext l; simp
 
@@ -395,10 +435,13 @@ def inLinks [Fintype E] [DecidableEq V] (N : SumNetwork V E k n) (l : SumLink E 
 
 lemma inLinks_def [Fintype E] [DecidableEq V] (N : SumNetwork V E k n) (l : SumLink E k n) :
     N.inLinks l = Finset.univ.filter fun l' ↦ N.LinkAdj l' l := rfl
+
 @[simp, grind =] theorem mem_inLinks_iff [Fintype E] [DecidableEq V] {N : SumNetwork V E k n}
     {l₁ l₂ : SumLink E k n} : l₁ ∈ N.inLinks l₂ ↔ N.LinkAdj l₁ l₂ := by simp [inLinks_def]
+
 @[simp] theorem coe_inLinks [Fintype E] [DecidableEq V] (N : SumNetwork V E k n)
     (l : SumLink E k n) : (N.inLinks l : Set (SumLink E k n)) = N.inLinkSet l := by ext l'; simp
+
 @[simp] theorem inLinks_source [Fintype E] [DecidableEq V] (N : SumNetwork V E k n) (i : Fin k) :
     N.inLinks (.source i) = ∅ := by ext l; simp
 
@@ -408,8 +451,10 @@ lemma inLinks_def [Fintype E] [DecidableEq V] (N : SumNetwork V E k n) (l : SumL
 
 lemma hasNonemptyInLinks_def (N : SumNetwork V E k n) :
     N.HasNonemptyInLinks = ∀ l : SumLink E k n, ¬ l.IsSource → (N.inLinkSet l).Nonempty := rfl
+
 theorem hasNonemptyInLinks_iff {N : SumNetwork V E k n} :
     N.HasNonemptyInLinks ↔ ∀ l : SumLink E k n, ¬ l.IsSource → (N.inLinkSet l).Nonempty := .rfl
+
 theorem hasNonemptyInLinks_iff_inLinks_nonempty [Fintype E] [DecidableEq V]
     {N : SumNetwork V E k n} :
     N.HasNonemptyInLinks ↔ ∀ l : SumLink E k n, ¬ l.IsSource → (N.inLinks l).Nonempty := by
@@ -427,10 +472,13 @@ def basisVec (F : Type*) [Zero F] [One F] {k : ℕ} (i : Fin k) : Fin k → F :=
 
 lemma basisVec_def (F : Type*) [Zero F] [One F] {k : ℕ} (i : Fin k) :
     basisVec F i = Pi.single i 1 := rfl
+
 @[simp, grind =] theorem basisVec_apply (F : Type*) [Zero F] [One F] {k : ℕ} (i j : Fin k) :
     basisVec F i j = if j = i then 1 else 0 := Pi.single_apply i (1 : F) j
+
 theorem basisVec_self (F : Type*) [Zero F] [One F] {k : ℕ} (i : Fin k) :
     basisVec F i i = 1 := by simp
+
 theorem basisVec_of_ne (F : Type*) [Zero F] [One F] {k : ℕ} {i j : Fin k} (h : j ≠ i) :
     basisVec F i j = 0 := by simp [h]
 
@@ -438,6 +486,7 @@ theorem basisVec_of_ne (F : Type*) [Zero F] [One F] {k : ℕ} {i j : Fin k} (h :
 @[expose] def allOnesVec (F : Type*) [One F] (k : ℕ) : Fin k → F := fun _ ↦ 1
 
 lemma allOnesVec_def (F : Type*) [One F] (k : ℕ) : allOnesVec F k = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem allOnesVec_apply (F : Type*) [One F] {k : ℕ} (i : Fin k) :
     allOnesVec F k i = 1 := rfl
 
@@ -531,13 +580,16 @@ variable {R : Type*}
 lemma isLinearCode_def (D : _root_.Digraph R) {k : ℕ} (src : Fin k → R) (F : Type*) [Semiring F]
     (c : R → Fin k → F) : IsLinearCode D src F c = ((∀ i : Fin k, c (src i) = basisVec F i) ∧
       ∀ r : R, r ∉ Set.range src → c r ∈ Submodule.span F (c '' D.inNeighborSet r)) := rfl
+
 @[grind =] theorem isLinearCode_iff {D : _root_.Digraph R} {k : ℕ} {src : Fin k → R} {F : Type*}
     [Semiring F] {c : R → Fin k → F} : IsLinearCode D src F c ↔
       (∀ i : Fin k, c (src i) = basisVec F i) ∧
         ∀ r : R, r ∉ Set.range src → c r ∈ Submodule.span F (c '' D.inNeighborSet r) := .rfl
+
 theorem IsLinearCode.src_eq {D : _root_.Digraph R} {k : ℕ} {src : Fin k → R} {F : Type*}
     [Semiring F] {c : R → Fin k → F} (hc : IsLinearCode D src F c) (i : Fin k) :
     c (src i) = basisVec F i := hc.1 i
+
 theorem IsLinearCode.mem_span {D : _root_.Digraph R} {k : ℕ} {src : Fin k → R} {F : Type*}
     [Semiring F] {c : R → Fin k → F} (hc : IsLinearCode D src F c) {r : R}
     (hr : r ∉ Set.range src) :
@@ -567,13 +619,16 @@ vertex receives `allOnesVec F k`. -/
 lemma isLinearSolution_def (D : _root_.Digraph R) {k n : ℕ} (src : Fin k → R) (term : Fin n → R)
     (F : Type*) [Semiring F] (c : R → Fin k → F) : IsLinearSolution D src term F c =
       (IsLinearCode D src F c ∧ ∀ j : Fin n, c (term j) = allOnesVec F k) := rfl
+
 @[grind =] theorem isLinearSolution_iff {D : _root_.Digraph R} {k n : ℕ} {src : Fin k → R}
     {term : Fin n → R} {F : Type*} [Semiring F] {c : R → Fin k → F} :
     IsLinearSolution D src term F c ↔
       IsLinearCode D src F c ∧ ∀ j : Fin n, c (term j) = allOnesVec F k := .rfl
+
 theorem IsLinearSolution.isLinearCode {D : _root_.Digraph R} {k n : ℕ} {src : Fin k → R}
     {term : Fin n → R} {F : Type*} [Semiring F] {c : R → Fin k → F}
     (hc : IsLinearSolution D src term F c) : IsLinearCode D src F c := hc.1
+
 theorem IsLinearSolution.term_eq {D : _root_.Digraph R} {k n : ℕ} {src : Fin k → R}
     {term : Fin n → R} {F : Type*} [Semiring F] {c : R → Fin k → F}
     (hc : IsLinearSolution D src term F c) (j : Fin n) : c (term j) = allOnesVec F k := hc.2 j
@@ -593,6 +648,7 @@ theorem IsLinearSolution.map_ringHom {D : _root_.Digraph R} {k n : ℕ} {src : F
 lemma isFeasibleOver_def (D : _root_.Digraph R) {k n : ℕ} (src : Fin k → R) (term : Fin n → R)
     (F : Type*) [Semiring F] :
     IsFeasibleOver D src term F = ∃ c : R → Fin k → F, IsLinearSolution D src term F c := rfl
+
 @[grind =] theorem isFeasibleOver_iff {D : _root_.Digraph R} {k n : ℕ} {src : Fin k → R}
     {term : Fin n → R} {F : Type*} [Semiring F] :
     IsFeasibleOver D src term F ↔ ∃ c : R → Fin k → F, IsLinearSolution D src term F c := .rfl
@@ -611,6 +667,7 @@ theorem IsFeasibleOver.map_ringHom {D : _root_.Digraph R} {k n : ℕ} {src : Fin
 lemma isFeasible_def (D : _root_.Digraph R) {k n : ℕ} (src : Fin k → R) (term : Fin n → R) :
     IsFeasible D src term =
       ∃ (F : Type) (_ : Field F) (_ : Fintype F), IsFeasibleOver D src term F := rfl
+
 @[grind =] theorem isFeasible_iff {D : _root_.Digraph R} {k n : ℕ} {src : Fin k → R}
     {term : Fin n → R} : IsFeasible D src term ↔
       ∃ (F : Type) (_ : Field F) (_ : Fintype F), IsFeasibleOver D src term F := .rfl
@@ -692,19 +749,23 @@ lemma isLinearCode_def (N : SumNetwork V E k n) (F : Type*) [Semiring F]
     (c : SumLink E k n → Fin k → F) : N.IsLinearCode F c =
       ((∀ i : Fin k, c (.source i) = basisVec F i) ∧
         ∀ l : SumLink E k n, ¬ l.IsSource → c l ∈ Submodule.span F (c '' N.inLinkSet l)) := rfl
+
 @[grind =] theorem isLinearCode_iff {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} : N.IsLinearCode F c ↔
       (∀ i : Fin k, c (.source i) = basisVec F i) ∧
         ∀ l : SumLink E k n, ¬ l.IsSource → c l ∈ Submodule.span F (c '' N.inLinkSet l) := .rfl
+
 theorem isLinearCode_iff_linkDigraph {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} :
     N.IsLinearCode F c ↔ PaperLib.Digraph.IsLinearCode N.linkDigraph SumLink.source F c := by
   simp only [isLinearCode_iff, PaperLib.Digraph.isLinearCode_iff,
     SumLink.isSource_iff_mem_range_source]
   rfl
+
 theorem IsLinearCode.source_eq {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} (hc : N.IsLinearCode F c) (i : Fin k) :
     c (.source i) = basisVec F i := hc.1 i
+
 theorem IsLinearCode.mem_span {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} (hc : N.IsLinearCode F c) {l : SumLink E k n}
     (hl : ¬ l.IsSource) : c l ∈ Submodule.span F (c '' N.inLinkSet l) := hc.2 l hl
@@ -724,17 +785,21 @@ theorem IsLinearCode.map_ringHom {N : SumNetwork V E k n} {F F' : Type*} [Semiri
 lemma isLinearSolution_def (N : SumNetwork V E k n) (F : Type*) [Semiring F]
     (c : SumLink E k n → Fin k → F) : N.IsLinearSolution F c =
       (N.IsLinearCode F c ∧ ∀ j : Fin n, c (.terminal j) = allOnesVec F k) := rfl
+
 @[grind =] theorem isLinearSolution_iff {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} : N.IsLinearSolution F c ↔
       N.IsLinearCode F c ∧ ∀ j : Fin n, c (.terminal j) = allOnesVec F k := .rfl
+
 theorem isLinearSolution_iff_linkDigraph {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} :
     N.IsLinearSolution F c ↔
       PaperLib.Digraph.IsLinearSolution N.linkDigraph SumLink.source SumLink.terminal F c := by
   simp only [isLinearSolution_iff, PaperLib.Digraph.isLinearSolution_iff,
     isLinearCode_iff_linkDigraph]
+
 theorem IsLinearSolution.isLinearCode {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} (hc : N.IsLinearSolution F c) : N.IsLinearCode F c := hc.1
+
 theorem IsLinearSolution.terminal_eq {N : SumNetwork V E k n} {F : Type*} [Semiring F]
     {c : SumLink E k n → Fin k → F} (hc : N.IsLinearSolution F c) (j : Fin n) :
     c (.terminal j) = allOnesVec F k := hc.2 j
@@ -752,8 +817,10 @@ theorem IsLinearSolution.map_ringHom {N : SumNetwork V E k n} {F F' : Type*} [Se
 
 lemma isSolvableOver_def (N : SumNetwork V E k n) (F : Type*) [Semiring F] :
     N.IsSolvableOver F = ∃ c : SumLink E k n → Fin k → F, N.IsLinearSolution F c := rfl
+
 @[grind =] theorem isSolvableOver_iff {N : SumNetwork V E k n} {F : Type*} [Semiring F] :
     N.IsSolvableOver F ↔ ∃ c : SumLink E k n → Fin k → F, N.IsLinearSolution F c := .rfl
+
 theorem isSolvableOver_iff_linkDigraph {N : SumNetwork V E k n} {F : Type*} [Semiring F] :
     N.IsSolvableOver F ↔
       PaperLib.Digraph.IsFeasibleOver N.linkDigraph SumLink.source SumLink.terminal F := by
@@ -771,8 +838,10 @@ theorem IsSolvableOver.map_ringHom {N : SumNetwork V E k n} {F F' : Type*} [Semi
 
 lemma isSolvable_def (N : SumNetwork V E k n) :
     N.IsSolvable = ∃ (F : Type) (_ : Field F) (_ : Fintype F), N.IsSolvableOver F := rfl
+
 @[grind =] theorem isSolvable_iff {N : SumNetwork V E k n} :
     N.IsSolvable ↔ ∃ (F : Type) (_ : Field F) (_ : Fintype F), N.IsSolvableOver F := .rfl
+
 theorem isSolvable_iff_linkDigraph {N : SumNetwork V E k n} :
     N.IsSolvable ↔ PaperLib.Digraph.IsFeasible N.linkDigraph SumLink.source SumLink.terminal := by
   simp only [isSolvable_iff, PaperLib.Digraph.isFeasible_iff, isSolvableOver_iff_linkDigraph]

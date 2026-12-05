@@ -167,14 +167,19 @@ end PrivateHelpers
 
 /-- Squared distance $\|P_1(\mu) + \mathcal{L}(w) - P_2(\mu)\|^2$ in Levi-Civita coordinates. -/
 def rtbpLeviCivitaR2Sq (w : E₂) : ℝ := (1 + w 0 ^ 2 - w 1 ^ 2) ^ 2 + 4 * w 0 ^ 2 * w 1 ^ 2
+
 lemma rtbpLeviCivitaR2Sq_def (w : E₂) :
     rtbpLeviCivitaR2Sq w = (1 + w 0 ^ 2 - w 1 ^ 2) ^ 2 + 4 * w 0 ^ 2 * w 1 ^ 2 := by rfl
+
 @[simp, grind =] lemma rtbpLeviCivitaR2Sq_zero : rtbpLeviCivitaR2Sq 0 = 1 := by
   simp [rtbpLeviCivitaR2Sq_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaR2Sq_neg (w : E₂) :
     rtbpLeviCivitaR2Sq (-w) = rtbpLeviCivitaR2Sq w := by simp [rtbpLeviCivitaR2Sq_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaR2Sq_planarReflX (w : E₂) :
     rtbpLeviCivitaR2Sq (planarReflX w) = rtbpLeviCivitaR2Sq w := by simp [rtbpLeviCivitaR2Sq_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaR2Sq_planarReflY (w : E₂) :
     rtbpLeviCivitaR2Sq (planarReflY w) = rtbpLeviCivitaR2Sq w := by simp [rtbpLeviCivitaR2Sq_def]
 
@@ -211,14 +216,20 @@ theorem rtbpLeviCivitaR2Sq_pos_of_norm_lt_one {w : E₂} (hw : ‖w‖ < 1) :
 
 /-- Euclidean distance $\|P_1(\mu) + \mathcal{L}(w) - P_2(\mu)\|$ to the second primary. -/
 noncomputable def rtbpLeviCivitaR2 (w : E₂) : ℝ := √(rtbpLeviCivitaR2Sq w)
+
 lemma rtbpLeviCivitaR2_def (w : E₂) : rtbpLeviCivitaR2 w = √(rtbpLeviCivitaR2Sq w) := by rfl
+
 @[simp, grind =] lemma rtbpLeviCivitaR2_zero : rtbpLeviCivitaR2 0 = 1 := by
   simp [rtbpLeviCivitaR2_def]
+
 lemma rtbpLeviCivitaR2_nonneg (w : E₂) : 0 ≤ rtbpLeviCivitaR2 w := Real.sqrt_nonneg _
+
 @[simp, grind =] lemma rtbpLeviCivitaR2_neg (w : E₂) :
     rtbpLeviCivitaR2 (-w) = rtbpLeviCivitaR2 w := by simp [rtbpLeviCivitaR2_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaR2_planarReflX (w : E₂) :
     rtbpLeviCivitaR2 (planarReflX w) = rtbpLeviCivitaR2 w := by simp [rtbpLeviCivitaR2_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaR2_planarReflY (w : E₂) :
     rtbpLeviCivitaR2 (planarReflY w) = rtbpLeviCivitaR2 w := by simp [rtbpLeviCivitaR2_def]
 
@@ -241,17 +252,22 @@ theorem rtbpLeviCivitaR2_pos_of_norm_lt_one {w : E₂} (hw : ‖w‖ < 1) : 0 < 
 noncomputable def rtbpLeviCivitaEnergy (μ C : ℝ) (w : E₂) : ℝ :=
   (1 / 2) * ‖w‖ ^ 2 * ((1 - μ) * ‖w‖ ^ 4 + μ * rtbpLeviCivitaR2Sq w) + (1 - μ) +
     μ * ‖w‖ ^ 2 / rtbpLeviCivitaR2 w - (C / 2) * ‖w‖ ^ 2
+
 lemma rtbpLeviCivitaEnergy_def (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaEnergy μ C w =
       (1 / 2) * ‖w‖ ^ 2 * ((1 - μ) * ‖w‖ ^ 4 + μ * rtbpLeviCivitaR2Sq w) + (1 - μ) +
         μ * ‖w‖ ^ 2 / rtbpLeviCivitaR2 w - (C / 2) * ‖w‖ ^ 2 := by rfl
+
 @[simp, grind =] theorem rtbpLeviCivitaEnergy_zero (μ C : ℝ) :
     rtbpLeviCivitaEnergy μ C 0 = 1 - μ := by simp [rtbpLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaEnergy_neg (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaEnergy μ C (-w) = rtbpLeviCivitaEnergy μ C w := by simp [rtbpLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaEnergy_planarReflX (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaEnergy μ C (planarReflX w) = rtbpLeviCivitaEnergy μ C w := by
   simp [rtbpLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma rtbpLeviCivitaEnergy_planarReflY (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaEnergy μ C (planarReflY w) = rtbpLeviCivitaEnergy μ C w := by
   simp [rtbpLeviCivitaEnergy_def]
@@ -290,6 +306,7 @@ lemma rtbpLeviCivitaForce_def (μ C : ℝ) (w : E₂) :
 @[simp, grind =] theorem rtbpLeviCivitaForce_zero (μ C : ℝ) :
     rtbpLeviCivitaForce μ C 0 = 0 := by
   rw [rtbpLeviCivitaForce_def]; exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma rtbpLeviCivitaForce_neg (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaForce μ C (-w) = -rtbpLeviCivitaForce μ C w :=
   planarVec_ext
@@ -297,6 +314,7 @@ lemma rtbpLeviCivitaForce_def (μ C : ℝ) (w : E₂) :
           planarVec_neg, planarVec_zero_apply]; ring)
     (by simp only [rtbpLeviCivitaForce_def, PiLp.neg_apply, norm_neg, rtbpLeviCivitaR2_neg,
           planarVec_neg, planarVec_one_apply]; ring)
+
 @[simp, grind =] lemma rtbpLeviCivitaForce_planarReflX (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaForce μ C (planarReflX w) = planarReflX (rtbpLeviCivitaForce μ C w) :=
   planarVec_ext
@@ -304,6 +322,7 @@ lemma rtbpLeviCivitaForce_def (μ C : ℝ) (w : E₂) :
           rtbpLeviCivitaR2_planarReflX, planarVec_zero_apply])
     (by simp only [rtbpLeviCivitaForce_def, planarReflX_one_apply, norm_planarReflX,
           rtbpLeviCivitaR2_planarReflX, planarVec_one_apply]; ring)
+
 @[simp, grind =] lemma rtbpLeviCivitaForce_planarReflY (μ C : ℝ) (w : E₂) :
     rtbpLeviCivitaForce μ C (planarReflY w) = planarReflY (rtbpLeviCivitaForce μ C w) :=
   planarVec_ext
@@ -570,19 +589,25 @@ theorem IsRTBPLeviCivitaSolutionOn.norm_lt_inv_sqrt_two {μ C : ℝ} {S : Set �
 /-- Globally polynomial regularized Hill energy $W_{\mathrm{H}, K}(w)$. -/
 noncomputable def hillLeviCivitaEnergy (K : ℝ) (w : E₂) : ℝ :=
   (3 / 2) * ‖w‖ ^ 2 * (w 0 ^ 2 - w 1 ^ 2) ^ 2 + 1 - (K / 2) * ‖w‖ ^ 2
+
 lemma hillLeviCivitaEnergy_def (K : ℝ) (w : E₂) :
     hillLeviCivitaEnergy K w =
       (3 / 2) * ‖w‖ ^ 2 * (w 0 ^ 2 - w 1 ^ 2) ^ 2 + 1 - (K / 2) * ‖w‖ ^ 2 := by rfl
+
 @[simp, grind =] theorem hillLeviCivitaEnergy_zero (K : ℝ) : hillLeviCivitaEnergy K 0 = 1 := by
   simp [hillLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma hillLeviCivitaEnergy_neg (K : ℝ) (w : E₂) :
     hillLeviCivitaEnergy K (-w) = hillLeviCivitaEnergy K w := by simp [hillLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma hillLeviCivitaEnergy_planarReflX (K : ℝ) (w : E₂) :
     hillLeviCivitaEnergy K (planarReflX w) = hillLeviCivitaEnergy K w := by
   simp [hillLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma hillLeviCivitaEnergy_planarReflY (K : ℝ) (w : E₂) :
     hillLeviCivitaEnergy K (planarReflY w) = hillLeviCivitaEnergy K w := by
   simp [hillLeviCivitaEnergy_def]
+
 @[simp, grind =] lemma hillLeviCivitaEnergy_planarSwap (K : ℝ) (w : E₂) :
     hillLeviCivitaEnergy K (planarSwap w) = hillLeviCivitaEnergy K w := by
   simp only [hillLeviCivitaEnergy_def, norm_planarSwap, planarSwap_zero_apply,
@@ -602,14 +627,17 @@ noncomputable def hillLeviCivitaForce (K : ℝ) (w : E₂) : E₂ :=
   planarVec
     (-4 * K * u + 12 * (2 * (u ^ 4 - 2 * u ^ 2 * v ^ 2 - v ^ 4) + ‖w‖ ^ 4) * u)
     (-4 * K * v + 12 * (2 * (v ^ 4 - 2 * u ^ 2 * v ^ 2 - u ^ 4) + ‖w‖ ^ 4) * v)
+
 lemma hillLeviCivitaForce_def (K : ℝ) (w : E₂) :
     hillLeviCivitaForce K w =
       let u := w 0; let v := w 1
       planarVec
         (-4 * K * u + 12 * (2 * (u ^ 4 - 2 * u ^ 2 * v ^ 2 - v ^ 4) + ‖w‖ ^ 4) * u)
         (-4 * K * v + 12 * (2 * (v ^ 4 - 2 * u ^ 2 * v ^ 2 - u ^ 4) + ‖w‖ ^ 4) * v) := by rfl
+
 @[simp, grind =] theorem hillLeviCivitaForce_zero (K : ℝ) : hillLeviCivitaForce K 0 = 0 := by
   rw [hillLeviCivitaForce_def]; exact planarVec_ext (by simp) (by simp)
+
 @[simp, grind =] lemma hillLeviCivitaForce_neg (K : ℝ) (w : E₂) :
     hillLeviCivitaForce K (-w) = -hillLeviCivitaForce K w :=
   planarVec_ext
@@ -617,6 +645,7 @@ lemma hillLeviCivitaForce_def (K : ℝ) (w : E₂) :
           planarVec_zero_apply]; ring)
     (by simp only [hillLeviCivitaForce_def, PiLp.neg_apply, norm_neg, planarVec_neg,
           planarVec_one_apply]; ring)
+
 @[simp, grind =] lemma hillLeviCivitaForce_planarReflX (K : ℝ) (w : E₂) :
     hillLeviCivitaForce K (planarReflX w) = planarReflX (hillLeviCivitaForce K w) :=
   planarVec_ext
@@ -624,6 +653,7 @@ lemma hillLeviCivitaForce_def (K : ℝ) (w : E₂) :
           norm_planarReflX, planarVec_zero_apply]; ring)
     (by simp only [hillLeviCivitaForce_def, planarReflX_zero_apply, planarReflX_one_apply,
           norm_planarReflX, planarVec_one_apply]; ring)
+
 @[simp, grind =] lemma hillLeviCivitaForce_planarReflY (K : ℝ) (w : E₂) :
     hillLeviCivitaForce K (planarReflY w) = planarReflY (hillLeviCivitaForce K w) :=
   planarVec_ext
@@ -631,6 +661,7 @@ lemma hillLeviCivitaForce_def (K : ℝ) (w : E₂) :
           norm_planarReflY, planarVec_zero_apply]; ring)
     (by simp only [hillLeviCivitaForce_def, planarReflY_zero_apply, planarReflY_one_apply,
           norm_planarReflY, planarVec_one_apply]; ring)
+
 @[simp, grind =] lemma hillLeviCivitaForce_planarSwap (K : ℝ) (w : E₂) :
     hillLeviCivitaForce K (planarSwap w) = planarSwap (hillLeviCivitaForce K w) :=
   planarVec_ext

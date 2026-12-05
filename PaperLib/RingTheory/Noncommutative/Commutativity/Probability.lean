@@ -191,22 +191,27 @@ of a subset $S \subseteq L$ in a Lie ring $L$. -/
 /-- Carrier unfolding of `PaperLib.LieRing.centralizer S`. -/
 theorem centralizer_def (S : Set L) :
     (centralizer S : Set L) = {y : L | ∀ x ∈ S, ⁅x, y⁆ = 0} := rfl
+
 /-- Membership in `PaperLib.LieRing.centralizer S`: `y ∈ centralizer S` iff `⁅x, y⁆ = 0` for all
 `x ∈ S`. -/
 theorem mem_centralizer_iff {S : Set L} {y : L} :
     y ∈ centralizer S ↔ ∀ x ∈ S, ⁅x, y⁆ = 0 := Iff.rfl
+
 /-- Membership in the singleton centralizer `PaperLib.LieRing.centralizer {a}` via
 `⁅a, y⁆ = 0`. -/
 theorem mem_centralizer_singleton_iff {a y : L} :
     y ∈ centralizer ({a} : Set L) ↔ ⁅a, y⁆ = 0 := by simp [mem_centralizer_iff]
+
 /-- Skew-symmetric membership characterization for `PaperLib.LieRing.centralizer {a}` via
 `⁅y, a⁆ = 0`. -/
 theorem mem_centralizer_singleton_iff' {a y : L} :
     y ∈ centralizer ({a} : Set L) ↔ ⁅y, a⁆ = 0 := by
   rw [mem_centralizer_singleton_iff, ← lie_skew y a, neg_eq_zero]
+
 /-- The centralizer of the empty subset of a Lie ring is `⊤`. -/
 @[simp] theorem centralizer_empty : centralizer (∅ : Set L) = ⊤ := by
   ext y; simp [mem_centralizer_iff]
+
 /-- The centralizer of `{0}` in a Lie ring is `⊤`. -/
 @[simp] theorem centralizer_singleton_zero : centralizer ({0} : Set L) = ⊤ := by
   ext y; simp [mem_centralizer_iff]
@@ -217,15 +222,18 @@ theorem centralizer_union (S T : Set L) :
   ext y
   exact ⟨fun h ↦ ⟨fun x hx ↦ h x (Or.inl hx), fun x hx ↦ h x (Or.inr hx)⟩,
     fun h x hx ↦ hx.elim (h.1 x) (h.2 x)⟩
+
 /-- `PaperLib.LieRing.centralizer` turns arbitrary indexed unions into indexed infima. -/
 theorem centralizer_iUnion {ι : Sort*} (S : ι → Set L) :
     centralizer (⋃ i, S i) = ⨅ i, centralizer (S i) := by
   ext y
   simp only [mem_centralizer_iff, Set.mem_iUnion, AddSubgroup.mem_iInf, forall_exists_index]
   exact ⟨fun h i x hx ↦ h x i hx, fun h x i hx ↦ h i x hx⟩
+
 /-- `PaperLib.LieRing.centralizer` reverses subset inclusion. -/
 theorem centralizer_anti {S T : Set L} (hST : S ⊆ T) :
     centralizer T ≤ centralizer S := fun _ hy x hx ↦ hy x (hST hx)
+
 /-- Passing from a subset `S` to the additive subgroup `AddSubgroup.closure S` it generates leaves
 `PaperLib.LieRing.centralizer` unchanged. -/
 @[simp] theorem centralizer_closure (S : Set L) :
@@ -252,26 +260,32 @@ theorem lie_mem_centralizer {S : Set L} {y₁ y₂ : L}
   toFun x := ⁅x, a⁆
   map_zero' := zero_lie a
   map_add' x y := add_lie x y a
+
 /-- Unfolding equation for `PaperLib.LieRing.bracketLeftHom`. -/
 theorem bracketLeftHom_def (a : L) :
     bracketLeftHom a =
       { toFun := fun x ↦ ⁅x, a⁆, map_zero' := zero_lie a, map_add' := fun x y ↦ add_lie x y a } :=
   rfl
+
 /-- Evaluation of `PaperLib.LieRing.bracketLeftHom a` at `x : L`. -/
 @[simp, grind =] theorem bracketLeftHom_apply (a x : L) : bracketLeftHom a x = ⁅x, a⁆ := rfl
 
 /-- The principal bracket range $[L, a] = \{[x, a] \mid x \in L\}$ as an additive subgroup of
 `L`. -/
 @[expose] def bracketRange (a : L) : AddSubgroup L := (bracketLeftHom a).range
+
 /-- Unfolding equation expressing `PaperLib.LieRing.bracketRange a` as
 `(bracketLeftHom a).range`. -/
 theorem bracketRange_def (a : L) : bracketRange a = (bracketLeftHom a).range := rfl
+
 /-- Carrier set of `PaperLib.LieRing.bracketRange a`. -/
 @[simp, norm_cast] theorem coe_bracketRange (a : L) :
     (bracketRange a : Set L) = {z : L | ∃ x : L, ⁅x, a⁆ = z} := rfl
+
 /-- An element `z : L` belongs to `PaperLib.LieRing.bracketRange a` iff `∃ x : L, ⁅x, a⁆ = z`. -/
 theorem mem_bracketRange_iff {a z : L} :
     z ∈ bracketRange a ↔ ∃ x : L, ⁅x, a⁆ = z := Iff.rfl
+
 /-- The kernel of `PaperLib.LieRing.bracketLeftHom a` is `PaperLib.LieRing.centralizer {a}`. -/
 theorem ker_bracketLeftHom (a : L) :
     (bracketLeftHom a).ker = centralizer ({a} : Set L) := by
@@ -283,15 +297,18 @@ theorem ker_bracketLeftHom (a : L) :
     (L ⧸ centralizer ({a} : Set L)) ≃+ bracketRange a :=
   (QuotientAddGroup.quotientAddEquivOfEq (ker_bracketLeftHom a).symm).trans
     (QuotientAddGroup.quotientKerEquivRange (bracketLeftHom a))
+
 /-- Evaluation of `PaperLib.LieRing.quotientCentralizerAddEquiv` on a coset
 `QuotientAddGroup.mk x`. -/
 @[simp] theorem quotientCentralizerAddEquiv_mk (a x : L) :
     quotientCentralizerAddEquiv a (QuotientAddGroup.mk x) = ⟨⁅x, a⁆, x, rfl⟩ := rfl
+
 /-- The additive index of `PaperLib.LieRing.centralizer {a}` in `L` equals
 `Nat.card (bracketRange a)`. -/
 theorem index_centralizer_singleton (a : L) :
     (centralizer ({a} : Set L)).index = Nat.card (bracketRange a) :=
   Nat.card_congr (quotientCentralizerAddEquiv a).toEquiv
+
 /-- `PaperLib.LieRing.centralizer {a}` has finite index in `L` if and only if `bracketRange a` is
 finite. -/
 theorem finiteIndex_centralizer_singleton_iff (a : L) :
@@ -434,24 +451,30 @@ right-multiple image `aR` and right-annihilator kernel. -/
   toFun r := a * r
   map_zero' := mul_zero a
   map_add' x y := mul_add a x y
+
 /-- Unfolding equation for `PaperLib.Ring.mulRightHom`. -/
 theorem mulRightHom_def (a : R) :
     mulRightHom a =
       { toFun := fun r ↦ a * r, map_zero' := mul_zero a, map_add' := fun x y ↦ mul_add a x y } :=
   rfl
+
 /-- Evaluation of `PaperLib.Ring.mulRightHom a` at `r : R`. -/
 @[simp, grind =] theorem mulRightHom_apply (a r : R) : mulRightHom a r = a * r := rfl
 
 /-- The principal right-multiple additive subgroup $aR = \{a r \mid r \in R\}$ of `R`. -/
 @[expose] def mulRightRange (a : R) : AddSubgroup R := (mulRightHom a).range
+
 /-- Unfolding equation expressing `PaperLib.Ring.mulRightRange a` as `(mulRightHom a).range`. -/
 theorem mulRightRange_def (a : R) : mulRightRange a = (mulRightHom a).range := rfl
+
 /-- Carrier set of `PaperLib.Ring.mulRightRange a`. -/
 @[simp, norm_cast] theorem coe_mulRightRange (a : R) :
     (mulRightRange a : Set R) = {z : R | ∃ r : R, a * r = z} := rfl
+
 /-- An element `z : R` belongs to `PaperLib.Ring.mulRightRange a` iff `∃ r : R, a * r = z`. -/
 theorem mem_mulRightRange_iff {a z : R} :
     z ∈ mulRightRange a ↔ ∃ r : R, a * r = z := Iff.rfl
+
 /-- The kernel of `PaperLib.Ring.mulRightHom a` is the underlying additive subgroup of
 `NonUnitalSubring.rightAnnihilator {a}`. -/
 theorem ker_mulRightHom (a : R) :
@@ -465,16 +488,19 @@ sending the coset of `r` to `a * r`. -/
     (R ⧸ (NonUnitalSubring.rightAnnihilator ({a} : Set R)).toAddSubgroup) ≃+ mulRightRange a :=
   (QuotientAddGroup.quotientAddEquivOfEq (ker_mulRightHom a).symm).trans
     (QuotientAddGroup.quotientKerEquivRange (mulRightHom a))
+
 /-- Evaluation of `PaperLib.Ring.quotientRightAnnihilatorAddEquiv` on a coset
 `QuotientAddGroup.mk r`. -/
 @[simp] theorem quotientRightAnnihilatorAddEquiv_mk (a r : R) :
     quotientRightAnnihilatorAddEquiv a (QuotientAddGroup.mk r) = ⟨a * r, r, rfl⟩ := rfl
+
 /-- The additive index of `NonUnitalSubring.rightAnnihilator {a}` in `R` equals
 `Nat.card (mulRightRange a)`. -/
 theorem index_rightAnnihilator_singleton (a : R) :
     (NonUnitalSubring.rightAnnihilator ({a} : Set R)).toAddSubgroup.index =
       Nat.card (mulRightRange a) :=
   Nat.card_congr (quotientRightAnnihilatorAddEquiv a).toEquiv
+
 /-- `NonUnitalSubring.rightAnnihilator {a}` has finite additive index in `R` if and only if
 `mulRightRange a` is finite. -/
 theorem finiteIndex_rightAnnihilator_singleton_iff (a : R) :
@@ -489,24 +515,30 @@ left-multiple image `Ra` and left-annihilator kernel. -/
   toFun r := r * a
   map_zero' := zero_mul a
   map_add' x y := add_mul x y a
+
 /-- Unfolding equation for `PaperLib.Ring.mulLeftHom`. -/
 theorem mulLeftHom_def (a : R) :
     mulLeftHom a =
       { toFun := fun r ↦ r * a, map_zero' := zero_mul a, map_add' := fun x y ↦ add_mul x y a } :=
   rfl
+
 /-- Evaluation of `PaperLib.Ring.mulLeftHom a` at `r : R`. -/
 @[simp, grind =] theorem mulLeftHom_apply (a r : R) : mulLeftHom a r = r * a := rfl
 
 /-- The principal left-multiple additive subgroup $Ra = \{r a \mid r \in R\}$ of `R`. -/
 @[expose] def mulLeftRange (a : R) : AddSubgroup R := (mulLeftHom a).range
+
 /-- Unfolding equation expressing `PaperLib.Ring.mulLeftRange a` as `(mulLeftHom a).range`. -/
 theorem mulLeftRange_def (a : R) : mulLeftRange a = (mulLeftHom a).range := rfl
+
 /-- Carrier set of `PaperLib.Ring.mulLeftRange a`. -/
 @[simp, norm_cast] theorem coe_mulLeftRange (a : R) :
     (mulLeftRange a : Set R) = {z : R | ∃ r : R, r * a = z} := rfl
+
 /-- An element `z : R` belongs to `PaperLib.Ring.mulLeftRange a` iff `∃ r : R, r * a = z`. -/
 theorem mem_mulLeftRange_iff {a z : R} :
     z ∈ mulLeftRange a ↔ ∃ r : R, r * a = z := Iff.rfl
+
 /-- The kernel of `PaperLib.Ring.mulLeftHom a` is the underlying additive subgroup of
 `NonUnitalSubring.leftAnnihilator {a}`. -/
 theorem ker_mulLeftHom (a : R) :
@@ -520,16 +552,19 @@ sending the coset of `r` to `r * a`. -/
     (R ⧸ (NonUnitalSubring.leftAnnihilator ({a} : Set R)).toAddSubgroup) ≃+ mulLeftRange a :=
   (QuotientAddGroup.quotientAddEquivOfEq (ker_mulLeftHom a).symm).trans
     (QuotientAddGroup.quotientKerEquivRange (mulLeftHom a))
+
 /-- Evaluation of `PaperLib.Ring.quotientLeftAnnihilatorAddEquiv` on a coset
 `QuotientAddGroup.mk r`. -/
 @[simp] theorem quotientLeftAnnihilatorAddEquiv_mk (a r : R) :
     quotientLeftAnnihilatorAddEquiv a (QuotientAddGroup.mk r) = ⟨r * a, r, rfl⟩ := rfl
+
 /-- The additive index of `NonUnitalSubring.leftAnnihilator {a}` in `R` equals
 `Nat.card (mulLeftRange a)`. -/
 theorem index_leftAnnihilator_singleton (a : R) :
     (NonUnitalSubring.leftAnnihilator ({a} : Set R)).toAddSubgroup.index =
       Nat.card (mulLeftRange a) :=
   Nat.card_congr (quotientLeftAnnihilatorAddEquiv a).toEquiv
+
 /-- `NonUnitalSubring.leftAnnihilator {a}` has finite additive index in `R` if and only if
 `mulLeftRange a` is finite. -/
 theorem finiteIndex_leftAnnihilator_singleton_iff (a : R) :
@@ -552,17 +587,21 @@ section CommProbBasic
 fraction of pairs `(x, y) : L × L` satisfying `⁅x, y⁆ = 0` (and `0` when `L` is infinite). -/
 @[expose] noncomputable def commProb (L : Type*) [Bracket L L] [Zero L] : ℚ :=
   Nat.card { p : L × L // ⁅p.1, p.2⁆ = 0 } / (Nat.card L : ℚ) ^ 2
+
 /-- Definitional unfolding of `PaperLib.LieRing.commProb`. -/
 theorem commProb_def (L : Type*) [Bracket L L] [Zero L] :
     commProb L = Nat.card { p : L × L // ⁅p.1, p.2⁆ = 0 } / (Nat.card L : ℚ) ^ 2 := rfl
+
 /-- On an infinite type `L`, `PaperLib.LieRing.commProb L = 0`. -/
 @[simp] theorem commProb_eq_zero_of_infinite {L : Type*} [Bracket L L] [Zero L] [Infinite L] :
     commProb L = 0 := by
   rw [commProb_def, Nat.card_eq_zero_of_infinite (α := L), Nat.cast_zero, zero_pow two_ne_zero,
     div_zero]
+
 /-- `PaperLib.LieRing.commProb L` is always nonnegative. -/
 theorem commProb_nonneg {L : Type*} [Bracket L L] [Zero L] : 0 ≤ commProb L :=
   div_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+
 /-- On any finite type `L` with a bracket and zero, `PaperLib.LieRing.commProb L ≤ 1`. -/
 theorem commProb_le_one {L : Type*} [Bracket L L] [Zero L] [Finite L] : commProb L ≤ 1 := by
   refine div_le_one_of_le₀ ?_ (sq_nonneg (Nat.card L : ℚ))
@@ -576,6 +615,7 @@ section CommProbLieRing
 theorem commProb_pos {L : Type*} [_root_.LieRing L] [Finite L] : 0 < commProb L :=
   div_pos (Nat.cast_pos.mpr (Finite.card_pos_iff.mpr ⟨⟨(0, 0), lie_zero 0⟩⟩))
     (pow_pos (Nat.cast_pos.mpr Finite.card_pos) 2)
+
 /-- A finite Lie ring `L` satisfies `PaperLib.LieRing.commProb L = 1` if and only if `L` is
 abelian (`IsLieAbelian L`). -/
 theorem commProb_eq_one_iff {L : Type*} [_root_.LieRing L] [Finite L] :
@@ -585,10 +625,12 @@ theorem commProb_eq_one_iff {L : Type*} [_root_.LieRing L] [Finite L] :
   rw [commProb_def, div_eq_one_iff_eq hden, ← Nat.cast_pow, sq, ← Nat.card_prod, Nat.cast_inj,
     natCard_subtype_eq_iff]
   exact ⟨fun h ↦ ⟨fun x y ↦ h (x, y)⟩, fun h p ↦ trivial_lie_zero L L p.1 p.2⟩
+
 /-- Every finite abelian Lie ring has commuting probability `1`. -/
 theorem commProb_eq_one {L : Type*} [_root_.LieRing L] [Finite L] [IsLieAbelian L] :
     commProb L = 1 :=
   commProb_eq_one_iff.mpr ‹_›
+
 /-- `PaperLib.LieRing.commProb` is multiplicative under direct products of Lie rings. -/
 theorem commProb_prod (L₁ L₂ : Type*) [_root_.LieRing L₁] [_root_.LieRing L₂] :
     commProb (L₁ × L₂) = commProb L₁ * commProb L₂ := by
@@ -617,6 +659,7 @@ theorem card_commutingPairs_eq_sum_card_centralizer :
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   rw [Nat.card_congr heqv, Nat.card_sigma]
+
 /-- Fiberwise centralizer formula for `PaperLib.LieRing.commProb` on a finite Lie ring `L`:
 `(Nat.card L : ℚ) ^ 2 * commProb L = ∑ x : L, (Nat.card (centralizer {x}) : ℚ)`. -/
 theorem card_sq_mul_commProb_eq_sum_card_centralizer :
@@ -659,6 +702,7 @@ theorem commProb_eq_lieRing_commProb (R : Type*) [NonUnitalRing R] :
   rw [LieRing.commProb_def, _root_.commProb_def]
   congr 2
   exact Nat.card_congr (Equiv.subtypeEquivRight fun _ ↦ LieRing.lie_eq_zero_iff_commute)
+
 /-- On an associative non-unital ring `R`, `_root_.commProb R` equals the ratio of pairs with
 vanishing commutator bracket `⁅p.1, p.2⁆ = 0` to `(Nat.card R : ℚ) ^ 2`. -/
 theorem commProb_eq_card_lie_eq_zero_div (R : Type*) [NonUnitalRing R] :
@@ -679,6 +723,7 @@ product `x * y` equals `0`. -/
 class IsZeroRing (R : Type*) [Mul R] [Zero R] : Prop where
   /-- Every product of two elements vanishes. -/
   mul_eq_zero (x y : R) : x * y = 0
+
 /-- Elementwise characterization of `PaperLib.Ring.IsZeroRing R`. -/
 theorem isZeroRing_iff {R : Type*} [Mul R] [Zero R] :
     IsZeroRing R ↔ ∀ x y : R, x * y = 0 :=
@@ -690,25 +735,31 @@ section ZeroProbBasic
 the fraction of pairs `(x, y) : R × R` satisfying `x * y = 0` (and `0` when `R` is infinite). -/
 @[expose] noncomputable def zeroProb (R : Type*) [Mul R] [Zero R] : ℚ :=
   Nat.card { p : R × R // p.1 * p.2 = 0 } / (Nat.card R : ℚ) ^ 2
+
 /-- Definitional unfolding of `PaperLib.Ring.zeroProb`. -/
 theorem zeroProb_def (R : Type*) [Mul R] [Zero R] :
     zeroProb R = Nat.card { p : R × R // p.1 * p.2 = 0 } / (Nat.card R : ℚ) ^ 2 := rfl
+
 /-- On an infinite type `R`, `PaperLib.Ring.zeroProb R = 0`. -/
 @[simp] theorem zeroProb_eq_zero_of_infinite {R : Type*} [Mul R] [Zero R] [Infinite R] :
     zeroProb R = 0 := by
   rw [zeroProb_def, Nat.card_eq_zero_of_infinite (α := R), Nat.cast_zero, zero_pow two_ne_zero,
     div_zero]
+
 /-- `PaperLib.Ring.zeroProb R` is always nonnegative. -/
 theorem zeroProb_nonneg {R : Type*} [Mul R] [Zero R] : 0 ≤ zeroProb R :=
   div_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
+
 /-- On any finite `MulZeroClass R`, `0 < PaperLib.Ring.zeroProb R` (witnessed by `0 * 0 = 0`). -/
 theorem zeroProb_pos {R : Type*} [MulZeroClass R] [Finite R] : 0 < zeroProb R :=
   div_pos (Nat.cast_pos.mpr (Finite.card_pos_iff.mpr ⟨⟨(0, 0), zero_mul 0⟩⟩))
     (pow_pos (Nat.cast_pos.mpr Finite.card_pos) 2)
+
 /-- On any finite type `R` with multiplication and zero, `PaperLib.Ring.zeroProb R ≤ 1`. -/
 theorem zeroProb_le_one {R : Type*} [Mul R] [Zero R] [Finite R] : zeroProb R ≤ 1 := by
   refine div_le_one_of_le₀ ?_ (sq_nonneg (Nat.card R : ℚ))
   norm_cast; rw [sq, ← Nat.card_prod]; exact Finite.card_subtype_le _
+
 /-- On any finite type `R` with multiplication and zero, `PaperLib.Ring.zeroProb R = 1` if and
 only if `PaperLib.Ring.IsZeroRing R`. -/
 theorem zeroProb_eq_one_iff {R : Type*} [Mul R] [Zero R] [Finite R] :
@@ -719,6 +770,7 @@ theorem zeroProb_eq_one_iff {R : Type*} [Mul R] [Zero R] [Finite R] :
   rw [zeroProb_def, div_eq_one_iff_eq hden, ← Nat.cast_pow, sq, ← Nat.card_prod, Nat.cast_inj,
     natCard_subtype_eq_iff, isZeroRing_iff]
   exact ⟨fun h x y ↦ h (x, y), fun h p ↦ h p.1 p.2⟩
+
 /-- Every finite zero ring `R` satisfies `PaperLib.Ring.zeroProb R = 1`. -/
 theorem zeroProb_eq_one {R : Type*} [Mul R] [Zero R] [Finite R] [hR : IsZeroRing R] :
     zeroProb R = 1 :=
@@ -923,15 +975,18 @@ upper-triangular $2 \times 2$ matrices over `ZMod 2`. -/
       by
         rw [_root_.Matrix.mul_apply, Fin.sum_univ_two, hM.2.1, hM.2.2, zero_mul, zero_mul,
           add_zero]⟩
+
 /-- Carrier set of `PaperLib.Matrix.strictlyUpperTriangular2ZMod2`. -/
 @[simp, norm_cast] theorem coe_strictlyUpperTriangular2ZMod2 :
     (strictlyUpperTriangular2ZMod2 :
       Set (_root_.Matrix (Fin 2) (Fin 2) (_root_.ZMod 2))) =
       {M | M 0 0 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0} := rfl
+
 /-- Membership characterization for `PaperLib.Matrix.strictlyUpperTriangular2ZMod2`. -/
 @[grind =] theorem mem_strictlyUpperTriangular2ZMod2_iff
     {M : _root_.Matrix (Fin 2) (Fin 2) (_root_.ZMod 2)} :
     M ∈ strictlyUpperTriangular2ZMod2 ↔ M 0 0 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 := Iff.rfl
+
 /-- `PaperLib.Matrix.strictlyUpperTriangular2ZMod2` is finite. -/
 theorem finite_strictlyUpperTriangular2ZMod2 : Finite strictlyUpperTriangular2ZMod2 :=
   inferInstance
@@ -943,6 +998,7 @@ theorem finite_strictlyUpperTriangular2ZMod2 : Finite strictlyUpperTriangular2ZM
   refine ⟨⟨0, ⟨_root_.Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : _root_.ZMod 2), ?_⟩, fun h ↦ ?_⟩⟩
   · rw [mem_strictlyUpperTriangular2ZMod2_iff]; refine ⟨?_, ?_, ?_⟩ <;> simp
   · have h01 := congrFun (congrFun (Subtype.ext_iff.mp h) 0) 1; simp at h01
+
 /-- Every product of two strictly upper-triangular $2 \times 2$ matrices over `ZMod 2` vanishes. -/
 @[expose] instance instIsZeroRingStrictlyUpperTriangular2ZMod2 :
     Ring.IsZeroRing strictlyUpperTriangular2ZMod2 where
@@ -951,6 +1007,7 @@ theorem finite_strictlyUpperTriangular2ZMod2 : Finite strictlyUpperTriangular2ZM
     fin_cases i <;> fin_cases j <;>
       simp [_root_.Matrix.mul_apply, Fin.sum_univ_two, M.2.1, M.2.2.1, M.2.2.2,
         N.2.1, N.2.2.1, N.2.2.2]
+
 /-- `PaperLib.Matrix.strictlyUpperTriangular2ZMod2` has cardinality `2` (isomorphic to `ZMod 2` via
 the `(0, 1)` entry). -/
 theorem card_strictlyUpperTriangular2ZMod2 :
@@ -963,6 +1020,7 @@ theorem card_strictlyUpperTriangular2ZMod2 :
         ext i j; fin_cases i <;> fin_cases j <;> simp [M.2.1, M.2.2.1, M.2.2.2]
       right_inv := fun b ↦ by simp }
   rw [Nat.card_congr heqv, Nat.card_zmod]
+
 /-- Being a finite zero ring, `PaperLib.Matrix.strictlyUpperTriangular2ZMod2` has product-zero
 probability `1`. -/
 theorem zeroProb_strictlyUpperTriangular2ZMod2 :
@@ -978,6 +1036,7 @@ theorem not_isMulCommutative_fin_two_zmod_two :
   have hcomm : e01 * e10 = e10 * e01 := mul_comm' e01 e10
   have h00 : (e01 * e10) 0 0 = (e10 * e01) 0 0 := congrFun (congrFun hcomm 0) 0
   simp [e01, e10] at h00
+
 /-- `Matrix (Fin 2) (Fin 2) (ZMod 2)` is not a zero ring since `1 * 1 = 1 ≠ 0`. -/
 theorem not_isZeroRing_fin_two_zmod_two :
     ¬ Ring.IsZeroRing (_root_.Matrix (Fin 2) (Fin 2) (_root_.ZMod 2)) := by
@@ -986,6 +1045,7 @@ theorem not_isZeroRing_fin_two_zmod_two :
     Ring.IsZeroRing.mul_eq_zero 1 1
   rw [mul_one] at h11
   have h00 := congrFun (congrFun h11 0) 0; simp at h00
+
 /-- The product-zero probability of `Matrix (Fin 2) (Fin 2) (ZMod 2)` lies strictly between `0`
 and `1`. -/
 theorem zeroProb_fin_two_zmod_two_mem_Ioo :
@@ -994,6 +1054,7 @@ theorem zeroProb_fin_two_zmod_two_mem_Ioo :
   ⟨Ring.zeroProb_pos,
     lt_of_le_of_ne Ring.zeroProb_le_one
       (mt Ring.zeroProb_eq_one_iff.mp not_isZeroRing_fin_two_zmod_two)⟩
+
 /-- The commuting probability of `Matrix (Fin 2) (Fin 2) (ZMod 2)` lies strictly between `0` and
 `1`. -/
 theorem commProb_fin_two_zmod_two_mem_Ioo :

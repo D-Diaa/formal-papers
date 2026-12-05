@@ -81,39 +81,55 @@ section Zero
 variable [∀ i, Zero (E i)]
 /-- Wrap `x : Π₀ i : ι, E i` in `LCVSDirectSum ι E`. -/
 def ofDFinsupp (x : Π₀ i : ι, E i) : LCVSDirectSum ι E := ⟨x⟩
+
 theorem ofDFinsupp_def (x : Π₀ i : ι, E i) : ofDFinsupp x = ⟨x⟩ := rfl
+
 @[simp, grind =] theorem toDFinsupp_ofDFinsupp (x : Π₀ i : ι, E i) :
     (ofDFinsupp x).toDFinsupp = x := rfl
+
 @[simp, grind =] theorem ofDFinsupp_toDFinsupp (x : LCVSDirectSum ι E) :
     ofDFinsupp x.toDFinsupp = x := rfl
+
 theorem toDFinsupp_injective :
     Function.Injective (toDFinsupp : LCVSDirectSum ι E → (Π₀ i : ι, E i)) :=
   fun ⟨_⟩ ⟨_⟩ h ↦ congrArg mk h
+
 /-- Coordinate evaluation `x i : E i` on `LCVSDirectSum ι E`. -/
 instance instCoeFun : CoeFun (LCVSDirectSum ι E) (fun _ ↦ Π i : ι, E i) :=
   ⟨fun x ↦ ⇑x.toDFinsupp⟩
+
 @[simp, grind =] theorem ofDFinsupp_apply (x : Π₀ i : ι, E i) (i : ι) : ofDFinsupp x i = x i := rfl
+
 @[simp, grind =] theorem mk_apply (x : Π₀ i : ι, E i) (i : ι) :
     (⟨x⟩ : LCVSDirectSum ι E) i = x i := rfl
+
 /-- Pointwise extensionality for `LCVSDirectSum ι E`. -/
 theorem ext_iff_forall {x y : LCVSDirectSum ι E} : x = y ↔ ∀ i, x i = y i :=
   LCVSDirectSum.ext_iff.trans DFinsupp.ext_iff
+
 /-- The finite support `{i | x i ≠ 0}` of `x : LCVSDirectSum ι E`. -/
 def support [DecidableEq ι] [∀ i (y : E i), Decidable (y ≠ 0)]
     (x : LCVSDirectSum ι E) : Finset ι := x.toDFinsupp.support
+
 theorem support_def [DecidableEq ι] [∀ i (y : E i), Decidable (y ≠ 0)]
     (x : LCVSDirectSum ι E) : x.support = x.toDFinsupp.support := rfl
+
 @[simp, grind =] theorem mem_support_iff [DecidableEq ι] [∀ i (y : E i), Decidable (y ≠ 0)]
     {x : LCVSDirectSum ι E} {i : ι} : i ∈ x.support ↔ x i ≠ 0 :=
   DFinsupp.mem_support_toFun x.toDFinsupp i
+
 /-- Every element of `LCVSDirectSum ι E` has finite coordinate support. -/
 theorem finite_setOf_apply_ne_zero (x : LCVSDirectSum ι E) : {i : ι | x i ≠ 0}.Finite := by
   classical
   exact x.support.finite_toSet.subset fun _ hi ↦ Finset.mem_coe.mpr (mem_support_iff.mpr hi)
+
 /-- Zero element of `LCVSDirectSum ι E`. -/
 instance instZero : Zero (LCVSDirectSum ι E) := ⟨⟨0⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_zero : (0 : LCVSDirectSum ι E).toDFinsupp = 0 := rfl
+
 @[simp, grind =] theorem zero_apply (i : ι) : (0 : LCVSDirectSum ι E) i = 0 := rfl
+
 /-- `0` is the default inhabitant of `LCVSDirectSum ι E`. -/
 instance instInhabited : Inhabited (LCVSDirectSum ι E) := ⟨0⟩
 end Zero
@@ -122,8 +138,10 @@ section AddZeroClass
 variable [∀ i, AddZeroClass (E i)]
 /-- Pointwise addition on `LCVSDirectSum ι E`. -/
 instance instAdd : Add (LCVSDirectSum ι E) := ⟨fun x y ↦ ⟨x.toDFinsupp + y.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_add (x y : LCVSDirectSum ι E) :
     (x + y).toDFinsupp = x.toDFinsupp + y.toDFinsupp := rfl
+
 @[simp, grind =] theorem add_apply (x y : LCVSDirectSum ι E) (i : ι) :
     (x + y) i = x i + y i := rfl
 end AddZeroClass
@@ -133,10 +151,13 @@ variable {R R₁ R₂ : Type*} [∀ i, Zero (E i)]
 /-- Coordinatewise scalar multiplication on `LCVSDirectSum ι E`. -/
 instance instSMul [∀ i, SMulZeroClass R (E i)] : SMul R (LCVSDirectSum ι E) :=
   ⟨fun r x ↦ ⟨r • x.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_smul [∀ i, SMulZeroClass R (E i)] (r : R)
     (x : LCVSDirectSum ι E) : (r • x).toDFinsupp = r • x.toDFinsupp := rfl
+
 @[simp, grind =] theorem smul_apply [∀ i, SMulZeroClass R (E i)] (r : R)
     (x : LCVSDirectSum ι E) (i : ι) : (r • x) i = r • x i := rfl
+
 /-- Scalar tower instance on `LCVSDirectSum ι E`. -/
 instance instIsScalarTower [SMul R₁ R₂] [∀ i, SMulZeroClass R₁ (E i)]
     [∀ i, SMulZeroClass R₂ (E i)] [∀ i, IsScalarTower R₁ R₂ (E i)] :
@@ -150,12 +171,14 @@ variable {R : Type*} [∀ i, AddCommMonoid (E i)]
 instance instAddCommMonoid : AddCommMonoid (LCVSDirectSum ι E) :=
   fast_instance% toDFinsupp_injective.addCommMonoid toDFinsupp toDFinsupp_zero toDFinsupp_add
     (fun _ _ ↦ rfl)
+
 @[simp, grind =] theorem sum_apply {α : Type*} (s : Finset α)
     (f : α → LCVSDirectSum ι E) (i : ι) : (∑ a ∈ s, f a) i = ∑ a ∈ s, f a i := by
   classical
   induction s using Finset.induction with
   | empty => rfl
   | insert a s ha ih => rw [Finset.sum_insert ha, add_apply, ih, Finset.sum_insert ha]
+
 /-- Module structure on `LCVSDirectSum ι E` over any semiring `R`. -/
 instance instModule [Semiring R] [∀ i, Module R (E i)] : Module R (LCVSDirectSum ι E) :=
   fast_instance% toDFinsupp_injective.module R
@@ -167,8 +190,10 @@ def toDFinsuppEquiv [Semiring R] [∀ i, Module R (E i)] :
     LCVSDirectSum ι E ≃ₗ[R] (Π₀ i : ι, E i) where
   toFun := toDFinsupp; invFun := ofDFinsupp
   left_inv _ := rfl; right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem toDFinsuppEquiv_apply [Semiring R] [∀ i, Module R (E i)]
     (x : LCVSDirectSum ι E) : toDFinsuppEquiv R x = x.toDFinsupp := rfl
+
 @[simp, grind =] theorem toDFinsuppEquiv_symm_apply [Semiring R] [∀ i, Module R (E i)]
     (x : Π₀ i : ι, E i) : (toDFinsuppEquiv (ι := ι) (E := E) R).symm x = ofDFinsupp x := rfl
 
@@ -177,6 +202,7 @@ variable (R) in
 def projLinear [Semiring R] [∀ i, Module R (E i)] (i : ι) :
     LCVSDirectSum ι E →ₗ[R] E i :=
   (DFinsupp.lapply (R := R) (M := E) i).comp (toDFinsuppEquiv R).toLinearMap
+
 @[simp, grind =] theorem projLinear_apply [Semiring R] [∀ i, Module R (E i)] (i : ι)
     (x : LCVSDirectSum ι E) : projLinear R i x = x i := rfl
 
@@ -186,6 +212,7 @@ def iotaLinear [Semiring R] [∀ i, Module R (E i)] (i : ι) :
     E i →ₗ[R] LCVSDirectSum ι E :=
   let _ : DecidableEq ι := Classical.decEq ι
   (toDFinsuppEquiv R).symm.toLinearMap.comp (DFinsupp.lsingle (R := R) (M := E) i)
+
 theorem iotaLinear_def [Semiring R] [∀ i, Module R (E i)] [DecidableEq ι] (i : ι) :
     iotaLinear (E := E) R i =
       (toDFinsuppEquiv R).symm.toLinearMap.comp (DFinsupp.lsingle (R := R) (M := E) i) := by
@@ -197,19 +224,24 @@ theorem iotaLinear_def [Semiring R] [∀ i, Module R (E i)] [DecidableEq ι] (i 
   · subst hj; rw [@DFinsupp.single_eq_same ι E _ (Classical.decEq ι), DFinsupp.single_eq_same]
   · rw [@DFinsupp.single_eq_of_ne ι E _ (Classical.decEq ι) i j v (Ne.symm hj),
       DFinsupp.single_eq_of_ne (Ne.symm hj)]
+
 @[simp, grind =] theorem iotaLinear_apply_same [Semiring R] [∀ i, Module R (E i)] (i : ι)
     (v : E i) : iotaLinear (E := E) R i v i = v := by classical rw [iotaLinear_def]; simp
+
 theorem iotaLinear_apply_of_ne [Semiring R] [∀ i, Module R (E i)] {i j : ι} (v : E i)
     (hji : j ≠ i) : iotaLinear (E := E) R i v j = 0 := by
   classical
   rw [iotaLinear_def, LinearMap.comp_apply, LinearEquiv.coe_coe, toDFinsuppEquiv_symm_apply,
     ofDFinsupp_apply, DFinsupp.lsingle_apply]; exact DFinsupp.single_eq_of_ne hji
+
 @[simp] theorem projLinear_comp_iotaLinear_same [Semiring R] [∀ i, Module R (E i)] (i : ι) :
     (projLinear (E := E) R i).comp (iotaLinear (E := E) R i) = LinearMap.id := by
   ext v; exact iotaLinear_apply_same (R := R) i v
+
 theorem iotaLinear_injective [Semiring R] [∀ i, Module R (E i)] (i : ι) :
     Function.Injective (iotaLinear (E := E) R i) :=
   Function.LeftInverse.injective (g := projLinear (E := E) R i) (iotaLinear_apply_same (R := R) i)
+
 /-- `LCVSDirectSum ι E` is nontrivial whenever some summand `E i` is nontrivial. -/
 theorem nontrivial_of_nontrivial [Semiring R] [∀ i, Module R (E i)] (i : ι) [Nontrivial (E i)] :
     Nontrivial (LCVSDirectSum ι E) := (iotaLinear_injective (R := R) i).nontrivial
@@ -226,6 +258,7 @@ theorem sum_iotaLinear_of_subset [Semiring R] [∀ i, Module R (E i)] {s : Finse
   · rw [Finset.sum_eq_zero fun i hi ↦ iotaLinear_apply_of_ne (x i)
       fun h : j = i ↦ hj (h.symm ▸ hi)]
     by_contra hx; exact hj (hs j (Ne.symm hx))
+
 /-- Every `x : LCVSDirectSum ι E` equals the sum over `x.support` of `iotaLinear`. -/
 theorem sum_support_iotaLinear [Semiring R] [∀ i, Module R (E i)] [DecidableEq ι]
     [∀ i (y : E i), Decidable (y ≠ 0)] (x : LCVSDirectSum ι E) :
@@ -237,6 +270,7 @@ def liftLinear {F : Type*} [Semiring R] [∀ i, Module R (E i)] [AddCommMonoid F
     (f : ∀ i, E i →ₗ[R] F) : LCVSDirectSum ι E →ₗ[R] F :=
   let _ : DecidableEq ι := Classical.decEq ι
   (DirectSum.toModule R ι F f).comp (toDFinsuppEquiv R).toLinearMap
+
 @[simp, grind =] theorem liftLinear_iotaLinear {F : Type*} [Semiring R] [∀ i, Module R (E i)]
     [AddCommMonoid F] [Module R F] (f : ∀ i, E i →ₗ[R] F) (i : ι) (v : E i) :
     liftLinear f (iotaLinear (E := E) R i v) = f i v := by
@@ -244,6 +278,7 @@ def liftLinear {F : Type*} [Semiring R] [∀ i, Module R (E i)] [AddCommMonoid F
   change DirectSum.toModule R ι F f
     (toDFinsuppEquiv R ((toDFinsuppEquiv R).symm (DFinsupp.lsingle (R := R) (M := E) i v))) = f i v
   rw [LinearEquiv.apply_symm_apply]; exact DirectSum.toModule_lof R i v
+
 theorem liftLinear_eq_sum {F : Type*} [Semiring R] [∀ i, Module R (E i)] [AddCommMonoid F]
     [Module R F] (f : ∀ i, E i →ₗ[R] F) {s : Finset ι} {x : LCVSDirectSum ι E}
     (hs : ∀ i, x i ≠ 0 → i ∈ s) : liftLinear f x = ∑ i ∈ s, f i (x i) := by
@@ -255,15 +290,21 @@ section AddCommGroup
 variable [∀ i, AddCommGroup (E i)]
 /-- Pointwise negation on `LCVSDirectSum ι E`. -/
 instance instNeg : Neg (LCVSDirectSum ι E) := ⟨fun x ↦ ⟨-x.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_neg (x : LCVSDirectSum ι E) :
     (-x).toDFinsupp = -x.toDFinsupp := rfl
+
 @[simp, grind =] theorem neg_apply (x : LCVSDirectSum ι E) (i : ι) : (-x) i = -x i := rfl
+
 /-- Pointwise subtraction on `LCVSDirectSum ι E`. -/
 instance instSub : Sub (LCVSDirectSum ι E) := ⟨fun x y ↦ ⟨x.toDFinsupp - y.toDFinsupp⟩⟩
+
 @[simp, grind =] theorem toDFinsupp_sub (x y : LCVSDirectSum ι E) :
     (x - y).toDFinsupp = x.toDFinsupp - y.toDFinsupp := rfl
+
 @[simp, grind =] theorem sub_apply (x y : LCVSDirectSum ι E) (i : ι) :
     (x - y) i = x i - y i := rfl
+
 /-- Additive commutative group structure on `LCVSDirectSum ι E`. -/
 instance instAddCommGroup : AddCommGroup (LCVSDirectSum ι E) :=
   fast_instance% toDFinsupp_injective.addCommGroup toDFinsupp toDFinsupp_zero toDFinsupp_add
@@ -279,9 +320,11 @@ variable [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)] [∀ i, Topologic
 /-- The locally convex direct sum topology via `TauCeti.finalLocallyConvexTopology`. -/
 instance instTopologicalSpace : TopologicalSpace (LCVSDirectSum ι E) :=
   TauCeti.finalLocallyConvexTopology fun i ↦ iotaLinear (E := E) ℝ i
+
 theorem topologicalSpace_def :
     (instTopologicalSpace : TopologicalSpace (LCVSDirectSum ι E)) =
       TauCeti.finalLocallyConvexTopology fun i ↦ iotaLinear (E := E) ℝ i := rfl
+
 omit [∀ i, TopologicalSpace (E i)] in
 /-- Restricting `iotaLinear 𝕜 i` to `ℝ` agrees identically with `iotaLinear ℝ i`. -/
 theorem iotaLinear_restrictScalars_eq {𝕜 : Type*} [RCLike 𝕜] [∀ i, Module 𝕜 (E i)]
@@ -291,18 +334,22 @@ theorem iotaLinear_restrictScalars_eq {𝕜 : Type*} [RCLike 𝕜] [∀ i, Modul
   by_cases hj : j = i
   · subst hj; rw [iotaLinear_apply_same, iotaLinear_apply_same]
   · rw [iotaLinear_apply_of_ne v hj, iotaLinear_apply_of_ne v hj]
+
 /-- `LCVSDirectSum ι E` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (LCVSDirectSum ι E) :=
   inferInstanceAs <| @IsTopologicalAddGroup (LCVSDirectSum ι E)
     (TauCeti.finalLocallyConvexTopology fun i ↦ iotaLinear (E := E) ℝ i) _
+
 /-- Scalar multiplication by `ℝ` is jointly continuous on `LCVSDirectSum ι E`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (LCVSDirectSum ι E) :=
   inferInstanceAs <| @ContinuousSMul ℝ (LCVSDirectSum ι E) _ _
     (TauCeti.finalLocallyConvexTopology fun i ↦ iotaLinear (E := E) ℝ i)
+
 /-- `LCVSDirectSum ι E` is locally convex over `ℝ`. -/
 instance instLocallyConvexSpaceReal : LocallyConvexSpace ℝ (LCVSDirectSum ι E) :=
   inferInstanceAs <| @LocallyConvexSpace ℝ (LCVSDirectSum ι E) _ _ _ _
     (TauCeti.finalLocallyConvexTopology fun i ↦ iotaLinear (E := E) ℝ i)
+
 /-- Every canonical coordinate inclusion `iotaLinear ℝ i` is continuous. -/
 @[continuity, fun_prop] theorem continuous_iotaLinear_real (i : ι) :
     Continuous (iotaLinear (E := E) ℝ i) :=
@@ -315,6 +362,7 @@ variable {𝕜 : Type*} [RCLike 𝕜] [∀ i, AddCommGroup (E i)] [∀ i, Module
 /-- `LCVSDirectSum ι E` is locally convex over any `[RCLike 𝕜]`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace 𝕜 (LCVSDirectSum ι E) :=
   LocallyConvexSpace.of_real
+
 /-- Joint continuity of scalar multiplication by `𝕜` on `LCVSDirectSum ι E`. -/
 instance instContinuousSMul [∀ i, ContinuousSMul 𝕜 (E i)] :
     ContinuousSMul 𝕜 (LCVSDirectSum ι E) := by
@@ -335,11 +383,15 @@ def iotaCLM (i : ι) : E i →L[𝕜] LCVSDirectSum ι E where
     have heq : (iotaLinear (E := E) 𝕜 i : E i → LCVSDirectSum ι E) =
         iotaLinear (E := E) ℝ i := congrArg DFunLike.coe (iotaLinear_restrictScalars_eq (𝕜 := 𝕜) i)
     rw [heq]; exact continuous_iotaLinear_real i
+
 theorem iotaCLM_def (i : ι) : (iotaCLM (E := E) 𝕜 i).toLinearMap = iotaLinear (E := E) 𝕜 i := rfl
+
 @[simp, grind =] theorem iotaCLM_apply_same (i : ι) (v : E i) : iotaCLM (E := E) 𝕜 i v i = v :=
   iotaLinear_apply_same (R := 𝕜) i v
+
 theorem iotaCLM_apply_of_ne {i j : ι} (v : E i) (hji : j ≠ i) :
     iotaCLM (E := E) 𝕜 i v j = 0 := iotaLinear_apply_of_ne (R := 𝕜) v hji
+
 theorem iotaCLM_injective (i : ι) : Function.Injective (iotaCLM (E := E) 𝕜 i) :=
   iotaLinear_injective (R := 𝕜) i
 
@@ -366,18 +418,22 @@ def liftCLM {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F] [IsScala
     have hcomp : (liftLinear fun j ↦ (f j).toLinearMap) ∘ iotaCLM (E := E) 𝕜 i = f i := by
       ext v; exact liftLinear_iotaLinear (fun j ↦ (f j).toLinearMap) i v
     rw [hcomp]; exact (f i).continuous
+
 theorem liftCLM_def {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F] [IsScalarTower ℝ 𝕜 F]
     [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul ℝ F] [LocallyConvexSpace ℝ F]
     (f : ∀ i, E i →L[𝕜] F) : (liftCLM f).toLinearMap = liftLinear fun i ↦ (f i).toLinearMap := rfl
+
 @[simp, grind =] theorem liftCLM_iotaCLM {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F]
     [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     [LocallyConvexSpace ℝ F] (f : ∀ i, E i →L[𝕜] F) (i : ι) (v : E i) :
     liftCLM f (iotaCLM (E := E) 𝕜 i v) = f i v :=
   liftLinear_iotaLinear (fun j ↦ (f j).toLinearMap) i v
+
 @[simp] theorem liftCLM_comp_iotaCLM {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F]
     [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     [LocallyConvexSpace ℝ F] (f : ∀ i, E i →L[𝕜] F) (i : ι) :
     (liftCLM f).comp (iotaCLM (E := E) 𝕜 i) = f i := by ext v; exact liftCLM_iotaCLM f i v
+
 theorem liftCLM_eq_sum {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F]
     [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     [LocallyConvexSpace ℝ F] (f : ∀ i, E i →L[𝕜] F) {s : Finset ι}
@@ -391,6 +447,7 @@ theorem ext_iotaCLM {F : Type*} [AddCommGroup F] [Module 𝕜 F] [TopologicalSpa
   classical
   ext x; rw [← sum_support_iotaLinear (R := 𝕜) x, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ DFunLike.congr_fun (h i) (x i)
+
 theorem liftCLM_unique {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F]
     [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
     [LocallyConvexSpace ℝ F] (f : ∀ i, E i →L[𝕜] F) (T : LCVSDirectSum ι E →L[𝕜] F)
@@ -408,10 +465,12 @@ def liftCLMEquiv (F : Type*) [AddCommGroup F] [Module 𝕜 F] [Module ℝ F] [Is
     right_inv := fun T ↦ (liftCLM_unique _ T fun _ ↦ rfl).symm
     map_add' := fun _ _ ↦ ext_iotaCLM fun _ ↦ by ext; simp
     map_smul' := fun _ _ ↦ ext_iotaCLM fun _ ↦ by ext; simp }
+
 @[simp, grind =] theorem liftCLMEquiv_apply {F : Type*} [AddCommGroup F] [Module 𝕜 F] [Module ℝ F]
     [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F] [ContinuousSMul 𝕜 F]
     [LocallyConvexSpace ℝ F] (f : ∀ i, E i →L[𝕜] F) : liftCLMEquiv (E := E) 𝕜 F f =
       (let _ : ContinuousSMul ℝ F := IsScalarTower.continuousSMul 𝕜; liftCLM f) := rfl
+
 @[simp, grind =] theorem liftCLMEquiv_symm_apply {F : Type*} [AddCommGroup F] [Module 𝕜 F]
     [Module ℝ F] [IsScalarTower ℝ 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F]
     [ContinuousSMul 𝕜 F] [LocallyConvexSpace ℝ F] (T : LCVSDirectSum ι E →L[𝕜] F)
@@ -430,16 +489,20 @@ def projCLM (i : ι) [IsTopologicalAddGroup (E i)] [ContinuousSMul ℝ (E i)]
     · have hzero : (projLinear (E := E) 𝕜 i ∘ iotaCLM (E := E) 𝕜 j) = fun _ ↦ 0 :=
         funext fun v ↦ iotaCLM_apply_of_ne (𝕜 := 𝕜) v hij
       rw [hzero]; exact continuous_const
+
 theorem projCLM_def (i : ι) [IsTopologicalAddGroup (E i)] [ContinuousSMul ℝ (E i)]
     [LocallyConvexSpace ℝ (E i)] : (projCLM (E := E) 𝕜 i).toLinearMap = projLinear (E := E) 𝕜 i :=
   rfl
+
 @[simp, grind =] theorem projCLM_apply (i : ι) [IsTopologicalAddGroup (E i)]
     [ContinuousSMul ℝ (E i)] [LocallyConvexSpace ℝ (E i)] (x : LCVSDirectSum ι E) :
     projCLM (E := E) 𝕜 i x = x i := rfl
+
 @[simp] theorem projCLM_comp_iotaCLM_same (i : ι) [IsTopologicalAddGroup (E i)]
     [ContinuousSMul ℝ (E i)] [LocallyConvexSpace ℝ (E i)] :
     (projCLM (E := E) 𝕜 i).comp (iotaCLM (E := E) 𝕜 i) = ContinuousLinearMap.id 𝕜 (E i) := by
   ext v; simp
+
 theorem projCLM_comp_iotaCLM_of_ne {i j : ι} [IsTopologicalAddGroup (E i)]
     [ContinuousSMul ℝ (E i)] [LocallyConvexSpace ℝ (E i)] (hij : i ≠ j) :
     (projCLM (E := E) 𝕜 i).comp (iotaCLM (E := E) 𝕜 j) = 0 := by
@@ -450,6 +513,7 @@ def toPiCLM [∀ i, IsTopologicalAddGroup (E i)] [∀ i, ContinuousSMul ℝ (E i
     [∀ i, LocallyConvexSpace ℝ (E i)] : LCVSDirectSum ι E →L[𝕜] (Π i, E i) where
   toFun x i := x i; map_add' _ _ := rfl; map_smul' _ _ := rfl
   cont := continuous_pi fun i ↦ (projCLM (E := E) 𝕜 i).continuous
+
 @[simp, grind =] theorem toPiCLM_apply [∀ i, IsTopologicalAddGroup (E i)]
     [∀ i, ContinuousSMul ℝ (E i)] [∀ i, LocallyConvexSpace ℝ (E i)]
     (x : LCVSDirectSum ι E) (i : ι) : toPiCLM (𝕜 := 𝕜) x i = x i := rfl
@@ -731,16 +795,22 @@ def ofLECLM (hpq : p ≤ q) : lp E p →L[𝕜] lp E q :=
   (lp.linearMapOfLE 𝕜 E hpq).mkContinuous 1 fun x ↦ by
     rw [one_mul]; exact lp.norm_le_norm_of_exponent_le (zero_lt_one.trans_le Fact.out).ne' hpq
       fun _ ↦ rfl
+
 theorem ofLECLM_def (hpq : p ≤ q) :
     (ofLECLM 𝕜 E hpq).toLinearMap = lp.linearMapOfLE 𝕜 E hpq := rfl
+
 @[simp, grind =] theorem coeFn_ofLECLM (hpq : p ≤ q) (x : lp E p) :
     ⇑(ofLECLM 𝕜 E hpq x) = ⇑x := rfl
+
 @[simp, grind =] theorem ofLECLM_apply (hpq : p ≤ q) (x : lp E p) (i : ι) :
     ofLECLM 𝕜 E hpq x i = x i := rfl
+
 @[simp] theorem ofLECLM_single [DecidableEq ι] (hpq : p ≤ q) (i : ι) (v : E i) :
     ofLECLM 𝕜 E hpq (lp.single p i v) = lp.single q i v := by ext; rfl
+
 theorem norm_ofLECLM_le (hpq : p ≤ q) : ‖ofLECLM 𝕜 E hpq‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 theorem ofLECLM_injective (hpq : p ≤ q) : Function.Injective (ofLECLM 𝕜 E hpq) :=
   fun _ _ h ↦ lp.ext <| funext fun i ↦ congrArg (fun z : lp E q ↦ z i) h
 end Inclusion
@@ -751,6 +821,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 theorem memLp_one_count (x : lp (fun _ : ℕ ↦ 𝕜) 1) :
     MemLp (fun n : ℕ ↦ x n) 1 (Measure.count : Measure ℕ) :=
   memLp_one_iff_integrable.mpr (integrable_count_iff.mpr (lp.hasSum_norm_one x).summable)
+
 /-- Every `f : Lp 𝕜 1 Measure.count` has coordinate sequence in `ℓ¹(ℕ, 𝕜)`. -/
 theorem memℓp_one_of_lp_count (f : Lp 𝕜 1 (Measure.count : Measure ℕ)) :
     Memℓp (fun n : ℕ ↦ f n) 1 :=
@@ -782,9 +853,11 @@ def lpOneCountEquiv : lp (fun _ : ℕ ↦ 𝕜) 1 ≃ₗᵢ[𝕜] Lp 𝕜 1 (Mea
     change ‖(memLp_one_count x).toLp (fun n ↦ x n)‖ = ‖x‖
     rw [Lp.norm_toLp, eLpNorm_one_eq_lintegral_eNorm (memLp_one_count x).aestronglyMeasurable,
       lintegral_count, (lp.hasSum_enorm_one x).tsum_eq, toReal_eNorm]
+
 @[simp, grind =] theorem lpOneCountEquiv_apply_apply (x : lp (fun _ : ℕ ↦ 𝕜) 1) (n : ℕ) :
     (lpOneCountEquiv 𝕜 x : ℕ → 𝕜) n = x n :=
   Measure.ae_count_iff.mp (memLp_one_count x).coeFn_toLp n
+
 @[simp, grind =] theorem lpOneCountEquiv_symm_apply (f : Lp 𝕜 1 (Measure.count : Measure ℕ))
     (n : ℕ) : ((lpOneCountEquiv 𝕜).symm f : ℕ → 𝕜) n = (f : ℕ → 𝕜) n := rfl
 

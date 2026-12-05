@@ -87,8 +87,11 @@ namespace CircleHardy
 /-! ### Private circle and polynomial helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private lemma toC_pow_eq_fourier (k : ℕ) (t : UnitAddCircle) :
     (AddCircle.toCircle t : ℂ) ^ k = fourier (T := 1) (k : ℤ) t := by
   rw [fourier_apply, natCast_zsmul, AddCircle.toCircle_nsmul, Circle.coe_pow]

@@ -126,39 +126,52 @@ theorem mem_pPowerSubgroup_iff {K : Type u} [Field K] {p : ℕ} {u : Kˣ} :
 
 private abbrev inSubgroup {K : Type u} [Field K] (T : Subgroup Kˣ) (x : K) : Prop :=
   ∃ u : Kˣ, (u : K) = x ∧ u ∈ T
+
 private theorem not_inSubgroup_iff {K : Type u} [Field K] {T : Subgroup Kˣ} {x : K} :
     ¬ inSubgroup T x ↔ ∀ u : Kˣ, (u : K) = x → u ∉ T := by simp [inSubgroup]
+
 private theorem inSubgroup_ne_zero {K : Type u} [Field K] {T : Subgroup Kˣ} {x : K}
     (h : inSubgroup T x) : x ≠ 0 := by obtain ⟨u, rfl, _⟩ := h; exact u.ne_zero
+
 private theorem inSubgroup_one {K : Type u} [Field K] (T : Subgroup Kˣ) : inSubgroup T 1 :=
   ⟨1, rfl, T.one_mem⟩
+
 private theorem inSubgroup_mul {K : Type u} [Field K] {T : Subgroup Kˣ} {x y : K}
     (hx : inSubgroup T x) (hy : inSubgroup T y) : inSubgroup T (x * y) := by
   obtain ⟨u, rfl, hu⟩ := hx; obtain ⟨v, rfl, hv⟩ := hy
   exact ⟨u * v, Units.val_mul u v, T.mul_mem hu hv⟩
+
 private theorem inSubgroup_inv {K : Type u} [Field K] {T : Subgroup Kˣ} {x : K}
     (hx : inSubgroup T x) : inSubgroup T x⁻¹ := by
   obtain ⟨u, rfl, hu⟩ := hx; exact ⟨u⁻¹, Units.val_inv_eq_inv_val u, T.inv_mem hu⟩
+
 private theorem inSubgroup_neg {K : Type u} [Field K] {T : Subgroup Kˣ}
     (hneg1 : (-1 : Kˣ) ∈ T) {x : K} (hx : inSubgroup T x) : inSubgroup T (-x) := by
   simpa using inSubgroup_mul ⟨-1, rfl, hneg1⟩ hx
+
 private theorem not_inSubgroup_mul_left {K : Type u} [Field K] {T : Subgroup Kˣ} {t x : K}
     (ht : inSubgroup T t) (hx : ¬ inSubgroup T x) : ¬ inSubgroup T (t * x) := fun htx ↦
   hx (by have h1 := inSubgroup_mul (inSubgroup_inv ht) htx
          rwa [inv_mul_cancel_left₀ (inSubgroup_ne_zero ht)] at h1)
+
 private theorem not_inSubgroup_mul_right {K : Type u} [Field K] {T : Subgroup Kˣ} {x t : K}
     (hx : ¬ inSubgroup T x) (ht : inSubgroup T t) : ¬ inSubgroup T (x * t) := by
   rw [mul_comm]; exact not_inSubgroup_mul_left ht hx
+
 private theorem not_inSubgroup_inv {K : Type u} [Field K] {T : Subgroup Kˣ} {x : K}
     (hx : ¬ inSubgroup T x) : ¬ inSubgroup T x⁻¹ := fun hinv ↦
   hx (by simpa using inSubgroup_inv hinv)
+
 private theorem not_inSubgroup_neg {K : Type u} [Field K] {T : Subgroup Kˣ}
     (hneg1 : (-1 : Kˣ) ∈ T) {x : K} (hx : ¬ inSubgroup T x) : ¬ inSubgroup T (-x) := fun hn ↦
   hx (by simpa using inSubgroup_neg hneg1 hn)
+
 private theorem zero_mem_rigidO₁ {K : Type u} [Field K] (T : Subgroup Kˣ) : (0 : K) ∈ rigidO₁ T :=
   ⟨fun u hu _ ↦ u.ne_zero hu, 1, by simp, T.one_mem⟩
+
 private theorem one_mem_rigidO₂ {K : Type u} [Field K] (T : Subgroup Kˣ) : (1 : K) ∈ rigidO₂ T :=
   ⟨inSubgroup_one T, fun y hy ↦ by simpa using hy⟩
+
 private theorem rigidO₂_mul_mem {K : Type u} [Field K] {T : Subgroup Kˣ} {x y : K}
     (hx : x ∈ rigidO₂ T) (hy : y ∈ rigidO₂ T) : x * y ∈ rigidO₂ T :=
   ⟨inSubgroup_mul hx.1 hy.1, fun z hz ↦ by rw [mul_assoc]; exact hx.2 _ (hy.2 z hz)⟩

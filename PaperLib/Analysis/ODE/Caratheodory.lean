@@ -262,14 +262,19 @@ section Accessors
 variable {f : ℝ → E → E} {a b : ℝ} {k : ℝ → ℝ}
 
 theorem IsCaratheodoryLipschitzOn.le (hf : IsCaratheodoryLipschitzOn f a b k) : a ≤ b := hf.1
+
 theorem IsCaratheodoryLipschitzOn.integrableOn_bound (hf : IsCaratheodoryLipschitzOn f a b k) :
     IntegrableOn k (Icc a b) := hf.2.1
+
 theorem IsCaratheodoryLipschitzOn.ae_nonneg (hf : IsCaratheodoryLipschitzOn f a b k) :
     ∀ᵐ t ∂volume.restrict (Icc a b), 0 ≤ k t := hf.2.2.1
+
 theorem IsCaratheodoryLipschitzOn.aestronglyMeasurable (hf : IsCaratheodoryLipschitzOn f a b k)
     (x : E) : AEStronglyMeasurable (fun t ↦ f t x) (volume.restrict (Icc a b)) := hf.2.2.2.1 x
+
 theorem IsCaratheodoryLipschitzOn.integrableOn_zero (hf : IsCaratheodoryLipschitzOn f a b k) :
     IntegrableOn (fun t ↦ f t 0) (Icc a b) := hf.2.2.2.2.1
+
 theorem IsCaratheodoryLipschitzOn.ae_lipschitz (hf : IsCaratheodoryLipschitzOn f a b k) :
     ∀ᵐ t ∂volume.restrict (Icc a b), ∀ x y, ‖f t x - f t y‖ ≤ k t * ‖x - y‖ := hf.2.2.2.2.2
 

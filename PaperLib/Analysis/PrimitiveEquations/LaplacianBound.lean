@@ -7,17 +7,16 @@ import Mathlib.Analysis.Normed.Group.Tannery
 /-!
 # Cao–Titi Stage 4: Global `H²` and `L²(0, T; H³)` Bounds for Spectral PE Solutions
 
-This module completes the uniform-in-`T` Cao–Titi a priori regularity hierarchy for spectral local
-strong solutions `IsSpectralPELocalSol` of the 3D viscous periodic primitive equations:
+This module establishes Stage 4 of the uniform-in-`T` Cao–Titi a priori regularity hierarchy for
+spectral local strong solutions `IsSpectralPELocalSol` of the 3D viscous periodic primitive
+equations:
 
-1. **Stage 4 (`peLocalSol_h2_bound`)**: uniform-in-`T` bounds on `sup_{t ∈ [0, T]} ‖Δ v(t)‖₂²` and
-   `∫₀ᵀ ‖∇ Δ v‖₂²`, proved by extending `peStage4_conv_h1_of_supp` from finite-mode truncations to
-   all `H⁴` velocity profiles via dominated convergence and `gronwall_integral_with_dissipation`.
-2. **Stage 5 (`peLocalSol_h3_bound`)**: uniform-in-`T` bounds on `sup_{t ∈ [0, T]} ‖∇ Δ v(t)‖₂²`
-   and `∫₀ᵀ ‖Δ² v‖₂²` via the sharp derivative-weighted `H²` algebra estimate.
-3. **Global a priori bundle (`peLocalSol_global_aPriori`)**: uniform-in-`T` constants `M₃` and
-   `C_glob` controlling `sup ‖a‖_{H³}²`, `∫₀ᵀ ‖∇ a‖_{H³}²`, and the zero-mean `∫₀ᵀ ‖∂_t a‖_{H²}²`
-   forcing.
+- **Pointwise Stage 4 step (`peStage4_step`)**: extends `peStage4_conv_h1_of_supp` from finite-mode
+  truncations to all `H⁴` velocity profiles via dominated convergence and finite-box exhaustion
+  (`tendsto_modeBox_finset`).
+- **Stage 4 global bound (`peLocalSol_h2_bound`)**: uniform-in-`T` bounds on
+  `sup_{t ∈ [0, T]} ‖Δ v(t)‖₂²` and `∫₀ᵀ ‖∇ Δ v‖₂²`, derived from `peStage4_step` via
+  `gronwall_integral_with_dissipation`.
 -/
 
 @[expose] public section

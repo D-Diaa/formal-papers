@@ -50,8 +50,10 @@ abbrev EastSample (V : Type*) := (V → ℕ → ℝ) × (V → ℕ → Bool)
 
 /-- Law of a single i.i.d. unit-rate exponential inter-arrival stream on `ℕ → ℝ`. -/
 def eastClockStreamMeasure : Measure (ℕ → ℝ) := Measure.infinitePi fun _ : ℕ ↦ expMeasure 1
+
 theorem eastClockStreamMeasure_def :
     eastClockStreamMeasure = Measure.infinitePi fun _ : ℕ ↦ expMeasure 1 := rfl
+
 /-- `eastClockStreamMeasure` is a probability measure. -/
 instance instIsProbabilityMeasureEastClockStreamMeasure :
     IsProbabilityMeasure eastClockStreamMeasure := by
@@ -61,8 +63,10 @@ instance instIsProbabilityMeasureEastClockStreamMeasure :
 /-- Independent unit-rate exponential clock streams indexed by sites `V`. -/
 def eastClockMeasure (V : Type*) : Measure (V → ℕ → ℝ) :=
   Measure.infinitePi fun _ : V ↦ eastClockStreamMeasure
+
 theorem eastClockMeasure_def (V : Type*) :
     eastClockMeasure V = Measure.infinitePi fun _ : V ↦ eastClockStreamMeasure := rfl
+
 /-- `eastClockMeasure V` is a probability measure. -/
 instance instIsProbabilityMeasureEastClockMeasure (V : Type*) :
     IsProbabilityMeasure (eastClockMeasure V) := by rw [eastClockMeasure_def]; infer_instance
@@ -70,8 +74,10 @@ instance instIsProbabilityMeasureEastClockMeasure (V : Type*) :
 /-- Independent homogeneous Bernoulli(`p`) spin-proposal streams indexed by sites `V`. -/
 def eastMarkMeasure (V : Type*) (p : unitInterval) : Measure (V → ℕ → Bool) :=
   Measure.infinitePi fun _ : V ↦ bernoulliHomMeasure ℕ p
+
 theorem eastMarkMeasure_def (V : Type*) (p : unitInterval) :
     eastMarkMeasure V p = Measure.infinitePi fun _ : V ↦ bernoulliHomMeasure ℕ p := rfl
+
 /-- `eastMarkMeasure V p` is a probability measure. -/
 instance instIsProbabilityMeasureEastMarkMeasure (V : Type*) (p : unitInterval) :
     IsProbabilityMeasure (eastMarkMeasure V p) := by rw [eastMarkMeasure_def]; infer_instance
@@ -79,8 +85,10 @@ instance instIsProbabilityMeasureEastMarkMeasure (V : Type*) (p : unitInterval) 
 /-- Canonical product probability measure `(eastClockMeasure V).prod (eastMarkMeasure V p)`. -/
 def eastGraphicalMeasure (V : Type*) (p : unitInterval) : Measure (EastSample V) :=
   (eastClockMeasure V).prod (eastMarkMeasure V p)
+
 theorem eastGraphicalMeasure_def (V : Type*) (p : unitInterval) :
     eastGraphicalMeasure V p = (eastClockMeasure V).prod (eastMarkMeasure V p) := rfl
+
 /-- `eastGraphicalMeasure V p` is a probability measure. -/
 instance instIsProbabilityMeasureEastGraphicalMeasure (V : Type*) (p : unitInterval) :
     IsProbabilityMeasure (eastGraphicalMeasure V p) := by
@@ -89,12 +97,15 @@ instance instIsProbabilityMeasureEastGraphicalMeasure (V : Type*) (p : unitInter
 @[simp] theorem eastGraphicalMeasure_fst (V : Type*) (p : unitInterval) :
     (eastGraphicalMeasure V p).map Prod.fst = eastClockMeasure V :=
   measurePreserving_fst.map_eq
+
 @[simp] theorem eastGraphicalMeasure_snd (V : Type*) (p : unitInterval) :
     (eastGraphicalMeasure V p).map Prod.snd = eastMarkMeasure V p :=
   measurePreserving_snd.map_eq
+
 @[simp] theorem eastClockMeasure_map_eval {V : Type*} (x : V) :
     (eastClockMeasure V).map (fun c ↦ c x) = eastClockStreamMeasure :=
   Measure.infinitePi_map_eval _ x
+
 @[simp] theorem eastMarkMeasure_map_eval {V : Type*} (x : V) (p : unitInterval) :
     (eastMarkMeasure V p).map (fun m ↦ m x) = bernoulliHomMeasure ℕ p :=
   Measure.infinitePi_map_eval _ x
@@ -152,23 +163,29 @@ def eastSampleSplit {V : Type*} (S : Set V) :
 @[simp, grind =] theorem eastSampleSplit_apply {V : Type*} (S : Set V) (ω : EastSample V) :
     eastSampleSplit S ω = ((S.domRestrict ω.1, S.domRestrict ω.2),
       ((Sᶜ : Set V).domRestrict ω.1, (Sᶜ : Set V).domRestrict ω.2)) := rfl
+
 @[simp, grind =] theorem eastSampleSplit_symm_fst_of_mem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∈ S) :
     ((eastSampleSplit S).symm z).1 x = z.1.1 ⟨x, hx⟩ := dite_eq_left hx
+
 @[simp, grind =] theorem eastSampleSplit_symm_snd_of_mem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∈ S) :
     ((eastSampleSplit S).symm z).2 x = z.1.2 ⟨x, hx⟩ := dite_eq_left hx
+
 @[simp, grind =] theorem eastSampleSplit_symm_fst_of_notMem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∉ S) :
     ((eastSampleSplit S).symm z).1 x = z.2.1 ⟨x, hx⟩ := dite_eq_right hx
+
 @[simp, grind =] theorem eastSampleSplit_symm_snd_of_notMem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∉ S) :
     ((eastSampleSplit S).symm z).2 x = z.2.2 ⟨x, hx⟩ := dite_eq_right hx
+
 /-- Joint evaluation of `(eastSampleSplit S).symm z` at a site `x ∈ S`. -/
 theorem eastSampleSplit_symm_apply_of_mem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∈ S) :
     ((eastSampleSplit S).symm z).1 x = z.1.1 ⟨x, hx⟩ ∧
       ((eastSampleSplit S).symm z).2 x = z.1.2 ⟨x, hx⟩ := ⟨dite_eq_left hx, dite_eq_left hx⟩
+
 /-- Joint evaluation of `(eastSampleSplit S).symm z` at a site `x ∉ S`. -/
 theorem eastSampleSplit_symm_apply_of_notMem {V : Type*} (S : Set V)
     (z : EastSample ↥S × EastSample ↥(Sᶜ : Set V)) {x : V} (hx : x ∉ S) :
@@ -233,8 +250,10 @@ variable {V : Type*}
 
 /-- Nonnegative clamped `n`-th inter-arrival gap `Real.toNNReal (ω.1 x n)` at site `x`. -/
 def eastClockGap (ω : EastSample V) (x : V) (n : ℕ) : ℝ≥0 := Real.toNNReal (ω.1 x n)
+
 theorem eastClockGap_def (ω : EastSample V) (x : V) (n : ℕ) :
     eastClockGap ω x n = Real.toNNReal (ω.1 x n) := rfl
+
 /-- Measurability of `eastClockGap`. -/
 theorem measurable_eastClockGap (x : V) (n : ℕ) :
     Measurable (fun ω : EastSample V ↦ eastClockGap ω x n) :=
@@ -244,20 +263,26 @@ theorem measurable_eastClockGap (x : V) (n : ℕ) :
 /-- The `(n + 1)`-st clock arrival time `∑ k ∈ range (n + 1), max (ω.1 x k) 0` at site `x`. -/
 def eastClockTime (ω : EastSample V) (x : V) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), max (ω.1 x k) 0
+
 theorem eastClockTime_def (ω : EastSample V) (x : V) (n : ℕ) :
     eastClockTime ω x n = ∑ k ∈ Finset.range (n + 1), max (ω.1 x k) 0 := rfl
+
 /-- Every clock arrival time is nonnegative. -/
 theorem eastClockTime_nonneg (ω : EastSample V) (x : V) (n : ℕ) : 0 ≤ eastClockTime ω x n :=
   Finset.sum_nonneg fun _ _ ↦ le_max_right _ 0
+
 @[simp, grind =] theorem eastClockTime_zero (ω : EastSample V) (x : V) :
     eastClockTime ω x 0 = max (ω.1 x 0) 0 := by simp [eastClockTime_def]
+
 @[simp, grind =] theorem eastClockTime_succ (ω : EastSample V) (x : V) (n : ℕ) :
     eastClockTime ω x (n + 1) = eastClockTime ω x n + max (ω.1 x (n + 1)) 0 := by
   simp [eastClockTime_def, Finset.sum_range_succ]
+
 /-- Clock arrival times at a fixed site are monotone in the ring index. -/
 theorem monotone_eastClockTime (ω : EastSample V) (x : V) : Monotone (eastClockTime ω x) :=
   monotone_nat_of_le_succ fun n ↦ by
     rw [eastClockTime_succ]; exact le_add_of_nonneg_right (le_max_right _ 0)
+
 /-- Measurability of `eastClockTime`. -/
 theorem measurable_eastClockTime (x : V) (n : ℕ) :
     Measurable (fun ω : EastSample V ↦ eastClockTime ω x n) :=
@@ -266,12 +291,15 @@ theorem measurable_eastClockTime (x : V) (n : ℕ) :
 
 /-- The proposed Boolean spin `ω.2 x n` attached to the `(n + 1)`-st clock ring at site `x`. -/
 def eastProposedSpin (ω : EastSample V) (x : V) (n : ℕ) : Bool := ω.2 x n
+
 theorem eastProposedSpin_def (ω : EastSample V) (x : V) (n : ℕ) :
     eastProposedSpin ω x n = ω.2 x n := rfl
+
 /-- Measurability of `eastProposedSpin`. -/
 theorem measurable_eastProposedSpin (x : V) (n : ℕ) :
     Measurable (fun ω : EastSample V ↦ eastProposedSpin ω x n) :=
   (measurable_pi_apply n).comp ((measurable_pi_apply x).comp measurable_snd)
+
 /-- Each proposed spin has marginal law `bernoulliMeasure true false p`. -/
 @[simp] theorem map_eastProposedSpin_eq_bernoulliMeasure (V : Type*) (p : unitInterval) (x : V)
     (n : ℕ) : (eastGraphicalMeasure V p).map (fun ω ↦ eastProposedSpin ω x n) =
@@ -283,24 +311,30 @@ theorem measurable_eastProposedSpin (x : V) (n : ℕ) :
     eastMarkMeasure_map_eval, bernoulliHomMeasure_def, map_eval_bernoulliProdMeasure]
 
 private def streamGap (k : ℕ) (w : ℕ → ℝ) : ℝ≥0 := Real.toNNReal (w k)
+
 private theorem measurable_streamGap (k : ℕ) : Measurable (streamGap k) :=
   measurable_real_toNNReal.comp (measurable_pi_apply k)
+
 private theorem coe_arrival_streamGap (n : ℕ) (w : ℕ → ℝ) :
     (arrival streamGap (n + 1) w : ℝ) = ∑ k ∈ Finset.range (n + 1), max (w k) 0 := by
   simp only [arrival_def, NNReal.coe_sum, streamGap]
   exact Finset.sum_congr rfl fun k _ ↦ Real.coe_toNNReal' (w k)
+
 private theorem hasLaw_eval_eastClockStreamMeasure (k : ℕ) :
     HasLaw (fun w : ℕ → ℝ ↦ w k) (expMeasure 1) eastClockStreamMeasure := by
   let _ : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   exact ⟨(measurable_pi_apply k).aemeasurable, Measure.infinitePi_map_eval _ k⟩
+
 private theorem iIndepFun_streamGap : iIndepFun streamGap eastClockStreamMeasure := by
   let _ : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   exact iIndepFun_infinitePi (X := fun _ x ↦ Real.toNNReal x) (fun _ ↦ measurable_real_toNNReal)
+
 private theorem hasLaw_streamGap (k : ℕ) :
     HasLaw (fun w : ℕ → ℝ ↦ (streamGap k w : ℝ)) (expMeasure (1 : ℝ≥0)) eastClockStreamMeasure :=
   (hasLaw_eval_eastClockStreamMeasure k).congr <|
     (ae_pos_of_hasLaw_expMeasure (hasLaw_eval_eastClockStreamMeasure k)).mono fun w hw ↦
       Real.coe_toNNReal (w k) hw.le
+
 private theorem eastClockStreamMeasure_arrival_eq_zero (n : ℕ) (c : ℝ) :
     eastClockStreamMeasure {w : ℕ → ℝ | ∑ k ∈ Finset.range (n + 1), max (w k) 0 = c} = 0 := by
   have hm : Measurable (fun w : ℕ → ℝ ↦ ∑ k ∈ Finset.range (n + 1), max (w k) 0) :=
@@ -311,6 +345,7 @@ private theorem eastClockStreamMeasure_arrival_eq_zero (n : ℕ) (c : ℝ) :
       (fun w ↦ ∑ k ∈ Finset.range (n + 1), max (w k) 0) ⁻¹' {c} from rfl,
     ← Measure.map_apply hm (measurableSet_singleton c), hlaw.map_eq]
   exact measure_singleton c
+
 private theorem measurePreserving_clock_eval (p : unitInterval) (x : V) :
     MeasurePreserving (fun ω : EastSample V ↦ ω.1 x)
       (eastGraphicalMeasure V p) eastClockStreamMeasure :=
@@ -424,29 +459,36 @@ times at every site, and pairwise distinct clock ring times across all `(x, n)`.
 def IsGoodClockConfig (ω : EastSample V) : Prop :=
   (∀ x n, 0 < ω.1 x n) ∧ (∀ x t, ∃ n, t < eastClockTime ω x n) ∧
   (∀ x y m n, (x ≠ y ∨ m ≠ n) → eastClockTime ω x m ≠ eastClockTime ω y n)
+
 theorem isGoodClockConfig_def (ω : EastSample V) :
     IsGoodClockConfig ω =
       ((∀ x n, 0 < ω.1 x n) ∧ (∀ x t, ∃ n, t < eastClockTime ω x n) ∧
        (∀ x y m n, (x ≠ y ∨ m ≠ n) → eastClockTime ω x m ≠ eastClockTime ω y n)) := rfl
+
 /-- Every raw inter-arrival gap in a good clock configuration is strictly positive. -/
 theorem IsGoodClockConfig.pos {ω : EastSample V} (h : IsGoodClockConfig ω) (x : V) (n : ℕ) :
     0 < ω.1 x n := h.1 x n
+
 /-- Arrival times at each site are strictly increasing in a good clock configuration. -/
 theorem IsGoodClockConfig.strictMono {ω : EastSample V} (h : IsGoodClockConfig ω) (x : V) :
     StrictMono (eastClockTime ω x) := strictMono_nat_of_lt_succ fun n ↦ by
   rw [eastClockTime_succ]; linarith [h.1 x (n + 1), le_max_left (ω.1 x (n + 1)) 0]
+
 /-- Every clock arrival time is strictly positive in a good clock configuration. -/
 theorem IsGoodClockConfig.clockTime_pos {ω : EastSample V} (h : IsGoodClockConfig ω)
     (x : V) (n : ℕ) : 0 < eastClockTime ω x n :=
   lt_of_lt_of_le (by rw [eastClockTime_zero]; exact lt_of_lt_of_le (h.1 x 0) (le_max_left _ _))
     (monotone_eastClockTime ω x (Nat.zero_le n))
+
 /-- Arrival times at each site are unbounded above in a good clock configuration. -/
 theorem IsGoodClockConfig.unbounded {ω : EastSample V} (h : IsGoodClockConfig ω) (x : V) (t : ℝ) :
     ∃ n : ℕ, t < eastClockTime ω x n := h.2.1 x t
+
 /-- Distinct clock rings occur at distinct times in a good clock configuration. -/
 theorem IsGoodClockConfig.distinct {ω : EastSample V} (h : IsGoodClockConfig ω)
     {x y : V} {m n : ℕ} (hne : x ≠ y ∨ m ≠ n) : eastClockTime ω x m ≠ eastClockTime ω y n :=
   h.2.2 x y m n hne
+
 /-- On a countable site type `V`, `IsGoodClockConfig ω` holds almost surely. -/
 theorem ae_isGoodClockConfig [Countable V] (p : unitInterval) :
     ∀ᵐ ω ∂eastGraphicalMeasure V p, IsGoodClockConfig ω :=
@@ -466,18 +508,22 @@ def HasEastClockChain (ω : EastSample (Fin d → ℤ)) : (Fin d → ℤ) → �
   | _, _, 0 => True
   | x, t, k + 1 => ∃ n : ℕ, 0 < eastClockTime ω x n ∧ eastClockTime ω x n ≤ t ∧
       ∃ y ∈ eastPredecessors x, HasEastClockChain ω y (eastClockTime ω x n) k
+
 @[simp] theorem hasEastClockChain_zero (ω : EastSample (Fin d → ℤ)) (x : Fin d → ℤ) (t : ℝ) :
     HasEastClockChain ω x t 0 := trivial
+
 @[simp, grind =] theorem hasEastClockChain_succ_iff (ω : EastSample (Fin d → ℤ)) (x : Fin d → ℤ)
     (t : ℝ) (k : ℕ) :
     HasEastClockChain ω x t (k + 1) ↔
       ∃ n : ℕ, 0 < eastClockTime ω x n ∧ eastClockTime ω x n ≤ t ∧
         ∃ y ∈ eastPredecessors x, HasEastClockChain ω y (eastClockTime ω x n) k := Iff.rfl
+
 /-- `HasEastClockChain` is monotone in the horizon time `t`. -/
 theorem hasEastClockChain_mono_time {ω : EastSample (Fin d → ℤ)} {x : Fin d → ℤ}
     {s t : ℝ} (hst : s ≤ t) : ∀ {k : ℕ}, HasEastClockChain ω x s k → HasEastClockChain ω x t k
   | 0, _ => trivial
   | _ + 1, ⟨n, hp, hl, y, hy, hr⟩ => ⟨n, hp, hl.trans hst, y, hy, hr⟩
+
 /-- `HasEastClockChain` is antitone in the chain length `k`. -/
 theorem hasEastClockChain_antitone_len {ω : EastSample (Fin d → ℤ)} {x : Fin d → ℤ}
     {t : ℝ} {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (h : HasEastClockChain ω x t k₂) :
@@ -494,13 +540,16 @@ def HasEastWalkChain (ω : EastSample (Fin d → ℤ)) : List (Fin d → ℤ) �
   | [], _ => True
   | x :: rest, t => ∃ n : ℕ, 0 < eastClockTime ω x n ∧ eastClockTime ω x n ≤ t ∧
       HasEastWalkChain ω rest (eastClockTime ω x n)
+
 @[simp] theorem hasEastWalkChain_nil (ω : EastSample (Fin d → ℤ)) (t : ℝ) :
     HasEastWalkChain ω [] t := trivial
+
 @[simp, grind =] theorem hasEastWalkChain_cons_iff (ω : EastSample (Fin d → ℤ)) (x : Fin d → ℤ)
     (rest : List (Fin d → ℤ)) (t : ℝ) :
     HasEastWalkChain ω (x :: rest) t ↔
       ∃ n : ℕ, 0 < eastClockTime ω x n ∧ eastClockTime ω x n ≤ t ∧
         HasEastWalkChain ω rest (eastClockTime ω x n) := Iff.rfl
+
 /-- `HasEastWalkChain` is monotone in the horizon time `t`. -/
 theorem hasEastWalkChain_mono_time {ω : EastSample (Fin d → ℤ)} {s t : ℝ} (hst : s ≤ t) :
     ∀ {w : List (Fin d → ℤ)}, HasEastWalkChain ω w s → HasEastWalkChain ω w t
@@ -530,14 +579,18 @@ theorem measurableSet_hasEastWalkChain (w : List (Fin d → ℤ)) (t : ℝ) :
 def eastWalkOfDirs (x : Fin d → ℤ) : ∀ {k : ℕ}, (Fin k → Fin d) → List (Fin d → ℤ)
   | 0, _ => []
   | _ + 1, dir => x :: eastWalkOfDirs (x - eastBasisVec (dir 0)) (dir ∘ Fin.succ)
+
 @[simp, grind =] theorem eastWalkOfDirs_zero (x : Fin d → ℤ) (dir : Fin 0 → Fin d) :
     eastWalkOfDirs x dir = [] := rfl
+
 @[simp, grind =] theorem eastWalkOfDirs_succ (x : Fin d → ℤ) {k : ℕ} (dir : Fin (k + 1) → Fin d) :
     eastWalkOfDirs x dir = x :: eastWalkOfDirs (x - eastBasisVec (dir 0)) (dir ∘ Fin.succ) := rfl
+
 @[simp, grind =] theorem eastWalkOfDirs_length (x : Fin d → ℤ) :
     ∀ {k : ℕ} (dir : Fin k → Fin d), (eastWalkOfDirs x dir).length = k
   | 0, _ => rfl
   | _ + 1, dir => by simp [eastWalkOfDirs_length]
+
 /-- Every walk `eastWalkOfDirs x dir` is an oriented predecessor walk. -/
 theorem isEastOrientedWalk_eastWalkOfDirs :
     ∀ {k : ℕ} (x : Fin d → ℤ) (dir : Fin k → Fin d), IsEastOrientedWalk (eastWalkOfDirs x dir)
@@ -549,6 +602,7 @@ theorem isEastOrientedWalk_eastWalkOfDirs :
     | succ j =>
       simpa using isEastOrientedWalk_eastWalkOfDirs (x - eastBasisVec (dir 0)) (dir ∘ Fin.succ) j
         (by simpa [eastWalkOfDirs_length] using hj)
+
 /-- Every walk `eastWalkOfDirs x dir` visits pairwise distinct sites (`Nodup`). -/
 theorem nodup_eastWalkOfDirs (x : Fin d → ℤ) {k : ℕ} (dir : Fin k → Fin d) :
     (eastWalkOfDirs x dir).Nodup := (isEastOrientedWalk_eastWalkOfDirs x dir).nodup
@@ -642,11 +696,13 @@ private theorem lintegral_exp_neg_eastClockNext {lam : ℝ} (hlam : 0 < lam) (s 
 private def eastWalkMinTime {V : Type*} (c : V → ℕ → ℝ) : List V → ℝ≥0
   | [] => 0
   | x :: rest => eastClockNext (c x) (eastWalkMinTime c rest)
+
 private theorem measurable_eastWalkMinTime {V : Type*} :
     ∀ w : List V, Measurable fun c : V → ℕ → ℝ ↦ eastWalkMinTime c w
   | [] => measurable_const
   | x :: rest => measurable_eastClockNext.comp
       ((measurable_pi_apply x).prodMk (measurable_eastWalkMinTime rest))
+
 private theorem eastWalkMinTime_congr_compl {V : Type*} (x : V) :
     ∀ (rest : List V) (hx : x ∉ rest) (c : V → ℕ → ℝ),
       eastWalkMinTime c rest = eastWalkMinTime (({x}ᶜ : Set V).domRestrict c)
@@ -830,9 +886,11 @@ theorem ae_eventually_not_hasEastClockChain (p : unitInterval) :
 no infinite backward causal clock-ring chains at any site and finite time horizon. -/
 def IsSwartGoodSample (ω : EastSample (Fin d → ℤ)) : Prop :=
   IsGoodClockConfig ω ∧ ∀ (x : Fin d → ℤ) (t : ℝ), ∃ K : ℕ, ¬ HasEastClockChain ω x t K
+
 theorem isSwartGoodSample_def (ω : EastSample (Fin d → ℤ)) :
     IsSwartGoodSample ω = (IsGoodClockConfig ω ∧
       ∀ (x : Fin d → ℤ) (t : ℝ), ∃ K : ℕ, ¬ HasEastClockChain ω x t K) := rfl
+
 /-- Almost every sample under `eastGraphicalMeasure (Fin d → ℤ) p` is Swart-good. -/
 theorem ae_isSwartGoodSample (p : unitInterval) :
     ∀ᵐ ω ∂eastGraphicalMeasure (Fin d → ℤ) p, IsSwartGoodSample ω :=

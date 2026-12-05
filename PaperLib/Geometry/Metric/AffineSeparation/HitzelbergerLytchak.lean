@@ -65,10 +65,13 @@ namespace Metric
 section HomothetyRigidity
 
 private def clampUnit (s : ℝ) : ℝ := max 0 (min s 1)
+
 private lemma clampUnit_mem_Icc (s : ℝ) : clampUnit s ∈ Icc (0 : ℝ) 1 :=
   ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
+
 private lemma clampUnit_of_mem {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : clampUnit s = s := by
   simp only [clampUnit, min_eq_left hs.2, max_eq_right hs.1]
+
 private lemma abs_clampUnit_sub_le (s t : ℝ) : |clampUnit s - clampUnit t| ≤ |s - t| := by
   simp only [clampUnit]
   rcases le_total s 1 with hs1 | hs1 <;> rcases le_total t 1 with ht1 | ht1 <;>
@@ -76,9 +79,11 @@ private lemma abs_clampUnit_sub_le (s t : ℝ) : |clampUnit s - clampUnit t| ≤
     rcases le_total 0 s with hs0 | hs0 <;> rcases le_total 0 t with ht0 | ht0 <;>
     simp only [max_eq_left, max_eq_right, hs0, ht0, max_eq_right (zero_le_one (α := ℝ))] <;>
     rw [abs_le] <;> constructor <;> linarith [le_abs_self (s - t), neg_le_abs (s - t)]
+
 private def rayDist {M : Type*} [PseudoMetricSpace M] (ℬ : ReversibleBicombing M)
     (z p q : M) (x : ℝ × ℝ) : ℝ :=
   dist (ℬ z p (clampUnit x.1)) (ℬ z q (clampUnit x.2))
+
 private lemma rayDist_of_mem {M : Type*} [PseudoMetricSpace M] (ℬ : ReversibleBicombing M)
     (z p q : M) {A B : ℝ} (hA : A ∈ Icc (0 : ℝ) 1) (hB : B ∈ Icc (0 : ℝ) 1) :
     rayDist ℬ z p q (A, B) = dist (ℬ z p A) (ℬ z q B) := by
@@ -652,6 +657,7 @@ private instance SpanCarrier.instModule {W₀ : Type u} [AddCommGroup W₀] [Mod
 
 @[simp] private lemma SpanCarrier.val_zero {W₀ : Type u} [AddCommGroup W₀] [Module ℝ W₀]
     {M : Type u} {ι : M → W₀} : (0 : SpanCarrier ι).val = 0 := rfl
+
 @[simp] private lemma SpanCarrier.val_smul {W₀ : Type u} [AddCommGroup W₀] [Module ℝ W₀]
     {M : Type u} {ι : M → W₀} (c : ℝ) (a : SpanCarrier ι) : (c • a).val = c • a.val := rfl
 

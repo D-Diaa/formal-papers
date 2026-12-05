@@ -85,10 +85,14 @@ variable {J : V →L⋆[ℂ] V}
 
 /-- Applying a conjugation involution twice returns the original vector. -/
 theorem apply_apply (hJ : J.IsConjInvolution) (v : V) : J (J v) = v := hJ v
+
 /-- A conjugation involution is involutive, bijective, injective, and surjective. -/
 theorem involutive (hJ : J.IsConjInvolution) : Function.Involutive J := hJ
+
 theorem bijective (hJ : J.IsConjInvolution) : Function.Bijective J := hJ.involutive.bijective
+
 theorem injective (hJ : J.IsConjInvolution) : Function.Injective J := hJ.involutive.injective
+
 theorem surjective (hJ : J.IsConjInvolution) : Function.Surjective J := hJ.involutive.surjective
 
 /-- Composing a conjugation involution with itself gives the identity map. -/
@@ -101,6 +105,7 @@ def toContinuousLinearEquiv (hJ : J.IsConjInvolution) : V ≃L⋆[ℂ] V :=
 
 @[simp, grind =] theorem toContinuousLinearEquiv_apply (hJ : J.IsConjInvolution) (v : V) :
     hJ.toContinuousLinearEquiv v = J v := rfl
+
 @[simp, grind =] theorem toContinuousLinearEquiv_symm_apply (hJ : J.IsConjInvolution) (v : V) :
     hJ.toContinuousLinearEquiv.symm v = J v := rfl
 
@@ -135,12 +140,16 @@ theorem bilinTwistSesq_apply (B : V →L[ℂ] V →L[ℂ] ℂ) (J : V →L⋆[�
 
 @[simp] theorem bilinTwistSesq_zero (J : V →L⋆[ℂ] V) :
     (0 : V →L[ℂ] V →L[ℂ] ℂ).bilinTwistSesq J = 0 := rfl
+
 @[simp] theorem bilinTwistSesq_add (B₁ B₂ : V →L[ℂ] V →L[ℂ] ℂ) (J : V →L⋆[ℂ] V) :
     (B₁ + B₂).bilinTwistSesq J = B₁.bilinTwistSesq J + B₂.bilinTwistSesq J := rfl
+
 @[simp] theorem bilinTwistSesq_neg (B : V →L[ℂ] V →L[ℂ] ℂ) (J : V →L⋆[ℂ] V) :
     (-B).bilinTwistSesq J = -(B.bilinTwistSesq J) := rfl
+
 @[simp] theorem bilinTwistSesq_sub (B₁ B₂ : V →L[ℂ] V →L[ℂ] ℂ) (J : V →L⋆[ℂ] V) :
     (B₁ - B₂).bilinTwistSesq J = B₁.bilinTwistSesq J - B₂.bilinTwistSesq J := rfl
+
 @[simp] theorem bilinTwistSesq_smul (c : ℂ) (B : V →L[ℂ] V →L[ℂ] ℂ) (J : V →L⋆[ℂ] V) :
     (c • B).bilinTwistSesq J = c • B.bilinTwistSesq J := rfl
 
@@ -272,6 +281,7 @@ def bilinEquivOfTwistedCoercive (hJ : J.IsConjInvolution)
 @[simp, grind =] theorem toContinuousLinearMap_bilinEquivOfTwistedCoercive
     (hJ : J.IsConjInvolution) (hB : (B.bilinTwistSesq J).IsSesqCoercive) :
     (bilinEquivOfTwistedCoercive hJ hB : V →L[ℂ] StrongDual ℂ V) = B := rfl
+
 @[simp, grind =] theorem bilinEquivOfTwistedCoercive_apply (hJ : J.IsConjInvolution)
     (hB : (B.bilinTwistSesq J).IsSesqCoercive) (u v : V) :
     bilinEquivOfTwistedCoercive hJ hB u v = B u v := rfl
@@ -293,6 +303,7 @@ def bilinSolOp (hJ : J.IsConjInvolution)
 
 theorem bilinSolOp_def (hJ : J.IsConjInvolution) (hB : (B.bilinTwistSesq J).IsSesqCoercive) :
     bilinSolOp hJ hB = (bilinEquivOfTwistedCoercive hJ hB).symm.toContinuousLinearMap := rfl
+
 theorem bilinSolOp_eq_comp (hJ : J.IsConjInvolution) (hB : (B.bilinTwistSesq J).IsSesqCoercive) :
     bilinSolOp hJ hB = J.comp hB.solutionOfFunctional := rfl
 

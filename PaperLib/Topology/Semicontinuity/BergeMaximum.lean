@@ -77,13 +77,16 @@ variable {X Y : Type*}
 over a correspondence `T : X → Set Y`. -/
 noncomputable def correspondenceSup (T : X → Set Y) (f : X → Y → ℝ) (x : X) : ℝ :=
   sSup (f x '' T x)
+
 /-- The **marginal infimum** (lower value function) `x ↦ sInf (f x '' T x)` of `f : X → Y → ℝ`
 over a correspondence `T : X → Set Y`. -/
 noncomputable def correspondenceInf (T : X → Set Y) (f : X → Y → ℝ) (x : X) : ℝ :=
   sInf (f x '' T x)
+
 /-- The **parametric maximizer correspondence** `x ↦ {y ∈ T x | IsMaxOn (f x) (T x) y}`. -/
 def correspondenceArgmax (T : X → Set Y) (f : X → Y → ℝ) (x : X) : Set Y :=
   {y ∈ T x | IsMaxOn (f x) (T x) y}
+
 /-- The **parametric minimizer correspondence** `x ↦ {y ∈ T x | IsMinOn (f x) (T x) y}`. -/
 def correspondenceArgmin (T : X → Set Y) (f : X → Y → ℝ) (x : X) : Set Y :=
   {y ∈ T x | IsMinOn (f x) (T x) y}
@@ -91,12 +94,15 @@ def correspondenceArgmin (T : X → Set Y) (f : X → Y → ℝ) (x : X) : Set Y
 /-- Definitional unfolding of `correspondenceSup`. -/
 theorem correspondenceSup_def (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceSup T f x = sSup (f x '' T x) := rfl
+
 /-- Definitional unfolding of `correspondenceInf`. -/
 theorem correspondenceInf_def (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceInf T f x = sInf (f x '' T x) := rfl
+
 /-- Definitional unfolding of `correspondenceArgmax`. -/
 theorem correspondenceArgmax_def (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceArgmax T f x = {y ∈ T x | IsMaxOn (f x) (T x) y} := rfl
+
 /-- Definitional unfolding of `correspondenceArgmin`. -/
 theorem correspondenceArgmin_def (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceArgmin T f x = {y ∈ T x | IsMinOn (f x) (T x) y} := rfl
@@ -105,14 +111,17 @@ theorem correspondenceArgmin_def (T : X → Set Y) (f : X → Y → ℝ) (x : X)
 @[simp, grind =]
 theorem mem_correspondenceArgmax_iff {T : X → Set Y} {f : X → Y → ℝ} {x : X} {y : Y} :
     y ∈ correspondenceArgmax T f x ↔ y ∈ T x ∧ IsMaxOn (f x) (T x) y := Iff.rfl
+
 /-- Membership characterization for `correspondenceArgmin`. -/
 @[simp, grind =]
 theorem mem_correspondenceArgmin_iff {T : X → Set Y} {f : X → Y → ℝ} {x : X} {y : Y} :
     y ∈ correspondenceArgmin T f x ↔ y ∈ T x ∧ IsMinOn (f x) (T x) y := Iff.rfl
+
 /-- Every parametric maximizer at `x` belongs to the feasible fiber `T x`. -/
 @[simp]
 theorem correspondenceArgmax_subset (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceArgmax T f x ⊆ T x := fun _ hy ↦ hy.1
+
 /-- Every parametric minimizer at `x` belongs to the feasible fiber `T x`. -/
 @[simp]
 theorem correspondenceArgmin_subset (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
@@ -123,19 +132,23 @@ theorem correspondenceArgmin_subset (T : X → Set Y) (f : X → Y → ℝ) (x :
 theorem correspondenceSup_singleton (g : X → Y) (f : X → Y → ℝ) (x : X) :
     correspondenceSup (fun x' ↦ {g x'}) f x = f x (g x) := by
   simp only [correspondenceSup_def, image_singleton, csSup_singleton]
+
 /-- Evaluation of `correspondenceInf` along a singleton correspondence `x' ↦ {g x'}`. -/
 @[simp]
 theorem correspondenceInf_singleton (g : X → Y) (f : X → Y → ℝ) (x : X) :
     correspondenceInf (fun x' ↦ {g x'}) f x = f x (g x) := by
   simp only [correspondenceInf_def, image_singleton, csInf_singleton]
+
 /-- If `T x = {y}`, then `correspondenceSup T f x = f x y`. -/
 theorem correspondenceSup_of_eq_singleton {T : X → Set Y} {f : X → Y → ℝ} {x : X} {y : Y}
     (hT : T x = {y}) : correspondenceSup T f x = f x y := by
   rw [correspondenceSup_def, hT, image_singleton, csSup_singleton]
+
 /-- If `T x = {y}`, then `correspondenceInf T f x = f x y`. -/
 theorem correspondenceInf_of_eq_singleton {T : X → Set Y} {f : X → Y → ℝ} {x : X} {y : Y}
     (hT : T x = {y}) : correspondenceInf T f x = f x y := by
   rw [correspondenceInf_def, hT, image_singleton, csInf_singleton]
+
 /-- Evaluation of `correspondenceArgmax` along a singleton correspondence `x' ↦ {g x'}`. -/
 @[simp]
 theorem correspondenceArgmax_singleton (g : X → Y) (f : X → Y → ℝ) (x : X) :
@@ -143,6 +156,7 @@ theorem correspondenceArgmax_singleton (g : X → Y) (f : X → Y → ℝ) (x : 
   ext y
   simp only [mem_correspondenceArgmax_iff, mem_singleton_iff, isMaxOn_iff]
   exact ⟨fun h ↦ h.1, fun hy ↦ ⟨hy, fun _ hw ↦ by rw [hy, hw]⟩⟩
+
 /-- Evaluation of `correspondenceArgmin` along a singleton correspondence `x' ↦ {g x'}`. -/
 @[simp]
 theorem correspondenceArgmin_singleton (g : X → Y) (f : X → Y → ℝ) (x : X) :
@@ -159,22 +173,26 @@ theorem correspondenceInf_eq_neg_correspondenceSup (T : X → Set Y) (f : X → 
     ext r
     simp only [mem_image, Set.mem_neg, neg_eq_iff_eq_neg]
   rw [himg]
+
 /-- Negation duality expressing `correspondenceSup` via `correspondenceInf` of `-f`. -/
 theorem correspondenceSup_eq_neg_correspondenceInf (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceSup T f x = -correspondenceInf T (fun x y ↦ -f x y) x := by
   rw [correspondenceInf_eq_neg_correspondenceSup]
   simp only [neg_neg]
+
 /-- Negation duality identifying `correspondenceArgmin T f` with `correspondenceArgmax T (-f)`. -/
 theorem correspondenceArgmin_eq_correspondenceArgmax_neg (T : X → Set Y) (f : X → Y → ℝ) :
     correspondenceArgmin T f = correspondenceArgmax T (fun x y ↦ -f x y) := by
   ext x y
   simp only [mem_correspondenceArgmin_iff, mem_correspondenceArgmax_iff, isMaxOn_iff, isMinOn_iff,
     neg_le_neg_iff]
+
 /-- Pointwise negation duality between `correspondenceArgmin` and `correspondenceArgmax`. -/
 theorem correspondenceArgmin_apply_eq_correspondenceArgmax_neg
     (T : X → Set Y) (f : X → Y → ℝ) (x : X) :
     correspondenceArgmin T f x = correspondenceArgmax T (fun x y ↦ -f x y) x :=
   congr_fun (correspondenceArgmin_eq_correspondenceArgmax_neg T f) x
+
 /-- Negation duality identifying `correspondenceArgmax T f` with `correspondenceArgmin T (-f)`. -/
 theorem correspondenceArgmax_eq_correspondenceArgmin_neg (T : X → Set Y) (f : X → Y → ℝ) :
     correspondenceArgmax T f = correspondenceArgmin T (fun x y ↦ -f x y) := by
@@ -187,12 +205,14 @@ theorem correspondenceSup_mono {T₁ T₂ : X → Set Y} {f : X → Y → ℝ} {
     (hsub : T₁ x ⊆ T₂ x) (hne : (T₁ x).Nonempty) (hbdd : BddAbove (f x '' T₂ x)) :
     correspondenceSup T₁ f x ≤ correspondenceSup T₂ f x :=
   csSup_le_csSup hbdd (hne.image (f x)) (image_mono hsub)
+
 /-- Antitonicity of `correspondenceInf` under `T₁ x ⊆ T₂ x` when `T₁ x` is nonempty and
 `f x '' T₂ x` is bounded below. -/
 theorem correspondenceInf_anti {T₁ T₂ : X → Set Y} {f : X → Y → ℝ} {x : X}
     (hsub : T₁ x ⊆ T₂ x) (hne : (T₁ x).Nonempty) (hbdd : BddBelow (f x '' T₂ x)) :
     correspondenceInf T₂ f x ≤ correspondenceInf T₁ f x :=
   csInf_le_csInf hbdd (hne.image (f x)) (image_mono hsub)
+
 /-- On any nonempty fiber `T x` with `f x '' T x` bounded below and above,
 `correspondenceInf T f x ≤ correspondenceSup T f x`. -/
 theorem correspondenceInf_le_correspondenceSup_of_bdd {T : X → Set Y} {f : X → Y → ℝ} {x : X}
@@ -239,29 +259,34 @@ theorem isCompact_correspondenceArgmax_of_upperSemicontinuousOn
       exact ⟨⟨z, hyT⟩, fun w ↦ isMaxOn_iff.mp hymax w.1 w.2, rfl⟩
   rw [← himg]
   exact hclosed.isCompact.image continuous_subtype_val
+
 /-- Specialization of `isCompact_correspondenceArgmax_of_upperSemicontinuousOn` for `ContinuousOn`.
 -/
 theorem isCompact_correspondenceArgmax_of_continuousOn
     (hK : IsCompact (T x)) (hf : ContinuousOn (f x) (T x)) :
     IsCompact (correspondenceArgmax T f x) :=
   isCompact_correspondenceArgmax_of_upperSemicontinuousOn hK hf.upperSemicontinuousOn
+
 /-- If `T x` is compact and `f x` is upper semicontinuous on `T x`, every `y ∈ T x` satisfies
 `f x y ≤ correspondenceSup T f x`. -/
 theorem le_correspondenceSup_of_upperSemicontinuousOn
     (hK : IsCompact (T x)) (hf : UpperSemicontinuousOn (f x) (T x)) (hy : y ∈ T x) :
     f x y ≤ correspondenceSup T f x :=
   le_csSup (hf.bddAbove_of_isCompact hK) (mem_image_of_mem (f x) hy)
+
 /-- Specialization of `le_correspondenceSup_of_upperSemicontinuousOn` for `ContinuousOn`. -/
 theorem le_correspondenceSup_of_continuousOn
     (hK : IsCompact (T x)) (hf : ContinuousOn (f x) (T x)) (hy : y ∈ T x) :
     f x y ≤ correspondenceSup T f x :=
   le_correspondenceSup_of_upperSemicontinuousOn hK hf.upperSemicontinuousOn hy
+
 /-- If `T x` is compact and nonempty and `f x` is upper semicontinuous on `T x`, then
 `correspondenceArgmax T f x` is nonempty. -/
 theorem nonempty_correspondenceArgmax_of_upperSemicontinuousOn
     (hK : IsCompact (T x)) (hne : (T x).Nonempty) (hf : UpperSemicontinuousOn (f x) (T x)) :
     (correspondenceArgmax T f x).Nonempty :=
   hf.exists_isMaxOn hne hK
+
 /-- Specialization of `nonempty_correspondenceArgmax_of_upperSemicontinuousOn` for `ContinuousOn`.
 -/
 theorem nonempty_correspondenceArgmax_of_continuousOn
@@ -283,11 +308,13 @@ theorem mem_correspondenceArgmax_iff_eq_correspondenceSup
   · refine isMaxOn_iff.mpr fun w hw ↦ ?_
     rw [heq]
     exact le_correspondenceSup_of_upperSemicontinuousOn hK hf hw
+
 /-- Specialization of `mem_correspondenceArgmax_iff_eq_correspondenceSup` for `ContinuousOn`. -/
 theorem mem_correspondenceArgmax_iff_eq_correspondenceSup_of_continuousOn
     (hK : IsCompact (T x)) (hne : (T x).Nonempty) (hf : ContinuousOn (f x) (T x)) :
     y ∈ correspondenceArgmax T f x ↔ y ∈ T x ∧ f x y = correspondenceSup T f x :=
   mem_correspondenceArgmax_iff_eq_correspondenceSup hK hne hf.upperSemicontinuousOn
+
 /-- Every `y ∈ correspondenceArgmax T f x` on a compact fiber where `f x` is upper semicontinuous
 attains `correspondenceSup T f x`. -/
 theorem eq_correspondenceSup_of_mem_correspondenceArgmax
@@ -304,12 +331,14 @@ theorem isCompact_correspondenceArgmin_of_lowerSemicontinuousOn
   rw [correspondenceArgmin_apply_eq_correspondenceArgmax_neg]
   exact isCompact_correspondenceArgmax_of_upperSemicontinuousOn (f := fun x y ↦ -f x y) hK
     (upperSemicontinuousOn_neg_iff.mpr hf)
+
 /-- Specialization of `isCompact_correspondenceArgmin_of_lowerSemicontinuousOn` for `ContinuousOn`.
 -/
 theorem isCompact_correspondenceArgmin_of_continuousOn
     (hK : IsCompact (T x)) (hf : ContinuousOn (f x) (T x)) :
     IsCompact (correspondenceArgmin T f x) :=
   isCompact_correspondenceArgmin_of_lowerSemicontinuousOn hK hf.lowerSemicontinuousOn
+
 /-- If `T x` is compact and `f x` is lower semicontinuous on `T x`, every `y ∈ T x` satisfies
 `correspondenceInf T f x ≤ f x y`. -/
 theorem correspondenceInf_le_of_lowerSemicontinuousOn
@@ -318,17 +347,20 @@ theorem correspondenceInf_le_of_lowerSemicontinuousOn
   rw [correspondenceInf_eq_neg_correspondenceSup]
   exact neg_le.mp (le_correspondenceSup_of_upperSemicontinuousOn (f := fun x y ↦ -f x y) hK
     (upperSemicontinuousOn_neg_iff.mpr hf) hy)
+
 /-- Specialization of `correspondenceInf_le_of_lowerSemicontinuousOn` for `ContinuousOn`. -/
 theorem correspondenceInf_le_of_continuousOn
     (hK : IsCompact (T x)) (hf : ContinuousOn (f x) (T x)) (hy : y ∈ T x) :
     correspondenceInf T f x ≤ f x y :=
   correspondenceInf_le_of_lowerSemicontinuousOn hK hf.lowerSemicontinuousOn hy
+
 /-- If `T x` is compact and nonempty and `f x` is lower semicontinuous on `T x`, then
 `correspondenceArgmin T f x` is nonempty. -/
 theorem nonempty_correspondenceArgmin_of_lowerSemicontinuousOn
     (hK : IsCompact (T x)) (hne : (T x).Nonempty) (hf : LowerSemicontinuousOn (f x) (T x)) :
     (correspondenceArgmin T f x).Nonempty :=
   hf.exists_isMinOn hne hK
+
 /-- Specialization of `nonempty_correspondenceArgmin_of_lowerSemicontinuousOn` for `ContinuousOn`.
 -/
 theorem nonempty_correspondenceArgmin_of_continuousOn
@@ -346,11 +378,13 @@ theorem mem_correspondenceArgmin_iff_eq_correspondenceInf
     mem_correspondenceArgmax_iff_eq_correspondenceSup (f := fun x y ↦ -f x y) hK hne
       (upperSemicontinuousOn_neg_iff.mpr hf),
     neg_eq_iff_eq_neg]
+
 /-- Specialization of `mem_correspondenceArgmin_iff_eq_correspondenceInf` for `ContinuousOn`. -/
 theorem mem_correspondenceArgmin_iff_eq_correspondenceInf_of_continuousOn
     (hK : IsCompact (T x)) (hne : (T x).Nonempty) (hf : ContinuousOn (f x) (T x)) :
     y ∈ correspondenceArgmin T f x ↔ y ∈ T x ∧ f x y = correspondenceInf T f x :=
   mem_correspondenceArgmin_iff_eq_correspondenceInf hK hne hf.lowerSemicontinuousOn
+
 /-- Every `y ∈ correspondenceArgmin T f x` on a compact fiber where `f x` is lower semicontinuous
 attains `correspondenceInf T f x`. -/
 theorem eq_correspondenceInf_of_mem_correspondenceArgmin
@@ -358,6 +392,7 @@ theorem eq_correspondenceInf_of_mem_correspondenceArgmin
     (hy : y ∈ correspondenceArgmin T f x) :
     f x y = correspondenceInf T f x :=
   ((mem_correspondenceArgmin_iff_eq_correspondenceInf hK ⟨y, hy.1⟩ hf).mp hy).2
+
 /-- On a compact nonempty fiber `T x` where `f x` is both lower and upper semicontinuous,
 `correspondenceInf T f x ≤ correspondenceSup T f x`. -/
 theorem correspondenceInf_le_correspondenceSup_of_semicontinuousOn
@@ -366,6 +401,7 @@ theorem correspondenceInf_le_correspondenceSup_of_semicontinuousOn
     correspondenceInf T f x ≤ correspondenceSup T f x :=
   correspondenceInf_le_correspondenceSup_of_bdd hne
     (hfl.bddBelow_of_isCompact hK) (hfu.bddAbove_of_isCompact hK)
+
 /-- On a compact nonempty fiber `T x` where `f x` is continuous,
 `correspondenceInf T f x ≤ correspondenceSup T f x`. -/
 theorem correspondenceInf_le_correspondenceSup_of_continuousOn
@@ -444,6 +480,7 @@ theorem upperHemicontinuousOn_of_isCompact_of_isClosed_graph
   have hqB : (⟨y, hTK p'.1 p'.2 hyT⟩ : K) ∈ B := hFB hyU
   have hWmem : ((p', (⟨y, hTK p'.1 p'.2 hyT⟩ : K)) : s × K) ∈ W := hAB ⟨hp'A, hqB⟩
   exact hWmem hyT
+
 /-- Global specialization of `upperHemicontinuousOn_of_isCompact_of_isClosed_graph`: if `K ⊆ Y` is
 compact, `T x ⊆ K` for all `x : X`, and `{p : X × Y | p.2 ∈ T p.1}` is closed in `X × Y`, then
 `UpperHemicontinuous T`. -/
@@ -479,12 +516,14 @@ theorem upperHemicontinuousOn_sublevel_of_isCompact {g : X → Y → ℝ} {h : X
       sub_nonpos]
   rw [hEq]
   exact hdiff.isClosed_preimage 0
+
 /-- Specialization of `upperHemicontinuousOn_sublevel_of_isCompact` for `ContinuousOn`. -/
 theorem upperHemicontinuousOn_sublevel_of_isCompact_of_continuousOn {g : X → Y → ℝ} {h : X → ℝ}
     {s : Set X} {K : Set Y} (hK : IsCompact K) (hg : ContinuousOn (Function.uncurry g) (s ×ˢ K))
     (hh : ContinuousOn h s) :
     UpperHemicontinuousOn (fun x ↦ {y ∈ K | g x y ≤ h x}) s :=
   upperHemicontinuousOn_sublevel_of_isCompact hK hg.lowerSemicontinuousOn hh.upperSemicontinuousOn
+
 /-- Global specialization of `upperHemicontinuousOn_sublevel_of_isCompact` on `X`. -/
 theorem upperHemicontinuous_sublevel_of_isCompact {g : X → Y → ℝ} {h : X → ℝ} {K : Set Y}
     (hK : IsCompact K) (hg : LowerSemicontinuous (Function.uncurry g))
@@ -493,6 +532,7 @@ theorem upperHemicontinuous_sublevel_of_isCompact {g : X → Y → ℝ} {h : X �
   rw [← upperHemicontinuousOn_univ_iff]
   exact upperHemicontinuousOn_sublevel_of_isCompact hK
     (hg.lowerSemicontinuousOn (univ ×ˢ K)) (hh.upperSemicontinuousOn univ)
+
 /-- Global continuous specialization of `upperHemicontinuous_sublevel_of_isCompact` on `X`. -/
 theorem upperHemicontinuous_sublevel_of_isCompact_of_continuous {g : X → Y → ℝ} {h : X → ℝ}
     {K : Set Y} (hK : IsCompact K) (hg : Continuous (Function.uncurry g)) (hh : Continuous h) :
@@ -547,6 +587,7 @@ theorem upperSemicontinuousWithinAt_correspondenceSup (hx₀ : x₀ ∈ s)
     obtain ⟨q, hqF, hzVq⟩ := mem_iUnion₂.mp (hTxW hzT)
     exact (hAVlt q x (mem_iInter₂.mp hxA q hqF) z ⟨hzVq, hTU x hxs hzT⟩).le
   exact hle.trans_lt hc'c
+
 /-- **Berge's Marginal Upper Semicontinuity Theorem on `s`**. -/
 theorem upperSemicontinuousOn_correspondenceSup (hTu : UpperHemicontinuousOn T s)
     (hK : ∀ x ∈ s, IsCompact (T x)) (hne : ∀ x ∈ s, (T x).Nonempty) (hTU : ∀ x ∈ s, T x ⊆ U)
@@ -554,6 +595,7 @@ theorem upperSemicontinuousOn_correspondenceSup (hTu : UpperHemicontinuousOn T s
     UpperSemicontinuousOn (correspondenceSup T f) s :=
   fun x₀ hx₀ ↦ upperSemicontinuousWithinAt_correspondenceSup hx₀ (hTu x₀ hx₀) (hK x₀ hx₀)
     (eventually_nhdsWithin_of_forall hne) hTU hf
+
 /-- Pointwise specialization of `upperSemicontinuousWithinAt_correspondenceSup` at `x₀ : X`. -/
 theorem upperSemicontinuousAt_correspondenceSup (hTu : UpperHemicontinuousAt T x₀)
     (hK₀ : IsCompact (T x₀)) (hne : ∀ᶠ x in 𝓝 x₀, (T x).Nonempty)
@@ -564,6 +606,7 @@ theorem upperSemicontinuousAt_correspondenceSup (hTu : UpperHemicontinuousAt T x
   rw [← nhdsWithin_univ] at hne
   exact upperSemicontinuousWithinAt_correspondenceSup (mem_univ x₀) hTu hK₀ hne
     (fun _ _ ↦ subset_univ _) (hf.upperSemicontinuousOn _)
+
 /-- Global **Berge Marginal Upper Semicontinuity Theorem** on `X`. -/
 theorem upperSemicontinuous_correspondenceSup (hTu : UpperHemicontinuous T)
     (hK : ∀ x, IsCompact (T x)) (hne : ∀ x, (T x).Nonempty)
@@ -594,6 +637,7 @@ theorem lowerSemicontinuousWithinAt_correspondenceSup (hx₀ : x₀ ∈ s)
   filter_upwards [self_mem_nhdsWithin, hA, hTlV, hbdd] with x hxs hxA ⟨y, hyT, hyV⟩ hbddx
   have hay : a < f x y := hAB (mk_mem_prod hxA (hVU ⟨hyV, hTU x hxs hyT⟩))
   exact hay.trans_le (le_csSup hbddx (mem_image_of_mem (f x) hyT))
+
 /-- **Berge's Marginal Lower Semicontinuity Theorem on `s`**. -/
 theorem lowerSemicontinuousOn_correspondenceSup (hTl : LowerHemicontinuousOn T s)
     (hne : ∀ x ∈ s, (T x).Nonempty) (hbdd : ∀ x ∈ s, BddAbove (f x '' T x))
@@ -601,6 +645,7 @@ theorem lowerSemicontinuousOn_correspondenceSup (hTl : LowerHemicontinuousOn T s
     LowerSemicontinuousOn (correspondenceSup T f) s :=
   fun x₀ hx₀ ↦ lowerSemicontinuousWithinAt_correspondenceSup hx₀ (hTl x₀ hx₀) (hne x₀ hx₀)
     (eventually_nhdsWithin_of_forall hbdd) hTU hf
+
 /-- Pointwise specialization of `lowerSemicontinuousWithinAt_correspondenceSup` at `x₀ : X`. -/
 theorem lowerSemicontinuousAt_correspondenceSup (hTl : LowerHemicontinuousAt T x₀)
     (hne₀ : (T x₀).Nonempty) (hbdd : ∀ᶠ x in 𝓝 x₀, BddAbove (f x '' T x))
@@ -611,6 +656,7 @@ theorem lowerSemicontinuousAt_correspondenceSup (hTl : LowerHemicontinuousAt T x
   rw [← nhdsWithin_univ] at hbdd
   exact lowerSemicontinuousWithinAt_correspondenceSup (mem_univ x₀) hTl hne₀ hbdd
     (fun _ _ ↦ subset_univ _) (hf.lowerSemicontinuousOn _)
+
 /-- Global **Berge Marginal Lower Semicontinuity Theorem** on `X`. -/
 theorem lowerSemicontinuous_correspondenceSup (hTl : LowerHemicontinuous T)
     (hne : ∀ x, (T x).Nonempty) (hbdd : ∀ x, BddAbove (f x '' T x))
@@ -618,6 +664,7 @@ theorem lowerSemicontinuous_correspondenceSup (hTl : LowerHemicontinuous T)
     LowerSemicontinuous (correspondenceSup T f) :=
   fun x₀ ↦ lowerSemicontinuousAt_correspondenceSup (hTl x₀) (hne x₀)
     (Eventually.of_forall hbdd) hf
+
 /-- Compact-valued specialization of `lowerSemicontinuousWithinAt_correspondenceSup` deriving
 eventual `BddAbove` from eventual compactness of `T x` and fiberwise upper semicontinuity. -/
 theorem lowerSemicontinuousWithinAt_correspondenceSup_of_isCompact (hx₀ : x₀ ∈ s)
@@ -628,6 +675,7 @@ theorem lowerSemicontinuousWithinAt_correspondenceSup_of_isCompact (hx₀ : x₀
     LowerSemicontinuousWithinAt (correspondenceSup T f) s x₀ :=
   lowerSemicontinuousWithinAt_correspondenceSup hx₀ hTl hne₀
     ((hK.and hfu).mono fun _ ⟨hKx, hfux⟩ ↦ hfux.bddAbove_of_isCompact hKx) hTU hf
+
 /-- Compact-valued specialization of `lowerSemicontinuousOn_correspondenceSup` deriving `BddAbove`
 from compactness of `T x` and fiberwise upper semicontinuity. -/
 theorem lowerSemicontinuousOn_correspondenceSup_of_isCompact (hTl : LowerHemicontinuousOn T s)
@@ -650,6 +698,7 @@ theorem lowerSemicontinuousWithinAt_correspondenceInf (hx₀ : x₀ ∈ s)
   rw [hEq, lowerSemicontinuousWithinAt_neg_iff]
   exact upperSemicontinuousWithinAt_correspondenceSup hx₀ hTu hK₀ hne hTU
     (upperSemicontinuousOn_neg_iff.mpr hf)
+
 /-- **Berge's Marginal Lower Semicontinuity Theorem for `correspondenceInf` on `s`**. -/
 theorem lowerSemicontinuousOn_correspondenceInf (hTu : UpperHemicontinuousOn T s)
     (hK : ∀ x ∈ s, IsCompact (T x)) (hne : ∀ x ∈ s, (T x).Nonempty) (hTU : ∀ x ∈ s, T x ⊆ U)
@@ -657,6 +706,7 @@ theorem lowerSemicontinuousOn_correspondenceInf (hTu : UpperHemicontinuousOn T s
     LowerSemicontinuousOn (correspondenceInf T f) s :=
   fun x₀ hx₀ ↦ lowerSemicontinuousWithinAt_correspondenceInf hx₀ (hTu x₀ hx₀) (hK x₀ hx₀)
     (eventually_nhdsWithin_of_forall hne) hTU hf
+
 /-- Pointwise specialization of `lowerSemicontinuousWithinAt_correspondenceInf` at `x₀ : X`. -/
 theorem lowerSemicontinuousAt_correspondenceInf (hTu : UpperHemicontinuousAt T x₀)
     (hK₀ : IsCompact (T x₀)) (hne : ∀ᶠ x in 𝓝 x₀, (T x).Nonempty)
@@ -667,6 +717,7 @@ theorem lowerSemicontinuousAt_correspondenceInf (hTu : UpperHemicontinuousAt T x
   rw [← nhdsWithin_univ] at hne
   exact lowerSemicontinuousWithinAt_correspondenceInf (mem_univ x₀) hTu hK₀ hne
     (fun _ _ ↦ subset_univ _) (hf.lowerSemicontinuousOn _)
+
 /-- Global **Berge Marginal Lower Semicontinuity Theorem for `correspondenceInf`** on `X`. -/
 theorem lowerSemicontinuous_correspondenceInf (hTu : UpperHemicontinuous T)
     (hK : ∀ x, IsCompact (T x)) (hne : ∀ x, (T x).Nonempty)
@@ -686,6 +737,7 @@ theorem upperSemicontinuousWithinAt_correspondenceInf (hx₀ : x₀ ∈ s)
   rw [hEq, upperSemicontinuousWithinAt_neg_iff]
   exact lowerSemicontinuousWithinAt_correspondenceSup hx₀ hTl hne₀
     (hbdd.mono fun _ ↦ bddAbove_neg_image_iff.mpr) hTU (lowerSemicontinuousOn_neg_iff.mpr hf)
+
 /-- **Berge's Marginal Upper Semicontinuity Theorem for `correspondenceInf` on `s`**. -/
 theorem upperSemicontinuousOn_correspondenceInf (hTl : LowerHemicontinuousOn T s)
     (hne : ∀ x ∈ s, (T x).Nonempty) (hbdd : ∀ x ∈ s, BddBelow (f x '' T x))
@@ -693,6 +745,7 @@ theorem upperSemicontinuousOn_correspondenceInf (hTl : LowerHemicontinuousOn T s
     UpperSemicontinuousOn (correspondenceInf T f) s :=
   fun x₀ hx₀ ↦ upperSemicontinuousWithinAt_correspondenceInf hx₀ (hTl x₀ hx₀) (hne x₀ hx₀)
     (eventually_nhdsWithin_of_forall hbdd) hTU hf
+
 /-- Pointwise specialization of `upperSemicontinuousWithinAt_correspondenceInf` at `x₀ : X`. -/
 theorem upperSemicontinuousAt_correspondenceInf (hTl : LowerHemicontinuousAt T x₀)
     (hne₀ : (T x₀).Nonempty) (hbdd : ∀ᶠ x in 𝓝 x₀, BddBelow (f x '' T x))
@@ -703,6 +756,7 @@ theorem upperSemicontinuousAt_correspondenceInf (hTl : LowerHemicontinuousAt T x
   rw [← nhdsWithin_univ] at hbdd
   exact upperSemicontinuousWithinAt_correspondenceInf (mem_univ x₀) hTl hne₀ hbdd
     (fun _ _ ↦ subset_univ _) (hf.upperSemicontinuousOn _)
+
 /-- Global **Berge Marginal Upper Semicontinuity Theorem for `correspondenceInf`** on `X`. -/
 theorem upperSemicontinuous_correspondenceInf (hTl : LowerHemicontinuous T)
     (hne : ∀ x, (T x).Nonempty) (hbdd : ∀ x, BddBelow (f x '' T x))
@@ -710,6 +764,7 @@ theorem upperSemicontinuous_correspondenceInf (hTl : LowerHemicontinuous T)
     UpperSemicontinuous (correspondenceInf T f) :=
   fun x₀ ↦ upperSemicontinuousAt_correspondenceInf (hTl x₀) (hne x₀)
     (Eventually.of_forall hbdd) hf
+
 /-- Compact-valued specialization of `upperSemicontinuousWithinAt_correspondenceInf` deriving
 eventual `BddBelow` from eventual compactness of `T x` and fiberwise lower semicontinuity. -/
 theorem upperSemicontinuousWithinAt_correspondenceInf_of_isCompact (hx₀ : x₀ ∈ s)
@@ -720,6 +775,7 @@ theorem upperSemicontinuousWithinAt_correspondenceInf_of_isCompact (hx₀ : x₀
     UpperSemicontinuousWithinAt (correspondenceInf T f) s x₀ :=
   upperSemicontinuousWithinAt_correspondenceInf hx₀ hTl hne₀
     ((hK.and hfl).mono fun _ ⟨hKx, hflx⟩ ↦ hflx.bddBelow_of_isCompact hKx) hTU hf
+
 /-- Compact-valued specialization of `upperSemicontinuousOn_correspondenceInf` deriving `BddBelow`
 from compactness of `T x` and fiberwise lower semicontinuity. -/
 theorem upperSemicontinuousOn_correspondenceInf_of_isCompact (hTl : LowerHemicontinuousOn T s)
@@ -749,6 +805,7 @@ theorem continuousWithinAt_correspondenceSup (hx₀ : x₀ ∈ s)
       (hne.self_of_nhdsWithin hx₀) hK hfu hTU hf.lowerSemicontinuousOn,
      upperSemicontinuousWithinAt_correspondenceSup hx₀ hTu
       (hK.self_of_nhdsWithin hx₀) hne hTU hf.upperSemicontinuousOn⟩
+
 /-- **Berge's Marginal Continuity Theorem for `correspondenceInf` (Pointwise Within `s`)**. -/
 theorem continuousWithinAt_correspondenceInf (hx₀ : x₀ ∈ s)
     (hTu : UpperHemicontinuousWithinAt T s x₀) (hTl : LowerHemicontinuousWithinAt T s x₀)
@@ -760,6 +817,7 @@ theorem continuousWithinAt_correspondenceInf (hx₀ : x₀ ∈ s)
   have hf' : ContinuousOn (Function.uncurry (fun x y ↦ -f x y)) (s ×ˢ U) := hf.neg
   rw [hEq]
   exact (continuousWithinAt_correspondenceSup hx₀ hTu hTl hK hne hTU hf').neg
+
 /-- **Berge's Marginal Continuity Theorem for `correspondenceSup` on `s`**. -/
 theorem continuousOn_correspondenceSup (hTu : UpperHemicontinuousOn T s)
     (hTl : LowerHemicontinuousOn T s) (hK : ∀ x ∈ s, IsCompact (T x))
@@ -768,6 +826,7 @@ theorem continuousOn_correspondenceSup (hTu : UpperHemicontinuousOn T s)
     ContinuousOn (correspondenceSup T f) s :=
   fun x₀ hx₀ ↦ continuousWithinAt_correspondenceSup hx₀ (hTu x₀ hx₀) (hTl x₀ hx₀)
     (eventually_nhdsWithin_of_forall hK) (eventually_nhdsWithin_of_forall hne) hTU hf
+
 /-- **Berge's Marginal Continuity Theorem for `correspondenceInf` on `s`**. -/
 theorem continuousOn_correspondenceInf (hTu : UpperHemicontinuousOn T s)
     (hTl : LowerHemicontinuousOn T s) (hK : ∀ x ∈ s, IsCompact (T x))
@@ -776,6 +835,7 @@ theorem continuousOn_correspondenceInf (hTu : UpperHemicontinuousOn T s)
     ContinuousOn (correspondenceInf T f) s :=
   fun x₀ hx₀ ↦ continuousWithinAt_correspondenceInf hx₀ (hTu x₀ hx₀) (hTl x₀ hx₀)
     (eventually_nhdsWithin_of_forall hK) (eventually_nhdsWithin_of_forall hne) hTU hf
+
 /-- Pointwise specialization of `continuousWithinAt_correspondenceSup` at `x₀ : X`. -/
 theorem continuousAt_correspondenceSup (hTu : UpperHemicontinuousAt T x₀)
     (hTl : LowerHemicontinuousAt T x₀) (hK : ∀ᶠ x in 𝓝 x₀, IsCompact (T x))
@@ -787,6 +847,7 @@ theorem continuousAt_correspondenceSup (hTu : UpperHemicontinuousAt T x₀)
   rw [← nhdsWithin_univ] at hK hne
   exact continuousWithinAt_correspondenceSup (mem_univ x₀) hTu hTl hK hne
     (fun _ _ ↦ subset_univ _) hf.continuousOn
+
 /-- Pointwise specialization of `continuousWithinAt_correspondenceInf` at `x₀ : X`. -/
 theorem continuousAt_correspondenceInf (hTu : UpperHemicontinuousAt T x₀)
     (hTl : LowerHemicontinuousAt T x₀) (hK : ∀ᶠ x in 𝓝 x₀, IsCompact (T x))
@@ -797,6 +858,7 @@ theorem continuousAt_correspondenceInf (hTu : UpperHemicontinuousAt T x₀)
   have hf' : Continuous (Function.uncurry (fun x y ↦ -f x y)) := hf.neg
   rw [hEq]
   exact (continuousAt_correspondenceSup hTu hTl hK hne hf').neg
+
 /-- Global **Berge Marginal Continuity Theorem** for `correspondenceSup` on `X`. -/
 theorem continuous_correspondenceSup (hTu : UpperHemicontinuous T) (hTl : LowerHemicontinuous T)
     (hK : ∀ x, IsCompact (T x)) (hne : ∀ x, (T x).Nonempty)
@@ -805,6 +867,7 @@ theorem continuous_correspondenceSup (hTu : UpperHemicontinuous T) (hTl : LowerH
   continuous_iff_continuousAt.mpr fun x₀ ↦
     continuousAt_correspondenceSup (hTu x₀) (hTl x₀)
       (Eventually.of_forall hK) (Eventually.of_forall hne) hf
+
 /-- Global **Berge Marginal Continuity Theorem** for `correspondenceInf` on `X`. -/
 theorem continuous_correspondenceInf (hTu : UpperHemicontinuous T) (hTl : LowerHemicontinuous T)
     (hK : ∀ x, IsCompact (T x)) (hne : ∀ x, (T x).Nonempty)
@@ -813,6 +876,7 @@ theorem continuous_correspondenceInf (hTu : UpperHemicontinuous T) (hTl : LowerH
   continuous_iff_continuousAt.mpr fun x₀ ↦
     continuousAt_correspondenceInf (hTu x₀) (hTl x₀)
       (Eventually.of_forall hK) (Eventually.of_forall hne) hf
+
 /-- Constant-correspondence specialization of `continuousOn_correspondenceSup`: for nonempty
 compact `K ⊆ Y` and `Function.uncurry f` continuous on `s ×ˢ K`, `correspondenceSup (fun _ ↦ K) f`
 is continuous on `s`. -/
@@ -821,6 +885,7 @@ theorem continuousOn_correspondenceSup_const {K : Set Y} (hK : IsCompact K) (hne
     ContinuousOn (correspondenceSup (fun _ ↦ K) f) s :=
   continuousOn_correspondenceSup UpperHemicontinuousOn.const LowerHemicontinuousOn.const
     (fun _ _ ↦ hK) (fun _ _ ↦ hne) (fun _ _ ↦ Subset.rfl) hf
+
 /-- Constant-correspondence specialization of `continuousOn_correspondenceInf`: for nonempty
 compact `K ⊆ Y` and `Function.uncurry f` continuous on `s ×ˢ K`, `correspondenceInf (fun _ ↦ K) f`
 is continuous on `s`. -/
@@ -885,6 +950,7 @@ theorem upperHemicontinuousWithinAt_correspondenceArgmax (hx₀ : x₀ ∈ s)
   · exact hy'G
   · obtain ⟨q, hqF, hy'Vq⟩ := mem_iUnion₂.mp hy'V
     exact (hNdisj q x' (mem_iInter₂.mp hx'N q hqF) y' ⟨hy'M.1, hy'Vq⟩ hy'M).elim
+
 /-- **Berge's Maximum Theorem on `s`**. -/
 theorem upperHemicontinuousOn_correspondenceArgmax (hTu : UpperHemicontinuousOn T s)
     (hTl : LowerHemicontinuousOn T s) (hK : ∀ x ∈ s, IsCompact (T x)) (hTU : ∀ x ∈ s, T x ⊆ U)
@@ -892,6 +958,7 @@ theorem upperHemicontinuousOn_correspondenceArgmax (hTu : UpperHemicontinuousOn 
     UpperHemicontinuousOn (correspondenceArgmax T f) s :=
   fun x₀ hx₀ ↦ upperHemicontinuousWithinAt_correspondenceArgmax hx₀ (hTu x₀ hx₀) (hTl x₀ hx₀)
     (hK x₀ hx₀) hTU hf
+
 /-- Pointwise specialization of `upperHemicontinuousWithinAt_correspondenceArgmax` at `x₀ : X`. -/
 theorem upperHemicontinuousAt_correspondenceArgmax (hTu : UpperHemicontinuousAt T x₀)
     (hTl : LowerHemicontinuousAt T x₀) (hK₀ : IsCompact (T x₀))
@@ -901,12 +968,14 @@ theorem upperHemicontinuousAt_correspondenceArgmax (hTu : UpperHemicontinuousAt 
   rw [← lowerHemicontinuousWithinAt_univ_iff] at hTl
   exact upperHemicontinuousWithinAt_correspondenceArgmax (mem_univ x₀) hTu hTl hK₀
     (fun _ _ ↦ subset_univ _) hf.continuousOn
+
 /-- Global **Berge Maximum Theorem** (`UpperHemicontinuous (correspondenceArgmax T f)`) on `X`. -/
 theorem upperHemicontinuous_correspondenceArgmax (hTu : UpperHemicontinuous T)
     (hTl : LowerHemicontinuous T) (hK : ∀ x, IsCompact (T x))
     (hf : Continuous (Function.uncurry f)) :
     UpperHemicontinuous (correspondenceArgmax T f) :=
   fun x₀ ↦ upperHemicontinuousAt_correspondenceArgmax (hTu x₀) (hTl x₀) (hK x₀) hf
+
 /-- **Berge's Minimum Theorem (Extremizer Upper Hemicontinuity Within `s` at `x₀`)**. -/
 theorem upperHemicontinuousWithinAt_correspondenceArgmin (hx₀ : x₀ ∈ s)
     (hTu : UpperHemicontinuousWithinAt T s x₀) (hTl : LowerHemicontinuousWithinAt T s x₀)
@@ -915,6 +984,7 @@ theorem upperHemicontinuousWithinAt_correspondenceArgmin (hx₀ : x₀ ∈ s)
     UpperHemicontinuousWithinAt (correspondenceArgmin T f) s x₀ := by
   rw [correspondenceArgmin_eq_correspondenceArgmax_neg]
   exact upperHemicontinuousWithinAt_correspondenceArgmax hx₀ hTu hTl hK₀ hTU hf.neg
+
 /-- **Berge's Minimum Theorem on `s`**. -/
 theorem upperHemicontinuousOn_correspondenceArgmin (hTu : UpperHemicontinuousOn T s)
     (hTl : LowerHemicontinuousOn T s) (hK : ∀ x ∈ s, IsCompact (T x)) (hTU : ∀ x ∈ s, T x ⊆ U)
@@ -922,6 +992,7 @@ theorem upperHemicontinuousOn_correspondenceArgmin (hTu : UpperHemicontinuousOn 
     UpperHemicontinuousOn (correspondenceArgmin T f) s := by
   rw [correspondenceArgmin_eq_correspondenceArgmax_neg]
   exact upperHemicontinuousOn_correspondenceArgmax hTu hTl hK hTU hf.neg
+
 /-- Pointwise specialization of `upperHemicontinuousWithinAt_correspondenceArgmin` at `x₀ : X`. -/
 theorem upperHemicontinuousAt_correspondenceArgmin (hTu : UpperHemicontinuousAt T x₀)
     (hTl : LowerHemicontinuousAt T x₀) (hK₀ : IsCompact (T x₀))
@@ -929,6 +1000,7 @@ theorem upperHemicontinuousAt_correspondenceArgmin (hTu : UpperHemicontinuousAt 
     UpperHemicontinuousAt (correspondenceArgmin T f) x₀ := by
   rw [correspondenceArgmin_eq_correspondenceArgmax_neg]
   exact upperHemicontinuousAt_correspondenceArgmax hTu hTl hK₀ hf.neg
+
 /-- Global **Berge Minimum Theorem** (`UpperHemicontinuous (correspondenceArgmin T f)`) on `X`. -/
 theorem upperHemicontinuous_correspondenceArgmin (hTu : UpperHemicontinuous T)
     (hTl : LowerHemicontinuous T) (hK : ∀ x, IsCompact (T x))
@@ -947,13 +1019,16 @@ section SharpnessWitnesses
 at `0` and `{0}` at `x ≠ 0`, witnessing sharpness of `LowerHemicontinuousAt`. -/
 noncomputable def bergeUpperWitness (x : Set.Icc (0 : ℝ) 1) : Set ℝ :=
   if x = 0 then Set.Icc 0 1 else {0}
+
 /-- Definitional unfolding of `bergeUpperWitness`. -/
 theorem bergeUpperWitness_def (x : Set.Icc (0 : ℝ) 1) :
     bergeUpperWitness x = if x = 0 then Set.Icc 0 1 else {0} := rfl
+
 /-- Evaluation of `bergeUpperWitness` at `0 : Set.Icc (0 : ℝ) 1`. -/
 @[simp, grind =]
 theorem bergeUpperWitness_zero :
     bergeUpperWitness 0 = Set.Icc (0 : ℝ) 1 := ite_eq_left rfl
+
 /-- Evaluation of `bergeUpperWitness` away from `0 : Set.Icc (0 : ℝ) 1`. -/
 theorem bergeUpperWitness_of_ne_zero {x : Set.Icc (0 : ℝ) 1} (hx : x ≠ 0) :
     bergeUpperWitness x = {0} := ite_eq_right hx
@@ -966,6 +1041,7 @@ theorem nonempty_bergeUpperWitness (x : Set.Icc (0 : ℝ) 1) :
     exact nonempty_Icc.mpr zero_le_one
   · rw [bergeUpperWitness_of_ne_zero hx]
     exact singleton_nonempty 0
+
 /-- Every fiber of `bergeUpperWitness` is compact in `ℝ`. -/
 theorem isCompact_bergeUpperWitness (x : Set.Icc (0 : ℝ) 1) :
     IsCompact (bergeUpperWitness x) := by
@@ -974,6 +1050,7 @@ theorem isCompact_bergeUpperWitness (x : Set.Icc (0 : ℝ) 1) :
     exact isCompact_Icc
   · rw [bergeUpperWitness_of_ne_zero hx]
     exact isCompact_singleton
+
 /-- Every fiber of `bergeUpperWitness` is `ℝ`-convex. -/
 theorem convex_bergeUpperWitness (x : Set.Icc (0 : ℝ) 1) :
     Convex ℝ (bergeUpperWitness x) := by
@@ -1019,6 +1096,7 @@ theorem upperSemicontinuous_correspondenceSup_bergeUpperWitness :
     UpperSemicontinuous (correspondenceSup bergeUpperWitness (fun _ y ↦ y)) :=
   upperSemicontinuous_correspondenceSup upperHemicontinuous_bergeUpperWitness
     isCompact_bergeUpperWitness nonempty_bergeUpperWitness continuous_snd.upperSemicontinuous
+
 /-- **Sharpness of `LowerHemicontinuousAt` in Berge's Marginal Semicontinuity Theorem**:
 `correspondenceSup bergeUpperWitness (fun _ y ↦ y)` is NOT lower semicontinuous at `0`. -/
 theorem not_lowerSemicontinuousAt_correspondenceSup_bergeUpperWitness :
@@ -1034,6 +1112,7 @@ theorem not_lowerSemicontinuousAt_correspondenceSup_bergeUpperWitness :
   have hvalx : 1 / 2 < correspondenceSup bergeUpperWitness (fun _ y ↦ y) x := hball hxdist
   rw [correspondenceSup_of_eq_singleton (bergeUpperWitness_of_ne_zero hxne)] at hvalx
   linarith
+
 /-- **Sharpness of `LowerHemicontinuousAt` in Berge's Maximum Theorem**:
 `correspondenceArgmax bergeUpperWitness (fun _ y ↦ y)` is NOT upper hemicontinuous at `0`. -/
 theorem not_upperHemicontinuousAt_correspondenceArgmax_bergeUpperWitness :
@@ -1057,13 +1136,16 @@ theorem not_upperHemicontinuousAt_correspondenceArgmax_bergeUpperWitness :
 and `Set.Icc 0 1` at `x ≠ 0`, witnessing sharpness of `UpperHemicontinuousAt`. -/
 noncomputable def bergeLowerWitness (x : Set.Icc (0 : ℝ) 1) : Set ℝ :=
   if x = 0 then {0} else Set.Icc 0 1
+
 /-- Definitional unfolding of `bergeLowerWitness`. -/
 theorem bergeLowerWitness_def (x : Set.Icc (0 : ℝ) 1) :
     bergeLowerWitness x = if x = 0 then {0} else Set.Icc 0 1 := rfl
+
 /-- Evaluation of `bergeLowerWitness` at `0 : Set.Icc (0 : ℝ) 1`. -/
 @[simp, grind =]
 theorem bergeLowerWitness_zero :
     bergeLowerWitness 0 = {(0 : ℝ)} := ite_eq_left rfl
+
 /-- Evaluation of `bergeLowerWitness` away from `0 : Set.Icc (0 : ℝ) 1`. -/
 theorem bergeLowerWitness_of_ne_zero {x : Set.Icc (0 : ℝ) 1} (hx : x ≠ 0) :
     bergeLowerWitness x = Set.Icc 0 1 := ite_eq_right hx
@@ -1076,6 +1158,7 @@ theorem nonempty_bergeLowerWitness (x : Set.Icc (0 : ℝ) 1) :
     exact singleton_nonempty 0
   · rw [bergeLowerWitness_of_ne_zero hx]
     exact nonempty_Icc.mpr zero_le_one
+
 /-- Every fiber of `bergeLowerWitness` is compact in `ℝ`. -/
 theorem isCompact_bergeLowerWitness (x : Set.Icc (0 : ℝ) 1) :
     IsCompact (bergeLowerWitness x) := by
@@ -1084,6 +1167,7 @@ theorem isCompact_bergeLowerWitness (x : Set.Icc (0 : ℝ) 1) :
     exact isCompact_singleton
   · rw [bergeLowerWitness_of_ne_zero hx]
     exact isCompact_Icc
+
 /-- Every fiber of `bergeLowerWitness` is `ℝ`-convex. -/
 theorem convex_bergeLowerWitness (x : Set.Icc (0 : ℝ) 1) :
     Convex ℝ (bergeLowerWitness x) := by
@@ -1117,6 +1201,7 @@ theorem lowerSemicontinuous_correspondenceSup_bergeLowerWitness :
     nonempty_bergeLowerWitness
     (fun x ↦ (isCompact_bergeLowerWitness x).bddAbove_image continuousOn_id)
     continuous_snd.lowerSemicontinuous
+
 /-- **Sharpness of `UpperHemicontinuousAt` in Berge's Marginal Semicontinuity Theorem**:
 `correspondenceSup bergeLowerWitness (fun _ y ↦ y)` is NOT upper semicontinuous at `0`. -/
 theorem not_upperSemicontinuousAt_correspondenceSup_bergeLowerWitness :
@@ -1132,6 +1217,7 @@ theorem not_upperSemicontinuousAt_correspondenceSup_bergeLowerWitness :
   have hvalx : correspondenceSup bergeLowerWitness (fun _ y ↦ y) x < 1 / 2 := hball hxdist
   rw [correspondenceSup_def, bergeLowerWitness_of_ne_zero hxne, correspondenceSup_id_icc] at hvalx
   linarith
+
 /-- **Sharpness of `UpperHemicontinuousAt` in Berge's Maximum Theorem**:
 `correspondenceArgmax bergeLowerWitness (fun _ y ↦ y)` is NOT upper hemicontinuous at `0`. -/
 theorem not_upperHemicontinuousAt_correspondenceArgmax_bergeLowerWitness :

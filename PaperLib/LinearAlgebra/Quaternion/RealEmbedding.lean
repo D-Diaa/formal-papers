@@ -89,10 +89,13 @@ theorem vecToReal_def (x : n → ℍ[R]) :
 
 @[simp, grind =] theorem vecToReal_apply_zero (x : n → ℍ[R]) (j : n) :
     vecToReal x (0, j) = (x j).re := (rfl)
+
 @[simp, grind =] theorem vecToReal_apply_one (x : n → ℍ[R]) (j : n) :
     vecToReal x (1, j) = (x j).imI := (rfl)
+
 @[simp, grind =] theorem vecToReal_apply_two (x : n → ℍ[R]) (j : n) :
     vecToReal x (2, j) = (x j).imJ := (rfl)
+
 @[simp, grind =] theorem vecToReal_apply_three (x : n → ℍ[R]) (j : n) :
     vecToReal x (3, j) = (x j).imK := (rfl)
 
@@ -105,12 +108,16 @@ theorem vecToReal_apply_eq_basisOneIJK_repr (x : n → ℍ[R]) (p : Fin 4) (j : 
 
 @[simp, grind =] theorem vecToReal_zero : vecToReal (0 : n → ℍ[R]) = 0 := by
   ext ⟨p, j⟩; fin_cases p <;> rfl
+
 @[simp, grind =] theorem vecToReal_add (x y : n → ℍ[R]) :
     vecToReal (x + y) = vecToReal x + vecToReal y := by ext ⟨p, j⟩; fin_cases p <;> rfl
+
 @[simp, grind =] theorem vecToReal_sub (x y : n → ℍ[R]) :
     vecToReal (x - y) = vecToReal x - vecToReal y := by ext ⟨p, j⟩; fin_cases p <;> rfl
+
 @[simp, grind =] theorem vecToReal_neg (x : n → ℍ[R]) :
     vecToReal (-x) = -vecToReal x := by ext ⟨p, j⟩; fin_cases p <;> rfl
+
 @[simp, grind =] theorem vecToReal_smul (r : R) (x : n → ℍ[R]) :
     vecToReal (r • x) = r • vecToReal x := by ext ⟨p, j⟩; fin_cases p <;> rfl
 
@@ -230,34 +237,49 @@ def quatToReal (Q : Matrix m n ℍ[R]) : Matrix (Fin 4 × m) (Fin 4 × n) R :=
 
 @[simp, grind =] theorem quatToReal_apply_zero_zero (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (0, i) (0, j) = (Q i j).re := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_zero_one (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (0, i) (1, j) = -(Q i j).imI := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_zero_two (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (0, i) (2, j) = -(Q i j).imJ := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_zero_three (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (0, i) (3, j) = -(Q i j).imK := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_one_zero (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (1, i) (0, j) = (Q i j).imI := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_one_one (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (1, i) (1, j) = (Q i j).re := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_one_two (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (1, i) (2, j) = -(Q i j).imK := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_one_three (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (1, i) (3, j) = (Q i j).imJ := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_two_zero (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (2, i) (0, j) = (Q i j).imJ := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_two_one (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (2, i) (1, j) = (Q i j).imK := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_two_two (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (2, i) (2, j) = (Q i j).re := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_two_three (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (2, i) (3, j) = -(Q i j).imI := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_three_zero (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (3, i) (0, j) = (Q i j).imK := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_three_one (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (3, i) (1, j) = -(Q i j).imJ := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_three_two (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (3, i) (2, j) = (Q i j).imI := (rfl)
+
 @[simp, grind =] theorem quatToReal_apply_three_three (Q : Matrix m n ℍ[R]) (i : m) (j : n) :
     Q.quatToReal (3, i) (3, j) = (Q i j).re := (rfl)
 
@@ -565,15 +587,20 @@ theorem realToQuatProj_apply (M : Matrix (Fin 4 × m) (Fin 4 × n) R) (i : m) (j
 
 @[simp, grind =] theorem realToQuatProj_zero :
     (0 : Matrix (Fin 4 × m) (Fin 4 × n) R).realToQuatProj = 0 := by ext i j <;> rfl
+
 @[simp, grind =] theorem realToQuatProj_one [DecidableEq n] :
     (1 : Matrix (Fin 4 × n) (Fin 4 × n) R).realToQuatProj = 1 := by
   ext i j <;> by_cases h : i = j <;> simp [Matrix.one_apply, h]
+
 @[simp, grind =] theorem realToQuatProj_add (M N : Matrix (Fin 4 × m) (Fin 4 × n) R) :
     (M + N).realToQuatProj = M.realToQuatProj + N.realToQuatProj := by ext i j <;> rfl
+
 @[simp, grind =] theorem realToQuatProj_sub (M N : Matrix (Fin 4 × m) (Fin 4 × n) R) :
     (M - N).realToQuatProj = M.realToQuatProj - N.realToQuatProj := by ext i j <;> rfl
+
 @[simp, grind =] theorem realToQuatProj_neg (M : Matrix (Fin 4 × m) (Fin 4 × n) R) :
     (-M).realToQuatProj = -M.realToQuatProj := by ext i j <;> rfl
+
 @[simp, grind =] theorem realToQuatProj_smul (r : R) (M : Matrix (Fin 4 × m) (Fin 4 × n) R) :
     (r • M).realToQuatProj = r • M.realToQuatProj := by ext i j <;> rfl
 

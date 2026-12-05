@@ -90,32 +90,40 @@ variable {Ω α Ξ : Type*} [MeasurableSpace Ω]
 /-- Measure-theoretic Expected Value of Perfect Information (maximization). -/
 noncomputable def evpiMax (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) : ℝ :=
   waitAndSeeSupVal μ X v ξ - recourseSupVal μ X v ξ
+
 lemma evpiMax_def (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMax μ X v ξ = waitAndSeeSupVal μ X v ξ - recourseSupVal μ X v ξ := by rfl
+
 @[simp, grind =] lemma evpiMax_apply (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMax μ X v ξ = waitAndSeeSupVal μ X v ξ - recourseSupVal μ X v ξ := by rfl
 
 /-- Measure-theoretic Value of the Stochastic Solution (maximization) relative to `xEV`. -/
 noncomputable def vssMax (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) : ℝ :=
   recourseSupVal μ X v ξ - expectedObjective μ v ξ xEV
+
 lemma vssMax_def (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) :
     vssMax μ X v ξ xEV = recourseSupVal μ X v ξ - expectedObjective μ v ξ xEV := by rfl
+
 @[simp, grind =] lemma vssMax_apply (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ)
     (xEV : α) : vssMax μ X v ξ xEV = recourseSupVal μ X v ξ - expectedObjective μ v ξ xEV := by rfl
 
 /-- Measure-theoretic Expected Value of Perfect Information (minimization). -/
 noncomputable def evpiMin (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) : ℝ :=
   recourseInfVal μ X f ξ - waitAndSeeInfVal μ X f ξ
+
 lemma evpiMin_def (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMin μ X f ξ = recourseInfVal μ X f ξ - waitAndSeeInfVal μ X f ξ := by rfl
+
 @[simp, grind =] lemma evpiMin_apply (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMin μ X f ξ = recourseInfVal μ X f ξ - waitAndSeeInfVal μ X f ξ := by rfl
 
 /-- Measure-theoretic Value of the Stochastic Solution (minimization) relative to `xEV`. -/
 noncomputable def vssMin (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) : ℝ :=
   expectedObjective μ f ξ xEV - recourseInfVal μ X f ξ
+
 lemma vssMin_def (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) :
     vssMin μ X f ξ xEV = expectedObjective μ f ξ xEV - recourseInfVal μ X f ξ := by rfl
+
 @[simp, grind =] lemma vssMin_apply (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ)
     (xEV : α) : vssMin μ X f ξ xEV = expectedObjective μ f ξ xEV - recourseInfVal μ X f ξ := by rfl
 
@@ -123,14 +131,17 @@ lemma vssMin_def (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω
 theorem evpiMin_neg (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMin μ X (fun x ξ₀ ↦ -v x ξ₀) ξ = evpiMax μ X v ξ := by
   rw [evpiMin_apply, evpiMax_apply, recourseInfVal_neg, waitAndSeeInfVal_neg]; ring
+
 /-- Cost-payoff negation invariance `evpiMax μ X (-f) ξ = evpiMin μ X f ξ`. -/
 theorem evpiMax_neg (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) :
     evpiMax μ X (fun x ξ₀ ↦ -f x ξ₀) ξ = evpiMin μ X f ξ := by
   rw [evpiMax_apply, evpiMin_apply, recourseSupVal_neg, waitAndSeeSupVal_neg]; ring
+
 /-- Cost-payoff negation invariance `vssMin μ X (-v) ξ xEV = vssMax μ X v ξ xEV`. -/
 theorem vssMin_neg (μ : Measure Ω) (X : Set α) (v : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) :
     vssMin μ X (fun x ξ₀ ↦ -v x ξ₀) ξ xEV = vssMax μ X v ξ xEV := by
   rw [vssMin_apply, vssMax_apply, recourseInfVal_neg, expectedObjective_neg]; ring
+
 /-- Cost-payoff negation invariance `vssMax μ X (-f) ξ xEV = vssMin μ X f ξ xEV`. -/
 theorem vssMax_neg (μ : Measure Ω) (X : Set α) (f : α → Ξ → ℝ) (ξ : Ω → Ξ) (xEV : α) :
     vssMax μ X (fun x ξ₀ ↦ -f x ξ₀) ξ xEV = vssMin μ X f ξ xEV := by
@@ -141,16 +152,19 @@ theorem evpiMax_eq_of_isMaxOn {μ : Measure Ω} {X : Set α} {v : α → Ξ → 
     (hxRP : xRP ∈ X) (hRP : IsMaxOn (expectedObjective μ v ξ) X xRP) :
     evpiMax μ X v ξ = waitAndSeeSupVal μ X v ξ - expectedObjective μ v ξ xRP := by
   rw [evpiMax_apply, recourseSupVal_eq_of_isMaxOn hxRP hRP]
+
 /-- Attained-optimizer representation of `vssMax` at an `RP` maximizer `xRP ∈ X`. -/
 theorem vssMax_eq_of_isMaxOn {μ : Measure Ω} {X : Set α} {v : α → Ξ → ℝ} {ξ : Ω → Ξ}
     {xRP xEV : α} (hxRP : xRP ∈ X) (hRP : IsMaxOn (expectedObjective μ v ξ) X xRP) :
     vssMax μ X v ξ xEV = expectedObjective μ v ξ xRP - expectedObjective μ v ξ xEV := by
   rw [vssMax_apply, recourseSupVal_eq_of_isMaxOn hxRP hRP]
+
 /-- Attained-optimizer representation of `evpiMin` at an `RP` minimizer `xRP ∈ X`. -/
 theorem evpiMin_eq_of_isMinOn {μ : Measure Ω} {X : Set α} {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α}
     (hxRP : xRP ∈ X) (hRP : IsMinOn (expectedObjective μ f ξ) X xRP) :
     evpiMin μ X f ξ = expectedObjective μ f ξ xRP - waitAndSeeInfVal μ X f ξ := by
   rw [evpiMin_apply, recourseInfVal_eq_of_isMinOn hxRP hRP]
+
 /-- Attained-optimizer representation of `vssMin` at an `RP` minimizer `xRP ∈ X`. -/
 theorem vssMin_eq_of_isMinOn {μ : Measure Ω} {X : Set α} {f : α → Ξ → ℝ} {ξ : Ω → Ξ}
     {xRP xEV : α} (hxRP : xRP ∈ X) (hRP : IsMinOn (expectedObjective μ f ξ) X xRP) :
@@ -165,9 +179,11 @@ variable {S α Ξ : Type*} [Fintype S]
 /-- Finite-scenario Expected Value of Perfect Information (maximization). -/
 noncomputable def weightedEvpiMax (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ) : ℝ :=
   weightedWaitAndSeeSupVal p X v ξ - weightedRecourseSupVal p X v ξ
+
 lemma weightedEvpiMax_def (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ) :
     weightedEvpiMax p X v ξ =
       weightedWaitAndSeeSupVal p X v ξ - weightedRecourseSupVal p X v ξ := by rfl
+
 @[simp, grind =] lemma weightedEvpiMax_apply (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ) :
     weightedEvpiMax p X v ξ =
       weightedWaitAndSeeSupVal p X v ξ - weightedRecourseSupVal p X v ξ := by rfl
@@ -175,9 +191,11 @@ lemma weightedEvpiMax_def (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (
 /-- Finite-scenario Value of the Stochastic Solution (maximization) relative to `xEV`. -/
 noncomputable def weightedVssMax (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ)
     (xEV : α) : ℝ := weightedRecourseSupVal p X v ξ - weightedObjective p v ξ xEV
+
 lemma weightedVssMax_def (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ) (xEV : α) :
     weightedVssMax p X v ξ xEV =
       weightedRecourseSupVal p X v ξ - weightedObjective p v ξ xEV := by rfl
+
 @[simp, grind =] lemma weightedVssMax_apply (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ)
     (xEV : α) :
     weightedVssMax p X v ξ xEV =
@@ -186,9 +204,11 @@ lemma weightedVssMax_def (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (�
 /-- Finite-scenario Expected Value of Perfect Information (minimization). -/
 noncomputable def weightedEvpiMin (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) : ℝ :=
   weightedRecourseInfVal p X f ξ - weightedWaitAndSeeInfVal p X f ξ
+
 lemma weightedEvpiMin_def (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) :
     weightedEvpiMin p X f ξ =
       weightedRecourseInfVal p X f ξ - weightedWaitAndSeeInfVal p X f ξ := by rfl
+
 @[simp, grind =] lemma weightedEvpiMin_apply (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) :
     weightedEvpiMin p X f ξ =
       weightedRecourseInfVal p X f ξ - weightedWaitAndSeeInfVal p X f ξ := by rfl
@@ -196,9 +216,11 @@ lemma weightedEvpiMin_def (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (
 /-- Finite-scenario Value of the Stochastic Solution (minimization) relative to `xEV`. -/
 noncomputable def weightedVssMin (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ)
     (xEV : α) : ℝ := weightedObjective p f ξ xEV - weightedRecourseInfVal p X f ξ
+
 lemma weightedVssMin_def (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) (xEV : α) :
     weightedVssMin p X f ξ xEV =
       weightedObjective p f ξ xEV - weightedRecourseInfVal p X f ξ := by rfl
+
 @[simp, grind =] lemma weightedVssMin_apply (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ)
     (xEV : α) :
     weightedVssMin p X f ξ xEV =
@@ -209,16 +231,19 @@ theorem weightedEvpiMin_neg (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ)
     weightedEvpiMin p X (fun x ξ₀ ↦ -v x ξ₀) ξ = weightedEvpiMax p X v ξ := by
   rw [weightedEvpiMin_apply, weightedEvpiMax_apply, weightedRecourseInfVal_neg,
     weightedWaitAndSeeInfVal_neg]; ring
+
 /-- Cost-payoff negation invariance `weightedEvpiMax p X (-f) ξ = weightedEvpiMin p X f ξ`. -/
 theorem weightedEvpiMax_neg (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) :
     weightedEvpiMax p X (fun x ξ₀ ↦ -f x ξ₀) ξ = weightedEvpiMin p X f ξ := by
   rw [weightedEvpiMax_apply, weightedEvpiMin_apply, weightedRecourseSupVal_neg,
     weightedWaitAndSeeSupVal_neg]; ring
+
 /-- Cost-payoff negation invariance `weightedVssMin p X (-v) ξ xEV = weightedVssMax p X v ξ xEV`. -/
 theorem weightedVssMin_neg (p : S → ℝ) (X : Set α) (v : α → Ξ → ℝ) (ξ : S → Ξ) (xEV : α) :
     weightedVssMin p X (fun x ξ₀ ↦ -v x ξ₀) ξ xEV = weightedVssMax p X v ξ xEV := by
   rw [weightedVssMin_apply, weightedVssMax_apply, weightedRecourseInfVal_neg,
     weightedObjective_neg]; ring
+
 /-- Cost-payoff negation invariance `weightedVssMax p X (-f) ξ xEV = weightedVssMin p X f ξ xEV`. -/
 theorem weightedVssMax_neg (p : S → ℝ) (X : Set α) (f : α → Ξ → ℝ) (ξ : S → Ξ) (xEV : α) :
     weightedVssMax p X (fun x ξ₀ ↦ -f x ξ₀) ξ xEV = weightedVssMin p X f ξ xEV := by
@@ -230,28 +255,33 @@ theorem weightedEvpiMax_eq_of_isMaxOn {p : S → ℝ} {X : Set α} {v : α → �
     {xRP : α} (hxRP : xRP ∈ X) (hRP : IsMaxOn (weightedObjective p v ξ) X xRP) :
     weightedEvpiMax p X v ξ = weightedWaitAndSeeSupVal p X v ξ - weightedObjective p v ξ xRP := by
   rw [weightedEvpiMax_apply, weightedRecourseSupVal_eq_of_isMaxOn hxRP hRP]
+
 /-- Scenario-gap sum representation of `weightedEvpiMax` at an `RP` maximizer `xRP ∈ X`. -/
 theorem weightedEvpiMax_eq_sum_sub_of_isMaxOn {p : S → ℝ} {X : Set α} {v : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP : α} (hxRP : xRP ∈ X) (hRP : IsMaxOn (weightedObjective p v ξ) X xRP) :
     weightedEvpiMax p X v ξ = ∑ s, p s * (sSup ((fun x ↦ v x (ξ s)) '' X) - v xRP (ξ s)) := by
   rw [weightedEvpiMax_eq_of_isMaxOn hxRP hRP, weightedWaitAndSeeSupVal_apply,
     weightedObjective_apply, ← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Attained-optimizer representation of `weightedVssMax` at an `RP` maximizer `xRP ∈ X`. -/
 theorem weightedVssMax_eq_of_isMaxOn {p : S → ℝ} {X : Set α} {v : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP xEV : α} (hxRP : xRP ∈ X) (hRP : IsMaxOn (weightedObjective p v ξ) X xRP) :
     weightedVssMax p X v ξ xEV = weightedObjective p v ξ xRP - weightedObjective p v ξ xEV := by
   rw [weightedVssMax_apply, weightedRecourseSupVal_eq_of_isMaxOn hxRP hRP]
+
 /-- Attained-optimizer representation of `weightedEvpiMin` at an `RP` minimizer `xRP ∈ X`. -/
 theorem weightedEvpiMin_eq_of_isMinOn {p : S → ℝ} {X : Set α} {f : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP : α} (hxRP : xRP ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP) :
     weightedEvpiMin p X f ξ = weightedObjective p f ξ xRP - weightedWaitAndSeeInfVal p X f ξ := by
   rw [weightedEvpiMin_apply, weightedRecourseInfVal_eq_of_isMinOn hxRP hRP]
+
 /-- Scenario-gap sum representation of `weightedEvpiMin` at an `RP` minimizer `xRP ∈ X`. -/
 theorem weightedEvpiMin_eq_sum_sub_of_isMinOn {p : S → ℝ} {X : Set α} {f : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP : α} (hxRP : xRP ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP) :
     weightedEvpiMin p X f ξ = ∑ s, p s * (f xRP (ξ s) - sInf ((fun x ↦ f x (ξ s)) '' X)) := by
   rw [weightedEvpiMin_eq_of_isMinOn hxRP hRP, weightedWaitAndSeeInfVal_apply,
     weightedObjective_apply, ← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Attained-optimizer representation of `weightedVssMin` at an `RP` minimizer `xRP ∈ X`. -/
 theorem weightedVssMin_eq_of_isMinOn {p : S → ℝ} {X : Set α} {f : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP xEV : α} (hxRP : xRP ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP) :
@@ -304,6 +334,7 @@ theorem expectedObjective_le_waitAndSeeSupVal {v : α → Ξ → ℝ} {ξ : Ω �
     expectedObjective μ v ξ x ≤ waitAndSeeSupVal μ X v ξ := by
   rw [expectedObjective_apply, waitAndSeeSupVal_apply]
   exact integral_mono_ae hInt hIntWS (hBdd.mono fun _ hω ↦ le_csSup hω ⟨x, hx, rfl⟩)
+
 /-- Bound `recourseSupVal μ X v ξ ≤ waitAndSeeSupVal μ X v ξ` on nonempty `X`. -/
 theorem recourseSupVal_le_waitAndSeeSupVal {v : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty)
     (hBdd : ∀ᵐ ω ∂μ, BddAbove ((fun y ↦ v y (ξ ω)) '' X))
@@ -313,6 +344,7 @@ theorem recourseSupVal_le_waitAndSeeSupVal {v : α → Ξ → ℝ} {ξ : Ω → 
   rw [recourseSupVal_apply]
   exact csSup_le (hX.image _) (by
     rintro _ ⟨x, hx, rfl⟩; exact expectedObjective_le_waitAndSeeSupVal hx hBdd (hInt x hx) hIntWS)
+
 /-- Nonnegativity of `evpiMax` in supremum form (`0 ≤ evpiMax μ X v ξ`). -/
 theorem evpiMax_nonneg {v : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty)
     (hBdd : ∀ᵐ ω ∂μ, BddAbove ((fun y ↦ v y (ξ ω)) '' X))
@@ -320,6 +352,7 @@ theorem evpiMax_nonneg {v : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty
     (hIntWS : Integrable (fun ω ↦ sSup ((fun y ↦ v y (ξ ω)) '' X)) μ) :
     0 ≤ evpiMax μ X v ξ :=
   sub_nonneg.mpr (recourseSupVal_le_waitAndSeeSupVal hX hBdd hInt hIntWS)
+
 /-- Nonnegativity of `evpiMax` at an attained `RP` maximizer `xRP ∈ X`. -/
 theorem evpiMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α} (hxRP : xRP ∈ X)
     (hRP : IsMaxOn (expectedObjective μ v ξ) X xRP)
@@ -329,10 +362,12 @@ theorem evpiMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP 
     0 ≤ evpiMax μ X v ξ := by
   rw [evpiMax_eq_of_isMaxOn hxRP hRP, sub_nonneg]
   exact expectedObjective_le_waitAndSeeSupVal hxRP hBdd hIntRP hIntWS
+
 /-- Nonnegativity of `vssMax` for `xEV ∈ X` when `expectedObjective μ v ξ '' X` is bounded above. -/
 theorem vssMax_nonneg {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddAbove ((expectedObjective μ v ξ) '' X)) : 0 ≤ vssMax μ X v ξ xEV :=
   sub_nonneg.mpr (le_recourseSupVal hxEV hBdd)
+
 /-- Nonnegativity of `vssMax` for `xEV ∈ X` when an `RP` maximizer `xRP` exists on `X`. -/
 theorem vssMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMaxOn (expectedObjective μ v ξ) X xRP) : 0 ≤ vssMax μ X v ξ xEV :=
@@ -348,6 +383,7 @@ theorem waitAndSeeInfVal_le_expectedObjective {f : α → Ξ → ℝ} {ξ : Ω �
     (hBdd.mono fun _ hω ↦ bddAbove_image_neg_of_bddBelow hω) hInt.neg
     (integrable_sSup_neg_of_sInf hIntWS)
   rw [expectedObjective_neg, waitAndSeeSupVal_neg] at h; linarith
+
 /-- Bound `waitAndSeeInfVal μ X f ξ ≤ recourseInfVal μ X f ξ` on nonempty `X`. -/
 theorem waitAndSeeInfVal_le_recourseInfVal {f : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty)
     (hBdd : ∀ᵐ ω ∂μ, BddBelow ((fun y ↦ f y (ξ ω)) '' X))
@@ -358,6 +394,7 @@ theorem waitAndSeeInfVal_le_recourseInfVal {f : α → Ξ → ℝ} {ξ : Ω → 
     (hBdd.mono fun _ hω ↦ bddAbove_image_neg_of_bddBelow hω)
     (fun x hx ↦ (hInt x hx).neg) (integrable_sSup_neg_of_sInf hIntWS)
   rw [recourseSupVal_neg, waitAndSeeSupVal_neg] at h; linarith
+
 /-- Nonnegativity of `evpiMin` in infimum form (`0 ≤ evpiMin μ X f ξ`). -/
 theorem evpiMin_nonneg {f : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty)
     (hBdd : ∀ᵐ ω ∂μ, BddBelow ((fun y ↦ f y (ξ ω)) '' X))
@@ -367,6 +404,7 @@ theorem evpiMin_nonneg {f : α → Ξ → ℝ} {ξ : Ω → Ξ} (hX : X.Nonempty
   rw [← evpiMax_neg]
   exact evpiMax_nonneg hX (hBdd.mono fun _ hω ↦ bddAbove_image_neg_of_bddBelow hω)
     (fun x hx ↦ (hInt x hx).neg) (integrable_sSup_neg_of_sInf hIntWS)
+
 /-- Nonnegativity of `evpiMin` at an attained `RP` minimizer `xRP ∈ X`. -/
 theorem evpiMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α} (hxRP : xRP ∈ X)
     (hRP : IsMinOn (expectedObjective μ f ξ) X xRP)
@@ -378,10 +416,12 @@ theorem evpiMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP 
   exact evpiMax_nonneg_of_isMaxOn hxRP (isMaxOn_expectedObjective_neg_iff.mpr hRP)
     (hBdd.mono fun _ hω ↦ bddAbove_image_neg_of_bddBelow hω) hIntRP.neg
     (integrable_sSup_neg_of_sInf hIntWS)
+
 /-- Nonnegativity of `vssMin` for `xEV ∈ X` when `expectedObjective μ f ξ '' X` is bounded below. -/
 theorem vssMin_nonneg {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddBelow ((expectedObjective μ f ξ) '' X)) : 0 ≤ vssMin μ X f ξ xEV :=
   sub_nonneg.mpr (recourseInfVal_le hxEV hBdd)
+
 /-- Nonnegativity of `vssMin` for `xEV ∈ X` when an `RP` minimizer `xRP` exists on `X`. -/
 theorem vssMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMinOn (expectedObjective μ f ξ) X xRP) : 0 ≤ vssMin μ X f ξ xEV :=
@@ -402,6 +442,7 @@ theorem weightedObjective_le_weightedWaitAndSeeSupVal {v : α → Ξ → ℝ} {�
   rcases eq_or_lt_of_le (hp s) with hZero | hPos
   · simp [← hZero]
   · exact mul_le_mul_of_nonneg_left (le_csSup (hBdd s hPos) ⟨x, hx, rfl⟩) hPos.le
+
 /-- Scenario-wise upper bounds on positive-weight scenarios yield `BddAbove` for
 `weightedObjective p v ξ '' X`. -/
 theorem bddAbove_weightedObjective_image {v : α → Ξ → ℝ} {ξ : S → Ξ} (hp : ∀ s, 0 ≤ p s)
@@ -409,6 +450,7 @@ theorem bddAbove_weightedObjective_image {v : α → Ξ → ℝ} {ξ : S → Ξ}
     BddAbove ((weightedObjective p v ξ) '' X) :=
   ⟨weightedWaitAndSeeSupVal p X v ξ, by
     rintro _ ⟨x, hx, rfl⟩; exact weightedObjective_le_weightedWaitAndSeeSupVal hp hx hBdd⟩
+
 /-- Finite-scenario bound `weightedRecourseSupVal p X v ξ ≤ weightedWaitAndSeeSupVal p X v ξ`. -/
 theorem weightedRecourseSupVal_le_weightedWaitAndSeeSupVal {v : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : ∀ s, 0 ≤ p s) (hX : X.Nonempty)
@@ -417,17 +459,20 @@ theorem weightedRecourseSupVal_le_weightedWaitAndSeeSupVal {v : α → Ξ → �
   rw [weightedRecourseSupVal_apply]
   exact csSup_le (hX.image _) (by
     rintro _ ⟨x, hx, rfl⟩; exact weightedObjective_le_weightedWaitAndSeeSupVal hp hx hBdd)
+
 /-- Nonnegativity of `weightedEvpiMax` under nonnegative weights. -/
 theorem weightedEvpiMax_nonneg {v : α → Ξ → ℝ} {ξ : S → Ξ} (hp : ∀ s, 0 ≤ p s) (hX : X.Nonempty)
     (hBdd : ∀ s, 0 < p s → BddAbove ((fun y ↦ v y (ξ s)) '' X)) :
     0 ≤ weightedEvpiMax p X v ξ :=
   sub_nonneg.mpr (weightedRecourseSupVal_le_weightedWaitAndSeeSupVal hp hX hBdd)
+
 /-- Nonnegativity of `weightedEvpiMax` on the scenario probability simplex. -/
 theorem IsScenarioSimplex.weightedEvpiMax_nonneg {v : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : IsScenarioSimplex p) (hX : X.Nonempty)
     (hBdd : ∀ s, 0 < p s → BddAbove ((fun y ↦ v y (ξ s)) '' X)) :
     0 ≤ weightedEvpiMax p X v ξ :=
   PaperLib.Optimization.weightedEvpiMax_nonneg hp.nonneg hX hBdd
+
 /-- Nonnegativity of `weightedEvpiMax` at an attained `RP` maximizer `xRP ∈ X`. -/
 theorem weightedEvpiMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S → Ξ} {xRP : α}
     (hp : ∀ s, 0 ≤ p s) (hxRP : xRP ∈ X) (hRP : IsMaxOn (weightedObjective p v ξ) X xRP)
@@ -435,15 +480,18 @@ theorem weightedEvpiMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S → Ξ
     0 ≤ weightedEvpiMax p X v ξ := by
   rw [weightedEvpiMax_eq_of_isMaxOn hxRP hRP, sub_nonneg]
   exact weightedObjective_le_weightedWaitAndSeeSupVal hp hxRP hBdd
+
 /-- Nonnegativity of `weightedVssMax` for `xEV ∈ X` when `weightedObjective p v ξ '' X` is bounded
 above. -/
 theorem weightedVssMax_nonneg {v : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddAbove ((weightedObjective p v ξ) '' X)) : 0 ≤ weightedVssMax p X v ξ xEV :=
   sub_nonneg.mpr (le_weightedRecourseSupVal hxEV hBdd)
+
 /-- Nonnegativity of `weightedVssMax` for `xEV ∈ X` when an `RP` maximizer `xRP` exists on `X`. -/
 theorem weightedVssMax_nonneg_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMaxOn (weightedObjective p v ξ) X xRP) : 0 ≤ weightedVssMax p X v ξ xEV :=
   weightedVssMax_nonneg hxEV (bddAbove_image_of_isMaxOn hRP)
+
 /-- Nonnegativity of `weightedVssMax` on the scenario simplex from scenario-wise upper bounds. -/
 theorem IsScenarioSimplex.weightedVssMax_nonneg {v : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α}
     (hp : IsScenarioSimplex p) (hxEV : xEV ∈ X)
@@ -459,6 +507,7 @@ theorem weightedWaitAndSeeInfVal_le_weightedObjective {f : α → Ξ → ℝ} {�
   have h := weightedObjective_le_weightedWaitAndSeeSupVal (v := fun y ξ₀ ↦ -f y ξ₀) hp hx
     fun s hs ↦ bddAbove_image_neg_of_bddBelow (hBdd s hs)
   rw [weightedObjective_neg, weightedWaitAndSeeSupVal_neg] at h; linarith
+
 /-- Scenario-wise lower bounds on positive-weight scenarios yield `BddBelow` for
 `weightedObjective p f ξ '' X`. -/
 theorem bddBelow_weightedObjective_image {f : α → Ξ → ℝ} {ξ : S → Ξ} (hp : ∀ s, 0 ≤ p s)
@@ -466,6 +515,7 @@ theorem bddBelow_weightedObjective_image {f : α → Ξ → ℝ} {ξ : S → Ξ}
     BddBelow ((weightedObjective p f ξ) '' X) :=
   ⟨weightedWaitAndSeeInfVal p X f ξ, by
     rintro _ ⟨x, hx, rfl⟩; exact weightedWaitAndSeeInfVal_le_weightedObjective hp hx hBdd⟩
+
 /-- Finite-scenario bound `weightedWaitAndSeeInfVal p X f ξ ≤ weightedRecourseInfVal p X f ξ`. -/
 theorem weightedWaitAndSeeInfVal_le_weightedRecourseInfVal {f : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : ∀ s, 0 ≤ p s) (hX : X.Nonempty)
@@ -474,18 +524,21 @@ theorem weightedWaitAndSeeInfVal_le_weightedRecourseInfVal {f : α → Ξ → �
   have h := weightedRecourseSupVal_le_weightedWaitAndSeeSupVal (v := fun y ξ₀ ↦ -f y ξ₀) hp hX
     fun s hs ↦ bddAbove_image_neg_of_bddBelow (hBdd s hs)
   rw [weightedRecourseSupVal_neg, weightedWaitAndSeeSupVal_neg] at h; linarith
+
 /-- Nonnegativity of `weightedEvpiMin` under nonnegative weights. -/
 theorem weightedEvpiMin_nonneg {f : α → Ξ → ℝ} {ξ : S → Ξ} (hp : ∀ s, 0 ≤ p s) (hX : X.Nonempty)
     (hBdd : ∀ s, 0 < p s → BddBelow ((fun y ↦ f y (ξ s)) '' X)) :
     0 ≤ weightedEvpiMin p X f ξ := by
   rw [← weightedEvpiMax_neg]
   exact weightedEvpiMax_nonneg hp hX fun s hs ↦ bddAbove_image_neg_of_bddBelow (hBdd s hs)
+
 /-- Nonnegativity of `weightedEvpiMin` on the scenario probability simplex. -/
 theorem IsScenarioSimplex.weightedEvpiMin_nonneg {f : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : IsScenarioSimplex p) (hX : X.Nonempty)
     (hBdd : ∀ s, 0 < p s → BddBelow ((fun y ↦ f y (ξ s)) '' X)) :
     0 ≤ weightedEvpiMin p X f ξ :=
   PaperLib.Optimization.weightedEvpiMin_nonneg hp.nonneg hX hBdd
+
 /-- Nonnegativity of `weightedEvpiMin` at an attained `RP` minimizer `xRP ∈ X`. -/
 theorem weightedEvpiMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ} {xRP : α}
     (hp : ∀ s, 0 ≤ p s) (hxRP : xRP ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP)
@@ -494,15 +547,18 @@ theorem weightedEvpiMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ
   rw [← weightedEvpiMax_neg]
   exact weightedEvpiMax_nonneg_of_isMaxOn hp hxRP (isMaxOn_weightedObjective_neg_iff.mpr hRP)
     fun s hs ↦ bddAbove_image_neg_of_bddBelow (hBdd s hs)
+
 /-- Nonnegativity of `weightedVssMin` for `xEV ∈ X` when `weightedObjective p f ξ '' X` is bounded
 below. -/
 theorem weightedVssMin_nonneg {f : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddBelow ((weightedObjective p f ξ) '' X)) : 0 ≤ weightedVssMin p X f ξ xEV :=
   sub_nonneg.mpr (weightedRecourseInfVal_le hxEV hBdd)
+
 /-- Nonnegativity of `weightedVssMin` for `xEV ∈ X` when an `RP` minimizer `xRP` exists on `X`. -/
 theorem weightedVssMin_nonneg_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMinOn (weightedObjective p f ξ) X xRP) : 0 ≤ weightedVssMin p X f ξ xEV :=
   weightedVssMin_nonneg hxEV (bddBelow_image_of_isMinOn hRP)
+
 /-- Nonnegativity of `weightedVssMin` on the scenario simplex from scenario-wise lower bounds. -/
 theorem IsScenarioSimplex.weightedVssMin_nonneg {f : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α}
     (hp : IsScenarioSimplex p) (hxEV : xEV ∈ X)
@@ -531,6 +587,7 @@ theorem evpiMax_eq_zero_iff_ae_sSup_eq_of_isMaxOn {v : α → Ξ → ℝ} {ξ : 
     sub_eq_zero, eq_comm,
     integral_eq_iff_of_ae_le hIntRP hIntWS (hBdd.mono fun _ hω ↦ le_csSup hω ⟨xRP, hxRP, rfl⟩)]
   exact ⟨fun h ↦ h.mono fun _ hω ↦ hω.symm, fun h ↦ h.mono fun _ hω ↦ hω.symm⟩
+
 /-- Measure-theoretic zero-EVPI characterization (`IsMaxOn` form): `evpiMax μ X v ξ = 0` iff `xRP`
 is scenario-wise optimal `μ`-almost everywhere. -/
 theorem evpiMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α} (hxRP : xRP ∈ X)
@@ -543,6 +600,7 @@ theorem evpiMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} 
   exact ⟨fun h ↦ (h.and hBdd).mono fun _ ⟨hEq, hω⟩ ↦
       isMaxOn_iff.mpr fun x hx ↦ hEq ▸ le_csSup hω ⟨x, hx, rfl⟩,
     fun h ↦ h.mono fun _ hMax ↦ Optimization.sSup_image_eq_of_isMaxOn hxRP hMax⟩
+
 /-- Measure-theoretic zero-EVPI characterization in minimization convention (infimal-value form). -/
 theorem evpiMin_eq_zero_iff_ae_sInf_eq_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α}
     (hxRP : xRP ∈ X) (hRP : IsMinOn (expectedObjective μ f ξ) X xRP)
@@ -555,6 +613,7 @@ theorem evpiMin_eq_zero_iff_ae_sInf_eq_of_isMinOn {f : α → Ξ → ℝ} {ξ : 
       (hBdd.mono fun _ hω ↦ bddAbove_image_neg_of_bddBelow hω) hIntRP.neg
       (integrable_sSup_neg_of_sInf hIntWS)]
   simp only [sSup_image_neg, neg_inj]
+
 /-- Measure-theoretic zero-EVPI characterization in minimization convention (`IsMinOn` form). -/
 theorem evpiMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP : α} (hxRP : xRP ∈ X)
     (hRP : IsMinOn (expectedObjective μ f ξ) X xRP)
@@ -575,11 +634,13 @@ theorem vssMax_eq_zero_iff {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xEV : α} (
   rw [vssMax_apply, sub_eq_zero]
   exact ⟨fun hEq ↦ isMaxOn_iff.mpr fun x hx ↦ hEq ▸ le_recourseSupVal hx hBdd,
     fun hMax ↦ recourseSupVal_eq_of_isMaxOn hxEV hMax⟩
+
 /-- Measure-theoretic zero-VSS characterization when an `RP` maximizer `xRP` exists on `X`. -/
 theorem vssMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMaxOn (expectedObjective μ v ξ) X xRP) :
     vssMax μ X v ξ xEV = 0 ↔ IsMaxOn (expectedObjective μ v ξ) X xEV :=
   vssMax_eq_zero_iff hxEV (bddAbove_image_of_isMaxOn hRP)
+
 /-- Measure-theoretic zero-VSS characterization (minimization). -/
 theorem vssMin_eq_zero_iff {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddBelow ((expectedObjective μ f ξ) '' X)) :
@@ -588,6 +649,7 @@ theorem vssMin_eq_zero_iff {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xEV : α} (
     funext fun x ↦ expectedObjective_neg μ f ξ x
   rw [← vssMax_neg, vssMax_eq_zero_iff hxEV (hFun ▸ bddAbove_image_neg_of_bddBelow hBdd),
     isMaxOn_expectedObjective_neg_iff]
+
 /-- Measure-theoretic zero-VSS characterization when an `RP` minimizer `xRP` exists on `X`. -/
 theorem vssMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : Ω → Ξ} {xRP xEV : α} (hxEV : xEV ∈ X)
     (hRP : IsMinOn (expectedObjective μ f ξ) X xRP) :
@@ -619,6 +681,7 @@ theorem weightedEvpiMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S �
   · rcases eq_or_lt_of_le (hp s) with hZero | hPos
     · simp [← hZero]
     · rw [Optimization.sSup_image_eq_of_isMaxOn hxRP (hMax s hPos), sub_self, mul_zero]
+
 /-- Finite-scenario zero-EVPI characterization on the scenario probability simplex. -/
 theorem IsScenarioSimplex.weightedEvpiMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP : α} (hp : IsScenarioSimplex p) (hxRP : xRP ∈ X)
@@ -626,6 +689,7 @@ theorem IsScenarioSimplex.weightedEvpiMax_eq_zero_iff_of_isMaxOn {v : α → Ξ 
     (hBdd : ∀ s, 0 < p s → BddAbove ((fun x ↦ v x (ξ s)) '' X)) :
     weightedEvpiMax p X v ξ = 0 ↔ ∀ s, 0 < p s → IsMaxOn (fun x ↦ v x (ξ s)) X xRP :=
   PaperLib.Optimization.weightedEvpiMax_eq_zero_iff_of_isMaxOn hp.nonneg hxRP hRP hBdd
+
 /-- Finite-scenario zero-EVPI characterization in minimization convention. -/
 theorem weightedEvpiMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ} {xRP : α}
     (hp : ∀ s, 0 ≤ p s) (hxRP : xRP ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP)
@@ -635,6 +699,7 @@ theorem weightedEvpiMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : S �
     weightedEvpiMax_eq_zero_iff_of_isMaxOn hp hxRP (isMaxOn_weightedObjective_neg_iff.mpr hRP)
       fun s hs ↦ bddAbove_image_neg_of_bddBelow (hBdd s hs)]
   simp only [isMaxOn_neg_iff_isMinOn]
+
 /-- Finite-scenario zero-EVPI characterization in minimization convention on the simplex. -/
 theorem IsScenarioSimplex.weightedEvpiMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ}
     {xRP : α} (hp : IsScenarioSimplex p) (hxRP : xRP ∈ X)
@@ -650,11 +715,13 @@ theorem weightedVssMax_eq_zero_iff {v : α → Ξ → ℝ} {ξ : S → Ξ} {xEV 
   rw [weightedVssMax_apply, sub_eq_zero]
   exact ⟨fun hEq ↦ isMaxOn_iff.mpr fun x hx ↦ hEq ▸ le_weightedRecourseSupVal hx hBdd,
     fun hMax ↦ weightedRecourseSupVal_eq_of_isMaxOn hxEV hMax⟩
+
 /-- Finite-scenario zero-VSS characterization when an `RP` maximizer `xRP` exists on `X`. -/
 theorem weightedVssMax_eq_zero_iff_of_isMaxOn {v : α → Ξ → ℝ} {ξ : S → Ξ} {xRP xEV : α}
     (hxEV : xEV ∈ X) (hRP : IsMaxOn (weightedObjective p v ξ) X xRP) :
     weightedVssMax p X v ξ xEV = 0 ↔ IsMaxOn (weightedObjective p v ξ) X xEV :=
   weightedVssMax_eq_zero_iff hxEV (bddAbove_image_of_isMaxOn hRP)
+
 /-- Finite-scenario zero-VSS characterization (minimization). -/
 theorem weightedVssMin_eq_zero_iff {f : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α} (hxEV : xEV ∈ X)
     (hBdd : BddBelow ((weightedObjective p f ξ) '' X)) :
@@ -663,6 +730,7 @@ theorem weightedVssMin_eq_zero_iff {f : α → Ξ → ℝ} {ξ : S → Ξ} {xEV 
     funext fun x ↦ weightedObjective_neg p f ξ x
   rw [← weightedVssMax_neg, weightedVssMax_eq_zero_iff hxEV (hFun ▸ bddAbove_image_neg_of_bddBelow
     hBdd), isMaxOn_weightedObjective_neg_iff]
+
 /-- Finite-scenario zero-VSS characterization when an `RP` minimizer `xRP` exists on `X`. -/
 theorem weightedVssMin_eq_zero_iff_of_isMinOn {f : α → Ξ → ℝ} {ξ : S → Ξ} {xRP xEV : α}
     (hxEV : xEV ∈ X) (hRP : IsMinOn (weightedObjective p f ξ) X xRP) :
@@ -692,6 +760,7 @@ theorem weightedRecourseSupVal_le_sSup_weightedScenarioPoint {v : α → Ξ → 
     rintro _ ⟨x, hx, rfl⟩
     exact le_trans (weightedObjective_le_map_weightedScenarioPoint hp hξ (hv x hx))
       (le_csSup hBdd ⟨x, hx, rfl⟩))
+
 /-- Slicewise convex Jensen bound `sInf ((fun x ↦ f x (weightedScenarioPoint p ξ)) '' X) ≤
 weightedRecourseInfVal p X f ξ`. -/
 theorem sInf_weightedScenarioPoint_le_weightedRecourseInfVal {f : α → Ξ → ℝ} {ξ : S → Ξ}
@@ -702,6 +771,7 @@ theorem sInf_weightedScenarioPoint_le_weightedRecourseInfVal {f : α → Ξ → 
   have h := weightedRecourseSupVal_le_sSup_weightedScenarioPoint (v := fun x ξ₀ ↦ -f x ξ₀)
     hp hX hξ (fun x hx ↦ (hf x hx).neg) (bddAbove_image_neg_of_bddBelow hBdd)
   rw [weightedRecourseSupVal_neg, sSup_image_neg] at h; linarith
+
 /-- Envelope-form Madansky inequality in finite scenarios (maximization). -/
 theorem weightedWaitAndSeeSupVal_le_sSup_of_concaveOn_envelope {v : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : IsScenarioSimplex p) (hξ : ∀ s, ξ s ∈ C)
@@ -710,6 +780,7 @@ theorem weightedWaitAndSeeSupVal_le_sSup_of_concaveOn_envelope {v : α → Ξ �
   rw [weightedWaitAndSeeSupVal_apply, weightedScenarioPoint_apply]
   simpa only [smul_eq_mul] using
     hEnv.le_map_sum (fun s _ ↦ hp.nonneg s) hp.sum_eq_one fun s _ ↦ hξ s
+
 /-- Envelope-form Madansky inequality in finite scenarios (minimization). -/
 theorem sInf_le_weightedWaitAndSeeInfVal_of_convexOn_envelope {f : α → Ξ → ℝ} {ξ : S → Ξ}
     (hp : IsScenarioSimplex p) (hξ : ∀ s, ξ s ∈ C)
@@ -737,6 +808,7 @@ theorem recourseSupVal_le_sSup_expectedScenarioPoint {v : α → Ξ → ℝ} {ξ
     rintro _ ⟨x, hx, rfl⟩
     exact le_trans (expectedObjective_le_map_expectedScenarioPoint hClosed hξ hIntξ (hv x hx)
       (hCont x hx) (hIntV x hx)) (le_csSup hBdd ⟨x, hx, rfl⟩))
+
 /-- Measure-theoretic slicewise convex Jensen bound `EV ≤ RP`. -/
 theorem sInf_expectedScenarioPoint_le_recourseInfVal {f : α → Ξ → ℝ} {ξ : Ω → Ξ}
     (hX : X.Nonempty) (hClosed : IsClosed C) (hξ : ∀ᵐ ω ∂μ, ξ ω ∈ C) (hIntξ : Integrable ξ μ)
@@ -748,6 +820,7 @@ theorem sInf_expectedScenarioPoint_le_recourseInfVal {f : α → Ξ → ℝ} {ξ
     hIntξ (fun x hx ↦ (hf x hx).neg) (fun x hx ↦ (hCont x hx).neg)
     (fun x hx ↦ (hIntF x hx).neg) (bddAbove_image_neg_of_bddBelow hBdd)
   rw [recourseSupVal_neg, sSup_image_neg] at h; linarith
+
 /-- Measure-theoretic envelope-form Madansky inequality (maximization). -/
 theorem waitAndSeeSupVal_le_sSup_of_concaveOn_envelope {v : α → Ξ → ℝ} {ξ : Ω → Ξ}
     (hClosed : IsClosed C) (hξ : ∀ᵐ ω ∂μ, ξ ω ∈ C) (hIntξ : Integrable ξ μ)
@@ -757,6 +830,7 @@ theorem waitAndSeeSupVal_le_sSup_of_concaveOn_envelope {v : α → Ξ → ℝ} {
     waitAndSeeSupVal μ X v ξ ≤ sSup ((fun x ↦ v x (expectedScenarioPoint μ ξ)) '' X) := by
   rw [waitAndSeeSupVal_apply, expectedScenarioPoint_apply]
   exact hEnv.le_map_integral hCont hClosed hξ hIntξ hIntWS
+
 /-- Measure-theoretic envelope-form Madansky inequality (minimization). -/
 theorem sInf_le_waitAndSeeInfVal_of_convexOn_envelope {f : α → Ξ → ℝ} {ξ : Ω → Ξ}
     (hClosed : IsClosed C) (hξ : ∀ᵐ ω ∂μ, ξ ω ∈ C) (hIntξ : Integrable ξ μ)
@@ -783,6 +857,7 @@ theorem weightedWaitAndSeeSupVal_le_sSup_weightedScenarioPoint {v : α → Ξ �
   rw [← weightedScenarioPoint_apply]
   exact weightedWaitAndSeeSupVal_le_sSup_of_concaveOn_envelope hp hξ
     (concaveOn_sSup_scenario hXne hX hC hv hBdd)
+
 /-- **Madansky's inequality (minimization)**: `sInf ((fun x ↦ f x (∑ s, p s • ξ s)) '' X) ≤
 weightedWaitAndSeeInfVal p X f ξ` under joint convexity on `X ×ˢ C`. -/
 theorem sInf_weightedScenarioPoint_le_weightedWaitAndSeeInfVal {f : α → Ξ → ℝ} {ξ : S → Ξ}
@@ -793,6 +868,7 @@ theorem sInf_weightedScenarioPoint_le_weightedWaitAndSeeInfVal {f : α → Ξ �
   rw [← weightedScenarioPoint_apply]
   exact sInf_le_weightedWaitAndSeeInfVal_of_convexOn_envelope hp hξ
     (convexOn_sInf_scenario hXne hX hC hf hBdd)
+
 /-- **Birge–Louveaux four-term maximization chain (`EMS ≤ RP ≤ WS ≤ EV`)**. -/
 theorem birge_louveaux_max_chain {v : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α}
     (hp : IsScenarioSimplex p) (hxEV : xEV ∈ X) (hX : Convex ℝ X) (hC : Convex ℝ C)
@@ -805,6 +881,7 @@ theorem birge_louveaux_max_chain {v : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : 
   exact ⟨le_weightedRecourseSupVal hxEV (bddAbove_weightedObjective_image hp.nonneg hBddS),
     weightedRecourseSupVal_le_weightedWaitAndSeeSupVal hp.nonneg ⟨xEV, hxEV⟩ hBddS,
     weightedWaitAndSeeSupVal_le_sSup_weightedScenarioPoint hp ⟨xEV, hxEV⟩ hX hC hξ hv hBdd⟩
+
 /-- **Birge–Louveaux four-term minimization chain (`EV ≤ WS ≤ RP ≤ EEV`)**. -/
 theorem birge_louveaux_min_chain {f : α → Ξ → ℝ} {ξ : S → Ξ} {xEV : α}
     (hp : IsScenarioSimplex p) (hxEV : xEV ∈ X) (hX : Convex ℝ X) (hC : Convex ℝ C)
@@ -826,7 +903,9 @@ end Madansky
 section Witnesses
 
 private noncomputable def finTwoHalf : Fin 2 → ℝ := fun _ ↦ 1 / 2
+
 private def finTwoZeroTwo : Fin 2 → ℝ := fun s ↦ if s = 0 then 0 else 2
+
 private def finTwoNegOneOne : Fin 2 → ℝ := fun s ↦ if s = 0 then -1 else 1
 
 private lemma isScenarioSimplex_finTwoHalf : IsScenarioSimplex finTwoHalf := by

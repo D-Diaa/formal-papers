@@ -468,9 +468,11 @@ variable {H₁ : ι₁ → SimpleGraph V₁} {H₂ : ι₂ → SimpleGraph V₂}
 /-- The identity isomorphism of a graph family `H`. -/
 def FactorizationIso.refl (H : ι → SimpleGraph V) : FactorizationIso H H :=
   ⟨Equiv.refl V, Equiv.refl ι, fun _ _ _ ↦ Iff.rfl⟩
+
 /-- The vertex equivalence of `FactorizationIso.refl H` is `Equiv.refl V`. -/
 @[simp] theorem FactorizationIso.refl_toEquiv (H : ι → SimpleGraph V) :
     (FactorizationIso.refl H).toEquiv = Equiv.refl V := by rfl
+
 /-- The index equivalence of `FactorizationIso.refl H` is `Equiv.refl ι`. -/
 @[simp] theorem FactorizationIso.refl_indexEquiv (H : ι → SimpleGraph V) :
     (FactorizationIso.refl H).indexEquiv = Equiv.refl ι := by rfl
@@ -479,9 +481,11 @@ def FactorizationIso.refl (H : ι → SimpleGraph V) : FactorizationIso H H :=
 def FactorizationIso.symm (e : FactorizationIso H₁ H₂) : FactorizationIso H₂ H₁ :=
   ⟨e.toEquiv.symm, e.indexEquiv.symm, fun j u v ↦ by
     simpa using (e.map_adj_iff (e.indexEquiv.symm j) (e.toEquiv.symm u) (e.toEquiv.symm v)).symm⟩
+
 /-- The vertex equivalence of `e.symm` is `e.toEquiv.symm`. -/
 @[simp] theorem FactorizationIso.symm_toEquiv (e : FactorizationIso H₁ H₂) :
     e.symm.toEquiv = e.toEquiv.symm := by rfl
+
 /-- The index equivalence of `e.symm` is `e.indexEquiv.symm`. -/
 @[simp] theorem FactorizationIso.symm_indexEquiv (e : FactorizationIso H₁ H₂) :
     e.symm.indexEquiv = e.indexEquiv.symm := by rfl
@@ -491,10 +495,12 @@ def FactorizationIso.trans (e₁ : FactorizationIso H₁ H₂) (e₂ : Factoriza
     FactorizationIso H₁ H₃ :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, e₁.indexEquiv.trans e₂.indexEquiv, fun i u v ↦
     (e₁.map_adj_iff i u v).trans (e₂.map_adj_iff (e₁.indexEquiv i) (e₁.toEquiv u) (e₁.toEquiv v))⟩
+
 /-- The vertex equivalence of `e₁.trans e₂` is `e₁.toEquiv.trans e₂.toEquiv`. -/
 @[simp] theorem FactorizationIso.trans_toEquiv
     (e₁ : FactorizationIso H₁ H₂) (e₂ : FactorizationIso H₂ H₃) :
     (e₁.trans e₂).toEquiv = e₁.toEquiv.trans e₂.toEquiv := by rfl
+
 /-- The index equivalence of `e₁.trans e₂` is `e₁.indexEquiv.trans e₂.indexEquiv`. -/
 @[simp] theorem FactorizationIso.trans_indexEquiv
     (e₁ : FactorizationIso H₁ H₂) (e₂ : FactorizationIso H₂ H₃) :
@@ -536,18 +542,23 @@ def FactorizationIso.toGraphIso {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V�
 `FactorizationIso H₁ H₂`. -/
 def AreIsomorphicFactorizations (H₁ : ι₁ → SimpleGraph V₁) (H₂ : ι₂ → SimpleGraph V₂) : Prop :=
   Nonempty (FactorizationIso H₁ H₂)
+
 /-- Definitional expansion of `PaperLib.SimpleGraph.AreIsomorphicFactorizations`. -/
 theorem areIsomorphicFactorizations_def (H₁ : ι₁ → SimpleGraph V₁) (H₂ : ι₂ → SimpleGraph V₂) :
     AreIsomorphicFactorizations H₁ H₂ = Nonempty (FactorizationIso H₁ H₂) := by rfl
+
 /-- Logical characterization of `PaperLib.SimpleGraph.AreIsomorphicFactorizations`. -/
 @[simp, grind =] theorem areIsomorphicFactorizations_iff :
     AreIsomorphicFactorizations H₁ H₂ ↔ Nonempty (FactorizationIso H₁ H₂) := by exact Iff.rfl
+
 /-- Reflexivity of `PaperLib.SimpleGraph.AreIsomorphicFactorizations`. -/
 theorem AreIsomorphicFactorizations.refl (H : ι → SimpleGraph V) :
     AreIsomorphicFactorizations H H := ⟨FactorizationIso.refl H⟩
+
 /-- Symmetry of `PaperLib.SimpleGraph.AreIsomorphicFactorizations`. -/
 theorem AreIsomorphicFactorizations.symm (h : AreIsomorphicFactorizations H₁ H₂) :
     AreIsomorphicFactorizations H₂ H₁ := h.map FactorizationIso.symm
+
 /-- Transitivity of `PaperLib.SimpleGraph.AreIsomorphicFactorizations`. -/
 theorem AreIsomorphicFactorizations.trans (h₁ : AreIsomorphicFactorizations H₁ H₂)
     (h₂ : AreIsomorphicFactorizations H₂ H₃) : AreIsomorphicFactorizations H₁ H₃ := by

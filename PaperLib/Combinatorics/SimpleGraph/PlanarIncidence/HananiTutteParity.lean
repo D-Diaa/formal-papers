@@ -685,12 +685,16 @@ segments joining consecutive entries. -/
 
 /-- `plTrace` of the empty chain is empty. -/
 @[simp] theorem plTrace_nil : plTrace [] = ∅ := rfl
+
 /-- `plTrace` of a singleton chain is empty. -/
 @[simp] theorem plTrace_singleton (a : Fin 2 → ℝ) : plTrace [a] = ∅ := rfl
+
 /-- `plSegs` of the empty chain is empty. -/
 @[simp] theorem plSegs_nil : plSegs [] = [] := rfl
+
 /-- `plSegs` of a singleton chain is empty. -/
 @[simp] theorem plSegs_singleton (a : Fin 2 → ℝ) : plSegs [a] = [] := rfl
+
 /-- `plSegs` step lemma on a chain of length at least two. -/
 @[simp] theorem plSegs_cons_cons (a b : Fin 2 → ℝ) (t : List (Fin 2 → ℝ)) :
     plSegs (a :: b :: t) = (a, b) :: plSegs (b :: t) := rfl
@@ -1228,11 +1232,13 @@ theorem not_segCrosses_of_perturb {a b p q a' b' p' q' : Fin 2 → ℝ} {δ : �
 /-- `listSegCrossParity` on the empty list is zero. -/
 @[simp] theorem listSegCrossParity_nil (s : (Fin 2 → ℝ) × (Fin 2 → ℝ)) :
     listSegCrossParity s [] = 0 := rfl
+
 /-- `listSegCrossParity` step equation on a cons list. -/
 @[simp] theorem listSegCrossParity_cons (s t : (Fin 2 → ℝ) × (Fin 2 → ℝ))
     (ts : List ((Fin 2 → ℝ) × (Fin 2 → ℝ))) :
     listSegCrossParity s (t :: ts) =
       zmod2Ind (SegCrosses s.1 s.2 t.1 t.2) + listSegCrossParity s ts := rfl
+
 /-- Definitional expansion of `chainCrossParity`. -/
 theorem chainCrossParity_eq (c₁ c₂ : List (Fin 2 → ℝ)) :
     chainCrossParity c₁ c₂ = ((plSegs c₁).map fun s ↦ listSegCrossParity s (plSegs c₂)).sum := rfl

@@ -38,14 +38,17 @@ theorem ultraBall_def [Fintype ι] (d : ι → ι → ℝ) (i : ι) (r : ℝ)
     [DecidablePred fun j ↦ j = i ∨ d i j ≤ r] :
     ultraBall d i r = Finset.univ.filter (fun j ↦ j = i ∨ d i j ≤ r) := by
   classical ext j; simp [ultraBall]
+
 @[simp, grind =] theorem mem_ultraBall_iff [Fintype ι] {d : ι → ι → ℝ} {i j : ι} {r : ℝ} :
     j ∈ ultraBall d i r ↔ j = i ∨ d i j ≤ r := by classical simp [ultraBall]
+
 theorem self_mem_ultraBall [Fintype ι] (d : ι → ι → ℝ) (i : ι) (r : ℝ) :
     i ∈ ultraBall d i r := by simp
 
 private lemma ultraBall_mono [Fintype ι] {d : ι → ι → ℝ} {i : ι} {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) :
     ultraBall d i r₁ ⊆ ultraBall d i r₂ := fun _ hj ↦ by
   rw [mem_ultraBall_iff] at hj ⊢; exact hj.imp id fun h ↦ h.trans hr
+
 private lemma ultraBall_subset_of_mem [Fintype ι] {d : ι → ι → ℝ} (hd : IsThreePointUltrametric d)
     {i k : ι} {r : ℝ} (hk : k ∈ ultraBall d i r) : ultraBall d k r ⊆ ultraBall d i r := by
   rcases mem_ultraBall_iff.mp hk with rfl | hdik; · exact Finset.Subset.refl _
@@ -96,6 +99,7 @@ theorem exists_ne_lca_eq_of_notMem_range_leaf [Nontrivial ι]
     (T.isTree.disjoint_sector_of_isChild_ne hc hc₂ h2)
     (T.isTree.isAncestor_trans hcl (T.lca_isAncestor_right i j)) hj
   exact hc_ne (hc1.symm.trans hc2)
+
 private lemma isChild_iff_covBy_isAncestor {G : SimpleGraph V} (hG : G.IsTree) {o u v : V} :
     hG.IsChild o u v ↔ u ≠ v ∧ hG.IsAncestor o u v ∧
       ∀ w, hG.IsAncestor o u w → hG.IsAncestor o w v → w = u ∨ w = v := by
@@ -105,6 +109,7 @@ private lemma isChild_iff_covBy_isAncestor {G : SimpleGraph V} (hG : G.IsTree) {
     have := hG.vertexLength_lt_of_isAncestor_ne hwv hwv_ne; have := hc.vertexLength_eq; omega
   · obtain ⟨c, huc, hcv⟩ := exists_child_of_isAncestor_ne hG huv hne
     exact (hcov c huc.isAncestor hcv).elim (fun h ↦ absurd h.symm huc.ne) (fun h ↦ h ▸ huc)
+
 private lemma iso_isAncestor_iff {T₁ : PhylogeneticTreeGraph ι V₁}
     {T₂ : PhylogeneticTreeGraph ι V₂} (e : T₁.Iso T₂) {u v : V₁} :
     T₂.isTree.IsAncestor T₂.root (e.graphIso u) (e.graphIso v) ↔
@@ -310,22 +315,28 @@ variable [Fintype ι] [DecidableEq ι] {d : ι → ι → ℝ}
 private noncomputable def cladeFamily (d : ι → ι → ℝ) : Finset (Finset ι) :=
   (Finset.univ.image fun i : ι ↦ ({i} : Finset ι)) ∪
     (Finset.univ : Finset ι).offDiag.image fun p ↦ ultraBall d p.1 (d p.1 p.2)
+
 private abbrev CladeVert (d : ι → ι → ℝ) : Type u := {C : Finset ι // C ∈ cladeFamily d}
+
 private lemma ultraBall_mem_cladeFamily (d : ι → ι → ℝ) {a b : ι} (hab : a ≠ b) :
     ultraBall d a (d a b) ∈ cladeFamily d := Finset.mem_union_right _ (Finset.mem_image.mpr
   ⟨(a, b), Finset.mem_offDiag.mpr ⟨Finset.mem_univ a, Finset.mem_univ b, hab⟩, rfl⟩)
+
 private noncomputable def cladeLeaf (d : ι → ι → ℝ) : ι ↪ CladeVert d :=
   ⟨fun i ↦ ⟨{i}, Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ i))⟩,
     fun _ _ h ↦ Finset.singleton_injective (Subtype.mk.inj h)⟩
+
 private lemma nonempty_of_mem_cladeFamily {C : Finset ι} (hC : C ∈ cladeFamily d) : C.Nonempty := by
   rcases Finset.mem_union.mp hC with hsing | hint
   · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hsing; exact ⟨i, Finset.mem_singleton_self i⟩
   · obtain ⟨p, -, rfl⟩ := Finset.mem_image.mp hint; exact ⟨p.1, self_mem_ultraBall d p.1 _⟩
+
 private lemma one_lt_card_of_notMem_leaf {v : CladeVert d}
     (hv : v ∉ Set.range (cladeLeaf d)) : 1 < v.1.card := by
   have := (nonempty_of_mem_cladeFamily v.2).card_pos
   by_contra hle; obtain ⟨i, hi⟩ := Finset.card_eq_one.mp (by omega : v.1.card = 1)
   exact hv ⟨i, Subtype.ext hi.symm⟩
+
 private lemma eq_ultraBall_of_mem_cladeFamily_of_one_lt_card {C : Finset ι}
     (hC : C ∈ cladeFamily d) (hcard : 1 < C.card) :
     ∃ a b : ι, a ≠ b ∧ C = ultraBall d a (d a b) := by
@@ -333,6 +344,7 @@ private lemma eq_ultraBall_of_mem_cladeFamily_of_one_lt_card {C : Finset ι}
   · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hsing; rw [Finset.card_singleton] at hcard; omega
   · obtain ⟨⟨a, b⟩, hp, rfl⟩ := Finset.mem_image.mp hint
     exact ⟨a, b, (Finset.mem_offDiag.mp hp).2.2, rfl⟩
+
 private lemma cladeFamily_laminar (hd : IsThreePointUltrametric d) {A B : Finset ι}
     (hA : A ∈ cladeFamily d) (hB : B ∈ cladeFamily d) : Disjoint A B ∨ A ⊆ B ∨ B ⊆ A := by
   rcases Finset.mem_union.mp hA with hAs | hAi
@@ -347,6 +359,7 @@ private lemma cladeFamily_laminar (hd : IsThreePointUltrametric d) {A B : Finset
       exact (le_total (d p₁.1 p₁.2) (d p₂.1 p₂.2)).elim
         (fun hr ↦ (ultraBall_subset_or_disjoint hd hr).imp id Or.inl)
         (fun hr ↦ (ultraBall_subset_or_disjoint hd hr).imp (fun h ↦ h.symm) Or.inr)
+
 private lemma sup_offDiag_lt_of_ssubset (hd : IsThreePointUltrametric d) {A B : Finset ι}
     (hA : A ∈ cladeFamily d) (hB : B ∈ cladeFamily d) (hAB : A ⊂ B)
     (hSA : A.offDiag.Nonempty) (hSB : B.offDiag.Nonempty) :
@@ -372,22 +385,28 @@ private lemma univ_mem_cladeFamily (d : ι → ι → ℝ) : (Finset.univ : Fins
     if hja : j = a then mem_ultraBall_iff.mpr (Or.inl hja) else mem_ultraBall_iff.mpr (Or.inr
       (hmax (a, j) (Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, Ne.symm hja⟩)))
   exact heq ▸ ultraBall_mem_cladeFamily d (Finset.mem_offDiag.mp hp).2.2
+
 private noncomputable def cladeRoot (d : ι → ι → ℝ) : CladeVert d :=
   ⟨Finset.univ, univ_mem_cladeFamily d⟩
+
 private noncomputable def cladeSupersets (v : CladeVert d) : Finset (CladeVert d) :=
   Finset.univ.filter fun u : CladeVert d ↦ v.1 ⊂ u.1
+
 private lemma cladeSupersets_nonempty {v : CladeVert d} (hv : v ≠ cladeRoot d) :
     (cladeSupersets v).Nonempty := ⟨cladeRoot d, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
   ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ v.1, fun h ↦ hv (Subtype.ext h)⟩⟩⟩
+
 private noncomputable def cladePar (d : ι → ι → ℝ) (v : CladeVert d) : CladeVert d :=
   if hv : v = cladeRoot d then cladeRoot d else Classical.choose (Finset.exists_min_image
     (cladeSupersets v) (fun u ↦ u.1.card) (cladeSupersets_nonempty hv))
+
 private lemma ssubset_cladePar {v : CladeVert d} (hv : v ≠ cladeRoot d) :
     v.1 ⊂ (cladePar d v).1 := by
   have hm : cladePar d v ∈ cladeSupersets v := by simpa only [cladePar, hv, ↓reduceDIte] using
     (Classical.choose_spec (Finset.exists_min_image (cladeSupersets v) (fun u ↦ u.1.card)
       (cladeSupersets_nonempty hv))).1
   exact (Finset.mem_filter.mp hm).2
+
 private lemma ssubset_iff_cladePar_subset (hd : IsThreePointUltrametric d)
     {v : CladeVert d} (hv : v ≠ cladeRoot d) (u : CladeVert d) :
     v.1 ⊂ u.1 ↔ (cladePar d v).1 ⊆ u.1 := by
@@ -400,12 +419,14 @@ private lemma ssubset_iff_cladePar_subset (hd : IsThreePointUltrametric d)
   have hndisj := Finset.not_disjoint_iff.mpr ⟨x, (ssubset_cladePar hv).subset hx, hvu.subset hx⟩
   exact ((cladeFamily_laminar hd (cladePar d v).2 u.2).resolve_left hndisj).elim id
     fun hsup ↦ (Finset.eq_of_subset_of_card_le hsup hcard).symm.subset
+
 private noncomputable def cladeGraph (d : ι → ι → ℝ) : SimpleGraph (CladeVert d) where
   Adj u v := (u ≠ cladeRoot d ∧ v = cladePar d u) ∨ (v ≠ cladeRoot d ∧ u = cladePar d v)
   symm := ⟨fun _ _ h ↦ h.elim Or.inr Or.inl⟩
   loopless := ⟨fun _ h ↦ h.elim
     (fun ⟨hu, heq⟩ ↦ (ssubset_cladePar hu).ne (congrArg Subtype.val heq))
     (fun ⟨hu, heq⟩ ↦ (ssubset_cladePar hu).ne (congrArg Subtype.val heq))⟩
+
 private noncomputable def cladeEdgeEquiv (d : ι → ι → ℝ) :
     {v : CladeVert d // v ≠ cladeRoot d} ≃ (cladeGraph d).edgeSet :=
   Equiv.ofBijective (fun v ↦ ⟨s(v.1, cladePar d v.1), Or.inl ⟨v.2, rfl⟩⟩) ⟨fun v₁ v₂ heq ↦ by
@@ -418,6 +439,7 @@ private noncomputable def cladeEdgeEquiv (d : ι → ι → ℝ) :
       rcases hs' with ⟨hu, hpar⟩ | ⟨hw, hpar⟩
       · subst hpar; exact ⟨⟨u, hu⟩, rfl⟩
       · subst hpar; exact ⟨⟨w, hw⟩, Subtype.ext Sym2.eq_swap⟩) s hs⟩
+
 private lemma cladeGraph_isTree (d : ι → ι → ℝ) : (cladeGraph d).IsTree := by
   have hreach : ∀ v : CladeVert d, (cladeGraph d).Reachable v (cladeRoot d) := fun v ↦ by
     obtain ⟨k, hk⟩ : ∃ k, Fintype.card ι - v.1.card = k := ⟨_, rfl⟩
@@ -439,6 +461,7 @@ private lemma cladeGraph_isTree (d : ι → ι → ℝ) : (cladeGraph d).IsTree 
         fun v ↦ ⟨v.1, (Finset.mem_erase.mp v.2).1⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
   rw [heq, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
   have : 0 < Fintype.card (CladeVert d) := Fintype.card_pos_iff.mpr ⟨cladeRoot d⟩; omega
+
 private lemma cladeGraph_child_and_isAncestor (hd : IsThreePointUltrametric d) (v : CladeVert d) :
     (v ≠ cladeRoot d → (cladeGraph_isTree d).IsChild (cladeRoot d) (cladePar d v) v) ∧
     (∀ u : CladeVert d, (cladeGraph_isTree d).IsAncestor (cladeRoot d) u v ↔ v.1 ⊆ u.1) := by
@@ -463,6 +486,7 @@ private lemma cladeGraph_child_and_isAncestor (hd : IsThreePointUltrametric d) (
       exact ⟨fun h ↦ h.elim (fun heq ↦ heq ▸ Finset.Subset.refl _) And.left,
         fun hsub ↦ if huv : u = v then Or.inl huv
           else Or.inr ⟨hsub, fun hval ↦ huv (Subtype.ext hval.symm)⟩⟩
+
 private lemma exists_max_child_containing (hd : IsThreePointUltrametric d)
     {u : CladeVert d} {a : ι} (ha : a ∈ u.1) (hcard : 1 < u.1.card) :
     ∃ w : CladeVert d, w ≠ cladeRoot d ∧ cladePar d w = u ∧ a ∈ w.1 := by
@@ -482,6 +506,7 @@ private lemma exists_max_child_containing (hd : IsThreePointUltrametric d)
   have := hwmax (cladePar d w) (Finset.mem_filter.mpr ⟨Finset.mem_univ _,
     (ssubset_cladePar hw_root).subset haw,
     ssubset_iff_subset_ne.mpr ⟨hpu, fun hval ↦ hne (Subtype.ext hval)⟩⟩); omega
+
 private lemma exists_two_children_cladePar (hd : IsThreePointUltrametric d)
     {u : CladeVert d} (hu_int : u ∉ Set.range (cladeLeaf d)) :
     ∃ w₁ w₂ : CladeVert d, w₁ ≠ w₂ ∧
@@ -503,10 +528,12 @@ private lemma exists_two_children_cladePar (hd : IsThreePointUltrametric d)
     ⟨(a, b), hab_w₁⟩ hSu
   rw [sup_offDiag_ultraBall_eq hd hab hSu] at hlt
   linarith [Finset.le_sup' (f := fun p : ι × ι ↦ d p.1 p.2) hab_w₁]
+
 private lemma card_le_ncard_neighborSet {u : CladeVert d} {T : Finset (CladeVert d)}
     (h : ∀ x ∈ T, (cladeGraph d).Adj u x) : T.card ≤ ((cladeGraph d).neighborSet u).ncard := by
   simpa only [Set.ncard_coe_finset] using Set.ncard_le_ncard (s := (T : Set _))
     (t := (cladeGraph d).neighborSet u) (fun x hx ↦ h x (Finset.mem_coe.mp hx)) (Set.toFinite _)
+
 private lemma cladeLeaf_ncard_le_one (d : ι → ι → ℝ) (i : ι) :
     ((cladeGraph d).neighborSet (cladeLeaf d i)).ncard ≤ 1 := by
   refine (Set.ncard_le_ncard (t := {cladePar d (cladeLeaf d i)}) (fun w hw ↦ ?_)
@@ -515,6 +542,7 @@ private lemma cladeLeaf_ncard_le_one (d : ι → ι → ℝ) (i : ι) :
   have hss := ssubset_cladePar hw_root; rw [← hpar] at hss
   have hcard : w.1.card < ({i} : Finset ι).card := Finset.card_lt_card hss
   have := (nonempty_of_mem_cladeFamily w.2).card_pos; rw [Finset.card_singleton] at hcard; omega
+
 private lemma three_le_ncard_of_internal (hd : IsThreePointUltrametric d)
     {u : CladeVert d} (hu_root : u ≠ cladeRoot d) (hu_int : u ∉ Set.range (cladeLeaf d)) :
     3 ≤ ((cladeGraph d).neighborSet u).ncard := by
@@ -529,6 +557,7 @@ private lemma three_le_ncard_of_internal (hd : IsThreePointUltrametric d)
     rcases Finset.mem_insert.mp hx with rfl | hx; · exact Or.inr ⟨hw₁r, hw₁p.symm⟩
     rw [Finset.mem_singleton.mp hx]; exact Or.inr ⟨hw₂r, hw₂p.symm⟩
   rwa [Finset.card_insert_of_notMem (by simp [hp1, hp2]), Finset.card_pair h12] at hle
+
 private noncomputable def cladeTreeGraph (hd : IsThreePointUltrametric d) :
     PhylogeneticTreeGraph ι (CladeVert d) where
   graph := cladeGraph d; isTree := cladeGraph_isTree d; finite_verts := inferInstance
@@ -549,8 +578,10 @@ private noncomputable def cladeTreeGraph (hd : IsThreePointUltrametric d) :
       rcases Finset.mem_insert.mp hx with rfl | hx; · exact Or.inr ⟨hw₁r, hw₁p.symm⟩
       rw [Finset.mem_singleton.mp hx]; exact Or.inr ⟨hw₂r, hw₂p.symm⟩
     rw [Finset.card_pair h12] at hle; omega
+
 private noncomputable def cladeHeight (d : ι → ι → ℝ) (v : CladeVert d) : ℝ :=
   if h : v.1.offDiag.Nonempty then (1 / 2 : ℝ) * v.1.offDiag.sup' h (fun p ↦ d p.1 p.2) else 0
+
 private noncomputable def cladeEquidistantTree (hd : IsThreePointUltrametric d) :
     EquidistantTree ι (CladeVert d) where
   toGraph := cladeTreeGraph hd; height := cladeHeight d
@@ -570,6 +601,7 @@ private noncomputable def cladeEquidistantTree (hd : IsThreePointUltrametric d) 
       ⟨(x, y), Finset.mem_offDiag.mpr ⟨hv_ssub.subset hx, hv_ssub.subset hy, hxy⟩⟩
     have := sup_offDiag_lt_of_ssubset hd v.2 u.2 hv_ssub hSv hSu
     simp only [cladeHeight, hSv, hSu, ↓reduceDIte]; linarith
+
 private lemma cladeTreeGraph_lca_eq (hd : IsThreePointUltrametric d) {i j : ι} (hij : i ≠ j) :
     (cladeTreeGraph hd).lca i j = ⟨ultraBall d i (d i j), ultraBall_mem_cladeFamily d hij⟩ := by
   let b : CladeVert d := ⟨ultraBall d i (d i j), ultraBall_mem_cladeFamily d hij⟩

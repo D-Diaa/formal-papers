@@ -243,20 +243,24 @@ theorem derivesILM_iff_exists_conjList {Γ : Set (InterpretabilityFormula P)}
 
 /-- $\mathbf{ILM}$-consistency: `Γ` does not derive `bot` in `DerivesILM`. -/
 def IsConsistentILM (Γ : Set (InterpretabilityFormula P)) : Prop := ¬ DerivesILM Γ .bot
+
 /-- Definitional unfolding of `IsConsistentILM`. -/
 lemma isConsistentILM_def (Γ : Set (InterpretabilityFormula P)) :
     IsConsistentILM Γ = ¬ DerivesILM Γ .bot := rfl
+
 @[simp, grind =] lemma isConsistentILM_iff {Γ : Set (InterpretabilityFormula P)} :
     IsConsistentILM Γ ↔ ¬ DerivesILM Γ .bot := Iff.rfl
 
 /-- Maximal $\mathbf{ILM}$-consistency. -/
 def IsMaximalConsistentILM (M : Set (InterpretabilityFormula P)) : Prop :=
   IsConsistentILM M ∧ ∀ φ : InterpretabilityFormula P, IsConsistentILM (insert φ M) → φ ∈ M
+
 /-- Definitional unfolding of `IsMaximalConsistentILM`. -/
 lemma isMaximalConsistentILM_def (M : Set (InterpretabilityFormula P)) :
     IsMaximalConsistentILM M =
       (IsConsistentILM M ∧
         ∀ φ : InterpretabilityFormula P, IsConsistentILM (insert φ M) → φ ∈ M) := rfl
+
 @[simp, grind =] lemma isMaximalConsistentILM_iff {M : Set (InterpretabilityFormula P)} :
     IsMaximalConsistentILM M ↔
       IsConsistentILM M ∧

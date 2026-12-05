@@ -44,22 +44,29 @@ namespace PseudoEuclidean
 section SingleTimelikeSign
 /-- Lorentzian causal sign vector on `Fin m` with `-1` at `i₀` and `1` elsewhere. -/
 def singleTimelikeSign {m : ℕ} (i₀ : Fin m) : Fin m → ℝ := fun i ↦ if i = i₀ then -1 else 1
+
 theorem singleTimelikeSign_def {m : ℕ} (i₀ : Fin m) :
     singleTimelikeSign i₀ = fun i ↦ if i = i₀ then -1 else 1 := rfl
+
 @[simp, grind =] theorem singleTimelikeSign_apply {m : ℕ} (i₀ i : Fin m) :
     singleTimelikeSign i₀ i = if i = i₀ then -1 else 1 := rfl
+
 theorem singleTimelikeSign_self {m : ℕ} (i₀ : Fin m) : singleTimelikeSign i₀ i₀ = -1 := by simp
+
 theorem singleTimelikeSign_of_ne {m : ℕ} {i₀ i : Fin m} (hi : i ≠ i₀) :
     singleTimelikeSign i₀ i = 1 := by simp [hi]
+
 /-- Every `singleTimelikeSign i₀` is a causal sign vector. -/
 theorem isCausalSignVec_singleTimelikeSign {m : ℕ} (i₀ : Fin m) :
     IsCausalSignVec (singleTimelikeSign i₀) := fun i ↦ by
   rw [singleTimelikeSign_apply]; split_ifs <;> norm_num
+
 /-- The product of all entries of `singleTimelikeSign i₀` equals `-1`. -/
 theorem prod_singleTimelikeSign {m : ℕ} (i₀ : Fin m) :
     (∏ i : Fin m, singleTimelikeSign i₀ i) = -1 :=
   (Finset.prod_eq_single i₀ (fun _ _ hi ↦ singleTimelikeSign_of_ne hi)
     (fun h ↦ absurd (Finset.mem_univ i₀) h)).trans (singleTimelikeSign_self i₀)
+
 /-- On `Fin 4`, `singleTimelikeSign 0` equals `![(-1 : ℝ), 1, 1, 1]`. -/
 theorem singleTimelikeSign_zero_fin4 : singleTimelikeSign (0 : Fin 4) = ![(-1 : ℝ), 1, 1, 1] := by
   ext i; fin_cases i <;> simp
@@ -78,16 +85,21 @@ def HasParallelFrameAt (t : ℝ) : Prop :=
   IsCausalSignVec ε ∧ IsPseudoOrthonormalFrame ε δ (B t) ∧ HasDerivAt γ (B t 0) t ∧
     HasDerivAt (fun s ↦ B s 0) (∑ i : Fin n, k i t • B t i.succ) t ∧
     ∀ i : Fin n, HasDerivAt (fun s ↦ B s i.succ) (-(δ 0 * δ i.succ * k i t) • B t 0) t
+
 /-- `B` is a parallel (Bishop) transport frame along `γ` on every point of `I ⊆ ℝ`. -/
 def HasParallelFrameOn (I : Set ℝ) : Prop := ∀ t ∈ I, HasParallelFrameAt ε δ γ B k t
+
 /-- `B` is a global parallel (Bishop) transport frame along `γ` on all of `ℝ`. -/
 def HasParallelFrame : Prop := ∀ t : ℝ, HasParallelFrameAt ε δ γ B k t
+
 theorem hasParallelFrameAt_def (t : ℝ) :
     HasParallelFrameAt ε δ γ B k t = (IsCausalSignVec ε ∧ IsPseudoOrthonormalFrame ε δ (B t) ∧
       HasDerivAt γ (B t 0) t ∧ HasDerivAt (fun s ↦ B s 0) (∑ i : Fin n, k i t • B t i.succ) t ∧
       ∀ i : Fin n, HasDerivAt (fun s ↦ B s i.succ) (-(δ 0 * δ i.succ * k i t) • B t 0) t) := rfl
+
 theorem hasParallelFrameOn_def (I : Set ℝ) :
     HasParallelFrameOn ε δ γ B k I = ∀ t ∈ I, HasParallelFrameAt ε δ γ B k t := rfl
+
 theorem hasParallelFrame_def :
     HasParallelFrame ε δ γ B k = ∀ t : ℝ, HasParallelFrameAt ε δ γ B k t := rfl
 end Defs
@@ -101,10 +113,13 @@ variable {n : ℕ} {ε δ : Fin (n + 1) → ℝ} {γ : ℝ → Fin (n + 1) → �
       HasDerivAt (fun s ↦ B s 0) (∑ i : Fin n, k i t • B t i.succ) t ∧
       ∀ i : Fin n, HasDerivAt (fun s ↦ B s i.succ) (-(δ 0 * δ i.succ * k i t) • B t 0) t :=
   Iff.rfl
+
 @[simp, grind =] theorem hasParallelFrameOn_iff :
     HasParallelFrameOn ε δ γ B k I ↔ ∀ t ∈ I, HasParallelFrameAt ε δ γ B k t := Iff.rfl
+
 @[simp, grind =] theorem hasParallelFrame_iff :
     HasParallelFrame ε δ γ B k ↔ ∀ t : ℝ, HasParallelFrameAt ε δ γ B k t := Iff.rfl
+
 theorem hasParallelFrameOn_univ :
     HasParallelFrameOn ε δ γ B k Set.univ ↔ HasParallelFrame ε δ γ B k := by simp
 
@@ -112,38 +127,51 @@ namespace HasParallelFrameAt
 variable (h : HasParallelFrameAt ε δ γ B k t)
 include h
 theorem isCausalSignVec_ambient : IsCausalSignVec ε := h.1
+
 theorem isPseudoOrthonormalFrame : IsPseudoOrthonormalFrame ε δ (B t) := h.2.1
+
 theorem isCausalSignVec_frame : IsCausalSignVec δ := h.2.1.isCausalSignVec
+
 theorem hasDerivAt_curve : HasDerivAt γ (B t 0) t := h.2.2.1
+
 theorem hasDerivAt_tangent : HasDerivAt (fun s ↦ B s 0) (∑ i : Fin n, k i t • B t i.succ) t :=
   h.2.2.2.1
+
 theorem hasDerivAt_normal (i : Fin n) :
     HasDerivAt (fun s ↦ B s i.succ) (-(δ 0 * δ i.succ * k i t) • B t 0) t := h.2.2.2.2 i
+
 theorem deriv_curve : deriv γ t = B t 0 := h.hasDerivAt_curve.deriv
+
 theorem deriv_tangent : deriv (fun s ↦ B s 0) t = ∑ i : Fin n, k i t • B t i.succ :=
   h.hasDerivAt_tangent.deriv
+
 theorem deriv_normal (i : Fin n) :
     deriv (fun s ↦ B s i.succ) t = -(δ 0 * δ i.succ * k i t) • B t 0 :=
   (h.hasDerivAt_normal i).deriv
+
 theorem continuousAt_frame (a : Fin (n + 1)) : ContinuousAt (fun s ↦ B s a) t :=
   Fin.cases h.hasDerivAt_tangent.continuousAt (fun i ↦ (h.hasDerivAt_normal i).continuousAt) a
 
 /-- Unit-speed identity `⟨γ'(t), γ'(t)⟩_ε = δ 0`. -/
 theorem signedInner_deriv_curve_self : signedInner ε (deriv γ t) (deriv γ t) = δ 0 := by
   rw [h.deriv_curve, h.isPseudoOrthonormalFrame.signedInner_self 0]
+
 /-- The velocity `γ'(t)` of a curve with a parallel frame is non-null. -/
 theorem isNonNullVec_deriv_curve :
     TauCeti.Manifold.IsNonNullVec (signedBilinForm ε) (deriv γ t) := by
   rw [TauCeti.Manifold.isNonNullVec_iff, ← signedInner_def, h.signedInner_deriv_curve_self]
   exact h.isCausalSignVec_frame.ne_zero 0
+
 /-- The velocity `γ'(t)` is spacelike when `0 < δ 0`. -/
 theorem isSpacelikeVec_deriv_curve_of_pos (hpos : 0 < δ 0) :
     TauCeti.Manifold.IsSpacelikeVec (signedBilinForm ε) (deriv γ t) := by
   rwa [TauCeti.Manifold.isSpacelikeVec_iff, ← signedInner_def, h.signedInner_deriv_curve_self]
+
 /-- The velocity `γ'(t)` is timelike when `δ 0 < 0`. -/
 theorem isTimelikeVec_deriv_curve_of_neg (hneg : δ 0 < 0) :
     TauCeti.Manifold.IsTimelikeVec (signedBilinForm ε) (deriv γ t) := by
   rwa [TauCeti.Manifold.isTimelikeVec_iff, ← signedInner_def, h.signedInner_deriv_curve_self]
+
 /-- The tangent derivative `B₀'(t)` is orthogonal to `B₀(t)`. -/
 theorem signedInner_deriv_tangent_tangent :
     signedInner ε (deriv (fun s ↦ B s 0) t) (B t 0) = 0 := by
@@ -151,6 +179,7 @@ theorem signedInner_deriv_tangent_tangent :
   exact Finset.sum_eq_zero fun i _ ↦ by
     rw [signedInner_smul_left, h.isPseudoOrthonormalFrame.signedInner_of_ne (Fin.succ_ne_zero i),
       mul_zero]
+
 /-- Pairing `B₀'(t)` against normal leg `B_{i.succ}(t)` yields `δ i.succ * k i t`. -/
 theorem signedInner_deriv_tangent_normal (i : Fin n) :
     signedInner ε (deriv (fun s ↦ B s 0) t) (B t i.succ) = δ i.succ * k i t := by
@@ -159,11 +188,13 @@ theorem signedInner_deriv_tangent_normal (i : Fin n) :
   · intro j _ hji; rw [signedInner_smul_left,
       h.isPseudoOrthonormalFrame.signedInner_of_ne ((Fin.succ_injective n).ne hji), mul_zero]
   · intro hi; exact absurd (Finset.mem_univ i) hi
+
 /-- Coordinate extraction formula `k i t = δ i.succ * ⟨B₀'(t), B_{i.succ}(t)⟩_ε`. -/
 theorem k_eq_signedInner (i : Fin n) :
     k i t = δ i.succ * signedInner ε (deriv (fun s ↦ B s 0) t) (B t i.succ) := by
   rw [h.signedInner_deriv_tangent_normal i, ← mul_assoc,
     h.isCausalSignVec_frame.mul_self i.succ, one_mul]
+
 /-- Infinitesimal metric compatibility `⟨B_a'(t), B_b(t)⟩_ε + ⟨B_a(t), B_b'(t)⟩_ε = 0`. -/
 theorem metric_compat_deriv (a b : Fin (n + 1)) :
     signedInner ε (deriv (fun s ↦ B s a) t) (B t b) +
@@ -185,10 +216,13 @@ end HasParallelFrameAt
 
 theorem HasParallelFrameOn.mono {J : Set ℝ} (h : HasParallelFrameOn ε δ γ B k I) (hJI : J ⊆ I) :
     HasParallelFrameOn ε δ γ B k J := fun s hs ↦ h s (hJI hs)
+
 theorem HasParallelFrameOn.at (h : HasParallelFrameOn ε δ γ B k I) (ht : t ∈ I) :
     HasParallelFrameAt ε δ γ B k t := h t ht
+
 theorem HasParallelFrame.hasParallelFrameOn (h : HasParallelFrame ε δ γ B k) (I : Set ℝ) :
     HasParallelFrameOn ε δ γ B k I := fun s _ ↦ h s
+
 theorem HasParallelFrame.at (h : HasParallelFrame ε δ γ B k) (s : ℝ) :
     HasParallelFrameAt ε δ γ B k s := h s
 end API
@@ -201,6 +235,7 @@ namespace HasParallelFrameAt
 theorem deriv_tangent_fin4 {δ : Fin 4 → ℝ} (h : HasParallelFrameAt ε δ γ B k t) :
     deriv (fun s ↦ B s 0) t = k 0 t • B t 1 + k 1 t • B t 2 + k 2 t • B t 3 := by
   simpa [Fin.sum_univ_three] using h.deriv_tangent
+
 private lemma eqns_fin4 {δ : Fin 4 → ℝ} (h : HasParallelFrameAt ε δ γ B k t) {c₀ c₁ c₂ : ℝ}
     (h0 : -(δ 0 * δ 1 * k 0 t) = c₀) (h1 : -(δ 0 * δ 2 * k 1 t) = c₁)
     (h2 : -(δ 0 * δ 3 * k 2 t) = c₂) :
@@ -208,24 +243,28 @@ private lemma eqns_fin4 {δ : Fin 4 → ℝ} (h : HasParallelFrameAt ε δ γ B 
       deriv (fun s ↦ B s 1) t = c₀ • B t 0 ∧ deriv (fun s ↦ B s 2) t = c₁ • B t 0 ∧
       deriv (fun s ↦ B s 3) t = c₂ • B t 0 :=
   ⟨h.deriv_tangent_fin4, h0 ▸ h.deriv_normal 0, h1 ▸ h.deriv_normal 1, h2 ▸ h.deriv_normal 2⟩
+
 /-- Parallel frame equations for a unit-speed timelike curve (`δ = singleTimelikeSign 0`). -/
 theorem eqns_timelike_fin4 (h : HasParallelFrameAt ε (singleTimelikeSign 0) γ B k t) :
     deriv (fun s ↦ B s 0) t = k 0 t • B t 1 + k 1 t • B t 2 + k 2 t • B t 3 ∧
       deriv (fun s ↦ B s 1) t = k 0 t • B t 0 ∧ deriv (fun s ↦ B s 2) t = k 1 t • B t 0 ∧
       deriv (fun s ↦ B s 3) t = k 2 t • B t 0 :=
   eqns_fin4 h (by simp) (by simp) (by simp)
+
 /-- Parallel frame equations for a spacelike curve with timelike first normal (`i₀ = 1`). -/
 theorem eqns_spacelike_b1_fin4 (h : HasParallelFrameAt ε (singleTimelikeSign 1) γ B k t) :
     deriv (fun s ↦ B s 0) t = k 0 t • B t 1 + k 1 t • B t 2 + k 2 t • B t 3 ∧
       deriv (fun s ↦ B s 1) t = k 0 t • B t 0 ∧ deriv (fun s ↦ B s 2) t = (-k 1 t) • B t 0 ∧
       deriv (fun s ↦ B s 3) t = (-k 2 t) • B t 0 :=
   eqns_fin4 h (by simp) (by simp) (by simp)
+
 /-- Parallel frame equations for a spacelike curve with timelike second normal (`i₀ = 2`). -/
 theorem eqns_spacelike_b2_fin4 (h : HasParallelFrameAt ε (singleTimelikeSign 2) γ B k t) :
     deriv (fun s ↦ B s 0) t = k 0 t • B t 1 + k 1 t • B t 2 + k 2 t • B t 3 ∧
       deriv (fun s ↦ B s 1) t = (-k 0 t) • B t 0 ∧ deriv (fun s ↦ B s 2) t = k 1 t • B t 0 ∧
       deriv (fun s ↦ B s 3) t = (-k 2 t) • B t 0 :=
   eqns_fin4 h (by simp) (by simp) (by simp)
+
 /-- Parallel frame equations for a spacelike curve with timelike third normal (`i₀ = 3`). -/
 theorem eqns_spacelike_b3_fin4 (h : HasParallelFrameAt ε (singleTimelikeSign 3) γ B k t) :
     deriv (fun s ↦ B s 0) t = k 0 t • B t 1 + k 1 t • B t 2 + k 2 t • B t 3 ∧
@@ -251,6 +290,7 @@ theorem mul_diagonal_mul_transpose_of_isPseudoOrthonormalFrame
       ε j * e a j * e b j := fun j ↦ by
     rw [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.of_apply, Matrix.of_apply]; ring
   simp_rw [hrow]; rw [← signedInner_apply, he.signedInner_eq a b]
+
 /-- Determinant product law `(det (Matrix.of e)) ^ 2 * (∏ i, ε i) = ∏ i, δ i`. -/
 theorem det_sq_mul_prod_of_isPseudoOrthonormalFrame (he : IsPseudoOrthonormalFrame ε δ e) :
     (Matrix.of e).det ^ 2 * (∏ i : Fin m, ε i) = ∏ i : Fin m, δ i := by
@@ -258,9 +298,11 @@ theorem det_sq_mul_prod_of_isPseudoOrthonormalFrame (he : IsPseudoOrthonormalFra
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_transpose,
     Matrix.det_diagonal] at hdet
   linear_combination hdet
+
 private lemma prod_eq_one_or_neg_one (hε : IsCausalSignVec ε) :
     (∏ i : Fin m, ε i) = 1 ∨ (∏ i : Fin m, ε i) = -1 := by
   rw [← sq_eq_one_iff, ← Finset.prod_pow]; exact Finset.prod_eq_one fun i _ ↦ hε.sq_eq_one i
+
 /-- Sylvester determinant-sign invariance: any pseudo-orthonormal frame forces `∏ ε = ∏ δ`. -/
 theorem prod_eq_of_isPseudoOrthonormalFrame (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) : (∏ i : Fin m, ε i) = ∏ i : Fin m, δ i := by
@@ -269,12 +311,14 @@ theorem prod_eq_of_isPseudoOrthonormalFrame (hε : IsCausalSignVec ε)
   rcases prod_eq_one_or_neg_one hε with h1 | h1 <;>
     rcases prod_eq_one_or_neg_one he.isCausalSignVec with h2 | h2 <;>
     rw [h1, h2] at hlaw ⊢ <;> linarith
+
 /-- The determinant of a pseudo-orthonormal frame matrix satisfies `(Matrix.of e).det ^ 2 = 1`. -/
 theorem det_matrix_of_isPseudoOrthonormalFrame_sq (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) : (Matrix.of e).det ^ 2 = 1 :=
   mul_right_cancel₀ (Finset.prod_ne_zero_iff.mpr fun i _ ↦ hε.ne_zero i) (by
     rw [one_mul, det_sq_mul_prod_of_isPseudoOrthonormalFrame he,
       prod_eq_of_isPseudoOrthonormalFrame hε he])
+
 /-- Every pseudo-orthonormal frame matrix has determinant `1` or `-1`. -/
 theorem det_matrix_of_isPseudoOrthonormalFrame_eq_one_or_neg_one (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) : (Matrix.of e).det = 1 ∨ (Matrix.of e).det = -1 :=
@@ -289,6 +333,7 @@ variable {n : ℕ} {ε δ : Fin (n + 1) → ℝ} {γ : ℝ → Fin (n + 1) → �
 theorem HasParallelFrameAt.continuousAt_det {t : ℝ} (h : HasParallelFrameAt ε δ γ B k t) :
     ContinuousAt (fun s ↦ (Matrix.of (B s)).det) t :=
   continuous_id.matrix_det.continuousAt.comp (continuousAt_pi.mpr h.continuousAt_frame)
+
 /-- Orientation conservation on preconnected sets: along a parallel frame on a preconnected set
 `I`, `t ↦ (Matrix.of (B t)).det` is constant on `I` (taking values in `{1, -1}`). -/
 theorem det_frame_const_on_isPreconnected {I : Set ℝ} (h : HasParallelFrameOn ε δ γ B k I)
@@ -309,6 +354,7 @@ theorem det_frame_const_on_isPreconnected {I : Set ℝ} (h : HasParallelFrameOn 
   obtain ⟨_, _, hy1, hy2⟩ := (hI.image f fun r hr ↦
     (h r hr).continuousAt_det.continuousWithinAt) _ _ isOpen_Iio isOpen_Ioi hcov hnp.1 hnp.2
   exact lt_asymm hy1 hy2
+
 /-- Global orientation conservation along a `HasParallelFrame` on `ℝ`. -/
 theorem det_frame_const (h : HasParallelFrame ε δ γ B k) (t : ℝ) :
     (Matrix.of (B t)).det = (Matrix.of (B 0)).det :=
@@ -329,10 +375,12 @@ theorem HasParallelFrameOn.hasDerivAt_deriv_curve (h : HasParallelFrameOn ε δ 
     HasDerivAt (deriv γ) (∑ i : Fin n, k i t • B t i.succ) t :=
   (h t ht).hasDerivAt_tangent.congr_of_eventuallyEq
     (Filter.eventually_of_mem (hI.mem_nhds ht) fun s hs ↦ (h s hs).deriv_curve)
+
 /-- On an open set `I`, `deriv (deriv γ) t = ∑ i, k i t • B t i.succ`. -/
 theorem HasParallelFrameOn.deriv_deriv_curve (h : HasParallelFrameOn ε δ γ B k I)
     (hI : IsOpen I) {t : ℝ} (ht : t ∈ I) :
     deriv (deriv γ) t = ∑ i : Fin n, k i t • B t i.succ := (h.hasDerivAt_deriv_curve hI ht).deriv
+
 /-- Vanishing of `γ''(t)` on an open set `I` is equivalent to `∀ i, k i t = 0`. -/
 theorem deriv_deriv_curve_eq_zero_iff_k_eq_zero (h : HasParallelFrameOn ε δ γ B k I)
     (hI : IsOpen I) {t : ℝ} (ht : t ∈ I) :
@@ -347,6 +395,7 @@ theorem deriv_deriv_curve_eq_zero_iff_k_eq_zero (h : HasParallelFrameOn ε δ γ
 private lemma hasDerivAt_id_smul {m : ℕ} (v : Fin m → ℝ) (t : ℝ) :
     HasDerivAt (fun r : ℝ ↦ r • v) v t :=
   hasDerivAt_pi.mpr fun a ↦ by have h := (hasDerivAt_id t).mul_const (v a); rwa [one_mul] at h
+
 private lemma eq_const_of_hasDerivAt_zero_on_convex {m : ℕ} {f : ℝ → Fin m → ℝ}
     {I : Set ℝ} (hIconv : Convex ℝ I) (hIopen : IsOpen I)
     (hf : ∀ t ∈ I, HasDerivAt f 0 t) {t₀ t : ℝ} (ht₀ : t₀ ∈ I) (ht : t ∈ I) : f t = f t₀ := by
@@ -380,6 +429,7 @@ theorem forall_k_eq_zero_iff_exists_affine (h : HasParallelFrameOn ε δ γ B k 
     exact (deriv_deriv_curve_eq_zero_iff_k_eq_zero h hIopen ht).mp
       ((hasDerivAt_const t v).congr_of_eventuallyEq
         (Filter.eventually_of_mem (hIopen.mem_nhds ht) hderiv)).deriv
+
 /-- Global straight-line characterization for a `HasParallelFrame` on `ℝ`. -/
 theorem forall_k_eq_zero_iff_exists_affine_univ (h : HasParallelFrame ε δ γ B k) :
     (∀ (t : ℝ) (i : Fin n), k i t = 0) ↔
@@ -395,15 +445,21 @@ section CurvAPI
 variable {n : ℕ} (δ : Fin (n + 1) → ℝ) (k : Fin n → ℝ → ℝ) (t : ℝ)
 /-- Signed squared curvature `∑ i : Fin n, δ i.succ * k i t ^ 2` of a parallel frame. -/
 def parallelCurvatureSq : ℝ := ∑ i : Fin n, δ i.succ * k i t ^ 2
+
 /-- Unsigned parallel curvature norm `√|∑ i : Fin n, δ i.succ * k i t ^ 2|`. -/
 noncomputable def parallelCurvatureNorm : ℝ := Real.sqrt |parallelCurvatureSq δ k t|
+
 theorem parallelCurvatureSq_def :
     parallelCurvatureSq δ k t = ∑ i : Fin n, δ i.succ * k i t ^ 2 := rfl
+
 theorem parallelCurvatureNorm_def :
     parallelCurvatureNorm δ k t = Real.sqrt |parallelCurvatureSq δ k t| := rfl
+
 theorem parallelCurvatureNorm_nonneg : 0 ≤ parallelCurvatureNorm δ k t := Real.sqrt_nonneg _
+
 theorem parallelCurvatureNorm_sq : parallelCurvatureNorm δ k t ^ 2 = |parallelCurvatureSq δ k t| :=
   Real.sq_sqrt (abs_nonneg _)
+
 theorem parallelCurvatureNorm_eq_zero_iff :
     parallelCurvatureNorm δ k t = 0 ↔ parallelCurvatureSq δ k t = 0 := by
   rw [parallelCurvatureNorm_def, Real.sqrt_eq_zero (abs_nonneg _), abs_eq_zero]
@@ -412,15 +468,19 @@ end CurvAPI
 theorem parallelCurvatureSq_singleTimelikeSign_zero_fin4 (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
     parallelCurvatureSq (singleTimelikeSign 0) k t = k 0 t ^ 2 + k 1 t ^ 2 + k 2 t ^ 2 := by
   simp [parallelCurvatureSq_def, Fin.sum_univ_three, singleTimelikeSign_apply]
+
 theorem parallelCurvatureSq_nonneg_of_timelike_fin4 (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
     0 ≤ parallelCurvatureSq (singleTimelikeSign 0) k t := by
   rw [parallelCurvatureSq_singleTimelikeSign_zero_fin4]; positivity
+
 theorem parallelCurvatureSq_singleTimelikeSign_one_fin4 (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
     parallelCurvatureSq (singleTimelikeSign 1) k t = -(k 0 t ^ 2) + k 1 t ^ 2 + k 2 t ^ 2 := by
   simp [parallelCurvatureSq_def, Fin.sum_univ_three, singleTimelikeSign_apply]
+
 theorem parallelCurvatureSq_singleTimelikeSign_two_fin4 (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
     parallelCurvatureSq (singleTimelikeSign 2) k t = k 0 t ^ 2 - k 1 t ^ 2 + k 2 t ^ 2 := by
   simp [parallelCurvatureSq_def, Fin.sum_univ_three, singleTimelikeSign_apply]; ring
+
 theorem parallelCurvatureSq_singleTimelikeSign_three_fin4 (k : Fin 3 → ℝ → ℝ) (t : ℝ) :
     parallelCurvatureSq (singleTimelikeSign 3) k t = k 0 t ^ 2 + k 1 t ^ 2 - k 2 t ^ 2 := by
   simp [parallelCurvatureSq_def, Fin.sum_univ_three, singleTimelikeSign_apply]; ring
@@ -436,6 +496,7 @@ theorem HasParallelFrameAt.signedInner_deriv_tangent_self (h : HasParallelFrameA
   rw [signedInner_sum_left]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [signedInner_smul_left, signedInner_comm, h.signedInner_deriv_tangent_normal i]; ring
+
 /-- On an open set `I`, the signed squared norm of `γ''(t)` equals `parallelCurvatureSq δ k t`. -/
 theorem HasParallelFrameOn.signedInner_deriv_deriv_curve_self {I : Set ℝ}
     (h : HasParallelFrameOn ε δ γ B k I) (hI : IsOpen I) (ht : t ∈ I) :
@@ -454,12 +515,16 @@ def stdOrientedFrame (i₀ : Fin 4) : Fin 4 → Fin 4 → ℝ := match i₀ with
   | 1 => ![![0, 0, 1, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1]]
   | 2 => ![![0, 1, 0, 0], ![0, 0, 1, 0], ![1, 0, 0, 0], ![0, 0, 0, 1]]
   | 3 => ![![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0], ![1, 0, 0, 0]]
+
 @[simp, grind =] theorem stdOrientedFrame_zero :
     stdOrientedFrame 0 = ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1]] := rfl
+
 @[simp, grind =] theorem stdOrientedFrame_one :
     stdOrientedFrame 1 = ![![0, 0, 1, 0], ![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1]] := rfl
+
 @[simp, grind =] theorem stdOrientedFrame_two :
     stdOrientedFrame 2 = ![![0, 1, 0, 0], ![0, 0, 1, 0], ![1, 0, 0, 0], ![0, 0, 0, 1]] := rfl
+
 @[simp, grind =] theorem stdOrientedFrame_three :
     stdOrientedFrame 3 = ![![0, 1, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0], ![1, 0, 0, 0]] := rfl
 
@@ -469,6 +534,7 @@ theorem isPseudoOrthonormalFrame_stdOrientedFrame (i₀ : Fin 4) :
   ⟨isCausalSignVec_singleTimelikeSign i₀, fun a b ↦ by
     fin_cases i₀ <;> fin_cases a <;> fin_cases b <;>
       simp [signedInner_apply, Fin.sum_univ_four, singleTimelikeSign_apply]⟩
+
 /-- For every `i₀ : Fin 4`, `stdOrientedFrame i₀` has determinant `1`. -/
 theorem det_stdOrientedFrame (i₀ : Fin 4) : (Matrix.of (stdOrientedFrame i₀)).det = 1 := by
   fin_cases i₀ <;>
@@ -476,6 +542,7 @@ theorem det_stdOrientedFrame (i₀ : Fin 4) : (Matrix.of (stdOrientedFrame i₀)
 
 private lemma isCausalSignVec_minkowski_fin4 : IsCausalSignVec ![(-1 : ℝ), 1, 1, 1] := by
   rw [← singleTimelikeSign_zero_fin4]; exact isCausalSignVec_singleTimelikeSign 0
+
 private lemma hasParallelFrame_constLine {m : ℕ} {ε δ : Fin (m + 1) → ℝ}
     {e : Fin (m + 1) → Fin (m + 1) → ℝ} (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) :
@@ -485,7 +552,9 @@ private lemma hasParallelFrame_constLine {m : ℕ} {ε δ : Fin (m + 1) → ℝ}
 
 /-- Unit-speed straight line `t ↦ t • stdOrientedFrame i₀ 0` in `E_1^4`. -/
 def stdLineCurve (i₀ : Fin 4) (t : ℝ) : Fin 4 → ℝ := t • stdOrientedFrame i₀ 0
+
 theorem stdLineCurve_def (i₀ : Fin 4) (t : ℝ) : stdLineCurve i₀ t = t • stdOrientedFrame i₀ 0 := rfl
+
 /-- `stdLineCurve i₀` carries the constant parallel frame `stdOrientedFrame i₀` (`k = 0`). -/
 theorem hasParallelFrame_stdLine (i₀ : Fin 4) :
     HasParallelFrame ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign i₀)
@@ -496,11 +565,14 @@ theorem hasParallelFrame_stdLine (i₀ : Fin 4) :
 /-- Standard negatively oriented (`det = -1`) Lorentzian frame obtained by negating leg `0`. -/
 def negOrientedFrame (i₀ : Fin 4) (a : Fin 4) : Fin 4 → ℝ :=
   if a = 0 then -stdOrientedFrame i₀ 0 else stdOrientedFrame i₀ a
+
 theorem negOrientedFrame_def (i₀ : Fin 4) (a : Fin 4) :
     negOrientedFrame i₀ a = if a = 0 then -stdOrientedFrame i₀ 0 else stdOrientedFrame i₀ a := rfl
+
 private lemma negOrientedFrame_of_ne (i₀ : Fin 4) {a : Fin 4} (ha : a ≠ 0) :
     negOrientedFrame i₀ a = stdOrientedFrame i₀ a := by
   rw [negOrientedFrame_def, ite_eq_right_iff.mpr fun h ↦ absurd h ha]
+
 /-- For every `i₀ : Fin 4`, `negOrientedFrame i₀` is a pseudo-orthonormal frame in `E_1^4`. -/
 theorem isPseudoOrthonormalFrame_negOrientedFrame (i₀ : Fin 4) :
     IsPseudoOrthonormalFrame ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign i₀) (negOrientedFrame i₀) :=
@@ -515,6 +587,7 @@ theorem isPseudoOrthonormalFrame_negOrientedFrame (i₀ : Fin 4) :
     · rw [negOrientedFrame_of_ne i₀ ha, h0, signedInner_neg_right, he.signedInner_of_ne ha,
         neg_zero, ite_eq_right_iff.mpr fun h ↦ absurd h ha]
     · rw [negOrientedFrame_of_ne i₀ ha, negOrientedFrame_of_ne i₀ hb]; exact he.signedInner_eq a b⟩
+
 /-- For every `i₀ : Fin 4`, `negOrientedFrame i₀` has determinant `-1`. -/
 theorem det_negOrientedFrame (i₀ : Fin 4) : (Matrix.of (negOrientedFrame i₀)).det = -1 := by
   have hrow : Matrix.of (negOrientedFrame i₀) = Matrix.updateRow (Matrix.of (stdOrientedFrame i₀))
@@ -527,7 +600,9 @@ theorem det_negOrientedFrame (i₀ : Fin 4) : (Matrix.of (negOrientedFrame i₀)
 
 /-- Unit-speed straight line `t ↦ t • negOrientedFrame i₀ 0` with negatively oriented frame. -/
 def negLineCurve (i₀ : Fin 4) (t : ℝ) : Fin 4 → ℝ := t • negOrientedFrame i₀ 0
+
 theorem negLineCurve_def (i₀ : Fin 4) (t : ℝ) : negLineCurve i₀ t = t • negOrientedFrame i₀ 0 := rfl
+
 /-- `negLineCurve i₀` carries the constant negatively oriented parallel frame (`det = -1`). -/
 theorem hasParallelFrame_negLine (i₀ : Fin 4) :
     HasParallelFrame ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign i₀)
@@ -613,13 +688,16 @@ variable (e : Fin (n + 1) → Fin (n + 1) → ℝ) (j : Fin n) (θ : ℝ → ℝ
 noncomputable def boostFrame : Fin (n + 1) → ℝ :=
   if a = 0 then Real.cosh (θ t) • e 0 + Real.sinh (θ t) • e j.succ
   else if a = j.succ then Real.sinh (θ t) • e 0 + Real.cosh (θ t) • e j.succ else e a
+
 theorem boostFrame_def : boostFrame e j θ t a =
     if a = 0 then Real.cosh (θ t) • e 0 + Real.sinh (θ t) • e j.succ
     else if a = j.succ then Real.sinh (θ t) • e 0 + Real.cosh (θ t) • e j.succ else e a := rfl
+
 /-- Euclidean rotation frame in the `(e 0, e j.succ)` plane driven by `θ : ℝ → ℝ`. -/
 noncomputable def rotFrame : Fin (n + 1) → ℝ :=
   if a = 0 then Real.cos (θ t) • e 0 + Real.sin (θ t) • e j.succ
   else if a = j.succ then (-Real.sin (θ t)) • e 0 + Real.cos (θ t) • e j.succ else e a
+
 theorem rotFrame_def : rotFrame e j θ t a =
     if a = 0 then Real.cos (θ t) • e 0 + Real.sin (θ t) • e j.succ
     else if a = j.succ then (-Real.sin (θ t)) • e 0 + Real.cos (θ t) • e j.succ else e a := rfl
@@ -634,6 +712,7 @@ theorem isPseudoOrthonormalFrame_boostFrame (he : IsPseudoOrthonormalFrame ε δ
   have hcs := Real.cosh_sq_sub_sinh_sq (θ t)
   refine isPseudoOrthonormalFrame_planeMix he j ?_ ?_ (by rw [hneg]; ring) <;> rw [hneg] <;>
     [linear_combination δ 0 * hcs; linear_combination -δ 0 * hcs]
+
 /-- When `δ 0 * δ j.succ = 1`, `rotFrame e j θ t` is a pseudo-orthonormal frame. -/
 theorem isPseudoOrthonormalFrame_rotFrame (he : IsPseudoOrthonormalFrame ε δ e) (j : Fin n)
     (hsign : δ 0 * δ j.succ = 1) (θ : ℝ → ℝ) (t : ℝ) :
@@ -646,6 +725,7 @@ theorem isPseudoOrthonormalFrame_rotFrame (he : IsPseudoOrthonormalFrame ε δ e
 
 private lemma hasDerivAt_eq {f : ℝ → ℝ} {a b t : ℝ} (h : HasDerivAt f a t) (hab : a = b) :
     HasDerivAt f b t := hab ▸ h
+
 /-- Global parallel frame generated by a hyperbolic boost `boostFrame e j θ`. -/
 theorem hasParallelFrame_boostFrame (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) (j : Fin n) (hsign : δ 0 * δ j.succ = -1)
@@ -658,6 +738,7 @@ theorem hasParallelFrame_boostFrame (hε : IsCausalSignVec ε)
     (fun t ↦ hasDerivAt_eq (hθ t).hasDerivAt.sinh (mul_comm _ _))
     (fun t ↦ hasDerivAt_eq (hθ t).hasDerivAt.sinh (by rw [hsign]; ring))
     (fun t ↦ hasDerivAt_eq (hθ t).hasDerivAt.cosh (by rw [hsign]; ring))
+
 /-- Global parallel frame generated by a Euclidean rotation `rotFrame e j θ`. -/
 theorem hasParallelFrame_rotFrame (hε : IsCausalSignVec ε)
     (he : IsPseudoOrthonormalFrame ε δ e) (j : Fin n) (hsign : δ 0 * δ j.succ = 1)
@@ -675,6 +756,7 @@ private lemma det_eq_of_at_zero {γ : ℝ → Fin (n + 1) → ℝ}
     {B : ℝ → Fin (n + 1) → Fin (n + 1) → ℝ} {k : Fin n → ℝ → ℝ}
     (hpf : HasParallelFrame ε δ γ B k) (h0 : B 0 = e) (r : ℝ) :
     (Matrix.of (B r)).det = (Matrix.of e).det := by rw [det_frame_const hpf r, h0]
+
 /-- Orientation invariance: `(Matrix.of (boostFrame e j θ t)).det = (Matrix.of e).det`. -/
 theorem det_boostFrame (hε : IsCausalSignVec ε) (he : IsPseudoOrthonormalFrame ε δ e) (j : Fin n)
     (hsign : δ 0 * δ j.succ = -1) (θ : ℝ → ℝ) (t : ℝ) :
@@ -683,6 +765,7 @@ theorem det_boostFrame (hε : IsCausalSignVec ε) (he : IsPseudoOrthonormalFrame
     (funext fun a ↦ by
       simp only [boostFrame_def, id_eq, Real.cosh_zero, Real.sinh_zero, one_smul, zero_smul,
         add_zero, zero_add]; split_ifs with h1 h2 <;> [subst h1; subst h2; skip] <;> rfl) (θ t)
+
 /-- Orientation invariance: `(Matrix.of (rotFrame e j θ t)).det = (Matrix.of e).det`. -/
 theorem det_rotFrame (hε : IsCausalSignVec ε) (he : IsPseudoOrthonormalFrame ε δ e) (j : Fin n)
     (hsign : δ 0 * δ j.succ = 1) (θ : ℝ → ℝ) (t : ℝ) :
@@ -728,6 +811,7 @@ theorem exists_neg_printedCurvatureRadicand_spacelikeB2 :
       ∀ t : ℝ, k 0 t ^ 2 - k 1 t ^ 2 - k 2 t ^ 2 < 0 :=
   let ⟨γ, B, hdet, hpf⟩ := exists_hasParallelFrame_singleCurv 1 1 id differentiable_id
   ⟨γ, B, _, hdet, hpf, fun _ ↦ by norm_num⟩
+
 /-- Refutation for spacelike curves with timelike `B₂` (`i₀ = 2`): `k₀² - k₁² + k₂² < 0`. -/
 theorem exists_neg_printedCurvatureRadicand_spacelikeB3 :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ),
@@ -736,6 +820,7 @@ theorem exists_neg_printedCurvatureRadicand_spacelikeB3 :
       ∀ t : ℝ, k 0 t ^ 2 - k 1 t ^ 2 + k 2 t ^ 2 < 0 :=
   let ⟨γ, B, hdet, hpf⟩ := exists_hasParallelFrame_singleCurv 2 1 id differentiable_id
   ⟨γ, B, _, hdet, hpf, fun _ ↦ by norm_num⟩
+
 /-- Refutation for spacelike curves with timelike `B₃` (`i₀ = 3`): `k₀² + k₁² - k₂² < 0`. -/
 theorem exists_neg_printedCurvatureRadicand_spacelikeB4 :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ),
@@ -748,16 +833,21 @@ theorem exists_neg_printedCurvatureRadicand_spacelikeB4 :
 /-- Polynomial unit-speed spacelike parabola `γ(t) = ![t^2 / 2, t, t^2 / 2, 0]` in `E_1^4` with
 everywhere nonzero null acceleration `γ''(t) = ![1, 0, 1, 0]`. -/
 noncomputable def nullAccelCurve (t : ℝ) : Fin 4 → ℝ := ![t ^ 2 / 2, t, t ^ 2 / 2, 0]
+
 theorem nullAccelCurve_def (t : ℝ) : nullAccelCurve t = ![t ^ 2 / 2, t, t ^ 2 / 2, 0] := rfl
+
 /-- Explicit polynomial parallel frame along `nullAccelCurve` with `singleTimelikeSign 1`. -/
 noncomputable def nullAccelFrame (t : ℝ) : Fin 4 → Fin 4 → ℝ :=
   ![![t, 1, t, 0], ![1 + t ^ 2 / 2, t, t ^ 2 / 2, 0],
     ![-(t ^ 2 / 2), -t, 1 - t ^ 2 / 2, 0], ![0, 0, 0, 1]]
+
 theorem nullAccelFrame_def (t : ℝ) : nullAccelFrame t =
     ![![t, 1, t, 0], ![1 + t ^ 2 / 2, t, t ^ 2 / 2, 0],
       ![-(t ^ 2 / 2), -t, 1 - t ^ 2 / 2, 0], ![0, 0, 0, 1]] := rfl
+
 private lemma hasDerivAt_half_sq (t : ℝ) : HasDerivAt (fun s : ℝ ↦ s ^ 2 / 2) t t := by
   simpa using (hasDerivAt_pow 2 t).div_const 2
+
 private lemma hasDerivAt_vec4 {f₀ f₁ f₂ f₃ : ℝ → ℝ} {d₀ d₁ d₂ d₃ t : ℝ} (h0 : HasDerivAt f₀ d₀ t)
     (h1 : HasDerivAt f₁ d₁ t) (h2 : HasDerivAt f₂ d₂ t) (h3 : HasDerivAt f₃ d₃ t) :
     HasDerivAt (fun s : ℝ ↦ ![f₀ s, f₁ s, f₂ s, f₃ s]) ![d₀, d₁, d₂, d₃] t :=
@@ -807,17 +897,20 @@ theorem exists_hasParallelFrame :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ),
       HasParallelFrame ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign 0) γ B k :=
   ⟨stdLineCurve 0, fun _ ↦ stdOrientedFrame 0, fun _ _ ↦ 0, hasParallelFrame_stdLine 0⟩
+
 /-- Positive non-vacuity witness for `PseudoEuclidean.HasParallelFrameAt` in `E_1^4`. -/
 theorem exists_hasParallelFrameAt :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ) (t : ℝ),
       HasParallelFrameAt ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign 0) γ B k t :=
   ⟨stdLineCurve 0, fun _ ↦ stdOrientedFrame 0, fun _ _ ↦ 0, 0, (hasParallelFrame_stdLine 0) 0⟩
+
 /-- Negative non-tautology witness for `PseudoEuclidean.HasParallelFrameAt` in `E_1^4`. -/
 theorem exists_not_hasParallelFrameAt :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ) (t : ℝ),
       ¬ HasParallelFrameAt ![(-1 : ℝ), 1, 1, 1] (singleTimelikeSign 0) γ B k t :=
   ⟨0, 0, 0, 0, fun h ↦ by
     have h0 := h.isPseudoOrthonormalFrame.signedInner_self 0; simp [singleTimelikeSign_apply] at h0⟩
+
 /-- Negative non-tautology witness for `PseudoEuclidean.HasParallelFrame` in `E_1^4`. -/
 theorem exists_not_hasParallelFrame :
     ∃ (γ : ℝ → Fin 4 → ℝ) (B : ℝ → Fin 4 → Fin 4 → ℝ) (k : Fin 3 → ℝ → ℝ),

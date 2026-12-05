@@ -231,15 +231,20 @@ private lemma exists_nat_tail_le {w : ℝ → ℝ} {ε : ℝ} (hε : 0 < ε) :
   exact ⟨N, hN.le⟩
 
 private def extZ {X : ℝ} (z : BCF X) (t : ℝ) : ℝ := z ⟨max t X, le_max_right t X⟩
+
 private lemma continuous_extZ {X : ℝ} (z : BCF X) : Continuous (extZ z) :=
   z.continuous.comp ((continuous_id.max continuous_const).subtype_mk _)
+
 private lemma abs_extZ_le {X : ℝ} (z : BCF X) (t : ℝ) : |extZ z t| ≤ ‖z‖ := z.norm_coe_le_norm _
+
 private lemma abs_extZ_sub_le {X : ℝ} (z₁ z₂ : BCF X) (t : ℝ) :
     |extZ z₁ t - extZ z₂ t| ≤ dist z₁ z₂ := by
   simpa only [Real.dist_eq, extZ] using
     BoundedContinuousFunction.dist_coe_le_dist (f := z₁) (g := z₂) ⟨max t X, le_max_right t X⟩
+
 private lemma extZ_of_ge {X : ℝ} (z : BCF X) {t : ℝ} (ht : X ≤ t) : extZ z t = z ⟨t, ht⟩ := by
   simp [extZ, max_eq_left ht]
+
 private lemma intOn_mul_extZ {X : ℝ} {b : ℝ → ℝ} (hb : Continuous b)
     (hb_int : IntegrableOn b (Ici X)) (z : BCF X) :
     IntegrableOn (fun t ↦ b t * extZ z t) (Ici X) :=

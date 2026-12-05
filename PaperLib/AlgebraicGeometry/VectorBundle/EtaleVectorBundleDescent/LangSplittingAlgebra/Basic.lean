@@ -120,6 +120,7 @@ def langSplittingRelPoly (A : GL (Fin r) R) (q : ℕ) (ij : Fin r × Fin r) :
     MvPolynomial (Fin r × Fin r) R :=
   MvPolynomial.X ij ^ q -
     ∑ l : Fin r, MvPolynomial.C ((A : Matrix (Fin r) (Fin r) R) ij.1 l) * MvPolynomial.X (l, ij.2)
+
 /-- Defining formula for `langSplittingRelPoly`. -/
 lemma langSplittingRelPoly_def (A : GL (Fin r) R) (q : ℕ) (ij : Fin r × Fin r) :
     langSplittingRelPoly A q ij = MvPolynomial.X ij ^ q -
@@ -137,6 +138,7 @@ lemma aeval_langSplittingRelPoly {S : Type*} [CommRing S] [Algebra R S] (A : GL 
 @[expose]
 def langSplittingIdeal (A : GL (Fin r) R) (q : ℕ) : Ideal (MvPolynomial (Fin r × Fin r) R) :=
   Ideal.span (Set.range (langSplittingRelPoly A q))
+
 /-- Defining formula for `langSplittingIdeal`. -/
 lemma langSplittingIdeal_def (A : GL (Fin r) R) (q : ℕ) :
     langSplittingIdeal A q = Ideal.span (Set.range (langSplittingRelPoly A q)) := rfl
@@ -166,8 +168,10 @@ instance instAlgebra : Algebra R (LangSplittingAlgebra A q) :=
 @[expose]
 def mkAlgHom : MvPolynomial (Fin r × Fin r) R →ₐ[R] LangSplittingAlgebra A q :=
   Ideal.Quotient.mkₐ R (langSplittingIdeal A q)
+
 /-- Defining formula for `LangSplittingAlgebra.mkAlgHom`. -/
 lemma mkAlgHom_def : mkAlgHom A q = Ideal.Quotient.mkₐ R (langSplittingIdeal A q) := rfl
+
 /-- The quotient presentation map `mkAlgHom A q` is surjective. -/
 lemma mkAlgHom_surjective : Function.Surjective (mkAlgHom A q) := Ideal.Quotient.mk_surjective
 
@@ -176,6 +180,7 @@ $\bar{X} = (\bar{X}_{i, j}) \in \mathrm{M}_r(\mathcal{A}_{\mathrm{LF}}(R, A, q))
 @[expose]
 def genericMatrix : Matrix (Fin r) (Fin r) (LangSplittingAlgebra A q) :=
   _root_.Matrix.of fun i j ↦ mkAlgHom A q (MvPolynomial.X (i, j))
+
 /-- Defining formula for `LangSplittingAlgebra.genericMatrix`. -/
 lemma genericMatrix_def :
     genericMatrix A q = _root_.Matrix.of fun i j ↦ mkAlgHom A q (MvPolynomial.X (i, j)) := rfl
@@ -208,6 +213,7 @@ lemma genericMatrix_pow_eq_sum (i j : Fin r) :
 /-- The determinant $\det(\bar{X}) \in \mathcal{A}_{\mathrm{LF}}(R, A, q)$ of `genericMatrix`. -/
 @[expose]
 def genericDet : LangSplittingAlgebra A q := (genericMatrix A q).det
+
 /-- Defining formula for `LangSplittingAlgebra.genericDet`. -/
 lemma genericDet_def : genericDet A q = (genericMatrix A q).det := rfl
 end Basic
@@ -280,6 +286,7 @@ def genericGL : GL (Fin r) (InvLangSplittingAlgebra A q) :=
     (by
       rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, ← LangSplittingAlgebra.genericDet_def]
       exact isUnit_algebraMap_genericDet A q)
+
 /-- Underlying matrix of `genericGL A q` is the image of `genericMatrix A q` in the localization. -/
 lemma val_genericGL_eq_map :
     (genericGL A q : Matrix (Fin r) (Fin r) (InvLangSplittingAlgebra A q)) =
@@ -415,6 +422,7 @@ sending every entry of `genericMatrix A q` to $0$. -/
 def zeroAugmentation (A : GL (Fin r) R) {q : ℕ} (hq : 1 ≤ q) :
     LangSplittingAlgebra A q →ₐ[R] R :=
   lift A q 0 fun i j ↦ by simp [zero_pow (Nat.one_le_iff_ne_zero.mp hq)]
+
 /-- Defining formula for `LangSplittingAlgebra.zeroAugmentation`. -/
 lemma zeroAugmentation_def (A : GL (Fin r) R) {q : ℕ} (hq : 1 ≤ q) :
     zeroAugmentation A hq =

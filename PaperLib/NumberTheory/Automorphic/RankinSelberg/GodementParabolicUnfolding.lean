@@ -65,6 +65,7 @@ section ParabolicCosetUnfolding
 abbrev NormOneQuotMeas (F : Type*) [Field F] [NumberField F] (n : ℕ) :=
   @Measure (RightCosetQuotient (rationalNormOneGL F n))
     (borel (RightCosetQuotient (rationalNormOneGL F n)))
+
 /-- Parabolic-tower quotient-unfolding property for a norm-one quotient measure `μQ₁`. -/
 @[expose] def TowerUnfoldProp {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (μQ₁ : NormOneQuotMeas F n) : Prop :=
@@ -83,6 +84,7 @@ abbrev NormOneQuotMeas (F : Type*) [Field F] [NumberField F] (n : ℕ) :=
             leftCosetEval (Λ'.subgroupOf (rationalNormOneGL F n))
               (fun γ : rationalNormOneGL F n ↦ H ((γ : adelicNormOneGL F n) * g)) c) z ∂μQ₁) =
           ∫⁻ w, leftCosetEval Λ' H w ∂μΛ'
+
 private lemma summable_of_finite_support_gu {ι α : Type*} [AddCommMonoid α] [TopologicalSpace α]
     {f : ι → α} (hf : (Function.support f).Finite) : Summable f :=
   summable_of_ne_finset_zero (s := hf.toFinset) fun _ hc ↦
@@ -93,6 +95,7 @@ private lemma rightRel_subgroupOf_iff_gu {G₀ : Type*} [Group G₀] (K H : Subg
       (b : G₀) * (a : G₀)⁻¹ ∈ H := by
   change QuotientGroup.rightRel (H.subgroupOf K) a b ↔ _
   rw [QuotientGroup.rightRel_apply, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
+
 lemma continuous_matToVec_inv_mul_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) (AdeleRing (𝓞 F) F)) :
     Continuous (fun g : GL (Fin n) (AdeleRing (𝓞 F) F) ↦ matToVec ((g⁻¹).val * M)) :=
@@ -100,6 +103,7 @@ lemma continuous_matToVec_inv_mul_gu {F : Type*} [Field F] [NumberField F] {n : 
     (continuous_apply (finProdFinEquiv.symm p).1)).comp
     ((Units.continuous_val.comp continuous_inv).matrix_mul continuous_const)).congr
     fun _ ↦ funext fun p ↦ (matToVec_apply _ p).symm
+
 lemma continuous_matToVec_const_mul_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) (AdeleRing (𝓞 F) F)) :
     Continuous (fun g : GL (Fin n) (AdeleRing (𝓞 F) F) ↦ matToVec (M * g.val)) :=
@@ -116,16 +120,19 @@ private lemma countable_of_discrete_gu (X : Type*) [TopologicalSpace X]
   have hsu : s = Set.univ := (isClosed_discrete s).closure_eq.symm.trans hs_d.closure_eq
   have _ : Countable (Set.univ : Set X) := hsu ▸ hs_cnt.to_subtype
   exact (Equiv.Set.univ X).symm.countable_iff.mpr inferInstance
+
 lemma countable_matrix_rat_gu (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Countable (Matrix (Fin n) (Fin n) F) := by
   let b := Module.finBasis ℚ F
   have _ : Countable F := Function.Injective.countable (f := fun x : F ↦ b.equivFun x)
     fun _ _ h ↦ b.equivFun.injective h
   exact inferInstanceAs (Countable (Fin n → Fin n → F))
+
 lemma countable_gl_rat_gu (F : Type*) [Field F] [NumberField F] (n : ℕ) :
     Countable (GL (Fin n) F) := by
   have _ : Countable (Matrix (Fin n) (Fin n) F) := countable_matrix_rat_gu F n
   exact Function.Injective.countable (f := fun g : GL (Fin n) F ↦ g.val) fun _ _ h ↦ Units.ext h
+
 private lemma finite_inter_compact_of_discrete_gu {G₀ : Type*} [Group G₀] [TopologicalSpace G₀]
     [IsTopologicalGroup G₀] (Λ : Subgroup G₀) [DiscreteTopology Λ] {K : Set G₀} (hK : IsCompact K) :
     {γ : Λ | (γ : G₀) ∈ K}.Finite := by
@@ -150,6 +157,7 @@ private lemma finite_inter_compact_of_discrete_gu {G₀ : Type*} [Group G₀] [T
     change (z₁.1 : G₀) * (z₂.1 : G₀)⁻¹ = v₁ * v₂⁻¹; rw [← hv₁_eq, ← hv₂_eq]; group
   exact Subtype.ext (mul_inv_eq_one.mp (Subtype.ext
     (hW₀_one _ (hrel ▸ @hVab (v₁, v₂) ⟨(hV_sub hv₁).1, (hV_sub hv₂).2⟩) (z₁.1 * z₂.1⁻¹).2)))
+
 lemma measurable_tsum_complex_gu {α ι : Type*} [MeasurableSpace α] [Countable ι]
     {f : ι → α → ℂ} (hf_m : ∀ i, Measurable (f i)) (hf_s : ∀ a, Summable (fun i ↦ f i a)) :
     Measurable (fun a ↦ ∑' i, f i a) := by
@@ -165,6 +173,7 @@ lemma measurable_tsum_complex_gu {α ι : Type*} [MeasurableSpace α] [Countable
     ((Complex.continuous_ofReal.measurable.comp
       (Measurable.tsum fun i ↦ Complex.continuous_im.measurable.comp (hf_m i))).mul
         measurable_const)
+
 private def rightMulCoset_equiv_gu {G₀ : Type*} [Group G₀] {H : Subgroup G₀} (g₀ : G₀) :
     RightCosetQuotient H ≃ RightCosetQuotient H where
   toFun := rightMulCoset H g₀
@@ -175,10 +184,12 @@ private def rightMulCoset_equiv_gu {G₀ : Type*} [Group G₀] {H : Subgroup G�
   right_inv c := by
     obtain ⟨k, rfl⟩ := Quotient.exists_rep c
     rw [rightMulCoset_mk, rightMulCoset_mk, inv_mul_cancel_right]
+
 private lemma coset_inv_gu {G₀ β : Type*} [Group G₀] {Λ Λ' : Subgroup G₀}
     {u : G₀ → β} (hu : IsLeftSubgroupInvariant Λ' u) (g : G₀) :
     IsLeftSubgroupInvariant (Λ'.subgroupOf Λ) (fun γ : Λ ↦ u ((γ : G₀) * g)) :=
   fun k hk _ ↦ by dsimp only; rw [Subgroup.coe_mul, mul_assoc]; exact hu (k : G₀) hk _
+
 private lemma sum_inv_gu {G₀ β : Type*} [Group G₀] [AddCommMonoid β] [TopologicalSpace β]
     {Λ Λ' : Subgroup G₀} {u : G₀ → β}
     (hu : IsLeftSubgroupInvariant Λ' u) :
@@ -191,6 +202,7 @@ private lemma sum_inv_gu {G₀ β : Type*} [Group G₀] [AddCommMonoid β] [Topo
     rw [rightMulCoset_mk, leftCosetEval_mk (coset_inv_gu hu _),
       leftCosetEval_mk (coset_inv_gu hu g)]
     change u ((k : G₀) * (γ₀ * g)) = u (((k : G₀) * γ₀) * g); rw [mul_assoc]
+
 private lemma integral_htower_complex_gu {G₀ : Type*} [Group G₀] [TopologicalSpace G₀]
     [IsTopologicalGroup G₀] [SecondCountableTopology G₀]
     (Λ : Subgroup G₀) [DiscreteTopology Λ] (Λ' : Subgroup G₀) (hΛ' : Λ' ≤ Λ)
@@ -428,6 +440,7 @@ private lemma integral_htower_complex_gu {G₀ : Type*} [Group G₀] [Topologica
       obtain ⟨g, rfl⟩ := Quotient.exists_rep w
       rw [leftCosetEval_mk hH_inv, leftCosetEval_mk him_inv]; rfl
     simp_rw [hl, hr]; exact him.2.2.2
+
 lemma twoBlockUnipotentGL_eq_maximalUnipotentUnit_gu {n s : ℕ} (hsn : s ≤ n)
     {R : Type*} [CommRing R] (X : Fin s × Fin (n - s) → R) :
     twoBlockUnipotentGL hsn X = maximalUnipotentUnit n s
@@ -440,6 +453,7 @@ lemma twoBlockUnipotentGL_eq_maximalUnipotentUnit_gu {n s : ℕ} (hsn : s ≤ n)
   · subst hij; by_cases hi : i.1 < s <;> [simp [hi, show ¬ (s ≤ i.1) by omega]; simp [hi]]
   · simp only [hij, ↓reduceIte, Matrix.one_apply_ne hij, zero_add]
     by_cases hi : i.1 < s <;> [by_cases hj : s ≤ j.1 <;> simp [hi, hj]; simp [hi]]
+
 /-- Embedding of upper-right `(s, n - s)` adelic unipotent matrices into `adelicNormOneGL F n`. -/
 @[expose] def adelicUnipNormOne {F : Type*} [Field F] [NumberField F] {n s : ℕ} (hsn : s ≤ n)
     (X : Fin s × Fin (n - s) → AdeleRing (𝓞 F) F) : adelicNormOneGL F n :=
@@ -451,31 +465,38 @@ lemma twoBlockUnipotentGL_eq_maximalUnipotentUnit_gu {n s : ℕ} (hsn : s ≤ n)
           X (⟨i.1.1, i.2⟩, ⟨j.1.1 - s, by have := j.1.2; have := j.2; omega⟩))) = 1 :=
       Units.ext (det_maximalUnipotentMatrix_eq_one n s _)
     rw [hdet, map_one]⟩
+
 /-- `adelicUnipNormOne hsn` sends `0` to `1`. -/
 @[simp]
 theorem adelicUnipNormOne_zero {F : Type*} [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) : adelicUnipNormOne (F := F) hsn 0 = 1 :=
   Subtype.ext (twoBlockUnipotentGL_zero hsn)
+
 private lemma adelicUnipNormOne_add_gu {F : Type*} [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) (X Y : Fin s × Fin (n - s) → AdeleRing (𝓞 F) F) :
     adelicUnipNormOne hsn (X + Y) = adelicUnipNormOne hsn X * adelicUnipNormOne hsn Y :=
   Subtype.ext (twoBlockUnipotentGL_add hsn X Y)
+
 private lemma adelicUnipNormOne_neg_gu {F : Type*} [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) (X : Fin s × Fin (n - s) → AdeleRing (𝓞 F) F) :
     adelicUnipNormOne hsn (-X) = (adelicUnipNormOne hsn X)⁻¹ :=
   eq_inv_of_mul_eq_one_left <| by
     rw [← adelicUnipNormOne_add_gu, neg_add_cancel, adelicUnipNormOne_zero]
+
 private lemma continuous_adelicUnipNormOne_gu {F : Type*} [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) : Continuous (adelicUnipNormOne (F := F) hsn) :=
   (continuous_twoBlockUnipotentGL hsn).subtype_mk _
+
 /-- Rational standard maximal `(s, n - s)` parabolic subgroup inside `adelicNormOneGL F n`. -/
 @[expose] def ratParabolicNormOne (F : Type*) [Field F] [NumberField F] {n : ℕ} (s : ℕ) :
     Subgroup (adelicNormOneGL F n) :=
   ((maximalParabolicSubgroup n s F).map
     (rationalGLHom (𝓞 F) F n)).comap (adelicNormOneGL F n).subtype
+
 lemma ratParabolicNormOne_le_gu (F : Type*) [Field F] [NumberField F] {n : ℕ} (s : ℕ) :
     ratParabolicNormOne F (n := n) s ≤ rationalNormOneGL F n :=
   fun _ ⟨p₀, _, hp₀⟩ ↦ mem_rationalNormOneGL_iff.mpr ⟨p₀, hp₀.symm⟩
+
 /-- Rational `(s, n - s)` unipotent radical subgroup inside `adelicNormOneGL F n`. -/
 @[expose] def ratUnipNormOne (F : Type*) [Field F] [NumberField F] {n s : ℕ} (hsn : s ≤ n) :
     Subgroup (adelicNormOneGL F n) where
@@ -488,6 +509,7 @@ lemma ratParabolicNormOne_le_gu (F : Type*) [Field F] [NumberField F] {n : ℕ} 
     rw [← adelicUnipNormOne_add_gu]; congr 1; funext p; rw [Pi.add_apply, Pi.add_apply, map_add]⟩
   inv_mem' := by rintro _ ⟨q, rfl⟩; exact ⟨-q, by
     rw [← adelicUnipNormOne_neg_gu]; congr 1; funext p; rw [Pi.neg_apply, Pi.neg_apply, map_neg]⟩
+
 private lemma ratUnipNormOne_le_parabolic_gu (F : Type*) [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) : ratUnipNormOne F hsn ≤ ratParabolicNormOne F s := by
   rintro _ ⟨q, rfl⟩; refine ⟨twoBlockUnipotentGL hsn q, ?_, ?_⟩
@@ -502,6 +524,7 @@ private lemma ratUnipNormOne_le_parabolic_gu (F : Type*) [Field F] [NumberField 
     · subst hij; by_cases hi : i.1 < s <;> [simp [hi, show ¬ (s ≤ i.1) by omega]; simp [hi]]
     · simp only [hij, ↓reduceIte, zero_add]
       by_cases hi : i.1 < s <;> [by_cases hj : s ≤ j.1 <;> simp [hi, hj]; simp [hi]]
+
 private lemma conj_adelicUnip_by_ratParabolic_gu {F : Type*} [Field F] [NumberField F] {n s : ℕ}
     (hsn : s ≤ n) {p₁ : adelicNormOneGL F n} (hp₁ : p₁ ∈ ratParabolicNormOne F s)
     (X : Fin s × Fin (n - s) → AdeleRing (𝓞 F) F) :
@@ -524,6 +547,7 @@ private lemma conj_adelicUnip_by_ratParabolic_gu {F : Type*} [Field F] [NumberFi
   rw [← hB, twoBlockUnipotentGL_eq_maximalUnipotentUnit_gu hsn Y]; congr 1; ext i j
   exact congrArg₂ B (Subtype.ext (Fin.ext rfl))
     (Subtype.ext (Fin.ext (by dsimp only; have := j.2; omega)))
+
 /-- Borel-measurable left-`U_s(𝔸_F)`-invariant partition of unity over `U_s(F) \ P_s(F)`. -/
 theorem exists_unipotent_parabolic_partition (F : Type*) [Field F] [NumberField F]
     {n s : ℕ} (hsn : s ≤ n) :
@@ -1253,6 +1277,7 @@ lemma integral_parabolicCosetSum_eq_zero_gu {F : Type*} [Field F] [NumberField F
   exact unip_coset_integral_eq_zero_gu hs1 hsn hφ x (c_wt := fun g₁ ↦ (W g₁ : ℂ) * K_s g₁)
     (fun X g₁ ↦ by rw [hW_unip, hKs_unip]) hHU_meas hHU_inv
     μ_ΓU hpos_ΓU hloc_ΓU hinv_ΓU hHU_int_ΓU
+
 /-- Left-shifted matrix lattice sum of a Schwartz–Bruhat function `Ψ` over `S_sub`. -/
 @[expose] def leftMatSum {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (S_sub : Set (Matrix (Fin n) (Fin n) F)) (Ψ : AdelicVecSchwartz F (n * n))
@@ -1267,6 +1292,7 @@ theorem leftMatSum_gu_eq {F : Type*} [Field F] [NumberField F] {n : ℕ}
     leftMatSum S_sub Ψ r g₁ =
       ∑' Z : S_sub, Ψ (matToVec (((adelicRadialSection F n r * g₁.1)⁻¹).val *
         (algebraMap F (AdeleRing (𝓞 F) F)).mapMatrix Z.1)) := rfl
+
 lemma leftMatSum_inv_and_int_gu {F : Type*} [Field F] [NumberField F] {n : ℕ} (hn : 1 ≤ n)
     (μQ₁ : NormOneQuotMeas F n)
     (hfinQ₁ : @IsFiniteMeasure _ (borel (RightCosetQuotient (rationalNormOneGL F n))) μQ₁)
@@ -1343,6 +1369,7 @@ lemma leftMatSum_inv_and_int_gu {F : Type*} [Field F] [NumberField F] {n : ℕ} 
         mul_le_mul hZ_le (hφ_b x g₁) (norm_nonneg _) (by positivity)
     _ = C_M * C_φ * ((mahlerHeight g₁.1) ^ K_M * ((mahlerHeight g₁.1) ^ K_M)⁻¹) := by ring
     _ = C_M * C_φ := by rw [mul_inv_cancel₀ hm_pos.ne', mul_one]
+
 lemma contragredient_pullback_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (μQ₁ : NormOneQuotMeas F n)
     (hcontra_μQ₁ :
@@ -1387,6 +1414,7 @@ lemma contragredient_pullback_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
   · rw [integral_congr_ae (Filter.Eventually.of_forall hcomp_pt),
       ← integral_map (contragredientNormOneQuot F n).continuous.measurable.aemeasurable
         (hcontra_μQ₁.symm ▸ hf_int.aestronglyMeasurable), hcontra_μQ₁]
+
 lemma isLeftInv_godementIntegrand_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (Φ : AdelicVecSchwartz F (n * n))
     {φ : GL (Fin n) (AdeleRing (𝓞 F) F) → ℂ} (hφ : IsCuspidalDecayProfile φ)

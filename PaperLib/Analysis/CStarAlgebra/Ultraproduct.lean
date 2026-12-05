@@ -128,7 +128,9 @@ theorem ofBounded_apply (f : ∀ i, C i) (M : ℝ) (hM : ∀ i, ‖f i‖ ≤ M)
   rfl
 
 noncomputable instance instZero : Zero (BoundedFamily C) := ⟨⟨0⟩⟩
+
 noncomputable instance instInhabited : Inhabited (BoundedFamily C) := ⟨0⟩
+
 noncomputable instance instOne : One (BoundedFamily C) :=
   ⟨ofBounded (fun _ ↦ 1) 1 fun i ↦ by
     by_cases h0 : ‖(1 : C i)‖ = 0
@@ -140,20 +142,31 @@ noncomputable instance instOne : One (BoundedFamily C) :=
           _ = ‖(1 : C i)‖ := by simp
       have h1 : ‖(1 : C i)‖ = 1 := mul_left_cancel₀ h0 (hsq.trans (mul_one _).symm)
       linarith⟩
+
 noncomputable instance instAdd : Add (BoundedFamily C) := ⟨fun x y ↦ ⟨x.toLp + y.toLp⟩⟩
+
 noncomputable instance instNeg : Neg (BoundedFamily C) := ⟨fun x ↦ ⟨-x.toLp⟩⟩
+
 noncomputable instance instSub : Sub (BoundedFamily C) := ⟨fun x y ↦ ⟨x.toLp - y.toLp⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (BoundedFamily C) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (BoundedFamily C) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (BoundedFamily C) := ⟨fun c x ↦ ⟨c • x.toLp⟩⟩
 
 @[simp] theorem zero_apply (i : ι) : (0 : BoundedFamily C) i = 0 := by rfl
+
 @[simp] theorem one_apply (i : ι) : (1 : BoundedFamily C) i = 1 := by
   change ofBounded _ _ _ i = 1
   rw [ofBounded_apply]
+
 @[simp] theorem add_apply (x y : BoundedFamily C) (i : ι) : (x + y) i = x i + y i := by rfl
+
 @[simp] theorem neg_apply (x : BoundedFamily C) (i : ι) : (-x) i = -x i := by rfl
+
 @[simp] theorem sub_apply (x y : BoundedFamily C) (i : ι) : (x - y) i = x i - y i := by rfl
+
 @[simp] theorem smul_apply (c : ℂ) (x : BoundedFamily C) (i : ι) : (c • x) i = c • x i := by rfl
 
 noncomputable instance instAddCommGroup : AddCommGroup (BoundedFamily C) where
@@ -409,13 +422,21 @@ structure Ultraproduct {ι : Type*} (𝒰 : Ultrafilter ι) (C : ι → Type u)
 namespace Ultraproduct
 
 noncomputable instance instZero : Zero (Ultraproduct 𝒰 C) := ⟨⟨0⟩⟩
+
 noncomputable instance instInhabited : Inhabited (Ultraproduct 𝒰 C) := ⟨0⟩
+
 noncomputable instance instOne : One (Ultraproduct 𝒰 C) := ⟨⟨Submodule.Quotient.mk 1⟩⟩
+
 noncomputable instance instAdd : Add (Ultraproduct 𝒰 C) := ⟨fun x y ↦ ⟨x.quot + y.quot⟩⟩
+
 noncomputable instance instNeg : Neg (Ultraproduct 𝒰 C) := ⟨fun x ↦ ⟨-x.quot⟩⟩
+
 noncomputable instance instSub : Sub (Ultraproduct 𝒰 C) := ⟨fun x y ↦ ⟨x.quot - y.quot⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (Ultraproduct 𝒰 C) := ⟨fun n x ↦ ⟨n • x.quot⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (Ultraproduct 𝒰 C) := ⟨fun n x ↦ ⟨n • x.quot⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (Ultraproduct 𝒰 C) := ⟨fun c x ↦ ⟨c • x.quot⟩⟩
 
 noncomputable instance instAddCommGroup : AddCommGroup (Ultraproduct 𝒰 C) where

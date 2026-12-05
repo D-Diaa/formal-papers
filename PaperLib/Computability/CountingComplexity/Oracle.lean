@@ -126,30 +126,37 @@ lemma stepAux_def {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {k
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (k : K) (f : σ → Γ k) (q : Stmt Γ Λ σ kq)
     (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.push k f q) v S = stepAux O qA q v (Function.update S k (f v :: S k)) := by rfl
+
 @[simp] lemma stepAux_peek {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (k : K) (f : σ → Option (Γ k) → σ)
     (q : Stmt Γ Λ σ kq) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.peek k f q) v S = stepAux O qA q (f v (S k).head?) S := by rfl
+
 @[simp] lemma stepAux_pop {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (k : K) (f : σ → Option (Γ k) → σ)
     (q : Stmt Γ Λ σ kq) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.pop k f q) v S =
       stepAux O qA q (f v (S k).head?) (Function.update S k (S k).tail) := by rfl
+
 @[simp] lemma stepAux_load {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (a : σ → σ) (q : Stmt Γ Λ σ kq)
     (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.load a q) v S = stepAux O qA q (a v) S := by rfl
+
 @[simp] lemma stepAux_branch {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (c : σ → Bool) (q₁ q₂ : Stmt Γ Λ σ kq)
     (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.branch c q₁ q₂) v S =
       cond (c v) (stepAux O qA q₁ v S) (stepAux O qA q₂ v S) := by rfl
+
 @[simp] lemma stepAux_goto {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (l : σ → Λ) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.goto l) v S = ⟨some (l v), v, S⟩ := by rfl
+
 @[simp] lemma stepAux_halt {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA (.halt : Stmt Γ Λ σ kq) v S = ⟨none, v, S⟩ := by rfl
+
 @[simp] lemma stepAux_query {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq : K}
     (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (f : σ → Bool → σ) (q : Stmt Γ Λ σ kq)
     (v : σ) (S : ∀ k, List (Γ k)) :
@@ -170,6 +177,7 @@ lemma step_def {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq :
 @[simp, grind =] lemma step_none {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
     {kq : K} (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (M : Λ → Stmt Γ Λ σ kq)
     (v : σ) (S : ∀ k, List (Γ k)) : step O qA M ⟨none, v, S⟩ = none := by rfl
+
 @[simp, grind =] lemma step_some {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
     {kq : K} (O : List Bool → Bool) (qA : Γ kq ≃ Bool) (M : Λ → Stmt Γ Λ σ kq)
     (l : Λ) (v : σ) (S : ∀ k, List (Γ k)) :
@@ -195,21 +203,28 @@ lemma pushBound_def {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K} (s : St
 @[simp] lemma pushBound_push {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (k : K) (f : σ → Γ k) (q : Stmt Γ Λ σ kq) :
     (Stmt.push k f q).pushBound = q.pushBound + 1 := by rfl
+
 @[simp] lemma pushBound_peek {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (k : K) (f : σ → Option (Γ k) → σ) (q : Stmt Γ Λ σ kq) :
     (Stmt.peek k f q).pushBound = q.pushBound := by rfl
+
 @[simp] lemma pushBound_pop {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (k : K) (f : σ → Option (Γ k) → σ) (q : Stmt Γ Λ σ kq) :
     (Stmt.pop k f q).pushBound = q.pushBound := by rfl
+
 @[simp] lemma pushBound_load {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (a : σ → σ) (q : Stmt Γ Λ σ kq) : (Stmt.load a q).pushBound = q.pushBound := by rfl
+
 @[simp] lemma pushBound_query {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (f : σ → Bool → σ) (q : Stmt Γ Λ σ kq) : (Stmt.query f q).pushBound = q.pushBound := by rfl
+
 @[simp] lemma pushBound_branch {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (c : σ → Bool) (q₁ q₂ : Stmt Γ Λ σ kq) :
     (Stmt.branch c q₁ q₂).pushBound = max q₁.pushBound q₂.pushBound := by rfl
+
 @[simp] lemma pushBound_goto {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K}
     (l : σ → Λ) : (Stmt.goto l : Stmt Γ Λ σ kq).pushBound = 0 := by rfl
+
 @[simp] lemma pushBound_halt {K : Type} {Γ : K → Type} {Λ σ : Type} {kq : K} :
     (Stmt.halt : Stmt Γ Λ σ kq).pushBound = 0 := by rfl
 
@@ -268,7 +283,9 @@ structure BoolOracleFinTM2 where
 namespace BoolOracleFinTM2
 
 instance instDecidableEqK (tm : BoolOracleFinTM2) : DecidableEq tm.K := tm.KDecidableEq
+
 instance instInhabitedσ (tm : BoolOracleFinTM2) : Inhabited tm.σ := ⟨tm.initialState⟩
+
 /-- Configuration type of an `BoolOracleFinTM2`. -/
 abbrev Cfg (tm : BoolOracleFinTM2) : Type := TM2.Cfg tm.Γ tm.Λ tm.σ
 
@@ -476,30 +493,37 @@ lemma stepAux_def {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {k
     (q : Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA aA (.push k f q) v S =
       stepAux O qA aA q v (Function.update S k (f v :: S k)) := by rfl
+
 @[simp] lemma stepAux_peek {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (k : K)
     (f : σ → Option (Γ k) → σ) (q : Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA aA (.peek k f q) v S = stepAux O qA aA q (f v (S k).head?) S := by rfl
+
 @[simp] lemma stepAux_pop {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (k : K)
     (f : σ → Option (Γ k) → σ) (q : Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA aA (.pop k f q) v S =
       stepAux O qA aA q (f v (S k).head?) (Function.update S k (S k).tail) := by rfl
+
 @[simp] lemma stepAux_load {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (a : σ → σ)
     (q : Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA aA (.load a q) v S = stepAux O qA aA q (a v) S := by rfl
+
 @[simp] lemma stepAux_branch {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (c : σ → Bool)
     (q₁ q₂ : Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     stepAux O qA aA (.branch c q₁ q₂) v S =
       cond (c v) (stepAux O qA aA q₁ v S) (stepAux O qA aA q₂ v S) := by rfl
+
 @[simp] lemma stepAux_goto {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (l : σ → Λ) (v : σ)
     (S : ∀ k, List (Γ k)) : stepAux O qA aA (.goto l) v S = ⟨some (l v), v, S⟩ := by rfl
+
 @[simp] lemma stepAux_halt {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (v : σ)
     (S : ∀ k, List (Γ k)) : stepAux O qA aA (.halt : Stmt Γ Λ σ kq ka) v S = ⟨none, v, S⟩ := by rfl
+
 @[simp] lemma stepAux_fquery {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq ka : K}
     (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool) (q : Stmt Γ Λ σ kq ka)
     (v : σ) (S : ∀ k, List (Γ k)) :
@@ -524,6 +548,7 @@ lemma step_def {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type} {kq k
     {kq ka : K} (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool)
     (M : Λ → Stmt Γ Λ σ kq ka) (v : σ) (S : ∀ k, List (Γ k)) :
     step O qA aA M ⟨none, v, S⟩ = none := by rfl
+
 @[simp, grind =] lemma step_some {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type}
     {kq ka : K} (O : List Bool → List Bool) (qA : Γ kq ≃ Bool) (aA : Γ ka ≃ Bool)
     (M : Λ → Stmt Γ Λ σ kq ka) (l : Λ) (v : σ) (S : ∀ k, List (Γ k)) :
@@ -566,7 +591,9 @@ structure FuncOracleFinTM2 where
 namespace FuncOracleFinTM2
 
 instance instDecidableEqK (tm : FuncOracleFinTM2) : DecidableEq tm.K := tm.KDecidableEq
+
 instance instInhabitedσ (tm : FuncOracleFinTM2) : Inhabited tm.σ := ⟨tm.initialState⟩
+
 /-- Configuration type of a `FuncOracleFinTM2`. -/
 abbrev Cfg (tm : FuncOracleFinTM2) : Type := TM2.Cfg tm.Γ tm.Λ tm.σ
 

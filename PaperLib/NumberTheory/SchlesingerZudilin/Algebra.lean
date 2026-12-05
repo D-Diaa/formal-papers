@@ -612,6 +612,7 @@ structure SZStuffleAlgebra where
 namespace SZStuffleAlgebra
 
 @[simp] lemma toRaw_ofRaw (f : SZWordAlgebra) : (ofRaw f).toRaw = f := rfl
+
 @[simp] lemma ofRaw_toRaw (x : SZStuffleAlgebra) : ofRaw x.toRaw = x := rfl
 
 /-- Zero element of `SZStuffleAlgebra`. -/
@@ -649,11 +650,17 @@ noncomputable instance instNatCast : NatCast SZStuffleAlgebra := ⟨fun n ↦ of
 noncomputable instance instIntCast : IntCast SZStuffleAlgebra := ⟨fun z ↦ ofRaw z⟩
 
 @[simp] lemma toRaw_zero : (0 : SZStuffleAlgebra).toRaw = 0 := rfl
+
 @[simp] lemma toRaw_one : (1 : SZStuffleAlgebra).toRaw = 1 := rfl
+
 @[simp] lemma toRaw_add (x y : SZStuffleAlgebra) : (x + y).toRaw = x.toRaw + y.toRaw := rfl
+
 @[simp] lemma toRaw_neg (x : SZStuffleAlgebra) : (-x).toRaw = -x.toRaw := rfl
+
 @[simp] lemma toRaw_sub (x y : SZStuffleAlgebra) : (x - y).toRaw = x.toRaw - y.toRaw := rfl
+
 @[simp] lemma toRaw_mul (x y : SZStuffleAlgebra) : (x * y).toRaw = szStuffle x.toRaw y.toRaw := rfl
+
 @[simp] lemma toRaw_smul (q : ℚ) (x : SZStuffleAlgebra) : (q • x).toRaw = q • x.toRaw := rfl
 
 /-- Commutative ring structure on `SZStuffleAlgebra` with multiplication given by `szStuffle`. -/

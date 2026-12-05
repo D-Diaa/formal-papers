@@ -92,8 +92,10 @@ end
 
 /-- The `R`-module of `2`-cocycles `Z²(A, V)`. -/
 def Cocycle2 : Type (max v w) := cocycleSubmodule R A V
+
 instance instAddCommGroupCocycle2 : AddCommGroup (Cocycle2 R A V) :=
   Submodule.addCommGroup (cocycleSubmodule R A V)
+
 instance instModuleCocycle2 : Module R (Cocycle2 R A V) :=
   Submodule.module (cocycleSubmodule R A V)
 
@@ -102,19 +104,27 @@ variable {R A V}
 /-- Constructs a `2`-cocycle in `Cocycle2 R A V` from a pair and a cocycle proof. -/
 def Cocycle2.mk (θ : BilinearPair R A V) (hθ : θ ∈ cocycleSubmodule R A V) : Cocycle2 R A V :=
   ⟨θ, hθ⟩
+
 /-- Underlying `BilinearPair` of a `2`-cocycle. -/
 def Cocycle2.val (θ : Cocycle2 R A V) : BilinearPair R A V := Subtype.val θ
+
 /-- Cocycle membership proof of a `2`-cocycle. -/
 theorem Cocycle2.mem (θ : Cocycle2 R A V) : θ.val ∈ cocycleSubmodule R A V := θ.2
+
 @[ext] theorem Cocycle2.ext {θ₁ θ₂ : Cocycle2 R A V}
     (h : θ₁.val = θ₂.val) : θ₁ = θ₂ := Subtype.ext h
+
 @[simp] theorem Cocycle2.val_mk (θ : BilinearPair R A V) (hθ : θ ∈ cocycleSubmodule R A V) :
     (Cocycle2.mk θ hθ).val = θ := rfl
+
 @[simp] theorem Cocycle2.val_zero : (0 : Cocycle2 R A V).val = 0 := rfl
+
 @[simp] theorem Cocycle2.val_add (θ₁ θ₂ : Cocycle2 R A V) :
     (θ₁ + θ₂).val = θ₁.val + θ₂.val := rfl
+
 @[simp] theorem Cocycle2.val_sub (θ₁ θ₂ : Cocycle2 R A V) :
     (θ₁ - θ₂).val = θ₁.val - θ₂.val := rfl
+
 @[simp] theorem Cocycle2.val_smul (r : R) (θ : Cocycle2 R A V) :
     (r • θ).val = r • θ.val := rfl
 end
@@ -132,8 +142,10 @@ def coboundaryMap : (A →ₗ[R] V) →ₗ[R] BilinearPair R A V where
 
 theorem coboundaryMap_def (f : A →ₗ[R] V) :
     coboundaryMap R A V f = ((dashvMap R A).compr₂ f, (vdashMap R A).compr₂ f) := rfl
+
 @[simp, grind =] theorem coboundaryMap_apply_fst (f : A →ₗ[R] V) (x y : A) :
     (coboundaryMap R A V f).1 x y = f (DialgebraRing.dashv x y) := rfl
+
 @[simp, grind =] theorem coboundaryMap_apply_snd (f : A →ₗ[R] V) (x y : A) :
     (coboundaryMap R A V f).2 x y = f (DialgebraRing.vdash x y) := rfl
 end Coboundaries
@@ -172,16 +184,20 @@ end
 
 /-- The second dialgebra cohomology module `H²(A, V) = Z²(A, V) / B²(A, V)`. -/
 abbrev H2 := Cocycle2 R A V ⧸ coboundarySubmodule R A V
+
 /-- Canonical quotient map sending a `2`-cocycle to its cohomology class in `H2 R A V`. -/
 def H2.mk : Cocycle2 R A V →ₗ[R] H2 R A V := (coboundarySubmodule R A V).mkQ
+
 theorem H2.mk_def : H2.mk R A V = (coboundarySubmodule R A V).mkQ := rfl
 variable {R A V}
 theorem H2.mk_surjective : Function.Surjective (H2.mk R A V) :=
   (coboundarySubmodule R A V).mkQ_surjective
+
 @[simp, grind =] theorem H2.mk_eq_zero_iff {θ : Cocycle2 R A V} :
     H2.mk R A V θ = 0 ↔ ∃ f : A →ₗ[R] V, coboundaryMap R A V f = θ.val := by
   change (coboundarySubmodule R A V).mkQ θ = 0 ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_coboundarySubmodule_iff]
+
 theorem H2.mk_eq_iff {θ₁ θ₂ : Cocycle2 R A V} :
     H2.mk R A V θ₁ = H2.mk R A V θ₂ ↔
       ∃ f : A →ₗ[R] V, coboundaryMap R A V f = θ₁.val - θ₂.val := by
@@ -211,16 +227,20 @@ def cocycleAnnihilator (θ : BilinearPair R A V) : Submodule R A where
 theorem cocycleAnnihilator_def (θ : BilinearPair R A V) :
     (cocycleAnnihilator θ : Set A) = {x : A | ∀ y : A,
       θ.1 x y = 0 ∧ θ.1 y x = 0 ∧ θ.2 x y = 0 ∧ θ.2 y x = 0} := rfl
+
 @[simp, grind =] theorem mem_cocycleAnnihilator_iff {θ : BilinearPair R A V} {x : A} :
     x ∈ cocycleAnnihilator θ ↔ ∀ y : A,
       θ.1 x y = 0 ∧ θ.1 y x = 0 ∧ θ.2 x y = 0 ∧ θ.2 y x = 0 := Iff.rfl
+
 @[simp] theorem cocycleAnnihilator_zero :
     cocycleAnnihilator (0 : BilinearPair R A V) = ⊤ := eq_top_iff.mpr fun _ _ _ ↦ by simp
+
 theorem cocycleAnnihilator_inf_le_add (θ η : BilinearPair R A V) :
     cocycleAnnihilator θ ⊓ cocycleAnnihilator η ≤ cocycleAnnihilator (θ + η) := by
   intro x ⟨hθ, hη⟩ y
   rcases hθ y with ⟨a1, a2, a3, a4⟩; rcases hη y with ⟨b1, b2, b3, b4⟩
   simp [a1, a2, a3, a4, b1, b2, b3, b4]
+
 theorem cocycleAnnihilator_le_smul (r : R) (θ : BilinearPair R A V) :
     cocycleAnnihilator θ ≤ cocycleAnnihilator (r • θ) := by
   intro x hx y; rcases hx y with ⟨h1, h2, h3, h4⟩; simp [h1, h2, h3, h4]
@@ -268,8 +288,10 @@ theorem cocycleAnnihilator_inf_annihilator_congr {θ₁ θ₂ : Cocycle2 R A V}
 def classAnnihilator (c : H2 R A V) : Submodule R A :=
   Quotient.liftOn c (fun θ ↦ annihilator R A ⊓ cocycleAnnihilator θ.val)
     fun _ _ h ↦ cocycleAnnihilator_inf_annihilator_congr (Quotient.sound h)
+
 @[simp, grind =] theorem classAnnihilator_mk (θ : Cocycle2 R A V) :
     classAnnihilator (H2.mk R A V θ) = annihilator R A ⊓ cocycleAnnihilator θ.val := rfl
+
 @[simp] theorem classAnnihilator_zero :
     classAnnihilator (0 : H2 R A V) = annihilator R A := by
   change classAnnihilator (H2.mk R A V 0) = annihilator R A
@@ -278,11 +300,14 @@ def classAnnihilator (c : H2 R A V) : Submodule R A :=
 /-- The annihilator `Ann(A) ∩ Ann(W)` of a submodule `W ≤ H2 R A V`. -/
 def subspaceAnnihilator (W : Submodule R (H2 R A V)) : Submodule R A :=
   ⨅ c ∈ W, classAnnihilator c
+
 theorem subspaceAnnihilator_def (W : Submodule R (H2 R A V)) :
     subspaceAnnihilator W = ⨅ c ∈ W, classAnnihilator c := rfl
+
 theorem mem_subspaceAnnihilator_iff {W : Submodule R (H2 R A V)} {x : A} :
     x ∈ subspaceAnnihilator W ↔ ∀ c ∈ W, x ∈ classAnnihilator c := by
   simp [subspaceAnnihilator_def]
+
 theorem subspaceAnnihilator_le_annihilator (W : Submodule R (H2 R A V)) :
     subspaceAnnihilator W ≤ annihilator R A := by
   have h : subspaceAnnihilator W ≤ classAnnihilator (0 : H2 R A V) :=
@@ -356,47 +381,71 @@ variable {θ : DialgebraModule.BilinearPair R A V}
 
 /-- Wraps `(x, u) : A × V` into `AnnihilatorExt θ`. -/
 def of (p : A × V) : AnnihilatorExt θ := p
+
 /-- Extracts `(x, u) : A × V` from `AnnihilatorExt θ`. -/
 def toProd (p : AnnihilatorExt θ) : A × V := p
+
 /-- Constructs `(x, u) : AnnihilatorExt θ`. -/
 def mk (x : A) (u : V) : AnnihilatorExt θ := (x, u)
+
 /-- First projection `AnnihilatorExt θ → A`. -/
 def fst (p : AnnihilatorExt θ) : A := (toProd p).1
+
 /-- Second projection `AnnihilatorExt θ → V`. -/
 def snd (p : AnnihilatorExt θ) : V := (toProd p).2
 
 @[ext] theorem ext {p q : AnnihilatorExt θ} (h₁ : p.fst = q.fst) (h₂ : p.snd = q.snd) :
     p = q := Prod.ext h₁ h₂
+
 @[simp] theorem toProd_of (p : A × V) : toProd (of p : AnnihilatorExt θ) = p := rfl
+
 @[simp] theorem of_toProd (p : AnnihilatorExt θ) : of (toProd p) = p := rfl
+
 @[simp] theorem mk_fst (x : A) (u : V) : (mk x u : AnnihilatorExt θ).fst = x := rfl
+
 @[simp] theorem mk_snd (x : A) (u : V) : (mk x u : AnnihilatorExt θ).snd = u := rfl
+
 @[simp] theorem toProd_mk (x : A) (u : V) : toProd (mk x u : AnnihilatorExt θ) = (x, u) := rfl
+
 @[simp] theorem mk_fst_snd (p : AnnihilatorExt θ) : mk p.fst p.snd = p := rfl
 
 instance instAddCommGroup : AddCommGroup (AnnihilatorExt θ) :=
   inferInstanceAs (AddCommGroup (A × V))
+
 instance instModule : Module R (AnnihilatorExt θ) := inferInstanceAs (Module R (A × V))
+
 instance instNontrivial [Nontrivial A] : Nontrivial (AnnihilatorExt θ) :=
   inferInstanceAs (Nontrivial (A × V))
+
 theorem nontrivial_of_snd [Nontrivial V] : Nontrivial (AnnihilatorExt θ) :=
   inferInstanceAs (Nontrivial (A × V))
 
 @[simp] theorem fst_zero : (0 : AnnihilatorExt θ).fst = 0 := rfl
+
 @[simp] theorem snd_zero : (0 : AnnihilatorExt θ).snd = 0 := rfl
+
 @[simp] theorem fst_add (p q : AnnihilatorExt θ) : (p + q).fst = p.fst + q.fst := rfl
+
 @[simp] theorem snd_add (p q : AnnihilatorExt θ) : (p + q).snd = p.snd + q.snd := rfl
+
 @[simp] theorem fst_sub (p q : AnnihilatorExt θ) : (p - q).fst = p.fst - q.fst := rfl
+
 @[simp] theorem snd_sub (p q : AnnihilatorExt θ) : (p - q).snd = p.snd - q.snd := rfl
+
 @[simp] theorem fst_neg (p : AnnihilatorExt θ) : (-p).fst = -p.fst := rfl
+
 @[simp] theorem snd_neg (p : AnnihilatorExt θ) : (-p).snd = -p.snd := rfl
+
 @[simp] theorem fst_smul (r : R) (p : AnnihilatorExt θ) : (r • p).fst = r • p.fst := rfl
+
 @[simp] theorem snd_smul (r : R) (p : AnnihilatorExt θ) : (r • p).snd = r • p.snd := rfl
 
 /-- Canonical `R`-linear equivalence `AnnihilatorExt θ ≃ₗ[R] A × V`. -/
 def toProdLinearEquiv : AnnihilatorExt θ ≃ₗ[R] A × V := LinearEquiv.refl R (A × V)
+
 @[simp] theorem toProdLinearEquiv_apply (p : AnnihilatorExt θ) :
     toProdLinearEquiv p = toProd p := rfl
+
 @[simp] theorem toProdLinearEquiv_symm_apply (p : A × V) :
     (toProdLinearEquiv (θ := θ)).symm p = of p := rfl
 
@@ -411,15 +460,20 @@ instance instDialgebraRing : DialgebraRing (AnnihilatorExt θ) where
 
 @[simp, grind =] theorem fst_dashv (p q : AnnihilatorExt θ) :
     (DialgebraRing.dashv p q).fst = DialgebraRing.dashv p.fst q.fst := rfl
+
 @[simp, grind =] theorem snd_dashv (p q : AnnihilatorExt θ) :
     (DialgebraRing.dashv p q).snd = θ.1 p.fst q.fst := rfl
+
 @[simp, grind =] theorem fst_vdash (p q : AnnihilatorExt θ) :
     (DialgebraRing.vdash p q).fst = DialgebraRing.vdash p.fst q.fst := rfl
+
 @[simp, grind =] theorem snd_vdash (p q : AnnihilatorExt θ) :
     (DialgebraRing.vdash p q).snd = θ.2 p.fst q.fst := rfl
+
 @[simp] theorem dashv_mk (x y : A) (u v : V) :
     DialgebraRing.dashv (mk x u : AnnihilatorExt θ) (mk y v) =
       mk (DialgebraRing.dashv x y) (θ.1 x y) := rfl
+
 @[simp] theorem vdash_mk (x y : A) (u v : V) :
     DialgebraRing.vdash (mk x u : AnnihilatorExt θ) (mk y v) =
       mk (DialgebraRing.vdash x y) (θ.2 x y) := rfl
@@ -435,15 +489,19 @@ instance instDialgebraModule : DialgebraModule R (AnnihilatorExt θ) where
 def fstHom : DialgebraHom R (AnnihilatorExt θ) A where
   toFun := fst; map_add' _ _ := rfl; map_smul' _ _ := rfl
   map_dashv' _ _ := rfl; map_vdash' _ _ := rfl
+
 @[simp, grind =] theorem fstHom_apply (p : AnnihilatorExt θ) :
     (fstHom (θ := θ) p) = p.fst := rfl
+
 theorem fstHom_surjective : Function.Surjective (fstHom (θ := θ)) := fun x ↦ ⟨mk x 0, rfl⟩
 
 /-- Canonical `R`-linear inclusion `V →ₗ[R] AnnihilatorExt θ` sending `v` to `(0, v)`. -/
 def inrHom : V →ₗ[R] AnnihilatorExt θ where
   toFun v := mk 0 v; map_add' _ _ := ext (add_zero 0).symm rfl
   map_smul' _ _ := ext (smul_zero _).symm rfl
+
 @[simp, grind =] theorem inrHom_apply (v : V) : (inrHom (θ := θ) v) = mk 0 v := rfl
+
 theorem inrHom_injective : Function.Injective (inrHom (θ := θ)) := fun _ _ h ↦ congrArg snd h
 
 /-- Shear equivalence `AnnihilatorExt (θ + δf) ≃ᵈ[R] AnnihilatorExt θ`. -/
@@ -454,9 +512,11 @@ def shearEquiv (θ : DialgebraModule.BilinearPair R A V) (f : A →ₗ[R] V) :
   left_inv p := ext rfl (by simp); right_inv p := ext rfl (by simp)
   map_add' p q := ext rfl (by simp; abel); map_smul' r p := ext rfl (by simp [smul_sub])
   map_dashv' p q := ext rfl (by simp); map_vdash' p q := ext rfl (by simp)
+
 @[simp] theorem shearEquiv_apply (θ : DialgebraModule.BilinearPair R A V) (f : A →ₗ[R] V)
     (p : AnnihilatorExt (θ + DialgebraModule.coboundaryMap R A V f)) :
     shearEquiv θ f p = mk p.fst (p.snd - f p.fst) := rfl
+
 @[simp] theorem shearEquiv_symm_apply (θ : DialgebraModule.BilinearPair R A V) (f : A →ₗ[R] V)
     (p : AnnihilatorExt θ) : (shearEquiv θ f).symm p = mk p.fst (p.snd + f p.fst) := rfl
 end Basic
@@ -571,17 +631,22 @@ def actBilinearPair (φ : DialgebraEquiv R A A) :
 @[simp, grind =] theorem actBilinearPair_apply_fst (φ : DialgebraEquiv R A A)
     (θ : BilinearPair R A V) (x y : A) :
     (actBilinearPair (V := V) φ θ).1 x y = θ.1 (φ x) (φ y) := rfl
+
 @[simp, grind =] theorem actBilinearPair_apply_snd (φ : DialgebraEquiv R A A)
     (θ : BilinearPair R A V) (x y : A) :
     (actBilinearPair (V := V) φ θ).2 x y = θ.2 (φ x) (φ y) := rfl
+
 @[simp] theorem actBilinearPair_refl (θ : BilinearPair R A V) :
     actBilinearPair (DialgebraEquiv.refl : DialgebraEquiv R A A) θ = θ :=
   Prod.ext (LinearMap.ext₂ fun _ _ ↦ rfl) (LinearMap.ext₂ fun _ _ ↦ rfl)
+
 theorem actBilinearPair_trans (φ ψ : DialgebraEquiv R A A) (θ : BilinearPair R A V) :
     actBilinearPair (φ.trans ψ) θ = actBilinearPair φ (actBilinearPair ψ θ) :=
   Prod.ext (LinearMap.ext₂ fun _ _ ↦ rfl) (LinearMap.ext₂ fun _ _ ↦ rfl)
+
 @[simp] theorem actBilinearPair_symm (φ : DialgebraEquiv R A A) :
     (actBilinearPair (V := V) φ).symm = actBilinearPair φ.symm := rfl
+
 theorem actBilinearPair_coboundary (φ : DialgebraEquiv R A A) (f : A →ₗ[R] V) :
     actBilinearPair φ (coboundaryMap R A V f) =
       coboundaryMap R A V (f.comp (φ : A →ₗ[R] A)) :=
@@ -661,18 +726,24 @@ def actH2 (φ : DialgebraEquiv R A A) : H2 R A V ≃ₗ[R] H2 R A V :=
 @[simp] theorem actH2_mk (φ : DialgebraEquiv R A A) (θ : Cocycle2 R A V) :
     actH2 φ (H2.mk R A V θ) = H2.mk R A V (Cocycle2.mk (actBilinearPair φ θ.val)
       ((actBilinearPair_mem_cocycle φ θ.val).mpr θ.mem)) := rfl
+
 @[simp] theorem actH2_refl (c : H2 R A V) :
     actH2 (DialgebraEquiv.refl : DialgebraEquiv R A A) c = c := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; rw [actH2_mk]; congr 1
+
 theorem actH2_id :
     actH2 (DialgebraEquiv.refl : DialgebraEquiv R A A) = LinearEquiv.refl R (H2 R A V) :=
   LinearEquiv.ext actH2_refl
+
 @[simp] theorem actH2_one (c : H2 R A V) : actH2 (1 : DialgebraAut R A) c = c := actH2_refl c
+
 theorem actH2_comp (φ ψ : DialgebraEquiv R A A) (c : H2 R A V) :
     actH2 (φ.trans ψ) c = actH2 φ (actH2 ψ c) := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; simp only [actH2_mk]; congr 1
+
 theorem actH2_mul (φ ψ : DialgebraAut R A) (c : H2 R A V) :
     actH2 (φ * ψ) c = actH2 ψ (actH2 φ c) := actH2_comp ψ φ c
+
 @[simp] theorem actH2_symm (φ : DialgebraEquiv R A A) :
     (actH2 (V := V) φ).symm = actH2 φ.symm := LinearEquiv.ext fun _ ↦ rfl
 
@@ -737,12 +808,15 @@ def postcompBilinearPair (M : V →ₗ[R] W) : BilinearPair R A V →ₗ[R] Bili
 @[simp, grind =] theorem postcompBilinearPair_apply_fst (M : V →ₗ[R] W)
     (θ : BilinearPair R A V) (x y : A) :
     (postcompBilinearPair (A := A) M θ).1 x y = M (θ.1 x y) := rfl
+
 @[simp, grind =] theorem postcompBilinearPair_apply_snd (M : V →ₗ[R] W)
     (θ : BilinearPair R A V) (x y : A) :
     (postcompBilinearPair (A := A) M θ).2 x y = M (θ.2 x y) := rfl
+
 @[simp] theorem postcompBilinearPair_id (θ : BilinearPair R A V) :
     postcompBilinearPair (LinearMap.id : V →ₗ[R] V) θ = θ :=
   Prod.ext (LinearMap.ext₂ fun _ _ ↦ rfl) (LinearMap.ext₂ fun _ _ ↦ rfl)
+
 theorem postcompBilinearPair_comp {U : Type*} [AddCommMonoid U] [Module R U]
     (N : W →ₗ[R] U) (M : V →ₗ[R] W) (θ : BilinearPair R A V) :
     postcompBilinearPair (A := A) (N.comp M) θ =
@@ -792,6 +866,7 @@ def actPairBilinearPair (φ : DialgebraEquiv R A A) (ψ : V ≃ₗ[R] W) :
 @[simp, grind =] theorem actPairBilinearPair_apply_fst (φ : DialgebraEquiv R A A)
     (ψ : V ≃ₗ[R] W) (θ : BilinearPair R A V) (x y : A) :
     (actPairBilinearPair φ ψ θ).1 x y = ψ (θ.1 (φ.symm x) (φ.symm y)) := rfl
+
 @[simp, grind =] theorem actPairBilinearPair_apply_snd (φ : DialgebraEquiv R A A)
     (ψ : V ≃ₗ[R] W) (θ : BilinearPair R A V) (x y : A) :
     (actPairBilinearPair φ ψ θ).2 x y = ψ (θ.2 (φ.symm x) (φ.symm y)) := rfl
@@ -820,13 +895,16 @@ def mapH2 (M : V →ₗ[R] W) : H2 R A V →ₗ[R] H2 R A W :=
 @[simp] theorem mapH2_mk (M : V →ₗ[R] W) (θ : Cocycle2 R A V) :
     mapH2 M (H2.mk R A V θ) = H2.mk R A W (Cocycle2.mk (postcompBilinearPair M θ.val)
       (postcompBilinearPair_mem_cocycle M θ.mem)) := rfl
+
 @[simp] theorem mapH2_id (c : H2 R A V) :
     mapH2 (A := A) (LinearMap.id : V →ₗ[R] V) c = c := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; rw [mapH2_mk]; congr 1
+
 theorem mapH2_comp {U : Type*} [AddCommGroup U] [Module R U]
     (N : W →ₗ[R] U) (M : V →ₗ[R] W) (c : H2 R A V) :
     mapH2 (A := A) (N.comp M) c = mapH2 N (mapH2 M c) := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; simp only [mapH2_mk]; congr 1
+
 theorem actH2_mapH2 (φ : DialgebraEquiv R A A) (M : V →ₗ[R] W) (c : H2 R A V) :
     actH2 φ (mapH2 M c) = mapH2 M (actH2 φ c) := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; rw [actH2_mk, mapH2_mk, mapH2_mk, actH2_mk]; congr 1
@@ -861,9 +939,11 @@ def actPairH2 (φ : DialgebraEquiv R A A) (ψ : V ≃ₗ[R] W) : H2 R A V ≃ₗ
       H2.mk R A W (Cocycle2.mk (actPairBilinearPair φ ψ θ.val)
         (postcompBilinearPair_mem_cocycle (ψ : V →ₗ[R] W)
           ((actBilinearPair_mem_cocycle φ.symm θ.val).mpr θ.mem))) := rfl
+
 @[simp] theorem actPairH2_one (c : H2 R A V) :
     actPairH2 (1 : DialgebraAut R A) (LinearEquiv.refl R V) c = c := by
   obtain ⟨θ, rfl⟩ := H2.mk_surjective c; rw [actPairH2_mk]; congr 1
+
 theorem actPairH2_mul (φ₁ φ₂ : DialgebraAut R A) (ψ₁ ψ₂ : V ≃ₗ[R] V)
     (c : H2 R A V) :
     actPairH2 (φ₁ * φ₂) (ψ₂.trans ψ₁) c =

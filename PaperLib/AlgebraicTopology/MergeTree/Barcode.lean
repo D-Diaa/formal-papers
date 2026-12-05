@@ -74,46 +74,61 @@ namespace BarcodeInterval
 
 /-- Construct a finite barcode interval $[b, d)$ from $b \le d$ in $\mathbb{R}$. -/
 def ofFinite (b d : ℝ) (h : b ≤ d) : BarcodeInterval := ⟨b, d, WithTop.coe_le_coe.mpr h⟩
+
 @[simp, grind =] lemma ofFinite_birth (b d : ℝ) (h : b ≤ d) : (ofFinite b d h).birth = b := rfl
+
 @[simp, grind =] lemma ofFinite_death (b d : ℝ) (h : b ≤ d) :
     (ofFinite b d h).death = (d : WithTop ℝ) := rfl
 
 /-- Construct an infinite barcode interval $[b, \infty)$ from $b \in \mathbb{R}$. -/
 def ofInfinite (b : ℝ) : BarcodeInterval := ⟨b, ⊤, le_top⟩
+
 @[simp, grind =] lemma ofInfinite_birth (b : ℝ) : (ofInfinite b).birth = b := rfl
+
 @[simp, grind =] lemma ofInfinite_death (b : ℝ) : (ofInfinite b).death = ⊤ := rfl
 
 /-- Predicate asserting that an interval has infinite death time $d = \infty$. -/
 def isInfinite (I : BarcodeInterval) : Prop := I.death = ⊤
+
 @[simp, grind =] lemma isInfinite_iff (I : BarcodeInterval) : I.isInfinite ↔ I.death = ⊤ := Iff.rfl
 
 /-- Predicate asserting that an interval has finite death time $d \neq \infty$. -/
 def isFinite (I : BarcodeInterval) : Prop := I.death ≠ ⊤
+
 @[simp, grind =] lemma isFinite_iff (I : BarcodeInterval) : I.isFinite ↔ I.death ≠ ⊤ := Iff.rfl
 
 /-- Extended persistence length $d - b \in [0, \infty]$ of a barcode interval. -/
 noncomputable def length (I : BarcodeInterval) : ℝ≥0∞ :=
   match I.death with | ⊤ => ⊤ | (d : ℝ) => ENNReal.ofReal (d - I.birth)
+
 lemma length_def (I : BarcodeInterval) : I.length =
     match I.death with | ⊤ => ⊤ | (d : ℝ) => ENNReal.ofReal (d - I.birth) := rfl
+
 @[simp] lemma length_of_death_eq_top {I : BarcodeInterval} (h : I.death = ⊤) :
     I.length = ⊤ := by rw [length_def, h]
+
 @[simp] lemma length_of_death_eq_coe {I : BarcodeInterval} {d : ℝ} (h : I.death = d) :
     I.length = ENNReal.ofReal (d - I.birth) := by rw [length_def, h]
+
 @[simp, grind =] lemma length_eq_top_iff (I : BarcodeInterval) :
     I.length = ⊤ ↔ I.death = ⊤ := by cases hd : I.death <;> simp [hd]
 
 /-- Extended diagonal matching cost $(d - b) / 2 \in [0, \infty]$ of a barcode interval. -/
 noncomputable def diagCost (I : BarcodeInterval) : ℝ≥0∞ :=
   match I.death with | ⊤ => ⊤ | (d : ℝ) => ENNReal.ofReal ((d - I.birth) / 2)
+
 lemma diagCost_def (I : BarcodeInterval) : I.diagCost =
     match I.death with | ⊤ => ⊤ | (d : ℝ) => ENNReal.ofReal ((d - I.birth) / 2) := rfl
+
 @[simp] lemma diagCost_of_death_eq_top {I : BarcodeInterval} (h : I.death = ⊤) :
     I.diagCost = ⊤ := by rw [diagCost_def, h]
+
 @[simp] lemma diagCost_of_death_eq_coe {I : BarcodeInterval} {d : ℝ} (h : I.death = d) :
     I.diagCost = ENNReal.ofReal ((d - I.birth) / 2) := by rw [diagCost_def, h]
+
 @[simp, grind =] lemma diagCost_eq_top_iff (I : BarcodeInterval) :
     I.diagCost = ⊤ ↔ I.death = ⊤ := by cases hd : I.death <;> simp [hd]
+
 lemma diagCost_lt_top_iff (I : BarcodeInterval) : I.diagCost < ⊤ ↔ I.death ≠ ⊤ := by
   rw [lt_top_iff_ne_top, ne_eq, diagCost_eq_top_iff]
 
@@ -135,19 +150,24 @@ noncomputable def intervalDist (I J : BarcodeInterval) : ℝ≥0∞ :=
   | ⊤, ⊤ => ENNReal.ofReal |I.birth - J.birth|
   | (d₁ : ℝ), (d₂ : ℝ) => ENNReal.ofReal (max |I.birth - J.birth| |d₁ - d₂|)
   | _, _ => ⊤
+
 lemma intervalDist_def (I J : BarcodeInterval) :
     intervalDist I J = match I.death, J.death with
       | ⊤, ⊤ => ENNReal.ofReal |I.birth - J.birth|
       | (d₁ : ℝ), (d₂ : ℝ) => ENNReal.ofReal (max |I.birth - J.birth| |d₁ - d₂|)
       | _, _ => ⊤ := rfl
+
 @[simp] lemma intervalDist_top_top {I J : BarcodeInterval} (hI : I.death = ⊤) (hJ : J.death = ⊤) :
     intervalDist I J = ENNReal.ofReal |I.birth - J.birth| := by rw [intervalDist_def, hI, hJ]
+
 @[simp] lemma intervalDist_coe_coe {I J : BarcodeInterval} {d₁ d₂ : ℝ} (hI : I.death = d₁)
     (hJ : J.death = d₂) :
     intervalDist I J = ENNReal.ofReal (max |I.birth - J.birth| |d₁ - d₂|) := by
   rw [intervalDist_def, hI, hJ]
+
 lemma intervalDist_top_coe {I J : BarcodeInterval} {d : ℝ} (hI : I.death = ⊤) (hJ : J.death = d) :
     intervalDist I J = ⊤ := by rw [intervalDist_def, hI, hJ]
+
 lemma intervalDist_coe_top {I J : BarcodeInterval} {d : ℝ} (hI : I.death = d) (hJ : J.death = ⊤) :
     intervalDist I J = ⊤ := by rw [intervalDist_def, hI, hJ]
 
@@ -222,41 +242,52 @@ namespace Barcode
 /-- Number of infinite intervals ($d = \infty$) in a barcode `B`, counted with multiplicity. -/
 noncomputable def infiniteCount (B : Barcode) : ℕ := by
   classical exact (B.filter (·.death = ⊤)).card
+
 lemma infiniteCount_def [DecidablePred (fun I : BarcodeInterval ↦ I.death = ⊤)] (B : Barcode) :
     B.infiniteCount = (B.filter (·.death = ⊤)).card :=
   congrArg (fun inst : DecidablePred (fun I : BarcodeInterval ↦ I.death = ⊤) ↦
     (@Multiset.filter BarcodeInterval (fun I ↦ I.death = ⊤) inst B).card) (Subsingleton.elim _ _)
+
 @[simp, grind =] lemma infiniteCount_zero : infiniteCount 0 = 0 := by
   classical simp [infiniteCount_def]
+
 @[simp, grind =] lemma infiniteCount_singleton (I : BarcodeInterval) :
     infiniteCount {I} = if I.death = ⊤ then 1 else 0 := by
   classical rw [infiniteCount_def]
   by_cases h : I.death = ⊤ <;> simp [Multiset.filter_singleton, h]
+
 @[simp, grind =] lemma infiniteCount_cons (I : BarcodeInterval) (B : Barcode) :
     infiniteCount (I ::ₘ B) = (if I.death = ⊤ then 1 else 0) + B.infiniteCount := by
   classical rw [infiniteCount_def, infiniteCount_def]
   by_cases h : I.death = ⊤
   · simp [Multiset.filter_cons_of_pos, h, add_comm]
   · simp [Multiset.filter_cons_of_neg, h]
+
 @[simp, grind =] lemma infiniteCount_add (B₁ B₂ : Barcode) :
     infiniteCount (B₁ + B₂) = B₁.infiniteCount + B₂.infiniteCount := by
   classical simp [infiniteCount_def, Multiset.filter_add]
+
 lemma infiniteCount_eq_zero_iff {B : Barcode} : B.infiniteCount = 0 ↔ ∀ I ∈ B, I.death ≠ ⊤ := by
   classical rw [infiniteCount_def, Multiset.card_eq_zero, Multiset.filter_eq_nil]
+
 lemma infiniteCount_pos_iff {B : Barcode} : 0 < B.infiniteCount ↔ ∃ I ∈ B, I.death = ⊤ := by
   rw [Nat.pos_iff_ne_zero, ne_eq, infiniteCount_eq_zero_iff]; push Not; rfl
 
 /-- Submultiset of finite intervals ($d \neq \infty$) of a barcode `B`. -/
 noncomputable def finitePart (B : Barcode) : Multiset BarcodeInterval := by
   classical exact B.filter (·.death ≠ ⊤)
+
 lemma finitePart_def [DecidablePred (fun I : BarcodeInterval ↦ I.death ≠ ⊤)] (B : Barcode) :
     B.finitePart = B.filter (·.death ≠ ⊤) :=
   congrArg (fun inst : DecidablePred (fun I : BarcodeInterval ↦ I.death ≠ ⊤) ↦
     @Multiset.filter BarcodeInterval (fun I ↦ I.death ≠ ⊤) inst B) (Subsingleton.elim _ _)
+
 @[simp, grind =] lemma finitePart_zero : finitePart 0 = 0 := by classical simp [finitePart_def]
+
 @[simp, grind =] lemma finitePart_add (B₁ B₂ : Barcode) :
     finitePart (B₁ + B₂) = B₁.finitePart + B₂.finitePart := by
   classical simp [finitePart_def, Multiset.filter_add]
+
 @[simp, grind =] lemma mem_finitePart {I : BarcodeInterval} {B : Barcode} :
     I ∈ B.finitePart ↔ I ∈ B ∧ I.death ≠ ⊤ := by classical rw [finitePart_def, Multiset.mem_filter]
 
@@ -286,11 +317,13 @@ def empty (B B' : Barcode) : PartialMatching B B' :=
 
 /-- Canonical `Inhabited` witness given by `PartialMatching.empty`. -/
 instance (B B' : Barcode) : Inhabited (PartialMatching B B') := ⟨empty B B'⟩
+
 @[simp, grind =] lemma empty_pairs (B B' : Barcode) : (empty B B').pairs = 0 := rfl
 
 /-- Multiset of unmatched intervals on the left barcode `B`. -/
 noncomputable def unmatchedLeft {B B' : Barcode} (M : PartialMatching B B') : Barcode := by
   classical exact B - M.pairs.map Prod.fst
+
 lemma unmatchedLeft_def {B B' : Barcode} (M : PartialMatching B B')
     [DecidableEq BarcodeInterval] : M.unmatchedLeft = B - M.pairs.map Prod.fst :=
   congrArg (fun inst : DecidableEq BarcodeInterval ↦ @HSub.hSub Barcode Barcode Barcode
@@ -300,6 +333,7 @@ lemma unmatchedLeft_def {B B' : Barcode} (M : PartialMatching B B')
 /-- Multiset of unmatched intervals on the right barcode `B'`. -/
 noncomputable def unmatchedRight {B B' : Barcode} (M : PartialMatching B B') : Barcode := by
   classical exact B' - M.pairs.map Prod.snd
+
 lemma unmatchedRight_def {B B' : Barcode} (M : PartialMatching B B')
     [DecidableEq BarcodeInterval] : M.unmatchedRight = B' - M.pairs.map Prod.snd :=
   congrArg (fun inst : DecidableEq BarcodeInterval ↦ @HSub.hSub Barcode Barcode Barcode
@@ -308,11 +342,14 @@ lemma unmatchedRight_def {B B' : Barcode} (M : PartialMatching B B')
 
 @[simp, grind =] lemma unmatchedLeft_empty (B B' : Barcode) : (empty B B').unmatchedLeft = B := by
   classical simp [unmatchedLeft_def]
+
 @[simp, grind =] lemma unmatchedRight_empty (B B' : Barcode) :
     (empty B B').unmatchedRight = B' := by classical simp [unmatchedRight_def]
+
 lemma fst_add_unmatchedLeft {B B' : Barcode} (M : PartialMatching B B') :
     M.pairs.map Prod.fst + M.unmatchedLeft = B := by
   classical rw [unmatchedLeft_def, add_comm]; exact Multiset.sub_add_cancel M.fst_le
+
 lemma snd_add_unmatchedRight {B B' : Barcode} (M : PartialMatching B B') :
     M.pairs.map Prod.snd + M.unmatchedRight = B' := by
   classical rw [unmatchedRight_def, add_comm]; exact Multiset.sub_add_cancel M.snd_le
@@ -334,6 +371,7 @@ noncomputable def cost {B B' : Barcode} (M : PartialMatching B B') : ℝ≥0∞ 
   ((M.pairs.map fun p ↦ intervalDist p.1 p.2) +
     M.unmatchedLeft.map BarcodeInterval.diagCost +
     M.unmatchedRight.map BarcodeInterval.diagCost).fold max 0
+
 lemma cost_def {B B' : Barcode} (M : PartialMatching B B') :
     M.cost = ((M.pairs.map fun p ↦ intervalDist p.1 p.2) +
       M.unmatchedLeft.map BarcodeInterval.diagCost +
@@ -358,15 +396,19 @@ lemma cost_le_iff {B B' : Barcode} (M : PartialMatching B B') (c : ℝ≥0∞) :
     M.cost ≤ c ↔ (∀ p ∈ M.pairs, intervalDist p.1 p.2 ≤ c) ∧
       (∀ I ∈ M.unmatchedLeft, I.diagCost ≤ c) ∧ (∀ J ∈ M.unmatchedRight, J.diagCost ≤ c) :=
   (fold_max_zero_le_iff _ c).trans (cost_terms_forall_iff M (· ≤ c))
+
 lemma intervalDist_le_cost {B B' : Barcode} (M : PartialMatching B B')
     {p : BarcodeInterval × BarcodeInterval} (hp : p ∈ M.pairs) : intervalDist p.1 p.2 ≤ M.cost :=
   ((M.cost_le_iff M.cost).mp le_rfl).1 p hp
+
 lemma diagCost_left_le_cost {B B' : Barcode} (M : PartialMatching B B')
     {I : BarcodeInterval} (hI : I ∈ M.unmatchedLeft) : I.diagCost ≤ M.cost :=
   ((M.cost_le_iff M.cost).mp le_rfl).2.1 I hI
+
 lemma diagCost_right_le_cost {B B' : Barcode} (M : PartialMatching B B')
     {J : BarcodeInterval} (hJ : J ∈ M.unmatchedRight) : J.diagCost ≤ M.cost :=
   ((M.cost_le_iff M.cost).mp le_rfl).2.2 J hJ
+
 lemma cost_lt_top_iff {B B' : Barcode} (M : PartialMatching B B') :
     M.cost < ⊤ ↔ (∀ p ∈ M.pairs, intervalDist p.1 p.2 < ⊤) ∧
       (∀ I ∈ M.unmatchedLeft, I.diagCost < ⊤) ∧ (∀ J ∈ M.unmatchedRight, J.diagCost < ⊤) := by
@@ -378,11 +420,15 @@ lemma cost_lt_top_iff {B B' : Barcode} (M : PartialMatching B B') :
 
 /-- Identity partial matching pairing every interval in `B` with itself. -/
 def refl (B : Barcode) : PartialMatching B B := ⟨B.map fun I ↦ (I, I), by simp, by simp⟩
+
 @[simp, grind =] lemma refl_pairs (B : Barcode) : (refl B).pairs = B.map fun I ↦ (I, I) := rfl
+
 @[simp, grind =] lemma unmatchedLeft_refl (B : Barcode) : (refl B).unmatchedLeft = 0 := by
   classical rw [unmatchedLeft_def, refl_pairs, Multiset.map_map]; ext x; simp
+
 @[simp, grind =] lemma unmatchedRight_refl (B : Barcode) : (refl B).unmatchedRight = 0 := by
   classical rw [unmatchedRight_def, refl_pairs, Multiset.map_map]; ext x; simp
+
 @[simp, grind =] lemma cost_refl (B : Barcode) : (refl B).cost = 0 := by
   rw [← nonpos_iff_eq_zero, cost_le_iff]; refine ⟨fun p hp ↦ ?_, by simp, by simp⟩
   rcases Multiset.mem_map.mp (refl_pairs B ▸ hp) with ⟨I, _, rfl⟩; simp
@@ -391,14 +437,18 @@ def refl (B : Barcode) : PartialMatching B B := ⟨B.map fun I ↦ (I, I), by si
 def symm {B B' : Barcode} (M : PartialMatching B B') : PartialMatching B' B :=
   ⟨M.pairs.map Prod.swap, by simpa [Function.comp_def] using M.snd_le,
     by simpa [Function.comp_def] using M.fst_le⟩
+
 @[simp, grind =] lemma symm_pairs {B B' : Barcode} (M : PartialMatching B B') :
     M.symm.pairs = M.pairs.map Prod.swap := rfl
+
 @[simp, grind =] lemma unmatchedLeft_symm {B B' : Barcode} (M : PartialMatching B B') :
     M.symm.unmatchedLeft = M.unmatchedRight := by
   classical simp [unmatchedLeft_def, unmatchedRight_def]
+
 @[simp, grind =] lemma unmatchedRight_symm {B B' : Barcode} (M : PartialMatching B B') :
     M.symm.unmatchedRight = M.unmatchedLeft := by
   classical simp [unmatchedLeft_def, unmatchedRight_def]
+
 @[simp, grind =] lemma cost_symm {B B' : Barcode} (M : PartialMatching B B') :
     M.symm.cost = M.cost := by
   have hle : ∀ {X Y : Barcode} (N : PartialMatching X Y), N.symm.cost ≤ N.cost := fun N ↦ by
@@ -713,8 +763,10 @@ theorem bottleneckDist_eq_top_iff {B B' : Barcode} :
 /-- Real-valued bottleneck distance `(bottleneckDist B B').toReal` (returning `0` when
 `bottleneckDist B B' = ⊤`, i.e., when infinite-bar multiplicities differ). -/
 noncomputable def bottleneckRealDist (B B' : Barcode) : ℝ := (bottleneckDist B B').toReal
+
 lemma bottleneckRealDist_def (B B' : Barcode) :
     bottleneckRealDist B B' = (bottleneckDist B B').toReal := rfl
+
 lemma bottleneckRealDist_nonneg (B B' : Barcode) : 0 ≤ bottleneckRealDist B B' :=
   ENNReal.toReal_nonneg
 

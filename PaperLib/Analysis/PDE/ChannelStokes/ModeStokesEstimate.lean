@@ -34,9 +34,13 @@ open scoped ENNReal Interval Topology InnerProductSpace
 /-! ### Private analytic and hyperbolic integral helpers -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private abbrev L2O1 : Type := MeasureTheory.Lp ℂ 2 (volume.restrict O1)
+
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num
+
 private lemma neg_one_ne_one : (-1 : ℝ) ≠ 1 := by norm_num
 
 private lemma derivWithin_I1_eq_deriv_of_mem {u : ℝ → ℂ} {y : ℝ} (hy : y ∈ O1) :
@@ -127,6 +131,7 @@ private lemma deriv_star_ae_of_isInH1 {u : ℝ → ℂ} (hu : TauCeti.IsInH1Inte
     HasDerivAt (fun t ↦ star (u t)) (star (deriv u y)) y).deriv
 
 private noncomputable def coshMode (ξ y : ℝ) : ℂ := ((Real.cosh (ξ * y) : ℝ) : ℂ)
+
 private noncomputable def sinhMode (ξ y : ℝ) : ℂ := ((Real.sinh (ξ * y) : ℝ) : ℂ)
 
 private lemma contDiff_coshMode (ξ : ℝ) : ContDiff ℝ ⊤ (coshMode ξ) :=

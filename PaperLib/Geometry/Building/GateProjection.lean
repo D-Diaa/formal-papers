@@ -59,6 +59,7 @@ theorem isGate_def (δ : C → C → W) (R : Set C) (x g : C) :
     cs.IsGate δ R x g = (g ∈ R ∧ ∀ y ∈ R,
       δ x y = δ x g * δ g y ∧
         cs.chamberDist δ x y = cs.chamberDist δ x g + cs.chamberDist δ g y) := (rfl)
+
 /-- Characterization of a gate `g` for `x` in `R`. -/
 @[simp, grind =] theorem isGate_iff {δ : C → C → W} {R : Set C} {x g : C} :
     cs.IsGate δ R x g ↔ g ∈ R ∧ ∀ y ∈ R,
@@ -68,9 +69,11 @@ theorem isGate_def (δ : C → C → W) (R : Set C) (x g : C) :
 /-- Every gate `g` for `x` in `R` belongs to `R`. -/
 theorem IsGate.mem {cs : CoxeterSystem M W} {δ : C → C → W} {R : Set C} {x g : C}
     (hg : cs.IsGate δ R x g) : g ∈ R := hg.1
+
 /-- Multiplicative Weyl-distance factorization through a gate `g` for `x` in `R`. -/
 theorem IsGate.dist_eq {cs : CoxeterSystem M W} {δ : C → C → W} {R : Set C} {x g y : C}
     (hg : cs.IsGate δ R x g) (hy : y ∈ R) : δ x y = δ x g * δ g y := (hg.2 y hy).1
+
 /-- Additive chamber-distance factorization through a gate `g` for `x` in `R`. -/
 theorem IsGate.chamberDist_eq {cs : CoxeterSystem M W} {δ : C → C → W} {R : Set C} {x g y : C}
     (hg : cs.IsGate δ R x g) (hy : y ∈ R) :
@@ -82,6 +85,7 @@ def IsGatedSet (δ : C → C → W) (R : Set C) : Prop := ∀ x : C, ∃! g : C,
 /-- Definitional unfolding of `cs.IsGatedSet δ R`. -/
 theorem isGatedSet_def (δ : C → C → W) (R : Set C) :
     cs.IsGatedSet δ R = ∀ x : C, ∃! g : C, cs.IsGate δ R x g := (rfl)
+
 /-- Characterization of gated subsets: every chamber admits a unique gate in `R`. -/
 @[simp, grind =] theorem isGatedSet_iff {δ : C → C → W} {R : Set C} :
     cs.IsGatedSet δ R ↔ ∀ x : C, ∃! g : C, cs.IsGate δ R x g := Iff.rfl
@@ -94,6 +98,7 @@ def IsWeylIsometryOn (_cs : CoxeterSystem M W) (δ : C → C → W) {A₀ : Set 
 /-- Definitional unfolding of `cs.IsWeylIsometryOn δ α`. -/
 theorem isWeylIsometryOn_def (δ : C → C → W) {A₀ : Set W} (α : A₀ → C) :
     cs.IsWeylIsometryOn δ α = ∀ u v : A₀, δ (α u) (α v) = u.1⁻¹ * v.1 := (rfl)
+
 /-- Characterization of a Weyl isometry on a subset `A₀ : Set W`. -/
 @[simp, grind =] theorem isWeylIsometryOn_iff {δ : C → C → W} {A₀ : Set W} {α : A₀ → C} :
     cs.IsWeylIsometryOn δ α ↔ ∀ u v : A₀, δ (α u) (α v) = u.1⁻¹ * v.1 := Iff.rfl
@@ -106,6 +111,7 @@ def IsWeylIsometry (_cs : CoxeterSystem M W) (δ : C → C → W) (α : W → C)
 /-- Definitional unfolding of `cs.IsWeylIsometry δ α`. -/
 theorem isWeylIsometry_def (δ : C → C → W) (α : W → C) :
     cs.IsWeylIsometry δ α = ∀ u v : W, δ (α u) (α v) = u⁻¹ * v := (rfl)
+
 /-- Characterization of a global Weyl isometry `α : W → C`. -/
 @[simp, grind =] theorem isWeylIsometry_iff {δ : C → C → W} {α : W → C} :
     cs.IsWeylIsometry δ α ↔ ∀ u v : W, δ (α u) (α v) = u⁻¹ * v := Iff.rfl
@@ -118,6 +124,7 @@ def IsApartment (δ : C → C → W) (S : Set C) : Prop :=
 /-- Definitional unfolding of `cs.IsApartment δ S`. -/
 theorem isApartment_def (δ : C → C → W) (S : Set C) :
     cs.IsApartment δ S = ∃ α : W → C, cs.IsWeylIsometry δ α ∧ Set.range α = S := (rfl)
+
 /-- Characterization of apartments as images of global Weyl isometries `W → C`. -/
 @[simp, grind =] theorem isApartment_iff {δ : C → C → W} {S : Set C} :
     cs.IsApartment δ S ↔ ∃ α : W → C, cs.IsWeylIsometry δ α ∧ Set.range α = S :=
@@ -144,6 +151,7 @@ theorem isGeodesicallyConvex_def (δ : C → C → W) (K : Set C) :
     cs.IsGeodesicallyConvex δ K = (∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K →
       ∀ ⦃ω : List B⦄ ⦃γ : List C⦄, cs.IsGalleryChain δ ω x y γ →
         ω.length = cs.chamberDist δ x y → ∀ z ∈ γ, z ∈ K) := (rfl)
+
 /-- Characterization of geodesic convexity via minimal galleries. -/
 @[grind =] theorem isGeodesicallyConvex_iff {δ : C → C → W} {K : Set C} :
     cs.IsGeodesicallyConvex δ K ↔ ∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K →
@@ -157,6 +165,7 @@ def posHalfApartment (α : W → C) (t : W) : Set C :=
 /-- Definitional unfolding of `cs.posHalfApartment α t`. -/
 theorem posHalfApartment_def (α : W → C) (t : W) :
     cs.posHalfApartment α t = α '' {w : W | cs.length w < cs.length (t * w)} := (rfl)
+
 /-- Membership in `cs.posHalfApartment α t` holds iff `x = α w` with `ℓ(w) < ℓ(t * w)`. -/
 @[simp, grind =] theorem mem_posHalfApartment_iff {α : W → C} {t : W} {x : C} :
     x ∈ cs.posHalfApartment α t ↔ ∃ w : W, cs.length w < cs.length (t * w) ∧ α w = x :=
@@ -169,6 +178,7 @@ def negHalfApartment (α : W → C) (t : W) : Set C :=
 /-- Definitional unfolding of `cs.negHalfApartment α t`. -/
 theorem negHalfApartment_def (α : W → C) (t : W) :
     cs.negHalfApartment α t = α '' {w : W | cs.length (t * w) < cs.length w} := (rfl)
+
 /-- Membership in `cs.negHalfApartment α t` holds iff `x = α w` with `ℓ(t * w) < ℓ(w)`. -/
 @[simp, grind =] theorem mem_negHalfApartment_iff {α : W → C} {t : W} {x : C} :
     x ∈ cs.negHalfApartment α t ↔ ∃ w : W, cs.length (t * w) < cs.length w ∧ α w = x :=
@@ -181,6 +191,7 @@ def AreOpposite (_cs : CoxeterSystem M W) (δ : C → C → W) (w₀ : W) (x y :
 /-- Definitional unfolding of `cs.AreOpposite δ w₀ x y`. -/
 theorem areOpposite_def (δ : C → C → W) (w₀ : W) (x y : C) :
     cs.AreOpposite δ w₀ x y = (δ x y = w₀) := (rfl)
+
 /-- Opposition `cs.AreOpposite δ w₀ x y` holds iff `δ x y = w₀`. -/
 @[simp, grind =] theorem areOpposite_iff {δ : C → C → W} {w₀ : W} {x y : C} :
     cs.AreOpposite δ w₀ x y ↔ δ x y = w₀ := Iff.rfl
@@ -777,6 +788,7 @@ private lemma snd_mem_of_isStrictGalleryChain {δ : C → C → W} {ω : List B}
   | cons i ω ih =>
     rcases (cs.isStrictGalleryChain_cons δ i ω x y γ).mp hγ with ⟨z, γ', rfl, -, hγ'⟩
     exact List.mem_cons_of_mem x (ih hγ')
+
 /-- If an apartment `A` contains opposite chambers `x, y ∈ A` with respect to a longest element
 `w₀`, then every chamber `z ∈ A` lies on a minimal gallery in `(C, δ)` from `x` to `y`. -/
 theorem exists_galleryChain_mem_of_isApartment_of_areOpposite {δ : C → C → W}

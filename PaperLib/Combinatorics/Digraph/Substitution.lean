@@ -72,16 +72,20 @@ variable {I : Type*} {V : I → Type*}
 substituting each vertex `i : I` of `D` with the digraph `H i` on `V i`. -/
 def subst (D : Digraph I) (H : ∀ i : I, Digraph (V i)) : Digraph (Σ i : I, V i) where
   Adj p q := (∃ h : p.1 = q.1, (H q.1).Adj (h ▸ p.2) q.2) ∨ (p.1 ≠ q.1 ∧ D.Adj p.1 q.1)
+
 /-- Definitional unfolding of `Digraph.subst`. -/
 lemma subst_def (D : Digraph I) (H : ∀ i : I, Digraph (V i)) : D.subst H =
     ⟨fun p q ↦ (∃ h : p.1 = q.1, (H q.1).Adj (h ▸ p.2) q.2) ∨ (p.1 ≠ q.1 ∧ D.Adj p.1 q.1)⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.subst`. -/
 @[simp, grind =] theorem subst_adj (D : Digraph I) (H : ∀ i : I, Digraph (V i))
     (p q : Σ i : I, V i) : (D.subst H).Adj p q ↔
       (∃ h : p.1 = q.1, (H q.1).Adj (h ▸ p.2) q.2) ∨ (p.1 ≠ q.1 ∧ D.Adj p.1 q.1) := .rfl
+
 /-- Intra-fiber adjacency in `D.subst H` reduces to adjacency in `H i`. -/
 @[grind =] theorem subst_adj_same (D : Digraph I) (H : ∀ i : I, Digraph (V i))
     (i : I) (x y : V i) : (D.subst H).Adj ⟨i, x⟩ ⟨i, y⟩ ↔ (H i).Adj x y := by simp
+
 /-- Inter-fiber adjacency in `D.subst H` between distinct fibers reduces to `D.Adj p.1 q.1`. -/
 theorem subst_adj_of_ne (D : Digraph I) (H : ∀ i : I, Digraph (V i)) {p q : Σ i : I, V i}
     (hpq : p.1 ≠ q.1) : (D.subst H).Adj p q ↔ D.Adj p.1 q.1 := by simp [hpq]
@@ -102,6 +106,7 @@ instance instDecidableRelSubstAdj [DecidableEq I] {D : Digraph I} [DecidableRel 
   simp only [isLoopless_iff]
   exact ⟨fun h i x hadj ↦ h ⟨i, x⟩ ((subst_adj_same D H i x x).mpr hadj),
     fun h ⟨i, x⟩ hadj ↦ h i x ((subst_adj_same D H i x x).mp hadj)⟩
+
 /-- Arc reversal commutes with generalized digraph substitution. -/
 @[simp] theorem subst_reverse (D : Digraph I) (H : ∀ i : I, Digraph (V i)) :
     (D.subst H).reverse = D.reverse.subst (fun i ↦ (H i).reverse) := by
@@ -109,6 +114,7 @@ instance instDecidableRelSubstAdj [DecidableEq I] {D : Digraph I} [DecidableRel 
   by_cases hij : i = j
   · subst hij; simp [reverse_adj]
   · simp [reverse_adj, hij, Ne.symm hij]
+
 /-- Generalized substitution of symmetric digraphs is symmetric. -/
 theorem subst_isSymmetric {D : Digraph I} {H : ∀ i : I, Digraph (V i)} (hD : D.IsSymmetric)
     (hH : ∀ i, (H i).IsSymmetric) : (D.subst H).IsSymmetric := by
@@ -116,6 +122,7 @@ theorem subst_isSymmetric {D : Digraph I} {H : ∀ i : I, Digraph (V i)} (hD : D
   by_cases hij : i = j
   · subst hij; exact (subst_adj_same D H i y x).mpr (hH i ((subst_adj_same D H i x y).mp hadj))
   · exact (subst_adj_of_ne D H (Ne.symm hij)).mpr (hD ((subst_adj_of_ne D H hij).mp hadj))
+
 /-- When all fibers are nonempty, `D.subst H` is symmetric iff `D` and every `H i` are
 symmetric. -/
 theorem isSymmetric_subst_iff [∀ i, Nonempty (V i)] {D : Digraph I} {H : ∀ i : I, Digraph (V i)} :
@@ -127,6 +134,7 @@ theorem isSymmetric_subst_iff [∀ i, Nonempty (V i)] {D : Digraph I} {H : ∀ i
       exact (subst_adj_of_ne D H (Ne.symm heq)).mp
         (h ((subst_adj_of_ne D H heq).mpr hij : (D.subst H).Adj ⟨i, x⟩ ⟨j, y⟩))
   · exact (subst_adj_same D H i y x).mp (h ((subst_adj_same D H i x y).mpr hxy))
+
 /-- Generalized substitution of oriented digraphs is oriented. -/
 theorem subst_isOriented {D : Digraph I} {H : ∀ i : I, Digraph (V i)} (hD : D.IsOriented)
     (hH : ∀ i, (H i).IsOriented) : (D.subst H).IsOriented := by
@@ -135,6 +143,7 @@ theorem subst_isOriented {D : Digraph I} {H : ∀ i : I, Digraph (V i)} (hD : D.
   · subst hij
     exact hH i ((subst_adj_same D H i x y).mp hadj) ((subst_adj_same D H i y x).mp hadj')
   · exact hD ((subst_adj_of_ne D H hij).mp hadj) ((subst_adj_of_ne D H (Ne.symm hij)).mp hadj')
+
 /-- When `D` is loopless and all fibers are nonempty, `D.subst H` is oriented iff `D` and every
 `H i` are oriented. -/
 theorem isOriented_subst_iff [∀ i, Nonempty (V i)] {D : Digraph I} (hD : D.IsLoopless)
@@ -147,6 +156,7 @@ theorem isOriented_subst_iff [∀ i, Nonempty (V i)] {D : Digraph I} (hD : D.IsL
     exact h ((subst_adj_of_ne D H hne).mpr hij : (D.subst H).Adj ⟨i, x⟩ ⟨j, y⟩)
       ((subst_adj_of_ne D H hne.symm).mpr hji)
   · exact h ((subst_adj_same D H i x y).mpr hxy) ((subst_adj_same D H i y x).mpr hyx)
+
 /-- Adjacency characterization of `(D.subst H).toSimpleGraphInclusive`. -/
 theorem subst_toSimpleGraphInclusive_adj (D : Digraph I) (H : ∀ i : I, Digraph (V i))
     (p q : Σ i : I, V i) :
@@ -161,6 +171,7 @@ theorem subst_toSimpleGraphInclusive_adj (D : Digraph I) (H : ∀ i : I, Digraph
       not_true_eq_false, false_and, or_false]
   · have hpq : (⟨i, x⟩ : Σ k, V k) ≠ ⟨j, y⟩ := fun h ↦ hij (congrArg Sigma.fst h)
     simp [hpq, hij, Ne.symm hij]
+
 /-- The inclusive underlying simple graph of `D.subst H` substitutes each
 `(H i).toSimpleGraphInclusive` into `D.toSimpleGraphInclusive`. -/
 theorem subst_toSimpleGraphInclusive (D : Digraph I) (H : ∀ i : I, Digraph (V i)) :
@@ -171,6 +182,7 @@ theorem subst_toSimpleGraphInclusive (D : Digraph I) (H : ∀ i : I, Digraph (V 
         symm := ⟨fun _ _ h ↦ by rw [← subst_toSimpleGraphInclusive_adj] at h ⊢; exact h.symm⟩
         loopless := ⟨fun _ h ↦ ((subst_toSimpleGraphInclusive_adj D H _ _).mpr h).ne rfl⟩ } := by
   ext p q; exact subst_toSimpleGraphInclusive_adj D H p q
+
 /-- The bidirected symmetric core `(D.subst H) ⊓ (D.subst H).reverse` equals the substitution of
 the symmetric cores `H i ⊓ (H i).reverse` into `D ⊓ D.reverse`. -/
 theorem subst_inf_reverse (D : Digraph I) (H : ∀ i : I, Digraph (V i)) :
@@ -198,9 +210,11 @@ def Iso.subst (φ : D₁.Iso D₂) (ψ : ∀ i, (H₁ i).Iso (H₂ (φ i))) :
     · have hφ : φ i ≠ φ j := φ.injective.ne hij
       change (D₂.subst H₂).Adj ⟨φ i, ψ i x⟩ ⟨φ j, ψ j y⟩ ↔ (D₁.subst H₁).Adj ⟨i, x⟩ ⟨j, y⟩
       rw [subst_adj_of_ne D₂ H₂ hφ, subst_adj_of_ne D₁ H₁ hij, φ.map_rel_iff]
+
 /-- Evaluation of `Iso.subst φ ψ` on `⟨i, x⟩`. -/
 @[simp] theorem Iso.subst_apply (φ : D₁.Iso D₂) (ψ : ∀ i, (H₁ i).Iso (H₂ (φ i))) (i : I₁)
     (x : V₁ i) : φ.subst ψ ⟨i, x⟩ = ⟨φ i, ψ i x⟩ := rfl
+
 /-- Evaluation of `(Iso.subst φ ψ).symm` on `⟨φ i, y⟩`. -/
 @[simp] theorem Iso.subst_symm_apply (φ : D₁.Iso D₂) (ψ : ∀ i, (H₁ i).Iso (H₂ (φ i))) (i : I₁)
     (y : V₂ (φ i)) : (φ.subst ψ).symm ⟨φ i, y⟩ = ⟨i, (ψ i).symm y⟩ :=
@@ -212,9 +226,11 @@ def fiberEmbedding (D : Digraph I) (H : ∀ i : I, Digraph (V i)) (i : I) :
   toFun x := ⟨i, x⟩
   inj' := sigma_mk_injective
   map_rel_iff' := subst_adj_same D H i _ _
+
 /-- Evaluation of `D.fiberEmbedding H i`. -/
 @[simp] theorem fiberEmbedding_apply (D : Digraph I) (H : ∀ i : I, Digraph (V i)) (i : I)
     (x : V i) : D.fiberEmbedding H i x = ⟨i, x⟩ := rfl
+
 /-- Canonical section embedding `i ↦ ⟨i, f i⟩` of `D` into `D.subst H`, assuming diagonal
 loop compatibility `(H i).Adj (f i) (f i) ↔ D.Adj i i` for every `i : I`. -/
 def sectionEmbedding (D : Digraph I) (H : ∀ i : I, Digraph (V i)) (f : ∀ i, V i)
@@ -225,10 +241,12 @@ def sectionEmbedding (D : Digraph I) (H : ∀ i : I, Digraph (V i)) (f : ∀ i, 
     by_cases hij : i = j
     · subst hij; exact (subst_adj_same D H i (f i) (f i)).trans (hdiag i)
     · exact subst_adj_of_ne D H hij
+
 /-- Evaluation of `D.sectionEmbedding H f hdiag`. -/
 @[simp] theorem sectionEmbedding_apply (D : Digraph I) (H : ∀ i : I, Digraph (V i)) (f : ∀ i, V i)
     (hdiag : ∀ i, (H i).Adj (f i) (f i) ↔ D.Adj i i) (i : I) :
     D.sectionEmbedding H f hdiag i = ⟨i, f i⟩ := rfl
+
 /-- When both `D` and every fiber `H i` are loopless, any section `f : ∀ i, V i` gives an
 embedding `D.Embedding (D.subst H)`. -/
 def IsLoopless.sectionEmbedding {D : Digraph I} (hD : D.IsLoopless) {H : ∀ i : I, Digraph (V i)}
@@ -277,6 +295,7 @@ theorem subst_isStronglyConnected_of_nontrivial [Nontrivial I] [∀ i, Nonempty 
     exact (subst_reflTransGen_of_ne (hD.reflTransGen i k) hki.symm x z).trans
       (subst_reflTransGen_of_ne (hD.reflTransGen k i) hki z y)
   · exact subst_reflTransGen_of_ne (hD.reflTransGen i j) hij x y
+
 /-- If `I` is subsingleton and every fiber `H i` is strongly connected, then `D.subst H` is
 strongly connected. -/
 theorem subst_isStronglyConnected_of_subsingleton [Subsingleton I] {D : Digraph I}
@@ -285,12 +304,14 @@ theorem subst_isStronglyConnected_of_subsingleton [Subsingleton I] {D : Digraph 
   rintro ⟨i, x⟩ ⟨j, y⟩; obtain rfl : i = j := Subsingleton.elim i j
   exact ReflTransGen.lift (Sigma.mk i) (fun a b hab ↦ (subst_adj_same D H i a b).mpr hab) x y
     ((hH i).reflTransGen x y)
+
 /-- If `I` has a unique index `default` and `H default` is strongly connected, then `D.subst H` is
 strongly connected. -/
 theorem subst_isStronglyConnected_of_unique [Unique I] {D : Digraph I}
     {H : ∀ i : I, Digraph (V i)} (hH : (H default).IsStronglyConnected) :
     (D.subst H).IsStronglyConnected :=
   subst_isStronglyConnected_of_subsingleton (D := D) fun i ↦ Unique.eq_default i ▸ hH
+
 /-- Unified forward criterion for strong connectivity of `D.subst H` assuming nonempty fibers. -/
 theorem subst_isStronglyConnected [∀ i, Nonempty (V i)] {D : Digraph I}
     {H : ∀ i : I, Digraph (V i)} (hD : D.IsStronglyConnected)
@@ -300,6 +321,7 @@ theorem subst_isStronglyConnected [∀ i, Nonempty (V i)] {D : Digraph I}
   · rcases subsingleton_or_nontrivial I with _ | _
     exacts [subst_isStronglyConnected_of_subsingleton hall,
       subst_isStronglyConnected_of_nontrivial hD H]
+
 /-- If `D.subst H` is strongly connected and every fiber `V i` is nonempty, then `D` is strongly
 connected. -/
 theorem IsStronglyConnected.of_subst [∀ i, Nonempty (V i)] {D : Digraph I}
@@ -316,6 +338,7 @@ theorem IsStronglyConnected.of_subst [∀ i, Nonempty (V i)] {D : Digraph I}
       · exact heq ▸ ih
       · exact ih.tail ((subst_adj_of_ne D H heq).mp hab)
   exact hwalk (h.reflTransGen ⟨i, x⟩ ⟨j, y⟩)
+
 /-- Exact characterization of strong connectivity for `D.subst H` with nonempty fibers. -/
 theorem isStronglyConnected_subst_iff [∀ i, Nonempty (V i)] {D : Digraph I}
     {H : ∀ i : I, Digraph (V i)} :
@@ -338,55 +361,69 @@ def AreSyncNeighbors (D : Digraph V) (v u w : V) : Prop :=
   (D.Adj u v ∧ ¬ D.Adj v u ∧ D.Adj w v ∧ ¬ D.Adj v w) ∨
     (D.Adj v u ∧ ¬ D.Adj u v ∧ D.Adj v w ∧ ¬ D.Adj w v) ∨
     (D.Adj u v ∧ D.Adj v u ∧ D.Adj w v ∧ D.Adj v w)
+
 /-- Definitional unfolding of `Digraph.AreSyncNeighbors`. -/
 lemma areSyncNeighbors_def (D : Digraph V) (v u w : V) : D.AreSyncNeighbors v u w =
     ((D.Adj u v ∧ ¬ D.Adj v u ∧ D.Adj w v ∧ ¬ D.Adj v w) ∨
       (D.Adj v u ∧ ¬ D.Adj u v ∧ D.Adj v w ∧ ¬ D.Adj w v) ∨
       (D.Adj u v ∧ D.Adj v u ∧ D.Adj w v ∧ D.Adj v w)) := rfl
+
 /-- Characterization of `Digraph.AreSyncNeighbors` via its three adjacency patterns. -/
 @[grind =] theorem areSyncNeighbors_iff {D : Digraph V} {v u w : V} : D.AreSyncNeighbors v u w ↔
     (D.Adj u v ∧ ¬ D.Adj v u ∧ D.Adj w v ∧ ¬ D.Adj v w) ∨
       (D.Adj v u ∧ ¬ D.Adj u v ∧ D.Adj v w ∧ ¬ D.Adj w v) ∨
       (D.Adj u v ∧ D.Adj v u ∧ D.Adj w v ∧ D.Adj v w) := .rfl
+
 /-- Boolean equivalence form of `Digraph.AreSyncNeighbors`. -/
 theorem areSyncNeighbors_iff_adj {D : Digraph V} {v u w : V} :
     D.AreSyncNeighbors v u w ↔
       (D.Adj u v ∨ D.Adj v u) ∧ (D.Adj u v ↔ D.Adj w v) ∧ (D.Adj v u ↔ D.Adj v w) := by
   rw [areSyncNeighbors_iff]; tauto
+
 /-- Synchronous neighbor compatibility is symmetric in `u` and `w`. -/
 @[symm] theorem AreSyncNeighbors.symm {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.AreSyncNeighbors v w u := by rw [areSyncNeighbors_iff_adj] at h ⊢; tauto
+
 /-- Synchronous neighbor compatibility is transitive in its last two arguments. -/
 @[trans] theorem AreSyncNeighbors.trans {D : Digraph V} {v u w z : V}
     (h₁ : D.AreSyncNeighbors v u w) (h₂ : D.AreSyncNeighbors v w z) :
     D.AreSyncNeighbors v u z := by rw [areSyncNeighbors_iff_adj] at h₁ h₂ ⊢; tauto
+
 /-- If `u` and `w` are synchronous neighbors of `v`, then `u` is connected to `v` by an arc. -/
 theorem AreSyncNeighbors.adj_left {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.Adj u v ∨ D.Adj v u := (areSyncNeighbors_iff_adj.mp h).1
+
 /-- If `u` and `w` are synchronous neighbors of `v`, then `w` is connected to `v` by an arc. -/
 theorem AreSyncNeighbors.adj_right {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.Adj w v ∨ D.Adj v w := (areSyncNeighbors_iff_adj.mp h.symm).1
+
 /-- Synchronous neighbors of `v` agree on incoming arcs into `v`. -/
 theorem AreSyncNeighbors.adj_in_iff {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.Adj u v ↔ D.Adj w v := (areSyncNeighbors_iff_adj.mp h).2.1
+
 /-- Synchronous neighbors of `v` agree on outgoing arcs from `v`. -/
 theorem AreSyncNeighbors.adj_out_iff {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.Adj v u ↔ D.Adj v w := (areSyncNeighbors_iff_adj.mp h).2.2
+
 /-- Arc reversal preserves and reflects `AreSyncNeighbors`. -/
 @[simp] theorem areSyncNeighbors_reverse_iff {D : Digraph V} {v u w : V} :
     D.reverse.AreSyncNeighbors v u w ↔ D.AreSyncNeighbors v u w := by
   simp only [areSyncNeighbors_iff_adj, reverse_adj]; tauto
+
 /-- Arc reversal preserves `AreSyncNeighbors`. -/
 theorem AreSyncNeighbors.reverse {D : Digraph V} {v u w : V} (h : D.AreSyncNeighbors v u w) :
     D.reverse.AreSyncNeighbors v u w := areSyncNeighbors_reverse_iff.mpr h
+
 /-- Digraph isomorphisms preserve and reflect `AreSyncNeighbors`. -/
 theorem Iso.areSyncNeighbors_iff {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {v u w : V} : E.AreSyncNeighbors (φ v) (φ u) (φ w) ↔ D.AreSyncNeighbors v u w := by
   simp only [areSyncNeighbors_iff_adj, φ.map_rel_iff]
+
 /-- Induced subdigraphs preserve and reflect `AreSyncNeighbors`. -/
 @[simp] theorem areSyncNeighbors_induce_iff {D : Digraph V} {S : Set V} {v u w : S} :
     (D.induce S).AreSyncNeighbors v u w ↔ D.AreSyncNeighbors v.1 u.1 w.1 := by
   simp only [areSyncNeighbors_iff_adj, induce_adj]
+
 /-- Restriction of synchronous neighbors to an induced subdigraph preserves compatibility. -/
 theorem AreSyncNeighbors.induce {D : Digraph V} {S : Set V} {v u w : S}
     (h : D.AreSyncNeighbors v.1 u.1 w.1) : (D.induce S).AreSyncNeighbors v u w :=
@@ -460,19 +497,24 @@ theorem Iso.isModule_iff {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso
 /-- A module `S : Set V` is *nontrivial* if it contains at least two vertices and `S ≠ Set.univ`. -/
 def IsNontrivialModule (D : Digraph V) (S : Set V) : Prop :=
   D.IsModule S ∧ S.Nontrivial ∧ S ≠ Set.univ
+
 /-- Definitional unfolding of `Digraph.IsNontrivialModule`. -/
 lemma isNontrivialModule_def (D : Digraph V) (S : Set V) :
     D.IsNontrivialModule S = (D.IsModule S ∧ S.Nontrivial ∧ S ≠ Set.univ) := rfl
+
 /-- Characterization of `Digraph.IsNontrivialModule`. -/
 @[grind =] theorem isNontrivialModule_iff {D : Digraph V} {S : Set V} :
     D.IsNontrivialModule S ↔ D.IsModule S ∧ S.Nontrivial ∧ S ≠ Set.univ := .rfl
+
 /-- Every nontrivial module of a digraph is nonempty. -/
 theorem IsNontrivialModule.nonempty {D : Digraph V} {S : Set V} (h : D.IsNontrivialModule S) :
     S.Nonempty := h.2.1.nonempty
+
 /-- Arc reversal preserves and reflects nontrivial modules. -/
 @[simp] theorem isNontrivialModule_reverse_iff {D : Digraph V} {S : Set V} :
     D.reverse.IsNontrivialModule S ↔ D.IsNontrivialModule S := by
   simp only [isNontrivialModule_iff, isModule_reverse_iff]
+
 /-- Digraph isomorphisms preserve and reflect nontrivial modules via set image. -/
 theorem Iso.isNontrivialModule_iff {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
     {S : Set V} : E.IsNontrivialModule (φ '' S) ↔ D.IsNontrivialModule S := by
@@ -503,15 +545,19 @@ theorem IsModule.subst_fiber {I : Type*} {V : I → Type*} (D : Digraph I)
 `s₀ ∈ S`: `s₀` carries `S`, while every external vertex `u ∉ S` carries `{u}`. -/
 noncomputable def moduleFiber (S : Set V) (s₀ : V) (u : ↥(insert s₀ Sᶜ)) : Set V := by
   classical exact if u.1 = s₀ then S else {u.1}
+
 /-- Definitional unfolding of `Digraph.moduleFiber`. -/
 lemma moduleFiber_def (S : Set V) (s₀ : V) (u : ↥(insert s₀ Sᶜ)) :
     moduleFiber S s₀ u = @ite (Set V) (u.1 = s₀) (Classical.propDecidable _) S {u.1} := rfl
+
 /-- Evaluation of `moduleFiber S s₀` at the representative `s₀`. -/
 @[simp] theorem moduleFiber_self (S : Set V) (s₀ : V) :
     moduleFiber S s₀ ⟨s₀, Set.mem_insert s₀ Sᶜ⟩ = S := by classical simp [moduleFiber]
+
 /-- Evaluation of `moduleFiber S s₀` at any quotient vertex `u` with `u.1 = s₀`. -/
 theorem moduleFiber_eq_of_eq {S : Set V} {s₀ : V} {u : ↥(insert s₀ Sᶜ)} (hu : u.1 = s₀) :
     moduleFiber S s₀ u = S := by classical simp [moduleFiber, hu]
+
 /-- Evaluation of `moduleFiber S s₀` at any quotient vertex `u` distinct from `s₀`. -/
 theorem moduleFiber_of_ne {S : Set V} {s₀ : V} {u : ↥(insert s₀ Sᶜ)} (hu : u.1 ≠ s₀) :
     moduleFiber S s₀ u = {u.1} := by classical simp [moduleFiber, hu]
@@ -576,6 +622,7 @@ theorem exists_iso_subst_moduleFiber (D : Digraph V) {S : Set V} (hM : D.IsModul
     (hs₀ : s₀ ∈ S) :
     Nonempty (D.Iso ((D.induce (insert s₀ Sᶜ)).subst (fun u ↦ D.induce (moduleFiber S s₀ u)))) :=
   ⟨D.moduleContractIso hM hs₀⟩
+
 /-- Contracting a nontrivial module `S` strictly reduces the vertex count of `insert s₀ Sᶜ`. -/
 theorem card_quotient_lt_of_isNontrivialModule [Fintype V] {D : Digraph V} {S : Set V}
     (hS : D.IsNontrivialModule S) (s₀ : V) [Fintype ↥(insert s₀ Sᶜ)] :
@@ -586,6 +633,7 @@ theorem card_quotient_lt_of_isNontrivialModule [Fintype V] {D : Digraph V} {S : 
   rcases hx with rfl | hx_compl
   · exact hne hEq.symm
   · exact hx_compl (hEq ▸ hs₁)
+
 /-- Every fiber `moduleFiber S s₀ u` of a nontrivial module `S` has strictly fewer vertices than
 `V`. -/
 theorem card_moduleFiber_lt_of_isNontrivialModule [Fintype V] {D : Digraph V} {S : Set V}
@@ -610,28 +658,36 @@ section Witnesses
 /-- Concrete `Fin 3` digraph with arcs `(0, 1)`, `(0, 2)`, and `(1, 2)`, having `{0, 1}` as a
 nontrivial module. -/
 def modFinThree : Digraph (Fin 3) := ofArcSet {(0, 1), (0, 2), (1, 2)}
+
 /-- Definitional unfolding of `Digraph.modFinThree`. -/
 lemma modFinThree_def : modFinThree = ofArcSet {(0, 1), (0, 2), (1, 2)} := rfl
+
 /-- Adjacency characterization for `Digraph.modFinThree`. -/
 @[simp, grind =] theorem modFinThree_adj (u v : Fin 3) :
     modFinThree.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) := by
   simp only [modFinThree_def, ofArcSet_adj, Set.mem_insert_iff, Set.mem_singleton_iff,
     Prod.mk.injEq]
+
 /-- Concrete `Fin 3` digraph with arcs `(0, 2)` and `(2, 1)`, where `{0, 1}` is not a module. -/
 def nonModFinThree : Digraph (Fin 3) := ofArcSet {(0, 2), (2, 1)}
+
 /-- Definitional unfolding of `Digraph.nonModFinThree`. -/
 lemma nonModFinThree_def : nonModFinThree = ofArcSet {(0, 2), (2, 1)} := rfl
+
 /-- Adjacency characterization for `Digraph.nonModFinThree`. -/
 @[simp, grind =] theorem nonModFinThree_adj (u v : Fin 3) :
     nonModFinThree.Adj u v ↔ (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 1) := by
   simp only [nonModFinThree_def, ofArcSet_adj, Set.mem_insert_iff, Set.mem_singleton_iff,
     Prod.mk.injEq]
+
 /-- Concrete `Fin 4` oriented strongly connected digraph with arcs `(0, 1)`, `(0, 2)`, `(1, 2)`,
 `(2, 3)`, `(3, 0)`, and `(3, 1)`, having `{0, 1}` as a nontrivial module. -/
 def modFinFour : Digraph (Fin 4) := ofArcSet {(0, 1), (0, 2), (1, 2), (2, 3), (3, 0), (3, 1)}
+
 /-- Definitional unfolding of `Digraph.modFinFour`. -/
 lemma modFinFour_def :
     modFinFour = ofArcSet {(0, 1), (0, 2), (1, 2), (2, 3), (3, 0), (3, 1)} := rfl
+
 /-- Adjacency characterization for `Digraph.modFinFour`. -/
 @[simp, grind =] theorem modFinFour_adj (u v : Fin 4) :
     modFinFour.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 0 ∧ v = 2) ∨ (u = 1 ∧ v = 2) ∨

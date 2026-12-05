@@ -54,16 +54,26 @@ open scoped ContDiff ENNReal InnerProductSpace Manifold NNReal Topology
 namespace UnitAddTorus
 
 private abbrev T2 := UnitAddTorus (Fin 2)
+
 private noncomputable abbrev M2 := Manifold.unitTorusModel (Fin 2)
+
 private noncomputable abbrev TS2 (x : T2) := TangentSpace M2 x
+
 private abbrev R2 := Fin 2 → ℝ
+
 private abbrev S1 := UnitAddCircle
+
 private noncomputable abbrev mkT2 : R2 → T2 := torusMk
+
 private noncomputable abbrev volT2 : Measure T2 := volume
+
 private noncomputable abbrev volR2 : Measure R2 := volume
+
 private noncomputable abbrev torusMfderiv (g : T2 → T2) (y : T2) := mfderiv M2 M2 g y
+
 private noncomputable abbrev torusAbsDet (g : T2 → T2) (y : T2) : ℝ :=
   |(torusMfderiv g y).toLinearMap.det|
+
 private noncomputable abbrev circleChart (x : S1) := extChartAt 𝓘(ℝ, ℝ) x
 
 /-! ### 1. Local coordinate charts, Haar volumes, and Jacobian bounds -/

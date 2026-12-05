@@ -12,7 +12,7 @@ import TauCeti.Analysis.Semigroups.Dissipative.Hilbert
 import TauCeti.Analysis.Semigroups.Resolvent.Identity
 
 /-!
-# Killed Jump Dirichlet Semigroups, Positivity, Domain Monotonicity, and Form Regularity
+# Killed Jump Dirichlet Semigroups, Positivity, Domain Monotonicity, and $L^1$-Contraction
 
 Construction and properties of the killed `SymmetricContractionSemigroup` $(T_t^D)_{t \ge 0}$
 on $L^2_0(D)$ associated with an admissible Euclidean jump kernel $(\beta, \alpha, \psi, \kappa)$
@@ -23,9 +23,10 @@ and any open set $D \subseteq \mathbb{R}^d$.
 * `ProbabilityTheory.dirichletFormResolventOne`, `ProbabilityTheory.dirichletL2ResolventOne`,
   `ProbabilityTheory.dirichletGenerator`, `ProbabilityTheory.dirichletSemigroup`:
   variational $1$-resolvent, $m$-dissipative generator, and symmetric contraction semigroup.
-* Positivity, sub-Markovianity, domain monotonicity, $L^1$-contraction, exact form equality
-  `T_D.form = ‖·.snd‖²`, form domain identification `T_D.formDomain = π₁(V_D)`, Clause 3
-  (`tendsto_dirichletForm`), and $L^2$ generator bound $\|A_D T_D(t) f\|_2 \le t^{-1}\|f\|_2$.
+* `ProbabilityTheory.dirichletSemigroup_nonneg`, `ProbabilityTheory.dirichletSemigroup_le_const`,
+  `ProbabilityTheory.dirichletSemigroup_mono_domain`, `ProbabilityTheory.dirichletSemigroup_mono`,
+  `ProbabilityTheory.dirichletSemigroup_l1_contraction`:
+  positivity, sub-Markovianity, domain monotonicity, order monotonicity, and $L^1$-contraction.
 -/
 
 @[expose] public section

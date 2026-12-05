@@ -56,6 +56,7 @@ theorem SubCtx.toWeakCtx_def (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem SubCtx.toWeakCtx_hole : (SubCtx.hole : SubCtx V).toWeakCtx = .hole := by rfl
+
 @[simp] theorem SubCtx.toWeakCtx_esub (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).toWeakCtx = .esubL C.toWeakCtx x u := by rfl
 
@@ -108,6 +109,7 @@ theorem SubCtx.toNameCtx_def (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem SubCtx.toNameCtx_hole : (SubCtx.hole : SubCtx V).toNameCtx = .hole := by rfl
+
 @[simp] theorem SubCtx.toNameCtx_esub (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).toNameCtx = .esubL C.toNameCtx x u := by rfl
 
@@ -162,8 +164,10 @@ theorem NameCtx.toWeakCtx_def (C : NameCtx V) :
   cases C <;> rfl
 
 @[simp] theorem NameCtx.toWeakCtx_hole : (NameCtx.hole : NameCtx V).toWeakCtx = .hole := by rfl
+
 @[simp] theorem NameCtx.toWeakCtx_appL (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).toWeakCtx = .appL C.toWeakCtx u := by rfl
+
 @[simp] theorem NameCtx.toWeakCtx_esubL (C : NameCtx V) (x : V) (u : Term V) :
     (NameCtx.esubL C x u).toWeakCtx = .esubL C.toWeakCtx x u := by rfl
 
@@ -226,8 +230,10 @@ theorem CbVCtx.toWeakCtx_def (C : CbVCtx V) :
   cases C <;> rfl
 
 @[simp] theorem CbVCtx.toWeakCtx_hole : (CbVCtx.hole : CbVCtx V).toWeakCtx = .hole := by rfl
+
 @[simp] theorem CbVCtx.toWeakCtx_appL (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).toWeakCtx = .appL C.toWeakCtx u := by rfl
+
 @[simp] theorem CbVCtx.toWeakCtx_appR (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).toWeakCtx = .appR t C.toWeakCtx := by rfl
 
@@ -289,12 +295,16 @@ theorem WeakCtx.toFullCtx_def (C : WeakCtx V) :
   cases C <;> rfl
 
 @[simp] theorem WeakCtx.toFullCtx_hole : (WeakCtx.hole : WeakCtx V).toFullCtx = .hole := by rfl
+
 @[simp] theorem WeakCtx.toFullCtx_appL (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).toFullCtx = .appL C.toFullCtx u := by rfl
+
 @[simp] theorem WeakCtx.toFullCtx_appR (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).toFullCtx = .appR t C.toFullCtx := by rfl
+
 @[simp] theorem WeakCtx.toFullCtx_esubL (C : WeakCtx V) (x : V) (u : Term V) :
     (WeakCtx.esubL C x u).toFullCtx = .esubL C.toFullCtx x u := by rfl
+
 @[simp] theorem WeakCtx.toFullCtx_esubR (t : Term V) (x : V) (C : WeakCtx V) :
     (WeakCtx.esubR t x C).toFullCtx = .esubR t x C.toFullCtx := by rfl
 
@@ -397,6 +407,7 @@ theorem fv_def (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem fv_hole : (SubCtx.hole : SubCtx V).fv = ∅ := by rfl
+
 @[simp] theorem fv_esub (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).fv = C.fv.erase x ∪ u.fv := by rfl
 
@@ -413,6 +424,7 @@ theorem ofv_def (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem ofv_hole : (SubCtx.hole : SubCtx V).ofv = ∅ := by rfl
+
 @[simp] theorem ofv_esub (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).ofv = C.ofv.erase x ∪ u.ofv := by rfl
 
@@ -516,12 +528,16 @@ theorem fv_def (C : WeakCtx V) :
   cases C <;> rfl
 
 @[simp] theorem fv_hole : (WeakCtx.hole : WeakCtx V).fv = ∅ := by rfl
+
 @[simp] theorem fv_appL (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).fv = C.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_appR (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).fv = t.fv ∪ C.fv := by rfl
+
 @[simp] theorem fv_esubL (C : WeakCtx V) (x : V) (u : Term V) :
     (WeakCtx.esubL C x u).fv = C.fv.erase x ∪ u.fv := by rfl
+
 @[simp] theorem fv_esubR (t : Term V) (x : V) (C : WeakCtx V) :
     (WeakCtx.esubR t x C).fv = t.fv.erase x ∪ C.fv := by rfl
 
@@ -544,12 +560,16 @@ theorem ofv_def (C : WeakCtx V) :
   cases C <;> rfl
 
 @[simp] theorem ofv_hole : (WeakCtx.hole : WeakCtx V).ofv = ∅ := by rfl
+
 @[simp] theorem ofv_appL (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).ofv = C.ofv ∪ u.ofv := by rfl
+
 @[simp] theorem ofv_appR (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).ofv = t.ofv ∪ C.ofv := by rfl
+
 @[simp] theorem ofv_esubL (C : WeakCtx V) (x : V) (u : Term V) :
     (WeakCtx.esubL C x u).ofv = C.ofv.erase x ∪ u.ofv := by rfl
+
 @[simp] theorem ofv_esubR (t : Term V) (x : V) (C : WeakCtx V) :
     (WeakCtx.esubR t x C).ofv = t.ofv.erase x ∪ C.ofv := by rfl
 
@@ -681,8 +701,10 @@ theorem fv_def (C : NameCtx V) :
   cases C <;> rfl
 
 @[simp] theorem fv_hole : (NameCtx.hole : NameCtx V).fv = ∅ := by rfl
+
 @[simp] theorem fv_appL (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).fv = C.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_esubL (C : NameCtx V) (x : V) (u : Term V) :
     (NameCtx.esubL C x u).fv = C.fv.erase x ∪ u.fv := by rfl
 
@@ -701,8 +723,10 @@ theorem ofv_def (C : NameCtx V) :
   cases C <;> rfl
 
 @[simp] theorem ofv_hole : (NameCtx.hole : NameCtx V).ofv = ∅ := by rfl
+
 @[simp] theorem ofv_appL (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).ofv = C.ofv ∪ u.ofv := by rfl
+
 @[simp] theorem ofv_esubL (C : NameCtx V) (x : V) (u : Term V) :
     (NameCtx.esubL C x u).ofv = C.ofv.erase x ∪ u.ofv := by rfl
 
@@ -811,8 +835,10 @@ theorem fv_def (C : CbVCtx V) :
   cases C <;> rfl
 
 @[simp] theorem fv_hole : (CbVCtx.hole : CbVCtx V).fv = ∅ := by rfl
+
 @[simp] theorem fv_appL (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).fv = C.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_appR (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).fv = t.fv ∪ C.fv := by rfl
 
@@ -831,8 +857,10 @@ theorem ofv_def (C : CbVCtx V) :
   cases C <;> rfl
 
 @[simp] theorem ofv_hole : (CbVCtx.hole : CbVCtx V).ofv = ∅ := by rfl
+
 @[simp] theorem ofv_appL (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).ofv = C.ofv ∪ u.ofv := by rfl
+
 @[simp] theorem ofv_appR (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).ofv = t.ofv ∪ C.ofv := by rfl
 
@@ -937,14 +965,19 @@ theorem fv_def (C : FullCtx V) :
   cases C <;> rfl
 
 @[simp] theorem fv_hole : (FullCtx.hole : FullCtx V).fv = ∅ := by rfl
+
 @[simp] theorem fv_lam (x : V) (C : FullCtx V) :
     (FullCtx.lam x C).fv = C.fv.erase x := by rfl
+
 @[simp] theorem fv_appL (C : FullCtx V) (u : Term V) :
     (FullCtx.appL C u).fv = C.fv ∪ u.fv := by rfl
+
 @[simp] theorem fv_appR (t : Term V) (C : FullCtx V) :
     (FullCtx.appR t C).fv = t.fv ∪ C.fv := by rfl
+
 @[simp] theorem fv_esubL (C : FullCtx V) (x : V) (u : Term V) :
     (FullCtx.esubL C x u).fv = C.fv.erase x ∪ u.fv := by rfl
+
 @[simp] theorem fv_esubR (t : Term V) (x : V) (C : FullCtx V) :
     (FullCtx.esubR t x C).fv = t.fv.erase x ∪ C.fv := by rfl
 

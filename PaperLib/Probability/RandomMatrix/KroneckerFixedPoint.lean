@@ -50,9 +50,11 @@ variable {ιR : Type u} [Fintype ιR] [DecidableEq ιR]
 /-- Regularized resolvent `(1 + (c : ℂ) • RR)⁻¹` of a covariance matrix `RR` at shift `c`. -/
 noncomputable def kroneckerResolventR (RR : Matrix ιR ιR ℂ) (c : ℝ) : Matrix ιR ιR ℂ :=
   (1 + (c : ℂ) • RR)⁻¹
+
 /-- Definitional expansion of `kroneckerResolventR`. -/
 theorem kroneckerResolventR_def (RR : Matrix ιR ιR ℂ) (c : ℝ) :
     kroneckerResolventR RR c = (1 + (c : ℂ) • RR)⁻¹ := by rfl
+
 /-- At zero scalar shift, `kroneckerResolventR RR 0` is the identity matrix. -/
 @[simp] theorem kroneckerResolventR_zero (RR : Matrix ιR ιR ℂ) :
     kroneckerResolventR RR 0 = 1 := by simp [kroneckerResolventR_def]
@@ -61,6 +63,7 @@ variable {RR : Matrix ιR ιR ℂ} {c : ℝ}
 theorem isUnit_det_one_add_smul_of_posSemidef (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     IsUnit (1 + (c : ℂ) • RR).det :=
   (isUnit_iff_isUnit_det _).mp (posDef_one_add_smul_of_posSemidef hR hc).isUnit
+
 /-- Positive definiteness of `kroneckerResolventR RR c` for `RR.PosSemidef` and `0 ≤ c`. -/
 theorem posDef_kroneckerResolventR (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     (kroneckerResolventR RR c).PosDef := by
@@ -73,13 +76,16 @@ private lemma one_add_smul_eq_conjStarAlgAut (hR : RR.PosSemidef) (c : ℝ) :
       1 + (c : ℂ) • diagonal (RCLike.ofReal ∘ hR.isHermitian.eigenvalues) := by
     ext i j; by_cases hij : i = j <;> simp [hij]
   rw [hdiag, map_add, map_one, map_smul, ← hR.isHermitian.spectral_theorem]
+
 private lemma det_conjStarAlgAut_eq (U : unitaryGroup ιR ℂ) (D : Matrix ιR ιR ℂ) :
     (conjStarAlgAut ℂ _ U D).det = D.det := by
   rw [conjStarAlgAut_apply, det_mul, det_mul, mul_right_comm, ← det_mul, ← Unitary.coe_star,
     Unitary.coe_mul_star_self, det_one, one_mul]
+
 private lemma trace_conjStarAlgAut_eq (U : unitaryGroup ιR ℂ) (D : Matrix ιR ιR ℂ) :
     (conjStarAlgAut ℂ _ U D).trace = D.trace := by
   rw [conjStarAlgAut_apply, trace_mul_cycle, Unitary.coe_star_mul_self, one_mul]
+
 private lemma kroneckerResolventR_eq_conjStarAlgAut (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     kroneckerResolventR RR c = conjStarAlgAut ℂ _ hR.isHermitian.eigenvectorUnitary
       (diagonal fun i ↦ (((1 + c * hR.isHermitian.eigenvalues i)⁻¹ : ℝ) : ℂ)) := by
@@ -95,6 +101,7 @@ private lemma kroneckerResolventR_eq_conjStarAlgAut (hR : RR.PosSemidef) (hc : 0
       simp [hne]
     · simp [hij]
   rw [hdiag, map_one]
+
 private lemma mul_kroneckerResolventR_eq_conjStarAlgAut (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     RR * kroneckerResolventR RR c = conjStarAlgAut ℂ _ hR.isHermitian.eigenvectorUnitary
       (diagonal fun i ↦ ((hR.isHermitian.eigenvalues i /
@@ -102,6 +109,7 @@ private lemma mul_kroneckerResolventR_eq_conjStarAlgAut (hR : RR.PosSemidef) (hc
   rw [kroneckerResolventR_eq_conjStarAlgAut hR hc]
   conv_lhs => arg 1; rw [hR.isHermitian.spectral_theorem]
   rw [← map_mul, diagonal_mul_diagonal]; congr 2; ext i; simp [div_eq_mul_inv]
+
 private lemma exists_eigenvalue_pos_of_posSemidef_ne_zero (hR : RR.PosSemidef) (hR_ne : RR ≠ 0) :
     ∃ i, 0 < hR.isHermitian.eigenvalues i := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp (mt hR.isHermitian.eigenvalues_eq_zero_iff.mp hR_ne)
@@ -112,11 +120,13 @@ theorem det_one_add_smul_re_eq_prod (hR : RR.PosSemidef) (c : ℝ) :
     ((1 + (c : ℂ) • RR).det).re = ∏ i, (1 + c * hR.isHermitian.eigenvalues i) := by
   rw [one_add_smul_eq_conjStarAlgAut hR c, det_conjStarAlgAut_eq, det_diagonal,
     ← Complex.ofReal_prod, Complex.ofReal_re]
+
 /-- For positive-semidefinite `RR` and `0 ≤ c`, `0 < Re det (1 + (c : ℂ) • RR)`. -/
 theorem det_one_add_smul_re_pos (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     0 < ((1 + (c : ℂ) • RR).det).re := by
   rw [det_one_add_smul_re_eq_prod hR c]
   exact Finset.prod_pos fun i _ ↦ by nlinarith [hR.eigenvalues_nonneg i]
+
 /-- Spectral sum formula for `log Re det (1 + (c : ℂ) • RR)`. -/
 theorem log_det_one_add_smul_re (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     Real.log ((1 + (c : ℂ) • RR).det).re =
@@ -124,18 +134,21 @@ theorem log_det_one_add_smul_re (hR : RR.PosSemidef) (hc : 0 ≤ c) :
   rw [det_one_add_smul_re_eq_prod hR c, Real.log_prod]
   exact fun i _ ↦ (by nlinarith [hR.eigenvalues_nonneg i] :
     0 < 1 + c * hR.isHermitian.eigenvalues i).ne'
+
 /-- Spectral eigenvalue-sum identity for `Re Tr(RR * kroneckerResolventR RR c)`. -/
 theorem trace_mul_kroneckerResolventR_re (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     (RR * kroneckerResolventR RR c).trace.re =
       ∑ i, hR.isHermitian.eigenvalues i / (1 + c * hR.isHermitian.eigenvalues i) := by
   rw [mul_kroneckerResolventR_eq_conjStarAlgAut hR hc, trace_conjStarAlgAut_eq, trace_diagonal,
     ← Complex.ofReal_sum, Complex.ofReal_re]
+
 /-- Nonnegativity of `Re Tr(RR * kroneckerResolventR RR c)` for `RR` positive semidefinite. -/
 theorem trace_mul_kroneckerResolventR_re_nonneg (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     0 ≤ (RR * kroneckerResolventR RR c).trace.re := by
   rw [trace_mul_kroneckerResolventR_re hR hc]
   exact Finset.sum_nonneg fun i _ ↦
     div_nonneg (hR.eigenvalues_nonneg i) (by nlinarith [hR.eigenvalues_nonneg i])
+
 /-- Strict positivity of `Re Tr(RR * kroneckerResolventR RR c)` when `RR ≠ 0` and `0 ≤ c`. -/
 theorem trace_mul_kroneckerResolventR_re_pos (hR : RR.PosSemidef) (hR_ne : RR ≠ 0) (hc : 0 ≤ c) :
     0 < (RR * kroneckerResolventR RR c).trace.re := by
@@ -143,6 +156,7 @@ theorem trace_mul_kroneckerResolventR_re_pos (hR : RR.PosSemidef) (hR_ne : RR �
   obtain ⟨i₀, hi₀⟩ := exists_eigenvalue_pos_of_posSemidef_ne_zero hR hR_ne
   exact Finset.sum_pos' (fun i _ ↦ div_nonneg (hR.eigenvalues_nonneg i)
     (by nlinarith [hR.eigenvalues_nonneg i])) ⟨i₀, Finset.mem_univ i₀, div_pos hi₀ (by nlinarith)⟩
+
 /-- Spectral identity for `Re Tr((RR * kroneckerResolventR RR c) * (RR * ...))`. -/
 theorem trace_mul_kroneckerResolventR_mul_self_re (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     ((RR * kroneckerResolventR RR c) * (RR * kroneckerResolventR RR c)).trace.re =
@@ -155,11 +169,13 @@ theorem trace_mul_kroneckerResolventR_mul_self_re (hR : RR.PosSemidef) (hc : 0 �
         (1 + c * hR.isHermitian.eigenvalues i)) ^ 2 : ℝ) : ℂ) := by
     rw [Complex.ofReal_sum]; exact Finset.sum_congr rfl fun i _ ↦ by simp [sq]
   rw [hsum, Complex.ofReal_re]
+
 /-- Spectral eigenvalue-sum identity for `Re Tr((RR * kroneckerResolventR RR c) ^ 2)`. -/
 theorem trace_mul_kroneckerResolventR_sq_re (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     ((RR * kroneckerResolventR RR c) ^ 2).trace.re =
       ∑ i, (hR.isHermitian.eigenvalues i / (1 + c * hR.isHermitian.eigenvalues i)) ^ 2 := by
   rw [sq, trace_mul_kroneckerResolventR_mul_self_re hR hc]
+
 /-- Sub-unity eigenvalue-sum inequality `c * ∑ i, (λ_i / (1 + c * λ_i)) ^ 2 < ∑ i, ...`. -/
 theorem mul_sum_div_one_add_mul_eigenvalues_sq_lt (hR : RR.PosSemidef) (hR_ne : RR ≠ 0)
     (hc : 0 ≤ c) :
@@ -178,6 +194,7 @@ theorem mul_sum_div_one_add_mul_eigenvalues_sq_lt (hR : RR.PosSemidef) (hR_ne : 
     Finset.sum_pos' (fun i _ ↦ div_nonneg (hR.eigenvalues_nonneg i) (sq_nonneg _))
       ⟨i₀, Finset.mem_univ i₀, div_pos hi₀ (sq_pos_of_pos (by nlinarith))⟩
   linarith
+
 /-- Matrix-trace form of the sub-unity resolvent inequality. -/
 theorem mul_trace_mul_kroneckerResolventR_sq_re_lt (hR : RR.PosSemidef) (hR_ne : RR ≠ 0)
     (hc : 0 ≤ c) :
@@ -192,6 +209,7 @@ end Resolvent
 section FixedPoint
 private noncomputable def spectralResponse {ι : Type*} [Fintype ι] (lam : ι → ℝ) (α ρ x : ℝ) :
     ℝ := α * ∑ i, lam i / (1 + ρ * x * lam i)
+
 private lemma spectralResponse_pos {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α ρ x : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hex : ∃ i, 0 < lam i) (hα : 0 < α) (hρ : 0 < ρ) (hx : 0 ≤ x) :
     0 < spectralResponse lam α ρ x := by
@@ -199,6 +217,7 @@ private lemma spectralResponse_pos {ι : Type*} [Fintype ι] {lam : ι → ℝ} 
   exact mul_pos hα (Finset.sum_pos'
     (fun i _ ↦ div_nonneg (hlam i) (by nlinarith [hlam i, mul_nonneg hρ.le hx]))
     ⟨i₀, Finset.mem_univ i₀, div_pos hi₀ (by nlinarith [mul_nonneg hρ.le hx])⟩)
+
 private lemma spectralResponse_strictAnti {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α ρ x y : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hex : ∃ i, 0 < lam i) (hα : 0 < α) (hρ : 0 < ρ)
     (hx : 0 ≤ x) (hxy : x < y) :
@@ -210,6 +229,7 @@ private lemma spectralResponse_strictAnti {ι : Type*} [Fintype ι] {lam : ι �
     exact div_le_div_of_nonneg_left hpos.le (by nlinarith [mul_nonneg hρ.le hx]) (by linarith)
   · have h2 := mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hxy hρ) hi₀
     exact div_lt_div_of_pos_left hi₀ (by nlinarith [mul_nonneg hρ.le hx]) (by linarith)
+
 private lemma continuousOn_spectralResponse {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α ρ : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hρ : 0 < ρ) :
     ContinuousOn (spectralResponse lam α ρ) (Set.Ici 0) := by
@@ -224,6 +244,7 @@ private lemma continuousOn_spectralResponse {ι : Type*} [Fintype ι] {lam : ι 
     refine (continuousOn_const.div (continuousOn_const.add
       ((continuousOn_const.mul continuousOn_id).mul continuousOn_const)) fun x hx ↦ ?_).add ih
     exact (by nlinarith [hlam i, mul_nonneg hρ.le (hx : 0 ≤ x)] : 0 < 1 + ρ * x * lam i).ne'
+
 private lemma div_lt_spectralResponse_mul {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α ρ t x : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hex : ∃ i, 0 < lam i) (hα : 0 < α) (hρ : 0 < ρ)
     (ht : 1 < t) (hx : 0 ≤ x) :
@@ -239,12 +260,14 @@ private lemma div_lt_spectralResponse_mul {ι : Type*} [Fintype ι] {lam : ι �
   · rcases (hlam i).eq_or_lt with hzero | hpos; · simp [← hzero]
     exact div_le_div_of_nonneg_left hpos.le (by nlinarith [mul_nonneg hρ.le htx]) (by nlinarith)
   · exact div_lt_div_of_pos_left hi₀ (by nlinarith [mul_nonneg hρ.le htx]) (by nlinarith)
+
 private lemma div_one_add_lt_log_one_add {x : ℝ} (hx : 0 < x) :
     x / (1 + x) < Real.log (1 + x) := by
   have hlog := Real.log_lt_sub_one_of_pos (inv_pos.mpr (by linarith))
     (inv_ne_one.mpr (by linarith : 1 < 1 + x).ne')
   have hsub : (1 + x)⁻¹ - 1 = -(x / (1 + x)) := by field_simp; ring
   rw [Real.log_inv] at hlog; linarith
+
 private lemma div_one_add_le_log_one_add {x : ℝ} (hx : 0 ≤ x) :
     x / (1 + x) ≤ Real.log (1 + x) := by
   rcases hx.eq_or_lt with rfl | hpos; · simp
@@ -257,6 +280,7 @@ variable {ιR : Type u} {ιT : Type v}
 def IsKroneckerFixedPoint (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) (p : ℝ × ℝ) :
     Prop := 0 < p.1 ∧ 0 < p.2 ∧ p.1 = α * (RR * kroneckerResolventR RR (ρ * p.2)).trace.re ∧
   p.2 = α * (RT * kroneckerResolventR RT (ρ * p.1)).trace.re
+
 /-- Characterization of `IsKroneckerFixedPoint` via positivity and coupled resolvent traces. -/
 @[simp] theorem isKroneckerFixedPoint_iff (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ)
     (p : ℝ × ℝ) : IsKroneckerFixedPoint RR RT α ρ p ↔ 0 < p.1 ∧ 0 < p.2 ∧
@@ -330,45 +354,55 @@ noncomputable def kroneckerFixedPoint (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT
   @dite _ (RR.PosSemidef ∧ RR ≠ 0 ∧ RT.PosSemidef ∧ RT ≠ 0 ∧ 0 < α ∧ 0 < ρ)
     (Classical.propDecidable _) (fun h ↦ (existsUnique_isKroneckerFixedPoint h.1 h.2.1 h.2.2.1
       h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2).choose) (fun _ ↦ (0, 0))
+
 private lemma kroneckerFixedPoint_eq_dite (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) :
     kroneckerFixedPoint RR RT α ρ = @dite _
       (RR.PosSemidef ∧ RR ≠ 0 ∧ RT.PosSemidef ∧ RT ≠ 0 ∧ 0 < α ∧ 0 < ρ)
       (Classical.propDecidable _) (fun h ↦ (existsUnique_isKroneckerFixedPoint h.1 h.2.1 h.2.2.1
         h.2.2.2.1 h.2.2.2.2.1 h.2.2.2.2.2).choose) (fun _ ↦ (0, 0)) := by rfl
+
 /-- Receive squared-resolvent trace parameter `γ` at the canonical Kronecker fixed point. -/
 noncomputable def kroneckerGammaR (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) : ℝ :=
   let p := kroneckerFixedPoint RR RT α ρ
   α * ((RR * kroneckerResolventR RR (ρ * p.2)) ^ 2).trace.re
+
 /-- Definitional expansion of `kroneckerGammaR`. -/
 theorem kroneckerGammaR_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) :
     kroneckerGammaR RR RT α ρ = α * ((RR * kroneckerResolventR RR
       (ρ * (kroneckerFixedPoint RR RT α ρ).2)) ^ 2).trace.re := by rfl
+
 /-- Transmit squared-resolvent trace parameter `γ̃` at the canonical Kronecker fixed point. -/
 noncomputable def kroneckerGammaT (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) : ℝ :=
   let p := kroneckerFixedPoint RR RT α ρ
   α * ((RT * kroneckerResolventR RT (ρ * p.1)) ^ 2).trace.re
+
 /-- Definitional expansion of `kroneckerGammaT`. -/
 theorem kroneckerGammaT_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) :
     kroneckerGammaT RR RT α ρ = α * ((RT * kroneckerResolventR RT
       (ρ * (kroneckerFixedPoint RR RT α ρ).1)) ^ 2).trace.re := by rfl
+
 /-- Deterministic log-determinant equivalent for the canonical Kronecker fixed point. -/
 noncomputable def kroneckerDetEquiv (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) : ℝ :=
   let p := kroneckerFixedPoint RR RT α ρ
   Real.log (1 + ((ρ * p.1 : ℝ) : ℂ) • RT).det.re +
     Real.log (1 + ((ρ * p.2 : ℝ) : ℂ) • RR).det.re - (ρ / α) * p.1 * p.2
+
 /-- Definitional expansion of `kroneckerDetEquiv`. -/
 theorem kroneckerDetEquiv_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) :
     kroneckerDetEquiv RR RT α ρ =
       Real.log (1 + ((ρ * (kroneckerFixedPoint RR RT α ρ).1 : ℝ) : ℂ) • RT).det.re +
         Real.log (1 + ((ρ * (kroneckerFixedPoint RR RT α ρ).2 : ℝ) : ℂ) • RR).det.re -
         (ρ / α) * (kroneckerFixedPoint RR RT α ρ).1 * (kroneckerFixedPoint RR RT α ρ).2 := by rfl
+
 /-- Deterministic second-order fluctuation variance `-log (1 - ρ² γ γ̃)`. -/
 noncomputable def kroneckerVariance (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) : ℝ :=
   -Real.log (1 - ρ ^ 2 * kroneckerGammaR RR RT α ρ * kroneckerGammaT RR RT α ρ)
+
 /-- Definitional expansion of `kroneckerVariance`. -/
 theorem kroneckerVariance_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α ρ : ℝ) :
     kroneckerVariance RR RT α ρ =
       -Real.log (1 - ρ ^ 2 * kroneckerGammaR RR RT α ρ * kroneckerGammaT RR RT α ρ) := by rfl
+
 /-- Any solution of `IsKroneckerFixedPoint` coincides with `kroneckerFixedPoint`. -/
 theorem kroneckerFixedPoint_unique {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ} {α ρ : ℝ}
     {p : ℝ × ℝ} (hRR : RR.PosSemidef) (hRR_ne : RR ≠ 0) (hRT : RT.PosSemidef) (hRT_ne : RT ≠ 0)
@@ -392,30 +426,37 @@ theorem kroneckerFixedPoint_spec :
   · exact (existsUnique_isKroneckerFixedPoint h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2.1
       h.2.2.2.2.2).choose_spec.1
   · exact absurd ⟨hRR, hRR_ne, hRT, hRT_ne, hα, hρ⟩ h
+
 /-- Strict positivity of the first canonical fixed-point component `f`. -/
 theorem kroneckerFixedPoint_fst_pos : 0 < (kroneckerFixedPoint RR RT α ρ).1 :=
   (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα hρ).1
+
 /-- Strict positivity of the second canonical fixed-point component `ft`. -/
 theorem kroneckerFixedPoint_snd_pos : 0 < (kroneckerFixedPoint RR RT α ρ).2 :=
   (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα hρ).2.1
+
 /-- First self-consistent equation satisfied by `kroneckerFixedPoint`. -/
 theorem kroneckerFixedPoint_fst_eq : (kroneckerFixedPoint RR RT α ρ).1 =
     α * (RR * kroneckerResolventR RR (ρ * (kroneckerFixedPoint RR RT α ρ).2)).trace.re :=
   (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα hρ).2.2.1
+
 /-- Second self-consistent equation satisfied by `kroneckerFixedPoint`. -/
 theorem kroneckerFixedPoint_snd_eq : (kroneckerFixedPoint RR RT α ρ).2 =
     α * (RT * kroneckerResolventR RT (ρ * (kroneckerFixedPoint RR RT α ρ).1)).trace.re :=
   (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα hρ).2.2.2
+
 private lemma kroneckerFixedPoint_swap :
     kroneckerFixedPoint RT RR α ρ = (kroneckerFixedPoint RR RT α ρ).swap := by
   have hs := (isKroneckerFixedPoint_iff RR RT α ρ _).mp
     (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα hρ)
   exact (kroneckerFixedPoint_unique hRT hRT_ne hRR hRR_ne hα hρ
     ((isKroneckerFixedPoint_iff RT RR α ρ _).mpr ⟨hs.2.1, hs.1, hs.2.2.2, hs.2.2.1⟩)).symm
+
 private lemma kroneckerGammaT_eq_swap :
     kroneckerGammaT RR RT α ρ = kroneckerGammaR RT RR α ρ := by
   rw [kroneckerGammaT_def, kroneckerGammaR_def,
     kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hρ]; rfl
+
 /-- Strict positivity of `kroneckerGammaR` under the canonical hypotheses. -/
 theorem kroneckerGammaR_pos : 0 < kroneckerGammaR RR RT α ρ := by
   have hft := kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα hρ
@@ -423,10 +464,12 @@ theorem kroneckerGammaR_pos : 0 < kroneckerGammaR RR RT α ρ := by
   obtain ⟨i₀, hi₀⟩ := exists_eigenvalue_pos_of_posSemidef_ne_zero hRR hRR_ne
   exact mul_pos hα (Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
     ⟨i₀, Finset.mem_univ i₀, sq_pos_of_pos (div_pos hi₀ (by positivity))⟩)
+
 /-- Strict positivity of `kroneckerGammaT` under the canonical hypotheses. -/
 theorem kroneckerGammaT_pos : 0 < kroneckerGammaT RR RT α ρ := by
   rw [kroneckerGammaT_eq_swap hRR hRR_ne hRT hRT_ne hα hρ]
   exact kroneckerGammaR_pos hRT hRT_ne hRR hRR_ne hα hρ
+
 /-- Sub-unity bound `ρ * ft * γ < f` at the canonical Kronecker fixed point. -/
 theorem mul_snd_mul_kroneckerGammaR_lt_fst :
     ρ * (kroneckerFixedPoint RR RT α ρ).2 * kroneckerGammaR RR RT α ρ <
@@ -436,6 +479,7 @@ theorem mul_snd_mul_kroneckerGammaR_lt_fst :
     (mul_trace_mul_kroneckerResolventR_sq_re_lt hRR hRR_ne (mul_pos hρ hft).le) hα
   have hfst := kroneckerFixedPoint_fst_eq hRR hRR_ne hRT hRT_ne hα hρ
   rw [kroneckerGammaR_def]; linarith
+
 /-- Sub-unity bound `ρ * f * γ̃ < ft` at the canonical Kronecker fixed point. -/
 theorem mul_fst_mul_kroneckerGammaT_lt_snd :
     ρ * (kroneckerFixedPoint RR RT α ρ).1 * kroneckerGammaT RR RT α ρ <
@@ -443,6 +487,7 @@ theorem mul_fst_mul_kroneckerGammaT_lt_snd :
   have h := mul_snd_mul_kroneckerGammaR_lt_fst hRT hRT_ne hRR hRR_ne hα hρ
   rwa [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hρ,
     ← kroneckerGammaT_eq_swap hRR hRR_ne hRT hRT_ne hα hρ] at h
+
 /-- **Strict Kronecker fixed-point stability bound** `ρ ^ 2 * γ * γ̃ < 1`. -/
 theorem sq_mul_kroneckerGamma_lt_one :
     ρ ^ 2 * kroneckerGammaR RR RT α ρ * kroneckerGammaT RR RT α ρ < 1 := by
@@ -458,6 +503,7 @@ theorem sq_mul_kroneckerGamma_lt_one :
       (p.1 * p.2) * (ρ ^ 2 * kroneckerGammaR RR RT α ρ * kroneckerGammaT RR RT α ρ) := by ring
   rw [hrew] at hprod
   exact lt_of_mul_lt_mul_left (hprod.trans_eq (mul_one (p.1 * p.2)).symm) (mul_pos hf hft).le
+
 /-- Eigenvalue-sum representation of `kroneckerDetEquiv`. -/
 theorem kroneckerDetEquiv_eq_sum : kroneckerDetEquiv RR RT α ρ =
     (∑ j, Real.log (1 + ρ * (kroneckerFixedPoint RR RT α ρ).1 * hRT.isHermitian.eigenvalues j)) +
@@ -467,6 +513,7 @@ theorem kroneckerDetEquiv_eq_sum : kroneckerDetEquiv RR RT α ρ =
   have hf := mul_nonneg hρ.le (kroneckerFixedPoint_fst_pos hRR hRR_ne hRT hRT_ne hα hρ).le
   have hft := mul_nonneg hρ.le (kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα hρ).le
   rw [kroneckerDetEquiv_def, log_det_one_add_smul_re hRT hf, log_det_one_add_smul_re hRR hft]
+
 /-- Strict positivity of the deterministic log-determinant equivalent `kroneckerDetEquiv`. -/
 theorem kroneckerDetEquiv_pos : 0 < kroneckerDetEquiv RR RT α ρ := by
   rw [kroneckerDetEquiv_eq_sum hRR hRR_ne hRT hRT_ne hα hρ]
@@ -496,6 +543,7 @@ theorem kroneckerDetEquiv_pos : 0 < kroneckerDetEquiv RR RT α ρ := by
       nlinarith [mul_nonneg (mul_pos hρ hft).le (hRR.eigenvalues_nonneg i)]))
       ⟨i₀, Finset.mem_univ i₀, Real.log_pos (by nlinarith [mul_pos (mul_pos hρ hft) hi₀])⟩
   linarith
+
 /-- Strict positivity of `kroneckerVariance` under the canonical hypotheses. -/
 theorem kroneckerVariance_pos : 0 < kroneckerVariance RR RT α ρ := by
   rw [kroneckerVariance_def]
@@ -513,15 +561,18 @@ end FixedPoint
 section Isotropic
 /-- Positive root `(-1 + √(1 + 4 ρ)) / (2 ρ)` of `ρ f₀² + f₀ - 1 = 0`. -/
 noncomputable def isotropicKroneckerFactor (ρ : ℝ) : ℝ := (-1 + Real.sqrt (1 + 4 * ρ)) / (2 * ρ)
+
 /-- Definitional expansion of `isotropicKroneckerFactor`. -/
 theorem isotropicKroneckerFactor_def (ρ : ℝ) :
     isotropicKroneckerFactor ρ = (-1 + Real.sqrt (1 + 4 * ρ)) / (2 * ρ) := by rfl
+
 /-- For `0 < ρ`, `0 < isotropicKroneckerFactor ρ`. -/
 theorem isotropicKroneckerFactor_pos {ρ : ℝ} (hρ : 0 < ρ) : 0 < isotropicKroneckerFactor ρ := by
   rw [isotropicKroneckerFactor_def]
   have hsqrt : Real.sqrt 1 < Real.sqrt (1 + 4 * ρ) :=
     Real.sqrt_lt_sqrt (by norm_num) (by linarith)
   rw [Real.sqrt_one] at hsqrt; exact div_pos (by linarith) (by linarith)
+
 /-- Quadratic identity `ρ * f₀ ^ 2 + f₀ - 1 = 0` for `f₀ = isotropicKroneckerFactor ρ`. -/
 theorem isotropicKroneckerFactor_quadratic {ρ : ℝ} (hρ : 0 < ρ) :
     ρ * isotropicKroneckerFactor ρ ^ 2 + isotropicKroneckerFactor ρ - 1 = 0 := by
@@ -529,16 +580,19 @@ theorem isotropicKroneckerFactor_quadratic {ρ : ℝ} (hρ : 0 < ρ) :
   have hs : s ^ 2 = 1 + 4 * ρ := Real.sq_sqrt (by linarith)
   have hρ_ne : 2 * ρ ≠ 0 := by linarith
   field_simp [hρ_ne]; nlinarith
+
 /-- Self-consistent scalar identity `f₀ = 1 / (1 + ρ * f₀)` (`0 < ρ`). -/
 theorem isotropicKroneckerFactor_eq_one_div {ρ : ℝ} (hρ : 0 < ρ) :
     isotropicKroneckerFactor ρ = 1 / (1 + ρ * isotropicKroneckerFactor ρ) := by
   have hd : 0 < 1 + ρ * isotropicKroneckerFactor ρ :=
     by linarith [mul_pos hρ (isotropicKroneckerFactor_pos hρ)]
   rw [eq_div_iff hd.ne']; nlinarith [isotropicKroneckerFactor_quadratic hρ]
+
 private lemma one_matrix_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
     (hcard : Fintype.card ι = n) (hn : 1 ≤ n) : (1 : Matrix ι ι ℂ) ≠ 0 := by
   obtain ⟨i₀⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card ι)
   intro hzero; have h10 := congr_fun (congr_fun hzero i₀) i₀; simp at h10
+
 private lemma kroneckerResolventR_one_eq_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
     {c : ℝ} (hc : 0 ≤ c) :
     kroneckerResolventR (1 : Matrix ι ι ℂ) c = diagonal fun _ ↦ (((1 + c)⁻¹ : ℝ) : ℂ) := by
@@ -546,6 +600,7 @@ private lemma kroneckerResolventR_one_eq_diagonal {ι : Type*} [Fintype ι] [Dec
   have hc_ne : (1 : ℂ) + (c : ℂ) ≠ 0 := by exact_mod_cast (by linarith : 0 < 1 + c).ne'
   ext i j; by_cases hij : i = j; · subst hij; simp [hc_ne]
   simp [hij]
+
 private lemma trace_one_mul_kroneckerResolventR_one_re {ι : Type*} [Fintype ι] [DecidableEq ι]
     {n : ℕ} (hcard : Fintype.card ι = n) {c : ℝ} (hc : 0 ≤ c) :
     ((1 : Matrix ι ι ℂ) * kroneckerResolventR (1 : Matrix ι ι ℂ) c).trace.re =
@@ -553,6 +608,7 @@ private lemma trace_one_mul_kroneckerResolventR_one_re {ι : Type*} [Fintype ι]
   rw [one_mul, kroneckerResolventR_one_eq_diagonal hc, trace_diagonal, Finset.sum_const,
     Finset.card_univ, hcard, nsmul_eq_mul, ← Complex.ofReal_natCast, ← Complex.ofReal_mul,
     Complex.ofReal_re, div_eq_mul_inv]
+
 private lemma trace_one_mul_kroneckerResolventR_one_sq_re {ι : Type*} [Fintype ι] [DecidableEq ι]
     {n : ℕ} (hcard : Fintype.card ι = n) {c : ℝ} (hc : 0 ≤ c) :
     (((1 : Matrix ι ι ℂ) * kroneckerResolventR (1 : Matrix ι ι ℂ) c) ^ 2).trace.re =
@@ -561,6 +617,7 @@ private lemma trace_one_mul_kroneckerResolventR_one_sq_re {ι : Type*} [Fintype 
     Finset.sum_const, Finset.card_univ, hcard, nsmul_eq_mul, ← Complex.ofReal_mul,
     ← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re, div_eq_mul_inv, ← sq,
     inv_pow]
+
 private lemma log_det_one_add_smul_one_re {ι : Type*} [Fintype ι] [DecidableEq ι]
     {n : ℕ} (hcard : Fintype.card ι = n) (c : ℝ) :
     Real.log (1 + (c : ℂ) • (1 : Matrix ι ι ℂ)).det.re = (n : ℝ) * Real.log (1 + c) := by
@@ -590,6 +647,7 @@ theorem kroneckerFixedPoint_one_one :
   · rw [trace_one_mul_kroneckerResolventR_one_re hcardT hc]
     conv_lhs => rw [isotropicKroneckerFactor_eq_one_div hρ]
     field_simp [hn_pos.ne']
+
 /-- Closed-form evaluation `kroneckerGammaR 1 1 (1 / n) ρ = f₀ ^ 2`. -/
 theorem kroneckerGammaR_one_one :
     kroneckerGammaR (1 : Matrix ιR ιR ℂ) (1 : Matrix ιT ιT ℂ) (1 / (n : ℝ)) ρ =
@@ -600,6 +658,7 @@ theorem kroneckerGammaR_one_one :
       (mul_pos hρ (isotropicKroneckerFactor_pos hρ)).le]
   conv_rhs => rw [isotropicKroneckerFactor_eq_one_div hρ]
   field_simp [hn_pos.ne']
+
 /-- Closed-form evaluation `kroneckerGammaT 1 1 (1 / n) ρ = f₀ ^ 2`. -/
 theorem kroneckerGammaT_one_one :
     kroneckerGammaT (1 : Matrix ιR ιR ℂ) (1 : Matrix ιT ιT ℂ) (1 / (n : ℝ)) ρ =
@@ -608,6 +667,7 @@ theorem kroneckerGammaT_one_one :
   rw [kroneckerGammaT_eq_swap PosSemidef.one (one_matrix_ne_zero hcardR hn)
     PosSemidef.one (one_matrix_ne_zero hcardT hn) (one_div_pos.mpr hn_pos) hρ]
   exact kroneckerGammaR_one_one hcardT hcardR hn hρ
+
 /-- Closed-form evaluation `kroneckerDetEquiv 1 1 (1 / n) ρ = 2 n log (1 + ρ f₀) - n ρ f₀ ^ 2`. -/
 theorem kroneckerDetEquiv_one_one :
     kroneckerDetEquiv (1 : Matrix ιR ιR ℂ) (1 : Matrix ιT ιT ℂ) (1 / (n : ℝ)) ρ =
@@ -617,12 +677,14 @@ theorem kroneckerDetEquiv_one_one :
   rw [kroneckerDetEquiv_def, kroneckerFixedPoint_one_one hcardR hcardT hn hρ,
     log_det_one_add_smul_one_re hcardT, log_det_one_add_smul_one_re hcardR]
   field_simp [hn_pos.ne']; ring
+
 /-- Closed-form evaluation `kroneckerVariance 1 1 (1 / n) ρ = -log (1 - ρ ^ 2 * f₀ ^ 4)`. -/
 theorem kroneckerVariance_one_one :
     kroneckerVariance (1 : Matrix ιR ιR ℂ) (1 : Matrix ιT ιT ℂ) (1 / (n : ℝ)) ρ =
       -Real.log (1 - ρ ^ 2 * isotropicKroneckerFactor ρ ^ 4) := by
   rw [kroneckerVariance_def, kroneckerGammaR_one_one hcardR hcardT hn hρ,
     kroneckerGammaT_one_one hcardR hcardT hn hρ]; congr 2; ring
+
 /-- **Equal-dimension isotropic Kronecker closed-form summary.** -/
 theorem isotropic_kroneckerFixedPoint_closedForm :
     let f₀ := (-1 + Real.sqrt (1 + 4 * ρ)) / (2 * ρ)

@@ -704,27 +704,35 @@ theorem areOppositeCATZeroStrainersOn_def {k : ℕ} (δ : ℝ) (p q : Fin k → 
 theorem IsCATZeroStrainerAt.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p : Fin k → X} {x : X}
     (h : IsCATZeroStrainerAt δ₁ p x) (hδ : δ₁ ≤ δ₂) : IsCATZeroStrainerAt δ₂ p x :=
   let ⟨hp, ht⟩ := h; ⟨hp, ht.mono hδ⟩
+
 theorem AreOppositeCATZeroStrainersAt.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p q : Fin k → X} {x : X}
     (h : AreOppositeCATZeroStrainersAt δ₁ p q x) (hδ : δ₁ ≤ δ₂) :
     AreOppositeCATZeroStrainersAt δ₂ p q x := let ⟨hp, hq, ht⟩ := h; ⟨hp, hq, ht.mono hδ⟩
+
 theorem AreOppositeCATZeroStrainersAt.symm {k : ℕ} {δ : ℝ} {p q : Fin k → X} {x : X}
     (h : AreOppositeCATZeroStrainersAt δ p q x) : AreOppositeCATZeroStrainersAt δ q p x :=
   let ⟨hp, hq, ht⟩ := h; ⟨hq, hp, ht.symm⟩
+
 theorem AreOppositeCATZeroStrainersAt.isCATZeroStrainerAt_left {k : ℕ} {δ : ℝ} {p q : Fin k → X}
     {x : X} (h : AreOppositeCATZeroStrainersAt δ p q x) : IsCATZeroStrainerAt δ p x :=
   let ⟨hp, hq, ht⟩ := h; ⟨hp, fun i ↦ catZeroDirection x (q i) (hq i), ht⟩
+
 theorem AreOppositeCATZeroStrainersAt.isCATZeroStrainerAt_right {k : ℕ} {δ : ℝ} {p q : Fin k → X}
     {x : X} (h : AreOppositeCATZeroStrainersAt δ p q x) : IsCATZeroStrainerAt δ q x :=
   h.symm.isCATZeroStrainerAt_left
+
 theorem IsCATZeroStrainerOn.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p : Fin k → X} {A : Set X}
     (h : IsCATZeroStrainerOn δ₁ p A) (hδ : δ₁ ≤ δ₂) : IsCATZeroStrainerOn δ₂ p A :=
   fun x hx ↦ (h x hx).mono hδ
+
 theorem IsCATZeroStrainerOn.subset {k : ℕ} {δ : ℝ} {p : Fin k → X} {A B : Set X}
     (h : IsCATZeroStrainerOn δ p B) (hAB : A ⊆ B) : IsCATZeroStrainerOn δ p A :=
   fun x hx ↦ h x (hAB hx)
+
 theorem AreOppositeCATZeroStrainersOn.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p q : Fin k → X} {A : Set X}
     (h : AreOppositeCATZeroStrainersOn δ₁ p q A) (hδ : δ₁ ≤ δ₂) :
     AreOppositeCATZeroStrainersOn δ₂ p q A := fun x hx ↦ (h x hx).mono hδ
+
 theorem AreOppositeCATZeroStrainersOn.subset {k : ℕ} {δ : ℝ} {p q : Fin k → X} {A B : Set X}
     (h : AreOppositeCATZeroStrainersOn δ p q B) (hAB : A ⊆ B) :
     AreOppositeCATZeroStrainersOn δ p q A := fun x hx ↦ h x (hAB hx)
@@ -814,14 +822,17 @@ theorem isExtendedCATZeroStrainerAt_iff_spaceOfDirections {k : ℕ} {δ : ℝ} {
 @[simp] theorem isExtendedCATZeroStrainerAt_zero_iff (δ : ℝ) (p : Fin 0 → X) (q x : X) :
     IsExtendedCATZeroStrainerAt δ p q x ↔ q ≠ x :=
   ⟨fun h ↦ h.1, fun hq ↦ ⟨hq, isCATZeroStrainerAt_zero δ p x, fun i ↦ Fin.elim0 i⟩⟩
+
 theorem IsExtendedCATZeroStrainerAt.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p : Fin k → X} {q x : X}
     (h : IsExtendedCATZeroStrainerAt δ₁ p q x) (hδ : δ₁ ≤ δ₂) :
     IsExtendedCATZeroStrainerAt δ₂ p q x :=
   ⟨h.1, h.2.1.mono hδ, fun i ↦
     ⟨by linarith [(h.2.2 i).1], fun q' hq' hpi ↦ by linarith [(h.2.2 i).2 q' hq' hpi]⟩⟩
+
 theorem IsExtendedCATZeroStrainerOn.mono {k : ℕ} {δ₁ δ₂ : ℝ} {p : Fin k → X} {q : X} {A : Set X}
     (h : IsExtendedCATZeroStrainerOn δ₁ p q A) (hδ : δ₁ ≤ δ₂) :
     IsExtendedCATZeroStrainerOn δ₂ p q A := fun x hx ↦ (h x hx).mono hδ
+
 theorem IsExtendedCATZeroStrainerOn.subset {k : ℕ} {δ : ℝ} {p : Fin k → X} {q : X} {A B : Set X}
     (h : IsExtendedCATZeroStrainerOn δ p q B) (hAB : A ⊆ B) :
     IsExtendedCATZeroStrainerOn δ p q A := fun x hx ↦ h x (hAB hx)

@@ -103,36 +103,46 @@ instance instFunLike : FunLike (HermitianForm V) V (V → ℂ) where
 
 theorem map_add_left (H : HermitianForm V) (v₁ v₂ w : V) :
     H (v₁ + v₂) w = H v₁ w + H v₂ w := H.map_add_left' v₁ v₂ w
+
 theorem map_smul_left (H : HermitianForm V) (c : ℂ) (v w : V) :
     H (c • v) w = c * H v w := H.map_smul_left' c v w
+
 theorem symm (H : HermitianForm V) (v w : V) : H w v = star (H v w) := H.symm' v w
 
 @[simp, grind =] theorem map_zero_left (H : HermitianForm V) (w : V) : H 0 w = 0 := by
   simpa using H.map_smul_left 0 0 w
+
 @[simp, grind =] theorem map_zero_right (H : HermitianForm V) (v : V) : H v 0 = 0 := by
   rw [H.symm, H.map_zero_left, star_zero]
 
 theorem map_add_right (H : HermitianForm V) (v w₁ w₂ : V) :
     H v (w₁ + w₂) = H v w₁ + H v w₂ := by rw [H.symm, H.map_add_left, star_add, ← H.symm, ← H.symm]
+
 theorem map_smul_right (H : HermitianForm V) (c : ℂ) (v w : V) :
     H v (c • w) = star c * H v w := by rw [H.symm, H.map_smul_left, star_mul', ← H.symm, mul_comm]
 
 @[simp, grind =] theorem map_neg_left (H : HermitianForm V) (v w : V) : H (-v) w = -H v w := by
   simpa using H.map_smul_left (-1) v w
+
 @[simp, grind =] theorem map_neg_right (H : HermitianForm V) (v w : V) : H v (-w) = -H v w := by
   simpa using H.map_smul_right (-1) v w
 
 theorem map_sub_left (H : HermitianForm V) (v₁ v₂ w : V) : H (v₁ - v₂) w = H v₁ w - H v₂ w := by
   rw [sub_eq_add_neg, H.map_add_left, H.map_neg_left, ← sub_eq_add_neg]
+
 theorem map_sub_right (H : HermitianForm V) (v w₁ w₂ : V) : H v (w₁ - w₂) = H v w₁ - H v w₂ := by
   rw [sub_eq_add_neg, H.map_add_right, H.map_neg_right, ← sub_eq_add_neg]
+
 theorem map_zsmul_left (H : HermitianForm V) (n : ℤ) (v w : V) :
     H (n • v) w = (n : ℂ) * H v w := by rw [← Int.cast_smul_eq_zsmul ℂ n v, H.map_smul_left]
+
 theorem map_zsmul_right (H : HermitianForm V) (n : ℤ) (v w : V) :
     H v (n • w) = (n : ℂ) * H v w := by
   rw [← Int.cast_smul_eq_zsmul ℂ n w, H.map_smul_right, star_intCast]
+
 theorem map_nsmul_left (H : HermitianForm V) (n : ℕ) (v w : V) :
     H (n • v) w = (n : ℂ) * H v w := by rw [← Nat.cast_smul_eq_nsmul ℂ n v, H.map_smul_left]
+
 theorem map_nsmul_right (H : HermitianForm V) (n : ℕ) (v w : V) :
     H v (n • w) = (n : ℂ) * H v w := by
   rw [← Nat.cast_smul_eq_nsmul ℂ n w, H.map_smul_right, star_natCast]
@@ -140,11 +150,13 @@ theorem map_nsmul_right (H : HermitianForm V) (n : ℕ) (v w : V) :
 /-- The first-argument `ℂ`-linear map `v ↦ H v w` for fixed `w : V`. -/
 @[expose] def toLinearMapLeft (H : HermitianForm V) (w : V) : V →ₗ[ℂ] ℂ :=
   ⟨⟨fun v ↦ H v w, fun v₁ v₂ ↦ H.map_add_left v₁ v₂ w⟩, fun c v ↦ H.map_smul_left c v w⟩
+
 @[simp, grind =] theorem toLinearMapLeft_apply (H : HermitianForm V) (w v : V) :
     H.toLinearMapLeft w v = H v w := rfl
 
 theorem map_sum_left {ι : Type*} (H : HermitianForm V) (s : Finset ι) (f : ι → V) (w : V) :
     H (∑ i ∈ s, f i) w = ∑ i ∈ s, H (f i) w := map_sum (H.toLinearMapLeft w) f s
+
 theorem map_sum_right {ι : Type*} (H : HermitianForm V) (v : V) (s : Finset ι) (f : ι → V) :
     H v (∑ i ∈ s, f i) = ∑ i ∈ s, H v (f i) := by
   rw [H.symm, H.map_sum_left, star_sum]; exact Finset.sum_congr rfl fun i _ ↦ (H.symm (f i) v).symm
@@ -156,10 +168,13 @@ theorem map_sum_right {ι : Type*} (H : HermitianForm V) (v : V) (s : Finset ι)
 
 theorem im_symm (H : HermitianForm V) (v w : V) : (H w v).im = -(H v w).im := by
   simpa using congrArg Complex.im (H.symm v w)
+
 theorem re_symm (H : HermitianForm V) (v w : V) : (H w v).re = (H v w).re := by
   simpa using congrArg Complex.re (H.symm v w)
+
 theorem re_eq_im_I_smul (H : HermitianForm V) (v w : V) :
     (H v w).re = (H (Complex.I • v) w).im := by rw [H.map_smul_left]; simp
+
 theorem eq_im_I_smul_add_im (H : HermitianForm V) (v w : V) :
     H v w = ((H (Complex.I • v) w).im : ℂ) + Complex.I * ((H v w).im : ℂ) := by
   rw [← H.re_eq_im_I_smul]; exact Complex.ext (by simp) (by simp)
@@ -171,6 +186,7 @@ theorem ext_im {H₁ H₂ : HermitianForm V} (h : ∀ v w : V, (H₁ v w).im = (
 /-- Zero Hermitian form. -/
 instance instZero : Zero (HermitianForm V) :=
   ⟨⟨fun _ _ ↦ 0, fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp, fun _ _ ↦ by simp⟩⟩
+
 @[simp, grind =] theorem zero_apply (v w : V) : (0 : HermitianForm V) v w = 0 := rfl
 
 /-- Pointwise sum of Hermitian forms. -/
@@ -179,6 +195,7 @@ instance instAdd : Add (HermitianForm V) :=
     fun _ _ _ ↦ by rw [H₁.map_add_left, H₂.map_add_left]; ring,
     fun _ _ _ ↦ by rw [H₁.map_smul_left, H₂.map_smul_left]; ring,
     fun _ _ ↦ by rw [H₁.symm, H₂.symm, star_add]⟩⟩
+
 @[simp, grind =] theorem add_apply (H₁ H₂ : HermitianForm V) (v w : V) :
     (H₁ + H₂) v w = H₁ v w + H₂ v w := rfl
 
@@ -186,6 +203,7 @@ instance instAdd : Add (HermitianForm V) :=
 instance instNeg : Neg (HermitianForm V) :=
   ⟨fun H ↦ ⟨fun v w ↦ -H v w, fun _ _ _ ↦ by rw [H.map_add_left]; ring,
     fun _ _ _ ↦ by rw [H.map_smul_left]; ring, fun _ _ ↦ by rw [H.symm, star_neg]⟩⟩
+
 @[simp, grind =] theorem neg_apply (H : HermitianForm V) (v w : V) : (-H) v w = -H v w := rfl
 
 /-- Pointwise difference of Hermitian forms. -/
@@ -194,6 +212,7 @@ instance instSub : Sub (HermitianForm V) :=
     fun _ _ _ ↦ by rw [H₁.map_add_left, H₂.map_add_left]; ring,
     fun _ _ _ ↦ by rw [H₁.map_smul_left, H₂.map_smul_left]; ring,
     fun _ _ ↦ by rw [H₁.symm, H₂.symm, star_sub]⟩⟩
+
 @[simp, grind =] theorem sub_apply (H₁ H₂ : HermitianForm V) (v w : V) :
     (H₁ - H₂) v w = H₁ v w - H₂ v w := rfl
 
@@ -202,6 +221,7 @@ instance instSMulNat : SMul ℕ (HermitianForm V) :=
   ⟨fun n H ↦ ⟨fun v w ↦ n • H v w, fun _ _ _ ↦ by rw [H.map_add_left, smul_add],
     fun _ _ _ ↦ by simp [H.map_smul_left, nsmul_eq_mul, mul_left_comm],
     fun _ _ ↦ by rw [H.symm, star_nsmul]⟩⟩
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (H : HermitianForm V) (v w : V) :
     (n • H) v w = n • H v w := rfl
 
@@ -210,6 +230,7 @@ instance instSMulInt : SMul ℤ (HermitianForm V) :=
   ⟨fun n H ↦ ⟨fun v w ↦ n • H v w, fun _ _ _ ↦ by rw [H.map_add_left, smul_add],
     fun _ _ _ ↦ by simp [H.map_smul_left, zsmul_eq_mul, mul_left_comm],
     fun _ _ ↦ by rw [H.symm, star_zsmul]⟩⟩
+
 @[simp, grind =] theorem zsmul_apply (n : ℤ) (H : HermitianForm V) (v w : V) :
     (n • H) v w = n • H v w := rfl
 
@@ -222,6 +243,7 @@ instance instAddCommGroup : AddCommGroup (HermitianForm V) :=
 instance instSMulReal : SMul ℝ (HermitianForm V) :=
   ⟨fun r H ↦ ⟨fun v w ↦ (r : ℂ) * H v w, fun _ _ _ ↦ by rw [H.map_add_left]; ring,
     fun _ _ _ ↦ by rw [H.map_smul_left]; ring, fun _ _ ↦ by rw [H.symm]; simp⟩⟩
+
 @[simp, grind =] theorem smul_apply (r : ℝ) (H : HermitianForm V) (v w : V) :
     (r • H) v w = (r : ℂ) * H v w := rfl
 
@@ -233,6 +255,7 @@ instance instModuleReal : Module ℝ (HermitianForm V) :=
 
 /-- Rational scalar multiplication `(q • H) v w = (q : ℂ) * H v w` on `HermitianForm V`. -/
 instance instSMulRat : SMul ℚ (HermitianForm V) := ⟨fun q H ↦ (q : ℝ) • H⟩
+
 @[simp, grind =] theorem rat_smul_apply (q : ℚ) (H : HermitianForm V) (v w : V) :
     (q • H) v w = (q : ℂ) * H v w := by change ((q : ℝ) : ℂ) * H v w = _; simp
 
@@ -253,6 +276,7 @@ instance instIsScalarTowerRatReal : IsScalarTower ℚ ℝ (HermitianForm V) wher
     HermitianForm W :=
   ⟨fun w₁ w₂ ↦ H (f w₁) (f w₂), fun _ _ _ ↦ by rw [map_add, H.map_add_left],
     fun _ _ _ ↦ by rw [map_smul, H.map_smul_left], fun w₁ w₂ ↦ H.symm (f w₁) (f w₂)⟩
+
 @[simp, grind =] theorem comp_apply {W : Type*} [AddCommGroup W] [Module ℂ W] (H : HermitianForm V)
     (f : W →ₗ[ℂ] V) (w₁ w₂ : W) : H.comp f w₁ w₂ = H (f w₁) (f w₂) := rfl
 
@@ -263,6 +287,7 @@ instance instIsScalarTowerRatReal : IsScalarTower ℚ ℝ (HermitianForm V) wher
     fun _ _ _ ↦ by simp [H₁.map_add_left, H₂.map_add_left]; ring,
     fun _ _ _ ↦ by simp [H₁.map_smul_left, H₂.map_smul_left]; ring,
     fun _ _ ↦ by rw [H₁.symm, H₂.symm, star_add]⟩
+
 @[simp, grind =] theorem prod_apply {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ V₁]
     [AddCommGroup V₂] [Module ℂ V₂] (H₁ : HermitianForm V₁) (H₂ : HermitianForm V₂)
     (v w : V₁ × V₂) : H₁.prod H₂ v w = H₁ v.1 w.1 + H₂ v.2 w.2 := rfl
@@ -274,6 +299,7 @@ def pi {I : Type v} [Fintype I] {V : I → Type u} [∀ i, AddCommGroup (V i)] [
   ⟨fun v w ↦ ∑ i : I, H i (v i) (w i), fun _ _ _ ↦ by simp [map_add_left, Finset.sum_add_distrib],
     fun _ _ _ ↦ by simp [map_smul_left, Finset.mul_sum],
     fun v w ↦ by rw [star_sum]; exact Finset.sum_congr rfl fun i _ ↦ (H i).symm (v i) (w i)⟩
+
 @[simp, grind =] theorem pi_apply {I : Type v} [Fintype I] {V : I → Type u}
     [∀ i, AddCommGroup (V i)] [∀ i, Module ℂ (V i)] (H : ∀ i : I, HermitianForm (V i))
     (v w : ∀ i : I, V i) : HermitianForm.pi H v w = ∑ i : I, H i (v i) (w i) := rfl
@@ -295,9 +321,11 @@ theorem basis_repr_eq {ι : Type*} [Fintype ι] (H : HermitianForm V) (b : Modul
   symm' _ _ := by
     simp only [star_sum, star_mul', star_star]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by rw [hA j i]; ring
+
 @[simp, grind =] theorem ofMatrix_apply {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ V)
     (A : ι → ι → ℂ) (hA : ∀ i j : ι, A j i = star (A i j)) (v w : V) :
     ofMatrix b A hA v w = ∑ i : ι, ∑ j : ι, b.repr v i * star (b.repr w j) * A i j := rfl
+
 theorem ofMatrix_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ V) (A : ι → ι → ℂ)
     (hA : ∀ i j : ι, A j i = star (A i j)) (i₀ j₀ : ι) :
     ofMatrix b A hA (b i₀) (b j₀) = A i₀ j₀ := by
@@ -312,23 +340,30 @@ theorem ofMatrix_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℂ V) (A 
 
 /-- A Hermitian form `H` is **positive-definite** if `(H v v).re > 0` for all `v ≠ 0`. -/
 @[expose] def IsPositiveDef (H : HermitianForm V) : Prop := ∀ v : V, v ≠ 0 → 0 < (H v v).re
+
 theorem isPositiveDef_def (H : HermitianForm V) :
     H.IsPositiveDef = (∀ v : V, v ≠ 0 → 0 < (H v v).re) := rfl
+
 @[grind =] theorem isPositiveDef_iff (H : HermitianForm V) :
     H.IsPositiveDef ↔ ∀ v : V, v ≠ 0 → 0 < (H v v).re := Iff.rfl
 
 theorem IsPositiveDef.re_nonneg {H : HermitianForm V} (hH : H.IsPositiveDef) (v : V) :
     0 ≤ (H v v).re := (em (v = 0)).elim (fun hv ↦ by simp [hv]) fun hv ↦ (hH v hv).le
+
 theorem IsPositiveDef.eq_zero_iff {H : HermitianForm V} (hH : H.IsPositiveDef) (v : V) :
     (H v v).re = 0 ↔ v = 0 :=
   ⟨fun h0 ↦ by_contra fun hv ↦ (hH v hv).ne' h0, fun hv ↦ by subst hv; simp⟩
+
 theorem IsPositiveDef.comp_of_injective {W : Type*} [AddCommGroup W] [Module ℂ W]
     {H : HermitianForm V} (hH : H.IsPositiveDef) {f : W →ₗ[ℂ] V} (hf : Injective f) :
     (H.comp f).IsPositiveDef := fun w hw ↦ hH (f w) fun h0 ↦ hw (hf (h0.trans f.map_zero.symm))
+
 theorem IsPositiveDef.smul {H : HermitianForm V} (hH : H.IsPositiveDef) {r : ℝ} (hr : 0 < r) :
     (r • H).IsPositiveDef := fun v hv ↦ by simpa using mul_pos hr (hH v hv)
+
 theorem IsPositiveDef.nsmul {H : HermitianForm V} (hH : H.IsPositiveDef) {n : ℕ} (hn : 0 < n) :
     (n • H).IsPositiveDef := fun v hv ↦ by simpa using mul_pos (Nat.cast_pos.mpr hn) (hH v hv)
+
 theorem IsPositiveDef.prod {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂]
     [Module ℂ V₂] {H₁ : HermitianForm V₁} {H₂ : HermitianForm V₂}
     (h₁ : H₁.IsPositiveDef) (h₂ : H₂.IsPositiveDef) : (H₁.prod H₂).IsPositiveDef := fun v hv ↦ by
@@ -336,16 +371,20 @@ theorem IsPositiveDef.prod {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ V
   by_cases hv1 : v.1 = 0
   · linarith [h₁.re_nonneg v.1, h₂ v.2 fun hv2 ↦ hv (Prod.ext hv1 hv2)]
   · linarith [h₁ v.1 hv1, h₂.re_nonneg v.2]
+
 theorem IsPositiveDef.pi {I : Type v} [Fintype I] {V : I → Type u} [∀ i, AddCommGroup (V i)]
     [∀ i, Module ℂ (V i)] {H : ∀ i : I, HermitianForm (V i)}
     (h : ∀ i : I, (H i).IsPositiveDef) : (HermitianForm.pi H).IsPositiveDef := fun v hv ↦ by
   obtain ⟨i₀, hi₀⟩ : ∃ i : I, v i ≠ 0 := by by_contra hall; push Not at hall; exact hv (funext hall)
   rw [pi_apply, Complex.re_sum]
   exact Finset.sum_pos' (fun i _ ↦ (h i).re_nonneg (v i)) ⟨i₀, Finset.mem_univ i₀, h i₀ (v i₀) hi₀⟩
+
 theorem IsPositiveDef.eq_zero_of_forall_right {H : HermitianForm V} (hH : H.IsPositiveDef) {v : V}
     (h : ∀ w : V, H v w = 0) : v = 0 := (hH.eq_zero_iff v).mp (by simp [h v])
+
 theorem IsPositiveDef.eq_zero_of_forall_left {H : HermitianForm V} (hH : H.IsPositiveDef) {w : V}
     (h : ∀ v : V, H v w = 0) : w = 0 := (hH.eq_zero_iff w).mp (by simp [h w])
+
 theorem IsPositiveDef.eq_zero_of_forall_im_eq_zero {H : HermitianForm V} (hH : H.IsPositiveDef)
     {v : V} (h : ∀ w : V, (H v w).im = 0) : v = 0 :=
   (hH.eq_zero_iff v).mp <| by
@@ -432,6 +471,7 @@ variable {V : Type u} [AddCommGroup V] [Module ℝ V] [Module ℂ V] [IsScalarTo
 
 theorem map_real_smul_left (H : HermitianForm V) (r : ℝ) (v w : V) :
     H (r • v) w = (r : ℂ) * H v w := by rw [← algebraMap_smul ℂ r v, H.map_smul_left]; rfl
+
 theorem map_real_smul_right (H : HermitianForm V) (r : ℝ) (v w : V) :
     H v (r • w) = (r : ℂ) * H v w := by rw [← algebraMap_smul ℂ r w, H.map_smul_right]; simp
 
@@ -441,6 +481,7 @@ theorem map_real_smul_right (H : HermitianForm V) (r : ℝ) (v w : V) :
     (fun _ _ _ ↦ by rw [H.map_real_smul_left]; simp)
     (fun _ _ _ ↦ by rw [H.map_add_right, Complex.add_im])
     (fun _ _ _ ↦ by rw [H.map_real_smul_right]; simp)
+
 @[simp, grind =] theorem imBilinForm_apply (H : HermitianForm V) (v w : V) :
     H.imBilinForm v w = (H v w).im := rfl
 
@@ -456,6 +497,7 @@ end HermitianForm
   add_mem' {E₁ E₂} h₁ h₂ := ⟨fun v ↦ by simp [h₁.1 v, h₂.1 v],
     fun v w ↦ by simp [h₁.2 v w, h₂.2 v w]⟩
   smul_mem' r {E} h := ⟨fun v ↦ by simp [h.1 v], fun v w ↦ by simp [h.2 v w]⟩
+
 @[grind =] theorem mem_riemannAltSubmodule_iff {V : Type u} [AddCommGroup V] [Module ℝ V]
     [Module ℂ V] {E : LinearMap.BilinForm ℝ V} :
     E ∈ riemannAltSubmodule V ↔
@@ -510,6 +552,7 @@ bilinear forms `riemannAltSubmodule V`, sending `H ↦ (fun v w ↦ (H v w).im)`
 @[simp, grind =] theorem coe_hermitianAltEquiv_apply {V : Type u} [AddCommGroup V] [Module ℝ V]
     [Module ℂ V] [IsScalarTower ℝ ℂ V] (H : HermitianForm V) (v w : V) :
     (hermitianAltEquiv V H : LinearMap.BilinForm ℝ V) v w = (H v w).im := rfl
+
 @[simp, grind =] theorem hermitianAltEquiv_symm_apply {V : Type u} [AddCommGroup V] [Module ℝ V]
     [Module ℂ V] [IsScalarTower ℝ ℂ V] (E : riemannAltSubmodule V) (v w : V) :
     (hermitianAltEquiv V).symm E v w =

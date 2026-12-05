@@ -123,6 +123,7 @@ lemma Iso.isONanConfig_iff {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁]
         (fun heq ↦ h₁₃ (congrArg e.lineEquiv heq)) (fun heq ↦ h₂₃ (congrArg e.lineEquiv heq))
         ⟨e.pointEquiv.symm p, e.mem_lineEquiv_iff.mp h1, e.mem_lineEquiv_iff.mp h2,
           e.mem_lineEquiv_iff.mp h3⟩
+
 /-- Incidence isomorphisms preserve and reflect $s$-fans. -/
 lemma Iso.isFan_iff {P₁ L₁ P₂ L₂ : Type*} [Membership P₁ L₁]
     [Membership P₂ L₂] (e : Iso P₁ L₁ P₂ L₂) (s : ℕ) (F : Finset L₁) :
@@ -347,14 +348,17 @@ end InjectiveTransport
 /-- Trace of a line `l : L` on a finite point subset `P_sub : Finset P`. -/
 noncomputable def traceLine {P L : Type*} [Membership P L] (P_sub : Finset P) (l : L) :
     Finset P := by classical exact P_sub.filter (· ∈ l)
+
 /-- Definitional unfolding of `Configuration.traceLine`. -/
 lemma traceLine_def {P L : Type*} [Membership P L] (P_sub : Finset P) (l : L) :
     traceLine P_sub l = @Finset.filter P (· ∈ l) (Classical.decPred _) P_sub := rfl
+
 /-- Membership in `Configuration.traceLine P_sub l` reduces to membership in `P_sub` and
 incidence with `l`. -/
 @[simp, grind =] lemma mem_traceLine_iff {P L : Type*} [Membership P L] {q : P}
     {P_sub : Finset P} {l : L} : q ∈ traceLine P_sub l ↔ q ∈ P_sub ∧ q ∈ l := by
   classical simp [traceLine_def]
+
 /-- Every trace line `traceLine P_sub l` is a subset of `P_sub`. -/
 lemma traceLine_subset {P L : Type*} [Membership P L] (P_sub : Finset P) (l : L) :
     traceLine P_sub l ⊆ P_sub := fun _ hq ↦ (mem_traceLine_iff.mp hq).1
@@ -376,6 +380,7 @@ theorem traceLine_injective {P L : Type*} [Membership P L] [PartialLinear P L]
     {P_sub : Finset P} (h2 : ∀ l : L, 2 ≤ (traceLine P_sub l).card) :
     Function.Injective (traceLine (L := L) P_sub) :=
   Set.injOn_univ.mp (traceLine_injOn (L₀ := Set.univ) fun l _ ↦ h2 l)
+
 /-- If every line in `L₀ : Finset L` meets `P_sub` in at least `2` points, the image
 `L₀.image (traceLine P_sub)` has the same cardinality as `L₀`. -/
 theorem card_image_traceLine {P L : Type*} [Membership P L] [PartialLinear P L]
@@ -392,6 +397,7 @@ theorem partialLinear_subtype {P L : Type*} [Membership P L] [PartialLinear P L]
     (hmem : ∀ {p : P₀} {l : L₀}, p ∈ l ↔ p.1 ∈ l.1) : PartialLinear P₀ L₀ :=
   PartialLinear.of_injective Subtype.val Subtype.val Subtype.coe_injective Subtype.coe_injective
     hmem
+
 /-- O'Nan-freeness restricts to any subconfiguration `(P₀, L₀)` of an O'Nan-free partial linear
 configuration. -/
 theorem not_isONanConfig_subtype {P L : Type*} [Membership P L] [PartialLinear P L]
@@ -399,6 +405,7 @@ theorem not_isONanConfig_subtype {P L : Type*} [Membership P L] [PartialLinear P
     (hmem : ∀ {p : P₀} {l : L₀}, p ∈ l ↔ p.1 ∈ l.1) (C : Finset L₀) :
     ¬ IsONanConfig P₀ C :=
   not_isONanConfig_of_injective hONan Subtype.val Subtype.val Subtype.coe_injective hmem C
+
 /-- Concurrent-or-fan dichotomy on any subconfiguration `(P₀, L₀)` of an O'Nan-free partial linear
 configuration. -/
 theorem concurrent_or_isFan_subtype {P L : Type*} [Membership P L] [PartialLinear P L]
@@ -408,6 +415,7 @@ theorem concurrent_or_isFan_subtype {P L : Type*} [Membership P L] [PartialLinea
     (∃ p : P₀, ∀ l ∈ F, p ∈ l) ∨ IsFan P₀ s F :=
   concurrent_or_isFan_of_injective hONan Subtype.val Subtype.val Subtype.coe_injective
     Subtype.coe_injective hmem hs hcard hinter
+
 private lemma exists_inj_of_trace {P L : Type*} [Membership P L]
     (P_sub : Finset P) (S : Set (Finset P)) [Membership P_sub S]
     (hmem : ∀ {p : P_sub} {s : S}, p ∈ s ↔ p.1 ∈ s.1)
@@ -418,6 +426,7 @@ private lemma exists_inj_of_trace {P L : Type*} [Membership P L]
   · exact (Classical.choose_spec (htrace s₁.1 s₁.2)).trans
       ((congrArg (traceLine P_sub) heq).trans (Classical.choose_spec (htrace s₂.1 s₂.2)).symm)
   · rw [hmem, Classical.choose_spec (htrace s.1 s.2), mem_traceLine_iff, and_iff_right p.2]
+
 /-- Partial linearity for a `Finset P`-based family `S : Set (Finset P)` of trace lines on
 `P_sub : Finset P`. -/
 theorem partialLinear_trace {P L : Type*} [Membership P L] [PartialLinear P L]
@@ -426,6 +435,7 @@ theorem partialLinear_trace {P L : Type*} [Membership P L] [PartialLinear P L]
     (htrace : ∀ s ∈ S, ∃ l : L, s = traceLine P_sub l) : PartialLinear P_sub S :=
   let ⟨fL, hfL, hmemL⟩ := exists_inj_of_trace P_sub S hmem htrace
   PartialLinear.of_injective Subtype.val fL Subtype.coe_injective hfL hmemL
+
 /-- O'Nan-freeness for a `Finset P`-based family `S : Set (Finset P)` of trace lines on `P_sub`
 induced from an O'Nan-free partial linear configuration. -/
 theorem not_isONanConfig_trace {P L : Type*} [Membership P L] [PartialLinear P L]
@@ -434,6 +444,7 @@ theorem not_isONanConfig_trace {P L : Type*} [Membership P L] [PartialLinear P L
     (htrace : ∀ s ∈ S, ∃ l : L, s = traceLine P_sub l) (C : Finset S) : ¬ IsONanConfig P_sub C :=
   let ⟨fL, hfL, hmemL⟩ := exists_inj_of_trace P_sub S hmem htrace
   not_isONanConfig_of_injective hONan Subtype.val fL hfL hmemL C
+
 /-- Concurrent-or-fan dichotomy for a `Finset P`-based trace-line space `(P_sub, S)`. -/
 theorem concurrent_or_isFan_trace {P L : Type*} [Membership P L] [PartialLinear P L]
     (hONan : ∀ C : Finset L, ¬ IsONanConfig P C) (P_sub : Finset P) (S : Set (Finset P))
@@ -444,10 +455,12 @@ theorem concurrent_or_isFan_trace {P L : Type*} [Membership P L] [PartialLinear 
   have _ : PartialLinear P_sub S := partialLinear_trace P_sub S hmem htrace
   concurrent_or_isFan_of_not_isONanConfig
     (not_isONanConfig_trace hONan P_sub S hmem htrace) hs hcard hinter
+
 private lemma mem_image_traceLine_spec {P L : Type*} [Membership P L] [DecidableEq P]
     {P_sub : Finset P} {L₀ : Finset L} :
     ∀ s ∈ (L₀.image (traceLine P_sub) : Set (Finset P)), ∃ l : L, s = traceLine P_sub l :=
   fun _ hs ↦ let ⟨l, _, h⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hs); ⟨l, h.symm⟩
+
 /-- Partial linearity for the `Finset P`-based trace-line space `L₀.image (traceLine P_sub)`. -/
 theorem partialLinear_image_traceLine {P L : Type*} [Membership P L] [PartialLinear P L]
     [DecidableEq P] (P_sub : Finset P) (L₀ : Finset L)
@@ -456,6 +469,7 @@ theorem partialLinear_image_traceLine {P L : Type*} [Membership P L] [PartialLin
       p ∈ s ↔ p.1 ∈ s.1) :
     PartialLinear P_sub (L₀.image (traceLine P_sub) : Set (Finset P)) :=
   partialLinear_trace P_sub _ hmem mem_image_traceLine_spec
+
 /-- O'Nan-freeness for the `Finset P`-based trace-line space `L₀.image (traceLine P_sub)`. -/
 theorem not_isONanConfig_image_traceLine {P L : Type*} [Membership P L] [PartialLinear P L]
     [DecidableEq P] (hONan : ∀ C : Finset L, ¬ IsONanConfig P C)
@@ -466,6 +480,7 @@ theorem not_isONanConfig_image_traceLine {P L : Type*} [Membership P L] [Partial
     (C : Finset (L₀.image (traceLine P_sub) : Set (Finset P))) :
     ¬ IsONanConfig P_sub C :=
   not_isONanConfig_trace hONan P_sub _ hmem mem_image_traceLine_spec C
+
 /-- Concurrent-or-fan dichotomy for `L₀.image (traceLine P_sub)`. -/
 theorem concurrent_or_isFan_image_traceLine {P L : Type*} [Membership P L] [PartialLinear P L]
     [DecidableEq P] (hONan : ∀ C : Finset L, ¬ IsONanConfig P C)
@@ -489,59 +504,74 @@ variable {E : Type*} [Field E] (σ : E →+* E)
 
 /-- Standard $\sigma$-Hermitian sesquilinear form $\sum_{i=0}^2 u_i \sigma(v_i)$ on `Fin 3 → E`. -/
 def hermitianForm (u v : Fin 3 → E) : E := ∑ i : Fin 3, u i * σ (v i)
+
 /-- Definitional unfolding of `Configuration.hermitianForm`. -/
 lemma hermitianForm_def (u v : Fin 3 → E) :
     hermitianForm σ u v = ∑ i : Fin 3, u i * σ (v i) := rfl
+
 /-- Coordinate expansion of `Configuration.hermitianForm`. -/
 lemma hermitianForm_apply (u v : Fin 3 → E) :
     hermitianForm σ u v = u 0 * σ (v 0) + u 1 * σ (v 1) + u 2 * σ (v 2) := by
   simp [hermitianForm_def, Fin.sum_univ_three, add_assoc]
+
 /-- `Configuration.hermitianForm` expressed as a dot product `u ⬝ᵥ (σ ∘ v)`. -/
 lemma hermitianForm_eq_dotProduct (u v : Fin 3 → E) : hermitianForm σ u v = u ⬝ᵥ (σ ∘ v) := rfl
+
 /-- Left zero evaluation of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_zero_left (v : Fin 3 → E) : hermitianForm σ 0 v = 0 := by
   simp [hermitianForm_def]
+
 /-- Right zero evaluation of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_zero_right (u : Fin 3 → E) : hermitianForm σ u 0 = 0 := by
   simp [hermitianForm_def]
+
 /-- Left additivity of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_add_left (u₁ u₂ v : Fin 3 → E) :
     hermitianForm σ (u₁ + u₂) v = hermitianForm σ u₁ v + hermitianForm σ u₂ v := by
   simp [hermitianForm_def, add_mul, Finset.sum_add_distrib]
+
 /-- Right additivity of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_add_right (u v₁ v₂ : Fin 3 → E) :
     hermitianForm σ u (v₁ + v₂) = hermitianForm σ u v₁ + hermitianForm σ u v₂ := by
   simp [hermitianForm_def, mul_add, Finset.sum_add_distrib]
+
 /-- Left homogeneity of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_smul_left (c : E) (u v : Fin 3 → E) :
     hermitianForm σ (c • u) v = c * hermitianForm σ u v := by
   simp [hermitianForm_def, Finset.mul_sum, mul_assoc]
+
 /-- Right $\sigma$-semilinearity of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_smul_right (c : E) (u v : Fin 3 → E) :
     hermitianForm σ u (c • v) = σ c * hermitianForm σ u v := by
   simp only [hermitianForm_def, Pi.smul_apply, smul_eq_mul, map_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 /-- Left negation of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_neg_left (u v : Fin 3 → E) :
     hermitianForm σ (-u) v = -hermitianForm σ u v := by
   simpa using hermitianForm_smul_left σ (-1) u v
+
 /-- Right negation of `Configuration.hermitianForm`. -/
 @[simp, grind =] lemma hermitianForm_neg_right (u v : Fin 3 → E) :
     hermitianForm σ u (-v) = -hermitianForm σ u v := by
   simpa using hermitianForm_smul_right σ (-1) u v
+
 /-- Left subtraction of `Configuration.hermitianForm`. -/
 lemma hermitianForm_sub_left (u₁ u₂ v : Fin 3 → E) :
     hermitianForm σ (u₁ - u₂) v = hermitianForm σ u₁ v - hermitianForm σ u₂ v := by
   rw [sub_eq_add_neg, hermitianForm_add_left, hermitianForm_neg_left, ← sub_eq_add_neg]
+
 /-- Right subtraction of `Configuration.hermitianForm`. -/
 lemma hermitianForm_sub_right (u v₁ v₂ : Fin 3 → E) :
     hermitianForm σ u (v₁ - v₂) = hermitianForm σ u v₁ - hermitianForm σ u v₂ := by
   rw [sub_eq_add_neg, hermitianForm_add_right, hermitianForm_neg_right, ← sub_eq_add_neg]
+
 /-- Conjugate symmetry of `Configuration.hermitianForm` for an involutive `σ`. -/
 lemma hermitianForm_symm {σ : E →+* E} (hσ : Function.Involutive σ) (u v : Fin 3 → E) :
     hermitianForm σ v u = σ (hermitianForm σ u v) := by
   simp only [hermitianForm_def, map_sum, map_mul, hσ _]
   exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+
 /-- Diagonal values `hermitianForm σ u u` lie in `σ.eqLocusField (RingHom.id E)`. -/
 lemma hermitianForm_self_mem_eqLocusField {σ : E →+* E} (hσ : Function.Involutive σ)
     (u : Fin 3 → E) : hermitianForm σ u u ∈ σ.eqLocusField (RingHom.id E) := by
@@ -608,11 +638,13 @@ variable {E : Type*} [Field E] [Finite E] (σ : E →+* E) [hσ : FiniteField.Is
     Dual.ofDual ((hermitianPolarity σ).pointEquiv (Projectivization.mk E u hu)) =
       Projectivization.mk E (σ ∘ u)
         (fun h ↦ hu (by ext i; exact σ.injective (by simpa using congr_fun h i))) := rfl
+
 /-- Action of `hermitianPolarity.lineEquiv` on a projective line `Projectivization.mk E v hv`. -/
 @[simp, grind =] lemma hermitianPolarity_lineEquiv_mk (v : Fin 3 → E) (hv : v ≠ 0) :
     Dual.ofDual ((hermitianPolarity σ).lineEquiv (Projectivization.mk E v hv)) =
       Projectivization.mk E (σ ∘ v)
         (fun h ↦ hv (by ext i; exact σ.injective (by simpa using congr_fun h i))) := rfl
+
 /-- `Configuration.hermitianPolarity` is an involutive polarity on `ℙ E (Fin 3 → E)`. -/
 theorem isPolarity_hermitianPolarity : IsPolarity (hermitianPolarity σ) := by
   intro p; induction p with | h v hv =>
@@ -811,9 +843,11 @@ omit [Finite E] hσ in
 private noncomputable def hermitianKer (v₀ : Fin 3 → E) : Submodule E (Fin 3 → E) :=
   LinearMap.ker (⟨⟨fun u ↦ hermitianForm σ u v₀, fun u₁ u₂ ↦ hermitianForm_add_left σ u₁ u₂ v₀⟩,
     fun c u ↦ by simp⟩ : (Fin 3 → E) →ₗ[E] E)
+
 omit [Finite E] hσ in
 private lemma mem_hermitianKer_iff {v₀ u : Fin 3 → E} :
     u ∈ hermitianKer σ v₀ ↔ hermitianForm σ u v₀ = 0 := LinearMap.mem_ker
+
 omit [Finite E] hσ in
 private lemma finrank_hermitianKer_eq_two (v₀ : Fin 3 → E) (hv₀ : hermitianForm σ v₀ v₀ ≠ 0) :
     Module.finrank E (hermitianKer σ v₀) = 2 := by
@@ -1329,6 +1363,7 @@ theorem exists_quadraticInvolution_of_isPrimePow {q : ℕ} (hq : IsPrimePow q) :
     rw [← FiniteField.IsQuadraticInvolution.natCard_eq_natCard_eqLocusField_sq (σ := σ), hE,
       pow_mul]
   exact Nat.pow_left_injective two_ne_zero hsq
+
 /-- For every prime power `q`, there exists a classical Hermitian unital realized as a finite
 O'Nan-free Steiner `2`-design `S(2, q + 1, q ^ 3 + 1)` with `q ^ 2 * (q ^ 2 - q + 1)` blocks. -/
 theorem exists_hermitianUnital_of_isPrimePow {q : ℕ} (hq : IsPrimePow q) :
@@ -1344,6 +1379,7 @@ theorem exists_hermitianUnital_of_isPrimePow {q : ℕ} (hq : IsPrimePow q) :
   · rw [← hcard]; exact natCard_hermitianUnitalPoint σ
   · rw [← hcard]; exact natCard_hermitianUnitalSecant σ
   · intro p; rw [← hcard]; exact lineCount_hermitianUnitalPoint σ p
+
 private lemma natCard_eqLocusField_galoisField_two_two :
     Nat.card ((iterateFrobenius (GaloisField 2 2) 2 1).eqLocusField
       (RingHom.id (GaloisField 2 2))) = 2 := by
@@ -1375,6 +1411,7 @@ theorem hermitianUnital_galoisField_two_two_witness :
   · have h3 : (3 : ℕ) = Nat.card (σ.eqLocusField (RingHom.id (GaloisField 2 2))) + 1 := by
       rw [hq]
     rw [h3]; exact instIsSteinerTwoDesignHermitianUnital σ
+
 private lemma partialLinear_finsetCardTwo_fin (n : ℕ) :
     @PartialLinear { s : Finset (Fin n) // s.card = 2 } (Fin n) ⟨fun l p ↦ l ∈ p.1⟩ := by
   let m : Membership { s : Finset (Fin n) // s.card = 2 } (Fin n) := ⟨fun l p ↦ l ∈ p.1⟩
@@ -1390,6 +1427,7 @@ private lemma partialLinear_finsetCardTwo_fin (n : ℕ) :
           (fun h ↦ (Finset.mem_singleton.mp h) ▸ hp₂))
         (by rw [Finset.card_pair hl, p.2])
     exact (hsub p₁ h₁₁ h₁₂).symm.trans (hsub p₂ h₂₁ h₂₂)
+
 /-- Concrete negative witness for O'Nan-freeness: the `6`-point, `4`-line complete quadrilateral
 configuration (points `{s : Finset (Fin 4) // s.card = 2}`, lines `Fin 4`, `p ∈ l ↔ l ∈ p.1`) is
 partial linear yet admits an explicit O'Nan configuration `Finset.univ : Finset (Fin 4)`. -/
@@ -1409,6 +1447,7 @@ theorem exists_partialLinear_isONanConfig_fin_four :
   have hc : ({l₁, l₂, l₃} : Finset (Fin 4)).card = 3 := by
     rw [Finset.card_insert_of_notMem (by simp [h₁₂, h₁₃]), Finset.card_pair h₂₃]
   have hle := Finset.card_le_card hsub; rw [hc, p.2] at hle; omega
+
 /-- Sharpness of `4 ≤ s` in `IsFan.existsUnique_center`: on the `3`-point, `3`-line triangle
 configuration (points `{s : Finset (Fin 3) // s.card = 2}`, lines `Fin 3`, `p ∈ l ↔ l ∈ p.1`),
 `Finset.univ : Finset (Fin 3)` is a partial linear `3`-fan whose center is not unique. -/

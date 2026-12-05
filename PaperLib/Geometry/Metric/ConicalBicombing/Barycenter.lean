@@ -851,9 +851,12 @@ private def baryExpAndArity : ℕ → ℕ × ℕ
     (eNext, 4 ^ ((k + 2) * eNext + (k + 2)))
 
 private def baryExp (k : ℕ) : ℕ := (baryExpAndArity k).1
+
 private def baryArity (k : ℕ) : ℕ := (baryExpAndArity k).2
+
 private lemma baryArity_eq (k : ℕ) : baryArity k = 4 ^ ((k + 1) * baryExp k + (k + 1)) := by
   cases k <;> rfl
+
 private lemma one_le_baryArity (k : ℕ) : 1 ≤ baryArity k := by
   rw [baryArity_eq]; exact Nat.one_le_pow _ _ (by omega)
 

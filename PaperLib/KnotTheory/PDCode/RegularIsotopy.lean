@@ -198,9 +198,11 @@ namespace RegularEquiv
 
 /-- Every unoriented PD-code is regularly isotopic to itself. -/
 @[refl] theorem refl (D : PDCode n) : RegularEquiv D D := Relation.EqvGen.refl _
+
 /-- Unoriented regular isotopy is symmetric. -/
 @[symm] theorem symm {D : PDCode n} {D' : PDCode m} (h : RegularEquiv D D') : RegularEquiv D' D :=
   Relation.EqvGen.symm _ _ h
+
 /-- Unoriented regular isotopy is transitive. -/
 @[trans] theorem trans {D : PDCode n} {D' : PDCode m} {D'' : PDCode k}
     (h : RegularEquiv D D') (h' : RegularEquiv D' D'') : RegularEquiv D D'' :=
@@ -278,9 +280,11 @@ namespace ReidemeisterEquiv
 
 /-- Every unoriented PD-code is Reidemeister equivalent to itself. -/
 @[refl] theorem refl (D : PDCode n) : ReidemeisterEquiv D D := Relation.EqvGen.refl _
+
 /-- Unoriented Reidemeister equivalence is symmetric. -/
 @[symm] theorem symm {D : PDCode n} {D' : PDCode m} (h : ReidemeisterEquiv D D') :
     ReidemeisterEquiv D' D := Relation.EqvGen.symm _ _ h
+
 /-- Unoriented Reidemeister equivalence is transitive. -/
 @[trans] theorem trans {D : PDCode n} {D' : PDCode m} {D'' : PDCode k}
     (h : ReidemeisterEquiv D D') (h' : ReidemeisterEquiv D' D'') : ReidemeisterEquiv D D'' :=
@@ -642,9 +646,11 @@ namespace RegularEquiv
 
 /-- Every oriented PD-code is regularly isotopic to itself. -/
 @[refl] theorem refl (D : OrientedPDCode n) : RegularEquiv D D := Relation.EqvGen.refl _
+
 /-- Oriented regular isotopy is symmetric. -/
 @[symm] theorem symm {D : OrientedPDCode n} {D' : OrientedPDCode m} (h : RegularEquiv D D') :
     RegularEquiv D' D := Relation.EqvGen.symm _ _ h
+
 /-- Oriented regular isotopy is transitive. -/
 @[trans] theorem trans {D : OrientedPDCode n} {D' : OrientedPDCode m} {D'' : OrientedPDCode k}
     (h : RegularEquiv D D') (h' : RegularEquiv D' D'') : RegularEquiv D D'' :=

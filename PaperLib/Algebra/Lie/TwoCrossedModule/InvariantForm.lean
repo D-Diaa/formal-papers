@@ -244,6 +244,7 @@ def abelianPairDotForm (R : Type*) [CommRing R] : LinearMap.BilinForm R (Abelian
 /-- Definitional evaluation of `abelianPairDotForm`. -/
 theorem abelianPairDotForm_def (R : Type*) [CommRing R] (u v : AbelianLie (R × R)) :
     abelianPairDotForm R u v = u.val.1 * v.val.1 + u.val.2 * v.val.2 := rfl
+
 @[simp, grind =] theorem abelianPairDotForm_apply (R : Type*) [CommRing R]
     (u v : AbelianLie (R × R)) :
     abelianPairDotForm R u v = u.val.1 * v.val.1 + u.val.2 * v.val.2 := rfl
@@ -279,6 +280,7 @@ theorem heisenbergDotForm_def (R : Type*) [CommRing R] (A B : TauCeti.heisenberg
       (A : Matrix (Fin 3) (Fin 3) R) 0 1 * (B : Matrix (Fin 3) (Fin 3) R) 0 1 +
         (A : Matrix (Fin 3) (Fin 3) R) 1 2 * (B : Matrix (Fin 3) (Fin 3) R) 1 2 +
         (A : Matrix (Fin 3) (Fin 3) R) 0 2 * (B : Matrix (Fin 3) (Fin 3) R) 0 2 := rfl
+
 @[simp, grind =] theorem heisenbergDotForm_apply (R : Type*) [CommRing R]
     (A B : TauCeti.heisenberg R) :
     heisenbergDotForm R A B =
@@ -311,8 +313,10 @@ def heisenbergInvariantForm (R : Type*) [CommRing R] :
 
 @[simp, grind =] theorem heisenbergInvariantForm_formG (R : Type*) [CommRing R] :
     (heisenbergInvariantForm R).formG = 0 := rfl
+
 @[simp, grind =] theorem heisenbergInvariantForm_formH (R : Type*) [CommRing R] :
     (heisenbergInvariantForm R).formH = abelianPairDotForm R := rfl
+
 @[simp, grind =] theorem heisenbergInvariantForm_formL (R : Type*) [CommRing R] :
     (heisenbergInvariantForm R).formL = heisenbergDotForm R := rfl
 
@@ -435,6 +439,7 @@ theorem sigma_def (hG : F.formG.Nondegenerate) (y y' : H) :
 @[simp, grind =] theorem formG_sigma_left (hG : F.formG.Nondegenerate) (y y' : H) (x : G) :
     F.formG (F.sigma hG y y') x = -F.formH y (T.actH x y') :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hG) _ x
+
 @[simp, grind =] theorem formG_sigma_right (hG : F.formG.Nondegenerate) (x : G) (y y' : H) :
     F.formG x (F.sigma hG y y') = -F.formH y (T.actH x y') := by
   rw [F.symmG.eq, F.formG_sigma_left]
@@ -486,6 +491,7 @@ theorem kappa_def (hG : F.formG.Nondegenerate) (z z' : L) :
 @[simp, grind =] theorem formG_kappa_left (hG : F.formG.Nondegenerate) (z z' : L) (x : G) :
     F.formG (F.kappa hG z z') x = -F.formL z (T.actL x z') :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hG) _ x
+
 @[simp, grind =] theorem formG_kappa_right (hG : F.formG.Nondegenerate) (x : G) (z z' : L) :
     F.formG x (F.kappa hG z z') = -F.formL z (T.actL x z') := by
   rw [F.symmG.eq, F.formG_kappa_left]
@@ -546,6 +552,7 @@ theorem eta₁_def (hH : F.formH.Nondegenerate) (z : L) (y : H) :
 @[simp, grind =] theorem formH_eta₁_left (hH : F.formH.Nondegenerate) (z : L) (y y' : H) :
     F.formH (F.eta₁ hH z y) y' = -F.formL (T.peifferLift y y') z :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hH) _ y'
+
 @[simp, grind =] theorem formH_eta₁_right (hH : F.formH.Nondegenerate) (y' : H) (z : L) (y : H) :
     F.formH y' (F.eta₁ hH z y) = -F.formL (T.peifferLift y y') z := by
   rw [F.symmH.eq, F.formH_eta₁_left]
@@ -583,6 +590,7 @@ theorem eta₂_def (hH : F.formH.Nondegenerate) (z : L) (y' : H) :
 @[simp, grind =] theorem formH_eta₂_left (hH : F.formH.Nondegenerate) (z : L) (y' y : H) :
     F.formH (F.eta₂ hH z y') y = -F.formL (T.peifferLift y y') z :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hH) _ y
+
 @[simp, grind =] theorem formH_eta₂_right (hH : F.formH.Nondegenerate) (y : H) (z : L) (y' : H) :
     F.formH y (F.eta₂ hH z y') = -F.formL (T.peifferLift y y') z := by
   rw [F.symmH.eq, F.formH_eta₂_left]
@@ -633,6 +641,7 @@ theorem alphaStar_def (hH : F.formH.Nondegenerate) (x : G) :
 @[simp, grind =] theorem formH_alphaStar_left (hH : F.formH.Nondegenerate) (x : G) (y : H) :
     F.formH (F.alphaStar hH x) y = F.formG (T.α y) x :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hH) _ y
+
 @[simp, grind =] theorem formH_alphaStar_right (hH : F.formH.Nondegenerate) (y : H) (x : G) :
     F.formH y (F.alphaStar hH x) = F.formG (T.α y) x := by
   rw [F.symmH.eq, F.formH_alphaStar_left]
@@ -671,6 +680,7 @@ theorem betaStar_def (hL : F.formL.Nondegenerate) (y : H) :
 @[simp, grind =] theorem formL_betaStar_left (hL : F.formL.Nondegenerate) (y : H) (z : L) :
     F.formL (F.betaStar hL y) z = F.formH (T.β z) y :=
   LinearMap.BilinForm.apply_toDual_symm_apply (hB := hL) _ z
+
 @[simp, grind =] theorem formL_betaStar_right (hL : F.formL.Nondegenerate) (z : L) (y : H) :
     F.formL z (F.betaStar hL y) = F.formH (T.β z) y := by
   rw [F.symmL.eq, F.formL_betaStar_left]
@@ -803,10 +813,12 @@ def ofAdjointBilinForm {R G : Type*} [CommRing R] [LieRing G] [LieAlgebra R G]
     [LieAlgebra R G] (T : TwoCrossedModule R G G G) (hactH : T.actH = LieDerivation.ad R G)
     (hactL : T.actL = LieDerivation.ad R G) (B : LinearMap.BilinForm R G) (hBs : B.IsSymm)
     (hBinv : B.lieInvariant G) : (ofAdjointBilinForm T hactH hactL B hBs hBinv).formG = B := rfl
+
 @[simp, grind =] theorem ofAdjointBilinForm_formH {R G : Type*} [CommRing R] [LieRing G]
     [LieAlgebra R G] (T : TwoCrossedModule R G G G) (hactH : T.actH = LieDerivation.ad R G)
     (hactL : T.actL = LieDerivation.ad R G) (B : LinearMap.BilinForm R G) (hBs : B.IsSymm)
     (hBinv : B.lieInvariant G) : (ofAdjointBilinForm T hactH hactL B hBs hBinv).formH = B := rfl
+
 @[simp, grind =] theorem ofAdjointBilinForm_formL {R G : Type*} [CommRing R] [LieRing G]
     [LieAlgebra R G] (T : TwoCrossedModule R G G G) (hactH : T.actH = LieDerivation.ad R G)
     (hactL : T.actL = LieDerivation.ad R G) (B : LinearMap.BilinForm R G) (hBs : B.IsSymm)
@@ -826,10 +838,12 @@ noncomputable def killingInvariantFormOfAdjoint {R G : Type*} [CommRing R]
     [LieRing G] [LieAlgebra R G] (T : TwoCrossedModule R G G G)
     (hactH : T.actH = LieDerivation.ad R G) (hactL : T.actL = LieDerivation.ad R G) :
     (killingInvariantFormOfAdjoint T hactH hactL).formG = killingForm R G := rfl
+
 @[simp, grind =] theorem killingInvariantFormOfAdjoint_formH {R G : Type*} [CommRing R]
     [LieRing G] [LieAlgebra R G] (T : TwoCrossedModule R G G G)
     (hactH : T.actH = LieDerivation.ad R G) (hactL : T.actL = LieDerivation.ad R G) :
     (killingInvariantFormOfAdjoint T hactH hactL).formH = killingForm R G := rfl
+
 @[simp, grind =] theorem killingInvariantFormOfAdjoint_formL {R G : Type*} [CommRing R]
     [LieRing G] [LieAlgebra R G] (T : TwoCrossedModule R G G G)
     (hactH : T.actH = LieDerivation.ad R G) (hactL : T.actL = LieDerivation.ad R G) :
@@ -862,8 +876,10 @@ noncomputable def selfIdKillingForm (R G : Type*) [CommRing R] [LieRing G] [LieA
 
 @[simp, grind =] theorem selfIdKillingForm_formG (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] : (selfIdKillingForm R G).formG = killingForm R G := rfl
+
 @[simp, grind =] theorem selfIdKillingForm_formH (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] : (selfIdKillingForm R G).formH = killingForm R G := rfl
+
 @[simp, grind =] theorem selfIdKillingForm_formL (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] : (selfIdKillingForm R G).formL = killingForm R G := rfl
 

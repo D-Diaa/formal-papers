@@ -54,25 +54,33 @@ variable {G : Type*} [Group G]
   inv_mem' {a} ha := by
     change w * a⁻¹ * w⁻¹ ∈ K
     rw [show w * a⁻¹ * w⁻¹ = (w * a * w⁻¹)⁻¹ by group]; exact K.inv_mem ha
+
 /-- Membership characterization for `conjSubgroup w K`. -/
 @[simp] theorem mem_conjSubgroup_iff {w : G} {K : Subgroup G} {g : G} :
     g ∈ conjSubgroup w K ↔ w * g * w⁻¹ ∈ K := Iff.rfl
+
 /-- Conjugation by `1` leaves every subgroup unchanged. -/
 @[simp] theorem conjSubgroup_one (K : Subgroup G) : conjSubgroup (1 : G) K = K := by ext g; simp
+
 /-- Bessel stabilizer intersection `R ∩ w⁻¹ R w` attached to `w : G`. -/
 @[expose] def besselStabilizer (R : Subgroup G) (w : G) : Subgroup G := R ⊓ conjSubgroup w R
+
 /-- Unipotent stabilizer intersection `N₀ ∩ w⁻¹ N₀ w` attached to `w : G`. -/
 @[expose] def unipotentIntersection (N₀ : Subgroup G) (w : G) : Subgroup G :=
   N₀ ⊓ conjSubgroup w N₀
+
 /-- Membership characterization for `besselStabilizer R w`. -/
 theorem mem_besselStabilizer_iff {R : Subgroup G} {w g : G} :
     g ∈ besselStabilizer R w ↔ g ∈ R ∧ w * g * w⁻¹ ∈ R := Iff.rfl
+
 /-- Membership characterization for `unipotentIntersection N₀ w`. -/
 theorem mem_unipotentIntersection_iff {N₀ : Subgroup G} {w g : G} :
     g ∈ unipotentIntersection N₀ w ↔ g ∈ N₀ ∧ w * g * w⁻¹ ∈ N₀ := Iff.rfl
+
 /-- At `w = 1`, `besselStabilizer R 1 = R`. -/
 @[simp] theorem besselStabilizer_one (R : Subgroup G) : besselStabilizer R (1 : G) = R := by
   simp [besselStabilizer]
+
 /-- Unipotent stabilizer intersection embeds in `besselStabilizer` of `besselSubgroupAmbient`. -/
 theorem unipotentIntersection_le_besselStabilizer {N H : Type*} [Group N] [Group H]
     (ι : H →* G) (φ : H →* MulAut N) (embN : N →* G)
@@ -82,17 +90,21 @@ theorem unipotentIntersection_le_besselStabilizer {N H : Type*} [Group N] [Group
   have hsub : embN.range ≤ _root_.GlobalBessel.besselSubgroupAmbient ι φ embN hconj := by
     rintro _ ⟨n, rfl⟩; exact _root_.GlobalBessel.mem_besselSubgroupAmbient_iff.mpr ⟨n, 1, by simp⟩
   exact fun _ hg ↦ ⟨hsub hg.1, hsub hg.2⟩
+
 /-- Right-coset space `K \ G`, modeled as `Quotient (QuotientGroup.rightRel K)`. -/
 abbrev RightCosetSpace (K : Subgroup G) : Type _ := Quotient (QuotientGroup.rightRel K)
+
 /-- Bruhat orbital quotient `(N₀ ∩ w⁻¹ N₀ w) \ G`. -/
 abbrev OrbitalQuotient (N₀ : Subgroup G) (w : G) : Type _ :=
   RightCosetSpace (unipotentIntersection N₀ w)
+
 /-- Canonical projection `R \ G → R \ G / R` from right cosets to double cosets. -/
 @[expose] def doubleCosetOfRightCoset (R : Subgroup G) :
     RightCosetSpace R → DoubleCoset.Quotient (R : Set G) R :=
   Quotient.lift (DoubleCoset.mk R R) fun a b hab ↦ by
     simpa [mul_assoc] using (DoubleCoset.mk_mem_mul (H := R) (K := R)
       ⟨b * a⁻¹, QuotientGroup.rightRel_apply.mp hab⟩ a).symm
+
 private lemma rightRel_besselStabilizer_iff (R : Subgroup G) (w : G) (r₁ r₂ : R) :
     QuotientGroup.rightRel ((besselStabilizer R w).subgroupOf R) r₁ r₂ ↔
       QuotientGroup.rightRel R (w * (r₁ : G)) (w * (r₂ : G)) := by
@@ -100,6 +112,7 @@ private lemma rightRel_besselStabilizer_iff (R : Subgroup G) (w : G) (r₁ r₂ 
   simp only [Subgroup.coe_mul, InvMemClass.coe_inv, mem_besselStabilizer_iff]
   rw [show w * (r₂ : G) * (w * (r₁ : G))⁻¹ = w * ((r₂ : G) * (r₁ : G)⁻¹) * w⁻¹ by group]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨R.mul_mem r₂.2 (R.inv_mem r₁.2), h⟩⟩
+
 /-- Canonical bijection `(R ∩ w⁻¹ R w) \ R ≃ {q ∈ R \ G | R q R = R w R}` sending `r ↦ R w r`. -/
 @[expose] noncomputable def besselCellQuotientEquiv (R : Subgroup G) (w : G) :
     RightCosetSpace ((besselStabilizer R w).subgroupOf R) ≃
@@ -118,6 +131,7 @@ private lemma rightRel_besselStabilizer_iff (R : Subgroup G) (w : G) (r₁ r₂ 
       exact (show g * (w * r₂⁻¹)⁻¹ = r₁⁻¹ by
         rw [show g * (w * r₂⁻¹)⁻¹ = r₁⁻¹ * (r₁ * g * r₂) * w⁻¹ by group, ← hw]; group).symm ▸
         R.inv_mem hr₁) hq⟩
+
 /-- Global double-coset bijection `(Σ c : R \ G / R, (R ∩ c.out⁻¹ R c.out) \ R) ≃ R \ G`. -/
 @[expose] noncomputable def bruhatCosetSigmaEquiv (R : Subgroup G) :
     (Σ c : DoubleCoset.Quotient (R : Set G) R,
@@ -133,11 +147,14 @@ private lemma rightRel_besselStabilizer_iff (R : Subgroup G) (w : G) (r₁ r₂ 
      fun q ↦ ⟨⟨doubleCosetOfRightCoset R q, (besselCellQuotientEquiv R
         (doubleCosetOfRightCoset R q).out).symm ⟨q, (DoubleCoset.out_eq' _).symm⟩⟩,
       congrArg Subtype.val (Equiv.apply_symm_apply _ _)⟩⟩
+
 /-- Character-relevance predicate: `ψ` is invariant under `w`-conjugation on `R ∩ w⁻¹ R w`. -/
 @[expose] def IsCharRelevant (R : Subgroup G) (ψ : R →* ℂˣ) (w : G) : Prop :=
   ∀ r : R, (hw : w * (r : G) * w⁻¹ ∈ R) → ψ ⟨w * (r : G) * w⁻¹, hw⟩ = ψ r
+
 private lemma psi_conj_eq (R : Subgroup G) (ψ : R →* ℂˣ) (a b : R) : ψ (a * b * a⁻¹) = ψ b := by
   rw [map_mul, map_mul, map_inv, mul_comm (ψ a) (ψ b), mul_assoc, mul_inv_cancel, mul_one]
+
 /-- Character relevance depends only on the double coset `R w R`. -/
 theorem isCharRelevant_of_mem_doubleCoset {R : Subgroup G} {ψ : R →* ℂˣ} {w g : G}
     (hg : g ∈ DoubleCoset.doubleCoset w (R : Set G) (R : Set G)) :
@@ -156,6 +173,7 @@ theorem isCharRelevant_of_mem_doubleCoset {R : Subgroup G} {ψ : R →* ℂˣ} {
     exact psi_conj_eq R ψ bR r
   exact ⟨himp hg, himp (DoubleCoset.doubleCoset_eq_of_mem hg ▸
     DoubleCoset.mem_doubleCoset_self _ _ w)⟩
+
 /-- **Character-Irrelevance Vanishing Theorem**: for character-irrelevant `w`, left-`(R, ψ)`-
 equivariant `f`, and left-invariant `μ`, the orbital integral over `R` vanishes. -/
 theorem besselCharIrrelevant_orbital_eq_zero {R : Subgroup G} [MeasurableSpace R] [MeasurableMul R]
@@ -202,36 +220,43 @@ variable (R₀ : Subgroup G) (isOpen : DoubleCoset.Quotient (R₀ : Set G) R₀ 
     BruhatStratum := by
   classical exact if c = DoubleCoset.mk R₀ R₀ 1 then .identity
     else if isOpen c then .openCell else .degenerate
+
 /-- The identity double coset `R₀ · 1 · R₀` lies in `BruhatStratum.identity`. -/
 @[simp] theorem bruhatStratumOf_identity :
     bruhatStratumOf R₀ isOpen (DoubleCoset.mk R₀ R₀ 1) = .identity := by
   classical simp [bruhatStratumOf]
+
 /-- Characterization of the identity stratum. -/
 theorem bruhatStratumOf_eq_identity_iff (c : DoubleCoset.Quotient (R₀ : Set G) R₀) :
     bruhatStratumOf R₀ isOpen c = .identity ↔ c = DoubleCoset.mk R₀ R₀ 1 := by
   classical unfold bruhatStratumOf
   by_cases h1 : c = DoubleCoset.mk R₀ R₀ 1 <;> by_cases h2 : isOpen c <;> simp [h1, h2]
+
 /-- Characterization of the open Bruhat stratum. -/
 theorem bruhatStratumOf_eq_openCell_iff (c : DoubleCoset.Quotient (R₀ : Set G) R₀) :
     bruhatStratumOf R₀ isOpen c = .openCell ↔ c ≠ DoubleCoset.mk R₀ R₀ 1 ∧ isOpen c := by
   classical unfold bruhatStratumOf
   by_cases h1 : c = DoubleCoset.mk R₀ R₀ 1 <;> by_cases h2 : isOpen c <;> simp [h1, h2]
+
 /-- Characterization of the degenerate Bruhat strata. -/
 theorem bruhatStratumOf_eq_degenerate_iff (c : DoubleCoset.Quotient (R₀ : Set G) R₀) :
     bruhatStratumOf R₀ isOpen c = .degenerate ↔ c ≠ DoubleCoset.mk R₀ R₀ 1 ∧ ¬ isOpen c := by
   classical unfold bruhatStratumOf
   by_cases h1 : c = DoubleCoset.mk R₀ R₀ 1 <;> by_cases h2 : isOpen c <;> simp [h1, h2]
+
 /-- Stabilizer-quotient orbital sum on `c ∈ R₀ \ G / R₀`. -/
 @[expose] noncomputable def bruhatCellOrbitalSum (Φ : RightCosetSpace R₀ → ℂ)
     (c : DoubleCoset.Quotient (R₀ : Set G) R₀) : ℂ :=
   ∑' δ : RightCosetSpace ((besselStabilizer R₀ c.out).subgroupOf R₀),
     Φ (bruhatCosetSigmaEquiv R₀ ⟨c, δ⟩)
+
 /-- Unfolding formula for `bruhatCellOrbitalSum` as a `tsum` over `(R₀ ∩ w⁻¹ R₀ w) \ R₀`. -/
 theorem bruhatCellOrbitalSum_eq_tsum (Φ : RightCosetSpace R₀ → ℂ)
     (c : DoubleCoset.Quotient (R₀ : Set G) R₀) :
     bruhatCellOrbitalSum R₀ Φ c =
       ∑' δ : RightCosetSpace ((besselStabilizer R₀ c.out).subgroupOf R₀),
         Φ (bruhatCosetSigmaEquiv R₀ ⟨c, δ⟩) := rfl
+
 /-- At `c = [1]`, `bruhatCellOrbitalSum` collapses to `Φ (R₀ · 1)`. -/
 theorem bruhatCellOrbitalSum_identity (Φ : RightCosetSpace R₀ → ℂ) :
     bruhatCellOrbitalSum R₀ Φ (DoubleCoset.mk R₀ R₀ 1) = Φ (Quotient.mk'' (1 : G)) := by
@@ -249,6 +274,7 @@ theorem bruhatCellOrbitalSum_identity (Φ : RightCosetSpace R₀ → ℂ) :
     (fun δ hne ↦ absurd (huniq δ) hne)]
   exact congrArg Φ (Quotient.sound (QuotientGroup.rightRel_apply.mpr
     (by simpa using R₀.inv_mem hout)))
+
 /-- **Bruhat Double-Coset Unfolding Theorem**: unfolds `∑' γ : R₀ \ G, Φ γ` into the identity
 cell, degenerate strata, and open Bruhat cells. -/
 theorem bruhat_doubleCoset_unfolding {Φ : RightCosetSpace R₀ → ℂ} (hΦ : Summable Φ) :
@@ -287,6 +313,7 @@ theorem bruhat_doubleCoset_unfolding {Φ : RightCosetSpace R₀ → ℂ} (hΦ : 
       ∑' c : DoubleCoset.Quotient (R₀ : Set G) R₀, bruhatCellOrbitalSum R₀ Φ c := by
     rw [← (bruhatCosetSigmaEquiv R₀).tsum_eq Φ]; exact hcomp.tsum_sigma
   rw [hstep1]; exact (eStrat.hasSum_iff.mp hsum).tsum_eq
+
 /-- **Bruhat Double-Coset Unfolding (Vanishing Degenerate Strata)**. -/
 theorem bruhat_doubleCoset_unfolding_of_degenerate_zero {Φ : RightCosetSpace R₀ → ℂ}
     (hΦ : Summable Φ)
@@ -305,20 +332,25 @@ variable {G : Type*} [Group G]
 /-- Subadditive symmetric height function `σ : G → ℝ` (modeling the Cartan log-norm). -/
 @[expose] def IsSubadditiveHeight (σ : G → ℝ) : Prop :=
   (∀ g, 0 ≤ σ g) ∧ σ 1 = 0 ∧ (∀ g, σ g⁻¹ = σ g) ∧ (∀ g h, σ (g * h) ≤ σ g + σ h)
+
 /-- Bruhat separation inequality `σ(w) ≤ σ(w * g) + σ(g)`. -/
 theorem IsSubadditiveHeight.bruhat_sep {σ : G → ℝ} (hσ : IsSubadditiveHeight σ) (w g : G) :
     σ w ≤ σ (w * g) + σ g := by
   simpa [mul_inv_cancel_right, hσ.2.2.1] using hσ.2.2.2 (w * g) g⁻¹
+
 /-- Two-sided shifted Bruhat separation `σ(w) ≤ σ(w * g * x) + σ(g * y) + σ(x) + σ(y)`. -/
 theorem IsSubadditiveHeight.twoSided_bruhat_sep {σ : G → ℝ} (hσ : IsSubadditiveHeight σ)
     (w g x y : G) : σ w ≤ σ (w * g * x) + σ (g * y) + σ x + σ y := by
   linarith [hσ.bruhat_sep w g, hσ.bruhat_sep (w * g) x, hσ.bruhat_sep g y]
+
 /-- Harish-Chandra spherical envelope profile `Ξ_{ρ, d}(t) = (1 + t)^d * exp (-ρ * t)`. -/
 @[expose] noncomputable def harishChandraXi (ρ : ℝ) (d : ℕ) (t : ℝ) : ℝ :=
   (1 + t) ^ d * Real.exp (-ρ * t)
+
 /-- Explicit Taylor-envelope constant `A(ε, d) = d! * exp ε / ε^d`. -/
 @[expose] noncomputable def harishChandraConst (ε : ℝ) (d : ℕ) : ℝ :=
   (d.factorial : ℝ) * Real.exp ε / ε ^ d
+
 /-- **Two-Sided Harish-Chandra `Ξ`-Envelope**:
 `exp (-ρ * t) ≤ Ξ_{ρ, d}(t) ≤ A(ε, d) * exp (-(ρ - ε) * t)` for `t ≥ 0`, `ε > 0`. -/
 theorem harishChandraXi_two_sided_bounds {ρ ε t : ℝ} (d : ℕ) (ht : 0 ≤ t) (hε : 0 < ε) :
@@ -339,6 +371,7 @@ theorem harishChandraXi_two_sided_bounds {ρ ε t : ℝ} (d : ℕ) (ht : 0 ≤ t
     h1.trans_eq (by ring)
   exact (mul_le_mul_of_nonneg_right h2 (Real.exp_pos (-ρ * t)).le).trans_eq
     (by rw [mul_assoc, ← Real.exp_add]; congr 2; ring)
+
 /-- Quotient height `σ_w(N_w g) = inf_{u ∈ N₀ ∩ w⁻¹ N₀ w} σ(u * g)` on `OrbitalQuotient N₀ w`. -/
 @[expose] noncomputable def quotientHeight (N₀ : Subgroup G) (w : G) (σ : G → ℝ) :
     OrbitalQuotient N₀ w → ℝ :=
@@ -351,18 +384,22 @@ theorem harishChandraXi_two_sided_bounds {ρ ε t : ℝ} (d : ℕ) (ht : 0 ≤ t
         hr ▸ by congr 1; group⟩,
         fun ⟨u, hu, hr⟩ ↦ ⟨u * (b * a⁻¹), (unipotentIntersection N₀ w).mul_mem hu hm,
           hr ▸ by congr 1; group⟩⟩
+
 /-- Coset evaluation formula for `quotientHeight`. -/
 theorem quotientHeight_mk (N₀ : Subgroup G) (w : G) (σ : G → ℝ) (g : G) :
     quotientHeight N₀ w σ (Quotient.mk'' g) =
       sInf {r : ℝ | ∃ u ∈ unipotentIntersection N₀ w, r = σ (u * g)} := rfl
+
 /-- Nonnegativity of `quotientHeight` for any subadditive height `σ`. -/
 theorem quotientHeight_nonneg {N₀ : Subgroup G} {w : G} {σ : G → ℝ}
     (hσ : IsSubadditiveHeight σ) (q : OrbitalQuotient N₀ w) : 0 ≤ quotientHeight N₀ w σ q :=
   Quotient.inductionOn' q fun _ ↦ Real.sInf_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ hσ.1 _
+
 /-- Representative upper bound `quotientHeight N₀ w σ (N_w g) ≤ σ g` for every `g : G`. -/
 theorem quotientHeight_le {N₀ : Subgroup G} {w : G} {σ : G → ℝ}
     (hσ : IsSubadditiveHeight σ) (g : G) : quotientHeight N₀ w σ (Quotient.mk'' g) ≤ σ g :=
   csInf_le ⟨0, fun _ ⟨_, _, hr⟩ ↦ hr ▸ hσ.1 _⟩ ⟨1, (unipotentIntersection N₀ w).one_mem, by simp⟩
+
 /-- For the trivial unipotent subgroup `⊥ ≤ G`, `quotientHeight ⊥ w σ (mk'' g) = σ g`. -/
 theorem quotientHeight_bot (w : G) (σ : G → ℝ) (g : G) :
     quotientHeight (⊥ : Subgroup G) w σ (Quotient.mk'' g) = σ g := by
@@ -379,22 +416,27 @@ variable {G : Type*} [Group G]
 /-- Left-`(N₀, ψ)`-equivariance `Φ(u * g) = ψ(u) * Φ(g)` for all `u ∈ N₀`, `g ∈ G`. -/
 @[expose] def IsUnipotentEquivariant (N₀ : Subgroup G) (ψ : N₀ →* ℂˣ) (Φ : G → ℂ) : Prop :=
   ∀ (u : N₀) (g : G), Φ ((u : G) * g) = (ψ u : ℂ) * Φ g
+
 /-- Unitarity of a character `ψ : N₀ →* ℂˣ`: `‖(ψ u : ℂ)‖ = 1` for all `u ∈ N₀`. -/
 @[expose] def IsUnitaryChar (N₀ : Subgroup G) (ψ : N₀ →* ℂˣ) : Prop :=
   ∀ u : N₀, ‖((ψ u : ℂˣ) : ℂ)‖ = 1
+
 /-- Unipotent `(N₀, ψ)`-eigenvector predicate for a unitary representation `π`. -/
 @[expose] def IsUnipotentEigenvec {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (N₀ : Subgroup G) (ψ : N₀ →* ℂˣ) (π : G →* (E →ₗᵢ[ℂ] E)) (v : E) : Prop :=
   ∀ u : N₀, π (u : G) v = ((ψ u : ℂˣ) : ℂ) • v
+
 private lemma unitaryChar_mul_star {N₀ : Subgroup G} {ψ : N₀ →* ℂˣ}
     (hψ : IsUnitaryChar N₀ ψ) (u : N₀) : ((ψ u : ℂˣ) : ℂ) * star ((ψ u : ℂˣ) : ℂ) = 1 := by
   have h1 := Complex.mul_conj ((ψ u : ℂˣ) : ℂ)
   rw [Complex.normSq_eq_norm_sq, hψ u] at h1; simpa using h1
+
 private lemma unitaryChar_inv_eq_star {N₀ : Subgroup G} {ψ : N₀ →* ℂˣ}
     (hψ : IsUnitaryChar N₀ ψ) (u : N₀) : ((ψ u⁻¹ : ℂˣ) : ℂ) = star ((ψ u : ℂˣ) : ℂ) := by
   apply mul_left_cancel₀ (Units.ne_zero (ψ u))
   rw [← Units.val_mul, ← map_mul, mul_inv_cancel, map_one, Units.val_one]
   exact (unitaryChar_mul_star hψ u).symm
+
 /-- Matrix coefficients `g ↦ ⟪v, π g u₀⟫_ℂ` at an `(N₀, ψ)`-eigenvector `v` are equivariant. -/
 theorem isUnipotentEquivariant_matrixCoeff {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] {N₀ : Subgroup G} {ψ : N₀ →* ℂˣ} (hψ : IsUnitaryChar N₀ ψ)
@@ -408,6 +450,7 @@ theorem isUnipotentEquivariant_matrixCoeff {E : Type*} [NormedAddCommGroup E]
     (by rw [hcomp, map_mul]; rfl : ⟪v, π ((n : G) * g) u₀⟫_ℂ =
       ⟪π (n : G) (π (n⁻¹ : N₀) v), π (n : G) (π g u₀)⟫_ℂ).trans ((π (n : G)).inner_map_map _ _)
   rw [h1, hv n⁻¹, unitaryChar_inv_eq_star hψ n, inner_smul_left]; simp
+
 /-- Two-sided shifted Bruhat orbital kernel `Φ₁(w * g * x) * star (Φ₂(g * y))`. -/
 @[expose] def bruhatOrbitalKernel (w x y : G) (Φ₁ Φ₂ : G → ℂ) (g : G) : ℂ :=
   Φ₁ (w * g * x) * star (Φ₂ (g * y))
@@ -430,6 +473,7 @@ theorem bruhatOrbitalKernel_left_invariant (x y : G) {u : G}
       = (((ψ uN : ℂˣ) : ℂ) * star ((ψ uN : ℂˣ) : ℂ)) * (Φ₁ (w * g * x) * star (Φ₂ (g * y))) := by
           ring
     _ = _ := by rw [unitaryChar_mul_star hψ uN, one_mul]
+
 /-- Canonically descended Bruhat orbital integrand on `(N₀ ∩ w⁻¹ N₀ w) \ G`. -/
 @[expose] def bruhatOrbitalIntegrand (x y : G) : OrbitalQuotient N₀ w → ℂ :=
   Quotient.lift (bruhatOrbitalKernel w x y Φ₁ Φ₂) fun a b hab ↦ by
@@ -437,14 +481,17 @@ theorem bruhatOrbitalKernel_left_invariant (x y : G) {u : G}
     conv_rhs => rw [hcalc]
     exact (bruhatOrbitalKernel_left_invariant hψ hrel hΦ₁ hΦ₂ x y
       (QuotientGroup.rightRel_apply.mp hab) a).symm
+
 /-- Coset evaluation formula for `bruhatOrbitalIntegrand`. -/
 @[simp] theorem bruhatOrbitalIntegrand_mk (x y g : G) :
     bruhatOrbitalIntegrand hψ hrel hΦ₁ hΦ₂ x y (Quotient.mk'' g) =
       bruhatOrbitalKernel w x y Φ₁ Φ₂ g := rfl
+
 /-- Non-identity Bruhat orbital integral over `(N₀ ∩ w⁻¹ N₀ w) \ G` against `μ_w`. -/
 @[expose] noncomputable def bruhatOrbitalIntegral [MeasurableSpace (OrbitalQuotient N₀ w)]
     (μ_w : Measure (OrbitalQuotient N₀ w)) (x y : G) : ℂ :=
   ∫ q : OrbitalQuotient N₀ w, bruhatOrbitalIntegrand hψ hrel hΦ₁ hΦ₂ x y q ∂μ_w
+
 /-- Unfolding formula for `bruhatOrbitalIntegral` as a Bochner integral. -/
 theorem bruhatOrbitalIntegral_eq_integral [MeasurableSpace (OrbitalQuotient N₀ w)]
     (μ_w : Measure (OrbitalQuotient N₀ w)) (x y : G) :
@@ -454,6 +501,7 @@ end OrbitalIntegrals
 /-- Harish-Chandra pointwise decay predicate `‖Φ g‖ ≤ C * Ξ_{ρ, d}(σ g)` with `C ≥ 0`, `ρ > 0`. -/
 @[expose] def HasHarishChandraDecay (σ : G → ℝ) (C ρ : ℝ) (d : ℕ) (Φ : G → ℂ) : Prop :=
   0 ≤ C ∧ 0 < ρ ∧ ∀ g : G, ‖Φ g‖ ≤ C * harishChandraXi ρ d (σ g)
+
 private lemma norm_bruhatOrbitalKernel_le_exp {σ : G → ℝ} (hσ : IsSubadditiveHeight σ)
     {C₁ C₂ ρ₁ ρ₂ ε₁ ε₂ : ℝ} {d₁ d₂ : ℕ} {Φ₁ Φ₂ : G → ℂ}
     (hHC₁ : HasHarishChandraDecay σ C₁ ρ₁ d₁ Φ₁) (hHC₂ : HasHarishChandraDecay σ C₂ ρ₂ d₂ Φ₂)
@@ -497,6 +545,7 @@ theorem bruhatOrbitalIntegrand_norm_bound (hσ : IsSubadditiveHeight σ)
     ((mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) (by
       have := hHC₁.1; have := hHC₂.1; unfold harishChandraConst; positivity)).trans_eq
       (by rw [Real.exp_add, Real.exp_add]; ring))
+
 /-- **Non-Identity Bruhat Orbital Decay Theorem**: integrability, two-sided Harish-Chandra decay
 bounds, and strict exponential suppression `exp (-α * σ w) < 1` over `(N₀ ∩ w⁻¹ N₀ w) \ G`. -/
 theorem nonIdentity_bruhat_orbital_decay (hσ : IsSubadditiveHeight σ) (hw_pos : 0 < σ w)
@@ -518,6 +567,7 @@ theorem nonIdentity_bruhat_orbital_decay (hσ : IsSubadditiveHeight σ) (hw_pos 
   refine ⟨hint, (norm_integral_le_integral_norm _).trans
     ((integral_mono hint.norm (hvol.const_mul K) hb).trans_eq (integral_const_mul K _)),
     Real.exp_lt_one_iff.mpr (by nlinarith)⟩
+
 /-- **Unitary Matrix-Coefficient Specialization of `nonIdentity_bruhat_orbital_decay`**. -/
 theorem nonIdentity_bruhat_orbital_decay_matrixCoeff
     {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
@@ -544,6 +594,7 @@ theorem nonIdentity_bruhat_orbital_decay_matrixCoeff
   nonIdentity_bruhat_orbital_decay hψ hrel (isUnipotentEquivariant_matrixCoeff hψ hv₁ u₁)
     (isUnipotentEquivariant_matrixCoeff hψ hv₂ u₂) hσ hw_pos ⟨by positivity, hρ₁, hmc₁⟩
     ⟨by positivity, hρ₂, hmc₂⟩ hε₁ hε₂ hα0 hα1 hα2 μ_w x y hmeas hvol
+
 /-- **Two-Sided Lower and Upper Exponential Envelope** on `(N₀ ∩ w⁻¹ N₀ w) \ G`, directly via
 `quotientHeight N₀ w σ` (valid for bounded or unbounded stabilizers) with `exp (-α * σ w) < 1`. -/
 theorem nonIdentity_bruhat_orbital_twoSided_envelope (hσ : IsSubadditiveHeight σ) (hw_pos : 0 < σ w)
@@ -610,6 +661,7 @@ section ConcreteUnitaryTwo
 /-- Corank-`1` unitary Bessel subgroup `R₀ = im(diagBesselUnitaryEmbed) ≤ U(2)`. -/
 @[expose] noncomputable def unitaryTwoBesselSubgroup :
     Subgroup (Matrix.unitaryGroup (Fin 2) ℂ) := _root_.GlobalBessel.diagBesselUnitaryEmbed.range
+
 /-- Degenerate non-identity diagonal element `diag(1, -1) ∈ U(2)`. -/
 @[expose] noncomputable def unitaryTwoDegenerateElem : Matrix.unitaryGroup (Fin 2) ℂ :=
   ⟨Matrix.diagonal ![(1 : ℂ), (-1 : ℂ)], by
@@ -617,13 +669,16 @@ section ConcreteUnitaryTwo
     have h : star ![(1 : ℂ), (-1 : ℂ)] * ![(1 : ℂ), (-1 : ℂ)] = 1 :=
       funext fun i ↦ by fin_cases i <;> simp
     exact ⟨h, mul_comm (star ![(1 : ℂ), (-1 : ℂ)]) _ ▸ h⟩⟩
+
 /-- Open-cell Bruhat Weyl involution `w₀ = [[0, 1], [1, 0]] ∈ U(2)`. -/
 @[expose] noncomputable def unitaryTwoWeylSwap : Matrix.unitaryGroup (Fin 2) ℂ :=
   ⟨Matrix.of fun i j : Fin 2 ↦ if i = j then (0 : ℂ) else 1, by
     rw [Matrix.mem_unitaryGroup_iff]
     ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]⟩
+
 private lemma re_mul_star_eq_normSq (z : ℂ) : (z * star z).re = Complex.normSq z := by
   rw [Complex.star_def, Complex.mul_conj]; simp
+
 /-- Exact characterization `g ∈ unitaryTwoBesselSubgroup ↔ g 1 1 = 1` in `U(2)`. -/
 theorem mem_unitaryTwoBesselSubgroup_iff (g : Matrix.unitaryGroup (Fin 2) ℂ) :
     g ∈ unitaryTwoBesselSubgroup ↔ (g : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = 1 := by
@@ -647,6 +702,7 @@ theorem mem_unitaryTwoBesselSubgroup_iff (g : Matrix.unitaryGroup (Fin 2) ℂ) :
   exact ⟨⟨(g : Matrix (Fin 2) (Fin 2) ℂ) 0 0, mem_sphere_zero_iff_norm.mpr h00⟩, by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [_root_.GlobalBessel.diagBesselUnitaryEmbed, h01, h10, h11]⟩
+
 /-- **Three-Stratum Bruhat Classification in `U(2)`** (`0`-binder): `1`, `diag(1, -1)`, and `w₀`
 occupy all three strata with stabilizers `R₀`, `R₀`, and `⊥`. -/
 theorem unitaryTwo_bruhat_tripartition :
@@ -709,6 +765,7 @@ section SplitUnitaryGroup
 /-- Anti-diagonal Hermitian form `J = [[0, 1], [1, 0]]` defining `U(1, 1)(ℂ)`. -/
 @[expose] def splitUnitaryForm : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = j then 0 else 1
+
 /-- Split indefinite unitary group `U(1, 1)(ℂ) = {g ∈ GL₂(ℂ) | gᴴ J g = J}`. -/
 @[expose] def splitUnitaryGroup : Subgroup (Matrix.GeneralLinearGroup (Fin 2) ℂ) where
   carrier := {g | g.1ᴴ * splitUnitaryForm * g.1 = splitUnitaryForm}
@@ -723,6 +780,7 @@ section SplitUnitaryGroup
         (a.1 * a.inv)ᴴ * splitUnitaryForm * (a.1 * a.inv) := by
       rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
     rw [ha] at h1; rw [h1, a.val_inv]; simp
+
 /-- Upper unipotent subgroup embedding `t ↦ [[1, i t], [0, 1]]` into `U(1, 1)(ℂ)`. -/
 @[expose] def splitUnitaryUnipHom : Multiplicative ℝ →* splitUnitaryGroup where
   toFun t :=
@@ -739,11 +797,14 @@ section SplitUnitaryGroup
   map_mul' s t := Subtype.ext (Units.ext (by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, add_mul, add_comm]))
+
 /-- Explicit matrix formula for `splitUnitaryUnipHom`. -/
 @[simp] theorem coe_splitUnitaryUnipHom (t : Multiplicative ℝ) :
     (splitUnitaryUnipHom t).1.1 = !![1, (t.toAdd : ℂ) * Complex.I; 0, 1] := rfl
+
 /-- Unipotent radical `N₀ = {[[1, i t], [0, 1]] : t ∈ ℝ} ≤ U(1, 1)(ℂ)`. -/
 @[expose] def splitUnitaryUnipSubgroup : Subgroup splitUnitaryGroup := splitUnitaryUnipHom.range
+
 /-- Bruhat Weyl involution `w₀ = [[0, 1], [1, 0]] ∈ U(1, 1)(ℂ)`. -/
 @[expose] def splitUnitaryWeylElem : splitUnitaryGroup :=
   ⟨{ val := splitUnitaryForm, inv := splitUnitaryForm
@@ -754,6 +815,7 @@ section SplitUnitaryGroup
     change splitUnitaryFormᴴ * splitUnitaryForm * splitUnitaryForm = splitUnitaryForm
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [splitUnitaryForm, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]⟩
+
 /-- Real split diagonal torus element `a_λ = diag(λ, λ⁻¹) ∈ U(1, 1)(ℂ)`. -/
 @[expose] noncomputable def splitUnitaryDiagElem (lam : ℝ) (hlam : lam ≠ 0) : splitUnitaryGroup :=
   ⟨{ val := Matrix.diagonal ![(lam : ℂ), ((lam⁻¹ : ℝ) : ℂ)]
@@ -766,6 +828,7 @@ section SplitUnitaryGroup
          Matrix.diagonal ![(lam : ℂ), ((lam⁻¹ : ℝ) : ℂ)] = splitUnitaryForm
        ext i j; fin_cases i <;> fin_cases j <;>
          simp [splitUnitaryForm, Matrix.mul_apply, Fin.sum_univ_two, hlam]⟩
+
 /-- Standard unitary additive character `n(t) ↦ exp (i * t)` on `splitUnitaryUnipSubgroup`. -/
 @[expose] noncomputable def splitUnitaryUnipChar : splitUnitaryUnipSubgroup →* ℂˣ where
   toFun u :=
@@ -779,9 +842,11 @@ section SplitUnitaryGroup
       Complex.exp (a.1.1.1 0 1) * Complex.exp (b.1.1.1 0 1)
     rw [← hsa, ← hsb, coe_splitUnitaryUnipHom, coe_splitUnitaryUnipHom]
     simp [Matrix.mul_apply, Fin.sum_univ_two, Complex.exp_add, add_comm])
+
 /-- Evaluation formula for `splitUnitaryUnipChar`. -/
 @[simp] theorem splitUnitaryUnipChar_apply (u : splitUnitaryUnipSubgroup) :
     ((splitUnitaryUnipChar u : ℂˣ) : ℂ) = Complex.exp (u.1.1.1 0 1) := rfl
+
 /-- **Open Bruhat Cell Trivial Unipotent Intersection in `U(1, 1)(ℂ)`** (`0`-binder). -/
 theorem splitUnitary_unipotentIntersection_weyl_eq_bot :
     unipotentIntersection splitUnitaryUnipSubgroup splitUnitaryWeylElem = ⊥ := by
@@ -797,6 +862,7 @@ theorem splitUnitary_unipotentIntersection_weyl_eq_bot :
     simpa using Complex.ofReal_eq_zero.mp
       ((mul_eq_zero.mp h10.symm).resolve_right Complex.I_ne_zero))
   rw [ht1, map_one]; exact Subgroup.one_mem ⊥
+
 /-- Diagonal torus elements `a_λ ∈ U(1, 1)(ℂ)` normalize `N₀` with `a_λ n(t) a_λ⁻¹ = n(λ² t)`. -/
 theorem splitUnitary_unipotentIntersection_diag_eq_self (lam : ℝ) (hlam : lam ≠ 0) :
     unipotentIntersection splitUnitaryUnipSubgroup (splitUnitaryDiagElem lam hlam) =
@@ -816,12 +882,14 @@ theorem splitUnitary_unipotentIntersection_diag_eq_self (lam : ℝ) (hlam : lam 
   refine ⟨?_, hconj⟩
   ext g; simp only [mem_unipotentIntersection_iff, and_iff_left_iff_imp]
   rintro ⟨t, rfl⟩; exact ⟨Multiplicative.ofAdd (lam ^ 2 * t.toAdd), (hconj t.toAdd).symm⟩
+
 private lemma exp_four_thirds_pi_I :
     Complex.exp (((2 ^ 2 * (Real.pi / 3) : ℝ) : ℂ) * Complex.I) =
       -Complex.exp (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) := by
   rw [show (((2 ^ 2 * (Real.pi / 3) : ℝ) : ℂ) * Complex.I) =
     (Real.pi : ℂ) * Complex.I + (((Real.pi / 3 : ℝ) : ℂ) * Complex.I) by push_cast; ring,
     Complex.exp_add, Complex.exp_pi_mul_I, neg_one_mul]
+
 /-- **Character-Relevance Dichotomy in `U(1, 1)(ℂ)`** (`0`-binder): `w₀` is relevant, while
 `a₂ = diag(2, 1/2)` is character-irrelevant. -/
 theorem splitUnitary_weyl_charRelevant_and_diag_charIrrelevant :
@@ -856,8 +924,10 @@ section DihedralGroundEval
   carrier := {g | g = DihedralGroup.r 0 ∨ g = DihedralGroup.sr 0}; one_mem' := Or.inl rfl
   mul_mem' {a b} ha hb := by rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> decide
   inv_mem' {a} ha := by rcases ha with rfl | rfl <;> decide
+
 private instance (g : DihedralGroup 4) : Decidable (g ∈ dihedralFourSubgroup) :=
   inferInstanceAs (Decidable (g = DihedralGroup.r 0 ∨ g = DihedralGroup.sr 0))
+
 /-- Explicit right-coset kernel on `R₀ \ D₄` taking values `1, 5, 3, 7` on `r 0, r 1, r 2, r 3`. -/
 @[expose] def dihedralFourKernel : RightCosetSpace dihedralFourSubgroup → ℂ :=
   Quotient.lift (fun g : DihedralGroup 4 ↦ match g with
@@ -867,6 +937,7 @@ private instance (g : DihedralGroup 4) : Decidable (g ∈ dihedralFourSubgroup) 
       have hmem := QuotientGroup.rightRel_apply.mp hab
       rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
         first | rfl | (exfalso; revert hmem; decide)
+
 /-- **Closed Numerical Bruhat Double-Coset Unfolding on `D₄`** (`0`-binder): evaluates
 `bruhat_doubleCoset_unfolding` identically to `1 + 3 + 12 = 16`. -/
 theorem dihedralFour_bruhat_unfolding_eval :
@@ -934,6 +1005,7 @@ theorem dihedralFour_bruhat_unfolding_eval :
   have hunfold := bruhat_doubleCoset_unfolding R₀ isOpen (Φ := dihedralFourKernel)
     ((eCoset.summable_iff).mp (hasSum_fintype _).summable)
   rw [htot, hid, hdeg_sum] at hunfold; exact ⟨htot, hid, hdeg_sum, by linear_combination -hunfold⟩
+
 /-- **Integrable Non-Zero Evaluation of `besselCharIrrelevant_orbital_eq_zero` on `D₄`**
 (`0`-binder): on `R_rot = ⟨r⟩ ≤ D₄` with `ψ(r^k) = i^k`, `s = sr 0` is character-irrelevant, the
 integrand is `L¹` with constant norm `1` (value `1` at `1`), and the orbital integral is `0`. -/
@@ -1003,16 +1075,20 @@ section IntShiftGroundEval
 /-- The trivial character on `⊥ ≤ G` is unitary. -/
 theorem isUnitaryChar_bot (G : Type*) [Group G] : IsUnitaryChar (⊥ : Subgroup G) 1 :=
   fun _ ↦ by simp
+
 /-- Every `w : G` is character-relevant for the trivial subgroup `⊥ ≤ G`. -/
 theorem isCharRelevant_bot (G : Type*) [Group G] (w : G) : IsCharRelevant (⊥ : Subgroup G) 1 w :=
   fun _ _ ↦ rfl
+
 /-- Every function `Φ : G → ℂ` is left-`(⊥, 1)`-equivariant. -/
 theorem isUnipotentEquivariant_bot (G : Type*) [Group G] (Φ : G → ℂ) :
     IsUnipotentEquivariant (⊥ : Subgroup G) 1 Φ := fun u _ ↦ by simp [Subgroup.mem_bot.mp u.2]
+
 private lemma summable_int_pow_natAbs {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Summable (fun k : ℤ ↦ r ^ k.natAbs) :=
   Summable.of_nat_of_neg (by simpa using summable_geometric_of_lt_one hr0 hr1)
     (by simpa using summable_geometric_of_lt_one hr0 hr1)
+
 /-- Unitary translation representation `π : Multiplicative ℤ →* (ℓ²(ℤ) →ₗᵢ[ℂ] ℓ²(ℤ))`. -/
 @[expose] noncomputable def intShiftUnitaryAction :
     Multiplicative ℤ →* (lp (fun _ : ℤ ↦ ℂ) 2 →ₗᵢ[ℂ] lp (fun _ : ℤ ↦ ℂ) 2) where
@@ -1029,6 +1105,7 @@ private lemma summable_int_pow_natAbs {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
   map_one' := LinearIsometry.ext fun _ ↦ lp.ext (funext fun _ ↦ by simp)
   map_mul' m₁ m₂ := LinearIsometry.ext fun f ↦ lp.ext (funext fun k ↦ by
     change f (k - (m₁.toAdd + m₂.toAdd)) = f ((k - m₁.toAdd) - m₂.toAdd); rw [sub_sub])
+
 /-- One-sided Hardy base vector `v(k) = 1_{k ≥ 0} * 2^(-k)` in `ℓ²(ℤ)`. -/
 @[expose] noncomputable def intShiftBaseVec : lp (fun _ : ℤ ↦ ℂ) 2 :=
   ⟨fun k ↦ if 0 ≤ k then (((2 : ℝ)⁻¹ ^ k.natAbs : ℝ) : ℂ) else 0, by
@@ -1043,16 +1120,20 @@ private lemma summable_int_pow_natAbs {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
         Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ)⁻¹ ^ n), ENNReal.toReal_ofNat,
         Real.rpow_two]; rw [← pow_mul, mul_comm, pow_mul]; norm_num]
     exact summable_geometric_of_lt_one (by positivity) (by norm_num)⟩
+
 /-- Canonical subadditive symmetric height `σ(m) = |m|` on `Multiplicative ℤ`. -/
 @[expose] def intShiftHeight (m : Multiplicative ℤ) : ℝ := (m.toAdd.natAbs : ℝ)
+
 private lemma isSubadditiveHeight_intShift : IsSubadditiveHeight intShiftHeight :=
   ⟨fun _ ↦ Nat.cast_nonneg _, by simp [intShiftHeight], fun _ ↦ by simp [intShiftHeight],
     fun _ _ ↦ by simp only [intShiftHeight, toAdd_mul]; exact_mod_cast Int.natAbs_add_le _ _⟩
+
 private noncomputable def orbitalQuotient_bot_equiv {G : Type*} [Group G] (w : G) :
     G ≃ OrbitalQuotient (⊥ : Subgroup G) w :=
   Equiv.ofBijective Quotient.mk'' ⟨fun _ _ h ↦ (mul_inv_eq_one.mp (Subgroup.mem_bot.mp
       (QuotientGroup.rightRel_apply.mp (Quotient.exact h)).1)).symm,
     fun q ↦ Quotient.inductionOn' q fun a ↦ ⟨a, rfl⟩⟩
+
 private lemma tsum_hardy_shift_nat (n : ℕ) :
     ∑' k : ℤ, (if 0 ≤ k then (2 : ℝ)⁻¹ ^ k.natAbs else 0) *
       (if 0 ≤ k - (n : ℤ) then (2 : ℝ)⁻¹ ^ (k - (n : ℤ)).natAbs else 0) =
@@ -1078,6 +1159,7 @@ private lemma tsum_hardy_shift_nat (n : ℕ) :
   have hneg : HasSum (fun j : ℕ ↦ f (-(j + 1 : ℤ))) 0 := hasSum_zero.congr_fun fun j ↦ by
     simp only [f, show ¬ (0 : ℤ) ≤ -(j + 1 : ℤ) by omega, ↓reduceIte, zero_mul]
   exact ((hnat.of_nat_of_neg_add_one hneg).tsum_eq).trans (add_zero _)
+
 /-- **Exact Closed Matrix-Coefficient Formula on `ℓ²(ℤ)`** (`0`-binder):
 `⟪v, π(m) v⟫_ℂ = (4/3) * 2^(-|m|)`. -/
 theorem intShift_matrixCoeff_eq :
@@ -1112,8 +1194,10 @@ theorem intShift_matrixCoeff_eq :
         rw [add_sub_cancel_right, mul_comm, show k + m.toAdd = k - (m.toAdd.natAbs : ℤ) by omega]
       exact (tsum_congr hsym).trans (tsum_hardy_shift_nat m.toAdd.natAbs)
   refine ⟨hall, ?_, ?_, ?_⟩ <;> (rw [hall]; norm_num)
+
 private lemma inv_two_pow_eq_exp (n : ℕ) : (2 : ℝ)⁻¹ ^ n = Real.exp (-Real.log 2 * (n : ℝ)) := by
   rw [neg_mul, Real.exp_neg, mul_comm, Real.exp_nat_mul, Real.exp_log (by norm_num), inv_pow]
+
 private lemma hasHC_intShift :
     HasHarishChandraDecay intShiftHeight (4 / 3) (Real.log 2) 0
       (fun g ↦ ⟪intShiftBaseVec, intShiftUnitaryAction g intShiftBaseVec⟫_ℂ) :=
@@ -1121,6 +1205,7 @@ private lemma hasHC_intShift :
     dsimp only; rw [intShift_matrixCoeff_eq.1 g, Complex.norm_real,
       Real.norm_of_nonneg (by positivity)]
     unfold harishChandraXi intShiftHeight; rw [pow_zero, one_mul, inv_two_pow_eq_exp]⟩
+
 private lemma integrable_count_exp_intShiftHeight (w : Multiplicative ℤ) {c : ℝ} (hc : 0 < c) :
     let _ : MeasurableSpace (OrbitalQuotient (⊥ : Subgroup (Multiplicative ℤ)) w) := ⊤
     Integrable (fun q ↦ Real.exp (-c *
@@ -1136,6 +1221,7 @@ private lemma integrable_count_exp_intShiftHeight (w : Multiplicative ℤ) {c : 
       congr 1; simp only [intShiftHeight]; ring]
   exact (Multiplicative.ofAdd.summable_iff).mp (summable_int_pow_natAbs (Real.exp_pos _).le
     (Real.exp_lt_one_iff.mpr (by linarith)))
+
 /-- **Closed Non-Identity Orbital Decay Evaluation on `ℓ²(ℤ)`** (`0`-binder): instantiates
 `nonIdentity_bruhat_orbital_decay` on `intShiftUnitaryAction` at `w = ofAdd 2`. -/
 theorem intShift_nonIdentity_orbital_decay_eval :
@@ -1161,6 +1247,7 @@ theorem intShift_nonIdentity_orbital_decay_eval :
     (by linarith) (by linarith) (by linarith) Measure.count 1 1
     (Measurable.of_discrete).aestronglyMeasurable
     (integrable_count_exp_intShiftHeight w (by linarith))
+
 /-- **Closed Two-Sided Envelope Evaluation on `ℓ²(ℤ)`** (`0`-binder): instantiates
 `nonIdentity_bruhat_orbital_twoSided_envelope` directly using `quotientHeight` at `w = ofAdd 2`. -/
 theorem intShift_nonIdentity_orbital_twoSided_envelope_eval :
@@ -1208,6 +1295,7 @@ theorem sharpness_bruhat_unfolding_omitting_degenerate :
           bruhatCellOrbitalSum R₀ dihedralFourKernel c.1 := by
   intro R₀ isOpen; obtain ⟨htot, hid, _, hopen⟩ := dihedralFour_bruhat_unfolding_eval
   rw [htot, hid, hopen]; norm_num
+
 /-- **Sharpness 2**: dropping `σ w > 0` at `w = 1` eliminates Bruhat suppression while the identity
 orbital mass stays strictly positive. -/
 theorem sharpness_orbital_decay_identity_no_suppression :
@@ -1220,6 +1308,7 @@ theorem sharpness_orbital_decay_identity_no_suppression :
   change 0 < (⟪intShiftBaseVec, intShiftUnitaryAction (Multiplicative.ofAdd 0) intShiftBaseVec⟫_ℂ *
     star ⟪intShiftBaseVec, intShiftUnitaryAction (Multiplicative.ofAdd 0) intShiftBaseVec⟫_ℂ).re
   rw [intShift_matrixCoeff_eq.2.1]; norm_num
+
 /-- **Sharpness 3**: dropping `ρ > 0` (the non-tempered trivial representation `Φ = 1`) destroys
 both orbital integrability on `⊥ \ Multiplicative ℤ` and every exponential decay bound. -/
 theorem sharpness_orbital_decay_nontempered_diverges :
@@ -1249,6 +1338,7 @@ theorem sharpness_orbital_decay_nontempered_diverges :
     linarith [(mul_lt_mul_of_pos_right (by linarith : C < Real.exp (δ * (N : ℝ)))
       (Real.exp_pos (-δ * (N : ℝ)))).trans_eq
       (by rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero])]
+
 /-- **Sharpness 4**: dropping quotient volume integrability (weighted measure `μ_grow({q}) = 4^σ`)
 causes orbital divergence even for strictly decaying `Φ(g) = 2^(-|g|)` (`ρ = log 2 > 0`). -/
 theorem sharpness_orbital_decay_excess_volume_diverges :
@@ -1288,13 +1378,16 @@ theorem sharpness_orbital_decay_excess_volume_diverges :
     mul_comm (Real.log 4), Real.exp_nat_mul, Real.exp_log (by norm_num),
     show k + 2 + k = 2 + 2 * k by omega, pow_add, pow_mul,
     show ((2 : ℝ)⁻¹) ^ 2 = (4 : ℝ)⁻¹ by norm_num, mul_assoc, ← mul_pow]; norm_num
+
 private noncomputable def splitUnipEquivInd (g₀ g : splitUnitaryGroup) : ℂ := by
   classical exact if hg : g * g₀⁻¹ ∈ splitUnitaryUnipSubgroup then
     (splitUnitaryUnipChar ⟨g * g₀⁻¹, hg⟩ : ℂ) else 0
+
 private lemma splitUnipEquivInd_of_mem {g₀ g : splitUnitaryGroup}
     (h : g * g₀⁻¹ ∈ splitUnitaryUnipSubgroup) :
     splitUnipEquivInd g₀ g = Complex.exp ((g * g₀⁻¹).1.1 0 1) := by
   classical unfold splitUnipEquivInd; simp only [h, ↓reduceDIte]; rfl
+
 private lemma isUnipotentEquivariant_splitUnipEquivInd (g₀ : splitUnitaryGroup) :
     IsUnipotentEquivariant splitUnitaryUnipSubgroup splitUnitaryUnipChar
       (splitUnipEquivInd g₀) := by
@@ -1309,6 +1402,7 @@ private lemma isUnipotentEquivariant_splitUnipEquivInd (g₀ : splitUnitaryGroup
       fun h ↦ hg ((show g * g₀⁻¹ = (u : splitUnitaryGroup)⁻¹ * ((u : splitUnitaryGroup) * g * g₀⁻¹)
         by group).symm ▸ splitUnitaryUnipSubgroup.mul_mem (splitUnitaryUnipSubgroup.inv_mem u.2) h),
       hg, ↓reduceDIte, mul_zero]
+
 /-- **Sharpness 5**: dropping `IsCharRelevant` breaks quotient descent to
 `(N₀ ∩ w⁻¹ N₀ w) \ U(1, 1)(ℂ)` at the character-irrelevant element `a₂ = diag(2, 1/2)`. -/
 theorem sharpness_charIrrelevant_fails_descent :

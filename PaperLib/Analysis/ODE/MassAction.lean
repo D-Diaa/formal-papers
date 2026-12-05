@@ -105,30 +105,37 @@ variable {σ κ ρ R S T : Type*} (M : MassActionNetwork σ κ ρ R)
 
 /-- The stoichiometric column vector `i ↦ Y_{i, u}` of complex `u`. -/
 def complexCol (u : κ) : σ → ℕ := fun i ↦ M.complexMatrix i u
+
 theorem complexCol_def (u : κ) : M.complexCol u = fun i ↦ M.complexMatrix i u := rfl
+
 @[simp, grind =] theorem complexCol_apply (u : κ) (i : σ) :
     M.complexCol u i = M.complexMatrix i u := rfl
 
 /-- Distinct complex indices carry distinct stoichiometric column vectors. -/
 def HasDistinctComplexes : Prop := Function.Injective M.complexCol
+
 theorem hasDistinctComplexes_def : M.HasDistinctComplexes ↔ Function.Injective M.complexCol :=
   Iff.rfl
+
 @[grind =] theorem hasDistinctComplexes_iff_forall :
     M.HasDistinctComplexes ↔ ∀ u v, (∀ i, M.complexMatrix i u = M.complexMatrix i v) → u = v :=
   ⟨fun h _ _ huv ↦ h (funext huv), fun h _ _ huv ↦ h _ _ (congrFun huv)⟩
 
 /-- No reaction has identical source and target complexes. -/
 def IsLoopless : Prop := ∀ j : ρ, M.sourceComplex j ≠ M.targetComplex j
+
 @[grind =] theorem isLoopless_def : M.IsLoopless ↔ ∀ j : ρ, M.sourceComplex j ≠ M.targetComplex j :=
   Iff.rfl
 
 /-- All reaction rate constants are nonnegative. -/
 def HasNonnegRates [LE R] [Zero R] : Prop := ∀ j : ρ, 0 ≤ M.rate j
+
 @[grind =] theorem hasNonnegRates_def [LE R] [Zero R] :
     M.HasNonnegRates ↔ ∀ j : ρ, 0 ≤ M.rate j := Iff.rfl
 
 /-- All reaction rate constants are strictly positive. -/
 def HasPosRates [LT R] [Zero R] : Prop := ∀ j : ρ, 0 < M.rate j
+
 @[grind =] theorem hasPosRates_def [LT R] [Zero R] :
     M.HasPosRates ↔ ∀ j : ρ, 0 < M.rate j := Iff.rfl
 
@@ -139,26 +146,38 @@ theorem HasPosRates.hasNonnegRates [Preorder R] [Zero R] {M : MassActionNetwork 
 /-- Replace the rate vector of `M` by `k : ρ → S`, preserving the complex matrix and reactions. -/
 def withRate (k : ρ → S) : MassActionNetwork σ κ ρ S :=
   ⟨M.complexMatrix, M.sourceComplex, M.targetComplex, k⟩
+
 theorem withRate_def (k : ρ → S) :
     M.withRate k = ⟨M.complexMatrix, M.sourceComplex, M.targetComplex, k⟩ := rfl
+
 @[simp, grind =] theorem withRate_complexMatrix (k : ρ → S) :
     (M.withRate k).complexMatrix = M.complexMatrix := rfl
+
 @[simp, grind =] theorem withRate_sourceComplex (k : ρ → S) :
     (M.withRate k).sourceComplex = M.sourceComplex := rfl
+
 @[simp, grind =] theorem withRate_targetComplex (k : ρ → S) :
     (M.withRate k).targetComplex = M.targetComplex := rfl
+
 @[simp, grind =] theorem withRate_rate (k : ρ → S) : (M.withRate k).rate = k := rfl
+
 @[simp, grind =] theorem withRate_withRate (k : ρ → S) (k' : ρ → T) :
     (M.withRate k).withRate k' = M.withRate k' := rfl
+
 @[simp, grind =] theorem withRate_self : M.withRate M.rate = M := rfl
+
 @[simp, grind =] theorem complexCol_withRate (k : ρ → S) (u : κ) :
     (M.withRate k).complexCol u = M.complexCol u := rfl
+
 @[simp, grind =] theorem hasDistinctComplexes_withRate_iff (k : ρ → S) :
     (M.withRate k).HasDistinctComplexes ↔ M.HasDistinctComplexes := Iff.rfl
+
 @[simp, grind =] theorem isLoopless_withRate_iff (k : ρ → S) :
     (M.withRate k).IsLoopless ↔ M.IsLoopless := Iff.rfl
+
 @[simp, grind =] theorem hasNonnegRates_withRate_iff [LE S] [Zero S] (k : ρ → S) :
     (M.withRate k).HasNonnegRates ↔ ∀ j, 0 ≤ k j := Iff.rfl
+
 @[simp, grind =] theorem hasPosRates_withRate_iff [LT S] [Zero S] (k : ρ → S) :
     (M.withRate k).HasPosRates ↔ ∀ j, 0 < k j := Iff.rfl
 end Basic
@@ -171,10 +190,13 @@ variable {σ κ ρ R S T : Type*} (M : MassActionNetwork σ κ ρ R)
 /-- The complex matrix `Y` cast into a semiring `S`. -/
 def complexMatrixRing (S : Type*) [Semiring S] : Matrix σ κ S :=
   M.complexMatrix.map (Nat.cast : ℕ → S)
+
 theorem complexMatrixRing_def (S : Type*) [Semiring S] :
     M.complexMatrixRing S = M.complexMatrix.map (Nat.cast : ℕ → S) := rfl
+
 @[simp, grind =] theorem complexMatrixRing_apply [Semiring S] (i : σ) (u : κ) :
     M.complexMatrixRing S i u = (M.complexMatrix i u : S) := rfl
+
 @[simp, grind =] theorem complexMatrixRing_withRate [Semiring S] (k : ρ → T) :
     (M.withRate k).complexMatrixRing S = M.complexMatrixRing S := rfl
 
@@ -183,8 +205,10 @@ variable [Fintype σ]
 
 /-- Mass-action monomial `x^{Y_u} = ∏ i, x i ^ Y_{i, u}` associated to complex `u`. -/
 def complexMonomial [CommMonoid S] (x : σ → S) (u : κ) : S := ∏ i : σ, x i ^ M.complexMatrix i u
+
 theorem complexMonomial_def [CommMonoid S] (x : σ → S) (u : κ) :
     M.complexMonomial x u = ∏ i : σ, x i ^ M.complexMatrix i u := rfl
+
 @[simp, grind =] theorem complexMonomial_withRate [CommMonoid S] (k : ρ → T) (x : σ → S) (u : κ) :
     (M.withRate k).complexMonomial x u = M.complexMonomial x u := rfl
 
@@ -206,11 +230,14 @@ theorem complexMonomial_pos [CommSemiring S] [PartialOrder S] [IsStrictOrderedRi
 /-- Multivariate polynomial monomial `∏ i, X i ^ Y_{i, u}` associated to complex `u`. -/
 noncomputable def complexMonomialPoly [CommSemiring S] (u : κ) : MvPolynomial σ S :=
   ∏ i : σ, MvPolynomial.X i ^ M.complexMatrix i u
+
 theorem complexMonomialPoly_def [CommSemiring S] (u : κ) :
     (M.complexMonomialPoly u : MvPolynomial σ S) =
       ∏ i : σ, MvPolynomial.X i ^ M.complexMatrix i u := rfl
+
 @[simp, grind =] theorem complexMonomialPoly_withRate [CommSemiring S] (k : ρ → T) (u : κ) :
     ((M.withRate k).complexMonomialPoly u : MvPolynomial σ S) = M.complexMonomialPoly u := rfl
+
 @[simp, grind =] theorem eval_complexMonomialPoly [CommSemiring S] (x : σ → S) (u : κ) :
     MvPolynomial.eval x (M.complexMonomialPoly u) = M.complexMonomial x u := by
   simp [complexMonomialPoly, complexMonomial, map_prod]
@@ -225,33 +252,43 @@ variable {σ κ ρ R S T : Type*} (M : MassActionNetwork σ κ ρ R)
 /-- Integer stoichiometric reaction vector `ν_j = Y_{·, tgt(j)} - Y_{·, src(j)}`. -/
 def stoichiometricVec (j : ρ) (i : σ) : ℤ :=
   (M.complexMatrix i (M.targetComplex j) : ℤ) - (M.complexMatrix i (M.sourceComplex j) : ℤ)
+
 theorem stoichiometricVec_def (j : ρ) : M.stoichiometricVec j = fun i ↦
     (M.complexMatrix i (M.targetComplex j) : ℤ) - (M.complexMatrix i (M.sourceComplex j) : ℤ) := rfl
+
 @[simp, grind =] theorem stoichiometricVec_apply (j : ρ) (i : σ) : M.stoichiometricVec j i =
     (M.complexMatrix i (M.targetComplex j) : ℤ) - (M.complexMatrix i (M.sourceComplex j) : ℤ) := rfl
+
 @[simp, grind =] theorem stoichiometricVec_withRate (k : ρ → S) (j : ρ) :
     (M.withRate k).stoichiometricVec j = M.stoichiometricVec j := rfl
 
 /-- Integer stoichiometric matrix `N ∈ ℤ^{σ × ρ}` with columns `stoichiometricVec j`. -/
 def stoichiometricMatrix : Matrix σ ρ ℤ := Matrix.of fun i j ↦ M.stoichiometricVec j i
+
 theorem stoichiometricMatrix_def :
     M.stoichiometricMatrix = Matrix.of fun i j ↦ M.stoichiometricVec j i := rfl
+
 @[simp, grind =] theorem stoichiometricMatrix_apply (i : σ) (j : ρ) : M.stoichiometricMatrix i j =
     (M.complexMatrix i (M.targetComplex j) : ℤ) - (M.complexMatrix i (M.sourceComplex j) : ℤ) := rfl
+
 @[simp, grind =] theorem stoichiometricMatrix_withRate (k : ρ → S) :
     (M.withRate k).stoichiometricMatrix = M.stoichiometricMatrix := rfl
 
 /-- Stoichiometric matrix `N_S ∈ S^{σ × ρ}` cast into an arbitrary ring `S`. -/
 def stoichiometricMatrixRing (S : Type*) [Ring S] : Matrix σ ρ S :=
   M.stoichiometricMatrix.map (Int.cast : ℤ → S)
+
 theorem stoichiometricMatrixRing_def (S : Type*) [Ring S] :
     M.stoichiometricMatrixRing S = M.stoichiometricMatrix.map (Int.cast : ℤ → S) := rfl
+
 @[simp, grind =] theorem stoichiometricMatrixRing_apply [Ring S] (i : σ) (j : ρ) :
     M.stoichiometricMatrixRing S i j =
       (M.complexMatrix i (M.targetComplex j) : S) -
         (M.complexMatrix i (M.sourceComplex j) : S) := by simp [stoichiometricMatrixRing]
+
 @[simp, grind =] theorem stoichiometricMatrixRing_int :
     M.stoichiometricMatrixRing ℤ = M.stoichiometricMatrix := by ext i j; simp
+
 @[simp, grind =] theorem stoichiometricMatrixRing_withRate [Ring S] (k : ρ → T) :
     (M.withRate k).stoichiometricMatrixRing S = M.stoichiometricMatrixRing S := rfl
 
@@ -263,8 +300,10 @@ theorem stoichiometricMatrixRing_eq_zero_of_target_eq_source [Ring S] {j : ρ}
 /-- The stoichiometric subspace `S ⊆ S^σ` spanned by the columns of `stoichiometricMatrixRing S`. -/
 def stoichiometricSubspace (S : Type*) [CommRing S] : Submodule S (σ → S) :=
   Submodule.span S (Set.range fun j i ↦ M.stoichiometricMatrixRing S i j)
+
 theorem stoichiometricSubspace_def (S : Type*) [CommRing S] : M.stoichiometricSubspace S =
     Submodule.span S (Set.range fun j i ↦ M.stoichiometricMatrixRing S i j) := rfl
+
 @[simp, grind =] theorem stoichiometricSubspace_withRate [CommRing S] (k : ρ → T) :
     (M.withRate k).stoichiometricSubspace S = M.stoichiometricSubspace S := rfl
 
@@ -293,9 +332,11 @@ variable [Fintype σ]
 /-- A linear conservation law (stoichiometric first integral): `c ⬝ᵥ ν_j = 0` for all `j : ρ`. -/
 def IsStoichiometricFirstIntegral [Ring S] (c : σ → S) : Prop :=
   ∀ j : ρ, ∑ i : σ, c i * M.stoichiometricMatrixRing S i j = 0
+
 @[grind =] theorem isStoichiometricFirstIntegral_def [Ring S] (c : σ → S) :
     M.IsStoichiometricFirstIntegral c ↔
       ∀ j : ρ, ∑ i : σ, c i * M.stoichiometricMatrixRing S i j = 0 := Iff.rfl
+
 @[simp, grind =] theorem isStoichiometricFirstIntegral_withRate_iff [Ring S] (k : ρ → T)
     (c : σ → S) :
     (M.withRate k).IsStoichiometricFirstIntegral c ↔ M.IsStoichiometricFirstIntegral c := Iff.rfl
@@ -359,14 +400,17 @@ variable [Fintype σ]
 /-- Reaction flux `k_j * x^{Y_{src(j)}}` of reaction `j` under mass-action kinetics. -/
 def massActionFlux [CommSemiring R] (x : σ → R) (j : ρ) : R :=
   M.rate j * M.complexMonomial x (M.sourceComplex j)
+
 theorem massActionFlux_def [CommSemiring R] (x : σ → R) (j : ρ) :
     M.massActionFlux x j = M.rate j * M.complexMonomial x (M.sourceComplex j) := rfl
 
 /-- Polynomial reaction flux `C (k_j) * X^{Y_{src(j)}}`. -/
 noncomputable def massActionFluxPoly [CommSemiring R] (j : ρ) : MvPolynomial σ R :=
   MvPolynomial.C (M.rate j) * M.complexMonomialPoly (M.sourceComplex j)
+
 theorem massActionFluxPoly_def [CommSemiring R] (j : ρ) : M.massActionFluxPoly j =
     MvPolynomial.C (M.rate j) * M.complexMonomialPoly (M.sourceComplex j) := rfl
+
 @[simp, grind =] theorem eval_massActionFluxPoly [CommSemiring R] (x : σ → R) (j : ρ) :
     MvPolynomial.eval x (M.massActionFluxPoly j) = M.massActionFlux x j := by
   simp [massActionFluxPoly, massActionFlux]
@@ -379,11 +423,14 @@ theorem massActionFlux_nonneg [CommSemiring R] [PartialOrder R] [IsOrderedRing R
 /-- Rate-independent unit drift `ν_j * x^{Y_{src(j)}}` of a single reaction `j`. -/
 def unitReactionDrift [CommRing S] (j : ρ) (x : σ → S) : σ → S :=
   fun i ↦ M.stoichiometricMatrixRing S i j * M.complexMonomial x (M.sourceComplex j)
+
 theorem unitReactionDrift_def [CommRing S] (j : ρ) (x : σ → S) : M.unitReactionDrift j x =
     fun i ↦ M.stoichiometricMatrixRing S i j * M.complexMonomial x (M.sourceComplex j) := rfl
+
 @[simp, grind =] theorem unitReactionDrift_apply [CommRing S] (j : ρ) (x : σ → S) (i : σ) :
     M.unitReactionDrift j x i =
       M.stoichiometricMatrixRing S i j * M.complexMonomial x (M.sourceComplex j) := rfl
+
 @[simp, grind =] theorem unitReactionDrift_withRate [CommRing S] (k : ρ → T) (j : ρ) (x : σ → S) :
     (M.withRate k).unitReactionDrift j x = M.unitReactionDrift j x := rfl
 
@@ -400,17 +447,21 @@ theorem unitReactionDrift_mem_stoichiometricSubspace [CommRing S] (j : ρ) (x : 
 noncomputable def unitReactionDriftPoly [CommRing S] (j : ρ) : σ → MvPolynomial σ S :=
   fun i ↦ MvPolynomial.C (M.stoichiometricMatrixRing S i j) *
     M.complexMonomialPoly (M.sourceComplex j)
+
 theorem unitReactionDriftPoly_def [CommRing S] (j : ρ) :
     (M.unitReactionDriftPoly j : σ → MvPolynomial σ S) = fun i ↦
       MvPolynomial.C (M.stoichiometricMatrixRing S i j) *
         M.complexMonomialPoly (M.sourceComplex j) := rfl
+
 @[simp, grind =] theorem unitReactionDriftPoly_apply [CommRing S] (j : ρ) (i : σ) :
     (M.unitReactionDriftPoly j i : MvPolynomial σ S) =
       MvPolynomial.C (M.stoichiometricMatrixRing S i j) *
         M.complexMonomialPoly (M.sourceComplex j) := rfl
+
 @[simp, grind =] theorem unitReactionDriftPoly_withRate [CommRing S] (k : ρ → T) (j : ρ) :
     ((M.withRate k).unitReactionDriftPoly j : σ → MvPolynomial σ S) =
       M.unitReactionDriftPoly j := rfl
+
 @[grind =] theorem eval_unitReactionDriftPoly [CommRing S] (j : ρ) (x : σ → S) (i : σ) :
     MvPolynomial.eval x (M.unitReactionDriftPoly j i) = M.unitReactionDrift j x i := by
   simp [unitReactionDriftPoly, unitReactionDrift]
@@ -421,10 +472,13 @@ variable [Fintype ρ]
 /-- Full mass-action drift vector field `F(x) = ∑ j, k_j x^{Y_{src(j)}} ν_j`. -/
 def massActionDrift [CommRing R] (x : σ → R) : σ → R :=
   fun i ↦ ∑ j : ρ, M.stoichiometricMatrixRing R i j * M.massActionFlux x j
+
 theorem massActionDrift_def [CommRing R] (x : σ → R) : M.massActionDrift x =
     fun i ↦ ∑ j : ρ, M.stoichiometricMatrixRing R i j * M.massActionFlux x j := rfl
+
 @[simp, grind =] theorem massActionDrift_apply [CommRing R] (x : σ → R) (i : σ) :
     M.massActionDrift x i = ∑ j : ρ, M.stoichiometricMatrixRing R i j * M.massActionFlux x j := rfl
+
 theorem massActionDrift_eq_mulVec [CommRing R] (x : σ → R) :
     M.massActionDrift x = M.stoichiometricMatrixRing R *ᵥ M.massActionFlux x := rfl
 
@@ -471,11 +525,14 @@ theorem massActionDrift_withRate_smul [CommRing S] (a : S) (k : ρ → S) (x : �
 /-- Multivariate polynomial vector field representing `M.massActionDrift`. -/
 noncomputable def massActionDriftPoly [CommRing R] : σ → MvPolynomial σ R :=
   fun i ↦ ∑ j : ρ, MvPolynomial.C (M.stoichiometricMatrixRing R i j) * M.massActionFluxPoly j
+
 theorem massActionDriftPoly_def [CommRing R] : M.massActionDriftPoly =
     fun i ↦ ∑ j : ρ, MvPolynomial.C (M.stoichiometricMatrixRing R i j) * M.massActionFluxPoly j :=
   rfl
+
 @[simp, grind =] theorem massActionDriftPoly_apply [CommRing R] (i : σ) : M.massActionDriftPoly i =
     ∑ j : ρ, MvPolynomial.C (M.stoichiometricMatrixRing R i j) * M.massActionFluxPoly j := rfl
+
 @[grind =] theorem eval_massActionDriftPoly_apply [CommRing R] (x : σ → R) (i : σ) :
     MvPolynomial.eval x (M.massActionDriftPoly i) = M.massActionDrift x i := by
   simp [massActionDriftPoly, massActionDrift, map_sum]
@@ -505,9 +562,11 @@ def kineticLaplacian [AddCommGroup R] : Matrix κ κ R :=
   Matrix.of fun u v ↦
     (∑ j : ρ, if M.sourceComplex j = v ∧ M.targetComplex j = u then M.rate j else 0) -
       if u = v then ∑ j : ρ, if M.sourceComplex j = v then M.rate j else 0 else 0
+
 theorem kineticLaplacian_def [AddCommGroup R] : M.kineticLaplacian = Matrix.of fun u v ↦
     (∑ j : ρ, if M.sourceComplex j = v ∧ M.targetComplex j = u then M.rate j else 0) -
       if u = v then ∑ j : ρ, if M.sourceComplex j = v then M.rate j else 0 else 0 := rfl
+
 @[simp, grind =] theorem kineticLaplacian_apply [AddCommGroup R] (u v : κ) :
     M.kineticLaplacian u v =
       (∑ j : ρ, if M.sourceComplex j = v ∧ M.targetComplex j = u then M.rate j else 0) -
@@ -654,16 +713,20 @@ theorem linkageGraph_connectedComponentMk_eq (j : ρ) :
 
 /-- Number `ℓ` of linkage classes (connected components of `M.linkageGraph`). -/
 noncomputable def linkageClassCount : ℕ := Nat.card M.linkageGraph.ConnectedComponent
+
 theorem linkageClassCount_def :
     M.linkageClassCount = Nat.card M.linkageGraph.ConnectedComponent := rfl
+
 @[simp, grind =] theorem linkageClassCount_withRate (k : ρ → S) :
     (M.withRate k).linkageClassCount = M.linkageClassCount := rfl
 
 /-- Dimension `s = dim_K S` of the stoichiometric subspace over a field `K`. -/
 noncomputable def stoichiometricRank (K : Type*) [Field K] : ℕ :=
   Module.finrank K (M.stoichiometricSubspace K)
+
 theorem stoichiometricRank_def (K : Type*) [Field K] :
     M.stoichiometricRank K = Module.finrank K (M.stoichiometricSubspace K) := rfl
+
 @[simp, grind =] theorem stoichiometricRank_withRate (k : ρ → S) (K : Type*) [Field K] :
     (M.withRate k).stoichiometricRank K = M.stoichiometricRank K := rfl
 
@@ -733,8 +796,10 @@ theorem stoichiometricRank_add_linkageClassCount_le_card [Fintype κ] (K : Type*
 `stoichiometricRank_add_linkageClassCount_le_card`, `s + ℓ ≤ |κ|` so no clamping occurs. -/
 noncomputable def feinbergDeficiency [Fintype κ] : ℕ :=
   Fintype.card κ - M.linkageClassCount - M.stoichiometricRank ℚ
+
 theorem feinbergDeficiency_def [Fintype κ] :
     M.feinbergDeficiency = Fintype.card κ - M.linkageClassCount - M.stoichiometricRank ℚ := rfl
+
 @[simp, grind =] theorem feinbergDeficiency_withRate [Fintype κ] (k : ρ → S) :
     (M.withRate k).feinbergDeficiency = M.feinbergDeficiency := rfl
 
@@ -1124,6 +1189,7 @@ theorem massActionDrift_decayNetwork {R : Type*} [CommRing R] (k : R) (x : Fin 2
 
 /-- Analytic trajectory `t ↦ (e^t, 1 - e^t)` for `decayNetwork (-1 : ℝ)` starting at `(1, 0)`. -/
 noncomputable def decayNegTrajectory (t : ℝ) : Fin 2 → ℝ := ![Real.exp t, 1 - Real.exp t]
+
 theorem decayNegTrajectory_def (t : ℝ) :
     decayNegTrajectory t = ![Real.exp t, 1 - Real.exp t] := rfl
 

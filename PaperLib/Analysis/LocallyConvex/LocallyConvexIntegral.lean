@@ -568,11 +568,14 @@ instance instSub : Sub (LocallyIntegrableSeminormSpace p T) where
     x.toQuotient y.toQuotient⟩
 
 @[simp] theorem ofFun_zero : ofFun p T 0 (isSeminormLocallyIntegrableOn_zero p T) = 0 := rfl
+
 @[simp] theorem ofFun_add {f g : ℝ → F} (hf : IsSeminormLocallyIntegrableOn p T f)
     (hg : IsSeminormLocallyIntegrableOn p T g) :
     ofFun p T f hf + ofFun p T g hg = ofFun p T (f + g) (hf.add hg) := rfl
+
 @[simp] theorem ofFun_neg {f : ℝ → F} (hf : IsSeminormLocallyIntegrableOn p T f) :
     -ofFun p T f hf = ofFun p T (-f) hf.neg := rfl
+
 @[simp] theorem ofFun_sub {f g : ℝ → F} (hf : IsSeminormLocallyIntegrableOn p T f)
     (hg : IsSeminormLocallyIntegrableOn p T g) :
     ofFun p T f hf - ofFun p T g hg = ofFun p T (f - g) (hf.sub hg) := rfl

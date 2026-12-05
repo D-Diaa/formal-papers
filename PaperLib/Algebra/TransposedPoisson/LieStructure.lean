@@ -184,28 +184,39 @@ variable {R L : Type*} [AddCommGroup L]
 
 /-- Zero element of `TransposedCarrier L`. -/
 instance TransposedCarrier.instZero : Zero (TransposedCarrier L) := ⟨⟨0⟩⟩
+
 /-- Default inhabitant of `TransposedCarrier L`. -/
 instance TransposedCarrier.instInhabited : Inhabited (TransposedCarrier L) := ⟨0⟩
+
 /-- Addition on `TransposedCarrier L`. -/
 instance TransposedCarrier.instAdd : Add (TransposedCarrier L) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `TransposedCarrier L`. -/
 instance TransposedCarrier.instNeg : Neg (TransposedCarrier L) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `TransposedCarrier L`. -/
 instance TransposedCarrier.instSub : Sub (TransposedCarrier L) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Natural scalar multiplication on `TransposedCarrier L`. -/
 instance TransposedCarrier.instSMulNat : SMul ℕ (TransposedCarrier L) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 /-- Integer scalar multiplication on `TransposedCarrier L`. -/
 instance TransposedCarrier.instSMulInt : SMul ℤ (TransposedCarrier L) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 @[simp, grind =] theorem TransposedCarrier.zero_val : (0 : TransposedCarrier L).val = 0 := rfl
+
 @[simp, grind =] theorem TransposedCarrier.add_val (x y : TransposedCarrier L) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem TransposedCarrier.neg_val (x : TransposedCarrier L) :
     (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem TransposedCarrier.sub_val (x y : TransposedCarrier L) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem TransposedCarrier.nsmul_val (n : ℕ) (x : TransposedCarrier L) :
     (n • x).val = n • x.val := rfl
+
 @[simp] theorem TransposedCarrier.zsmul_val (z : ℤ) (x : TransposedCarrier L) :
     (z • x).val = z • x.val := rfl
 

@@ -411,9 +411,11 @@ section DiscreteCharacteristicsAndConsistency
 /-- Exact backward characteristic departure foot `X (x_i, t_{n+1}; t_n)` on the uniform grid. -/
 def exactCharacteristicFoot (X : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) (i : ℤ) : ℝ :=
   X (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) (uniformTimeNode dt n)
+
 lemma exactCharacteristicFoot_def (X : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) (i : ℤ) :
     exactCharacteristicFoot X dx dt n i =
       X (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) (uniformTimeNode dt n) := rfl
+
 @[simp, grind =] lemma exactCharacteristicFoot_apply (X : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ)
     (i : ℤ) :
     exactCharacteristicFoot X dx dt n i =
@@ -423,9 +425,11 @@ lemma exactCharacteristicFoot_def (X : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ
 grid. -/
 def approxCharacteristicFoot (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) (i : ℤ) : ℝ :=
   XDelta (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) (uniformTimeNode dt n)
+
 lemma approxCharacteristicFoot_def (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) (i : ℤ) :
     approxCharacteristicFoot XDelta dx dt n i =
       XDelta (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) (uniformTimeNode dt n) := rfl
+
 @[simp, grind =] lemma approxCharacteristicFoot_apply (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ)
     (n : ℕ) (i : ℤ) :
     approxCharacteristicFoot XDelta dx dt n i =
@@ -433,8 +437,10 @@ lemma approxCharacteristicFoot_def (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt
 
 /-- Explicit Euler characteristic trajectory approximation `x + (s - t) * f(x, t)`. -/
 def eulerTrajectoryApprox (f : ℝ × ℝ → ℝ) (x t s : ℝ) : ℝ := x + (s - t) * f (x, t)
+
 lemma eulerTrajectoryApprox_def (f : ℝ × ℝ → ℝ) :
     eulerTrajectoryApprox f = fun x t s ↦ x + (s - t) * f (x, t) := rfl
+
 @[simp, grind =] lemma eulerTrajectoryApprox_apply (f : ℝ × ℝ → ℝ) (x t s : ℝ) :
     eulerTrajectoryApprox f x t s = x + (s - t) * f (x, t) := rfl
 
@@ -442,9 +448,11 @@ lemma eulerTrajectoryApprox_def (f : ℝ × ℝ → ℝ) :
 `x + (s - t) * f (x + ((s - t) / 2) * f (x, t), (t + s) / 2)`. -/
 def rk2TrajectoryApprox (f : ℝ × ℝ → ℝ) (x t s : ℝ) : ℝ :=
   x + (s - t) * f (x + ((s - t) / 2) * f (x, t), (t + s) / 2)
+
 lemma rk2TrajectoryApprox_def (f : ℝ × ℝ → ℝ) :
     rk2TrajectoryApprox f =
       fun x t s ↦ x + (s - t) * f (x + ((s - t) / 2) * f (x, t), (t + s) / 2) := rfl
+
 @[simp, grind =] lemma rk2TrajectoryApprox_apply (f : ℝ × ℝ → ℝ) (x t s : ℝ) :
     rk2TrajectoryApprox f x t s =
       x + (s - t) * f (x + ((s - t) / 2) * f (x, t), (t + s) / 2) := rfl
@@ -453,8 +461,10 @@ lemma rk2TrajectoryApprox_def (f : ℝ × ℝ → ℝ) :
 midpoint characteristic foot `X^{imp}(x, t; s)`. -/
 def implicitMidpointMap (f : ℝ × ℝ → ℝ) (x t s z : ℝ) : ℝ :=
   x + (s - t) * f ((x + z) / 2, (t + s) / 2)
+
 lemma implicitMidpointMap_def (f : ℝ × ℝ → ℝ) (x t s : ℝ) :
     implicitMidpointMap f x t s = fun z ↦ x + (s - t) * f ((x + z) / 2, (t + s) / 2) := rfl
+
 @[simp, grind =] lemma implicitMidpointMap_apply (f : ℝ × ℝ → ℝ) (x t s z : ℝ) :
     implicitMidpointMap f x t s z = x + (s - t) * f ((x + z) / 2, (t + s) / 2) := rfl
 
@@ -462,10 +472,12 @@ lemma implicitMidpointMap_def (f : ℝ × ℝ → ℝ) (x t s : ℝ) :
 def advectiveSLUpdate (I : (ℤ → ℝ) → (ℝ → ℝ)) (XDelta : ℝ → ℝ → ℝ → ℝ)
     (dx dt : ℝ) (n : ℕ) (V : ℤ → ℝ) (i : ℤ) : ℝ :=
   I V (approxCharacteristicFoot XDelta dx dt n i)
+
 lemma advectiveSLUpdate_def (I : (ℤ → ℝ) → (ℝ → ℝ)) (XDelta : ℝ → ℝ → ℝ → ℝ)
     (dx dt : ℝ) (n : ℕ) (V : ℤ → ℝ) :
     advectiveSLUpdate I XDelta dx dt n V =
       fun i ↦ I V (approxCharacteristicFoot XDelta dx dt n i) := rfl
+
 @[simp, grind =] lemma advectiveSLUpdate_apply (I : (ℤ → ℝ) → (ℝ → ℝ)) (XDelta : ℝ → ℝ → ℝ → ℝ)
     (dx dt : ℝ) (n : ℕ) (V : ℤ → ℝ) (i : ℤ) :
     advectiveSLUpdate I XDelta dx dt n V i = I V (approxCharacteristicFoot XDelta dx dt n i) := rfl
@@ -478,12 +490,14 @@ def advectiveSLConsistencyError (u : ℝ → ℝ → ℝ) (I : (ℤ → ℝ) →
   (u (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) -
     advectiveSLUpdate I XDelta dx dt n
       (sampleUniformGrid dx (fun x ↦ u x (uniformTimeNode dt n))) i) / dt
+
 lemma advectiveSLConsistencyError_def (u : ℝ → ℝ → ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ))
     (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) :
     advectiveSLConsistencyError u I XDelta dx dt n = fun i ↦
       (u (uniformGridNode dx i) (uniformTimeNode dt (n + 1)) -
         advectiveSLUpdate I XDelta dx dt n
           (sampleUniformGrid dx (fun x ↦ u x (uniformTimeNode dt n))) i) / dt := rfl
+
 @[simp, grind =] lemma advectiveSLConsistencyError_apply (u : ℝ → ℝ → ℝ) (I : (ℤ → ℝ) → (ℝ → ℝ))
     (XDelta : ℝ → ℝ → ℝ → ℝ) (dx dt : ℝ) (n : ℕ) (i : ℤ) :
     advectiveSLConsistencyError u I XDelta dx dt n i =
@@ -496,9 +510,11 @@ uniformly in `(x, t)` for `dt ∈ (0, dtMax]`. -/
 def IsConsistentTrajectoryApprox (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ) (C dtMax : ℝ) : Prop :=
   0 ≤ C ∧ 0 < dtMax ∧
     ∀ x t dt, dt ∈ Set.Ioc 0 dtMax → |XDelta x t (t - dt) - X x t (t - dt)| ≤ C * dt ^ r
+
 lemma isConsistentTrajectoryApprox_def (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ) (C dtMax : ℝ) :
     IsConsistentTrajectoryApprox X XDelta r C dtMax = (0 ≤ C ∧ 0 < dtMax ∧
       ∀ x t dt, dt ∈ Set.Ioc 0 dtMax → |XDelta x t (t - dt) - X x t (t - dt)| ≤ C * dt ^ r) := rfl
+
 @[simp, grind =] lemma isConsistentTrajectoryApprox_iff (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ)
     (C dtMax : ℝ) :
     IsConsistentTrajectoryApprox X XDelta r C dtMax ↔ 0 ≤ C ∧ 0 < dtMax ∧
@@ -511,15 +527,18 @@ lemma isConsistentTrajectoryApprox_def (X XDelta : ℝ → ℝ → ℝ → ℝ) 
 def IsOrderRCharacteristicFoot (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ) (C dtMax : ℝ) : Prop :=
   0 ≤ C ∧ 0 < dtMax ∧
     ∀ x t dt, dt ∈ Set.Ioc 0 dtMax → |XDelta x t (t - dt) - X x t (t - dt)| ≤ C * dt ^ (r + 1)
+
 lemma isOrderRCharacteristicFoot_def (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ) (C dtMax : ℝ) :
     IsOrderRCharacteristicFoot X XDelta r C dtMax = (0 ≤ C ∧ 0 < dtMax ∧
       ∀ x t dt, dt ∈ Set.Ioc 0 dtMax →
         |XDelta x t (t - dt) - X x t (t - dt)| ≤ C * dt ^ (r + 1)) := rfl
+
 @[simp, grind =] lemma isOrderRCharacteristicFoot_iff (X XDelta : ℝ → ℝ → ℝ → ℝ) (r : ℕ)
     (C dtMax : ℝ) :
     IsOrderRCharacteristicFoot X XDelta r C dtMax ↔ 0 ≤ C ∧ 0 < dtMax ∧
       ∀ x t dt, dt ∈ Set.Ioc 0 dtMax →
         |XDelta x t (t - dt) - X x t (t - dt)| ≤ C * dt ^ (r + 1) := Iff.rfl
+
 /-- Exact bridge between `IsOrderRCharacteristicFoot` of order `r` and
 `IsConsistentTrajectoryApprox` with exponent `r + 1`. -/
 theorem isOrderRCharacteristicFoot_iff_isConsistentTrajectoryApprox

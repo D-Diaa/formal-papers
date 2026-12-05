@@ -58,20 +58,24 @@ noncomputable def maskedL2Norm {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
 
 theorem weightedL2Norm_def {I : ℕ} (w f : Fin I → ℝ) :
     weightedL2Norm w f = Real.sqrt (∑ i, (f i) ^ 2 * w i) := rfl
+
 theorem maskedL2Norm_def {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ) (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f =
       Real.sqrt (∑ i, if mask i < thresh then (f i) ^ 2 * w i else 0) := rfl
+
 theorem maskedL2Norm_eq_sqrt_sum_filter {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f =
       Real.sqrt (∑ i ∈ Finset.univ.filter (fun i ↦ mask i < thresh), (f i) ^ 2 * w i) := by
   rw [maskedL2Norm_def, Finset.sum_filter]
+
 theorem maskedL2Norm_eq_weightedL2Norm_indicator {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f =
       weightedL2Norm w (fun i ↦ if mask i < thresh then f i else 0) := by
   rw [maskedL2Norm_def, weightedL2Norm_def]
   congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_; split_ifs <;> ring
+
 theorem maskedL2Norm_eq_weightedL2Norm_weights {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f =
@@ -101,20 +105,25 @@ section WeightedL2NormProperties
 
 theorem weightedL2Norm_nonneg {I : ℕ} (w f : Fin I → ℝ) : 0 ≤ weightedL2Norm w f :=
   Real.sqrt_nonneg _
+
 theorem weightedL2Norm_sq {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i, 0 ≤ w i) (f : Fin I → ℝ) :
     weightedL2Norm w f ^ 2 = ∑ i, (f i) ^ 2 * w i :=
   Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ mul_nonneg (sq_nonneg _) (hw i))
+
 @[simp, grind =]
 theorem weightedL2Norm_zero {I : ℕ} (w : Fin I → ℝ) :
     weightedL2Norm w (0 : Fin I → ℝ) = 0 := by simp [weightedL2Norm_def]
+
 @[simp, grind =]
 theorem weightedL2Norm_neg {I : ℕ} (w f : Fin I → ℝ) :
     weightedL2Norm w (-f) = weightedL2Norm w f := by
   rw [weightedL2Norm_def, weightedL2Norm_def]
   congr 1; exact Finset.sum_congr rfl fun i _ ↦ by simp
+
 theorem weightedL2Norm_sub_comm {I : ℕ} (w f g : Fin I → ℝ) :
     weightedL2Norm w (f - g) = weightedL2Norm w (g - f) := by
   rw [← weightedL2Norm_neg w (f - g), neg_sub]
+
 @[simp, grind =]
 theorem weightedL2Norm_smul {I : ℕ} (c : ℝ) (w f : Fin I → ℝ) :
     weightedL2Norm w (c • f) = |c| * weightedL2Norm w f := by
@@ -123,6 +132,7 @@ theorem weightedL2Norm_smul {I : ℕ} (c : ℝ) (w f : Fin I → ℝ) :
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [Pi.smul_apply, smul_eq_mul]; ring
   rw [hsum, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+
 theorem weightedL2Norm_const_mul {I : ℕ} (c : ℝ) (w f : Fin I → ℝ) :
     weightedL2Norm w (fun i ↦ c * f i) = |c| * weightedL2Norm w f :=
   weightedL2Norm_smul c w f
@@ -180,6 +190,7 @@ section MaskedL2NormProperties
 
 theorem maskedL2Norm_nonneg {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ) (f : Fin I → ℝ) :
     0 ≤ maskedL2Norm w mask thresh f := Real.sqrt_nonneg _
+
 theorem maskedL2Norm_sq {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i, 0 ≤ w i)
     (mask : Fin I → ℝ) (thresh : ℝ) (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f ^ 2 =
@@ -187,23 +198,28 @@ theorem maskedL2Norm_sq {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i, 0 ≤ w i)
   rw [maskedL2Norm_def]
   refine Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ ?_)
   split_ifs; exacts [mul_nonneg (sq_nonneg _) (hw i), le_rfl]
+
 @[simp, grind =]
 theorem maskedL2Norm_zero {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ) :
     maskedL2Norm w mask thresh (0 : Fin I → ℝ) = 0 := by simp [maskedL2Norm_def]
+
 @[simp, grind =]
 theorem maskedL2Norm_neg {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ) (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh (-f) = maskedL2Norm w mask thresh f := by
   rw [maskedL2Norm_eq_weightedL2Norm_weights, weightedL2Norm_neg,
     ← maskedL2Norm_eq_weightedL2Norm_weights]
+
 theorem maskedL2Norm_sub_comm {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ) (f g : Fin I → ℝ) :
     maskedL2Norm w mask thresh (f - g) = maskedL2Norm w mask thresh (g - f) := by
   rw [← maskedL2Norm_neg w mask thresh (f - g), neg_sub]
+
 @[simp, grind =]
 theorem maskedL2Norm_smul {I : ℕ} (c : ℝ) (w mask : Fin I → ℝ) (thresh : ℝ)
     (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh (c • f) = |c| * maskedL2Norm w mask thresh f := by
   rw [maskedL2Norm_eq_weightedL2Norm_weights, weightedL2Norm_smul,
     ← maskedL2Norm_eq_weightedL2Norm_weights]
+
 theorem maskedL2Norm_const_mul {I : ℕ} (c : ℝ) (w mask : Fin I → ℝ) (thresh : ℝ)
     (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh (fun i ↦ c * f i) = |c| * maskedL2Norm w mask thresh f :=
@@ -279,6 +295,7 @@ theorem maskedL2Norm_eq_weightedL2Norm_of_lt {I : ℕ} (w mask : Fin I → ℝ) 
     maskedL2Norm w mask thresh f = weightedL2Norm w f := by
   rw [maskedL2Norm_def, weightedL2Norm_def]
   congr 1; exact Finset.sum_congr rfl fun i _ ↦ by simp [hmask i]
+
 theorem maskedL2Norm_eq_zero_of_le {I : ℕ} (w mask : Fin I → ℝ) {thresh : ℝ}
     (hmask : ∀ i, thresh ≤ mask i) (f : Fin I → ℝ) :
     maskedL2Norm w mask thresh f = 0 := by
@@ -327,17 +344,21 @@ noncomputable def relativeMaskedL2Error {I : ℕ} (w mask : Fin I → ℝ) (thre
 theorem relativeWeightedL2Error_def {I : ℕ} (w u uHat : Fin I → ℝ) :
     relativeWeightedL2Error w u uHat =
       weightedL2Norm w (uHat - u) / weightedL2Norm w u := rfl
+
 theorem relativeMaskedL2Error_def {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (u uHat : Fin I → ℝ) :
     relativeMaskedL2Error w mask thresh u uHat =
       maskedL2Norm w mask thresh (uHat - u) / maskedL2Norm w mask thresh u := rfl
+
 theorem relativeWeightedL2Error_nonneg {I : ℕ} (w u uHat : Fin I → ℝ) :
     0 ≤ relativeWeightedL2Error w u uHat :=
   div_nonneg (weightedL2Norm_nonneg _ _) (weightedL2Norm_nonneg _ _)
+
 @[simp, grind =]
 theorem relativeWeightedL2Error_self {I : ℕ} (w u : Fin I → ℝ) :
     relativeWeightedL2Error w u u = 0 := by
   rw [relativeWeightedL2Error_def, sub_self, weightedL2Norm_zero, zero_div]
+
 @[simp, grind =]
 theorem relativeWeightedL2Error_zero_left {I : ℕ} (w uHat : Fin I → ℝ) :
     relativeWeightedL2Error w (0 : Fin I → ℝ) uHat = 0 := by
@@ -350,16 +371,19 @@ theorem relativeWeightedL2Error_eq_zero_iff {I : ℕ} {w : Fin I → ℝ} (hw : 
   have hpos := (weightedL2Norm_pos_iff hw u).mpr hu
   rw [relativeWeightedL2Error_def, div_eq_zero_iff, or_iff_left hpos.ne',
     weightedL2Norm_eq_zero_iff hw, sub_eq_zero]
+
 theorem relativeWeightedL2Error_pos_iff {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i, 0 < w i)
     {u uHat : Fin I → ℝ} (hu : u ≠ 0) :
     0 < relativeWeightedL2Error w u uHat ↔ uHat ≠ u := by
   have hpos := (weightedL2Norm_pos_iff hw u).mpr hu
   rw [relativeWeightedL2Error_def, div_pos_iff_of_pos_right hpos,
     weightedL2Norm_pos_iff hw, sub_ne_zero]
+
 theorem relativeWeightedL2Error_smul {I : ℕ} {c : ℝ} (hc : c ≠ 0) (w u uHat : Fin I → ℝ) :
     relativeWeightedL2Error w (c • u) (c • uHat) = relativeWeightedL2Error w u uHat := by
   rw [relativeWeightedL2Error_def, ← smul_sub, weightedL2Norm_smul, weightedL2Norm_smul,
     mul_div_mul_left _ _ (abs_ne_zero.mpr hc), ← relativeWeightedL2Error_def]
+
 theorem relativeWeightedL2Error_const_mul {I : ℕ} {c : ℝ} (hc : c ≠ 0)
     (w u uHat : Fin I → ℝ) :
     relativeWeightedL2Error w (fun i ↦ c * u i) (fun i ↦ c * uHat i) =
@@ -405,10 +429,12 @@ theorem relativeMaskedL2Error_nonneg {I : ℕ} (w mask : Fin I → ℝ) (thresh 
     (u uHat : Fin I → ℝ) :
     0 ≤ relativeMaskedL2Error w mask thresh u uHat :=
   div_nonneg (maskedL2Norm_nonneg _ _ _ _) (maskedL2Norm_nonneg _ _ _ _)
+
 @[simp, grind =]
 theorem relativeMaskedL2Error_self {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (u : Fin I → ℝ) : relativeMaskedL2Error w mask thresh u u = 0 := by
   rw [relativeMaskedL2Error_def, sub_self, maskedL2Norm_zero, zero_div]
+
 @[simp, grind =]
 theorem relativeMaskedL2Error_zero_left {I : ℕ} (w mask : Fin I → ℝ) (thresh : ℝ)
     (uHat : Fin I → ℝ) :
@@ -426,6 +452,7 @@ theorem relativeMaskedL2Error_eq_zero_iff {I : ℕ} {w : Fin I → ℝ} (hw : �
   rw [relativeMaskedL2Error_def, div_eq_zero_iff, or_iff_left hpos.ne',
     maskedL2Norm_eq_zero_iff hw]
   simp [sub_eq_zero]
+
 theorem relativeMaskedL2Error_pos_iff {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i, 0 < w i)
     {mask : Fin I → ℝ} {thresh : ℝ} {u uHat : Fin I → ℝ}
     (hu : ∃ i, mask i < thresh ∧ u i ≠ 0) :
@@ -434,12 +461,14 @@ theorem relativeMaskedL2Error_pos_iff {I : ℕ} {w : Fin I → ℝ} (hw : ∀ i,
   have hpos := (maskedL2Norm_pos_iff hw mask thresh u).mpr hu
   rw [relativeMaskedL2Error_def, div_pos_iff_of_pos_right hpos, maskedL2Norm_pos_iff hw]
   simp [sub_ne_zero]
+
 theorem relativeMaskedL2Error_smul {I : ℕ} {c : ℝ} (hc : c ≠ 0) (w mask : Fin I → ℝ)
     (thresh : ℝ) (u uHat : Fin I → ℝ) :
     relativeMaskedL2Error w mask thresh (c • u) (c • uHat) =
       relativeMaskedL2Error w mask thresh u uHat := by
   rw [relativeMaskedL2Error_def, ← smul_sub, maskedL2Norm_smul, maskedL2Norm_smul,
     mul_div_mul_left _ _ (abs_ne_zero.mpr hc), ← relativeMaskedL2Error_def]
+
 theorem relativeMaskedL2Error_const_mul {I : ℕ} {c : ℝ} (hc : c ≠ 0)
     (w mask : Fin I → ℝ) (thresh : ℝ) (u uHat : Fin I → ℝ) :
     relativeMaskedL2Error w mask thresh (fun i ↦ c * u i) (fun i ↦ c * uHat i) =
@@ -471,8 +500,11 @@ end RelativeErrors
 section Witness
 
 private def witnessWeights : Fin 3 → ℝ := ![1, 2, 1]
+
 private noncomputable def witnessMask : Fin 3 → ℝ := ![1 / 4, 1 / 2, 2]
+
 private def witnessRef : Fin 3 → ℝ := ![2, 1, 2]
+
 private def witnessApprox : Fin 3 → ℝ := ![1, 1, 1]
 
 private lemma witnessWeights_pos (i : Fin 3) : 0 < witnessWeights i := by

@@ -382,6 +382,7 @@ variable {Y β}
 
 @[simp] theorem ofVal_val (x : BetaPowerSpace Y β) :
     (ofVal x.val : BetaPowerSpace Y β) = x := by rfl
+
 @[simp] theorem val_ofVal (y : Y) : (ofVal y : BetaPowerSpace Y β).val = y := by rfl
 
 /-- `BetaPowerSpace.val` is injective. -/
@@ -414,12 +415,16 @@ instance instDecidableEq [DecidableEq Y] : DecidableEq (BetaPowerSpace Y β) :=
 
 /-- Zero element of `BetaPowerSpace Y β`. -/
 instance instZero [Zero Y] : Zero (BetaPowerSpace Y β) := ⟨⟨0⟩⟩
+
 /-- Addition on `BetaPowerSpace Y β`. -/
 instance instAdd [Add Y] : Add (BetaPowerSpace Y β) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `BetaPowerSpace Y β`. -/
 instance instNeg [Neg Y] : Neg (BetaPowerSpace Y β) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `BetaPowerSpace Y β`. -/
 instance instSub [Sub Y] : Sub (BetaPowerSpace Y β) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `BetaPowerSpace Y β`. -/
 instance instSMul {R : Type*} [SMul R Y] : SMul R (BetaPowerSpace Y β) :=
   ⟨fun c x ↦ ⟨c • x.val⟩⟩
@@ -451,19 +456,26 @@ instance instModule {R : Type*} [Semiring R] [AddCommGroup Y] [Module R Y] :
   zero_smul _ := by ext; exact zero_smul _ _
 
 @[simp, grind =] theorem zero_val [Zero Y] : (0 : BetaPowerSpace Y β).val = 0 := by rfl
+
 @[simp, grind =] theorem add_val [Add Y] (x y : BetaPowerSpace Y β) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem neg_val [Neg Y] (x : BetaPowerSpace Y β) : (-x).val = -x.val := by rfl
+
 @[simp, grind =] theorem sub_val [Sub Y] (x y : BetaPowerSpace Y β) :
     (x - y).val = x.val - y.val := by rfl
+
 @[simp, grind =] theorem smul_val {R : Type*} [SMul R Y] (c : R) (x : BetaPowerSpace Y β) :
     (c • x).val = c • x.val := by rfl
+
 /-- Underlying vector of `n • x` for `n : ℕ`. -/
 theorem nsmul_val [AddCommGroup Y] (n : ℕ) (x : BetaPowerSpace Y β) :
     (n • x).val = n • x.val := by rfl
+
 /-- Underlying vector of `n • x` for `n : ℤ`. -/
 theorem zsmul_val [AddCommGroup Y] (n : ℤ) (x : BetaPowerSpace Y β) :
     (n • x).val = n • x.val := by rfl
+
 @[simp, grind =] theorem ofVal_zero [Zero Y] : (ofVal (0 : Y) : BetaPowerSpace Y β) = 0 := by rfl
 
 /-- Additive equivalence `BetaPowerSpace Y β ≃+ Y`. -/

@@ -18,11 +18,9 @@ Constructs the `C¹` smooth-capped interior block resolvent product observable `
 1. `smoothCap M`: a `C¹` cap matching `id` on `(-∞, M]`, bounded in `[0, (4/3) M]` on `[0, ∞)`,
    with derivative in `[0, 1]`.
 2. `lorentzTerm`, `imResBlk`, `blockResProd`: the `C¹` interior block Stieltjes product at
-   energy `E'` (with fixed density `ρ₀ = stdSemicircleDensity E₀`), satisfying the exact
-   translation-derivative identity `∂_{E'} F = - ∑_{j ∈ I_in} ∂_{u_j} F`.
-3. Uniform gradient and `∑_j |u_j - E'| * |∂_{u_j} F|` bounds on `rigidBlockBox`.
-4. Step 1 truncation comparison between `bulkResolventProd` and `blockResProd` for both
-   OU-evolved ensembles and `GOE(N)`.
+   energy `E'` (with fixed density `ρ₀`), satisfying the exact translation-derivative identity
+   `∂_{E'} F = - ∑_j ∂_{u_j} F` (supported on `blkInSet K`).
+3. Uniform `imResBlk`, gradient, and `∑_j |u_j - E'| * |∂_{u_j} F|` bounds on `rigidBlockBox`.
 -/
 
 public section

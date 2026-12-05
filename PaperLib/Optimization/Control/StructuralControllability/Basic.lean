@@ -94,28 +94,36 @@ variable {V R : Type*} [Zero R]
 consisting of all matrices `B : Matrix V V R` having the same non-zero entry support as `A`. -/
 @[expose] def samePattern (A : Matrix V V R) : Set (Matrix V V R) :=
   {B | ∀ i j, B i j ≠ 0 ↔ A i j ≠ 0}
+
 /-- Definitional unfolding of `PaperLib.Matrix.samePattern`. -/
 theorem samePattern_def (A : Matrix V V R) :
     samePattern A = {B | ∀ i j, B i j ≠ 0 ↔ A i j ≠ 0} := rfl
+
 /-- Membership characterization for `PaperLib.Matrix.samePattern`. -/
 @[grind =] theorem mem_samePattern_iff {A B : Matrix V V R} :
     B ∈ samePattern A ↔ ∀ i j, B i j ≠ 0 ↔ A i j ≠ 0 := Iff.rfl
+
 /-- Every square matrix belongs to its own zero/non-zero pattern class. -/
 theorem self_mem_samePattern (A : Matrix V V R) : A ∈ samePattern A := fun _ _ ↦ Iff.rfl
+
 /-- Symmetry of membership in `PaperLib.Matrix.samePattern`. -/
 theorem samePattern_symm {A B : Matrix V V R} (h : B ∈ samePattern A) : A ∈ samePattern B :=
   fun i j ↦ (h i j).symm
+
 /-- Symmetric equivalence form of membership in `PaperLib.Matrix.samePattern`. -/
 theorem mem_samePattern_comm {A B : Matrix V V R} : B ∈ samePattern A ↔ A ∈ samePattern B :=
   ⟨samePattern_symm, samePattern_symm⟩
+
 /-- Transitivity of membership in `PaperLib.Matrix.samePattern`. -/
 theorem samePattern_trans {A B C : Matrix V V R} (hAB : A ∈ samePattern B)
     (hBC : B ∈ samePattern C) : A ∈ samePattern C := fun i j ↦ (hAB i j).trans (hBC i j)
+
 /-- Two matrices with the same zero/non-zero pattern have identical pattern classes. -/
 theorem samePattern_eq_of_mem {A B : Matrix V V R} (h : B ∈ samePattern A) :
     samePattern B = samePattern A := by
   ext C
   exact ⟨fun hCB ↦ samePattern_trans hCB h, fun hCA ↦ samePattern_trans hCA (samePattern_symm h)⟩
+
 /-- The pattern class of the zero matrix is `{0}`. -/
 @[simp] theorem samePattern_zero : samePattern (0 : Matrix V V R) = {0} := by
   ext B; rw [mem_samePattern_iff, Set.mem_singleton_iff]
@@ -125,14 +133,18 @@ theorem samePattern_eq_of_mem {A B : Matrix V V R} (h : B ∈ samePattern A) :
 /-- The influence digraph `G(A)` of a square matrix `A : Matrix V V R`, with a directed arc
 `j → i` precisely when `A i j ≠ 0` (so state `j` directly influences state `i` under `A *ᵥ ·`). -/
 @[expose] def influenceDigraph (A : Matrix V V R) : Digraph V where Adj j i := A i j ≠ 0
+
 /-- Definitional unfolding of `PaperLib.Matrix.influenceDigraph`. -/
 theorem influenceDigraph_def (A : Matrix V V R) :
     influenceDigraph A = ⟨fun j i ↦ A i j ≠ 0⟩ := rfl
+
 /-- Adjacency characterization for `PaperLib.Matrix.influenceDigraph`. -/
 @[simp, grind =] theorem influenceDigraph_adj (A : Matrix V V R) (j i : V) :
     (influenceDigraph A).Adj j i ↔ A i j ≠ 0 := Iff.rfl
+
 /-- The influence digraph of the zero matrix is `⊥`. -/
 @[simp] theorem influenceDigraph_zero : influenceDigraph (0 : Matrix V V R) = ⊥ := by ext; simp
+
 /-- Matrices in the same zero/non-zero pattern class induce the same influence digraph. -/
 theorem influenceDigraph_eq_of_mem_samePattern {A B : Matrix V V R} (h : B ∈ samePattern A) :
     influenceDigraph B = influenceDigraph A := by ext j i; exact h i j
@@ -149,17 +161,21 @@ matrices `A : Matrix V V R` whose non-zero entries match the influence arcs of `
 (`A i j ≠ 0 ↔ D.Adj j i`). -/
 @[expose] def structuredMatrices (D : Digraph V) (R : Type*) [Zero R] : Set (Matrix V V R) :=
   {A | ∀ i j, A i j ≠ 0 ↔ D.Adj j i}
+
 /-- Definitional unfolding of `PaperLib.Digraph.structuredMatrices`. -/
 theorem structuredMatrices_def (D : Digraph V) (R : Type*) [Zero R] :
     structuredMatrices D R = {A | ∀ i j, A i j ≠ 0 ↔ D.Adj j i} := rfl
+
 /-- Membership characterization for `PaperLib.Digraph.structuredMatrices`. -/
 @[grind =] theorem mem_structuredMatrices_iff {D : Digraph V} {R : Type*} [Zero R]
     {A : Matrix V V R} : A ∈ structuredMatrices D R ↔ ∀ i j, A i j ≠ 0 ↔ D.Adj j i := Iff.rfl
+
 /-- A matrix belongs to `structuredMatrices D R` if and only if its influence digraph is `D`. -/
 theorem mem_structuredMatrices_iff_influenceDigraph_eq {D : Digraph V} {R : Type*} [Zero R]
     {A : Matrix V V R} :
     A ∈ structuredMatrices D R ↔ PaperLib.Matrix.influenceDigraph A = D :=
   ⟨fun h ↦ by ext j i; exact h i j, fun h _ _ ↦ by rw [← h]; rfl⟩
+
 /-- Over the empty digraph `⊥`, the structured matrix class consists solely of `0`. -/
 @[simp] theorem structuredMatrices_bot (R : Type*) [Zero R] :
     structuredMatrices (⊥ : Digraph V) R = {0} := by
@@ -171,17 +187,21 @@ theorem mem_structuredMatrices_iff_influenceDigraph_eq {D : Digraph V} {R : Type
 when `D.Adj j i` and `0` otherwise. -/
 noncomputable def indicatorMatrix (D : Digraph V) (R : Type*) [Zero R] [One R] : Matrix V V R := by
   classical exact _root_.Matrix.of fun i j ↦ if D.Adj j i then 1 else 0
+
 /-- Characterizing implications for `PaperLib.Digraph.indicatorMatrix` without decidability. -/
 theorem indicatorMatrix_def (D : Digraph V) (R : Type*) [Zero R] [One R] (i j : V) :
     (D.Adj j i → indicatorMatrix D R i j = 1) ∧
       (¬ D.Adj j i → indicatorMatrix D R i j = 0) := by
   dsimp [indicatorMatrix]; exact ⟨fun h ↦ by simp [h], fun h ↦ by simp [h]⟩
+
 /-- On an arc `j → i` of `D`, `indicatorMatrix D R i j = 1`. -/
 theorem indicatorMatrix_apply_of_adj (D : Digraph V) (R : Type*) [Zero R] [One R] {i j : V}
     (h : D.Adj j i) : indicatorMatrix D R i j = 1 := (indicatorMatrix_def D R i j).1 h
+
 /-- In the absence of an arc `j → i` in `D`, `indicatorMatrix D R i j = 0`. -/
 theorem indicatorMatrix_apply_of_not_adj (D : Digraph V) (R : Type*) [Zero R] [One R] {i j : V}
     (h : ¬ D.Adj j i) : indicatorMatrix D R i j = 0 := (indicatorMatrix_def D R i j).2 h
+
 /-- Entrywise evaluation of `PaperLib.Digraph.indicatorMatrix` when `D.Adj` is decidable. -/
 @[simp, grind =] theorem indicatorMatrix_apply (D : Digraph V) [DecidableRel D.Adj] (R : Type*)
     [Zero R] [One R] (i j : V) : indicatorMatrix D R i j = if D.Adj j i then 1 else 0 := by
@@ -335,13 +355,16 @@ variable {V : Type*}
 whose column indexed by `ℓ : L` is the coordinate basis vector at `ℓ.1`. -/
 @[expose] def leaderInputMatrix (R : Type*) [Zero R] [One R] [DecidableEq V] (L : Finset V) :
     Matrix V L R := _root_.Matrix.of fun i ℓ ↦ if i = ℓ.1 then 1 else 0
+
 /-- Definitional unfolding of `PaperLib.Digraph.leaderInputMatrix`. -/
 theorem leaderInputMatrix_def (R : Type*) [Zero R] [One R] [DecidableEq V] (L : Finset V) :
     leaderInputMatrix R L = _root_.Matrix.of fun i ℓ ↦ if i = ℓ.1 then 1 else 0 := rfl
+
 /-- Entrywise evaluation of `PaperLib.Digraph.leaderInputMatrix`. -/
 @[simp, grind =] theorem leaderInputMatrix_apply (R : Type*) [Zero R] [One R] [DecidableEq V]
     (L : Finset V) (i : V) (ℓ : L) :
     leaderInputMatrix R L i ℓ = if i = ℓ.1 then 1 else 0 := rfl
+
 /-- On an empty leader set, `leaderInputMatrix R ∅` is the zero matrix. -/
 @[simp] theorem leaderInputMatrix_empty (R : Type*) [Zero R] [One R] [DecidableEq V] :
     leaderInputMatrix R (∅ : Finset V) = 0 := by
@@ -399,15 +422,18 @@ theorem controllabilityRank_leaderInputMatrix_mono [Fintype V] [DecidableEq V]
   rw [_root_.Matrix.controllabilitySubspace_eq_reachableSubmodule,
     _root_.Matrix.reachableSubmodule_def]
   refine eq_bot_iff.mpr (iSup_le fun t ↦ ?_); rintro _ ⟨u, rfl⟩; simp
+
 /-- Over a nontrivial commutative ring `R`, `controllabilityRank A 0 = 0`. -/
 @[simp] theorem controllabilityRank_zero_right [Fintype V] [DecidableEq V]
     {R U : Type*} [CommRing R] [Nontrivial R] [Fintype U] (A : Matrix V V R) :
     _root_.Matrix.controllabilityRank A (0 : Matrix V U R) = 0 := by
   rw [_root_.Matrix.controllabilityRank_def, controllabilitySubspace_zero_right, finrank_bot]
+
 /-- With an empty leader set, `controllabilitySubspace A (leaderInputMatrix R ∅) = ⊥`. -/
 theorem controllabilitySubspace_leaderInputMatrix_empty [Fintype V] [DecidableEq V]
     {R : Type*} [CommRing R] (A : Matrix V V R) :
     _root_.Matrix.controllabilitySubspace A (leaderInputMatrix R (∅ : Finset V)) = ⊥ := by simp
+
 /-- Over a nontrivial commutative ring `R`, `controllabilityRank A (leaderInputMatrix R ∅) = 0`. -/
 theorem controllabilityRank_leaderInputMatrix_empty [Fintype V] [DecidableEq V]
     {R : Type*} [CommRing R] [Nontrivial R] (A : Matrix V V R) :
@@ -480,16 +506,20 @@ theorem single_mem_controllabilitySubspace_leaderInputMatrix_iff_rank_insert_eq
 `L : Finset V` if every vertex `v : V` is reachable from some `ℓ ∈ L` along `D.Adj`. -/
 @[expose] def IsInfluenceable (D : Digraph V) (L : Finset V) : Prop :=
   ∀ v : V, ∃ ℓ ∈ L, Relation.ReflTransGen D.Adj ℓ v
+
 /-- Definitional unfolding of `PaperLib.Digraph.IsInfluenceable`. -/
 theorem isInfluenceable_def (D : Digraph V) (L : Finset V) :
     IsInfluenceable D L = ∀ v : V, ∃ ℓ ∈ L, Relation.ReflTransGen D.Adj ℓ v := rfl
+
 /-- Characterization of `PaperLib.Digraph.IsInfluenceable`. -/
 @[grind =] theorem isInfluenceable_iff {D : Digraph V} {L : Finset V} :
     IsInfluenceable D L ↔ ∀ v : V, ∃ ℓ ∈ L, Relation.ReflTransGen D.Adj ℓ v := Iff.rfl
+
 /-- Influenceability is monotone in the leader subset `L`. -/
 theorem IsInfluenceable.mono {D : Digraph V} {L₁ L₂ : Finset V} (hL : L₁ ⊆ L₂)
     (h : IsInfluenceable D L₁) : IsInfluenceable D L₂ :=
   fun v ↦ let ⟨ℓ, hℓ, hreach⟩ := h v; ⟨ℓ, hL hℓ, hreach⟩
+
 /-- Influenceability is upward monotone with respect to spanning subdigraph inclusion. -/
 theorem IsInfluenceable.mono_digraph {D₁ D₂ : Digraph V} {L : Finset V} (hD : D₁ ≤ D₂)
     (h : IsInfluenceable D₁ L) : IsInfluenceable D₂ L := fun v ↦ by
@@ -498,9 +528,11 @@ theorem IsInfluenceable.mono_digraph {D₁ D₂ : Digraph V} {L : Finset V} (hD 
   induction hreach with
   | refl => exact .refl
   | tail _ hadj ih => exact ih.tail (hD hadj)
+
 /-- Every digraph on a finite vertex type is influenceable from `Finset.univ`. -/
 theorem isInfluenceable_univ [Fintype V] (D : Digraph V) :
     IsInfluenceable D (Finset.univ : Finset V) := fun v ↦ ⟨v, Finset.mem_univ v, .refl⟩
+
 /-- A digraph is influenceable from `∅` if and only if its vertex type is empty. -/
 theorem isInfluenceable_empty_iff {D : Digraph V} :
     IsInfluenceable D ∅ ↔ IsEmpty V :=
@@ -534,6 +566,7 @@ maximum of `_root_.Matrix.controllabilityRank A (leaderInputMatrix K L)` over
     (L : Finset V) : ℕ :=
   sSup ((fun A ↦ _root_.Matrix.controllabilityRank A (leaderInputMatrix K L)) ''
     structuredMatrices D K)
+
 /-- Definitional unfolding of `PaperLib.Digraph.genericControllabilityRank`. -/
 theorem genericControllabilityRank_def (D : Digraph V) (K : Type*) [Field K] (L : Finset V) :
     genericControllabilityRank D K L =
@@ -600,6 +633,7 @@ theorem genericControllabilityRank_mono (D : Digraph V) (K : Type*) [Field K] {L
     (_ : _root_.Matrix.controllabilityRank A (leaderInputMatrix K L) =
       genericControllabilityRank D K L),
     _root_.Matrix.controllabilitySubspace A (leaderInputMatrix K L)
+
 /-- Definitional unfolding of `PaperLib.Digraph.fixedControllableSubspace`. -/
 theorem fixedControllableSubspace_def (D : Digraph V) (K : Type*) [Field K] (L : Finset V) :
     fixedControllableSubspace D K L =
@@ -607,6 +641,7 @@ theorem fixedControllableSubspace_def (D : Digraph V) (K : Type*) [Field K] (L :
         (_ : _root_.Matrix.controllabilityRank A (leaderInputMatrix K L) =
           genericControllabilityRank D K L),
         _root_.Matrix.controllabilitySubspace A (leaderInputMatrix K L) := rfl
+
 /-- Membership characterization for `PaperLib.Digraph.fixedControllableSubspace`. -/
 @[grind =] theorem mem_fixedControllableSubspace_iff {D : Digraph V} {K : Type*} [Field K]
     {L : Finset V} {x : V → K} :
@@ -641,13 +676,16 @@ theorem finrank_fixedControllableSubspace_le_genericControllabilityRank (D : Dig
 `Pi.single k 1` belongs to `fixedControllableSubspace D K L`. -/
 @[expose] def IsFixedNode (D : Digraph V) (K : Type*) [Field K] (L : Finset V) (k : V) : Prop :=
   Pi.single k (1 : K) ∈ fixedControllableSubspace D K L
+
 /-- Definitional unfolding of `PaperLib.Digraph.IsFixedNode`. -/
 theorem isFixedNode_def (D : Digraph V) (K : Type*) [Field K] (L : Finset V) (k : V) :
     IsFixedNode D K L k = (Pi.single k (1 : K) ∈ fixedControllableSubspace D K L) := rfl
+
 /-- Subspace-membership form of `PaperLib.Digraph.IsFixedNode`. -/
 theorem isFixedNode_iff_mem_fixedControllableSubspace {D : Digraph V} {K : Type*} [Field K]
     {L : Finset V} {k : V} :
     IsFixedNode D K L k ↔ Pi.single k (1 : K) ∈ fixedControllableSubspace D K L := Iff.rfl
+
 /-- Realization-wise characterization of `PaperLib.Digraph.IsFixedNode`. -/
 @[grind =] theorem isFixedNode_iff {D : Digraph V} {K : Type*} [Field K] {L : Finset V} {k : V} :
     IsFixedNode D K L k ↔
@@ -973,10 +1011,12 @@ section FinThreeWitness
 `(0, 1)`, `(1, 0)`, `(1, 2)`, and `(2, 1)`. -/
 @[expose] def bidirStarFinThree : Digraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
+
 /-- Definitional unfolding of `PaperLib.Digraph.bidirStarFinThree`. -/
 theorem bidirStarFinThree_def :
     bidirStarFinThree =
       ⟨fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)⟩ := rfl
+
 /-- Adjacency characterization for `PaperLib.Digraph.bidirStarFinThree`. -/
 @[simp, grind =] theorem bidirStarFinThree_adj (u v : Fin 3) :
     bidirStarFinThree.Adj u v ↔

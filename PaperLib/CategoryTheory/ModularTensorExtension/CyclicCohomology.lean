@@ -62,12 +62,14 @@ $Y \in \mathcal{B}$ with $X \otimes Y \cong \mathbf{1}_{\mathcal{B}}$ and
 $Y \otimes X \cong \mathbf{1}_{\mathcal{B}}$. -/
 def IsTensorInvertible (X : B) : Prop :=
   ∃ Y : B, Nonempty (X ⊗ Y ≅ 𝟙_ B) ∧ Nonempty (Y ⊗ X ≅ 𝟙_ B)
+
 /-- Definitional characterization of `IsTensorInvertible`. -/
 @[simp, grind =] theorem isTensorInvertible_iff (X : B) :
     IsTensorInvertible X ↔ ∃ Y : B, Nonempty (X ⊗ Y ≅ 𝟙_ B) ∧ Nonempty (Y ⊗ X ≅ 𝟙_ B) := Iff.rfl
 
 /-- Chosen two-sided tensor inverse of a tensor-invertible object $X$. -/
 noncomputable def IsTensorInvertible.invObj {X : B} (hX : IsTensorInvertible X) : B := hX.choose
+
 /-- Definitional unfolding of `IsTensorInvertible.invObj`. -/
 theorem IsTensorInvertible.invObj_def {X : B} (hX : IsTensorInvertible X) :
     hX.invObj = hX.choose := rfl
@@ -89,6 +91,7 @@ theorem IsTensorInvertible.invObj_isTensorInvertible {X : B} (hX : IsTensorInver
 \mathbf{1}_{\mathcal{B}}$) of $X$. -/
 def tensorInvUniqueIso {X Y Z : B} (eR : X ⊗ Y ≅ 𝟙_ B) (eL : Z ⊗ X ≅ 𝟙_ B) : Z ≅ Y :=
   (ρ_ Z).symm ≪≫ whiskerLeftIso Z eR.symm ≪≫ (α_ Z X Y).symm ≪≫ whiskerRightIso eL Y ≪≫ λ_ Y
+
 /-- Definitional unfolding of `tensorInvUniqueIso`. -/
 theorem tensorInvUniqueIso_def {X Y Z : B} (eR : X ⊗ Y ≅ 𝟙_ B) (eL : Z ⊗ X ≅ 𝟙_ B) :
     tensorInvUniqueIso eR eL = (ρ_ Z).symm ≪≫ whiskerLeftIso Z eR.symm ≪≫ (α_ Z X Y).symm ≪≫
@@ -145,6 +148,7 @@ instance tensorInvSetoid (B : Type u) [Category.{v} B] [MonoidalCategory B] :
     Setoid {X : B // IsTensorInvertible X} where
   r X Y := Nonempty (X.1 ≅ Y.1)
   iseqv := ⟨fun X ↦ ⟨Iso.refl X.1⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁ ≪≫ e₂⟩⟩
+
 /-- Characterization of the equivalence relation on `tensorInvSetoid B`. -/
 @[simp] theorem tensorInvSetoid_rel {B : Type u} [Category.{v} B] [MonoidalCategory B]
     (X Y : {X : B // IsTensorInvertible X}) :
@@ -162,12 +166,14 @@ variable {B : Type u} [Category.{v} B] [MonoidalCategory B]
 /-- Isomorphism class $[X] \in \mathrm{Inv}(\mathcal{B})$ of a tensor-invertible object $X$. -/
 def mk (X : B) (hX : IsTensorInvertible X) : TensorInvGroup B :=
   _root_.Quotient.mk (tensorInvSetoid B) ⟨X, hX⟩
+
 /-- Definitional unfolding of `TensorInvGroup.mk`. -/
 theorem mk_def (X : B) (hX : IsTensorInvertible X) :
     mk X hX = _root_.Quotient.mk (tensorInvSetoid B) ⟨X, hX⟩ := rfl
 
 /-- Chosen representative object in $\mathcal{B}$ of $x \in \mathrm{Inv}(\mathcal{B})$. -/
 noncomputable def rep (x : TensorInvGroup B) : B := (_root_.Quotient.out x).1
+
 /-- Definitional unfolding of `TensorInvGroup.rep`. -/
 theorem rep_def (x : TensorInvGroup B) : x.rep = (_root_.Quotient.out x).1 := rfl
 
@@ -175,6 +181,7 @@ theorem rep_def (x : TensorInvGroup B) : x.rep = (_root_.Quotient.out x).1 := rf
 tensor-invertible. -/
 theorem isTensorInvertible_rep (x : TensorInvGroup B) : IsTensorInvertible x.rep :=
   (_root_.Quotient.out x).2
+
 /-- Taking the isomorphism class of the chosen representative `x.rep` recovers `x`. -/
 @[simp] theorem mk_rep (x : TensorInvGroup B) : mk x.rep (isTensorInvertible_rep x) = x :=
   _root_.Quotient.out_eq x
@@ -210,18 +217,23 @@ noncomputable instance instGroup : Group (TensorInvGroup B) :=
 
 /-- The identity element of `TensorInvGroup B` is the class of the monoidal unit `𝟙_ B`. -/
 theorem one_eq_mk : (1 : TensorInvGroup B) = mk (𝟙_ B) isTensorInvertible_tensorUnit := rfl
+
 /-- The class of the monoidal unit `𝟙_ B` equals `1` in `TensorInvGroup B`. -/
 theorem mk_tensorUnit (h : IsTensorInvertible (𝟙_ B)) : mk (𝟙_ B) h = 1 :=
   (mk_eq_mk_iff _ _).mpr ⟨Iso.refl (𝟙_ B)⟩
+
 /-- A class `mk X hX` is trivial in `TensorInvGroup B` iff `X` is isomorphic to `𝟙_ B`. -/
 theorem mk_eq_one_iff {X : B} (hX : IsTensorInvertible X) :
     mk X hX = 1 ↔ Nonempty (X ≅ 𝟙_ B) := mk_eq_mk_iff hX isTensorInvertible_tensorUnit
+
 /-- Multiplication in `TensorInvGroup B` corresponds to tensor product on representatives. -/
 theorem mk_mul_mk {X Y : B} (hX : IsTensorInvertible X) (hY : IsTensorInvertible Y) :
     mk X hX * mk Y hY = mk (X ⊗ Y) (hX.tensor hY) := rfl
+
 /-- Inversion in `TensorInvGroup B` sends `mk X hX` to the class of `hX.invObj`. -/
 theorem inv_mk {X : B} (hX : IsTensorInvertible X) :
     (mk X hX)⁻¹ = mk hX.invObj hX.invObj_isTensorInvertible := rfl
+
 /-- Equality `(mk X hX)⁻¹ = mk Y hY` holds iff `X ⊗ Y` is isomorphic to `𝟙_ B`. -/
 theorem inv_mk_eq_mk_iff {X Y : B} (hX : IsTensorInvertible X) (hY : IsTensorInvertible Y) :
     (mk X hX)⁻¹ = mk Y hY ↔ Nonempty (X ⊗ Y ≅ 𝟙_ B) := by
@@ -256,6 +268,7 @@ theorem map_def (F : B ⥤ C) [F.Monoidal] :
                 (fun _ _ ⟨e⟩ ↦ (mk_eq_mk_iff _ _).mpr ⟨F.mapIso e⟩)
               map_one' := (mk_eq_mk_iff _ _).mpr ⟨(Functor.Monoidal.εIso F).symm⟩
               map_mul' := (map F).map_mul' } := rfl
+
 /-- Action of `TensorInvGroup.map F` on a class `mk X hX`. -/
 @[simp, grind =] theorem map_mk (F : B ⥤ C) [F.Monoidal] (X : B) (hX : IsTensorInvertible X) :
     map F (mk X hX) = mk (F.obj X) (hX.map F) := rfl
@@ -285,10 +298,12 @@ theorem mulEquivOfEquivalence_def (e : B ≌ C) [e.functor.Monoidal] :
         left_inv := (mulEquivOfEquivalence e).left_inv
         right_inv := (mulEquivOfEquivalence e).right_inv
         map_mul' := map_mul (map e.functor) } := rfl
+
 /-- Forward evaluation of `mulEquivOfEquivalence e`. -/
 @[simp, grind =]
 theorem mulEquivOfEquivalence_apply (e : B ≌ C) [e.functor.Monoidal] (x : TensorInvGroup B) :
     mulEquivOfEquivalence e x = map e.functor x := rfl
+
 /-- Inverse evaluation of `mulEquivOfEquivalence e`. -/
 @[simp, grind =]
 theorem mulEquivOfEquivalence_symm_apply (e : B ≌ C) [e.functor.Monoidal] (y : TensorInvGroup C) :
@@ -658,6 +673,7 @@ theorem regularPermRep_def :
                                   map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
                map_one' := by ext f x; simp
                map_mul' := fun g h ↦ by ext f x; simp [_root_.mul_assoc] } := rfl
+
 /-- Evaluation of the left-translation action in `regularPermRep G A`. -/
 @[simp, grind =] theorem regularPermRep_ρ_apply (g : G) (f : G → A) (x : G) :
     (regularPermRep G A).ρ g f x = f (g⁻¹ * x) := rfl
@@ -798,11 +814,13 @@ noncomputable def zmodEquivKerNormComplexUnits :
     ZMod N ≃+
       LinearMap.ker (complexUnitsTrivRep (Multiplicative (ZMod N))).norm.asHom.hom.toLinearMap :=
   AddEquiv.ofBijective (zmodToKerNormComplexUnits N) (zmodToKerNormComplexUnits_bijective N)
+
 /-- Definitional unfolding of `zmodEquivKerNormComplexUnits`. -/
 theorem zmodEquivKerNormComplexUnits_def :
     zmodEquivKerNormComplexUnits N =
       AddEquiv.ofBijective (zmodToKerNormComplexUnits N)
         (zmodToKerNormComplexUnits_bijective N) := rfl
+
 /-- Complex value of `zmodEquivKerNormComplexUnits N a` as a power of $e^{2\pi i / N}$. -/
 @[simp, grind =] theorem zmodEquivKerNormComplexUnits_coe_apply (a : ZMod N) :
     ((Additive.toMul ((zmodEquivKerNormComplexUnits N a).1 : Additive ℂˣ) : ℂˣ) : ℂ) =
@@ -810,6 +828,7 @@ theorem zmodEquivKerNormComplexUnits_def :
   let ζu : ℂˣ := (Complex.isPrimitiveRoot_exp N (NeZero.ne N)).toRootsOfUnity
   change ((Additive.toMul (a.val • Additive.ofMul ζu) : ℂˣ) : ℂ) = _
   rw [toMul_nsmul, Units.val_pow_eq_pow_val]; rfl
+
 /-- Inverse characterization of `zmodEquivKerNormComplexUnits N`. -/
 @[simp] theorem zmodEquivKerNormComplexUnits_symm_apply_eq_iff
     (x : LinearMap.ker (complexUnitsTrivRep (Multiplicative (ZMod N))).norm.asHom.hom.toLinearMap)
@@ -849,6 +868,7 @@ noncomputable def h3CyclicComplexUnitsEquivZMod :
       (Multiplicative.ofAdd 1) (zpowers_gen_zmod N) 3 (by decide)).hom.toAddMonoidHom
     (groupCohomologyπOdd_complexUnits_bijective N)).symm.trans
     (zmodEquivKerNormComplexUnits N).symm
+
 /-- Definitional unfolding of `h3CyclicComplexUnitsEquivZMod`. -/
 theorem h3CyclicComplexUnitsEquivZMod_def :
     h3CyclicComplexUnitsEquivZMod N =
@@ -858,12 +878,14 @@ theorem h3CyclicComplexUnitsEquivZMod_def :
           (Multiplicative.ofAdd 1) (zpowers_gen_zmod N) 3 (by decide)).hom.toAddMonoidHom
         (groupCohomologyπOdd_complexUnits_bijective N)).symm.trans
         (zmodEquivKerNormComplexUnits N).symm := rfl
+
 /-- Inverse evaluation of `h3CyclicComplexUnitsEquivZMod N` via `groupCohomologyπOdd`. -/
 @[simp, grind =] theorem h3CyclicComplexUnitsEquivZMod_symm_apply (a : ZMod N) :
     (h3CyclicComplexUnitsEquivZMod N).symm a =
       (Rep.FiniteCyclicGroup.groupCohomologyπOdd (complexUnitsTrivRep (Multiplicative (ZMod N)))
         (Multiplicative.ofAdd 1) (zpowers_gen_zmod N) 3 (by decide)).hom
         (zmodEquivKerNormComplexUnits N a) := rfl
+
 /-- Evaluating `h3CyclicComplexUnitsEquivZMod N` on the cohomology class of a norm-kernel
 element. -/
 theorem h3CyclicComplexUnitsEquivZMod_apply_πOdd

@@ -50,13 +50,19 @@ variable {α : Type*}
 
 /-- Underlying nonempty list of letters of a word `w : FreeSemigroup α`. -/
 def toList (w : FreeSemigroup α) : List α := w.head :: w.tail
+
 theorem toList_def (w : FreeSemigroup α) : w.toList = w.head :: w.tail := rfl
+
 @[simp, grind =] theorem toList_of (a : α) : (FreeSemigroup.of a).toList = [a] := rfl
+
 @[simp, grind =] theorem toList_mul (u v : FreeSemigroup α) :
     (u * v).toList = u.toList ++ v.toList := rfl
+
 @[simp] theorem toList_ne_nil (w : FreeSemigroup α) : w.toList ≠ [] := List.cons_ne_nil _ _
+
 @[simp, grind =] theorem length_toList (w : FreeSemigroup α) : w.toList.length = w.length := by
   simp [toList_def, FreeSemigroup.length]
+
 /-- `FreeSemigroup.toList` is injective. -/
 theorem toList_injective : Function.Injective (toList (α := α)) := fun _ _ h ↦
   FreeSemigroup.ext (List.cons.inj h).1 (List.cons.inj h).2
@@ -64,21 +70,28 @@ theorem toList_injective : Function.Injective (toList (α := α)) := fun _ _ h �
 /-- Construct a word `FreeSemigroup α` from a nonempty list `l : List α` (`hl : l ≠ []`). -/
 def ofList (l : List α) (hl : l ≠ []) : FreeSemigroup α :=
   ⟨l.head hl, l.tail⟩
+
 theorem ofList_def (l : List α) (hl : l ≠ []) : ofList l hl = ⟨l.head hl, l.tail⟩ := rfl
+
 @[simp, grind =] theorem toList_ofList (l : List α) (hl : l ≠ []) :
     (ofList l hl).toList = l := by
   cases l with
   | nil => exact (hl rfl).elim
   | cons _ _ => rfl
+
 @[simp, grind =] theorem ofList_toList (w : FreeSemigroup α) :
     ofList w.toList w.toList_ne_nil = w := toList_injective (toList_ofList _ _)
+
 @[simp, grind =] theorem length_ofList (l : List α) (hl : l ≠ []) :
     (ofList l hl).length = l.length := by rw [← length_toList, toList_ofList]
 
 /-- Last letter of a nonempty word `w : FreeSemigroup α`. -/
 def last (w : FreeSemigroup α) : α := w.toList.getLast w.toList_ne_nil
+
 theorem last_def (w : FreeSemigroup α) : w.last = w.toList.getLast w.toList_ne_nil := rfl
+
 @[simp, grind =] theorem last_of (a : α) : (FreeSemigroup.of a).last = a := rfl
+
 @[simp, grind =] theorem last_mul (u v : FreeSemigroup α) : (u * v).last = v.last := by
   simp [last_def, List.getLast_append_of_ne_nil]
 
@@ -86,86 +99,116 @@ theorem last_def (w : FreeSemigroup α) : w.last = w.toList.getLast w.toList_ne_
 def reverse (w : FreeSemigroup α) : FreeSemigroup α :=
   match h : w.toList.reverse with
   | [] => False.elim ((List.reverse_ne_nil_iff.mpr w.toList_ne_nil) h) | a :: t => ⟨a, t⟩
+
 theorem reverse_def (w : FreeSemigroup α) :
     w.reverse = match h : w.toList.reverse with
       | [] => False.elim ((List.reverse_ne_nil_iff.mpr w.toList_ne_nil) h) | a :: t => ⟨a, t⟩ := rfl
+
 @[simp, grind =] theorem toList_reverse (w : FreeSemigroup α) :
     w.reverse.toList = w.toList.reverse := by
   unfold reverse; split
   next h => exact False.elim ((List.reverse_ne_nil_iff.mpr w.toList_ne_nil) h)
   next _ _ h => exact h.symm
+
 @[simp, grind =] theorem reverse_of (a : α) :
     (FreeSemigroup.of a).reverse = FreeSemigroup.of a := toList_injective (by simp)
+
 @[simp, grind =] theorem reverse_mul (u v : FreeSemigroup α) :
     (u * v).reverse = v.reverse * u.reverse := toList_injective (by simp)
+
 @[simp] theorem reverse_reverse (w : FreeSemigroup α) : w.reverse.reverse = w :=
   toList_injective (by simp)
+
 @[simp, grind =] theorem head_reverse (w : FreeSemigroup α) : w.reverse.head = w.last := by
   have h1 : w.reverse.toList.head w.reverse.toList_ne_nil = w.reverse.head := rfl
   have h2 : w.reverse.toList.head w.reverse.toList_ne_nil =
       w.toList.reverse.head (List.reverse_ne_nil_iff.mpr w.toList_ne_nil) := by
     congr 1; exact toList_reverse w
   rw [← h1, h2, List.head_reverse]; rfl
+
 @[simp, grind =] theorem last_reverse (w : FreeSemigroup α) : w.reverse.last = w.head := by
   simpa using (head_reverse w.reverse).symm
+
 @[simp, grind =] theorem length_reverse (w : FreeSemigroup α) : w.reverse.length = w.length := by
   rw [← length_toList, toList_reverse, List.length_reverse, length_toList]
 
 /-- Finite set of letters occurring in a nonempty word `w : FreeSemigroup α`. -/
 def vars [DecidableEq α] (w : FreeSemigroup α) : Finset α := w.toList.toFinset
+
 theorem vars_def [DecidableEq α] (w : FreeSemigroup α) : w.vars = w.toList.toFinset := rfl
+
 @[simp, grind =] theorem mem_vars [DecidableEq α] {w : FreeSemigroup α} {a : α} :
     a ∈ w.vars ↔ a ∈ w.toList := List.mem_toFinset
+
 @[simp, grind =] theorem vars_of [DecidableEq α] (a : α) :
     (FreeSemigroup.of a).vars = {a} := by ext; simp
+
 @[simp, grind =] theorem vars_mul [DecidableEq α] (u v : FreeSemigroup α) :
     (u * v).vars = u.vars ∪ v.vars := by ext; simp
+
 @[simp, grind =] theorem vars_reverse [DecidableEq α] (w : FreeSemigroup α) :
     w.reverse.vars = w.vars := by ext; simp
+
 theorem vars_nonempty [DecidableEq α] (w : FreeSemigroup α) : w.vars.Nonempty :=
   ⟨w.head, mem_vars.mpr (by simp [toList_def])⟩
 
 /-- Prepend a possibly empty list `l : List α` to a nonempty word `w`. -/
 def prependList (l : List α) (w : FreeSemigroup α) : FreeSemigroup α :=
   match l with | [] => w | a :: t => ⟨a, t ++ w.toList⟩
+
 theorem prependList_def (l : List α) (w : FreeSemigroup α) :
     prependList l w = match l with | [] => w | a :: t => ⟨a, t ++ w.toList⟩ := rfl
+
 /-- Append a possibly empty list `r : List α` to a nonempty word `w`. -/
 def appendList (w : FreeSemigroup α) (r : List α) : FreeSemigroup α := ⟨w.head, w.tail ++ r⟩
+
 theorem appendList_def (w : FreeSemigroup α) (r : List α) :
     appendList w r = ⟨w.head, w.tail ++ r⟩ := rfl
+
 /-- Surround a nonempty word `w` with left and right possibly empty word contexts `l, r`. -/
 def wrapList (l : List α) (w : FreeSemigroup α) (r : List α) : FreeSemigroup α :=
   appendList (prependList l w) r
+
 theorem wrapList_def (l : List α) (w : FreeSemigroup α) (r : List α) :
     wrapList l w r = appendList (prependList l w) r := rfl
+
 @[simp, grind =] theorem toList_prependList (l : List α) (w : FreeSemigroup α) :
     (prependList l w).toList = l ++ w.toList := by cases l <;> rfl
+
 @[simp, grind =] theorem toList_appendList (w : FreeSemigroup α) (r : List α) :
     (appendList w r).toList = w.toList ++ r := rfl
+
 @[simp, grind =] theorem toList_wrapList (l : List α) (w : FreeSemigroup α) (r : List α) :
     (wrapList l w r).toList = l ++ w.toList ++ r := by simp [wrapList_def, List.append_assoc]
+
 @[simp] theorem wrapList_nil (w : FreeSemigroup α) : wrapList [] w [] = w :=
   toList_injective (by simp)
+
 theorem wrapList_wrapList (l₁ l₂ : List α) (w : FreeSemigroup α) (r₂ r₁ : List α) :
     wrapList l₁ (wrapList l₂ w r₂) r₁ = wrapList (l₁ ++ l₂) w (r₂ ++ r₁) :=
   toList_injective (by simp [List.append_assoc])
+
 theorem wrapList_mul_left (l : List α) (u v : FreeSemigroup α) (r : List α) :
     wrapList l (u * v) r = wrapList l u (v.toList ++ r) :=
   toList_injective (by simp [List.append_assoc])
+
 theorem wrapList_mul_right (l : List α) (u v : FreeSemigroup α) (r : List α) :
     wrapList l (u * v) r = wrapList (l ++ u.toList) v r :=
   toList_injective (by simp [List.append_assoc])
+
 theorem wrapList_toList_nil (u v : FreeSemigroup α) : wrapList u.toList v [] = u * v :=
   toList_injective (by simp)
+
 theorem wrapList_nil_toList (u v : FreeSemigroup α) : wrapList [] u v.toList = u * v :=
   toList_injective (by simp)
 
 /-- Left-associated `addIdempSemiring`-term corresponding to a nonempty word `w`. -/
 def toTerm (w : FreeSemigroup α) : addIdempSemiring.Term α :=
   w.tail.foldl (fun acc a ↦ AddIdempSemiring.mulTerm acc (.var a)) (.var w.head)
+
 theorem toTerm_def (w : FreeSemigroup α) :
     w.toTerm = w.tail.foldl (fun acc a ↦ AddIdempSemiring.mulTerm acc (.var a)) (.var w.head) := rfl
+
 @[simp, grind =] theorem toTerm_of (a : α) : (FreeSemigroup.of a).toTerm = .var a := rfl
 
 private lemma realize_foldl_mulTerm {S : Type*} [Add S] [Semigroup S]
@@ -209,14 +252,18 @@ namespace AddIdempSemiring
 /-- Setwise concatenation of two finite sets of nonempty words. -/
 def mulFinset {α : Type*} [DecidableEq α] (s₁ s₂ : Finset (FreeSemigroup α)) :
     Finset (FreeSemigroup α) := s₁.biUnion fun u ↦ s₂.image (u * ·)
+
 theorem mulFinset_def {α : Type*} [DecidableEq α] (s₁ s₂ : Finset (FreeSemigroup α)) :
     mulFinset s₁ s₂ = s₁.biUnion fun u ↦ s₂.image (u * ·) := rfl
+
 @[simp, grind =] theorem mem_mulFinset {α : Type*} [DecidableEq α]
     {s₁ s₂ : Finset (FreeSemigroup α)} {w : FreeSemigroup α} :
     w ∈ mulFinset s₁ s₂ ↔ ∃ u ∈ s₁, ∃ v ∈ s₂, u * v = w := by simp [mulFinset_def]
+
 theorem mulFinset_nonempty {α : Type*} [DecidableEq α] {s₁ s₂ : Finset (FreeSemigroup α)}
     (h₁ : s₁.Nonempty) (h₂ : s₂.Nonempty) : (mulFinset s₁ s₂).Nonempty :=
   let ⟨u, hu⟩ := h₁; let ⟨v, hv⟩ := h₂; ⟨u * v, mem_mulFinset.mpr ⟨u, hu, v, hv, rfl⟩⟩
+
 theorem mulFinset_assoc {α : Type*} [DecidableEq α] (s₁ s₂ s₃ : Finset (FreeSemigroup α)) :
     mulFinset (mulFinset s₁ s₂) s₃ = mulFinset s₁ (mulFinset s₂ s₃) := by
   ext w; simp only [mem_mulFinset]; constructor
@@ -224,9 +271,11 @@ theorem mulFinset_assoc {α : Type*} [DecidableEq α] (s₁ s₂ s₃ : Finset (
     exact ⟨u, hu, v * x, ⟨v, hv, x, hx, rfl⟩, (mul_assoc u v x).symm⟩
   · rintro ⟨u, hu, _, ⟨v, hv, x, hx, rfl⟩, rfl⟩
     exact ⟨u * v, ⟨u, hu, v, hv, rfl⟩, x, hx, mul_assoc u v x⟩
+
 theorem mulFinset_union_left {α : Type*} [DecidableEq α] (s₁ s₂ t : Finset (FreeSemigroup α)) :
     mulFinset (s₁ ∪ s₂) t = mulFinset s₁ t ∪ mulFinset s₂ t := by
   ext; simp only [mem_mulFinset, Finset.mem_union]; aesop
+
 theorem mulFinset_union_right {α : Type*} [DecidableEq α] (s t₁ t₂ : Finset (FreeSemigroup α)) :
     mulFinset s (t₁ ∪ t₂) = mulFinset s t₁ ∪ mulFinset s t₂ := by
   ext; simp only [mem_mulFinset, Finset.mem_union]; aesop
@@ -238,15 +287,20 @@ namespace NonemptyFinLang
 /-- Singleton language `{of a}` of a single letter `a : X`. -/
 def single {X : Type u} (a : X) : NonemptyFinLang X :=
   ⟨{FreeSemigroup.of a}, Finset.singleton_nonempty _⟩
+
 theorem single_def {X : Type u} (a : X) :
     single a = ⟨{FreeSemigroup.of a}, Finset.singleton_nonempty _⟩ := rfl
+
 /-- Singleton language `{w}` of a single nonempty word `w : FreeSemigroup X`. -/
 def singleWord {X : Type u} (w : FreeSemigroup X) : NonemptyFinLang X :=
   ⟨{w}, Finset.singleton_nonempty w⟩
+
 theorem singleWord_def {X : Type u} (w : FreeSemigroup X) :
     singleWord w = ⟨{w}, Finset.singleton_nonempty w⟩ := rfl
+
 @[simp, grind =] theorem coe_single {X : Type u} (a : X) :
     (single a).1 = {FreeSemigroup.of a} := rfl
+
 @[simp, grind =] theorem coe_singleWord {X : Type u} (w : FreeSemigroup X) :
     (singleWord w).1 = {w} := rfl
 
@@ -264,8 +318,10 @@ instance instAddIdempSemiring : AddIdempSemiring (NonemptyFinLang X) where
   right_distrib _ _ _ := Subtype.ext (mulFinset_union_left _ _ _)
 
 @[simp, grind =] theorem coe_add (P Q : NonemptyFinLang X) : (P + Q).1 = P.1 ∪ Q.1 := rfl
+
 @[simp, grind =] theorem coe_mul (P Q : NonemptyFinLang X) :
     (P * Q).1 = mulFinset P.1 Q.1 := rfl
+
 @[simp] theorem lift_single (w : FreeSemigroup X) :
     FreeSemigroup.lift (single (X := X)) w = singleWord w := by
   induction w using FreeSemigroup.recOnMul with
@@ -289,9 +345,11 @@ def wordSupport {α : Type*} [DecidableEq α] : addIdempSemiring.Term α → Fin
 
 @[simp, grind =] theorem wordSupport_var {α : Type*} [DecidableEq α] (a : α) :
     (Term.var a : addIdempSemiring.Term α).wordSupport = {FreeSemigroup.of a} := rfl
+
 @[simp, grind =] theorem wordSupport_addTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).wordSupport = t₁.wordSupport ∪ t₂.wordSupport := rfl
+
 @[simp, grind =] theorem wordSupport_mulTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).wordSupport =
@@ -369,10 +427,13 @@ theorem varFinset_eq_biUnion_vars {α : Type*} [DecidableEq α] (t : addIdempSem
 /-- A term is *proper* if it contains at least one multiplication symbol. -/
 def IsProper {α : Type*} : addIdempSemiring.Term α → Prop
   | .var _ => False | .func .add ts => IsProper (ts 0) ∨ IsProper (ts 1) | .func .mul _ => True
+
 @[simp, grind =] theorem isProper_var {α : Type*} (a : α) :
     (Term.var a : addIdempSemiring.Term α).IsProper ↔ False := Iff.rfl
+
 @[simp, grind =] theorem isProper_addTerm {α : Type*} (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).IsProper ↔ t₁.IsProper ∨ t₂.IsProper := Iff.rfl
+
 @[simp, grind =] theorem isProper_mulTerm {α : Type*} (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).IsProper ↔ True := Iff.rfl
 
@@ -392,11 +453,14 @@ theorem isProper_iff_exists_wordSupport {α : Type*} [DecidableEq α]
 /-- Variables appearing as length-1 summands in `t` (its singleton-word support). -/
 def linearVars {α : Type*} [DecidableEq α] : addIdempSemiring.Term α → Finset α
   | .var a => {a} | .func .add ts => linearVars (ts 0) ∪ linearVars (ts 1) | .func .mul _ => ∅
+
 @[simp, grind =] theorem linearVars_var {α : Type*} [DecidableEq α] (a : α) :
     (Term.var a : addIdempSemiring.Term α).linearVars = {a} := rfl
+
 @[simp, grind =] theorem linearVars_addTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).linearVars = t₁.linearVars ∪ t₂.linearVars := rfl
+
 @[simp, grind =] theorem linearVars_mulTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).linearVars = ∅ := rfl
@@ -420,11 +484,14 @@ theorem mem_linearVars_iff_of_mem_wordSupport {α : Type*} [DecidableEq α]
 def headVars {α : Type*} [DecidableEq α] : addIdempSemiring.Term α → Finset α
   | .var a => {a} | .func .add ts => headVars (ts 0) ∪ headVars (ts 1)
   | .func .mul ts => headVars (ts 0)
+
 @[simp, grind =] theorem headVars_var {α : Type*} [DecidableEq α] (a : α) :
     (Term.var a : addIdempSemiring.Term α).headVars = {a} := rfl
+
 @[simp, grind =] theorem headVars_addTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).headVars = t₁.headVars ∪ t₂.headVars := rfl
+
 @[simp, grind =] theorem headVars_mulTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).headVars = t₁.headVars := rfl
@@ -444,11 +511,14 @@ theorem headVars_eq_image_wordSupport {α : Type*} [DecidableEq α] (t : addIdem
 def lastVars {α : Type*} [DecidableEq α] : addIdempSemiring.Term α → Finset α
   | .var a => {a} | .func .add ts => lastVars (ts 0) ∪ lastVars (ts 1)
   | .func .mul ts => lastVars (ts 1)
+
 @[simp, grind =] theorem lastVars_var {α : Type*} [DecidableEq α] (a : α) :
     (Term.var a : addIdempSemiring.Term α).lastVars = {a} := rfl
+
 @[simp, grind =] theorem lastVars_addTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).lastVars = t₁.lastVars ∪ t₂.lastVars := rfl
+
 @[simp, grind =] theorem lastVars_mulTerm {α : Type*} [DecidableEq α]
     (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).lastVars = t₂.lastVars := rfl
@@ -635,6 +705,7 @@ theorem syntacticCongruence_def (K : Set (FreeSemigroup X)) (P Q : NonemptyFinLa
     syntacticCongruence K P Q = ∀ l r : List X,
       (∀ w ∈ P.1, FreeSemigroup.wrapList l w r ∈ K) ↔
         (∀ w ∈ Q.1, FreeSemigroup.wrapList l w r ∈ K) := rfl
+
 @[simp, grind =] theorem syntacticCongruence_rel (K : Set (FreeSemigroup X))
     (P Q : NonemptyFinLang X) :
     syntacticCongruence K P Q ↔
@@ -643,35 +714,45 @@ theorem syntacticCongruence_def (K : Set (FreeSemigroup X)) (P Q : NonemptyFinLa
 
 /-- The syntactic quotient semiring `NonemptyFinLang X / ≡_K` associated to `K`. -/
 def SyntacticQuotient (K : Set (FreeSemigroup X)) : Type u := (syntacticCongruence K).Quotient
+
 theorem SyntacticQuotient.def_eq (K : Set (FreeSemigroup X)) :
     SyntacticQuotient K = (syntacticCongruence K).Quotient := rfl
+
 /-- First-order `addIdempSemiring.Structure` on `SyntacticQuotient K`. -/
 instance instStructureSyntacticQuotient (K : Set (FreeSemigroup X)) :
     addIdempSemiring.Structure (SyntacticQuotient K) :=
   inferInstanceAs <| addIdempSemiring.Structure (syntacticCongruence K).Quotient
+
 /-- `AddIdempSemiring` instance on `SyntacticQuotient K`. -/
 noncomputable instance instAddIdempSemiringSyntacticQuotient (K : Set (FreeSemigroup X)) :
     AddIdempSemiring (SyntacticQuotient K) := addIdempSemiringOfCongruence (syntacticCongruence K)
+
 /-- Compatibility of `SyntacticQuotient K`'s `AddIdempSemiring` and quotient structure. -/
 instance instCompatibleSyntacticQuotient (K : Set (FreeSemigroup X)) :
     CompatibleAddIdempSemiring (SyntacticQuotient K) :=
   compatible_addIdempSemiringOfCongruence (syntacticCongruence K)
+
 /-- Canonical surjective homomorphism `NonemptyFinLang X → SyntacticQuotient K`. -/
 def SyntacticQuotient.mk (K : Set (FreeSemigroup X)) :
     NonemptyFinLang X →[addIdempSemiring] SyntacticQuotient K := (syntacticCongruence K).quotMk
+
 theorem SyntacticQuotient.mk_def (K : Set (FreeSemigroup X)) :
     SyntacticQuotient.mk K = (syntacticCongruence K).quotMk := rfl
+
 /-- `SyntacticQuotient.mk K` is surjective. -/
 theorem SyntacticQuotient.mk_surjective (K : Set (FreeSemigroup X)) :
     Function.Surjective (SyntacticQuotient.mk K) := (syntacticCongruence K).quotMk_surjective
+
 @[simp, grind =] theorem SyntacticQuotient.mk_eq_iff (K : Set (FreeSemigroup X))
     (P Q : NonemptyFinLang X) :
     SyntacticQuotient.mk K P = SyntacticQuotient.mk K Q ↔ syntacticCongruence K P Q :=
   (syntacticCongruence K).quotMk_eq_iff
+
 @[simp] theorem SyntacticQuotient.mk_add (K : Set (FreeSemigroup X)) (P Q : NonemptyFinLang X) :
     SyntacticQuotient.mk K (P + Q) = SyntacticQuotient.mk K P + SyntacticQuotient.mk K Q := by
   simpa only [CompatibleAddIdempSemiring.funMap_add, Function.comp_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one] using (SyntacticQuotient.mk K).map_fun addIdempAddFunc ![P, Q]
+
 @[simp] theorem SyntacticQuotient.mk_mul (K : Set (FreeSemigroup X)) (P Q : NonemptyFinLang X) :
     SyntacticQuotient.mk K (P * Q) = SyntacticQuotient.mk K P * SyntacticQuotient.mk K Q := by
   simpa only [CompatibleAddIdempSemiring.funMap_mul, Function.comp_apply, Matrix.cons_val_zero,
@@ -686,8 +767,10 @@ variable {α : Type u}
 
 private def evalPrependList {S : Type*} [Semigroup S] (v : α → S) : List α → S → S
   | [], x => x | a :: t, x => FreeSemigroup.lift v ⟨a, t⟩ * x
+
 private def evalAppendList {S : Type*} [Semigroup S] (v : α → S) (x : S) : List α → S
   | [] => x | a :: t => x * FreeSemigroup.lift v ⟨a, t⟩
+
 private def evalWrapList {S : Type*} [Semigroup S] (v : α → S) (l : List α) (x : S)
     (r : List α) : S := evalAppendList v (evalPrependList v l x) r
 
@@ -745,11 +828,14 @@ inductive WordAbsorbCl (E : Set addIdempSemiring.FinEquation) (A : Set (FreeSemi
 /-- Set-valued word-absorption closure `cl_E(A)` of a set of nonempty words `A`. -/
 def wordAbsorbCl (E : Set addIdempSemiring.FinEquation) (A : Set (FreeSemigroup α)) :
     Set (FreeSemigroup α) := {w | WordAbsorbCl E A w}
+
 theorem wordAbsorbCl_def (E : Set addIdempSemiring.FinEquation) (A : Set (FreeSemigroup α)) :
     wordAbsorbCl E A = {w | WordAbsorbCl E A w} := rfl
+
 @[simp, grind =] theorem mem_wordAbsorbCl_iff (E : Set addIdempSemiring.FinEquation)
     (A : Set (FreeSemigroup α)) (w : FreeSemigroup α) :
     w ∈ wordAbsorbCl E A ↔ WordAbsorbCl E A w := Iff.rfl
+
 /-- Extensivity: `A ⊆ wordAbsorbCl E A`. -/
 theorem subset_wordAbsorbCl (E : Set addIdempSemiring.FinEquation) (A : Set (FreeSemigroup α)) :
     A ⊆ wordAbsorbCl E A := fun _ hw ↦ WordAbsorbCl.base hw
@@ -845,6 +931,7 @@ def wordAbsorbCongr (E : Set addIdempSemiring.FinEquation) :
 theorem wordAbsorbCongr_def (E : Set addIdempSemiring.FinEquation) (P Q : NonemptyFinLang α) :
     wordAbsorbCongr E P Q = (wordAbsorbCl E (P.1 : Set (FreeSemigroup α)) =
       wordAbsorbCl E (Q.1 : Set (FreeSemigroup α))) := rfl
+
 @[simp, grind =] theorem wordAbsorbCongr_rel (E : Set addIdempSemiring.FinEquation)
     (P Q : NonemptyFinLang α) :
     wordAbsorbCongr E P Q ↔
@@ -947,6 +1034,7 @@ section Witnesses
 /-- Positive witness for `Term.IsProper`: `x₀ * x₁` is proper. -/
 theorem exists_isProper_term : ∃ t : addIdempSemiring.Term (Fin 2), t.IsProper :=
   ⟨mulTerm (.var 0) (.var 1), trivial⟩
+
 /-- Negative witness for `Term.IsProper`: `x₀ + x₁` is not proper. -/
 theorem exists_not_isProper_term : ∃ t : addIdempSemiring.Term (Fin 2), ¬ t.IsProper :=
   ⟨addTerm (.var 0) (.var 1), by simp⟩

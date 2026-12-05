@@ -274,10 +274,14 @@ instance instContinuousLinearMapClass : ContinuousLinearMapClass (RegularOperato
 
 /-- Pointwise extensionality for bundled regular operators. -/
 @[ext] theorem ext {S T : RegularOperator X Y} (h : ∀ x, S x = T x) : S = T := DFunLike.ext S T h
+
 @[simp, grind =] lemma coe_toContinuousLinearMap (T : RegularOperator X Y) :
     ⇑T.toContinuousLinearMap = T := rfl
+
 @[simp, grind =] lemma coe_mk (T : X →L[ℝ] Y) (hT : T.IsRegular) : ⇑(mk T hT) = T := rfl
+
 @[simp, grind =] lemma mk_apply (T : X →L[ℝ] Y) (hT : T.IsRegular) (x : X) : mk T hT x = T x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_inj {S T : RegularOperator X Y} :
     S.toContinuousLinearMap = T.toContinuousLinearMap ↔ S = T :=
   ⟨fun h ↦ ext fun x ↦ DFunLike.congr_fun h x, congr_arg toContinuousLinearMap⟩
@@ -287,23 +291,31 @@ theorem isRegular (T : RegularOperator X Y) : T.toContinuousLinearMap.IsRegular 
 
 /-- Zero regular operator. -/
 instance instZero : Zero (RegularOperator X Y) := ⟨⟨0, ContinuousLinearMap.isRegular_zero⟩⟩
+
 /-- Pointwise zero evaluation on `RegularOperator X Y`. -/
 instance instIsZeroApply : IsZeroApply (RegularOperator X Y) where
+
 /-- `RegularOperator X Y` is inhabited by `0`. -/
 instance instInhabited : Inhabited (RegularOperator X Y) := ⟨0⟩
+
 /-- Pointwise negation of regular operators. -/
 instance instNeg : Neg (RegularOperator X Y) := ⟨fun T ↦ ⟨-T.1, T.2.neg⟩⟩
+
 /-- Pointwise negation evaluation on `RegularOperator X Y`. -/
 instance instIsNegApply : IsNegApply (RegularOperator X Y) where
+
 /-- Multiplicative identity `1 = id` on `RegularOperator X X`. -/
 instance instOne : One (RegularOperator X X) := ⟨⟨1, ContinuousLinearMap.isRegular_one⟩⟩
+
 /-- Pointwise evaluation `(1 : RegularOperator X X) x = x`. -/
 instance instIsOneApply : IsOneApplyEqSelf (RegularOperator X X) where
 
 @[simp, grind =] lemma toContinuousLinearMap_zero :
     (0 : RegularOperator X Y).toContinuousLinearMap = 0 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_neg (T : RegularOperator X Y) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_one :
     (1 : RegularOperator X X).toContinuousLinearMap = 1 := rfl
 
@@ -314,8 +326,10 @@ def comp [IsOrderedAddMonoid Z] (S : RegularOperator Y Z) (T : RegularOperator X
 /-- Definitional unfolding of `RegularOperator.comp`. -/
 lemma comp_def [IsOrderedAddMonoid Z] (S : RegularOperator Y Z) (T : RegularOperator X Y) :
     S.comp T = ⟨S.1.comp T.1, S.2.comp T.2⟩ := rfl
+
 @[simp, grind =] lemma comp_apply [IsOrderedAddMonoid Z] (S : RegularOperator Y Z)
     (T : RegularOperator X Y) (x : X) : S.comp T x = S (T x) := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_comp [IsOrderedAddMonoid Z] (S : RegularOperator Y Z)
     (T : RegularOperator X Y) : (S.comp T).toContinuousLinearMap = S.1.comp T.1 := rfl
 
@@ -327,27 +341,37 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Preorder X]
 
 /-- Pointwise addition of regular operators. -/
 instance instAdd : Add (RegularOperator X Y) := ⟨fun S T ↦ ⟨S.1 + T.1, S.2.add T.2⟩⟩
+
 /-- Pointwise addition evaluation on `RegularOperator X Y`. -/
 instance instIsAddApply : IsAddApply (RegularOperator X Y) where
+
 /-- Pointwise subtraction of regular operators. -/
 instance instSub : Sub (RegularOperator X Y) := ⟨fun S T ↦ ⟨S.1 - T.1, S.2.sub T.2⟩⟩
+
 /-- Pointwise subtraction evaluation on `RegularOperator X Y`. -/
 instance instIsSubApply : IsSubApply (RegularOperator X Y) where
+
 /-- Natural-number scalar action on `RegularOperator X Y`. -/
 instance instSMulNat : SMul ℕ (RegularOperator X Y) := ⟨fun n T ↦ ⟨n • T.1, T.2.nsmul n⟩⟩
+
 /-- Pointwise `ℕ`-scalar evaluation on `RegularOperator X Y`. -/
 instance instIsSMulApplyNat : IsSMulApply ℕ (RegularOperator X Y) where
+
 /-- Integer scalar action on `RegularOperator X Y`. -/
 instance instSMulInt : SMul ℤ (RegularOperator X Y) := ⟨fun z T ↦ ⟨z • T.1, T.2.zsmul z⟩⟩
+
 /-- Pointwise `ℤ`-scalar evaluation on `RegularOperator X Y`. -/
 instance instIsSMulApplyInt : IsSMulApply ℤ (RegularOperator X Y) where
+
 /-- Additive commutative group structure on `RegularOperator X Y`. -/
 instance instAddCommGroup : AddCommGroup (RegularOperator X Y) := FunLike.addCommGroup
 
 @[simp, grind =] lemma toContinuousLinearMap_add (S T : RegularOperator X Y) :
     (S + T).toContinuousLinearMap = S.1 + T.1 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_sub (S T : RegularOperator X Y) :
     (S - T).toContinuousLinearMap = S.1 - T.1 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_sum {ι : Type*} (s : Finset ι)
     (f : ι → RegularOperator X Y) :
     (∑ i ∈ s, f i).toContinuousLinearMap = ∑ i ∈ s, (f i).toContinuousLinearMap :=
@@ -359,9 +383,11 @@ variable [PosSMulMono ℝ Y]
 omit [IsOrderedAddMonoid Y] in
 /-- Real scalar multiplication on `RegularOperator X Y`. -/
 instance instSMulReal : SMul ℝ (RegularOperator X Y) := ⟨fun c T ↦ ⟨c • T.1, T.2.smul c⟩⟩
+
 omit [IsOrderedAddMonoid Y] in
 /-- Pointwise `ℝ`-scalar evaluation on `RegularOperator X Y`. -/
 instance instIsSMulApplyReal : IsSMulApply ℝ (RegularOperator X Y) where
+
 /-- Real vector space structure on `RegularOperator X Y`. -/
 instance instModuleReal : Module ℝ (RegularOperator X Y) := FunLike.module
 
@@ -376,8 +402,10 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Preorder X] [Is
 
 /-- Multiplication by operator composition on `RegularOperator X X`. -/
 instance instMul : Mul (RegularOperator X X) := ⟨fun T S ↦ T.comp S⟩
+
 /-- Pointwise evaluation `(T * S) x = T (S x)` on `RegularOperator X X`. -/
 instance instIsMulApply : IsMulApplyEqComp (RegularOperator X X) where
+
 @[simp, grind =] lemma toContinuousLinearMap_mul (T S : RegularOperator X X) :
     (T * S).toContinuousLinearMap = T.toContinuousLinearMap * S.toContinuousLinearMap := rfl
 
@@ -483,6 +511,7 @@ noncomputable def toOrderBoundedLinearEquiv :
 
 @[simp, grind =] theorem toOrderBoundedLinearEquiv_apply (T : RegularOperator X Y) (x : X) :
     toOrderBoundedLinearEquiv T x = T x := rfl
+
 @[simp, grind =] theorem toOrderBoundedLinearEquiv_symm_apply (L : OrderBoundedLinearMap ℝ X Y)
     (x : X) : toOrderBoundedLinearEquiv.symm L x = L x :=
   DFunLike.congr_fun (toOrderBoundedLinearEquiv.apply_symm_apply L) x
@@ -495,8 +524,10 @@ noncomputable def toOrderBoundedOrderIso :
 
 @[simp, grind =] theorem coe_toOrderBoundedOrderIso :
     ⇑(toOrderBoundedOrderIso (X := X) (Y := Y)) = toOrderBoundedLinearEquiv := rfl
+
 @[simp, grind =] theorem toOrderBoundedOrderIso_apply (T : RegularOperator X Y) (x : X) :
     toOrderBoundedOrderIso T x = T x := rfl
+
 @[simp, grind =] theorem toOrderBoundedOrderIso_symm_apply (L : OrderBoundedLinearMap ℝ X Y)
     (x : X) : toOrderBoundedOrderIso.symm L x = L x := toOrderBoundedLinearEquiv_symm_apply L x
 
@@ -874,8 +905,10 @@ noncomputable def bandProjCLM (B : Submodule ℝ X) (hB : IsProjectionBand B) : 
 theorem bandProjCLM_def (B : Submodule ℝ X) (hB : IsProjectionBand B) :
     bandProjCLM B hB = (bandProj B hB).mkContinuous 1 (fun x ↦ by
       rw [one_mul]; exact HasSolidNorm.solid (isFragment_bandProj B hB x).abs_le) := rfl
+
 @[simp, grind =] theorem bandProjCLM_apply (B : Submodule ℝ X) (hB : IsProjectionBand B) (x : X) :
     bandProjCLM B hB x = bandProj B hB x := rfl
+
 @[simp, grind =] theorem toLinearMap_bandProjCLM (B : Submodule ℝ X) (hB : IsProjectionBand B) :
     (bandProjCLM B hB : X →ₗ[ℝ] X) = bandProj B hB := rfl
 
@@ -901,6 +934,7 @@ def IsBandProjection (P : X →L[ℝ] X) : Prop :=
 theorem isBandProjection_def (P : X →L[ℝ] X) :
     P.IsBandProjection = (∃ (B : Submodule ℝ X) (hB : VectorLattice.IsProjectionBand B),
       P = VectorLattice.bandProjCLM B hB) := rfl
+
 @[simp, grind =] theorem isBandProjection_iff {P : X →L[ℝ] X} :
     P.IsBandProjection ↔ ∃ (B : Submodule ℝ X) (hB : VectorLattice.IsProjectionBand B),
       P = VectorLattice.bandProjCLM B hB := Iff.rfl
@@ -1065,10 +1099,13 @@ instance instContinuousLinearMapClass : ContinuousLinearMapClass (BandProjection
 /-- Pointwise extensionality for bundled band projections. -/
 @[ext] theorem ext {P₁ P₂ : BandProjection X} (h : ∀ x, P₁ x = P₂ x) : P₁ = P₂ :=
   DFunLike.ext P₁ P₂ h
+
 @[simp, grind =] lemma coe_toContinuousLinearMap (P : BandProjection X) :
     ⇑P.toContinuousLinearMap = P := rfl
+
 @[simp, grind =] lemma mk_apply (P : X →L[ℝ] X) (hP : P.IsBandProjection) (x : X) :
     mk P hP x = P x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_inj {P₁ P₂ : BandProjection X} :
     P₁.toContinuousLinearMap = P₂.toContinuousLinearMap ↔ P₁ = P₂ :=
   ⟨fun h ↦ ext fun x ↦ DFunLike.congr_fun h x, congr_arg toContinuousLinearMap⟩
@@ -1094,32 +1131,46 @@ instance instPartialOrder : PartialOrder (BandProjection X) where
 
 /-- Bottom band projection `⊥ = 0`. -/
 instance instBot : Bot (BandProjection X) := ⟨⟨0, ContinuousLinearMap.isBandProjection_zero⟩⟩
+
 /-- Top band projection `⊤ = 1`. -/
 instance instTop : Top (BandProjection X) := ⟨⟨1, ContinuousLinearMap.isBandProjection_one⟩⟩
+
 /-- Complement band projection `Pᶜ = 1 - P`. -/
 instance instCompl : Compl (BandProjection X) := ⟨fun P ↦ ⟨1 - P.1, P.2.one_sub⟩⟩
+
 /-- Binary join `P₁ ⊔ P₂ = P₁ + P₂ - P₁ * P₂` on `BandProjection X`. -/
 instance instMax : Max (BandProjection X) := ⟨fun P₁ P₂ ↦ ⟨P₁.1 + P₂.1 - P₁.1 * P₂.1,
   P₁.2.add_sub_mul P₂.2⟩⟩
+
 /-- Binary meet `P₁ ⊓ P₂ = P₁ * P₂` on `BandProjection X`. -/
 instance instMin : Min (BandProjection X) := ⟨fun P₁ P₂ ↦ ⟨P₁.1 * P₂.1, P₁.2.mul P₂.2⟩⟩
+
 /-- `BandProjection X` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (BandProjection X) := ⟨⊥⟩
 
 @[simp, grind =] lemma toContinuousLinearMap_bot :
     (⊥ : BandProjection X).toContinuousLinearMap = 0 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_top :
     (⊤ : BandProjection X).toContinuousLinearMap = 1 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_compl (P : BandProjection X) :
     Pᶜ.toContinuousLinearMap = 1 - P.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_inf (P₁ P₂ : BandProjection X) :
     (P₁ ⊓ P₂).toContinuousLinearMap = P₁.toContinuousLinearMap * P₂.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_sup (P₁ P₂ : BandProjection X) :
     (P₁ ⊔ P₂).toContinuousLinearMap = P₁.1 + P₂.1 - P₁.1 * P₂.1 := rfl
+
 @[simp, grind =] lemma bot_apply (x : X) : (⊥ : BandProjection X) x = 0 := rfl
+
 @[simp, grind =] lemma top_apply (x : X) : (⊤ : BandProjection X) x = x := rfl
+
 @[simp, grind =] lemma compl_apply (P : BandProjection X) (x : X) : Pᶜ x = x - P x := rfl
+
 @[simp, grind =] lemma inf_apply (P₁ P₂ : BandProjection X) (x : X) : (P₁ ⊓ P₂) x = P₁ (P₂ x) := rfl
+
 @[simp, grind =] lemma sup_apply (P₁ P₂ : BandProjection X) (x : X) :
     (P₁ ⊔ P₂) x = P₁ x + P₂ x - P₁ (P₂ x) := rfl
 
@@ -1201,8 +1252,10 @@ def toRegularOperator (P : BandProjection X) : RegularOperator X X := ⟨P.1, P.
 /-- Definitional unfolding of `BandProjection.toRegularOperator`. -/
 theorem toRegularOperator_def (P : BandProjection X) :
     P.toRegularOperator = ⟨P.1, P.2.isRegular⟩ := rfl
+
 @[simp, grind =] theorem toRegularOperator_apply (P : BandProjection X) (x : X) :
     P.toRegularOperator x = P x := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_toRegularOperator (P : BandProjection X) :
     P.toRegularOperator.toContinuousLinearMap = P.toContinuousLinearMap := rfl
 
@@ -1213,10 +1266,14 @@ theorem toRegularOperator_injective : Function.Injective (toRegularOperator (X :
 /-- `BandProjection.toRegularOperator` reflects and preserves the positive-cone order. -/
 @[simp, grind =] theorem toRegularOperator_le_iff {P₁ P₂ : BandProjection X} :
     P₁.toRegularOperator ≤ P₂.toRegularOperator ↔ P₁ ≤ P₂ := Iff.rfl
+
 @[simp, grind =] theorem toRegularOperator_bot : (⊥ : BandProjection X).toRegularOperator = 0 := rfl
+
 @[simp, grind =] theorem toRegularOperator_top : (⊤ : BandProjection X).toRegularOperator = 1 := rfl
+
 @[simp, grind =] theorem toRegularOperator_compl (P : BandProjection X) :
     Pᶜ.toRegularOperator = 1 - P.toRegularOperator := rfl
+
 @[simp, grind =] theorem toRegularOperator_mul (P₁ P₂ : BandProjection X) :
     P₁.toRegularOperator * P₂.toRegularOperator = (P₁ ⊓ P₂).toRegularOperator := rfl
 
@@ -1236,6 +1293,7 @@ def IsBandProjection (P : RegularOperator X X) : Prop := P.toContinuousLinearMap
 /-- Definitional unfolding of `RegularOperator.IsBandProjection`. -/
 theorem isBandProjection_def (P : RegularOperator X X) :
     P.IsBandProjection = P.toContinuousLinearMap.IsBandProjection := rfl
+
 @[simp, grind =] theorem isBandProjection_iff {P : RegularOperator X X} :
     P.IsBandProjection ↔ P.toContinuousLinearMap.IsBandProjection := Iff.rfl
 

@@ -88,43 +88,53 @@ variable {Γ : Type*} [AddCommGroup Γ]
 `α : Γ →+ CountableTorus`. -/
 def abelianKroneckerSubgroup (α : Γ →+ CountableTorus) : AddSubgroup CountableTorus :=
   α.range.topologicalClosure
+
 /-- Definitional equality unfolding `MeasureTheory.abelianKroneckerSubgroup`. -/
 lemma abelianKroneckerSubgroup_def (α : Γ →+ CountableTorus) :
     abelianKroneckerSubgroup α = α.range.topologicalClosure := rfl
+
 /-- The underlying carrier of `abelianKroneckerSubgroup α` is closed in `CountableTorus`. -/
 theorem isClosed_abelianKroneckerSubgroup (α : Γ →+ CountableTorus) :
     IsClosed (abelianKroneckerSubgroup α : Set CountableTorus) :=
   AddSubgroup.isClosed_topologicalClosure _
+
 /-- The underlying carrier of `abelianKroneckerSubgroup α` is compact in `CountableTorus`. -/
 theorem isCompact_abelianKroneckerSubgroup (α : Γ →+ CountableTorus) :
     IsCompact (abelianKroneckerSubgroup α : Set CountableTorus) :=
   (isClosed_abelianKroneckerSubgroup α).isCompact
+
 /-- The underlying carrier of `abelianKroneckerSubgroup α` is Borel measurable in
 `CountableTorus`. -/
 theorem measurableSet_abelianKroneckerSubgroup (α : Γ →+ CountableTorus) :
     MeasurableSet (abelianKroneckerSubgroup α : Set CountableTorus) :=
   (isClosed_abelianKroneckerSubgroup α).measurableSet
+
 /-- Every image point `α γ` lies in `abelianKroneckerSubgroup α`. -/
 theorem apply_mem_abelianKroneckerSubgroup (α : Γ →+ CountableTorus) (γ : Γ) :
     α γ ∈ abelianKroneckerSubgroup α := AddSubgroup.le_topologicalClosure _ ⟨γ, rfl⟩
 
 /-- The compact metrizable abelian group `closure (α(Γ))` inside `CountableTorus`, as a type. -/
 abbrev AbelianKroneckerGroup (α : Γ →+ CountableTorus) : Type := ↥(abelianKroneckerSubgroup α)
+
 /-- Second-countability of `AbelianKroneckerGroup α` inherited from `CountableTorus`. -/
 instance instSecondCountableTopologyAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
     SecondCountableTopology (AbelianKroneckerGroup α) :=
   TopologicalSpace.Subtype.secondCountableTopology (abelianKroneckerSubgroup α : Set CountableTorus)
+
 /-- Metrizability of `AbelianKroneckerGroup α` inherited from `CountableTorus`. -/
 instance instMetrizableSpaceAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
     TopologicalSpace.MetrizableSpace (AbelianKroneckerGroup α) :=
   TopologicalSpace.MetrizableSpace.subtype (abelianKroneckerSubgroup α : Set CountableTorus)
+
 /-- Compactness of `AbelianKroneckerGroup α` as a closed subgroup of `CountableTorus`. -/
 instance instCompactSpaceAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
     CompactSpace (AbelianKroneckerGroup α) :=
   isCompact_iff_compactSpace.mp (isCompact_abelianKroneckerSubgroup α)
+
 /-- Topological additive group structure on `AbelianKroneckerGroup α`. -/
 instance instIsTopologicalAddGroupAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
     IsTopologicalAddGroup (AbelianKroneckerGroup α) := inferInstance
+
 /-- Borel measurable space compatibility on `AbelianKroneckerGroup α`. -/
 instance instBorelSpaceAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
     BorelSpace (AbelianKroneckerGroup α) := Subtype.borelSpace _
@@ -133,17 +143,21 @@ instance instBorelSpaceAbelianKroneckerGroup (α : Γ →+ CountableTorus) :
 `1` to `⊤ : PositiveCompacts (AbelianKroneckerGroup α)`. -/
 noncomputable def abelianKroneckerHaar (α : Γ →+ CountableTorus) :
     Measure (AbelianKroneckerGroup α) := Measure.addHaarMeasure ⊤
+
 /-- Definitional equality unfolding `MeasureTheory.abelianKroneckerHaar`. -/
 lemma abelianKroneckerHaar_def (α : Γ →+ CountableTorus) :
     abelianKroneckerHaar α = Measure.addHaarMeasure ⊤ := rfl
+
 /-- Additive Haar measure instance for `abelianKroneckerHaar α`. -/
 instance instIsAddHaarMeasureAbelianKroneckerHaar (α : Γ →+ CountableTorus) :
     (abelianKroneckerHaar α).IsAddHaarMeasure := by rw [abelianKroneckerHaar_def]; infer_instance
+
 /-- Probability normalization of `abelianKroneckerHaar α`. -/
 instance instIsProbabilityMeasureAbelianKroneckerHaar (α : Γ →+ CountableTorus) :
     IsProbabilityMeasure (abelianKroneckerHaar α) :=
   ⟨by rw [abelianKroneckerHaar_def, ← TopologicalSpace.PositiveCompacts.coe_top]
       exact Measure.addHaarMeasure_self⟩
+
 /-- Additive translation invariance of `abelianKroneckerHaar α`. -/
 instance instVAddInvariantMeasureAbelianKroneckerHaar (α : Γ →+ CountableTorus) :
     VAddInvariantMeasure (AbelianKroneckerGroup α) (AbelianKroneckerGroup α)
@@ -153,15 +167,18 @@ instance instVAddInvariantMeasureAbelianKroneckerHaar (α : Γ →+ CountableTor
 @[simp] theorem map_add_left_abelianKroneckerHaar (α : Γ →+ CountableTorus)
     (k : AbelianKroneckerGroup α) :
     (abelianKroneckerHaar α).map (k + ·) = abelianKroneckerHaar α := map_add_left_eq_self _ k
+
 /-- Right translation on `AbelianKroneckerGroup α` preserves `abelianKroneckerHaar α`. -/
 @[simp] theorem map_add_right_abelianKroneckerHaar (α : Γ →+ CountableTorus)
     (k : AbelianKroneckerGroup α) :
     (abelianKroneckerHaar α).map (· + k) = abelianKroneckerHaar α := map_add_right_eq_self _ k
+
 /-- Bochner integrals against `abelianKroneckerHaar α` are invariant under left translation. -/
 theorem integral_add_left_abelianKroneckerHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (α : Γ →+ CountableTorus) (G : AbelianKroneckerGroup α → E) (k : AbelianKroneckerGroup α) :
     ∫ z, G (k + z) ∂abelianKroneckerHaar α = ∫ z, G z ∂abelianKroneckerHaar α :=
   integral_add_left_eq_self G k
+
 /-- Bochner integrals against `abelianKroneckerHaar α` are invariant under right translation. -/
 theorem integral_add_right_abelianKroneckerHaar {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (α : Γ →+ CountableTorus) (G : AbelianKroneckerGroup α → E) (k : AbelianKroneckerGroup α) :
@@ -174,9 +191,11 @@ def abelianKroneckerHom (α : Γ →+ CountableTorus) : Γ →+ AbelianKronecker
   toFun γ := ⟨α γ, apply_mem_abelianKroneckerSubgroup α γ⟩
   map_zero' := by ext1; simp
   map_add' _ _ := by ext1; simp
+
 /-- Definitional evaluation of `MeasureTheory.abelianKroneckerHom`. -/
 lemma abelianKroneckerHom_def (α : Γ →+ CountableTorus) (γ : Γ) :
     abelianKroneckerHom α γ = ⟨α γ, apply_mem_abelianKroneckerSubgroup α γ⟩ := rfl
+
 @[simp, grind =] lemma coe_abelianKroneckerHom (α : Γ →+ CountableTorus) (γ : Γ) :
     (abelianKroneckerHom α γ : CountableTorus) = α γ := rfl
 
@@ -303,11 +322,14 @@ end KroneckerMapAPI
 
 section EigenStructure
 private def mkCircle (z : ℂ) (hz : ‖z‖ = 1) : Circle := ⟨z, mem_sphere_zero_iff_norm.mpr hz⟩
+
 @[simp] private lemma coe_mkCircle (z : ℂ) (hz : ‖z‖ = 1) : (mkCircle z hz : ℂ) = z := rfl
+
 private def eigenCharSet (Γ : Type*) {Y : Type*} [MeasurableSpace Y] [VAdd Γ Y]
     (μ : Measure Y) : Set (Γ → ℂ) :=
   {ψ : Γ → ℂ | ∃ h : Y → ℂ, MemLp h 2 μ ∧ ¬ (h =ᵐ[μ] 0) ∧
     ∀ γ : Γ, (fun y ↦ h (γ +ᵥ y)) =ᵐ[μ] fun y ↦ ψ γ * h y}
+
 private lemma integral_comp_measurePreserving_real {Ω : Type*} [MeasurableSpace Ω] {f : Ω → Ω}
     {μ : Measure Ω} (hf : MeasurePreserving f μ μ) {g : Ω → ℝ} (hg : AEStronglyMeasurable g μ) :
     ∫ x, g (f x) ∂μ = ∫ x, g x ∂μ := by
@@ -517,8 +539,10 @@ end EigenStructure
 section MainTheorem
 private noncomputable abbrev unitCircleHomeomorph : UnitAddCircle ≃ₜ Circle :=
   AddCircle.homeomorphCircle (T := (1 : ℝ)) one_ne_zero
+
 private lemma unitCircleHomeomorph_symm_one : unitCircleHomeomorph.symm 1 = 0 :=
   unitCircleHomeomorph.injective (by simp [unitCircleHomeomorph, AddCircle.homeomorphCircle_apply])
+
 private lemma unitCircleHomeomorph_symm_mul (z₁ z₂ : Circle) :
     unitCircleHomeomorph.symm (z₁ * z₂) =
       unitCircleHomeomorph.symm z₁ + unitCircleHomeomorph.symm z₂ := by
@@ -531,6 +555,7 @@ private lemma unitCircleHomeomorph_symm_mul (z₁ z₂ : Circle) :
     ← AddCircle.homeomorphCircle_apply (T := (1 : ℝ)) one_ne_zero,
     show AddCircle.homeomorphCircle (T := (1 : ℝ)) one_ne_zero = unitCircleHomeomorph from rfl,
     Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
+
 private lemma measurable_lift_unitAddCircle {Y : Type*} [MeasurableSpace Y]
     {u : Y → ℂ} (hu_meas : Measurable u) (hu_norm : ∀ y : Y, ‖u y‖ = 1) :
     Measurable fun y ↦ unitCircleHomeomorph.symm (mkCircle (u y) (hu_norm y)) := by
@@ -540,6 +565,7 @@ private lemma measurable_lift_unitAddCircle {Y : Type*} [MeasurableSpace Y]
     (measurable_generateFrom fun U hU ↦ ?_)
   obtain ⟨V, hV_open, rfl⟩ := isOpen_induced_iff.mp hU
   exact hV_open.measurableSet.preimage hu_meas
+
 private lemma isProbabilityMeasure_map_of_measurable {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] {μ : Measure α} [IsProbabilityMeasure μ] {f : α → β} (hf : Measurable f) :
     IsProbabilityMeasure (μ.map f) :=

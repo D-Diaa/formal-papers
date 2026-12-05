@@ -137,6 +137,7 @@ theorem toPSL2Z_def :
 
 @[simp, grind =] theorem toPSL2Z_sigma_zero : toPSL2Z (sigma (0 : Fin (3 - 1))) = rademacherL :=
   liftBraid3_sigma_zero ..
+
 @[simp, grind =] theorem toPSL2Z_sigma_one : toPSL2Z (sigma (1 : Fin (3 - 1))) = rademacherR⁻¹ :=
   liftBraid3_sigma_one ..
 
@@ -199,17 +200,22 @@ theorem quotientFullTwistEquivPSL2Z_def :
     quotientFullTwistEquivPSL2Z.toMonoidHom =
       QuotientGroup.lift (Subgroup.zpowers (fullTwist 3)) toPSL2Z
         (Subgroup.zpowers_le.mpr toPSL2Z_fullTwist) := rfl
+
 @[simp, grind =] theorem quotientFullTwistEquivPSL2Z_mk (b : BraidGroup 3) :
     quotientFullTwistEquivPSL2Z (QuotientGroup.mk b) = toPSL2Z b := rfl
+
 @[simp, grind =] theorem quotientFullTwistEquivPSL2Z_symm_coe_S :
     quotientFullTwistEquivPSL2Z.symm (S : PSL(2, ℤ)) = QuotientGroup.mk (halfTwist 3) := by
   simp [quotientFullTwistEquivPSL2Z]
+
 @[simp, grind =] theorem quotientFullTwistEquivPSL2Z_symm_coe_T_mul_coe_S :
     quotientFullTwistEquivPSL2Z.symm ((T : PSL(2, ℤ)) * S) =
       QuotientGroup.mk (torusBraid 3)⁻¹ := by simp [quotientFullTwistEquivPSL2Z]
+
 @[simp, grind =] theorem quotientFullTwistEquivPSL2Z_symm_rademacherL :
     quotientFullTwistEquivPSL2Z.symm rademacherL = QuotientGroup.mk (sigma (0 : Fin (3 - 1))) :=
   quotientFullTwistEquivPSL2Z.injective (by simp)
+
 @[simp, grind =] theorem quotientFullTwistEquivPSL2Z_symm_rademacherR :
     quotientFullTwistEquivPSL2Z.symm rademacherR =
       QuotientGroup.mk (sigma (1 : Fin (3 - 1)))⁻¹ :=
@@ -242,6 +248,7 @@ theorem quotientCenterEquivPSL2Z_def :
     quotientCenterEquivPSL2Z =
       (QuotientGroup.quotientMulEquivOfEq (center_eq_zpowers_fullTwist le_rfl)).trans
         quotientFullTwistEquivPSL2Z := rfl
+
 @[simp, grind =] theorem quotientCenterEquivPSL2Z_mk (b : BraidGroup 3) :
     quotientCenterEquivPSL2Z (QuotientGroup.mk b) = toPSL2Z b := rfl
 
@@ -254,10 +261,13 @@ def posBraid3Word (w : List Bool) : BraidGroup 3 :=
 theorem posBraid3Word_def (w : List Bool) :
     posBraid3Word w =
       (w.map fun b ↦ if b then sigma (0 : Fin (3 - 1)) else (sigma (1 : Fin (3 - 1)))⁻¹).prod := rfl
+
 @[simp, grind =] theorem posBraid3Word_nil : posBraid3Word [] = 1 := rfl
+
 @[simp, grind =] theorem posBraid3Word_cons (b : Bool) (w : List Bool) :
     posBraid3Word (b :: w) =
       (if b then sigma (0 : Fin (3 - 1)) else (sigma (1 : Fin (3 - 1)))⁻¹) * posBraid3Word w := rfl
+
 @[simp, grind =] theorem posBraid3Word_append (w₁ w₂ : List Bool) :
     posBraid3Word (w₁ ++ w₂) = posBraid3Word w₁ * posBraid3Word w₂ := by
   simp [posBraid3Word, List.map_append, List.prod_append]
@@ -314,29 +324,34 @@ namespace TwistedBraid3
 /-- Canonical homomorphism `BraidGroup 3 →* TwistedBraid3 m` sending `b` to `[(b, 1)]`. -/
 def braidHom (m : ℤ) : BraidGroup 3 →* TwistedBraid3 m :=
   (QuotientGroup.mk' (twistedRelSubgroup m)).comp (MonoidHom.inl (BraidGroup 3) (Multiplicative ℤ))
+
 /-- Definitional unfolding of `TwistedBraid3.braidHom`. -/
 theorem braidHom_def (m : ℤ) (b : BraidGroup 3) :
     braidHom m b = QuotientGroup.mk (b, (1 : Multiplicative ℤ)) := rfl
 
 /-- First braid generator `gen₁ m = [(sigma 0, 1)]` of `TwistedBraid3 m`. -/
 def gen₁ (m : ℤ) : TwistedBraid3 m := braidHom m (sigma (0 : Fin (3 - 1)))
+
 /-- Definitional unfolding of `TwistedBraid3.gen₁`. -/
 theorem gen₁_def (m : ℤ) : gen₁ m = braidHom m (sigma (0 : Fin (3 - 1))) := rfl
 
 /-- Second braid generator `gen₂ m = [(sigma 1, 1)]` of `TwistedBraid3 m`. -/
 def gen₂ (m : ℤ) : TwistedBraid3 m := braidHom m (sigma (1 : Fin (3 - 1)))
+
 /-- Definitional unfolding of `TwistedBraid3.gen₂`. -/
 theorem gen₂_def (m : ℤ) : gen₂ m = braidHom m (sigma (1 : Fin (3 - 1))) := rfl
 
 /-- Canonical central inclusion `Multiplicative ℤ →* TwistedBraid3 m` sending `k` to `[(1, k)]`. -/
 def shiftHom (m : ℤ) : Multiplicative ℤ →* TwistedBraid3 m :=
   (QuotientGroup.mk' (twistedRelSubgroup m)).comp (MonoidHom.inr (BraidGroup 3) (Multiplicative ℤ))
+
 /-- Definitional unfolding of `TwistedBraid3.shiftHom`. -/
 theorem shiftHom_def (m : ℤ) (k : Multiplicative ℤ) :
     shiftHom m k = QuotientGroup.mk ((1 : BraidGroup 3), k) := rfl
 
 /-- Central shift generator `shiftGen m = [(1, ofAdd 1)]` of `TwistedBraid3 m`. -/
 def shiftGen (m : ℤ) : TwistedBraid3 m := shiftHom m (Multiplicative.ofAdd 1)
+
 /-- Definitional unfolding of `TwistedBraid3.shiftGen`. -/
 theorem shiftGen_def (m : ℤ) : shiftGen m = shiftHom m (Multiplicative.ofAdd 1) := rfl
 
@@ -403,16 +418,22 @@ theorem modProj_def (m : ℤ) :
     modProj m = QuotientGroup.lift (twistedRelSubgroup m)
       (toPSL2Z.comp (MonoidHom.fst (BraidGroup 3) (Multiplicative ℤ)))
       (Subgroup.zpowers_le.mpr (by simp)) := rfl
+
 @[simp, grind =] theorem modProj_mk (m : ℤ) (b : BraidGroup 3) (k : Multiplicative ℤ) :
     modProj m (QuotientGroup.mk (b, k)) = toPSL2Z b := rfl
+
 @[simp, grind =] theorem modProj_braidHom (m : ℤ) (b : BraidGroup 3) :
     modProj m (braidHom m b) = toPSL2Z b := rfl
+
 @[simp, grind =] theorem modProj_gen₁ (m : ℤ) : modProj m (gen₁ m) = rademacherL :=
   toPSL2Z_sigma_zero
+
 @[simp, grind =] theorem modProj_gen₂ (m : ℤ) : modProj m (gen₂ m) = rademacherR⁻¹ :=
   toPSL2Z_sigma_one
+
 @[simp, grind =] theorem modProj_shiftHom (m : ℤ) (k : Multiplicative ℤ) :
     modProj m (shiftHom m k) = 1 := map_one toPSL2Z
+
 @[simp, grind =] theorem modProj_shiftGen (m : ℤ) : modProj m (shiftGen m) = 1 := map_one toPSL2Z
 
 /-- `modProj m : TwistedBraid3 m →* PSL(2, ℤ)` is surjective for every `m : ℤ`. -/
@@ -483,10 +504,12 @@ def lift {G : Type*} [Group G] (m : ℤ) (a b z : G) (hab : a * b * a = b * a * 
     (hab : a * b * a = b * a * b) (hza : z * a = a * z) (hzb : z * b = b * z)
     (hpow : (a * b) ^ 3 = z ^ m) : lift m a b z hab hza hzb hpow (gen₁ m) = a := by
   rw [lift, gen₁_def, braidHom_def, QuotientGroup.lift_mk]; simp
+
 @[simp, grind =] theorem lift_gen₂ {G : Type*} [Group G] (m : ℤ) (a b z : G)
     (hab : a * b * a = b * a * b) (hza : z * a = a * z) (hzb : z * b = b * z)
     (hpow : (a * b) ^ 3 = z ^ m) : lift m a b z hab hza hzb hpow (gen₂ m) = b := by
   rw [lift, gen₂_def, braidHom_def, QuotientGroup.lift_mk]; simp
+
 @[simp, grind =] theorem lift_shiftGen {G : Type*} [Group G] (m : ℤ) (a b z : G)
     (hab : a * b * a = b * a * b) (hza : z * a = a * z) (hzb : z * b = b * z)
     (hpow : (a * b) ^ 3 = z ^ m) : lift m a b z hab hza hzb hpow (shiftGen m) = z := by
@@ -542,15 +565,19 @@ theorem twistedBraid3OneEquiv_def :
       TwistedBraid3.lift 1 (sigma (0 : Fin (3 - 1))) (sigma (1 : Fin (3 - 1))) (fullTwist 3)
         (sigma_braid (Or.inl rfl)) (commute_fullTwist 3 _).eq (commute_fullTwist 3 _).eq
         (by rw [← torusBraid_three, torusBraid_pow_eq_fullTwist, zpow_one]) := rfl
+
 @[simp, grind =] theorem twistedBraid3OneEquiv_gen₁ :
     twistedBraid3OneEquiv (TwistedBraid3.gen₁ 1) = sigma (0 : Fin (3 - 1)) := by
   simp [twistedBraid3OneEquiv]
+
 @[simp, grind =] theorem twistedBraid3OneEquiv_gen₂ :
     twistedBraid3OneEquiv (TwistedBraid3.gen₂ 1) = sigma (1 : Fin (3 - 1)) := by
   simp [twistedBraid3OneEquiv]
+
 @[simp, grind =] theorem twistedBraid3OneEquiv_shiftGen :
     twistedBraid3OneEquiv (TwistedBraid3.shiftGen 1) = fullTwist 3 := by
   simp [twistedBraid3OneEquiv]
+
 @[simp, grind =] theorem twistedBraid3OneEquiv_symm_apply (b : BraidGroup 3) :
     twistedBraid3OneEquiv.symm b = TwistedBraid3.braidHom 1 b := rfl
 
@@ -585,24 +612,33 @@ noncomputable def weight (m : ℤ) (g : TwistedBraid3 m) : ℝ := Multiplicative
 /-- Definitional unfolding of `TwistedBraid3.weight`. -/
 theorem weight_def (m : ℤ) (g : TwistedBraid3 m) :
     weight m g = Multiplicative.toAdd (weightHom m g) := rfl
+
 @[simp, grind =] theorem weight_mul (m : ℤ) (x y : TwistedBraid3 m) :
     weight m (x * y) = weight m x + weight m y := by rw [weight_def, map_mul, toAdd_mul]; rfl
+
 @[simp, grind =] theorem weight_one (m : ℤ) : weight m 1 = 0 := by
   rw [weight_def, map_one, toAdd_one]
+
 @[simp, grind =] theorem weight_inv (m : ℤ) (x : TwistedBraid3 m) : weight m x⁻¹ = -weight m x := by
   rw [weight_def, map_inv, toAdd_inv]; rfl
+
 @[simp, grind =] theorem weight_pow (m : ℤ) (x : TwistedBraid3 m) (n : ℕ) :
     weight m (x ^ n) = (n : ℝ) * weight m x := by
   rw [weight_def, map_pow, toAdd_pow, nsmul_eq_mul]; rfl
+
 @[simp, grind =] theorem weight_zpow (m : ℤ) (x : TwistedBraid3 m) (k : ℤ) :
     weight m (x ^ k) = (k : ℝ) * weight m x := by
   rw [weight_def, map_zpow, toAdd_zpow, zsmul_eq_mul]; rfl
+
 /-- `TwistedBraid3.weight m` is invariant under conjugation. -/
 theorem weight_conj (m : ℤ) (x g : TwistedBraid3 m) : weight m (x * g * x⁻¹) = weight m g := by simp
+
 @[simp, grind =] theorem weight_gen₁ (m : ℤ) : weight m (gen₁ m) = (m : ℝ) / 6 := by
   rw [weight_def, weightHom, lift_gen₁, toAdd_ofAdd]
+
 @[simp, grind =] theorem weight_gen₂ (m : ℤ) : weight m (gen₂ m) = (m : ℝ) / 6 := by
   rw [weight_def, weightHom, lift_gen₂, toAdd_ofAdd]
+
 @[simp, grind =] theorem weight_shiftGen (m : ℤ) : weight m (shiftGen m) = 1 := by
   rw [weight_def, weightHom, lift_shiftGen, toAdd_ofAdd]
 
@@ -632,21 +668,27 @@ def posWord (m : ℤ) (w : List Bool) : TwistedBraid3 m :=
 /-- Definitional unfolding of `TwistedBraid3.posWord`. -/
 theorem posWord_def (m : ℤ) (w : List Bool) :
     posWord m w = (w.map fun b ↦ if b then gen₁ m else (gen₂ m)⁻¹).prod := rfl
+
 @[simp, grind =] theorem posWord_nil (m : ℤ) : posWord m [] = 1 := rfl
+
 @[simp, grind =] theorem posWord_cons (m : ℤ) (b : Bool) (w : List Bool) :
     posWord m (b :: w) = (if b then gen₁ m else (gen₂ m)⁻¹) * posWord m w := rfl
+
 @[simp, grind =] theorem posWord_append (m : ℤ) (w₁ w₂ : List Bool) :
     posWord m (w₁ ++ w₂) = posWord m w₁ * posWord m w₂ := by
   simp [posWord, List.map_append, List.prod_append]
+
 /-- `posWord m w` equals `braidHom m (posBraid3Word w)`. -/
 theorem posWord_eq_braidHom_posBraid3Word (m : ℤ) (w : List Bool) :
     posWord m w = braidHom m (posBraid3Word w) := by
   induction w with
   | nil => simp
   | cons b _ ih => cases b <;> simp [ih, gen₁_def, gen₂_def]
+
 @[simp, grind =] theorem modProj_posWord (m : ℤ) (w : List Bool) :
     modProj m (posWord m w) = lrWord w := by
   rw [posWord_eq_braidHom_posBraid3Word, modProj_braidHom, toPSL2Z_posBraid3Word]
+
 @[simp, grind =] theorem weight_posWord (m : ℤ) (w : List Bool) :
     weight m (posWord m w) = ((m : ℝ) / 6) * (lrExponentDiff w : ℝ) := by
   rw [posWord_eq_braidHom_posBraid3Word, weight_braidHom, exponentSum_posBraid3Word, toAdd_ofAdd]

@@ -175,8 +175,10 @@ private theorem deriv_evenSincSqrt_rel_of_nonneg {s : ℝ} (hs : 0 ≤ s) :
     (contDiff_evenCosSqrt.continuous.add contDiff_evenSincSqrt.continuous)) hs
 
 private def cgDx : (ℝ × ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+
 private def cgDy : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+
 private def cgDz : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
@@ -966,7 +968,9 @@ end OpenBooksAndStabilization
 section CayleyHeisenberg
 
 private def cayleyR (p : ℝ × ℝ × ℝ) : ℝ := 1 + (p.1 ^ 2 + p.2.1 ^ 2) / 4
+
 private def cayleyTau (p : ℝ × ℝ × ℝ) : ℝ := p.1 * p.2.1 / 2 - p.2.2
+
 private def cayleyDenom (p : ℝ × ℝ × ℝ) : ℝ := cayleyR p ^ 2 + cayleyTau p ^ 2
 
 private theorem one_le_cayleyR (p : ℝ × ℝ × ℝ) : 1 ≤ cayleyR p := by

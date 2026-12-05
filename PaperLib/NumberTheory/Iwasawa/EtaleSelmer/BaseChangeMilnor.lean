@@ -88,39 +88,50 @@ variable {ℓ : ℕ} [Fact (Nat.Prime ℓ)] {G : Type*} [Group G] [TopologicalSp
 /-- Scoped additive group instance on `PadicTateLine χ r`. -/
 scoped instance instAddCommGroupPadicTateLine : AddCommGroup (PadicTateLine χ r) :=
   PadicTateLine.instAddCommGroup χ r
+
 /-- Scoped `ℤ_[ℓ]`-scalar action on `PadicTateLine χ r`. -/
 scoped instance instSMulPadicIntPadicTateLine : SMul ℤ_[ℓ] (PadicTateLine χ r) :=
   PadicTateLine.instSMulPadicInt χ r
+
 /-- Scoped `ℤ_[ℓ]`-module structure on `PadicTateLine χ r`. -/
 scoped instance instModulePadicIntPadicTateLine : Module ℤ_[ℓ] (PadicTateLine χ r) :=
   PadicTateLine.instModulePadicInt χ r
+
 /-- Scoped `ℓ`-adic topology on `PadicTateLine χ r`. -/
 scoped instance instTopologicalSpacePadicTateLine : TopologicalSpace (PadicTateLine χ r) :=
   PadicTateLine.instTopologicalSpace χ r
+
 /-- Scoped Hausdorff instance on `PadicTateLine χ r`. -/
 scoped instance instT2SpacePadicTateLine : T2Space (PadicTateLine χ r) :=
   PadicTateLine.instT2Space χ r
+
 /-- Scoped compactness instance on `PadicTateLine χ r`. -/
 scoped instance instCompactSpacePadicTateLine : CompactSpace (PadicTateLine χ r) :=
   PadicTateLine.instCompactSpace χ r
+
 /-- Scoped topological additive group instance on `PadicTateLine χ r`. -/
 scoped instance instIsTopologicalAddGroupPadicTateLine :
     IsTopologicalAddGroup (PadicTateLine χ r) :=
   PadicTateLine.instIsTopologicalAddGroup χ r
+
 /-- Scoped continuity of `ℤ_[ℓ]`-scalar multiplication on `PadicTateLine χ r`. -/
 scoped instance instContinuousSMulPadicIntPadicTateLine :
     ContinuousSMul ℤ_[ℓ] (PadicTateLine χ r) :=
   PadicTateLine.instContinuousSMulPadicInt χ r
+
 /-- Scoped twisted `G`-action on `PadicTateLine χ r`. -/
 scoped instance instSMulGPadicTateLine : SMul G (PadicTateLine χ r) :=
   PadicTateLine.instSMulG χ r
+
 /-- Scoped distributive `G`-action on `PadicTateLine χ r`. -/
 scoped instance instDistribMulActionGPadicTateLine : DistribMulAction G (PadicTateLine χ r) :=
   PadicTateLine.instDistribMulActionG χ r
+
 /-- Scoped commutativity of the `G`- and `ℤ_[ℓ]`-actions on `PadicTateLine χ r`. -/
 scoped instance instSMulCommClassGPadicIntPadicTateLine :
     SMulCommClass G ℤ_[ℓ] (PadicTateLine χ r) :=
   PadicTateLine.instSMulCommClassGPadicInt χ r
+
 /-- Scoped continuity of the twisted `G`-action on `PadicTateLine χ r`. -/
 scoped instance instContinuousSMulGPadicTateLine : ContinuousSMul G (PadicTateLine χ r) :=
   PadicTateLine.instContinuousSMulG χ r

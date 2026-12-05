@@ -980,12 +980,16 @@ instance : SMul ℤ (InhomogFracSobolev hs hV_meas hV_nn) where
 
 @[simp] theorem toFracSobolev_zero :
     (0 : InhomogFracSobolev hs hV_meas hV_nn).toFracSobolev = 0 := by rfl
+
 @[simp] theorem toFracSobolev_add (u v : InhomogFracSobolev hs hV_meas hV_nn) :
     (u + v).toFracSobolev = u.toFracSobolev + v.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_neg (u : InhomogFracSobolev hs hV_meas hV_nn) :
     (-u).toFracSobolev = -u.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_sub (u v : InhomogFracSobolev hs hV_meas hV_nn) :
     (u - v).toFracSobolev = u.toFracSobolev - v.toFracSobolev := by rfl
+
 @[simp] theorem toFracSobolev_smul (c : ℝ) (u : InhomogFracSobolev hs hV_meas hV_nn) :
     (c • u).toFracSobolev = c • u.toFracSobolev := by rfl
 
@@ -1238,6 +1242,7 @@ def equivInhomogWeightedFracSobolev (hN : 2 * s < Module.finrank ℝ E) :
 @[simp] theorem equivInhomogWeightedFracSobolev_toFracSobolev (hN : 2 * s < Module.finrank ℝ E)
     (u : InhomogWeightedFracSobolev hs hN hV_meas hV_nn) :
     (equivInhomogWeightedFracSobolev hN u).toFracSobolev = u.toFracSobolev := by rfl
+
 @[simp] theorem equivInhomogWeightedFracSobolev_symm_toFracSobolev
     (hN : 2 * s < Module.finrank ℝ E) (u : InhomogFracSobolev hs hV_meas hV_nn) :
     ((equivInhomogWeightedFracSobolev hN).symm u).toFracSobolev = u.toFracSobolev := by rfl

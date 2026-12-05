@@ -1036,7 +1036,7 @@ lemma exists_phasePartialDeriv_guoGammaWith {d : ℕ} (α β : Fin d → ℕ)
 
 end GammaWithPhaseShift
 
-/-! ### Section 3: Weighted $L^2_\nu$ and Unweighted $L^2_v$ Velocity Bilinear Estimates -/
+/-! ### Section 3: Velocity-Weight and Collision-Integral Helper Lemmas -/
 
 section VelocityBilinearEst
 

@@ -381,14 +381,19 @@ noncomputable instance instAddCommGroup : AddCommGroup (ContinuousH1ZpTwist G χ
   sub_eq_add_neg _ _ := ext fun _ => sub_eq_add_neg _ _; add_comm _ _ := ext fun _ => add_comm _ _
 
 @[simp] theorem level_zero (n : ℕ) : (0 : ContinuousH1ZpTwist G χ i).level n = 0 := by rfl
+
 @[simp] theorem level_add (x y : ContinuousH1ZpTwist G χ i) (n : ℕ) :
     (x + y).level n = x.level n + y.level n := by rfl
+
 @[simp] theorem level_neg (x : ContinuousH1ZpTwist G χ i) (n : ℕ) :
     (-x).level n = -x.level n := by rfl
+
 @[simp] theorem level_sub (x y : ContinuousH1ZpTwist G χ i) (n : ℕ) :
     (x - y).level n = x.level n - y.level n := by rfl
+
 @[simp] theorem level_nsmul (k : ℕ) (x : ContinuousH1ZpTwist G χ i) (n : ℕ) :
     (k • x).level n = k • x.level n := by rfl
+
 @[simp] theorem level_zsmul (k : ℤ) (x : ContinuousH1ZpTwist G χ i) (n : ℕ) :
     (k • x).level n = k • x.level n := by rfl
 

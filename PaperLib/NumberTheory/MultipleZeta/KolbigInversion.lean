@@ -47,10 +47,12 @@ private lemma real_hasSum_pow_div_factorial (x : ℝ) :
     ((NormedSpace.expSeries_radius_eq_top ℝ ℝ).symm ▸
       Metric.mem_eball.mpr (edist_lt_top _ _))).congr_fun fun n ↦ ?_
   rw [smul_eq_mul, inv_mul_eq_div]
+
 private lemma integrableOn_rpow_Ioo {r : ℝ} (hr : -1 < r) {a b : ℝ} (hab : a ≤ b) :
     IntegrableOn (fun t : ℝ ↦ t ^ r) (Ioo a b) :=
   (intervalIntegrable_iff_integrableOn_Ioo_of_le hab).mp
     (intervalIntegral.intervalIntegrable_rpow' hr)
+
 private lemma summable_of_integral_tsum_nonneg {F : ℕ × ℕ → ℝ → ℝ} {c : ℕ × ℕ → ℝ}
     {maj : ℝ → ℝ}
     (hF_int : ∀ p, IntegrableOn (F p) (Ioo (0 : ℝ) 1))
@@ -86,6 +88,7 @@ private lemma summable_of_integral_tsum_nonneg {F : ℕ × ℕ → ℝ → ℝ} 
   have hcoe : Summable (fun p : ℕ × ℕ ↦ (c p).toNNReal) :=
     ENNReal.tsum_coe_ne_top_iff_summable.mp hfin.ne
   exact (NNReal.summable_coe.mpr hcoe).congr fun p ↦ Real.coe_toNNReal _ (hc_nn p)
+
 private lemma summable_multipleZeta_cons_replicate_one_real_nonneg {r₁ r₂ : ℝ}
     (hr₁0 : 0 ≤ r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 ≤ r₂) (hr₂1 : r₂ < 1) :
     Summable fun p : ℕ × ℕ ↦
@@ -105,14 +108,17 @@ section CoeffExtraction
 private lemma fin2_finsupp_eq (e : Fin 2 →₀ ℕ) :
     e = Finsupp.single 0 (e 0) + Finsupp.single 1 (e 1) := by
   ext i; fin_cases i <;> simp
+
 private lemma fin2_degree (e : Fin 2 →₀ ℕ) : e.degree = e 0 + e 1 := by
   nth_rw 1 [fin2_finsupp_eq e]; simp
+
 private lemma eval_scale_monomial (z u v r : ℝ) (e : Fin 2 →₀ ℕ) :
     MvPolynomial.eval ![z * u, z * v] (MvPolynomial.monomial e r) =
       z ^ e.degree * (r * u ^ e 0 * v ^ e 1) := by
   rw [MvPolynomial.eval_monomial, Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _),
     Fin.prod_univ_two, fin2_degree]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_pow, pow_add]; ring
+
 private lemma tendsto_range_sum_nhds {M : ℕ} {f : ℕ → ℕ → ℝ} {l : ℕ → ℝ}
     (hf : ∀ k ∈ Finset.range M, Tendsto (f k) atTop (𝓝 (l k))) :
     Tendsto (fun n ↦ ∑ k ∈ Finset.range M, f k n) atTop (𝓝 (∑ k ∈ Finset.range M, l k)) := by
@@ -123,6 +129,7 @@ private lemma tendsto_range_sum_nhds {M : ℕ} {f : ℕ → ℕ → ℝ} {l : �
     exact (ih fun k hk ↦
       hf k (Finset.mem_range.mpr (Nat.lt_succ_of_lt (Finset.mem_range.mp hk)))).add
       (hf M (Finset.mem_range.mpr (Nat.lt_succ_self M)))
+
 private lemma eq_zero_of_abs_sum_le_pow_succ {c : ℕ → ℝ} {N : ℕ} {δ C : ℝ} (hδ : 0 < δ)
     (hbound : ∀ z ∈ Ioo (0 : ℝ) δ,
       |∑ d ∈ Finset.range (N + 1), c d * z ^ d| ≤ C * z ^ (N + 1)) :
@@ -179,6 +186,7 @@ private lemma eq_zero_of_abs_sum_le_pow_succ {c : ℕ → ℝ} {N : ℕ} {δ C :
           rw [mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega)]
     exact abs_nonpos_iff.mp (le_of_tendsto_of_tendsto hlhs_lim hrhs_lim
       (Eventually.of_forall hle_seq))
+
 private lemma coeff_eq_zero_of_eval_scale_bound {R : MvPolynomial (Fin 2) ℝ} {N : ℕ}
     {a b δ : ℝ} (hab : a < b) (hδ : 0 < δ)
     (hbound : ∀ u ∈ Ioo a b, ∀ v ∈ Ioo a b,
@@ -250,6 +258,7 @@ private lemma coeff_eq_zero_of_eval_scale_bound {R : MvPolynomial (Fin 2) ℝ} {
       · intro hnot; exact (hnot (Finset.mem_filter.mpr ⟨he_supp, rfl⟩)).elim
     rwa [hsingle] at hzero
   · exact MvPolynomial.notMem_support_iff.mp he_supp
+
 private lemma abs_sum_sub_tsum_le_of_compl_le {α : Type*} (s : Finset α)
     {f maj : α → ℝ} {z : ℝ} (hz : 0 ≤ z)
     (hf : Summable f) (hmaj : Summable maj) (hmaj_nn : ∀ p, 0 ≤ maj p)
@@ -275,6 +284,7 @@ end CoeffExtraction
 section KolbigInversion
 private noncomputable def kolbigSigma (m p : ℕ) : ℝ :=
   (-1 : ℝ) ^ p * (nielsenPolylog m p (-1 : ℂ)).re
+
 private lemma kolbigSigma_eq_integral (m p : ℕ) :
     kolbigSigma (m + 1) (p + 1) =
       ∫ t in Ioo (0 : ℝ) 1,
@@ -312,6 +322,7 @@ private lemma kolbigSigma_eq_integral (m p : ℕ) :
         rw [← MeasureTheory.integral_div]
         refine setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ ?_
         push_cast; ring
+
 private lemma kolbigSigma_nonneg (m p : ℕ) : 0 ≤ kolbigSigma (m + 1) (p + 1) := by
   rw [kolbigSigma_eq_integral]
   refine setIntegral_nonneg measurableSet_Ioo fun t ht ↦ ?_
@@ -319,9 +330,11 @@ private lemma kolbigSigma_nonneg (m p : ℕ) : 0 ≤ kolbigSigma (m + 1) (p + 1)
   have h2 : 0 ≤ Real.log (1 + t) := Real.log_nonneg (by linarith [ht.1])
   exact div_nonneg (mul_nonneg (div_nonneg (pow_nonneg h1 _) (by positivity))
     (div_nonneg (pow_nonneg h2 _) (by positivity))) ht.1.le
+
 private noncomputable def kolbigIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) (t : ℝ) : ℝ :=
   ((-Real.log t) ^ p.1 / (p.1.factorial : ℝ) * x ^ (p.1 + 1)) *
     (Real.log (1 + t) ^ (p.2 + 1) / ((p.2 + 1).factorial : ℝ) * y ^ (p.2 + 1)) / t
+
 private lemma integrableOn_kolbigIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     IntegrableOn (kolbigIntegrandTerm x y p) (Ioo (0 : ℝ) 1) := by
   have hint := Complex.reCLM.integrable_comp
@@ -366,6 +379,7 @@ private lemma integrableOn_kolbigIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     _ = (-1 : ℝ) ^ p.1 * Real.log t ^ p.1 / (p.1.factorial : ℝ) * x ^ (p.1 + 1) *
           (Real.log (1 + t) ^ (p.2 + 1) / ((p.2 + 1).factorial : ℝ) * y ^ (p.2 + 1)) / t := by
         ring
+
 private lemma integral_kolbigIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
     (∫ t in Ioo (0 : ℝ) 1, kolbigIntegrandTerm x y p t) =
       kolbigSigma (p.1 + 1) (p.2 + 1) * x ^ (p.1 + 1) * y ^ (p.2 + 1) := by
@@ -377,6 +391,7 @@ private lemma integral_kolbigIntegrandTerm (x y : ℝ) (p : ℕ × ℕ) :
   rw [setIntegral_congr_fun measurableSet_Ioo hcongr, MeasureTheory.integral_const_mul,
     ← kolbigSigma_eq_integral p.1 p.2]
   ring
+
 private lemma hasSum_kolbigIntegrandTerm (x y : ℝ) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     HasSum (fun p : ℕ × ℕ ↦ kolbigIntegrandTerm x y p t)
       (x * t ^ (-x - 1) * ((1 + t) ^ y - 1)) := by
@@ -409,6 +424,7 @@ private lemma hasSum_kolbigIntegrandTerm (x y : ℝ) {t : ℝ} (ht : t ∈ Ioo (
     simp only [Real.norm_eq_abs, abs_mul, abs_div, abs_pow, Nat.abs_cast, add_comm n 1]; ring
   refine (h1'.mul h2 (summable_mul_of_summable_norm h1_norm h2_norm)).congr_fun fun p ↦ ?_
   dsimp only [kolbigIntegrandTerm]; rw [pow_succ x p.1]; ring
+
 private lemma summable_kolbigSigma_real_nonneg {r₁ r₂ : ℝ}
     (hr₁0 : 0 ≤ r₁) (hr₁1 : r₁ < 1) (hr₂0 : 0 ≤ r₂) :
     Summable fun p : ℕ × ℕ ↦
@@ -461,6 +477,7 @@ private lemma summable_kolbigSigma_real_nonneg {r₁ r₂ : ℝ}
   exact div_nonneg (mul_nonneg (mul_nonneg (div_nonneg (pow_nonneg h1 _) (by positivity))
     (pow_nonneg hr₁0 _)) (mul_nonneg (div_nonneg (pow_nonneg h2 _) (by positivity))
     (pow_nonneg hr₂0 _))) ht.1.le
+
 private lemma kolbig_real_integral_eq {x : ℝ} (hx : x ∈ Ioo (-1 / 2 : ℝ) 0) (y : ℝ) :
     (∑' p : ℕ × ℕ, kolbigSigma (p.1 + 1) (p.2 + 1) * x ^ (p.1 + 1) * y ^ (p.2 + 1)) =
       x * ∫ t in Ioo (0 : ℝ) 1, t ^ (-x - 1) * ((1 + t) ^ y - 1) := by
@@ -483,6 +500,7 @@ private lemma kolbig_real_integral_eq {x : ℝ} (hx : x ∈ Ioo (-1 / 2 : ℝ) 0
   rw [hcomm, ← MeasureTheory.integral_const_mul]
   refine setIntegral_congr_fun measurableSet_Ioo fun t ht ↦ ?_
   rw [(hasSum_kolbigIntegrandTerm x y ht).tsum_eq]; ring
+
 private lemma kolbig_beta_identity {x y : ℝ}
     (hx : x ∈ Ioo (-1 / 3 : ℝ) 0) (hy : y ∈ Ioo (-1 / 3 : ℝ) 0) :
     (∑' p : ℕ × ℕ, kolbigSigma (p.1 + 1) (p.2 + 1) * x ^ (p.1 + 1) * y * (x + y) ^ p.2) +
@@ -702,6 +720,7 @@ private lemma kolbig_beta_identity {x y : ℝ}
     refine tsum_congr fun p ↦ ?_; rw [pow_succ]; ring
   rw [← hfact1, ← hfact2, ← mul_add] at hsum_K
   exact mul_left_cancel₀ hxy_ne hsum_K
+
 /-- Kölbig's inversion formula: for all integers $j \ge 1$ and $k \ge 1$,
 $$\sum_{\nu=1}^{j} \binom{j + k - \nu - 1}{k - 1} (-1)^{j + k - \nu}\,
     \mathrm{Re}\, S_{\nu, j + k - \nu}(-1)
@@ -1125,6 +1144,7 @@ theorem kolbig_inversion {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
       nielsenPolylog_one_eq_multipleZeta hk, Complex.ofReal_re]
   rw [hP1, hP2, hP3] at hzero
   exact sub_eq_zero.mp hzero
+
 /-- Weight-$3$ Kölbig specialization:
 $2\,\mathrm{Re}\, S_{1, 2}(-1) - \mathrm{Re}\, S_{2, 1}(-1) = \zeta(3)$. -/
 theorem kolbig_inversion_two_one :

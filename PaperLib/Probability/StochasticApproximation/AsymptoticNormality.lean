@@ -578,6 +578,7 @@ theorem not_lipschitzWith_norm_sq_smul :
   have h1 : L ≤ R := (le_max_left L 0).trans (by linarith); nlinarith
 
 private noncomputable def e2Basis0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 private noncomputable def e2Basis1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
 
 private lemma toLp_fin2_eq_smul (a b : ℝ) :

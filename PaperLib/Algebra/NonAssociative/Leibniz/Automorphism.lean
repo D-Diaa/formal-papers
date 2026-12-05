@@ -86,6 +86,7 @@ def mkOfBasis (b : Module.Basis ι R L₁) (f : L₁ →ₗ[R] L₂)
 @[simp, grind =] theorem mkOfBasis_apply (b : Module.Basis ι R L₁) (f : L₁ →ₗ[R] L₂)
     (hf : ∀ i j : ι, f ⁅b i, b j⁆ = ⁅f (b i), f (b j)⁆) (x : L₁) :
     mkOfBasis b f hf x = f x := rfl
+
 @[simp] theorem toLinearMap_mkOfBasis (b : Module.Basis ι R L₁) (f : L₁ →ₗ[R] L₂)
     (hf : ∀ i j : ι, f ⁅b i, b j⁆ = ⁅f (b i), f (b j)⁆) :
     (mkOfBasis b f hf : L₁ →ₗ[R] L₂) = f := rfl
@@ -107,9 +108,11 @@ variable [LeftLeibnizRing L₂] [LeftLeibnizAlgebra R L₂]
 /-- Every left Leibniz algebra equivalence is bijective. -/
 protected theorem bijective (e : LeibnizEquiv R L₁ L₂) : Function.Bijective e :=
   e.toLinearEquiv.bijective
+
 /-- Every left Leibniz algebra equivalence is injective. -/
 protected theorem injective (e : LeibnizEquiv R L₁ L₂) : Function.Injective e :=
   e.toLinearEquiv.injective
+
 /-- Every left Leibniz algebra equivalence is surjective. -/
 protected theorem surjective (e : LeibnizEquiv R L₁ L₂) : Function.Surjective e :=
   e.toLinearEquiv.surjective
@@ -123,8 +126,10 @@ noncomputable def ofBijective (f : LeibnizHom R L₁ L₂) (hf : Function.Biject
 
 @[simp, grind =] theorem ofBijective_apply (f : LeibnizHom R L₁ L₂) (hf : Function.Bijective f)
     (x : L₁) : ofBijective f hf x = f x := rfl
+
 @[simp] theorem ofBijective_toLinearEquiv (f : LeibnizHom R L₁ L₂) (hf : Function.Bijective f) :
     (ofBijective f hf : L₁ ≃ₗ[R] L₂) = LinearEquiv.ofBijective f.toLinearMap hf := rfl
+
 @[simp] theorem toLeibnizHom_ofBijective (f : LeibnizHom R L₁ L₂) (hf : Function.Bijective f) :
     (ofBijective f hf).toLeibnizHom = f := by ext x; rfl
 
@@ -138,9 +143,11 @@ def mkOfBasis (b : Module.Basis ι R L₁) (e : L₁ ≃ₗ[R] L₂)
 @[simp, grind =] theorem mkOfBasis_apply (b : Module.Basis ι R L₁) (e : L₁ ≃ₗ[R] L₂)
     (he : ∀ i j : ι, e ⁅b i, b j⁆ = ⁅e (b i), e (b j)⁆) (x : L₁) :
     mkOfBasis b e he x = e x := rfl
+
 @[simp] theorem mkOfBasis_symm_apply (b : Module.Basis ι R L₁) (e : L₁ ≃ₗ[R] L₂)
     (he : ∀ i j : ι, e ⁅b i, b j⁆ = ⁅e (b i), e (b j)⁆) (y : L₂) :
     (mkOfBasis b e he).symm y = e.symm y := rfl
+
 @[simp] theorem mkOfBasis_toLinearEquiv (b : Module.Basis ι R L₁) (e : L₁ ≃ₗ[R] L₂)
     (he : ∀ i j : ι, e ⁅b i, b j⁆ = ⁅e (b i), e (b j)⁆) :
     (mkOfBasis b e he : L₁ ≃ₗ[R] L₂) = e := rfl
@@ -163,20 +170,26 @@ instance instGroup : Group (LeibnizEquiv R L L) where
 
 /-- The multiplicative identity `1` on `LeibnizEquiv R L L` is `LeibnizEquiv.refl`. -/
 theorem one_eq_refl : (1 : LeibnizEquiv R L L) = refl := rfl
+
 /-- Multiplication in `LeibnizEquiv R L L` is reverse `trans` (`e₁ * e₂ = e₂.trans e₁`). -/
 theorem mul_eq_trans (e₁ e₂ : LeibnizEquiv R L L) : e₁ * e₂ = e₂.trans e₁ := rfl
+
 /-- Inversion in `LeibnizEquiv R L L` is `LeibnizEquiv.symm`. -/
 theorem inv_eq_symm (e : LeibnizEquiv R L L) : e⁻¹ = e.symm := rfl
 
 /-- `(1 : LeibnizEquiv R L L)` acts as the identity on `L`. -/
 instance instIsOneApplyEqSelf : IsOneApplyEqSelf (LeibnizEquiv R L L) where
+
 /-- `(e₁ * e₂) x = e₁ (e₂ x)` on `LeibnizEquiv R L L`. -/
 instance instIsMulApplyEqComp : IsMulApplyEqComp (LeibnizEquiv R L L) where
 
 @[simp] theorem coe_inv (e : LeibnizEquiv R L L) : ⇑e⁻¹ = ⇑e.symm := rfl
+
 @[simp] theorem toLinearEquiv_one : ((1 : LeibnizEquiv R L L) : L ≃ₗ[R] L) = 1 := rfl
+
 @[simp] theorem toLinearEquiv_mul (e₁ e₂ : LeibnizEquiv R L L) :
     ((e₁ * e₂ : LeibnizEquiv R L L) : L ≃ₗ[R] L) = (e₁ : L ≃ₗ[R] L) * e₂ := rfl
+
 @[simp] theorem toLinearEquiv_inv (e : LeibnizEquiv R L L) :
     ((e⁻¹ : LeibnizEquiv R L L) : L ≃ₗ[R] L) = (e : L ≃ₗ[R] L)⁻¹ := rfl
 
@@ -193,9 +206,11 @@ instance instDistribMulAction : DistribMulAction (LeibnizEquiv R L L) L where
 /-- The action of `LeibnizEquiv R L L` on `L` is faithful. -/
 instance instFaithfulSMul : FaithfulSMul (LeibnizEquiv R L L) L where
   eq_of_smul_eq_smul := ext
+
 /-- Scalar multiplication by `R` commutes with the action of `LeibnizEquiv R L L` on `L`. -/
 instance instSMulCommClass : SMulCommClass R (LeibnizEquiv R L L) L where
   smul_comm r e x := (map_smul e r x).symm
+
 /-- The action of `LeibnizEquiv R L L` commutes with scalar multiplication by `R` on `L`. -/
 instance instSMulCommClass' : SMulCommClass (LeibnizEquiv R L L) R L :=
   SMulCommClass.symm _ _ _
@@ -276,6 +291,7 @@ theorem map_leibnizKernel (e : LeibnizEquiv R L₁ L₂) :
 theorem map_leibnizKernelIdeal (e : LeibnizEquiv R L₁ L₂) :
     (leibnizKernelIdeal R L₁).map e.toLeibnizHom = leibnizKernelIdeal R L₂ :=
   map_ideal_eq_of_map_toSubmodule_eq e (map_leibnizKernel e)
+
 @[simp, grind =] theorem map_mem_leibnizKernel_iff (e : LeibnizEquiv R L₁ L₂) {x : L₁} :
     e x ∈ leibnizKernel R L₂ ↔ x ∈ leibnizKernel R L₁ :=
   map_mem_iff_of_map_submodule_eq e (map_leibnizKernel e)
@@ -292,10 +308,12 @@ theorem map_derivedIdeal_toSubmodule (e : LeibnizEquiv R L₁ L₂) :
   change bracketSubmodule R L₂ ((⊤ : Submodule R L₁).map e.toLinearEquiv.toLinearMap)
     ((⊤ : Submodule R L₁).map e.toLinearEquiv.toLinearMap) = _
   rw [htop]
+
 /-- Every left Leibniz algebra equivalence maps `derivedIdeal R L₁` onto `derivedIdeal R L₂`. -/
 theorem map_derivedIdeal (e : LeibnizEquiv R L₁ L₂) :
     (derivedIdeal R L₁).map e.toLeibnizHom = derivedIdeal R L₂ :=
   map_ideal_eq_of_map_toSubmodule_eq e (map_derivedIdeal_toSubmodule e)
+
 @[simp, grind =] theorem map_mem_derivedIdeal_iff (e : LeibnizEquiv R L₁ L₂) {x : L₁} :
     e x ∈ derivedIdeal R L₂ ↔ x ∈ derivedIdeal R L₁ :=
   map_mem_iff_of_map_submodule_eq e (map_derivedIdeal_toSubmodule e)
@@ -308,12 +326,14 @@ theorem map_derivedIdeal (e : LeibnizEquiv R L₁ L₂) :
   · rw [e.map_lie, h (e y), map_zero]
   · obtain ⟨y, rfl⟩ := e.surjective u
     rw [← e.map_lie, h y, map_zero]
+
 /-- Every left Leibniz algebra equivalence maps `(leftCenter R L₁).toSubmodule` onto
 `(leftCenter R L₂).toSubmodule`. -/
 theorem map_leftCenter_toSubmodule (e : LeibnizEquiv R L₁ L₂) :
     (leftCenter R L₁).toSubmodule.map e.toLinearEquiv.toLinearMap =
       (leftCenter R L₂).toSubmodule :=
   map_submodule_eq_of_mem_iff e fun _ ↦ map_mem_leftCenter_iff e
+
 /-- Every left Leibniz algebra equivalence maps `leftCenter R L₁` onto `leftCenter R L₂`. -/
 theorem map_leftCenter (e : LeibnizEquiv R L₁ L₂) :
     (leftCenter R L₁).map e.toLeibnizHom = leftCenter R L₂ :=
@@ -327,12 +347,14 @@ theorem map_leftCenter (e : LeibnizEquiv R L₁ L₂) :
   · rw [e.map_lie, h (e y), map_zero]
   · obtain ⟨y, rfl⟩ := e.surjective u
     rw [← e.map_lie, h y, map_zero]
+
 /-- Every left Leibniz algebra equivalence maps `(rightCenter R L₁).toSubmodule` onto
 `(rightCenter R L₂).toSubmodule`. -/
 theorem map_rightCenter_toSubmodule (e : LeibnizEquiv R L₁ L₂) :
     (rightCenter R L₁).toSubmodule.map e.toLinearEquiv.toLinearMap =
       (rightCenter R L₂).toSubmodule :=
   map_submodule_eq_of_mem_iff e fun _ ↦ map_mem_rightCenter_iff e
+
 /-- Every left Leibniz algebra equivalence maps `rightCenter R L₁` onto `rightCenter R L₂`. -/
 theorem map_rightCenter (e : LeibnizEquiv R L₁ L₂) :
     (rightCenter R L₁).map e.toLeibnizHom = rightCenter R L₂ :=
@@ -346,12 +368,14 @@ theorem map_rightCenter (e : LeibnizEquiv R L₁ L₂) :
     map_mem_leftCenter_iff e)
     (by rw [← mem_rightCenter_iff (R := R), ← mem_rightCenter_iff (R := R)]; exact
       map_mem_rightCenter_iff e)
+
 /-- Every left Leibniz algebra equivalence maps `(center R L₁).toSubmodule` onto
 `(center R L₂).toSubmodule`. -/
 theorem map_center_toSubmodule (e : LeibnizEquiv R L₁ L₂) :
     (center R L₁).toSubmodule.map e.toLinearEquiv.toLinearMap =
       (center R L₂).toSubmodule :=
   map_submodule_eq_of_mem_iff e fun _ ↦ map_mem_center_iff e
+
 /-- Every left Leibniz algebra equivalence maps `center R L₁` onto `center R L₂`. -/
 theorem map_center (e : LeibnizEquiv R L₁ L₂) :
     (center R L₁).map e.toLeibnizHom = center R L₂ :=
@@ -533,6 +557,7 @@ variable {R : Type u} {L : Type v} [CommRing R] [LeftLeibnizRing L] [LeftLeibniz
 theorem map_leibnizKernel (f : Aut R L) :
     (leibnizKernel R L).map f.toLinearEquiv.toLinearMap = leibnizKernel R L :=
   LeftLeibnizAlgebra.map_leibnizKernel f
+
 /-- Membership in `leibnizKernel R L` is invariant under `f : Aut R L`. -/
 theorem apply_mem_leibnizKernel_iff (f : Aut R L) {x : L} :
     f x ∈ leibnizKernel R L ↔ x ∈ leibnizKernel R L :=
@@ -542,11 +567,13 @@ theorem apply_mem_leibnizKernel_iff (f : Aut R L) {x : L} :
 theorem map_derivedIdeal (f : Aut R L) :
     (derivedIdeal R L).map f.toLeibnizHom = derivedIdeal R L :=
   LeftLeibnizAlgebra.map_derivedIdeal f
+
 /-- `(derivedIdeal R L).toSubmodule` is invariant under `f : Aut R L`. -/
 theorem map_derivedIdeal_toSubmodule (f : Aut R L) :
     (derivedIdeal R L).toSubmodule.map f.toLinearEquiv.toLinearMap =
       (derivedIdeal R L).toSubmodule :=
   LeftLeibnizAlgebra.map_derivedIdeal_toSubmodule f
+
 /-- Membership in `derivedIdeal R L` is invariant under `f : Aut R L`. -/
 theorem apply_mem_derivedIdeal_iff (f : Aut R L) {x : L} :
     f x ∈ derivedIdeal R L ↔ x ∈ derivedIdeal R L :=
@@ -556,10 +583,12 @@ theorem apply_mem_derivedIdeal_iff (f : Aut R L) {x : L} :
 theorem map_leftCenter (f : Aut R L) :
     (leftCenter R L).map f.toLeibnizHom = leftCenter R L :=
   LeftLeibnizAlgebra.map_leftCenter f
+
 /-- `(leftCenter R L).toSubmodule` is invariant under `f : Aut R L`. -/
 theorem map_leftCenter_toSubmodule (f : Aut R L) :
     (leftCenter R L).toSubmodule.map f.toLinearEquiv.toLinearMap = (leftCenter R L).toSubmodule :=
   LeftLeibnizAlgebra.map_leftCenter_toSubmodule f
+
 /-- Membership in `leftCenter R L` is invariant under `f : Aut R L`. -/
 theorem apply_mem_leftCenter_iff (f : Aut R L) {x : L} :
     f x ∈ leftCenter R L ↔ x ∈ leftCenter R L :=
@@ -569,11 +598,13 @@ theorem apply_mem_leftCenter_iff (f : Aut R L) {x : L} :
 theorem map_rightCenter (f : Aut R L) :
     (rightCenter R L).map f.toLeibnizHom = rightCenter R L :=
   LeftLeibnizAlgebra.map_rightCenter f
+
 /-- `(rightCenter R L).toSubmodule` is invariant under `f : Aut R L`. -/
 theorem map_rightCenter_toSubmodule (f : Aut R L) :
     (rightCenter R L).toSubmodule.map f.toLinearEquiv.toLinearMap =
       (rightCenter R L).toSubmodule :=
   LeftLeibnizAlgebra.map_rightCenter_toSubmodule f
+
 /-- Membership in `rightCenter R L` is invariant under `f : Aut R L`. -/
 theorem apply_mem_rightCenter_iff (f : Aut R L) {x : L} :
     f x ∈ rightCenter R L ↔ x ∈ rightCenter R L :=
@@ -583,10 +614,12 @@ theorem apply_mem_rightCenter_iff (f : Aut R L) {x : L} :
 theorem map_center (f : Aut R L) :
     (center R L).map f.toLeibnizHom = center R L :=
   LeftLeibnizAlgebra.map_center f
+
 /-- `(center R L).toSubmodule` is invariant under `f : Aut R L`. -/
 theorem map_center_toSubmodule (f : Aut R L) :
     (center R L).toSubmodule.map f.toLinearEquiv.toLinearMap = (center R L).toSubmodule :=
   LeftLeibnizAlgebra.map_center_toSubmodule f
+
 /-- Membership in `center R L` is invariant under `f : Aut R L`. -/
 theorem apply_mem_center_iff (f : Aut R L) {x : L} :
     f x ∈ center R L ↔ x ∈ center R L :=
@@ -596,6 +629,7 @@ theorem apply_mem_center_iff (f : Aut R L) {x : L} :
 theorem map_lowerCentralSeries (f : Aut R L) (ν : Ordinal.{v}) :
     (lowerCentralSeries R L ν).map f.toLinearEquiv.toLinearMap = lowerCentralSeries R L ν :=
   LeftLeibnizAlgebra.map_lowerCentralSeries f ν
+
 /-- Membership in `lowerCentralSeries R L ν` is invariant under `f : Aut R L`. -/
 theorem apply_mem_lowerCentralSeries_iff (f : Aut R L) (ν : Ordinal.{v}) {x : L} :
     f x ∈ lowerCentralSeries R L ν ↔ x ∈ lowerCentralSeries R L ν :=
@@ -605,11 +639,13 @@ theorem apply_mem_lowerCentralSeries_iff (f : Aut R L) (ν : Ordinal.{v}) {x : L
 theorem map_upperCentralSeries (f : Aut R L) (ν : Ordinal.{v}) :
     (upperCentralSeries R L ν).map f.toLeibnizHom = upperCentralSeries R L ν :=
   LeftLeibnizAlgebra.map_upperCentralSeries f ν
+
 /-- `(upperCentralSeries R L ν).toSubmodule` is invariant under `f : Aut R L`. -/
 theorem map_upperCentralSeries_toSubmodule (f : Aut R L) (ν : Ordinal.{v}) :
     (upperCentralSeries R L ν).toSubmodule.map f.toLinearEquiv.toLinearMap =
       (upperCentralSeries R L ν).toSubmodule :=
   LeftLeibnizAlgebra.map_upperCentralSeries_toSubmodule f ν
+
 /-- Membership in `upperCentralSeries R L ν` is invariant under `f : Aut R L`. -/
 theorem apply_mem_upperCentralSeries_iff (f : Aut R L) (ν : Ordinal.{v}) {x : L} :
     f x ∈ upperCentralSeries R L ν ↔ x ∈ upperCentralSeries R L ν :=
@@ -623,12 +659,14 @@ variable (R : Type u) (L : Type v) [CommRing R] [LeftLeibnizRing L] [LeftLeibniz
 
 /-- The elementwise stabilizer subgroup `C_{Aut(L)}(x) = {f ∈ Aut R L | f x = x}`. -/
 def stabilizer (x : L) : Subgroup (Aut R L) := MulAction.stabilizer (Aut R L) x
+
 /-- Definitional identity `stabilizer R L x = MulAction.stabilizer (Aut R L) x`. -/
 theorem stabilizer_def (x : L) : stabilizer R L x = MulAction.stabilizer (Aut R L) x := rfl
 
 /-- The pointwise centralizer (fixing) subgroup `C_{Aut(L)}(S) = {f ∈ Aut R L | ∀ x ∈ S, f x = x}`
 of a subset `S : Set L`. -/
 def fixingSubgroup (S : Set L) : Subgroup (Aut R L) := _root_.fixingSubgroup (Aut R L) S
+
 /-- Definitional identity `fixingSubgroup R L S = _root_.fixingSubgroup (Aut R L) S`. -/
 theorem fixingSubgroup_def (S : Set L) :
     fixingSubgroup R L S = _root_.fixingSubgroup (Aut R L) S := rfl
@@ -637,6 +675,7 @@ variable {R L}
 
 @[simp, grind =] theorem mem_stabilizer_iff {x : L} {f : Aut R L} :
     f ∈ stabilizer R L x ↔ f x = x := Iff.rfl
+
 @[simp, grind =] theorem mem_fixingSubgroup_iff {S : Set L} {f : Aut R L} :
     f ∈ fixingSubgroup R L S ↔ ∀ x ∈ S, f x = x :=
   _root_.mem_fixingSubgroup_iff (Aut R L)
@@ -675,11 +714,14 @@ def toLinearEquivMonoidHom : Aut R L →* (L ≃ₗ[R] L) where
   toFun f := f.toLinearEquiv
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Definitional evaluation formula for `toLinearEquivMonoidHom R L`. -/
 theorem toLinearEquivMonoidHom_def (f : Aut R L) :
     toLinearEquivMonoidHom R L f = (f : L ≃ₗ[R] L) := rfl
+
 @[simp, grind =] theorem toLinearEquivMonoidHom_apply (f : Aut R L) :
     toLinearEquivMonoidHom R L f = (f : L ≃ₗ[R] L) := rfl
+
 /-- The forgetful homomorphism `toLinearEquivMonoidHom R L` is injective. -/
 theorem toLinearEquivMonoidHom_injective : Function.Injective (toLinearEquivMonoidHom R L) :=
   fun _ _ h ↦ LeibnizEquiv.ext fun x ↦ LinearEquiv.congr_fun h x
@@ -696,15 +738,19 @@ noncomputable def toMatrixMonoidHom (b : Module.Basis n R L) : Aut R L →* Matr
     have hcomp : (f * g).toLinearEquiv.toLinearMap =
         f.toLinearEquiv.toLinearMap.comp g.toLinearEquiv.toLinearMap := rfl
     rw [hcomp, LinearMap.toMatrix_comp b b b]
+
 /-- Definitional expression for `toMatrixMonoidHom b f` via `LinearMap.toMatrix b b`. -/
 theorem toMatrixMonoidHom_def (b : Module.Basis n R L) (f : Aut R L) :
     toMatrixMonoidHom b f = LinearMap.toMatrix b b f.toLinearEquiv.toLinearMap := rfl
+
 @[simp, grind =] theorem toMatrixMonoidHom_apply (b : Module.Basis n R L) (f : Aut R L)
     (i j : n) : toMatrixMonoidHom b f i j = b.repr (f (b j)) i :=
   LinearMap.toMatrix_apply b b f.toLinearEquiv.toLinearMap i j
+
 @[simp] theorem toLin_toMatrixMonoidHom (b : Module.Basis n R L) (f : Aut R L) :
     Matrix.toLin b b (toMatrixMonoidHom b f) = f.toLinearEquiv.toLinearMap :=
   Matrix.toLin_toMatrix b b f.toLinearEquiv.toLinearMap
+
 /-- Applying `Matrix.toLin b b (toMatrixMonoidHom b f)` to `x` recovers `f x`. -/
 theorem toLin_toMatrixMonoidHom_apply (b : Module.Basis n R L) (f : Aut R L) (x : L) :
     Matrix.toLin b b (toMatrixMonoidHom b f) x = f x := by
@@ -728,9 +774,11 @@ noncomputable def toGLMonoidHom (b : Module.Basis n R L) :
       inv_val := by rw [← map_mul, inv_mul_cancel, map_one] }
   map_one' := Units.ext (map_one (toMatrixMonoidHom b))
   map_mul' f g := Units.ext (map_mul (toMatrixMonoidHom b) f g)
+
 @[simp] theorem coe_toGLMonoidHom (b : Module.Basis n R L) (f : Aut R L) :
     ((toGLMonoidHom b f : Matrix.GeneralLinearGroup n R) : Matrix n n R) =
       toMatrixMonoidHom b f := rfl
+
 @[simp] theorem coe_toGLMonoidHom_inv (b : Module.Basis n R L) (f : Aut R L) :
     (((toGLMonoidHom b f)⁻¹ : Matrix.GeneralLinearGroup n R) : Matrix n n R) =
       toMatrixMonoidHom b f⁻¹ := rfl
@@ -811,9 +859,11 @@ noncomputable def mulEquivRangeGL (b : Module.Basis n R L) :
 
 @[simp] theorem mulEquivRangeGL_apply (b : Module.Basis n R L) (f : Aut R L) :
     (mulEquivRangeGL b f : Matrix.GeneralLinearGroup n R) = toGLMonoidHom b f := rfl
+
 @[simp] theorem mulEquivRangeGL_symm_apply (b : Module.Basis n R L)
     (M : (toGLMonoidHom b).range) (x : L) :
     (mulEquivRangeGL b).symm M x = Matrix.toLin b b (M.1 : Matrix n n R) x := rfl
+
 @[simp] theorem toGLMonoidHom_mulEquivRangeGL_symm (b : Module.Basis n R L)
     (M : (toGLMonoidHom b).range) :
     toGLMonoidHom b ((mulEquivRangeGL b).symm M) = M.1 :=
@@ -838,16 +888,21 @@ noncomputable def basis : Module.Basis (Fin 2) R (CyclicLeibniz R) :=
   Module.Basis.finTwoProd R
 
 @[simp] theorem basis_zero : basis R 0 = mk 1 0 := Module.Basis.finTwoProd_zero R
+
 @[simp] theorem basis_one : basis R 1 = mk 0 1 := Module.Basis.finTwoProd_one R
 
 variable {R}
 
 @[simp] theorem repr_basis_zero (x : CyclicLeibniz R) : (basis R).repr x 0 = x.1 := rfl
+
 @[simp] theorem repr_basis_one (x : CyclicLeibniz R) : (basis R).repr x 1 = x.2 := rfl
 
 private lemma add_fst (x y : CyclicLeibniz R) : (x + y).1 = x.1 + y.1 := rfl
+
 private lemma add_snd (x y : CyclicLeibniz R) : (x + y).2 = x.2 + y.2 := rfl
+
 private lemma smul_fst (r : R) (x : CyclicLeibniz R) : (r • x).1 = r * x.1 := rfl
+
 private lemma smul_snd (r : R) (x : CyclicLeibniz R) : (r • x).2 = r * x.2 := rfl
 
 /-- Explicit action of `Matrix.toLin (basis R) (basis R) M` on `x : CyclicLeibniz R`. -/

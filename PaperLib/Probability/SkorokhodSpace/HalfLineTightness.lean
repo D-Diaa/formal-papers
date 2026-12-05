@@ -131,27 +131,37 @@ theorem isTightMeasureSet_skorokhodSpace_of_supNormAt_and_stepModulusAt
 /-! ### 2. Half-line Aldous tightness criterion -/
 
 private def horizonScale (T : ℕ) : ℝ≥0 := (T : ℝ≥0) + 2
+
 private lemma horizonScale_coe (T : ℕ) : ((horizonScale T : ℝ≥0) : ℝ) = (T : ℝ) + 2 := by
   simp [horizonScale]
+
 private def scaleI (T : ℕ) (u : I) : ℝ≥0 :=
   ⟨((horizonScale T : ℝ≥0) : ℝ) * (u : ℝ), mul_nonneg (horizonScale T).2 u.2.1⟩
+
 private lemma scaleI_coe (T : ℕ) (u : I) : (scaleI T u : ℝ) = ((T : ℝ) + 2) * (u : ℝ) := by
   change ((horizonScale T : ℝ≥0) : ℝ) * (u : ℝ) = _; rw [horizonScale_coe]
+
 private lemma scaleI_le (T : ℕ) (u : I) : scaleI T u ≤ horizonScale T := by
   rw [← NNReal.coe_le_coe, scaleI_coe, horizonScale_coe]; nlinarith [u.2.2]
+
 private lemma scaleI_strictMono (T : ℕ) : StrictMono (scaleI T) := fun _ _ huv ↦ by
   rw [← NNReal.coe_lt_coe, scaleI_coe, scaleI_coe]; exact mul_lt_mul_of_pos_left huv (by positivity)
+
 private lemma continuous_scaleI (T : ℕ) : Continuous (scaleI T) :=
   Continuous.subtype_mk (continuous_const.mul continuous_subtype_val) _
+
 private noncomputable def rampCutoff (T : ℕ) (t : ℝ≥0) : ℝ :=
   max 0 (min 1 (2 * ((T : ℝ) + 3 / 2 - (t : ℝ))))
+
 private lemma rampCutoff_eq_one {T : ℕ} {t : ℝ≥0} (ht : (t : ℝ) ≤ (T : ℝ) + 1) :
     rampCutoff T t = 1 := by
   dsimp only [rampCutoff]; rw [min_eq_left (by linarith), max_eq_right zero_le_one]
+
 private lemma rampCutoff_eq_zero {T : ℕ} {t : ℝ≥0} (ht : (T : ℝ) + 3 / 2 ≤ (t : ℝ)) :
     rampCutoff T t = 0 := by
   dsimp only [rampCutoff]; have hle : 2 * ((T : ℝ) + 3 / 2 - (t : ℝ)) ≤ 0 := by linarith
   rw [min_eq_right (hle.trans zero_le_one), max_eq_left hle]
+
 private lemma abs_rampCutoff_sub_le (T : ℕ) (s t : ℝ≥0) :
     |rampCutoff T s - rampCutoff T t| ≤ 2 * |(s : ℝ) - (t : ℝ)| := by
   have hmax : ∀ x y : ℝ, |max 0 x - max 0 y| ≤ |x - y| := fun x y ↦ by

@@ -188,6 +188,7 @@ private theorem card_filter_le_of_lt {n m : ℕ} {P : Fin n → Prop} [Decidable
     · intro j₁ _ j₂ _ hj
       exact Fin.ext hj
   simpa only [Finset.card_range] using hsub
+
 private theorem le_card_filter_of_prefix {n m : ℕ} {P : Fin n → Prop} [DecidablePred P]
     (hm : m ≤ n) (h : ∀ k : Fin m, P ⟨k.val, Nat.lt_of_lt_of_le k.isLt hm⟩) :
     m ≤ (Finset.univ.filter P).card := by
@@ -204,6 +205,7 @@ private theorem le_card_filter_of_prefix {n m : ℕ} {P : Fin n → Prop} [Decid
 
 /-- Dominance predicate $\mu_0 \ge \mu_1 \ge \dots \ge \mu_{n-1}$ on $\mathbb{Z}^n$. -/
 def IsDomTuple {n : ℕ} (μ : Fin n → ℤ) : Prop := ∀ i j : Fin n, i ≤ j → μ j ≤ μ i
+
 private theorem isDomTuple_const (n : ℕ) (c : ℤ) : IsDomTuple (fun _ : Fin n ↦ c) :=
   fun _ _ _ ↦ le_rfl
 
@@ -215,6 +217,7 @@ def dualWeight {n : ℕ} (μ : Fin n → ℤ) : Fin n → ℤ := fun i ↦ -μ (
 theorem dualWeight_dualWeight {n : ℕ} (μ : Fin n → ℤ) : dualWeight (dualWeight μ) = μ := by
   ext i
   simp only [dualWeight, Fin.rev_rev, neg_neg]
+
 private theorem isDomTuple_dualWeight {n : ℕ} {μ : Fin n → ℤ} (hdom : IsDomTuple μ) :
     IsDomTuple (dualWeight μ) :=
   fun _ _ hij ↦ neg_le_neg (hdom _ _ (Fin.rev_anti hij))
@@ -224,6 +227,7 @@ def posRank {n : ℕ} (μ : Fin n → ℤ) : ℕ := (Finset.univ.filter (fun i :
 
 /-- Number of strictly negative entries in $\mu \in \mathbb{Z}^n$. -/
 def negRank {n : ℕ} (μ : Fin n → ℤ) : ℕ := (Finset.univ.filter (fun i : Fin n ↦ μ i < 0)).card
+
 private theorem posRank_dualWeight {n : ℕ} (μ : Fin n → ℤ) :
     posRank (dualWeight μ) = negRank μ := by
   simp only [posRank, negRank]
@@ -268,6 +272,7 @@ theorem relative_zero_band {n p q : ℕ} {μ : Fin n → ℤ}
   have hle := hrel.1 i hlo
   have hge := hrel.2 i hhi
   omega
+
 private theorem pos_bound_iff_posRank {n p : ℕ} {μ : Fin n → ℤ} (hdom : IsDomTuple μ) :
     (∀ i : Fin n, p ≤ i.val → μ i ≤ 0) ↔ posRank μ ≤ p := by
   refine ⟨fun hbd ↦ card_filter_le_of_lt (fun i hi ↦ ?_), fun hple i hi ↦ ?_⟩
@@ -308,6 +313,7 @@ theorem inRelativeCone_iff_ranks {n p q : ℕ} {μ : Fin n → ℤ} (hdom : IsDo
 
 /-- Uniform parity condition requiring $\mu_i \equiv m \pmod{2}$ for all $i$. -/
 def HasParityShift (m : ℕ) {n : ℕ} (μ : Fin n → ℤ) : Prop := ∀ i : Fin n, (μ i - (m : ℤ)) % 2 = 0
+
 private theorem hasParityShift_congr {m m' n : ℕ} {μ : Fin n → ℤ}
     (hmod : (m : ℤ) % 2 = (m' : ℤ) % 2) : HasParityShift m μ ↔ HasParityShift m' μ := by
   simp only [HasParityShift]
@@ -341,6 +347,7 @@ theorem inRallisCone_admissible {m n p q : ℕ} (hpq : (p, q) ∈ sigSet m)
     {μ : Fin n → ℤ} (hc : InRallisCone p q μ) : IsAdmissibleWeight m μ := by
   rw [mem_sigSet] at hpq
   simpa only [hpq] using hc.1
+
 private theorem doubledWeight_inRallisCone {n p q : ℕ} {μ : Fin n → ℤ}
     (hdom : IsDomTuple μ) (hrel : InRelativeCone p q μ) :
     InRallisCone p q (doubledWeight p q μ) := by
@@ -387,6 +394,7 @@ theorem isAdmissible_dualWeight {m n : ℕ} {μ : Fin n → ℤ}
   simp only [dualWeight]
   have hpar := hadm.2 (Fin.rev i)
   omega
+
 private theorem dualWeight_cone_imp {n p q : ℕ} {μ : Fin n → ℤ}
     (hc : InRallisCone p q μ) : InRallisCone q p (dualWeight μ) := by
   have hadm : IsAdmissibleWeight (q + p) (dualWeight μ) :=
@@ -782,11 +790,13 @@ noncomputable def coneProjMap (n p q : ℕ) : ((Fin n → ℤ) →₀ ℂ) →�
         by_cases hc : InRallisCone p q μ
         · simp only [hc, ↓reduceIte]
         · simp only [hc, ↓reduceIte, smul_zero] }
+
 private theorem coneProjMap_apply_of_mem {n p q : ℕ}
     (f : (Fin n → ℤ) →₀ ℂ) {μ : Fin n → ℤ} (hc : InRallisCone p q μ) :
     coneProjMap n p q f μ = f μ := by
   classical
   exact Finsupp.filter_apply_pos (InRallisCone p q) f hc
+
 private theorem coneProjMap_apply_of_not_mem {n p q : ℕ}
     (f : (Fin n → ℤ) →₀ ℂ) {μ : Fin n → ℤ} (hnc : ¬ InRallisCone p q μ) :
     coneProjMap n p q f μ = 0 := by
@@ -805,6 +815,7 @@ theorem coneProjMap_mem_and_idem (n p q : ℕ) :
     by_cases hc : InRallisCone p q μ
     · rw [coneProjMap_apply_of_mem _ hc, coneProjMap_apply_of_mem _ hc]
     · rw [coneProjMap_apply_of_not_mem _ hc, coneProjMap_apply_of_not_mem _ hc]
+
 private theorem sum_coneProjMap_eq {n : ℕ} {f : (Fin n → ℤ) →₀ ℂ}
     (hf : f ∈ principalSubmodule n n) :
     ∑ pq ∈ sigSet n, coneProjMap n pq.1 pq.2 f = f := by
@@ -960,9 +971,11 @@ theorem iSup_critSubmodule_eq_top (n : ℕ) : (⨆ pq ∈ sigSet n, critSubmodul
 private theorem conj_mul_re_eq (z : ℂ) : (starRingEnd ℂ z * z).re = z.re * z.re + z.im * z.im := by
   simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im]
   ring
+
 private theorem conj_mul_re_nonneg (z : ℂ) : 0 ≤ (starRingEnd ℂ z * z).re := by
   rw [conj_mul_re_eq]
   exact add_nonneg (mul_self_nonneg z.re) (mul_self_nonneg z.im)
+
 private theorem conj_mul_re_pos {z : ℂ} (hz : z ≠ 0) : 0 < (starRingEnd ℂ z * z).re := by
   rw [conj_mul_re_eq]
   by_cases hre : z.re = 0
@@ -1147,6 +1160,7 @@ theorem sliceEmbed_mem_principal {n d : ℕ} {S : RallisSocleSlice n d}
   change (∑ k : Fin d, Finsupp.single (S.weightChart k) (v k)) ∈
     principalSubmodule (sliceRank S) n
   exact Submodule.sum_mem _ (fun k _ ↦ single_mem_principal (hS.1 k) (v k))
+
 private theorem sliceEmbed_eval_chart {n d : ℕ} {S : RallisSocleSlice n d}
     (hinj : Function.Injective S.weightChart) (v : Fin d → ℂ) (k : Fin d) :
     sliceEmbed S v (S.weightChart k) = v k := by
@@ -1266,21 +1280,26 @@ theorem u11_sig_and_point :
 theorem u11_weilShift_dichotomy : weilShift 1 0 = 1 ∧ weilShift 0 1 = -1 := by
   simp only [weilShift]
   omega
+
 /-- Closed ground verification of dominance on $\mathrm{U}(2, 2)$ for $(4, -2)$. -/
 theorem isDomTuple_u22_ground : IsDomTuple (![4, -2] : Fin 2 → ℤ) := by
   unfold IsDomTuple
   decide
+
 /-- Closed ground verification of the relative $(1, 1)$ cone on $\mathrm{U}(2, 2)$ for $(2, -1)$. -/
 theorem inRelativeCone_u22_ground : InRelativeCone 1 1 (![2, -1] : Fin 2 → ℤ) := by
   unfold InRelativeCone
   decide
+
 /-- Closed ground verification of the parity-$2$ condition on $\mathrm{U}(2, 2)$ for $(4, -2)$. -/
 theorem hasParityShift_u22_ground : HasParityShift 2 (![4, -2] : Fin 2 → ℤ) := by
   unfold HasParityShift
   decide
+
 /-- Closed ground verification of weight admissibility on $\mathrm{U}(2, 2)$ for $(4, -2)$. -/
 theorem isAdmissible_u22_ground : IsAdmissibleWeight 2 (![4, -2] : Fin 2 → ℤ) :=
   ⟨isDomTuple_u22_ground, hasParityShift_u22_ground⟩
+
 /-- Closed ground verification of membership in $C_2(1, 1)$ for $(4, -2)$. -/
 theorem inRallisCone_u22_ground : InRallisCone 1 1 (![4, -2] : Fin 2 → ℤ) := by
   refine ⟨isAdmissible_u22_ground, ?_, ?_⟩
@@ -1288,11 +1307,13 @@ theorem inRallisCone_u22_ground : InRallisCone 1 1 (![4, -2] : Fin 2 → ℤ) :=
     decide
   · simp only [weilShift]
     decide
+
 /-- Closed ground evaluation of positive and negative sign ranks on $\mathrm{U}(2, 2)$. -/
 theorem posRank_negRank_u22_ground :
     posRank (![4, -2] : Fin 2 → ℤ) = 1 ∧ negRank (![4, -2] : Fin 2 → ℤ) = 1 := by
   simp only [posRank, negRank]
   decide
+
 /-- Closed $\mathrm{U}(2, 2)$ verification of $R_2(2, 0) \oplus R_2(1, 1) \oplus R_2(0, 2)$. -/
 theorem u22_crit_three_cones :
     (posCut (![4, 2] : Fin 2 → ℤ), negCut (![4, 2] : Fin 2 → ℤ)) = (2, 0) ∧
@@ -1300,6 +1321,7 @@ theorem u22_crit_three_cones :
       (posCut (![-2, -4] : Fin 2 → ℤ), negCut (![-2, -4] : Fin 2 → ℤ)) = (0, 2) := by
   simp only [posCut, negCut]
   decide
+
 /-- Closed $\mathrm{U}(2, 2)$ verification of $s_0(1, 2) = -1/2$ and admissibility of $(1, -1)$. -/
 theorem u22_subcrit_point_and_adm :
     rallisPoint 1 2 = (-1 / 2 : ℝ) ∧ IsAdmissibleWeight 1 (![1, -1] : Fin 2 → ℤ) := by
@@ -1308,6 +1330,7 @@ theorem u22_subcrit_point_and_adm :
     norm_num
   · unfold IsAdmissibleWeight IsDomTuple HasParityShift
     decide
+
 /-- Closed $\mathrm{U}(2, 2)$ verification that $(1, -1) \notin C_2(1, 0) \cup C_2(0, 1)$. -/
 theorem u22_subcrit_quotient_mode :
     ¬ InRallisCone 1 0 (![1, -1] : Fin 2 → ℤ) ∧ ¬ InRallisCone 0 1 (![1, -1] : Fin 2 → ℤ) := by
@@ -1320,6 +1343,7 @@ theorem u22_subcrit_quotient_mode :
     have hle := hc.2.1 0 (by omega)
     simp only [weilShift, Matrix.cons_val_zero] at hle
     omega
+
 /-- Closed ground verification of $L^2(K)$ unitary positivity on $R_2(1, 1)$. -/
 theorem isUnitaryPositive_u22_ground : IsUnitaryPositive (rallisSubmodule 2 1 1) :=
   isUnitaryPositive_rallis 2 1 1
@@ -1418,6 +1442,7 @@ theorem u33CritSlice_conj_summands :
       exact (inRallisCone_crit_iff hpq hadm).mpr hcut.symm
     · exact False.elim (hvk rfl)
     · exact False.elim (hvk rfl)
+
 /-- Non-emptiness of admissible $4$-mode critical socle slices on $\mathrm{U}(3, 3)$. -/
 theorem exists_admissibleSlice_u33 :
     ∃ S : RallisSocleSlice 3 4, IsAdmissibleSlice S ∧ sliceRank S = 3 :=

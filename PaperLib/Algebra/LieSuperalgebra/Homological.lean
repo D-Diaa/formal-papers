@@ -89,9 +89,11 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 if `Q ∈ ℒ 1`, `[Q, Q] = 0`, and `[Q, [Q, x]] = 0` for every `x : L`. -/
 def IsHomologicalOdd (Q : L) : Prop :=
   Q ∈ ℒ 1 ∧ bracket ℒ Q Q = 0 ∧ ∀ x : L, bracket ℒ Q (bracket ℒ Q x) = 0
+
 theorem isHomologicalOdd_def (Q : L) :
     IsHomologicalOdd ℒ Q =
       (Q ∈ ℒ 1 ∧ bracket ℒ Q Q = 0 ∧ ∀ x : L, bracket ℒ Q (bracket ℒ Q x) = 0) := rfl
+
 @[simp, grind =] theorem isHomologicalOdd_iff {Q : L} :
     IsHomologicalOdd ℒ Q ↔
       Q ∈ ℒ 1 ∧ bracket ℒ Q Q = 0 ∧ ∀ x : L, bracket ℒ Q (bracket ℒ Q x) = 0 := Iff.rfl
@@ -108,19 +110,24 @@ variable {ℒ : ZMod 2 → Submodule R L} [DirectSum.Decomposition ℒ] [LieSupe
 
 /-- A homological odd element belongs to the odd submodule `ℒ 1`. -/
 theorem IsHomologicalOdd.mem_one (hQ : IsHomologicalOdd ℒ Q) : Q ∈ ℒ 1 := hQ.1
+
 /-- A homological odd element has vanishing self-superbracket `[Q, Q] = 0`. -/
 theorem IsHomologicalOdd.bracket_self_eq_zero (hQ : IsHomologicalOdd ℒ Q) :
     bracket ℒ Q Q = 0 := hQ.2.1
+
 /-- Pointwise square-zero adjoint identity `[Q, [Q, x]] = 0` for a homological odd element `Q`. -/
 theorem IsHomologicalOdd.bracket_bracket_self (hQ : IsHomologicalOdd ℒ Q) (x : L) :
     bracket ℒ Q (bracket ℒ Q x) = 0 := hQ.2.2 x
+
 /-- Operator square-zero identity `ad_Q ∘ₗ ad_Q = 0` for a homological odd element `Q`. -/
 theorem IsHomologicalOdd.comp_bracket_self (hQ : IsHomologicalOdd ℒ Q) :
     (bracket ℒ Q).comp (bracket ℒ Q) = 0 := LinearMap.ext fun x ↦ hQ.bracket_bracket_self x
+
 /-- Negation preserves `IsHomologicalOdd`. -/
 theorem IsHomologicalOdd.neg (hQ : IsHomologicalOdd ℒ Q) : IsHomologicalOdd ℒ (-Q) :=
   ⟨neg_mem hQ.mem_one, by simp [hQ.bracket_self_eq_zero],
     fun x ↦ by simp [hQ.bracket_bracket_self x]⟩
+
 /-- Scalar multiplication by `r : R` preserves `IsHomologicalOdd`. -/
 theorem IsHomologicalOdd.smul (hQ : IsHomologicalOdd ℒ Q) (r : R) : IsHomologicalOdd ℒ (r • Q) :=
   ⟨Submodule.smul_mem _ r hQ.mem_one, by simp [hQ.bracket_self_eq_zero],
@@ -225,9 +232,11 @@ def matrixParityGrading (d : ZMod 2) : Submodule R (Matrix I I R) where
   add_mem' {A B} hA hB i j hij := by simp [hA i j hij, hB i j hij]
   zero_mem' _ _ _ := rfl
   smul_mem' r {A} hA i j hij := by simp [hA i j hij]
+
 theorem matrixParityGrading_def (d : ZMod 2) :
     (matrixParityGrading R τ d : Set (Matrix I I R)) =
       {M | ∀ i j : I, τ i + τ j ≠ d → M i j = 0} := rfl
+
 @[simp, grind =] theorem mem_matrixParityGrading_iff {d : ZMod 2} {M : Matrix I I R} :
     M ∈ matrixParityGrading R τ d ↔ ∀ i j : I, τ i + τ j ≠ d → M i j = 0 := Iff.rfl
 
@@ -237,6 +246,7 @@ def matrixParityProj (d : ZMod 2) : Matrix I I R →ₗ[R] Matrix I I R where
   map_add' A B := by ext i j; simp only [Matrix.add_apply, Matrix.of_apply]; split_ifs <;> simp
   map_smul' r A := by
     ext i j; simp only [Matrix.smul_apply, Matrix.of_apply, RingHom.id_apply]; split_ifs <;> simp
+
 @[simp, grind =] theorem matrixParityProj_apply (d : ZMod 2) (M : Matrix I I R) (i j : I) :
     matrixParityProj R τ d M i j = if τ i + τ j = d then M i j else 0 := rfl
 
@@ -305,14 +315,19 @@ section CharTwoAndHeisenbergWitnesses
 
 /-- The `(2|1)` block parity map `Fin 3 → ZMod 2` sending `0, 1 ↦ 0` and `2 ↦ 1`. -/
 def block21Parity (i : Fin 3) : ZMod 2 := if i = 2 then 1 else 0
+
 theorem block21Parity_def (i : Fin 3) : block21Parity i = if i = 2 then 1 else 0 := rfl
+
 @[simp, grind =] theorem block21Parity_zero : block21Parity 0 = 0 := rfl
+
 @[simp, grind =] theorem block21Parity_one : block21Parity 1 = 0 := rfl
+
 @[simp, grind =] theorem block21Parity_two : block21Parity 2 = 1 := rfl
 
 /-- The odd `3 × 3` matrix `E₀₂ + E₂₁` over `ZMod 2` with `[Q, Q] = 0` and `ad_Q^2 ≠ 0`. -/
 def charTwoCounterexampleQ : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   Matrix.single 0 2 1 + Matrix.single 2 1 1
+
 theorem charTwoCounterexampleQ_def :
     charTwoCounterexampleQ = Matrix.single 0 2 (1 : ZMod 2) + Matrix.single 2 1 1 := rfl
 
@@ -382,6 +397,7 @@ theorem exists_mem_one_bracket_self_eq_zero_not_isHomologicalOdd_zmod2 :
     · simp [(mem_prodGrading_zero_iff R R R).mp hy]
     · simp [mul_comm]
   bracket_jacobi := fun {_ _ _ _} _ _ _ ↦ Prod.ext (by simp) (by simp)
+
 @[simp, grind =] theorem superHeisenberg_bracket_apply (R : Type*) [CommRing R] (x y : R × R) :
     (superHeisenbergLieSuperalgebra R).bracket x y = (x.2 * y.2, 0) := rfl
 
@@ -413,14 +429,18 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 
 /-- The submodule `ker (ad_Q)` of `Q`-closed elements (homological cycles) in `L`. -/
 def homologicalCycles (Q : L) : Submodule R L := LinearMap.ker (bracket ℒ Q)
+
 theorem homologicalCycles_def (Q : L) : homologicalCycles ℒ Q = LinearMap.ker (bracket ℒ Q) := rfl
+
 @[simp, grind =] theorem mem_homologicalCycles_iff {Q x : L} :
     x ∈ homologicalCycles ℒ Q ↔ bracket ℒ Q x = 0 := LinearMap.mem_ker
 
 /-- The submodule `range (ad_Q)` of `Q`-exact elements (homological boundaries) in `L`. -/
 def homologicalBoundaries (Q : L) : Submodule R L := LinearMap.range (bracket ℒ Q)
+
 theorem homologicalBoundaries_def (Q : L) :
     homologicalBoundaries ℒ Q = LinearMap.range (bracket ℒ Q) := rfl
+
 @[simp, grind =] theorem mem_homologicalBoundaries_iff {Q x : L} :
     x ∈ homologicalBoundaries ℒ Q ↔ ∃ y : L, bracket ℒ Q y = x := LinearMap.mem_range
 
@@ -633,6 +653,7 @@ section OddTangent
         zero_lie, lie_zero, add_zero, zero_add]
       exact Prod.ext (add_zero (0 : G)).symm (leibniz_lie x.2 y.1 z.1)
     · simp [(mem_prodGrading_one_iff R G G).mp hx, (mem_prodGrading_one_iff R G G).mp hy]
+
 @[simp, grind =] theorem oddTangent_bracket_apply (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] (x y : G × G) :
     (oddTangentLieSuperalgebra R G).bracket x y = (⁅x.1, y.1⁆, ⁅x.1, y.2⁆ + ⁅x.2, y.1⁆) := rfl
@@ -728,6 +749,7 @@ commutative ring `R`, with superbracket
       · simp only [Prod.snd_add, Prod.snd_neg, Prod.fst_add, Prod.fst_neg,
           lie_add, add_lie, smul_lie, lie_smul]
         rw [← lie_skew x.2.1 y.2.1, smul_neg]; abel
+
 @[simp, grind =] theorem oddTangentBRST_bracket_apply (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] (x y : G × (G × R)) :
     (oddTangentBRSTLieSuperalgebra R G).bracket x y =
@@ -735,9 +757,12 @@ commutative ring `R`, with superbracket
 
 /-- The canonical odd BRST charge `Q := (0, (0, 1))` in `G × (G × R)`. -/
 def brstCharge (R G : Type*) [One R] [Zero G] : G × (G × R) := (0, (0, 1))
+
 theorem brstCharge_def (R G : Type*) [One R] [Zero G] : brstCharge R G = (0, (0, 1)) := rfl
+
 @[simp, grind =] theorem brstCharge_fst (R G : Type*) [One R] [Zero G] :
     (brstCharge R G).1 = 0 := rfl
+
 @[simp, grind =] theorem brstCharge_snd (R G : Type*) [One R] [Zero G] :
     (brstCharge R G).2 = (0, 1) := rfl
 

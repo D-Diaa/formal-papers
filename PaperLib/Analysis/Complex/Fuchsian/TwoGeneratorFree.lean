@@ -61,50 +61,65 @@ open scoped MatrixGroups Pointwise commutatorElement
 namespace Fuchsian
 
 private abbrev tr (A : SL(2, ℝ)) : ℝ := (A : Matrix (Fin 2) (Fin 2) ℝ).trace
+
 private lemma tr_neg (A : SL(2, ℝ)) : tr (-A) = -tr A := by simp [tr]
+
 private lemma tr_conj (P A : SL(2, ℝ)) : tr (P * A * P⁻¹) = tr A :=
   Matrix.SpecialLinearGroup.trace_mul_mul_inv P A
+
 private lemma tr_inv (A : SL(2, ℝ)) : tr A⁻¹ = tr A := by
   simp [tr, Matrix.trace_fin_two, Matrix.adjugate_fin_two, add_comm]
+
 private lemma tr_comm_swap (A B : SL(2, ℝ)) : tr ⁅B, A⁆ = tr ⁅A, B⁆ := by
   rw [show ⁅B, A⁆ = ⁅A, B⁆⁻¹ by simp [commutatorElement_def]; group, tr_inv]
+
 private lemma tr_comm_inv_right (A B : SL(2, ℝ)) : tr ⁅A, B⁻¹⁆ = tr ⁅A, B⁆ := by
   rw [show ⁅A, B⁻¹⁆ = B⁻¹ * ⁅B, A⁆ * (B⁻¹)⁻¹ by simp [commutatorElement_def]; group,
     tr_conj, tr_comm_swap]
+
 private lemma tr_comm_mul_left (A B : SL(2, ℝ)) : tr ⁅A, A * B⁆ = tr ⁅A, B⁆ := by
   rw [show ⁅A, A * B⁆ = A * ⁅A, B⁆ * A⁻¹ by simp [commutatorElement_def]; group, tr_conj]
+
 private lemma det_eq (A : SL(2, ℝ)) : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
   have h := A.det_coe; rwa [Matrix.det_fin_two] at h
+
 private lemma tr_mul_add_tr_mul_inv (A B : SL(2, ℝ)) :
     tr (A * B) + tr (A * B⁻¹) = tr A * tr B := by
   simp only [tr, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
     Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one]; ring
+
 private lemma tr_dilation_mul (s : ℝ) (B : SL(2, ℝ)) :
     tr (dilation s * B) = Real.exp (s / 2) * B 0 0 + (Real.exp (s / 2))⁻¹ * B 1 1 := by
   rw [tr, Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_fin_two, Matrix.mul_apply,
     Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two]; simp [Real.exp_neg]
+
 private lemma neg_of_dilation_mul_le {p s l : ℝ} (hl : 1 < l) (hps : 2 ≤ p + s)
     (hAB : l * p + l⁻¹ * s ≤ -2) : p < 0 := by
   have h1 : (l - l⁻¹) * p = (l * p + l⁻¹ * s) - l⁻¹ * (p + s) := by ring
   have h2 : 0 < l - l⁻¹ := by rw [sub_pos, inv_lt_iff_one_lt_mul₀ (by linarith)]; nlinarith
   nlinarith [show 0 < l⁻¹ * (p + s) by positivity]
+
 private def slS : SL(2, ℝ) := Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) ModularGroup.S
+
 private lemma slS_conj_dilation (s : ℝ) : slS * dilation s * slS⁻¹ = dilation (-s) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [slS, ModularGroup.coe_S, Matrix.adjugate_fin_two,
     Matrix.mul_apply, Fin.sum_univ_two, neg_div]
+
 private lemma slS_conj_inv_apply (M : SL(2, ℝ)) :
     (slS * M⁻¹ * slS⁻¹ : SL(2, ℝ)) 0 0 = M 0 0 ∧ (slS * M⁻¹ * slS⁻¹ : SL(2, ℝ)) 1 1 = M 1 1 ∧
       (slS * M⁻¹ * slS⁻¹ : SL(2, ℝ)) 1 0 = M 0 1 := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [slS, ModularGroup.coe_S, Matrix.adjugate_fin_two,
     Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma tr_comm_conj_of_mk_eq {P A B D : SL(2, ℝ)}
     (hPA : ((P * A * P⁻¹ : SL(2, ℝ)) : PSL(2, ℝ)) = D) : tr ⁅D, P * B * P⁻¹⁆ = tr ⁅A, B⁆ := by
   rw [← tr_conj P ⁅A, B⁆, ← show ⁅P * A * P⁻¹, P * B * P⁻¹⁆ = P * ⁅A, B⁆ * P⁻¹ by
     simp only [commutatorElement_def]; group]
   rcases Matrix.ProjectiveSpecialLinearGroup.mk_eq_mk_iff.1 hPA.symm with h | h <;>
     simp [h, commutatorElement_def]
+
 private lemma injective_lift_conj_mk {P A B : SL(2, ℝ)} :
     Function.Injective (FreeGroup.lift
         ![((P * A * P⁻¹ : SL(2, ℝ)) : PSL(2, ℝ)), ((P * B * P⁻¹ : SL(2, ℝ)) : PSL(2, ℝ))]) ↔
@@ -115,24 +130,29 @@ private lemma injective_lift_conj_mk {P A B : SL(2, ℝ)} :
       e.toMonoidHom.comp (FreeGroup.lift ![(A : PSL(2, ℝ)), (B : PSL(2, ℝ))]) by
     ext i; fin_cases i <;> simp [e, MulAut.conj_apply], MonoidHom.coe_comp]
   exact ⟨Function.Injective.of_comp, fun h ↦ e.injective.comp h⟩
+
 private lemma injective_lift_comp_equiv {G : Type*} [Group G]
     (e : FreeGroup (Fin 2) ≃* FreeGroup (Fin 2)) {g₁ g₂ h₁ h₂ : G}
     (hc : FreeGroup.lift ![h₁, h₂] = (FreeGroup.lift ![g₁, g₂]).comp e.toMonoidHom) :
     Function.Injective (FreeGroup.lift ![h₁, h₂]) ↔ Function.Injective (FreeGroup.lift ![g₁, g₂]) :=
   hc ▸ ⟨fun h ↦ by simpa [Function.comp_def] using h.comp e.symm.injective, (·.comp e.injective)⟩
+
 private lemma injective_lift_swap {G : Type*} [Group G] (g₁ g₂ : G) :
     Function.Injective (FreeGroup.lift ![g₂, g₁]) ↔ Function.Injective (FreeGroup.lift ![g₁, g₂]) :=
   injective_lift_comp_equiv (FreeGroup.freeGroupCongr (.swap 0 1)) (by ext i; fin_cases i <;> simp)
+
 private lemma injective_lift_inv_right {G : Type*} [Group G] (g₁ g₂ : G) :
     Function.Injective (FreeGroup.lift ![g₁, g₂⁻¹]) ↔
       Function.Injective (FreeGroup.lift ![g₁, g₂]) := by
   let φ := FreeGroup.lift ![FreeGroup.of (0 : Fin 2), (FreeGroup.of 1)⁻¹]
   have h : φ.comp φ = .id _ := by ext i; fin_cases i <;> simp [φ]
   exact injective_lift_comp_equiv (φ.toMulEquiv φ h h) (by ext i; fin_cases i <;> simp [φ])
+
 private lemma injective_lift_inv_both {G : Type*} [Group G] (g₁ g₂ : G) :
     Function.Injective (FreeGroup.lift ![g₁⁻¹, g₂⁻¹]) ↔
       Function.Injective (FreeGroup.lift ![g₁, g₂]) := by
   rw [injective_lift_inv_right, injective_lift_swap, injective_lift_inv_right, injective_lift_swap]
+
 private lemma injective_lift_mul_left {G : Type*} [Group G] (g₁ g₂ : G) :
     Function.Injective (FreeGroup.lift ![g₁, g₁ * g₂]) ↔
       Function.Injective (FreeGroup.lift ![g₁, g₂]) := by
@@ -140,6 +160,7 @@ private lemma injective_lift_mul_left {G : Type*} [Group G] (g₁ g₂ : G) :
   let ψ := FreeGroup.lift ![FreeGroup.of (0 : Fin 2), (FreeGroup.of 0)⁻¹ * FreeGroup.of 1]
   exact injective_lift_comp_equiv (MonoidHom.toMulEquiv φ ψ (by ext i; fin_cases i <;> simp [φ, ψ])
     (by ext i; fin_cases i <;> simp [φ, ψ])) (by ext i; fin_cases i <;> simp [φ])
+
 private lemma exists_conj_dilation_pos {A : SL(2, ℝ)} (htr : 2 < |tr A|) :
     ∃ (P : SL(2, ℝ)) (s₀ : ℝ), 0 < s₀ ∧
       ((P * A * P⁻¹ : SL(2, ℝ)) : PSL(2, ℝ)) = (dilation s₀ : PSL(2, ℝ)) := by
@@ -286,6 +307,7 @@ private lemma pow_succ_smul_mem {G α : Type*} [Monoid G] [MulAction G α] {g : 
     (hUV : ∀ w ∈ U, g • w ∈ V) (hVV : ∀ w ∈ V, g • w ∈ V) : ∀ m : ℕ, ∀ w ∈ U, g ^ (m + 1) • w ∈ V
   | 0, w, hw => by simpa using hUV w hw
   | m + 1, w, hw => by rw [pow_succ', mul_smul]; exact hVV _ (pow_succ_smul_mem hUV hVV m w hw)
+
 private lemma zpow_smul_subset_of_maps {G α : Type*} [Group G] [MulAction G α] {g : G}
     {U V W T : Set α} (hUV : ∀ w ∈ U, g • w ∈ V) (hVV : ∀ w ∈ V, g • w ∈ V) (hVT : V ⊆ T)
     (hUW : ∀ w ∈ U, g⁻¹ • w ∈ W) (hWW : ∀ w ∈ W, g⁻¹ • w ∈ W) (hWT : W ⊆ T) :
@@ -295,23 +317,28 @@ private lemma zpow_smul_subset_of_maps {G α : Type*} [Group G] [MulAction G α]
     rw [zpow_natCast]; exact hVT (pow_succ_smul_mem hUV hVV m w hw)
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by simpa using hn)
     rw [zpow_neg, zpow_natCast, ← inv_pow]; exact hWT (pow_succ_smul_mem hUW hWW m w hw)
+
 private lemma mobius_coe_eq (M : SL(2, ℝ)) {x : ℝ} (hden : M 1 0 * x + M 1 1 ≠ 0) :
     (M : PSL(2, ℝ)) • (x : OnePoint ℝ) =
       (((M 0 0 * x + M 0 1) / (M 1 0 * x + M 1 1) : ℝ) : OnePoint ℝ) := by
   open Matrix.SpecialLinearGroup in
   rw [OnePoint.pslMk_smul, OnePoint.smul_some_eq_ite]; simp [coe_GL_coe_matrix, hden]
+
 private lemma mobius_infty_eq (M : SL(2, ℝ)) (h10 : M 1 0 ≠ 0) :
     (M : PSL(2, ℝ)) • (∞ : OnePoint ℝ) = ((M 0 0 / M 1 0 : ℝ) : OnePoint ℝ) := by
   open Matrix.SpecialLinearGroup in
   rw [OnePoint.pslMk_smul, OnePoint.smul_infty_eq_ite]; simp [coe_GL_coe_matrix, h10]
+
 private lemma mobius_inv_coe_eq (B : SL(2, ℝ)) {x : ℝ} (hden : -B 1 0 * x + B 0 0 ≠ 0) :
     (B : PSL(2, ℝ))⁻¹ • (x : OnePoint ℝ) =
       (((B 1 1 * x - B 0 1) / (-B 1 0 * x + B 0 0) : ℝ) : OnePoint ℝ) := by
   rw [← QuotientGroup.mk_inv, mobius_coe_eq B⁻¹ (by simpa using hden)]
   congr 1; simp [sub_eq_add_neg]
+
 private lemma mobius_inv_infty_eq (B : SL(2, ℝ)) (h10 : B 1 0 ≠ 0) :
     (B : PSL(2, ℝ))⁻¹ • (∞ : OnePoint ℝ) = ((-B 1 1 / B 1 0 : ℝ) : OnePoint ℝ) := by
   rw [← QuotientGroup.mk_inv, mobius_infty_eq B⁻¹ (by simp [h10])]; congr 1; simp [div_neg, neg_div]
+
 private lemma mobius_lt_of_lt {a b c d x y : ℝ} (hdet : a * d - b * c = 1) (hxy : x < y)
     (hsign : 0 < (c * x + d) * (c * y + d)) :
     (a * x + b) / (c * x + d) < (a * y + b) / (c * y + d) := by
@@ -319,25 +346,30 @@ private lemma mobius_lt_of_lt {a b c d x y : ℝ} (hdet : a * d - b * c = 1) (hx
     show (a * y + b) * (c * x + d) - (c * y + d) * (a * x + b) = y - x by
       linear_combination (y - x) * hdet, mul_comm (c * y + d)]
   exact div_pos (sub_pos.mpr hxy) hsign
+
 private lemma mobius_lt_div {a b c d x : ℝ} (hdet : a * d - b * c = 1)
     (hpos : 0 < c * (c * x + d)) : (a * x + b) / (c * x + d) < a / c := by
   rw [← sub_neg, div_sub_div _ _ (fun h ↦ by simp [h] at hpos) (fun h ↦ by simp [h] at hpos),
     show (a * x + b) * c - (c * x + d) * a = -1 by linear_combination -hdet, mul_comm (c * x + d)]
   exact div_neg_of_neg_of_pos (by norm_num) hpos
+
 private lemma div_lt_mobius {a b c d x : ℝ} (hdet : a * d - b * c = 1)
     (hneg : c * (c * x + d) < 0) : a / c < (a * x + b) / (c * x + d) := by
   rw [← sub_pos, div_sub_div _ _ (fun h ↦ by simp [h] at hneg) (fun h ↦ by simp [h] at hneg),
     show (a * x + b) * c - (c * x + d) * a = -1 by linear_combination -hdet, mul_comm (c * x + d)]
   exact div_pos_of_neg_of_neg (by norm_num) hneg
+
 private lemma inv_mobius_lt_of_lt {p q r s x y : ℝ} (hdet : p * s - q * r = 1) (hxy : x < y)
     (hsign : 0 < (-r * x + p) * (-r * y + p)) :
     (s * x - q) / (-r * x + p) < (s * y - q) / (-r * y + p) := by
   simpa only [sub_eq_add_neg] using
     mobius_lt_of_lt (a := s) (b := -q) (c := -r) (d := p) (by linarith) hxy hsign
+
 private lemma inv_mobius_lt_neg_div {p q r s x : ℝ} (hdet : p * s - q * r = 1)
     (hr : 0 < r) (hden : -r * x + p < 0) : (s * x - q) / (-r * x + p) < -s / r := by
   simpa only [div_neg, neg_div, sub_eq_add_neg] using mobius_lt_div (a := s) (b := -q) (c := -r)
     (d := p) (by linarith) (mul_pos_of_neg_of_neg (neg_lt_zero.mpr hr) hden)
+
 private lemma neg_div_lt_inv_mobius {p q r s x : ℝ} (hdet : p * s - q * r = 1)
     (hr : 0 < r) (hden : 0 < -r * x + p) : -s / r < (s * x - q) / (-r * x + p) := by
   simpa only [div_neg, neg_div, sub_eq_add_neg] using div_lt_mobius (a := s) (b := -q) (c := -r)

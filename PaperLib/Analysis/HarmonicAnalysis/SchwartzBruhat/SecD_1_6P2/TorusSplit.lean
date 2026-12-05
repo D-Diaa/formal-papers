@@ -97,14 +97,18 @@ def splitTorusEquiv (n b : ℕ) :
   continuous_invFun :=
     (continuous_pi fun i ↦ continuous_apply (Fin.castAdd b i)).prodMk
       (continuous_pi fun j ↦ continuous_apply (Fin.natAdd n j))
+
 @[simp, grind =] theorem splitTorusEquiv_apply_castAdd (n b : ℕ) (θ₁ : UnitAddTorus (Fin n))
     (θ₂ : UnitAddTorus (Fin b)) (i : Fin n) :
     splitTorusEquiv n b (θ₁, θ₂) (Fin.castAdd b i) = θ₁ i := by simp [splitTorusEquiv]
+
 @[simp, grind =] theorem splitTorusEquiv_apply_natAdd (n b : ℕ) (θ₁ : UnitAddTorus (Fin n))
     (θ₂ : UnitAddTorus (Fin b)) (j : Fin b) :
     splitTorusEquiv n b (θ₁, θ₂) (Fin.natAdd n j) = θ₂ j := by simp [splitTorusEquiv]
+
 @[simp, grind =] theorem splitTorusEquiv_symm_fst (n b : ℕ) (θ : UnitAddTorus (Fin (n + b)))
     (i : Fin n) : ((splitTorusEquiv n b).symm θ).1 i = θ (Fin.castAdd b i) := (rfl)
+
 @[simp, grind =] theorem splitTorusEquiv_symm_snd (n b : ℕ) (θ : UnitAddTorus (Fin (n + b)))
     (j : Fin b) : ((splitTorusEquiv n b).symm θ).2 j = θ (Fin.natAdd n j) := (rfl)
 
@@ -136,11 +140,13 @@ def splitModelEquiv (m n b r : ℕ) (F : Type*) [Add F] [TopologicalSpace F] :
       ((continuous_fst.comp (continuous_snd.comp continuous_snd)).prodMk
         (continuous_snd.comp (continuous_snd.comp continuous_snd))))).prodMk
       (continuous_snd.comp hinv)
+
 @[simp, grind =] theorem splitModelEquiv_apply (m n b r : ℕ) {F : Type*} [Add F]
     [TopologicalSpace F] (x : Fin m → ℝ) (θ₁ : UnitAddTorus (Fin n)) (ν : Fin r → ℤ) (a : F)
     (θ₂ : UnitAddTorus (Fin b)) :
     splitModelEquiv m n b r F ((x, θ₁, ν, a), θ₂) =
       (x, splitTorusEquiv n b (θ₁, θ₂), ν, a) := (rfl)
+
 @[simp, grind =] theorem splitModelEquiv_symm_apply (m n b r : ℕ) {F : Type*} [Add F]
     [TopologicalSpace F] (x : Fin m → ℝ) (θ : UnitAddTorus (Fin (n + b))) (ν : Fin r → ℤ) (a : F) :
     (splitModelEquiv m n b r F).symm (x, θ, ν, a) =
@@ -220,12 +226,15 @@ private lemma norm_iteratedFDeriv_comp_right_le {E₁ E₂ G : Type*} [NormedAdd
 private noncomputable def tensorMulProj1 (m n b : ℕ) :
     ((Fin m → ℝ) × (Fin (n + b) → ℝ)) →L[ℝ] ((Fin m → ℝ) × (Fin n → ℝ)) :=
   (ContinuousLinearMap.fst ℝ _ _).comp (splitRealTorusLIE m n b).symm.toContinuousLinearMap
+
 private noncomputable def tensorMulProj2 (m n b : ℕ) :
     ((Fin m → ℝ) × (Fin (n + b) → ℝ)) →L[ℝ] (Fin b → ℝ) :=
   (ContinuousLinearMap.snd ℝ _ _).comp (splitRealTorusLIE m n b).symm.toContinuousLinearMap
+
 private lemma norm_tensorMulProj1_le (m n b : ℕ) : ‖tensorMulProj1 m n b‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q ↦ by
     rw [one_mul]; exact (norm_fst_le _).trans_eq ((splitRealTorusLIE m n b).symm.norm_map q)
+
 private lemma norm_tensorMulProj2_le (m n b : ℕ) : ‖tensorMulProj2 m n b‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun q ↦ by
     rw [one_mul]; exact (norm_snd_le _).trans_eq ((splitRealTorusLIE m n b).symm.norm_map q)
@@ -299,11 +308,13 @@ noncomputable def tensorMul (b : ℕ) :
       map_smul' := fun c g ↦ by ext p; simp [mul_left_comm] }
   map_add' f₁ f₂ := by ext g p; simp [add_mul]
   map_smul' c f := by ext g p; simp [mul_assoc]
+
 @[simp, grind =] theorem tensorMul_apply {b : ℕ} (f : ElemAbelianSchwartz m n r F)
     (g : SmoothTorus (Fin b)) (p : ElemAbelianModel m (n + b) r F) :
     tensorMul b f g p =
       f (p.1, ((splitTorusEquiv n b).symm p.2.1).1, p.2.2.1, p.2.2.2) *
         g ((splitTorusEquiv n b).symm p.2.1).2 := (rfl)
+
 theorem seminorm_tensorMul_le {b : ℕ} (k N : ℕ) (f : ElemAbelianSchwartz m n r F)
     (g : SmoothTorus (Fin b)) :
     seminorm k N (tensorMul b f g) ≤
@@ -338,6 +349,7 @@ private noncomputable def tensorTorusProjCLM (b : ℕ) :
 noncomputable def tensorTorusToElem (b : ℕ) :
     CompletedProjectiveTensor ℂ (ElemAbelianSchwartz m n r F) (SmoothTorus (Fin b)) →L[ℂ]
       ElemAbelianSchwartz m (n + b) r F := (tensorTorusProjCLM b).fromCompletion
+
 theorem tensorTorusToElem_tmul {b : ℕ} (f : ElemAbelianSchwartz m n r F)
     (g : SmoothTorus (Fin b)) :
     tensorTorusToElem b (CompletedProjectiveTensor.tmul ℂ _ _ f g) = tensorMul b f g := by
@@ -350,18 +362,22 @@ private noncomputable def inlRealTorus (m n b : ℕ) :
     ((Fin m → ℝ) × (Fin n → ℝ)) →L[ℝ] ((Fin m → ℝ) × (Fin (n + b) → ℝ)) :=
   (splitRealTorusLIE m n b).toContinuousLinearMap.comp
     (ContinuousLinearMap.inl ℝ ((Fin m → ℝ) × (Fin n → ℝ)) (Fin b → ℝ))
+
 private noncomputable def inrRealTorus (m n b : ℕ) :
     (Fin b → ℝ) →L[ℝ] ((Fin m → ℝ) × (Fin (n + b) → ℝ)) :=
   (splitRealTorusLIE m n b).toContinuousLinearMap.comp
     (ContinuousLinearMap.inr ℝ ((Fin m → ℝ) × (Fin n → ℝ)) (Fin b → ℝ))
+
 private lemma norm_inlRealTorus_le (m n b : ℕ) : ‖inlRealTorus m n b‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun p ↦ by
     rw [one_mul]; change ‖splitRealTorusLIE m n b (p, 0)‖ ≤ ‖p‖
     rw [(splitRealTorusLIE m n b).norm_map]; simp [Prod.norm_def]
+
 private lemma norm_inrRealTorus_le (m n b : ℕ) : ‖inrRealTorus m n b‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun y₂ ↦ by
     rw [one_mul]; change ‖splitRealTorusLIE m n b (0, y₂)‖ ≤ ‖y₂‖
     rw [(splitRealTorusLIE m n b).norm_map]; simp [Prod.norm_def]
+
 private lemma splitRealTorusLIE_eq_add {b : ℕ} (p : (Fin m → ℝ) × (Fin n → ℝ)) (y₂ : Fin b → ℝ) :
     splitRealTorusLIE m n b (p, y₂) = inlRealTorus m n b p + inrRealTorus m n b y₂ := by
   change splitRealTorusLIE m n b (p, y₂) =
@@ -584,6 +600,7 @@ noncomputable def torusFourierSliceCLM {b : ℕ} (l : Fin b → ℤ) :
           simp only [Seminorm.comp_apply, smul_apply, NNReal.smul_def, smul_eq_mul,
             NNReal.coe_ofNat, seminormFamily_apply]
           exact seminorm_le_iff.2 h0⟩ }
+
 @[simp, grind =] theorem torusFourierSliceCLM_apply {b : ℕ} (l : Fin b → ℤ)
     (h : ElemAbelianSchwartz m (n + b) r F) (p : ElemAbelianModel m n r F) :
     torusFourierSliceCLM l h p =
@@ -719,6 +736,7 @@ theorem hasSum_elemToTensorTorus {b : ℕ} (h : ElemAbelianSchwartz m (n + b) r 
     HasSum (fun l : Fin b → ℤ ↦ CompletedProjectiveTensor.tmul ℂ (ElemAbelianSchwartz m n r F)
       (SmoothTorus (Fin b)) (torusFourierSliceCLM l h) (SmoothTorus.mFourier l))
       (elemToTensorTorus b h) := (summable_elemToTensorTorus h).hasSum
+
 theorem elemToTensorTorus_apply {b : ℕ} (h : ElemAbelianSchwartz m (n + b) r F) :
     elemToTensorTorus b h = ∑' l : Fin b → ℤ, CompletedProjectiveTensor.tmul ℂ
       (ElemAbelianSchwartz m n r F) (SmoothTorus (Fin b))
@@ -781,10 +799,12 @@ noncomputable def completedTensorTorusCLE (b : ℕ) :
   right_inv := tensorTorusToElem_elemToTensorTorus
   continuous_toFun := (tensorTorusToElem b).continuous
   continuous_invFun := (elemToTensorTorus b).continuous
+
 theorem completedTensorTorusCLE_tmul {b : ℕ} (f : ElemAbelianSchwartz m n r F)
     (g : SmoothTorus (Fin b)) :
     completedTensorTorusCLE b (CompletedProjectiveTensor.tmul ℂ _ _ f g) = tensorMul b f g :=
   tensorTorusToElem_tmul f g
+
 @[simp, grind =] theorem completedTensorTorusCLE_symm_apply {b : ℕ}
     (h : ElemAbelianSchwartz m (n + b) r F) :
     (completedTensorTorusCLE b).symm h = elemToTensorTorus b h := (rfl)

@@ -44,11 +44,13 @@ def IsHomogeneousAwayFromZero {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     [MeasurableSpace E] (μ : Measure E) (α : ℝ) : Prop :=
   ∀ t : ℝ, 0 < t → ∀ A : Set E, MeasurableSet A → (0 : E) ∉ A →
     μ (t • A) = ENNReal.ofReal (t ^ (-α)) * μ A
+
 /-- Definitional unfolding of `MeasureTheory.IsHomogeneousAwayFromZero`. -/
 theorem isHomogeneousAwayFromZero_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] (μ : Measure E) (α : ℝ) :
     IsHomogeneousAwayFromZero μ α = (∀ t : ℝ, 0 < t → ∀ A : Set E, MeasurableSet A →
       (0 : E) ∉ A → μ (t • A) = ENNReal.ofReal (t ^ (-α)) * μ A) := by rfl
+
 /-- `simp` / `grind` characterization of `MeasureTheory.IsHomogeneousAwayFromZero`. -/
 @[simp, grind =]
 theorem isHomogeneousAwayFromZero_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -63,6 +65,7 @@ theorem IsHomogeneousAwayFromZero.measure_smul_set {μ : Measure E} {α : ℝ}
     (hμ : IsHomogeneousAwayFromZero μ α) {t : ℝ} (ht : 0 < t) {A : Set E} (hA : MeasurableSet A)
     (h0 : (0 : E) ∉ A) : μ (t • A) = ENNReal.ofReal (t ^ (-α)) * μ A :=
   (isHomogeneousAwayFromZero_iff.mp hμ) t ht A hA h0
+
 /-- Homogeneity scaling on arbitrary measurable sets when `μ` is finite away from zero. -/
 theorem IsHomogeneousAwayFromZero.measure_smul_set_of_isFiniteAwayFromZero
     [MeasurableSingletonClass E] {μ : Measure E} {α : ℝ} (hfin : IsFiniteAwayFromZero μ)
@@ -84,15 +87,18 @@ theorem IsHomogeneousAwayFromZero.measure_smul_set_of_isFiniteAwayFromZero
       (measure_mono (smul_set_mono Set.sdiff_subset))
     rw [hμtA, hμ.measure_smul_set ht (hA.diff (measurableSet_singleton 0)) (fun h ↦ h.2 rfl), hμA]
   · exact hμ.measure_smul_set ht hA h0
+
 /-- The zero measure is homogeneous away from zero of any index. -/
 theorem IsHomogeneousAwayFromZero.zero (α : ℝ) : IsHomogeneousAwayFromZero (0 : Measure E) α :=
   isHomogeneousAwayFromZero_iff.mpr fun _ _ _ _ _ ↦ by simp
+
 /-- Sums preserve `IsHomogeneousAwayFromZero` of the same index. -/
 theorem IsHomogeneousAwayFromZero.add {μ ν : Measure E} {α : ℝ}
     (hμ : IsHomogeneousAwayFromZero μ α) (hν : IsHomogeneousAwayFromZero ν α) :
     IsHomogeneousAwayFromZero (μ + ν) α :=
   isHomogeneousAwayFromZero_iff.mpr fun t ht A hA h0 ↦ by
     simp only [add_apply, hμ.measure_smul_set ht hA h0, hν.measure_smul_set ht hA h0, mul_add]
+
 /-- Scalar multiplication by any `c : ℝ≥0∞` preserves `IsHomogeneousAwayFromZero`. -/
 theorem IsHomogeneousAwayFromZero.smul {μ : Measure E} {α : ℝ}
     (hμ : IsHomogeneousAwayFromZero μ α) (c : ℝ≥0∞) : IsHomogeneousAwayFromZero (c • μ) α :=
@@ -107,12 +113,14 @@ private lemma preimage_fst_smul_set {E₁ E₂ : Type*} [NormedAddCommGroup E₁
   ext p; constructor
   · rintro ⟨x, hx, htx⟩; refine ⟨(x, t⁻¹ • p.2), hx, ?_⟩; ext <;> simp [htx, ht]
   · rintro ⟨q, hq, rfl⟩; exact ⟨q.1, hq, rfl⟩
+
 private lemma preimage_snd_smul_set {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] {t : ℝ} (ht : t ≠ 0) (A : Set E₂) :
     (Prod.snd : E₁ × E₂ → E₂) ⁻¹' (t • A) = t • ((Prod.snd : E₁ × E₂ → E₂) ⁻¹' A) := by
   ext p; constructor
   · rintro ⟨y, hy, hty⟩; refine ⟨(t⁻¹ • p.1, y), hy, ?_⟩; ext <;> simp [hty, ht]
   · rintro ⟨q, hq, rfl⟩; exact ⟨q.2, hq, rfl⟩
+
 /-- Punctured first-coordinate marginal pushforward preserves `IsHomogeneousAwayFromZero`. -/
 theorem IsHomogeneousAwayFromZero.fst {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [MeasurableSpace E₁]
@@ -128,6 +136,7 @@ theorem IsHomogeneousAwayFromZero.fst {E₁ E₂ : Type*} [NormedAddCommGroup E�
     inter_eq_left.mpr (subset_compl_singleton_iff.mpr h0), Measure.map_apply measurable_fst hA,
     preimage_fst_smul_set ht.ne' A]
   exact hμ.measure_smul_set ht (hA.preimage measurable_fst) (fun h ↦ h0 h)
+
 /-- Punctured second-coordinate marginal pushforward preserves `IsHomogeneousAwayFromZero`. -/
 theorem IsHomogeneousAwayFromZero.snd {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [MeasurableSpace E₁] [MeasurableSpace E₂]
@@ -155,6 +164,7 @@ private lemma frontier_norm_gt_subset_sphere {E : Type*} [NormedAddCommGroup E] 
     (isOpen_lt continuous_const continuous_norm).interior_eq
   rw [mem_sphere_zero_iff_norm]
   exact le_antisymm (not_lt.mp (by simpa [hint] using hx.2)) (hcl hx.1)
+
 private lemma measure_ge_eq_measure_gt_of_sphere_zero {E : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] {μ : Measure E} {s : ℝ} (hs : μ (Metric.sphere (0 : E) s) = 0) :
     μ {x : E | s ≤ ‖x‖} = μ {x : E | s < ‖x‖} := by
@@ -165,12 +175,14 @@ private lemma measure_ge_eq_measure_gt_of_sphere_zero {E : Type*} [NormedAddComm
   exact le_antisymm
     ((measure_mono hsub2).trans ((measure_union_le _ _).trans_eq (by rw [hs, add_zero])))
     (measure_mono hsub1)
+
 private lemma smul_sphere_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {t r : ℝ} (ht : 0 < t) : t • Metric.sphere (0 : E) r = Metric.sphere (0 : E) (t * r) := by
   ext x; simp only [mem_smul_set, mem_sphere_zero_iff_norm]; constructor
   · rintro ⟨y, hy, rfl⟩; rw [norm_smul, Real.norm_of_nonneg ht.le, hy]
   · intro hx; refine ⟨t⁻¹ • x, ?_, smul_inv_smul₀ ht.ne' x⟩
     rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr ht.le), hx, inv_mul_cancel_left₀ ht.ne']
+
 private lemma smul_norm_gt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {t r : ℝ} (ht : 0 < t) : t • {x : E | r < ‖x‖} = {x : E | t * r < ‖x‖} := by
   ext x; simp only [mem_smul_set, mem_ofPred_eq]; constructor
@@ -198,6 +210,7 @@ theorem IsHomogeneousAwayFromZero.sphere_measure_eq_zero {μ : Measure E} {α : 
     rwa [smul_sphere_zero ht, div_mul_cancel₀ _ hr.ne'] at hsm
   rw [hs_zero, eq_comm, mul_eq_zero] at hsc
   exact hsc.elim ((ENNReal.ofReal_pos.mpr (Real.rpow_pos_of_pos ht (-α))).ne') hne
+
 /-- The frontier of `{x : E | r ≤ ‖x‖}` has zero `μ`-measure for `r > 0`. -/
 theorem IsHomogeneousAwayFromZero.measure_frontier_ge_eq_zero {μ : Measure E} {α : ℝ}
     (hfin : IsFiniteAwayFromZero μ) (hμ : IsHomogeneousAwayFromZero μ α)
@@ -210,11 +223,13 @@ theorem IsHomogeneousAwayFromZero.measure_frontier_ge_eq_zero {μ : Measure E} {
       (isOpen_lt continuous_const continuous_norm)
   rw [mem_sphere_zero_iff_norm]
   exact le_antisymm (not_lt.mp fun hlt ↦ hx.2 (hint hlt)) (by simpa [hcl] using hx.1)
+
 /-- The frontier of `{x : E | r < ‖x‖}` has zero `μ`-measure for `r > 0`. -/
 theorem IsHomogeneousAwayFromZero.measure_frontier_gt_eq_zero {μ : Measure E} {α : ℝ}
     (hfin : IsFiniteAwayFromZero μ) (hμ : IsHomogeneousAwayFromZero μ α)
     {r : ℝ} (hr : 0 < r) : μ (frontier {x : E | r < ‖x‖}) = 0 :=
   measure_mono_null (frontier_norm_gt_subset_sphere r) (hμ.sphere_measure_eq_zero hfin hr)
+
 /-- Closed and open radial tail sets have equal measure for every threshold `r : ℝ`. -/
 theorem IsHomogeneousAwayFromZero.measure_ge_eq_measure_gt {μ : Measure E} {α : ℝ}
     (hfin : IsFiniteAwayFromZero μ) (hμ : IsHomogeneousAwayFromZero μ α) (r : ℝ) :
@@ -229,6 +244,7 @@ theorem IsHomogeneousAwayFromZero.measure_ge_eq_measure_gt {μ : Measure E} {α 
       ((measure_union_le _ _).trans_eq (by rw [hfin.measure_singleton_zero, add_zero])))
       (measure_mono hsub_gt)
   · exact measure_ge_eq_measure_gt_of_sphere_zero (hμ.sphere_measure_eq_zero hfin hr)
+
 /-- Radial power-law scaling of `{x : E | r < ‖x‖}` for `r > 0`. -/
 theorem IsHomogeneousAwayFromZero.measure_gt_eq_rpow_mul {μ : Measure E} {α : ℝ}
     (hμ : IsHomogeneousAwayFromZero μ α) {r : ℝ} (hr : 0 < r) :
@@ -237,6 +253,7 @@ theorem IsHomogeneousAwayFromZero.measure_gt_eq_rpow_mul {μ : Measure E} {α : 
     (isOpen_lt continuous_const continuous_norm).measurableSet
   have hsc := hμ.measure_smul_set hr hm (by simp)
   rwa [smul_norm_gt hr, mul_one] at hsc
+
 /-- A nonzero measure finite and homogeneous away from zero gives positive mass to `{1 < ‖x‖}`. -/
 theorem IsHomogeneousAwayFromZero.measure_gt_one_pos {μ : Measure E} {α : ℝ}
     (hne : μ ≠ 0) (hfin : IsFiniteAwayFromZero μ) (hμ : IsHomogeneousAwayFromZero μ α) :
@@ -268,6 +285,7 @@ theorem IsFiniteAwayFromZero.measure_gt_lt_top {μ : Measure E}
     (hfin : IsFiniteAwayFromZero μ) {r : ℝ} (hr : 0 < r) : μ {x : E | r < ‖x‖} < ∞ :=
   have hsub : {x : E | r < ‖x‖} ⊆ {x : E | r ≤ ‖x‖} := fun x (hx : r < ‖x‖) ↦ (hx.le : r ≤ ‖x‖)
   (measure_mono hsub).trans_lt (hfin.measure_ge_lt_top hr)
+
 /-- A measure finite away from zero assigns finite mass to `{x : E | 1 < ‖x‖}`. -/
 theorem IsFiniteAwayFromZero.measure_gt_one_lt_top {μ : Measure E}
     (hfin : IsFiniteAwayFromZero μ) : μ {x : E | 1 < ‖x‖} < ∞ := hfin.measure_gt_lt_top one_pos
@@ -280,15 +298,18 @@ variable {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace
 /-- The scaled tail measure `c • (P.map (fun ω ↦ b⁻¹ • X ω)).restrict ({0}ᶜ)`. -/
 noncomputable def scaledTailMeasure (P : Measure Ω) (X : Ω → E) (c : ℝ≥0∞) (b : ℝ) : Measure E :=
   c • (P.map fun ω ↦ b⁻¹ • X ω).restrict ({0}ᶜ)
+
 /-- Definitional unfolding of `MeasureTheory.scaledTailMeasure`. -/
 theorem scaledTailMeasure_def (P : Measure Ω) (X : Ω → E) (c : ℝ≥0∞) (b : ℝ) :
     scaledTailMeasure P X c b = c • (P.map fun ω ↦ b⁻¹ • X ω).restrict ({0}ᶜ) := by rfl
+
 /-- Any scaled tail measure assigns zero mass to `{0}` when singletons are measurable. -/
 @[simp, grind =]
 theorem scaledTailMeasure_apply_singleton_zero [MeasurableSingletonClass E]
     (P : Measure Ω) (X : Ω → E) (c : ℝ≥0∞) (b : ℝ) : scaledTailMeasure P X c b {0} = 0 := by
   rw [scaledTailMeasure_def, smul_apply, smul_eq_mul,
     Measure.restrict_apply (measurableSet_singleton 0), inter_compl_self, measure_empty, mul_zero]
+
 /-- Evaluation of `scaledTailMeasure` on a measurable set `A` when `b⁻¹ • X` is a.e. measurable. -/
 theorem scaledTailMeasure_apply [MeasurableSingletonClass E] {P : Measure Ω} {X : Ω → E}
     {c : ℝ≥0∞} {b : ℝ} (hX : AEMeasurable (fun ω ↦ b⁻¹ • X ω) P) {A : Set E}
@@ -296,12 +317,14 @@ theorem scaledTailMeasure_apply [MeasurableSingletonClass E] {P : Measure Ω} {X
     scaledTailMeasure P X c b A = c * P ((fun ω ↦ b⁻¹ • X ω) ⁻¹' (A ∩ {0}ᶜ)) := by
   rw [scaledTailMeasure_def, smul_apply, smul_eq_mul, Measure.restrict_apply hA,
     Measure.map_apply_of_aemeasurable hX (hA.inter (measurableSet_singleton 0).compl)]
+
 /-- Evaluation of `scaledTailMeasure` on a measurable set `A` not containing `0`. -/
 theorem scaledTailMeasure_apply_of_notMem [MeasurableSingletonClass E] {P : Measure Ω} {X : Ω → E}
     {c : ℝ≥0∞} {b : ℝ} (hX : AEMeasurable (fun ω ↦ b⁻¹ • X ω) P) {A : Set E}
     (hA : MeasurableSet A) (h0 : (0 : E) ∉ A) :
     scaledTailMeasure P X c b A = c * P ((fun ω ↦ b⁻¹ • X ω) ⁻¹' A) := by
   rw [scaledTailMeasure_apply hX hA, inter_eq_left.mpr (subset_compl_singleton_iff.mpr h0)]
+
 /-- For any finite measure `P` and finite weight `c ≠ ∞`, `scaledTailMeasure P X c b` is finite
 away from zero. -/
 theorem isFiniteAwayFromZero_scaledTailMeasure [OpensMeasurableSpace E]
@@ -316,6 +339,7 @@ theorem isFiniteAwayFromZero_scaledTailMeasure [OpensMeasurableSpace E]
     exact measure_lt_top P univ
   · by_cases hP0 : P = 0; · simp [hP0]
     · rw [Measure.map_of_not_aemeasurable_of_ne_zero hX hP0]; exact measure_lt_top _ univ
+
 /-- Scaling `b` by `a ≠ 0` in `scaledTailMeasure` agrees with pushing forward by `(a⁻¹ • ·)`. -/
 theorem scaledTailMeasure_eq_map_smul [MeasurableSingletonClass E] [MeasurableConstSMul ℝ E]
     {P : Measure Ω} {X : Ω → E} (c : ℝ≥0∞) {a : ℝ} (ha : a ≠ 0) {b : ℝ}
@@ -360,6 +384,7 @@ theorem scaledTailMeasure_prod_map_fst_restrict [MeasurableSingletonClass E₁]
     Measure.restrict_apply (measurable_fst hA0), inter_eq_left.mpr hsub,
     Measure.map_apply_of_aemeasurable hXY (measurable_fst hA0),
     Measure.restrict_apply hA, Measure.map_apply_of_aemeasurable hXb hA0]; rfl
+
 /-- Punctured second-coordinate marginal pushforward of a scaled tail measure on `E₁ × E₂`. -/
 theorem scaledTailMeasure_prod_map_snd_restrict [MeasurableConstSMul ℝ E₁]
     [MeasurableSingletonClass E₂] [MeasurableConstSMul ℝ E₂] {P : Measure Ω} {X : Ω → E₁}
@@ -399,6 +424,7 @@ private lemma limsup_le_add_of_eventually_le {ι : Type*} {l : Filter ι} {w u v
       _ = A + B + ((ε : ℝ≥0∞) / 2 + (ε : ℝ≥0∞) / 2) := by ac_rfl
       _ = A + B + ε := by rw [ENNReal.add_halves]
   exact (limsup_le_limsup hev).trans_eq (limsup_const _)
+
 private lemma norm_sub_le_of_mem_cthickening {E : Type*} [NormedAddCommGroup E] {F : Set E}
     {r δ : ℝ} (hδ : 0 ≤ δ) (hFr : ∀ y ∈ F, r ≤ ‖y‖) {x : E} (hx : x ∈ Metric.cthickening δ F) :
     r - δ ≤ ‖x‖ := by
@@ -414,6 +440,7 @@ private lemma norm_sub_le_of_mem_cthickening {E : Type*} [NormedAddCommGroup E] 
         simpa [sub_sub_cancel] using norm_sub_le x (x - y))
     linarith [hFr y hyF]
   by_contra hlt; push Not at hlt; linarith [hle_all ((r - δ - ‖x‖) / 2) (by linarith)]
+
 /-- **Closed-set upper semicontinuity for $M_0$-convergence**: `limsup (μs i F) ≤ μ F` for closed
 sets `F` bounded away from `0`. -/
 theorem TendstoM0.limsup_measure_le_of_isClosed_of_away {ι E : Type*} [NormedAddCommGroup E]
@@ -445,6 +472,7 @@ theorem TendstoM0.limsup_measure_le_of_isClosed_of_away {ι E : Type*} [NormedAd
         limsup_le_limsup (Eventually.of_forall fun _ ↦ measure_mono (self_subset_thickening hδ0 F))
     _ = μ (Metric.thickening δ F) := hlim_δ.limsup_eq
     _ ≤ μ F + ε := (hs_ball hδ_dist hδ0).le
+
 /-- Borel measures finite away from zero agreeing on `VanishesNearZero` `E →ᵇ ℝ` integrals are
 equal. -/
 theorem eq_of_isFiniteAwayFromZero_of_forall_integral_eq {E : Type*} [NormedAddCommGroup E]
@@ -499,18 +527,21 @@ theorem eq_of_isFiniteAwayFromZero_of_forall_integral_eq {E : Type*} [NormedAddC
     zero_add, zero_add, hmono_AB.measure_iUnion, hmono_AB.measure_iUnion]
   exact iSup_congr fun k ↦ by
     simpa only [Measure.restrict_apply hA] using congrArg (fun ρ : Measure E ↦ ρ A) (hrest k)
+
 /-- **Uniqueness of $M_0$-limits** along any `NeBot` filter on a Borel normed group. -/
 theorem TendstoM0.unique {ι E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
     {μs : ι → Measure E} {l : Filter ι} [l.NeBot] {μ₁ μ₂ : Measure E}
     (h₁ : TendstoM0 μs l μ₁) (h₂ : TendstoM0 μs l μ₂) : μ₁ = μ₂ :=
   eq_of_isFiniteAwayFromZero_of_forall_integral_eq h₁.1 h₂.1 fun f hf ↦
     tendsto_nhds_unique (h₁.2.2 f hf) (h₂.2.2 f hf)
+
 /-- Congruence of `TendstoM0` under eventual equality of the measure family along `l`. -/
 theorem TendstoM0.congr {ι E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     {μs₁ μs₂ : ι → Measure E} {l : Filter ι} {μ : Measure E}
     (h : TendstoM0 μs₁ l μ) (heq : μs₁ =ᶠ[l] μs₂) : TendstoM0 μs₂ l μ :=
   ⟨h.1, h.2.1.mp (heq.mono fun _ h12 hfin ↦ h12 ▸ hfin),
     fun f hf ↦ (h.2.2 f hf).congr' (heq.mono fun _ h12 ↦ by rw [h12])⟩
+
 /-- **Closed-set + radial Portmanteau criterion for $M_0$-convergence** along a countably
 generated filter `l`. -/
 theorem tendstoM0_of_limsup_isClosed_of_tendsto_norm_gt {ι E : Type*} [NormedAddCommGroup E]
@@ -584,6 +615,7 @@ theorem tendstoM0_of_limsup_isClosed_of_tendsto_norm_gt {ι E : Type*} [NormedAd
     exact tsub_le_iff_right.mp
       ((liminf_const (f := l) (μ A - ε)).symm.trans_le (liminf_le_liminf hev))
   exact tendsto_of_le_liminf_of_limsup_le hliminf hlimsup
+
 /-- Nonzero scalar dilation pushforward preserves `IsFiniteAwayFromZero`. -/
 theorem IsFiniteAwayFromZero.map_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -598,6 +630,7 @@ theorem IsFiniteAwayFromZero.map_smul {E : Type*} [NormedAddCommGroup E] [Normed
     have hpre : (fun x : E ↦ a • x) ⁻¹' {x : E | r ≤ ‖x‖} = {x : E | r / |a| ≤ ‖x‖} := by
       ext x; simp [norm_smul, Real.norm_eq_abs, div_le_iff₀' (abs_pos.mpr ha)]
     rw [hpre]; exact hμ.measure_ge_lt_top (div_pos hr (abs_pos.mpr ha))
+
 /-- Fixed nonzero scalar dilation pushforward preserves `TendstoM0`. -/
 theorem TendstoM0.map_smul {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -615,6 +648,7 @@ theorem TendstoM0.map_smul {ι E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hint (ρ : Measure E) : ∫ x, f x ∂(ρ.map (fun x : E ↦ a • x)) = ∫ x, g x ∂ρ :=
     integral_map hm.aemeasurable f.continuous.measurable.aestronglyMeasurable
   simpa only [hint] using h.2.2 g hg_van
+
 /-- Convergent scalar weight multiplication `ENNReal.ofReal (w i)` preserves `TendstoM0`. -/
 theorem TendstoM0.smul_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     {μs : ι → Measure E} {l : Filter ι} {μ : Measure E} (h : TendstoM0 μs l μ)
@@ -630,6 +664,7 @@ theorem TendstoM0.smul_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [Measura
       (𝓝 (ENNReal.ofReal w₀).toReal) := by
     simp_rw [htoReal]; exact (continuous_id.max continuous_const).continuousAt.tendsto.comp hw
   simpa only [integral_smul_measure, smul_eq_mul] using hw_tend.mul (h.2.2 f hf)
+
 private theorem TendstoM0.map_smul_of_tendsto_one {ι E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
     {l : Filter ι} [l.IsCountablyGenerated] {μs : ι → Measure E} {μ : Measure E}
@@ -739,6 +774,7 @@ private theorem TendstoM0.map_smul_of_tendsto_one {ι E : Type*} [NormedAddCommG
       _ = l.liminf (fun i ↦ μs i {x : E | s₂ < ‖x‖}) := hs₂_tend.liminf_eq.symm
       _ ≤ l.liminf (fun i ↦ νs i {x : E | s < ‖x‖}) := liminf_le_liminf hev_ge
   exact tendsto_of_le_liminf_of_limsup_le hliminf hlimsup
+
 /-- **Slutsky spatial dilation for $M_0$-convergence** under `a i → a₀ ≠ 0`. -/
 theorem TendstoM0.map_smul_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -750,6 +786,7 @@ theorem TendstoM0.map_smul_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [Nor
   refine ((h.map_smul_of_tendsto_one hb).map_smul ha₀).congr (Eventually.of_forall fun i ↦ ?_)
   dsimp only; rw [Measure.map_map (measurable_const_smul a₀) (measurable_const_smul (a₀⁻¹ * a i))]
   congr 1; ext x; simp [smul_smul, mul_inv_cancel_left₀ ha₀]
+
 /-- **Slutsky joint weight and spatial perturbation for $M_0$-convergence**. -/
 theorem TendstoM0.smul_map_smul_of_tendsto {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableConstSMul ℝ E]
@@ -784,18 +821,22 @@ section ParetoTailMeasure
 `x ↦ α * x ^ (-(α + 1))`. -/
 noncomputable def paretoTailMeasure (α : ℝ) : Measure ℝ :=
   volume.withDensity fun x : ℝ ↦ if 0 < x then ENNReal.ofReal (α * x ^ (-(α + 1))) else 0
+
 /-- Definitional unfolding of `ProbabilityTheory.paretoTailMeasure`. -/
 theorem paretoTailMeasure_def (α : ℝ) : paretoTailMeasure α = volume.withDensity fun x : ℝ ↦
     if 0 < x then ENNReal.ofReal (α * x ^ (-(α + 1))) else 0 := by rfl
+
 /-- `paretoTailMeasure α` assigns zero mass to `{0}`. -/
 @[simp, grind =]
 theorem paretoTailMeasure_apply_singleton_zero (α : ℝ) : paretoTailMeasure α {0} = 0 := by
   rw [paretoTailMeasure_def, withDensity_apply _ (measurableSet_singleton 0)]
   exact setLIntegral_measure_zero _ _ Real.volume_singleton
+
 private lemma measurable_paretoTailDensity (α : ℝ) :
     Measurable fun x : ℝ ↦ if 0 < x then ENNReal.ofReal (α * x ^ (-(α + 1))) else 0 :=
   Measurable.ite measurableSet_Ioi
     ((measurable_const.mul (measurable_id.pow_const _)).ennreal_ofReal) measurable_const
+
 /-- For `r > 0` and `α > 0`, `paretoTailMeasure α (Set.Ici r) = ENNReal.ofReal (r ^ (-α))`. -/
 theorem paretoTailMeasure_Ici {α r : ℝ} (hα : 0 < α) (hr : 0 < r) :
     paretoTailMeasure α (Set.Ici r) = ENNReal.ofReal (r ^ (-α)) := by
@@ -819,6 +860,7 @@ theorem paretoTailMeasure_Ici {α r : ℝ} (hα : 0 < α) (hr : 0 < r) :
     _ = ENNReal.ofReal (r ^ (-α)) * ∫⁻ x in Set.Ici r, paretoPDF r α x ∂volume :=
         lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
     _ = ENNReal.ofReal (r ^ (-α)) := by rw [hint_eq, lintegral_paretoPDF_eq_one hr hα, mul_one]
+
 /-- For `r > 0` and `α > 0`, `paretoTailMeasure α (Set.Ioi r) = ENNReal.ofReal (r ^ (-α))`. -/
 theorem paretoTailMeasure_Ioi {α r : ℝ} (hα : 0 < α) (hr : 0 < r) :
     paretoTailMeasure α (Set.Ioi r) = ENNReal.ofReal (r ^ (-α)) := by
@@ -828,6 +870,7 @@ theorem paretoTailMeasure_Ioi {α r : ℝ} (hα : 0 < α) (hr : 0 < r) :
   rw [← paretoTailMeasure_Ici hα hr, ← Set.Ioi_union_left,
     measure_union (disjoint_singleton_right.mpr self_notMem_Ioi) (measurableSet_singleton r),
     hsing, add_zero]
+
 /-- For `α > 0`, `paretoTailMeasure α` is finite away from zero. -/
 theorem isFiniteAwayFromZero_paretoTailMeasure {α : ℝ} (hα : 0 < α) :
     IsFiniteAwayFromZero (paretoTailMeasure α) := by
@@ -844,11 +887,13 @@ theorem isFiniteAwayFromZero_paretoTailMeasure {α : ℝ} (hα : 0 < α) :
         (measure_mono hsub).trans (measure_union_le _ _)
     _ = ENNReal.ofReal (r ^ (-α)) := by rw [hneg, zero_add, paretoTailMeasure_Ici hα hr]
     _ < ∞ := ENNReal.ofReal_lt_top
+
 /-- For `α > 0`, `paretoTailMeasure α` is nonzero. -/
 theorem paretoTailMeasure_ne_zero {α : ℝ} (hα : 0 < α) : paretoTailMeasure α ≠ 0 := fun h0 ↦ by
   have h1 := paretoTailMeasure_Ici hα one_pos
   rw [h0, FunLike.coe_zero, Pi.zero_apply, Real.one_rpow, ENNReal.ofReal_one] at h1
   exact zero_ne_one h1
+
 /-- `paretoTailMeasure α` is homogeneous away from zero of index `α`. -/
 theorem isHomogeneousAwayFromZero_paretoTailMeasure (α : ℝ) :
     IsHomogeneousAwayFromZero (paretoTailMeasure α) α := by

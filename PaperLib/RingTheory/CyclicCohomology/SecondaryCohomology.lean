@@ -232,8 +232,10 @@ variable {R A B M : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
 
 private lemma finTwo_eq_vec {α : Type*} (a : Fin 2 → α) : a = ![a 0, a 1] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma finThree_eq_vec {α : Type*} (a : Fin 3 → α) : a = ![a 0, a 1, a 2] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma upperTriOne_eq_const {α : Type*} (b : UpperTriIdx 1 → α) : b = fun _ ↦ b default :=
   funext fun p ↦ congrArg b (Subsingleton.elim p default)
 

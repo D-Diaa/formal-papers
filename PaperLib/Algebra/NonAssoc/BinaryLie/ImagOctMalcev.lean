@@ -317,7 +317,9 @@ def toImag (v : ImagOctMalcev R) : ↥(TauCeti.CayleyDickson.imaginary R) := v
 
 @[simp, grind =] theorem toImag_of (v : ↥(TauCeti.CayleyDickson.imaginary R)) :
     toImag (of v) = v := rfl
+
 @[simp, grind =] theorem of_toImag (v : ImagOctMalcev R) : of (toImag v) = v := rfl
+
 @[ext] theorem ext {u v : ImagOctMalcev R} (h : u.toImag = v.toImag) : u = v := h
 
 /-- Additive commutative group structure on `ImagOctMalcev R` inherited from imaginary octonions. -/
@@ -334,9 +336,13 @@ instance instFiniteDimensional {K : Type*} [Field K] [Invertible (2 : K)] :
   inferInstanceAs (FiniteDimensional K ↥(TauCeti.CayleyDickson.imaginary K))
 
 @[simp] theorem toImag_zero : toImag (0 : ImagOctMalcev R) = 0 := rfl
+
 @[simp] theorem toImag_add (u v : ImagOctMalcev R) : toImag (u + v) = toImag u + toImag v := rfl
+
 @[simp] theorem toImag_neg (u : ImagOctMalcev R) : toImag (-u) = -toImag u := rfl
+
 @[simp] theorem toImag_sub (u v : ImagOctMalcev R) : toImag (u - v) = toImag u - toImag v := rfl
+
 @[simp] theorem toImag_smul (c : R) (u : ImagOctMalcev R) : toImag (c • u) = c • toImag u := rfl
 
 end Module

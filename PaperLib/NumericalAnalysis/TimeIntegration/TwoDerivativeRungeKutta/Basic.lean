@@ -97,9 +97,11 @@ variable {s : ℕ}
 every stage `i : Fin s`. -/
 def IsNodeConsistent (T : TwoDerivativeButcherTableau s) : Prop :=
   ∀ i : Fin s, T.nodes i = ∑ j : Fin s, T.matrix1 i j
+
 /-- Definitional equality unfolding `IsNodeConsistent`. -/
 lemma isNodeConsistent_def (T : TwoDerivativeButcherTableau s) :
     T.IsNodeConsistent = ∀ i : Fin s, T.nodes i = ∑ j : Fin s, T.matrix1 i j := rfl
+
 /-- Characterization of `IsNodeConsistent` via first-derivative matrix row sums. -/
 @[simp, grind =] lemma isNodeConsistent_iff {T : TwoDerivativeButcherTableau s} :
     T.IsNodeConsistent ↔ ∀ i : Fin s, T.nodes i = ∑ j : Fin s, T.matrix1 i j := Iff.rfl
@@ -108,9 +110,11 @@ lemma isNodeConsistent_def (T : TwoDerivativeButcherTableau s) :
 strictly lower-triangular (`a^{(1)}_{ij} = a^{(2)}_{ij} = 0` whenever `i ≤ j`). -/
 def IsExplicit (T : TwoDerivativeButcherTableau s) : Prop :=
   ∀ i j : Fin s, i ≤ j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0
+
 /-- Definitional equality unfolding `IsExplicit`. -/
 lemma isExplicit_def (T : TwoDerivativeButcherTableau s) :
     T.IsExplicit = ∀ i j : Fin s, i ≤ j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0 := rfl
+
 /-- Characterization of `IsExplicit` as strict lower-triangularity of both stage matrices. -/
 @[simp, grind =] lemma isExplicit_iff {T : TwoDerivativeButcherTableau s} :
     T.IsExplicit ↔ ∀ i j : Fin s, i ≤ j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0 := Iff.rfl
@@ -119,9 +123,11 @@ lemma isExplicit_def (T : TwoDerivativeButcherTableau s) :
 are lower-triangular (`a^{(1)}_{ij} = a^{(2)}_{ij} = 0` whenever `i < j`). -/
 def IsDiagonallyImplicit (T : TwoDerivativeButcherTableau s) : Prop :=
   ∀ i j : Fin s, i < j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0
+
 /-- Definitional equality unfolding `IsDiagonallyImplicit`. -/
 lemma isDiagonallyImplicit_def (T : TwoDerivativeButcherTableau s) :
     T.IsDiagonallyImplicit = ∀ i j : Fin s, i < j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0 := rfl
+
 /-- Characterization of `IsDiagonallyImplicit` as lower-triangularity of both stage matrices. -/
 @[simp, grind =] lemma isDiagonallyImplicit_iff {T : TwoDerivativeButcherTableau s} :
     T.IsDiagonallyImplicit ↔ ∀ i j : Fin s, i < j → T.matrix1 i j = 0 ∧ T.matrix2 i j = 0 :=
@@ -135,9 +141,11 @@ theorem IsExplicit.isDiagonallyImplicit {T : TwoDerivativeButcherTableau s} (h :
 stage `i : Fin s`. -/
 def IsInUnitInterval (T : TwoDerivativeButcherTableau s) : Prop :=
   ∀ i : Fin s, T.nodes i ∈ Set.Icc (0 : ℝ) 1
+
 /-- Definitional equality unfolding `IsInUnitInterval`. -/
 lemma isInUnitInterval_def (T : TwoDerivativeButcherTableau s) :
     T.IsInUnitInterval = ∀ i : Fin s, T.nodes i ∈ Set.Icc (0 : ℝ) 1 := rfl
+
 /-- Characterization of `IsInUnitInterval` via `T.nodes i ∈ Set.Icc 0 1`. -/
 @[simp, grind =] lemma isInUnitInterval_iff {T : TwoDerivativeButcherTableau s} :
     T.IsInUnitInterval ↔ ∀ i : Fin s, T.nodes i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
@@ -146,10 +154,12 @@ lemma isInUnitInterval_def (T : TwoDerivativeButcherTableau s) :
 row `0` vanishes in both `A^{(1)}` and `A^{(2)}`. -/
 def IsExplicitStageZero {s : ℕ} (T : TwoDerivativeButcherTableau (s + 1)) : Prop :=
   T.nodes 0 = 0 ∧ ∀ j : Fin (s + 1), T.matrix1 0 j = 0 ∧ T.matrix2 0 j = 0
+
 /-- Definitional equality unfolding `IsExplicitStageZero`. -/
 lemma isExplicitStageZero_def {s : ℕ} (T : TwoDerivativeButcherTableau (s + 1)) :
     T.IsExplicitStageZero =
       (T.nodes 0 = 0 ∧ ∀ j : Fin (s + 1), T.matrix1 0 j = 0 ∧ T.matrix2 0 j = 0) := rfl
+
 /-- Characterization of `IsExplicitStageZero`. -/
 @[simp, grind =] lemma isExplicitStageZero_iff {s : ℕ} {T : TwoDerivativeButcherTableau (s + 1)} :
     T.IsExplicitStageZero ↔
@@ -160,10 +170,12 @@ weight vectors `b^{(1)}, b^{(2)}` coincide with the terminal rows of `A^{(1)}, A
 def IsGloballyStifflyAccurate {s : ℕ} (T : TwoDerivativeButcherTableau (s + 1)) : Prop :=
   ∀ j : Fin (s + 1),
     T.weights1 j = T.matrix1 (Fin.last s) j ∧ T.weights2 j = T.matrix2 (Fin.last s) j
+
 /-- Definitional equality unfolding `IsGloballyStifflyAccurate`. -/
 lemma isGloballyStifflyAccurate_def {s : ℕ} (T : TwoDerivativeButcherTableau (s + 1)) :
     T.IsGloballyStifflyAccurate = ∀ j : Fin (s + 1),
       T.weights1 j = T.matrix1 (Fin.last s) j ∧ T.weights2 j = T.matrix2 (Fin.last s) j := rfl
+
 /-- Characterization of `IsGloballyStifflyAccurate` via terminal matrix rows. -/
 @[simp, grind =] lemma isGloballyStifflyAccurate_iff {s : ℕ}
     {T : TwoDerivativeButcherTableau (s + 1)} :
@@ -182,11 +194,13 @@ def HasQuadratureOrder (T : TwoDerivativeButcherTableau s) (p : ℕ) : Prop :=
   ∀ m : ℕ, 1 ≤ m → m ≤ p →
     (∑ j : Fin s, T.weights1 j * T.nodes j ^ (m - 1)) +
       ((m : ℝ) - 1) * (∑ j : Fin s, T.weights2 j * T.nodes j ^ (m - 2)) = (m : ℝ)⁻¹
+
 /-- Definitional equality unfolding `HasQuadratureOrder`. -/
 lemma hasQuadratureOrder_def (T : TwoDerivativeButcherTableau s) (p : ℕ) :
     T.HasQuadratureOrder p = ∀ m : ℕ, 1 ≤ m → m ≤ p →
       (∑ j : Fin s, T.weights1 j * T.nodes j ^ (m - 1)) +
         ((m : ℝ) - 1) * (∑ j : Fin s, T.weights2 j * T.nodes j ^ (m - 2)) = (m : ℝ)⁻¹ := rfl
+
 /-- Characterization of `HasQuadratureOrder`. -/
 @[simp, grind =] lemma hasQuadratureOrder_iff {T : TwoDerivativeButcherTableau s} {p : ℕ} :
     T.HasQuadratureOrder p ↔ ∀ m : ℕ, 1 ≤ m → m ≤ p →
@@ -200,12 +214,14 @@ def HasStageOrder (T : TwoDerivativeButcherTableau s) (p : ℕ) : Prop :=
   ∀ i : Fin s, ∀ m : ℕ, 1 ≤ m → m ≤ p →
     (∑ j : Fin s, T.matrix1 i j * T.nodes j ^ (m - 1)) +
       ((m : ℝ) - 1) * (∑ j : Fin s, T.matrix2 i j * T.nodes j ^ (m - 2)) = T.nodes i ^ m / m
+
 /-- Definitional equality unfolding `HasStageOrder`. -/
 lemma hasStageOrder_def (T : TwoDerivativeButcherTableau s) (p : ℕ) :
     T.HasStageOrder p = ∀ i : Fin s, ∀ m : ℕ, 1 ≤ m → m ≤ p →
       (∑ j : Fin s, T.matrix1 i j * T.nodes j ^ (m - 1)) +
         ((m : ℝ) - 1) * (∑ j : Fin s, T.matrix2 i j * T.nodes j ^ (m - 2)) =
           T.nodes i ^ m / m := rfl
+
 /-- Characterization of `HasStageOrder`. -/
 @[simp, grind =] lemma hasStageOrder_iff {T : TwoDerivativeButcherTableau s} {p : ℕ} :
     T.HasStageOrder p ↔ ∀ i : Fin s, ∀ m : ℕ, 1 ≤ m → m ≤ p →
@@ -364,9 +380,11 @@ variable {s : ℕ}
 /-- The `ℓ^∞` row-sum norm `‖A^{(1)}‖_∞ = max_i ∑_j |a^{(1)}_{ij}|` (`0` when `s = 0`). -/
 noncomputable def rowSumNorm1 (T : TwoDerivativeButcherTableau s) : ℝ :=
   ↑(Finset.univ.sup fun i : Fin s ↦ ∑ j : Fin s, ‖T.matrix1 i j‖₊)
+
 /-- Definitional unfolding of `rowSumNorm1`. -/
 lemma rowSumNorm1_def (T : TwoDerivativeButcherTableau s) :
     T.rowSumNorm1 = ↑(Finset.univ.sup fun i : Fin s ↦ ∑ j : Fin s, ‖T.matrix1 i j‖₊) := rfl
+
 /-- The first-derivative row-sum matrix norm is non-negative. -/
 theorem rowSumNorm1_nonneg (T : TwoDerivativeButcherTableau s) : 0 ≤ T.rowSumNorm1 :=
   NNReal.coe_nonneg _
@@ -374,9 +392,11 @@ theorem rowSumNorm1_nonneg (T : TwoDerivativeButcherTableau s) : 0 ≤ T.rowSumN
 /-- The `ℓ^∞` row-sum norm `‖A^{(2)}‖_∞ = max_i ∑_j |a^{(2)}_{ij}|` (`0` when `s = 0`). -/
 noncomputable def rowSumNorm2 (T : TwoDerivativeButcherTableau s) : ℝ :=
   ↑(Finset.univ.sup fun i : Fin s ↦ ∑ j : Fin s, ‖T.matrix2 i j‖₊)
+
 /-- Definitional unfolding of `rowSumNorm2`. -/
 lemma rowSumNorm2_def (T : TwoDerivativeButcherTableau s) :
     T.rowSumNorm2 = ↑(Finset.univ.sup fun i : Fin s ↦ ∑ j : Fin s, ‖T.matrix2 i j‖₊) := rfl
+
 /-- The second-derivative row-sum matrix norm is non-negative. -/
 theorem rowSumNorm2_nonneg (T : TwoDerivativeButcherTableau s) : 0 ≤ T.rowSumNorm2 :=
   NNReal.coe_nonneg _
@@ -399,18 +419,22 @@ theorem sum_abs_matrix2_le_rowSumNorm2 (T : TwoDerivativeButcherTableau s) (i : 
 
 /-- The `ℓ^1` first-derivative weight norm `‖b^{(1)}‖_1 = ∑_i |b^{(1)}_i|`. -/
 noncomputable def weightNorm1 (T : TwoDerivativeButcherTableau s) : ℝ := ∑ i : Fin s, |T.weights1 i|
+
 /-- Definitional unfolding of `weightNorm1`. -/
 lemma weightNorm1_def (T : TwoDerivativeButcherTableau s) :
     T.weightNorm1 = ∑ i : Fin s, |T.weights1 i| := rfl
+
 /-- The first-derivative weight norm is non-negative. -/
 theorem weightNorm1_nonneg (T : TwoDerivativeButcherTableau s) : 0 ≤ T.weightNorm1 :=
   Finset.sum_nonneg fun i _ ↦ abs_nonneg (T.weights1 i)
 
 /-- The `ℓ^1` second-derivative weight norm `‖b^{(2)}‖_1 = ∑_i |b^{(2)}_i|`. -/
 noncomputable def weightNorm2 (T : TwoDerivativeButcherTableau s) : ℝ := ∑ i : Fin s, |T.weights2 i|
+
 /-- Definitional unfolding of `weightNorm2`. -/
 lemma weightNorm2_def (T : TwoDerivativeButcherTableau s) :
     T.weightNorm2 = ∑ i : Fin s, |T.weights2 i| := rfl
+
 /-- The second-derivative weight norm is non-negative. -/
 theorem weightNorm2_nonneg (T : TwoDerivativeButcherTableau s) : 0 ≤ T.weightNorm2 :=
   Finset.sum_nonneg fun i _ ↦ abs_nonneg (T.weights2 i)
@@ -429,16 +453,19 @@ variable {s : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
 def quadRule (T : TwoDerivativeButcherTableau s) (f g : ℝ → E) (t₀ dt : ℝ) (i : Fin s) : E :=
   dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) +
     dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j)
+
 /-- Definitional unfolding of `quadRule`. -/
 lemma quadRule_def (T : TwoDerivativeButcherTableau s) (f g : ℝ → E) (t₀ dt : ℝ) :
     T.quadRule f g t₀ dt = fun i ↦
       dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) +
         dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j) := rfl
+
 @[simp, grind =] lemma quadRule_apply (T : TwoDerivativeButcherTableau s) (f g : ℝ → E)
     (t₀ dt : ℝ) (i : Fin s) :
     T.quadRule f g t₀ dt i =
       dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) +
         dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j) := rfl
+
 /-- Evaluating `quadRule` at step size `0` yields `0`. -/
 theorem quadRule_zero_step (T : TwoDerivativeButcherTableau s) (f g : ℝ → E)
     (t₀ : ℝ) (i : Fin s) : T.quadRule f g t₀ 0 i = 0 := by simp [quadRule_apply]
@@ -448,16 +475,19 @@ theorem quadRule_zero_step (T : TwoDerivativeButcherTableau s) (f g : ℝ → E)
 def quadOut (T : TwoDerivativeButcherTableau s) (f g : ℝ → E) (t₀ dt : ℝ) : E :=
   dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) +
     dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j)
+
 /-- Definitional unfolding of `quadOut`. -/
 lemma quadOut_def (T : TwoDerivativeButcherTableau s) (f g : ℝ → E) (t₀ : ℝ) :
     T.quadOut f g t₀ = fun dt ↦
       dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) +
         dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j) := rfl
+
 @[simp, grind =] lemma quadOut_apply (T : TwoDerivativeButcherTableau s) (f g : ℝ → E)
     (t₀ dt : ℝ) :
     T.quadOut f g t₀ dt =
       dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) +
         dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j) := rfl
+
 /-- Evaluating `quadOut` at step size `0` yields `0`. -/
 theorem quadOut_zero_step (T : TwoDerivativeButcherTableau s) (f g : ℝ → E)
     (t₀ : ℝ) : T.quadOut f g t₀ 0 = 0 := by simp [quadOut_apply]
@@ -468,17 +498,20 @@ def stageMap (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ d
     (Y : Fin s → E) (i : Fin s) : E :=
   y₀ + dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) (Y j) +
     dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j) (Y j)
+
 /-- Definitional unfolding of `stageMap`. -/
 lemma stageMap_def (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ dt : ℝ) (y₀ : E)
     (Y : Fin s → E) :
     T.stageMap f g t₀ dt y₀ Y = fun i ↦
       y₀ + dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) (Y j) +
         dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j) (Y j) := rfl
+
 @[simp, grind =] lemma stageMap_apply (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E)
     (t₀ dt : ℝ) (y₀ : E) (Y : Fin s → E) (i : Fin s) :
     T.stageMap f g t₀ dt y₀ Y i =
       y₀ + dt • ∑ j : Fin s, T.matrix1 i j • f (t₀ + dt * T.nodes j) (Y j) +
         dt ^ 2 • ∑ j : Fin s, T.matrix2 i j • g (t₀ + dt * T.nodes j) (Y j) := rfl
+
 /-- Evaluating `stageMap` at step size `0` returns `y₀`. -/
 theorem stageMap_zero_step (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E)
     (t₀ : ℝ) (y₀ : E) (Y : Fin s → E) (i : Fin s) :
@@ -490,16 +523,19 @@ def stageOut (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ d
     (Y : Fin s → E) : E :=
   y₀ + dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) (Y j) +
     dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j) (Y j)
+
 /-- Definitional unfolding of `stageOut`. -/
 lemma stageOut_def (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ dt : ℝ) :
     T.stageOut f g t₀ dt = fun y₀ Y ↦
       y₀ + dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) (Y j) +
         dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j) (Y j) := rfl
+
 @[simp, grind =] lemma stageOut_apply (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E)
     (t₀ dt : ℝ) (y₀ : E) (Y : Fin s → E) :
     T.stageOut f g t₀ dt y₀ Y =
       y₀ + dt • ∑ j : Fin s, T.weights1 j • f (t₀ + dt * T.nodes j) (Y j) +
         dt ^ 2 • ∑ j : Fin s, T.weights2 j • g (t₀ + dt * T.nodes j) (Y j) := rfl
+
 /-- Evaluating `stageOut` at step size `0` returns `y₀`. -/
 theorem stageOut_zero_step (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E)
     (t₀ : ℝ) (y₀ : E) (Y : Fin s → E) :
@@ -510,10 +546,12 @@ if `T.stageMap f g t₀ dt y₀ Y = Y`. -/
 def IsStageSolution (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ dt : ℝ) (y₀ : E)
     (Y : Fin s → E) : Prop :=
   T.stageMap f g t₀ dt y₀ Y = Y
+
 /-- Definitional equality unfolding `IsStageSolution`. -/
 lemma isStageSolution_def (T : TwoDerivativeButcherTableau s) (f g : ℝ → E → E) (t₀ dt : ℝ)
     (y₀ : E) (Y : Fin s → E) :
     T.IsStageSolution f g t₀ dt y₀ Y = (T.stageMap f g t₀ dt y₀ Y = Y) := rfl
+
 @[simp, grind =] lemma isStageSolution_iff {T : TwoDerivativeButcherTableau s}
     {f g : ℝ → E → E} {t₀ dt : ℝ} {y₀ : E} {Y : Fin s → E} :
     T.IsStageSolution f g t₀ dt y₀ Y ↔ T.stageMap f g t₀ dt y₀ Y = Y := Iff.rfl
@@ -942,12 +980,16 @@ lemma tdrkForwardEulerTableau_def :
 
 @[simp, grind =] lemma tdrkForwardEulerTableau_matrix1_apply (i j : Fin 1) :
     tdrkForwardEulerTableau.matrix1 i j = 0 := rfl
+
 @[simp, grind =] lemma tdrkForwardEulerTableau_matrix2_apply (i j : Fin 1) :
     tdrkForwardEulerTableau.matrix2 i j = 0 := rfl
+
 @[simp, grind =] lemma tdrkForwardEulerTableau_weights1_apply (i : Fin 1) :
     tdrkForwardEulerTableau.weights1 i = 1 := rfl
+
 @[simp, grind =] lemma tdrkForwardEulerTableau_weights2_apply (i : Fin 1) :
     tdrkForwardEulerTableau.weights2 i = 0 := rfl
+
 @[simp, grind =] lemma tdrkForwardEulerTableau_nodes_apply (i : Fin 1) :
     tdrkForwardEulerTableau.nodes i = 0 := rfl
 
@@ -985,12 +1027,16 @@ lemma tdrkTaylorTwoTableau_def :
 
 @[simp, grind =] lemma tdrkTaylorTwoTableau_matrix1_apply (i j : Fin 1) :
     tdrkTaylorTwoTableau.matrix1 i j = 0 := rfl
+
 @[simp, grind =] lemma tdrkTaylorTwoTableau_matrix2_apply (i j : Fin 1) :
     tdrkTaylorTwoTableau.matrix2 i j = 0 := rfl
+
 @[simp, grind =] lemma tdrkTaylorTwoTableau_weights1_apply (i : Fin 1) :
     tdrkTaylorTwoTableau.weights1 i = 1 := rfl
+
 @[simp, grind =] lemma tdrkTaylorTwoTableau_weights2_apply (i : Fin 1) :
     tdrkTaylorTwoTableau.weights2 i = 1 / 2 := rfl
+
 @[simp, grind =] lemma tdrkTaylorTwoTableau_nodes_apply (i : Fin 1) :
     tdrkTaylorTwoTableau.nodes i = 0 := rfl
 
@@ -1033,24 +1079,34 @@ lemma tdrkLobattoHermite4Tableau_def :
 
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_matrix1_zero (j : Fin 2) :
     tdrkLobattoHermite4Tableau.matrix1 0 j = 0 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_matrix1_one (j : Fin 2) :
     tdrkLobattoHermite4Tableau.matrix1 1 j = 1 / 2 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_matrix2_zero (j : Fin 2) :
     tdrkLobattoHermite4Tableau.matrix2 0 j = 0 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_matrix2_one_zero :
     tdrkLobattoHermite4Tableau.matrix2 1 0 = 1 / 12 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_matrix2_one_one :
     tdrkLobattoHermite4Tableau.matrix2 1 1 = -1 / 12 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_weights1_zero :
     tdrkLobattoHermite4Tableau.weights1 0 = 1 / 2 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_weights1_one :
     tdrkLobattoHermite4Tableau.weights1 1 = 1 / 2 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_weights2_zero :
     tdrkLobattoHermite4Tableau.weights2 0 = 1 / 12 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_weights2_one :
     tdrkLobattoHermite4Tableau.weights2 1 = -1 / 12 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_nodes_zero :
     tdrkLobattoHermite4Tableau.nodes 0 = 0 := rfl
+
 @[simp, grind =] lemma tdrkLobattoHermite4Tableau_nodes_one :
     tdrkLobattoHermite4Tableau.nodes 1 = 1 := rfl
 

@@ -1090,6 +1090,7 @@ private noncomputable def skewFin2 (a : ℝ) : E2 →L[ℝ] E2 := LinearMap.toCo
     map_smul' := fun c u ↦ by ext i; fin_cases i <;> simp <;> ring }
 
 @[simp] private lemma skewFin2_zero (a : ℝ) (v : E2) : skewFin2 a v 0 = a * v 0 - v 1 := rfl
+
 @[simp] private lemma skewFin2_one (a : ℝ) (v : E2) : skewFin2 a v 1 = v 0 + 2 * v 1 := rfl
 
 private lemma adjoint_skewFin2_ne (a : ℝ) :

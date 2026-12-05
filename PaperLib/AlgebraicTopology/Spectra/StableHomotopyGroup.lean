@@ -100,6 +100,7 @@ open PaperLib.TopSequentialSpectrum.IsOmegaSpectrum
 open PaperLib.TopSequentialSpectrum.IsPositiveOmegaSpectrum
 /-- Starting spectrum level $n_0(k) = \max(0, 2 - k) \in \mathbb{N}$ for stem $k \in \mathbb{Z}$. -/
 @[expose] def stemSpaceStart (k : ℤ) : ℕ := (max 0 (2 - k)).natAbs
+
 /-- Starting degree offset $d_0(k) = \max(0, k - 2) \in \mathbb{N}$ for stem $k \in \mathbb{Z}$. -/
 @[expose] def stemDegOffset (k : ℤ) : ℕ := (max 0 (k - 2)).natAbs
 
@@ -126,12 +127,16 @@ theorem stemDegOffset_add_two_eq (k : ℤ) :
 theorem stemDegOffset_add_stage_add_two_eq (k : ℤ) (r : ℕ) :
     ((stemDegOffset k + r + 2 : ℕ) : ℤ) = k + ((stemSpaceStart k + r : ℕ) : ℤ) := by
   have := stemDegOffset_add_two_eq k; push_cast; omega
+
 private lemma stemSpaceStart_of_le_two {k : ℤ} (hk : k ≤ 2) : (stemSpaceStart k : ℤ) = 2 - k := by
   rw [coe_stemSpaceStart, max_eq_right (by omega)]
+
 private lemma stemSpaceStart_eq_zero_of_two_le {k : ℤ} (hk : 2 ≤ k) : stemSpaceStart k = 0 :=
   Nat.cast_injective <| by rw [coe_stemSpaceStart, max_eq_left (by omega)]; rfl
+
 private lemma stemDegOffset_eq_zero_of_le_two {k : ℤ} (hk : k ≤ 2) : stemDegOffset k = 0 :=
   Nat.cast_injective <| by rw [coe_stemDegOffset, max_eq_left (by omega)]; rfl
+
 private lemma stemDegOffset_of_two_le {k : ℤ} (hk : 2 ≤ k) : (stemDegOffset k : ℤ) = k - 2 := by
   rw [coe_stemDegOffset, max_eq_right (by omega)]
 
@@ -288,19 +293,23 @@ theorem bijective_bondingHom_of_isWeakHomotopyEquivalence (d n : ℕ)
 /-- Stage abelian group $A_{k, r}(E) = \pi_{d_0(k)+r+2}(X_{n_0(k)+r}, x_{n_0(k)+r})$. -/
 abbrev stemStageGroup (k : ℤ) (r : ℕ) : Type u := Additive (π_ (stemDegOffset k + r + 2)
   (E.level (stemSpaceStart k + r)).carrier (E.level (stemSpaceStart k + r)).basepoint)
+
 private def stageCastAddEquiv {d₁ d₂ n₁ n₂ : ℕ} (hd : d₁ = d₂) (hn : n₁ = n₂)
     [Nontrivial (Fin d₁)] [Nontrivial (Fin d₂)] :
     Additive (π_ d₁ (E.level n₁).carrier (E.level n₁).basepoint) ≃+
       Additive (π_ d₂ (E.level n₂).carrier (E.level n₂).basepoint) := by
   cases hd; cases hn; exact AddEquiv.refl _
+
 private lemma stageCastAddEquiv_eq_cast {d₁ d₂ n₁ n₂ : ℕ} (hd : d₁ = d₂) (hn : n₁ = n₂)
     [Nontrivial (Fin d₁)] [Nontrivial (Fin d₂)]
     (x : Additive (π_ d₁ (E.level n₁).carrier (E.level n₁).basepoint)) :
     stageCastAddEquiv E hd hn x = cast (by rw [hd, hn]) x := by cases hd; cases hn; rfl
+
 private def levelStageCongrAddEquiv {d₁ d₂ n₁ n₂ : ℕ} (hd : d₁ = d₂) (hn : n₁ = n₂) :
     Additive (π_ (d₁ + 2) (E.level n₁).carrier (E.level n₁).basepoint) ≃+
       Additive (π_ (d₂ + 2) (E.level n₂).carrier (E.level n₂).basepoint) :=
   stageCastAddEquiv E (congrArg (· + 2) hd) hn
+
 private theorem levelStageCongrAddEquiv_bondingHom {d₁ d₂ n₁ n₂ : ℕ} (hd : d₁ = d₂) (hn : n₁ = n₂) :
     (E.bondingHom d₂ n₂).comp (levelStageCongrAddEquiv E hd hn).toAddMonoidHom =
       (levelStageCongrAddEquiv E (congrArg (· + 1) hd) (congrArg (· + 1) hn)).toAddMonoidHom.comp
@@ -341,11 +350,13 @@ theorem bondingHom_naturality (f : E ⟶ F) (d n : ℕ) :
   rw [bondingHom_def, bondingHom_def, AddMonoidHom.comp_assoc, ← basedPiAddHom_comp, ← f.comm n,
     basedPiAddHom_comp, ← AddMonoidHom.comp_assoc, ← basedLoopShiftAddEquiv_naturality,
     AddMonoidHom.comp_assoc]
+
 private theorem levelStageCongrAddEquiv_naturality (f : E ⟶ F)
     {d₁ d₂ n₁ n₂ : ℕ} (hd : d₁ = d₂) (hn : n₁ = n₂) :
     (basedPiAddHom d₂ (f.app n₂)).comp (levelStageCongrAddEquiv E hd hn).toAddMonoidHom =
       (levelStageCongrAddEquiv F hd hn).toAddMonoidHom.comp (basedPiAddHom d₁ (f.app n₁)) := by
   cases hd; cases hn; rfl
+
 /-- Stagewise homomorphism $(f_{n_0(k)+r})_* \colon A_{k, r}(E) \to A_{k, r}(F)$. -/
 @[expose] def stemStageMap (f : E ⟶ F) (k : ℤ) (r : ℕ) :
     E.stemStageGroup k r →+ F.stemStageGroup k r :=
@@ -360,6 +371,7 @@ theorem stemBondingHom_comp_stemStageMap (f : E ⟶ F) (k : ℤ) (r : ℕ) :
     (F.stemBondingHom k r).comp (stemStageMap f k r) =
       (stemStageMap f k (r + 1)).comp (E.stemBondingHom k r) :=
   bondingHom_naturality f (stemDegOffset k + r) (stemSpaceStart k + r)
+
 /-- Induced homomorphism $\pi_k^{\mathrm{st}}(f) \colon \pi_k^{\mathrm{st}}(E) \to
 \pi_k^{\mathrm{st}}(F)$. -/
 @[expose] def stableHomotopyGroupMap (f : E ⟶ F) (k : ℤ) :
@@ -427,6 +439,7 @@ theorem IsFreudenthalStabilized.mono {E : TopSequentialSpectrum.{u}} {N₁ N₂ 
   StepDirectLimit.hom_ext fun r ↦ by
     rw [← stableHomotopyGroupOf_def, stableHomotopyGroupMap_comp_of, stemStageMap_id,
       AddMonoidHom.comp_id, AddMonoidHom.id_comp]
+
 /-- Functorial composition law for `stableHomotopyGroupMap`. -/
 @[simp, grind =] theorem stableHomotopyGroupMap_comp {E F G : TopSequentialSpectrum.{u}}
     (f : E ⟶ F) (g : F ⟶ G) (k : ℤ) : stableHomotopyGroupMap (f ≫ g) k =
@@ -435,6 +448,7 @@ theorem IsFreudenthalStabilized.mono {E : TopSequentialSpectrum.{u}} {N₁ N₂ 
     rw [← stableHomotopyGroupOf_def, stableHomotopyGroupMap_comp_of, stemStageMap_comp,
       AddMonoidHom.comp_assoc, stableHomotopyGroupMap_comp_of, ← AddMonoidHom.comp_assoc,
       ← AddMonoidHom.comp_assoc, stableHomotopyGroupMap_comp_of]
+
 /-- The $k$-th stable homotopy group functor $\mathsf{Sp}^{\mathbb{N}} \to \mathbf{Ab}$. -/
 @[expose] def stableHomotopyGroupFunctor (k : ℤ) :
     TopSequentialSpectrum.{u} ⥤ AddCommGrpCat.{u} where
@@ -451,6 +465,7 @@ theorem IsFreudenthalStabilized.mono {E : TopSequentialSpectrum.{u}} {N₁ N₂ 
 @[simp, grind =] theorem stableHomotopyGroupFunctor_map (k : ℤ) {E F : TopSequentialSpectrum.{u}}
     (f : E ⟶ F) :
     (stableHomotopyGroupFunctor k).map f = AddCommGrpCat.ofHom (stableHomotopyGroupMap f k) := rfl
+
 /-- Two-out-of-three property for `stablePiEquivalences`. -/
 instance instHasTwoOutOfThreeStablePiEquivalences :
     stablePiEquivalences.{u}.HasTwoOutOfThreeProperty where
@@ -462,11 +477,13 @@ instance instHasTwoOutOfThreeStablePiEquivalences :
   of_precomp f g hf hfg k := by
     have h := hfg k; rw [stableHomotopyGroupMap_comp, AddMonoidHom.coe_comp] at h
     exact (Function.Bijective.of_comp_iff _ (hf k)).1 h
+
 /-- Multiplicative closure (identities and compositions) of `stablePiEquivalences`. -/
 instance instIsMultiplicativeStablePiEquivalences :
     stablePiEquivalences.{u}.IsMultiplicative where
   comp_mem := stablePiEquivalences.comp_mem
   id_mem E k := by rw [stableHomotopyGroupMap_id]; exact Function.bijective_id
+
 /-- Stability of `stablePiEquivalences` under retracts in the arrow category. -/
 instance instIsStableUnderRetractsStablePiEquivalences :
     stablePiEquivalences.{u}.IsStableUnderRetracts where
@@ -478,10 +495,12 @@ instance instIsStableUnderRetractsStablePiEquivalences :
     have hfiso := MorphismProperty.of_retract (h.map (stableHomotopyGroupFunctor k)) hiso
     rw [isomorphisms.iff] at hfiso
     exact (asIso ((stableHomotopyGroupFunctor k).map f)).addCommGroupIsoToAddEquiv.bijective
+
 /-- Every isomorphism of sequential spectra is a stable $\pi_*$-equivalence. -/
 theorem stablePiEquivalences_isomorphisms_le :
     isomorphisms TopSequentialSpectrum.{u} ≤ stablePiEquivalences.{u} :=
   isomorphisms_le_of_containsIdentities stablePiEquivalences.{u}
+
 /-- Two-out-of-six property for `stablePiEquivalences`. -/
 theorem stablePiEquivalences_two_out_of_six {X Y Z W : TopSequentialSpectrum.{u}}
     {u : X ⟶ Y} {v : Y ⟶ Z} {w : Z ⟶ W}
@@ -496,6 +515,7 @@ theorem stablePiEquivalences_two_out_of_six {X Y Z W : TopSequentialSpectrum.{u}
   have hu := stablePiEquivalences.of_postcomp u v hv huv
   exact ⟨hu, hv, stablePiEquivalences.of_precomp v w hv hvw,
     stablePiEquivalences.comp_mem u (v ≫ w) hu hvw⟩
+
 /-- Every positive levelwise weak equivalence is a stable $\pi_*$-equivalence. -/
 theorem positiveLevelWeakEquivalences_le_stablePiEquivalences :
     positiveLevelWeakEquivalences.{u} ≤ stablePiEquivalences.{u} := fun _ _ f hf k ↦
@@ -506,6 +526,7 @@ theorem positiveLevelWeakEquivalences_le_stablePiEquivalences :
       obtain ⟨s, rfl⟩ : ∃ s, n = s + 1 := ⟨n - 1, by omega⟩
       exact bijective_basedPiAddHom_of_isWeakHomotopyEquivalence _ (hf s)
     haux _ (by omega)
+
 /-- Every levelwise weak equivalence is a stable $\pi_*$-equivalence. -/
 theorem levelWeakEquivalences_le_stablePiEquivalences :
     levelWeakEquivalences.{u} ≤ stablePiEquivalences.{u} :=
@@ -531,6 +552,7 @@ private lemma congrAddEquiv_map_comm {φ : ∀ n, A n →+ C n} {ψ : ∀ n, B n
         (StepDirectLimit.of C gC r (φ r x))
     rw [StepDirectLimit.congrAddEquiv_of, StepDirectLimit.congrAddEquiv_of,
       StepDirectLimit.map_of, hnat]
+
 private lemma congrAddEquiv_shiftOne_map_comm {φ : ∀ n, A n →+ C n} {ψ : ∀ n, B n →+ D n}
     {hφ : ∀ n, (gC n).comp (φ n) = (φ (n + 1)).comp (gA n)}
     {hψ : ∀ n, (gD n).comp (ψ n) = (ψ (n + 1)).comp (gB n)}
@@ -556,6 +578,7 @@ private def shiftOneStageEquiv (E : TopSequentialSpectrum.{u}) (k : ℤ) (r s : 
     (hn : stemSpaceStart k + r + 1 = stemSpaceStart (k - 1) + s) :
     ((shiftFunctor 1).obj E).stemStageGroup k r ≃+ E.stemStageGroup (k - 1) s :=
   levelStageCongrAddEquiv E hd hn
+
 private theorem shiftOneStageEquiv_bonding (E : TopSequentialSpectrum.{u}) (k : ℤ) (r s : ℕ)
     (hd : stemDegOffset k + r = stemDegOffset (k - 1) + s)
     (hn : stemSpaceStart k + r + 1 = stemSpaceStart (k - 1) + s) :
@@ -563,11 +586,13 @@ private theorem shiftOneStageEquiv_bonding (E : TopSequentialSpectrum.{u}) (k : 
       (shiftOneStageEquiv E k (r + 1) (s + 1) (by omega) (by omega)).toAddMonoidHom.comp
         (((shiftFunctor 1).obj E).stemBondingHom k r) :=
   levelStageCongrAddEquiv_bondingHom E hd hn
+
 private theorem shiftOneStageEquiv_naturality {E F : TopSequentialSpectrum.{u}} (f : E ⟶ F) (k : ℤ)
     (r s : ℕ) (hd hn) (x : ((shiftFunctor 1).obj E).stemStageGroup k r) :
     stemStageMap f (k - 1) s (shiftOneStageEquiv E k r s hd hn x) =
       shiftOneStageEquiv F k r s hd hn (stemStageMap ((shiftFunctor 1).map f) k r x) :=
   DFunLike.congr_fun (levelStageCongrAddEquiv_naturality f hd hn) x
+
 /-- Additive isomorphism $\pi_k^{\mathrm{st}}(E[1]) \simeq_+ \pi_{k-1}^{\mathrm{st}}(E)$. -/
 def shiftOneStableHomotopyGroupAddEquiv (E : TopSequentialSpectrum.{u}) (k : ℤ) :
     ((shiftFunctor 1).obj E).stableHomotopyGroup k ≃+ E.stableHomotopyGroup (k - 1) :=
@@ -585,6 +610,7 @@ def shiftOneStableHomotopyGroupAddEquiv (E : TopSequentialSpectrum.{u}) (k : ℤ
             stemSpaceStart_eq_zero_of_two_le (by omega)]; omega))
       (fun r ↦ shiftOneStageEquiv_bonding E k r (r + 1) _ _)).trans
       (StepDirectLimit.shiftOneAddEquiv (E.stemStageGroup (k - 1)) (E.stemBondingHom (k - 1)))
+
 /-- Naturality of `shiftOneStableHomotopyGroupAddEquiv` with respect to `f : E ⟶ F`. -/
 @[simp, grind =] theorem shiftOneStableHomotopyGroupAddEquiv_naturality
     {E F : TopSequentialSpectrum.{u}} (f : E ⟶ F) (k : ℤ) :
@@ -620,12 +646,14 @@ private theorem loopSpectrum_bondingHom_intertwine (E : TopSequentialSpectrum.{u
   rw [bondingHom_def, bondingHom_def, AddMonoidHom.comp_assoc]
   exact congrArg (basedLoopShiftAddEquiv (E.level (n + 1)) (d + 1)).toAddMonoidHom.comp
     (basedLoopShiftAddEquiv_naturality d (E.adjointStructureMap n))
+
 private def loopStageEquiv (E : TopSequentialSpectrum.{u}) (k : ℤ) (r s : ℕ)
     (hd : stemDegOffset k + r + 1 = stemDegOffset (k + 1) + s)
     (hn : stemSpaceStart k + r = stemSpaceStart (k + 1) + s) :
     (loopFunctor.obj E).stemStageGroup k r ≃+ E.stemStageGroup (k + 1) s :=
   (basedLoopShiftAddEquiv (E.level (stemSpaceStart k + r)) (stemDegOffset k + r)).trans
     (levelStageCongrAddEquiv E hd hn)
+
 private theorem loopStageEquiv_bonding (E : TopSequentialSpectrum.{u}) (k : ℤ) (r s : ℕ)
     (hd : stemDegOffset k + r + 1 = stemDegOffset (k + 1) + s)
     (hn : stemSpaceStart k + r = stemSpaceStart (k + 1) + s) :
@@ -636,6 +664,7 @@ private theorem loopStageEquiv_bonding (E : TopSequentialSpectrum.{u}) (k : ℤ)
     (DFunLike.congr_fun (levelStageCongrAddEquiv_bondingHom E hd hn) _).trans
       (congrArg (levelStageCongrAddEquiv E _ _)
         (DFunLike.congr_fun (loopSpectrum_bondingHom_intertwine E _ _) x))
+
 private theorem loopStageEquiv_naturality {E F : TopSequentialSpectrum.{u}} (f : E ⟶ F) (k : ℤ)
     (r s : ℕ) (hd hn) (x : (loopFunctor.obj E).stemStageGroup k r) :
     stemStageMap f (k + 1) s (loopStageEquiv E k r s hd hn x) =
@@ -693,6 +722,7 @@ def loopStableHomotopyGroupNatIso (k : ℤ) :
 private def stabilizationStageEquiv (E : TopSequentialSpectrum.{u}) (k : ℤ) (r : ℕ) :
     (loopFunctor.obj ((shiftFunctor 1).obj E)).stemStageGroup k r ≃+ E.stemStageGroup k (r + 1) :=
   basedLoopShiftAddEquiv (E.level (stemSpaceStart k + (r + 1))) (stemDegOffset k + r)
+
 private theorem stabilizationStageEquiv_bonding (E : TopSequentialSpectrum.{u}) (k : ℤ) (r : ℕ) :
     (E.stemBondingHom k (r + 1)).comp (stabilizationStageEquiv E k r).toAddMonoidHom =
       (stabilizationStageEquiv E k (r + 1)).toAddMonoidHom.comp
@@ -962,6 +992,7 @@ theorem nonempty_stableHomotopyGroup_zero_addEquiv_of_isEilenbergMacLaneSpace
   obtain ⟨e⟩ := (hEM 2).nonempty_homotopyGroupMulEquiv
   exact ⟨(E.positiveOmegaStageZeroAddEquiv (k := 0) (by omega)).symm.trans
     ((levelStageCongrAddEquiv E (by simp) (by simp)).trans e.toAdditive)⟩
+
 /-- Stem vanishing: a positive $\Omega$-spectrum with $K(G, n)$ levels ($n \ge 1$) has
 $\pi_k^{\mathrm{st}}(E) = 0$ for all $k \ne 0$. -/
 theorem subsingleton_stableHomotopyGroup_of_isEilenbergMacLaneSpace
@@ -973,6 +1004,7 @@ theorem subsingleton_stableHomotopyGroup_of_isEilenbergMacLaneSpace
   exact (E.positiveOmegaStageOneAddEquiv k).toEquiv.subsingleton_congr.1
     (Additive.ofMul.symm.subsingleton_congr.1
       ((hEM (stemSpaceStart k + 1)).subsingleton_homotopyGroup hne))
+
 /-- Additive-group degree-$0$ concentration for `A` via `Multiplicative A`. -/
 theorem nonempty_stableHomotopyGroup_zero_addEquiv_of_addCommGroup
     (A : Type v) [AddCommGroup A] (hEM : ∀ (n : ℕ) [NeZero n],
@@ -986,14 +1018,18 @@ end PositiveOmegaEval
 
 section Witnesses
 private abbrev sphereSpace (m : ℕ) : Type := sphere (0 : EuclideanSpace ℝ (Fin (m + 3))) 1
+
 private abbrev sphereBase (m : ℕ) : sphereSpace m := sphereNorthPole (m + 2)
+
 private lemma subsingleton_pi_sphereSpace (m k : ℕ) (hk : k < m + 2) :
     Subsingleton (HomotopyGroup (Fin k) (sphereSpace m) (sphereBase m)) :=
   subsingleton_homotopyGroup_sphere_of_lt (n := m + 2) (finrank_euclideanSpace_fin (n := m + 3))
     (by simpa using hk) (sphereBase m)
+
 private lemma pathConnected_sphereSpace (m : ℕ) : PathConnectedSpace (sphereSpace m) :=
   (pathConnectedSpace_iff_subsingleton_homotopyGroup_zero (sphereBase m)).2
     (subsingleton_pi_sphereSpace m 0 (by omega))
+
 private lemma exists_sphereGenLoop_addEquiv (m : ℕ) :
     ∃ e : Additive (HomotopyGroup (Fin (m + 2)) (sphereSpace m) (sphereBase m)) ≃+ ℤ,
       e.symm 1 = Additive.ofMul
@@ -1008,14 +1044,17 @@ private lemma exists_sphereGenLoop_addEquiv (m : ℕ) :
     rw [HomotopyGroup.hurewicz_mk, Iso.toLinearEquiv_apply, asIso_hom]
   exact ⟨hEq.trans eZ.symm.toAddEquiv, hEq.injective <| by
     rw [AddEquiv.symm_trans_apply, AddEquiv.apply_symm_apply]; exact hgen.symm⟩
+
 private def intEMHigherLevel (m : ℕ) : BasedTopologicalSpace.{0} :=
   ⟨killHomotopyGroups (m + 3) (TopCat.of (sphereSpace m)) (sphereBase m),
    killHomotopyGroupsIncl (m + 3) (TopCat.of (sphereSpace m)) (sphereBase m) (sphereBase m)⟩
+
 private lemma isEM_intEMHigherLevel (m : ℕ) : IsEilenbergMacLaneSpace (Multiplicative ℤ) (m + 2)
     (intEMHigherLevel m).carrier (intEMHigherLevel m).basepoint := by
   have := pathConnected_sphereSpace m; obtain ⟨eS, _⟩ := exists_sphereGenLoop_addEquiv m
   exact (isEilenbergMacLaneSpace_killHomotopyGroups (m + 2) (TopCat.of (sphereSpace m))
     (sphereBase m) fun k _ hk ↦ subsingleton_pi_sphereSpace m k hk).of_mulEquiv eS.toMultiplicative
+
 private lemma exists_intEMStep (m : ℕ) :
     ∃ f : intEMHigherLevel m ⟶ BasedTopologicalSpace.loopFunctor.obj (intEMHigherLevel (m + 1)),
       f.toContinuousMap.IsWeakHomotopyEquivalence := by
@@ -1055,21 +1094,25 @@ private lemma exists_intEMStep (m : ℕ) :
   obtain ⟨F, hF, hFwe⟩ := gMap.exists_killHomotopyGroupsIncl_comp_eq_and_isWeakHomotopyEquivalence
     (fun k _ hk ↦ subsingleton_pi_sphereSpace m k hk) (by rw [hgBase]; exact hT) hgBij
   exact ⟨⟨F.hom, (ConcreteCategory.congr_hom hF (sphereBase m)).trans hgBase⟩, hFwe⟩
+
 private def intEMLevel : ℕ → BasedTopologicalSpace.{0}
   | 0 => BasedTopologicalSpace.loopFunctor.obj
       (BasedTopologicalSpace.loopFunctor.obj (intEMHigherLevel 0))
   | 1 => BasedTopologicalSpace.loopFunctor.obj (intEMHigherLevel 0)
   | m + 2 => intEMHigherLevel m
+
 /-- Topological Eilenberg--Mac Lane $\Omega$-spectrum $H\mathbb{Z}$ on nontrivial carriers. -/
 def intEMSpectrum : TopSequentialSpectrum.{0} where
   level := intEMLevel
   adjointStructureMap | 0 => 𝟙 _ | 1 => 𝟙 _ | m + 2 => (exists_intEMStep m).choose
+
 /-- `intEMSpectrum` is an $\Omega$-spectrum (and hence a positive $\Omega$-spectrum). -/
 instance isOmegaSpectrum_intEMSpectrum : IsOmegaSpectrum intEMSpectrum where
   isWeakHomotopyEquivalence_adjointStructureMap
     | 0 => BasedTopologicalSpace.isWeakHomotopyEquivalence_id (intEMLevel 0)
     | 1 => BasedTopologicalSpace.isWeakHomotopyEquivalence_id (intEMLevel 1)
     | m + 2 => (exists_intEMStep m).choose_spec
+
 /-- Every positive level $n \ge 1$ of `intEMSpectrum` is of type $K(\mathbb{Z}, n)$. -/
 theorem isEilenbergMacLaneSpace_intEMSpectrum (n : ℕ) [NeZero n] :
     IsEilenbergMacLaneSpace (Multiplicative ℤ) n
@@ -1078,9 +1121,11 @@ theorem isEilenbergMacLaneSpace_intEMSpectrum (n : ℕ) [NeZero n] :
   dsimp only [intEMSpectrum]
   cases k with
   | zero => exact (isEM_intEMHigherLevel 0).loopSpace | succ m => exact isEM_intEMHigherLevel m
+
 private lemma nontrivial_of_nontrivial_homotopyGroup {N X : Type*} [TopologicalSpace X] {x : X}
     (h : Nontrivial (HomotopyGroup N X x)) : Nontrivial X := not_subsingleton_iff_nontrivial.1
   fun hsub ↦ @not_subsingleton _ h (@HomotopyGroup.subsingleton_of_subsingleton N X _ x hsub)
+
 /-- Every level space of `intEMSpectrum` is nontrivial. -/
 instance instNontrivialIntEMSpectrumLevel (n : ℕ) :
     Nontrivial (intEMSpectrum.level n).carrier := by
@@ -1096,20 +1141,24 @@ instance instNontrivialIntEMSpectrumLevel (n : ℕ) :
   | succ k =>
     obtain ⟨e⟩ := (isEilenbergMacLaneSpace_intEMSpectrum (k + 1)).nonempty_homotopyGroupMulEquiv
     exact nontrivial_of_nontrivial_homotopyGroup e.toEquiv.nontrivial
+
 /-- $\pi_0^{\mathrm{st}}(H\mathbb{Z}) \cong \mathbb{Z}$ for `intEMSpectrum`. -/
 theorem nonempty_stableHomotopyGroup_zero_intEMSpectrum :
     Nonempty (intEMSpectrum.stableHomotopyGroup 0 ≃+ ℤ) :=
   intEMSpectrum.nonempty_stableHomotopyGroup_zero_addEquiv_of_addCommGroup ℤ
     isEilenbergMacLaneSpace_intEMSpectrum
+
 /-- `intEMSpectrum.stableHomotopyGroup 0` is nontrivial. -/
 instance instNontrivialStableHomotopyGroupZeroIntEMSpectrum :
     Nontrivial (intEMSpectrum.stableHomotopyGroup 0) :=
   let ⟨e⟩ := nonempty_stableHomotopyGroup_zero_intEMSpectrum; e.toEquiv.nontrivial
+
 /-- $\pi_k^{\mathrm{st}}(H\mathbb{Z}) = 0$ for every $k \ne 0$. -/
 theorem subsingleton_stableHomotopyGroup_intEMSpectrum {k : ℤ} (hk : k ≠ 0) :
     Subsingleton (intEMSpectrum.stableHomotopyGroup k) :=
   intEMSpectrum.subsingleton_stableHomotopyGroup_of_isEilenbergMacLaneSpace (Multiplicative ℤ)
     isEilenbergMacLaneSpace_intEMSpectrum hk
+
 /-- Levelwise constant morphism `intEMSpectrum ⟶ unitIntervalSpectrum`. -/
 def intEMToUnitIntervalSpectrum : intEMSpectrum ⟶ unitIntervalSpectrum where
   app n := ⟨ContinuousMap.const _ (unitIntervalSpectrum.level n).basepoint, rfl⟩
@@ -1139,24 +1188,30 @@ theorem not_mem_stablePiEquivalences_intEMToUnitIntervalSpectrum :
         AddMonoidHom.comp_zero, AddMonoidHom.zero_comp]
   have hbij := h 0; rw [hzero] at hbij
   obtain ⟨x, y, hxy⟩ := instNontrivialStableHomotopyGroupZeroIntEMSpectrum; exact hxy (hbij.1 rfl)
+
 /-- `boolZeroUnitIntervalSpectrum.stabilizationHom` is a stable $\pi_*$-equivalence. -/
 theorem mem_stablePiEquivalences_stabilizationHom_boolZeroUnitIntervalSpectrum :
     stablePiEquivalences boolZeroUnitIntervalSpectrum.stabilizationHom :=
   mem_stablePiEquivalences_stabilizationHom boolZeroUnitIntervalSpectrum
+
 /-- `boolZeroUnitIntervalSpectrum.stabilizationHom` is a positive levelwise weak equivalence. -/
 theorem mem_positiveLevelWeakEquivalences_stabilizationHom_boolZeroUnitIntervalSpectrum :
     positiveLevelWeakEquivalences boolZeroUnitIntervalSpectrum.stabilizationHom :=
   (isPositiveOmegaSpectrum_iff_mem_positiveLevelWeakEquivalences_stabilizationHom _).1 inferInstance
+
 /-- `boolZeroUnitIntervalSpectrum.stabilizationHom` is not a levelwise weak equivalence. -/
 theorem not_mem_levelWeakEquivalences_stabilizationHom_boolZeroUnitIntervalSpectrum :
     ¬ levelWeakEquivalences boolZeroUnitIntervalSpectrum.stabilizationHom := fun h ↦
   not_isOmegaSpectrum_boolZeroUnitIntervalSpectrum
     ((isOmegaSpectrum_iff_mem_levelWeakEquivalences_stabilizationHom _).2 h)
+
 private def basedSphereTwo : BasedTopologicalSpace.{0} := ⟨sphereSpace 0, sphereBase 0⟩
+
 /-- Constant sequential spectrum with level $(S^2, e_2)$ and constant adjoint bonding maps. -/
 def constantSphereTwoSpectrum : TopSequentialSpectrum.{0} where
   level _ := basedSphereTwo
   adjointStructureMap _ := ⟨ContinuousMap.const basedSphereTwo.carrier (Path.refl _), rfl⟩
+
 /-- Every level space of `constantSphereTwoSpectrum` is nontrivial. -/
 instance instNontrivialConstantSphereTwoSpectrumLevel (n : ℕ) :
     Nontrivial (constantSphereTwoSpectrum.level n).carrier := by
@@ -1164,6 +1219,7 @@ instance instNontrivialConstantSphereTwoSpectrumLevel (n : ℕ) :
   obtain ⟨eS, _⟩ := exists_sphereGenLoop_addEquiv 0
   exact nontrivial_of_nontrivial_homotopyGroup
     (Additive.ofMul.symm.nontrivial_congr.1 eS.toEquiv.nontrivial)
+
 /-- For every $N \in \mathbb{N}$, `constantSphereTwoSpectrum` is not Freudenthal $N$-stabilized. -/
 theorem not_isFreudenthalStabilized_constantSphereTwoSpectrum (N : ℕ) :
     ¬ constantSphereTwoSpectrum.IsFreudenthalStabilized N := fun h ↦ by
@@ -1173,6 +1229,7 @@ theorem not_isFreudenthalStabilized_constantSphereTwoSpectrum (N : ℕ) :
   rw [hzero] at hbij; dsimp only [constantSphereTwoSpectrum, basedSphereTwo] at hbij
   obtain ⟨eS, _⟩ := exists_sphereGenLoop_addEquiv 0
   obtain ⟨x, y, hxy⟩ := eS.toEquiv.nontrivial; exact hxy (hbij.1 rfl)
+
 /-- For every $N \in \mathbb{N}$, `unitIntervalSpectrum` is Freudenthal $N$-stabilized. -/
 theorem isFreudenthalStabilized_unitIntervalSpectrum (N : ℕ) :
     unitIntervalSpectrum.IsFreudenthalStabilized N :=

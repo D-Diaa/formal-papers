@@ -59,21 +59,28 @@ private lemma eq_of_sq_add_sq_eq_two_mul_sq_hso {x y z : ℝ} (hx : 0 ≤ x) (hy
 $\phi_{HSO}(x, y) = \frac{\sqrt{x^2 + y^2}}{\min(x, y)}$. -/
 noncomputable def hyperbolicSomborWeight (x y : ℝ) : ℝ :=
   Real.sqrt (x ^ 2 + y ^ 2) / min x y
+
 theorem hyperbolicSomborWeight_def (x y : ℝ) :
     hyperbolicSomborWeight x y = Real.sqrt (x ^ 2 + y ^ 2) / min x y := by rfl
+
 theorem hyperbolicSomborWeight_comm (x y : ℝ) :
     hyperbolicSomborWeight x y = hyperbolicSomborWeight y x := by
   rw [hyperbolicSomborWeight_def, hyperbolicSomborWeight_def, add_comm (x ^ 2), min_comm]
+
 @[simp] theorem hyperbolicSomborWeight_zero_left {y : ℝ} (hy : 0 ≤ y) :
     hyperbolicSomborWeight 0 y = 0 := by rw [hyperbolicSomborWeight_def, min_eq_left hy, div_zero]
+
 @[simp] theorem hyperbolicSomborWeight_zero_right {x : ℝ} (hx : 0 ≤ x) :
     hyperbolicSomborWeight x 0 = 0 := by
   rw [hyperbolicSomborWeight_comm, hyperbolicSomborWeight_zero_left hx]
+
 @[simp] theorem hyperbolicSomborWeight_self {d : ℝ} (hd : 0 < d) :
     hyperbolicSomborWeight d d = Real.sqrt 2 := by
   rw [hyperbolicSomborWeight_def, min_self, sqrt_sq_add_sq_hso hd, mul_div_cancel_right₀ _ hd.ne']
+
 theorem hyperbolicSomborWeight_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     0 ≤ hyperbolicSomborWeight x y := div_nonneg (Real.sqrt_nonneg _) (le_min hx hy)
+
 theorem hyperbolicSomborWeight_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < hyperbolicSomborWeight x y := div_pos (Real.sqrt_pos.mpr (by positivity)) (lt_min hx hy)
 
@@ -103,25 +110,31 @@ theorem hyperbolicSomborWeight_eq_sqrt_two_iff {x y : ℝ} (hx : 0 < x) (hy : 0 
 $\phi_{CDSO}(x, y) = \frac{\sqrt{x^2 + y^2}}{\max(x, y)}$. -/
 noncomputable def complementaryDiminishedSomborWeight (x y : ℝ) : ℝ :=
   Real.sqrt (x ^ 2 + y ^ 2) / max x y
+
 theorem complementaryDiminishedSomborWeight_def (x y : ℝ) :
     complementaryDiminishedSomborWeight x y = Real.sqrt (x ^ 2 + y ^ 2) / max x y := by rfl
+
 theorem complementaryDiminishedSomborWeight_comm (x y : ℝ) :
     complementaryDiminishedSomborWeight x y = complementaryDiminishedSomborWeight y x := by
   rw [complementaryDiminishedSomborWeight_def, complementaryDiminishedSomborWeight_def,
     add_comm (x ^ 2), max_comm]
+
 @[simp] theorem complementaryDiminishedSomborWeight_zero_self :
     complementaryDiminishedSomborWeight 0 0 = 0 := by
   simp [complementaryDiminishedSomborWeight_def]
+
 @[simp] theorem complementaryDiminishedSomborWeight_self {d : ℝ} (hd : 0 < d) :
     complementaryDiminishedSomborWeight d d = Real.sqrt 2 := by
   rw [complementaryDiminishedSomborWeight_def, max_self, sqrt_sq_add_sq_hso hd,
     mul_div_cancel_right₀ _ hd.ne']
+
 theorem complementaryDiminishedSomborWeight_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     0 ≤ complementaryDiminishedSomborWeight x y := by
   rw [complementaryDiminishedSomborWeight_def]
   rcases le_total x y with _ | _
   · exact div_nonneg (Real.sqrt_nonneg _) (le_max_of_le_right hy)
   · exact div_nonneg (Real.sqrt_nonneg _) (le_max_of_le_left hx)
+
 theorem complementaryDiminishedSomborWeight_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < complementaryDiminishedSomborWeight x y :=
   div_pos (Real.sqrt_pos.mpr (by positivity)) (lt_max_of_lt_left hx)
@@ -150,19 +163,25 @@ theorem complementaryDiminishedSomborWeight_eq_sqrt_two_iff {x y : ℝ} (hx : 0 
 $\phi_{DSO}(x, y) = \frac{\sqrt{x^2 + y^2}}{x + y}$. -/
 noncomputable def diminishedSomborWeight (x y : ℝ) : ℝ :=
   Real.sqrt (x ^ 2 + y ^ 2) / (x + y)
+
 theorem diminishedSomborWeight_def (x y : ℝ) :
     diminishedSomborWeight x y = Real.sqrt (x ^ 2 + y ^ 2) / (x + y) := by rfl
+
 theorem diminishedSomborWeight_comm (x y : ℝ) :
     diminishedSomborWeight x y = diminishedSomborWeight y x := by
   rw [diminishedSomborWeight_def, diminishedSomborWeight_def, add_comm (x ^ 2), add_comm x y]
+
 @[simp] theorem diminishedSomborWeight_zero_self : diminishedSomborWeight 0 0 = 0 := by
   simp [diminishedSomborWeight_def]
+
 @[simp] theorem diminishedSomborWeight_self {d : ℝ} (hd : 0 < d) :
     diminishedSomborWeight d d = Real.sqrt 2 / 2 := by
   rw [diminishedSomborWeight_def, sqrt_sq_add_sq_hso hd, show d + d = 2 * d by ring]
   have hd0 : d ≠ 0 := hd.ne'; field_simp [hd0]
+
 theorem diminishedSomborWeight_nonneg {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     0 ≤ diminishedSomborWeight x y := div_nonneg (Real.sqrt_nonneg _) (add_nonneg hx hy)
+
 theorem diminishedSomborWeight_pos {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < diminishedSomborWeight x y := div_pos (Real.sqrt_pos.mpr (by positivity)) (add_pos hx hy)
 
@@ -276,6 +295,7 @@ $HSO(G) = \sum_{\{u, v\} \in E(G)} \frac{\sqrt{d_u^2 + d_v^2}}{\min(d_u, d_v)}$.
 noncomputable def hyperbolicSomborIndex : ℝ :=
   G.edgeDegreeSum (fun x y ↦ hyperbolicSomborWeight (x : ℝ) (y : ℝ))
     (fun _ _ ↦ hyperbolicSomborWeight_comm _ _)
+
 theorem hyperbolicSomborIndex_def :
     G.hyperbolicSomborIndex = G.edgeDegreeSum (fun x y ↦ hyperbolicSomborWeight (x : ℝ) (y : ℝ))
       (fun _ _ ↦ hyperbolicSomborWeight_comm _ _) := by rfl
@@ -285,6 +305,7 @@ $CDSO(G) = \sum_{\{u, v\} \in E(G)} \frac{\sqrt{d_u^2 + d_v^2}}{\max(d_u, d_v)}$
 noncomputable def complementaryDiminishedSomborIndex : ℝ :=
   G.edgeDegreeSum (fun x y ↦ complementaryDiminishedSomborWeight (x : ℝ) (y : ℝ))
     (fun _ _ ↦ complementaryDiminishedSomborWeight_comm _ _)
+
 theorem complementaryDiminishedSomborIndex_def :
     G.complementaryDiminishedSomborIndex = G.edgeDegreeSum
       (fun x y ↦ complementaryDiminishedSomborWeight (x : ℝ) (y : ℝ))
@@ -295,6 +316,7 @@ $DSO(G) = \sum_{\{u, v\} \in E(G)} \frac{\sqrt{d_u^2 + d_v^2}}{d_u + d_v}$. -/
 noncomputable def diminishedSomborIndex : ℝ :=
   G.edgeDegreeSum (fun x y ↦ diminishedSomborWeight (x : ℝ) (y : ℝ))
     (fun _ _ ↦ diminishedSomborWeight_comm _ _)
+
 theorem diminishedSomborIndex_def :
     G.diminishedSomborIndex = G.edgeDegreeSum (fun x y ↦ diminishedSomborWeight (x : ℝ) (y : ℝ))
       (fun _ _ ↦ diminishedSomborWeight_comm _ _) := by rfl
@@ -303,11 +325,13 @@ theorem hyperbolicSomborIndex_eq_degreeTopologicalIndex :
     G.hyperbolicSomborIndex = G.degreeTopologicalIndex hyperbolicSomborWeight := by
   rw [hyperbolicSomborIndex_def,
     G.degreeTopologicalIndex_eq_edgeDegreeSum hyperbolicSomborWeight hyperbolicSomborWeight_comm]
+
 theorem complementaryDiminishedSomborIndex_eq_degreeTopologicalIndex :
     G.complementaryDiminishedSomborIndex =
       G.degreeTopologicalIndex complementaryDiminishedSomborWeight := by
   rw [complementaryDiminishedSomborIndex_def, G.degreeTopologicalIndex_eq_edgeDegreeSum
     complementaryDiminishedSomborWeight complementaryDiminishedSomborWeight_comm]
+
 theorem diminishedSomborIndex_eq_degreeTopologicalIndex :
     G.diminishedSomborIndex = G.degreeTopologicalIndex diminishedSomborWeight := by
   rw [diminishedSomborIndex_def,
@@ -315,17 +339,21 @@ theorem diminishedSomborIndex_eq_degreeTopologicalIndex :
 
 @[simp, grind =] theorem hyperbolicSomborIndex_bot :
     (⊥ : SimpleGraph V).hyperbolicSomborIndex = 0 := edgeDegreeSum_bot _ _
+
 @[simp, grind =] theorem complementaryDiminishedSomborIndex_bot :
     (⊥ : SimpleGraph V).complementaryDiminishedSomborIndex = 0 := edgeDegreeSum_bot _ _
+
 @[simp, grind =] theorem diminishedSomborIndex_bot :
     (⊥ : SimpleGraph V).diminishedSomborIndex = 0 := edgeDegreeSum_bot _ _
 
 theorem hyperbolicSomborIndex_eq_zero_of_subsingleton [Subsingleton V] :
     G.hyperbolicSomborIndex = 0 := by
   rw [hyperbolicSomborIndex_def, edgeDegreeSum_eq_zero_of_subsingleton]
+
 theorem complementaryDiminishedSomborIndex_eq_zero_of_subsingleton [Subsingleton V] :
     G.complementaryDiminishedSomborIndex = 0 := by
   rw [complementaryDiminishedSomborIndex_def, edgeDegreeSum_eq_zero_of_subsingleton]
+
 theorem diminishedSomborIndex_eq_zero_of_subsingleton [Subsingleton V] :
     G.diminishedSomborIndex = 0 := by
   rw [diminishedSomborIndex_def, edgeDegreeSum_eq_zero_of_subsingleton]
@@ -333,9 +361,11 @@ theorem diminishedSomborIndex_eq_zero_of_subsingleton [Subsingleton V] :
 theorem hyperbolicSomborIndex_nonneg : 0 ≤ G.hyperbolicSomborIndex :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦
     hyperbolicSomborWeight_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 theorem complementaryDiminishedSomborIndex_nonneg : 0 ≤ G.complementaryDiminishedSomborIndex :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦
     complementaryDiminishedSomborWeight_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 theorem diminishedSomborIndex_nonneg : 0 ≤ G.diminishedSomborIndex :=
   G.edgeDegreeSum_nonneg _ fun _ _ _ ↦
     diminishedSomborWeight_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -343,10 +373,12 @@ theorem diminishedSomborIndex_nonneg : 0 ≤ G.diminishedSomborIndex :=
 theorem hyperbolicSomborIndex_pos (hne : G.edgeFinset.Nonempty) : 0 < G.hyperbolicSomborIndex :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     let ⟨hu, hv⟩ := G.adj_degree_pos_hso h; hyperbolicSomborWeight_pos hu hv
+
 theorem complementaryDiminishedSomborIndex_pos (hne : G.edgeFinset.Nonempty) :
     0 < G.complementaryDiminishedSomborIndex :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     let ⟨hu, hv⟩ := G.adj_degree_pos_hso h; complementaryDiminishedSomborWeight_pos hu hv
+
 theorem diminishedSomborIndex_pos (hne : G.edgeFinset.Nonempty) : 0 < G.diminishedSomborIndex :=
   G.edgeDegreeSum_pos _ hne fun _ _ h ↦
     let ⟨hu, hv⟩ := G.adj_degree_pos_hso h; diminishedSomborWeight_pos hu hv
@@ -363,6 +395,7 @@ theorem IsRegularOfDegree.hyperbolicSomborIndex_eq {d : ℕ} (h : G.IsRegularOfD
   rw [hyperbolicSomborIndex_def]
   exact G.isRegularOfDegree_edgeDegreeSum_eq_of_pos_hso h _ fun hd ↦
     hyperbolicSomborWeight_self (Nat.cast_pos.mpr hd)
+
 theorem IsRegular.hyperbolicSomborIndex_eq (h : G.IsRegular) :
     G.hyperbolicSomborIndex = (#G.edgeFinset : ℝ) * Real.sqrt 2 :=
   let ⟨_, hd⟩ := h; hd.hyperbolicSomborIndex_eq
@@ -374,6 +407,7 @@ theorem IsRegularOfDegree.complementaryDiminishedSomborIndex_eq {d : ℕ}
   rw [complementaryDiminishedSomborIndex_def]
   exact G.isRegularOfDegree_edgeDegreeSum_eq_of_pos_hso h _ fun hd ↦
     complementaryDiminishedSomborWeight_self (Nat.cast_pos.mpr hd)
+
 theorem IsRegular.complementaryDiminishedSomborIndex_eq (h : G.IsRegular) :
     G.complementaryDiminishedSomborIndex = (#G.edgeFinset : ℝ) * Real.sqrt 2 :=
   let ⟨_, hd⟩ := h; hd.complementaryDiminishedSomborIndex_eq
@@ -384,6 +418,7 @@ theorem IsRegularOfDegree.diminishedSomborIndex_eq {d : ℕ} (h : G.IsRegularOfD
   rw [diminishedSomborIndex_def]
   exact G.isRegularOfDegree_edgeDegreeSum_eq_of_pos_hso h _ fun hd ↦
     diminishedSomborWeight_self (Nat.cast_pos.mpr hd)
+
 theorem IsRegular.diminishedSomborIndex_eq (h : G.IsRegular) :
     G.diminishedSomborIndex = (#G.edgeFinset : ℝ) * (Real.sqrt 2 / 2) :=
   let ⟨_, hd⟩ := h; hd.diminishedSomborIndex_eq
@@ -392,11 +427,13 @@ theorem hyperbolicSomborIndex_top [DecidableEq V] :
     (⊤ : SimpleGraph V).hyperbolicSomborIndex =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * Real.sqrt 2 := by
   rw [IsRegularOfDegree.top.hyperbolicSomborIndex_eq, card_edgeFinset_top_eq_card_choose_two]
+
 theorem complementaryDiminishedSomborIndex_top [DecidableEq V] :
     (⊤ : SimpleGraph V).complementaryDiminishedSomborIndex =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * Real.sqrt 2 := by
   rw [IsRegularOfDegree.top.complementaryDiminishedSomborIndex_eq,
     card_edgeFinset_top_eq_card_choose_two]
+
 theorem diminishedSomborIndex_top [DecidableEq V] :
     (⊤ : SimpleGraph V).diminishedSomborIndex =
       (((Fintype.card V).choose 2 : ℕ) : ℝ) * (Real.sqrt 2 / 2) := by
@@ -404,10 +441,12 @@ theorem diminishedSomborIndex_top [DecidableEq V] :
 
 theorem Iso.hyperbolicSomborIndex_eq [Fintype W] {H : SimpleGraph W} [DecidableRel H.Adj]
     (e : G ≃g H) : G.hyperbolicSomborIndex = H.hyperbolicSomborIndex := e.edgeDegreeSum_eq _ _
+
 theorem Iso.complementaryDiminishedSomborIndex_eq [Fintype W] {H : SimpleGraph W}
     [DecidableRel H.Adj] (e : G ≃g H) :
     G.complementaryDiminishedSomborIndex = H.complementaryDiminishedSomborIndex :=
   e.edgeDegreeSum_eq _ _
+
 theorem Iso.diminishedSomborIndex_eq [Fintype W] {H : SimpleGraph W} [DecidableRel H.Adj]
     (e : G ≃g H) : G.diminishedSomborIndex = H.diminishedSomborIndex := e.edgeDegreeSum_eq _ _
 
@@ -422,11 +461,13 @@ theorem hyperbolicSomborIndex_sum :
     (G ⊕g H).hyperbolicSomborIndex = G.hyperbolicSomborIndex + H.hyperbolicSomborIndex := by
   rw [Subsingleton.elim hdec (TauCeti.instDecidableRelSumAdj G H)]
   exact edgeDegreeSum_sum G H _ _
+
 theorem complementaryDiminishedSomborIndex_sum :
     (G ⊕g H).complementaryDiminishedSomborIndex =
       G.complementaryDiminishedSomborIndex + H.complementaryDiminishedSomborIndex := by
   rw [Subsingleton.elim hdec (TauCeti.instDecidableRelSumAdj G H)]
   exact edgeDegreeSum_sum G H _ _
+
 theorem diminishedSomborIndex_sum :
     (G ⊕g H).diminishedSomborIndex = G.diminishedSomborIndex + H.diminishedSomborIndex := by
   rw [Subsingleton.elim hdec (TauCeti.instDecidableRelSumAdj G H)]
@@ -463,10 +504,12 @@ theorem hyperbolicSomborIndex_pathGraph_of_le_one {l : ℕ} (hl : l ≤ 1) :
     (pathGraph l).hyperbolicSomborIndex = 0 :=
   let _ : Subsingleton (Fin l) := Fin.subsingleton_iff_le_one.mpr hl
   hyperbolicSomborIndex_eq_zero_of_subsingleton _
+
 theorem complementaryDiminishedSomborIndex_pathGraph_of_le_one {l : ℕ} (hl : l ≤ 1) :
     (pathGraph l).complementaryDiminishedSomborIndex = 0 :=
   let _ : Subsingleton (Fin l) := Fin.subsingleton_iff_le_one.mpr hl
   complementaryDiminishedSomborIndex_eq_zero_of_subsingleton _
+
 theorem diminishedSomborIndex_pathGraph_of_le_one {l : ℕ} (hl : l ≤ 1) :
     (pathGraph l).diminishedSomborIndex = 0 :=
   let _ : Subsingleton (Fin l) := Fin.subsingleton_iff_le_one.mpr hl
@@ -476,10 +519,12 @@ theorem hyperbolicSomborIndex_pathGraph_two :
     (pathGraph 2).hyperbolicSomborIndex = Real.sqrt 2 := by
   rw [hyperbolicSomborIndex_def, edgeDegreeSum_pathGraph_two]
   exact hyperbolicSomborWeight_self (by norm_num)
+
 theorem complementaryDiminishedSomborIndex_pathGraph_two :
     (pathGraph 2).complementaryDiminishedSomborIndex = Real.sqrt 2 := by
   rw [complementaryDiminishedSomborIndex_def, edgeDegreeSum_pathGraph_two]
   exact complementaryDiminishedSomborWeight_self (by norm_num)
+
 theorem diminishedSomborIndex_pathGraph_two :
     (pathGraph 2).diminishedSomborIndex = Real.sqrt 2 / 2 := by
   rw [diminishedSomborIndex_def, edgeDegreeSum_pathGraph_two]
@@ -662,9 +707,11 @@ section Witnesses
 theorem hyperbolicSomborIndex_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).hyperbolicSomborIndex = 3 * Real.sqrt 2 := by
   rw [hyperbolicSomborIndex_top]; norm_num
+
 theorem complementaryDiminishedSomborIndex_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).complementaryDiminishedSomborIndex = 3 * Real.sqrt 2 := by
   rw [complementaryDiminishedSomborIndex_top]; norm_num
+
 theorem diminishedSomborIndex_top_fin_three :
     (⊤ : SimpleGraph (Fin 3)).diminishedSomborIndex = 3 * (Real.sqrt 2 / 2) := by
   rw [diminishedSomborIndex_top]; norm_num
@@ -672,9 +719,11 @@ theorem diminishedSomborIndex_top_fin_three :
 theorem hyperbolicSomborIndex_pathGraph_three :
     (pathGraph 3).hyperbolicSomborIndex = 2 * Real.sqrt 5 := by
   rw [hyperbolicSomborIndex_pathGraph (by decide)]; norm_num
+
 theorem complementaryDiminishedSomborIndex_pathGraph_three :
     (pathGraph 3).complementaryDiminishedSomborIndex = Real.sqrt 5 := by
   rw [complementaryDiminishedSomborIndex_pathGraph (by decide)]; norm_num
+
 theorem diminishedSomborIndex_pathGraph_three :
     (pathGraph 3).diminishedSomborIndex = 2 * Real.sqrt 5 / 3 := by
   rw [diminishedSomborIndex_pathGraph (by decide)]; norm_num
@@ -690,6 +739,7 @@ theorem hyperbolicSomborIndex_top_fin_two_sum_top_fin_three
       4 * Real.sqrt 2 := by
   rw [hyperbolicSomborIndex_sum, hyperbolicSomborIndex_top, hyperbolicSomborIndex_top]
   norm_num; ring
+
 theorem complementaryDiminishedSomborIndex_top_fin_two_sum_top_fin_three
     [DecidableRel ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊤ : SimpleGraph (Fin 3))).Adj] :
     ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊤ : SimpleGraph (Fin 3))).complementaryDiminishedSomborIndex =
@@ -697,6 +747,7 @@ theorem complementaryDiminishedSomborIndex_top_fin_two_sum_top_fin_three
   rw [complementaryDiminishedSomborIndex_sum, complementaryDiminishedSomborIndex_top,
     complementaryDiminishedSomborIndex_top]
   norm_num; ring
+
 theorem diminishedSomborIndex_top_fin_two_sum_top_fin_three
     [DecidableRel ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊤ : SimpleGraph (Fin 3))).Adj] :
     ((⊤ : SimpleGraph (Fin 2)) ⊕g (⊤ : SimpleGraph (Fin 3))).diminishedSomborIndex =

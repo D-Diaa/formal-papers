@@ -91,28 +91,34 @@ private lemma sInf_image_one_le_le_iff {u : ℕ → Ω → ℝ} {S : Set ℝ} {n
 /-- Positive-time CUSUM stopping time `inf {n ≥ 1 | b ≤ cusumProcess Z n ω}` in `WithTop ℕ`. -/
 noncomputable def cusumPosStoppingTime (Z : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ cusumProcess Z n ω})
+
 /-- Definitional formula for `cusumPosStoppingTime`. -/
 theorem cusumPosStoppingTime_def (Z : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     cusumPosStoppingTime Z b ω =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ cusumProcess Z n ω}) := by rfl
+
 /-- `cusumPosStoppingTime Z b` equals `hittingAfter (cusumProcess Z) (Set.Ici b) 1`. -/
 theorem cusumPosStoppingTime_eq_hittingAfter (Z : ℕ → Ω → ℝ) (b : ℝ) :
     cusumPosStoppingTime Z b = hittingAfter (cusumProcess Z) (Set.Ici b) 1 :=
   funext (sInf_image_one_le_eq_hittingAfter (cusumProcess Z) (Set.Ici b))
+
 /-- `cusumPosStoppingTime Z b ω ≤ n` iff `cusumProcess Z` reaches `b` at some `1 ≤ k ≤ n`. -/
 theorem cusumPosStoppingTime_le_iff {Z : ℕ → Ω → ℝ} {b : ℝ} {n : ℕ} {ω : Ω} :
     cusumPosStoppingTime Z b ω ≤ (n : WithTop ℕ) ↔
       ∃ k, 1 ≤ k ∧ k ≤ n ∧ b ≤ cusumProcess Z k ω := by
   simpa only [cusumPosStoppingTime_def, mem_Ici] using
     sInf_image_one_le_le_iff (u := cusumProcess Z) (S := Set.Ici b) (n := n) (ω := ω)
+
 /-- `cusumPosStoppingTime Z b ω = ⊤` iff `cusumProcess Z n ω < b` for all `1 ≤ n`. -/
 @[simp, grind =] theorem cusumPosStoppingTime_eq_top_iff {Z : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} :
     cusumPosStoppingTime Z b ω = ⊤ ↔ ∀ n, 1 ≤ n → cusumProcess Z n ω < b := by
   rw [cusumPosStoppingTime_eq_hittingAfter, hittingAfter_eq_top_iff]; simp
+
 /-- `cusumPosStoppingTime Z b ω` is everywhere at least `1`. -/
 theorem one_le_cusumPosStoppingTime (Z : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     (1 : WithTop ℕ) ≤ cusumPosStoppingTime Z b ω := by
   refine le_sInf ?_; rintro _ ⟨k, ⟨hk, _⟩, rfl⟩; exact natCast_le_natCast.mpr hk
+
 /-- For `0 < b`, `cusumPosStoppingTime Z b` coincides with `cusumStoppingTime Z b`. -/
 theorem cusumPosStoppingTime_eq_cusumStoppingTime_of_pos {Z : ℕ → Ω → ℝ} {b : ℝ} (hb : 0 < b) :
     cusumPosStoppingTime Z b = cusumStoppingTime Z b := by
@@ -121,17 +127,20 @@ theorem cusumPosStoppingTime_eq_cusumStoppingTime_of_pos {Z : ℕ → Ω → ℝ
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact absurd (hge.trans_eq (cusumProcess_zero Z ω)) hb.not_ge
   · exact hn
+
 /-- `cusumPosStoppingTime Z b` is an `ℱ`-stopping time when `Z n` is `ℱ (n + 1)`-measurable. -/
 theorem isStoppingTime_cusumPosStoppingTime {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {Z : ℕ → Ω → ℝ} (hZ : ∀ n, StronglyMeasurable[ℱ (n + 1)] (Z n)) (b : ℝ) :
     IsStoppingTime ℱ (cusumPosStoppingTime Z b) :=
   cusumPosStoppingTime_eq_hittingAfter Z b ▸
     (stronglyAdapted_cusumProcess hZ).adapted.isStoppingTime_hittingAfter measurableSet_Ici
+
 /-- On `{cusumPosStoppingTime Z b ≠ ⊤}`, the stopped CUSUM process is at least `b`. -/
 theorem stoppedValue_cusumProcess_cusumPosStoppingTime_ge_of_ne_top
     {Z : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} (hne : cusumPosStoppingTime Z b ω ≠ ⊤) :
     b ≤ stoppedValue (cusumProcess Z) (cusumPosStoppingTime Z b) ω := by
   rw [cusumPosStoppingTime_eq_hittingAfter] at hne ⊢; exact hittingAfter_mem_set_of_ne_top hne
+
 /-- For `1 ≤ k` strictly before `cusumPosStoppingTime Z b ω`, `cusumProcess Z k ω < b`. -/
 theorem cusumProcess_lt_of_lt_cusumPosStoppingTime {Z : ℕ → Ω → ℝ} {b : ℝ} {k : ℕ} {ω : Ω}
     (hk1 : 1 ≤ k) (hk : (k : WithTop ℕ) < cusumPosStoppingTime Z b ω) :
@@ -142,39 +151,47 @@ theorem cusumProcess_lt_of_lt_cusumPosStoppingTime {Z : ℕ → Ω → ℝ} {b :
 /-- Weak random-walk first-passage time `inf {n ≥ 1 | b ≤ partialSumProcess X n ω}`. -/
 noncomputable def firstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ partialSumProcess X n ω})
+
 /-- Definitional formula for `firstPassageTime`. -/
 theorem firstPassageTime_def (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     firstPassageTime X b ω =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b ≤ partialSumProcess X n ω}) := by rfl
+
 /-- `firstPassageTime X b` equals `hittingAfter (partialSumProcess X) (Set.Ici b) 1`. -/
 theorem firstPassageTime_eq_hittingAfter (X : ℕ → Ω → ℝ) (b : ℝ) :
     firstPassageTime X b = hittingAfter (partialSumProcess X) (Set.Ici b) 1 :=
   funext (sInf_image_one_le_eq_hittingAfter (partialSumProcess X) (Set.Ici b))
+
 /-- `firstPassageTime X b ω ≤ n` iff `partialSumProcess X` reaches `b` at some `1 ≤ k ≤ n`. -/
 theorem firstPassageTime_le_iff {X : ℕ → Ω → ℝ} {b : ℝ} {n : ℕ} {ω : Ω} :
     firstPassageTime X b ω ≤ (n : WithTop ℕ) ↔
       ∃ k, 1 ≤ k ∧ k ≤ n ∧ b ≤ partialSumProcess X k ω := by
   simpa only [firstPassageTime_def, mem_Ici] using
     sInf_image_one_le_le_iff (u := partialSumProcess X) (S := Set.Ici b) (n := n) (ω := ω)
+
 /-- `firstPassageTime X b ω = ⊤` iff `partialSumProcess X n ω < b` for all `1 ≤ n`. -/
 @[simp, grind =] theorem firstPassageTime_eq_top_iff {X : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} :
     firstPassageTime X b ω = ⊤ ↔ ∀ n, 1 ≤ n → partialSumProcess X n ω < b := by
   rw [firstPassageTime_eq_hittingAfter, hittingAfter_eq_top_iff]; simp
+
 /-- `firstPassageTime X b ω` is everywhere at least `1`. -/
 theorem one_le_firstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     (1 : WithTop ℕ) ≤ firstPassageTime X b ω := by
   refine le_sInf ?_; rintro _ ⟨k, ⟨hk, _⟩, rfl⟩; exact natCast_le_natCast.mpr hk
+
 /-- `firstPassageTime X b` is an `ℱ`-stopping time when `X n` is `ℱ (n + 1)`-measurable. -/
 theorem isStoppingTime_firstPassageTime {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {X : ℕ → Ω → ℝ} (hX : ∀ n, StronglyMeasurable[ℱ (n + 1)] (X n)) (b : ℝ) :
     IsStoppingTime ℱ (firstPassageTime X b) :=
   firstPassageTime_eq_hittingAfter X b ▸
     (stronglyAdapted_partialSumProcess hX).adapted.isStoppingTime_hittingAfter measurableSet_Ici
+
 /-- On `{firstPassageTime X b ≠ ⊤}`, the stopped partial sum is at least `b`. -/
 theorem stoppedValue_partialSumProcess_firstPassageTime_ge_of_ne_top
     {X : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} (hne : firstPassageTime X b ω ≠ ⊤) :
     b ≤ stoppedValue (partialSumProcess X) (firstPassageTime X b) ω := by
   rw [firstPassageTime_eq_hittingAfter] at hne ⊢; exact hittingAfter_mem_set_of_ne_top hne
+
 /-- For `1 ≤ k` strictly before `firstPassageTime X b ω`, `partialSumProcess X k ω < b`. -/
 theorem partialSumProcess_lt_of_lt_firstPassageTime {X : ℕ → Ω → ℝ} {b : ℝ} {k : ℕ} {ω : Ω}
     (hk1 : 1 ≤ k) (hk : (k : WithTop ℕ) < firstPassageTime X b ω) :
@@ -185,39 +202,47 @@ theorem partialSumProcess_lt_of_lt_firstPassageTime {X : ℕ → Ω → ℝ} {b 
 /-- Strict random-walk first-passage time `inf {n ≥ 1 | b < partialSumProcess X n ω}`. -/
 noncomputable def strictFirstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b < partialSumProcess X n ω})
+
 /-- Definitional formula for `strictFirstPassageTime`. -/
 theorem strictFirstPassageTime_def (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     strictFirstPassageTime X b ω =
       sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | 1 ≤ n ∧ b < partialSumProcess X n ω}) := by rfl
+
 /-- `strictFirstPassageTime X b` equals `hittingAfter (partialSumProcess X) (Set.Ioi b) 1`. -/
 theorem strictFirstPassageTime_eq_hittingAfter (X : ℕ → Ω → ℝ) (b : ℝ) :
     strictFirstPassageTime X b = hittingAfter (partialSumProcess X) (Set.Ioi b) 1 :=
   funext (sInf_image_one_le_eq_hittingAfter (partialSumProcess X) (Set.Ioi b))
+
 /-- `strictFirstPassageTime X b ω ≤ n` iff `partialSumProcess X` exceeds `b` by time `n ≥ 1`. -/
 theorem strictFirstPassageTime_le_iff {X : ℕ → Ω → ℝ} {b : ℝ} {n : ℕ} {ω : Ω} :
     strictFirstPassageTime X b ω ≤ (n : WithTop ℕ) ↔
       ∃ k, 1 ≤ k ∧ k ≤ n ∧ b < partialSumProcess X k ω := by
   simpa only [strictFirstPassageTime_def, mem_Ioi] using
     sInf_image_one_le_le_iff (u := partialSumProcess X) (S := Set.Ioi b) (n := n) (ω := ω)
+
 /-- `strictFirstPassageTime X b ω = ⊤` iff `partialSumProcess X n ω ≤ b` for all `1 ≤ n`. -/
 @[simp, grind =] theorem strictFirstPassageTime_eq_top_iff {X : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} :
     strictFirstPassageTime X b ω = ⊤ ↔ ∀ n, 1 ≤ n → partialSumProcess X n ω ≤ b := by
   rw [strictFirstPassageTime_eq_hittingAfter, hittingAfter_eq_top_iff]; simp
+
 /-- `strictFirstPassageTime X b ω` is everywhere at least `1`. -/
 theorem one_le_strictFirstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     (1 : WithTop ℕ) ≤ strictFirstPassageTime X b ω := by
   refine le_sInf ?_; rintro _ ⟨k, ⟨hk, _⟩, rfl⟩; exact natCast_le_natCast.mpr hk
+
 /-- `strictFirstPassageTime X b` is an `ℱ`-stopping time when `X n` is `ℱ (n + 1)`-measurable. -/
 theorem isStoppingTime_strictFirstPassageTime {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0}
     {X : ℕ → Ω → ℝ} (hX : ∀ n, StronglyMeasurable[ℱ (n + 1)] (X n)) (b : ℝ) :
     IsStoppingTime ℱ (strictFirstPassageTime X b) :=
   strictFirstPassageTime_eq_hittingAfter X b ▸
     (stronglyAdapted_partialSumProcess hX).adapted.isStoppingTime_hittingAfter measurableSet_Ioi
+
 /-- On `{strictFirstPassageTime X b ≠ ⊤}`, the stopped partial sum strictly exceeds `b`. -/
 theorem stoppedValue_partialSumProcess_strictFirstPassageTime_gt_of_ne_top
     {X : ℕ → Ω → ℝ} {b : ℝ} {ω : Ω} (hne : strictFirstPassageTime X b ω ≠ ⊤) :
     b < stoppedValue (partialSumProcess X) (strictFirstPassageTime X b) ω := by
   rw [strictFirstPassageTime_eq_hittingAfter] at hne ⊢; exact hittingAfter_mem_set_of_ne_top hne
+
 /-- For `1 ≤ k` strictly before `strictFirstPassageTime X b ω`, `partialSumProcess X k ω ≤ b`. -/
 theorem partialSumProcess_le_of_lt_strictFirstPassageTime {X : ℕ → Ω → ℝ} {b : ℝ} {k : ℕ} {ω : Ω}
     (hk1 : 1 ≤ k) (hk : (k : WithTop ℕ) < strictFirstPassageTime X b ω) :
@@ -233,6 +258,7 @@ private lemma strictFirstPassageTime_mono_threshold (X : ℕ → Ω → ℝ) {b�
 theorem cusumPosStoppingTime_le_firstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     cusumPosStoppingTime X b ω ≤ firstPassageTime X b ω :=
   sInf_le_sInf (Set.image_mono fun n hn ↦ ⟨hn.1, hn.2.trans (sum_range_le_cusumProcess X n ω)⟩)
+
 /-- Pathwise ordering `firstPassageTime X b ω ≤ strictFirstPassageTime X b ω`. -/
 theorem firstPassageTime_le_strictFirstPassageTime (X : ℕ → Ω → ℝ) (b : ℝ) (ω : Ω) :
     firstPassageTime X b ω ≤ strictFirstPassageTime X b ω :=

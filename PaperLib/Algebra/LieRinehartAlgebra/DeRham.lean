@@ -78,23 +78,30 @@ def restrictScalars [AddCommMonoid N] [Module R N] [Module A N] [IsScalarTower R
     (ω : M [⋀^ι]→ₗ[A] N) : M [⋀^ι]→ₗ[R] N where
   toMultilinearMap := ω.toMultilinearMap.restrictScalars R
   map_eq_zero_of_eq' := ω.map_eq_zero_of_eq'
+
 /-- Underlying `MultilinearMap` of `ω.restrictScalars R`. -/
 theorem restrictScalars_def [AddCommMonoid N] [Module R N] [Module A N] [IsScalarTower R A N]
     (ω : M [⋀^ι]→ₗ[A] N) :
     (ω.restrictScalars R).toMultilinearMap = ω.toMultilinearMap.restrictScalars R := (rfl)
+
 @[simp, grind =] theorem restrictScalars_apply [AddCommMonoid N] [Module R N] [Module A N]
     [IsScalarTower R A N] (ω : M [⋀^ι]→ₗ[A] N) (v : ι → M) : ω.restrictScalars R v = ω v := (rfl)
+
 @[simp, grind =] theorem restrictScalars_zero [AddCommMonoid N] [Module R N] [Module A N]
     [IsScalarTower R A N] : (0 : M [⋀^ι]→ₗ[A] N).restrictScalars R = 0 := (rfl)
+
 @[simp, grind =] theorem restrictScalars_add [AddCommMonoid N] [Module R N] [Module A N]
     [IsScalarTower R A N] (ω₁ ω₂ : M [⋀^ι]→ₗ[A] N) :
     (ω₁ + ω₂).restrictScalars R = ω₁.restrictScalars R + ω₂.restrictScalars R := (rfl)
+
 @[simp, grind =] theorem restrictScalars_neg [AddCommGroup N] [Module R N] [Module A N]
     [IsScalarTower R A N] (ω : M [⋀^ι]→ₗ[A] N) :
     (-ω).restrictScalars R = -ω.restrictScalars R := (rfl)
+
 @[simp, grind =] theorem restrictScalars_sub [AddCommGroup N] [Module R N] [Module A N]
     [IsScalarTower R A N] (ω₁ ω₂ : M [⋀^ι]→ₗ[A] N) :
     (ω₁ - ω₂).restrictScalars R = ω₁.restrictScalars R - ω₂.restrictScalars R := (rfl)
+
 /-- Scalar restriction from `M [⋀^ι]→ₗ[A] N` to `M [⋀^ι]→ₗ[R] N` is injective. -/
 theorem restrictScalars_injective [AddCommMonoid N] [Module R N] [Module A N]
     [IsScalarTower R A N] :
@@ -107,15 +114,19 @@ variable (R : Type*) {A M N ι : Type*} [CommSemiring R] [CommSemiring A] [Algeb
   [AddCommMonoid N] [Module R N] [Module A N] [IsScalarTower R A N]
 @[simp, grind =] theorem restrictScalars_smul (r : R) (ω : M [⋀^ι]→ₗ[A] N) :
     (r • ω).restrictScalars R = r • ω.restrictScalars R := (rfl)
+
 @[simp, grind =] theorem curryLeft_restrictScalars {n : ℕ} (ω : M [⋀^Fin (n + 1)]→ₗ[A] N)
     (x : M) : (ω.restrictScalars R).curryLeft x = (ω.curryLeft x).restrictScalars R := (rfl)
+
 /-- `AlternatingMap.restrictScalars` bundled as `(M [⋀^ι]→ₗ[A] N) →ₗ[R] M [⋀^ι]→ₗ[R] N`. -/
 def restrictScalarsLinearMap : (M [⋀^ι]→ₗ[A] N) →ₗ[R] M [⋀^ι]→ₗ[R] N where
   toFun := restrictScalars R
   map_add' := restrictScalars_add R
   map_smul' := restrictScalars_smul R
+
 @[simp, grind =] theorem restrictScalarsLinearMap_apply (ω : M [⋀^ι]→ₗ[A] N) :
     restrictScalarsLinearMap R ω = ω.restrictScalars R := (rfl)
+
 /-- The `R`-linear scalar-restriction map `AlternatingMap.restrictScalarsLinearMap` is injective. -/
 theorem restrictScalarsLinearMap_injective :
     Function.Injective (restrictScalarsLinearMap R : (M [⋀^ι]→ₗ[A] N) →ₗ[R] M [⋀^ι]→ₗ[R] N) :=
@@ -131,22 +142,27 @@ inserting `x : L` into slot `0` (with degree `0` identified via `constLinearEqui
 def interiorProd [AddCommMonoid M] [Module A M] {n : ℕ} :
     L →ₗ[A] (L [⋀^Fin (n + 1)]→ₗ[A] M) →ₗ[A] L [⋀^Fin n]→ₗ[A] M :=
   AlternatingMap.curryLeftLinearMap.flip
+
 /-- `LieRinehartAlgebra.interiorProd x ω` coincides with `ω.curryLeft x`. -/
 theorem interiorProd_def [AddCommMonoid M] [Module A M] {n : ℕ} (x : L)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) : interiorProd x ω = ω.curryLeft x := (rfl)
+
 @[simp, grind =] theorem interiorProd_apply [AddCommMonoid M] [Module A M] {n : ℕ} (x : L)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (v : Fin n → L) :
     interiorProd x ω v = ω (Matrix.vecCons x v) := (rfl)
+
 /-- Repeated interior contraction with the same element vanishes: `ι_x (ι_x η) = 0`. -/
 @[simp, grind =] theorem interiorProd_self_eq_zero [AddCommMonoid M] [Module A M] {n : ℕ}
     (x : L) (η : L [⋀^Fin (n + 2)]→ₗ[A] M) : interiorProd x (interiorProd x η) = 0 :=
   η.curryLeft_same x
+
 /-- Interior contractions anticommute: `ι_x (ι_y η) + ι_y (ι_x η) = 0`. -/
 theorem interiorProd_anticomm [AddCommGroup M] [Module A M] {n : ℕ} (x y : L)
     (η : L [⋀^Fin (n + 2)]→ₗ[A] M) :
     interiorProd x (interiorProd y η) + interiorProd y (interiorProd x η) = 0 := by
   rw [interiorProd_def, interiorProd_def, interiorProd_def, interiorProd_def,
     η.curryLeft_curryLeft_eq_neg y x, neg_add_cancel]
+
 /-- Negation form of interior contraction anticommutativity: `ι_y (ι_x η) = -ι_x (ι_y η)`. -/
 theorem interiorProd_interiorProd_eq_neg [AddCommGroup M] [Module A M] {n : ℕ} (x y : L)
     (η : L [⋀^Fin (n + 2)]→ₗ[A] M) :
@@ -166,10 +182,12 @@ private def lieDerivR (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) : L [⋀^Fin n]→ₗ[R] M :=
   LinearMap.compAlternatingMapₗ R (conn x) (ω.restrictScalars R) -
     (LieModule.toEnd R L L x).alternatingDerivation (ω.restrictScalars R)
+
 private theorem lieDerivR_apply (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) (v : Fin n → L) :
     lieDerivR conn n x ω v = conn x (ω v) - ∑ i : Fin n, ω (Function.update v i ⁅x, v i⁆) := by
   simp [lieDerivR]
+
 private theorem lieDerivR_map_update_smul (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) (v : Fin n → L) (j : Fin n) (a : A) (y : L) :
     lieDerivR conn n x ω (Function.update v j (a • y)) =
@@ -193,6 +211,7 @@ private theorem lieDerivR_map_update_smul (conn : Connection R A L M) (n : ℕ) 
     rw [Function.update_of_ne hij, Function.update_comm hij.symm, ω.map_update_smul,
       Function.update_comm hij, huj]
   rw [hdiag, hoff, smul_sub, smul_add]; abel
+
 /-- Covariant Lie derivative `(conn.lieDeriv n x ω) v = conn x (ω v) - ∑ i, ω (update v i ⁅x, v i⁆)`
 associated to `conn : Connection R A L M`. -/
 def lieDeriv (conn : Connection R A L M) (n : ℕ) :
@@ -214,31 +233,37 @@ def lieDeriv (conn : Connection R A L M) (n : ℕ) :
         ω (Function.update v i (r • ⁅x, v i⁆)) = r • ω (Function.update v i ⁅x, v i⁆) :=
       (ω.toMultilinearMap.toLinearMap v i).map_smul_of_tower r ⁅x, v i⁆
     simp [lieDerivR_apply, hslot, Finset.smul_sum, smul_sub]
+
 @[simp, grind =] theorem lieDeriv_apply (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) (v : Fin n → L) :
     conn.lieDeriv n x ω v = conn x (ω v) - ∑ i : Fin n, ω (Function.update v i ⁅x, v i⁆) :=
   lieDerivR_apply conn n x ω v
+
 /-- In degree `0`, `(conn.lieDeriv 0 x ω) v = conn x (ω ![])`. -/
 theorem lieDeriv_zero_apply (conn : Connection R A L M) (x : L) (ω : L [⋀^Fin 0]→ₗ[A] M)
     (v : Fin 0 → L) : conn.lieDeriv 0 x ω v = conn x (ω ![]) := by
   rw [lieDeriv_apply, Finset.univ_eq_empty, Finset.sum_empty, sub_zero, Subsingleton.elim v ![]]
+
 private theorem restrictScalars_lieDeriv_eq (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) :
     (conn.lieDeriv n x ω).restrictScalars R =
       LinearMap.compAlternatingMapₗ R (conn x) (ω.restrictScalars R) -
         (LieModule.toEnd R L L x).alternatingDerivation (ω.restrictScalars R) := by ext v; simp
+
 /-- Contraction commutator `ι_y (L^∇_x ω) = L^∇_x (ι_y ω) - ι_{⁅x, y⁆} ω`. -/
 theorem curryLeft_lieDeriv (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (y : L) :
     (conn.lieDeriv (n + 1) x ω).curryLeft y =
       conn.lieDeriv n x (ω.curryLeft y) - ω.curryLeft ⁅x, y⁆ := by
   ext v; simp [Fin.sum_univ_succ, Matrix.vecCons, ← Fin.cons_update, Fin.update_cons_zero]; abel
+
 /-- Cartan commutator `[L^∇_x, ι_y] = ι_{⁅x, y⁆}` in terms of `LieRinehartAlgebra.interiorProd`. -/
 theorem lieDeriv_interiorProd_sub (conn : Connection R A L M) (n : ℕ) (x y : L)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) :
     conn.lieDeriv n x (interiorProd y ω) - interiorProd y (conn.lieDeriv (n + 1) x ω) =
       interiorProd ⁅x, y⁆ ω := by
   rw [interiorProd_def, interiorProd_def, interiorProd_def, curryLeft_lieDeriv, sub_sub_cancel]
+
 /-- Left `A`-scaling formula `(L^∇_{a • x} ω) v = a • (L^∇_x ω) v + ∑ i, ⁅v i, a⁆ • ω (update v
 i x)`. -/
 theorem lieDeriv_smul_left (conn : Connection R A L M) (n : ℕ) (a : A) (x : L)
@@ -247,12 +272,14 @@ theorem lieDeriv_smul_left (conn : Connection R A L M) (n : ℕ) (a : A) (x : L)
       a • conn.lieDeriv n x ω v + ∑ i : Fin n, ⁅v i, a⁆ • ω (Function.update v i x) := by
   simp only [lieDeriv_apply, conn.map_smul_left, LieRinehartRing.smul_lie_left,
     ω.map_update_sub, ω.map_update_smul, Finset.sum_sub_distrib, smul_sub, Finset.smul_sum]; abel
+
 /-- Right `A`-Leibniz rule for the covariant Lie derivative on `a • ω`. -/
 theorem lieDeriv_smul_right (conn : Connection R A L M) (n : ℕ) (x : L) (a : A)
     (ω : L [⋀^Fin n]→ₗ[A] M) :
     conn.lieDeriv n x (a • ω) = ⁅x, a⁆ • ω + a • conn.lieDeriv n x ω := by
   ext v; simp only [lieDeriv_apply, _root_.smul_apply, _root_.add_apply, conn.leibniz,
     Finset.smul_sum, smul_sub]; abel
+
 /-- Curvature commutator identity `((L^∇_x ∘ L^∇_y - L^∇_y ∘ L^∇_x - L^∇_{⁅x, y⁆}) ω) v =
 R_∇(x, y) (ω v)`. -/
 theorem lieDeriv_commutator_apply (conn : Connection R A L M) (n : ℕ) (x y : L)
@@ -280,6 +307,7 @@ theorem lieDeriv_commutator_apply (conn : Connection R A L M) (n : ℕ) (x y : L
     simp only [_root_.map_sub, hXY, LinearMap.alternatingDerivation_sub, LinearMap.sub_apply]
     rw [hcomm, hcomm, hder]; abel
   simpa [ρ, η, conn.curvatureEnd_apply] using congr($heq v)
+
 /-- When `conn` is flat, `L^∇_{⁅x, y⁆} ω = L^∇_x (L^∇_y ω) - L^∇_y (L^∇_x ω)`. -/
 theorem IsFlat.lieDeriv_lie {conn : Connection R A L M} (hflat : conn.IsFlat) (n : ℕ) (x y : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) :
@@ -305,6 +333,7 @@ private theorem neg_one_pow_smul_curryLeft_removeNth {n : ℕ}
   rw [AlternatingMap.curryLeft_apply_apply,
     ← ω.neg_one_pow_smul_map_insertNth i x (i.removeNth w),
     Fin.insertNth_removeNth, smul_smul, ← pow_add, Even.neg_one_pow ⟨i, rfl⟩, one_smul]
+
 private structure ExtDerivPack (conn : Connection R A L M) (n : ℕ) where
   hom : (L [⋀^Fin n]→ₗ[A] M) →ₗ[R] L [⋀^Fin (n + 1)]→ₗ[A] M
   diag_cartan : ∀ (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (x : L),
@@ -312,6 +341,7 @@ private structure ExtDerivPack (conn : Connection R A L M) (n : ℕ) where
   leibniz_smul : ∀ (a : A) (ω : L [⋀^Fin n]→ₗ[A] M) (u : Fin (n + 1) → L),
     hom (a • ω) u = a • hom ω u +
       ∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) • (⁅u i, a⁆ • ω (i.removeNth u))
+
 private def extDerivZeroPack (conn : Connection R A L M) : ExtDerivPack conn 0 where
   hom :=
     { toFun := fun ω ↦ AlternatingMap.ofSubsingleton A L M (0 : Fin 1)
@@ -327,6 +357,7 @@ private def extDerivZeroPack (conn : Connection R A L M) : ExtDerivPack conn 0 w
     change conn (u 0) ((a • ω) ![]) = a • conn (u 0) (ω ![]) + _
     simp only [_root_.smul_apply, conn.leibniz, Fin.val_zero, pow_zero, one_smul,
       Subsingleton.elim (Fin.removeNth 0 u) ![]]; abel
+
 private def extDerivSuccFamily (conn : Connection R A L M) (n : ℕ) (P : ExtDerivPack conn n)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) : L →ₗ[A] L [⋀^Fin (n + 1)]→ₗ[A] M where
   toFun x := conn.lieDeriv (n + 1) x ω - P.hom (ω.curryLeft x)
@@ -342,6 +373,7 @@ private def extDerivSuccFamily (conn : Connection R A L M) (n : ℕ) (P : ExtDer
       Finset.sum_congr rfl fun i _ ↦ by
         rw [smul_comm ((-1 : ℤ) ^ (i : ℕ)) ⁅w i, a⁆, neg_one_pow_smul_curryLeft_removeNth]
     rw [hsum]; abel
+
 private theorem extDerivSuccFamily_same (conn : Connection R A L M) (n : ℕ)
     (P : ExtDerivPack conn n) (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (x : L) :
     (extDerivSuccFamily conn n P ω x).curryLeft x = 0 := by
@@ -350,6 +382,7 @@ private theorem extDerivSuccFamily_same (conn : Connection R A L M) (n : ℕ)
     congr($(_root_.map_sub AlternatingMap.curryLeftLinearMap a b) x)
   change (conn.lieDeriv (n + 1) x ω - P.hom (ω.curryLeft x)).curryLeft x = 0
   rw [hsub, conn.curryLeft_lieDeriv, P.diag_cartan, lie_self, _root_.map_zero, sub_zero, sub_self]
+
 private def extDerivSuccHom (conn : Connection R A L M) (n : ℕ) (P : ExtDerivPack conn n) :
     (L [⋀^Fin (n + 1)]→ₗ[A] M) →ₗ[R] L [⋀^Fin (n + 2)]→ₗ[A] M where
   toFun ω := AlternatingMap.uncurryLeft (extDerivSuccFamily conn n P ω)
@@ -363,12 +396,14 @@ private def extDerivSuccHom (conn : Connection R A L M) (n : ℕ) (P : ExtDerivP
     simp only [AlternatingMap.uncurryLeft_apply, _root_.smul_apply, RingHom.id_apply,
       extDerivSuccFamily, LinearMap.coe_mk, AddHom.coe_mk, _root_.map_smul, hcurry,
       _root_.sub_apply, smul_sub]
+
 private theorem curryLeft_extDerivSuccHom (conn : Connection R A L M) (n : ℕ)
     (P : ExtDerivPack conn n) (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (x : L) :
     (extDerivSuccHom conn n P ω).curryLeft x =
       conn.lieDeriv (n + 1) x ω - P.hom (ω.curryLeft x) := by
   change (AlternatingMap.uncurryLeft (extDerivSuccFamily conn n P ω) _).curryLeft x = _
   rw [AlternatingMap.curryLeft_uncurryLeft]; rfl
+
 private def extDerivSuccPack (conn : Connection R A L M) (n : ℕ) (P : ExtDerivPack conn n) :
     ExtDerivPack conn (n + 1) where
   hom := extDerivSuccHom conn n P
@@ -392,17 +427,21 @@ private def extDerivSuccPack (conn : Connection R A L M) (n : ℕ) (P : ExtDeriv
       simp [Matrix.vecCons, Fin.removeNth_succ_cons, pow_succ]
     have htail0 : Fin.removeNth 0 (Matrix.vecCons x w) = w := rfl
     rw [htail]; simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero, htail0]; abel
+
 private def extDerivPack (conn : Connection R A L M) : ∀ n : ℕ, ExtDerivPack conn n
   | 0 => extDerivZeroPack conn
   | n + 1 => extDerivSuccPack conn n (extDerivPack conn n)
+
 /-- Palais's covariant exterior derivative `conn.extDeriv n`, determined recursively by
 `(d^∇_0 ω)(x) = conn x (ω ![])` and `ι_x (d^∇_{n + 1} ω) = L^∇_x ω - d^∇_n (ι_x ω)`. -/
 def extDeriv (conn : Connection R A L M) (n : ℕ) :
     (L [⋀^Fin n]→ₗ[A] M) →ₗ[R] L [⋀^Fin (n + 1)]→ₗ[A] M := (extDerivPack conn n).hom
+
 /-- Cartan's formula in degree `0`: `(conn.extDeriv 0 ω).curryLeft x = conn.lieDeriv 0 x ω`. -/
 @[simp, grind =] theorem curryLeft_extDeriv_zero (conn : Connection R A L M)
     (ω : L [⋀^Fin 0]→ₗ[A] M) (x : L) : (conn.extDeriv 0 ω).curryLeft x = conn.lieDeriv 0 x ω := by
   ext w; rw [AlternatingMap.curryLeft_apply_apply, conn.lieDeriv_zero_apply]; rfl
+
 /-- Cartan's recursive formula in positive degree:
 `(conn.extDeriv (n + 1) ω).curryLeft x =
 conn.lieDeriv (n + 1) x ω - conn.extDeriv n (ω.curryLeft x)`. -/
@@ -411,19 +450,23 @@ conn.lieDeriv (n + 1) x ω - conn.extDeriv n (ω.curryLeft x)`. -/
     (conn.extDeriv (n + 1) ω).curryLeft x =
       conn.lieDeriv (n + 1) x ω - conn.extDeriv n (ω.curryLeft x) :=
   curryLeft_extDerivSuccHom conn n (extDerivPack conn n) ω x
+
 /-- Cartan's magic formula in degree `0` written with `interiorProd`: `ι_x (d^∇_0 ω) = L^∇_x ω`. -/
 theorem interiorProd_extDeriv_zero (conn : Connection R A L M) (x : L)
     (ω : L [⋀^Fin 0]→ₗ[A] M) : interiorProd x (conn.extDeriv 0 ω) = conn.lieDeriv 0 x ω :=
   conn.curryLeft_extDeriv_zero ω x
+
 /-- **Cartan's magic formula**: `ι_x (d^∇_{n + 1} ω) + d^∇_n (ι_x ω) = L^∇_x ω`. -/
 theorem interiorProd_add_extDeriv_interiorProd (conn : Connection R A L M) (n : ℕ) (x : L)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) :
     interiorProd x (conn.extDeriv (n + 1) ω) + conn.extDeriv n (interiorProd x ω) =
       conn.lieDeriv (n + 1) x ω := by
   rw [interiorProd_def, interiorProd_def, curryLeft_extDeriv_succ, sub_add_cancel]
+
 /-- Evaluating `conn.extDeriv 0 ω` on `v : Fin 1 → L` gives `conn (v 0) (ω ![])`. -/
 @[simp, grind =] theorem extDeriv_zero_apply (conn : Connection R A L M)
     (ω : L [⋀^Fin 0]→ₗ[A] M) (v : Fin 1 → L) : conn.extDeriv 0 ω v = conn (v 0) (ω ![]) := (rfl)
+
 /-- `A`-Leibniz rule for `conn.extDeriv n`:
 `d^∇_n(a • ω)(v) = a • d^∇_n ω(v) + ∑ i, (-1)^i • (⁅v i, a⁆ • ω(i.removeNth v))`. -/
 theorem extDeriv_smul (conn : Connection R A L M) (n : ℕ) (a : A) (ω : L [⋀^Fin n]→ₗ[A] M)
@@ -431,6 +474,7 @@ theorem extDeriv_smul (conn : Connection R A L M) (n : ℕ) (a : A) (ω : L [⋀
     conn.extDeriv n (a • ω) v = a • conn.extDeriv n ω v +
       ∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) • (⁅v i, a⁆ • ω (i.removeNth v)) :=
   (extDerivPack conn n).leibniz_smul a ω v
+
 omit [Algebra R A] [LieRinehartRing A L] [LieRinehartAlgebra R A L] [IsScalarTower R A M] in
 private theorem sum_conn_vecCons (conn : Connection R A L M) {n : ℕ}
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (x : L) (w : Fin (n + 1) → L) :
@@ -439,6 +483,7 @@ private theorem sum_conn_vecCons (conn : Connection R A L M) {n : ℕ}
       conn x (ω w) -
         ∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) • conn (w i) (ω.curryLeft x (i.removeNth w)) := by
   rw [Fin.sum_univ_succ]; simp [Matrix.vecCons, Fin.removeNth_succ_cons, pow_succ, sub_eq_add_neg]
+
 omit [CommRing R] [Algebra R A] [LieAlgebra R L] [LieRingModule L A] [LieRinehartRing A L]
   [LieRinehartAlgebra R A L] [Module R M] [IsScalarTower R A M] in
 private theorem sum_pair_vecCons_lra {n : ℕ} (ω : L [⋀^Fin (n + 2)]→ₗ[A] M) (x : L)
@@ -469,6 +514,7 @@ private theorem sum_pair_vecCons_lra {n : ℕ} (ω : L [⋀^Fin (n + 2)]→ₗ[A
       congr($(ω.curryLeft_curryLeft_eq_neg y x) r)
   simp only [← Fin.succ_castSucc, Matrix.vecCons, Fin.cons_succ, Fin.removeNth_succ_cons,
     Fin.val_succ, hsign, hω, smul_neg]
+
 /-- **Chevalley–Eilenberg–Rinehart formula** for `conn.extDeriv (n + 1)` in all characteristics. -/
 theorem extDeriv_succ_apply (conn : Connection R A L M) (n : ℕ)
     (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (v : Fin (n + 2) → L) :
@@ -489,6 +535,7 @@ theorem extDeriv_succ_apply (conn : Connection R A L M) (n : ℕ)
       ⟨v 0, Fin.tail v, (Fin.cons_self_tail v).symm⟩
     rw [← AlternatingMap.curryLeft_apply_apply, curryLeft_extDeriv_succ, _root_.sub_apply,
       lieDeriv_apply, sum_conn_vecCons, ih, sum_pair_vecCons_lra]; abel
+
 /-- Degree-`1` exterior derivative `(d^∇_1 α) ![x, y] = conn x (α ![y]) - conn y (α ![x]) - α
 ![⁅x, y⁆]`. -/
 @[simp, grind =] theorem extDeriv_one_apply (conn : Connection R A L M) (α : L [⋀^Fin 1]→ₗ[A] M)
@@ -497,6 +544,7 @@ theorem extDeriv_succ_apply (conn : Connection R A L M) (n : ℕ)
     extDeriv_zero_apply, lieDeriv_apply, Fin.sum_univ_one]
   have h₁ : Function.update ![y] 0 ⁅x, y⁆ = ![⁅x, y⁆] := by ext i; fin_cases i; rfl
   simp only [Matrix.cons_val_zero, h₁, AlternatingMap.curryLeft_apply_apply]; abel
+
 /-- Explicit degree-`2` exterior derivative formula for `conn.extDeriv 2 η` on `![x, y, z]`. -/
 @[simp, grind =] theorem extDeriv_two_apply (conn : Connection R A L M) (η : L [⋀^Fin 2]→ₗ[A] M)
     (x y z : L) :
@@ -522,6 +570,7 @@ y (ω ![])`. -/
     conn.extDeriv 1 (conn.extDeriv 0 ω) ![x, y] = conn.curvatureEnd x y (ω ![]) := by
   rw [extDeriv_one_apply, extDeriv_zero_apply, extDeriv_zero_apply, extDeriv_zero_apply]
   simp [curvatureEnd_apply]
+
 /-- An `(A, L)`-connection `conn` is flat if and only if `d^∇_1 ∘ d^∇_0 = 0`. -/
 theorem isFlat_iff_extDeriv_comp_zero (conn : Connection R A L M) :
     conn.IsFlat ↔ (conn.extDeriv 1).comp (conn.extDeriv 0) = 0 := by
@@ -533,6 +582,7 @@ theorem isFlat_iff_extDeriv_comp_zero (conn : Connection R A L M) :
   · let ω : L [⋀^Fin 0]→ₗ[A] M := AlternatingMap.constOfIsEmpty A L (Fin 0) m
     have hω : ((conn.extDeriv 1).comp (conn.extDeriv 0)) ω ![x, y] = 0 := by rw [h]; rfl
     rwa [LinearMap.comp_apply, extDeriv_one_extDeriv_zero_apply] at hω
+
 /-- **Differential Bianchi identity**: `conn.endConnection.extDeriv 2 conn.curvature = 0` for
 every `(A, L)`-connection `conn`. -/
 @[simp, grind =] theorem extDeriv_curvature (conn : Connection R A L M) :
@@ -554,6 +604,7 @@ every `(A, L)`-connection `conn`. -/
         (conn.curvatureEnd ⁅x, y⁆ z m + conn.curvatureEnd ⁅y, z⁆ x m +
           conn.curvatureEnd ⁅z, x⁆ y m) := by abel
     _ = 0 := sub_eq_zero.mpr hbianchi
+
 /-- When `conn` is flat, `conn.extDeriv` intertwines `conn.lieDeriv`. -/
 theorem IsFlat.lieDeriv_extDeriv {conn : Connection R A L M} (hflat : conn.IsFlat)
     (n : ℕ) (x : L) (ω : L [⋀^Fin n]→ₗ[A] M) :
@@ -568,6 +619,7 @@ theorem IsFlat.lieDeriv_extDeriv {conn : Connection R A L M} (hflat : conn.IsFla
     rw [curryLeft_lieDeriv, curryLeft_extDeriv_succ, curryLeft_extDeriv_succ,
       curryLeft_extDeriv_succ, _root_.map_sub, ih, curryLeft_lieDeriv, _root_.map_sub,
       hflat.lieDeriv_lie (n + 1) x y ω]; abel
+
 /-- When `conn` is flat, `conn.extDeriv (n + 1) (conn.extDeriv n ω) = 0` in every degree. -/
 theorem IsFlat.extDeriv_extDeriv {conn : Connection R A L M} (hflat : conn.IsFlat)
     (n : ℕ) (ω : L [⋀^Fin n]→ₗ[A] M) : conn.extDeriv (n + 1) (conn.extDeriv n ω) = 0 := by
@@ -580,6 +632,7 @@ theorem IsFlat.extDeriv_extDeriv {conn : Connection R A L M} (hflat : conn.IsFla
     refine AlternatingMap.curryLeft_injective (LinearMap.ext fun x ↦ ?_)
     rw [curryLeft_extDeriv_succ, curryLeft_extDeriv_succ, hflat.lieDeriv_extDeriv, _root_.map_sub,
       ih, sub_zero, AlternatingMap.curryLeft_zero, LinearMap.zero_apply, sub_self]
+
 /-- Composite form `(conn.extDeriv (n + 1)).comp (conn.extDeriv n) = 0` for flat `conn`. -/
 theorem IsFlat.extDeriv_comp_extDeriv {conn : Connection R A L M} (hflat : conn.IsFlat) (n : ℕ) :
     (conn.extDeriv (n + 1)).comp (conn.extDeriv n) = 0 := LinearMap.ext (hflat.extDeriv_extDeriv n)
@@ -595,9 +648,11 @@ variable (R L M : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 /-- The `R`-submodule `M^L = {m : M | ∀ x : L, ⁅x, m⁆ = 0}` of `L`-invariant elements of `M`. -/
 def invariantsSubmodule : Submodule R M :=
   (LieModule.maxTrivSubmodule R L M).toSubmodule
+
 /-- Underlying set of `LieRinehartAlgebra.invariantsSubmodule`. -/
 theorem invariantsSubmodule_def :
     (invariantsSubmodule R L M : Set M) = {m : M | ∀ x : L, ⁅x, m⁆ = 0} := (rfl)
+
 @[simp, grind =] theorem mem_invariantsSubmodule_iff {m : M} :
     m ∈ invariantsSubmodule R L M ↔ ∀ x : L, ⁅x, m⁆ = 0 := Iff.rfl
 end Invariants
@@ -613,11 +668,13 @@ def constantsSubalgebra (R A L : Type*) [CommRing R] [CommRing A] [Algebra R A]
   zero_mem' x := lie_zero x
   algebraMap_mem' r x := by
     rw [Algebra.algebraMap_eq_smul_one, lie_smul, LieRinehartRing.lie_one_right, smul_zero]
+
 /-- Underlying set of `LieRinehartAlgebra.constantsSubalgebra`. -/
 theorem constantsSubalgebra_def (R A L : Type*) [CommRing R] [CommRing A] [Algebra R A]
     [LieRing L] [LieAlgebra R L] [Module A L] [LieRingModule L A]
     [LieRinehartRing A L] [LieRinehartAlgebra R A L] :
     (constantsSubalgebra R A L : Set A) = {a : A | ∀ x : L, ⁅x, a⁆ = 0} := (rfl)
+
 @[simp, grind =] theorem mem_constantsSubalgebra_iff {R A L : Type*} [CommRing R] [CommRing A]
     [Algebra R A] [LieRing L] [LieAlgebra R L] [Module A L] [LieRingModule L A]
     [LieRinehartRing A L] [LieRinehartAlgebra R A L] {a : A} :
@@ -631,16 +688,20 @@ variable (R A L M : Type*) [CommRing R] [CommRing A] [Algebra R A]
 /-- Rinehart–de Rham differential `d_{\mathrm{LR}, n}` on `L [⋀^Fin n]→ₗ[A] M`. -/
 def deRhamDeriv (n : ℕ) : (L [⋀^Fin n]→ₗ[A] M) →ₗ[R] L [⋀^Fin (n + 1)]→ₗ[A] M :=
   (Connection.ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).extDeriv n
+
 /-- `deRhamDeriv` is `Connection.extDeriv` of `Connection.ofLieRinehartModule`. -/
 theorem deRhamDeriv_def (n : ℕ) :
     deRhamDeriv R A L M n =
       (Connection.ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).extDeriv n := (rfl)
+
 @[simp, grind =] theorem deRhamDeriv_zero_apply (ω : L [⋀^Fin 0]→ₗ[A] M) (v : Fin 1 → L) :
     deRhamDeriv R A L M 0 ω v = ⁅v 0, ω ![]⁆ := by
   rw [deRhamDeriv_def, Connection.extDeriv_zero_apply, Connection.ofLieRinehartModule_apply]
+
 @[simp, grind =] theorem deRhamDeriv_one_apply (α : L [⋀^Fin 1]→ₗ[A] M) (x y : L) :
     deRhamDeriv R A L M 1 α ![x, y] = ⁅x, α ![y]⁆ - ⁅y, α ![x]⁆ - α ![⁅x, y⁆] :=
   (Connection.ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).extDeriv_one_apply α x y
+
 /-- Chevalley–Eilenberg–Rinehart alternating-sum formula for `deRhamDeriv R A L M (n + 1)`. -/
 theorem deRhamDeriv_succ_apply (n : ℕ) (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (v : Fin (n + 2) → L) :
     deRhamDeriv R A L M (n + 1) ω v =
@@ -648,14 +709,17 @@ theorem deRhamDeriv_succ_apply (n : ℕ) (ω : L [⋀^Fin (n + 1)]→ₗ[A] M) (
         ∑ i : Fin (n + 1), ∑ j ≥ i, (-1 : ℤ) ^ (i + j + 1 : ℕ) •
           ω (Matrix.vecCons ⁅v i.castSucc, v j.succ⁆ (j.removeNth (i.castSucc.removeNth v))) :=
   (Connection.ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).extDeriv_succ_apply n ω v
+
 /-- The Rinehart–de Rham differential squares to zero in every degree. -/
 @[simp, grind =] theorem deRhamDeriv_deRhamDeriv (n : ℕ) (ω : L [⋀^Fin n]→ₗ[A] M) :
     deRhamDeriv R A L M (n + 1) (deRhamDeriv R A L M n ω) = 0 :=
   (Connection.isFlat_ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).extDeriv_extDeriv n ω
+
 /-- Linear-map composition form of `deRhamDeriv_deRhamDeriv`. -/
 theorem deRhamDeriv_comp_deRhamDeriv (n : ℕ) :
     (deRhamDeriv R A L M (n + 1)).comp (deRhamDeriv R A L M n) = 0 :=
   LinearMap.ext (deRhamDeriv_deRhamDeriv R A L M n)
+
 /-- `R`-linear equivalence `ker (deRhamDeriv R A L M 0) ≃ₗ[R] invariantsSubmodule R L M`. -/
 def kerDeRhamDerivZeroEquiv :
     LinearMap.ker (deRhamDeriv R A L M 0) ≃ₗ[R] invariantsSubmodule R L M where
@@ -668,30 +732,39 @@ def kerDeRhamDerivZeroEquiv :
     ext v; rw [deRhamDeriv_zero_apply, _root_.zero_apply]; exact m.2 (v 0)⟩
   left_inv ω := Subtype.ext <| AlternatingMap.ext fun u ↦ congrArg ω.1 (Subsingleton.elim ![] u)
   right_inv _ := rfl
+
 @[simp, grind =] theorem kerDeRhamDerivZeroEquiv_apply
     (ω : LinearMap.ker (deRhamDeriv R A L M 0)) :
     (kerDeRhamDerivZeroEquiv R A L M ω : M) = ω.1 ![] := (rfl)
+
 @[simp, grind =] theorem kerDeRhamDerivZeroEquiv_symm_apply
     (m : invariantsSubmodule R L M) (u : Fin 0 → L) :
     ((kerDeRhamDerivZeroEquiv R A L M).symm m : L [⋀^Fin 0]→ₗ[A] M) u = m.1 := (rfl)
+
 /-- The `ℕ`-indexed Rinehart–de Rham cochain complex of `(R, A, L)` with coefficients in `M`. -/
 @[expose] noncomputable def cochainComplex : CochainComplex (ModuleCat R) ℕ :=
   CochainComplex.of (fun n ↦ ModuleCat.of R (L [⋀^Fin n]→ₗ[A] M))
     (fun n ↦ ModuleCat.ofHom (deRhamDeriv R A L M n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, deRhamDeriv_comp_deRhamDeriv, ModuleCat.ofHom_zero]
+
 @[simp, grind =] theorem cochainComplex_X (n : ℕ) :
     (cochainComplex R A L M).X n = ModuleCat.of R (L [⋀^Fin n]→ₗ[A] M) := (rfl)
+
 @[simp, grind =] theorem cochainComplex_d_succ (n : ℕ) :
     (cochainComplex R A L M).d n (n + 1) = ModuleCat.ofHom (deRhamDeriv R A L M n) := by
   simp [cochainComplex]
+
 /-- Lie–Rinehart cohomology `H^n_{\mathrm{LR}}(A, L; M) := (cochainComplex R A L M).homology n`. -/
 @[expose] noncomputable def cohomology (n : ℕ) : ModuleCat R := (cochainComplex R A L M).homology n
+
 /-- Definitional identification of `cohomology` as `(cochainComplex R A L M).homology`. -/
 theorem cohomology_def (n : ℕ) : cohomology R A L M n = (cochainComplex R A L M).homology n := (rfl)
+
 private theorem restrictScalars_lieDeriv_ofLieRinehartModule (n : ℕ) (x : L)
     (ω : L [⋀^Fin n]→ₗ[A] M) :
     ((Connection.ofLieRinehartModule (R := R) (A := A) (L := L) (M := M)).lieDeriv n x
         ω).restrictScalars R = ⁅x, ω.restrictScalars R⁆ := by ext v; simp
+
 /-- `AlternatingMap.restrictScalars R` intertwines `deRhamDeriv` with
 `TauCeti.LieModule.Cohomology.d`. -/
 theorem restrictScalars_deRhamDeriv (n : ℕ) (ω : L [⋀^Fin n]→ₗ[A] M) :
@@ -710,6 +783,7 @@ theorem restrictScalars_deRhamDeriv (n : ℕ) (ω : L [⋀^Fin n]→ₗ[A] M) :
       TauCeti.LieModule.Cohomology.curryLeft_d_succ,
       restrictScalars_lieDeriv_ofLieRinehartModule, AlternatingMap.curryLeft_restrictScalars,
       ← deRhamDeriv_def, ih]
+
 /-- Degreewise-injective cochain map `cochainComplex R A L M ⟶
 TauCeti.LieModule.Cohomology.cochainComplex R L M`. -/
 noncomputable def toChevalleyEilenberg :
@@ -723,21 +797,26 @@ noncomputable def toChevalleyEilenberg :
       (DFunLike.congr_fun hd₂ (ω.restrictScalars R)).trans <|
         (restrictScalars_deRhamDeriv R A L M n ω).symm.trans <|
           congrArg (AlternatingMap.restrictScalars R) (DFunLike.congr_fun hd₁ ω).symm
+
 @[simp, grind =] theorem toChevalleyEilenberg_f (n : ℕ) :
     (toChevalleyEilenberg R A L M).f n =
       ModuleCat.ofHom (AlternatingMap.restrictScalarsLinearMap R) := (rfl)
+
 /-- Each degree-`n` component of `toChevalleyEilenberg` is injective. -/
 theorem toChevalleyEilenberg_f_injective (n : ℕ) :
     Function.Injective ⇑((toChevalleyEilenberg R A L M).f n).hom :=
   AlternatingMap.restrictScalarsLinearMap_injective R
+
 /-- Each degree-`n` component of `toChevalleyEilenberg` is a monomorphism in `ModuleCat R`. -/
 instance instMonoToChevalleyEilenbergF (n : ℕ) :
     CategoryTheory.Mono ((toChevalleyEilenberg R A L M).f n) :=
   (ModuleCat.mono_iff_injective _).mpr (toChevalleyEilenberg_f_injective R A L M n)
+
 /-- Cohomology comparison map `H^n_{\mathrm{LR}}(A, L; M) ⟶ H^n_{\mathrm{Lie}}(L; M)`. -/
 noncomputable def cohomologyToLieCohomology (n : ℕ) :
     cohomology R A L M n ⟶ TauCeti.LieModule.Cohomology.cohomology R L M n :=
   HomologicalComplex.homologyMap (toChevalleyEilenberg R A L M) n
+
 /-- `cohomologyToLieCohomology` is `HomologicalComplex.homologyMap` of `toChevalleyEilenberg`. -/
 theorem cohomologyToLieCohomology_def (n : ℕ) :
     cohomologyToLieCohomology R A L M n =
@@ -760,16 +839,21 @@ def pullback {n : ℕ} (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) :
   toFun ω := ω.compLinearMap f.toBaseLinearMap
   map_add' _ _ := AlternatingMap.add_compLinearMap _ _ _
   map_smul' _ _ := rfl
+
 /-- `pullback f ω` is precomposition of `ω` with `f.toBaseLinearMap`. -/
 theorem pullback_def {n : ℕ} (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) (ω : L₂ [⋀^Fin n]→ₗ[A] M) :
     pullback f ω = ω.compLinearMap f.toBaseLinearMap := (rfl)
+
 @[simp, grind =] theorem pullback_apply {n : ℕ} (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂)
     (ω : L₂ [⋀^Fin n]→ₗ[A] M) (v : Fin n → L₁) : pullback f ω v = ω (f ∘ v) := (rfl)
+
 @[simp, grind =] theorem pullback_id {n : ℕ} (ω : L₁ [⋀^Fin n]→ₗ[A] M) :
     pullback (Hom.id : L₁ →ₗ⁅AlgHom.id R A⁆ L₁) ω = ω := by ext v; rfl
+
 @[simp, grind =] theorem pullback_comp {n : ℕ} (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂)
     (g : L₂ →ₗ⁅AlgHom.id R A⁆ L₃) (ω : L₃ [⋀^Fin n]→ₗ[A] M) :
     pullback (f.comp g) ω = pullback f (pullback g ω) := by ext v; rfl
+
 /-- Pullback along `f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂` commutes with `deRhamDeriv`. -/
 theorem deRhamDeriv_pullback [LieRinehartRing A L₁] [LieRinehartAlgebra R A L₁]
     [LieRinehartRing A L₂] [LieRinehartAlgebra R A L₂]
@@ -807,6 +891,7 @@ private def equivPullbackMap {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆
       _root_.map_mul, σ.symm_apply_apply, RingHom.id_apply]
   map_eq_zero_of_eq' v _ _ hv hij := by
     rw [ω.map_eq_zero_of_eq (e ∘ v) (congrArg e hv) hij, _root_.map_zero]
+
 /-- Contravariant `R`-linear equivalence pulling back scalar `n`-forms along `e : L₁ ≃ₗ⁅σ⁆ L₂`. -/
 def Equiv.pullbackEquiv {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (n : ℕ) :
     (L₂ [⋀^Fin n]→ₗ[A₂] A₂) ≃ₗ[R] L₁ [⋀^Fin n]→ₗ[A₁] A₁ where
@@ -822,17 +907,22 @@ def Equiv.pullbackEquiv {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂
     ext v; change σ.symm (σ (η (e.symm ∘ e ∘ v))) = η v
     have hcomp : e.symm ∘ e ∘ v = v := by ext i; exact e.symm_apply_apply (v i)
     rw [σ.symm_apply_apply, hcomp]
+
 @[simp, grind =] theorem Equiv.pullbackEquiv_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂) (n : ℕ)
     (ω : L₂ [⋀^Fin n]→ₗ[A₂] A₂) (v : Fin n → L₁) : e.pullbackEquiv n ω v = σ.symm (ω (e ∘ v)) :=
   (rfl)
+
 @[simp, grind =] theorem Equiv.pullbackEquiv_symm_apply {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂)
     (n : ℕ) (η : L₁ [⋀^Fin n]→ₗ[A₁] A₁) (w : Fin n → L₂) :
     (e.pullbackEquiv n).symm η w = σ (η (e.symm ∘ w)) := (rfl)
+
 @[simp, grind =] theorem Equiv.pullbackEquiv_refl (n : ℕ) (ω : L₁ [⋀^Fin n]→ₗ[A₁] A₁) :
     (Equiv.refl : L₁ ≃ₗ⁅(AlgEquiv.refl : A₁ ≃ₐ[R] A₁)⁆ L₁).pullbackEquiv n ω = ω := by ext v; rfl
+
 @[simp, grind =] theorem Equiv.pullbackEquiv_trans {σ₁₂ : A₁ ≃ₐ[R] A₂} {σ₂₃ : A₂ ≃ₐ[R] A₃}
     (e₁ : L₁ ≃ₗ⁅σ₁₂⁆ L₂) (e₂ : L₂ ≃ₗ⁅σ₂₃⁆ L₃) (n : ℕ) (ω : L₃ [⋀^Fin n]→ₗ[A₃] A₃) :
     (e₁.trans e₂).pullbackEquiv n ω = e₁.pullbackEquiv n (e₂.pullbackEquiv n ω) := by ext v; rfl
+
 /-- Pullback along `e : L₁ ≃ₗ⁅σ⁆ L₂` commutes with `deRhamDeriv`. -/
 theorem Equiv.deRhamDeriv_pullbackEquiv [LieRinehartRing A₁ L₁] [LieRinehartAlgebra R A₁ L₁]
     [LieRinehartRing A₂ L₂] [LieRinehartAlgebra R A₂ L₂] {σ : A₁ ≃ₐ[R] A₂} (e : L₁ ≃ₗ⁅σ⁆ L₂)
@@ -878,19 +968,23 @@ private def deRhamZeroDerivation : Derivation R A (L [⋀^Fin 1]→ₗ[A] A) whe
     rw [deRhamDeriv_zero_apply, deRhamDeriv_zero_apply, deRhamDeriv_zero_apply]
     change ⁅v 0, a * b⁆ = a * ⁅v 0, b⁆ + b * ⁅v 0, a⁆
     rw [LieRinehartRing.leibniz_mul_right, smul_eq_mul, mul_comm ⁅v 0, a⁆ b, add_comm]
+
 /-- Universal `A`-linear Kähler comparison map `Ω[A⁄R] →ₗ[A] (L [⋀^Fin 1]→ₗ[A] A)` sending `D a`
 to `v ↦ ⁅v 0, a⁆`. -/
 noncomputable def kaehlerToOneForm : Ω[A⁄R] →ₗ[A] L [⋀^Fin 1]→ₗ[A] A :=
   (deRhamZeroDerivation R A L).liftKaehlerDifferential
+
 /-- Action of `kaehlerToOneForm` on universal Kähler differentials `KaehlerDifferential.D R A a`. -/
 theorem kaehlerToOneForm_def (a : A) :
     kaehlerToOneForm R A L (KaehlerDifferential.D R A a) =
       deRhamDeriv R A L A 0
         (AlternatingMap.constLinearEquivOfIsEmpty (ι := Fin 0) (R' := A) (M'' := L)
           (N'' := A) a) := (deRhamZeroDerivation R A L).liftKaehlerDifferential_comp_D a
+
 @[simp, grind =] theorem kaehlerToOneForm_D_apply (a : A) (v : Fin 1 → L) :
     kaehlerToOneForm R A L (KaehlerDifferential.D R A a) v = ⁅v 0, a⁆ := by
   rw [kaehlerToOneForm_def, deRhamDeriv_zero_apply]; rfl
+
 /-- Evaluating `kaehlerToOneForm R A L (KaehlerDifferential.D R A a)` on `![x]` yields `⁅x, a⁆`. -/
 theorem kaehlerToOneForm_D_singleton (a : A) (x : L) :
     kaehlerToOneForm R A L (KaehlerDifferential.D R A a) ![x] = ⁅x, a⁆ :=
@@ -915,6 +1009,7 @@ theorem exists_extDeriv_extDeriv_ne_zero_twistedMvPolyConnection (R : Type*) [Co
   change (twistedMvPolyConnection R).curvatureEnd
       (MvPolynomial.pderiv (0 : Fin 2)) (MvPolynomial.pderiv (1 : Fin 2)) 1 = 0 at hval
   rw [twistedMvPolyConnection_curvatureEnd_pderiv R] at hval; exact one_ne_zero hval
+
 /-- Over a nontrivial commutative ring `R`, the Kähler differential `dX` on `Polynomial R` maps via
 `kaehlerToOneForm` to a nonzero closed `1`-form in `deRhamDeriv`. -/
 theorem exists_closed_oneForm_ne_zero_polynomial (R : Type*) [CommRing R] [Nontrivial R] :

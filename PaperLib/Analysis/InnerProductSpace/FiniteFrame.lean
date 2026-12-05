@@ -143,14 +143,18 @@ theorem hasBounds_iff {A B : ℝ} {Φ : ι → E} :
 
 /-- Strict positivity of the lower frame bound. -/
 theorem HasBounds.pos_lower {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) : 0 < A := h.1
+
 /-- Ordering `A ≤ B` between the lower and upper frame bounds. -/
 theorem HasBounds.lower_le_upper {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) : A ≤ B := h.2.1
+
 /-- Strict positivity of the upper frame bound. -/
 theorem HasBounds.pos_upper {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) : 0 < B :=
   h.1.trans_le h.2.1
+
 /-- Lower frame inequality `A * ‖x‖ ^ 2 ≤ ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2`. -/
 theorem HasBounds.lower_bound {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) (x : E) :
     A * ‖x‖ ^ 2 ≤ ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 := (h.2.2 x).1
+
 /-- Upper frame inequality `∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 ≤ B * ‖x‖ ^ 2`. -/
 theorem HasBounds.upper_bound {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) (x : E) :
     ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 ≤ B * ‖x‖ ^ 2 := (h.2.2 x).2
@@ -165,11 +169,14 @@ theorem HasBounds.mono {A B A' B' : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B
 variable (𝕜) in
 /-- A finite family `Φ : ι → E` is a frame over `𝕜` if it admits some frame bounds `(A, B)`. -/
 def IsFrame (Φ : ι → E) : Prop := ∃ A B, HasBounds 𝕜 A B Φ
+
 variable (𝕜) in
 /-- Definitional equation for `FiniteFrame.IsFrame`. -/
 theorem isFrame_def (Φ : ι → E) : IsFrame 𝕜 Φ = (∃ A B, HasBounds 𝕜 A B Φ) := rfl
+
 @[simp, grind =]
 theorem isFrame_iff {Φ : ι → E} : IsFrame 𝕜 Φ ↔ ∃ A B, HasBounds 𝕜 A B Φ := Iff.rfl
+
 /-- Every family with frame bounds `(A, B)` is a finite frame. -/
 theorem HasBounds.isFrame {A B : ℝ} {Φ : ι → E} (h : HasBounds 𝕜 A B Φ) : IsFrame 𝕜 Φ := ⟨A, B, h⟩
 
@@ -178,24 +185,31 @@ variable (𝕜) in
 `∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2` for every `x : E`. -/
 def IsTight (A : ℝ) (Φ : ι → E) : Prop :=
   0 < A ∧ ∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2
+
 variable (𝕜) in
 /-- Definitional equation for `FiniteFrame.IsTight`. -/
 theorem isTight_def (A : ℝ) (Φ : ι → E) :
     IsTight 𝕜 A Φ = (0 < A ∧ ∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2) := rfl
+
 @[simp, grind =]
 theorem isTight_iff {A : ℝ} {Φ : ι → E} :
     IsTight 𝕜 A Φ ↔ 0 < A ∧ ∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2 := Iff.rfl
+
 /-- Strict positivity of the frame constant of a tight frame. -/
 theorem IsTight.pos {A : ℝ} {Φ : ι → E} (h : IsTight 𝕜 A Φ) : 0 < A := h.1
+
 /-- Quadratic identity `∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2` for an `A`-tight frame. -/
 theorem IsTight.sum_norm_inner_sq {A : ℝ} {Φ : ι → E} (h : IsTight 𝕜 A Φ) (x : E) :
     ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = A * ‖x‖ ^ 2 := h.2 x
+
 /-- An `A`-tight frame has equal frame bounds `(A, A)`. -/
 theorem IsTight.hasBounds {A : ℝ} {Φ : ι → E} (h : IsTight 𝕜 A Φ) : HasBounds 𝕜 A A Φ :=
   ⟨h.1, le_rfl, fun x ↦ ⟨(h.2 x).ge, (h.2 x).le⟩⟩
+
 /-- Being an `A`-tight frame is equivalent to having frame bounds `(A, A)`. -/
 theorem isTight_iff_hasBounds_self {A : ℝ} {Φ : ι → E} : IsTight 𝕜 A Φ ↔ HasBounds 𝕜 A A Φ :=
   ⟨IsTight.hasBounds, fun h ↦ ⟨h.1, fun x ↦ le_antisymm (h.upper_bound x) (h.lower_bound x)⟩⟩
+
 /-- Every `A`-tight frame is a finite frame. -/
 theorem IsTight.isFrame {A : ℝ} {Φ : ι → E} (h : IsTight 𝕜 A Φ) : IsFrame 𝕜 Φ := h.hasBounds.isFrame
 
@@ -203,22 +217,28 @@ variable (𝕜) in
 /-- A finite family `Φ : ι → E` is a Parseval frame over `𝕜` if
 `∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = ‖x‖ ^ 2` for every `x : E`. -/
 def IsParseval (Φ : ι → E) : Prop := ∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = ‖x‖ ^ 2
+
 variable (𝕜) in
 /-- Definitional equation for `FiniteFrame.IsParseval`. -/
 theorem isParseval_def (Φ : ι → E) :
     IsParseval 𝕜 Φ = (∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = ‖x‖ ^ 2) := rfl
+
 @[simp, grind =]
 theorem isParseval_iff {Φ : ι → E} :
     IsParseval 𝕜 Φ ↔ ∀ x : E, ∑ i, ‖⟪Φ i, x⟫_𝕜‖ ^ 2 = ‖x‖ ^ 2 := Iff.rfl
+
 /-- A finite family is a Parseval frame if and only if it is a `1`-tight frame. -/
 theorem isParseval_iff_isTight_one {Φ : ι → E} : IsParseval 𝕜 Φ ↔ IsTight 𝕜 1 Φ := by
   simp [isParseval_iff, isTight_iff]
+
 /-- Every Parseval frame is `1`-tight. -/
 theorem IsParseval.isTight {Φ : ι → E} (h : IsParseval 𝕜 Φ) : IsTight 𝕜 1 Φ :=
   isParseval_iff_isTight_one.mp h
+
 /-- Every Parseval frame has frame bounds `(1, 1)`. -/
 theorem IsParseval.hasBounds {Φ : ι → E} (h : IsParseval 𝕜 Φ) : HasBounds 𝕜 1 1 Φ :=
   h.isTight.hasBounds
+
 /-- Every Parseval frame is a finite frame. -/
 theorem IsParseval.isFrame {Φ : ι → E} (h : IsParseval 𝕜 Φ) : IsFrame 𝕜 Φ := h.hasBounds.isFrame
 

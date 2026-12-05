@@ -48,27 +48,35 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [PartialOrder E]
 /-- Positive linear functionals `φ : E →ₚ[ℝ] ℝ` normalized by `φ u = 1` with `∀ x, φ x ≤ ε x`. -/
 def dominatingExpectations (u : E) (ε : E → ℝ) : Set (E →ₚ[ℝ] ℝ) :=
   {φ : E →ₚ[ℝ] ℝ | φ u = 1 ∧ ∀ x : E, φ x ≤ ε x}
+
 /-- Definitional unfolding of `dominatingExpectations u ε`. -/
 theorem dominatingExpectations_def (u : E) (ε : E → ℝ) :
     dominatingExpectations u ε = {φ : E →ₚ[ℝ] ℝ | φ u = 1 ∧ ∀ x : E, φ x ≤ ε x} := by rfl
+
 /-- Membership criterion for `dominatingExpectations u ε`. -/
 @[simp, grind =] theorem mem_dominatingExpectations_iff {u : E} {ε : E → ℝ} {φ : E →ₚ[ℝ] ℝ} :
     φ ∈ dominatingExpectations u ε ↔ φ u = 1 ∧ ∀ x : E, φ x ≤ ε x := by rfl
+
 /-- **Upper linear envelope** `sup_{φ ∈ 𝓜} φ(x)` of `𝓜 : Set (E →ₚ[ℝ] ℝ)`. -/
 noncomputable def upperLinearEnvelope (𝓜 : Set (E →ₚ[ℝ] ℝ)) (x : E) : ℝ :=
   sSup ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜)
+
 /-- Function-level unfolding of `upperLinearEnvelope 𝓜`. -/
 theorem upperLinearEnvelope_def (𝓜 : Set (E →ₚ[ℝ] ℝ)) :
     upperLinearEnvelope 𝓜 = fun x ↦ sSup ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜) := by rfl
+
 /-- Pointwise evaluation of `upperLinearEnvelope 𝓜` at `x : E`. -/
 @[simp, grind =] theorem upperLinearEnvelope_apply (𝓜 : Set (E →ₚ[ℝ] ℝ)) (x : E) :
     upperLinearEnvelope 𝓜 x = sSup ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜) := by rfl
+
 /-- **Lower linear envelope** `inf_{φ ∈ 𝓜} φ(x)` of `𝓜 : Set (E →ₚ[ℝ] ℝ)`. -/
 noncomputable def lowerLinearEnvelope (𝓜 : Set (E →ₚ[ℝ] ℝ)) (x : E) : ℝ :=
   sInf ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜)
+
 /-- Function-level unfolding of `lowerLinearEnvelope 𝓜`. -/
 theorem lowerLinearEnvelope_def (𝓜 : Set (E →ₚ[ℝ] ℝ)) :
     lowerLinearEnvelope 𝓜 = fun x ↦ sInf ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜) := by rfl
+
 /-- Pointwise evaluation of `lowerLinearEnvelope 𝓜` at `x : E`. -/
 @[simp, grind =] theorem lowerLinearEnvelope_apply (𝓜 : Set (E →ₚ[ℝ] ℝ)) (x : E) :
     lowerLinearEnvelope 𝓜 x = sInf ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜) := by rfl
@@ -84,6 +92,7 @@ theorem lowerExpectation_le_of_le {E : Type*} [AddCommGroup E] [Module ℝ E] {�
     {ℓ : E →ₗ[ℝ] ℝ} (hℓ : ∀ x : E, ℓ x ≤ ε x) (x : E) : lowerExpectation ε x ≤ ℓ x := by
   have hneg : ℓ (-x) ≤ ε (-x) := hℓ (-x)
   rw [map_neg] at hneg; rw [lowerExpectation_apply]; linarith
+
 /-- Any `ℓ : E →ₗ[ℝ] ℝ` dominated by a sublinear expectation `ε` satisfies `ℓ u = 1`. -/
 theorem IsSublinearExpectation.apply_unit_of_le {E : Type*} [AddCommGroup E] [Module ℝ E]
     [Preorder E] {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) {ℓ : E →ₗ[ℝ] ℝ}
@@ -91,11 +100,13 @@ theorem IsSublinearExpectation.apply_unit_of_le {E : Type*} [AddCommGroup E] [Mo
   apply le_antisymm ((hℓ u).trans_eq hε.map_unit)
   have hneg : ℓ (-u) ≤ ε (-u) := hℓ (-u)
   rw [map_neg, hε.map_neg_unit] at hneg; linarith
+
 /-- For any `x : E`, `{φ x | φ ∈ dominatingExpectations u ε}` is bounded above by `ε x`. -/
 theorem bddAbove_image_dominatingExpectations {E : Type*} [AddCommGroup E] [Module ℝ E]
     [PartialOrder E] (u : E) (ε : E → ℝ) (x : E) :
     BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' dominatingExpectations u ε) :=
   ⟨ε x, by rintro _ ⟨φ, hφ, rfl⟩; exact hφ.2 x⟩
+
 /-- Evaluation set `{φ x | φ ∈ dominatingExpectations u ε}` is bounded below at every `x : E`. -/
 theorem bddBelow_image_dominatingExpectations {E : Type*} [AddCommGroup E] [Module ℝ E]
     [PartialOrder E] (u : E) (ε : E → ℝ) (x : E) :
@@ -120,15 +131,18 @@ def convexCombPositiveLinearMap (φ₁ φ₂ : E →ₚ[ℝ] ℝ) (t : ℝ) (ht 
 /-- Underlying function unfolding of `convexCombPositiveLinearMap φ₁ φ₂ t ht`. -/
 theorem convexCombPositiveLinearMap_def (φ₁ φ₂ : E →ₚ[ℝ] ℝ) (t : ℝ) (ht : t ∈ Set.Icc 0 1) :
     (convexCombPositiveLinearMap φ₁ φ₂ t ht : E → ℝ) = fun x ↦ (1 - t) * φ₁ x + t * φ₂ x := by rfl
+
 /-- Pointwise evaluation of `convexCombPositiveLinearMap φ₁ φ₂ t ht`. -/
 @[simp, grind =] theorem convexCombPositiveLinearMap_apply (φ₁ φ₂ : E →ₚ[ℝ] ℝ) (t : ℝ)
     (ht : t ∈ Set.Icc 0 1) (x : E) :
     convexCombPositiveLinearMap φ₁ φ₂ t ht x = (1 - t) * φ₁ x + t * φ₂ x := by rfl
+
 /-- Underlying `LinearMap` of `convexCombPositiveLinearMap φ₁ φ₂ t ht`. -/
 @[simp] theorem convexCombPositiveLinearMap_toLinearMap (φ₁ φ₂ : E →ₚ[ℝ] ℝ) (t : ℝ)
     (ht : t ∈ Set.Icc 0 1) :
     (convexCombPositiveLinearMap φ₁ φ₂ t ht).toLinearMap =
       (1 - t) • φ₁.toLinearMap + t • φ₂.toLinearMap := by rfl
+
 /-- `dominatingExpectations u ε` is closed under `convexCombPositiveLinearMap`. -/
 theorem convexCombPositiveLinearMap_mem_dominatingExpectations {u : E} {ε : E → ℝ}
     {φ₁ φ₂ : E →ₚ[ℝ] ℝ} (hφ₁ : φ₁ ∈ dominatingExpectations u ε)
@@ -139,6 +153,7 @@ theorem convexCombPositiveLinearMap_mem_dominatingExpectations {u : E} {ε : E �
   rw [convexCombPositiveLinearMap_apply]
   linarith [mul_le_mul_of_nonneg_left (hφ₁.2 x) (sub_nonneg.mpr ht.2),
     mul_le_mul_of_nonneg_left (hφ₂.2 x) ht.1]
+
 /-- **Convexity of the algebraic credal dual**: the image of `dominatingExpectations u ε` in the
 algebraic dual `E →ₗ[ℝ] ℝ` is convex over `ℝ`. -/
 theorem convex_image_toLinearMap_dominatingExpectations (u : E) (ε : E → ℝ) :
@@ -164,10 +179,12 @@ theorem IsSublinearExpectation.apply_nonneg_of_le {u : E} {ε : E → ℝ}
   have hneg : ℓ (-x) ≤ ε (-x) := hℓ (-x)
   have hle : ε (-x) ≤ 0 := (hε.monotone (neg_nonpos.mpr hx)).trans_eq hε.map_zero
   rw [map_neg] at hneg; linarith
+
 /-- Any `ℓ : E →ₗ[ℝ] ℝ` dominated by a sublinear expectation `ε` is monotone. -/
 theorem IsSublinearExpectation.monotone_of_le {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) {ℓ : E →ₗ[ℝ] ℝ} (hℓ : ∀ x : E, ℓ x ≤ ε x) : Monotone ℓ :=
   OrderHomClass.mono (PositiveLinearMap.mk₀ ℓ fun _ hx ↦ hε.apply_nonneg_of_le hℓ hx)
+
 /-- Bundle a linear functional `ℓ : E →ₗ[ℝ] ℝ` dominated by `ε` as a `PositiveLinearMap`. -/
 def IsSublinearExpectation.toDominatingExpectation {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (ℓ : E →ₗ[ℝ] ℝ) (hℓ : ∀ x : E, ℓ x ≤ ε x) : E →ₚ[ℝ] ℝ :=
@@ -177,16 +194,19 @@ def IsSublinearExpectation.toDominatingExpectation {u : E} {ε : E → ℝ}
 theorem IsSublinearExpectation.toDominatingExpectation_def {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (ℓ : E →ₗ[ℝ] ℝ) (hℓ : ∀ x : E, ℓ x ≤ ε x) :
     (hε.toDominatingExpectation ℓ hℓ : E → ℝ) = ℓ := by rfl
+
 /-- Pointwise evaluation of `hε.toDominatingExpectation ℓ hℓ`. -/
 @[simp, grind =] theorem IsSublinearExpectation.toDominatingExpectation_apply {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (ℓ : E →ₗ[ℝ] ℝ) (hℓ : ∀ x : E, ℓ x ≤ ε x) (x : E) :
     hε.toDominatingExpectation ℓ hℓ x = ℓ x := by rfl
+
 /-- `hε.toDominatingExpectation ℓ hℓ` belongs to `dominatingExpectations u ε`. -/
 theorem IsSublinearExpectation.toDominatingExpectation_mem {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (ℓ : E →ₗ[ℝ] ℝ) (hℓ : ∀ x : E, ℓ x ≤ ε x) :
     hε.toDominatingExpectation ℓ hℓ ∈ dominatingExpectations u ε :=
   ⟨by rw [toDominatingExpectation_apply]; exact hε.apply_unit_of_le hℓ,
    fun x ↦ by rw [toDominatingExpectation_apply]; exact hℓ x⟩
+
 /-- **Peng's Hahn–Banach attainment**: `∃ φ ∈ dominatingExpectations u ε, φ x₀ = ε x₀`. -/
 theorem IsSublinearExpectation.exists_mem_dominatingExpectations_apply_eq {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (x₀ : E) :
@@ -209,32 +229,38 @@ theorem IsSublinearExpectation.exists_mem_dominatingExpectations_apply_eq {u : E
   refine ⟨hε.toDominatingExpectation ℓ hℓ_le, hε.toDominatingExpectation_mem ℓ hℓ_le, ?_⟩
   rw [toDominatingExpectation_apply, hℓ_ext ⟨x₀, hx₀_mem⟩]
   exact LinearPMap.mkSpanSingleton'_apply_self x₀ (ε x₀) hspan hx₀_mem
+
 /-- Every sublinear expectation admits at least one dominating normalized positive linear map. -/
 theorem IsSublinearExpectation.nonempty_dominatingExpectations {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) : (dominatingExpectations u ε).Nonempty :=
   let ⟨φ, hφ, _⟩ := hε.exists_mem_dominatingExpectations_apply_eq 0; ⟨φ, hφ⟩
+
 /-- `ε x` is the greatest element of `{φ x | φ ∈ dominatingExpectations u ε}`. -/
 theorem IsSublinearExpectation.isGreatest_image_dominatingExpectations {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (x : E) :
     IsGreatest ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' dominatingExpectations u ε) (ε x) := by
   obtain ⟨φ, hφ, hφx⟩ := hε.exists_mem_dominatingExpectations_apply_eq x
   exact ⟨⟨φ, hφ, hφx⟩, by rintro _ ⟨ψ, hψ, rfl⟩; exact hψ.2 x⟩
+
 /-- Pointwise upper-envelope identity `ε x = upperLinearEnvelope (dominatingExpectations u ε) x`. -/
 theorem IsSublinearExpectation.apply_eq_upperLinearEnvelope_dominatingExpectations
     {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) (x : E) :
     ε x = upperLinearEnvelope (dominatingExpectations u ε) x :=
   (hε.isGreatest_image_dominatingExpectations x).csSup_eq.symm
+
 /-- **Peng's upper linear envelope duality**: `ε` equals `upperLinearEnvelope` on its dual set. -/
 theorem IsSublinearExpectation.eq_upperLinearEnvelope_dominatingExpectations
     {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) :
     ε = upperLinearEnvelope (dominatingExpectations u ε) :=
   funext hε.apply_eq_upperLinearEnvelope_dominatingExpectations
+
 /-- Exact attainment of `lowerExpectation ε x₀` by some `φ ∈ dominatingExpectations u ε`. -/
 theorem IsSublinearExpectation.exists_mem_dominatingExpectations_apply_eq_lowerExpectation
     {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) (x₀ : E) :
     ∃ φ ∈ dominatingExpectations u ε, φ x₀ = lowerExpectation ε x₀ := by
   obtain ⟨φ, hφ, hφneg⟩ := hε.exists_mem_dominatingExpectations_apply_eq (-x₀)
   exact ⟨φ, hφ, by rw [lowerExpectation_apply, ← hφneg, map_neg, neg_neg]⟩
+
 /-- `lowerExpectation ε x` is the least element of `{φ x | φ ∈ dominatingExpectations u ε}`. -/
 theorem IsSublinearExpectation.isLeast_image_dominatingExpectations {u : E} {ε : E → ℝ}
     (hε : IsSublinearExpectation u ε) (x : E) :
@@ -243,11 +269,13 @@ theorem IsSublinearExpectation.isLeast_image_dominatingExpectations {u : E} {ε 
   exact ⟨⟨φ, hφ, hφx⟩, by
     rintro _ ⟨ψ, hψ, rfl⟩
     exact lowerExpectation_le_of_le (ℓ := ψ.toLinearMap) hψ.2 x⟩
+
 /-- **Conjugate lower linear envelope duality** for `lowerExpectation ε`. -/
 theorem IsSublinearExpectation.lowerExpectation_eq_lowerLinearEnvelope_dominatingExpectations
     {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) :
     lowerExpectation ε = lowerLinearEnvelope (dominatingExpectations u ε) :=
   funext fun x ↦ (hε.isLeast_image_dominatingExpectations x).csInf_eq.symm
+
 /-- **Dual characterization of mean-certainty**: `ε (-x) = -ε x ↔ ∀ φ ∈ ..., φ x = ε x`. -/
 theorem IsSublinearExpectation.map_neg_eq_neg_iff_forall_dominatingExpectations
     {u : E} {ε : E → ℝ} (hε : IsSublinearExpectation u ε) {x : E} :
@@ -274,22 +302,26 @@ theorem bddBelow_image_of_bddAbove_upperLinearEnvelope {𝓜 : Set (E →ₚ[ℝ
   rintro _ ⟨φ, hφ, rfl⟩
   have hneg : φ (-x) ≤ B := hB ⟨φ, hφ, rfl⟩
   rw [map_neg] at hneg; linarith
+
 /-- Under pointwise upper-boundedness, `lowerLinearEnvelope 𝓜 x ≤ φ x` for every `φ ∈ 𝓜`. -/
 theorem lowerLinearEnvelope_le_apply {𝓜 : Set (E →ₚ[ℝ] ℝ)}
     (hbdd : ∀ x : E, BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜))
     {φ : E →ₚ[ℝ] ℝ} (hφ : φ ∈ 𝓜) (x : E) : lowerLinearEnvelope 𝓜 x ≤ φ x :=
   csInf_le (bddBelow_image_of_bddAbove_upperLinearEnvelope hbdd x) ⟨φ, hφ, rfl⟩
+
 /-- Under pointwise upper-boundedness, `φ x ≤ upperLinearEnvelope 𝓜 x` for every `φ ∈ 𝓜`. -/
 theorem apply_le_upperLinearEnvelope {𝓜 : Set (E →ₚ[ℝ] ℝ)}
     (hbdd : ∀ x : E, BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜))
     {φ : E →ₚ[ℝ] ℝ} (hφ : φ ∈ 𝓜) (x : E) : φ x ≤ upperLinearEnvelope 𝓜 x :=
   le_csSup (hbdd x) ⟨φ, hφ, rfl⟩
+
 /-- Sandwich `lowerLinearEnvelope 𝓜 x ≤ upperLinearEnvelope 𝓜 x` under `Nonempty` and `BddAbove`. -/
 theorem lowerLinearEnvelope_le_upperLinearEnvelope {𝓜 : Set (E →ₚ[ℝ] ℝ)} (hne : 𝓜.Nonempty)
     (hbdd : ∀ x : E, BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜)) (x : E) :
     lowerLinearEnvelope 𝓜 x ≤ upperLinearEnvelope 𝓜 x :=
   let ⟨_, hφ⟩ := hne
   (lowerLinearEnvelope_le_apply hbdd hφ x).trans (apply_le_upperLinearEnvelope hbdd hφ x)
+
 /-- **Converse linear envelope theorem**: `upperLinearEnvelope 𝓜` is a sublinear expectation for
 nonempty normalized pointwise-bounded-above `𝓜`. -/
 theorem isSublinearExpectation_upperLinearEnvelope {u : E} {𝓜 : Set (E →ₚ[ℝ] ℝ)}
@@ -336,6 +368,7 @@ theorem isSublinearExpectation_upperLinearEnvelope {u : E} {𝓜 : Set (E →ₚ
             simpa [map_smul, smul_eq_mul] using apply_le_upperLinearEnvelope hbdd hφ (c • x)
           exact (le_inv_mul_iff₀ hc_pos).mpr hφcx
         exact (le_inv_mul_iff₀ hc_pos).mp hmul
+
 /-- Pointwise conjugacy `lowerExpectation (upperLinearEnvelope 𝓜) x = lowerLinearEnvelope 𝓜 x`. -/
 theorem lowerExpectation_upperLinearEnvelope_apply {𝓜 : Set (E →ₚ[ℝ] ℝ)}
     (hne : 𝓜.Nonempty) (hbdd : ∀ x : E, BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜)) (x : E) :
@@ -355,11 +388,13 @@ theorem lowerExpectation_upperLinearEnvelope_apply {𝓜 : Set (E →ₚ[ℝ] �
         csInf_le (bddBelow_image_of_bddAbove_upperLinearEnvelope hbdd x) ⟨φ, hφ, rfl⟩
       rw [map_neg]; linarith
     linarith
+
 /-- Function-level conjugacy `lowerExpectation (upperLinearEnvelope 𝓜) = lowerLinearEnvelope 𝓜`. -/
 theorem lowerExpectation_upperLinearEnvelope {𝓜 : Set (E →ₚ[ℝ] ℝ)}
     (hne : 𝓜.Nonempty) (hbdd : ∀ x : E, BddAbove ((fun φ : E →ₚ[ℝ] ℝ ↦ φ x) '' 𝓜)) :
     lowerExpectation (upperLinearEnvelope 𝓜) = lowerLinearEnvelope 𝓜 :=
   funext (lowerExpectation_upperLinearEnvelope_apply hne hbdd)
+
 /-- Inclusion `𝓜 ⊆ dominatingExpectations u (upperLinearEnvelope 𝓜)` for normalized `𝓜`. -/
 theorem subset_dominatingExpectations_upperLinearEnvelope {u : E} {𝓜 : Set (E →ₚ[ℝ] ℝ)}
     (hunit : ∀ φ ∈ 𝓜, φ u = 1)

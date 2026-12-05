@@ -954,7 +954,9 @@ theorem bivariateBilinearIndexSet_def :
   rfl
 
 private lemma zero_ne_e0 : (0 : Fin 2 → ℕ) ≠ ![1, 0] := fun h ↦ by simpa using congrFun h 0
+
 private lemma zero_ne_e1 : (0 : Fin 2 → ℕ) ≠ ![0, 1] := fun h ↦ by simpa using congrFun h 1
+
 private lemma zero_ne_e11 : (0 : Fin 2 → ℕ) ≠ ![1, 1] := fun h ↦ by simpa using congrFun h 0
 
 private lemma sum_bivariateBilinearIndexSet (g : (Fin 2 → ℕ) → ℝ) :

@@ -91,13 +91,17 @@ class IsAdmissible (d : ContractionDiagram) : Prop where
 
 instance (d : ContractionDiagram) : Decidable d.IsPartition :=
   inferInstanceAs (Decidable (Function.Bijective d.slots))
+
 instance (d : ContractionDiagram) : Decidable d.NoSelfContraction :=
   inferInstanceAs (Decidable (∀ e : Fin 3, (d.wire e).1.1 ≠ (d.wire e).2.1))
+
 instance (d : ContractionDiagram) (t₁ t₂ : Fin 3) : Decidable (d.Adj t₁ t₂) :=
   inferInstanceAs (Decidable (∃ e : Fin 3,
     ((d.wire e).1.1 = t₁ ∧ (d.wire e).2.1 = t₂) ∨ ((d.wire e).1.1 = t₂ ∧ (d.wire e).2.1 = t₁)))
+
 private lemma adj_symm {d : ContractionDiagram} {a b : Fin 3} (h : d.Adj a b) : d.Adj b a :=
   let ⟨e, he⟩ := h; ⟨e, he.symm⟩
+
 instance (d : ContractionDiagram) : Decidable d.IsConnected :=
   decidable_of_iff (∀ t₁ t₂ : Fin 3, t₁ = t₂ ∨ d.Adj t₁ t₂ ∨ ∃ m : Fin 3, d.Adj t₁ m ∧ d.Adj m t₂)
     ⟨fun h t₁ t₂ ↦ by
@@ -123,10 +127,13 @@ instance (d : ContractionDiagram) : Decidable d.IsConnected :=
               fin_cases a <;> fin_cases m <;> fin_cases x <;> fin_cases y <;> simp_all
             exact Or.inr (Or.inr ⟨m, ham, hyx ▸ hmc⟩)
       exact hsub (h t₁ t₂)⟩
+
 instance (p q : Fin 3 × Fin 3) : Decidable (slotLT p q) :=
   inferInstanceAs (Decidable (p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2)))
+
 instance (d : ContractionDiagram) : Decidable d.PreservesFreeOrder :=
   inferInstanceAs (Decidable (slotLT _ _ ∧ slotLT _ _))
+
 instance (d : ContractionDiagram) : Decidable d.IsAdmissible :=
   decidable_of_iff (d.IsPartition ∧ d.NoSelfContraction ∧ d.IsConnected ∧ d.PreservesFreeOrder)
     ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩, fun h ↦ ⟨h.1, h.2, h.3, h.4⟩⟩
@@ -234,10 +241,13 @@ def diagram₄ : ContractionDiagram where
 
 /-- `diagram₁` is a valid contraction diagram. -/
 theorem diagram₁_isAdmissible : diagram₁.IsAdmissible := by decide
+
 /-- `diagram₂` is a valid contraction diagram. -/
 theorem diagram₂_isAdmissible : diagram₂.IsAdmissible := by decide
+
 /-- `diagram₃` is a valid contraction diagram. -/
 theorem diagram₃_isAdmissible : diagram₃.IsAdmissible := by decide
+
 /-- `diagram₄` is a valid contraction diagram. -/
 theorem diagram₄_isAdmissible : diagram₄.IsAdmissible := by decide
 
@@ -328,14 +338,17 @@ private lemma diagram_eval_of_assign {V R : Type*} [Fintype V] [Mul R] [AddCommM
 theorem diagram₁_isGenAssoc : diagram₁.IsGenAssoc := fun _ _ _ _ _ _ _ _ _ ↦ by
   simp only [diagram₁_eval]
   exact ⟨ternaryProd₁_assoc_left _ _ _ _ _, ternaryProd₁_assoc_right _ _ _ _ _⟩
+
 /-- `diagram₂` satisfies generalized associativity. -/
 theorem diagram₂_isGenAssoc : diagram₂.IsGenAssoc := fun _ _ _ _ _ _ _ _ _ ↦ by
   simp only [diagram₂_eval]
   exact ⟨ternaryProd₂_assoc_left _ _ _ _ _, ternaryProd₂_assoc_right _ _ _ _ _⟩
+
 /-- `diagram₃` satisfies generalized associativity. -/
 theorem diagram₃_isGenAssoc : diagram₃.IsGenAssoc := fun _ _ _ _ _ _ _ _ _ ↦ by
   simp only [diagram₃_eval]
   exact ⟨ternaryProd₃_assoc_left _ _ _ _ _, ternaryProd₃_assoc_right _ _ _ _ _⟩
+
 /-- `diagram₄` satisfies generalized associativity. -/
 theorem diagram₄_isGenAssoc : diagram₄.IsGenAssoc := fun _ _ _ _ _ _ _ _ _ ↦ by
   simp only [diagram₄_eval]
@@ -419,6 +432,7 @@ private def Wiring5.slots (w : Wiring5) (k : Fin 15) : Fin 5 × Fin 3 :=
     if (k.val - 3) % 2 = 0 then (w.wire e).1 else (w.wire e).2
 
 private def Wiring5.IsPartition (w : Wiring5) : Prop := Function.Bijective w.slots
+
 private def Wiring5.Paired (w : Wiring5) (p q : Fin 5 × Fin 3) : Prop :=
   ∃ e : Fin 6, w.wire e = (p, q) ∨ w.wire e = (q, p)
 

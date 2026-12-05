@@ -41,12 +41,16 @@ variable {n : ℕ}
 /-- Pointwise Dirichlet energy density `(‖u‖² + ‖v‖²) / 2` in `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def vecDirichletEnergyDensity (u v : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (‖u‖ ^ 2 + ‖v‖ ^ 2) / 2
+
 theorem vecDirichletEnergyDensity_def (u v : EuclideanSpace ℝ (Fin n)) :
     vecDirichletEnergyDensity u v = (‖u‖ ^ 2 + ‖v‖ ^ 2) / 2 := by rfl
+
 @[simp, grind =] theorem vecDirichletEnergyDensity_zero_left (v : EuclideanSpace ℝ (Fin n)) :
     vecDirichletEnergyDensity 0 v = ‖v‖ ^ 2 / 2 := by simp [vecDirichletEnergyDensity_def]
+
 @[simp, grind =] theorem vecDirichletEnergyDensity_zero_right (u : EuclideanSpace ℝ (Fin n)) :
     vecDirichletEnergyDensity u 0 = ‖u‖ ^ 2 / 2 := by simp [vecDirichletEnergyDensity_def]
+
 /-- Nonnegativity of `Complex.vecDirichletEnergyDensity`. -/
 theorem vecDirichletEnergyDensity_nonneg (u v : EuclideanSpace ℝ (Fin n)) :
     0 ≤ vecDirichletEnergyDensity u v := by rw [vecDirichletEnergyDensity_def]; positivity
@@ -54,18 +58,24 @@ theorem vecDirichletEnergyDensity_nonneg (u v : EuclideanSpace ℝ (Fin n)) :
 /-- Pointwise Jacobian area density `√(‖u‖² ‖v‖² - ⟪u, v⟫²)` in `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def vecAreaDensity (u v : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.sqrt (‖u‖ ^ 2 * ‖v‖ ^ 2 - (inner ℝ u v) ^ 2)
+
 theorem vecAreaDensity_def (u v : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity u v = Real.sqrt (‖u‖ ^ 2 * ‖v‖ ^ 2 - (inner ℝ u v) ^ 2) := by rfl
+
 @[simp, grind =] theorem vecAreaDensity_zero_left (v : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity 0 v = 0 := by simp [vecAreaDensity_def]
+
 @[simp, grind =] theorem vecAreaDensity_zero_right (u : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity u 0 = 0 := by simp [vecAreaDensity_def]
+
 @[simp, grind =] theorem vecAreaDensity_self (u : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity u u = 0 := by
   rw [vecAreaDensity_def, real_inner_self_eq_norm_sq]; ring_nf; exact Real.sqrt_zero
+
 /-- Nonnegativity of `Complex.vecAreaDensity`. -/
 theorem vecAreaDensity_nonneg (u v : EuclideanSpace ℝ (Fin n)) : 0 ≤ vecAreaDensity u v :=
   Real.sqrt_nonneg _
+
 /-- Cauchy-Schwarz guard ensuring `vecAreaDensity u v ^ 2 = ‖u‖² ‖v‖² - ⟪u, v⟫²`. -/
 theorem vecAreaDensity_sq (u v : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity u v ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 - (inner ℝ u v) ^ 2 := by
@@ -76,18 +86,23 @@ theorem vecAreaDensity_sq (u v : EuclideanSpace ℝ (Fin n)) :
 /-- Pointwise Hopf differential coefficient `((‖u‖² - ‖v‖²) / 4) - (⟪u, v⟫ / 2) I`. -/
 noncomputable def vecHopfDiff (u v : EuclideanSpace ℝ (Fin n)) : ℂ :=
   (((‖u‖ ^ 2 - ‖v‖ ^ 2) / 4 : ℝ) : ℂ) - ((inner ℝ u v / 2 : ℝ) : ℂ) * Complex.I
+
 theorem vecHopfDiff_def (u v : EuclideanSpace ℝ (Fin n)) : vecHopfDiff u v =
     (((‖u‖ ^ 2 - ‖v‖ ^ 2) / 4 : ℝ) : ℂ) - ((inner ℝ u v / 2 : ℝ) : ℂ) * Complex.I := by rfl
+
 @[simp, grind =] theorem vecHopfDiff_re (u v : EuclideanSpace ℝ (Fin n)) :
     (vecHopfDiff u v).re = (‖u‖ ^ 2 - ‖v‖ ^ 2) / 4 := by
   simp only [vecHopfDiff_def, sub_re, ofReal_re, mul_re, I_re, ofReal_im, I_im, mul_zero]; ring
+
 @[simp, grind =] theorem vecHopfDiff_im (u v : EuclideanSpace ℝ (Fin n)) :
     (vecHopfDiff u v).im = -(inner ℝ u v / 2) := by
   simp only [vecHopfDiff_def, sub_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one, I_re, mul_zero,
     add_zero, zero_sub]
+
 @[simp, grind =] theorem vecHopfDiff_zero_left (v : EuclideanSpace ℝ (Fin n)) :
     vecHopfDiff 0 v = ((-(‖v‖ ^ 2 / 4) : ℝ) : ℂ) := by
   rw [vecHopfDiff_def, norm_zero, inner_zero_left]; push_cast; ring
+
 @[simp, grind =] theorem vecHopfDiff_zero_right (u : EuclideanSpace ℝ (Fin n)) :
     vecHopfDiff u 0 = ((‖u‖ ^ 2 / 4 : ℝ) : ℂ) := by
   rw [vecHopfDiff_def, norm_zero, inner_zero_right]; push_cast; ring
@@ -95,8 +110,10 @@ theorem vecHopfDiff_def (u v : EuclideanSpace ℝ (Fin n)) : vecHopfDiff u v =
 /-- Complex `(1, 0)`-derivative vector `i ↦ (u i - I * v i) / 2` in `Fin n → ℂ`. -/
 noncomputable def vecHolomorphicDeriv (u v : EuclideanSpace ℝ (Fin n)) : Fin n → ℂ :=
   fun i ↦ ((u i : ℂ) - Complex.I * (v i : ℂ)) / 2
+
 theorem vecHolomorphicDeriv_def (u v : EuclideanSpace ℝ (Fin n)) :
     vecHolomorphicDeriv u v = fun i ↦ ((u i : ℂ) - Complex.I * (v i : ℂ)) / 2 := by rfl
+
 @[simp, grind =] theorem vecHolomorphicDeriv_apply (u v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     vecHolomorphicDeriv u v i = ((u i : ℂ) - Complex.I * (v i : ℂ)) / 2 := by rfl
 
@@ -127,17 +144,20 @@ theorem vecDirichletEnergyDensity_sq_sub_vecAreaDensity_sq (u v : EuclideanSpace
     vecDirichletEnergyDensity u v ^ 2 - vecAreaDensity u v ^ 2 = 4 * ‖vecHopfDiff u v‖ ^ 2 := by
   rw [vecDirichletEnergyDensity_def, vecAreaDensity_sq, ← Complex.normSq_eq_norm_sq,
     Complex.normSq_apply, vecHopfDiff_re, vecHopfDiff_im]; ring
+
 /-- Pointwise conformal energy-area inequality: area density never exceeds energy density. -/
 theorem vecAreaDensity_le_vecDirichletEnergyDensity (u v : EuclideanSpace ℝ (Fin n)) :
     vecAreaDensity u v ≤ vecDirichletEnergyDensity u v :=
   (sq_le_sq₀ (vecAreaDensity_nonneg u v) (vecDirichletEnergyDensity_nonneg u v)).mp
     (by linarith [vecDirichletEnergyDensity_sq_sub_vecAreaDensity_sq u v,
       sq_nonneg ‖vecHopfDiff u v‖])
+
 /-- Equality of Dirichlet energy and area density holds iff the Hopf differential vanishes. -/
 theorem vecDirichletEnergyDensity_eq_vecAreaDensity_iff (u v : EuclideanSpace ℝ (Fin n)) :
     vecDirichletEnergyDensity u v = vecAreaDensity u v ↔ vecHopfDiff u v = 0 := by
   rw [← sq_eq_sq₀ (vecDirichletEnergyDensity_nonneg u v) (vecAreaDensity_nonneg u v),
     ← sub_eq_zero, vecDirichletEnergyDensity_sq_sub_vecAreaDensity_sq]; simp
+
 /-- Vanishing of the Hopf differential is equivalent to `‖u‖ = ‖v‖` and `⟪u, v⟫ = 0`. -/
 theorem vecHopfDiff_eq_zero_iff (u v : EuclideanSpace ℝ (Fin n)) :
     vecHopfDiff u v = 0 ↔ ‖u‖ = ‖v‖ ∧ inner ℝ u v = 0 := by
@@ -158,19 +178,23 @@ def IsRealTwoPlaneValued (v : ℂ → Fin n → ℂ) (Ω : Set ℂ) : Prop :=
   ∃ P : Submodule ℝ (EuclideanSpace ℝ (Fin n)), Module.finrank ℝ P ≤ 2 ∧
     ∀ z ∈ Ω, (WithLp.equiv 2 (Fin n → ℝ)).symm (fun i ↦ (v z i).re) ∈ P ∧
       (WithLp.equiv 2 (Fin n → ℝ)).symm (fun i ↦ (v z i).im) ∈ P
+
 theorem isRealTwoPlaneValued_iff (v : ℂ → Fin n → ℂ) (Ω : Set ℂ) :
     IsRealTwoPlaneValued v Ω ↔ ∃ P : Submodule ℝ (EuclideanSpace ℝ (Fin n)),
       Module.finrank ℝ P ≤ 2 ∧ ∀ z ∈ Ω,
         (WithLp.equiv 2 (Fin n → ℝ)).symm (fun i ↦ (v z i).re) ∈ P ∧
           (WithLp.equiv 2 (Fin n → ℝ)).symm (fun i ↦ (v z i).im) ∈ P := by rfl
+
 @[simp] theorem isRealTwoPlaneValued_empty (v : ℂ → Fin n → ℂ) : IsRealTwoPlaneValued v ∅ :=
   ⟨⊥, by simp, fun _ hz ↦ False.elim hz⟩
 
 /-- Complex colinearity of `f : Fin n → ℂ → ℂ` on `Ω ⊆ ℂ`: `f i z = c i * g z` on `Ω`. -/
 def AreComplexColinearOn (f : Fin n → ℂ → ℂ) (Ω : Set ℂ) : Prop :=
   ∃ g : ℂ → ℂ, ∃ c : Fin n → ℂ, ∀ i, ∀ z ∈ Ω, f i z = c i * g z
+
 theorem areComplexColinearOn_iff (f : Fin n → ℂ → ℂ) (Ω : Set ℂ) : AreComplexColinearOn f Ω ↔
     ∃ g : ℂ → ℂ, ∃ c : Fin n → ℂ, ∀ i, ∀ z ∈ Ω, f i z = c i * g z := by rfl
+
 @[simp] theorem areComplexColinearOn_empty (f : Fin n → ℂ → ℂ) : AreComplexColinearOn f ∅ :=
   ⟨0, 0, fun _ _ hz ↦ False.elim hz⟩
 
@@ -321,17 +345,20 @@ theorem det_nonpos_of_isSymm_trace_eq_zero {S : Matrix (Fin 2) (Fin 2) ℝ}
     (hS : S.IsSymm) (htr : S.trace = 0) : S.det ≤ 0 := by
   rcases isSymm_trace_eq_zero_entries hS htr with ⟨h10, h11⟩
   rw [Matrix.det_fin_two, h10, h11]; nlinarith [sq_nonneg (S 0 0), sq_nonneg (S 0 1)]
+
 /-- Squared Frobenius norm `∑ i, ∑ j, (S i j)² = -2 * S.det` for symmetric traceless `S`. -/
 theorem frobSq_eq_neg_two_mul_det {S : Matrix (Fin 2) (Fin 2) ℝ}
     (hS : S.IsSymm) (htr : S.trace = 0) : (∑ i : Fin 2, ∑ j : Fin 2, (S i j) ^ 2) = -2 * S.det := by
   rcases isSymm_trace_eq_zero_entries hS htr with ⟨h10, h11⟩
   simp only [Fin.sum_univ_two, Matrix.det_fin_two, h10, h11]; ring
+
 /-- Squared Frobenius norm `∑ i, ∑ j, (S i j)² = 2 * |S.det|` for symmetric traceless `S`. -/
 theorem frobSq_eq_two_mul_abs_det {S : Matrix (Fin 2) (Fin 2) ℝ}
     (hS : S.IsSymm) (htr : S.trace = 0) :
     (∑ i : Fin 2, ∑ j : Fin 2, (S i j) ^ 2) = 2 * |S.det| := by
   rw [abs_of_nonpos (det_nonpos_of_isSymm_trace_eq_zero hS htr), frobSq_eq_neg_two_mul_det hS htr]
   ring
+
 /-- A real symmetric traceless `2 × 2` matrix vanishes if and only if its determinant vanishes. -/
 theorem eq_zero_iff_det_eq_zero_of_isSymm_trace_eq_zero {S : Matrix (Fin 2) (Fin 2) ℝ}
     (hS : S.IsSymm) (htr : S.trace = 0) : S = 0 ↔ S.det = 0 := by
@@ -344,50 +371,63 @@ theorem eq_zero_iff_det_eq_zero_of_isSymm_trace_eq_zero {S : Matrix (Fin 2) (Fin
 
 /-- Coordinate reflection sign `±1` associated with `g : Fin n → ZMod 2` at coordinate `i`. -/
 def coordReflectionSign {n : ℕ} (g : Fin n → ZMod 2) (i : Fin n) : ℝ := if g i = 0 then 1 else -1
+
 theorem coordReflectionSign_def {n : ℕ} (g : Fin n → ZMod 2) (i : Fin n) :
     coordReflectionSign g i = if g i = 0 then 1 else -1 := by rfl
+
 @[simp, grind =] theorem coordReflectionSign_zero {n : ℕ} (i : Fin n) :
     coordReflectionSign (0 : Fin n → ZMod 2) i = 1 := by simp [coordReflectionSign_def]
+
 private theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
+
 private theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
+
 /-- Additivity-to-multiplication law for `Complex.coordReflectionSign`. -/
 theorem coordReflectionSign_add {n : ℕ} (g h : Fin n → ZMod 2) (i : Fin n) :
     coordReflectionSign (g + h) i = coordReflectionSign g i * coordReflectionSign h i := by
   rw [coordReflectionSign_def, coordReflectionSign_def, coordReflectionSign_def, Pi.add_apply]
   rcases zmod2_eq_zero_or_one (g i) with hg | hg <;>
     rcases zmod2_eq_zero_or_one (h i) with hh | hh <;> simp [hg, hh, zmod2_one_add_one]
+
 @[simp, grind =] theorem coordReflectionSign_mul_self {n : ℕ} (g : Fin n → ZMod 2) (i : Fin n) :
     coordReflectionSign g i * coordReflectionSign g i = 1 := by
   rw [coordReflectionSign_def]; rcases zmod2_eq_zero_or_one (g i) with hg | hg <;> simp [hg]
+
 @[simp, grind =] theorem coordReflectionSign_sq {n : ℕ} (g : Fin n → ZMod 2) (i : Fin n) :
     coordReflectionSign g i ^ 2 = 1 := by rw [sq, coordReflectionSign_mul_self]
 
 /-- Diagonal coordinate hyperplane reflection matrix associated with `g : Fin n → ZMod 2`. -/
 def coordReflectionMatrix {n : ℕ} (g : Fin n → ZMod 2) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (coordReflectionSign g)
+
 theorem coordReflectionMatrix_def {n : ℕ} (g : Fin n → ZMod 2) :
     coordReflectionMatrix g = Matrix.diagonal (coordReflectionSign g) := by rfl
+
 /-- Representation property `R(g + h) = R(g) * R(h)` for coordinate reflection matrices. -/
 theorem coordReflectionMatrix_add {n : ℕ} (g h : Fin n → ZMod 2) :
     coordReflectionMatrix (g + h) = coordReflectionMatrix g * coordReflectionMatrix h := by
   rw [coordReflectionMatrix_def, coordReflectionMatrix_def, coordReflectionMatrix_def,
     Matrix.diagonal_mul_diagonal]
   exact congrArg Matrix.diagonal (funext (coordReflectionSign_add g h))
+
 /-- Identity property `R(0) = 1` for coordinate reflection matrices. -/
 @[simp, grind =] theorem coordReflectionMatrix_zero {n : ℕ} :
     coordReflectionMatrix (0 : Fin n → ZMod 2) = 1 := by
   rw [coordReflectionMatrix_def, show coordReflectionSign (0 : Fin n → ZMod 2) = 1 from
     funext coordReflectionSign_zero]; exact Matrix.diagonal_one
+
 /-- Involution property `R(g) * R(g) = 1` for coordinate reflection matrices. -/
 @[simp, grind =] theorem coordReflectionMatrix_mul_self {n : ℕ} (g : Fin n → ZMod 2) :
     coordReflectionMatrix g * coordReflectionMatrix g = 1 := by
   have h2 : ∀ x : ZMod 2, x + x = 0 := by decide
   rw [← coordReflectionMatrix_add, show g + g = 0 from funext fun i ↦ h2 (g i),
     coordReflectionMatrix_zero]
+
 /-- Symmetry `R(g)ᵀ = R(g)` of coordinate reflection matrices. -/
 @[simp, grind =] theorem coordReflectionMatrix_transpose {n : ℕ} (g : Fin n → ZMod 2) :
     (coordReflectionMatrix g)ᵀ = coordReflectionMatrix g := by
   rw [coordReflectionMatrix_def, Matrix.diagonal_transpose]
+
 /-- Determinant formula `det R(g) = ∏ i, coordReflectionSign g i`. -/
 @[simp, grind =] theorem det_coordReflectionMatrix {n : ℕ} (g : Fin n → ZMod 2) :
     (coordReflectionMatrix g).det = ∏ i : Fin n, coordReflectionSign g i := by
@@ -403,8 +443,10 @@ def so3ReflectionSubgroup : AddSubgroup (Fin 3 → ZMod 2) where
   neg_mem' {g} hg := by
     have hneg : ∀ x : ZMod 2, -x = x := by decide
     simpa [show -g = g from funext fun i ↦ hneg (g i)] using hg
+
 @[simp, grind =] theorem mem_so3ReflectionSubgroup_iff (g : Fin 3 → ZMod 2) :
     g ∈ so3ReflectionSubgroup ↔ (coordReflectionMatrix g).det = 1 := by rfl
+
 /-- Parity-sum characterization `g ∈ so3ReflectionSubgroup ↔ ∑ i, g i = 0`. -/
 theorem mem_so3ReflectionSubgroup_iff_sum_eq_zero (g : Fin 3 → ZMod 2) :
     g ∈ so3ReflectionSubgroup ↔ ∑ i : Fin 3, g i = 0 := by
@@ -414,6 +456,7 @@ theorem mem_so3ReflectionSubgroup_iff_sum_eq_zero (g : Fin 3 → ZMod 2) :
     rcases zmod2_eq_zero_or_one (g 1) with h1 | h1 <;>
     rcases zmod2_eq_zero_or_one (g 2) with h2 | h2 <;>
     simp [h0, h1, h2, zmod2_one_add_one] <;> norm_num
+
 /-- The orientation-preserving coordinate reflection subgroup of `(ℤ/2ℤ)³` has cardinality `4`. -/
 theorem card_so3ReflectionSubgroup : Nat.card so3ReflectionSubgroup = 4 := by
   rw [Nat.card_congr (Equiv.subtypeEquivRight mem_so3ReflectionSubgroup_iff_sum_eq_zero),
@@ -511,20 +554,29 @@ variable {K : Type*} [Field K]
 
 /-- Scalar multiplier `μ(a, b) = -(b (b - 1)) / (b - a)` in the genus-two family. -/
 def genusTwoMu (a b : K) : K := -(b * (b - 1)) / (b - a)
+
 theorem genusTwoMu_def (a b : K) : genusTwoMu a b = -(b * (b - 1)) / (b - a) := by rfl
+
 /-- Companion root `γ(a, b) = a (b - 1) / (b - a)` in the genus-two family. -/
 def genusTwoC (a b : K) : K := a * (b - 1) / (b - a)
+
 theorem genusTwoC_def (a b : K) : genusTwoC a b = a * (b - 1) / (b - a) := by rfl
+
 /-- First polynomial `p₁ = X (X - 1)` of the genus-two quadratic differential family. -/
 noncomputable def genusTwoQuadPoly1 : Polynomial K := X * (X - 1)
+
 theorem genusTwoQuadPoly1_def : (genusTwoQuadPoly1 : Polynomial K) = X * (X - 1) := by rfl
+
 /-- Second polynomial `p₂(a, b) = μ(a, b) (X - a)` of the genus-two family. -/
 noncomputable def genusTwoQuadPoly2 (a b : K) : Polynomial K := C (genusTwoMu a b) * (X - C a)
+
 theorem genusTwoQuadPoly2_def (a b : K) :
     genusTwoQuadPoly2 a b = C (genusTwoMu a b) * (X - C a) := by rfl
+
 /-- Third polynomial `p₃(a, b) = -(p₁ + p₂(a, b))` of the genus-two family. -/
 noncomputable def genusTwoQuadPoly3 (a b : K) : Polynomial K :=
   -(genusTwoQuadPoly1 + genusTwoQuadPoly2 a b)
+
 theorem genusTwoQuadPoly3_def (a b : K) :
     genusTwoQuadPoly3 a b = -(genusTwoQuadPoly1 + genusTwoQuadPoly2 a b) := by rfl
 
@@ -532,6 +584,7 @@ theorem genusTwoQuadPoly3_def (a b : K) :
 @[simp, grind =] theorem genusTwoQuadPoly_sum_eq_zero (a b : K) :
     genusTwoQuadPoly1 + genusTwoQuadPoly2 a b + genusTwoQuadPoly3 a b = 0 := by
   rw [genusTwoQuadPoly3_def]; ring
+
 /-- Linear factorization `p₃(a, b) = -((X - b)(X - γ(a, b)))` when `b ≠ a`. -/
 theorem genusTwoQuadPoly3_eq_neg_mul {a b : K} (hba : b ≠ a) :
     genusTwoQuadPoly3 a b = -((X - C b) * (X - C (genusTwoC a b))) := by
@@ -543,6 +596,7 @@ theorem genusTwoQuadPoly3_eq_neg_mul {a b : K} (hba : b ≠ a) :
   simp only [map_add, map_neg, map_one, map_mul] at hClin hCcst
   rw [genusTwoQuadPoly3_def, genusTwoQuadPoly1_def, genusTwoQuadPoly2_def]
   linear_combination -X * hClin - hCcst
+
 /-- Five-factor product identity for `p₁ * p₂(a, b) * p₃(a, b)` when `b ≠ a`. -/
 theorem genusTwoQuadPoly_prod_eq {a b : K} (hba : b ≠ a) :
     genusTwoQuadPoly1 * genusTwoQuadPoly2 a b * genusTwoQuadPoly3 a b =
@@ -625,16 +679,19 @@ end GenusTwoField
 @[simp, grind =] theorem genusTwoMu_neg_one_I : genusTwoMu (-1 : ℂ) Complex.I = 1 := by
   rw [genusTwoMu_def, div_eq_one_iff_eq (fun h ↦ by simpa using congrArg Complex.im h)]
   linear_combination -(Complex.I_sq : Complex.I ^ 2 = -1)
+
 /-- Explicit evaluation `γ(-1, I) = -I` for the symmetric genus-two witness over `ℂ`. -/
 @[simp, grind =] theorem genusTwoC_neg_one_I : genusTwoC (-1 : ℂ) Complex.I = -Complex.I := by
   rw [genusTwoC_def, div_eq_iff (fun h ↦ by simpa using congrArg Complex.im h)]
   linear_combination (Complex.I_sq : Complex.I ^ 2 = -1)
+
 /-- Pairwise distinctness of the five symmetric branch points `0, 1, -1, I, -I` in `ℂ`. -/
 theorem injective_genusTwoRoots_neg_one_I :
     Function.Injective (![0, 1, -1, Complex.I, genusTwoC (-1) Complex.I] : Fin 5 → ℂ) := by
   rw [genusTwoC_neg_one_I]; intro i j hij
   fin_cases i <;> fin_cases j <;> try rfl
   all_goals rw [Complex.ext_iff] at hij; norm_num at hij
+
 /-- Symmetric quintic factorization `X(X - 1)(X + 1)(X - I)(X + I) = X⁵ - X` in `ℂ[X]`. -/
 theorem genusTwoLinearFactors_neg_one_I :
     (X * (X - 1) * (X - C (-1 : ℂ)) * (X - C Complex.I) * (X - C (-Complex.I)) : Polynomial ℂ) =
@@ -642,6 +699,7 @@ theorem genusTwoLinearFactors_neg_one_I :
   have hI : (C Complex.I : Polynomial ℂ) ^ 2 = -1 := by
     rw [← map_pow, Complex.I_sq, map_neg, map_one]
   simp only [map_neg, map_one, sub_neg_eq_add]; linear_combination -(X ^ 3 - X) * hI
+
 /-- Product identity `p₁ * p₂(-1, I) * p₃(-1, I) = -(X⁵ - X)` over `ℂ`. -/
 theorem genusTwoQuadPoly_prod_neg_one_I : genusTwoQuadPoly1 * genusTwoQuadPoly2 (-1 : ℂ) Complex.I *
     genusTwoQuadPoly3 (-1 : ℂ) Complex.I = -(X ^ 5 - X : Polynomial ℂ) := by
@@ -690,6 +748,7 @@ section Witnesses
 /-- Enneper minimal surface Weierstrass map `z ↦ ((1 - z²)/2, I(1 + z²)/2, z)` into `ℂ³`. -/
 noncomputable def enneperWeierstrassMap (z : ℂ) : Fin 3 → ℂ :=
   ![(1 - z ^ 2) / 2, Complex.I * (1 + z ^ 2) / 2, z]
+
 theorem enneperWeierstrassMap_def (z : ℂ) :
     enneperWeierstrassMap z = ![(1 - z ^ 2) / 2, Complex.I * (1 + z ^ 2) / 2, z] := by rfl
 
@@ -723,6 +782,7 @@ theorem enneperWeierstrassMap_spec :
 
 /-- Planar weakly conformal entire Weierstrass map `z ↦ (z, -I z, 0)` into `ℂ³`. -/
 def planarWeierstrassMap (z : ℂ) : Fin 3 → ℂ := ![z, -Complex.I * z, 0]
+
 theorem planarWeierstrassMap_def (z : ℂ) :
     planarWeierstrassMap z = ![z, -Complex.I * z, 0] := by rfl
 

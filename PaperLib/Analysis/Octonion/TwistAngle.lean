@@ -574,12 +574,14 @@ private lemma hasFDerivAt_proj1 (a b c : imaginary ℝ) :
     HasFDerivAt (fun p : imaginary ℝ × imaginary ℝ × imaginary ℝ ↦ p.1)
       (ContinuousLinearMap.fst ℝ (imaginary ℝ) (imaginary ℝ × imaginary ℝ)) (a, b, c) :=
   (ContinuousLinearMap.fst ℝ (imaginary ℝ) (imaginary ℝ × imaginary ℝ)).hasFDerivAt
+
 private lemma hasFDerivAt_proj2 (a b c : imaginary ℝ) :
     HasFDerivAt (fun p : imaginary ℝ × imaginary ℝ × imaginary ℝ ↦ p.2.1)
       ((ContinuousLinearMap.fst ℝ (imaginary ℝ) (imaginary ℝ)).comp
         (ContinuousLinearMap.snd ℝ (imaginary ℝ) (imaginary ℝ × imaginary ℝ))) (a, b, c) :=
   ((ContinuousLinearMap.fst ℝ (imaginary ℝ) (imaginary ℝ)).comp
     (ContinuousLinearMap.snd ℝ (imaginary ℝ) (imaginary ℝ × imaginary ℝ))).hasFDerivAt
+
 private lemma hasFDerivAt_proj3 (a b c : imaginary ℝ) :
     HasFDerivAt (fun p : imaginary ℝ × imaginary ℝ × imaginary ℝ ↦ p.2.2)
       ((ContinuousLinearMap.snd ℝ (imaginary ℝ) (imaginary ℝ)).comp
@@ -901,15 +903,19 @@ section Witnesses
 /-- Standard imaginary quaternion unit $\mathbf{i} = \langle\langle 0, 1, 0, 0\rangle, 0\rangle$
 as an element of `TauCeti.CayleyDickson.imaginary ℝ`. -/
 def stdImI : imaginary ℝ := ⟨⟨⟨0, 1, 0, 0⟩, 0⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 /-- Standard imaginary quaternion unit $\mathbf{j} = \langle\langle 0, 0, 1, 0\rangle, 0\rangle$
 as an element of `TauCeti.CayleyDickson.imaginary ℝ`. -/
 def stdImJ : imaginary ℝ := ⟨⟨⟨0, 0, 1, 0⟩, 0⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 /-- Standard Cayley--Dickson doubling unit $\ell = \langle 0, 1\rangle$ as an element of
 `TauCeti.CayleyDickson.imaginary ℝ`. -/
 def stdDoublingUnit : imaginary ℝ := ⟨⟨0, 1⟩, mem_imaginary_iff_re.mpr rfl⟩
 
 @[simp] theorem coe_stdImI : (stdImI : DivisionOctonionReal) = ⟨⟨0, 1, 0, 0⟩, 0⟩ := by rfl
+
 @[simp] theorem coe_stdImJ : (stdImJ : DivisionOctonionReal) = ⟨⟨0, 0, 1, 0⟩, 0⟩ := by rfl
+
 @[simp] theorem coe_stdDoublingUnit : (stdDoublingUnit : DivisionOctonionReal) = ⟨0, 1⟩ := by rfl
 
 private lemma norm_eq_one_of_sq_sum_eq_one {x : imaginary ℝ}

@@ -194,10 +194,13 @@ private lemma norm_euclideanSingle_one {n : ℕ} (i : Fin n) :
     ‖EuclideanSpace.single i (1 : ℝ)‖ = 1 := by rw [PiLp.norm_single, norm_one]
 
 private lemma fin_pred_lt {n : ℕ} (i : Fin n) (hi : i.val ≠ 0) : i.val - 1 < n - 1 := by omega
+
 private lemma fin_pred_succ_eq {n : ℕ} (i : Fin n) (hi : i.val ≠ 0) :
     (⟨i.val - 1 + 1, by omega⟩ : Fin n) = i := Fin.ext (by dsimp; omega)
+
 private lemma fin_eq_zero_mk {n : ℕ} (hn : 1 ≤ n) {i : Fin n} (hi : i.val = 0) :
     i = ⟨0, hn⟩ := Fin.ext hi
+
 private lemma fin_ne_zero_mk {n : ℕ} (hn : 1 ≤ n) {i : Fin n} (hi : i.val ≠ 0) :
     i ≠ ⟨0, hn⟩ := fun h ↦ hi (congrArg Fin.val h)
 

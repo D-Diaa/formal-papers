@@ -403,6 +403,7 @@ def qDeltaSeq (R : Type*) [Zero R] [One R] : ℕ → R
   | _ + 1 => 0
 
 @[simp, grind =] theorem qDeltaSeq_zero (R : Type*) [Zero R] [One R] : qDeltaSeq R 0 = 1 := rfl
+
 @[simp, grind =] theorem qDeltaSeq_succ (R : Type*) [Zero R] [One R] (n : ℕ) :
     qDeltaSeq R (n + 1) = 0 := rfl
 

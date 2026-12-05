@@ -476,34 +476,49 @@ def williamsonBlock (A B C D : Matrix m m R) : Fin 4 → Fin 4 → Matrix m m R
 
 @[simp, grind =] theorem williamsonBlock_zero_zero (A B C D : Matrix m m R) :
     williamsonBlock A B C D 0 0 = A := rfl
+
 @[simp, grind =] theorem williamsonBlock_zero_one (A B C D : Matrix m m R) :
     williamsonBlock A B C D 0 1 = B := rfl
+
 @[simp, grind =] theorem williamsonBlock_zero_two (A B C D : Matrix m m R) :
     williamsonBlock A B C D 0 2 = C := rfl
+
 @[simp, grind =] theorem williamsonBlock_zero_three (A B C D : Matrix m m R) :
     williamsonBlock A B C D 0 3 = D := rfl
+
 @[simp, grind =] theorem williamsonBlock_one_zero (A B C D : Matrix m m R) :
     williamsonBlock A B C D 1 0 = -B := rfl
+
 @[simp, grind =] theorem williamsonBlock_one_one (A B C D : Matrix m m R) :
     williamsonBlock A B C D 1 1 = A := rfl
+
 @[simp, grind =] theorem williamsonBlock_one_two (A B C D : Matrix m m R) :
     williamsonBlock A B C D 1 2 = D := rfl
+
 @[simp, grind =] theorem williamsonBlock_one_three (A B C D : Matrix m m R) :
     williamsonBlock A B C D 1 3 = -C := rfl
+
 @[simp, grind =] theorem williamsonBlock_two_zero (A B C D : Matrix m m R) :
     williamsonBlock A B C D 2 0 = -C := rfl
+
 @[simp, grind =] theorem williamsonBlock_two_one (A B C D : Matrix m m R) :
     williamsonBlock A B C D 2 1 = -D := rfl
+
 @[simp, grind =] theorem williamsonBlock_two_two (A B C D : Matrix m m R) :
     williamsonBlock A B C D 2 2 = A := rfl
+
 @[simp, grind =] theorem williamsonBlock_two_three (A B C D : Matrix m m R) :
     williamsonBlock A B C D 2 3 = B := rfl
+
 @[simp, grind =] theorem williamsonBlock_three_zero (A B C D : Matrix m m R) :
     williamsonBlock A B C D 3 0 = -D := rfl
+
 @[simp, grind =] theorem williamsonBlock_three_one (A B C D : Matrix m m R) :
     williamsonBlock A B C D 3 1 = C := rfl
+
 @[simp, grind =] theorem williamsonBlock_three_two (A B C D : Matrix m m R) :
     williamsonBlock A B C D 3 2 = -B := rfl
+
 @[simp, grind =] theorem williamsonBlock_three_three (A B C D : Matrix m m R) :
     williamsonBlock A B C D 3 3 = A := rfl
 
@@ -557,10 +572,13 @@ def turynQuaternaryBlock (A B C D : Matrix m m ℤ) : Fin 2 → Fin 2 → Matrix
 
 @[simp, grind =] theorem turynQuaternaryBlock_zero_zero (A B C D : Matrix m m ℤ) :
     turynQuaternaryBlock A B C D 0 0 = A.map Int.cast + Complex.I • B.map Int.cast := rfl
+
 @[simp, grind =] theorem turynQuaternaryBlock_zero_one (A B C D : Matrix m m ℤ) :
     turynQuaternaryBlock A B C D 0 1 = C.map Int.cast + Complex.I • D.map Int.cast := rfl
+
 @[simp, grind =] theorem turynQuaternaryBlock_one_zero (A B C D : Matrix m m ℤ) :
     turynQuaternaryBlock A B C D 1 0 = Complex.I • C.map Int.cast + D.map Int.cast := rfl
+
 @[simp, grind =] theorem turynQuaternaryBlock_one_one (A B C D : Matrix m m ℤ) :
     turynQuaternaryBlock A B C D 1 1 = -(Complex.I • A.map Int.cast) - B.map Int.cast := rfl
 

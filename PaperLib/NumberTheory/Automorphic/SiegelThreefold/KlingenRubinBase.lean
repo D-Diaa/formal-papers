@@ -27,8 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Cyclotomic Layers, Specialization, Pseudo-Null Length & Snake-Lemma Formula
 
-Formalizes the textbook Iwasawa-theoretic tower machinery connecting finite-level Kolyvagin–Euler-
-system bounds to characteristic-ideal divisibility and specialization descent over
+Formalizes the foundational Iwasawa-theoretic tower machinery over
 $\Lambda = \mathcal{O}\llbracket T \rrbracket$:
 
 1. **Cyclotomic Layers $\omega_{n}(T) = (1 + T)^{p^{n}} - 1$ and Specialization $T \mapsto t_{0}$**:
@@ -44,18 +43,6 @@ $\Lambda = \mathcal{O}\llbracket T \rrbracket$:
    $\mathrm{length}_{\mathcal{O}}(M / g M) = \mathrm{length}_{\mathcal{O}}(M[g]) +
    \mathrm{length}_{\mathcal{O}}(\Lambda / (f_{M}, g))$ with uniform defect bound
    $\mathrm{length}_{\mathcal{O}}(M_{\mathrm{fin}})$.
-3. **Chebotarev Prime-Selection Peeling & Finite-Level Index Comparisons**:
-   axiomatizes Chebotarev Kolyvagin peeling filtrations and step-by-step peeling oracles over a
-   DVR $\mathcal{O}$, proving $\mathrm{length}_{\mathcal{O}}(X_{n}) \le
-   \mathrm{length}_{\mathcal{O}}(E_{n} / C_{n}) + O(1)$ and transferring finite-level bounds to
-   the Iwasawa tower across bounded control-theorem kernels and cokernels.
-4. **Passage from Bounded Finite-Level Defects to $\mathrm{char}_{\Lambda}(X_{\infty}) \mid
-   \mathrm{char}_{\Lambda}(Y_{\infty})$ & Specialization Descent via $T \mapsto u^{k} - 1$**:
-   proves Iwasawa's exact cyclotomic linear-growth formula along $\omega_{n}$ and prime-perturbation
-   asymptotics along $Q + C(\varpi)^{k}$, deduces $\mathrm{char}_{\Lambda}(X_{\infty}) \mid
-   \mathrm{char}_{\Lambda}(Y_{\infty})$ from bounded finite-level length defects, and proves
-   specialization descent at $T \mapsto u^{k} - 1$ together with a $\mathbb{Z}_{5}\llbracket T
-   \rrbracket$ ground realization and a trivial-zero sharpness counterexample.
 -/
 
 open IsLocalRing IsDiscreteValuationRing

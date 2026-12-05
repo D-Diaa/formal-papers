@@ -108,6 +108,7 @@ def resolutionCubeAdjoinCircleInlOne (j : ℤ) :
   liftCubeNatTrans R hD hDa (by omega) (fun s ↦ D.adjoinCircleInlOne s R)
     (fun s ↦ D.isHomogeneous_adjoinCircleInlOne s R)
     fun hst hc hPs hQs x ↦ (D.resolutionEdgeMap_adjoinCircleInlOne hst hc R hPs hQs x).symm
+
 /-- Natural transformation `ι_X : Q(D; R)_{j + 1} ⟶ Q(D ⊔ U; R)_j` extending labellings by `X` on
 the adjoined circle (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def resolutionCubeAdjoinCircleInrX (j : ℤ) :
@@ -115,6 +116,7 @@ def resolutionCubeAdjoinCircleInrX (j : ℤ) :
   liftCubeNatTrans R hD hDa (by omega) (fun s ↦ D.adjoinCircleInrX s R)
     (fun s ↦ D.isHomogeneous_adjoinCircleInrX s R)
     fun hst hc hPs hQs x ↦ (D.resolutionEdgeMap_adjoinCircleInrX hst hc R hPs hQs x).symm
+
 /-- Natural transformation `π₁ : Q(D ⊔ U; R)_j ⟶ Q(D; R)_{j - 1}` projecting onto the `1`-labelled
 slice at the adjoined circle (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def resolutionCubeAdjoinCircleFstOne (j : ℤ) :
@@ -122,6 +124,7 @@ def resolutionCubeAdjoinCircleFstOne (j : ℤ) :
   liftCubeNatTrans R hDa hD (by omega) (fun s ↦ D.adjoinCircleFstOne s R)
     (fun s ↦ D.isHomogeneous_adjoinCircleFstOne s R)
     fun hst hc hQs hPs x ↦ D.adjoinCircleFstOne_resolutionEdgeMap hst hc R hPs hQs x
+
 /-- Natural transformation `π_X : Q(D ⊔ U; R)_j ⟶ Q(D; R)_{j + 1}` projecting onto the `X`-labelled
 slice at the adjoined circle (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def resolutionCubeAdjoinCircleSndX (j : ℤ) :
@@ -139,6 +142,7 @@ theorem resolutionCubeAdjoinCircleInlOne_app_comp_resolutionCubeι (j : ℤ) (S 
         ModuleCat.ofHom (D.adjoinCircleInlOne (cubeState S) R) := by
   dsimp only [resolutionCubeAdjoinCircleInlOne, liftCubeNatTrans]; rw [NatTrans.ofCubeEdges_app]
   exact ofHom_ofInjective_symm_comp R _ _ _ _ _
+
 /-- Vertex-wise characterization of `resolutionCubeAdjoinCircleInrX` via `resolutionCubeι`. -/
 @[reassoc (attr := simp)]
 theorem resolutionCubeAdjoinCircleInrX_app_comp_resolutionCubeι (j : ℤ) (S : Finset (Fin n)) :
@@ -147,6 +151,7 @@ theorem resolutionCubeAdjoinCircleInrX_app_comp_resolutionCubeι (j : ℤ) (S : 
       D.resolutionCubeι hD R (j + 1) S ≫ ModuleCat.ofHom (D.adjoinCircleInrX (cubeState S) R) := by
   dsimp only [resolutionCubeAdjoinCircleInrX, liftCubeNatTrans]; rw [NatTrans.ofCubeEdges_app]
   exact ofHom_ofInjective_symm_comp R _ _ _ _ _
+
 /-- Vertex-wise characterization of `resolutionCubeAdjoinCircleFstOne` via `resolutionCubeι`. -/
 @[reassoc (attr := simp)]
 theorem resolutionCubeAdjoinCircleFstOne_app_comp_resolutionCubeι (j : ℤ) (S : Finset (Fin n)) :
@@ -155,6 +160,7 @@ theorem resolutionCubeAdjoinCircleFstOne_app_comp_resolutionCubeι (j : ℤ) (S 
         ModuleCat.ofHom (D.adjoinCircleFstOne (cubeState S) R) := by
   dsimp only [resolutionCubeAdjoinCircleFstOne, liftCubeNatTrans]; rw [NatTrans.ofCubeEdges_app]
   exact ofHom_ofInjective_symm_comp R _ _ _ _ _
+
 /-- Vertex-wise characterization of `resolutionCubeAdjoinCircleSndX` via `resolutionCubeι`. -/
 @[reassoc (attr := simp)]
 theorem resolutionCubeAdjoinCircleSndX_app_comp_resolutionCubeι (j : ℤ) (S : Finset (Fin n)) :
@@ -190,24 +196,28 @@ private theorem cubeNatTrans_comp_eq {P Q P' : PDCode n} (hP : P.IsPlanar) (hQ :
       D.resolutionCubeAdjoinCircleFstOne hD hDa R j = 𝟙 _ :=
   cubeNatTrans_comp_eq R hD hDa hD _ _ (fun _ ↦ LinearMap.id) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) fun s ↦ D.adjoinCircleFstOne_comp_adjoinCircleInlOne s R
+
 /-- Section-retraction identity `ι_X ≫ π_X = 𝟙` on resolution cubes. -/
 @[reassoc (attr := simp)] theorem resolutionCubeAdjoinCircleInrX_comp_sndX (j : ℤ) :
     D.resolutionCubeAdjoinCircleInrX hD hDa R j ≫
       D.resolutionCubeAdjoinCircleSndX hD hDa R j = 𝟙 _ :=
   cubeNatTrans_comp_eq R hD hDa hD _ _ (fun _ ↦ LinearMap.id) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) fun s ↦ D.adjoinCircleSndX_comp_adjoinCircleInrX s R
+
 /-- Orthogonality relation `ι₁ ≫ π_X = 0` on resolution cubes. -/
 @[reassoc (attr := simp)] theorem resolutionCubeAdjoinCircleInlOne_comp_sndX (j : ℤ) :
     D.resolutionCubeAdjoinCircleInlOne hD hDa R j ≫
       D.resolutionCubeAdjoinCircleSndX hD hDa R j = 0 :=
   cubeNatTrans_comp_eq R hD hDa hD _ _ (fun _ ↦ 0) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) fun s ↦ D.adjoinCircleSndX_comp_adjoinCircleInlOne s R
+
 /-- Orthogonality relation `ι_X ≫ π₁ = 0` on resolution cubes. -/
 @[reassoc (attr := simp)] theorem resolutionCubeAdjoinCircleInrX_comp_fstOne (j : ℤ) :
     D.resolutionCubeAdjoinCircleInrX hD hDa R j ≫
       D.resolutionCubeAdjoinCircleFstOne hD hDa R j = 0 :=
   cubeNatTrans_comp_eq R hD hDa hD _ _ (fun _ ↦ 0) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) fun s ↦ D.adjoinCircleFstOne_comp_adjoinCircleInrX s R
+
 /-- Completeness relation `π₁ ≫ ι₁ + π_X ≫ ι_X = 𝟙` on resolution cubes. -/
 theorem resolutionCubeAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX (j : ℤ) :
     D.resolutionCubeAdjoinCircleFstOne hD hDa R j ≫
@@ -245,18 +255,22 @@ def resolutionCubeAdjoinCircleBiprodIso (j : ℤ) :
     (D.resolutionCubeAdjoinCircleSndX hD hDa R j) (D.resolutionCubeAdjoinCircleInlOne hD hDa R j)
     (D.resolutionCubeAdjoinCircleInrX hD hDa R j) (by simp) (by simp) (by simp) (by simp)
     (D.resolutionCubeAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX hD hDa R j)
+
 /-- First projection of `resolutionCubeAdjoinCircleBiprodIso` is `π₁`. -/
 @[reassoc (attr := simp)] theorem resolutionCubeAdjoinCircleBiprodIso_hom_fst (j : ℤ) :
     (D.resolutionCubeAdjoinCircleBiprodIso hD hDa R j).hom ≫ biprod.fst =
       D.resolutionCubeAdjoinCircleFstOne hD hDa R j := biprod.lift_fst _ _
+
 /-- Second projection of `resolutionCubeAdjoinCircleBiprodIso` is `π_X`. -/
 @[reassoc (attr := simp)] theorem resolutionCubeAdjoinCircleBiprodIso_hom_snd (j : ℤ) :
     (D.resolutionCubeAdjoinCircleBiprodIso hD hDa R j).hom ≫ biprod.snd =
       D.resolutionCubeAdjoinCircleSndX hD hDa R j := biprod.lift_snd _ _
+
 /-- First inclusion into the inverse of `resolutionCubeAdjoinCircleBiprodIso` is `ι₁`. -/
 @[reassoc (attr := simp)] theorem inl_resolutionCubeAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inl ≫ (D.resolutionCubeAdjoinCircleBiprodIso hD hDa R j).inv =
       D.resolutionCubeAdjoinCircleInlOne hD hDa R j := biprod.inl_desc _ _
+
 /-- Second inclusion into the inverse of `resolutionCubeAdjoinCircleBiprodIso` is `ι_X`. -/
 @[reassoc (attr := simp)] theorem inr_resolutionCubeAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inr ≫ (D.resolutionCubeAdjoinCircleBiprodIso hD hDa R j).inv =
@@ -267,6 +281,7 @@ private def liftBracketMap {P Q : PDCode n} (hP : P.IsPlanar) (hQ : Q.IsPlanar) 
     P.khovanovBracket hP R j₁ ⟶ Q.khovanovBracket hQ R j₂ :=
   eqToHom (P.khovanovBracket_apply hP R j₁) ≫ NatTrans.cubeComplexMap η ≫
     eqToHom (Q.khovanovBracket_apply hQ R j₂).symm
+
 private theorem liftBracketMap_comp {P Q P' : PDCode n} (hP : P.IsPlanar)
     (hQ : Q.IsPlanar) (hP' : P'.IsPlanar) {j₁ j₂ j₃ : ℤ}
     (η : P.resolutionCube hP R j₁ ⟶ Q.resolutionCube hQ R j₂)
@@ -274,6 +289,7 @@ private theorem liftBracketMap_comp {P Q P' : PDCode n} (hP : P.IsPlanar)
     liftBracketMap R hP hQ η ≫ liftBracketMap R hQ hP' ζ = liftBracketMap R hP hP' (η ≫ ζ) := by
   simp only [liftBracketMap, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [← Category.assoc (NatTrans.cubeComplexMap _), ← NatTrans.cubeComplexMap_comp]
+
 private theorem liftBracketMap_zero {P Q : PDCode n} (hP : P.IsPlanar) (hQ : Q.IsPlanar)
     (j₁ j₂ : ℤ) :
     liftBracketMap R hP hQ (0 : P.resolutionCube hP R j₁ ⟶ Q.resolutionCube hQ R j₂) = 0 := by
@@ -286,39 +302,46 @@ private theorem liftBracketMap_zero {P Q : PDCode n} (hP : P.IsPlanar) (hQ : Q.I
 def khovanovBracketAdjoinCircleInlOne (j : ℤ) :
     D.khovanovBracket hD R (j - 1) ⟶ D.adjoinCircle.khovanovBracket hDa R j :=
   liftBracketMap R hD hDa (D.resolutionCubeAdjoinCircleInlOne hD hDa R j)
+
 /-- Cochain map `ι_X : ⟦D⟧^{j + 1} ⟶ ⟦D ⊔ U⟧^j`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovBracketAdjoinCircleInrX (j : ℤ) :
     D.khovanovBracket hD R (j + 1) ⟶ D.adjoinCircle.khovanovBracket hDa R j :=
   liftBracketMap R hD hDa (D.resolutionCubeAdjoinCircleInrX hD hDa R j)
+
 /-- Cochain map `π₁ : ⟦D ⊔ U⟧^j ⟶ ⟦D⟧^{j - 1}`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovBracketAdjoinCircleFstOne (j : ℤ) :
     D.adjoinCircle.khovanovBracket hDa R j ⟶ D.khovanovBracket hD R (j - 1) :=
   liftBracketMap R hDa hD (D.resolutionCubeAdjoinCircleFstOne hD hDa R j)
+
 /-- Cochain map `π_X : ⟦D ⊔ U⟧^j ⟶ ⟦D⟧^{j + 1}`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovBracketAdjoinCircleSndX (j : ℤ) :
     D.adjoinCircle.khovanovBracket hDa R j ⟶ D.khovanovBracket hD R (j + 1) :=
   liftBracketMap R hDa hD (D.resolutionCubeAdjoinCircleSndX hD hDa R j)
+
 /-- Defining formula for `khovanovBracketAdjoinCircleInlOne`. -/
 theorem khovanovBracketAdjoinCircleInlOne_def (j : ℤ) :
     D.khovanovBracketAdjoinCircleInlOne hD hDa R j =
       eqToHom (D.khovanovBracket_apply hD R (j - 1)) ≫
         NatTrans.cubeComplexMap (D.resolutionCubeAdjoinCircleInlOne hD hDa R j) ≫
         eqToHom (D.adjoinCircle.khovanovBracket_apply hDa R j).symm := (rfl)
+
 /-- Defining formula for `khovanovBracketAdjoinCircleInrX`. -/
 theorem khovanovBracketAdjoinCircleInrX_def (j : ℤ) :
     D.khovanovBracketAdjoinCircleInrX hD hDa R j =
       eqToHom (D.khovanovBracket_apply hD R (j + 1)) ≫
         NatTrans.cubeComplexMap (D.resolutionCubeAdjoinCircleInrX hD hDa R j) ≫
         eqToHom (D.adjoinCircle.khovanovBracket_apply hDa R j).symm := (rfl)
+
 /-- Defining formula for `khovanovBracketAdjoinCircleFstOne`. -/
 theorem khovanovBracketAdjoinCircleFstOne_def (j : ℤ) :
     D.khovanovBracketAdjoinCircleFstOne hD hDa R j =
       eqToHom (D.adjoinCircle.khovanovBracket_apply hDa R j) ≫
         NatTrans.cubeComplexMap (D.resolutionCubeAdjoinCircleFstOne hD hDa R j) ≫
         eqToHom (D.khovanovBracket_apply hD R (j - 1)).symm := (rfl)
+
 /-- Defining formula for `khovanovBracketAdjoinCircleSndX`. -/
 theorem khovanovBracketAdjoinCircleSndX_def (j : ℤ) :
     D.khovanovBracketAdjoinCircleSndX hD hDa R j =
@@ -332,24 +355,28 @@ theorem khovanovBracketAdjoinCircleSndX_def (j : ℤ) :
       D.khovanovBracketAdjoinCircleFstOne hD hDa R j = 𝟙 _ := by
   rw [khovanovBracketAdjoinCircleInlOne, khovanovBracketAdjoinCircleFstOne, liftBracketMap_comp,
     resolutionCubeAdjoinCircleInlOne_comp_fstOne]; simp [liftBracketMap]
+
 /-- Section-retraction identity `ι_X ≫ π_X = 𝟙` on unnormalized Khovanov brackets. -/
 @[reassoc (attr := simp)] theorem khovanovBracketAdjoinCircleInrX_comp_sndX (j : ℤ) :
     D.khovanovBracketAdjoinCircleInrX hD hDa R j ≫
       D.khovanovBracketAdjoinCircleSndX hD hDa R j = 𝟙 _ := by
   rw [khovanovBracketAdjoinCircleInrX, khovanovBracketAdjoinCircleSndX, liftBracketMap_comp,
     resolutionCubeAdjoinCircleInrX_comp_sndX]; simp [liftBracketMap]
+
 /-- Orthogonality relation `ι₁ ≫ π_X = 0` on unnormalized Khovanov brackets. -/
 @[reassoc (attr := simp)] theorem khovanovBracketAdjoinCircleInlOne_comp_sndX (j : ℤ) :
     D.khovanovBracketAdjoinCircleInlOne hD hDa R j ≫
       D.khovanovBracketAdjoinCircleSndX hD hDa R j = 0 := by
   rw [khovanovBracketAdjoinCircleInlOne, khovanovBracketAdjoinCircleSndX, liftBracketMap_comp,
     resolutionCubeAdjoinCircleInlOne_comp_sndX, liftBracketMap_zero]
+
 /-- Orthogonality relation `ι_X ≫ π₁ = 0` on unnormalized Khovanov brackets. -/
 @[reassoc (attr := simp)] theorem khovanovBracketAdjoinCircleInrX_comp_fstOne (j : ℤ) :
     D.khovanovBracketAdjoinCircleInrX hD hDa R j ≫
       D.khovanovBracketAdjoinCircleFstOne hD hDa R j = 0 := by
   rw [khovanovBracketAdjoinCircleInrX, khovanovBracketAdjoinCircleFstOne, liftBracketMap_comp,
     resolutionCubeAdjoinCircleInrX_comp_fstOne, liftBracketMap_zero]
+
 /-- Completeness relation `π₁ ≫ ι₁ + π_X ≫ ι_X = 𝟙` on unnormalized Khovanov brackets. -/
 theorem khovanovBracketAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX (j : ℤ) :
     D.khovanovBracketAdjoinCircleFstOne hD hDa R j ≫
@@ -373,18 +400,22 @@ def khovanovBracketAdjoinCircleBiprodIso (j : ℤ) :
     (D.khovanovBracketAdjoinCircleSndX hD hDa R j) (D.khovanovBracketAdjoinCircleInlOne hD hDa R j)
     (D.khovanovBracketAdjoinCircleInrX hD hDa R j) (by simp) (by simp) (by simp) (by simp)
     (D.khovanovBracketAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX hD hDa R j)
+
 /-- First projection of `khovanovBracketAdjoinCircleBiprodIso` is `π₁`. -/
 @[reassoc (attr := simp)] theorem khovanovBracketAdjoinCircleBiprodIso_hom_fst (j : ℤ) :
     (D.khovanovBracketAdjoinCircleBiprodIso hD hDa R j).hom ≫ biprod.fst =
       D.khovanovBracketAdjoinCircleFstOne hD hDa R j := biprod.lift_fst _ _
+
 /-- Second projection of `khovanovBracketAdjoinCircleBiprodIso` is `π_X`. -/
 @[reassoc (attr := simp)] theorem khovanovBracketAdjoinCircleBiprodIso_hom_snd (j : ℤ) :
     (D.khovanovBracketAdjoinCircleBiprodIso hD hDa R j).hom ≫ biprod.snd =
       D.khovanovBracketAdjoinCircleSndX hD hDa R j := biprod.lift_snd _ _
+
 /-- First inclusion into the inverse of `khovanovBracketAdjoinCircleBiprodIso` is `ι₁`. -/
 @[reassoc (attr := simp)] theorem inl_khovanovBracketAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inl ≫ (D.khovanovBracketAdjoinCircleBiprodIso hD hDa R j).inv =
       D.khovanovBracketAdjoinCircleInlOne hD hDa R j := biprod.inl_desc _ _
+
 /-- Second inclusion into the inverse of `khovanovBracketAdjoinCircleBiprodIso` is `ι_X`. -/
 @[reassoc (attr := simp)] theorem inr_khovanovBracketAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inr ≫ (D.khovanovBracketAdjoinCircleBiprodIso hD hDa R j).inv =
@@ -414,6 +445,7 @@ private theorem adjoinCircle_bracket_index (j : ℤ) :
     j - (D.adjoinCircle o).positiveCrossingCount + 2 * (D.adjoinCircle o).negativeCrossingCount =
       j - D.positiveCrossingCount + 2 * D.negativeCrossingCount := by
   rw [positiveCrossingCount_adjoinCircle, negativeCrossingCount_adjoinCircle]
+
 private theorem adjoinCircle_cube_eq (j : ℤ) :
     D.toPDCode.adjoinCircle.resolutionCube ((D.toPDCode_adjoinCircle o) ▸ hDa) R
         (j - D.positiveCrossingCount + 2 * D.negativeCrossingCount) =
@@ -424,6 +456,7 @@ private theorem adjoinCircle_cube_eq (j : ℤ) :
       (k₁ k₂ : ℤ) (hk : k₁ = k₂), P.resolutionCube hP R k₁ = Q.resolutionCube hQ R k₂ := by
     rintro _ _ rfl _ _ _ _ rfl; rfl
   exact hc _ _ (D.toPDCode_adjoinCircle o).symm _ _ _ _ (adjoinCircle_bracket_index D o j).symm
+
 private theorem adjoinCircle_restriction_eq (j : ℤ) :
     ((ComplexShape.embeddingUp'Add (1 : ℤ) D.negativeCrossingCount).restrictionFunctor
         (ModuleCat.{u} R)).obj
@@ -440,6 +473,7 @@ private theorem adjoinCircle_restriction_eq (j : ℤ) :
             2 * (D.adjoinCircle o).negativeCrossingCount)).cubeComplex)
       (negativeCrossingCount_adjoinCircle D o).symm
   exact h1.trans (h2.trans ((D.adjoinCircle o).khovanovComplex_apply hDa R j).symm)
+
 private def liftNormalizedCubeMap {P₁ P₂ : OrientedPDCode n}
     (hP₁ : P₁.toPDCode.IsPlanar) (hP₂ : P₂.toPDCode.IsPlanar) (m : ℕ) {j₁ j₂ : ℤ}
     {F G : Finset (Fin n) ⥤ ModuleCat.{u} R} (η : F ⟶ G)
@@ -500,6 +534,7 @@ def khovanovComplexAdjoinCircleInlOne (j : ℤ) :
       D.toPDCode.resolutionCubeAdjoinCircleInlOne hD ((D.toPDCode_adjoinCircle o) ▸ hDa) R
         (j - D.positiveCrossingCount + 2 * D.negativeCrossingCount))
     (D.khovanovComplex_apply hD R (j - 1)) (adjoinCircle_restriction_eq D o hDa R j)
+
 /-- Cochain map `ι_X : C^{•, j + 1}(D; R) ⟶ C^{•, j}(D ⊔ U_o; R)`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovComplexAdjoinCircleInrX (j : ℤ) :
@@ -509,6 +544,7 @@ def khovanovComplexAdjoinCircleInrX (j : ℤ) :
       D.toPDCode.resolutionCubeAdjoinCircleInrX hD ((D.toPDCode_adjoinCircle o) ▸ hDa) R
         (j - D.positiveCrossingCount + 2 * D.negativeCrossingCount))
     (D.khovanovComplex_apply hD R (j + 1)) (adjoinCircle_restriction_eq D o hDa R j)
+
 /-- Cochain map `π₁ : C^{•, j}(D ⊔ U_o; R) ⟶ C^{•, j - 1}(D; R)`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovComplexAdjoinCircleFstOne (j : ℤ) :
@@ -518,6 +554,7 @@ def khovanovComplexAdjoinCircleFstOne (j : ℤ) :
       (j - D.positiveCrossingCount + 2 * D.negativeCrossingCount) ≫
       eqToHom (congrArg (D.toPDCode.resolutionCube hD R) (by omega)))
     (adjoinCircle_restriction_eq D o hDa R j).symm (D.khovanovComplex_apply hD R (j - 1)).symm
+
 /-- Cochain map `π_X : C^{•, j}(D ⊔ U_o; R) ⟶ C^{•, j + 1}(D; R)`
 (`\label{thm:khovanov-adjoin-circle-biproduct}`(i)). -/
 def khovanovComplexAdjoinCircleSndX (j : ℤ) :
@@ -542,6 +579,7 @@ theorem khovanovComplexι_khovanovComplexAdjoinCircleInlOne_f (j : ℤ) {i : ℤ
   erw [khovanovComplexAdjoinCircleInlOne, khovanovComplexι_liftNormalizedCubeMap_f R _ rfl
     (adjoinCircle_cube_eq D o hDa R j) rfl (negativeCrossingCount_adjoinCircle D o)]
   simp [eqToHom_app]
+
 /-- Action of `khovanovComplexAdjoinCircleInrX` on a state-vertex summand `S`. -/
 @[reassoc (attr := simp)]
 theorem khovanovComplexι_khovanovComplexAdjoinCircleInrX_f (j : ℤ) {i : ℤ}
@@ -556,6 +594,7 @@ theorem khovanovComplexι_khovanovComplexAdjoinCircleInrX_f (j : ℤ) {i : ℤ}
   erw [khovanovComplexAdjoinCircleInrX, khovanovComplexι_liftNormalizedCubeMap_f R _ rfl
     (adjoinCircle_cube_eq D o hDa R j) rfl (negativeCrossingCount_adjoinCircle D o)]
   simp [eqToHom_app]
+
 /-- Action of `khovanovComplexAdjoinCircleFstOne` on a state-vertex summand `S`. -/
 @[reassoc (attr := simp)]
 theorem khovanovComplexι_khovanovComplexAdjoinCircleFstOne_f (j : ℤ) {i : ℤ}
@@ -571,6 +610,7 @@ theorem khovanovComplexι_khovanovComplexAdjoinCircleFstOne_f (j : ℤ) {i : ℤ
   erw [khovanovComplexAdjoinCircleFstOne, khovanovComplexι_liftNormalizedCubeMap_f R _
     (adjoinCircle_cube_eq D o hDa R j).symm rfl (negativeCrossingCount_adjoinCircle D o) rfl]
   simp [eqToHom_app]
+
 /-- Action of `khovanovComplexAdjoinCircleSndX` on a state-vertex summand `S`. -/
 @[reassoc (attr := simp)]
 theorem khovanovComplexι_khovanovComplexAdjoinCircleSndX_f (j : ℤ) {i : ℤ}
@@ -593,24 +633,28 @@ theorem khovanovComplexι_khovanovComplexAdjoinCircleSndX_f (j : ℤ) {i : ℤ}
       D.khovanovComplexAdjoinCircleFstOne o hD hDa R j = 𝟙 _ := by
   ext i : 1; refine D.khovanovComplex_hom_ext hD R (j - 1) fun S ↦ ?_
   simp [← NatTrans.comp_app_assoc]
+
 /-- Section-retraction identity `ι_X ≫ π_X = 𝟙` on normalized Khovanov cochain complexes. -/
 @[reassoc (attr := simp)] theorem khovanovComplexAdjoinCircleInrX_comp_sndX (j : ℤ) :
     D.khovanovComplexAdjoinCircleInrX o hD hDa R j ≫
       D.khovanovComplexAdjoinCircleSndX o hD hDa R j = 𝟙 _ := by
   ext i : 1; refine D.khovanovComplex_hom_ext hD R (j + 1) fun S ↦ ?_
   simp [← NatTrans.comp_app_assoc]
+
 /-- Orthogonality relation `ι₁ ≫ π_X = 0` on normalized Khovanov cochain complexes. -/
 @[reassoc (attr := simp)] theorem khovanovComplexAdjoinCircleInlOne_comp_sndX (j : ℤ) :
     D.khovanovComplexAdjoinCircleInlOne o hD hDa R j ≫
       D.khovanovComplexAdjoinCircleSndX o hD hDa R j = 0 := by
   ext i : 1; refine D.khovanovComplex_hom_ext hD R (j - 1) fun S ↦ ?_
   simp [← NatTrans.comp_app_assoc]
+
 /-- Orthogonality relation `ι_X ≫ π₁ = 0` on normalized Khovanov cochain complexes. -/
 @[reassoc (attr := simp)] theorem khovanovComplexAdjoinCircleInrX_comp_fstOne (j : ℤ) :
     D.khovanovComplexAdjoinCircleInrX o hD hDa R j ≫
       D.khovanovComplexAdjoinCircleFstOne o hD hDa R j = 0 := by
   ext i : 1; refine D.khovanovComplex_hom_ext hD R (j + 1) fun S ↦ ?_
   simp [← NatTrans.comp_app_assoc]
+
 /-- Completeness relation `π₁ ≫ ι₁ + π_X ≫ ι_X = 𝟙` on normalized Khovanov cochain complexes. -/
 theorem khovanovComplexAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX (j : ℤ) :
     D.khovanovComplexAdjoinCircleFstOne o hD hDa R j ≫
@@ -640,18 +684,22 @@ def khovanovComplexAdjoinCircleBiprodIso (j : ℤ) :
     (D.khovanovComplexAdjoinCircleInlOne o hD hDa R j)
     (D.khovanovComplexAdjoinCircleInrX o hD hDa R j) (by simp) (by simp) (by simp) (by simp)
     (D.khovanovComplexAdjoinCircleFstOne_comp_inlOne_add_sndX_comp_inrX o hD hDa R j)
+
 /-- First projection of `khovanovComplexAdjoinCircleBiprodIso` is `π₁`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexAdjoinCircleBiprodIso_hom_fst (j : ℤ) :
     (D.khovanovComplexAdjoinCircleBiprodIso o hD hDa R j).hom ≫ biprod.fst =
       D.khovanovComplexAdjoinCircleFstOne o hD hDa R j := biprod.lift_fst _ _
+
 /-- Second projection of `khovanovComplexAdjoinCircleBiprodIso` is `π_X`. -/
 @[reassoc (attr := simp)] theorem khovanovComplexAdjoinCircleBiprodIso_hom_snd (j : ℤ) :
     (D.khovanovComplexAdjoinCircleBiprodIso o hD hDa R j).hom ≫ biprod.snd =
       D.khovanovComplexAdjoinCircleSndX o hD hDa R j := biprod.lift_snd _ _
+
 /-- First inclusion into the inverse of `khovanovComplexAdjoinCircleBiprodIso` is `ι₁`. -/
 @[reassoc (attr := simp)] theorem inl_khovanovComplexAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inl ≫ (D.khovanovComplexAdjoinCircleBiprodIso o hD hDa R j).inv =
       D.khovanovComplexAdjoinCircleInlOne o hD hDa R j := biprod.inl_desc _ _
+
 /-- Second inclusion into the inverse of `khovanovComplexAdjoinCircleBiprodIso` is `ι_X`. -/
 @[reassoc (attr := simp)] theorem inr_khovanovComplexAdjoinCircleBiprodIso_inv (j : ℤ) :
     biprod.inr ≫ (D.khovanovComplexAdjoinCircleBiprodIso o hD hDa R j).inv =
@@ -667,6 +715,7 @@ def khovanovHomologyAdjoinCircleBiprodIso (i j : ℤ) :
     (D.khovanovComplexAdjoinCircleBiprodIso o hD hDa R j) ≪≫
     HomologicalComplex.homologyBiprodIso
       (D.khovanovComplex hD R (j - 1)) (D.khovanovComplex hD R (j + 1)) i
+
 /-- First projection of `khovanovHomologyAdjoinCircleBiprodIso` is `homologyMap` of `π₁`. -/
 @[reassoc (attr := simp)] theorem khovanovHomologyAdjoinCircleBiprodIso_hom_fst (i j : ℤ) :
     (D.khovanovHomologyAdjoinCircleBiprodIso o hD hDa R i j).hom ≫ biprod.fst =
@@ -674,6 +723,7 @@ def khovanovHomologyAdjoinCircleBiprodIso (i j : ℤ) :
   change (homologyMap (biprod.lift _ _) i ≫
     (HomologicalComplex.homologyBiprodIso _ _ i).hom) ≫ biprod.fst = _
   rw [HomologicalComplex.homologyMap_biprod_lift_comp_homologyBiprodIso_hom, biprod.lift_fst]
+
 /-- Second projection of `khovanovHomologyAdjoinCircleBiprodIso` is `homologyMap` of `π_X`. -/
 @[reassoc (attr := simp)] theorem khovanovHomologyAdjoinCircleBiprodIso_hom_snd (i j : ℤ) :
     (D.khovanovHomologyAdjoinCircleBiprodIso o hD hDa R i j).hom ≫ biprod.snd =
@@ -681,6 +731,7 @@ def khovanovHomologyAdjoinCircleBiprodIso (i j : ℤ) :
   change (homologyMap (biprod.lift _ _) i ≫
     (HomologicalComplex.homologyBiprodIso _ _ i).hom) ≫ biprod.snd = _
   rw [HomologicalComplex.homologyMap_biprod_lift_comp_homologyBiprodIso_hom, biprod.lift_snd]
+
 /-- First inclusion into the inverse of `khovanovHomologyAdjoinCircleBiprodIso` is `homologyMap`
 of `ι₁`. -/
 @[reassoc (attr := simp)] theorem inl_khovanovHomologyAdjoinCircleBiprodIso_inv (i j : ℤ) :
@@ -688,6 +739,7 @@ of `ι₁`. -/
       homologyMap (D.khovanovComplexAdjoinCircleInlOne o hD hDa R j) i := by
   rw [← cancel_mono (D.khovanovHomologyAdjoinCircleBiprodIso o hD hDa R i j).hom]
   apply biprod.hom_ext <;> simp [← homologyMap_comp]
+
 /-- Second inclusion into the inverse of `khovanovHomologyAdjoinCircleBiprodIso` is `homologyMap`
 of `ι_X`. -/
 @[reassoc (attr := simp)] theorem inr_khovanovHomologyAdjoinCircleBiprodIso_inv (i j : ℤ) :
@@ -850,6 +902,7 @@ def reducedKhovanovComplexAdjoinCircleIso (j : ℤ) :
       (by simp) (by simp)
       (by rw [D.khovanovComplexMarkX_adjoinCircleMark_eq o hD hDa R j, Category.assoc,
             eqToHom_trans_assoc])
+
 /-- Composing the inverse of `reducedKhovanovComplexAdjoinCircleIso` with `reducedKhovanovComplexι`
 recovers `khovanovComplexAdjoinCircleInrX`. -/
 @[reassoc (attr := simp)]
@@ -868,6 +921,7 @@ theorem reducedKhovanovComplexAdjoinCircleIso_inv_comp_ι (j : ℤ) :
         eqToHom (congrArg ((D.adjoinCircle o).khovanovComplex hDa R) hab) =
       D.khovanovComplexAdjoinCircleInrX o hD hDa R b := by rintro _ _ rfl; simp
   exact hcast (j + 1 - 1) j (by omega)
+
 /-- Composing `reducedKhovanovComplexπ` with `reducedKhovanovComplexAdjoinCircleIso` recovers
 `khovanovComplexAdjoinCircleFstOne`. -/
 @[reassoc (attr := simp)]
@@ -896,11 +950,13 @@ def reducedKhovanovHomologyAdjoinCircleIso (i j : ℤ) :
       D.khovanovHomology hD R i j :=
   (homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
     (D.reducedKhovanovComplexAdjoinCircleIso o hD hDa R j)
+
 /-- Forward morphism of `reducedKhovanovHomologyAdjoinCircleIso` is `homologyMap` of the
 underlying cochain isomorphism. -/
 @[simp] theorem reducedKhovanovHomologyAdjoinCircleIso_hom (i j : ℤ) :
     (D.reducedKhovanovHomologyAdjoinCircleIso o hD hDa R i j).hom =
       homologyMap (D.reducedKhovanovComplexAdjoinCircleIso o hD hDa R j).hom i := (rfl)
+
 /-- Inverse morphism of `reducedKhovanovHomologyAdjoinCircleIso` is `homologyMap` of the inverse
 cochain isomorphism. -/
 @[simp] theorem reducedKhovanovHomologyAdjoinCircleIso_inv (i j : ℤ) :

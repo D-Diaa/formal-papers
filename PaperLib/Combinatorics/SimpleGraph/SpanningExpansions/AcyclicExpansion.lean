@@ -47,33 +47,42 @@ section Definitions
 unique source vertex of `ρ.toDigraph`. -/
 def AcyclicOrientation.HasUniqueSource {W : Type*} {H : SimpleGraph W}
     (ρ : H.AcyclicOrientation) (v : W) : Prop := ∀ w : W, ρ.toDigraph.IsSource w ↔ w = v
+
 /-- Definitional expansion of `SimpleGraph.AcyclicOrientation.HasUniqueSource`. -/
 theorem AcyclicOrientation.hasUniqueSource_def {W : Type*} {H : SimpleGraph W}
     (ρ : H.AcyclicOrientation) (v : W) :
     ρ.HasUniqueSource v = ∀ w : W, ρ.toDigraph.IsSource w ↔ w = v := rfl
+
 /-- Characterization of `SimpleGraph.AcyclicOrientation.HasUniqueSource`. -/
 @[simp, grind =] theorem AcyclicOrientation.hasUniqueSource_iff {W : Type*} {H : SimpleGraph W}
     {ρ : H.AcyclicOrientation} {v : W} :
     ρ.HasUniqueSource v ↔ ∀ w : W, ρ.toDigraph.IsSource w ↔ w = v := Iff.rfl
+
 /-- Number $\mathrm{ao}(H, v) = |\mathrm{AO}(H, v)|$ of acyclic orientations of `H` with unique
 source `v`. -/
 noncomputable def uniqueSourceAOCount {W : Type*} (H : SimpleGraph W) (v : W) : ℕ :=
   Nat.card {ρ : H.AcyclicOrientation // ρ.HasUniqueSource v}
+
 /-- Definitional expansion of `SimpleGraph.uniqueSourceAOCount`. -/
 theorem uniqueSourceAOCount_def {W : Type*} (H : SimpleGraph W) (v : W) :
     H.uniqueSourceAOCount v = Nat.card {ρ : H.AcyclicOrientation // ρ.HasUniqueSource v} := rfl
+
 /-- Pull back an explicit vertex `LinearOrder` along an embedding `f : W ↪ V`. -/
 @[instance_reducible] def comapVertexLinearOrder {V W : Type*} (linV : LinearOrder V)
     (f : W ↪ V) : LinearOrder W := @LinearOrder.lift' W V linV f f.injective
+
 /-- Definitional expansion of `SimpleGraph.comapVertexLinearOrder`. -/
 theorem comapVertexLinearOrder_def {V W : Type*} (linV : LinearOrder V) (f : W ↪ V) :
     comapVertexLinearOrder linV f = @LinearOrder.lift' W V linV f f.injective := rfl
+
 /-- `le` characterization for `SimpleGraph.comapVertexLinearOrder`. -/
 theorem comapVertexLinearOrder_le_iff {V W : Type*} (linV : LinearOrder V) (f : W ↪ V)
     (x y : W) : (comapVertexLinearOrder linV f).le x y ↔ linV.le (f x) (f y) := Iff.rfl
+
 /-- `lt` characterization for `SimpleGraph.comapVertexLinearOrder`. -/
 theorem comapVertexLinearOrder_lt_iff {V W : Type*} (linV : LinearOrder V) (f : W ↪ V)
     (x y : W) : (comapVertexLinearOrder linV f).lt x y ↔ linV.lt (f x) (f y) := Iff.rfl
+
 /-- Greene–Zaslavsky vertex-partition unique-source polynomial
 $A_G(X) = \sum_{\pi \in \mathcal{P}(V)} \prod_{S \in \pi} \mathrm{ao}(G[S], \min(S)) X^{|S| - 1}$
 with respect to an explicit vertex linear order `linV` (`0` when `V` is infinite). -/
@@ -89,6 +98,7 @@ noncomputable def acyclicExpansionPoly {V : Type*} (G : SimpleGraph V)
           @Finset.min'_mem V linV S.1
             (@Finpartition.nonempty_of_mem_parts V linV.toDecidableEq _ p.2 S.1 S.2)⟩ :
         Polynomial ℤ) * Polynomial.X ^ (S.1.card - 1)
+
 /-- Definitional expansion of `SimpleGraph.acyclicExpansionPoly`. -/
 theorem acyclicExpansionPoly_def {V : Type*} (G : SimpleGraph V) (linV : LinearOrder V) :
     G.acyclicExpansionPoly linV =
@@ -102,6 +112,7 @@ theorem acyclicExpansionPoly_def {V : Type*} (G : SimpleGraph V) (linV : LinearO
               @Finset.min'_mem V linV S.1
                 (@Finpartition.nonempty_of_mem_parts V linV.toDecidableEq _ p.2 S.1 S.2)⟩ :
             Polynomial ℤ) * Polynomial.X ^ (S.1.card - 1) := rfl
+
 private def finpartitionCastDecEq {V : Type*} (d₁ d₂ : DecidableEq V) {u₁ u₂ : Finset V}
     (hu : u₁ = u₂) (π : @Finpartition (Finset V) (@Finset.instLattice V d₁) _ u₁) :
     @Finpartition (Finset V) (@Finset.instLattice V d₂) _ u₂ :=
@@ -110,6 +121,7 @@ private def finpartitionCastDecEq {V : Type*} (d₁ d₂ : DecidableEq V) {u₁ 
     (fun p hp ↦ hu ▸ @Finpartition.subset V d₁ u₁ π p hp)
     (fun a ha ↦ @Finpartition.existsUnique_mem V d₁ u₁ π a (hu.symm ▸ ha))
     (@Finpartition.bot_notMem (Finset V) (@Finset.instLattice V d₁) _ u₁ π)
+
 /-- Explicit `Finpartition` sum formula for `SimpleGraph.acyclicExpansionPoly` under any
 `[Fintype V]` and `[DecidableEq V]` instances. -/
 theorem acyclicExpansionPoly_eq_sum_finpartition {V : Type*} [ft : Fintype V] [de : DecidableEq V]
@@ -142,18 +154,22 @@ variable {W : Type*} {H : SimpleGraph W}
 /-- If `ρ.HasUniqueSource v`, then `v` is a source of `ρ.toDigraph`. -/
 theorem HasUniqueSource.isSource {ρ : H.AcyclicOrientation} {v : W} (h : ρ.HasUniqueSource v) :
     ρ.toDigraph.IsSource v := (h v).mpr rfl
+
 /-- If `ρ.HasUniqueSource v`, any source of `ρ.toDigraph` equals `v`. -/
 theorem HasUniqueSource.eq_of_isSource {ρ : H.AcyclicOrientation} {v w : W}
     (h : ρ.HasUniqueSource v) (hw : ρ.toDigraph.IsSource w) : w = v := (h w).mp hw
+
 /-- Unique-source vertices of an acyclic orientation are unique. -/
 theorem HasUniqueSource.unique {ρ : H.AcyclicOrientation} {u v : W}
     (hu : ρ.HasUniqueSource u) (hv : ρ.HasUniqueSource v) : u = v := hv.eq_of_isSource hu.isSource
+
 private lemma isMin_inducedPoset_iff_isSource (ρ : H.AcyclicOrientation) (w : W) :
     IsMin (⟨w⟩ : ρ.InducedPoset) ↔ ρ.toDigraph.IsSource w := by
   rw [Digraph.isSource_iff]
   refine ⟨fun hmin u huw ↦ not_lt_of_ge (hmin (InducedPoset.mk_lt_mk_of_adj huw).le)
     (InducedPoset.mk_lt_mk_of_adj huw), fun hsrc y hyw ↦ (InducedPoset.ext
       ((Digraph.isSource_iff.mpr hsrc).eq_of_reflTransGen (InducedPoset.le_iff.mp hyw))).ge⟩
+
 /-- Incoming-arc criterion for `SimpleGraph.AcyclicOrientation.HasUniqueSource` on `[Finite W]`. -/
 theorem hasUniqueSource_iff_forall_ne_exists_adj [Finite W] {ρ : H.AcyclicOrientation} {v : W} :
     ρ.HasUniqueSource v ↔ ∀ w ≠ v, ∃ u, ρ.toDigraph.Adj u w := by
@@ -164,6 +180,7 @@ theorem hasUniqueSource_iff_forall_ne_exists_adj [Finite W] {ρ : H.AcyclicOrien
     have hsv : s = v := by by_contra hne; obtain ⟨u, hus⟩ := hall s hne; exact hs.not_adj u hus
     subst hsv; exact fun w ↦ ⟨fun hw ↦ by
       by_contra hne; obtain ⟨u, huw⟩ := hall w hne; exact hw.not_adj u huw, fun h ↦ h ▸ hs⟩
+
 /-- Directed-reachability criterion for `HasUniqueSource` on `[Finite W]`. -/
 theorem hasUniqueSource_iff_forall_reachable [Finite W] {ρ : H.AcyclicOrientation} {v : W} :
     ρ.HasUniqueSource v ↔ ∀ w, Relation.ReflTransGen ρ.toDigraph.Adj v w := by
@@ -176,6 +193,7 @@ theorem hasUniqueSource_iff_forall_reachable [Finite W] {ρ : H.AcyclicOrientati
     have hv_src : ρ.toDigraph.IsSource v := Digraph.isSource_iff.mpr fun u huv ↦
       ρ.isAcyclic v (Relation.TransGen.tail' (hreach u) huv)
     exact fun w ↦ ⟨fun hw ↦ (hw.eq_of_reflTransGen (hreach w)).symm, fun h ↦ h ▸ hv_src⟩
+
 /-- Poset-height criterion for `HasUniqueSource`: on `[Finite W]`, `v` is the unique vertex of
 height `1` in `ρ.InducedPoset`. -/
 theorem HasUniqueSource.posetHeight_eq_one_iff [Finite W] {ρ : H.AcyclicOrientation} {v w : W}
@@ -183,6 +201,7 @@ theorem HasUniqueSource.posetHeight_eq_one_iff [Finite W] {ρ : H.AcyclicOrienta
     Order.posetHeight ρ.InducedPoset ((InducedPoset.equivVertex ρ).symm w) = 1 ↔ w = v := by
   rw [InducedPoset.equivVertex_symm_apply, Order.posetHeight_eq_one_iff,
     isMin_inducedPoset_iff_isSource]; exact h w
+
 /-- Adjacent vertices in `H` have distinct `Order.posetHeight` in `ρ.InducedPoset`. -/
 theorem posetHeight_ne_of_adj [Finite W] (ρ : H.AcyclicOrientation) {u w : W} (hadj : H.Adj u w) :
     Order.posetHeight ρ.InducedPoset ((InducedPoset.equivVertex ρ).symm u) ≠
@@ -191,6 +210,7 @@ theorem posetHeight_ne_of_adj [Finite W] (ρ : H.AcyclicOrientation) {u w : W} (
   exact (ρ.adj_iff_or_rev.mp hadj).elim
     (fun h ↦ (Order.posetHeight_lt_of_lt (InducedPoset.mk_lt_mk_of_adj h)).ne)
     fun h ↦ (Order.posetHeight_lt_of_lt (InducedPoset.mk_lt_mk_of_adj h)).ne'
+
 /-- Every vertex of height `> 1` in `ρ.InducedPoset` has an incoming arc from height one less. -/
 theorem exists_adj_posetHeight_add_one [Finite W] (ρ : H.AcyclicOrientation) {w : W}
     (hw : 1 < Order.posetHeight ρ.InducedPoset ((InducedPoset.equivVertex ρ).symm w)) :
@@ -206,6 +226,7 @@ theorem exists_adj_posetHeight_add_one [Finite W] (ρ : H.AcyclicOrientation) {w
     Order.posetHeight_lt_of_lt (InducedPoset.mk_lt_mk_of_adj huw)
   refine ⟨u, huw, ?_⟩
   rw [InducedPoset.equivVertex_symm_apply, InducedPoset.equivVertex_symm_apply]; omega
+
 /-- If `H` on `[Finite W]` admits an acyclic orientation with unique source `v`, `H` is connected.
 -/
 theorem HasUniqueSource.connected [Finite W] {ρ : H.AcyclicOrientation} {v : W}
@@ -229,6 +250,7 @@ end AcyclicOrientation
       uniq := fun ⟨ρ, _⟩ ↦ Subtype.ext <| AcyclicOrientation.ext <|
         Digraph.isOrientationOf_bot_iff.mp (hH ▸ ρ.isOrientationOf) }
   rw [uniqueSourceAOCount_def, Nat.card_unique]
+
 /-- If `H` is disconnected on `[Finite W]`, then `H.uniqueSourceAOCount v = 0`. -/
 theorem uniqueSourceAOCount_eq_zero_of_not_connected {W : Type*} [Finite W]
     {H : SimpleGraph W} {v : W} (h : ¬ H.Connected) : H.uniqueSourceAOCount v = 0 := by
@@ -248,6 +270,7 @@ private def mapAOPriv {W₁ W₂ : Type*} {H₁ : SimpleGraph W₁} {H₂ : Simp
   isAcyclic := (Digraph.Iso.isAcyclic_iff
     { toEquiv := f.toEquiv, map_rel_iff' := fun {a b} ↦ by
         change ρ.toDigraph.Adj (f.symm (f a)) (f.symm (f b)) ↔ _; simp }).mp ρ.isAcyclic
+
 private lemma mapAOPriv_hasUniqueSource {W₁ W₂ : Type*}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (f : H₁ ≃g H₂)
     {ρ : H₁.AcyclicOrientation} {v : W₁} (h : ρ.HasUniqueSource v) :
@@ -260,6 +283,7 @@ private lemma mapAOPriv_hasUniqueSource {W₁ W₂ : Type*}
     obtain ⟨u, rfl⟩ := f.surjective z
     exact hw u (by simpa using (show ρ.toDigraph.Adj (f.symm (f u)) (f.symm (f w)) from hzw))
   rw [hsrc, AcyclicOrientation.hasUniqueSource_iff.mp h w, f.injective.eq_iff]
+
 /-- Graph isomorphisms preserve `SimpleGraph.uniqueSourceAOCount` (without finiteness). -/
 theorem Iso.uniqueSourceAOCount_eq {W₁ W₂ : Type*} {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂}
     (f : H₁ ≃g H₂) (v : W₁) : H₁.uniqueSourceAOCount v = H₂.uniqueSourceAOCount (f v) := by
@@ -279,6 +303,7 @@ private lemma contractProj_eq_left_iff {W : Type*} {v w₀ x : W} :
   rw [contractProj_eq_iff, Sym2.eq_iff]
   refine ⟨?_, fun h ↦ h.elim Or.inl fun hxw ↦ Or.inr (Or.inr ⟨hxw, rfl⟩)⟩
   rintro (rfl | ⟨rfl, rfl⟩ | ⟨rfl, _⟩) <;> [exact Or.inl rfl; exact Or.inl rfl; exact Or.inr rfl]
+
 private lemma eq_of_contractProj_eq_of_ne {W : Type*} {v w₀ x y : W} (hxv : x ≠ v) (hxw : x ≠ w₀)
     (heq : contractProj s(v, w₀) x = contractProj s(v, w₀) y) : x = y :=
   (contractProj_eq_iff.mp heq).elim id fun hp ↦
@@ -533,12 +558,14 @@ theorem uniqueSourceAOCount_eq_deleteEdges_add_contractEdge {W : Type*} [Finite 
     Nat.card_congr ((deleteArcEquiv hadj).trans
       (eqvBranch.trans (Equiv.sumCongr (Equiv.refl _) (twoSourceContractEquiv v w₀)))),
     Nat.card_sum]
+
 /-- Dot-notation alias of `SimpleGraph.uniqueSourceAOCount_eq_deleteEdges_add_contractEdge`. -/
 theorem Adj.uniqueSourceAOCount_eq_deleteEdges_add_contractEdge {W : Type*} [Finite W]
     {H : SimpleGraph W} {v w₀ : W} (hadj : H.Adj v w₀) :
     H.uniqueSourceAOCount v = (H.deleteEdges {s(v, w₀)}).uniqueSourceAOCount v +
       (H.contractEdge s(v, w₀)).uniqueSourceAOCount (contractProj s(v, w₀) v) :=
   SimpleGraph.uniqueSourceAOCount_eq_deleteEdges_add_contractEdge H hadj
+
 /-- When `s(v, w₀)` is a bridge of `H` (`H.Adj v w₀`), $\mathrm{ao}(H, v) =
 \mathrm{ao}(H / \{v, w_0\}, \bar{v})$. -/
 theorem uniqueSourceAOCount_eq_contractEdge_of_isBridge {W : Type*} [Finite W]
@@ -556,21 +583,25 @@ private noncomputable def blockTerm {V : Type*} (G : SimpleGraph V) (linV : Line
   if hS : S.Nonempty then ((G.induce (S : Set V)).uniqueSourceAOCount
     ⟨@Finset.min' V linV S hS, @Finset.min'_mem V linV S hS⟩ : Polynomial ℤ) *
     Polynomial.X ^ (S.card - 1) else 1
+
 private lemma acyclicExpansionPoly_eq_sum_prod_blockTerm {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (linV : LinearOrder V) : G.acyclicExpansionPoly linV =
       ∑ π : Finpartition (Finset.univ : Finset V), ∏ S ∈ π.parts, blockTerm G linV S := by
   rw [acyclicExpansionPoly_eq_sum_finpartition]; refine Finset.sum_congr rfl fun π _ ↦ ?_
   rw [← Finset.prod_attach π.parts (blockTerm G linV)]; refine Finset.prod_congr rfl fun S _ ↦ ?_
   have hne : S.1.Nonempty := π.nonempty_of_mem_parts S.2; simp only [blockTerm, hne, ↓reduceDIte]
+
 private lemma blockTerm_singleton {V : Type*} (G : SimpleGraph V) (linV : LinearOrder V) (u : V) :
     blockTerm G linV {u} = 1 := by
   let _ : Subsingleton ({u} : Finset V) := ⟨fun ⟨a, ha⟩ ⟨b, hb⟩ ↦ Subtype.ext
     ((Finset.mem_singleton.mp ha).trans (Finset.mem_singleton.mp hb).symm)⟩
   simp [blockTerm, Finset.singleton_nonempty u]
+
 private lemma blockTerm_congr_induce {V : Type*} {G₁ G₂ : SimpleGraph V} (linV : LinearOrder V)
     {S : Finset V} (h : G₁.induce (S : Set V) = G₂.induce (S : Set V)) :
     blockTerm G₁ linV S = blockTerm G₂ linV S := by
   by_cases hS : S.Nonempty <;> simp only [blockTerm, hS, ↓reduceDIte, h]
+
 private lemma finset_min'_map_emb {V W : Type*} (linV : LinearOrder V) (f : W ↪ V)
     {T : Finset W} (hT : T.Nonempty) : @Finset.min' V linV (T.map f) hT.map =
       f (@Finset.min' W (comapVertexLinearOrder linV f) T hT) := by
@@ -580,6 +611,7 @@ private lemma finset_min'_map_emb {V W : Type*} (linV : LinearOrder V) (f : W �
       (Finset.mem_map_of_mem f (@Finset.min'_mem W linW T hT)))
     (@Finset.le_min' V linV (T.map f) hT.map (f m) fun y hy ↦ ?_)
   obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hy; exact @Finset.min'_le W linW T x hx
+
 private lemma blockTerm_comap {V W : Type*} (G : SimpleGraph V) (linV : LinearOrder V)
     (f : W ↪ V) (T : Finset W) :
     blockTerm (G.comap f) (comapVertexLinearOrder linV f) T = blockTerm G linV (T.map f) := by
@@ -597,6 +629,7 @@ private lemma blockTerm_comap {V W : Type*} (G : SimpleGraph V) (linV : LinearOr
     exact congrArg _ (Subtype.ext (finset_min'_map_emb linV f hT).symm)
   · simp only [blockTerm, hT, show ¬ (T.map f).Nonempty from fun h ↦ hT (Finset.map_nonempty.mp h),
       ↓reduceDIte]
+
 private lemma finpartition_univ_eq_iff_part_eq {α : Type*} [Fintype α] [DecidableEq α]
     {P Q : Finpartition (Finset.univ : Finset α)} : P = Q ↔ ∀ x : α, P.part x = Q.part x := by
   refine ⟨fun h _ ↦ h ▸ rfl, fun h ↦ Finpartition.ext_iff.mpr ?_⟩
@@ -605,8 +638,10 @@ private lemma finpartition_univ_eq_iff_part_eq {α : Type*} [Fintype α] [Decida
     exact P.part_eq_of_mem hS hx ▸ h x ▸ Q.part_mem.mpr (Finset.mem_univ x)
   · obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts hS
     exact Q.part_eq_of_mem hS hx ▸ (h x).symm ▸ P.part_mem.mpr (Finset.mem_univ x)
+
 private lemma exists_contractProj_rep {W : Type*} (e : Sym2 W) (c : Quotient (edgeSetoid e)) :
     ∃ x : W, contractProj e x = c := Quotient.exists_rep c
+
 private lemma sum_parts_card_sub_one {α : Type*} [Fintype α] [DecidableEq α]
     (π : Finpartition (Finset.univ : Finset α)) :
     (∑ S ∈ π.parts, (S.card - 1)) = Fintype.card α - π.parts.card := by
@@ -764,11 +799,13 @@ def contractMinEmb {V : Type*} (linV : LinearOrder V) (e : Sym2 V) :
       rcases Sym2.mem_iff.mp hxe with rfl | rfl <;> rcases Sym2.mem_iff.mp hye with rfl | rfl
       exacts [Or.inl rfl, Or.inr rfl, Or.inr Sym2.eq_swap, Or.inl rfl]
   exacts [(hye (heq ▸ hm_mem)).elim, (hxe (heq.symm ▸ hm_mem)).elim, congrArg _ heq]
+
 /-- Contracted vertex `LinearOrder` on `Quotient (edgeSetoid e)` induced by `linV` via class
 minima ($C_1 \le_e C_2 \iff \min(C_1) \le \min(C_2)$). -/
 @[instance_reducible] def contractVertexLinearOrder {V : Type*} (linV : LinearOrder V)
     (e : Sym2 V) : LinearOrder (Quotient (edgeSetoid e)) :=
   comapVertexLinearOrder linV (contractMinEmb linV e)
+
 /-- Definitional expansion of `SimpleGraph.contractVertexLinearOrder`. -/
 theorem contractVertexLinearOrder_def {V : Type*} (linV : LinearOrder V) (e : Sym2 V) :
     contractVertexLinearOrder linV e = comapVertexLinearOrder linV (contractMinEmb linV e) := rfl
@@ -779,6 +816,7 @@ private lemma contractMinEmb_contractProj_of_min {V : Type*} (linV : LinearOrder
   let _ : Decidable (u₀ ∈ s(u₀, v₀)) := @Sym2.Mem.decidable V linV.toDecidableEq u₀ s(u₀, v₀)
   change (if u₀ ∈ s(u₀, v₀) then @min V linV.toMin u₀ v₀ else u₀) = u₀
   simp only [Sym2.mem_mk_left u₀ v₀, ↓reduceIte]; exact @min_eq_left V linV u₀ v₀ (hmin v₀)
+
 private lemma contractMinEmb_contractProj_of_notMem {V : Type*} (linV : LinearOrder V)
     {e : Sym2 V} {x : V} (hx : x ∉ e) : contractMinEmb linV e (contractProj e x) = x := by
   let _ : Decidable (x ∈ e) := @Sym2.Mem.decidable V linV.toDecidableEq x e
@@ -821,6 +859,7 @@ private noncomputable def contractEdgeInduceIso {V : Type*} (G : SimpleGraph V) 
       ⟨x, hxS⟩, ⟨y, hyS⟩, hxy,
       contractProj_eq_iff.mpr ((hrel ⟨x, hxS⟩ a).mpr (contractProj_eq_iff.mp hx)),
       contractProj_eq_iff.mpr ((hrel ⟨y, hyS⟩ b).mpr (contractProj_eq_iff.mp hy))⟩
+
 private lemma contractEdgeInduceIso_val_contractProj {V : Type*} (G : SimpleGraph V) {u₀ v₀ : V}
     {B₀ : Finset (Quotient (edgeSetoid s(u₀, v₀)))} {S : Finset V}
     (hS : ∀ x : V, x ∈ S ↔ contractProj s(u₀, v₀) x ∈ B₀) (hu₀ : u₀ ∈ S) (hv₀ : v₀ ∈ S)
@@ -1115,6 +1154,7 @@ theorem acyclicExpansionPoly_eq_forestPolynomial {V : Type*} [Finite V]
     (G : SimpleGraph V) (linV : LinearOrder V) :
     G.acyclicExpansionPoly linV = G.forestPolynomial :=
   acyclicExpansionPoly_eq_forestPolynomial_aux (Nat.card V + G.edgeSet.ncard) G linV le_rfl
+
 /-- On an edgeless graph `⊥` over a finite vertex type, `(⊥ : SimpleGraph V).acyclicExpansionPoly
 linV = 1`. -/
 @[simp] theorem acyclicExpansionPoly_bot {V : Type*} [Finite V] (linV : LinearOrder V) :
@@ -1172,6 +1212,7 @@ theorem aeval_chromaticPolynomial_eq_pow_mul_acyclicExpansionPoly {V K : Type*} 
       x ^ Nat.card V * Polynomial.aeval (-1 / x) (G.acyclicExpansionPoly linV) := by
   rw [G.acyclicExpansionPoly_eq_forestPolynomial linV,
     G.aeval_chromaticPolynomial_eq_pow_mul_forestPolynomial hx]
+
 /-- Dual reciprocal evaluation identity expressing `G.acyclicExpansionPoly` in terms of
 `G.chromaticPolynomial` over any field `K` (`x ≠ 0`). -/
 theorem aeval_acyclicExpansionPoly_eq_neg_pow_mul_chromaticPolynomial {V K : Type*} [Finite V]
@@ -1232,6 +1273,7 @@ theorem uniqueSourceAOCount_eq_coeff_forestPolynomial {W : Type*} [Finite W]
     simp only [hprod_eq, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, hne_deg, ↓reduceIte,
       mul_zero]
   · exact fun h ↦ (h (Finset.mem_univ π₀)).elim
+
 /-- Signed linear-coefficient identity $\mathrm{ao}(H, u) = (-1)^{|W| - 1} [X^1]\,\chi_H(X)$. -/
 theorem uniqueSourceAOCount_eq_signed_coeff_chromaticPolynomial {W : Type*} [Finite W]
     (H : SimpleGraph W) (u : W) : (H.uniqueSourceAOCount u : ℤ) =
@@ -1240,6 +1282,7 @@ theorem uniqueSourceAOCount_eq_signed_coeff_chromaticPolynomial {W : Type*} [Fin
     Nat.one_le_iff_ne_zero.mpr (Nat.card_ne_zero.mpr ⟨⟨u⟩, inferInstance⟩)
   rw [H.uniqueSourceAOCount_eq_coeff_forestPolynomial u,
     H.coeff_forestPolynomial (Nat.sub_le _ 1), show Nat.card W - (Nat.card W - 1) = 1 by omega]
+
 /-- **Greene–Zaslavsky source invariance**: on any finite simple graph `H`,
 $\mathrm{ao}(H, u) = \mathrm{ao}(H, v)$ for all vertices `u, v : W`. -/
 theorem uniqueSourceAOCount_eq {W : Type*} [Finite W] (H : SimpleGraph W) (u v : W) :
@@ -1256,24 +1299,28 @@ theorem hasUniqueSource_ofLinearOrder_completeGraph_fin_three :
   rw [AcyclicOrientation.hasUniqueSource_iff_forall_ne_exists_adj]; intro w hw
   exact ⟨0, (AcyclicOrientation.ofLinearOrder_adj_iff (completeGraph (Fin 3)) 0 w).mpr
     ⟨hw.symm, Nat.pos_of_ne_zero (Fin.val_ne_of_ne hw)⟩⟩
+
 /-- Triangle witness: `(completeGraph (Fin 3)).uniqueSourceAOCount u = 2` for every `u : Fin 3`. -/
 theorem uniqueSourceAOCount_completeGraph_fin_three (u : Fin 3) :
     (completeGraph (Fin 3)).uniqueSourceAOCount u = 2 := by
   apply Nat.cast_injective (R := ℤ)
   rw [uniqueSourceAOCount_eq_coeff_forestPolynomial, forestPolynomial_completeGraph_fin_three,
     Nat.card_fin]; simp [Polynomial.coeff_one, Polynomial.coeff_X]
+
 /-- Triangle polynomial witness: `(completeGraph (Fin 3)).acyclicExpansionPoly linV =
 1 + 3X + 2X^2` for every linear order `linV` on `Fin 3`. -/
 theorem acyclicExpansionPoly_completeGraph_fin_three (linV : LinearOrder (Fin 3)) :
     (completeGraph (Fin 3)).acyclicExpansionPoly linV =
       1 + 3 * Polynomial.X + 2 * Polynomial.X ^ 2 := by
   rw [acyclicExpansionPoly_eq_forestPolynomial, forestPolynomial_completeGraph_fin_three]
+
 /-- Four-cycle witness: `(cycleGraph 4).uniqueSourceAOCount u = 3` for every `u : Fin 4`. -/
 theorem uniqueSourceAOCount_cycleGraph_four (u : Fin 4) :
     (cycleGraph 4).uniqueSourceAOCount u = 3 := by
   apply Nat.cast_injective (R := ℤ)
   rw [uniqueSourceAOCount_eq_coeff_forestPolynomial, forestPolynomial_cycleGraph_four,
     Nat.card_fin]; simp [Polynomial.coeff_one, Polynomial.coeff_X]
+
 /-- Four-cycle polynomial witness: `(cycleGraph 4).acyclicExpansionPoly linV =
 1 + 4X + 6X^2 + 3X^3` for every linear order `linV` on `Fin 4`. -/
 theorem acyclicExpansionPoly_cycleGraph_four (linV : LinearOrder (Fin 4)) :

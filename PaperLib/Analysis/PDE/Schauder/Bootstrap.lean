@@ -66,16 +66,19 @@ def IsLocalCkAlpha (k : ℕ) (α : ℝ≥0) (f : E → ℝ) (U : Set E) : Prop :
 private theorem norm_eVec (p : Fin (m + 1)) : ‖eVec p‖ = 1 := by
   have h := PiLp.norm_single (2 : ENNReal) (fun _ : Fin (m + 1) ↦ ℝ) p (1 : ℝ)
   simpa only [norm_one] using h
+
 private theorem compContinuousMultilinearMap_sub {F G : Type*} {k : ℕ}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     (L : F →L[ℝ] G) (A B : E [×k]→L[ℝ] F) :
     L.compContinuousMultilinearMap (A - B) =
       L.compContinuousMultilinearMap A - L.compContinuousMultilinearMap B := by
   ext v; simp [ContinuousLinearMap.compContinuousMultilinearMap_coe]
+
 private theorem dist_iteratedFDeriv_zero {u : E → ℝ} (y z : E) :
     dist (iteratedFDeriv ℝ 0 u y) (iteratedFDeriv ℝ 0 u z) = dist (u y) (u z) := by
   rw [dist_eq_norm, dist_eq_norm, iteratedFDeriv_zero_eq_comp, Function.comp_apply,
     Function.comp_apply, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map]
+
 private theorem dist_iteratedFDeriv_one {u : E → ℝ} (y z : E) :
     dist (iteratedFDeriv ℝ 1 u y) (iteratedFDeriv ℝ 1 u z) =
       dist (fderiv ℝ u y) (fderiv ℝ u z) := by
@@ -84,6 +87,7 @@ private theorem dist_iteratedFDeriv_one {u : E → ℝ} (y z : E) :
     ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map, iteratedFDeriv_zero_eq_comp,
     Function.comp_apply, Function.comp_apply, ← LinearIsometryEquiv.map_sub,
     LinearIsometryEquiv.norm_map]
+
 private theorem abs_fderiv_fderiv_single_le (u : E → ℝ) (x : E) (i j : Fin (m + 1)) :
     |fderiv ℝ (fderiv ℝ u) x (eVec i) (eVec j)| ≤ ‖fderiv ℝ (fderiv ℝ u) x‖ := by
   rw [← Real.norm_eq_abs]
@@ -91,6 +95,7 @@ private theorem abs_fderiv_fderiv_single_le (u : E → ℝ) (x : E) (i j : Fin (
       ≤ ‖fderiv ℝ (fderiv ℝ u) x‖ * ‖eVec i‖ * ‖eVec j‖ := (ContinuousLinearMap.le_opNorm _ _).trans
           (mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _))
     _ = ‖fderiv ℝ (fderiv ℝ u) x‖ := by rw [norm_eVec, norm_eVec, mul_one, mul_one]
+
 private theorem dist_fderiv_fderiv_single_le (u : E → ℝ) (x y : E) (i j : Fin (m + 1)) :
     dist (fderiv ℝ (fderiv ℝ u) x (eVec i) (eVec j)) (fderiv ℝ (fderiv ℝ u) y (eVec i) (eVec j)) ≤
       dist (iteratedFDeriv ℝ 2 u x) (iteratedFDeriv ℝ 2 u y) := by
@@ -101,6 +106,7 @@ private theorem dist_fderiv_fderiv_single_le (u : E → ℝ) (x y : E) (i j : Fi
           (mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _))
     _ = dist (iteratedFDeriv ℝ 2 u x) (iteratedFDeriv ℝ 2 u y) := by
         rw [norm_eVec, norm_eVec, mul_one, mul_one, TauCeti.norm_fderiv_fderiv_sub, dist_eq_norm]
+
 private theorem holderOnWith_mul {X : Type*} [PseudoMetricSpace X] {α Hf Hg Mf Mg : ℝ≥0}
     {f g : X → ℝ} {s : Set X} (hf : HolderOnWith Hf α f s) (hg : HolderOnWith Hg α g s)
     (hMf : ∀ x ∈ s, |f x| ≤ Mf) (hMg : ∀ x ∈ s, |g x| ≤ Mg) :
@@ -815,10 +821,12 @@ private theorem shift_mem_closedBall {x₀ y : E} {R δ t : ℝ} (hy : y ∈ bal
     _ ≤ ‖y - x₀‖ + ‖t • eVec p‖ := norm_add_le _ _
     _ = dist y x₀ + |t| := by rw [dist_eq_norm, norm_smul, Real.norm_eq_abs, norm_eVec, mul_one]
     _ ≤ R + δ := by linarith [mem_ball.1 hy]
+
 private theorem abs_le_of_mem_segment_zero {h t : ℝ} (ht : t ∈ segment ℝ (0 : ℝ) h) :
     |t| ≤ |h| := by
   simpa only [mem_closedBall, Real.dist_eq, sub_zero, zero_sub, abs_neg] using
     segment_subset_closedBall_left (0 : ℝ) h ht
+
 private theorem abs_diffQuot_le_of_norm_fderiv_le {g : E → ℝ} {U : Set E} (hU : IsOpen U)
     (hg : ContDiffOn ℝ 1 g U) {x₀ : E} {R δ : ℝ} (hsub : closedBall x₀ (R + δ) ⊆ U) {M : ℝ}
     (hM : ∀ y ∈ closedBall x₀ (R + δ), ‖fderiv ℝ g y‖ ≤ M) (p : Fin (m + 1))
@@ -836,6 +844,7 @@ private theorem abs_diffQuot_le_of_norm_fderiv_le {g : E → ℝ} {U : Set E} (h
     (left_mem_segment ℝ 0 h) (right_mem_segment ℝ 0 h)
   simp only [Function.comp_apply, zero_smul, add_zero, sub_zero, Real.norm_eq_abs] at hmvt
   rw [abs_mul, abs_inv, inv_mul_le_iff₀ hh0, mul_comm]; exact hmvt
+
 private theorem holderOnWith_diffQuot_of_holderOnWith_fderiv {g : E → ℝ} {U : Set E} (hU : IsOpen U)
     (hg : ContDiffOn ℝ 1 g U) {x₀ : E} {R δ : ℝ} (hsub : closedBall x₀ (R + δ) ⊆ U)
     {H α : ℝ≥0} (hH : HolderOnWith H α (fderiv ℝ g) (closedBall x₀ (R + δ)))
@@ -869,6 +878,7 @@ private theorem holderOnWith_diffQuot_of_holderOnWith_fderiv {g : E → ℝ} {U 
       h⁻¹ * (φ h - φ 0) := by simp only [φ, zero_smul, add_zero]; ring
   rw [Real.dist_eq, hdiff_eq, abs_mul, abs_inv, inv_mul_le_iff₀ hh0]
   simpa only [sub_zero, Real.norm_eq_abs, mul_comm (|h|)] using hmvt
+
 private theorem iteratedFDeriv_two_diffQuot {v : E → ℝ} {U : Set E} (hU : IsOpen U)
     (hv : ContDiffOn ℝ 2 v U) (p : Fin (m + 1)) (h : ℝ) {u : E}
     (hu : u ∈ U) (huh : u + h • eVec p ∈ U) :

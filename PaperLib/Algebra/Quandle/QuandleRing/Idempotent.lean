@@ -440,7 +440,9 @@ section CommutativeZModTwo
 variable {X : Type*} [Quandle X]
 
 private lemma zmod_two_mul_self (r : ZMod 2) : r * r = r := by fin_cases r <;> rfl
+
 private lemma zmod_two_add_self (r : ZMod 2) : r + r = 0 := by fin_cases r <;> rfl
+
 private lemma zmod_two_eq_one_of_ne_zero {r : ZMod 2} (hr : r ≠ 0) : r = 1 := by
   fin_cases r <;> trivial
 

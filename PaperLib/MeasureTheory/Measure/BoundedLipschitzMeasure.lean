@@ -56,6 +56,7 @@ namespace PaperLib.MeasureTheory
 `f : X → ℝ` bounded in absolute value by `B ≥ 0` and `L`-Lipschitz (`L ≥ 0`) with `B + L ≤ 1`. -/
 def blUnitBall (X : Type*) [PseudoMetricSpace X] : Set (X → ℝ) :=
   {f | ∃ B ≥ 0, ∃ L ≥ 0, (∀ x, |f x| ≤ B) ∧ (∀ x y, |f x - f y| ≤ L * dist x y) ∧ B + L ≤ 1}
+
 /-- Definitional unfolding of `blUnitBall`. -/
 lemma blUnitBall_def (X : Type*) [PseudoMetricSpace X] :
     blUnitBall X = {f | ∃ B ≥ 0, ∃ L ≥ 0,
@@ -68,39 +69,49 @@ variable {X : Type*} [PseudoMetricSpace X]
     f ∈ blUnitBall X ↔
       ∃ B ≥ 0, ∃ L ≥ 0, (∀ x, |f x| ≤ B) ∧ (∀ x y, |f x - f y| ≤ L * dist x y) ∧ B + L ≤ 1 := by
   rfl
+
 /-- Every constant function bounded in absolute value by `1` belongs to `blUnitBall X`. -/
 theorem const_mem_blUnitBall_of_abs_le_one {c : ℝ} (hc : |c| ≤ 1) :
     (fun _ : X ↦ c) ∈ blUnitBall X :=
   ⟨|c|, abs_nonneg c, 0, le_rfl, fun _ ↦ le_rfl, fun _ _ ↦ by simp, by linarith⟩
+
 /-- The zero function belongs to `blUnitBall X`. -/
 @[simp] theorem zero_mem_blUnitBall : (0 : X → ℝ) ∈ blUnitBall X :=
   const_mem_blUnitBall_of_abs_le_one (c := 0) (by norm_num)
+
 /-- The constant function `1` belongs to `blUnitBall X`. -/
 @[simp] theorem const_one_mem_blUnitBall : (fun _ : X ↦ (1 : ℝ)) ∈ blUnitBall X :=
   const_mem_blUnitBall_of_abs_le_one (by norm_num)
+
 /-- `blUnitBall X` is symmetric under negation. -/
 theorem neg_mem_blUnitBall {f : X → ℝ} (hf : f ∈ blUnitBall X) : -f ∈ blUnitBall X := by
   rcases hf with ⟨B, hB, L, hL, hBf, hLf, hBL⟩
   refine ⟨B, hB, L, hL, fun x ↦ by simpa using hBf x, fun x y ↦ ?_, hBL⟩
   rw [show (-f) x - (-f) y = -(f x - f y) by simp [Pi.neg_apply]; ring, abs_neg]; exact hLf x y
+
 @[simp] theorem neg_mem_blUnitBall_iff {f : X → ℝ} : -f ∈ blUnitBall X ↔ f ∈ blUnitBall X :=
   ⟨fun h ↦ neg_neg f ▸ neg_mem_blUnitBall h, neg_mem_blUnitBall⟩
+
 /-- Every function in `blUnitBall X` is bounded in absolute value by `1`. -/
 theorem abs_le_one_of_mem_blUnitBall {f : X → ℝ} (hf : f ∈ blUnitBall X) (x : X) : |f x| ≤ 1 := by
   rcases hf with ⟨B, _, L, hL, hBf, _, hBL⟩; exact (hBf x).trans (by linarith)
+
 /-- Every function in `blUnitBall X` is `1`-Lipschitz in real distance. -/
 theorem abs_sub_le_dist_of_mem_blUnitBall {f : X → ℝ} (hf : f ∈ blUnitBall X) (x y : X) :
     |f x - f y| ≤ dist x y := by
   rcases hf with ⟨B, hB, L, _, _, hLf, hBL⟩
   exact (hLf x y).trans (by nlinarith [dist_nonneg (x := x) (y := y)])
+
 /-- Every function in `blUnitBall X` satisfies `LipschitzWith 1 f`. -/
 theorem lipschitzWith_one_of_mem_blUnitBall {f : X → ℝ} (hf : f ∈ blUnitBall X) :
     LipschitzWith 1 f :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa [Real.dist_eq] using abs_sub_le_dist_of_mem_blUnitBall hf x y
+
 /-- Every function in `blUnitBall X` is continuous. -/
 theorem continuous_of_mem_blUnitBall {f : X → ℝ} (hf : f ∈ blUnitBall X) : Continuous f :=
   (lipschitzWith_one_of_mem_blUnitBall hf).continuous
+
 /-- Every `f ∈ blUnitBall X` is integrable against any finite measure when opens are measurable. -/
 theorem integrable_of_mem_blUnitBall [MeasurableSpace X] [OpensMeasurableSpace X]
     {f : X → ℝ} (hf : f ∈ blUnitBall X) (μ : FiniteMeasure X) : Integrable f (μ : Measure X) :=
@@ -162,26 +173,32 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 /-- The bounded-Lipschitz distance between two finite measures `μ, ν : FiniteMeasure X`. -/
 noncomputable def blDist (μ ν : FiniteMeasure X) : ℝ :=
   sSup ((fun f : X → ℝ ↦ ∫ x, f x ∂(μ : Measure X) - ∫ x, f x ∂(ν : Measure X)) '' blUnitBall X)
+
 /-- The bounded-Lipschitz norm of a finite measure `μ : FiniteMeasure X`. -/
 noncomputable def blNorm (μ : FiniteMeasure X) : ℝ :=
   sSup ((fun f : X → ℝ ↦ ∫ x, f x ∂(μ : Measure X)) '' blUnitBall X)
+
 /-- Definitional unfolding of `FiniteMeasure.blDist`. -/
 lemma blDist_def (μ ν : FiniteMeasure X) :
     blDist μ ν = sSup ((fun f : X → ℝ ↦
       ∫ x, f x ∂(μ : Measure X) - ∫ x, f x ∂(ν : Measure X)) '' blUnitBall X) := by rfl
+
 /-- Definitional unfolding of `FiniteMeasure.blNorm`. -/
 lemma blNorm_def (μ : FiniteMeasure X) :
     blNorm μ = sSup ((fun f : X → ℝ ↦ ∫ x, f x ∂(μ : Measure X)) '' blUnitBall X) := by rfl
+
 private lemma abs_integral_le_measureReal_univ (μ : FiniteMeasure X) {f : X → ℝ}
     (hf : f ∈ blUnitBall X) : |∫ x, f x ∂(μ : Measure X)| ≤ (μ : Measure X).real Set.univ := by
   rw [← Real.norm_eq_abs, ← one_mul ((μ : Measure X).real Set.univ)]
   exact norm_integral_le_of_norm_le_const
     (ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact abs_le_one_of_mem_blUnitBall hf x)
+
 /-- The set of integrals `{∫ f ∂μ | f ∈ blUnitBall X}` is bounded above in `ℝ`. -/
 theorem bddAbove_integral_image_blUnitBall (μ : FiniteMeasure X) :
     BddAbove ((fun f : X → ℝ ↦ ∫ x, f x ∂(μ : Measure X)) '' blUnitBall X) :=
   ⟨(μ : Measure X).real Set.univ, by
     rintro _ ⟨f, hf, rfl⟩; exact (le_abs_self _).trans (abs_integral_le_measureReal_univ μ hf)⟩
+
 /-- The set of integral differences `{∫ f ∂μ - ∫ f ∂ν | f ∈ blUnitBall X}` is bounded above. -/
 theorem bddAbove_image_blUnitBall (μ ν : FiniteMeasure X) :
     BddAbove ((fun f : X → ℝ ↦
@@ -189,6 +206,7 @@ theorem bddAbove_image_blUnitBall (μ ν : FiniteMeasure X) :
   ⟨(μ : Measure X).real Set.univ + (ν : Measure X).real Set.univ, by
     rintro _ ⟨f, hf, rfl⟩; linarith [(abs_le.mp (abs_integral_le_measureReal_univ μ hf)).2,
       (abs_le.mp (abs_integral_le_measureReal_univ ν hf)).1]⟩
+
 /-- The set `{|∫ f ∂μ - ∫ f ∂ν| | f ∈ blUnitBall X}` is bounded above. -/
 theorem bddAbove_abs_image_blUnitBall (μ ν : FiniteMeasure X) :
     BddAbove ((fun f : X → ℝ ↦
@@ -196,10 +214,12 @@ theorem bddAbove_abs_image_blUnitBall (μ ν : FiniteMeasure X) :
   ⟨(μ : Measure X).real Set.univ + (ν : Measure X).real Set.univ, by
     rintro _ ⟨f, hf, rfl⟩; exact (abs_sub _ _).trans
       (add_le_add (abs_integral_le_measureReal_univ μ hf) (abs_integral_le_measureReal_univ ν hf))⟩
+
 /-- Every `f ∈ blUnitBall X` satisfies `∫ f ∂μ - ∫ f ∂ν ≤ blDist μ ν`. -/
 theorem sub_integral_le_blDist (μ ν : FiniteMeasure X) {f : X → ℝ} (hf : f ∈ blUnitBall X) :
     ∫ x, f x ∂(μ : Measure X) - ∫ x, f x ∂(ν : Measure X) ≤ blDist μ ν :=
   le_csSup (bddAbove_image_blUnitBall μ ν) ⟨f, hf, rfl⟩
+
 /-- Every `f ∈ blUnitBall X` satisfies `|∫ f ∂μ - ∫ f ∂ν| ≤ blDist μ ν`. -/
 theorem abs_integral_sub_le_blDist (μ ν : FiniteMeasure X) {f : X → ℝ} (hf : f ∈ blUnitBall X) :
     |∫ x, f x ∂(μ : Measure X) - ∫ x, f x ∂(ν : Measure X)| ≤ blDist μ ν := by
@@ -208,6 +228,7 @@ theorem abs_integral_sub_le_blDist (μ ν : FiniteMeasure X) {f : X → ℝ} (hf
   have hiμ : ∫ x, (-f) x ∂(μ : Measure X) = -∫ x, f x ∂(μ : Measure X) := integral_neg f
   have hiν : ∫ x, (-f) x ∂(ν : Measure X) = -∫ x, f x ∂(ν : Measure X) := integral_neg f
   linarith
+
 /-- Every `f ∈ blUnitBall X` satisfies `|∫ f ∂μ| ≤ blNorm μ`. -/
 theorem abs_integral_le_blNorm (μ : FiniteMeasure X) {f : X → ℝ} (hf : f ∈ blUnitBall X) :
     |∫ x, f x ∂(μ : Measure X)| ≤ blNorm μ := by
@@ -216,6 +237,7 @@ theorem abs_integral_le_blNorm (μ : FiniteMeasure X) {f : X → ℝ} (hf : f �
     le_csSup (bddAbove_integral_image_blUnitBall μ) ⟨-f, neg_mem_blUnitBall hf, rfl⟩
   have hiμ : ∫ x, (-f) x ∂(μ : Measure X) = -∫ x, f x ∂(μ : Measure X) := integral_neg f
   linarith
+
 /-- Symmetric absolute-value representation of `FiniteMeasure.blDist`. -/
 theorem blDist_eq_sSup_abs (μ ν : FiniteMeasure X) :
     blDist μ ν = sSup ((fun f : X → ℝ ↦
@@ -225,6 +247,7 @@ theorem blDist_eq_sSup_abs (μ ν : FiniteMeasure X) :
   · rintro _ ⟨f, hf, rfl⟩
     exact (le_abs_self _).trans (le_csSup (bddAbove_abs_image_blUnitBall μ ν) ⟨f, hf, rfl⟩)
   · rintro _ ⟨f, hf, rfl⟩; exact abs_integral_sub_le_blDist μ ν hf
+
 /-- Homogeneous bounded-Lipschitz scaling: if `|g x| ≤ B` and `|g x - g y| ≤ L * dist x y` with
 `0 ≤ B` and `0 ≤ L`, then `|∫ g ∂μ - ∫ g ∂ν| ≤ (B + L) * blDist μ ν`. -/
 theorem abs_integral_sub_le_add_mul_blDist (μ ν : FiniteMeasure X) {g : X → ℝ} {B L : ℝ}
@@ -255,9 +278,11 @@ theorem abs_integral_sub_le_add_mul_blDist (μ ν : FiniteMeasure X) {g : X → 
 /-- `FiniteMeasure.blDist` is nonnegative. -/
 @[simp] theorem blDist_nonneg (μ ν : FiniteMeasure X) : 0 ≤ blDist μ ν := by
   simpa using sub_integral_le_blDist μ ν (zero_mem_blUnitBall (X := X))
+
 /-- `FiniteMeasure.blNorm` is nonnegative. -/
 @[simp] theorem blNorm_nonneg (μ : FiniteMeasure X) : 0 ≤ blNorm μ := by
   simpa using abs_integral_le_blNorm μ (zero_mem_blUnitBall (X := X))
+
 /-- Upper bound criterion for `FiniteMeasure.blDist`. -/
 theorem blDist_le_iff {μ ν : FiniteMeasure X} {C : ℝ} :
     blDist μ ν ≤ C ↔
@@ -265,9 +290,11 @@ theorem blDist_le_iff {μ ν : FiniteMeasure X} {C : ℝ} :
   have hne : (blUnitBall X).Nonempty := ⟨0, zero_mem_blUnitBall⟩
   refine ⟨fun h f hf ↦ (sub_integral_le_blDist μ ν hf).trans h, fun h ↦ csSup_le (hne.image _) ?_⟩
   rintro _ ⟨f, hf, rfl⟩; exact h f hf
+
 /-- The bounded-Lipschitz distance from a finite measure to itself is `0`. -/
 @[simp, grind =] theorem blDist_self (μ : FiniteMeasure X) : blDist μ μ = 0 :=
   le_antisymm (blDist_le_iff.mpr fun _ _ ↦ by simp) (blDist_nonneg μ μ)
+
 /-- The bounded-Lipschitz norm of a finite measure equals `(μ : Measure X).real Set.univ`. -/
 theorem blNorm_eq_mass (μ : FiniteMeasure X) : blNorm μ = (μ : Measure X).real Set.univ := by
   have hne : (blUnitBall X).Nonempty := ⟨0, zero_mem_blUnitBall⟩
@@ -276,23 +303,30 @@ theorem blNorm_eq_mass (μ : FiniteMeasure X) : blNorm μ = (μ : Measure X).rea
   · have hone : ∫ _ : X, (1 : ℝ) ∂(μ : Measure X) = (μ : Measure X).real Set.univ := by simp
     exact hone ▸ le_csSup (bddAbove_integral_image_blUnitBall μ)
       ⟨fun _ ↦ 1, const_one_mem_blUnitBall, rfl⟩
+
 /-- The bounded-Lipschitz norm of `0 : FiniteMeasure X` is `0`. -/
 @[simp, grind =] theorem blNorm_zero : blNorm (0 : FiniteMeasure X) = 0 := by simp [blNorm_eq_mass]
+
 /-- The bounded-Lipschitz distance to `0` equals `blNorm`. -/
 @[simp, grind =] theorem blDist_zero_right (μ : FiniteMeasure X) : blDist μ 0 = blNorm μ := by
   simp [blDist_def, blNorm_def]
+
 /-- Symmetry of `FiniteMeasure.blDist`. -/
 theorem blDist_comm (μ ν : FiniteMeasure X) : blDist μ ν = blDist ν μ := by
   rw [blDist_eq_sSup_abs, blDist_eq_sSup_abs]; congr 1 with r; simp only [mem_image, abs_sub_comm]
+
 @[simp, grind =] theorem blDist_zero_left (μ : FiniteMeasure X) :
     blDist (0 : FiniteMeasure X) μ = blNorm μ := by rw [blDist_comm, blDist_zero_right]
+
 /-- Triangle inequality for `FiniteMeasure.blDist`. -/
 theorem blDist_triangle (μ ν ρ : FiniteMeasure X) : blDist μ ρ ≤ blDist μ ν + blDist ν ρ :=
   blDist_le_iff.mpr fun _ hf ↦ by
     linarith [sub_integral_le_blDist μ ν hf, sub_integral_le_blDist ν ρ hf]
+
 /-- `blDist μ ν` is bounded by `blNorm μ + blNorm ν`. -/
 theorem blDist_le_add_blNorm (μ ν : FiniteMeasure X) : blDist μ ν ≤ blNorm μ + blNorm ν := by
   simpa using blDist_triangle μ 0 ν
+
 /-- Total-mass difference is bounded by `FiniteMeasure.blDist`. -/
 theorem abs_measureReal_univ_sub_le_blDist (μ ν : FiniteMeasure X) :
     |(μ : Measure X).real Set.univ - (ν : Measure X).real Set.univ| ≤ blDist μ ν := by
@@ -355,12 +389,14 @@ private def lipschitzSubalgebra (X : Type*) [MetricSpace X] [CompactSpace X] :
   add_mem' := by rintro f g ⟨Kf, hKf⟩ ⟨Kg, hKg⟩; exact ⟨Kf + Kg, hKf.add hKg⟩
   zero_mem' := ⟨0, LipschitzWith.const 0⟩
   algebraMap_mem' r := ⟨0, LipschitzWith.const r⟩
+
 private lemma separatesPoints_lipschitzSubalgebra (X : Type*) [MetricSpace X] [CompactSpace X] :
     (lipschitzSubalgebra X).SeparatesPoints := fun x y hxy ↦ by
   let d : C(X, ℝ) := ⟨fun z ↦ dist z x, continuous_id.dist continuous_const⟩
   refine ⟨d, ⟨d, ⟨1, LipschitzWith.of_dist_le_mul fun z₁ z₂ ↦ ?_⟩, rfl⟩, ?_⟩
   · simpa [d, Real.dist_eq] using abs_dist_sub_le z₁ z₂ x
   · change dist x x ≠ dist y x; rw [dist_self]; exact (dist_pos.mpr hxy.symm).ne
+
 private lemma totallyBounded_blUnitBall_bcf (X : Type*) [MetricSpace X] [CompactSpace X] :
     TotallyBounded {F : X →ᵇ ℝ | (F : X → ℝ) ∈ blUnitBall X} := by
   set A : Set (X →ᵇ ℝ) := {F : X →ᵇ ℝ | (F : X → ℝ) ∈ blUnitBall X}
@@ -372,6 +408,7 @@ private lemma totallyBounded_blUnitBall_bcf (X : Type*) [MetricSpace X] [Compact
   exact (BoundedContinuousFunction.arzela_ascoli (Set.Icc (-1 : ℝ) 1) isCompact_Icc A
     (fun F x hF ↦ abs_le.mp (abs_le_one_of_mem_blUnitBall hF x)) hequi).totallyBounded.subset
     subset_closure
+
 private lemma abs_integral_sub_le_mul_of_forall {X : Type*} [MeasurableSpace X] (μ : Measure X)
     [IsFiniteMeasure μ] {f₁ f₂ : X → ℝ} (h₁ : Integrable f₁ μ) (h₂ : Integrable f₂ μ)
     {δ M : ℝ} (hδ : 0 ≤ δ) (hM : μ.real Set.univ ≤ M) (hfg : ∀ x, |f₁ x - f₂ x| ≤ δ) :
@@ -478,34 +515,45 @@ section Measurable
 variable {X : Type*} [MeasurableSpace X]
 @[simp] theorem toFiniteMeasure_ofFiniteMeasure (μ : FiniteMeasure X) :
     (ofFiniteMeasure μ).toFiniteMeasure = μ := by rfl
+
 @[simp] theorem ofFiniteMeasure_toFiniteMeasure (μ : BoundedLipschitzMeasure X) :
     ofFiniteMeasure μ.toFiniteMeasure = μ := by rfl
+
 /-- The zero finite measure in `BoundedLipschitzMeasure X`. -/
 instance instZero : Zero (BoundedLipschitzMeasure X) := ⟨ofFiniteMeasure 0⟩
+
 /-- Default element `0` of `BoundedLipschitzMeasure X`. -/
 instance instInhabited : Inhabited (BoundedLipschitzMeasure X) := ⟨0⟩
+
 @[simp, grind =] theorem toFiniteMeasure_zero :
     (0 : BoundedLipschitzMeasure X).toFiniteMeasure = 0 := by rfl
+
 @[simp, grind =] theorem ofFiniteMeasure_zero : ofFiniteMeasure (0 : FiniteMeasure X) = 0 := by rfl
+
 /-- When `X` is empty, `BoundedLipschitzMeasure X` is a subsingleton. -/
 instance instSubsingleton [IsEmpty X] : Subsingleton (BoundedLipschitzMeasure X) :=
   ⟨fun _ _ ↦ BoundedLipschitzMeasure.ext
     (Subtype.ext (Measure.ext fun s _ ↦ by simp [Set.eq_empty_of_isEmpty s]))⟩
+
 /-- When `X` is nonempty, `BoundedLipschitzMeasure X` is nontrivial. -/
 instance instNontrivial [Nonempty X] : Nontrivial (BoundedLipschitzMeasure X) := by
   obtain ⟨μ, ν, hne⟩ := exists_pair_ne (FiniteMeasure X)
   exact ⟨⟨ofFiniteMeasure μ, ofFiniteMeasure ν, fun h ↦ hne (congrArg toFiniteMeasure h)⟩⟩
+
 /-- `BoundedLipschitzMeasure X` carries the Giry `MeasurableSpace` from `FiniteMeasure X`. -/
 instance instMeasurableSpace : MeasurableSpace (BoundedLipschitzMeasure X) :=
   MeasurableSpace.comap toFiniteMeasure inferInstance
+
 /-- `toFiniteMeasure` is Giry measurable. -/
 @[fun_prop] theorem measurable_toFiniteMeasure :
     Measurable (toFiniteMeasure : BoundedLipschitzMeasure X → FiniteMeasure X) :=
   measurable_iff_comap_le.mpr le_rfl
+
 /-- `ofFiniteMeasure` is Giry measurable. -/
 @[fun_prop] theorem measurable_ofFiniteMeasure :
     Measurable (ofFiniteMeasure : FiniteMeasure X → BoundedLipschitzMeasure X) := by
   rintro _ ⟨t, ht, rfl⟩; exact ht
+
 /-- Canonical measurable equivalence between `BoundedLipschitzMeasure X` and `FiniteMeasure X`. -/
 def measurableEquivFiniteMeasure : BoundedLipschitzMeasure X ≃ᵐ FiniteMeasure X where
   toFun := toFiniteMeasure
@@ -514,8 +562,10 @@ def measurableEquivFiniteMeasure : BoundedLipschitzMeasure X ≃ᵐ FiniteMeasur
   right_inv _ := rfl
   measurable_toFun := measurable_toFiniteMeasure
   measurable_invFun := measurable_ofFiniteMeasure
+
 @[simp, grind =] theorem measurableEquivFiniteMeasure_apply (μ : BoundedLipschitzMeasure X) :
     measurableEquivFiniteMeasure μ = μ.toFiniteMeasure := by rfl
+
 @[simp, grind =] theorem measurableEquivFiniteMeasure_symm_apply (μ : FiniteMeasure X) :
     measurableEquivFiniteMeasure.symm μ = ofFiniteMeasure μ := by rfl
 end Measurable
@@ -525,8 +575,10 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 /-- Bounded-Lipschitz norm on `BoundedLipschitzMeasure X`. -/
 noncomputable instance instNorm : Norm (BoundedLipschitzMeasure X) :=
   ⟨fun μ ↦ FiniteMeasure.blNorm μ.toFiniteMeasure⟩
+
 @[grind =] theorem norm_def (μ : BoundedLipschitzMeasure X) :
     ‖μ‖ = FiniteMeasure.blNorm μ.toFiniteMeasure := by rfl
+
 /-- Bounded-Lipschitz pseudometric structure on `BoundedLipschitzMeasure X`. -/
 noncomputable instance instPseudoMetricSpace : PseudoMetricSpace (BoundedLipschitzMeasure X) where
   dist μ ν := FiniteMeasure.blDist μ.toFiniteMeasure ν.toFiniteMeasure
@@ -534,6 +586,7 @@ noncomputable instance instPseudoMetricSpace : PseudoMetricSpace (BoundedLipschi
   dist_comm μ ν := FiniteMeasure.blDist_comm μ.toFiniteMeasure ν.toFiniteMeasure
   dist_triangle μ ν ρ :=
     FiniteMeasure.blDist_triangle μ.toFiniteMeasure ν.toFiniteMeasure ρ.toFiniteMeasure
+
 @[simp, grind =] theorem dist_eq (μ ν : BoundedLipschitzMeasure X) :
     dist μ ν = FiniteMeasure.blDist μ.toFiniteMeasure ν.toFiniteMeasure := by rfl
 end PseudoMetric
@@ -567,18 +620,24 @@ noncomputable def homeomorphFiniteMeasure : BoundedLipschitzMeasure X ≃ₜ Fin
       FiniteMeasure.tendsto_iff_blDist_tendsto_zero.mp tendsto_id
     exact (Metric.tendsto_nhds.mp hbl ε hε).mono fun ν hν ↦ by
       simpa [dist_eq, Real.dist_eq, abs_of_nonneg (FiniteMeasure.blDist_nonneg _ _)] using hν
+
 @[simp, grind =] theorem homeomorphFiniteMeasure_apply (μ : BoundedLipschitzMeasure X) :
     homeomorphFiniteMeasure μ = μ.toFiniteMeasure := by rfl
+
 @[simp, grind =] theorem homeomorphFiniteMeasure_symm_apply (μ : FiniteMeasure X) :
     homeomorphFiniteMeasure.symm μ = ofFiniteMeasure μ := by rfl
+
 /-- Second countability of `BoundedLipschitzMeasure X` on a compact metric Borel space `X`. -/
 instance instSecondCountableTopology : SecondCountableTopology (BoundedLipschitzMeasure X) :=
   (homeomorphFiniteMeasure (X := X)).isEmbedding.secondCountableTopology
+
 /-- Separability of `BoundedLipschitzMeasure X` on a compact metric Borel space `X`. -/
 instance instSeparableSpace : SeparableSpace (BoundedLipschitzMeasure X) := inferInstance
+
 /-- Giry–Borel coincidence on `BoundedLipschitzMeasure X` on a compact metric Borel space `X`. -/
 instance instBorelSpace : BorelSpace (BoundedLipschitzMeasure X) :=
   (homeomorphFiniteMeasure (X := X)).isInducing.borelSpace_finiteMeasure rfl
+
 /-- **Completeness of `BoundedLipschitzMeasure X`** on a compact metric Borel space `X`. -/
 instance instCompleteSpace : CompleteSpace (BoundedLipschitzMeasure X) := by
   refine Metric.complete_of_cauchySeq_tendsto fun u hu ↦ ?_
@@ -596,6 +655,7 @@ instance instCompleteSpace : CompleteSpace (BoundedLipschitzMeasure X) := by
   obtain ⟨μ, -, φ, hφ, hlim⟩ :=
     hK_comp.tendsto_subseq fun n ↦ ⟨(u n).toFiniteMeasure, humass n, rfl⟩
   exact ⟨μ, tendsto_nhds_of_cauchySeq_of_subseq hu hφ.tendsto_atTop hlim⟩
+
 /-- `BoundedLipschitzMeasure X` is a Polish space when `X` is a compact metric Borel space. -/
 instance instPolishSpace : PolishSpace (BoundedLipschitzMeasure X) := inferInstance
 end Compact
@@ -683,13 +743,17 @@ section Dirac
 /-- The Dirac point mass at `x : X` bundled as an element of `FiniteMeasure X`. -/
 noncomputable def dirac {X : Type*} [MeasurableSpace X] (x : X) : FiniteMeasure X :=
   ⟨Measure.dirac x, inferInstance⟩
+
 lemma dirac_def {X : Type*} [MeasurableSpace X] (x : X) :
     dirac x = ⟨Measure.dirac x, inferInstance⟩ := by rfl
+
 @[simp, grind =] theorem coe_dirac {X : Type*} [MeasurableSpace X] (x : X) :
     (dirac x : Measure X) = Measure.dirac x := by rfl
+
 @[simp, grind =] theorem dirac_mass {X : Type*} [MeasurableSpace X] (x : X) :
     (dirac x).mass = 1 := by
   rw [← ENNReal.coe_inj, _root_.MeasureTheory.FiniteMeasure.ennreal_mass, coe_dirac]; simp
+
 /-- **Exact closed-form bounded-Lipschitz distance between Dirac measures**: on any pseudometric
 space `X` whose open sets are measurable,
 `blDist (dirac x) (dirac y) = 2 * dist x y / (dist x y + 2)`. -/
@@ -735,14 +799,17 @@ theorem blDist_dirac {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
       dsimp [f]; rw [dist_comm y x, show (d - 2 * d) / (d + 2) = -d / (d + 2) by ring, max_self]
     rw [hfx, hfy] at heval
     linarith [show d / (d + 2) - -d / (d + 2) = 2 * d / (d + 2) by ring]
+
 /-- Upper bound `blDist (dirac x) (dirac y) ≤ dist x y`. -/
 theorem blDist_dirac_le_dist {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     [OpensMeasurableSpace X] (x y : X) : blDist (dirac x) (dirac y) ≤ dist x y := by
   rw [blDist_dirac]; have hd : 0 ≤ dist x y := dist_nonneg; rw [div_le_iff₀ (by positivity)]
   nlinarith
+
 /-- On `Set.Icc (0 : ℝ) 1`, `blDist (dirac x) (dirac y) ≤ dist x y`. -/
 theorem blDist_dirac_unitInterval_le_dist (x y : Set.Icc (0 : ℝ) 1) :
     blDist (dirac x) (dirac y) ≤ dist x y := blDist_dirac_le_dist x y
+
 /-- **Sharp Dirac evaluation at `[0, 1]` endpoints**: `blDist (dirac 0) (dirac 1) = 2 / 3`. -/
 theorem blDist_dirac_zero_one_unitInterval :
     blDist (dirac (⟨0, by norm_num⟩ : Set.Icc (0 : ℝ) 1)) (dirac ⟨1, by norm_num⟩) = 2 / 3 := by
@@ -757,31 +824,40 @@ section OscillatoryWitness
 /-- Positive-phase oscillatory probability density `1 + sin(2π m v)` on `Set.Icc (0 : ℝ) 1`. -/
 noncomputable def oscillatoryDensityPos (m : ℕ) (v : Set.Icc (0 : ℝ) 1) : ℝ :=
   1 + Real.sin (2 * Real.pi * m * (v : ℝ))
+
 lemma oscillatoryDensityPos_def (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     oscillatoryDensityPos m v = 1 + Real.sin (2 * Real.pi * m * (v : ℝ)) := by rfl
+
 /-- Negative-phase oscillatory probability density `1 - sin(2π m v)` on `Set.Icc (0 : ℝ) 1`. -/
 noncomputable def oscillatoryDensityNeg (m : ℕ) (v : Set.Icc (0 : ℝ) 1) : ℝ :=
   1 - Real.sin (2 * Real.pi * m * (v : ℝ))
+
 lemma oscillatoryDensityNeg_def (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     oscillatoryDensityNeg m v = 1 - Real.sin (2 * Real.pi * m * (v : ℝ)) := by rfl
+
 /-- Unit-bounded oscillatory test function `sin(2π m v)` on `Set.Icc (0 : ℝ) 1`. -/
 noncomputable def oscillatoryTestFun (m : ℕ) (v : Set.Icc (0 : ℝ) 1) : ℝ :=
   Real.sin (2 * Real.pi * m * (v : ℝ))
+
 lemma oscillatoryTestFun_def (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     oscillatoryTestFun m v = Real.sin (2 * Real.pi * m * (v : ℝ)) := by rfl
+
 theorem oscillatoryDensityPos_mem_Icc (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     oscillatoryDensityPos m v ∈ Set.Icc 0 2 := by
   rw [oscillatoryDensityPos_def]
   exact ⟨by linarith [Real.neg_one_le_sin (2 * Real.pi * m * (v : ℝ))],
     by linarith [Real.sin_le_one (2 * Real.pi * m * (v : ℝ))]⟩
+
 theorem oscillatoryDensityNeg_mem_Icc (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     oscillatoryDensityNeg m v ∈ Set.Icc 0 2 := by
   rw [oscillatoryDensityNeg_def]
   exact ⟨by linarith [Real.sin_le_one (2 * Real.pi * m * (v : ℝ))],
     by linarith [Real.neg_one_le_sin (2 * Real.pi * m * (v : ℝ))]⟩
+
 /-- `oscillatoryTestFun m` is uniformly bounded in absolute value by `1`. -/
 theorem abs_oscillatoryTestFun_le_one (m : ℕ) (v : Set.Icc (0 : ℝ) 1) :
     |oscillatoryTestFun m v| ≤ 1 := by rw [oscillatoryTestFun_def]; exact Real.abs_sin_le_one _
+
 private lemma isFiniteMeasure_withDensity_oscillatory {ρ : Set.Icc (0 : ℝ) 1 → ℝ}
     (hρ : ∀ v, ρ v ≤ 2) :
     IsFiniteMeasure
@@ -789,26 +865,32 @@ private lemma isFiniteMeasure_withDensity_oscillatory {ρ : Set.Icc (0 : ℝ) 1 
   refine ⟨?_⟩; rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
   exact (lintegral_mono fun v ↦ ENNReal.ofReal_le_ofReal (hρ v)).trans_lt
     ((lintegral_const _).trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _)))
+
 /-- Finite measure on `Set.Icc (0 : ℝ) 1` with density `1 + sin(2π m v)` against Lebesgue. -/
 noncomputable def oscillatoryMeasurePos (m : ℕ) : FiniteMeasure (Set.Icc (0 : ℝ) 1) :=
   ⟨(volume : Measure (Set.Icc (0 : ℝ) 1)).withDensity
       (fun v ↦ ENNReal.ofReal (oscillatoryDensityPos m v)),
     isFiniteMeasure_withDensity_oscillatory fun v ↦ (oscillatoryDensityPos_mem_Icc m v).2⟩
+
 lemma oscillatoryMeasurePos_def (m : ℕ) :
     (oscillatoryMeasurePos m : Measure (Set.Icc (0 : ℝ) 1)) =
       (volume : Measure (Set.Icc (0 : ℝ) 1)).withDensity
         (fun v ↦ ENNReal.ofReal (oscillatoryDensityPos m v)) := by rfl
+
 /-- Finite measure on `Set.Icc (0 : ℝ) 1` with density `1 - sin(2π m v)` against Lebesgue. -/
 noncomputable def oscillatoryMeasureNeg (m : ℕ) : FiniteMeasure (Set.Icc (0 : ℝ) 1) :=
   ⟨(volume : Measure (Set.Icc (0 : ℝ) 1)).withDensity
       (fun v ↦ ENNReal.ofReal (oscillatoryDensityNeg m v)),
     isFiniteMeasure_withDensity_oscillatory fun v ↦ (oscillatoryDensityNeg_mem_Icc m v).2⟩
+
 lemma oscillatoryMeasureNeg_def (m : ℕ) :
     (oscillatoryMeasureNeg m : Measure (Set.Icc (0 : ℝ) 1)) =
       (volume : Measure (Set.Icc (0 : ℝ) 1)).withDensity
         (fun v ↦ ENNReal.ofReal (oscillatoryDensityNeg m v)) := by rfl
+
 private lemma cint {g : ℝ → ℝ} (hg : Continuous g) (a b : ℝ) : IntervalIntegrable g volume a b :=
   hg.intervalIntegrable a b
+
 private lemma integral_withDensity_unitInterval {ρ : ℝ → ℝ} (hρ_cont : Continuous ρ)
     (hρ0 : ∀ v : Set.Icc (0 : ℝ) 1, 0 ≤ ρ v) (h : ℝ → ℝ) :
     (∫ v, h (v : ℝ) ∂((volume : Measure (Set.Icc (0 : ℝ) 1)).withDensity
@@ -822,18 +904,21 @@ private lemma integral_withDensity_unitInterval {ρ : ℝ → ℝ} (hρ_cont : C
   rw [hcongr, unitInterval.volume_def,
     integral_subtype_comap measurableSet_Icc (fun t ↦ ρ t * h t),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
+
 private lemma integral_withDensity_oscillatoryPos (m : ℕ) (h : ℝ → ℝ) :
     (∫ v, h (v : ℝ) ∂(oscillatoryMeasurePos m : Measure (Set.Icc (0 : ℝ) 1))) =
       ∫ t in (0 : ℝ)..1, (1 + Real.sin (2 * Real.pi * m * t)) * h t :=
   oscillatoryMeasurePos_def m ▸ integral_withDensity_unitInterval
     (ρ := fun t ↦ 1 + Real.sin (2 * Real.pi * m * t)) (by fun_prop)
     (fun v ↦ (oscillatoryDensityPos_mem_Icc m v).1) h
+
 private lemma integral_withDensity_oscillatoryNeg (m : ℕ) (h : ℝ → ℝ) :
     (∫ v, h (v : ℝ) ∂(oscillatoryMeasureNeg m : Measure (Set.Icc (0 : ℝ) 1))) =
       ∫ t in (0 : ℝ)..1, (1 - Real.sin (2 * Real.pi * m * t)) * h t :=
   oscillatoryMeasureNeg_def m ▸ integral_withDensity_unitInterval
     (ρ := fun t ↦ 1 - Real.sin (2 * Real.pi * m * t)) (by fun_prop)
     (fun v ↦ (oscillatoryDensityNeg_mem_Icc m v).1) h
+
 private lemma intervalIntegral_sin_two_pi_mul_nat {m : ℕ} (hm : 1 ≤ m) :
     (∫ t in (0 : ℝ)..1, Real.sin (2 * Real.pi * m * t)) = 0 := by
   have hc : (2 * Real.pi * (m : ℝ)) ≠ 0 := by
@@ -841,6 +926,7 @@ private lemma intervalIntegral_sin_two_pi_mul_nat {m : ℕ} (hm : 1 ≤ m) :
   rw [intervalIntegral.integral_comp_mul_left (fun u ↦ Real.sin u) hc, integral_sin, mul_zero,
     mul_one, show 2 * Real.pi * (m : ℝ) = (m : ℝ) * (2 * Real.pi) by ring,
     Real.cos_nat_mul_two_pi m]; simp
+
 /-- For every `m ≥ 1`, `oscillatoryMeasurePos m` has total mass `1`. -/
 theorem oscillatoryMeasurePos_mass {m : ℕ} (hm : 1 ≤ m) : (oscillatoryMeasurePos m).mass = 1 := by
   rw [← NNReal.coe_inj, NNReal.coe_one, FiniteMeasure.coe_mass_eq_measureReal_univ]
@@ -848,6 +934,7 @@ theorem oscillatoryMeasurePos_mass {m : ℕ} (hm : 1 ≤ m) : (oscillatoryMeasur
   simp only [integral_const, smul_eq_mul, mul_one] at h1
   rw [h1, intervalIntegral.integral_add (cint continuous_const _ _) (cint (by fun_prop) _ _),
     intervalIntegral_sin_two_pi_mul_nat hm]; simp
+
 /-- For every `m ≥ 1`, `oscillatoryMeasureNeg m` has total mass `1`. -/
 theorem oscillatoryMeasureNeg_mass {m : ℕ} (hm : 1 ≤ m) : (oscillatoryMeasureNeg m).mass = 1 := by
   rw [← NNReal.coe_inj, NNReal.coe_one, FiniteMeasure.coe_mass_eq_measureReal_univ]
@@ -925,6 +1012,7 @@ theorem blDist_oscillatoryMeasurePos_oscillatoryMeasureNeg_le {m : ℕ} (hm : 1 
     _ = 1 / (2 * (m : ℝ)) := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; field_simp; ring
     _ ≤ 1 / (m : ℝ) := by rw [div_le_div_iff₀ (by positivity) hm_pos]; linarith
+
 /-- **Persistence of bounded-test integral discrepancy**: testing `oscillatoryMeasurePos m` vs
 `oscillatoryMeasureNeg m` against `oscillatoryTestFun m` yields exact difference `1` for `m ≥ 1`. -/
 theorem integral_oscillatoryTestFun_sub_eq_one {m : ℕ} (hm : 1 ≤ m) :

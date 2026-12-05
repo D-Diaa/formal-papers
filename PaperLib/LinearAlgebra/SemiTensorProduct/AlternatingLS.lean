@@ -66,14 +66,17 @@ private lemma continuous_frobeniusNorm {d : ℕ} {n : Fin d → ℕ} :
     Real.sqrt (∑ i, A i * A i) from funext fun A ↦ by rw [frobeniusNorm_def, frobeniusInner_def]]
   exact Real.continuous_sqrt.comp <|
     continuous_finsetSum _ fun i _ ↦ (continuous_apply i).mul (continuous_apply i)
+
 private lemma continuous_outerProd {d : ℕ} {n : Fin d → ℕ} :
     Continuous (outerProd : ((s : Fin d) → Fin (n s) → ℝ) → ((s : Fin d) → Fin (n s)) → ℝ) := by
   rw [show (outerProd : ((s : Fin d) → Fin (n s) → ℝ) → _) = fun x θ ↦ ∏ s, x s (θ s) from
     funext fun x ↦ funext fun θ ↦ outerProd_apply x θ]
   exact continuous_pi fun θ ↦
     continuous_finsetProd _ fun s _ ↦ (continuous_apply (θ s)).comp (continuous_apply s)
+
 private lemma dotProduct_self_nonneg_real {α : Type*} [Fintype α] (v : α → ℝ) : 0 ≤ v ⬝ᵥ v :=
   Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
+
 private lemma isCompact_unitSphere_real {m : ℕ} : IsCompact {v : Fin m → ℝ | v ⬝ᵥ v = 1} := by
   refine (isCompact_closedBall (0 : Fin m → ℝ) 1).of_isClosed_subset (isClosed_singleton.preimage <|
     continuous_finsetSum _ fun j _ ↦ (continuous_apply j).mul (continuous_apply j)) fun v hv ↦ ?_
@@ -83,6 +86,7 @@ private lemma isCompact_unitSphere_real {m : ℕ} : IsCompact {v : Fin m → ℝ
     rw [sq]; exact (Finset.single_le_sum (fun i _ ↦ mul_self_nonneg (v i))
       (Finset.mem_univ j)).trans_eq (Set.mem_ofPred_eq.mp hv)
   nlinarith [sq_abs (v j), abs_nonneg (v j)]
+
 /-- Closedness of the real Segre cone `Set.range outerProd` for every `d : ℕ` and shape `n`. -/
 theorem isClosed_range_outerProd_real {d : ℕ} (n : Fin d → ℕ) : IsClosed (Set.range
     (outerProd : ((s : Fin d) → Fin (n s) → ℝ) → ((s : Fin d) → Fin (n s)) → ℝ)) := by
@@ -125,6 +129,7 @@ theorem isClosed_range_outerProd_real {d : ℕ} (n : Fin d → ℕ) : IsClosed (
         (continuous_outerProd.continuousAt.tendsto.comp hφ_lim)).congr fun k ↦ hscale (φ k)
       exact ⟨Function.update u ⟨0, hd⟩ (frobeniusNorm A • u ⟨0, hd⟩), by
         rw [outerProd_update_smul, Function.update_eq_self, ← tendsto_nhds_unique ha_sub hsub_lim]⟩
+
 /-- Closedness of the real vectorized Segre cone `Set.range iteratedSemiTensorVec`. -/
 theorem isClosed_range_iteratedSemiTensorVec_real {d : ℕ} (n : Fin d → ℕ) : IsClosed (Set.range
     (iteratedSemiTensorVec : ((s : Fin d) → Fin (n s) → ℝ) → Fin (∏ s, n s) → ℝ)) := by
@@ -138,6 +143,7 @@ theorem isClosed_range_iteratedSemiTensorVec_real {d : ℕ} (n : Fin d → ℕ) 
     fun v i ↦ v (lexMultiIndexEquiv n i) from
     funext fun v ↦ funext fun i ↦ lexVecEquiv_symm_apply n v i]
   exact continuous_pi fun i ↦ continuous_apply (lexMultiIndexEquiv n i)
+
 /-- Unconditional existence of a best rank-one `outerProd` Frobenius approximation. -/
 theorem exists_best_outerProd_approx {d : ℕ} {n : Fin d → ℕ} (A : ((s : Fin d) → Fin (n s)) → ℝ) :
     ∃ x : (s : Fin d) → Fin (n s) → ℝ, ∀ y : (s : Fin d) → Fin (n s) → ℝ,
@@ -168,6 +174,7 @@ theorem exists_best_outerProd_approx {d : ℕ} {n : Fin d → ℕ} (A : ((s : Fi
   obtain ⟨x, rfl⟩ := hBK.1
   exact ⟨x, fun y ↦ if hy : frobeniusNorm (A - outerProd y) ≤ R then
     hBmin ⟨⟨y, rfl⟩, Set.mem_ofPred_eq.mpr hy⟩ else (hBmin h0K).trans (le_of_not_ge hy)⟩
+
 /-- Unconditional existence of a best rank-one `iteratedSemiTensorVec` approximation minimizing
 squared Euclidean distance. -/
 theorem exists_best_iteratedSemiTensorVec_approx {d : ℕ} {n : Fin d → ℕ}
@@ -181,6 +188,7 @@ theorem exists_best_iteratedSemiTensorVec_approx {d : ℕ} {n : Fin d → ℕ}
     rw [sq_frobeniusNorm, ← lexVecEquiv_symm_iteratedSemiTensorVec z, ← map_sub,
       frobeniusInner_lexVecEquiv_symm]
   exact ⟨x, fun y ↦ by rw [hsq x, hsq y]; exact pow_le_pow_left₀ (frobeniusNorm_nonneg _) (hx y) 2⟩
+
 /-- Unconditional existence of a best rank-one `iteratedSemiTensorVec` approximation minimizing
 Euclidean (`Real.sqrt`) distance. -/
 theorem exists_best_iteratedSemiTensorVec_sqrt_approx {d : ℕ} {n : Fin d → ℕ}
@@ -197,33 +205,43 @@ section DesignMatrix
 variable (x : (s : Fin d) → Fin (n s) → ℝ) (s : Fin d)
 /-- Product of squared Euclidean norms of all inactive mode factors `k ≠ s`. -/
 def modeOtherSqNorm : ℝ := ∏ k ∈ Finset.univ.erase s, (x k ⬝ᵥ x k)
+
 theorem modeOtherSqNorm_def :
     modeOtherSqNorm x s = ∏ k ∈ Finset.univ.erase s, (x k ⬝ᵥ x k) := by rfl
+
 theorem modeOtherSqNorm_nonneg : 0 ≤ modeOtherSqNorm x s :=
   Finset.prod_nonneg fun k _ ↦ dotProduct_self_nonneg_real (x k)
+
 @[simp, grind =] theorem modeOtherSqNorm_update_self (u : Fin (n s) → ℝ) :
     modeOtherSqNorm (Function.update x s u) s = modeOtherSqNorm x s :=
   Finset.prod_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+
 @[simp, grind =] theorem modeOtherSqNorm_eq_zero_iff :
     modeOtherSqNorm x s = 0 ↔ ∃ k ≠ s, x k = 0 := by
   rw [modeOtherSqNorm_def, Finset.prod_eq_zero_iff]; simp [dotProduct_self_eq_zero]
+
 theorem modeOtherSqNorm_pos_iff : 0 < modeOtherSqNorm x s ↔ ∀ k ≠ s, x k ≠ 0 := by
   rw [lt_iff_le_and_ne, ne_comm]; simp [modeOtherSqNorm_nonneg, modeOtherSqNorm_eq_zero_iff]
+
 /-- Mode-`s` linear design matrix `M_s(x)` of size `(∏ k, n k) × n s`. -/
 def modeDesignMatrix : Matrix (Fin (∏ k, n k)) (Fin (n s)) ℝ := Matrix.of fun i j ↦
   if (lexMultiIndexEquiv n).symm i s = j then
     ∏ k ∈ Finset.univ.erase s, x k ((lexMultiIndexEquiv n).symm i k) else 0
+
 theorem modeDesignMatrix_def : modeDesignMatrix x s = Matrix.of fun i j ↦
     if (lexMultiIndexEquiv n).symm i s = j then
       ∏ k ∈ Finset.univ.erase s, x k ((lexMultiIndexEquiv n).symm i k) else 0 := by rfl
+
 @[simp, grind =] theorem modeDesignMatrix_apply (i : Fin (∏ k, n k)) (j : Fin (n s)) :
     modeDesignMatrix x s i j = if (lexMultiIndexEquiv n).symm i s = j then
       ∏ k ∈ Finset.univ.erase s, x k ((lexMultiIndexEquiv n).symm i k) else 0 := by rfl
+
 @[simp, grind =] theorem modeDesignMatrix_update_self (u : Fin (n s) → ℝ) :
     modeDesignMatrix (Function.update x s u) s = modeDesignMatrix x s := by
   ext i j; simp only [modeDesignMatrix_apply]
   exact if_congr Iff.rfl (Finset.prod_congr rfl fun k hk ↦ by
     rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]) rfl
+
 /-- Linear representation of rank-one updating: `modeDesignMatrix x s *ᵥ u` equals
 `iteratedSemiTensorVec (Function.update x s u)`. -/
 theorem modeDesignMatrix_mulVec_eq (u : Fin (n s) → ℝ) :
@@ -234,9 +252,11 @@ theorem modeDesignMatrix_mulVec_eq (u : Fin (n s) → ℝ) :
     (fun k ↦ Function.update x s u k ((lexMultiIndexEquiv n).symm i k)) (Finset.mem_univ s)]
   rw [Function.update_self, mul_comm]; congr 1
   exact Finset.prod_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+
 /-- Applying `Matrix.modeDesignMatrix x s` to `x s` recovers `iteratedSemiTensorVec x`. -/
 theorem modeDesignMatrix_mulVec_self : modeDesignMatrix x s *ᵥ x s = iteratedSemiTensorVec x := by
   rw [modeDesignMatrix_mulVec_eq, Function.update_eq_self]
+
 /-- Mode-`s` Gram matrix identity: `(modeDesignMatrix x s)ᵀ * modeDesignMatrix x s = c • 1`. -/
 theorem transpose_modeDesignMatrix_mul_self :
     (modeDesignMatrix x s)ᵀ * modeDesignMatrix x s =
@@ -256,6 +276,7 @@ theorem transpose_modeDesignMatrix_mul_self :
         rw [Function.update_of_ne (Finset.ne_of_mem_erase hk),
           Function.update_of_ne (Finset.ne_of_mem_erase hk)]]
   simp [Matrix.one_apply, dotProduct, Pi.single_apply, mul_comm, eq_comm]
+
 /-- Bridge to `Matrix.modeContract`: `(modeDesignMatrix x s)ᵀ *ᵥ V` equals the mode-`s` contraction
 of `(lexVecEquiv n ℝ).symm V` against the inactive factors of `x`. -/
 theorem transpose_modeDesignMatrix_mulVec_eq_modeContract (V : Fin (∏ k, n k) → ℝ) :
@@ -264,6 +285,7 @@ theorem transpose_modeDesignMatrix_mulVec_eq_modeContract (V : Fin (∏ k, n k) 
   refine Finset.sum_congr rfl fun θ _ ↦ ?_
   simp only [transpose_apply, modeDesignMatrix_apply, Equiv.symm_apply_apply,
     lexVecEquiv_symm_apply, star_trivial]; split_ifs <;> simp
+
 /-- Action of `(modeDesignMatrix x s)ᵀ` on a rank-one mode-`s` vector recovers `c • u`. -/
 theorem transpose_modeDesignMatrix_mulVec_iteratedSemiTensorVec (u : Fin (n s) → ℝ) :
     (modeDesignMatrix x s)ᵀ *ᵥ iteratedSemiTensorVec (Function.update x s u) =
@@ -284,22 +306,28 @@ section SvaStep
 variable (V : Fin (∏ k, n k) → ℝ) (x : (s : Fin d) → Fin (n s) → ℝ)
 /-- Squared Euclidean residual `‖V - iteratedSemiTensorVec x‖₂²` for rank-one approximation. -/
 def svaResidualSq : ℝ := (V - iteratedSemiTensorVec x) ⬝ᵥ (V - iteratedSemiTensorVec x)
+
 theorem svaResidualSq_def :
     svaResidualSq V x = (V - iteratedSemiTensorVec x) ⬝ᵥ (V - iteratedSemiTensorVec x) := by rfl
+
 theorem svaResidualSq_nonneg : 0 ≤ svaResidualSq V x := dotProduct_self_nonneg_real _
+
 @[simp, grind =] theorem svaResidualSq_eq_zero_iff :
     svaResidualSq V x = 0 ↔ iteratedSemiTensorVec x = V := by
   rw [svaResidualSq_def, dotProduct_self_eq_zero, sub_eq_zero, eq_comm]
+
 /-- Bridge between `Matrix.svaResidualSq` and squared `Matrix.frobeniusNorm`. -/
 theorem svaResidualSq_eq_sq_frobeniusNorm :
     svaResidualSq V x = frobeniusNorm ((lexVecEquiv n ℝ).symm V - outerProd x) ^ 2 := by
   rw [sq_frobeniusNorm, ← lexVecEquiv_symm_iteratedSemiTensorVec x, ← map_sub,
     frobeniusInner_lexVecEquiv_symm, svaResidualSq_def]
+
 /-- Exact mode-`s` least-squares (SVA / ALS) update, leaving `x` fixed when
 `modeOtherSqNorm x s = 0`. -/
 noncomputable def svaModeUpdate (s : Fin d) : (k : Fin d) → Fin (n k) → ℝ :=
   if modeOtherSqNorm x s = 0 then x
   else Function.update x s ((modeOtherSqNorm x s)⁻¹ • ((modeDesignMatrix x s)ᵀ *ᵥ V))
+
 theorem svaModeUpdate_def (s : Fin d) : svaModeUpdate V x s = if modeOtherSqNorm x s = 0 then x
     else Function.update x s ((modeOtherSqNorm x s)⁻¹ • ((modeDesignMatrix x s)ᵀ *ᵥ V)) := by rfl
 end SvaStep
@@ -308,10 +336,12 @@ end SvaStep
     (x : (s : Fin d) → Fin (n s) → ℝ) :
     svaResidualSq (lexVecEquiv n ℝ A) x = frobeniusNorm (A - outerProd x) ^ 2 := by
   rw [svaResidualSq_eq_sq_frobeniusNorm, LinearEquiv.symm_apply_apply]
+
 theorem svaModeUpdate_of_modeOtherSqNorm_eq_zero {V : Fin (∏ k, n k) → ℝ}
     {x : (s : Fin d) → Fin (n s) → ℝ} {s : Fin d} (h : modeOtherSqNorm x s = 0) :
     svaModeUpdate V x s = x := by
   rw [svaModeUpdate_def, ite_eq_left_iff]; exact fun hn ↦ False.elim (hn h)
+
 theorem svaModeUpdate_of_modeOtherSqNorm_ne_zero {V : Fin (∏ k, n k) → ℝ}
     {x : (s : Fin d) → Fin (n s) → ℝ} {s : Fin d} (h : modeOtherSqNorm x s ≠ 0) :
     svaModeUpdate V x s =
@@ -323,6 +353,7 @@ private lemma dotProduct_modeDesignMatrix_mulVec (x : (s : Fin d) → Fin (n s) 
     (modeDesignMatrix x s *ᵥ u) ⬝ᵥ w = u ⬝ᵥ ((modeDesignMatrix x s)ᵀ *ᵥ w) := by
   rw [dotProduct_comm, dotProduct_mulVec, ← transpose_transpose (modeDesignMatrix x s),
     vecMul_transpose, transpose_transpose, dotProduct_comm]
+
 private lemma svaResidualSq_update_expand (V : Fin (∏ k, n k) → ℝ)
     (x : (s : Fin d) → Fin (n s) → ℝ) (s : Fin d) (u : Fin (n s) → ℝ) :
     svaResidualSq V (Function.update x s u) =
@@ -348,6 +379,7 @@ theorem svaResidualSq_update_eq (hc : modeOtherSqNorm x s ≠ 0) (u : Fin (n s) 
       u ⬝ᵥ u - 2 * (u ⬝ᵥ (c⁻¹ • g)) + (c⁻¹ • g) ⬝ᵥ (c⁻¹ • g) := by
     rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, dotProduct_comm (c⁻¹ • g) u]; ring
   rw [hsub]; simp only [smul_dotProduct, dotProduct_smul, smul_eq_mul]; field_simp [hc]; ring
+
 /-- Unconditional Pythagorean identity for mode-`s` least-squares residuals. -/
 theorem svaResidualSq_update_eq_add_sqNorm (u : Fin (n s) → ℝ) :
     svaResidualSq V (Function.update x s u) = svaResidualSq V (svaModeUpdate V x s) +
@@ -366,6 +398,7 @@ theorem svaResidualSq_update_eq_add_sqNorm (u : Fin (n s) → ℝ) :
       ← modeDesignMatrix_mulVec_eq, ← modeDesignMatrix_mulVec_eq, ← mulVec_sub,
       dotProduct_modeDesignMatrix_mulVec, mulVec_mulVec, transpose_modeDesignMatrix_mul_self,
       smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
+
 /-- Exact one-mode residual drop equals the squared norm of the rank-one step difference. -/
 theorem svaResidualSq_sub_svaModeUpdate :
     svaResidualSq V x - svaResidualSq V (svaModeUpdate V x s) =
@@ -378,15 +411,18 @@ theorem svaResidualSq_sub_svaModeUpdate :
       (iteratedSemiTensorVec (svaModeUpdate V x s) - iteratedSemiTensorVec x) by
     rw [← neg_sub (iteratedSemiTensorVec (svaModeUpdate V x s)), neg_dotProduct, dotProduct_neg,
       neg_neg]] at h; linarith
+
 /-- One-mode optimality: `svaModeUpdate V x s` minimizes `svaResidualSq V` over mode `s`. -/
 theorem svaResidualSq_svaModeUpdate_le_update (u : Fin (n s) → ℝ) :
     svaResidualSq V (svaModeUpdate V x s) ≤ svaResidualSq V (Function.update x s u) := by
   rw [svaResidualSq_update_eq_add_sqNorm V x s u]
   exact le_add_of_nonneg_right (dotProduct_self_nonneg_real _)
+
 /-- One-mode monotone descent: `svaModeUpdate` never increases `svaResidualSq`. -/
 theorem svaResidualSq_svaModeUpdate_le :
     svaResidualSq V (svaModeUpdate V x s) ≤ svaResidualSq V x := by
   simpa only [Function.update_eq_self] using svaResidualSq_svaModeUpdate_le_update V x s (x s)
+
 /-- Fixed points of `Matrix.svaModeUpdate` are precisely solutions of the unnormalized mode-`s`
 normal equation. -/
 theorem svaModeUpdate_eq_self_iff :
@@ -399,6 +435,7 @@ theorem svaModeUpdate_eq_self_iff :
         simpa only [Function.update_self] using congrFun h s
       rw [← hxs, smul_smul, mul_inv_cancel₀ hc, one_smul]
     · intro h; rw [← h, smul_smul, inv_mul_cancel₀ hc, one_smul, Function.update_eq_self]
+
 /-- Unconditional normal-equation characterization of mode-`s` optimality (no nonvanishing
 hypothesis required). -/
 theorem normal_eq_iff_isModeMinimizer :
@@ -445,18 +482,26 @@ variable (V : Fin (∏ k, n k) → ℝ) (x : (s : Fin d) → Fin (n s) → ℝ)
 noncomputable def svaPartialSweep : (m : ℕ) → m ≤ d → (s : Fin d) → Fin (n s) → ℝ
   | 0, _ => x
   | m + 1, hm => svaModeUpdate V (svaPartialSweep m (Nat.le_of_succ_le hm)) ⟨m, hm⟩
+
 @[simp, grind =] theorem svaPartialSweep_zero (h0 : 0 ≤ d) :
     svaPartialSweep V x 0 h0 = x := by rfl
+
 @[simp, grind =] theorem svaPartialSweep_succ (m : ℕ) (hm : m + 1 ≤ d) :
     svaPartialSweep V x (m + 1) hm =
       svaModeUpdate V (svaPartialSweep V x m (Nat.le_of_succ_le hm)) ⟨m, hm⟩ := by rfl
+
 /-- Full cyclic SVA/ALS sweep updating all modes `0, 1, ..., d - 1` sequentially. -/
 noncomputable def svaSweep : (s : Fin d) → Fin (n s) → ℝ := svaPartialSweep V x d le_rfl
+
 theorem svaSweep_def : svaSweep V x = svaPartialSweep V x d le_rfl := by rfl
+
 /-- `k`-th cyclic SVA/ALS iterate starting from `x`. -/
 noncomputable def svaIter (k : ℕ) : (s : Fin d) → Fin (n s) → ℝ := (svaSweep V)^[k] x
+
 theorem svaIter_def (k : ℕ) : svaIter V x k = (svaSweep V)^[k] x := by rfl
+
 @[simp, grind =] theorem svaIter_zero : svaIter V x 0 = x := by rfl
+
 @[simp, grind =] theorem svaIter_succ (k : ℕ) :
     svaIter V x (k + 1) = svaSweep V (svaIter V x k) :=
   Function.iterate_succ_apply' (svaSweep V) k x
@@ -476,6 +521,7 @@ private lemma svaResidualSq_sub_svaPartialSweep : ∀ (m : ℕ) (hm : m ≤ d),
     have hprev := ih (Nat.le_of_succ_le hm)
     rw [Fin.sum_univ_castSucc]; simp only [Fin.val_castSucc, Fin.val_last]
     rw [svaPartialSweep_succ V x m hm] at *; linarith
+
 /-- Exact telescoping drop of `Matrix.svaResidualSq` across one full cyclic SVA/ALS sweep. -/
 theorem svaResidualSq_sub_svaSweep :
     svaResidualSq V x - svaResidualSq V (svaSweep V x) = ∑ s : Fin d,
@@ -484,11 +530,13 @@ theorem svaResidualSq_sub_svaSweep :
       (iteratedSemiTensorVec (svaPartialSweep V x (s.val + 1) s.isLt) -
         iteratedSemiTensorVec (svaPartialSweep V x s.val s.isLt.le)) :=
   svaResidualSq_sub_svaPartialSweep V x d le_rfl
+
 /-- Full cyclic sweep monotonicity: `svaSweep` never increases `Matrix.svaResidualSq`. -/
 theorem svaResidualSq_svaSweep_le : svaResidualSq V (svaSweep V x) ≤ svaResidualSq V x := by
   have hnn : 0 ≤ svaResidualSq V x - svaResidualSq V (svaSweep V x) := by
     rw [svaResidualSq_sub_svaSweep]; exact Finset.sum_nonneg fun _ _ ↦ dotProduct_self_nonneg_real _
   linarith
+
 private lemma iteratedSemiTensorVec_svaPartialSweep_sub : ∀ (m : ℕ) (hm : m ≤ d),
     iteratedSemiTensorVec (svaPartialSweep V x m hm) - iteratedSemiTensorVec x = ∑ j : Fin m,
       (iteratedSemiTensorVec (svaPartialSweep V x (j.val + 1) (lt_of_lt_of_le j.isLt hm)) -
@@ -498,6 +546,7 @@ private lemma iteratedSemiTensorVec_svaPartialSweep_sub : ∀ (m : ℕ) (hm : m 
   | succ m ih =>
     intro hm; rw [Fin.sum_univ_castSucc]; simp only [Fin.val_castSucc, Fin.val_last]
     rw [← ih (Nat.le_of_succ_le hm)]; abel
+
 /-- Cauchy–Schwarz bound relating the squared step size of a sweep to its residual drop. -/
 theorem sqNorm_svaSweep_sub_le :
     (iteratedSemiTensorVec (svaSweep V x) - iteratedSemiTensorVec x) ⬝ᵥ
@@ -515,15 +564,18 @@ theorem sqNorm_svaSweep_sub_le :
           sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun s : Fin d ↦ w s i)
     _ = (d : ℝ) * ∑ i, ∑ s : Fin d, w s i * w s i := by rw [Finset.mul_sum]
     _ = (d : ℝ) * ∑ s : Fin d, ∑ i, w s i * w s i := by rw [Finset.sum_comm]
+
 /-- Antitonicity of squared residuals along cyclic SVA/ALS iterates. -/
 theorem antitone_svaResidualSq_svaIter : Antitone fun k ↦ svaResidualSq V (svaIter V x k) :=
   antitone_nat_of_succ_le fun k ↦ by rw [svaIter_succ]; exact svaResidualSq_svaSweep_le V _
+
 /-- Unconditional convergence of squared residuals along cyclic SVA/ALS iterates to `L ≥ 0`. -/
 theorem tendsto_svaResidualSq_svaIter :
     ∃ L ≥ 0, Tendsto (fun k ↦ svaResidualSq V (svaIter V x k)) atTop (nhds L) :=
   ⟨⨅ k, svaResidualSq V (svaIter V x k), le_ciInf fun k ↦ svaResidualSq_nonneg V _,
     tendsto_atTop_ciInf (antitone_svaResidualSq_svaIter V x)
       ⟨0, by rintro _ ⟨k, rfl⟩; exact svaResidualSq_nonneg V _⟩⟩
+
 /-- Unconditional vanishing of successive squared rank-one vector differences along SVA/ALS. -/
 theorem tendsto_sqNorm_svaIter_sub_zero : Tendsto (fun k ↦
     (iteratedSemiTensorVec (svaIter V x (k + 1)) - iteratedSemiTensorVec (svaIter V x k)) ⬝ᵥ
@@ -535,6 +587,7 @@ theorem tendsto_sqNorm_svaIter_sub_zero : Tendsto (fun k ↦
       (hL.sub ((tendsto_add_atTop_iff_nat 1).mpr hL)).const_mul (d : ℝ))
     (fun _ ↦ dotProduct_self_nonneg_real _) fun k ↦ by
       rw [svaIter_succ]; exact sqNorm_svaSweep_sub_le V _
+
 /-- Unconditional vanishing of successive Frobenius norm step differences along SVA/ALS. -/
 theorem tendsto_frobeniusNorm_svaIter_sub_zero : Tendsto (fun k ↦
     frobeniusNorm (outerProd (svaIter V x (k + 1)) - outerProd (svaIter V x k)))
@@ -548,6 +601,7 @@ theorem tendsto_frobeniusNorm_svaIter_sub_zero : Tendsto (fun k ↦
         ← lexVecEquiv_symm_iteratedSemiTensorVec (svaIter V x k), ← map_sub,
         frobeniusNorm_lexVecEquiv_symm]]
   simpa only [Real.sqrt_zero] using (tendsto_sqNorm_svaIter_sub_zero V x).sqrt
+
 /-- Finite-step `ε`-stopping criterion for successive rank-one differences in cyclic SVA/ALS. -/
 theorem exists_svaIter_step_frobeniusNorm_lt {ε : ℝ} (hε : 0 < ε) :
     ∃ k : ℕ, frobeniusNorm (outerProd (svaIter V x (k + 1)) - outerProd (svaIter V x k)) < ε :=
@@ -563,6 +617,7 @@ theorem svaSweep_eq_self_of_forall_modeUpdate {V : Fin (∏ k, n k) → ℝ}
     | zero => intro _; rfl
     | succ m ih => intro hm; rw [svaPartialSweep_succ, ih (Nat.le_of_succ_le hm), h ⟨m, hm⟩]
   exact hpart d le_rfl
+
 /-- Fixed points of `Matrix.svaSweep` remain stationary under `Matrix.svaIter`. -/
 theorem svaIter_eq_self_of_sweep {V : Fin (∏ k, n k) → ℝ} {x₀ : (s : Fin d) → Fin (n s) → ℝ}
     (h : svaSweep V x₀ = x₀) (k : ℕ) : svaIter V x₀ k = x₀ := by
@@ -578,6 +633,7 @@ private lemma frobeniusInner_sub_smul_self (R P : ((s : Fin d) → Fin (n s)) �
   rw [frobeniusInner_sub_left, frobeniusInner_sub_right, frobeniusInner_sub_right,
     frobeniusInner_smul_left, frobeniusInner_smul_right, frobeniusInner_smul_left,
     frobeniusInner_smul_right, frobeniusInner_comm P R]; ring
+
 /-- Scale-optimality orthogonality of a best rank-one approximation for `0 < d`. -/
 theorem frobeniusInner_sub_best_outerProd_eq_zero (hd : 0 < d)
     {A : ((s : Fin d) → Fin (n s)) → ℝ} {xStar : (s : Fin d) → Fin (n s) → ℝ}
@@ -605,6 +661,7 @@ theorem frobeniusInner_sub_best_outerProd_eq_zero (hd : 0 < d)
     exact sq_eq_zero_iff.mp (le_antisymm
       ((div_nonpos_iff.mp hdiv).elim (fun ⟨_, hle⟩ ↦ absurd hle hPP_pos.not_ge) (·.1))
       (sq_nonneg _))
+
 /-- Pythagorean squared-norm identity for a best rank-one approximation when `0 < d`. -/
 theorem sq_frobeniusNorm_sub_best_outerProd (hd : 0 < d)
     {A : ((s : Fin d) → Fin (n s)) → ℝ} {xStar : (s : Fin d) → Fin (n s) → ℝ}
@@ -620,6 +677,7 @@ theorem sq_frobeniusNorm_sub_best_outerProd (hd : 0 < d)
     rw [sq_frobeniusNorm, sq_frobeniusNorm, sq_frobeniusNorm, frobeniusInner_sub_smul_self, horth]
     ring
   linarith
+
 /-- Single-step energy decay bound for a best rank-one approximation (`0 < d`, `0 < ∏ s, n s`). -/
 theorem sq_frobeniusNorm_sub_best_outerProd_le (hd : 0 < d) (hprod : 0 < ∏ s, n s)
     {A : ((s : Fin d) → Fin (n s)) → ℝ} {xStar : (s : Fin d) → Fin (n s) → ℝ}
@@ -648,28 +706,36 @@ theorem sq_frobeniusNorm_sub_best_outerProd_le (hd : 0 < d) (hprod : 0 < ∏ s, 
     rwa [div_le_iff₀ hN_pos, mul_comm]
   linarith [(by ring : (1 - 1 / (∏ s, n s : ℝ)) * frobeniusNorm A ^ 2 =
     frobeniusNorm A ^ 2 - frobeniusNorm A ^ 2 / (∏ s, n s : ℝ))]
+
 /-- Chosen best rank-one `outerProd` factor tuple minimizing `frobeniusNorm (A - outerProd x)`. -/
 noncomputable def bestOuterProdFactor (A : ((s : Fin d) → Fin (n s)) → ℝ) :
     (s : Fin d) → Fin (n s) → ℝ := Classical.choose (exists_best_outerProd_approx A)
+
 /-- Optimality specification of `Matrix.bestOuterProdFactor`. -/
 theorem bestOuterProdFactor_spec (A : ((s : Fin d) → Fin (n s)) → ℝ)
     (y : (s : Fin d) → Fin (n s) → ℝ) :
     frobeniusNorm (A - outerProd (bestOuterProdFactor A)) ≤ frobeniusNorm (A - outerProd y) :=
   Classical.choose_spec (exists_best_outerProd_approx A) y
+
 /-- Greedy rank-one deflation residual sequence `R₀ = A`, `R_{k+1} = R_k - outerProd (x_k)`. -/
 noncomputable def greedyResidual (A : ((s : Fin d) → Fin (n s)) → ℝ) :
     ℕ → (((s : Fin d) → Fin (n s)) → ℝ)
   | 0 => A
   | k + 1 => greedyResidual A k - outerProd (bestOuterProdFactor (greedyResidual A k))
+
 /-- `k`-th rank-one factor tuple extracted by greedy deflation of `A`. -/
 noncomputable def greedyFactor (A : ((s : Fin d) → Fin (n s)) → ℝ) (k : ℕ) :
     (s : Fin d) → Fin (n s) → ℝ := bestOuterProdFactor (greedyResidual A k)
+
 theorem greedyFactor_def (A : ((s : Fin d) → Fin (n s)) → ℝ) (k : ℕ) :
     greedyFactor A k = bestOuterProdFactor (greedyResidual A k) := by rfl
+
 @[simp, grind =] theorem greedyResidual_zero (A : ((s : Fin d) → Fin (n s)) → ℝ) :
     greedyResidual A 0 = A := by rfl
+
 @[simp, grind =] theorem greedyResidual_succ (A : ((s : Fin d) → Fin (n s)) → ℝ) (k : ℕ) :
     greedyResidual A (k + 1) = greedyResidual A k - outerProd (greedyFactor A k) := by rfl
+
 /-- Exact telescoping decomposition `A = (∑ j < k, outerProd (greedyFactor A j)) + R_k`. -/
 theorem greedyResidual_eq_sub_sum (A : ((s : Fin d) → Fin (n s)) → ℝ) (k : ℕ) :
     A = (∑ j : Fin k, outerProd (greedyFactor A j)) + greedyResidual A k := by
@@ -679,15 +745,18 @@ theorem greedyResidual_eq_sub_sum (A : ((s : Fin d) → Fin (n s)) → ℝ) (k :
     rw [Fin.sum_univ_castSucc, greedyResidual_succ]; ext θ
     have hθ := congrFun ih θ
     simp only [Pi.add_apply, Pi.sub_apply, Fin.val_castSucc, Fin.val_last] at hθ ⊢; linarith
+
 /-- Orthogonality of each greedy residual step to its extracted rank-one term (`0 < d`). -/
 theorem frobeniusInner_greedyResidual_succ (hd : 0 < d) (A : ((s : Fin d) → Fin (n s)) → ℝ)
     (k : ℕ) : frobeniusInner (greedyResidual A (k + 1)) (outerProd (greedyFactor A k)) = 0 :=
   frobeniusInner_sub_best_outerProd_eq_zero hd (bestOuterProdFactor_spec _)
+
 /-- Pythagorean squared-norm identity along greedy rank-one deflation steps (`0 < d`). -/
 theorem sq_frobeniusNorm_greedyResidual_succ (hd : 0 < d) (A : ((s : Fin d) → Fin (n s)) → ℝ)
     (k : ℕ) : frobeniusNorm (greedyResidual A (k + 1)) ^ 2 =
       frobeniusNorm (greedyResidual A k) ^ 2 - frobeniusNorm (outerProd (greedyFactor A k)) ^ 2 :=
   sq_frobeniusNorm_sub_best_outerProd hd (bestOuterProdFactor_spec _)
+
 /-- Geometric squared-norm decay of the greedy rank-one residual (`0 < d`, `0 < ∏ s, n s`). -/
 theorem sq_frobeniusNorm_greedyResidual_le (hd : 0 < d) (hprod : 0 < ∏ s, n s)
     (A : ((s : Fin d) → Fin (n s)) → ℝ) (k : ℕ) :
@@ -700,6 +769,7 @@ theorem sq_frobeniusNorm_greedyResidual_le (hd : 0 < d) (hprod : 0 < ∏ s, n s)
     rw [greedyResidual_succ, greedyFactor_def]; conv_rhs => rw [pow_succ', mul_assoc]
     exact (sq_frobeniusNorm_sub_best_outerProd_le hd hprod (bestOuterProdFactor_spec _)).trans
       (mul_le_mul_of_nonneg_left ih (sub_nonneg.mpr (div_le_one_of_le₀ h1 (by positivity))))
+
 /-- Convergence of `frobeniusNorm (greedyResidual A k)` to `0` whenever `0 < d`. -/
 theorem tendsto_frobeniusNorm_greedyResidual_zero (hd : 0 < d)
     (A : ((s : Fin d) → Fin (n s)) → ℝ) :
@@ -722,6 +792,7 @@ theorem tendsto_frobeniusNorm_greedyResidual_zero (hd : 0 < d)
       fun k ↦ Real.sqrt (frobeniusNorm (greedyResidual A k) ^ 2) from
       funext fun k ↦ (Real.sqrt_sq (frobeniusNorm_nonneg _)).symm]
     simpa only [Real.sqrt_zero] using hsq.sqrt
+
 /-- Finite-step `ε`-termination of greedy rank-one deflation for every `ε > 0` (`0 < d`). -/
 theorem exists_greedyResidual_frobeniusNorm_lt (hd : 0 < d) (A : ((s : Fin d) → Fin (n s)) → ℝ)
     {ε : ℝ} (hε : 0 < ε) : ∃ k : ℕ, frobeniusNorm (greedyResidual A k) < ε :=
@@ -737,30 +808,36 @@ private lemma sum_fin2_fun (f : (Fin 2 → Fin 2) → ℝ) :
       left_inv θ := funext fun i ↦ by fin_cases i <;> rfl, right_inv _ := rfl }
   rw [Fintype.sum_equiv e f (fun p ↦ f ![p.1, p.2]) fun θ ↦ by congr 1; exact (e.left_inv θ).symm,
     Fintype.sum_prod_type]; simp only [Fin.sum_univ_two]; ring
+
 private lemma frobeniusNorm_sq_fin2 (A : (Fin 2 → Fin 2) → ℝ) (x : (s : Fin 2) → Fin 2 → ℝ) :
     frobeniusNorm (A - outerProd x) ^ 2 = (A ![0, 0] - x 0 0 * x 1 0) ^ 2 +
       (A ![0, 1] - x 0 0 * x 1 1) ^ 2 + (A ![1, 0] - x 0 1 * x 1 0) ^ 2 +
       (A ![1, 1] - x 0 1 * x 1 1) ^ 2 := by
   rw [sq_frobeniusNorm, frobeniusInner_def, sum_fin2_fun]
   simp [outerProd_apply, Fin.prod_univ_two, sq]
+
 private lemma modeContract_fin2_zero (x : (s : Fin 2) → Fin 2 → ℝ) (A : (Fin 2 → Fin 2) → ℝ) :
     modeContract 0 x A =
       ![x 1 0 * A ![0, 0] + x 1 1 * A ![0, 1], x 1 0 * A ![1, 0] + x 1 1 * A ![1, 1]] := by
   ext j; rw [modeContract_apply_ite, sum_fin2_fun]
   fin_cases j <;> simp [show Finset.univ.erase (0 : Fin 2) = {1} by decide]
+
 private lemma modeContract_fin2_one (x : (s : Fin 2) → Fin 2 → ℝ) (A : (Fin 2 → Fin 2) → ℝ) :
     modeContract 1 x A =
       ![x 0 0 * A ![0, 0] + x 0 1 * A ![1, 0], x 0 0 * A ![0, 1] + x 0 1 * A ![1, 1]] := by
   ext j; rw [modeContract_apply_ite, sum_fin2_fun]
   fin_cases j <;> simp [show Finset.univ.erase (1 : Fin 2) = {0} by decide]
+
 private lemma modeOtherSqNorm_fin2_zero (x : (s : Fin 2) → Fin 2 → ℝ) :
     modeOtherSqNorm (n := fun _ : Fin 2 ↦ 2) x 0 = x 1 0 * x 1 0 + x 1 1 * x 1 1 := by
   rw [modeOtherSqNorm_def, show Finset.univ.erase (0 : Fin 2) = {1} by decide,
     Finset.prod_singleton, dotProduct, Fin.sum_univ_two]
+
 private lemma modeOtherSqNorm_fin2_one (x : (s : Fin 2) → Fin 2 → ℝ) :
     modeOtherSqNorm (n := fun _ : Fin 2 ↦ 2) x 1 = x 0 0 * x 0 0 + x 0 1 * x 0 1 := by
   rw [modeOtherSqNorm_def, show Finset.univ.erase (1 : Fin 2) = {0} by decide,
     Finset.prod_singleton, dotProduct, Fin.sum_univ_two]
+
 private lemma svaSweep_fin2_eq (A : (Fin 2 → Fin 2) → ℝ) (x₀ : (s : Fin 2) → Fin 2 → ℝ)
     (u₀ u₁ : Fin 2 → ℝ) (c₀ c₁ : ℝ) (hc₀ : modeOtherSqNorm (n := fun _ : Fin 2 ↦ 2) x₀ 0 = c₀)
     (hc₀_ne : c₀ ≠ 0) (hu₀ : c₀⁻¹ • modeContract 0 x₀ A = u₀)
@@ -778,6 +855,7 @@ private lemma svaSweep_fin2_eq (A : (Fin 2 → Fin 2) → ℝ) (x₀ : (s : Fin 
       transpose_modeDesignMatrix_mulVec_eq_modeContract, LinearEquiv.symm_apply_apply, hu₁]
   rw [svaSweep_def, svaPartialSweep_succ, svaPartialSweep_succ, svaPartialSweep_zero]
   exact (congrArg (fun z ↦ svaModeUpdate _ z 1) h1).trans h2
+
 /-- Concrete `Fin 2 × Fin 2` witness: on a rank-one tensor, one cyclic `svaSweep` reduces the
 squared residual strictly from `9` to `0`. -/
 theorem exists_svaSweep_exact_rank_one_fin_two :
@@ -799,6 +877,7 @@ theorem exists_svaSweep_exact_rank_one_fin_two :
         (simp [A, x₀, outerProd_apply, Fin.prod_univ_two]; norm_num)),
       svaResidualSq_lexVecEquiv, frobeniusNorm_sq_fin2]
     simp [A, x₀, outerProd_apply, Fin.prod_univ_two]
+
 /-- Concrete `Fin 2 × Fin 2` witness: on the rank-two tensor `2 e₀⊗e₀ + e₁⊗e₁`, one cyclic
 `svaSweep` strictly reduces the squared residual from `3` to `8 / 5`. -/
 theorem exists_svaSweep_strict_descent_rank_two_fin_two :
@@ -817,6 +896,7 @@ theorem exists_svaSweep_strict_descent_rank_two_fin_two :
       (by rw [modeContract_fin2_one]; ext j; fin_cases j <;> (simp [A, x₀]; norm_num)),
       svaResidualSq_lexVecEquiv, frobeniusNorm_sq_fin2]
     simp [A, x₀]; norm_num
+
 /-- Concrete `Fin 2 × Fin 2` saddle-point fixed-point witness: on `2 e₀⊗e₀ + e₁⊗e₁`, the nonzero
 tuple `x = (e₁, e₁)` is fixed by `svaSweep` (and all `svaIter`), achieves squared residual `4`
 strictly worse than `1`, and is not a local minimum of `svaResidualSq V`. -/
@@ -861,6 +941,7 @@ theorem exists_svaSweep_fixed_saddle_fin_two :
   have hsq_pos : 0 < t ^ 2 := sq_pos_of_pos ht_pos
   have hsq_le : t ^ 2 ≤ 1 := by nlinarith
   nlinarith
+
 /-- Sharpness witness for `hd : 0 < d` in `frobeniusInner_sub_best_outerProd_eq_zero`. -/
 theorem exists_zero_dim_not_orthog_best_outerProd :
     ∃ (n : Fin 0 → ℕ) (A : ((s : Fin 0) → Fin (n s)) → ℝ) (x : (s : Fin 0) → Fin (n s) → ℝ),

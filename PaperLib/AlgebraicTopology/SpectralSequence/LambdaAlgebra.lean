@@ -71,6 +71,7 @@ def IsAllowableSeq : List ℕ → Prop
   | i :: j :: rest => 2 * i ≥ j ∧ IsAllowableSeq (j :: rest)
 
 @[simp] theorem isAllowableSeq_nil : IsAllowableSeq [] := trivial
+
 @[simp] theorem isAllowableSeq_singleton (i : ℕ) : IsAllowableSeq [i] := trivial
 
 @[simp, grind =]
@@ -112,6 +113,7 @@ abbrev AllowableMonomial : Type := { I : List ℕ // IsAllowableSeq I }
 def seqDegree (I : List ℕ) : ℕ := I.sum
 
 theorem seqDegree_def (I : List ℕ) : seqDegree I = I.sum := rfl
+
 @[simp, grind =] theorem seqDegree_nil : seqDegree [] = 0 := rfl
 
 @[simp, grind =]
@@ -128,6 +130,7 @@ theorem seqDegree_append (I J : List ℕ) : seqDegree (I ++ J) = seqDegree I + s
 def seqLength (I : List ℕ) : ℕ := I.length
 
 theorem seqLength_def (I : List ℕ) : seqLength I = I.length := rfl
+
 @[simp, grind =] theorem seqLength_nil : seqLength [] = 0 := rfl
 
 @[simp, grind =]
@@ -176,8 +179,11 @@ does not end in $0$, i.e. `I.getLast? ≠ some 0`. -/
 def IsReduced (I : List ℕ) : Prop := I.getLast? ≠ some 0
 
 theorem isReduced_def (I : List ℕ) : IsReduced I ↔ I.getLast? ≠ some 0 := Iff.rfl
+
 @[grind =] theorem isReduced_iff (I : List ℕ) : IsReduced I ↔ I.getLast? ≠ some 0 := Iff.rfl
+
 @[simp] theorem isReduced_nil : IsReduced [] := by simp [IsReduced]
+
 @[simp] theorem isReduced_singleton_iff (i : ℕ) : IsReduced [i] ↔ i ≠ 0 := by simp [IsReduced]
 
 theorem isReduced_cons_cons (i j : ℕ) (rest : List ℕ) :
@@ -265,6 +271,7 @@ def splitTrailingZeros : List ℕ → List ℕ × ℕ
     | b :: tail => (a :: b :: tail, p.2)
 
 @[simp, grind =] theorem splitTrailingZeros_nil : splitTrailingZeros [] = ([], 0) := rfl
+
 @[simp] theorem splitTrailingZeros_singleton_zero : splitTrailingZeros [0] = ([], 1) := rfl
 
 @[simp]

@@ -39,12 +39,15 @@ private theorem lipschitzWith_neg_real : LipschitzWith 1 (fun t : ℝ ↦ -t) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simp only [dist_eq_norm, Real.norm_eq_abs, NNReal.coe_one, one_mul,
       show -x - -y = -(x - y) by ring, abs_neg, le_refl]
+
 private def reflectHolder (u : PeriodicHolderSpace T β E) : HolderSpace β ℝ E :=
   HolderSpace.compLipschitzL (fun t : ℝ ↦ -t) lipschitzWith_neg_real u.toHolderSpace
+
 private theorem reflectHolder_periodic (u : PeriodicHolderSpace T β E) :
     Function.Periodic (reflectHolder u) T := fun t ↦ by
   simp only [reflectHolder, HolderSpace.compLipschitzL_apply, toHolderSpace_apply]
   rw [neg_add, ← sub_eq_add_neg, u.apply_sub_period]
+
 private theorem norm_reflect_le (u : PeriodicHolderSpace T β E) :
     ‖ofHolderSpace (reflectHolder u) (reflectHolder_periodic u)‖ ≤ ‖u‖ := by
   rw [norm_eq_toHolderSpace, norm_eq_toHolderSpace, toHolderSpace_ofHolderSpace]
@@ -62,11 +65,14 @@ def reflectL : PeriodicHolderSpace T β E →L[ℝ] PeriodicHolderSpace T β E :
       map_add' := fun _ _ ↦ ext fun _ ↦ by simp [hap]
       map_smul' := fun _ _ ↦ ext fun _ ↦ by simp [hap] } 1 fun u ↦ by
     rw [one_mul]; exact norm_reflect_le u
+
 @[simp, grind =] theorem reflectL_apply (u : PeriodicHolderSpace T β E) (t : ℝ) :
     reflectL u t = u (-t) :=
   (ofHolderSpace_apply _ _ t).trans (HolderSpace.compLipschitzL_apply lipschitzWith_neg_real _ t)
+
 @[simp] theorem reflectL_reflectL (u : PeriodicHolderSpace T β E) :
     reflectL (reflectL u) = u := by ext t; simp
+
 /-- `reflectL` is a linear isometry: `‖reflectL u‖ = ‖u‖`. -/
 @[simp] theorem norm_reflectL (u : PeriodicHolderSpace T β E) : ‖reflectL u‖ = ‖u‖ := by
   have hle (v : PeriodicHolderSpace T β E) : ‖reflectL v‖ ≤ ‖v‖ := norm_reflect_le v
@@ -98,6 +104,7 @@ private def mkWeightCLM (c : ℝ) (hc : 0 ≤ c) (φ : ℝ → ℝ) (hφc : Cont
           exact (mul_le_of_le_one_right (norm_nonneg _) (hφb t)).trans (u.norm_apply_le t)
       rw [sub_zero, abs_of_pos Real.two_pi_pos, Real.norm_eq_abs] at hint
       nlinarith [mul_le_mul_of_nonneg_left hint hc]
+
 private theorem norm_mkWeightCLM_le (c : ℝ) (hc : 0 ≤ c) (φ : ℝ → ℝ) (hφc : Continuous φ)
     (hφb : ∀ t, |φ t| ≤ 1) : ‖mkWeightCLM (β := β) c hc φ hφc hφb‖ ≤ c * (2 * Real.pi) :=
   LinearMap.mkContinuous_norm_le _ (by positivity) _
@@ -105,17 +112,21 @@ private theorem norm_mkWeightCLM_le (c : ℝ) (hc : 0 ≤ c) (φ : ℝ → ℝ) 
 /-- Mean-value functional `u ↦ (2π)⁻¹ * ∫ t in 0..2π, u t` on `C_{2π}^{0,β}(ℝ, ℝ)`. -/
 def realMeanL : PeriodicHolderSpace (2 * Real.pi) β ℝ →L[ℝ] ℝ :=
   mkWeightCLM (2 * Real.pi)⁻¹ (by positivity) (fun _ ↦ 1) continuous_const (fun _ ↦ by norm_num)
+
 theorem realMeanL_def (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     realMeanL u = (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), u t := by
   change (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), u t * 1 = _; simp only [mul_one]
+
 theorem norm_realMeanL_le_one : ‖realMeanL (β := β)‖ ≤ 1 :=
   (norm_mkWeightCLM_le (β := β) (2 * Real.pi)⁻¹ (by positivity) (fun _ ↦ 1) continuous_const
     (fun _ ↦ by norm_num)).trans_eq (inv_mul_cancel₀ Real.two_pi_pos.ne')
+
 @[simp] theorem realMeanL_const (c : ℝ) :
     realMeanL (const (T := 2 * Real.pi) (β := β) c) = c := by
   rw [realMeanL_def]
   simp only [const_apply, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   field_simp [Real.two_pi_pos.ne']
+
 @[simp] theorem realMeanL_phaseShiftL (θ : ℝ) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     realMeanL (phaseShiftL θ u) = realMeanL u := by
   rw [realMeanL_def, realMeanL_def]; congr 1
@@ -123,6 +134,7 @@ theorem norm_realMeanL_le_one : ‖realMeanL (β := β)‖ ≤ 1 :=
   rw [zero_sub, sub_eq_add_neg, add_comm (2 * Real.pi)] at hsub
   simpa only [phaseShiftL_apply] using hsub.trans (by
     simpa only [zero_add] using u.periodic.intervalIntegral_add_eq (-θ) 0)
+
 @[simp] theorem realMeanL_reflectL (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     realMeanL (reflectL u) = realMeanL u := by
   rw [realMeanL_def, realMeanL_def]; congr 1
@@ -135,19 +147,24 @@ theorem norm_realMeanL_le_one : ‖realMeanL (β := β)‖ ≤ 1 :=
 def cosFourierCoeffL (n : ℕ) : PeriodicHolderSpace (2 * Real.pi) β ℝ →L[ℝ] ℝ :=
   mkWeightCLM Real.pi⁻¹ (by positivity) (fun t ↦ Real.cos ((n : ℝ) * t)) (by fun_prop)
     (fun t ↦ Real.abs_cos_le_one _)
+
 theorem cosFourierCoeffL_def (n : ℕ) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     cosFourierCoeffL n u =
       Real.pi⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), u t * Real.cos ((n : ℝ) * t) := by rfl
+
 theorem norm_cosFourierCoeffL_le (n : ℕ) : ‖cosFourierCoeffL (β := β) n‖ ≤ 2 :=
   (norm_mkWeightCLM_le (β := β) Real.pi⁻¹ (by positivity) (fun t ↦ Real.cos ((n : ℝ) * t))
     (by fun_prop) (fun t ↦ Real.abs_cos_le_one _)).trans_eq (by field_simp [Real.pi_pos.ne'])
+
 /-- `n`-th real sine Fourier coefficient CLM `u ↦ π⁻¹ * ∫ t in 0..2π, u t * sin (n * t)`. -/
 def sinFourierCoeffL (n : ℕ) : PeriodicHolderSpace (2 * Real.pi) β ℝ →L[ℝ] ℝ :=
   mkWeightCLM Real.pi⁻¹ (by positivity) (fun t ↦ Real.sin ((n : ℝ) * t)) (by fun_prop)
     (fun t ↦ Real.abs_sin_le_one _)
+
 theorem sinFourierCoeffL_def (n : ℕ) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     sinFourierCoeffL n u =
       Real.pi⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), u t * Real.sin ((n : ℝ) * t) := by rfl
+
 theorem norm_sinFourierCoeffL_le (n : ℕ) : ‖sinFourierCoeffL (β := β) n‖ ≤ 2 :=
   (norm_mkWeightCLM_le (β := β) Real.pi⁻¹ (by positivity) (fun t ↦ Real.sin ((n : ℝ) * t))
     (by fun_prop) (fun t ↦ Real.abs_sin_le_one _)).trans_eq (by field_simp [Real.pi_pos.ne'])
@@ -159,6 +176,7 @@ theorem cosFourierCoeffL_const {n : ℕ} (hn : 1 ≤ n) (c : ℝ) :
     integral_cos, mul_zero, Real.sin_zero,
     show (n : ℝ) * (2 * Real.pi) = 0 + (n : ℕ) * (2 * Real.pi) by ring,
     Real.sin_add_nat_mul_two_pi, Real.sin_zero]; ring
+
 theorem sinFourierCoeffL_const {n : ℕ} (hn : 1 ≤ n) (c : ℝ) :
     sinFourierCoeffL n (const (T := 2 * Real.pi) (β := β) c) = 0 := by
   rw [sinFourierCoeffL_def]; simp only [const_apply, intervalIntegral.integral_const_mul]
@@ -216,6 +234,7 @@ variable {β : ℝ≥0}
 
 private def zeroMeanPart (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     PeriodicHolderSpace (2 * Real.pi) β ℝ := u - const (realMeanL u)
+
 private theorem norm_zeroMeanPart_le (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     ‖zeroMeanPart u‖ ≤ 2 * ‖u‖ := by
   have hm : |realMeanL u| ≤ ‖u‖ := by
@@ -223,13 +242,16 @@ private theorem norm_zeroMeanPart_le (u : PeriodicHolderSpace (2 * Real.pi) β �
       (realMeanL.le_opNorm u).trans (mul_le_of_le_one_left (norm_nonneg u) norm_realMeanL_le_one)
   have h1 := norm_sub_le u (const (realMeanL u))
   rw [norm_const, Real.norm_eq_abs] at h1; unfold zeroMeanPart; linarith
+
 private def rawAntideriv (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, zeroMeanPart u s
+
 private theorem hasDerivAt_rawAntideriv (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (t : ℝ) :
     HasDerivAt (rawAntideriv u) (zeroMeanPart u t) t :=
   intervalIntegral.integral_hasDerivAt_right ((zeroMeanPart u).continuous.intervalIntegrable _ _)
     ((zeroMeanPart u).continuous.stronglyMeasurableAtFilter _ _)
     (zeroMeanPart u).continuous.continuousAt
+
 private theorem periodic_rawAntideriv (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     Function.Periodic (rawAntideriv u) (2 * Real.pi) := fun t ↦ by
   have hz : ∫ s in (0 : ℝ)..(2 * Real.pi), zeroMeanPart u s = 0 := by
@@ -240,11 +262,14 @@ private theorem periodic_rawAntideriv (u : PeriodicHolderSpace (2 * Real.pi) β 
     ((zeroMeanPart u).continuous.intervalIntegrable 0 t)
     ((zeroMeanPart u).continuous.intervalIntegrable t (t + 2 * Real.pi)),
     (zeroMeanPart u).periodic.intervalIntegral_add_eq t 0, zero_add, hz, add_zero]
+
 private def zeroMeanAntiderivFun (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (t : ℝ) : ℝ :=
   rawAntideriv u t - (2 * Real.pi)⁻¹ * ∫ s in (0 : ℝ)..(2 * Real.pi), rawAntideriv u s
+
 private theorem hasDerivAt_zeroMeanAntiderivFun (u : PeriodicHolderSpace (2 * Real.pi) β ℝ)
     (t : ℝ) : HasDerivAt (zeroMeanAntiderivFun u) (zeroMeanPart u t) t :=
   (hasDerivAt_rawAntideriv u t).sub_const _
+
 private theorem abs_zeroMeanAntiderivFun_le (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) (t : ℝ) :
     |zeroMeanAntiderivFun u t| ≤ 8 * Real.pi * ‖u‖ := by
   have hraw (r : ℝ) : |rawAntideriv u r| ≤ 4 * Real.pi * ‖u‖ := by
@@ -271,6 +296,7 @@ private theorem abs_zeroMeanAntiderivFun_le (u : PeriodicHolderSpace (2 * Real.p
     exact (mul_le_mul_of_nonneg_left hint (by positivity)).trans_eq
       (by field_simp [Real.two_pi_pos.ne'])
   exact (abs_sub _ _).trans (by linarith [hraw t])
+
 private theorem lipschitzWith_zeroMeanAntiderivFun (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     LipschitzWith (2 * ‖u‖₊) (zeroMeanAntiderivFun u) := by
   refine lipschitzWith_of_nnNorm_deriv_le
@@ -278,6 +304,7 @@ private theorem lipschitzWith_zeroMeanAntiderivFun (u : PeriodicHolderSpace (2 *
   rw [(hasDerivAt_zeroMeanAntiderivFun u t).deriv, ← NNReal.coe_le_coe, coe_nnNorm,
     NNReal.coe_mul, NNReal.coe_ofNat, coe_nnNorm]
   exact ((zeroMeanPart u).norm_apply_le t).trans (norm_zeroMeanPart_le u)
+
 private def zeroMeanAntiderivC1 (hβ : β ≤ 1) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     PeriodicC1HolderSpace (2 * Real.pi) β ℝ :=
   let hlip := lipschitzWith_zeroMeanAntiderivFun u
@@ -293,6 +320,7 @@ private def zeroMeanAntiderivC1 (hβ : β ≤ 1) (u : PeriodicHolderSpace (2 * R
     zeroMeanPart u, fun t ↦ by
       convert hasDerivAt_zeroMeanAntiderivFun u t using 1
       exact funext fun s ↦ ofBoundedContinuousFunction_apply _ _ _ s⟩
+
 private theorem zeroMeanAntiderivC1_apply (hβ : β ≤ 1) (u : PeriodicHolderSpace (2 * Real.pi) β ℝ)
     (t : ℝ) : zeroMeanAntiderivC1 hβ u t = zeroMeanAntiderivFun u t :=
   ofBoundedContinuousFunction_apply _ _ _ t
@@ -354,10 +382,12 @@ theorem derivL_zeroMeanAntiderivL (hβ : β ≤ 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     PeriodicC1HolderSpace.derivL (zeroMeanAntiderivL hβ u) = u - const (realMeanL u) := by
   rw [PeriodicC1HolderSpace.derivL_apply]; rfl
+
 theorem derivL_zeroMeanAntiderivL_of_realMeanL_eq_zero (hβ : β ≤ 1)
     {u : PeriodicHolderSpace (2 * Real.pi) β ℝ} (hu : realMeanL u = 0) :
     PeriodicC1HolderSpace.derivL (zeroMeanAntiderivL hβ u) = u := by
   rw [derivL_zeroMeanAntiderivL, hu, const_zero, sub_zero]
+
 @[simp] theorem realMeanL_zeroMeanAntiderivL (hβ : β ≤ 1)
     (u : PeriodicHolderSpace (2 * Real.pi) β ℝ) :
     realMeanL (zeroMeanAntiderivL hβ u).toHolder = 0 := by
@@ -391,17 +421,23 @@ def reflectL : PeriodicC1HolderSpace T β E →L[ℝ] PeriodicC1HolderSpace T β
       ‖-(PeriodicHolderSpace.reflectL u.derivHolder)‖ ≤ 1 * ‖u‖
     rw [one_mul, norm_neg, PeriodicHolderSpace.norm_reflectL, PeriodicHolderSpace.norm_reflectL,
       norm_def]
+
 @[simp, grind =] theorem reflectL_apply (u : PeriodicC1HolderSpace T β E) (t : ℝ) :
     reflectL u t = u (-t) := PeriodicHolderSpace.reflectL_apply u.toHolder t
+
 @[simp] theorem toHolder_reflectL (u : PeriodicC1HolderSpace T β E) :
     (reflectL u).toHolder = PeriodicHolderSpace.reflectL u.toHolder := by rfl
+
 @[simp] theorem derivHolder_reflectL (u : PeriodicC1HolderSpace T β E) :
     (reflectL u).derivHolder = -(PeriodicHolderSpace.reflectL u.derivHolder) := by rfl
+
 theorem derivL_reflectL (u : PeriodicC1HolderSpace T β E) :
     derivL (reflectL u) = -(PeriodicHolderSpace.reflectL (derivL u)) := by
   rw [derivL_apply, derivL_apply]; rfl
+
 @[simp] theorem reflectL_reflectL (u : PeriodicC1HolderSpace T β E) :
     reflectL (reflectL u) = u := by ext t; simp
+
 @[simp] theorem norm_reflectL (u : PeriodicC1HolderSpace T β E) : ‖reflectL u‖ = ‖u‖ := by
   rw [norm_def, toHolder_reflectL, derivHolder_reflectL, norm_neg,
     PeriodicHolderSpace.norm_reflectL, PeriodicHolderSpace.norm_reflectL, ← norm_def]
@@ -455,8 +491,10 @@ variable {T : ℝ} {β : ℝ≥0} {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-- The underlying `T`-periodic `C^{0,β}` function. -/
 def toHolder (u : PeriodicC2HolderSpace T β E) : PeriodicHolderSpace T β E := u.toC1.toHolder
+
 /-- The first derivative as a `T`-periodic `C^{0,β}` function. -/
 def derivHolder (u : PeriodicC2HolderSpace T β E) : PeriodicHolderSpace T β E := u.derivC1.toHolder
+
 /-- The second derivative as a `T`-periodic `C^{0,β}` function. -/
 def secondDerivHolder (u : PeriodicC2HolderSpace T β E) : PeriodicHolderSpace T β E :=
   u.derivC1.derivHolder
@@ -471,41 +509,57 @@ instance : FunLike (PeriodicC2HolderSpace T β E) ℝ E where
 
 @[ext] theorem ext {u v : PeriodicC2HolderSpace T β E} (h : ∀ t : ℝ, u t = v t) : u = v :=
   DFunLike.ext u v h
+
 @[simp, grind =] theorem toC1_apply (u : PeriodicC2HolderSpace T β E) (t : ℝ) : u.toC1 t = u t :=
   rfl
+
 @[simp, grind =] theorem toHolder_apply (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     u.toHolder t = u t := by rfl
+
 @[simp, grind =] theorem derivC1_apply (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     u.derivC1 t = u.derivHolder t := by rfl
+
 theorem toC1_injective : Function.Injective (toC1 : PeriodicC2HolderSpace T β E → _) :=
   fun _ _ h ↦ ext fun t ↦ by rw [← toC1_apply, ← toC1_apply, h]
+
 theorem toHolder_injective : Function.Injective (toHolder : PeriodicC2HolderSpace T β E → _) :=
   fun _ _ h ↦ toC1_injective (PeriodicC1HolderSpace.toHolder_injective h)
+
 theorem hasDerivAt (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     HasDerivAt (u : ℝ → E) (u.derivHolder t) t := by
   convert u.toC1.hasDerivAt t using 1; rw [derivHolder, u.toC1_derivHolder_eq]
+
 theorem hasDerivAt_deriv (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     HasDerivAt (u.derivHolder : ℝ → E) (u.secondDerivHolder t) t := u.derivC1.hasDerivAt t
+
 @[simp, grind =] theorem deriv_eq (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     deriv (u : ℝ → E) t = u.derivHolder t := (u.hasDerivAt t).deriv
+
 @[simp, grind =] theorem deriv_deriv_eq (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     deriv (u.derivHolder : ℝ → E) t = u.secondDerivHolder t := (u.hasDerivAt_deriv t).deriv
+
 theorem periodic (u : PeriodicC2HolderSpace T β E) : Function.Periodic u T := u.toC1.periodic
 
 instance : Zero (PeriodicC2HolderSpace T β E) := ⟨⟨0, 0, rfl⟩⟩
+
 instance : Add (PeriodicC2HolderSpace T β E) :=
   ⟨fun u v ↦ ⟨u.toC1 + v.toC1, u.derivC1 + v.derivC1,
     by simp [u.toC1_derivHolder_eq, v.toC1_derivHolder_eq]⟩⟩
+
 instance : Neg (PeriodicC2HolderSpace T β E) :=
   ⟨fun u ↦ ⟨-u.toC1, -u.derivC1, by simp [u.toC1_derivHolder_eq]⟩⟩
+
 instance : Sub (PeriodicC2HolderSpace T β E) :=
   ⟨fun u v ↦ ⟨u.toC1 - v.toC1, u.derivC1 - v.derivC1,
     by simp [u.toC1_derivHolder_eq, v.toC1_derivHolder_eq]⟩⟩
+
 instance : SMul ℝ (PeriodicC2HolderSpace T β E) :=
   ⟨fun c u ↦ ⟨c • u.toC1, c • u.derivC1, by simp [u.toC1_derivHolder_eq]⟩⟩
+
 instance : SMul ℕ (PeriodicC2HolderSpace T β E) :=
   ⟨fun n u ↦ ⟨n • u.toC1, n • u.derivC1, by
     rw [← Nat.cast_smul_eq_nsmul ℝ, ← Nat.cast_smul_eq_nsmul ℝ]; simp [u.toC1_derivHolder_eq]⟩⟩
+
 instance : SMul ℤ (PeriodicC2HolderSpace T β E) :=
   ⟨fun m u ↦ ⟨m • u.toC1, m • u.derivC1, by
     rw [← Int.cast_smul_eq_zsmul ℝ, ← Int.cast_smul_eq_zsmul ℝ]; simp [u.toC1_derivHolder_eq]⟩⟩
@@ -513,42 +567,63 @@ instance : SMul ℤ (PeriodicC2HolderSpace T β E) :=
 section AlgSimp
 variable (u v : PeriodicC2HolderSpace T β E) (c t : ℝ) (n : ℕ) (m : ℤ)
 @[simp] theorem toC1_zero : (0 : PeriodicC2HolderSpace T β E).toC1 = 0 := rfl
+
 @[simp] theorem toC1_add : (u + v).toC1 = u.toC1 + v.toC1 := rfl
+
 @[simp] theorem toC1_neg : (-u).toC1 = -u.toC1 := rfl
+
 @[simp] theorem toC1_sub : (u - v).toC1 = u.toC1 - v.toC1 := rfl
+
 @[simp] theorem toC1_smul : (c • u).toC1 = c • u.toC1 := rfl
+
 @[simp] theorem toC1_nsmul : (n • u).toC1 = n • u.toC1 := rfl
+
 @[simp] theorem toC1_zsmul : (m • u).toC1 = m • u.toC1 := rfl
+
 @[simp] theorem derivC1_add : (u + v).derivC1 = u.derivC1 + v.derivC1 := rfl
+
 @[simp] theorem derivC1_sub : (u - v).derivC1 = u.derivC1 - v.derivC1 := rfl
+
 @[simp] theorem derivC1_smul : (c • u).derivC1 = c • u.derivC1 := rfl
+
 @[simp] theorem secondDerivHolder_add :
     (u + v).secondDerivHolder = u.secondDerivHolder + v.secondDerivHolder := by rfl
+
 @[simp] theorem secondDerivHolder_smul :
     (c • u).secondDerivHolder = c • u.secondDerivHolder := by rfl
+
 @[simp, grind =] theorem zero_apply : (0 : PeriodicC2HolderSpace T β E) t = 0 :=
   PeriodicC1HolderSpace.zero_apply t
+
 @[simp, grind =] theorem add_apply : (u + v) t = u t + v t := by rw [← toC1_apply]; simp
+
 @[simp, grind =] theorem neg_apply : (-u) t = -u t := PeriodicC1HolderSpace.neg_apply u.toC1 t
+
 @[simp, grind =] theorem sub_apply : (u - v) t = u t - v t := by rw [← toC1_apply]; simp
+
 @[simp, grind =] theorem smul_apply : (c • u) t = c • u t := by rw [← toC1_apply]; simp
 end AlgSimp
 
 instance : AddCommGroup (PeriodicC2HolderSpace T β E) :=
   Function.Injective.addCommGroup toC1 toC1_injective toC1_zero toC1_add toC1_neg toC1_sub
     (fun u n ↦ toC1_nsmul u n) (fun u m ↦ toC1_zsmul u m)
+
 instance : Module ℝ (PeriodicC2HolderSpace T β E) :=
   Function.Injective.module ℝ
     ({ toFun := toC1, map_zero' := toC1_zero, map_add' := toC1_add } :
       PeriodicC2HolderSpace T β E →+ PeriodicC1HolderSpace T β E)
     toC1_injective fun c u ↦ toC1_smul u c
+
 /-- Exact `ℓ¹`-sum norm `‖u‖ = ‖u.toC1‖ + ‖u.secondDerivHolder‖`. -/
 instance instNorm : Norm (PeriodicC2HolderSpace T β E) := ⟨fun u ↦ ‖u.toC1‖ + ‖u.secondDerivHolder‖⟩
+
 theorem norm_eq_toC1_add (u : PeriodicC2HolderSpace T β E) :
     ‖u‖ = ‖u.toC1‖ + ‖u.secondDerivHolder‖ := rfl
+
 theorem norm_def (u : PeriodicC2HolderSpace T β E) :
     ‖u‖ = ‖u.toHolder‖ + ‖u.derivHolder‖ + ‖u.secondDerivHolder‖ := by
   rw [norm_eq_toC1_add, PeriodicC1HolderSpace.norm_def, u.toC1_derivHolder_eq]; rfl
+
 instance instNormedAddCommGroup : NormedAddCommGroup (PeriodicC2HolderSpace T β E) :=
   NormedAddCommGroup.ofCore
     { norm_nonneg := fun u ↦ add_nonneg (norm_nonneg u.toC1) (norm_nonneg u.secondDerivHolder)
@@ -564,6 +639,7 @@ instance instNormedAddCommGroup : NormedAddCommGroup (PeriodicC2HolderSpace T β
           (by linarith [norm_nonneg u.secondDerivHolder]) (norm_nonneg _))), ?_⟩
         rintro rfl; change ‖(0 : PeriodicC1HolderSpace T β E)‖ +
           ‖(0 : PeriodicHolderSpace T β E)‖ = 0; simp }
+
 instance instNormedSpace : NormedSpace ℝ (PeriodicC2HolderSpace T β E) where
   norm_smul_le c u := by
     rw [norm_eq_toC1_add, toC1_smul, secondDerivHolder_smul, norm_smul, norm_smul, ← mul_add,
@@ -601,18 +677,24 @@ def toC1L : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC1HolderSpace T β E 
   LinearMap.mkContinuous
     { toFun := toC1, map_add' := toC1_add, map_smul' := fun c u ↦ toC1_smul u c }
     1 fun u ↦ by rw [one_mul, norm_eq_toC1_add]; exact le_add_of_nonneg_right (norm_nonneg _)
+
 @[simp] theorem toC1L_apply (u : PeriodicC2HolderSpace T β E) : toC1L u = u.toC1 := by rfl
+
 theorem norm_toC1L_le_one : ‖toC1L (T := T) (β := β) (E := E)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 /-- Inclusion `PeriodicC2HolderSpace T β E →L[ℝ] PeriodicHolderSpace T β E`. -/
 def toHolderL : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicHolderSpace T β E :=
   PeriodicC1HolderSpace.toHolderL.comp toC1L
+
 @[simp] theorem toHolderL_apply (u : PeriodicC2HolderSpace T β E) : toHolderL u = u.toHolder := by
   simp [toHolderL, toHolder]
+
 theorem norm_toHolderL_le_one : ‖toHolderL (T := T) (β := β) (E := E)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul, toHolderL_apply, norm_def]
     linarith [norm_nonneg u.derivHolder, norm_nonneg u.secondDerivHolder]
+
 /-- Differentiation operator `PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC1HolderSpace T β E`. -/
 def derivL : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC1HolderSpace T β E :=
   LinearMap.mkContinuous
@@ -620,41 +702,55 @@ def derivL : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC1HolderSpace T β E
     1 fun u ↦ by
       change ‖u.derivC1‖ ≤ 1 * ‖u‖; rw [one_mul, PeriodicC1HolderSpace.norm_def, norm_def]
       change ‖u.derivHolder‖ + ‖u.secondDerivHolder‖ ≤ _; linarith [norm_nonneg u.toHolder]
+
 @[simp] theorem derivL_apply (u : PeriodicC2HolderSpace T β E) : derivL u = u.derivC1 := by rfl
+
 theorem norm_derivL_le_one : ‖derivL (T := T) (β := β) (E := E)‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 /-- Second-derivative operator `PeriodicC2HolderSpace T β E →L[ℝ] PeriodicHolderSpace T β E`. -/
 def secondDerivL : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicHolderSpace T β E :=
   PeriodicC1HolderSpace.derivL.comp derivL
+
 @[simp] theorem secondDerivL_apply (u : PeriodicC2HolderSpace T β E) :
     secondDerivL u = u.secondDerivHolder := by simp [secondDerivL, secondDerivHolder]
+
 theorem norm_secondDerivL_le_one : ‖secondDerivL (T := T) (β := β) (E := E)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul, secondDerivL_apply, norm_eq_toC1_add]; exact le_add_of_nonneg_left (norm_nonneg _)
+
 /-- Evaluation at `t : ℝ` as a continuous `ℝ`-linear map. -/
 def evalCLM (t : ℝ) : PeriodicC2HolderSpace T β E →L[ℝ] E :=
   (PeriodicHolderSpace.evalCLM t).comp toHolderL
+
 @[simp, grind =] theorem evalCLM_apply (t : ℝ) (u : PeriodicC2HolderSpace T β E) :
     evalCLM t u = u t := by simp [evalCLM]
+
 theorem norm_evalCLM_le_one (t : ℝ) : ‖evalCLM (T := T) (β := β) (E := E) t‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
     rw [one_mul, evalCLM_apply, ← toHolder_apply, norm_def]
     linarith [u.toHolder.norm_apply_le t, norm_nonneg u.derivHolder,
       norm_nonneg u.secondDerivHolder]
+
 /-- Constant function as an element of `PeriodicC2HolderSpace T β E`. -/
 def const (a : E) : PeriodicC2HolderSpace T β E :=
   ⟨PeriodicC1HolderSpace.const a, 0, PeriodicC1HolderSpace.derivHolder_const a⟩
+
 @[simp, grind =] theorem const_apply (a : E) (t : ℝ) : const (T := T) (β := β) a t = a :=
   PeriodicC1HolderSpace.const_apply a t
+
 @[simp] theorem norm_const (a : E) : ‖const (T := T) (β := β) a‖ = ‖a‖ := by
   rw [norm_eq_toC1_add]; change ‖PeriodicC1HolderSpace.const (T := T) (β := β) a‖ +
     ‖(0 : PeriodicHolderSpace T β E)‖ = ‖a‖; simp
+
 /-- Constant-function embedding `E →L[ℝ] PeriodicC2HolderSpace T β E`. -/
 def constL : E →L[ℝ] PeriodicC2HolderSpace T β E :=
   LinearMap.mkContinuous
     { toFun := const, map_add' := fun _ _ ↦ ext fun _ ↦ by simp,
       map_smul' := fun _ _ ↦ ext fun _ ↦ by simp } 1 fun a ↦ by simp
+
 @[simp] theorem constL_apply (a : E) : constL (T := T) (β := β) a = const a := by rfl
+
 theorem isClosed_range_constL : IsClosed (Set.range (constL (T := T) (β := β) (E := E))) := by
   have h : Set.range (constL (T := T) (β := β) (E := E)) =
       ⋂ t : ℝ, (evalCLM (T := T) (β := β) (E := E) t -
@@ -696,8 +792,10 @@ def compLeftL (L : E →L[ℝ] F) : PeriodicC2HolderSpace T β E →L[ℝ] Perio
           (mul_le_mul_of_nonneg_right (PeriodicC1HolderSpace.norm_compLeftL_le L) (norm_nonneg _)))
         (((PeriodicHolderSpace.compLeftL (T := T) (β := β) L).le_opNorm u.secondDerivHolder).trans
           (mul_le_mul_of_nonneg_right (PeriodicHolderSpace.norm_compLeftL_le L) (norm_nonneg _)))
+
 @[simp, grind =] theorem compLeftL_apply (L : E →L[ℝ] F) (u : PeriodicC2HolderSpace T β E)
     (t : ℝ) : compLeftL L u t = L (u t) := PeriodicC1HolderSpace.compLeftL_apply L u.toC1 t
+
 theorem norm_compLeftL_le (L : E →L[ℝ] F) : ‖compLeftL (T := T) (β := β) L‖ ≤ ‖L‖ :=
   norm_liftC2L_le _ _ _ (norm_nonneg L) _
 end CompLeft
@@ -709,18 +807,23 @@ def phaseShiftL (θ : ℝ) : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC2Ho
       rw [one_mul, PeriodicC1HolderSpace.derivHolder_phaseShiftL,
         PeriodicC1HolderSpace.norm_phaseShiftL, PeriodicHolderSpace.norm_phaseShiftL,
         norm_eq_toC1_add]; exact le_rfl
+
 @[simp, grind =] theorem phaseShiftL_apply (θ : ℝ) (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     phaseShiftL θ u t = u (t - θ) := PeriodicC1HolderSpace.phaseShiftL_apply θ u.toC1 t
+
 @[simp] theorem norm_phaseShiftL (θ : ℝ) (u : PeriodicC2HolderSpace T β E) :
     ‖phaseShiftL θ u‖ = ‖u‖ := by
   change ‖PeriodicC1HolderSpace.phaseShiftL θ u.toC1‖ +
     ‖(PeriodicC1HolderSpace.phaseShiftL θ u.derivC1).derivHolder‖ = ‖u.toC1‖ + ‖u.secondDerivHolder‖
   rw [PeriodicC1HolderSpace.derivHolder_phaseShiftL, PeriodicC1HolderSpace.norm_phaseShiftL,
     PeriodicHolderSpace.norm_phaseShiftL]; rfl
+
 @[simp] theorem phaseShiftL_phaseShiftL (θ₁ θ₂ : ℝ) (u : PeriodicC2HolderSpace T β E) :
     phaseShiftL θ₁ (phaseShiftL θ₂ u) = phaseShiftL (θ₁ + θ₂) u := by ext t; simp [sub_sub]
+
 @[simp] theorem phaseShiftL_zero :
     phaseShiftL (T := T) (β := β) (E := E) 0 = ContinuousLinearMap.id ℝ _ := by ext u t; simp
+
 @[simp] theorem phaseShiftL_period :
     phaseShiftL (T := T) (β := β) (E := E) T = ContinuousLinearMap.id ℝ _ := by
   ext u t; rw [phaseShiftL_apply]; exact u.toC1.toHolder.apply_sub_period t
@@ -733,24 +836,30 @@ def reflectL : PeriodicC2HolderSpace T β E →L[ℝ] PeriodicC2HolderSpace T β
         PeriodicC1HolderSpace.derivHolder_reflectL, neg_neg,
         PeriodicC1HolderSpace.norm_reflectL, PeriodicHolderSpace.norm_reflectL,
         norm_eq_toC1_add]; exact le_rfl
+
 @[simp, grind =] theorem reflectL_apply (u : PeriodicC2HolderSpace T β E) (t : ℝ) :
     reflectL u t = u (-t) := PeriodicC1HolderSpace.reflectL_apply u.toC1 t
+
 @[simp] theorem reflectL_reflectL (u : PeriodicC2HolderSpace T β E) :
     reflectL (reflectL u) = u := by ext t; simp
+
 @[simp] theorem norm_reflectL (u : PeriodicC2HolderSpace T β E) : ‖reflectL u‖ = ‖u‖ := by
   change ‖PeriodicC1HolderSpace.reflectL u.toC1‖ +
     ‖(-(PeriodicC1HolderSpace.reflectL u.derivC1)).derivHolder‖ = ‖u.toC1‖ + ‖u.secondDerivHolder‖
   rw [PeriodicC1HolderSpace.derivHolder_neg, PeriodicC1HolderSpace.derivHolder_reflectL, neg_neg,
     PeriodicC1HolderSpace.norm_reflectL, PeriodicHolderSpace.norm_reflectL]; rfl
+
 theorem derivL_reflectL (u : PeriodicC2HolderSpace T β E) :
     derivL (reflectL u) = -(PeriodicC1HolderSpace.reflectL (derivL u)) := by
   rw [derivL_apply, derivL_apply]; rfl
+
 theorem secondDerivL_reflectL (u : PeriodicC2HolderSpace T β E) :
     secondDerivL (reflectL u) = PeriodicHolderSpace.reflectL (secondDerivL u) := by
   rw [secondDerivL_apply, secondDerivL_apply]
   change (-(PeriodicC1HolderSpace.reflectL u.derivC1)).derivHolder = _
   rw [PeriodicC1HolderSpace.derivHolder_neg, PeriodicC1HolderSpace.derivHolder_reflectL, neg_neg]
   rfl
+
 instance instNontrivial [Nontrivial E] : Nontrivial (PeriodicC2HolderSpace T β E) := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne E
   exact ⟨const a, const b, fun h ↦ hab (by simpa using DFunLike.congr_fun h 0)⟩
@@ -781,29 +890,36 @@ def cosModeC2L (hβ : β ≤ 1) (n : ℕ) : E →L[ℝ] PeriodicC2HolderSpace (2
     (-(n : ℝ)) fun a ↦ by
       rw [← PeriodicC1HolderSpace.derivL_apply, PeriodicC1HolderSpace.derivL_cosModeC1L,
         PeriodicC1HolderSpace.toHolder_smul, neg_smul]; ext t; simp
+
 /-- Bundled sine mode operator `a ↦ (t ↦ Real.sin (n * t) • a)` into `C_{2π}^{2,β}`. -/
 def sinModeC2L (hβ : β ≤ 1) (n : ℕ) : E →L[ℝ] PeriodicC2HolderSpace (2 * Real.pi) β E :=
   mkModeC2L (PeriodicC1HolderSpace.sinModeC1L hβ n) (PeriodicC1HolderSpace.cosModeC1L hβ n)
     (n : ℝ) fun a ↦ by
       rw [← PeriodicC1HolderSpace.derivL_apply, PeriodicC1HolderSpace.derivL_sinModeC1L,
         PeriodicC1HolderSpace.toHolder_smul]; ext t; simp
+
 @[simp, grind =] theorem cosModeC2L_apply (hβ : β ≤ 1) (n : ℕ) (a : E) (t : ℝ) :
     cosModeC2L hβ n a t = Real.cos ((n : ℝ) * t) • a :=
   PeriodicC1HolderSpace.cosModeC1L_apply hβ n a t
+
 @[simp, grind =] theorem sinModeC2L_apply (hβ : β ≤ 1) (n : ℕ) (a : E) (t : ℝ) :
     sinModeC2L hβ n a t = Real.sin ((n : ℝ) * t) • a :=
   PeriodicC1HolderSpace.sinModeC1L_apply hβ n a t
+
 theorem derivL_cosModeC2L (hβ : β ≤ 1) (n : ℕ) (a : E) :
     derivL (cosModeC2L hβ n a) = -(n : ℝ) • PeriodicC1HolderSpace.sinModeC1L hβ n a := by
   rw [derivL_apply]; change (-(n : ℝ)) • _ = _; rw [neg_smul]
+
 theorem secondDerivL_cosModeC2L (hβ : β ≤ 1) (n : ℕ) (a : E) :
     secondDerivL (cosModeC2L hβ n a) = -((n : ℝ) ^ 2) • PeriodicHolderSpace.cosModeL hβ n a := by
   change PeriodicC1HolderSpace.derivL (derivL (cosModeC2L hβ n a)) = _
   rw [derivL_cosModeC2L, map_smul, PeriodicC1HolderSpace.derivL_sinModeC1L]
   ext t; simp [sq, smul_smul]
+
 theorem derivL_sinModeC2L (hβ : β ≤ 1) (n : ℕ) (a : E) :
     derivL (sinModeC2L hβ n a) = (n : ℝ) • PeriodicC1HolderSpace.cosModeC1L hβ n a := by
   rw [derivL_apply]; rfl
+
 theorem secondDerivL_sinModeC2L (hβ : β ≤ 1) (n : ℕ) (a : E) :
     secondDerivL (sinModeC2L hβ n a) = -((n : ℝ) ^ 2) • PeriodicHolderSpace.sinModeL hβ n a := by
   change PeriodicC1HolderSpace.derivL (derivL (sinModeC2L hβ n a)) = _
@@ -833,10 +949,12 @@ def zeroMeanAntiderivC2L (hβ : β ≤ 1) :
       rw [derivHolder_sub, derivHolder_const, sub_zero, norm_def u]
       nlinarith [norm_nonneg (PeriodicHolderSpace.zeroMeanAntiderivL (β := β) hβ),
         norm_nonneg u.toHolder, norm_nonneg u.derivHolder]
+
 @[simp] theorem realMeanL_zeroMeanAntiderivC2L (hβ : β ≤ 1)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :
     PeriodicHolderSpace.realMeanL (zeroMeanAntiderivC2L hβ u).toHolder = 0 :=
   PeriodicHolderSpace.realMeanL_zeroMeanAntiderivL hβ u.toHolder
+
 theorem derivL_zeroMeanAntiderivC2L_of_realMeanL_eq_zero (hβ : β ≤ 1)
     {u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ}
     (hu : PeriodicHolderSpace.realMeanL u.toHolder = 0) :
@@ -844,6 +962,7 @@ theorem derivL_zeroMeanAntiderivC2L_of_realMeanL_eq_zero (hβ : β ≤ 1)
   ext t
   change (u - const (T := 2 * Real.pi) (β := β) (PeriodicHolderSpace.realMeanL u.toHolder)) t = u t
   simp [hu]
+
 theorem secondDerivL_zeroMeanAntiderivC2L (hβ : β ≤ 1)
     (u : PeriodicC1HolderSpace (2 * Real.pi) β ℝ) :
     PeriodicC2HolderSpace.secondDerivL (zeroMeanAntiderivC2L hβ u) = u.derivHolder := by

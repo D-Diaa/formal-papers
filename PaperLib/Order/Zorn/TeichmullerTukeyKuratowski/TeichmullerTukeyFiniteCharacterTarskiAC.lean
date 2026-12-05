@@ -90,11 +90,14 @@ theorem IsOfFiniteCharacter.empty_mem {α : Type*} {ℱ : Set (Set α)}
 
 private def finsetSingleton {α : Type*} (a : α) : Finset α :=
   ⟨Quot.mk _ [a], List.nodup_singleton a⟩
+
 private theorem mem_finsetSingleton {α : Type*} {a x : α} : x ∈ (finsetSingleton a).1 ↔ x = a :=
   List.mem_singleton
+
 private def finsetPairOfNe {α : Type*} {a b : α} (hab : a ≠ b) : Finset α :=
   ⟨Quot.mk _ [a, b],
     List.nodup_cons.mpr ⟨fun h ↦ hab (List.mem_singleton.mp h), List.nodup_singleton b⟩⟩
+
 private theorem mem_finsetPairOfNe {α : Type*} {a b x : α} (hab : a ≠ b) :
     x ∈ (finsetPairOfNe hab).1 ↔ x = a ∨ x = b :=
   ⟨fun h ↦ (List.mem_cons.mp h).elim Or.inl (Or.inr ∘ List.mem_singleton.mp), fun h ↦
@@ -398,8 +401,10 @@ theorem choiceGraph_implies_lem.{w} : ChoiceGraphPrinciple.{w} → LawOfExcluded
 
 private abbrev WOChain.{w} (P : Type w) [PartialOrder P] :=
   {c : Set P // IsChain (· ≤ ·) c ∧ WellFounded (fun a b : c ↦ a.1 < b.1)}
+
 private def IsInitSeg {P : Type*} [PartialOrder P] (A B : Set P) : Prop :=
   A ⊆ B ∧ ∀ x ∈ A, ∀ y ∈ B, y < x → y ∈ A
+
 private def IsGChain.{w} {P : Type w} [PartialOrder P]
     (G : Set (WOChain P × P)) (A : Set P) : Prop :=
   IsChain (· ≤ ·) A ∧ WellFounded (fun a b : A ↦ a.1 < b.1) ∧

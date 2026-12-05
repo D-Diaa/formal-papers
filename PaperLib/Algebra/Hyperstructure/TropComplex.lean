@@ -54,33 +54,47 @@ namespace PhaseHyper
 
 /-- Scalar zero `0` in `PhaseHyper`. -/
 instance instZero : Zero PhaseHyper := ⟨⟨0, Or.inl rfl⟩⟩
+
 /-- Multiplicative identity `1` in `PhaseHyper`. -/
 instance instOne : One PhaseHyper := ⟨⟨1, Or.inr norm_one⟩⟩
+
 /-- Unary negation in `PhaseHyper`. -/
 instance instNeg : Neg PhaseHyper :=
   ⟨fun u ↦ ⟨-u.val, u.zero_or_norm_eq_one.imp (by simp +contextual) (by simp +contextual)⟩⟩
+
 /-- Multiplication in `PhaseHyper` inherited from `ℂ`. -/
 instance instMul : Mul PhaseHyper := ⟨fun u v ↦ ⟨u.val * v.val, by
   rcases u.zero_or_norm_eq_one with h | h <;> rcases v.zero_or_norm_eq_one with g | g <;>
     simp [h, g]⟩⟩
+
 /-- Multiplicative inversion in `PhaseHyper` with `0⁻¹ = 0`. -/
 noncomputable instance instInv : Inv PhaseHyper :=
   ⟨fun u ↦ ⟨u.val⁻¹, u.zero_or_norm_eq_one.imp (by simp +contextual) (by simp +contextual)⟩⟩
+
 /-- Division in `PhaseHyper` inherited from `ℂ`. -/
 noncomputable instance instDiv : Div PhaseHyper := ⟨fun u v ↦ ⟨u.val / v.val, by
   rcases u.zero_or_norm_eq_one with h | h <;> rcases v.zero_or_norm_eq_one with g | g <;>
     simp [h, g]⟩⟩
+
 @[simp, grind =] theorem val_zero : (0 : PhaseHyper).val = 0 := by rfl
+
 @[simp, grind =] theorem val_one : (1 : PhaseHyper).val = 1 := by rfl
+
 @[simp, grind =] theorem val_neg (u : PhaseHyper) : (-u).val = -u.val := by rfl
+
 @[simp, grind =] theorem val_mul (u v : PhaseHyper) : (u * v).val = u.val * v.val := by rfl
+
 @[simp, grind =] theorem val_inv (u : PhaseHyper) : u⁻¹.val = u.val⁻¹ := by rfl
+
 @[simp, grind =] theorem val_div (u v : PhaseHyper) : (u / v).val = u.val / v.val := by rfl
+
 @[simp, grind =] theorem val_eq_zero_iff {u : PhaseHyper} : u.val = 0 ↔ u = 0 :=
   ⟨fun h ↦ PhaseHyper.ext h, fun h ↦ h ▸ rfl⟩
+
 /-- Every nonzero element of `PhaseHyper` has complex norm `1`. -/
 theorem norm_val_eq_one {u : PhaseHyper} (hu : u ≠ 0) : ‖u.val‖ = 1 :=
   u.zero_or_norm_eq_one.resolve_left (mt val_eq_zero_iff.mp hu)
+
 /-- Commutative group-with-zero structure on `PhaseHyper`. -/
 noncomputable instance instCommGroupWithZero : CommGroupWithZero PhaseHyper :=
   { mul_assoc := fun a b c ↦ PhaseHyper.ext (mul_assoc a.val b.val c.val),
@@ -97,12 +111,17 @@ noncomputable instance instCommGroupWithZero : CommGroupWithZero PhaseHyper :=
 /-- Unit-circle element `exp(i θ)` of `PhaseHyper` associated to a real angle `θ`. -/
 noncomputable def ofAngle (θ : ℝ) : PhaseHyper :=
   ⟨Complex.exp (θ * Complex.I), Or.inr (Complex.norm_exp_ofReal_mul_I θ)⟩
+
 @[simp, grind =] theorem val_ofAngle (θ : ℝ) :
     (ofAngle θ).val = Complex.exp (θ * Complex.I) := by rfl
+
 @[simp] theorem ofAngle_ne_zero (θ : ℝ) : ofAngle θ ≠ 0 :=
   fun h ↦ Complex.exp_ne_zero (θ * Complex.I) (congrArg val h)
+
 @[simp, grind =] theorem ofAngle_zero : ofAngle 0 = 1 := by ext; simp
+
 @[simp, grind =] theorem ofAngle_pi : ofAngle Real.pi = -1 := PhaseHyper.ext Complex.exp_pi_mul_I
+
 @[simp] theorem ofAngle_add (θ₁ θ₂ : ℝ) : ofAngle (θ₁ + θ₂) = ofAngle θ₁ * ofAngle θ₂ := by
   ext; simp [add_mul, Complex.exp_add]
 
@@ -111,19 +130,25 @@ noncomputable def phase (z : ℂ) : PhaseHyper :=
   if hz : z = 0 then 0 else ⟨z / ‖z‖, Or.inr (by
     rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg z)]
     exact div_self (norm_ne_zero_iff.mpr hz))⟩
+
 @[simp, grind =] theorem phase_zero : phase 0 = 0 := by simp [phase]
+
 /-- Underlying complex value of `PhaseHyper.phase z` for `z ≠ 0`. -/
 theorem val_phase_of_ne_zero {z : ℂ} (hz : z ≠ 0) : (phase z).val = z / ‖z‖ := by simp [phase, hz]
+
 /-- On the unit circle `‖z‖ = 1`, `PhaseHyper.phase z` is `z` itself. -/
 theorem phase_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : phase z = ⟨z, Or.inr hz⟩ :=
   PhaseHyper.ext <| by
     rw [val_phase_of_ne_zero (fun h ↦ by simp [h] at hz)]
     change z / ↑‖z‖ = z
     rw [hz, Complex.ofReal_one, div_one]
+
 @[simp, grind =] theorem phase_val (u : PhaseHyper) : phase u.val = u :=
   u.zero_or_norm_eq_one.elim (fun h ↦ by rw [val_eq_zero_iff.mp h]; exact phase_zero)
     phase_of_norm_eq_one
+
 @[simp, grind =] theorem phase_one : phase 1 = 1 := phase_val 1
+
 @[simp, grind =] theorem phase_eq_zero_iff {z : ℂ} : phase z = 0 ↔ z = 0 := by
   by_cases hz : z = 0; · simp [hz]
   refine ⟨fun h ↦ False.elim ?_, fun h ↦ absurd h hz⟩
@@ -131,12 +156,14 @@ theorem phase_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : phase z = ⟨z, Or.i
   rw [val_phase_of_ne_zero hz, val_zero, div_eq_zero_iff, Complex.ofReal_eq_zero, norm_eq_zero]
     at hv
   exact hz (hv.elim id id)
+
 /-- `PhaseHyper.phase` commutes with complex multiplication. -/
 theorem phase_mul (z w : ℂ) : phase (z * w) = phase z * phase w := by
   by_cases hz : z = 0; · simp [hz]
   by_cases hw : w = 0; · simp [hw]
   ext; rw [val_phase_of_ne_zero (mul_ne_zero hz hw), val_mul, val_phase_of_ne_zero hz,
     val_phase_of_ne_zero hw, norm_mul, Complex.ofReal_mul, div_mul_div_comm]
+
 /-- Positive real scaling leaves `PhaseHyper.phase` invariant. -/
 theorem phase_smul_pos {r : ℝ} {z : ℂ} (hr : 0 < r) : phase (r • z) = phase z := by
   have hr0 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
@@ -153,11 +180,14 @@ def posRealUnits : Subgroup ℂˣ where
   one_mem' := ⟨1, zero_lt_one, by simp⟩
   inv_mem' := fun ⟨r, hr, hu⟩ ↦
     ⟨r⁻¹, inv_pos.mpr hr, by rw [Units.val_inv_eq_inv_val, hu, Complex.ofReal_inv]⟩
+
 /-- Membership characterization of the positive real unit subgroup `ℝ_{>0} ≤ ℂˣ`. -/
 theorem mem_posRealUnits_iff {u : ℂˣ} :
     u ∈ posRealUnits ↔ ∃ r : ℝ, 0 < r ∧ (u : ℂ) = r := by rfl
+
 private noncomputable def unitOfPos {r : ℝ} (hr : 0 < r) : ℂˣ :=
   Units.mk0 (r : ℂ) (Complex.ofReal_ne_zero.mpr hr.ne')
+
 private lemma unitOfPos_mem {r : ℝ} (hr : 0 < r) : unitOfPos hr ∈ posRealUnits := ⟨r, hr, rfl⟩
 
 /-- Canonical bijection between `PhaseHyper` and Krasner's quotient `ℂ / ℝ_{>0}`. -/
@@ -173,10 +203,13 @@ noncomputable def equivKrasnerQuotient : PhaseHyper ≃ KrasnerQuotient posRealU
     refine KrasnerQuotient.mk_eq_mk_iff.mpr ⟨unitOfPos hn, unitOfPos_mem hn, ?_⟩
     change z = (phase z).val * (‖z‖ : ℂ)
     rw [val_phase_of_ne_zero hz, div_mul_cancel₀ z (Complex.ofReal_ne_zero.mpr hn.ne')]
+
 @[simp, grind =] theorem equivKrasnerQuotient_apply (u : PhaseHyper) :
     equivKrasnerQuotient u = KrasnerQuotient.mk posRealUnits u.val := by rfl
+
 @[simp, grind =] theorem equivKrasnerQuotient_symm_mk (z : ℂ) :
     equivKrasnerQuotient.symm (KrasnerQuotient.mk posRealUnits z) = phase z := by rfl
+
 private lemma mk_phase_val (w : ℂ) :
     KrasnerQuotient.mk posRealUnits (phase w).val = KrasnerQuotient.mk posRealUnits w :=
   equivKrasnerQuotient.apply_symm_apply (KrasnerQuotient.mk posRealUnits w)
@@ -184,6 +217,7 @@ private lemma mk_phase_val (w : ℂ) :
 /-- Positive-ray hyperaddition on `PhaseHyper`. -/
 instance instHyperAdd : HyperAdd PhaseHyper where
   hadd u v := {w | ∃ r₁ > (0 : ℝ), ∃ r₂ > (0 : ℝ), w = phase (r₁ • u.val + r₂ • v.val)}
+
 /-- Membership characterization of positive-ray hyperaddition on `PhaseHyper`. -/
 theorem mem_hadd_iff {u v w : PhaseHyper} :
     w ∈ HyperAdd.hadd u v ↔
@@ -210,14 +244,18 @@ noncomputable def krasnerEquivQuotient :
       refine ⟨phase (r₁ • u.val + r₂ • v.val), ⟨r₁, hr₁, r₂, hr₂, rfl⟩, ?_⟩
       rw [mk_phase_val, ha, hb]; congr 1; simp [Complex.real_smul, mul_comm]
   map_mul' u v := (KrasnerQuotient.mk_mul posRealUnits u.val v.val).symm
+
 @[simp, grind =] theorem krasnerEquivQuotient_apply (u : PhaseHyper) :
     krasnerEquivQuotient u = KrasnerQuotient.mk posRealUnits u.val := by rfl
+
 @[simp, grind =] theorem krasnerEquivQuotient_symm_mk (z : ℂ) :
     krasnerEquivQuotient.symm (KrasnerQuotient.mk posRealUnits z) = phase z := by rfl
+
 private lemma eq_of_image_krasner {A B : Set PhaseHyper}
     (h : ⇑krasnerEquivQuotient '' A = ⇑krasnerEquivQuotient '' B) : A = B := by
   have hinj : Function.Injective krasnerEquivQuotient := EquivLike.injective krasnerEquivQuotient
   rw [← Set.preimage_image_eq A hinj, ← Set.preimage_image_eq B hinj, h]
+
 private lemma phase_mul_hadd (x y z : PhaseHyper) :
     (x * ·) '' HyperAdd.hadd y z = HyperAdd.hadd (x * y) (x * z) := by
   apply eq_of_image_krasner; rw [krasnerEquivQuotient.image_hadd, Set.image_image]
@@ -255,16 +293,19 @@ private lemma phase_pos_smul_of_ne_zero {u : PhaseHyper} (hu : u ≠ 0) {c : ℝ
   rw [val_phase_of_ne_zero (smul_ne_zero hc.ne' (mt val_eq_zero_iff.mp hu)), norm_smul,
     Real.norm_of_nonneg hc.le, norm_val_eq_one hu, mul_one, Complex.real_smul,
     mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr hc.ne')]
+
 /-- Diagonal idempotence `u + u = {u}` for nonzero elements of `PhaseHyper`. -/
 theorem hadd_self_of_ne_zero {u : PhaseHyper} (hu : u ≠ 0) : HyperAdd.hadd u u = {u} := by
   ext w; rw [mem_hadd_iff, Set.mem_singleton_iff]; constructor
   · rintro ⟨r₁, hr₁, r₂, hr₂, rfl⟩; rw [← add_smul, phase_pos_smul_of_ne_zero hu (add_pos hr₁ hr₂)]
   · rintro rfl; exact ⟨1, zero_lt_one, 1, zero_lt_one,
       by rw [← add_smul, phase_pos_smul_of_ne_zero hu (by norm_num)]⟩
+
 /-- Diagonal idempotence `u + u = {u}` for every element of `PhaseHyper`. -/
 theorem hadd_self (u : PhaseHyper) : HyperAdd.hadd u u = {u} := by
   by_cases hu : u = 0; · exact hu ▸ Polygroup.zero_hadd 0
   exact hadd_self_of_ne_zero hu
+
 /-- Opposite-phase sum `u + (-u) = {0, u, -u}` for every nonzero `u : PhaseHyper`. -/
 theorem hadd_neg_self_of_ne_zero {u : PhaseHyper} (hu : u ≠ 0) :
     HyperAdd.hadd u (-u) = {0, u, -u} := by
@@ -285,6 +326,7 @@ theorem hadd_neg_self_of_ne_zero {u : PhaseHyper} (hu : u ≠ 0) :
     · exact ⟨1, zero_lt_one, 2, by norm_num, by rw [hd, show (1 - 2 : ℝ) • u.val =
         (1 : ℝ) • (-u).val by simp [Complex.real_smul]; ring,
         phase_pos_smul_of_ne_zero hnu zero_lt_one]⟩
+
 /-- Open minor-arc membership `ofAngle θ ∈ ofAngle θ₁ + ofAngle θ₂` for `θ₁ < θ < θ₂ < θ₁ + π`. -/
 theorem ofAngle_mem_hadd_ofAngle_of_lt {θ₁ θ θ₂ : ℝ} (h₁ : θ₁ < θ) (h₂ : θ < θ₂)
     (hπ : θ₂ < θ₁ + Real.pi) : ofAngle θ ∈ HyperAdd.hadd (ofAngle θ₁) (ofAngle θ₂) := by
@@ -309,8 +351,10 @@ noncomputable def ofComplex : HyperringHom (DiscreteHyper ℂ) PhaseHyper where
       ⟨_, KrasnerQuotient.mk_add_mem_hadd posRealUnits z w, rfl⟩
     rwa [krasnerEquivQuotient.symm.image_hadd, krasnerEquivQuotient_symm_mk,
       krasnerEquivQuotient_symm_mk, krasnerEquivQuotient_symm_mk] at himg
+
 @[simp, grind =] theorem ofComplex_apply (x : DiscreteHyper ℂ) :
     ofComplex x = phase x.val := by rfl
+
 /-- `PhaseHyper.ofComplex` is surjective. -/
 theorem ofComplex_surjective : Function.Surjective ofComplex := fun u ↦ ⟨⟨u.val⟩, phase_val u⟩
 
@@ -354,28 +398,44 @@ namespace TropComplex
 
 /-- Canonical carrier bijection `ℂ ≃ TropComplex`. -/
 def equiv : ℂ ≃ TropComplex := ⟨mk, val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply (z : ℂ) : equiv z = ⟨z⟩ := by rfl
+
 @[simp, grind =] theorem equiv_symm_apply (z : TropComplex) : equiv.symm z = z.val := by rfl
+
 /-- Scalar zero `0` in `TropComplex`. -/
 instance instZero : Zero TropComplex := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `1` in `TropComplex`. -/
 instance instOne : One TropComplex := ⟨⟨1⟩⟩
+
 /-- Unary negation in `TropComplex`. -/
 instance instNeg : Neg TropComplex := ⟨fun z ↦ ⟨-z.val⟩⟩
+
 /-- Complex multiplication on `TropComplex`. -/
 instance instMul : Mul TropComplex := ⟨fun z w ↦ ⟨z.val * w.val⟩⟩
+
 /-- Multiplicative inversion on `TropComplex` with `0⁻¹ = 0`. -/
 noncomputable instance instInv : Inv TropComplex := ⟨fun z ↦ ⟨z.val⁻¹⟩⟩
+
 /-- Division on `TropComplex`. -/
 noncomputable instance instDiv : Div TropComplex := ⟨fun z w ↦ ⟨z.val / w.val⟩⟩
+
 @[simp, grind =] theorem val_zero : (0 : TropComplex).val = 0 := by rfl
+
 @[simp, grind =] theorem val_one : (1 : TropComplex).val = 1 := by rfl
+
 @[simp, grind =] theorem val_neg (z : TropComplex) : (-z).val = -z.val := by rfl
+
 @[simp, grind =] theorem val_mul (z w : TropComplex) : (z * w).val = z.val * w.val := by rfl
+
 @[simp, grind =] theorem val_inv (z : TropComplex) : z⁻¹.val = z.val⁻¹ := by rfl
+
 @[simp, grind =] theorem val_div (z w : TropComplex) : (z / w).val = z.val / w.val := by rfl
+
 @[simp, grind =] theorem val_eq_zero_iff {z : TropComplex} : z.val = 0 ↔ z = 0 :=
   ⟨fun h ↦ TropComplex.ext h, fun h ↦ h ▸ rfl⟩
+
 /-- Commutative group-with-zero structure on `TropComplex`. -/
 noncomputable instance instCommGroupWithZero : CommGroupWithZero TropComplex where
   mul_assoc a b c := TropComplex.ext (mul_assoc a.val b.val c.val)
@@ -391,25 +451,37 @@ noncomputable instance instCommGroupWithZero : CommGroupWithZero TropComplex whe
   exists_pair_ne := ⟨0, 1, fun h ↦ zero_ne_one (congrArg val h)⟩
   inv_zero := TropComplex.ext inv_zero
   mul_inv_cancel _ ha := TropComplex.ext (mul_inv_cancel₀ (mt val_eq_zero_iff.mp ha))
+
 @[simp, grind =] theorem val_pow (z : TropComplex) (n : ℕ) : (z ^ n).val = z.val ^ n := by rfl
 
 /-- Euclidean complex modulus on `TropComplex`. -/
 noncomputable def norm (z : TropComplex) : ℝ := ‖z.val‖
+
 lemma norm_def (z : TropComplex) : norm z = ‖z.val‖ := by rfl
+
 @[simp, grind =] theorem norm_zero : norm 0 = 0 := by simp [norm_def]
+
 @[simp, grind =] theorem norm_one : norm 1 = 1 := by simp [norm_def]
+
 @[simp, grind =] theorem norm_neg (z : TropComplex) : norm (-z) = norm z := by simp [norm_def]
+
 @[simp, grind =] theorem norm_mul (z w : TropComplex) : norm (z * w) = norm z * norm w := by
   simp [norm_def]
+
 @[simp, grind =] theorem norm_inv (z : TropComplex) : norm z⁻¹ = (norm z)⁻¹ := by simp [norm_def]
+
 @[simp, grind =] theorem norm_pow (z : TropComplex) (n : ℕ) : norm (z ^ n) = norm z ^ n := by
   simp [norm_def]
+
 @[simp] theorem norm_nonneg (z : TropComplex) : 0 ≤ norm z := _root_.norm_nonneg z.val
+
 @[simp, grind =] theorem norm_eq_zero_iff {z : TropComplex} : norm z = 0 ↔ z = 0 := by
   rw [norm_def, _root_.norm_eq_zero, val_eq_zero_iff]
+
 /-- `Norm` instance on `TropComplex` given by `TropComplex.norm`. -/
 noncomputable instance instNorm : Norm TropComplex where
   norm := TropComplex.norm
+
 @[simp, grind =] theorem norm_eq (z : TropComplex) : ‖z‖ = norm z := by rfl
 
 /-- Viro's tropical complex hyperaddition on `TropComplex`. -/
@@ -420,22 +492,26 @@ noncomputable instance instHyperAdd : HyperAdd TropComplex where
       else if ‖w.val‖ < ‖z.val‖ then {z} else if ‖z.val‖ < ‖w.val‖ then {w}
       else {u : TropComplex |
         ‖u.val‖ = ‖z.val‖ ∧ ∃ α ≥ (0 : ℝ), ∃ β ≥ (0 : ℝ), u.val = α • z.val + β • w.val}
+
 /-- Opposite-pair hyperaddition `z + (-z)` in `TropComplex` is `{u | ‖u‖ ≤ ‖z‖}`. -/
 theorem hadd_neg_self (z : TropComplex) :
     HyperAdd.hadd z (-z) = {u : TropComplex | ‖u.val‖ ≤ ‖z.val‖} := by
   classical
   change (if (-z) = -z then _ else _) = _; simp
+
 /-- Strict left dominance `‖w‖ < ‖z‖` yields `z + w = {z}` in `TropComplex`. -/
 theorem hadd_of_norm_gt {z w : TropComplex} (h : ‖w.val‖ < ‖z.val‖) : HyperAdd.hadd z w = {z} := by
   classical
   have hne : w ≠ -z := fun hw ↦ by simp [hw] at h
   change (if w = -z then _ else if ‖w.val‖ < ‖z.val‖ then _ else _) = _; simp [hne, h]
+
 /-- Strict right dominance `‖z‖ < ‖w‖` yields `z + w = {w}` in `TropComplex`. -/
 theorem hadd_of_norm_lt {z w : TropComplex} (h : ‖z.val‖ < ‖w.val‖) : HyperAdd.hadd z w = {w} := by
   classical
   have hne : w ≠ -z := fun hw ↦ by simp [hw] at h
   change (if w = -z then _ else if ‖w.val‖ < ‖z.val‖ then _ else if ‖z.val‖ < ‖w.val‖ then _
     else _) = _; simp [hne, not_lt_of_gt h, h]
+
 /-- Equal-norm non-opposite hyperaddition in `TropComplex` is the closed arc of radius `‖z‖`. -/
 theorem hadd_of_norm_eq {z w : TropComplex} (hn : ‖z.val‖ = ‖w.val‖) (hne : w ≠ -z) :
     HyperAdd.hadd z w = {u : TropComplex |
@@ -443,6 +519,7 @@ theorem hadd_of_norm_eq {z w : TropComplex} (hn : ‖z.val‖ = ‖w.val‖) (hn
   classical
   change (if w = -z then _ else if ‖w.val‖ < ‖z.val‖ then _ else
     if ‖z.val‖ < ‖w.val‖ then _ else _) = _; simp [hne, hn]
+
 /-- Diagonal idempotence `z + z = {z}` in `TropComplex`. -/
 theorem hadd_self (z : TropComplex) : HyperAdd.hadd z z = {z} := by
   by_cases hz : z = 0
@@ -455,16 +532,19 @@ theorem hadd_self (z : TropComplex) : HyperAdd.hadd z z = {z} := by
     rw [← add_smul] at huv; rw [huv, norm_smul, Real.norm_of_nonneg (add_nonneg hα hβ)] at hu
     exact TropComplex.ext (by rw [huv, mul_right_cancel₀
       (norm_ne_zero_iff.mpr (mt val_eq_zero_iff.mp hz)) (hu.trans (one_mul _).symm), one_smul])
+
 /-- Left endpoint membership `z ∈ z + w` whenever `‖z‖ = ‖w‖` in `TropComplex`. -/
 theorem left_mem_hadd_of_norm_eq {z w : TropComplex} (hn : ‖z.val‖ = ‖w.val‖) :
     z ∈ HyperAdd.hadd z w := by
   by_cases hne : w = -z; · subst hne; rw [hadd_neg_self]; exact Set.mem_ofPred_eq.mpr le_rfl
   rw [hadd_of_norm_eq hn hne]; exact ⟨rfl, 1, zero_le_one, 0, le_rfl, by simp⟩
+
 /-- Right endpoint membership `w ∈ z + w` whenever `‖z‖ = ‖w‖` in `TropComplex`. -/
 theorem right_mem_hadd_of_norm_eq {z w : TropComplex} (hn : ‖z.val‖ = ‖w.val‖) :
     w ∈ HyperAdd.hadd z w := by
   by_cases hne : w = -z; · subst hne; rw [hadd_neg_self]; simp
   rw [hadd_of_norm_eq hn hne]; exact ⟨hn.symm, 0, le_rfl, 1, zero_le_one, by simp⟩
+
 /-- Ultrametric modulus bound `‖u‖ ≤ max ‖z‖ ‖w‖` for all `u ∈ z + w` in `TropComplex`. -/
 theorem norm_le_max_of_mem_hadd {u z w : TropComplex} (hu : u ∈ HyperAdd.hadd z w) :
     ‖u.val‖ ≤ max ‖z.val‖ ‖w.val‖ := by
@@ -478,10 +558,13 @@ theorem norm_le_max_of_mem_hadd {u z w : TropComplex} (hu : u ∈ HyperAdd.hadd 
 
 private lemma eq_zero_of_norm_le_zero {a : TropComplex} (h : ‖a.val‖ ≤ 0) : a = 0 :=
   val_eq_zero_iff.mp (_root_.norm_eq_zero.mp (le_antisymm h (_root_.norm_nonneg _)))
+
 private def ZeroSum3At (R : ℝ) (a b c : ℂ) : Prop :=
   0 ≤ R ∧ ‖a‖ ≤ R ∧ ‖b‖ ≤ R ∧ ‖c‖ ≤ R ∧ ∃ α β γ : ℝ, 0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ 0 < α + β + γ ∧
     (α ≠ 0 → ‖a‖ = R) ∧ (β ≠ 0 → ‖b‖ = R) ∧ (γ ≠ 0 → ‖c‖ = R) ∧ α • a + β • b + γ • c = 0
+
 private def ZeroSumMax3 (a b c : ℂ) : Prop := ∃ R, ZeroSum3At R a b c
+
 private lemma not_single_pos_eq_zero {x : ℂ} {R α : ℝ} (hR : 0 < R) (hα : α ≠ 0)
     (hx : ‖x‖ = R) (h0 : α • x = 0) : False :=
   hR.ne' (hx.symm.trans (_root_.norm_eq_zero.mpr ((smul_eq_zero.mp h0).resolve_left hα)))
@@ -504,8 +587,10 @@ private lemma zeroSumMax3_symm {a b c : ℂ} : ZeroSumMax3 a b c → ZeroSumMax3
   fun ⟨R, hR, haR, hbR, hcR, α, β, γ, hα, hβ, hγ, hp, ha, hb, hc, hs⟩ ↦
     ⟨R, hR, hbR, haR, hcR, β, α, γ, hβ, hα, hγ, by linarith, hb, ha, hc,
       by rw [add_comm (β • b), hs]⟩
+
 private lemma zeroSumMax3_comm {a b c : ℂ} : ZeroSumMax3 a b c ↔ ZeroSumMax3 b a c :=
   ⟨zeroSumMax3_symm, zeroSumMax3_symm⟩
+
 private lemma zeroSumMax3_rot {a b c : ℂ} : ZeroSumMax3 a b c → ZeroSumMax3 b c a :=
   fun ⟨R, hR, haR, hbR, hcR, α, β, γ, hα, hβ, hγ, hp, ha, hb, hc, hs⟩ ↦
     ⟨R, hR, hbR, hcR, haR, β, γ, α, hβ, hγ, hα, by linarith, hb, hc, ha, by rw [← hs]; abel⟩
@@ -576,10 +661,12 @@ private def ZeroSumMax4 (a b c d : ℂ) : Prop :=
     0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ 0 ≤ δ ∧ 0 < α + β + γ + δ ∧
     (α ≠ 0 → ‖a‖ = R) ∧ (β ≠ 0 → ‖b‖ = R) ∧ (γ ≠ 0 → ‖c‖ = R) ∧ (δ ≠ 0 → ‖d‖ = R) ∧
     α • a + β • b + γ • c + δ • d = 0
+
 private lemma zeroSumMax4_swap {a b c d : ℂ} : ZeroSumMax4 a b c d → ZeroSumMax4 c d a b :=
   fun ⟨R, α, β, γ, δ, hR, ha, hb, hc, hd, hα, hβ, hγ, hδ, hp, pa, pb, pc, pd, hs⟩ ↦
     ⟨R, γ, δ, α, β, hR, hc, hd, ha, hb, hγ, hδ, hα, hβ, by linarith, pc, pd, pa, pb,
       by rw [← hs]; abel⟩
+
 private lemma hadd_nonempty_aux (z w : TropComplex) : (HyperAdd.hadd z w).Nonempty := by
   by_cases hne : w = -z; · subst hne; exact ⟨0, by rw [hadd_neg_self]; simp⟩
   rcases lt_trichotomy ‖z.val‖ ‖w.val‖ with hlt | heq | hgt
@@ -683,10 +770,12 @@ private lemma exists_mem_hadd_neg_mem_iff_zeroSumMax4 {a b c d : TropComplex} :
 
 private lemma hadd_comm_aux (a b : TropComplex) : HyperAdd.hadd a b = HyperAdd.hadd b a := by
   ext u; rw [mem_hadd_iff_zeroSumMax3_neg, mem_hadd_iff_zeroSumMax3_neg, zeroSumMax3_comm]
+
 private lemma mem_hadd_iff_neg_mem {u c d : TropComplex} :
     d ∈ HyperAdd.hadd u c ↔ -u ∈ HyperAdd.hadd c (-d) := by
   rw [mem_hadd_iff_zeroSumMax3_neg, neg_mem_hadd_iff_zeroSumMax3, val_neg]
   exact ⟨zeroSumMax3_rot, fun h ↦ zeroSumMax3_rot (zeroSumMax3_rot h)⟩
+
 private lemma mem_hadd_rev_left {x y z : TropComplex} (hz : z ∈ HyperAdd.hadd x y) :
     x ∈ HyperAdd.hadd z (-y) := by
   rw [mem_hadd_iff_zeroSumMax3_neg] at hz ⊢; rw [val_neg]
@@ -698,6 +787,7 @@ private lemma mem_hadd_rev_left {x y z : TropComplex} (hz : z ∈ HyperAdd.hadd 
   calc γ • z.val + β • -y.val + α • -x.val
       = -(α • x.val + β • y.val + γ • -z.val) := by simp only [smul_neg]; abel
     _ = 0 := by rw [hs, neg_zero]
+
 private lemma mul_mem_hadd {x y z u : TropComplex} (hu : u ∈ HyperAdd.hadd y z) :
     x * u ∈ HyperAdd.hadd (x * y) (x * z) := by
   rw [mem_hadd_iff_zeroSumMax3_neg] at hu ⊢
@@ -715,6 +805,7 @@ private lemma mul_mem_hadd {x y z u : TropComplex} (hu : u ∈ HyperAdd.hadd y z
       = x.val * (α • y.val + β • z.val + γ • -u.val) := by
         simp only [val_mul, Complex.real_smul]; ring
     _ = 0 := by rw [hs, mul_zero]
+
 private lemma trop_mul_hadd (x y z : TropComplex) :
     (x * ·) '' HyperAdd.hadd y z = HyperAdd.hadd (x * y) (x * z) := by
   ext w; simp only [Set.mem_image]; refine ⟨fun ⟨u, hu, hw⟩ ↦ hw ▸ mul_mem_hadd hu, fun hw ↦ ?_⟩
@@ -778,6 +869,7 @@ private lemma haddRight_closedBall {R : ℝ} {w : TropComplex} (hw : ‖w.val‖
     · exact ⟨u, hu, by rw [hadd_of_norm_gt hlt]; rfl⟩
     · have hmem : u ∈ HyperAdd.hadd (-w) (-(-w)) := by rw [hadd_neg_self]; simpa using hge
       rw [neg_neg] at hmem; exact ⟨-w, by simpa using hw, hmem⟩
+
 private lemma haddFinset_const_norm_dichotomy {ι : Type*} {J : Finset ι} {g : ι → TropComplex}
     {R : ℝ} (hJ : J.Nonempty) (hg : ∀ j ∈ J, ‖(g j).val‖ = R) :
     (∀ u ∈ AddCanonicalHypergroup.haddFinset J g, ‖u.val‖ = R) ∨

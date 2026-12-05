@@ -341,6 +341,7 @@ private def pointSupported {G A : Type*} [TopologicalSpace G] [DiscreteTopology 
   toFun h := if h = g then a else 0; continuous_toFun := continuous_of_discreteTopology
   hasCompactSupport' := HasCompactSupport.intro (isCompact_singleton (x := g)) fun h hh ↦ by
     simp only [Set.mem_singleton_iff] at hh; simp [hh]
+
 private theorem pointSupported_apply {G A : Type*} [TopologicalSpace G] [DiscreteTopology G]
     [TopologicalSpace A] [Zero A] [DecidableEq G] (g : G) (a : A) (h : G) :
     pointSupported g a h = if h = g then a else 0 := rfl
@@ -384,6 +385,7 @@ private theorem integratedOperator_pointSupported [DecidableEq G] (α : CStarAct
     by_cases hs : s = g <;> simp [pointSupported_apply, hs]
   simp_rw [h]; rw [integral_indicator (measurableSet_singleton _), integral_singleton,
     count_real_singleton]; exact one_smul ℂ _
+
 private theorem group_mem_regularAlgebra (α : CStarAction G A)
     (ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)) (g : G) :
     (CStarAction.CovariantRepresentation.regular α ρ.toNonUnitalStarAlgHom
@@ -450,18 +452,23 @@ private def toRegular {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ]
     (x : unitalRegularCrossedProduct α ρ) :
     CStarAction.regularAlgebra α ρ.toNonUnitalStarAlgHom Measure.count :=
   ⟨x.1, (Set.ext_iff.mp (coe_unitalRegularCrossedProduct α ρ) x.1).mp x.2⟩
+
 private def ofRegular {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)}
     (x : CStarAction.regularAlgebra α ρ.toNonUnitalStarAlgHom Measure.count) :
     unitalRegularCrossedProduct α ρ :=
   ⟨x.1, (Set.ext_iff.mp (coe_unitalRegularCrossedProduct α ρ) x.1).mpr x.2⟩
+
 private lemma toRegular_injective {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)} :
     Function.Injective (toRegular (α := α) (ρ := ρ)) := fun _ _ h ↦
   Subtype.ext (congrArg Subtype.val h)
+
 private lemma norm_toRegular {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)}
     (x : unitalRegularCrossedProduct α ρ) : ‖toRegular x‖ = ‖x‖ := rfl
+
 private lemma toRegular_mul {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)}
     (x y : unitalRegularCrossedProduct α ρ) : toRegular (x * y) = toRegular x * toRegular y :=
   Subtype.ext rfl
+
 private lemma toRegular_star {α : CStarAction G A} {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)}
     (x : unitalRegularCrossedProduct α ρ) : toRegular (star x) = star (toRegular x) :=
   Subtype.ext rfl
@@ -663,9 +670,11 @@ theorem unitalRegularCrossedProductFourier_shift_mul_incl [DecidableEq G] {α : 
 private lemma unitary_conj_left_inv {R : Type*} [Monoid R] [StarMul R]
     {u : R} (hu : star u * u = 1) (x : R) : star u * (u * x * star u) * u = x := by
   rw [← mul_assoc (star u), ← mul_assoc (star u) u, hu, one_mul, mul_assoc, hu, mul_one]
+
 private lemma unitary_conj_right_inv {R : Type*} [Monoid R] [StarMul R]
     {u : R} (hu : u * star u = 1) (x : R) : u * (star u * x * u) * star u = x := by
   rw [← mul_assoc u, ← mul_assoc u (star u), hu, one_mul, mul_assoc, hu, mul_one]
+
 private lemma unitary_conj_mul_unitary {R : Type*} [Monoid R] [StarMul R]
     {u : R} (hu : star u * u = 1) (x y : R) :
     u * (x * y) * star u = (u * x * star u) * (u * y * star u) := by
@@ -1130,6 +1139,7 @@ private lemma regularConditionalExpect_map_one (α : CStarAction G A)
   have h1 : (1 : unitalRegularCrossedProduct α ρ) = unitalRegularCrossedProductIncl α ρ 1 :=
     (map_one (unitalRegularCrossedProductIncl α ρ)).symm
   rw [h1, unitalRegularCrossedProductFourier_incl]; simp
+
 private lemma regularConditionalExpect_monotone (α : CStarAction G A)
     {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hρ : Function.Injective ρ)
     (x y : unitalRegularCrossedProduct α ρ) (hxy : x ≤ y) :
@@ -1139,6 +1149,7 @@ private lemma regularConditionalExpect_monotone (α : CStarAction G A)
   have hpos := CStarAction.RegularCrossedProduct.fourierCoeff_one_nonneg α
     ρ.toNonUnitalStarAlgHom hρ (toRegular (y - x)) hsub
   rw [← unitalRegularCrossedProductFourier_eq, map_sub] at hpos; exact sub_nonneg.mp hpos
+
 omit [PartialOrder A] [StarOrderedRing A] in
 private lemma regularConditionalExpect_map_mul_right (α : CStarAction G A)
     {ρ : A →⋆ₐ[ℂ] (H →L[ℂ] H)} (hρ : Function.Injective ρ)
@@ -1318,8 +1329,10 @@ private def scalarMulRep : ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ) where
   map_star' _ := ContinuousLinearMap.ext fun _ ↦ by
     simp only [ContinuousLinearMap.star_eq_adjoint, smul_apply, ContinuousLinearMap.id_apply]
     apply ext_inner_left ℂ; intro v; rw [ContinuousLinearMap.adjoint_inner_right]; simp; ring
+
 private lemma scalarMulRep_injective : Function.Injective scalarMulRep := fun _ _ h ↦ by
   simpa [scalarMulRep] using congrArg (fun T : ℂ →L[ℂ] ℂ ↦ T 1) h
+
 private lemma scalarMulRep_shift_expect_zero :
     let hρ := scalarMulRep_injective
     let α := StarAlgEquiv.refl ℂ ℂ
@@ -1341,10 +1354,12 @@ private lemma scalarMulRep_shift_expect_zero :
       regularCrossedProductConditionalExpect_apply (α := cstarActionOfIntAutomorphism α) hρ,
       unitalRegularCrossedProductFourier_star, inv_one, CStarAction.one_apply]
   rw [hstar, hEu, star_zero]
+
 private lemma one_add_star_mul_self {R : Type*} [Ring R] [StarRing R] (u : R)
     (hu : star u * u = 1) : star (1 + u) * (1 + u) = (2 : ℕ) • (1 : R) + u + star u := by
   rw [star_add, star_one, add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, hu, two_nsmul]
   abel
+
 private lemma scalarMulRep_x0_norm_sq :
     let hρ := scalarMulRep_injective
     let α := StarAlgEquiv.refl ℂ ℂ

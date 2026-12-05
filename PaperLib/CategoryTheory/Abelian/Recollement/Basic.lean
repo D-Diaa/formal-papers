@@ -121,21 +121,28 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A]
 
 /-- In an abelian recollement `R`, `R.iStar` is a left adjoint. -/
 instance instIsLeftAdjointIStar : R.iStar.IsLeftAdjoint := R.adjIStarILowerStar.isLeftAdjoint
+
 /-- In an abelian recollement `R`, `R.iLowerStar` is a right adjoint. -/
 instance instIsRightAdjointILowerStar : R.iLowerStar.IsRightAdjoint :=
   R.adjIStarILowerStar.isRightAdjoint
+
 /-- In an abelian recollement `R`, `R.iLowerStar` is a left adjoint. -/
 instance instIsLeftAdjointILowerStar : R.iLowerStar.IsLeftAdjoint :=
   R.adjILowerStarIShriek.isLeftAdjoint
+
 /-- In an abelian recollement `R`, `R.iShriek` is a right adjoint. -/
 instance instIsRightAdjointIShriek : R.iShriek.IsRightAdjoint :=
   R.adjILowerStarIShriek.isRightAdjoint
+
 /-- In an abelian recollement `R`, `R.jShriek` is a left adjoint. -/
 instance instIsLeftAdjointJShriek : R.jShriek.IsLeftAdjoint := R.adjJShriekJStar.isLeftAdjoint
+
 /-- In an abelian recollement `R`, `R.jStar` is a right adjoint. -/
 instance instIsRightAdjointJStar : R.jStar.IsRightAdjoint := R.adjJShriekJStar.isRightAdjoint
+
 /-- In an abelian recollement `R`, `R.jStar` is a left adjoint. -/
 instance instIsLeftAdjointJStar : R.jStar.IsLeftAdjoint := R.adjJStarJLowerStar.isLeftAdjoint
+
 /-- In an abelian recollement `R`, `R.jLowerStar` is a right adjoint. -/
 instance instIsRightAdjointJLowerStar : R.jLowerStar.IsRightAdjoint :=
   R.adjJStarJLowerStar.isRightAdjoint
@@ -143,14 +150,19 @@ instance instIsRightAdjointJLowerStar : R.jLowerStar.IsRightAdjoint :=
 /-- In an abelian recollement `R`, `R.iLowerStar` is additive. -/
 instance instAdditiveILowerStar : R.iLowerStar.Additive :=
   Functor.additive_of_isRightAdjoint R.iLowerStar
+
 /-- In an abelian recollement `R`, `R.iStar` is additive. -/
 instance instAdditiveIStar : R.iStar.Additive := R.adjIStarILowerStar.left_adjoint_additive
+
 /-- In an abelian recollement `R`, `R.iShriek` is additive. -/
 instance instAdditiveIShriek : R.iShriek.Additive := Functor.additive_of_isRightAdjoint R.iShriek
+
 /-- In an abelian recollement `R`, `R.jStar` is additive. -/
 instance instAdditiveJStar : R.jStar.Additive := Functor.additive_of_isRightAdjoint R.jStar
+
 /-- In an abelian recollement `R`, `R.jShriek` is additive. -/
 instance instAdditiveJShriek : R.jShriek.Additive := R.adjJShriekJStar.left_adjoint_additive
+
 /-- In an abelian recollement `R`, `R.jLowerStar` is additive. -/
 instance instAdditiveJLowerStar : R.jLowerStar.Additive :=
   Functor.additive_of_isRightAdjoint R.jLowerStar
@@ -158,50 +170,65 @@ instance instAdditiveJLowerStar : R.jLowerStar.Additive :=
 /-- In an abelian recollement `R`, `R.iStar` preserves colimits of every size. -/
 noncomputable instance instPreservesColimitsOfSizeIStar.{w, w'} :
     PreservesColimitsOfSize.{w, w'} R.iStar := R.adjIStarILowerStar.leftAdjoint_preservesColimits
+
 /-- In an abelian recollement `R`, `R.iStar` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsIStar : PreservesFiniteColimits R.iStar :=
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} R.iStar
+
 /-- In an abelian recollement `R`, `R.iLowerStar` preserves colimits of every size. -/
 noncomputable instance instPreservesColimitsOfSizeILowerStar.{w, w'} :
     PreservesColimitsOfSize.{w, w'} R.iLowerStar :=
   R.adjILowerStarIShriek.leftAdjoint_preservesColimits
+
 /-- In an abelian recollement `R`, `R.iLowerStar` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsILowerStar :
     PreservesFiniteColimits R.iLowerStar :=
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} R.iLowerStar
+
 /-- In an abelian recollement `R`, `R.iLowerStar` preserves limits of every size. -/
 noncomputable instance instPreservesLimitsOfSizeILowerStar.{w, w'} :
     PreservesLimitsOfSize.{w, w'} R.iLowerStar := R.adjIStarILowerStar.rightAdjoint_preservesLimits
+
 /-- In an abelian recollement `R`, `R.iLowerStar` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsILowerStar : PreservesFiniteLimits R.iLowerStar :=
   PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} R.iLowerStar
+
 /-- In an abelian recollement `R`, `R.iShriek` preserves limits of every size. -/
 noncomputable instance instPreservesLimitsOfSizeIShriek.{w, w'} :
     PreservesLimitsOfSize.{w, w'} R.iShriek := R.adjILowerStarIShriek.rightAdjoint_preservesLimits
+
 /-- In an abelian recollement `R`, `R.iShriek` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsIShriek : PreservesFiniteLimits R.iShriek :=
   PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} R.iShriek
+
 /-- In an abelian recollement `R`, `R.jShriek` preserves colimits of every size. -/
 noncomputable instance instPreservesColimitsOfSizeJShriek.{w, w'} :
     PreservesColimitsOfSize.{w, w'} R.jShriek := R.adjJShriekJStar.leftAdjoint_preservesColimits
+
 /-- In an abelian recollement `R`, `R.jShriek` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsJShriek : PreservesFiniteColimits R.jShriek :=
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} R.jShriek
+
 /-- In an abelian recollement `R`, `R.jStar` preserves colimits of every size. -/
 noncomputable instance instPreservesColimitsOfSizeJStar.{w, w'} :
     PreservesColimitsOfSize.{w, w'} R.jStar := R.adjJStarJLowerStar.leftAdjoint_preservesColimits
+
 /-- In an abelian recollement `R`, `R.jStar` preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsJStar : PreservesFiniteColimits R.jStar :=
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} R.jStar
+
 /-- In an abelian recollement `R`, `R.jStar` preserves limits of every size. -/
 noncomputable instance instPreservesLimitsOfSizeJStar.{w, w'} :
     PreservesLimitsOfSize.{w, w'} R.jStar := R.adjJShriekJStar.rightAdjoint_preservesLimits
+
 /-- In an abelian recollement `R`, `R.jStar` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsJStar : PreservesFiniteLimits R.jStar :=
   PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} R.jStar
+
 /-- In an abelian recollement `R`, `R.jLowerStar` preserves limits of every size. -/
 noncomputable instance instPreservesLimitsOfSizeJLowerStar.{w, w'} :
     PreservesLimitsOfSize.{w, w'} R.jLowerStar := R.adjJStarJLowerStar.rightAdjoint_preservesLimits
+
 /-- In an abelian recollement `R`, `R.jLowerStar` preserves finite limits. -/
 noncomputable instance instPreservesFiniteLimitsJLowerStar : PreservesFiniteLimits R.jLowerStar :=
   PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} R.jLowerStar
@@ -209,6 +236,7 @@ noncomputable instance instPreservesFiniteLimitsJLowerStar : PreservesFiniteLimi
 /-- In an abelian recollement `R`, `R.iLowerStar` preserves homology (is exact). -/
 noncomputable instance instPreservesHomologyILowerStar : R.iLowerStar.PreservesHomology :=
   Functor.preservesHomologyOfExact R.iLowerStar
+
 /-- In an abelian recollement `R`, `R.jStar` preserves homology (is exact). -/
 noncomputable instance instPreservesHomologyJStar : R.jStar.PreservesHomology :=
   Functor.preservesHomologyOfExact R.jStar
@@ -228,24 +256,31 @@ theorem isZero_jStar_iff_essImage_iLowerStar (X : B) :
 /-- Full faithfulness of `R.iLowerStar` makes `R.adjIStarILowerStar.counit` an isomorphism. -/
 instance instIsIsoCounitAdjIStarILowerStar : IsIso R.adjIStarILowerStar.counit :=
   Adjunction.counit_isIso_of_R_fully_faithful R.adjIStarILowerStar
+
 /-- Each component `R.adjIStarILowerStar.counit.app A₀` is an isomorphism. -/
 instance instIsIsoCounitAppAdjIStarILowerStar (A₀ : A) :
     IsIso (R.adjIStarILowerStar.counit.app A₀) := inferInstance
+
 /-- Full faithfulness of `R.iLowerStar` makes `R.adjILowerStarIShriek.unit` an isomorphism. -/
 instance instIsIsoUnitAdjILowerStarIShriek : IsIso R.adjILowerStarIShriek.unit :=
   Adjunction.unit_isIso_of_L_fully_faithful R.adjILowerStarIShriek
+
 /-- Each component `R.adjILowerStarIShriek.unit.app A₀` is an isomorphism. -/
 instance instIsIsoUnitAppAdjILowerStarIShriek (A₀ : A) :
     IsIso (R.adjILowerStarIShriek.unit.app A₀) := inferInstance
+
 /-- Full faithfulness of `R.jShriek` makes `R.adjJShriekJStar.unit` an isomorphism. -/
 instance instIsIsoUnitAdjJShriekJStar : IsIso R.adjJShriekJStar.unit :=
   Adjunction.unit_isIso_of_L_fully_faithful R.adjJShriekJStar
+
 /-- Each component `R.adjJShriekJStar.unit.app C₀` is an isomorphism. -/
 instance instIsIsoUnitAppAdjJShriekJStar (C₀ : C) :
     IsIso (R.adjJShriekJStar.unit.app C₀) := inferInstance
+
 /-- Full faithfulness of `R.jLowerStar` makes `R.adjJStarJLowerStar.counit` an isomorphism. -/
 instance instIsIsoCounitAdjJStarJLowerStar : IsIso R.adjJStarJLowerStar.counit :=
   Adjunction.counit_isIso_of_R_fully_faithful R.adjJStarJLowerStar
+
 /-- Each component `R.adjJStarJLowerStar.counit.app C₀` is an isomorphism. -/
 instance instIsIsoCounitAppAdjJStarJLowerStar (C₀ : C) :
     IsIso (R.adjJStarJLowerStar.counit.app C₀) := inferInstance
@@ -253,15 +288,19 @@ instance instIsIsoCounitAppAdjJStarJLowerStar (C₀ : C) :
 /-- Natural isomorphism `R.iLowerStar ⋙ R.iStar ≅ 𝟭 A` given by `R.adjIStarILowerStar.counit`. -/
 noncomputable def iStarCompILowerStarIso : R.iLowerStar ⋙ R.iStar ≅ 𝟭 A :=
   asIso R.adjIStarILowerStar.counit
+
 /-- Forward transformation of `R.iStarCompILowerStarIso` is `R.adjIStarILowerStar.counit`. -/
 @[simp, grind =] lemma iStarCompILowerStarIso_hom :
     R.iStarCompILowerStarIso.hom = R.adjIStarILowerStar.counit := rfl
+
 /-- Inverse transformation of `R.iStarCompILowerStarIso` is `inv R.adjIStarILowerStar.counit`. -/
 @[grind =] lemma iStarCompILowerStarIso_inv :
     R.iStarCompILowerStarIso.inv = inv R.adjIStarILowerStar.counit := rfl
+
 /-- Forward component of `R.iStarCompILowerStarIso` at `A₀ : A`. -/
 @[simp, grind =] lemma iStarCompILowerStarIso_hom_app (A₀ : A) :
     R.iStarCompILowerStarIso.hom.app A₀ = R.adjIStarILowerStar.counit.app A₀ := rfl
+
 /-- Inverse component of `R.iStarCompILowerStarIso` at `A₀ : A`. -/
 @[simp, grind =] lemma iStarCompILowerStarIso_inv_app (A₀ : A) :
     R.iStarCompILowerStarIso.inv.app A₀ = inv (R.adjIStarILowerStar.counit.app A₀) :=
@@ -270,16 +309,20 @@ noncomputable def iStarCompILowerStarIso : R.iLowerStar ⋙ R.iStar ≅ 𝟭 A :
 /-- Natural isomorphism `𝟭 A ≅ R.iLowerStar ⋙ R.iShriek` given by `R.adjILowerStarIShriek.unit`. -/
 noncomputable def idIsoILowerStarCompIShriek : 𝟭 A ≅ R.iLowerStar ⋙ R.iShriek :=
   asIso R.adjILowerStarIShriek.unit
+
 /-- Forward transformation of `R.idIsoILowerStarCompIShriek` is `R.adjILowerStarIShriek.unit`. -/
 @[simp, grind =] lemma idIsoILowerStarCompIShriek_hom :
     R.idIsoILowerStarCompIShriek.hom = R.adjILowerStarIShriek.unit := rfl
+
 /-- Inverse transformation of `R.idIsoILowerStarCompIShriek` is
 `inv R.adjILowerStarIShriek.unit`. -/
 @[grind =] lemma idIsoILowerStarCompIShriek_inv :
     R.idIsoILowerStarCompIShriek.inv = inv R.adjILowerStarIShriek.unit := rfl
+
 /-- Forward component of `R.idIsoILowerStarCompIShriek` at `A₀ : A`. -/
 @[simp, grind =] lemma idIsoILowerStarCompIShriek_hom_app (A₀ : A) :
     R.idIsoILowerStarCompIShriek.hom.app A₀ = R.adjILowerStarIShriek.unit.app A₀ := rfl
+
 /-- Inverse component of `R.idIsoILowerStarCompIShriek` at `A₀ : A`. -/
 @[simp, grind =] lemma idIsoILowerStarCompIShriek_inv_app (A₀ : A) :
     R.idIsoILowerStarCompIShriek.inv.app A₀ = inv (R.adjILowerStarIShriek.unit.app A₀) :=
@@ -288,15 +331,19 @@ noncomputable def idIsoILowerStarCompIShriek : 𝟭 A ≅ R.iLowerStar ⋙ R.iSh
 /-- Natural isomorphism `𝟭 C ≅ R.jShriek ⋙ R.jStar` given by `R.adjJShriekJStar.unit`. -/
 noncomputable def idIsoJShriekCompJStar : 𝟭 C ≅ R.jShriek ⋙ R.jStar :=
   asIso R.adjJShriekJStar.unit
+
 /-- Forward transformation of `R.idIsoJShriekCompJStar` is `R.adjJShriekJStar.unit`. -/
 @[simp, grind =] lemma idIsoJShriekCompJStar_hom :
     R.idIsoJShriekCompJStar.hom = R.adjJShriekJStar.unit := rfl
+
 /-- Inverse transformation of `R.idIsoJShriekCompJStar` is `inv R.adjJShriekJStar.unit`. -/
 @[grind =] lemma idIsoJShriekCompJStar_inv :
     R.idIsoJShriekCompJStar.inv = inv R.adjJShriekJStar.unit := rfl
+
 /-- Forward component of `R.idIsoJShriekCompJStar` at `C₀ : C`. -/
 @[simp, grind =] lemma idIsoJShriekCompJStar_hom_app (C₀ : C) :
     R.idIsoJShriekCompJStar.hom.app C₀ = R.adjJShriekJStar.unit.app C₀ := rfl
+
 /-- Inverse component of `R.idIsoJShriekCompJStar` at `C₀ : C`. -/
 @[simp, grind =] lemma idIsoJShriekCompJStar_inv_app (C₀ : C) :
     R.idIsoJShriekCompJStar.inv.app C₀ = inv (R.adjJShriekJStar.unit.app C₀) :=
@@ -305,15 +352,19 @@ noncomputable def idIsoJShriekCompJStar : 𝟭 C ≅ R.jShriek ⋙ R.jStar :=
 /-- Natural isomorphism `R.jLowerStar ⋙ R.jStar ≅ 𝟭 C` given by `R.adjJStarJLowerStar.counit`. -/
 noncomputable def jStarCompJLowerStarIso : R.jLowerStar ⋙ R.jStar ≅ 𝟭 C :=
   asIso R.adjJStarJLowerStar.counit
+
 /-- Forward transformation of `R.jStarCompJLowerStarIso` is `R.adjJStarJLowerStar.counit`. -/
 @[simp, grind =] lemma jStarCompJLowerStarIso_hom :
     R.jStarCompJLowerStarIso.hom = R.adjJStarJLowerStar.counit := rfl
+
 /-- Inverse transformation of `R.jStarCompJLowerStarIso` is `inv R.adjJStarJLowerStar.counit`. -/
 @[grind =] lemma jStarCompJLowerStarIso_inv :
     R.jStarCompJLowerStarIso.inv = inv R.adjJStarJLowerStar.counit := rfl
+
 /-- Forward component of `R.jStarCompJLowerStarIso` at `C₀ : C`. -/
 @[simp, grind =] lemma jStarCompJLowerStarIso_hom_app (C₀ : C) :
     R.jStarCompJLowerStarIso.hom.app C₀ = R.adjJStarJLowerStar.counit.app C₀ := rfl
+
 /-- Inverse component of `R.jStarCompJLowerStarIso` at `C₀ : C`. -/
 @[simp, grind =] lemma jStarCompJLowerStarIso_inv_app (C₀ : C) :
     R.jStarCompJLowerStarIso.inv.app C₀ = inv (R.adjJStarJLowerStar.counit.app C₀) :=

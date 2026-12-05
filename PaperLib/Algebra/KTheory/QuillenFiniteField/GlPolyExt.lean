@@ -182,20 +182,30 @@ theorem ext {f g : PolyExtAlg R m} (h : ∀ I, f.coeff I = g.coeff I) : f = g :=
   cases f; cases g; congr; funext I; exact h I
 
 instance instZero : Zero (PolyExtAlg R m) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (PolyExtAlg R m) := ⟨fun f g ↦ ⟨f.coeff + g.coeff⟩⟩
+
 instance instNeg : Neg (PolyExtAlg R m) := ⟨fun f ↦ ⟨-f.coeff⟩⟩
+
 instance instSub : Sub (PolyExtAlg R m) := ⟨fun f g ↦ ⟨f.coeff - g.coeff⟩⟩
+
 instance instSMulNat : SMul ℕ (PolyExtAlg R m) := ⟨fun n f ↦ ⟨n • f.coeff⟩⟩
+
 instance instSMulInt : SMul ℤ (PolyExtAlg R m) := ⟨fun n f ↦ ⟨n • f.coeff⟩⟩
+
 instance instSMulR : SMul R (PolyExtAlg R m) := ⟨fun r f ↦ ⟨fun I ↦ r • f.coeff I⟩⟩
 
 @[simp] theorem zero_coeff (I : Finset (Fin m)) : (0 : PolyExtAlg R m).coeff I = 0 := by rfl
+
 @[simp] theorem add_coeff (f g : PolyExtAlg R m) (I : Finset (Fin m)) :
     (f + g).coeff I = f.coeff I + g.coeff I := by rfl
+
 @[simp] theorem neg_coeff (f : PolyExtAlg R m) (I : Finset (Fin m)) :
     (-f).coeff I = -f.coeff I := by rfl
+
 @[simp] theorem sub_coeff (f g : PolyExtAlg R m) (I : Finset (Fin m)) :
     (f - g).coeff I = f.coeff I - g.coeff I := by rfl
+
 @[simp] theorem smul_coeff (r : R) (f : PolyExtAlg R m) (I : Finset (Fin m)) :
     (r • f).coeff I = r • f.coeff I := by rfl
 

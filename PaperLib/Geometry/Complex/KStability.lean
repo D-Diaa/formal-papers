@@ -81,24 +81,30 @@ section WeightFunctionals
 
 /-- Total section dimension $N(W) = \sum_{w \in \mathbb{Z}} W(w)$ of `W : ℤ →₀ ℕ`. -/
 def weightSectionDim (W : ℤ →₀ ℕ) : ℕ := W.sum fun _ d ↦ d
+
 /-- Explicit sum formula for `PaperLib.AlgebraicGeometry.weightSectionDim`. -/
 theorem weightSectionDim_def (W : ℤ →₀ ℕ) : weightSectionDim W = W.sum fun _ d ↦ d := by rfl
+
 /-- The zero weight configuration has total section dimension `0`. -/
 @[simp, grind =] theorem weightSectionDim_zero : weightSectionDim 0 = 0 := by
   simp [weightSectionDim_def]
+
 /-- A single-weight configuration `Finsupp.single w d` has total section dimension `d`. -/
 @[simp, grind =] theorem weightSectionDim_single (w : ℤ) (d : ℕ) :
     weightSectionDim (Finsupp.single w d) = d := by simp [weightSectionDim_def]
+
 /-- Total section dimension is additive in the weight configuration. -/
 @[simp, grind =] theorem weightSectionDim_add (W₁ W₂ : ℤ →₀ ℕ) :
     weightSectionDim (W₁ + W₂) = weightSectionDim W₁ + weightSectionDim W₂ :=
   Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+
 /-- Total section dimension commutes with finite sums of weight configurations. -/
 theorem weightSectionDim_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ →₀ ℕ) :
     weightSectionDim (∑ i ∈ s, f i) = ∑ i ∈ s, weightSectionDim (f i) := by
   induction s using Finset.cons_induction with
   | empty => simp
   | cons a s _ ih => rw [Finset.sum_cons, Finset.sum_cons, weightSectionDim_add, ih]
+
 /-- Total section dimension vanishes if and only if the weight configuration is `0`. -/
 @[simp, grind =] theorem weightSectionDim_eq_zero_iff (W : ℤ →₀ ℕ) :
     weightSectionDim W = 0 ↔ W = 0 := by
@@ -109,18 +115,23 @@ theorem weightSectionDim_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ
 
 /-- Total $\mathbb{C}^\times$-weight $\Omega(W) = \sum_{w \in \mathbb{Z}} w\,W(w)$ of `W`. -/
 def weightTotal (W : ℤ →₀ ℕ) : ℤ := W.sum fun w d ↦ w * (d : ℤ)
+
 /-- Explicit sum formula for `PaperLib.AlgebraicGeometry.weightTotal`. -/
 theorem weightTotal_def (W : ℤ →₀ ℕ) : weightTotal W = W.sum fun w d ↦ w * (d : ℤ) := by rfl
+
 /-- The zero weight configuration has total weight `0`. -/
 @[simp, grind =] theorem weightTotal_zero : weightTotal 0 = 0 := by simp [weightTotal_def]
+
 /-- A single-weight configuration `Finsupp.single w d` has total weight `w * d`. -/
 @[simp, grind =] theorem weightTotal_single (w : ℤ) (d : ℕ) :
     weightTotal (Finsupp.single w d) = w * (d : ℤ) := by
   rw [weightTotal_def, Finsupp.sum_single_index (mul_zero _)]
+
 /-- Total weight is additive in the weight configuration. -/
 @[simp, grind =] theorem weightTotal_add (W₁ W₂ : ℤ →₀ ℕ) :
     weightTotal (W₁ + W₂) = weightTotal W₁ + weightTotal W₂ :=
   Finsupp.sum_add_index' (fun _ ↦ mul_zero _) (fun _ _ _ ↦ by push_cast; ring)
+
 /-- Total weight commutes with finite sums of weight configurations. -/
 theorem weightTotal_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ →₀ ℕ) :
     weightTotal (∑ i ∈ s, f i) = ∑ i ∈ s, weightTotal (f i) := by
@@ -132,18 +143,22 @@ theorem weightTotal_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ →�
 $\Lambda_1(W) = \sum_{w \in \mathbb{Z}} \lvert w\,N(W) - \Omega(W) \rvert\,W(w)$ of `W : ℤ →₀ ℕ`. -/
 def weightCenteredL1 (W : ℤ →₀ ℕ) : ℕ :=
   W.sum fun w d ↦ (w * (weightSectionDim W : ℤ) - weightTotal W).natAbs * d
+
 /-- Explicit sum formula for `PaperLib.AlgebraicGeometry.weightCenteredL1`. -/
 theorem weightCenteredL1_def (W : ℤ →₀ ℕ) :
     weightCenteredL1 W =
       W.sum fun w d ↦ (w * (weightSectionDim W : ℤ) - weightTotal W).natAbs * d := by rfl
+
 /-- The zero weight configuration has centered $L^1$ deviation `0`. -/
 @[simp, grind =] theorem weightCenteredL1_zero : weightCenteredL1 0 = 0 := by
   simp [weightCenteredL1_def]
+
 /-- Any single-weight configuration has centered $L^1$ deviation `0`. -/
 @[simp, grind =] theorem weightCenteredL1_single (w : ℤ) (d : ℕ) :
     weightCenteredL1 (Finsupp.single w d) = 0 := by
   rw [weightCenteredL1_def, weightSectionDim_single, weightTotal_single,
     Finsupp.sum_single_index (by simp)]; simp
+
 /-- Centered $L^1$ deviation vanishes iff every active weight satisfies $w\,N(W) = \Omega(W)$. -/
 theorem weightCenteredL1_eq_zero_iff (W : ℤ →₀ ℕ) :
     weightCenteredL1 W = 0 ↔ ∀ w ∈ W.support, w * (weightSectionDim W : ℤ) = weightTotal W := by
@@ -156,26 +171,33 @@ theorem weightCenteredL1_eq_zero_iff (W : ℤ →₀ ℕ) :
 /-- Character-linear shift $w \mapsto w + c m$ at tensor power $m$ on `ℤ →₀ ℕ`. -/
 noncomputable def shiftWeightMap (c : ℤ) (m : ℕ) (W : ℤ →₀ ℕ) : ℤ →₀ ℕ :=
   W.mapDomain (· + c * (m : ℤ))
+
 /-- Explicit `Finsupp.mapDomain` formula for `PaperLib.AlgebraicGeometry.shiftWeightMap`. -/
 theorem shiftWeightMap_def (c : ℤ) (m : ℕ) (W : ℤ →₀ ℕ) :
     shiftWeightMap c m W = W.mapDomain (· + c * (m : ℤ)) := by rfl
+
 /-- Shifting the zero weight configuration gives `0`. -/
 @[simp, grind =] theorem shiftWeightMap_zero (c : ℤ) (m : ℕ) : shiftWeightMap c m 0 = 0 := by
   simp [shiftWeightMap_def]
+
 /-- Shifting with character slope `c = 0` leaves `W` unchanged. -/
 @[simp, grind =] theorem shiftWeightMap_zero_left (m : ℕ) (W : ℤ →₀ ℕ) :
     shiftWeightMap 0 m W = W := by simp [shiftWeightMap_def]
+
 /-- Shifting at tensor power `m = 0` leaves `W` unchanged. -/
 @[simp, grind =] theorem shiftWeightMap_zero_right (c : ℤ) (W : ℤ →₀ ℕ) :
     shiftWeightMap c 0 W = W := by simp [shiftWeightMap_def]
+
 /-- Character-shifting a single-weight configuration adds `c * m` to its weight. -/
 @[simp, grind =] theorem shiftWeightMap_single (c : ℤ) (m : ℕ) (w : ℤ) (d : ℕ) :
     shiftWeightMap c m (Finsupp.single w d) = Finsupp.single (w + c * (m : ℤ)) d := by
   simp [shiftWeightMap_def]
+
 /-- Character-shifting distributes over addition of weight configurations. -/
 @[simp, grind =] theorem shiftWeightMap_add (c : ℤ) (m : ℕ) (W₁ W₂ : ℤ →₀ ℕ) :
     shiftWeightMap c m (W₁ + W₂) = shiftWeightMap c m W₁ + shiftWeightMap c m W₂ := by
   simp [shiftWeightMap_def, Finsupp.mapDomain_add]
+
 /-- Composing two character shifts at the same tensor power `m` adds their slopes. -/
 @[simp, grind =] theorem shiftWeightMap_shiftWeightMap (c₁ c₂ : ℤ) (m : ℕ) (W : ℤ →₀ ℕ) :
     shiftWeightMap c₂ m (shiftWeightMap c₁ m W) = shiftWeightMap (c₁ + c₂) m W := by
@@ -214,23 +236,29 @@ theorem shiftWeightMap_def (c : ℤ) (m : ℕ) (W : ℤ →₀ ℕ) :
 
 /-- Weight inversion $w \mapsto -w$ on a finitely supported weight configuration `W : ℤ →₀ ℕ`. -/
 noncomputable def invertWeightMap (W : ℤ →₀ ℕ) : ℤ →₀ ℕ := W.mapDomain Neg.neg
+
 /-- Explicit `Finsupp.mapDomain` formula for `PaperLib.AlgebraicGeometry.invertWeightMap`. -/
 theorem invertWeightMap_def (W : ℤ →₀ ℕ) : invertWeightMap W = W.mapDomain Neg.neg := by rfl
+
 /-- Inverting the zero weight configuration gives `0`. -/
 @[simp, grind =] theorem invertWeightMap_zero : invertWeightMap 0 = 0 := by
   simp [invertWeightMap_def]
+
 /-- Inverting a single-weight configuration negates its weight. -/
 @[simp, grind =] theorem invertWeightMap_single (w : ℤ) (d : ℕ) :
     invertWeightMap (Finsupp.single w d) = Finsupp.single (-w) d := by simp [invertWeightMap_def]
+
 /-- Weight inversion distributes over addition of weight configurations. -/
 @[simp, grind =] theorem invertWeightMap_add (W₁ W₂ : ℤ →₀ ℕ) :
     invertWeightMap (W₁ + W₂) = invertWeightMap W₁ + invertWeightMap W₂ := by
   simp [invertWeightMap_def, Finsupp.mapDomain_add]
+
 /-- Weight inversion is an involution on `ℤ →₀ ℕ`. -/
 @[simp, grind =] theorem invertWeightMap_invertWeightMap (W : ℤ →₀ ℕ) :
     invertWeightMap (invertWeightMap W) = W := by
   rw [invertWeightMap_def, invertWeightMap_def, ← Finsupp.mapDomain_comp,
     show (Neg.neg ∘ Neg.neg : ℤ → ℤ) = id from funext neg_neg, Finsupp.mapDomain_id]
+
 /-- Inverting a character-shifted weight configuration negates character slope $c \mapsto -c$. -/
 theorem invertWeightMap_shiftWeightMap (c : ℤ) (m : ℕ) (W : ℤ →₀ ℕ) :
     invertWeightMap (shiftWeightMap c m W) = shiftWeightMap (-c) m (invertWeightMap W) := by
@@ -312,6 +340,7 @@ variable {n : ℕ} {a₀ a₁ : ℝ} {W : ℕ → (ℤ →₀ ℕ)} {b₀ b₁ �
 /-- Dimension positivity $1 \le n$ extracted from `HasEquivariantWeightAsymptotics`. -/
 theorem HasEquivariantWeightAsymptotics.one_le_dim
     (h : HasEquivariantWeightAsymptotics n a₀ a₁ W b₀ b₁ ν₁) : 1 ≤ n := h.1
+
 /-- Leading volume positivity $0 < a_0$ extracted from `HasEquivariantWeightAsymptotics`. -/
 theorem HasEquivariantWeightAsymptotics.a₀_pos
     (h : HasEquivariantWeightAsymptotics n a₀ a₁ W b₀ b₁ ν₁) : 0 < a₀ := h.2.1
@@ -480,12 +509,15 @@ section DonaldsonFutakiAndConicalLog
 $\mathrm{DF}(a_0, a_1; b_0, b_1) = \frac{2(a_0 b_1 - a_1 b_0)}{a_0^2}$. -/
 noncomputable def donaldsonFutakiInvariant (a₀ a₁ b₀ b₁ : ℝ) : ℝ :=
   2 * (a₀ * b₁ - a₁ * b₀) / a₀ ^ 2
+
 /-- Explicit formula for `PaperLib.AlgebraicGeometry.donaldsonFutakiInvariant`. -/
 theorem donaldsonFutakiInvariant_def (a₀ a₁ b₀ b₁ : ℝ) :
     donaldsonFutakiInvariant a₀ a₁ b₀ b₁ = 2 * (a₀ * b₁ - a₁ * b₀) / a₀ ^ 2 := by rfl
+
 /-- The Donaldson–Futaki invariant vanishes when `(b₀, b₁) = (0, 0)`. -/
 @[simp, grind =] theorem donaldsonFutakiInvariant_zero_right (a₀ a₁ : ℝ) :
     donaldsonFutakiInvariant a₀ a₁ 0 0 = 0 := by simp [donaldsonFutakiInvariant_def]
+
 /-- Clearing the denominator $a_0^2 > 0$ in `donaldsonFutakiInvariant`. -/
 theorem mul_sq_donaldsonFutakiInvariant {a₀ : ℝ} (ha₀ : 0 < a₀) (a₁ b₀ b₁ : ℝ) :
     a₀ ^ 2 * donaldsonFutakiInvariant a₀ a₁ b₀ b₁ = 2 * (a₀ * b₁ - a₁ * b₀) := by
@@ -548,25 +580,30 @@ $\mathrm{DF}_\beta(a_0, a_1; b_0, b_1; d_\partial) = \mathrm{DF}(a_0, a_1; b_0, 
 (1 - \beta)\,d_\partial$. -/
 noncomputable def logDonaldsonFutakiInvariant (a₀ a₁ b₀ b₁ β d_bdry : ℝ) : ℝ :=
   donaldsonFutakiInvariant a₀ a₁ b₀ b₁ + (1 - β) * d_bdry
+
 /-- Explicit formula for `PaperLib.AlgebraicGeometry.logDonaldsonFutakiInvariant`. -/
 theorem logDonaldsonFutakiInvariant_def (a₀ a₁ b₀ b₁ β d_bdry : ℝ) :
     logDonaldsonFutakiInvariant a₀ a₁ b₀ b₁ β d_bdry =
       donaldsonFutakiInvariant a₀ a₁ b₀ b₁ + (1 - β) * d_bdry := by rfl
+
 /-- At cone angle $\beta = 1$, the conical log Donaldson–Futaki invariant reduces to
 `donaldsonFutakiInvariant`. -/
 @[simp, grind =] theorem logDonaldsonFutakiInvariant_one (a₀ a₁ b₀ b₁ d_bdry : ℝ) :
     logDonaldsonFutakiInvariant a₀ a₁ b₀ b₁ 1 d_bdry =
       donaldsonFutakiInvariant a₀ a₁ b₀ b₁ := by simp [logDonaldsonFutakiInvariant_def]
+
 /-- For vanishing boundary term $d_\partial = 0$, the conical log Donaldson–Futaki invariant
 reduces to `donaldsonFutakiInvariant`. -/
 @[simp, grind =] theorem logDonaldsonFutakiInvariant_zero_bdry (a₀ a₁ b₀ b₁ β : ℝ) :
     logDonaldsonFutakiInvariant a₀ a₁ b₀ b₁ β 0 =
       donaldsonFutakiInvariant a₀ a₁ b₀ b₁ := by simp [logDonaldsonFutakiInvariant_def]
+
 /-- Character-twist invariance of the conical log Donaldson–Futaki invariant. -/
 @[simp, grind =] theorem logDonaldsonFutakiInvariant_shift (a₀ a₁ b₀ b₁ c β d_bdry : ℝ) :
     logDonaldsonFutakiInvariant a₀ a₁ (b₀ + c * a₀) (b₁ + c * a₁) β d_bdry =
       logDonaldsonFutakiInvariant a₀ a₁ b₀ b₁ β d_bdry := by
   simp [logDonaldsonFutakiInvariant_def]
+
 /-- Affine cone-angle interpolation identity for `logDonaldsonFutakiInvariant`. -/
 theorem logDonaldsonFutakiInvariant_affine_comb (a₀ a₁ b₀ b₁ β₀ β₁ d_bdry t : ℝ) :
     logDonaldsonFutakiInvariant a₀ a₁ b₀ b₁ ((1 - t) * β₀ + t * β₁) d_bdry =
@@ -610,18 +647,22 @@ section KStabilityHierarchy
 asymptotic triples $(b_0, b_1, \nu_1)$: $\mathrm{DF}(a_0, a_1; b_0, b_1) \ge 0$ across $T$. -/
 def IsKSemistableOn (a₀ a₁ : ℝ) (T : Set (ℝ × ℝ × ℝ)) : Prop :=
   0 < a₀ ∧ ∀ t ∈ T, 0 ≤ donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1
+
 /-- Unpacked characterization of `PaperLib.AlgebraicGeometry.IsKSemistableOn`. -/
 theorem isKSemistableOn_iff {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)} :
     IsKSemistableOn a₀ a₁ T ↔
       0 < a₀ ∧ ∀ t ∈ T, 0 ≤ donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1 := by rfl
+
 /-- Division-free characterization of `IsKSemistableOn` via $a_1 b_0 \le a_0 b_1$. -/
 theorem isKSemistableOn_iff_forall_mul_le {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)} :
     IsKSemistableOn a₀ a₁ T ↔ 0 < a₀ ∧ ∀ t ∈ T, a₁ * t.1 ≤ a₀ * t.2.1 :=
   ⟨fun ⟨ha₀, h⟩ ↦ ⟨ha₀, fun t ht ↦ (donaldsonFutakiInvariant_nonneg_iff ha₀).mp (h t ht)⟩,
     fun ⟨ha₀, h⟩ ↦ ⟨ha₀, fun t ht ↦ (donaldsonFutakiInvariant_nonneg_iff ha₀).mpr (h t ht)⟩⟩
+
 /-- Leading volume positivity $0 < a_0$ extracted from `IsKSemistableOn`. -/
 theorem IsKSemistableOn.a₀_pos {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)}
     (h : IsKSemistableOn a₀ a₁ T) : 0 < a₀ := h.1
+
 /-- Antitonicity of `IsKSemistableOn` with respect to restriction of $T$. -/
 theorem IsKSemistableOn.mono {a₀ a₁ : ℝ} {T₁ T₂ : Set (ℝ × ℝ × ℝ)}
     (hsub : T₁ ⊆ T₂) (h : IsKSemistableOn a₀ a₁ T₂) : IsKSemistableOn a₀ a₁ T₁ :=
@@ -632,13 +673,16 @@ $\nu_1 > 0$. -/
 def IsKStableOn (a₀ a₁ : ℝ) (T : Set (ℝ × ℝ × ℝ)) : Prop :=
   IsKSemistableOn a₀ a₁ T ∧
     ∀ t ∈ T, 0 < t.2.2 → 0 < donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1
+
 /-- Unpacked characterization of `PaperLib.AlgebraicGeometry.IsKStableOn`. -/
 theorem isKStableOn_iff {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)} :
     IsKStableOn a₀ a₁ T ↔ IsKSemistableOn a₀ a₁ T ∧
       ∀ t ∈ T, 0 < t.2.2 → 0 < donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1 := by rfl
+
 /-- K-stability implies K-semistability on the same family $T$. -/
 theorem IsKStableOn.isKSemistableOn {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)}
     (h : IsKStableOn a₀ a₁ T) : IsKSemistableOn a₀ a₁ T := h.1
+
 /-- Antitonicity of `IsKStableOn` with respect to restriction of $T$. -/
 theorem IsKStableOn.mono {a₀ a₁ : ℝ} {T₁ T₂ : Set (ℝ × ℝ × ℝ)}
     (hsub : T₁ ⊆ T₂) (h : IsKStableOn a₀ a₁ T₂) : IsKStableOn a₀ a₁ T₁ :=
@@ -648,14 +692,17 @@ theorem IsKStableOn.mono {a₀ a₁ : ℝ} {T₁ T₂ : Set (ℝ × ℝ × ℝ)}
 $\mathrm{DF}(a_0, a_1; b_0, b_1) \ge \delta\,\nu_1$ for all $(b_0, b_1, \nu_1) \in T$. -/
 def IsUniformlyKStableOn (a₀ a₁ : ℝ) (T : Set (ℝ × ℝ × ℝ)) : Prop :=
   0 < a₀ ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ T, δ * t.2.2 ≤ donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1
+
 /-- Unpacked characterization of `PaperLib.AlgebraicGeometry.IsUniformlyKStableOn`. -/
 theorem isUniformlyKStableOn_iff {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)} :
     IsUniformlyKStableOn a₀ a₁ T ↔
       0 < a₀ ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ t ∈ T, δ * t.2.2 ≤ donaldsonFutakiInvariant a₀ a₁ t.1 t.2.1 := by
   rfl
+
 /-- Leading volume positivity $0 < a_0$ extracted from `IsUniformlyKStableOn`. -/
 theorem IsUniformlyKStableOn.a₀_pos {a₀ a₁ : ℝ} {T : Set (ℝ × ℝ × ℝ)}
     (h : IsUniformlyKStableOn a₀ a₁ T) : 0 < a₀ := h.1
+
 /-- Antitonicity of `IsUniformlyKStableOn` with respect to restriction of $T$. -/
 theorem IsUniformlyKStableOn.mono {a₀ a₁ : ℝ} {T₁ T₂ : Set (ℝ × ℝ × ℝ)}
     (hsub : T₁ ⊆ T₂) (h : IsUniformlyKStableOn a₀ a₁ T₂) : IsUniformlyKStableOn a₀ a₁ T₁ := by
@@ -702,17 +749,20 @@ section P1AnticanonicalAndWitnesses
 $H^0(\mathbb{CP}^1, \mathcal{O}(2m))$. -/
 noncomputable def p1AnticanonicalWeights (k c : ℤ) (m : ℕ) : ℤ →₀ ℕ :=
   ∑ j ∈ Finset.range (2 * m + 1), Finsupp.single (k * ((m : ℤ) - (j : ℤ)) + c * (m : ℤ)) 1
+
 /-- Explicit finite-sum formula for `PaperLib.AlgebraicGeometry.p1AnticanonicalWeights`. -/
 theorem p1AnticanonicalWeights_def (k c : ℤ) (m : ℕ) :
     p1AnticanonicalWeights k c m =
       ∑ j ∈ Finset.range (2 * m + 1),
         Finsupp.single (k * ((m : ℤ) - (j : ℤ)) + c * (m : ℤ)) 1 := by rfl
+
 /-- Character-shifting `p1AnticanonicalWeights k c m` by `d` adds `d` to the shift parameter `c`. -/
 @[simp, grind =] theorem shiftWeightMap_p1AnticanonicalWeights (k c d : ℤ) (m : ℕ) :
     shiftWeightMap d m (p1AnticanonicalWeights k c m) = p1AnticanonicalWeights k (c + d) m := by
   simp only [p1AnticanonicalWeights_def, shiftWeightMap_def, Finsupp.mapDomain_finsetSum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Finsupp.mapDomain_single]; congr 1; ring
+
 /-- Weight inversion of `p1AnticanonicalWeights k c m` negates both parameters `(k, c)`. -/
 @[simp, grind =] theorem invertWeightMap_p1AnticanonicalWeights (k c : ℤ) (m : ℕ) :
     invertWeightMap (p1AnticanonicalWeights k c m) = p1AnticanonicalWeights (-k) (-c) m := by
@@ -813,6 +863,7 @@ theorem hasEquivariantWeightAsymptotics_p1AnticanonicalWeights (k c : ℤ) :
 test configurations on $(\mathbb{CP}^1, \mathcal{O}(2))$. -/
 noncomputable def p1AnticanonicalTriples : Set (ℝ × ℝ × ℝ) :=
   Set.range fun p : ℤ × ℤ ↦ (2 * (p.2 : ℝ), (p.2 : ℝ), |(p.1 : ℝ)| / 2)
+
 /-- Membership characterization for `PaperLib.AlgebraicGeometry.p1AnticanonicalTriples`. -/
 theorem mem_p1AnticanonicalTriples_iff {t : ℝ × ℝ × ℝ} :
     t ∈ p1AnticanonicalTriples ↔
@@ -842,18 +893,22 @@ theorem not_isUniformlyKStableOn_p1AnticanonicalTriples :
 $(n, a_0, a_1) = (1, 2, 1)$, modeling strictly uniformly K-stable degenerations. -/
 noncomputable def twoStepWeights (r : ℕ) (m : ℕ) : ℤ →₀ ℕ :=
   Finsupp.single 0 m + Finsupp.single ((r : ℤ) * (m : ℤ)) (m + 1)
+
 /-- Explicit two-atom formula for `PaperLib.AlgebraicGeometry.twoStepWeights`. -/
 theorem twoStepWeights_def (r m : ℕ) :
     twoStepWeights r m = Finsupp.single 0 m + Finsupp.single ((r : ℤ) * (m : ℤ)) (m + 1) := by rfl
+
 /-- Total section dimension of `twoStepWeights r m` equals `2 * m + 1`. -/
 @[simp, grind =] theorem weightSectionDim_twoStepWeights (r m : ℕ) :
     weightSectionDim (twoStepWeights r m) = 2 * m + 1 := by
   rw [twoStepWeights_def, weightSectionDim_add, weightSectionDim_single, weightSectionDim_single]
   omega
+
 /-- Total weight of `twoStepWeights r m` equals `r * m * (m + 1)`. -/
 @[simp, grind =] theorem weightTotal_twoStepWeights (r m : ℕ) :
     weightTotal (twoStepWeights r m) = (r : ℤ) * (m : ℤ) * ((m : ℤ) + 1) := by
   rw [twoStepWeights_def, weightTotal_add, weightTotal_single, weightTotal_single]; push_cast; ring
+
 /-- Centered $L^1$ deviation of `twoStepWeights r m` equals `2 * r * m ^ 2 * (m + 1)`. -/
 @[simp, grind =] theorem weightCenteredL1_twoStepWeights (r m : ℕ) :
     weightCenteredL1 (twoStepWeights r m) = 2 * r * m ^ 2 * (m + 1) := by
@@ -889,6 +944,7 @@ theorem hasEquivariantWeightAsymptotics_twoStepWeights (r : ℕ) :
 /-- Infinite family $\{(r, r, r / 2) \mid r \in \mathbb{N}\}$ realized by `twoStepWeights`. -/
 noncomputable def twoStepTriples : Set (ℝ × ℝ × ℝ) :=
   Set.range fun r : ℕ ↦ ((r : ℝ), (r : ℝ), (r : ℝ) / 2)
+
 /-- Membership characterization for `PaperLib.AlgebraicGeometry.twoStepTriples`. -/
 theorem mem_twoStepTriples_iff {t : ℝ × ℝ × ℝ} :
     t ∈ twoStepTriples ↔ ∃ r : ℕ, ((r : ℝ), (r : ℝ), (r : ℝ) / 2) = t := by rfl
@@ -904,6 +960,7 @@ theorem isUniformlyKStableOn_twoStepTriples :
 uniform K-stability. -/
 noncomputable def nonUniformKStableTriples : Set (ℝ × ℝ × ℝ) :=
   Set.range fun k : ℕ ↦ ((0 : ℝ), 1 / ((k : ℝ) + 1), (1 : ℝ))
+
 /-- Membership characterization for `PaperLib.AlgebraicGeometry.nonUniformKStableTriples`. -/
 theorem mem_nonUniformKStableTriples_iff {t : ℝ × ℝ × ℝ} :
     t ∈ nonUniformKStableTriples ↔

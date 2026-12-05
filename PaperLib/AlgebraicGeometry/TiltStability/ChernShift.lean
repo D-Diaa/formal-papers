@@ -94,10 +94,13 @@ lemma tiltShift_def (b : ℝ) (v : Fin 4 → ℝ) (i : Fin 4) :
       | ⟨3, _⟩ => v 3 - b * v 2 + (b ^ 2 / 2) * v 1 - (b ^ 3 / 6) * v 0 := by fin_cases i <;> rfl
 
 @[simp, grind =] lemma tiltShift_apply_zero (b : ℝ) (v : Fin 4 → ℝ) : tiltShift b v 0 = v 0 := rfl
+
 @[simp, grind =] lemma tiltShift_apply_one (b : ℝ) (v : Fin 4 → ℝ) :
     tiltShift b v 1 = v 1 - b * v 0 := rfl
+
 @[simp, grind =] lemma tiltShift_apply_two (b : ℝ) (v : Fin 4 → ℝ) :
     tiltShift b v 2 = v 2 - b * v 1 + (b ^ 2 / 2) * v 0 := rfl
+
 @[simp, grind =] lemma tiltShift_apply_three (b : ℝ) (v : Fin 4 → ℝ) :
     tiltShift b v 3 = v 3 - b * v 2 + (b ^ 2 / 2) * v 1 - (b ^ 3 / 6) * v 0 := rfl
 
@@ -121,13 +124,18 @@ lemma tiltShift_def (b : ℝ) (v : Fin 4 → ℝ) (i : Fin 4) :
 
 @[simp] lemma tiltShift_symm (b : ℝ) : (tiltShift b).symm = tiltShift (-b) := by
   ext v i; fin_cases i <;> rfl
+
 @[simp] lemma tiltShift_add (b : ℝ) (u w : Fin 4 → ℝ) :
     tiltShift b (u + w) = tiltShift b u + tiltShift b w := map_add (tiltShift b) u w
+
 lemma tiltShift_smul (b c : ℝ) (v : Fin 4 → ℝ) :
     tiltShift b (c • v) = c • tiltShift b v := map_smul (tiltShift b) c v
+
 @[simp] lemma tiltShift_apply_zero_vec (b : ℝ) : tiltShift b 0 = 0 := map_zero (tiltShift b)
+
 @[simp] lemma tiltShift_neg (b : ℝ) (v : Fin 4 → ℝ) :
     tiltShift b (-v) = -tiltShift b v := map_neg (tiltShift b) v
+
 @[simp] lemma tiltShift_sub (b : ℝ) (u w : Fin 4 → ℝ) :
     tiltShift b (u - w) = tiltShift b u - tiltShift b w := map_sub (tiltShift b) u w
 
@@ -139,24 +147,30 @@ section DiscriminantAndSlope
 
 /-- The Bogomolov discriminant `Δ̄(v) = v₁² - 2 v₀ v₂` of a Chern vector `v : Fin 4 → ℝ`. -/
 def bogomolovDisc (v : Fin 4 → ℝ) : ℝ := (v 1) ^ 2 - 2 * v 0 * v 2
+
 lemma bogomolovDisc_def (v : Fin 4 → ℝ) : bogomolovDisc v = (v 1) ^ 2 - 2 * v 0 * v 2 := rfl
 
 /-- The `ε`-shifted Bogomolov discriminant `Δ̄_ε(v) = v₁² - 2 v₀ v₂ + ε v₀²`. -/
 def epsDisc (ε : ℝ) (v : Fin 4 → ℝ) : ℝ := bogomolovDisc v + ε * (v 0) ^ 2
+
 lemma epsDisc_def (ε : ℝ) (v : Fin 4 → ℝ) : epsDisc ε v = bogomolovDisc v + ε * (v 0) ^ 2 := rfl
 
 @[simp, grind =] lemma epsDisc_zero (v : Fin 4 → ℝ) : epsDisc 0 v = bogomolovDisc v := by
   simp only [epsDisc_def, zero_mul, add_zero]
+
 @[simp, grind =] lemma bogomolovDisc_tiltShift (b : ℝ) (v : Fin 4 → ℝ) :
     bogomolovDisc (tiltShift b v) = bogomolovDisc v := by
   simp only [bogomolovDisc_def, tiltShift_apply_zero, tiltShift_apply_one, tiltShift_apply_two]
   ring
+
 @[simp, grind =] lemma epsDisc_tiltShift (ε b : ℝ) (v : Fin 4 → ℝ) :
     epsDisc ε (tiltShift b v) = epsDisc ε v := by
   simp only [epsDisc_def, bogomolovDisc_tiltShift, tiltShift_apply_zero]
+
 @[simp] lemma bogomolovDisc_smul (c : ℝ) (v : Fin 4 → ℝ) :
     bogomolovDisc (c • v) = c ^ 2 * bogomolovDisc v := by
   simp only [bogomolovDisc_def, Pi.smul_apply, smul_eq_mul]; ring
+
 @[simp] lemma epsDisc_smul (ε c : ℝ) (v : Fin 4 → ℝ) :
     epsDisc ε (c • v) = c ^ 2 * epsDisc ε v := by
   simp only [epsDisc_def, bogomolovDisc_smul, Pi.smul_apply, smul_eq_mul]; ring
@@ -164,18 +178,23 @@ lemma epsDisc_def (ε : ℝ) (v : Fin 4 → ℝ) : epsDisc ε v = bogomolovDisc 
 /-- The tilt central charge `Z_{α, b}(v) = -(v₂^b - (α²/2) v₀^b) + i · v₁^b`. -/
 noncomputable def tiltCentralCharge (α b : ℝ) (v : Fin 4 → ℝ) : ℂ :=
   ⟨-(tiltShift b v 2 - (α ^ 2 / 2) * tiltShift b v 0), tiltShift b v 1⟩
+
 lemma tiltCentralCharge_def (α b : ℝ) (v : Fin 4 → ℝ) :
     tiltCentralCharge α b v =
       ⟨-(tiltShift b v 2 - (α ^ 2 / 2) * tiltShift b v 0), tiltShift b v 1⟩ := rfl
+
 @[simp, grind =] lemma tiltCentralCharge_re (α b : ℝ) (v : Fin 4 → ℝ) :
     (tiltCentralCharge α b v).re = -(tiltShift b v 2 - (α ^ 2 / 2) * tiltShift b v 0) := rfl
+
 @[simp, grind =] lemma tiltCentralCharge_im (α b : ℝ) (v : Fin 4 → ℝ) :
     (tiltCentralCharge α b v).im = tiltShift b v 1 := rfl
+
 @[simp] lemma tiltCentralCharge_add (α b : ℝ) (u w : Fin 4 → ℝ) :
     tiltCentralCharge α b (u + w) = tiltCentralCharge α b u + tiltCentralCharge α b w := by
   apply Complex.ext
   · simp only [tiltCentralCharge_re, Complex.add_re, tiltShift_add, Pi.add_apply]; ring
   · simp only [tiltCentralCharge_im, Complex.add_im, tiltShift_add, Pi.add_apply]
+
 @[simp] lemma tiltCentralCharge_smul (α b c : ℝ) (v : Fin 4 → ℝ) :
     tiltCentralCharge α b (c • v) = (c : ℂ) * tiltCentralCharge α b v := by
   apply Complex.ext <;> simp only [tiltCentralCharge_re, tiltCentralCharge_im, Complex.mul_re,
@@ -186,20 +205,24 @@ lemma tiltCentralCharge_def (α b : ℝ) (v : Fin 4 → ℝ) :
 comparison lemmas). -/
 noncomputable def tiltSlope (α b : ℝ) (v : Fin 4 → ℝ) : ℝ :=
   (tiltShift b v 2 - (α ^ 2 / 2) * tiltShift b v 0) / tiltShift b v 1
+
 lemma tiltSlope_def (α b : ℝ) (v : Fin 4 → ℝ) :
     tiltSlope α b v = (tiltShift b v 2 - (α ^ 2 / 2) * tiltShift b v 0) / tiltShift b v 1 := rfl
+
 lemma tiltSlope_le_iff {α b : ℝ} {u w : Fin 4 → ℝ}
     (hu : 0 < tiltShift b u 1) (hw : 0 < tiltShift b w 1) :
     tiltSlope α b u ≤ tiltSlope α b w ↔
       (tiltShift b u 2 - (α ^ 2 / 2) * tiltShift b u 0) * tiltShift b w 1 ≤
         (tiltShift b w 2 - (α ^ 2 / 2) * tiltShift b w 0) * tiltShift b u 1 := by
   rw [tiltSlope_def, tiltSlope_def, div_le_div_iff₀ hu hw]
+
 lemma tiltSlope_lt_iff {α b : ℝ} {u w : Fin 4 → ℝ}
     (hu : 0 < tiltShift b u 1) (hw : 0 < tiltShift b w 1) :
     tiltSlope α b u < tiltSlope α b w ↔
       (tiltShift b u 2 - (α ^ 2 / 2) * tiltShift b u 0) * tiltShift b w 1 <
         (tiltShift b w 2 - (α ^ 2 / 2) * tiltShift b w 0) * tiltShift b u 1 := by
   rw [tiltSlope_def, tiltSlope_def, div_lt_div_iff₀ hu hw]
+
 lemma tiltSlope_eq_iff {α b : ℝ} {u w : Fin 4 → ℝ}
     (hu : 0 < tiltShift b u 1) (hw : 0 < tiltShift b w 1) :
     tiltSlope α b u = tiltSlope α b w ↔
@@ -325,6 +348,7 @@ section BMTQuadraticForms
 noncomputable def bmtQuadraticForm (C α b : ℝ) (v : Fin 4 → ℝ) : ℝ :=
   α ^ 2 * bogomolovDisc v + 4 * (tiltShift b v 2) ^ 2 -
     6 * tiltShift b v 1 * (tiltShift b v 3 - C * Real.sqrt (bogomolovDisc v))
+
 lemma bmtQuadraticForm_def (C α b : ℝ) (v : Fin 4 → ℝ) :
     bmtQuadraticForm C α b v = α ^ 2 * bogomolovDisc v + 4 * (tiltShift b v 2) ^ 2 -
       6 * tiltShift b v 1 * (tiltShift b v 3 - C * Real.sqrt (bogomolovDisc v)) := rfl
@@ -335,11 +359,13 @@ noncomputable def epsBMTQuadraticForm (ε C α b : ℝ) (v : Fin 4 → ℝ) : �
   (α ^ 2 - ε) * epsDisc ε v + 4 * (tiltShift b v 2 - (ε / 2) * tiltShift b v 0) ^ 2 -
     6 * tiltShift b v 1 * (tiltShift b v 3 - (ε / 2) * tiltShift b v 1) +
     6 * C * tiltShift b v 1 * Real.sqrt (epsDisc ε v)
+
 lemma epsBMTQuadraticForm_def (ε C α b : ℝ) (v : Fin 4 → ℝ) :
     epsBMTQuadraticForm ε C α b v = (α ^ 2 - ε) * epsDisc ε v +
       4 * (tiltShift b v 2 - (ε / 2) * tiltShift b v 0) ^ 2 -
       6 * tiltShift b v 1 * (tiltShift b v 3 - (ε / 2) * tiltShift b v 1) +
       6 * C * tiltShift b v 1 * Real.sqrt (epsDisc ε v) := rfl
+
 @[simp, grind =] lemma epsBMTQuadraticForm_zero (C α b : ℝ) (v : Fin 4 → ℝ) :
     epsBMTQuadraticForm 0 C α b v = bmtQuadraticForm C α b v := by
   simp only [epsBMTQuadraticForm_def, bmtQuadraticForm_def, epsDisc_zero]; ring
@@ -351,6 +377,7 @@ noncomputable def gammaBMTForm (C α b : ℝ) (v : Fin 4 → ℝ) : ℝ :=
   α ^ 2 * (bogomolovDisc v + 3 * C * (tiltShift b v 0) ^ 2) +
     2 * tiltShift b v 2 * (2 * tiltShift b v 2 - 3 * C * tiltShift b v 0) -
     6 * tiltShift b v 1 * (tiltShift b v 3 - C * tiltShift b v 1)
+
 lemma gammaBMTForm_def (C α b : ℝ) (v : Fin 4 → ℝ) :
     gammaBMTForm C α b v = α ^ 2 * (bogomolovDisc v + 3 * C * (tiltShift b v 0) ^ 2) +
       2 * tiltShift b v 2 * (2 * tiltShift b v 2 - 3 * C * tiltShift b v 0) -
@@ -446,6 +473,7 @@ section HyperbolaPropagation
 `v₁(t) = √(Δ̄_ε(v) + (t - ε) v₀²)`. -/
 noncomputable def zeroSlopeV1 (ε : ℝ) (v : Fin 4 → ℝ) (t : ℝ) : ℝ :=
   Real.sqrt (epsDisc ε v + (t - ε) * (v 0) ^ 2)
+
 lemma zeroSlopeV1_def (ε : ℝ) (v : Fin 4 → ℝ) (t : ℝ) :
     zeroSlopeV1 ε v t = Real.sqrt (epsDisc ε v + (t - ε) * (v 0) ^ 2) := rfl
 
@@ -453,6 +481,7 @@ lemma zeroSlopeV1_def (ε : ℝ) (v : Fin 4 → ℝ) (t : ℝ) :
 `(v₁ - v₁(t)) / v₀` when `v₀ ≠ 0` and constantly `b₀` when `v₀ = 0`. -/
 noncomputable def zeroSlopeShift (ε b₀ : ℝ) (v : Fin 4 → ℝ) (t : ℝ) : ℝ :=
   if v 0 = 0 then b₀ else (v 1 - zeroSlopeV1 ε v t) / v 0
+
 lemma zeroSlopeShift_def (ε b₀ : ℝ) (v : Fin 4 → ℝ) (t : ℝ) :
     zeroSlopeShift ε b₀ v t = if v 0 = 0 then b₀ else (v 1 - zeroSlopeV1 ε v t) / v 0 := rfl
 
@@ -769,15 +798,19 @@ theorem slopeGap_tiltSlope_lower {ε α b : ℝ} {v : Fin 4 → ℝ}
 /-- Squared vertical coordinate `(α')²` of the Bertram semicircle through `(β, α)` with slope `μ`:
 `bertramSemicircleSq α β μ β' = α² + 2 μ (β' - β) - (β' - β)² = (α² + μ²) - (β' - β - μ)²`. -/
 def bertramSemicircleSq (α β μ β' : ℝ) : ℝ := α ^ 2 + 2 * μ * (β' - β) - (β' - β) ^ 2
+
 lemma bertramSemicircleSq_def (α β μ β' : ℝ) :
     bertramSemicircleSq α β μ β' = α ^ 2 + 2 * μ * (β' - β) - (β' - β) ^ 2 := rfl
+
 @[simp, grind =] lemma bertramSemicircleSq_at_base (α β μ : ℝ) :
     bertramSemicircleSq α β μ β = α ^ 2 := by
   simp only [bertramSemicircleSq_def, sub_self, mul_zero, add_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, sub_zero]
+
 @[simp, grind =] lemma bertramSemicircleSq_vertex (α β μ : ℝ) :
     bertramSemicircleSq α β μ (β + μ) = α ^ 2 + μ ^ 2 := by
   simp only [bertramSemicircleSq_def]; ring
+
 lemma bertramSemicircleSq_eq_sub_sq (α β μ β' : ℝ) :
     bertramSemicircleSq α β μ β' = α ^ 2 + μ ^ 2 - (β' - β - μ) ^ 2 := by
   rw [bertramSemicircleSq_def]; ring
@@ -877,8 +910,11 @@ private def mkChernVec (v0 v1 v2 v3 : ℝ) : Fin 4 → ℝ
   | ⟨3, _⟩ => v3
 
 private lemma mkChernVec_zero (v0 v1 v2 v3 : ℝ) : mkChernVec v0 v1 v2 v3 0 = v0 := rfl
+
 private lemma mkChernVec_one (v0 v1 v2 v3 : ℝ) : mkChernVec v0 v1 v2 v3 1 = v1 := rfl
+
 private lemma mkChernVec_two (v0 v1 v2 v3 : ℝ) : mkChernVec v0 v1 v2 v3 2 = v2 := rfl
+
 private lemma mkChernVec_three (v0 v1 v2 v3 : ℝ) : mkChernVec v0 v1 v2 v3 3 = v3 := rfl
 
 private lemma bogomolovDisc_mkChernVec (v0 v1 v2 v3 : ℝ) :

@@ -1470,6 +1470,7 @@ theorem IsZonoid.isIntersectionBody_polarBody (hdim : 2 ≤ Module.finrank ℝ E
     (by positivity))).trans_le ((div_le_div_of_nonneg_right (one_div_le_one_div_of_le
       (by positivity) (by gcongr)) (by positivity)).trans ((div_lt_div_of_pos_right hM
         (by positivity)).trans_eq (by field_simp)).le)
+
 /-- Positive benchmark witness: for every $n \ge 2$, the cross-polytope
 `ConvexBody.euclideanCrossPolytope n` (polar to the unit cube `ConvexBody.unitCubeBody n`) is a
 Gardner–Zhang intersection body — even when $n = 3$, where it is not a zonoid. -/

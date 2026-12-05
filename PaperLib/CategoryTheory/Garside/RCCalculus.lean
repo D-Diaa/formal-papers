@@ -51,66 +51,91 @@ def extendPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) wh
   invFun := Fin.lastCases (Fin.last n) fun j ↦ (π.symm j).castSucc
   left_inv i := by induction i using Fin.lastCases <;> simp
   right_inv i := by induction i using Fin.lastCases <;> simp
+
 theorem extendPerm_def {n : ℕ} (π : Equiv.Perm (Fin n)) : (extendPerm π : Fin (n + 1) →
     Fin (n + 1)) = Fin.lastCases (Fin.last n) fun j ↦ (π j).castSucc := by rfl
+
 @[simp, grind =] theorem extendPerm_last {n : ℕ} (π : Equiv.Perm (Fin n)) :
     extendPerm π (Fin.last n) = Fin.last n := by simp [extendPerm]
+
 @[simp, grind =] theorem extendPerm_castSucc {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) :
     extendPerm π j.castSucc = (π j).castSucc := by simp [extendPerm]
+
 @[simp] theorem extendPerm_one (n : ℕ) : extendPerm (1 : Equiv.Perm (Fin n)) = 1 := by
   ext i; induction i using Fin.lastCases <;> simp
+
 theorem extendPerm_mul {n : ℕ} (π₁ π₂ : Equiv.Perm (Fin n)) :
     extendPerm (π₁ * π₂) = extendPerm π₁ * extendPerm π₂ := by
   ext i; induction i using Fin.lastCases <;> simp
+
 /-- Extend a permutation of `Fin n` to `Fin (n + 1)` by fixing `0`. -/
 def extendStartPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
   toFun := Fin.cases 0 fun j ↦ (π j).succ
   invFun := Fin.cases 0 fun j ↦ (π.symm j).succ
   left_inv i := by induction i using Fin.cases <;> simp
   right_inv i := by induction i using Fin.cases <;> simp
+
 theorem extendStartPerm_def {n : ℕ} (π : Equiv.Perm (Fin n)) : (extendStartPerm π : Fin (n + 1) →
     Fin (n + 1)) = Fin.cases 0 fun j ↦ (π j).succ := by rfl
+
 @[simp, grind =] theorem extendStartPerm_zero {n : ℕ} (π : Equiv.Perm (Fin n)) :
     extendStartPerm π 0 = 0 := by simp [extendStartPerm]
+
 @[simp, grind =] theorem extendStartPerm_succ {n : ℕ} (π : Equiv.Perm (Fin n)) (j : Fin n) :
     extendStartPerm π j.succ = (π j).succ := by simp [extendStartPerm]
+
 /-- Drop the penultimate entry (index `n`) from a tuple on `Fin (n + 2)`. -/
 def dropPenult {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) : Fin (n + 1) → α :=
   Fin.removeNth (Fin.castSucc (Fin.last n)) xs
+
 theorem dropPenult_def {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) :
     dropPenult xs = Fin.removeNth (Fin.castSucc (Fin.last n)) xs := by rfl
+
 @[simp, grind =] theorem dropPenult_apply {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α)
     (i : Fin (n + 1)) : dropPenult xs i = xs ((Fin.castSucc (Fin.last n)).succAbove i) := by rfl
+
 theorem dropPenult_last {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) :
     dropPenult xs (Fin.last n) = xs (Fin.last (n + 1)) := by
   rw [dropPenult_apply, Fin.succAbove_of_le_castSucc _ _ le_rfl]; rfl
+
 theorem dropPenult_castSucc {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) (j : Fin n) :
     dropPenult xs j.castSucc = xs j.castSucc.castSucc := congrArg xs
   (Fin.succAbove_of_castSucc_lt _ _ (Fin.castSucc_lt_castSucc_iff.mpr (Fin.castSucc_lt_last j)))
+
 theorem init_dropPenult {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) :
     Fin.init (dropPenult xs) = Fin.init (Fin.init xs) := funext (dropPenult_castSucc xs)
+
 /-- Drop the second entry (index `1`) from a tuple on `Fin (n + 2)`. -/
 def dropSecond {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) : Fin (n + 1) → α :=
   Fin.removeNth (Fin.succ 0) xs
+
 theorem dropSecond_def {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) :
     dropSecond xs = Fin.removeNth (Fin.succ 0) xs := by rfl
+
 @[simp, grind =] theorem dropSecond_apply {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α)
     (i : Fin (n + 1)) : dropSecond xs i = xs ((Fin.succ 0).succAbove i) := by rfl
+
 theorem dropSecond_zero {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) :
     dropSecond xs 0 = xs 0 := by
   rw [dropSecond_apply, Fin.succAbove_of_castSucc_lt (Fin.succ 0) (0 : Fin (n + 1))
     (Fin.lt_def.mpr (Nat.zero_lt_succ 0))]; rfl
+
 theorem dropSecond_succ {α : Sort*} {n : ℕ} (xs : Fin (n + 2) → α) (j : Fin n) :
     dropSecond xs j.succ = xs j.succ.succ :=
   congrArg xs (Fin.succAbove_of_le_castSucc _ _ (Fin.le_def.mpr (by simp)))
+
 /-- Move index `i` to `Fin.last n` preserving relative order of remaining entries. -/
 def moveToEndFun {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) → Fin (n + 1) := Fin.snoc i.succAbove i
+
 theorem moveToEndFun_def {n : ℕ} (i : Fin (n + 1)) :
     moveToEndFun i = Fin.snoc i.succAbove i := by rfl
+
 @[simp, grind =] theorem moveToEndFun_castSucc {n : ℕ} (i : Fin (n + 1)) (j : Fin n) :
     moveToEndFun i j.castSucc = i.succAbove j := by simp [moveToEndFun]
+
 @[simp, grind =] theorem moveToEndFun_last {n : ℕ} (i : Fin (n + 1)) :
     moveToEndFun i (Fin.last n) = i := by simp [moveToEndFun]
+
 theorem moveToEndFun_injective {n : ℕ} (i : Fin (n + 1)) : Function.Injective (moveToEndFun i) :=
   fun a b h ↦ by
   induction a using Fin.lastCases <;> induction b using Fin.lastCases <;>
@@ -119,14 +144,19 @@ theorem moveToEndFun_injective {n : ℕ} (i : Fin (n + 1)) : Function.Injective 
   · exact absurd h.symm (Fin.succAbove_ne i _)
   · exact absurd h (Fin.succAbove_ne i _)
   · exact congrArg Fin.castSucc (Fin.succAbove_right_injective h)
+
 /-- Move index `i` to `0` preserving relative order of remaining entries. -/
 def moveToStartFun {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) → Fin (n + 1) := Fin.cons i i.succAbove
+
 theorem moveToStartFun_def {n : ℕ} (i : Fin (n + 1)) :
     moveToStartFun i = Fin.cons i i.succAbove := by rfl
+
 @[simp, grind =] theorem moveToStartFun_zero {n : ℕ} (i : Fin (n + 1)) :
     moveToStartFun i 0 = i := by simp [moveToStartFun]
+
 @[simp, grind =] theorem moveToStartFun_succ {n : ℕ} (i : Fin (n + 1)) (j : Fin n) :
     moveToStartFun i j.succ = i.succAbove j := by simp [moveToStartFun]
+
 theorem moveToStartFun_injective {n : ℕ} (i : Fin (n + 1)) :
     Function.Injective (moveToStartFun i) := fun a b h ↦ by
   induction a using Fin.cases <;> induction b using Fin.cases <;>
@@ -135,20 +165,27 @@ theorem moveToStartFun_injective {n : ℕ} (i : Fin (n + 1)) :
   · exact absurd h.symm (Fin.succAbove_ne i _)
   · exact absurd h (Fin.succAbove_ne i _)
   · exact congrArg Fin.succ (Fin.succAbove_right_injective h)
+
 /-- Restrict a tuple of length `n` to its prefix of length `k ≤ n`. -/
 def prefixTuple {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ) (hk : k ≤ n) : Fin k → α :=
   fun j ↦ xs (Fin.castLE hk j)
+
 theorem prefixTuple_def {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ) (hk : k ≤ n) :
     prefixTuple xs k hk = fun j ↦ xs (Fin.castLE hk j) := by rfl
+
 @[simp, grind =] theorem prefixTuple_apply {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ)
     (hk : k ≤ n) (j : Fin k) : prefixTuple xs k hk j = xs (Fin.castLE hk j) := by rfl
+
 /-- Restrict a tuple of length `n` to its suffix starting at index `k ≤ n`. -/
 def suffixTuple {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ) (hk : k ≤ n) : Fin (n - k) → α :=
   fun j ↦ xs ⟨k + j.val, by omega⟩
+
 theorem suffixTuple_def {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ) (hk : k ≤ n) :
     suffixTuple xs k hk = fun j ↦ xs ⟨k + j.val, by omega⟩ := by rfl
+
 @[simp, grind =] theorem suffixTuple_apply {α : Sort*} {n : ℕ} (xs : Fin n → α) (k : ℕ)
     (hk : k ≤ n) (j : Fin (n - k)) : suffixTuple xs k hk j = xs ⟨k + j.val, by omega⟩ := by rfl
+
 private lemma perm_eq_extendPerm_of_last {n : ℕ} (τ : Equiv.Perm (Fin (n + 1)))
     (hl : τ (Fin.last n) = Fin.last n) : ∃ π : Equiv.Perm (Fin n), extendPerm π = τ := by
   have hc : ∀ j : Fin n, τ j.castSucc ≠ Fin.last n :=
@@ -158,6 +195,7 @@ private lemma perm_eq_extendPerm_of_last {n : ℕ} (τ : Equiv.Perm (Fin (n + 1)
   refine ⟨⟨fun j ↦ (τ j.castSucc).castPred (hc j), fun j ↦ (τ.symm j.castSucc).castPred (hcS j),
     fun _ ↦ Fin.castSucc_injective _ (by simp), fun _ ↦ Fin.castSucc_injective _ (by simp)⟩,
     Equiv.ext fun i ↦ by induction i using Fin.lastCases <;> simp [hl, Fin.castSucc_castPred]⟩
+
 private lemma perm_factor_swap_last {m : ℕ} (π : Equiv.Perm (Fin (m + 2)))
     (hl : π (Fin.last (m + 1)) ≠ Fin.last (m + 1)) :
     ∃ σ₁ τ : Equiv.Perm (Fin (m + 2)), σ₁ (Fin.last (m + 1)) = Fin.last (m + 1) ∧
@@ -174,14 +212,17 @@ private lemma perm_factor_swap_last {m : ℕ} (π : Equiv.Perm (Fin (m + 2)))
     calc π = σ₁ * (σ₁ * π) := by rw [← mul_assoc, hσ, one_mul]
       _ = σ₁ * (sw₀ * (sw₀ * (σ₁ * π))) := by rw [← mul_assoc sw₀, Equiv.swap_mul_self, one_mul]
       _ = σ₁ * sw₀ * (sw₀ * σ₁ * π) := by simp [mul_assoc]
+
 private lemma extendStartPerm_conj_rev {n : ℕ} (π : Equiv.Perm (Fin n)) :
     ∃ σ : Equiv.Perm (Fin n), ∀ i : Fin (n + 1), (extendStartPerm π i.rev).rev = extendPerm σ i :=
   ⟨⟨Fin.rev, Fin.rev, Fin.rev_rev, Fin.rev_rev⟩ * π * ⟨Fin.rev, Fin.rev, Fin.rev_rev, Fin.rev_rev⟩,
     fun i ↦ by induction i using Fin.lastCases <;>
       simp [Fin.rev_last, Fin.rev_castSucc, extendStartPerm_succ, Fin.rev_succ]⟩
+
 theorem equivFin_inj {α : Type*} (I : Finset α) :
     Function.Injective (fun i : Fin I.card ↦ ((Finset.equivFin I).symm i).1) :=
   Subtype.val_injective.comp (Finset.equivFin I).symm.injective
+
 theorem finset_enum_perm_eq {α : Type*} {n : ℕ} {I : Finset α} {xs : Fin n → α}
     (hxs : Function.Injective xs) (himg : ∀ z, z ∈ I ↔ z ∈ Set.range xs) :
     ∃ hn : n = I.card, ∃ π : Equiv.Perm (Fin I.card),
@@ -193,6 +234,7 @@ theorem finset_enum_perm_eq {α : Type*} {n : ℕ} {I : Finset α} {xs : Fin n �
   refine ⟨rfl, Equiv.ofBijective (fun i ↦ e₀.symm ⟨xs i, (himg _).mpr ⟨i, rfl⟩⟩)
     (Finite.injective_iff_bijective.mp fun _ _ hij ↦ hxs (congrArg Subtype.val
       (e₀.symm.injective hij))), funext fun i ↦ congrArg Subtype.val (e₀.apply_symm_apply _)⟩
+
 theorem finset_univ_image_equivFin {α β : Type*} [DecidableEq β] (I : Finset α) (f : α → β) :
     Finset.univ.image (fun i : Fin I.card ↦ f ((Finset.equivFin I).symm i).1) = I.image f := by
   ext z; simp only [Finset.mem_image, Finset.mem_univ, true_and]
@@ -206,25 +248,31 @@ variable {V : Type u} [Quiver.{v} V]
 /-- `IsSomeOnDistinct star`: `(star x y).isSome` whenever `x ≠ y` in `Quiver.Star a`. -/
 def IsSomeOnDistinct (star : ∀ ⦃a b c : V⦄, (a ⟶ b) → (a ⟶ c) → Option (Quiver.Star b)) : Prop :=
   ∀ ⦃a b c : V⦄ (x : a ⟶ b) (y : a ⟶ c), Quiver.Star.mk x ≠ Quiver.Star.mk y → (star x y).isSome
+
 theorem isSomeOnDistinct_def (star : ∀ ⦃a b c : V⦄, (a ⟶ b) → (a ⟶ c) → Option (Quiver.Star b)) :
     IsSomeOnDistinct star ↔ ∀ ⦃a b c : V⦄ (x : a ⟶ b) (y : a ⟶ c),
       Quiver.Star.mk x ≠ Quiver.Star.mk y → (star x y).isSome := by rfl
+
 @[simp, grind =] theorem isSomeOnDistinct_iff
     (star : ∀ ⦃a b c : V⦄, (a ⟶ b) → (a ⟶ c) → Option (Quiver.Star b)) : IsSomeOnDistinct star ↔
     ∀ ⦃a b c : V⦄ (x : a ⟶ b) (y : a ⟶ c),
       Quiver.Star.mk x ≠ Quiver.Star.mk y → (star x y).isSome := by rfl
+
 /-- `IsSomeOnDistinctCo bullet`: `(bullet x y).isSome` whenever `x ≠ y` in `Quiver.Costar c`. -/
 def IsSomeOnDistinctCo (bullet : ∀ ⦃a b c : V⦄, (a ⟶ c) → (b ⟶ c) → Option (Quiver.Costar a)) :
     Prop := ∀ ⦃a b c : V⦄ (x : a ⟶ c) (y : b ⟶ c),
   Quiver.Costar.mk x ≠ Quiver.Costar.mk y → (bullet x y).isSome
+
 theorem isSomeOnDistinctCo_def
     (bullet : ∀ ⦃a b c : V⦄, (a ⟶ c) → (b ⟶ c) → Option (Quiver.Costar a)) :
     IsSomeOnDistinctCo bullet ↔ ∀ ⦃a b c : V⦄ (x : a ⟶ c) (y : b ⟶ c),
       Quiver.Costar.mk x ≠ Quiver.Costar.mk y → (bullet x y).isSome := by rfl
+
 @[simp, grind =] theorem isSomeOnDistinctCo_iff
     (bullet : ∀ ⦃a b c : V⦄, (a ⟶ c) → (b ⟶ c) → Option (Quiver.Costar a)) :
     IsSomeOnDistinctCo bullet ↔ ∀ ⦃a b c : V⦄ (x : a ⟶ c) (y : b ⟶ c),
       Quiver.Costar.mk x ≠ Quiver.Costar.mk y → (bullet x y).isSome := by rfl
+
 theorem isSomeOnDistinct_bulletOp_iff
     (bullet : ∀ ⦃a b c : V⦄, (a ⟶ c) → (b ⟶ c) → Option (Quiver.Costar a)) :
     IsSomeOnDistinct (bulletOp bullet) ↔ IsSomeOnDistinctCo bullet := by
@@ -245,6 +293,7 @@ private abbrev qMap (R : HomRel (Paths V)) {a b : V} (p : Quiver.Path a b) :
     (Quotient.functor R).obj ((Paths.of V).obj a) ⟶
       (Quotient.functor R).obj ((Paths.of V).obj b) :=
   (Quotient.functor R).map (p : (Paths.of V).obj a ⟶ (Paths.of V).obj b)
+
 private lemma qMap_comp (R : HomRel (Paths V)) {a b c : V} (p : Quiver.Path a b)
     (q : Quiver.Path b c) : qMap R (p.comp q) = qMap R p ≫ qMap R q :=
   (Quotient.functor R).map_comp (p : (Paths.of V).obj a ⟶ _) (q : (Paths.of V).obj b ⟶ _)
@@ -259,8 +308,10 @@ noncomputable def omega : ∀ {a : V} {n : ℕ}, (Fin (n + 1) → Quiver.Star a)
         (star t₁.hom (h ▸ t₂.hom)).map fun r ↦ Quiver.Total.mk t₁.right r.1 r.2
       else none
     | _, _ => none
+
 @[simp] theorem omega_zero {a : V} (xs : Fin 1 → Quiver.Star a) :
     omega star xs = some (Quiver.Total.mk a (xs 0).1 (xs 0).2) := by rfl
+
 theorem omega_succ {a : V} {n : ℕ} (xs : Fin (n + 2) → Quiver.Star a) :
     omega star xs = match omega star (Fin.init xs), omega star (dropPenult xs) with
       | some t₁, some t₂ => let _ := Classical.propDecidable (t₁.left = t₂.left)
@@ -268,12 +319,14 @@ theorem omega_succ {a : V} {n : ℕ} (xs : Fin (n + 2) → Quiver.Star a) :
           (star t₁.hom (h ▸ t₂.hom)).map fun r ↦ Quiver.Total.mk t₁.right r.1 r.2
         else none
       | _, _ => none := by rfl
+
 theorem omega_one {a : V} (xs : Fin 2 → Quiver.Star a) :
     omega star xs = (star (xs 0).2 (xs 1).2).map fun r ↦ Quiver.Total.mk (xs 0).1 r.1 r.2 := by
   rw [omega_succ, show Fin.init xs = fun _ ↦ xs 0 from funext fun i ↦ by rw [Fin.eq_zero i]; rfl,
     show dropPenult xs = fun _ ↦ xs 1 from funext fun i ↦ by
       rw [Fin.eq_zero i, show (0 : Fin 1) = Fin.last 0 from rfl, dropPenult_last]; rfl,
     omega_zero, omega_zero]; simp
+
 /-- Path `Δ_n(x_0, …, x_{n-1}) = [Ω_1(x_0) | Ω_2(x_0, x_1) | … | Ω_n(x_0, …, x_{n-1})]` built
 iteratively via `pathStar`. -/
 def deltaPath [IsWeakRC star] :
@@ -281,28 +334,35 @@ def deltaPath [IsWeakRC star] :
   | a, 0, _ => some ⟨a, .nil⟩
   | _, _ + 1, xs => (deltaPath (Fin.init xs)).bind fun r₀ ↦
       (pathStar star r₀.2 (xs (Fin.last _)).2.toPath).map fun r₁ ↦ ⟨r₁.1, r₀.2.comp r₁.2⟩
+
 @[simp] theorem deltaPath_zero [IsWeakRC star] (a : V) (xs : Fin 0 → Quiver.Star a) :
     deltaPath star xs = some ⟨a, .nil⟩ := by rfl
+
 theorem deltaPath_succ [IsWeakRC star] {a : V} {n : ℕ} (xs : Fin (n + 1) → Quiver.Star a) :
     deltaPath star xs = (deltaPath star (Fin.init xs)).bind fun r₀ ↦
       (pathStar star r₀.2 (xs (Fin.last n)).2.toPath).map fun r₁ ↦ ⟨r₁.1, r₀.2.comp r₁.2⟩ := by rfl
+
 theorem deltaPath_one [IsWeakRC star] {a : V} (xs : Fin 1 → Quiver.Star a) :
     deltaPath star xs = some ⟨(xs 0).1, (xs 0).2.toPath⟩ := by
   rw [deltaPath_succ]; simp [pathStar_nil_left]
+
 private def singleArrowTotal {u v : V} : Quiver.Path u v → Option (Quiver.Total V)
   | .cons .nil e => some (Quiver.Total.mk u v e) | _ => none
+
 private lemma pathStar_arrow_inv [IsWeakRC star] {a b c : V} {p : Quiver.Path a b}
     {x : a ⟶ c} {r : Quiver.PathStar b} (h : pathStar star p x.toPath = some r) :
     ∃ (w : V) (e : b ⟶ w), r = ⟨w, e.toPath⟩ := by
   rcases r with ⟨v, q⟩; have hl : q.length = 1 := by simpa using pathStar_length star h
   cases q with | nil => simp at hl | cons q' e => cases q' with
     | nil => exact ⟨v, e, rfl⟩ | cons => simp at hl
+
 theorem pathStar_toPath_arrow_eq [IsWeakRC star] {a b c d : V} (x : a ⟶ b) (y : a ⟶ c)
     (e : b ⟶ d) (h : pathStar star x.toPath y.toPath = some ⟨d, e.toPath⟩) :
     star x y = some ⟨d, e⟩ := by
   rw [pathStar_toPath, Option.map_eq_some_iff] at h; obtain ⟨⟨_, _⟩, hs, he⟩ := h
   obtain ⟨rfl, heq⟩ := Sigma.mk.inj he
   obtain rfl := eq_of_heq (Quiver.Path.hom_heq_of_cons_eq_cons (eq_of_heq heq)); exact hs
+
 theorem deltaPath_succ_some_inv [IsWeakRC star] {a v : V} {n : ℕ}
     {xs : Fin (n + 1) → Quiver.Star a} {p : Quiver.Path a v}
     (hp : deltaPath star xs = some ⟨v, p⟩) : ∃ (u₀ : V) (p₀ : Quiver.Path a u₀) (e : u₀ ⟶ v),
@@ -312,12 +372,14 @@ theorem deltaPath_succ_some_inv [IsWeakRC star] {a v : V} {n : ℕ}
   obtain ⟨r, hps, hc⟩ := Option.map_eq_some_iff.mp hr
   obtain ⟨_, e, rfl⟩ := pathStar_arrow_inv star hps
   obtain ⟨rfl, hp_eq⟩ := Sigma.mk.inj hc; exact ⟨u₀, p₀, e, hΔ₀, hps, (eq_of_heq hp_eq).symm⟩
+
 theorem deltaPath_length [IsWeakRC star] {a : V} {n : ℕ} {xs : Fin n → Quiver.Star a}
     {v : V} {p : Quiver.Path a v} (h : deltaPath star xs = some ⟨v, p⟩) : p.length = n := by
   induction n generalizing v with
   | zero => rw [deltaPath_zero] at h; cases h; rfl
   | succ _ ih => obtain ⟨_, _, _, hΔ₀, _, rfl⟩ := deltaPath_succ_some_inv star h
                  rw [Quiver.Path.length_comp, ih hΔ₀, Quiver.Path.length_toPath]
+
 private noncomputable def starPairTotal (t₁ t₂ : Option (Quiver.Total V)) :
     Option (Quiver.Total V) :=
   match t₁, t₂ with
@@ -326,10 +388,12 @@ private noncomputable def starPairTotal (t₁ t₂ : Option (Quiver.Total V)) :
       (star s₁.hom (h ▸ s₂.hom)).map fun r ↦ Quiver.Total.mk s₁.right r.1 r.2
     else none
   | _, _ => none
+
 private lemma starPairTotal_mk {u v₁ v₂ : V} (f₁ : u ⟶ v₁) (f₂ : u ⟶ v₂) :
     starPairTotal star (some (Quiver.Total.mk u v₁ f₁)) (some (Quiver.Total.mk u v₂ f₂)) =
       (star f₁ f₂).map fun r ↦ Quiver.Total.mk v₁ r.1 r.2 := by
   dsimp [starPairTotal]; split_ifs <;> first | rfl | exact absurd rfl ‹_›
+
 private lemma omega_eq_bind_deltaPath [IsWeakRC star] {a : V} {n : ℕ}
     (xs : Fin (n + 1) → Quiver.Star a) : omega star xs = (deltaPath star (Fin.init xs)).bind
       fun r₀ ↦ (pathStar star r₀.2 (xs (Fin.last n)).2.toPath).bind
@@ -352,6 +416,7 @@ private lemma omega_eq_bind_deltaPath [IsWeakRC star] {a : V} {n : ℕ}
         · obtain ⟨_, e₂, rfl⟩ := pathStar_arrow_inv star h₂; simp only [Option.bind_some]
           rw [pathStar_toPath]; dsimp only [Quiver.Hom.toPath, singleArrowTotal]
           rw [starPairTotal_mk star e₁ e₂]; cases star e₁ e₂ <;> rfl
+
 theorem omega_isSome_iff_deltaPath_isSome [IsWeakRC star] {a : V} {n : ℕ}
     (xs : Fin (n + 1) → Quiver.Star a) : (omega star xs).isSome ↔ (deltaPath star xs).isSome := by
   rw [omega_eq_bind_deltaPath, deltaPath_succ]
@@ -359,6 +424,7 @@ theorem omega_isSome_iff_deltaPath_isSome [IsWeakRC star] {a : V} {n : ℕ}
   simp only [Option.bind_some]; rcases hps : pathStar star p (xs (Fin.last n)).2.toPath with _ | _
   · simp
   · obtain ⟨_, _, rfl⟩ := pathStar_arrow_inv star hps; rfl
+
 theorem omega_eq_of_deltaPath_init [IsWeakRC star] {a : V} {n : ℕ}
     {xs : Fin (n + 1) → Quiver.Star a} {v : V} {p : Quiver.Path a v}
     (hΔ : deltaPath star (Fin.init xs) = some ⟨v, p⟩) {w : V} (e : v ⟶ w) :
@@ -371,6 +437,7 @@ theorem omega_eq_of_deltaPath_init [IsWeakRC star] {a : V} {n : ℕ}
     obtain ⟨_, hw, he⟩ := Quiver.Total.ext_iff.mp (Option.some.inj h); dsimp at hw he
     obtain rfl : w' = w := hw; rw [eq_of_heq he]
   · rw [h]; simp [Quiver.Hom.toPath, singleArrowTotal]
+
 theorem deltaPath_eq_some_of_omega [IsWeakRC star] {a : V} {n : ℕ}
     {xs : Fin (n + 1) → Quiver.Star a} {v : V} {p : Quiver.Path a v}
     (hΔ : deltaPath star (Fin.init xs) = some ⟨v, p⟩) {t : Quiver.Total V}
@@ -384,6 +451,7 @@ theorem deltaPath_eq_some_of_omega [IsWeakRC star] {a : V} {n : ℕ}
     obtain ⟨_, _, rfl⟩ := pathStar_arrow_inv star hps; rw [hps] at ht'; cases ht'; rfl
   subst hu; have hps' := (omega_eq_of_deltaPath_init star hΔ e).mp ht
   exact ⟨e, rfl, hps', by rw [deltaPath_succ, hΔ, Option.bind_some, hps', Option.map_some]⟩
+
 private lemma pathStar_toPath_inj [IsWeakRC star] [IsLeftInjectiveWeakRC star] :
     ∀ {a b : V} (p : Quiver.Path a b) {c₁ c₂ v₁ v₂ : V} {x : a ⟶ c₁} {y : a ⟶ c₂}
       {e₁ : b ⟶ v₁} {e₂ : b ⟶ v₂}, pathStar star p x.toPath = some ⟨v₁, e₁.toPath⟩ →
@@ -405,6 +473,7 @@ private lemma pathStar_toPath_inj [IsWeakRC star] [IsLeftInjectiveWeakRC star] :
     obtain ⟨rfl, he'⟩ := Sigma.mk.inj heq; obtain rfl : e₁ = e₂ := eq_of_heq he'
     exact ih hpx hpy hne (IsLeftInjectiveWeakRC.left_inj f
       (pathStar_toPath_arrow_eq star f e₁' e₁ hfx) (pathStar_toPath_arrow_eq star f e₂' e₁ hfy))
+
 private lemma deltaPath_and_pathStar_isSome_aux [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) : ∀ {n : ℕ} {a : V} (ys : Fin n → Quiver.Star a),
       Function.Injective ys → ∃ v p, deltaPath star ys = some ⟨v, p⟩ ∧
@@ -423,14 +492,17 @@ private lemma deltaPath_and_pathStar_isSome_aux [IsWeakRC star] [IsLeftInjective
     obtain ⟨_, e_z, rfl⟩ := pathStar_arrow_inv star hqz
     rw [pathStar_comp_left, hqz, Option.bind_some, pathStar_toPath, Option.isSome_map]
     exact hdef e_last e_z (pathStar_toPath_inj star p₀ hlast hqz fun heq ↦ hz ⟨Fin.last m, heq⟩)
+
 theorem deltaPath_isSome_of_injective [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {a : V} {n : ℕ} {xs : Fin n → Quiver.Star a}
     (hxs : Function.Injective xs) : (deltaPath star xs).isSome :=
   let ⟨_, _, hΔ, _⟩ := deltaPath_and_pathStar_isSome_aux star hdef xs hxs; by simp [hΔ]
+
 theorem omega_isSome_of_injective [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {a : V} {n : ℕ} {xs : Fin (n + 1) → Quiver.Star a}
     (hxs : Function.Injective xs) : (omega star xs).isSome :=
   (omega_isSome_iff_deltaPath_isSome star xs).mpr (deltaPath_isSome_of_injective star hdef hxs)
+
 theorem omega_ne_of_snoc [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {a : V} {n : ℕ} {ys : Fin n → Quiver.Star a}
     (hys : Function.Injective ys) {x y : Quiver.Star a} (hx : x ∉ Set.range ys)
@@ -451,6 +523,7 @@ theorem omega_ne_of_snoc [IsWeakRC star] [IsLeftInjectiveWeakRC star]
       (by rw [Fin.snoc_last]; exact hqy), rfl, fun heq ↦ ?_⟩
   obtain ⟨_, h2, h3⟩ := Quiver.Total.ext_iff.mp heq
   exact pathStar_toPath_inj star p hqx hqy hxy (Sigma.ext h2 h3)
+
 theorem omega_left_eq_of_init [IsWeakRC star] {a : V} {n : ℕ}
     {y₁ y₂ : Fin (n + 1) → Quiver.Star a} (h : Fin.init y₁ = Fin.init y₂)
     {s₁ s₂ : Quiver.Total V} (h₁ : omega star y₁ = some s₁) (h₂ : omega star y₂ = some s₂) :
@@ -463,6 +536,7 @@ theorem omega_left_eq_of_init [IsWeakRC star] {a : V} {n : ℕ}
   have h1' := h₁; rw [omega_eq_bind_deltaPath] at h1'
   rcases hΔ : deltaPath star (Fin.init y₁) with _ | ⟨v, p⟩; · simp [hΔ] at h1'
   exact (aux hΔ h₁).trans (aux (h ▸ hΔ) h₂).symm
+
 private lemma starPairTotal_triple [IsWeakRC star] (t₀ t₁ t₂ : Option (Quiver.Total V))
     (h01 : ∀ s₀ ∈ t₀, ∀ s₁ ∈ t₁, s₀.left = s₁.left)
     (h02 : ∀ s₀ ∈ t₀, ∀ s₂ ∈ t₂, s₀.left = s₂.left) :
@@ -492,6 +566,7 @@ private lemma starPairTotal_triple [IsWeakRC star] (t₀ t₁ t₂ : Option (Qui
         ((star e₁ e₂).map fun r ↦ Quiver.Total.mk v₁ r.1 r.2) with _ | t'
     exacts [hL.trans hR.symm, absurd ((half e₁ e₀ e₂ t' hR).symm.trans hL) (by simp)]
   · exact hL.trans (half e₀ e₁ e₂ t hL).symm
+
 private lemma omega_swap_last_two [IsWeakRC star] {a : V} {m : ℕ}
     (xs : Fin (m + 3) → Quiver.Star a) : omega star (fun i ↦
         xs (extendPerm (Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1))) i)) =
@@ -518,6 +593,7 @@ private lemma omega_swap_last_two [IsWeakRC star] {a : V} {m : ℕ}
     (fun _ h₀ _ h₁ ↦ omega_left_eq_of_init star (init_dropPenult (Fin.init xs)).symm h₀ h₁)
     (fun _ h₀ _ h₂ ↦ omega_left_eq_of_init star (by rw [init_dropPenult, init_dropPenult]) h₀ h₂)
     ).symm
+
 /-- Permutation invariance (`eq:omegapermutation`): `Ω_{n+1}(x_{π(0)}, …, x_{π(n-1)}, x_n) =
 Ω_{n+1}(x_0, …, x_{n-1}, x_n)` for any `π : Equiv.Perm (Fin n)`. -/
 theorem omega_perm [IsWeakRC star] :
@@ -551,6 +627,7 @@ theorem omega_perm [IsWeakRC star] :
         _ = omega star zs' := hfix τ zs' hτ
         _ = omega star ys' := omega_swap_last_two star ys'
         _ = omega star xs := hfix σ₁ xs hσ₁
+
 private lemma deltaPath_swap_last_two [IsWeakRC star] {R : HomRel (Paths V)}
     (hR : ∀ ⦃a b c d : V⦄ (x : a ⟶ b) (y : a ⟶ c) (xy : b ⟶ d) (yx : c ⟶ d),
       star x y = some ⟨d, xy⟩ → star y x = some ⟨d, yx⟩ →
@@ -581,6 +658,7 @@ private lemma deltaPath_swap_last_two [IsWeakRC star] {R : HomRel (Paths V)}
       Option.map_some, Option.map_some]
   · rw [Quiver.Path.comp_assoc, Quiver.Path.comp_assoc, qMap_comp, qMap_comp]
     exact congrArg (qMap R p₀ ≫ ·) (hR eu ev f g hstar_f hstar_g)
+
 /-- Quotient invariance of `deltaPath` (`Δ_n`) under arbitrary permutations of its input tuple. -/
 theorem deltaPath_quotient_perm [IsWeakRC star] {R : HomRel (Paths V)}
     (hR : ∀ ⦃a b c d : V⦄ (x : a ⟶ b) (y : a ⟶ c) (xy : b ⟶ d) (yx : c ⟶ d),
@@ -622,16 +700,19 @@ theorem deltaPath_quotient_perm [IsWeakRC star] {R : HomRel (Paths V)}
       obtain ⟨p₂, hp₂, hm₂⟩ := deltaPath_swap_last_two star hR hp₁
       obtain ⟨p₃, hp₃, hm₃⟩ := hfix τ _ p₂ hτ hp₂
       exact ⟨p₃, by convert hp₃ using 2; funext i; rw [hfac]; rfl, hm₁.trans (hm₂.trans hm₃)⟩
+
 /-- Canonical target vertex `Δ_I.target` in `V` of `finsetDelta` for `I`. -/
 noncomputable def finsetDeltaTarget [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {a : V} (I : Finset (Quiver.Star a)) : V :=
   (Option.get _ (deltaPath_isSome_of_injective star hdef (equivFin_inj I))).1
+
 /-- Canonical morphism `Δ_I` in `Quotient R` associated to `I : Finset (Quiver.Star a)`. -/
 noncomputable def finsetDelta [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) (R : HomRel (Paths V)) {a : V} (I : Finset (Quiver.Star a)) :
     Quiver.Star ((Quotient.functor R).obj ((Paths.of V).obj a)) :=
   let r := Option.get _ (deltaPath_isSome_of_injective star hdef (equivFin_inj I))
   Quiver.Star.mk ((Quotient.functor R).map (r.2 : (Paths.of V).obj a ⟶ (Paths.of V).obj r.1))
+
 theorem finsetDelta_eq_of_injective [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {R : HomRel (Paths V)}
     (hR : ∀ ⦃a b c d : V⦄ (x : a ⟶ b) (y : a ⟶ c) (xy : b ⟶ d) (yx : c ⟶ d),
@@ -651,12 +732,14 @@ theorem finsetDelta_eq_of_injective [IsWeakRC star] [IsLeftInjectiveWeakRC star]
   change deltaPath star (fun i ↦ ((Finset.equivFin I).symm (π i)).1) = _ at hp'
   rw [hπ] at hp'; obtain ⟨rfl, hp_eq⟩ := Sigma.mk.inj (Option.some.inj (hp'.symm.trans hp))
   cases eq_of_heq hp_eq; exact ⟨rfl, congrArg Quiver.Star.mk hmap⟩
+
 theorem quotientLength_finsetDelta [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) {R : HomRel (Paths V)} (hR : IsHomogeneousRel R) {a : V}
     (I : Finset (Quiver.Star a)) : quotientLength hR (finsetDelta star hdef R I).2 = I.card :=
   let hr₀ := deltaPath_isSome_of_injective star hdef (equivFin_inj I)
   (quotientLength_mk hR (Option.get _ hr₀).2).trans
     (deltaPath_length star (Option.some_get hr₀).symm)
+
 theorem finsetDelta_empty [IsWeakRC star] [IsLeftInjectiveWeakRC star]
     (hdef : IsSomeOnDistinct star) (R : HomRel (Paths V)) (a : V) :
     finsetDelta star hdef R (∅ : Finset (Quiver.Star a)) =
@@ -666,6 +749,7 @@ theorem finsetDelta_empty [IsWeakRC star] [IsLeftInjectiveWeakRC star]
   rw [deltaPath_zero] at h; cases h
   change Quiver.Star.mk ((Quotient.functor R).map (𝟙 ((Paths.of V).obj a))) = _
   rw [(Quotient.functor R).map_id]
+
 private lemma varthetaStar_deltaPath_eq_pathStar {θ : RightComplFn V}
     (hθm : IsShortRightComplMap θ) (hθ : ∀ ⦃a b c : V⦄ (x : a ⟶ b) (y : a ⟶ c),
       Quiver.Star.mk x ≠ Quiver.Star.mk y → θ x y = (star x y).map fun r ↦ ⟨r.1, r.2.toPath⟩)
@@ -683,6 +767,7 @@ private lemma varthetaStar_deltaPath_eq_pathStar {θ : RightComplFn V}
     obtain ⟨_, _, rfl⟩ := pathStar_arrow_inv star hqz; simp only [Option.bind_some]
     rw [varthetaStar_toPath_toPath hθm.2.1, pathStar_toPath,
       hθ _ _ (pathStar_toPath_inj star p₀ hps hqz fun heq ↦ hz ⟨Fin.last m, heq⟩)]
+
 private lemma isFinsetRightLcm_deltaPath_aux {R : HomRel (Paths V)} {θ : RightComplFn V}
     (hR : IsShortRightComplemented R θ) (hcube : HasSharpArrowCube θ)
     (hθ : ∀ ⦃a b c : V⦄ (x : a ⟶ b) (y : a ⟶ c),
@@ -718,6 +803,7 @@ private lemma isFinsetRightLcm_deltaPath_aux {R : HomRel (Paths V)} {θ : RightC
         fun h ↦ h.elim (fun ⟨j, hj⟩ ↦ ⟨j.castSucc, hj⟩) (fun h ↦ ⟨Fin.last m, h.symm⟩)⟩
     rw [hunion]; exact isFinsetRightLcm_union (ih (Fin.init xs) hinit hΔ₀)
       (isFinsetRightLcm_singleton _) hlcm
+
 /-- In a short right-complemented presentation satisfying the sharp arrow-cube condition and
 matching `star` on distinct co-initial arrows, `finsetDelta star hdef R I` is the right-lcm in
 `Quotient R` of the image of `I`. -/
@@ -746,20 +832,26 @@ variable {V : Type u} [Quiver.{v} V]
 @[expose] def costarEquivStarOp (c : V) : Quiver.Costar c ≃ Quiver.Star (op c) where
   toFun p := ⟨op p.1, p.2.op⟩; invFun p := ⟨p.1.unop, p.2.unop⟩
   left_inv := fun ⟨_, _⟩ ↦ rfl; right_inv := fun ⟨⟨_⟩, _⟩ ↦ rfl
+
 /-- Reverse a tuple of co-terminal arrows in `Quiver.Costar c` into co-initial arrows in
 `Quiver.Star (Opposite.op c)`. -/
 def costarRevOp {c : V} {n : ℕ} (ys : Fin n → Quiver.Costar c) : Fin n → Quiver.Star (op c) :=
   fun i ↦ ⟨op (ys i.rev).1, (ys i.rev).2.op⟩
+
 theorem costarRevOp_def {c : V} {n : ℕ} (ys : Fin n → Quiver.Costar c) :
     costarRevOp ys = fun i ↦ ⟨op (ys i.rev).1, (ys i.rev).2.op⟩ := by rfl
+
 @[simp, grind =] theorem costarRevOp_apply {c : V} {n : ℕ} (ys : Fin n → Quiver.Costar c)
     (i : Fin n) : costarRevOp ys i = ⟨op (ys i.rev).1, (ys i.rev).2.op⟩ := by rfl
+
 theorem costarRevOp_injective {c : V} {n : ℕ} {ys : Fin n → Quiver.Costar c}
     (hys : Function.Injective ys) : Function.Injective (costarRevOp ys) :=
   (costarEquivStarOp c).injective.comp (hys.comp Fin.rev_injective)
+
 theorem init_costarRevOp {c : V} {n : ℕ} (ys : Fin (n + 1) → Quiver.Costar c) :
     Fin.init (costarRevOp ys) = costarRevOp (Fin.tail ys) :=
   funext fun j ↦ congrArg (costarEquivStarOp c) (congrArg ys (Fin.rev_castSucc j))
+
 theorem dropPenult_costarRevOp {c : V} {n : ℕ} (ys : Fin (n + 2) → Quiver.Costar c) :
     dropPenult (costarRevOp ys) = costarRevOp (dropSecond ys) := funext fun i ↦ by
   induction i using Fin.lastCases with
@@ -778,8 +870,10 @@ noncomputable def tildeOmega :
         (lstar t₁.hom (h ▸ t₂.hom)).map fun r ↦ Quiver.Total.mk r.1 t₂.left r.2
       else none
     | _, _ => none
+
 @[simp] theorem tildeOmega_zero {c : V} (ys : Fin 1 → Quiver.Costar c) :
     tildeOmega lstar ys = some (Quiver.Total.mk (ys 0).1 c (ys 0).2) := by rfl
+
 theorem tildeOmega_succ {c : V} {n : ℕ} (ys : Fin (n + 2) → Quiver.Costar c) :
     tildeOmega lstar ys =
       match tildeOmega lstar (dropSecond ys), tildeOmega lstar (Fin.tail ys) with
@@ -788,12 +882,14 @@ theorem tildeOmega_succ {c : V} {n : ℕ} (ys : Fin (n + 2) → Quiver.Costar c)
           (lstar t₁.hom (h ▸ t₂.hom)).map fun r ↦ Quiver.Total.mk r.1 t₂.left r.2
         else none
       | _, _ => none := by rfl
+
 theorem tildeOmega_one {c : V} (ys : Fin 2 → Quiver.Costar c) : tildeOmega lstar ys =
     (lstar (ys 0).2 (ys 1).2).map fun r ↦ Quiver.Total.mk r.1 (ys 1).1 r.2 := by
   rw [tildeOmega_succ, show dropSecond ys = fun _ ↦ ys 0 from funext fun i ↦ by
     rw [Fin.eq_zero i]; exact dropSecond_zero ys,
     show Fin.tail ys = fun _ ↦ ys 1 from funext fun i ↦ by rw [Fin.eq_zero i]; rfl,
     tildeOmega_zero, tildeOmega_zero]; simp
+
 /-- Opposite-quiver duality identifying `tildeOmega lstar ys` with `omega` on `Vᵒᵖ`. -/
 theorem tildeOmega_eq_op_omega {c : V} {n : ℕ} (ys : Fin (n + 1) → Quiver.Costar c) :
     (tildeOmega lstar ys).map (fun t ↦ Quiver.Total.mk (op t.right) (op t.left) t.hom.op) =
@@ -811,26 +907,31 @@ theorem tildeOmega_eq_op_omega {c : V} {n : ℕ} (ys : Fin (n + 1) → Quiver.Co
     · simp only [Option.map_some]; by_cases h1 : d₁ = d₂
       · subst h1; simp [bulletOp_apply]; cases lstar e₁ e₂ <;> rfl
       · have h2 : op d₂ ≠ op d₁ := fun heq ↦ h1 (Opposite.op_injective heq).symm; simp [h1, h2]
+
 /-- Dual path-star extension along `bulletOp (lstarToBullet lstar)` for co-terminal paths. -/
 def pathLStar [IsWeakLC lstar] {a b c : V} (p : Quiver.Path b a) (q : Quiver.Path c a) :
     Option (Σ d : V, Quiver.Path d b) :=
   let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance
   (pathStar (bulletOp (lstarToBullet lstar)) (pathOp p) (pathOp q)).map
     fun r ↦ ⟨r.1.unop, pathUnop r.2⟩
+
 @[simp] theorem pathLStar_nil_left [IsWeakLC lstar] {a c : V} (q : Quiver.Path c a) :
     pathLStar lstar (.nil : Quiver.Path a a) q = some ⟨c, q⟩ := by
   let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance; dsimp [pathLStar]; simp
+
 theorem pathLStar_toPath [IsWeakLC lstar] {a b c : V} (x : b ⟶ a) (y : c ⟶ a) :
     pathLStar lstar x.toPath y.toPath = (lstar y x).map fun r ↦ ⟨r.1, r.2.toPath⟩ := by
   let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance
   dsimp [pathLStar]; rw [pathOp_toPath, pathOp_toPath, pathStar_toPath, bulletOp_apply]
   simp only [Quiver.Hom.unop_op, lstarToBullet_apply, Option.map_map]
   cases lstar y x <;> simp [Function.comp_def, pathUnop_toPath]
+
 theorem pathLStar_length [IsWeakLC lstar] {a b c d : V} {p : Quiver.Path b a} {q : Quiver.Path c a}
     {r : Quiver.Path d b} (h : pathLStar lstar p q = some ⟨d, r⟩) : r.length = q.length := by
   let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance; dsimp [pathLStar] at h
   obtain ⟨⟨_, r'⟩, hr', heq⟩ := Option.map_eq_some_iff.mp h; obtain ⟨rfl, hr⟩ := Sigma.mk.inj heq
   rw [← eq_of_heq hr, pathUnop_length]; simpa using pathStar_length _ hr'
+
 /-- Dual path `Δ̃_n(y_0, …, y_{n-1}) = [Ω̃_n(y_0, …, y_{n-1}) | … | Ω̃_1(y_{n-1})]` built
 iteratively via `pathLStar`. -/
 def tildeDeltaPath [IsWeakLC lstar] :
@@ -838,15 +939,19 @@ def tildeDeltaPath [IsWeakLC lstar] :
   | c, 0, _ => some ⟨c, .nil⟩
   | _, _ + 1, ys => (tildeDeltaPath (Fin.tail ys)).bind fun r₀ ↦
       (pathLStar lstar r₀.2 (ys 0).2.toPath).map fun r₁ ↦ ⟨r₁.1, r₁.2.comp r₀.2⟩
+
 @[simp] theorem tildeDeltaPath_zero [IsWeakLC lstar] (c : V) (ys : Fin 0 → Quiver.Costar c) :
     tildeDeltaPath lstar ys = some ⟨c, .nil⟩ := by rfl
+
 theorem tildeDeltaPath_succ [IsWeakLC lstar] {c : V} {n : ℕ}
     (ys : Fin (n + 1) → Quiver.Costar c) : tildeDeltaPath lstar ys =
       (tildeDeltaPath lstar (Fin.tail ys)).bind fun r₀ ↦
         (pathLStar lstar r₀.2 (ys 0).2.toPath).map fun r₁ ↦ ⟨r₁.1, r₁.2.comp r₀.2⟩ := by rfl
+
 theorem tildeDeltaPath_one [IsWeakLC lstar] {c : V} (ys : Fin 1 → Quiver.Costar c) :
     tildeDeltaPath lstar ys = some ⟨(ys 0).1, (ys 0).2.toPath⟩ := by
   rw [tildeDeltaPath_succ]; simp [Quiver.Path.comp_nil]
+
 /-- Opposite-quiver duality identifying `tildeDeltaPath lstar ys` with `deltaPath` on `Vᵒᵖ`. -/
 theorem tildeDeltaPath_eq_pathUnop_deltaPath [IsWeakLC lstar] {c : V} {n : ℕ}
     (ys : Fin n → Quiver.Costar c) : tildeDeltaPath lstar ys =
@@ -865,6 +970,7 @@ theorem tildeDeltaPath_eq_pathUnop_deltaPath [IsWeakLC lstar] {c : V} {n : ℕ}
       rw [hlast]
       rcases pathStar (bulletOp (lstarToBullet lstar)) p' (ys 0).2.op.toPath with _ | ⟨_, _⟩ <;>
         simp [pathUnop_comp]
+
 theorem tildeDeltaPath_eq_some_iff_deltaPath [IsWeakLC lstar] {c u : V} {n : ℕ}
     (ys : Fin n → Quiver.Costar c) (p : Quiver.Path u c) : tildeDeltaPath lstar ys = some ⟨u, p⟩ ↔
       (let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance
@@ -877,10 +983,12 @@ theorem tildeDeltaPath_eq_some_iff_deltaPath [IsWeakLC lstar] {c u : V} {n : ℕ
     · obtain ⟨rfl, hp⟩ := Sigma.mk.inj h; rw [← eq_of_heq hp, pathOp_pathUnop]; exact hΔ
     · rw [hΔ, Option.some.injEq] at h; obtain ⟨h1, hp⟩ := Sigma.mk.inj h
       obtain rfl := Opposite.op_injective h1; cases eq_of_heq hp; simp [pathUnop_pathOp]
+
 theorem tildeDeltaPath_length [IsWeakLC lstar] {c : V} {n : ℕ} {ys : Fin n → Quiver.Costar c}
     {u : V} {p : Quiver.Path u c} (h : tildeDeltaPath lstar ys = some ⟨u, p⟩) : p.length = n := by
   let _ := (isWeakLC_iff_isWeakRC_op lstar).mp inferInstance
   simpa using deltaPath_length _ ((tildeDeltaPath_eq_some_iff_deltaPath lstar ys p).mp h)
+
 theorem tildeDeltaPath_succ_some_inv [IsWeakLC lstar] {c u : V} {n : ℕ}
     {ys : Fin (n + 1) → Quiver.Costar c} {p : Quiver.Path u c}
     (hp : tildeDeltaPath lstar ys = some ⟨u, p⟩) : ∃ (v₀ : V) (p₀ : Quiver.Path v₀ c) (e : u ⟶ v₀),
@@ -892,6 +1000,7 @@ theorem tildeDeltaPath_succ_some_inv [IsWeakLC lstar] {c u : V} {n : ℕ}
   have hlen : r.length = 1 := by simpa using pathLStar_length lstar hps
   cases r with | nil => simp at hlen | cons r' e => cases r' with
     | nil => exact ⟨v₀, p₀, e, hΔ₀, hps, (eq_of_heq hp_eq).symm⟩ | cons => simp at hlen
+
 theorem tildeDeltaPath_isSome_of_injective [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) {c : V} {n : ℕ}
@@ -902,6 +1011,7 @@ theorem tildeDeltaPath_isSome_of_injective [IsWeakLC lstar]
   rw [tildeDeltaPath_eq_pathUnop_deltaPath, Option.isSome_map]
   exact deltaPath_isSome_of_injective (bulletOp (lstarToBullet lstar))
     ((isSomeOnDistinct_bulletOp_iff (lstarToBullet lstar)).mpr hdef) (costarRevOp_injective hys)
+
 theorem tildeOmega_isSome_of_injective [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) {c : V} {n : ℕ}
@@ -913,6 +1023,7 @@ theorem tildeOmega_isSome_of_injective [IsWeakLC lstar]
       Quiver.Total.mk (op t.right) (op t.left) t.hom.op), tildeOmega_eq_op_omega]
   exact omega_isSome_of_injective (bulletOp (lstarToBullet lstar))
     ((isSomeOnDistinct_bulletOp_iff (lstarToBullet lstar)).mpr hdef) (costarRevOp_injective hys)
+
 theorem tildeDeltaPath_eq_some_of_tildeOmega [IsWeakLC lstar] {c : V} {n : ℕ}
     {ys : Fin (n + 1) → Quiver.Costar c} {v : V} {p : Quiver.Path v c}
     (hΔ : tildeDeltaPath lstar (Fin.tail ys) = some ⟨v, p⟩) {t : Quiver.Total V}
@@ -933,6 +1044,7 @@ theorem tildeDeltaPath_eq_some_of_tildeOmega [IsWeakLC lstar] {c : V} {n : ℕ}
     dsimp [pathLStar]; rw [pathOp_toPath, hps']; rfl
   exact ⟨e, rfl, hps, (tildeDeltaPath_eq_some_iff_deltaPath lstar ys _).mpr
     (by rw [pathOp_comp, pathOp_toPath]; exact hΔres)⟩
+
 /-- Permutation invariance for `tildeOmega`: permuting all entries after index `0` preserves
 `tildeOmega`. -/
 theorem tildeOmega_perm [IsWeakLC lstar] :
@@ -955,14 +1067,17 @@ theorem tildeOmega_perm [IsWeakLC lstar] :
     obtain ⟨h1, h2, h3⟩ := Quiver.Total.ext_iff.mp (Option.some.inj heq); dsimp at h1 h2 h3
     obtain rfl := Opposite.op_injective h2; obtain rfl := Opposite.op_injective h1
     exact congrArg some (Quiver.Total.ext rfl rfl (heq_of_eq (Quiver.Hom.op_inj (eq_of_heq h3))))
+
 private def pathsToOp (V : Type u) [Quiver.{v} V] : Paths Vᵒᵖ ⥤ (Paths V)ᵒᵖ where
   obj a := op ((Paths.of V).obj (show Vᵒᵖ from a).unop)
   map p := Quiver.Hom.op (show (Paths.of V).obj _ ⟶ _ from pathUnop (show Quiver.Path _ _ from p))
   map_id _ := rfl; map_comp _ q := congrArg Quiver.Hom.op (pathUnop_comp _ q)
+
 private def pathsOfOp (V : Type u) [Quiver.{v} V] : Paths V ⥤ (Paths Vᵒᵖ)ᵒᵖ where
   obj a := op ((Paths.of Vᵒᵖ).obj (op (show V from a)))
   map p := Quiver.Hom.op (show (Paths.of Vᵒᵖ).obj _ ⟶ _ from pathOp (show Quiver.Path _ _ from p))
   map_id _ := rfl; map_comp _ q := congrArg Quiver.Hom.op (pathOp_comp _ q)
+
 private lemma qMap_homRelOp_pathOp_eq_iff (R : HomRel (Paths V)) {a b : V}
     (p q : Quiver.Path a b) :
     qMap (homRelOp R) (pathOp p) = qMap (homRelOp R) (pathOp q) ↔ qMap R p = qMap R q := by
@@ -993,6 +1108,7 @@ private lemma qMap_homRelOp_pathOp_eq_iff (R : HomRel (Paths V)) {a b : V}
       (pathsOfOp V ⋙ (Quotient.functor (homRelOp R)).op) hG) (q : (Paths.of V).obj a ⟶ _)
     erw [eqToHom_refl, Category.id_comp, Category.comp_id] at h₁ h₂
     exact Quiver.Hom.op_inj (h₁.symm.trans ((congrArg G.map h).trans h₂))
+
 /-- Quotient invariance of `tildeDeltaPath` (`Δ̃_n`) under arbitrary permutations of its input. -/
 theorem tildeDeltaPath_quotient_perm [IsWeakLC lstar] {R : HomRel (Paths V)}
     (hR : ∀ ⦃a b c w : V⦄ (x : a ⟶ c) (y : b ⟶ c) (xy : w ⟶ b) (yx : w ⟶ a),
@@ -1033,12 +1149,14 @@ theorem tildeDeltaPath_quotient_perm [IsWeakLC lstar] {R : HomRel (Paths V)}
         congrArg (costarEquivStarOp c) (congrArg ys (Fin.rev_rev (π i.rev)).symm), hq']; simp
   · change qMap R p = qMap R (pathUnop q'); rw [← qMap_homRelOp_pathOp_eq_iff, pathOp_pathUnop]
     exact hm
+
 /-- Canonical source vertex `Δ̃_I.source` in `V` of `finsetTildeDelta`. -/
 noncomputable def finsetTildeDeltaSource [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) {c : V}
     (I : Finset (Quiver.Costar c)) : V :=
   (Option.get _ (tildeDeltaPath_isSome_of_injective lstar hdef (equivFin_inj I))).1
+
 /-- Canonical morphism `Δ̃_I` in `Quotient R` associated to `I : Finset (Quiver.Costar c)`. -/
 noncomputable def finsetTildeDelta [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
@@ -1047,6 +1165,7 @@ noncomputable def finsetTildeDelta [IsWeakLC lstar]
     Quiver.Costar ((Quotient.functor R).obj ((Paths.of V).obj c)) :=
   let r := Option.get _ (tildeDeltaPath_isSome_of_injective lstar hdef (equivFin_inj I))
   Quiver.Costar.mk ((Quotient.functor R).map (r.2 : (Paths.of V).obj r.1 ⟶ (Paths.of V).obj c))
+
 theorem finsetTildeDelta_eq_of_injective [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) {R : HomRel (Paths V)}
@@ -1067,6 +1186,7 @@ theorem finsetTildeDelta_eq_of_injective [IsWeakLC lstar]
   change tildeDeltaPath lstar (fun i ↦ ((Finset.equivFin I).symm (π i)).1) = _ at hp'
   rw [hπ] at hp'; obtain ⟨rfl, hp_eq⟩ := Sigma.mk.inj (Option.some.inj (hp'.symm.trans hp))
   cases eq_of_heq hp_eq; exact ⟨rfl, congrArg Quiver.Costar.mk hmap⟩
+
 theorem quotientLength_finsetTildeDelta [IsWeakLC lstar]
     [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) {R : HomRel (Paths V)}
@@ -1075,6 +1195,7 @@ theorem quotientLength_finsetTildeDelta [IsWeakLC lstar]
   let hr₀ := tildeDeltaPath_isSome_of_injective lstar hdef (equivFin_inj I)
   (quotientLength_mk hR (Option.get _ hr₀).2).trans
     (tildeDeltaPath_length lstar (Option.some_get hr₀).symm)
+
 theorem finsetTildeDelta_empty [IsWeakLC lstar] [IsLeftInjectiveWeakCoRC (lstarToBullet lstar)]
     (hdef : IsSomeOnDistinctCo (lstarToBullet lstar)) (R : HomRel (Paths V)) (c : V) :
     finsetTildeDelta lstar hdef R (∅ : Finset (Quiver.Costar c)) =
@@ -1086,6 +1207,7 @@ theorem finsetTildeDelta_empty [IsWeakLC lstar] [IsLeftInjectiveWeakCoRC (lstarT
   rw [tildeDeltaPath_zero] at h; cases h
   change Quiver.Costar.mk ((Quotient.functor R).map (𝟙 ((Paths.of V).obj c))) = _
   rw [(Quotient.functor R).map_id]
+
 private lemma varthetaStarLeft_tildeDeltaPath_eq_pathLStar {θ : LeftComplFn V}
     (hθm : IsShortLeftComplMap θ) (hθ : ∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a),
       Quiver.Costar.mk x ≠ Quiver.Costar.mk y → θ x y = (lstar y x).map fun r ↦ ⟨r.1, r.2.toPath⟩)
@@ -1108,6 +1230,7 @@ private lemma varthetaStarLeft_tildeDeltaPath_eq_pathLStar {θ : LeftComplFn V}
     (costarRevOp_injective hys) ((tildeDeltaPath_eq_some_iff_deltaPath lstar ys p).mp hp)
     ⟨op z.1, z.2.op⟩ fun ⟨i, hi⟩ ↦ hz ⟨i.rev, (costarEquivStarOp c).injective hi⟩
   rw [varthetaStarLeft_def]; dsimp only [pathLStar]; rw [pathOp_toPath, hv]
+
 private lemma isFinsetLeftLcm_tildeDeltaPath_aux {R : HomRel (Paths V)} {θ : LeftComplFn V}
     (hR : IsShortLeftComplemented R θ) (hcube : HasSharpLeftArrowCube θ)
     (hθ : ∀ ⦃a b c : V⦄ (x : b ⟶ a) (y : c ⟶ a), Quiver.Costar.mk x ≠ Quiver.Costar.mk y →
@@ -1145,6 +1268,7 @@ private lemma isFinsetLeftLcm_tildeDeltaPath_aux {R : HomRel (Paths V)} {θ : Le
         fun h ↦ h.elim (fun ⟨j, hj⟩ ↦ ⟨j.succ, hj⟩) (fun h ↦ ⟨0, h.symm⟩)⟩
     rw [hunion]; exact isFinsetLeftLcm_union (ih (Fin.tail ys) htail hΔ₀)
       (isFinsetLeftLcm_singleton _) hlcm
+
 /-- In a short left-complemented presentation satisfying the dual sharp arrow-cube condition and
 matching `lstar` on distinct co-terminal arrows, `finsetTildeDelta lstar hdef R I` is the left-lcm
 in `Quotient R` of the image of `I`. -/

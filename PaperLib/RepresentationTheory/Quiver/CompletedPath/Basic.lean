@@ -89,6 +89,7 @@ def mk (f : TauCeti.Quiver.TotalPath Q → k) : CompletedPathAlgebra k Q := f
 
 @[simp] theorem coeff_mk (f : TauCeti.Quiver.TotalPath Q → k) (x : TauCeti.Quiver.TotalPath Q) :
     coeff x (mk f) = f x := rfl
+
 @[simp] theorem mk_coeff (f : CompletedPathAlgebra k Q) :
     mk (fun x ↦ coeff x f) = f := rfl
 
@@ -116,6 +117,7 @@ instance : AddCommMonoid (CompletedPathAlgebra k Q) where
 
 @[simp] theorem coeff_add (x : TauCeti.Quiver.TotalPath Q) (f g : CompletedPathAlgebra k Q) :
     coeff x (f + g) = coeff x f + coeff x g := rfl
+
 @[simp] theorem coeff_sum {ι : Type*} (s : Finset ι) (x : TauCeti.Quiver.TotalPath Q)
     (f : ι → CompletedPathAlgebra k Q) :
     coeff x (∑ i ∈ s, f i) = ∑ i ∈ s, coeff x (f i) := Finset.sum_apply x s f
@@ -144,6 +146,7 @@ instance : AddCommGroup (CompletedPathAlgebra k Q) where
 
 @[simp] theorem coeff_neg (x : TauCeti.Quiver.TotalPath Q) (f : CompletedPathAlgebra k Q) :
     coeff x (-f) = -coeff x f := rfl
+
 @[simp] theorem coeff_sub (x : TauCeti.Quiver.TotalPath Q) (f g : CompletedPathAlgebra k Q) :
     coeff x (f - g) = coeff x f - coeff x g := rfl
 
@@ -165,11 +168,14 @@ noncomputable def single [Zero k] (x : TauCeti.Quiver.TotalPath Q) (c : k) :
 
 @[simp] theorem coeff_single_same [Zero k] (x : TauCeti.Quiver.TotalPath Q) (c : k) :
     coeff x (single x c) = c := by classical simp
+
 @[simp] theorem coeff_single_of_ne [Zero k] {x y : TauCeti.Quiver.TotalPath Q} (h : y ≠ x) (c : k) :
     coeff y (single x c) = 0 := by classical simp [h]
+
 @[simp] theorem coeff_single_of_ne' [Zero k] {x y : TauCeti.Quiver.TotalPath Q} (h : x ≠ y)
     (c : k) :
     coeff y (single x c) = 0 := coeff_single_of_ne h.symm c
+
 @[simp] theorem single_zero [Zero k] (x : TauCeti.Quiver.TotalPath Q) :
     (single x (0 : k) : CompletedPathAlgebra k Q) = 0 := by classical ext y; simp
 
@@ -264,25 +270,32 @@ variable [Semiring k]
 private noncomputable def deconcatRightOr (x : TauCeti.Quiver.TotalPath Q) (i j : ℕ) :
     TauCeti.Quiver.TotalPath Q :=
   if hij : i + j = x.2.2.length then x.deconcatRight i j hij else x
+
 private noncomputable def deconcatLeftOr (x : TauCeti.Quiver.TotalPath Q) (i j : ℕ) :
     TauCeti.Quiver.TotalPath Q :=
   if hij : i + j = x.2.2.length then x.deconcatLeft i j hij else x
+
 private theorem deconcatRightOr_eq {x : TauCeti.Quiver.TotalPath Q} {i j : ℕ}
     (hij : i + j = x.2.2.length) : deconcatRightOr x i j = x.deconcatRight i j hij := by
   simp only [deconcatRightOr, hij, ↓reduceDIte]
+
 private theorem deconcatLeftOr_eq {x : TauCeti.Quiver.TotalPath Q} {i j : ℕ}
     (hij : i + j = x.2.2.length) : deconcatLeftOr x i j = x.deconcatLeft i j hij := by
   simp only [deconcatLeftOr, hij, ↓reduceDIte]
+
 private theorem deconcatRightOr_zero (x : TauCeti.Quiver.TotalPath Q) :
     deconcatRightOr x (x.2.2.length - 0) 0 = ⟨x.2.1, x.2.1, _root_.Quiver.Path.nil⟩ := by
   rw [deconcatRightOr_eq (by omega), TauCeti.Quiver.TotalPath.deconcatRight_zero_right]
+
 private theorem deconcatLeftOr_zero (x : TauCeti.Quiver.TotalPath Q) :
     deconcatLeftOr x (x.2.2.length - 0) 0 = x := by
   rw [deconcatLeftOr_eq (by omega), TauCeti.Quiver.TotalPath.deconcatLeft_zero_right]
+
 private theorem deconcatRightOr_self (x : TauCeti.Quiver.TotalPath Q) :
     deconcatRightOr x (x.2.2.length - x.2.2.length) x.2.2.length = x := by
   rw [deconcatRightOr_eq (by omega)]
   simpa only [Nat.sub_self] using TauCeti.Quiver.TotalPath.deconcatRight_zero_left x _ (zero_add _)
+
 private theorem deconcatLeftOr_self (x : TauCeti.Quiver.TotalPath Q) :
     deconcatLeftOr x (x.2.2.length - x.2.2.length) x.2.2.length =
       ⟨x.1, x.1, _root_.Quiver.Path.nil⟩ := by
@@ -341,10 +354,13 @@ private theorem coeff_mul_eq_sum_range (x : TauCeti.Quiver.TotalPath Q)
 
 private theorem zero_mul_aux (f : CompletedPathAlgebra k Q) : 0 * f = 0 := by
   ext x; simp [coeff_mul]
+
 private theorem mul_zero_aux (f : CompletedPathAlgebra k Q) : f * 0 = 0 := by
   ext x; simp [coeff_mul]
+
 private theorem mul_add_aux (f g h : CompletedPathAlgebra k Q) :
     f * (g + h) = f * g + f * h := by ext x; simp [coeff_mul, mul_add, Finset.sum_add_distrib]
+
 private theorem add_mul_aux (f g h : CompletedPathAlgebra k Q) :
     (f + g) * h = f * h + g * h := by ext x; simp [coeff_mul, add_mul, Finset.sum_add_distrib]
 

@@ -355,6 +355,7 @@ noncomputable def ospSymmetricPotential (M n : ℕ) (c : Fin (n + 1) → R) :
     SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   ∑ k : Fin (n + 1),
     c k • (ospSigma R M ^ (2 * (n - k.1) + 1) * grassmannPairSum (R := R) (ι₀ := Unit) M ^ k.1)
+
 /-- Definitional unfolding of `ospSymmetricPotential`. -/
 theorem ospSymmetricPotential_def (M n : ℕ) (c : Fin (n + 1) → R) :
     ospSymmetricPotential R M n c =
@@ -376,6 +377,7 @@ noncomputable def ospPowerPotential [Algebra ℚ R] (M : ℕ) :
     SemiFreeAlgebra R Unit (Fin M ⊕ Fin M) :=
   ospSymmetricPotential R M M fun k ↦
     (Ring.choose (((2 * M + 1 : ℕ) : ℚ) / 2) k.1 * (2 : ℚ) ^ k.1) • (1 : R)
+
 /-- Definitional unfolding of `ospPowerPotential`. -/
 theorem ospPowerPotential_def [Algebra ℚ R] (M : ℕ) :
     ospPowerPotential R M = ospSymmetricPotential R M M fun k ↦

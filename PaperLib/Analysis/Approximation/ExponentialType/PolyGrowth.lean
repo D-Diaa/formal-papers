@@ -192,24 +192,29 @@ theorem IsPolyGrowthOn.mono_deg {I : Set ℝ} {s₁ s₂ : ℕ} {f : ℝ → ℝ
     _ ≤ M * (2 * (1 + |t| ^ s₂)) :=
       mul_le_mul_of_nonneg_left (one_add_abs_pow_le_two_mul hs t) hM0
     _ = (2 * M) * (1 + |t| ^ s₂) := by ring
+
 /-- Antitonicity of `Real.IsPolyGrowthOn` with respect to set inclusion. -/
 theorem IsPolyGrowthOn.mono_set {I J : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf : IsPolyGrowthOn J s f) (hIJ : I ⊆ J) : IsPolyGrowthOn I s f := by
   obtain ⟨M, hM0, hM⟩ := isPolyGrowthOn_iff_exists_bound.mp hf
   exact isPolyGrowthOn_iff_exists_bound.mpr ⟨M, hM0, fun t ht ↦ hM t (hIJ ht)⟩
+
 /-- Every constant function has polynomial growth of arbitrary degree `s` on `I`. -/
 theorem isPolyGrowthOn_const (I : Set ℝ) (s : ℕ) (c : ℝ) :
     IsPolyGrowthOn I s (fun _ ↦ c) :=
   isPolyGrowthOn_iff_exists_bound.mpr ⟨|c|, abs_nonneg c, fun t _ ↦ by
     have h0 : 0 ≤ |c| * |t| ^ s := mul_nonneg (abs_nonneg c) (pow_nonneg (abs_nonneg t) s)
     linarith⟩
+
 /-- The identity map `id : ℝ → ℝ` has polynomial growth of order `1` on `I`. -/
 theorem isPolyGrowthOn_id (I : Set ℝ) : IsPolyGrowthOn I 1 id :=
   isPolyGrowthOn_iff_exists_bound.mpr ⟨1, zero_le_one, fun t _ ↦ by simp⟩
+
 /-- The `r`-th power map `t ↦ t ^ r` has polynomial growth of order `r` on `I`. -/
 theorem isPolyGrowthOn_pow (I : Set ℝ) (r : ℕ) :
     IsPolyGrowthOn I r (fun t ↦ t ^ r) :=
   isPolyGrowthOn_iff_exists_bound.mpr ⟨1, zero_le_one, fun t _ ↦ by simp [abs_pow]⟩
+
 /-- Closure of `Real.IsPolyGrowthOn I s` under addition. -/
 theorem IsPolyGrowthOn.add {I : Set ℝ} {s : ℕ} {f g : ℝ → ℝ}
     (hf : IsPolyGrowthOn I s f) (hg : IsPolyGrowthOn I s g) :
@@ -221,15 +226,18 @@ theorem IsPolyGrowthOn.add {I : Set ℝ} {s : ℕ} {f g : ℝ → ℝ}
     |f t + g t| ≤ |f t| + |g t| := abs_add_le _ _
     _ ≤ Mf * (1 + |t| ^ s) + Mg * (1 + |t| ^ s) := add_le_add (hMf t ht) (hMg t ht)
     _ = (Mf + Mg) * (1 + |t| ^ s) := by ring
+
 /-- Closure of `Real.IsPolyGrowthOn I s` under negation. -/
 theorem IsPolyGrowthOn.neg {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf : IsPolyGrowthOn I s f) : IsPolyGrowthOn I s (-f) := by
   obtain ⟨M, hM0, hM⟩ := isPolyGrowthOn_iff_exists_bound.mp hf
   exact isPolyGrowthOn_iff_exists_bound.mpr ⟨M, hM0, fun t ht ↦ by simpa using hM t ht⟩
+
 /-- Closure of `Real.IsPolyGrowthOn I s` under subtraction. -/
 theorem IsPolyGrowthOn.sub {I : Set ℝ} {s : ℕ} {f g : ℝ → ℝ}
     (hf : IsPolyGrowthOn I s f) (hg : IsPolyGrowthOn I s g) :
     IsPolyGrowthOn I s (f - g) := by rw [sub_eq_add_neg]; exact hf.add hg.neg
+
 /-- Closure of `Real.IsPolyGrowthOn I s` under scalar multiplication. -/
 theorem IsPolyGrowthOn.const_mul {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf : IsPolyGrowthOn I s f) (c : ℝ) :
@@ -238,6 +246,7 @@ theorem IsPolyGrowthOn.const_mul {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
   refine isPolyGrowthOn_iff_exists_bound.mpr ⟨|c| * M, mul_nonneg (abs_nonneg c) hM0, fun t ht ↦ ?_⟩
   rw [abs_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hM t ht) (abs_nonneg c)
+
 /-- Product rule for `Real.IsPolyGrowthOn`: multiplying growth orders `s₁` and `s₂` yields growth
 order `s₁ + s₂`. -/
 theorem IsPolyGrowthOn.mul {I : Set ℝ} {s₁ s₂ : ℕ} {f g : ℝ → ℝ}
@@ -255,11 +264,13 @@ theorem IsPolyGrowthOn.mul {I : Set ℝ} {s₁ s₂ : ℕ} {f g : ℝ → ℝ}
     _ ≤ M₁ * M₂ * (3 * (1 + |t| ^ (s₁ + s₂))) :=
       mul_le_mul_of_nonneg_left (mul_one_add_abs_pow_le_three_mul s₁ s₂ t) (mul_nonneg hM₁0 hM₂0)
     _ = (3 * M₁ * M₂) * (1 + |t| ^ (s₁ + s₂)) := by ring
+
 /-- Closure of `Real.IsPolyGrowthOn I s` under pointwise absolute value. -/
 theorem IsPolyGrowthOn.abs {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf : IsPolyGrowthOn I s f) : IsPolyGrowthOn I s (fun t ↦ |f t|) := by
   obtain ⟨M, hM0, hM⟩ := isPolyGrowthOn_iff_exists_bound.mp hf
   exact isPolyGrowthOn_iff_exists_bound.mpr ⟨M, hM0, fun t ht ↦ by simpa using hM t ht⟩
+
 private lemma isPolyGrowthOn_finset_sum {ι : Type*} (I : Set ℝ) (s : ℕ) (S : Finset ι)
     (g : ι → ℝ → ℝ) (hg : ∀ i ∈ S, IsPolyGrowthOn I s (g i)) :
     IsPolyGrowthOn I s (fun t ↦ ∑ i ∈ S, g i t) := by
@@ -270,6 +281,7 @@ private lemma isPolyGrowthOn_finset_sum {ι : Type*} (I : Set ℝ) (s : ℕ) (S 
     have hadd := (hg a (Finset.mem_insert_self a S)).add
       (ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))
     simpa [Finset.sum_insert ha, Pi.add_def] using hadd
+
 /-- Every polynomial `p : ℝ[X]` has polynomial growth of order `p.natDegree` on `I`. -/
 theorem isPolyGrowthOn_eval_polynomial (I : Set ℝ) (p : ℝ[X]) :
     IsPolyGrowthOn I p.natDegree (fun t ↦ p.eval t) := by
@@ -316,14 +328,17 @@ noncomputable def polyGrowthSubalgebra (I : Set ℝ) : Subalgebra ℝ C(I, ℝ) 
   zero_mem' := ⟨0, 0, le_rfl, fun _ ↦ by simp⟩
   algebraMap_mem' c := ⟨0, |c|, abs_nonneg c, fun t ↦ by
     change |c| ≤ |c| * (1 + |(t : ℝ)| ^ 0); rw [pow_zero]; linarith [abs_nonneg c]⟩
+
 /-- Definitional carrier equation for `ContinuousMap.polyGrowthSubalgebra`. -/
 lemma polyGrowthSubalgebra_def (I : Set ℝ) :
     (polyGrowthSubalgebra I : Set C(I, ℝ)) =
       {f : C(I, ℝ) | ∃ (s : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ t : I, |f t| ≤ M * (1 + |(t : ℝ)| ^ s)} := rfl
+
 @[simp, grind =]
 theorem mem_polyGrowthSubalgebra_iff {I : Set ℝ} {f : C(I, ℝ)} :
     f ∈ polyGrowthSubalgebra I ↔
       ∃ (s : ℕ) (M : ℝ), 0 ≤ M ∧ ∀ t : I, |f t| ≤ M * (1 + |(t : ℝ)| ^ s) := Iff.rfl
+
 /-- Bundle a function `f : ℝ → ℝ` continuous on `I` and satisfying `Real.IsPolyGrowthOn I s f`
 into `ContinuousMap.polyGrowthSubalgebra I`. -/
 noncomputable def ofPolyGrowthOn {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
@@ -332,14 +347,17 @@ noncomputable def ofPolyGrowthOn {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
   ⟨⟨I.domRestrict f, hf_cont.domRestrict⟩, by
     obtain ⟨M, hM0, hM⟩ := Real.isPolyGrowthOn_iff_exists_bound.mp hf_growth
     exact ⟨s, M, hM0, fun t ↦ hM t.1 t.2⟩⟩
+
 /-- Definitional underlying continuous map of `ContinuousMap.ofPolyGrowthOn`. -/
 lemma ofPolyGrowthOn_def {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf_cont : ContinuousOn f I) (hf_growth : Real.IsPolyGrowthOn I s f) :
     (ofPolyGrowthOn hf_cont hf_growth : C(I, ℝ)) = ⟨I.domRestrict f, hf_cont.domRestrict⟩ := rfl
+
 @[simp, grind =]
 theorem coe_ofPolyGrowthOn_apply {I : Set ℝ} {s : ℕ} {f : ℝ → ℝ}
     (hf_cont : ContinuousOn f I) (hf_growth : Real.IsPolyGrowthOn I s f) (t : I) :
     (ofPolyGrowthOn hf_cont hf_growth : C(I, ℝ)) t = f t := rfl
+
 /-- On a compact subset `I : Set ℝ`, every continuous function is bounded, so
 `ContinuousMap.polyGrowthSubalgebra I` coincides with the whole algebra `⊤`. -/
 theorem polyGrowthSubalgebra_eq_top_of_isCompact {I : Set ℝ} (hI : IsCompact I) :
@@ -352,44 +370,55 @@ theorem polyGrowthSubalgebra_eq_top_of_isCompact {I : Set ℝ} (hI : IsCompact I
     have h := Metric.mem_closedBall.mp (hM ⟨t, rfl⟩)
     rw [dist_zero_right, Real.norm_eq_abs] at h; exact h.trans (le_max_right 0 M)
   linarith [le_max_left 0 M]
+
 /-- The `r`-th monomial `t ↦ (t : ℝ) ^ r` in `ContinuousMap.polyGrowthSubalgebra I`. -/
 noncomputable def polyGrowthMonomial (I : Set ℝ) (r : ℕ) : polyGrowthSubalgebra I :=
   ofPolyGrowthOn (continuous_pow r).continuousOn (Real.isPolyGrowthOn_pow I r)
+
 /-- Definitional equation for `ContinuousMap.polyGrowthMonomial`. -/
 lemma polyGrowthMonomial_def (I : Set ℝ) (r : ℕ) :
     polyGrowthMonomial I r =
       ofPolyGrowthOn (continuous_pow r).continuousOn (Real.isPolyGrowthOn_pow I r) := rfl
+
 @[simp, grind =]
 theorem coe_polyGrowthMonomial_apply {I : Set ℝ} (r : ℕ) (t : I) :
     (polyGrowthMonomial I r : C(I, ℝ)) t = (t : ℝ) ^ r := rfl
+
 @[simp, grind =]
 theorem polyGrowthMonomial_zero {I : Set ℝ} : polyGrowthMonomial I 0 = 1 := by
   apply Subtype.ext; ext t; simp
+
 /-- Powers of the linear monomial `polyGrowthMonomial I 1` reproduce `polyGrowthMonomial I r`. -/
 theorem polyGrowthMonomial_one_pow {I : Set ℝ} (r : ℕ) :
     polyGrowthMonomial I 1 ^ r = polyGrowthMonomial I r := by
   apply Subtype.ext; ext t; simp
+
 /-- Multiplication law for `ContinuousMap.polyGrowthMonomial`. -/
 theorem polyGrowthMonomial_mul {I : Set ℝ} (p q : ℕ) :
     polyGrowthMonomial I p * polyGrowthMonomial I q = polyGrowthMonomial I (p + q) := by
   apply Subtype.ext; ext t; simp [pow_add]
+
 /-- The centered linear shift `ψ_x(t) = t - x` in `ContinuousMap.polyGrowthSubalgebra I`. -/
 noncomputable def polyGrowthCenterShift (I : Set ℝ) (x : ℝ) : polyGrowthSubalgebra I :=
   ofPolyGrowthOn (continuous_id.sub continuous_const).continuousOn
     ((Real.isPolyGrowthOn_id I).sub (Real.isPolyGrowthOn_const I 1 x))
+
 /-- Definitional equation for `ContinuousMap.polyGrowthCenterShift`. -/
 lemma polyGrowthCenterShift_def (I : Set ℝ) (x : ℝ) :
     polyGrowthCenterShift I x =
       ofPolyGrowthOn (continuous_id.sub continuous_const).continuousOn
         ((Real.isPolyGrowthOn_id I).sub (Real.isPolyGrowthOn_const I 1 x)) := rfl
+
 @[simp, grind =]
 theorem coe_polyGrowthCenterShift_apply {I : Set ℝ} (x : ℝ) (t : I) :
     (polyGrowthCenterShift I x : C(I, ℝ)) t = (t : ℝ) - x := rfl
+
 /-- Decomposition `ψ_x = e_1 - x • 1` in `ContinuousMap.polyGrowthSubalgebra I`. -/
 theorem polyGrowthCenterShift_eq_sub {I : Set ℝ} (x : ℝ) :
     polyGrowthCenterShift I x =
       polyGrowthMonomial I 1 - algebraMap ℝ (polyGrowthSubalgebra I) x := by
   apply Subtype.ext; ext t; simp
+
 private lemma coe_finset_sum_apply {I : Set ℝ} {ι : Type*} (s : Finset ι)
     (g : ι → polyGrowthSubalgebra I) (t : I) :
     ((∑ i ∈ s, g i : polyGrowthSubalgebra I) : C(I, ℝ)) t = ∑ i ∈ s, (g i : C(I, ℝ)) t := by
@@ -398,6 +427,7 @@ private lemma coe_finset_sum_apply {I : Set ℝ} {ι : Type*} (s : Finset ι)
   | empty => rfl
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, Subalgebra.coe_add, add_apply, ih]
+
 /-- Binomial expansion of `polyGrowthCenterShift I x ^ s` in the monomial basis of
 `ContinuousMap.polyGrowthSubalgebra I`. -/
 theorem polyGrowthCenterShift_pow_eq_sum (I : Set ℝ) (x : ℝ) (s : ℕ) :
@@ -410,6 +440,7 @@ theorem polyGrowthCenterShift_pow_eq_sum (I : Set ℝ) (x : ℝ) (s : ℕ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [SetLike.val_smul, smul_apply, coe_polyGrowthMonomial_apply, smul_eq_mul]
   ring
+
 /-- Binomial expansion of `polyGrowthCenterShift I x ^ m * f` in
 `ContinuousMap.polyGrowthSubalgebra I`. -/
 theorem polyGrowthCenterShift_pow_mul_eq_sum (I : Set ℝ) (x : ℝ) (m : ℕ)
@@ -419,6 +450,7 @@ theorem polyGrowthCenterShift_pow_mul_eq_sum (I : Set ℝ) (x : ℝ) (m : ℕ)
         ((m.choose k : ℝ) * (-x) ^ (m - k)) • (polyGrowthMonomial I k * f) := by
   rw [polyGrowthCenterShift_pow_eq_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k _ ↦ smul_mul_assoc _ _ _
+
 /-- Linear shift product identity `ψ_x * f = e_1 * f - x • f` in
 `ContinuousMap.polyGrowthSubalgebra I`. -/
 theorem polyGrowthCenterShift_mul_eq_sub (I : Set ℝ) (x : ℝ) (f : polyGrowthSubalgebra I) :
@@ -449,25 +481,31 @@ theorem evalOn_of_mem (f : ContinuousMap.polyGrowthSubalgebra (closure I)) {x : 
 /-- Outside `I`, `PositiveLinearMap.evalOn` vanishes identically. -/
 theorem evalOn_of_notMem (f : ContinuousMap.polyGrowthSubalgebra (closure I)) {x : ℝ}
     (hx : x ∉ I) : L.evalOn f x = 0 := by simp [evalOn_def, hx]
+
 @[simp, grind =]
 theorem evalOn_zero (x : ℝ) : L.evalOn 0 x = 0 := by
   by_cases hx : x ∈ I <;> simp [evalOn_def, hx]
+
 /-- Additivity of `PositiveLinearMap.evalOn`. -/
 theorem evalOn_add (f g : ContinuousMap.polyGrowthSubalgebra (closure I)) (x : ℝ) :
     L.evalOn (f + g) x = L.evalOn f x + L.evalOn g x := by
   by_cases hx : x ∈ I <;> simp [evalOn_def, hx]
+
 /-- Subtraction law for `PositiveLinearMap.evalOn`. -/
 theorem evalOn_sub (f g : ContinuousMap.polyGrowthSubalgebra (closure I)) (x : ℝ) :
     L.evalOn (f - g) x = L.evalOn f x - L.evalOn g x := by
   by_cases hx : x ∈ I <;> simp [evalOn_def, hx, map_sub]
+
 /-- Negation law for `PositiveLinearMap.evalOn`. -/
 theorem evalOn_neg (f : ContinuousMap.polyGrowthSubalgebra (closure I)) (x : ℝ) :
     L.evalOn (-f) x = -L.evalOn f x := by
   by_cases hx : x ∈ I <;> simp [evalOn_def, hx, map_neg]
+
 /-- Scalar multiplication law for `PositiveLinearMap.evalOn`. -/
 theorem evalOn_smul (c : ℝ) (f : ContinuousMap.polyGrowthSubalgebra (closure I)) (x : ℝ) :
     L.evalOn (c • f) x = c * L.evalOn f x := by
   by_cases hx : x ∈ I <;> simp [evalOn_def, hx]
+
 /-- Finite sum linearity of `PositiveLinearMap.evalOn`. -/
 theorem evalOn_finset_sum {ι : Type*} (s : Finset ι)
     (f : ι → ContinuousMap.polyGrowthSubalgebra (closure I)) (x : ℝ) :
@@ -476,10 +514,12 @@ theorem evalOn_finset_sum {ι : Type*} (s : Finset ι)
   induction s using Finset.induction with
   | empty => simp
   | @insert a s ha ih => simp [Finset.sum_insert ha, L.evalOn_add, ih]
+
 /-- Constant-preservation for `PositiveLinearMap.evalOn` on `I` when `L 1 = 1`. -/
 theorem evalOn_algebraMap_of_map_one {c x : ℝ} (h1 : L 1 = 1) (hx : x ∈ I) :
     L.evalOn (algebraMap ℝ (ContinuousMap.polyGrowthSubalgebra (closure I)) c) x = c := by
   rw [Algebra.algebraMap_eq_smul_one, L.evalOn_smul, L.evalOn_of_mem 1 hx, h1]; simp
+
 /-- Positivity of `PositiveLinearMap.evalOn` for functions nonnegative on `closure I`. -/
 theorem evalOn_nonneg {f : ContinuousMap.polyGrowthSubalgebra (closure I)}
     (hf : ∀ t : closure I, 0 ≤ (f : C(closure I, ℝ)) t) (x : ℝ) : 0 ≤ L.evalOn f x := by
@@ -487,12 +527,14 @@ theorem evalOn_nonneg {f : ContinuousMap.polyGrowthSubalgebra (closure I)}
   · rw [L.evalOn_of_mem f hx]
     exact L.map_nonneg (ContinuousMap.le_def.mpr hf) ⟨x, hx⟩
   · rw [L.evalOn_of_notMem f hx]
+
 /-- Monotonicity of `PositiveLinearMap.evalOn` with respect to pointwise order on `closure I`. -/
 theorem evalOn_mono {f g : ContinuousMap.polyGrowthSubalgebra (closure I)}
     (hfg : ∀ t : closure I, (f : C(closure I, ℝ)) t ≤ (g : C(closure I, ℝ)) t) (x : ℝ) :
     L.evalOn f x ≤ L.evalOn g x := by
   rw [← sub_nonneg, ← L.evalOn_sub]
   exact L.evalOn_nonneg (fun t ↦ sub_nonneg.mpr (hfg t)) x
+
 /-- Two-sided majorant bound `|L.evalOn g x| ≤ L.evalOn w x` when `|g| ≤ w` pointwise on
 `closure I`. -/
 theorem abs_evalOn_le_of_le {g w : ContinuousMap.polyGrowthSubalgebra (closure I)}
@@ -501,18 +543,22 @@ theorem abs_evalOn_le_of_le {g w : ContinuousMap.polyGrowthSubalgebra (closure I
   refine abs_le.mpr ⟨?_, L.evalOn_mono (fun t ↦ (abs_le.mp (hgw t)).2) x⟩
   rw [neg_le, ← L.evalOn_neg]
   exact L.evalOn_mono (fun t ↦ neg_le.mp (abs_le.mp (hgw t)).1) x
+
 /-- The `s`-th central moment function `μ_{L, s}(x) = L((t - x)^s)(x)` on `ℝ` (extended by `0`
 outside `I`). -/
 noncomputable def polyCentralMomentFun (s : ℕ) (x : ℝ) : ℝ :=
   L.evalOn (ContinuousMap.polyGrowthCenterShift (closure I) x ^ s) x
+
 /-- Definitional equation for `PositiveLinearMap.polyCentralMomentFun`. -/
 lemma polyCentralMomentFun_def (s : ℕ) (x : ℝ) :
     L.polyCentralMomentFun s x =
       L.evalOn (ContinuousMap.polyGrowthCenterShift (closure I) x ^ s) x := rfl
+
 @[simp, grind =]
 theorem polyCentralMomentFun_zero {x : ℝ} (hx : x ∈ I) (h1 : L 1 = 1) :
     L.polyCentralMomentFun 0 x = 1 := by
   rw [polyCentralMomentFun_def, pow_zero, L.evalOn_of_mem 1 hx, h1]; rfl
+
 /-- Formula for the first central moment `L.polyCentralMomentFun 1 x = (L e_1)(x) - x` when
 `L 1 = 1` and `x ∈ I`. -/
 theorem polyCentralMomentFun_one_eq (h1 : L 1 = 1) {x : ℝ} (hx : x ∈ I) :
@@ -520,12 +566,14 @@ theorem polyCentralMomentFun_one_eq (h1 : L 1 = 1) {x : ℝ} (hx : x ∈ I) :
       L.evalOn (ContinuousMap.polyGrowthMonomial (closure I) 1) x - x := by
   rw [polyCentralMomentFun_def, pow_one, ContinuousMap.polyGrowthCenterShift_eq_sub,
     L.evalOn_sub, L.evalOn_algebraMap_of_map_one h1 hx]
+
 /-- Every even central moment of a positive linear operator is nonnegative on `ℝ`. -/
 theorem polyCentralMomentFun_even_nonneg {s : ℕ} (hs : Even s) (x : ℝ) :
     0 ≤ L.polyCentralMomentFun s x :=
   L.evalOn_nonneg (fun t ↦ by
     simp only [Subalgebra.coe_pow, ContinuousMap.coe_pow, Pi.pow_apply]
     exact hs.pow_nonneg _) x
+
 /-- Binomial expansion of `L.polyCentralMomentFun s x` in terms of raw monomial evaluations. -/
 theorem polyCentralMomentFun_eq_sum (s : ℕ) (x : ℝ) :
     L.polyCentralMomentFun s x =
@@ -535,6 +583,7 @@ theorem polyCentralMomentFun_eq_sum (s : ℕ) (x : ℝ) :
   rw [polyCentralMomentFun_def, ContinuousMap.polyGrowthCenterShift_pow_eq_sum,
     L.evalOn_finset_sum]
   exact Finset.sum_congr rfl fun k _ ↦ L.evalOn_smul _ _ x
+
 /-- Binomial expansion of `L.evalOn (ψ_x ^ m * f) x` in terms of monomial-weighted evaluations. -/
 theorem evalOn_centerShift_pow_mul_eq_sum
     (f : ContinuousMap.polyGrowthSubalgebra (closure I)) (m : ℕ) (x : ℝ) :
@@ -645,13 +694,16 @@ theorem stancuExpTypeOp_apply (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (n : �
         (bernsteinPolynomial ℝ n k.1).eval (x : ℝ) *
           (f : C(closure (Set.Ioo (0 : ℝ) 1), ℝ))
             (stancuNode a b ha hab n k.1 (Finset.mem_range_succ_iff.mp k.2)) := rfl
+
 private lemma sum_bernsteinPolynomial_eval (n : ℕ) (x : ℝ) :
     (∑ k ∈ Finset.range (n + 1), (bernsteinPolynomial ℝ n k).eval x) = 1 := by
   rw [← eval_finset_sum_eq, bernsteinPolynomial.sum, Polynomial.eval_one]
+
 private lemma sum_mul_bernsteinPolynomial_eval (n : ℕ) (x : ℝ) :
     (∑ k ∈ Finset.range (n + 1), (k : ℝ) * (bernsteinPolynomial ℝ n k).eval x) = (n : ℝ) * x := by
   have h := congr_arg (Polynomial.eval x) (bernsteinPolynomial.sum_smul ℝ n)
   rw [eval_finset_sum_eq] at h; simpa [nsmul_eq_mul] using h
+
 @[simp, grind =]
 theorem stancuExpTypeOp_one (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (n : ℕ) :
     stancuExpTypeOp a b ha hab n 1 = 1 := by
@@ -666,6 +718,7 @@ theorem stancuExpTypeOp_one (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (n : ℕ)
   rw [h1, Finset.sum_attach (Finset.range (n + 1))
     (fun k ↦ (bernsteinPolynomial ℝ n k).eval (x : ℝ))]
   exact sum_bernsteinPolynomial_eval n (x : ℝ)
+
 /-- Explicit `evalOn` formula for `PositiveLinearMap.stancuExpTypeOp` at `x ∈ Set.Ioo (0 : ℝ) 1`. -/
 theorem stancuExpTypeOp_evalOn_of_mem (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (n : ℕ)
     (f : ContinuousMap.polyGrowthSubalgebra (closure (Set.Ioo (0 : ℝ) 1)))
@@ -676,18 +729,22 @@ theorem stancuExpTypeOp_evalOn_of_mem (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b)
           (f : C(closure (Set.Ioo (0 : ℝ) 1), ℝ))
             (stancuNode a b ha hab n k.1 (Finset.mem_range_succ_iff.mp k.2)) := by
   rw [evalOn_of_mem _ _ hx, stancuExpTypeOp_apply]
+
 /-- The `n`-th classical Bernstein operator on `Set.Ioo (0 : ℝ) 1`, realized as the `a = b = 0`
 specialization of `PositiveLinearMap.stancuExpTypeOp`. -/
 noncomputable def bernsteinExpTypeOp (n : ℕ) :
     ContinuousMap.polyGrowthSubalgebra (closure (Set.Ioo (0 : ℝ) 1)) →ₚ[ℝ]
       C(Set.Ioo (0 : ℝ) 1, ℝ) :=
   stancuExpTypeOp 0 0 le_rfl le_rfl n
+
 /-- Definitional equation for `PositiveLinearMap.bernsteinExpTypeOp`. -/
 lemma bernsteinExpTypeOp_def (n : ℕ) :
     bernsteinExpTypeOp n = stancuExpTypeOp 0 0 le_rfl le_rfl n := rfl
+
 @[simp, grind =]
 theorem bernsteinExpTypeOp_one (n : ℕ) : bernsteinExpTypeOp n 1 = 1 :=
   stancuExpTypeOp_one 0 0 le_rfl le_rfl n
+
 /-- Explicit `evalOn` formula for `PositiveLinearMap.bernsteinExpTypeOp` at
 `x ∈ Set.Ioo (0 : ℝ) 1`. -/
 theorem bernsteinExpTypeOp_evalOn_of_mem (n : ℕ)

@@ -59,16 +59,19 @@ admits a modulus of uniform continuity `ω : ℝ⁺ → ℝ⁺`. -/
   ∀ (n : ℕ), 0 < n → ∃ ω : {ε : ℝ // 0 < ε} → {δ : ℝ // 0 < δ},
     ∀ ε (hε : 0 < ε), ∀ x ∈ Set.Icc (-(n : ℝ)) n, ∀ y ∈ Set.Icc (-(n : ℝ)) n,
       |x - y| < (ω ⟨ε, hε⟩).1 → |φ x - φ y| ≤ ε
+
 /-- Definitional unfolding of `BishopContinuous`. -/
 lemma bishopContinuous_def (φ : ℝ → ℝ) : BishopContinuous φ = ∀ (n : ℕ), 0 < n →
     ∃ ω : {ε : ℝ // 0 < ε} → {δ : ℝ // 0 < δ}, ∀ ε (hε : 0 < ε),
       ∀ x ∈ Set.Icc (-(n : ℝ)) n, ∀ y ∈ Set.Icc (-(n : ℝ)) n,
         |x - y| < (ω ⟨ε, hε⟩).1 → |φ x - φ y| ≤ ε := rfl
+
 /-- Characterization of `BishopContinuous`. -/
 lemma bishopContinuous_iff {φ : ℝ → ℝ} : BishopContinuous φ ↔ ∀ (n : ℕ), 0 < n →
     ∃ ω : {ε : ℝ // 0 < ε} → {δ : ℝ // 0 < δ}, ∀ ε (hε : 0 < ε),
       ∀ x ∈ Set.Icc (-(n : ℝ)) n, ∀ y ∈ Set.Icc (-(n : ℝ)) n,
         |x - y| < (ω ⟨ε, hε⟩).1 → |φ x - φ y| ≤ ε := Iff.rfl
+
 /-- A function `φ : ℝ → ℝ` is Bishop continuous iff it is Euclidean continuous on `ℝ`. -/
 theorem bishopContinuous_iff_continuous (φ : ℝ → ℝ) : BishopContinuous φ ↔ Continuous φ := by
   classical
@@ -94,6 +97,7 @@ theorem bishopContinuous_iff_continuous (φ : ℝ → ℝ) : BishopContinuous φ
 /-- The identity function on `ℝ` is Bishop continuous. -/
 theorem bishopContinuous_id : BishopContinuous id :=
   (bishopContinuous_iff_continuous id).mpr continuous_id
+
 /-- Every constant function on `ℝ` is Bishop continuous. -/
 theorem bishopContinuous_const (a : ℝ) : BishopContinuous (fun _ ↦ a) :=
   (bishopContinuous_iff_continuous _).mpr continuous_const
@@ -101,29 +105,38 @@ theorem bishopContinuous_const (a : ℝ) : BishopContinuous (fun _ ↦ a) :=
 namespace BishopContinuous
 private lemma of_cont {φ : ℝ → ℝ} (h : Continuous φ) : BishopContinuous φ :=
   (bishopContinuous_iff_continuous φ).mpr h
+
 private lemma to_cont {φ : ℝ → ℝ} (h : BishopContinuous φ) : Continuous φ :=
   (bishopContinuous_iff_continuous φ).mp h
+
 /-- Pointwise sum of Bishop continuous functions on `ℝ` is Bishop continuous. -/
 theorem add {φ ψ : ℝ → ℝ} (hφ : BishopContinuous φ) (hψ : BishopContinuous ψ) :
     BishopContinuous (fun x ↦ φ x + ψ x) := of_cont ((to_cont hφ).add (to_cont hψ))
+
 /-- Pointwise negation of a Bishop continuous function on `ℝ` is Bishop continuous. -/
 theorem neg {φ : ℝ → ℝ} (hφ : BishopContinuous φ) : BishopContinuous (fun x ↦ -φ x) :=
   of_cont (to_cont hφ).neg
+
 /-- Pointwise difference of Bishop continuous functions on `ℝ` is Bishop continuous. -/
 theorem sub {φ ψ : ℝ → ℝ} (hφ : BishopContinuous φ) (hψ : BishopContinuous ψ) :
     BishopContinuous (fun x ↦ φ x - ψ x) := of_cont ((to_cont hφ).sub (to_cont hψ))
+
 /-- Pointwise product of Bishop continuous functions on `ℝ` is Bishop continuous. -/
 theorem mul {φ ψ : ℝ → ℝ} (hφ : BishopContinuous φ) (hψ : BishopContinuous ψ) :
     BishopContinuous (fun x ↦ φ x * ψ x) := of_cont ((to_cont hφ).mul (to_cont hψ))
+
 /-- Pointwise scalar multiple of a Bishop continuous function on `ℝ` is Bishop continuous. -/
 theorem smul (c : ℝ) {φ : ℝ → ℝ} (hφ : BishopContinuous φ) : BishopContinuous (fun x ↦ c * φ x) :=
   of_cont (continuous_const.mul (to_cont hφ))
+
 /-- Pointwise absolute value of a Bishop continuous function on `ℝ` is Bishop continuous. -/
 theorem abs {φ : ℝ → ℝ} (hφ : BishopContinuous φ) : BishopContinuous (fun x ↦ |φ x|) :=
   of_cont (to_cont hφ).abs
+
 /-- Composition of Bishop continuous functions on `ℝ` is Bishop continuous. -/
 theorem comp {φ ψ : ℝ → ℝ} (hφ : BishopContinuous φ) (hψ : BishopContinuous ψ) :
     BishopContinuous (φ ∘ ψ) := of_cont ((to_cont hφ).comp (to_cont hψ))
+
 private lemma exists_bound_Icc {φ : ℝ → ℝ} (hφ : BishopContinuous φ) (M : ℝ) :
     ∃ B : ℝ, ∀ t ∈ Set.Icc (-M) M, |φ t| ≤ B :=
   let ⟨B, hB⟩ := (isCompact_Icc.image (continuous_abs.comp (to_cont hφ))).bddAbove
@@ -134,117 +147,150 @@ namespace BishopFun
 section UniformAndBounded
 variable {X : BishopSet.{u}} {Y : BishopSet.{v}}
 private lemma abs_add_real (a b : ℝ) : |a + b| ≤ |a| + |b| := abs_add_le a b
+
 private lemma abs_sub_real (a b : ℝ) : |a - b| ≤ |a| + |b| := by
   rw [sub_eq_add_neg]; simpa [abs_neg] using abs_add_le a (-b)
+
 private lemma abs_neg_real (a : ℝ) : |-a| = |a| := abs_neg a
+
 private lemma abs_mul_real (a b : ℝ) : |a * b| = |a| * |b| := abs_mul a b
+
 private lemma abs_abs_real (a : ℝ) : |(|a|)| = |a| := abs_abs a
+
 private lemma abs_sub_tri_real (a b c : ℝ) : |c - a| ≤ |c - b| + |b - a| := by
   simpa [sub_add_sub_cancel] using abs_add_le (c - b) (b - a)
+
 private lemma sub_eq_add_neg_real (a b : ℝ) : a - b = a + -b := sub_eq_add_neg a b
+
 /-- Real-valued Bishop functions `f` and `g` on `X` are *`ε`-uniformly close* if
 `|g x - f x| ≤ ε` for every `x : X`. -/
 @[expose] def UniformClose (f g : BishopFun X BishopSet.real) (ε : ℝ) : Prop :=
   ∀ x : X, @abs ℝ _ _ (@HSub.hSub ℝ ℝ ℝ _ (g x) (f x)) ≤ ε
+
 /-- Definitional unfolding of `BishopFun.UniformClose`. -/
 lemma uniformClose_def (f g : BishopFun X BishopSet.real) (ε : ℝ) :
     UniformClose f g ε = ∀ x : X, @abs ℝ _ _ (@HSub.hSub ℝ ℝ ℝ _ (g x) (f x)) ≤ ε := rfl
+
 /-- Characterization of `BishopFun.UniformClose`. -/
 lemma uniformClose_iff {f g : BishopFun X BishopSet.real} {ε : ℝ} :
     UniformClose f g ε ↔ ∀ x : X, @abs ℝ _ _ (@HSub.hSub ℝ ℝ ℝ _ (g x) (f x)) ≤ ε := Iff.rfl
+
 /-- Reflexivity of `BishopFun.UniformClose` for `0 ≤ ε`. -/
 lemma UniformClose.refl (f : BishopFun X BishopSet.real) {ε : ℝ} (hε : 0 ≤ ε) :
     f.UniformClose f ε := fun x ↦ by let a : ℝ := f x; change |a - a| ≤ ε; simpa using hε
+
 /-- Symmetry of `BishopFun.UniformClose`. -/
 lemma UniformClose.symm {f g : BishopFun X BishopSet.real} {ε : ℝ} (h : f.UniformClose g ε) :
     g.UniformClose f ε := fun x ↦ by
   let a : ℝ := f x; let b : ℝ := g x; change |a - b| ≤ ε; rw [abs_sub_comm]; exact h x
+
 /-- Triangle inequality for `BishopFun.UniformClose`. -/
 lemma UniformClose.trans {f g k : BishopFun X BishopSet.real} {ε₁ ε₂ : ℝ}
     (h₁ : f.UniformClose g ε₁) (h₂ : g.UniformClose k ε₂) : f.UniformClose k (ε₁ + ε₂) :=
   fun x ↦ le_trans (abs_sub_tri_real (f x) (g x) (k x)) (by linarith [h₁ x, h₂ x])
+
 /-- Monotonicity of `BishopFun.UniformClose` in `ε`. -/
 lemma UniformClose.mono {f g : BishopFun X BishopSet.real} {ε₁ ε₂ : ℝ}
     (h : f.UniformClose g ε₁) (hle : ε₁ ≤ ε₂) : f.UniformClose g ε₂ := fun x ↦ le_trans (h x) hle
+
 /-- Pre-composition preserves `ε`-uniform closeness. -/
 lemma UniformClose.comp {f g : BishopFun Y BishopSet.real} {ε : ℝ}
     (h : f.UniformClose g ε) (u : BishopFun X Y) : (f.comp u).UniformClose (g.comp u) ε :=
   fun x ↦ h (u x)
+
 /-- The *uniform closure* of a set `Φ` of real-valued Bishop functions on `X`. -/
 @[expose] def uniformClosure (Φ : Set (BishopFun X BishopSet.real)) :
     Set (BishopFun X BishopSet.real) :=
   {f | ∀ ε > 0, ∃ g ∈ Φ, f.UniformClose g ε}
+
 /-- Membership characterization for `BishopFun.uniformClosure`. -/
 lemma mem_uniformClosure_iff {Φ : Set (BishopFun X BishopSet.real)}
     {f : BishopFun X BishopSet.real} :
     f ∈ uniformClosure Φ ↔ ∀ ε > 0, ∃ g ∈ Φ, f.UniformClose g ε := Iff.rfl
+
 /-- Every set of real-valued Bishop functions is contained in its uniform closure. -/
 theorem subset_uniformClosure (Φ : Set (BishopFun X BishopSet.real)) : Φ ⊆ uniformClosure Φ :=
   fun f hf _ hε ↦ ⟨f, hf, UniformClose.refl f hε.le⟩
+
 /-- Monotonicity of `BishopFun.uniformClosure`. -/
 theorem uniformClosure_mono {Φ Ψ : Set (BishopFun X BishopSet.real)} (h : Φ ⊆ Ψ) :
     uniformClosure Φ ⊆ uniformClosure Ψ := fun _ hf ε hε ↦
   let ⟨g, hg, hfg⟩ := hf ε hε; ⟨g, h hg, hfg⟩
+
 /-- Idempotence of `BishopFun.uniformClosure`. -/
 @[simp] theorem uniformClosure_idempotent (Φ : Set (BishopFun X BishopSet.real)) :
     uniformClosure (uniformClosure Φ) = uniformClosure Φ := by
   refine Set.Subset.antisymm (fun f hf ε hε ↦ ?_) (subset_uniformClosure _)
   obtain ⟨g, hg, hfg⟩ := hf (ε / 2) (half_pos hε); obtain ⟨k, hk, hgk⟩ := hg (ε / 2) (half_pos hε)
   exact ⟨k, hk, by simpa [add_halves] using hfg.trans hgk⟩
+
 /-- A real-valued Bishop function `f` on `X` is *bounded* if `∃ M : ℝ, ∀ x : X, |f x| ≤ M`. -/
 @[expose] def IsBoundedRealFun (f : BishopFun X BishopSet.real) : Prop :=
   ∃ M : ℝ, ∀ x : X, @abs ℝ _ _ (f x) ≤ M
+
 /-- Definitional unfolding of `BishopFun.IsBoundedRealFun`. -/
 lemma isBoundedRealFun_def (f : BishopFun X BishopSet.real) :
     f.IsBoundedRealFun = ∃ M : ℝ, ∀ x : X, @abs ℝ _ _ (f x) ≤ M := rfl
+
 /-- Characterization of `BishopFun.IsBoundedRealFun`. -/
 lemma isBoundedRealFun_iff {f : BishopFun X BishopSet.real} :
     f.IsBoundedRealFun ↔ ∃ M : ℝ, ∀ x : X, @abs ℝ _ _ (f x) ≤ M := Iff.rfl
+
 private lemma isBoundedRealFun_iff_pos {f : BishopFun X BishopSet.real} :
     f.IsBoundedRealFun ↔ ∃ M > 0, ∀ x : X, @abs ℝ _ _ (f x) ≤ M :=
   ⟨fun ⟨M, hM⟩ ↦ ⟨max M (1 : ℝ), lt_of_lt_of_le zero_lt_one (le_max_right _ _),
     fun x ↦ le_trans (hM x) (le_max_left _ _)⟩, fun ⟨M, _, hM⟩ ↦ ⟨M, hM⟩⟩
+
 /-- Constant real-valued Bishop functions are bounded. -/
 theorem isBoundedRealFun_const (X : BishopSet.{u}) (a : ℝ) :
     (BishopFun.const X a).IsBoundedRealFun := ⟨|a|, fun _ ↦ le_rfl⟩
+
 /-- Pointwise sum of bounded real-valued Bishop functions is bounded. -/
 theorem IsBoundedRealFun.add {f g : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) (hg : g.IsBoundedRealFun) : (f + g).IsBoundedRealFun :=
   let ⟨M₁, h₁⟩ := hf; let ⟨M₂, h₂⟩ := hg
   ⟨M₁ + M₂, fun x ↦ le_trans (abs_add_real (f x) (g x)) (add_le_add (h₁ x) (h₂ x))⟩
+
 /-- Pointwise negation of a bounded real-valued Bishop function is bounded. -/
 theorem IsBoundedRealFun.neg {f : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) : (-f).IsBoundedRealFun :=
   let ⟨M, h⟩ := hf; ⟨M, fun x ↦ (abs_neg_real (f x)).symm ▸ h x⟩
+
 /-- Pointwise difference of bounded real-valued Bishop functions is bounded. -/
 theorem IsBoundedRealFun.sub {f g : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) (hg : g.IsBoundedRealFun) : (f - g).IsBoundedRealFun :=
   let ⟨M₁, h₁⟩ := hf; let ⟨M₂, h₂⟩ := hg
   ⟨M₁ + M₂, fun x ↦ le_trans (abs_sub_real (f x) (g x)) (add_le_add (h₁ x) (h₂ x))⟩
+
 /-- Pointwise product of bounded real-valued Bishop functions is bounded. -/
 theorem IsBoundedRealFun.mul {f g : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) (hg : g.IsBoundedRealFun) : (f * g).IsBoundedRealFun :=
   let ⟨M₁, hM₁, h₁⟩ := isBoundedRealFun_iff_pos.mp hf
   let ⟨M₂, _, h₂⟩ := isBoundedRealFun_iff_pos.mp hg; ⟨M₁ * M₂, fun x ↦
     (abs_mul_real (f x) (g x)).symm ▸ mul_le_mul (h₁ x) (h₂ x) (abs_nonneg _) hM₁.le⟩
+
 /-- Pointwise scalar multiple of a bounded real-valued Bishop function is bounded. -/
 theorem IsBoundedRealFun.smul (c : ℝ) {f : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) : (c • f).IsBoundedRealFun :=
   let ⟨M, h⟩ := hf; ⟨|c| * M, fun x ↦
     (abs_mul_real c (f x)).symm ▸ mul_le_mul_of_nonneg_left (h x) (abs_nonneg c)⟩
+
 /-- Pointwise absolute value of a bounded real-valued Bishop function is bounded. -/
 theorem IsBoundedRealFun.absFun {f : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) : f.absFun.IsBoundedRealFun :=
   let ⟨M, h⟩ := hf; ⟨M, fun x ↦ (abs_abs_real (f x)).symm ▸ h x⟩
+
 /-- Pre-composition preserves boundedness of real-valued Bishop functions. -/
 theorem IsBoundedRealFun.comp {f : BishopFun Y BishopSet.real}
     (hf : f.IsBoundedRealFun) (u : BishopFun X Y) : (f.comp u).IsBoundedRealFun :=
   let ⟨M, h⟩ := hf; ⟨M, fun x ↦ h (u x)⟩
+
 /-- Post-composition of a bounded function with a Bishop continuous `ℝ → ℝ` is bounded. -/
 theorem IsBoundedRealFun.compReal {f : BishopFun X BishopSet.real}
     (hf : f.IsBoundedRealFun) {φ : ℝ → ℝ} (hφ : BishopContinuous φ) :
     (f.compReal φ).IsBoundedRealFun :=
   let ⟨M, h⟩ := hf; let ⟨B, hB⟩ := hφ.exists_bound_Icc M; ⟨B, fun x ↦ hB (f x) (abs_le.mp (h x))⟩
+
 /-- Uniform limits of uniformly bounded collections of real-valued Bishop functions are bounded. -/
 theorem isBoundedRealFun_of_mem_uniformClosure {Φ : Set (BishopFun X BishopSet.real)}
     (hΦ : ∀ g ∈ Φ, g.IsBoundedRealFun) {f : BishopFun X BishopSet.real}
@@ -254,10 +300,12 @@ theorem isBoundedRealFun_of_mem_uniformClosure {Φ : Set (BishopFun X BishopSet.
     let a : ℝ := f x; let b : ℝ := g x
     have := abs_add_le (a - b) b; rw [sub_add_cancel, abs_sub_comm a b] at this
     linarith [hfg x, hM x]⟩
+
 /-- The *bounded part* of a set `Φ` of real-valued Bishop functions on `X`. -/
 @[expose] def boundedPart (Φ : Set (BishopFun X BishopSet.real)) :
     Set (BishopFun X BishopSet.real) :=
   {f ∈ Φ | f.IsBoundedRealFun}
+
 /-- Membership characterization for `BishopFun.boundedPart`. -/
 @[simp] lemma mem_boundedPart_iff {Φ : Set (BishopFun X BishopSet.real)}
     {f : BishopFun X BishopSet.real} : f ∈ boundedPart Φ ↔ f ∈ Φ ∧ f.IsBoundedRealFun := Iff.rfl
@@ -286,13 +334,17 @@ variable {X : BishopSet.{u}}
 /-- `SetLike` instance for `BishopTopology X`. -/
 instance instSetLike : SetLike (BishopTopology X) (BishopFun X BishopSet.real) where
   coe F := F.carrier; coe_injective F G h := by cases F; cases G; congr
+
 /-- Inclusion partial order on `BishopTopology X`. -/
 instance instPartialOrder : PartialOrder (BishopTopology X) := .ofSetLike (BishopTopology X)
+
 /-- Extensionality for Bishop topologies on `X`. -/
 @[ext] theorem ext {F G : BishopTopology X} (h : ∀ f, f ∈ F ↔ f ∈ G) : F = G := SetLike.ext h
+
 /-- Membership in `BishopTopology.mk s ...` coincides with membership in `s`. -/
 @[simp] lemma mem_mk {s : Set (BishopFun X BishopSet.real)} {hc ha hcomp hu}
     {f : BishopFun X BishopSet.real} : f ∈ mk s hc ha hcomp hu ↔ f ∈ s := Iff.rfl
+
 /-- Construct a `BishopTopology X` from an inhabited set satisfying `(BS₂)`, `(BS₃)`, `(BS₄)`. -/
 @[expose] def ofComp (carrier : Set (BishopFun X BishopSet.real)) (nonempty' : carrier.Nonempty)
     (add_mem' : ∀ ⦃f g : BishopFun X BishopSet.real⦄, f ∈ carrier → g ∈ carrier → f + g ∈ carrier)
@@ -304,90 +356,112 @@ instance instPartialOrder : PartialOrder (BishopTopology X) := .ofSetLike (Bisho
     (BishopFun.ext fun _ ↦ rfl : f₀.compReal (fun _ ↦ a) = BishopFun.const X a) ▸
       compReal_mem' (bishopContinuous_const a) hf₀,
     add_mem', compReal_mem', uniformClosure_subset'⟩
+
 /-- Every Bishop topology on `X` contains all constant real-valued Bishop functions. -/
 theorem const_mem (F : BishopTopology X) (a : ℝ) : BishopFun.const X a ∈ F := F.const_mem' a
+
 /-- Every Bishop topology on `X` contains the zero function. -/
 theorem zero_mem (F : BishopTopology X) : (0 : BishopFun X BishopSet.real) ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : BishopFun.const X 0 = 0) ▸ F.const_mem 0
+
 /-- Every Bishop topology on `X` contains the constant `1` function. -/
 theorem one_mem (F : BishopTopology X) : (1 : BishopFun X BishopSet.real) ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : BishopFun.const X 1 = 1) ▸ F.const_mem 1
+
 /-- A Bishop topology is closed under pointwise addition. -/
 theorem add_mem (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (hf : f ∈ F) (hg : g ∈ F) : f + g ∈ F := F.add_mem' hf hg
+
 /-- A Bishop topology is closed under post-composition with Bishop continuous functions `ℝ → ℝ`. -/
 theorem compReal_mem (F : BishopTopology X) {φ : ℝ → ℝ} {f : BishopFun X BishopSet.real}
     (hφ : BishopContinuous φ) (hf : f ∈ F) : f.compReal φ ∈ F := F.compReal_mem' hφ hf
+
 /-- A Bishop topology is closed under post-composition with Euclidean continuous `ℝ → ℝ`. -/
 theorem comp_continuous_mem (F : BishopTopology X) {φ : ℝ → ℝ} {f : BishopFun X BishopSet.real}
     (hφ : Continuous φ) (hf : f ∈ F) : f.compReal φ ∈ F :=
   F.compReal_mem ((bishopContinuous_iff_continuous φ).mpr hφ) hf
+
 /-- A Bishop topology is closed under pointwise `ℝ`-scalar multiplication. -/
 theorem smul_mem (F : BishopTopology X) (c : ℝ) {f : BishopFun X BishopSet.real}
     (hf : f ∈ F) : c • f ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : f.compReal (fun t ↦ c * t) = c • f) ▸
     F.comp_continuous_mem (continuous_const.mul continuous_id) hf
+
 /-- A Bishop topology is closed under pointwise negation. -/
 theorem neg_mem (F : BishopTopology X) {f : BishopFun X BishopSet.real} (hf : f ∈ F) : -f ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : f.compReal (fun t ↦ -t) = -f) ▸
     F.comp_continuous_mem continuous_neg hf
+
 /-- A Bishop topology is closed under pointwise subtraction. -/
 theorem sub_mem (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (hf : f ∈ F) (hg : g ∈ F) : f - g ∈ F :=
   (BishopFun.ext fun x ↦ (BishopFun.sub_eq_add_neg_real (f x) (g x)).symm : f + (-g) = f - g) ▸
     F.add_mem hf (F.neg_mem hg)
+
 /-- A Bishop topology is closed under pointwise absolute value. -/
 theorem absFun_mem (F : BishopTopology X) {f : BishopFun X BishopSet.real} (hf : f ∈ F) :
     f.absFun ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : f.compReal abs = f.absFun) ▸
     F.comp_continuous_mem continuous_abs hf
+
 /-- A Bishop topology is closed under pointwise squaring. -/
 theorem sq_mem (F : BishopTopology X) {f : BishopFun X BishopSet.real} (hf : f ∈ F) :
     f * f ∈ F :=
   (BishopFun.ext fun _ ↦ rfl : f.compReal (fun t ↦ t * t) = f * f) ▸
     F.comp_continuous_mem (continuous_id.mul continuous_id) hf
+
 private lemma eq_mul_of_sq (a b : ℝ) :
     (1 / 2 : ℝ) * ((a + b) * (a + b) - a * a - b * b) = a * b := by ring
+
 private lemma eq_max_of_abs (a b : ℝ) : (1 / 2 : ℝ) * (a + b + |a - b|) = max a b := by
   rcases le_total a b with h | h
   · rw [abs_of_nonpos (sub_nonpos.mpr h), max_eq_right h]; ring
   · rw [abs_of_nonneg (sub_nonneg.mpr h), max_eq_left h]; ring
+
 private lemma eq_min_of_abs (a b : ℝ) : (1 / 2 : ℝ) * (a + b - |a - b|) = min a b := by
   rcases le_total a b with h | h
   · rw [abs_of_nonpos (sub_nonpos.mpr h), min_eq_left h]; ring
   · rw [abs_of_nonneg (sub_nonneg.mpr h), min_eq_right h]; ring
+
 /-- A Bishop topology is closed under pointwise multiplication. -/
 theorem mul_mem (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (hf : f ∈ F) (hg : g ∈ F) : f * g ∈ F :=
   (BishopFun.ext fun x ↦ eq_mul_of_sq (f x) (g x) :
     (1 / 2 : ℝ) • ((f + g) * (f + g) - f * f - g * g) = f * g) ▸ F.smul_mem (1 / 2)
       (F.sub_mem (F.sub_mem (F.sq_mem (F.add_mem hf hg)) (F.sq_mem hf)) (F.sq_mem hg))
+
 /-- A Bishop topology is closed under pointwise maxima. -/
 theorem maxFun_mem (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (hf : f ∈ F) (hg : g ∈ F) : f.maxFun g ∈ F :=
   (BishopFun.ext fun x ↦ eq_max_of_abs (f x) (g x) :
     (1 / 2 : ℝ) • (f + g + (f - g).absFun) = f.maxFun g) ▸
       F.smul_mem (1 / 2) (F.add_mem (F.add_mem hf hg) (F.absFun_mem (F.sub_mem hf hg)))
+
 /-- A Bishop topology is closed under pointwise minima. -/
 theorem minFun_mem (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (hf : f ∈ F) (hg : g ∈ F) : f.minFun g ∈ F :=
   (BishopFun.ext fun x ↦ eq_min_of_abs (f x) (g x) :
     (1 / 2 : ℝ) • (f + g - (f - g).absFun) = f.minFun g) ▸
       F.smul_mem (1 / 2) (F.sub_mem (F.add_mem hf hg) (F.absFun_mem (F.sub_mem hf hg)))
+
 /-- Any function in the uniform closure of `F` belongs to `F`. -/
 theorem mem_of_uniformClosure (F : BishopTopology X) {f : BishopFun X BishopSet.real}
     (hf : f ∈ BishopFun.uniformClosure F) : f ∈ F := F.uniformClosure_subset' hf
+
 /-- Any function uniformly approximable by elements of `F` belongs to `F`. -/
 theorem mem_of_uniformClose (F : BishopTopology X) {f : BishopFun X BishopSet.real}
     (hf : ∀ ε > 0, ∃ g ∈ F, f.UniformClose g ε) : f ∈ F := F.uniformClosure_subset' hf
+
 /-- A Bishop topology coincides with its own uniform closure. -/
 @[simp] theorem uniformClosure_eq (F : BishopTopology X) :
     BishopFun.uniformClosure (F : Set (BishopFun X BishopSet.real)) = F :=
   Set.Subset.antisymm F.uniformClosure_subset'
     (BishopFun.subset_uniformClosure (F : Set (BishopFun X BishopSet.real)))
+
 /-- Membership in a Bishop topology respects pointwise equivalence of Bishop functions. -/
 theorem mem_of_equiv (F : BishopTopology X) {f g : BishopFun X BishopSet.real}
     (h : f ≈ g) (hf : f ∈ F) : g ∈ F := (BishopFun.real_equiv_iff_eq.mp h) ▸ hf
+
 /-- Membership in a Bishop topology is an extensional predicate on `X.funSet BishopSet.real`. -/
 theorem isExtensional_mem (F : BishopTopology X) :
     (X.funSet BishopSet.real).IsExtensional (· ∈ F) :=
@@ -410,23 +484,29 @@ section ConcreteTopologies
       have h2 : |a - fx₀| ≤ |fx - fx₀| / 3 := hfg x₀
       linarith [BishopFun.abs_sub_tri_real fx₀ a fx]
     · exact ⟨0, BishopFun.ext fun x ↦ (hne ⟨x⟩).elim⟩
+
 /-- Membership characterization for `BishopTopology.trivial`. -/
 lemma mem_trivial_iff {X : BishopSet.{u}} {f : BishopFun X BishopSet.real} :
     f ∈ trivial X ↔ ∃ a : ℝ, f = BishopFun.const X a := Iff.rfl
+
 /-- Every Bishop topology on `X` contains `BishopTopology.trivial X`. -/
 theorem trivial_le {X : BishopSet.{u}} (F : BishopTopology X) : trivial X ≤ F := by
   rintro f ⟨a, rfl⟩; exact F.const_mem a
+
 /-- The *discrete* Bishop topology on `X`, containing all real-valued Bishop functions on `X`. -/
 @[expose] def discrete (X : BishopSet.{u}) : BishopTopology X where
   carrier := Set.univ
   const_mem' _ := Set.mem_univ _; add_mem' _ _ _ _ := Set.mem_univ _
   compReal_mem' _ _ _ _ := Set.mem_univ _; uniformClosure_subset' _ _ := Set.mem_univ _
+
 /-- Every real-valued Bishop function belongs to `BishopTopology.discrete X`. -/
 @[simp] lemma mem_discrete {X : BishopSet.{u}} (f : BishopFun X BishopSet.real) :
     f ∈ discrete X := Set.mem_univ f
+
 /-- Every Bishop topology on `X` is contained in `BishopTopology.discrete X`. -/
 theorem le_discrete {X : BishopSet.{u}} (F : BishopTopology X) : F ≤ discrete X :=
   fun _ _ ↦ Set.mem_univ _
+
 /-- The *bounded part* `F*` of a Bishop topology `F` on `X`, itself a Bishop topology. -/
 @[expose] def bounded {X : BishopSet.{u}} (F : BishopTopology X) : BishopTopology X where
   carrier := BishopFun.boundedPart F
@@ -437,11 +517,14 @@ theorem le_discrete {X : BishopSet.{u}} (F : BishopTopology X) : F ≤ discrete 
       (fun _ h ↦ (BishopFun.mem_boundedPart_iff.mp h).1) hf),
     BishopFun.isBoundedRealFun_of_mem_uniformClosure
       (fun _ hg ↦ (BishopFun.mem_boundedPart_iff.mp hg).2) hf⟩
+
 /-- Membership characterization for `BishopTopology.bounded`. -/
 @[simp] lemma mem_bounded_iff {X : BishopSet.{u}} {F : BishopTopology X}
     {f : BishopFun X BishopSet.real} : f ∈ F.bounded ↔ f ∈ F ∧ f.IsBoundedRealFun := Iff.rfl
+
 /-- The bounded topology `F.bounded` is contained in `F`. -/
 theorem bounded_le {X : BishopSet.{u}} (F : BishopTopology X) : F.bounded ≤ F := fun _ hf ↦ hf.1
+
 /-- The canonical Bishop topology `Bic(ℝ)` on `BishopSet.real`. -/
 @[expose] def bicReal : BishopTopology BishopSet.real where
   carrier := {f : BishopFun BishopSet.real BishopSet.real | BishopContinuous f}
@@ -459,12 +542,15 @@ theorem bounded_le {X : BishopSet.{u}} (F : BishopTopology X) : F.bounded ≤ F 
       have htri := BishopFun.abs_sub_tri_real (ffn x₀) (gfn x) (ffn x)
       rw [abs_sub_comm (ffn x) (gfn x)] at htri
       linarith [hfg x, hfg x₀, htri, BishopFun.abs_sub_tri_real (ffn x₀) (gfn x₀) (gfn x)]
+
 /-- Membership in `BishopTopology.bicReal` coincides with `BishopContinuous`. -/
 @[simp] lemma mem_bicReal_iff {f : BishopFun BishopSet.real BishopSet.real} :
     f ∈ bicReal ↔ BishopContinuous f := Iff.rfl
+
 /-- Membership in `BishopTopology.bicReal` coincides with Euclidean continuity on `ℝ`. -/
 theorem mem_bicReal_iff_continuous {f : BishopFun BishopSet.real BishopSet.real} :
     f ∈ bicReal ↔ Continuous (X := ℝ) (Y := ℝ) f := bishopContinuous_iff_continuous f
+
 /-- The identity function on `BishopSet.real` belongs to `BishopTopology.bicReal`. -/
 theorem id_mem_bicReal : BishopFun.id BishopSet.real ∈ bicReal := bishopContinuous_id
 end ConcreteTopologies
@@ -472,14 +558,18 @@ section CompleteLattice
 variable {X : BishopSet.{u}}
 /-- Bottom element of `BishopTopology X`, equal to `BishopTopology.trivial X`. -/
 instance instBot : Bot (BishopTopology X) := ⟨trivial X⟩
+
 /-- Top element of `BishopTopology X`, equal to `BishopTopology.discrete X`. -/
 instance instTop : Top (BishopTopology X) := ⟨discrete X⟩
+
 /-- Membership characterization for `⊥ : BishopTopology X`. -/
 @[simp] lemma mem_bot {f : BishopFun X BishopSet.real} :
     f ∈ (⊥ : BishopTopology X) ↔ ∃ a : ℝ, f = BishopFun.const X a := Iff.rfl
+
 /-- Every real-valued Bishop function belongs to `⊤ : BishopTopology X`. -/
 @[simp] lemma mem_top (f : BishopFun X BishopSet.real) : f ∈ (⊤ : BishopTopology X) :=
   Set.mem_univ f
+
 /-- Binary meet (intersection) of two Bishop topologies on `X`. -/
 instance instMin : Min (BishopTopology X) where
   min F G := ⟨(F : Set (BishopFun X BishopSet.real)) ∩ G, fun a ↦ ⟨F.const_mem a, G.const_mem a⟩,
@@ -487,9 +577,11 @@ instance instMin : Min (BishopTopology X) where
     fun _ _ hφ hf ↦ ⟨F.compReal_mem hφ hf.1, G.compReal_mem hφ hf.2⟩,
     fun _ hf ↦ ⟨F.mem_of_uniformClosure (BishopFun.uniformClosure_mono Set.inter_subset_left hf),
       G.mem_of_uniformClosure (BishopFun.uniformClosure_mono Set.inter_subset_right hf)⟩⟩
+
 /-- Membership characterization for binary infima of Bishop topologies. -/
 @[simp] lemma mem_inf {F G : BishopTopology X} {f : BishopFun X BishopSet.real} :
     f ∈ F ⊓ G ↔ f ∈ F ∧ f ∈ G := Iff.rfl
+
 /-- Arbitrary infimum (intersection) of a set of Bishop topologies on `X`. -/
 instance instInfSet : InfSet (BishopTopology X) where
   sInf S := ⟨⋂ F ∈ S, (F : Set (BishopFun X BishopSet.real)),
@@ -499,9 +591,11 @@ instance instInfSet : InfSet (BishopTopology X) where
     fun _ _ hφ hf ↦ Set.mem_iInter₂.mpr fun F hF ↦ F.compReal_mem hφ (Set.mem_iInter₂.mp hf F hF),
     fun _ hf ↦ Set.mem_iInter₂.mpr fun F hF ↦
       F.mem_of_uniformClosure (BishopFun.uniformClosure_mono (Set.biInter_subset_of_mem hF) hf)⟩
+
 /-- Membership characterization for `sInf` of Bishop topologies. -/
 @[simp] lemma mem_sInf {S : Set (BishopTopology X)} {f : BishopFun X BishopSet.real} :
     f ∈ sInf S ↔ ∀ F ∈ S, f ∈ F := Set.mem_iInter₂
+
 /-- Bishop topologies on `X` form a complete lattice under inclusion. -/
 instance instCompleteLattice : CompleteLattice (BishopTopology X) :=
   { completeLatticeOfInf (BishopTopology X) fun _ ↦
@@ -513,6 +607,7 @@ end CompleteLattice
 section StrictChain
 private def realFun (φ : ℝ → ℝ) : BishopFun BishopSet.real BishopSet.real :=
   ⟨φ, fun _ _ h ↦ congrArg φ (BishopSet.real_equiv_iff.mp h)⟩
+
 /-- On `BishopSet.real`, the trivial topology is strictly contained in `bicReal.bounded`. -/
 theorem trivial_lt_bicReal_bounded : trivial BishopSet.real < bicReal.bounded := by
   refine IsConcreteLE.lt_iff_le_and_exists.mpr ⟨trivial_le _, ?_⟩
@@ -523,6 +618,7 @@ theorem trivial_lt_bicReal_bounded : trivial BishopSet.real < bicReal.bounded :=
   rintro ⟨a, ha⟩
   have h0 : σfn 0 = a := DFunLike.congr_fun ha (0 : ℝ)
   have h1 : σfn 1 = a := DFunLike.congr_fun ha (1 : ℝ); norm_num [σfn] at h0 h1; linarith
+
 /-- On `BishopSet.real`, `bicReal.bounded` is strictly contained in `bicReal`. -/
 theorem bicReal_bounded_lt_bicReal : bicReal.bounded < bicReal := by
   refine IsConcreteLE.lt_iff_le_and_exists.mpr ⟨bounded_le _, BishopFun.id BishopSet.real,
@@ -531,6 +627,7 @@ theorem bicReal_bounded_lt_bicReal : bicReal.bounded < bicReal := by
   have hval := hM (max M 0 + 1 : ℝ); change |val| ≤ M at hval
   have hid : val = max M 0 + 1 := rfl
   rw [hid, abs_of_nonneg (by positivity [le_max_right M 0])] at hval; linarith [le_max_left M 0]
+
 /-- On `BishopSet.real`, `bicReal` is strictly contained in the discrete topology. -/
 theorem bicReal_lt_discrete : bicReal < discrete BishopSet.real := by
   classical
@@ -546,6 +643,7 @@ theorem bicReal_lt_discrete : bicReal < discrete BishopSet.real := by
     exact lt_of_le_of_lt (min_le_right _ _) (half_lt_self hδ)
   have hbad := hball x hdist; rw [Real.dist_eq] at hbad
   simp [χfn, hx_neg.not_ge] at hbad; norm_num at hbad
+
 /-- Strict four-step chain of Bishop topologies on `BishopSet.real`. -/
 theorem strict_chain_real :
     trivial BishopSet.real < bicReal.bounded ∧
@@ -564,33 +662,46 @@ namespace BishopSpace
 @[expose] def topologySet (F : BishopSpace.{u}) : BishopSet.{u} :=
   ⟨{f : BishopFun F.set BishopSet.real // f ∈ F.topology}, ⟨fun f g ↦ f.1 ≈ g.1,
     ⟨fun f ↦ Setoid.refl f.1, fun h ↦ Setoid.symm h, fun h₁ h₂ ↦ Setoid.trans h₁ h₂⟩⟩⟩
+
 /-- Equivalence in `F.topologySet` coincides with equality of the underlying Bishop functions. -/
 @[simp] lemma topologySet_equiv_iff {F : BishopSpace.{u}} {f g : F.topologySet} :
     f ≈ g ↔ f.1 = g.1 := BishopFun.real_equiv_iff_eq
+
 /-- The canonical Bishop space of real numbers `ℝ` equipped with `BishopTopology.bicReal`. -/
 @[expose] def real : BishopSpace.{0} := ⟨BishopSet.real, BishopTopology.bicReal⟩
+
 /-- Underlying Bishop set of `BishopSpace.real`. -/
 @[simp] lemma real_set : BishopSpace.real.set = BishopSet.real := rfl
+
 /-- Underlying Bishop topology of `BishopSpace.real`. -/
 @[simp] lemma real_topology : BishopSpace.real.topology = BishopTopology.bicReal := rfl
+
 /-- The bounded Bishop space `(F.set, F.topology.bounded)` associated to `F`. -/
 @[expose] def bounded (F : BishopSpace.{u}) : BishopSpace.{u} := ⟨F.set, F.topology.bounded⟩
+
 /-- Underlying Bishop set of `F.bounded`. -/
 @[simp] lemma bounded_set (F : BishopSpace.{u}) : F.bounded.set = F.set := rfl
+
 /-- Underlying Bishop topology of `F.bounded`. -/
 @[simp] lemma bounded_topology (F : BishopSpace.{u}) :
     F.bounded.topology = F.topology.bounded := rfl
+
 /-- The trivial Bishop space on `X`. -/
 @[expose] def trivial (X : BishopSet.{u}) : BishopSpace.{u} := ⟨X, BishopTopology.trivial X⟩
+
 /-- Underlying Bishop set of `BishopSpace.trivial X`. -/
 @[simp] lemma trivial_set (X : BishopSet.{u}) : (BishopSpace.trivial X).set = X := rfl
+
 /-- Underlying Bishop topology of `BishopSpace.trivial X`. -/
 @[simp] lemma trivial_topology (X : BishopSet.{u}) :
     (BishopSpace.trivial X).topology = BishopTopology.trivial X := rfl
+
 /-- The discrete Bishop space on `X`. -/
 @[expose] def discrete (X : BishopSet.{u}) : BishopSpace.{u} := ⟨X, BishopTopology.discrete X⟩
+
 /-- Underlying Bishop set of `BishopSpace.discrete X`. -/
 @[simp] lemma discrete_set (X : BishopSet.{u}) : (BishopSpace.discrete X).set = X := rfl
+
 /-- Underlying Bishop topology of `BishopSpace.discrete X`. -/
 @[simp] lemma discrete_topology (X : BishopSet.{u}) :
     (BishopSpace.discrete X).topology = BishopTopology.discrete X := rfl
@@ -619,16 +730,20 @@ variable {X : BishopSet.{u}}
   uniformClosure_subset' _ hf := by
     choose g hg hfg using fun n : ℕ ↦ hf ((1 / 2 : ℝ) ^ (n + 1)) (by positivity)
     exact BishopClosurePred.uniformLimit g hg hfg
+
 /-- Membership characterization for `BishopTopology.bishopClosure`. -/
 lemma mem_bishopClosure_iff {F₀ : Set (BishopFun X BishopSet.real)}
     {f : BishopFun X BishopSet.real} : f ∈ bishopClosure F₀ ↔ BishopClosurePred F₀ f := Iff.rfl
+
 /-- Every function in the subbase `F₀` belongs to `bishopClosure F₀`. -/
 theorem subset_bishopClosure (F₀ : Set (BishopFun X BishopSet.real)) : F₀ ⊆ bishopClosure F₀ :=
   fun _ hf ↦ BishopClosurePred.mem_subbase hf
+
 /-- If `f ∈ F₀`, then `f ∈ bishopClosure F₀`. -/
 theorem mem_bishopClosure_of_mem {F₀ : Set (BishopFun X BishopSet.real)}
     {f : BishopFun X BishopSet.real} (hf : f ∈ F₀) : f ∈ bishopClosure F₀ :=
   BishopClosurePred.mem_subbase hf
+
 /-- Induction principle for the inductive Bishop closure `bishopClosure F₀`. -/
 theorem bishopClosure_induction {F₀ : Set (BishopFun X BishopSet.real)}
     {P : BishopFun X BishopSet.real → Prop}
@@ -644,6 +759,7 @@ theorem bishopClosure_induction {F₀ : Set (BishopFun X BishopSet.real)}
   | add hf₁ hf₂ ih₁ ih₂ => exact h_add hf₁ hf₂ ih₁ ih₂
   | compReal hφ hf₁ ih => exact h_comp hφ hf₁ ih
   | uniformLimit g hg hfg ih => exact h_limit g hg ih hfg
+
 /-- `bishopClosure F₀` is the least Bishop topology on `X` containing `F₀`. -/
 theorem bishopClosure_le_iff {F₀ : Set (BishopFun X BishopSet.real)} {G : BishopTopology X} :
     bishopClosure F₀ ≤ G ↔ F₀ ⊆ G := by
@@ -655,19 +771,23 @@ theorem bishopClosure_le_iff {F₀ : Set (BishopFun X BishopSet.real)} {G : Bish
   have hpow : (1 / 2 : ℝ) ^ (n + 1) ≤ (1 / 2 : ℝ) ^ n := by
     rw [pow_succ]; exact mul_le_of_le_one_right (by positivity) (by norm_num)
   exact ⟨g n, hgG n, (hfg n).mono (le_trans hpow hn.le)⟩
+
 /-- Monotonicity of `bishopClosure` with respect to subbase inclusion. -/
 theorem bishopClosure_mono {F₀ F₁ : Set (BishopFun X BishopSet.real)} (h : F₀ ⊆ F₁) :
     bishopClosure F₀ ≤ bishopClosure F₁ :=
   bishopClosure_le_iff.mpr (h.trans (subset_bishopClosure F₁))
+
 /-- Applying `bishopClosure` to an existing Bishop topology returns the same topology. -/
 @[simp] theorem bishopClosure_self (F : BishopTopology X) :
     bishopClosure (F : Set (BishopFun X BishopSet.real)) = F :=
   le_antisymm (bishopClosure_le_iff.mpr Set.Subset.rfl)
     (SetLike.coe_subset_coe.mp (subset_bishopClosure (F : Set (BishopFun X BishopSet.real))))
+
 /-- `bishopClosure` is idempotent. -/
 theorem bishopClosure_idem (F₀ : Set (BishopFun X BishopSet.real)) :
     bishopClosure (bishopClosure F₀ : Set (BishopFun X BishopSet.real)) = bishopClosure F₀ :=
   bishopClosure_self _
+
 /-- `BishopTopology.bishopClosure` and `SetLike.coe` form a Galois insertion. -/
 @[expose] def bishopClosureGI (X : BishopSet.{u}) :
     GaloisInsertion (bishopClosure (X := X)) SetLike.coe where
@@ -680,10 +800,12 @@ theorem bishopClosure_idem (F₀ : Set (BishopFun X BishopSet.real)) :
   le_l_u G :=
     SetLike.coe_subset_coe.mp (subset_bishopClosure (G : Set (BishopFun X BishopSet.real)))
   choice_eq F₀ hF₀ := by ext f; exact ⟨fun hf ↦ mem_bishopClosure_of_mem hf, fun hf ↦ hF₀ hf⟩
+
 /-- The inductive closure `bishopClosure F₀` equals the intersection of topologies over `F₀`. -/
 theorem bishopClosure_eq_sInf (F₀ : Set (BishopFun X BishopSet.real)) :
     bishopClosure F₀ = sInf {G : BishopTopology X | F₀ ⊆ G} :=
   le_antisymm (le_sInf fun _ hG ↦ bishopClosure_le_iff.mpr hG) (sInf_le (subset_bishopClosure F₀))
+
 /-- Binary supremum of two Bishop topologies is the closure of their union. -/
 theorem sup_eq_bishopClosure (F G : BishopTopology X) :
     F ⊔ G = bishopClosure ((F : Set (BishopFun X BishopSet.real)) ∪ G) :=
@@ -692,6 +814,7 @@ theorem sup_eq_bishopClosure (F G : BishopTopology X) :
       (fun _ hg ↦ mem_bishopClosure_of_mem (.inr hg)))
     (bishopClosure_le_iff.mpr (Set.union_subset (SetLike.coe_subset_coe.mpr le_sup_left)
       (SetLike.coe_subset_coe.mpr le_sup_right)))
+
 /-- Arbitrary supremum of Bishop topologies is the closure of their union. -/
 theorem sSup_eq_bishopClosure (S : Set (BishopTopology X)) :
     sSup S = bishopClosure (⋃ F ∈ S, (F : Set (BishopFun X BishopSet.real))) :=
@@ -718,61 +841,82 @@ variable {F : BishopSpace.{u}} {G : BishopSpace.{v}} {H : BishopSpace.{w}}
 instance instFunLike : FunLike (BishopHom F G) F.set G.set where
   coe h := h.toFun
   coe_injective h₁ h₂ h := by cases h₁; cases h₂; congr; exact BishopFun.coe_injective h
+
 /-- Underlying `toFun` agrees pointwise with coercion. -/
 @[simp] lemma toFun_apply (h : BishopHom F G) (x : F.set) : h.toFun x = h x := rfl
+
 /-- Evaluation of `BishopHom.mk f hf`. -/
 @[simp] lemma mk_apply (f : BishopFun F.set G.set) (hf) (x : F.set) : mk f hf x = f x := rfl
+
 /-- Extensionality for Bishop morphisms: two morphisms agreeing at every point are equal. -/
 @[ext] theorem ext {h₁ h₂ : BishopHom F G} (h : ∀ x : F.set, h₁ x = h₂ x) : h₁ = h₂ :=
   DFunLike.ext h₁ h₂ h
+
 /-- A Bishop morphism preserves Bishop equality on the underlying Bishop sets. -/
 lemma map_rel (h : BishopHom F G) {x y : F.set} (hxy : x ≈ y) : h x ≈ h y := h.toFun.map_rel hxy
+
 /-- Pullback of any `g ∈ G.topology` along `h : BishopHom F G` lies in `F.topology`. -/
 lemma pullback_mem (h : BishopHom F G) {g : BishopFun G.set BishopSet.real}
     (hg : g ∈ G.topology) : g.comp h.toFun ∈ F.topology := h.pullback_mem' hg
+
 /-- Pointwise Bishop equivalence on `BishopHom F G`. -/
 instance instSetoid : Setoid (BishopHom F G) where
   r h₁ h₂ := h₁.toFun ≈ h₂.toFun
   iseqv := ⟨fun h ↦ Setoid.refl h.toFun, fun h ↦ Setoid.symm h, fun h₁ h₂ ↦ Setoid.trans h₁ h₂⟩
+
 /-- Equivalence of Bishop morphisms holds pointwise on `F.set`. -/
 lemma equiv_iff {h₁ h₂ : BishopHom F G} : h₁ ≈ h₂ ↔ ∀ x : F.set, h₁ x ≈ h₂ x := Iff.rfl
+
 /-- The Bishop set `Mor(F, G)` of all Bishop morphisms from `F` to `G`. -/
 @[expose] def spaceSet (F : BishopSpace.{u}) (G : BishopSpace.{v}) : BishopSet.{max u v} :=
   ⟨BishopHom F G, inferInstance⟩
+
 /-- `FunLike` coercion on `BishopHom.spaceSet F G`. -/
 instance instFunLikeSpaceSet : FunLike (spaceSet F G) F.set G.set :=
   inferInstanceAs (FunLike (BishopHom F G) F.set G.set)
+
 /-- Equivalence in `BishopHom.spaceSet F G` holds pointwise on `F.set`. -/
 lemma spaceSet_equiv_iff {h₁ h₂ : spaceSet F G} : h₁ ≈ h₂ ↔ ∀ x : F.set, h₁ x ≈ h₂ x :=
   Iff.rfl
+
 /-- The identity Bishop morphism on a Bishop space `F`. -/
 @[expose] def id (F : BishopSpace.{u}) : BishopHom F F := ⟨BishopFun.id F.set, fun _ hg ↦ hg⟩
+
 /-- Underlying Bishop function of `BishopHom.id F`. -/
 @[simp] lemma id_toFun (F : BishopSpace.{u}) : (BishopHom.id F).toFun = BishopFun.id F.set := rfl
+
 /-- Evaluation of `BishopHom.id F`. -/
 @[simp] lemma id_apply (F : BishopSpace.{u}) (x : F.set) : BishopHom.id F x = x := rfl
+
 /-- Composition of Bishop morphisms `k : BishopHom G H` and `h : BishopHom F G`. -/
 @[expose] def comp (k : BishopHom G H) (h : BishopHom F G) : BishopHom F H :=
   ⟨k.toFun.comp h.toFun, fun _ hg ↦ h.pullback_mem (k.pullback_mem hg)⟩
+
 /-- Underlying Bishop function of `k.comp h`. -/
 @[simp] lemma comp_toFun (k : BishopHom G H) (h : BishopHom F G) :
     (k.comp h).toFun = k.toFun.comp h.toFun := rfl
+
 /-- Evaluation of `k.comp h`. -/
 @[simp] lemma comp_apply (k : BishopHom G H) (h : BishopHom F G) (x : F.set) :
     (k.comp h) x = k (h x) := rfl
+
 /-- Left identity law for `BishopHom.comp`. -/
 @[simp] lemma id_comp (h : BishopHom F G) : (BishopHom.id G).comp h = h := rfl
+
 /-- Right identity law for `BishopHom.comp`. -/
 @[simp] lemma comp_id (h : BishopHom F G) : h.comp (BishopHom.id F) = h := rfl
+
 /-- Associativity of `BishopHom.comp`. -/
 @[simp] lemma comp_assoc {K : BishopSpace.{u}} {F : BishopSpace.{v}} {G : BishopSpace.{w}}
     {H : BishopSpace.{t}} (l : BishopHom G H) (k : BishopHom F G) (h : BishopHom K F) :
     (l.comp k).comp h = l.comp (k.comp h) := rfl
+
 /-- The induced pullback Bishop function `h* : BishopFun G.topologySet F.topologySet`. -/
 @[expose] def pullbackMap (h : BishopHom F G) : BishopFun G.topologySet F.topologySet where
   toFun g := ⟨g.1.comp h.toFun, h.pullback_mem g.2⟩
   map_rel' _ _ hg := BishopSpace.topologySet_equiv_iff.mpr
     (congrArg (·.comp h.toFun) (BishopSpace.topologySet_equiv_iff.mp hg))
+
 /-- Evaluation of `BishopHom.pullbackMap`. -/
 @[simp] lemma pullbackMap_apply (h : BishopHom F G) (g : G.topologySet) :
     (h.pullbackMap g).1 = g.1.comp h.toFun := rfl
@@ -792,9 +936,11 @@ identifying the topology `F` with morphisms `F → ℝ`. -/
       (BishopFun.ext fun x ↦ BishopSet.real_equiv_iff.mp (hh x))⟩
   left_inv _ := BishopSpace.topologySet_equiv_iff.mpr rfl
   right_inv _ _ := BishopSet.real_equiv_iff.mpr rfl
+
 /-- Underlying function of the forward map of `BishopHom.realEquivTopology`. -/
 @[simp] lemma realEquivTopology_toFun_toFun (F : BishopSpace.{u}) (f : F.topologySet) :
     ((realEquivTopology F).toFun f).toFun = f.1 := rfl
+
 /-- Evaluation of the inverse map of `BishopHom.realEquivTopology`. -/
 @[simp] lemma realEquivTopology_invFun_apply (F : BishopSpace.{u})
     (h : spaceSet F BishopSpace.real) : ((realEquivTopology F).invFun h).1 = h.toFun := rfl
@@ -805,6 +951,7 @@ end BishopHom
 theorem bishopHom_real_equiv_topology (F : BishopSpace.{u}) :
     BishopSet.Equiv F.topologySet (BishopHom.spaceSet F BishopSpace.real) :=
   ⟨BishopHom.realEquivTopology F⟩
+
 /-- The $\bigvee$-lifting theorem for Bishop morphisms: `h : BishopFun F.set Y` pulls back
 `BishopTopology.bishopClosure G₀` into `F.topology` iff it pulls back every `g₀ ∈ G₀`. -/
 theorem bishopHom_vee_lifting (F : BishopSpace.{u}) {Y : BishopSet.{v}}
@@ -829,16 +976,20 @@ section LiftingAndOpenness
     (hh : ∀ g₀ ∈ G₀, g₀.comp h ∈ F.topology) :
     BishopHom F ⟨Y, BishopTopology.bishopClosure G₀⟩ :=
   ⟨h, fun _ hg ↦ (bishopHom_vee_lifting F G₀ h).mpr hh _ hg⟩
+
 /-- A Bishop morphism `h : BishopHom F G` is *open* if every function `f ∈ F.topology` factors as
 `g.comp h.toFun` for some `g ∈ G.topology`. -/
 @[expose] def IsOpen {F : BishopSpace.{u}} {G : BishopSpace.{v}} (h : BishopHom F G) : Prop :=
   ∀ f ∈ F.topology, ∃ g ∈ G.topology, f = g.comp h.toFun
+
 /-- Definitional unfolding of `BishopHom.IsOpen`. -/
 lemma isOpen_def {F : BishopSpace.{u}} {G : BishopSpace.{v}} (h : BishopHom F G) :
     h.IsOpen = ∀ f ∈ F.topology, ∃ g ∈ G.topology, f = g.comp h.toFun := rfl
+
 /-- Characterization of `BishopHom.IsOpen`. -/
 lemma isOpen_iff {F : BishopSpace.{u}} {G : BishopSpace.{v}} (h : BishopHom F G) :
     h.IsOpen ↔ ∀ f ∈ F.topology, ∃ g ∈ G.topology, f = g.comp h.toFun := Iff.rfl
+
 /-- A Bishop morphism `h : BishopHom F G` is open iff `h.pullbackMap` is surjective. -/
 theorem isOpen_iff_isSurjective_pullbackMap {F : BishopSpace.{u}} {G : BishopSpace.{v}}
     (h : BishopHom F G) : h.IsOpen ↔ h.pullbackMap.IsSurjective :=
@@ -846,8 +997,10 @@ theorem isOpen_iff_isSurjective_pullbackMap {F : BishopSpace.{u}} {G : BishopSpa
     ⟨⟨g, hg⟩, BishopSpace.topologySet_equiv_iff.mpr hfg.symm⟩,
    fun hsurj f hf ↦ let ⟨g, hg⟩ := hsurj ⟨f, hf⟩
     ⟨g.1, g.2, (BishopSpace.topologySet_equiv_iff.mp hg).symm⟩⟩
+
 /-- The identity Bishop morphism is open. -/
 theorem isOpen_id (F : BishopSpace.{u}) : (BishopHom.id F).IsOpen := fun f hf ↦ ⟨f, hf, rfl⟩
+
 /-- The composition of two open Bishop morphisms is open. -/
 theorem IsOpen.comp {F : BishopSpace.{u}} {G : BishopSpace.{v}} {H : BishopSpace.{w}}
     {k : BishopHom G H} {h : BishopHom F G} (hk : k.IsOpen) (hh : h.IsOpen) :
@@ -872,30 +1025,40 @@ variable {F : BishopSpace.{u}} {G : BishopSpace.{v}} {H : BishopSpace.{w}}
 /-- Forget the topological data of a `BishopIso` to obtain a `BishopEquiv`. -/
 @[expose] def toBishopEquiv (e : BishopIso F G) : BishopEquiv F.set G.set :=
   ⟨e.toHom.toFun, e.invHom.toFun, e.left_inv, e.right_inv⟩
+
 /-- Identity Bishop isomorphism on a Bishop space `F`. -/
 @[expose] def refl (F : BishopSpace.{u}) : BishopIso F F :=
   ⟨BishopHom.id F, BishopHom.id F, Setoid.refl, Setoid.refl⟩
+
 /-- Forward morphism of `BishopIso.refl F`. -/
 @[simp] lemma refl_toHom (F : BishopSpace.{u}) : (BishopIso.refl F).toHom = BishopHom.id F := rfl
+
 /-- Inverse morphism of `BishopIso.refl F`. -/
 @[simp] lemma refl_invHom (F : BishopSpace.{u}) : (BishopIso.refl F).invHom = BishopHom.id F := rfl
+
 /-- Symmetry (inversion) of a Bishop isomorphism. -/
 @[expose] def symm (e : BishopIso F G) : BishopIso G F :=
   ⟨e.invHom, e.toHom, e.right_inv, e.left_inv⟩
+
 /-- Forward morphism of `e.symm`. -/
 @[simp] lemma symm_toHom (e : BishopIso F G) : e.symm.toHom = e.invHom := rfl
+
 /-- Inverse morphism of `e.symm`. -/
 @[simp] lemma symm_invHom (e : BishopIso F G) : e.symm.invHom = e.toHom := rfl
+
 /-- Double symmetry of a Bishop isomorphism is the identity. -/
 @[simp] lemma symm_symm (e : BishopIso F G) : e.symm.symm = e := rfl
+
 /-- Transitivity (composition) of Bishop isomorphisms. -/
 @[expose] def trans (e₁ : BishopIso F G) (e₂ : BishopIso G H) : BishopIso F H :=
   ⟨e₂.toHom.comp e₁.toHom, e₁.invHom.comp e₂.invHom,
     fun x ↦ Setoid.trans (e₁.invHom.map_rel (e₂.left_inv (e₁.toHom x))) (e₁.left_inv x),
     fun z ↦ Setoid.trans (e₂.toHom.map_rel (e₁.right_inv (e₂.invHom z))) (e₂.right_inv z)⟩
+
 /-- Forward morphism of `e₁.trans e₂`. -/
 @[simp] lemma trans_toHom (e₁ : BishopIso F G) (e₂ : BishopIso G H) :
     (e₁.trans e₂).toHom = e₂.toHom.comp e₁.toHom := rfl
+
 /-- Inverse morphism of `e₁.trans e₂`. -/
 @[simp] lemma trans_invHom (e₁ : BishopIso F G) (e₂ : BishopIso G H) :
     (e₁.trans e₂).invHom = e₁.invHom.comp e₂.invHom := rfl
@@ -903,17 +1066,22 @@ end BishopIso
 namespace BishopSpace
 /-- Two Bishop spaces `F` and `G` are *isomorphic* (`F.Iso G`) if `Nonempty (BishopIso F G)`. -/
 @[expose] def Iso (F : BishopSpace.{u}) (G : BishopSpace.{v}) : Prop := Nonempty (BishopIso F G)
+
 /-- Definitional unfolding of `BishopSpace.Iso`. -/
 lemma iso_def (F : BishopSpace.{u}) (G : BishopSpace.{v}) :
     F.Iso G = Nonempty (BishopIso F G) := rfl
+
 /-- Characterization of `BishopSpace.Iso`. -/
 lemma iso_iff (F : BishopSpace.{u}) (G : BishopSpace.{v}) :
     F.Iso G ↔ Nonempty (BishopIso F G) := Iff.rfl
+
 /-- Every Bishop space is isomorphic to itself. -/
 theorem iso_refl (F : BishopSpace.{u}) : F.Iso F := ⟨BishopIso.refl F⟩
+
 /-- Symmetry of `BishopSpace.Iso`. -/
 theorem iso_symm {F : BishopSpace.{u}} {G : BishopSpace.{v}} (h : F.Iso G) : G.Iso F :=
   let ⟨e⟩ := h; ⟨e.symm⟩
+
 /-- Transitivity of `BishopSpace.Iso`. -/
 theorem iso_trans {F : BishopSpace.{u}} {G : BishopSpace.{v}} {H : BishopSpace.{w}}
     (h₁ : F.Iso G) (h₂ : G.Iso H) : F.Iso H :=
@@ -938,6 +1106,7 @@ theorem isOpen_iff_exists_iso_of_bishopEquiv {F : BishopSpace.{u}} {G : BishopSp
   · subst hiso
     refine ⟨f.comp iso.invHom.toFun, iso.invHom.pullback_mem hf, BishopFun.ext fun x ↦ ?_⟩
     simpa using (BishopSet.real_equiv_iff.mp (f.map_rel (iso.left_inv x))).symm
+
 /-- Non-open bijective morphism witness: the identity map from `BishopSpace.discrete BishopSet.real`
 to `BishopSpace.trivial BishopSet.real` is a Bishop morphism whose underlying map is a
 `BishopEquiv`, yet it is not open. -/
@@ -952,6 +1121,7 @@ theorem id_discrete_to_trivial_real_not_isOpen :
   have eval (r : ℝ) : r = a := by
     have c := DFunLike.congr_fun hid r; change r = g (h r) at c; rw [ha] at c; exact c
   linarith [eval 0, eval 1]
+
 /-- Concrete non-discrete Bishop space witness on `BishopSet.intModTwo`: the closure generated by
 `BishopFun.intModTwoParity` separates `0` and `1` while respecting congruence modulo `2`. -/
 theorem intModTwo_parity_mem_bishopClosure :

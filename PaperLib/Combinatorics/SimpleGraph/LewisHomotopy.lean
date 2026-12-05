@@ -215,11 +215,14 @@ private noncomputable def reduceCons {u v w : V} (h : G.Adj u v) : G.Walk v w �
   | .nil => .cons h .nil
   | .cons (v := u') h' r => by
     classical exact if hu : u = u' then hu ▸ r else .cons h (.cons h' r)
+
 private lemma reduceCons_cons_eq {u v w : V} (h : G.Adj u v) (h' : G.Adj v u) (r : G.Walk u w) :
     reduceCons h (.cons h' r) = r := by classical simp [reduceCons]
+
 private lemma reduceCons_cons_ne {u v u' w : V} (h : G.Adj u v) (h' : G.Adj v u')
     (r : G.Walk u' w) (hne : u ≠ u') : reduceCons h (.cons h' r) = .cons h (.cons h' r) := by
   classical simp [reduceCons, hne]
+
 private lemma reduceCons_relHomotopic {u v w : V} (h : G.Adj u v) :
     ∀ (r : G.Walk v w), (reduceCons h r).RelHomotopic (fun _ ↦ False) (.cons h r)
   | .nil => .refl _
@@ -227,6 +230,7 @@ private lemma reduceCons_relHomotopic {u v w : V} (h : G.Adj u v) :
     by_cases hu : u = u'
     · subst hu; rw [reduceCons_cons_eq]; exact (Walk.RelHomotopic.cancel_backtrack .nil h r').symm
     · rw [reduceCons_cons_ne _ _ _ hu]; exact .refl _
+
 private lemma isReduced_reduceCons {u v w : V} (h : G.Adj u v) :
     ∀ {r : G.Walk v w}, r.IsReduced → (reduceCons h r).IsReduced
   | .nil, _ => Walk.isReduced_cons_nil h
@@ -234,6 +238,7 @@ private lemma isReduced_reduceCons {u v w : V} (h : G.Adj u v) :
     by_cases hu : u = u'
     · subst hu; rw [reduceCons_cons_eq]; exact hr.of_append_right (p := .cons h' .nil)
     · rw [reduceCons_cons_ne _ _ _ hu]; exact (Walk.isReduced_cons_cons_iff h h' r').mpr ⟨hu, hr⟩
+
 private lemma length_reduceCons_le {u v w : V} (h : G.Adj u v) :
     ∀ (r : G.Walk v w), (reduceCons h r).length ≤ r.length + 1
   | .nil => by simp [reduceCons]
@@ -241,6 +246,7 @@ private lemma length_reduceCons_le {u v w : V} (h : G.Adj u v) :
     by_cases hu : u = u'
     · subst hu; rw [reduceCons_cons_eq]; simp; omega
     · rw [reduceCons_cons_ne _ _ _ hu]; simp
+
 private lemma reduceCons_cancel {u y v : V} (h : G.Adj u y) :
     ∀ {r : G.Walk u v}, r.IsReduced → reduceCons h (reduceCons h.symm r) = r
   | .nil, _ => by rw [reduceCons, reduceCons_cons_eq]
@@ -397,11 +403,13 @@ private lemma walk_concat_inj_right {u v w : V} {p₁ p₂ : G.Walk u v} {h₁ h
     (heq : p₁.concat h₁ = p₂.concat h₂) : p₁ = p₂ := by
   have hrev := congrArg Walk.reverse heq; rw [Walk.reverse_concat, Walk.reverse_concat] at hrev
   exact Walk.reverse_injective (walk_cons_inj hrev)
+
 private lemma walk_cons_concat_append_eq {v y z : V} (h : G.Adj v y) (r : G.Walk y z)
     (q : G.Walk z z) :
     (Walk.cons h r).append (q.append (Walk.cons h r).reverse) =
       Walk.cons h ((r.append (q.append r.reverse)).concat h.symm) := by
   simp only [Walk.cons_append, Walk.reverse_cons, Walk.concat_eq_append, Walk.append_assoc]
+
 private lemma exists_cyclicallyReduced_decomp_aux :
     ∀ n : ℕ, ∀ {x : V} (p : G.Walk x x), p.length ≤ n → p.IsReduced →
       ∃ (y : V) (r : G.Walk x y) (q : G.Walk y y),
@@ -434,6 +442,7 @@ private lemma exists_cyclicallyReduced_decomp_aux :
           obtain ⟨y, r, q, hq, hm_d⟩ := exists_cyclicallyReduced_decomp_aux n m hm_len hm_red
           exact ⟨y, .cons h₁ r, q, hq,
             by rw [walk_cons_concat_append_eq h₁ r q, ← hm_d, hp_eq]⟩
+
 private lemma not_decomp_nil_cons {x y z : V} {q₁ : G.Walk x x} {h₂ : G.Adj x y} {r₂ : G.Walk y z}
     {q₂ : G.Walk z z} (hq₁ : q₁.IsCyclicallyReduced)
     (heq : q₁ = (Walk.cons h₂ r₂).append (q₂.append (Walk.cons h₂ r₂).reverse)) : False := by
@@ -443,6 +452,7 @@ private lemma not_decomp_nil_cons {x y z : V} {q₁ : G.Walk x x} {h₂ : G.Adj 
     have hcr := hq₁.2.resolve_left (by simp)
     rw [heq, walk_cons_concat_append_eq, Walk.snd_cons, ← Walk.concat_cons,
       Walk.penultimate_concat] at hcr; exact hcr rfl
+
 private lemma cyclicallyReduced_decomp_unique_aux :
     ∀ {x y₁ y₂ : V} (r₁ : G.Walk x y₁) (r₂ : G.Walk x y₂)
       (q₁ : G.Walk y₁ y₁) (q₂ : G.Walk y₂ y₂),
@@ -516,6 +526,7 @@ private lemma cyclicallyReducedCore_length_eq {x y : V} {p : G.Walk x x} (hp : p
     (r : G.Walk x y) {q : G.Walk y y} (hq : q.IsCyclicallyReduced)
     (heq : p = r.append (q.append r.reverse)) : (p.cyclicallyReducedCore hp).length = q.length := by
   have huniq := (Walk.cyclicallyReduced_decomp_unique hp hq heq).symm; cases huniq; rfl
+
 private lemma isCyclicallyReduced_rotate_left {y z : V} (h : G.Adj y z) (m : G.Walk z y)
     (hc : (Walk.cons h m).IsCyclicallyReduced) : (m.concat h).IsCyclicallyReduced := by
   have hcr := hc.1
@@ -532,17 +543,20 @@ private lemma isCyclicallyReduced_rotate_left {y z : V} (h : G.Adj y z) (m : G.W
         fun _ _ ↦ by rw [← hpen, Walk.snd_cons]; exact hne.symm
     · rw [Walk.penultimate_concat, Walk.concat_cons, Walk.snd_cons]
       exact ((Walk.isReduced_cons_cons_iff h h₂ m₂).mp hcr).1.symm
+
 private lemma isCyclicallyReduced_rotate_right {y z : V} (m : G.Walk y z) (h : G.Adj z y)
     (hc : (m.concat h).IsCyclicallyReduced) : (Walk.cons h m).IsCyclicallyReduced := by
   have hrev := (Walk.isCyclicallyReduced_reverse_iff _).mpr hc; rw [Walk.reverse_concat] at hrev
   rw [← Walk.isCyclicallyReduced_reverse_iff, Walk.reverse_cons]
   exact isCyclicallyReduced_rotate_left h.symm m.reverse hrev
+
 private lemma penultimate_append_cons {u v w z : V} :
     ∀ (p : G.Walk u v) (h : G.Adj v w) (q : G.Walk w z),
       (p.append (.cons h q)).penultimate = (Walk.cons h q).penultimate
   | .nil, _, _ => rfl | .cons _ .nil, _, _ => by simp [Walk.penultimate]
   | .cons _ (.cons h' p'), h, q => by
     simpa [Walk.cons_append, Walk.penultimate] using penultimate_append_cons (.cons h' p') h q
+
 private lemma relFundamentalGroup_ind {x : V} {C : ∀ {v : V}, G.Walk v v → Prop}
     {motive : RelFundamentalGroup G C x → Prop}
     (h : ∀ w : G.Walk x x, motive (RelHomotopyClass.mk w)) (u : RelFundamentalGroup G C x) :
@@ -810,6 +824,7 @@ private lemma exists_closed_subwalk_of_not_nodup_support {G : SimpleGraph V} :
         by simp [Walk.take_spec]⟩
     · obtain ⟨z, a, c, b, hc, hw'⟩ := exists_closed_subwalk_of_not_nodup_support w' (hnd hu)
       exact ⟨z, .cons h a, c, b, hc, by rw [Walk.cons_append, hw']⟩
+
 private lemma closed_walk_split_noncycle {G : SimpleGraph V} {y : V} (w : G.Walk y y)
     (hcyc : ¬w.IsCycle) (h3 : 3 ≤ w.length) :
     ∃ (z : V) (p₁ : G.Walk y z) (c : G.Walk z z) (b : G.Walk z y),
@@ -828,6 +843,7 @@ private lemma closed_walk_split_noncycle {G : SimpleGraph V} {y : V} (w : G.Walk
       rw [hw₁, Walk.length_cons, Walk.length_append, Walk.length_append, Walk.length_cons]; omega
     refine ⟨z, .cons h₁ a, c, b, by rw [hw₁]; rfl, by simp, hc_pos, ?_, ?_⟩ <;>
       · simp only [Walk.length_cons, Walk.length_append] at hw_len ⊢; omega
+
 private lemma closed_walk_lt_three_backtrack {G : SimpleGraph V} {y : V} (w : G.Walk y y)
     (hne : w ≠ .nil) (h3 : w.length < 3) :
     ∃ (v : V) (h₁ : G.Adj y v) (h₂ : G.Adj v y), w = .cons h₁ (.cons h₂ .nil) :=
@@ -836,6 +852,7 @@ private lemma closed_walk_lt_three_backtrack {G : SimpleGraph V} {y : V} (w : G.
   | .cons h₁ .nil => (G.ne_of_adj h₁ rfl).elim
   | .cons h₁ (.cons h₂ .nil) => ⟨_, h₁, h₂, rfl⟩
   | .cons _ (.cons _ (.cons _ _)) => by simp at h3; omega
+
 private lemma relHomotopic_nil_of_cycle_length_le {G : SimpleGraph V} (i : ℕ) :
     ∀ n : ℕ, ∀ {y : V} (w : G.Walk y y), w.length ≤ n → w.length ≤ i →
       w.RelHomotopic (fun c ↦ c.IsCycle ∧ c.length ≤ i) .nil
@@ -853,6 +870,7 @@ private lemma relHomotopic_nil_of_cycle_length_le {G : SimpleGraph V} (i : ℕ) 
           have ih_w := relHomotopic_nil_of_cycle_length_le i (n - 1)
             (p₁.append b) (by omega) (by omega)
           rw [hw_eq]; exact ((ih_c.append_right b).append_left p₁).trans (by simpa using ih_w)
+
 private lemma mk_append_conj_eq_mul {G : SimpleGraph V} {x u v u' : V}
     (p : G.Walk x u) (a : G.Walk u v) (c : G.Walk v v) (b : G.Walk v u') (q : G.Walk u' x) :
     (RelHomotopyClass.mk (C := fun _ ↦ False) (p.append ((a.append (c.append b)).append q)) :
@@ -863,6 +881,7 @@ private lemma mk_append_conj_eq_mul {G : SimpleGraph V} {x u v u' : V}
   have hcan := ((Walk.RelHomotopic.reverse_append_self (C := fun _ ↦ False)
     (p.append a)).symm.append_right (b.append q)).append_left c
   simpa [Walk.append_assoc] using hcan.append_left (p.append a)
+
 private lemma mk_conj_mem_normalClosure_cycles {G : SimpleGraph V} (x : V) (i : ℕ) :
     ∀ n : ℕ, ∀ {y : V} (r : G.Walk x y) (w : G.Walk y y), w.length ≤ n → w.length ≤ i →
       (RelHomotopyClass.mk (C := fun _ ↦ False) (r.append (w.append r.reverse)) :
@@ -930,6 +949,7 @@ private def ofEmptyFun (G : SimpleGraph V) (C : ∀ {v : V}, G.Walk v v → Prop
     RelFundamentalGroup G (fun _ ↦ False) x → RelFundamentalGroup G C x :=
   Quotient.lift (fun w ↦ RelHomotopyClass.mk (C := C) w)
     fun _ _ h ↦ RelHomotopyClass.mk_eq_mk_iff.mpr (h.mono fun _ hc ↦ hc.elim)
+
 private lemma ofEmptyFun_mk (G : SimpleGraph V) (C : ∀ {v : V}, G.Walk v v → Prop)
     {x : V} (w : G.Walk x x) :
     ofEmptyFun G C x (RelHomotopyClass.mk w) = RelHomotopyClass.mk w := by
@@ -1316,6 +1336,7 @@ private lemma relHomotopic_of_append_reverse_eq_cell {V : Type*} {G : SimpleGrap
     rw [← heq, ← Walk.append_assoc]
     simpa using (Walk.RelHomotopic.reverse_append_self (C := C) r).symm.append_left w
   h1.trans (by simpa using Walk.RelHomotopic.cell (C := C) .nil hc r)
+
 private lemma isRelSimplyConnected_of_spanning_tree_step {V : Type*} {G : SimpleGraph V}
     {C : ∀ {v : V}, G.Walk v v → Prop} (hG : G.Connected) (x : V) (p₀ : ∀ v : V, G.Walk x v)
     (hp₀ : p₀ x = .nil)
@@ -1330,6 +1351,7 @@ private lemma isRelSimplyConnected_of_spanning_tree_step {V : Type*} {G : Simple
     rw [show (p₀ u).append (.cons hadj q') = ((p₀ u).append (.cons hadj .nil)).append q' from
       by rw [← Walk.append_assoc, Walk.cons_append, Walk.nil_append]]
     exact ((hstep hadj).append_right q').trans ih
+
 private lemma completeThree_isRelSimplyConnected :
     (⊤ : SimpleGraph (Fin 3)).IsRelSimplyConnected (fun c ↦ c.IsCycle ∧ c.length ≤ 3) := by
   let G : SimpleGraph (Fin 3) := ⊤
@@ -1347,6 +1369,7 @@ private lemma completeThree_isRelSimplyConnected :
     | exact relHomotopic_of_append_reverse_eq_cell rfl hc₃
     | exact relHomotopic_of_append_reverse_eq_cell (c := c₃.reverse) rfl
         ⟨hc₃.1.reverse, by simp [c₃]⟩
+
 private lemma cycleFour_isRelSimplyConnected :
     (cycleGraph 4).IsRelSimplyConnected (fun c ↦ c.IsCycle ∧ c.length ≤ 4) := by
   let G := cycleGraph 4
@@ -1370,6 +1393,7 @@ private lemma cycleFour_isRelSimplyConnected :
     | exact relHomotopic_of_append_reverse_eq_cell rfl hc₄
     | exact relHomotopic_of_append_reverse_eq_cell
         (by simp [p₀, c₄, Walk.reverse_cons, Walk.cons_append]) ⟨hc₄.1.reverse, by simp [c₄]⟩
+
 private lemma walk_parity_cycleFour {u v : Fin 4} :
     ∀ w : (cycleGraph 4).Walk u v, (w.length + u.val + v.val) % 2 = 0
   | .nil => by simp; omega

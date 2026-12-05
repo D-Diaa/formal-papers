@@ -79,33 +79,40 @@ theorem hasSubexpTail_rescaled_gaussianEnsemble_one (N : ℕ) (hN : 0 < N) (i j 
 /-- Local spectral domain `{z : ℂ | |z.re| ≤ E₀ ∧ N ^ (-1 + ε) ≤ z.im ∧ z.im ≤ η₀}`. -/
 def localLawDomain (N : ℕ) (ε E₀ η₀ : ℝ) : Set ℂ :=
   {z : ℂ | |z.re| ≤ E₀ ∧ (N : ℝ) ^ (-(1 : ℝ) + ε) ≤ z.im ∧ z.im ≤ η₀}
+
 /-- Definitional expansion of `ProbabilityTheory.localLawDomain`. -/
 theorem localLawDomain_def (N : ℕ) (ε E₀ η₀ : ℝ) :
     localLawDomain N ε E₀ η₀ =
       {z : ℂ | |z.re| ≤ E₀ ∧ (N : ℝ) ^ (-(1 : ℝ) + ε) ≤ z.im ∧ z.im ≤ η₀} := (rfl)
+
 /-- Membership characterization for `ProbabilityTheory.localLawDomain`. -/
 @[simp, grind =] theorem mem_localLawDomain_iff {N : ℕ} {ε E₀ η₀ : ℝ} {z : ℂ} :
     z ∈ localLawDomain N ε E₀ η₀ ↔
       |z.re| ≤ E₀ ∧ (N : ℝ) ^ (-(1 : ℝ) + ε) ≤ z.im ∧ z.im ≤ η₀ := Iff.rfl
+
 /-- Every point of `localLawDomain N ε E₀ η₀` (`0 < N`) lies strictly in the upper half-plane. -/
 theorem im_pos_of_mem_localLawDomain {N : ℕ} (hN : 0 < N) {ε E₀ η₀ : ℝ} {z : ℂ}
     (hz : z ∈ localLawDomain N ε E₀ η₀) : 0 < z.im :=
   lt_of_lt_of_le (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hN) _) hz.2.1
+
 /-- Constructing points `E + η * I` in `localLawDomain N ε E₀ η₀`. -/
 theorem mem_localLawDomain_of_im_ge {N : ℕ} {ε E₀ η₀ E η : ℝ} (hE : |E| ≤ E₀)
     (hη_lo : (N : ℝ) ^ (-(1 : ℝ) + ε) ≤ η) (hη_hi : η ≤ η₀) :
     (E : ℂ) + (η : ℂ) * Complex.I ∈ localLawDomain N ε E₀ η₀ :=
   ⟨by simpa using hE, by simpa using hη_lo, by simpa using hη_hi⟩
+
 /-- For `1 ≤ N`, `ε ≤ 1`, `0 ≤ E₀`, and `1 ≤ η₀`, `I ∈ localLawDomain N ε E₀ η₀`. -/
 theorem I_mem_localLawDomain {N : ℕ} (hN : 1 ≤ N) {ε E₀ η₀ : ℝ} (hε : ε ≤ 1)
     (hE₀ : 0 ≤ E₀) (hη₀ : 1 ≤ η₀) : Complex.I ∈ localLawDomain N ε E₀ η₀ :=
   ⟨by simpa using hE₀,
     by simpa using Real.rpow_le_one_of_one_le_of_nonpos (Nat.one_le_cast.mpr hN) (by linarith),
     by simpa using hη₀⟩
+
 /-- Non-emptiness witness for `localLawDomain N ε E₀ η₀`. -/
 theorem localLawDomain_nonempty {N : ℕ} (hN : 1 ≤ N) {ε E₀ η₀ : ℝ} (hε : ε ≤ 1)
     (hE₀ : 0 ≤ E₀) (hη₀ : 1 ≤ η₀) : (localLawDomain N ε E₀ η₀).Nonempty :=
   ⟨Complex.I, I_mem_localLawDomain hN hε hE₀ hη₀⟩
+
 /-- Non-tautology witness: for `0 < N`, `0` never belongs to `localLawDomain N ε E₀ η₀`. -/
 theorem zero_notMem_localLawDomain {N : ℕ} (hN : 0 < N) (ε E₀ η₀ : ℝ) :
     (0 : ℂ) ∉ localLawDomain N ε E₀ η₀ := fun h0 ↦ by
@@ -128,15 +135,18 @@ theorem norm_resolventTransform_semicircleReal_zero_one_lt_one {z : ℂ} (hz : 0
   have hnsq_lt : Complex.normSq m < 1 :=
     (one_lt_inv₀ (Complex.normSq_pos.mpr hm_ne)).mp (by nlinarith)
   rw [Complex.normSq_eq_norm_sq] at hnsq_lt; nlinarith [norm_nonneg m]
+
 /-- In the upper half-plane, the standard semicircle Stieltjes transform has modulus `≤ 1`. -/
 theorem norm_resolventTransform_semicircleReal_zero_one_le_one {z : ℂ} (hz : 0 < z.im) :
     ‖resolventTransform (semicircleReal 0 1) z‖ ≤ 1 :=
   (norm_resolventTransform_semicircleReal_zero_one_lt_one hz).le
+
 /-- In the upper half-plane, the imaginary part of the standard semicircle transform is `< 1`. -/
 theorem im_resolventTransform_semicircleReal_zero_one_lt_one {z : ℂ} (hz : 0 < z.im) :
     (resolventTransform (semicircleReal 0 1) z).im < 1 :=
   ((le_abs_self _).trans (Complex.abs_im_le_norm _)).trans_lt
     (norm_resolventTransform_semicircleReal_zero_one_lt_one hz)
+
 /-- In the upper half-plane, the imaginary part of the standard semicircle transform is `≤ 1`. -/
 theorem im_resolventTransform_semicircleReal_zero_one_le_one {z : ℂ} (hz : 0 < z.im) :
     (resolventTransform (semicircleReal 0 1) z).im ≤ 1 :=
@@ -147,19 +157,23 @@ theorem im_resolventTransform_semicircleReal_zero_one_le_one {z : ℂ} (hz : 0 <
 def localLawControl (N : ℕ) (z : ℂ) : ℝ :=
   Real.sqrt ((resolventTransform (semicircleReal 0 1) z).im / ((N : ℝ) * z.im)) +
     ((N : ℝ) * z.im)⁻¹
+
 /-- Definitional expansion of `ProbabilityTheory.localLawControl`. -/
 theorem localLawControl_def (N : ℕ) (z : ℂ) :
     localLawControl N z =
       Real.sqrt ((resolventTransform (semicircleReal 0 1) z).im / ((N : ℝ) * z.im)) +
         ((N : ℝ) * z.im)⁻¹ := (rfl)
+
 /-- `localLawControl N z` is nonnegative whenever `0 ≤ z.im`. -/
 theorem localLawControl_nonneg {N : ℕ} {z : ℂ} (hz : 0 ≤ z.im) : 0 ≤ localLawControl N z :=
   add_nonneg (Real.sqrt_nonneg _) (inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg N) hz))
+
 /-- `localLawControl N z` is strictly positive whenever `0 < N` and `0 < z.im`. -/
 theorem localLawControl_pos {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z.im) :
     0 < localLawControl N z :=
   add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _)
     (inv_pos.mpr (mul_pos (Nat.cast_pos.mpr hN) hz))
+
 /-- Upper bound on `localLawControl N z` in the upper half-plane using `Im m_sc(z) ≤ 1`. -/
 theorem localLawControl_le_of_im_pos {N : ℕ} (hN : 0 < N) {z : ℂ} (hz : 0 < z.im) :
     localLawControl N z ≤ Real.sqrt (((N : ℝ) * z.im)⁻¹) + ((N : ℝ) * z.im)⁻¹ := by
@@ -777,12 +791,15 @@ private lemma ae_rademacher_one_or_neg_one :
 /-- Shared-sign rank-one matrix `(s / √N) J_N` with every entry equal to `s / √N`. -/
 def correlatedRankOneMatrix (N : ℕ) (s : ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun _ _ ↦ ((s / Real.sqrt N : ℝ) : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.correlatedRankOneMatrix`. -/
 theorem correlatedRankOneMatrix_def (N : ℕ) (s : ℝ) :
     correlatedRankOneMatrix N s = Matrix.of fun _ _ ↦ ((s / Real.sqrt N : ℝ) : ℂ) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.correlatedRankOneMatrix`. -/
 @[simp, grind =] theorem correlatedRankOneMatrix_apply (N : ℕ) (s : ℝ) (i j : Fin N) :
     correlatedRankOneMatrix N s i j = ((s / Real.sqrt N : ℝ) : ℂ) := (rfl)
+
 /-- Every `correlatedRankOneMatrix N s` is complex Hermitian. -/
 theorem isHermitian_correlatedRankOneMatrix (N : ℕ) (s : ℝ) :
     (correlatedRankOneMatrix N s).IsHermitian := by ext i j; simp [Matrix.conjTranspose_apply]
@@ -929,13 +946,16 @@ theorem correlated_rank_one_local_law_failure (N : ℕ) [NeZero N] :
 /-- Diagonal matrix `diag(x₀, ..., x_{N-1})` with real entries embedded in `ℂ`. -/
 def rademacherDiagMatrix (N : ℕ) (x : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun i ↦ (x i : ℂ)
+
 /-- Definitional expansion of `ProbabilityTheory.rademacherDiagMatrix`. -/
 theorem rademacherDiagMatrix_def (N : ℕ) (x : Fin N → ℝ) :
     rademacherDiagMatrix N x = Matrix.diagonal fun i ↦ (x i : ℂ) := (rfl)
+
 /-- Entrywise evaluation of `ProbabilityTheory.rademacherDiagMatrix`. -/
 @[simp, grind =] theorem rademacherDiagMatrix_apply (N : ℕ) (x : Fin N → ℝ) (i j : Fin N) :
     rademacherDiagMatrix N x i j = if i = j then (x i : ℂ) else 0 := by
   simp [rademacherDiagMatrix_def, Matrix.diagonal_apply]
+
 /-- Every `rademacherDiagMatrix N x` is complex Hermitian. -/
 theorem isHermitian_rademacherDiagMatrix (N : ℕ) (x : Fin N → ℝ) :
     (rademacherDiagMatrix N x).IsHermitian := by

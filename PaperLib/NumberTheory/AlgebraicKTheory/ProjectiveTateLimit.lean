@@ -40,6 +40,7 @@ structure ProjectiveModTower : Type (u + 1) where
   /-- Directed functoriality: $\pi_{m_1,m_2} \circ \pi_{m_2,m_3} = \pi_{m_1,m_3}$. -/
   transition_comp : ∀ {m₁ m₂ m₃ : ℕ} (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃),
     (transition h₁₂).comp (transition h₂₃) = transition (le_trans h₁₂ h₂₃)
+
 /-- Canonical `AddCommGroup` structure on level $m$ of a `ProjectiveModTower`. -/
 scoped instance instAddCommGroupTowerLevel (T : ProjectiveModTower.{u}) (m : ℕ) :
     AddCommGroup (T.level m) := T.addCommGroupLevel m
@@ -48,6 +49,7 @@ variable (T : ProjectiveModTower.{u})
 @[scoped simp]
 theorem transition_self_apply (m : ℕ) (x : T.level m) : T.transition (le_refl m) x = x :=
   DFunLike.congr_fun (T.transition_self m) x
+
 @[scoped simp] theorem transition_comp_apply {m₁ m₂ m₃ : ℕ} (h₁₂ : m₁ ≤ m₂) (h₂₃ : m₂ ≤ m₃)
     (x : T.level m₃) :
     T.transition h₁₂ (T.transition h₂₃ x) = T.transition (le_trans h₁₂ h₂₃) x :=
@@ -69,10 +71,12 @@ theorem ext {φ ψ : ProjectiveTowerHom T₁ T₂}
   rcases ψ with ⟨_, _⟩
   congr
   exact funext fun m ↦ DFunLike.ext _ _ (h m)
+
 /-- Identity morphism on a projective abelian tower. -/
 def id (T : ProjectiveModTower.{u}) : ProjectiveTowerHom T T where
   app m := AddMonoidHom.id (T.level m)
   comm_transition _ _ := rfl
+
 /-- Composition of morphisms of projective abelian towers. -/
 def comp (ψ : ProjectiveTowerHom T₂ T₃) (φ : ProjectiveTowerHom T₁ T₂) :
     ProjectiveTowerHom T₁ T₃ where
@@ -354,6 +358,7 @@ def zmodPowTower (p : ℕ) : ProjectiveModTower.{0} where
       (ZMod.castHom (pow_dvd_pow p h₂₃) (ZMod (p ^ m₂)))) x = _
     rw [ZMod.castHom_comp]
     rfl
+
 /-- Canonical `ModPowTowerModule` structure on `zmodPowTower p`. -/
 scoped instance instModPowTowerModuleZModPow (p : ℕ) : ModPowTowerModule p (zmodPowTower p) where
   moduleLevel m := inferInstanceAs (Module (ZMod (p ^ m)) (ZMod (p ^ m)))
@@ -369,6 +374,7 @@ def padicIntToInverseLimit : ℤ_[p] →ₗ[ℤ_[p]] InverseLimitElement (zmodPo
     rw [PadicInt.zmod_cast_comp_toZModPow m m' h]⟩
   map_add' z₁ z₂ := InverseLimitElement.ext fun m ↦ map_add (PadicInt.toZModPow m) z₁ z₂
   map_smul' r z := InverseLimitElement.ext fun m ↦ map_mul (PadicInt.toZModPow m) r z
+
 @[scoped simp] theorem padicIntToInverseLimit_val (z : ℤ_[p]) (m : ℕ) :
     (padicIntToInverseLimit p z).val m = PadicInt.toZModPow m z := rfl
 
@@ -392,6 +398,7 @@ theorem pow_dvd_val_sub_of_zmodPowTower (x : InverseLimitElement (zmodPowTower p
 def inverseLimitToPadicInt (x : InverseLimitElement (zmodPowTower p)) : ℤ_[p] :=
   PadicInt.ofIntSeq (fun m ↦ ((x.val m : ZMod (p ^ m)).val : ℤ))
     (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub _ p (pow_dvd_val_sub_of_zmodPowTower p x))
+
 @[scoped simp] theorem toZModPow_inverseLimitToPadicInt
     (x : InverseLimitElement (zmodPowTower p)) (m : ℕ) :
     PadicInt.toZModPow m (inverseLimitToPadicInt p x) = x.val m := by
@@ -423,11 +430,14 @@ def padicTateAct (χ : G →* ℤ_[p]ˣ) (i : ℕ) (g : G) (x : ℤ_[p]) : ℤ_[
 @[scoped simp] theorem padicTateAct_one (χ : G →* ℤ_[p]ˣ) (i : ℕ) (x : ℤ_[p]) :
     padicTateAct χ i 1 x = x := by
   simp only [padicTateAct, map_one, Units.val_one, one_pow, one_mul]
+
 @[scoped simp]
 theorem padicTateAct_zero (χ : G →* ℤ_[p]ˣ) (i : ℕ) (g : G) : padicTateAct χ i g 0 = 0 :=
   mul_zero _
+
 theorem padicTateAct_add (χ : G →* ℤ_[p]ˣ) (i : ℕ) (g : G) (x y : ℤ_[p]) :
     padicTateAct χ i g (x + y) = padicTateAct χ i g x + padicTateAct χ i g y := mul_add _ x y
+
 theorem padicTateAct_sub (χ : G →* ℤ_[p]ˣ) (i : ℕ) (g : G) (x y : ℤ_[p]) :
     padicTateAct χ i g (x - y) = padicTateAct χ i g x - padicTateAct χ i g y := mul_sub _ x y
 
@@ -538,6 +548,7 @@ def PadicTateH1 (χ : G →* ℤ_[p]ˣ) (i : ℕ) : Type u :=
 scoped instance instAddCommGroupPadicTateH1 (χ : G →* ℤ_[p]ˣ) (i : ℕ) :
     AddCommGroup (PadicTateH1 χ i) :=
   Submodule.Quotient.addCommGroup (PadicTwistedCoboundarySubmodule χ i)
+
 /-- $\mathbb{Z}_p$-module structure on `PadicTateH1 χ i`. -/
 scoped instance instModulePadicTateH1 (χ : G →* ℤ_[p]ˣ) (i : ℕ) : Module ℤ_[p] (PadicTateH1 χ i) :=
   Submodule.Quotient.module (PadicTwistedCoboundarySubmodule χ i)
@@ -559,6 +570,7 @@ def modPowTateAct (χ : G →* ℤ_[p]ˣ) (i m : ℕ) (g : G) (x : ZMod (p ^ m))
 @[scoped simp] theorem modPowTateAct_one (χ : G →* ℤ_[p]ˣ) (i m : ℕ) (x : ZMod (p ^ m)) :
     modPowTateAct χ i m 1 x = x := by
   simp only [modPowTateAct, map_one, Units.val_one, one_pow, one_mul]
+
 @[scoped simp] theorem modPowTateAct_zero (χ : G →* ℤ_[p]ˣ) (i m : ℕ) (g : G) :
     modPowTateAct χ i m g 0 = 0 := mul_zero _
 
@@ -672,6 +684,7 @@ def ModPowTateH1 (χ : G →* ℤ_[p]ˣ) (i m : ℕ) : Type u :=
 scoped instance instAddCommGroupModPowTateH1 (χ : G →* ℤ_[p]ˣ) (i m : ℕ) :
     AddCommGroup (ModPowTateH1 χ i m) :=
   Submodule.Quotient.addCommGroup (ModPowCoboundarySubmodule χ i m)
+
 /-- `ZMod (p ^ m)`-module structure on `ModPowTateH1 χ i m`. -/
 scoped instance instModuleModPowTateH1 (χ : G →* ℤ_[p]ˣ) (i m : ℕ) :
     Module (ZMod (p ^ m)) (ModPowTateH1 χ i m) :=
@@ -696,6 +709,7 @@ def modPowCocycleTransition (χ : G →* ℤ_[p]ˣ) (i : ℕ) {m m' : ℕ} (h : 
     rw [c.map_mul_twisted, map_add, castHom_modPowTateAct χ i h]⟩
   map_zero' := ModPowTwistedCocycle.ext fun _ ↦ map_zero _
   map_add' c₁ c₂ := ModPowTwistedCocycle.ext fun g ↦ map_add _ (c₁.toFun g) (c₂.toFun g)
+
 /-- Level transition additive homomorphism on `ModPowTateH1` for $m \le m'$. -/
 def modPowH1Transition (χ : G →* ℤ_[p]ˣ) (i : ℕ) {m m' : ℕ} (h : m ≤ m') :
     ModPowTateH1 χ i m' →+ ModPowTateH1 χ i m :=
@@ -708,6 +722,7 @@ def modPowH1Transition (χ : G →* ℤ_[p]ˣ) (i : ℕ) {m m' : ℕ} (h : m ≤
       refine ⟨ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ m)) b, fun g ↦ ?_⟩
       change ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ m)) (c.toFun g) = _
       rw [hb g, map_sub, castHom_modPowTateAct χ i h])
+
 @[scoped simp] theorem modPowH1Transition_mk (χ : G →* ℤ_[p]ˣ) (i : ℕ) {m m' : ℕ} (h : m ≤ m')
     (c : ModPowTwistedCocycle χ i m') :
     modPowH1Transition χ i h (mkModPowTateH1 χ i m' c) =
@@ -737,6 +752,7 @@ def modPowTateH1Tower (χ : G →* ℤ_[p]ˣ) (i : ℕ) : ProjectiveModTower.{u}
       (ZMod.castHom (pow_dvd_pow p h₂₃) (ZMod (p ^ m₂)))) (c.toFun g) = _
     rw [ZMod.castHom_comp]
     rfl
+
 /-- Compatible `ModPowTowerModule` structure on `modPowTateH1Tower χ i`. -/
 scoped instance instModPowTowerModuleTateH1 (χ : G →* ℤ_[p]ˣ) (i : ℕ) :
     ModPowTowerModule p (modPowTateH1Tower χ i) where
@@ -758,9 +774,11 @@ def modPowCocycleMap (χ : G →* ℤ_[p]ˣ) (i m : ℕ) :
     rw [c.map_mul_twisted, map_add, toZModPow_padicTateAct]⟩
   map_zero' := ModPowTwistedCocycle.ext fun _ ↦ map_zero _
   map_add' c₁ c₂ := ModPowTwistedCocycle.ext fun g ↦ map_add _ (c₁.toFun g) (c₂.toFun g)
+
 @[scoped simp]
 theorem modPowCocycleMap_toFun (χ : G →* ℤ_[p]ˣ) (i m : ℕ) (c : PadicTwistedCocycle χ i)
     (g : G) : (modPowCocycleMap χ i m c).toFun g = PadicInt.toZModPow m (c.toFun g) := rfl
+
 /-- Mod-$p^m$ cohomology reduction homomorphism on $H^1(G, \mathbb{Z}_p(i))$. -/
 def modPowH1Map (χ : G →* ℤ_[p]ˣ) (i m : ℕ) : PadicTateH1 χ i →+ ModPowTateH1 χ i m :=
   QuotientAddGroup.lift (PadicTwistedCoboundarySubmodule χ i).toAddSubgroup
@@ -771,6 +789,7 @@ def modPowH1Map (χ : G →* ℤ_[p]ˣ) (i m : ℕ) : PadicTateH1 χ i →+ ModP
       rw [mkModPowTateH1_eq_zero_iff]
       refine ⟨PadicInt.toZModPow m a, fun g ↦ ?_⟩
       rw [modPowCocycleMap_toFun, ha g, map_sub, toZModPow_padicTateAct])
+
 @[scoped simp] theorem modPowH1Map_mk (χ : G →* ℤ_[p]ˣ) (i m : ℕ) (c : PadicTwistedCocycle χ i) :
     modPowH1Map χ i m (mkPadicTateH1 χ i c) = mkModPowTateH1 χ i m (modPowCocycleMap χ i m c) := rfl
 
@@ -994,11 +1013,14 @@ end InjectivityAndTorsionFreeness
 
 /-- Concrete mod-$3^m$ residue tower $(\mathbb{Z}/3^m\mathbb{Z})_{m \in \mathbb{N}}$. -/
 def zmodPowTowerThree : ProjectiveModTower.{0} := zmodPowTower 3
+
 /-- Concrete mod-$5^m$ residue tower $(\mathbb{Z}/5^m\mathbb{Z})_{m \in \mathbb{N}}$. -/
 def zmodPowTowerFive : ProjectiveModTower.{0} := zmodPowTower 5
+
 /-- Compatible `ModPowTowerModule 3` instance on `zmodPowTowerThree`. -/
 scoped instance instModPowTowerModuleThree : ModPowTowerModule 3 zmodPowTowerThree :=
   instModPowTowerModuleZModPow 3
+
 /-- Compatible `ModPowTowerModule 5` instance on `zmodPowTowerFive`. -/
 scoped instance instModPowTowerModuleFive : ModPowTowerModule 5 zmodPowTowerFive :=
   instModPowTowerModuleZModPow 5
@@ -1014,9 +1036,11 @@ def tripleZModTowerFiveHom : ProjectiveTowerHom zmodPowTowerFive zmodPowTowerFiv
   app _ := { toFun := fun x ↦ (3 : ℕ) • x, map_zero' := nsmul_zero 3,
              map_add' := fun x y ↦ nsmul_add x y 3 }
   comm_transition {_ _} h x := map_nsmul (zmodPowTowerFive.transition h) 3 x
+
 /-- Concrete `IsModPowLinear 3` ground witness for `doubleZModTowerThreeHom`. -/
 theorem doubleZModTowerThreeHom_isModPowLinear : doubleZModTowerThreeHom.IsModPowLinear 3 :=
   fun _ r x ↦ smul_comm (2 : ℕ) r x
+
 /-- Concrete `IsModPowLinear 5` ground witness for `tripleZModTowerFiveHom`. -/
 theorem tripleZModTowerFiveHom_isModPowLinear : tripleZModTowerFiveHom.IsModPowLinear 5 :=
   fun _ r x ↦ smul_comm (3 : ℕ) r x
@@ -1025,6 +1049,7 @@ theorem tripleZModTowerFiveHom_isModPowLinear : tripleZModTowerFiveHom.IsModPowL
 def oneLimitThree : InverseLimitElement zmodPowTowerThree where
   val m := (1 : ZMod (3 ^ m))
   compat {m _} h := map_one (ZMod.castHom (pow_dvd_pow 3 h) (ZMod (3 ^ m)))
+
 /-- Non-zero limit element $(2 \bmod 5^m)_{m \in \mathbb{N}}$. -/
 def twoLimitFive : InverseLimitElement zmodPowTowerFive where
   val m := (2 : ZMod (5 ^ m))
@@ -1054,14 +1079,17 @@ def padicUnitTwo (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : ℤ_[p]ˣ :=
     have hcop : p.Coprime 2 := ((Fact.out : p.Prime).coprime_iff_not_dvd).mpr fun hdvd ↦
       hp2 ((Nat.prime_two.dvd_iff_eq (Fact.out : p.Prime).ne_one).mp hdvd).symm
     exact (Padic.norm_natCast_eq_one_iff (p := p) (n := 2)).mpr hcop)
+
 /-- Unit-twist character on $\mathrm{Multiplicative}\ \mathbb{Z}$ sending $n \mapsto 2^n$. -/
 def unitTwoChar (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) : Multiplicative ℤ →* ℤ_[p]ˣ where
   toFun g := (padicUnitTwo p hp2) ^ Multiplicative.toAdd g
   map_one' := zpow_zero _
   map_mul' g h := by rw [toAdd_mul, zpow_add]
+
 /-- Unit-twist character $n \mapsto 2^n \in \mathbb{Z}_3^\times$. -/
 def unitTwoCharThree : Multiplicative ℤ →* (@PadicInt 3 ⟨by decide⟩)ˣ :=
   @unitTwoChar 3 ⟨by decide⟩ (by decide)
+
 /-- Unit-twist character $n \mapsto 2^n \in \mathbb{Z}_5^\times$. -/
 def unitTwoCharFive : Multiplicative ℤ →* (@PadicInt 5 ⟨by decide⟩)ˣ :=
   @unitTwoChar 5 ⟨by decide⟩ (by decide)
@@ -1080,12 +1108,15 @@ def dihedralSignChar (p : ℕ) [Fact p.Prime] : DihedralGroup 0 →* ℤ_[p]ˣ w
     · rcases h with _ | _
       · exact (mul_one (-1)).symm
       · exact ((neg_mul_neg (1 : ℤ_[p]ˣ) 1).trans (one_mul 1)).symm
+
 /-- Concrete sign character on $D_\infty$ at $p = 3$. -/
 def dihedralSignCharThree : DihedralGroup 0 →* (@PadicInt 3 ⟨by decide⟩)ˣ :=
   @dihedralSignChar 3 ⟨by decide⟩
+
 /-- Concrete sign character on $D_\infty$ at $p = 5$. -/
 def dihedralSignCharFive : DihedralGroup 0 →* (@PadicInt 5 ⟨by decide⟩)ˣ :=
   @dihedralSignChar 5 ⟨by decide⟩
+
 /-- Underlying integer coordinate of `ZMod 0`. -/
 def zmodZeroToInt (a : ZMod 0) : ℤ := a
 
@@ -1114,10 +1145,12 @@ def dihedralTateCocycle (p : ℕ) [Fact p.Prime] : PadicTwistedCocycle (dihedral
           -(zmodZeroToInt a : ℤ_[p]) + ((-1 : ℤ_[p]) ^ 1) * -(zmodZeroToInt b : ℤ_[p])
         push_cast
         ring
+
 /-- Concrete twisted $1$-cocycle on $D_\infty$ at $p = 3$. -/
 def dihedralTateCocycleThree :
     @PadicTwistedCocycle (DihedralGroup 0) _ 3 ⟨by decide⟩ dihedralSignCharThree 1 :=
   @dihedralTateCocycle 3 ⟨by decide⟩
+
 /-- Concrete twisted $1$-cocycle on $D_\infty$ at $p = 5$. -/
 def dihedralTateCocycleFive :
     @PadicTwistedCocycle (DihedralGroup 0) _ 5 ⟨by decide⟩ dihedralSignCharFive 1 :=
@@ -1165,6 +1198,7 @@ theorem dihedralTateClassThree_ne_zero :
       @mkPadicTateH1 _ _ 3 ⟨by decide⟩ dihedralSignCharThree 1 dihedralTateCocycleThree ≠ 0 :=
   let hFact3 : Fact (Nat.Prime 3) := ⟨by decide⟩
   ⟨dihedralSign_residue_unit 3 (by decide), dihedralTateClass_ne_zero 3⟩
+
 /-- Non-vanishing and residue-unit witness of the dihedral Tate class at $p = 5$. -/
 theorem dihedralTateClassFive_ne_zero :
     @PadicInt.toZMod 5 ⟨by decide⟩
@@ -1284,6 +1318,7 @@ def padicUnitFourThree : (@PadicInt 3 ⟨by decide⟩)ˣ :=
   @PadicInt.mkUnits 3 ⟨by decide⟩ (4 : @Padic 3 ⟨by decide⟩) (by
     let hFact3 : Fact (Nat.Prime 3) := ⟨by decide⟩
     exact (Padic.norm_natCast_eq_one_iff (p := 3) (n := 4)).mpr (by decide))
+
 /-- Congruent-to-$1$ character $\chi_4 : n \mapsto 4^n \in \mathbb{Z}_3^\times$. -/
 def congruentFourCharThree : Multiplicative ℤ →* (@PadicInt 3 ⟨by decide⟩)ˣ where
   toFun g := padicUnitFourThree ^ Multiplicative.toAdd g
@@ -1293,6 +1328,7 @@ def congruentFourCharThree : Multiplicative ℤ →* (@PadicInt 3 ⟨by decide�
 private def geomFourNat : ℕ → @PadicInt 3 ⟨by decide⟩
   | 0 => 0
   | n + 1 => 1 + 4 * geomFourNat n
+
 private lemma three_mul_geomFourNat (n : ℕ) :
     (3 : @PadicInt 3 ⟨by decide⟩) * geomFourNat n = (4 : @PadicInt 3 ⟨by decide⟩) ^ n - 1 := by
   let hFact3 : Fact (Nat.Prime 3) := ⟨by decide⟩
@@ -1304,10 +1340,12 @@ private lemma three_mul_geomFourNat (n : ℕ) :
       (3 : ℤ_[3]) * (1 + 4 * geomFourNat n) = 3 + 4 * ((3 : ℤ_[3]) * geomFourNat n) := by ring
       _ = 3 + 4 * ((4 : ℤ_[3]) ^ n - 1) := by rw [ih]
       _ = (4 : ℤ_[3]) ^ (n + 1) - 1 := by ring
+
 private def geomFourInt : ℤ → @PadicInt 3 ⟨by decide⟩
   | Int.ofNat n => geomFourNat n
   | Int.negSucc n => -(((padicUnitFourThree⁻¹ ^ (n + 1) : (@PadicInt 3 ⟨by decide⟩)ˣ) :
       @PadicInt 3 ⟨by decide⟩) * geomFourNat (n + 1))
+
 private lemma three_mul_geomFourInt (k : ℤ) :
     (3 : @PadicInt 3 ⟨by decide⟩) * geomFourInt k =
       ((padicUnitFourThree ^ k : (@PadicInt 3 ⟨by decide⟩)ˣ) : @PadicInt 3 ⟨by decide⟩) - 1 := by
@@ -1411,6 +1449,7 @@ def shiftedNullModTower (p : ℕ) : ProjectiveModTower.{0} where
     change ((ZMod.castHom (pow_dvd_pow p (Nat.succ_le_succ h₁₂)) (ZMod (p ^ (m₁ + 1)))).comp
       (ZMod.castHom (pow_dvd_pow p (Nat.succ_le_succ h₂₃)) (ZMod (p ^ (m₂ + 1))))) x = _
     rw [ZMod.castHom_comp]
+
 /-- Concrete shifted non-surjective mod-$3^{m+1}$ tower. -/
 def shiftedNullTowerThree : ProjectiveModTower.{0} := shiftedNullModTower 3
 

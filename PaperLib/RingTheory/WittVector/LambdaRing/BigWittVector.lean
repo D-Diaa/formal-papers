@@ -114,11 +114,13 @@ theorem val_toUnits (P : BigWittVector A) : (P.toUnits : PowerSeries A) = P.seri
 
 /-- Additive zero in $W(A)$ is the constant formal power series $1$. -/
 noncomputable instance instZero : Zero (BigWittVector A) := ⟨⟨1, map_one _⟩⟩
+
 /-- Underlying power series of $0 \in W(A)$ is $1 \in A[[t]]$. -/
 @[simp, grind =] theorem series_zero : (0 : BigWittVector A).series = 1 := (rfl)
 
 /-- Addition in $W(A)$ is multiplication of formal power series with constant term $1$. -/
 noncomputable instance instAdd : Add (BigWittVector A) := ⟨fun P Q ↦ ⟨P.series * Q.series, by simp⟩⟩
+
 /-- Underlying power series of $P + Q$ in $W(A)$ is $P(t) Q(t)$. -/
 @[simp, grind =]
 theorem series_add (P Q : BigWittVector A) : (P + Q).series = P.series * Q.series := (rfl)
@@ -126,13 +128,16 @@ theorem series_add (P Q : BigWittVector A) : (P + Q).series = P.series * Q.serie
 /-- Additive negation in $W(A)$ is formal power-series inversion $P(t)^{-1}$. -/
 noncomputable instance instNeg : Neg (BigWittVector A) :=
   ⟨fun P ↦ ⟨PowerSeries.invOfUnit P.series 1, by simp⟩⟩
+
 /-- Underlying power series of $-P$ in $W(A)$ is `PowerSeries.invOfUnit P.series 1`. -/
 theorem series_neg_def (P : BigWittVector A) : (-P).series = PowerSeries.invOfUnit P.series 1 :=
   (rfl)
+
 /-- Right inverse identity $P(t) \cdot (-P)(t) = 1$ in $A[[t]]$. -/
 @[simp, grind =]
 theorem series_mul_neg (P : BigWittVector A) : P.series * (-P).series = 1 :=
   PowerSeries.mul_invOfUnit P.series 1 P.constantCoeff_series
+
 /-- Left inverse identity $(-P)(t) \cdot P(t) = 1$ in $A[[t]]$. -/
 @[simp, grind =]
 theorem series_neg_mul (P : BigWittVector A) : (-P).series * P.series = 1 :=
@@ -163,31 +168,38 @@ noncomputable instance instAddCommGroup : AddCommGroup (BigWittVector A) where
 @[simp, grind =]
 theorem coeff_zero_right {n : ℕ} (hn : 1 ≤ n) : coeff n (0 : BigWittVector A) = 0 := by
   rw [coeff_def, series_zero, PowerSeries.coeff_one, ite_eq_right (by omega)]
+
 /-- Cauchy convolution formula for `coeff n (P + Q)`. -/
 @[simp, grind =]
 theorem coeff_add (n : ℕ) (P Q : BigWittVector A) :
     coeff n (P + Q) = ∑ p ∈ Finset.antidiagonal n, coeff p.1 P * coeff p.2 Q :=
   PowerSeries.coeff_mul n P.series Q.series
+
 /-- Degree-one coefficient is additive: $(P + Q)_1 = P_1 + Q_1$. -/
 @[grind =]
 theorem coeff_one_add (P Q : BigWittVector A) : coeff 1 (P + Q) = coeff 1 P + coeff 1 Q := by
   rw [coeff_add, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j ↦ coeff i P * coeff j Q) 1, Finset.sum_range_succ, Finset.sum_range_one]
   simp [add_comm]
+
 /-- Degree-one coefficient of $-P$ is $-P_1$. -/
 @[simp, grind =]
 theorem coeff_one_neg (P : BigWittVector A) : coeff 1 (-P) = -coeff 1 P := by
   have h := coeff_one_add P (-P)
   rw [add_neg_cancel, coeff_zero_right le_rfl] at h; exact eq_neg_of_add_eq_zero_right h.symm
+
 /-- Underlying series of $n \bullet P$ ($n \in \mathbb{N}$) is $P(t)^n$. -/
 theorem series_nsmul (n : ℕ) (P : BigWittVector A) : (n • P).series = P.series ^ n := by
   induction n with | zero => simp | succ m ih => rw [succ_nsmul, series_add, ih, pow_succ]
+
 /-- Underlying unit of $P + Q$ is `P.toUnits * Q.toUnits`. -/
 @[simp, grind =]
 theorem toUnits_add (P Q : BigWittVector A) : (P + Q).toUnits = P.toUnits * Q.toUnits :=
   Units.ext rfl
+
 /-- Underlying unit of $0 \in W(A)$ is $1$. -/
 @[simp, grind =] theorem toUnits_zero : (0 : BigWittVector A).toUnits = 1 := Units.ext rfl
+
 /-- Underlying unit of $-P$ is `P.toUnits⁻¹`. -/
 @[simp, grind =] theorem toUnits_neg (P : BigWittVector A) : (-P).toUnits = P.toUnits⁻¹ :=
   Units.ext rfl
@@ -215,8 +227,10 @@ noncomputable def teichmuller (a : A) : BigWittVector A where
   series := PowerSeries.mk fun n ↦ a ^ n
   constantCoeff_series := by
     rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_mk, pow_zero]
+
 /-- Definitional unfolding of `(teichmuller a).series`. -/
 theorem series_teichmuller (a : A) : (teichmuller a).series = PowerSeries.mk fun n ↦ a ^ n := (rfl)
+
 /-- The $n$-th power-series coefficient of `[a]` is $a^n$. -/
 @[simp, grind =]
 theorem coeff_teichmuller (n : ℕ) (a : A) : coeff n (teichmuller a) = a ^ n := by
@@ -239,11 +253,13 @@ theorem series_teichmuller_mul_one_sub (a : A) :
 theorem one_sub_mul_series_teichmuller (a : A) :
     (1 - PowerSeries.C a * PowerSeries.X) * (teichmuller a).series = 1 := by
   rw [mul_comm, series_teichmuller_mul_one_sub]
+
 /-- Underlying series of `-[a]` is the linear polynomial $1 - a t \in A[[t]]$. -/
 @[simp, grind =]
 theorem series_neg_teichmuller (a : A) :
     (-teichmuller a).series = 1 - PowerSeries.C a * PowerSeries.X :=
   series_neg_eq_of_mul_eq_one (series_teichmuller_mul_one_sub a)
+
 /-- Teichmüller lift of $0 \in A$ is $0 \in W(A)$. -/
 @[simp, grind =]
 theorem teichmuller_zero : teichmuller (0 : A) = 0 :=
@@ -256,23 +272,28 @@ noncomputable def mapAddHom (f : A →+* B) : BigWittVector A →+ BigWittVector
       PowerSeries.coeff_zero_eq_constantCoeff_apply, P.constantCoeff_series, map_one]⟩
   map_zero' := BigWittVector.ext (map_one (PowerSeries.map f))
   map_add' P Q := BigWittVector.ext (map_mul (PowerSeries.map f) P.series Q.series)
+
 /-- Underlying formal power series of `mapAddHom f P` is `PowerSeries.map f P.series`. -/
 @[simp, grind =]
 theorem series_mapAddHom (f : A →+* B) (P : BigWittVector A) :
     (mapAddHom f P).series = PowerSeries.map f P.series := (rfl)
+
 /-- Power-series coefficients of `mapAddHom f P` are $f(P_n)$. -/
 @[simp, grind =]
 theorem coeff_mapAddHom (f : A →+* B) (n : ℕ) (P : BigWittVector A) :
     coeff n (mapAddHom f P) = f (coeff n P) := PowerSeries.coeff_map f n P.series
+
 /-- Pushforward `mapAddHom f` preserves Teichmüller elements: $W(f)([a]) = [f(a)]$. -/
 @[simp, grind =]
 theorem mapAddHom_teichmuller (f : A →+* B) (a : A) :
     mapAddHom f (teichmuller a) = teichmuller (f a) :=
   ext_coeff fun n ↦ by rw [coeff_mapAddHom, coeff_teichmuller, coeff_teichmuller, map_pow]
+
 /-- Pushforward along the identity ring homomorphism is the identity on $W(A)$. -/
 @[simp, grind =]
 theorem mapAddHom_id (P : BigWittVector A) : mapAddHom (RingHom.id A) P = P :=
   ext_coeff fun n ↦ by simp
+
 /-- Functoriality of `mapAddHom` under composition of ring homomorphisms. -/
 theorem mapAddHom_mapAddHom (g : B →+* C) (f : A →+* B) (P : BigWittVector A) :
     mapAddHom g (mapAddHom f P) = mapAddHom (g.comp f) P :=
@@ -291,6 +312,7 @@ variable {A B : Type*} [CommRing A] [CommRing B]
 $G_P(t) = t \bigl(\frac{d}{dt}P(t)\bigr) P(t)^{-1} = \sum_{n = 1}^\infty b_n(P) t^n \in A[[t]]$. -/
 noncomputable def ghostSeries (P : BigWittVector A) : PowerSeries A :=
   PowerSeries.X * PowerSeries.derivative P.series * (-P).series
+
 /-- Definitional unfolding of `BigWittVector.ghostSeries`. -/
 theorem ghostSeries_def (P : BigWittVector A) :
     ghostSeries P = PowerSeries.X * PowerSeries.derivative P.series * (-P).series := (rfl)
@@ -307,13 +329,16 @@ theorem series_mul_ghostSeries (P : BigWittVector A) :
 /-- The $n$-th ghost component $b_n(P) = [t^n] G_P(t)$ of $P \in W(A)$. -/
 noncomputable def ghostComponent (n : ℕ) (P : BigWittVector A) : A :=
   PowerSeries.coeff n (ghostSeries P)
+
 /-- Definitional unfolding of `BigWittVector.ghostComponent`. -/
 theorem ghostComponent_def (n : ℕ) (P : BigWittVector A) :
     ghostComponent n P = PowerSeries.coeff n (ghostSeries P) := (rfl)
+
 /-- Coefficient extraction from `ghostSeries P` gives `ghostComponent n P`. -/
 @[simp, grind =]
 theorem coeff_ghostSeries (n : ℕ) (P : BigWittVector A) :
     PowerSeries.coeff n (ghostSeries P) = ghostComponent n P := (rfl)
+
 /-- Degree-zero ghost component vanishes: $b_0(P) = 0$. -/
 @[simp, grind =]
 theorem ghostComponent_zero (P : BigWittVector A) : ghostComponent 0 P = 0 := by
@@ -329,11 +354,13 @@ theorem ghostSeries_add (P Q : BigWittVector A) :
   linear_combination
     (PowerSeries.X * PowerSeries.derivative P.series * (-P).series) * series_mul_neg Q +
     (PowerSeries.X * PowerSeries.derivative Q.series * (-Q).series) * series_mul_neg P
+
 /-- Ghost series of $0 \in W(A)$ vanishes. -/
 @[simp, grind =]
 theorem ghostSeries_zero : ghostSeries (0 : BigWittVector A) = 0 := by
   have h := ghostSeries_add (0 : BigWittVector A) 0
   rw [zero_add] at h; exact add_eq_left.mp h.symm
+
 /-- Ghost series of $-P$ is $-G_P(t)$. -/
 @[simp, grind =]
 theorem ghostSeries_neg (P : BigWittVector A) : ghostSeries (-P) = -ghostSeries P :=
@@ -344,30 +371,37 @@ noncomputable def ghostAddHom (n : ℕ) : BigWittVector A →+ A where
   toFun := ghostComponent n
   map_zero' := by rw [ghostComponent_def, ghostSeries_zero, map_zero]
   map_add' P Q := by rw [ghostComponent_def, ghostSeries_add, map_add]; rfl
+
 /-- Evaluation of `BigWittVector.ghostAddHom n` at `P`. -/
 @[simp, grind =]
 theorem ghostAddHom_apply (n : ℕ) (P : BigWittVector A) : ghostAddHom n P = ghostComponent n P :=
   (rfl)
+
 /-- Additivity $b_n(P + Q) = b_n(P) + b_n(Q)$ of ghost components. -/
 @[simp, grind =]
 theorem ghostComponent_add (n : ℕ) (P Q : BigWittVector A) :
     ghostComponent n (P + Q) = ghostComponent n P + ghostComponent n Q :=
   (ghostAddHom n).map_add P Q
+
 /-- Vanishing $b_n(0) = 0$ of ghost components at $0 \in W(A)$. -/
 @[simp, grind =]
 theorem ghostComponent_zero_right (n : ℕ) : ghostComponent n (0 : BigWittVector A) = 0 :=
   (ghostAddHom n).map_zero
+
 /-- Negation law $b_n(-P) = -b_n(P)$ for ghost components. -/
 @[simp, grind =]
 theorem ghostComponent_neg (n : ℕ) (P : BigWittVector A) :
     ghostComponent n (-P) = -ghostComponent n P := (ghostAddHom n).map_neg P
+
 /-- Subtraction law $b_n(P - Q) = b_n(P) - b_n(Q)$ for ghost components. -/
 theorem ghostComponent_sub (n : ℕ) (P Q : BigWittVector A) :
     ghostComponent n (P - Q) = ghostComponent n P - ghostComponent n Q :=
   (ghostAddHom n).map_sub P Q
+
 /-- Finite-sum additivity of ghost components. -/
 theorem ghostComponent_sum {ι : Type*} (s : Finset ι) (f : ι → BigWittVector A) (n : ℕ) :
     ghostComponent n (∑ i ∈ s, f i) = ∑ i ∈ s, ghostComponent n (f i) := map_sum (ghostAddHom n) f s
+
 /-- $\mathbb{N}$-scalar linearity of ghost components. -/
 theorem ghostComponent_nsmul (n m : ℕ) (P : BigWittVector A) :
     ghostComponent n (m • P) = m • ghostComponent n P := map_nsmul (ghostAddHom n) m P

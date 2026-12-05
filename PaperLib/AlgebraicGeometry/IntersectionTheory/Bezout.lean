@@ -67,9 +67,11 @@ variable (R : Type u) [CommRing R]
 /-- **The projective plane** $\mathbb{P}^2_R = \mathrm{Proj}(\mathrm{Sym}_R(R^3))$. -/
 noncomputable abbrev projectivePlane : Scheme.{u} :=
   Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R))
+
 private noncomputable abbrev planeSymEquiv :
     _root_.SymmetricAlgebra R (Fin 3 → R) ≃ₐ[R] MvPolynomial (Fin 3) R :=
   _root_.SymmetricAlgebra.equivMvPolynomial (Pi.basisFun R (Fin 3))
+
 private noncomputable def symToMvGraded :
     TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R) →+*ᵍ
       MvPolynomial.homogeneousSubmodule (Fin 3) R where
@@ -77,6 +79,7 @@ private noncomputable def symToMvGraded :
   map_mem {n x} hx := (MvPolynomial.mem_homogeneousSubmodule n _).mpr
     ((_root_.SymmetricAlgebra.equivMvPolynomial_isHomogeneous_iff R (Fin 3 → R)
       (Pi.basisFun R (Fin 3)) n x).mpr hx)
+
 private noncomputable def mvToSymGraded : MvPolynomial.homogeneousSubmodule (Fin 3) R →+*ᵍ
       TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R) where
   __ := (planeSymEquiv R).symm.toRingHom
@@ -84,8 +87,10 @@ private noncomputable def mvToSymGraded : MvPolynomial.homogeneousSubmodule (Fin
     rw [MvPolynomial.mem_homogeneousSubmodule] at hp
     rw [← _root_.SymmetricAlgebra.equivMvPolynomial_isHomogeneous_iff R (Fin 3 → R)
       (Pi.basisFun R (Fin 3)) n]; simpa using hp
+
 private lemma rightInverse_symToMvGraded :
     Function.RightInverse (symToMvGraded R) (mvToSymGraded R) := (planeSymEquiv R).symm_apply_apply
+
 private lemma leftInverse_symToMvGraded :
     Function.LeftInverse (symToMvGraded R) (mvToSymGraded R) := (planeSymEquiv R).apply_symm_apply
 
@@ -101,10 +106,12 @@ noncomputable def projectivePlaneIsoMvProj :
 noncomputable abbrev projectivePlaneTwistingSheaf (n : ℤ) : InvertibleSheaf (projectivePlane R) :=
   ⟨Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R)) n,
     inferInstance⟩
+
 /-- Definitional unfolding of `projectivePlaneTwistingSheaf R n`. -/
 lemma projectivePlaneTwistingSheaf_def (n : ℤ) : projectivePlaneTwistingSheaf R n =
       ⟨Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R)) n,
         inferInstance⟩ := by rfl
+
 /-- The underlying $\mathcal{O}_{\mathbb{P}^2_R}$-module of `projectivePlaneTwistingSheaf R n`. -/
 lemma projectivePlaneTwistingSheaf_obj (n : ℤ) : (projectivePlaneTwistingSheaf R n).obj =
       Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 3 → R)) n := by rfl
@@ -124,6 +131,7 @@ polynomial $H \in k[X_0, X_1, X_2]$. -/
 noncomputable def projectivePlaneSection {d : ℕ} {H : MvPolynomial (Fin 3) k}
     (hH : H.IsHomogeneous d) : Γ((projectivePlaneTwistingSheaf k d).obj, ⊤) :=
   Proj.toTwistingSheaf 𝒜 rfl ⊤ (symFormOfHomogeneous hH)
+
 private lemma projectivePlaneSection_ne_zero {d : ℕ} {H : MvPolynomial (Fin 3) k}
     (hH : H.IsHomogeneous d) (hH0 : H ≠ 0) : projectivePlaneSection hH ≠ 0 := fun hz ↦ by
   have hbij := TauCeti.SymmetricAlgebra.bijective_toTwistingSheaf_top d (Pi.basisFun k (Fin 3))
@@ -136,6 +144,7 @@ degree-$d$ homogeneous polynomial $H \in k[X_0, X_1, X_2]$. -/
 noncomputable def projectivePlaneHypersurfaceDivisor {d : ℕ} {H : MvPolynomial (Fin 3) k}
     (hH : H.IsHomogeneous d) : (projectivePlane k).IdealSheafData :=
   (projectivePlaneTwistingSheaf k d).zeroLocusIdealSheaf (projectivePlaneSection hH)
+
 /-- Definitional unfolding of `projectivePlaneHypersurfaceDivisor hH` as the zero-locus ideal sheaf
 of `projectivePlaneSection hH`. -/
 lemma projectivePlaneHypersurfaceDivisor_def {d : ℕ} {H : MvPolynomial (Fin 3) k}
@@ -150,6 +159,7 @@ theorem isEffectiveCartier_projectivePlaneHypersurfaceDivisor {d : ℕ} {H : MvP
     (projectivePlaneHypersurfaceDivisor hH).IsEffectiveCartier :=
   (InvertibleSheaf.isRegularSection_iff_ne_zero.mpr
     (projectivePlaneSection_ne_zero hH hH0)).isEffectiveCartier_zeroLocusIdealSheaf
+
 /-- In $\mathrm{Pic}(\mathbb{P}^2_k)$, the ideal sheaf class of a degree-$d$ hypersurface divisor is
 $[\mathcal{O}_{\mathbb{P}^2_k}(d)]^{-1}$. -/
 @[simp, grind =] theorem mk_toInvertibleSheaf_projectivePlaneHypersurfaceDivisor {d : ℕ}
@@ -167,24 +177,31 @@ theorem inv_mk_toInvertibleSheaf_projectivePlaneHypersurfaceDivisor {d : ℕ}
         (isEffectiveCartier_projectivePlaneHypersurfaceDivisor hH hH0).toInvertibleSheaf)⁻¹ =
       LineBundleClass.mk (projectivePlaneTwistingSheaf k d) := by
   rw [mk_toInvertibleSheaf_projectivePlaneHypersurfaceDivisor hH hH0, inv_inv]
+
 private noncomputable def planeStdCoord (i : Fin 3) : _root_.SymmetricAlgebra k (Fin 3 → k) :=
   _root_.SymmetricAlgebra.ι k (Fin 3 → k) (Pi.basisFun k (Fin 3) i)
+
 private lemma planeStdCoord_mem (i : Fin 3) : planeStdCoord (k := k) i ∈ 𝒜 1 :=
   TauCeti.SymmetricAlgebra.ι_mem_homogeneousSubmodule k (Fin 3 → k) _
+
 variable (k) in
 private noncomputable def planeStdAffineOpen (i : Fin 3) : (projectivePlane k).affineOpens :=
   ⟨Proj.basicOpen 𝒜 (planeStdCoord i),
     Proj.isAffineOpen_basicOpen _ _ (planeStdCoord_mem i) one_pos⟩
+
 private lemma planeStdAffineOpen_coe_le (i : Fin 3) :
     (planeStdAffineOpen k i).1 ≤ Proj.basicOpen 𝒜 (planeStdCoord i) := le_rfl
+
 private lemma iSup_planeStdAffineOpen : ⨆ i : Fin 3, (planeStdAffineOpen k i).1 = ⊤ :=
   TauCeti.SymmetricAlgebra.iSup_basicOpen_ι_eq_top k (Fin 3 → k)
     (Pi.basisFun k (Fin 3)) (Pi.basisFun k (Fin 3)).span_eq
+
 private noncomputable def chartHypGenerator {d : ℕ} {H : MvPolynomial (Fin 3) k}
     (hH : H.IsHomogeneous d) (i : Fin 3) : Γ(projectivePlane k, planeStdAffineOpen k i) :=
   Proj.awayToSection 𝒜 (planeStdCoord i) (Away.mk 𝒜 (planeStdCoord_mem i) d
     (symFormOfHomogeneous hH).1
     (by simpa only [smul_eq_mul, mul_one] using (symFormOfHomogeneous hH).2))
+
 private lemma ideal_projectivePlaneHypersurfaceDivisor_stdAffineOpen {d : ℕ}
     {H : MvPolynomial (Fin 3) k} (hH : H.IsHomogeneous d) (i : Fin 3) :
     (projectivePlaneHypersurfaceDivisor hH).ideal (planeStdAffineOpen k i) =
@@ -250,6 +267,7 @@ noncomputable def closedImmersion (hG : G.IsHomogeneous d₁) :
     projectivePlaneCurve hG ⟶ projectivePlane R :=
   Proj.map (symQuotGraded hG)
     (HomogeneousIdeal.irrelevant_le_map_of_surjective _ (symQuotGraded_surjective hG))
+
 /-- Definitional unfolding of `closedImmersion hG` as `Proj.map (symQuotGraded hG) _`. -/
 lemma closedImmersion_def (hG : G.IsHomogeneous d₁) :
     closedImmersion hG = Proj.map (symQuotGraded hG)
@@ -276,6 +294,7 @@ instance instIsOverClosedImmersion (hG : G.IsHomogeneous d₁) :
 noncomputable def closedImmersionMvProj (hG : G.IsHomogeneous d₁) :
     projectivePlaneCurve hG ⟶ Proj (MvPolynomial.homogeneousSubmodule (Fin 3) R) :=
   closedImmersion hG ≫ (projectivePlaneIsoMvProj R).hom
+
 /-- Definitional unfolding of `closedImmersionMvProj hG` as `closedImmersion hG` composed with
 `projectivePlaneIsoMvProj R`. -/
 lemma closedImmersionMvProj_def (hG : G.IsHomogeneous d₁) :
@@ -294,6 +313,7 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 3 
 /-- Over any field $k$, `projectivePlaneCurve hG` is proper over $\mathrm{Spec}(k)$. -/
 theorem isProper_over_spec (hG : G.IsHomogeneous d₁) :
     IsProper (projectivePlaneCurve hG ↘ Spec (.of k)) := inferInstance
+
 private lemma appLE_awayToSection_stdCoord (hG : G.IsHomogeneous d₁) (i : Fin 3)
     (z : Away 𝒜 (planeStdCoord i)) :
     (closedImmersion hG).appLE (planeStdAffineOpen k i)
@@ -304,6 +324,7 @@ private lemma appLE_awayToSection_stdCoord (hG : G.IsHomogeneous d₁) (i : Fin 
   congr($(Proj.awayToSection_comp_appLE (symQuotGraded hG)
     (HomogeneousIdeal.irrelevant_le_map_of_surjective _ (symQuotGraded_surjective hG))
     (planeStdCoord_mem i)) z)
+
 private lemma exists_pow_mul_eq_zero_of_away_map_eq_zero (hG : G.IsHomogeneous d₁) (i : Fin 3)
     {m : ℕ} {r : _root_.SymmetricAlgebra k (Fin 3 → k)} (hr : r ∈ 𝒜 (m • 1))
     (h0 : Away.map (symQuotGraded hG) (planeStdCoord i)
@@ -474,6 +495,7 @@ private noncomputable def planeQuotBaseChangeAlgHom (S : Type u) [CommRing S] [A
   Ideal.quotientMapₐ _ (MvPolynomial.mapAlgHom (Algebra.ofId k S)) (by
     rw [toIdeal_ideal, toIdeal_ideal, Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
     exact Ideal.subset_span rfl)
+
 private noncomputable def planeQuotBaseChangeGraded (S : Type u) [CommRing S] [Algebra k S]
     (hG : G.IsHomogeneous d₁) :
     (ideal hG).quotientGrading →+*ᵍ (ideal (hG.map (algebraMap k S))).quotientGrading where
@@ -482,6 +504,7 @@ private noncomputable def planeQuotBaseChangeGraded (S : Type u) [CommRing S] [A
     obtain ⟨p, hp, rfl⟩ := (TauCeti.GradedAlgebra.mem_quotientPiece_iff _ _).mp hx
     exact TauCeti.GradedAlgebra.mk_mem_quotientPiece _ _
       (((MvPolynomial.mem_homogeneousSubmodule _ p).mp hp).map (algebraMap k S))
+
 private lemma isBaseChange_planeQuotBaseChangeAlgHom (S : Type u) [CommRing S] [Algebra k S]
     (hG : G.IsHomogeneous d₁) :
     IsBaseChange S (planeQuotBaseChangeAlgHom S hG).toLinearMap := by
@@ -524,6 +547,7 @@ private lemma isBaseChange_planeQuotBaseChangeAlgHom (S : Type u) [CommRing S] [
           Ideal.Quotient.mkₐ_eq_mk, MvPolynomial.mapAlgHom_apply, MvPolynomial.map_X]
         exact MvPolynomial.aeval_X _ j)))
   exact IsBaseChange.of_equiv (AlgEquiv.ofAlgHom fwd inv h1 h2).toLinearEquiv hfwd_one
+
 private lemma exists_two_basicOpen_cover_of_infinite [Infinite k] (hG : G.IsHomogeneous d₁)
     (hG0 : G ≠ 0) (hd₁ : 1 ≤ d₁) :
     ∃ a : Fin 2 → MvPolynomial (Fin 3) k ⧸ (ideal hG).toIdeal,
@@ -643,6 +667,7 @@ theorem subsingleton_cohomology_of_two_le (hG : G.IsHomogeneous d₁) (hG0 : G �
     have hφ_eval : φ (1 ⊗ₜ[k] v) = algebraMap k K (bV.repr v idx) := by
       simp [φ, Module.Basis.coord_apply, Algebra.smul_def]
     simp only [map_zero]; exact (algebraMap k K).injective (hφ_eval.symm.trans hφ0)
+
 private noncomputable def pushforwardUnitIsoOfIsIso {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g] :
     _root_.SheafOfModules.unit Y.ringCatSheaf ≅
       (Scheme.Modules.pushforward g).obj (_root_.SheafOfModules.unit X.ringCatSheaf) := by
@@ -655,16 +680,19 @@ private noncomputable def pushforwardUnitIsoOfIsIso {X Y : Scheme.{u}} (g : X �
   have : Epi u := Scheme.Modules.Hom.epi_of_surjective_on_affineOpens _ fun U _ ↦
     (ConcreteCategory.bijective_of_isIso (g.app U)).2
   have : IsIso u := isIso_of_mono_of_epi u; exact asIso u
+
 private noncomputable def planeCurveTensorSeq (hG : G.IsHomogeneous d₁) (m : ℤ) :
     ShortComplex (projectivePlane k).Modules :=
   (ShortComplex.mk _ _ (closedImmersion hG).ker.sheafι_toPushforwardSubscheme).map
     (tensorLeft (Proj.twistingSheaf 𝒜 m))
+
 private lemma shortExact_planeCurveTensorSeq (hG : G.IsHomogeneous d₁) (m : ℤ) :
     (planeCurveTensorSeq hG m).ShortExact := by
   let L := projectivePlaneTwistingSheaf k m
   have : (Proj.twistingSheaf 𝒜 m).IsLocallyFree := L.isLocallyFree_obj
   have : (Proj.twistingSheaf 𝒜 m).IsFiniteType := L.isFiniteType_obj
   exact (closedImmersion hG).ker.shortExact_tensor_toPushforwardSubscheme _
+
 private noncomputable def planeCurveTensorSeqX₁Iso (hG : G.IsHomogeneous d₁) (hG0 : G ≠ 0)
     (m : ℤ) : (planeCurveTensorSeq hG m).X₁ ≅ Proj.twistingSheaf 𝒜 (m - d₁) := by
   have hI := isEffectiveCartier_ker_closedImmersion hG hG0
@@ -689,11 +717,13 @@ private noncomputable def planeCurveTensorSeqX₁Iso (hG : G.IsHomogeneous d₁)
   exact eqToIso (congrArg (Proj.twistingSheaf 𝒜 m ⊗ ·) hI.toInvertibleSheaf_obj.symm) ≪≫
     (InvertibleSheaf.tensorProductObjIso (projectivePlaneTwistingSheaf k m)
       hI.toInvertibleSheaf).symm ≪≫ (LineBundleClass.mk_eq_mk_iff.mp hprod).some
+
 private noncomputable def planeCurveTensorSeqX₂Iso (hG : G.IsHomogeneous d₁) (m : ℤ) :
     (planeCurveTensorSeq hG m).X₂ ≅ Proj.twistingSheaf 𝒜 m :=
   eqToIso (congrArg (Proj.twistingSheaf 𝒜 m ⊗ ·)
     (TauCeti.SheafOfModules.tensorUnit_eq (projectivePlane k).sheaf).symm) ≪≫
     ρ_ (Proj.twistingSheaf 𝒜 m)
+
 private noncomputable def planeCurveTensorSeqX₃Iso (hG : G.IsHomogeneous d₁) (m : ℤ) :
     (planeCurveTensorSeq hG m).X₃ ≅ (Scheme.Modules.pushforward (closedImmersion hG)).obj
         ((Scheme.Modules.pullback (closedImmersion hG)).obj (Proj.twistingSheaf 𝒜 m)) := by
@@ -720,6 +750,7 @@ private noncomputable def planeCurveTensorSeqX₃Iso (hG : G.IsHomogeneous d₁)
     (Scheme.Modules.pushforward f).mapIso
       (eqToIso ((FiniteLocallyFreeSheaf.pullback_obj_obj f E).trans
         (congrArg (Scheme.Modules.pullback f).obj hE)))
+
 private lemma finiteDimensional_cohomology_twistingSheaf_plane (n : ℤ) (q : ℕ) :
     FiniteDimensional k (Cohomology (Proj.twistingSheaf 𝒜 n) q) :=
   (Pi.basisFun k (Fin 3)).finite_cohomology_twistingSheaf n q
@@ -748,6 +779,7 @@ theorem finiteDimensional_cohomology_closedImmersion_twistingSheaf (hG : G.IsHom
   · have := subsingleton_cohomology_of_two_le hG hG0
       ((Scheme.Modules.pullback (closedImmersion hG)).obj (Proj.twistingSheaf 𝒜 m)) hq2
     infer_instance
+
 private noncomputable def pullbackTwistingZeroIsoTrivial (hG : G.IsHomogeneous d₁) :
     (Scheme.Modules.pullback (closedImmersion hG)).obj (Proj.twistingSheaf 𝒜 0) ≅
       (InvertibleSheaf.trivial (projectivePlaneCurve hG)).obj :=
@@ -797,6 +829,7 @@ theorem eulerCharBelow_closedImmersion_twistingSheaf
   rw [eulerCharBelow_succ k F 2, Module.finrank_zero_of_subsingleton (M := Cohomology F 2),
     Nat.cast_zero, mul_zero, add_zero] at hadd
   linarith
+
 private lemma even_add_one_mul_add_two (x : ℤ) : Even ((x + 1) * (x + 2)) := by
   simpa [Int.even_iff, add_assoc] using Int.even_mul_succ_self (x + 1)
 

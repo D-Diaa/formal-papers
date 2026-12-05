@@ -162,6 +162,7 @@ theorem heisenbergHeatKernel_eq_freq_cos_integral {n : ℕ} (hn : 1 ≤ n) {t : 
     prefactor_cancel n ht]
 
 private noncomputable def coordA {n : ℕ} (q : ℝ × ProdSpace n) : ℝ := q.2.2.2 / (4 * q.1)
+
 private noncomputable def coordB {n : ℕ} (q : ℝ × ProdSpace n) : ℝ :=
   (‖q.2.1‖ ^ 2 + ‖q.2.2.1‖ ^ 2) / (4 * q.1)
 
@@ -545,7 +546,9 @@ private theorem integrable_poly_mul_sinhRatioR_scale {n : ℕ} (hn : 1 ≤ n) {a
     (pow_nonneg (sinhRatioR_pos _).le n)).trans_eq (by ring)
 
 private noncomputable def freqA (t lam : ℝ) : ℝ := sCothR (4 * t * lam) / (4 * t)
+
 private noncomputable def freqB (t lam : ℝ) : ℝ := sinhRatioR (4 * t * lam) / (4 * t)
+
 private noncomputable def freqKern (n : ℕ) (t : ℝ) (η : HeisenbergGroupN n) (lam : ℝ) : ℝ :=
   Real.cos (lam * η.τ) * Real.exp (-(freqA t lam * (‖η.x‖ ^ 2 + ‖η.y‖ ^ 2))) * freqB t lam ^ n
 

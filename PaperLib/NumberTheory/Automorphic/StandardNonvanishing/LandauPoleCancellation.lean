@@ -91,6 +91,7 @@ theorem hasAtMostSimplePoleAtOne_def (σ₀ : ℝ) (Z : ℂ → ℂ) :
 
 private lemma isOpen_halfPlane (σ₀ : ℝ) : IsOpen {s : ℂ | σ₀ < s.re} :=
   isOpen_lt continuous_const Complex.continuous_re
+
 private lemma halfPlane_mem_nhds_one {σ₀ : ℝ} (hσ₀ : σ₀ < 1) :
     {s : ℂ | σ₀ < s.re} ∈ 𝓝 (1 : ℂ) := by
   refine (isOpen_halfPlane σ₀).mem_nhds ?_
@@ -443,6 +444,7 @@ theorem exists_holomorphic_quadruple_of_zeros {σ₀ : ℝ} {Z₁ Z₂ Fpos Fneg
 
 private noncomputable def taylorDirichletTerm (A : ℕ → ℝ) (c σ : ℝ) (m k : ℕ) : ℝ :=
   if k = 0 then 0 else (m.factorial : ℝ)⁻¹ * (c - σ) ^ m * (Real.log k) ^ m * A k * (k : ℝ) ^ (-c)
+
 private lemma taylorDirichletTerm_nonneg {A : ℕ → ℝ} (hA : ∀ k : ℕ, 1 ≤ k → 0 ≤ A k)
     {c σ : ℝ} (hσc : σ ≤ c) (m k : ℕ) : 0 ≤ taylorDirichletTerm A c σ m k := by
   unfold taylorDirichletTerm
@@ -453,6 +455,7 @@ private lemma taylorDirichletTerm_nonneg {A : ℕ → ℝ} (hA : ∀ k : ℕ, 1 
     have hAk : 0 ≤ A k := hA k (Nat.one_le_iff_ne_zero.mpr hk)
     have hrpow : 0 ≤ (k : ℝ) ^ (-c) := Real.rpow_nonneg k.cast_nonneg (-c)
     positivity
+
 private lemma logMul_iter_real_apply (A : ℕ → ℝ) (m k : ℕ) :
     LSeries.logMul^[m] (fun n : ℕ ↦ (A n : ℂ)) k = (((Real.log k) ^ m * A k : ℝ) : ℂ) := by
   induction m with
@@ -461,6 +464,7 @@ private lemma logMul_iter_real_apply (A : ℕ → ℝ) (m k : ℕ) :
     rw [Function.iterate_succ_apply', LSeries.logMul, ih, ← Complex.natCast_log, pow_succ']
     push_cast
     ring
+
 private lemma ofReal_taylorDirichletTerm (A : ℕ → ℝ) (c σ : ℝ) (m k : ℕ) :
     ((taylorDirichletTerm A c σ m k : ℝ) : ℂ) =
       (m.factorial : ℂ)⁻¹ * ((σ : ℂ) - (c : ℂ)) ^ m * (-1 : ℂ) ^ m *
@@ -487,6 +491,7 @@ private lemma ofReal_taylorDirichletTerm (A : ℕ → ℝ) (c σ : ℝ) (m k : �
             (((Real.log (k : ℝ) ^ m * A k : ℝ) : ℂ) * (((k : ℝ) ^ (-c) : ℝ) : ℂ)) := by
             rw [← hneg_pow]
             ring
+
 private lemma tsum_taylorDirichletTerm_over_m (A : ℕ → ℝ) (c σ : ℝ) {k : ℕ} (hk : k ≠ 0) :
     (∑' m : ℕ, taylorDirichletTerm A c σ m k) = A k * (k : ℝ) ^ (-σ) := by
   have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hk)
@@ -507,6 +512,7 @@ private lemma tsum_taylorDirichletTerm_over_m (A : ℕ → ℝ) (c σ : ℝ) {k 
       = A k * ((k : ℝ) ^ (c - σ) * (k : ℝ) ^ (-c)) := by ring
     _ = A k * (k : ℝ) ^ ((c - σ) + (-c)) := by rw [← Real.rpow_add hk_pos]
     _ = A k * (k : ℝ) ^ (-σ) := by ring_nf
+
 private lemma ball_subset_halfPlane (c σ₀ : ℝ) :
     Metric.ball (c : ℂ) (c - σ₀) ⊆ {s : ℂ | σ₀ < s.re} := by
   intro z hz
@@ -1170,6 +1176,7 @@ theorem divisorQuadruple_nonvanishing_at_one :
 private lemma norm_ofReal_sub_one_of_gt {σ : ℝ} (h1 : 1 < σ) : ‖(σ : ℂ) - 1‖ = σ - 1 := by
   rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
     abs_of_pos (sub_pos.mpr h1)]
+
 private lemma tendsto_inv_sub_one_nhdsGT_atTop :
     Tendsto (fun σ : ℝ ↦ (σ - 1)⁻¹) (𝓝[>] (1 : ℝ)) atTop := by
   have hsub : Tendsto (fun σ : ℝ ↦ σ - 1) (𝓝[>] (1 : ℝ)) (𝓝[>] (0 : ℝ)) := by
@@ -1177,6 +1184,7 @@ private lemma tendsto_inv_sub_one_nhdsGT_atTop :
     filter_upwards [self_mem_nhdsWithin] with σ hσ
     exact sub_pos.mpr hσ
   exact tendsto_inv_nhdsGT_zero.comp hsub
+
 private lemma tendsto_norm_sub_one_mul_riemannZeta_nhdsGT :
     Tendsto (fun σ : ℝ ↦ ‖((σ : ℂ) - 1) * riemannZeta σ‖) (𝓝[>] (1 : ℝ)) (𝓝 1) := by
   have hinj : Tendsto (fun σ : ℝ ↦ (σ : ℂ)) (𝓝[>] (1 : ℝ)) (𝓝[≠] (1 : ℂ)) := by
@@ -1186,6 +1194,7 @@ private lemma tendsto_norm_sub_one_mul_riemannZeta_nhdsGT :
       rw [mem_compl_singleton_iff]
       exact_mod_cast hσ.ne'
   simpa only [Function.comp_def, norm_one] using (riemannZeta_residue_one.comp hinj).norm
+
 private lemma not_exists_differentiableOn_of_tendsto_norm_atTop {σ₀ : ℝ} {F : ℂ → ℂ}
     (hσ₀ : σ₀ < 1) (hdiv : Tendsto (fun σ : ℝ ↦ ‖F σ‖) (𝓝[>] (1 : ℝ)) atTop) :
     ¬ ∃ H : ℂ → ℂ, DifferentiableOn ℂ H {s : ℂ | σ₀ < s.re} ∧ ∀ s : ℂ, 1 < s.re → H s = F s := by

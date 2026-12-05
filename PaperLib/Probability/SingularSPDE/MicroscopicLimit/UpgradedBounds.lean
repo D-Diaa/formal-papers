@@ -3,12 +3,21 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.TimeDiagBounds
 
 /-!
-# Covariation Dominance, Upgraded Rosenthal/L² Wrappers, and Doob Oscillation Bounds
+# Covariation Dominance and Upgraded Rosenthal/L² Wrappers
 
-This module specializes the time-diagonal $L^2$ orthogonality and continuous-time Rosenthal
-inequalities to `IsUpgradedMicroscopicHeat`, proves the AM-GM finite-range covariation dominance
-bounds, and establishes the unit-interval supremum and oscillation $L^q$ bounds via Doob's
-càdlàg maximal inequality.
+This module proves the AM-GM finite-range covariation dominance bounds and specializes the
+time-diagonal $L^2$ orthogonality and continuous-time Rosenthal inequalities to
+`IsUpgradedMicroscopicHeat`.
+
+## Main results
+
+* `cov_diag_sum_le_of_upgraded`, `cov_abs_sum_le_of_upgraded`: AM-GM finite-range covariation
+  dominance bounds.
+* `jointMeasurable_Z'_of_upgraded`: joint measurability of `Z'` on `Icc a b × Ω`.
+* `integral_pathwiseKernelIntegral_rosenthal_of_upgraded`: specialized time-diagonal Rosenthal
+  bound for `IsUpgradedMicroscopicHeat`.
+* `integral_pathwiseKernelIntegral_sq_le_of_upgraded`: specialized time-diagonal $L^2$
+  kernel-integral orthogonality bound for `IsUpgradedMicroscopicHeat`.
 -/
 
 @[expose] public section

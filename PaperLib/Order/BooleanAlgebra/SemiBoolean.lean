@@ -155,14 +155,17 @@ $z \le x$ it evaluates to the Boolean complement of $x$ in $\uparrow z$. -/
 /-- Definitional formula for `SemiBooleanAlgebra.relCompl`. -/
 theorem relCompl_def (z x : A) :
     relCompl z x = (@Compl.compl _ (iciBooleanAlgebra z).toCompl ⟨x ⊔ z, le_sup_right⟩).1 := rfl
+
 /-- Evaluation of `iciBooleanAlgebra z` complementation in terms of `relCompl`. -/
 @[simp, grind =] theorem iciBooleanAlgebra_coe_compl {z : A} (x : Set.Ici z) :
     (@Compl.compl _ (iciBooleanAlgebra z).toCompl x).1 = relCompl z x.1 := by
   have hx : (⟨x.1 ⊔ z, le_sup_right⟩ : Set.Ici z) = x := Subtype.ext (sup_eq_left.mpr x.2)
   exact congrArg (fun u ↦ (@Compl.compl _ (iciBooleanAlgebra z).toCompl u).1) hx.symm
+
 /-- Every relative complement $x^{\mathrm{c}_z}$ lies in the principal filter $\uparrow z$. -/
 theorem le_relCompl (z x : A) : z ≤ relCompl z x :=
   (@Compl.compl _ (iciBooleanAlgebra z).toCompl ⟨x ⊔ z, le_sup_right⟩).2
+
 /-- Joining with the base point $z$ does not alter `relCompl z`. -/
 @[simp, grind =] theorem relCompl_sup_self (z x : A) : relCompl z (x ⊔ z) = relCompl z x := by
   have h : (⟨(x ⊔ z) ⊔ z, le_sup_right⟩ : Set.Ici z) = ⟨x ⊔ z, le_sup_right⟩ :=
@@ -238,6 +241,7 @@ $x \sqcap_z y := (x \sqcup z) \sqcap_{\uparrow z} (y \sqcup z)$. -/
 theorem relInf_def (z x y : A) :
     relInf z x y =
       (@Min.min _ (iciBooleanAlgebra z).toMin ⟨x ⊔ z, le_sup_right⟩ ⟨y ⊔ z, le_sup_right⟩).1 := rfl
+
 /-- Evaluation of `iciBooleanAlgebra z` binary meet in terms of `relInf`. -/
 @[simp, grind =] theorem iciBooleanAlgebra_coe_inf {z : A} (x y : Set.Ici z) :
     (@Min.min _ (iciBooleanAlgebra z).toMin x y).1 = relInf z x.1 y.1 := by
@@ -245,19 +249,24 @@ theorem relInf_def (z x y : A) :
   have hy : (⟨y.1 ⊔ z, le_sup_right⟩ : Set.Ici z) = y := Subtype.ext (sup_eq_left.mpr y.2)
   exact congrArg Subtype.val
     (congrArg₂ (@Min.min _ (iciBooleanAlgebra z).toMin) hx.symm hy.symm)
+
 /-- Every relative meet $x \sqcap_z y$ lies in the principal filter $\uparrow z$. -/
 theorem le_relInf_self (z x y : A) : z ≤ relInf z x y :=
   (@Min.min _ (iciBooleanAlgebra z).toMin ⟨x ⊔ z, le_sup_right⟩ ⟨y ⊔ z, le_sup_right⟩).2
+
 /-- Commutativity of relative meet: $x \sqcap_z y = y \sqcap_z x$. -/
 theorem relInf_comm (z x y : A) : relInf z x y = relInf z y x :=
   congrArg Subtype.val (@inf_comm _ (iciBooleanAlgebra z).toSemilatticeInf _ _)
+
 /-- Left lower bound for relative meet on $\uparrow z$: if $z \le x$, then $x \sqcap_z y \le x$. -/
 theorem relInf_le_left {z x : A} (hzx : z ≤ x) (y : A) : relInf z x y ≤ x :=
   le_trans ((ici_le_iff _ _).mp (@inf_le_left _ (iciBooleanAlgebra z).toSemilatticeInf
     ⟨x ⊔ z, le_sup_right⟩ ⟨y ⊔ z, le_sup_right⟩)) (sup_le le_rfl hzx)
+
 /-- Right lower bound for relative meet on $\uparrow z$: if $z \le y$, then $x \sqcap_z y \le y$. -/
 theorem relInf_le_right {z y : A} (x : A) (hzy : z ≤ y) : relInf z x y ≤ y := by
   rw [relInf_comm]; exact relInf_le_left hzy x
+
 /-- Greatest lower bound property for relative meet: $w \le x$ and $w \le y$ imply
 $w \le x \sqcap_z y$. -/
 theorem le_relInf {z w x y : A} (hwx : w ≤ x) (hwy : w ≤ y) : w ≤ relInf z x y := by
@@ -290,6 +299,7 @@ theorem relInf_eq_relCompl_sup_relCompl (z x y : A) :
   have h1 : (⟨relCompl z x ⊔ z, le_sup_right⟩ : Set.Ici z) = uᶜ :=
     Subtype.ext (sup_eq_left.mpr (le_relCompl z x))
   rw [relInf_def, h1, inf_compl_eq_bot, iciBooleanAlgebra_coe_bot]
+
 /-- Commuted non-contradiction for relative complement: $x^{\mathrm{c}_z} \sqcap_z x = z$. -/
 @[simp, grind =] theorem relCompl_relInf_self (z x : A) : relInf z (relCompl z x) x = z := by
   rw [relInf_comm, relInf_relCompl]
@@ -375,16 +385,22 @@ principal filter $\uparrow y$. -/
 
 /-- Definitional formula for `SemiBooleanAlgebra.imp`: $x \cdot y = (x \sqcup y)^{\mathrm{c}_y}$. -/
 theorem imp_def (x y : A) : imp x y = relCompl y (x ⊔ y) := rfl
+
 /-- `SemiBooleanAlgebra.imp` coincides with `relCompl y x` via totalization. -/
 theorem imp_eq_relCompl (x y : A) : imp x y = relCompl y x := relCompl_sup_self y x
+
 /-- Weakening law: $y \le x \cdot y$ for all $x, y \in A$. -/
 theorem le_imp (x y : A) : y ≤ imp x y := le_relCompl y (x ⊔ y)
+
 /-- Diagonal evaluation: $x \cdot x = \top$. -/
 @[simp, grind =] theorem imp_self (x : A) : imp x x = ⊤ := by rw [imp_eq_relCompl, relCompl_self]
+
 /-- Right absorption by $\top$: $x \cdot \top = \top$. -/
 @[simp, grind =] theorem imp_top (x : A) : imp x ⊤ = ⊤ := by rw [imp_def, sup_top_eq, relCompl_self]
+
 /-- Left identity law for $\top$: $\top \cdot x = x$. -/
 @[simp, grind =] theorem top_imp (x : A) : imp ⊤ x = x := by rw [imp_def, top_sup_eq, relCompl_top]
+
 /-- Fundamental material-implication formula above any lower bound $z \le y$:
 $x \cdot y = x^{\mathrm{c}_z} \sqcup y$ for all $x \in A$. -/
 theorem imp_eq_relCompl_sup {z y : A} (hzy : z ≤ y) (x : A) : imp x y = relCompl z x ⊔ y := by
@@ -402,13 +418,16 @@ theorem imp_contraction (x y : A) : imp (imp x y) x = x := by
 /-- Derived join evaluation: $(x \cdot y) \cdot y = x \sqcup y$. -/
 theorem imp_imp_eq_sup (x y : A) : imp (imp x y) y = x ⊔ y := by
   rw [imp_eq_relCompl, imp_def, relCompl_relCompl_of_le le_sup_right]
+
 /-- Quasi-commutativity law: $(x \cdot y) \cdot y = (y \cdot x) \cdot x$. -/
 theorem imp_quasi_comm (x y : A) : imp (imp x y) y = imp (imp y x) x := by
   rw [imp_imp_eq_sup, imp_imp_eq_sup, sup_comm]
+
 /-- Exchange law: $x \cdot (y \cdot z) = y \cdot (x \cdot z)$. -/
 theorem imp_exchange (x y z : A) : imp x (imp y z) = imp y (imp x z) := by
   rw [imp_eq_relCompl_sup (le_imp y z) x, imp_eq_relCompl_sup (le_imp x z) y,
     imp_eq_relCompl y z, imp_eq_relCompl x z, sup_comm]
+
 /-- Order characterization via `SemiBooleanAlgebra.imp`: $x \cdot y = \top$ iff $x \le y$. -/
 theorem imp_eq_top_iff (x y : A) : imp x y = ⊤ ↔ x ≤ y :=
   ⟨fun h ↦ by
@@ -430,22 +449,26 @@ def toImplicationAlgebra : ImplicationAlgebra A where
 /-- Evaluation of `ImplicationAlgebra.imp` on `SemiBooleanAlgebra.toImplicationAlgebra`. -/
 @[simp, grind =] theorem toImplicationAlgebra_imp (x y : A) :
     @ImplicationAlgebra.imp A toImplicationAlgebra x y = imp x y := rfl
+
 /-- On `SemiBooleanAlgebra.toImplicationAlgebra`, `ImplicationAlgebra.impLe` coincides with $\le$.
 (Tagged `@[grind =]` rather than `@[simp]` to stay `simpNF`-clean with `impLe_iff`.) -/
 @[grind =] theorem toImplicationAlgebra_impLe_iff (x y : A) :
     @ImplicationAlgebra.impLe A toImplicationAlgebra x y ↔ x ≤ y := by
   rw [@ImplicationAlgebra.impLe_iff A toImplicationAlgebra, toImplicationAlgebra_imp,
     toImplicationAlgebra_imp, imp_self, imp_eq_top_iff]
+
 /-- On `SemiBooleanAlgebra.toImplicationAlgebra`, `impSup` coincides with $\sqcup$. -/
 @[simp, grind =] theorem toImplicationAlgebra_impSup (x y : A) :
     @ImplicationAlgebra.impSup A toImplicationAlgebra x y = x ⊔ y := by
   rw [@ImplicationAlgebra.impSup_def A toImplicationAlgebra, toImplicationAlgebra_imp,
     toImplicationAlgebra_imp, imp_imp_eq_sup]
+
 /-- On `SemiBooleanAlgebra.toImplicationAlgebra`, `impCompl` coincides with `relCompl`. -/
 @[simp, grind =] theorem toImplicationAlgebra_impCompl (z x : A) :
     @ImplicationAlgebra.impCompl A toImplicationAlgebra z x = relCompl z x := by
   rw [@ImplicationAlgebra.impCompl_def A toImplicationAlgebra, toImplicationAlgebra_imp,
     imp_eq_relCompl]
+
 /-- On `SemiBooleanAlgebra.toImplicationAlgebra`, `impInf` coincides with `relInf`. -/
 @[simp, grind =] theorem toImplicationAlgebra_impInf (z x y : A) :
     @ImplicationAlgebra.impInf A toImplicationAlgebra z x y = relInf z x y := by
@@ -453,6 +476,7 @@ def toImplicationAlgebra : ImplicationAlgebra A where
     toImplicationAlgebra_impCompl, toImplicationAlgebra_impSup,
     toImplicationAlgebra_impCompl, toImplicationAlgebra_impCompl,
     relInf_eq_relCompl_sup_relCompl]
+
 /-- On `SemiBooleanAlgebra.toImplicationAlgebra`, `ImplicationAlgebra.topElem` equals $\top$. -/
 @[simp, grind =] theorem toImplicationAlgebra_topElem :
     @ImplicationAlgebra.topElem A toImplicationAlgebra ⟨⊤⟩ = ⊤ := by
@@ -480,10 +504,12 @@ def iciImplicationAlgebra (z : A) : ImplicationAlgebra (Set.Ici z) where
 /-- Evaluation of `iciImplicationAlgebra z` in terms of `relCompl z`. -/
 @[simp, grind =] theorem iciImplicationAlgebra_imp_coe (z : A) (x y : Set.Ici z) :
     (@ImplicationAlgebra.imp _ (iciImplicationAlgebra z) x y).1 = relCompl z x.1 ⊔ y.1 := rfl
+
 /-- On `Set.Ici z`, `iciImplicationAlgebra z` agrees with `SemiBooleanAlgebra.imp`. -/
 theorem iciImplicationAlgebra_imp_coe_eq_imp (z : A) (x y : Set.Ici z) :
     (@ImplicationAlgebra.imp _ (iciImplicationAlgebra z) x y).1 = imp x.1 y.1 :=
   (imp_eq_relCompl_sup y.2 x.1).symm
+
 /-- `iciImplicationAlgebra z` coincides strictly with `BooleanAlgebra.toImplicationAlgebra`
 applied to `iciBooleanAlgebra z`. -/
 theorem iciImplicationAlgebra_eq_toImplicationAlgebra (z : A) :
@@ -563,15 +589,18 @@ def toSemiBooleanAlgebra : SemiBooleanAlgebra B where
     @SemiBooleanAlgebra.relCompl B toSemiBooleanAlgebra z x = xᶜ ⊔ z := by
   change (x ⊔ z)ᶜ ⊔ z = xᶜ ⊔ z
   rw [compl_sup, sup_inf_right, compl_sup_eq_top, inf_top_eq]
+
 /-- Evaluation of `SemiBooleanAlgebra.relInf` on `BooleanAlgebra.toSemiBooleanAlgebra`. -/
 @[simp, grind =] theorem toSemiBooleanAlgebra_relInf (z x y : B) :
     @SemiBooleanAlgebra.relInf B toSemiBooleanAlgebra z x y = (x ⊓ y) ⊔ z := by
   change (x ⊔ z) ⊓ (y ⊔ z) = (x ⊓ y) ⊔ z
   rw [← sup_inf_right]
+
 /-- Evaluation of `SemiBooleanAlgebra.imp` on `BooleanAlgebra.toSemiBooleanAlgebra`. -/
 @[simp, grind =] theorem toSemiBooleanAlgebra_imp (x y : B) :
     @SemiBooleanAlgebra.imp B toSemiBooleanAlgebra x y = xᶜ ⊔ y := by
   rw [@SemiBooleanAlgebra.imp_eq_relCompl B toSemiBooleanAlgebra, toSemiBooleanAlgebra_relCompl]
+
 /-- Compatibility triangle: converting a `BooleanAlgebra` to an `ImplicationAlgebra` via
 `SemiBooleanAlgebra` agrees strictly with `BooleanAlgebra.toImplicationAlgebra`. -/
 theorem toImplicationAlgebra_toSemiBooleanAlgebra_eq :
@@ -603,12 +632,15 @@ noncomputable def toSemiBooleanAlgebra : SemiBooleanAlgebra A where
 /-- Order characterization of `ImplicationAlgebra.toSemiBooleanAlgebra`. -/
 @[grind =] theorem toSemiBooleanAlgebra_le_iff (x y : A) :
     @LE.le A toSemiBooleanAlgebra.toLE x y ↔ impLe x y := toPartialOrder_le_iff x y
+
 /-- Join evaluation of `ImplicationAlgebra.toSemiBooleanAlgebra`. -/
 @[simp, grind =] theorem toSemiBooleanAlgebra_sup (x y : A) :
     @Max.max A toSemiBooleanAlgebra.toMax x y = impSup x y := toSemilatticeSup_sup x y
+
 /-- Top element of `ImplicationAlgebra.toSemiBooleanAlgebra`. -/
 @[simp, grind =] theorem toSemiBooleanAlgebra_top :
     @Top.top A toSemiBooleanAlgebra.toTop = topElem A := toOrderTop_top
+
 /-- Principal-filter Boolean algebra of `ImplicationAlgebra.toSemiBooleanAlgebra`. -/
 theorem toSemiBooleanAlgebra_iciBooleanAlgebra (z : A) :
     @SemiBooleanAlgebra.iciBooleanAlgebra A toSemiBooleanAlgebra z = iciBooleanAlgebra z := rfl
@@ -656,29 +688,34 @@ theorem toSemiBooleanAlgebra_toImplicationAlgebra_impLe_iff (x y : A) :
       x ≤ y := by
   rw [@ImplicationAlgebra.toSemiBooleanAlgebra_le_iff A toImplicationAlgebra ⟨⊤⟩,
     toImplicationAlgebra_impLe_iff]
+
 /-- Componentwise round-trip join agreement. -/
 theorem toSemiBooleanAlgebra_toImplicationAlgebra_sup (x y : A) :
     @Max.max A (@ImplicationAlgebra.toSemiBooleanAlgebra A toImplicationAlgebra ⟨⊤⟩).toMax x y =
       x ⊔ y := by
   rw [@ImplicationAlgebra.toSemiBooleanAlgebra_sup A toImplicationAlgebra ⟨⊤⟩,
     toImplicationAlgebra_impSup]
+
 /-- Componentwise round-trip top agreement. -/
 theorem toSemiBooleanAlgebra_toImplicationAlgebra_top :
     @Top.top A (@ImplicationAlgebra.toSemiBooleanAlgebra A toImplicationAlgebra ⟨⊤⟩).toTop = ⊤ := by
   rw [@ImplicationAlgebra.toSemiBooleanAlgebra_top A toImplicationAlgebra ⟨⊤⟩,
     toImplicationAlgebra_topElem]
+
 /-- Componentwise round-trip relative complement agreement. -/
 theorem toSemiBooleanAlgebra_toImplicationAlgebra_relCompl (z x : A) :
     @relCompl A (@ImplicationAlgebra.toSemiBooleanAlgebra A toImplicationAlgebra ⟨⊤⟩) z x =
       relCompl z x := by
   rw [@ImplicationAlgebra.toSemiBooleanAlgebra_relCompl A toImplicationAlgebra ⟨⊤⟩,
     toImplicationAlgebra_impCompl]
+
 /-- Componentwise round-trip relative meet agreement. -/
 theorem toSemiBooleanAlgebra_toImplicationAlgebra_relInf (z x y : A) :
     @relInf A (@ImplicationAlgebra.toSemiBooleanAlgebra A toImplicationAlgebra ⟨⊤⟩) z x y =
       relInf z x y := by
   rw [@ImplicationAlgebra.toSemiBooleanAlgebra_relInf A toImplicationAlgebra ⟨⊤⟩,
     toImplicationAlgebra_impInf]
+
 /-- Round-trip identity: converting a `SemiBooleanAlgebra` to an `ImplicationAlgebra` and back
 recovers the exact original `SemiBooleanAlgebra` structure. -/
 theorem toSemiBooleanAlgebra_toImplicationAlgebra_eq :
@@ -704,6 +741,7 @@ noncomputable def equivImplicationAlgebra (A : Type*) [Nonempty A] :
 @[simp, grind =] theorem equivImplicationAlgebra_apply {A : Type*} [Nonempty A]
     (S : SemiBooleanAlgebra A) :
     equivImplicationAlgebra A S = @toImplicationAlgebra A S := rfl
+
 /-- Inverse evaluation of `SemiBooleanAlgebra.equivImplicationAlgebra`. -/
 @[simp, grind =] theorem equivImplicationAlgebra_symm_apply {A : Type*} [Nonempty A]
     (I : ImplicationAlgebra A) :

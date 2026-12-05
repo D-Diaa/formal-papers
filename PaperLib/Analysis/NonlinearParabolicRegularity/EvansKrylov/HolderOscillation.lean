@@ -33,7 +33,9 @@ open Filter Function Matrix MeasureTheory Metric Set Topology
 open scoped ContDiff Matrix.Norms.Elementwise RealInnerProductSpace
 
 private abbrev Euc (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev Jet5 (n : ℕ) := Euc n × ℝ × ℝ × Euc n × Mat n
 
 variable {n : ℕ}

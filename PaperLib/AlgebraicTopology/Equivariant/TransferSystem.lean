@@ -105,14 +105,18 @@ def mk (rel : Subgroup G → Subgroup G → Prop)
 
 /-- Every admissible transfer `K → H` refines subgroup inclusion `K ≤ H`. -/
 theorem le_of_rel (T : TransferSystem G) {K H : Subgroup G} : T.rel K H → K ≤ H := T.2.1
+
 /-- Reflexivity: `H → H` for every subgroup `H` of `G`. -/
 theorem refl (T : TransferSystem G) (H : Subgroup G) : T.rel H H := T.2.2.1 H
+
 /-- Transitivity: `L → K` and `K → H` compose to `L → H`. -/
 theorem trans (T : TransferSystem G) {L K H : Subgroup G} :
     T.rel L K → T.rel K H → T.rel L H := T.2.2.2.1
+
 /-- Restriction along intersections: `K → H` restricts to `K ⊓ L → H ⊓ L`. -/
 theorem res (T : TransferSystem G) {K H : Subgroup G} (L : Subgroup G) :
     T.rel K H → T.rel (K ⊓ L) (H ⊓ L) := T.2.2.2.2.1 L
+
 /-- Conjugation invariance: `K → H` maps to `g K g⁻¹ → g H g⁻¹` for every `g : G`. -/
 theorem conj (T : TransferSystem G) {K H : Subgroup G} (g : G) : T.rel K H →
     T.rel (K.map (MulAut.conj g).toMonoidHom) (H.map (MulAut.conj g).toMonoidHom) :=
@@ -175,12 +179,16 @@ instance instCompleteLattice : CompleteLattice (TransferSystem G) where
 
 @[simp] theorem top_rel_iff {K H : Subgroup G} :
     (⊤ : TransferSystem G).rel K H ↔ K ≤ H := by rfl
+
 @[simp] theorem bot_rel_iff {K H : Subgroup G} :
     (⊥ : TransferSystem G).rel K H ↔ K = H := by rfl
+
 @[simp] theorem inf_rel_iff (T₁ T₂ : TransferSystem G) {K H : Subgroup G} :
     (T₁ ⊓ T₂).rel K H ↔ T₁.rel K H ∧ T₂.rel K H := by rfl
+
 @[simp] theorem sInf_rel_iff (S : Set (TransferSystem G)) {K H : Subgroup G} :
     (sInf S).rel K H ↔ K ≤ H ∧ ∀ T ∈ S, T.rel K H := by rfl
+
 @[simp] theorem iInf_rel_iff {ι : Sort*} (f : ι → TransferSystem G) {K H : Subgroup G} :
     (⨅ i, f i).rel K H ↔ K ≤ H ∧ ∀ i, (f i).rel K H := by simp [iInf]
 
@@ -293,6 +301,7 @@ theorem isSaturated_iff (T : TransferSystem G) :
 
 @[simp] theorem isSaturated_top : (⊤ : TransferSystem G).IsSaturated := by
   rw [isSaturated_iff]; intro _ _ _ _ hKH _; exact top_rel_iff.mpr hKH
+
 @[simp] theorem isSaturated_bot : (⊥ : TransferSystem G).IsSaturated := by
   rw [isSaturated_iff]; intro _ _ _ hLK hKH hLH
   exact bot_rel_iff.mpr (le_antisymm hKH ((bot_rel_iff.mp hLH) ▸ hLK))
@@ -346,12 +355,15 @@ private lemma hullCandidate_eq_saturatedHull (T : TransferSystem G) :
 /-- Every transfer system is contained in its saturated hull. -/
 theorem le_saturatedHull (T : TransferSystem G) : T ≤ T.saturatedHull :=
   fun K _ h ↦ (saturatedHull_rel_iff T).mpr ⟨T.le_of_rel h, K, le_refl K, h⟩
+
 /-- The saturated hull of any transfer system is saturated. -/
 theorem isSaturated_saturatedHull (T : TransferSystem G) : T.saturatedHull.IsSaturated :=
   IsSaturated.sInf fun _ hT ↦ hT.2
+
 /-- Least-upper-bound property of `TransferSystem.saturatedHull`. -/
 theorem saturatedHull_le {T T' : TransferSystem G} (h : T ≤ T') (hSat : T'.IsSaturated) :
     T.saturatedHull ≤ T' := sInf_le ⟨h, hSat⟩
+
 /-- `TransferSystem.saturatedHull` is monotone. -/
 theorem saturatedHull_mono : Monotone (saturatedHull : TransferSystem G → TransferSystem G) :=
   fun _ _ h ↦ saturatedHull_le (le_trans h (le_saturatedHull _)) (isSaturated_saturatedHull _)
@@ -359,12 +371,15 @@ theorem saturatedHull_mono : Monotone (saturatedHull : TransferSystem G → Tran
 @[simp] theorem saturatedHull_idem (T : TransferSystem G) :
     T.saturatedHull.saturatedHull = T.saturatedHull :=
   le_antisymm (saturatedHull_le le_rfl (isSaturated_saturatedHull T)) (le_saturatedHull _)
+
 @[simp] theorem saturatedHull_eq_self {T : TransferSystem G} :
     T.saturatedHull = T ↔ T.IsSaturated :=
   ⟨fun h ↦ h ▸ isSaturated_saturatedHull T,
     fun h ↦ le_antisymm (saturatedHull_le le_rfl h) (le_saturatedHull T)⟩
+
 @[simp] theorem saturatedHull_top : (⊤ : TransferSystem G).saturatedHull = ⊤ :=
   saturatedHull_eq_self.mpr isSaturated_top
+
 @[simp] theorem saturatedHull_bot : (⊥ : TransferSystem G).saturatedHull = ⊥ :=
   saturatedHull_eq_self.mpr isSaturated_bot
 
@@ -395,6 +410,7 @@ theorem isCompatiblePair_iff (T T' : TransferSystem G) :
 /-- The first component of a compatible pair is bounded by the second. -/
 theorem IsCompatiblePair.le {T T' : TransferSystem G}
     (h : T.IsCompatiblePair T') : T ≤ T' := h.1
+
 /-- Compatibility elimination rule for `TransferSystem.IsCompatiblePair`. -/
 theorem IsCompatiblePair.compat {T T' : TransferSystem G} (h : T.IsCompatiblePair T')
     {A B C : Subgroup G} (hBA : B ≤ A) (hCA : C ≤ A) (hT : T.rel B A)
@@ -456,11 +472,14 @@ def mk (rel : L → L → Prop) (le_of_rel : ∀ {x y : L}, rel x y → x ≤ y)
 
 /-- Every transfer `x → y` refines the order `x ≤ y`. -/
 theorem le_of_rel (T : LatticeTransferSystem L) {x y : L} : T.rel x y → x ≤ y := T.2.1
+
 /-- Reflexivity: `x → x` for every `x : L`. -/
 theorem refl (T : LatticeTransferSystem L) (x : L) : T.rel x x := T.2.2.1 x
+
 /-- Transitivity: `x → y` and `y → z` compose to `x → z`. -/
 theorem trans (T : LatticeTransferSystem L) {x y z : L} :
     T.rel x y → T.rel y z → T.rel x z := T.2.2.2.1
+
 /-- Closure under restriction: `x → y` restricts to `x ⊓ z → y ⊓ z`. -/
 theorem res (T : LatticeTransferSystem L) {x y : L} (z : L) :
     T.rel x y → T.rel (x ⊓ z) (y ⊓ z) := T.2.2.2.2 z
@@ -518,11 +537,15 @@ instance instCompleteLattice : CompleteLattice (LatticeTransferSystem L) where
   le_inf _ _ _ h₁ h₂ _ _ h := by rw [mk_rel]; exact ⟨h₁ h, h₂ h⟩
 
 @[simp] theorem top_rel_iff {x y : L} : (⊤ : LatticeTransferSystem L).rel x y ↔ x ≤ y := by rfl
+
 @[simp] theorem bot_rel_iff {x y : L} : (⊥ : LatticeTransferSystem L).rel x y ↔ x = y := by rfl
+
 @[simp] theorem inf_rel_iff (T₁ T₂ : LatticeTransferSystem L) {x y : L} :
     (T₁ ⊓ T₂).rel x y ↔ T₁.rel x y ∧ T₂.rel x y := by rfl
+
 @[simp] theorem sInf_rel_iff (S : Set (LatticeTransferSystem L)) {x y : L} :
     (sInf S).rel x y ↔ x ≤ y ∧ ∀ T ∈ S, T.rel x y := by rfl
+
 @[simp] theorem iInf_rel_iff {ι : Sort*} (f : ι → LatticeTransferSystem L) {x y : L} :
     (⨅ i, f i).rel x y ↔ x ≤ y ∧ ∀ i, (f i).rel x y := by simp [iInf]
 
@@ -575,6 +598,7 @@ theorem isSaturated_iff (T : LatticeTransferSystem L) :
 
 @[simp] theorem isSaturated_top : (⊤ : LatticeTransferSystem L).IsSaturated := by
   rw [isSaturated_iff]; intro _ _ _ _ hyz _; exact top_rel_iff.mpr hyz
+
 @[simp] theorem isSaturated_bot : (⊥ : LatticeTransferSystem L).IsSaturated := by
   rw [isSaturated_iff]; intro _ _ _ hxy hyz hxz
   exact bot_rel_iff.mpr (le_antisymm hyz ((bot_rel_iff.mp hxz) ▸ hxy))
@@ -625,12 +649,15 @@ private lemma hullCandidate_eq_saturatedHull (T : LatticeTransferSystem L) :
 /-- Every lattice transfer system lies below its saturated hull. -/
 theorem le_saturatedHull (T : LatticeTransferSystem L) : T ≤ T.saturatedHull :=
   fun x _ h ↦ (saturatedHull_rel_iff T).mpr ⟨T.le_of_rel h, x, le_refl x, h⟩
+
 /-- The saturated hull of a lattice transfer system is saturated. -/
 theorem isSaturated_saturatedHull (T : LatticeTransferSystem L) : T.saturatedHull.IsSaturated :=
   IsSaturated.sInf fun _ hT ↦ hT.2
+
 /-- Least-upper-bound property of `LatticeTransferSystem.saturatedHull`. -/
 theorem saturatedHull_le {T T' : LatticeTransferSystem L} (h : T ≤ T') (hSat : T'.IsSaturated) :
     T.saturatedHull ≤ T' := sInf_le ⟨h, hSat⟩
+
 /-- Monotonicity of `LatticeTransferSystem.saturatedHull`. -/
 theorem saturatedHull_mono :
     Monotone (saturatedHull : LatticeTransferSystem L → LatticeTransferSystem L) :=
@@ -639,12 +666,15 @@ theorem saturatedHull_mono :
 @[simp] theorem saturatedHull_idem (T : LatticeTransferSystem L) :
     T.saturatedHull.saturatedHull = T.saturatedHull :=
   le_antisymm (saturatedHull_le le_rfl (isSaturated_saturatedHull T)) (le_saturatedHull _)
+
 @[simp] theorem saturatedHull_eq_self {T : LatticeTransferSystem L} :
     T.saturatedHull = T ↔ T.IsSaturated :=
   ⟨fun h ↦ h ▸ isSaturated_saturatedHull T,
     fun h ↦ le_antisymm (saturatedHull_le le_rfl h) (le_saturatedHull T)⟩
+
 @[simp] theorem saturatedHull_top : (⊤ : LatticeTransferSystem L).saturatedHull = ⊤ :=
   saturatedHull_eq_self.mpr isSaturated_top
+
 @[simp] theorem saturatedHull_bot : (⊥ : LatticeTransferSystem L).saturatedHull = ⊥ :=
   saturatedHull_eq_self.mpr isSaturated_bot
 
@@ -672,6 +702,7 @@ theorem isCompatiblePair_iff (T T' : LatticeTransferSystem L) :
 /-- First-projection bound for `LatticeTransferSystem.IsCompatiblePair`. -/
 theorem IsCompatiblePair.le {T T' : LatticeTransferSystem L}
     (h : T.IsCompatiblePair T') : T ≤ T' := h.1
+
 /-- Compatibility elimination rule for `LatticeTransferSystem.IsCompatiblePair`. -/
 theorem IsCompatiblePair.compat {T T' : LatticeTransferSystem L} (h : T.IsCompatiblePair T')
     {a b c : L} (hba : b ≤ a) (hca : c ≤ a) (hT : T.rel b a)
@@ -706,12 +737,14 @@ def orderIsoOfOrderIso (e : L ≃o L') :
 
 @[simp] theorem orderIsoOfOrderIso_rel_iff (e : L ≃o L') (T : LatticeTransferSystem L)
     {x' y' : L'} : (orderIsoOfOrderIso e T).rel x' y' ↔ T.rel (e.symm x') (e.symm y') := by rfl
+
 @[simp] theorem orderIsoOfOrderIso_symm (e : L ≃o L') :
     (orderIsoOfOrderIso e).symm = orderIsoOfOrderIso e.symm := by rfl
 
 /-- `orderIsoOfOrderIso` preserves `⊤`. -/
 theorem orderIsoOfOrderIso_top (e : L ≃o L') : orderIsoOfOrderIso e ⊤ = ⊤ :=
   OrderIso.map_top (orderIsoOfOrderIso e)
+
 /-- `orderIsoOfOrderIso` preserves `⊥`. -/
 theorem orderIsoOfOrderIso_bot (e : L ≃o L') : orderIsoOfOrderIso e ⊥ = ⊥ :=
   OrderIso.map_bot (orderIsoOfOrderIso e)
@@ -787,6 +820,7 @@ def TransferSystem.orderIsoLatticeTransferSystem :
 @[simp] theorem TransferSystem.orderIsoLatticeTransferSystem_rel_iff
     (T : TransferSystem G) {K H : Subgroup G} :
     (orderIsoLatticeTransferSystem G T).rel K H ↔ T.rel K H := by rfl
+
 @[simp] theorem TransferSystem.orderIsoLatticeTransferSystem_symm_rel_iff
     (T : LatticeTransferSystem (Subgroup G)) {K H : Subgroup G} :
     ((orderIsoLatticeTransferSystem G).symm T).rel K H ↔ T.rel K H := by rfl
@@ -826,6 +860,7 @@ def TransferSystem.orderIsoOfSubgroupOrderIso (e : Subgroup G ≃o L) :
 @[simp] theorem TransferSystem.orderIsoOfSubgroupOrderIso_rel_iff
     (e : Subgroup G ≃o L) (T : TransferSystem G) {x y : L} :
     (orderIsoOfSubgroupOrderIso e T).rel x y ↔ T.rel (e.symm x) (e.symm y) := by rfl
+
 @[simp] theorem TransferSystem.orderIsoOfSubgroupOrderIso_symm_rel_iff
     (e : Subgroup G ≃o L) (T : LatticeTransferSystem L) {K H : Subgroup G} :
     ((orderIsoOfSubgroupOrderIso e).symm T).rel K H ↔ T.rel (e K) (e H) := by rfl
@@ -833,6 +868,7 @@ def TransferSystem.orderIsoOfSubgroupOrderIso (e : Subgroup G ≃o L) :
 /-- `orderIsoOfSubgroupOrderIso` preserves `⊤`. -/
 theorem TransferSystem.orderIsoOfSubgroupOrderIso_top (e : Subgroup G ≃o L) :
     orderIsoOfSubgroupOrderIso e ⊤ = ⊤ := OrderIso.map_top (orderIsoOfSubgroupOrderIso e)
+
 /-- `orderIsoOfSubgroupOrderIso` preserves `⊥`. -/
 theorem TransferSystem.orderIsoOfSubgroupOrderIso_bot (e : Subgroup G ≃o L) :
     orderIsoOfSubgroupOrderIso e ⊥ = ⊥ := OrderIso.map_bot (orderIsoOfSubgroupOrderIso e)
@@ -841,10 +877,12 @@ theorem TransferSystem.orderIsoOfSubgroupOrderIso_bot (e : Subgroup G ≃o L) :
     (e : Subgroup G ≃o L) (T : TransferSystem G) :
     (orderIsoOfSubgroupOrderIso e T).IsSaturated ↔ T.IsSaturated := by
   simp [orderIsoOfSubgroupOrderIso]
+
 @[simp] theorem TransferSystem.orderIsoOfSubgroupOrderIso_saturatedHull
     (e : Subgroup G ≃o L) (T : TransferSystem G) :
     orderIsoOfSubgroupOrderIso e T.saturatedHull =
       (orderIsoOfSubgroupOrderIso e T).saturatedHull := by simp [orderIsoOfSubgroupOrderIso]
+
 @[simp] theorem TransferSystem.isCompatiblePair_orderIsoOfSubgroupOrderIso_iff
     (e : Subgroup G ≃o L) (T T' : TransferSystem G) :
     (orderIsoOfSubgroupOrderIso e T).IsCompatiblePair (orderIsoOfSubgroupOrderIso e T') ↔
@@ -900,17 +938,20 @@ def finPivotEquiv (n : ℕ) :
     exact ⟨fun ⟨_, _, rfl, rfl, h⟩ ↦ h, fun h ↦ ⟨a, b, rfl, rfl, h⟩⟩
 
 private def lowerEmb {n : ℕ} (i : Fin (n + 2)) (a : Fin i) : Fin (n + 2) := ⟨a.1 + 1, by omega⟩
+
 private def upperEmb {n : ℕ} (i : Fin (n + 2)) (c : Fin (n + 1 - i)) : Fin (n + 2) :=
   ⟨i.1 + 1 + c.1, by omega⟩
 
 private lemma lowerEmb_injective {n : ℕ} (i : Fin (n + 2)) : Function.Injective (lowerEmb i) :=
   fun _ _ h ↦ Fin.ext (by simpa [lowerEmb] using congrArg Fin.val h)
+
 private lemma upperEmb_injective {n : ℕ} (i : Fin (n + 2)) : Function.Injective (upperEmb i) :=
   fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp [upperEmb] at this; omega)
 
 private lemma lowerEmb_mono {n : ℕ} (i : Fin (n + 2)) : Monotone (lowerEmb i) :=
   fun _ _ h ↦ Fin.le_iff_val_le_val.mpr
     (by have := Fin.le_iff_val_le_val.mp h; simp [lowerEmb]; omega)
+
 private lemma upperEmb_mono {n : ℕ} (i : Fin (n + 2)) : Monotone (upperEmb i) :=
   fun _ _ h ↦ Fin.le_iff_val_le_val.mpr
     (by have := Fin.le_iff_val_le_val.mp h; simp [upperEmb]; omega)
@@ -1136,9 +1177,11 @@ theorem natCard_fin (n : ℕ) :
 /-- On the singleton chain `Fin 1`, there is `1` transfer system. -/
 theorem natCard_fin_one : Nat.card (LatticeTransferSystem (Fin 1)) = 1 :=
   (natCard_fin 0).trans catalan_one
+
 /-- On the two-element chain `Fin 2`, there are `2` transfer systems. -/
 theorem natCard_fin_two : Nat.card (LatticeTransferSystem (Fin 2)) = 2 :=
   (natCard_fin 1).trans catalan_two
+
 /-- On the three-element chain `Fin 3`, there are `5` transfer systems. -/
 theorem natCard_fin_three : Nat.card (LatticeTransferSystem (Fin 3)) = 5 :=
   (natCard_fin 2).trans catalan_three
@@ -1160,8 +1203,10 @@ def finThreeNonSaturated : LatticeTransferSystem (Fin 3) := ((finPivotEquiv 1).s
 
 /-- In `finThreeNonSaturated`, `0 → 1` holds. -/
 theorem finThreeNonSaturated_rel_zero_one : finThreeNonSaturated.rel 0 1 := by simp
+
 /-- In `finThreeNonSaturated`, `0 → 2` holds. -/
 theorem finThreeNonSaturated_rel_zero_two : finThreeNonSaturated.rel 0 2 := by simp
+
 /-- In `finThreeNonSaturated`, `1 → 2` does not hold. -/
 theorem not_finThreeNonSaturated_rel_one_two : ¬ finThreeNonSaturated.rel 1 2 := by simp
 

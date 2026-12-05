@@ -43,20 +43,23 @@ namespace RepresentationTheory.RealReductive.UnitaryDiscreteExhaustion
 
 open Nat (choose)
 
-/-! ### 1. Compact vs. Full Weyl Group Coset Index on `U(p, q)` -/
+/-! ### 1. Block-Preserving Subgroup `Perm (Fin p) × Perm (Fin q)` in `Perm (Fin (p + q))` -/
 
 /-- Blockwise embedding of `Perm (Fin p) × Perm (Fin q)` into `Perm (Fin (p + q))`. -/
 def embedCompactWeyl (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q)) :
     Equiv.Perm (Fin (p + q)) :=
   finSumFinEquiv.permCongr (Equiv.Perm.sumCongr u v)
+
 /-- Identity compact Weyl elements embed to `1` in `Perm (Fin (p + q))`. -/
 @[scoped simp] theorem embedCompact_one (p q : ℕ) : embedCompactWeyl p q 1 1 = 1 :=
   Equiv.ext fun i => by simp [embedCompactWeyl]
+
 /-- Blockwise multiplication law for `embedCompactWeyl`. -/
 theorem embedCompact_mul (p q : ℕ) (u₁ u₂ : Equiv.Perm (Fin p)) (v₁ v₂ : Equiv.Perm (Fin q)) :
     embedCompactWeyl p q (u₁ * u₂) (v₁ * v₂) =
       embedCompactWeyl p q u₁ v₁ * embedCompactWeyl p q u₂ v₂ :=
   Equiv.ext fun i => by simp [embedCompactWeyl, Equiv.Perm.mul_apply]
+
 /-- Blockwise inversion law for `embedCompactWeyl` expressed via `.symm`. -/
 theorem embedCompact_symm (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q)) :
     (embedCompactWeyl p q u v).symm = embedCompactWeyl p q u.symm v.symm := by
@@ -65,23 +68,28 @@ theorem embedCompact_symm (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (
   have hmul := (embedCompact_mul p q u u.symm v v.symm).symm
   rw [hu, hv, embedCompact_one] at hmul
   exact (eq_inv_of_mul_eq_one_right hmul).symm
+
 /-- Group homomorphism from `Perm (Fin p) × Perm (Fin q)` into `Perm (Fin (p + q))`. -/
 def compactWeylHom (p q : ℕ) :
     Equiv.Perm (Fin p) × Equiv.Perm (Fin q) →* Equiv.Perm (Fin (p + q)) where
   toFun w := embedCompactWeyl p q w.1 w.2
   map_one' := embedCompact_one p q
   map_mul' w₁ w₂ := embedCompact_mul p q w₁.1 w₂.1 w₁.2 w₂.2
+
 /-- Evaluation of `compactWeylHom` on a pair of block permutations. -/
 @[scoped simp] theorem compactHom_apply (p q : ℕ) (w : Equiv.Perm (Fin p) × Equiv.Perm (Fin q)) :
     compactWeylHom p q w = embedCompactWeyl p q w.1 w.2 := rfl
+
 /-- Action of `embedCompactWeyl` on the `U(p)` block `Fin.castAdd q i`. -/
 @[scoped simp] theorem embed_castAdd (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (i : Fin p) : embedCompactWeyl p q u v (Fin.castAdd q i) = Fin.castAdd q (u i) := by
   simp [embedCompactWeyl, finSumFinEquiv_apply_left]
+
 /-- Action of `embedCompactWeyl` on the `U(q)` block `Fin.natAdd p j`. -/
 @[scoped simp] theorem embed_natAdd (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (j : Fin q) : embedCompactWeyl p q u v (Fin.natAdd p j) = Fin.natAdd p (v j) := by
   simp [embedCompactWeyl, finSumFinEquiv_apply_right]
+
 /-- The compact Weyl group embedding `compactWeylHom p q` is injective. -/
 theorem compactHom_inj (p q : ℕ) : Function.Injective (compactWeylHom p q) := by
   intro w₁ w₂ hw
@@ -92,13 +100,16 @@ theorem compactHom_inj (p q : ℕ) : Function.Injective (compactWeylHom p q) := 
   · have h₂ := congrArg (fun g => g (Fin.natAdd p i)) hw
     simp only [compactHom_apply, embed_natAdd] at h₂
     exact congrArg Fin.val (Fin.natAdd_injective q p h₂)
+
 /-- Predicate asserting that `w` preserves the `U(p)` block `{0, ..., p - 1}`. -/
 def IsBlockPreserving (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) : Prop :=
   ∀ i : Fin (p + q), i.val < p ↔ (w i).val < p
+
 /-- Decidable instance for `IsBlockPreserving`. -/
 scoped instance instDecBlock (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) :
     Decidable (IsBlockPreserving p q w) :=
   inferInstanceAs (Decidable (∀ i : Fin (p + q), i.val < p ↔ (w i).val < p))
+
 /-- Every compact Weyl permutation preserves the `U(p)` and `U(q)` index blocks. -/
 theorem isBlock_embed (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q)) :
     IsBlockPreserving p q (embedCompactWeyl p q u v) := by
@@ -107,6 +118,7 @@ theorem isBlock_embed (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin 
   cases s with
   | inl a => simp [finSumFinEquiv_apply_left, embed_castAdd, a.isLt, (u a).isLt]
   | inr b => simp [finSumFinEquiv_apply_right, embed_natAdd]
+
 /-- Exact subgroup characterization: `IsBlockPreserving p q w` iff `w ∈ range (compactWeylHom)`. -/
 theorem isBlock_range (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) :
     IsBlockPreserving p q w ↔ w ∈ Set.range (compactWeylHom p q) := by
@@ -144,13 +156,16 @@ theorem isBlock_range (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) :
     change p + (fR b).val = (w (Fin.natAdd p b)).val
     dsimp [fR]
     omega
+
 /-- Sign multiplicativity of `embedCompactWeyl`. -/
 theorem sign_embedCompact (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q)) :
     Equiv.Perm.sign (embedCompactWeyl p q u v) = Equiv.Perm.sign u * Equiv.Perm.sign v := by
   rw [embedCompactWeyl, Equiv.Perm.sign_permCongr, Equiv.Perm.sign_sumCongr]
+
 private theorem card_compactProd (p q : ℕ) :
     Fintype.card (Equiv.Perm (Fin p) × Equiv.Perm (Fin q)) = p.factorial * q.factorial := by
   rw [Fintype.card_prod, Fintype.card_perm, Fintype.card_perm, Fintype.card_fin, Fintype.card_fin]
+
 /-- Cardinality `p! * q!` of the embedded compact Weyl subgroup `{w // IsBlockPreserving p q w}`. -/
 theorem card_blockSubgroup (p q : ℕ) :
     Fintype.card {w : Equiv.Perm (Fin (p + q)) // IsBlockPreserving p q w} =
@@ -162,6 +177,7 @@ theorem card_blockSubgroup (p q : ℕ) :
       obtain ⟨x, hx⟩ := (isBlock_range p q w).mp hw
       exact ⟨x, Subtype.ext hx⟩⟩
   rw [← Fintype.card_of_bijective hbij, card_compactProd]
+
 /-- Exact coset index identity `|W_G| = |W_K| * choose (p + q) p` on `U(p, q)`. -/
 theorem weylCoset_index (p q : ℕ) :
     (p + q).factorial = p.factorial * q.factorial * choose (p + q) p ∧
@@ -173,6 +189,7 @@ theorem weylCoset_index (p q : ℕ) :
   have hfac : (p + q).factorial = p.factorial * q.factorial * choose (p + q) p := by linarith
   refine ⟨hfac, ?_⟩
   rw [Fintype.card_perm, Fintype.card_fin, card_blockSubgroup, hfac]
+
 /-- Positivity of the discrete-series chamber count `1 ≤ choose (p + q) p`. -/
 theorem choose_pos_weyl (p q : ℕ) : 1 ≤ choose (p + q) p :=
   Nat.choose_pos (Nat.le_add_right p q)
@@ -181,22 +198,27 @@ theorem choose_pos_weyl (p q : ℕ) : 1 ≤ choose (p + q) p :=
 
 /-- Twice the standard half-sum `ρ_G` of positive roots: `2 ρ_G(i) = (p + q - 1) - 2 i`. -/
 def twoRhoG (p q : ℕ) (i : Fin (p + q)) : ℤ := (p + q : ℤ) - 1 - 2 * (i.val : ℤ)
+
 /-- `twoRhoG p q` is strictly decreasing across `Fin (p + q)`. -/
 theorem twoRho_anti (p q : ℕ) : StrictAnti (twoRhoG p q) := fun i j hij => by
   have hlt : (i.val : ℤ) < (j.val : ℤ) := Int.ofNat_lt.mpr hij
   dsimp [twoRhoG]
   omega
+
 /-- Shifted Harish-Chandra parity condition `lam2 ∈ 2(X*(T) + ρ_G)`. -/
 def IsHCParity (p q : ℕ) (lam2 : Fin (p + q) → ℤ) : Prop :=
   ∀ i : Fin (p + q), lam2 i % 2 = ((p + q : ℤ) - 1) % 2
+
 /-- Decidable instance for `IsHCParity`. -/
 scoped instance instDecParity (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     Decidable (IsHCParity p q lam2) :=
   inferInstanceAs (Decidable (∀ i : Fin (p + q), lam2 i % 2 = ((p + q : ℤ) - 1) % 2))
+
 /-- `twoRhoG p q` satisfies `IsHCParity`. -/
 theorem parity_twoRho (p q : ℕ) : IsHCParity p q (twoRhoG p q) := fun i => by
   dsimp [twoRhoG]
   omega
+
 /-- Equivalent characterization of `IsHCParity` via evenness of `lam2 i + (p + q - 1)`. -/
 theorem parity_iff_even (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     IsHCParity p q lam2 ↔ ∀ i : Fin (p + q), Even (lam2 i + ((p + q : ℤ) - 1)) := by
@@ -206,69 +228,86 @@ theorem parity_iff_even (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     omega
   · have hi := Int.even_iff.mp (he i)
     omega
+
 /-- Under `IsHCParity`, `lam2 i - twoRhoG p q j` is even for all `i, j`. -/
 theorem even_sub_rho (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hp : IsHCParity p q lam2)
     (i j : Fin (p + q)) : Even (lam2 i - twoRhoG p q j) := by
   have hi := hp i
   rw [twoRhoG, Int.even_iff]
   omega
+
 /-- Harish-Chandra regularity predicate (`Function.Injective lam2`). -/
 def IsRegularHC (p q : ℕ) (lam2 : Fin (p + q) → ℤ) : Prop := Function.Injective lam2
+
 /-- Decidable instance for `IsRegularHC`. -/
 scoped instance instDecRegular (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     Decidable (IsRegularHC p q lam2) := inferInstanceAs (Decidable (Function.Injective lam2))
+
 /-- `twoRhoG p q` is Harish-Chandra regular. -/
 theorem regular_twoRho (p q : ℕ) : IsRegularHC p q (twoRhoG p q) := (twoRho_anti p q).injective
+
 /-- Compact `W_K`-dominance: strictly decreasing on the `U(p)` block and on the `U(q)` block. -/
 def IsCompactDominant (p q : ℕ) (lam2 : Fin (p + q) → ℤ) : Prop :=
   (∀ i j : Fin (p + q), i.val < j.val → j.val < p → lam2 j < lam2 i) ∧
     (∀ i j : Fin (p + q), p ≤ i.val → i.val < j.val → lam2 j < lam2 i)
+
 /-- Decidable instance for `IsCompactDominant`. -/
 scoped instance instDecDom (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     Decidable (IsCompactDominant p q lam2) :=
   inferInstanceAs (Decidable
     ((∀ i j : Fin (p + q), i.val < j.val → j.val < p → lam2 j < lam2 i) ∧
       (∀ i j : Fin (p + q), p ≤ i.val → i.val < j.val → lam2 j < lam2 i)))
+
 /-- Combined discrete-series chamber predicate: parity, regularity, and `W_K`-dominance. -/
 def IsChamberParam (p q : ℕ) (lam2 : Fin (p + q) → ℤ) : Prop :=
   IsHCParity p q lam2 ∧ IsRegularHC p q lam2 ∧ IsCompactDominant p q lam2
+
 /-- Decidable instance for `IsChamberParam`. -/
 scoped instance instDecChamber (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     Decidable (IsChamberParam p q lam2) :=
   inferInstanceAs
     (Decidable (IsHCParity p q lam2 ∧ IsRegularHC p q lam2 ∧ IsCompactDominant p q lam2))
+
 /-- `twoRhoG p q` is a valid `W_K`-dominant regular Harish-Chandra chamber parameter. -/
 theorem chamber_twoRho (p q : ℕ) : IsChamberParam p q (twoRhoG p q) :=
   ⟨parity_twoRho p q, regular_twoRho p q,
     ⟨fun _ _ hij _ => twoRho_anti p q hij, fun _ _ _ hij => twoRho_anti p q hij⟩⟩
+
 /-- Left action of `Perm (Fin n)` on weight tuples `(w · lam2)_i = lam2(w⁻¹ i)` via `.symm`. -/
 def actPermParam {n : ℕ} (w : Equiv.Perm (Fin n)) (lam2 : Fin n → ℤ) : Fin n → ℤ :=
   fun i => lam2 (w.symm i)
+
 /-- Identity law for `actPermParam`. -/
 @[scoped simp] theorem actPerm_one {n : ℕ} (lam2 : Fin n → ℤ) : actPermParam 1 lam2 = lam2 := rfl
+
 /-- Associativity `(w₁ * w₂) · lam2 = w₁ · (w₂ · lam2)` for `actPermParam`. -/
 theorem actPerm_mul {n : ℕ} (w₁ w₂ : Equiv.Perm (Fin n)) (lam2 : Fin n → ℤ) :
     actPermParam (w₁ * w₂) lam2 = actPermParam w₁ (actPermParam w₂ lam2) := rfl
+
 /-- Left action of `W_K = Perm (Fin p) × Perm (Fin q)` on twice-weight tuples. -/
 def actCompactParam (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) : Fin (p + q) → ℤ :=
   actPermParam (embedCompactWeyl p q u v) lam2
+
 /-- Action of `actCompactParam` on the `U(p)` block. -/
 @[scoped simp] theorem actCompact_left (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (a : Fin p) :
     actCompactParam p q u v lam2 (Fin.castAdd q a) = lam2 (Fin.castAdd q (u.symm a)) := by
   simp [actCompactParam, actPermParam, embedCompact_symm]
+
 /-- Action of `actCompactParam` on the `U(q)` block. -/
 @[scoped simp] theorem actCompact_right (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (b : Fin q) :
     actCompactParam p q u v lam2 (Fin.natAdd p b) = lam2 (Fin.natAdd p (v.symm b)) := by
   simp [actCompactParam, actPermParam, embedCompact_symm]
+
 private theorem strictMono_of_anti_comp {m k : ℕ} {base : Fin k → ℤ} (hbase : StrictAnti base)
     (emb : Fin m ↪ Fin k) (hanti : StrictAnti (base ∘ emb)) : StrictMono emb := fun a b hab => by
   by_contra hnot
   rcases lt_or_eq_of_le (not_lt.mp hnot) with hba | heq
   · exact lt_asymm (hanti hab) (hbase hba)
   · exact hab.ne (emb.injective heq.symm)
+
 private theorem perm_eq_one_of_strictAnti {m : ℕ} {f : Fin m → ℤ} (hf : StrictAnti f)
     {u : Equiv.Perm (Fin m)} (hu : StrictAnti (fun a => f (u.symm a))) : u = 1 := by
   have hmono : StrictMono u.symm := strictMono_of_anti_comp hf u.symm.toEmbedding hu
@@ -278,8 +317,10 @@ private theorem perm_eq_one_of_strictAnti {m : ℕ} {f : Fin m → ℤ} (hf : St
   have ha : u (u.symm a) = u a := congrArg u (congrFun (congrArg DFunLike.coe hiso) a)
   rw [Equiv.apply_symm_apply] at ha
   exact ha.symm
+
 private theorem fin_eq_natAdd {p q : ℕ} (i : Fin (p + q)) (hpi : p ≤ i.val) :
     i = Fin.natAdd p ⟨i.val - p, by omega⟩ := Fin.ext (Nat.add_sub_of_le hpi).symm
+
 /-- **Compact Chamber Sorting and Uniqueness**: every regular parameter `lam2` admits a unique
 compact Weyl element `(u, v) ∈ W_K` sorting its blocks into `W_K`-dominance. -/
 theorem unique_compactSort (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hreg : IsRegularHC p q lam2) :
@@ -313,16 +354,20 @@ theorem unique_compactSort (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hreg : IsRe
         (by simp) (by simp [hab])
     exact Prod.ext (eq_inv_of_mul_eq_one_left (perm_eq_one_of_strictAnti haL hu_anti))
       (eq_inv_of_mul_eq_one_left (perm_eq_one_of_strictAnti haR hv_anti))
+
 /-- Finset of `p`-element index subsets of `Fin (p + q)`. -/
 def pSubsets (p q : ℕ) : Finset (Finset (Fin (p + q))) := Finset.powersetCard p Finset.univ
+
 /-- Cardinality `(pSubsets p q).card = choose (p + q) p`. -/
 @[scoped simp] theorem card_pSubsets (p q : ℕ) : (pSubsets p q).card = choose (p + q) p := by
   rw [pSubsets, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+
 /-- Complement cardinality `Sᶜ.card = q` for every `S ∈ pSubsets p q`. -/
 theorem compl_pSubsets {p q : ℕ} {S : Finset (Fin (p + q))} (hS : S ∈ pSubsets p q) :
     Sᶜ.card = q := by
   rw [Finset.card_compl, Fintype.card_fin, (Finset.mem_powersetCard.mp hS).2,
     Nat.add_sub_cancel_left]
+
 /-- Canonical `(p, q)`-shuffle permutation attached to `S ∈ pSubsets p q`. -/
 noncomputable def shufOfSub (p q : ℕ) (S : Finset (Fin (p + q))) (hS : S ∈ pSubsets p q) :
     Equiv.Perm (Fin (p + q)) :=
@@ -347,23 +392,28 @@ noncomputable def shufOfSub (p q : ℕ) (S : Finset (Fin (p + q))) (hS : S ∈ p
       | inr b => exact congrArg Sum.inr ((Sᶜ.orderEmbOfFin hcc).injective hxy)
   (Equiv.ofBijective (f ∘ finSumFinEquiv.symm)
     ((Finite.injective_iff_bijective).mp (hfinj.comp finSumFinEquiv.symm.injective))).symm
+
 /-- Inverse evaluation of `shufOfSub` on the `U(p)` block. -/
 @[scoped simp] theorem shuf_left (p q : ℕ) (S : Finset (Fin (p + q))) (hS : S ∈ pSubsets p q)
     (a : Fin p) : (shufOfSub p q S hS).symm (Fin.castAdd q a) =
       S.orderEmbOfFin (Finset.mem_powersetCard.mp hS).2 a := by simp [shufOfSub]
+
 /-- Inverse evaluation of `shufOfSub` on the `U(q)` block. -/
 @[scoped simp] theorem shuf_right (p q : ℕ) (S : Finset (Fin (p + q))) (hS : S ∈ pSubsets p q)
     (b : Fin q) : (shufOfSub p q S hS).symm (Fin.natAdd p b) =
       Sᶜ.orderEmbOfFin (compl_pSubsets hS) b := by simp [shufOfSub]
+
 /-- Finset of all `W_K`-dominant parameters inside the `W_G`-orbit of `base`. -/
 def orbitChambers (p q : ℕ) (base : Fin (p + q) → ℤ) : Finset (Fin (p + q) → ℤ) :=
   (Finset.univ.image (fun w : Equiv.Perm (Fin (p + q)) => actPermParam w base)).filter
     (IsCompactDominant p q)
+
 /-- Membership characterization for `orbitChambers p q base`. -/
 @[scoped simp] theorem mem_orbitChambers (p q : ℕ) (base lam2 : Fin (p + q) → ℤ) :
     lam2 ∈ orbitChambers p q base ↔
       (∃ w : Equiv.Perm (Fin (p + q)), actPermParam w base = lam2) ∧
         IsCompactDominant p q lam2 := by simp [orbitChambers]
+
 /-- **Chamber Counting Theorem**: for any strictly decreasing `base`, `orbitChambers p q base`
 has cardinality `choose (p + q) p` via `shufOfSub`. -/
 theorem card_orbitChambers (p q : ℕ) {base : Fin (p + q) → ℤ} (hbase : StrictAnti base) :
@@ -442,21 +492,25 @@ theorem card_orbitChambers (p q : ℕ) {base : Fin (p + q) → ℤ} (hbase : Str
         (congrFun (congrArg DFunLike.coe heqR) b).symm
       simp only [finSumFinEquiv_apply_right, actPermParam, shuf_right, hvalR]
 
-/-! ### 3. Regular Elliptic Torus, Weyl Denominator, and Harish-Chandra Character -/
+/-! ### 3. Regular Torus, Vandermonde Denominator, and Alternating Character Formulas -/
 
 /-- Regularity predicate on the algebraic torus `(ℂˣ)^(p + q)`. -/
 def IsRegularTorus (p q : ℕ) (z : Fin (p + q) → ℂ) : Prop :=
   (∀ i : Fin (p + q), z i ≠ 0) ∧ Function.Injective z
-/-- Regularity predicate on the compact elliptic torus `U(1)^(p + q) ⊂ U(p, q)`. -/
+
+/-- Regularity predicate on the unit torus `U(1)^(p + q)` (unit-norm injective tuples in `ℂ`). -/
 def IsUnitTorus (p q : ℕ) (z : Fin (p + q) → ℂ) : Prop :=
   (∀ i : Fin (p + q), ‖z i‖ = 1) ∧ Function.Injective z
+
 /-- Every unit-circle regular torus point lies in `IsRegularTorus`. -/
 theorem reg_of_unit (p q : ℕ) {z : Fin (p + q) → ℂ} (hz : IsUnitTorus p q z) :
     IsRegularTorus p q z :=
   ⟨fun i => norm_ne_zero_iff.mp ((hz.1 i).symm ▸ one_ne_zero), hz.2⟩
+
 /-- Polynomial Vandermonde Weyl denominator `Δ_G(z) = ∏_{i < j} (z_i - z_j)` on `T`. -/
 def weylDenom (p q : ℕ) (z : Fin (p + q) → ℂ) : ℂ :=
   ∏ i : Fin (p + q), ∏ j ∈ Finset.Ioi i, (z i - z j)
+
 /-- Exact characterization: `weylDenom p q z ≠ 0` iff `z` is injective. -/
 theorem weylDenom_iff (p q : ℕ) (z : Fin (p + q) → ℂ) :
     weylDenom p q z ≠ 0 ↔ Function.Injective z := by
@@ -468,16 +522,20 @@ theorem weylDenom_iff (p q : ℕ) (z : Fin (p + q) → ℂ) :
   · exact h i j hlt hij
   · exact hne rfl
   · exact h j i hgt hij.symm
+
 /-- **Mandatory Regularity Guard**: `weylDenom p q z ≠ 0` under `IsRegularTorus p q z`. -/
 theorem weylDenom_nonzero (p q : ℕ) {z : Fin (p + q) → ℂ} (hz : IsRegularTorus p q z) :
     weylDenom p q z ≠ 0 := (weylDenom_iff p q z).mpr hz.2
+
 /-- Left action of `Perm (Fin n)` on torus coordinates `(w · z)_i = z(w⁻¹ i)` via `.symm`. -/
 def actPermTorus {n : ℕ} (w : Equiv.Perm (Fin n)) (z : Fin n → ℂ) : Fin n → ℂ :=
   fun i => z (w.symm i)
+
 /-- Compact Weyl action on torus coordinates. -/
 def actCompactTorus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (z : Fin (p + q) → ℂ) : Fin (p + q) → ℂ :=
   actPermTorus (embedCompactWeyl p q u v) z
+
 /-- **Weyl Denominator Skew-Symmetry** under `w ∈ Perm (Fin (p + q))`. -/
 theorem weylDenom_perm (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) (z : Fin (p + q) → ℂ) :
     weylDenom p q (actPermTorus w z) = ((Equiv.Perm.sign w : ℤˣ) : ℂ) * weylDenom p q z := by
@@ -492,44 +550,55 @@ theorem weylDenom_perm (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) (z : Fin (p + 
     simp [Matrix.vandermonde, actPermTorus]
   have hsign : Equiv.Perm.sign w.symm = Equiv.Perm.sign w := Equiv.Perm.sign_inv w
   rw [hsub, Matrix.det_permute, hsign]
+
 /-- Exact unitary Harish-Chandra sign `(-1)^(p * q)` on `U(p, q)`. -/
 def hcUnitarySign (p q : ℕ) : ℂ := (-1 : ℂ) ^ (p * q)
+
 /-- `hcUnitarySign p q` squares to `1`. -/
 @[scoped simp] theorem unitarySign_sq (p q : ℕ) : hcUnitarySign p q * hcUnitarySign p q = 1 := by
   rw [hcUnitarySign, ← pow_add, ← two_mul, pow_mul]
   norm_num
+
 /-- Unit norm of `hcUnitarySign p q`. -/
 @[scoped simp] theorem norm_unitarySign (p q : ℕ) : ‖hcUnitarySign p q‖ = 1 := by
   simp [hcUnitarySign]
+
 private theorem unitarySign_ne_zero (p q : ℕ) : hcUnitarySign p q ≠ 0 :=
   pow_ne_zero (p * q) (by norm_num)
+
 /-- Shifted integer exponent `(lam2_i + (p + q - 1)) / 2` matching `weylDenom`. -/
 def hcExp (p q : ℕ) (lam2 : Fin (p + q) → ℤ) (i : Fin (p + q)) : ℤ :=
   (lam2 i + ((p + q : ℤ) - 1)) / 2
+
 /-- Under `IsHCParity`, `2 * hcExp p q lam2 i = lam2 i + (p + q - 1)` exactly. -/
 theorem double_hcExp (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hp : IsHCParity p q lam2)
     (i : Fin (p + q)) : 2 * hcExp p q lam2 i = lam2 i + ((p + q : ℤ) - 1) := by
   obtain ⟨k, hk⟩ := (parity_iff_even p q lam2).mp hp i
   rw [hcExp, hk]
   omega
+
 /-- Laurent torus monomial `∏ i, z_i ^ (m_i)` on `Fin n → ℂ`. -/
 noncomputable def torusMonom {n : ℕ} (m : Fin n → ℤ) (z : Fin n → ℂ) : ℂ := ∏ i : Fin n, z i ^ (m i)
+
 /-- Unit modulus of `torusMonom m z` on `U(1)^n`. -/
 theorem norm_torusMonom {n : ℕ} (m : Fin n → ℤ) {z : Fin n → ℂ} (hz : ∀ i : Fin n, ‖z i‖ = 1) :
     ‖torusMonom m z‖ = 1 := by
   rw [torusMonom, norm_prod]
   refine Finset.prod_eq_one fun i _ => ?_
   rw [norm_zpow, hz i, one_zpow]
+
 private theorem cUnit_props (u : ℤˣ) :
     ((u : ℤ) : ℂ) * ((u : ℤ) : ℂ) = 1 ∧ ‖((u : ℤ) : ℂ)‖ = 1 ∧ ((u : ℤ) : ℂ) ≠ 0 := by
   rcases Int.units_eq_one_or u with h | h
   · simp [h]
   · simp [h]
+
 /-- Harish-Chandra's `W_K`-alternating numerator over `Perm (Fin p) × Perm (Fin q)`. -/
 noncomputable def hcNumerator (p q : ℕ) (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) : ℂ :=
   ∑ w : Equiv.Perm (Fin p) × Equiv.Perm (Fin q),
     ((Equiv.Perm.sign w.1 * Equiv.Perm.sign w.2 : ℤˣ) : ℂ) *
       torusMonom (hcExp p q (actCompactParam p q w.1 w.2 lam2)) z
+
 /-- Uniform `|W_K| = p! q!` norm bound on `hcNumerator` over `U(1)^(p + q)`. -/
 theorem norm_hcNumerator (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q) → ℂ}
     (hz : ∀ i : Fin (p + q), ‖z i‖ = 1) :
@@ -543,19 +612,24 @@ theorem norm_hcNumerator (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p + 
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, card_compactProd, nsmul_eq_mul, mul_one,
     Nat.cast_mul]
   exact le_rfl
-/-- Signed Harish-Chandra invariant eigendistribution ratio on `T_reg`, guarded by `d ≠ 0`. -/
+
+/-- Signed ratio `(-1)^(pq) * hcNumerator / weylDenom` on `ℂ^(p + q)`, returning `0` when
+`weylDenom = 0`. -/
 noncomputable def hcRegChar (p q : ℕ) (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) : ℂ :=
   let d := weylDenom p q z
   if d ≠ 0 then hcUnitarySign p q * hcNumerator p q lam2 z / d else 0
+
 private theorem hcRegChar_of_zero {p q : ℕ} (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q) → ℂ}
     (hd : weylDenom p q z = 0) : hcRegChar p q lam2 z = 0 := by
   dsimp only [hcRegChar]
   simp only [hd, ne_eq, not_true_eq_false, ↓reduceIte]
+
 private theorem hcRegChar_of_ne {p q : ℕ} (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q) → ℂ}
     (hd : weylDenom p q z ≠ 0) :
     hcRegChar p q lam2 z = hcUnitarySign p q * hcNumerator p q lam2 z / weylDenom p q z := by
   dsimp only [hcRegChar]
   simp only [hd, ne_eq, not_false_eq_true, ↓reduceIte]
+
 /-- Product identity `weylDenom * hcRegChar = (-1)^(pq) * hcNumerator` on `IsRegularTorus`. -/
 theorem denom_mul_char (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q) → ℂ}
     (hz : IsRegularTorus p q z) :
@@ -563,12 +637,15 @@ theorem denom_mul_char (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q)
   have hd : weylDenom p q z ≠ 0 := weylDenom_nonzero p q hz
   rw [hcRegChar_of_ne lam2 hd]
   exact mul_div_cancel₀ _ hd
+
 /-- Chamber orientation sign `ε(λ) ∈ {±1}` sorting `lam2` into decreasing order. -/
 def chamberSign (p q : ℕ) (lam2 : Fin (p + q) → ℤ) : ℂ :=
   ((Equiv.Perm.sign (Tuple.sort (fun i : Fin (p + q) => OrderDual.toDual (lam2 i))) : ℤˣ) : ℂ)
+
 /-- `chamberSign p q lam2` squares to `1`. -/
 @[scoped simp] theorem chamberSign_sq (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     chamberSign p q lam2 * chamberSign p q lam2 = 1 := (cUnit_props _).1
+
 /-- Skew-symmetry of `chamberSign` under `Perm (Fin (p + q))` on regular parameters. -/
 theorem chamberSign_perm (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) {lam2 : Fin (p + q) → ℤ}
     (hreg : IsRegularHC p q lam2) :
@@ -592,11 +669,12 @@ theorem chamberSign_perm (p q : ℕ) (w : Equiv.Perm (Fin (p + q))) {lam2 : Fin 
   change ((Equiv.Perm.sign s₁ : ℤˣ) : ℂ) =
       ((Equiv.Perm.sign w : ℤˣ) : ℂ) * ((Equiv.Perm.sign s₀ : ℤˣ) : ℂ)
   rw [← hs₁, map_mul, Units.val_mul, Int.cast_mul]
-/-- Positive-multiplicity discrete-series character `Θ_{π_λ}(z) = ε(λ) Θ*_λ(z)` (HC Thm. 16). -/
+
+/-- Chamber-sign-adjusted torus character formula `chamberSign p q lam2 * hcRegChar p q lam2 z`. -/
 noncomputable def hcTrueChar (p q : ℕ) (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) : ℂ :=
   chamberSign p q lam2 * hcRegChar p q lam2 z
 
-/-! ### 4. Symmetry, Orthogonality, Uniqueness (Thm. 13), and Exhaustion (Thm. 16) -/
+/-! ### 4. Symmetry, Orthogonality, Injectivity on `(ℂˣ)^(p + q)`, and Multiset Orbits -/
 
 /-- `W_K`-skew-symmetry of `hcNumerator` under compact Weyl action on torus coordinates. -/
 theorem hcNumerator_torus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
@@ -620,6 +698,7 @@ theorem hcNumerator_torus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (
   rw [hmon, map_mul, map_mul]
   push_cast
   ring
+
 /-- **Compact-Weyl Torus Invariance**: `hcRegChar` is invariant under `W_K`-conjugation on `T`. -/
 theorem regChar_torus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) :
@@ -635,11 +714,13 @@ theorem regChar_torus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin 
     change hcUnitarySign p q * (s * hcNumerator p q lam2 z) / (s * weylDenom p q z) = _
     rw [show hcUnitarySign p q * (s * hcNumerator p q lam2 z) =
         s * (hcUnitarySign p q * hcNumerator p q lam2 z) by ring, mul_div_mul_left _ _ hs0]
+
 /-- Compact-Weyl torus invariance of `hcTrueChar`. -/
 theorem trueChar_torus (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) :
     hcTrueChar p q lam2 (actCompactTorus p q u v z) = hcTrueChar p q lam2 z := by
   rw [hcTrueChar, hcTrueChar, regChar_torus]
+
 /-- Parameter `W_K`-skew-symmetry of `hcNumerator`. -/
 theorem hcNumerator_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) :
@@ -663,6 +744,7 @@ theorem hcNumerator_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (
   rw [hact, map_mul, map_mul, hsu, hsv]
   push_cast
   ring
+
 /-- Parameter `W_K`-skew-symmetry of `hcRegChar`. -/
 theorem regChar_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ) :
@@ -672,6 +754,7 @@ theorem regChar_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin 
   · rw [hcRegChar_of_zero _ hd, hcRegChar_of_zero _ hd, mul_zero]
   · rw [hcRegChar_of_ne _ hd, hcRegChar_of_ne _ hd, hcNumerator_param]
     ring
+
 /-- **Parameter `W_K`-Invariance of `hcTrueChar`** on regular parameters. -/
 theorem trueChar_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin q))
     {lam2 : Fin (p + q) → ℤ} (hreg : IsRegularHC p q lam2) (z : Fin (p + q) → ℂ) :
@@ -684,7 +767,8 @@ theorem trueChar_param (p q : ℕ) (u : Equiv.Perm (Fin p)) (v : Equiv.Perm (Fin
     (s * chamberSign p q lam2) * (s * hcRegChar p q lam2 z) =
         (s * s) * (chamberSign p q lam2 * hcRegChar p q lam2 z) := by ring
     _ = chamberSign p q lam2 * hcRegChar p q lam2 z := by rw [hsq, one_mul]
-/-- **Harish-Chandra Temperedness Bound (`hcTrueChar`)**: `‖Δ_G(z) Θ_{π_λ}(z)‖ ≤ p! q!`. -/
+
+/-- Uniform norm bound `‖weylDenom p q z * hcTrueChar p q lam2 z‖ ≤ p! q!` on `IsUnitTorus`. -/
 theorem tempered_trueChar (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p + q) → ℂ}
     (hz : IsUnitTorus p q z) :
     ‖weylDenom p q z * hcTrueChar p q lam2 z‖ ≤ (p.factorial * q.factorial : ℝ) := by
@@ -696,7 +780,9 @@ theorem tempered_trueChar (p q : ℕ) (lam2 : Fin (p + q) → ℤ) {z : Fin (p +
   rw [hmul, norm_mul, hcs, one_mul, denom_mul_char p q lam2 (reg_of_unit p q hz), norm_mul,
     norm_unitarySign, one_mul]
   exact norm_hcNumerator p q lam2 hz.1
-/-- Exact Fourier character inner product on `L²(T)` of two `W_K`-alternating numerators. -/
+
+/-- Formal algebraic inner product of the `W_K`-alternating exponent sums `hcNumerator` for
+`lam2` and `mu2`, computed by matching shifted exponent tuples `hcExp`. -/
 noncomputable def altCharInner (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) : ℂ :=
   ∑ w₁ : Equiv.Perm (Fin p) × Equiv.Perm (Fin q),
     ∑ w₂ : Equiv.Perm (Fin p) × Equiv.Perm (Fin q),
@@ -705,6 +791,7 @@ noncomputable def altCharInner (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) : �
         ((Equiv.Perm.sign w₁.1 * Equiv.Perm.sign w₁.2 *
           (Equiv.Perm.sign w₂.1 * Equiv.Perm.sign w₂.2) : ℤˣ) : ℂ)
       else 0
+
 /-- Symmetry of `altCharInner`. -/
 theorem altInner_symm (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) :
     altCharInner p q lam2 mu2 = altCharInner p q mu2 lam2 := by
@@ -718,6 +805,7 @@ theorem altInner_symm (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) :
   · have h' : hcExp p q (actCompactParam p q w₂.1 w₂.2 mu2) ≠
         hcExp p q (actCompactParam p q w₁.1 w₁.2 lam2) := fun heq => h heq.symm
     simp only [h, h', ↓reduceIte]
+
 private theorem hcExp_inj_of_parity {p q : ℕ} {a b : Fin (p + q) → ℤ}
     (ha : IsHCParity p q a) (hb : IsHCParity p q b) (heq : hcExp p q a = hcExp p q b) : a = b :=
   funext fun i => by
@@ -725,8 +813,10 @@ private theorem hcExp_inj_of_parity {p q : ℕ} {a b : Fin (p + q) → ℤ}
     have h2 := double_hcExp p q hb i
     have hi := congrFun heq i
     linarith
+
 private theorem parity_actPerm {p q : ℕ} (w : Equiv.Perm (Fin (p + q))) {lam2 : Fin (p + q) → ℤ}
     (hp : IsHCParity p q lam2) : IsHCParity p q (actPermParam w lam2) := fun i => hp (w.symm i)
+
 private theorem compact_exp_inj {p q : ℕ} {lam2 : Fin (p + q) → ℤ}
     (hp : IsHCParity p q lam2) (hreg : IsRegularHC p q lam2) :
     Function.Injective (fun w : Equiv.Perm (Fin p) × Equiv.Perm (Fin q) =>
@@ -741,6 +831,7 @@ private theorem compact_exp_inj {p q : ℕ} {lam2 : Fin (p + q) → ℤ}
   have hmul := congrArg (embedCompactWeyl p q w₂.1 w₂.2) (hreg hi)
   rw [Equiv.apply_symm_apply] at hmul
   exact hmul.symm
+
 private theorem no_compact_match {p q : ℕ} {lam2 mu2 : Fin (p + q) → ℤ}
     (hlam : IsChamberParam p q lam2) (hmu : IsChamberParam p q mu2) (hne : lam2 ≠ mu2)
     (w₁ w₂ : Equiv.Perm (Fin p) × Equiv.Perm (Fin q)) :
@@ -765,6 +856,7 @@ private theorem no_compact_match {p q : ℕ} {lam2 mu2 : Fin (p + q) → ℤ}
   have hv : w₂.2.symm * w₁.2 = 1 := congrArg Prod.snd heq1
   rw [hu, hv, actCompactParam, embedCompact_one, actPerm_one] at hact
   exact hne hact
+
 /-- **Self-Norm Identity**: `altCharInner p q lam2 lam2 = p! q!` for regular parameters. -/
 theorem altInner_self (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hp : IsHCParity p q lam2)
     (hreg : IsRegularHC p q lam2) :
@@ -788,7 +880,8 @@ theorem altInner_self (p q : ℕ) {lam2 : Fin (p + q) → ℤ} (hp : IsHCParity 
     · exact fun hmem => False.elim (hmem (Finset.mem_univ w₁))
   simp_rw [hinner, Finset.sum_const, Finset.card_univ, card_compactProd, nsmul_eq_mul, mul_one,
     Nat.cast_mul]
-/-- **Fourier Orthogonality of Distinct `W_K`-Chambers**: `altCharInner p q lam2 mu2 = 0`. -/
+
+/-- Orthogonality of distinct `IsChamberParam` parameters under `altCharInner`. -/
 theorem altInner_orthog (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
     (hlam : IsChamberParam p q lam2) (hmu : IsChamberParam p q mu2) (hne : lam2 ≠ mu2) :
     altCharInner p q lam2 mu2 = 0 := by
@@ -797,7 +890,9 @@ theorem altInner_orthog (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
   split_ifs with hexp
   · exact False.elim (no_compact_match hlam hmu hne w₁ w₂ hexp)
   · rfl
+
 private def encBase (B : ℕ) {n : ℕ} (m : Fin n → ℤ) : ℤ := ∑ i : Fin n, m i * (B : ℤ) ^ i.val
+
 private theorem encBase_inj {B : ℕ} (hB : 2 ≤ B) {n : ℕ} {a b : Fin n → ℤ}
     (hbnd : ∀ i : Fin n, |a i - b i| < (B : ℤ)) (heq : encBase B a = encBase B b) : a = b := by
   induction n with
@@ -830,11 +925,13 @@ private theorem encBase_inj {B : ℕ} (hB : 2 ≤ B) {n : ℕ} {a b : Fin n → 
       simp only [encBase, S, ← Finset.sum_sub_distrib, sub_mul]
     have htail := ih (fun x => hbnd x.succ) (by linarith)
     exact funext fun i => Fin.cases h0 (fun j => congrFun htail j) i
+
 private theorem prod_zpow_base {n : ℕ} {c : ℂ} (hc : c ≠ 0) (e : Fin n → ℤ) :
     (∏ i : Fin n, c ^ (e i)) = c ^ (∑ i : Fin n, e i) := by
   induction n with
   | zero => simp
   | succ m ih => rw [Fin.prod_univ_succ, Fin.sum_univ_succ, zpow_add₀ hc, ih (fun j => e j.succ)]
+
 private theorem torusMonom_powCurve {n : ℕ} (B t : ℕ) (ht : 2 ≤ t) (m : Fin n → ℤ) :
     torusMonom m (fun i : Fin n => ((t : ℂ) ^ (B ^ i.val))) =
       (((t : ℝ) ^ encBase B m : ℝ) : ℂ) := by
@@ -845,11 +942,13 @@ private theorem torusMonom_powCurve {n : ℕ} (B t : ℕ) (ht : 2 ≤ t) (m : Fi
   rw [torusMonom]
   simp_rw [hstep]
   rw [prod_zpow_base htc, ← encBase, show (t : ℂ) = ((t : ℝ) : ℂ) by simp, Complex.ofReal_zpow]
+
 private theorem isReg_powCurve (p q B t : ℕ) (hB : 2 ≤ B) (ht : 2 ≤ t) :
     IsRegularTorus p q (fun i : Fin (p + q) => ((t : ℂ) ^ (B ^ i.val))) := by
   refine ⟨fun i => pow_ne_zero _ (Nat.cast_ne_zero.mpr (by omega)), fun i j hij => ?_⟩
   have hnat : t ^ (B ^ i.val) = t ^ (B ^ j.val) := Nat.cast_injective (R := ℂ) (by simpa using hij)
   exact Fin.ext (Nat.pow_right_injective hB (Nat.pow_right_injective ht hnat))
+
 private theorem sum_zpow_sub_le {α : Type} [Fintype α] (s : Finset α)
     (sgn : α → ℝ) (hsgn : ∀ x, |sgn x| = 1) {r : ℝ} (hr0 : 0 < r) (hr1 : 1 ≤ r)
     (e : α → ℤ) (E : ℤ) (hlt : ∀ x ∈ s, e x < E) :
@@ -862,6 +961,7 @@ private theorem sum_zpow_sub_le {α : Type} [Fintype α] (s : Finset α)
   refine (Finset.sum_le_sum hle1).trans ?_
   rw [Finset.sum_const, nsmul_eq_mul, mul_one]
   exact Nat.cast_le.mpr (Finset.card_le_univ s)
+
 private theorem max_left_contradiction {α : Type} [Fintype α]
     (sgn : α → ℝ) (hsgn : ∀ x, |sgn x| = 1) {c : ℝ} (hc : |c| = 1)
     {e₁ e₂ : α → ℤ} (hinj₁ : Function.Injective e₁) (hdisj : ∀ x y, e₁ x ≠ e₂ y)
@@ -887,6 +987,7 @@ private theorem max_left_contradiction {α : Type} [Fintype α]
         ∑ x ∈ Finset.univ.erase w₀, sgn x * r ^ (e₁ x - (E - 1)) by linarith]
     exact (abs_sub _ _).trans (add_le_add hrest₂ hrest₁)
   linarith
+
 private theorem hcNumerator_ne_signed (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
     (hlam : IsChamberParam p q lam2) (hmu : IsChamberParam p q mu2) (hne : lam2 ≠ mu2)
     (eps : ℤˣ) :
@@ -973,8 +1074,10 @@ private theorem hcNumerator_ne_signed (p q : ℕ) {lam2 mu2 : Fin (p + q) → �
     rw [← mul_assoc, heps.1, one_mul] at hm
     exact max_left_contradiction sgnW hsgn heps.2 hinjR
       (fun w₁ w₂ he => hdisj w₂ w₁ he.symm) hER hEL hw₀ hr0 hr1 hr_val hm
-/-- **Harish-Chandra Uniqueness Theorem (Theorem 13, `hcRegChar`)**: equality on `T_reg` for two
-`W_K`-dominant regular Harish-Chandra parameters implies `lam2 = mu2`. -/
+
+/-- Injectivity of `hcRegChar` on `IsChamberParam`: if two chamber parameters induce equal
+`hcRegChar` functions on `IsRegularTorus p q` (injective points of `(ℂˣ)^(p + q)`), then
+`lam2 = mu2`. -/
 theorem unique_regChar (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
     (hlam : IsChamberParam p q lam2) (hmu : IsChamberParam p q mu2)
     (heq : ∀ z : Fin (p + q) → ℂ, IsRegularTorus p q z →
@@ -985,7 +1088,9 @@ theorem unique_regChar (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
   have h2 := denom_mul_char p q mu2 hz
   rw [heq z hz] at h1
   exact hneq (by simpa using mul_left_cancel₀ (unitarySign_ne_zero p q) (h1.symm.trans h2))
-/-- **Discrete-Series Character Uniqueness (Knapp Thm. 9.20 / Thm. 12.21)** for `hcTrueChar`. -/
+
+/-- Injectivity of `hcTrueChar` on `IsChamberParam`: equality of `hcTrueChar` on
+`IsRegularTorus p q` (injective points of `(ℂˣ)^(p + q)`) implies `lam2 = mu2`. -/
 theorem unique_trueChar (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
     (hlam : IsChamberParam p q lam2) (hmu : IsChamberParam p q mu2)
     (heq : ∀ z : Fin (p + q) → ℂ, IsRegularTorus p q z →
@@ -1009,16 +1114,20 @@ theorem unique_trueChar (p q : ℕ) {lam2 mu2 : Fin (p + q) → ℤ}
     simp [chamberSign, eps, sL, sR]
   rw [hstep lam2, hstep mu2, chamberSign_sq, one_mul, heps] at hmulD
   exact hneq (mul_left_cancel₀ (unitarySign_ne_zero p q) hmulD)
-/-- Equivalence of `Z(g_ℂ)`-infinitesimal characters via coordinate multisets. -/
+
+/-- Equality of coordinate multisets for two tuples in `Fin (p + q) → ℤ`. -/
 def InfCharMatch (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) : Prop :=
   Finset.univ.val.map lam2 = Finset.univ.val.map mu2
+
 /-- Decidable instance for `InfCharMatch`. -/
 scoped instance instDecInfChar (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) :
     Decidable (InfCharMatch p q lam2 mu2) :=
   inferInstanceAs (Decidable (Finset.univ.val.map lam2 = Finset.univ.val.map mu2))
+
 /-- Reflexivity of `InfCharMatch`. -/
 @[scoped simp] theorem infChar_refl (p q : ℕ) (lam2 : Fin (p + q) → ℤ) :
     InfCharMatch p q lam2 lam2 := rfl
+
 private theorem eq_of_mono_map_eq {m : ℕ} {f g : Fin m → ℤ} (hf : Monotone f) (hg : Monotone g)
     (hm : Finset.univ.val.map f = Finset.univ.val.map g) : f = g := by
   induction m with
@@ -1039,6 +1148,7 @@ private theorem eq_of_mono_map_eq {m : ℕ} {f g : Fin m → ℤ} (hf : Monotone
     have htail := ih (fun _ _ hab => hf (Fin.succ_le_succ_iff.mpr hab))
       (fun _ _ hab => hg (Fin.succ_le_succ_iff.mpr hab)) ((Multiset.cons_inj_right (g z0)).mp hm)
     exact funext fun i => Fin.cases h0 (fun j => congrFun htail j) i
+
 private theorem map_univ_perm {n : ℕ} (e : Equiv.Perm (Fin n)) (f : Fin n → ℤ) :
     Finset.univ.val.map (f ∘ e) = Finset.univ.val.map f := by
   have he : Finset.univ.map e.toEmbedding = (Finset.univ : Finset (Fin n)) := by
@@ -1046,7 +1156,9 @@ private theorem map_univ_perm {n : ℕ} (e : Equiv.Perm (Fin n)) (f : Fin n → 
     simp
   have hv : Multiset.map e Finset.univ.val = Finset.univ.val := congrArg Finset.val he
   rw [← Multiset.map_map, hv]
-/-- **Harish-Chandra Isomorphism on `gl(p + q, ℂ)`**: `InfCharMatch` iff `W_G`-orbit match. -/
+
+/-- Two tuples in `Fin (p + q) → ℤ` have the same coordinate multiset (`InfCharMatch`) if and
+only if they lie in the same `Perm (Fin (p + q))`-orbit under `actPermParam`. -/
 theorem infChar_perm (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) :
     InfCharMatch p q lam2 mu2 ↔
       ∃ w : Equiv.Perm (Fin (p + q)), mu2 = actPermParam w lam2 := by
@@ -1061,8 +1173,10 @@ theorem infChar_perm (p q : ℕ) (lam2 mu2 : Fin (p + q) → ℤ) :
   have hi : lam2 (s₁ (s₂.symm i)) = mu2 (s₂ (s₂.symm i)) := congrFun heq (s₂.symm i)
   rw [Equiv.apply_symm_apply] at hi
   exact hi.symm
+
 /-- Degree-`d` Newton / Casimir symmetric power-sum invariant `∑ i, (lam2 i)^d`. -/
 def casimirSum (p q d : ℕ) (lam2 : Fin (p + q) → ℤ) : ℤ := ∑ i : Fin (p + q), (lam2 i) ^ d
+
 /-- Invariance of all radial Casimir power sums under `InfCharMatch`. -/
 theorem casimirSum_eq (p q d : ℕ) {lam2 mu2 : Fin (p + q) → ℤ} (h : InfCharMatch p q lam2 mu2) :
     casimirSum p q d lam2 = casimirSum p q d mu2 := by
@@ -1072,23 +1186,30 @@ theorem casimirSum_eq (p q d : ℕ) {lam2 mu2 : Fin (p + q) → ℤ} (h : InfCha
 
 /-- Holomorphic discrete-series twice-parameter `(3, 1)` on `U(1, 1)`. -/
 def u11HoloLam : Fin (1 + 1) → ℤ := ![3, 1]
+
 /-- Antiholomorphic discrete-series twice-parameter `(1, 3)` on `U(1, 1)`. -/
 def u11AntiLam : Fin (1 + 1) → ℤ := ![1, 3]
+
 /-- Sample unit-circle regular torus point `(1, i)` on `U(1, 1)`. -/
 def u11SampleZ : Fin (1 + 1) → ℂ := ![1, Complex.I]
+
 /-- Unitary Harish-Chandra sign `-1` and chamber count `2` on `U(1, 1)`. -/
 theorem sign_u11 : hcUnitarySign 1 1 = -1 ∧ choose (1 + 1) 1 = 2 :=
   ⟨by simp [hcUnitarySign], by decide⟩
+
 /-- Both `u11HoloLam` and `u11AntiLam` are valid `U(1, 1)` chamber parameters. -/
 theorem chamber_u11Pair : IsChamberParam 1 1 u11HoloLam ∧ IsChamberParam 1 1 u11AntiLam :=
   ⟨⟨by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩
-/-- `u11HoloLam` and `u11AntiLam` share the same `Z(gl_2)`-infinitesimal character. -/
+
+/-- `u11HoloLam` and `u11AntiLam` have the same coordinate multiset (`InfCharMatch`). -/
 theorem infChar_u11 : InfCharMatch 1 1 u11HoloLam u11AntiLam := by decide
+
 /-- Orthogonality and unit self-norm of the `U(1, 1)` discrete-series numerators. -/
 theorem orthog_u11 : altCharInner 1 1 u11HoloLam u11AntiLam = 0 ∧
     altCharInner 1 1 u11HoloLam u11HoloLam = 1 :=
   ⟨altInner_orthog 1 1 chamber_u11Pair.1 chamber_u11Pair.2 (by decide),
     by simpa using altInner_self 1 1 chamber_u11Pair.1.1 chamber_u11Pair.1.2.1⟩
+
 /-- `u11SampleZ = (1, i)` lies in `IsUnitTorus 1 1`. -/
 theorem unitTorus_u11 : IsUnitTorus 1 1 u11SampleZ := by
   have h : ∀ k : Fin (1 + 1),
@@ -1099,31 +1220,39 @@ theorem unitTorus_u11 : IsUnitTorus 1 1 u11SampleZ := by
     · simp [u11SampleZ]
   refine ⟨fun i => (h i).1, fun i j hij => (by decide : StrictAnti (![1, 0] : Fin 2 → ℤ)).injective
     (Int.cast_injective (by rw [← (h i).2, ← (h j).2, hij]))⟩
+
 /-- Holomorphic discrete-series twice-parameter `(4, 2, 0)` on `U(2, 1)`. -/
 def u21HoloLam : Fin (2 + 1) → ℤ := ![4, 2, 0]
+
 /-- Middle non-holomorphic discrete-series twice-parameter `(4, 0, 2)` on `U(2, 1)`. -/
 def u21MidLam : Fin (2 + 1) → ℤ := ![4, 0, 2]
+
 /-- Antiholomorphic discrete-series twice-parameter `(2, 0, 4)` on `U(2, 1)`. -/
 def u21AntiLam : Fin (2 + 1) → ℤ := ![2, 0, 4]
+
 /-- Sample unit-circle regular torus point `(1, i, -1)` on `U(2, 1)`. -/
 def u21SampleZ : Fin (2 + 1) → ℂ := ![1, Complex.I, -1]
+
 /-- Unitary Harish-Chandra sign `+1`, chamber count `3`, and orbit size `3` on `U(2, 1)`. -/
 theorem sign_u21 : hcUnitarySign 2 1 = 1 ∧ choose (2 + 1) 2 = 3 ∧
     (orbitChambers 2 1 u21HoloLam).card = 3 :=
   ⟨by simp [hcUnitarySign], by decide, by
     rw [card_orbitChambers 2 1 (by decide : StrictAnti u21HoloLam)]
     decide⟩
+
 /-- `u21HoloLam`, `u21MidLam`, and `u21AntiLam` are all valid `U(2, 1)` chamber parameters. -/
 theorem chamber_u21Triple : IsChamberParam 2 1 u21HoloLam ∧ IsChamberParam 2 1 u21MidLam ∧
     IsChamberParam 2 1 u21AntiLam :=
   ⟨⟨by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩,
     ⟨by decide, by decide, by decide⟩⟩
+
 /-- Orthogonality and self-norm `|W_K| = 2! 1! = 2` on `U(2, 1)`. -/
 theorem orthog_u21 : altCharInner 2 1 u21MidLam u21MidLam = 2 ∧
     altCharInner 2 1 u21HoloLam u21MidLam = 0 ∧ altCharInner 2 1 u21MidLam u21AntiLam = 0 := by
   obtain ⟨hH, hM, hA⟩ := chamber_u21Triple
   refine ⟨by simpa using altInner_self 2 1 hM.1 hM.2.1,
     altInner_orthog 2 1 hH hM (by decide), altInner_orthog 2 1 hM hA (by decide)⟩
+
 /-- `u21SampleZ = (1, i, -1)` lies in `IsUnitTorus 2 1`. -/
 theorem unitTorus_u21 : IsUnitTorus 2 1 u21SampleZ := by
   have h : ∀ k : Fin (2 + 1), ‖u21SampleZ k‖ = 1 ∧
@@ -1136,10 +1265,12 @@ theorem unitTorus_u21 : IsUnitTorus 2 1 u21SampleZ := by
   refine ⟨fun i => (h i).1, fun i j hij =>
     (by decide : StrictAnti (![2, 1, -2] : Fin 3 → ℤ)).injective
       (Int.cast_injective (by rw [← (h i).2, ← (h j).2, hij]))⟩
+
 /-- Closed ground witness for `IsBlockPreserving` on `U(2, 1)`. -/
 theorem block_u21Swap :
     IsBlockPreserving 2 1 (embedCompactWeyl 2 1 (Equiv.swap (0 : Fin 2) (1 : Fin 2)) 1) :=
   isBlock_embed 2 1 (Equiv.swap (0 : Fin 2) (1 : Fin 2)) 1
+
 private theorem vanish_of_neg {p q : ℕ} (lam2 : Fin (p + q) → ℤ) (z : Fin (p + q) → ℂ)
     (hneg : hcNumerator p q lam2 z = -hcNumerator p q lam2 z) :
     hcNumerator p q lam2 z = 0 ∧ hcRegChar p q lam2 z = 0 := by
@@ -1149,6 +1280,7 @@ private theorem vanish_of_neg {p q : ℕ} (lam2 : Fin (p + q) → ℤ) (z : Fin 
   by_cases hd : weylDenom p q z = 0
   · exact hcRegChar_of_zero lam2 hd
   · rw [hcRegChar_of_ne lam2 hd, hzero, mul_zero, zero_div]
+
 /-- **Sharpness (i — Singular Compact Root Vanishing on `U(p)`)**. -/
 theorem vanish_leftSing (p q : ℕ) {lam2 : Fin (p + q) → ℤ} {a b : Fin p} (hab : a ≠ b)
     (heq : lam2 (Fin.castAdd q a) = lam2 (Fin.castAdd q b)) (z : Fin (p + q) → ℂ) :
@@ -1168,6 +1300,7 @@ theorem vanish_leftSing (p q : ℕ) {lam2 : Fin (p + q) → ℤ} {a b : Fin p} (
   have hnum := hcNumerator_param p q (Equiv.swap a b) 1 lam2 z
   rw [hfix, Equiv.Perm.sign_swap hab, map_one] at hnum
   exact vanish_of_neg lam2 z (by simpa using hnum)
+
 /-- **Sharpness (i' — Singular Compact Root Vanishing on `U(q)`)**. -/
 theorem vanish_rightSing (p q : ℕ) {lam2 : Fin (p + q) → ℤ} {c d : Fin q} (hcd : c ≠ d)
     (heq : lam2 (Fin.natAdd p c) = lam2 (Fin.natAdd p d)) (z : Fin (p + q) → ℂ) :
@@ -1188,6 +1321,7 @@ theorem vanish_rightSing (p q : ℕ) {lam2 : Fin (p + q) → ℤ} {c d : Fin q} 
   have hnum := hcNumerator_param p q 1 (Equiv.swap c d) lam2 z
   rw [hfix, Equiv.Perm.sign_swap hcd, map_one] at hnum
   exact vanish_of_neg lam2 z (by simpa using hnum)
+
 /-- **Sharpness (ii — Non-`W_K`-Dominant Transposition Sign Swap)** by `-1`. -/
 theorem swap_leftSign (p q : ℕ) {a b : Fin p} (hab : a ≠ b) (lam2 : Fin (p + q) → ℤ)
     (z : Fin (p + q) → ℂ) :
@@ -1195,6 +1329,7 @@ theorem swap_leftSign (p q : ℕ) {a b : Fin p} (hab : a ≠ b) (lam2 : Fin (p +
   have h := regChar_param p q (Equiv.swap a b) 1 lam2 z
   rw [Equiv.Perm.sign_swap hab, map_one] at h
   simpa using h
+
 /-- **Sharpness (iii — Torus Root-Wall Vanishing)**: `z i = z j` (`i ≠ j`) makes `weylDenom = 0`. -/
 theorem vanish_torusWall (p q : ℕ) {z : Fin (p + q) → ℂ} {i j : Fin (p + q)} (hij : i ≠ j)
     (heq : z i = z j) : weylDenom p q z = 0 ∧ ¬ IsRegularTorus p q z := by
@@ -1202,6 +1337,7 @@ theorem vanish_torusWall (p q : ℕ) {z : Fin (p + q) → ℂ} {i j : Fin (p + q
   refine ⟨?_, fun hreg => hnot_inj hreg.2⟩
   by_contra hnz
   exact hnot_inj ((weylDenom_iff p q z).mp hnz)
+
 /-- Concrete parameter-wall and chamber-swap sharpness verification on `U(2, 1)`. -/
 theorem sharpness_u21Param :
     ¬ IsRegularHC 2 1 ![2, 2, 0] ∧
@@ -1219,6 +1355,7 @@ theorem sharpness_u21Param :
     · decide
   rw [hswap]
   exact swap_leftSign 2 1 (by decide) u21HoloLam z
+
 /-- Concrete torus root-wall sharpness verification on `U(2, 1)`. -/
 theorem sharpness_u21Wall :
     ¬ IsRegularTorus 2 1 ![1, 1, Complex.I] ∧ weylDenom 2 1 ![1, 1, Complex.I] = 0 := by

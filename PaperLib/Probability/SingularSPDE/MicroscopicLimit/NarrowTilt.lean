@@ -6,8 +6,16 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NarrowWedgePair
 # Truncated Positive-Exponential Tilt Bounds for Microscopic Narrow-Wedge SHE
 
 Establishes uniform-in-`N` and uniform-in-cutoff-`R` weighted $\ell^2$ bounds for the discrete heat
-initial, drift, and Walsh martingale noise terms under the truncated Lipschitz weight
+initial and Duhamel drift terms under the truncated Lipschitz weight
 `phiTrunc γ β R (|x| / N) = γ * (|x| / N) - (γ + β) * max (|x| / N - R) 0`.
+
+## Main definitions and results
+- `phiTrunc`: piecewise-linear truncated weight exponent.
+- `tsum_discreteHeatKernel_mul_exp_phiTrunc_le`,
+  `tsum_discreteHeatKernel_sq_mul_exp_phiTrunc_le`: tilted heat kernel bounds.
+- `narrowWedge_tilt_init_sum_le`: uniform-in-`(N, R)` truncated-tilt initial propagation $\ell^2$
+  bound.
+- `narrowWedge_tilt_drift_sum_le`: uniform-in-`(N, R)` truncated-tilt Duhamel drift $\ell^2$ bound.
 -/
 
 @[expose] public section

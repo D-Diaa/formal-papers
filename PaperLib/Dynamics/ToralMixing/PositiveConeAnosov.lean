@@ -462,6 +462,7 @@ end SmoothAnosovDefs
 section PositiveConeAnosovTheorems
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : E2 := WithLp.toLp 2 ![1, 0]
 
 private lemma continuous_matrix_entry {X : Type*} [TopologicalSpace X]

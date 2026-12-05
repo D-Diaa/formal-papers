@@ -71,18 +71,27 @@ namespace IRStepKind
 /-- Duality involution on `IRStepKind`, fixing `rb` and `le` while exchanging `re` and `lb`. -/
 @[expose] def dual : IRStepKind → IRStepKind
   | rb => rb | re => lb | lb => re | le => le
+
 theorem dual_def (k : IRStepKind) :
     k.dual = match k with | rb => rb | re => lb | lb => re | le => le := rfl
+
 @[simp] theorem dual_rb : dual rb = rb := rfl
+
 @[simp] theorem dual_re : dual re = lb := rfl
+
 @[simp] theorem dual_lb : dual lb = re := rfl
+
 @[simp] theorem dual_le : dual le = le := rfl
+
 /-- Applying `IRStepKind.dual` twice returns the original step kind. -/
 @[simp] theorem dual_dual (k : IRStepKind) : k.dual.dual = k := by cases k <;> rfl
+
 /-- `IRStepKind.dual` is an involution. -/
 theorem dual_involutive : Function.Involutive dual := dual_dual
+
 /-- `IRStepKind.dual` is injective. -/
 theorem dual_injective : Function.Injective dual := dual_involutive.injective
+
 /-- `IRStepKind.dual` is bijective. -/
 theorem dual_bijective : Function.Bijective dual := dual_involutive.bijective
 end IRStepKind
@@ -91,6 +100,7 @@ end IRStepKind
 instance instFintypeIRStepKind : Fintype IRStepKind where
   elems := {.rb, .re, .lb, .le}
   complete k := by cases k <;> simp
+
 /-- `IRStepKind` has exactly four elements. -/
 @[simp] theorem card_irStepKind : Fintype.card IRStepKind = 4 := rfl
 
@@ -127,27 +137,37 @@ variable {𝒜 : Type*}
   match s.kind with
   | .rb => ⟨.rb, s.β, s.α, s.ne.symm⟩ | .re => ⟨.lb, s.α, s.β, s.ne⟩
   | .lb => ⟨.re, s.α, s.β, s.ne⟩ | .le => ⟨.le, s.β, s.α, s.ne.symm⟩
+
 theorem dual_def (s : IRElemStep 𝒜) :
     s.dual = match s.kind with
       | .rb => ⟨.rb, s.β, s.α, s.ne.symm⟩ | .re => ⟨.lb, s.α, s.β, s.ne⟩
       | .lb => ⟨.re, s.α, s.β, s.ne⟩ | .le => ⟨.le, s.β, s.α, s.ne.symm⟩ := rfl
+
 @[simp] theorem dual_kind (s : IRElemStep 𝒜) : s.dual.kind = s.kind.dual := by
   rcases s with ⟨k, α, β, h⟩; cases k <;> rfl
+
 @[simp] theorem dual_rb {α β : 𝒜} (h : α ≠ β) :
     (⟨.rb, α, β, h⟩ : IRElemStep 𝒜).dual = ⟨.rb, β, α, h.symm⟩ := rfl
+
 @[simp] theorem dual_re {α β : 𝒜} (h : α ≠ β) :
     (⟨.re, α, β, h⟩ : IRElemStep 𝒜).dual = ⟨.lb, α, β, h⟩ := rfl
+
 @[simp] theorem dual_lb {α β : 𝒜} (h : α ≠ β) :
     (⟨.lb, α, β, h⟩ : IRElemStep 𝒜).dual = ⟨.re, α, β, h⟩ := rfl
+
 @[simp] theorem dual_le {α β : 𝒜} (h : α ≠ β) :
     (⟨.le, α, β, h⟩ : IRElemStep 𝒜).dual = ⟨.le, β, α, h.symm⟩ := rfl
+
 /-- Duality on elementary induction steps is involutive: `s.dual.dual = s`. -/
 @[simp] theorem dual_dual (s : IRElemStep 𝒜) : s.dual.dual = s := by
   rcases s with ⟨k, α, β, h⟩; cases k <;> rfl
+
 /-- `IRElemStep.dual` is an involution on `IRElemStep 𝒜`. -/
 theorem dual_involutive : Function.Involutive (dual (𝒜 := 𝒜)) := dual_dual
+
 /-- `IRElemStep.dual` is injective on `IRElemStep 𝒜`. -/
 theorem dual_injective : Function.Injective (dual (𝒜 := 𝒜)) := dual_involutive.injective
+
 /-- `IRElemStep.dual` is bijective on `IRElemStep 𝒜`. -/
 theorem dual_bijective : Function.Bijective (dual (𝒜 := 𝒜)) := dual_involutive.bijective
 end IRElemStep
@@ -162,17 +182,23 @@ variable {𝒜 : Type*}
 @[expose] def IsDefinedIRStep (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) : Prop :=
   match s.kind with
   | .rb | .re => σ (s.α, .b) = (s.β, .e) | .lb | .le => σ (s.β, .e) = (s.α, .b)
+
 theorem isDefinedIRStep_def (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     IsDefinedIRStep s σ = match s.kind with
       | .rb | .re => σ (s.α, .b) = (s.β, .e) | .lb | .le => σ (s.β, .e) = (s.α, .b) := rfl
+
 @[simp] theorem isDefinedIRStep_rb {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜) :
     IsDefinedIRStep ⟨.rb, α, β, h⟩ σ ↔ σ (α, .b) = (β, .e) := Iff.rfl
+
 @[simp] theorem isDefinedIRStep_re {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜) :
     IsDefinedIRStep ⟨.re, α, β, h⟩ σ ↔ σ (α, .b) = (β, .e) := Iff.rfl
+
 @[simp] theorem isDefinedIRStep_lb {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜) :
     IsDefinedIRStep ⟨.lb, α, β, h⟩ σ ↔ σ (β, .e) = (α, .b) := Iff.rfl
+
 @[simp] theorem isDefinedIRStep_le {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜) :
     IsDefinedIRStep ⟨.le, α, β, h⟩ σ ↔ σ (β, .e) = (α, .b) := Iff.rfl
+
 /-- Decidability of `IsDefinedIRStep s σ` when `𝒜` has decidable equality. -/
 instance instDecidableIsDefinedIRStep [DecidableEq 𝒜] (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     Decidable (IsDefinedIRStep s σ) := by
@@ -185,18 +211,24 @@ instance instDecidableIsDefinedIRStep [DecidableEq 𝒜] (s : IRElemStep 𝒜) (
   match s.kind with
   | .rb => σ' (s.β, .e) = (s.α, .e) | .re => σ' (s.β, .b) = (s.α, .b)
   | .lb => σ' (s.α, .e) = (s.β, .e) | .le => σ' (s.α, .b) = (s.β, .b)
+
 theorem isTargetIRStep_def (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     IsTargetIRStep s σ' = match s.kind with
       | .rb => σ' (s.β, .e) = (s.α, .e) | .re => σ' (s.β, .b) = (s.α, .b)
       | .lb => σ' (s.α, .e) = (s.β, .e) | .le => σ' (s.α, .b) = (s.β, .b) := rfl
+
 @[simp] theorem isTargetIRStep_rb {α β : 𝒜} (h : α ≠ β) (σ' : IRScheme 𝒜) :
     IsTargetIRStep ⟨.rb, α, β, h⟩ σ' ↔ σ' (β, .e) = (α, .e) := Iff.rfl
+
 @[simp] theorem isTargetIRStep_re {α β : 𝒜} (h : α ≠ β) (σ' : IRScheme 𝒜) :
     IsTargetIRStep ⟨.re, α, β, h⟩ σ' ↔ σ' (β, .b) = (α, .b) := Iff.rfl
+
 @[simp] theorem isTargetIRStep_lb {α β : 𝒜} (h : α ≠ β) (σ' : IRScheme 𝒜) :
     IsTargetIRStep ⟨.lb, α, β, h⟩ σ' ↔ σ' (α, .e) = (β, .e) := Iff.rfl
+
 @[simp] theorem isTargetIRStep_le {α β : 𝒜} (h : α ≠ β) (σ' : IRScheme 𝒜) :
     IsTargetIRStep ⟨.le, α, β, h⟩ σ' ↔ σ' (α, .b) = (β, .b) := Iff.rfl
+
 /-- Decidability of `IsTargetIRStep s σ'` when `𝒜` has decidable equality. -/
 instance instDecidableIsTargetIRStep [DecidableEq 𝒜] (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     Decidable (IsTargetIRStep s σ') := by
@@ -206,6 +238,7 @@ instance instDecidableIsTargetIRStep [DecidableEq 𝒜] (s : IRElemStep 𝒜) (�
 @[simp] theorem isDefinedIRStep_dual_dualIRScheme_iff (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     IsDefinedIRStep s.dual (dualIRScheme σ') ↔ IsTargetIRStep s σ' := by
   rcases s with ⟨k, α, β, h⟩; cases k <;> simp
+
 /-- `IsTargetIRStep s.dual (dualIRScheme σ)` holds if and only if `s` is defined on `σ`. -/
 @[simp] theorem isTargetIRStep_dual_dualIRScheme_iff (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     IsTargetIRStep s.dual (dualIRScheme σ) ↔ IsDefinedIRStep s σ := by
@@ -220,22 +253,28 @@ strict endpoint inequality `x (s.α, .b) < x (σ (s.β, .e))` (`rb`),
     match s.kind with
     | .rb => x (s.α, .b) < x (σ (s.β, .e)) | .re => x (σ (s.β, .e)) < x (s.α, .b)
     | .lb => x (s.β, .e) < x (σ (s.α, .b)) | .le => x (σ (s.α, .b)) < x (s.β, .e)
+
 theorem isApplicableIRStep_def (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) (x : IRLabel 𝒜 → ℝ) :
     IsApplicableIRStep s σ x = (IsDefinedIRStep s σ ∧ match s.kind with
       | .rb => x (s.α, .b) < x (σ (s.β, .e)) | .re => x (σ (s.β, .e)) < x (s.α, .b)
       | .lb => x (s.β, .e) < x (σ (s.α, .b)) | .le => x (σ (s.α, .b)) < x (s.β, .e)) := rfl
+
 /-- Every applicable elementary step is defined on the underlying scheme. -/
 theorem IsApplicableIRStep.defined {s : IRElemStep 𝒜} {σ : IRScheme 𝒜} {x : IRLabel 𝒜 → ℝ}
     (h : IsApplicableIRStep s σ x) : IsDefinedIRStep s σ := h.1
+
 @[simp] theorem isApplicableIRStep_rb_iff {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜)
     (x : IRLabel 𝒜 → ℝ) : IsApplicableIRStep ⟨.rb, α, β, h⟩ σ x ↔
       σ (α, .b) = (β, .e) ∧ x (α, .b) < x (σ (β, .e)) := Iff.rfl
+
 @[simp] theorem isApplicableIRStep_re_iff {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜)
     (x : IRLabel 𝒜 → ℝ) : IsApplicableIRStep ⟨.re, α, β, h⟩ σ x ↔
       σ (α, .b) = (β, .e) ∧ x (σ (β, .e)) < x (α, .b) := Iff.rfl
+
 @[simp] theorem isApplicableIRStep_lb_iff {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜)
     (x : IRLabel 𝒜 → ℝ) : IsApplicableIRStep ⟨.lb, α, β, h⟩ σ x ↔
       σ (β, .e) = (α, .b) ∧ x (β, .e) < x (σ (α, .b)) := Iff.rfl
+
 @[simp] theorem isApplicableIRStep_le_iff {α β : 𝒜} (h : α ≠ β) (σ : IRScheme 𝒜)
     (x : IRLabel 𝒜 → ℝ) : IsApplicableIRStep ⟨.le, α, β, h⟩ σ x ↔
       σ (β, .e) = (α, .b) ∧ x (σ (α, .b)) < x (β, .e) := Iff.rfl
@@ -279,28 +318,38 @@ noncomputable def applyIRStep (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) : IRSch
 
 private noncomputable abbrev cswap (a b : IRLabel 𝒜) : IRScheme 𝒜 :=
   @Equiv.swap (IRLabel 𝒜) (Classical.typeDecidableEq (IRLabel 𝒜)) a b
+
 private def srcLabel (s : IRElemStep 𝒜) : IRLabel 𝒜 :=
   match s.kind with | .rb | .re => (s.α, .b) | .lb | .le => (s.β, .e)
+
 private def srcImgLabel (s : IRElemStep 𝒜) : IRLabel 𝒜 :=
   match s.kind with | .rb | .re => (s.β, .e) | .lb | .le => (s.α, .b)
+
 private def tgtLabel (s : IRElemStep 𝒜) : IRLabel 𝒜 :=
   match s.kind with | .rb => (s.β, .e) | .re => (s.β, .b) | .lb => (s.α, .e) | .le => (s.α, .b)
+
 private def tgtImgLabel (s : IRElemStep 𝒜) : IRLabel 𝒜 :=
   match s.kind with | .rb => (s.α, .e) | .re => (s.α, .b) | .lb => (s.β, .e) | .le => (s.β, .b)
+
 private theorem isDefinedIRStep_eq_src (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     IsDefinedIRStep s σ ↔ σ (srcLabel s) = srcImgLabel s := by
   rcases s with ⟨k, _, _, _⟩; cases k <;> rfl
+
 private theorem isTargetIRStep_eq_tgt (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     IsTargetIRStep s σ' ↔ σ' (tgtLabel s) = tgtImgLabel s := by
   rcases s with ⟨k, _, _, _⟩; cases k <;> rfl
+
 private theorem srcLabel_ne_tgtLabel (s : IRElemStep 𝒜) : srcLabel s ≠ tgtLabel s := by
   rcases s with ⟨k, α, β, hne⟩; cases k <;> simp [srcLabel, tgtLabel, hne, hne.symm]
+
 private theorem srcImgLabel_ne_tgtImgLabel (s : IRElemStep 𝒜) :
     srcImgLabel s ≠ tgtImgLabel s := by
   rcases s with ⟨k, α, β, hne⟩; cases k <;> simp [srcImgLabel, tgtImgLabel, hne, hne.symm]
+
 private theorem applyIRStep_eq_cswap (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     applyIRStep s σ = cswap (srcImgLabel s) (tgtImgLabel s) * σ *
       cswap (srcLabel s) (tgtLabel s) := by rcases s with ⟨k, _, _, _⟩; cases k <;> rfl
+
 private theorem swap_eq_classical_swap [DecidableEq 𝒜] (a b : IRLabel 𝒜) :
     cswap a b = Equiv.swap a b :=
   Equiv.Perm.ext fun ξ ↦ by simp only [cswap, Equiv.swap_apply_def]; split_ifs <;> rfl
@@ -309,21 +358,25 @@ private theorem swap_eq_classical_swap [DecidableEq 𝒜] (a b : IRLabel 𝒜) :
 involutive forward action `applyIRStep s`. -/
 theorem invApplyIRStep_eq_applyIRStep (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     invApplyIRStep s σ' = applyIRStep s σ' := rfl
+
 /-- Two-transposition factorization of `applyIRStep` for `rb` under `[DecidableEq 𝒜]`. -/
 theorem applyIRStep_rb_eq_swap_mul_swap [DecidableEq 𝒜] {α β : 𝒜} (hne : α ≠ β) (σ : IRScheme 𝒜) :
     applyIRStep ⟨.rb, α, β, hne⟩ σ =
       Equiv.swap (β, .e) (α, .e) * σ * Equiv.swap (α, .b) (β, .e) := by
   simp only [applyIRStep, swap_eq_classical_swap]
+
 /-- Two-transposition factorization of `applyIRStep` for `re` under `[DecidableEq 𝒜]`. -/
 theorem applyIRStep_re_eq_swap_mul_swap [DecidableEq 𝒜] {α β : 𝒜} (hne : α ≠ β) (σ : IRScheme 𝒜) :
     applyIRStep ⟨.re, α, β, hne⟩ σ =
       Equiv.swap (β, .e) (α, .b) * σ * Equiv.swap (α, .b) (β, .b) := by
   simp only [applyIRStep, swap_eq_classical_swap]
+
 /-- Two-transposition factorization of `applyIRStep` for `lb` under `[DecidableEq 𝒜]`. -/
 theorem applyIRStep_lb_eq_swap_mul_swap [DecidableEq 𝒜] {α β : 𝒜} (hne : α ≠ β) (σ : IRScheme 𝒜) :
     applyIRStep ⟨.lb, α, β, hne⟩ σ =
       Equiv.swap (α, .b) (β, .e) * σ * Equiv.swap (β, .e) (α, .e) := by
   simp only [applyIRStep, swap_eq_classical_swap]
+
 /-- Two-transposition factorization of `applyIRStep` for `le` under `[DecidableEq 𝒜]`. -/
 theorem applyIRStep_le_eq_swap_mul_swap [DecidableEq 𝒜] {α β : 𝒜} (hne : α ≠ β) (σ : IRScheme 𝒜) :
     applyIRStep ⟨.le, α, β, hne⟩ σ =
@@ -336,15 +389,19 @@ theorem applyIRStep_le_eq_swap_mul_swap [DecidableEq 𝒜] {α β : 𝒜} (hne :
   classical
   rw [applyIRStep_eq_cswap, applyIRStep_eq_cswap, swap_eq_classical_swap, swap_eq_classical_swap]
   exact Equiv.Perm.ext fun ξ ↦ by simp
+
 /-- `invApplyIRStep s` is a left inverse to `applyIRStep s`. -/
 @[simp] theorem invApplyIRStep_applyIRStep (s : IRElemStep 𝒜) (σ : IRScheme 𝒜) :
     invApplyIRStep s (applyIRStep s σ) = σ := applyIRStep_applyIRStep s σ
+
 /-- `invApplyIRStep s` is a right inverse to `applyIRStep s`. -/
 @[simp] theorem applyIRStep_invApplyIRStep (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     applyIRStep s (invApplyIRStep s σ') = σ' := applyIRStep_applyIRStep s σ'
+
 /-- `applyIRStep s` is involutive on `IRScheme 𝒜`. -/
 theorem applyIRStep_involutive (s : IRElemStep 𝒜) : Function.Involutive (applyIRStep s) :=
   applyIRStep_applyIRStep s
+
 /-- `applyIRStep s` is bijective on `IRScheme 𝒜`. -/
 theorem applyIRStep_bijective (s : IRElemStep 𝒜) : Function.Bijective (applyIRStep s) :=
   (applyIRStep_involutive s).bijective
@@ -358,14 +415,17 @@ theorem applyIRStep_bijective (s : IRElemStep 𝒜) : Function.Bijective (applyI
   simp only [Equiv.Perm.mul_apply, Equiv.swap_apply_right]
   exact ⟨fun h ↦ by simpa using congrArg (Equiv.swap (srcImgLabel s) (tgtImgLabel s)) h,
     fun h ↦ by rw [h, Equiv.swap_apply_left]⟩
+
 /-- Forward range theorem: `IsDefinedIRStep s σ → IsTargetIRStep s (applyIRStep s σ)`. -/
 theorem isTargetIRStep_applyIRStep {s : IRElemStep 𝒜} {σ : IRScheme 𝒜}
     (h : IsDefinedIRStep s σ) : IsTargetIRStep s (applyIRStep s σ) :=
   (isTargetIRStep_applyIRStep_iff s σ).mpr h
+
 /-- `invApplyIRStep s σ'` satisfies `IsDefinedIRStep s` if and only if `IsTargetIRStep s σ'`. -/
 @[simp] theorem isDefinedIRStep_invApplyIRStep_iff (s : IRElemStep 𝒜) (σ' : IRScheme 𝒜) :
     IsDefinedIRStep s (invApplyIRStep s σ') ↔ IsTargetIRStep s σ' := by
   rw [← isTargetIRStep_applyIRStep_iff s (invApplyIRStep s σ'), applyIRStep_invApplyIRStep]
+
 /-- Inverse domain theorem: `IsTargetIRStep s σ' → IsDefinedIRStep s (invApplyIRStep s σ')`. -/
 theorem isDefinedIRStep_invApplyIRStep {s : IRElemStep 𝒜} {σ' : IRScheme 𝒜}
     (h : IsTargetIRStep s σ') : IsDefinedIRStep s (invApplyIRStep s σ') :=
@@ -379,9 +439,11 @@ theorem isDefinedIRStep_invApplyIRStep {s : IRElemStep 𝒜} {σ' : IRScheme �
   invFun σ' := ⟨invApplyIRStep s σ'.1, isDefinedIRStep_invApplyIRStep σ'.2⟩
   left_inv σ := Subtype.ext (invApplyIRStep_applyIRStep s σ.1)
   right_inv σ' := Subtype.ext (applyIRStep_invApplyIRStep s σ'.1)
+
 @[simp] theorem coe_irStepEquiv_apply (s : IRElemStep 𝒜)
     (σ : { σ : IRScheme 𝒜 // IsDefinedIRStep s σ }) :
     (irStepEquiv s σ : IRScheme 𝒜) = applyIRStep s σ.1 := rfl
+
 @[simp] theorem coe_irStepEquiv_symm_apply (s : IRElemStep 𝒜)
     (σ' : { σ' : IRScheme 𝒜 // IsTargetIRStep s σ' }) :
     ((irStepEquiv s).symm σ' : IRScheme 𝒜) = invApplyIRStep s σ'.1 := rfl
@@ -438,6 +500,7 @@ theorem applyIRStep_rb_eq_self {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme �
     (hdef : σ (α, .b) = (β, .e)) (htgt : σ (β, .e) = (α, .e)) :
     applyIRStep ⟨.rb, α, β, hne⟩ σ = σ :=
   (applyIRStep_eq_self_iff (s := ⟨.rb, α, β, hne⟩) hdef).mpr htgt
+
 /-- Nontrivial `rb` piecewise evaluation when `σ (α, .b) = (β, .e)` and `σ (β, .e) ≠ (α, .e)`. -/
 theorem applyIRStep_rb_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (α, .b) = (β, .e)) (hnt : σ (β, .e) ≠ (α, .e)) :
@@ -445,11 +508,13 @@ theorem applyIRStep_rb_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     σ' (α, .b) = σ (β, .e) ∧ σ' (β, .e) = (α, .e) ∧ σ' (σ⁻¹ (α, .e)) = (β, .e) ∧
       ∀ ξ : IRLabel 𝒜, ξ ≠ (α, .b) → ξ ≠ (β, .e) → ξ ≠ σ⁻¹ (α, .e) → σ' ξ = σ ξ :=
   applyIRStep_nontrivial_spec (s := ⟨.rb, α, β, hne⟩) hdef hnt
+
 /-- Degenerate `re` evaluation: `applyIRStep ⟨.re, α, β, hne⟩ σ = σ` when `σ (β, .b) = (α, .b)`. -/
 theorem applyIRStep_re_eq_self {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (α, .b) = (β, .e)) (htgt : σ (β, .b) = (α, .b)) :
     applyIRStep ⟨.re, α, β, hne⟩ σ = σ :=
   (applyIRStep_eq_self_iff (s := ⟨.re, α, β, hne⟩) hdef).mpr htgt
+
 /-- Nontrivial `re` piecewise evaluation when `σ (α, .b) = (β, .e)` and `σ (β, .b) ≠ (α, .b)`. -/
 theorem applyIRStep_re_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (α, .b) = (β, .e)) (hnt : σ (β, .b) ≠ (α, .b)) :
@@ -458,11 +523,13 @@ theorem applyIRStep_re_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
       ∀ ξ : IRLabel 𝒜, ξ ≠ σ⁻¹ (α, .b) → ξ ≠ (β, .b) → ξ ≠ (α, .b) → σ' ξ = σ ξ := by
   obtain ⟨h1, h2, h3, h4⟩ := applyIRStep_nontrivial_spec (s := ⟨.re, α, β, hne⟩) hdef hnt
   exact ⟨h3, h2, h1, fun ξ ha hb hc ↦ h4 ξ hc hb ha⟩
+
 /-- Degenerate `lb` evaluation: `applyIRStep ⟨.lb, α, β, hne⟩ σ = σ` when `σ (α, .e) = (β, .e)`. -/
 theorem applyIRStep_lb_eq_self {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (β, .e) = (α, .b)) (htgt : σ (α, .e) = (β, .e)) :
     applyIRStep ⟨.lb, α, β, hne⟩ σ = σ :=
   (applyIRStep_eq_self_iff (s := ⟨.lb, α, β, hne⟩) hdef).mpr htgt
+
 /-- Nontrivial `lb` piecewise evaluation when `σ (β, .e) = (α, .b)` and `σ (α, .e) ≠ (β, .e)`. -/
 theorem applyIRStep_lb_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (β, .e) = (α, .b)) (hnt : σ (α, .e) ≠ (β, .e)) :
@@ -471,11 +538,13 @@ theorem applyIRStep_lb_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
       ∀ ξ : IRLabel 𝒜, ξ ≠ σ⁻¹ (β, .e) → ξ ≠ (α, .e) → ξ ≠ (β, .e) → σ' ξ = σ ξ := by
   obtain ⟨h1, h2, h3, h4⟩ := applyIRStep_nontrivial_spec (s := ⟨.lb, α, β, hne⟩) hdef hnt
   exact ⟨h3, h2, h1, fun ξ ha hb hc ↦ h4 ξ hc hb ha⟩
+
 /-- Degenerate `le` evaluation: `applyIRStep ⟨.le, α, β, hne⟩ σ = σ` when `σ (α, .b) = (β, .b)`. -/
 theorem applyIRStep_le_eq_self {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (β, .e) = (α, .b)) (htgt : σ (α, .b) = (β, .b)) :
     applyIRStep ⟨.le, α, β, hne⟩ σ = σ :=
   (applyIRStep_eq_self_iff (s := ⟨.le, α, β, hne⟩) hdef).mpr htgt
+
 /-- Nontrivial `le` piecewise evaluation when `σ (β, .e) = (α, .b)` and `σ (α, .b) ≠ (β, .b)`. -/
 theorem applyIRStep_le_ne {α β : 𝒜} {hne : α ≠ β} {σ : IRScheme 𝒜}
     (hdef : σ (β, .e) = (α, .b)) (hnt : σ (α, .b) ≠ (β, .b)) :
@@ -560,16 +629,19 @@ theorem invApplyIRStep_rb_eq_dual {α β : 𝒜} (hne : α ≠ β) (σ' : IRSche
     invApplyIRStep ⟨.rb, α, β, hne⟩ σ' =
       dualIRScheme (applyIRStep ⟨.rb, β, α, hne.symm⟩ (dualIRScheme σ')) :=
   invApplyIRStep_eq_dual_applyIRStep_dual ⟨.rb, α, β, hne⟩ σ'
+
 /-- Explicit `re` time-reversing identity on IRE schemes. -/
 theorem invApplyIRStep_re_eq_dual {α β : 𝒜} (hne : α ≠ β) (σ' : IRScheme 𝒜) :
     invApplyIRStep ⟨.re, α, β, hne⟩ σ' =
       dualIRScheme (applyIRStep ⟨.lb, α, β, hne⟩ (dualIRScheme σ')) :=
   invApplyIRStep_eq_dual_applyIRStep_dual ⟨.re, α, β, hne⟩ σ'
+
 /-- Explicit `lb` time-reversing identity on IRE schemes. -/
 theorem invApplyIRStep_lb_eq_dual {α β : 𝒜} (hne : α ≠ β) (σ' : IRScheme 𝒜) :
     invApplyIRStep ⟨.lb, α, β, hne⟩ σ' =
       dualIRScheme (applyIRStep ⟨.re, α, β, hne⟩ (dualIRScheme σ')) :=
   invApplyIRStep_eq_dual_applyIRStep_dual ⟨.lb, α, β, hne⟩ σ'
+
 /-- Explicit `le` time-reversing identity on IRE schemes. -/
 theorem invApplyIRStep_le_eq_dual {α β : 𝒜} (hne : α ≠ β) (σ' : IRScheme 𝒜) :
     invApplyIRStep ⟨.le, α, β, hne⟩ σ' =
@@ -583,10 +655,12 @@ end StepAction
 section Witnesses
 /-- Right-beginning cropping step $\Pi_{1, 0}^{\mathrm{rb}}$ on `Fin 2`. -/
 @[expose] def fin2ExchangeRBStep : IRElemStep (Fin 2) := ⟨.rb, 1, 0, by decide⟩
+
 /-- `fin2ExchangeRBStep` is applicable to `(fin2ExchangeScheme, fin2ExchangeEndpoints)`. -/
 theorem isApplicableIRStep_fin2ExchangeScheme :
     IsApplicableIRStep fin2ExchangeRBStep fin2ExchangeScheme fin2ExchangeEndpoints :=
   ⟨rfl, by change (1 : ℝ) < 2; norm_num⟩
+
 /-- On `fin2ExchangeScheme`, `fin2ExchangeRBStep` realizes the degenerate fixed-scheme case. -/
 theorem applyIRStep_fin2ExchangeScheme :
     applyIRStep fin2ExchangeRBStep fin2ExchangeScheme = fin2ExchangeScheme :=
@@ -600,28 +674,35 @@ theorem applyIRStep_fin2ExchangeScheme :
          | (1, .e) => (0, .e) | (2, .e) => (1, .e) | (0, .b) => (2, .e)
   left_inv l := by rcases l with ⟨i, s⟩; fin_cases i <;> cases s <;> rfl
   right_inv l := by rcases l with ⟨i, s⟩; fin_cases i <;> cases s <;> rfl
+
 /-- Positive endpoint vector on `[0, 6)` for `fin3ExchangeScheme` (`v₀ = 3`, `v₁ = 2`, `v₂ = 1`). -/
 @[expose] def fin3ExchangeEndpoints : IRLabel (Fin 3) → ℝ
   | (0, .b) => 0 | (1, .b) => 3 | (2, .b) => 5 | (0, .e) => 6 | (1, .e) => 3 | (2, .e) => 1
+
 /-- Right-ending cropping step $\Pi_{2, 0}^{\mathrm{re}}$ on `Fin 3`. -/
 @[expose] def fin3ExchangeREStep : IRElemStep (Fin 3) := ⟨.re, 2, 0, by decide⟩
+
 /-- `(fin3ExchangeScheme, fin3ExchangeEndpoints)` is a positive three-interval IRE. -/
 theorem isPositiveIRE_fin3ExchangeScheme :
     IsPositiveIRE fin3ExchangeScheme fin3ExchangeEndpoints := by
   refine ⟨fun α ↦ ?_, fun α ↦ ?_⟩ <;>
     fin_cases α <;> norm_num [ireLength_def, fin3ExchangeScheme, fin3ExchangeEndpoints]
+
 /-- `fin3ExchangeREStep` is applicable to `(fin3ExchangeScheme, fin3ExchangeEndpoints)`. -/
 theorem isApplicableIRStep_fin3ExchangeScheme :
     IsApplicableIRStep fin3ExchangeREStep fin3ExchangeScheme fin3ExchangeEndpoints :=
   ⟨rfl, by norm_num [fin3ExchangeREStep, fin3ExchangeScheme, fin3ExchangeEndpoints]⟩
+
 /-- `fin3ExchangeREStep` moves `fin3ExchangeScheme` nontrivially (`applyIRStep s σ ≠ σ`). -/
 theorem applyIRStep_fin3ExchangeScheme_ne :
     applyIRStep fin3ExchangeREStep fin3ExchangeScheme ≠ fin3ExchangeScheme := by
   intro heq; have h0b := Equiv.Perm.ext_iff.mp heq (0, .b)
   rw [fin3ExchangeREStep, applyIRStep_re_eq_swap_mul_swap] at h0b; revert h0b; decide
+
 /-- Updated positive endpoint vector on `[0, 5)` for the stepped scheme (`v' = (2, 2, 1)`). -/
 @[expose] def fin3SteppedEndpoints : IRLabel (Fin 3) → ℝ
   | (0, .b) => 0 | (2, .b) => 2 | (1, .b) => 3 | (0, .e) => 5 | (1, .e) => 3 | (2, .e) => 1
+
 /-- Applying `fin3ExchangeREStep` to `fin3ExchangeScheme` produces a positive IRE scheme. -/
 theorem isPositiveIRScheme_applyIRStep_fin3ExchangeScheme :
     IsPositiveIRScheme (applyIRStep fin3ExchangeREStep fin3ExchangeScheme) := by

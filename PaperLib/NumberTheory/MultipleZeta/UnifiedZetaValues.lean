@@ -698,7 +698,9 @@ end UnifiedDoubleZetaIntegerValues
 section FiniteMultipleZetaNegNat
 
 private def faulhaberProdVal (a : ℕ) : ℕ := ∏ j ∈ Finset.range (a + 1), (bernoulli j).den
+
 private def faulhaberDenVal (a : ℕ) : ℕ := (a + 1) * faulhaberProdVal a
+
 private def faulhaberCoeffVal (a j : ℕ) : ℤ :=
   (bernoulli j).num * ((faulhaberProdVal a / (bernoulli j).den : ℕ) : ℤ) * ((a + 1).choose j : ℤ)
 

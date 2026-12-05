@@ -49,6 +49,7 @@ def IsBirthDeathPair (p : ℝ × ℝ) : Prop := p.1 ≤ p.2
 lemma isBirthDeathPair_iff (p : ℝ × ℝ) : IsBirthDeathPair p ↔ p.1 ≤ p.2 := Iff.rfl
 
 example : ∃ p : ℝ × ℝ, IsBirthDeathPair p := ⟨(1, 3), by norm_num⟩
+
 example : ∃ p : ℝ × ℝ, ¬ IsBirthDeathPair p := ⟨(3, 1), by norm_num⟩
 
 /-- Persistence lifespan $p_2 - p_1$ of $p = (p_1, p_2) \in \mathbb{R} \times \mathbb{R}$. -/

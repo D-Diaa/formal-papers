@@ -208,6 +208,7 @@ private lemma digraphToBipartiteGraph_ham_iff {N : ℕ} (arc : Fin N → Fin N �
 
 private def clauseSlotVar (Φ : ThreeSATInstance) (j r : ℕ) : ℕ :=
   if r = 0 then clauseLit1Var Φ j else if r = 1 then clauseLit2Var Φ j else clauseLit3Var Φ j
+
 private def clauseSlotPol (Φ : ThreeSATInstance) (j r : ℕ) : Bool :=
   if r = 0 then clauseLit1Pol Φ j else if r = 1 then clauseLit2Pol Φ j else clauseLit3Pol Φ j
 
@@ -330,8 +331,10 @@ lemma threeSATToHamiltonianPath_def (Φ : ThreeSATInstance) : threeSATToHamilton
 @[simp, grind =] lemma threeSATToHamiltonianPath_numVertices (Φ : ThreeSATInstance) :
     (threeSATToHamiltonianPath Φ).1.1.1 =
       4 * ((Φ.numVars + 1) + Φ.numVars * (9 * Φ.clauses.length + 3) + Φ.clauses.length) := rfl
+
 @[simp, grind =] lemma threeSATToHamiltonianPath_start (Φ : ThreeSATInstance) :
     (threeSATToHamiltonianPath Φ).1.2 = 0 := rfl
+
 @[simp, grind =] lemma threeSATToHamiltonianPath_target (Φ : ThreeSATInstance) :
     (threeSATToHamiltonianPath Φ).2 = 4 * Φ.numVars + 3 := rfl
 
@@ -344,16 +347,20 @@ theorem threeSATToHamiltonianPath_cliqueFree_three (Φ : ThreeSATInstance) :
 
 private def spV (Φ : ThreeSATInstance) (i b : ℕ) : ℕ :=
   (Φ.numVars + 1) + i * (9 * Φ.clauses.length + 3) + b
+
 private def clV (Φ : ThreeSATInstance) (j : ℕ) : ℕ :=
   (Φ.numVars + 1) + Φ.numVars * (9 * Φ.clauses.length + 3) + j
+
 private lemma spV_lt_clBase {Φ : ThreeSATInstance} {i b : ℕ} (hi : i < Φ.numVars)
     (hb : b < 9 * Φ.clauses.length + 3) :
     spV Φ i b < (Φ.numVars + 1) + Φ.numVars * (9 * Φ.clauses.length + 3) := by
   have hmul := Nat.mul_le_mul_right (9 * Φ.clauses.length + 3) hi
   rw [Nat.add_one_mul] at hmul; dsimp [spV]; omega
+
 private lemma spV_lt {Φ : ThreeSATInstance} {i b : ℕ} (hi : i < Φ.numVars)
     (hb : b < 9 * Φ.clauses.length + 3) : spV Φ i b < threeSATNumDirVerts Φ := by
   have := spV_lt_clBase hi hb; dsimp [threeSATNumDirVerts]; omega
+
 private lemma clV_lt {Φ : ThreeSATInstance} {j : ℕ} (hj : j < Φ.clauses.length) :
     clV Φ j < threeSATNumDirVerts Φ := by dsimp [clV, threeSATNumDirVerts]; omega
 
@@ -361,10 +368,12 @@ private lemma sp_div (n m i b : ℕ) (hb : b < 9 * m + 3) :
     ((n + 1) + i * (9 * m + 3) + b - (n + 1)) / (9 * m + 3) = i := by
   rw [show (n + 1) + i * (9 * m + 3) + b - (n + 1) = i * (9 * m + 3) + b by omega,
     Nat.mul_comm, Nat.mul_add_div (by omega : 0 < 9 * m + 3), Nat.div_eq_of_lt hb, add_zero]
+
 private lemma sp_mod (n m i b : ℕ) (hb : b < 9 * m + 3) :
     ((n + 1) + i * (9 * m + 3) + b - (n + 1)) % (9 * m + 3) = b := by
   rw [show (n + 1) + i * (9 * m + 3) + b - (n + 1) = i * (9 * m + 3) + b by omega,
     Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
+
 private lemma sp_inj {n m i₁ b₁ i₂ b₂ : ℕ} (hb₁ : b₁ < 9 * m + 3) (hb₂ : b₂ < 9 * m + 3)
     (h : (n + 1) + i₁ * (9 * m + 3) + b₁ = (n + 1) + i₂ * (9 * m + 3) + b₂) :
     i₁ = i₂ ∧ b₁ = b₂ :=
@@ -1233,31 +1242,41 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] : ComputableInPolyTime
     (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : ComputableInPolyTime
     (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) : ComputableInPolyTime ea eb (fun _ ↦ b) :=
   computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x + g x) := (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x * g x) := (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x - g x) := (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pdiv {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x / g x) := (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma pmod {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea unaryUnit
       (fun x ↦ f x % g x) := (hf.prodMk hg).comp computableInPolyTime_mod_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x ≤ g x)) := (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x < g x)) := (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) : ComputableInPolyTime ea encodeBool
       (fun x ↦ decide (f x = g x)) := (hf.prodMk hg).comp computableInPolyTime_eq_unary

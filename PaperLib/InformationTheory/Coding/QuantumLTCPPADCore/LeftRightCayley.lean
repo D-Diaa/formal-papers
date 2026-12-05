@@ -261,8 +261,11 @@ def invA (a : C.A) : C.A := ⟨a.1⁻¹, C.hA.inv_mem a.2⟩
 def invB (b : C.B) : C.B := ⟨b.1⁻¹, C.hB.inv_mem b.2⟩
 
 @[simp] theorem invA_coe (a : C.A) : (C.invA a : G) = a.1⁻¹ := by rfl
+
 @[simp] theorem invB_coe (b : C.B) : (C.invB b : G) = b.1⁻¹ := by rfl
+
 @[simp] theorem invA_invA (a : C.A) : C.invA (C.invA a) = a := by ext; simp
+
 @[simp] theorem invB_invB (b : C.B) : C.invB (C.invB b) = b := by ext; simp
 
 /-- Involution equivalence induced by group inversion on `C.A`. -/
@@ -280,8 +283,11 @@ theorem invBEquiv_def :
     C.invBEquiv = ⟨C.invB, C.invB, C.invB_invB, C.invB_invB⟩ := by rfl
 
 @[simp] theorem invAEquiv_apply (a : C.A) : C.invAEquiv a = C.invA a := by rfl
+
 @[simp] theorem invBEquiv_apply (b : C.B) : C.invBEquiv b = C.invB b := by rfl
+
 @[simp] theorem invAEquiv_symm_apply (a : C.A) : C.invAEquiv.symm a = C.invA a := by rfl
+
 @[simp] theorem invBEquiv_symm_apply (b : C.B) : C.invBEquiv.symm b = C.invB b := by rfl
 
 /-- The `(0, 0)`-corner vertex `(g, false, false)` in `G × Bool × Bool`. -/
@@ -298,10 +304,13 @@ def corner11 {G : Type*} [Mul G] (g a b : G) : G × Bool × Bool := (a * g * b, 
 
 @[simp, grind =] theorem corner00_apply {G : Type*} (g : G) :
     corner00 g = (g, false, false) := by rfl
+
 @[simp, grind =] theorem corner10_apply {G : Type*} [Mul G] (g a : G) :
     corner10 g a = (a * g, true, false) := by rfl
+
 @[simp, grind =] theorem corner01_apply {G : Type*} [Mul G] (g b : G) :
     corner01 g b = (g * b, false, true) := by rfl
+
 @[simp, grind =] theorem corner11_apply {G : Type*} [Mul G] (g a b : G) :
     corner11 g a b = (a * g * b, true, true) := by rfl
 
@@ -335,10 +344,13 @@ def cornerAt (i j : Bool) (s : C.Square) : G × Bool × Bool :=
 
 @[simp] theorem cornerAt_false_false (s : C.Square) :
     C.cornerAt false false s = corner00 s.1 := by rfl
+
 @[simp] theorem cornerAt_true_false (s : C.Square) :
     C.cornerAt true false s = corner10 s.1 s.2.1.1 := by rfl
+
 @[simp] theorem cornerAt_false_true (s : C.Square) :
     C.cornerAt false true s = corner01 s.1 s.2.2.1 := by rfl
+
 @[simp] theorem cornerAt_true_true (s : C.Square) :
     C.cornerAt true true s = corner11 s.1 s.2.1.1 s.2.2.1 := by rfl
 
@@ -350,10 +362,13 @@ def squareCorners (s : C.Square) : Fin 4 → G × Bool × Bool
   | ⟨3, _⟩ => corner11 s.1 s.2.1.1 s.2.2.1
 
 @[simp] theorem squareCorners_zero (s : C.Square) : C.squareCorners s 0 = corner00 s.1 := by rfl
+
 @[simp] theorem squareCorners_one (s : C.Square) :
     C.squareCorners s 1 = corner10 s.1 s.2.1.1 := by rfl
+
 @[simp] theorem squareCorners_two (s : C.Square) :
     C.squareCorners s 2 = corner01 s.1 s.2.2.1 := by rfl
+
 @[simp] theorem squareCorners_three (s : C.Square) :
     C.squareCorners s 3 = corner11 s.1 s.2.1.1 s.2.2.1 := by rfl
 
@@ -457,22 +472,28 @@ def localLinkEquiv (v : G × Bool × Bool) :
 
 @[simp] theorem localLinkEquiv_apply_false_false (g : G) (a : C.A) (b : C.B) :
     (C.localLinkEquiv (g, false, false) (a, b)).1 = (g, a, b) := by rfl
+
 @[simp] theorem localLinkEquiv_apply_true_false (g : G) (a : C.A) (b : C.B) :
     (C.localLinkEquiv (g, true, false) (a, b)).1 = (a.1 * g, C.invA a, b) := by rfl
+
 @[simp] theorem localLinkEquiv_apply_false_true (g : G) (a : C.A) (b : C.B) :
     (C.localLinkEquiv (g, false, true) (a, b)).1 = (g * b.1, a, C.invB b) := by rfl
+
 @[simp] theorem localLinkEquiv_apply_true_true (g : G) (a : C.A) (b : C.B) :
     (C.localLinkEquiv (g, true, true) (a, b)).1 = (a.1 * g * b.1, C.invA a, C.invB b) := by rfl
 
 @[simp] theorem localLinkEquiv_symm_apply_false_false (g : G)
     (s : { s : C.Square // C.cornerAt false false s = (g, false, false) }) :
     (C.localLinkEquiv (g, false, false)).symm s = (s.1.2.1, s.1.2.2) := by rfl
+
 @[simp] theorem localLinkEquiv_symm_apply_true_false (g : G)
     (s : { s : C.Square // C.cornerAt true false s = (g, true, false) }) :
     (C.localLinkEquiv (g, true, false)).symm s = (C.invA s.1.2.1, s.1.2.2) := by rfl
+
 @[simp] theorem localLinkEquiv_symm_apply_false_true (g : G)
     (s : { s : C.Square // C.cornerAt false true s = (g, false, true) }) :
     (C.localLinkEquiv (g, false, true)).symm s = (s.1.2.1, C.invB s.1.2.2) := by rfl
+
 @[simp] theorem localLinkEquiv_symm_apply_true_true (g : G)
     (s : { s : C.Square // C.cornerAt true true s = (g, true, true) }) :
     (C.localLinkEquiv (g, true, true)).symm s = (C.invA s.1.2.1, C.invB s.1.2.2) := by rfl
@@ -526,10 +547,13 @@ def boundary₂ : (C.Square → ZMod 2) →ₗ[ZMod 2] (C.Edge → ZMod 2) where
 
 @[simp] theorem boundary₂_inl_false (y : C.Square → ZMod 2) (g : G) (a : C.A) :
     C.boundary₂ y (Sum.inl (g, a, false)) = ∑ b : C.B, y (g, a, b) := by rfl
+
 @[simp] theorem boundary₂_inl_true (y : C.Square → ZMod 2) (g : G) (a : C.A) :
     C.boundary₂ y (Sum.inl (g, a, true)) = ∑ b : C.B, y (g * b.1⁻¹, a, b) := by rfl
+
 @[simp] theorem boundary₂_inr_false (y : C.Square → ZMod 2) (g : G) (b : C.B) :
     C.boundary₂ y (Sum.inr (g, b, false)) = ∑ a : C.A, y (g, a, b) := by rfl
+
 @[simp] theorem boundary₂_inr_true (y : C.Square → ZMod 2) (g : G) (b : C.B) :
     C.boundary₂ y (Sum.inr (g, b, true)) = ∑ a : C.A, y (a.1⁻¹ * g, a, b) := by rfl
 
@@ -556,14 +580,17 @@ def boundary₁ : (C.Edge → ZMod 2) →ₗ[ZMod 2] (G × Bool × Bool → ZMod
 @[simp] theorem boundary₁_false_false (z : C.Edge → ZMod 2) (g : G) :
     C.boundary₁ z (g, false, false) =
       (∑ a : C.A, z (Sum.inl (g, a, false))) + (∑ b : C.B, z (Sum.inr (g, b, false))) := by rfl
+
 @[simp] theorem boundary₁_true_false (z : C.Edge → ZMod 2) (g : G) :
     C.boundary₁ z (g, true, false) =
       (∑ a : C.A, z (Sum.inl (a.1⁻¹ * g, a, false))) +
         (∑ b : C.B, z (Sum.inr (g, b, true))) := by rfl
+
 @[simp] theorem boundary₁_false_true (z : C.Edge → ZMod 2) (g : G) :
     C.boundary₁ z (g, false, true) =
       (∑ a : C.A, z (Sum.inl (g, a, true))) +
         (∑ b : C.B, z (Sum.inr (g * b.1⁻¹, b, false))) := by rfl
+
 @[simp] theorem boundary₁_true_true (z : C.Edge → ZMod 2) (g : G) :
     C.boundary₁ z (g, true, true) =
       (∑ a : C.A, z (Sum.inl (a.1⁻¹ * g, a, true))) +
@@ -601,6 +628,7 @@ def coboundary₀ : (G × Bool × Bool → ZMod 2) →ₗ[ZMod 2] (C.Edge → ZM
 
 @[simp] theorem coboundary₀_inl (x : G × Bool × Bool → ZMod 2) (g : G) (a : C.A) (j : Bool) :
     C.coboundary₀ x (Sum.inl (g, a, j)) = x (g, false, j) + x (a.1 * g, true, j) := by rfl
+
 @[simp] theorem coboundary₀_inr (x : G × Bool × Bool → ZMod 2) (g : G) (b : C.B) (i : Bool) :
     C.coboundary₀ x (Sum.inr (g, b, i)) = x (g, i, false) + x (g * b.1, i, true) := by rfl
 

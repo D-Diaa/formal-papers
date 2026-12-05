@@ -383,12 +383,16 @@ private def extDerivJetEquiv (A E : Type*) [CommRing A] [AddCommGroup E] [Module
 
 private instance (A E : Type*) [CommRing A] [AddCommGroup E] [Module A E] :
     AddCommGroup (ExtDerivJet A E) := (extDerivJetEquiv A E).addCommGroup
+
 private instance (A E : Type*) [CommRing A] [AddCommGroup E] [Module A E] :
     One (ExtDerivJet A E) := ⟨⟨1, 0⟩⟩
+
 private instance (A E : Type*) [CommRing A] [AddCommGroup E] [Module A E] :
     Mul (ExtDerivJet A E) := ⟨fun x y ↦ ⟨x.fst * y.fst, x.fst * y.snd + x.snd * y.fst⟩⟩
+
 private lemma extDerivJet_add_snd {A E : Type*} [CommRing A] [AddCommGroup E] [Module A E]
     (x y : ExtDerivJet A E) : (x + y).snd = x.snd + y.snd := rfl
+
 private lemma extDerivJet_mul_snd {A E : Type*} [CommRing A] [AddCommGroup E] [Module A E]
     (x y : ExtDerivJet A E) : (x * y).snd = x.fst * y.snd + x.snd * y.fst := rfl
 
@@ -449,6 +453,7 @@ private def jetAlgebraA (D : AtiyahDerivation R A E) : Algebra A (ExtDerivJet A 
 private lemma jetAlgebraA_apply (D : AtiyahDerivation R A E) (a : A) :
     let _ := jetAlgebraA D
     algebraMap A (ExtDerivJet A E) a = ⟨algebraMap A _ a, algebraMap A _ (D.symbol a)⟩ := rfl
+
 private lemma jetAlgebraA_smul_snd (D : AtiyahDerivation R A E) (a : A) (x : ExtDerivJet A E) :
     let _ := jetAlgebraA D
     (a • x).snd = algebraMap A _ a * x.snd + algebraMap A _ (D.symbol a) * x.fst := by

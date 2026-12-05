@@ -506,11 +506,15 @@ theorem IsForwardConvexWeightSeq.tendsto_ereal {s : ℕ → Finset ℕ} {w : ℕ
 /-! ### Private rational-compression engine for Delbaen–Schachermayer Lemma A1.1 -/
 
 private noncomputable def dsCompress (u : ℝ) : ℝ := max u 0 / (1 + max u 0)
+
 private lemma dsCompress_of_nonneg {u : ℝ} (hu : 0 ≤ u) : dsCompress u = u / (1 + u) := by
   simp [dsCompress, max_eq_left hu]
+
 private lemma dsCompress_nonneg (u : ℝ) : 0 ≤ dsCompress u := by unfold dsCompress; positivity
+
 private lemma dsCompress_lt_one (u : ℝ) : dsCompress u < 1 := by
   unfold dsCompress; rw [div_lt_one (by positivity)]; linarith
+
 private lemma continuous_dsCompress : Continuous dsCompress := by
   unfold dsCompress
   exact (continuous_id.max continuous_const).div

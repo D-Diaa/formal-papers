@@ -345,7 +345,7 @@ lemma iSup_altPointStab_eq_top {α : Type*} [Fintype α] [DecidableEq α]
 
 end AltPointStab
 
-/-! ### 3. Burger--Mozes Local-to-Global Theorem -/
+/-! ### 3. Sphere Local-Permutation Homomorphism and Base Case (`r = 1`) -/
 
 section LocalToGlobal
 
@@ -598,8 +598,8 @@ lemma spherePhi_apply (H : Subgroup (AltTreeGroup X)) {r : ℕ} (hr : 1 ≤ r)
     (g : ↥(H ⊓ ballStab X r)) (u : sphere X r) :
     (spherePhi H hr g u).1.1 = locPerm g.1 u.1 := rfl
 
-/-- Helper: if `k ∈ H ⊓ ballStab X 0` fixes `u ∈ sphere X r`, then `locPerm k u` conjugates
-`altPointStab (parentColor u)` into itself. -/
+/-- For `k ∈ ballStab X 0` and `u ≠ 1`, the local permutation `locPerm k u` maps `parentColor u`
+to `parentColor (k u)`. -/
 lemma parentColor_apply_of_mem_ballStab_zero {k : AltTreeGroup X} (hk : k ∈ ballStab X 0)
     {u : FreeGroup X} (hu : u ≠ 1) :
     locPerm k u (parentColor u hu) =
@@ -704,7 +704,8 @@ lemma parentColor_mul_firstStep {r : ℕ} (hr : 1 ≤ r) {w : FreeGroup X}
   rw [hloc] at hc'
   exact hc'.symm
 
-/-- Base case (`r = 1`) of the Burger--Mozes local-to-global induction. -/
+/-- Surjectivity of `spherePhi H` at radius `r = 1`, the base case of the Burger--Mozes
+local-to-global induction. -/
 lemma spherePhi_one_surj (hX : 3 ≤ Fintype.card X) {H : Subgroup (AltTreeGroup X)}
     (hconj : ∀ v : FreeGroup X, ∀ g ∈ H, conjLeftTrans v g ∈ H)
     (hloc : ∀ σ : alternatingGroup (X × Bool), ∃ g ∈ H ⊓ ballStab X 0, locPerm g 1 = σ.1)

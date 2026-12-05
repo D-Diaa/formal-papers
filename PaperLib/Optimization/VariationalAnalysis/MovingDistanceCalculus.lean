@@ -82,16 +82,19 @@ section LocalHelpers
 private lemma ereal_limsup_le_of_eventually_le_mdc {α : Type*} {l : Filter α}
     {u : α → EReal} {b : EReal} (h : ∀ᶠ x in l, u x ≤ b) : Filter.limsup u l ≤ b :=
   sInf_le (by simpa using h)
+
 private lemma isLocallyLipschitzWithAt_infDist_mdc {E : Type*} [NormedAddCommGroup E] (S : Set E)
     (x : E) : IsLocallyLipschitzWithAt 1 (fun z : E ↦ Metric.infDist z S) x :=
   ⟨zero_le_one, Set.univ, univ_mem, fun y _ z _ ↦ by
     simpa [one_mul, dist_eq_norm, Real.dist_eq] using
       (Metric.lipschitz_infDist_pt S).dist_le_mul y z⟩
+
 private lemma hasStrictFDerivAt_half_norm_sq_mdc {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (z : H) :
     HasStrictFDerivAt (fun w : H ↦ (1 / 2 : ℝ) * ‖w‖ ^ 2) (innerSL ℝ z) z := by
   convert (hasStrictFDerivAt_norm_sq z).const_mul (1 / 2 : ℝ) using 1
   ext v; simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]; ring
+
 private lemma continuous_smul_weakSpace {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] :
     Continuous (fun p : ℝ × WeakSpace ℝ H ↦ p.1 • p.2) :=
   continuous_smul
@@ -104,13 +107,16 @@ associated with a subset $S \subseteq H$. -/
 @[expose] def halfNormSqSubHalfInfDistSq {H : Type*} [NormedAddCommGroup H] (S : Set H)
     (z : H) : ℝ :=
   (1 / 2 : ℝ) * ‖z‖ ^ 2 - halfInfDistSq S z
+
 /-- Definitional unfolding of `VariationalAnalysis.halfNormSqSubHalfInfDistSq`. -/
 lemma halfNormSqSubHalfInfDistSq_def {H : Type*} [NormedAddCommGroup H] (S : Set H) :
     halfNormSqSubHalfInfDistSq S = fun z : H ↦ (1 / 2 : ℝ) * ‖z‖ ^ 2 - halfInfDistSq S z := rfl
+
 /-- Pointwise evaluation of `VariationalAnalysis.halfNormSqSubHalfInfDistSq`. -/
 @[simp, grind =]
 lemma halfNormSqSubHalfInfDistSq_apply {H : Type*} [NormedAddCommGroup H] (S : Set H) (z : H) :
     halfNormSqSubHalfInfDistSq S z = (1 / 2 : ℝ) * ‖z‖ ^ 2 - halfInfDistSq S z := rfl
+
 /-- Continuity of `halfNormSqSubHalfInfDistSq S` at every point `z : H`. -/
 private lemma continuous_halfNormSqSubHalfInfDistSq {H : Type*} [NormedAddCommGroup H] (S : Set H) :
     Continuous (halfNormSqSubHalfInfDistSq S) := by
@@ -166,6 +172,7 @@ theorem convexOn_halfNormSqSubHalfInfDistSq {S : Set H} (hS : S.Nonempty) :
   rw [halfInfDistSq_def]
   simp only [halfNormSqSubHalfInfDistSq_apply] at *
   linarith
+
 /-- Chain rule for the Clarke generalized directional derivative of `halfInfDistSq S`:
 for every `z, v : H`, `clarkeDirDeriv (halfInfDistSq S) z v =
 (Metric.infDist z S : EReal) * clarkeDirDeriv (fun w ↦ Metric.infDist w S) z v`. -/
@@ -309,6 +316,7 @@ theorem clarkeDirDeriv_halfInfDistSq (S : Set H) (z v : H) :
       have h1 := EReal.coe_le_coe_iff.1 ((hd_lip.coe_toReal_clarkeDirDeriv v).trans_le hd_le)
       have h2 := (le_div_iff₀' hdz_pos).1 h1
       linarith
+
 /-- Convex-subgradient characterization of `clarkeGradSubdiff (fun w ↦ Metric.infDist w S) z`
 outside `S`: when `S` is nonempty and `0 < Metric.infDist z S`, `g ∈ ∂_C d_S(z)` iff
 `z - r • g` is a global convex subgradient of `halfNormSqSubHalfInfDistSq S` at `z`, where
@@ -371,6 +379,7 @@ theorem mem_clarkeGradSubdiff_infDist_iff_convexSubdiff {S : Set H}
       exact ⟨r • g, ⟨g, hg, rfl⟩, -z, rfl, by abel⟩
   rw [← hmem_iff, hconv_eq]
   rfl
+
 /-- Semiconcave quadratic upper bound for `halfInfDistSq S` outside `S`: if `S` is nonempty,
 `0 < Metric.infDist z S`, and `g ∈ clarkeGradSubdiff (fun w ↦ Metric.infDist w S) z`, then for all
 `w : H`, `halfInfDistSq S w - halfInfDistSq S z ≤ Metric.infDist z S * ⟪g, w - z⟫_ℝ +
@@ -437,6 +446,7 @@ theorem isAbsolutelyContinuousOn_infDist_moving {a b L : ℝ} (hab : a ≤ b) (h
         have h1 : (1 + L) * (ε / (2 * (1 + L + 1))) ≤ ε / 2 := by
           rw [mul_div_assoc', div_le_div_iff₀ (by positivity) two_pos]; nlinarith
         linarith
+
 /-- Pointwise derivative upper bounds for $\varphi(t) = d(z(t), C(t, z(t)))$:
 (1) if $t \in [a, b)$ (or $s \to t$ within $[a, b]$), $|\varphi'| \le |\zeta'| + (1 + L)\|z'\|$;
 (2) if $t \in [a, b)$, $C(t, z(t))$ is nonempty and closed, and $z(t) \notin C(t, z(t))$, then for
@@ -603,6 +613,7 @@ private lemma near_unit_normal_subsmooth {S : Set H} (hS_ne : S.Nonempty)
     calc ‖x_star - n‖ ≤ ‖u - n‖ + ‖(η / (1 + η)) • u‖ := by rw [hsplit]; exact norm_sub_le _ _
       _ ≤ η + η := add_le_add hu_diff hnorm2
       _ = 2 * η := by ring
+
 private lemma subdiff_infDist_inner_le_of_subsmooth {S : Set H} (hS_ne : S.Nonempty)
     (hS_closed : IsClosed S) {ε δ : ℝ} (hε_pos : 0 < ε) (hε_le : ε ≤ 1 / 16) (hδ_pos : 0 < δ)
     (hsub : ∀ x₁ ∈ S, ∀ x₂ ∈ S, ‖x₁ - x₂‖ < δ →
@@ -916,6 +927,7 @@ private lemma subdiff_infDist_inner_le_of_subsmooth {S : Set H} (hS_ne : S.Nonem
       (by linarith : (Real.sqrt (3 * ε) + ε / 8) + ε ≤ Real.sqrt (3 * ε) + 2 * ε)
       (norm_nonneg (y' - z))
     linarith
+
 /-- **Joint norm-to-weak closed-graph theorem on equi-uniformly subsmooth families**:
 if `S : ι → Set H` is an equi-uniformly subsmooth family of nonempty closed subsets of a real
 Hilbert space `H`, and along a proper filter `l` on `Ω` we have `x ω → x₀` in norm,
@@ -1114,6 +1126,7 @@ theorem mem_clarkeGradSubdiff_infDist_of_equiUniformlySubsmooth {ι Ω : Type*} 
       simp only [halfNormSqSubHalfInfDistSq_apply, halfInfDistSq_def]
       exact tendsto_const_nhds.sub (((hd w).pow 2).const_mul (1 / 2 : ℝ))
     exact le_of_tendsto_of_tendsto hlhs hrhs hev_sub
+
 private lemma isClosed_weakGraph_clarkeGradSubdiff_infDist {X ι : Type*}
     [TopologicalSpace X] [TopologicalSpace ι] {S : ι → Set H}
     (hS_ne : ∀ i, (S i).Nonempty) (hS : IsEquiUniformlySubsmooth S)
@@ -1148,6 +1161,7 @@ private lemma isClosed_weakGraph_clarkeGradSubdiff_infDist {X ι : Type*}
     (hx.continuousAt.tendsto.comp ht) hg
     (fun w ↦ (((hd w).comp hu).continuousAt.tendsto.comp ht)) hmem,
     (toWeakSpace ℝ H).apply_symm_apply _⟩
+
 /-- **Joint norm-to-weak upper hemicontinuity of moving distance subdifferentials**:
 if `S : ι → Set H` is an equi-uniformly subsmooth family of nonempty closed subsets of a real
 Hilbert space `H` and `i ↦ Metric.infDist w (S i)` is continuous on `ι` for every `w : H`, then

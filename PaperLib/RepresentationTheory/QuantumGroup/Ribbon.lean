@@ -44,6 +44,7 @@ private lemma lm_eq {A B C : Type*} [AddCommMonoid A] [AddCommMonoid B] [Module 
     [AddCommMonoid C] [Module k C] (f g : A ⊗[k] B →ₗ[k] C)
     (h : ∀ a b, f (a ⊗ₜ[k] b) = g (a ⊗ₜ[k] b)) (z : A ⊗[k] B) : f z = g z :=
   DFunLike.congr_fun (_root_.TensorProduct.ext (LinearMap.ext₂ h)) z
+
 private lemma lm_eq₂ {A₁ B₁ A₂ B₂ C : Type*} [AddCommMonoid A₁] [AddCommMonoid B₁]
     [Module k A₁] [Module k B₁] [AddCommMonoid A₂] [AddCommMonoid B₂] [Module k A₂]
     [Module k B₂] [AddCommMonoid C] [Module k C] (f g : A₁ ⊗[k] B₁ →ₗ[k] A₂ ⊗[k] B₂ →ₗ[k] C)
@@ -58,14 +59,17 @@ variable (k) in
 /-- Drinfeld element $u_{\mathcal{R}} = \mu((S \otimes \mathrm{id})(\tau_{H, H}(\mathcal{R})))$. -/
 @[expose] noncomputable def drinfeldElem (R : (H ⊗[k] H)ˣ) : H :=
   LinearMap.mul' k H ((antipode k).rTensor H (Algebra.TensorProduct.comm k H H (R : H ⊗[k] H)))
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.drinfeldElem`. -/
 theorem drinfeldElem_def (R : (H ⊗[k] H)ˣ) : drinfeldElem k R = LinearMap.mul' k H
     ((antipode k).rTensor H (Algebra.TensorProduct.comm k H H (R : H ⊗[k] H))) := rfl
+
 variable (k) in
 /-- Candidate inverse $w_{\mathcal{R}} = \mu((S \otimes S^2)(\tau_{H, H}(\mathcal{R}^{-1})))$. -/
 @[expose] noncomputable def drinfeldInvElem (R : (H ⊗[k] H)ˣ) : H :=
   LinearMap.mul' k H (_root_.TensorProduct.map (antipode k) (antipode k ∘ₗ antipode k)
     (Algebra.TensorProduct.comm k H H (↑R⁻¹ : H ⊗[k] H)))
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.drinfeldInvElem`. -/
 theorem drinfeldInvElem_def (R : (H ⊗[k] H)ˣ) : drinfeldInvElem k R =
     LinearMap.mul' k H (_root_.TensorProduct.map (antipode k) (antipode k ∘ₗ antipode k)
@@ -76,10 +80,12 @@ private lemma map_antipode_sq_rMatrix : _root_.TensorProduct.map (antipode k ∘
     (antipode k ∘ₗ antipode k) (R : H ⊗[k] H) = (R : H ⊗[k] H) := by
   rw [_root_.TensorProduct.map_comp, LinearMap.comp_apply, map_antipode_antipode_rMatrix,
     map_antipode_antipode_rMatrix]
+
 private lemma map_antipode_sq_rMatrix_inv : _root_.TensorProduct.map (antipode k ∘ₗ antipode k)
     (antipode k ∘ₗ antipode k) (↑R⁻¹ : H ⊗[k] H) = (↑R⁻¹ : H ⊗[k] H) := by
   rw [_root_.TensorProduct.map_comp, LinearMap.comp_apply, map_antipode_antipode_rMatrix_inv,
     map_antipode_antipode_rMatrix_inv]
+
 /-- Formula $w_{\mathcal{R}} = \mu((\mathrm{id}_H \otimes S^2)(\tau_{H, H}(\mathcal{R})))$. -/
 theorem drinfeldInvElem_eq_mul_id_antipode_sq : drinfeldInvElem k R =
     LinearMap.mul' k H (_root_.TensorProduct.map LinearMap.id (antipode k ∘ₗ antipode k)
@@ -90,6 +96,7 @@ theorem drinfeldInvElem_eq_mul_id_antipode_sq : drinfeldInvElem k R =
     (LinearMap.mul' k H ∘ₗ _root_.TensorProduct.map .id (antipode k ∘ₗ antipode k) ∘ₗ
       (Algebra.TensorProduct.comm k H H).toLinearMap ∘ₗ _root_.TensorProduct.map .id (antipode k))
     (fun _ _ ↦ by simp) (↑R⁻¹ : H ⊗[k] H)
+
 /-- Formula $w_{\mathcal{R}} = \mu((\mathrm{id}_H \otimes S)(\tau_{H, H}(\mathcal{R}^{-1})))$. -/
 theorem drinfeldInvElem_eq_mul_id_antipode_inv : drinfeldInvElem k R = LinearMap.mul' k H
     ((antipode k).lTensor H (Algebra.TensorProduct.comm k H H (↑R⁻¹ : H ⊗[k] H))) := by
@@ -99,6 +106,7 @@ theorem drinfeldInvElem_eq_mul_id_antipode_inv : drinfeldInvElem k R = LinearMap
     (LinearMap.mul' k H ∘ₗ (antipode k).lTensor H ∘ₗ (Algebra.TensorProduct.comm k H H).toLinearMap
       ∘ₗ _root_.TensorProduct.map (antipode k) (antipode k))
     (fun _ _ ↦ by simp) (↑R⁻¹ : H ⊗[k] H)
+
 /-- Intertwining relation $S^2(x) \cdot u_{\mathcal{R}} = u_{\mathcal{R}} \cdot x$ for $x \in H$. -/
 theorem antipode_antipode_mul_drinfeldElem (x : H) :
     antipode k (antipode k x) * drinfeldElem k R = drinfeldElem k R * x := by
@@ -165,6 +173,7 @@ theorem antipode_antipode_mul_drinfeldElem (x : H) :
     simp_rw [LinearMap.lTensor_tmul, hψ, ← Finset.mul_sum, h2]
   rw [← hlhs, ← hrhs]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [Bialgebra.IsQuasitriangular.comulOp_mul (k := k)]
+
 /-- The squared antipode fixes $w_{\mathcal{R}}$: $S^2(w_{\mathcal{R}}) = w_{\mathcal{R}}$. -/
 @[simp, grind =] theorem antipode_antipode_drinfeldInvElem :
     antipode k (antipode k (drinfeldInvElem k R)) = drinfeldInvElem k R := by
@@ -176,6 +185,7 @@ theorem antipode_antipode_mul_drinfeldElem (x : H) :
       (Algebra.TensorProduct.comm k H H).toLinearMap ∘ₗ
       _root_.TensorProduct.map (antipode k ∘ₗ antipode k) (antipode k ∘ₗ antipode k))
     (fun _ _ ↦ by simp [antipode_mul_antidistrib]) (↑R⁻¹ : H ⊗[k] H)
+
 /-- Left inverse identity $w_{\mathcal{R}} \cdot u_{\mathcal{R}} = 1$. -/
 @[simp, grind =] theorem drinfeldInvElem_mul_drinfeldElem :
     drinfeldInvElem k R * drinfeldElem k R = 1 := by
@@ -195,23 +205,29 @@ theorem antipode_antipode_mul_drinfeldElem (x : H) :
           (fun _ _ ↦ by simp [cMap, Algebra.TensorProduct.tmul_mul_tmul, antipode_mul_antidistrib,
             mul_assoc]) (R : H ⊗[k] H)) (↑R⁻¹ : H ⊗[k] H)
   rw [h1, Units.mul_inv]; simp [cMap, Algebra.TensorProduct.one_def]
+
 /-- Right inverse identity $u_{\mathcal{R}} \cdot w_{\mathcal{R}} = 1$. -/
 @[simp, grind =] theorem drinfeldElem_mul_drinfeldInvElem :
     drinfeldElem k R * drinfeldInvElem k R = 1 := by
   rw [← antipode_antipode_mul_drinfeldElem R, antipode_antipode_drinfeldInvElem,
     drinfeldInvElem_mul_drinfeldElem]
+
 variable (k) in
 /-- The Drinfeld element packaged as a unit in $H^\times$ with inverse `drinfeldInvElem k R`. -/
 @[expose] noncomputable def drinfeldUnit : Hˣ := ⟨drinfeldElem k R, drinfeldInvElem k R,
     drinfeldElem_mul_drinfeldInvElem R, drinfeldInvElem_mul_drinfeldElem R⟩
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.drinfeldUnit`. -/
 theorem drinfeldUnit_def : drinfeldUnit k R = ⟨drinfeldElem k R, drinfeldInvElem k R,
     drinfeldElem_mul_drinfeldInvElem R, drinfeldInvElem_mul_drinfeldElem R⟩ := rfl
+
 /-- Underlying Hopf algebra element of `drinfeldUnit k R`. -/
 @[simp, grind =] theorem val_drinfeldUnit : (drinfeldUnit k R : H) = drinfeldElem k R := rfl
+
 /-- Underlying Hopf algebra element of `(drinfeldUnit k R)⁻¹`. -/
 @[simp, grind =]
 theorem val_inv_drinfeldUnit : (↑(drinfeldUnit k R)⁻¹ : H) = drinfeldInvElem k R := rfl
+
 /-- Counit normalization $\varepsilon(u_{\mathcal{R}}) = 1_k$. -/
 @[simp, grind =]
 theorem counit_drinfeldElem : Coalgebra.counit (R := k) (drinfeldElem k R) = 1 := by
@@ -223,11 +239,13 @@ theorem counit_drinfeldElem : Coalgebra.counit (R := k) (drinfeldElem k R) = 1 :
         (Coalgebra.counit (R := k)).rTensor H)
       (fun _ _ ↦ by simp [Bialgebra.counit_mul, mul_comm]) (R : H ⊗[k] H)
   rw [hc, Bialgebra.IsQuasitriangular.lid_counit_rTensor (k := k) R, Bialgebra.counit_one]
+
 /-- The squared antipode fixes $u_{\mathcal{R}}$: $S^2(u_{\mathcal{R}}) = u_{\mathcal{R}}$. -/
 @[simp, grind =] theorem antipode_antipode_drinfeldElem :
     antipode k (antipode k (drinfeldElem k R)) = drinfeldElem k R := by
   rw [← mul_one (antipode k _), ← drinfeldElem_mul_drinfeldInvElem R, ← mul_assoc,
     antipode_antipode_mul_drinfeldElem, mul_assoc, drinfeldElem_mul_drinfeldInvElem, mul_one]
+
 /-- Inner square of the antipode $S^2(x) = u_{\mathcal{R}} x u_{\mathcal{R}}^{-1}$ for $x \in H$. -/
 theorem antipode_antipode_eq_drinfeldUnit_conj (x : H) :
     antipode k (antipode k x) = (drinfeldUnit k R : H) * x * ↑(drinfeldUnit k R)⁻¹ := by
@@ -250,6 +268,7 @@ private lemma drinfeldElem_tmul_comm_rMatrix :
     (fun _ _ ↦ by simp [Algebra.TensorProduct.tmul_mul_tmul, antipode_antipode_mul_drinfeldElem])
     (R : H ⊗[k] H)
   rwa [LinearMap.comp_apply, map_antipode_sq_rMatrix] at h
+
 private lemma drinfeldElem_tmul_comm_monodromyUnit :
     (Bialgebra.monodromyUnit k R : H ⊗[k] H) * (drinfeldElem k R ⊗ₜ[k] drinfeldElem k R) =
       (drinfeldElem k R ⊗ₜ[k] drinfeldElem k R) * (Bialgebra.monodromyUnit k R : H ⊗[k] H) := by
@@ -257,6 +276,7 @@ private lemma drinfeldElem_tmul_comm_monodromyUnit :
   rw [map_mul, map_mul, Algebra.TensorProduct.comm_tmul] at hflip
   rw [Bialgebra.val_monodromyUnit, mul_assoc, drinfeldElem_tmul_comm_rMatrix, ← mul_assoc, hflip,
     mul_assoc]
+
 private lemma rMatrix_mul_comul_antipode (b : H) :
     (R : H ⊗[k] H) * Coalgebra.comul (R := k) (antipode k b) =
       _root_.TensorProduct.map (antipode k) (antipode k) (Coalgebra.comul b) * (R : H ⊗[k] H) := by
@@ -270,12 +290,15 @@ private lemma rMatrix_mul_comul_antipode (b : H) :
   simpa only [LinearMap.compl₁₂_apply, LinearMap.flip_apply, LinearMap.mul_apply', ss,
     map_antipode_antipode_rMatrix, Coalgebra.comulOp_apply,
     ← TauCeti.HopfAlgebra.antipode_comul_antidistrib_apply] using h
+
 private noncomputable def xMap : H ⊗[k] H →ₗ[k] H ⊗[k] H :=
   LinearMap.mul' k (H ⊗[k] H) ∘ₗ _root_.TensorProduct.map
     (Algebra.TensorProduct.includeLeft.toLinearMap ∘ₗ antipode k) (Coalgebra.comul (R := k)) ∘ₗ
     (Algebra.TensorProduct.comm k H H).toLinearMap
+
 private lemma xMap_tmul (a b : H) :
     xMap (k := k) (a ⊗ₜ[k] b) = (antipode k b ⊗ₜ[k] (1 : H)) * Coalgebra.comul (R := k) a := rfl
+
 private lemma one_tmul_drinfeldElem_mul_xMap :
     ((1 : H) ⊗ₜ[k] drinfeldElem k R) * xMap (k := k) (R : H ⊗[k] H) =
       Algebra.TensorProduct.comm k H H (↑R⁻¹ : H ⊗[k] H) *
@@ -317,6 +340,7 @@ private lemma one_tmul_drinfeldElem_mul_xMap :
       AlgEquiv.toLinearMap_apply, Algebra.TensorProduct.comm_tmul, _root_.TensorProduct.map_tmul,
       LinearMap.id_apply, Algebra.TensorProduct.tmul_mul_tmul, one_mul, S1,
       antipode_antipode_mul_drinfeldElem R a]) (R : H ⊗[k] H)
+
 private lemma comm_xMap_mul_rMatrix :
     Algebra.TensorProduct.comm k H H (xMap (k := k) (R : H ⊗[k] H)) * (R : H ⊗[k] H) =
       (1 : H) ⊗ₜ[k] drinfeldElem k R := by
@@ -339,6 +363,7 @@ private lemma comm_xMap_mul_rMatrix :
         rw [hflip]; simp only [mul_assoc]
     _ = _ := by rw [← drinfeldElem_tmul_comm_rMatrix, ← mul_assoc (↑R⁻¹ : H ⊗[k] H), Units.inv_mul,
         one_mul, ← hprod, ← mul_assoc, Units.inv_mul, one_mul]
+
 /-- Coproduct $\Delta(u_{\mathcal{R}}) = \mathcal{Q}^{-1} \cdot
 (u_{\mathcal{R}} \otimes u_{\mathcal{R}})$. -/
 theorem comul_drinfeldElem : Coalgebra.comul (R := k) (drinfeldElem k R) =
@@ -414,28 +439,34 @@ theorem comul_drinfeldElem : Coalgebra.comul (R := k) (drinfeldElem k R) =
     _ = (↑R⁻¹ : H ⊗[k] H) * ((R : H ⊗[k] H) * Coalgebra.comul (drinfeldElem k R)) := by
         rw [← mul_assoc, Units.inv_mul, one_mul]
     _ = _ := by rw [hR_du_eq, ← mul_assoc, Bialgebra.val_inv_monodromyUnit]
+
 /-- Commuted coproduct $\Delta(u_{\mathcal{R}}) = (u_{\mathcal{R}} \otimes u_{\mathcal{R}})
 \mathcal{Q}^{-1}$. -/
 theorem comul_drinfeldElem_eq_mul_monodromyUnit_inv : Coalgebra.comul (R := k) (drinfeldElem k R) =
     (drinfeldElem k R ⊗ₜ[k] drinfeldElem k R) * (↑(Bialgebra.monodromyUnit k R)⁻¹ : H ⊗[k] H) := by
   rw [comul_drinfeldElem, (Commute.units_inv_left (drinfeldElem_tmul_comm_monodromyUnit R)).eq]
+
 variable (k) in
 /-- Unit witnessing invertibility of $S(u_{\mathcal{R}})$ with inverse $S(u_{\mathcal{R}}^{-1})$. -/
 @[expose] noncomputable def antipodeDrinfeldUnit : Hˣ :=
   ⟨antipode k (drinfeldElem k R), antipode k (drinfeldInvElem k R),
     by rw [← antipode_mul_antidistrib, drinfeldInvElem_mul_drinfeldElem, antipode_one],
     by rw [← antipode_mul_antidistrib, drinfeldElem_mul_drinfeldInvElem, antipode_one]⟩
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.antipodeDrinfeldUnit`. -/
 theorem antipodeDrinfeldUnit_def : antipodeDrinfeldUnit k R =
     ⟨antipode k (drinfeldElem k R), antipode k (drinfeldInvElem k R),
       by rw [← antipode_mul_antidistrib, drinfeldInvElem_mul_drinfeldElem, antipode_one],
       by rw [← antipode_mul_antidistrib, drinfeldElem_mul_drinfeldInvElem, antipode_one]⟩ := rfl
+
 /-- Underlying Hopf algebra element of `antipodeDrinfeldUnit k R`. -/
 @[simp, grind =] theorem val_antipodeDrinfeldUnit :
     (antipodeDrinfeldUnit k R : H) = antipode k (drinfeldElem k R) := rfl
+
 /-- Underlying Hopf algebra element of `(antipodeDrinfeldUnit k R)⁻¹`. -/
 @[simp, grind =] theorem val_inv_antipodeDrinfeldUnit :
     (↑(antipodeDrinfeldUnit k R)⁻¹ : H) = antipode k (drinfeldInvElem k R) := rfl
+
 /-- Conjugation formula $S^2(x) = S(u_{\mathcal{R}})^{-1} x S(u_{\mathcal{R}})$ for $x \in H$. -/
 theorem antipode_antipode_eq_antipodeDrinfeldUnit_conj (x : H) : antipode k (antipode k x) =
     (↑(antipodeDrinfeldUnit k R)⁻¹ : H) * x * (antipodeDrinfeldUnit k R : H) := by
@@ -443,6 +474,7 @@ theorem antipode_antipode_eq_antipodeDrinfeldUnit_conj (x : H) : antipode k (ant
   have h := congrArg (antipode k) (antipode_antipode_eq_drinfeldUnit_conj R y)
   rwa [antipode_mul_antidistrib, antipode_mul_antidistrib, val_drinfeldUnit, val_inv_drinfeldUnit,
     ← val_antipodeDrinfeldUnit, ← val_inv_antipodeDrinfeldUnit, ← mul_assoc] at h
+
 /-- Commutation $u_{\mathcal{R}} S(u_{\mathcal{R}}) = S(u_{\mathcal{R}}) u_{\mathcal{R}}$. -/
 theorem drinfeldElem_mul_antipode_comm : drinfeldElem k R * antipode k (drinfeldElem k R) =
     antipode k (drinfeldElem k R) * drinfeldElem k R := by
@@ -450,6 +482,7 @@ theorem drinfeldElem_mul_antipode_comm : drinfeldElem k R * antipode k (drinfeld
     (antipode_antipode_eq_antipodeDrinfeldUnit_conj R (drinfeldElem k R))
   rw [antipode_antipode_drinfeldElem, ← mul_assoc, ← mul_assoc, Units.mul_inv, one_mul,
     val_antipodeDrinfeldUnit] at h; exact h.symm
+
 /-- Centrality $(u_{\mathcal{R}} S(u_{\mathcal{R}})) x = x (u_{\mathcal{R}} S(u_{\mathcal{R}}))$. -/
 theorem drinfeldElem_mul_antipode_mul_comm (x : H) :
     (drinfeldElem k R * antipode k (drinfeldElem k R)) * x =
@@ -466,6 +499,7 @@ theorem drinfeldElem_mul_antipode_mul_comm (x : H) :
           ← mul_assoc (antipodeDrinfeldUnit k R : H), ← mul_assoc (antipodeDrinfeldUnit k R : H),
           Units.mul_inv, one_mul, mul_assoc, val_antipodeDrinfeldUnit, val_drinfeldUnit,
           drinfeldElem_mul_antipode_comm]
+
 /-- The product $u_{\mathcal{R}} \cdot S(u_{\mathcal{R}})$ belongs to the center $Z(H)$ of $H$. -/
 theorem drinfeldElem_mul_antipode_mem_center :
     drinfeldElem k R * antipode k (drinfeldElem k R) ∈ Subring.center H :=
@@ -500,16 +534,20 @@ theorem isRibbonElem_iff {R : (H ⊗[k] H)ˣ} [Bialgebra.IsQuasitriangular k R]
       antipode k (v : H) = (v : H) ∧ Coalgebra.counit (R := k) (v : H) = 1 :=
   ⟨fun h ↦ ⟨h.mul_comm, h.sq_eq, h.comul_val, h.antipode_val, h.counit_val⟩,
     fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
+
 variable (k) in
 /-- Charmed group-like pivot $g = u_{\mathcal{R}} v^{-1} \in H^\times$ attached to a unit $v$. -/
 @[expose] noncomputable def ribbonPivotUnit (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R]
     (v : Hˣ) : Hˣ := drinfeldUnit k R * v⁻¹
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.ribbonPivotUnit`. -/
 theorem ribbonPivotUnit_def (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R] (v : Hˣ) :
     ribbonPivotUnit k R v = drinfeldUnit k R * v⁻¹ := rfl
+
 /-- Underlying Hopf algebra element of `ribbonPivotUnit k R v`. -/
 @[simp, grind =] theorem val_ribbonPivotUnit (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R]
     (v : Hˣ) : (ribbonPivotUnit k R v : H) = drinfeldElem k R * ↑v⁻¹ := rfl
+
 /-- Underlying Hopf algebra element of `(ribbonPivotUnit k R v)⁻¹`. -/
 @[simp, grind =] theorem val_inv_ribbonPivotUnit (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R]
     (v : Hˣ) : (↑(ribbonPivotUnit k R v)⁻¹ : H) = (v : H) * drinfeldInvElem k R := by
@@ -520,17 +558,20 @@ variable (R : (H ⊗[k] H)ˣ) [Bialgebra.IsQuasitriangular k R] (v : Hˣ)
 theorem inv_mul_comm_of_isRibbonElem [IsRibbonElem k R v] (x : H) :
     (↑v⁻¹ : H) * x = x * (↑v⁻¹ : H) :=
   (Commute.units_inv_left (IsRibbonElem.mul_comm (k := k) (R := R) x)).eq
+
 private lemma tmul_inv_comm [IsRibbonElem k R v] (z : H ⊗[k] H) :
     ((↑v⁻¹ : H) ⊗ₜ[k] (↑v⁻¹ : H)) * z = z * ((↑v⁻¹ : H) ⊗ₜ[k] (↑v⁻¹ : H)) :=
   lm_eq (LinearMap.mul k (H ⊗[k] H) ((↑v⁻¹ : H) ⊗ₜ[k] (↑v⁻¹ : H)))
     ((LinearMap.mul k (H ⊗[k] H)).flip ((↑v⁻¹ : H) ⊗ₜ[k] (↑v⁻¹ : H))) (fun a b ↦ by
       simp only [LinearMap.mul_apply', LinearMap.flip_apply, Algebra.TensorProduct.tmul_mul_tmul,
         inv_mul_comm_of_isRibbonElem R v a, inv_mul_comm_of_isRibbonElem R v b]) z
+
 /-- Antipode invariance $S(v^{-1}) = v^{-1}$ of the inverse ribbon element. -/
 theorem antipode_inv_of_isRibbonElem [IsRibbonElem k R v] : antipode k (↑v⁻¹ : H) = (↑v⁻¹ : H) := by
   refine Units.eq_inv_of_mul_eq_one_right ?_
   rw [← IsRibbonElem.antipode_val (k := k) (R := R) (v := v), ← antipode_mul_antidistrib,
     Units.mul_inv, antipode_one]
+
 private lemma counit_inv_of_isRibbonElem [IsRibbonElem k R v] :
     Coalgebra.counit (R := k) (↑v⁻¹ : H) = 1 := by
   have h : Coalgebra.counit (R := k) (v : H) * Coalgebra.counit (R := k) (↑v⁻¹ : H) = 1 := by
@@ -551,6 +592,7 @@ theorem comul_inv_of_isRibbonElem : Coalgebra.comul (R := k) (↑v⁻¹ : H) =
   calc Coalgebra.comul (R := k) (↑v⁻¹ : H)
     _ = ↑((Bialgebra.monodromyUnit k R)⁻¹ * vv)⁻¹ := Units.eq_inv_of_mul_eq_one_left h
     _ = _ := by rw [mul_inv_rev, inv_inv, Units.val_mul]; exact tmul_inv_comm R v _
+
 /-- For a ribbon element $v$, the charmed pivot $g = u_{\mathcal{R}} v^{-1}$ is group-like. -/
 theorem isGroupLikeElem_ribbonPivotUnit : IsGroupLikeElem k (ribbonPivotUnit k R v : H) where
   counit_eq_one := by rw [val_ribbonPivotUnit, Bialgebra.counit_mul, counit_drinfeldElem,
@@ -560,10 +602,12 @@ theorem isGroupLikeElem_ribbonPivotUnit : IsGroupLikeElem k (ribbonPivotUnit k R
     mul_assoc (drinfeldElem k R ⊗ₜ[k] drinfeldElem k R),
     ← mul_assoc (↑(Bialgebra.monodromyUnit k R)⁻¹ : H ⊗[k] H), Units.inv_mul, one_mul,
     Algebra.TensorProduct.tmul_mul_tmul]
+
 /-- Antipode of the charmed pivot: $S(g) = g^{-1}$. -/
 theorem antipode_ribbonPivotUnit :
     antipode k (ribbonPivotUnit k R v : H) = ↑(ribbonPivotUnit k R v)⁻¹ :=
   Units.eq_inv_of_mul_eq_one_right (isGroupLikeElem_ribbonPivotUnit R v).antipode_mul_cancel
+
 /-- Square of the charmed pivot: $g^2 = u_{\mathcal{R}} \cdot S(u_{\mathcal{R}})^{-1}$. -/
 theorem ribbonPivotUnit_sq :
     (ribbonPivotUnit k R v : H) ^ 2 = drinfeldElem k R * ↑(antipodeDrinfeldUnit k R)⁻¹ := by
@@ -580,6 +624,7 @@ theorem ribbonPivotUnit_sq :
           inv_mul_comm_of_isRibbonElem R v (drinfeldElem k R), mul_assoc (drinfeldElem k R)]
     _ = _ := by rw [huSu, ← mul_assoc (drinfeldElem k R) (drinfeldInvElem k R),
           drinfeldElem_mul_drinfeldInvElem, one_mul]
+
 /-- The charmed group-like pivot $g = u_{\mathcal{R}} v^{-1}$ implements $S^2(x) = g x g^{-1}$. -/
 theorem antipode_antipode_eq_ribbonPivotUnit_conj (x : H) :
     antipode k (antipode k x) = (ribbonPivotUnit k R v : H) * x * ↑(ribbonPivotUnit k R v)⁻¹ := by
@@ -596,61 +641,79 @@ variable (R) in
 /-- First generator $a = (1, 0)$ of $R[(\mathbb{Z}/2\mathbb{Z})^2]$. -/
 @[expose] noncomputable def kleinGenA : AddMonoidAlgebra R (ZMod 2 × ZMod 2) :=
   AddMonoidAlgebra.single ((1 : ZMod 2), (0 : ZMod 2)) (1 : R)
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.kleinGenA`. -/
 theorem kleinGenA_def : kleinGenA R = AddMonoidAlgebra.single ((1 : ZMod 2), (0 : ZMod 2)) 1 := rfl
+
 variable (R) in
 /-- Second generator $b = (0, 1)$ of $R[(\mathbb{Z}/2\mathbb{Z})^2]$. -/
 @[expose] noncomputable def kleinGenB : AddMonoidAlgebra R (ZMod 2 × ZMod 2) :=
   AddMonoidAlgebra.single ((0 : ZMod 2), (1 : ZMod 2)) (1 : R)
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.kleinGenB`. -/
 theorem kleinGenB_def : kleinGenB R = AddMonoidAlgebra.single ((0 : ZMod 2), (1 : ZMod 2)) 1 := rfl
+
 /-- Involutivity $a^2 = 1$ of `kleinGenA R`. -/
 @[simp, grind =] theorem kleinGenA_mul_self : kleinGenA R * kleinGenA R = 1 := by
   rw [kleinGenA_def, AddMonoidAlgebra.single_mul_single, mul_one, Prod.mk_add_mk,
     show (1 : ZMod 2) + 1 = 0 by decide, add_zero, Prod.mk_zero_zero, AddMonoidAlgebra.one_def]
+
 /-- Involutivity $b^2 = 1$ of `kleinGenB R`. -/
 @[simp, grind =] theorem kleinGenB_mul_self : kleinGenB R * kleinGenB R = 1 := by
   rw [kleinGenB_def, AddMonoidAlgebra.single_mul_single, mul_one, Prod.mk_add_mk, add_zero,
     show (1 : ZMod 2) + 1 = 0 by decide, Prod.mk_zero_zero, AddMonoidAlgebra.one_def]
+
 /-- Antipode invariance $S(a) = a$ of `kleinGenA R`. -/
 @[simp, grind =] theorem antipode_kleinGenA : antipode R (kleinGenA R) = kleinGenA R := by
   rw [kleinGenA_def, AddMonoidAlgebra.antipode_single, Prod.neg_mk,
     show -(1 : ZMod 2) = 1 by decide, neg_zero, CommSemiring.antipode_eq_id, LinearMap.id_apply]
+
 /-- Antipode invariance $S(b) = b$ of `kleinGenB R`. -/
 @[simp, grind =] theorem antipode_kleinGenB : antipode R (kleinGenB R) = kleinGenB R := by
   rw [kleinGenB_def, AddMonoidAlgebra.antipode_single, Prod.neg_mk, neg_zero,
     show -(1 : ZMod 2) = 1 by decide, CommSemiring.antipode_eq_id, LinearMap.id_apply]
+
 /-- Group-like coproduct $\Delta(a) = a \otimes a$ of `kleinGenA R`. -/
 @[simp, grind =] theorem comul_kleinGenA :
     Coalgebra.comul (R := R) (kleinGenA R) = kleinGenA R ⊗ₜ[R] kleinGenA R := by
   simp [kleinGenA_def]
+
 /-- Group-like coproduct $\Delta(b) = b \otimes b$ of `kleinGenB R`. -/
 @[simp, grind =] theorem comul_kleinGenB :
     Coalgebra.comul (R := R) (kleinGenB R) = kleinGenB R ⊗ₜ[R] kleinGenB R := by
   simp [kleinGenB_def]
+
 /-- Counit normalization $\varepsilon(a) = 1$ of `kleinGenA R`. -/
 @[simp, grind =] theorem counit_kleinGenA : Coalgebra.counit (R := R) (kleinGenA R) = 1 := by
   simp [kleinGenA_def]
+
 /-- Counit normalization $\varepsilon(b) = 1$ of `kleinGenB R`. -/
 @[simp, grind =] theorem counit_kleinGenB : Coalgebra.counit (R := R) (kleinGenB R) = 1 := by
   simp [kleinGenB_def]
+
 variable (R) in
 /-- Involutive generator $a \in (R[(\mathbb{Z}/2\mathbb{Z})^2])^\times$ as a unit. -/
 @[expose] noncomputable def kleinGenAUnit : (AddMonoidAlgebra R (ZMod 2 × ZMod 2))ˣ :=
   ⟨kleinGenA R, kleinGenA R, kleinGenA_mul_self, kleinGenA_mul_self⟩
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.kleinGenAUnit`. -/
 theorem kleinGenAUnit_def :
     kleinGenAUnit R = ⟨kleinGenA R, kleinGenA R, kleinGenA_mul_self, kleinGenA_mul_self⟩ := rfl
+
 /-- Underlying group-algebra element of `kleinGenAUnit R`. -/
 @[simp, grind =] theorem val_kleinGenAUnit :
     (kleinGenAUnit R : AddMonoidAlgebra R (ZMod 2 × ZMod 2)) = kleinGenA R := rfl
+
 /-- Inverse of `kleinGenAUnit R` equals itself. -/
 @[simp, grind =] theorem inv_kleinGenAUnit : (kleinGenAUnit R)⁻¹ = kleinGenAUnit R := rfl
+
 private noncomputable def coeffHom (g : ZMod 2 × ZMod 2) :
     AddMonoidAlgebra R (ZMod 2 × ZMod 2) →ₗ[R] R :=
   Finsupp.lapply g ∘ₗ (AddMonoidAlgebra.coeffLinearEquiv R).toLinearMap
+
 private lemma coeffHom_single (g h : ZMod 2 × ZMod 2) (r : R) :
     coeffHom (R := R) g (AddMonoidAlgebra.single h r) = Finsupp.single h r g := rfl
+
 private lemma coeffHom_eval (g : ZMod 2 × ZMod 2) :
     coeffHom (R := R) g 1 = (if (0, 0) = g then 1 else 0) ∧
     coeffHom (R := R) g (kleinGenA R) = (if (1, 0) = g then 1 else 0) ∧
@@ -661,12 +724,14 @@ private lemma coeffHom_eval (g : ZMod 2 × ZMod 2) :
     by rw [kleinGenB_def, coeffHom_single, Finsupp.single_apply],
     by rw [kleinGenA_def, kleinGenB_def, AddMonoidAlgebra.single_mul_single, mul_one,
       Prod.mk_add_mk, add_zero, zero_add, coeffHom_single, Finsupp.single_apply]⟩
+
 /-- Over any nontrivial commutative ring $R$, $a \neq 1$ in $R[(\mathbb{Z}/2\mathbb{Z})^2]$. -/
 theorem kleinGenA_ne_one [Nontrivial R] : kleinGenA R ≠ 1 := fun h ↦ by
   have hc := congrArg (coeffHom (R := R) (1, 0)) h
   rw [kleinGenA_def, AddMonoidAlgebra.one_def, ← Prod.mk_zero_zero, coeffHom_single,
     coeffHom_single, Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by decide)] at hc
   exact one_ne_zero hc
+
 /-- Over any nontrivial commutative ring $R$, `kleinGenAUnit R ≠ 1`. -/
 theorem kleinGenAUnit_ne_one [Nontrivial R] : kleinGenAUnit R ≠ 1 := fun h ↦
   kleinGenA_ne_one (congrArg Units.val h)
@@ -679,10 +744,12 @@ variable (R) in
     AddMonoidAlgebra R (ZMod 2 × ZMod 2) ⊗[R] AddMonoidAlgebra R (ZMod 2 × ZMod 2) :=
   ⅟(2 : R) • ((1 : AddMonoidAlgebra R (ZMod 2 × ZMod 2)) ⊗ₜ[R] 1 + kleinGenA R ⊗ₜ[R] 1 +
     1 ⊗ₜ[R] kleinGenB R - kleinGenA R ⊗ₜ[R] kleinGenB R)
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.rMatrixKleinElem`. -/
 theorem rMatrixKleinElem_def : rMatrixKleinElem R = ⅟(2 : R) •
     ((1 : AddMonoidAlgebra R (ZMod 2 × ZMod 2)) ⊗ₜ[R] 1 + kleinGenA R ⊗ₜ[R] 1 +
       1 ⊗ₜ[R] kleinGenB R - kleinGenA R ⊗ₜ[R] kleinGenB R) := rfl
+
 /-- The Klein-four element $\mathcal{R}_{\mathrm{Kl}}$ is involutive. -/
 @[simp, grind =] theorem rMatrixKleinElem_mul_self :
     rMatrixKleinElem R * rMatrixKleinElem R = 1 := by
@@ -692,20 +759,25 @@ theorem rMatrixKleinElem_def : rMatrixKleinElem R = ⅟(2 : R) •
   rw [← invOf_smul_smul (2 : R) (1 : H ⊗[R] H),
     ← invOf_smul_smul (2 : R) ((2 : R) • (1 : H ⊗[R] H)), ← mul_smul]
   congr 1; rw [Algebra.TensorProduct.one_def, two_smul, two_smul]; abel
+
 variable (R) in
 /-- Universal $R$-matrix unit $\mathcal{R}_{\mathrm{Kl}}$ when $2 \in R^\times$. -/
 @[expose] noncomputable def rMatrixKleinUnit :
     (AddMonoidAlgebra R (ZMod 2 × ZMod 2) ⊗[R] AddMonoidAlgebra R (ZMod 2 × ZMod 2))ˣ :=
   ⟨rMatrixKleinElem R, rMatrixKleinElem R, rMatrixKleinElem_mul_self, rMatrixKleinElem_mul_self⟩
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.rMatrixKleinUnit`. -/
 theorem rMatrixKleinUnit_def : rMatrixKleinUnit R = ⟨rMatrixKleinElem R, rMatrixKleinElem R,
     rMatrixKleinElem_mul_self, rMatrixKleinElem_mul_self⟩ := rfl
+
 /-- Underlying tensor element of `rMatrixKleinUnit R`. -/
 @[simp, grind =] theorem val_rMatrixKleinUnit : (rMatrixKleinUnit R :
     AddMonoidAlgebra R (ZMod 2 × ZMod 2) ⊗[R] AddMonoidAlgebra R (ZMod 2 × ZMod 2)) =
     rMatrixKleinElem R := rfl
+
 /-- Inverse of `rMatrixKleinUnit R` equals itself. -/
 @[simp, grind =] theorem inv_rMatrixKleinUnit : (rMatrixKleinUnit R)⁻¹ = rMatrixKleinUnit R := rfl
+
 /-- Quasitriangularity of $\mathcal{R}_{\mathrm{Kl}}$ on $R[(\mathbb{Z}/2\mathbb{Z})^2]$. -/
 instance isQuasitriangular_rMatrixKleinUnit :
     Bialgebra.IsQuasitriangular R (rMatrixKleinUnit R) where
@@ -730,6 +802,7 @@ instance isQuasitriangular_rMatrixKleinUnit :
     rw [← invOf_smul_smul (2 : R) ((1 : H) ⊗ₜ[R] (1 ⊗ₜ[R] 1) + kleinGenA R ⊗ₜ (1 ⊗ₜ 1) +
       1 ⊗ₜ (kleinGenB R ⊗ₜ kleinGenB R) - kleinGenA R ⊗ₜ (kleinGenB R ⊗ₜ kleinGenB R)),
       ← mul_smul]; congr 1; rw [two_smul]; abel
+
 /-- Over nontrivial $R$ with $2 \in R^\times$, `monodromyUnit R (rMatrixKleinUnit R) ≠ 1`. -/
 theorem monodromyUnit_rMatrixKleinUnit_ne_one [Nontrivial R] :
     Bialgebra.monodromyUnit R (rMatrixKleinUnit R) ≠ 1 := fun h ↦ by
@@ -750,10 +823,12 @@ theorem monodromyUnit_rMatrixKleinUnit_ne_one [Nontrivial R] :
     ite_true, ite_false, smul_eq_mul, mul_zero, mul_one, add_zero, zero_add, sub_zero] at hφ
   let _ := invertibleMul (⅟(2 : R)) (⅟(2 : R))
   exact Invertible.ne_zero (⅟(2 : R) * ⅟(2 : R)) hφ
+
 /-- Over nontrivial $R$ with $2 \in R^\times$, $\mathcal{R}_{\mathrm{Kl}}$ is not triangular. -/
 theorem not_isTriangular_rMatrixKleinUnit [Nontrivial R] :
     ¬ Bialgebra.IsTriangular R (rMatrixKleinUnit R) := fun h ↦ monodromyUnit_rMatrixKleinUnit_ne_one
   (@Bialgebra.monodromyUnit_eq_one_of_isTriangular _ _ _ _ _ (rMatrixKleinUnit R) h)
+
 /-- Formula $u_{\mathrm{Kl}} = 2^{-1}(1 + a + b - a b)$ for the Klein-four Drinfeld element. -/
 theorem drinfeldElem_rMatrixKleinUnit : drinfeldElem R (rMatrixKleinUnit R) =
     ⅟(2 : R) • (1 + kleinGenA R + kleinGenB R - kleinGenA R * kleinGenB R) := by
@@ -761,6 +836,7 @@ theorem drinfeldElem_rMatrixKleinUnit : drinfeldElem R (rMatrixKleinUnit R) =
   simp only [map_smul, map_sub, map_add, Algebra.TensorProduct.comm_tmul, LinearMap.rTensor_tmul,
     LinearMap.mul'_apply, antipode_one, antipode_kleinGenB, one_mul, mul_one,
     mul_comm (kleinGenB R) (kleinGenA R)]
+
 /-- Over any nontrivial commutative ring $R$ with $2 \in R^\times$, $u_{\mathrm{Kl}} \neq 1$. -/
 theorem drinfeldElem_rMatrixKleinUnit_ne_one [Nontrivial R] :
     drinfeldElem R (rMatrixKleinUnit R) ≠ 1 := fun h ↦ by
@@ -772,6 +848,7 @@ theorem drinfeldElem_rMatrixKleinUnit_ne_one [Nontrivial R] :
     show ((0 : ZMod 2), (1 : ZMod 2)) = (1, 1) ↔ False by decide,
     ite_true, ite_false, smul_eq_mul, add_zero, zero_sub, mul_neg, mul_one, neg_eq_zero] at hc
   exact Invertible.ne_zero (⅟(2 : R)) hc
+
 /-- Involutivity $u_{\mathrm{Kl}}^2 = 1$ of the Drinfeld element of $\mathcal{R}_{\mathrm{Kl}}$. -/
 @[simp, grind =] theorem drinfeldElem_rMatrixKleinUnit_sq :
     drinfeldElem R (rMatrixKleinUnit R) ^ 2 = 1 := by
@@ -780,21 +857,26 @@ theorem drinfeldElem_rMatrixKleinUnit_ne_one [Nontrivial R] :
       Algebra.TensorProduct.lmul' R (Algebra.TensorProduct.comm R H H (rMatrixKleinElem R)) := by
     rw [drinfeldElem_rMatrixKleinUnit, rMatrixKleinElem_def]; simp [map_sub, mul_comm (kleinGenB R)]
   rw [sq, hu, ← map_mul, ← map_mul, rMatrixKleinElem_mul_self, map_one, map_one]
+
 variable (R) in
 /-- Ribbon unit $v_{\mathrm{Kl}} = a \cdot u_{\mathrm{Kl}}$ on $R[(\mathbb{Z}/2\mathbb{Z})^2]$. -/
 @[expose] noncomputable def ribbonKleinUnit : (AddMonoidAlgebra R (ZMod 2 × ZMod 2))ˣ :=
   kleinGenAUnit R * drinfeldUnit R (rMatrixKleinUnit R)
+
 /-- Definitional unfolding of `PaperLib.HopfAlgebra.Quasitriangular.ribbonKleinUnit`. -/
 theorem ribbonKleinUnit_def : ribbonKleinUnit R =
     kleinGenAUnit R * drinfeldUnit R (rMatrixKleinUnit R) := rfl
+
 /-- Underlying group-algebra element of `ribbonKleinUnit R`. -/
 @[simp, grind =] theorem val_ribbonKleinUnit :
     (ribbonKleinUnit R : AddMonoidAlgebra R (ZMod 2 × ZMod 2)) =
       kleinGenA R * drinfeldElem R (rMatrixKleinUnit R) := rfl
+
 private lemma antipode_drinfeldElem_rMatrixKleinUnit :
     antipode R (drinfeldElem R (rMatrixKleinUnit R)) = drinfeldElem R (rMatrixKleinUnit R) := by
   rw [drinfeldElem_rMatrixKleinUnit]; simp only [map_smul, map_sub, map_add, antipode_one,
     antipode_kleinGenA, antipode_kleinGenB, antipode_mul_antidistrib, mul_comm (kleinGenB R)]
+
 /-- Ribbon element instance for $v_{\mathrm{Kl}} = a \cdot u_{\mathrm{Kl}}$. -/
 instance isRibbonElem_ribbonKleinUnit :
     IsRibbonElem R (rMatrixKleinUnit R) (ribbonKleinUnit R) where
@@ -807,11 +889,13 @@ instance isRibbonElem_ribbonKleinUnit :
     antipode_drinfeldElem_rMatrixKleinUnit, antipode_kleinGenA, mul_comm]
   counit_val := by rw [val_ribbonKleinUnit, Bialgebra.counit_mul, counit_kleinGenA,
     counit_drinfeldElem, mul_one]
+
 /-- The charmed group-like pivot of $v_{\mathrm{Kl}} = a \cdot u_{\mathrm{Kl}}$ is $g = a$. -/
 @[simp, grind =] theorem ribbonPivotUnit_ribbonKleinUnit :
     ribbonPivotUnit R (rMatrixKleinUnit R) (ribbonKleinUnit R) = kleinGenAUnit R := by
   ext; rw [val_ribbonPivotUnit, ribbonKleinUnit_def, mul_inv_rev, Units.val_mul, inv_kleinGenAUnit,
     val_kleinGenAUnit, val_inv_drinfeldUnit, ← mul_assoc, drinfeldElem_mul_drinfeldInvElem, one_mul]
+
 /-- Over nontrivial $R$ with $2 \in R^\times$, $1$ is not a ribbon element. -/
 theorem not_isRibbonElem_one_rMatrixKleinUnit [Nontrivial R] :
     ¬ IsRibbonElem R (rMatrixKleinUnit R) 1 := fun h ↦ by
@@ -829,6 +913,7 @@ theorem isRibbonElem_ribbonKleinUnit_rat :
   let _ : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
   ⟨isRibbonElem_ribbonKleinUnit, not_isTriangular_rMatrixKleinUnit,
     ribbonPivotUnit_ribbonKleinUnit, kleinGenAUnit_ne_one⟩
+
 /-- Unconditional negative witness over $\mathbb{Q}$: $1$ is not a ribbon element. -/
 theorem not_isRibbonElem_one_rMatrixKleinUnit_rat :
     let _ : Invertible (2 : ℚ) := invertibleOfNonzero (by norm_num)
@@ -845,6 +930,7 @@ variable {k : Type u} [Field k] {H : Type v} [Ring H] [HopfAlgebra k H]
 @[instance_reducible] noncomputable def rigidCategoryOfQuasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] : RigidCategory (FiniteHopfModuleCat k H) :=
   rigidCategory (HopfAlgebra.Quasitriangular.antipode_bijective_of_quasitriangular R)
+
 /-- Evaluating `drinfeldIso M` against $\varphi \in M^*$ acts on $m$ by $u_{\mathcal{R}}$. -/
 theorem dualEquiv_drinfeldIso_hom_apply_of_quasitriangular (R : (H ⊗[k] H)ˣ)
     [Bialgebra.IsQuasitriangular k R] (M : FiniteHopfModuleCat k H) (m : M)
@@ -884,24 +970,29 @@ noncomputable def ribbonTwistIso [HopfAlgebra.Quasitriangular.IsRibbonElem k R v
         HopfAlgebra.Quasitriangular.inv_mul_comm_of_isRibbonElem R v h]
     left_inv := fun m ↦ by dsimp only; rw [smul_smul, Units.mul_inv, one_smul]
     right_inv := fun m ↦ by dsimp only; rw [smul_smul, Units.inv_mul, one_smul] }
+
 /-- Forward action of `ribbonTwistIso R v M` scales by $v^{-1}$. -/
 @[simp, grind =] theorem ribbonTwistIso_hom_apply [HopfAlgebra.Quasitriangular.IsRibbonElem k R v]
     (M : FiniteHopfModuleCat k H) (m : M) : (ribbonTwistIso R v M).hom.hom.hom m = (↑v⁻¹ : H) • m :=
   by rw [ribbonTwistIso, LinearEquiv.toFiniteHopfModuleCatIso_hom_hom]; rfl
+
 /-- Inverse action of `ribbonTwistIso R v M` scales by $v$. -/
 @[simp, grind =] theorem ribbonTwistIso_inv_apply [HopfAlgebra.Quasitriangular.IsRibbonElem k R v]
     (M : FiniteHopfModuleCat k H) (m : M) : (ribbonTwistIso R v M).inv.hom.hom m = (v : H) • m :=
   by rw [ribbonTwistIso, LinearEquiv.toFiniteHopfModuleCatIso_inv_hom]; rfl
+
 /-- Natural automorphism $\theta : \mathrm{Id} \cong \mathrm{Id}$ on `FiniteHopfModuleCat k H`. -/
 @[expose] noncomputable def ribbonTwistNatIso [HopfAlgebra.Quasitriangular.IsRibbonElem k R v] :
     𝟭 (FiniteHopfModuleCat k H) ≅ 𝟭 (FiniteHopfModuleCat k H) :=
   NatIso.ofComponents (ribbonTwistIso R v) fun f ↦ hom_ext <| LinearMap.ext fun m ↦ by
     simp [f.hom.hom.map_smul]
+
 /-- Forward component of `ribbonTwistNatIso R v` at `M`. -/
 @[simp, grind =]
 theorem ribbonTwistNatIso_hom_app [HopfAlgebra.Quasitriangular.IsRibbonElem k R v]
     (M : FiniteHopfModuleCat k H) : (ribbonTwistNatIso R v).hom.app M =
       (ribbonTwistIso R v M).hom := rfl
+
 /-- Inverse component of `ribbonTwistNatIso R v` at `M`. -/
 @[simp, grind =]
 theorem ribbonTwistNatIso_inv_app [HopfAlgebra.Quasitriangular.IsRibbonElem k R v]
@@ -923,6 +1014,7 @@ variable [HopfAlgebra.Quasitriangular.IsRibbonElem k R v]
         LinearEquiv.apply_symm_apply, tensorEquiv_smul, tensorAction_apply,
         HopfAlgebra.Quasitriangular.comul_inv_of_isRibbonElem R v, map_mul, mul_apply_eq_comp,
         tensorEquiv_tmul, tensorEquiv_tmul, tensorPairAction_tmul] }
+
 /-- Componentwise identity $\theta_M \circ \psi^{\mathrm{Dr}}_M = j_{u_{\mathcal{R}} v^{-1}, M}$. -/
 theorem ribbonTwist_comp_drinfeldIso_eq_unitEvalIso (M : FiniteHopfModuleCat k H) :
     let _ := braidedCategoryOfQuasitriangular R
@@ -934,6 +1026,7 @@ theorem ribbonTwist_comp_drinfeldIso_eq_unitEvalIso (M : FiniteHopfModuleCat k H
   rw [hom_hom_comp, LinearMap.comp_apply, ribbonTwistIso_hom_apply,
     dualEquiv_drinfeldIso_hom_apply_of_quasitriangular, dualEquiv_unitEvalIso_hom_apply,
     HopfAlgebra.Quasitriangular.val_ribbonPivotUnit, mul_smul]
+
 /-- Pivotal structure on `FiniteHopfModuleCat k H` induced by $g = u_{\mathcal{R}} v^{-1}$. -/
 @[instance_reducible] noncomputable def pivotalCategoryOfRibbon :
     let _ := rigidCategoryOfQuasitriangular R
@@ -941,6 +1034,7 @@ theorem ribbonTwist_comp_drinfeldIso_eq_unitEvalIso (M : FiniteHopfModuleCat k H
   pivotalCategory (g := HopfAlgebra.Quasitriangular.ribbonPivotUnit k R v)
     (HopfAlgebra.Quasitriangular.antipode_antipode_eq_ribbonPivotUnit_conj R v)
     (HopfAlgebra.Quasitriangular.isGroupLikeElem_ribbonPivotUnit R v)
+
 /-- `TauCeti.pivotalOfBalanced` coincides with `pivotalCategoryOfRibbon R v`. -/
 theorem pivotalOfBalanced_eq_pivotalCategoryOfRibbon :
     let _ := braidedCategoryOfQuasitriangular R; let _ := rigidCategoryOfQuasitriangular R
@@ -957,6 +1051,7 @@ theorem pivotalOfBalanced_eq_pivotalCategoryOfRibbon :
       (HopfAlgebra.Quasitriangular.antipode_antipode_eq_ribbonPivotUnit_conj R v)
       (HopfAlgebra.Quasitriangular.isGroupLikeElem_ribbonPivotUnit R v) M).symm).trans
     (@TauCeti.pivotalIso_hom_app _ _ _ _ (pivotalCategoryOfRibbon R v) M).symm
+
 /-- Over a field $k$, a ribbon Hopf algebra makes `FiniteHopfModuleCat k H` a ribbon category. -/
 theorem ribbonCategoryOfRibbon :
     let _ := braidedCategoryOfQuasitriangular R; let _ := rigidCategoryOfQuasitriangular R
@@ -972,6 +1067,7 @@ theorem ribbonCategoryOfRibbon :
     ((dualEquiv_smul_apply k H X (↑v⁻¹ : H) φ m).trans ?_)
   rw [HopfAlgebra.Quasitriangular.antipode_inv_of_isRibbonElem R v,
     ← ribbonTwistIso_hom_apply R v X m, ← dualEquiv_rightAdjointMate_apply]
+
 /-- Over a field $k$, `FiniteHopfModuleCat k H` over a ribbon Hopf algebra is spherical. -/
 theorem sphericalCategoryOfRibbon :
     let _ := rigidCategoryOfQuasitriangular R; let _ := pivotalCategoryOfRibbon R v
@@ -981,6 +1077,7 @@ theorem sphericalCategoryOfRibbon :
   have hsph : @TauCeti.SphericalCategory (FiniteHopfModuleCat k H) _ _ _
       (TauCeti.pivotalOfBalanced _) := TauCeti.sphericalCategory_pivotalOfBalanced
   rwa [pivotalOfBalanced_eq_pivotalCategoryOfRibbon R v] at hsph
+
 /-- Quantum trace identity $\mathrm{tr}_M(g^{-1} \circ f) = \mathrm{tr}_M(g \circ f)$. -/
 theorem trace_ribbonPivotUnit_inv_eq (M : FiniteHopfModuleCat k H) (f : M ⟶ M) :
     LinearMap.trace k M

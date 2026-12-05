@@ -165,6 +165,7 @@ def baseMEval {M k : ℕ} (d : Fin k → Fin M) : Fin (M ^ k) :=
 /-- Definitional expansion of `Fourier.baseMEval`. -/
 theorem baseMEval_def {M k : ℕ} (d : Fin k → Fin M) :
     baseMEval d = ⟨∑ j : Fin k, (d j).val * M ^ j.val, (baseMEval d).isLt⟩ := rfl
+
 @[simp, grind =] theorem val_baseMEval {M k : ℕ} (d : Fin k → Fin M) :
     (baseMEval d).val = ∑ j : Fin k, (d j).val * M ^ j.val := rfl
 
@@ -284,19 +285,24 @@ theorem mem_discreteCantorSet_add_iff {M : ℕ} (hM : 1 ≤ M) (Ac : Finset (Fin
 
 /-- The Cantor dimension `δ = log A / log M` associated with base `M` and alphabet size `A`. -/
 noncomputable def cantorDim (M A : ℕ) : ℝ := Real.log (A : ℝ) / Real.log (M : ℝ)
+
 /-- Definitional expansion of `Fourier.cantorDim`. -/
 theorem cantorDim_def (M A : ℕ) : cantorDim M A = Real.log (A : ℝ) / Real.log (M : ℝ) := rfl
+
 /-- The Cantor dimension `Fourier.cantorDim M A` is nonnegative for all `M, A : ℕ`. -/
 theorem cantorDim_nonneg (M A : ℕ) : 0 ≤ cantorDim M A :=
   div_nonneg (Real.log_natCast_nonneg A) (Real.log_natCast_nonneg M)
+
 /-- The Cantor dimension `Fourier.cantorDim M A` is strictly positive for `2 ≤ M` and `1 < A`. -/
 theorem cantorDim_pos {M A : ℕ} (hM : 2 ≤ M) (hA : 1 < A) : 0 < cantorDim M A :=
   div_pos (Real.log_pos (by exact_mod_cast hA))
     (Real.log_pos (by exact_mod_cast (by omega : 1 < M)))
+
 /-- The Cantor dimension is strictly less than `1` for `2 ≤ M` and `1 ≤ A < M`. -/
 theorem cantorDim_lt_one {M A : ℕ} (hM : 2 ≤ M) (hA : 1 ≤ A) (hAM : A < M) : cantorDim M A < 1 := by
   rw [cantorDim_def, div_lt_one (Real.log_pos (by exact_mod_cast (by omega : 1 < M)))]
   exact Real.log_lt_log (by exact_mod_cast hA) (by exact_mod_cast hAM)
+
 /-- Exponential identity `M ^ cantorDim M A = A` for `2 ≤ M` and `1 ≤ A`. -/
 @[simp] theorem rpow_cantorDim {M A : ℕ} (hM : 2 ≤ M) (hA : 1 ≤ A) :
     (M : ℝ) ^ cantorDim M A = (A : ℝ) := by
@@ -315,6 +321,7 @@ indexed by `Fourier.discreteCantorSet M Ac k`. -/
 noncomputable def cantorLimitSet (M : ℕ) (Ac : Finset (Fin M)) : Set ℝ :=
   ⋂ k : ℕ, ⋃ j ∈ discreteCantorSet M Ac k,
     Set.Icc ((j.val : ℝ) / ((M ^ k : ℕ) : ℝ)) (((j.val : ℝ) + 1) / ((M ^ k : ℕ) : ℝ))
+
 /-- Definitional expansion of `Fourier.cantorLimitSet`. -/
 theorem cantorLimitSet_def (M : ℕ) (Ac : Finset (Fin M)) :
     cantorLimitSet M Ac =
@@ -332,9 +339,11 @@ open scoped Matrix.Norms.L2Operator
 /-- The diagonal orthogonal projection matrix on `Fin N` with `1` on `S` and `0` outside `S`. -/
 def finsetIndicatorMatrix {N : ℕ} (S : Finset (Fin N)) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun i ↦ if i ∈ S then (1 : ℂ) else 0
+
 /-- Definitional expansion of `Fourier.finsetIndicatorMatrix`. -/
 theorem finsetIndicatorMatrix_def {N : ℕ} (S : Finset (Fin N)) :
     finsetIndicatorMatrix S = Matrix.diagonal fun i ↦ if i ∈ S then (1 : ℂ) else 0 := rfl
+
 @[simp, grind =] theorem finsetIndicatorMatrix_apply {N : ℕ} (S : Finset (Fin N)) (i j : Fin N) :
     finsetIndicatorMatrix S i j = if i = j then (if i ∈ S then (1 : ℂ) else 0) else 0 := by
   simp [finsetIndicatorMatrix_def, Matrix.diagonal_apply]
@@ -384,12 +393,14 @@ noncomputable def discreteCantorDFT (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) :
   finsetIndicatorMatrix (discreteCantorSet M Ac k) *
     Matrix.unitaryDFT1D (M ^ k) *
     finsetIndicatorMatrix (discreteCantorSet M Ac k)
+
 /-- Definitional expansion of `Fourier.discreteCantorDFT`. -/
 theorem discreteCantorDFT_def (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) :
     discreteCantorDFT M Ac k =
       finsetIndicatorMatrix (discreteCantorSet M Ac k) *
         Matrix.unitaryDFT1D (M ^ k) *
         finsetIndicatorMatrix (discreteCantorSet M Ac k) := rfl
+
 @[simp, grind =] theorem discreteCantorDFT_apply (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ)
     (i j : Fin (M ^ k)) :
     discreteCantorDFT M Ac k i j =
@@ -416,9 +427,11 @@ theorem discreteCantorDFT_def (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) :
 /-- The Euclidean operator norm `r_k = ‖discreteCantorDFT M Ac k‖` of the restricted unitary DFT. -/
 noncomputable def discreteCantorNorm (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) : ℝ :=
   ‖discreteCantorDFT M Ac k‖
+
 /-- Definitional expansion of `Fourier.discreteCantorNorm`. -/
 theorem discreteCantorNorm_def (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) :
     discreteCantorNorm M Ac k = ‖discreteCantorDFT M Ac k‖ := rfl
+
 /-- The restricted DFT norm `Fourier.discreteCantorNorm` is nonnegative. -/
 theorem discreteCantorNorm_nonneg (M : ℕ) (Ac : Finset (Fin M)) (k : ℕ) :
     0 ≤ discreteCantorNorm M Ac k := norm_nonneg _
@@ -791,10 +804,12 @@ section FUPExponents
 satisfying `r_k ≤ (M^k)^{-β}` for every `k : ℕ`. -/
 noncomputable def sharpFUPExponent (M : ℕ) (Ac : Finset (Fin M)) : ℝ :=
   sSup {β : ℝ | 0 ≤ β ∧ ∀ k : ℕ, discreteCantorNorm M Ac k ≤ ((M ^ k : ℕ) : ℝ) ^ (-β)}
+
 /-- Definitional expansion of `Fourier.sharpFUPExponent`. -/
 theorem sharpFUPExponent_def (M : ℕ) (Ac : Finset (Fin M)) :
     sharpFUPExponent M Ac =
       sSup {β : ℝ | 0 ≤ β ∧ ∀ k : ℕ, discreteCantorNorm M Ac k ≤ ((M ^ k : ℕ) : ℝ) ^ (-β)} := rfl
+
 /-- The sharp FUP exponent is nonnegative. -/
 theorem sharpFUPExponent_nonneg (M : ℕ) (Ac : Finset (Fin M)) : 0 ≤ sharpFUPExponent M Ac :=
   Real.sSup_nonneg fun _ h ↦ h.1
@@ -859,11 +874,13 @@ admitting `C > 0` with `r_k ≤ C (M^k)^{-β}` for all `k : ℕ`. -/
 noncomputable def asymptoticFUPExponent (M : ℕ) (Ac : Finset (Fin M)) : ℝ :=
   sSup {β : ℝ | 0 ≤ β ∧ ∃ C > 0, ∀ k : ℕ,
     discreteCantorNorm M Ac k ≤ C * ((M ^ k : ℕ) : ℝ) ^ (-β)}
+
 /-- Definitional expansion of `Fourier.asymptoticFUPExponent`. -/
 theorem asymptoticFUPExponent_def (M : ℕ) (Ac : Finset (Fin M)) :
     asymptoticFUPExponent M Ac =
       sSup {β : ℝ | 0 ≤ β ∧ ∃ C > 0, ∀ k : ℕ,
         discreteCantorNorm M Ac k ≤ C * ((M ^ k : ℕ) : ℝ) ^ (-β)} := rfl
+
 /-- The asymptotic FUP exponent is nonnegative. -/
 theorem asymptoticFUPExponent_nonneg (M : ℕ) (Ac : Finset (Fin M)) :
     0 ≤ asymptoticFUPExponent M Ac := Real.sSup_nonneg fun _ h ↦ h.1

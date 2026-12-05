@@ -63,6 +63,7 @@ private lemma slot_act_eq {n m : ℕ} {D₁ : OrientedPDCode n} {D₂ : Oriented
   rw [crossingSlotAct_def, hov, hsign, hor, ← crossingSlotAct_def, ha2, ha1, ha0,
     show s + 2 + d = s + d + 2 by abel, show s + 1 + d = s + d + 1 by abel]
   exact c.slot_eq i₁ (s + d)
+
 private lemma slot_act_eq₀ {n m : ℕ} {D₁ : OrientedPDCode n} {D₂ : OrientedPDCode m}
     {Q : Type*} [RackStruct Q] (c : QuandleColoring D₁ Q) (i₁ : Fin n) {i₂ : Fin m} {s : Fin 4}
     {a₀ a₁ a₂ : Q} (hov : D₂.isOver i₂ s = D₁.isOver i₁ s)
@@ -98,11 +99,14 @@ section ReidemeisterThreeAndCounts
 /-! #### Reidemeister III move and coloring count invariance -/
 private def r3Out2 {Q : Type*} [RackStruct Q] (b o3 : Bool) (a0 a3 : Q) : Q :=
   if !b then a0 else if !o3 then a3 ◃ a0 else a3 ◃⁻¹ a0
+
 private def r3Out1 {Q : Type*} [RackStruct Q] (b o0 : Bool) (a0 a3 : Q) : Q :=
   if b then a3 else if o0 then a0 ◃ a3 else a0 ◃⁻¹ a3
+
 private abbrev r3Mat : Fin 3 → Fin 4 → Fin 3 × Fin 4 :=
   ![![(1, 0), (0, 2), (1, 2), (0, 0)], ![(2, 0), (0, 1), (2, 2), (0, 3)],
     ![(2, 3), (1, 1), (2, 1), (1, 3)]]
+
 private lemma r3_cross_recover {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q : Type*}
     [RackStruct Q] (col : QuandleColoring D Q) :
     col.halfEdgeColor (D.crossing i 2) = r3Out2 (D.overPair i) (D.orientation (D.crossing i 3))
@@ -122,6 +126,7 @@ private lemma r3_cross_recover {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q :
       Bool.not_false, Bool.not_true, bne_self_eq_false, Bool.bne_false, Bool.bne_true,
       Int.reduceNeg, Int.reduceEq, ite_true, ite_false] at r0 r3 ⊢ <;>
     first | exact ⟨r0, r3⟩ | (rw [r3] at r0; exact ⟨r0, r3⟩)
+
 private lemma r3_cross_solve {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q : Type*}
     [RackStruct Q] (v : Fin (4 * m) → Q) (b o0 o3 : Bool) (hb : D.overPair i = b)
     (ho0 : D.orientation (D.crossing i 0) = o0) (ho3 : D.orientation (D.crossing i 3) = o3)
@@ -135,6 +140,7 @@ private lemma r3_cross_solve {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q : T
   have hs := D.crossingSign_def i; rw [crossingSlotAct_def]; simp only [PDCode.crossing_apply] at *
   cases b <;> cases o0 <;> cases o3 <;> fin_cases s <;>
     simp [isOver_def, hb, hs, h13, h02, ho0, ho3, h1, h2, r3Out2, r3Out1]
+
 private lemma r3_fwd_algebra {Q : Type*} [RackStruct Q] (b0 b1 b2 o0 o1 o2 : Bool)
     (hacyc : b0 = b2 → b1 = b0) (a00 a03 a13 : Q) :
     let n02 := r3Out2 b2 o2 a03 a13; let n01 := r3Out1 b2 o1 a03 a13
@@ -164,22 +170,26 @@ private lemma r3_fwd_algebra {Q : Type*} [RackStruct Q] (b0 b1 b2 o0 o1 o2 : Boo
       exact Shelf.self_distrib.symm | exact Rack.self_distrib_inv.symm | exact (dai _ _ _).symm |
       exact (dia _ _ _).symm | exact (yaa _ _ _).symm | exact (yii _ _ _).symm |
       exact (yia _ _ _).symm | exact (yai _ _ _).symm)
+
 private def r3OldTable {Q : Type*} [RackStruct Q] (b0 b1 b2 o0 o1 o2 : Bool) (a00 a03 a13 : Q) :
     Fin 3 → Fin 4 → Q :=
   let k02 := r3Out2 b0 o1 a00 a03; let k01 := r3Out1 b0 o0 a00 a03
   let k12 := r3Out2 b1 o2 k02 a13; let k11 := r3Out1 b1 o0 k02 a13
   let k22 := r3Out2 b2 o2 k01 k11; let k21 := r3Out1 b2 o1 k01 k11
   ![![a00, k01, k02, a03], ![k02, k11, k12, a13], ![k01, k21, k22, k11]]
+
 private def r3NewTable {Q : Type*} [RackStruct Q] (b0 b1 b2 o0 o1 o2 : Bool) (a00 a03 a13 : Q) :
     Fin 3 → Fin 4 → Q :=
   let n02 := r3Out2 b2 o2 a03 a13; let n01 := r3Out1 b2 o1 a03 a13
   let n12 := r3Out2 b1 o2 a00 n01; let n11 := r3Out1 b1 o0 a00 n01
   let n22 := r3Out2 b0 o1 n12 n02; let n21 := r3Out1 b0 o0 n12 n02
   ![![a03, n01, n02, a13], ![a00, n11, n12, n01], ![n12, n21, n22, n02]]
+
 private lemma r3_crossing {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) (i : Fin n)
     (s : Fin 4) : (D.reidemeisterThree c).crossing i s = D.crossing i s := by
   rw [PDCode.crossing_apply, toPDCode_reidemeisterThree, reidemeisterThree_halfEdge,
     ← PDCode.crossing_apply]
+
 private lemma r3_triangle_orientations {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) :
     D.orientation (D.crossing (c 1) 0) = D.orientation (D.crossing (c 0) 0) ∧
@@ -193,6 +203,7 @@ private lemma r3_triangle_orientations {n : ℕ} (D : OrientedPDCode n) (c : Fin
     rw [he, ← Bool.not_inj_iff, ← D.orientation_crossing_of_add_two_eq (c 0) (s := 1) (t := 3) rfl]
   · have he := D.orientation_edgePair (D.crossing (c 1) 1); rw [h12] at he
     rw [he, ← Bool.not_inj_iff, ← D.orientation_crossing_of_add_two_eq (c 1) (s := 1) (t := 3) rfl]
+
 private lemma r3_orientation_new {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {j l : Fin 3}
     {s t : Fin 4} (hst : r3Mat j s = (l, t)) :
     (D.reidemeisterThree c).orientation (D.crossing (c l) t) =
@@ -200,6 +211,7 @@ private lemma r3_orientation_new {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪
   dsimp [r3Mat] at hst
   rw [orientation_reidemeisterThree_crossing,
     (Equiv.symm_apply_eq _).mpr (by rw [reidemeisterThreeSlots_apply, hst])]
+
 private lemma r3_col_table {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) {Q : Type*} [RackStruct Q]
     (col : QuandleColoring D Q) (j : Fin 3) (s : Fin 4) :
@@ -222,6 +234,7 @@ private lemma r3_col_table {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n
   fin_cases j <;> fin_cases s <;> dsimp [r3OldTable] <;> (
     first | exact hc01 | exact hc02 | exact hc10 | exact hc11 | exact hc12 |
       exact hc20 | exact hc21 | exact hc22 | exact hc23)
+
 private lemma r3_col'_table {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangleArcs c) {Q : Type*} [RackStruct Q]
     (col' : QuandleColoring (D.reidemeisterThree c) Q) (j : Fin 3) (s : Fin 4) :
@@ -256,6 +269,7 @@ private lemma r3_col'_table {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin 
   fin_cases j <;> fin_cases s <;> dsimp [r3NewTable] <;> (
     first | exact hc01 | exact hc02 | exact hc11 | exact hc12 | exact hc13 |
       exact hc20 | exact hc21 | exact hc22 | exact hc23)
+
 private def r3Map {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     (tbl : Bool → Bool → Bool → Bool → Bool → Bool → Q → Q → Q → Fin 3 → Fin 4 → Q)
     (a b d : Q) (v : Fin (4 * n) → Q) (x : Fin (4 * n)) : Q :=
@@ -264,6 +278,7 @@ private def r3Map {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Ty
     (D.orientation (D.crossing (c 0) 0)) (D.orientation (D.crossing (c 0) 3))
     (D.orientation (D.crossing (c 1) 3)) a b d
   if p.1 = c 0 then t 0 p.2 else if p.1 = c 1 then t 1 p.2 else if p.1 = c 2 then t 2 p.2 else v x
+
 private lemma r3Map_tri {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     (tbl : Bool → Bool → Bool → Bool → Bool → Bool → Q → Q → Q → Fin 3 → Fin 4 → Q)
     (a b d : Q) (v : Fin (4 * n) → Q) (j : Fin 3) (s : Fin 4) :
@@ -273,19 +288,23 @@ private lemma r3Map_tri {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {
   dsimp [r3Map]; rw [PDCode.crossing_apply, D.halfEdge.symm_apply_apply, Equiv.symm_apply_apply]
   fin_cases j <;> simp [c.injective.ne (by decide : (1 : Fin 3) ≠ 0),
     c.injective.ne (by decide : (2 : Fin 3) ≠ 0), c.injective.ne (by decide : (2 : Fin 3) ≠ 1)]
+
 private lemma r3Map_out {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     (tbl : Bool → Bool → Bool → Bool → Bool → Bool → Q → Q → Q → Fin 3 → Fin 4 → Q)
     (a b d : Q) (v : Fin (4 * n) → Q) {i : Fin n} (hi : i ∉ Set.range c) (s : Fin 4) :
     r3Map D c tbl a b d v (D.crossing i s) = v (D.crossing i s) := by
   dsimp [r3Map]; rw [PDCode.crossing_apply, D.halfEdge.symm_apply_apply, Equiv.symm_apply_apply]
   simp [show ∀ j, i ≠ c j from fun j h ↦ hi ⟨j, h.symm⟩]
+
 private abbrev r3OldMap {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     [RackStruct Q] (v' : Fin (4 * n) → Q) : Fin (4 * n) → Q :=
   r3Map D c r3OldTable (v' (D.crossing (c 1) 0)) (v' (D.crossing (c 0) 0))
     (v' (D.crossing (c 0) 3)) v'
+
 private abbrev r3NewMap {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     [RackStruct Q] (v : Fin (4 * n) → Q) : Fin (4 * n) → Q :=
   r3Map D c r3NewTable (v (D.crossing (c 0) 0)) (v (D.crossing (c 0) 3)) (v (D.crossing (c 1) 3)) v
+
 private lemma r3_edgePair_inv {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (ep : PerfectMatching (Fin (4 * n))) {Q : Type*} (f g : Fin (4 * n) → Q)
     (p1 q1 p2 q2 p3 q3 : Fin (4 * n)) (h1 : ep.val p1 = q1) (h2 : ep.val p2 = q2)
@@ -313,6 +332,7 @@ private lemma r3_edgePair_inv {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fi
   rw [hfg _ ⟨fun e ↦ hx _ e (h1 ▸ d1), fun e ↦ hx _ e (q1p ▸ c1), fun e ↦ hx _ e (h2 ▸ d2),
     fun e ↦ hx _ e (q2p ▸ c2), fun e ↦ hx _ e (h3 ▸ d3), fun e ↦ hx _ e (q3p ▸ c3)⟩,
     hfg _ ⟨c1, d1, c2, d2, c3, d3⟩, hg x]
+
 private lemma r3OldMap_edgePair {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangle c) {Q : Type*} [RackStruct Q]
     (col' : QuandleColoring (D.reidemeisterThree c) Q) (x : Fin (4 * n)) :
@@ -343,6 +363,7 @@ private lemma r3OldMap_edgePair {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ 
     first | (exfalso; tauto) | rw [hp 0 1 0 0 rfl] | rw [hp 0 0 3 0 rfl] |
       (rw [hp 1 2 2 2 rfl, ht 2 2]; exact h22.symm) | rw [hp 1 0 3 3 rfl] |
       (rw [hp 2 1 1 1 rfl, ht 1 1]; exact h11.symm) | (rw [hp 2 2 2 1 rfl, ht 2 1]; exact h21.symm))
+
 private lemma r3NewMap_edgePair {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangle c) {Q : Type*} [RackStruct Q]
     (col : QuandleColoring D Q) (y : Fin (4 * n)) :
@@ -381,6 +402,7 @@ private lemma r3NewMap_edgePair {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ 
     first | (exfalso; tauto) | rw [hrs 0 0 3 0 rfl] | rw [hrs 1 0 3 3 rfl] |
       rw [hrs 0 1 0 0 rfl] | (rw [hrs 2 1 1 1 rfl, ht 2 1]; exact h11) |
       (rw [hrs 2 2 2 1 rfl, ht 2 2]; exact h21) | (rw [hrs 1 2 2 2 rfl, ht 1 2]; exact h22))
+
 private lemma r3_out_slots {n : ℕ} {D₁ D₂ : OrientedPDCode n} {Q : Type*}
     [RackStruct Q] (col : QuandleColoring D₁ Q) (f : Fin (4 * n) → Q) {i : Fin n}
     (hov : D₂.overPair i = D₁.overPair i)
@@ -390,6 +412,7 @@ private lemma r3_out_slots {n : ℕ} {D₁ D₂ : OrientedPDCode n} {Q : Type*}
     f (D₂.crossing i (s + 2)) =
       crossingSlotAct D₂ Q i s (f (D₂.crossing i (s + 1))) (f (D₂.crossing i s)) :=
   slot_act_eq₀ col i (by simp [isOver_def, hov]) hsign (hor s) (hf _) (hf _) (hf _)
+
 private lemma r3_halfEdge_ext {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) {Q : Type*}
     (f g : Fin (4 * n) → Q) (htri : ∀ j s, f (D.crossing (c j) s) = g (D.crossing (c j) s))
     (hout : ∀ i ∉ Set.range c, ∀ s, f (D.crossing i s) = g (D.crossing i s)) : f = g := by
@@ -398,6 +421,7 @@ private lemma r3_halfEdge_ext {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fi
   by_cases hi : i ∈ Set.range c
   · obtain ⟨j, rfl⟩ := hi; exact htri j s
   · exact hout i hi s
+
 /-- Reidemeister III move on a valid triangle induces an equivalence of quandle colorings. -/
 def quandleColoringReidemeisterThreeEquiv {n : ℕ} (D : OrientedPDCode n)
     (c : Fin 3 ↪ Fin n) (h : D.HasReidemeisterThreeTriangle c) (Q : Type*) [RackStruct Q] :
@@ -477,6 +501,7 @@ def quandleColoringReidemeisterThreeEquiv {n : ℕ} (D : OrientedPDCode n)
         simp only [QuandleColoring.mkOfZeroOne_halfEdgeColor]
         rw [r3NewMap, r3Map_out D c _ _ _ _ _ hi]
     · rfl
+
 /-- Evaluation of `quandleColoringReidemeisterThreeEquiv` on half-edges outside the triangle. -/
 theorem quandleColoringReidemeisterThreeEquiv_halfEdge_of_notMem {n : ℕ}
     (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n) (h : D.HasReidemeisterThreeTriangle c)
@@ -486,6 +511,7 @@ theorem quandleColoringReidemeisterThreeEquiv_halfEdge_of_notMem {n : ℕ}
       col'.halfEdgeColor (D.crossing i s) := by
   change r3OldMap D c col'.halfEdgeColor (D.crossing i s) = col'.halfEdgeColor (D.crossing i s)
   exact r3Map_out D c _ _ _ _ _ hi s
+
 /-- Reidemeister invariance of finite quandle coloring counts (`|Col(D, Q)|`). -/
 theorem quandleColoringCount_reidemeisterInv {n m : ℕ} {D : OrientedPDCode n}
     {D' : OrientedPDCode m} (Q : Type*) [QuandleStruct Q] [Fintype Q] [DecidableEq Q]
@@ -522,17 +548,20 @@ def quandleColoringUnlinkEquiv (ms : Multiset Bool) (Q : Type*) [RackStruct Q] :
     fun h ↦ h.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
   left_inv c := by ext x <;> [exact x.elim0; rfl]
   right_inv _ := rfl
+
 /-- The `ms.card`-component unlink has `|Q| ^ ms.card` quandle colorings. -/
 @[simp] theorem card_quandleColoring_unlink (ms : Multiset Bool) (Q : Type*) [RackStruct Q]
     [Fintype Q] [DecidableEq Q] :
     Fintype.card (QuandleColoring (OrientedPDCode.unlink ms) Q) = (Fintype.card Q) ^ ms.card :=
   (Fintype.card_congr (quandleColoringUnlinkEquiv ms Q)).trans (by simp)
+
 /-- Every unknot diagram `OrientedPDCode.unknot o` has `|Q|` quandle colorings. -/
 @[simp] theorem card_quandleColoring_unknot (o : Bool) (Q : Type*) [RackStruct Q] [Fintype Q]
     [DecidableEq Q] : Fintype.card (QuandleColoring (OrientedPDCode.unknot o) Q) =
       Fintype.card Q := by
   rw [(unknot o).eq_unlink, crossinglessComponents_unknot, card_quandleColoring_unlink,
     Multiset.card_singleton, pow_one]
+
 private lemma braidClosure_edgePair_of_tbl {n : ℕ} (w : BraidWord n)
     (tbl : Fin w.length → Fin 4 → Fin w.length × Fin 4)
     (hinv : ∀ p : Fin w.length × Fin 4, tbl (tbl p.1 p.2).1 (tbl p.1 p.2).2 = p)
@@ -553,6 +582,7 @@ private lemma braidClosure_edgePair_of_tbl {n : ℕ} (w : BraidWord n)
     · simp [M, h2 j, w.edgePair_closure_crossingSlotEquiv_two j]
     · simp [M, h1 j, w.edgePair_closure_crossingSlotEquiv_one j]
   rw [hm]; simp [M]
+
 private def mkTwoGenFoxEquiv {n m : ℕ} (D : OrientedPDCode n) (k : ZMod m)
     (hcc : D.crossinglessComponentCount = 0) (hhe : D.halfEdge = 1) (g0 g1 : Fin n × Fin 4)
     (pairTbl : Fin n → Fin 4 → Fin n × Fin 4)
@@ -592,6 +622,7 @@ private def mkTwoGenFoxEquiv {n m : ℕ} (D : OrientedPDCode n) (k : ZMod m)
     · exact (Fin.cast hcc h).elim0
   right_inv p := by
     ext <;> dsimp only <;> rw [Equiv.symm_apply_apply] <;> [exact hg0 _ _; exact hg1 _ _]
+
 private lemma card_twoGen_zero {n : ℕ} {D : OrientedPDCode n} {m : ℕ} [NeZero m] (k : ZMod m)
     (hk : k = 0) (e : FoxColoring D.toPDCode m ≃ { p : ZMod m × ZMod m // k * p.1 = k * p.2 }) :
     Fintype.card (QuandleColoring D (Quandle.Dihedral m)) = m * m := by
@@ -599,6 +630,7 @@ private lemma card_twoGen_zero {n : ℕ} {D : OrientedPDCode n} {m : ℕ} [NeZer
     Equiv.subtypeUnivEquiv fun p ↦ show k * p.1 = k * p.2 by rw [hk, zero_mul, zero_mul]
   rw [Fintype.card_congr ((foxColoringEquivDihedral D m).symm.trans (e.trans s)), Fintype.card_prod,
     ZMod.card]
+
 private lemma card_twoGen_inv {n : ℕ} {D : OrientedPDCode n} {m : ℕ} [NeZero m] (k u : ZMod m)
     (hu : u * k = 1)
     (e : FoxColoring D.toPDCode m ≃ { p : ZMod m × ZMod m // k * p.1 = k * p.2 }) :
@@ -607,8 +639,10 @@ private lemma card_twoGen_inv {n : ℕ} {D : OrientedPDCode n} {m : ℕ} [NeZero
     ⟨fun p ↦ p.1.1, fun x ↦ ⟨(x, x), rfl⟩, fun p ↦ Subtype.ext (Prod.ext rfl (by
       have h := congrArg (u * ·) p.2; simpa [← mul_assoc, hu] using h)), fun _ ↦ rfl⟩
   rw [Fintype.card_congr ((foxColoringEquivDihedral D m).symm.trans (e.trans s)), ZMod.card]
+
 private def trefoilTbl {m : ℕ} (a b : ZMod m) : Fin 3 → Fin 4 → ZMod m :=
   ![![a, 2 * a - b, a, b], ![b, a, b, 2 * a - b], ![2 * a - b, b, 2 * a - b, a]]
+
 private lemma trefoil_fox_vals {m : ℕ} (f : FoxColoring rightHandedTrefoilPDCode.toPDCode m) :
     let v (i : Fin 3) (s : Fin 4) := f.halfEdgeColor (crossingSlotEquiv 3 (i, s))
     3 * v 0 0 = 3 * v 1 0 ∧ ∀ i s, v i s = trefoilTbl (v 0 0) (v 1 0) i s := by
@@ -632,6 +666,7 @@ private lemma trefoil_fox_vals {m : ℕ} (f : FoxColoring rightHandedTrefoilPDCo
   refine ⟨by have h := fx 1; rw [e02, ov 0, h13] at h; linear_combination -h, fun i s ↦ ?_⟩
   fin_cases i <;> fin_cases s <;>
     simp [trefoilTbl, ov 0, ov 1, ov 2, e02, e03, e12, e13, e22, e23, h13]
+
 /-- Fox `m`-colorings of `rightHandedTrefoilPDCode` reduce to pairs `(a, b)` with `3a = 3b`. -/
 def trefoilFoxEquiv (m : ℕ) :
     FoxColoring rightHandedTrefoilPDCode.toPDCode m ≃ { p : ZMod m × ZMod m // 3 * p.1 =
@@ -647,36 +682,46 @@ def trefoilFoxEquiv (m : ℕ) :
       fin_cases i <;> simp [trefoilTbl]
       · linear_combination -h3
       · linear_combination h3) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `rightHandedTrefoilPDCode` has `9` colorings by `Quandle.Dihedral 3`. -/
 theorem card_quandleColoring_trefoil_dihedral_three :
     Fintype.card (QuandleColoring rightHandedTrefoilPDCode (Quandle.Dihedral 3)) = 9 :=
   card_twoGen_zero 3 rfl (trefoilFoxEquiv 3)
+
 /-- `rightHandedTrefoilPDCode` has `5` colorings by `Quandle.Dihedral 5`. -/
 theorem card_quandleColoring_trefoil_dihedral_five :
     Fintype.card (QuandleColoring rightHandedTrefoilPDCode (Quandle.Dihedral 5)) = 5 :=
   card_twoGen_inv 3 2 rfl (trefoilFoxEquiv 5)
+
 private abbrev figureEightWord : BraidWord 3 := [(0, 1), (1, -1), (0, 1), (1, -1)]
+
 /-- Oriented PD-code of the 4-crossing figure-eight knot `4₁` as the closure of
 `σ₀ σ₁⁻¹ σ₀ σ₁⁻¹`. -/
 def figureEightPDCode : OrientedPDCode 4 :=
   BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)]
+
 private lemma figureEightPDCode_def :
     figureEightPDCode = BraidWord.closure (n := 3) [(0, 1), (1, -1), (0, 1), (1, -1)] := rfl
+
 private lemma figureEight_crossingsAt (p : Fin 3) :
     figureEightWord.crossingsAt p = ![([0, 2] : List (Fin 4)), [0, 1, 2, 3], [1, 3]] p := by
   fin_cases p <;> simp only [BraidWord.crossingsAt_cons, BraidWord.crossingsAt_nil] <;>
     simp [Fin.ext_iff]
+
 private lemma figureEight_crossingless : figureEightPDCode.crossinglessComponentCount = 0 := by
   change figureEightWord.closure.crossinglessComponentCount = 0
   rw [BraidWord.crossinglessComponentCount_closure, Finset.card_eq_zero,
     Finset.filter_eq_empty_iff]
   intro p _; rw [figureEight_crossingsAt p]; fin_cases p <;> simp
+
 private lemma figureEight_overPair (j : Fin 4) :
     figureEightPDCode.overPair j = ![true, false, true, false] j := by
   rw [figureEightPDCode_def, BraidWord.overPair_closure]; fin_cases j <;> decide
+
 private def figureEightPairTbl : Fin 4 → Fin 4 → Fin 4 × Fin 4 :=
   ![![(3, 2), (1, 3), (2, 3), (2, 2)], ![(3, 1), (3, 0), (2, 0), (0, 1)],
     ![(1, 2), (3, 3), (0, 3), (0, 2)], ![(1, 1), (1, 0), (0, 0), (2, 1)]]
+
 private lemma figureEight_edgePair (j s : Fin 4) :
     figureEightPDCode.edgePair.val (crossingSlotEquiv 4 (j, s)) =
       crossingSlotEquiv 4 (figureEightPairTbl j s) := by
@@ -718,11 +763,14 @@ private lemma figureEight_edgePair (j s : Fin 4) :
     · rw [n1 1]; dsimp; rw [r1 2]; rfl
     · rw [n0 2]; dsimp; rw [r00]; rfl
     · rw [n1 3]; dsimp; rw [r1 0]; rfl
+
 private lemma figureEight_halfEdge : figureEightPDCode.halfEdge = 1 :=
   figureEightPDCode_def ▸ figureEightWord.halfEdge_closure
+
 private def figureEightTbl {m : ℕ} (a b : ZMod m) : Fin 4 → Fin 4 → ZMod m :=
   ![![a, b, 2 * b - a, b], ![3 * a - 2 * b, a, 3 * a - 2 * b, b],
     ![3 * a - 2 * b, 2 * b - a, b, 2 * b - a], ![a, 3 * a - 2 * b, a, 2 * b - a]]
+
 private lemma figureEight_fox_vals {m : ℕ} (f : FoxColoring figureEightPDCode.toPDCode m) :
     let v (j s : Fin 4) := f.halfEdgeColor (crossingSlotEquiv 4 (j, s))
     5 * v 0 0 = 5 * v 0 1 ∧ ∀ j s, v j s = figureEightTbl (v 0 0) (v 0 1) j s := by
@@ -751,6 +799,7 @@ private lemma figureEight_fox_vals {m : ℕ} (f : FoxColoring figureEightPDCode.
   refine ⟨by rw [h10, h11, h13] at x1; linear_combination x1, fun j s ↦ ?_⟩
   fin_cases j <;> fin_cases s <;> simp [figureEightTbl, o0, o1, o2, o3, h02, h30, h33, h31, h10,
     h11, h13, h21, ep 0 3 2 2 rfl, ep 1 2 2 0 rfl]
+
 /-- Fox `m`-colorings of `figureEightPDCode` reduce to pairs `(a, b)` with `5a = 5b`. -/
 def figureEightFoxEquiv (m : ℕ) :
     FoxColoring figureEightPDCode.toPDCode m ≃ { p : ZMod m × ZMod m // 5 * p.1 = 5 * p.2 } :=
@@ -765,26 +814,31 @@ def figureEightFoxEquiv (m : ℕ) :
       · linear_combination h5
       · linear_combination -h5
       · ring) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `figureEightPDCode` has `25` colorings by `Quandle.Dihedral 5`. -/
 theorem card_quandleColoring_figureEight_dihedral_five :
     Fintype.card (QuandleColoring figureEightPDCode (Quandle.Dihedral 5)) = 25 :=
   card_twoGen_zero 5 rfl (figureEightFoxEquiv 5)
+
 /-- `figureEightPDCode` has `3` colorings by `Quandle.Dihedral 3`. -/
 theorem card_quandleColoring_figureEight_dihedral_three :
     Fintype.card (QuandleColoring figureEightPDCode (Quandle.Dihedral 3)) = 3 :=
   card_twoGen_inv 5 2 rfl (figureEightFoxEquiv 3)
+
 /-- The right-handed trefoil is not Reidemeister-equivalent to any oriented unknot. -/
 theorem not_reidemeisterEquiv_trefoil_unknot (o : Bool) :
     ¬ OrientedPDCode.ReidemeisterEquiv rightHandedTrefoilPDCode (OrientedPDCode.unknot o) := by
   intro h; have hc := quandleColoringCount_reidemeisterInv (Quandle.Dihedral 3) h
   rw [card_quandleColoring_trefoil_dihedral_three, card_quandleColoring_unknot,
     (Fintype.card_congr (Quandle.Dihedral.equivZMod 3)).trans (ZMod.card 3)] at hc; omega
+
 /-- The figure-eight knot is not Reidemeister-equivalent to any oriented unknot. -/
 theorem not_reidemeisterEquiv_figureEight_unknot (o : Bool) :
     ¬ OrientedPDCode.ReidemeisterEquiv figureEightPDCode (OrientedPDCode.unknot o) := by
   intro h; have hc := quandleColoringCount_reidemeisterInv (Quandle.Dihedral 5) h
   rw [card_quandleColoring_figureEight_dihedral_five, card_quandleColoring_unknot,
     (Fintype.card_congr (Quandle.Dihedral.equivZMod 5)).trans (ZMod.card 5)] at hc; omega
+
 /-- The right-handed trefoil and figure-eight knot are not Reidemeister-equivalent. -/
 theorem not_reidemeisterEquiv_trefoil_figureEight :
     ¬ OrientedPDCode.ReidemeisterEquiv rightHandedTrefoilPDCode figureEightPDCode := by
@@ -801,6 +855,7 @@ private def r3WeightTerm {Q A : Type*} [RackStruct Q] [AddCommGroup A] (φ : Q �
     else (if o3 then (1 : ℤ) else -1) • φ (a0, a0 ◃⁻¹ a3)
   else if o3 then (if o0 then (1 : ℤ) else -1) • φ (a3, a3 ◃⁻¹ a0)
     else (if o0 then (-1 : ℤ) else 1) • φ (a3, a0)
+
 private lemma r3WeightTerm_eq {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q A : Type*}
     [RackStruct Q] [AddCommGroup A] (φ : Q × Q → A) (col : QuandleColoring D Q) :
     D.crossingSign i • φ (col.overColor i, col.canonicalUnderColor i) =
@@ -821,6 +876,7 @@ private lemma r3WeightTerm_eq {m : ℕ} (D : OrientedPDCode m) (i : Fin m) {Q A 
       show (3 + 2 : Fin 4) = 1 from rfl, show (1 + 1 : Fin 4) = 2 from rfl,
       show (1 + 2 : Fin 4) = 3 from rfl, show (1 + 3 : Fin 4) = 0 from rfl,
       show (2 + 1 : Fin 4) = 3 from rfl, show (2 + 2 : Fin 4) = 0 from rfl]
+
 private lemma r3WeightTerm_cocycleExt {Q A : Type*} [RackStruct Q] [AddCommGroup A]
     (φ : Q × Q → A) [Shelf.RackTwoCocycle φ] (b o0 o3 : Bool) (x₀ x₁ : Shelf.CocycleExt φ) :
     let sg (o : Bool) (a : A) : A := if o then -a else a
@@ -828,6 +884,7 @@ private lemma r3WeightTerm_cocycleExt {Q A : Type*} [RackStruct Q] [AddCommGroup
       sg o0 ((r3Out2 b o3 x₀ x₁).fiber - x₀.fiber) +
         sg o3 ((r3Out1 b o0 x₀ x₁).fiber - x₁.fiber) := by
   cases b <;> cases o0 <;> cases o3 <;> simp [r3WeightTerm, r3Out2, r3Out1]
+
 private lemma r3_cocycle_sum {Q A : Type*} [RackStruct Q] [AddCommGroup A] (φ : Q × Q → A)
     (hφ : Shelf.IsRackTwoCocycle φ) (b0 b1 b2 o0 o3 o13 : Bool) (hacyc : b0 = b2 → b1 = b0)
     (a b c : Q) :
@@ -867,6 +924,7 @@ private lemma r3_cocycle_sum {Q A : Type*} [RackStruct Q] [AddCommGroup A] (φ :
   rw [hL0, hL1, hL2, hR0, hR1, hR2, congrArg Shelf.CocycleExt.fiber hn22,
     congrArg Shelf.CocycleExt.fiber hn21, congrArg Shelf.CocycleExt.fiber hn11]
   simp only [xa, xb, xc]; cases o0 <;> cases o3 <;> cases o13 <;> dsimp <;> abel
+
 /-- Reidemeister III triangle move preserves `boltzmannWeight` for any rack 2-cocycle. -/
 theorem boltzmannWeight_reidemeisterThree {n : ℕ} (D : OrientedPDCode n) (c : Fin 3 ↪ Fin n)
     (h : D.HasReidemeisterThreeTriangle c) (Q : Type*) [RackStruct Q] (A : Type*) [AddCommGroup A]
@@ -927,6 +985,7 @@ theorem boltzmannWeight_reidemeisterThree {n : ℕ} (D : OrientedPDCode n) (c : 
     r3_orientation_new D c (j := 2) (s := 0) rfl, ho23, ho10, ho20]
   exact r3_cocycle_sum φ hφ _ _ _ _ _ _
     ((hasReidemeisterThreeTriangle_iff D.toPDCode c).mp h).2.2.2 _ _ _
+
 /-- **Carter--Jelsovsky--Kamada--Langford--Saito (CJKLS) theorem**: for a finite quandle `Q`,
 an abelian group `A`, and any quandle 2-cocycle `φ`, the Boltzmann state-sum partition function
 `quandleCocyclePartition D Q A φ` is invariant under oriented Reidemeister I–III moves. -/
@@ -970,18 +1029,23 @@ end BoltzmannR3AndInv
 /-! ### Solomon Link Separation Witness via `Quandle.dihedralFourCocycle` -/
 section SolomonWitness
 private abbrev solomonWord : BraidWord 2 := [(0, 1), (0, 1), (0, 1), (0, 1)]
+
 /-- Oriented PD-code of the 4-crossing `(2, 4)`-torus link (Solomon's link). -/
 @[expose] def solomonLinkPDCode : OrientedPDCode 4 :=
   BraidWord.closure (n := 2) [(0, 1), (0, 1), (0, 1), (0, 1)]
+
 /-- Definitional unfolding of `solomonLinkPDCode`. -/
 theorem solomonLinkPDCode_def :
     solomonLinkPDCode = BraidWord.closure (n := 2) [(0, 1), (0, 1), (0, 1), (0, 1)] := rfl
+
 private def solomonPairTbl : Fin 4 → Fin 4 → Fin 4 × Fin 4 :=
   ![![(3, 1), (1, 0), (1, 3), (3, 2)], ![(0, 1), (2, 0), (2, 3), (0, 2)],
     ![(1, 1), (3, 0), (3, 3), (1, 2)], ![(2, 1), (0, 0), (0, 3), (2, 2)]]
+
 private lemma solomon_crossingsAt (p : Fin 2) : solomonWord.crossingsAt p = [0, 1, 2, 3] := by
   simp only [BraidWord.crossingsAt_cons,
     BraidWord.crossingsAt_nil]; fin_cases p <;> simp [Fin.ext_iff]
+
 private lemma solomon_edgePair (j s : Fin 4) :
     solomonLinkPDCode.edgePair.val (crossingSlotEquiv 4 (j, s)) =
       crossingSlotEquiv 4 (solomonPairTbl j s) := by
@@ -998,20 +1062,26 @@ private lemma solomon_edgePair (j s : Fin 4) :
   refine braidClosure_edgePair_of_tbl solomonWord solomonPairTbl (by decide) (by decide) ?_ ?_ j s
   · intro k; rw [hss k, hn 1 k, is (k + 1)]; fin_cases k <;> rfl
   · intro k; rw [hs k, hn 0 k, io (k + 1)]; fin_cases k <;> rfl
+
 private lemma solomon_halfEdge : solomonLinkPDCode.halfEdge = 1 :=
   solomonLinkPDCode_def ▸ solomonWord.halfEdge_closure
+
 private lemma solomon_crossing (j s : Fin 4) : solomonLinkPDCode.crossing j s =
     crossingSlotEquiv 4 (j, s) :=
   solomonLinkPDCode_def ▸ solomonWord.crossing_closure j s
+
 private lemma solomon_overPair (j : Fin 4) : solomonLinkPDCode.overPair j = true := by
   rw [solomonLinkPDCode_def, BraidWord.overPair_closure]; fin_cases j <;> rfl
+
 private lemma solomon_crossingless : solomonLinkPDCode.crossinglessComponentCount = 0 := by
   rw [solomonLinkPDCode_def, BraidWord.crossinglessComponentCount_closure, Finset.card_eq_zero,
     Finset.filter_eq_empty_iff]; intro p _; simp [solomon_crossingsAt p]
+
 private def solomonTbl {m : ℕ} (a b : ZMod m) : Fin 4 → Fin 4 → ZMod m :=
   ![![a, b, 2 * b - a, b], ![b, 2 * b - a, 3 * b - 2 * a, 2 * b - a],
     ![2 * b - a, 3 * b - 2 * a, 4 * b - 3 * a, 3 * b - 2 * a],
     ![3 * b - 2 * a, 4 * b - 3 * a, 5 * b - 4 * a, 4 * b - 3 * a]]
+
 private lemma solomon_fox_vals {m : ℕ} (f : FoxColoring solomonLinkPDCode.toPDCode m) :
     let v (j s : Fin 4) := f.halfEdgeColor (crossingSlotEquiv 4 (j, s))
     4 * v 0 0 = 4 * v 0 1 ∧ ∀ j s, v j s = solomonTbl (v 0 0) (v 0 1) j s := by
@@ -1041,6 +1111,7 @@ private lemma solomon_fox_vals {m : ℕ} (f : FoxColoring solomonLinkPDCode.toPD
   refine ⟨by linear_combination -h31' + h31, fun j s ↦ ?_⟩
   fin_cases j <;> fin_cases s <;>
     simp [solomonTbl, ov, h02, h10, h11, h12, h20, h21, h22, h30, h31, h32]
+
 /-- Fox `m`-colorings of `solomonLinkPDCode` reduce to pairs `(a, b)` with `4a = 4b`. -/
 def solomonFoxEquiv (m : ℕ) :
     FoxColoring solomonLinkPDCode.toPDCode m ≃ { p : ZMod m × ZMod m // 4 * p.1 = 4 * p.2 } :=
@@ -1054,19 +1125,23 @@ def solomonFoxEquiv (m : ℕ) :
     (fun _ j ↦ by simp only [solomon_overPair,
       ↓reduceIte]; fin_cases j <;> simp [solomonTbl] <;> ring)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- `solomonLinkPDCode` has `16` colorings by `Quandle.Dihedral 4`. -/
 theorem card_quandleColoring_solomon_dihedralFour :
     Fintype.card (QuandleColoring solomonLinkPDCode (Quandle.Dihedral 4)) = 16 :=
   card_twoGen_zero 4 rfl (solomonFoxEquiv 4)
+
 /-- Any 2-component unlink `OrientedPDCode.unlink {o₁, o₂}` also has `16` `Dihedral 4` colorings. -/
 theorem card_quandleColoring_twoUnlink_dihedralFour (o₁ o₂ : Bool) :
     Fintype.card (QuandleColoring (OrientedPDCode.unlink {o₁, o₂}) (Quandle.Dihedral 4)) = 16 := by
   rw [card_quandleColoring_unlink,
     (Fintype.card_congr (Quandle.Dihedral.equivZMod 4)).trans (ZMod.card 4),
     Multiset.insert_eq_cons, Multiset.card_cons, Multiset.card_singleton]; norm_num
+
 /-- Explicit `Quandle.Dihedral 4`-coloring of `solomonLinkPDCode` generated by `(0, 1)`. -/
 def solomonWitnessColoring : QuandleColoring solomonLinkPDCode (Quandle.Dihedral 4) :=
   foxColoringEquivDihedral solomonLinkPDCode 4 ((solomonFoxEquiv 4).symm ⟨(0, 1), rfl⟩)
+
 /-- `solomonWitnessColoring` has nonzero Boltzmann weight `1 : ZMod 2` for `dihedralFourCocycle`. -/
 theorem boltzmannWeight_solomonWitnessColoring :
     boltzmannWeight solomonLinkPDCode (Quandle.Dihedral 4) (ZMod 2)
@@ -1087,6 +1162,7 @@ theorem boltzmannWeight_solomonWitnessColoring :
     QuandleColoring.underInColor_def, hsign, ↓reduceIte, hui, one_smul, heval,
     Quandle.dihedralFourCocycle_ofZMod]
   decide
+
 /-- The `1`-coefficient of the `Dihedral 4` cocycle state sum of `solomonLinkPDCode` is nonzero. -/
 theorem coeff_quandleCocyclePartition_solomon_one_ne_zero :
     (quandleCocyclePartition solomonLinkPDCode (Quandle.Dihedral 4) (ZMod 2)
@@ -1100,6 +1176,7 @@ theorem coeff_quandleCocyclePartition_solomon_one_ne_zero :
       (Finset.single_le_sum (fun c _ ↦ ?_) (Finset.mem_univ solomonWitnessColoring))
     simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]; split_ifs <;> omega
   omega
+
 /-- The `1`-coefficient of the `Dihedral 4` cocycle state sum of any 2-unlink vanishes. -/
 theorem coeff_quandleCocyclePartition_unlink_one_eq_zero (o₁ o₂ : Bool) :
     (quandleCocyclePartition (OrientedPDCode.unlink {o₁, o₂}) (Quandle.Dihedral 4) (ZMod 2)
@@ -1110,6 +1187,7 @@ theorem coeff_quandleCocyclePartition_unlink_one_eq_zero (o₁ o₂ : Bool) :
   have hw : boltzmannWeight (OrientedPDCode.unlink {o₁, o₂}) (Quandle.Dihedral 4) (ZMod 2)
       Quandle.dihedralFourCocycle c = 0 := by simp [boltzmannWeight_def]
   simp only [hw, AddMonoidAlgebra.coeff_single, Finsupp.single_apply]; decide
+
 /-- Although `solomonLinkPDCode` and `OrientedPDCode.unlink {o₁, o₂}` both have `16`
 `Quandle.Dihedral 4`-colorings, the CJKLS 2-cocycle partition function separates them. -/
 theorem not_reidemeisterEquiv_solomon_unlink (o₁ o₂ : Bool) :

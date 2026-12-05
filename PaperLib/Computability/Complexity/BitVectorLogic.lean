@@ -890,82 +890,111 @@ theorem BVFormula.neq_eq (t₁ t₂ : BVTerm) : BVFormula.neq t₁ t₂ = .not (
 
 @[simp] theorem BVTerm.eval_var (w : ℕ) (σ : ℕ → BitVec w) (i : ℕ) :
     (BVTerm.var i).eval w σ = σ i := rfl
+
 @[simp] theorem BVTerm.eval_const (w : ℕ) (σ : ℕ → BitVec w) (c : ℕ) :
     (BVTerm.const c).eval w σ = BitVec.ofNat w c := rfl
+
 @[simp] theorem BVTerm.eval_bitNot (w : ℕ) (σ : ℕ → BitVec w) (t : BVTerm) :
     (BVTerm.bitNot t).eval w σ = ~~~(t.eval w σ) := rfl
+
 @[simp] theorem BVTerm.eval_bitAnd (w : ℕ) (σ : ℕ → BitVec w) (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).eval w σ = (t₁.eval w σ &&& t₂.eval w σ) := rfl
+
 @[simp] theorem BVTerm.eval_bitOr (w : ℕ) (σ : ℕ → BitVec w) (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).eval w σ = (t₁.eval w σ ||| t₂.eval w σ) := rfl
 
 @[simp] theorem BVFormula.eval_eq (w : ℕ) (σ : ℕ → BitVec w) (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).eval w σ = decide (t₁.eval w σ = t₂.eval w σ) := rfl
+
 @[simp] theorem BVFormula.eval_not (w : ℕ) (σ : ℕ → BitVec w) (φ : BVFormula) :
     (BVFormula.not φ).eval w σ = !(φ.eval w σ) := rfl
+
 @[simp] theorem BVFormula.eval_and (w : ℕ) (σ : ℕ → BitVec w) (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).eval w σ = (φ₁.eval w σ && φ₂.eval w σ) := rfl
+
 @[simp] theorem BVFormula.eval_neq (w : ℕ) (σ : ℕ → BitVec w) (t₁ t₂ : BVTerm) :
     (BVFormula.neq t₁ t₂).eval w σ = !(decide (t₁.eval w σ = t₂.eval w σ)) := rfl
 
 @[simp] theorem BVTerm.constantsBelow_var (b i : ℕ) :
     (BVTerm.var i).ConstantsBelow b ↔ True := Iff.rfl
+
 @[simp] theorem BVTerm.constantsBelow_const (b c : ℕ) :
     (BVTerm.const c).ConstantsBelow b ↔ c < b := Iff.rfl
+
 @[simp] theorem BVTerm.constantsBelow_bitNot (b : ℕ) (t : BVTerm) :
     (BVTerm.bitNot t).ConstantsBelow b ↔ t.ConstantsBelow b := Iff.rfl
+
 theorem BVTerm.constantsBelow_bitAnd_iff (b : ℕ) (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).ConstantsBelow b ↔ t₁.ConstantsBelow b ∧ t₂.ConstantsBelow b := Iff.rfl
+
 theorem BVTerm.constantsBelow_bitOr_iff (b : ℕ) (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).ConstantsBelow b ↔ t₁.ConstantsBelow b ∧ t₂.ConstantsBelow b := Iff.rfl
 
 theorem BVFormula.constantsBelow_eq_iff (b : ℕ) (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).ConstantsBelow b ↔ t₁.ConstantsBelow b ∧ t₂.ConstantsBelow b := Iff.rfl
+
 @[simp] theorem BVFormula.constantsBelow_not (b : ℕ) (φ : BVFormula) :
     (BVFormula.not φ).ConstantsBelow b ↔ φ.ConstantsBelow b := Iff.rfl
+
 theorem BVFormula.constantsBelow_and_iff (b : ℕ) (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).ConstantsBelow b ↔ φ₁.ConstantsBelow b ∧ φ₂.ConstantsBelow b := Iff.rfl
 
 @[simp] theorem BVTerm.evalBit_var (s : ℕ → Bool) (j i : ℕ) :
     (BVTerm.var i).evalBit s j = s i := rfl
+
 @[simp] theorem BVTerm.evalBit_const (s : ℕ → Bool) (j c : ℕ) :
     (BVTerm.const c).evalBit s j = c.testBit j := rfl
+
 @[simp] theorem BVTerm.evalBit_bitNot (s : ℕ → Bool) (j : ℕ) (t : BVTerm) :
     (BVTerm.bitNot t).evalBit s j = !(t.evalBit s j) := rfl
+
 @[simp] theorem BVTerm.evalBit_bitAnd (s : ℕ → Bool) (j : ℕ) (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).evalBit s j = (t₁.evalBit s j && t₂.evalBit s j) := rfl
+
 @[simp] theorem BVTerm.evalBit_bitOr (s : ℕ → Bool) (j : ℕ) (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).evalBit s j = (t₁.evalBit s j || t₂.evalBit s j) := rfl
 
 @[simp] theorem BVTerm.maxConstSize_var (i : ℕ) : (BVTerm.var i).maxConstSize = 0 := rfl
+
 @[simp] theorem BVTerm.maxConstSize_const (c : ℕ) : (BVTerm.const c).maxConstSize = c.size := rfl
+
 @[simp] theorem BVTerm.maxConstSize_bitNot (t : BVTerm) :
     (BVTerm.bitNot t).maxConstSize = t.maxConstSize := rfl
+
 @[simp] theorem BVTerm.maxConstSize_bitAnd (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).maxConstSize = max t₁.maxConstSize t₂.maxConstSize := rfl
+
 @[simp] theorem BVTerm.maxConstSize_bitOr (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).maxConstSize = max t₁.maxConstSize t₂.maxConstSize := rfl
 
 @[simp] theorem BVFormula.maxConstSize_eq (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).maxConstSize = max t₁.maxConstSize t₂.maxConstSize := rfl
+
 @[simp] theorem BVFormula.maxConstSize_not (φ : BVFormula) :
     (BVFormula.not φ).maxConstSize = φ.maxConstSize := rfl
+
 @[simp] theorem BVFormula.maxConstSize_and (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).maxConstSize = max φ₁.maxConstSize φ₂.maxConstSize := rfl
 
 @[simp] theorem BVTerm.tokens_var (i : ℕ) : (BVTerm.var i).tokens = [⟨.var, i⟩] := rfl
+
 @[simp] theorem BVTerm.tokens_const (c : ℕ) : (BVTerm.const c).tokens = [⟨.const, c⟩] := rfl
+
 @[simp] theorem BVTerm.tokens_bitNot (t : BVTerm) :
     (BVTerm.bitNot t).tokens = t.tokens ++ [⟨.bitNot, 0⟩] := rfl
+
 @[simp] theorem BVTerm.tokens_bitAnd (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).tokens = t₁.tokens ++ t₂.tokens ++ [⟨.bitAnd, 0⟩] := rfl
+
 @[simp] theorem BVTerm.tokens_bitOr (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).tokens = t₁.tokens ++ t₂.tokens ++ [⟨.bitOr, 0⟩] := rfl
 
 @[simp] theorem BVFormula.tokens_eq (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).tokens = t₁.tokens ++ t₂.tokens ++ [⟨.eq, 0⟩] := rfl
+
 @[simp] theorem BVFormula.tokens_not (φ : BVFormula) :
     (BVFormula.not φ).tokens = φ.tokens ++ [⟨.lnot, 0⟩] := rfl
+
 @[simp] theorem BVFormula.tokens_and (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).tokens = φ₁.tokens ++ φ₂.tokens ++ [⟨.land, 0⟩] := rfl
 
@@ -974,10 +1003,12 @@ theorem BVFormula.constantsBelow_and_iff (b : ℕ) (φ₁ φ₂ : BVFormula) :
     evalTokenStep slices st ⟨.eq, a⟩ =
       (st.1.tail.tail, st.2.1 ++ [st.1.tail.headD [] == st.1.headD []],
         (st.1.tail.headD [] == st.1.headD []) :: st.2.2) := rfl
+
 @[simp] theorem evalTokenStep_lnot (slices : List (List Bool × ℕ))
     (st : List (List Bool) × List Bool × List Bool) (a : ℕ) :
     evalTokenStep slices st ⟨.lnot, a⟩ =
       (st.1, st.2.1, (!(st.2.2.headD false)) :: st.2.2.tail) := rfl
+
 @[simp] theorem evalTokenStep_land (slices : List (List Bool × ℕ))
     (st : List (List Bool) × List Bool × List Bool) (a : ℕ) :
     evalTokenStep slices st ⟨.land, a⟩ =
@@ -988,32 +1019,42 @@ theorem BVFormula.constantsBelow_and_iff (b : ℕ) (φ₁ φ₂ : BVFormula) :
       decide (∀ p ∈ slices,
         t₁.evalBit (fun v ↦ p.1.getD v false) p.2 =
           t₂.evalBit (fun v ↦ p.1.getD v false) p.2) := rfl
+
 @[simp] theorem BVFormula.evalSlices_not (slices : List (List Bool × ℕ)) (φ : BVFormula) :
     (BVFormula.not φ).evalSlices slices = !(φ.evalSlices slices) := rfl
+
 @[simp] theorem BVFormula.evalSlices_and (slices : List (List Bool × ℕ)) (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).evalSlices slices =
       (φ₁.evalSlices slices && φ₂.evalSlices slices) := rfl
 
 @[simp] theorem BVTerm.varBound_var (i : ℕ) : (BVTerm.var i).varBound = i + 1 := rfl
+
 @[simp] theorem BVTerm.varBound_const (c : ℕ) : (BVTerm.const c).varBound = 0 := rfl
+
 @[simp] theorem BVTerm.varBound_bitNot (t : BVTerm) :
     (BVTerm.bitNot t).varBound = t.varBound := rfl
+
 @[simp] theorem BVTerm.varBound_bitAnd (t₁ t₂ : BVTerm) :
     (BVTerm.bitAnd t₁ t₂).varBound = max t₁.varBound t₂.varBound := rfl
+
 @[simp] theorem BVTerm.varBound_bitOr (t₁ t₂ : BVTerm) :
     (BVTerm.bitOr t₁ t₂).varBound = max t₁.varBound t₂.varBound := rfl
 
 @[simp] theorem BVFormula.varBound_eq (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).varBound = max t₁.varBound t₂.varBound := rfl
+
 @[simp] theorem BVFormula.varBound_not (φ : BVFormula) :
     (BVFormula.not φ).varBound = φ.varBound := rfl
+
 @[simp] theorem BVFormula.varBound_and (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).varBound = max φ₁.varBound φ₂.varBound := rfl
 
 @[simp] theorem BVFormula.eqAtoms_eq (t₁ t₂ : BVTerm) :
     (BVFormula.eq t₁ t₂).eqAtoms = [(t₁, t₂)] := rfl
+
 @[simp] theorem BVFormula.eqAtoms_not (φ : BVFormula) :
     (BVFormula.not φ).eqAtoms = φ.eqAtoms := rfl
+
 @[simp] theorem BVFormula.eqAtoms_and (φ₁ φ₂ : BVFormula) :
     (BVFormula.and φ₁ φ₂).eqAtoms = φ₁.eqAtoms ++ φ₂.eqAtoms := rfl
 

@@ -53,6 +53,7 @@ namespace GenContFract
 section KestenCongruenceMixing
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 private lemma gaussMeasure_compl_Ico : gaussMeasure (Set.Ico (0 : ℝ) 1)ᶜ = 0 := by

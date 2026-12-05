@@ -1183,7 +1183,7 @@ end FiniteDual
 
 end PlanarHasseDual
 
-/-! ### 3. Concrete Strongly Planar Witnesses (`Fin 2` and `Bool × Bool`) -/
+/-! ### 3. Concrete Strongly Planar Witness (`Fin 2`) -/
 
 section Witnesses
 

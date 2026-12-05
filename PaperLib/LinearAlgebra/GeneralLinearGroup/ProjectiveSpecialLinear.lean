@@ -210,19 +210,25 @@ theorem coe_ofEntries (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
 
 @[simp] theorem ofEntries_apply_zero_zero (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     (ofEntries a b c d hdet : GL (Fin 2) ℝ) 0 0 = a := by rfl
+
 @[simp] theorem ofEntries_apply_zero_one (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     (ofEntries a b c d hdet : GL (Fin 2) ℝ) 0 1 = b := by rfl
+
 @[simp] theorem ofEntries_apply_one_zero (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     (ofEntries a b c d hdet : GL (Fin 2) ℝ) 1 0 = c := by rfl
+
 @[simp] theorem ofEntries_apply_one_one (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     (ofEntries a b c d hdet : GL (Fin 2) ℝ) 1 1 = d := by rfl
 
 theorem coe_ofEntries_apply_zero_zero (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     ((ofEntries a b c d hdet : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) 0 0 = a := by rfl
+
 theorem coe_ofEntries_apply_zero_one (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     ((ofEntries a b c d hdet : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) 0 1 = b := by rfl
+
 theorem coe_ofEntries_apply_one_zero (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     ((ofEntries a b c d hdet : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = c := by rfl
+
 theorem coe_ofEntries_apply_one_one (a b c d : ℝ) (hdet : 0 < a * d - b * c) :
     ((ofEntries a b c d hdet : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) 1 1 = d := by rfl
 

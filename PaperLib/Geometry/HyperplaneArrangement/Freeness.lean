@@ -146,16 +146,19 @@ private lemma liftInlDeriv_rename_inl (θ : Derivation K (MvPolynomial σ₁ K) 
       MvPolynomial.rename Sum.inl (θ (linearPoly α)) := by
   classical rw [deriv_apply_linearPoly, linearPoly_def, map_sum, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by simp [map_mul, Derivation.leibniz, liftInlDeriv]
+
 private lemma liftInrDeriv_rename_inr (θ : Derivation K (MvPolynomial σ₂ K) (MvPolynomial σ₂ K))
     (β : Dual K (σ₂ → K)) : liftInrDeriv (σ₁ := σ₁) θ (MvPolynomial.rename Sum.inr (linearPoly β)) =
       MvPolynomial.rename Sum.inr (θ (linearPoly β)) := by
   classical rw [deriv_apply_linearPoly, linearPoly_def, map_sum, map_sum, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by simp [map_mul, Derivation.leibniz, liftInrDeriv]
+
 private lemma liftInlDeriv_rename_inr (θ : Derivation K (MvPolynomial σ₁ K) (MvPolynomial σ₁ K))
     (β : Dual K (σ₂ → K)) :
     liftInlDeriv (σ₂ := σ₂) θ (MvPolynomial.rename Sum.inr (linearPoly β)) = 0 := by
   classical rw [linearPoly_def, map_sum, map_sum]
   exact Finset.sum_eq_zero fun j _ ↦ by simp [map_mul, Derivation.leibniz, liftInlDeriv]
+
 private lemma liftInrDeriv_rename_inl (θ : Derivation K (MvPolynomial σ₂ K) (MvPolynomial σ₂ K))
     (α : Dual K (σ₁ → K)) :
     liftInrDeriv (σ₁ := σ₁) θ (MvPolynomial.rename Sum.inl (linearPoly α)) = 0 := by
@@ -581,10 +584,13 @@ private noncomputable def shiftAlgEquiv (v : σ → K) : MvPolynomial σ K ≃�
   AlgEquiv.ofAlgHom (MvPolynomial.aeval fun i ↦ X i + C (v i))
     (MvPolynomial.aeval fun i ↦ X i - C (v i))
     (MvPolynomial.algHom_ext fun i ↦ by simp) (MvPolynomial.algHom_ext fun i ↦ by simp)
+
 private lemma shiftAlgEquiv_X (v : σ → K) (i : σ) : shiftAlgEquiv v (X i) = X i + C (v i) :=
   MvPolynomial.aeval_X _ i
+
 private lemma shiftAlgEquiv_symm_X (v : σ → K) (i : σ) :
     (shiftAlgEquiv v).symm (X i) = X i - C (v i) := MvPolynomial.aeval_X _ i
+
 private lemma shiftAlgEquiv_linearPoly [Fintype σ] (v : σ → K) (α : Dual K (σ → K)) :
     shiftAlgEquiv v (linearPoly α) = linearPoly α + C (α v) := by
   classical
@@ -615,10 +621,12 @@ private noncomputable def shiftDeriv (v : σ → K)
         b • shiftAlgEquiv v (θ ((shiftAlgEquiv v).symm a))
     rw [map_mul, Derivation.leibniz, map_add, smul_eq_mul, smul_eq_mul, map_mul, map_mul,
       AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply, smul_eq_mul, smul_eq_mul]
+
 private lemma shiftDeriv_X (v : σ → K) (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K))
     (i : σ) : shiftDeriv v θ (X i) = shiftAlgEquiv v (θ (X i)) := by
   change shiftAlgEquiv v (θ ((shiftAlgEquiv v).symm (X i))) = _
   rw [shiftAlgEquiv_symm_X, map_sub, MvPolynomial.derivation_C, sub_zero]
+
 private lemma shiftDeriv_apply_eq (v : σ → K)
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (p : MvPolynomial σ K) :
     shiftDeriv v θ (shiftAlgEquiv v p) = shiftAlgEquiv v (θ p) := by
@@ -994,6 +1002,7 @@ variable (K : Type*) [Field K]
 /-- Positive witness: `coordPlanesCentral K` in `Fin 2 → K` is free with exponents `{1, 1}`. -/
 theorem isFreeCentral_coordPlanesCentral : IsFreeCentral (coordPlanesCentral K) :=
   isFreeCentral_of_finrank_eq_two (by simp) (coordPlanesCentral K)
+
 theorem exponents_coordPlanesCentral : exponents (coordPlanesCentral K) = {1, 1} := by
   have hne : (coordPlanesCentral K).Nonempty :=
     Finset.card_pos.mp (by rw [coordPlanesCentral_card]; omega)
@@ -1002,11 +1011,14 @@ theorem exponents_coordPlanesCentral : exponents (coordPlanesCentral K) = {1, 1}
 private lemma proj3_ne_zero (i : Fin 3) :
     (LinearMap.proj (R := K) (φ := fun _ : Fin 3 ↦ K) i : Dual K (Fin 3 → K)) ≠ 0 := fun h ↦ by
   have := LinearMap.congr_fun h (Pi.single i (1 : K)); simp at this
+
 private def sumForm3 : Dual K (Fin 3 → K) :=
   LinearMap.proj (R := K) (φ := fun _ : Fin 3 ↦ K) (0 : Fin 3) +
     LinearMap.proj (R := K) (φ := fun _ : Fin 3 ↦ K) (1 : Fin 3) +
     LinearMap.proj (R := K) (φ := fun _ : Fin 3 ↦ K) (2 : Fin 3)
+
 private lemma sumForm3_apply (x : Fin 3 → K) : sumForm3 K x = x 0 + x 1 + x 2 := by simp [sumForm3]
+
 private lemma sumForm3_ne_zero : sumForm3 K ≠ 0 := fun h ↦ by
   have := LinearMap.congr_fun h (Pi.single (0 : Fin 3) (1 : K))
   rw [sumForm3_apply] at this; simp at this

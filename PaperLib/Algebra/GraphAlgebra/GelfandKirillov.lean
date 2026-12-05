@@ -50,6 +50,7 @@ private lemma start_mem_dropLast {a b : V} {p : Path a b} (hp : 0 < p.length) :
   have h0 : 0 < p.vertices.dropLast.length := by
     rw [List.length_dropLast, Path.vertices_length]; omega
   have hm := List.getElem_mem h0; rwa [List.getElem_dropLast, Path.getElem_vertices_zero] at hm
+
 private lemma comp_right_nil_of_isCycle {v : V} {p q : Path v v}
     (hp : 0 < p.length) (hpq : (p.comp q).IsCycle) : q = Path.nil := by
   have hnd := hpq.2
@@ -57,14 +58,17 @@ private lemma comp_right_nil_of_isCycle {v : V} {p q : Path v v}
     List.nodup_append] at hnd
   refine (Path.length_eq_zero_iff q).mp ?_; by_contra hqpos
   exact hnd.2.2 v (start_mem_dropLast hp) v (start_mem_dropLast (Nat.pos_of_ne_zero hqpos)) rfl
+
 private def wordPath {v : V} (c₁ c₂ : Path v v) : List Bool → Path v v
   | [] => Path.nil | b :: bs => (if b then c₁ else c₂).comp (wordPath c₁ c₂ bs)
+
 private lemma wordPath_length_le {v : V} (c₁ c₂ : Path v v) (w : List Bool) :
     (wordPath c₁ c₂ w).length ≤ w.length * max c₁.length c₂.length := by
   induction w with | nil => simp [wordPath] | cons b bs ih =>
     simp only [wordPath, Path.length_comp, List.length_cons, Nat.add_mul, one_mul]
     have : (if b then c₁ else c₂).length ≤ max c₁.length c₂.length := by cases b <;> simp
     omega
+
 private lemma wordPath_injective {v : V} {c₁ c₂ : Path v v} (h₁ : c₁.IsCycle) (h₂ : c₂.IsCycle)
     (hne : c₁ ≠ c₂) : Function.Injective (wordPath c₁ c₂) := by
   have hhead : ∀ {a₁ a₂ p₁ p₂ : Path v v}, a₁.IsCycle → a₂.IsCycle →
@@ -89,6 +93,7 @@ private lemma wordPath_injective {v : V} {c₁ c₂ : Path v v} (h₁ : c₁.IsC
       have heq := hhead (by cases b₁ <;> assumption) (by cases b₂ <;> assumption) h
       obtain rfl : b₁ = b₂ := by cases b₁ <;> cases b₂ <;> simp_all
       exact congrArg (b₁ :: ·) (ih (Path.comp_injective_right _ h))
+
 private lemma subspacePowGrowth_eq_top_of_exp {k A : Type*} [Field k] [Ring A] [Algebra k A]
     (W : Submodule k A) (hW : Module.Finite k W) (h1 : (1 : A) ∈ W)
     {L : ℕ} (hL : 1 ≤ L) (hexp : ∀ m : ℕ, 1 ≤ m → 2 ^ m ≤ Module.finrank k ↑(W ^ (L * m))) :

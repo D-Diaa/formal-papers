@@ -51,18 +51,22 @@ variable {d : ℕ}
     (((∑ i : Fin d, b i * k i : ℤ) : ℝ) : ℂ) =
       ((-(∑ i : Fin d, b i * k i : ℤ) : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
   exact Complex.exp_int_mul_two_pi_mul_I _
+
 @[simp] theorem expChar_add_zLatticeVec_left (ξ : EuclideanSpace ℝ (Fin d)) (k b : Fin d → ℤ) :
     expChar (ξ + zLatticeVec k) (zLatticeVec b) = expChar ξ (zLatticeVec b) := by
   rw [expChar_add_left, expChar_zLatticeVec, mul_one]
+
 @[simp] theorem expChar_add_zLatticeVec_right (ξ : EuclideanSpace ℝ (Fin d)) (b k : Fin d → ℤ) :
     expChar (zLatticeVec b) (ξ + zLatticeVec k) = expChar (zLatticeVec b) ξ := by
   rw [expChar_add_right, expChar_zLatticeVec, mul_one]
+
 /-- Moving an integer matrix operator across `expChar` transposes it. -/
 theorem expChar_toEuclideanCLM_left (R : Matrix (Fin d) (Fin d) ℤ)
     (x y : EuclideanSpace ℝ (Fin d)) :
     expChar (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ)) x) y =
       expChar x (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ)) y) := by
   rw [expChar_def, expChar_def, inner_toEuclideanCLM_left, Matrix.transpose_map]
+
 /-- Moving an inverse integer matrix operator across `expChar` yields the inverse transpose. -/
 theorem expChar_toEuclideanCLM_inv_left (R : Matrix (Fin d) (Fin d) ℤ)
     (x y : EuclideanSpace ℝ (Fin d)) :
@@ -70,10 +74,12 @@ theorem expChar_toEuclideanCLM_inv_left (R : Matrix (Fin d) (Fin d) ℤ)
       expChar x (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ))⁻¹ y) := by
   rw [expChar_def, expChar_def, inner_toEuclideanCLM_left, Matrix.transpose_map,
     ← transpose_nonsing_inv]
+
 private lemma biUnion_image_eq_product_image {α β γ : Type*} [DecidableEq γ]
     (A : Finset α) (B : Finset β) (f : α → β → γ) :
     (A.biUnion fun a ↦ B.image fun b ↦ f a b) = (A ×ˢ B).image (fun p ↦ f p.1 p.2) := by
   ext z; simp only [Finset.mem_biUnion, Finset.mem_image, Finset.mem_product, Prod.exists]; tauto
+
 private lemma card_biUnion_image_eq_mul {α β γ : Type*} [DecidableEq γ]
     (A : Finset α) (B : Finset β) (f : α → β → γ)
     (hinj : ∀ a ∈ A, ∀ b ∈ B, ∀ a' ∈ A, ∀ b' ∈ B, f a b = f a' b' → a = a' ∧ b = b') :
@@ -81,6 +87,7 @@ private lemma card_biUnion_image_eq_mul {α β γ : Type*} [DecidableEq γ]
   rw [biUnion_image_eq_product_image, Finset.card_image_of_injOn, Finset.card_product]
   rintro ⟨a₁, b₁⟩ h₁ ⟨a₂, b₂⟩ h₂ h; rw [Finset.mem_coe, Finset.mem_product] at h₁ h₂
   exact Prod.ext_iff.mpr (hinj a₁ h₁.1 b₁ h₁.2 a₂ h₂.1 b₂ h₂.2 h)
+
 private lemma inv_sqrt_card_mul_self (n : ℕ) :
     ((Real.sqrt n : ℂ)⁻¹) * ((Real.sqrt n : ℂ)⁻¹) = (n : ℂ)⁻¹ := by
   rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _),
@@ -91,28 +98,36 @@ private lemma inv_sqrt_card_mul_self (n : ℕ) :
 /-- Discrete Fourier mask $(\# B)^{-1} \sum_{b \in B} e^{-2\pi i b \cdot \xi}$. -/
 @[expose] def discreteFourierMask (B : Finset (Fin d → ℤ)) (ξ : EuclideanSpace ℝ (Fin d)) : ℂ :=
   (B.card : ℂ)⁻¹ * ∑ b ∈ B, expChar (zLatticeVec b) ξ
+
 lemma discreteFourierMask_def (B : Finset (Fin d → ℤ)) (ξ : EuclideanSpace ℝ (Fin d)) :
     discreteFourierMask B ξ = (B.card : ℂ)⁻¹ * ∑ b ∈ B, expChar (zLatticeVec b) ξ := rfl
+
 @[simp] lemma discreteFourierMask_empty (ξ : EuclideanSpace ℝ (Fin d)) :
     discreteFourierMask (∅ : Finset (Fin d → ℤ)) ξ = 0 := by simp [discreteFourierMask_def]
+
 @[simp] lemma discreteFourierMask_singleton (b : Fin d → ℤ) (ξ : EuclideanSpace ℝ (Fin d)) :
     discreteFourierMask ({b} : Finset (Fin d → ℤ)) ξ = expChar (zLatticeVec b) ξ := by
   simp [discreteFourierMask_def]
+
 lemma discreteFourierMask_zero {B : Finset (Fin d → ℤ)} (hB : B.Nonempty) :
     discreteFourierMask B 0 = 1 := by rw [discreteFourierMask_def]; simp [hB.card_pos.ne']
+
 @[simp] theorem discreteFourierMask_add_zLatticeVec (B : Finset (Fin d → ℤ))
     (ξ : EuclideanSpace ℝ (Fin d)) (k : Fin d → ℤ) :
     discreteFourierMask B (ξ + zLatticeVec k) = discreteFourierMask B ξ := by
   simp only [discreteFourierMask_def, expChar_add_zLatticeVec_right]
+
 /-- For nonempty `B`, `discreteFourierMask B` equals `1` at every lattice point. -/
 theorem discreteFourierMask_zLatticeVec {B : Finset (Fin d → ℤ)} (hB : B.Nonempty)
     (k : Fin d → ℤ) : discreteFourierMask B (zLatticeVec k) = 1 := by
   simpa using (discreteFourierMask_add_zLatticeVec B 0 k).trans (discreteFourierMask_zero hB)
+
 /-- Negating the frequency conjugates `discreteFourierMask`. -/
 theorem discreteFourierMask_neg (B : Finset (Fin d → ℤ)) (ξ : EuclideanSpace ℝ (Fin d)) :
     discreteFourierMask B (-ξ) = star (discreteFourierMask B ξ) := by
   rw [discreteFourierMask_def, discreteFourierMask_def, star_mul', star_inv₀, star_natCast,
     star_sum]; exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ expChar_neg_right _ _)
+
 /-- `‖discreteFourierMask B ξ‖ ≤ 1` for every finite digit set `B` and frequency `ξ`. -/
 theorem norm_discreteFourierMask_le_one (B : Finset (Fin d → ℤ)) (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖discreteFourierMask B ξ‖ ≤ 1 := by
@@ -121,6 +136,7 @@ theorem norm_discreteFourierMask_le_one (B : Finset (Fin d → ℤ)) (ξ : Eucli
   · rw [discreteFourierMask_def, norm_mul, norm_inv, Complex.norm_natCast,
       inv_mul_le_iff₀ (Nat.cast_pos.mpr hB.card_pos), mul_one]
     exact (norm_sum_le _ _).trans_eq (by simp)
+
 /-- Bridge between `discreteFourierMask B` and `fourierMeasure` on `uniformOn`. -/
 theorem discreteFourierMask_eq_fourierMeasure (B : Finset (Fin d → ℤ)) (hB : B.Nonempty)
     (ξ : EuclideanSpace ℝ (Fin d)) : discreteFourierMask B ξ =
@@ -130,6 +146,7 @@ theorem discreteFourierMask_eq_fourierMeasure (B : Finset (Fin d → ℤ)) (hB :
     Finset.card_image_of_injective B (zLatticeVec_injective d),
     Finset.sum_image (fun _ _ _ _ h ↦ zLatticeVec_injective d h)]
   exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ expChar_comm _ _)
+
 /-- Shifting `B` by `b₀` multiplies `discreteFourierMask B ξ` by `expChar (zLatticeVec b₀) ξ`. -/
 theorem discreteFourierMask_image_add_right (B : Finset (Fin d → ℤ)) (b₀ : Fin d → ℤ)
     (ξ : EuclideanSpace ℝ (Fin d)) : discreteFourierMask (B.image (· + b₀)) ξ =
@@ -139,6 +156,7 @@ theorem discreteFourierMask_image_add_right (B : Finset (Fin d → ℤ)) (b₀ :
     Finset.sum_image (fun _ _ _ _ h ↦ hinj h), mul_left_comm (expChar _ _)]
   congr 1; rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by rw [zLatticeVec_add, expChar_add_left, mul_comm]
+
 /-- Fourier transform of `uniformOn (invMatrixImage R B)` via `discreteFourierMask`. -/
 theorem fourierMeasure_uniformOn_invMatrixImage {R : Matrix (Fin d) (Fin d) ℤ} (hR : R.det ≠ 0)
     {B : Finset (Fin d → ℤ)} (hB : B.Nonempty) (ξ : EuclideanSpace ℝ (Fin d)) :
@@ -153,6 +171,7 @@ theorem fourierMeasure_uniformOn_invMatrixImage {R : Matrix (Fin d) (Fin d) ℤ}
     have h' := congrArg (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ))) h
     simp only [toEuclideanCLM_apply_toEuclideanCLM_nonsing_inv_apply
       (det_map_intCast_real_ne_zero hR)] at h'; exact zLatticeVec_injective d h'
+
 /-- If $B \equiv B' \pmod{R\mathbb{Z}^d}$, their masks agree at $R^{-\mathsf{T}} m$. -/
 theorem discreteFourierMask_congruent {R : Matrix (Fin d) (Fin d) ℤ} (hR : R.det ≠ 0)
     {B B' : Finset (Fin d → ℤ)} (hBB' : CongruentModIntMatrix R B B') (m : Fin d → ℤ) :
@@ -170,6 +189,7 @@ theorem discreteFourierMask_congruent {R : Matrix (Fin d) (Fin d) ℤ} (hR : R.d
     zLatticeVec_add, map_add, ← toEuclideanCLM_zLatticeVec R k,
     toEuclideanCLM_inv_apply_toEuclideanCLM_apply (det_map_intCast_real_ne_zero hR),
     expChar_add_zLatticeVec_left]
+
 /-- Factorization of `discreteFourierMask` over an injective affine sum `R₂ B₁ + B₂`. -/
 theorem discreteFourierMask_biUnion_mulVec_add (R₂ : Matrix (Fin d) (Fin d) ℤ)
     (B₁ B₂ : Finset (Fin d → ℤ))
@@ -199,18 +219,22 @@ variable (R : Matrix (Fin d) (Fin d) ℤ) (B L : Finset (Fin d → ℤ))
 @[expose] def hadamardMatrix : Matrix B L ℂ := fun b l ↦ (Real.sqrt B.card : ℂ)⁻¹ *
   expChar (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec b.1))
     (zLatticeVec l.1)
+
 lemma hadamardMatrix_def : hadamardMatrix R B L = fun b l ↦ (Real.sqrt B.card : ℂ)⁻¹ *
     expChar (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec b.1))
       (zLatticeVec l.1) := rfl
+
 @[simp, grind =] lemma hadamardMatrix_apply (b : B) (l : L) :
     hadamardMatrix R B L b l = (Real.sqrt B.card : ℂ)⁻¹ * expChar
       (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec b.1))
       (zLatticeVec l.1) := rfl
+
 /-- Transposing `hadamardMatrix` swaps $(R, B, L)$ to $(R^{\mathsf{T}}, L, B)$ when `#B = #L`. -/
 theorem hadamardMatrix_transpose {B L : Finset (Fin d → ℤ)} (hcard : B.card = L.card) :
     hadamardMatrix Rᵀ L B = (hadamardMatrix R B L)ᵀ := by
   ext l b; simp only [hadamardMatrix_apply, transpose_apply, hcard]
   congr 1; rw [expChar_toEuclideanCLM_inv_left, transpose_transpose, expChar_comm]
+
 theorem conjTranspose_mul_hadamardMatrix_apply (l₁ l₂ : L) :
     ((hadamardMatrix R B L)ᴴ * hadamardMatrix R B L) l₁ l₂ = discreteFourierMask B
       (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec (l₂.1 - l₁.1))) := by
@@ -222,6 +246,7 @@ theorem conjTranspose_mul_hadamardMatrix_apply (l₁ l₂ : L) :
     (Finset.sum_coe_sort B (fun b ↦ expChar (zLatticeVec b) _))
   rw [← Complex.star_def, expChar_comm _ (zLatticeVec l₁.1), expChar_comm _ (zLatticeVec l₂.1),
     star_mul_expChar, ← zLatticeVec_sub, expChar_comm, expChar_toEuclideanCLM_inv_left]
+
 theorem mul_conjTranspose_hadamardMatrix_apply {B L : Finset (Fin d → ℤ)} (hcard : B.card = L.card)
     (b₁ b₂ : B) : (hadamardMatrix R B L * (hadamardMatrix R B L)ᴴ) b₁ b₂ = discreteFourierMask L
       (toEuclideanCLM (𝕜 := ℝ) (R.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec (b₁.1 - b₂.1))) := by
@@ -230,10 +255,12 @@ theorem mul_conjTranspose_hadamardMatrix_apply {B L : Finset (Fin d → ℤ)} (h
     rw [hadamardMatrix_transpose R hcard, Matrix.mul_apply, Matrix.mul_apply]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp [conjTranspose_apply, mul_comm],
     conjTranspose_mul_hadamardMatrix_apply, transpose_transpose]
+
 theorem conjTranspose_mul_hadamardMatrix_eq_one_iff_mul_conjTranspose {B L : Finset (Fin d → ℤ)}
     (hcard : B.card = L.card) : (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1 ↔
       hadamardMatrix R B L * (hadamardMatrix R B L)ᴴ = 1 :=
   mul_eq_one_comm_of_card_eq _ _ _ (by simpa using hcard.symm)
+
 theorem conjTranspose_mul_hadamardMatrix_eq_one_iff {B : Finset (Fin d → ℤ)} (hB : B.Nonempty) :
     (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1 ↔ ∀ l₁ ∈ L, ∀ l₂ ∈ L, l₁ ≠ l₂ →
       discreteFourierMask B (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ))⁻¹
@@ -266,6 +293,7 @@ theorem injOn_mulVec_add_of_distinct_mod {R₂ : Matrix (Fin d) (Fin d) ℤ} (hR
   simp only [Function.comp_apply, ← toEuclideanCLM_zLatticeVec,
     toEuclideanCLM_inv_apply_toEuclideanCLM_apply (det_map_intCast_real_ne_zero hR₂)] at h
   exact ⟨zLatticeVec_injective d h, rfl⟩
+
 /-- Injectivity of `(l₁, l₂) ↦ l₁ + R₁ᵀ l₂` when `det R₁ ≠ 0` and `L₁` is distinct mod `R₁ᵀ ℤ^d`. -/
 theorem injOn_add_transpose_mulVec_of_distinct_mod {R₁ : Matrix (Fin d) (Fin d) ℤ}
     (hR₁ : R₁.det ≠ 0) {L₁ L₂ : Finset (Fin d → ℤ)}
@@ -281,12 +309,15 @@ variable (R : Matrix (Fin d) (Fin d) ℤ) (B L : Finset (Fin d → ℤ))
 /-- Algebraic Hadamard triple: nonsingular $R$, nonempty $B$, `#B = #L`, unitary matrix. -/
 @[expose] def IsAlgebraicHadamardTriple : Prop :=
   R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧ (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1
+
 lemma isAlgebraicHadamardTriple_def : IsAlgebraicHadamardTriple R B L =
     (R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧
       (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1) := rfl
+
 @[simp, grind =] lemma isAlgebraicHadamardTriple_iff : IsAlgebraicHadamardTriple R B L ↔
     R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧
       (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1 := Iff.rfl
+
 /-- Characterization of `IsAlgebraicHadamardTriple` via two-sided unitarity of `hadamardMatrix`. -/
 theorem isAlgebraicHadamardTriple_iff_unitary : IsAlgebraicHadamardTriple R B L ↔
     R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧ (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1 ∧
@@ -294,12 +325,14 @@ theorem isAlgebraicHadamardTriple_iff_unitary : IsAlgebraicHadamardTriple R B L 
   ⟨fun ⟨hR, hB, hc, hU⟩ ↦ ⟨hR, hB, hc, hU,
     (conjTranspose_mul_hadamardMatrix_eq_one_iff_mul_conjTranspose R hc).mp hU⟩,
    fun ⟨hR, hB, hc, hU, _⟩ ↦ ⟨hR, hB, hc, hU⟩⟩
+
 theorem isAlgebraicHadamardTriple_iff_mul_conjTranspose : IsAlgebraicHadamardTriple R B L ↔
     R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧ hadamardMatrix R B L * (hadamardMatrix R B L)ᴴ = 1 :=
   ⟨fun ⟨hR, hB, hc, hU⟩ ↦ ⟨hR, hB, hc,
     (conjTranspose_mul_hadamardMatrix_eq_one_iff_mul_conjTranspose R hc).mp hU⟩,
    fun ⟨hR, hB, hc, hU⟩ ↦ ⟨hR, hB, hc,
     (conjTranspose_mul_hadamardMatrix_eq_one_iff_mul_conjTranspose R hc).mpr hU⟩⟩
+
 /-- Characterization of `IsAlgebraicHadamardTriple` via vanishing of `discreteFourierMask`. -/
 theorem isAlgebraicHadamardTriple_iff_discreteFourierMask_sub_eq_zero :
     IsAlgebraicHadamardTriple R B L ↔ R.det ≠ 0 ∧ B.Nonempty ∧ B.card = L.card ∧
@@ -312,20 +345,27 @@ end AlgDefs
 namespace IsAlgebraicHadamardTriple
 variable {R : Matrix (Fin d) (Fin d) ℤ} {B B' L L' : Finset (Fin d → ℤ)}
 lemma det_ne_zero (h : IsAlgebraicHadamardTriple R B L) : R.det ≠ 0 := h.1
+
 lemma nonempty_left (h : IsAlgebraicHadamardTriple R B L) : B.Nonempty := h.2.1
+
 lemma card_eq (h : IsAlgebraicHadamardTriple R B L) : B.card = L.card := h.2.2.1
+
 lemma nonempty_right (h : IsAlgebraicHadamardTriple R B L) : L.Nonempty :=
   Finset.card_pos.mp (h.card_eq ▸ h.nonempty_left.card_pos)
+
 lemma conjTranspose_mul_eq_one (h : IsAlgebraicHadamardTriple R B L) :
     (hadamardMatrix R B L)ᴴ * hadamardMatrix R B L = 1 := h.2.2.2
+
 lemma mul_conjTranspose_eq_one (h : IsAlgebraicHadamardTriple R B L) :
     hadamardMatrix R B L * (hadamardMatrix R B L)ᴴ = 1 :=
   (conjTranspose_mul_hadamardMatrix_eq_one_iff_mul_conjTranspose R h.card_eq).mp h.2.2.2
+
 lemma discreteFourierMask_sub_eq_zero (h : IsAlgebraicHadamardTriple R B L) {l₁ l₂ : Fin d → ℤ}
     (hl₁ : l₁ ∈ L) (hl₂ : l₂ ∈ L) (hne : l₁ ≠ l₂) : discreteFourierMask B
       (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ))⁻¹ (zLatticeVec (l₁ - l₂))) = 0 :=
   ((isAlgebraicHadamardTriple_iff_discreteFourierMask_sub_eq_zero R B L).mp h).2.2.2
     l₁ hl₁ l₂ hl₂ hne
+
 /-- Transpose duality: `(R, B, L)` algebraic Hadamard implies `(Rᵀ, L, B)` algebraic Hadamard. -/
 theorem transpose (h : IsAlgebraicHadamardTriple R B L) : IsAlgebraicHadamardTriple Rᵀ L B := by
   refine ⟨by rw [det_transpose]; exact h.det_ne_zero, h.nonempty_right, h.card_eq.symm, ?_⟩
@@ -335,6 +375,7 @@ theorem transpose (h : IsAlgebraicHadamardTriple R B L) : IsAlgebraicHadamardTri
   by_cases heq : b₁ = b₂
   · subst heq; simpa using hm
   · rw [one_apply_ne (Ne.symm heq)] at hm; rwa [one_apply_ne heq]
+
 /-- Elements of `L` in an algebraic Hadamard triple are distinct mod `Rᵀ ℤ^d`. -/
 theorem distinct_mod_transpose (h : IsAlgebraicHadamardTriple R B L) :
     ∀ l₁ ∈ L, ∀ l₂ ∈ L, (∃ k : Fin d → ℤ, l₁ - l₂ = Rᵀ.mulVec k) → l₁ = l₂ := by
@@ -343,10 +384,12 @@ theorem distinct_mod_transpose (h : IsAlgebraicHadamardTriple R B L) :
   rw [hk, ← toEuclideanCLM_zLatticeVec Rᵀ k, toEuclideanCLM_inv_apply_toEuclideanCLM_apply
     (det_map_intCast_real_ne_zero (by rw [det_transpose]; exact h.det_ne_zero)),
     discreteFourierMask_zLatticeVec h.nonempty_left] at hz; exact one_ne_zero hz
+
 /-- Elements of `B` in an algebraic Hadamard triple are distinct mod `R ℤ^d`. -/
 theorem distinct_mod_matrix (h : IsAlgebraicHadamardTriple R B L) :
     ∀ b₁ ∈ B, ∀ b₂ ∈ B, (∃ k : Fin d → ℤ, b₁ - b₂ = R.mulVec k) → b₁ = b₂ := by
   simpa using h.transpose.distinct_mod_transpose
+
 /-- Shifting `B` by `b₀` preserves `IsAlgebraicHadamardTriple`. -/
 theorem image_add_left (h : IsAlgebraicHadamardTriple R B L) (b₀ : Fin d → ℤ) :
     IsAlgebraicHadamardTriple R (B.image (· + b₀)) L :=
@@ -355,15 +398,18 @@ theorem image_add_left (h : IsAlgebraicHadamardTriple R B L) (b₀ : Fin d → �
       by rw [Finset.card_image_of_injective B (add_left_injective b₀), h.card_eq],
       fun l₁ hl₁ l₂ hl₂ hne ↦ by rw [discreteFourierMask_image_add_right,
         h.discreteFourierMask_sub_eq_zero hl₁ hl₂ hne, mul_zero]⟩
+
 /-- Shifting `L` by `l₀` preserves `IsAlgebraicHadamardTriple`. -/
 theorem image_add_right (h : IsAlgebraicHadamardTriple R B L) (l₀ : Fin d → ℤ) :
     IsAlgebraicHadamardTriple R B (L.image (· + l₀)) := (h.transpose.image_add_left l₀).transpose
+
 /-- Every algebraic Hadamard triple can be shifted on the dual side so that `0 ∈ L'`. -/
 theorem exists_zero_mem_dual (h : IsAlgebraicHadamardTriple R B L) :
     ∃ L' : Finset (Fin d → ℤ), 0 ∈ L' ∧ L'.card = L.card ∧ IsAlgebraicHadamardTriple R B L' :=
   let ⟨l₀, hl₀⟩ := h.nonempty_right
   ⟨L.image (· + (-l₀)), Finset.mem_image.mpr ⟨l₀, hl₀, add_neg_cancel l₀⟩,
     Finset.card_image_of_injective L (add_left_injective (-l₀)), h.image_add_right (-l₀)⟩
+
 /-- Congruence invariance of `IsAlgebraicHadamardTriple` mod `R ℤ^d` and `Rᵀ ℤ^d`. -/
 theorem of_congruentModIntMatrix (h : IsAlgebraicHadamardTriple R B L)
     (hBB' : CongruentModIntMatrix R B B') (hLL' : CongruentModIntMatrix Rᵀ L L') :
@@ -384,18 +430,21 @@ theorem of_congruentModIntMatrix (h : IsAlgebraicHadamardTriple R B L)
     discreteFourierMask_add_zLatticeVec]
   exact h.discreteFourierMask_sub_eq_zero l₁.2 l₂.2 fun heq ↦
     hne (by simpa [l₁, l₂] using congrArg (fun x ↦ (eL x).1) (Subtype.ext heq))
+
 /-- Exact cardinality of the composed digit set `R₂ B₁ + B₂`. -/
 theorem card_comp_digits {R₂ : Matrix (Fin d) (Fin d) ℤ} {B₂ L₂ : Finset (Fin d → ℤ)}
     (B₁ : Finset (Fin d → ℤ)) (h₂ : IsAlgebraicHadamardTriple R₂ B₂ L₂) :
     (B₁.biUnion fun b₁ ↦ B₂.image fun b₂ ↦ R₂.mulVec b₁ + b₂).card = B₁.card * B₂.card :=
   card_biUnion_image_eq_mul B₁ B₂ (fun b₁ b₂ ↦ R₂.mulVec b₁ + b₂)
     (injOn_mulVec_add_of_distinct_mod h₂.det_ne_zero h₂.distinct_mod_matrix)
+
 /-- Exact cardinality of the composed dual set `L₁ + R₁ᵀ L₂`. -/
 theorem card_comp_duals {R₁ : Matrix (Fin d) (Fin d) ℤ} {B₁ L₁ : Finset (Fin d → ℤ)}
     (L₂ : Finset (Fin d → ℤ)) (h₁ : IsAlgebraicHadamardTriple R₁ B₁ L₁) :
     (L₁.biUnion fun l₁ ↦ L₂.image fun l₂ ↦ l₁ + R₁ᵀ.mulVec l₂).card = L₁.card * L₂.card :=
   card_biUnion_image_eq_mul L₁ L₂ (fun l₁ l₂ ↦ l₁ + R₁ᵀ.mulVec l₂)
     (injOn_add_transpose_mulVec_of_distinct_mod h₁.det_ne_zero h₁.distinct_mod_transpose)
+
 /-- Unconditional binary composition of two algebraic Hadamard triples. -/
 theorem comp {R₁ R₂ : Matrix (Fin d) (Fin d) ℤ} {B₁ L₁ B₂ L₂ : Finset (Fin d → ℤ)}
     (h₁ : IsAlgebraicHadamardTriple R₁ B₁ L₁) (h₂ : IsAlgebraicHadamardTriple R₂ B₂ L₂) :
@@ -435,6 +484,7 @@ theorem isAlgebraicHadamardTriple_singleton {R : Matrix (Fin d) (Fin d) ℤ} (hR
   (isAlgebraicHadamardTriple_iff_discreteFourierMask_sub_eq_zero _ _ _).mpr
     ⟨hR, Finset.singleton_nonempty b, by simp, fun _ hl₁ _ hl₂ hne ↦ by
       simp only [Finset.mem_singleton] at hl₁ hl₂; exact (hne (hl₁.trans hl₂.symm)).elim⟩
+
 theorem isAlgebraicHadamardTriple_transpose_iff (R : Matrix (Fin d) (Fin d) ℤ)
     (B L : Finset (Fin d → ℤ)) :
     IsAlgebraicHadamardTriple Rᵀ L B ↔ IsAlgebraicHadamardTriple R B L :=
@@ -550,6 +600,7 @@ theorem IsAlgebraicHadamardTriple.isSpectralPair_invMatrixImage {R : Matrix (Fin
     IsSpectralPair (uniformOn (invMatrixImage R B : Set (EuclideanSpace ℝ (Fin d))))
       (zLatticeVec '' (L : Set (Fin d → ℤ))) :=
   (isAlgebraicHadamardTriple_iff_isSpectralPair h.det_ne_zero B L).mp h
+
 /-- Every translate `L + l₀` is a spectrum of `uniformOn (invMatrixImage R B)`. -/
 theorem IsAlgebraicHadamardTriple.isSpectralPair_invMatrixImage_add {R : Matrix (Fin d) (Fin d) ℤ}
     {B L : Finset (Fin d → ℤ)} (h : IsAlgebraicHadamardTriple R B L)
@@ -565,10 +616,13 @@ variable (R : Matrix (Fin d) (Fin d) ℤ) (B L : Finset (Fin d → ℤ))
 /-- Hadamard triple $(R, B, L)$: expansive $R$, `#B ≥ 2`, and algebraic Hadamard. -/
 @[expose] def IsHadamardTriple : Prop :=
   IsExpansiveIntMatrix R ∧ 2 ≤ B.card ∧ IsAlgebraicHadamardTriple R B L
+
 lemma isHadamardTriple_def : IsHadamardTriple R B L =
     (IsExpansiveIntMatrix R ∧ 2 ≤ B.card ∧ IsAlgebraicHadamardTriple R B L) := rfl
+
 @[simp, grind =] lemma isHadamardTriple_iff : IsHadamardTriple R B L ↔
     IsExpansiveIntMatrix R ∧ 2 ≤ B.card ∧ IsAlgebraicHadamardTriple R B L := Iff.rfl
+
 theorem isHadamardTriple_iff_discreteFourierMask_sub_eq_zero : IsHadamardTriple R B L ↔
     IsExpansiveIntMatrix R ∧ 2 ≤ B.card ∧ B.card = L.card ∧ ∀ l₁ ∈ L, ∀ l₂ ∈ L, l₁ ≠ l₂ →
       discreteFourierMask B (toEuclideanCLM (𝕜 := ℝ) (Rᵀ.map (Int.castRingHom ℝ))⁻¹
@@ -581,43 +635,58 @@ end HadDefs
 namespace IsHadamardTriple
 variable {R : Matrix (Fin d) (Fin d) ℤ} {B B' L L' : Finset (Fin d → ℤ)}
 lemma isExpansiveIntMatrix (h : IsHadamardTriple R B L) : IsExpansiveIntMatrix R := h.1
+
 lemma two_le_card_left (h : IsHadamardTriple R B L) : 2 ≤ B.card := h.2.1
+
 lemma isAlgebraicHadamardTriple (h : IsHadamardTriple R B L) :
     IsAlgebraicHadamardTriple R B L := h.2.2
+
 lemma det_ne_zero (h : IsHadamardTriple R B L) : R.det ≠ 0 := h.1.det_ne_zero
+
 lemma nonempty_left (h : IsHadamardTriple R B L) : B.Nonempty := h.2.2.2.1
+
 lemma nonempty_right (h : IsHadamardTriple R B L) : L.Nonempty := h.2.2.nonempty_right
+
 lemma card_eq (h : IsHadamardTriple R B L) : B.card = L.card := h.2.2.card_eq
+
 lemma two_le_card_right (h : IsHadamardTriple R B L) : 2 ≤ L.card := h.card_eq ▸ h.2.1
+
 /-- Transpose duality for `IsHadamardTriple`. -/
 theorem transpose (h : IsHadamardTriple R B L) : IsHadamardTriple Rᵀ L B :=
   ⟨h.1.transpose, h.two_le_card_right, h.2.2.transpose⟩
+
 /-- Elements of `B` in a Hadamard triple are distinct mod `R ℤ^d`. -/
 theorem distinct_mod_matrix (h : IsHadamardTriple R B L) :
     ∀ b₁ ∈ B, ∀ b₂ ∈ B, (∃ k : Fin d → ℤ, b₁ - b₂ = R.mulVec k) → b₁ = b₂ :=
   h.2.2.distinct_mod_matrix
+
 /-- Elements of `L` in a Hadamard triple are distinct mod `Rᵀ ℤ^d`. -/
 theorem distinct_mod_transpose (h : IsHadamardTriple R B L) :
     ∀ l₁ ∈ L, ∀ l₂ ∈ L, (∃ k : Fin d → ℤ, l₁ - l₂ = Rᵀ.mulVec k) → l₁ = l₂ :=
   h.2.2.distinct_mod_transpose
+
 /-- Shifting `B` by `b₀` preserves `IsHadamardTriple`. -/
 theorem image_add_left (h : IsHadamardTriple R B L) (b₀ : Fin d → ℤ) :
     IsHadamardTriple R (B.image (· + b₀)) L :=
   ⟨h.1, by rw [Finset.card_image_of_injective B (add_left_injective b₀)]; exact h.2.1,
     h.2.2.image_add_left b₀⟩
+
 /-- Shifting `L` by `l₀` preserves `IsHadamardTriple`. -/
 theorem image_add_right (h : IsHadamardTriple R B L) (l₀ : Fin d → ℤ) :
     IsHadamardTriple R B (L.image (· + l₀)) := ⟨h.1, h.2.1, h.2.2.image_add_right l₀⟩
+
 /-- Every Hadamard triple can be shifted on the dual side so that `0 ∈ L'`. -/
 theorem exists_zero_mem_dual (h : IsHadamardTriple R B L) :
     ∃ L' : Finset (Fin d → ℤ), 0 ∈ L' ∧ L'.card = L.card ∧ IsHadamardTriple R B L' :=
   let ⟨L', h0, hc, hL'⟩ := h.2.2.exists_zero_mem_dual; ⟨L', h0, hc, h.1, h.2.1, hL'⟩
+
 /-- For a Hadamard triple `(R, B, L)`, every translate `L + l₀` is a spectrum. -/
 theorem isSpectralPair_invMatrixImage_add (h : IsHadamardTriple R B L)
     (l₀ : EuclideanSpace ℝ (Fin d)) :
     IsSpectralPair (uniformOn (invMatrixImage R B : Set (EuclideanSpace ℝ (Fin d))))
       ((· + l₀) '' (zLatticeVec '' (L : Set (Fin d → ℤ)))) :=
   h.2.2.isSpectralPair_invMatrixImage_add l₀
+
 /-- Congruence invariance of `IsHadamardTriple`. -/
 theorem of_congruentModIntMatrix (h : IsHadamardTriple R B L)
     (hBB' : CongruentModIntMatrix R B B') (hLL' : CongruentModIntMatrix Rᵀ L L') :
@@ -631,8 +700,10 @@ theorem isHadamardTriple_transpose_iff (R : Matrix (Fin d) (Fin d) ℤ) (B L : F
 /-- Admissible pair $(R, B)$: there exists $L \subset \mathbb{Z}^d$ making $(R, B, L)$ Hadamard. -/
 @[expose] def IsAdmissiblePair (R : Matrix (Fin d) (Fin d) ℤ) (B : Finset (Fin d → ℤ)) : Prop :=
   ∃ L : Finset (Fin d → ℤ), IsHadamardTriple R B L
+
 lemma isAdmissiblePair_def (R : Matrix (Fin d) (Fin d) ℤ) (B : Finset (Fin d → ℤ)) :
     IsAdmissiblePair R B = ∃ L : Finset (Fin d → ℤ), IsHadamardTriple R B L := rfl
+
 @[simp, grind =] lemma isAdmissiblePair_iff (R : Matrix (Fin d) (Fin d) ℤ)
     (B : Finset (Fin d → ℤ)) :
     IsAdmissiblePair R B ↔ ∃ L : Finset (Fin d → ℤ), IsHadamardTriple R B L := Iff.rfl
@@ -641,21 +712,28 @@ namespace IsAdmissiblePair
 variable {R : Matrix (Fin d) (Fin d) ℤ} {B B' : Finset (Fin d → ℤ)}
 lemma isExpansiveIntMatrix (h : IsAdmissiblePair R B) : IsExpansiveIntMatrix R :=
   let ⟨_, hL⟩ := h; hL.1
+
 lemma det_ne_zero (h : IsAdmissiblePair R B) : R.det ≠ 0 := h.isExpansiveIntMatrix.det_ne_zero
+
 lemma two_le_card (h : IsAdmissiblePair R B) : 2 ≤ B.card := let ⟨_, hL⟩ := h; hL.2.1
+
 lemma nonempty (h : IsAdmissiblePair R B) : B.Nonempty := let ⟨_, hL⟩ := h; hL.nonempty_left
+
 /-- Elements of `B` in an admissible pair are distinct mod `R ℤ^d`. -/
 theorem distinct_mod_matrix (h : IsAdmissiblePair R B) :
     ∀ b₁ ∈ B, ∀ b₂ ∈ B, (∃ k : Fin d → ℤ, b₁ - b₂ = R.mulVec k) → b₁ = b₂ :=
   let ⟨_, hL⟩ := h; hL.distinct_mod_matrix
+
 /-- Every admissible pair admits a dual spectrum containing `0`. -/
 theorem exists_zero_mem_dual (h : IsAdmissiblePair R B) :
     ∃ L : Finset (Fin d → ℤ), 0 ∈ L ∧ IsHadamardTriple R B L :=
   let ⟨_, hL⟩ := h; let ⟨L', h0, _, hL'⟩ := hL.exists_zero_mem_dual; ⟨L', h0, hL'⟩
+
 /-- Congruence invariance of `IsAdmissiblePair`. -/
 theorem of_congruentModIntMatrix (h : IsAdmissiblePair R B)
     (hBB' : CongruentModIntMatrix R B B') : IsAdmissiblePair R B' :=
   let ⟨L, hL⟩ := h; ⟨L, hL.of_congruentModIntMatrix hBB' (CongruentModIntMatrix.refl Rᵀ L)⟩
+
 /-- Every admissible pair `(R, B)` admits a dual `L` with `0 ∈ L` and `R⁻ᵀ L ⊆ centeredCube d`. -/
 theorem exists_zero_mem_reduced_dual (h : IsAdmissiblePair R B) :
     ∃ L : Finset (Fin d → ℤ), 0 ∈ L ∧
@@ -691,6 +769,7 @@ theorem isAlgebraicHadamardTriple_tower (p q : ℕ)
     · rw [towerMatrix_of_le R (by omega), towerDigits_of_le R B (by omega),
         towerDuals_of_le R L (by omega)]
       exact isAlgebraicHadamardTriple_singleton (by simp) 0 0
+
 /-- Exact product cardinality formula for `towerDigits` of algebraic Hadamard triples. -/
 theorem card_towerDigits_of_isAlgebraicHadamardTriple (p q : ℕ)
     (h : ∀ j ∈ Finset.Ico p q, IsAlgebraicHadamardTriple (R j) (B j) (L j)) :
@@ -703,6 +782,7 @@ theorem card_towerDigits_of_isAlgebraicHadamardTriple (p q : ℕ)
         (h q (Finset.mem_Ico.mpr ⟨hpq, Nat.lt_succ_self q⟩)).card_comp_digits,
         ih fun j hj ↦ h j (Finset.Ico_subset_Ico_right (Nat.le_succ q) hj)]
     · rw [towerDigits_of_le R B (by omega), Finset.Ico_eq_empty_of_le (by omega)]; simp
+
 /-- Exact product cardinality formula for `towerDuals` of algebraic Hadamard triples. -/
 theorem card_towerDuals_of_isAlgebraicHadamardTriple (p q : ℕ)
     (h : ∀ j ∈ Finset.Ico p q, IsAlgebraicHadamardTriple (R j) (B j) (L j)) :
@@ -710,6 +790,7 @@ theorem card_towerDuals_of_isAlgebraicHadamardTriple (p q : ℕ)
   rw [← (isAlgebraicHadamardTriple_tower R B L p q h).card_eq,
     card_towerDigits_of_isAlgebraicHadamardTriple R B L p q h]
   exact Finset.prod_congr rfl fun j hj ↦ (h j hj).card_eq
+
 /-- Unique split representation of `towerDigits` across $p \le q$. -/
 theorem towerDigits_split_injective {p q r : ℕ} (hpq : p ≤ q)
     (h : ∀ j ∈ Finset.Ico p r, IsAlgebraicHadamardTriple (R j) (B j) (L j)) :
@@ -720,6 +801,7 @@ theorem towerDigits_split_injective {p q r : ℕ} (hpq : p ≤ q)
   let hqr := isAlgebraicHadamardTriple_tower R B L q r
     fun j hj ↦ h j (Finset.Ico_subset_Ico_left hpq hj)
   injOn_mulVec_add_of_distinct_mod hqr.det_ne_zero hqr.distinct_mod_matrix
+
 /-- Unique split representation of `towerDuals` across $q \le r$. -/
 theorem towerDuals_split_injective {p q r : ℕ} (hqr : q ≤ r)
     (h : ∀ j ∈ Finset.Ico p r, IsAlgebraicHadamardTriple (R j) (B j) (L j)) :
@@ -730,6 +812,7 @@ theorem towerDuals_split_injective {p q r : ℕ} (hqr : q ≤ r)
   let hpq := isAlgebraicHadamardTriple_tower R B L p q
     fun j hj ↦ h j (Finset.Ico_subset_Ico_right hqr hj)
   injOn_add_transpose_mulVec_of_distinct_mod hpq.det_ne_zero hpq.distinct_mod_transpose
+
 /-- Split factorization of `discreteFourierMask` for `towerDigits` across $p \le q \le r$. -/
 theorem discreteFourierMask_towerDigits_split {p q r : ℕ} (hpq : p ≤ q) (hqr : q ≤ r)
     (h : ∀ j ∈ Finset.Ico p r, IsAlgebraicHadamardTriple (R j) (B j) (L j))
@@ -739,6 +822,7 @@ theorem discreteFourierMask_towerDigits_split {p q r : ℕ} (hpq : p ≤ q) (hqr
         discreteFourierMask (towerDigits R B q r) ξ := by
   rw [towerDigits_split R B hpq hqr]
   exact discreteFourierMask_biUnion_mulVec_add _ _ _ (towerDigits_split_injective R B L hpq h) ξ
+
 /-- Tower composition of `IsHadamardTriple` when $p < q$ and `towerMatrix R p q` is expansive. -/
 theorem isHadamardTriple_tower_of_isExpansiveIntMatrix {p q : ℕ} (hpq : p < q)
     (h : ∀ j ∈ Finset.Ico p q, IsHadamardTriple (R j) (B j) (L j))
@@ -751,6 +835,7 @@ theorem isHadamardTriple_tower_of_isExpansiveIntMatrix {p q : ℕ} (hpq : p < q)
   rw [card_towerDigits_of_isAlgebraicHadamardTriple R B L p q halg, ← Finset.mul_prod_erase _ _ hp]
   exact Nat.le_trans (by omega) (Nat.mul_le_mul (h p hp).two_le_card_left
     (Finset.one_le_prod fun j hj ↦ (h j (Finset.mem_of_mem_erase hj)).nonempty_left.card_pos))
+
 /-- Tower composition of `IsHadamardTriple` under `invSpectralNorm (R j) < 1` on `[p, q)`. -/
 theorem isHadamardTriple_tower_of_invSpectralNorm_lt_one {p q : ℕ} (hpq : p < q)
     (h : ∀ j ∈ Finset.Ico p q, IsHadamardTriple (R j) (B j) (L j))
@@ -781,6 +866,7 @@ private lemma toEuclideanCLM_inv_of_mulVec_smul {R : Matrix (Fin d) (Fin d) ℤ}
       simp [zLatticeVec_apply, inv_mul_cancel_left₀ (show (c : ℝ) ≠ 0 by exact_mod_cast hc)])
   rw [toEuclideanCLM_inv_apply_toEuclideanCLM_apply (det_map_intCast_real_ne_zero hR)] at h
   exact h.symm
+
 private lemma isHadamardTriple_pair_of_eigenvector_two {R : Matrix (Fin d) (Fin d) ℤ}
     (hR : IsExpansiveIntMatrix R) (k : Fin d)
     (hcol : R.mulVec (Pi.single k (1 : ℤ)) = (2 : ℤ) • Pi.single k (1 : ℤ)) :
@@ -804,23 +890,28 @@ private lemma isHadamardTriple_pair_of_eigenvector_two {R : Matrix (Fin d) (Fin 
   · rw [zero_sub, zLatticeVec_neg, map_neg, discreteFourierMask_neg, hm, star_zero]
   · rw [sub_zero]; exact hm
   · exact (hne12 rfl).elim
+
 /-- Negative witness: unequal cardinalities forbid `IsAlgebraicHadamardTriple`. -/
 theorem not_isAlgebraicHadamardTriple_of_card_ne (R : Matrix (Fin d) (Fin d) ℤ)
     {B L : Finset (Fin d → ℤ)} (h : B.card ≠ L.card) : ¬ IsAlgebraicHadamardTriple R B L :=
   fun hH ↦ h hH.card_eq
+
 /-- Negative witness: a singleton digit set fails `IsHadamardTriple` (`#B = 1 < 2`). -/
 theorem not_isHadamardTriple_singleton (R : Matrix (Fin d) (Fin d) ℤ) (b : Fin d → ℤ)
     (L : Finset (Fin d → ℤ)) : ¬ IsHadamardTriple R {b} L := fun h ↦ by have := h.2.1; simp at this
+
 /-- Positive witness: `(2 I_d, {0, e₀}, {0, e₀})` is a Hadamard triple for every `d ≥ 1`. -/
 theorem isHadamardTriple_two_smul_one_pair [NeZero d] :
     IsHadamardTriple ((2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ))
       {0, Pi.single (0 : Fin d) (1 : ℤ)} {0, Pi.single (0 : Fin d) (1 : ℤ)} :=
   isHadamardTriple_pair_of_eigenvector_two (isExpansiveIntMatrix_two_smul_one d) 0
     (by rw [smul_mulVec, one_mulVec])
+
 /-- Positive witness: `(2 I_d, {0, e₀})` is an admissible pair for every `d ≥ 1`. -/
 theorem isAdmissiblePair_two_smul_one_pair [NeZero d] :
     IsAdmissiblePair ((2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ))
       {0, Pi.single (0 : Fin d) (1 : ℤ)} := ⟨_, isHadamardTriple_two_smul_one_pair⟩
+
 /-- Negative witness (`#B = #L = 2`): `(3 I_d, {0, e₀}, {0, e₀})` is not algebraic Hadamard. -/
 theorem not_isAlgebraicHadamardTriple_three_smul_one_pair [NeZero d] :
     ¬ IsAlgebraicHadamardTriple ((3 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ))
@@ -843,10 +934,13 @@ theorem not_isAlgebraicHadamardTriple_three_smul_one_pair [NeZero d] :
         ((-1 : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
     exact Complex.exp_int_mul_two_pi_mul_I (-1)
   rw [hz] at hpow; norm_num at hpow
+
 private def shearMat1 : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 2 | 0, 1 => 50 | 1, 0 => 0 | 1, 1 => 2
+
 private def shearMat2 : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => 2 | 0, 1 => 0 | 1, 0 => -1 | 1, 1 => 2
+
 private lemma isRoot_charpoly_fin_two {R : Matrix (Fin 2) (Fin 2) ℤ} {μ : ℂ} :
     (R.map (Int.castRingHom ℂ)).charpoly.IsRoot μ ↔
       (μ - R 0 0) * (μ - R 1 1) - (R 0 1 : ℂ) * (R 1 0 : ℂ) = 0 := by
@@ -854,11 +948,13 @@ private lemma isRoot_charpoly_fin_two {R : Matrix (Fin 2) (Fin 2) ℤ} {μ : ℂ
   simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.diagonal_apply, Matrix.map_apply,
     Int.coe_castRingHom, ↓reduceIte, show ((0 : Fin 2) = 1) = False by decide,
     show ((1 : Fin 2) = 0) = False by decide, zero_sub, neg_mul_neg]
+
 private lemma isExpansiveIntMatrix_fin_two_diag_two {R : Matrix (Fin 2) (Fin 2) ℤ}
     (h00 : R 0 0 = 2) (h11 : R 1 1 = 2) (hoff : R 0 1 * R 1 0 = 0) : IsExpansiveIntMatrix R := by
   intro μ hμ; rw [isRoot_charpoly_fin_two, h00, h11,
     show (R 0 1 : ℂ) * (R 1 0 : ℂ) = 0 by exact_mod_cast hoff, sub_zero] at hμ
   norm_num at hμ; rw [sub_eq_zero.mp hμ]; norm_num
+
 private lemma not_isExpansiveIntMatrix_shearMat_mul :
     ¬ IsExpansiveIntMatrix (shearMat2 * shearMat1) := by
   intro h; let μ₀ : ℝ := -21 + Real.sqrt 425
@@ -873,6 +969,7 @@ private lemma not_isExpansiveIntMatrix_shearMat_mul :
   have h1 : (20 : ℝ) < Real.sqrt 425 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
   have h2 : Real.sqrt 425 < 21 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
   linarith [abs_lt.mpr (show -1 < μ₀ ∧ μ₀ < 1 by constructor <;> linarith)]
+
 /-- Sharpness: expansive $2 \times 2$ integral matrices need not have expansive product. -/
 theorem exists_isExpansiveIntMatrix_mul_not_expansive :
     ∃ R₁ R₂ : Matrix (Fin 2) (Fin 2) ℤ,
@@ -880,6 +977,7 @@ theorem exists_isExpansiveIntMatrix_mul_not_expansive :
   ⟨shearMat1, shearMat2, isExpansiveIntMatrix_fin_two_diag_two rfl rfl (by decide),
     isExpansiveIntMatrix_fin_two_diag_two rfl rfl (by decide),
     not_isExpansiveIntMatrix_shearMat_mul⟩
+
 /-- Sharpness: two Hadamard triples in $\mathbb{R}^2$ whose composition is not expansive. -/
 theorem exists_isHadamardTriple_comp_not_isHadamardTriple :
     ∃ (R₁ R₂ : Matrix (Fin 2) (Fin 2) ℤ) (B₁ L₁ B₂ L₂ : Finset (Fin 2 → ℤ)),

@@ -61,14 +61,17 @@ def closedIdealOfDenseSubalgebraIdeal : TwoSidedIdeal C₀(Y, ℝ) :=
     (fun {a _} hf ↦ map_mem_closure₂ continuous_mul (hdense.closure_eq ▸ Set.mem_univ a) hf
       fun _ ha' _ hf' ↦ hmul _ ha' _ hf') (fun {_ a} hf ↦ mul_comm _ a ▸ map_mem_closure₂
       continuous_mul (hdense.closure_eq ▸ Set.mem_univ a) hf fun _ ha' _ hf' ↦ hmul _ ha' _ hf')
+
 lemma closedIdealOfDenseSubalgebraIdeal_def :
     (closedIdealOfDenseSubalgebraIdeal A₀ hdense I₀ hmul : Set C₀(Y, ℝ)) =
       closure (I₀ : Set C₀(Y, ℝ)) := by
   rw [closedIdealOfDenseSubalgebraIdeal, TwoSidedIdeal.coe_mk']
+
 @[simp, grind =] lemma mem_closedIdealOfDenseSubalgebraIdeal {f : C₀(Y, ℝ)} :
     f ∈ closedIdealOfDenseSubalgebraIdeal A₀ hdense I₀ hmul ↔
       f ∈ closure (I₀ : Set C₀(Y, ℝ)) := by
   rw [← SetLike.mem_coe, closedIdealOfDenseSubalgebraIdeal_def]
+
 theorem isClosed_closedIdealOfDenseSubalgebraIdeal :
     IsClosed (closedIdealOfDenseSubalgebraIdeal A₀ hdense I₀ hmul : Set C₀(Y, ℝ)) := by
   rw [closedIdealOfDenseSubalgebraIdeal_def]; exact isClosed_closure
@@ -103,17 +106,21 @@ def restrictToOpens : C₀(closure (Ω : Set F), ℝ) →ₙₐ[ℝ] (Ω →ᵇ 
   map_add' _ _ := by ext; rfl
   map_smul' _ _ := by ext; rfl
   map_mul' _ _ := by ext; rfl
+
 lemma restrictToOpens_def (f : C₀(closure (Ω : Set F), ℝ)) :
     restrictToOpens Ω f = f.toBCF.compContinuous
       ⟨fun x ↦ ⟨x.1, subset_closure x.2⟩, continuous_subtype_val.subtype_mk _⟩ := by rfl
+
 @[simp, grind =] theorem restrictToOpens_apply (f : C₀(closure (Ω : Set F), ℝ)) (x : Ω) :
     restrictToOpens Ω f x = f ⟨x.1, subset_closure x.2⟩ := by rw [restrictToOpens_def]; rfl
+
 private lemma denseRange_inclClosure :
     DenseRange (fun x : Ω ↦ (⟨x.1, subset_closure x.2⟩ : closure (Ω : Set F))) := by
   rw [DenseRange, dense_iff_closure_eq, Set.eq_univ_iff_forall]; intro y; rw [mem_closure_iff]
   intro U hU hyU; rcases isOpen_induced_iff.mp hU with ⟨V, hV, rfl⟩
   obtain ⟨x, hxV, hxΩ⟩ := mem_closure_iff.mp y.2 V hV hyU
   exact ⟨⟨x, subset_closure hxΩ⟩, hxV, ⟨x, hxΩ⟩, rfl⟩
+
 /-- `restrictToOpens Ω` is an isometry for the supremum norm. -/
 theorem norm_restrictToOpens (f : C₀(closure (Ω : Set F), ℝ)) : ‖restrictToOpens Ω f‖ = ‖f‖ :=
   le_antisymm ((BoundedContinuousFunction.norm_le (norm_nonneg f)).mpr fun x ↦
@@ -130,6 +137,7 @@ private lemma continuous_of_isometric_algEquiv {A B : Type*} [TopologicalSpace A
     [TopologicalSpace B] (Φ : C₀(A, ℝ) ≃ₙₐ[ℝ] C₀(B, ℝ)) (hiso : ∀ g, ‖Φ g‖ = ‖g‖) :
     Continuous Φ := Metric.continuous_iff.mpr fun _ _ hε ↦
   ⟨_, hε, fun _ hg' ↦ by rwa [dist_eq_norm, ← map_sub, hiso, ← dist_eq_norm]⟩
+
 private def pullClosedIdeal {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
     (ψ : C₀(B, ℝ) ≃ₙₐ[ℝ] C₀(A, ℝ)) (hiso : ∀ g, ‖ψ g‖ = ‖g‖)
     (I : {I : TwoSidedIdeal C₀(A, ℝ) // IsClosed (I : Set C₀(A, ℝ))}) :
@@ -140,14 +148,17 @@ private def pullClosedIdeal {A B : Type*} [TopologicalSpace A] [TopologicalSpace
     (fun hb ↦ by change ψ _ ∈ I.1; rw [map_mul]; exact I.1.mul_mem_left _ _ hb)
     (fun ha ↦ by change ψ _ ∈ I.1; rw [map_mul]; exact I.1.mul_mem_right _ _ ha),
     by rw [TwoSidedIdeal.coe_mk']; exact I.2.preimage (continuous_of_isometric_algEquiv ψ hiso)⟩
+
 @[simp] private lemma mem_pullClosedIdeal {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
     (ψ : C₀(B, ℝ) ≃ₙₐ[ℝ] C₀(A, ℝ)) (hiso : ∀ g, ‖ψ g‖ = ‖g‖)
     (I : {I : TwoSidedIdeal C₀(A, ℝ) // IsClosed (I : Set C₀(A, ℝ))}) (x : C₀(B, ℝ)) :
     x ∈ (pullClosedIdeal ψ hiso I).1 ↔ ψ x ∈ I.1 := by
   rw [← SetLike.mem_coe, pullClosedIdeal, TwoSidedIdeal.coe_mk']; rfl
+
 private lemma symm_isometric {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
     (Φ : C₀(A, ℝ) ≃ₙₐ[ℝ] C₀(B, ℝ)) (hiso : ∀ g, ‖Φ g‖ = ‖g‖) (h : C₀(B, ℝ)) :
     ‖Φ.symm h‖ = ‖h‖ := (hiso (Φ.symm h)).symm.trans (congrArg norm (Φ.apply_symm_apply h))
+
 private lemma eq_of_zero_iff {W : Type*} [TopologicalSpace W] [LocallyCompactSpace W] [T2Space W]
     {y₁ y₂ : W} (h : ∀ g : C₀(W, ℝ), g y₁ = 0 ↔ g y₂ = 0) : y₁ = y₂ := by
   by_contra hne
@@ -173,11 +184,13 @@ private def mapClosedIdealOrderIso :
           (by simpa using hg)),
      fun h z hz ↦ (mem_pullClosedIdeal Φ.symm (symm_isometric Φ hiso) I₂ z).mpr
        (h ((mem_pullClosedIdeal Φ.symm (symm_isometric Φ hiso) I₁ z).mp hz))⟩
+
 private def mapPointOfIsometricAlgEquiv (y : Y) : Z :=
   (ZeroAtInftyContinuousMap.isCoatom_closedIdeal_iff.mp
     (((mapClosedIdealOrderIso Φ hiso).isCoatom_iff
       ⟨idealOfSet ℝ ({y}ᶜ : Set Y), ZeroAtInftyContinuousMap.isClosed_idealOfSet ℝ _⟩).mpr
       (ZeroAtInftyContinuousMap.isCoatom_closedIdeal_iff.mpr ⟨y, rfl⟩))).choose
+
 private lemma mapPointOfIsometricAlgEquiv_zero_iff (y : Y) (g : C₀(Y, ℝ)) :
     g y = 0 ↔ Φ g (mapPointOfIsometricAlgEquiv Φ hiso y) = 0 := by
   let Iy : {I : TwoSidedIdeal C₀(Y, ℝ) // IsClosed (I : Set C₀(Y, ℝ))} :=
@@ -194,6 +207,7 @@ private lemma mapPointOfIsometricAlgEquiv_zero_iff (y : Y) (g : C₀(Y, ℝ)) :
   rw [show (mapClosedIdealOrderIso Φ hiso) Iy =
     pullClosedIdeal Φ.symm (symm_isometric Φ hiso) Iy from rfl]
   exact hmem.symm
+
 private lemma continuous_mapPointOfIsometricAlgEquiv :
     Continuous (mapPointOfIsometricAlgEquiv Φ hiso) := by
   rw [continuous_iff_continuousAt]; intro y U hU; obtain ⟨V, hVU, hV, hyV⟩ := mem_nhds_iff.mp hU
@@ -205,6 +219,7 @@ private lemma continuous_mapPointOfIsometricAlgEquiv :
     isOpen_compl_singleton.preimage (Φ.symm h).continuous, hgy⟩
   by_contra hn; exact hy' ((mapPointOfIsometricAlgEquiv_zero_iff Φ hiso y' (Φ.symm h)).mpr
     (by rw [Φ.apply_symm_apply]; exact hh0 _ hn))
+
 private def homeoOfIsometricAlgEquiv : Y ≃ₜ Z where
   toFun := mapPointOfIsometricAlgEquiv Φ hiso
   invFun := mapPointOfIsometricAlgEquiv Φ.symm (symm_isometric Φ hiso)
@@ -246,12 +261,14 @@ variable {F : Type*} [TopologicalSpace F] [LocallyCompactSpace F] [T2Space F]
 private def closureAlgEquiv : C₀(GelfandSpace 𝒞, ℝ) ≃ₙₐ[ℝ] C₀(closure (Ω : Set F), ℝ) :=
   have : LocallyCompactSpace Ω := Ω.isOpen.locallyCompactSpace
   (gelfandExtendIso 𝒞 hdense).trans (restrictAlgEquiv Ω 𝒞 hclosure).symm
+
 private lemma restrict_closureAlgEquiv (g : C₀(GelfandSpace 𝒞, ℝ)) :
     restrictToOpens Ω (closureAlgEquiv Ω 𝒞 hdense hclosure g) =
       ((@gelfandExtendIso Ω _ Ω.isOpen.locallyCompactSpace _ 𝒞 hdense g :
         𝒞.topologicalClosure) : Ω →ᵇ ℝ) := congrArg (fun u : 𝒞.topologicalClosure ↦ (u : Ω →ᵇ ℝ))
   ((restrictAlgEquiv Ω 𝒞 hclosure).apply_symm_apply
     (@gelfandExtendIso Ω _ Ω.isOpen.locallyCompactSpace _ 𝒞 hdense g))
+
 private lemma norm_closureAlgEquiv (g : C₀(GelfandSpace 𝒞, ℝ)) :
     ‖closureAlgEquiv Ω 𝒞 hdense hclosure g‖ = ‖g‖ := by
   have : LocallyCompactSpace Ω := Ω.isOpen.locallyCompactSpace

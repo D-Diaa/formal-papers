@@ -49,14 +49,18 @@ section ComparisonFunctions
 /-- Class $\mathcal{K}$: continuous on `[0, ∞)`, vanishing at `0`, strictly increasing on
 `[0, ∞)`. -/
 def IsClassK (γ : ℝ → ℝ) : Prop := ContinuousOn γ (Ici 0) ∧ γ 0 = 0 ∧ StrictMonoOn γ (Ici 0)
+
 theorem isClassK_def (γ : ℝ → ℝ) :
     IsClassK γ = (ContinuousOn γ (Ici 0) ∧ γ 0 = 0 ∧ StrictMonoOn γ (Ici 0)) := rfl
+
 @[simp, grind =] theorem isClassK_iff {γ : ℝ → ℝ} :
     IsClassK γ ↔ ContinuousOn γ (Ici 0) ∧ γ 0 = 0 ∧ StrictMonoOn γ (Ici 0) := Iff.rfl
 
 /-- Class $\mathcal{K}_\infty$: class $\mathcal{K}$ and diverging to `+∞`. -/
 def IsClassKInf (γ : ℝ → ℝ) : Prop := IsClassK γ ∧ Tendsto γ atTop atTop
+
 theorem isClassKInf_def (γ : ℝ → ℝ) : IsClassKInf γ = (IsClassK γ ∧ Tendsto γ atTop atTop) := rfl
+
 @[simp, grind =] theorem isClassKInf_iff {γ : ℝ → ℝ} :
     IsClassKInf γ ↔
       (ContinuousOn γ (Ici 0) ∧ γ 0 = 0 ∧ StrictMonoOn γ (Ici 0)) ∧ Tendsto γ atTop atTop := Iff.rfl
@@ -66,10 +70,12 @@ as `t → +∞` for each `0 ≤ r`. -/
 def IsClassKL (β : ℝ → ℝ → ℝ) : Prop :=
   (∀ t, 0 ≤ t → IsClassK (fun r ↦ β r t)) ∧
     (∀ r, 0 ≤ r → AntitoneOn (fun t ↦ β r t) (Ici 0) ∧ Tendsto (fun t ↦ β r t) atTop (𝓝 0))
+
 theorem isClassKL_def (β : ℝ → ℝ → ℝ) :
     IsClassKL β = ((∀ t, 0 ≤ t → IsClassK (fun r ↦ β r t)) ∧
       (∀ r, 0 ≤ r → AntitoneOn (fun t ↦ β r t) (Ici 0) ∧ Tendsto (fun t ↦ β r t) atTop (𝓝 0))) :=
   rfl
+
 @[simp, grind =] theorem isClassKL_iff {β : ℝ → ℝ → ℝ} :
     IsClassKL β ↔
       (∀ t, 0 ≤ t → ContinuousOn (fun r ↦ β r t) (Ici 0) ∧ β 0 t = 0 ∧
@@ -80,16 +86,23 @@ theorem isClassKL_def (β : ℝ → ℝ → ℝ) :
 namespace IsClassK
 variable {γ γ₁ γ₂ : ℝ → ℝ}
 theorem continuousOn (h : IsClassK γ) : ContinuousOn γ (Ici 0) := h.1
+
 theorem map_zero (h : IsClassK γ) : γ 0 = 0 := h.2.1
+
 theorem strictMonoOn (h : IsClassK γ) : StrictMonoOn γ (Ici 0) := h.2.2
+
 theorem monotoneOn (h : IsClassK γ) : MonotoneOn γ (Ici 0) := h.strictMonoOn.monotoneOn
+
 theorem nonneg (h : IsClassK γ) {r : ℝ} (hr : 0 ≤ r) : 0 ≤ γ r :=
   h.map_zero ▸ h.monotoneOn le_rfl hr hr
+
 theorem pos (h : IsClassK γ) {r : ℝ} (hr : 0 < r) : 0 < γ r :=
   h.map_zero ▸ h.strictMonoOn le_rfl hr.le hr
+
 theorem lt_of_apply_lt (h : IsClassK γ) {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hlt : γ r₁ < γ r₂) : r₁ < r₂ :=
   by_contra fun hle ↦ not_le_of_gt hlt (h.monotoneOn hr₂ hr₁ (not_lt.mp hle))
+
 theorem le_of_apply_le (h : IsClassK γ) {r₁ r₂ : ℝ} (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂)
     (hle : γ r₁ ≤ γ r₂) : r₁ ≤ r₂ :=
   by_contra fun hlt ↦ not_lt_of_ge hle (h.strictMonoOn hr₂ hr₁ (not_le.mp hlt))
@@ -122,9 +135,11 @@ end IsClassK
 
 /-- The identity belongs to class $\mathcal{K}$. -/
 theorem isClassK_id : IsClassK (id : ℝ → ℝ) := ⟨continuousOn_id, rfl, fun _ _ _ _ hab ↦ hab⟩
+
 /-- Positive linear gains `r ↦ c * r` (`0 < c`) belong to class $\mathcal{K}$. -/
 theorem isClassK_mul_left {c : ℝ} (hc : 0 < c) : IsClassK (fun r ↦ c * r) :=
   isClassK_id.const_mul hc
+
 /-- Positive powers `r ↦ r ^ n` (`n ≠ 0`) belong to class $\mathcal{K}$. -/
 theorem isClassK_pow {n : ℕ} (hn : n ≠ 0) : IsClassK (fun r : ℝ ↦ r ^ n) :=
   ⟨continuousOn_id.pow n, zero_pow hn, fun _ ha _ _ hab ↦ pow_lt_pow_left₀ hab ha hn⟩
@@ -132,13 +147,17 @@ theorem isClassK_pow {n : ℕ} (hn : n ≠ 0) : IsClassK (fun r : ℝ ↦ r ^ n)
 namespace IsClassKInf
 variable {γ γ₁ γ₂ : ℝ → ℝ}
 theorem isClassK (h : IsClassKInf γ) : IsClassK γ := h.1
+
 theorem tendsto_atTop (h : IsClassKInf γ) : Tendsto γ atTop atTop := h.2
+
 /-- Class $\mathcal{K}_\infty$ is closed under composition. -/
 theorem comp (h₁ : IsClassKInf γ₁) (h₂ : IsClassKInf γ₂) : IsClassKInf (γ₁ ∘ γ₂) :=
   ⟨h₁.isClassK.comp h₂.isClassK, h₁.tendsto_atTop.comp h₂.tendsto_atTop⟩
+
 /-- Class $\mathcal{K}_\infty$ is closed under positive scalar multiplication. -/
 theorem const_mul (h : IsClassKInf γ) {c : ℝ} (hc : 0 < c) : IsClassKInf (fun r ↦ c * γ r) :=
   ⟨h.isClassK.const_mul hc, Tendsto.const_mul_atTop hc h.tendsto_atTop⟩
+
 /-- Class $\mathcal{K}_\infty$ is closed under pointwise addition. -/
 theorem add (h₁ : IsClassKInf γ₁) (h₂ : IsClassKInf γ₂) : IsClassKInf (fun r ↦ γ₁ r + γ₂ r) :=
   ⟨h₁.isClassK.add h₂.isClassK, Filter.tendsto_atTop.mpr fun b ↦ by
@@ -148,9 +167,11 @@ end IsClassKInf
 
 /-- The identity belongs to class $\mathcal{K}_\infty$. -/
 theorem isClassKInf_id : IsClassKInf (id : ℝ → ℝ) := ⟨isClassK_id, tendsto_id⟩
+
 /-- Positive linear gains `r ↦ c * r` (`0 < c`) belong to class $\mathcal{K}_\infty$. -/
 theorem isClassKInf_mul_left {c : ℝ} (hc : 0 < c) : IsClassKInf (fun r ↦ c * r) :=
   isClassKInf_id.const_mul hc
+
 /-- Positive powers `r ↦ r ^ n` (`n ≠ 0`) belong to class $\mathcal{K}_\infty$. -/
 theorem isClassKInf_pow {n : ℕ} (hn : n ≠ 0) : IsClassKInf (fun r : ℝ ↦ r ^ n) :=
   ⟨isClassK_pow hn, tendsto_pow_atTop hn⟩
@@ -158,12 +179,16 @@ theorem isClassKInf_pow {n : ℕ} (hn : n ≠ 0) : IsClassKInf (fun r : ℝ ↦ 
 namespace IsClassKL
 variable {β : ℝ → ℝ → ℝ}
 theorem isClassK_left (h : IsClassKL β) {t : ℝ} (ht : 0 ≤ t) : IsClassK (fun r ↦ β r t) := h.1 t ht
+
 theorem antitoneOn_right (h : IsClassKL β) {r : ℝ} (hr : 0 ≤ r) :
     AntitoneOn (fun t ↦ β r t) (Ici 0) := (h.2 r hr).1
+
 theorem tendsto_right (h : IsClassKL β) {r : ℝ} (hr : 0 ≤ r) :
     Tendsto (fun t ↦ β r t) atTop (𝓝 0) := (h.2 r hr).2
+
 theorem map_zero_left (h : IsClassKL β) {t : ℝ} (ht : 0 ≤ t) : β 0 t = 0 :=
   (h.isClassK_left ht).map_zero
+
 theorem nonneg (h : IsClassKL β) {r t : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) : 0 ≤ β r t :=
   (h.isClassK_left ht).nonneg hr
 
@@ -210,6 +235,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Domain-relative forward invariance of `S` for $\dot{x} = v(x)$ on `X`. -/
 def IsForwardInvariantOn (v : E → E) (X S : Set E) : Prop :=
   ∀ x₀ ∈ S, ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → x t ∈ S
+
 /-- Global forward invariance of `S` for $\dot{x} = v(x)$ on `Set.univ`. -/
 def IsForwardInvariant (v : E → E) (S : Set E) : Prop := IsForwardInvariantOn v univ S
 
@@ -217,11 +243,13 @@ def IsForwardInvariant (v : E → E) (S : Set E) : Prop := IsForwardInvariantOn 
 def IsLyapunovStableOn (v : E → E) (X : Set E) (xStar : E) : Prop :=
   ∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ →
     ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → dist (x t) xStar < ε
+
 /-- Point asymptotic stability on `X` at `xStar`. -/
 def IsAsympStableOn (v : E → E) (X : Set E) (xStar : E) : Prop :=
   IsLyapunovStableOn v X xStar ∧
     ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → Tendsto x atTop (𝓝 xStar)
+
 /-- Point exponential stability on `X` at `xStar`. -/
 def IsExpStableOn (v : E → E) (X : Set E) (xStar : E) : Prop :=
   ∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ₀ →
@@ -232,11 +260,13 @@ def IsExpStableOn (v : E → E) (X : Set E) (xStar : E) : Prop :=
 def IsSetLyapunovStableOn (v : E → E) (X S : Set E) : Prop :=
   ∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ →
     ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → infDist (x t) S < ε
+
 /-- Set asymptotic stability on `X` of `S` via `Metric.infDist`. -/
 def IsSetAsympStableOn (v : E → E) (X S : Set E) : Prop :=
   IsSetLyapunovStableOn v X S ∧
     ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → Tendsto (fun t ↦ infDist (x t) S) atTop (𝓝 0)
+
 /-- Set exponential stability on `X` of `S` via `Metric.infDist`. -/
 def IsSetExpStableOn (v : E → E) (X S : Set E) : Prop :=
   ∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ₀ →
@@ -246,29 +276,36 @@ def IsSetExpStableOn (v : E → E) (X S : Set E) : Prop :=
 theorem isForwardInvariantOn_def (v : E → E) (X S : Set E) :
     IsForwardInvariantOn v X S =
       (∀ x₀ ∈ S, ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → x t ∈ S) := rfl
+
 theorem isForwardInvariant_def (v : E → E) (S : Set E) :
     IsForwardInvariant v S = IsForwardInvariantOn v univ S := rfl
+
 theorem isLyapunovStableOn_def (v : E → E) (X : Set E) (xStar : E) :
     IsLyapunovStableOn v X xStar =
       (∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ →
         ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → dist (x t) xStar < ε) := rfl
+
 theorem isAsympStableOn_def (v : E → E) (X : Set E) (xStar : E) :
     IsAsympStableOn v X xStar = (IsLyapunovStableOn v X xStar ∧
       ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ₀ →
         ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → Tendsto x atTop (𝓝 xStar)) := rfl
+
 theorem isExpStableOn_def (v : E → E) (X : Set E) (xStar : E) :
     IsExpStableOn v X xStar = (∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ),
       ∀ x₀ ∈ X, dist x₀ xStar < δ₀ → ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
         ∀ t, 0 ≤ t → dist (x t) xStar ≤ C * dist x₀ xStar * Real.exp (-c * t)) := rfl
+
 theorem isSetLyapunovStableOn_def (v : E → E) (X S : Set E) :
     IsSetLyapunovStableOn v X S =
       (∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ →
         ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → infDist (x t) S < ε) := rfl
+
 theorem isSetAsympStableOn_def (v : E → E) (X S : Set E) :
     IsSetAsympStableOn v X S = (IsSetLyapunovStableOn v X S ∧
       ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ₀ →
         ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
           Tendsto (fun t ↦ infDist (x t) S) atTop (𝓝 0)) := rfl
+
 theorem isSetExpStableOn_def (v : E → E) (X S : Set E) :
     IsSetExpStableOn v X S = (∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ),
       ∀ x₀ ∈ X, infDist x₀ S < δ₀ → ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
@@ -279,25 +316,32 @@ variable {v : E → E} {X S : Set E} {xStar : E}
 
 @[grind =] theorem isForwardInvariantOn_iff : IsForwardInvariantOn v X S ↔
     ∀ x₀ ∈ S, ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → x t ∈ S := Iff.rfl
+
 @[grind =] theorem isForwardInvariant_iff : IsForwardInvariant v S ↔
     ∀ x₀ ∈ S, ∀ x : ℝ → E, IsGlobalForwardODESol v univ x₀ x → ∀ t, 0 ≤ t → x t ∈ S := Iff.rfl
+
 @[grind =] theorem isLyapunovStableOn_iff : IsLyapunovStableOn v X xStar ↔
     ∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → dist (x t) xStar < ε := Iff.rfl
+
 @[grind =] theorem isAsympStableOn_iff : IsAsympStableOn v X xStar ↔
     IsLyapunovStableOn v X xStar ∧ ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → Tendsto x atTop (𝓝 xStar) := Iff.rfl
+
 @[grind =] theorem isExpStableOn_iff : IsExpStableOn v X xStar ↔
     ∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ x₀ ∈ X, dist x₀ xStar < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
         ∀ t, 0 ≤ t → dist (x t) xStar ≤ C * dist x₀ xStar * Real.exp (-c * t) := Iff.rfl
+
 @[grind =] theorem isSetLyapunovStableOn_iff : IsSetLyapunovStableOn v X S ↔
     ∀ ε, 0 < ε → ∃ δ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x → ∀ t, 0 ≤ t → infDist (x t) S < ε := Iff.rfl
+
 @[grind =] theorem isSetAsympStableOn_iff : IsSetAsympStableOn v X S ↔
     IsSetLyapunovStableOn v X S ∧ ∃ δ₀ > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
         Tendsto (fun t ↦ infDist (x t) S) atTop (𝓝 0) := Iff.rfl
+
 @[grind =] theorem isSetExpStableOn_iff : IsSetExpStableOn v X S ↔
     ∃ δ₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ x₀ ∈ X, infDist x₀ S < δ₀ →
       ∀ x : ℝ → E, IsGlobalForwardODESol v X x₀ x →
@@ -307,11 +351,13 @@ variable {v : E → E} {X S : Set E} {xStar : E}
 theorem IsForwardInvariantOn.mono_domain {X₁ X₂ : Set E}
     (h : IsForwardInvariantOn v X₂ S) (hX : X₁ ⊆ X₂) : IsForwardInvariantOn v X₁ S :=
   fun x₀ hx₀ x hx t ht ↦ h x₀ hx₀ x (hx.mono_domain hX) t ht
+
 /-- Finite intersections of forward-invariant sets are forward invariant. -/
 theorem isForwardInvariantOn_inter {S₁ S₂ : Set E}
     (h₁ : IsForwardInvariantOn v X S₁) (h₂ : IsForwardInvariantOn v X S₂) :
     IsForwardInvariantOn v X (S₁ ∩ S₂) :=
   fun x₀ hx₀ x hx t ht ↦ ⟨h₁ x₀ hx₀.1 x hx t ht, h₂ x₀ hx₀.2 x hx t ht⟩
+
 /-- Arbitrary intersections of forward-invariant sets are forward invariant. -/
 theorem isForwardInvariantOn_iInter {ι : Sort*} {S : ι → Set E}
     (h : ∀ i, IsForwardInvariantOn v X (S i)) : IsForwardInvariantOn v X (⋂ i, S i) :=
@@ -584,19 +630,24 @@ variable {E ιIneq ιEq : Type*}
 /-- Barrier safe set `{x | (∀ i, g i x ≤ 0) ∧ (∀ j, h j x = 0)}`. -/
 def barrierSafeSet (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ) : Set E :=
   {x | (∀ i, g i x ≤ 0) ∧ (∀ j, h j x = 0)}
+
 /-- `ε`-thickened barrier set `{x | (∀ i, g i x ≤ ε) ∧ (∀ j, |h j x| ≤ ε)}`. -/
 def barrierThickening (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ) (ε : ℝ) : Set E :=
   {x | (∀ i, g i x ≤ ε) ∧ (∀ j, |h j x| ≤ ε)}
+
 /-- Total constraint violation `∑ i, max (g i x) 0 + ∑ j, |h j x|`. -/
 def barrierViolation [Fintype ιIneq] [Fintype ιEq] (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ)
     (x : E) : ℝ := ∑ i, max (g i x) 0 + ∑ j, |h j x|
 
 theorem barrierSafeSet_def (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ) :
     barrierSafeSet g h = {x | (∀ i, g i x ≤ 0) ∧ (∀ j, h j x = 0)} := rfl
+
 theorem barrierThickening_def (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ) (ε : ℝ) :
     barrierThickening g h ε = {x | (∀ i, g i x ≤ ε) ∧ (∀ j, |h j x| ≤ ε)} := rfl
+
 theorem barrierViolation_def [Fintype ιIneq] [Fintype ιEq] (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ)
     (x : E) : barrierViolation g h x = ∑ i, max (g i x) 0 + ∑ j, |h j x| := rfl
+
 @[simp, grind =] theorem barrierViolation_apply [Fintype ιIneq] [Fintype ιEq] (g : ιIneq → E → ℝ)
     (h : ιEq → E → ℝ) (x : E) : barrierViolation g h x = ∑ i, max (g i x) 0 + ∑ j, |h j x| := rfl
 
@@ -605,12 +656,14 @@ variable {g : ιIneq → E → ℝ} {h : ιEq → E → ℝ}
 
 @[simp, grind =] theorem mem_barrierSafeSet_iff {x : E} :
     x ∈ barrierSafeSet g h ↔ (∀ i, g i x ≤ 0) ∧ (∀ j, h j x = 0) := Iff.rfl
+
 @[simp, grind =] theorem mem_barrierThickening_iff {ε : ℝ} {x : E} :
     x ∈ barrierThickening g h ε ↔ (∀ i, g i x ≤ ε) ∧ (∀ j, |h j x| ≤ ε) := Iff.rfl
 
 /-- At `ε = 0`, `ODE.barrierThickening g h 0` coincides with `ODE.barrierSafeSet g h`. -/
 theorem barrierThickening_zero (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ) :
     barrierThickening g h 0 = barrierSafeSet g h := by ext x; simp
+
 /-- For `0 ≤ ε`, `ODE.barrierSafeSet g h ⊆ ODE.barrierThickening g h ε`. -/
 theorem barrierSafeSet_subset_barrierThickening {ε : ℝ} (hε : 0 ≤ ε) :
     barrierSafeSet g h ⊆ barrierThickening g h ε := fun _ hx ↦
@@ -653,12 +706,14 @@ variable {E ιCtrl ιIneq ιEq : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 /-- Control-affine vector field `F₀ x + ∑ ℓ, u ℓ • B ℓ x`. -/
 def controlAffineField (F₀ : E → E) (B : ιCtrl → E → E) (u : ιCtrl → ℝ) (x : E) : E :=
   F₀ x + ∑ ℓ, u ℓ • B ℓ x
+
 /-- Admissible CBF input set at `x` for `F₀ + ∑ u_ℓ B_ℓ`, barriers `(g, h)`, rate `α`, and input
 constraint set `U`. -/
 noncomputable def cbfInputSet (F₀ : E → E) (B : ιCtrl → E → E) (g : ιIneq → E → ℝ)
     (h : ιEq → E → ℝ) (α : ℝ) (U : Set (ιCtrl → ℝ)) (x : E) : Set (ιCtrl → ℝ) :=
   {u ∈ U | (∀ i, fderiv ℝ (g i) x (controlAffineField F₀ B u x) ≤ -α * g i x) ∧
     (∀ j, fderiv ℝ (h j) x (controlAffineField F₀ B u x) = -α * h j x)}
+
 /-- **Vector Control Barrier Function (VCBF)** predicate on `X` with rate `α > 0` and input set
 `U`: differentiability of all `g i`, `h j` on `X` plus nonemptiness of `ODE.cbfInputSet`. -/
 def IsVectorControlBarrier (F₀ : E → E) (B : ιCtrl → E → E) (g : ιIneq → E → ℝ)
@@ -668,13 +723,16 @@ def IsVectorControlBarrier (F₀ : E → E) (B : ιCtrl → E → E) (g : ιIneq
 
 theorem controlAffineField_def (F₀ : E → E) (B : ιCtrl → E → E) (u : ιCtrl → ℝ) (x : E) :
     controlAffineField F₀ B u x = F₀ x + ∑ ℓ, u ℓ • B ℓ x := rfl
+
 @[simp, grind =] theorem controlAffineField_apply (F₀ : E → E) (B : ιCtrl → E → E)
     (u : ιCtrl → ℝ) (x : E) : controlAffineField F₀ B u x = F₀ x + ∑ ℓ, u ℓ • B ℓ x := rfl
+
 theorem cbfInputSet_def (F₀ : E → E) (B : ιCtrl → E → E) (g : ιIneq → E → ℝ) (h : ιEq → E → ℝ)
     (α : ℝ) (U : Set (ιCtrl → ℝ)) (x : E) :
     cbfInputSet F₀ B g h α U x = {u ∈ U |
       (∀ i, fderiv ℝ (g i) x (controlAffineField F₀ B u x) ≤ -α * g i x) ∧
       (∀ j, fderiv ℝ (h j) x (controlAffineField F₀ B u x) = -α * h j x)} := rfl
+
 theorem isVectorControlBarrier_def (F₀ : E → E) (B : ιCtrl → E → E) (g : ιIneq → E → ℝ)
     (h : ιEq → E → ℝ) (α : ℝ) (U : Set (ιCtrl → ℝ)) (X : Set E) :
     IsVectorControlBarrier F₀ B g h α U X = (0 < α ∧
@@ -689,6 +747,7 @@ variable {F₀ : E → E} {B : ιCtrl → E → E} {g : ιIneq → E → ℝ} {h
     u ∈ cbfInputSet F₀ B g h α U x ↔ u ∈ U ∧
       (∀ i, fderiv ℝ (g i) x (controlAffineField F₀ B u x) ≤ -α * g i x) ∧
       (∀ j, fderiv ℝ (h j) x (controlAffineField F₀ B u x) = -α * h j x) := Iff.rfl
+
 @[grind =] theorem isVectorControlBarrier_iff :
     IsVectorControlBarrier F₀ B g h α U X ↔ 0 < α ∧
       (∀ x ∈ X, (∀ i, DifferentiableAt ℝ (g i) x) ∧ (∀ j, DifferentiableAt ℝ (h j) x)) ∧
@@ -1120,9 +1179,13 @@ theorem not_isClassKL_const_time : ¬ IsClassKL (fun r _ : ℝ ↦ r) := fun h �
   norm_num at h0
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def p₀ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin 2)
+
 private noncomputable def p₁ : E2 →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin 2)
+
 private noncomputable def g2 : Unit → E2 → ℝ := fun _ ↦ p₀
+
 private noncomputable def h2 : Unit → E2 → ℝ := fun _ ↦ p₁
 
 private noncomputable def planarStepCurve (α D : ℝ) (t : ℝ) : E2 :=

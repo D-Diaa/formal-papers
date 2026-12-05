@@ -144,13 +144,19 @@ lemma init_def (rmem : ℕ → ℝ) (imem : ℕ → ℤ) :
     init rmem imem = ⟨0, rmem, imem, 0, ∅, ∅, false⟩ := rfl
 
 @[simp] lemma init_pc (rmem : ℕ → ℝ) (imem : ℕ → ℤ) : (init rmem imem).pc = 0 := rfl
+
 @[simp] lemma init_rmem (rmem : ℕ → ℝ) (imem : ℕ → ℤ) : (init rmem imem).rmem = rmem := rfl
+
 @[simp] lemma init_imem (rmem : ℕ → ℝ) (imem : ℕ → ℤ) : (init rmem imem).imem = imem := rfl
+
 @[simp] lemma init_steps (rmem : ℕ → ℝ) (imem : ℕ → ℤ) : (init rmem imem).steps = 0 := rfl
+
 @[simp] lemma init_writtenR (rmem : ℕ → ℝ) (imem : ℕ → ℤ) :
     (init rmem imem).writtenR = ∅ := rfl
+
 @[simp] lemma init_writtenI (rmem : ℕ → ℝ) (imem : ℕ → ℤ) :
     (init rmem imem).writtenI = ∅ := rfl
+
 @[simp] lemma init_halted (rmem : ℕ → ℝ) (imem : ℕ → ℤ) :
     (init rmem imem).halted = false := rfl
 
@@ -194,16 +200,22 @@ lemma writeI_def (s : State) (dst : ℕ) (v : ℤ) :
 
 @[simp] lemma writeI_pc (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).pc = s.pc + 1 := rfl
+
 @[simp] lemma writeI_rmem (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).rmem = s.rmem := rfl
+
 @[simp] lemma writeI_imem (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).imem = Function.update s.imem dst v := rfl
+
 @[simp] lemma writeI_steps (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).steps = s.steps + 1 := rfl
+
 @[simp] lemma writeI_writtenR (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).writtenR = s.writtenR := rfl
+
 @[simp] lemma writeI_writtenI (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).writtenI = insert dst s.writtenI := rfl
+
 @[simp] lemma writeI_halted (s : State) (dst : ℕ) (v : ℤ) :
     (s.writeI dst v).halted = s.halted := rfl
 
@@ -237,16 +249,22 @@ lemma writeR_def (s : State) (dst : ℕ) (v : ℝ) :
 
 @[simp] lemma writeR_pc (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).pc = s.pc + 1 := rfl
+
 @[simp] lemma writeR_rmem (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).rmem = Function.update s.rmem dst v := rfl
+
 @[simp] lemma writeR_imem (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).imem = s.imem := rfl
+
 @[simp] lemma writeR_steps (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).steps = s.steps + 1 := rfl
+
 @[simp] lemma writeR_writtenR (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).writtenR = insert dst s.writtenR := rfl
+
 @[simp] lemma writeR_writtenI (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).writtenI = s.writtenI := rfl
+
 @[simp] lemma writeR_halted (s : State) (dst : ℕ) (v : ℝ) :
     (s.writeR dst v).halted = s.halted := rfl
 
@@ -298,53 +316,76 @@ section Semantics
 
 @[simp] lemma execInstr_halt (s : State) :
     execInstr .halt s = { s with steps := s.steps + 1, halted := true } := rfl
+
 @[simp] lemma execInstr_iConst (dst : ℕ) (v : ℤ) (s : State) :
     execInstr (.iConst dst v) s = s.writeI dst v := rfl
+
 @[simp] lemma execInstr_iMov (dst src : ℕ) (s : State) :
     execInstr (.iMov dst src) s = s.writeI dst (s.imem src) := rfl
+
 @[simp] lemma execInstr_iLoad (dst ptr : ℕ) (s : State) :
     execInstr (.iLoad dst ptr) s = s.writeI dst (s.imem (s.imem ptr).natAbs) := rfl
+
 @[simp] lemma execInstr_iStore (ptr src : ℕ) (s : State) :
     execInstr (.iStore ptr src) s = s.writeI (s.imem ptr).natAbs (s.imem src) := rfl
+
 @[simp] lemma execInstr_iAdd (dst a b : ℕ) (s : State) :
     execInstr (.iAdd dst a b) s = s.writeI dst (s.imem a + s.imem b) := rfl
+
 @[simp] lemma execInstr_iSub (dst a b : ℕ) (s : State) :
     execInstr (.iSub dst a b) s = s.writeI dst (s.imem a - s.imem b) := rfl
+
 @[simp] lemma execInstr_iMul (dst a b : ℕ) (s : State) :
     execInstr (.iMul dst a b) s = s.writeI dst (s.imem a * s.imem b) := rfl
+
 @[simp] lemma execInstr_iDiv (dst a b : ℕ) (s : State) :
     execInstr (.iDiv dst a b) s = s.writeI dst (s.imem a / s.imem b) := rfl
+
 @[simp] lemma execInstr_iMod (dst a b : ℕ) (s : State) :
     execInstr (.iMod dst a b) s = s.writeI dst (s.imem a % s.imem b) := rfl
+
 @[simp] lemma execInstr_iLt (dst a b : ℕ) (s : State) :
     execInstr (.iLt dst a b) s = s.writeI dst (if s.imem a < s.imem b then 1 else 0) := rfl
+
 @[simp] lemma execInstr_rConst (dst : ℕ) (v : ℝ) (s : State) :
     execInstr (.rConst dst v) s = s.writeR dst v := rfl
+
 @[simp] lemma execInstr_rMov (dst src : ℕ) (s : State) :
     execInstr (.rMov dst src) s = s.writeR dst (s.rmem src) := rfl
+
 @[simp] lemma execInstr_rLoad (dst ptr : ℕ) (s : State) :
     execInstr (.rLoad dst ptr) s = s.writeR dst (s.rmem (s.imem ptr).natAbs) := rfl
+
 @[simp] lemma execInstr_rStore (ptr src : ℕ) (s : State) :
     execInstr (.rStore ptr src) s = s.writeR (s.imem ptr).natAbs (s.rmem src) := rfl
+
 @[simp] lemma execInstr_rAdd (dst a b : ℕ) (s : State) :
     execInstr (.rAdd dst a b) s = s.writeR dst (s.rmem a + s.rmem b) := rfl
+
 @[simp] lemma execInstr_rSub (dst a b : ℕ) (s : State) :
     execInstr (.rSub dst a b) s = s.writeR dst (s.rmem a - s.rmem b) := rfl
+
 @[simp] lemma execInstr_rMul (dst a b : ℕ) (s : State) :
     execInstr (.rMul dst a b) s = s.writeR dst (s.rmem a * s.rmem b) := rfl
+
 @[simp] lemma execInstr_rDiv (dst a b : ℕ) (s : State) :
     execInstr (.rDiv dst a b) s = s.writeR dst (s.rmem a / s.rmem b) := rfl
+
 @[simp] lemma execInstr_rSqrt (dst a : ℕ) (s : State) :
     execInstr (.rSqrt dst a) s = s.writeR dst (Real.sqrt (s.rmem a)) := rfl
+
 @[simp] lemma execInstr_rLt (dst a b : ℕ) (s : State) :
     execInstr (.rLt dst a b) s = s.writeI dst (if s.rmem a < s.rmem b then 1 else 0) := rfl
+
 @[simp] lemma execInstr_rLtInd (dst ptrA ptrB : ℕ) (s : State) :
     execInstr (.rLtInd dst ptrA ptrB) s =
       s.writeI dst
         (if s.rmem (s.imem ptrA).natAbs < s.rmem (s.imem ptrB).natAbs then 1 else 0) :=
   rfl
+
 @[simp] lemma execInstr_jmp (target : ℕ) (s : State) :
     execInstr (.jmp target) s = { s with pc := target, steps := s.steps + 1 } := rfl
+
 @[simp] lemma execInstr_jz (cond target : ℕ) (s : State) :
     execInstr (.jz cond target) s =
       { s with pc := if s.imem cond = 0 then target else s.pc + 1, steps := s.steps + 1 } := rfl

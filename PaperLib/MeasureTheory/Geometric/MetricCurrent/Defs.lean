@@ -151,6 +151,7 @@ lemma extDeriv1_π (f : E → ℝ) (hf : IsBoundedLip f) : (extDeriv1 f hf).π =
 @[expose] def MetricForm1.zero : MetricForm1 E := ⟨0, isBoundedLip_zero, 0, isLip_zero⟩
 
 @[simp] lemma MetricForm1.zero_f : (MetricForm1.zero : MetricForm1 E).f = 0 := rfl
+
 @[simp] lemma MetricForm1.zero_π : (MetricForm1.zero : MetricForm1 E).π = 0 := rfl
 
 end MetricForms

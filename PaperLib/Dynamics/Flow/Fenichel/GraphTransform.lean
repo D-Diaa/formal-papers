@@ -14,21 +14,28 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 # Fenichel Graph Transform: Definitions and Basic Estimates
 
 Given `D : CutoffFlowSpec S T U₁ U_M M ρ T_step δ_flow F'`, this module defines the Fenichel
-center-stable graph-transform operator `graphOp D` on the tubular domain `tubeOpen T U_M ρ`,
-establishes uniform $C^0$ and $C^1$ bounds for its component maps (`projCS`, `linUnstableInv`,
-`liftFlow`, `basePush`, `unstableRem`), and constructs the unique continuous fixed point
-`u_* : E → E` as the uniform limit of smooth Picard iterates on `closure (tubeOpen T U_M ρ)`.
+center-stable graph-transform operator `graphOp D` and its component maps (`projCS`, `coordU`,
+`linUnstableInv`, `liftFlow`, `basePush`, `unstableRem`), establishes Fréchet-derivative bounds
+for `projCS`, `coordU`, and `linUnstableInv`, proves tube-invariance and $C^0$ estimates for
+`liftFlow`, `basePush`, and `unstableRem`, and establishes their $C^r$ regularity on `gtDomain D`.
 
 ## Main declarations
 
 * `PaperLib.Dynamics.norm_fderiv_exp_le`: explicit Fréchet-derivative bound
   `‖fderiv ℝ NormedSpace.exp A‖ ≤ Real.exp (2 * ‖A‖)` in `E →L[ℝ] E`.
-* `PaperLib.Dynamics.projCS`, `PaperLib.Dynamics.linUnstableInv`, `PaperLib.Dynamics.basePush`,
-  `PaperLib.Dynamics.unstableRem`, `PaperLib.Dynamics.graphOp`: components of the graph transform.
-* `PaperLib.Dynamics.GraphTransformParams`: packaged non-circular contraction hypotheses and
-  derived constants (`lam`, `E_TM`, `E2`, `C_base`, `C_err`, `L₀`, `r_w`).
-* `PaperLib.Dynamics.liftFlow_mem_tube_and_unstableRem_le`: tube-invariance and $C^0$
-  contraction estimates for the lifted flow and unstable remainder.
+* `PaperLib.Dynamics.projCS`, `PaperLib.Dynamics.coordU`, `PaperLib.Dynamics.linUnstableInv`,
+  `PaperLib.Dynamics.liftFlow`, `PaperLib.Dynamics.basePush`, `PaperLib.Dynamics.unstableRem`,
+  `PaperLib.Dynamics.graphOp`: components and definition of the graph transform.
+* `PaperLib.Dynamics.GraphTransformParams`, `PaperLib.Dynamics.GraphTransformParams.derived`:
+  packaged non-circular contraction hypotheses and their arithmetic consequences.
+* `PaperLib.Dynamics.fderiv_projCS_sub_le`, `PaperLib.Dynamics.fderiv_coordU_sub_le`,
+  `PaperLib.Dynamics.fderiv_exp_comp_Pu_mul_two_rho_le`: Fréchet-derivative bounds on the tubular
+  neighborhood.
+* `PaperLib.Dynamics.liftFlow_mem_tube_and_unstableRem_le`: tube-invariance and $C^0$ bounds for
+  the lifted flow, base pushforward, and unstable remainder.
+* `PaperLib.Dynamics.gtDomain`, `PaperLib.Dynamics.liftFlow_contDiffOn`,
+  `PaperLib.Dynamics.basePush_contDiffOn`, `PaperLib.Dynamics.unstableRem_contDiffOn`: open domain
+  and $C^r$ regularity of the component maps.
 
 ## References
 
@@ -603,7 +610,7 @@ theorem fderiv_exp_comp_Pu_mul_two_rho_le {F : E → E} {M₀ K₀ : Set E}
       _ ≤ _ := mul_le_mul_of_nonneg_left hPu_d2 (Real.exp_nonneg _)
   linarith only [hmul, h1, h2]
 
-/-! #### Self-mapping and $C^0$/$C^1$ estimates for `liftFlow`, `basePush`, `unstableRem` -/
+/-! #### Self-mapping and $C^0$ estimates for `liftFlow`, `basePush`, `unstableRem` -/
 
 /-- Radius of the unstable fiber ball `closedBall 0 (fiberRadius M ρ T_step)`:
 `ρ / (16 * M * exp (T_step * M))`. -/

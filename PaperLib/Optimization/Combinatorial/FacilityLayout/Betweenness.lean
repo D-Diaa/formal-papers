@@ -95,8 +95,10 @@ theorem isFacilityBetween_comm (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
 
 @[simp] theorem not_isFacilityBetween_self_left (π : Equiv.Perm (Fin n)) (i j : Fin n) :
     ¬ IsFacilityBetween π i i j := by simp [isFacilityBetween_iff]
+
 @[simp] theorem not_isFacilityBetween_self_right (π : Equiv.Perm (Fin n)) (i j : Fin n) :
     ¬ IsFacilityBetween π i j j := by simp [isFacilityBetween_iff]
+
 @[simp] theorem not_isFacilityBetween_same_endpoints (π : Equiv.Perm (Fin n)) (i k : Fin n) :
     ¬ IsFacilityBetween π i k i := by rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> exact lt_asymm h1 h2
 
@@ -126,18 +128,24 @@ theorem betweennessIndicator_comm (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
 theorem betweennessIndicator_eq_zero_or_one (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
     betweennessIndicator (R := R) π i k j = 0 ∨ betweennessIndicator (R := R) π i k j = 1 := by
   by_cases h : IsFacilityBetween π i k j <;> simp [betweennessIndicator_def, h]
+
 @[simp] theorem betweennessIndicator_self_left (π : Equiv.Perm (Fin n)) (i j : Fin n) :
     betweennessIndicator (R := R) π i i j = 0 := by simp [betweennessIndicator_def]
+
 @[simp] theorem betweennessIndicator_self_right (π : Equiv.Perm (Fin n)) (i j : Fin n) :
     betweennessIndicator (R := R) π i j j = 0 := by simp [betweennessIndicator_def]
+
 @[simp] theorem betweennessIndicator_same_endpoints (π : Equiv.Perm (Fin n)) (i k : Fin n) :
     betweennessIndicator (R := R) π i k i = 0 := by simp [betweennessIndicator_def]
+
 @[simp] theorem betweennessIndicator_reverseLayout (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
     betweennessIndicator (R := R) (reverseLayout π) i k j =
       betweennessIndicator (R := R) π i k j := by simp [betweennessIndicator_def]
+
 theorem betweennessIndicator_eq_one_iff [NeZero (1 : R)] (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
     betweennessIndicator (R := R) π i k j = 1 ↔ IsFacilityBetween π i k j := by
   by_cases h : IsFacilityBetween π i k j <;> simp [betweennessIndicator_def, h, NeZero.ne' (1 : R)]
+
 theorem betweennessIndicator_eq_zero_iff [NeZero (1 : R)] (π : Equiv.Perm (Fin n)) (i k j : Fin n) :
     betweennessIndicator (R := R) π i k j = 0 ↔ ¬ IsFacilityBetween π i k j := by
   by_cases h : IsFacilityBetween π i k j <;> simp [betweennessIndicator_def, h, NeZero.ne (1 : R)]

@@ -1389,7 +1389,9 @@ lemma eqDiag_def (X : TriposSet P) : X.eqDiag = P.subst (fun x ↦ (x, x)) X.rel
           P.subst (fun t : X.carrier × Y.carrier × Z.carrier ↦ (t.2.1, t.2.2)) G.rel) := rfl
 
 lemma terminalObj_carrier (P : SetTripos.{w, u}) : (terminalObj P).carrier = PUnit.{u + 1} := rfl
+
 lemma terminalObj_rel (P : SetTripos.{w, u}) : (terminalObj P).rel = ⊤ := rfl
+
 lemma terminalObj_eqDiag (P : SetTripos.{w, u}) : (terminalObj P).eqDiag = ⊤ := by
   rw [eqDiag_def, terminalObj_rel, P.subst_top]
 
@@ -1397,12 +1399,14 @@ lemma terminalObj_eqDiag (P : SetTripos.{w, u}) : (terminalObj P).eqDiag = ⊤ :
     (terminalFrom X).rel = P.subst _root_.Prod.fst X.eqDiag := rfl
 
 lemma prodObj_carrier (X Y : TriposSet P) : (prodObj X Y).carrier = (X.carrier × Y.carrier) := rfl
+
 lemma prodObj_rel (X Y : TriposSet P) :
     (prodObj X Y).rel =
       P.subst (fun p : (X.carrier × Y.carrier) × (X.carrier × Y.carrier) ↦ (p.1.1, p.2.1)) X.rel ⊓
         P.subst (fun p : (X.carrier × Y.carrier) × (X.carrier × Y.carrier) ↦ (p.1.2, p.2.2))
           Y.rel :=
   rfl
+
 lemma prodObj_eqDiag (X Y : TriposSet P) :
     (prodObj X Y).eqDiag =
       P.subst (fun q : X.carrier × Y.carrier ↦ q.1) X.eqDiag ⊓

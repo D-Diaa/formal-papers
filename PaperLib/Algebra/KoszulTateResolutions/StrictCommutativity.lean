@@ -54,6 +54,7 @@ variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
 theorem IsGradedCommutative.mul_comm_of_mem {𝒜 : ℤ → Submodule R A}
     (h : IsGradedCommutative 𝒜) {p q : ℤ} {a b : A} (ha : a ∈ 𝒜 p) (hb : b ∈ 𝒜 q) :
     a * b = (p * q).negOnePow • (b * a) := h.mul_comm_koszul ha hb
+
 /-- Strict graded-commutativity: graded-commutativity with odd-degree elements squaring to `0`. -/
 def IsStrictlyGradedCommutative (𝒜 : ℤ → Submodule R A) : Prop :=
   IsGradedCommutative 𝒜 ∧ ∀ ⦃p : ℤ⦄ ⦃a : A⦄, Odd p → a ∈ 𝒜 p → a * a = 0
@@ -67,17 +68,21 @@ in odd degrees. -/
 @[simp, grind =] theorem isStrictlyGradedCommutative_iff {𝒜 : ℤ → Submodule R A} :
     IsStrictlyGradedCommutative 𝒜 ↔
       IsGradedCommutative 𝒜 ∧ ∀ ⦃p : ℤ⦄ ⦃a : A⦄, Odd p → a ∈ 𝒜 p → a * a = 0 := Iff.rfl
+
 /-- Every strictly graded-commutative family is graded-commutative. -/
 theorem IsStrictlyGradedCommutative.toIsGradedCommutative {𝒜 : ℤ → Submodule R A}
     (h : IsStrictlyGradedCommutative 𝒜) : IsGradedCommutative 𝒜 := h.1
+
 /-- Koszul commutation of two homogeneous elements under `IsStrictlyGradedCommutative`. -/
 theorem IsStrictlyGradedCommutative.mul_comm_of_mem {𝒜 : ℤ → Submodule R A}
     (h : IsStrictlyGradedCommutative 𝒜) {p q : ℤ} {a b : A} (ha : a ∈ 𝒜 p) (hb : b ∈ 𝒜 q) :
     a * b = (p * q).negOnePow • (b * a) := h.1.mul_comm_koszul ha hb
+
 /-- Every odd-degree homogeneous element of a strictly graded-commutative family squares to `0`. -/
 theorem IsStrictlyGradedCommutative.mul_self_eq_zero_of_odd {𝒜 : ℤ → Submodule R A}
     (h : IsStrictlyGradedCommutative 𝒜) {p : ℤ} {a : A} (hp : Odd p) (ha : a ∈ 𝒜 p) :
     a * a = 0 := h.2 hp ha
+
 /-- Odd-degree homogeneous elements of a strictly graded-commutative family anticommute. -/
 theorem IsStrictlyGradedCommutative.add_mul_comm_of_odd {𝒜 : ℤ → Submodule R A}
     (h : IsStrictlyGradedCommutative 𝒜) {p q : ℤ} {a b : A}
@@ -86,10 +91,12 @@ theorem IsStrictlyGradedCommutative.add_mul_comm_of_odd {𝒜 : ℤ → Submodul
   have hcomm := h.mul_comm_of_mem ha hb
   rw [Int.negOnePow_odd _ (hp.mul hq), Units.neg_smul, one_smul] at hcomm
   rw [hcomm, neg_add_cancel]
+
 private theorem odd_of_intCast_zmod_two_eq_one {n : ℤ} (hn : (n : ZMod 2) = 1) : Odd n := by
   obtain ⟨k, hk⟩ : 2 ∣ n - 1 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp (by push_cast; rw [hn, sub_self])
   exact ⟨k, eq_add_of_sub_eq hk⟩
+
 /-- Every element in the total odd submodule `parityGrading 𝒜 1 = ⨆ k, 𝒜 (2 * k + 1)` of a
 strictly graded-commutative family squares to `0`. -/
 theorem IsStrictlyGradedCommutative.mul_self_eq_zero_of_mem_parityGrading_one
@@ -113,6 +120,7 @@ theorem IsStrictlyGradedCommutative.mul_self_eq_zero_of_mem_parityGrading_one
     rw [add_mul, mul_add, mul_add, hy.2, hz.2, zero_add, add_zero]
     exact hanti hy.1 hz.1
   exact hpair.2
+
 /-- When `2` is a unit in `R`, strict graded-commutativity equals graded-commutativity. -/
 theorem isStrictlyGradedCommutative_iff_isGradedCommutative_of_isUnit_two
     {𝒜 : ℤ → Submodule R A} (h2 : IsUnit (2 : R)) :
@@ -130,6 +138,7 @@ section CharTwoSeparation
 private noncomputable def zmodTwoPolyInternalNat :
     InternalGrading (ZMod 2) (Polynomial (ZMod 2)) ℕ :=
   InternalGrading.ofDecomposition (AddMonoidAlgebra.gradeBy (ZMod 2) (AddMonoidHom.id ℕ))
+
 private noncomputable instance instGradedMonoidZModTwoPolyNat :
     SetLike.GradedMonoid zmodTwoPolyInternalNat.piece where
   one_mem := by
@@ -138,9 +147,11 @@ private noncomputable instance instGradedMonoidZModTwoPolyNat :
   mul_mem _ _ _ _ ha hb := by
     rw [zmodTwoPolyInternalNat, InternalGrading.ofDecomposition_piece] at ha hb ⊢
     exact SetLike.mul_mem_graded ha hb
+
 private noncomputable instance instGradedAlgebraZModTwoPolyNat :
     GradedAlgebra zmodTwoPolyInternalNat.piece :=
   zmodTwoPolyInternalNat.isInternal.gradedAlgebra
+
 private noncomputable def zmodTwoPolyDegreeGrading : ℤ → Submodule (ZMod 2) (Polynomial (ZMod 2)) :=
   Graded.extendByZero zmodTwoPolyInternalNat.piece
 
@@ -148,6 +159,7 @@ private noncomputable def zmodTwoPolyDegreeGrading : ℤ → Submodule (ZMod 2) 
 private noncomputable def instGradedAlgebraZModTwoPolyDegreeGrading :
     GradedAlgebra zmodTwoPolyDegreeGrading :=
   Graded.gradedAlgebraExtendByZero zmodTwoPolyInternalNat.piece
+
 /-- Characteristic-`2` separation: `(ZMod 2)[X]` is graded-commutative by degree but not strictly
 graded-commutative since `Polynomial.X` has odd degree `1` with `X * X ≠ 0`. -/
 theorem exists_isGradedCommutative_and_not_isStrictlyGradedCommutative :
@@ -285,6 +297,7 @@ def natScaleAddMonoidHom (q : ℤ) : ℕ →+ ℤ where
 /-- Evaluation of `natScaleAddMonoidHom q` on `n : ℕ`. -/
 @[simp, grind =] theorem natScaleAddMonoidHom_apply (q : ℤ) (n : ℕ) :
     natScaleAddMonoidHom q n = (n : ℤ) * q := rfl
+
 private theorem coarsenGrading_natScale_mul_of_ne_zero {R M : Type*} [Semiring R] [AddCommMonoid M]
     [Module R M] (ℳ : ℕ → Submodule R M) {q : ℤ} (hq : q ≠ 0) (n : ℕ) :
     coarsenGrading ℳ (natScaleAddMonoidHom q) ((n : ℤ) * q) = ℳ n := by
@@ -292,11 +305,13 @@ private theorem coarsenGrading_natScale_mul_of_ne_zero {R M : Type*} [Semiring R
     (by simpa only [natScaleAddMonoidHom_apply] using
       le_coarsenGrading ℳ (natScaleAddMonoidHom q) n)
   exact Nat.cast_injective (mul_right_cancel₀ hq hi) ▸ le_rfl
+
 private theorem coarsenGrading_natScale_eq_bot_of_not_dvd {R M : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] (ℳ : ℕ → Submodule R M) {q p : ℤ} (hndvd : ¬ q ∣ p) :
     coarsenGrading ℳ (natScaleAddMonoidHom q) p = ⊥ :=
   eq_bot_iff.mpr <| coarsenGrading_le_iff.mpr fun n hn ↦
     absurd ⟨(n : ℤ), by rw [← hn, natScaleAddMonoidHom_apply, mul_comm]⟩ hndvd
+
 private theorem coarsenGrading_natScale_eq_bot_of_forall_ne {R M : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] (ℳ : ℕ → Submodule R M) {q p : ℤ}
     (hne : ∀ n : ℕ, (n : ℤ) * q ≠ p) :
@@ -309,12 +324,14 @@ theorem isNonpositivelyGraded_coarsenGrading_natScale {R M : Type*} [Semiring R]
     IsNonpositivelyGraded (coarsenGrading ℳ (natScaleAddMonoidHom q)) := fun _ hp ↦
   coarsenGrading_natScale_eq_bot_of_forall_ne ℳ fun n hn ↦
     not_le_of_gt hp (hn ▸ mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) hq)
+
 private theorem coarsenGrading_natScale_eq_bot_of_neg_of_pos {R M : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] (ℳ : ℕ → Submodule R M) {q p : ℤ} (hq : q < 0) (hp : 0 < p) :
     coarsenGrading ℳ (natScaleAddMonoidHom q) p = ⊥ :=
   eq_bot_iff.mpr <| coarsenGrading_le_iff.mpr fun n hn ↦ by
     have hle : (n : ℤ) * q ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg n) hq.le
     rw [natScaleAddMonoidHom_apply] at hn; omega
+
 private theorem coarsenGrading_natScale_eq_bot_of_gt_of_neg {R M : Type*} [Semiring R]
     [AddCommMonoid M] [Module R M] (ℳ : ℕ → Submodule R M) {q p : ℤ}
     (hq : q < 0) (hqp : q < p) (hp : p < 0) :
@@ -476,6 +493,7 @@ theorem isStrictlyGradedCommutative_trivialGrading (R A : Type*) [CommRing R] [C
 theorem isNonpositivelyGraded_trivialGrading (R M : Type*) [Semiring R] [AddCommMonoid M]
     [Module R M] : IsNonpositivelyGraded (trivialGrading R M) :=
   fun _ hp ↦ trivialGrading_eq_bot R M hp.ne'
+
 private theorem exteriorPower_mul_comm {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {i j : ℕ} {a b : _root_.ExteriorAlgebra R M} (ha : a ∈ ⋀[R]^i M) (hb : b ∈ ⋀[R]^j M) :
     a * b = ((i : ℤ) * (j : ℤ)).negOnePow • (b * a) := by
@@ -498,6 +516,7 @@ private theorem exteriorPower_mul_comm {R M : Type*} [CommRing R] [AddCommGroup 
             (b * (_root_.ExteriorAlgebra.ι R v * x)) := by
             rw [hv, smul_mul_assoc, smul_smul, mul_assoc, Nat.cast_add, Nat.cast_one, add_mul,
               one_mul, Int.negOnePow_add]
+
 private theorem ιMulti_succ_mul_self_eq_zero {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {n : ℕ} (v : Fin (n + 1) → M) :
     _root_.ExteriorAlgebra.ιMulti R (n + 1) v * _root_.ExteriorAlgebra.ιMulti R (n + 1) v = 0 := by
@@ -515,6 +534,7 @@ private theorem ιMulti_succ_mul_self_eq_zero {R M : Type*} [CommRing R] [AddCom
     hv, smul_mul_assoc, mul_smul_comm,
     mul_assoc x (_root_.ExteriorAlgebra.ι R (v 0)) (_root_.ExteriorAlgebra.ι R (v 0)),
     _root_.ExteriorAlgebra.ι_sq_zero, mul_zero, mul_zero, smul_zero]
+
 private theorem exteriorPower_mul_self_eq_zero_of_odd {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {n : ℕ} (hn : Odd n) {a : _root_.ExteriorAlgebra R M} (ha : a ∈ ⋀[R]^n M) :
     a * a = 0 := by

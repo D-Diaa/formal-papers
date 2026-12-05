@@ -117,15 +117,18 @@ theorem isIsotropyFamily_iff {G : Type*} [Group G] [TopologicalSpace G] (ℱ : S
         (∀ {H K : Subgroup G}, H ∈ ℱ → IsClosed (K : Set G) → K ≤ H → K ∈ ℱ) ∧
         (∀ (g : G) {H : Subgroup G}, H ∈ ℱ → Subgroup.map (MulAut.conj g).toMonoidHom H ∈ ℱ) :=
   Iff.rfl
+
 /-- Bridge to `TauCeti.IsClosedSubgroupFamily`: nonempty closed isotropy families are precisely
 `TauCeti.IsClosedSubgroupFamily`s. -/
 theorem isClosedSubgroupFamily_iff_nonempty_and_isIsotropyFamily {G : Type*} [Group G]
     [TopologicalSpace G] (ℱ : Set (Subgroup G)) :
     TauCeti.IsClosedSubgroupFamily ℱ ↔ ℱ.Nonempty ∧ IsIsotropyFamily ℱ :=
   Iff.rfl
+
 /-- The empty set $\emptyset$ is a closed isotropy family of every topological group $G$. -/
 theorem isIsotropyFamily_empty (G : Type*) [Group G] [TopologicalSpace G] :
     IsIsotropyFamily (∅ : Set (Subgroup G)) := by simp [IsIsotropyFamily]
+
 /-- Binary union of closed isotropy families is a closed isotropy family. -/
 theorem IsIsotropyFamily.union {G : Type*} [Group G] [TopologicalSpace G]
     {ℱ₁ ℱ₂ : Set (Subgroup G)} (h₁ : IsIsotropyFamily ℱ₁) (h₂ : IsIsotropyFamily ℱ₂) :
@@ -134,6 +137,7 @@ theorem IsIsotropyFamily.union {G : Type*} [Group G] [TopologicalSpace G]
     fun h hK hle ↦ h.elim (fun hm ↦ Or.inl (h₁.2.1 hm hK hle))
       (fun hm ↦ Or.inr (h₂.2.1 hm hK hle)),
     fun g _ h ↦ h.elim (fun hm ↦ Or.inl (h₁.2.2 g hm)) (fun hm ↦ Or.inr (h₂.2.2 g hm))⟩
+
 /-- Binary intersection of closed isotropy families is a closed isotropy family. -/
 theorem IsIsotropyFamily.inter {G : Type*} [Group G] [TopologicalSpace G]
     {ℱ₁ ℱ₂ : Set (Subgroup G)} (h₁ : IsIsotropyFamily ℱ₁) (h₂ : IsIsotropyFamily ℱ₂) :
@@ -149,6 +153,7 @@ def allClosedSubgroups (G : Type*) [Group G] [TopologicalSpace G] : Set (Subgrou
 @[simp, grind =]
 theorem mem_allClosedSubgroups_iff {G : Type*} [Group G] [TopologicalSpace G] (H : Subgroup G) :
     H ∈ allClosedSubgroups G ↔ IsClosed (H : Set G) := Iff.rfl
+
 theorem top_mem_allClosedSubgroups (G : Type*) [Group G] [TopologicalSpace G] :
     (⊤ : Subgroup G) ∈ allClosedSubgroups G := by simp [allClosedSubgroups]
 
@@ -160,8 +165,10 @@ def properClosedSubgroups (G : Type*) [Group G] [TopologicalSpace G] : Set (Subg
 theorem mem_properClosedSubgroups_iff {G : Type*} [Group G] [TopologicalSpace G]
     (H : Subgroup G) :
     H ∈ properClosedSubgroups G ↔ IsClosed (H : Set G) ∧ H ≠ ⊤ := Iff.rfl
+
 theorem top_notMem_properClosedSubgroups (G : Type*) [Group G] [TopologicalSpace G] :
     (⊤ : Subgroup G) ∉ properClosedSubgroups G := by simp [properClosedSubgroups]
+
 /-- $\mathcal{P}(G) \subseteq \mathcal{A}(G)$. -/
 theorem properClosedSubgroups_subset_allClosedSubgroups (G : Type*) [Group G]
     [TopologicalSpace G] :
@@ -199,6 +206,7 @@ theorem isClosedSubgroupFamily_allClosedSubgroups (G : Type*) [Group G] [Topolog
     TauCeti.IsClosedSubgroupFamily (allClosedSubgroups G) :=
   (isClosedSubgroupFamily_iff_nonempty_and_isIsotropyFamily _).mpr
     ⟨⟨⊤, top_mem_allClosedSubgroups G⟩, isIsotropyFamily_allClosedSubgroups G⟩
+
 /-- $\mathcal{P}(G)$ is a closed isotropy family of every topological group $G$. -/
 theorem isIsotropyFamily_properClosedSubgroups (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] :
@@ -268,6 +276,7 @@ def HasIsotropyIn (G : Type*) {X : Type*} [Group G] [MulAction G X]
 theorem hasIsotropyIn_iff (G : Type*) {X : Type*} [Group G] [MulAction G X]
     (ℱ : Set (Subgroup G)) (S : Set X) :
     HasIsotropyIn G ℱ S ↔ ∀ x ∈ S, MulAction.stabilizer G x ∈ ℱ := Iff.rfl
+
 /-- When stabilizers along $S \subseteq X$ are closed in $G$, $S$ has isotropy in
 $\mathcal{P}(G)$ if and only if $S$ is disjoint from the fixed-point set $X^G$. -/
 theorem hasIsotropyIn_properClosedSubgroups_iff_disjoint {G X : Type*} [Group G]
@@ -340,12 +349,14 @@ theorem smul_unreducedSuspension_north {G E : Type*} [Group G] [TopologicalSpace
     g • (TauCeti.UnreducedSuspension.north : TauCeti.UnreducedSuspension E) =
       TauCeti.UnreducedSuspension.north :=
   TauCeti.UnreducedSuspension.map_north ⟨fun e ↦ g • e, continuous_const_smul g⟩
+
 @[simp]
 theorem smul_unreducedSuspension_south {G E : Type*} [Group G] [TopologicalSpace E]
     [MulAction G E] [ContinuousConstSMul G E] (g : G) :
     g • (TauCeti.UnreducedSuspension.south : TauCeti.UnreducedSuspension E) =
       TauCeti.UnreducedSuspension.south :=
   TauCeti.UnreducedSuspension.map_south ⟨fun e ↦ g • e, continuous_const_smul g⟩
+
 @[simp]
 theorem smul_unreducedSuspension_mk {G E : Type*} [Group G] [TopologicalSpace E]
     [MulAction G E] [ContinuousConstSMul G E] (g : G) (t : I) (e : E) :
@@ -462,6 +473,7 @@ theorem unreducedSuspensionFixedHomeomorphBool_north {G E : Type*} [Group G] [To
     unreducedSuspensionFixedHomeomorphBool hemp
       ⟨TauCeti.UnreducedSuspension.north, fun g ↦ smul_unreducedSuspension_north g⟩ = true := by
   simp [unreducedSuspensionFixedHomeomorphBool]
+
 @[simp]
 theorem unreducedSuspensionFixedHomeomorphBool_south {G E : Type*} [Group G] [TopologicalSpace E]
     [MulAction G E] [ContinuousConstSMul G E]
@@ -737,10 +749,12 @@ theorem onePointEulerMap_false (U : Type*) [Zero U] [TopologicalSpace U] :
 @[simp, grind =]
 theorem onePointEulerMap_true (U : Type*) [Zero U] [TopologicalSpace U] :
     onePointEulerMap U true = ((0 : U) : OnePoint U) := rfl
+
 /-- Constant basepoint map $S^0 = \mathrm{Bool} \to S^U$ sending everything to $\infty$. -/
 @[expose]
 def onePointBaseMap (U : Type*) [TopologicalSpace U] : C(Bool, OnePoint U) :=
   ⟨fun _ ↦ ∞, continuous_const⟩
+
 @[simp, grind =]
 theorem onePointBaseMap_apply (U : Type*) [TopologicalSpace U] (b : Bool) :
     onePointBaseMap U b = ∞ := rfl

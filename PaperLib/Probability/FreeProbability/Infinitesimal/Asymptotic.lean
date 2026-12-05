@@ -179,32 +179,39 @@ theorem tendstoInInfinitesimalMoments_iff :
 namespace TendstoInInfinitesimalMoments
 theorem tendstoInMoments (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) :
     TendstoInMoments φ a l ψ b := h.1
+
 theorem mono_left (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) {l' : Filter T}
     (hl : l' ≤ l) : TendstoInInfinitesimalMoments φ a scale l' ψ ψ' b :=
   ⟨h.1.mono_left hl, fun w ↦ (h.2 w).mono_left hl⟩
+
 theorem comp (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (r : κ → ι) :
     TendstoInInfinitesimalMoments φ (fun t ↦ a t ∘ r) scale l ψ ψ' (b ∘ r) :=
   ⟨h.1.comp r, fun w ↦ by simpa only [List.map_map, Function.comp_def] using h.2 (w.map r)⟩
+
 theorem comp_tendsto (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b)
     {f : S → T} {l' : Filter S} (hf : Tendsto f l' l) :
     TendstoInInfinitesimalMoments (fun s ↦ φ (f s)) (fun s ↦ a (f s))
       (fun s ↦ scale (f s)) l' ψ ψ' b := ⟨h.1.comp_tendsto hf, fun w ↦ (h.2 w).comp hf⟩
+
 theorem congr_limit (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b)
     (e : jointDistribution ψ b = jointDistribution χ c)
     (e' : jointDistribution ψ' b = jointDistribution χ' c) :
     TendstoInInfinitesimalMoments φ a scale l χ χ' c := by
   refine ⟨h.1.congr_limit e, fun w ↦ ?_⟩
   rw [← jointDistribution_eq_iff.1 e w, ← jointDistribution_eq_iff.1 e' w]; exact h.2 w
+
 theorem congr' (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b)
     {D : T → Type*} [∀ t, Semiring (D t)] [∀ t, Algebra R (D t)]
     {φ₁ : (t : T) → D t →ₗ[R] R} {a₁ : (t : T) → ι → D t}
     (e : ∀ w : List ι, ∀ᶠ t in l, φ t (w.map (a t)).prod = φ₁ t (w.map (a₁ t)).prod) :
     TendstoInInfinitesimalMoments φ₁ a₁ scale l ψ ψ' b :=
   ⟨h.1.congr' e, fun w ↦ (h.2 w).congr' (by filter_upwards [e w] with t ht; rw [ht])⟩
+
 theorem tendsto_jointDistribution [IsTopologicalSemiring R]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (p : FreeAlgebra R ι) :
     Tendsto (fun t ↦ jointDistribution (φ t) (a t) p) l (𝓝 (jointDistribution ψ b p)) :=
   h.1.tendsto_jointDistribution p
+
 /-- Infinitesimal moment convergence implies convergence of scaled polynomial deviations. -/
 theorem tendsto_infJointDistribution [IsTopologicalSemiring R]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (p : FreeAlgebra R ι) :
@@ -224,6 +231,7 @@ theorem tendsto_infJointDistribution [IsTopologicalSemiring R]
     funext t; simp only [jointDistribution_basisFreeMonoid, ← mul_sub]; rw [mul_left_comm]
   rw [ht]
   simpa only [jointDistribution_basisFreeMonoid] using tendsto_const_nhds.mul (h.2 w.toList)
+
 /-- Fixed polynomial substitutions preserve convergence in infinitesimal moments. -/
 theorem subst [IsTopologicalSemiring R]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (p : κ → FreeAlgebra R ι) :
@@ -235,11 +243,13 @@ theorem subst [IsTopologicalSemiring R]
   have hq (g : B →ₗ[R] R) : g (w.map fun j ↦ FreeAlgebra.lift R b (p j)).prod =
       jointDistribution g b q := by simp [q, map_list_prod, List.map_map, Function.comp_def]
   simpa only [h1, hq ψ, hq ψ'] using h.tendsto_infJointDistribution q
+
 /-- An infinitesimal moment limit determines a unique primary joint distribution. -/
 theorem jointDistribution_eq [T2Space R] [l.NeBot]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b)
     (h' : TendstoInInfinitesimalMoments φ a scale l χ χ' c) :
     jointDistribution ψ b = jointDistribution χ c := h.1.jointDistribution_eq h'.1
+
 /-- An infinitesimal moment limit determines a unique infinitesimal joint distribution. -/
 theorem infJointDistribution_eq [T2Space R] [l.NeBot]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b)
@@ -247,11 +257,13 @@ theorem infJointDistribution_eq [T2Space R] [l.NeBot]
     jointDistribution ψ' b = jointDistribution χ' c :=
   jointDistribution_eq_iff.2 fun w ↦ tendsto_nhds_unique (h.2 w)
     (by simpa only [jointDistribution_eq_iff.1 (h.jointDistribution_eq h') w] using h'.2 w)
+
 /-- Eventual normalization passes to the limiting primary functional. -/
 theorem apply_one_eq_one [T2Space R] [l.NeBot]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (h1 : ∀ᶠ t in l, φ t 1 = 1) : ψ 1 = 1 :=
   tendsto_nhds_unique (by simpa only [List.map_nil, List.prod_nil] using
       (tendstoInMoments_iff.1 h.1) []) (tendsto_const_nhds.congr' (h1.mono fun _ ht ↦ ht.symm))
+
 /-- Eventual normalization forces the limiting infinitesimal functional to vanish at `1`. -/
 theorem apply'_one_eq_zero [T2Space R] [l.NeBot]
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (h1 : ∀ᶠ t in l, φ t 1 = 1) :
@@ -293,6 +305,7 @@ theorem TendstoInInfinitesimalMoments.tendstoInStarMoments_of_isSelfAdjoint
     (h : TendstoInInfinitesimalMoments φ a scale l ψ ψ' b) (ha : ∀ t i, IsSelfAdjoint (a t i))
     (hb : ∀ i, IsSelfAdjoint (b i)) : TendstoInStarMoments φ a l ψ b :=
   (tendstoInStarMoments_iff_tendstoInMoments_of_isSelfAdjoint ha hb).2 h.1
+
 /-- For selfadjoint families, infinitesimal moment convergence of `(a, a^*)` coincides with
 ordinary infinitesimal moment convergence of `a`. -/
 theorem tendstoInInfinitesimalMoments_withStar_iff_of_isSelfAdjoint
@@ -374,36 +387,44 @@ variable {R : Type uR} {T : Type uT} {ι : Type uι} {A : T → Type uA}
 def IsAsymptoticallyFree (φ : (t : T) → A t →ₗ[R] R) (a : (t : T) → ι → A t) (l : Filter T) :
     Prop := ∃ ψ : FreeAlgebra R ι →ₗ[R] R, ψ 1 = 1 ∧
   IsFreelyIndependentElements ψ (FreeAlgebra.ι R) ∧ TendstoInMoments φ a l ψ (FreeAlgebra.ι R)
+
 theorem isAsymptoticallyFree_def (φ : (t : T) → A t →ₗ[R] R) (a : (t : T) → ι → A t)
     (l : Filter T) : IsAsymptoticallyFree φ a l = (∃ ψ : FreeAlgebra R ι →ₗ[R] R, ψ 1 = 1 ∧
       IsFreelyIndependentElements ψ (FreeAlgebra.ι R) ∧
       TendstoInMoments φ a l ψ (FreeAlgebra.ι R)) := by rfl
+
 theorem isAsymptoticallyFree_iff : IsAsymptoticallyFree φ a l ↔ ∃ ψ : FreeAlgebra R ι →ₗ[R] R,
     ψ 1 = 1 ∧ IsFreelyIndependentElements ψ (FreeAlgebra.ι R) ∧
       TendstoInMoments φ a l ψ (FreeAlgebra.ι R) := by rfl
+
 /-- Moment convergence to a normalized freely independent family implies asymptotic freeness. -/
 theorem isAsymptoticallyFree_of_tendstoInMoments {B : Type*} [Semiring B] [Algebra R B]
     {ψ : B →ₗ[R] R} {b : ι → B} (h1 : ψ 1 = 1) (hfree : IsFreelyIndependentElements ψ b)
     (htend : TendstoInMoments φ a l ψ b) : IsAsymptoticallyFree φ a l :=
   ⟨jointDistribution ψ b, by simp [h1], (isFreelyIndependentElements_jointDistribution_iff ψ b).2
     hfree, htend.congr_limit (jointDistribution_ι (jointDistribution ψ b)).symm⟩
+
 theorem IsAsymptoticallyFree.mono_left (h : IsAsymptoticallyFree φ a l) {l' : Filter T}
     (hl : l' ≤ l) : IsAsymptoticallyFree φ a l' :=
   let ⟨ψ, h1, hfree, htend⟩ := h; ⟨ψ, h1, hfree, htend.mono_left hl⟩
+
 theorem IsAsymptoticallyFree.comp (h : IsAsymptoticallyFree φ a l) {κ : Type*} {e : κ → ι}
     (he : Function.Injective e) : IsAsymptoticallyFree φ (fun t ↦ a t ∘ e) l :=
   let ⟨_, h1, hfree, htend⟩ := h
   isAsymptoticallyFree_of_tendstoInMoments h1 (hfree.comp he) (htend.comp e)
+
 theorem IsAsymptoticallyFree.comp_tendsto (h : IsAsymptoticallyFree φ a l) {S : Type*}
     {f : S → T} {l' : Filter S} (hf : Tendsto f l' l) :
     IsAsymptoticallyFree (fun s ↦ φ (f s)) (fun s ↦ a (f s)) l' :=
   let ⟨ψ, h1, hfree, htend⟩ := h; ⟨ψ, h1, hfree, htend.comp_tendsto hf⟩
+
 theorem IsAsymptoticallyFree.congr' (h : IsAsymptoticallyFree φ a l) {D : T → Type*}
     [∀ t, Semiring (D t)] [∀ t, Algebra R (D t)] {φ₁ : (t : T) → D t →ₗ[R] R}
     {a₁ : (t : T) → ι → D t}
     (e : ∀ w : List ι, ∀ᶠ t in l, φ t (w.map (a t)).prod = φ₁ t (w.map (a₁ t)).prod) :
     IsAsymptoticallyFree φ₁ a₁ l :=
   let ⟨ψ, h1, hfree, htend⟩ := h; ⟨ψ, h1, hfree, htend.congr' e⟩
+
 /-- Over a Hausdorff scalar semiring, any normalized subsingleton family with convergent moments
 is asymptotically free. -/
 theorem isAsymptoticallyFree_of_subsingleton [Subsingleton ι] [T2Space R] [l.NeBot]
@@ -430,24 +451,29 @@ theorem isAsymptoticallyFree_iff_exists_algebra : IsAsymptoticallyFree φ a l �
   ⟨fun ⟨ψ, h1, hfree, htend⟩ ↦ ⟨FreeAlgebra R ι, inferInstance, inferInstance, ψ, FreeAlgebra.ι R,
       h1, hfree, htend⟩,
     fun ⟨_, _, _, _, _, h1, hfree, htend⟩ ↦ isAsymptoticallyFree_of_tendstoInMoments h1 hfree htend⟩
+
 /-- `a` is *asymptotically infinitesimally freely independent* along `l` with scale `scale`. -/
 def IsAsymptoticallyInfinitesimallyFree (φ : (t : T) → A t →ₗ[R] R) (a : (t : T) → ι → A t)
     (scale : T → R) (l : Filter T) : Prop := ∃ ψ ψ' : FreeAlgebra R ι →ₗ[R] R,
   ψ 1 = 1 ∧ ψ' 1 = 0 ∧ IsInfinitesimalFreeElements ψ ψ' (FreeAlgebra.ι R) ∧
   TendstoInInfinitesimalMoments φ a scale l ψ ψ' (FreeAlgebra.ι R)
+
 theorem isAsymptoticallyInfinitesimallyFree_def (φ : (t : T) → A t →ₗ[R] R)
     (a : (t : T) → ι → A t) (scale : T → R) (l : Filter T) :
     IsAsymptoticallyInfinitesimallyFree φ a scale l = (∃ ψ ψ' : FreeAlgebra R ι →ₗ[R] R, ψ 1 = 1 ∧
       ψ' 1 = 0 ∧ IsInfinitesimalFreeElements ψ ψ' (FreeAlgebra.ι R) ∧
       TendstoInInfinitesimalMoments φ a scale l ψ ψ' (FreeAlgebra.ι R)) := by rfl
+
 theorem isAsymptoticallyInfinitesimallyFree_iff : IsAsymptoticallyInfinitesimallyFree φ a scale l ↔
     ∃ ψ ψ' : FreeAlgebra R ι →ₗ[R] R, ψ 1 = 1 ∧ ψ' 1 = 0 ∧
       IsInfinitesimalFreeElements ψ ψ' (FreeAlgebra.ι R) ∧
       TendstoInInfinitesimalMoments φ a scale l ψ ψ' (FreeAlgebra.ι R) := by rfl
+
 /-- Asymptotically infinitesimally free families are asymptotically free. -/
 theorem IsAsymptoticallyInfinitesimallyFree.isAsymptoticallyFree
     (h : IsAsymptoticallyInfinitesimallyFree φ a scale l) : IsAsymptoticallyFree φ a l :=
   let ⟨ψ, _, h1, _, hfree, htend⟩ := h; ⟨ψ, h1, hfree.isFreelyIndependentElements, htend.1⟩
+
 /-- Infinitesimal moment convergence to an infinitesimally free family in any unital `R`-algebra
 implies asymptotic infinitesimal freeness. -/
 theorem isAsymptoticallyInfinitesimallyFree_of_tendstoInInfinitesimalMoments
@@ -459,6 +485,7 @@ theorem isAsymptoticallyInfinitesimallyFree_of_tendstoInInfinitesimalMoments
     (isInfinitesimalFreeElements_jointDistribution_iff ψ ψ' b).2 hfree, htend.congr_limit
       (jointDistribution_ι (jointDistribution ψ b)).symm
       (jointDistribution_ι (jointDistribution ψ' b)).symm⟩
+
 /-- Asymptotic infinitesimal freeness is equivalent to infinitesimal moment convergence to an
 infinitesimally free family in some unital `R`-algebra `B`. -/
 theorem isAsymptoticallyInfinitesimallyFree_iff_exists_algebra :
@@ -469,27 +496,32 @@ theorem isAsymptoticallyInfinitesimallyFree_iff_exists_algebra :
   ⟨fun ⟨ψ, ψ', h1, h1', hfree, htend⟩ ↦ ⟨FreeAlgebra R ι, inferInstance, inferInstance, ψ, ψ',
       FreeAlgebra.ι R, h1, h1', hfree, htend⟩, fun ⟨_, _, _, _, _, _, h1, h1', hfree, htend⟩ ↦
       isAsymptoticallyInfinitesimallyFree_of_tendstoInInfinitesimalMoments h1 h1' hfree htend⟩
+
 theorem IsAsymptoticallyInfinitesimallyFree.mono_left
     (h : IsAsymptoticallyInfinitesimallyFree φ a scale l) {l' : Filter T} (hl : l' ≤ l) :
     IsAsymptoticallyInfinitesimallyFree φ a scale l' :=
   let ⟨ψ, ψ', h1, h1', hfree, htend⟩ := h; ⟨ψ, ψ', h1, h1', hfree, htend.mono_left hl⟩
+
 theorem IsAsymptoticallyInfinitesimallyFree.comp
     (h : IsAsymptoticallyInfinitesimallyFree φ a scale l) {κ : Type*} {e : κ → ι}
     (he : Function.Injective e) : IsAsymptoticallyInfinitesimallyFree φ (fun t ↦ a t ∘ e) scale l :=
   let ⟨_, _, h1, h1', hfree, htend⟩ := h
   isAsymptoticallyInfinitesimallyFree_of_tendstoInInfinitesimalMoments h1 h1' (hfree.comp he)
     (htend.comp e)
+
 theorem IsAsymptoticallyInfinitesimallyFree.comp_tendsto
     (h : IsAsymptoticallyInfinitesimallyFree φ a scale l) {S : Type*} {f : S → T} {l' : Filter S}
     (hf : Tendsto f l' l) : IsAsymptoticallyInfinitesimallyFree (fun s ↦ φ (f s))
       (fun s ↦ a (f s)) (fun s ↦ scale (f s)) l' :=
   let ⟨ψ, ψ', h1, h1', hfree, htend⟩ := h; ⟨ψ, ψ', h1, h1', hfree, htend.comp_tendsto hf⟩
+
 theorem IsAsymptoticallyInfinitesimallyFree.congr'
     (h : IsAsymptoticallyInfinitesimallyFree φ a scale l) {D : T → Type*} [∀ t, Semiring (D t)]
     [∀ t, Algebra R (D t)] {φ₁ : (t : T) → D t →ₗ[R] R} {a₁ : (t : T) → ι → D t}
     (e : ∀ w : List ι, ∀ᶠ t in l, φ t (w.map (a t)).prod = φ₁ t (w.map (a₁ t)).prod) :
     IsAsymptoticallyInfinitesimallyFree φ₁ a₁ scale l :=
   let ⟨ψ, ψ', h1, h1', hfree, htend⟩ := h; ⟨ψ, ψ', h1, h1', hfree, htend.congr' e⟩
+
 /-- Over a Hausdorff scalar ring, any normalized subsingleton family with convergent moments and
 scaled deviations is asymptotically infinitesimally free. -/
 theorem isAsymptoticallyInfinitesimallyFree_of_subsingleton [Subsingleton ι] [T2Space R]
@@ -511,35 +543,44 @@ noncomputable def ncBlockCumulant [Zero R] [LinearOrder α] (κ : ι → ℕ →
     (B : Finset α) : R := by
   classical
   exact if hB : B.Nonempty ∧ ∀ u ∈ B, ∀ v ∈ B, w u = w v then κ (w (B.min' hB.1)) #B else 0
+
 theorem ncBlockCumulant_def [Zero R] [LinearOrder α] (κ : ι → ℕ → R) (w : α → ι) (B : Finset α) :
     ncBlockCumulant κ w B = (by
       classical
       exact if hB : B.Nonempty ∧ ∀ u ∈ B, ∀ v ∈ B, w u = w v
         then κ (w (B.min' hB.1)) #B else 0) := by rfl
+
 @[simp] theorem ncBlockCumulant_empty [Zero R] [LinearOrder α] (κ : ι → ℕ → R) (w : α → ι) :
     ncBlockCumulant κ w ∅ = 0 := by classical rw [ncBlockCumulant_def]; simp
+
 theorem ncBlockCumulant_of_forall_eq [Zero R] [LinearOrder α] (κ : ι → ℕ → R) (w : α → ι)
     {B : Finset α} (hB : B.Nonempty) (hw : ∀ u ∈ B, ∀ v ∈ B, w u = w v) :
     ncBlockCumulant κ w B = κ (w (B.min' hB)) #B := by
   classical rw [ncBlockCumulant_def]; exact dite_eq_left ⟨hB, hw⟩
+
 theorem ncBlockCumulant_of_eq [Zero R] [LinearOrder α] (κ : ι → ℕ → R) (w : α → ι) {B : Finset α}
     (hB : B.Nonempty) {i : ι} (hw : ∀ u ∈ B, w u = i) : ncBlockCumulant κ w B = κ i #B :=
   (ncBlockCumulant_of_forall_eq κ w hB fun u hu v hv ↦ (hw u hu).trans (hw v hv).symm).trans
     (by rw [hw _ (B.min'_mem hB)])
+
 private theorem ncBlockCumulant_eq_zero_of_not [Zero R] [LinearOrder α] (κ : ι → ℕ → R)
     (w : α → ι) {B : Finset α} (hnot : ¬(B.Nonempty ∧ ∀ u ∈ B, ∀ v ∈ B, w u = w v)) :
     ncBlockCumulant κ w B = 0 := by classical rw [ncBlockCumulant_def]; exact dite_eq_right hnot
+
 theorem ncBlockCumulant_eq_zero [Zero R] [LinearOrder α] (κ : ι → ℕ → R) (w : α → ι)
     {B : Finset α} {u v : α} (hu : u ∈ B) (hv : v ∈ B) (huv : w u ≠ w v) :
     ncBlockCumulant κ w B = 0 := ncBlockCumulant_eq_zero_of_not κ w fun ⟨_, h⟩ ↦ huv (h u hu v hv)
+
 theorem ncBlockCumulant_univ_of_forall_eq [Zero R] {n : ℕ} (hn : 1 ≤ n) (κ : ι → ℕ → R)
     {w : Fin n → ι} (hw : ∀ k k', w k = w k') : ncBlockCumulant κ w univ = κ (w ⟨0, hn⟩) n := by
   have hu : (univ : Finset (Fin n)).Nonempty := univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩
   rw [ncBlockCumulant_of_forall_eq κ w hu (fun u _ v _ ↦ hw u v), card_univ, Fintype.card_fin,
     hw (univ.min' hu) ⟨0, hn⟩]
+
 theorem ncBlockCumulant_univ_eq_zero [Zero R] {n : ℕ} (κ : ι → ℕ → R) {w : Fin n → ι}
     {k k' : Fin n} (hkk' : w k ≠ w k') : ncBlockCumulant κ w univ = 0 :=
   ncBlockCumulant_eq_zero κ w (mem_univ k) (mem_univ k') hkk'
+
 theorem ncBlockCumulant_univ_eq_ite [Zero R] [DecidableEq ι] {n : ℕ} (hn : 1 ≤ n) (κ : ι → ℕ → R)
     (w : Fin n → ι) :
     ncBlockCumulant κ w univ = if ∀ k k', w k = w k' then κ (w ⟨0, hn⟩) n else 0 := by
@@ -547,21 +588,26 @@ theorem ncBlockCumulant_univ_eq_ite [Zero R] [DecidableEq ι] {n : ℕ} (hn : 1 
   · rw [ite_eq_left hw, ncBlockCumulant_univ_of_forall_eq hn κ hw]
   · rw [ite_eq_right hw]; push Not at hw; obtain ⟨k, k', hkk'⟩ := hw
     exact ncBlockCumulant_univ_eq_zero κ hkk'
+
 /-- Noncrossing moment sum `∑_{σ ∈ NC(q)} ∏_{B ∈ σ} ncBlockCumulant κ w B`. -/
 noncomputable def ncFreeMomentSum [CommSemiring R] {q : ℕ} (κ : ι → ℕ → R) (w : Fin q → ι) : R :=
   ∑ σ : NoncrossingPartition (univ : Finset (Fin q)), ∏ B ∈ σ.1.parts, ncBlockCumulant κ w B
+
 theorem ncFreeMomentSum_def [CommSemiring R] {q : ℕ} (κ : ι → ℕ → R) (w : Fin q → ι) :
     ncFreeMomentSum κ w = ∑ σ : NoncrossingPartition (univ : Finset (Fin q)),
       ∏ B ∈ σ.1.parts, ncBlockCumulant κ w B := by rfl
+
 /-- Infinitesimal noncrossing moment sum `∑_{σ ∈ NC(q)} infPartitionEval (ncBlockCumulant κ w)
 (ncBlockCumulant κ' w) σ.1`. -/
 noncomputable def ncInfFreeMomentSum [CommSemiring R] {q : ℕ} (κ κ' : ι → ℕ → R)
     (w : Fin q → ι) : R :=
   ∑ σ : NoncrossingPartition (univ : Finset (Fin q)),
     infPartitionEval (ncBlockCumulant κ w) (ncBlockCumulant κ' w) σ.1
+
 theorem ncInfFreeMomentSum_def [CommSemiring R] {q : ℕ} (κ κ' : ι → ℕ → R) (w : Fin q → ι) :
     ncInfFreeMomentSum κ κ' w = ∑ σ : NoncrossingPartition (univ : Finset (Fin q)),
       infPartitionEval (ncBlockCumulant κ w) (ncBlockCumulant κ' w) σ.1 := by rfl
+
 private theorem sum_filter_monochromatic_eq [AddCommMonoid R] [DecidableEq ι] {q : ℕ}
     (w : Fin q → ι) (F : NoncrossingPartition (univ : Finset (Fin q)) → R)
     (h0 : ∀ σ, ∀ B ∈ σ.1.parts, ∀ u ∈ B, ∀ v ∈ B, w u ≠ w v → F σ = 0) :
@@ -573,6 +619,7 @@ private theorem sum_filter_monochromatic_eq [AddCommMonoid R] [DecidableEq ι] {
     obtain ⟨B, hB, u, hu, v, hv, huv⟩ := hn; exact h0 σ B hB u hu v hv huv
   rw [← sum_filter_add_sum_filter_not univ (fun σ : NoncrossingPartition _ ↦
     ∀ B ∈ σ.1.parts, ∀ u ∈ B, ∀ v ∈ B, w u = w v), hz, add_zero]
+
 /-- Filtered-sum presentation of `ncFreeMomentSum` over monochromatic partitions. -/
 theorem ncFreeMomentSum_eq_sum_filter [CommSemiring R] [DecidableEq ι] {q : ℕ}
     (κ : ι → ℕ → R) (w : Fin q → ι) : ncFreeMomentSum κ w = ∑ σ : NoncrossingPartition
@@ -583,6 +630,7 @@ theorem ncFreeMomentSum_eq_sum_filter [CommSemiring R] [DecidableEq ι] {q : ℕ
   refine sum_congr rfl fun σ hσ ↦ prod_congr rfl fun B hB ↦ ?_
   have hBne := σ.1.nonempty_of_mem_parts hB
   rw [ncBlockCumulant_of_forall_eq κ w hBne ((mem_filter.1 hσ).2 B hB), dite_eq_left hBne]
+
 /-- Filtered-sum presentation of `ncInfFreeMomentSum` over monochromatic partitions. -/
 theorem ncInfFreeMomentSum_eq_sum_filter [CommSemiring R] [DecidableEq ι] {q : ℕ}
     (κ κ' : ι → ℕ → R) (w : Fin q → ι) : ncInfFreeMomentSum κ κ' w = ∑ σ : NoncrossingPartition
@@ -643,6 +691,7 @@ private theorem parts_mapOrderIso_univSubset {α : Type*} [LinearOrder α] (X : 
   simp only [univSubsetOrderIso, RelIso.coe_fn_mk, mem_image, mem_filter, mem_attach, true_and,
     Subtype.exists, mem_univ, exists_true_left]
   exact ⟨fun ⟨a, ha, h⟩ ↦ ⟨a, ha, h⟩, fun ⟨a, ha, h⟩ ↦ ⟨a, ha, h⟩⟩
+
 private theorem sum_prod_ncBlockCumulant_eq {R ι α : Type*} [CommSemiring R] [LinearOrder α]
     (κ : ι → ℕ → R) (w : α → ι) (X : Finset α) :
     (∑ σ : NoncrossingPartition X, ∏ C ∈ σ.1.parts, ncBlockCumulant κ w C) =
@@ -653,6 +702,7 @@ private theorem sum_prod_ncBlockCumulant_eq {R ι α : Type*} [CommSemiring R] [
   dsimp only [OrderIso.coe_toEquiv]; rw [parts_mapOrderIso_univSubset X π,
     prod_image fun _ _ _ _ h ↦ Finset.image_injective (X.orderEmbOfFin rfl).injective h]
   exact prod_congr rfl fun B _ ↦ (ncBlockCumulant_image_orderEmbOfFin κ w B).symm
+
 private theorem sum_infPartitionEval_ncBlockCumulant_eq {R ι α : Type*} [CommSemiring R]
     [LinearOrder α] (κ κ' : ι → ℕ → R) (w : α → ι) (X : Finset α) :
     (∑ σ : NoncrossingPartition X,
@@ -672,6 +722,7 @@ private theorem sum_infPartitionEval_ncBlockCumulant_eq {R ι α : Type*} [CommS
       fun ⟨C, ⟨hne, hC⟩, h⟩ ↦ ⟨fun h' ↦ hne (hf (h.trans h')), C, hC, h⟩⟩
   congr 1; rw [he, prod_image fun _ _ _ _ h ↦ hf h]
   exact prod_congr rfl fun B _ ↦ (ncBlockCumulant_image_orderEmbOfFin κ w B).symm
+
 private theorem prod_sort_map_freeAlgebra {R ι α : Type*} [CommSemiring R] [LinearOrder α]
     (w : α → ι) (Y : Finset α) : (Y.sort.map fun k ↦ FreeAlgebra.ι R (w k)).prod =
       (List.ofFn fun u : Fin #Y ↦ FreeAlgebra.ι R ((w ∘ Y.orderEmbOfFin rfl) u)).prod := by
@@ -683,6 +734,7 @@ private theorem prod_sort_map_freeAlgebra {R ι α : Type*} [CommSemiring R] [Li
       exact ⟨fun hx ↦ Set.mem_range.1 ((range_orderEmbOfFin Y rfl).symm ▸ (Finset.mem_coe.2 hx)),
         fun ⟨k, hk⟩ ↦ hk ▸ orderEmbOfFin_mem Y rfl k⟩
   rw [hsort, List.map_map, ← List.ofFn_eq_map]; rfl
+
 private theorem freeCumulant_eq_ncBlockCumulant_of_apply_prod {R ι : Type*} [CommRing R]
     {ψ : FreeAlgebra R ι →ₗ[R] R} (κ : ι → ℕ → R) (hψ : ∀ q, 1 ≤ q → ∀ w : Fin q → ι,
       ψ (List.ofFn (fun u ↦ FreeAlgebra.ι R (w u))).prod = ncFreeMomentSum κ w)
@@ -703,6 +755,7 @@ private theorem list_prod_ofFn_getElem {t : T} (x : ι) (tl : List ι) :
     ((x :: tl).map (a t)).prod =
       (List.ofFn (fun u : Fin (x :: tl).length ↦ a t (x :: tl)[u])).prod := by
   rw [← List.ofFn_getElem_eq_map (x :: tl) (a t)]; rfl
+
 private theorem apply_ofFn_eq_of_tendsto {ψ : FreeAlgebra R ι →ₗ[R] R} {f : ∀ q, (Fin q → ι) → R}
     (hψ : TendstoInMoments φ a l ψ (FreeAlgebra.ι R)) (hf : ∀ q, 1 ≤ q → ∀ w : Fin q → ι,
       Tendsto (fun t ↦ φ t (List.ofFn (fun u ↦ a t (w u))).prod) l (𝓝 (f q w)))

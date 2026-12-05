@@ -437,8 +437,10 @@ section LogFreeVCBounds
 /-- Universal constant $C_{\mathrm{rad}} = 144 \sqrt{e}$ in the log-free VC empirical Rademacher
 complexity bound. -/
 def vcRademacherConst : ℝ := 144 * √(Real.exp 1)
+
 /-- Definitional expansion of `vcRademacherConst`. -/
 lemma vcRademacherConst_def : vcRademacherConst = 144 * √(Real.exp 1) := rfl
+
 /-- Strict positivity of `vcRademacherConst`. -/
 theorem vcRademacherConst_pos : 0 < vcRademacherConst :=
   mul_pos (by norm_num) (Real.sqrt_pos.mpr (Real.exp_pos 1))
@@ -446,8 +448,10 @@ theorem vcRademacherConst_pos : 0 < vcRademacherConst :=
 /-- Universal constant $C_{\mathrm{VC}} = 2 C_{\mathrm{rad}} = 288 \sqrt{e}$ in the log-free VC
 expected uniform discrepancy bound. -/
 def vcDiscrepancyConst : ℝ := 2 * vcRademacherConst
+
 /-- Definitional expansion of `vcDiscrepancyConst`. -/
 lemma vcDiscrepancyConst_def : vcDiscrepancyConst = 2 * vcRademacherConst := rfl
+
 /-- Strict positivity of `vcDiscrepancyConst`. -/
 theorem vcDiscrepancyConst_pos : 0 < vcDiscrepancyConst :=
   mul_pos zero_lt_two vcRademacherConst_pos

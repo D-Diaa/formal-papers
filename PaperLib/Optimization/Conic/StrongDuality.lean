@@ -505,9 +505,13 @@ instance instModule : Module ℝ (SymmMat n) where
   zero_smul _ := Subtype.ext (zero_smul _ _)
 
 @[simp] theorem coe_zero : (0 : SymmMat n).1 = 0 := rfl
+
 @[simp] theorem coe_add (X Y : SymmMat n) : (X + Y).1 = X.1 + Y.1 := rfl
+
 @[simp] theorem coe_sub (X Y : SymmMat n) : (X - Y).1 = X.1 - Y.1 := rfl
+
 @[simp] theorem coe_neg (X : SymmMat n) : (-X).1 = -X.1 := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (X : SymmMat n) : (c • X).1 = c • X.1 := rfl
 
 @[simp] theorem coe_sum {ι : Type*} (s : Finset ι) (f : ι → SymmMat n) :

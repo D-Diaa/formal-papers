@@ -253,11 +253,14 @@ theorem mergedProductKnotVector_def (Ξ₁ Ξ₂ : KnotVector) {M : ℕ} (ξ : F
 
 @[simp] theorem mergedProductKnotVector_numIntervals (Ξ₁ Ξ₂ : KnotVector) {M : ℕ}
     (ξ : Fin (M + 1) → ℝ) : (mergedProductKnotVector Ξ₁ Ξ₂ ξ).numIntervals = M := rfl
+
 @[simp] theorem mergedProductKnotVector_knot (Ξ₁ Ξ₂ : KnotVector) {M : ℕ} (ξ : Fin (M + 1) → ℝ) :
     (mergedProductKnotVector Ξ₁ Ξ₂ ξ).knot = ξ := rfl
+
 @[simp] theorem mergedProductKnotVector_degree (Ξ₁ Ξ₂ : KnotVector) {M : ℕ}
     (ξ : Fin (M + 1) → ℝ) :
     (mergedProductKnotVector Ξ₁ Ξ₂ ξ).degree = Ξ₁.degree + Ξ₂.degree := rfl
+
 @[simp, grind =] theorem mergedProductKnotVector_mult (Ξ₁ Ξ₂ : KnotVector) {M : ℕ}
     (ξ : Fin (M + 1) → ℝ) (j : Fin (M + 1)) :
     (mergedProductKnotVector Ξ₁ Ξ₂ ξ).mult j =
@@ -345,10 +348,13 @@ theorem productKnotVector_def (Ξ₁ Ξ₂ : KnotVector) :
 
 @[simp] theorem productKnotVector_numIntervals (Ξ₁ Ξ₂ : KnotVector) :
     (productKnotVector Ξ₁ Ξ₂).numIntervals = Ξ₁.numIntervals := rfl
+
 @[simp] theorem productKnotVector_knot (Ξ₁ Ξ₂ : KnotVector) :
     (productKnotVector Ξ₁ Ξ₂).knot = Ξ₁.knot := rfl
+
 @[simp] theorem productKnotVector_degree (Ξ₁ Ξ₂ : KnotVector) :
     (productKnotVector Ξ₁ Ξ₂).degree = Ξ₁.degree + Ξ₂.degree := rfl
+
 @[simp, grind =] theorem productKnotVector_mult (Ξ₁ Ξ₂ : KnotVector)
     (i : Fin (Ξ₁.numIntervals + 1)) :
     (productKnotVector Ξ₁ Ξ₂).mult i =

@@ -137,19 +137,24 @@ differential field `df : E → E →ₗ[ℝ] ℝ` and extended-real regularizer 
 `g x + ⨆ p : E, (((df x (x - p) : ℝ) : EReal) - g p)`. -/
 def compositeWolfeGap (df : E → E →ₗ[ℝ] ℝ) (g : E → EReal) (x : E) : EReal :=
   g x + ⨆ p : E, (((df x (x - p) : ℝ) : EReal) - g p)
+
 /-- Defining formula for `Optimization.compositeWolfeGap`. -/
 theorem compositeWolfeGap_def (df : E → E →ₗ[ℝ] ℝ) (g : E → EReal) (x : E) :
     compositeWolfeGap df g x = g x + ⨆ p : E, (((df x (x - p) : ℝ) : EReal) - g p) := rfl
+
 /-- When the regularizer is identically `⊤`, `compositeWolfeGap df ⊤ x = ⊥`. -/
 @[simp, grind =] theorem compositeWolfeGap_top (df : E → E →ₗ[ℝ] ℝ) (x : E) :
     compositeWolfeGap df ⊤ x = ⊥ := by simp [compositeWolfeGap_def]
+
 /-- When both the differential field and regularizer vanish, `compositeWolfeGap 0 0 x = 0`. -/
 @[simp, grind =] theorem compositeWolfeGap_zero_zero (x : E) :
     compositeWolfeGap (0 : E → E →ₗ[ℝ] ℝ) 0 x = 0 := by simp [compositeWolfeGap_def]
+
 /-- Every candidate `p : E` bounds `compositeWolfeGap df g x` from below in `EReal`. -/
 theorem add_sub_le_compositeWolfeGap (df : E → E →ₗ[ℝ] ℝ) (g : E → EReal) (x p : E) :
     g x + (((df x (x - p) : ℝ) : EReal) - g p) ≤ compositeWolfeGap df g x :=
   add_le_add_right (le_iSup (fun z : E ↦ (((df x (x - z) : ℝ) : EReal) - g z)) p) (g x)
+
 /-- Real-representative lower bound `df x (x - p) + (g x).toReal - (g p).toReal ≤
 compositeWolfeGap df g x` whenever `g x` and `g p` are finite. -/
 theorem le_compositeWolfeGap {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x p : E}
@@ -160,20 +165,24 @@ theorem le_compositeWolfeGap {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x
     ← EReal.coe_add] at hle
   rwa [show (g x).toReal + (df x (x - p) - (g p).toReal) =
     df x (x - p) + (g x).toReal - (g p).toReal by ring] at hle
+
 /-- At any point `x` where `g x` is finite (`g x ≠ ⊥` and `g x ≠ ⊤`), `compositeWolfeGap df g x`
 is nonnegative. -/
 theorem compositeWolfeGap_nonneg {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x : E}
     (hx_bot : g x ≠ ⊥) (hx_top : g x ≠ ⊤) : 0 ≤ compositeWolfeGap df g x := by
   simpa using le_compositeWolfeGap (df := df) hx_bot hx_top hx_bot hx_top
+
 /-- At any point `x` where `g x` is finite, `compositeWolfeGap df g x ≠ ⊥`. -/
 theorem compositeWolfeGap_ne_bot {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x : E}
     (hx_bot : g x ≠ ⊥) (hx_top : g x ≠ ⊤) : compositeWolfeGap df g x ≠ ⊥ :=
   ne_bot_of_le_ne_bot EReal.zero_ne_bot (compositeWolfeGap_nonneg hx_bot hx_top)
+
 /-- At any point `x` where `g x` is finite, `(compositeWolfeGap df g x).toReal` is nonnegative
 (including when `compositeWolfeGap df g x = ⊤`). -/
 theorem compositeWolfeGap_toReal_nonneg {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x : E}
     (hx_bot : g x ≠ ⊥) (hx_top : g x ≠ ⊤) : 0 ≤ (compositeWolfeGap df g x).toReal :=
   EReal.toReal_nonneg (compositeWolfeGap_nonneg hx_bot hx_top)
+
 /-- Real-valued lower bound `df x (x - p) + (g x).toReal - (g p).toReal ≤
 (compositeWolfeGap df g x).toReal` when `g x`, `g p`, and `compositeWolfeGap df g x` are finite. -/
 theorem le_toReal_compositeWolfeGap {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal} {x p : E}
@@ -219,6 +228,7 @@ theorem compositeWolfeGap_flip_eq_add_fenchelConjugate (B : E →ₗ[ℝ] F →�
       simp [LinearMap.flip_apply, sub_eq_add_neg]
     rw [hlin, coe_add_sub_ereal]
   simp_rw [hterm]; rw [← coe_add_iSup_ereal, add_coe_add_ereal]
+
 /-- **Algebraic-dual Fenchel conjugate identity for `compositeWolfeGap`.** On any real vector
 space `E`, `compositeWolfeGap df g x = df x x + g x + fenchelConjugate LinearMap.id.flip g (-df x)`
 unconditionally for every `g : E → EReal`. -/
@@ -274,6 +284,7 @@ theorem compositeWolfeGap_eq_coe_of_forall_add_le {df : E → E →ₗ[ℝ] ℝ}
   intro p hp_top
   have hp := hor p hp_top
   simp only [map_sub] at *; linarith
+
 /-- Whenever a linear-composite oracle minimizer `pBar ∈ {z | g z ≠ ⊤}` exists at
 `x ∈ {z | g z ≠ ⊤}` with `∀ p, g p ≠ ⊥`, `compositeWolfeGap df g x ≠ ⊤`. -/
 theorem compositeWolfeGap_ne_top_of_forall_add_le {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal}
@@ -282,6 +293,7 @@ theorem compositeWolfeGap_ne_top_of_forall_add_le {df : E → E →ₗ[ℝ] ℝ}
     compositeWolfeGap df g x ≠ ⊤ := by
   rw [compositeWolfeGap_eq_coe_of_forall_add_le hbot hx_top hpBar_top horacle]
   exact EReal.coe_ne_top _
+
 /-- **Oracle attainment identity (real form).** Under the hypotheses of
 `compositeWolfeGap_eq_coe_of_forall_add_le`,
 `(compositeWolfeGap df g x).toReal = df x (x - pBar) + (g x).toReal - (g pBar).toReal`. -/
@@ -290,6 +302,7 @@ theorem toReal_compositeWolfeGap_eq_of_forall_add_le {df : E → E →ₗ[ℝ] �
     (horacle : ∀ p : E, ((df x pBar : ℝ) : EReal) + g pBar ≤ ((df x p : ℝ) : EReal) + g p) :
     (compositeWolfeGap df g x).toReal = df x (x - pBar) + (g x).toReal - (g pBar).toReal := by
   rw [compositeWolfeGap_eq_coe_of_forall_add_le hbot hx_top hpBar_top horacle, EReal.toReal_coe]
+
 /-- If `x` itself minimizes `p ↦ (df x p : EReal) + g p` (`pBar = x`), then
 `(compositeWolfeGap df g x).toReal = 0`. -/
 theorem toReal_compositeWolfeGap_eq_zero_of_forall_add_le_self {df : E → E →ₗ[ℝ] ℝ} {g : E → EReal}
@@ -318,6 +331,7 @@ theorem erealCompositeObj_le_add_compositeWolfeGap {f : E → ℝ} {df : E → E
       have h2 := le_toReal_compositeWolfeGap (hbot x) hx_top (hbot p) hp_top hgap_top
       have hneg : df x (x - p) = -df x (p - x) := by rw [← map_neg, neg_sub]
       linarith
+
 /-- **First-order real duality-gap certificate.** When `g` never takes `⊥`, `g x ≠ ⊤`, `g p ≠ ⊤`,
 `compositeWolfeGap df g x ≠ ⊤`, and `f x + df x (p - x) ≤ f p`,
 `compositeObj f g x - compositeObj f g p ≤ (compositeWolfeGap df g x).toReal`. -/
@@ -345,6 +359,7 @@ theorem compositeWolfeGap_eq_zero_iff {df : E → E →ₗ[ℝ] ℝ} {g : E → 
       (compositeWolfeGap_nonneg (hbot x) hx_top)
     have hneg : df x (x - p) = -df x (p - x) := by rw [← map_neg, neg_sub]
     linarith [hall p hp_top]
+
 /-- Subdifferential form of `compositeWolfeGap_eq_zero_iff`: when `g` never takes `⊥` and
 `g x ≠ ⊤`, `compositeWolfeGap df g x = 0 ↔ -df x ∈ subdifferential LinearMap.id.flip g x`. -/
 theorem compositeWolfeGap_eq_zero_iff_neg_mem_subdifferential {df : E → E →ₗ[ℝ] ℝ}
@@ -357,6 +372,7 @@ theorem compositeWolfeGap_eq_zero_iff_neg_mem_subdifferential {df : E → E →�
   refine forall_congr' fun p ↦ imp_congr_right fun _ ↦ ?_
   simp only [LinearMap.flip_apply, LinearMap.id_coe, id_eq, LinearMap.neg_apply]
   constructor <;> intro h <;> linarith
+
 /-- Vanishing `compositeWolfeGap df g x = 0` certifies that `x` minimizes `compositeObj f g` on
 `{p | g p ≠ ⊤}` whenever `df x` supports `f` at `x` on `{p | g p ≠ ⊤}`. -/
 theorem isMinOn_compositeObj_of_compositeWolfeGap_eq_zero {f : E → ℝ} {df : E → E →ₗ[ℝ] ℝ}
@@ -368,6 +384,7 @@ theorem isMinOn_compositeObj_of_compositeWolfeGap_eq_zero {f : E → ℝ} {df : 
   have hle := compositeObj_sub_le_toReal_compositeWolfeGap hbot hx_top hp_top
     (by rw [hgap]; exact EReal.zero_ne_top) (hsupp p hp_top)
   rw [hgap, EReal.toReal_zero] at hle; linarith
+
 /-- Vanishing `compositeWolfeGap df g x = 0` certifies global `EReal` optimality of `x` for
 `erealCompositeObj f g`. -/
 theorem forall_erealCompositeObj_le_of_compositeWolfeGap_eq_zero {f : E → ℝ} {df : E → E →ₗ[ℝ] ℝ}
@@ -392,6 +409,7 @@ theorem compositeWolfeGap_innerₗ_eq_add_fenchelConjugate (grad : H → H) (g :
   have hflip : (innerₗ H).flip = innerₗ H := by ext u v; simp [innerₗ_apply_apply]
   have heq := compositeWolfeGap_flip_eq_add_fenchelConjugate (innerₗ H) grad g x
   rwa [hflip, innerₗ_apply_apply, real_inner_comm] at heq
+
 /-- **Inner-product Fenchel conjugate identity for `compositeWolfeGap` (`innerSL` form).** -/
 theorem compositeWolfeGap_innerSL_eq_add_fenchelConjugate (grad : H → H) (g : H → EReal) (x : H) :
     compositeWolfeGap (fun z ↦ (innerSL ℝ (grad z)).toLinearMap) g x =
@@ -399,6 +417,7 @@ theorem compositeWolfeGap_innerSL_eq_add_fenchelConjugate (grad : H → H) (g : 
   have hlin : (fun z ↦ (innerSL ℝ (grad z)).toLinearMap) = fun z ↦ innerₗ H (grad z) := by
     ext z v; simp
   rw [hlin, compositeWolfeGap_innerₗ_eq_add_fenchelConjugate]
+
 /-- Real-valued Fenchel conjugate identity for `compositeWolfeGap` on a real inner product space
 whenever `g x` and `fenchelConjugate (innerₗ H) g (-grad x)` are finite. -/
 theorem toReal_compositeWolfeGap_innerₗ_eq {grad : H → H} {g : H → EReal} {x : H}
@@ -410,6 +429,7 @@ theorem toReal_compositeWolfeGap_innerₗ_eq {grad : H → H} {g : H → EReal} 
   conv_lhs => rw [compositeWolfeGap_innerₗ_eq_add_fenchelConjugate,
     ← EReal.coe_toReal hx_top hx_bot, ← EReal.coe_toReal hconj_top hconj_bot,
     ← EReal.coe_add, ← EReal.coe_add, EReal.toReal_coe]
+
 /-- Inner-product subdifferential characterization of vanishing composite Wolfe gap:
 `compositeWolfeGap (fun z ↦ innerₗ H (grad z)) g x = 0` holds iff
 `-grad x ∈ subdifferential (innerₗ H) g x`. -/
@@ -467,6 +487,7 @@ theorem compositeWolfeGap_eq_zero_of_isMinOn_compositeObj
     rw [le_inv_mul_iff₀ ht.1]; nlinarith
   have hlim := ge_of_tendsto hslope hev
   rw [hdf_eq]; change 0 ≤ df_x (p - x) + (g p).toReal - (g x).toReal; linarith
+
 /-- **Differentiable convex composite optimality equivalence via `compositeWolfeGap`.** When `g`
 never takes `⊥` and has convex real epigraph, `f` is convex on `{p | g p ≠ ⊤}` with Fréchet
 derivative `df x` within `{p | g p ≠ ⊤}` at `x ∈ {p | g p ≠ ⊤}`,
@@ -484,6 +505,7 @@ theorem compositeWolfeGap_eq_zero_iff_isMinOn_compositeObj
     simpa using hle
   exact ⟨isMinOn_compositeObj_of_compositeWolfeGap_eq_zero hbot hx_top hsupp,
     compositeWolfeGap_eq_zero_of_isMinOn_compositeObj hbot hg hx_top rfl hdf⟩
+
 /-- Inner-product specialization of `compositeWolfeGap_eq_zero_iff_isMinOn_compositeObj`. -/
 theorem compositeWolfeGap_innerSL_eq_zero_iff_isMinOn_compositeObj
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -511,12 +533,14 @@ theorem apply_add_smul_sub_ne_top {g : E → EReal} (hg : Convex ℝ {q : E × �
     {x pBar : E} (hx_top : g x ≠ ⊤) (hpBar_top : g pBar ≠ ⊤) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     g (x + t • (pBar - x)) ≠ ⊤ :=
   (convex_setOf_ne_top hg).add_smul_sub_mem hx_top hpBar_top ht
+
 /-- Effective-domain closure for convex combinations `τ • x + (1 - τ) • pBar` (`τ ∈ [0, 1]`). -/
 theorem apply_smul_add_one_sub_smul_ne_top {g : E → EReal}
     (hg : Convex ℝ {q : E × ℝ | g q.1 ≤ q.2}) {x pBar : E} (hx_top : g x ≠ ⊤)
     (hpBar_top : g pBar ≠ ⊤) {τ : ℝ} (hτ : τ ∈ Icc (0 : ℝ) 1) :
     g (τ • x + (1 - τ) • pBar) ≠ ⊤ :=
   convex_setOf_ne_top hg hx_top hpBar_top hτ.1 (sub_nonneg.2 hτ.2) (add_sub_cancel τ 1)
+
 /-- General one-step composite descent inequality along `x + t • (pBar - x)` (`t ∈ [0, 1]`) for
 any feasible target `pBar ∈ {z | g z ≠ ⊤}` (without assuming exact oracle optimality). -/
 theorem compositeObj_add_smul_sub_le_of_quad_upper_bound {f : E → ℝ} {df : E → E →ₗ[ℝ] ℝ}
@@ -537,6 +561,7 @@ theorem compositeObj_add_smul_sub_le_of_quad_upper_bound {f : E → ℝ} {df : E
       (g x).toReal - t * (df x (x - pBar) + (g x).toReal - (g pBar).toReal) := by
     rw [hneg]; ring
   rw [compositeObj_def, compositeObj_def]; linarith
+
 /-- **Beck's fundamental composite conditional-gradient descent inequality.** If `g` never takes
 `⊥` and has convex real epigraph, `g x ≠ ⊤`, `g pBar ≠ ⊤`, `pBar` minimizes
 `p ↦ (df x p : EReal) + g p` over `E`, `t ∈ [0, 1]`, and `f` satisfies the directional quadratic
@@ -554,6 +579,7 @@ theorem compositeObj_add_smul_sub_le_of_forall_add_le {f : E → ℝ} {df : E �
         t ^ 2 * L_f / 2 * ‖pBar - x‖ ^ 2 := by
   rw [toReal_compositeWolfeGap_eq_of_forall_add_le hbot hx_top hpBar_top horacle]
   exact compositeObj_add_smul_sub_le_of_quad_upper_bound hbot hg hx_top hpBar_top ht hquad
+
 /-- Convex-combination form `τ • x + (1 - τ) • pBar` (`τ ∈ [0, 1]`) of Beck's composite
 conditional-gradient descent inequality. -/
 theorem compositeObj_smul_add_one_sub_smul_le_of_forall_add_le {f : E → ℝ} {df : E → E →ₗ[ℝ] ℝ}
@@ -600,6 +626,7 @@ theorem compositeObj_add_smul_sub_le_of_isLipschitzGradOn {f : H → ℝ} {grad 
     rw [innerₗ_apply_apply]
     linarith [show L_f / 2 * (t * ‖pBar - x‖) ^ 2 = t ^ 2 * L_f / 2 * ‖pBar - x‖ ^ 2 by ring]
   exact compositeObj_add_smul_sub_le_of_forall_add_le hbot hg hx_top hpBar_top horacle ht hquad
+
 /-- Convex-combination `τ • x + (1 - τ) • pBar` form under `IsLipschitzGradOn` on
 `{z | g z ≠ ⊤}`. -/
 theorem compositeObj_smul_add_one_sub_smul_le_of_isLipschitzGradOn {f : H → ℝ} {grad : H → H}
@@ -619,6 +646,7 @@ theorem compositeObj_smul_add_one_sub_smul_le_of_isLipschitzGradOn {f : H → �
   rw [hpt]
   exact compositeObj_add_smul_sub_le_of_isLipschitzGradOn hbot hg hsmooth hx_top hpBar_top
     horacle ht
+
 /-- Global `HasLipschitzGrad L_f f grad` specialization of Beck's composite conditional-gradient
 descent inequality. -/
 theorem compositeObj_add_smul_sub_le_of_hasLipschitzGrad {f : H → ℝ} {grad : H → H}
@@ -646,18 +674,23 @@ section AdaptiveStepWeight
 `α = max 0 (1 - S / (L_f * distSq))`, corresponding to the short-step size
 `1 - α = min 1 (S / (L_f * distSq))` in `z_+ = α • x + (1 - α) • pBar`. -/
 def adaptiveCgWeight (L_f S distSq : ℝ) : ℝ := max 0 (1 - S / (L_f * distSq))
+
 /-- Defining formula for `Optimization.adaptiveCgWeight`. -/
 theorem adaptiveCgWeight_def (L_f S distSq : ℝ) :
     adaptiveCgWeight L_f S distSq = max 0 (1 - S / (L_f * distSq)) := rfl
+
 /-- At zero Wolfe gap `S = 0`, `adaptiveCgWeight L_f 0 distSq = 1`. -/
 @[simp, grind =] theorem adaptiveCgWeight_zero_gap (L_f distSq : ℝ) :
     adaptiveCgWeight L_f 0 distSq = 1 := by norm_num [adaptiveCgWeight_def]
+
 /-- At zero squared displacement `distSq = 0`, `adaptiveCgWeight L_f S 0 = 1`. -/
 @[simp, grind =] theorem adaptiveCgWeight_zero_distSq (L_f S : ℝ) :
     adaptiveCgWeight L_f S 0 = 1 := by norm_num [adaptiveCgWeight_def]
+
 /-- At zero smoothness constant `L_f = 0`, `adaptiveCgWeight 0 S distSq = 1`. -/
 @[simp, grind =] theorem adaptiveCgWeight_zero_smooth (S distSq : ℝ) :
     adaptiveCgWeight 0 S distSq = 1 := by norm_num [adaptiveCgWeight_def]
+
 /-- Exact complementary step-size identity `1 - adaptiveCgWeight L_f S distSq =
 min 1 (S / (L_f * distSq))` for all `L_f, S, distSq : ℝ`. -/
 theorem one_sub_adaptiveCgWeight (L_f S distSq : ℝ) :
@@ -666,18 +699,22 @@ theorem one_sub_adaptiveCgWeight (L_f S distSq : ℝ) :
   rcases le_total 0 (1 - S / (L_f * distSq)) with h | h
   · rw [max_eq_right h, min_eq_right (by linarith)]; ring
   · rw [max_eq_left h, sub_zero, min_eq_left (by linarith)]
+
 /-- Every adaptive conditional-gradient weight is nonnegative. -/
 theorem adaptiveCgWeight_nonneg (L_f S distSq : ℝ) : 0 ≤ adaptiveCgWeight L_f S distSq :=
   le_max_left 0 _
+
 /-- When `0 ≤ S`, `0 ≤ L_f`, and `0 ≤ distSq`, `adaptiveCgWeight L_f S distSq ≤ 1`. -/
 theorem adaptiveCgWeight_le_one {L_f S distSq : ℝ} (hS : 0 ≤ S) (hL : 0 ≤ L_f)
     (hdist : 0 ≤ distSq) : adaptiveCgWeight L_f S distSq ≤ 1 := by
   rw [adaptiveCgWeight_def]
   exact max_le zero_le_one (sub_le_self 1 (div_nonneg hS (mul_nonneg hL hdist)))
+
 /-- When `0 ≤ S`, `0 ≤ L_f`, and `0 ≤ distSq`, `adaptiveCgWeight L_f S distSq ∈ [0, 1]`. -/
 theorem adaptiveCgWeight_mem_Icc {L_f S distSq : ℝ} (hS : 0 ≤ S) (hL : 0 ≤ L_f)
     (hdist : 0 ≤ distSq) : adaptiveCgWeight L_f S distSq ∈ Icc (0 : ℝ) 1 :=
   ⟨adaptiveCgWeight_nonneg L_f S distSq, adaptiveCgWeight_le_one hS hL hdist⟩
+
 /-- When `0 ≤ S`, `0 ≤ L_f`, and `0 ≤ distSq`, `1 - adaptiveCgWeight L_f S distSq ∈ [0, 1]`. -/
 theorem one_sub_adaptiveCgWeight_mem_Icc {L_f S distSq : ℝ} (hS : 0 ≤ S) (hL : 0 ≤ L_f)
     (hdist : 0 ≤ distSq) : 1 - adaptiveCgWeight L_f S distSq ∈ Icc (0 : ℝ) 1 :=
@@ -713,6 +750,7 @@ theorem adaptiveCgWeight_quad_le {L_f S d τ : ℝ} (hL : 0 < L_f)
       · have h1 : tStar = 1 := by rw [htStar, min_eq_left hu.le]
         rw [h1]; nlinarith
     linarith [mul_nonneg (div_nonneg hA.le zero_le_two) hnn]
+
 /-- Closed-form short-step quadratic value `-S ^ 2 / (2 * L_f * d ^ 2)` when `S ≤ L_f * d ^ 2`
 (`0 < L_f`, `d ≠ 0`). -/
 theorem adaptiveCgWeight_quad_eq_of_le {L_f S d : ℝ} (hL : 0 < L_f) (hd : d ≠ 0)
@@ -724,6 +762,7 @@ theorem adaptiveCgWeight_quad_eq_of_le {L_f S d : ℝ} (hL : 0 < L_f) (hd : d �
   have ht : 1 - adaptiveCgWeight L_f S (d ^ 2) = S / (L_f * d ^ 2) := by
     rw [one_sub_adaptiveCgWeight, min_eq_right ((div_le_one hA).2 hle)]
   rw [ht]; field_simp [hL.ne', hd]; ring
+
 /-- Closed-form clamped full-step quadratic value `-S + L_f / 2 * d ^ 2` when `L_f * d ^ 2 ≤ S`
 (`0 < L_f`, `d ≠ 0`). -/
 theorem adaptiveCgWeight_quad_eq_of_ge {L_f S d : ℝ} (hL : 0 < L_f) (hd : d ≠ 0)
@@ -764,6 +803,7 @@ theorem compositeObj_adaptiveCgWeight_le {E : Type*} [NormedAddCommGroup E] [Nor
     obtain rfl : pBar = x := sub_eq_zero.1 (norm_eq_zero.1 hd0)
     exact toReal_compositeWolfeGap_eq_zero_of_forall_add_le_self hbot hx_top horacle
   linarith [adaptiveCgWeight_quad_le hL hdS hτ]
+
 /-- **Universal `[0, 1]` dominance of exact line-search conditional-gradient steps.** If
 `β ∈ [0, 1]` minimizes `s ↦ compositeObj f g (s • x + (1 - s) • pBar)` over `s ∈ [0, 1]`, then for
 every `τ ∈ [0, 1]`,
@@ -813,6 +853,7 @@ theorem mul_norm_sub_le_of_quad_growth_perturbation {F₁ F₂ : E → ℝ} {x�
     have habs : (F₁ x₂ - F₁ x₁) + (F₂ x₁ - F₂ x₂) ≤ |(F₁ x₁ - F₂ x₁) - (F₁ x₂ - F₂ x₂)| := by
       linarith [neg_le_abs ((F₁ x₁ - F₂ x₁) - (F₁ x₂ - F₂ x₂))]
     exact le_of_mul_le_mul_right (by nlinarith : (μ * ‖x₁ - x₂‖) * ‖x₁ - x₂‖ ≤ L * ‖x₁ - x₂‖) hpos
+
 /-- **Quantitative quadratic-growth perturbation bound (division form).** For `0 < μ` and `0 ≤ L`,
 quadratic growth at `(x₁, x₂)` and `|(F₁ x₁ - F₂ x₁) - (F₁ x₂ - F₂ x₂)| ≤ L * ‖x₁ - x₂‖` imply
 `‖x₁ - x₂‖ ≤ L / μ`. -/
@@ -847,6 +888,7 @@ theorem half_mul_norm_sub_sq_le_of_strongConvexOn_isMinOn {C : Set E} {μ : ℝ}
       (𝓝 ((1 - 0) * (μ / 2 * ‖x - xStar‖ ^ 2))) :=
     (by fun_prop : Continuous _).continuousWithinAt
   simpa using le_of_tendsto hlim hev
+
 /-- **Constrained `StrongConvexOn` minimizer perturbation bound.** If `F₁, F₂ : E → ℝ` are
 `μ`-strongly convex (`0 < μ`) on `C` with minimizers `x₁, x₂ ∈ C` and `F₁ - F₂` satisfies
 `|(F₁ x₁ - F₂ x₁) - (F₁ x₂ - F₂ x₂)| ≤ L * ‖x₁ - x₂‖` (`0 ≤ L`), then `‖x₁ - x₂‖ ≤ L / μ`. -/
@@ -859,6 +901,7 @@ theorem norm_sub_le_div_of_strongConvexOn_isMinOn {C : Set E} {F₁ F₂ : E →
   norm_sub_le_div_of_quad_growth_perturbation hμ hL
     (half_mul_norm_sub_sq_le_of_strongConvexOn_isMinOn hF₁ hx₁ hmin₁ hx₂)
     (half_mul_norm_sub_sq_le_of_strongConvexOn_isMinOn hF₂ hx₂ hmin₂ hx₁) hlip
+
 /-- `LipschitzOnWith` specialization of `norm_sub_le_div_of_strongConvexOn_isMinOn`. -/
 theorem norm_sub_le_div_of_strongConvexOn_lipschitzOnWith {C : Set E} {F₁ F₂ : E → ℝ} {x₁ x₂ : E}
     {μ : ℝ} {K : ℝ≥0} (hμ : 0 < μ) (hF₁ : StrongConvexOn C μ F₁)
@@ -867,6 +910,7 @@ theorem norm_sub_le_div_of_strongConvexOn_lipschitzOnWith {C : Set E} {F₁ F₂
     (hlip : LipschitzOnWith K (F₁ - F₂) C) : ‖x₁ - x₂‖ ≤ (K : ℝ) / μ := by
   refine norm_sub_le_div_of_strongConvexOn_isMinOn hμ K.coe_nonneg hF₁ hF₂ hx₁ hx₂ hmin₁ hmin₂ ?_
   simpa [Real.dist_eq, dist_eq_norm] using hlip.dist_le_mul x₁ hx₁ x₂ hx₂
+
 /-- **Unconstrained `StrongConvexOn` minimizer perturbation bound:** if `F₁, F₂ : E → ℝ` are
 `μ`-strongly convex on `Set.univ` (`0 < μ`), `x₁, x₂` minimize `F₁, F₂` on `Set.univ`, and `F₁ - F₂`
 is `L`-Lipschitz (`0 ≤ L`), then `‖x₁ - x₂‖ ≤ L / μ`. -/
@@ -877,6 +921,7 @@ theorem norm_sub_le_div_of_strongConvexOn_univ {F₁ F₂ : E → ℝ} {x₁ x�
     ‖x₁ - x₂‖ ≤ L / μ :=
   norm_sub_le_div_of_strongConvexOn_isMinOn hμ hL hF₁ hF₂ (mem_univ x₁) (mem_univ x₂)
     hmin₁ hmin₂ (hlip x₁ x₂)
+
 /-- `LipschitzWith` specialization of `norm_sub_le_div_of_strongConvexOn_univ`. -/
 theorem norm_sub_le_div_of_strongConvexOn_lipschitzWith {F₁ F₂ : E → ℝ} {x₁ x₂ : E} {μ : ℝ}
     {K : ℝ≥0} (hμ : 0 < μ) (hF₁ : StrongConvexOn univ μ F₁) (hF₂ : StrongConvexOn univ μ F₂)
@@ -904,6 +949,7 @@ theorem strongConvexOn_norm_sub_sq_div {C : Set H} (hC : Convex ℝ C) (x₀ : H
   dsimp only
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, smul_eq_mul, smul_eq_mul]
   linear_combination (-(‖x₀‖ ^ 2 / (2 * lam))) * hab
+
 /-- On `{u | h u ≠ ⊤}`, `u ↦ Γ u + (h u).toReal + ‖u - x₀‖ ^ 2 / (2 * lam)` is
 `(1 / lam)`-strongly convex whenever `Γ` is convex on `{u | h u ≠ ⊤}`, `h` never takes `⊥` and has
 convex real epigraph, and `0 < lam`. -/
@@ -917,6 +963,7 @@ theorem strongConvexOn_proxComposite_on_dom {Γ : H → ℝ} {h : H → EReal} {
     hΓ.add (convexOn_toReal hconv hbot)
   have hunif := hsum_conv.uniformConvexOn_zero.add (strongConvexOn_norm_sub_sq_div hdom x₀ hlam)
   rwa [zero_add] at hunif
+
 /-- **Extended-real composite-proximal perturbation bound (`‖x₁ - x₂‖ ≤ lam * L`).** Suppose `h`
 never takes `⊥` and has convex real epigraph, `Γ₁, Γ₂ : H → ℝ` are convex on `{u | h u ≠ ⊤}`,
 `0 < lam`, `0 ≤ L`, `x₁, x₂ ∈ {u | h u ≠ ⊤}` minimize
@@ -951,6 +998,7 @@ theorem norm_sub_le_mul_of_prox_ereal_perturbation {Γ₁ Γ₂ : H → ℝ} {h 
     hF₁_sc hF₂_sc hx₁ hx₂ hF₁_min hF₂_min (by rwa [hdiff])
   have hdiv : L / (1 / lam) = lam * L := by field_simp [hlam.ne']
   rwa [hdiv] at hbound
+
 /-- **Two-model `M`-Lipschitz composite-proximal stability (`‖x₁ - x₂‖ ≤ 2 * lam * M`).** When
 both `Γ₁` and `Γ₂` are `M`-Lipschitz (`0 ≤ M`) on `{u | h u ≠ ⊤}`, the proximal minimizers `x₁, x₂`
 satisfy `‖x₁ - x₂‖ ≤ 2 * lam * M`. -/
@@ -1027,6 +1075,7 @@ theorem exists_compositeWolfeGap_zero_pos_and_top
     have hle := le_compositeWolfeGap (df := df) (g := 0) (x := 0) (p := (-(r + 1)) • u)
       EReal.zero_ne_bot EReal.zero_ne_top EReal.zero_ne_bot EReal.zero_ne_top
     simpa [df, hℓ_u] using hle
+
 /-- Active non-vacuity witness showing `adaptiveCgWeight` attains interior `(0, 1)` values as well
 as both boundary endpoints `0` and `1`. -/
 theorem exists_adaptiveCgWeight_interior_and_boundary :
@@ -1034,6 +1083,7 @@ theorem exists_adaptiveCgWeight_interior_and_boundary :
       adaptiveCgWeight 2 4 1 = 0 ∧
       adaptiveCgWeight 2 0 1 = 1 := by
   refine ⟨?_, ?_, adaptiveCgWeight_zero_gap 2 1⟩ <;> { rw [adaptiveCgWeight_def]; norm_num }
+
 /-- **Exact attainment sharpness witness for `‖x₁ - x₂‖ ≤ L / μ` on any nontrivial real inner
 product space `H`.** For every `0 < μ` and `0 ≤ L`, there exist `μ`-strongly convex functions
 `F₁, F₂ : H → ℝ` on `Set.univ` with global minimizers `x₁, x₂ : H` such that `F₁ - F₂` is
@@ -1080,6 +1130,7 @@ theorem exists_strongConvexOn_isMinOn_norm_sub_eq_div
     exact mul_le_mul_of_nonneg_left hcs hL
   · dsimp only [x₁, x₂]
     rw [zero_sub, norm_neg, norm_smul, Real.norm_of_nonneg (div_nonneg hL hμ.le), he_norm, mul_one]
+
 /-- **Sharpness of the constant `L / μ`:** on any nontrivial real inner product space `H`, for
 every `0 < μ`, `0 ≤ L`, and `C < L / μ`, no universal bound `‖x₁ - x₂‖ ≤ C` holds across all
 `μ`-strongly convex pairs with `L`-Lipschitz difference. -/

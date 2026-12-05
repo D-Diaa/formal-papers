@@ -94,6 +94,7 @@ noncomputable def sampledTikObj [Fintype p] [Fintype q] [Fintype n] (M : Matrix 
   (1 / 2) * (‖WithLp.toLp 2 (M *ᵥ w - M *ᵥ wPrev)‖ ^ 2 + ‖WithLp.toLp 2 (A *ᵥ w - b)‖ ^ 2 +
     ‖WithLp.toLp 2 (Real.sqrt (lam + lamPrev) • w -
       (lamPrev / Real.sqrt (lam + lamPrev)) • wPrev)‖ ^ 2)
+
 /-- Definitional formula for `Matrix.sampledTikObj`. -/
 theorem sampledTikObj_def [Fintype p] [Fintype q] [Fintype n] (M : Matrix p n ℝ) (A : Matrix q n ℝ)
     (b : q → ℝ) (wPrev : n → ℝ) (lam lamPrev : ℝ) (w : n → ℝ) :
@@ -101,10 +102,12 @@ theorem sampledTikObj_def [Fintype p] [Fintype q] [Fintype n] (M : Matrix p n �
       (1 / 2) * (‖WithLp.toLp 2 (M *ᵥ w - M *ᵥ wPrev)‖ ^ 2 + ‖WithLp.toLp 2 (A *ᵥ w - b)‖ ^ 2 +
         ‖WithLp.toLp 2 (Real.sqrt (lam + lamPrev) • w -
           (lamPrev / Real.sqrt (lam + lamPrev)) • wPrev)‖ ^ 2) := by rfl
+
 /-- `Matrix.sampledTikObj` is nonnegative everywhere. -/
 theorem sampledTikObj_nonneg [Fintype p] [Fintype q] [Fintype n] (M : Matrix p n ℝ)
     (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ) (lam lamPrev : ℝ) (w : n → ℝ) :
     0 ≤ sampledTikObj M A b wPrev lam lamPrev w := by rw [sampledTikObj_def]; positivity
+
 @[simp, grind =]
 theorem sampledTikObj_zero_mem [Fintype p] [Fintype q] [Fintype n] (A : Matrix q n ℝ) (b : q → ℝ)
     (wPrev : n → ℝ) (lam lamPrev : ℝ) (w : n → ℝ) :
@@ -112,6 +115,7 @@ theorem sampledTikObj_zero_mem [Fintype p] [Fintype q] [Fintype n] (A : Matrix q
       (1 / 2) * (‖WithLp.toLp 2 (A *ᵥ w - b)‖ ^ 2 +
         ‖WithLp.toLp 2 (Real.sqrt (lam + lamPrev) • w -
           (lamPrev / Real.sqrt (lam + lamPrev)) • wPrev)‖ ^ 2) := by simp [sampledTikObj_def]
+
 /-- At `lamPrev = 0` and `0 ≤ lam`, the damping term simplifies to `lam * ‖WithLp.toLp 2 w‖ ^ 2`. -/
 theorem sampledTikObj_zero_lamPrev [Fintype p] [Fintype q] [Fintype n] (M : Matrix p n ℝ)
     (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ) {lam : ℝ} (hlam : 0 ≤ lam) (w : n → ℝ) :
@@ -144,26 +148,31 @@ theorem sampledTikObj_eq_dotProduct [Fintype p] [Fintype q] [Fintype n] (M : Mat
 noncomputable def sampledTikNormal [Fintype p] [Fintype q] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) : Matrix n n ℝ :=
   (lam + lamPrev) • 1 + (Mᵀ * M + Aᵀ * A)
+
 /-- Definitional formula for `Matrix.sampledTikNormal`. -/
 theorem sampledTikNormal_def [Fintype p] [Fintype q] [DecidableEq n] (M : Matrix p n ℝ)
     (A : Matrix q n ℝ) (lam lamPrev : ℝ) :
     sampledTikNormal M A lam lamPrev = (lam + lamPrev) • 1 + (Mᵀ * M + Aᵀ * A) := by rfl
+
 @[simp, grind =]
 theorem sampledTikNormal_apply [Fintype p] [Fintype q] [DecidableEq n] (M : Matrix p n ℝ)
     (A : Matrix q n ℝ) (lam lamPrev : ℝ) (i j : n) :
     sampledTikNormal M A lam lamPrev i j =
       (if i = j then lam + lamPrev else 0) + ((Mᵀ * M) i j + (Aᵀ * A) i j) := by
   simp [sampledTikNormal_def, Matrix.one_apply]
+
 @[simp, grind =]
 theorem sampledTikNormal_zero_mem [Fintype p] [Fintype q] [DecidableEq n] (A : Matrix q n ℝ)
     (lam lamPrev : ℝ) :
     sampledTikNormal (0 : Matrix p n ℝ) A lam lamPrev = (lam + lamPrev) • 1 + Aᵀ * A := by
   simp [sampledTikNormal_def]
+
 @[simp, grind =]
 theorem sampledTikNormal_zero_right [Fintype p] [Fintype q] [DecidableEq n] (M : Matrix p n ℝ)
     (lam lamPrev : ℝ) :
     sampledTikNormal M (0 : Matrix q n ℝ) lam lamPrev = (lam + lamPrev) • 1 + Mᵀ * M := by
   simp [sampledTikNormal_def]
+
 /-- Matrix-vector product expansion for `Matrix.sampledTikNormal`. -/
 theorem sampledTikNormal_mulVec [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) (v : n → ℝ) :
@@ -175,6 +184,7 @@ theorem sampledTikNormal_mulVec [Fintype p] [Fintype q] [Fintype n] [DecidableEq
 noncomputable def sampledTikInvCurvature [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) : Matrix n n ℝ :=
   (sampledTikNormal M A lam lamPrev)⁻¹
+
 /-- Definitional formula for `Matrix.sampledTikInvCurvature`. -/
 theorem sampledTikInvCurvature_def [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) :
@@ -184,18 +194,22 @@ theorem sampledTikInvCurvature_def [Fintype p] [Fintype q] [Fintype n] [Decidabl
 noncomputable def sampledTikBatchGrad [Fintype q] [Fintype n]
     (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ) (lam : ℝ) : n → ℝ :=
   Aᵀ *ᵥ (A *ᵥ wPrev - b) + lam • wPrev
+
 /-- Definitional formula for `Matrix.sampledTikBatchGrad`. -/
 theorem sampledTikBatchGrad_def [Fintype q] [Fintype n] (A : Matrix q n ℝ) (b : q → ℝ)
     (wPrev : n → ℝ) (lam : ℝ) :
     sampledTikBatchGrad A b wPrev lam = Aᵀ *ᵥ (A *ᵥ wPrev - b) + lam • wPrev := by rfl
+
 @[simp, grind =]
 theorem sampledTikBatchGrad_apply [Fintype q] [Fintype n] (A : Matrix q n ℝ) (b : q → ℝ)
     (wPrev : n → ℝ) (lam : ℝ) (i : n) :
     sampledTikBatchGrad A b wPrev lam i = (Aᵀ *ᵥ (A *ᵥ wPrev - b)) i + lam * wPrev i := by rfl
+
 @[simp, grind =]
 theorem sampledTikBatchGrad_zero_matrix [Fintype q] [Fintype n] (b : q → ℝ) (wPrev : n → ℝ)
     (lam : ℝ) : sampledTikBatchGrad (0 : Matrix q n ℝ) b wPrev lam = lam • wPrev := by
   simp [sampledTikBatchGrad_def]
+
 @[simp, grind =]
 theorem sampledTikBatchGrad_zero_wPrev [Fintype q] [Fintype n] (A : Matrix q n ℝ) (b : q → ℝ)
     (lam : ℝ) : sampledTikBatchGrad A b 0 lam = -(Aᵀ *ᵥ b) := by
@@ -206,12 +220,14 @@ theorem sampledTikBatchGrad_zero_wPrev [Fintype q] [Fintype n] (A : Matrix q n �
 noncomputable def sampledTikStep [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ) (lam lamPrev : ℝ) : n → ℝ :=
   wPrev - sampledTikInvCurvature M A lam lamPrev *ᵥ sampledTikBatchGrad A b wPrev lam
+
 /-- Definitional formula for `Matrix.sampledTikStep`. -/
 theorem sampledTikStep_def [Fintype p] [Fintype q] [Fintype n] [DecidableEq n] (M : Matrix p n ℝ)
     (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ) (lam lamPrev : ℝ) :
     sampledTikStep M A b wPrev lam lamPrev =
       wPrev - sampledTikInvCurvature M A lam lamPrev *ᵥ sampledTikBatchGrad A b wPrev lam := by
   rfl
+
 @[simp, grind =]
 theorem sampledTikStep_zero_rhs_zero_wPrev [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) :
@@ -521,18 +537,22 @@ variable {k : ℕ} {m : Fin k → Type*} {n : Type*}
 /-- Full row-stacked matrix `(Σ i : Fin k, m i) × n` assembled from `k` blocks. -/
 def blockStreamMatrix (A : (i : Fin k) → Matrix (m i) n ℝ) : Matrix (Σ i : Fin k, m i) n ℝ :=
   Matrix.of fun ir col ↦ A ir.1 ir.2 col
+
 /-- Definitional formula for `NumericalAnalysis.blockStreamMatrix`. -/
 theorem blockStreamMatrix_def (A : (i : Fin k) → Matrix (m i) n ℝ) :
     blockStreamMatrix A = Matrix.of fun ir col ↦ A ir.1 ir.2 col := by rfl
+
 @[simp, grind =]
 theorem blockStreamMatrix_apply (A : (i : Fin k) → Matrix (m i) n ℝ) (ir : Σ i : Fin k, m i)
     (col : n) : blockStreamMatrix A ir col = A ir.1 ir.2 col := by rfl
 
 /-- Full row-stacked right-hand side vector `(Σ i : Fin k, m i) → ℝ`. -/
 def blockStreamRhs (b : (i : Fin k) → m i → ℝ) : (Σ i : Fin k, m i) → ℝ := fun ir ↦ b ir.1 ir.2
+
 /-- Definitional formula for `NumericalAnalysis.blockStreamRhs`. -/
 theorem blockStreamRhs_def (b : (i : Fin k) → m i → ℝ) :
     blockStreamRhs b = fun ir ↦ b ir.1 ir.2 := by rfl
+
 @[simp, grind =]
 theorem blockStreamRhs_apply (b : (i : Fin k) → m i → ℝ) (ir : Σ i : Fin k, m i) :
     blockStreamRhs b ir = b ir.1 ir.2 := by rfl
@@ -540,15 +560,19 @@ theorem blockStreamRhs_apply (b : (i : Fin k) → m i → ℝ) (ir : Σ i : Fin 
 /-- Window `{i : Fin k | i < j ∧ j.val ≤ i.val + r}` retained by `slimTik` at step `j`. -/
 def slimTikWindow (r : ℕ) (j : Fin k) : Finset (Fin k) :=
   Finset.univ.filter fun i : Fin k ↦ i < j ∧ j.val ≤ i.val + r
+
 /-- Definitional formula for `NumericalAnalysis.slimTikWindow`. -/
 theorem slimTikWindow_def (r : ℕ) (j : Fin k) :
     slimTikWindow r j = Finset.univ.filter fun i : Fin k ↦ i < j ∧ j.val ≤ i.val + r := by rfl
+
 @[simp, grind =]
 theorem mem_slimTikWindow {r : ℕ} {j i : Fin k} :
     i ∈ slimTikWindow r j ↔ i < j ∧ j.val ≤ i.val + r := by simp [slimTikWindow_def]
+
 @[simp, grind =]
 theorem slimTikWindow_zero (j : Fin k) : slimTikWindow 0 j = ∅ := by
   ext i; simp only [mem_slimTikWindow, Finset.notMem_empty, iff_false, Fin.lt_def]; omega
+
 /-- Whenever `j.val ≤ r`, `slimTikWindow r j` retains all prior indices `{i | i < j}`. -/
 theorem slimTikWindow_eq_filter_lt_of_le {r : ℕ} {j : Fin k} (hj : j.val ≤ r) :
     slimTikWindow r j = Finset.univ.filter (· < j) := by
@@ -610,6 +634,7 @@ theorem transpose_blockStreamMatrix_mulVec_rhs (A : (i : Fin k) → Matrix (m i)
 noncomputable def sTikNormalAt [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) : Matrix n n ℝ :=
   (lam + ∑ i : Fin k with i < j, Lam i) • 1 + ∑ i : Fin k with i ≤ j, (A i)ᵀ * A i
+
 /-- Definitional formula for `NumericalAnalysis.sTikNormalAt`. -/
 theorem sTikNormalAt_def [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ) (Lam : Fin k → ℝ)
     (j : Fin k) (lam : ℝ) :
@@ -628,6 +653,7 @@ private lemma sTikNormalAt_eq_sampledTikNormal [DecidableEq n]
 noncomputable def sTikInvCurvatureAt [Fintype n] [DecidableEq n]
     (A : (i : Fin k) → Matrix (m i) n ℝ) (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) : Matrix n n ℝ :=
   (sTikNormalAt A Lam j lam)⁻¹
+
 /-- Definitional formula for `NumericalAnalysis.sTikInvCurvatureAt`. -/
 theorem sTikInvCurvatureAt_def [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) :
@@ -637,6 +663,7 @@ theorem sTikInvCurvatureAt_def [Fintype n] [DecidableEq n] (A : (i : Fin k) → 
 noncomputable def sTikStepAt [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (Lam : Fin k → ℝ) (j : Fin k) (wPrev : n → ℝ) (lam : ℝ) : n → ℝ :=
   wPrev - sTikInvCurvatureAt A Lam j lam *ᵥ sampledTikBatchGrad (A j) (b j) wPrev lam
+
 /-- Definitional formula for `NumericalAnalysis.sTikStepAt`. -/
 theorem sTikStepAt_def [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (Lam : Fin k → ℝ) (j : Fin k) (wPrev : n → ℝ) (lam : ℝ) :
@@ -657,11 +684,13 @@ private lemma sTikStepAt_eq_sampledTikStep [Fintype n] [DecidableEq n]
 noncomputable def sTikTrajectory [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (Lam : Fin k → ℝ) (w₀ : n → ℝ) : Fin (k + 1) → n → ℝ :=
   Fin.induction w₀ fun j wPrev ↦ sTikStepAt A b Lam j wPrev (Lam j)
+
 /-- At step `0`, `NumericalAnalysis.sTikTrajectory` equals `w₀`. -/
 @[simp, grind =]
 theorem sTikTrajectory_zero [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (Lam : Fin k → ℝ) (w₀ : n → ℝ) :
     sTikTrajectory A b Lam w₀ 0 = w₀ := by simp [sTikTrajectory]
+
 /-- At `j.succ`, `NumericalAnalysis.sTikTrajectory` applies `sTikStepAt` to
 `sTikTrajectory ... j.castSucc`. -/
 @[simp, grind =]
@@ -789,6 +818,7 @@ noncomputable def slimTikNormalAt [DecidableEq n] (A : (i : Fin k) → Matrix (m
     (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) : Matrix n n ℝ :=
   (lam + ∑ i : Fin k with i < j, Lam i) • 1 +
     ((∑ i ∈ slimTikWindow r j, (A i)ᵀ * A i) + (A j)ᵀ * A j)
+
 /-- Definitional formula for `NumericalAnalysis.slimTikNormalAt`. -/
 theorem slimTikNormalAt_def [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ) (r : ℕ)
     (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) :
@@ -807,6 +837,7 @@ private lemma slimTikNormalAt_eq_sampledTikNormal [DecidableEq n]
 noncomputable def slimTikInvCurvatureAt [Fintype n] [DecidableEq n]
     (A : (i : Fin k) → Matrix (m i) n ℝ) (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) :
     Matrix n n ℝ := (slimTikNormalAt A r Lam j lam)⁻¹
+
 /-- Definitional formula for `NumericalAnalysis.slimTikInvCurvatureAt`. -/
 theorem slimTikInvCurvatureAt_def [Fintype n] [DecidableEq n]
     (A : (i : Fin k) → Matrix (m i) n ℝ) (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (lam : ℝ) :
@@ -817,6 +848,7 @@ noncomputable def slimTikStepAt [Fintype n] [DecidableEq n] (A : (i : Fin k) →
     (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (wPrev : n → ℝ)
     (lam : ℝ) : n → ℝ :=
   wPrev - slimTikInvCurvatureAt A r Lam j lam *ᵥ sampledTikBatchGrad (A j) (b j) wPrev lam
+
 /-- Definitional formula for `NumericalAnalysis.slimTikStepAt`. -/
 theorem slimTikStepAt_def [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (wPrev : n → ℝ) (lam : ℝ) :
@@ -842,6 +874,7 @@ noncomputable def slimTikObjAt [Fintype n] (A : (i : Fin k) → Matrix (m i) n �
     ‖WithLp.toLp 2 (Real.sqrt (lam + ∑ i : Fin k with i < j, Lam i) • w -
       ((∑ i : Fin k with i < j, Lam i) /
         Real.sqrt (lam + ∑ i : Fin k with i < j, Lam i)) • wPrev)‖ ^ 2)
+
 /-- Definitional formula for `NumericalAnalysis.slimTikObjAt`. -/
 theorem slimTikObjAt_def [Fintype n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ) (j : Fin k) (wPrev : n → ℝ)
@@ -866,10 +899,12 @@ noncomputable def slimTikTrajectory [Fintype n] [DecidableEq n]
     (A : (i : Fin k) → Matrix (m i) n ℝ) (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ)
     (w₀ : n → ℝ) : Fin (k + 1) → n → ℝ :=
   Fin.induction w₀ fun j wPrev ↦ slimTikStepAt A b r Lam j wPrev (Lam j)
+
 @[simp, grind =]
 theorem slimTikTrajectory_zero [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ) (w₀ : n → ℝ) :
     slimTikTrajectory A b r Lam w₀ 0 = w₀ := by simp [slimTikTrajectory]
+
 @[simp, grind =]
 theorem slimTikTrajectory_succ [Fintype n] [DecidableEq n] (A : (i : Fin k) → Matrix (m i) n ℝ)
     (b : (i : Fin k) → m i → ℝ) (r : ℕ) (Lam : Fin k → ℝ) (w₀ : n → ℝ) (j : Fin k) :
@@ -981,9 +1016,11 @@ variable {p q n : Type*} [Fintype p] [Fintype q] [Fintype n] [DecidableEq n]
 noncomputable def sampledTikInfluence
     (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) : Matrix q q ℝ :=
   A * sampledTikInvCurvature M A lam lamPrev * Aᵀ
+
 /-- Definitional formula for `Matrix.sampledTikInfluence`. -/
 theorem sampledTikInfluence_def (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) :
     sampledTikInfluence M A lam lamPrev = A * sampledTikInvCurvature M A lam lamPrev * Aᵀ := by rfl
+
 @[simp, grind =]
 theorem sampledTikInfluence_zero_right (M : Matrix p n ℝ) (lam lamPrev : ℝ) :
     sampledTikInfluence M (0 : Matrix q n ℝ) lam lamPrev = 0 := by simp [sampledTikInfluence_def]
@@ -1102,14 +1139,17 @@ theorem trace_sampledTikInfluence_lt_card [Nonempty q] (M : Matrix p n ℝ) (A :
 /-- Effective degrees-of-freedom denominator `Fintype.card q - trace(sampledTikInfluence ...)`. -/
 noncomputable def sGcvDenom (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) : ℝ :=
   (Fintype.card q : ℝ) - (sampledTikInfluence M A lam lamPrev).trace
+
 /-- Definitional formula for `Matrix.sGcvDenom`. -/
 theorem sGcvDenom_def (M : Matrix p n ℝ) (A : Matrix q n ℝ) (lam lamPrev : ℝ) :
     sGcvDenom M A lam lamPrev =
       (Fintype.card q : ℝ) - (sampledTikInfluence M A lam lamPrev).trace := by rfl
+
 /-- For `0 < lam + lamPrev`, `sGcvDenom` is nonnegative. -/
 theorem sGcvDenom_nonneg (M : Matrix p n ℝ) (A : Matrix q n ℝ)
     {lam lamPrev : ℝ} (hlam : 0 < lam + lamPrev) : 0 ≤ sGcvDenom M A lam lamPrev :=
   sub_nonneg.mpr (trace_sampledTikInfluence_le_card M A hlam)
+
 /-- **Strict positivity of `sGcvDenom` on nonempty blocks.** -/
 theorem sGcvDenom_pos [Nonempty q] (M : Matrix p n ℝ) (A : Matrix q n ℝ)
     {lam lamPrev : ℝ} (hlam : 0 < lam + lamPrev) : 0 < sGcvDenom M A lam lamPrev :=
@@ -1121,6 +1161,7 @@ noncomputable def sGcvObj (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → �
   (Fintype.card q : ℝ) *
     ‖WithLp.toLp 2 (A *ᵥ sampledTikStep M A b wPrev lam lamPrev - b)‖ ^ 2 /
     (sGcvDenom M A lam lamPrev) ^ 2
+
 /-- Definitional formula for `Matrix.sGcvObj`. -/
 theorem sGcvObj_def (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ)
     (lam lamPrev : ℝ) :
@@ -1128,6 +1169,7 @@ theorem sGcvObj_def (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (w
       (Fintype.card q : ℝ) *
         ‖WithLp.toLp 2 (A *ᵥ sampledTikStep M A b wPrev lam lamPrev - b)‖ ^ 2 /
         (sGcvDenom M A lam lamPrev) ^ 2 := by rfl
+
 /-- `Matrix.sGcvObj` is nonnegative everywhere. -/
 theorem sGcvObj_nonneg (M : Matrix p n ℝ) (A : Matrix q n ℝ) (b : q → ℝ) (wPrev : n → ℝ)
     (lam lamPrev : ℝ) : 0 ≤ sGcvObj M A b wPrev lam lamPrev := by rw [sGcvObj_def]; positivity
@@ -1240,6 +1282,7 @@ private def witnessStreamA : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
   ![Matrix.of ![![1, 0], ![0, 0]], Matrix.of ![![0, 0], ![0, 1]]]
 
 private def witnessStreamB : Fin 2 → Fin 2 → ℝ := ![![2, 0], ![0, 3]]
+
 private def witnessLam : Fin 2 → ℝ := ![1, 1]
 
 private lemma inv_diagonal_fin_two {d₀ d₁ : ℝ} (hd₀ : d₀ ≠ 0) (hd₁ : d₁ ≠ 0) :

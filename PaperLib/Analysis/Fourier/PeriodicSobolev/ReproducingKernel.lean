@@ -157,11 +157,13 @@ theorem torusCosCoeff_toContinuousMap [hL : Fact (0 < L)] {s : ℝ} (hs : (d : �
     (u : PeriodicBesselSobolev d L s) (k₀ : Fin d → ℤ) :
     torusCosCoeff (⇑(toContinuousMap hs u)) k₀ = u.cosCoeff k₀ := by
   simpa using congrArg Complex.re (torusCoeff_toContinuousMap_pair hs u k₀)
+
 /-- Integrating `toContinuousMap hs u` against the sine character recovers `u.sinCoeff k₀`. -/
 theorem torusSinCoeff_toContinuousMap [hL : Fact (0 < L)] {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBesselSobolev d L s) (k₀ : Fin d → ℤ) :
     torusSinCoeff (⇑(toContinuousMap hs u)) k₀ = u.sinCoeff k₀ := by
   simpa using congrArg Complex.im (torusCoeff_toContinuousMap_pair hs u k₀)
+
 /-- **Injectivity of the supercritical Sobolev embedding** `toContinuousMap hs` for `s > d / 2`. -/
 theorem toContinuousMap_injective [hL : Fact (0 < L)] {s : ℝ} (hs : (d : ℝ) / 2 < s) :
     Function.Injective (toContinuousMap (d := d) (L := L) hs) := fun u v huv ↦ by
@@ -179,14 +181,17 @@ variable {d : ℕ} {L : ℝ} [hL : Fact (0 < L)] {s : ℝ}
 /-- Continuous point evaluation functional `u ↦ toContinuousMap hs u x` for `s > d / 2`. -/
 def evalCLM (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolev d L s →L[ℝ] ℝ := (ContinuousMap.evalCLM ℝ x).comp (toContinuousMap hs)
+
 /-- Definitional unfolding of `PeriodicBesselSobolev.evalCLM`. -/
 theorem evalCLM_def (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d)) :
     evalCLM (d := d) (L := L) hs x =
       (ContinuousMap.evalCLM ℝ x).comp (toContinuousMap hs) := by rfl
+
 /-- Pointwise evaluation of `PeriodicBesselSobolev.evalCLM`. -/
 @[simp, grind =]
 theorem evalCLM_apply (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolev d L s) : evalCLM hs x u = toContinuousMap hs u x := by rfl
+
 /-- Pointwise evaluation bound in `PeriodicBesselSobolev d L s` for `s > d / 2`. -/
 theorem abs_evalCLM_le (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolev d L s) :
@@ -195,6 +200,7 @@ theorem abs_evalCLM_le (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d))
   rw [evalCLM_apply, ← Real.norm_eq_abs]
   exact (ContinuousMap.norm_coe_le_norm (toContinuousMap hs u) x).trans
     (norm_toContinuousMap_le hs u)
+
 /-- Operator norm bound for the point evaluation functional `evalCLM hs x`. -/
 theorem norm_evalCLM_le (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d)) :
     ‖evalCLM (d := d) (L := L) hs x‖ ≤ (Real.sqrt (L ^ d))⁻¹ *
@@ -207,11 +213,13 @@ theorem norm_evalCLM_le (hs : (d : ℝ) / 2 < s) (x : UnitAddTorus (Fin d)) :
     RKHS ℝ (PeriodicBesselSobolev d L s) (UnitAddTorus (Fin d)) ℝ :=
   ⟨ContinuousLinearMap.pi (evalCLM hs),
     fun _ _ huv ↦ toContinuousMap_injective hs (DFunLike.ext' huv)⟩
+
 /-- Definitional formula for `RKHS.coeCLM` under `PeriodicBesselSobolev.rkhs`. -/
 theorem rkhs_coeCLM_def (hs : (d : ℝ) / 2 < s) :
     let : RKHS ℝ (PeriodicBesselSobolev d L s) (UnitAddTorus (Fin d)) ℝ := rkhs hs
     RKHS.coeCLM ℝ (H := PeriodicBesselSobolev d L s) =
       ContinuousLinearMap.pi (evalCLM hs) := by rfl
+
 /-- Pointwise evaluation under `PeriodicBesselSobolev.rkhs` agrees with `toContinuousMap`. -/
 theorem rkhs_apply (hs : (d : ℝ) / 2 < s) (u : PeriodicBesselSobolev d L s)
     (x : UnitAddTorus (Fin d)) :
@@ -252,35 +260,50 @@ section AlgebraicInstances
 variable {d : ℕ} {L s : ℝ}
 
 instance instZero : Zero (PeriodicBesselSobolevRKHS d L s) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (PeriodicBesselSobolevRKHS d L s) := ⟨fun u v ↦ ⟨u.toBessel + v.toBessel⟩⟩
+
 instance instNeg : Neg (PeriodicBesselSobolevRKHS d L s) := ⟨fun u ↦ ⟨-u.toBessel⟩⟩
+
 instance instSub : Sub (PeriodicBesselSobolevRKHS d L s) := ⟨fun u v ↦ ⟨u.toBessel - v.toBessel⟩⟩
+
 instance instSMulNat : SMul ℕ (PeriodicBesselSobolevRKHS d L s) := ⟨fun n u ↦ ⟨n • u.toBessel⟩⟩
+
 instance instSMulInt : SMul ℤ (PeriodicBesselSobolevRKHS d L s) := ⟨fun n u ↦ ⟨n • u.toBessel⟩⟩
+
 instance instSMulReal : SMul ℝ (PeriodicBesselSobolevRKHS d L s) := ⟨fun c u ↦ ⟨c • u.toBessel⟩⟩
+
 /-- Underlying Bessel Sobolev element of `0`. -/
 @[simp] theorem toBessel_zero : (0 : PeriodicBesselSobolevRKHS d L s).toBessel = 0 := rfl
+
 /-- Underlying Bessel Sobolev element of `u + v`. -/
 @[simp] theorem toBessel_add (u v : PeriodicBesselSobolevRKHS d L s) :
     (u + v).toBessel = u.toBessel + v.toBessel := rfl
+
 /-- Underlying Bessel Sobolev element of `-u`. -/
 @[simp] theorem toBessel_neg (u : PeriodicBesselSobolevRKHS d L s) :
     (-u).toBessel = -u.toBessel := rfl
+
 /-- Underlying Bessel Sobolev element of `u - v`. -/
 @[simp] theorem toBessel_sub (u v : PeriodicBesselSobolevRKHS d L s) :
     (u - v).toBessel = u.toBessel - v.toBessel := rfl
+
 /-- Underlying Bessel Sobolev element of `c • u`. -/
 @[simp] theorem toBessel_smul (c : ℝ) (u : PeriodicBesselSobolevRKHS d L s) :
     (c • u).toBessel = c • u.toBessel := rfl
+
 /-- Injectivity of `PeriodicBesselSobolevRKHS.toBessel`. -/
 theorem toBessel_injective : Function.Injective (toBessel (d := d) (L := L) (s := s)) :=
   fun _ _ h ↦ PeriodicBesselSobolevRKHS.ext h
+
 instance instAddCommGroup : AddCommGroup (PeriodicBesselSobolevRKHS d L s) :=
   fast_instance% toBessel_injective.addCommGroup _ toBessel_zero toBessel_add toBessel_neg
     toBessel_sub (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instModuleReal : Module ℝ (PeriodicBesselSobolevRKHS d L s) :=
   fast_instance% toBessel_injective.module ℝ
     { toFun := toBessel, map_zero' := toBessel_zero, map_add' := toBessel_add } toBessel_smul
+
 instance instNontrivial : Nontrivial (PeriodicBesselSobolevRKHS d L s) :=
   let ⟨a, b, hab⟩ := (inferInstance : Nontrivial (PeriodicBesselSobolev d L s))
   ⟨⟨⟨a⟩, ⟨b⟩, fun h ↦ hab (congrArg toBessel h)⟩⟩
@@ -297,14 +320,18 @@ abbrev innerCore : InnerProductSpace.Core ℝ (PeriodicBesselSobolevRKHS d L s) 
   re_inner_nonneg _ := by simp only [RCLike.re_to_real]; exact real_inner_self_nonneg
   definite _ hu := toBessel_injective (inner_self_eq_zero.mp hu)
   add_left _ _ _ := inner_add_left _ _ _; smul_left _ _ _ := inner_smul_left _ _ _
+
 instance instNormedAddCommGroup : NormedAddCommGroup (PeriodicBesselSobolevRKHS d L s) :=
   fast_instance% InnerProductSpace.Core.toNormedAddCommGroup (cd := innerCore)
+
 instance instInnerProductSpace : InnerProductSpace ℝ (PeriodicBesselSobolevRKHS d L s) :=
   fast_instance% InnerProductSpace.ofCore innerCore.toCore
+
 /-- Norm on `PeriodicBesselSobolevRKHS d L s` equals `‖u.toBessel‖`. -/
 @[simp] theorem norm_toBessel (u : PeriodicBesselSobolevRKHS d L s) : ‖u.toBessel‖ = ‖u‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 <| by
     rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]; rfl
+
 /-- Inner product on `PeriodicBesselSobolevRKHS d L s` equals `⟪u.toBessel, v.toBessel⟫_ℝ`. -/
 @[simp] theorem inner_toBessel (u v : PeriodicBesselSobolevRKHS d L s) :
     ⟪u.toBessel, v.toBessel⟫_ℝ = ⟪u, v⟫_ℝ := rfl
@@ -316,9 +343,11 @@ def ofPeriodicBesselSobolevₗᵢ :
     PeriodicBesselSobolev d L s ≃ₗᵢ[ℝ] PeriodicBesselSobolevRKHS d L s where
   toFun u := ⟨u⟩; invFun u := u.toBessel; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl; norm_map' u := (norm_toBessel ⟨u⟩).symm
+
 /-- `toBessel` of `ofPeriodicBesselSobolevₗᵢ` is the identity. -/
 @[simp] theorem toBessel_ofPeriodicBesselSobolevₗᵢ (u : PeriodicBesselSobolev d L s) :
     (ofPeriodicBesselSobolevₗᵢ d L s u).toBessel = u := by rfl
+
 /-- `ofPeriodicBesselSobolevₗᵢ` of `u.toBessel` is `u`. -/
 @[simp] theorem ofPeriodicBesselSobolevₗᵢ_toBessel (u : PeriodicBesselSobolevRKHS d L s) :
     ofPeriodicBesselSobolevₗᵢ d L s u.toBessel = u := by rfl
@@ -336,33 +365,39 @@ def evalCLM [hs : Fact ((d : ℝ) / 2 < s)] (x : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolevRKHS d L s →L[ℝ] ℝ :=
   (PeriodicBesselSobolev.evalCLM hs.out x).comp
     (ofPeriodicBesselSobolevₗᵢ d L s).symm.toLinearIsometry.toContinuousLinearMap
+
 variable (d L s) in
 /-- Pointwise evaluation of `PeriodicBesselSobolevRKHS.evalCLM`. -/
 @[simp, grind =] theorem evalCLM_apply [hs : Fact ((d : ℝ) / 2 < s)]
     (x : UnitAddTorus (Fin d)) (u : PeriodicBesselSobolevRKHS d L s) :
     evalCLM d L s x u = PeriodicBesselSobolev.toContinuousMap Fact.out u.toBessel x := by rfl
+
 variable (d L s) in
 /-- Canonical `RKHS` instance on `PeriodicBesselSobolevRKHS d L s` for `s > d / 2`. -/
 instance instRKHS [hs : Fact ((d : ℝ) / 2 < s)] :
     RKHS ℝ (PeriodicBesselSobolevRKHS d L s) (UnitAddTorus (Fin d)) ℝ :=
   ⟨ContinuousLinearMap.pi (evalCLM d L s), fun _ _ huv ↦ toBessel_injective
     (PeriodicBesselSobolev.toContinuousMap_injective hs.out (by ext x; exact congrFun huv x))⟩
+
 variable (d L s) in
 /-- Pointwise evaluation of `u : PeriodicBesselSobolevRKHS d L s` agrees with `toContinuousMap`. -/
 @[grind =] theorem coe_apply [hs : Fact ((d : ℝ) / 2 < s)]
     (u : PeriodicBesselSobolevRKHS d L s) (x : UnitAddTorus (Fin d)) :
     u x = PeriodicBesselSobolev.toContinuousMap Fact.out u.toBessel x := evalCLM_apply d L s x u
+
 variable (d L s) in
 /-- `RKHS.eval (PeriodicBesselSobolevRKHS d L s) x` coincides with `evalCLM x`. -/
 @[simp] theorem rkhs_eval_eq_evalCLM [hs : Fact ((d : ℝ) / 2 < s)] (x : UnitAddTorus (Fin d)) :
     RKHS.eval (PeriodicBesselSobolevRKHS d L s) x = evalCLM d L s x := by
   ext u; simp [coe_apply d L s]
+
 variable (d L s) in
 /-- Every element of `PeriodicBesselSobolevRKHS d L s` (`s > d / 2`) is continuous. -/
 theorem continuous [hs : Fact ((d : ℝ) / 2 < s)]
     (u : PeriodicBesselSobolevRKHS d L s) : Continuous (u : UnitAddTorus (Fin d) → ℝ) := by
   convert (PeriodicBesselSobolev.toContinuousMap Fact.out u.toBessel).continuous
   ext x; exact coe_apply d L s u x
+
 variable (d L s) in
 /-- Pointwise Sobolev evaluation bound in `PeriodicBesselSobolevRKHS d L s` for `s > d / 2`. -/
 theorem abs_apply_le [hs : Fact ((d : ℝ) / 2 < s)]
@@ -371,6 +406,7 @@ theorem abs_apply_le [hs : Fact ((d : ℝ) / 2 < s)]
         Real.sqrt (∑' k : Fin d → ℤ, (1 + periodicFreqSq L k) ^ (-s)) * ‖u‖ :=
   (coe_apply d L s u x).symm ▸ (norm_toBessel u).symm ▸
     PeriodicBesselSobolev.abs_evalCLM_le Fact.out x u.toBessel
+
 variable (d L s) in
 /-- Explicit Hilbert norm bound on `RKHS.featureMap (PeriodicBesselSobolevRKHS d L s) x`. -/
 theorem norm_featureMap_le [hs : Fact ((d : ℝ) / 2 < s)] (x : UnitAddTorus (Fin d)) :
@@ -430,28 +466,35 @@ def compTranslate (v : UnitAddTorus (Fin d)) :
     (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (compTranslate v u).cosCoeff k =
       u.cosCoeff k * (mFourier k v).re - u.sinCoeff k * (mFourier k v).im := by rfl
+
 /-- Sine Fourier coefficients of `compTranslate v u`. -/
 @[simp] theorem compTranslate_sinCoeff (v : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (compTranslate v u).sinCoeff k =
       u.cosCoeff k * (mFourier k v).im + u.sinCoeff k * (mFourier k v).re := by rfl
+
 /-- Inverse of `compTranslate v` is `compTranslate (-v)`. -/
 @[simp] theorem compTranslate_symm (v : UnitAddTorus (Fin d)) :
     (compTranslate (d := d) (L := L) (s := s) v).symm = compTranslate (-v) := by ext u k <;> rfl
+
 /-- Translation by `0` acts as the identity. -/
 @[simp] theorem compTranslate_zero (u : PeriodicBesselSobolev d L s) :
     compTranslate (0 : UnitAddTorus (Fin d)) u = u := translateRaw_zero_arg u
+
 /-- Group composition law for `compTranslate`. -/
 theorem compTranslate_add (v₁ v₂ : UnitAddTorus (Fin d)) (u : PeriodicBesselSobolev d L s) :
     compTranslate (v₁ + v₂) u = compTranslate v₁ (compTranslate v₂ u) :=
   translateRaw_add_arg v₁ v₂ u
+
 /-- Torus translation preserves the `PeriodicBesselSobolev d L s` norm. -/
 theorem norm_compTranslate (v : UnitAddTorus (Fin d)) (u : PeriodicBesselSobolev d L s) :
     ‖compTranslate v u‖ = ‖u‖ := (compTranslate v).norm_map u
+
 /-- Torus translation preserves the `PeriodicBesselSobolev d L s` inner product. -/
 theorem inner_compTranslate (v : UnitAddTorus (Fin d)) (u₁ u₂ : PeriodicBesselSobolev d L s) :
     ⟪compTranslate v u₁, compTranslate v u₂⟫_ℝ = ⟪u₁, u₂⟫_ℝ :=
   (compTranslate v).inner_map_map u₁ u₂
+
 /-- Compatibility of `compTranslate` with continuous evaluation `toContinuousMap hs`. -/
 theorem toContinuousMap_compTranslate (hs : (d : ℝ) / 2 < s) (v : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolev d L s) (x : UnitAddTorus (Fin d)) :
@@ -560,35 +603,43 @@ def compMatrixAuto (A : GL (Fin d) ℤ) :
   LinearMap.mkContinuous ⟨⟨matrixAutoRaw A, fun _ _ ↦ PeriodicBesselSobolev.ext rfl rfl⟩,
     fun _ _ ↦ PeriodicBesselSobolev.ext rfl rfl⟩
     (Real.sqrt (matrixAutoWeightBound A s)) (norm_matrixAutoRaw_le A)
+
 /-- Cosine Fourier coefficients of `compMatrixAuto A u`. -/
 @[simp] theorem compMatrixAuto_cosCoeff (A : GL (Fin d) ℤ)
     (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (compMatrixAuto A u).cosCoeff k = u.cosCoeff ((A⁻¹ : GL (Fin d) ℤ).valᵀ *ᵥ k) := by rfl
+
 /-- Sine Fourier coefficients of `compMatrixAuto A u`. -/
 @[simp] theorem compMatrixAuto_sinCoeff (A : GL (Fin d) ℤ)
     (u : PeriodicBesselSobolev d L s) (k : Fin d → ℤ) :
     (compMatrixAuto A u).sinCoeff k = u.sinCoeff ((A⁻¹ : GL (Fin d) ℤ).valᵀ *ᵥ k) := by rfl
+
 /-- Unimodular toral automorphism Koopman pullback as a continuous linear equivalence. -/
 def compMatrixAutoCLE (A : GL (Fin d) ℤ) :
     PeriodicBesselSobolev d L s ≃L[ℝ] PeriodicBesselSobolev d L s :=
   ContinuousLinearEquiv.equivOfInverse (compMatrixAuto A) (compMatrixAuto A⁻¹)
     (fun _ ↦ by ext <;> simp [Matrix.mulVec_mulVec, ← Matrix.transpose_mul])
     (fun _ ↦ by ext <;> simp [Matrix.mulVec_mulVec, ← Matrix.transpose_mul])
+
 /-- The underlying CLM of `compMatrixAutoCLE A` is `compMatrixAuto A`. -/
 @[simp] theorem compMatrixAutoCLE_toContinuousLinearMap (A : GL (Fin d) ℤ) :
     (compMatrixAutoCLE (d := d) (L := L) (s := s) A).toContinuousLinearMap =
       compMatrixAuto A := by rfl
+
 /-- The inverse of `compMatrixAutoCLE A` is `compMatrixAutoCLE A⁻¹`. -/
 @[simp] theorem compMatrixAutoCLE_symm (A : GL (Fin d) ℤ) :
     (compMatrixAutoCLE (d := d) (L := L) (s := s) A).symm = compMatrixAutoCLE A⁻¹ := by
   ext u k <;> rfl
+
 /-- Identity matrix acts as the identity operator. -/
 @[simp] theorem compMatrixAuto_one (u : PeriodicBesselSobolev d L s) :
     compMatrixAuto (1 : GL (Fin d) ℤ) u = u := by ext k <;> simp
+
 /-- Contravariant composition law for `compMatrixAuto`. -/
 theorem compMatrixAuto_mul (A B : GL (Fin d) ℤ) (u : PeriodicBesselSobolev d L s) :
     compMatrixAuto (A * B) u = compMatrixAuto B (compMatrixAuto A u) := by
   ext k <;> simp [_root_.mul_inv_rev, Matrix.transpose_mul, Matrix.mulVec_mulVec]
+
 /-- Compatibility of `compMatrixAuto` with continuous evaluation `toContinuousMap hs`. -/
 theorem toContinuousMap_compMatrixAuto (hs : (d : ℝ) / 2 < s) (A : GL (Fin d) ℤ)
     (u : PeriodicBesselSobolev d L s) (x : UnitAddTorus (Fin d)) :
@@ -606,23 +657,28 @@ theorem toContinuousMap_compMatrixAuto (hs : (d : ℝ) / 2 < s) (A : GL (Fin d) 
 def compAffineAuto (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolev d L s →L[ℝ] PeriodicBesselSobolev d L s :=
   (compMatrixAuto A).comp (compTranslate v).toLinearIsometry.toContinuousLinearMap
+
 /-- Definitional unfolding of `compAffineAuto`. -/
 theorem compAffineAuto_def (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d)) :
     compAffineAuto (d := d) (L := L) (s := s) A v =
       (compMatrixAuto A).comp (compTranslate v).toLinearIsometry.toContinuousLinearMap := by rfl
+
 /-- Pointwise action of `compAffineAuto` in `PeriodicBesselSobolev d L s`. -/
 theorem compAffineAuto_apply (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolev d L s) :
     compAffineAuto A v u = compMatrixAuto A (compTranslate v u) := by rfl
+
 /-- Affine toral diffeomorphism Koopman pullback as a continuous linear equivalence. -/
 def compAffineAutoCLE (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolev d L s ≃L[ℝ] PeriodicBesselSobolev d L s :=
   (compTranslate v).toContinuousLinearEquiv.trans (compMatrixAutoCLE A)
+
 /-- The underlying CLM of `compAffineAutoCLE A v` is `compAffineAuto A v`. -/
 @[simp] theorem compAffineAutoCLE_toContinuousLinearMap (A : GL (Fin d) ℤ)
     (v : UnitAddTorus (Fin d)) :
     (compAffineAutoCLE (d := d) (L := L) (s := s) A v).toContinuousLinearMap =
       compAffineAuto A v := by rfl
+
 /-- Compatibility of `compAffineAuto` with continuous evaluation `toContinuousMap hs`. -/
 theorem toContinuousMap_compAffineAuto (hs : (d : ℝ) / 2 < s) (A : GL (Fin d) ℤ)
     (v : UnitAddTorus (Fin d)) (u : PeriodicBesselSobolev d L s) (x : UnitAddTorus (Fin d)) :
@@ -646,10 +702,12 @@ def compTranslateRKHS (v : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolevRKHS d L s ≃ₗᵢ[ℝ] PeriodicBesselSobolevRKHS d L s :=
   (ofPeriodicBesselSobolevₗᵢ d L s).symm.trans
     ((PeriodicBesselSobolev.compTranslate v).trans (ofPeriodicBesselSobolevₗᵢ d L s))
+
 /-- Underlying Bessel Sobolev element of `compTranslateRKHS v u`. -/
 @[simp] theorem toBessel_compTranslateRKHS (v : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolevRKHS d L s) :
     (compTranslateRKHS v u).toBessel = PeriodicBesselSobolev.compTranslate v u.toBessel := by rfl
+
 variable (d L s) in
 /-- Pointwise action of `compTranslateRKHS v` for `s > d / 2`. -/
 @[simp, grind =] theorem compTranslateRKHS_apply [hs : Fact ((d : ℝ) / 2 < s)]
@@ -665,15 +723,18 @@ def compMatrixAutoRKHSCLE (A : GL (Fin d) ℤ) :
   (ofPeriodicBesselSobolevₗᵢ d L s).symm.toContinuousLinearEquiv.trans
     ((PeriodicBesselSobolev.compMatrixAutoCLE A).trans
       (ofPeriodicBesselSobolevₗᵢ d L s).toContinuousLinearEquiv)
+
 /-- Unimodular matrix automorphism Koopman pullback lifted as a continuous linear operator. -/
 def compMatrixAutoRKHS (A : GL (Fin d) ℤ) :
     PeriodicBesselSobolevRKHS d L s →L[ℝ] PeriodicBesselSobolevRKHS d L s :=
   (compMatrixAutoRKHSCLE A).toContinuousLinearMap
+
 /-- Underlying Bessel Sobolev element of `compMatrixAutoRKHS A u`. -/
 @[simp] theorem toBessel_compMatrixAutoRKHS (A : GL (Fin d) ℤ)
     (u : PeriodicBesselSobolevRKHS d L s) :
     (compMatrixAutoRKHS A u).toBessel =
       PeriodicBesselSobolev.compMatrixAuto A u.toBessel := by rfl
+
 variable (d L s) in
 /-- Pointwise action of `compMatrixAutoRKHS A` for `s > d / 2`. -/
 @[simp, grind =] theorem compMatrixAutoRKHS_apply [hs : Fact ((d : ℝ) / 2 < s)]
@@ -688,15 +749,18 @@ def compAffineAutoRKHSCLE (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d)) :
   (ofPeriodicBesselSobolevₗᵢ d L s).symm.toContinuousLinearEquiv.trans
     ((PeriodicBesselSobolev.compAffineAutoCLE A v).trans
       (ofPeriodicBesselSobolevₗᵢ d L s).toContinuousLinearEquiv)
+
 /-- Affine toral diffeomorphism Koopman pullback lifted as a continuous linear operator. -/
 def compAffineAutoRKHS (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d)) :
     PeriodicBesselSobolevRKHS d L s →L[ℝ] PeriodicBesselSobolevRKHS d L s :=
   (compAffineAutoRKHSCLE A v).toContinuousLinearMap
+
 /-- Underlying Bessel Sobolev element of `compAffineAutoRKHS A v u`. -/
 @[simp] theorem toBessel_compAffineAutoRKHS (A : GL (Fin d) ℤ) (v : UnitAddTorus (Fin d))
     (u : PeriodicBesselSobolevRKHS d L s) :
     (compAffineAutoRKHS A v u).toBessel =
       PeriodicBesselSobolev.compAffineAuto A v u.toBessel := by rfl
+
 variable (d L s) in
 /-- Pointwise action of `compAffineAutoRKHS A v` for `s > d / 2`. -/
 @[simp, grind =] theorem compAffineAutoRKHS_apply [hs : Fact ((d : ℝ) / 2 < s)]
@@ -717,6 +781,7 @@ theorem adjoint_compTranslateRKHS_featureMap [hs : Fact ((d : ℝ) / 2 < s)]
   ext_inner_right ℝ fun u ↦ by
     rw [ContinuousLinearMap.adjoint_inner_left, RKHS.featureMap_inner, RKHS.featureMap_inner]
     exact compTranslateRKHS_apply d L s v u x
+
 variable (d L s) in
 /-- Direct action of `compTranslateRKHS v` on `RKHS.featureMap H x`. -/
 theorem compTranslateRKHS_featureMap [hs : Fact ((d : ℝ) / 2 < s)]
@@ -729,6 +794,7 @@ theorem compTranslateRKHS_featureMap [hs : Fact ((d : ℝ) / 2 < s)]
     toBessel_injective (by simp [← PeriodicBesselSobolev.compTranslate_add])]
   rw [(compTranslateRKHS v).inner_map_map, RKHS.featureMap_inner, compTranslateRKHS_apply d L s,
     RKHS.featureMap_inner, sub_eq_add_neg]
+
 variable (d L s) in
 /-- Adjoint of `compMatrixAutoRKHS A` maps `RKHS.featureMap H x` to
 `RKHS.featureMap H (matrixAutomorphism A x)`. -/
@@ -740,6 +806,7 @@ theorem adjoint_compMatrixAutoRKHS_featureMap [hs : Fact ((d : ℝ) / 2 < s)]
   ext_inner_right ℝ fun u ↦ by
     rw [ContinuousLinearMap.adjoint_inner_left, RKHS.featureMap_inner, RKHS.featureMap_inner,
       compMatrixAutoRKHS_apply d L s]
+
 variable (d L s) in
 /-- Adjoint of `compAffineAutoRKHS A v` maps `RKHS.featureMap H x` to
 `RKHS.featureMap H (matrixAutomorphism A x + v)`. -/
@@ -751,6 +818,7 @@ theorem adjoint_compAffineAutoRKHS_featureMap [hs : Fact ((d : ℝ) / 2 < s)]
   ext_inner_right ℝ fun u ↦ by
     rw [ContinuousLinearMap.adjoint_inner_left, RKHS.featureMap_inner, RKHS.featureMap_inner,
       compAffineAutoRKHS_apply d L s]
+
 variable (d L s) in
 /-- Reproducing inner-product identity for `compAffineAutoRKHS A v`. -/
 theorem inner_featureMap_compAffineAutoRKHS [hs : Fact ((d : ℝ) / 2 < s)]

@@ -852,19 +852,26 @@ def id : GradedLinearExponentialComonad C where
 
 /-- The grade-`r` endofunctor of `GradedLinearExponentialComonad.id C` is `𝟭 C`. -/
 @[simp] theorem id_D (r : ℕ) : (id C).D r = 𝟭 C := rfl
+
 /-- The grade-monotonicity map of `GradedLinearExponentialComonad.id C` is the identity. -/
 @[simp] theorem id_leMap {r s : ℕ} (h : r ≤ s) : (id C).leMap h = 𝟙 (𝟭 C) := rfl
+
 /-- The lax monoidal unit of `GradedLinearExponentialComonad.id C` is `𝟙 (𝟙_ C)`. -/
 @[simp] theorem id_mUnit (r : ℕ) : (id C).mUnit r = 𝟙 (𝟙_ C) := rfl
+
 /-- The lax monoidal multiplication of `GradedLinearExponentialComonad.id C` is `𝟙 (A ⊗ B)`. -/
 @[simp] theorem id_mTensor (r : ℕ) (A B : C) : (id C).mTensor r A B = 𝟙 (A ⊗ B) := rfl
+
 /-- The weakening map of `GradedLinearExponentialComonad.id C` is `toUnit A`. -/
 @[simp] theorem id_w (A : C) : (id C).w A = toUnit A := rfl
+
 /-- The contraction map of `GradedLinearExponentialComonad.id C` is the diagonal
 `lift (𝟙 A) (𝟙 A)`. -/
 @[simp] theorem id_c (r s : ℕ) (A : C) : (id C).c r s A = lift (𝟙 A) (𝟙 A) := rfl
+
 /-- The dereliction map of `GradedLinearExponentialComonad.id C` is `𝟙 A`. -/
 @[simp] theorem id_ε (A : C) : (id C).ε A = 𝟙 A := rfl
+
 /-- The digging map of `GradedLinearExponentialComonad.id C` is `𝟙 A`. -/
 @[simp] theorem id_δ (r s : ℕ) (A : C) : (id C).δ r s A = 𝟙 A := rfl
 

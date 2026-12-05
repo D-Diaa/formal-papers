@@ -75,9 +75,11 @@ $\overline{\mathcal{D}_d} = \{z \in \mathbb{C} : |\mathrm{Im}\, z| \le d\}$. -/
 def closedStrip (d : ℝ) : Set ℂ := {z : ℂ | |z.im| ≤ d}
 
 theorem openStrip_def (d : ℝ) : openStrip d = {z : ℂ | |z.im| < d} := rfl
+
 theorem closedStrip_def (d : ℝ) : closedStrip d = {z : ℂ | |z.im| ≤ d} := rfl
 
 @[simp, grind =] theorem mem_openStrip_iff {d : ℝ} {z : ℂ} : z ∈ openStrip d ↔ |z.im| < d := Iff.rfl
+
 @[simp, grind =] theorem mem_closedStrip_iff {d : ℝ} {z : ℂ} : z ∈ closedStrip d ↔ |z.im| ≤ d :=
   Iff.rfl
 
@@ -209,15 +211,19 @@ def sincQuadInf (f : ℝ → ℝ) (k : ℝ) : ℝ := k * ∑' l : ℤ, f (l * k)
 def sincQuadInfComplex (g : ℂ → ℂ) (k : ℝ) : ℂ := (k : ℂ) * ∑' l : ℤ, g (l * k)
 
 theorem sincQuadInf_def (f : ℝ → ℝ) (k : ℝ) : sincQuadInf f k = k * ∑' l : ℤ, f (l * k) := rfl
+
 theorem sincQuadInfComplex_def (g : ℂ → ℂ) (k : ℝ) :
     sincQuadInfComplex g k = (k : ℂ) * ∑' l : ℤ, g (l * k) := rfl
 
 @[simp, grind =] theorem sincQuadInf_zero_left (k : ℝ) : sincQuadInf (fun _ ↦ 0) k = 0 := by
   simp [sincQuadInf]
+
 @[simp, grind =] theorem sincQuadInf_zero_right (f : ℝ → ℝ) : sincQuadInf f 0 = 0 := by
   simp [sincQuadInf]
+
 @[simp, grind =] theorem sincQuadInfComplex_zero_left (k : ℝ) :
     sincQuadInfComplex (fun _ ↦ 0) k = 0 := by simp [sincQuadInfComplex]
+
 @[simp, grind =] theorem sincQuadInfComplex_zero_right (g : ℂ → ℂ) : sincQuadInfComplex g 0 = 0 :=
   by simp [sincQuadInfComplex]
 
@@ -614,12 +620,14 @@ def sincQuadTruncComplex (g : ℂ → ℂ) (k : ℝ) (M N : ℕ) : ℂ :=
 
 theorem sincQuadTrunc_def (f : ℝ → ℝ) (k : ℝ) (M N : ℕ) :
     sincQuadTrunc f k M N = k * ∑ l ∈ Finset.Icc (-(M : ℤ)) (N : ℤ), f (l * k) := rfl
+
 theorem sincQuadTruncComplex_def (g : ℂ → ℂ) (k : ℝ) (M N : ℕ) :
     sincQuadTruncComplex g k M N =
       (k : ℂ) * ∑ l ∈ Finset.Icc (-(M : ℤ)) (N : ℤ), g (l * k) := rfl
 
 @[simp, grind =] theorem sincQuadTrunc_zero_left (k : ℝ) (M N : ℕ) :
     sincQuadTrunc (fun _ ↦ 0) k M N = 0 := by simp [sincQuadTrunc]
+
 @[simp, grind =] theorem sincQuadTrunc_zero_step (f : ℝ → ℝ) (M N : ℕ) :
     sincQuadTrunc f 0 M N = 0 := by simp [sincQuadTrunc]
 
@@ -639,6 +647,7 @@ theorem sincQuadTrunc_congr {f₁ f₂ : ℝ → ℝ} {k : ℝ} {M N : ℕ}
 
 @[simp, grind =] theorem sincQuadTruncComplex_zero_left (k : ℝ) (M N : ℕ) :
     sincQuadTruncComplex (fun _ ↦ 0) k M N = 0 := by simp [sincQuadTruncComplex]
+
 @[simp, grind =] theorem sincQuadTruncComplex_zero_step (g : ℂ → ℂ) (M N : ℕ) :
     sincQuadTruncComplex g 0 M N = 0 := by simp [sincQuadTruncComplex]
 

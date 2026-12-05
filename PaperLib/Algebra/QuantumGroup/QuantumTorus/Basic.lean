@@ -56,26 +56,33 @@ section Semiring
 variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem ofFinsupp_toFinsupp {q : Rˣ} (f : QuantumTorus q) : ofFinsupp f.toFinsupp = f := rfl
+
 @[simp] theorem toFinsupp_ofFinsupp {q : Rˣ} (f : (ℤ × ℤ) →₀ R) :
     (ofFinsupp f : QuantumTorus q).toFinsupp = f := rfl
 
 /-- Zero element of `QuantumTorus q`. -/
 instance instZero {q : Rˣ} : Zero (QuantumTorus q) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `QuantumTorus q`. -/
 noncomputable instance instAdd {q : Rˣ} : Add (QuantumTorus q) :=
   ⟨fun f g ↦ ⟨f.toFinsupp + g.toFinsupp⟩⟩
+
 /-- Natural-number scalar multiplication on `QuantumTorus q`. -/
 noncomputable instance instSMulNat {q : Rˣ} : SMul ℕ (QuantumTorus q) :=
   ⟨fun n f ↦ ⟨n • f.toFinsupp⟩⟩
+
 /-- Base-semiring scalar multiplication on `QuantumTorus q`. -/
 noncomputable instance instSMul {q : Rˣ} : SMul R (QuantumTorus q) :=
   ⟨fun r f ↦ ⟨r • f.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_zero {q : Rˣ} : (0 : QuantumTorus q).toFinsupp = 0 := rfl
+
 @[simp, grind =] theorem toFinsupp_add {q : Rˣ} (f g : QuantumTorus q) :
     (f + g).toFinsupp = f.toFinsupp + g.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_nsmul {q : Rˣ} (n : ℕ) (f : QuantumTorus q) :
     (n • f).toFinsupp = n • f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsupp_smul {q : Rˣ} (r : R) (f : QuantumTorus q) :
     (r • f).toFinsupp = r • f.toFinsupp := rfl
 
@@ -105,18 +112,22 @@ noncomputable def toFinsuppLinearEquiv (q : Rˣ) : QuantumTorus q ≃ₗ[R] ((�
 
 @[simp, grind =] theorem toFinsuppLinearEquiv_apply {q : Rˣ} (f : QuantumTorus q) :
     toFinsuppLinearEquiv q f = f.toFinsupp := rfl
+
 @[simp, grind =] theorem toFinsuppLinearEquiv_symm_apply {q : Rˣ} (f : (ℤ × ℤ) →₀ R) :
     (toFinsuppLinearEquiv q).symm f = ofFinsupp f := rfl
 
 /-- The ordered Laurent monomial basis element `e_{a, b} = x^a y^b` in `QuantumTorus q`. -/
 noncomputable def basis {q : Rˣ} (a b : ℤ) : QuantumTorus q := ⟨Finsupp.single (a, b) 1⟩
+
 theorem basis_def {q : Rˣ} (a b : ℤ) :
     (basis a b : QuantumTorus q).toFinsupp = Finsupp.single (a, b) 1 := rfl
 
 /-- The `R`-linear functional extracting the coefficient of `basis a b` in `QuantumTorus q`. -/
 def coeff {q : Rˣ} (a b : ℤ) : QuantumTorus q →ₗ[R] R :=
   { toFun := fun f ↦ f.toFinsupp (a, b), map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 theorem coeff_def {q : Rˣ} (a b : ℤ) (f : QuantumTorus q) : coeff a b f = f.toFinsupp (a, b) := rfl
+
 @[simp, grind =] theorem coeff_ofFinsupp {q : Rˣ} (a b : ℤ) (f : (ℤ × ℤ) →₀ R) :
     coeff a b (ofFinsupp f : QuantumTorus q) = f (a, b) := rfl
 
@@ -132,7 +143,9 @@ theorem eq_iff_coeff {q : Rˣ} {f g : QuantumTorus q} :
 @[simp, grind =] theorem coeff_basis {q : Rˣ} (a₁ b₁ a₂ b₂ : ℤ) :
     coeff a₂ b₂ (basis a₁ b₁ : QuantumTorus q) = if a₁ = a₂ ∧ b₁ = b₂ then 1 else 0 := by
   simp [coeff_def, basis_def, Finsupp.single_apply]
+
 theorem coeff_basis_self {q : Rˣ} (a b : ℤ) : coeff a b (basis a b : QuantumTorus q) = 1 := by simp
+
 theorem coeff_basis_of_ne {q : Rˣ} {a₁ b₁ a₂ b₂ : ℤ} (h : (a₁, b₁) ≠ (a₂, b₂)) :
     coeff a₂ b₂ (basis a₁ b₁ : QuantumTorus q) = 0 := by
   rw [coeff_basis, ite_eq_right_iff]; rintro ⟨rfl, rfl⟩; exact absurd rfl h
@@ -140,8 +153,10 @@ theorem coeff_basis_of_ne {q : Rˣ} {a₁ b₁ a₂ b₂ : ℤ} (h : (a₁, b₁
 /-- The ordered Laurent monomials `basis p.1 p.2` form an `R`-basis of `QuantumTorus q`. -/
 noncomputable def basisMonomials (q : Rˣ) : Module.Basis (ℤ × ℤ) R (QuantumTorus q) :=
   Finsupp.basisSingleOne.map (toFinsuppLinearEquiv q).symm
+
 @[simp, grind =] theorem basisMonomials_apply (q : Rˣ) (p : ℤ × ℤ) :
     basisMonomials q p = basis p.1 p.2 := by simp [basisMonomials, basis]
+
 @[simp, grind =] theorem basisMonomials_repr_apply (q : Rˣ) (f : QuantumTorus q) (p : ℤ × ℤ) :
     (basisMonomials q).repr f p = coeff p.1 p.2 f := rfl
 
@@ -172,7 +187,9 @@ theorem eq_sum_toFinsupp {q : Rˣ} (f : QuantumTorus q) :
 
 /-- Multiplicative identity `1 = basis 0 0` of `QuantumTorus q`. -/
 noncomputable instance instOne {q : Rˣ} : One (QuantumTorus q) := ⟨basis 0 0⟩
+
 theorem one_def {q : Rˣ} : (1 : QuantumTorus q) = basis 0 0 := rfl
+
 @[simp, grind =] theorem coeff_one {q : Rˣ} (a b : ℤ) :
     coeff a b (1 : QuantumTorus q) = if a = 0 ∧ b = 0 then 1 else 0 := by simp [one_def, eq_comm]
 
@@ -214,14 +231,19 @@ private theorem toFinsupp_mul_eq_mulAux {q : Rˣ} (f g : QuantumTorus q) :
 
 private theorem left_distrib_aux {q : Rˣ} (f g h : QuantumTorus q) : f * (g + h) = f * g + f * h :=
   QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem right_distrib_aux {q : Rˣ} (f g h : QuantumTorus q) : (f + g) * h = f * h + g * h :=
   QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem zero_mul_aux {q : Rˣ} (f : QuantumTorus q) : (0 : QuantumTorus q) * f = 0 :=
   QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem mul_zero_aux {q : Rˣ} (f : QuantumTorus q) : f * (0 : QuantumTorus q) = 0 :=
   QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem smul_mul_assoc_aux {q : Rˣ} (r : R) (f g : QuantumTorus q) :
     r • f * g = r • (f * g) := QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
+
 private theorem mul_smul_comm_aux {q : Rˣ} (r : R) (f g : QuantumTorus q) :
     f * (r • g) = r • (f * g) := QuantumTorus.ext (by simp [toFinsupp_mul_eq_mulAux])
 
@@ -296,6 +318,7 @@ noncomputable instance instAlgebra {q : Rˣ} : Algebra R (QuantumTorus q) where
   smul_def' r f := by change r • f = r • (1 : QuantumTorus q) * f; rw [smul_mul_assoc_aux, one_mul]
 
 theorem algebraMap_eq_smul_one {q : Rˣ} (r : R) : algebraMap R (QuantumTorus q) r = r • 1 := rfl
+
 @[simp, grind =] theorem coeff_algebraMap {q : Rˣ} (r : R) (a b : ℤ) :
     coeff a b (algebraMap R (QuantumTorus q) r) = if a = 0 ∧ b = 0 then r else 0 := by
   rw [algebraMap_eq_smul_one, map_smul, coeff_one, smul_eq_mul, mul_ite, mul_one, mul_zero]
@@ -308,15 +331,22 @@ instance instNontrivial {q : Rˣ} [Nontrivial R] : Nontrivial (QuantumTorus q) :
 
 /-- The first canonical generator `x = e_{1, 0}` of `QuantumTorus q`. -/
 noncomputable def x (q : Rˣ) : QuantumTorus q := basis 1 0
+
 theorem x_def (q : Rˣ) : x q = basis 1 0 := rfl
+
 /-- The second canonical generator `y = e_{0, 1}` of `QuantumTorus q`. -/
 noncomputable def y (q : Rˣ) : QuantumTorus q := basis 0 1
+
 theorem y_def (q : Rˣ) : y q = basis 0 1 := rfl
+
 /-- The inverse generator `x⁻¹ = e_{-1, 0}` of `QuantumTorus q`. -/
 noncomputable def xInv (q : Rˣ) : QuantumTorus q := basis (-1) 0
+
 theorem xInv_def (q : Rˣ) : xInv q = basis (-1) 0 := rfl
+
 /-- The inverse generator `y⁻¹ = e_{0, -1}` of `QuantumTorus q`. -/
 noncomputable def yInv (q : Rˣ) : QuantumTorus q := basis 0 (-1)
+
 theorem yInv_def (q : Rˣ) : yInv q = basis 0 (-1) := rfl
 
 /-- Every ordered Laurent monomial `basis a b` is a two-sided unit of `QuantumTorus q`, with
@@ -333,25 +363,35 @@ noncomputable def basisUnit {q : Rˣ} (a b : ℤ) : (QuantumTorus q)ˣ where
 
 @[simp, grind =] theorem val_basisUnit {q : Rˣ} (a b : ℤ) :
     ((basisUnit a b : (QuantumTorus q)ˣ) : QuantumTorus q) = basis a b := rfl
+
 @[simp, grind =] theorem val_inv_basisUnit {q : Rˣ} (a b : ℤ) :
     (((basisUnit a b : (QuantumTorus q)ˣ)⁻¹ : (QuantumTorus q)ˣ) : QuantumTorus q) =
       ((q ^ (a * b) : Rˣ) : R) • basis (-a) (-b) := rfl
 
 /-- The generator `x` bundled as a unit of `QuantumTorus q`. -/
 noncomputable def xUnit (q : Rˣ) : (QuantumTorus q)ˣ := basisUnit 1 0
+
 @[simp, grind =] theorem val_xUnit (q : Rˣ) : ((xUnit q : _) : QuantumTorus q) = x q := rfl
+
 @[simp, grind =] theorem val_inv_xUnit (q : Rˣ) : (((xUnit q)⁻¹ : _) : QuantumTorus q) = xInv q :=
   by simp [xUnit, xInv]
+
 /-- The generator `y` bundled as a unit of `QuantumTorus q`. -/
 noncomputable def yUnit (q : Rˣ) : (QuantumTorus q)ˣ := basisUnit 0 1
+
 @[simp, grind =] theorem val_yUnit (q : Rˣ) : ((yUnit q : _) : QuantumTorus q) = y q := rfl
+
 @[simp, grind =] theorem val_inv_yUnit (q : Rˣ) : (((yUnit q)⁻¹ : _) : QuantumTorus q) = yInv q :=
   by simp [yUnit, yInv]
 
 @[simp, grind =] theorem x_mul_xInv (q : Rˣ) : x q * xInv q = 1 := by simpa using (xUnit q).mul_inv
+
 @[simp, grind =] theorem xInv_mul_x (q : Rˣ) : xInv q * x q = 1 := by simpa using (xUnit q).inv_mul
+
 @[simp, grind =] theorem y_mul_yInv (q : Rˣ) : y q * yInv q = 1 := by simpa using (yUnit q).mul_inv
+
 @[simp, grind =] theorem yInv_mul_y (q : Rˣ) : yInv q * y q = 1 := by simpa using (yUnit q).inv_mul
+
 @[simp, grind =] theorem x_mul_y (q : Rˣ) : x q * y q = basis 1 1 := by simp [x_def, y_def]
 
 private theorem val_unit_zpow_eq {q : Rˣ} (u : (QuantumTorus q)ˣ) (f : ℤ → QuantumTorus q)
@@ -376,6 +416,7 @@ private theorem val_unit_zpow_eq {q : Rˣ} (u : (QuantumTorus q)ˣ) (f : ℤ →
 @[simp, grind =] theorem val_xUnit_zpow (q : Rˣ) (a : ℤ) :
     ((xUnit q ^ a : (QuantumTorus q)ˣ) : QuantumTorus q) = basis a 0 :=
   val_unit_zpow_eq (xUnit q) (fun m ↦ basis m 0) rfl (by simp) rfl (by simp [xInv_def]) a
+
 /-- Integer powers of `yUnit q` coincide with vertical monomials `basis 0 b`. -/
 @[simp, grind =] theorem val_yUnit_zpow (q : Rˣ) (b : ℤ) :
     ((yUnit q ^ b : (QuantumTorus q)ˣ) : QuantumTorus q) = basis 0 b :=
@@ -389,12 +430,15 @@ theorem xUnit_zpow_mul_yUnit_zpow (q : Rˣ) (a b : ℤ) :
 
 /-- Defining Weyl commutation relation `y * x = q • (x * y)` in `QuantumTorus q`. -/
 theorem y_mul_x (q : Rˣ) : y q * x q = (q : R) • (x q * y q) := by simp [x_def, y_def]
+
 /-- Commutation relation `y * x⁻¹ = q⁻¹ • (x⁻¹ * y)` in `QuantumTorus q`. -/
 theorem y_mul_x_inv (q : Rˣ) : y q * xInv q = ((q⁻¹ : Rˣ) : R) • (xInv q * y q) := by
   simp [xInv_def, y_def]
+
 /-- Commutation relation `y⁻¹ * x = q⁻¹ • (x * y⁻¹)` in `QuantumTorus q`. -/
 theorem y_inv_mul_x (q : Rˣ) : yInv q * x q = ((q⁻¹ : Rˣ) : R) • (x q * yInv q) := by
   simp [x_def, yInv_def]
+
 /-- Commutation relation `y⁻¹ * x⁻¹ = q • (x⁻¹ * y⁻¹)` in `QuantumTorus q`. -/
 theorem y_inv_mul_x_inv (q : Rˣ) : yInv q * xInv q = (q : R) • (xInv q * yInv q) := by
   simp [xInv_def, yInv_def]
@@ -403,11 +447,15 @@ theorem y_inv_mul_x_inv (q : Rˣ) : yInv q * xInv q = (q : R) • (xInv q * yInv
 
 /-- The constant-term functional `QuantumTorus q →ₗ[R] R` extracting the `(0, 0)`-coefficient. -/
 def constTerm (q : Rˣ) : QuantumTorus q →ₗ[R] R := coeff 0 0
+
 theorem constTerm_def (q : Rˣ) : constTerm q = coeff 0 0 := rfl
+
 @[simp, grind =] theorem constTerm_apply {q : Rˣ} (f : QuantumTorus q) :
     constTerm q f = coeff 0 0 f := rfl
+
 /-- The constant term of `1` is `1`. -/
 theorem constTerm_one (q : Rˣ) : constTerm q 1 = 1 := by simp
+
 /-- The constant term of `basis a b` vanishes outside `(0, 0)` and equals `1` at `(0, 0)`. -/
 theorem constTerm_basis (q : Rˣ) (a b : ℤ) :
     constTerm q (basis a b) = if a = 0 ∧ b = 0 then 1 else 0 := by simp
@@ -437,6 +485,7 @@ theorem constTerm_mul_comm {q : Rˣ} (u v : QuantumTorus q) :
 `deg y = -1`, i.e., `deg (basis a b) = a - b`). -/
 noncomputable def gradeProj {q : Rˣ} (k : ℤ) : QuantumTorus q →ₗ[R] QuantumTorus q :=
   (basisMonomials q).constr R fun p ↦ if p.1 - p.2 = k then basis p.1 p.2 else 0
+
 theorem gradeProj_def {q : Rˣ} (k : ℤ) : gradeProj (q := q) k =
     (basisMonomials q).constr R fun p ↦ if p.1 - p.2 = k then basis p.1 p.2 else 0 := rfl
 
@@ -616,11 +665,14 @@ def lift (u v : Aˣ)
 
 @[simp, grind =] theorem lift_x (u v : Aˣ) (h : (v : A) * (u : A) = (q : R) • ((u : A) * (v : A))) :
     lift u v h (x q) = u := by simp [x_def]
+
 @[simp, grind =] theorem lift_y (u v : Aˣ) (h : (v : A) * (u : A) = (q : R) • ((u : A) * (v : A))) :
     lift u v h (y q) = v := by simp [y_def]
+
 @[simp, grind =] theorem lift_xInv (u v : Aˣ)
     (h : (v : A) * (u : A) = (q : R) • ((u : A) * (v : A))) :
     lift u v h (xInv q) = ((u⁻¹ : Aˣ) : A) := by simp [xInv_def]
+
 @[simp, grind =] theorem lift_yInv (u v : Aˣ)
     (h : (v : A) * (u : A) = (q : R) • ((u : A) * (v : A))) :
     lift u v h (yInv q) = ((v⁻¹ : Aˣ) : A) := by simp [yInv_def]
@@ -658,18 +710,25 @@ def flipAlgEquiv (q : Rˣ) : QuantumTorus q ≃ₐ[R] QuantumTorus q :=
     flipAlgEquiv q (basis a b) = basis (-a) (-b) := by
   change flipAlgHom q (basis a b) = _
   rw [flipAlgHom, lift_basis, inv_zpow', inv_zpow', xUnit_zpow_mul_yUnit_zpow]
+
 @[simp, grind =] theorem flipAlgEquiv_x (q : Rˣ) : flipAlgEquiv q (x q) = xInv q := by
   simp [x_def, xInv_def]
+
 @[simp, grind =] theorem flipAlgEquiv_y (q : Rˣ) : flipAlgEquiv q (y q) = yInv q := by
   simp [y_def, yInv_def]
+
 @[simp, grind =] theorem flipAlgEquiv_xInv (q : Rˣ) : flipAlgEquiv q (xInv q) = x q := by
   simp [x_def, xInv_def]
+
 @[simp, grind =] theorem flipAlgEquiv_yInv (q : Rˣ) : flipAlgEquiv q (yInv q) = y q := by
   simp [y_def, yInv_def]
+
 @[simp, grind =] theorem flipAlgEquiv_symm (q : Rˣ) : (flipAlgEquiv q).symm = flipAlgEquiv q := by
   rfl
+
 @[simp, grind =] theorem flipAlgEquiv_apply_flipAlgEquiv (q : Rˣ) (f : QuantumTorus q) :
     flipAlgEquiv q (flipAlgEquiv q f) = f := (flipAlgEquiv q).left_inv f
+
 @[simp, grind =] theorem flipAlgEquiv_trans_flipAlgEquiv (q : Rˣ) :
     (flipAlgEquiv q).trans (flipAlgEquiv q) = AlgEquiv.refl :=
   AlgEquiv.ext (flipAlgEquiv_apply_flipAlgEquiv q)
@@ -704,8 +763,10 @@ private def swapOpAlgHom (q : Rˣ) : QuantumTorus q →ₐ[R] (QuantumTorus q)�
 
 private theorem swapOpAlgHom_x (q : Rˣ) : swapOpAlgHom q (x q) = MulOpposite.op (y q) := by
   simp [swapOpAlgHom]; rfl
+
 private theorem swapOpAlgHom_y (q : Rˣ) : swapOpAlgHom q (y q) = MulOpposite.op (x q) := by
   simp [swapOpAlgHom]; rfl
+
 private theorem opComm_comp_swapOpAlgHom (q : Rˣ) :
     (AlgHom.opComm (swapOpAlgHom q)).comp (swapOpAlgHom q) = AlgHom.id R (QuantumTorus q) :=
   algHom_ext (by simp [swapOpAlgHom_x, swapOpAlgHom_y]) (by simp [swapOpAlgHom_x, swapOpAlgHom_y])
@@ -723,16 +784,22 @@ def swapOpAlgEquiv (q : Rˣ) : QuantumTorus q ≃ₐ[R] (QuantumTorus q)ᵐᵒ�
   change swapOpAlgHom q (basis a b) = _
   rw [swapOpAlgHom, lift_basis, val_opUnit_zpow, val_opUnit_zpow, val_yUnit_zpow,
     val_xUnit_zpow, ← MulOpposite.op_mul, basis_mul_basis]; simp
+
 @[simp, grind =] theorem swapOpAlgEquiv_x (q : Rˣ) :
     swapOpAlgEquiv q (x q) = MulOpposite.op (y q) := swapOpAlgHom_x q
+
 @[simp, grind =] theorem swapOpAlgEquiv_y (q : Rˣ) :
     swapOpAlgEquiv q (y q) = MulOpposite.op (x q) := swapOpAlgHom_y q
+
 @[simp, grind =] theorem swapOpAlgEquiv_xInv (q : Rˣ) :
     swapOpAlgEquiv q (xInv q) = MulOpposite.op (yInv q) := by simp [xInv_def, yInv_def]
+
 @[simp, grind =] theorem swapOpAlgEquiv_yInv (q : Rˣ) :
     swapOpAlgEquiv q (yInv q) = MulOpposite.op (xInv q) := by simp [xInv_def, yInv_def]
+
 @[simp, grind =] theorem swapOpAlgEquiv_symm_op (q : Rˣ) (f : QuantumTorus q) :
     (swapOpAlgEquiv q).symm (MulOpposite.op f) = (swapOpAlgEquiv q f).unop := by rfl
+
 @[simp, grind =] theorem swapOpAlgEquiv_unop_swapOpAlgEquiv (q : Rˣ) (f : QuantumTorus q) :
     (swapOpAlgEquiv q (swapOpAlgEquiv q f).unop).unop = f :=
   congrArg MulOpposite.unop ((swapOpAlgEquiv q).right_inv (MulOpposite.op f))
@@ -745,15 +812,19 @@ variable {R : Type*} [CommRing R]
 
 /-- Pointwise negation on `QuantumTorus q`. -/
 instance instNeg {q : Rˣ} : Neg (QuantumTorus q) := ⟨fun f ↦ ⟨-f.toFinsupp⟩⟩
+
 /-- Pointwise subtraction on `QuantumTorus q`. -/
 instance instSub {q : Rˣ} : Sub (QuantumTorus q) := ⟨fun f g ↦ ⟨f.toFinsupp - g.toFinsupp⟩⟩
+
 /-- Integer scalar multiplication on `QuantumTorus q`. -/
 instance instSMulInt {q : Rˣ} : SMul ℤ (QuantumTorus q) := ⟨fun n f ↦ ⟨n • f.toFinsupp⟩⟩
 
 @[simp, grind =] theorem toFinsupp_neg {q : Rˣ} (f : QuantumTorus q) :
     (-f).toFinsupp = -f.toFinsupp := by rfl
+
 @[simp, grind =] theorem toFinsupp_sub {q : Rˣ} (f g : QuantumTorus q) :
     (f - g).toFinsupp = f.toFinsupp - g.toFinsupp := by rfl
+
 theorem toFinsupp_zsmul {q : Rˣ} (n : ℤ) (f : QuantumTorus q) :
     (n • f).toFinsupp = n • f.toFinsupp := by rfl
 

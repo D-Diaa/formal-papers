@@ -7,14 +7,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 import TauCeti.Topology.Algebra.Module.WeakSpace
 
 /-!
-# Linearized Coercivity and Second-Order Action Expansion for Harmonic Ground States
+# Linearized Coercivity for Harmonic Ground States
 
 This module establishes the spectral coercivity properties of the real and imaginary linearized
 operators `L_+` and `L_-` around a positive nondegenerate harmonic ground state
 `u₀ = u lam₀ ∈ HarmonicFracSobolev E hs` (`0 < s ≤ 1`, `2 < q < 2^*_s`, `lam₀ < λ_{1,s}`),
-together with the second-order Taylor expansion of the complex action functional
-`S_{λ₀}(φ) = E(φ) - (λ₀ / 2) M(φ)` on `ComplexHarmonicFracSobolev E hs`, strictly under standard
-Lean axioms `[propext, Classical.choice, Quot.sound]`.
+strictly under standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
 
 ## Main results
 

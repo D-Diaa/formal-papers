@@ -14,15 +14,14 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# Functorial Galois Operations, Conjugate-Self-Dual Pairings, and Involution Parity Laws
+# Functorial Galois Operations, Conjugate-Self-Dual Pairings, and Involution Eigenspaces
 
-Canonical textbook algebraic theory of functorial operations on finite-dimensional linear
-representations (`twistRep`, `dualRep`, `directSumRep`, `conjRep`) and their preservation of
-continuity, characteristic polynomials, traces, determinants, and Eichler--Shimura killing
-polynomials (including `PaperLib.GaloisContinuity` subquotients), together with conjugate-self-dual
-and polarized pairings `ρ^∨ ≃ ρ^c ⊗ χ`, Schur's sign dichotomy `ε ∈ {±1}`, even-sign conjugate
-descent `ρ ∘ conj_c ≃ ρ`, and complex-conjugation involution parity and determinant laws, proved
-under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Algebraic theory of functorial operations on finite-dimensional linear representations
+(`twistRep`, `dualRep`, `directSumRep`, `conjRep`) and their effect on characteristic
+polynomials, traces, determinants, and killing polynomials, together with conjugate-self-dual
+and self-dual matrix pairings `ρ^∨ ⊗ χ ≃ ρ ∘ τ`, Schur's sign dichotomy `ε ∈ {±1}` for
+irreducible representations, conjugate descent `ρ ∘ τ ≃ ρ`, and the `±1`-eigenspace
+decomposition of an involution `A² = 1` over a field with `2 ≠ 0`.
 
 ## Main definitions
 
@@ -31,26 +30,24 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 * `IsConjugateSelfDual`, `IsSelfDualPairing`, `IsEpsSymmetricMatrix`: conjugate-self-dual and
   self-dual bilinear matrix pairings `ρ(g)ᵀ J ρ(τ g) = χ(g) J` and `ε`-symmetry `Jᵀ = ε J`.
 * `involutionPlusSpace`, `involutionMinusSpace`: `+1` and `-1` eigenspaces of an involution
-  `A² = 1` over a field of characteristic `≠ 2`.
+  `A² = 1` over a field.
 
 ## Main results
 
-* `continuous_twistRep`, `continuous_dualRep`, `continuous_directSumRep`, `continuous_conjRep`,
-  `charpoly_twistRep`, `charpoly_dualRep`, `charpoly_directSumRep`, `charpoly_conjRep_inner`,
-  `aeval_twistRep_eq_zero`, `aeval_dualRep_eq_zero`, `aeval_directSumRep_eq_zero`,
-  `aeval_directSumRep_eq_zero_common`, `aeval_subrepPadicRep_eq_zero`,
-  `aeval_quotientPadicRep_eq_zero`, `aeval_subquotientPadicRep_eq_zero`: functorial preservation
-  of continuity, characteristic polynomials, and killing polynomials.
+* `charpoly_twistRep`, `charpoly_dualRep`, `charpoly_directSumRep`, `charpoly_conjRep_inner`,
+  `trace_twistRep`, `det_twistRep`, `trace_dualRep`, `det_dualRep`, `trace_directSumRep`,
+  `det_directSumRep`, `aeval_twistRep_eq_zero`, `aeval_directSumRep_eq_zero`,
+  `aeval_directSumRep_eq_zero_common`: functorial formulas for characteristic polynomials,
+  traces, determinants, and killing polynomials under twists, duals, direct sums, and inner
+  conjugation.
 * `isConjugateSelfDual_iff_pairing`, `charpoly_conjRep_of_isConjugateSelfDual`,
   `det_conjRep_mul_det_of_isConjugateSelfDual`, `trace_conjRep_of_isConjugateSelfDual`,
-  `aeval_conjRep_eq_zero_of_isConjugateSelfDual`,
   `exists_conjRep_equiv_of_isConjugateSelfDual_and_isSelfDual`,
-  `isEpsSymmetric_of_irreducible_isConjugateSelfDual`: conjugate-self-dual characteristic-polynomial
-  invariance, killing-polynomial transport, even-sign descent, and Schur's `ε = ±1` sign dichotomy.
-* `finrank_involutionPlus_add_minus`, `trace_involution_eq_sub`,
-  `det_involution_eq_neg_one_pow`, `charpoly_involution_eq`, `odd_multiplier_involution_laws`,
-  `even_multiplier_alternating_det_eq_one`: complex-conjugation eigenspace decomposition,
-  odd-multiplier trace vanishing and even rank, and even-multiplier symplectic `det = 1` law.
+  `isEpsSymmetric_of_irreducible_isConjugateSelfDual`: conjugate-self-dual characteristic
+  polynomial, determinant, and trace reciprocity, conjugate descent from a compatible self-dual
+  pairing, and Schur's `ε ∈ {±1}` sign dichotomy for irreducible representations.
+* `isCompl_involutionPlus_minus`, `finrank_involutionPlus_add_minus`: direct-sum decomposition
+  and dimension split `dim V_+ + dim V_- = card ι` for an involution `A² = 1` when `2 ≠ 0`.
 
 ## References
 
@@ -630,7 +627,7 @@ theorem isEpsSymmetric_of_irreducible_isConjugateSelfDual {K : Type*} [Field K] 
 
 end ConjugateSelfDuality
 
-/-! ### Section 3: Complex-Conjugation Involution Eigenspaces & Parity / Sign Laws -/
+/-! ### Section 3: Involution Eigenspaces and Direct-Sum Decomposition -/
 
 section InvolutionParity
 
@@ -704,7 +701,7 @@ theorem finrank_involutionPlus_add_minus (h2 : (2 : K) ≠ 0) {A : Matrix ι ι 
 
 end InvolutionParity
 
-/-! ### Section 4: Non-Degenerate Concrete Witnesses -/
+/-! -/
 
 
 end PaperLib.GaloisLatticeReduction

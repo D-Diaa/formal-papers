@@ -492,19 +492,24 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 -- Local topological and normed-space instances on duals of `GeneralizedTangentFiber`.
 local instance instIsTopologicalAddGroupGenTangentDual (x : M) :
     IsTopologicalAddGroup (GeneralizedTangentFiber I M x →L[ℝ] ℝ) := inferInstance
+
 local instance instContinuousSMulGenTangentDual (x : M) :
     ContinuousSMul ℝ (GeneralizedTangentFiber I M x →L[ℝ] ℝ) := inferInstance
+
 /-- Local seminormed group instance on model generalized tangent duals. -/
 local instance instSeminormedAddCommGroupModelGenDual :
     SeminormedAddCommGroup ((E × (E →L[ℝ] ℝ)) →L[ℝ] ℝ) :=
   ContinuousLinearMap.toSeminormedAddCommGroup
+
 /-- Local normed space instance on model generalized tangent duals. -/
 local instance instNormedSpaceModelGenDual :
     NormedSpace ℝ ((E × (E →L[ℝ] ℝ)) →L[ℝ] ℝ) := ContinuousLinearMap.toNormedSpace
+
 /-- Local normed group instance on model generalized tangent bilinear forms. -/
 local instance instNormedAddCommGroupModelGenBilin :
     NormedAddCommGroup ((E × (E →L[ℝ] ℝ)) →L[ℝ] (E × (E →L[ℝ] ℝ)) →L[ℝ] ℝ) :=
   ContinuousLinearMap.toNormedAddCommGroup
+
 /-- Local normed space instance on model generalized tangent bilinear forms. -/
 local instance instNormedSpaceModelGenBilin :
     NormedSpace ℝ ((E × (E →L[ℝ] ℝ)) →L[ℝ] (E × (E →L[ℝ] ℝ)) →L[ℝ] ℝ) :=

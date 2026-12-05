@@ -126,20 +126,27 @@ theorem eval_def (R : GaussianRule m M) :
 @[simp, grind =] theorem eval_apply (R : GaussianRule m M) (g : (Fin m → ℝ) → ℝ) :
     R.eval g = ∑ i : Fin M, R.weights i * g (R.nodes i) := by
   unfold eval; rfl
+
 theorem eval_zero (R : GaussianRule m M) : R.eval (fun _ ↦ 0) = 0 := by simp [eval_apply]
+
 theorem eval_add (R : GaussianRule m M) (f g : (Fin m → ℝ) → ℝ) :
     R.eval (fun x ↦ f x + g x) = R.eval f + R.eval g := by
   simp [eval_apply, mul_add, Finset.sum_add_distrib]
+
 theorem eval_sub (R : GaussianRule m M) (f g : (Fin m → ℝ) → ℝ) :
     R.eval (fun x ↦ f x - g x) = R.eval f - R.eval g := by
   simp [eval_apply, mul_sub, Finset.sum_sub_distrib]
+
 theorem eval_neg (R : GaussianRule m M) (f : (Fin m → ℝ) → ℝ) :
     R.eval (fun x ↦ -f x) = -R.eval f := by simp [eval_apply, Finset.sum_neg_distrib]
+
 theorem eval_const_mul (R : GaussianRule m M) (c : ℝ) (f : (Fin m → ℝ) → ℝ) :
     R.eval (fun x ↦ c * f x) = c * R.eval f := by
   simp only [eval_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem eval_const (R : GaussianRule m M) (c : ℝ) :
     R.eval (fun _ ↦ c) = (∑ i : Fin M, R.weights i) * c := by simp [eval_apply, Finset.sum_mul]
+
 theorem eval_congr (R : GaussianRule m M) {f g : (Fin m → ℝ) → ℝ}
     (h : ∀ i : Fin M, f (R.nodes i) = g (R.nodes i)) : R.eval f = R.eval g :=
   Finset.sum_congr rfl fun i _ ↦ by rw [h i]
@@ -151,45 +158,59 @@ def affineEval (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) 
 theorem affineEval_def (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) :
     R.affineEval μ Λ = fun g ↦ ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) := by
   unfold affineEval; rfl
+
 @[simp, grind =] theorem affineEval_apply (R : GaussianRule m M) (μ : Fin m → ℝ)
     (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     R.affineEval μ Λ g = ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) := by
   unfold affineEval; rfl
+
 theorem affineEval_eq_eval (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) : R.affineEval μ Λ g = R.eval (fun ξ ↦ g (μ + Λ *ᵥ ξ)) := by
   rw [affineEval_apply, eval_apply]
+
 theorem affineEval_zero_one (R : GaussianRule m M) (g : (Fin m → ℝ) → ℝ) :
     R.affineEval 0 1 g = R.eval g := by simp [affineEval_apply, eval_apply]
+
 theorem affineEval_zero (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) :
     R.affineEval μ Λ (fun _ ↦ 0) = 0 := by simp [affineEval_apply]
+
 theorem affineEval_add (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (f g : (Fin m → ℝ) → ℝ) :
     R.affineEval μ Λ (fun y ↦ f y + g y) = R.affineEval μ Λ f + R.affineEval μ Λ g :=
   eval_add R (fun ξ ↦ f (μ + Λ *ᵥ ξ)) (fun ξ ↦ g (μ + Λ *ᵥ ξ))
+
 theorem affineEval_sub (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (f g : (Fin m → ℝ) → ℝ) :
     R.affineEval μ Λ (fun y ↦ f y - g y) = R.affineEval μ Λ f - R.affineEval μ Λ g :=
   eval_sub R (fun ξ ↦ f (μ + Λ *ᵥ ξ)) (fun ξ ↦ g (μ + Λ *ᵥ ξ))
+
 theorem affineEval_const_mul (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (c : ℝ) (f : (Fin m → ℝ) → ℝ) :
     R.affineEval μ Λ (fun y ↦ c * f y) = c * R.affineEval μ Λ f :=
   eval_const_mul R c (fun ξ ↦ f (μ + Λ *ᵥ ξ))
+
 theorem affineEval_const (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (c : ℝ) : R.affineEval μ Λ (fun _ ↦ c) = (∑ i : Fin M, R.weights i) * c := eval_const R c
+
 theorem affineEval_congr (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     {f g : (Fin m → ℝ) → ℝ} (h : ∀ i : Fin M, f (μ + Λ *ᵥ R.nodes i) = g (μ + Λ *ᵥ R.nodes i)) :
     R.affineEval μ Λ f = R.affineEval μ Λ g := Finset.sum_congr rfl fun i _ ↦ by rw [h i]
 
 /-- A Gaussian cubature rule is positive if all of its weights are strictly positive. -/
 def IsPositive (R : GaussianRule m M) : Prop := ∀ i : Fin M, 0 < R.weights i
+
 theorem isPositive_def (R : GaussianRule m M) : R.IsPositive = (∀ i : Fin M, 0 < R.weights i) := by
   unfold IsPositive; rfl
+
 @[simp, grind =] theorem isPositive_iff (R : GaussianRule m M) :
     R.IsPositive ↔ ∀ i : Fin M, 0 < R.weights i := by rw [isPositive_def]
+
 theorem IsPositive.weight_pos {R : GaussianRule m M} (hR : R.IsPositive) (i : Fin M) :
     0 < R.weights i := hR i
+
 theorem IsPositive.weight_nonneg {R : GaussianRule m M} (hR : R.IsPositive) (i : Fin M) :
     0 ≤ R.weights i := (hR i).le
+
 theorem IsPositive.eval_nonneg {R : GaussianRule m M} (hR : R.IsPositive) {g : (Fin m → ℝ) → ℝ}
     (hg : ∀ i : Fin M, 0 ≤ g (R.nodes i)) : 0 ≤ R.eval g :=
   Finset.sum_nonneg fun i _ ↦ mul_nonneg (hR.weight_nonneg i) (hg i)
@@ -199,10 +220,12 @@ theorem IsPositive.eval_nonneg {R : GaussianRule m M} (hR : R.IsPositive) {g : (
 def IsExactOfDegree (R : GaussianRule m M) (d : ℕ) : Prop :=
   ∀ P : MvPolynomial (Fin m) ℝ, P.totalDegree ≤ d →
     R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m]
+
 theorem isExactOfDegree_def (R : GaussianRule m M) (d : ℕ) :
     R.IsExactOfDegree d = (∀ P : MvPolynomial (Fin m) ℝ, P.totalDegree ≤ d →
       R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m]) := by
   unfold IsExactOfDegree; rfl
+
 @[simp, grind =] theorem isExactOfDegree_iff (R : GaussianRule m M) (d : ℕ) :
     R.IsExactOfDegree d ↔ ∀ P : MvPolynomial (Fin m) ℝ, P.totalDegree ≤ d →
       R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m] := by
@@ -213,10 +236,12 @@ theorem isExactOfDegree_def (R : GaussianRule m M) (d : ℕ) :
 def IsExactOfCoordDegree (R : GaussianRule m M) (d : ℕ) : Prop :=
   ∀ P : MvPolynomial (Fin m) ℝ, (∀ j : Fin m, P.degreeOf j ≤ d) →
     R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m]
+
 theorem isExactOfCoordDegree_def (R : GaussianRule m M) (d : ℕ) :
     R.IsExactOfCoordDegree d = (∀ P : MvPolynomial (Fin m) ℝ, (∀ j : Fin m, P.degreeOf j ≤ d) →
       R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m]) := by
   unfold IsExactOfCoordDegree; rfl
+
 @[simp, grind =] theorem isExactOfCoordDegree_iff (R : GaussianRule m M) (d : ℕ) :
     R.IsExactOfCoordDegree d ↔ ∀ P : MvPolynomial (Fin m) ℝ, (∀ j : Fin m, P.degreeOf j ≤ d) →
       R.eval (fun x ↦ MvPolynomial.eval x P) = ∫ x : Fin m → ℝ, MvPolynomial.eval x P ∂γ[m] := by
@@ -224,6 +249,7 @@ theorem isExactOfCoordDegree_def (R : GaussianRule m M) (d : ℕ) :
 
 theorem IsExactOfDegree.mono {R : GaussianRule m M} {d₁ d₂ : ℕ} (hR : R.IsExactOfDegree d₂)
     (hd : d₁ ≤ d₂) : R.IsExactOfDegree d₁ := fun P hP ↦ hR P (hP.trans hd)
+
 theorem IsExactOfCoordDegree.mono {R : GaussianRule m M} {d₁ d₂ : ℕ}
     (hR : R.IsExactOfCoordDegree d₂) (hd : d₁ ≤ d₂) : R.IsExactOfCoordDegree d₁ :=
   fun P hP ↦ hR P fun j ↦ (hP j).trans hd
@@ -359,10 +385,12 @@ def fhCoeffA (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (F
 theorem fhCoeffA_def (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) :
     fhCoeffA R μ Λ = fun g ↦ ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) := by
   unfold fhCoeffA; rfl
+
 @[simp, grind =] theorem fhCoeffA_apply (R : GaussianRule m M) (μ : Fin m → ℝ)
     (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     fhCoeffA R μ Λ g = ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) := by
   unfold fhCoeffA; rfl
+
 theorem fhCoeffA_eq_affineEval (R : GaussianRule m M) (μ : Fin m → ℝ)
     (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     fhCoeffA R μ Λ g = R.affineEval μ Λ g := by
@@ -378,10 +406,12 @@ theorem fhCoeffB_def (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (F
     (g : (Fin m → ℝ) → ℝ) :
     fhCoeffB R μ Λ g = fun j ↦ ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) * R.nodes i j :=
   by unfold fhCoeffB; rfl
+
 @[simp, grind =] theorem fhCoeffB_apply (R : GaussianRule m M) (μ : Fin m → ℝ)
     (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) (j : Fin m) :
     fhCoeffB R μ Λ g j = ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) * R.nodes i j := by
   unfold fhCoeffB; rfl
+
 theorem fhCoeffB_eq_sum (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) :
     fhCoeffB R μ Λ g = ∑ i : Fin M, (R.weights i * g (μ + Λ *ᵥ R.nodes i)) • R.nodes i := by
@@ -399,16 +429,19 @@ theorem fhCoeffC_def (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (F
     fhCoeffC R μ Λ g = Matrix.of fun j k ↦ ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) *
       (R.nodes i j * R.nodes i k - (1 : Matrix (Fin m) (Fin m) ℝ) j k) := by
   unfold fhCoeffC; rfl
+
 @[simp, grind =] theorem fhCoeffC_apply (R : GaussianRule m M) (μ : Fin m → ℝ)
     (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) (j k : Fin m) :
     fhCoeffC R μ Λ g j k = ∑ i : Fin M, R.weights i * g (μ + Λ *ᵥ R.nodes i) *
       (R.nodes i j * R.nodes i k - (1 : Matrix (Fin m) (Fin m) ℝ) j k) := by
   unfold fhCoeffC; rfl
+
 theorem fhCoeffC_eq_sum (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) :
     fhCoeffC R μ Λ g = ∑ i : Fin M, (R.weights i * g (μ + Λ *ᵥ R.nodes i)) •
       (Matrix.vecMulVec (R.nodes i) (R.nodes i) - 1) := by
   ext j k; simp [Matrix.sum_apply, Matrix.vecMulVec_apply, smul_eq_mul]
+
 theorem fhCoeffC_isSymm (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) : (fhCoeffC R μ Λ g).IsSymm := by
   ext j k; simp only [Matrix.transpose_apply, fhCoeffC_apply]
@@ -419,9 +452,11 @@ theorem fhCoeffC_isSymm (R : GaussianRule m M) (μ : Fin m → ℝ) (Λ : Matrix
 /-- Exact zeroth-order Fourier--Hermite coefficient `E[g (μ + Λ *ᵥ ξ)]` under `ξ ∼ N(0, I_m)`. -/
 def exactFHCoeffA (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) : ℝ :=
   ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) ∂γ[m]
+
 theorem exactFHCoeffA_def (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) :
     exactFHCoeffA μ Λ = fun g ↦ ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) ∂γ[m] := by
   unfold exactFHCoeffA; rfl
+
 @[simp, grind =] theorem exactFHCoeffA_apply (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) : exactFHCoeffA μ Λ g = ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) ∂γ[m] := by
   unfold exactFHCoeffA; rfl
@@ -430,9 +465,11 @@ theorem exactFHCoeffA_def (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
 def exactFHCoeffB (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     Fin m → ℝ :=
   fun j ↦ ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) * ξ j ∂γ[m]
+
 theorem exactFHCoeffB_def (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     exactFHCoeffB μ Λ g = fun j ↦ ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) * ξ j ∂γ[m] := by
   unfold exactFHCoeffB; rfl
+
 @[simp, grind =] theorem exactFHCoeffB_apply (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) (j : Fin m) :
     exactFHCoeffB μ Λ g j = ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) * ξ j ∂γ[m] := by
@@ -444,10 +481,12 @@ def exactFHCoeffC (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (F
     Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun j k ↦
     ∫ ξ : Fin m → ℝ, g (μ + Λ *ᵥ ξ) * (ξ j * ξ k - (1 : Matrix (Fin m) (Fin m) ℝ) j k) ∂γ[m]
+
 theorem exactFHCoeffC_def (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ) (g : (Fin m → ℝ) → ℝ) :
     exactFHCoeffC μ Λ g = Matrix.of fun j k ↦ ∫ ξ : Fin m → ℝ,
       g (μ + Λ *ᵥ ξ) * (ξ j * ξ k - (1 : Matrix (Fin m) (Fin m) ℝ) j k) ∂γ[m] := by
   unfold exactFHCoeffC; rfl
+
 @[simp, grind =] theorem exactFHCoeffC_apply (μ : Fin m → ℝ) (Λ : Matrix (Fin m) (Fin m) ℝ)
     (g : (Fin m → ℝ) → ℝ) (j k : Fin m) : exactFHCoeffC μ Λ g j k = ∫ ξ : Fin m → ℝ,
       g (μ + Λ *ᵥ ξ) * (ξ j * ξ k - (1 : Matrix (Fin m) (Fin m) ℝ) j k) ∂γ[m] := by
@@ -621,9 +660,11 @@ theorem gaussHermite1DRule_def (p : ℕ) : gaussHermite1DRule p =
     ⟨fun j _ ↦ Polynomial.probabilistsHermiteZero p j, fun j ↦ Polynomial.christoffelNumber
       Polynomial.hermiteIntegralLinearMap (Polynomial.hermiteZero p) j / Real.sqrt Real.pi⟩ := by
   unfold gaussHermite1DRule; rfl
+
 @[simp, grind =] theorem gaussHermite1DRule_nodes (p : ℕ) (j : Fin p) (k : Fin 1) :
     (gaussHermite1DRule p).nodes j k = Polynomial.probabilistsHermiteZero p j := by
   rw [gaussHermite1DRule_def]
+
 @[simp, grind =] theorem gaussHermite1DRule_weights (p : ℕ) (j : Fin p) :
     (gaussHermite1DRule p).weights j = Polynomial.christoffelNumber
       Polynomial.hermiteIntegralLinearMap (Polynomial.hermiteZero p) j / Real.sqrt Real.pi := by
@@ -753,10 +794,12 @@ theorem gaussHermiteRule_def (m p : ℕ) :
       ⟨fun i j ↦ Polynomial.probabilistsHermiteZero p (finFunctionFinEquiv.symm i j),
        fun i ↦ ∏ j : Fin m, (gaussHermite1DRule p).weights (finFunctionFinEquiv.symm i j)⟩ := by
   unfold gaussHermiteRule; rfl
+
 @[simp, grind =] theorem gaussHermiteRule_nodes (m p : ℕ) (i : Fin (p ^ m)) (j : Fin m) :
     (gaussHermiteRule m p).nodes i j =
       Polynomial.probabilistsHermiteZero p (finFunctionFinEquiv.symm i j) := by
   rw [gaussHermiteRule_def]
+
 @[simp, grind =] theorem gaussHermiteRule_weights (m p : ℕ) (i : Fin (p ^ m)) :
     (gaussHermiteRule m p).weights i =
       ∏ j : Fin m, (gaussHermite1DRule p).weights (finFunctionFinEquiv.symm i j) := by

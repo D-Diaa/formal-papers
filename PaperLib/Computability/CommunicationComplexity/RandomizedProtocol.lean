@@ -50,9 +50,11 @@ universe u v w
 
 private abbrev pmfH {α : Type*} [Fintype α] (p : PMF α) : ℝ :=
   Cslib.Probability.PMF.entropy p * Real.log 2
+
 private lemma pmfHD {α : Type*} [Fintype α] (p : PMF α) :
     pmfH p = ∑ a : α, Real.negMulLog (p a).toReal := by
   rw [pmfH, Cslib.Probability.PMF.entropy_eq_sum, div_mul_cancel₀ _ (Real.log_pos one_lt_two).ne']
+
 private lemma pmfHInj {α β : Type*} [Fintype α] [Fintype β] (p : PMF α) {f : α → β}
     (hf : Function.Injective f) : pmfH (p.map f) = pmfH p := by
   rw [pmfH, pmfH, Cslib.Probability.PMF.entropy_map_of_injective p hf]
@@ -61,37 +63,47 @@ public section
 section PMFHelpers
 private def eFin (α : Type*) [Fintype α] [Nonempty α] : α ≃ Fin (Fintype.card α - 1 + 1) :=
   (Fintype.equivFin α).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm)
+
 private lemma pSum1 {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, p a = 1 := by
   simpa [tsum_fintype] using p.tsum_coe
+
 private lemma pSum1R {α : Type*} [Fintype α] (p : PMF α) : ∑ a : α, ENNReal.toReal (p a) = 1 := by
   rw [← ENNReal.toReal_sum fun a _ ↦ p.apply_ne_top a, pSum1, ENNReal.toReal_one]
+
 private lemma pMapE {α β : Type*} (p : PMF α) (e : α ≃ β) (b : β) : p.map e b = p (e.symm b) := by
   classical rw [PMF.map_apply, tsum_eq_single (e.symm b)]; · simp
   · exact fun a ha ↦ by simp [show b ≠ e a from fun h ↦ ha (by simpa using congrArg e.symm h.symm)]
+
 private lemma pmf_le_map {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (a : α) :
     p a ≤ p.map f (f a) := by
   classical let _ := Fintype.ofFinite α; rw [PMF.map_apply, tsum_fintype]
   exact (ite_eq_left (rfl : f a = f a)).symm.le.trans (Finset.single_le_sum
     (f := fun b ↦ @ite ℝ≥0∞ (f a =
       f b) (Classical.propDecidable _) (p b) 0) (fun _ _ ↦ bot_le) (Finset.mem_univ a))
+
 private lemma pMapS {α β : Type*} [Fintype α] (p : PMF α) (f : α → β) (b : β) :
     p.map f b = ∑ a : α, @ite ℝ≥0∞ (b = f a) (Classical.propDecidable _) (p a) 0 := by
       classical rw [PMF.map_apply, tsum_fintype]
+
 private lemma pMapU {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (a₀ : α)
     (h0 : b = f a₀) (hu : ∀ a, b = f a → a = a₀) : p.map f b = p a₀ := by
   classical let _ := Fintype.ofFinite α
   rw [pMapS, Finset.sum_eq_single a₀ (fun a _ ha ↦ ite_eq_right fun h ↦ ha (hu a h))
     (fun h ↦ (h (Finset.mem_univ _)).elim), ite_eq_left h0]
+
 private lemma pMapZ {α β : Type*} [Finite α] (p : PMF α) (f : α → β) (b : β) (hz : ∀ a, b ≠ f a) :
     p.map f b = 0 := by
   classical let _ :=
     Fintype.ofFinite α; rw [pMapS]; exact Finset.sum_eq_zero fun a _ ↦ ite_eq_right (hz a)
+
 private lemma iInv {A B : Type*} (g : A → B) (inv : B →
     A) (h : ∀ a, inv (g a) = a) : Function.Injective g :=
   fun _ _ e ↦ by simpa [h] using congrArg inv e
+
 private lemma eInj {Ω A B : Type*} [Fintype A] [Fintype B] (p : PMF Ω) (f : Ω → A) (g : A → B)
     (hg : Function.Injective g) : pmfH (p.map fun w ↦ g (f w)) = pmfH (p.map f) := by
   rw [show (fun w ↦ g (f w)) = g ∘ f from rfl, ← PMF.map_comp, pmfHInj _ hg]
+
 private lemma sum_log_map {Ω D : Type*} [Fintype Ω] [Fintype D] (p : PMF Ω) (g : Ω → D) :
     (∑ w : Ω, ENNReal.toReal (p w) * Real.log (ENNReal.toReal (p.map g (g w)))) =
       -pmfH (p.map g) := by
@@ -105,6 +117,7 @@ private lemma sum_log_map {Ω D : Type*} [Fintype Ω] [Fintype D] (p : PMF Ω) (
       d <;> [simp [h]; simp [h, Ne.symm h]])
   rw [Finset.sum_congr rfl fun w hw ↦ by rw [(Finset.mem_filter.1 hw).2], ← Finset.sum_mul, hfg,
     Real.negMulLog]; ring
+
 private lemma sum_log_ratio {Ω B C D : Type*} [Fintype Ω] [Fintype B] [Fintype C] [Fintype D]
     (p : PMF Ω) (b : Ω → B) (c : Ω → C) (d : Ω → D) :
     (∑ w : Ω, ENNReal.toReal (p w) *
@@ -131,6 +144,7 @@ private lemma sum_log_ratio {Ω B C D : Type*} [Fintype Ω] [Fintype B] [Fintype
 /-- Base-2 discrete conditional Shannon entropy $H_2(A \mid B) = H_2(A, B) - H_2(B)$. -/
 @[expose] def pmfCondEntropyBits {α β : Type*} [Fintype α] [Fintype β] (p : PMF (α × β)) : ℝ :=
   Cslib.Probability.PMF.entropy p - Cslib.Probability.PMF.entropy (p.map Prod.snd)
+
 lemma pmfCondEntropyBits_def {α β : Type*} [Fintype α] [Fintype β] (p : PMF (α × β)) :
     pmfCondEntropyBits p =
       Cslib.Probability.PMF.entropy p - Cslib.Probability.PMF.entropy (p.map Prod.snd) := rfl
@@ -142,6 +156,7 @@ private def rIC {X Y M T : Type*} [Fintype X] [Fintype Y] [Fintype M] [Fintype T
        w.2.2.1))) +
   (pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.2.1)) - pmfH (q.map fun w ↦ (w.1, w.2.2.1)) -
    pmfH (q.map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) + pmfH (q.map fun w ↦ (w.1, w.2.1, w.2.2.1)))
+
 private lemma rIC_inj {X Y R₁ R₂ T₁ T₂ : Type*} [Fintype X] [Fintype Y] [Fintype R₁] [Fintype R₂]
     [Fintype T₁] [Fintype T₂] (q : PMF (X × Y × R₁ × T₁)) (f₀ : R₁ → R₂) (fT : T₁ → T₂)
     (h₀ : Function.Injective f₀) (hT : Function.Injective fT) :
@@ -186,23 +201,30 @@ section Execution
 variable {X : Type u} {Y : Type v} {Z : Type w}
 /-- Public coin alphabet `Fin (P.pubCard + 1)`. -/
 abbrev Pub (P : RandomizedProtocol X Y Z) : Type := Fin (P.pubCard + 1)
+
 /-- Round-`t` message alphabet `Fin (P.msgCard t + 1)`. -/
 abbrev Msg (P : RandomizedProtocol X Y Z) (t : Fin P.rounds) : Type := Fin (P.msgCard t + 1)
+
 /-- Complete message transcript space `∀ t : Fin P.rounds, P.Msg t`. -/
 abbrev Transcript (P : RandomizedProtocol X Y Z) : Type := ∀ t : Fin P.rounds, P.Msg t
+
 /-- Active next-message kernel at round `t`. -/
 @[expose] def stepPMF (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub) (t : Fin P.rounds)
     (hist : ∀ j : Fin t.1, P.Msg ⟨j.1, j.2.trans t.2⟩) : PMF (P.Msg t) :=
   if Even t.1 then P.aliceStep t x m₀ hist else P.bobStep t y m₀ hist
+
 lemma stepPMF_def (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub) (t : Fin P.rounds)
     (hist : ∀ j : Fin t.1, P.Msg ⟨j.1, j.2.trans t.2⟩) : P.stepPMF x y m₀ t hist =
       if Even t.1 then P.aliceStep t x m₀ hist else P.bobStep t y m₀ hist := rfl
+
 @[simp] lemma stepPMF_of_even (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub)
     {t : Fin P.rounds} (ht : Even t.1) (hist : ∀ j : Fin t.1, P.Msg ⟨j.1, j.2.trans t.2⟩) :
     P.stepPMF x y m₀ t hist = P.aliceStep t x m₀ hist := ite_eq_left ht
+
 @[simp] lemma stepPMF_of_not_even (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub)
     {t : Fin P.rounds} (ht : ¬ Even t.1) (hist : ∀ j : Fin t.1, P.Msg ⟨j.1, j.2.trans t.2⟩) :
     P.stepPMF x y m₀ t hist = P.bobStep t y m₀ hist := ite_eq_right ht
+
 private lemma sum_prod_step_eq1 : ∀ (r : ℕ) (α : Fin r → Type*) [∀ t, Fintype (α t)]
     (K : ∀ t : Fin r, (∀ j : Fin t.1, α ⟨j.1, j.2.trans t.2⟩) → PMF (α t)),
     ∑ tr : (∀ t : Fin r, α t), ∏ t : Fin r, K t (fun j ↦ tr ⟨j.1, j.2.trans t.2⟩) (tr t) = 1
@@ -226,6 +248,7 @@ private lemma sum_prod_step_eq1 : ∀ (r : ℕ) (α : Fin r → Type*) [∀ t, F
           init from funext fun j ↦ Fin.snoc_castSucc (α := α) m init j]
     simp_rw [hs]; rw [Finset.sum_comm]; simp_rw [← Finset.mul_sum, pSum1, mul_one]
     exact sum_prod_step_eq1 r (fun i ↦ α i.castSucc) (fun i h ↦ K i.castSucc h)
+
 /-- Execution distribution on `P.Pub × P.Transcript` on `(x, y)`. -/
 @[expose] def execPMF (P : RandomizedProtocol X Y Z) (x : X) (y : Y) : PMF (P.Pub × P.Transcript) :=
   PMF.ofFintype (fun mt ↦ P.pubCoin mt.1 * ∏ t : Fin P.rounds,
@@ -234,55 +257,69 @@ private lemma sum_prod_step_eq1 : ∀ (r : ℕ) (α : Fin r → Type*) [∀ t, F
       rw [Fintype.sum_prod_type]; simp_rw [← Finset.mul_sum,
         sum_prod_step_eq1 P.rounds P.Msg (P.stepPMF x y _), mul_one]
       exact pSum1 P.pubCoin)
+
 lemma execPMF_def (P : RandomizedProtocol X Y Z) (x : X) (y : Y) :
     (P.execPMF x y : P.Pub × P.Transcript → ℝ≥0∞) = fun mt ↦ P.pubCoin mt.1 *
       ∏ t : Fin P.rounds, P.stepPMF x y mt.1 t (fun j ↦ mt.2 ⟨j.1, j.2.trans t.2⟩) (mt.2 t) := rfl
+
 @[simp, grind =] lemma execPMF_apply (P : RandomizedProtocol X Y Z) (x : X) (y : Y)
     (mt : P.Pub × P.Transcript) : P.execPMF x y mt = P.pubCoin mt.1 *
       ∏ t : Fin P.rounds, P.stepPMF x y mt.1 t (fun j ↦ mt.2 ⟨j.1, j.2.trans t.2⟩) (mt.2 t) := rfl
+
 /-- Summing `P.execPMF x y (m₀, tr)` over all transcripts `tr` recovers `P.pubCoin m₀`. -/
 theorem sum_execPMF_transcript (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub) :
     ∑ tr : P.Transcript, P.execPMF x y (m₀, tr) = P.pubCoin m₀ := by
   simp_rw [execPMF_apply, ← Finset.mul_sum, sum_prod_step_eq1 P.rounds P.Msg (P.stepPMF x y m₀),
     mul_one]
+
 private lemma sum_exec_tr (P : RandomizedProtocol X Y Z) (x : X) (y : Y) (m₀ : P.Pub) :
     ∑ tr : P.Transcript, P.execPMF x y (m₀, tr) = P.pubCoin m₀ :=
   P.sum_execPMF_transcript x y m₀
+
 /-- Joint distribution on `X × Y × P.Pub × P.Transcript` under input prior `μ`. -/
 @[expose] def jointPMF [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     PMF (X × Y × P.Pub × P.Transcript) :=
   PMF.ofFintype (fun w ↦ μ (w.1, w.2.1) * P.execPMF w.1 w.2.1 (w.2.2.1, w.2.2.2))
     (by rw [Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type, ← Finset.mul_sum,
       ← Fintype.sum_prod_type, pSum1, mul_one, ← Fintype.sum_prod_type, pSum1])
+
 lemma jointPMF_def [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     (P.jointPMF μ : X × Y × P.Pub × P.Transcript → ℝ≥0∞) =
       fun w ↦ μ (w.1, w.2.1) * P.execPMF w.1 w.2.1 (w.2.2.1, w.2.2.2) := rfl
+
 @[simp, grind =] lemma jointPMF_apply [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) (w : X × Y × P.Pub × P.Transcript) :
     P.jointPMF μ w = μ (w.1, w.2.1) * P.execPMF w.1 w.2.1 (w.2.2.1, w.2.2.2) := rfl
+
 /-- Per-input error probability of `P` for computing `f` at `(x, y)`. -/
 @[expose] def inputError (P : RandomizedProtocol X Y Z) (f : X × Y → Z) (x : X) (y : Y) : ℝ :=
   ∑ mt : P.Pub × P.Transcript, @ite ℝ (P.out mt.1 mt.2 ≠
     f (x, y)) (Classical.propDecidable _) (P.execPMF x y mt).toReal 0
+
 lemma inputError_def (P : RandomizedProtocol X Y Z) (f : X × Y → Z) (x : X) (y : Y) :
     P.inputError f x y = ∑ mt : P.Pub × P.Transcript,
       @ite ℝ (P.out mt.1 mt.2 ≠ f (x, y)) (Classical.propDecidable _)
         (P.execPMF x y mt).toReal 0 := rfl
+
 /-- Per-input error probability is nonnegative. -/
 theorem inputError_nonneg (P : RandomizedProtocol X Y Z) (f : X × Y → Z) (x : X) (y : Y) :
     0 ≤ P.inputError f x y := by
       classical exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> positivity
+
 /-- Per-input error probability is at most `1`. -/
 theorem inputError_le_one (P : RandomizedProtocol X Y Z) (f : X × Y → Z) (x : X) (y : Y) :
     P.inputError f x y ≤ 1 := by
   classical exact (Finset.sum_le_sum fun _ _ ↦ by split_ifs <;> [exact le_rfl;
     positivity]).trans_eq (pSum1R (P.execPMF x y))
+
 /-- Distributional error probability of `P` for `f` under prior `μ`. -/
 @[expose] def distError [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (f : X × Y → Z)
     (μ : PMF (X × Y)) : ℝ := ∑ xy : X × Y, (μ xy).toReal * P.inputError f xy.1 xy.2
+
 lemma distError_def [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (f : X × Y → Z)
     (μ : PMF (X × Y)) :
     P.distError f μ = ∑ xy : X × Y, (μ xy).toReal * P.inputError f xy.1 xy.2 := rfl
+
 /-- Distributional error equals failure probability under `P.jointPMF μ`. -/
 theorem distError_eq_sum_jointPMF [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (f : X × Y → Z) (μ : PMF (X × Y)) :
@@ -294,21 +331,25 @@ theorem distError_eq_sum_jointPMF [Fintype X] [Fintype Y] (P : RandomizedProtoco
   exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦
     Finset.sum_congr rfl fun m _ ↦ Finset.sum_congr rfl fun tr _ ↦ by
       split_ifs <;> simp [jointPMF_apply, ENNReal.toReal_mul]
+
 /-- Distributional error under `PMF.pure xy` equals `P.inputError f xy.1 xy.2`. -/
 @[simp, grind =] theorem distError_pure [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (f : X × Y → Z) (xy : X × Y) : P.distError f (PMF.pure xy) = P.inputError f xy.1 xy.2 := by
   classical rw [distError_def, Finset.sum_eq_single xy (fun z _ hz ↦ by simp [PMF.pure_apply,
     hz]) (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
+
 /-- Distributional error is nonnegative. -/
 theorem distError_nonneg [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (f : X × Y → Z)
     (μ : PMF (X × Y)) : 0 ≤ P.distError f μ :=
   Finset.sum_nonneg fun xy _ ↦ mul_nonneg ENNReal.toReal_nonneg (P.inputError_nonneg f xy.1 xy.2)
+
 /-- Distributional error is at most `1`. -/
 theorem distError_le_one [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (f : X × Y → Z)
     (μ : PMF (X × Y)) : P.distError f μ ≤ 1 :=
   (Finset.sum_le_sum fun xy _ ↦
       mul_le_of_le_one_right ENNReal.toReal_nonneg (P.inputError_le_one f xy.1 xy.2)).trans_eq
     (pSum1R μ)
+
 /-- Base-2 internal information cost $I_2(M^+ : X \mid Y, M^0) + I_2(M^+ : Y \mid X, M^0)$. -/
 @[expose] def internalInfoCost [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) : ℝ :=
@@ -320,6 +361,7 @@ theorem distError_le_one [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) 
    Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.1, w.2.2.1)) -
    Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) +
    Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1)))
+
 lemma internalInfoCost_def [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) : P.internalInfoCost μ =
       (Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.2.2.2, w.2.1, w.2.2.1)) -
@@ -330,10 +372,12 @@ lemma internalInfoCost_def [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z
        Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.1, w.2.2.1)) -
        Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.2.2.2, w.1, w.2.1, w.2.2.1)) +
        Cslib.Probability.PMF.entropy ((P.jointPMF μ).map fun w ↦ (w.1, w.2.1, w.2.2.1))) := rfl
+
 private lemma ic_eq_raw [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     P.internalInfoCost μ = (Real.log 2)⁻¹ * rIC (P.jointPMF μ) := by
   have h2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
   rw [internalInfoCost_def, rIC]; dsimp only [pmfH]; field_simp [h2]
+
 /-- Input conditional-entropy reduction characterization of `internalInfoCost`. -/
 theorem internalInfoCost_eq_input_condEntropy_sub [Fintype X] [Fintype Y]
     (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
@@ -374,6 +418,7 @@ theorem internalInfoCost_eq_input_condEntropy_sub [Fintype X] [Fintype Y]
   have c4 := (mul_eq_mul_right_iff.1 hE4).resolve_right h2
   have c5 := (mul_eq_mul_right_iff.1 hE5).resolve_right h2
   field_simp [h2]; linarith
+
 /-- Log-ratio expectation characterization of `internalInfoCost` in base 2. -/
 theorem internalInfoCost_eq_sum_logb [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) :
@@ -403,6 +448,7 @@ theorem internalInfoCost_eq_sum_logb [Fintype X] [Fintype Y] (P : RandomizedProt
       _⟩ h ↦ by cases h; rfl),
     eInj J (fun w ↦ (w.2.2.2, w.1, w.2.2.1)) (fun v ↦ (v.2.1, v.2.2, v.1)) (fun ⟨_, _, _⟩ ⟨_, _,
       _⟩ h ↦ by cases h; rfl)]; ring
+
 private lemma cmi_bridge [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     P.internalInfoCost μ =
       Cslib.Probability.PMF.condMutualInfo
@@ -455,12 +501,14 @@ private lemma cmi_bridge [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) 
     exact Cslib.Probability.PMF.entropy_map_of_injective _ (fun ⟨_, _, _, _⟩ ⟨_, _, _,
       _⟩ h ↦ by cases h; rfl)
   rw [h1, h2, h3, h4, h5, h6]; ring
+
 /-- Internal information cost is nonnegative. -/
 theorem internalInfoCost_nonneg [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) : 0 ≤ P.internalInfoCost μ := by
   rw [cmi_bridge P μ]
   exact add_nonneg (Cslib.Probability.PMF.condMutualInfo_nonneg _)
     (Cslib.Probability.PMF.condMutualInfo_nonneg _)
+
 private lemma cmi_le_ent {Ω A B C : Type*} [Finite A] [Finite B] [Finite C]
     (p : PMF Ω) (U : Ω → A) (V : Ω → B) (W : Ω → C) :
     Cslib.Probability.PMF.condMutualInfo (p.map fun w ↦ (W w, U w, V w)) ≤
@@ -481,6 +529,7 @@ private lemma cmi_le_ent {Ω A B C : Type*} [Finite A] [Finite B] [Finite C]
     rw [h4, Cslib.Probability.PMF.entropy_map_of_injective _ (fun _ _ h ↦ (Prod.mk.inj h).2), h5,
       Cslib.Probability.PMF.entropy_pure, sub_zero]
   exact h1.trans (h2.trans_eq h3)
+
 private lemma condEnt_le_log_card {Ω α β : Type*} [Fintype α] [Fintype β] (p : PMF Ω) (U : Ω →
     α) (V : Ω → β) :
     pmfH (p.map fun w ↦ (U w, V w)) - pmfH (p.map V) ≤ Real.log (Fintype.card α) := by
@@ -500,6 +549,7 @@ private lemma condEnt_le_log_card {Ω α β : Type*} [Fintype α] [Fintype β] (
           Cslib.Probability.PMF.entropy (p.map V)) * Real.log 2 := by dsimp only [pmfH]; ring
     _ ≤ Real.logb 2 (Fintype.card α) * Real.log 2 := mul_le_mul_of_nonneg_right hle h2.le
     _ = Real.log (Fintype.card α) := by rw [Real.logb, div_mul_cancel₀ _ h2.ne']
+
 private lemma joint_pure_map [Fintype X] [Fintype Y] {α : Type*} (P : RandomizedProtocol X Y Z) (xy
     : X × Y)
     (g : X × Y × P.Pub × P.Transcript → α) (a : α) (hg : ∀ w, w.1 = xy.1 ∧ w.2.1 = xy.2 → g w = a) :
@@ -513,6 +563,7 @@ private lemma joint_pure_map [Fintype X] [Fintype Y] {α : Type*} (P : Randomize
     · rw [jointPMF_apply, PMF.pure_apply,
       ite_eq_right fun he ↦ h (hw.trans (hg w (Prod.ext_iff.1 he))), zero_mul]
     · rfl
+
 /-- Internal information cost vanishes under any Dirac input distribution. -/
 @[simp, grind =] theorem internalInfoCost_pure [Fintype X] [Fintype Y]
     (P : RandomizedProtocol X Y Z) (xy : X × Y) : P.internalInfoCost (PMF.pure xy) = 0 := by
@@ -526,12 +577,14 @@ private lemma joint_pure_map [Fintype X] [Fintype Y] {α : Type*} (P : Randomize
   rw [joint_pure_map P xy (fun w ↦ w.2.1) xy.2 (fun _ h ↦ h.2),
     Cslib.Probability.PMF.entropy_pure] at hB
   linarith
+
 private lemma map_drop_sub {Ω τ α : Type*} [Fintype τ] [Fintype α] [Subsingleton τ] (p : PMF Ω)
     (f : Ω → τ) (g : Ω → α) : pmfH (p.map fun w ↦ (f w, g w)) = pmfH (p.map g) := by
   obtain ⟨w₀, _⟩ := p.support_nonempty
   have h : (p.map fun w ↦ (f w, g w)) = (p.map g).map fun a ↦ (f w₀, a) := by
     rw [PMF.map_comp]; congr 1; funext w; exact Prod.ext (Subsingleton.elim _ _) rfl
   rw [h]; exact pmfHInj (p.map g) fun _ _ he ↦ (Prod.mk.inj he).2
+
 /-- Zero-round protocols have zero internal information cost. -/
 theorem internalInfoCost_zero_rounds [Fintype X] [Fintype Y] {P : RandomizedProtocol X Y Z}
     (h0 : P.rounds = 0) (μ : PMF (X × Y)) : P.internalInfoCost μ = 0 := by
@@ -540,6 +593,7 @@ theorem internalInfoCost_zero_rounds [Fintype X] [Fintype Y] {P : RandomizedProt
   rw [ic_eq_raw, rIC, map_drop_sub J (fun w ↦ w.2.2.2) (fun w ↦ (w.2.1, w.2.2.1)),
     map_drop_sub J (fun w ↦ w.2.2.2) (fun w ↦ (w.1, w.2.1, w.2.2.1)),
     map_drop_sub J (fun w ↦ w.2.2.2) (fun w ↦ (w.1, w.2.2.1))]; ring
+
 /-- Upper bound $I_2(\Pi; \mu) \le \log_2(|X| \cdot |Y|)$ on nonempty finite inputs. -/
 theorem internalInfoCost_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
@@ -552,6 +606,7 @@ theorem internalInfoCost_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonem
   have hcx : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
   have hcy : (0 : ℝ) < Fintype.card Y := Nat.cast_pos.2 Fintype.card_pos
   rw [Real.logb_mul hcx.ne' hcy.ne']; exact add_le_add hA hB
+
 /-- Construct a `RandomizedProtocol` from finite public-coin and round message alphabets. -/
 @[expose] def ofFintype {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} [Fintype R₀] [Nonempty R₀]
     [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -568,6 +623,7 @@ theorem internalInfoCost_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonem
     bobStep := fun t y m₀ h ↦ (bStep t y (e₀.symm m₀) (fun j ↦ (eΩ ⟨j.1,
         j.2.trans t.2⟩).symm (h j))).map (eΩ t)
     out := fun m₀ tr ↦ out (e₀.symm m₀) (fun t ↦ (eΩ t).symm (tr t)) }
+
 /-- Canonical execution-space equivalence for `RandomizedProtocol.ofFintype`. -/
 @[expose] def ofFintypeExecEquiv {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} [Fintype R₀] [Nonempty R₀]
     [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -579,6 +635,7 @@ theorem internalInfoCost_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonem
     ((Fintype.equivFin R₀).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm))
     (Equiv.piCongrRight fun t ↦
         (Fintype.equivFin (Ω t)).trans (finCongr (Nat.sub_add_cancel Fintype.card_pos).symm))
+
 /-- Pointwise evaluation of `(ofFintype ...).execPMF` along `ofFintypeExecEquiv`. -/
 theorem execPMF_ofFintype_apply {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} [Fintype R₀]
     [Nonempty R₀] [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -600,6 +657,7 @@ theorem execPMF_ofFintype_apply {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} 
   split_ifs <;>
     (rw [pMapE, (eΩ t).symm_apply_apply, e₀.symm_apply_apply]
      congr 2; funext j; exact (eΩ _).symm_apply_apply _)
+
 /-- Per-input error preservation formula for `RandomizedProtocol.ofFintype`. -/
 theorem inputError_ofFintype {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} [Fintype R₀] [Nonempty R₀]
     [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -619,6 +677,7 @@ theorem inputError_ofFintype {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*} [Fi
     change out (e₀.symm (e₀ r₀)) (fun t ↦ (eΩ t).symm (eΩ t (ω t))) = out r₀ ω
     rw [e₀.symm_apply_apply]; congr 1; funext t; exact (eΩ t).symm_apply_apply _
   rw [hout, execPMF_ofFintype_apply]
+
 /-- Distributional error preservation formula for `RandomizedProtocol.ofFintype`. -/
 theorem distError_ofFintype [Fintype X] [Fintype Y] {R₀ : Type*} {r : ℕ} {Ω : Fin r → Type*}
     [Fintype R₀] [Nonempty R₀] [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -631,6 +690,7 @@ theorem distError_ofFintype [Fintype X] [Fintype Y] {R₀ : Type*} {r : ℕ} {Ω
           if Even t.1 then aStep t xy.1 rω.1 (fun j ↦ rω.2 ⟨j.1, j.2.trans t.2⟩) (rω.2 t)
           else bStep t xy.2 rω.1 (fun j ↦ rω.2 ⟨j.1, j.2.trans t.2⟩) (rω.2 t)).toReal 0 := by
   rw [distError_def]; exact Finset.sum_congr rfl fun xy _ ↦ by rw [inputError_ofFintype]
+
 private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r : ℕ}
     {Ω : Fin r → Type*} [Fintype R₀]
     [Nonempty R₀] [Fintype R₀'] [∀ t, Fintype (Ω t)] [∀ t, Nonempty (Ω t)] (pub : PMF R₀)
@@ -659,6 +719,7 @@ private lemma ic_ofFintype_eqv [Fintype X] [Fintype Y] {R₀ R₀' : Type*} {r :
   rw [ic_eq_raw, hJm]
   exact congrArg ((Real.log 2)⁻¹ * ·)
     (rIC_inj q (eR.trans e₀) eTr (eR.trans e₀).injective eTr.injective)
+
 /-- Transporting an existing `RandomizedProtocol` through `ofFintype` preserves cost. -/
 theorem internalInfoCost_ofFintype_self [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z)
     (μ : PMF (X × Y)) :
@@ -668,6 +729,7 @@ theorem internalInfoCost_ofFintype_self [Fintype X] [Fintype Y] (P : RandomizedP
     rw [Equiv.refl_apply, jointPMF_apply, execPMF_apply]
     exact congrArg (μ (x, y) * ·) (congrArg (P.pubCoin m₀ * ·) (Finset.prod_congr rfl fun t _ ↦ by
       rw [stepPMF_def]; split_ifs <;> rfl)), ← ic_eq_raw]
+
 /-- Exact 2-round input-reveal protocol: Alice sends `x`, Bob sends `f(x, y)`. -/
 @[expose] def trivialExact [Fintype X] [Fintype Z] [Nonempty Z] (f : X × Y → Z) :
     RandomizedProtocol X Y Z :=
@@ -678,6 +740,7 @@ theorem internalInfoCost_ofFintype_self [Fintype X] [Fintype Y] (P : RandomizedP
       | Sum.inr _ => PMF.pure (Sum.inr (Classical.arbitrary Z))
     else PMF.pure (Sum.inr (Classical.arbitrary Z)))
     (fun _ tr ↦ match tr 1 with | Sum.inr z => z | Sum.inl _ => Classical.arbitrary Z)
+
 /-- `trivialExact f` has zero error on every input. -/
 @[simp, grind =] theorem inputError_trivialExact [Fintype X] [Fintype Z] [Nonempty Z]
     (f : X × Y → Z) (x : X) (y : Y) : (trivialExact f).inputError f x y = 0 := by
@@ -691,6 +754,7 @@ theorem internalInfoCost_ofFintype_self [Fintype X] [Fintype Y] (P : RandomizedP
         f (x, y); rw [hy])
     simp [hx, PMF.pure_apply, ite_eq_right hy]
   · simp [PMF.pure_apply, ite_eq_right hx]
+
 /-- `trivialExact f` has internal information cost at most $\log_2 |X| + \log_2 |Z|$. -/
 theorem internalInfoCost_trivialExact_le [Fintype X] [Fintype Y] [Nonempty X] [Fintype Z]
     [Nonempty Z] (f : X × Y → Z) (μ : PMF (X × Y)) :
@@ -730,6 +794,7 @@ theorem internalInfoCost_trivialExact_le [Fintype X] [Fintype Y] [Nonempty X] [F
           hω (funext fun t ↦ by fin_cases t <;> simp [detTr, h0w, h1w])
         simp [h0w, PMF.pure_apply, ite_eq_right h1w]
       · simp [PMF.pure_apply, ite_eq_right h0w]
+
 private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z) :
     RandomizedProtocol X Y Z :=
   ofFintype (Ω := fun _ : Fin 2 ↦ X ⊕ Y) (PMF.pure (0 : Fin 1))
@@ -737,6 +802,7 @@ private def inRev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y 
     (fun _ tr ↦ match tr 0, tr 1 with
       | Sum.inl x, Sum.inr y => f (x, y)
       | _, _ => f (Classical.arbitrary X, Classical.arbitrary Y))
+
 private lemma inputErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (x : X) (y : Y) : (inRev f).inputError f x y = 0 := by
   classical rw [inRev, inputError_ofFintype]
@@ -759,55 +825,69 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
 open RandomizedProtocol in
 private lemma distErr_rev [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (f : X × Y → Z)
     (μ : PMF (X × Y)) : (inRev f).distError f μ = 0 := by rw [distError_def]; simp [inputErr_rev]
+
 /-- Distributional information complexity $\mathrm{IC}_\mu(f, \varepsilon)$. -/
 @[expose] def distInfoComplexity [Fintype X] [Fintype Y] (f : X × Y → Z) (μ : PMF (X × Y))
     (ε : ℝ) : ℝ :=
   sInf { c : ℝ | ∃ P : RandomizedProtocol X Y Z, P.distError f μ ≤ ε ∧ P.internalInfoCost μ = c }
+
 lemma distInfoComplexity_def [Fintype X] [Fintype Y] (f : X × Y → Z) (μ : PMF (X × Y)) (ε : ℝ) :
     distInfoComplexity f μ ε = sInf { c : ℝ | ∃ P : RandomizedProtocol X Y Z,
       P.distError f μ ≤ ε ∧ P.internalInfoCost μ = c } := rfl
+
 /-- Max-distributional information complexity $\mathrm{IC}_D(f, \varepsilon)$. -/
 @[expose] def maxDistInfoComplexity [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) : ℝ :=
   sSup (Set.range fun μ : PMF (X × Y) ↦ distInfoComplexity f μ ε)
+
 lemma maxDistInfoComplexity_def [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) :
     maxDistInfoComplexity f ε = sSup (Set.range fun μ : PMF (X × Y) ↦ distInfoComplexity f μ ε) :=
   rfl
+
 /-- Worst-case internal information cost $\sup_\mu I_2(\Pi; \mu)$. -/
 @[expose] def worstCaseInfoCost [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) : ℝ :=
   sSup (Set.range fun μ : PMF (X × Y) ↦ P.internalInfoCost μ)
+
 lemma worstCaseInfoCost_def [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) :
     worstCaseInfoCost P = sSup (Set.range fun μ : PMF (X × Y) ↦ P.internalInfoCost μ) := rfl
+
 /-- Worst-case interactive information complexity $\mathrm{IC}(f, \varepsilon)$. -/
 @[expose] def infoComplexity [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) : ℝ :=
   sInf { c : ℝ | ∃ P : RandomizedProtocol X Y Z,
     (∀ x y, P.inputError f x y ≤ ε) ∧ worstCaseInfoCost P = c }
+
 lemma infoComplexity_def [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) :
     infoComplexity f ε = sInf { c : ℝ | ∃ P : RandomizedProtocol X Y Z,
       (∀ x y, P.inputError f x y ≤ ε) ∧ worstCaseInfoCost P = c } := rfl
+
 /-- Worst-case internal information cost is nonnegative. -/
 theorem worstCaseInfoCost_nonneg [Fintype X] [Fintype Y] (P : RandomizedProtocol X Y Z) :
     0 ≤ worstCaseInfoCost P := Real.sSup_nonneg fun _ ⟨μ, hμ⟩ ↦ hμ ▸ P.internalInfoCost_nonneg μ
+
 /-- Internal information cost at any prior `μ` is bounded by `worstCaseInfoCost P`. -/
 theorem internalInfoCost_le_worstCaseInfoCost [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (P : RandomizedProtocol X Y Z) (μ : PMF (X × Y)) :
     P.internalInfoCost μ ≤ worstCaseInfoCost P :=
   le_csSup ⟨Real.logb 2 (Fintype.card X * Fintype.card Y), fun _ ⟨ν,
       hν⟩ ↦ hν ▸ P.internalInfoCost_le_log_card ν⟩ ⟨μ, rfl⟩
+
 /-- Upper bound criterion for `worstCaseInfoCost P`. -/
 theorem worstCaseInfoCost_le [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (P : RandomizedProtocol X Y Z) {c : ℝ} (h : ∀ μ : PMF (X × Y), P.internalInfoCost μ ≤ c) :
     worstCaseInfoCost P ≤ c :=
   csSup_le ⟨P.internalInfoCost (PMF.pure (Classical.arbitrary _)), ⟨_, rfl⟩⟩ fun _ ⟨μ,
     hμ⟩ ↦ hμ ▸ h μ
+
 /-- Distributional information complexity is nonnegative. -/
 theorem distInfoComplexity_nonneg [Fintype X] [Fintype Y] (f : X × Y → Z) (μ : PMF (X × Y))
     (ε : ℝ) : 0 ≤ distInfoComplexity f μ ε :=
   Real.sInf_nonneg fun _ ⟨P, _, hP⟩ ↦ hP ▸ P.internalInfoCost_nonneg μ
+
 /-- Any protocol with distributional error at most `ε` upper-bounds `distInfoComplexity f μ ε`. -/
 theorem distInfoComplexity_le_of_distError_le [Fintype X] [Fintype Y] {f : X × Y → Z}
     {μ : PMF (X × Y)} {ε : ℝ} {P : RandomizedProtocol X Y Z} (herr : P.distError f μ ≤ ε) :
     distInfoComplexity f μ ε ≤ P.internalInfoCost μ :=
   csInf_le ⟨0, fun _ ⟨Q, _, hQ⟩ ↦ hQ ▸ Q.internalInfoCost_nonneg μ⟩ ⟨P, herr, rfl⟩
+
 /-- Distributional information complexity is bounded by $\log_2 |X| + \log_2 |Z|$. -/
 theorem distInfoComplexity_le_log_card [Fintype X] [Fintype Y] [Nonempty X]
     [Fintype Z] [Nonempty Z] (f : X × Y → Z) (μ : PMF (X × Y)) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -815,6 +895,7 @@ theorem distInfoComplexity_le_log_card [Fintype X] [Fintype Y] [Nonempty X]
   (distInfoComplexity_le_of_distError_le (P := RandomizedProtocol.trivialExact f) (by
     rw [RandomizedProtocol.distError_def]; simp [hε])).trans
       (RandomizedProtocol.internalInfoCost_trivialExact_le f μ)
+
 /-- Distributional information complexity is antitone in `ε`. -/
 theorem distInfoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (f : X × Y → Z) (μ : PMF (X × Y)) {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (h : ε₁ ≤ ε₂) :
@@ -822,10 +903,12 @@ theorem distInfoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Nonemp
   csInf_le_csInf ⟨0, fun _ ⟨P, _, hP⟩ ↦ hP ▸ P.internalInfoCost_nonneg μ⟩
     ⟨_, RandomizedProtocol.inRev f, by simpa [distErr_rev], rfl⟩ fun _ ⟨P, herr, hP⟩ ↦ ⟨P,
         herr.trans h, hP⟩
+
 /-- Max-distributional information complexity is nonnegative. -/
 theorem maxDistInfoComplexity_nonneg [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) :
     0 ≤ maxDistInfoComplexity f ε := Real.sSup_nonneg fun _ ⟨μ,
         hμ⟩ ↦ hμ ▸ distInfoComplexity_nonneg f μ ε
+
 /-- Distributional information complexity at `μ` is bounded by `maxDistInfoComplexity f ε`. -/
 theorem distInfoComplexity_le_maxDistInfoComplexity [Fintype X] [Fintype Y] [Nonempty X]
     [Nonempty Y] (f : X × Y → Z) (μ : PMF (X × Y)) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -834,12 +917,14 @@ theorem distInfoComplexity_le_maxDistInfoComplexity [Fintype X] [Fintype Y] [Non
     (distInfoComplexity_le_of_distError_le (P := RandomizedProtocol.inRev f)
       (by simpa [distErr_rev])).trans ((RandomizedProtocol.inRev f).internalInfoCost_le_log_card
           ν)⟩ ⟨μ, rfl⟩
+
 /-- Max-distributional information complexity is bounded by $\log_2 |X| + \log_2 |Z|$. -/
 theorem maxDistInfoComplexity_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     [Fintype Z] [Nonempty Z] (f : X × Y → Z) {ε : ℝ} (hε : 0 ≤ ε) :
     maxDistInfoComplexity f ε ≤ Real.logb 2 (Fintype.card X) + Real.logb 2 (Fintype.card Z) :=
   csSup_le ⟨_, ⟨PMF.pure (Classical.arbitrary _), rfl⟩⟩ fun _ ⟨μ,
     hμ⟩ ↦ hμ ▸ distInfoComplexity_le_log_card f μ hε
+
 /-- Max-distributional information complexity is antitone in `ε`. -/
 theorem maxDistInfoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (f : X × Y → Z) {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (h : ε₁ ≤ ε₂) :
@@ -847,14 +932,17 @@ theorem maxDistInfoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Non
   csSup_le ⟨_, ⟨PMF.pure (Classical.arbitrary _), rfl⟩⟩ fun _ ⟨μ, hμ⟩ ↦
     hμ ▸ (distInfoComplexity_antitone f μ hε₁ h).trans (distInfoComplexity_le_maxDistInfoComplexity
         f μ hε₁)
+
 /-- Worst-case information complexity is nonnegative. -/
 theorem infoComplexity_nonneg [Fintype X] [Fintype Y] (f : X × Y → Z) (ε : ℝ) :
     0 ≤ infoComplexity f ε := Real.sInf_nonneg fun _ ⟨P, _, hP⟩ ↦ hP ▸ worstCaseInfoCost_nonneg P
+
 /-- Any protocol with per-input error at most `ε` upper-bounds `infoComplexity f ε`. -/
 theorem infoComplexity_le_of_inputError_le [Fintype X] [Fintype Y] {f : X × Y → Z} {ε : ℝ}
     {P : RandomizedProtocol X Y Z} (herr : ∀ x y, P.inputError f x y ≤ ε) :
     infoComplexity f ε ≤ worstCaseInfoCost P :=
   csInf_le ⟨0, fun _ ⟨Q, _, hQ⟩ ↦ hQ ▸ worstCaseInfoCost_nonneg Q⟩ ⟨P, herr, rfl⟩
+
 /-- Worst-case information complexity is bounded by $\log_2 |X| + \log_2 |Z|$. -/
 theorem infoComplexity_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     [Fintype Z] [Nonempty Z] (f : X × Y → Z) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -862,6 +950,7 @@ theorem infoComplexity_le_log_card [Fintype X] [Fintype Y] [Nonempty X] [Nonempt
   (infoComplexity_le_of_inputError_le (P := RandomizedProtocol.trivialExact f) fun _ _ ↦
       by simp [hε]).trans
     (worstCaseInfoCost_le _ fun μ ↦ RandomizedProtocol.internalInfoCost_trivialExact_le f μ)
+
 /-- Worst-case information complexity is antitone in `ε`. -/
 theorem infoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (f : X × Y → Z) {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (h : ε₁ ≤ ε₂) :
@@ -870,6 +959,7 @@ theorem infoComplexity_antitone [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y
     ⟨_, RandomizedProtocol.inRev f,
       fun x y ↦ by rw [RandomizedProtocol.inputErr_rev]; exact hε₁, rfl⟩
     fun _ ⟨P, herr, hP⟩ ↦ ⟨P, fun x y ↦ (herr x y).trans h, hP⟩
+
 /-- Weak minimax inequality: $\mathrm{IC}_D(f, \varepsilon) \le \mathrm{IC}(f, \varepsilon)$. -/
 theorem maxDistInfoComplexity_le_infoComplexity [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     (f : X × Y → Z) {ε : ℝ} (hε : 0 ≤ ε) : maxDistInfoComplexity f ε ≤ infoComplexity f ε := by

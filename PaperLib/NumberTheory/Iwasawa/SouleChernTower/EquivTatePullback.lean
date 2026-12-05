@@ -50,12 +50,19 @@ universe u
 
 section Abbrevs
 private abbrev EBC := @equivBaseChangeFunctor
+
 private abbrev ETop := @equivEtaleTopology
+
 private abbrev ESite := @EquivEtaleSite
+
 private abbrev ModSh := @EquivModSheaf
+
 private abbrev MMod (n : ℕ) := ModuleCat.{u} (ZModULift.{u} n)
+
 private abbrev S2P := @sheafToPresheaf
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
 
 private lemma sh_ext {C A : Type*} [Category* C] [Category* A] {J : GrothendieckTopology C}

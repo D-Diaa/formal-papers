@@ -67,11 +67,14 @@ theorem lowerBidiag_def : lowerBidiag α β = of fun (i j : Fin k) ↦
 
 @[simp, grind =] theorem lowerBidiag_apply_self (i : Fin k) : lowerBidiag α β i i = α i := by
   simp [lowerBidiag]
+
 @[simp, grind =] theorem lowerBidiag_apply_subdiag (j : Fin (k - 1)) :
     lowerBidiag α β ⟨(j : ℕ) + 1, by omega⟩ ⟨(j : ℕ), by omega⟩ = β j := by simp [lowerBidiag]
+
 /-- Subdiagonal entry `(i, j)` of `Matrix.lowerBidiag α β` when `i = j + 1`. -/
 theorem lowerBidiag_apply_of_eq_add_one {i j : Fin k} (hij : (i : ℕ) = (j : ℕ) + 1) :
     lowerBidiag α β i j = β ⟨(j : ℕ), by omega⟩ := by simp [lowerBidiag, hij]
+
 /-- Off-band entries of `Matrix.lowerBidiag α β` vanish. -/
 theorem lowerBidiag_apply_ne {i j : Fin k} (hij : (i : ℕ) ≠ (j : ℕ) ∧ (i : ℕ) ≠ (j : ℕ) + 1) :
     lowerBidiag α β i j = 0 := by simp [lowerBidiag, hij.1, hij.2]
@@ -154,6 +157,7 @@ theorem craigCoeff_def {k : ℕ} (β₁ : K) (α : Fin k → K) (β : Fin (k - 1
 @[simp, grind =] theorem craigCoeff_zero {k : ℕ} (hk : 0 < k) (β₁ : K)
     (α : Fin k → K) (β : Fin (k - 1) → K) :
     craigCoeff β₁ α β ⟨0, hk⟩ = β₁ / α ⟨0, hk⟩ := rfl
+
 @[simp, grind =] theorem craigCoeff_succ {k : ℕ} {i : ℕ} (hi : i + 1 < k) (β₁ : K)
     (α : Fin k → K) (β : Fin (k - 1) → K) :
     craigCoeff β₁ α β ⟨i + 1, hi⟩ =
@@ -303,29 +307,36 @@ variable {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {r₀ : Fin m → ℝ}
 /-- Left basis columns are orthonormal (`Uᵀ * U = 1`). -/
 theorem transpose_U_mul_self (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) : Uᵀ * U = 1 :=
   h.1
+
 /-- Right basis columns are orthonormal (`Vᵀ * V = 1`). -/
 theorem transpose_V_mul_self (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) : Vᵀ * V = 1 :=
   h.2.1
+
 /-- Initial vector alignment (`β₁ • U.col ⟨0, hk⟩ = r₀`) when `0 < k`. -/
 theorem smul_col_zero (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) (hk : 0 < k) :
     β₁ • U.col ⟨0, hk⟩ = r₀ := h.2.2.1 hk
+
 /-- Continuation vector orthogonality (`Uᵀ *ᵥ uNext = 0`). -/
 theorem transpose_U_mulVec_uNext (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) :
     Uᵀ *ᵥ uNext = 0 := h.2.2.2.1
+
 /-- Forward Golub–Kahan recurrence for `A * V`. -/
 theorem mul_V_eq (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) :
     A * V = U * lowerBidiag α β +
       (if hk : 0 < k then
         βNext • vecMulVec uNext (Pi.single ⟨k - 1, Nat.sub_one_lt_of_lt hk⟩ 1) else 0) :=
   h.2.2.2.2.1
+
 /-- Forward Golub–Kahan recurrence for `A * V` when `0 < k`. -/
 theorem mul_V_eq_of_pos (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) (hk : 0 < k) :
     A * V = U * lowerBidiag α β +
       βNext • vecMulVec uNext (Pi.single ⟨k - 1, Nat.sub_one_lt_of_lt hk⟩ 1) := by
   simpa [hk] using h.mul_V_eq
+
 /-- Adjoint Golub–Kahan recurrence `Aᵀ * U = V * (lowerBidiag α β)ᵀ`. -/
 theorem transpose_A_mul_U (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) :
     Aᵀ * U = V * (lowerBidiag α β)ᵀ := h.2.2.2.2.2
+
 /-- Transposed adjoint recurrence `Uᵀ * A = lowerBidiag α β * Vᵀ`. -/
 theorem transpose_U_mul_A (h : IsGolubKahanBidiag A r₀ U V α β₁ β βNext uNext) :
     Uᵀ * A = lowerBidiag α β * Vᵀ := by
@@ -460,10 +471,12 @@ section CraigMethod
 noncomputable def craigIterate {n k : ℕ} (x₀ : Fin n → ℝ) (V : Matrix (Fin n) (Fin k) ℝ)
     (β₁ : ℝ) (α : Fin k → ℝ) (β : Fin (k - 1) → ℝ) : Fin n → ℝ :=
   x₀ + V *ᵥ craigCoeff β₁ α β
+
 /-- Definitional expansion of `Matrix.craigIterate`. -/
 theorem craigIterate_def {n k : ℕ} (x₀ : Fin n → ℝ) (V : Matrix (Fin n) (Fin k) ℝ)
     (β₁ : ℝ) (α : Fin k → ℝ) (β : Fin (k - 1) → ℝ) :
     craigIterate x₀ V β₁ α β = x₀ + V *ᵥ craigCoeff β₁ α β := rfl
+
 /-- At `k = 0`, `Matrix.craigIterate` equals the initial guess `x₀`. -/
 @[simp, grind =] theorem craigIterate_zero {n : ℕ} (x₀ : Fin n → ℝ)
     (V : Matrix (Fin n) (Fin 0) ℝ) (β₁ : ℝ) (α : Fin 0 → ℝ) (β : Fin (0 - 1) → ℝ) :

@@ -735,9 +735,13 @@ noncomputable instance : SMul ℂ (LinearODESol Ω A) where
       eq_zero_of_notMem := fun z hz ↦ by simp [y.eq_zero_of_notMem z hz] }
 
 @[simp] lemma zero_apply (z : ℂ) : (0 : LinearODESol Ω A) z = 0 := rfl
+
 @[simp] lemma add_apply (y₁ y₂ : LinearODESol Ω A) (z : ℂ) : (y₁ + y₂) z = y₁ z + y₂ z := rfl
+
 @[simp] lemma neg_apply (y : LinearODESol Ω A) (z : ℂ) : (-y) z = -y z := rfl
+
 @[simp] lemma sub_apply (y₁ y₂ : LinearODESol Ω A) (z : ℂ) : (y₁ - y₂) z = y₁ z - y₂ z := rfl
+
 @[simp] lemma smul_apply (c : ℂ) (y : LinearODESol Ω A) (z : ℂ) : (c • y) z = c • y z := rfl
 
 noncomputable instance : AddCommGroup (LinearODESol Ω A) where

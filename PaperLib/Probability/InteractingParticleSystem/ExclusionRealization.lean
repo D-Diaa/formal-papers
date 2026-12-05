@@ -104,19 +104,25 @@ private lemma isCadlag_exists_bound {T : ℝ} {g : Icc (0 : ℝ) T → ℝ} (hg 
   rcases (Metric.isBounded_iff_subset_closedBall (0 : ℝ)).mp
     (isBounded_image_of_isCadlag_of_isCompact hg isCompact_univ) with ⟨B, hB⟩
   exact ⟨B, fun u ↦ by simpa [Real.norm_eq_abs, Real.dist_eq] using hB ⟨u, mem_univ u, rfl⟩⟩
+
 private noncomputable def erPt (t : ℝ) (n k : ℕ) : ℝ := (k : ℝ) * t / ((n : ℝ) + 1)
+
 private lemma erPt_le_of_le {t : ℝ} (ht : 0 ≤ t) {n k : ℕ} (hk : k ≤ n + 1) : erPt t n k ≤ t :=
   (div_le_iff₀ (by positivity : (0 : ℝ) < (n : ℝ) + 1)).mpr <|
     (mul_le_mul_of_nonneg_right (by exact_mod_cast hk : (k : ℝ) ≤ (n : ℝ) + 1) ht).trans_eq
       (mul_comm _ _)
+
 private noncomputable def erGridPt {T : ℝ} (t : Icc (0 : ℝ) T) (n : ℕ) (j : Fin (n + 1)) :
     Icc (0 : ℝ) T :=
   ⟨erPt t n (j + 1), div_nonneg (mul_nonneg (Nat.cast_nonneg _) t.2.1) (by positivity),
     (erPt_le_of_le t.2.1 (Nat.succ_le_of_lt j.2)).trans t.2.2⟩
+
 private lemma erGridPt_le {T : ℝ} (t : Icc (0 : ℝ) T) (n : ℕ) (j : Fin (n + 1)) :
     erGridPt t n j ≤ t := erPt_le_of_le t.2.1 (Nat.succ_le_of_lt j.2)
+
 private noncomputable def erCell {T : ℝ} (t : Icc (0 : ℝ) T) (n : ℕ) (j : Fin (n + 1)) : Set ℝ :=
   Ico (erPt t n j) (erPt t n (j + 1))
+
 private noncomputable def erStepFn {T : ℝ} (g : Icc (0 : ℝ) T → ℝ) (t : Icc (0 : ℝ) T)
     (n : ℕ) (s : ℝ) : ℝ :=
   ∑ j : Fin (n + 1), (erCell t n j).indicator (fun _ ↦ g (erGridPt t n j)) s
@@ -340,16 +346,19 @@ theorem abs_exclusionDynkinMartingale_le {T : ℝ} (hT : 0 ≤ T) {c : S → S �
 noncomputable def exclusionFieldPath {T : ℝ} (b : ℝ) {w : S → ℝ} (hw : Summable w)
     (X : SkorokhodIcc T (S → Bool)) : SkorokhodIcc T ℝ :=
   X.map (exclusionField b w) (continuous_exclusionField hw)
+
 @[simp, grind =]
 theorem exclusionFieldPath_apply {T : ℝ} (b : ℝ) {w : S → ℝ} (hw : Summable w)
     (X : SkorokhodIcc T (S → Bool)) (t : Icc (0 : ℝ) T) :
     exclusionFieldPath b hw X t = exclusionField b w (X t) := rfl
+
 /-- Continuity of `exclusionFieldPath b hw`. -/
 @[continuity, fun_prop]
 theorem continuous_exclusionFieldPath {T : ℝ} (b : ℝ) {w : S → ℝ} (hw : Summable w) :
     Continuous (exclusionFieldPath (T := T) b hw) :=
   (SkorokhodIcc.uniformContinuous_map
     (CompactSpace.uniformContinuous_of_continuous (continuous_exclusionField hw))).continuous
+
 /-- Borel measurability of `exclusionFieldPath b hw`. -/
 @[fun_prop]
 theorem measurable_exclusionFieldPath {T : ℝ} (b : ℝ) {w : S → ℝ} (hw : Summable w) :
@@ -363,6 +372,7 @@ noncomputable def exclusionDriftIntegralPath {T : ℝ} (hT : 0 ≤ T) {c : S →
       ∫ s in (0 : ℝ)..(t : ℝ), exclusionField b (exclusionDriftWeight c w) (X (clampTimeIcc hT s)),
     continuous_integral_config hT
       (continuous_exclusionField (summable_exclusionDriftWeight hc hw)) X⟩
+
 @[simp, grind =]
 theorem exclusionDriftIntegralPath_apply {T : ℝ} (hT : 0 ≤ T) {c : S → S → ℝ}
     (hc : IsSymmetricExclusionRate c) (b : ℝ) {w : S → ℝ} (hw : Summable w)
@@ -371,6 +381,7 @@ theorem exclusionDriftIntegralPath_apply {T : ℝ} (hT : 0 ≤ T) {c : S → S �
       ∫ s in (0 : ℝ)..(t : ℝ),
         exclusionField b (exclusionDriftWeight c w) (X (clampTimeIcc hT s)) :=
   rfl
+
 private lemma measurable_skorokhodIcc_of_eval {Ω : Type*} [MeasurableSpace Ω] {T : ℝ}
     (hT : 0 < T) {Φ : Ω → SkorokhodIcc T ℝ}
     (hΦ : ∀ t : Icc (0 : ℝ) T, Measurable (fun ω ↦ Φ ω t)) : Measurable Φ := by
@@ -378,6 +389,7 @@ private lemma measurable_skorokhodIcc_of_eval {Ω : Type*} [MeasurableSpace Ω] 
   rw [SkorokhodIcc.instMeasurableSpace_eq_cylindricalMeasurableSpace hT,
     SkorokhodIcc.cylindricalMeasurableSpace_def, MeasurableSpace.comap_iSup]
   exact iSup_le fun t ↦ by rw [MeasurableSpace.comap_comp]; exact (hΦ t).comap_le
+
 /-- Borel measurability of `exclusionDriftIntegralPath` on countable site spaces. -/
 @[fun_prop]
 theorem measurable_exclusionDriftIntegralPath [Countable S] {T : ℝ} (hT : 0 ≤ T) {c : S → S → ℝ}
@@ -397,11 +409,13 @@ noncomputable def exclusionDynkinMartingalePath {T : ℝ} (hT : 0 ≤ T) {c : S 
     (X : SkorokhodIcc T (S → Bool)) : SkorokhodIcc T ℝ :=
   exclusionFieldPath b hw X - SkorokhodIcc.const (exclusionField b w (X ⟨0, le_rfl, hT⟩)) -
     exclusionDriftIntegralPath hT hc b hw X
+
 @[simp, grind =]
 theorem exclusionDynkinMartingalePath_apply {T : ℝ} (hT : 0 ≤ T) {c : S → S → ℝ}
     (hc : IsSymmetricExclusionRate c) (b : ℝ) {w : S → ℝ} (hw : Summable w)
     (X : SkorokhodIcc T (S → Bool)) (t : Icc (0 : ℝ) T) :
     exclusionDynkinMartingalePath hT hc b hw X t = exclusionDynkinMartingale hT c b w t X := rfl
+
 /-- Borel measurability of `exclusionDynkinMartingalePath` on countable site spaces. -/
 @[fun_prop]
 theorem measurable_exclusionDynkinMartingalePath [Countable S] {T : ℝ} (hT : 0 ≤ T) {c : S → S → ℝ}
@@ -506,6 +520,7 @@ private lemma integrable_exclusionQuadVar (hc : IsSymmetricExclusionRate c) {w :
     ((t : ℝ) * ((1 / 2 : ℝ) * ∑' x, ∑' y, c x y * (w y - w x) ^ 2)) (Eventually.of_forall fun X ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (exclusionQuadVar_nonneg hT.le hc.nonneg w t X)]
       exact exclusionQuadVar_le hT.le hc hw t X)
+
 private lemma integrable_exclusionDynkinMartingale_sq (hc : IsSymmetricExclusionRate c)
     {w : S → ℝ} (hw : Summable w) (t : Icc (0 : ℝ) T) :
     Integrable (fun X ↦ (exclusionDynkinMartingale hT.le c (b : ℝ) w t X) ^ 2) P.toMeasure :=

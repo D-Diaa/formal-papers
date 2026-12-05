@@ -91,14 +91,19 @@ namespace Edge
 
 /-- The transposition `(i j) ∈ Perm (Fin n)` attached to an ordered edge `e = (i, j)`. -/
 def perm {n : ℕ} (e : Edge n) : Equiv.Perm (Fin n) := Equiv.swap e.fst e.snd
+
 lemma perm_def {n : ℕ} (e : Edge n) : e.perm = Equiv.swap e.fst e.snd := by rfl
+
 @[simp] lemma perm_mul_self {n : ℕ} (e : Edge n) : e.perm * e.perm = 1 :=
   Equiv.swap_mul_self e.fst e.snd
+
 @[simp] lemma perm_inv {n : ℕ} (e : Edge n) : e.perm⁻¹ = e.perm := Equiv.swap_inv e.fst e.snd
 
 /-- The two-element support `{i, j} ⊆ Fin n` of an ordered edge `e = (i, j)`. -/
 def support {n : ℕ} (e : Edge n) : Finset (Fin n) := {e.fst, e.snd}
+
 lemma support_def {n : ℕ} (e : Edge n) : e.support = {e.fst, e.snd} := by rfl
+
 lemma fst_ne_snd {n : ℕ} (e : Edge n) : e.fst ≠ e.snd := ne_of_lt e.lt
 
 end Edge
@@ -117,23 +122,35 @@ section ModuleStructure
 variable {K : Type*} [CommRing K] {n : ℕ}
 
 instance instZero : Zero (GenSpace K n) := ⟨⟨0⟩⟩
+
 noncomputable instance instAdd : Add (GenSpace K n) := ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 noncomputable instance instNeg : Neg (GenSpace K n) := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 noncomputable instance instSub : Sub (GenSpace K n) := ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (GenSpace K n) := ⟨fun m x ↦ ⟨m • x.toFinsupp⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (GenSpace K n) := ⟨fun m x ↦ ⟨m • x.toFinsupp⟩⟩
+
 noncomputable instance instSMul : SMul K (GenSpace K n) := ⟨fun r x ↦ ⟨r • x.toFinsupp⟩⟩
+
 noncomputable instance instSMulMulOpposite : SMul Kᵐᵒᵖ (GenSpace K n) :=
   ⟨fun r x ↦ ⟨r.unop • x.toFinsupp⟩⟩
 
 @[simp] lemma toFinsupp_zero : (0 : GenSpace K n).toFinsupp = 0 := by rfl
+
 @[simp] lemma toFinsupp_add (x y : GenSpace K n) : (x + y).toFinsupp = x.toFinsupp + y.toFinsupp :=
   by rfl
+
 @[simp] lemma toFinsupp_neg (x : GenSpace K n) : (-x).toFinsupp = -x.toFinsupp := by rfl
+
 @[simp] lemma toFinsupp_sub (x y : GenSpace K n) : (x - y).toFinsupp = x.toFinsupp - y.toFinsupp :=
   by rfl
+
 @[simp] lemma toFinsupp_smul (r : K) (x : GenSpace K n) : (r • x).toFinsupp = r • x.toFinsupp :=
   by rfl
+
 @[simp] lemma toFinsupp_op_smul (r : Kᵐᵒᵖ) (x : GenSpace K n) :
     (r • x).toFinsupp = r.unop • x.toFinsupp := by rfl
 
@@ -164,6 +181,7 @@ def equivFinsupp : GenSpace K n ≃ₗ[K] (Edge n →₀ K) :=
 
 @[simp, grind =] lemma equivFinsupp_apply (v : GenSpace K n) :
     equivFinsupp K n v = v.toFinsupp := by rfl
+
 @[simp, grind =] lemma equivFinsupp_symm_apply (f : Edge n →₀ K) :
     (equivFinsupp K n).symm f = ⟨f⟩ := by rfl
 
@@ -174,16 +192,23 @@ noncomputable def basis : Module.Basis (Edge n) K (GenSpace K n) :=
 
 /-- Basis scalar multiple `r • e` in `GenSpace K n`. -/
 noncomputable def single (e : Edge n) (r : K) : GenSpace K n := ⟨Finsupp.single e r⟩
+
 lemma single_def (e : Edge n) (r : K) : single e r = ⟨Finsupp.single e r⟩ := by rfl
+
 @[simp, grind =] lemma toFinsupp_single (e : Edge n) (r : K) :
     (single e r).toFinsupp = Finsupp.single e r := by rfl
+
 @[simp] lemma basis_apply (e : Edge n) : basis K n e = single e (1 : K) := by rfl
+
 @[simp] lemma single_zero (e : Edge n) : single e (0 : K) = 0 :=
   GenSpace.ext (Finsupp.single_zero e)
+
 lemma single_add (e : Edge n) (r s : K) : single e (r + s) = single e r + single e s :=
   GenSpace.ext (Finsupp.single_add e r s)
+
 @[simp] lemma smul_single (r s : K) (e : Edge n) : r • single e s = single e (r * s) :=
   GenSpace.ext (Finsupp.smul_single r e s)
+
 lemma single_injective (e : Edge n) : Function.Injective (single (K := K) e) := fun _ _ h ↦ by
   simpa using congrArg (fun x : GenSpace K n ↦ x.toFinsupp e) h
 
@@ -193,14 +218,18 @@ noncomputable def gen (i j : Fin n) : GenSpace K n :=
   if h : i < j then single ⟨i, j, h⟩ 1
   else if h' : j < i then -single ⟨j, i, h'⟩ 1
   else 0
+
 lemma gen_def (i j : Fin n) :
     gen (K := K) i j =
       if h : i < j then single ⟨i, j, h⟩ 1
       else if h' : j < i then -single ⟨j, i, h'⟩ 1
       else 0 := by rfl
+
 @[simp, grind =] lemma gen_self (i : Fin n) : gen (K := K) i i = 0 := by simp [gen]
+
 @[simp, grind =] lemma gen_of_lt {i j : Fin n} (h : i < j) :
     gen (K := K) i j = single ⟨i, j, h⟩ 1 := by simp [gen, h]
+
 lemma gen_of_gt {i j : Fin n} (h : j < i) :
     gen (K := K) i j = -single ⟨j, i, h⟩ 1 := by simp [gen, h, not_lt.mpr (le_of_lt h)]
 
@@ -265,11 +294,14 @@ noncomputable def permEquiv (σ : Equiv.Perm (Fin n)) : GenSpace K n ≃ₗ[K] G
 
 @[simp, grind =] lemma permEquiv_single (σ : Equiv.Perm (Fin n)) (e : Edge n) (r : K) :
     permEquiv (K := K) σ (single e r) = r • gen (σ e.fst) (σ e.snd) := liftEdge_single _ e r
+
 @[simp, grind =] lemma permEquiv_gen (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     permEquiv (K := K) σ (gen i j) = gen (σ i) (σ j) := permLinear_gen σ i j
+
 @[simp] lemma permEquiv_one :
     permEquiv (K := K) (1 : Equiv.Perm (Fin n)) = LinearEquiv.refl K _ :=
   LinearEquiv.toLinearMap_injective (linearMap_ext fun i j ↦ by simp)
+
 lemma permEquiv_mul (σ τ : Equiv.Perm (Fin n)) (v : GenSpace K n) :
     permEquiv (K := K) (σ * τ) v = permEquiv σ (permEquiv τ v) :=
   LinearMap.congr_fun
@@ -298,6 +330,7 @@ instance instIsScalarTowerMonoidAlgebra :
 @[simp] lemma single_one_smul_apply (σ : Equiv.Perm (Fin n)) (v : GenSpace K n) :
     MonoidAlgebra.single σ (1 : K) • v = permEquiv (K := K) σ v := by
   change repAlgHom (MonoidAlgebra.single σ (1 : K)) v = _; simp [repAlgHom]
+
 lemma single_one_smul_gen (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     MonoidAlgebra.single σ (1 : K) • gen (K := K) i j = gen (σ i) (σ j) := by
   rw [single_one_smul_apply, permEquiv_gen]
@@ -391,17 +424,21 @@ variable (K n) in
 /-- Canonical quotient `K`-algebra map `TensorAlgebra K (GenSpace K n) →ₐ[K] E_n`. -/
 noncomputable def mk : TensorAlgebra K (GenSpace K n) →ₐ[K] FominKirillovAlgebra K n :=
   RingQuot.mkAlgHom K (Rel K n)
+
 theorem mk_surjective : Function.Surjective (mk K n) := RingQuot.mkAlgHom_surjective K (Rel K n)
 
 variable (K n) in
 /-- Canonical `K`-linear embedding of the generating edge space into `FominKirillovAlgebra K n`. -/
 noncomputable def ι : GenSpace K n →ₗ[K] FominKirillovAlgebra K n :=
   (mk K n).toLinearMap.comp (TensorAlgebra.ι K)
+
 @[simp] lemma mk_ι (v : GenSpace K n) : mk K n (TensorAlgebra.ι K v) = ι K n v := by rfl
 
 /-- Signed algebra generator `x_{i, j} ∈ FominKirillovAlgebra K n`. -/
 noncomputable def gen (i j : Fin n) : FominKirillovAlgebra K n := ι K n (GenSpace.gen i j)
+
 lemma gen_def (i j : Fin n) : gen (K := K) i j = ι K n (GenSpace.gen i j) := by rfl
+
 @[simp, grind =] lemma gen_self (i : Fin n) : gen (K := K) i i = 0 := by simp [gen]
 
 /-- Antisymmetry `x_{j, i} = -x_{i, j}` of the generators in `FominKirillovAlgebra K n`. -/
@@ -459,6 +496,7 @@ noncomputable def liftLinear {A : Type*} [Ring A] [Algebra K A]
     liftLinear f hsq hcomm hthree (ι K n v) = f v := by
   change RingQuot.liftAlgHom K _ (RingQuot.mkAlgHom K (Rel K n) (TensorAlgebra.ι K v)) = f v
   simp
+
 @[simp] lemma liftLinear_gen {A : Type*} [Ring A] [Algebra K A]
     (f : GenSpace K n →ₗ[K] A) (hsq hcomm hthree) (i j : Fin n) :
     liftLinear f hsq hcomm hthree (gen i j) = f (GenSpace.gen i j) :=
@@ -542,8 +580,11 @@ variable (K n) in
 noncomputable def counit : FominKirillovAlgebra K n →ₐ[K] K :=
   liftLinear (0 : GenSpace K n →ₗ[K] K)
     (fun _ ↦ by simp) (fun _ _ _ _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp)
+
 @[simp] lemma counit_ι (v : GenSpace K n) : counit K n (ι K n v) = 0 := liftLinear_ι _ _ _ _ v
+
 @[simp] lemma counit_gen (i j : Fin n) : counit K n (gen i j) = 0 := liftLinear_gen _ _ _ _ i j
+
 lemma counit_algebraMap (r : K) :
     counit K n (algebraMap K (FominKirillovAlgebra K n) r) = r := AlgHom.commutes (counit K n) r
 
@@ -555,8 +596,10 @@ noncomputable def augExt : FominKirillovAlgebra K n →ₐ[K] TrivSqZeroExt K (G
     (fun _ ↦ TrivSqZeroExt.inr_mul_inr K _ _)
     (fun _ _ _ _ _ _ ↦ by simp [TrivSqZeroExt.inr_mul_inr])
     (fun _ _ _ ↦ by simp [TrivSqZeroExt.inr_mul_inr])
+
 @[simp] lemma augExt_ι (v : GenSpace K n) : augExt K n (ι K n v) = TrivSqZeroExt.inr v :=
   liftLinear_ι _ _ _ _ v
+
 @[simp] lemma augExt_gen (i j : Fin n) :
     augExt K n (gen i j) = TrivSqZeroExt.inr (GenSpace.gen i j) := liftLinear_gen _ _ _ _ i j
 
@@ -593,6 +636,7 @@ noncomputable def reverse : FominKirillovAlgebra K n →ₐ[K] (FominKirillovAlg
 
 @[simp] lemma reverse_gen (i j : Fin n) :
     reverse K n (gen i j) = MulOpposite.op (gen i j) := lift_gen _ _ _ _ _ _ i j
+
 @[simp] lemma reverse_ι (v : GenSpace K n) :
     reverse K n (ι K n v) = MulOpposite.op (ι K n v) :=
   LinearMap.congr_fun
@@ -606,11 +650,14 @@ noncomputable def reverseLinear : FominKirillovAlgebra K n →ₗ[K] FominKirill
   (MulOpposite.opLinearEquiv K).symm.toLinearMap.comp (reverse K n).toLinearMap
 
 @[simp] lemma reverseLinear_one : reverseLinear K n 1 = 1 := by simp [reverseLinear]
+
 @[simp] lemma reverseLinear_algebraMap (r : K) :
     reverseLinear K n (algebraMap K (FominKirillovAlgebra K n) r) =
       algebraMap K (FominKirillovAlgebra K n) r := by simp [reverseLinear]
+
 @[simp] lemma reverseLinear_ι (v : GenSpace K n) :
     reverseLinear K n (ι K n v) = ι K n v := by simp [reverseLinear]
+
 @[simp] lemma reverseLinear_gen (i j : Fin n) :
     reverseLinear K n (gen i j) = gen i j := by simp [reverseLinear]
 
@@ -626,6 +673,7 @@ theorem reverseLinear_mul (a b : FominKirillovAlgebra K n) :
   | gen _ => simp
   | mul _ _ ihx ihy => rw [reverseLinear_mul, reverseLinear_mul, ihx, ihy]
   | add _ _ ihx ihy => rw [map_add, map_add, ihx, ihy]
+
 theorem reverseLinear_involutive : Function.Involutive (reverseLinear K n) :=
   reverseLinear_reverseLinear
 
@@ -800,9 +848,11 @@ lemma mem_degSpace_iff {d : ℕ} {a : FominKirillovAlgebra K n} :
 
 theorem one_mem_degSpace : (1 : FominKirillovAlgebra K n) ∈ degSpace K n 0 := by
   rw [mem_degSpace_iff, map_one]; rfl
+
 theorem algebraMap_mem_degSpace_zero (r : K) :
     algebraMap K (FominKirillovAlgebra K n) r ∈ degSpace K n 0 := by
   rw [Algebra.algebraMap_eq_smul_one]; exact Submodule.smul_mem _ r one_mem_degSpace
+
 theorem gen_mem_degSpace (i j : Fin n) : gen (K := K) i j ∈ degSpace K n 1 := by
   rw [mem_degSpace_iff, degCoact_gen]; simp
 
@@ -828,9 +878,11 @@ theorem degProj_mem_degSpace (d : ℕ) (a : FominKirillovAlgebra K n) :
     degProj K n d a ∈ degSpace K n d := by
   let _ := degComodule K n
   exact TauCeti.Comodule.weightProj_mem_weightSpace (R := K) (G := Multiplicative ℤ) _ a
+
 @[simp] theorem degProj_of_mem {d : ℕ} {a : FominKirillovAlgebra K n}
     (ha : a ∈ degSpace K n d) : degProj K n d a = a := by
   let _ := degComodule K n; exact TauCeti.Comodule.weightProj_of_mem ha
+
 theorem degProj_of_mem_of_ne {d₁ d₂ : ℕ} (hne : d₁ ≠ d₂) {a : FominKirillovAlgebra K n}
     (ha : a ∈ degSpace K n d₂) : degProj K n d₁ a = 0 := by
   let _ := degComodule K n
@@ -960,8 +1012,10 @@ noncomputable def permEquiv (σ : Equiv.Perm (Fin n)) :
 
 @[simp, grind =] lemma permEquiv_gen (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     permEquiv K n σ (gen i j) = gen (σ i) (σ j) := permAlgHom_gen σ i j
+
 @[simp] lemma permEquiv_one : permEquiv K n (1 : Equiv.Perm (Fin n)) = AlgEquiv.refl :=
   AlgEquiv.coe_toAlgHom_injective permAlgHom_one
+
 lemma permEquiv_mul (σ τ : Equiv.Perm (Fin n)) (a : FominKirillovAlgebra K n) :
     permEquiv K n (σ * τ) a = permEquiv K n σ (permEquiv K n τ a) :=
   AlgHom.congr_fun (permAlgHom_mul σ τ) a
@@ -988,9 +1042,11 @@ instance instIsScalarTowerMonoidAlgebra :
 @[simp] lemma single_one_smul_apply (σ : Equiv.Perm (Fin n)) (a : FominKirillovAlgebra K n) :
     MonoidAlgebra.single σ (1 : K) • a = permEquiv K n σ a := by
   change repAlgHom K n (MonoidAlgebra.single σ (1 : K)) a = _; simp [repAlgHom]
+
 lemma single_one_smul_gen (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
     MonoidAlgebra.single σ (1 : K) • gen (K := K) i j = gen (σ i) (σ j) := by
   rw [single_one_smul_apply, permEquiv_gen]
+
 lemma single_one_smul_ι (σ : Equiv.Perm (Fin n)) (v : GenSpace K n) :
     MonoidAlgebra.single σ (1 : K) • ι K n v = ι K n (MonoidAlgebra.single σ (1 : K) • v) := by
   have heq : (permEquiv K n σ).toLinearMap.comp (ι K n) =

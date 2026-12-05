@@ -69,56 +69,71 @@ theorem monotone_uniformTimeGrid (h : ℝ≥0) : Monotone (uniformTimeGrid h) :=
 
 private lemma pow_four_abs (x : ℝ) : |x| ^ 4 = x ^ 4 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, pow_mul, sq_abs]
+
 private lemma add_pow_four_le (a b : ℝ) : (a + b) ^ 4 ≤ 8 * a ^ 4 + 8 * b ^ 4 := by
   nlinarith [sq_nonneg (a - b), sq_nonneg (a + b), sq_nonneg (a ^ 2 - b ^ 2)]
+
 private lemma memLp_bdd {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
     {f : α → ℝ} (hf : AEStronglyMeasurable f μ) {B : ℝ} (hb : ∀ x, |f x| ≤ B) (p : ℝ≥0∞) :
     MemLp f p μ :=
   MemLp.of_bound hf B (.of_forall fun x ↦ by simpa [Real.norm_eq_abs] using hb x)
+
 private lemma int_pow_bdd {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
     {f : α → ℝ} (hf : AEStronglyMeasurable f μ) (k : ℕ) {B : ℝ} (hb : ∀ x, |f x| ≤ B) :
     Integrable (fun x ↦ (f x) ^ k) μ :=
   Integrable.of_bound (hf.pow k) (B ^ k) (.of_forall fun x ↦
     (Real.norm_eq_abs _ ▸ abs_pow (f x) k).trans_le (pow_le_pow_left₀ (abs_nonneg _) (hb x) k))
+
 private lemma memLp_two_sq_of_four {f : Ω → ℝ} (hf : MemLp f 4 P) :
     MemLp (fun ω ↦ (f ω) ^ 2) 2 P :=
   (memLp_two_iff_integrable_sq (hf.aestronglyMeasurable.pow 2)).mpr
     ((hf.integrable_norm_rpow (by norm_num) (by simp)).congr (.of_forall fun ω ↦ by
       dsimp only [Pi.pow_apply]; rw [ENNReal.toReal_ofNat, show (4 : ℝ) = (4 : ℕ) by norm_num,
         Real.rpow_natCast, Real.norm_eq_abs, pow_four_abs]; ring))
+
 private lemma int4_of_memLp {f : Ω → ℝ} (hf : MemLp f 4 P) : Integrable (fun ω ↦ (f ω) ^ 4) P :=
   (memLp_two_sq_of_four hf).integrable_sq.congr (.of_forall fun _ ↦ by dsimp only; ring)
+
 private lemma memLp_four_of_int4 {f : Ω → ℝ} (hm : AEStronglyMeasurable f P)
     (hf4 : Integrable (fun ω ↦ (f ω) ^ 4) P) : MemLp f 4 P :=
   (integrable_norm_rpow_iff hm (by norm_num) (by simp)).mp (hf4.congr (.of_forall fun _ ↦ by
     dsimp only; rw [ENNReal.toReal_ofNat, show (4 : ℝ) = (4 : ℕ) by norm_num, Real.rpow_natCast,
       Real.norm_eq_abs, pow_four_abs]))
+
 private lemma tm_eq (t : ℝ≥0) : timeMeasure t = nnvolume.restrict (Ioc 0 t) := by
   rw [timeMeasure_def, nnvolume_def]
+
 private lemma nnvol_Ioc {s t : ℝ≥0} (hst : s ≤ t) : nnvolume.real (Ioc s t) = (t : ℝ) - s := by
   rw [Measure.real_def, nnvolume_Ioc, ENNReal.coe_toReal, NNReal.coe_sub hst]
+
 private lemma tm_restrict {s t u : ℝ≥0} (htu : t ≤ u) :
     (timeMeasure u).restrict (Ioc s t) = nnvolume.restrict (Ioc s t) := by
   rw [tm_eq u, Measure.restrict_restrict measurableSet_Ioc,
     inter_eq_left.mpr (Ioc_subset_Ioc zero_le htu)]
+
 private lemma disj_Ioc (a b : ℝ≥0) : Disjoint (Ioc 0 a) (Ioc a b) :=
   disjoint_left.mpr fun _ h1 h2 ↦ h1.2.not_gt h2.1
+
 private lemma intOn_const_Ioc (r : ℝ) (s t : ℝ≥0) :
     IntegrableOn (fun _ : ℝ≥0 ↦ r) (Ioc s t) nnvolume := by
   rw [IntegrableOn, ← tm_restrict (u := t) le_rfl]; exact integrable_const r
+
 private lemma bi_of_bdd [IsFiniteMeasure P] {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPredictable ℱ H)
     {M : ℝ} (hb : ∀ s ω, |H s ω| ≤ M) : BrownianIntegrable ℱ P H :=
   ⟨hH, fun _ ↦ memLp_bdd _ (hH.mono ℱ.predictable_le_prod).aestronglyMeasurable
     (fun p ↦ hb p.1 p.2) 2⟩
+
 private lemma meas_slice {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPredictable ℱ H) (ω : Ω) :
     Measurable (fun u ↦ H u ω) :=
   (hH.mono ℱ.predictable_le_prod).measurable.comp (measurable_id.prodMk measurable_const)
+
 private lemma intOn_Ioc_bdd {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPredictable ℱ H) {M : ℝ}
     (hb : ∀ s ω, |H s ω| ≤ M) (s t : ℝ≥0) (ω : Ω) :
     IntegrableOn (fun u ↦ H u ω) (Ioc s t) nnvolume := by
   rw [IntegrableOn, ← tm_restrict (u := t) le_rfl]
   exact ((int_pow_bdd (timeMeasure t) (meas_slice hH ω).aestronglyMeasurable 1
     (fun u ↦ hb u ω)).congr (.of_forall fun _ ↦ pow_one _)).restrict
+
 private lemma abs_setInt_Ioc_le {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPredictable ℱ H) {M : ℝ}
     (hb : ∀ s ω, |H s ω| ≤ M) {s t : ℝ≥0} (hst : s ≤ t) (ω : Ω) :
     |∫ r in Ioc s t, H r ω ∂nnvolume| ≤ M * ((t : ℝ) - s) :=
@@ -126,6 +141,7 @@ private lemma abs_setInt_Ioc_le {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPre
     |∫ r in Ioc s t, H r ω ∂nnvolume| ≤ ∫ r in Ioc s t, |H r ω| ∂nnvolume).trans
     (integral_mono (intOn_Ioc_bdd hH hb s t ω).norm (intOn_const_Ioc M s t) (fun r ↦ hb r ω))
     ).trans_eq (by rw [setIntegral_const, smul_eq_mul, nnvol_Ioc hst, mul_comm])
+
 private lemma itoQuadVar_sub_le {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPredictable ℱ H) {M : ℝ}
     (hb : ∀ s ω, |H s ω| ≤ M) {s t : ℝ≥0} (hst : s ≤ t) (ω : Ω) :
     0 ≤ itoQuadVar H t ω - itoQuadVar H s ω ∧
@@ -140,6 +156,7 @@ private lemma itoQuadVar_sub_le {H : ℝ≥0 → Ω → ℝ} (hH : IsStronglyPre
       (hint0.mono_set (Ioc_subset_Ioc zero_le le_rfl)), add_sub_cancel_left]
   exact ⟨integral_nonneg fun _ ↦ sq_nonneg _,
     (le_abs_self _).trans (abs_setInt_Ioc_le hsq hB2 hst ω)⟩
+
 private lemma int_sq_qv_sub [IsFiniteMeasure P] {G : ℝ≥0 → Ω → ℝ} (hG : IsStronglyPredictable ℱ G)
     {K : ℝ} (hb : ∀ s ω, |G s ω| ≤ K) {s t : ℝ≥0} (hst : s ≤ t) :
     Integrable (fun ω ↦ (itoQuadVar G t ω - itoQuadVar G s ω) ^ 2) P :=
@@ -148,15 +165,18 @@ private lemma int_sq_qv_sub [IsFiniteMeasure P] {G : ℝ≥0 → Ω → ℝ} (hG
       (ℱ.le s))).aestronglyMeasurable 2 fun ω ↦ by
     have ⟨h0, h1⟩ := itoQuadVar_sub_le hG hb hst ω
     change |itoQuadVar G t ω - itoQuadVar G s ω| ≤ _; rwa [abs_of_nonneg h0]
+
 private lemma ps_pi (f : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     (partialSups f n) ω = partialSups (fun k ↦ f k ω) n := by
   induction n with | zero => simp | succ _ ih => simp [ih]
+
 private lemma ps_min_eq (f : ℕ → ℝ) (m : ℕ) :
     partialSups (fun k ↦ f (min k m)) m = partialSups f m :=
   le_antisymm (partialSups_le _ m _ fun k hk ↦ by
     simpa [Nat.min_eq_left hk] using le_partialSups_of_le f hk)
     (partialSups_le _ m _ fun k hk ↦ by
       simpa [Nat.min_eq_left hk] using le_partialSups_of_le (fun j ↦ f (min j m)) hk)
+
 private lemma ps_comp_mono {g : ℕ → ℝ} {φ : ℝ → ℝ} (hmono : MonotoneOn φ (Ici 0)) {n : ℕ}
     (hg0 : ∀ k ≤ n, 0 ≤ g k) : partialSups (fun k ↦ φ (g k)) n = φ (partialSups g n) := by
   have hex : ∀ m, ∃ j ≤ m, partialSups g m = g j := fun m ↦ by
@@ -170,6 +190,7 @@ private lemma ps_comp_mono {g : ℕ → ℝ} {φ : ℝ → ℝ} (hmono : Monoton
   obtain ⟨j₀, hj₀, heq₀⟩ := hex n
   exact le_antisymm (partialSups_le _ n _ fun k hk ↦ hmono (hg0 k hk) (heq₀ ▸ hg0 j₀ hj₀)
     (le_partialSups_of_le g hk)) (heq₀ ▸ le_partialSups_of_le (fun k ↦ φ (g k)) hj₀)
+
 private lemma aesm_ps {f : ℕ → Ω → ℝ} {n : ℕ} (hf : ∀ k ≤ n, AEStronglyMeasurable (f k) P) :
     AEStronglyMeasurable (fun ω ↦ partialSups (fun k ↦ f k ω) n) P := by
   induction n with
@@ -179,6 +200,7 @@ private lemma aesm_ps {f : ℕ → Ω → ℝ} {n : ℕ} (hf : ∀ k ≤ n, AESt
       (fun ω ↦ partialSups (fun k ↦ f k ω) m) ⊔ f (m + 1) from
       funext fun _ ↦ partialSups_succ _ m]
     exact (ih fun k hk ↦ hf k (hk.trans m.le_succ)).sup (hf (m + 1) le_rfl)
+
 private lemma int_ps_nonneg {f : ℕ → Ω → ℝ} {n : ℕ} (hpos : ∀ k ≤ n, ∀ ω, 0 ≤ f k ω)
     (hf : ∀ k ≤ n, Integrable (f k) P) :
     Integrable (fun ω ↦ partialSups (fun k ↦ f k ω) n) P := by
@@ -196,16 +218,19 @@ private lemma int_ps_nonneg {f : ℕ → Ω → ℝ} {n : ℕ} (hpos : ∀ k ≤
       (le_partialSups_of_le (fun k ↦ f k ω) (Nat.zero_le m))
     rw [Pi.sup_apply, Real.norm_of_nonneg (le_sup_of_le_left h0), Pi.add_apply]
     exact sup_le (by linarith [hpos (m + 1) le_rfl ω]) (by linarith)
+
 private lemma ps_norm_sq_eq (Z : ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) :
     (partialSups (fun k ω' ↦ ‖Z k ω'‖) N ω) ^ 2 = partialSups (fun k ↦ (Z k ω) ^ 2) N := by
   rw [ps_pi, ← ps_comp_mono (fun _ hx _ _ h ↦ pow_le_pow_left₀ hx h 2) (fun _ _ ↦ norm_nonneg _)]
   exact congrArg (fun g ↦ partialSups g N) (funext fun k ↦ sq_abs (Z k ω))
+
 private lemma mart_grid_min {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M ℱ P) (h : ℝ≥0) (m : ℕ) :
     Martingale (fun k ω ↦ M (uniformTimeGrid h (min k m)) ω)
       ⟨fun k ↦ ℱ (uniformTimeGrid h (min k m)),
         fun _ _ hij ↦ ℱ.mono (monotone_uniformTimeGrid h (min_le_min_right m hij)),
         fun _ ↦ ℱ.le _⟩ P :=
   ⟨fun _ ↦ hM.1 _, fun _ _ hij ↦ hM.2 _ _ (monotone_uniformTimeGrid h (min_le_min_right m hij))⟩
+
 private lemma sm_em_grid {hW : IsFilteredPreBrownianReal ℱ W P} {X₀ : Ω → ℝ}
     (hX₀ : StronglyMeasurable[ℱ 0] X₀) {b σ : ℝ → ℝ} (hb : Measurable b) (hσ : Measurable σ)
     (h : ℝ≥0) (k : ℕ) :
@@ -213,17 +238,20 @@ private lemma sm_em_grid {hW : IsFilteredPreBrownianReal ℱ W P} {X₀ : Ω →
       (eulerMaruyamaGrid b σ (uniformTimeGrid h) W X₀ k) :=
   stronglyMeasurable_eulerMaruyamaGrid hb hσ ((monotone_uniformTimeGrid h).monotoneOn _)
     hW.adapted (by rw [uniformTimeGrid_zero]; exact hX₀) le_rfl
+
 private lemma int_tm_pow (t : ℝ≥0) (k : ℕ) :
     ∫ s, (s : ℝ) ^ k ∂(timeMeasure t) = (t : ℝ) ^ (k + 1) / ((k : ℝ) + 1) := by
   rw [integral_timeMeasure_eq_setIntegral, setIntegral_congr_fun measurableSet_Ioc
     (g := fun s : ℝ ↦ s ^ k) (fun s hs ↦ by dsimp only; rw [Real.coe_toNNReal s hs.1.le]),
     ← intervalIntegral.integral_of_le (NNReal.coe_nonneg t), integral_pow, zero_pow (by omega),
     sub_zero]
+
 private lemma sq_int_tm_le {f : ℝ≥0 → ℝ} (hf : Measurable f) {K : ℝ} (hb : ∀ s, |f s| ≤ K)
     (t : ℝ≥0) : (∫ s, f s ∂(timeMeasure t)) ^ 2 ≤ (t : ℝ) * ∫ s, (f s) ^ 2 ∂(timeMeasure t) := by
   simpa [mul_comm, Measure.real_def, timeMeasure_univ] using
     sq_integral_mul_le_integral_sq_mul_integral_sq
       (memLp_bdd (timeMeasure t) hf.aestronglyMeasurable hb 2) (memLp_const (1 : ℝ))
+
 private lemma int_tm_grid_sum (h : ℝ≥0) (m : ℕ) {f : ℝ≥0 → ℝ}
     (hf : Integrable f (timeMeasure (uniformTimeGrid h m))) :
     ∫ s, f s ∂(timeMeasure (uniformTimeGrid h m)) = ∑ k ∈ range m,
@@ -238,6 +266,7 @@ private lemma int_tm_grid_sum (h : ℝ≥0) (m : ℕ) {f : ℝ≥0 → ℝ}
         (hf_on.mono_set (Ioc_subset_Ioc_right (monotone_uniformTimeGrid h m.le_succ)))
         (hf_on.mono_set (Ioc_subset_Ioc zero_le le_rfl)), sum_range_succ,
       ih (hf_on.mono_set (Ioc_subset_Ioc_right (monotone_uniformTimeGrid h m.le_succ)))]
+
 private lemma simpleHolding_bdd {τ : ℕ → ℝ≥0} (hτ : Monotone τ) (N : ℕ) {a : ℕ → Ω → ℝ} {M : ℝ}
     (hM : 0 ≤ M) (ha : ∀ k ω, |a k ω| ≤ M) (s : ℝ≥0) (ω : Ω) :
     |simpleHolding τ N a s ω| ≤ M := by
@@ -248,9 +277,11 @@ private lemma simpleHolding_bdd {τ : ℕ → ℝ≥0} (hτ : Monotone τ) (N : 
   · push Not at hex
     rw [simpleHolding_def, sum_eq_zero fun j hj ↦
       indicator_of_notMem (hex j (mem_range.mp hj)) _, abs_zero]; exact hM
+
 private lemma lip_cont {f : ℝ → ℝ} {L : ℝ} (hfl : ∀ x y, |f x - f y| ≤ L * |x - y|) :
     Continuous f :=
   (LipschitzWith.of_dist_le' fun x y ↦ by simpa [Real.dist_eq] using hfl x y).continuous
+
 private lemma em_grid_err_ae {hW : IsFilteredPreBrownianReal ℱ W P}
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {X₀ : Ω → ℝ} {b σ : ℝ → ℝ} {X : ℝ≥0 → Ω → ℝ}
     (hX : IsBrownianItoProcess hW X₀ (fun s ω ↦ b (X s ω)) (fun s ω ↦ σ (X s ω)) X)

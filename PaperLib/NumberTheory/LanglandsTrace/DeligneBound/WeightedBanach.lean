@@ -50,19 +50,27 @@ namespace PosReal
 
 /-- Multiplicative identity `1 : PosReal`. -/
 def one : PosReal := ⟨1, one_pos⟩
+
 /-- Product of two positive reals. -/
 def mul (r s : PosReal) : PosReal := ⟨r.1 * s.1, mul_pos r.2 s.2⟩
+
 /-- Reciprocal of a positive real. -/
 def inv (r : PosReal) : PosReal := ⟨r.1⁻¹, inv_pos.mpr r.2⟩
+
 /-- Natural-number power of a positive real. -/
 def pow (r : PosReal) (k : ℕ) : PosReal := ⟨r.1 ^ k, pow_pos r.2 k⟩
+
 /-- Integer power of a positive real. -/
 def zpow (r : PosReal) (k : ℤ) : PosReal := ⟨r.1 ^ k, zpow_pos r.2 k⟩
 
 @[simp] lemma one_val : (one : PosReal).1 = 1 := rfl
+
 @[simp] lemma mul_val (r s : PosReal) : (mul r s).1 = r.1 * s.1 := rfl
+
 @[simp] lemma inv_val (r : PosReal) : (inv r).1 = r.1⁻¹ := rfl
+
 @[simp] lemma pow_val (r : PosReal) (k : ℕ) : (pow r k).1 = r.1 ^ k := rfl
+
 @[simp] lemma zpow_val (r : PosReal) (k : ℤ) : (zpow r k).1 = r.1 ^ k := rfl
 
 end PosReal
@@ -190,13 +198,16 @@ instance : FunLike (WeightedC0 p I w) I ℂ_[p] where
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp] lemma toFun_eq_coe (f : WeightedC0 p I w) : f.toFun = f := rfl
+
 @[simp] lemma coe_mk (f : I → ℂ_[p])
     (hf : Tendsto (fun i => ‖f i‖ * (w i).1) cofinite (nhds 0)) (i : I) :
     (⟨f, hf⟩ : WeightedC0 p I w) i = f i := rfl
+
 @[ext] lemma ext {f g : WeightedC0 p I w} (h : ∀ i, f i = g i) : f = g := DFunLike.ext f g h
 
 instance : Zero (WeightedC0 p I w) :=
   ⟨⟨0, by simpa using tendsto_const_nhds (x := (0 : ℝ)) (f := cofinite)⟩⟩
+
 instance : Add (WeightedC0 p I w) :=
   ⟨fun f g => ⟨fun i => f i + g i,
     squeeze_zero (f := fun i => ‖f i + g i‖ * (w i).1)
@@ -204,8 +215,10 @@ instance : Add (WeightedC0 p I w) :=
       (fun i => mul_nonneg (norm_nonneg _) (w i).2.le)
       (fun i => (mul_le_mul_of_nonneg_right (norm_add_le _ _) (w i).2.le).trans_eq (add_mul _ _ _))
       (by simpa only [add_zero, toFun_eq_coe] using f.tendsto_zero.add g.tendsto_zero)⟩⟩
+
 instance : Neg (WeightedC0 p I w) :=
   ⟨fun f => ⟨fun i => -f i, by simpa only [norm_neg, toFun_eq_coe] using f.tendsto_zero⟩⟩
+
 instance : Sub (WeightedC0 p I w) :=
   ⟨fun f g => ⟨fun i => f i - g i,
     squeeze_zero (f := fun i => ‖f i - g i‖ * (w i).1)
@@ -215,8 +228,11 @@ instance : Sub (WeightedC0 p I w) :=
       (by simpa only [add_zero, toFun_eq_coe] using f.tendsto_zero.add g.tendsto_zero)⟩⟩
 
 @[simp] lemma zero_apply (i : I) : (0 : WeightedC0 p I w) i = 0 := rfl
+
 @[simp] lemma add_apply (f g : WeightedC0 p I w) (i : I) : (f + g) i = f i + g i := rfl
+
 @[simp] lemma neg_apply (f : WeightedC0 p I w) (i : I) : (-f) i = -f i := rfl
+
 @[simp] lemma sub_apply (f g : WeightedC0 p I w) (i : I) : (f - g) i = f i - g i := rfl
 
 instance : AddCommGroup (WeightedC0 p I w) where
@@ -308,12 +324,15 @@ instance : NormedAddCommGroup (WeightedC0 p I w) := addGroupNorm.toNormedAddComm
 
 lemma norm_eq_sSup (f : WeightedC0 p I w) :
     ‖f‖ = sSup (insert 0 (Set.range fun i => ‖f i‖ * (w i).1)) := rfl
+
 lemma term_le_norm (f : WeightedC0 p I w) (i : I) : ‖f i‖ * (w i).1 ≤ ‖f‖ :=
   le_csSup (bddAbove_weighted f) (Set.mem_insert_of_mem 0 ⟨i, rfl⟩)
+
 lemma norm_le_iff {f : WeightedC0 p I w} {C : ℝ} (hC : 0 ≤ C) :
     ‖f‖ ≤ C ↔ ∀ i, ‖f i‖ * (w i).1 ≤ C :=
   ⟨fun h i => (term_le_norm f i).trans h, fun h =>
     csSup_le (Set.insert_nonempty 0 _) (by rintro x (rfl | ⟨i, rfl⟩); exacts [hC, h i])⟩
+
 lemma norm_add_le_max (f g : WeightedC0 p I w) : ‖f + g‖ ≤ max ‖f‖ ‖g‖ :=
   (norm_le_iff (le_max_of_le_left (norm_nonneg f))).mpr fun i =>
     ((mul_le_mul_of_nonneg_right (PadicComplex.isNonarchimedean p (f i) (g i)) (w i).2.le).trans_eq
@@ -384,15 +403,19 @@ def single (i : I) (c : ℂ_[p]) : WeightedC0 p I w where
 
 @[simp] lemma single_apply_same (i : I) (c : ℂ_[p]) : (single (w := w) i c) i = c := by
   simp [single]
+
 @[simp] lemma single_apply_ne {i j : I} (h : j ≠ i) (c : ℂ_[p]) :
     (single (w := w) i c) j = 0 := by simp [single, h]
+
 lemma single_apply [DecidableEq I] (i j : I) (c : ℂ_[p]) :
     (single (w := w) i c) j = if j = i then c else 0 := by
   by_cases h : j = i
   · subst h; simp
   · simp [h]
+
 @[simp] lemma single_zero (i : I) : single (p := p) (w := w) i 0 = 0 :=
   ext fun j => by by_cases h : j = i <;> simp [h]
+
 @[simp] lemma single_smul (i : I) (a b : ℂ_[p]) :
     single (p := p) (w := w) i (a * b) = a • single (w := w) i b :=
   ext fun j => by by_cases h : j = i <;> simp [h]
@@ -513,8 +536,10 @@ def ofFun (a : ℕ → ℂ_[p]) (ha : Tendsto (fun k => ‖a k‖ * r.1 ^ k) atT
 
 @[simp] lemma coeff_mk (w : WeightedC0 p ℕ (fun k => PosReal.pow r k)) (k : ℕ) :
     (⟨w⟩ : TateDisk p r).coeff k = w k := rfl
+
 @[simp] lemma toWeighted_mk (w : WeightedC0 p ℕ (fun k => PosReal.pow r k)) :
     (⟨w⟩ : TateDisk p r).toWeighted = w := rfl
+
 @[simp] lemma coeff_ofFun (a : ℕ → ℂ_[p])
     (ha : Tendsto (fun k => ‖a k‖ * r.1 ^ k) atTop (nhds 0)) (k : ℕ) :
     (ofFun a ha).coeff k = a k := rfl
@@ -578,22 +603,32 @@ lemma mul_tendsto_zero (f g : TateDisk p r) :
                            norm_nonneg f.toWeighted])
 
 instance : Zero (TateDisk p r) := ⟨⟨0⟩⟩
+
 instance : One (TateDisk p r) := ⟨⟨WeightedC0.single 0 1⟩⟩
+
 instance : Add (TateDisk p r) := ⟨fun f g => ⟨f.toWeighted + g.toWeighted⟩⟩
+
 instance : Neg (TateDisk p r) := ⟨fun f => ⟨-f.toWeighted⟩⟩
+
 instance : Sub (TateDisk p r) := ⟨fun f g => ⟨f.toWeighted - g.toWeighted⟩⟩
+
 instance : Mul (TateDisk p r) :=
   ⟨fun f g => ofFun (fun n => ∑ kl ∈ Finset.antidiagonal n, f.coeff kl.1 * g.coeff kl.2)
     (mul_tendsto_zero f g)⟩
 
 @[simp] lemma coeff_zero (k : ℕ) : (0 : TateDisk p r).coeff k = 0 := rfl
+
 @[simp] lemma coeff_one (k : ℕ) : (1 : TateDisk p r).coeff k = if k = 0 then 1 else 0 :=
   WeightedC0.single_apply 0 k 1
+
 @[simp] lemma coeff_add (f g : TateDisk p r) (k : ℕ) :
     (f + g).coeff k = f.coeff k + g.coeff k := rfl
+
 @[simp] lemma coeff_neg (f : TateDisk p r) (k : ℕ) : (-f).coeff k = -f.coeff k := rfl
+
 @[simp] lemma coeff_sub (f g : TateDisk p r) (k : ℕ) :
     (f - g).coeff k = f.coeff k - g.coeff k := rfl
+
 @[simp] lemma coeff_mul (f g : TateDisk p r) (n : ℕ) :
     (f * g).coeff n = ∑ kl ∈ Finset.antidiagonal n, f.coeff kl.1 * g.coeff kl.2 := rfl
 
@@ -642,12 +677,16 @@ instance : NormedCommRing (TateDisk p r) where
     fun n => mul_coeff_bound f g n
 
 @[simp] lemma norm_toWeighted (f : TateDisk p r) : ‖f.toWeighted‖ = ‖f‖ := rfl
+
 lemma norm_le_iff {f : TateDisk p r} {C : ℝ} (hC : 0 ≤ C) :
     ‖f‖ ≤ C ↔ ∀ k : ℕ, ‖f.coeff k‖ * r.1 ^ k ≤ C := WeightedC0.norm_le_iff hC
+
 lemma term_le_norm (f : TateDisk p r) (k : ℕ) : ‖f.coeff k‖ * r.1 ^ k ≤ ‖f‖ :=
   WeightedC0.term_le_norm f.toWeighted k
+
 lemma norm_add_le_max (f g : TateDisk p r) : ‖f + g‖ ≤ max ‖f‖ ‖g‖ :=
   WeightedC0.norm_add_le_max f.toWeighted g.toWeighted
+
 lemma exists_eq_norm {f : TateDisk p r} (hf : f ≠ 0) :
     ∃ k : ℕ, ‖f.coeff k‖ * r.1 ^ k = ‖f‖ :=
   WeightedC0.exists_eq_norm (f := f.toWeighted) fun h =>
@@ -662,8 +701,10 @@ instance : NormOneClass (TateDisk p r) where
     simp [WeightedC0.norm_single]
 
 instance : SMul ℂ_[p] (TateDisk p r) := ⟨fun c f => ⟨c • f.toWeighted⟩⟩
+
 @[simp] lemma coeff_smul (c : ℂ_[p]) (f : TateDisk p r) (k : ℕ) :
     (c • f).coeff k = c * f.coeff k := rfl
+
 @[simp] lemma coeff_sum {α : Type*} (s : Finset α) (f : α → TateDisk p r) (k : ℕ) :
     (∑ a ∈ s, f a).coeff k = ∑ a ∈ s, (f a).coeff k := by
   classical
@@ -991,7 +1032,9 @@ lemma norm_D_le (f : TateDisk p r) : ‖D f‖ ≤ ‖f‖ := (norm_le_iff (norm
     (mul_nonneg (norm_nonneg _) (pow_nonneg r.2.le k)) zero_le_one).trans_eq (one_mul _)
 
 @[simp] lemma D_T : D (T : TateDisk p r) = T := ext fun k => by by_cases h : k = 1 <;> simp [h]
+
 @[simp] lemma D_one : D (1 : TateDisk p r) = 0 := ext fun k => by cases k <;> simp
+
 @[simp] lemma D_algebraMap (c : ℂ_[p]) : D (algebraMap ℂ_[p] (TateDisk p r) c) = 0 :=
   ext fun k => by cases k <;> simp
 

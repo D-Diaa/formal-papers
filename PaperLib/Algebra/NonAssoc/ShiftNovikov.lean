@@ -77,11 +77,14 @@ variable (R I) in
 /-- Explicit `mkDerivation` definition of `MvPolynomial.shiftDeriv`. -/
 theorem shiftDeriv_def : shiftDeriv R I =
     MvPolynomial.mkDerivation R (fun p : I × ℕ ↦ MvPolynomial.X (p.1, p.2 + 1)) := rfl
+
 /-- `shiftDeriv` maps each jet coordinate `X (i, k)` to `X (i, k + 1)`. -/
 @[simp, grind =] theorem shiftDeriv_X (p : I × ℕ) : shiftDeriv R I (X p) = X (p.1, p.2 + 1) :=
   mkDerivation_X R _ p
+
 /-- `shiftDeriv` annihilates constant polynomials `C r`. -/
 theorem shiftDeriv_C (r : R) : shiftDeriv R I (C r) = 0 := derivation_C _ r
+
 /-- Iterating `shiftDeriv` `n` times on `X (i, k)` shifts the jet order by `n`. -/
 @[simp] theorem iterate_shiftDeriv_X (n : ℕ) (i : I) (k : ℕ) :
     (shiftDeriv R I)^[n] (X (i, k)) = X (i, k + n) := by
@@ -111,10 +114,12 @@ theorem iterate_shiftDeriv_rename {J : Type*} (n : ℕ) (f : I → J)
 theorem iterate_shiftDeriv_add (n : ℕ) (p q : MvPolynomial (I × ℕ) R) :
     (shiftDeriv R I)^[n] (p + q) = (shiftDeriv R I)^[n] p + (shiftDeriv R I)^[n] q := by
   induction n generalizing p q <;> simp [Function.iterate_succ_apply, *]
+
 /-- Iterating `shiftDeriv` commutes with negation. -/
 theorem iterate_shiftDeriv_neg (n : ℕ) (p : MvPolynomial (I × ℕ) R) :
     (shiftDeriv R I)^[n] (-p) = -((shiftDeriv R I)^[n] p) := by
   induction n generalizing p <;> simp [Function.iterate_succ_apply, *]
+
 /-- Iterating `shiftDeriv` distributes over subtraction. -/
 theorem iterate_shiftDeriv_sub (n : ℕ) (p q : MvPolynomial (I × ℕ) R) :
     (shiftDeriv R I)^[n] (p - q) = (shiftDeriv R I)^[n] p - (shiftDeriv R I)^[n] q := by
@@ -233,6 +238,7 @@ noncomputable def jetCoords (scale : I → ℝ) (fs : I → ℝ → ℝ) (u : �
 
 theorem jetCoords_def (scale : I → ℝ) (fs : I → ℝ → ℝ) (u : ℝ) :
     jetCoords scale fs u = fun p ↦ scale p.1 * iteratedDeriv p.2 (fs p.1) u := rfl
+
 @[simp, grind =] theorem jetCoords_apply (scale : I → ℝ) (fs : I → ℝ → ℝ) (u : ℝ)
     (i : I) (k : ℕ) : jetCoords scale fs u (i, k) = scale i * iteratedDeriv k (fs i) u := rfl
 
@@ -243,6 +249,7 @@ noncomputable def scaledJetEval (scale : I → ℝ) (fs : I → ℝ → ℝ)
 
 theorem scaledJetEval_def (scale : I → ℝ) (fs : I → ℝ → ℝ) (p : MvPolynomial (I × ℕ) ℝ) :
     scaledJetEval scale fs p = fun u ↦ MvPolynomial.eval (jetCoords scale fs u) p := rfl
+
 @[grind =] theorem scaledJetEval_apply (scale : I → ℝ) (fs : I → ℝ → ℝ)
     (p : MvPolynomial (I × ℕ) ℝ) (u : ℝ) :
     scaledJetEval scale fs p u = MvPolynomial.eval (jetCoords scale fs u) p := rfl
@@ -260,30 +267,40 @@ noncomputable def scaledJetEvalAlgHom (scale : I → ℝ) (fs : I → ℝ → �
 
 @[simp] theorem scaledJetEvalAlgHom_apply (scale : I → ℝ) (fs : I → ℝ → ℝ)
     (p : MvPolynomial (I × ℕ) ℝ) : scaledJetEvalAlgHom scale fs p = scaledJetEval scale fs p := rfl
+
 @[simp] theorem scaledJetEval_X (scale : I → ℝ) (fs : I → ℝ → ℝ) (p : I × ℕ) (u : ℝ) :
     scaledJetEval scale fs (X p) u = scale p.1 * iteratedDeriv p.2 (fs p.1) u := by
   simp [scaledJetEval_apply, jetCoords_def]
+
 @[simp] theorem scaledJetEval_C (scale : I → ℝ) (fs : I → ℝ → ℝ) (r : ℝ) (u : ℝ) :
     scaledJetEval scale fs (C r) u = r := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_zero (scale : I → ℝ) (fs : I → ℝ → ℝ) (u : ℝ) :
     scaledJetEval scale fs 0 u = 0 := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_one (scale : I → ℝ) (fs : I → ℝ → ℝ) (u : ℝ) :
     scaledJetEval scale fs 1 u = 1 := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_add (scale : I → ℝ) (fs : I → ℝ → ℝ) (p q : MvPolynomial (I × ℕ) ℝ)
     (u : ℝ) : scaledJetEval scale fs (p + q) u =
       scaledJetEval scale fs p u + scaledJetEval scale fs q u := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_sub (scale : I → ℝ) (fs : I → ℝ → ℝ) (p q : MvPolynomial (I × ℕ) ℝ)
     (u : ℝ) : scaledJetEval scale fs (p - q) u =
       scaledJetEval scale fs p u - scaledJetEval scale fs q u := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_neg (scale : I → ℝ) (fs : I → ℝ → ℝ) (p : MvPolynomial (I × ℕ) ℝ)
     (u : ℝ) : scaledJetEval scale fs (-p) u = -scaledJetEval scale fs p u := by
   simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_mul (scale : I → ℝ) (fs : I → ℝ → ℝ) (p q : MvPolynomial (I × ℕ) ℝ)
     (u : ℝ) : scaledJetEval scale fs (p * q) u =
       scaledJetEval scale fs p u * scaledJetEval scale fs q u := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_smul (scale : I → ℝ) (fs : I → ℝ → ℝ) (r : ℝ)
     (p : MvPolynomial (I × ℕ) ℝ) (u : ℝ) : scaledJetEval scale fs (r • p) u =
       r * scaledJetEval scale fs p u := by simp [scaledJetEval_apply]
+
 @[simp] theorem scaledJetEval_pow (scale : I → ℝ) (fs : I → ℝ → ℝ) (p : MvPolynomial (I × ℕ) ℝ)
     (n : ℕ) (u : ℝ) : scaledJetEval scale fs (p ^ n) u = scaledJetEval scale fs p u ^ n := by
   simp [scaledJetEval_apply]
@@ -432,19 +449,24 @@ section WeightGrading
 /-- Total `w`-weight of an exponent multi-index `m : σ →₀ ℕ` with respect to `w : σ → ℤ`. -/
 @[expose]
 def monomialWeight {σ : Type*} (w : σ → ℤ) (m : σ →₀ ℕ) : ℤ := m.sum (fun p k ↦ w p * (k : ℤ))
+
 theorem monomialWeight_def {σ : Type*} (w : σ → ℤ) (m : σ →₀ ℕ) :
     monomialWeight w m = m.sum (fun p k ↦ w p * (k : ℤ)) := rfl
+
 @[simp] theorem monomialWeight_zero {σ : Type*} (w : σ → ℤ) : monomialWeight w 0 = 0 := by
   simp [monomialWeight]
+
 @[simp] theorem monomialWeight_single {σ : Type*} (w : σ → ℤ) (p : σ) (k : ℕ) :
     monomialWeight w (Finsupp.single p k) = w p * (k : ℤ) := by
   classical
   exact Finsupp.sum_single_index (mul_zero _)
+
 /-- `monomialWeight` is additive in the exponent multi-index. -/
 theorem monomialWeight_add {σ : Type*} (w : σ → ℤ) (m₁ m₂ : σ →₀ ℕ) :
     monomialWeight w (m₁ + m₂) = monomialWeight w m₁ + monomialWeight w m₂ := by
   classical
   exact Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by push_cast; ring)
+
 /-- `monomialWeight` preserves differences `m₁ - m₂` whenever `m₂ ≤ m₁`. -/
 theorem monomialWeight_sub {σ : Type*} (w : σ → ℤ) {m₁ m₂ : σ →₀ ℕ} (h : m₂ ≤ m₁) :
     monomialWeight w (m₁ - m₂) = monomialWeight w m₁ - monomialWeight w m₂ := by
@@ -455,17 +477,21 @@ has `monomialWeight w m = d`. -/
 @[expose]
 def IsWeightHomogeneous {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (d : ℤ)
     (p : MvPolynomial σ R) : Prop := ∀ m ∈ p.support, monomialWeight w m = d
+
 theorem isWeightHomogeneous_iff {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (d : ℤ)
     (p : MvPolynomial σ R) :
     IsWeightHomogeneous w d p ↔ ∀ m ∈ p.support, monomialWeight w m = d := Iff.rfl
+
 @[simp] theorem isWeightHomogeneous_zero {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (d : ℤ) :
     IsWeightHomogeneous w d (0 : MvPolynomial σ R) := fun _ hm ↦ by simp at hm
+
 /-- Constant polynomials `C r` are `w`-homogeneous of weight `0`. -/
 theorem isWeightHomogeneous_C {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (r : R) :
     IsWeightHomogeneous w 0 (C r : MvPolynomial σ R) := by
   classical
   intro m hm; rw [mem_support_iff, coeff_C] at hm
   split_ifs at hm with h <;> [subst h; exact absurd rfl hm]; simp
+
 /-- Variables `X p` are `w`-homogeneous of weight `w p`. -/
 theorem isWeightHomogeneous_X {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (p : σ) :
     IsWeightHomogeneous w (w p) (X p : MvPolynomial σ R) := by
@@ -474,6 +500,7 @@ theorem isWeightHomogeneous_X {σ R : Type*} [CommSemiring R] (w : σ → ℤ) (
   have hm' : m = Finsupp.single p 1 := by
     by_cases h1 : (1 : R) = 0 <;> simp_all [X, support_monomial]
   subst hm'; simp
+
 /-- Monomials `monomial m r` are `w`-homogeneous of weight `monomialWeight w m`. -/
 theorem isWeightHomogeneous_monomial {σ R : Type*} [CommSemiring R] {w : σ → ℤ} {d : ℤ}
     {m : σ →₀ ℕ} (r : R) (hm : monomialWeight w m = d) :
@@ -491,12 +518,14 @@ theorem add (hp : IsWeightHomogeneous w d p) (hq : IsWeightHomogeneous w d q) :
   classical
   intro m hm
   rcases Finset.mem_union.mp (support_add hm) with hm' | hm' <;> [exact hp m hm'; exact hq m hm']
+
 /-- Scalar multiples preserve `w`-homogeneity of weight `d`. -/
 theorem smul {S : Type*} [SMulZeroClass S R] [SMul S (MvPolynomial σ R)]
     [IsScalarTower S R (MvPolynomial σ R)] (s : S) (hp : IsWeightHomogeneous w d p) :
     IsWeightHomogeneous w d (s • p) := by
   intro m hm; refine hp m ?_; rw [mem_support_iff] at hm ⊢; intro hzero; apply hm
   change (s • p).coeff m = 0; rw [← smul_one_smul R s p, coeff_smul, hzero, smul_zero]
+
 /-- Multiplication adds weights of `w`-homogeneous polynomials. -/
 theorem mul (hp : IsWeightHomogeneous w d₁ p) (hq : IsWeightHomogeneous w d₂ q) :
     IsWeightHomogeneous w (d₁ + d₂) (p * q) := by
@@ -510,6 +539,7 @@ variable {σ R : Type*} [CommRing R] {w : σ → ℤ} {d : ℤ} {p q : MvPolynom
 /-- Negation preserves `w`-homogeneity of weight `d`. -/
 theorem neg (hp : IsWeightHomogeneous w d p) : IsWeightHomogeneous w d (-p) := fun m hm ↦ by
   rw [support_neg] at hm; exact hp m hm
+
 /-- Subtraction preserves `w`-homogeneity of weight `d`. -/
 theorem sub (hp : IsWeightHomogeneous w d p) (hq : IsWeightHomogeneous w d q) :
     IsWeightHomogeneous w d (p - q) := by rw [sub_eq_add_neg]; exact hp.add hq.neg
@@ -648,6 +678,7 @@ theorem unitDegProfile_ne_zero (t : OrderedTree Unit) : t.unitDegProfile ≠ 0 :
     intro h; have h0 := congrArg (fun d : ℕ →₀ ℕ ↦ d cs.length) h; simp at h0
 
 private def profileNodeCount (d : ℕ →₀ ℕ) : ℕ := d.sum fun _ n ↦ n
+
 private def profileFertility (d : ℕ →₀ ℕ) : ℤ := d.sum fun k n ↦ (1 - (k : ℤ)) * (n : ℤ)
 
 private theorem profileNodeCount_add (d₁ d₂ : ℕ →₀ ℕ) :

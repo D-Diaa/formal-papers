@@ -48,11 +48,14 @@ namespace HopfAlgebra
 universe u
 
 private abbrev Z2G := Multiplicative (ZMod 2)
+
 private abbrev g1Z2 : Z2G := Multiplicative.ofAdd (1 : ZMod 2)
+
 private lemma multZMod2_cases (g : Z2G) : g = 1 ∨ g = g1Z2 := by
   match h : Multiplicative.toAdd g with
   | ⟨0, _⟩ => exact Or.inl (Multiplicative.toAdd.injective (h.trans toAdd_one.symm))
   | ⟨1, _⟩ => exact Or.inr (Multiplicative.toAdd.injective (h.trans (toAdd_ofAdd _).symm))
+
 private lemma multZMod2_induction {R : Type u} [CommRing R] {P : MonoidAlgebra R Z2G → Prop}
     (h0 : P 0) (hadd : ∀ x y, P x → P y → P (x + y)) (hsmul : ∀ (c : R) x, P x → P (c • x))
     (h1 : P 1) (hg : P (MonoidAlgebra.single g1Z2 1)) (x : MonoidAlgebra R Z2G) : P x := by
@@ -64,11 +67,13 @@ private lemma multZMod2_induction {R : Type u} [CommRing R] {P : MonoidAlgebra R
     rcases multZMod2_cases g with rfl | rfl
     · simpa [MonoidAlgebra.one_def] using hsmul c 1 h1
     · exact hsmul c _ hg
+
 private lemma multZMod2_lin_ext {R M : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
     {f g : MonoidAlgebra R Z2G →ₗ[R] M} (h1 : f 1 = g 1)
     (hg : f (MonoidAlgebra.single g1Z2 1) = g (MonoidAlgebra.single g1Z2 1)) : f = g :=
   LinearMap.ext <| multZMod2_induction (by simp) (fun _ _ hx hy ↦ by simp [hx, hy])
     (fun _ _ hx ↦ by simp [hx]) h1 hg
+
 private lemma multZMod2_algHom_ext {R A : Type*} [CommRing R] [Semiring A] [Algebra R A]
     {Φ Ψ : MonoidAlgebra R Z2G →ₐ[R] A}
     (hg : Φ (MonoidAlgebra.single g1Z2 1) = Ψ (MonoidAlgebra.single g1Z2 1)) : Φ = Ψ :=
@@ -92,31 +97,42 @@ noncomputable def sgnAlgHom (R : Type u) [CommRing R] :
 section
 variable {R : Type u} [CommRing R]
 instance instZero : Zero (SignYD R) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (SignYD R) := ⟨fun x y ↦ ⟨x.1 + y.1⟩⟩
+
 instance instNeg : Neg (SignYD R) := ⟨fun x ↦ ⟨-x.1⟩⟩
+
 instance instSub : Sub (SignYD R) := ⟨fun x y ↦ ⟨x.1 - y.1⟩⟩
+
 instance instSMul {S : Type*} [SMul S R] : SMul S (SignYD R) := ⟨fun s x ↦ ⟨s • x.1⟩⟩
+
 instance instAddCommGroup : AddCommGroup (SignYD R) := Function.Injective.addCommGroup val
   (fun _ _ ↦ SignYD.ext) rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   fun _ _ ↦ rfl
+
 instance instModuleR : Module R (SignYD R) := Function.Injective.module R
   ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ (fun _ _ ↦ SignYD.ext) fun _ _ ↦ rfl
+
 instance instNontrivial [Nontrivial R] : Nontrivial (SignYD R) :=
   ⟨⟨⟨1⟩, ⟨0⟩, fun h ↦ one_ne_zero (congrArg val h)⟩⟩
+
 @[simp] theorem sgnAlgHom_single (g : Multiplicative (ZMod 2)) (c : R) :
     sgnAlgHom R (MonoidAlgebra.single g c) =
       if Multiplicative.toAdd g = (0 : ZMod 2) then c else -c := by
   rw [sgnAlgHom, MonoidAlgebra.lift_single]
   change c • (if Multiplicative.toAdd g = (0 : ZMod 2) then (1 : R) else -1) = _
   split_ifs <;> simp
+
 noncomputable instance instModuleGroupAlgebra :
     Module (MonoidAlgebra R (Multiplicative (ZMod 2))) (SignYD R) := Module.compHom (SignYD R)
   ((Algebra.lsmul R R (SignYD R)).toRingHom.comp (sgnAlgHom R).toRingHom)
+
 instance instIsScalarTowerGroupAlgebra :
     IsScalarTower R (MonoidAlgebra R (Multiplicative (ZMod 2))) (SignYD R) :=
   IsScalarTower.of_algebraMap_smul fun r x ↦ by
     change (Algebra.lsmul R R (SignYD R)) (sgnAlgHom R (algebraMap R _ r)) x = r • x
     rw [Algebra.algebraMap_eq_smul_one, map_smul, map_one, smul_eq_mul, mul_one]; rfl
+
 @[simp] theorem single_smul (g : Multiplicative (ZMod 2)) (c : R) (x : SignYD R) :
     MonoidAlgebra.single g c • x =
       if Multiplicative.toAdd g = (0 : ZMod 2) then ⟨c * x.val⟩ else ⟨-(c * x.val)⟩ := by
@@ -124,6 +140,7 @@ instance instIsScalarTowerGroupAlgebra :
   rw [sgnAlgHom_single, Algebra.lsmul_apply]; split_ifs
   · exact SignYD.ext (smul_eq_mul c x.val)
   · exact SignYD.ext (by change (-c) • x.val = -(c * x.val); rw [smul_eq_mul, neg_mul])
+
 /-- Left $R[\mathbb{Z}/2\mathbb{Z}]$-comodule on `SignYD R` concentrated in degree `1 : ZMod 2`.
 -/
 noncomputable instance instLeftComodule :
@@ -132,9 +149,11 @@ noncomputable instance instLeftComodule :
     (MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) 1)
   lcoassoc := LinearMap.ext fun _ ↦ by simp
   lcounit := LinearMap.ext fun _ ↦ by simp
+
 @[simp] theorem lcoact_apply (x : SignYD R) : LeftComodule.lcoact (R := R)
     (C := MonoidAlgebra R (Multiplicative (ZMod 2))) x =
       MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) (1 : R) ⊗ₜ[R] x := (rfl)
+
 /-- `SignYD R` is a left-left Yetter–Drinfeld module over $R[\mathbb{Z}/2\mathbb{Z}]$. -/
 instance instLeftYetterDrinfeldModule :
     LeftYetterDrinfeldModule R (MonoidAlgebra R (Multiplicative (ZMod 2))) (SignYD R) := by
@@ -154,6 +173,7 @@ instance instLeftYetterDrinfeldModule :
     ?_ ?_) h
   · simpa [← MonoidAlgebra.one_def] using hs 1
   · exact hs g1Z2
+
 @[simp] theorem ydBraiding_tmul (a b : R) :
     ydBraiding R (MonoidAlgebra R (Multiplicative (ZMod 2))) (SignYD R) (SignYD R)
       (⟨a⟩ ⊗ₜ[R] ⟨b⟩) = SignYD.mk (-b) ⊗ₜ[R] SignYD.mk a := by
@@ -171,6 +191,7 @@ private lemma dualNumber_ext_linearMap {R M : Type*} [CommRing R] [AddCommMonoid
     f = g := LinearMap.ext fun z ↦ by
   have hz : z = z.fst • (1 : DualNumber R) + z.snd • DualNumber.eps := by ext <;> simp
   rw [hz, map_add, map_add, map_smul, map_smul, map_smul, map_smul, h1, he]
+
 private lemma dualNumber_tensor_ext {R M : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
     {f g : DualNumber R ⊗[R] DualNumber R →ₗ[R] M} (h11 : f (1 ⊗ₜ[R] 1) = g (1 ⊗ₜ[R] 1))
     (h1e : f (1 ⊗ₜ[R] DualNumber.eps) = g (1 ⊗ₜ[R] DualNumber.eps))
@@ -178,6 +199,7 @@ private lemma dualNumber_tensor_ext {R M : Type*} [CommRing R] [AddCommMonoid M]
     (hee : f (DualNumber.eps ⊗ₜ[R] DualNumber.eps) = g (DualNumber.eps ⊗ₜ[R] DualNumber.eps)) :
     f = g := _root_.TensorProduct.ext
   (dualNumber_ext_linearMap (dualNumber_ext_linearMap h11 h1e) (dualNumber_ext_linearMap he1 hee))
+
 /-- Coalgebra structure on `DualNumber R` with $\varepsilon$ primitive: $\Delta(\varepsilon) =
 \varepsilon \otimes 1 + 1 \otimes \varepsilon$. -/
 noncomputable scoped instance instCoalgebra {R : Type*} [CommRing R] :
@@ -192,13 +214,17 @@ noncomputable scoped instance instCoalgebra {R : Type*} [CommRing R] :
     simp [comp_apply, add_tmul, tmul_add]; abel
   rTensor_counit_comp_comul := by exact dualNumber_ext_linearMap (by simp) (by simp)
   lTensor_counit_comp_comul := by exact dualNumber_ext_linearMap (by simp) (by simp)
+
 @[simp] theorem comul_one (R : Type*) [CommRing R] :
     Coalgebra.comul (R := R) (1 : DualNumber R) = 1 ⊗ₜ[R] 1 := by simp [comul]
+
 @[simp] theorem comul_eps (R : Type*) [CommRing R] : Coalgebra.comul (R := R)
     (DualNumber.eps : DualNumber R) = DualNumber.eps ⊗ₜ[R] 1 + 1 ⊗ₜ[R] DualNumber.eps := by
   simp [comul]
+
 @[simp] theorem counit_apply (R : Type*) [CommRing R] (z : DualNumber R) :
     Coalgebra.counit (R := R) z = z.fst := (rfl)
+
 /-- Left $R[\mathbb{Z}/2\mathbb{Z}]$-comodule on `DualNumber R` with $\delta(1) = 1 \otimes 1$
 and $\delta(\varepsilon) = \delta_1 \otimes \varepsilon$. -/
 noncomputable scoped instance instLeftComodule {R : Type*} [CommRing R] :
@@ -212,13 +238,16 @@ noncomputable scoped instance instLeftComodule {R : Type*} [CommRing R] :
     exact dualNumber_ext_linearMap (by simp [Bialgebra.comul_one, Algebra.TensorProduct.one_def])
       (by simp)
   lcounit := by exact dualNumber_ext_linearMap (by simp) (by simp)
+
 @[simp] theorem lcoact_one (R : Type*) [CommRing R] : LeftComodule.lcoact (R := R)
     (C := MonoidAlgebra R (Multiplicative (ZMod 2))) (1 : DualNumber R) = 1 ⊗ₜ[R] 1 := by
   simp [lcoact]
+
 @[simp] theorem lcoact_eps (R : Type*) [CommRing R] : LeftComodule.lcoact (R := R)
     (C := MonoidAlgebra R (Multiplicative (ZMod 2))) (DualNumber.eps : DualNumber R) =
       MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 2)) (1 : R) ⊗ₜ[R] DualNumber.eps := by
   simp [lcoact]
+
 /-- `DualNumber R` is a left-left Yetter–Drinfeld module over $R[\mathbb{Z}/2\mathbb{Z}]$. -/
 scoped instance instLeftYetterDrinfeldModule {R : Type*} [CommRing R] :
     LeftYetterDrinfeldModule R (MonoidAlgebra R (Multiplicative (ZMod 2))) (DualNumber R) := by
@@ -240,6 +269,7 @@ scoped instance instLeftYetterDrinfeldModule {R : Type*} [CommRing R] :
     ?_ ?_) a
   · simpa [← MonoidAlgebra.one_def] using LinearMap.congr_fun (hs 1) z
   · exact LinearMap.congr_fun (hs g1Z2) z
+
 /-- `DualNumber R` is a braided bialgebra in
 ${}^{R[\mathbb{Z}/2\mathbb{Z}]}_{R[\mathbb{Z}/2\mathbb{Z}]}\mathcal{YD}$. -/
 scoped instance instBraidedBialgebraInYD {R : Type*} [CommRing R] :
@@ -287,6 +317,7 @@ scoped instance instBraidedBialgebraInYD {R : Type*} [CommRing R] :
   comul_one := comul_one R
   counit_mul _ _ := by simp
   counit_one := by simp
+
 /-- `DualNumber R` is a braided Hopf algebra in
 ${}^{R[\mathbb{Z}/2\mathbb{Z}]}_{R[\mathbb{Z}/2\mathbb{Z}]}\mathcal{YD}$
 with antipode $S(\varepsilon) = -\varepsilon$. -/
@@ -342,10 +373,12 @@ noncomputable def exteriorBosonizationSweedlerEquiv (R : Type*) [CommRing R] :
         simp only [AlgHom.comp_apply, Bialgebra.comulAlgHom_apply,
           Bosonization.includeRightAlgHom_apply, Bosonization.comul_bosonize_sum rb rh]
         simp [hf, rb, rh, Algebra.TensorProduct.map_tmul, comul_g])))
+
 @[instance_reducible]
 private noncomputable def sweedlerSelfLeftComodule :
     LeftComodule ℤ (SweedlerFour ℤ) (SweedlerFour ℤ) where
   lcoact := comul (R := ℤ); lcoassoc := coassoc; lcounit := rTensor_counit_comp_comul
+
 /-- Negative witness: Sweedler's $H_4(\mathbb{Z})$ with left multiplication and regular left
 coaction fails the left-left Yetter–Drinfeld compatibility condition. -/
 theorem exists_not_leftYetterDrinfeldModule :

@@ -921,37 +921,49 @@ variable (M : _root_.CategoryTheory.Monad (Type u))
 private lemma η_naturality_apply {X Y : Type u} (f : X ⟶ Y) (x : X) :
     M.map f (M.η.app X x) = M.η.app Y (f x) :=
   (ConcreteCategory.congr_hom (M.η.naturality f) x).symm
+
 private lemma left_unit_apply {X : Type u} (x : M.obj X) :
     M.μ.app X (M.η.app (M.obj X) x) = x := ConcreteCategory.congr_hom (M.left_unit X) x
+
 private lemma right_unit_apply {X : Type u} (t : M.obj X) :
     M.μ.app X (M.map (M.η.app X) t) = t := ConcreteCategory.congr_hom (M.right_unit X) t
+
 private lemma μ_naturality_apply {X Y : Type u} (f : X ⟶ Y) (t : M.obj (M.obj X)) :
     M.map f (M.μ.app X t) = M.μ.app Y (M.map (M.map f) t) :=
   (ConcreteCategory.congr_hom (M.μ.naturality f) t).symm
+
 private lemma algebra_unit_apply (B : M.Algebra) (x : B.A) :
     B.a (M.η.app B.A x) = x := ConcreteCategory.congr_hom B.unit x
+
 private lemma algebra_assoc_apply (B : M.Algebra) (t : M.obj (M.obj B.A)) :
     B.a (M.μ.app B.A t) = B.a (M.map B.a t) := ConcreteCategory.congr_hom B.assoc t
+
 private lemma algebra_hom_apply {B₁ B₂ : M.Algebra} (h : B₁ ⟶ B₂) (t : M.obj B₁.A) :
     B₂.a (M.map h.f t) = h.f (B₁.a t) := ConcreteCategory.congr_hom h.h t
 
 /-- Distinguished object `op (Kleisli.mk M PUnit)` of the Kleisli Lawvere theory of `M`. -/
 abbrev kleisliLawvereObj : (Kleisli M)ᵒᵖ := op (Kleisli.mk M PUnit)
+
 /-- Definitional unfolding of `Monad.kleisliLawvereObj`. -/
 lemma kleisliLawvereObj_def : kleisliLawvereObj M = op (Kleisli.mk M PUnit) := rfl
+
 /-- The `i`-th projection `op (Kleisli.mk M I) ⟶ M.kleisliLawvereObj` in `(Kleisli M)ᵒᵖ`. -/
 @[expose] def kleisliPowerProj (I : Type u) (i : I) :
     op (Kleisli.mk M I) ⟶ kleisliLawvereObj M :=
   ((Kleisli.Adjunction.toKleisli M).map (↾fun _ : PUnit ↦ i)).op
+
 /-- Underlying Kleisli morphism function of `(M.kleisliPowerProj I i).unop`. -/
 @[simp, grind =] lemma kleisliPowerProj_unop_of_apply (I : Type u) (i : I) (u : PUnit) :
     (kleisliPowerProj M I i).unop.of u = M.η.app I i := rfl
+
 /-- The explicit limit fan on `op (Kleisli.mk M I)` over `fun _ : I ↦ M.kleisliLawvereObj`. -/
 @[expose] def kleisliPowerFan (I : Type u) : Limits.Fan (fun _ : I ↦ kleisliLawvereObj M) :=
   Limits.Fan.mk (op (Kleisli.mk M I)) (kleisliPowerProj M I)
+
 /-- Apex of `M.kleisliPowerFan I` is `op (Kleisli.mk M I)`. -/
 @[simp, grind =] lemma kleisliPowerFan_pt (I : Type u) :
     (kleisliPowerFan M I).pt = op (Kleisli.mk M I) := rfl
+
 /-- Projection `i` of `M.kleisliPowerFan I` is `M.kleisliPowerProj I i.as`. -/
 @[simp, grind =] lemma kleisliPowerFan_π_app (I : Type u) (i : Discrete I) :
     (kleisliPowerFan M I).π.app i = kleisliPowerProj M I i.as := rfl
@@ -1418,14 +1430,17 @@ theorem isFinitary_toLawvereTheory_id :
     (toLawvereTheory (_root_.CategoryTheory.Monad.id (Type u))).IsFinitary :=
   (isFinitary_toLawvereTheory_iff (_root_.CategoryTheory.Monad.id (Type u))).mpr
     Functor.hasFiniteSupport_id
+
 /-- Positive finitariness witness: `toLawvereTheory (writerTypeMonad W)` is finitary. -/
 theorem isFinitary_toLawvereTheory_writerTypeMonad (W : Type u) [Monoid W] :
     (toLawvereTheory (writerTypeMonad W)).IsFinitary :=
   (isFinitary_toLawvereTheory_iff (writerTypeMonad W)).mpr (hasFiniteSupport_writerTypeMonad W)
+
 /-- Negative finitariness witness: `toLawvereTheory setTypeMonad.{u}` is not finitary. -/
 theorem not_isFinitary_toLawvereTheory_setTypeMonad :
     ¬ (toLawvereTheory setTypeMonad.{u}).IsFinitary := by
   rw [isFinitary_toLawvereTheory_iff]; exact not_hasFiniteSupport_setTypeMonad
+
 /-- Positive `[Nontrivial]` model witness for `LawvereTheory.IsModel`. -/
 theorem exists_isModel_writerTypeMonad :
     ∃ F : (toLawvereTheory (writerTypeMonad ℕ)).L ⥤ Type 0,
@@ -1437,6 +1452,7 @@ theorem exists_isModel_writerTypeMonad :
   let M := (lawvereAlgebraToModelFunctor (writerTypeMonad ℕ)).obj B
   exact ⟨M.obj, ⟨⟨fun _ ↦ 0, fun _ ↦ 1, fun h ↦ Nat.zero_ne_one (congrFun h PUnit.unit)⟩⟩,
     M.property⟩
+
 /-- Negative `[Nontrivial]` model witness for `LawvereTheory.IsModel`. -/
 theorem exists_not_isModel_writerTypeMonad :
     ∃ F : (toLawvereTheory (writerTypeMonad ℕ)).L ⥤ Type 0, (∀ X, Nontrivial (F.obj X)) ∧

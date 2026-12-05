@@ -70,8 +70,10 @@ public noncomputable instance instSMulNat : SMul ℕ (PointedFormalSum B) :=
 public section
 
 @[simp] lemma toFinsupp_zero : (0 : PointedFormalSum B).toFinsupp = 0 := by rfl
+
 @[simp] lemma toFinsupp_add (s t : PointedFormalSum B) :
     (s + t).toFinsupp = s.toFinsupp + t.toFinsupp := by rfl
+
 lemma toFinsupp_nsmul (n : ℕ) (s : PointedFormalSum B) :
     (n • s).toFinsupp = n • s.toFinsupp := by rfl
 
@@ -103,6 +105,7 @@ private lemma mul_eq_sum (s t : PointedFormalSum B) :
   rfl
 
 private lemma one_eq_mono : (1 : PointedFormalSum B) = mono 1 1 := by rfl
+
 private lemma mono_zero_left (k : ℕ) : mono (0 : B) k = 0 := by simp [mono]
 
 private lemma mono_zero_right (a : B) : mono a 0 = 0 := by
@@ -223,8 +226,11 @@ lemma of_apply_of_ne_zero {a : B} (ha : a ≠ 0) :
     (of a).toFinsupp = Finsupp.single ⟨a, ha⟩ 1 := by rw [of_apply_of_ne_zero ha]
 
 @[grind =] lemma of_zero : of (0 : B) = 0 := map_zero of
+
 @[grind =] lemma of_one : of (1 : B) = 1 := map_one of
+
 @[simp, grind =] lemma of_mul (a b : B) : of (a * b) = of a * of b := map_mul of a b
+
 @[simp, grind =] lemma of_pow (a : B) (n : ℕ) : of (a ^ n) = of a ^ n := map_pow of a n
 
 /-- A singleton formal sum `of a` vanishes if and only if `a = 0`. -/

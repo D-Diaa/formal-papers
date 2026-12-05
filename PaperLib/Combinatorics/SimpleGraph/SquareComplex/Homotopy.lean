@@ -146,6 +146,7 @@ lemma ReduceStep.append_right (h : X.ReduceStep u v w₁ w₂) (hq : X.IsPath v 
     simpa only [List.append_assoc, List.cons_append] using ReduceStep.delete hp (hs.append hq) he
 
 lemma ReducesTo.refl (w : List E) : X.ReducesTo u v w w := Relation.ReflTransGen.refl
+
 lemma ReducesTo.trans (h₁ : X.ReducesTo u v w₁ w₂) (h₂ : X.ReducesTo u v w₂ w₃) :
     X.ReducesTo u v w₁ w₃ := Relation.ReflTransGen.trans h₁ h₂
 

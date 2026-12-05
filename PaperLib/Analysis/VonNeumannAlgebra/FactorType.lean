@@ -350,6 +350,7 @@ lemma IsTypeIIIFactor.apply_eq_top_of_ne_zero [Add M] [Mul M] [Star M] [Zero M] 
 
 private lemma top_notMem_typeInRange (n : ℕ) : (⊤ : ℝ≥0∞) ∉ typeInRange n :=
   fun ⟨k, _, hk⟩ ↦ ENNReal.natCast_ne_top k hk
+
 private lemma top_notMem_typeII1Range : (⊤ : ℝ≥0∞) ∉ typeII1Range := by simp [typeII1Range]
 
 private lemma natCast_ne_one_half (k : ℕ) : (k : ℝ≥0∞) ≠ 1 / 2 := by
@@ -727,6 +728,7 @@ theorem isAbelianProjection_projE11 : IsAbelianProjection projE11 := by
 
 private lemma projE11_mul_unitE21 : projE11 * unitE21 = 0 := by
   rw [projE11, unitE21, Matrix.single_mul_single_of_ne]; decide
+
 private lemma unitE21_mul_projE11 : unitE21 * projE11 = unitE21 := by
   simp [projE11, unitE21]
 

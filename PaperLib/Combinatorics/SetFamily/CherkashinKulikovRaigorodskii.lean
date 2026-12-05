@@ -62,8 +62,11 @@ theorem ckrOffset_le_two (n : ℕ) : ckrOffset n ≤ 2 := by
   rw [ckrOffset_def]; split_ifs <;> omega
 
 @[simp] theorem ckrOffset_one : ckrOffset 1 = 1 := by rw [ckrOffset_def]; decide
+
 @[simp] theorem ckrOffset_two : ckrOffset 2 = 2 := by rw [ckrOffset_def]; decide
+
 @[simp] theorem ckrOffset_three : ckrOffset 3 = 2 := by rw [ckrOffset_def]; decide
+
 @[simp] theorem ckrOffset_four : ckrOffset 4 = 0 := by rw [ckrOffset_def]; decide
 
 /-- The Cherkashin–Kulikov–Raigorodskii upper bound `max (6n - 28) (4n - 4c(n))`. -/
@@ -75,8 +78,11 @@ theorem ckrBound_def (n : ℕ) :
     ckrBound n = max (6 * (n : ℤ) - 28) (4 * (n : ℤ) - 4 * (ckrOffset n : ℤ)) := by rfl
 
 @[simp] theorem ckrBound_one : ckrBound 1 = 0 := by rw [ckrBound_def, ckrOffset_one]; norm_num
+
 @[simp] theorem ckrBound_two : ckrBound 2 = 0 := by rw [ckrBound_def, ckrOffset_two]; norm_num
+
 @[simp] theorem ckrBound_three : ckrBound 3 = 4 := by rw [ckrBound_def, ckrOffset_three]; norm_num
+
 @[simp] theorem ckrBound_four : ckrBound 4 = 16 := by rw [ckrBound_def, ckrOffset_four]; norm_num
 
 /-- Coarse upper bound `ckrBound n ≤ max (6n - 28) (4n)`. -/

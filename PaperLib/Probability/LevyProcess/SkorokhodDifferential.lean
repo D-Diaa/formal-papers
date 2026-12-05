@@ -60,6 +60,7 @@ private lemma sInf_image_Icc_union {y : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ 
   exact csInf_union (hbdd.mono (image_mono (Icc_subset_Icc_right hbc)))
     ((nonempty_Icc.mpr hab).image y) (hbdd.mono (image_mono (Icc_subset_Icc_left hab)))
     ((nonempty_Icc.mpr hbc).image y)
+
 private lemma abs_max_sub_max_le (a₁ b₁ a₂ b₂ : ℝ) :
     |max a₁ b₁ - max a₂ b₂| ≤ max |a₁ - a₂| |b₁ - b₂| := by
   have ha := abs_le.mp (le_rfl : |a₁ - a₂| ≤ |a₁ - a₂|)
@@ -73,12 +74,15 @@ private lemma abs_max_sub_max_le (a₁ b₁ a₂ b₂ : ℝ) :
       max_le (by linarith [le_max_left a₂ b₂, le_max_left |a₁ - a₂| |b₁ - b₂|])
         (by linarith [le_max_right a₂ b₂, le_max_right |a₁ - a₂| |b₁ - b₂|])
     linarith
+
 private lemma neg_min_add_eq_max (a b z : ℝ) : -(min a b + z) = max (-(a + z)) (-(b + z)) := by
   rcases le_total a b with h | h
   · rw [min_eq_left h, max_eq_left (by linarith)]
   · rw [min_eq_right h, max_eq_right (by linarith)]
+
 private lemma bddBelow_of_continuousOn_Icc {y : ℝ → ℝ} {T : ℝ} (hy : ContinuousOn y (Icc 0 T)) :
     BddBelow (y '' Icc 0 T) := (isCompact_Icc.image_of_continuousOn hy).bddBelow
+
 private lemma bddBelow_shift {y : ℝ → ℝ} {a b c : ℝ} (hb : BddBelow (y '' Icc 0 b))
     (ha : 0 ≤ a) (hab : a + c ≤ b) : BddBelow ((fun u ↦ y (a + u) - y a) '' Icc 0 c) := by
   obtain ⟨m, hm⟩ := hb
@@ -89,16 +93,19 @@ private lemma bddBelow_shift {y : ℝ → ℝ} {a b c : ℝ} (hb : BddBelow (y '
 theorem skorokhodReflect_eq_max_sub_sInf (z₀ : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     skorokhodReflect z₀ y t = max (z₀ + y t) (y t - sInf (y '' Icc 0 t)) := by
   rw [skorokhodReflect_apply, skorokhodRegulator_apply, add_max, add_zero]; congr 1; ring
+
 /-- Value of `skorokhodReflect z₀ y` at $t = 0$ for arbitrary initial level $z_0$ and path $y$. -/
 theorem skorokhodReflect_zero_eq_max (z₀ : ℝ) (y : ℝ → ℝ) :
     skorokhodReflect z₀ y 0 = max (z₀ + y 0) 0 := by
   rw [skorokhodReflect_eq_max_sub_sInf, Icc_self, image_singleton, csInf_singleton, sub_self]
+
 /-- Nonnegativity of `skorokhodReflect z₀ y t` whenever $t \ge 0$ and $y$ is bounded below on
 $[0, t]$. -/
 theorem skorokhodReflect_nonneg_of_bddBelow (z₀ : ℝ) {y : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hbdd : BddBelow (y '' Icc 0 t)) : 0 ≤ skorokhodReflect z₀ y t := by
   rw [skorokhodReflect_eq_max_sub_sInf]
   exact (sub_nonneg.mpr (csInf_le hbdd ⟨t, right_mem_Icc.mpr ht, rfl⟩)).trans (le_max_right _ _)
+
 /-- Monotonicity of `skorokhodRegulator z₀ y` on $[0, T]$ whenever $y$ is bounded below on
 $[0, T]$. -/
 theorem monotoneOn_skorokhodRegulator_Icc (z₀ : ℝ) {y : ℝ → ℝ} {T : ℝ}
@@ -107,6 +114,7 @@ theorem monotoneOn_skorokhodRegulator_Icc (z₀ : ℝ) {y : ℝ → ℝ} {T : �
   have hle := csInf_le_csInf (hbdd.mono (image_mono (Icc_subset_Icc_right ht.2)))
     ((nonempty_Icc.mpr hs.1).image y) (image_mono (Icc_subset_Icc_right hst))
   exact max_le_max_left 0 (by linarith)
+
 /-- Supremum-of-increments formula for `skorokhodReflect z₀ y t` when $y$ is bounded below on
 $[0, t]$. -/
 theorem skorokhodReflect_eq_max_sSup (z₀ : ℝ) {y : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
@@ -120,6 +128,7 @@ theorem skorokhodReflect_eq_max_sSup (z₀ : ℝ) {y : ℝ → ℝ} {t : ℝ} (h
       h ▸ by linarith [le_csSup hsup ⟨s, hs, rfl⟩]
   exact le_antisymm (by linarith) (csSup_le ((nonempty_Icc.mpr ht).image _) fun _ ⟨s, hs, h⟩ ↦
     h ▸ by linarith [csInf_le hbdd ⟨s, hs, rfl⟩])
+
 /-- Decomposition of `skorokhodReflect z₀ y t` in terms of the zero-initial reflection when
 $y(0) = 0$ and $y$ is bounded below on $[0, t]$. -/
 theorem skorokhodReflect_eq_max_skorokhodReflect_zero (z₀ : ℝ) {y : ℝ → ℝ} (hy0 : y 0 = 0)
@@ -128,15 +137,18 @@ theorem skorokhodReflect_eq_max_skorokhodReflect_zero (z₀ : ℝ) {y : ℝ → 
   rw [skorokhodReflect_eq_max_sub_sInf, skorokhodReflect_eq_max_sub_sInf, zero_add]
   have hinf : sInf (y '' Icc 0 t) ≤ 0 := (csInf_le hbdd ⟨0, left_mem_Icc.mpr ht, rfl⟩).trans_eq hy0
   rw [max_eq_right (by linarith : y t ≤ y t - sInf (y '' Icc 0 t))]
+
 /-- Agreement of `skorokhodRegulator` for paths agreeing on $[0, t]$. -/
 theorem skorokhodRegulator_eq_of_eqOn (z₀ : ℝ) {y₁ y₂ : ℝ → ℝ} {t : ℝ}
     (heq : EqOn y₁ y₂ (Icc 0 t)) : skorokhodRegulator z₀ y₁ t = skorokhodRegulator z₀ y₂ t := by
   rw [skorokhodRegulator_apply, skorokhodRegulator_apply, heq.image_eq]
+
 /-- Agreement of `skorokhodReflect` for paths agreeing on $[0, t]$ with $t \ge 0$. -/
 theorem skorokhodReflect_eq_of_eqOn (z₀ : ℝ) {y₁ y₂ : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (heq : EqOn y₁ y₂ (Icc 0 t)) : skorokhodReflect z₀ y₁ t = skorokhodReflect z₀ y₂ t := by
   rw [skorokhodReflect_apply, skorokhodReflect_apply, heq (right_mem_Icc.mpr ht),
     skorokhodRegulator_eq_of_eqOn z₀ heq]
+
 /-- Translation covariance of `skorokhodRegulator` under adding a constant shift $c$ to $y$. -/
 theorem skorokhodRegulator_add_const (z₀ c : ℝ) {y : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hbdd : BddBelow (y '' Icc 0 t)) :
@@ -151,12 +163,14 @@ theorem skorokhodRegulator_add_const (z₀ c : ℝ) {y : ℝ → ℝ} {t : ℝ} 
     le_antisymm (by linarith) (le_csInf ((nonempty_Icc.mpr ht).image _) fun _ ⟨s, hs, h⟩ ↦
       h ▸ by linarith [csInf_le ⟨m, hm⟩ ⟨s, hs, rfl⟩])
   rw [skorokhodRegulator_apply, skorokhodRegulator_apply, hinf]; ring_nf
+
 /-- Translation covariance of `skorokhodReflect` under adding a constant shift $c$ to $y$. -/
 theorem skorokhodReflect_add_const (z₀ c : ℝ) {y : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hbdd : BddBelow (y '' Icc 0 t)) :
     skorokhodReflect z₀ (fun s ↦ y s + c) t = skorokhodReflect (z₀ + c) y t := by
   rw [skorokhodReflect_apply, skorokhodReflect_apply, skorokhodRegulator_add_const z₀ c ht hbdd]
   ring
+
 /-- Positive homogeneity of `skorokhodRegulator` under scaling $(z_0, y)$ by $c \ge 0$. -/
 theorem skorokhodRegulator_const_mul {c : ℝ} (hc : 0 ≤ c) (z₀ : ℝ) {y : ℝ → ℝ} {t : ℝ}
     (ht : 0 ≤ t) (hbdd : BddBelow (y '' Icc 0 t)) :
@@ -174,21 +188,25 @@ theorem skorokhodRegulator_const_mul {c : ℝ} (hc : 0 ≤ c) (z₀ : ℝ) {y : 
     rw [skorokhodRegulator_apply, skorokhodRegulator_apply, hinf, mul_max_of_nonneg _ _ hc,
       mul_zero]
     congr 1; ring
+
 /-- Positive homogeneity of `skorokhodReflect` under scaling $(z_0, y)$ by $c \ge 0$. -/
 theorem skorokhodReflect_const_mul {c : ℝ} (hc : 0 ≤ c) (z₀ : ℝ) {y : ℝ → ℝ} {t : ℝ}
     (ht : 0 ≤ t) (hbdd : BddBelow (y '' Icc 0 t)) :
     skorokhodReflect (c * z₀) (fun s ↦ c * y s) t = c * skorokhodReflect z₀ y t := by
   rw [skorokhodReflect_apply, skorokhodReflect_apply, skorokhodRegulator_const_mul hc z₀ ht hbdd]
   ring
+
 /-- Antitonicity of `skorokhodRegulator` in the initial level $z_0$. -/
 theorem skorokhodRegulator_anti_init {z₁ z₂ : ℝ} (hz : z₁ ≤ z₂) (y : ℝ → ℝ) (t : ℝ) :
     skorokhodRegulator z₂ y t ≤ skorokhodRegulator z₁ y t := by
   rw [skorokhodRegulator_apply, skorokhodRegulator_apply]; exact max_le_max_left 0 (by linarith)
+
 /-- Monotonicity of `skorokhodReflect` in the initial level $z_0$. -/
 theorem skorokhodReflect_mono_init {z₁ z₂ : ℝ} (hz : z₁ ≤ z₂) (y : ℝ → ℝ) (t : ℝ) :
     skorokhodReflect z₁ y t ≤ skorokhodReflect z₂ y t := by
   rw [skorokhodReflect_eq_max_sub_sInf, skorokhodReflect_eq_max_sub_sInf]
   exact max_le_max_right _ (by linarith)
+
 /-- Pointwise dominance $z_1 + y_1 \le z_2 + y_2$ on $[0, t]$ reverses the regulator ordering. -/
 theorem skorokhodRegulator_le_of_le {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ → ℝ} (ht : 0 ≤ t)
     (hb₁ : BddBelow (y₁ '' Icc 0 t)) (hle : ∀ s ∈ Icc 0 t, z₁ + y₁ s ≤ z₂ + y₂ s) :
@@ -198,6 +216,7 @@ theorem skorokhodRegulator_le_of_le {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ → ℝ
     le_csInf ((nonempty_Icc.mpr ht).image y₂) fun _ ⟨s, hs, h⟩ ↦
       h ▸ by linarith [csInf_le hb₁ ⟨s, hs, rfl⟩, hle s hs]
   exact max_le_max_left 0 (by linarith)
+
 /-- Increment monotonicity of `skorokhodReflect`: larger initial level and larger increments on
 $[0, t]$ produce a larger reflected trajectory. -/
 theorem skorokhodReflect_le_of_increment_le {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ → ℝ} (ht : 0 ≤ t)
@@ -234,6 +253,7 @@ theorem skorokhodRegulator_add (z₀ : ℝ) {y : ℝ → ℝ} {t₀ s : ℝ} (ht
     skorokhodRegulator_apply (skorokhodReflect z₀ y t₀), hinf_shift, skorokhodReflect_apply,
     add_max, add_zero]
   congr 1; ring
+
 /-- Semigroup (restart) identity for `skorokhodReflect` at $t_0 + s$ ($t_0, s \ge 0$). -/
 theorem skorokhodReflect_add (z₀ : ℝ) {y : ℝ → ℝ} {t₀ s : ℝ} (ht₀ : 0 ≤ t₀) (hs : 0 ≤ s)
     (hbdd : BddBelow (y '' Icc 0 (t₀ + s))) :
@@ -254,6 +274,7 @@ private lemma abs_sInf_image_Icc_sub_le {y₁ y₂ : ℝ → ℝ} {t δ : ℝ} (
     le_csInf ((nonempty_Icc.mpr ht).image y₂) fun _ ⟨s, hs, h⟩ ↦
       h ▸ by linarith [(abs_le.mp (hy s hs)).2, csInf_le hb₁ ⟨s, hs, rfl⟩]
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 private lemma bddAbove_abs_sub_image_Icc {y₁ y₂ : ℝ → ℝ} {t : ℝ}
     (hb₁ : Bornology.IsBounded (y₁ '' Icc 0 t)) (hb₂ : Bornology.IsBounded (y₂ '' Icc 0 t)) :
     BddAbove ((fun s ↦ |y₁ s - y₂ s|) '' Icc 0 t) := by
@@ -276,6 +297,7 @@ theorem abs_skorokhodRegulator_sub_le {z₁ z₂ t δ : ℝ} {y₁ y₂ : ℝ �
       (z₂ - z₁) + (sInf (y₂ '' Icc 0 t) - sInf (y₁ '' Icc 0 t)) by ring]
   have hle := abs_add_le (z₂ - z₁) (sInf (y₂ '' Icc 0 t) - sInf (y₁ '' Icc 0 t))
   rw [abs_sub_comm z₂ z₁, abs_sub_comm (sInf (y₂ '' Icc 0 t))] at hle; linarith
+
 /-- Sharp $(1, 2)$-Lipschitz stability of `skorokhodReflect` in $(z_0, y)$ under uniform bounds on
 $[0, t]$. -/
 theorem abs_skorokhodReflect_sub_le {z₁ z₂ t δ : ℝ} {y₁ y₂ : ℝ → ℝ} (ht : 0 ≤ t)
@@ -293,6 +315,7 @@ theorem abs_skorokhodReflect_sub_le {z₁ z₂ t δ : ℝ} {y₁ y₂ : ℝ → 
       (y₁ t - y₂ t) + (sInf (y₂ '' Icc 0 t) - sInf (y₁ '' Icc 0 t)) by ring]
     have hle := abs_add_le (y₁ t - y₂ t) (sInf (y₂ '' Icc 0 t) - sInf (y₁ '' Icc 0 t))
     rw [abs_sub_comm (sInf (y₂ '' Icc 0 t))] at hle; linarith [abs_nonneg (z₁ - z₂)]
+
 /-- Sup-norm stability of `skorokhodRegulator` for paths bounded on $[0, t]$. -/
 theorem abs_skorokhodRegulator_sub_le_sSup {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ → ℝ} (ht : 0 ≤ t)
     (hb₁ : Bornology.IsBounded (y₁ '' Icc 0 t)) (hb₂ : Bornology.IsBounded (y₂ '' Icc 0 t)) :
@@ -300,6 +323,7 @@ theorem abs_skorokhodRegulator_sub_le_sSup {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ 
       |z₁ - z₂| + sSup ((fun s ↦ |y₁ s - y₂ s|) '' Icc 0 t) :=
   abs_skorokhodRegulator_sub_le ht hb₁.bddBelow hb₂.bddBelow fun s hs ↦
     le_csSup (bddAbove_abs_sub_image_Icc hb₁ hb₂) ⟨s, hs, rfl⟩
+
 /-- Sup-norm stability of `skorokhodReflect` for paths bounded on $[0, t]$. -/
 theorem abs_skorokhodReflect_sub_le_sSup {z₁ z₂ t : ℝ} {y₁ y₂ : ℝ → ℝ} (ht : 0 ≤ t)
     (hb₁ : Bornology.IsBounded (y₁ '' Icc 0 t)) (hb₂ : Bornology.IsBounded (y₂ '' Icc 0 t)) :
@@ -329,6 +353,7 @@ theorem skorokhodRegulator_sub_le_of_sub_le (z₀ : ℝ) {y : ℝ → ℝ} {s t 
     le_csInf ((nonempty_Icc.mpr hts).image _) fun _ ⟨u, hu, h⟩ ↦ h ▸ by
       linarith [hosc (s + u) ⟨by linarith [hu.1], by linarith [hu.2]⟩]
   exact max_le hδ (by linarith)
+
 /-- Continuity of `skorokhodRegulator z₀ y` on $[0, T]$ for continuous $y$ on $[0, T]$. -/
 theorem continuousOn_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} {T : ℝ}
     (hy : ContinuousOn y (Icc 0 T)) : ContinuousOn (skorokhodRegulator z₀ y) (Icc 0 T) := by
@@ -353,11 +378,13 @@ theorem continuousOn_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} {T : ℝ}
         have hdy_t := hcont ht (by rwa [Real.dist_eq])
         rw [Real.dist_eq] at hdy_u hdy_t; linarith [(abs_lt.mp hdy_u).1, (abs_lt.mp hdy_t).2]
     rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (hmono ht ht₀ hle))]; linarith
+
 /-- Continuity of `skorokhodReflect z₀ y` on $[0, T]$ for continuous $y$ on $[0, T]$. -/
 theorem continuousOn_skorokhodReflect (z₀ : ℝ) {y : ℝ → ℝ} {T : ℝ}
     (hy : ContinuousOn y (Icc 0 T)) : ContinuousOn (skorokhodReflect z₀ y) (Icc 0 T) := by
   rw [skorokhodReflect_def]
   exact (continuousOn_const.add hy).add (continuousOn_skorokhodRegulator z₀ hy)
+
 /-- Exact $K$-Lipschitz preservation for `skorokhodRegulator z₀ y` on $[0, T]$. -/
 theorem lipschitzOnWith_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} {K : ℝ≥0} {T : ℝ}
     (hy : LipschitzOnWith K y (Icc 0 T)) :
@@ -382,6 +409,7 @@ theorem lipschitzOnWith_skorokhodRegulator (z₀ : ℝ) {y : ℝ → ℝ} {K : �
       exact hdiff
   exact fun s hs t ht ↦ (le_total s t).elim (hstep hs ht) fun hts ↦ by
     rw [dist_comm, dist_comm s t]; exact hstep ht hs hts
+
 /-- Exact $K$-Lipschitz preservation for `skorokhodReflect z₀ y` on $[0, T]$. -/
 theorem lipschitzOnWith_skorokhodReflect (z₀ : ℝ) {y : ℝ → ℝ} {K : ℝ≥0} {T : ℝ}
     (hy : LipschitzOnWith K y (Icc 0 T)) :
@@ -455,6 +483,7 @@ theorem skorokhodRegulator_eventuallyEq_Ici_of_pos {z₀ t : ℝ} {y : ℝ → �
         rw [Real.dist_eq, add_sub_cancel_left, abs_of_nonneg hw.1]; linarith [hw.2, hu.2])
       rw [Real.dist_eq] at hdw; linarith [(abs_lt.mp hdw).1]
   rw [max_eq_left (by linarith), add_zero]
+
 /-- When $Z(t) > 0$, $t > 0$, and $y$ is continuous at $t$, `skorokhodRegulator z₀ y` is locally
 constant on a two-sided neighborhood of $t$. -/
 theorem skorokhodRegulator_eventuallyEq_nhds_of_pos {z₀ t : ℝ} {y : ℝ → ℝ} (ht : 0 < t)
@@ -500,6 +529,7 @@ theorem skorokhodRegulator_eventuallyEq_nhds_of_pos {z₀ t : ℝ} {y : ℝ → 
   filter_upwards [Ioo_mem_nhds (sub_lt_self t hδ) (lt_add_of_pos_right t hδ)] with u hu
   exact le_antisymm ((hmono ⟨hta.trans hu.1.le, hu.2.le⟩ ⟨by linarith, le_rfl⟩ hu.2.le).trans_eq
     hright) (hleft.symm.trans_le (hmono ⟨hta, by linarith⟩ ⟨hta.trans hu.1.le, hu.2.le⟩ hu.1.le))
+
 /-- Right derivative of `skorokhodRegulator z₀ y` is $0$ whenever $Z(t) > 0$. -/
 theorem hasDerivWithinAt_skorokhodRegulator_Ici_of_pos {z₀ t : ℝ} {y : ℝ → ℝ} (ht : 0 ≤ t)
     (hbdd : BddBelow (y '' Icc 0 t)) (hcont : ContinuousWithinAt y (Ici t) t)
@@ -507,6 +537,7 @@ theorem hasDerivWithinAt_skorokhodRegulator_Ici_of_pos {z₀ t : ℝ} {y : ℝ �
     HasDerivWithinAt (skorokhodRegulator z₀ y) 0 (Ici t) t :=
   (hasDerivWithinAt_const t (Ici t) (skorokhodRegulator z₀ y t)).congr_of_eventuallyEq
     (skorokhodRegulator_eventuallyEq_Ici_of_pos ht hbdd hcont hpos) rfl
+
 /-- Right derivative of `skorokhodReflect z₀ y` equals $r$ whenever $Z(t) > 0$ and $y'_+(t) = r$. -/
 theorem hasDerivWithinAt_skorokhodReflect_Ici_of_pos {z₀ t r : ℝ} {y : ℝ → ℝ} (ht : 0 ≤ t)
     (hbdd : BddBelow (y '' Icc 0 t)) (hy : HasDerivWithinAt y r (Ici t) t)
@@ -517,6 +548,7 @@ theorem hasDerivWithinAt_skorokhodReflect_Ici_of_pos {z₀ t r : ℝ} {y : ℝ �
   rw [zero_add, add_zero] at h
   exact h.congr_of_eventuallyEq (Eventually.of_forall fun u ↦ skorokhodReflect_apply z₀ y u)
     (skorokhodReflect_apply z₀ y t)
+
 /-- Right derivative of `skorokhodReflect z₀ y` equals $\max(r, 0)$ whenever $Z(t) = 0$ and
 $y'_+(t) = r$. -/
 theorem hasDerivWithinAt_skorokhodReflect_Ici_of_eq_zero {z₀ t r : ℝ} {y : ℝ → ℝ} (ht : 0 ≤ t)
@@ -575,6 +607,7 @@ theorem hasDerivWithinAt_skorokhodReflect_Ici_of_eq_zero {z₀ t r : ℝ} {y : �
   rw [Real.dist_eq, slope_def_field, hzero, sub_zero]
   exact abs_lt.mpr ⟨by linarith [(le_div_iff₀ hut).mpr hZu_ge],
     by linarith [(div_le_iff₀ hut).mpr hZu_le]⟩
+
 /-- Forward Skorokhod reflection ODE: if $y$ is bounded below on $[0, t]$ ($t \ge 0$) and has right
 derivative $r$ at $t$, then `skorokhodReflect z₀ y` has right derivative
 `if 0 < skorokhodReflect z₀ y t then r else max r 0` at $t$. -/
@@ -587,6 +620,7 @@ theorem hasDerivWithinAt_skorokhodReflect_Ici {z₀ t r : ℝ} {y : ℝ → ℝ}
   · simp only [hpos, ↓reduceIte]
     exact hasDerivWithinAt_skorokhodReflect_Ici_of_eq_zero ht hbdd hy
       (le_antisymm (not_lt.mp hpos) (skorokhodReflect_nonneg_of_bddBelow z₀ ht hbdd))
+
 /-- Forward right derivative of `skorokhodRegulator z₀ y`: $0$ when $Z(t) > 0$, and $\max(-r, 0)$
 when $Z(t) = 0$. -/
 theorem hasDerivWithinAt_skorokhodRegulator_Ici {z₀ t r : ℝ} {y : ℝ → ℝ} (ht : 0 ≤ t)
@@ -606,6 +640,7 @@ theorem hasDerivWithinAt_skorokhodRegulator_Ici {z₀ t r : ℝ} {y : ℝ → �
   · rcases le_total r 0 with hr | hr
     · rw [max_eq_left (by linarith), max_eq_right hr]; ring
     · rw [max_eq_right (by linarith), max_eq_left hr]; ring
+
 /-- Two-sided derivative of `skorokhodRegulator z₀ y` is $0$ whenever $t > 0$, $Z(t) > 0$, and
 $y$ is continuous at $t$. -/
 theorem hasDerivAt_skorokhodRegulator_of_pos {z₀ t : ℝ} {y : ℝ → ℝ} (ht : 0 < t)
@@ -614,6 +649,7 @@ theorem hasDerivAt_skorokhodRegulator_of_pos {z₀ t : ℝ} {y : ℝ → ℝ} (h
     HasDerivAt (skorokhodRegulator z₀ y) 0 t :=
   (hasDerivAt_const t (skorokhodRegulator z₀ y t)).congr_of_eventuallyEq
     (skorokhodRegulator_eventuallyEq_nhds_of_pos ht hbdd hcont hpos)
+
 /-- Two-sided derivative of `skorokhodReflect z₀ y` equals $r$ whenever $t > 0$, $Z(t) > 0$, and
 $y$ has derivative $r$ at $t$. -/
 theorem hasDerivAt_skorokhodReflect_of_pos {z₀ t r : ℝ} {y : ℝ → ℝ} (ht : 0 < t)
@@ -624,6 +660,7 @@ theorem hasDerivAt_skorokhodReflect_of_pos {z₀ t r : ℝ} {y : ℝ → ℝ} (h
     (hasDerivAt_skorokhodRegulator_of_pos ht hbdd hy.continuousAt hpos)
   rw [zero_add, add_zero] at h
   exact h.congr_of_eventuallyEq (Eventually.of_forall fun u ↦ skorokhodReflect_apply z₀ y u)
+
 /-- Flat-off constancy on positive excursions: if $y$ is continuous on $[0, b]$ and $Z > 0$ on
 $(a, b)$ ($0 \le a \le b$), then `skorokhodRegulator z₀ y` is constant on $[a, b]$. -/
 theorem skorokhodRegulator_eq_of_pos_Ioo {z₀ a b : ℝ} {y : ℝ → ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
@@ -638,6 +675,7 @@ theorem skorokhodRegulator_eq_of_pos_Ioo {z₀ a b : ℝ} {y : ℝ → ℝ} (ha 
           (hbdd.mono (image_mono (Icc_subset_Icc_right hs.2.le)))
           (hy.continuousAt (Icc_mem_nhds (ha.trans_lt hs.1) hs.2)) (hpos s hs)
     linarith [(div_eq_zero_iff.mp hc.symm).resolve_right (sub_ne_zero.mpr hlt.ne')]
+
 /-- Free increment identity on positive excursions: if $y$ is continuous on $[0, b]$ and $Z > 0$ on
 $(a, b)$ ($0 \le a \le b$), then $Z(b) - Z(a) = y(b) - y(a)$. -/
 theorem skorokhodReflect_sub_eq_of_pos_Ioo {z₀ a b : ℝ} {y : ℝ → ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
@@ -682,6 +720,7 @@ theorem le_of_hasDerivWithinAt_skorokhod {x₁ x₂ r₁ r₂ : ℝ → ℝ} {a 
   · refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
     have h := hε_bound (δ / (t - a)) (div_pos hδ (sub_pos.mpr hat)) t ht
     rwa [div_mul_cancel₀ δ (sub_ne_zero.mpr hat.ne')] at h
+
 /-- Uniqueness for nonnegative continuous solutions of forward Skorokhod right-differential
 equations on $[a, b]$. -/
 theorem eqOn_of_hasDerivWithinAt_skorokhod {x₁ x₂ r : ℝ → ℝ} {a b : ℝ}
@@ -697,6 +736,7 @@ theorem eqOn_of_hasDerivWithinAt_skorokhod {x₁ x₂ r : ℝ → ℝ} {a b : �
       (fun _ _ ↦ le_rfl) ht)
     (le_of_hasDerivWithinAt_skorokhod hx₂_cont hx₁_cont hx₁_nn ha.ge hx₂_deriv hx₁_deriv
       (fun _ _ ↦ le_rfl) ht)
+
 /-- Identification with `skorokhodReflect z₀ y` on $[0, T]$: every nonnegative continuous solution
 of the forward Skorokhod right-differential equation driven by $y$ coincides with
 `skorokhodReflect z₀ y` on $[0, T]$. -/
@@ -714,6 +754,7 @@ theorem eqOn_skorokhodReflect_of_hasDerivWithinAt {z₀ T : ℝ} {x y r : ℝ �
     (hx0.trans (skorokhodReflect_zero hz₀ hy0).symm) hx_deriv
     (fun t ht ↦ hasDerivWithinAt_skorokhodReflect_Ici ht.1
       (hbdd.mono (image_mono (Icc_subset_Icc_right ht.2.le))) (hy_deriv t ht))
+
 /-- Global half-line identification with `skorokhodReflect z₀ y` on $[0, \infty)$. -/
 theorem eq_skorokhodReflect_of_hasDerivWithinAt_Ici {z₀ : ℝ} {x y r : ℝ → ℝ} (hz₀ : 0 ≤ z₀)
     (hy0 : y 0 = 0) (hx0 : x 0 = z₀) (hx_cont : ContinuousOn x (Ici 0))

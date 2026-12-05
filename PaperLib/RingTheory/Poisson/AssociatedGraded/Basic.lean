@@ -116,6 +116,7 @@ theorem symbol_eq_zero_iff (F : ℕ → Submodule R A) {n : ℕ} (x : F n) :
       DirectSum.zero_apply] at hn
     exact hn
   · rw [symbol_def, LinearMap.comp_apply, (principalSymbol_eq_zero_iff F x).mpr hx, map_zero]
+
 @[elab_as_elim]
 private lemma symbol_induction {F : ℕ → Submodule R A} {motive : AssociatedGraded F → Prop}
     (u : AssociatedGraded F) (zero : motive 0)
@@ -125,17 +126,21 @@ private lemma symbol_induction {F : ℕ → Submodule R A} {motive : AssociatedG
   | zero => exact zero
   | of n a => obtain ⟨x, rfl⟩ := principalSymbol_surjective F n a; exact of n x
   | add _ _ ih₁ ih₂ => exact add _ _ ih₁ ih₂
+
 private lemma linearMap_ext_symbol {F : ℕ → Submodule R A} {M : Type*} [AddCommGroup M]
     [Module R M] {f g : AssociatedGraded F →ₗ[R] M}
     (h : ∀ (n : ℕ) (x : F n), f (symbol F n x) = g (symbol F n x)) : f = g :=
   DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun u ↦ by
     obtain ⟨x, rfl⟩ := principalSymbol_surjective F n u
     exact h n x
+
 private lemma coe_cast_filtration (F : ℕ → Submodule R A) {i j : ℕ} (h : i = j) (x : F i) :
     ((_root_.cast (congrArg (fun k ↦ ↥(F k)) h) x : F j) : A) = x.1 := by subst h; rfl
+
 private lemma gradedPiece_cast_mk (F : ℕ → Submodule R A) {i j : ℕ} (h : i = j) (x : F i) :
     _root_.cast (congrArg (GradedPiece F) h) (principalSymbol F i x) =
       principalSymbol F j (_root_.cast (congrArg (fun k ↦ ↥(F k)) h) x) := by subst h; rfl
+
 private lemma symbol_congr_deg {F : ℕ → Submodule R A} {m n : ℕ} (h : m = n) {a b : A}
     (ha : a ∈ F m) (hb : b ∈ F n) (hab : a = b) : symbol F m ⟨a, ha⟩ = symbol F n ⟨b, hb⟩ := by
   subst h; subst hab; rfl
@@ -148,11 +153,13 @@ theorem mono : Monotone F := IsFiltration.mono (F_lt := prev F)
 /-- `algebraMap R A r` lies in filtration degree `0`. -/
 theorem algebraMap_mem_zero (r : R) : algebraMap R A r ∈ F 0 :=
   _root_.Algebra.algebraMap_eq_smul_one (A := A) r ▸ (F 0).smul_mem r (SetLike.one_mem_graded F)
+
 private lemma mul_mem_prev_left {i j : ℕ} {a b : A} (ha : a ∈ prev F i) (hb : b ∈ F j) :
     a * b ∈ prev F (i + j) := by
   cases i with
   | zero => rw [prev_zero, Submodule.mem_bot] at ha; simp [ha]
   | succ i => rw [Nat.succ_add, prev_succ]; exact SetLike.mul_mem_graded ha hb
+
 private lemma mul_mem_prev_right {i j : ℕ} {a b : A} (ha : a ∈ F i) (hb : b ∈ prev F j) :
     a * b ∈ prev F (i + j) := by
   cases j with
@@ -186,6 +193,7 @@ theorem gradedMul_principalSymbol (i j : ℕ) (x : F i) (y : F j) :
     gradedMul F i j (principalSymbol F i x) (principalSymbol F j y) =
       principalSymbol F (i + j) ⟨x.1 * y.1, SetLike.mul_mem_graded x.2 y.2⟩ := by
   rw [gradedMul]; exact LinearMap.liftQ₂_mk _ _ x y
+
 private lemma gradedMul_mk_eq_cast {i j k : ℕ} (h : i + j = k) (x : F i) (y : F j) (z : F k)
     (hz : x.1 * y.1 = z.1) :
     _root_.cast (congrArg (GradedPiece F) h)

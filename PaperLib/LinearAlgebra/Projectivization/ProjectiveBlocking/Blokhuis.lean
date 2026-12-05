@@ -1312,6 +1312,7 @@ end ZMod5Witness
 section GF4Witness
 
 private abbrev GF4 := GaloisField 2 2
+
 private abbrev V3 := Fin 3 → GF4
 
 private noncomputable def stdEmbed3 : (Fin 3 → ZMod 2) →ₗ[ZMod 2] V3 where

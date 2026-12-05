@@ -112,6 +112,7 @@ namespace BinaryMatrixCopy
   ⟨_root_.id, _root_.id, strictMono_id, strictMono_id, fun _ _ h ↦ h⟩
 
 @[simp] theorem id_rowMap (P : Matrix R C Bool) : (id P).rowMap = _root_.id := rfl
+
 @[simp] theorem id_colMap (P : Matrix R C Bool) : (id P).colMap = _root_.id := rfl
 
 /-- Composition of binary matrix copies. -/

@@ -51,45 +51,64 @@ namespace AlgTensorProduct
 variable {A : Type u} {B : Type v} [CStarAlgebra A] [CStarAlgebra B]
 
 noncomputable instance instZero : Zero (AlgTensorProduct A B) := ⟨⟨0⟩⟩
+
 noncomputable instance instOne : One (AlgTensorProduct A B) := ⟨⟨1⟩⟩
+
 noncomputable instance instAdd : Add (AlgTensorProduct A B) :=
   ⟨fun x y ↦ ⟨x.toTensor + y.toTensor⟩⟩
+
 noncomputable instance instNeg : Neg (AlgTensorProduct A B) := ⟨fun x ↦ ⟨-x.toTensor⟩⟩
+
 noncomputable instance instSub : Sub (AlgTensorProduct A B) :=
   ⟨fun x y ↦ ⟨x.toTensor - y.toTensor⟩⟩
+
 noncomputable instance instMul : Mul (AlgTensorProduct A B) :=
   ⟨fun x y ↦ ⟨x.toTensor * y.toTensor⟩⟩
+
 noncomputable instance instSMulNat : SMul ℕ (AlgTensorProduct A B) :=
   ⟨fun n x ↦ ⟨n • x.toTensor⟩⟩
+
 noncomputable instance instSMulInt : SMul ℤ (AlgTensorProduct A B) :=
   ⟨fun n x ↦ ⟨n • x.toTensor⟩⟩
+
 noncomputable instance instPowNat : Pow (AlgTensorProduct A B) ℕ :=
   ⟨fun x n ↦ ⟨x.toTensor ^ n⟩⟩
+
 noncomputable instance instNatCast : NatCast (AlgTensorProduct A B) := ⟨fun n ↦ ⟨n⟩⟩
+
 noncomputable instance instIntCast : IntCast (AlgTensorProduct A B) := ⟨fun n ↦ ⟨n⟩⟩
+
 noncomputable instance instSMulComplex : SMul ℂ (AlgTensorProduct A B) :=
   ⟨fun c x ↦ ⟨c • x.toTensor⟩⟩
+
 noncomputable instance instStar : Star (AlgTensorProduct A B) := ⟨fun x ↦ ⟨star x.toTensor⟩⟩
 
 /-- Projection `toTensor` maps `0` to `0`. -/
 @[simp] theorem toTensor_zero : (0 : AlgTensorProduct A B).toTensor = 0 := by rfl
+
 /-- Projection `toTensor` maps `1` to `1`. -/
 @[simp] theorem toTensor_one : (1 : AlgTensorProduct A B).toTensor = 1 := by rfl
+
 /-- Projection `toTensor` preserves addition. -/
 @[simp] theorem toTensor_add (x y : AlgTensorProduct A B) :
     (x + y).toTensor = x.toTensor + y.toTensor := by rfl
+
 /-- Projection `toTensor` preserves negation. -/
 @[simp] theorem toTensor_neg (x : AlgTensorProduct A B) :
     (-x).toTensor = -x.toTensor := by rfl
+
 /-- Projection `toTensor` preserves subtraction. -/
 @[simp] theorem toTensor_sub (x y : AlgTensorProduct A B) :
     (x - y).toTensor = x.toTensor - y.toTensor := by rfl
+
 /-- Projection `toTensor` preserves multiplication. -/
 @[simp] theorem toTensor_mul (x y : AlgTensorProduct A B) :
     (x * y).toTensor = x.toTensor * y.toTensor := by rfl
+
 /-- Projection `toTensor` preserves complex scalar multiplication. -/
 @[simp] theorem toTensor_smul (c : ℂ) (x : AlgTensorProduct A B) :
     (c • x).toTensor = c • x.toTensor := by rfl
+
 /-- Projection `toTensor` preserves the involution `star`. -/
 @[simp] theorem toTensor_star (x : AlgTensorProduct A B) :
     (star x).toTensor = star x.toTensor := by rfl

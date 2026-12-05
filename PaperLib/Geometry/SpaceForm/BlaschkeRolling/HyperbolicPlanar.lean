@@ -38,6 +38,7 @@ private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 private def vec2 (a b : ℝ) : E2 := WithLp.toLp 2 ![a, b]
 
 private lemma vec2_zero (a b : ℝ) : vec2 a b 0 = a := rfl
+
 private lemma vec2_one (a b : ℝ) : vec2 a b 1 = b := rfl
 
 private lemma e2_norm_sq (v : E2) : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 := by
@@ -70,6 +71,7 @@ private def reflY : E2 ≃ₗᵢ[ℝ] E2 where
 
 
 private def uPol (θ : ℝ) : E2 := vec2 (Real.cos θ) (Real.sin θ)
+
 private def uPol' (θ : ℝ) : E2 := vec2 (-Real.sin θ) (Real.cos θ)
 
 private lemma uPol_norm (θ : ℝ) : ‖uPol θ‖ = 1 :=

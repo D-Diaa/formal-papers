@@ -131,16 +131,24 @@ private noncomputable instance instAddCommGroup : AddCommGroup (DeRhamPair R S) 
   add_comm a b := by ext <;> exact add_comm _ _
 
 private noncomputable instance instOne : One (DeRhamPair R S) := ⟨⟨1, 0⟩⟩
+
 private noncomputable instance instMul : Mul (DeRhamPair R S) :=
   ⟨fun a b ↦ ⟨a.fst * b.fst, a.snd * b.fst + CliffordAlgebra.involute a.fst * b.snd⟩⟩
 
 @[simp] private lemma zero_fst : (0 : DeRhamPair R S).fst = 0 := rfl
+
 @[simp] private lemma zero_snd : (0 : DeRhamPair R S).snd = 0 := rfl
+
 @[simp] private lemma one_fst : (1 : DeRhamPair R S).fst = 1 := rfl
+
 @[simp] private lemma one_snd : (1 : DeRhamPair R S).snd = 0 := rfl
+
 @[simp] private lemma add_fst (a b : DeRhamPair R S) : (a + b).fst = a.fst + b.fst := rfl
+
 @[simp] private lemma add_snd (a b : DeRhamPair R S) : (a + b).snd = a.snd + b.snd := rfl
+
 @[simp] private lemma mul_fst (a b : DeRhamPair R S) : (a * b).fst = a.fst * b.fst := rfl
+
 @[simp] private lemma mul_snd (a b : DeRhamPair R S) :
     (a * b).snd = a.snd * b.fst + CliffordAlgebra.involute a.fst * b.snd := rfl
 
@@ -170,6 +178,7 @@ private noncomputable def algebraMapS : S →+* DeRhamPair R S where
 
 @[simp] private lemma algebraMapS_fst (s : S) :
     (algebraMapS (R := R) (S := S) s).fst = algebraMap S (ExteriorAlgebra S Ω[S⁄R]) s := rfl
+
 @[simp] private lemma algebraMapS_snd (s : S) :
     (algebraMapS (R := R) (S := S) s).snd = ExteriorAlgebra.ι S (D R S s) := rfl
 
@@ -183,6 +192,7 @@ private noncomputable instance instAlgebraS : Algebra S (DeRhamPair R S) :=
 
 @[simp] private lemma smul_fst (s : S) (z : DeRhamPair R S) : (s • z).fst = s • z.fst := by
   change (algebraMapS s * z).fst = s • z.fst; simp [Algebra.smul_def]
+
 @[simp] private lemma smul_snd (s : S) (z : DeRhamPair R S) :
     (s • z).snd = ExteriorAlgebra.ι S (D R S s) * z.fst + s • z.snd := by
   change (algebraMapS s * z).snd = _; simp [Algebra.smul_def]

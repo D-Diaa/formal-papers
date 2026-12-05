@@ -137,20 +137,24 @@ namespace BelyiType
 
 /-- Raw unscaled Padé–Jacobi numerator cofactor $F_{1,\mathrm{raw}} \in \mathbb{Z}[X]$. -/
 noncomputable def belyiF1Raw (T : BelyiType) : ℤ[X] := padeJacobiF1 (R := ℤ) T.d T.k₁ T.k₃
+
 lemma belyiF1Raw_def (T : BelyiType) : T.belyiF1Raw = padeJacobiF1 (R := ℤ) T.d T.k₁ T.k₃ := by
   rfl
 
 /-- Raw unscaled Padé–Jacobi denominator $Q_{\mathrm{raw}} \in \mathbb{Z}[X]$. -/
 noncomputable def belyiQRaw (T : BelyiType) : ℤ[X] := padeJacobiQ (R := ℤ) T.d T.k₁ T.k₃
+
 lemma belyiQRaw_def (T : BelyiType) : T.belyiQRaw = padeJacobiQ (R := ℤ) T.d T.k₁ T.k₃ := by rfl
 
 /-- Raw unscaled Padé–Jacobi numerator $P_{\mathrm{raw}} = X^{e_1} F_{1,\mathrm{raw}}$. -/
 noncomputable def belyiPRaw (T : BelyiType) : ℤ[X] := X ^ T.e₁ * T.belyiF1Raw
+
 lemma belyiPRaw_def (T : BelyiType) : T.belyiPRaw = X ^ T.e₁ * T.belyiF1Raw := by rfl
 
 /-- Raw unscaled branch-$1$ cofactor $F_{2,\mathrm{raw}} \in \mathbb{Z}[X]$. -/
 noncomputable def belyiF2Raw (T : BelyiType) : ℤ[X] :=
   C ((-1 : ℤ) ^ T.k₁) * (padeJacobiF1 (R := ℤ) T.d T.k₂ T.k₃).comp (1 - X)
+
 lemma belyiF2Raw_def (T : BelyiType) :
     T.belyiF2Raw = C ((-1 : ℤ) ^ T.k₁) * (padeJacobiF1 (R := ℤ) T.d T.k₂ T.k₃).comp (1 - X) := by
   rfl
@@ -159,6 +163,7 @@ lemma belyiF2Raw_def (T : BelyiType) :
 \mathrm{cont}(Q_{\mathrm{raw}})) \in \mathbb{N}$. -/
 noncomputable def belyiContentGcd (T : BelyiType) : ℕ :=
   Nat.gcd T.belyiF1Raw.content.natAbs T.belyiQRaw.content.natAbs
+
 lemma belyiContentGcd_def (T : BelyiType) :
     T.belyiContentGcd = Nat.gcd T.belyiF1Raw.content.natAbs T.belyiQRaw.content.natAbs := by rfl
 
@@ -391,24 +396,28 @@ namespace BelyiType
 /-- Reduction of `T.belyiF1Int` modulo $p$ in $(\mathbb{Z}/p\mathbb{Z})[X]$. -/
 noncomputable def belyiF1Mod (T : BelyiType) (p : ℕ) : (ZMod p)[X] :=
   T.belyiF1Int.map (Int.castRingHom (ZMod p))
+
 lemma belyiF1Mod_def (T : BelyiType) (p : ℕ) :
     T.belyiF1Mod p = T.belyiF1Int.map (Int.castRingHom (ZMod p)) := by rfl
 
 /-- Reduction of `T.belyiQInt` modulo $p$ in $(\mathbb{Z}/p\mathbb{Z})[X]$. -/
 noncomputable def belyiQMod (T : BelyiType) (p : ℕ) : (ZMod p)[X] :=
   T.belyiQInt.map (Int.castRingHom (ZMod p))
+
 lemma belyiQMod_def (T : BelyiType) (p : ℕ) :
     T.belyiQMod p = T.belyiQInt.map (Int.castRingHom (ZMod p)) := by rfl
 
 /-- Reduction of `T.belyiPInt` modulo $p$ in $(\mathbb{Z}/p\mathbb{Z})[X]$. -/
 noncomputable def belyiPMod (T : BelyiType) (p : ℕ) : (ZMod p)[X] :=
   T.belyiPInt.map (Int.castRingHom (ZMod p))
+
 lemma belyiPMod_def (T : BelyiType) (p : ℕ) :
     T.belyiPMod p = T.belyiPInt.map (Int.castRingHom (ZMod p)) := by rfl
 
 /-- Reduction of `T.belyiF2Int` modulo $p$ in $(\mathbb{Z}/p\mathbb{Z})[X]$. -/
 noncomputable def belyiF2Mod (T : BelyiType) (p : ℕ) : (ZMod p)[X] :=
   T.belyiF2Int.map (Int.castRingHom (ZMod p))
+
 lemma belyiF2Mod_def (T : BelyiType) (p : ℕ) :
     T.belyiF2Mod p = T.belyiF2Int.map (Int.castRingHom (ZMod p)) := by rfl
 
@@ -490,18 +499,22 @@ lemma belyiF1Mod_ne_zero {T : BelyiType} (h : T.IsGenusZeroSingleCycle) (p : ℕ
 /-- The common polynomial gcd $G_p := \gcd(\overline{P}, \overline{Q}) \in \mathbb{F}_p[X]$. -/
 noncomputable def belyiGcdMod (T : BelyiType) (p : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
   EuclideanDomain.gcd (T.belyiPMod p) (T.belyiQMod p)
+
 lemma belyiGcdMod_def (T : BelyiType) (p : ℕ) [Fact p.Prime] :
     T.belyiGcdMod p = EuclideanDomain.gcd (T.belyiPMod p) (T.belyiQMod p) := by rfl
 
 /-- Reduced coprime numerator $\overline{P}_{\mathrm{red}} := \overline{P} / G_p$. -/
 noncomputable def belyiPRed (T : BelyiType) (p : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
   T.belyiPMod p / T.belyiGcdMod p
+
 /-- Reduced coprime denominator $\overline{Q}_{\mathrm{red}} := \overline{Q} / G_p$. -/
 noncomputable def belyiQRed (T : BelyiType) (p : ℕ) [Fact p.Prime] : (ZMod p)[X] :=
   T.belyiQMod p / T.belyiGcdMod p
+
 /-- Degree of the reduced rational map $\overline{f}$ modulo $p$. -/
 noncomputable def reducedDegree (T : BelyiType) (p : ℕ) [Fact p.Prime] : ℕ :=
   max (T.belyiPRed p).natDegree (T.belyiQRed p).natDegree
+
 lemma reducedDegree_def (T : BelyiType) (p : ℕ) [Fact p.Prime] :
     T.reducedDegree p = max (T.belyiPRed p).natDegree (T.belyiQRed p).natDegree := by rfl
 
@@ -510,6 +523,7 @@ $\mathbb{F}_p$-algebra field $L$. -/
 noncomputable def evalP1Red (L : Type*) [Field L] (T : BelyiType) (p : ℕ) [Fact p.Prime]
     [Algebra (ZMod p) L] : P1 L → P1 L :=
   _root_.Polynomial.evalP1 L (T.reducedDegree p) (T.belyiPRed p) (T.belyiQRed p)
+
 lemma evalP1Red_def (L : Type*) [Field L] (T : BelyiType) (p : ℕ) [Fact p.Prime]
     [Algebra (ZMod p) L] :
     T.evalP1Red L p =
@@ -722,6 +736,7 @@ namespace BelyiType
 /-- Good reduction at a prime $p$: the degree of the reduced rational map equals $d$. -/
 def HasGoodReduction (T : BelyiType) (p : ℕ) [Fact p.Prime] : Prop :=
   T.reducedDegree p = T.d
+
 lemma hasGoodReduction_def (T : BelyiType) (p : ℕ) [Fact p.Prime] :
     T.HasGoodReduction p = (T.reducedDegree p = T.d) := by rfl
 
@@ -755,6 +770,7 @@ theorem hasGoodReduction_iff {T : BelyiType} (h : T.IsGenusZeroSingleCycle) (p :
 $W(\overline{P}_{\mathrm{red}}, \overline{Q}_{\mathrm{red}}) \neq 0$. -/
 def HasGoodSeparableReduction (T : BelyiType) (p : ℕ) [Fact p.Prime] : Prop :=
   T.HasGoodReduction p ∧ wronskian (T.belyiPRed p) (T.belyiQRed p) ≠ 0
+
 lemma hasGoodSeparableReduction_def (T : BelyiType) (p : ℕ) [Fact p.Prime] :
     T.HasGoodSeparableReduction p =
       (T.HasGoodReduction p ∧ wronskian (T.belyiPRed p) (T.belyiQRed p) ≠ 0) := by rfl
@@ -782,6 +798,7 @@ lemma hasGoodSeparableReduction_iff {T : BelyiType} (h : T.IsGenusZeroSingleCycl
 equivalently $\overline{P}_{\mathrm{red}} = \overline{Q}_{\mathrm{red}} X^d$. -/
 def HasGoodMonomialReduction (T : BelyiType) (p : ℕ) [Fact p.Prime] : Prop :=
   T.HasGoodReduction p ∧ T.belyiPRed p = T.belyiQRed p * X ^ T.d
+
 lemma hasGoodMonomialReduction_def (T : BelyiType) (p : ℕ) [Fact p.Prime] :
     T.HasGoodMonomialReduction p =
       (T.HasGoodReduction p ∧ T.belyiPRed p = T.belyiQRed p * X ^ T.d) := by rfl

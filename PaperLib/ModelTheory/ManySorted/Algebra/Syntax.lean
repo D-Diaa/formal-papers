@@ -73,8 +73,10 @@ def addConstants (sig : MSASignature.{u}) (X : sig.Sorts → Type u) : MSASignat
 
 @[simp] lemma addConstants_sorts (sig : MSASignature.{u}) (X : sig.Sorts → Type u) :
     (sig.addConstants X).Sorts = sig.Sorts := rfl
+
 @[simp] lemma addConstants_op_nil (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     (s : sig.Sorts) : (sig.addConstants X).op [] s = (sig.op [] s ⊕ X s) := rfl
+
 @[simp] lemma addConstants_op_cons (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     (a : sig.Sorts) (w : List sig.Sorts) (s : sig.Sorts) :
     (sig.addConstants X).op (a :: w) s = sig.op (a :: w) s := rfl
@@ -91,9 +93,11 @@ def varOp {sig : MSASignature.{u}} {X : sig.Sorts → Type u} {s : sig.Sorts} (x
 
 @[simp] lemma injOp_nil {sig : MSASignature.{u}} {X : sig.Sorts → Type u} {s : sig.Sorts}
     (f : sig.op [] s) : (sig.injOp f : (sig.addConstants X).op [] s) = Sum.inl f := rfl
+
 @[simp] lemma injOp_cons {sig : MSASignature.{u}} {X : sig.Sorts → Type u}
     {a : sig.Sorts} {w : List sig.Sorts} {s : sig.Sorts} (f : sig.op (a :: w) s) :
     (sig.injOp f : (sig.addConstants X).op (a :: w) s) = f := rfl
+
 @[simp] lemma varOp_def {sig : MSASignature.{u}} {X : sig.Sorts → Type u} {s : sig.Sorts}
     (x : X s) : (sig.varOp x : (sig.addConstants X).op [] s) = Sum.inr x := rfl
 
@@ -104,6 +108,7 @@ def toMSLanguage (sig : MSASignature.{u}) : FirstOrder.MSLanguage.{u, 0, u} sig.
 
 @[simp] lemma toMSLanguage_functions (sig : MSASignature.{u}) (n : ℕ) (σ : Fin n → sig.Sorts)
     (s : sig.Sorts) : sig.toMSLanguage.Functions n σ s = sig.op (List.ofFn σ) s := rfl
+
 @[simp] lemma toMSLanguage_relations (sig : MSASignature.{u}) (n : ℕ) (σ : Fin n → sig.Sorts) :
     sig.toMSLanguage.Relations n σ = PEmpty := rfl
 
@@ -132,11 +137,14 @@ def map {S : Type u} {M : S → Type v₁} {N : S → Type v₂} (f : ∀ s, M s
 
 @[simp, grind =] lemma map_nil {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
     (f : ∀ s, M s → N s) : (ArgList.nil : ArgList M []).map f = .nil := rfl
+
 @[simp, grind =] lemma map_cons {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
     (f : ∀ s, M s → N s) {s : S} {w : List S} (x : M s) (xs : ArgList M w) :
     (ArgList.cons x xs).map f = .cons (f s x) (xs.map f) := rfl
+
 @[simp, grind =] lemma map_id {S : Type u} {M : S → Type v} {w : List S} (xs : ArgList M w) :
     xs.map (fun _ x ↦ x) = xs := by induction xs with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] lemma map_comp {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
     {P : S → Type v₃} (g : ∀ s, N s → P s) (f : ∀ s, M s → N s) {w : List S}
     (xs : ArgList M w) : (xs.map f).map g = xs.map (fun s x ↦ g s (f s x)) := by
@@ -152,15 +160,18 @@ def mapSort {S₁ : Type u₁} {S₂ : Type u₂} (ρ : S₁ → S₂)
 @[simp, grind =] lemma mapSort_nil {S₁ : Type u₁} {S₂ : Type u₂} (ρ : S₁ → S₂)
     {M₁ : S₁ → Type v₁} {M₂ : S₂ → Type v₂} (f : ∀ s, M₁ s → M₂ (ρ s)) :
     (ArgList.nil : ArgList M₁ []).mapSort ρ f = .nil := rfl
+
 @[simp, grind =] lemma mapSort_cons {S₁ : Type u₁} {S₂ : Type u₂} (ρ : S₁ → S₂)
     {M₁ : S₁ → Type v₁} {M₂ : S₂ → Type v₂} (f : ∀ s, M₁ s → M₂ (ρ s))
     {s : S₁} {w : List S₁} (x : M₁ s) (xs : ArgList M₁ w) :
     (ArgList.cons x xs).mapSort ρ f = .cons (f s x) (xs.mapSort ρ f) := rfl
+
 @[simp, grind =] lemma map_mapSort {S₁ : Type u₁} {S₂ : Type u₂} (ρ : S₁ → S₂)
     {M₁ : S₁ → Type v₁} {M₂ : S₂ → Type v₂} {M₃ : S₂ → Type v₃}
     (g : ∀ t, M₂ t → M₃ t) (f : ∀ s, M₁ s → M₂ (ρ s)) {w : List S₁} (xs : ArgList M₁ w) :
     (xs.mapSort ρ f).map g = xs.mapSort ρ (fun s x ↦ g (ρ s) (f s x)) := by
   induction xs with | nil => rfl | cons _ _ ih => simp [ih]
+
 @[simp, grind =] lemma mapSort_map {S₁ : Type u₁} {S₂ : Type u₂} (ρ : S₁ → S₂)
     {M₁ : S₁ → Type v₁} {M₂ : S₁ → Type v₂} {M₃ : S₂ → Type v₃}
     (g : ∀ s, M₂ s → M₃ (ρ s)) (f : ∀ s, M₁ s → M₂ s) {w : List S₁} (xs : ArgList M₁ w) :
@@ -175,6 +186,7 @@ def append {S : Type u} {M : S → Type v} :
 
 @[simp, grind =] lemma nil_append {S : Type u} {M : S → Type v} {w : List S}
     (ys : ArgList M w) : (ArgList.nil : ArgList M []).append ys = ys := rfl
+
 @[simp, grind =] lemma cons_append {S : Type u} {M : S → Type v} {s : S} {w₁ w₂ : List S}
     (x : M s) (xs : ArgList M w₁) (ys : ArgList M w₂) :
     (ArgList.cons x xs).append ys = .cons x (xs.append ys) := rfl
@@ -233,16 +245,19 @@ inductive All₂ {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
 @[simp, grind =] lemma all₂_nil {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
     (R : ∀ s, M s → N s → Prop) : All₂ R (ArgList.nil : ArgList M []) .nil ↔ True :=
   ⟨fun _ ↦ trivial, fun _ ↦ .nil⟩
+
 @[simp, grind =] lemma all₂_cons {S : Type u} {M : S → Type v₁} {N : S → Type v₂}
     (R : ∀ s, M s → N s → Prop) {s : S} {w : List S} (x : M s) (xs : ArgList M w)
     (y : N s) (ys : ArgList N w) :
     All₂ R (ArgList.cons x xs) (ArgList.cons y ys) ↔ R s x y ∧ All₂ R xs ys :=
   ⟨fun | .cons h₁ h₂ => ⟨h₁, h₂⟩, fun ⟨h₁, h₂⟩ ↦ .cons h₁ h₂⟩
+
 lemma all₂_refl {S : Type u} {M : S → Type v}
     {R : ∀ s, M s → M s → Prop} (hrefl : ∀ s x, R s x x) :
     ∀ {w : List S} (xs : ArgList M w), All₂ R xs xs
   | _, .nil => .nil
   | _, .cons x xs => .cons (hrefl _ x) (all₂_refl hrefl xs)
+
 @[simp, grind =] lemma all₂_refl_iff {S : Type u} {M : S → Type v}
     {R : ∀ s, M s → M s → Prop} (hrefl : ∀ s x, R s x x) {w : List S} (xs : ArgList M w) :
     All₂ R xs xs ↔ True := iff_true_intro (all₂_refl hrefl xs)
@@ -270,6 +285,7 @@ lemma all₂_trans {S : Type u} {M : S → Type v₁} {N : S → Type v₂} {P :
   | _, _, .nil, _, .nil, _ => by simp
   | _, _, .cons _ xs₁, xs₂, .cons _ ys₁, ys₂ => by
       simp [all₂_append R xs₁ xs₂ ys₁ ys₂, and_assoc]
+
 @[simp, grind =] lemma all₂_map {S : Type u} {M₁ : S → Type v₁} {M₂ : S → Type v₂}
     {N₁ : S → Type w₁} {N₂ : S → Type w₂} (R : ∀ s, N₁ s → N₂ s → Prop)
     (f : ∀ s, M₁ s → N₁ s) (g : ∀ s, M₂ s → N₂ s) :
@@ -277,6 +293,7 @@ lemma all₂_trans {S : Type u} {M : S → Type v₁} {N : S → Type v₂} {P :
       All₂ R (xs.map f) (ys.map g) ↔ All₂ (fun s x y ↦ R s (f s x) (g s y)) xs ys
   | _, .nil, .nil => by simp
   | _, .cons _ xs, .cons _ ys => by simp [all₂_map R f g xs ys]
+
 @[simp, grind =] lemma all₂_eq_iff {S : Type u} {M : S → Type v} :
     ∀ {w : List S} (xs ys : ArgList M w), All₂ (fun _ ↦ Eq) xs ys ↔ xs = ys
   | _, .nil, .nil => by simp
@@ -377,6 +394,7 @@ mutual
       (f : ∀ s, X s → Y s) : ∀ {s : sig.Sorts}, MSTerm sig X s → MSTerm sig Y s
     | _, .var x => .var (f _ x)
     | _, .app op args => .app op (relabelList f args)
+
   /-- Relabels variables across an `ArgList` of terms along `f : ∀ s, X s → Y s`. -/
   def relabelList {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
       {Y : sig.Sorts → Type v₂} (f : ∀ s, X s → Y s) :
@@ -395,15 +413,18 @@ private lemma relabelList_eq_map {sig : MSASignature.{u}} {X : sig.Sorts → Typ
 @[simp] lemma relabel_var {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
     {Y : sig.Sorts → Type v₂} (f : ∀ s, X s → Y s) {s : sig.Sorts} (x : X s) :
     (MSTerm.var x : MSTerm sig X s).relabel f = .var (f s x) := rfl
+
 @[simp] lemma relabel_app {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
     {Y : sig.Sorts → Type v₂} (f : ∀ s, X s → Y s) {w : List sig.Sorts} {s : sig.Sorts}
     (op : sig.op w s) (args : ArgList (MSTerm sig X) w) :
     (MSTerm.app op args).relabel f = .app op (args.map (fun _ t ↦ t.relabel f)) := by
   rw [relabel, relabelList_eq_map]
+
 @[simp] lemma relabel_id {sig : MSASignature.{u}} {X : sig.Sorts → Type v} :
     ∀ {s : sig.Sorts} (t : MSTerm sig X s), t.relabel (fun _ x ↦ x) = t := by
   intro s t; induction t using recOn_term with
   | hvar _ => rfl | happ _ _ ih => simp [ArgList.map_congr ih]
+
 @[simp] lemma relabel_comp {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
     {Y : sig.Sorts → Type v₂} {Z : sig.Sorts → Type v₃}
     (g : ∀ s, Y s → Z s) (f : ∀ s, X s → Y s) :
@@ -418,6 +439,7 @@ mutual
       (σ : ∀ s, X s → MSTerm sig Y s) : ∀ {s : sig.Sorts}, MSTerm sig X s → MSTerm sig Y s
     | _, .var x => σ _ x
     | _, .app op args => .app op (substList σ args)
+
   /-- Substitutes terms `σ s : X s → MSTerm sig Y s` across an `ArgList` of terms. -/
   def substList {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
       {Y : sig.Sorts → Type v₂} (σ : ∀ s, X s → MSTerm sig Y s) :
@@ -436,11 +458,13 @@ private lemma substList_eq_map {sig : MSASignature.{u}} {X : sig.Sorts → Type 
 @[simp] lemma subst_var {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
     {Y : sig.Sorts → Type v₂} (σ : ∀ s, X s → MSTerm sig Y s) {s : sig.Sorts} (x : X s) :
     (MSTerm.var x : MSTerm sig X s).subst σ = σ s x := rfl
+
 @[simp] lemma subst_app {sig : MSASignature.{u}} {X : sig.Sorts → Type v₁}
     {Y : sig.Sorts → Type v₂} (σ : ∀ s, X s → MSTerm sig Y s) {w : List sig.Sorts}
     {s : sig.Sorts} (op : sig.op w s) (args : ArgList (MSTerm sig X) w) :
     (MSTerm.app op args).subst σ = .app op (args.map (fun _ t ↦ t.subst σ)) := by
   rw [subst, substList_eq_map]
+
 @[simp] lemma subst_var_id {sig : MSASignature.{u}} {X : sig.Sorts → Type v} :
     ∀ {s : sig.Sorts} (t : MSTerm sig X s), t.subst (fun _ ↦ MSTerm.var) = t := by
   intro s t; induction t using recOn_term with
@@ -458,6 +482,7 @@ mutual
       ∀ {s : sig.Sorts}, MSTerm sig X s → GroundTerm (sig.addConstants X) s
     | _, .var x => .app (sig.varOp x) .nil
     | _, .app op args => .app (sig.injOp op) (toGroundAddConstantsList args)
+
   /-- Embeds an `ArgList` of open terms into `ArgList (GroundTerm (sig.addConstants X)) w`. -/
   def toGroundAddConstantsList {sig : MSASignature.{u}} {X : sig.Sorts → Type u} :
       ∀ {w : List sig.Sorts},
@@ -480,6 +505,7 @@ mutual
     | _, @MSTerm.app _ _ [] _ op .nil =>
         match op with | Sum.inl f => .app f .nil | Sum.inr x => .var x
     | _, @MSTerm.app _ _ (_ :: _) _ op args => .app op (ofGroundAddConstantsList args)
+
   /-- Converts an `ArgList` of closed terms over `sig.addConstants X` back to `MSTerm sig X`. -/
   def ofGroundAddConstantsList {sig : MSASignature.{u}} {X : sig.Sorts → Type u} :
       ∀ {w : List sig.Sorts},
@@ -537,21 +563,25 @@ def equivGroundAddConstants (sig : MSASignature.{u}) (X : sig.Sorts → Type u) 
 @[simp] lemma equivGroundAddConstants_var (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     {s : sig.Sorts} (x : X s) :
     equivGroundAddConstants sig X s (.var x) = .app (sig.varOp x) .nil := rfl
+
 @[simp] lemma equivGroundAddConstants_app (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     {w : List sig.Sorts} {s : sig.Sorts} (op : sig.op w s) (args : ArgList (MSTerm sig X) w) :
     equivGroundAddConstants sig X s (.app op args) =
       .app (sig.injOp op) (args.map (fun s' t ↦ equivGroundAddConstants sig X s' t)) := by
   rw [equivGroundAddConstants, Equiv.coe_fn_mk, toGroundAddConstants,
     toGroundAddConstantsList_eq_map]; rfl
+
 @[simp] lemma equivGroundAddConstants_symm_inl (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     {s : sig.Sorts} (f : sig.op [] s) :
     (equivGroundAddConstants sig X s).symm
       (.app (w := ([] : List (sig.addConstants X).Sorts)) (Sum.inl f) .nil) =
       .app f .nil := rfl
+
 @[simp] lemma equivGroundAddConstants_symm_inr (sig : MSASignature.{u}) (X : sig.Sorts → Type u)
     {s : sig.Sorts} (x : X s) :
     (equivGroundAddConstants sig X s).symm
       (.app (w := ([] : List (sig.addConstants X).Sorts)) (Sum.inr x) .nil) = .var x := rfl
+
 @[simp] lemma equivGroundAddConstants_symm_cons (sig : MSASignature.{u})
     (X : sig.Sorts → Type u) {a : sig.Sorts} {w : List sig.Sorts} {s : sig.Sorts}
     (op : sig.op (a :: w) s) (args : ArgList (GroundTerm (sig.addConstants X)) (a :: w)) :
@@ -636,20 +666,28 @@ def IsQF : ∀ {sig : MSASignature.{u}}, MSSentence sig → Prop
 
 @[simp, grind =] lemma isQF_top {sig : MSASignature.{u}} :
     (MSSentence.top : MSSentence sig).IsQF ↔ True := Iff.rfl
+
 @[simp, grind =] lemma isQF_bot {sig : MSASignature.{u}} :
     (MSSentence.bot : MSSentence sig).IsQF ↔ True := Iff.rfl
+
 @[simp, grind =] lemma isQF_eq {sig : MSASignature.{u}} (a : EqAtom sig) :
     (MSSentence.eq a).IsQF ↔ True := Iff.rfl
+
 @[simp, grind =] lemma isQF_conj {sig : MSASignature.{u}} (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.conj ρ₁ ρ₂).IsQF ↔ ρ₁.IsQF ∧ ρ₂.IsQF := Iff.rfl
+
 @[simp, grind =] lemma isQF_disj {sig : MSASignature.{u}} (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.disj ρ₁ ρ₂).IsQF ↔ ρ₁.IsQF ∧ ρ₂.IsQF := Iff.rfl
+
 @[simp, grind =] lemma isQF_imp {sig : MSASignature.{u}} (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.imp ρ₁ ρ₂).IsQF ↔ ρ₁.IsQF ∧ ρ₂.IsQF := Iff.rfl
+
 @[simp, grind =] lemma isQF_neg {sig : MSASignature.{u}} (ρ : MSSentence sig) :
     (MSSentence.neg ρ).IsQF ↔ ρ.IsQF := Iff.rfl
+
 @[simp, grind =] lemma isQF_all {sig : MSASignature.{u}} (X : sig.Sorts → Type u)
     (ρ : MSSentence (sig.addConstants X)) : (MSSentence.all X ρ).IsQF ↔ False := Iff.rfl
+
 @[simp, grind =] lemma isQF_ex {sig : MSASignature.{u}} (X : sig.Sorts → Type u)
     (ρ : MSSentence (sig.addConstants X)) : (MSSentence.ex X ρ).IsQF ↔ False := Iff.rfl
 

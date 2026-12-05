@@ -103,18 +103,21 @@ theorem Overlaps.mono_left [R.IsTrans] {x x' y : M} (h : Overlaps R x y) (hx : x
     Overlaps R x' y :=
   let ⟨z, hzx, hzy⟩ := overlaps_iff.mp h
   overlaps_iff.mpr ⟨z, R.trans hzx hx, hzy⟩
+
 /-- Upward persistence of mereological overlap in the right argument under a transitive relation
 `R`. -/
 theorem Overlaps.mono_right [R.IsTrans] {x y y' : M} (h : Overlaps R x y) (hy : y ~[R] y') :
     Overlaps R x y' :=
   let ⟨z, hzx, hzy⟩ := overlaps_iff.mp h
   overlaps_iff.mpr ⟨z, hzx, R.trans hzy hy⟩
+
 /-- Downward heredity of mereological disjointness in the left argument under a transitive relation
 `R`. -/
 theorem DisjointRel.mono_left [R.IsTrans] {x x' y : M} (h : DisjointRel R x' y) (hx : x ~[R] x') :
     DisjointRel R x y :=
   disjointRel_iff_not_overlaps.mpr fun hov ↦
     disjointRel_iff_not_overlaps.mp h (hov.mono_left hx)
+
 /-- Downward heredity of mereological disjointness in the right argument under a transitive
 relation `R`. -/
 theorem DisjointRel.mono_right [R.IsTrans] {x y y' : M} (h : DisjointRel R x y') (hy : y ~[R] y') :
@@ -187,14 +190,17 @@ variable {M : Type u} [PartialOrder M] [IsMereologicalOrder M]
 theorem IsSum.le_of_upperBound {x u : M} {X : Set M}
     (hx : IsSum (PaperLib.SetRel.ofLE M) x X) (hu : ∀ y ∈ X, y ≤ u) : x ≤ u :=
   IsMereologicalOrder.strong_supplementation.mem_of_isSum_of_forall_mem hx hu
+
 /-- In a classical mereological order, every mereological sum `x` of `X` is the least upper bound
 of `X`. -/
 theorem IsSum.isLUB {x : M} {X : Set M} (hx : IsSum (PaperLib.SetRel.ofLE M) x X) : IsLUB X x :=
   ⟨fun _ hy ↦ hx.mem_of_mem hy, fun _ hu ↦ hx.le_of_upperBound hu⟩
+
 /-- For any nonempty subset `X` of a classical mereological order, `theSum X hX` is the least upper
 bound of `X`. -/
 theorem theSum_isLUB (X : Set M) (hX : X.Nonempty) : IsLUB X (theSum X hX) :=
   (theSum_isSum X hX).isLUB
+
 /-- In a classical mereological order, `x` is a mereological sum of `X` if and only if `X` is
 nonempty and `x` is a least upper bound of `X`. -/
 theorem isSum_ofLE_iff_isLUB {x : M} {X : Set M} :
@@ -210,16 +216,19 @@ section TopAndBottomFree
 classical mereological order `M`. -/
 noncomputable def topElem {M : Type u} [PartialOrder M] [Nonempty M] [IsMereologicalOrder M] : M :=
   theSum (Set.univ : Set M) Set.univ_nonempty
+
 /-- Explicit characterization of `PaperLib.Mereology.topElem` as the mereological sum of
 `Set.univ`. -/
 theorem topElem_def (M : Type u) [PartialOrder M] [Nonempty M] [IsMereologicalOrder M] :
     (topElem : M) = theSum (Set.univ : Set M) Set.univ_nonempty := by
   rfl
+
 /-- Every element of a nonempty classical mereological order is bounded above by
 `PaperLib.Mereology.topElem`. -/
 @[simp] theorem le_topElem {M : Type u} [PartialOrder M] [Nonempty M] [IsMereologicalOrder M]
     (x : M) : x ≤ topElem :=
   (theSum_isSum (Set.univ : Set M) Set.univ_nonempty).mem_of_mem (Set.mem_univ x)
+
 /-- In a nonempty classical mereological order, `PaperLib.Mereology.topElem` satisfies `IsTop`. -/
 theorem isTop_topElem {M : Type u} [PartialOrder M] [Nonempty M] [IsMereologicalOrder M] :
     IsTop (topElem : M) := le_topElem
@@ -256,12 +265,14 @@ theorem overlaps_iff {x y : M} :
     fun h ↦ let ⟨z, hzx, hzy⟩ := PaperLib.Mereology.overlaps_ofLE_iff.mp h
       PaperLib.Mereology.overlaps_ofLE_iff.mpr
         ⟨e z, e.map_rel_iff.mpr hzx, e.map_rel_iff.mpr hzy⟩⟩
+
 /-- An order isomorphism preserves and reflects mereological disjointness. -/
 @[simp] theorem disjointRel_iff {x y : M} :
     PaperLib.Mereology.DisjointRel (PaperLib.SetRel.ofLE N) (e x) (e y) ↔
       PaperLib.Mereology.DisjointRel (PaperLib.SetRel.ofLE M) x y := by
   rw [PaperLib.Mereology.disjointRel_iff_not_overlaps,
     PaperLib.Mereology.disjointRel_iff_not_overlaps, overlaps_iff e]
+
 /-- An order isomorphism preserves and reflects mereological sums along set images. -/
 @[simp] theorem isSum_image_iff {x : M} {X : Set M} :
     PaperLib.Mereology.IsSum (PaperLib.SetRel.ofLE N) (e x) (e '' X) ↔
@@ -438,10 +449,12 @@ theorem nonemptySetOrderIsoSubtypeNeBot_def (α : Type u) :
     (nonemptySetOrderIsoSubtypeNeBot α : {s : Set α // s.Nonempty} → {s : Set α // s ≠ ⊥}) =
       fun s ↦ ⟨s.1, s.2.ne_empty⟩ := by
   rfl
+
 @[simp, grind =] theorem nonemptySetOrderIsoSubtypeNeBot_apply (α : Type u)
     (s : {s : Set α // s.Nonempty}) :
     nonemptySetOrderIsoSubtypeNeBot α s = ⟨s.1, s.2.ne_empty⟩ := by
   rfl
+
 @[simp, grind =] theorem nonemptySetOrderIsoSubtypeNeBot_symm_apply (α : Type u)
     (s : {s : Set α // s ≠ ⊥}) :
     (nonemptySetOrderIsoSubtypeNeBot α).symm s =
@@ -457,6 +470,7 @@ nonempty. -/
     overlaps_subtypeNeBot_iff, nonemptySetOrderIsoSubtypeNeBot_apply,
     nonemptySetOrderIsoSubtypeNeBot_apply, Set.nonempty_iff_ne_empty]
   rfl
+
 /-- Two nonempty subsets of `α` are mereologically disjoint if and only if their intersection is
 empty. -/
 @[simp, grind =] theorem disjointRel_nonemptySet_iff {α : Type u}
@@ -497,29 +511,38 @@ variable {M : Type u}
 
 /-- Canonical `Bot` instance on `BooleanCompletion M` given by `BooleanCompletion.bot`. -/
 instance instBot : Bot (BooleanCompletion M) where bot := .bot
+
 /-- `BooleanCompletion M` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (BooleanCompletion M) := ⟨⊥⟩
+
 @[grind =] theorem bot_eq_bot : (BooleanCompletion.bot : BooleanCompletion M) = ⊥ := rfl
+
 @[simp] theorem of_ne_bot (x : M) : BooleanCompletion.of x ≠ ⊥ := fun h ↦ nomatch h
+
 @[simp] theorem bot_ne_of (x : M) : (⊥ : BooleanCompletion M) ≠ BooleanCompletion.of x :=
   fun h ↦ nomatch h
+
 @[grind =] theorem of_inj {x y : M} :
     BooleanCompletion.of x = BooleanCompletion.of y ↔ x = y :=
   ⟨BooleanCompletion.of.inj, congrArg BooleanCompletion.of⟩
+
 /-- Injectivity of the canonical inclusion `BooleanCompletion.of : M → BooleanCompletion M`. -/
 theorem of_injective (M : Type u) :
     Function.Injective (BooleanCompletion.of : M → BooleanCompletion M) :=
   fun _ _ ↦ BooleanCompletion.of.inj
+
 /-- Every element of `BooleanCompletion M` is either `⊥` or `BooleanCompletion.of x` for some
 `x : M`. -/
 theorem eq_bot_or_exists_of (u : BooleanCompletion M) : u = ⊥ ∨ ∃ x : M, u = .of x := by
   cases u with | bot => exact Or.inl rfl | of x => exact Or.inr ⟨x, rfl⟩
+
 /-- An element of `BooleanCompletion M` is non-bottom if and only if it lies in the image of
 `BooleanCompletion.of`. -/
 theorem ne_bot_iff_exists_of {u : BooleanCompletion M} : u ≠ ⊥ ↔ ∃ x : M, u = .of x := by
   cases u with
   | bot => exact ⟨fun h ↦ False.elim (h rfl), fun ⟨_, h⟩ _ ↦ bot_ne_of _ h⟩
   | of x => exact ⟨fun _ ↦ ⟨x, rfl⟩, fun _ ↦ of_ne_bot x⟩
+
 /-- Whenever `M` is nonempty, `BooleanCompletion M` is nontrivial (`of x ≠ ⊥`). -/
 instance instNontrivial [Nonempty M] : Nontrivial (BooleanCompletion M) :=
   let ⟨x⟩ := ‹Nonempty M›; ⟨⟨.of x, ⊥, of_ne_bot x⟩⟩
@@ -535,15 +558,19 @@ below `⊥`, and `of x ≤ of y` holds if and only if `x ≤ y` in `M`. -/
   | .bot, _ => True
   | .of _, .bot => False
   | .of x, .of y => x ≤ y
+
 /-- Extended `LE` instance on `BooleanCompletion M`. -/
 instance instLE {M : Type u} [LE M] : LE (BooleanCompletion M) where
   le := BooleanCompletion.le
+
 /-- `⊥` is the least element of `BooleanCompletion M`. -/
 instance instOrderBot {M : Type u} [LE M] : OrderBot (BooleanCompletion M) where
   bot := ⊥
   bot_le u := by cases u <;> trivial
+
 @[simp, grind =] theorem of_le_of_iff {M : Type u} [LE M] {x y : M} :
     BooleanCompletion.of x ≤ BooleanCompletion.of y ↔ x ≤ y := Iff.rfl
+
 /-- No element `BooleanCompletion.of x` is below `⊥`. -/
 theorem not_of_le_bot {M : Type u} [LE M] (x : M) : ¬ BooleanCompletion.of x ≤ ⊥ := id
 
@@ -594,15 +621,19 @@ theorem orderIsoWithBot_def (M : Type u) [LE M] :
     (orderIsoWithBot M : BooleanCompletion M → WithBot M) =
       fun u ↦ match u with | .bot => ⊥ | .of x => (x : WithBot M) := by
   rfl
+
 @[simp, grind =] theorem orderIsoWithBot_bot (M : Type u) [LE M] :
     orderIsoWithBot M ⊥ = ⊥ := by
   rfl
+
 @[simp, grind =] theorem orderIsoWithBot_of (M : Type u) [LE M] (x : M) :
     orderIsoWithBot M (.of x) = (x : WithBot M) := by
   rfl
+
 @[simp, grind =] theorem orderIsoWithBot_symm_bot (M : Type u) [LE M] :
     (orderIsoWithBot M).symm ⊥ = ⊥ := by
   rfl
+
 @[simp, grind =] theorem orderIsoWithBot_symm_coe (M : Type u) [LE M] (x : M) :
     (orderIsoWithBot M).symm (x : WithBot M) = .of x := by
   rfl
@@ -616,16 +647,20 @@ def mapOrderIso {M : Type u} {N : Type v} [LE M] [LE N] (e : M ≃o N) :
   left_inv u := by cases u with | bot => rfl | of x => simp
   right_inv v := by cases v with | bot => rfl | of y => simp
   map_rel_iff' {u v} := by cases u <;> cases v <;> first | exact Iff.rfl | exact e.map_rel_iff
+
 theorem mapOrderIso_def {M : Type u} {N : Type v} [LE M] [LE N] (e : M ≃o N) :
     (mapOrderIso e : BooleanCompletion M → BooleanCompletion N) =
       fun u ↦ match u with | .bot => ⊥ | .of x => .of (e x) := by
   rfl
+
 @[simp, grind =] theorem mapOrderIso_bot {M : Type u} {N : Type v} [LE M] [LE N] (e : M ≃o N) :
     mapOrderIso e ⊥ = ⊥ := by
   rfl
+
 @[simp, grind =] theorem mapOrderIso_of {M : Type u} {N : Type v} [LE M] [LE N]
     (e : M ≃o N) (x : M) : mapOrderIso e (.of x) = .of (e x) := by
   rfl
+
 @[simp, grind =] theorem mapOrderIso_symm {M : Type u} {N : Type v} [LE M] [LE N] (e : M ≃o N) :
     (mapOrderIso e).symm = mapOrderIso e.symm := by
   rfl
@@ -641,16 +676,20 @@ def nonbotOrderIso (M : Type u) [LE M] : M ≃o {u : BooleanCompletion M // u �
     · exact False.elim (h rfl)
     · rfl
   map_rel_iff' := Iff.rfl
+
 theorem nonbotOrderIso_def (M : Type u) [LE M] :
     (nonbotOrderIso M : M → {u : BooleanCompletion M // u ≠ ⊥}) =
       fun x ↦ ⟨.of x, of_ne_bot x⟩ := by
   rfl
+
 @[simp, grind =] theorem nonbotOrderIso_apply (M : Type u) [LE M] (x : M) :
     nonbotOrderIso M x = ⟨.of x, of_ne_bot x⟩ := by
   rfl
+
 @[simp, grind =] theorem nonbotOrderIso_symm_apply (M : Type u) [LE M] (x : M)
     (hx : BooleanCompletion.of x ≠ ⊥) : (nonbotOrderIso M).symm ⟨.of x, hx⟩ = x := by
   rfl
+
 @[simp, grind =] theorem of_nonbotOrderIso_symm (M : Type u) [LE M]
     (u : {u : BooleanCompletion M // u ≠ ⊥}) :
     BooleanCompletion.of ((nonbotOrderIso M).symm u) = u.1 := by
@@ -668,9 +707,11 @@ section LatticePrimitives
 `S : Set (BooleanCompletion M)`. -/
 def lowerBoundsInMereo {M : Type u} [LE M] (S : Set (BooleanCompletion M)) : Set M :=
   {z : M | ∀ s ∈ S, BooleanCompletion.of z ≤ s}
+
 theorem lowerBoundsInMereo_def {M : Type u} [LE M] (S : Set (BooleanCompletion M)) :
     lowerBoundsInMereo S = {z : M | ∀ s ∈ S, BooleanCompletion.of z ≤ s} := by
   rfl
+
 @[simp, grind =] theorem mem_lowerBoundsInMereo {M : Type u} [LE M]
     {S : Set (BooleanCompletion M)} {z : M} :
     z ∈ lowerBoundsInMereo S ↔ ∀ s ∈ S, BooleanCompletion.of z ≤ s := Iff.rfl
@@ -679,9 +720,11 @@ theorem lowerBoundsInMereo_def {M : Type u} [LE M] (S : Set (BooleanCompletion M
 disjoint from `x : M`. -/
 def disjointSet {M : Type u} [LE M] (x : M) : Set M :=
   {z : M | DisjointRel (PaperLib.SetRel.ofLE M) z x}
+
 theorem disjointSet_def {M : Type u} [LE M] (x : M) :
     disjointSet x = {z : M | DisjointRel (PaperLib.SetRel.ofLE M) z x} := by
   rfl
+
 @[simp, grind =] theorem mem_disjointSet {M : Type u} [LE M] {x z : M} :
     z ∈ disjointSet x ↔ DisjointRel (PaperLib.SetRel.ofLE M) z x := Iff.rfl
 
@@ -693,18 +736,23 @@ variable {M : Type u} [PartialOrder M] [IsMereologicalOrder M]
 and `⊥` when `X` is empty. -/
 noncomputable def sumOrBot (X : Set M) : BooleanCompletion M :=
   @dite _ X.Nonempty (Classical.propDecidable X.Nonempty) (fun hX ↦ .of (theSum X hX)) (fun _ ↦ ⊥)
+
 theorem sumOrBot_def (X : Set M) :
     sumOrBot X = @dite _ X.Nonempty (Classical.propDecidable X.Nonempty)
       (fun hX ↦ .of (theSum X hX)) (fun _ ↦ ⊥) := by
   rfl
+
 /-- On a nonempty subset `X : Set M`, `sumOrBot X` evaluates to `of (theSum X hX)`. -/
 theorem sumOrBot_of_nonempty {X : Set M} (hX : X.Nonempty) : sumOrBot X = .of (theSum X hX) :=
   dite_eq_left_of_eq_true (eq_true hX)
+
 /-- When `X : Set M` is not nonempty, `sumOrBot X` evaluates to `⊥`. -/
 theorem sumOrBot_of_not_nonempty {X : Set M} (hX : ¬ X.Nonempty) : sumOrBot X = ⊥ :=
   dite_eq_right_of_eq_false (eq_false hX)
+
 @[simp, grind =] theorem sumOrBot_empty : sumOrBot (∅ : Set M) = ⊥ :=
   sumOrBot_of_not_nonempty Set.not_nonempty_empty
+
 @[simp, grind =] theorem sumOrBot_eq_bot_iff {X : Set M} : sumOrBot X = ⊥ ↔ X = ∅ := by
   by_cases hX : X.Nonempty
   · rw [sumOrBot_of_nonempty hX]
@@ -741,24 +789,31 @@ theorem isLUB_sumOrBot (X : Set M) : IsLUB (BooleanCompletion.of '' X) (sumOrBot
 /-- Arbitrary supremum `SupSet` on `BooleanCompletion M` defined by `sumOrBot (of ⁻¹' S)`. -/
 noncomputable instance instSupSet : SupSet (BooleanCompletion M) where
   sSup S := sumOrBot (BooleanCompletion.of ⁻¹' S)
+
 /-- Arbitrary infimum `InfSet` on `BooleanCompletion M` defined by
 `sumOrBot (lowerBoundsInMereo S)`. -/
 noncomputable instance instInfSet : InfSet (BooleanCompletion M) where
   sInf S := sumOrBot (lowerBoundsInMereo S)
+
 /-- Binary join `Max` (`⊔`) on `BooleanCompletion M` defined by `sSup {u, v}`. -/
 noncomputable instance instSup : Max (BooleanCompletion M) where
   max u v := sSup {u, v}
+
 /-- Binary meet `Min` (`⊓`) on `BooleanCompletion M` defined by `sInf {u, v}`. -/
 noncomputable instance instInf : Min (BooleanCompletion M) where
   min u v := sInf {u, v}
+
 theorem sSup_def (S : Set (BooleanCompletion M)) :
     sSup S = sumOrBot (BooleanCompletion.of ⁻¹' S) := by
   rfl
+
 theorem sInf_def (S : Set (BooleanCompletion M)) :
     sInf S = sumOrBot (lowerBoundsInMereo S) := by
   rfl
+
 theorem sup_def (u v : BooleanCompletion M) : u ⊔ v = sSup {u, v} := by
   rfl
+
 theorem inf_def (u v : BooleanCompletion M) : u ⊓ v = sInf {u, v} := by
   rfl
 
@@ -793,14 +848,18 @@ variable {M : Type u} [PartialOrder M] [Nonempty M] [IsMereologicalOrder M]
 /-- Greatest element `Top` (`⊤`) on `BooleanCompletion M` given by
 `BooleanCompletion.of PaperLib.Mereology.topElem`. -/
 noncomputable instance instTop : Top (BooleanCompletion M) where top := .of topElem
+
 theorem top_def : (⊤ : BooleanCompletion M) = .of topElem := by
   rfl
+
 /-- Complementation `Compl` (`ᶜ`) on `BooleanCompletion M`: `⊥ᶜ = ⊤` and
 `(of x)ᶜ = sumOrBot (disjointSet x)`. -/
 noncomputable instance instCompl : Compl (BooleanCompletion M) where
   compl | .bot => ⊤ | .of x => sumOrBot (disjointSet x)
+
 theorem compl_bot_eq_top : (⊥ : BooleanCompletion M)ᶜ = ⊤ := by
   rfl
+
 theorem compl_of (x : M) : (BooleanCompletion.of x)ᶜ = sumOrBot (disjointSet x) := by
   rfl
 
@@ -970,21 +1029,27 @@ noncomputable def subtypeNeBotOrderIso (B : Type u) [PartialOrder B] [OrderBot B
       cases v with
       | bot => exact ⟨fun h ↦ x.2 (le_bot_iff.mp h), False.elim⟩
       | of y => exact Iff.rfl
+
 theorem subtypeNeBotOrderIso_def (B : Type u) [PartialOrder B] [OrderBot B] :
     (subtypeNeBotOrderIso B : BooleanCompletion {x : B // x ≠ ⊥} → B) =
       fun u ↦ match u with | .bot => ⊥ | .of x => x.1 := by
   rfl
+
 @[simp, grind =] theorem subtypeNeBotOrderIso_bot (B : Type u) [PartialOrder B] [OrderBot B] :
     subtypeNeBotOrderIso B ⊥ = ⊥ := by
   rfl
+
 @[simp, grind =] theorem subtypeNeBotOrderIso_of (B : Type u) [PartialOrder B] [OrderBot B]
     (x : {x : B // x ≠ ⊥}) : subtypeNeBotOrderIso B (.of x) = x.1 := by
   rfl
+
 @[grind =] theorem subtypeNeBotOrderIso_symm_bot (B : Type u) [PartialOrder B] [OrderBot B] :
     (subtypeNeBotOrderIso B).symm ⊥ = ⊥ := (subtypeNeBotOrderIso B).symm_apply_eq.mpr rfl
+
 @[simp] theorem subtypeNeBotOrderIso_symm_of_ne_bot (B : Type u) [PartialOrder B] [OrderBot B]
     {b : B} (hb : b ≠ ⊥) : (subtypeNeBotOrderIso B).symm b = .of ⟨b, hb⟩ :=
   (subtypeNeBotOrderIso B).symm_apply_eq.mpr rfl
+
 @[simp, grind =] theorem subtypeNeBotOrderIso_symm_coe (B : Type u) [PartialOrder B] [OrderBot B]
     (x : {x : B // x ≠ ⊥}) : (subtypeNeBotOrderIso B).symm x.1 = .of x :=
   subtypeNeBotOrderIso_symm_of_ne_bot B x.2
@@ -1006,13 +1071,16 @@ completion of `{s : Set α // s.Nonempty}` is canonically order-isomorphic to `S
 noncomputable def nonemptySetOrderIso (α : Type u) :
     BooleanCompletion {s : Set α // s.Nonempty} ≃o Set α :=
   (mapOrderIso (nonemptySetOrderIsoSubtypeNeBot α)).trans (subtypeNeBotOrderIso (Set α))
+
 theorem nonemptySetOrderIso_def (α : Type u) :
     nonemptySetOrderIso α =
       (mapOrderIso (nonemptySetOrderIsoSubtypeNeBot α)).trans (subtypeNeBotOrderIso (Set α)) := by
   rfl
+
 @[simp, grind =] theorem nonemptySetOrderIso_bot (α : Type u) :
     nonemptySetOrderIso α ⊥ = ∅ := by
   rfl
+
 @[simp, grind =] theorem nonemptySetOrderIso_of (α : Type u) (s : {s : Set α // s.Nonempty}) :
     nonemptySetOrderIso α (.of s) = s.1 := by
   rfl

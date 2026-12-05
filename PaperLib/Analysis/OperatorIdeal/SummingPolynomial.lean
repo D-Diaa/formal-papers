@@ -126,12 +126,16 @@ public instance : Module 𝕜 (ContinuousHomogeneousPoly 𝕜 m E F) :=
     { toFun := DFunLike.coe, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } (fun _ _ ↦ rfl)
 
 @[simp] public theorem zero_apply (x : E) : (0 : ContinuousHomogeneousPoly 𝕜 m E F) x = 0 := (rfl)
+
 @[simp] public theorem add_apply (P Q : ContinuousHomogeneousPoly 𝕜 m E F) (x : E) :
     (P + Q) x = P x + Q x := (rfl)
+
 @[simp] public theorem neg_apply (P : ContinuousHomogeneousPoly 𝕜 m E F) (x : E) :
     (-P) x = -P x := (rfl)
+
 @[simp] public theorem sub_apply (P Q : ContinuousHomogeneousPoly 𝕜 m E F) (x : E) :
     (P - Q) x = P x - Q x := (rfl)
+
 @[simp] public theorem smul_apply (c : 𝕜) (P : ContinuousHomogeneousPoly 𝕜 m E F) (x : E) :
     (c • P) x = c • P x := (rfl)
 

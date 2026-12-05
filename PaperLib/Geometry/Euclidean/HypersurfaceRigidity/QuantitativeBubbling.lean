@@ -130,14 +130,18 @@ variable {n : ℕ}
 /-- The union `⋃ z ∈ J, B(z, 1)` of open unit balls centered at a finite set `J`. -/
 @[expose] noncomputable def unitBallUnion (J : Finset Euc[n + 1]) : Set Euc[n + 1] :=
   ⋃ z ∈ J, ball z 1
+
 /-- Definitional unfolding of `unitBallUnion`. -/
 lemma unitBallUnion_def (J : Finset Euc[n + 1]) : unitBallUnion J = ⋃ z ∈ J, ball z 1 := rfl
+
 /-- Membership characterization for `unitBallUnion`. -/
 lemma mem_unitBallUnion_iff (J : Finset Euc[n + 1]) (x : Euc[n + 1]) :
     x ∈ unitBallUnion J ↔ ∃ z ∈ J, dist x z < 1 := by simp [unitBallUnion]
+
 /-- A finite union of open unit balls is open. -/
 theorem isOpen_unitBallUnion (J : Finset Euc[n + 1]) : IsOpen (unitBallUnion J) :=
   isOpen_biUnion fun _ _ ↦ isOpen_ball
+
 /-- A finite union of open unit balls is bounded. -/
 theorem isBounded_unitBallUnion (J : Finset Euc[n + 1]) : Bornology.IsBounded (unitBallUnion J) :=
   (Bornology.isBounded_biUnion_finset J).mpr fun _ _ ↦ isBounded_ball
@@ -209,13 +213,16 @@ end UnitBallUnion
 `x₀ ∈ sphere z 1` and `ρ > 0`. -/
 @[expose] def IsSphericalCap (n : ℕ) (S : Set Euc[n + 1]) : Prop :=
   ∃ z : Euc[n + 1], ∃ x₀ ∈ sphere z 1, ∃ ρ > 0, S = sphere z 1 ∩ closedBall x₀ ρ
+
 /-- Definitional unfolding of `IsSphericalCap`. -/
 lemma isSphericalCap_iff (n : ℕ) (S : Set Euc[n + 1]) : IsSphericalCap n S ↔
     ∃ z : Euc[n + 1], ∃ x₀ ∈ sphere z 1, ∃ ρ > 0, S = sphere z 1 ∩ closedBall x₀ ρ := Iff.rfl
+
 /-- `sphere z 1 ∩ closedBall x₀ ρ` (`x₀ ∈ sphere z 1`, `ρ > 0`) is a spherical cap. -/
 theorem isSphericalCap_sphere_inter_closedBall (n : ℕ) (z : Euc[n + 1]) {x₀ : Euc[n + 1]}
     (hx₀ : x₀ ∈ sphere z 1) {ρ : ℝ} (hρ : 0 < ρ) :
     IsSphericalCap n (sphere z 1 ∩ closedBall x₀ ρ) := ⟨z, x₀, hx₀, ρ, hρ, rfl⟩
+
 /-- Every unit sphere in `ℝ^{n+1}` is itself a spherical cap (taking `ρ = 2`). -/
 theorem isSphericalCap_sphere (n : ℕ) (z : Euc[n + 1]) : IsSphericalCap n (sphere z 1) := by
   let x₀ := z + e[(0 : Fin (n + 1))]
@@ -225,6 +232,7 @@ theorem isSphericalCap_sphere (n : ℕ) (z : Euc[n + 1]) : IsSphericalCap n (sph
     have hx₀ : dist z x₀ = 1 := by rw [dist_comm]; exact mem_sphere.mp hx₀s
     linarith [dist_triangle x z x₀, mem_sphere.mp hx]
   exact heq.symm ▸ isSphericalCap_sphere_inter_closedBall n z hx₀s two_pos
+
 /-- The empty set is not a spherical cap. -/
 theorem not_isSphericalCap_empty (n : ℕ) : ¬ IsSphericalCap n ∅ := by
   rintro ⟨_, x₀, hx₀, _, hρ, h⟩; exact (h ▸ ⟨hx₀, mem_closedBall_self hρ.le⟩ : x₀ ∈ (∅ : Set _))
@@ -232,12 +240,15 @@ theorem not_isSphericalCap_empty (n : ℕ) : ¬ IsSphericalCap n ∅ := by
 /-- The normal graph parameterization map `x ↦ x + ψ(x) ν(x)` over a hypersurface. -/
 @[expose] def normalGraphMap {n : ℕ} (ψ : Euc[n + 1] → ℝ) (ν : Euc[n + 1] → Euc[n + 1])
     (x : Euc[n + 1]) : Euc[n + 1] := x + ψ x • ν x
+
 /-- Definitional unfolding of `normalGraphMap`. -/
 lemma normalGraphMap_def {n : ℕ} (ψ : Euc[n + 1] → ℝ) (ν : Euc[n + 1] → Euc[n + 1]) :
     normalGraphMap ψ ν = fun x ↦ x + ψ x • ν x := rfl
+
 /-- Pointwise evaluation of `normalGraphMap`. -/
 @[simp] lemma normalGraphMap_apply {n : ℕ} (ψ : Euc[n + 1] → ℝ) (ν : Euc[n + 1] → Euc[n + 1])
     (x : Euc[n + 1]) : normalGraphMap ψ ν x = x + ψ x • ν x := rfl
+
 /-- The normal graph map of the zero function is the identity. -/
 lemma normalGraphMap_zero {n : ℕ} (ν : Euc[n + 1] → Euc[n + 1]) (x : Euc[n + 1]) :
     normalGraphMap (fun _ ↦ (0 : ℝ)) ν x = x := by simp [normalGraphMap_apply]
@@ -469,6 +480,7 @@ private lemma volume_symmDiff_unitBallUnion_ne_top {n : ℕ} {Ω : Set Euc[n + 1
 @[expose] def HasExteriorDensity (n : ℕ) (Ω : Set Euc[n + 1]) (κ : ℝ) : Prop :=
   ∀ x ∈ frontier Ω, ∀ r : ℝ, 0 < r → r < κ →
     κ * unitBallVolume n * r ^ (n + 1) ≤ euclideanVolume n (ball x r \ Ω)
+
 /-- Definitional unfolding of `HasExteriorDensity`. -/
 lemma hasExteriorDensity_iff (n : ℕ) (Ω : Set Euc[n + 1]) (κ : ℝ) : HasExteriorDensity n Ω κ ↔
     ∀ x ∈ frontier Ω, ∀ r : ℝ, 0 < r → r < κ →

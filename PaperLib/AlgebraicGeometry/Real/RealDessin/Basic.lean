@@ -58,25 +58,35 @@ section ProjectiveGeometry
 
 /-- Canonical embedding $\iota_{\mathbb{R}} : \mathbb{RP}^1 \hookrightarrow \mathbb{CP}^1$. -/
 def embedRealProj : OnePoint ℝ → OnePoint ℂ := OnePoint.map ((↑) : ℝ → ℂ)
+
 lemma embedRealProj_def : embedRealProj = OnePoint.map ((↑) : ℝ → ℂ) := (rfl)
+
 @[simp, grind =] lemma embedRealProj_infty : embedRealProj ∞ = ∞ := (rfl)
+
 @[simp, grind =] lemma embedRealProj_coe (x : ℝ) :
     embedRealProj (x : OnePoint ℝ) = ((x : ℂ) : OnePoint ℂ) := (rfl)
+
 /-- The real projective embedding $\mathbb{RP}^1 \hookrightarrow \mathbb{CP}^1$ is injective. -/
 theorem embedRealProj_injective : Function.Injective embedRealProj :=
   TauCeti.onePointMap_injective_iff.mpr Complex.ofReal_injective
+
 /-- The inclusion $\mathbb{RP}^1 \hookrightarrow \mathbb{CP}^1$ is a closed embedding. -/
 theorem isClosedEmbedding_embedRealProj : Topology.IsClosedEmbedding embedRealProj :=
   TauCeti.isClosedEmbedding_onePointMap Complex.isometry_ofReal.isClosedEmbedding
 
 /-- The real projective line $\mathbb{RP}^1 \subseteq \mathbb{CP}^1$. -/
 def realProjLine : Set (OnePoint ℂ) := range embedRealProj
+
 lemma realProjLine_def : realProjLine = range embedRealProj := (rfl)
+
 /-- The real projective line $\mathbb{RP}^1 \subseteq \mathbb{CP}^1$ is closed. -/
 theorem isClosed_realProjLine : IsClosed realProjLine :=
   isClosedEmbedding_embedRealProj.isClosed_range
+
 @[simp] lemma infty_mem_realProjLine : (∞ : OnePoint ℂ) ∈ realProjLine := ⟨∞, rfl⟩
+
 lemma embedRealProj_mem_realProjLine (p : OnePoint ℝ) : embedRealProj p ∈ realProjLine := ⟨p, rfl⟩
+
 @[simp, grind =] lemma coe_mem_realProjLine_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ realProjLine ↔ z.im = 0 := by
   refine ⟨fun ⟨p, hp⟩ ↦ ?_, fun hz ↦ ⟨(z.re : OnePoint ℝ), by
@@ -87,17 +97,24 @@ lemma embedRealProj_mem_realProjLine (p : OnePoint ℝ) : embedRealProj p ∈ re
 
 /-- Projective complex conjugation $\sigma : \mathbb{CP}^1 \to \mathbb{CP}^1$. -/
 def conjProj : OnePoint ℂ → OnePoint ℂ := OnePoint.map (starRingEnd ℂ)
+
 lemma conjProj_def : conjProj = OnePoint.map (starRingEnd ℂ) := (rfl)
+
 @[simp, grind =] lemma conjProj_infty : conjProj ∞ = ∞ := (rfl)
+
 @[simp, grind =] lemma conjProj_coe (z : ℂ) :
     conjProj (z : OnePoint ℂ) = ((conj z : ℂ) : OnePoint ℂ) := (rfl)
+
 @[simp] lemma conjProj_conjProj (p : OnePoint ℂ) : conjProj (conjProj p) = p :=
   TauCeti.onePointMap_involutive Complex.conj_conj p
+
 @[simp] lemma conjProj_embedRealProj (p : OnePoint ℝ) :
     conjProj (embedRealProj p) = embedRealProj p := by induction p using OnePoint.rec <;> simp
+
 @[simp, grind =] lemma conjProj_mem_realProjLine_iff (p : OnePoint ℂ) :
     conjProj p ∈ realProjLine ↔ p ∈ realProjLine := by
   induction p using OnePoint.rec <;> simp [Complex.conj_im]
+
 lemma mem_realProjLine_iff_conjProj_eq (p : OnePoint ℂ) :
     p ∈ realProjLine ↔ conjProj p = p := by
   induction p using OnePoint.rec with
@@ -110,25 +127,33 @@ lemma mem_realProjLine_iff_conjProj_eq (p : OnePoint ℂ) :
 /-- Projective complex conjugation as an involutive homeomorphism of $\mathbb{CP}^1$. -/
 noncomputable def conjProjHomeomorph : OnePoint ℂ ≃ₜ OnePoint ℂ :=
   Complex.conjCLE.toHomeomorph.onePointCongr
+
 @[simp] lemma conjProjHomeomorph_apply (p : OnePoint ℂ) : conjProjHomeomorph p = conjProj p := by
   induction p using OnePoint.rec <;> rfl
+
 @[simp] lemma conjProjHomeomorph_symm : conjProjHomeomorph.symm = conjProjHomeomorph := by
   ext p; rw [Homeomorph.symm_apply_eq]; simp
 
 private def swapMat (R : Type*) [CommRing R] : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun i j ↦ if i = j then 0 else 1
+
 private lemma swapMat_mul_self (R : Type*) [CommRing R] : swapMat R * swapMat R = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [swapMat, Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- The anti-diagonal swap matrix in $\mathrm{GL}_2(R)$, inducing $z \mapsto z^{-1}$. -/
 def swapMatrix (R : Type*) [CommRing R] : GL (Fin 2) R :=
   ⟨swapMat R, swapMat R, swapMat_mul_self R, swapMat_mul_self R⟩
+
 @[simp] lemma swapMatrix_mul_self (R : Type*) [CommRing R] :
     swapMatrix R * swapMatrix R = 1 := Units.ext (swapMat_mul_self R)
+
 private lemma gl2_00_ne_zero {M : GL (Fin 2) ℝ} (hc : M.1 1 0 = 0) : M.1 0 0 ≠ 0 := fun h0 ↦ by
   have hdet := M.det_ne_zero; rw [Matrix.det_fin_two, hc, h0] at hdet; simp at hdet
+
 private lemma gl2_num_ne_zero_real {M : GL (Fin 2) ℝ} {x : ℝ} (hden : M.1 1 0 * x + M.1 1 1 = 0) :
     M.1 0 0 * x + M.1 0 1 ≠ 0 := fun hnum ↦ M.det_ne_zero <| by
   rw [Matrix.det_fin_two]; linear_combination M.1 0 0 * hden - M.1 1 0 * hnum
+
 private lemma gl2_num_ne_zero_complex {M : GL (Fin 2) ℝ} {z : ℂ}
     (hden : (M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ) = 0) :
     (M.1 0 0 : ℂ) * z + (M.1 0 1 : ℂ) ≠ 0 := fun hnum ↦
@@ -138,11 +163,13 @@ private lemma gl2_num_ne_zero_complex {M : GL (Fin 2) ℝ} {z : ℂ}
 
 /-- Positive-determinant condition $\det M > 0$ on $M \in \mathrm{GL}_2(\mathbb{R})$. -/
 def IsPosDet (M : GL (Fin 2) ℝ) : Prop := 0 < M.1.det
+
 @[simp, grind =] lemma isPosDet_iff (M : GL (Fin 2) ℝ) : IsPosDet M ↔ 0 < M.1.det := Iff.rfl
 
 /-- Canonical Möbius action of $M \in \mathrm{GL}_2(\mathbb{R})$ on $\mathbb{CP}^1$. -/
 noncomputable def mobiusAction (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) : OnePoint ℂ :=
   let _ := Classical.decEq ℂ; (M.map (algebraMap ℝ ℂ)) • p
+
 /-- Canonical Möbius action of $M \in \mathrm{GL}_2(\mathbb{R})$ on $\mathbb{RP}^1$. -/
 noncomputable def mobiusActionReal (M : GL (Fin 2) ℝ) (p : OnePoint ℝ) : OnePoint ℝ :=
   let _ := Classical.decEq ℝ; M • p
@@ -150,26 +177,33 @@ noncomputable def mobiusActionReal (M : GL (Fin 2) ℝ) (p : OnePoint ℝ) : One
 lemma mobiusAction_infty_of_eq_zero {M : GL (Fin 2) ℝ} (hc : M.1 1 0 = 0) :
     mobiusAction M ∞ = ∞ := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, OnePoint.smul_infty_eq_ite]; simp [hc]
+
 lemma mobiusAction_infty_of_ne_zero {M : GL (Fin 2) ℝ} (hc : M.1 1 0 ≠ 0) :
     mobiusAction M ∞ = (((M.1 0 0 / M.1 1 0 : ℝ) : ℂ) : OnePoint ℂ) := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, OnePoint.smul_infty_eq_ite]; simp [hc]
+
 lemma mobiusAction_coe_of_eq_zero {M : GL (Fin 2) ℝ} {z : ℂ}
     (h : (M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ) = 0) : mobiusAction M (z : OnePoint ℂ) = ∞ := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, OnePoint.smul_some_eq_ite]; simp [h]
+
 lemma mobiusAction_coe_of_ne_zero {M : GL (Fin 2) ℝ} {z : ℂ}
     (h : (M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ) ≠ 0) : mobiusAction M (z : OnePoint ℂ) =
       ((((M.1 0 0 : ℂ) * z + (M.1 0 1 : ℂ)) /
         ((M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ)) : ℂ) : OnePoint ℂ) := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, OnePoint.smul_some_eq_ite]; simp [h]
+
 lemma mobiusActionReal_infty_of_eq_zero {M : GL (Fin 2) ℝ} (hc : M.1 1 0 = 0) :
     mobiusActionReal M ∞ = ∞ := by
   let _ := Classical.decEq ℝ; rw [mobiusActionReal, OnePoint.smul_infty_eq_ite]; simp [hc]
+
 lemma mobiusActionReal_infty_of_ne_zero {M : GL (Fin 2) ℝ} (hc : M.1 1 0 ≠ 0) :
     mobiusActionReal M ∞ = ((M.1 0 0 / M.1 1 0 : ℝ) : OnePoint ℝ) := by
   let _ := Classical.decEq ℝ; rw [mobiusActionReal, OnePoint.smul_infty_eq_ite]; simp [hc]
+
 lemma mobiusActionReal_coe_of_eq_zero {M : GL (Fin 2) ℝ} {x : ℝ}
     (h : M.1 1 0 * x + M.1 1 1 = 0) : mobiusActionReal M (x : OnePoint ℝ) = ∞ := by
   let _ := Classical.decEq ℝ; rw [mobiusActionReal, OnePoint.smul_some_eq_ite]; simp [h]
+
 lemma mobiusActionReal_coe_of_ne_zero {M : GL (Fin 2) ℝ} {x : ℝ}
     (h : M.1 1 0 * x + M.1 1 1 ≠ 0) : mobiusActionReal M (x : OnePoint ℝ) =
       (((M.1 0 0 * x + M.1 0 1) / (M.1 1 0 * x + M.1 1 1) : ℝ) : OnePoint ℝ) := by
@@ -177,23 +211,30 @@ lemma mobiusActionReal_coe_of_ne_zero {M : GL (Fin 2) ℝ} {x : ℝ}
 
 @[simp] lemma mobiusAction_one (p : OnePoint ℂ) : mobiusAction 1 p = p := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, map_one, one_smul]
+
 @[simp] lemma mobiusAction_mul (M N : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusAction (M * N) p = mobiusAction M (mobiusAction N p) := by
   let _ := Classical.decEq ℂ; rw [mobiusAction, map_mul, mul_smul]; rfl
+
 @[simp] lemma mobiusAction_inv_mobiusAction (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusAction M⁻¹ (mobiusAction M p) = p := by
   rw [← mobiusAction_mul, inv_mul_cancel, mobiusAction_one]
+
 @[simp] lemma mobiusAction_mobiusAction_inv (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusAction M (mobiusAction M⁻¹ p) = p := by
   rw [← mobiusAction_mul, mul_inv_cancel, mobiusAction_one]
+
 @[simp] lemma mobiusActionReal_one (p : OnePoint ℝ) : mobiusActionReal 1 p = p := by
   let _ := Classical.decEq ℝ; exact one_smul (GL (Fin 2) ℝ) p
+
 @[simp] lemma mobiusActionReal_mul (M N : GL (Fin 2) ℝ) (p : OnePoint ℝ) :
     mobiusActionReal (M * N) p = mobiusActionReal M (mobiusActionReal N p) := by
   let _ := Classical.decEq ℝ; exact mul_smul M N p
+
 @[simp] lemma mobiusActionReal_inv_mobiusActionReal (M : GL (Fin 2) ℝ) (p : OnePoint ℝ) :
     mobiusActionReal M⁻¹ (mobiusActionReal M p) = p := by
   rw [← mobiusActionReal_mul, inv_mul_cancel, mobiusActionReal_one]
+
 @[simp] lemma mobiusActionReal_mobiusActionReal_inv (M : GL (Fin 2) ℝ) (p : OnePoint ℝ) :
     mobiusActionReal M (mobiusActionReal M⁻¹ p) = p := by
   rw [← mobiusActionReal_mul, mul_inv_cancel, mobiusActionReal_one]
@@ -206,8 +247,10 @@ noncomputable def mobiusHomeomorph (M : GL (Fin 2) ℝ) : OnePoint ℂ ≃ₜ On
     let _ := Classical.decEq ℂ; exact continuous_const_smul (M.map (algebraMap ℝ ℂ))
   continuous_invFun := by
     let _ := Classical.decEq ℂ; exact continuous_const_smul (M⁻¹.map (algebraMap ℝ ℂ))
+
 @[simp] lemma mobiusHomeomorph_apply (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusHomeomorph M p = mobiusAction M p := (rfl)
+
 @[simp] lemma mobiusHomeomorph_symm (M : GL (Fin 2) ℝ) :
     (mobiusHomeomorph M).symm = mobiusHomeomorph M⁻¹ := (rfl)
 
@@ -218,8 +261,10 @@ noncomputable def mobiusRealHomeomorph (M : GL (Fin 2) ℝ) : OnePoint ℝ ≃�
   right_inv := mobiusActionReal_mobiusActionReal_inv M
   continuous_toFun := by let _ := Classical.decEq ℝ; exact continuous_const_smul M
   continuous_invFun := by let _ := Classical.decEq ℝ; exact continuous_const_smul M⁻¹
+
 @[simp] lemma mobiusRealHomeomorph_apply (M : GL (Fin 2) ℝ) (p : OnePoint ℝ) :
     mobiusRealHomeomorph M p = mobiusActionReal M p := (rfl)
+
 @[simp] lemma mobiusRealHomeomorph_symm (M : GL (Fin 2) ℝ) :
     (mobiusRealHomeomorph M).symm = mobiusRealHomeomorph M⁻¹ := (rfl)
 
@@ -227,12 +272,14 @@ noncomputable def mobiusRealHomeomorph (M : GL (Fin 2) ℝ) : OnePoint ℝ ≃�
     mobiusAction M (embedRealProj p) = embedRealProj (mobiusActionReal M p) := by
   let _ := Classical.decEq ℝ; let _ := Classical.decEq ℂ
   exact (OnePoint.map_smul (algebraMap ℝ ℂ) M p).symm
+
 lemma mobiusAction_conjProj (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusAction M (conjProj p) = conjProj (mobiusAction M p) := by
   let _ := Classical.decEq ℂ
   have h := OnePoint.map_smul (starRingEnd ℂ) (M.map (algebraMap ℝ ℂ)) p
   rw [show (M.map (algebraMap ℝ ℂ)).map (starRingEnd ℂ) = M.map (algebraMap ℝ ℂ) by ext; simp] at h
   exact h.symm
+
 @[simp, grind =] lemma mobiusAction_mem_realProjLine_iff (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
     mobiusAction M p ∈ realProjLine ↔ p ∈ realProjLine :=
   ⟨fun ⟨x, hx⟩ ↦ ⟨mobiusActionReal M⁻¹ x, by
@@ -241,51 +288,68 @@ lemma mobiusAction_conjProj (M : GL (Fin 2) ℝ) (p : OnePoint ℂ) :
 
 /-- Projective inversion $z \mapsto z^{-1}$ on $\mathbb{CP}^1$, exchanging $0$ and $\infty$. -/
 noncomputable def invProjComplex (p : OnePoint ℂ) : OnePoint ℂ := mobiusAction (swapMatrix ℝ) p
+
 lemma invProjComplex_def (p : OnePoint ℂ) :
     invProjComplex p = mobiusAction (swapMatrix ℝ) p := (rfl)
+
 @[simp, grind =] lemma invProjComplex_infty : invProjComplex ∞ = ((0 : ℂ) : OnePoint ℂ) := by
   rw [invProjComplex, mobiusAction_infty_of_ne_zero (by simp [swapMatrix, swapMat])]
   simp [swapMatrix, swapMat]
+
 @[simp, grind =] lemma invProjComplex_zero : invProjComplex ((0 : ℂ) : OnePoint ℂ) = ∞ := by
   rw [invProjComplex, mobiusAction_coe_of_eq_zero]; simp [swapMatrix, swapMat]
+
 lemma invProjComplex_coe_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
     invProjComplex (z : OnePoint ℂ) = ((z⁻¹ : ℂ) : OnePoint ℂ) := by
   rw [invProjComplex, mobiusAction_coe_of_ne_zero (by simp [swapMatrix, swapMat, hz])]
   simp [swapMatrix, swapMat]
+
 @[simp, grind =] lemma invProjComplex_one :
     invProjComplex ((1 : ℂ) : OnePoint ℂ) = ((1 : ℂ) : OnePoint ℂ) := by
   rw [invProjComplex_coe_of_ne_zero one_ne_zero, inv_one]
+
 @[simp] lemma invProjComplex_invProjComplex (p : OnePoint ℂ) :
     invProjComplex (invProjComplex p) = p := by
   rw [invProjComplex, invProjComplex, ← mobiusAction_mul, swapMatrix_mul_self, mobiusAction_one]
+
 lemma invProjComplex_conjProj (p : OnePoint ℂ) :
     invProjComplex (conjProj p) = conjProj (invProjComplex p) := mobiusAction_conjProj _ p
+
 @[simp, grind =] lemma invProjComplex_mem_realProjLine_iff (p : OnePoint ℂ) :
     invProjComplex p ∈ realProjLine ↔ p ∈ realProjLine := mobiusAction_mem_realProjLine_iff _ p
 
 /-- Projective inversion as an involutive homeomorphism of $\mathbb{CP}^1$. -/
 noncomputable def invProjComplexHomeomorph : OnePoint ℂ ≃ₜ OnePoint ℂ :=
   mobiusHomeomorph (swapMatrix ℝ)
+
 @[simp] lemma invProjComplexHomeomorph_apply (p : OnePoint ℂ) :
     invProjComplexHomeomorph p = invProjComplex p := (rfl)
+
 @[simp] lemma invProjComplexHomeomorph_symm :
     invProjComplexHomeomorph.symm = invProjComplexHomeomorph := by
   ext p; rw [Homeomorph.symm_apply_eq]; exact (invProjComplex_invProjComplex p).symm
 
 /-- The open upper half-plane $\mathbb{H} = \{z \in \mathbb{C} \mid \mathrm{Im}(z) > 0\}$. -/
 def upperHalfSet : Set ℂ := {z : ℂ | 0 < z.im}
+
 /-- The open lower half-plane $\mathbb{H}_- = \{z \in \mathbb{C} \mid \mathrm{Im}(z) < 0\}$. -/
 def lowerHalfSet : Set ℂ := {z : ℂ | z.im < 0}
+
 @[simp, grind =] lemma mem_upperHalfSet_iff (z : ℂ) : z ∈ upperHalfSet ↔ 0 < z.im := Iff.rfl
+
 @[simp, grind =] lemma mem_lowerHalfSet_iff (z : ℂ) : z ∈ lowerHalfSet ↔ z.im < 0 := Iff.rfl
+
 /-- The open upper half-plane is open in $\mathbb{C}$. -/
 theorem isOpen_upperHalfSet : IsOpen upperHalfSet :=
   isOpen_lt continuous_const Complex.continuous_im
+
 /-- The open lower half-plane is open in $\mathbb{C}$. -/
 theorem isOpen_lowerHalfSet : IsOpen lowerHalfSet :=
   isOpen_lt Complex.continuous_im continuous_const
+
 /-- The open upper half-plane is convex over $\mathbb{R}$. -/
 theorem convex_upperHalfSet : Convex ℝ upperHalfSet := convex_halfSpace_gt Complex.imCLM.isLinear 0
+
 /-- The open lower half-plane is convex over $\mathbb{R}$. -/
 theorem convex_lowerHalfSet : Convex ℝ lowerHalfSet := convex_halfSpace_lt Complex.imCLM.isLinear 0
 
@@ -308,30 +372,40 @@ theorem mobiusAction_mem_upperHalfSet {M : GL (Fin 2) ℝ} (hM : IsPosDet M) {z 
 
 /-- The open upper half-plane embedded in $\mathbb{CP}^1$. -/
 def upperHalfProj : Set (OnePoint ℂ) := ((↑) : ℂ → OnePoint ℂ) '' upperHalfSet
+
 /-- The open lower half-plane embedded in $\mathbb{CP}^1$. -/
 def lowerHalfProj : Set (OnePoint ℂ) := ((↑) : ℂ → OnePoint ℂ) '' lowerHalfSet
+
 @[simp, grind =] lemma coe_mem_upperHalfProj_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ upperHalfProj ↔ 0 < z.im := by simp [upperHalfProj]
+
 @[simp, grind =] lemma coe_mem_lowerHalfProj_iff (z : ℂ) :
     (z : OnePoint ℂ) ∈ lowerHalfProj ↔ z.im < 0 := by simp [lowerHalfProj]
+
 @[simp] lemma infty_notMem_upperHalfProj : (∞ : OnePoint ℂ) ∉ upperHalfProj :=
   fun ⟨z, _, hz⟩ ↦ OnePoint.coe_ne_infty z hz
+
 @[simp] lemma infty_notMem_lowerHalfProj : (∞ : OnePoint ℂ) ∉ lowerHalfProj :=
   fun ⟨z, _, hz⟩ ↦ OnePoint.coe_ne_infty z hz
+
 /-- The embedded open upper half-plane is open in $\mathbb{CP}^1$. -/
 theorem isOpen_upperHalfProj : IsOpen upperHalfProj :=
   OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_upperHalfSet
+
 /-- The embedded open lower half-plane is open in $\mathbb{CP}^1$. -/
 theorem isOpen_lowerHalfProj : IsOpen lowerHalfProj :=
   OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_lowerHalfSet
+
 /-- The embedded open upper half-plane is connected in $\mathbb{CP}^1$. -/
 theorem isConnected_upperHalfProj : IsConnected upperHalfProj :=
   IsConnected.image ⟨⟨Complex.I, by simp⟩, convex_upperHalfSet.isPreconnected⟩ _
     OnePoint.continuous_coe.continuousOn
+
 /-- The embedded open lower half-plane is connected in $\mathbb{CP}^1$. -/
 theorem isConnected_lowerHalfProj : IsConnected lowerHalfProj :=
   IsConnected.image ⟨⟨-Complex.I, by simp⟩, convex_lowerHalfSet.isPreconnected⟩ _
     OnePoint.continuous_coe.continuousOn
+
 /-- The embedded open upper and lower half-planes are disjoint. -/
 theorem disjoint_upperHalfProj_lowerHalfProj : Disjoint upperHalfProj lowerHalfProj :=
   Set.disjoint_left.mpr fun _ ⟨_, hz, hEq⟩ hl ↦ lt_asymm hz (by simpa [← hEq] using hl)
@@ -408,8 +482,10 @@ noncomputable def cayleyHomeomorph : upperHalfSet ≃ₜ Metric.ball (0 : ℂ) 1
       have h1 : (w : ℂ) = 1 := (sub_eq_zero.mp hw).symm
       have hm : (1 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := h1 ▸ w.2
       simp at hm).subtype_mk _
+
 @[simp] lemma cayleyHomeomorph_apply (z : upperHalfSet) :
     (cayleyHomeomorph z : ℂ) = (z.1 - Complex.I) / (z.1 + Complex.I) := (rfl)
+
 @[simp] lemma cayleyHomeomorph_symm_apply (w : Metric.ball (0 : ℂ) 1) :
     (cayleyHomeomorph.symm w : ℂ) = Complex.I * (1 + w.1) / (1 - w.1) := (rfl)
 
@@ -461,6 +537,7 @@ variable {ι : Type*}
 /-- Linear polynomial factor $a_k + b_k X \in \mathbb{R}[X]$. -/
 noncomputable def factorPoly (φ : SplitRatMap ι) (k : ι) : ℝ[X] :=
   Polynomial.C (φ.constCoeff k) + Polynomial.C (φ.linCoeff k) * Polynomial.X
+
 lemma factorPoly_def (φ : SplitRatMap ι) (k : ι) :
     φ.factorPoly k =
       Polynomial.C (φ.constCoeff k) + Polynomial.C (φ.linCoeff k) * Polynomial.X := (rfl)
@@ -468,16 +545,21 @@ lemma factorPoly_def (φ : SplitRatMap ι) (k : ι) :
 /-- Complex evaluation $a_k + b_k z$ of the $k$-th linear factor of `φ`. -/
 def factorEval (φ : SplitRatMap ι) (k : ι) (z : ℂ) : ℂ :=
   (φ.constCoeff k : ℂ) + (φ.linCoeff k : ℂ) * z
+
 lemma factorEval_def (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
     φ.factorEval k z = (φ.constCoeff k : ℂ) + (φ.linCoeff k : ℂ) * z := (rfl)
+
 @[simp, grind =] lemma eval_factorPoly (φ : SplitRatMap ι) (k : ι) (x : ℝ) :
     (φ.factorPoly k).eval x = φ.constCoeff k + φ.linCoeff k * x := by simp [factorPoly_def]
+
 @[simp, grind =] lemma aeval_factorPoly (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
     Polynomial.aeval z (φ.factorPoly k) = φ.factorEval k z := by
   simp [factorPoly_def, factorEval_def]
+
 @[simp, grind =] lemma factorEval_ofReal (φ : SplitRatMap ι) (k : ι) (x : ℝ) :
     φ.factorEval k (x : ℂ) = ((φ.constCoeff k + φ.linCoeff k * x : ℝ) : ℂ) := by
   simp [factorEval_def]
+
 @[simp, grind =] lemma factorEval_conj (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
     φ.factorEval k (conj z) = conj (φ.factorEval k z) := by simp [factorEval_def]
 
@@ -485,10 +567,13 @@ lemma factorEval_def (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
 noncomputable def projRoot (φ : SplitRatMap ι) (k : ι) : OnePoint ℝ :=
   let _ := Classical.decEq ℝ
   if φ.linCoeff k = 0 then ∞ else ((-φ.constCoeff k / φ.linCoeff k : ℝ) : OnePoint ℝ)
+
 lemma projRoot_of_linCoeff_eq_zero {φ : SplitRatMap ι} {k : ι} (hb : φ.linCoeff k = 0) :
     φ.projRoot k = ∞ := by simp [projRoot, hb]
+
 lemma projRoot_of_linCoeff_ne_zero {φ : SplitRatMap ι} {k : ι} (hb : φ.linCoeff k ≠ 0) :
     φ.projRoot k = ((-φ.constCoeff k / φ.linCoeff k : ℝ) : OnePoint ℝ) := by simp [projRoot, hb]
+
 @[simp, grind =] lemma projRoot_eq_infty_iff (φ : SplitRatMap ι) (k : ι) :
     φ.projRoot k = ∞ ↔ φ.linCoeff k = 0 := by simp [projRoot]
 
@@ -509,12 +594,18 @@ lemma factorEval_eq_zero_iff {φ : SplitRatMap ι} {k : ι}
 /-- Reciprocal split real rational map $\varphi^{-1}$. -/
 noncomputable def inv (φ : SplitRatMap ι) : SplitRatMap ι :=
   ⟨φ.leadConst⁻¹, φ.constCoeff, φ.linCoeff, fun k ↦ -φ.mult k⟩
+
 @[simp, grind =] lemma inv_leadConst (φ : SplitRatMap ι) : φ.inv.leadConst = φ.leadConst⁻¹ := (rfl)
+
 @[simp, grind =] lemma inv_constCoeff (φ : SplitRatMap ι) : φ.inv.constCoeff = φ.constCoeff := (rfl)
+
 @[simp, grind =] lemma inv_linCoeff (φ : SplitRatMap ι) : φ.inv.linCoeff = φ.linCoeff := (rfl)
+
 @[simp, grind =] lemma inv_mult (φ : SplitRatMap ι) (k : ι) : φ.inv.mult k = -φ.mult k := (rfl)
+
 @[simp, grind =] lemma factorEval_inv (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
     φ.inv.factorEval k z = φ.factorEval k z := (rfl)
+
 @[simp, grind =] lemma projRoot_inv (φ : SplitRatMap ι) (k : ι) :
     φ.inv.projRoot k = φ.projRoot k := (rfl)
 
@@ -522,25 +613,33 @@ noncomputable def inv (φ : SplitRatMap ι) : SplitRatMap ι :=
 def mobiusPullback (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) : SplitRatMap ι :=
   ⟨φ.leadConst, fun k ↦ φ.constCoeff k * M.1 1 1 + φ.linCoeff k * M.1 0 1,
     fun k ↦ φ.constCoeff k * M.1 1 0 + φ.linCoeff k * M.1 0 0, φ.mult⟩
+
 @[simp, grind =] lemma mobiusPullback_leadConst (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) :
     (φ.mobiusPullback M).leadConst = φ.leadConst := (rfl)
+
 @[simp, grind =] lemma mobiusPullback_constCoeff (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) (k : ι) :
     (φ.mobiusPullback M).constCoeff k = φ.constCoeff k * M.1 1 1 + φ.linCoeff k * M.1 0 1 := (rfl)
+
 @[simp, grind =] lemma mobiusPullback_linCoeff (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) (k : ι) :
     (φ.mobiusPullback M).linCoeff k = φ.constCoeff k * M.1 1 0 + φ.linCoeff k * M.1 0 0 := (rfl)
+
 @[simp, grind =] lemma mobiusPullback_mult (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) :
     (φ.mobiusPullback M).mult = φ.mult := (rfl)
+
 @[simp] lemma mobiusPullback_one (φ : SplitRatMap ι) : φ.mobiusPullback 1 = φ := by
   ext k <;> simp [mobiusPullback]
+
 lemma mobiusPullback_mul (M N : GL (Fin 2) ℝ) (φ : SplitRatMap ι) :
     φ.mobiusPullback (M * N) = (φ.mobiusPullback M).mobiusPullback N := by
   ext k <;> simp [mobiusPullback, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 lemma factorEval_mobiusPullback (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) (k : ι) (z : ℂ) :
     (φ.mobiusPullback M).factorEval k z =
       (φ.constCoeff k : ℂ) * ((M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ)) +
         (φ.linCoeff k : ℂ) * ((M.1 0 0 : ℂ) * z + (M.1 0 1 : ℂ)) := by
   simp only [factorEval_def, mobiusPullback_constCoeff, mobiusPullback_linCoeff,
     Complex.ofReal_add, Complex.ofReal_mul]; ring
+
 lemma factorEval_mobiusPullback_of_den_ne_zero (M : GL (Fin 2) ℝ) (φ : SplitRatMap ι) (k : ι)
     {z : ℂ} (hden : (M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ) ≠ 0) :
     (φ.mobiusPullback M).factorEval k z = ((M.1 1 0 : ℂ) * z + (M.1 1 1 : ℂ)) *
@@ -552,24 +651,32 @@ lemma factorEval_mobiusPullback_of_den_ne_zero (M : GL (Fin 2) ℝ) (φ : SplitR
 def IsRegular [Fintype ι] (φ : SplitRatMap ι) : Prop :=
   φ.leadConst ≠ 0 ∧ (∀ k : ι, φ.constCoeff k ≠ 0 ∨ φ.linCoeff k ≠ 0) ∧
     (∀ k : ι, φ.mult k ≠ 0) ∧ ∑ k : ι, φ.mult k = 0 ∧ Function.Injective φ.projRoot
+
 @[simp, grind =] lemma isRegular_iff [Fintype ι] (φ : SplitRatMap ι) :
     φ.IsRegular ↔ φ.leadConst ≠ 0 ∧ (∀ k : ι, φ.constCoeff k ≠ 0 ∨ φ.linCoeff k ≠ 0) ∧
       (∀ k : ι, φ.mult k ≠ 0) ∧ ∑ k : ι, φ.mult k = 0 ∧ Function.Injective φ.projRoot := Iff.rfl
+
 lemma IsRegular.leadConst_ne_zero [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) :
     φ.leadConst ≠ 0 := hφ.1
+
 lemma IsRegular.factor_nontrivial [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) (k : ι) :
     φ.constCoeff k ≠ 0 ∨ φ.linCoeff k ≠ 0 := hφ.2.1 k
+
 lemma IsRegular.mult_ne_zero [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) (k : ι) :
     φ.mult k ≠ 0 := hφ.2.2.1 k
+
 lemma IsRegular.sum_mult_eq_zero [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) :
     ∑ k : ι, φ.mult k = 0 := hφ.2.2.2.1
+
 lemma IsRegular.projRoot_injective [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) :
     Function.Injective φ.projRoot := hφ.2.2.2.2
+
 private lemma IsRegular.eq_of_factorEval_eq_zero [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular)
     {j k : ι} {z : ℂ} (hj : φ.factorEval j z = 0) (hk : φ.factorEval k z = 0) : j = k :=
   hφ.projRoot_injective <| embedRealProj_injective <|
     ((factorEval_eq_zero_iff (hφ.factor_nontrivial j) z).mp hj).symm.trans
       ((factorEval_eq_zero_iff (hφ.factor_nontrivial k) z).mp hk)
+
 lemma IsRegular.inv [Fintype ι] {φ : SplitRatMap ι} (hφ : φ.IsRegular) : φ.inv.IsRegular :=
   ⟨inv_ne_zero hφ.leadConst_ne_zero, hφ.factor_nontrivial,
     fun k ↦ neg_ne_zero.mpr (hφ.mult_ne_zero k), by simp [hφ.sum_mult_eq_zero],
@@ -633,27 +740,34 @@ variable [Fintype ι]
 /-- Real evaluation $\varphi(x) = c \prod_{k \in \iota} (a_k + b_k x)^{\lambda_k}$. -/
 noncomputable def evalReal (φ : SplitRatMap ι) (x : ℝ) : ℝ :=
   φ.leadConst * ∏ k : ι, (φ.constCoeff k + φ.linCoeff k * x) ^ φ.mult k
+
 lemma evalReal_def (φ : SplitRatMap ι) (x : ℝ) :
     φ.evalReal x = φ.leadConst * ∏ k : ι, (φ.constCoeff k + φ.linCoeff k * x) ^ φ.mult k := (rfl)
 
 /-- Complex affine evaluation $\varphi(z) = c \prod_{k \in \iota} (a_k + b_k z)^{\lambda_k}$. -/
 noncomputable def evalComplex (φ : SplitRatMap ι) (z : ℂ) : ℂ :=
   (φ.leadConst : ℂ) * ∏ k : ι, (φ.factorEval k z) ^ φ.mult k
+
 lemma evalComplex_def (φ : SplitRatMap ι) (z : ℂ) :
     φ.evalComplex z = (φ.leadConst : ℂ) * ∏ k : ι, (φ.factorEval k z) ^ φ.mult k := (rfl)
+
 @[simp, grind =] lemma evalComplex_ofReal (φ : SplitRatMap ι) (x : ℝ) :
     φ.evalComplex (x : ℂ) = (φ.evalReal x : ℂ) := by
   simp [evalComplex_def, evalReal_def, Complex.ofReal_prod]
+
 @[simp, grind =] lemma evalComplex_conj (φ : SplitRatMap ι) (z : ℂ) :
     φ.evalComplex (conj z) = conj (φ.evalComplex z) := by simp [evalComplex_def, map_prod]
+
 lemma evalComplex_ne_zero_of_forall_ne_zero {φ : SplitRatMap ι} (hφ : φ.IsRegular) {z : ℂ}
     (hz : ∀ k : ι, φ.factorEval k z ≠ 0) : φ.evalComplex z ≠ 0 :=
   mul_ne_zero (Complex.ofReal_ne_zero.mpr hφ.leadConst_ne_zero)
     (Finset.prod_ne_zero_iff.mpr fun k _ ↦ zpow_ne_zero _ (hz k))
+
 lemma evalComplex_inv (φ : SplitRatMap ι) (z : ℂ) : φ.inv.evalComplex z = (φ.evalComplex z)⁻¹ := by
   rw [evalComplex_def, evalComplex_def, inv_leadConst, Complex.ofReal_inv, mul_inv,
     ← Finset.prod_inv_distrib]
   congr 1; exact Finset.prod_congr rfl fun k _ ↦ by rw [factorEval_inv, inv_mult, zpow_neg]
+
 /-- Complex evaluation $\varphi$ is complex-analytic at every finite non-special point $z_0$. -/
 theorem analyticAt_evalComplex (φ : SplitRatMap ι) {z₀ : ℂ}
     (hz : ∀ k : ι, φ.factorEval k z₀ ≠ 0) : AnalyticAt ℂ φ.evalComplex z₀ :=
@@ -666,6 +780,7 @@ noncomputable def inftyVal (φ : SplitRatMap ι) : OnePoint ℂ :=
   if ∃ k : ι, φ.linCoeff k = 0 ∧ 0 < φ.mult k then ((0 : ℂ) : OnePoint ℂ)
   else if ∃ k : ι, φ.linCoeff k = 0 ∧ φ.mult k < 0 then ∞
   else (((φ.leadConst * ∏ k : ι, (φ.linCoeff k) ^ φ.mult k : ℝ) : ℂ) : OnePoint ℂ)
+
 private lemma inftyVal_of_forall_ne_zero (φ : SplitRatMap ι) (hlin : ∀ k : ι, φ.linCoeff k ≠ 0) :
     φ.inftyVal = (((φ.leadConst * ∏ k : ι, (φ.linCoeff k) ^ φ.mult k : ℝ) : ℂ) : OnePoint ℂ) := by
   rw [inftyVal, ite_eq_right (fun ⟨k, hk, _⟩ ↦ hlin k hk),
@@ -679,13 +794,16 @@ noncomputable def evalProj (φ : SplitRatMap ι) (p : OnePoint ℂ) : OnePoint �
       if ∃ k : ι, φ.factorEval k z = 0 ∧ 0 < φ.mult k then ((0 : ℂ) : OnePoint ℂ)
       else if ∃ k : ι, φ.factorEval k z = 0 ∧ φ.mult k < 0 then ∞
       else (φ.evalComplex z : OnePoint ℂ)) p
+
 @[simp] lemma evalProj_infty (φ : SplitRatMap ι) : φ.evalProj ∞ = φ.inftyVal := (rfl)
+
 private lemma evalProj_coe_eq (φ : SplitRatMap ι) (z : ℂ) :
     φ.evalProj (z : OnePoint ℂ) =
       let _ := Classical.propDecidable
       if ∃ k : ι, φ.factorEval k z = 0 ∧ 0 < φ.mult k then ((0 : ℂ) : OnePoint ℂ)
       else if ∃ k : ι, φ.factorEval k z = 0 ∧ φ.mult k < 0 then ∞
       else (φ.evalComplex z : OnePoint ℂ) := rfl
+
 lemma evalProj_coe_of_forall_ne_zero (φ : SplitRatMap ι) {z : ℂ}
     (hz : ∀ k : ι, φ.factorEval k z ≠ 0) :
     φ.evalProj (z : OnePoint ℂ) = (φ.evalComplex z : OnePoint ℂ) := by
@@ -718,26 +836,36 @@ lemma evalProj_projRoot_of_neg {φ : SplitRatMap ι} (hφ : φ.IsRegular) {k : �
 
 /-- The real dessin $\Gamma = \widehat{\varphi}^{-1}(\mathbb{RP}^1) \subseteq \mathbb{CP}^1$. -/
 noncomputable def dessinSet (φ : SplitRatMap ι) : Set (OnePoint ℂ) := φ.evalProj ⁻¹' realProjLine
+
 lemma dessinSet_def (φ : SplitRatMap ι) : φ.dessinSet = φ.evalProj ⁻¹' realProjLine := (rfl)
+
 @[simp, grind =] lemma mem_dessinSet_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     p ∈ φ.dessinSet ↔ φ.evalProj p ∈ realProjLine := Iff.rfl
 
 /-- Predicate that $p \in \mathbb{CP}^1$ is a zero of $\widehat{\varphi}$. -/
 def IsZeroPoint (φ : SplitRatMap ι) (p : OnePoint ℂ) : Prop := φ.evalProj p = ((0 : ℂ) : OnePoint ℂ)
+
 /-- Predicate that $p \in \mathbb{CP}^1$ is a pole of $\widehat{\varphi}$. -/
 def IsPolePoint (φ : SplitRatMap ι) (p : OnePoint ℂ) : Prop := φ.evalProj p = ∞
+
 /-- Predicate that $p \in \mathbb{CP}^1$ is a $1$-point of $\widehat{\varphi}$. -/
 def IsOnePoint (φ : SplitRatMap ι) (p : OnePoint ℂ) : Prop := φ.evalProj p = ((1 : ℂ) : OnePoint ℂ)
+
 @[simp, grind =] lemma isZeroPoint_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsZeroPoint p ↔ φ.evalProj p = ((0 : ℂ) : OnePoint ℂ) := Iff.rfl
+
 @[simp, grind =] lemma isPolePoint_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsPolePoint p ↔ φ.evalProj p = ∞ := Iff.rfl
+
 @[simp, grind =] lemma isOnePoint_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsOnePoint p ↔ φ.evalProj p = ((1 : ℂ) : OnePoint ℂ) := Iff.rfl
+
 lemma mem_dessinSet_of_isZeroPoint {φ : SplitRatMap ι} {p : OnePoint ℂ} (hp : φ.IsZeroPoint p) :
     p ∈ φ.dessinSet := by rw [mem_dessinSet_iff, hp]; simp
+
 lemma mem_dessinSet_of_isPolePoint {φ : SplitRatMap ι} {p : OnePoint ℂ} (hp : φ.IsPolePoint p) :
     p ∈ φ.dessinSet := by rw [mem_dessinSet_iff, hp]; simp
+
 lemma mem_dessinSet_of_isOnePoint {φ : SplitRatMap ι} {p : OnePoint ℂ} (hp : φ.IsOnePoint p) :
     p ∈ φ.dessinSet := by rw [mem_dessinSet_iff, hp]; simp
 
@@ -826,10 +954,12 @@ lemma isZeroPoint_conjProj_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsZeroPoint (conjProj p) ↔ φ.IsZeroPoint p := by
   rw [isZeroPoint_iff, isZeroPoint_iff, ← conjProj_evalProj]
   exact ⟨fun h ↦ by simpa using congr_arg conjProj h, fun h ↦ by simp [h]⟩
+
 lemma isPolePoint_conjProj_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsPolePoint (conjProj p) ↔ φ.IsPolePoint p := by
   rw [isPolePoint_iff, isPolePoint_iff, ← conjProj_evalProj]
   exact ⟨fun h ↦ by simpa using congr_arg conjProj h, fun h ↦ by simp [h]⟩
+
 lemma isOnePoint_conjProj_iff (φ : SplitRatMap ι) (p : OnePoint ℂ) :
     φ.IsOnePoint (conjProj p) ↔ φ.IsOnePoint p := by
   rw [isOnePoint_iff, isOnePoint_iff, ← conjProj_evalProj]
@@ -917,12 +1047,15 @@ theorem evalProj_mobiusPullback {φ : SplitRatMap ι} (hφ : φ.IsRegular) (M : 
 lemma isZeroPoint_mobiusPullback_iff {φ : SplitRatMap ι} (hφ : φ.IsRegular) (M : GL (Fin 2) ℝ)
     (p : OnePoint ℂ) : (φ.mobiusPullback M).IsZeroPoint p ↔ φ.IsZeroPoint (mobiusAction M p) := by
   rw [isZeroPoint_iff, isZeroPoint_iff, evalProj_mobiusPullback hφ]
+
 lemma isPolePoint_mobiusPullback_iff {φ : SplitRatMap ι} (hφ : φ.IsRegular) (M : GL (Fin 2) ℝ)
     (p : OnePoint ℂ) : (φ.mobiusPullback M).IsPolePoint p ↔ φ.IsPolePoint (mobiusAction M p) := by
   rw [isPolePoint_iff, isPolePoint_iff, evalProj_mobiusPullback hφ]
+
 lemma isOnePoint_mobiusPullback_iff {φ : SplitRatMap ι} (hφ : φ.IsRegular) (M : GL (Fin 2) ℝ)
     (p : OnePoint ℂ) : (φ.mobiusPullback M).IsOnePoint p ↔ φ.IsOnePoint (mobiusAction M p) := by
   rw [isOnePoint_iff, isOnePoint_iff, evalProj_mobiusPullback hφ]
+
 lemma preimage_mobiusAction_dessinSet {φ : SplitRatMap ι} (hφ : φ.IsRegular) (M : GL (Fin 2) ℝ) :
     mobiusAction M ⁻¹' φ.dessinSet = (φ.mobiusPullback M).dessinSet := by
   ext p; rw [mem_preimage, mem_dessinSet_iff, mem_dessinSet_iff, evalProj_mobiusPullback hφ]
@@ -964,6 +1097,7 @@ theorem exists_analyticAt_evalProj_of_ne_infty {φ : SplitRatMap ι} (hφ : φ.I
 lemma evalProj_eq_inv_comp_inv {φ : SplitRatMap ι} (hφ : φ.IsRegular) :
     φ.evalProj = invProjComplexHomeomorph ∘ φ.inv.evalProj :=
   funext fun p ↦ by simp [evalProj_inv hφ]
+
 lemma evalProj_eq_swap_comp_inv {φ : SplitRatMap ι} (hφ : φ.IsRegular) :
     φ.evalProj = (φ.mobiusPullback (swapMatrix ℝ)).evalProj ∘ invProjComplexHomeomorph :=
   funext fun q ↦ by
@@ -997,6 +1131,7 @@ theorem continuous_evalProj {φ : SplitRatMap ι} (hφ : φ.IsRegular) : Continu
 /-- The real dessin $\Gamma = \widehat{\varphi}^{-1}(\mathbb{RP}^1)$ is closed. -/
 theorem isClosed_dessinSet {φ : SplitRatMap ι} (hφ : φ.IsRegular) : IsClosed φ.dessinSet :=
   isClosed_realProjLine.preimage (continuous_evalProj hφ)
+
 /-- The complement $\mathbb{CP}^1 \setminus \Gamma$ is open in $\mathbb{CP}^1$. -/
 theorem isOpen_compl_dessinSet {φ : SplitRatMap ι} (hφ : φ.IsRegular) : IsOpen φ.dessinSetᶜ :=
   (isClosed_dessinSet hφ).isOpen_compl
@@ -1052,6 +1187,7 @@ variable [Fintype ι]
 /-- Index set $\iota_{\mathrm{fin}} = \{k \in \iota \mid b_k \neq 0\}$ of finite special points. -/
 noncomputable def finFactorSet (φ : SplitRatMap ι) : Finset ι :=
   let _ := Classical.propDecidable; Finset.univ.filter fun k : ι ↦ φ.linCoeff k ≠ 0
+
 @[simp, grind =] lemma mem_finFactorSet_iff (φ : SplitRatMap ι) (k : ι) :
     k ∈ φ.finFactorSet ↔ φ.linCoeff k ≠ 0 := by simp [finFactorSet]
 
@@ -1081,6 +1217,7 @@ lemma aeval_logDerivNumPoly [DecidableEq ι] (φ : SplitRatMap ι) (z : ℂ) :
 /-- Predicate that $z \in \mathbb{C}$ is a finite non-special critical point of $\varphi$. -/
 def IsNonSpecialCritPoint (φ : SplitRatMap ι) (z : ℂ) : Prop :=
   (∀ k : ι, φ.factorEval k z ≠ 0) ∧ deriv φ.evalComplex z = 0
+
 @[simp, grind =] lemma isNonSpecialCritPoint_iff (φ : SplitRatMap ι) (z : ℂ) :
     φ.IsNonSpecialCritPoint z ↔
       (∀ k : ι, φ.factorEval k z ≠ 0) ∧ deriv φ.evalComplex z = 0 := Iff.rfl

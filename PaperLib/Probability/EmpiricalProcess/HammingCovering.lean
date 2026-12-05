@@ -42,14 +42,18 @@ private lemma inv_card_mul_hammingDist_le_one {α β : Type*} [Fintype α] [Deci
 /-- Type synonym for $X \to A$ equipped with the empirical Hamming pseudometric over $x$. -/
 @[expose, nolint unusedArguments]
 def EmpHamming (A : Type*) (_ : κ → X) : Type _ := X → A
+
 /-- Canonical equivalence between $X \to A$ and `EmpHamming A x`. -/
 def toEmpHamming (A : Type*) (x : κ → X) : (X → A) ≃ EmpHamming A x := Equiv.refl _
+
 /-- Definitional expansion of `toEmpHamming`. -/
 lemma toEmpHamming_def (A : Type*) (x : κ → X) :
     toEmpHamming A x = Equiv.refl _ := by rw [toEmpHamming]
+
 /-- Forward evaluation of `toEmpHamming`. -/
 lemma toEmpHamming_apply (A : Type*) (x : κ → X) (f : X → A) :
     toEmpHamming A x f = f := by rw [toEmpHamming_def]; rfl
+
 /-- Inverse evaluation of `toEmpHamming`. -/
 lemma toEmpHamming_symm_apply (A : Type*) (x : κ → X) (u : EmpHamming A x) :
     (toEmpHamming A x).symm u = u := by rw [toEmpHamming_def]; rfl
@@ -60,9 +64,11 @@ variable [Fintype κ] [DecidableEq A]
 /-- Normalized empirical Hamming distance between $f, g : X \to A$ along $x : \kappa \to X$. -/
 def empHammingDist (x : κ → X) (f g : X → A) : ℝ :=
   ((Fintype.card κ : ℕ) : ℝ)⁻¹ * (hammingDist (f ∘ x) (g ∘ x) : ℝ)
+
 /-- Definitional expansion of `empHammingDist`. -/
 lemma empHammingDist_def (x : κ → X) (f g : X → A) : empHammingDist x f g =
     ((Fintype.card κ : ℕ) : ℝ)⁻¹ * (hammingDist (f ∘ x) (g ∘ x) : ℝ) := by rw [empHammingDist]
+
 /-- `empHammingDist` equals the empirical expectation of the disagreement indicator. -/
 theorem empHammingDist_eq_empiricalExpectation (x : κ → X) (f g : X → A) :
     empHammingDist x f g = empiricalExpectation x (fun z ↦ if f z = g z then (0 : ℝ) else 1) := by
@@ -70,39 +76,48 @@ theorem empHammingDist_eq_empiricalExpectation (x : κ → X) (f g : X → A) :
   rw [show (∑ i : κ, if f (x i) = g (x i) then (0 : ℝ) else 1) =
     ∑ i ∈ Finset.univ, if f (x i) ≠ g (x i) then (1 : ℝ) else 0 from
     Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp_all, Finset.sum_boole]; rfl
+
 /-- Nonnegativity of `empHammingDist`. -/
 theorem empHammingDist_nonneg (x : κ → X) (f g : X → A) : 0 ≤ empHammingDist x f g := by
   rw [empHammingDist_def]; positivity
+
 /-- Self-distance vanishes under `empHammingDist`. -/
 @[simp, grind =] theorem empHammingDist_self (x : κ → X) (f : X → A) :
     empHammingDist x f f = 0 := by rw [empHammingDist_def, hammingDist_self]; simp
+
 /-- Symmetry of `empHammingDist`. -/
 theorem empHammingDist_comm (x : κ → X) (f g : X → A) :
     empHammingDist x f g = empHammingDist x g f := by
   rw [empHammingDist_def, empHammingDist_def, hammingDist_comm]
+
 /-- On an empty index type $\kappa$, `empHammingDist` vanishes identically. -/
 @[simp, grind =] theorem empHammingDist_of_isEmpty [IsEmpty κ] (x : κ → X) (f g : X → A) :
     empHammingDist x f g = 0 := by simp [empHammingDist_def]
+
 /-- `empHammingDist` is always at most $1$. -/
 theorem empHammingDist_le_one (x : κ → X) (f g : X → A) : empHammingDist x f g ≤ 1 := by
   rw [empHammingDist_def]; exact inv_card_mul_hammingDist_le_one _ _
+
 /-- Triangle inequality for `empHammingDist`. -/
 theorem empHammingDist_triangle (x : κ → X) (f g h : X → A) :
     empHammingDist x f h ≤ empHammingDist x f g + empHammingDist x g h := by
   rw [empHammingDist_def, empHammingDist_def, empHammingDist_def, ← mul_add]
   exact mul_le_mul_of_nonneg_left (mod_cast hammingDist_triangle (f ∘ x) (g ∘ x) (h ∘ x))
     (inv_nonneg.mpr (Nat.cast_nonneg _))
+
 /-- Empirical Hamming pseudometric space structure on `EmpHamming A x`. -/
 instance instPseudoMetricSpaceEmpHamming (x : κ → X) : PseudoMetricSpace (EmpHamming A x) where
   dist u v := empHammingDist x ((toEmpHamming A x).symm u) ((toEmpHamming A x).symm v)
   dist_self u := empHammingDist_self x _
   dist_comm u v := empHammingDist_comm x _ _
   dist_triangle u v w := empHammingDist_triangle x _ _ _
+
 /-- Distance on `EmpHamming A x` equals `empHammingDist`. -/
 @[simp, grind =] theorem dist_toEmpHamming (x : κ → X) (f g : X → A) :
     dist (toEmpHamming A x f) (toEmpHamming A x g) = empHammingDist x f g := by
   change empHammingDist x ((toEmpHamming A x).symm _) ((toEmpHamming A x).symm _) = _
   simp only [Equiv.symm_apply_apply]
+
 /-- Nonnegative distance on `EmpHamming A x` coerces to `empHammingDist`. -/
 theorem nndist_toEmpHamming (x : κ → X) (f g : X → A) :
     (nndist (toEmpHamming A x f) (toEmpHamming A x g) : ℝ) = empHammingDist x f g := by
@@ -116,15 +131,19 @@ variable {κ ι : Type*} {X A : ι → Type*}
 /-- Type synonym for $\forall i, X_i \to A_i$ with the joint empirical Hamming pseudometric. -/
 @[expose, nolint unusedArguments]
 def JointEmpHamming (A : ι → Type*) (_ : (i : ι) → κ → X i) : Type _ := ∀ i, X i → A i
+
 /-- Canonical equivalence between $\forall i, X_i \to A_i$ and `JointEmpHamming A xs`. -/
 def toJointEmpHamming (A : ι → Type*) (xs : (i : ι) → κ → X i) :
     (∀ i, X i → A i) ≃ JointEmpHamming A xs := Equiv.refl _
+
 /-- Definitional expansion of `toJointEmpHamming`. -/
 lemma toJointEmpHamming_def (A : ι → Type*) (xs : (i : ι) → κ → X i) :
     toJointEmpHamming A xs = Equiv.refl _ := by rw [toJointEmpHamming]
+
 /-- Forward evaluation of `toJointEmpHamming`. -/
 lemma toJointEmpHamming_apply (A : ι → Type*) (xs : (i : ι) → κ → X i) (f : ∀ i, X i → A i) :
     toJointEmpHamming A xs f = f := by rw [toJointEmpHamming_def]; rfl
+
 /-- Inverse evaluation of `toJointEmpHamming`. -/
 lemma toJointEmpHamming_symm_apply (A : ι → Type*) (xs : (i : ι) → κ → X i)
     (u : JointEmpHamming A xs) : (toJointEmpHamming A xs).symm u = u := by
@@ -137,28 +156,35 @@ variable [Fintype κ] [Fintype ι] [∀ i, DecidableEq (A i)]
 def jointEmpHammingDist (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) : ℝ :=
   ((Fintype.card κ : ℕ) : ℝ)⁻¹ *
     (hammingDist (fun j i ↦ f i (xs i j)) (fun j i ↦ g i (xs i j)) : ℝ)
+
 /-- Definitional expansion of `jointEmpHammingDist`. -/
 lemma jointEmpHammingDist_def (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     jointEmpHammingDist xs f g = ((Fintype.card κ : ℕ) : ℝ)⁻¹ *
       (hammingDist (fun j i ↦ f i (xs i j)) (fun j i ↦ g i (xs i j)) : ℝ) := by
   rw [jointEmpHammingDist]
+
 /-- Nonnegativity of `jointEmpHammingDist`. -/
 theorem jointEmpHammingDist_nonneg (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     0 ≤ jointEmpHammingDist xs f g := by rw [jointEmpHammingDist_def]; positivity
+
 /-- Self-distance vanishes under `jointEmpHammingDist`. -/
 @[simp, grind =] theorem jointEmpHammingDist_self (xs : (i : ι) → κ → X i) (f : ∀ i, X i → A i) :
     jointEmpHammingDist xs f f = 0 := by rw [jointEmpHammingDist_def, hammingDist_self]; simp
+
 /-- Symmetry of `jointEmpHammingDist`. -/
 theorem jointEmpHammingDist_comm (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     jointEmpHammingDist xs f g = jointEmpHammingDist xs g f := by
   rw [jointEmpHammingDist_def, jointEmpHammingDist_def, hammingDist_comm]
+
 /-- On an empty index type $\kappa$, `jointEmpHammingDist` vanishes identically. -/
 @[simp, grind =] theorem jointEmpHammingDist_of_isEmpty [IsEmpty κ] (xs : (i : ι) → κ → X i)
     (f g : ∀ i, X i → A i) : jointEmpHammingDist xs f g = 0 := by simp [jointEmpHammingDist_def]
+
 /-- `jointEmpHammingDist` is always at most $1$. -/
 theorem jointEmpHammingDist_le_one (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     jointEmpHammingDist xs f g ≤ 1 := by
   rw [jointEmpHammingDist_def]; exact inv_card_mul_hammingDist_le_one _ _
+
 /-- Triangle inequality for `jointEmpHammingDist`. -/
 theorem jointEmpHammingDist_triangle (xs : (i : ι) → κ → X i) (f g h : ∀ i, X i → A i) :
     jointEmpHammingDist xs f h ≤ jointEmpHammingDist xs f g + jointEmpHammingDist xs g h := by
@@ -166,6 +192,7 @@ theorem jointEmpHammingDist_triangle (xs : (i : ι) → κ → X i) (f g h : ∀
   exact mul_le_mul_of_nonneg_left (mod_cast hammingDist_triangle
     (fun j i ↦ f i (xs i j)) (fun j i ↦ g i (xs i j)) (fun j i ↦ h i (xs i j)))
     (inv_nonneg.mpr (Nat.cast_nonneg _))
+
 /-- Union bound: joint empirical Hamming distance is at most the sum of coordinate distances. -/
 theorem jointEmpHammingDist_le_sum (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     jointEmpHammingDist xs f g ≤ ∑ i : ι, empHammingDist (xs i) (f i) (g i) := by
@@ -177,6 +204,7 @@ theorem jointEmpHammingDist_le_sum (xs : (i : ι) → κ → X i) (f g : ∀ i, 
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, funext_iff, not_forall] at hj
   rcases hj with ⟨i, hi⟩
   exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hi⟩⟩
+
 /-- Joint empirical Hamming pseudometric space structure on `JointEmpHamming A xs`. -/
 instance instPseudoMetricSpaceJointEmpHamming (xs : (i : ι) → κ → X i) :
     PseudoMetricSpace (JointEmpHamming A xs) where
@@ -185,12 +213,14 @@ instance instPseudoMetricSpaceJointEmpHamming (xs : (i : ι) → κ → X i) :
   dist_self u := jointEmpHammingDist_self xs _
   dist_comm u v := jointEmpHammingDist_comm xs _ _
   dist_triangle u v w := jointEmpHammingDist_triangle xs _ _ _
+
 /-- Distance on `JointEmpHamming A xs` equals `jointEmpHammingDist`. -/
 @[simp, grind =] theorem dist_toJointEmpHamming (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     dist (toJointEmpHamming A xs f) (toJointEmpHamming A xs g) = jointEmpHammingDist xs f g := by
   change jointEmpHammingDist xs ((toJointEmpHamming A xs).symm _) ((toJointEmpHamming A xs).symm _)
     = _
   simp only [Equiv.symm_apply_apply]
+
 /-- Nonnegative distance on `JointEmpHamming A xs` coerces to `jointEmpHammingDist`. -/
 theorem nndist_toJointEmpHamming (xs : (i : ι) → κ → X i) (f g : ∀ i, X i → A i) :
     (nndist (toJointEmpHamming A xs f) (toJointEmpHamming A xs g) : ℝ) =
@@ -218,10 +248,12 @@ variable {κ X A : Type*} [DecidableEq A]
 /-- Supremum of internal $\varepsilon$-covering numbers over nonempty finite samples. -/
 def supHammingCovering (ε : ℝ≥0) (ℱ : Set (X → A)) : ℕ∞ :=
   ⨆ (n : ℕ) (x : Fin (n + 1) → X), Metric.coveringNumber ε (toEmpHamming A x '' ℱ)
+
 /-- Definitional expansion of `supHammingCovering`. -/
 lemma supHammingCovering_def (ε : ℝ≥0) (ℱ : Set (X → A)) : supHammingCovering ε ℱ =
     ⨆ (n : ℕ) (x : Fin (n + 1) → X), Metric.coveringNumber ε (toEmpHamming A x '' ℱ) := by
   rw [supHammingCovering]
+
 /-- Every nonempty finite sample's covering number is bounded above by `supHammingCovering`. -/
 theorem coveringNumber_toEmpHamming_le_supHammingCovering [Fintype κ] [Nonempty κ] (x : κ → X)
     (ε : ℝ≥0) (ℱ : Set (X → A)) :
@@ -242,13 +274,16 @@ theorem coveringNumber_toEmpHamming_le_supHammingCovering [Fintype κ] [Nonempty
     rw [← Set.image_comp]; congr 1
   rw [← hφ_iso.coveringNumber_image' hφ_inj, him, supHammingCovering_def]
   exact le_iSup_of_le n (le_iSup_of_le x' le_rfl)
+
 /-- `supHammingCovering` is antitone in the radius $\varepsilon$. -/
 theorem supHammingCovering_anti {ε δ : ℝ≥0} (h : ε ≤ δ) (ℱ : Set (X → A)) :
     supHammingCovering δ ℱ ≤ supHammingCovering ε ℱ :=
   iSup_mono fun _ ↦ iSup_mono fun _ ↦ Metric.coveringNumber_anti h
+
 /-- `supHammingCovering` of the empty class vanishes. -/
 @[simp, grind =] theorem supHammingCovering_empty (ε : ℝ≥0) :
     supHammingCovering ε (∅ : Set (X → A)) = 0 := by simp [supHammingCovering_def]
+
 /-- Subset monotonicity of `supHammingCovering` up to the internal-cover factor $1/2$. -/
 theorem supHammingCovering_mono {ε : ℝ≥0} {ℱ 𝒢 : Set (X → A)} (h : ℱ ⊆ 𝒢) :
     supHammingCovering ε ℱ ≤ supHammingCovering (ε / 2) 𝒢 :=
@@ -262,19 +297,23 @@ variable {ι Z : Type*} [Fintype ι] {X A : ι → Type*} [∀ i, DecidableEq (A
 def supJointHammingCovering (ε : ℝ≥0) (ℱ : ∀ i, Set (X i → A i)) : ℕ∞ :=
   ⨆ (n : ℕ) (xs : (i : ι) → Fin (n + 1) → X i),
     Metric.coveringNumber ε (toJointEmpHamming A xs '' Set.pi Set.univ ℱ)
+
 /-- Definitional expansion of `supJointHammingCovering`. -/
 lemma supJointHammingCovering_def (ε : ℝ≥0) (ℱ : ∀ i, Set (X i → A i)) :
     supJointHammingCovering ε ℱ = ⨆ (n : ℕ) (xs : (i : ι) → Fin (n + 1) → X i),
       Metric.coveringNumber ε (toJointEmpHamming A xs '' Set.pi Set.univ ℱ) := by
   rw [supJointHammingCovering]
+
 /-- `supJointHammingCovering` is antitone in the radius $\varepsilon$. -/
 theorem supJointHammingCovering_anti {ε δ : ℝ≥0} (h : ε ≤ δ) (ℱ : ∀ i, Set (X i → A i)) :
     supJointHammingCovering δ ℱ ≤ supJointHammingCovering ε ℱ :=
   iSup_mono fun _ ↦ iSup_mono fun _ ↦ Metric.coveringNumber_anti h
+
 /-- `supJointHammingCovering` vanishes if any coordinate class is empty. -/
 theorem supJointHammingCovering_empty (ε : ℝ≥0) {ℱ : ∀ i, Set (X i → A i)} {i : ι}
     (hi : ℱ i = ∅) : supJointHammingCovering ε ℱ = 0 := by
   simp [supJointHammingCovering_def, pi_univ_eq_empty_of_coord hi]
+
 /-- Subset monotonicity of `supJointHammingCovering` up to the internal-cover factor $1/2$. -/
 theorem supJointHammingCovering_mono {ε : ℝ≥0} {ℱ 𝒢 : ∀ i, Set (X i → A i)}
     (h : ∀ i, ℱ i ⊆ 𝒢 i) : supJointHammingCovering ε ℱ ≤ supJointHammingCovering (ε / 2) 𝒢 :=
@@ -285,28 +324,33 @@ theorem supJointHammingCovering_mono {ε : ℝ≥0} {ℱ 𝒢 : ∀ i, Set (X i 
 def supProjectedHammingCovering (proj : (i : ι) → Z → X i) (ε : ℝ≥0) (ℱ : ∀ i, Set (X i → A i)) :
     ℕ∞ := ⨆ (n : ℕ) (z : Fin (n + 1) → Z),
   Metric.coveringNumber ε (toJointEmpHamming A (fun i j ↦ proj i (z j)) '' Set.pi Set.univ ℱ)
+
 /-- Definitional expansion of `supProjectedHammingCovering`. -/
 lemma supProjectedHammingCovering_def (proj : (i : ι) → Z → X i) (ε : ℝ≥0)
     (ℱ : ∀ i, Set (X i → A i)) : supProjectedHammingCovering proj ε ℱ =
       ⨆ (n : ℕ) (z : Fin (n + 1) → Z), Metric.coveringNumber ε
         (toJointEmpHamming A (fun i j ↦ proj i (z j)) '' Set.pi Set.univ ℱ) := by
   rw [supProjectedHammingCovering]
+
 /-- `supProjectedHammingCovering` is antitone in the radius $\varepsilon$. -/
 theorem supProjectedHammingCovering_anti (proj : (i : ι) → Z → X i) {ε δ : ℝ≥0} (h : ε ≤ δ)
     (ℱ : ∀ i, Set (X i → A i)) :
     supProjectedHammingCovering proj δ ℱ ≤ supProjectedHammingCovering proj ε ℱ :=
   iSup_mono fun _ ↦ iSup_mono fun _ ↦ Metric.coveringNumber_anti h
+
 /-- `supProjectedHammingCovering` vanishes if any coordinate class is empty. -/
 theorem supProjectedHammingCovering_empty (proj : (i : ι) → Z → X i) (ε : ℝ≥0)
     {ℱ : ∀ i, Set (X i → A i)} {i : ι} (hi : ℱ i = ∅) :
     supProjectedHammingCovering proj ε ℱ = 0 := by
   simp [supProjectedHammingCovering_def, pi_univ_eq_empty_of_coord hi]
+
 /-- Subset monotonicity of `supProjectedHammingCovering` up to the internal-cover factor $1/2$. -/
 theorem supProjectedHammingCovering_mono (proj : (i : ι) → Z → X i) {ε : ℝ≥0}
     {ℱ 𝒢 : ∀ i, Set (X i → A i)} (h : ∀ i, ℱ i ⊆ 𝒢 i) :
     supProjectedHammingCovering proj ε ℱ ≤ supProjectedHammingCovering proj (ε / 2) 𝒢 :=
   iSup_mono fun _ ↦ iSup_mono fun _ ↦
     Metric.coveringNumber_subset_le (Set.image_mono fun _ hf i hi ↦ h i (hf i hi))
+
 /-- Projected supremum Hamming covering number is bounded above by the joint one. -/
 theorem supProjectedHammingCovering_le_supJointHammingCovering (proj : (i : ι) → Z → X i)
     (ε : ℝ≥0) (ℱ : ∀ i, Set (X i → A i)) :
@@ -373,12 +417,14 @@ theorem supJointHammingCovering_mul_le_prod (ε : ℝ≥0) (ℱ : ∀ i, Set (X 
       _ ≤ ∏ i : ι, supHammingCovering ε (ℱ i) := Finset.prod_le_prod fun i _ ↦ by
           rw [← Set.encard_coe_eq_coe_finsetCard, hC, Metric.encard_minimalCover (hcov i)]
           exact coveringNumber_toEmpHamming_le_supHammingCovering (xs i) ε (ℱ i)
+
 /-- Product bound for `supProjectedHammingCovering`. -/
 theorem supProjectedHammingCovering_mul_le_prod (proj : (i : ι) → Z → X i) (ε : ℝ≥0)
     (ℱ : ∀ i, Set (X i → A i)) : supProjectedHammingCovering proj
       ((Fintype.card ι : ℝ≥0) * ε) ℱ ≤ ∏ i : ι, supHammingCovering ε (ℱ i) :=
   (supProjectedHammingCovering_le_supJointHammingCovering proj _ ℱ).trans
     (supJointHammingCovering_mul_le_prod ε ℱ)
+
 /-- Product bound at divided radius $\varepsilon / |\iota|$ for `supJointHammingCovering`. -/
 theorem supJointHammingCovering_le_prod_div (ε : ℝ≥0) (ℱ : ∀ i, Set (X i → A i)) :
     supJointHammingCovering ε ℱ ≤
@@ -394,6 +440,7 @@ theorem supJointHammingCovering_le_prod_div (ε : ℝ≥0) (ℱ : ∀ i, Set (X 
       ⟨fun _ _ ↦ (toJointEmpHamming A xs).symm.injective <| funext fun i ↦ hEmpty.elim i⟩
     exact (Metric.coveringNumber_le_encard_self _).trans
       (Set.encard_le_one_iff_subsingleton.mpr Set.subsingleton_of_subsingleton)
+
 /-- Product bound at divided radius $\varepsilon / |\iota|$ for `supProjectedHammingCovering`. -/
 theorem supProjectedHammingCovering_le_prod_div (proj : (i : ι) → Z → X i) (ε : ℝ≥0)
     (ℱ : ∀ i, Set (X i → A i)) : supProjectedHammingCovering proj ε ℱ ≤
@@ -410,24 +457,31 @@ section HammingEntropy
 /-- Extended-real logarithm of an `ℕ∞`-valued covering number (`⊤ ↦ ⊤`, no `ENat.toNat` loss). -/
 def enatLogEntropy (n : ℕ∞) : ℝ≥0∞ :=
   match n with | ⊤ => ⊤ | (k : ℕ) => ENNReal.ofReal (Real.log (k : ℝ))
+
 /-- Definitional expansion of `enatLogEntropy`. -/
 lemma enatLogEntropy_def (n : ℕ∞) : enatLogEntropy n =
     match n with | ⊤ => ⊤ | (k : ℕ) => ENNReal.ofReal (Real.log (k : ℝ)) := by
   unfold enatLogEntropy; rfl
+
 /-- `enatLogEntropy` sends `⊤` to `⊤`. -/
 @[simp] theorem enatLogEntropy_top : enatLogEntropy ⊤ = ⊤ := by unfold enatLogEntropy; rfl
+
 /-- `enatLogEntropy` on a natural number cast `(k : ℕ∞)`. -/
 @[simp] theorem enatLogEntropy_coe (k : ℕ) :
     enatLogEntropy (k : ℕ∞) = ENNReal.ofReal (Real.log k) := by unfold enatLogEntropy; rfl
+
 /-- `enatLogEntropy` vanishes at `0`. -/
 @[simp] theorem enatLogEntropy_zero : enatLogEntropy 0 = 0 := by
   rw [← Nat.cast_zero, enatLogEntropy_coe]; simp
+
 /-- `enatLogEntropy` vanishes at `1`. -/
 @[simp] theorem enatLogEntropy_one : enatLogEntropy 1 = 0 := by
   rw [← Nat.cast_one, enatLogEntropy_coe]; simp
+
 /-- `enatLogEntropy n = ⊤` if and only if `n = ⊤`. -/
 @[simp] theorem enatLogEntropy_eq_top_iff (n : ℕ∞) : enatLogEntropy n = ⊤ ↔ n = ⊤ := by
   cases n with | top => simp | coe k => simp [ENNReal.ofReal_ne_top]
+
 /-- Monotonicity of `enatLogEntropy` on `ℕ∞`. -/
 theorem enatLogEntropy_mono : Monotone enatLogEntropy := by
   intro m n hmn; cases n with
@@ -438,6 +492,7 @@ theorem enatLogEntropy_mono : Monotone enatLogEntropy := by
     | coe j =>
       rcases Nat.eq_zero_or_pos j with rfl | hj; · simp
       exact ENNReal.ofReal_le_ofReal (Real.log_le_log (mod_cast hj) (mod_cast Nat.cast_le.mp hmn))
+
 /-- Subadditivity of `enatLogEntropy` under multiplication in `ℕ∞`. -/
 theorem enatLogEntropy_mul_le (m n : ℕ∞) :
     enatLogEntropy (m * n) ≤ enatLogEntropy m + enatLogEntropy n := by
@@ -451,6 +506,7 @@ theorem enatLogEntropy_mul_le (m n : ℕ∞) :
       rw [← Nat.cast_mul, enatLogEntropy_coe, enatLogEntropy_coe, enatLogEntropy_coe,
         Nat.cast_mul, Real.log_mul (mod_cast hm0) (mod_cast hn0),
         ENNReal.ofReal_add (Real.log_natCast_nonneg a) (Real.log_natCast_nonneg b)]
+
 /-- Subadditivity of `enatLogEntropy` over finite products in `ℕ∞`. -/
 theorem enatLogEntropy_prod_le {ι : Type*} (s : Finset ι) (f : ι → ℕ∞) :
     enatLogEntropy (∏ i ∈ s, f i) ≤ ∑ i ∈ s, enatLogEntropy (f i) := by
@@ -465,26 +521,32 @@ theorem enatLogEntropy_prod_le {ι : Type*} (s : Finset ι) (f : ι → ℕ∞) 
 $\int_{(0, 1]} (\log N(\varepsilon^2))^{1/2}\,d\varepsilon \in [0, \infty]$. -/
 def hammingEntropyLinteg (N : ℝ≥0 → ℕ∞) : ℝ≥0∞ :=
   ∫⁻ ε in Set.Ioc (0 : ℝ) 1, (enatLogEntropy (N (Real.toNNReal (ε ^ 2)))) ^ (1 / 2 : ℝ)
+
 /-- Definitional expansion of `hammingEntropyLinteg`. -/
 lemma hammingEntropyLinteg_def (N : ℝ≥0 → ℕ∞) : hammingEntropyLinteg N =
     ∫⁻ ε in Set.Ioc (0 : ℝ) 1, (enatLogEntropy (N (Real.toNNReal (ε ^ 2)))) ^ (1 / 2 : ℝ) := by
   rw [hammingEntropyLinteg]
+
 /-- Pointwise monotonicity of `hammingEntropyLinteg`. -/
 theorem hammingEntropyLinteg_mono {N₁ N₂ : ℝ≥0 → ℕ∞} (h : ∀ ε, N₁ ε ≤ N₂ ε) :
     hammingEntropyLinteg N₁ ≤ hammingEntropyLinteg N₂ :=
   setLIntegral_mono' measurableSet_Ioc fun _ _ ↦
     ENNReal.rpow_le_rpow (enatLogEntropy_mono (h _)) (by norm_num)
+
 /-- Real-valued Bochner Hamming entropy integral
 $\int_{(0, 1]} \sqrt{\log(N(\varepsilon^2).\mathrm{toNat})}\,d\varepsilon$. -/
 def hammingEntropyIntegral (N : ℝ≥0 → ℕ∞) : ℝ :=
   ∫ ε in Set.Ioc (0 : ℝ) 1, √(Real.log ((N (Real.toNNReal (ε ^ 2))).toNat : ℝ))
+
 /-- Definitional expansion of `hammingEntropyIntegral`. -/
 lemma hammingEntropyIntegral_def (N : ℝ≥0 → ℕ∞) : hammingEntropyIntegral N =
     ∫ ε in Set.Ioc (0 : ℝ) 1, √(Real.log ((N (Real.toNNReal (ε ^ 2))).toNat : ℝ)) := by
   rw [hammingEntropyIntegral]
+
 /-- `hammingEntropyIntegral` is unconditionally nonnegative. -/
 theorem hammingEntropyIntegral_nonneg (N : ℝ≥0 → ℕ∞) : 0 ≤ hammingEntropyIntegral N :=
   integral_nonneg fun _ ↦ Real.sqrt_nonneg _
+
 /-- Finiteness of `hammingEntropyLinteg N` for antitone `N` forces `N ε < ⊤` for all `ε > 0`. -/
 theorem coveringNumber_lt_top_of_hammingEntropyLinteg_lt_top {N : ℝ≥0 → ℕ∞} (hN : Antitone N)
     (hE : hammingEntropyLinteg N < ⊤) : ∀ ε : ℝ≥0, 0 < ε → N ε < ⊤ := by
@@ -556,6 +618,7 @@ theorem hammingEntropyIntegral_eq_toReal_linteg {N : ℝ≥0 → ℕ∞} (hN : A
     ← ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ Real.sqrt_nonneg _),
     ofReal_integral_eq_lintegral_ofReal (integrableOn_hammingEntropyIntegrand hN hE)
       (ae_of_all _ fun _ ↦ Real.sqrt_nonneg _), hcongr]
+
 /-- Monotonicity of `hammingEntropyIntegral` under antitone finite dominating function. -/
 theorem hammingEntropyIntegral_mono {N₁ N₂ : ℝ≥0 → ℕ∞} (h : ∀ ε, N₁ ε ≤ N₂ ε)
     (hN₂ : Antitone N₂) (hE₂ : hammingEntropyLinteg N₂ < ⊤) :
@@ -657,6 +720,7 @@ theorem hammingEntropyLinteg_prod_le_of_exp_bound {N : ι → ℝ≥0 → ℕ∞
   rw [← ofReal_integral_eq_lintegral_ofReal hint ((ae_restrict_mem measurableSet_Ioc).mono
     fun ε hε ↦ add_nonneg (mul_nonneg hm_pos.le (Real.sqrt_nonneg _))
       (mul_nonneg (by positivity) (Real.rpow_nonneg hε.1.le _))), hval]
+
 /-- Finiteness corollary of `hammingEntropyLinteg_prod_le_of_exp_bound`. -/
 theorem hammingEntropyLinteg_lt_top_of_exp_bound {N : ι → ℝ≥0 → ℕ∞} {M : ℝ≥0 → ℕ∞} {C D ω : ℝ}
     (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -666,6 +730,7 @@ theorem hammingEntropyLinteg_lt_top_of_exp_bound {N : ι → ℝ≥0 → ℕ∞}
     hammingEntropyLinteg M < ⊤ :=
   (hammingEntropyLinteg_prod_le_of_exp_bound hC hD hω0 hω1 hN_bound hM_le).trans_lt
     ENNReal.ofReal_lt_top
+
 /-- Bochner entropy integral bound under exponential-polynomial-log covering growth. -/
 theorem hammingEntropyIntegral_prod_le_of_exp_bound {N : ι → ℝ≥0 → ℕ∞} {M : ℝ≥0 → ℕ∞}
     (hM : Antitone M) {C D ω : ℝ} (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -692,6 +757,7 @@ theorem hammingEntropyLinteg_supJointHammingCovering_le (ℱ : ∀ i, Set (X i �
         (Fintype.card ι : ℝ) ^ (1 + ω / 2) * √D / (1 - ω)) :=
   hammingEntropyLinteg_prod_le_of_exp_bound hC hD hω0 hω1 hcov fun _ ↦
     supJointHammingCovering_le_prod_div _ ℱ
+
 /-- Finiteness of `hammingEntropyLinteg` for `supJointHammingCovering`. -/
 theorem hammingEntropyLinteg_supJointHammingCovering_lt_top (ℱ : ∀ i, Set (X i → A i)) {C D ω : ℝ}
     (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -700,6 +766,7 @@ theorem hammingEntropyLinteg_supJointHammingCovering_lt_top (ℱ : ∀ i, Set (X
     hammingEntropyLinteg (fun ε ↦ supJointHammingCovering ε ℱ) < ⊤ :=
   (hammingEntropyLinteg_supJointHammingCovering_le ℱ hC hD hω0 hω1 hcov).trans_lt
     ENNReal.ofReal_lt_top
+
 /-- Joint Hamming Bochner entropy integral bound under coordinate exponential covering growth. -/
 theorem hammingEntropyIntegral_supJointHammingCovering_le (ℱ : ∀ i, Set (X i → A i)) {C D ω : ℝ}
     (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -711,6 +778,7 @@ theorem hammingEntropyIntegral_supJointHammingCovering_le (ℱ : ∀ i, Set (X i
   hammingEntropyIntegral_prod_le_of_exp_bound
     (fun _ _ h ↦ supJointHammingCovering_anti h ℱ) hC hD hω0 hω1 hcov fun _ ↦
     supJointHammingCovering_le_prod_div _ ℱ
+
 /-- Projected Hamming `hammingEntropyLinteg` bound under coordinate exponential covering growth. -/
 theorem hammingEntropyLinteg_supProjectedHammingCovering_le (proj : (i : ι) → Z → X i)
     (ℱ : ∀ i, Set (X i → A i)) {C D ω : ℝ} (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -721,6 +789,7 @@ theorem hammingEntropyLinteg_supProjectedHammingCovering_le (proj : (i : ι) →
         (Fintype.card ι : ℝ) ^ (1 + ω / 2) * √D / (1 - ω)) :=
   hammingEntropyLinteg_prod_le_of_exp_bound hC hD hω0 hω1 hcov fun _ ↦
     supProjectedHammingCovering_le_prod_div proj _ ℱ
+
 /-- Finiteness of `hammingEntropyLinteg` for `supProjectedHammingCovering`. -/
 theorem hammingEntropyLinteg_supProjectedHammingCovering_lt_top (proj : (i : ι) → Z → X i)
     (ℱ : ∀ i, Set (X i → A i)) {C D ω : ℝ} (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -729,6 +798,7 @@ theorem hammingEntropyLinteg_supProjectedHammingCovering_lt_top (proj : (i : ι)
     hammingEntropyLinteg (fun ε ↦ supProjectedHammingCovering proj ε ℱ) < ⊤ :=
   (hammingEntropyLinteg_supProjectedHammingCovering_le proj ℱ hC hD hω0 hω1 hcov).trans_lt
     ENNReal.ofReal_lt_top
+
 /-- Projected Hamming Bochner entropy integral bound under coordinate exponential growth. -/
 theorem hammingEntropyIntegral_supProjectedHammingCovering_le (proj : (i : ι) → Z → X i)
     (ℱ : ∀ i, Set (X i → A i)) {C D ω : ℝ} (hC : 0 < C) (hD : 0 ≤ D) (hω0 : 0 < ω) (hω1 : ω < 1)
@@ -751,9 +821,11 @@ section ThresholdWitness
 /-- The one-dimensional class of half-line threshold classifiers
 $z \mapsto \mathbf{1}_{z \le \theta}$ on $\mathbb{R}$. -/
 def threshClass : Set (ℝ → Bool) := {f | ∃ θ : ℝ, f = fun z ↦ decide (z ≤ θ)}
+
 /-- Definitional expansion of `threshClass`. -/
 lemma threshClass_def : threshClass = {f | ∃ θ : ℝ, f = fun z ↦ decide (z ≤ θ)} := by
   rw [threshClass]
+
 /-- Membership characterization for `threshClass`. -/
 @[simp, grind =] theorem mem_threshClass_iff {f : ℝ → Bool} :
     f ∈ threshClass ↔ ∃ θ : ℝ, f = fun z ↦ decide (z ≤ θ) := by rw [threshClass_def]; rfl
@@ -827,6 +899,7 @@ theorem supHammingCovering_threshClass_le {ε : ℝ≥0} (hε : 0 < ε) :
   rw [Set.encard_coe_eq_coe_finsetCard]
   exact Nat.cast_le.mpr <| Finset.card_image_le.trans <|
     (Finset.card_filter_le _ _).trans <| (Finset.card_range (N + 1)).le.trans (by omega)
+
 /-- The threshold class has finite Hamming entropy integral. -/
 theorem hammingEntropyLinteg_threshClass_lt_top :
     hammingEntropyLinteg (fun ε ↦ supHammingCovering ε threshClass) < ⊤ := by
@@ -860,6 +933,7 @@ theorem hammingEntropyLinteg_threshClass_lt_top :
   rw [← ofReal_integral_eq_lintegral_ofReal hint ((ae_restrict_mem measurableSet_Ioc).mono
     fun ε hε ↦ mul_nonneg zero_le_two (Real.rpow_nonneg hε.1.le _))]
   exact ENNReal.ofReal_lt_top
+
 /-- The threshold class has strictly positive Hamming Bochner entropy integral. -/
 theorem hammingEntropyIntegral_threshClass_pos :
     0 < hammingEntropyIntegral (fun ε ↦ supHammingCovering ε threshClass) := by

@@ -46,22 +46,28 @@ section QualitativeOrderings
 /-- Total preorder relation on `α`: total (`r x y ∨ r y x`) and transitive. -/
 def IsTotalPreorderRel {α : Type*} (r : α → α → Prop) : Prop :=
   (∀ x y, r x y ∨ r y x) ∧ ∀ x y z, r x y → r y z → r x z
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.IsTotalPreorderRel`. -/
 theorem isTotalPreorderRel_def {α : Type*} (r : α → α → Prop) :
     IsTotalPreorderRel r = ((∀ x y, r x y ∨ r y x) ∧ ∀ x y z, r x y → r y z → r x z) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsTotalPreorderRel`. -/
 @[grind =] theorem isTotalPreorderRel_iff {α : Type*} (r : α → α → Prop) :
     IsTotalPreorderRel r ↔ (∀ x y, r x y ∨ r y x) ∧ ∀ x y z, r x y → r y z → r x z := (Iff.rfl)
+
 /-- Totality of a total preorder relation. -/
 theorem IsTotalPreorderRel.total {α : Type*} {r : α → α → Prop}
     (hr : IsTotalPreorderRel r) (x y : α) : r x y ∨ r y x := hr.1 x y
+
 /-- Transitivity of a total preorder relation. -/
 theorem IsTotalPreorderRel.trans {α : Type*} {r : α → α → Prop}
     (hr : IsTotalPreorderRel r) {x y z : α} (hxy : r x y) (hyz : r y z) : r x z :=
   hr.2 x y z hxy hyz
+
 /-- Reflexivity of a total preorder relation. -/
 theorem IsTotalPreorderRel.refl {α : Type*} {r : α → α → Prop}
     (hr : IsTotalPreorderRel r) (x : α) : r x x := (hr.total x x).elim id id
+
 /-- The order relation `(· ≤ ·)` on any `LinearOrder` is a total preorder. -/
 theorem isTotalPreorderRel_le {α : Type*} [LinearOrder α] :
     IsTotalPreorderRel (fun x y : α ↦ x ≤ y) := ⟨le_total, fun _ _ _ ↦ le_trans⟩
@@ -69,30 +75,38 @@ theorem isTotalPreorderRel_le {α : Type*} [LinearOrder α] :
 /-- Antisymmetric total preorder relation on `α`. -/
 def IsLinearOrderRel {α : Type*} (r : α → α → Prop) : Prop :=
   IsTotalPreorderRel r ∧ ∀ ⦃x y⦄, r x y → r y x → x = y
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.IsLinearOrderRel`. -/
 theorem isLinearOrderRel_def {α : Type*} (r : α → α → Prop) :
     IsLinearOrderRel r = (IsTotalPreorderRel r ∧ ∀ ⦃x y⦄, r x y → r y x → x = y) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsLinearOrderRel`. -/
 @[grind =] theorem isLinearOrderRel_iff {α : Type*} (r : α → α → Prop) :
     IsLinearOrderRel r ↔ IsTotalPreorderRel r ∧ ∀ ⦃x y⦄, r x y → r y x → x = y := (Iff.rfl)
+
 /-- Underlying total preorder of a linear order relation. -/
 theorem IsLinearOrderRel.isTotalPreorderRel {α : Type*} {r : α → α → Prop}
     (hr : IsLinearOrderRel r) : IsTotalPreorderRel r := hr.1
+
 /-- Antisymmetry of a linear order relation. -/
 theorem IsLinearOrderRel.antisymm {α : Type*} {r : α → α → Prop}
     (hr : IsLinearOrderRel r) {x y : α} (hxy : r x y) (hyx : r y x) : x = y := hr.2 hxy hyx
+
 /-- The order relation `(· ≤ ·)` on any `LinearOrder` is a linear order relation. -/
 theorem isLinearOrderRel_le {α : Type*} [LinearOrder α] :
     IsLinearOrderRel (fun x y : α ↦ x ≤ y) := ⟨isTotalPreorderRel_le, fun _ _ ↦ le_antisymm⟩
 
 /-- Measure-induced preorder `X ≼_μ Y ↔ μ X ≤ μ Y` associated to `μ : α → ℝ`. -/
 def measurePreorder {α : Type*} (μ : α → ℝ) (X Y : α) : Prop := μ X ≤ μ Y
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.measurePreorder`. -/
 theorem measurePreorder_def {α : Type*} (μ : α → ℝ) :
     measurePreorder μ = fun X Y ↦ μ X ≤ μ Y := (rfl)
+
 /-- Evaluation characterization of `PaperLib.ProbabilityTheory.measurePreorder`. -/
 @[simp, grind =] theorem measurePreorder_iff {α : Type*} (μ : α → ℝ) (X Y : α) :
     measurePreorder μ X Y ↔ μ X ≤ μ Y := (Iff.rfl)
+
 /-- Any real-valued function induces a total preorder via `measurePreorder`. -/
 theorem isTotalPreorderRel_measurePreorder {α : Type*} (μ : α → ℝ) :
     IsTotalPreorderRel (measurePreorder μ) :=
@@ -103,27 +117,33 @@ variable {W : Type*}
 
 /-- Qualitative bounds (`Q1`): `∅` is minimum and `Set.univ` is maximum under `r`. -/
 def SatisfiesQualBounds (r : Set W → Set W → Prop) : Prop := ∀ X, r ∅ X ∧ r X Set.univ
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesQualBounds`. -/
 theorem satisfiesQualBounds_def (r : Set W → Set W → Prop) :
     SatisfiesQualBounds r = (∀ X, r ∅ X ∧ r X Set.univ) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.SatisfiesQualBounds`. -/
 @[grind =] theorem satisfiesQualBounds_iff (r : Set W → Set W → Prop) :
     SatisfiesQualBounds r ↔ ∀ X, r ∅ X ∧ r X Set.univ := (Iff.rfl)
 
 /-- Qualitative nontriviality (`Q2`): `Set.univ` strictly exceeds `∅` (`¬ r Set.univ ∅`). -/
 def SatisfiesQualNontriv (r : Set W → Set W → Prop) : Prop := ¬ r Set.univ ∅
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesQualNontriv`. -/
 theorem satisfiesQualNontriv_def (r : Set W → Set W → Prop) :
     SatisfiesQualNontriv r = ¬ r Set.univ ∅ := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.SatisfiesQualNontriv`. -/
 @[simp, grind =] theorem satisfiesQualNontriv_iff (r : Set W → Set W → Prop) :
     SatisfiesQualNontriv r ↔ ¬ r Set.univ ∅ := (Iff.rfl)
 
 /-- Qualitative monotonicity (`Q3`): subset inclusion implies `r`-precedence. -/
 def SatisfiesQualMono (r : Set W → Set W → Prop) : Prop := ∀ ⦃X Y⦄, X ⊆ Y → r X Y
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesQualMono`. -/
 theorem satisfiesQualMono_def (r : Set W → Set W → Prop) :
     SatisfiesQualMono r = ∀ ⦃X Y⦄, X ⊆ Y → r X Y := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.SatisfiesQualMono`. -/
 @[grind =] theorem satisfiesQualMono_iff (r : Set W → Set W → Prop) :
     SatisfiesQualMono r ↔ ∀ ⦃X Y⦄, X ⊆ Y → r X Y := (Iff.rfl)
@@ -133,10 +153,12 @@ is preserved under adjoining any set `Z` disjoint from `Y`. -/
 def SatisfiesQualPM (r : Set W → Set W → Prop) : Prop :=
   ∀ ⦃X Y Z⦄, X ⊂ Y → (r X Y ∧ ¬ r Y X) → Disjoint Y Z →
     (r (X ∪ Z) (Y ∪ Z) ∧ ¬ r (Y ∪ Z) (X ∪ Z))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesQualPM`. -/
 theorem satisfiesQualPM_def (r : Set W → Set W → Prop) :
     SatisfiesQualPM r = ∀ ⦃X Y Z⦄, X ⊂ Y → (r X Y ∧ ¬ r Y X) → Disjoint Y Z →
       (r (X ∪ Z) (Y ∪ Z) ∧ ¬ r (Y ∪ Z) (X ∪ Z)) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.SatisfiesQualPM`. -/
 @[grind =] theorem satisfiesQualPM_iff (r : Set W → Set W → Prop) :
     SatisfiesQualPM r ↔ ∀ ⦃X Y Z⦄, X ⊂ Y → (r X Y ∧ ¬ r Y X) → Disjoint Y Z →
@@ -148,12 +170,14 @@ def SatisfiesQualKPS (r : Set W → Set W → Prop) (m : ℕ) : Prop :=
   ∀ (X Y : Fin (m + 1) → Set W), (∀ i : Fin m, r (X i.castSucc) (Y i.castSucc)) →
     (∀ w : W, Nat.card {i : Fin (m + 1) // w ∈ X i} =
       Nat.card {i : Fin (m + 1) // w ∈ Y i}) → r (Y (Fin.last m)) (X (Fin.last m))
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesQualKPS`. -/
 theorem satisfiesQualKPS_def (r : Set W → Set W → Prop) (m : ℕ) :
     SatisfiesQualKPS r m = (∀ (X Y : Fin (m + 1) → Set W),
       (∀ i : Fin m, r (X i.castSucc) (Y i.castSucc)) →
       (∀ w : W, Nat.card {i : Fin (m + 1) // w ∈ X i} =
         Nat.card {i : Fin (m + 1) // w ∈ Y i}) → r (Y (Fin.last m)) (X (Fin.last m))) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.SatisfiesQualKPS`. -/
 @[grind =] theorem satisfiesQualKPS_iff (r : Set W → Set W → Prop) (m : ℕ) :
     SatisfiesQualKPS r m ↔ ∀ (X Y : Fin (m + 1) → Set W),
@@ -191,21 +215,27 @@ variable {W : Type*}
 /-- Monotone `[0, 1]`-valued set function satisfying `μ ∅ < μ Set.univ`. -/
 def IsUncertaintyMeasure (μ : Set W → ℝ) : Prop :=
   (∀ X, 0 ≤ μ X ∧ μ X ≤ 1) ∧ (∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ < μ Set.univ
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.IsUncertaintyMeasure`. -/
 theorem isUncertaintyMeasure_def (μ : Set W → ℝ) : IsUncertaintyMeasure μ =
     ((∀ X, 0 ≤ μ X ∧ μ X ≤ 1) ∧ (∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ < μ Set.univ) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsUncertaintyMeasure`. -/
 @[grind =] theorem isUncertaintyMeasure_iff (μ : Set W → ℝ) : IsUncertaintyMeasure μ ↔
     (∀ X, 0 ≤ μ X ∧ μ X ≤ 1) ∧ (∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ < μ Set.univ := (Iff.rfl)
+
 /-- Range bound `0 ≤ μ X ≤ 1` for an uncertainty measure. -/
 theorem IsUncertaintyMeasure.mem_Icc {μ : Set W → ℝ} (hμ : IsUncertaintyMeasure μ) (X : Set W) :
     μ X ∈ Set.Icc 0 1 := hμ.1 X
+
 /-- Monotonicity of an uncertainty measure. -/
 theorem IsUncertaintyMeasure.mono {μ : Set W → ℝ} (hμ : IsUncertaintyMeasure μ) {X Y : Set W}
     (hXY : X ⊆ Y) : μ X ≤ μ Y := hμ.2.1 hXY
+
 /-- Strict boundary gap `μ ∅ < μ Set.univ` of an uncertainty measure. -/
 theorem IsUncertaintyMeasure.empty_lt_univ {μ : Set W → ℝ} (hμ : IsUncertaintyMeasure μ) :
     μ ∅ < μ Set.univ := hμ.2.2
+
 /-- Any carrier admitting an uncertainty measure is nonempty. -/
 theorem IsUncertaintyMeasure.nonempty {μ : Set W → ℝ} (hμ : IsUncertaintyMeasure μ) :
     Nonempty W := by
@@ -215,32 +245,42 @@ theorem IsUncertaintyMeasure.nonempty {μ : Set W → ℝ} (hμ : IsUncertaintyM
 /-- Monotone set function satisfying `μ ∅ = 0` and `μ Set.univ = 1`. -/
 def IsCapacity (μ : Set W → ℝ) : Prop :=
   (∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ = 0 ∧ μ Set.univ = 1
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.IsCapacity`. -/
 theorem isCapacity_def (μ : Set W → ℝ) :
     IsCapacity μ = ((∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ = 0 ∧ μ Set.univ = 1) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsCapacity`. -/
 @[grind =] theorem isCapacity_iff (μ : Set W → ℝ) :
     IsCapacity μ ↔ (∀ ⦃X Y⦄, X ⊆ Y → μ X ≤ μ Y) ∧ μ ∅ = 0 ∧ μ Set.univ = 1 := (Iff.rfl)
+
 /-- Monotonicity of a capacity. -/
 theorem IsCapacity.mono {μ : Set W → ℝ} (hμ : IsCapacity μ) {X Y : Set W} (hXY : X ⊆ Y) :
     μ X ≤ μ Y := hμ.1 hXY
+
 /-- Value of a capacity at `∅`. -/
 theorem IsCapacity.map_empty {μ : Set W → ℝ} (hμ : IsCapacity μ) : μ ∅ = 0 := hμ.2.1
+
 /-- Value of a capacity at `Set.univ`. -/
 theorem IsCapacity.map_univ {μ : Set W → ℝ} (hμ : IsCapacity μ) : μ Set.univ = 1 := hμ.2.2
+
 /-- Nonnegativity of a capacity. -/
 theorem IsCapacity.nonneg {μ : Set W → ℝ} (hμ : IsCapacity μ) (X : Set W) : 0 ≤ μ X :=
   hμ.map_empty ▸ hμ.mono (Set.empty_subset X)
+
 /-- Upper bound `μ X ≤ 1` for a capacity. -/
 theorem IsCapacity.le_one {μ : Set W → ℝ} (hμ : IsCapacity μ) (X : Set W) : μ X ≤ 1 :=
   hμ.map_univ ▸ hμ.mono (Set.subset_univ X)
+
 /-- Every capacity takes values in `[0, 1]`. -/
 theorem IsCapacity.mem_Icc {μ : Set W → ℝ} (hμ : IsCapacity μ) (X : Set W) :
     μ X ∈ Set.Icc 0 1 := ⟨hμ.nonneg X, hμ.le_one X⟩
+
 /-- Every capacity is an uncertainty measure. -/
 theorem IsCapacity.isUncertaintyMeasure {μ : Set W → ℝ} (hμ : IsCapacity μ) :
     IsUncertaintyMeasure μ :=
   ⟨hμ.mem_Icc, fun _ _ h ↦ hμ.mono h, by rw [hμ.map_empty, hμ.map_univ]; exact zero_lt_one⟩
+
 /-- Any carrier admitting a capacity is nonempty. -/
 theorem IsCapacity.nonempty {μ : Set W → ℝ} (hμ : IsCapacity μ) : Nonempty W :=
   hμ.isUncertaintyMeasure.nonempty
@@ -248,33 +288,42 @@ theorem IsCapacity.nonempty {μ : Set W → ℝ} (hμ : IsCapacity μ) : Nonempt
 /-- Nonnegative, normalized, finitely additive probability measure on `Set W`. -/
 def IsFiniteAdditiveProb (μ : Set W → ℝ) : Prop :=
   (∀ X, 0 ≤ μ X) ∧ μ Set.univ = 1 ∧ ∀ ⦃X Y⦄, Disjoint X Y → μ (X ∪ Y) = μ X + μ Y
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.IsFiniteAdditiveProb`. -/
 theorem isFiniteAdditiveProb_def (μ : Set W → ℝ) : IsFiniteAdditiveProb μ =
     ((∀ X, 0 ≤ μ X) ∧ μ Set.univ = 1 ∧ ∀ ⦃X Y⦄, Disjoint X Y → μ (X ∪ Y) = μ X + μ Y) := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.IsFiniteAdditiveProb`. -/
 @[grind =] theorem isFiniteAdditiveProb_iff (μ : Set W → ℝ) : IsFiniteAdditiveProb μ ↔
     (∀ X, 0 ≤ μ X) ∧ μ Set.univ = 1 ∧ ∀ ⦃X Y⦄, Disjoint X Y → μ (X ∪ Y) = μ X + μ Y := (Iff.rfl)
+
 /-- Nonnegativity of a finitely additive probability measure. -/
 theorem IsFiniteAdditiveProb.nonneg {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ) (X : Set W) :
     0 ≤ μ X := hμ.1 X
+
 /-- Unit total mass of a finitely additive probability measure. -/
 theorem IsFiniteAdditiveProb.map_univ {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ) :
     μ Set.univ = 1 := hμ.2.1
+
 /-- Binary disjoint additivity of a finitely additive probability measure. -/
 theorem IsFiniteAdditiveProb.map_union {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ)
     {X Y : Set W} (hdisj : Disjoint X Y) : μ (X ∪ Y) = μ X + μ Y := hμ.2.2 hdisj
+
 /-- A finitely additive probability measure assigns `0` to `∅`. -/
 theorem IsFiniteAdditiveProb.map_empty {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ) :
     μ ∅ = 0 := by
   have h := hμ.map_union (Set.empty_disjoint (∅ : Set W)); rw [Set.empty_union] at h; linarith
+
 /-- Monotonicity of a finitely additive probability measure. -/
 theorem IsFiniteAdditiveProb.mono {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ)
     {X Y : Set W} (hXY : X ⊆ Y) : μ X ≤ μ Y := by
   rw [← Set.union_sdiff_cancel hXY, hμ.map_union disjoint_sdiff_self_right]
   exact le_add_of_nonneg_right (hμ.nonneg _)
+
 /-- Every finitely additive probability measure is a capacity. -/
 theorem IsFiniteAdditiveProb.isCapacity {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ) :
     IsCapacity μ := ⟨fun _ _ h ↦ hμ.mono h, hμ.map_empty, hμ.map_univ⟩
+
 /-- Every finitely additive probability measure takes values at most `1`. -/
 theorem IsFiniteAdditiveProb.le_one {μ : Set W → ℝ} (hμ : IsFiniteAdditiveProb μ) (X : Set W) :
     μ X ≤ 1 := hμ.isCapacity.le_one X
@@ -321,16 +370,20 @@ theorem isFiniteAdditiveProb_iff_exists_isProbDist [Fintype W] (μ : Set W → �
 
 /-- Agreement between `μ : Set W → ℝ` and a qualitative ordering `r` on `Set W`. -/
 def AgreesWith (μ : Set W → ℝ) (r : Set W → Set W → Prop) : Prop := ∀ X Y, r X Y ↔ μ X ≤ μ Y
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.AgreesWith`. -/
 theorem agreesWith_def (μ : Set W → ℝ) (r : Set W → Set W → Prop) :
     AgreesWith μ r = ∀ X Y, r X Y ↔ μ X ≤ μ Y := (rfl)
+
 /-- Logical characterization of `PaperLib.ProbabilityTheory.AgreesWith`. -/
 @[grind =] theorem agreesWith_iff (μ : Set W → ℝ) (r : Set W → Set W → Prop) :
     AgreesWith μ r ↔ ∀ X Y, r X Y ↔ μ X ≤ μ Y := (Iff.rfl)
+
 /-- Strict-order equivalence for any set function agreeing with `r`. -/
 theorem AgreesWith.strict_iff {μ : Set W → ℝ} {r : Set W → Set W → Prop}
     (h : AgreesWith μ r) (X Y : Set W) : (r X Y ∧ ¬ r Y X) ↔ μ X < μ Y := by
   rw [h X Y, h Y X, lt_iff_le_not_ge]
+
 /-- For a linear order relation, `AgreesWith μ r` is equivalent to strict agreement. -/
 theorem agreesWith_iff_strict_of_isLinearOrderRel {μ : Set W → ℝ}
     {r : Set W → Set W → Prop} (hr : IsLinearOrderRel r) :
@@ -347,9 +400,11 @@ theorem agreesWith_iff_strict_of_isLinearOrderRel {μ : Set W → ℝ}
 
 /-- Measure-level pre-monotonicity (`PM`): `SatisfiesQualPM (measurePreorder μ)`. -/
 def SatisfiesMeasurePM (μ : Set W → ℝ) : Prop := SatisfiesQualPM (measurePreorder μ)
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesMeasurePM`. -/
 theorem satisfiesMeasurePM_def (μ : Set W → ℝ) :
     SatisfiesMeasurePM μ = SatisfiesQualPM (measurePreorder μ) := (rfl)
+
 /-- Quantitative characterization of `PaperLib.ProbabilityTheory.SatisfiesMeasurePM`. -/
 @[grind =] theorem satisfiesMeasurePM_iff (μ : Set W → ℝ) : SatisfiesMeasurePM μ ↔
     ∀ ⦃X Y Z⦄, X ⊂ Y → μ X < μ Y → Disjoint Y Z → μ (X ∪ Z) < μ (Y ∪ Z) := by
@@ -359,9 +414,11 @@ theorem satisfiesMeasurePM_def (μ : Set W → ℝ) :
 /-- Measure-level Kraft–Pratt–Seidenberg cancellation (`KPS_m`). -/
 def SatisfiesMeasureKPS (μ : Set W → ℝ) (m : ℕ) : Prop :=
   SatisfiesQualKPS (measurePreorder μ) m
+
 /-- Definitional unfolding of `PaperLib.ProbabilityTheory.SatisfiesMeasureKPS`. -/
 theorem satisfiesMeasureKPS_def (μ : Set W → ℝ) (m : ℕ) :
     SatisfiesMeasureKPS μ m = SatisfiesQualKPS (measurePreorder μ) m := (rfl)
+
 /-- Quantitative characterization of `PaperLib.ProbabilityTheory.SatisfiesMeasureKPS`. -/
 @[grind =] theorem satisfiesMeasureKPS_iff (μ : Set W → ℝ) (m : ℕ) :
     SatisfiesMeasureKPS μ m ↔ ∀ (X Y : Fin (m + 1) → Set W),
@@ -375,6 +432,7 @@ theorem isTotalPreorderRel_of_agreesWith {μ : Set W → ℝ} {r : Set W → Set
     (h : AgreesWith μ r) : IsTotalPreorderRel r :=
   ⟨fun X Y ↦ by rw [h X Y, h Y X]; exact le_total (μ X) (μ Y),
    fun X Y Z hXY hYZ ↦ by rw [h X Y] at hXY; rw [h Y Z] at hYZ; rw [h X Z]; exact hXY.trans hYZ⟩
+
 /-- Forward soundness for uncertainty measures: any agreeing `r` satisfies `Q1`–`Q3`. -/
 theorem IsUncertaintyMeasure.qual_axioms_of_agreesWith {μ : Set W → ℝ}
     (hμ : IsUncertaintyMeasure μ) {r : Set W → Set W → Prop} (h : AgreesWith μ r) :
@@ -384,12 +442,14 @@ theorem IsUncertaintyMeasure.qual_axioms_of_agreesWith {μ : Set W → ℝ}
   · rw [h ∅ X, h X Set.univ]; exact ⟨hμ.mono (Set.empty_subset X), hμ.mono (Set.subset_univ X)⟩
   · rw [satisfiesQualNontriv_iff, h Set.univ ∅]; exact not_le.mpr hμ.empty_lt_univ
   · rw [h X Y]; exact hμ.mono hXY
+
 /-- Forward soundness for capacities: any agreeing `r` satisfies `Q1`–`Q3`. -/
 theorem IsCapacity.qual_axioms_of_agreesWith {μ : Set W → ℝ} (hμ : IsCapacity μ)
     {r : Set W → Set W → Prop} (h : AgreesWith μ r) :
     IsTotalPreorderRel r ∧ SatisfiesQualBounds r ∧
       SatisfiesQualNontriv r ∧ SatisfiesQualMono r :=
   hμ.isUncertaintyMeasure.qual_axioms_of_agreesWith h
+
 /-- Transfer of `SatisfiesMeasurePM` along `AgreesWith`. -/
 theorem satisfiesQualPM_of_agreesWith {μ : Set W → ℝ} {r : Set W → Set W → Prop}
     (hμ : SatisfiesMeasurePM μ) (h : AgreesWith μ r) : SatisfiesQualPM r :=
@@ -397,6 +457,7 @@ theorem satisfiesQualPM_of_agreesWith {μ : Set W → ℝ} {r : Set W → Set W 
     rw [h.strict_iff X Y] at hs
     rw [h (X ∪ Z) (Y ∪ Z), h (Y ∪ Z) (X ∪ Z), ← lt_iff_le_not_ge]
     exact (satisfiesMeasurePM_iff μ).mp hμ hXY hs hd
+
 /-- Transfer of `SatisfiesMeasureKPS` along `AgreesWith`. -/
 theorem satisfiesQualKPS_of_agreesWith {μ : Set W → ℝ} {r : Set W → Set W → Prop} {m : ℕ}
     (hμ : SatisfiesMeasureKPS μ m) (h : AgreesWith μ r) : SatisfiesQualKPS r m := by

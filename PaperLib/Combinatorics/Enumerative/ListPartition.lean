@@ -58,6 +58,7 @@ instance : Membership α (OrderedList α) := ⟨fun σ a ↦ a ∈ σ.toList⟩
 
 /-- Membership in an ordered list is equivalent to membership in its underlying list. -/
 @[grind =] theorem mem_iff {σ : OrderedList α} {a : α} : a ∈ σ ↔ a ∈ σ.toList := Iff.rfl
+
 @[simp] theorem mem_mk {l : List α} (h : l.Nodup) {a : α} : a ∈ mk l h ↔ a ∈ l := Iff.rfl
 
 /-- The length of an ordered list. -/
@@ -65,7 +66,9 @@ def length (σ : OrderedList α) : ℕ := σ.toList.length
 
 /-- The empty ordered list. -/
 def nil : OrderedList α := ⟨[], List.nodup_nil⟩
+
 @[simp] theorem nil_toList : (nil : OrderedList α).toList = [] := rfl
+
 @[simp] theorem length_nil : (nil : OrderedList α).length = 0 := rfl
 
 theorem eq_nil_iff_length_eq_zero {σ : OrderedList α} : σ = nil ↔ σ.length = 0 := by
@@ -73,14 +76,18 @@ theorem eq_nil_iff_length_eq_zero {σ : OrderedList α} : σ = nil ↔ σ.length
 
 /-- The singleton ordered list `[a]`. -/
 def singleton (a : α) : OrderedList α := ⟨[a], List.nodup_singleton a⟩
+
 @[simp] theorem length_singleton (a : α) : (singleton a).length = 1 := rfl
+
 @[simp] theorem mem_singleton_iff {a b : α} : b ∈ singleton a ↔ b = a := List.mem_singleton
+
 @[simp] theorem singleton_ne_nil (a : α) : singleton a ≠ nil := fun h ↦ by
   have := congrArg length h; simp at this
 
 /-- Prepend a fresh element `a ∉ σ` to an ordered list `σ`. -/
 def cons (a : α) (σ : OrderedList α) (ha : a ∉ σ) : OrderedList α :=
   ⟨a :: σ.toList, List.nodup_cons.mpr ⟨ha, σ.nodup⟩⟩
+
 @[simp] theorem length_cons (a : α) (σ : OrderedList α) (ha : a ∉ σ) :
     (σ.cons a ha).length = σ.length + 1 := rfl
 
@@ -101,10 +108,13 @@ theorem mem_insertIdx_iff {σ : OrderedList α} {i : ℕ} (hi : i ≤ σ.length)
 /-- Erase the element at index `i` from `σ`. -/
 def eraseIdx (σ : OrderedList α) (i : ℕ) : OrderedList α :=
   ⟨σ.toList.eraseIdx i, (List.eraseIdx_sublist σ.toList i).nodup σ.nodup⟩
+
 @[simp] theorem eraseIdx_toList (σ : OrderedList α) (i : ℕ) :
     (σ.eraseIdx i).toList = σ.toList.eraseIdx i := rfl
+
 theorem length_eraseIdx_of_lt {σ : OrderedList α} {i : ℕ} (hi : i < σ.length) :
     (σ.eraseIdx i).length = σ.length - 1 := List.length_eraseIdx_of_lt hi
+
 @[simp] theorem eraseIdx_insertIdx_self (σ : OrderedList α) (i : ℕ) (a : α) (ha : a ∉ σ) :
     (σ.insertIdx i a ha).eraseIdx i = σ := by ext1; simp [insertIdx]
 
@@ -120,11 +130,15 @@ variable {α : Type*} [DecidableEq α]
 
 /-- The support finset of elements occurring in an ordered list. -/
 def support (σ : OrderedList α) : Finset α := σ.toList.toFinset
+
 @[simp] theorem support_mk (l : List α) (h : l.Nodup) : (mk l h).support = l.toFinset := rfl
+
 @[simp] theorem mem_support_iff {σ : OrderedList α} {a : α} : a ∈ σ.support ↔ a ∈ σ :=
   List.mem_toFinset
+
 @[simp] theorem card_support (σ : OrderedList α) : #σ.support = σ.length :=
   List.toFinset_card_of_nodup σ.nodup
+
 @[simp] theorem support_nil : (nil : OrderedList α).support = ∅ := rfl
 
 theorem eq_nil_iff_support_eq_empty {σ : OrderedList α} : σ = nil ↔ σ.support = ∅ := by
@@ -132,6 +146,7 @@ theorem eq_nil_iff_support_eq_empty {σ : OrderedList α} : σ = nil ↔ σ.supp
 
 @[simp] theorem support_singleton (a : α) : (singleton a).support = {a} := by
   ext x; simp [singleton]
+
 @[simp] theorem support_cons (a : α) (σ : OrderedList α) (ha : a ∉ σ) :
     (σ.cons a ha).support = insert a σ.support := by ext x; simp [cons, mem_iff]
 
@@ -292,6 +307,7 @@ theorem card_parts_le_card (L : ListPartition s) : #L.parts ≤ #s := by
 
 /-- The empty list partition of `∅`. -/
 def empty : ListPartition (∅ : Finset α) := ⟨∅, by simp, by simp, by simp⟩
+
 @[simp] theorem empty_parts : (empty (α := α)).parts = ∅ := rfl
 
 /-- The empty set admits a unique list partition. -/

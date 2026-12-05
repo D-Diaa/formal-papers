@@ -991,8 +991,11 @@ private theorem typeA_two_divisibility_overlattice_witness :
     exact (IntermediateCarrier.index_eq_one_iff M).mp hidx1
 
 private def hammingGen0 : Fin 8 → ZMod 2 := fun _ ↦ 1
+
 private def hammingGen1 : Fin 8 → ZMod 2 := ![1, 1, 1, 1, 0, 0, 0, 0]
+
 private def hammingGen2 : Fin 8 → ZMod 2 := ![1, 1, 0, 0, 1, 1, 0, 0]
+
 private def hammingGen3 : Fin 8 → ZMod 2 := ![1, 0, 1, 0, 1, 0, 1, 0]
 
 private def hammingEncode : (Fin 4 → ZMod 2) →+ (Fin 8 → ZMod 2) where

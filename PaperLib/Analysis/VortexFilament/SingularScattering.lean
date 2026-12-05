@@ -466,6 +466,7 @@ private lemma orientedColMatrix_mem_specialOrthogonalGroup {T : Fin 3 → ℝ} {
   rw [hdet, hor.reVec_cross_imVec, h.dotProduct_self]
 
 private lemma stdTangentVec_val : stdTangentVec = ![1, 0, 0] := rfl
+
 private lemma stdComplexOrthonormalPair_val : stdComplexOrthonormalPair = ![0, 1, I] := rfl
 
 private lemma orientedColMatrix_mulVec_stdTangentVec (T : Fin 3 → ℝ) (N : Fin 3 → ℂ) :

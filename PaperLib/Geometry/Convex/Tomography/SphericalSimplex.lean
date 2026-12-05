@@ -51,11 +51,13 @@ section ElemBounds
 /-- Upper quadratic bound $1 - \cos x \le x^2 / 2$ for all $x \in \mathbb{R}$. -/
 theorem one_sub_cos_le_sq_div_two (x : ℝ) : 1 - Real.cos x ≤ x ^ 2 / 2 := by
   linarith [Real.one_sub_sq_div_two_le_cos (x := x)]
+
 /-- Linear lower bound $\frac{5}{6} x \le \sin x$ on $[0, 1]$. -/
 theorem five_div_six_mul_le_sin {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     (5 / 6 : ℝ) * x ≤ Real.sin x := by
   have hcube : x ^ 3 ≤ x := by nlinarith [sq_nonneg x]
   linarith [Real.sin_ge_sub_cube hx0]
+
 /-- Lower quadratic bound $x^2 / 3 \le 1 - \cos x$ on $[0, 1]$. -/
 theorem sq_div_three_le_one_sub_cos {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     x ^ 2 / 3 ≤ 1 - Real.cos x := by
@@ -120,6 +122,7 @@ section ReflectionHelpers
 private lemma reflection_congr {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {U V : Submodule ℝ E} [U.HasOrthogonalProjection] [V.HasOrthogonalProjection]
     (h : U = V) (x : E) : U.reflection x = V.reflection x := by subst h; rfl
+
 private lemma reflection_ortho_singleton_apply {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {v : E} (hv : ‖v‖ = 1) (x : E) :
     Submodule.reflection (ℝ ∙ v)ᗮ x = x - (2 * ⟪x, v⟫) • v := by
@@ -129,6 +132,7 @@ private lemma reflection_ortho_singleton_apply {E : Type*} [NormedAddCommGroup E
       rw [Submodule.starProjection_singleton]; simp [hv]] at hsum
     exact eq_sub_of_add_eq' hsum
   rw [Submodule.reflection_apply, hproj, real_inner_comm x v]; module
+
 private lemma reflection_ortho_singleton_apply_eq_of_norm_eq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {u w : E} (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
     Submodule.reflection (ℝ ∙ (u - w))ᗮ u = w := by
@@ -146,6 +150,7 @@ private lemma reflection_ortho_singleton_apply_eq_of_norm_eq {E : Type*} [Normed
       have hsum := Submodule.starProjection_add_starProjection_orthogonal (K := ℝ ∙ (u - w)) u
       rw [hs] at hsum; exact eq_sub_of_add_eq' hsum
     rw [Submodule.reflection_apply, hproj]; module
+
 private lemma det_reflection_ortho_singleton {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {v : E} (hv : v ≠ 0) :
     LinearMap.det (Submodule.reflection (ℝ ∙ v)ᗮ).toLinearMap = -1 := by
@@ -171,23 +176,29 @@ theorem isRegularSphericalSimplex_def (v : ℝ) (ξ : Fin n → EuclideanSpace �
       (∀ i : Fin n, ξ i ∈ sphere 0 1) ∧
       (∀ h : 0 < n, ξ ⟨0, h⟩ = EuclideanSpace.single ⟨0, h⟩ 1) ∧
       (∀ i j : Fin n, i ≠ j → ⟪ξ i, ξ j⟫ = Real.cos v) := Iff.rfl
+
 @[simp, grind =] theorem isRegularSphericalSimplex_iff {v : ℝ}
     {ξ : Fin n → EuclideanSpace ℝ (Fin n)} :
     IsRegularSphericalSimplex v ξ ↔
       (∀ i : Fin n, ξ i ∈ sphere 0 1) ∧
       (∀ h : 0 < n, ξ ⟨0, h⟩ = EuclideanSpace.single ⟨0, h⟩ 1) ∧
       (∀ i j : Fin n, i ≠ j → ⟪ξ i, ξ j⟫ = Real.cos v) := Iff.rfl
+
 theorem IsRegularSphericalSimplex.mem_sphere {v : ℝ} {ξ : Fin n → EuclideanSpace ℝ (Fin n)}
     (h : IsRegularSphericalSimplex v ξ) (i : Fin n) : ξ i ∈ sphere 0 1 := h.1 i
+
 theorem IsRegularSphericalSimplex.norm_eq {v : ℝ} {ξ : Fin n → EuclideanSpace ℝ (Fin n)}
     (h : IsRegularSphericalSimplex v ξ) (i : Fin n) : ‖ξ i‖ = 1 :=
   mem_sphere_zero_iff_norm.mp (h.1 i)
+
 theorem IsRegularSphericalSimplex.zero_eq [NeZero n] {v : ℝ}
     {ξ : Fin n → EuclideanSpace ℝ (Fin n)} (h : IsRegularSphericalSimplex v ξ) :
     ξ 0 = EuclideanSpace.single 0 1 := h.2.1 (NeZero.pos n)
+
 theorem IsRegularSphericalSimplex.inner_eq_cos {v : ℝ} {ξ : Fin n → EuclideanSpace ℝ (Fin n)}
     (h : IsRegularSphericalSimplex v ξ) {i j : Fin n} (hij : i ≠ j) :
     ⟪ξ i, ξ j⟫ = Real.cos v := h.2.2 i j hij
+
 /-- Distinct vertices of a regular spherical simplex with $v \in [0, \pi]$ have geodesic distance
 exactly $v$. -/
 theorem IsRegularSphericalSimplex.sphericalDist_eq {v : ℝ} {ξ : Fin n → EuclideanSpace ℝ (Fin n)}
@@ -198,13 +209,17 @@ theorem IsRegularSphericalSimplex.sphericalDist_eq {v : ℝ} {ξ : Fin n → Euc
 /-- The all-ones vector $\mathbf{1} = (1, \dots, 1) \in \mathbb{R}^n$. -/
 noncomputable def simplexOnesVec (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (1 : ℝ))
+
 theorem simplexOnesVec_def (n : ℕ) :
     simplexOnesVec n = WithLp.toLp 2 (fun _ : Fin n ↦ (1 : ℝ)) := (rfl)
+
 @[simp, grind =] theorem simplexOnesVec_apply (n : ℕ) (i : Fin n) :
     simplexOnesVec n i = 1 := (rfl)
+
 @[simp, grind =] theorem inner_simplexOnesVec_left (n : ℕ) (w : EuclideanSpace ℝ (Fin n)) :
     ⟪simplexOnesVec n, w⟫ = ∑ i : Fin n, w i := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, simplexOnesVec_def]
+
 @[simp, grind =] theorem inner_simplexOnesVec_right (n : ℕ) (w : EuclideanSpace ℝ (Fin n)) :
     ⟪w, simplexOnesVec n⟫ = ∑ i : Fin n, w i := by
   rw [real_inner_comm, inner_simplexOnesVec_left]
@@ -217,6 +232,7 @@ noncomputable def simplexSymmetricVec (n : ℕ) (v : ℝ) (i : Fin n) :
   Real.sqrt (1 - Real.cos v) • EuclideanSpace.single i (1 : ℝ) +
     ((Real.sqrt (1 - Real.cos v + (n : ℝ) * Real.cos v) - Real.sqrt (1 - Real.cos v)) /
       (n : ℝ)) • simplexOnesVec n
+
 theorem simplexSymmetricVec_def (n : ℕ) (v : ℝ) (i : Fin n) :
     simplexSymmetricVec n v i =
       Real.sqrt (1 - Real.cos v) • EuclideanSpace.single i (1 : ℝ) +
@@ -335,6 +351,7 @@ aligned via a Householder reflection so that vertex $0$ is the north pole $e_0$ 
 noncomputable def regularSphericalSimplex (n : ℕ) (v : ℝ) (i : Fin n) :
     EuclideanSpace ℝ (Fin n) :=
   simplexAlignEquiv n v (simplexSymmetricVec n v i)
+
 theorem regularSphericalSimplex_def (n : ℕ) (v : ℝ) (i : Fin n) :
     regularSphericalSimplex n v i = simplexAlignEquiv n v (simplexSymmetricVec n v i) := (rfl)
 
@@ -350,6 +367,7 @@ theorem isRegularSphericalSimplex_regularSphericalSimplex_of_cos_nonneg {v : ℝ
       (norm_simplexSymmetricVec hcos ⟨0, h⟩) (by simp)
   · rw [regularSphericalSimplex_def, regularSphericalSimplex_def,
       LinearIsometryEquiv.inner_map_map, inner_simplexSymmetricVec hcos i j, ite_eq_right hij]
+
 /-- For $v \in [0, \pi / 2]$, `regularSphericalSimplex n v` is a regular spherical simplex of
 geodesic edge length $v$. -/
 theorem isRegularSphericalSimplex_regularSphericalSimplex {v : ℝ}
@@ -357,11 +375,13 @@ theorem isRegularSphericalSimplex_regularSphericalSimplex {v : ℝ}
     IsRegularSphericalSimplex v (regularSphericalSimplex n v) :=
   isRegularSphericalSimplex_regularSphericalSimplex_of_cos_nonneg
     (Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos], hvpi⟩)
+
 /-- Positive non-vacuity witness: a regular spherical simplex of edge length $v$ exists for every
 $n \in \mathbb{N}$ and $v \in [0, \pi / 2]$. -/
 theorem exists_isRegularSphericalSimplex {v : ℝ} (hv0 : 0 ≤ v) (hvpi : v ≤ Real.pi / 2) :
     ∃ ξ : Fin n → EuclideanSpace ℝ (Fin n), IsRegularSphericalSimplex v ξ :=
   ⟨regularSphericalSimplex n v, isRegularSphericalSimplex_regularSphericalSimplex hv0 hvpi⟩
+
 /-- Negative sharpness witness: for $n \ge 2$ and $\cos v \ne 1$, no constant tuple
 $i \mapsto u$ is a regular spherical simplex of angle $v$. -/
 theorem not_isRegularSphericalSimplex_const (hn : 2 ≤ n) {v : ℝ} (hcos : Real.cos v ≠ 1)
@@ -370,6 +390,7 @@ theorem not_isRegularSphericalSimplex_const (hn : 2 ≤ n) {v : ℝ} (hcos : Rea
   have hu := h.norm_eq ⟨0, by omega⟩
   have hinner := h.inner_eq_cos (show (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ by simp [Fin.ext_iff])
   rw [real_inner_self_eq_norm_sq, hu, one_pow] at hinner; exact hcos hinner.symm
+
 /-- Non-tautology witness: for $n \ge 2$ and $\cos v \ne 1$, there exists a tuple failing
 `IsRegularSphericalSimplex v`. -/
 theorem exists_not_isRegularSphericalSimplex (hn : 2 ≤ n) {v : ℝ} (hcos : Real.cos v ≠ 1) :
@@ -395,6 +416,7 @@ theorem le_sum_inner_regularSphericalSimplex_sq {v : ℝ} (hcos : 0 ≤ Real.cos
         U.apply_symm_apply]
   rw [hsum, sum_inner_simplexSymmetricVec_sq hcos (U.symm w), U.symm.norm_map]
   linarith [mul_nonneg hcos (sq_nonneg ⟪simplexOnesVec n, U.symm w⟫)]
+
 /-- Two unit vectors $u_1, u_2 \in S^{n-1}$ with $\langle u_1, u_2 \rangle = \cos v$ cannot both
 lie in the same spherical cap disk $D_c(r)$ ($c \in S^{n-1}$, $r \in [0, \pi]$) whenever
 $4 (1 - \cos r) < 1 - \cos v$. -/
@@ -422,6 +444,7 @@ theorem not_mem_sphericalCapDisk_both_of_inner_eq_cos {v r : ℝ}
   have h12 : ‖u₁ - u₂‖ ^ 2 = 2 * (1 - Real.cos v) := by
     rw [norm_sub_sq_eq_two_mul_one_sub_inner h1_norm h2_norm, hinner]
   nlinarith [sq_nonneg (‖u₁ - c‖ - ‖u₂ - c‖)]
+
 /-- Distinct vertices of a regular spherical simplex of angle $v$ have pairwise disjoint spherical
 cap disks of radius $r \in [0, \pi]$ whenever $4 (1 - \cos r) < 1 - \cos v$. -/
 theorem disjoint_sphericalCapDisk_of_isRegularSphericalSimplex {v r : ℝ}
@@ -436,6 +459,7 @@ theorem disjoint_sphericalCapDisk_of_isRegularSphericalSimplex {v r : ℝ}
     (hξ.mem_sphere i) (hξ.mem_sphere j) (hξ.inner_eq_cos hij) hr0 hrpi hsep
     ⟨mem_sphericalCapDisk.mpr ⟨hξ.norm_eq i, by rwa [sphericalDist_comm]⟩,
       mem_sphericalCapDisk.mpr ⟨hξ.norm_eq j, by rwa [sphericalDist_comm]⟩⟩
+
 /-- Pigeonhole cap-covering lower bound: if unit vectors $y : \iota \to S^{n-1}$ have pairwise
 inner product $\cos v$ and every $y_i$ lies in some cap $D_c(r)$ with $c \in S \subseteq S^{n-1}$
 where $4 (1 - \cos r) < 1 - \cos v$, then $|\iota| \le |S|$. -/
@@ -454,6 +478,7 @@ theorem card_le_of_forall_exists_mem_sphericalCapDisk {ι : Type*} [Fintype ι] 
       (hy i) (hy j) (hinner i j hne) hr0 hrpi hsep ⟨hfy i, hij ▸ hfy j⟩
   rw [← Finset.card_univ]
   exact Finset.card_le_card_of_injOn f (fun i _ ↦ hfS i) (fun i _ j _ h ↦ hinj h)
+
 /-- If the spherical cap disk $D_\xi(r)$ ($\xi \in S^{n-1}$, $r \in [0, \pi]$) meets the great
 subsphere $S^{n-2}(w)$ ($w \in S^{n-1}$), then $\langle \xi, w \rangle^2 \le 2 (1 - \cos r)$. -/
 theorem inner_sq_le_two_mul_one_sub_cos_of_nonempty_inter_greatSubsphere {r : ℝ}
@@ -476,6 +501,7 @@ theorem inner_sq_le_two_mul_one_sub_cos_of_nonempty_inter_greatSubsphere {r : �
   have hnorm_sq : ‖ξ - u‖ ^ 2 = 2 * (1 - ⟪u, ξ⟫) := by
     rw [norm_sub_sq_eq_two_mul_one_sub_inner hξ_norm hu_norm, real_inner_comm]
   linarith
+
 /-- Hyperplane cap-avoidance: whenever $\cos v \ge 0$, $r \in [0, \pi]$, and
 $2 n (1 - \cos r) < 1 - \cos v$, no central great subsphere $S^{n-2}(w)$ ($w \in S^{n-1}$)
 intersects all $n$ spherical caps of `regularSphericalSimplex n v`. -/
@@ -521,6 +547,7 @@ theorem planeRotation_def (p q : EuclideanSpace ℝ (Fin n)) (θ : ℝ) :
     planeRotation p q θ =
       (Submodule.reflection (ℝ ∙ q)ᗮ).trans
         (Submodule.reflection (ℝ ∙ (Real.sin (θ / 2) • p - Real.cos (θ / 2) • q))ᗮ) := (rfl)
+
 @[simp, grind =] theorem planeRotation_zero (p q : EuclideanSpace ℝ (Fin n)) :
     planeRotation p q 0 = LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin n)) := by
   apply LinearIsometryEquiv.ext; intro x
@@ -553,6 +580,7 @@ theorem isRotation_planeRotation {p q : EuclideanSpace ℝ (Fin n)}
     fun h0 ↦ by rw [h0, norm_zero] at hu_norm; norm_num at hu_norm
   rw [LinearMap.det_comp, det_reflection_ortho_singleton hu_ne,
     det_reflection_ortho_singleton hq_ne]; norm_num
+
 /-- Every vector orthogonal to both `p` and `q` is fixed by `planeRotation p q θ`. -/
 theorem planeRotation_apply_of_orthogonal {p q x : EuclideanSpace ℝ (Fin n)}
     (hxp : ⟪x, p⟫ = 0) (hxq : ⟪x, q⟫ = 0) (θ : ℝ) : planeRotation p q θ x = x := by
@@ -562,6 +590,7 @@ theorem planeRotation_apply_of_orthogonal {p q x : EuclideanSpace ℝ (Fin n)}
     rw [Submodule.mem_orthogonal_singleton_iff_inner_left, inner_sub_right,
       real_inner_smul_right, real_inner_smul_right, hxp, hxq]; ring
   rw [Submodule.reflection_mem_subspace_eq_self hx1, Submodule.reflection_mem_subspace_eq_self hx2]
+
 /-- If $(p, q)$ is orthonormal and both vectors are orthogonal to $w$, then `planeRotation p q θ`
 is a subspace rotation around $w$. -/
 theorem isSubspaceRotation_planeRotation {p q w : EuclideanSpace ℝ (Fin n)}
@@ -571,6 +600,7 @@ theorem isSubspaceRotation_planeRotation {p q w : EuclideanSpace ℝ (Fin n)}
   PaperLib.LinearIsometryEquiv.isSubspaceRotation_iff.mpr
     ⟨isRotation_planeRotation hp hq hpq θ,
       planeRotation_apply_of_orthogonal (by rwa [real_inner_comm]) (by rwa [real_inner_comm]) θ⟩
+
 /-- Explicit Rodrigues formula for `planeRotation p q θ x` when $(p, q)$ is orthonormal. -/
 theorem planeRotation_apply {p q : EuclideanSpace ℝ (Fin n)}
     (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) (hpq : ⟪p, q⟫ = 0) (θ : ℝ)
@@ -608,12 +638,14 @@ theorem planeRotation_apply {p q : EuclideanSpace ℝ (Fin n)}
       Real.cos (θ / 2) = Real.sin θ * ⟪x, p⟫ + (Real.cos θ - 1) * ⟪x, q⟫ := by
     rw [hsin, hcos_c]; ring
   rw [← hc1, ← hc2]; module
+
 /-- Action of `planeRotation p q θ` on the first basis vector `p`. -/
 theorem planeRotation_self_left {p q : EuclideanSpace ℝ (Fin n)}
     (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) (hpq : ⟪p, q⟫ = 0) (θ : ℝ) :
     planeRotation p q θ p = Real.cos θ • p + Real.sin θ • q := by
   rw [planeRotation_apply hp hq hpq θ p, real_inner_self_eq_norm_sq, hp, one_pow, hpq]
   simp only [mul_one, mul_zero, sub_zero, add_zero]; module
+
 /-- Action of `planeRotation p q θ` on the second basis vector `q`. -/
 theorem planeRotation_self_right {p q : EuclideanSpace ℝ (Fin n)}
     (hp : ‖p‖ = 1) (hq : ‖q‖ = 1) (hpq : ⟪p, q⟫ = 0) (θ : ℝ) :
@@ -725,12 +757,14 @@ def sphericalLune (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) :
     (sphericalCapDisk ξ₁ δ ∩ greatSubsphere w).Nonempty ∧
     (sphericalCapDisk ξ₂ δ ∩ greatSubsphere w).Nonempty ∧
     u ∈ greatSubsphere w}
+
 theorem sphericalLune_def (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) :
     sphericalLune ξ₁ ξ₂ δ =
       {u | ∃ w ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         (sphericalCapDisk ξ₁ δ ∩ greatSubsphere w).Nonempty ∧
         (sphericalCapDisk ξ₂ δ ∩ greatSubsphere w).Nonempty ∧
         u ∈ greatSubsphere w} := (rfl)
+
 @[simp, grind =] theorem mem_sphericalLune {ξ₁ ξ₂ u : EuclideanSpace ℝ (Fin n)} {δ : ℝ} :
     u ∈ sphericalLune ξ₁ ξ₂ δ ↔
       ∃ w ∈ sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
@@ -745,22 +779,26 @@ theorem greatSubsphere_subset_sphericalLune {ξ₁ ξ₂ w : EuclideanSpace ℝ 
     (h1 : (sphericalCapDisk ξ₁ δ ∩ greatSubsphere w).Nonempty)
     (h2 : (sphericalCapDisk ξ₂ δ ∩ greatSubsphere w).Nonempty) :
     greatSubsphere w ⊆ sphericalLune ξ₁ ξ₂ δ := fun _ hu ↦ ⟨w, hw, h1, h2, hu⟩
+
 /-- Symmetry of `sphericalLune` in its two center points. -/
 theorem sphericalLune_comm (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) :
     sphericalLune ξ₁ ξ₂ δ = sphericalLune ξ₂ ξ₁ δ := by
   ext u; simp only [mem_sphericalLune]
   exact exists_congr fun _ ↦ and_congr_right fun _ ↦
     ⟨fun ⟨h1, h2, hu⟩ ↦ ⟨h2, h1, hu⟩, fun ⟨h1, h2, hu⟩ ↦ ⟨h2, h1, hu⟩⟩
+
 /-- Monotonicity of `sphericalLune` in the cap radius $\delta$. -/
 theorem sphericalLune_mono (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin n)) {δ₁ δ₂ : ℝ} (h : δ₁ ≤ δ₂) :
     sphericalLune ξ₁ ξ₂ δ₁ ⊆ sphericalLune ξ₁ ξ₂ δ₂ := by
   rintro u ⟨w, hw, h1, h2, hu⟩
   exact ⟨w, hw, h1.mono (inter_subset_inter_left _ (sphericalCapDisk_mono ξ₁ h)),
     h2.mono (inter_subset_inter_left _ (sphericalCapDisk_mono ξ₂ h)), hu⟩
+
 /-- Every element of `sphericalLune ξ₁ ξ₂ δ` lies on the unit sphere $S^{n-1}$. -/
 theorem sphericalLune_subset_sphere (ξ₁ ξ₂ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) :
     sphericalLune ξ₁ ξ₂ δ ⊆ sphere (0 : EuclideanSpace ℝ (Fin n)) 1 := by
   rintro u ⟨_, _, _, _, hu⟩; exact mem_sphere_zero_iff_norm.mpr (mem_greatSubsphere.mp hu).1
+
 /-- Orthogonal equivariance of `sphericalLune`:
 $U(\mathrm{sphericalLune}(\xi_1, \xi_2, \delta)) =
 \mathrm{sphericalLune}(U \xi_1, U \xi_2, \delta)$. -/
@@ -798,23 +836,28 @@ variable {n : ℕ}
 noncomputable def unitOrthogonalInSpan (p u : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   ‖u - ⟪u, p⟫ • p‖⁻¹ • (u - ⟪u, p⟫ • p)
+
 theorem unitOrthogonalInSpan_def (p u : EuclideanSpace ℝ (Fin n)) :
     unitOrthogonalInSpan p u = ‖u - ⟪u, p⟫ • p‖⁻¹ • (u - ⟪u, p⟫ • p) := (rfl)
+
 /-- Whenever `u - ⟪u, p⟫ • p ≠ 0`, `unitOrthogonalInSpan p u` is a unit vector. -/
 theorem norm_unitOrthogonalInSpan {p u : EuclideanSpace ℝ (Fin n)}
     (hne : u - ⟪u, p⟫ • p ≠ 0) : ‖unitOrthogonalInSpan p u‖ = 1 := by
   rw [unitOrthogonalInSpan_def, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hne)]
+
 /-- For any unit vector `p`, `unitOrthogonalInSpan p u` is orthogonal to `p`. -/
 theorem inner_unitOrthogonalInSpan_left {p u : EuclideanSpace ℝ (Fin n)} (hp : ‖p‖ = 1) :
     ⟪p, unitOrthogonalInSpan p u⟫ = 0 := by
   rw [unitOrthogonalInSpan_def, real_inner_smul_right, inner_sub_right, real_inner_smul_right,
     real_inner_self_eq_norm_sq, hp, one_pow, mul_one, real_inner_comm p u, sub_self, mul_zero]
+
 /-- If `p` and `u` are both orthogonal to `w`, then so is `unitOrthogonalInSpan p u`. -/
 theorem inner_unitOrthogonalInSpan_of_orthogonal {p u w : EuclideanSpace ℝ (Fin n)}
     (hp : ⟪p, w⟫ = 0) (hu : ⟪u, w⟫ = 0) : ⟪unitOrthogonalInSpan p u, w⟫ = 0 := by
   rw [unitOrthogonalInSpan_def, real_inner_smul_left, inner_sub_left, real_inner_smul_left,
     hp, hu, mul_zero, sub_zero, mul_zero]
+
 /-- For unit vectors $p, u$ with $\langle u, p \rangle = \cos v$ ($v \in [0, \pi]$), the orthogonal
 component has norm $\sin v$. -/
 theorem norm_sub_inner_smul_of_inner_eq_cos {p u : EuclideanSpace ℝ (Fin n)} {v : ℝ}

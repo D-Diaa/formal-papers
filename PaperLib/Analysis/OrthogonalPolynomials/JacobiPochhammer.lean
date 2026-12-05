@@ -452,6 +452,7 @@ section Witnesses
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 private lemma zmod5_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide
+
 private lemma zmod5_fact2_ne_zero : ((2 : ℕ)! : ZMod 5) ≠ 0 := by decide
 
 private lemma jacobiPolyPochhammer_two {K : Type*} [Field K] (α β : K) :

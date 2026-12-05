@@ -104,16 +104,22 @@ at `n = 0` and `n = 1`. -/
 def zetaSubOne : ArithmeticFunction ℕ where
   toFun n := if 1 < n then 1 else 0
   map_zero' := rfl
+
 /-- Definitional unfolding of `ArithmeticFunction.zetaSubOne`. -/
 theorem zetaSubOne_def : zetaSubOne = ⟨fun n ↦ if 1 < n then 1 else 0, rfl⟩ := by rfl
+
 @[simp, grind =]
 theorem zetaSubOne_apply (n : ℕ) : zetaSubOne n = if 1 < n then 1 else 0 := by rfl
+
 /-- `zetaSubOne` vanishes at `1`. -/
 theorem zetaSubOne_one : zetaSubOne 1 = 0 := by rfl
+
 /-- On integers `n > 1`, `zetaSubOne n = 1`. -/
 theorem zetaSubOne_apply_of_one_lt {n : ℕ} (hn : 1 < n) : zetaSubOne n = 1 := by simp [hn]
+
 @[simp, grind =]
 theorem zetaSubOne_add_one : zetaSubOne + 1 = ζ := by ext (_ | _ | _) <;> simp
+
 /-- Over any ring `R`, casting `zetaSubOne` into `ArithmeticFunction R` yields `ζ - 1`. -/
 theorem coe_zetaSubOne {R : Type*} [Ring R] :
     (zetaSubOne : ArithmeticFunction R) = (ζ : ArithmeticFunction R) - 1 := by
@@ -122,17 +128,22 @@ theorem coe_zetaSubOne {R : Type*} [Ring R] :
 /-- MacMahon's `L`-th non-trivial divisor function `c_L = (ζ - 1)^{*L}` in
 `ArithmeticFunction ℕ`. -/
 def nontrivialDivisor (L : ℕ) : ArithmeticFunction ℕ := zetaSubOne ^ L
+
 /-- Definitional unfolding of `ArithmeticFunction.nontrivialDivisor`. -/
 theorem nontrivialDivisor_def (L : ℕ) : nontrivialDivisor L = zetaSubOne ^ L := by rfl
+
 @[simp, grind =]
 theorem nontrivialDivisor_zero : nontrivialDivisor 0 = 1 := by rfl
+
 @[simp, grind =]
 theorem nontrivialDivisor_one : nontrivialDivisor 1 = zetaSubOne := by
   exact _root_.pow_one zetaSubOne
+
 /-- Multiplicative step `nontrivialDivisor (L + 1) = zetaSubOne * nontrivialDivisor L`. -/
 theorem nontrivialDivisor_succ (L : ℕ) :
     nontrivialDivisor (L + 1) = zetaSubOne * nontrivialDivisor L := by
   exact _root_.pow_succ' zetaSubOne L
+
 /-- Convolution law `nontrivialDivisor (L₁ + L₂) = nontrivialDivisor L₁ * nontrivialDivisor L₂`. -/
 theorem nontrivialDivisor_add (L₁ L₂ : ℕ) :
     nontrivialDivisor (L₁ + L₂) = nontrivialDivisor L₁ * nontrivialDivisor L₂ := by
@@ -153,19 +164,25 @@ theorem coe_nontrivialDivisor {R : Type*} [Ring R] (L : ℕ) :
 /-- The associated Möbius partner `1 - μ` in `ArithmeticFunction ℤ`, vanishing at `0` and `1` and
 taking value `-μ(n)` for `n > 1`. -/
 def oneSubMoebius : ArithmeticFunction ℤ := 1 - ArithmeticFunction.moebius
+
 /-- Definitional unfolding of `ArithmeticFunction.oneSubMoebius`. -/
 theorem oneSubMoebius_def : oneSubMoebius = 1 - ArithmeticFunction.moebius := by rfl
+
 /-- Pointwise evaluation of `ArithmeticFunction.oneSubMoebius`. -/
 theorem oneSubMoebius_apply (n : ℕ) :
     oneSubMoebius n = (1 : ArithmeticFunction ℤ) n - μ n := by rfl
+
 @[simp, grind =]
 theorem oneSubMoebius_one : oneSubMoebius 1 = 0 := by simp [oneSubMoebius_def]
+
 /-- For `n > 1`, `oneSubMoebius n = -μ n`. -/
 theorem oneSubMoebius_apply_of_one_lt {n : ℕ} (hn : 1 < n) : oneSubMoebius n = -μ n := by
   rw [oneSubMoebius_def, sub_apply, one_apply_ne hn.ne', zero_sub]
+
 /-- At any prime `p`, `oneSubMoebius p = 1`. -/
 theorem oneSubMoebius_apply_prime {p : ℕ} (hp : p.Prime) : oneSubMoebius p = 1 := by
   rw [oneSubMoebius_apply_of_one_lt hp.one_lt, moebius_apply_prime hp, neg_neg]
+
 /-- Fundamental convolution identity `(1 - μ) * ζ = ζ - 1` in `ArithmeticFunction ℤ`. -/
 @[simp, grind =]
 theorem oneSubMoebius_mul_zeta :
@@ -175,21 +192,27 @@ theorem oneSubMoebius_mul_zeta :
 /-- Lettington–Schmidt's associated divisor function `c_L^{(-L)} = (1 - μ)^{*L}` in
 `ArithmeticFunction ℤ`. -/
 def assocDivisorNeg (L : ℕ) : ArithmeticFunction ℤ := oneSubMoebius ^ L
+
 /-- Definitional unfolding of `ArithmeticFunction.assocDivisorNeg`. -/
 theorem assocDivisorNeg_def (L : ℕ) : assocDivisorNeg L = oneSubMoebius ^ L := by rfl
+
 @[simp, grind =]
 theorem assocDivisorNeg_zero : assocDivisorNeg 0 = 1 := by rfl
+
 @[simp, grind =]
 theorem assocDivisorNeg_one : assocDivisorNeg 1 = oneSubMoebius := by
   exact _root_.pow_one oneSubMoebius
+
 /-- Multiplicative step `assocDivisorNeg (L + 1) = oneSubMoebius * assocDivisorNeg L`. -/
 theorem assocDivisorNeg_succ (L : ℕ) :
     assocDivisorNeg (L + 1) = oneSubMoebius * assocDivisorNeg L := by
   exact _root_.pow_succ' oneSubMoebius L
+
 /-- Convolution law `assocDivisorNeg (L₁ + L₂) = assocDivisorNeg L₁ * assocDivisorNeg L₂`. -/
 theorem assocDivisorNeg_add (L₁ L₂ : ℕ) :
     assocDivisorNeg (L₁ + L₂) = assocDivisorNeg L₁ * assocDivisorNeg L₂ := by
   exact _root_.pow_add oneSubMoebius L₁ L₂
+
 /-- Convolving `assocDivisorNeg L` with `ζ ^ L` in `ArithmeticFunction ℤ` recovers
 `nontrivialDivisor L`. -/
 theorem assocDivisorNeg_mul_zeta_pow (L : ℕ) :
@@ -220,17 +243,21 @@ theorem nontrivialDivisor_eq_card_fixedLengthFactorizations (L n : ℕ) :
 
 /-- Boundary evaluation `c_0(1) = 1`. -/
 theorem nontrivialDivisor_zero_one : nontrivialDivisor 0 1 = 1 := by rfl
+
 /-- Boundary evaluation `c_0(n) = 0` for `n ≠ 1`. -/
 theorem nontrivialDivisor_zero_of_ne_one {n : ℕ} (hn : n ≠ 1) : nontrivialDivisor 0 n = 0 := by
   rw [nontrivialDivisor_zero, one_apply_ne hn]
+
 /-- Boundary evaluation `c_1(n) = 1` for `n > 1`. -/
 theorem nontrivialDivisor_one_of_one_lt {n : ℕ} (hn : 1 < n) : nontrivialDivisor 1 n = 1 := by
   rw [nontrivialDivisor_one, zetaSubOne_apply_of_one_lt hn]
+
 /-- Whenever `Ω(n) < L`, `nontrivialDivisor L n = 0`. -/
 theorem nontrivialDivisor_eq_zero_of_cardFactors_lt {L n : ℕ} (hL : cardFactors n < L) :
     nontrivialDivisor L n = 0 := by
   rw [nontrivialDivisor_def]
   exact pow_apply_eq_zero_of_cardFactors_lt zetaSubOne_one hL
+
 /-- At the maximal length `L = Ω(n)` for `n ≠ 0`, `nontrivialDivisor (Ω n) n` equals the
 prime-exponent multinomial coefficient. -/
 theorem nontrivialDivisor_cardFactors_eq_multinomial {n : ℕ} (hn : n ≠ 0) :
@@ -285,6 +312,7 @@ theorem neg_one_pow_mul_assocDivisorNeg (L n : ℕ) :
       #(Nat.sqfreeOrderedFactorizations L n) := by
   rw [assocDivisorNeg_eq_signed_card_sqfreeOrderedFactorizations, ← mul_assoc, ← _root_.pow_add,
     ← two_mul, _root_.pow_mul, neg_one_sq, one_pow, one_mul]
+
 /-- The absolute value `(assocDivisorNeg L n).natAbs` equals the exact count of length-`L` ordered
 square-free non-trivial factorizations of `n`. -/
 theorem natAbs_assocDivisorNeg (L n : ℕ) :
@@ -294,14 +322,17 @@ theorem natAbs_assocDivisorNeg (L n : ℕ) :
 
 /-- Boundary evaluation `c_0^{(-0)}(1) = 1`. -/
 theorem assocDivisorNeg_zero_one : assocDivisorNeg 0 1 = 1 := by rfl
+
 /-- Boundary evaluation `c_0^{(-0)}(n) = 0` for `n ≠ 1`. -/
 theorem assocDivisorNeg_zero_of_ne_one {n : ℕ} (hn : n ≠ 1) : assocDivisorNeg 0 n = 0 := by
   rw [assocDivisorNeg_zero, one_apply_ne hn]
+
 /-- Whenever `Ω(n) < L`, `assocDivisorNeg L n = 0`. -/
 theorem assocDivisorNeg_eq_zero_of_cardFactors_lt {L n : ℕ} (hL : cardFactors n < L) :
     assocDivisorNeg L n = 0 := by
   rw [assocDivisorNeg_def]
   exact pow_apply_eq_zero_of_cardFactors_lt oneSubMoebius_one hL
+
 /-- At the maximal length `L = Ω(n)` for `n ≠ 0`, `assocDivisorNeg (Ω n) n` equals the
 prime-exponent multinomial coefficient. -/
 theorem assocDivisorNeg_cardFactors_eq_multinomial {n : ℕ} (hn : n ≠ 0) :

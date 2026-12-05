@@ -50,6 +50,7 @@ section GeneralIwasawa
       · exact hy
       · exact 𝒪.zero_mem
   exact ⟨g, ⟨hent x hx, hent (-x) (𝒪.neg_mem hx)⟩⟩
+
 private lemma mul_integralTransvection_apply {n : ℕ} {F : Type*} [CommRing F] {𝒪 : Subring F}
     {p q : Fin n} (hpq : p ≠ q) {x : F} (hx : x ∈ 𝒪) (M : GL (Fin n) F) (i j : Fin n) :
     (M * (integralTransvection hpq hx).1).1 i j = M.1 i j + if j = q then M.1 i p * x else 0 := by
@@ -130,6 +131,7 @@ private lemma exists_transvection_kill_entry (hval : IsUniformizerValuedField �
           mul_integralTransvection_apply, ite_eq_right hne, mul_integralTransvection_apply,
           ite_eq_left rfl]
         linear_combination mul_div_cancel₀ (M.1 r r) hx
+
 private lemma clear_row_prefix (hval : IsUniformizerValuedField 𝒪 ϖ) (r : Fin n) :
     ∀ s : ℕ, s ≤ r.1 → ∀ M : GL (Fin n) F, (∀ i j : Fin n, r < i → j < i → M.1 i j = 0) →
       ∃ k : integralGL n 𝒪, (∀ i j : Fin n, r < i → j < i → (M * k.1).1 i j = 0) ∧
@@ -152,6 +154,7 @@ private lemma clear_row_prefix (hval : IsUniformizerValuedField 𝒪 ϖ) (r : Fi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hjs with hlt | heq
       · exact hp_pre j hlt (hpre₀ j hlt)
       · rwa [show j = c from Fin.ext heq]
+
 theorem exists_mul_integralGL_upperTriangular (hval : IsUniformizerValuedField 𝒪 ϖ)
     (g : GL (Fin n) F) : ∃ k : integralGL n 𝒪, ∀ i j : Fin n, j < i → (g * k.1).1 i j = 0 := by
   suffices hstep : ∀ m : ℕ, m ≤ n → ∀ M : GL (Fin n) F,
@@ -177,6 +180,7 @@ theorem exists_mul_integralGL_upperTriangular (hval : IsUniformizerValuedField �
     · have hir : i = r := Fin.ext heq.symm
       subst hir
       exact hrow₁ j hji
+
 theorem upperTriangular_mem_iwasawaSubset (hval : IsUniformizerValuedField 𝒪 ϖ)
     (B : GL (Fin n) F) (hB : ∀ i j : Fin n, j < i → B.1 i j = 0) :
     B ∈ iwasawaSubset 𝒪 ϖ hval.2.1 := by
@@ -209,6 +213,7 @@ theorem upperTriangular_mem_iwasawaSubset (hval : IsUniformizerValuedField 𝒪 
   refine ⟨⟨u_gl, hu_mem⟩, lam, k, ?_⟩
   change B = (B * k.1⁻¹ * a⁻¹) * a * k.1
   group
+
 /-- **General-Rank Non-Archimedean Iwasawa Decomposition** across all ranks `n ∈ ℕ`. -/
 theorem isIwasawaField_of_isUniformizerValuedField (hval : IsUniformizerValuedField 𝒪 ϖ) :
     IsIwasawaField n 𝒪 ϖ hval.2.1 := by
@@ -234,6 +239,7 @@ theorem exists_pow_mul_not_dvd {p : ℕ} (hp : Nat.Prime p) :
       obtain ⟨k, m, hkm, hndvd⟩ := ih c (lt_mul_of_one_lt_left hc_pos hp.one_lt) hc_pos
       exact ⟨k + 1, m, by rw [pow_succ', mul_assoc, hkm], hndvd⟩
     · exact ⟨0, d, one_mul d, hp_dvd⟩
+
 private lemma den_dvd_of_natCast_mul_eq_intCast {d : ℕ} {r : ℚ} {z : ℤ}
     (h : (d : ℚ) * r = (z : ℚ)) : r.den ∣ d := by
   have hr : r * (r.den : ℚ) = (r.num : ℚ) := by
@@ -245,11 +251,13 @@ private lemma den_dvd_of_natCast_mul_eq_intCast {d : ℕ} {r : ℚ} {z : ℤ}
   have habs := congrArg Int.natAbs hz
   rw [Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast] at habs
   exact r.reduced.symm.dvd_of_dvd_mul_right ⟨z.natAbs, by linear_combination habs⟩
+
 /-- The $p$-adic principal part $\{q\}_p \in \mathbb{Z}[1/p] \subseteq \mathbb{Q}$. -/
 @[expose] noncomputable def pPrincipalPart (p : ℕ) (hp : Nat.Prime p) (q : ℚ) : ℚ :=
   let h := exists_pow_mul_not_dvd hp q.den q.den_pos
   ((q.num * Int.gcdA (h.choose_spec.choose : ℤ) ((p ^ h.choose : ℕ) : ℤ) : ℤ) : ℚ) /
     ((p : ℚ) ^ h.choose)
+
 private theorem pPrincipalPart_props (p : ℕ) (hp : Nat.Prime p) (q : ℚ) :
     (∃ k : ℕ, (p : ℚ) ^ k * pPrincipalPart p hp q ∈ intSubringRat) ∧
       q - pPrincipalPart p hp q ∈ pAdicLocalSubring p hp := by
@@ -283,6 +291,7 @@ private theorem pPrincipalPart_props (p : ℕ) (hp : Nat.Prime p) (q : ℚ) :
     linear_combination q * hden_q.symm + hq_mul - (m : ℚ) * hp_mul + (q.num : ℚ) * hbez_q
   rw [mem_pAdicLocalSubring_iff]
   exact fun hdvd ↦ hndvd (dvd_trans hdvd (den_dvd_of_natCast_mul_eq_intCast hm_diff))
+
 private theorem mem_intSubringRat_of_pAdicLocal_and_pow_mul {p : ℕ} (hp : Nat.Prime p) {Δ : ℚ}
     (hloc : Δ ∈ pAdicLocalSubring p hp) {K : ℕ} (hpow : (p : ℚ) ^ K * Δ ∈ intSubringRat) :
     Δ ∈ intSubringRat := by
@@ -295,6 +304,7 @@ private theorem mem_intSubringRat_of_pAdicLocal_and_pow_mul {p : ℕ} (hp : Nat.
   refine mem_intSubringRat_iff.mpr ⟨Δ.num, ?_⟩
   have hnd := Rat.num_div_den Δ
   rwa [hden1, Nat.cast_one, div_one] at hnd
+
 private theorem ratAddCharComplex_pPrincipalPart_eq {p : ℕ} (hp : Nat.Prime p) {x r : ℚ}
     (hloc : x - r ∈ pAdicLocalSubring p hp) {K : ℕ} (hpow : (p : ℚ) ^ K * r ∈ intSubringRat) :
     ratAddCharComplex (Multiplicative.ofAdd (pPrincipalPart p hp x)) =
@@ -311,6 +321,7 @@ private theorem ratAddCharComplex_pPrincipalPart_eq {p : ℕ} (hp : Nat.Prime p)
   have hΔ_int := mem_intSubringRat_of_pAdicLocal_and_pow_mul hp hΔ_loc hΔ_pow
   rw [show pPrincipalPart p hp x = r + (pPrincipalPart p hp x - r) from (add_sub_cancel r _).symm,
     ofAdd_add, map_mul, ratAddCharComplex_eq_one_of_mem_intSubringRat hΔ_int, mul_one]
+
 /-- Tate's canonical $p$-adic additive character $\psi_p : q \mapsto \exp(2\pi i \{q\}_p)$. -/
 @[expose]
 noncomputable def pAdicRatAddChar (p : ℕ) (hp : Nat.Prime p) : Multiplicative ℚ →* ℂˣ where
@@ -336,11 +347,13 @@ noncomputable def pAdicRatAddChar (p : ℕ) (hp : Nat.Prime p) : Multiplicative 
         (intSubringRat.mul_mem (natCast_mem_intSubringRat (p ^ kx)) hky)
     change ratAddCharComplex (Multiplicative.ofAdd (pPrincipalPart p hp (x + y))) = _
     rw [ratAddCharComplex_pPrincipalPart_eq hp hloc_sum hpow_sum, ofAdd_add, map_mul]
+
 theorem pAdicRatAddChar_eq_one_of_mem_pAdicLocalSubring {p : ℕ} (hp : Nat.Prime p) {x : ℚ}
     (hx : x ∈ pAdicLocalSubring p hp) : pAdicRatAddChar p hp (Multiplicative.ofAdd x) = 1 := by
   change ratAddCharComplex (Multiplicative.ofAdd (pPrincipalPart p hp x)) = 1
   rw [ratAddCharComplex_pPrincipalPart_eq hp (r := 0) (K := 0) (by simpa using hx) (by simp)]
   exact map_one _
+
 theorem pAdicRatAddChar_inv_prime_ne_one {p : ℕ} (hp : Nat.Prime p) :
     pAdicRatAddChar p hp (Multiplicative.ofAdd ((p : ℚ)⁻¹)) ≠ 1 := by
   have hp_ne : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
@@ -350,6 +363,7 @@ theorem pAdicRatAddChar_inv_prime_ne_one {p : ℕ} (hp : Nat.Prime p) :
     exact intSubringRat.one_mem
   rw [ratAddCharComplex_pPrincipalPart_eq hp (r := (p : ℚ)⁻¹) (K := 1) (by simp) h1]
   exact ratAddCharComplex_inv_nat_ne_one hp.two_le
+
 /-- Every prime $p$ makes `pAdicRatAddChar p hp` conductor-zero on `(pAdicLocalSubring p hp, p)`. -/
 theorem isConductorZeroChar_pAdicRatAddChar (p : ℕ) (hp : Nat.Prime p) :
     IsConductorZeroChar (pAdicLocalSubring p hp) (p : ℚ) (pAdicRatAddChar p hp) :=
@@ -357,23 +371,30 @@ theorem isConductorZeroChar_pAdicRatAddChar (p : ℕ) (hp : Nat.Prime p) :
       rw [mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hp.ne_zero : (p : ℚ) ≠ 0)]
       exact (pAdicLocalSubring p hp).one_mem,
     pAdicRatAddChar_inv_prime_ne_one hp⟩
+
 /-- Canonical dyadic ($p = 2$) additive character on $\mathbb{Q}$. -/
 @[expose]
 noncomputable def dyadicAddChar : Multiplicative ℚ →* ℂˣ := pAdicRatAddChar 2 Nat.prime_two
+
 /-- Canonical triadic ($p = 3$) additive character on $\mathbb{Q}$. -/
 @[expose]
 noncomputable def triadicAddChar : Multiplicative ℚ →* ℂˣ := pAdicRatAddChar 3 Nat.prime_three
+
 theorem isConductorZeroChar_dyadic : IsConductorZeroChar dyadicLocalSubring (2 : ℚ) dyadicAddChar :=
   isConductorZeroChar_pAdicRatAddChar 2 Nat.prime_two
+
 theorem isConductorZeroChar_triadic :
     IsConductorZeroChar triadicLocalSubring (3 : ℚ) triadicAddChar :=
   isConductorZeroChar_pAdicRatAddChar 3 Nat.prime_three
+
 /-- Canonical half-residue-cardinality unit $q_{1/2, p} = \sqrt{p} \in \mathbb{C}^\times$. -/
 @[expose] noncomputable def primeHalfUnit (p : ℕ) (hp : Nat.Prime p) : ℂˣ :=
   Units.mk0 (Real.sqrt (p : ℝ) : ℂ)
     (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hp.pos)))
+
 theorem primeHalfUnit_val (p : ℕ) (hp : Nat.Prime p) :
     (primeHalfUnit p hp : ℂ) = (Real.sqrt (p : ℝ) : ℂ) := rfl
+
 theorem primeHalfUnit_sq (p : ℕ) (hp : Nat.Prime p) :
     (primeHalfUnit p hp : ℂ) ^ 2 = (p : ℂ) := by
   rw [primeHalfUnit_val]
@@ -391,6 +412,7 @@ theorem inv_not_mem_of_isConductorZeroChar {F C : Type*} [Field F] [CommRing C]
   have hmul : ϖ⁻¹ * (ϖ * x₀) ∈ 𝒪 := 𝒪.mul_mem hinv hx₀_mem
   rw [← mul_assoc, inv_mul_cancel₀ hϖ, one_mul] at hmul
   exact hx₀_ne (htriv x₀ hmul)
+
 private theorem eq_zero_of_zpow_mem_and_neg_mem {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F}
     (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0) (hinv_not : ϖ⁻¹ ∉ 𝒪) {e : ℤ}
     (hpos : ϖ ^ e ∈ 𝒪) (hneg : ϖ ^ (-e) ∈ 𝒪) : e = 0 := by
@@ -405,6 +427,7 @@ private theorem eq_zero_of_zpow_mem_and_neg_mem {F : Type*} [Field F] {𝒪 : Su
   · exact absurd (by rwa [neg_neg] : ϖ ^ (- -e) ∈ 𝒪) (hno_pos (neg_pos.mpr hlt))
   · rfl
   · exact absurd hneg (hno_pos hgt)
+
 private lemma conj_diagCoweight_apply {n : ℕ} {F : Type*} [Field F] {ϖ : F} (hϖ : ϖ ≠ 0)
     (lam₁ lam₂ : Fin n → ℤ) (g : GL (Fin n) F) (i j : Fin n) :
     ((diagCoweight ϖ hϖ lam₂)⁻¹ * g * diagCoweight ϖ hϖ lam₁).1 i j =
@@ -413,6 +436,7 @@ private lemma conj_diagCoweight_apply {n : ℕ} {F : Type*} [Field F] {ϖ : F} (
       Matrix.diagonal (fun r ↦ ϖ ^ (-lam₂ r)) * g.1 * Matrix.diagonal (fun r ↦ ϖ ^ lam₁ r) := by
     simp only [Units.val_mul, diagCoweight_inv, diagCoweight_val, Pi.neg_apply]
   rw [congrFun (congrFun hmat i) j, Matrix.mul_diagonal, Matrix.diagonal_mul]
+
 private lemma iwasawa_conj_eq {n : ℕ} {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F} (hϖ : ϖ ≠ 0)
     {u₁ u₂ : upperUnipotent n F} {lam₁ lam₂ : Fin n → ℤ} {k₁ k₂ : integralGL n 𝒪}
     (heq : u₁.1 * diagCoweight ϖ hϖ lam₁ * k₁.1 = u₂.1 * diagCoweight ϖ hϖ lam₂ * k₂.1) :
@@ -424,6 +448,7 @@ private lemma iwasawa_conj_eq {n : ℕ} {F : Type*} [Field F] {𝒪 : Subring F}
     _ = (diagCoweight ϖ hϖ lam₂)⁻¹ * u₂.1⁻¹ * (u₂.1 * diagCoweight ϖ hϖ lam₂ * k₂.1) * k₁.1⁻¹ := by
           rw [heq]
     _ = k₂.1 * k₁.1⁻¹ := by group
+
 /-- **Iwasawa Coweight Uniqueness**: `lam` in `u * diagCoweight ϖ hϖ lam * k` is unique. -/
 theorem iwasawa_coweight_unique {n : ℕ} {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F}
     (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0) (hinv_not : ϖ⁻¹ ∉ 𝒪)
@@ -445,6 +470,7 @@ theorem iwasawa_coweight_unique {n : ℕ} {F : Type*} [Field F] {𝒪 : Subring 
   rw [show lam₂ i - lam₁ i = -(lam₁ i - lam₂ i) by omega] at h₂
   have hzero := eq_zero_of_zpow_mem_and_neg_mem hϖ_mem hϖ hinv_not h₁ h₂
   omega
+
 /-- **Iwasawa Whittaker Profile Well-Definedness** across Iwasawa factorizations. -/
 theorem iwasawa_whittakerProfile_wellDefined {n : ℕ} {F C : Type*} [Field F] [CommRing C]
     {𝒪 : Subring F} {ϖ : F} (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0)
@@ -485,6 +511,7 @@ theorem iwasawa_whittakerProfile_wellDefined {n : ℕ} {F C : Type*} [Field F] [
     rw [map_mul, map_inv, inv_mul_eq_one] at htriv
     rw [htriv]
   · rw [whittakerTorusProfile_of_not_antitone q_half alpha hanti, mul_zero, mul_zero]
+
 /-- **Canonical Group-Level Casselman–Shalika Spherical Whittaker Function** on `GL_n(F)`. -/
 @[expose] noncomputable def canonicalWhittaker {n : ℕ} {F : Type*} [Field F]
     (𝒪 : Subring F) (ϖ : F) (hϖ : ϖ ≠ 0) (ψ : Multiplicative F →* ℂˣ)
@@ -508,6 +535,7 @@ theorem canonicalWhittaker_mul_diagCoweight_mul (hϖ_mem : ϖ ∈ 𝒪) (hϖ : �
   rw [dite_eq_left hex]
   obtain ⟨k₀, hk₀⟩ := hex.choose_spec.choose_spec
   exact (iwasawa_whittakerProfile_wellDefined hϖ_mem hϖ hψ q_half alpha hk₀).symm
+
 @[simp] theorem canonicalWhittaker_diagCoweight (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0)
     (hψ : IsConductorZeroChar 𝒪 ϖ ψ) (q_half : ℂˣ) (alpha : Fin n → ℂˣ) (lam : Fin n → ℤ) :
     canonicalWhittaker 𝒪 ϖ hϖ ψ q_half alpha (diagCoweight ϖ hϖ lam) =
@@ -516,11 +544,13 @@ theorem canonicalWhittaker_mul_diagCoweight_mul (hϖ_mem : ϖ ∈ 𝒪) (hϖ : �
       (1 : upperUnipotent n F).1 * diagCoweight ϖ hϖ lam * (1 : integralGL n 𝒪).1 := by simp
   rw [hid, canonicalWhittaker_mul_diagCoweight_mul hϖ_mem hϖ hψ q_half alpha 1 lam 1,
     map_one, Units.val_one, one_mul]
+
 @[simp] theorem canonicalWhittaker_one (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0)
     (hψ : IsConductorZeroChar 𝒪 ϖ ψ) (q_half : ℂˣ) (alpha : Fin n → ℂˣ) :
     canonicalWhittaker 𝒪 ϖ hϖ ψ q_half alpha 1 = 1 := by
   rw [← diagCoweight_zero ϖ hϖ, canonicalWhittaker_diagCoweight hϖ_mem hϖ hψ q_half alpha 0,
     whittakerTorusProfile_zero]
+
 theorem isSphericalWhittaker_canonicalWhittaker (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0)
     (hψ : IsConductorZeroChar 𝒪 ϖ ψ) (q_half : ℂˣ) (alpha : Fin n → ℂˣ) :
     IsSphericalWhittaker 𝒪 ψ (canonicalWhittaker 𝒪 ϖ hϖ ψ q_half alpha) := by
@@ -545,6 +575,7 @@ theorem isSphericalWhittaker_canonicalWhittaker (hϖ_mem : ϖ ∈ 𝒪) (hϖ : �
         _ = u.1⁻¹ * u₁.1 * diagCoweight ϖ hϖ lam * (k₁.1 * k.1⁻¹) := by group
     dsimp only [canonicalWhittaker]
     rw [dite_eq_right hprod_not, dite_eq_right hg, mul_zero]
+
 theorem torusHeckeOp_canonicalWhittaker (hϖ_mem : ϖ ∈ 𝒪) (hϖ : ϖ ≠ 0)
     (hψ : IsConductorZeroChar 𝒪 ϖ ψ) (q_half : ℂˣ) (alpha : Fin n → ℂˣ) (r : ℕ)
     {lam : Fin n → ℤ} (hlam : Antitone lam) : torusHeckeOp q_half r
@@ -580,6 +611,7 @@ structure SphericalWhittakerVector (n : ℕ) {F : Type*} [Field F]
     torusHeckeOp q_half r (fun mu ↦ W₀ (diagCoweight ϖ uniformizer_ne_zero mu)) lam =
       MvPolynomial.eval (fun i ↦ (alpha i : ℂ)) (MvPolynomial.esymm (Fin n) ℂ r) *
         W₀ (diagCoweight ϖ uniformizer_ne_zero lam)
+
 /-- Transparent alias `SphericalWhittakerModel` for `SphericalWhittakerVector` on `GL_n(F)`. -/
 abbrev SphericalWhittakerModel (n : ℕ) {F : Type*} [Field F]
     (𝒪 : Subring F) (ϖ : F) (ψ : Multiplicative F →* ℂˣ) (q_half : ℂˣ) (alpha : Fin n → ℂˣ) :
@@ -591,9 +623,11 @@ variable {n : ℕ} {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F} {ψ : Multi
 @[expose]
 def SphericalWhittakerVector.torusProfile (M : SphericalWhittakerVector n 𝒪 ϖ ψ q_half alpha)
     (lam : Fin n → ℤ) : ℂ := M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero lam)
+
 @[simp] theorem SphericalWhittakerVector.torusProfile_apply
     (M : SphericalWhittakerVector n 𝒪 ϖ ψ q_half alpha) (lam : Fin n → ℤ) :
     M.torusProfile lam = M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero lam) := rfl
+
 theorem SphericalWhittakerVector.torusProfile_zero
     (M : SphericalWhittakerVector n 𝒪 ϖ ψ q_half alpha) : M.torusProfile 0 = 1 := by
   rw [SphericalWhittakerVector.torusProfile_apply, diagCoweight_zero, M.map_one]
@@ -611,6 +645,7 @@ end SphericalWhittakerVecDefs
   spherical := isSphericalWhittaker_canonicalWhittaker hval.1 hval.2.1 hψ q_half alpha
   map_one := canonicalWhittaker_one hval.1 hval.2.1 hψ q_half alpha
   heckeEigen r _ _ _ hlam := torusHeckeOp_canonicalWhittaker hval.1 hval.2.1 hψ q_half alpha r hlam
+
 /-- Canonical rational $p$-adic `SphericalWhittakerModel` on $\mathrm{GL}_n(\mathbb{Q})$. -/
 @[expose]
 noncomputable def pAdicRatWhittakerModel (n : ℕ) (p : ℕ) (hp : Nat.Prime p) (alpha : Fin n → ℂˣ) :
@@ -618,20 +653,24 @@ noncomputable def pAdicRatWhittakerModel (n : ℕ) (p : ℕ) (hp : Nat.Prime p) 
       (pAdicRatAddChar p hp) (primeHalfUnit p hp) alpha :=
   canonicalWhittakerModel n (isUniformizerValuedField_pAdicLocalSubring p hp)
     (isConductorZeroChar_pAdicRatAddChar p hp) (primeHalfUnit p hp) alpha
+
 /-- Dyadic ($p = 2$) `SphericalWhittakerVector` on $\mathrm{GL}_n(\mathbb{Q})$. -/
 @[expose] noncomputable def dyadicWhittakerVector (n : ℕ) (alpha : Fin n → ℂˣ) :
     SphericalWhittakerVector n dyadicLocalSubring (2 : ℚ)
       dyadicAddChar (primeHalfUnit 2 Nat.prime_two) alpha :=
   pAdicRatWhittakerModel n 2 Nat.prime_two alpha
+
 /-- Triadic ($p = 3$) `SphericalWhittakerVector` on $\mathrm{GL}_n(\mathbb{Q})$. -/
 @[expose] noncomputable def triadicWhittakerVector (n : ℕ) (alpha : Fin n → ℂˣ) :
     SphericalWhittakerVector n triadicLocalSubring (3 : ℚ)
       triadicAddChar (primeHalfUnit 3 Nat.prime_three) alpha :=
   pAdicRatWhittakerModel n 3 Nat.prime_three alpha
+
 /-- Dyadic ($p = 2$) `SphericalWhittakerModel` on $\mathrm{GL}_n(\mathbb{Q})$. -/
 @[expose] noncomputable def dyadicWhittakerModel (n : ℕ) (alpha : Fin n → ℂˣ) :
     SphericalWhittakerModel n dyadicLocalSubring (2 : ℚ)
       dyadicAddChar (primeHalfUnit 2 Nat.prime_two) alpha := dyadicWhittakerVector n alpha
+
 /-- Triadic ($p = 3$) `SphericalWhittakerModel` on $\mathrm{GL}_n(\mathbb{Q})$. -/
 @[expose] noncomputable def triadicWhittakerModel (n : ℕ) (alpha : Fin n → ℂˣ) :
     SphericalWhittakerModel n triadicLocalSubring (3 : ℚ)
@@ -642,6 +681,7 @@ section MasterCasselmanShalika
 private theorem weylTwoRhoExponent_bridge {n : ℕ} (lam : Fin n → ℤ) :
     DominantCoweightSchur.weylTwoRhoExponent lam =
       IwahoriWhittakerRecurrence.weylTwoRhoExponent lam := rfl
+
 private theorem laurentSchur_bridge_iwahori {n : ℕ} {R : Type*} [CommRing R]
     (alpha : Fin n → Rˣ) {lam : Fin n → ℤ} (hlam : Antitone lam) :
     DominantCoweightSchur.laurentSchur alpha lam
@@ -661,6 +701,7 @@ private theorem laurentSchur_bridge_iwahori {n : ℕ} {R : Type*} [CommRing R]
     omega
   · rw [DominantCoweightSchur.rowLen_coweightBaseDiagram_eq_zero_of_le lam hdom (Nat.not_lt.mp hj),
       YoungDiagram.rowLen_ofRowLensFin_eq_zero_of_le _ _ (Nat.not_lt.mp hj)]
+
 private theorem whittakerTorusProfile_eq_borel_mul_dominantSchur {n : ℕ} {R : Type*} [CommRing R]
     (q_half : Rˣ) (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) :
     IwahoriWhittakerRecurrence.whittakerTorusProfile q_half alpha lam =
@@ -685,12 +726,14 @@ theorem SphericalWhittakerVector.diagCoweight_eq_zero_of_not_antitone
     M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero lam) = 0 :=
   casselman_shalika_non_dominant_vanishing
     M.uniformizerValued.1 M.uniformizer_ne_zero M.conductorZero M.spherical hndom
+
 theorem SphericalWhittakerVector.torusProfile_eq_whittakerTorusProfile
     (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha) :
     M.torusProfile = IwahoriWhittakerRecurrence.whittakerTorusProfile q_half alpha :=
   IwahoriWhittakerRecurrence.eq_whittakerTorusProfile_of_torusHeckeOp q_half alpha
     M.torusProfile_zero (fun _ hndom ↦ M.diagCoweight_eq_zero_of_not_antitone hndom)
     (fun r hr1 hrn lam hlam ↦ M.heckeEigen r hr1 hrn lam hlam)
+
 /-- **Master Casselman–Shalika Unramified Whittaker Formula on Dominant Coweights**. -/
 theorem casselmanShalika_formula (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha)
     {lam : Fin n → ℤ} (hlam : Antitone lam) : M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero lam) =
@@ -702,6 +745,7 @@ theorem casselmanShalika_formula (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_hal
     DominantCoweightSchur.dominantSchurOrZero_of_dominant alpha
       (show DominantCoweightSchur.IsDominantCoweight lam from hlam)] at hprof
   exact hprof
+
 /-- **Totalized Torus Casselman–Shalika Formula** across all coweights `lam : Fin n → ℤ`. -/
 theorem casselmanShalika_torus_all (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha)
     (lam : Fin n → ℤ) : M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero lam) =
@@ -710,6 +754,7 @@ theorem casselmanShalika_torus_all (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_h
   have hprof := congrFun M.torusProfile_eq_whittakerTorusProfile lam
   rwa [SphericalWhittakerVector.torusProfile_apply,
     whittakerTorusProfile_eq_borel_mul_dominantSchur] at hprof
+
 /-- **Global Iwasawa Casselman–Shalika Formula** on `g = u * diagCoweight ϖ _ lam * k`. -/
 theorem casselmanShalika_iwasawa_formula (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha)
     (u : upperUnipotent n F) (lam : Fin n → ℤ) (k : integralGL n 𝒪) :
@@ -718,6 +763,7 @@ theorem casselmanShalika_iwasawa_formula (M : SphericalWhittakerModel n 𝒪 ϖ 
         DominantCoweightSchur.dominantSchurOrZero alpha lam := by
   rw [M.spherical u (diagCoweight ϖ M.uniformizer_ne_zero lam) k,
     casselmanShalika_torus_all M lam, mul_assoc]
+
 theorem sphericalWhittakerModel_eq_canonicalWhittaker
     (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha) :
     M.W₀ = canonicalWhittaker 𝒪 ϖ M.uniformizer_ne_zero ψ q_half alpha := by
@@ -727,10 +773,12 @@ theorem sphericalWhittakerModel_eq_canonicalWhittaker
     canonicalWhittaker_mul_diagCoweight_mul M.uniformizerValued.1 M.uniformizer_ne_zero
       M.conductorZero q_half alpha u lam k,
     whittakerTorusProfile_eq_borel_mul_dominantSchur, mul_assoc]
+
 theorem sphericalWhittakerModel_unique_W₀ (M₁ M₂ : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha) :
     M₁.W₀ = M₂.W₀ := by
   rw [sphericalWhittakerModel_eq_canonicalWhittaker M₁,
     sphericalWhittakerModel_eq_canonicalWhittaker M₂]
+
 /-- **Uniqueness of `SphericalWhittakerModel`** (`M₁ = M₂`). -/
 theorem sphericalWhittakerModel_unique (M₁ M₂ : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha) :
     M₁ = M₂ := SphericalWhittakerVector.ext (sphericalWhittakerModel_unique_W₀ M₁ M₂)
@@ -767,6 +815,7 @@ theorem laurentSchur_eq_weylBialternant {n : ℕ} {K : Type*} [Field K]
           (Nat.not_lt.mp hi), YoungDiagram.rowLen_eq_zero_of_colLen_le
             ((WeylBialternantSum.colLen_zero_coweightDiagram_le lam).trans (Nat.not_lt.mp hi))])
     rw [hdiag, hsh, Units.val_zpow_eq_zpow_val, Units.coe_prod]
+
 theorem laurentSchur_eq_explicitRankComplex {n : ℕ} (alpha : Fin n → ℂˣ)
     {lam : Fin n → ℤ} (hlam : Antitone lam) : DominantCoweightSchur.laurentSchur alpha lam
         (show DominantCoweightSchur.IsDominantCoweight lam from hlam) =
@@ -795,6 +844,7 @@ theorem laurentSchur_eq_explicitRankComplex {n : ℕ} (alpha : Fin n → ℂˣ)
           (Nat.not_lt.mp hi),
           TauCeti.DominantWeight.rowLen_detShiftShape_eq_zero_of_le ⟨lam, hlam⟩ (Nat.not_lt.mp hi)])
     rw [hsh, hdiag, Units.val_zpow_eq_zpow_val, Units.coe_prod]
+
 /-- **Five-Way Equivalence of the Casselman–Shalika Torus Value** on dominant coweights. -/
 theorem casselmanShalika_fiveWay_equivalence {n : ℕ} {F : Type*} [Field F]
     {𝒪 : Subring F} {ϖ : F} {ψ : Multiplicative F →* ℂˣ} {q_half : ℂˣ} {alpha : Fin n → ℂˣ}
@@ -823,6 +873,7 @@ theorem casselmanShalika_fiveWay_equivalence {n : ℕ} {F : Type*} [Field F]
   · rw [hcs, laurentSchur_eq_weylBialternant alpha hlam,
       WeylBialternantSum.weylCharacterSum_eq_laurentSchur hreg hlam]
   · rw [hcs, laurentSchur_eq_explicitRankComplex alpha hlam]
+
 /-- **Demazure–Lusztig Polynomial Hecke Eigenfunction Bridge** on dominant coweights. -/
 theorem casselmanShalika_heckePolynomialRep_eigen {n : ℕ} {F : Type*} [Field F]
     {𝒪 : Subring F} {ϖ : F} {ψ : Multiplicative F →* ℂˣ} {q_half : ℂˣ} {alpha : Fin n → ℂˣ}
@@ -843,6 +894,7 @@ theorem casselmanShalika_heckePolynomialRep_eigen {n : ℕ} {F : Type*} [Field F
   change (DominantCoweightSchur.algBorelHalfModulus q_half lam : ℂ) *
       DominantCoweightSchur.laurentSchur alpha lam hdom = _
   rw [DominantCoweightSchur.laurentSchur_def, mul_assoc]
+
 /-- **Rank-2 Isobaric Demazure Generation of the Casselman–Shalika Torus Value**. -/
 theorem casselmanShalika_eq_isobaricDemazure_gl2 {F : Type*} [Field F]
     {𝒪 : Subring F} {ϖ : F} {ψ : Multiplicative F →* ℂˣ} {q_half : ℂˣ} {alpha : Fin 2 → ℂˣ}
@@ -889,6 +941,7 @@ theorem casselmanShalika_central_shift (M : SphericalWhittakerModel n 𝒪 ϖ ψ
   rw [SphericalWhittakerVector.torusProfile_apply] at h1 h2
   rw [h1, h2]
   exact IwahoriWhittakerRecurrence.whittakerTorusProfile_add_const q_half alpha lam c
+
 /-- **Weyl $S_n$-Invariance Across $\mathrm{GL}_n(F)$**: permuting `alpha` leaves `W₀` invariant. -/
 theorem casselmanShalika_weyl_invariance (w : Equiv.Perm (Fin n))
     (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha)
@@ -900,6 +953,7 @@ theorem casselmanShalika_weyl_invariance (w : Equiv.Perm (Fin n))
   rw [hw, casselmanShalika_formula Mw hlam, casselmanShalika_formula M hlam,
     DominantCoweightSchur.laurentSchur_comp_perm alpha w lam
       (show DominantCoweightSchur.IsDominantCoweight lam from hlam)]
+
 /-- **Contragredient Duality**: `α ↦ α⁻¹` sends `W₀(diag(ϖ^λ))` to `W₀(diag(ϖ^{λ^∨}))`. -/
 theorem casselmanShalika_contragredient_duality (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha)
     (M_dual : SphericalWhittakerModel n 𝒪 ϖ ψ q_half (fun i ↦ (alpha i)⁻¹)) (lam : Fin n → ℤ) :
@@ -928,6 +982,7 @@ theorem casselmanShalika_gl1 {alpha : Fin 1 → ℂˣ}
     simp
   rw [hrho, neg_zero, zpow_zero, Units.val_one, one_mul, gl1WhittakerValue_def,
     Matrix.cons_val_zero, Units.val_zpow_eq_zpow_val]
+
 /-- **Explicit $\mathrm{GL}_2$ Casselman–Shalika Specialization** across all `a, b ∈ ℤ`. -/
 theorem casselmanShalika_gl2 {alpha : Fin 2 → ℂˣ}
     (M : SphericalWhittakerModel 2 𝒪 ϖ ψ q_half alpha) (a b : ℤ) :
@@ -945,6 +1000,7 @@ theorem casselmanShalika_gl2 {alpha : Fin 2 → ℂˣ}
       gl2WhittakerValue_eq_laurentSchurComplex (q_half : ℂ) (alpha 0 : ℂ) (alpha 1 : ℂ) hab]
     rw [show (fun i : Fin 2 ↦ (alpha i : ℂ)) = ![(alpha 0 : ℂ), (alpha 1 : ℂ)] from
       List.ofFn_inj.mp rfl]
+
 theorem casselmanShalika_gl2_hecke_recurrence {alpha : Fin 2 → ℂˣ}
     (M : SphericalWhittakerModel 2 𝒪 ϖ ψ q_half alpha) (d : ℕ) :
     (q_half : ℂ) ^ 2 * M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero ![(d : ℤ) + 1, 0]) +
@@ -955,6 +1011,7 @@ theorem casselmanShalika_gl2_hecke_recurrence {alpha : Fin 2 → ℂˣ}
   rw [casselmanShalika_gl2 M ((d : ℤ) + 1) 0, casselmanShalika_gl2 M ((d : ℤ) - 1) 0,
     casselmanShalika_gl2 M (d : ℤ) 0]
   exact gl2WhittakerValue_hecke_recurrence q_half.ne_zero (alpha 0 : ℂ) (alpha 1 : ℂ) d
+
 /-- **Explicit $\mathrm{GL}_3$ Casselman–Shalika Specialization** across all `a, b, c ∈ ℤ`. -/
 theorem casselmanShalika_gl3 {alpha : Fin 3 → ℂˣ}
     (M : SphericalWhittakerModel 3 𝒪 ϖ ψ q_half alpha) (a b c : ℤ) :
@@ -974,6 +1031,7 @@ theorem casselmanShalika_gl3 {alpha : Fin 3 → ℂˣ}
       hdom ⟨hant (show (1 : Fin 3) ≤ 2 by simp), hant (show (0 : Fin 3) ≤ 1 by simp)⟩
     rw [M.diagCoweight_eq_zero_of_not_antitone hndom,
       gl3WhittakerValue_of_not_dominant _ _ _ _ hdom]
+
 theorem casselmanShalika_gl3_adjoint_defect {alpha : Fin 3 → ℂˣ}
     (M : SphericalWhittakerModel 3 𝒪 ϖ ψ q_half alpha) :
     ((q_half : ℂ) ^ 2) ^ 2 * M.W₀ (diagCoweight ϖ M.uniformizer_ne_zero ![2, 1, 0]) =
@@ -990,6 +1048,7 @@ theorem norm_eq_sqrt_of_sq_eq_real {z : ℂ} {q : ℝ} (hq : 0 ≤ q) (hsq : z ^
   have hnorm_sq : ‖z‖ ^ 2 = (Real.sqrt q) ^ 2 := by
     rw [← norm_pow, hsq, Complex.norm_real, Real.norm_of_nonneg hq, Real.sq_sqrt hq]
   nlinarith [norm_nonneg z, Real.sqrt_nonneg q]
+
 private lemma norm_algBorelHalfModulus_eq_rpow {n : ℕ} {q_half : ℂˣ} {q : ℝ} (hq : 0 < q)
     (hsq : (q_half : ℂ) ^ 2 = (q : ℂ)) (lam : Fin n → ℤ) :
     ‖(DominantCoweightSchur.algBorelHalfModulus q_half lam : ℂ)‖ =
@@ -1016,6 +1075,7 @@ theorem casselmanShalika_ramanujan_bound {alpha : Fin n → ℂˣ}
   have hschur := norm_laurentSchurComplex_le_of_isTemperedSatake htemp lam hlam
   rw [card_boundedSSYT_coweightBaseDiagram_eq_weylDimension lam hlam] at hschur
   exact mul_le_mul_of_nonneg_left hschur (Real.rpow_pos_of_pos hq _).le
+
 theorem casselmanShalika_ramanujan_saturation
     (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half (fun _ ↦ (1 : ℂˣ)))
     {q : ℝ} (hq : 0 < q) (hsq : (q_half : ℂ) ^ 2 = (q : ℂ))
@@ -1027,6 +1087,7 @@ theorem casselmanShalika_ramanujan_saturation
   have hones : (fun _ : Fin n ↦ (((1 : ℂˣ) : ℂ))) = fun _ ↦ (1 : ℂ) := rfl
   rw [hones, laurentSchurComplex_eval_ones lam hlam,
     card_boundedSSYT_coweightBaseDiagram_eq_weylDimension lam hlam, Complex.norm_natCast]
+
 /-- **General-Rank Luo–Rudnick–Sarnak $\theta$-Bound on Effective Dominant Coweights**. -/
 theorem casselmanShalika_theta_bound {alpha : Fin n → ℂˣ}
     (M : SphericalWhittakerModel n 𝒪 ϖ ψ q_half alpha) {q theta : ℝ} (hq : 0 < q)
@@ -1077,10 +1138,12 @@ open ExplicitRankSpecializations
 private lemma zpow_neg_two_primeHalfUnit (p : ℕ) (hp : Nat.Prime p) :
     (primeHalfUnit p hp : ℂ) ^ (-2 : ℤ) = (p : ℂ)⁻¹ := by
   rw [show (-2 : ℤ) = -((2 : ℕ) : ℤ) by rfl, zpow_neg, zpow_natCast, primeHalfUnit_sq p hp]
+
 private lemma zpow_neg_four_primeHalfUnit (p : ℕ) (hp : Nat.Prime p) :
     (primeHalfUnit p hp : ℂ) ^ (-4 : ℤ) = ((p : ℂ) ^ 2)⁻¹ := by
   rw [show (-4 : ℤ) = -((4 : ℕ) : ℤ) by rfl, zpow_neg, zpow_natCast,
     show (4 : ℕ) = 2 * 2 by rfl, pow_mul, primeHalfUnit_sq p hp]
+
 private lemma gl2_ones_diag_eq {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F}
     {ψ : Multiplicative F →* ℂˣ} {q_half : ℂˣ} {alpha : Fin 2 → ℂˣ}
     (M : SphericalWhittakerModel 2 𝒪 ϖ ψ q_half alpha) :
@@ -1089,6 +1152,7 @@ private lemma gl2_ones_diag_eq {F : Type*} [Field F] {𝒪 : Subring F} {ϖ : F}
     ext i; fin_cases i <;> rfl
   rw [hsh, casselmanShalika_central_shift M 1 0, diagCoweight_zero, M.map_one, mul_one, zpow_one,
     Fin.prod_univ_two, Units.val_mul]
+
 /-- **Concrete Rank-1 Dyadic Witness** on $\mathrm{GL}_1(\mathbb{Q})$ at $p = 2$, $\alpha = (3)$. -/
 private theorem dyadic_gl1_witness :
     let alpha : Fin 1 → ℂˣ := ![Units.mk0 3 (by norm_num)]
@@ -1105,6 +1169,7 @@ private theorem dyadic_gl1_witness :
   · rw [h2, h2']
     change (3 : ℂ) ^ (-2 : ℤ) = 1 / 9
     norm_num
+
 /-- **Concrete Rank-2 Dyadic Witness** on $\mathrm{GL}_2(\mathbb{Q})$ at $p = 2$. -/
 private theorem dyadic_gl2_witness :
     let alpha : Fin 2 → ℂˣ := ![Units.mk0 2 (by norm_num), Units.mk0 3 (by norm_num)]
@@ -1124,6 +1189,7 @@ private theorem dyadic_gl2_witness :
     change (2 : ℂ) * 3 = 6
     norm_num
   · rw [casselmanShalika_gl2 M 0 1, gl2WhittakerValue_of_lt _ _ _ (by omega : (0 : ℤ) < 1)]
+
 /-- **Concrete Rank-2 Triadic Tempered Witness** on $\mathrm{GL}_2(\mathbb{Q})$ at $p = 3$. -/
 private theorem triadic_gl2_unitary_witness :
     let alpha : Fin 2 → ℂˣ := ![Units.mk0 Complex.I Complex.I_ne_zero,
@@ -1154,6 +1220,7 @@ private theorem triadic_gl2_unitary_witness :
     rw [hi]
     norm_num
   · rw [casselmanShalika_gl2 M 0 1, gl2WhittakerValue_of_lt _ _ _ (by omega : (0 : ℤ) < 1)]
+
 private theorem pAdic_gl3_adjoint_eval (p : ℕ) (hp : Nat.Prime p) :
     let alpha : Fin 3 → ℂˣ :=
       ![Units.mk0 1 one_ne_zero, Units.mk0 2 (by norm_num), Units.mk0 4 (by norm_num)]
@@ -1175,6 +1242,7 @@ private theorem pAdic_gl3_adjoint_eval (p : ℕ) (hp : Nat.Prime p) :
     Units.val_zpow_eq_zpow_val]
   change ((1 : ℂ) * 2 * 4) ^ (-1 : ℤ) * (((p : ℂ) ^ 2)⁻¹ * 90) = _
   norm_num
+
 /-- **Concrete Rank-3 Dyadic Adjoint Witness** on $\mathrm{GL}_3(\mathbb{Q})$ at $p = 2$. -/
 private theorem dyadic_gl3_adjoint_witness :
     let alpha : Fin 3 → ℂˣ :=
@@ -1185,6 +1253,7 @@ private theorem dyadic_gl3_adjoint_witness :
   intro alpha M
   obtain ⟨h1, h2⟩ := pAdic_gl3_adjoint_eval 2 Nat.prime_two
   exact ⟨h1.trans (by norm_num), h2.trans (by norm_num)⟩
+
 /-- **Concrete Rank-3 Triadic Adjoint Witness** on $\mathrm{GL}_3(\mathbb{Q})$ at $p = 3$. -/
 private theorem triadic_gl3_adjoint_witness :
     let alpha : Fin 3 → ℂˣ :=
@@ -1195,7 +1264,9 @@ private theorem triadic_gl3_adjoint_witness :
   intro alpha M
   obtain ⟨h1, h2⟩ := pAdic_gl3_adjoint_eval 3 Nat.prime_three
   exact ⟨h1.trans (by norm_num), h2.trans (by norm_num)⟩
+
 /-! ### 7. Multi-Hypothesis Sharpness Counterexamples -/
+
 /-- **Sharpness Counterexample 1 (Non-Dominant Coweight Vanishing)** at `![0, 1]`. -/
 theorem sharpness_nondominant_vanishing_dyadic_gl2 (alpha : Fin 2 → ℂˣ) :
     let M := dyadicWhittakerModel 2 alpha
@@ -1204,6 +1275,7 @@ theorem sharpness_nondominant_vanishing_dyadic_gl2 (alpha : Fin 2 → ℂˣ) :
   intro M
   exact ⟨not_antitone_zero_one, M.map_one,
     M.diagCoweight_eq_zero_of_not_antitone not_antitone_zero_one⟩
+
 /-- **Sharpness Counterexample 2 (Conductor Shift Breaking Dominant Vanishing)**. -/
 theorem sharpness_ramified_conductor_shift :
     ¬ IsConductorZeroChar intSubringRat (2 : ℚ) ramifiedDoubleAddCharComplex ∧
@@ -1213,6 +1285,7 @@ theorem sharpness_ramified_conductor_shift :
   obtain ⟨_, hnot_cond, hsph, hval⟩ :=
     exists_sphericalWhittaker_ne_zero_non_dominant_of_ramifiedChar
   exact ⟨hnot_cond, hsph, not_antitone_zero_one, hval⟩
+
 /-- **Sharpness Counterexample 3 (Necessity of Top Minuscule Hecke Operator $r = n$)**. -/
 theorem sharpness_drop_top_minuscule_hecke_gl2 :
     let α₁ : Fin 2 → ℂˣ := ![Units.mk0 2 (by norm_num), Units.mk0 2 (by norm_num)]
@@ -1252,6 +1325,7 @@ theorem sharpness_drop_top_minuscule_hecke_gl2 :
     congrFun heq (diagCoweight (2 : ℚ) M₁.uniformizer_ne_zero ![1, 1])
   rw [hv₁, hv₂] at hpt
   norm_num at hpt
+
 /-- **Sharpness Counterexample 4 (Non-Tempered Satake Parameter Exceeding Ramanujan Bound)**. -/
 theorem sharpness_nontempered_exceeds_ramanujan_bound :
     let hp5 : Nat.Prime 5 := Nat.prime_def_lt'.mpr ⟨by omega, fun m hm2 hm5 ⟨k, hk⟩ ↦ by
@@ -1304,6 +1378,7 @@ theorem sharpness_nontempered_exceeds_ramanujan_bound :
       norm_num
     rw [hrho, hdim, Nat.cast_ofNat, hrhs, hM5_eq]
     exact hlt2
+
 /-- **Sharpness Counterexample 5 (Necessity of Regularity and Non-Steinberg Normalizer)**. -/
 theorem sharpness_root_collision_and_steinberg_weyl_sum :
     let M_sing := dyadicWhittakerModel 2 (fun _ ↦ (1 : ℂˣ))

@@ -78,8 +78,11 @@ theorem sharpKindEquivBool_def (k : SharpKind) :
     sharpKindEquivBool k = match k with | .super => true | .graded => false := rfl
 
 @[simp, grind =] theorem sharpKindEquivBool_super : sharpKindEquivBool .super = true := rfl
+
 @[simp, grind =] theorem sharpKindEquivBool_graded : sharpKindEquivBool .graded = false := rfl
+
 @[simp, grind =] theorem sharpKindEquivBool_symm_true : sharpKindEquivBool.symm true = .super := rfl
+
 @[simp, grind =]
 theorem sharpKindEquivBool_symm_false : sharpKindEquivBool.symm false = .graded := rfl
 
@@ -97,6 +100,7 @@ theorem sharpSign_def (kind : SharpKind) (i j : ZMod 2) :
 
 @[simp, grind =]
 theorem sharpSign_super (i j : ZMod 2) : sharpSign .super i j = koszulSign i j := rfl
+
 @[simp, grind =] theorem sharpSign_graded (i j : ZMod 2) : sharpSign .graded i j = 1 := rfl
 
 /-- Symmetry of `sharpSign` in its two parity arguments. -/
@@ -108,8 +112,10 @@ theorem sharpSign_comm (kind : SharpKind) (i j : ZMod 2) :
 
 @[grind =] theorem sharpSign_mul_self (kind : SharpKind) (i j : ZMod 2) :
     sharpSign kind i j * sharpSign kind i j = 1 := Int.units_mul_self _
+
 @[simp, grind =] theorem sharpSign_zero_left (kind : SharpKind) (j : ZMod 2) :
     sharpSign kind 0 j = 1 := by cases kind <;> simp
+
 @[simp, grind =] theorem sharpSign_zero_right (kind : SharpKind) (i : ZMod 2) :
     sharpSign kind i 0 = 1 := by cases kind <;> simp
 
@@ -344,8 +350,11 @@ def sharpPieceIndex : Fin 4 ≃ ZMod 2 × ZMod 2 where
       decide
 
 @[simp, grind =] theorem sharpPieceIndex_zero : sharpPieceIndex 0 = (0, 0) := rfl
+
 @[simp, grind =] theorem sharpPieceIndex_one : sharpPieceIndex 1 = (0, 1) := rfl
+
 @[simp, grind =] theorem sharpPieceIndex_two : sharpPieceIndex 2 = (1, 0) := rfl
+
 @[simp, grind =] theorem sharpPieceIndex_three : sharpPieceIndex 3 = (1, 1) := rfl
 
 /-- Parity component `(sharpPieceIndex k).1 : ZMod 2` of the `k`-th sharp piece (`0, 0, 1, 1`). -/
@@ -355,8 +364,11 @@ def sharpPieceParity (k : Fin 4) : ZMod 2 := (sharpPieceIndex k).1
 theorem sharpPieceParity_def (k : Fin 4) : sharpPieceParity k = (sharpPieceIndex k).1 := rfl
 
 @[simp, grind =] theorem sharpPieceParity_zero : sharpPieceParity 0 = 0 := rfl
+
 @[simp, grind =] theorem sharpPieceParity_one : sharpPieceParity 1 = 0 := rfl
+
 @[simp, grind =] theorem sharpPieceParity_two : sharpPieceParity 2 = 1 := rfl
+
 @[simp, grind =] theorem sharpPieceParity_three : sharpPieceParity 3 = 1 := rfl
 
 /-- Eigenvalue sign `(-1) ^ (1 * (sharpPieceIndex k).2) : ℤˣ` of `h` on the `k`-th sharp piece
@@ -368,9 +380,13 @@ theorem sharpPieceSign_def (k : Fin 4) : sharpPieceSign k = koszulSign 1 (sharpP
   rfl
 
 @[simp, grind =] theorem sharpPieceSign_zero : sharpPieceSign 0 = 1 := by simp [sharpPieceSign]
+
 @[simp, grind =] theorem sharpPieceSign_one : sharpPieceSign 1 = -1 := by simp [sharpPieceSign]
+
 @[simp, grind =] theorem sharpPieceSign_two : sharpPieceSign 2 = 1 := by simp [sharpPieceSign]
+
 @[simp, grind =] theorem sharpPieceSign_three : sharpPieceSign 3 = -1 := by simp [sharpPieceSign]
+
 @[grind =] theorem sharpPieceSign_mul_self (k : Fin 4) :
     sharpPieceSign k * sharpPieceSign k = 1 := Int.units_mul_self _
 
@@ -385,10 +401,13 @@ theorem sharpPiece_def (𝒜 : ZMod 2 → Submodule R A) (h : A →ₗ[R] A) (k 
 
 @[grind =] theorem sharpPiece_zero (𝒜 : ZMod 2 → Submodule R A) (h : A →ₗ[R] A) :
     sharpPiece 𝒜 h 0 = 𝒜 0 ⊓ involutionGrading h 0 := rfl
+
 @[grind =] theorem sharpPiece_one (𝒜 : ZMod 2 → Submodule R A) (h : A →ₗ[R] A) :
     sharpPiece 𝒜 h 1 = 𝒜 0 ⊓ involutionGrading h 1 := rfl
+
 @[grind =] theorem sharpPiece_two (𝒜 : ZMod 2 → Submodule R A) (h : A →ₗ[R] A) :
     sharpPiece 𝒜 h 2 = 𝒜 1 ⊓ involutionGrading h 0 := rfl
+
 @[grind =] theorem sharpPiece_three (𝒜 : ZMod 2 → Submodule R A) (h : A →ₗ[R] A) :
     sharpPiece 𝒜 h 3 = 𝒜 1 ⊓ involutionGrading h 1 := rfl
 
@@ -777,7 +796,9 @@ def finTwoParity (i : Fin 2) : ZMod 2 := if i = 0 then 0 else 1
 
 /-- Definitional unfolding of `finTwoParity`. -/
 theorem finTwoParity_def (i : Fin 2) : finTwoParity i = if i = 0 then 0 else 1 := rfl
+
 @[simp, grind =] theorem finTwoParity_zero : finTwoParity 0 = 0 := rfl
+
 @[simp, grind =] theorem finTwoParity_one : finTwoParity 1 = 1 := rfl
 
 /-- Checkerboard `ZMod 2`-grading on `Matrix (Fin 2) (Fin 2) R`: `M ∈ checkerboardGrading R d` iff
@@ -868,6 +889,7 @@ def matrixTransposeLinearMap (n : Type*) : Matrix n n R →ₗ[R] Matrix n n R :
 /-- Definitional unfolding of `matrixTransposeLinearMap R n`. -/
 theorem matrixTransposeLinearMap_def (n : Type*) :
     matrixTransposeLinearMap R n = (Matrix.transposeLinearEquiv n n R R).toLinearMap := rfl
+
 @[simp, grind =] theorem matrixTransposeLinearMap_apply {n : Type*} (M : Matrix n n R) :
     matrixTransposeLinearMap R n M = Mᵀ := rfl
 

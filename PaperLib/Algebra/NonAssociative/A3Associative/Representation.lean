@@ -325,10 +325,13 @@ theorem dualAction_eq_dualMap (f : A →ₗ[R] Module.End R V) (x : A) :
 
 @[simp, grind =] theorem dualAction_zero : dualAction (0 : A →ₗ[R] Module.End R V) = 0 := by
   ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_add (f g : A →ₗ[R] Module.End R V) :
     dualAction (f + g) = dualAction f + dualAction g := by ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_neg (f : A →ₗ[R] Module.End R V) :
     dualAction (-f) = -dualAction f := by ext x ξ v; simp
+
 @[simp, grind =] theorem dualAction_sub (f g : A →ₗ[R] Module.End R V) :
     dualAction (f - g) = dualAction f - dualAction g := by ext x ξ v; simp
 
@@ -474,38 +477,61 @@ local notation "S" => Semidirect l r
 
 /-- Zero element of `Semidirect l r`. -/
 instance instZero : Zero S := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited witness `0` on `Semidirect l r`. -/
 instance instInhabited : Inhabited S := ⟨0⟩
+
 /-- Addition on `Semidirect l r`. -/
 instance instAdd : Add S := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Negation on `Semidirect l r`. -/
 instance instNeg : Neg S := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Subtraction on `Semidirect l r`. -/
 instance instSub : Sub S := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 /-- Natural-number scalar multiplication on `Semidirect l r`. -/
 instance instSMulNat : SMul ℕ S := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 /-- Integer scalar multiplication on `Semidirect l r`. -/
 instance instSMulInt : SMul ℤ S := ⟨fun z u ↦ ⟨z • u.fst, z • u.snd⟩⟩
+
 /-- `R`-scalar multiplication on `Semidirect l r`. -/
 instance instSMul : SMul R S := ⟨fun c u ↦ ⟨c • u.fst, c • u.snd⟩⟩
+
 /-- Multiplication `(x, u) * (y, v) = (x * y, l x v + r y u)` on `Semidirect l r`. -/
 instance instMul : Mul S := ⟨fun u v ↦ ⟨u.fst * v.fst, l u.fst v.snd + r v.fst u.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : S).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : S).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : S) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : S) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : S) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : S) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : S) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : S) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp] theorem nsmul_fst (n : ℕ) (u : S) : (n • u).fst = n • u.fst := rfl
+
 @[simp] theorem nsmul_snd (n : ℕ) (u : S) : (n • u).snd = n • u.snd := rfl
+
 @[simp] theorem zsmul_fst (z : ℤ) (u : S) : (z • u).fst = z • u.fst := rfl
+
 @[simp] theorem zsmul_snd (z : ℤ) (u : S) : (z • u).snd = z • u.snd := rfl
+
 @[simp, grind =] theorem smul_fst (c : R) (u : S) : (c • u).fst = c • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (c : R) (u : S) : (c • u).snd = c • u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : S) : (u * v).fst = u.fst * v.fst := rfl
+
 @[simp, grind =] theorem mul_snd (u v : S) : (u * v).snd = l u.fst v.snd + r v.fst u.snd := rfl
 
 /-- Equality in `Semidirect` from equality of underlying pairs in `A × V`. -/
@@ -555,9 +581,12 @@ variable (l r) in
   { toFun := fun u ↦ (u.fst, u.snd), invFun := fun p ↦ ⟨p.1, p.2⟩,
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem toProdEquiv_apply (u : S) : toProdEquiv l r u = (u.fst, u.snd) := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_fst (p : A × V) :
     ((toProdEquiv l r).symm p).fst = p.1 := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_snd (p : A × V) :
     ((toProdEquiv l r).symm p).snd = p.2 := rfl
 
@@ -565,12 +594,14 @@ variable (l r) in
 /-- First projection `Semidirect l r →ₗ[R] A`. -/
 @[expose]
 def fstLinear : S →ₗ[R] A := { toFun := fst, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem fstLinear_apply (u : S) : fstLinear l r u = u.fst := rfl
 
 variable (l r) in
 /-- Second projection `Semidirect l r →ₗ[R] V`. -/
 @[expose]
 def sndLinear : S →ₗ[R] V := { toFun := snd, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem sndLinear_apply (u : S) : sndLinear l r u = u.snd := rfl
 
 variable (l r) in
@@ -578,7 +609,9 @@ variable (l r) in
 @[expose] def inl : A →ₗ[R] S :=
   { toFun := fun x ↦ ⟨x, 0⟩, map_add' := fun _ _ ↦ by ext <;> simp,
     map_smul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inl_fst (x : A) : (inl l r x).fst = x := rfl
+
 @[simp, grind =] theorem inl_snd (x : A) : (inl l r x).snd = 0 := rfl
 
 variable (l r) in
@@ -586,7 +619,9 @@ variable (l r) in
 @[expose] def inr : V →ₗ[R] S :=
   { toFun := fun v ↦ ⟨0, v⟩, map_add' := fun _ _ ↦ by ext <;> simp,
     map_smul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inr_fst (v : V) : (inr l r v).fst = 0 := rfl
+
 @[simp, grind =] theorem inr_snd (v : V) : (inr l r v).snd = v := rfl
 
 variable (l r) in
@@ -595,6 +630,7 @@ variable (l r) in
   { toFun := fun x ↦ ⟨x, 0⟩, map_zero' := by ext <;> simp,
     map_add' := fun _ _ ↦ by ext <;> simp, map_smul' := fun _ _ ↦ by ext <;> simp,
     map_mul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inlHom_apply (x : A) : inlHom l r x = inl l r x := rfl
 
 variable (l r) in
@@ -602,6 +638,7 @@ variable (l r) in
 @[expose] def fstHom : S →ₙₐ[R] A :=
   { toFun := fst, map_zero' := rfl, map_add' := fun _ _ ↦ rfl,
     map_smul' := fun _ _ ↦ rfl, map_mul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem fstHom_apply (u : S) : fstHom l r u = u.fst := rfl
 
 /-- Decomposition `u = inl u.fst + inr u.snd` in `Semidirect l r`. -/
@@ -609,8 +646,10 @@ theorem inl_fst_add_inr_snd (u : S) : inl l r u.fst + inr l r u.snd = u := by ex
 
 @[simp, grind =] theorem inl_mul_inr (x : A) (v : V) :
     inl l r x * inr l r v = inr l r (l x v) := by ext <;> simp
+
 @[simp, grind =] theorem inr_mul_inl (v : V) (y : A) :
     inr l r v * inl l r y = inr l r (r y v) := by ext <;> simp
+
 @[simp, grind =] theorem inr_mul_inr (v w : V) : inr l r v * inr l r w = 0 := by ext <;> simp
 
 /-- `Semidirect l r` is a free `R`-module whenever `A` and `V` are free `R`-modules. -/
@@ -844,41 +883,64 @@ local notation "B₀" => Bicrossed lA rA lB rB
 
 /-- Zero element of `Bicrossed lA rA lB rB`. -/
 instance instZero : Zero B₀ := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited witness `0` on `Bicrossed lA rA lB rB`. -/
 instance instInhabited : Inhabited B₀ := ⟨0⟩
+
 /-- Addition on `Bicrossed lA rA lB rB`. -/
 instance instAdd : Add B₀ := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Negation on `Bicrossed lA rA lB rB`. -/
 instance instNeg : Neg B₀ := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Subtraction on `Bicrossed lA rA lB rB`. -/
 instance instSub : Sub B₀ := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 /-- Natural-number scalar multiplication on `Bicrossed lA rA lB rB`. -/
 instance instSMulNat : SMul ℕ B₀ := ⟨fun n u ↦ ⟨n • u.fst, n • u.snd⟩⟩
+
 /-- Integer scalar multiplication on `Bicrossed lA rA lB rB`. -/
 instance instSMulInt : SMul ℤ B₀ := ⟨fun z u ↦ ⟨z • u.fst, z • u.snd⟩⟩
+
 /-- `R`-scalar multiplication on `Bicrossed lA rA lB rB`. -/
 instance instSMul : SMul R B₀ := ⟨fun c u ↦ ⟨c • u.fst, c • u.snd⟩⟩
+
 /-- Bicrossed multiplication on `Bicrossed lA rA lB rB`. -/
 instance instMul : Mul B₀ :=
   ⟨fun u v ↦ ⟨u.fst * v.fst + lB u.snd v.fst + rB v.snd u.fst,
     u.snd * v.snd + lA u.fst v.snd + rA v.fst u.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : B₀).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : B₀).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : B₀) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : B₀) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : B₀) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : B₀) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : B₀) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : B₀) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp] theorem nsmul_fst (n : ℕ) (u : B₀) : (n • u).fst = n • u.fst := rfl
+
 @[simp] theorem nsmul_snd (n : ℕ) (u : B₀) : (n • u).snd = n • u.snd := rfl
+
 @[simp] theorem zsmul_fst (z : ℤ) (u : B₀) : (z • u).fst = z • u.fst := rfl
+
 @[simp] theorem zsmul_snd (z : ℤ) (u : B₀) : (z • u).snd = z • u.snd := rfl
+
 @[simp, grind =] theorem smul_fst (c : R) (u : B₀) : (c • u).fst = c • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (c : R) (u : B₀) : (c • u).snd = c • u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : B₀) :
     (u * v).fst = u.fst * v.fst + lB u.snd v.fst + rB v.snd u.fst := rfl
+
 @[simp, grind =] theorem mul_snd (u v : B₀) :
     (u * v).snd = u.snd * v.snd + lA u.fst v.snd + rA v.fst u.snd := rfl
 
@@ -931,10 +993,13 @@ variable (lA rA lB rB) in
   { toFun := fun u ↦ (u.fst, u.snd), invFun := fun p ↦ ⟨p.1, p.2⟩,
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
     map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem toProdEquiv_apply (u : B₀) :
     toProdEquiv lA rA lB rB u = (u.fst, u.snd) := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_fst (p : A × B) :
     ((toProdEquiv lA rA lB rB).symm p).fst = p.1 := rfl
+
 @[simp, grind =] theorem toProdEquiv_symm_snd (p : A × B) :
     ((toProdEquiv lA rA lB rB).symm p).snd = p.2 := rfl
 
@@ -943,7 +1008,9 @@ variable (lA rA lB rB) in
 @[expose] def inl : A →ₗ[R] B₀ :=
   { toFun := fun x ↦ ⟨x, 0⟩, map_add' := fun _ _ ↦ by ext <;> simp,
     map_smul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inl_fst (x : A) : (inl lA rA lB rB x).fst = x := rfl
+
 @[simp, grind =] theorem inl_snd (x : A) : (inl lA rA lB rB x).snd = 0 := rfl
 
 variable (lA rA lB rB) in
@@ -951,7 +1018,9 @@ variable (lA rA lB rB) in
 @[expose] def inr : B →ₗ[R] B₀ :=
   { toFun := fun a ↦ ⟨0, a⟩, map_add' := fun _ _ ↦ by ext <;> simp,
     map_smul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inr_fst (a : B) : (inr lA rA lB rB a).fst = 0 := rfl
+
 @[simp, grind =] theorem inr_snd (a : B) : (inr lA rA lB rB a).snd = a := rfl
 
 variable (lA rA lB rB) in
@@ -960,6 +1029,7 @@ variable (lA rA lB rB) in
   { toFun := fun x ↦ ⟨x, 0⟩, map_zero' := by ext <;> simp,
     map_add' := fun _ _ ↦ by ext <;> simp, map_smul' := fun _ _ ↦ by ext <;> simp,
     map_mul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inlHom_apply (x : A) : inlHom lA rA lB rB x = inl lA rA lB rB x := rfl
 
 variable (lA rA lB rB) in
@@ -969,6 +1039,7 @@ variable (lA rA lB rB) in
   { toFun := fun a ↦ ⟨0, a⟩, map_zero' := by ext <;> simp,
     map_add' := fun _ _ ↦ by ext <;> simp, map_smul' := fun _ _ ↦ by ext <;> simp,
     map_mul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp, grind =] theorem inrHom_apply (a : B) : inrHom lA rA lB rB a = inr lA rA lB rB a := rfl
 
 /-- Decomposition `u = inl u.fst + inr u.snd` in `Bicrossed lA rA lB rB`. -/
@@ -977,6 +1048,7 @@ theorem inl_fst_add_inr_snd (u : B₀) :
 
 @[simp, grind =] theorem inl_mul_inr (x : A) (a : B) :
     inl lA rA lB rB x * inr lA rA lB rB a = ⟨rB a x, lA x a⟩ := by ext <;> simp
+
 @[simp, grind =] theorem inr_mul_inl (a : B) (x : A) :
     inr lA rA lB rB a * inl lA rA lB rB x = ⟨lB a x, rA x a⟩ := by ext <;> simp
 

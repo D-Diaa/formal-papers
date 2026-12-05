@@ -62,6 +62,7 @@ def complexEndptWeightLeft (a b : ℝ) (z : ℂ) : ℂ := ((b : ℂ) - z) / ((b 
 def complexEndptWeightRight (a b : ℝ) (z : ℂ) : ℂ := (z - a) / ((b : ℂ) - a)
 
 theorem endptWeightLeft_def (a b t : ℝ) : endptWeightLeft a b t = (b - t) / (b - a) := by rfl
+
 theorem endptWeightRight_def (a b t : ℝ) : endptWeightRight a b t = (t - a) / (b - a) := by rfl
 
 theorem complexEndptWeightLeft_def (a b : ℝ) (z : ℂ) :

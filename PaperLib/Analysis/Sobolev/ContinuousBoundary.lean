@@ -116,7 +116,9 @@ namespace IsContinuousChartWith
 variable {Omega : Set F} {e : F ≃ᵃⁱ[ℝ] WithLp 2 (ℝ × E)} {φ : E → ℝ} {a b : ℝ}
 
 theorem height_pos (h : Omega.IsContinuousChartWith e φ a b) : 0 < a := h.1
+
 theorem radius_pos (h : Omega.IsContinuousChartWith e φ a b) : 0 < b := h.2.1
+
 theorem continuous (h : Omega.IsContinuousChartWith e φ a b) : Continuous φ := h.2.2.1
 
 theorem image_inter_normalCylinder (h : Omega.IsContinuousChartWith e φ a b) :

@@ -419,6 +419,7 @@ private def tensorPowToExt : (r : ℕ) → TensorPow K V r →ₗ[K] ExteriorAlg
       { toFun := fun v ↦ (LinearMap.mulLeft K (ExteriorAlgebra.ι K v)).comp (tensorPowToExt r)
         map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp [map_add, add_mul]
         map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp [map_smul] }
+
 private lemma tensorPowToExt_mem : ∀ (r : ℕ) (x : TensorPow K V r),
     tensorPowToExt r x ∈ ExteriorPower K V r
   | 0, c => by rw [ExteriorPower, pow_zero]; exact Submodule.algebraMap_mem c.down
@@ -428,6 +429,7 @@ private lemma tensorPowToExt_mem : ∀ (r : ℕ) (x : TensorPow K V r),
       exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ v) (tensorPowToExt_mem r y)
     | add a b ha hb => exact (map_add (tensorPowToExt (r + 1)) (a : TensorPow K V (r + 1)) b) ▸
         Submodule.add_mem _ ha hb
+
 private lemma tensorPowToExt_surj (r : ℕ) :
     ∀ x ∈ ExteriorPower K V r, ∃ t : TensorPow K V r, tensorPowToExt r t = x := by
   intro x hx; induction hx using Submodule.pow_induction_on_left' with
@@ -435,6 +437,7 @@ private lemma tensorPowToExt_surj (r : ℕ) :
   | add _ _ _ _ _ ha hb =>
     obtain ⟨ta, rfl⟩ := ha; obtain ⟨tb, rfl⟩ := hb; exact ⟨ta + tb, map_add _ _ _⟩
   | mem_mul _ ha _ _ _ hb => obtain ⟨v, rfl⟩ := ha; obtain ⟨tb, rfl⟩ := hb; exact ⟨v ⊗ₜ[K] tb, rfl⟩
+
 private lemma tensorPowToExt_comm (F : Module.End K V) : ∀ (r : ℕ) (t : TensorPow K V r),
     tensorPowToExt r (tensorPowerMap r F t) = ExteriorAlgebra.map F (tensorPowToExt r t)
   | 0, c => (AlgHom.commutes (ExteriorAlgebra.map F) c.down).symm

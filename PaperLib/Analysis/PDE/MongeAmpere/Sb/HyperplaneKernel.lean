@@ -20,19 +20,20 @@ public import Mathlib.Topology.MetricSpace.Holder
 /-!
 # Hyperplane `C²` Extension and Master Tangential Kernel
 
-This module provides two foundational ingredients for boundary Schauder theory on half-spaces:
+This module provides foundational ingredients for boundary Schauder theory on half-spaces:
 
 1. **Hyperplane `C¹`/`C²` extension** (`hasFDerivAt_of_continuousOn_of_ker_compl`,
    `contDiffOn_one_of_ker_compl`, `contDiffOn_two_of_ker_compl`): a continuous function on an open
    set `U` whose Fréchet derivative exists outside a hyperplane `{ℓ x = 0}` and extends
    continuously across the hyperplane is differentiable everywhere on `U`.
-2. **Global `C^{2,α}` tangential mollifier corrector** (`tangentialCorrector`,
-   `euclideanTangentialCorrector`): for any bounded `α`-Hölder boundary datum `g : ℝᵐ → ℝ`
-   (`0 < α ≤ 1`), the even function
-   `w₀(t, y') = (1/2) t² ∫ ρ(z) g(y' + t • z) dz`
-   is globally `ContDiff ℝ 2` on all of `ℝ × ℝᵐ`, vanishes to first order on `{t = 0}`, satisfies
-   `∂₀₀ w₀(0, y') = g(y')` and `∂₀ₐ w₀(0, y') = ∂ₐᵦ w₀(0, y') = 0`, and has globally `α`-Hölder
-   second derivative with constant `C(m) · [g]_α`.
+2. **Isometric splitting of `ℝ^{m+1}`** (`splitFirstEquiv`, `normalProjL`, `tangentialProjL`,
+   `normalHessianForm`): canonical splitting of the normal and tangential coordinates on
+   `WithLp 2 (ℝ × EuclideanSpace ℝ (Fin m))`.
+3. **Master tangential kernel Hölder lemma** (`tangentialKernelIntegral`,
+   `holderWith_tangentialKernelIntegral`): if `K : ℝᵐ → F` is `C¹` with
+   `tsupport K ⊆ closedBall 0 1` and `g : ℝᵐ → ℝ` is globally `α`-Hölder (`0 < α ≤ 1`), then
+   `Ψ(t, y') = ∫ z, (g(y' + t • z) - g(y')) • K(z)` is globally `α`-Hölder on
+   `WithLp 2 (ℝ × ℝᵐ)` with constant `C(m, ‖K‖, ‖DK‖) · [g]_α`.
 -/
 
 @[expose] public section

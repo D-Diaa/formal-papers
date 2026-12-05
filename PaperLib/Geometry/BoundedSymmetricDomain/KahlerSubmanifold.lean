@@ -40,88 +40,110 @@ noncomputable def wirtingerDeriv (f : E → F) (z : E) : E →ₗ[ℂ] F where
   toFun u := (2 : ℂ)⁻¹ • (fderiv ℝ f z u - I • fderiv ℝ f z (I • u))
   map_add' u v := by simp only [smul_add, map_add]; module
   map_smul' c u := by simp only [← TauCeti.wirtingerDeriv_apply f z, map_smul, RingHom.id_apply]
+
 lemma wirtingerDeriv_apply (f : E → F) (z u : E) :
     wirtingerDeriv f z u = (2 : ℂ)⁻¹ • (fderiv ℝ f z u - I • fderiv ℝ f z (I • u)) := by rfl
+
 /-- Conjugate-linear `(0, 1)` Wirtinger derivative `∂̄f(z) : E →ₗ⋆[ℂ] F`. -/
 noncomputable def wirtingerBarDeriv (f : E → F) (z : E) : E →ₗ⋆[ℂ] F where
   toFun u := (2 : ℂ)⁻¹ • (fderiv ℝ f z u + I • fderiv ℝ f z (I • u))
   map_add' u v := by simp only [smul_add, map_add]; module
   map_smul' c u := by simp only [← TauCeti.conjWirtingerDeriv_apply f z, map_smulₛₗ]
+
 lemma wirtingerBarDeriv_apply (f : E → F) (z u : E) :
     wirtingerBarDeriv f z u = (2 : ℂ)⁻¹ • (fderiv ℝ f z u + I • fderiv ℝ f z (I • u)) := by rfl
+
 private lemma wirtingerDeriv_eq_tauCeti (f : E → F) (z u : E) : wirtingerDeriv f z u =
     TauCeti.wirtingerDeriv f z u := (TauCeti.wirtingerDeriv_apply f z u).symm
+
 private lemma wirtingerBarDeriv_eq_tauCeti (f : E → F) (z u : E) : wirtingerBarDeriv f z u =
     TauCeti.conjWirtingerDeriv f z u := (TauCeti.conjWirtingerDeriv_apply f z u).symm
+
 /-- The `(1, 0)` and `(0, 1)` Wirtinger derivatives sum to the real Fréchet derivative. -/
 @[simp, grind =] theorem wirtingerDeriv_add_wirtingerBarDeriv (f : E → F) (z u : E) : wirtingerDeriv
     f z u + wirtingerBarDeriv f z u = fderiv ℝ f z u := by
   rw [wirtingerDeriv_apply, wirtingerBarDeriv_apply]; module
+
 /-- Decomposition of the real Fréchet derivative into `(1, 0)` and `(0, 1)` Wirtinger parts. -/
 theorem fderiv_eq_wirtingerDeriv_add_wirtingerBarDeriv (f : E → F) (z u : E) : fderiv ℝ f z u =
     wirtingerDeriv f z u + wirtingerBarDeriv f z u := (wirtingerDeriv_add_wirtingerBarDeriv f z
     u).symm
+
 private lemma wirtingerDeriv_congr_of_eventuallyEq {f₁ f₂ : E → F} {z : E} (h : f₁ =ᶠ[𝓝 z] f₂) :
     wirtingerDeriv f₁ z = wirtingerDeriv f₂ z := by ext u; simp [wirtingerDeriv_apply, h.fderiv_eq]
+
 private lemma wirtingerBarDeriv_congr_of_eventuallyEq {f₁ f₂ : E → F} {z : E} (h : f₁ =ᶠ[𝓝 z] f₂) :
     wirtingerBarDeriv f₁ z = wirtingerBarDeriv f₂ z := by
   ext u; simp [wirtingerBarDeriv_apply, h.fderiv_eq]
+
 private lemma wirtingerDeriv_add {f₁ f₂ : E → F} {z : E} (hf₁ : DifferentiableAt ℝ f₁ z) (hf₂ :
     DifferentiableAt ℝ f₂ z) : wirtingerDeriv (fun w ↦ f₁ w + f₂ w) z = wirtingerDeriv f₁ z +
     wirtingerDeriv f₂ z := by
   ext u; simp only [wirtingerDeriv_eq_tauCeti, LinearMap.add_apply]
   exact congr($(TauCeti.wirtingerDeriv_add hf₁ hf₂) u)
+
 private lemma wirtingerDeriv_fintype_sum {ι : Type*} [Fintype ι] {f : ι → E → F} {z : E} (hf : ∀ i,
     DifferentiableAt ℝ (f i) z) (u : E) : wirtingerDeriv (fun w ↦ ∑ i, f i w) z u = ∑ i,
     wirtingerDeriv (f i) z u := by
   simp only [wirtingerDeriv_apply, fderiv_fun_sum fun i _ ↦ hf i, sum_apply, Finset.smul_sum, ←
     Finset.sum_sub_distrib]
+
 private lemma wirtingerBarDeriv_fintype_sum {ι : Type*} [Fintype ι] {f : ι → E → F} {z : E} (hf : ∀
     i, DifferentiableAt ℝ (f i) z) (u : E) : wirtingerBarDeriv (fun w ↦ ∑ i, f i w) z u = ∑ i,
     wirtingerBarDeriv (f i) z u := by
   simp only [wirtingerBarDeriv_apply, fderiv_fun_sum fun i _ ↦ hf i, sum_apply, Finset.smul_sum, ←
     Finset.sum_add_distrib]
+
 private lemma wirtingerDeriv_sum₂ {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] {f : ι₁ → ι₂ → E → ℂ} {z
     u : E} (hf : ∀ i j, DifferentiableAt ℝ (f i j) z) : wirtingerDeriv (fun ζ ↦ ∑ i, ∑ j, f i j ζ) z
     u = ∑ i, ∑ j, wirtingerDeriv (f i j) z u := (wirtingerDeriv_fintype_sum (fun i ↦
     DifferentiableAt.fun_sum fun j _ ↦ hf i j) u).trans (Finset.sum_congr rfl fun i _ ↦
     wirtingerDeriv_fintype_sum (hf i) u)
+
 private lemma wirtingerBarDeriv_sum₂ {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] {f : ι₁ → ι₂ → E → ℂ}
     {z u : E} (hf : ∀ i j, DifferentiableAt ℝ (f i j) z) : wirtingerBarDeriv (fun ζ ↦ ∑ i, ∑ j, f i
     j ζ) z u = ∑ i, ∑ j, wirtingerBarDeriv (f i j) z u := (wirtingerBarDeriv_fintype_sum (fun i ↦
     DifferentiableAt.fun_sum fun j _ ↦ hf i j) u).trans (Finset.sum_congr rfl fun i _ ↦
     wirtingerBarDeriv_fintype_sum (hf i) u)
+
 private lemma wirtingerDeriv_sum₃ {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂] [Fintype ι₃] {f : ι₁
     → ι₂ → ι₃ → E → ℂ} {z u : E} (hf : ∀ i j m, DifferentiableAt ℝ (f i j m) z) : wirtingerDeriv
     (fun ζ ↦ ∑ i, ∑ j, ∑ m, f i j m ζ) z u = ∑ i, ∑ j, ∑ m, wirtingerDeriv (f i j m) z u :=
     (wirtingerDeriv_sum₂ fun i j ↦ DifferentiableAt.fun_sum fun m _ ↦ hf i j m).trans
     (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ wirtingerDeriv_fintype_sum (hf i
     j) u)
+
 /-- Complex scalar multiplication commutes with `wirtingerDeriv`. -/
 @[simp] theorem wirtingerDeriv_const_smul (c : ℂ) (f : E → F) (z : E) : wirtingerDeriv (fun w ↦ c •
     f w) z = c • wirtingerDeriv f z := by
   ext u; rw [show (fun w ↦ c • f w) = c • f from rfl]
   simp only [wirtingerDeriv_apply, fderiv_const_smul_field c, Pi.smul_apply, smul_apply,
     LinearMap.smul_apply]; module
+
 /-- Complex scalar multiplication commutes with `wirtingerBarDeriv`. -/
 @[simp] theorem wirtingerBarDeriv_const_smul (c : ℂ) (f : E → F) (z : E) : wirtingerBarDeriv (fun w
     ↦ c • f w) z = c • wirtingerBarDeriv f z := by
   ext u; simp only [wirtingerBarDeriv_eq_tauCeti, LinearMap.smul_apply]
   exact congr($(TauCeti.conjWirtingerDeriv_const_smul (g := f) (x := z) c) u)
+
 /-- If `f` is complex differentiable at `z`, `wirtingerDeriv f z` agrees with `fderiv ℂ f z`. -/
 theorem wirtingerDeriv_eq_fderiv {f : E → F} {z : E} (hf : DifferentiableAt ℂ f z) : wirtingerDeriv
     f z = (fderiv ℂ f z).toLinearMap := by
   ext u; rw [wirtingerDeriv_eq_tauCeti, hf.wirtingerDeriv_eq_fderiv]; rfl
+
 /-- Pointwise evaluation of `wirtingerDeriv` on a map complex differentiable at `z`. -/
 theorem wirtingerDeriv_apply_of_differentiableAt {f : E → F} {z : E} (hf : DifferentiableAt ℂ f z)
     (u : E) : wirtingerDeriv f z u = fderiv ℂ f z u := congr($(wirtingerDeriv_eq_fderiv hf) u)
+
 /-- Cauchy–Riemann vanishing of `wirtingerBarDeriv` when `DifferentiableAt ℂ f z`. -/
 theorem wirtingerBarDeriv_eq_zero {f : E → F} {z : E} (hf : DifferentiableAt ℂ f z) :
     wirtingerBarDeriv f z = 0 := by
   ext u; rw [wirtingerBarDeriv_eq_tauCeti, hf.conjWirtingerDeriv_eq_zero]; rfl
+
 /-- Pointwise Cauchy–Riemann vanishing of `wirtingerBarDeriv` for `DifferentiableAt ℂ f z`. -/
 theorem wirtingerBarDeriv_apply_of_differentiableAt {f : E → F} {z : E} (hf : DifferentiableAt ℂ f
     z) (u : E) : wirtingerBarDeriv f z u = 0 := congr($(wirtingerBarDeriv_eq_zero hf) u)
+
 /-- If `f` is eventually even near `0`, its real Fréchet derivative at `0` vanishes. -/
 theorem fderiv_zero_of_eventuallyEq_neg {f : E → F} (h : (fun z ↦ f (-z)) =ᶠ[𝓝 0] f) : fderiv ℝ f 0
     = 0 := by
@@ -134,52 +156,63 @@ theorem fderiv_zero_of_eventuallyEq_neg {f : E → F} (h : (fun z ↦ f (-z)) =�
       rw [two_smul]; exact eq_neg_iff_add_eq_zero.mp hu.symm
     exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
   · exact fderiv_zero_of_not_differentiableAt hf
+
 /-- If `f` is globally even (`∀ z, f (-z) = f z`), `fderiv ℝ f 0 = 0`. -/
 theorem fderiv_zero_of_even {f : E → F} (h : ∀ z, f (-z) = f z) : fderiv ℝ f 0 = 0 :=
     fderiv_zero_of_eventuallyEq_neg (Eventually.of_forall h)
+
 /-- If `f` is eventually even near `0`, `wirtingerDeriv f 0 = 0`. -/
 theorem wirtingerDeriv_zero_of_eventuallyEq_neg {f : E → F} (h : (fun z ↦ f (-z)) =ᶠ[𝓝 0] f) :
     wirtingerDeriv f 0 = 0 := by
   ext u; simp [wirtingerDeriv_apply, fderiv_zero_of_eventuallyEq_neg h]
+
 /-- If `f` is eventually even near `0`, `wirtingerBarDeriv f 0 = 0`. -/
 theorem wirtingerBarDeriv_zero_of_eventuallyEq_neg {f : E → F} (h : (fun z ↦ f (-z)) =ᶠ[𝓝 0] f) :
     wirtingerBarDeriv f 0 = 0 := by
   ext u; simp [wirtingerBarDeriv_apply, fderiv_zero_of_eventuallyEq_neg h]
+
 /-- If `f` is globally even (`∀ z, f (-z) = f z`), `wirtingerDeriv f 0 = 0`. -/
 theorem wirtingerDeriv_zero_of_even {f : E → F} (h : ∀ z, f (-z) = f z) : wirtingerDeriv f 0 = 0 :=
     wirtingerDeriv_zero_of_eventuallyEq_neg (Eventually.of_forall h)
+
 /-- If `f` is globally even (`∀ z, f (-z) = f z`), `wirtingerBarDeriv f 0 = 0`. -/
 theorem wirtingerBarDeriv_zero_of_even {f : E → F} (h : ∀ z, f (-z) = f z) : wirtingerBarDeriv f 0 =
     0 := wirtingerBarDeriv_zero_of_eventuallyEq_neg (Eventually.of_forall h)
+
 /-- Conjugation rule: `∂̄(conj ∘ f) = conj ∘ ∂f`. -/
 @[simp] theorem wirtingerBarDeriv_conj_apply (f : E → ℂ) (z u : E) : wirtingerBarDeriv (fun w ↦
     starRingEnd ℂ (f w)) z u = starRingEnd ℂ (wirtingerDeriv f z u) := by
   rw [wirtingerBarDeriv_apply, wirtingerDeriv_apply, show fderiv ℝ (fun w ↦ starRingEnd ℂ (f w)) z =
     (conjCLE : ℂ →L[ℝ] ℂ).comp (fderiv ℝ f z) from conjCLE.comp_fderiv]; apply Complex.ext <;> simp
     [sub_eq_add_neg]
+
 /-- Conjugation rule: `∂(conj ∘ f) = conj ∘ ∂̄f`. -/
 @[simp] theorem wirtingerDeriv_conj_apply (f : E → ℂ) (z u : E) : wirtingerDeriv (fun w ↦
     starRingEnd ℂ (f w)) z u = starRingEnd ℂ (wirtingerBarDeriv f z u) := by
   rw [wirtingerDeriv_apply, wirtingerBarDeriv_apply, show fderiv ℝ (fun w ↦ starRingEnd ℂ (f w)) z =
     (conjCLE : ℂ →L[ℝ] ℂ).comp (fderiv ℝ f z) from conjCLE.comp_fderiv]; apply Complex.ext <;> simp
     [sub_eq_add_neg]
+
 private lemma fderiv_comp_holomorphic_apply {F_map : E₁ → E₂} {h : E₂ → F} {z : E₁} (hh :
     DifferentiableAt ℝ h (F_map z)) (hF : DifferentiableAt ℂ F_map z) (a : E₁) : fderiv ℝ (h ∘
     F_map) z a = fderiv ℝ h (F_map z) (fderiv ℂ F_map z a) := by
   rw [fderiv_comp z hh (hF.restrictScalars ℝ), ContinuousLinearMap.comp_apply,
     hF.fderiv_restrictScalars ℝ]; rfl
+
 /-- Chain rule for `wirtingerDeriv` along holomorphic `F_map` and real-differentiable `h`. -/
 theorem wirtingerDeriv_comp_holomorphic_apply {F_map : E₁ → E₂} {h : E₂ → F} {z : E₁} (hh :
     DifferentiableAt ℝ h (F_map z)) (hF : DifferentiableAt ℂ F_map z) (u : E₁) : wirtingerDeriv (h ∘
     F_map) z u = wirtingerDeriv h (F_map z) (fderiv ℂ F_map z u) := by
   rw [wirtingerDeriv_apply, wirtingerDeriv_apply, fderiv_comp_holomorphic_apply hh hF,
     fderiv_comp_holomorphic_apply hh hF, map_smul]
+
 /-- Chain rule for `wirtingerBarDeriv` along holomorphic `F_map` and real-differentiable `h`. -/
 theorem wirtingerBarDeriv_comp_holomorphic_apply {F_map : E₁ → E₂} {h : E₂ → F} {z : E₁} (hh :
     DifferentiableAt ℝ h (F_map z)) (hF : DifferentiableAt ℂ F_map z) (u : E₁) : wirtingerBarDeriv
     (h ∘ F_map) z u = wirtingerBarDeriv h (F_map z) (fderiv ℂ F_map z u) := by
   rw [wirtingerBarDeriv_apply, wirtingerBarDeriv_apply, fderiv_comp_holomorphic_apply hh hF,
     fderiv_comp_holomorphic_apply hh hF, map_smul]
+
 private lemma wirtingerDeriv_clm_comp (L : F₁ →L[ℂ] F₂) {f : E → F₁} {z : E} (hf : DifferentiableAt
     ℝ f z) (u : E) : wirtingerDeriv (fun z' ↦ L (f z')) z u = L (wirtingerDeriv f z u) := by
   let Lr : F₁ →L[ℝ] F₂ := L.restrictScalars ℝ
@@ -188,6 +221,7 @@ private lemma wirtingerDeriv_clm_comp (L : F₁ →L[ℂ] F₂) {f : E → F₁}
     rfl
   rw [wirtingerDeriv_apply, wirtingerDeriv_apply, hL u, hL (I • u), L.map_smul, L.map_sub,
     L.map_smul]
+
 private lemma wirtingerDeriv_conj_mul_mul {q r s : E → ℂ} {z : E} (hq : DifferentiableAt ℂ q z)
     (hr : DifferentiableAt ℝ r z) (hs : DifferentiableAt ℝ s z) (u : E) : wirtingerDeriv (fun w ↦
     starRingEnd ℂ (q w) * (r w * s w)) z u = starRingEnd ℂ (q z) * (r z * wirtingerDeriv s z u +
@@ -201,6 +235,7 @@ private lemma wirtingerDeriv_conj_mul_mul {q r s : E → ℂ} {z : E} (hq : Diff
     ℂ).differentiableAt.comp z (hq.restrictScalars ℝ)
   rw [hmul hqc (hr.fun_mul hs), hmul hr hs, wirtingerDeriv_conj_apply,
     wirtingerBarDeriv_apply_of_differentiableAt hq u, map_zero, zero_mul, add_zero]
+
 private lemma wirtingerDeriv_wirtingerDeriv_comm {ψ : E → F} {z : E} (hψ : ContDiffAt ℝ 2 ψ z) (u
     v : E) : wirtingerDeriv (fun y ↦ wirtingerDeriv ψ y v) z u = wirtingerDeriv (fun y ↦
     wirtingerDeriv ψ y u) z v := by
@@ -215,6 +250,7 @@ private lemma wirtingerDeriv_wirtingerDeriv_comm {ψ : E → F} {z : E} (hψ : C
   rw [wirtingerDeriv_apply, wirtingerDeriv_apply, (hd v).fderiv, (hd u).fderiv]
   simp only [smul_apply, sub_apply, ContinuousLinearMap.flip_apply, hsymm u v, hsymm (I • u) v,
     hsymm u (I • v), hsymm (I • u) (I • v)]; module
+
 private lemma contDiffAt_leviForm_apply {Φ : E → ℝ} {z : E} {m n : WithTop ℕ∞} (hΦ : ContDiffAt ℝ n
     Φ z) (hmn : m + 2 ≤ n) (w v : E) : ContDiffAt ℝ m (fun z' ↦ TauCeti.leviForm Φ z' w v) z := by
   have hD2 : ContDiffAt ℝ m (fun z' ↦ fderiv ℝ (fderiv ℝ Φ) z') z :=
@@ -236,39 +272,49 @@ variable {Φ : E → ℝ} {g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ} {U : Se
 def IsKahlerPotentialMetricOn (Φ : E → ℝ) (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (U : Set E) : Prop := IsOpen
     U ∧ ContDiffOn ℝ 4 Φ U ∧ (∀ z ∈ U, g z = TauCeti.leviForm Φ z) ∧ ∀ z ∈ U, ∀ v : E, v ≠ 0 → 0 <
     (g z v v).re
+
 lemma isKahlerPotentialMetricOn_def (Φ : E → ℝ) (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (U : Set E) :
     IsKahlerPotentialMetricOn Φ g U = (IsOpen U ∧ ContDiffOn ℝ 4 Φ U ∧
       (∀ z ∈ U, g z = TauCeti.leviForm Φ z) ∧ ∀ z ∈ U, ∀ v : E, v ≠ 0 → 0 < (g z v v).re) := by rfl
+
 @[simp, grind =] lemma isKahlerPotentialMetricOn_iff :
     IsKahlerPotentialMetricOn Φ g U ↔ IsOpen U ∧ ContDiffOn ℝ 4 Φ U ∧
       (∀ z ∈ U, g z = TauCeti.leviForm Φ z) ∧ ∀ z ∈ U, ∀ v : E, v ≠ 0 → 0 < (g z v v).re := by rfl
+
 private lemma IsKahlerPotentialMetricOn.contDiffAt_apply (h : IsKahlerPotentialMetricOn Φ g U)
     {z : E} (hz : z ∈ U) (w v : E) : ContDiffAt ℝ 2 (fun z' ↦ g z' w v) z :=
   (contDiffAt_leviForm_apply (h.2.1.contDiffAt (h.1.mem_nhds hz)) (by norm_num) w
     v).congr_of_eventuallyEq
     (eventually_of_mem (h.1.mem_nhds hz) fun y hy ↦ congr($(h.2.2.1 y hy) w v))
+
 private lemma IsKahlerPotentialMetricOn.differentiableAt_apply (h : IsKahlerPotentialMetricOn Φ g U)
     {z : E} (hz : z ∈ U) (w v : E) : DifferentiableAt ℝ (fun z' ↦ g z' w v) z :=
   (h.contDiffAt_apply hz w v).differentiableAt (by norm_num)
+
 private lemma IsKahlerPotentialMetricOn.conj_apply (h : IsKahlerPotentialMetricOn Φ g U) {z : E}
     (hz : z ∈ U) (w v : E) : starRingEnd ℂ (g z w v) = g z v w := by
   rw [h.2.2.1 z hz]
   exact (TauCeti.isSymm_leviForm ((h.2.1.contDiffAt (h.1.mem_nhds hz)).of_le (by norm_num))).eq w v
+
 private lemma IsKahlerPotentialMetricOn.coe_re_apply_self (h : IsKahlerPotentialMetricOn Φ g U) {z :
     E} (hz : z ∈ U) (v : E) : ((g z v v).re : ℂ) = g z v v := by
   rw [h.2.2.1 z hz, TauCeti.leviForm_apply_self
     ((h.2.1.contDiffAt (h.1.mem_nhds hz)).of_le (by norm_num)) v, ofReal_re]
+
 /-- `F : E₁ → E₂` is a holomorphic isometry from `(U₁, g₁)` into `(W, g₂)`. -/
 def IsHolomorphicIsometryOn (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ) (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ] ℂ) (U₁ :
     Set E₁) (W : Set E₂) (F : E₁ → E₂) : Prop := MapsTo F U₁ W ∧ DifferentiableOn ℂ F U₁ ∧ ∀ z ∈ U₁,
     ∀ u v : E₁, g₂ (F z) (fderiv ℂ F z u) (fderiv ℂ F z v) = g₁ z u v
+
 lemma isHolomorphicIsometryOn_def (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ) (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ] ℂ)
     (U₁ : Set E₁) (W : Set E₂) (F : E₁ → E₂) :
     IsHolomorphicIsometryOn g₁ g₂ U₁ W F = (MapsTo F U₁ W ∧ DifferentiableOn ℂ F U₁ ∧
       ∀ z ∈ U₁, ∀ u v : E₁, g₂ (F z) (fderiv ℂ F z u) (fderiv ℂ F z v) = g₁ z u v) := by rfl
+
 @[simp, grind =] lemma isHolomorphicIsometryOn_iff :
     IsHolomorphicIsometryOn g₁ g₂ U₁ W F ↔ MapsTo F U₁ W ∧ DifferentiableOn ℂ F U₁ ∧
       ∀ z ∈ U₁, ∀ u v : E₁, g₂ (F z) (fderiv ℂ F z u) (fderiv ℂ F z v) = g₁ z u v := by rfl
+
 /-- Every holomorphic isometry out of a point with positive definite metric is an immersion. -/
 theorem IsHolomorphicIsometryOn.fderiv_injective (hF : IsHolomorphicIsometryOn g₁ g₂ U₁ W F) {z :
     E₁} (hz : z ∈ U₁) (hpos : ∀ v : E₁, v ≠ 0 → 0 < (g₁ z v v).re) : Injective (fderiv ℂ F z) := by
@@ -294,6 +340,7 @@ theorem leviForm_norm_sq (z : E) : TauCeti.leviForm (fun w : E ↦ ‖w‖ ^ 2) 
     linear_combination (2 : ℂ)⁻¹ * (inner ℂ y u - inner ℂ u y) * I_mul_I
   simp_rw [hbar]
   rw [((innerSL ℂ u).differentiableAt (x := z)).wirtingerDeriv_eq_fderiv, (innerSL ℂ u).fderiv]; rfl
+
 /-- On every open `U ⊆ E`, `z ↦ ‖z‖ ^ 2` defines a Kähler potential metric for `innerₛₗ ℂ`. -/
 theorem isKahlerPotentialMetricOn_norm_sq {U : Set E} (hU : IsOpen U) : IsKahlerPotentialMetricOn
     (fun z : E ↦ ‖z‖ ^ 2) (fun _ ↦ innerₛₗ ℂ) U := by
@@ -314,6 +361,7 @@ private noncomputable def metricDualFunctional
     (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z v : E) : StrongDual ℂ E :=
   LinearMap.toContinuousLinearMap
     { toFun := fun w ↦ starRingEnd ℂ (g z w v), map_add' := by simp, map_smul' := by simp }
+
 /-- Hermitian metric endomorphism `metricOp g z : E →ₗ[ℂ] E` for `g z`. -/
 noncomputable def metricOp (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z : E) : E →ₗ[ℂ] E :=
   have h (w v : E) : inner ℂ w ((InnerProductSpace.toDual ℂ E).symm
@@ -323,42 +371,51 @@ noncomputable def metricOp (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z : E
     map_add' := fun v₁ v₂ ↦ ext_inner_left ℂ fun w ↦ by rw [inner_add_right, h, h, h, map_add]
     map_smul' := fun c v ↦ ext_inner_left ℂ fun w ↦ by
       rw [inner_smul_right, RingHom.id_apply, h, h, map_smul, smul_eq_mul] }
+
 /-- Defining inner-product identity for `metricOp`: `inner ℂ w (metricOp g z v) = g z w v`. -/
 @[simp, grind =] theorem inner_metricOp_apply (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z w v : E) : inner ℂ w
     (metricOp g z v) = g z w v := by
   change inner ℂ w ((InnerProductSpace.toDual ℂ E).symm (metricDualFunctional g z v)) = g z w v
   rw [← inner_conj_symm, InnerProductSpace.toDual_symm_apply]; simp [metricDualFunctional]
+
 /-- On a finite-dimensional complex Hilbert space, `metricOp g z` is bijective iff injective. -/
 theorem metricOp_bijective_iff_injective (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z : E) : Bijective (metricOp
     g z) ↔ Injective (metricOp g z) := ⟨Bijective.injective, fun hinj ↦ ⟨hinj,
     LinearMap.injective_iff_surjective.mp hinj⟩⟩
+
 /-- If `g z` has strictly positive real diagonal on nonzero vectors, `metricOp g z` is injective. -/
 theorem metricOp_injective_of_re_pos {z : E} (hpos : ∀ w : E, w ≠ 0 → 0 < (g z w w).re) : Injective
     (metricOp g z) := by
   rw [injective_iff_map_eq_zero]; intro v hv; by_contra hv0; have hlt := hpos v hv0
   rw [← inner_metricOp_apply, hv, inner_zero_right, zero_re] at hlt; exact lt_irrefl 0 hlt
+
 /-- If `g z` has strictly positive real diagonal on nonzero vectors, `metricOp g z` is bijective. -/
 theorem metricOp_bijective_of_re_pos {z : E} (hpos : ∀ w : E, w ≠ 0 → 0 < (g z w w).re) : Bijective
     (metricOp g z) := (metricOp_bijective_iff_injective g z).mpr (metricOp_injective_of_re_pos hpos)
+
 /-- Kähler `(1, 0)`-connection Christoffel operator `Γ_z(u, v)` (`0` when degenerate). -/
 noncomputable def kahlerChristoffel (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u v : E) : E := by
   classical
   exact if hg : Injective (metricOp g z) then
     (LinearEquiv.ofBijective (metricOp g z) ((metricOp_bijective_iff_injective g z).mpr hg)).symm
       (wirtingerDeriv (fun z' ↦ metricOp g z' v) z u) else 0
+
 lemma kahlerChristoffel_def (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u v : E) :
     kahlerChristoffel g z u v = @dite _ (Injective (metricOp g z)) (Classical.propDecidable _)
       (fun hg ↦ (LinearEquiv.ofBijective (metricOp g z) ((metricOp_bijective_iff_injective g z).mpr
         hg)).symm (wirtingerDeriv (fun z' ↦ metricOp g z' v) z u)) (fun _ ↦ 0) := by rfl
+
 /-- When `metricOp g z` is not injective, `kahlerChristoffel g z u v = 0`. -/
 theorem kahlerChristoffel_of_not_injective {z : E} (hg : ¬ Injective (metricOp g z)) (u v : E) :
     kahlerChristoffel g z u v = 0 := by rw [kahlerChristoffel_def]; split_ifs; rfl
+
 private lemma differentiableAt_metricOp_of_forall {z v : E} (hd : ∀ w : E, DifferentiableAt ℝ (fun
     z' ↦ g z' w v) z) : DifferentiableAt ℝ (fun z' ↦ metricOp g z' v) z := by
   let b := stdOrthonormalBasis ℂ E
   rw [show (fun z' ↦ metricOp g z' v) = fun z' ↦ ∑ i, g z' (b i) v • b i from funext fun z' ↦ by
     simpa only [b.repr_apply_apply, inner_metricOp_apply] using (b.sum_repr (metricOp g z' v)).symm]
   exact DifferentiableAt.fun_sum fun i _ ↦ (hd (b i)).smul_const (b i)
+
 /-- Defining sesquilinear characterization of `kahlerChristoffel`. -/
 theorem kahlerChristoffel_spec {z v : E} (hg : Injective (metricOp g z)) (hd : ∀ w : E,
     DifferentiableAt ℝ (fun z' ↦ g z' w v) z) (u w : E) : g z w (kahlerChristoffel g z u v) =
@@ -371,26 +428,33 @@ theorem kahlerChristoffel_spec {z v : E} (hg : Injective (metricOp g z)) (hd : �
   rw [← inner_metricOp_apply, hm]
   simpa only [innerSL_apply_apply, inner_metricOp_apply] using (wirtingerDeriv_clm_comp (innerSL ℂ
     w) (differentiableAt_metricOp_of_forall hd) u).symm
+
 /-- Uniqueness of the Kähler Christoffel vector characterized by `g z w Γ = wirtingerDeriv ...`. -/
 theorem eq_kahlerChristoffel_of_forall_eq {z u v Γ : E} (hg : Injective (metricOp g z)) (hd : ∀ w :
     E, DifferentiableAt ℝ (fun z' ↦ g z' w v) z) (hΓ : ∀ w : E, g z w Γ = wirtingerDeriv (fun z' ↦ g
     z' w v) z u) : Γ = kahlerChristoffel g z u v := by
   apply hg; apply ext_inner_left ℂ; intro w
   rw [inner_metricOp_apply, inner_metricOp_apply, hΓ w, kahlerChristoffel_spec hg hd u w]
+
 @[simp] lemma kahlerChristoffel_zero_left (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z v : E) :
     kahlerChristoffel g z 0 v = 0 := by rw [kahlerChristoffel_def]; split_ifs <;> simp
+
 lemma kahlerChristoffel_add_left (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u₁ u₂ v : E) : kahlerChristoffel g
     z (u₁ + u₂) v = kahlerChristoffel g z u₁ v + kahlerChristoffel g z u₂ v := by
   simp only [kahlerChristoffel_def]; split_ifs <;> simp
+
 lemma kahlerChristoffel_smul_left (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z : E) (c : ℂ) (u v : E) :
     kahlerChristoffel g z (c • u) v = c • kahlerChristoffel g z u v := by
   simp only [kahlerChristoffel_def]; split_ifs <;> simp [map_smul]
+
 @[simp] lemma kahlerChristoffel_zero_right (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u : E) :
     kahlerChristoffel g z u 0 = 0 := by
   rw [kahlerChristoffel_def]; split_ifs <;> simp [wirtingerDeriv_apply]
+
 lemma kahlerChristoffel_smul_right (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z : E) (c : ℂ) (u v : E) :
     kahlerChristoffel g z u (c • v) = c • kahlerChristoffel g z u v := by
   simp only [kahlerChristoffel_def]; split_ifs <;> simp [map_smul, wirtingerDeriv_const_smul]
+
 lemma kahlerChristoffel_add_right {z v₁ v₂ : E} (hd₁ : ∀ w : E, DifferentiableAt ℝ (fun z' ↦ g z' w
     v₁) z) (hd₂ : ∀ w : E, DifferentiableAt ℝ (fun z' ↦ g z' w v₂) z) (u : E) : kahlerChristoffel g
     z u (v₁ + v₂) = kahlerChristoffel g z u v₁ + kahlerChristoffel g z u v₂ := by
@@ -398,6 +462,7 @@ lemma kahlerChristoffel_add_right {z v₁ v₂ : E} (hd₁ : ∀ w : E, Differen
   · simp only [map_add, wirtingerDeriv_add (differentiableAt_metricOp_of_forall hd₁)
       (differentiableAt_metricOp_of_forall hd₂), LinearMap.add_apply]
   · simp
+
 /-- On a constant Hermitian form, `kahlerChristoffel` vanishes identically. -/
 @[simp] theorem kahlerChristoffel_const (g₀ : E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u v : E) : kahlerChristoffel
     (fun _ ↦ g₀) z u v = 0 := by
@@ -405,6 +470,7 @@ lemma kahlerChristoffel_add_right {z v₁ v₂ : E} (hd₁ : ∀ w : E, Differen
   · rw [show (fun z' : E ↦ metricOp (fun _ : E ↦ g₀) z' v) = fun _ ↦ metricOp (fun _ ↦ g₀) z v
       from funext fun z' ↦ ext_inner_left ℂ fun w ↦ by simp]; simp [wirtingerDeriv_apply]
   · rfl
+
 /-- If `g` is eventually even near `0`, `kahlerChristoffel g 0` vanishes identically. -/
 theorem kahlerChristoffel_zero_of_eventuallyEq_neg (h : (fun z ↦ g (-z)) =ᶠ[𝓝 0] g) (u v : E) :
     kahlerChristoffel g 0 u v = 0 := by
@@ -414,9 +480,11 @@ theorem kahlerChristoffel_zero_of_eventuallyEq_neg (h : (fun z ↦ g (-z)) =ᶠ[
         rw [inner_metricOp_apply, inner_metricOp_apply]; exact congr($hz w v)
     rw [congr($(wirtingerDeriv_zero_of_eventuallyEq_neg hm) u)]; simp
   · rfl
+
 /-- If `g` is globally even (`∀ z, g (-z) = g z`), `kahlerChristoffel g 0 u v = 0`. -/
 theorem kahlerChristoffel_zero_of_even (h : ∀ z, g (-z) = g z) (u v : E) : kahlerChristoffel g 0 u v
     = 0 := kahlerChristoffel_zero_of_eventuallyEq_neg (Eventually.of_forall h) u v
+
 /-- Torsion-freeness (symmetry) of the Kähler connection for a `C³` potential `Φ`. -/
 theorem kahlerChristoffel_symm {z : E} (hΦ : ContDiffAt ℝ 3 Φ z) (hg : g =ᶠ[𝓝 z] TauCeti.leviForm Φ)
     (u v : E) : kahlerChristoffel g z u v = kahlerChristoffel g z v u := by
@@ -438,82 +506,104 @@ theorem kahlerChristoffel_symm {z : E} (hΦ : ContDiffAt ℝ 3 Φ z) (hg : g =�
     exact wirtingerDeriv_wirtingerDeriv_comm
       (hΦ_coe.conjWirtingerDeriv_apply (m := 2) (by norm_num) w) u v
   · rw [kahlerChristoffel_of_not_injective hinj, kahlerChristoffel_of_not_injective hinj]
+
 private lemma IsKahlerPotentialMetricOn.kahlerChristoffel_spec (h : IsKahlerPotentialMetricOn Φ g U)
     {z : E} (hz : z ∈ U) (u v w : E) : g z w (kahlerChristoffel g z u v) = wirtingerDeriv (fun z' ↦
     g z' w v) z u := Complex.kahlerChristoffel_spec (metricOp_injective_of_re_pos (h.2.2.2 z hz))
     (fun w' ↦ h.differentiableAt_apply hz w' v) u w
+
 private lemma IsKahlerPotentialMetricOn.kahlerChristoffel_symm (h : IsKahlerPotentialMetricOn Φ g U)
     {z : E} (hz : z ∈ U) (u v : E) : kahlerChristoffel g z u v = kahlerChristoffel g z v u :=
   Complex.kahlerChristoffel_symm ((h.2.1.contDiffAt (h.1.mem_nhds hz)).of_le (by norm_num))
     (eventually_of_mem (h.1.mem_nhds hz) fun y hy ↦ h.2.2.1 y hy) u v
+
 private lemma IsKahlerPotentialMetricOn.kahlerChristoffel_add_right (h : IsKahlerPotentialMetricOn Φ
     g U) {z : E} (hz : z ∈ U) (u v₁ v₂ : E) : kahlerChristoffel g z u (v₁ + v₂) = kahlerChristoffel
     g z u v₁ + kahlerChristoffel g z u v₂ := Complex.kahlerChristoffel_add_right (fun w ↦
     h.differentiableAt_apply hz w v₁) (fun w ↦ h.differentiableAt_apply hz w v₂) u
+
 /-- Holomorphic second fundamental form `σ_z(u, v) : E₂` of `F : E₁ → E₂` for `g₁` and `g₂`. -/
 noncomputable def holomorphicSecondFundForm (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ) (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂
     →ₗ[ℂ] ℂ) (F : E₁ → E₂) (z u v : E₁) : E₂ := fderiv ℂ (fderiv ℂ F) z u v + kahlerChristoffel g₂
     (F z) (fderiv ℂ F z u) (fderiv ℂ F z v) - fderiv ℂ F z (kahlerChristoffel g₁ z u v)
+
 lemma holomorphicSecondFundForm_def (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ)
     (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ] ℂ) (F : E₁ → E₂) (z u v : E₁) :
     holomorphicSecondFundForm g₁ g₂ F z u v = fderiv ℂ (fderiv ℂ F) z u v +
       kahlerChristoffel g₂ (F z) (fderiv ℂ F z u) (fderiv ℂ F z v) -
       fderiv ℂ F z (kahlerChristoffel g₁ z u v) := by rfl
+
 @[simp] lemma holomorphicSecondFundForm_zero_left (z v : E₁) :
     holomorphicSecondFundForm g₁ g₂ F z 0 v = 0 := by simp [holomorphicSecondFundForm_def]
+
 @[simp] lemma holomorphicSecondFundForm_zero_right (z u : E₁) :
     holomorphicSecondFundForm g₁ g₂ F z u 0 = 0 := by simp [holomorphicSecondFundForm_def]
+
 lemma holomorphicSecondFundForm_add_left (z u₁ u₂ v : E₁) : holomorphicSecondFundForm g₁ g₂ F z (u₁
     + u₂) v = holomorphicSecondFundForm g₁ g₂ F z u₁ v + holomorphicSecondFundForm g₁ g₂ F z u₂ v :=
     by
   simp only [holomorphicSecondFundForm_def, map_add, add_apply, kahlerChristoffel_add_left]; abel
+
 lemma holomorphicSecondFundForm_smul_left (z : E₁) (c : ℂ) (u v : E₁) : holomorphicSecondFundForm g₁
     g₂ F z (c • u) v = c • holomorphicSecondFundForm g₁ g₂ F z u v := by
   simp only [holomorphicSecondFundForm_def, map_smul, smul_apply, kahlerChristoffel_smul_left,
     smul_sub, smul_add]
+
 lemma holomorphicSecondFundForm_smul_right (z : E₁) (c : ℂ) (u v : E₁) : holomorphicSecondFundForm
     g₁ g₂ F z u (c • v) = c • holomorphicSecondFundForm g₁ g₂ F z u v := by
   simp only [holomorphicSecondFundForm_def, map_smul, kahlerChristoffel_smul_right, smul_sub,
     smul_add]
+
 /-- At a symmetric origin (`F 0 = 0`, `g₁`, `g₂` even), `σ_0(u, v) = d²F_0(u, v)`. -/
 theorem holomorphicSecondFundForm_at_origin (hF0 : F 0 = 0) (hg₁ : ∀ z, g₁ (-z) = g₁ z) (hg₂ : ∀ w,
     g₂ (-w) = g₂ w) (u v : E₁) : holomorphicSecondFundForm g₁ g₂ F 0 u v = fderiv ℂ (fderiv ℂ F) 0 u
     v := by
   rw [holomorphicSecondFundForm_def, hF0, kahlerChristoffel_zero_of_even hg₁,
     kahlerChristoffel_zero_of_even hg₂, map_zero, add_zero, sub_zero]
+
 /-- Holomorphic bisectional curvature `R_g(z; u, v) : ℝ` of `g` at `z` in directions `(u, v)`. -/
 noncomputable def kahlerBisectionalCurvature (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u v : E) : ℝ :=
     -(TauCeti.leviForm (fun w ↦ (g w v v).re) z u u).re + (g z (kahlerChristoffel g z u v)
     (kahlerChristoffel g z u v)).re
+
 lemma kahlerBisectionalCurvature_def (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (z u v : E) :
     kahlerBisectionalCurvature g z u v = -(TauCeti.leviForm (fun w ↦ (g w v v).re) z u u).re +
       (g z (kahlerChristoffel g z u v) (kahlerChristoffel g z u v)).re := by rfl
+
 @[simp] lemma kahlerBisectionalCurvature_zero_left (z v : E) :
     kahlerBisectionalCurvature g z 0 v = 0 := by simp [kahlerBisectionalCurvature_def]
+
 @[simp] lemma kahlerBisectionalCurvature_zero_right (z u : E) : kahlerBisectionalCurvature g z u 0 =
     0 := by simp [kahlerBisectionalCurvature_def, TauCeti.leviForm_def]
+
 /-- At an even metric origin (`∀ w, g (-w) = g w`), `R_g(0; u, v) = -Re L(g(·)(v, v))(0)(u, u)`. -/
 theorem kahlerBisectionalCurvature_at_origin (hg : ∀ w, g (-w) = g w) (u v : E) :
     kahlerBisectionalCurvature g 0 u v = -(TauCeti.leviForm (fun w ↦ (g w v v).re) 0 u u).re := by
   simp [kahlerBisectionalCurvature_def, kahlerChristoffel_zero_of_even hg]
+
 /-- `F : E₁ → E₂` is a totally geodesic holomorphic map from `(U₁, g₁)` into `(W, g₂)`. -/
 def IsTotallyGeodesicHolomorphicMapOn (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ) (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ]
     ℂ) (U₁ : Set E₁) (W : Set E₂) (F : E₁ → E₂) : Prop := IsHolomorphicIsometryOn g₁ g₂ U₁ W F ∧ ∀ z
     ∈ U₁, ∀ u v : E₁, holomorphicSecondFundForm g₁ g₂ F z u v = 0
+
 lemma isTotallyGeodesicHolomorphicMapOn_def (g₁ : E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ)
     (g₂ : E₂ → E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ] ℂ) (U₁ : Set E₁) (W : Set E₂) (F : E₁ → E₂) :
     IsTotallyGeodesicHolomorphicMapOn g₁ g₂ U₁ W F = (IsHolomorphicIsometryOn g₁ g₂ U₁ W F ∧
       ∀ z ∈ U₁, ∀ u v : E₁, holomorphicSecondFundForm g₁ g₂ F z u v = 0) := by rfl
+
 @[simp, grind =] lemma isTotallyGeodesicHolomorphicMapOn_iff :
     IsTotallyGeodesicHolomorphicMapOn g₁ g₂ U₁ W F ↔ IsHolomorphicIsometryOn g₁ g₂ U₁ W F ∧
       ∀ z ∈ U₁, ∀ u v : E₁, holomorphicSecondFundForm g₁ g₂ F z u v = 0 := by rfl
+
 /-- `γ : ℝ → E` is a Kähler geodesic on `I_set ⊆ ℝ` into `(U, g)`. -/
 def IsKahlerGeodesicOn (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (U : Set E) (I_set : Set ℝ) (γ : ℝ → E) :
     Prop := MapsTo γ I_set U ∧ ContDiffOn ℝ 2 γ I_set ∧ ∀ t ∈ I_set, deriv (deriv γ) t +
     kahlerChristoffel g (γ t) (deriv γ t) (deriv γ t) = 0
+
 lemma isKahlerGeodesicOn_def (g : E → E →ₗ⋆[ℂ] E →ₗ[ℂ] ℂ) (U : Set E) (I_set : Set ℝ) (γ : ℝ → E) :
     IsKahlerGeodesicOn g U I_set γ = (MapsTo γ I_set U ∧ ContDiffOn ℝ 2 γ I_set ∧ ∀ t ∈ I_set, deriv
     (deriv γ) t + kahlerChristoffel g (γ t) (deriv γ t) (deriv γ t) = 0) := by rfl
+
 @[simp, grind =] lemma isKahlerGeodesicOn_iff : IsKahlerGeodesicOn g U I_set γ ↔ MapsTo γ I_set U ∧
     ContDiffOn ℝ 2 γ I_set ∧ ∀ t ∈ I_set, deriv (deriv γ) t + kahlerChristoffel g (γ t) (deriv γ t)
     (deriv γ t) = 0 := by rfl
@@ -532,6 +622,7 @@ theorem holomorphicSecondFundForm_symm (hg₁ : IsKahlerPotentialMetricOn Φ₁ 
     hFc2.isSymmSndFDerivAt (by simp) u v,
     hg₂.kahlerChristoffel_symm (hFM hz) (fderiv ℂ F z u) (fderiv ℂ F z v),
     hg₁.kahlerChristoffel_symm hz u v]
+
 lemma holomorphicSecondFundForm_add_right (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁ U₁) (hg₂ :
     IsKahlerPotentialMetricOn Φ₂ g₂ W) (hFM : MapsTo F U₁ W) (hFd : DifferentiableOn ℂ F U₁) {z :
     E₁} (hz : z ∈ U₁) (u v₁ v₂ : E₁) : holomorphicSecondFundForm g₁ g₂ F z u (v₁ + v₂) =
@@ -539,6 +630,7 @@ lemma holomorphicSecondFundForm_add_right (hg₁ : IsKahlerPotentialMetricOn Φ�
   rw [holomorphicSecondFundForm_symm hg₁ hg₂ hFM hFd hz u (v₁ + v₂),
     holomorphicSecondFundForm_add_left, holomorphicSecondFundForm_symm hg₁ hg₂ hFM hFd hz v₁ u,
     holomorphicSecondFundForm_symm hg₁ hg₂ hFM hFd hz v₂ u]
+
 /-- Polarization identity `σ_z(u + v, u + v) = σ_z(u, u) + 2 • σ_z(u, v) + σ_z(v, v)`. -/
 theorem holomorphicSecondFundForm_add_self (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁ U₁) (hg₂ :
     IsKahlerPotentialMetricOn Φ₂ g₂ W) (hFM : MapsTo F U₁ W) (hFd : DifferentiableOn ℂ F U₁) {z :
@@ -548,6 +640,7 @@ theorem holomorphicSecondFundForm_add_self (hg₁ : IsKahlerPotentialMetricOn Φ
   rw [holomorphicSecondFundForm_add_left, holomorphicSecondFundForm_add_right hg₁ hg₂ hFM hFd hz u u
     v, holomorphicSecondFundForm_add_right hg₁ hg₂ hFM hFd hz v u v, holomorphicSecondFundForm_symm
     hg₁ hg₂ hFM hFd hz v u, two_smul]; abel
+
 /-- Diagonal vanishing equivalence: `σ_z(w, w) = 0` for all `w` iff `σ_z` vanishes identically. -/
 theorem forall_holomorphicSecondFundForm_self_eq_zero_iff (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁ U₁)
     (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hFM : MapsTo F U₁ W) (hFd : DifferentiableOn ℂ F U₁)
@@ -557,7 +650,9 @@ theorem forall_holomorphicSecondFundForm_self_eq_zero_iff (hg₁ : IsKahlerPoten
   have hpol := holomorphicSecondFundForm_add_self hg₁ hg₂ hFM hFd hz u v
   rw [hd (u + v), hd u, hd v, zero_add, add_zero] at hpol
   exact (smul_eq_zero.mp hpol.symm).resolve_left two_ne_zero
+
 private noncomputable abbrev b₂ := stdOrthonormalBasis ℂ E₂
+
 private lemma sesquilinear_basis_expand (B : E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ] ℂ) (x y : E₂) : B x y = ∑ i, ∑ j,
     starRingEnd ℂ (inner ℂ (b₂ i) x) * (inner ℂ (b₂ j) y * B (b₂ i) (b₂ j)) := by
   have hx : B x y = ∑ i, starRingEnd ℂ (inner ℂ (b₂ i) x) * B (b₂ i) y := by
@@ -566,6 +661,7 @@ private lemma sesquilinear_basis_expand (B : E₂ →ₗ⋆[ℂ] E₂ →ₗ[ℂ
       smul_eq_mul]
   rw [hx]; refine Finset.sum_congr rfl fun i _ ↦ ?_; conv_lhs => arg 2; rw [← b₂.sum_repr y]
   simp only [b₂.repr_apply_apply, map_sum, map_smul, smul_eq_mul, Finset.mul_sum]
+
 private lemma wirtingerDeriv_kahler_pullback {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
     {F_map A X : G → E₂} {z : G} (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hzW : F_map z ∈ W) (hF :
     DifferentiableAt ℂ F_map z) (hA : DifferentiableAt ℂ A z) (hX : DifferentiableAt ℂ X z) (u :
@@ -612,6 +708,7 @@ private lemma wirtingerDeriv_kahler_pullback {G : Type*} [NormedAddCommGroup G] 
     hX.hasFDerivAt).fderiv) u), show (fun ζ ↦ g₂ (F_map ζ) (b₂ i) (b₂ j)) = (fun y ↦ g₂ y (b₂ i) (b₂
     j)) ∘ F_map from rfl, wirtingerDeriv_comp_holomorphic_apply (hg₂.differentiableAt_apply hzW (b₂
     i) (b₂ j)) hF u, ← hg₂.kahlerChristoffel_spec hzW (fderiv ℂ F_map z u) (b₂ j) (b₂ i)]; ring
+
 private lemma wirtingerBarDeriv_kahler_pullback {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G]
     {F_map A X : G → E₂} {z : G} (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hzW : F_map z ∈ W) (hF :
     DifferentiableAt ℂ F_map z) (hA : DifferentiableAt ℂ A z) (hX : DifferentiableAt ℂ X z) (u :
@@ -623,6 +720,7 @@ private lemma wirtingerBarDeriv_kahler_pullback {G : Type*} [NormedAddCommGroup 
     exact (hg₂.conj_apply hζ (X ζ) (A ζ)).symm
   rw [congr($(wirtingerBarDeriv_congr_of_eventuallyEq hev) u), wirtingerBarDeriv_conj_apply,
     (wirtingerDeriv_kahler_pullback hg₂ hzW hF hX hA u).2, hg₂.conj_apply hzW]
+
 /-- **Normal orthogonality**: `σ_z(u, v)` is `g₂(F z)`-orthogonal to `dF_z(E₁)`. -/
 theorem IsHolomorphicIsometryOn.holomorphicSecondFundForm_orthog_left (hg₁ :
     IsKahlerPotentialMetricOn Φ₁ g₁ U₁) (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hF :
@@ -639,6 +737,7 @@ theorem IsHolomorphicIsometryOn.holomorphicSecondFundForm_orthog_left (hg₁ :
     hF.2.2 z hz w (kahlerChristoffel g₁ z u v), congr($((hFc2.hasFDerivAt_fderiv_apply le_rfl
     v).fderiv) u)] at hpull
   rw [holomorphicSecondFundForm_def, map_sub, sub_eq_zero]; exact hpull.symm
+
 /-- Every biholomorphic Kähler isometry has vanishing holomorphic second fundamental form. -/
 theorem IsBiholomorphicOn.holomorphicSecondFundForm_eq_zero (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁
     U₁) (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hφ : IsBiholomorphicOn φ U₁ W) (hiso :
@@ -652,11 +751,13 @@ theorem IsBiholomorphicOn.holomorphicSecondFundForm_eq_zero (hg₁ : IsKahlerPot
   rw [map_zero, inner_zero_right, inner_metricOp_apply, (e.apply_symm_apply y).symm.trans
     (fderivEquivOfOpen_apply hg₁.1 hg₂.1 hbij.mapsTo hψM hleft hright hφd hψd hz (e.symm y))]
   exact hiso.holomorphicSecondFundForm_orthog_left hg₁ hg₂ hz (e.symm y) u v
+
 /-- Every biholomorphic Kähler isometry is totally geodesic. -/
 theorem IsBiholomorphicOn.isTotallyGeodesicHolomorphicMapOn (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁
     U₁) (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hφ : IsBiholomorphicOn φ U₁ W) (hiso :
     IsHolomorphicIsometryOn g₁ g₂ U₁ W φ) : IsTotallyGeodesicHolomorphicMapOn g₁ g₂ U₁ W φ := ⟨hiso,
     fun _ hz u v ↦ hφ.holomorphicSecondFundForm_eq_zero hg₁ hg₂ hiso hz u v⟩
+
 /-- **Geodesic pushforward**: a totally geodesic holomorphic map pushes Kähler geodesics forward. -/
 theorem IsTotallyGeodesicHolomorphicMapOn.isKahlerGeodesicOn_comp {γ : ℝ → E₁} (hU : IsOpen U₁)
     (hI : IsOpen I_set) (hF : IsTotallyGeodesicHolomorphicMapOn g₁ g₂ U₁ W F) (hγ :
@@ -678,6 +779,7 @@ theorem IsTotallyGeodesicHolomorphicMapOn.isKahlerGeodesicOn_comp {γ : ℝ → 
       (hFc2.restrict_scalars ℝ) hγc2
   have hσ := hF.2 (γ t) (hγ.1 ht) (deriv γ t) (deriv γ t); rw [holomorphicSecondFundForm_def] at hσ
   rw [hd2, hd1, eq_neg_of_add_eq_zero_left (hγ.2.2 t ht), map_neg, Function.comp_apply, ← hσ]; abel
+
 private lemma g_kahlerChristoffel_left (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) {w : E₂} (hw : w ∈
     W) (u' v₁ v₂ : E₂) : g₂ w (kahlerChristoffel g₂ w u' v₁) v₂ = wirtingerBarDeriv (fun y ↦ g₂ y v₁
     v₂) w u' := by
@@ -685,6 +787,7 @@ private lemma g_kahlerChristoffel_left (hg₂ : IsKahlerPotentialMetricOn Φ₂ 
     (hg₂.1.mem_nhds hw) fun y hy ↦ hg₂.conj_apply hy v₂ v₁
   rw [← hg₂.conj_apply hw v₂ (kahlerChristoffel g₂ w u' v₁), hg₂.kahlerChristoffel_spec hw u' v₁ v₂,
     ← wirtingerBarDeriv_conj_apply, congr($(wirtingerBarDeriv_congr_of_eventuallyEq hev) u')]
+
 private lemma kahlerChristoffel_bar_sum (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) {w : E₂} (hw : w ∈
     W) (u' v₁ v₂ : E₂) : g₂ w (kahlerChristoffel g₂ w u' v₁) v₂ = ∑ i, ∑ j, ∑ m, starRingEnd ℂ
     (inner ℂ (b₂ i) v₁ * inner ℂ (b₂ m) u') * (inner ℂ (b₂ j) v₂ * wirtingerBarDeriv (fun y ↦ g₂ y
@@ -704,6 +807,7 @@ private lemma kahlerChristoffel_bar_sum (hg₂ : IsKahlerPotentialMetricOn Φ₂
   simp only [b₂.repr_apply_apply, map_sum, map_smulₛₗ, smul_eq_mul, hbar, Finset.mul_sum, map_mul]
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring
+
 /-- **Pointwise Kähler Gauss equation**: `Re g₂(σ, σ) = R_{g₂}(dF u, dF v) - R_{g₁}(u, v)`. -/
 theorem IsHolomorphicIsometryOn.re_holomorphicSecondFundForm_self_eq (hg₁ :
     IsKahlerPotentialMetricOn Φ₁ g₁ U₁) (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hF :
@@ -818,6 +922,7 @@ theorem IsHolomorphicIsometryOn.re_holomorphicSecondFundForm_self_eq (hg₁ :
       LinearMap.add_apply, hTermA, hTermB]; simp only [map_add, LinearMap.add_apply]; ring
   have hre := congrArg Complex.re hsum_all; simp only [add_re, sub_re] at hre
   rw [kahlerBisectionalCurvature_def, kahlerBisectionalCurvature_def]; linarith
+
 /-- **Curvature monotonicity**: submanifold bisectional curvature is at most ambient curvature. -/
 theorem IsHolomorphicIsometryOn.kahlerBisectionalCurvature_le (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁
     U₁) (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hF : IsHolomorphicIsometryOn g₁ g₂ U₁ W F) {z :
@@ -829,6 +934,7 @@ theorem IsHolomorphicIsometryOn.kahlerBisectionalCurvature_le (hg₁ : IsKahlerP
     · simp [h0]
     · exact (hg₂.2.2.2 (F z) (hF.1 hz) _ hne).le
   linarith [hF.re_holomorphicSecondFundForm_self_eq hg₁ hg₂ hz u v]
+
 /-- **Invariance of holomorphic bisectional curvature under biholomorphic Kähler isometries**. -/
 theorem IsBiholomorphicOn.kahlerBisectionalCurvature_eq (hg₁ : IsKahlerPotentialMetricOn Φ₁ g₁ U₁)
     (hg₂ : IsKahlerPotentialMetricOn Φ₂ g₂ W) (hφ : IsBiholomorphicOn φ U₁ W) (hiso :
@@ -893,6 +999,7 @@ theorem exists_isTotallyGeodesicHolomorphicMapOn_witness [Nontrivial E₁] : ∃
   have h2 : (2 : ℂ) • v = 0 := by
     rw [two_smul]; exact eq_neg_iff_add_eq_zero.mp (by simpa [T] using (congr_fun h v).symm)
   exact hv ((smul_eq_zero.mp h2).resolve_left two_ne_zero)
+
 /-- Negative witness: constant `0` on `ball (0 : E₁) 1` is holomorphic but not totally geodesic. -/
 theorem exists_not_isTotallyGeodesicHolomorphicMapOn_witness [Nontrivial E₁] : ∃ (Φ : E₁ → ℝ) (g :
     E₁ → E₁ →ₗ⋆[ℂ] E₁ →ₗ[ℂ] ℂ) (F : E₁ → E₁), IsKahlerPotentialMetricOn Φ g (ball (0 : E₁) 1) ∧

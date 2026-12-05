@@ -65,19 +65,23 @@ instance instFunLike : FunLike (Semidiversity X) (Set X) ℝ where
   coe_injective δ₁ δ₂ h := by cases δ₁; cases δ₂; congr
 
 @[simp] theorem toFun_eq_coe (δ : Semidiversity X) : δ.toFun = δ := rfl
+
 @[simp] theorem coe_mk (f : Set X → ℝ) (h₁ h₂ h₃ h₄) : (mk f h₁ h₂ h₃ h₄ : Set X → ℝ) = f := rfl
 
 /-- Nonnegativity of `δ A`. -/
 theorem apply_nonneg (δ : Semidiversity X) (A : Set X) : 0 ≤ δ A := δ.nonneg' A
+
 /-- Canonical zero-extension on infinite subsets. -/
 theorem apply_of_infinite (δ : Semidiversity X) {A : Set X} (hA : ¬ A.Finite) : δ A = 0 :=
   δ.eq_zero_of_infinite' A hA
+
 /-- Subsingleton subsets have semidiversity zero. -/
 theorem apply_of_subsingleton (δ : Semidiversity X) {A : Set X} (hA : A.Subsingleton) : δ A = 0 :=
   δ.eq_zero_of_subsingleton' A hA
 
 @[simp, grind =] theorem apply_empty (δ : Semidiversity X) : δ ∅ = 0 :=
   δ.apply_of_subsingleton Set.subsingleton_empty
+
 @[simp, grind =] theorem apply_singleton (δ : Semidiversity X) (x : X) : δ {x} = 0 :=
   δ.apply_of_subsingleton Set.subsingleton_singleton
 
@@ -188,6 +192,7 @@ noncomputable def equivFiniteSetFun :
 
 @[simp, grind =] theorem equivFiniteSetFun_apply (δ : Semidiversity X)
     (A : {A : Set X // A.Finite}) : (equivFiniteSetFun δ).1 A = δ A.1 := rfl
+
 @[simp, grind =] theorem equivFiniteSetFun_symm_apply_of_finite
     (f : {f : {A : Set X // A.Finite} → ℝ //
       (∀ A, 0 ≤ f A) ∧ (∀ A, A.1.Subsingleton → f A = 0) ∧
@@ -216,8 +221,10 @@ instance instFunLike : FunLike (Diversity X) (Set X) ℝ where
   coe_injective δ₁ δ₂ h := by cases δ₁; cases δ₂; congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toSemidiversity (δ : Diversity X) : (δ.toSemidiversity : Set X → ℝ) = δ := rfl
+
 @[grind =] theorem toSemidiversity_apply (δ : Diversity X) (A : Set X) :
     δ.toSemidiversity A = δ A := rfl
+
 @[simp] theorem coe_mk (s : Semidiversity X) (h) : (mk s h : Set X → ℝ) = s := rfl
 
 /-- Two diversities are equal if and only if they agree on all finite subsets. -/
@@ -226,14 +233,17 @@ instance instFunLike : FunLike (Diversity X) (Set X) ℝ where
 
 /-- Every subset has nonnegative diversity. -/
 theorem apply_nonneg (δ : Diversity X) (A : Set X) : 0 ≤ δ A := δ.toSemidiversity.apply_nonneg A
+
 /-- Infinite subsets have diversity zero by canonical zero-extension. -/
 theorem apply_of_infinite (δ : Diversity X) {A : Set X} (hA : ¬ A.Finite) : δ A = 0 :=
   δ.toSemidiversity.apply_of_infinite hA
+
 /-- Subsingleton subsets have diversity zero. -/
 theorem apply_of_subsingleton (δ : Diversity X) {A : Set X} (hA : A.Subsingleton) : δ A = 0 :=
   δ.toSemidiversity.apply_of_subsingleton hA
 
 @[simp, grind =] theorem apply_empty (δ : Diversity X) : δ ∅ = 0 := δ.toSemidiversity.apply_empty
+
 @[simp, grind =] theorem apply_singleton (δ : Diversity X) (x : X) : δ {x} = 0 :=
   δ.toSemidiversity.apply_singleton x
 
@@ -268,15 +278,19 @@ theorem pair_pos_of_ne (δ : Diversity X) {x y : X} (hxy : x ≠ y) : 0 < δ {x,
 /-- Symmetry on unordered pairs. -/
 theorem pair_comm (δ : Diversity X) (x y : X) : δ {x, y} = δ {y, x} :=
   δ.toSemidiversity.pair_comm x y
+
 /-- Triangle inequality on pairs. -/
 theorem pair_triangle (δ : Diversity X) (x y z : X) : δ {x, z} ≤ δ {x, y} + δ {y, z} :=
   δ.toSemidiversity.pair_triangle x y z
+
 /-- Adjoining a point to a finite set does not decrease diversity. -/
 theorem le_insert (δ : Diversity X) {A : Set X} (hA : A.Finite) (x : X) : δ A ≤ δ (insert x A) :=
   δ.toSemidiversity.le_insert hA x
+
 /-- Monotonicity on finite subsets: `A ⊆ B` with `B` finite implies `δ A ≤ δ B`. -/
 theorem mono (δ : Diversity X) {A B : Set X} (hAB : A ⊆ B) (hB : B.Finite) : δ A ≤ δ B :=
   δ.toSemidiversity.mono hAB hB
+
 /-- Intersecting-union subadditivity on finite subsets with nonempty intersection. -/
 theorem union_le_add_of_inter_nonempty (δ : Diversity X) {A B : Set X}
     (hA : A.Finite) (hB : B.Finite) (hAB : (A ∩ B).Nonempty) : δ (A ∪ B) ≤ δ A + δ B :=
@@ -329,6 +343,7 @@ noncomputable def equivFiniteSetFun :
 
 @[simp, grind =] theorem equivFiniteSetFun_apply (δ : Diversity X)
     (A : {A : Set X // A.Finite}) : (equivFiniteSetFun δ).1 A = δ A.1 := rfl
+
 @[simp, grind =] theorem equivFiniteSetFun_symm_apply_of_finite
     (f : {f : {A : Set X // A.Finite} → ℝ //
       (∀ A, 0 ≤ f A) ∧ (∀ A, f A = 0 ↔ A.1.Subsingleton) ∧
@@ -351,14 +366,19 @@ namespace Semidiversity
 def inducedDist (δ : Semidiversity X) (x y : X) : ℝ := δ {x, y}
 
 theorem inducedDist_def (δ : Semidiversity X) (x y : X) : δ.inducedDist x y = δ {x, y} := rfl
+
 @[grind =] theorem inducedDist_apply (δ : Semidiversity X) (x y : X) :
     δ.inducedDist x y = δ {x, y} := rfl
+
 @[simp, grind =] theorem inducedDist_self (δ : Semidiversity X) (x : X) : δ.inducedDist x x = 0 :=
   by simp [inducedDist_def]
+
 theorem inducedDist_comm (δ : Semidiversity X) (x y : X) :
     δ.inducedDist x y = δ.inducedDist y x := δ.pair_comm x y
+
 theorem inducedDist_nonneg (δ : Semidiversity X) (x y : X) : 0 ≤ δ.inducedDist x y :=
   δ.apply_nonneg {x, y}
+
 theorem inducedDist_triangle (δ : Semidiversity X) (x y z : X) :
     δ.inducedDist x z ≤ δ.inducedDist x y + δ.inducedDist y z := δ.pair_triangle x y z
 
@@ -382,20 +402,28 @@ namespace Diversity
 def inducedDist (δ : Diversity X) (x y : X) : ℝ := δ {x, y}
 
 theorem inducedDist_def (δ : Diversity X) (x y : X) : δ.inducedDist x y = δ {x, y} := rfl
+
 @[grind =] theorem inducedDist_apply (δ : Diversity X) (x y : X) :
     δ.inducedDist x y = δ {x, y} := rfl
+
 @[simp, grind =] theorem toSemidiversity_inducedDist (δ : Diversity X) (x y : X) :
     δ.toSemidiversity.inducedDist x y = δ.inducedDist x y := rfl
+
 @[simp, grind =] theorem inducedDist_self (δ : Diversity X) (x : X) : δ.inducedDist x x = 0 := by
   simp [inducedDist_def]
+
 theorem inducedDist_comm (δ : Diversity X) (x y : X) : δ.inducedDist x y = δ.inducedDist y x :=
   δ.pair_comm x y
+
 theorem inducedDist_nonneg (δ : Diversity X) (x y : X) : 0 ≤ δ.inducedDist x y :=
   δ.apply_nonneg {x, y}
+
 theorem inducedDist_triangle (δ : Diversity X) (x y z : X) :
     δ.inducedDist x z ≤ δ.inducedDist x y + δ.inducedDist y z := δ.pair_triangle x y z
+
 @[simp, grind =] theorem inducedDist_eq_zero_iff (δ : Diversity X) {x y : X} :
     δ.inducedDist x y = 0 ↔ x = y := δ.pair_eq_zero_iff
+
 theorem inducedDist_pos_of_ne (δ : Diversity X) {x y : X} (hxy : x ≠ y) : 0 < δ.inducedDist x y :=
   δ.pair_pos_of_ne hxy
 
@@ -424,6 +452,7 @@ namespace Semidiversity
 /-- The identically zero semidiversity on `X`. -/
 instance instZero : Zero (Semidiversity X) where
   zero := ⟨fun _ ↦ 0, fun _ ↦ le_rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ _ _ _ _ _ ↦ by simp⟩
+
 @[simp, grind =] theorem zero_apply (A : Set X) : (0 : Semidiversity X) A = 0 := rfl
 
 /-- Pointwise addition of semidiversities on `X`. -/
@@ -434,6 +463,7 @@ instance instAdd : Add (Semidiversity X) where
       fun _ hA ↦ by rw [δ₁.apply_of_subsingleton hA, δ₂.apply_of_subsingleton hA, add_zero],
       fun _ _ _ hA hB hC hBne ↦ by
         linarith [δ₁.union_le_add hA hB hC hBne, δ₂.union_le_add hA hB hC hBne]⟩
+
 @[simp, grind =] theorem add_apply (δ₁ δ₂ : Semidiversity X) (A : Set X) :
     (δ₁ + δ₂) A = δ₁ A + δ₂ A := rfl
 
@@ -446,6 +476,7 @@ instance instSMulNNReal : SMul ℝ≥0 (Semidiversity X) where
       fun _ _ _ hA hB hC hBne ↦
         (mul_le_mul_of_nonneg_left (δ.union_le_add hA hB hC hBne) c.coe_nonneg).trans_eq
           (mul_add _ _ _)⟩
+
 @[simp, grind =] theorem smul_apply (c : ℝ≥0) (δ : Semidiversity X) (A : Set X) :
     (c • δ) A = (c : ℝ) * δ A := rfl
 
@@ -473,6 +504,7 @@ instance instMax : Max (Semidiversity X) where
       fun _ _ _ hA hB hC hBne ↦ max_le
         ((δ₁.union_le_add hA hB hC hBne).trans (add_le_add (le_max_left _ _) (le_max_left _ _)))
         ((δ₂.union_le_add hA hB hC hBne).trans (add_le_add (le_max_right _ _) (le_max_right _ _)))⟩
+
 @[simp, grind =] theorem sup_apply (δ₁ δ₂ : Semidiversity X) (A : Set X) :
     (δ₁ ⊔ δ₂) A = max (δ₁ A) (δ₂ A) := rfl
 
@@ -496,11 +528,14 @@ def supFin {m : ℕ} (hm : 0 < m) (f : Fin m → Semidiversity X) : Semidiversit
 
 theorem supFin_def {m : ℕ} (hm : 0 < m) (f : Fin m → Semidiversity X) (A : Set X) :
     supFin hm f A = Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ (fun i ↦ f i A) := rfl
+
 @[simp, grind =] theorem supFin_apply {m : ℕ} (hm : 0 < m) (f : Fin m → Semidiversity X)
     (A : Set X) : supFin hm f A = Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ (fun i ↦ f i A) :=
   rfl
+
 theorem le_supFin_apply {m : ℕ} (hm : 0 < m) (f : Fin m → Semidiversity X) (i : Fin m) (A : Set X) :
     f i A ≤ supFin hm f A := Finset.le_sup' (fun j ↦ f j A) (Finset.mem_univ i)
+
 theorem supFin_apply_le_iff {m : ℕ} (hm : 0 < m) (f : Fin m → Semidiversity X) (A : Set X)
     {c : ℝ} : supFin hm f A ≤ c ↔ ∀ i : Fin m, f i A ≤ c := by
   refine ⟨fun h i ↦ (le_supFin_apply hm f i A).trans h, fun h ↦ ?_⟩
@@ -518,8 +553,10 @@ instance instAdd : Add (Diversity X) where
       refine ⟨fun h ↦ (δ₁.apply_eq_zero_iff_subsingleton hA).mp
         (by linarith [δ₁.apply_nonneg A, δ₂.apply_nonneg A]), fun hsub ↦ ?_⟩
       rw [δ₁.apply_of_subsingleton hsub, δ₂.apply_of_subsingleton hsub, add_zero]⟩
+
 @[simp, grind =] theorem add_apply (δ₁ δ₂ : Diversity X) (A : Set X) :
     (δ₁ + δ₂) A = δ₁ A + δ₂ A := rfl
+
 @[simp] theorem toSemidiversity_add (δ₁ δ₂ : Diversity X) :
     (δ₁ + δ₂).toSemidiversity = δ₁.toSemidiversity + δ₂.toSemidiversity := rfl
 
@@ -531,8 +568,10 @@ instance instMax : Max (Diversity X) where
       refine ⟨fun h ↦ (δ₁.apply_eq_zero_iff_subsingleton hA).mp
         (le_antisymm ((le_max_left _ _).trans h.le) (δ₁.apply_nonneg A)), fun hsub ↦ ?_⟩
       rw [δ₁.apply_of_subsingleton hsub, δ₂.apply_of_subsingleton hsub, max_self]⟩
+
 @[simp, grind =] theorem sup_apply (δ₁ δ₂ : Diversity X) (A : Set X) :
     (δ₁ ⊔ δ₂) A = max (δ₁ A) (δ₂ A) := rfl
+
 @[simp] theorem toSemidiversity_sup (δ₁ δ₂ : Diversity X) :
     (δ₁ ⊔ δ₂).toSemidiversity = δ₁.toSemidiversity ⊔ δ₂.toSemidiversity := rfl
 
@@ -545,6 +584,7 @@ def scalePos (δ : Diversity X) (c : ℝ) (hc : 0 < c) : Diversity X where
 
 theorem scalePos_def (δ : Diversity X) (c : ℝ) (hc : 0 < c) :
     (δ.scalePos c hc).toSemidiversity = NNReal.mk c hc.le • δ.toSemidiversity := rfl
+
 @[simp, grind =] theorem scalePos_apply (δ : Diversity X) (c : ℝ) (hc : 0 < c) (A : Set X) :
     δ.scalePos c hc A = c * δ A := rfl
 
@@ -575,11 +615,15 @@ noncomputable def comap (φ : Y → X) (δ : Semidiversity X) : Semidiversity Y 
 
 theorem comap_def (φ : Y → X) (δ : Semidiversity X) (A : Set Y) :
     δ.comap φ A = @ite _ A.Finite (Classical.propDecidable _) (δ (φ '' A)) 0 := rfl
+
 @[simp, grind =] theorem comap_apply_of_finite (φ : Y → X) (δ : Semidiversity X) {A : Set Y}
     (hA : A.Finite) : δ.comap φ A = δ (φ '' A) := by classical exact ite_eq_left hA
+
 theorem comap_apply_of_infinite (φ : Y → X) (δ : Semidiversity X) {A : Set Y} (hA : ¬ A.Finite) :
     δ.comap φ A = 0 := (δ.comap φ).apply_of_infinite hA
+
 @[simp] theorem comap_id (δ : Semidiversity X) : δ.comap id = δ := by ext A hA; simp [hA]
+
 theorem comap_comp (ψ : Z → Y) (φ : Y → X) (δ : Semidiversity X) :
     δ.comap (φ ∘ ψ) = (δ.comap φ).comap ψ := by
   ext A hA; rw [comap_apply_of_finite _ _ hA, comap_apply_of_finite _ _ hA,
@@ -592,6 +636,7 @@ def IsIsometricEmbedding (φ : X → Y) (δ₁ : Semidiversity X) (δ₂ : Semid
 
 theorem isIsometricEmbedding_def (φ : X → Y) (δ₁ : Semidiversity X) (δ₂ : Semidiversity Y) :
     IsIsometricEmbedding φ δ₁ δ₂ = (∀ A : Set X, A.Finite → δ₁ A = δ₂ (φ '' A)) := rfl
+
 @[simp, grind =] theorem isIsometricEmbedding_iff {φ : X → Y} {δ₁ : Semidiversity X}
     {δ₂ : Semidiversity Y} :
     IsIsometricEmbedding φ δ₁ δ₂ ↔ ∀ A : Set X, A.Finite → δ₁ A = δ₂ (φ '' A) := Iff.rfl
@@ -604,6 +649,7 @@ theorem isIsometricEmbedding_iff_eq_comap {φ : X → Y} {δ₁ : Semidiversity 
 
 theorem IsIsometricEmbedding.id (δ : Semidiversity X) : IsIsometricEmbedding id δ δ := by
   intro A _; simp
+
 theorem IsIsometricEmbedding.comp {φ : X → Y} {ψ : Y → Z} {δ₁ : Semidiversity X}
     {δ₂ : Semidiversity Y} {δ₃ : Semidiversity Z} (hψ : IsIsometricEmbedding ψ δ₂ δ₃)
     (hφ : IsIsometricEmbedding φ δ₁ δ₂) : IsIsometricEmbedding (ψ ∘ φ) δ₁ δ₃ := by
@@ -625,6 +671,7 @@ noncomputable def comapOfInjective {φ : Y → X} (hφ : Function.Injective φ) 
 
 @[simp] theorem toSemidiversity_comapOfInjective {φ : Y → X} (hφ : Function.Injective φ)
     (δ : Diversity X) : (δ.comapOfInjective hφ).toSemidiversity = δ.toSemidiversity.comap φ := rfl
+
 @[simp, grind =] theorem comapOfInjective_apply_of_finite {φ : Y → X} (hφ : Function.Injective φ)
     (δ : Diversity X) {A : Set Y} (hA : A.Finite) : δ.comapOfInjective hφ A = δ (φ '' A) :=
   Semidiversity.comap_apply_of_finite φ δ.toSemidiversity hA
@@ -636,9 +683,11 @@ def IsIsometricEmbedding (φ : X → Y) (δ₁ : Diversity X) (δ₂ : Diversity
 
 theorem isIsometricEmbedding_def (φ : X → Y) (δ₁ : Diversity X) (δ₂ : Diversity Y) :
     IsIsometricEmbedding φ δ₁ δ₂ = (∀ A : Set X, A.Finite → δ₁ A = δ₂ (φ '' A)) := rfl
+
 @[simp, grind =] theorem isIsometricEmbedding_iff {φ : X → Y} {δ₁ : Diversity X}
     {δ₂ : Diversity Y} :
     IsIsometricEmbedding φ δ₁ δ₂ ↔ ∀ A : Set X, A.Finite → δ₁ A = δ₂ (φ '' A) := Iff.rfl
+
 theorem isIsometricEmbedding_iff_toSemidiversity {φ : X → Y} {δ₁ : Diversity X}
     {δ₂ : Diversity Y} : IsIsometricEmbedding φ δ₁ δ₂ ↔
       Semidiversity.IsIsometricEmbedding φ δ₁.toSemidiversity δ₂.toSemidiversity := Iff.rfl
@@ -660,6 +709,7 @@ theorem IsIsometricEmbedding.inducedDist_eq {φ : X → Y} {δ₁ : Diversity X}
 
 theorem IsIsometricEmbedding.id (δ : Diversity X) : IsIsometricEmbedding id δ δ := by
   intro A _; simp
+
 theorem IsIsometricEmbedding.comp {φ : X → Y} {ψ : Y → Z} {δ₁ : Diversity X} {δ₂ : Diversity Y}
     {δ₃ : Diversity Z} (hψ : IsIsometricEmbedding ψ δ₂ δ₃) (hφ : IsIsometricEmbedding φ δ₁ δ₂) :
     IsIsometricEmbedding (ψ ∘ φ) δ₁ δ₃ := Semidiversity.IsIsometricEmbedding.comp hψ hφ
@@ -673,6 +723,7 @@ def HasDistortion (c : ℝ) (φ : X → Y) (δ₁ : Diversity X) (δ₂ : Divers
 theorem hasDistortion_def (c : ℝ) (φ : X → Y) (δ₁ : Diversity X) (δ₂ : Diversity Y) :
     HasDistortion c φ δ₁ δ₂ = (∃ c₁ > 0, ∃ c₂ > 0, c = c₁ * c₂ ∧
       ∀ A : Set X, A.Finite → c₁⁻¹ * δ₁ A ≤ δ₂ (φ '' A) ∧ δ₂ (φ '' A) ≤ c₂ * δ₁ A) := rfl
+
 @[simp, grind =] theorem hasDistortion_iff {c : ℝ} {φ : X → Y} {δ₁ : Diversity X}
     {δ₂ : Diversity Y} : HasDistortion c φ δ₁ δ₂ ↔ ∃ c₁ > 0, ∃ c₂ > 0, c = c₁ * c₂ ∧
       ∀ A : Set X, A.Finite → c₁⁻¹ * δ₁ A ≤ δ₂ (φ '' A) ∧ δ₂ (φ '' A) ≤ c₂ * δ₁ A := Iff.rfl
@@ -728,6 +779,7 @@ def IsSymmetric (δ : Semidiversity X) : Prop :=
 
 theorem isSymmetric_def (δ : Semidiversity X) :
     δ.IsSymmetric = (∀ A B : Set X, A.Finite → B.Finite → A.ncard = B.ncard → δ A = δ B) := rfl
+
 @[simp, grind =] theorem isSymmetric_iff {δ : Semidiversity X} :
     δ.IsSymmetric ↔ ∀ A B : Set X, A.Finite → B.Finite → A.ncard = B.ncard → δ A = δ B := Iff.rfl
 
@@ -743,8 +795,10 @@ def IsSymmetric (δ : Diversity X) : Prop :=
 
 theorem isSymmetric_def (δ : Diversity X) :
     δ.IsSymmetric = (∀ A B : Set X, A.Finite → B.Finite → A.ncard = B.ncard → δ A = δ B) := rfl
+
 @[simp, grind =] theorem isSymmetric_iff {δ : Diversity X} :
     δ.IsSymmetric ↔ ∀ A B : Set X, A.Finite → B.Finite → A.ncard = B.ncard → δ A = δ B := Iff.rfl
+
 theorem isSymmetric_iff_toSemidiversity {δ : Diversity X} :
     δ.IsSymmetric ↔ δ.toSemidiversity.IsSymmetric := Iff.rfl
 
@@ -756,6 +810,7 @@ def IsDiameterDiversity (δ : Diversity X) : Prop :=
 theorem isDiameterDiversity_def (δ : Diversity X) :
     δ.IsDiameterDiversity = (∀ A : Set X, A.Finite → A.Nonempty →
       δ A = sSup {r : ℝ | ∃ a ∈ A, ∃ b ∈ A, r = δ {a, b}}) := rfl
+
 @[simp, grind =] theorem isDiameterDiversity_iff {δ : Diversity X} :
     δ.IsDiameterDiversity ↔ ∀ A : Set X, A.Finite → A.Nonempty →
       δ A = sSup {r : ℝ | ∃ a ∈ A, ∃ b ∈ A, r = δ {a, b}} := Iff.rfl
@@ -841,10 +896,12 @@ variable {X : Type*} [MetricSpace X]
 
 @[simp, grind =] theorem diameterDiversity_apply_of_finite {A : Set X} (hA : A.Finite) :
     diameterDiversity X A = Metric.diam A := by classical exact ite_eq_left hA
+
 /-- Pair evaluation of `diameterDiversity`. -/
 @[grind =] theorem diameterDiversity_pair (x y : X) :
     diameterDiversity X {x, y} = dist x y := by
   rw [diameterDiversity_apply_of_finite ((Set.finite_singleton y).insert x), Metric.diam_pair]
+
 @[simp, grind =] theorem inducedDist_diameterDiversity (x y : X) :
     (diameterDiversity X).inducedDist x y = dist x y := diameterDiversity_pair x y
 
@@ -908,8 +965,10 @@ variable {X : Type*}
 
 theorem discreteDiversity_apply_of_one_lt_ncard {A : Set X} (hA : A.Finite) (h : 1 < A.ncard) :
     discreteDiversity X A = 1 := by classical exact ite_eq_left ⟨hA, h⟩
+
 theorem discreteDiversity_apply_of_ncard_le_one {A : Set X} (h : A.ncard ≤ 1) :
     discreteDiversity X A = 0 := by classical exact ite_eq_right fun hc ↦ by omega
+
 @[simp, grind =] theorem discreteDiversity_pair_of_ne {x y : X} (hxy : x ≠ y) :
     discreteDiversity X {x, y} = 1 :=
   discreteDiversity_apply_of_one_lt_ncard ((Set.finite_singleton y).insert x)

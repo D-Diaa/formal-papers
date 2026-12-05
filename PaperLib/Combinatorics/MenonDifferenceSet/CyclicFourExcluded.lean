@@ -327,7 +327,9 @@ end CoreSystem
 section MainTheorems
 
 private lemma zmod4_cases (k : ZMod 4) : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by revert k; decide
+
 private lemma zmod2_cases (t : ZMod 2) : t = 0 ∨ t = 1 := by revert t; decide
+
 private lemma sum_zmod2_eq {α : Type*} [AddCommMonoid α] (f : ZMod 2 → α) :
     ∑ t : ZMod 2, f t = f 0 + f 1 := Fin.sum_univ_two f
 

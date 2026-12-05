@@ -64,15 +64,18 @@ noncomputable local instance instSecondCountableComplexGSV : SecondCountableTopo
 section SingularAndOriginVanishing
 lemma posInv_posInv_gu (x : Set.Ioi (0 : ℝ)) : posInv (posInv x) = x :=
   Subtype.ext (inv_inv x.1)
+
 private def col0Mat_gu {n : ℕ} {R : Type*} [Zero R] (i₀ : Fin n) (w : Fin n → R) :
     Matrix (Fin n) (Fin n) R :=
   Matrix.of fun i j ↦ if j = i₀ then w i else 0
+
 lemma hsing_gl_gu {F : Type*} [Field F] {n : ℕ} (g₀ : GL (Fin n) F)
     {M : Matrix (Fin n) (Fin n) F} (hM : M ∈ singularRankStrata n F) :
     g₀.val * M ∈ singularRankStrata n F := by
   rw [mem_singularRankStrata_iff,
     Matrix.rank_mul_eq_right_of_isUnit_det _ _ ((Matrix.isUnit_iff_isUnit_det _).mp g₀.isUnit)]
   exact mem_singularRankStrata_iff.mp hM
+
 lemma inv_and_int_phi_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (μQ₁ : NormOneQuotMeas F n)
     (hfinQ₁ : @IsFiniteMeasure _ (borel (RightCosetQuotient (rationalNormOneGL F n))) μQ₁)
@@ -101,6 +104,7 @@ lemma inv_and_int_phi_gu {F : Type*} [Field F] [NumberField F] {n : ℕ}
     (Filter.Eventually.of_forall fun z ↦ by
       obtain ⟨g₁, rfl⟩ := Quotient.exists_rep z
       rw [leftCosetEval_mk hinv]; simpa using hφ_d0 x g₁)⟩
+
 private lemma integral_leftMat_rankStratum_eq_zero_gu {F : Type*} [Field F] [NumberField F]
     {n s : ℕ} (hs1 : 1 ≤ s) (hsn : s < n)
     (μQ₁ : NormOneQuotMeas F n)

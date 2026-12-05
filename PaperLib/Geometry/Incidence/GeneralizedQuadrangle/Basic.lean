@@ -174,15 +174,19 @@ variable [hQ : IsGeneralizedQuadrangle P L]
 
 /-- Unique point `q ∈ l` collinear with `p` when `p ∉ l`. -/
 noncomputable def projPoint {p : P} {l : L} (hpl : p ∉ l) : P := (hQ.existsUnique_proj hpl).choose
+
 /-- Definitional unfolding of `projPoint`. -/
 lemma projPoint_def {p : P} {l : L} (hpl : p ∉ l) :
     projPoint hpl = (hQ.existsUnique_proj hpl).choose := rfl
+
 /-- The projection point `projPoint hpl` lies on `l`. -/
 @[simp] lemma projPoint_mem {p : P} {l : L} (hpl : p ∉ l) : projPoint hpl ∈ l :=
   (hQ.existsUnique_proj hpl).choose_spec.1.1
+
 /-- The point `p` is collinear with `projPoint hpl`. -/
 lemma projPoint_collinear {p : P} {l : L} (hpl : p ∉ l) :
     ∃ m : L, p ∈ m ∧ projPoint hpl ∈ m := (hQ.existsUnique_proj hpl).choose_spec.1.2
+
 /-- Any point `q ∈ l` collinear with `p` equals `projPoint hpl`. -/
 lemma projPoint_unique {p : P} {l : L} (hpl : p ∉ l) {q : P} (hql : q ∈ l)
     (hcol : ∃ m : L, p ∈ m ∧ q ∈ m) : q = projPoint hpl :=
@@ -190,12 +194,15 @@ lemma projPoint_unique {p : P} {l : L} (hpl : p ∉ l) {q : P} (hql : q ∈ l)
 
 /-- Unique line through `p` and `projPoint hpl` when `p ∉ l`. -/
 noncomputable def projLine {p : P} {l : L} (hpl : p ∉ l) : L := (projPoint_collinear hpl).choose
+
 /-- Definitional unfolding of `projLine`. -/
 lemma projLine_def {p : P} {l : L} (hpl : p ∉ l) :
     projLine hpl = (projPoint_collinear hpl).choose := rfl
+
 /-- The point `p` lies on `projLine hpl`. -/
 @[simp] lemma mem_projLine {p : P} {l : L} (hpl : p ∉ l) : p ∈ projLine hpl :=
   (projPoint_collinear hpl).choose_spec.1
+
 /-- The projection point `projPoint hpl` lies on `projLine hpl`. -/
 @[simp] lemma projPoint_mem_projLine {p : P} {l : L} (hpl : p ∉ l) :
     projPoint hpl ∈ projLine hpl := (projPoint_collinear hpl).choose_spec.2
@@ -700,15 +707,19 @@ section
 variable {P : Type*} (L : Type*) [Membership P L]
 /-- Two points `p, q : P` are *collinear* if some line `l : L` contains both. -/
 def Collinear (p q : P) : Prop := ∃ l : L, p ∈ l ∧ q ∈ l
+
 /-- Perpendicular neighborhood `perp L x` (`x^⊥`) of `x : P`. -/
 def perp (x : P) : Set P := { y | Collinear L x y }
+
 /-- Orthogonal complement `setPerp L S` (`S^⊥`) of `S : Set P`. -/
 def setPerp (S : Set P) : Set P := { y | ∀ x ∈ S, Collinear L x y }
+
 /-- A noncollinear pair `{x, y}` is *regular* if every line through any `z ∈ {x, y}^⊥` meets
 `{x, y}^{⊥⊥}` in a unique point. -/
 def IsRegularPair (x y : P) : Prop :=
   ¬ Collinear L x y ∧ ∀ z ∈ setPerp L {x, y}, ∀ l : L, z ∈ l →
     ∃! w : P, w ∈ l ∧ w ∈ setPerp L (setPerp L {x, y})
+
 /-- A point `x : P` is *regular* if `{x, y}` is regular for every `y` noncollinear with `x`. -/
 def IsRegularPoint (x : P) : Prop := ∀ y : P, ¬ Collinear L x y → IsRegularPair L x y
 end
@@ -717,10 +728,13 @@ section
 variable (P : Type*) {L : Type*} [Membership P L]
 /-- Two lines `l, m : L` are *concurrent* if some point `p : P` lies on both. -/
 def Concurrent (l m : L) : Prop := ∃ p : P, p ∈ l ∧ p ∈ m
+
 /-- Perpendicular neighborhood `linePerp P l` (`l^⊥`) of `l : L`. -/
 def linePerp (l : L) : Set L := { m | Concurrent P l m }
+
 /-- Orthogonal complement `lineSetPerp P S` of `S : Set L`. -/
 def lineSetPerp (S : Set L) : Set L := { m | ∀ l ∈ S, Concurrent P l m }
+
 /-- A line `l : L` is *regular* if `Dual.toDual l` is a regular point of `(Dual L, Dual P)`. -/
 def IsRegularLine (l : L) : Prop := IsRegularPoint (Dual P) (Dual.toDual l)
 end
@@ -729,28 +743,36 @@ variable {P L : Type*} [Membership P L]
 
 @[simp, grind =] lemma collinear_iff {p q : P} :
     Collinear L p q ↔ ∃ l : L, p ∈ l ∧ q ∈ l := Iff.rfl
+
 /-- Collinearity of points is symmetric. -/
 lemma Collinear.symm {p q : P} (h : Collinear L p q) : Collinear L q p :=
   let ⟨l, hp, hq⟩ := h; ⟨l, hq, hp⟩
+
 /-- Symmetry equivalence for `Configuration.Collinear`. -/
 lemma collinear_comm {p q : P} : Collinear L p q ↔ Collinear L q p :=
   ⟨Collinear.symm, Collinear.symm⟩
+
 /-- Every point of a thick generalized quadrangle is collinear with itself. -/
 @[refl] lemma Collinear.refl [hQ : IsGeneralizedQuadrangle P L] (p : P) : Collinear L p p :=
   let ⟨l, _, _, hpl, _⟩ := hQ.three_le_linesThrough p; ⟨l, hpl, hpl⟩
 
 @[simp, grind =] lemma mem_perp_iff {x y : P} : y ∈ perp L x ↔ Collinear L x y := Iff.rfl
+
 /-- Every point of a thick generalized quadrangle lies in its own perpendicular neighborhood. -/
 lemma self_mem_perp [IsGeneralizedQuadrangle P L] (x : P) : x ∈ perp L x :=
   Collinear.refl (L := L) x
+
 @[simp, grind =] lemma mem_setPerp_iff {S : Set P} {y : P} :
     y ∈ setPerp L S ↔ ∀ x ∈ S, Collinear L x y := Iff.rfl
+
 /-- Galois inflation `S ⊆ S^{⊥⊥}` for orthogonal complements. -/
 lemma subset_setPerp_setPerp (S : Set P) : S ⊆ setPerp L (setPerp L S) :=
   fun x hx _ hy ↦ (hy x hx).symm
+
 /-- Antitonicity `S ⊆ T → T^⊥ ⊆ S^⊥` of orthogonal complements. -/
 lemma setPerp_antitone {S T : Set P} (h : S ⊆ T) : setPerp L T ⊆ setPerp L S :=
   fun _ hy x hx ↦ hy x (h hx)
+
 @[simp] lemma setPerp_singleton (x : P) : setPerp L {x} = perp L x := by ext; simp
 
 private lemma projPoint_uniq [IsGeneralizedQuadrangle P L] {p q : P} {l : L} (hpl : p ∉ l)
@@ -781,6 +803,7 @@ private lemma eq_of_mem_setPerp_pair_of_mem_perp [IsGeneralizedQuadrangle P L] {
 @[simp, grind =] lemma isRegularPair_iff {x y : P} :
     IsRegularPair L x y ↔ ¬ Collinear L x y ∧ ∀ z ∈ setPerp L {x, y}, ∀ l : L, z ∈ l →
       ∃! w : P, w ∈ l ∧ w ∈ setPerp L (setPerp L {x, y}) := Iff.rfl
+
 /-- Regularity of point pairs is symmetric. -/
 lemma IsRegularPair.symm {x y : P} (h : IsRegularPair L x y) : IsRegularPair L y x := by
   have heq : ({x, y} : Set P) = {y, x} := Set.pair_comm x y
@@ -788,11 +811,15 @@ lemma IsRegularPair.symm {x y : P} (h : IsRegularPair L x y) : IsRegularPair L y
 
 @[simp, grind =] lemma isRegularPoint_iff {x : P} :
     IsRegularPoint L x ↔ ∀ y : P, ¬ Collinear L x y → IsRegularPair L x y := Iff.rfl
+
 @[simp, grind =] lemma concurrent_iff {l m : L} :
     Concurrent P l m ↔ ∃ p : P, p ∈ l ∧ p ∈ m := Iff.rfl
+
 lemma concurrent_iff_collinear_dual {l m : L} :
     Concurrent P l m ↔ Collinear (Dual P) (Dual.toDual l) (Dual.toDual m) := Iff.rfl
+
 @[simp, grind =] lemma mem_linePerp_iff {l m : L} : m ∈ linePerp P l ↔ Concurrent P l m := Iff.rfl
+
 @[simp, grind =] lemma mem_lineSetPerp_iff {S : Set L} {m : L} :
     m ∈ lineSetPerp P S ↔ ∀ l ∈ S, Concurrent P l m := Iff.rfl
 
@@ -879,6 +906,7 @@ def Collineation.dual (g : Collineation P L) : Collineation (Dual L) (Dual P) :=
 
 @[simp] lemma Collineation.dual_pointEquiv (g : Collineation P L) (l : L) :
     g.dual.pointEquiv (Dual.toDual l) = Dual.toDual (g.lineEquiv l) := rfl
+
 @[simp] lemma Collineation.dual_lineEquiv (g : Collineation P L) (p : P) :
     g.dual.lineEquiv (Dual.toDual p) = Dual.toDual (g.pointEquiv p) := rfl
 
@@ -892,8 +920,10 @@ private def Collineation.ofDual (h : Collineation (Dual L) (Dual P)) : Collineat
 
 private lemma Collineation.dual_ofDual (h : Collineation (Dual L) (Dual P)) :
     (Collineation.ofDual h).dual = h := by ext <;> rfl
+
 private lemma Collineation.ofDual_dual (g : Collineation P L) :
     Collineation.ofDual g.dual = g := by ext <;> rfl
+
 private lemma Collineation.ofDual_lineEquiv (h : Collineation (Dual L) (Dual P)) (u : L) :
     (Collineation.ofDual h).lineEquiv u = Dual.ofDual (h.pointEquiv (Dual.toDual u)) := rfl
 
@@ -918,6 +948,7 @@ lemma pointSymmetryGroup_fixes_line [IsGeneralizedQuadrangle P L] {x : P}
 
 @[simp, grind =] lemma mem_lineSymmetryGroup_iff {l : L} {g : Collineation P L} :
     g ∈ lineSymmetryGroup P l ↔ ∀ m ∈ linePerp P l, g.lineEquiv m = m := Iff.rfl
+
 lemma mem_lineSymmetryGroup_iff_dual {l : L} {g : Collineation P L} :
     g ∈ lineSymmetryGroup P l ↔ g.dual ∈ pointSymmetryGroup (Dual P) (Dual.toDual l) :=
   ⟨fun hg m hm ↦ congrArg Dual.toDual (hg (Dual.ofDual m) hm),
@@ -933,6 +964,7 @@ lemma lineSymmetryGroup_fixes_point [IsGeneralizedQuadrangle P L] {l : L}
     IsCenterOfSymmetry L x ↔ ∃ y z : P, y ∈ perp L x ∧ z ∈ perp L x ∧ ¬ Collinear L y z ∧
       ∀ u ∈ setPerp L {y, z} \ {x}, ∀ v ∈ setPerp L {y, z} \ {x},
         ∃ g ∈ pointSymmetryGroup L x, g.pointEquiv u = v := Iff.rfl
+
 @[simp, grind =] lemma isAxisOfSymmetry_iff {l : L} :
     IsAxisOfSymmetry P l ↔ ∃ m n : L, m ∈ linePerp P l ∧ n ∈ linePerp P l ∧ ¬ Concurrent P m n ∧
       ∀ u ∈ lineSetPerp P {m, n} \ {l}, ∀ v ∈ lineSetPerp P {m, n} \ {l},
@@ -1233,9 +1265,11 @@ variable {P L : Type*} [Membership P L]
 
 @[simp] lemma mem_derivedPlane_ofLine {x : P} (l : L) (hl : x ∈ l) (y : DerivedPlaneLine L x) :
     DerivedPlanePoint.ofLine l hl ∈ y ↔ y.1 ∈ l := Iff.rfl
+
 @[simp] lemma mem_derivedPlane_ofHyperbolic {x : P} (S : Set P)
     (hS : ∃ u : P, ¬ Collinear L x u ∧ S = setPerp L {u, x}) (y : DerivedPlaneLine L x) :
     DerivedPlanePoint.ofHyperbolic S hS ∈ y ↔ y.1 ∈ S := Iff.rfl
+
 @[simp, grind =] lemma isProjectivePoint_iff {x : P} :
     IsProjectivePoint L x ↔ IsRegularPoint L x ∧
       Nonempty (ProjectivePlane (DerivedPlanePoint L x) (DerivedPlaneLine L x)) := Iff.rfl

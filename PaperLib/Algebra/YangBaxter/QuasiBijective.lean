@@ -58,8 +58,10 @@ variable {X : Type*}
 $f \circ g \circ f = f$, $g \circ f \circ g = g$, and $f \circ g = g \circ f$. -/
 def IsCommInverse (f g : X → X) : Prop :=
   f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f
+
 lemma isCommInverse_def (f g : X → X) :
     IsCommInverse f g = (f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f) := (rfl)
+
 @[simp, grind =] lemma isCommInverse_iff (f g : X → X) :
     IsCommInverse f g ↔ f ∘ g ∘ f = f ∧ g ∘ f ∘ g = g ∧ f ∘ g = g ∘ f := Iff.rfl
 
@@ -114,8 +116,10 @@ Yang--Baxter solution $r' : X \times X \to X \times X$ that is a commuting semig
 $r$. -/
 def IsQuasiBijective (r : X × X → X × X) : Prop :=
   ∃ r' : X × X → X × X, IsYBESolution r' ∧ IsCommInverse r r'
+
 lemma isQuasiBijective_def (r : X × X → X × X) :
     IsQuasiBijective r = (∃ r' : X × X → X × X, IsYBESolution r' ∧ IsCommInverse r r') := (rfl)
+
 @[simp, grind =] lemma isQuasiBijective_iff (r : X × X → X × X) :
     IsQuasiBijective r ↔ ∃ r' : X × X → X × X, IsYBESolution r' ∧ IsCommInverse r r' := Iff.rfl
 
@@ -189,9 +193,11 @@ $\lambda_y$. -/
 def IsQuasiLeftNondegenerate (r : X × X → X × X) : Prop :=
   ∀ x : X, ∃ f : X → X, IsCommInverse (ybeLeft r x) f ∧
     ∀ y : X, (ybeLeft r x ∘ f) ∘ ybeLeft r y = ybeLeft r y ∘ (ybeLeft r x ∘ f)
+
 lemma isQuasiLeftNondegenerate_def (r : X × X → X × X) :
     IsQuasiLeftNondegenerate r = (∀ x : X, ∃ f : X → X, IsCommInverse (ybeLeft r x) f ∧
       ∀ y : X, (ybeLeft r x ∘ f) ∘ ybeLeft r y = ybeLeft r y ∘ (ybeLeft r x ∘ f)) := (rfl)
+
 @[simp, grind =] lemma isQuasiLeftNondegenerate_iff (r : X × X → X × X) :
     IsQuasiLeftNondegenerate r ↔ ∀ x : X, ∃ f : X → X, IsCommInverse (ybeLeft r x) f ∧
       ∀ y : X, (ybeLeft r x ∘ f) ∘ ybeLeft r y = ybeLeft r y ∘ (ybeLeft r x ∘ f) := Iff.rfl
@@ -202,9 +208,11 @@ $\rho_y$. -/
 def IsQuasiRightNondegenerate (r : X × X → X × X) : Prop :=
   ∀ x : X, ∃ g : X → X, IsCommInverse (ybeRight r x) g ∧
     ∀ y : X, (ybeRight r x ∘ g) ∘ ybeRight r y = ybeRight r y ∘ (ybeRight r x ∘ g)
+
 lemma isQuasiRightNondegenerate_def (r : X × X → X × X) :
     IsQuasiRightNondegenerate r = (∀ x : X, ∃ g : X → X, IsCommInverse (ybeRight r x) g ∧
       ∀ y : X, (ybeRight r x ∘ g) ∘ ybeRight r y = ybeRight r y ∘ (ybeRight r x ∘ g)) := (rfl)
+
 @[simp, grind =] lemma isQuasiRightNondegenerate_iff (r : X × X → X × X) :
     IsQuasiRightNondegenerate r ↔ ∀ x : X, ∃ g : X → X, IsCommInverse (ybeRight r x) g ∧
       ∀ y : X, (ybeRight r x ∘ g) ∘ ybeRight r y = ybeRight r y ∘ (ybeRight r x ∘ g) := Iff.rfl
@@ -213,8 +221,10 @@ lemma isQuasiRightNondegenerate_def (r : X × X → X × X) :
 quasi-left non-degenerate and quasi-right non-degenerate. -/
 def IsQuasiNondegenerate (r : X × X → X × X) : Prop :=
   IsQuasiLeftNondegenerate r ∧ IsQuasiRightNondegenerate r
+
 lemma isQuasiNondegenerate_def (r : X × X → X × X) :
     IsQuasiNondegenerate r = (IsQuasiLeftNondegenerate r ∧ IsQuasiRightNondegenerate r) := (rfl)
+
 @[simp, grind =] lemma isQuasiNondegenerate_iff (r : X × X → X × X) :
     IsQuasiNondegenerate r ↔ IsQuasiLeftNondegenerate r ∧ IsQuasiRightNondegenerate r := Iff.rfl
 

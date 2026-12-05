@@ -120,10 +120,12 @@ theorem isTorsionFree_coweight (pkg : SplitReductiveRootDatumPkg ι X Y) :
 theorem finite_weylGroup : Finite pkg.datum.weylGroup := by
   have := pkg.finite_idx; have := pkg.reduced
   exact RootPairing.finite_weylGroup_of_base pkg.datum pkg.base
+
 /-- The canonical Coxeter system `(W, S)` on the Weyl group attached to `pkg.base`. -/
 noncomputable def coxeterSystem : have := pkg.finite_idx
     CoxeterSystem (TauCeti.coxeterMatrixOfBase pkg.datum pkg.base) pkg.datum.weylGroup :=
   have := pkg.finite_idx; have := pkg.reduced; TauCeti.weylCoxeterSystem pkg.datum pkg.base
+
 /-- Definitional characterization of `SplitReductiveRootDatumPkg.coxeterSystem`. -/
 theorem coxeterSystem_def : have := pkg.finite_idx
     pkg.coxeterSystem = (have := pkg.finite_idx; have := pkg.reduced

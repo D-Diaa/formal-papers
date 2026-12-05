@@ -74,12 +74,15 @@ noncomputable def clampedBeamBoundaryPoly (a b c d t : ℝ) : ℝ :=
 theorem clampedBeamBoundaryPoly_def (a b c d t : ℝ) :
     clampedBeamBoundaryPoly a b c d t =
       a + c * t + (3 * (b - a) - 2 * c - d) * t ^ 2 + (2 * (a - b) + c + d) * t ^ 3 := rfl
+
 /-- Functional formula for `ODE.clampedBeamBoundaryPoly`. -/
 theorem clampedBeamBoundaryPoly_fun (a b c d : ℝ) :
     clampedBeamBoundaryPoly a b c d = fun t ↦
       a + c * t + (3 * (b - a) - 2 * c - d) * t ^ 2 + (2 * (a - b) + c + d) * t ^ 3 := rfl
+
 @[simp, grind =] theorem clampedBeamBoundaryPoly_zero (a b c d : ℝ) :
     clampedBeamBoundaryPoly a b c d 0 = a := by simp [clampedBeamBoundaryPoly]
+
 @[simp, grind =] theorem clampedBeamBoundaryPoly_one (a b c d : ℝ) :
     clampedBeamBoundaryPoly a b c d 1 = b := by simp [clampedBeamBoundaryPoly]; ring
 
@@ -89,24 +92,30 @@ theorem hasDerivAt_clampedBeamBoundaryPoly (a b c d t : ℝ) :
       (c + 2 * (3 * (b - a) - 2 * c - d) * t + 3 * (2 * (a - b) + c + d) * t ^ 2) t :=
   hasDerivAt_poly4 a c (3 * (b - a) - 2 * c - d) (2 * (a - b) + c + d) 0 t
     (fun s ↦ by rw [clampedBeamBoundaryPoly_def]; ring) (by ring)
+
 /-- Exact ordinary derivative of `ODE.clampedBeamBoundaryPoly`. -/
 theorem deriv_clampedBeamBoundaryPoly (a b c d t : ℝ) :
     deriv (clampedBeamBoundaryPoly a b c d) t =
       c + 2 * (3 * (b - a) - 2 * c - d) * t + 3 * (2 * (a - b) + c + d) * t ^ 2 :=
   (hasDerivAt_clampedBeamBoundaryPoly a b c d t).deriv
+
 /-- Exact derivative within `[0, 1]` of `ODE.clampedBeamBoundaryPoly`. -/
 theorem derivWithin_clampedBeamBoundaryPoly (a b c d : ℝ) {t : ℝ} (ht : t ∈ Icc 0 1) :
     derivWithin (clampedBeamBoundaryPoly a b c d) (Icc 0 1) t =
       c + 2 * (3 * (b - a) - 2 * c - d) * t + 3 * (2 * (a - b) + c + d) * t ^ 2 :=
   (hasDerivAt_clampedBeamBoundaryPoly a b c d t).hasDerivWithinAt.derivWithin
     (uniqueDiffOn_Icc zero_lt_one t ht)
+
 @[simp, grind =] theorem deriv_clampedBeamBoundaryPoly_zero (a b c d : ℝ) :
     deriv (clampedBeamBoundaryPoly a b c d) 0 = c := by rw [deriv_clampedBeamBoundaryPoly]; ring
+
 @[simp, grind =] theorem deriv_clampedBeamBoundaryPoly_one (a b c d : ℝ) :
     deriv (clampedBeamBoundaryPoly a b c d) 1 = d := by rw [deriv_clampedBeamBoundaryPoly]; ring
+
 @[simp, grind =] theorem derivWithin_clampedBeamBoundaryPoly_zero (a b c d : ℝ) :
     derivWithin (clampedBeamBoundaryPoly a b c d) (Icc 0 1) 0 = c := by
   rw [derivWithin_clampedBeamBoundaryPoly a b c d (left_mem_Icc.mpr zero_le_one)]; ring
+
 @[simp, grind =] theorem derivWithin_clampedBeamBoundaryPoly_one (a b c d : ℝ) :
     derivWithin (clampedBeamBoundaryPoly a b c d) (Icc 0 1) 1 = d := by
   rw [derivWithin_clampedBeamBoundaryPoly a b c d (right_mem_Icc.mpr zero_le_one)]; ring
@@ -186,12 +195,15 @@ section IntegralOperators
 /-- Fourth-order clamped-beam Green integral operator `G₀` on `[0, 1]`. -/
 noncomputable def clampedBeamOp0 (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, clampedBeamGreen0 t s * φ s
+
 /-- First-derivative clamped-beam Green integral operator `G₁` on `[0, 1]`. -/
 noncomputable def clampedBeamOp1 (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, clampedBeamGreen1 t s * φ s
+
 /-- Second-derivative clamped-beam Green integral operator `G₂` on `[0, 1]`. -/
 noncomputable def clampedBeamOp2 (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, clampedBeamGreen2 t s * φ s
+
 /-- Third-derivative clamped-beam Green integral operator `G₃` on `[0, 1]`. -/
 noncomputable def clampedBeamOp3 (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, clampedBeamGreen3 t s * φ s
@@ -199,27 +211,35 @@ noncomputable def clampedBeamOp3 (φ : ℝ → ℝ) (t : ℝ) : ℝ :=
 /-- Definitional formula for `ODE.clampedBeamOp0`. -/
 theorem clampedBeamOp0_def (φ : ℝ → ℝ) :
     clampedBeamOp0 φ = fun t ↦ ∫ s in (0 : ℝ)..1, clampedBeamGreen0 t s * φ s := rfl
+
 /-- Pointwise formula for `ODE.clampedBeamOp0`. -/
 theorem clampedBeamOp0_apply (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp0 φ t = ∫ s in (0 : ℝ)..1, clampedBeamGreen0 t s * φ s := rfl
+
 /-- Definitional formula for `ODE.clampedBeamOp1`. -/
 theorem clampedBeamOp1_def (φ : ℝ → ℝ) :
     clampedBeamOp1 φ = fun t ↦ ∫ s in (0 : ℝ)..1, clampedBeamGreen1 t s * φ s := rfl
+
 /-- Pointwise formula for `ODE.clampedBeamOp1`. -/
 theorem clampedBeamOp1_apply (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp1 φ t = ∫ s in (0 : ℝ)..1, clampedBeamGreen1 t s * φ s := rfl
+
 /-- Definitional formula for `ODE.clampedBeamOp2`. -/
 theorem clampedBeamOp2_def (φ : ℝ → ℝ) :
     clampedBeamOp2 φ = fun t ↦ ∫ s in (0 : ℝ)..1, clampedBeamGreen2 t s * φ s := rfl
+
 /-- Pointwise formula for `ODE.clampedBeamOp2`. -/
 theorem clampedBeamOp2_apply (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp2 φ t = ∫ s in (0 : ℝ)..1, clampedBeamGreen2 t s * φ s := rfl
+
 /-- Definitional formula for `ODE.clampedBeamOp3`. -/
 theorem clampedBeamOp3_def (φ : ℝ → ℝ) :
     clampedBeamOp3 φ = fun t ↦ ∫ s in (0 : ℝ)..1, clampedBeamGreen3 t s * φ s := rfl
+
 /-- Pointwise formula for `ODE.clampedBeamOp3`. -/
 theorem clampedBeamOp3_apply (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp3 φ t = ∫ s in (0 : ℝ)..1, clampedBeamGreen3 t s * φ s := rfl
+
 /-- Equivalence of `ODE.clampedBeamOp3` with the midpoint-averaged kernel
 `ODE.clampedBeamGreen3Star`. -/
 theorem clampedBeamOp3_eq_star (φ : ℝ → ℝ) (t : ℝ) :
@@ -230,21 +250,28 @@ theorem clampedBeamOp3_eq_star (φ : ℝ → ℝ) (t : ℝ) :
 
 @[simp, grind =] theorem clampedBeamOp0_zero (t : ℝ) : clampedBeamOp0 0 t = 0 := by
   simp [clampedBeamOp0]
+
 @[simp, grind =] theorem clampedBeamOp1_zero (t : ℝ) : clampedBeamOp1 0 t = 0 := by
   simp [clampedBeamOp1]
+
 @[simp, grind =] theorem clampedBeamOp2_zero (t : ℝ) : clampedBeamOp2 0 t = 0 := by
   simp [clampedBeamOp2]
+
 @[simp, grind =] theorem clampedBeamOp3_zero (t : ℝ) : clampedBeamOp3 0 t = 0 := by
   simp [clampedBeamOp3]
+
 @[simp] theorem clampedBeamOp0_smul (c : ℝ) (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp0 (fun s ↦ c * φ s) t = c * clampedBeamOp0 φ t := by
   simp only [clampedBeamOp0_apply, ← intervalIntegral.integral_const_mul]; congr 1 with s; ring
+
 @[simp] theorem clampedBeamOp1_smul (c : ℝ) (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp1 (fun s ↦ c * φ s) t = c * clampedBeamOp1 φ t := by
   simp only [clampedBeamOp1_apply, ← intervalIntegral.integral_const_mul]; congr 1 with s; ring
+
 @[simp] theorem clampedBeamOp2_smul (c : ℝ) (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp2 (fun s ↦ c * φ s) t = c * clampedBeamOp2 φ t := by
   simp only [clampedBeamOp2_apply, ← intervalIntegral.integral_const_mul]; congr 1 with s; ring
+
 @[simp] theorem clampedBeamOp3_smul (c : ℝ) (φ : ℝ → ℝ) (t : ℝ) :
     clampedBeamOp3 (fun s ↦ c * φ s) t = c * clampedBeamOp3 φ t := by
   simp only [clampedBeamOp3_apply, ← intervalIntegral.integral_const_mul]; congr 1 with s; ring
@@ -921,18 +948,25 @@ section BVPEquivalence
 
 private noncomputable def g0L (t s : ℝ) : ℝ :=
   (1 / 6 : ℝ) * (s ^ 2 * (1 - t) ^ 2 * (3 * t - s - 2 * t * s))
+
 private noncomputable def g0L' (t s : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (1 - t) ^ 2 * s * (2 * t - (1 + 2 * t) * s)
+
 private noncomputable def g0L'' (t s : ℝ) : ℝ :=
   (1 - t) ^ 2 * (t - (1 + 2 * t) * s)
+
 private noncomputable def g0L''' (t _s : ℝ) : ℝ :=
   -((1 - t) ^ 2 * (1 + 2 * t))
+
 private noncomputable def g0R (t s : ℝ) : ℝ :=
   (1 / 6 : ℝ) * (t ^ 2 * (1 - s) ^ 2 * (3 * s - t - 2 * t * s))
+
 private noncomputable def g0R' (t s : ℝ) : ℝ :=
   (1 / 2 : ℝ) * t ^ 2 * (1 - s) * (1 - (3 - 2 * t) * s)
+
 private noncomputable def g0R'' (t s : ℝ) : ℝ :=
   t ^ 2 * (t - 2 + (3 - 2 * t) * s)
+
 private noncomputable def g0R''' (t _s : ℝ) : ℝ :=
   t ^ 2 * (3 - 2 * t)
 

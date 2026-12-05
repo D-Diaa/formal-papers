@@ -127,32 +127,42 @@ def toEffectAlgebraHomRight (β : EABihom E F G) : EffectAlgebraHom E G :=
 /-- Preservation of defined partial sums in the first argument. -/
 theorem map_oadd?_left (β : EABihom E F G) {a₁ a₂ s : E} (b : F) (h : oadd? a₁ a₂ = some s) :
     oadd? (β a₁ b) (β a₂ b) = some (β s b) := β.map_oadd?_left' b h
+
 /-- Preservation of defined partial sums in the second argument. -/
 theorem map_oadd?_right (β : EABihom E F G) (a : E) {b₁ b₂ s : F} (h : oadd? b₁ b₂ = some s) :
     oadd? (β a b₁) (β a b₂) = some (β a s) := β.map_oadd?_right' a h
+
 /-- Normalization `β 1 1 = 1`. -/
 @[simp, grind =] theorem map_one_one (β : EABihom E F G) : β 1 1 = 1 := β.map_one_one'
+
 /-- Left annihilation `β 0 b = 0`. -/
 @[simp, grind =] theorem map_zero_left (β : EABihom E F G) (b : F) : β 0 b = 0 :=
   (β.toGEAHomRight b).map_zero
+
 /-- Right annihilation `β a 0 = 0`. -/
 @[simp, grind =] theorem map_zero_right (β : EABihom E F G) (a : E) : β a 0 = 0 :=
   (β.toGEAHomLeft a).map_zero
+
 /-- Preservation of orthogonality in the first argument. -/
 theorem map_ortho_left (β : EABihom E F G) {a₁ a₂ : E} (b : F) (h : Ortho a₁ a₂) :
     Ortho (β a₁ b) (β a₂ b) := (β.toGEAHomRight b).map_ortho h
+
 /-- Preservation of orthogonality in the second argument. -/
 theorem map_ortho_right (β : EABihom E F G) (a : E) {b₁ b₂ : F} (h : Ortho b₁ b₂) :
     Ortho (β a b₁) (β a b₂) := (β.toGEAHomLeft a).map_ortho h
+
 /-- Preservation of orthogonal sums in the first argument. -/
 theorem map_oadd_left (β : EABihom E F G) {a₁ a₂ : E} (b : F) (h : Ortho a₁ a₂) :
     β (oadd a₁ a₂) b = oadd (β a₁ b) (β a₂ b) := (β.toGEAHomRight b).map_oadd h
+
 /-- Preservation of orthogonal sums in the second argument. -/
 theorem map_oadd_right (β : EABihom E F G) (a : E) {b₁ b₂ : F} (h : Ortho b₁ b₂) :
     β a (oadd b₁ b₂) = oadd (β a b₁) (β a b₂) := (β.toGEAHomLeft a).map_oadd h
+
 /-- Monotonicity in the first argument. -/
 theorem monotone_left (β : EABihom E F G) (b : F) : Monotone (fun a ↦ β a b) :=
   (β.toGEAHomRight b).monotone
+
 /-- Monotonicity in the second argument. -/
 theorem monotone_right (β : EABihom E F G) (a : E) : Monotone (β a) :=
   (β.toGEAHomLeft a).monotone
@@ -638,32 +648,43 @@ section Core
 variable {E : Type u} {F : Type v} [EffectAlgebra E] [EffectAlgebra F]
 
 @[simp, grind =] theorem bihom_apply (a : E) (b : F) : bihom E F a b = tmul a b := by rfl
+
 @[simp, grind =] theorem tmul_one_one : tmul (1 : E) (1 : F) = 1 :=
   (bihom E F).map_one_one
+
 @[simp, grind =] theorem tmul_zero_left (b : F) : tmul (0 : E) b = 0 :=
   (bihom E F).map_zero_left b
+
 @[simp, grind =] theorem tmul_zero_right (a : E) : tmul a (0 : F) = 0 :=
   (bihom E F).map_zero_right a
+
 theorem tmul_oadd?_left {a₁ a₂ s : E} (b : F) (h : oadd? a₁ a₂ = some s) :
     oadd? (tmul a₁ b) (tmul a₂ b) = some (tmul s b) :=
   (bihom E F).map_oadd?_left b h
+
 theorem tmul_oadd?_right (a : E) {b₁ b₂ s : F} (h : oadd? b₁ b₂ = some s) :
     oadd? (tmul a b₁) (tmul a b₂) = some (tmul a s) :=
   (bihom E F).map_oadd?_right a h
+
 theorem tmul_ortho_left {a₁ a₂ : E} (b : F) (h : Ortho a₁ a₂) :
     Ortho (tmul a₁ b) (tmul a₂ b) :=
   (bihom E F).map_ortho_left b h
+
 theorem tmul_ortho_right (a : E) {b₁ b₂ : F} (h : Ortho b₁ b₂) :
     Ortho (tmul a b₁) (tmul a b₂) :=
   (bihom E F).map_ortho_right a h
+
 theorem tmul_oadd_left {a₁ a₂ : E} (b : F) (h : Ortho a₁ a₂) :
     tmul (oadd a₁ a₂) b = oadd (tmul a₁ b) (tmul a₂ b) :=
   (bihom E F).map_oadd_left b h
+
 theorem tmul_oadd_right (a : E) {b₁ b₂ : F} (h : Ortho b₁ b₂) :
     tmul a (oadd b₁ b₂) = oadd (tmul a b₁) (tmul a b₂) :=
   (bihom E F).map_oadd_right a h
+
 theorem tmul_monotone_left (b : F) : Monotone (fun a : E ↦ tmul a b) :=
   (bihom E F).monotone_left b
+
 theorem tmul_monotone_right (a : E) : Monotone (fun b : F ↦ tmul a b) :=
   (bihom E F).monotone_right a
 
@@ -740,9 +761,12 @@ private lemma termEval_injective (β : EABihom E F H) : Function.Injective (term
   fun u v h ↦ Quotient.inductionOn₂ u v (fun _ _ h' ↦ Quotient.sound h') h
 
 private def termZero (β : EABihom E F H) : TermQuot β := Quotient.mk (termSetoid β) .zero
+
 private def termOne (β : EABihom E F H) : TermQuot β := Quotient.mk (termSetoid β) .one
+
 private def termCompl (β : EABihom E F H) : TermQuot β → TermQuot β :=
   Quotient.map .compl fun _ _ h ↦ congrArg EffectAlgebra.compl h
+
 private def termOaddTotal (β : EABihom E F H) : TermQuot β → TermQuot β → TermQuot β :=
   Quotient.map₂ .oadd fun _ _ h₁ _ _ h₂ ↦ congrArg₂ GeneralizedEffectAlgebra.oadd h₁ h₂
 
@@ -1296,6 +1320,7 @@ noncomputable def leftUnitorIso (E : EffectCat.{u}) :
   inv_hom_id := ext fun x ↦ by
     simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply,
       ConcreteCategory.hom_ofHom, leftUnitorInv_apply, leftUnitorHom_tmul, ↓reduceIte]
+
 open scoped EffectAlgebra.Instances in
 /-- Right unitor isomorphism `E ⊗ twoObj ≅ E` in `EffectCat.{u}`. -/
 noncomputable def rightUnitorIso (E : EffectCat.{u}) :
@@ -1313,6 +1338,7 @@ noncomputable def rightUnitorIso (E : EffectCat.{u}) :
   inv_hom_id := ext fun x ↦ by
     simp only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply,
       ConcreteCategory.hom_ofHom, rightUnitorInv_apply, rightUnitorHom_tmul, ↓reduceIte]
+
 /-- Monoidal category data on `EffectCat.{u}` with tensor product `EATensor` and unit
 `EffectCat.twoObj.{u}`. -/
 noncomputable instance instMonoidalCategoryStruct : MonoidalCategoryStruct EffectCat.{u} where
@@ -1328,27 +1354,33 @@ open MonoidalCategory
 /-- Definitional characterization of the monoidal product `E ⊗ F` in `EffectCat.{u}`. -/
 theorem tensorObj_def (E F : EffectCat.{u}) :
     (E ⊗ F : EffectCat.{u}) = EffectCat.of (EATensor E F) := rfl
+
 /-- Definitional characterization of the monoidal unit `𝟙_ EffectCat.{u}`. -/
 theorem tensorUnit_def : (𝟙_ EffectCat.{u}) = twoObj.{u} := rfl
+
 /-- Action of `f ⊗ₘ g` on pure tensors in `EffectCat.{u}`. -/
 @[simp, grind =] theorem tensorHom_tmul {E₁ E₂ F₁ F₂ : EffectCat.{u}}
     (f : E₁ ⟶ E₂) (g : F₁ ⟶ F₂) (a : E₁) (b : F₁) :
     (f ⊗ₘ g) (tmul a b) = tmul (f a) (g b) :=
   (ofHom_apply (mapHom f.hom g.hom) (tmul a b)).trans (mapHom_tmul f.hom g.hom a b)
+
 /-- Action of left whiskering `E ◁ f` on pure tensors in `EffectCat.{u}`. -/
 @[simp, grind =] theorem whiskerLeft_tmul (E : EffectCat.{u}) {F₁ F₂ : EffectCat.{u}}
     (f : F₁ ⟶ F₂) (a : E) (b : F₁) : (E ◁ f) (tmul a b) = tmul a (f b) := by
   dsimp only [MonoidalCategoryStruct.whiskerLeft]
   rw [ofHom_apply, mapHom_tmul, EffectAlgebraHom.id_apply]
+
 /-- Action of right whiskering `f ▷ F` on pure tensors in `EffectCat.{u}`. -/
 @[simp, grind =] theorem whiskerRight_tmul {E₁ E₂ : EffectCat.{u}} (f : E₁ ⟶ E₂)
     (F : EffectCat.{u}) (a : E₁) (b : F) : (f ▷ F) (tmul a b) = tmul (f a) b := by
   dsimp only [MonoidalCategoryStruct.whiskerRight]
   rw [ofHom_apply, mapHom_tmul, EffectAlgebraHom.id_apply]
+
 /-- Action of the associator forward morphism `(α_ E F G).hom` on pure tensors. -/
 @[simp, grind =] theorem associator_hom_tmul (E F G : EffectCat.{u}) (a : E) (b : F) (c : G) :
     (α_ E F G).hom (tmul (tmul a b) c) = tmul a (tmul b c) := by
   dsimp only [MonoidalCategoryStruct.associator, associatorIso]; rw [ofHom_apply, assocHom_tmul]
+
 /-- Action of the associator inverse morphism `(α_ E F G).inv` on pure tensors. -/
 @[simp, grind =] theorem associator_inv_tmul (E F G : EffectCat.{u}) (a : E) (b : F) (c : G) :
     (α_ E F G).inv (tmul a (tmul b c)) = tmul (tmul a b) c := by
@@ -1359,22 +1391,27 @@ open scoped EffectAlgebra.Instances
 @[simp, grind =] theorem leftUnitor_hom_true (E : EffectCat.{u}) (x : E) :
     (λ_ E).hom (tmul (⟨true⟩ : ULift.{u} Bool) x) = x :=
   (ofHom_apply (leftUnitorHom E) _).trans (leftUnitorHom_true x)
+
 /-- Action of `(λ_ E).hom` on `tmul ⟨false⟩ x`. -/
 @[simp, grind =] theorem leftUnitor_hom_false (E : EffectCat.{u}) (x : E) :
     (λ_ E).hom (tmul (⟨false⟩ : ULift.{u} Bool) x) = 0 :=
   (ofHom_apply (leftUnitorHom E) _).trans (leftUnitorHom_false x)
+
 /-- Action of `(λ_ E).inv` in `EffectCat.{u}`. -/
 @[simp, grind =] theorem leftUnitor_inv_apply (E : EffectCat.{u}) (x : E) :
     (λ_ E).inv x = tmul (⟨true⟩ : ULift.{u} Bool) x :=
   (ofHom_apply (leftUnitorInv E) x).trans (leftUnitorInv_apply x)
+
 /-- Action of `(ρ_ E).hom` on `tmul x ⟨true⟩`. -/
 @[simp, grind =] theorem rightUnitor_hom_true (E : EffectCat.{u}) (x : E) :
     (ρ_ E).hom (tmul x (⟨true⟩ : ULift.{u} Bool)) = x :=
   (ofHom_apply (rightUnitorHom E) _).trans (rightUnitorHom_true x)
+
 /-- Action of `(ρ_ E).hom` on `tmul x ⟨false⟩`. -/
 @[simp, grind =] theorem rightUnitor_hom_false (E : EffectCat.{u}) (x : E) :
     (ρ_ E).hom (tmul x (⟨false⟩ : ULift.{u} Bool)) = 0 :=
   (ofHom_apply (rightUnitorHom E) _).trans (rightUnitorHom_false x)
+
 /-- Action of `(ρ_ E).inv` in `EffectCat.{u}`. -/
 @[simp, grind =] theorem rightUnitor_inv_apply (E : EffectCat.{u}) (x : E) :
     (ρ_ E).inv x = tmul x (⟨true⟩ : ULift.{u} Bool) :=
@@ -1447,6 +1484,7 @@ noncomputable def oneObjTensorIso (G : EffectCat.{u}) : (oneObj.{u} ⊗ G) ≅ o
   have : Subsingleton (EATensor oneObj.{u} G) := subsingleton_of_subsingleton_left
   isoOneObjOfHom <| ofHom
     ⟨⟨fun _ ↦ (0 : EATensor oneObj.{u} G), fun {_ _ _} _ ↦ zero_oadd? 0⟩, Subsingleton.elim 0 1⟩
+
 /-- Absorption of the strict terminal object on the right: `G ⊗ oneObj.{u} ≅ oneObj.{u}`. -/
 noncomputable def tensorOneObjIso (G : EffectCat.{u}) : (G ⊗ oneObj.{u}) ≅ oneObj.{u} :=
   have : Subsingleton (EATensor G oneObj.{u}) := subsingleton_of_subsingleton_right

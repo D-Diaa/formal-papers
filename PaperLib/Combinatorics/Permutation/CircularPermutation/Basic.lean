@@ -89,7 +89,9 @@ instance instDecidableEq : DecidableEq VincularPattern := fun u v ↦
 @[expose] def classical (τ : PatternPerm) : VincularPattern := ⟨τ, ∅, by simp⟩
 
 theorem classical_def (τ : PatternPerm) : classical τ = ⟨τ, ∅, by simp⟩ := rfl
+
 @[simp, grind =] theorem pat_classical (τ : PatternPerm) : (classical τ).pat = τ := rfl
+
 @[simp, grind =] theorem bonds_classical (τ : PatternPerm) : (classical τ).bonds = ∅ := rfl
 
 /-- `VincularPattern.classical` is injective. -/
@@ -102,7 +104,9 @@ theorem classical_injective : Function.Injective classical := fun _ _ h ↦ cong
 
 theorem subword_def (τ : PatternPerm) :
     subword τ = ⟨τ, Finset.range (τ.size - 1), (subword τ).bonds_lt⟩ := rfl
+
 @[simp, grind =] theorem pat_subword (τ : PatternPerm) : (subword τ).pat = τ := rfl
+
 @[simp, grind =] theorem bonds_subword (τ : PatternPerm) :
     (subword τ).bonds = Finset.range (τ.size - 1) := rfl
 
@@ -123,6 +127,7 @@ theorem subword_injective : Function.Injective subword := fun _ _ h ↦ congrArg
     have := vp.bonds_lt i hi; rw [PatternPerm.size_reverse]; omega
 
 @[simp, grind =] theorem pat_reverse (vp : VincularPattern) : vp.reverse.pat = vp.pat.reverse := rfl
+
 @[simp, grind =] theorem bonds_reverse (vp : VincularPattern) :
     vp.reverse.bonds = vp.bonds.image (fun i ↦ vp.pat.size - 2 - i) := rfl
 
@@ -133,6 +138,7 @@ theorem subword_injective : Function.Injective subword := fun _ _ h ↦ congrArg
 
 @[simp, grind =] theorem pat_complement (vp : VincularPattern) :
     vp.complement.pat = vp.pat.complement := rfl
+
 @[simp, grind =] theorem bonds_complement (vp : VincularPattern) :
     vp.complement.bonds = vp.bonds := rfl
 
@@ -140,9 +146,11 @@ theorem subword_injective : Function.Injective subword := fun _ _ h ↦ congrArg
 @[expose] def revComplement (vp : VincularPattern) : VincularPattern := vp.reverse.complement
 
 theorem revComplement_def (vp : VincularPattern) : vp.revComplement = vp.reverse.complement := rfl
+
 @[simp, grind =] theorem pat_revComplement (vp : VincularPattern) :
     vp.revComplement.pat = vp.pat.revComplement := by
   rw [revComplement_def, pat_complement, pat_reverse, PatternPerm.revComplement_def]
+
 @[simp, grind =] theorem bonds_revComplement (vp : VincularPattern) :
     vp.revComplement.bonds = vp.bonds.image (fun i ↦ vp.pat.size - 2 - i) := rfl
 
@@ -188,17 +196,28 @@ theorem reverse_complement (vp : VincularPattern) :
     fun _ hi ↦ by simp only [Finset.mem_singleton] at hi; subst hi; decide⟩
 
 @[simp, grind =] theorem pat_patBar123 : patBar123.pat = PatternPerm.perm123 := rfl
+
 @[simp, grind =] theorem bonds_patBar123 : patBar123.bonds = {0} := rfl
+
 @[simp, grind =] theorem pat_pat1Bar23 : pat1Bar23.pat = PatternPerm.perm123 := rfl
+
 @[simp, grind =] theorem bonds_pat1Bar23 : pat1Bar23.bonds = {1} := rfl
+
 @[simp, grind =] theorem pat_patBar2341 : patBar2341.pat = PatternPerm.perm2341 := rfl
+
 @[simp, grind =] theorem bonds_patBar2341 : patBar2341.bonds = {0} := rfl
+
 @[simp, grind =] theorem pat_pat41Bar23 : pat41Bar23.pat = PatternPerm.perm4123 := rfl
+
 @[simp, grind =] theorem bonds_pat41Bar23 : pat41Bar23.bonds = {2} := rfl
+
 @[simp, grind =] theorem revComplement_patBar123 : patBar123.revComplement = pat1Bar23 := by decide
+
 @[simp, grind =] theorem revComplement_pat1Bar23 : pat1Bar23.revComplement = patBar123 := by decide
+
 @[simp, grind =] theorem revComplement_patBar2341 :
     patBar2341.revComplement = pat41Bar23 := by decide
+
 @[simp, grind =] theorem revComplement_pat41Bar23 :
     pat41Bar23.revComplement = patBar2341 := by decide
 
@@ -911,6 +930,7 @@ theorem anchorZeroRep_succ_ne_zero {n : ℕ} (c : CircularPerm (n + 1)) (i : Fin
 
 @[simp, grind =] theorem anchorZeroLift_zero {n : ℕ} (π : Perm (Fin n)) :
     anchorZeroLift π 0 = 0 := rfl
+
 @[simp, grind =] theorem anchorZeroLift_succ {n : ℕ} (π : Perm (Fin n)) (i : Fin n) :
     anchorZeroLift π i.succ = (π i).succ := rfl
 
@@ -1048,6 +1068,7 @@ private lemma exists_cyclicShift_containsVincular_iff {n : ℕ} (vp : VincularPa
 
 theorem avoidsPattern_def {n : ℕ} (τ : PatternPerm) (c : CircularPerm n) :
     c.AvoidsPattern τ ↔ ¬ c.ContainsPattern τ := Iff.rfl
+
 theorem avoidsVincular_def {n : ℕ} (vp : VincularPattern) (c : CircularPerm n) :
     c.AvoidsVincular vp ↔ ¬ c.ContainsVincular vp := Iff.rfl
 

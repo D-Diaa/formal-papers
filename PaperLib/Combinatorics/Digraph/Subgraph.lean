@@ -76,8 +76,10 @@ variable {V : Type*} {D : Digraph V}
 
 /-- Every arc of `H` is an arc of the ambient digraph `D`. -/
 theorem Adj.adj_sub {H : D.Subgraph} {v w : V} (h : H.Adj v w) : D.Adj v w := H.adj_sub h
+
 /-- The first endpoint of an arc of `H` lies in `H.verts`. -/
 theorem Adj.head_vert {H : D.Subgraph} {v w : V} (h : H.Adj v w) : v ∈ H.verts := H.head_vert h
+
 /-- The second endpoint of an arc of `H` lies in `H.verts`. -/
 theorem Adj.tail_vert {H : D.Subgraph} {v w : V} (h : H.Adj v w) : w ∈ H.verts := H.tail_vert h
 
@@ -129,10 +131,13 @@ theorem adj_mono {H₁ H₂ : D.Subgraph} (h : H₁ ≤ H₂) {v w : V} (hadj : 
 
 /-- The vertex set of `⊤ : D.Subgraph` is `Set.univ`. -/
 @[simp] theorem top_verts : (⊤ : D.Subgraph).verts = Set.univ := rfl
+
 /-- Adjacency in `⊤ : D.Subgraph` coincides with `D.Adj`. -/
 @[simp, grind =] theorem top_adj (v w : V) : (⊤ : D.Subgraph).Adj v w ↔ D.Adj v w := .rfl
+
 /-- The vertex set of `⊥ : D.Subgraph` is empty. -/
 @[simp] theorem bot_verts : (⊥ : D.Subgraph).verts = ∅ := rfl
+
 /-- The bottom subdigraph `⊥ : D.Subgraph` has no arcs. -/
 @[simp, grind =] theorem bot_adj (v w : V) : (⊥ : D.Subgraph).Adj v w ↔ False := .rfl
 
@@ -161,13 +166,16 @@ lemma reverse_def (H : D.Subgraph) :
 
 /-- The vertex set of `H.reverse` equals `H.verts`. -/
 @[simp] theorem reverse_verts (H : D.Subgraph) : H.reverse.verts = H.verts := rfl
+
 /-- Adjacency in `H.reverse` reverses the endpoints of `H.Adj`. -/
 @[simp, grind =] theorem reverse_adj (H : D.Subgraph) (v w : V) :
     H.reverse.Adj v w ↔ H.Adj w v := .rfl
+
 /-- Arc reversal on subdigraphs is an involution. -/
 @[simp] theorem reverse_reverse (H : D.Subgraph) : H.reverse.reverse = H := rfl
 
 @[simp] theorem reverse_top : (⊤ : D.Subgraph).reverse = (⊤ : D.reverse.Subgraph) := rfl
+
 @[simp] theorem reverse_bot : (⊥ : D.Subgraph).reverse = (⊥ : D.reverse.Subgraph) := rfl
 
 /-- Arc reversal on subdigraphs is monotone. -/
@@ -241,6 +249,7 @@ in `D`. -/
   ⟨H.adj_sub, hH a.2 b.2⟩
 
 @[simp] theorem isInduced_top : (⊤ : D.Subgraph).IsInduced := fun _ _ _ _ h ↦ h
+
 @[simp] theorem isInduced_bot : (⊥ : D.Subgraph).IsInduced := fun _ hv ↦ hv.elim
 
 /-- Coercion of `H : D.Subgraph` to a spanning digraph on `V`, treating vertices outside
@@ -257,6 +266,7 @@ lemma spanningCoe_def (H : D.Subgraph) : H.spanningCoe = ⟨H.Adj⟩ := rfl
 theorem spanningCoe_le (H : D.Subgraph) : H.spanningCoe ≤ D := fun _ _ h ↦ H.adj_sub h
 
 @[simp] theorem spanningCoe_top : (⊤ : D.Subgraph).spanningCoe = D := rfl
+
 @[simp] theorem spanningCoe_bot : (⊥ : D.Subgraph).spanningCoe = ⊥ := rfl
 
 /-- `Subgraph.spanningCoe` is monotone with respect to subdigraph inclusion. -/
@@ -290,6 +300,7 @@ lemma induce_def (H : D.Subgraph) (S : Set V) :
       fun h ↦ ⟨H.tail_vert h.2.2, h.2.1⟩⟩ := rfl
 
 @[simp] theorem induce_verts (H : D.Subgraph) (S : Set V) : (H.induce S).verts = H.verts ∩ S := rfl
+
 @[simp, grind =] theorem induce_adj (H : D.Subgraph) (S : Set V) (v w : V) :
     (H.induce S).Adj v w ↔ v ∈ S ∧ w ∈ S ∧ H.Adj v w := .rfl
 
@@ -325,10 +336,12 @@ lemma induceSubgraph_def (D : Digraph V) (S : Set V) :
 /-- The vertex set of `D.induceSubgraph S` is `S`. -/
 @[simp] theorem induceSubgraph_verts (D : Digraph V) (S : Set V) :
     (D.induceSubgraph S).verts = S := rfl
+
 /-- Adjacency in `D.induceSubgraph S` holds iff both endpoints lie in `S` and are adjacent in
 `D`. -/
 @[simp, grind =] theorem induceSubgraph_adj (D : Digraph V) (S : Set V) (v w : V) :
     (D.induceSubgraph S).Adj v w ↔ v ∈ S ∧ w ∈ S ∧ D.Adj v w := .rfl
+
 /-- Every ambient induced subdigraph `D.induceSubgraph S` is induced. -/
 @[simp] theorem isInduced_induceSubgraph (D : Digraph V) (S : Set V) :
     (D.induceSubgraph S).IsInduced := fun _ hv _ hw hadj ↦ ⟨hv, hw, hadj⟩
@@ -367,6 +380,7 @@ lemma toSubgraph_def {G D : Digraph V} (h : G ≤ D) :
 /-- The vertex set of `toSubgraph h` is `Set.univ`. -/
 @[simp] theorem toSubgraph_verts {G D : Digraph V} (h : G ≤ D) :
     (toSubgraph h).verts = Set.univ := rfl
+
 /-- Adjacency in `toSubgraph h` coincides with `G.Adj`. -/
 @[simp, grind =] theorem toSubgraph_adj {G D : Digraph V} (h : G ≤ D) (v w : V) :
     (toSubgraph h).Adj v w ↔ G.Adj v w := .rfl
@@ -456,74 +470,101 @@ variable {V : Type*} {D : Digraph V}
 
 /-- The intrinsic out-neighborhood `{w | H.Adj v w}` of `v` in the subdigraph `H`. -/
 def outNeighborSet (H : D.Subgraph) (v : V) : Set V := {w | H.Adj v w}
+
 /-- Definitional unfolding of `Digraph.Subgraph.outNeighborSet`. -/
 lemma outNeighborSet_def (H : D.Subgraph) (v : V) : H.outNeighborSet v = {w | H.Adj v w} := rfl
+
 @[simp, grind =] theorem mem_outNeighborSet_iff {H : D.Subgraph} {v w : V} :
     w ∈ H.outNeighborSet v ↔ H.Adj v w := .rfl
+
 /-- The intrinsic out-neighborhood in `H` is contained in the ambient out-neighborhood in `D`. -/
 theorem outNeighborSet_subset_amb (H : D.Subgraph) (v : V) :
     H.outNeighborSet v ⊆ D.outNeighborSet v := fun _ h ↦ H.adj_sub h
+
 /-- Every out-neighbor in `H` belongs to `H.verts`. -/
 theorem outNeighborSet_subset_verts (H : D.Subgraph) (v : V) :
     H.outNeighborSet v ⊆ H.verts := fun _ h ↦ H.tail_vert h
+
 @[simp] theorem outNeighborSet_top (v : V) :
     (⊤ : D.Subgraph).outNeighborSet v = D.outNeighborSet v := rfl
+
 @[simp] theorem outNeighborSet_bot (v : V) : (⊥ : D.Subgraph).outNeighborSet v = ∅ := rfl
 
 /-- The intrinsic in-neighborhood `{u | H.Adj u v}` of `v` in the subdigraph `H`. -/
 def inNeighborSet (H : D.Subgraph) (v : V) : Set V := {u | H.Adj u v}
+
 /-- Definitional unfolding of `Digraph.Subgraph.inNeighborSet`. -/
 lemma inNeighborSet_def (H : D.Subgraph) (v : V) : H.inNeighborSet v = {u | H.Adj u v} := rfl
+
 @[simp, grind =] theorem mem_inNeighborSet_iff {H : D.Subgraph} {u v : V} :
     u ∈ H.inNeighborSet v ↔ H.Adj u v := .rfl
+
 /-- The intrinsic in-neighborhood in `H` is contained in the ambient in-neighborhood in `D`. -/
 theorem inNeighborSet_subset_amb (H : D.Subgraph) (v : V) :
     H.inNeighborSet v ⊆ D.inNeighborSet v := fun _ h ↦ H.adj_sub h
+
 /-- Every in-neighbor in `H` belongs to `H.verts`. -/
 theorem inNeighborSet_subset_verts (H : D.Subgraph) (v : V) :
     H.inNeighborSet v ⊆ H.verts := fun _ h ↦ H.head_vert h
+
 @[simp] theorem inNeighborSet_top (v : V) :
     (⊤ : D.Subgraph).inNeighborSet v = D.inNeighborSet v := rfl
+
 @[simp] theorem inNeighborSet_bot (v : V) : (⊥ : D.Subgraph).inNeighborSet v = ∅ := rfl
+
 @[simp] theorem outNeighborSet_reverse (H : D.Subgraph) (v : V) :
     H.reverse.outNeighborSet v = H.inNeighborSet v := rfl
+
 @[simp] theorem inNeighborSet_reverse (H : D.Subgraph) (v : V) :
     H.reverse.inNeighborSet v = H.outNeighborSet v := rfl
 
 /-- The intrinsic outdegree `(H.outNeighborSet v).ncard` of `v` in `H` (without `[Fintype]` or
 `[Decidable]` dependencies). -/
 noncomputable def outDegree (H : D.Subgraph) (v : V) : ℕ := (H.outNeighborSet v).ncard
+
 /-- Definitional unfolding of `Digraph.Subgraph.outDegree`. -/
 lemma outDegree_def (H : D.Subgraph) (v : V) : H.outDegree v = (H.outNeighborSet v).ncard := rfl
+
 /-- The intrinsic indegree `(H.inNeighborSet v).ncard` of `v` in `H` (without `[Fintype]` or
 `[Decidable]` dependencies). -/
 noncomputable def inDegree (H : D.Subgraph) (v : V) : ℕ := (H.inNeighborSet v).ncard
+
 /-- Definitional unfolding of `Digraph.Subgraph.inDegree`. -/
 lemma inDegree_def (H : D.Subgraph) (v : V) : H.inDegree v = (H.inNeighborSet v).ncard := rfl
+
 /-- The vertex cardinality `H.verts.ncard` of `H` (equal to `0` if `H.verts` is infinite). -/
 noncomputable def vertCard (H : D.Subgraph) : ℕ := H.verts.ncard
+
 /-- Definitional unfolding of `Digraph.Subgraph.vertCard`. -/
 lemma vertCard_def (H : D.Subgraph) : H.vertCard = H.verts.ncard := rfl
 
 @[simp] theorem outDegree_bot (v : V) : (⊥ : D.Subgraph).outDegree v = 0 := by simp [outDegree_def]
+
 @[simp] theorem inDegree_bot (v : V) : (⊥ : D.Subgraph).inDegree v = 0 := by simp [inDegree_def]
+
 @[simp] theorem vertCard_bot : (⊥ : D.Subgraph).vertCard = 0 := by simp [vertCard_def]
+
 @[simp] theorem outDegree_top [Fintype V] (v : V) :
     (⊤ : D.Subgraph).outDegree v = D.outDegree v := by
   rw [outDegree_def, outNeighborSet_top, Digraph.outDegree_def]
+
 @[simp] theorem inDegree_top [Fintype V] (v : V) :
     (⊤ : D.Subgraph).inDegree v = D.inDegree v := by
   rw [inDegree_def, inNeighborSet_top, Digraph.inDegree_def]
+
 @[simp] theorem vertCard_top [Fintype V] : (⊤ : D.Subgraph).vertCard = Fintype.card V := by
   rw [vertCard_def, top_verts, Set.ncard_univ, Nat.card_eq_fintype_card]
+
 /-- Reversing all arcs turns outdegree into indegree. -/
 @[simp] theorem outDegree_reverse (H : D.Subgraph) (v : V) :
     H.reverse.outDegree v = H.inDegree v := by
   rw [outDegree_def, inDegree_def, outNeighborSet_reverse]
+
 /-- Reversing all arcs turns indegree into outdegree. -/
 @[simp] theorem inDegree_reverse (H : D.Subgraph) (v : V) :
     H.reverse.inDegree v = H.outDegree v := by
   rw [inDegree_def, outDegree_def, inNeighborSet_reverse]
+
 @[simp] theorem vertCard_reverse (H : D.Subgraph) : H.reverse.vertCard = H.vertCard := rfl
 
 /-- Outdegree in a subdigraph is bounded above by outdegree in the ambient finite digraph `D`. -/
@@ -577,34 +618,44 @@ theorem vertCard_pos_iff {H : D.Subgraph} (hfin : H.verts.Finite) :
 
 /-- The intrinsic minimum outdegree `sInf (H.outDegree '' H.verts)` of `H`. -/
 noncomputable def minOutDegree (H : D.Subgraph) : ℕ := sInf (H.outDegree '' H.verts)
+
 /-- Definitional unfolding of `Digraph.Subgraph.minOutDegree`. -/
 lemma minOutDegree_def (H : D.Subgraph) : H.minOutDegree = sInf (H.outDegree '' H.verts) := rfl
+
 /-- The intrinsic minimum indegree `sInf (H.inDegree '' H.verts)` of `H`. -/
 noncomputable def minInDegree (H : D.Subgraph) : ℕ := sInf (H.inDegree '' H.verts)
+
 /-- Definitional unfolding of `Digraph.Subgraph.minInDegree`. -/
 lemma minInDegree_def (H : D.Subgraph) : H.minInDegree = sInf (H.inDegree '' H.verts) := rfl
+
 /-- The intrinsic minimum semidegree `min H.minOutDegree H.minInDegree` of `H`. -/
 noncomputable def minSemidegree (H : D.Subgraph) : ℕ := min H.minOutDegree H.minInDegree
+
 /-- Definitional unfolding of `Digraph.Subgraph.minSemidegree`. -/
 lemma minSemidegree_def (H : D.Subgraph) :
     H.minSemidegree = min H.minOutDegree H.minInDegree := rfl
 
 @[simp] theorem minOutDegree_bot : (⊥ : D.Subgraph).minOutDegree = 0 := by
   simp [minOutDegree_def]
+
 @[simp] theorem minInDegree_bot : (⊥ : D.Subgraph).minInDegree = 0 := by
   simp [minInDegree_def]
+
 @[simp] theorem minSemidegree_bot : (⊥ : D.Subgraph).minSemidegree = 0 := by
   simp [minSemidegree_def]
+
 /-- Reversing all arcs swaps `minOutDegree` with `minInDegree`. -/
 @[simp] theorem minOutDegree_reverse (H : D.Subgraph) :
     H.reverse.minOutDegree = H.minInDegree := by
   rw [minOutDegree_def, minInDegree_def, reverse_verts,
     show H.reverse.outDegree = H.inDegree from funext (outDegree_reverse H)]
+
 /-- Reversing all arcs swaps `minInDegree` with `minOutDegree`. -/
 @[simp] theorem minInDegree_reverse (H : D.Subgraph) :
     H.reverse.minInDegree = H.minOutDegree := by
   rw [minInDegree_def, minOutDegree_def, reverse_verts,
     show H.reverse.inDegree = H.outDegree from funext (inDegree_reverse H)]
+
 /-- Reversing all arcs preserves `minSemidegree`. -/
 @[simp] theorem minSemidegree_reverse (H : D.Subgraph) :
     H.reverse.minSemidegree = H.minSemidegree := by
@@ -703,8 +754,10 @@ theorem minSemidegree_lt_vertCard_of_amb_isLoopless (H : D.Subgraph) (hne : H.ve
 @[simp] theorem top_minOutDegree [Fintype V] : (⊤ : D.Subgraph).minOutDegree = D.minOutDegree := by
   rw [minOutDegree_def, Digraph.minOutDegree_def, top_verts, Set.image_univ]
   congr 1; ext n; simp [outDegree_top]
+
 @[simp] theorem top_minInDegree [Fintype V] : (⊤ : D.Subgraph).minInDegree = D.minInDegree := by
   rw [← minOutDegree_reverse, reverse_top, top_minOutDegree, Digraph.minOutDegree_reverse]
+
 /-- The intrinsic minimum semidegree of `⊤ : D.Subgraph` agrees with `D.minSemidegree`. -/
 @[simp] theorem top_minSemidegree [Fintype V] :
     (⊤ : D.Subgraph).minSemidegree = D.minSemidegree := by
@@ -713,17 +766,21 @@ theorem minSemidegree_lt_vertCard_of_amb_isLoopless (H : D.Subgraph) (hne : H.ve
 @[simp] theorem toSubgraph_outDegree [Fintype V] {G D : Digraph V} (h : G ≤ D) (v : V) :
     (toSubgraph h).outDegree v = G.outDegree v := by
   rw [outDegree_def, Digraph.outDegree_def]; rfl
+
 @[simp] theorem toSubgraph_inDegree [Fintype V] {G D : Digraph V} (h : G ≤ D) (v : V) :
     (toSubgraph h).inDegree v = G.inDegree v := by
   rw [inDegree_def, Digraph.inDegree_def]; rfl
+
 @[simp] theorem toSubgraph_minOutDegree [Fintype V] {G D : Digraph V} (h : G ≤ D) :
     (toSubgraph h).minOutDegree = G.minOutDegree := by
   rw [minOutDegree_def, Digraph.minOutDegree_def, toSubgraph_verts, Set.image_univ]
   congr 1; ext n; simp [toSubgraph_outDegree]
+
 @[simp] theorem toSubgraph_minInDegree [Fintype V] {G D : Digraph V} (h : G ≤ D) :
     (toSubgraph h).minInDegree = G.minInDegree := by
   rw [minInDegree_def, Digraph.minInDegree_def, toSubgraph_verts, Set.image_univ]
   congr 1; ext n; simp [toSubgraph_inDegree]
+
 /-- The intrinsic minimum semidegree of `toSubgraph h` agrees with `G.minSemidegree`. -/
 @[simp] theorem toSubgraph_minSemidegree [Fintype V] {G D : Digraph V} (h : G ≤ D) :
     (toSubgraph h).minSemidegree = G.minSemidegree := by

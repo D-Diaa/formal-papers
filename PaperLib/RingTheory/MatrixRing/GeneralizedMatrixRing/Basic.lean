@@ -129,23 +129,29 @@ variable {P}
 
 /-- Zero matrix in `P.NonAssocMatrixRing`. -/
 instance instZero : Zero P.NonAssocMatrixRing where zero := ⟨fun _ _ ↦ 0⟩
+
 /-- Entrywise matrix addition in `P.NonAssocMatrixRing`. -/
 instance instAdd : Add P.NonAssocMatrixRing where
   add x y := ⟨fun i j ↦ x.entry i j + y.entry i j⟩
+
 /-- Entrywise matrix negation in `P.NonAssocMatrixRing`. -/
 instance instNeg : Neg P.NonAssocMatrixRing where neg x := ⟨fun i j ↦ -x.entry i j⟩
+
 /-- Entrywise matrix subtraction in `P.NonAssocMatrixRing`. -/
 instance instSub : Sub P.NonAssocMatrixRing where
   sub x y := ⟨fun i j ↦ x.entry i j - y.entry i j⟩
 
 /-- The `(i, j)`-entry of `0 : P.NonAssocMatrixRing` is `0`. -/
 @[simp, grind =] theorem zero_entry (i j : ι) : (0 : P.NonAssocMatrixRing).entry i j = 0 := rfl
+
 /-- The `(i, j)`-entry of `x + y` is `x.entry i j + y.entry i j`. -/
 @[simp, grind =] theorem add_entry (x y : P.NonAssocMatrixRing) (i j : ι) :
     (x + y).entry i j = x.entry i j + y.entry i j := rfl
+
 /-- The `(i, j)`-entry of `-x` is `-x.entry i j`. -/
 @[simp, grind =] theorem neg_entry (x : P.NonAssocMatrixRing) (i j : ι) :
     (-x).entry i j = -x.entry i j := rfl
+
 /-- The `(i, j)`-entry of `x - y` is `x.entry i j - y.entry i j`. -/
 @[simp, grind =] theorem sub_entry (x y : P.NonAssocMatrixRing) (i j : ι) :
     (x - y).entry i j = x.entry i j - y.entry i j := rfl
@@ -373,21 +379,27 @@ variable {P}
 
 /-- Zero matrix in `P.MatrixRing`. -/
 instance instZero : Zero P.MatrixRing where zero := ⟨fun _ _ ↦ 0⟩
+
 /-- Entrywise addition in `P.MatrixRing`. -/
 instance instAdd : Add P.MatrixRing where add x y := ⟨fun i j ↦ x.entry i j + y.entry i j⟩
+
 /-- Entrywise negation in `P.MatrixRing`. -/
 instance instNeg : Neg P.MatrixRing where neg x := ⟨fun i j ↦ -x.entry i j⟩
+
 /-- Entrywise subtraction in `P.MatrixRing`. -/
 instance instSub : Sub P.MatrixRing where sub x y := ⟨fun i j ↦ x.entry i j - y.entry i j⟩
 
 /-- The `(i, j)`-entry of `0 : P.MatrixRing` is `0`. -/
 @[simp, grind =] theorem zero_entry (i j : ι) : (0 : P.MatrixRing).entry i j = 0 := rfl
+
 /-- The `(i, j)`-entry of `x + y` is `x.entry i j + y.entry i j`. -/
 @[simp, grind =] theorem add_entry (x y : P.MatrixRing) (i j : ι) :
     (x + y).entry i j = x.entry i j + y.entry i j := rfl
+
 /-- The `(i, j)`-entry of `-x` is `-x.entry i j`. -/
 @[simp, grind =] theorem neg_entry (x : P.MatrixRing) (i j : ι) :
     (-x).entry i j = -x.entry i j := rfl
+
 /-- The `(i, j)`-entry of `x - y` is `x.entry i j - y.entry i j`. -/
 @[simp, grind =] theorem sub_entry (x y : P.MatrixRing) (i j : ι) :
     (x - y).entry i j = x.entry i j - y.entry i j := rfl

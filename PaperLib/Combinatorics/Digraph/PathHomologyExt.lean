@@ -55,8 +55,10 @@ abbrev ElemPath (V : Type u) (n : ℕ) : Type u := Fin (n + 1) → V
 /-- The `i`-th face of an elementary `(n + 1)`-path, obtained by omitting vertex `i`. -/
 def elemPathFace {V : Type u} {n : ℕ} (i : Fin (n + 2)) (γ : ElemPath V (n + 1)) :
     ElemPath V n := γ ∘ i.succAbove
+
 lemma elemPathFace_def {V : Type u} {n : ℕ} (i : Fin (n + 2)) (γ : ElemPath V (n + 1)) :
     elemPathFace i γ = γ ∘ i.succAbove := rfl
+
 @[simp, grind =] theorem elemPathFace_apply {V : Type u} {n : ℕ} (i : Fin (n + 2))
     (γ : ElemPath V (n + 1)) (k : Fin (n + 1)) : elemPathFace i γ k = γ (i.succAbove k) := rfl
 
@@ -70,13 +72,18 @@ theorem elemPathFace_elemPathFace {V : Type u} {n : ℕ} {i j : Fin (n + 2)} (hi
 
 /-- Reversal of an elementary `n`-path `(v_0, …, v_n) ↦ (v_n, …, v_0)`. -/
 def elemPathRev {V : Type u} {n : ℕ} (γ : ElemPath V n) : ElemPath V n := γ ∘ Fin.rev
+
 lemma elemPathRev_def {V : Type u} {n : ℕ} (γ : ElemPath V n) : elemPathRev γ = γ ∘ Fin.rev := rfl
+
 @[simp, grind =] theorem elemPathRev_apply {V : Type u} {n : ℕ} (γ : ElemPath V n)
     (k : Fin (n + 1)) : elemPathRev γ k = γ k.rev := rfl
+
 @[simp] theorem elemPathRev_elemPathRev {V : Type u} {n : ℕ} (γ : ElemPath V n) :
     elemPathRev (elemPathRev γ) = γ := by ext k; simp
+
 theorem elemPathRev_involutive {V : Type u} {n : ℕ} :
     Function.Involutive (elemPathRev (V := V) (n := n)) := elemPathRev_elemPathRev
+
 theorem elemPathFace_elemPathRev {V : Type u} {n : ℕ} (i : Fin (n + 2))
     (γ : ElemPath V (n + 1)) :
     elemPathFace i (elemPathRev γ) = elemPathRev (elemPathFace i.rev γ) := by
@@ -85,10 +92,13 @@ theorem elemPathFace_elemPathRev {V : Type u} {n : ℕ} (i : Fin (n + 2))
 /-- An elementary `n`-path is *regular* if no two consecutive vertices coincide. -/
 def IsRegularElemPath {V : Type u} {n : ℕ} (γ : ElemPath V n) : Prop :=
   ∀ j : Fin n, γ j.castSucc ≠ γ j.succ
+
 lemma isRegularElemPath_def {V : Type u} {n : ℕ} (γ : ElemPath V n) :
     IsRegularElemPath γ = ∀ j : Fin n, γ j.castSucc ≠ γ j.succ := rfl
+
 @[grind =] theorem isRegularElemPath_iff {V : Type u} {n : ℕ} {γ : ElemPath V n} :
     IsRegularElemPath γ ↔ ∀ j : Fin n, γ j.castSucc ≠ γ j.succ := .rfl
+
 @[simp] theorem isRegularElemPath_zero {V : Type u} (γ : ElemPath V 0) : IsRegularElemPath γ :=
   fun j ↦ Fin.elim0 j
 
@@ -109,10 +119,13 @@ abbrev RegularElemPath (V : Type u) (n : ℕ) : Type u := {γ : ElemPath V n // 
 /-- Reversal of a regular elementary `n`-path. -/
 def RegularElemPath.rev {V : Type u} {n : ℕ} (γ : RegularElemPath V n) : RegularElemPath V n :=
   ⟨elemPathRev γ.1, isRegularElemPath_elemPathRev_iff.mpr γ.2⟩
+
 @[simp] theorem RegularElemPath.coe_rev {V : Type u} {n : ℕ} (γ : RegularElemPath V n) :
     (RegularElemPath.rev γ).1 = elemPathRev γ.1 := rfl
+
 @[simp] theorem RegularElemPath.rev_rev {V : Type u} {n : ℕ} (γ : RegularElemPath V n) :
     RegularElemPath.rev (RegularElemPath.rev γ) = γ := Subtype.ext (elemPathRev_elemPathRev γ.1)
+
 theorem RegularElemPath.rev_involutive {V : Type u} {n : ℕ} :
     Function.Involutive (RegularElemPath.rev (V := V) (n := n)) := RegularElemPath.rev_rev
 
@@ -120,13 +133,16 @@ theorem RegularElemPath.rev_involutive {V : Type u} {n : ℕ} :
 and every consecutive step `(γ j.castSucc, γ j.succ)` is an arc of `D`. -/
 def IsAllowedRegularPath {V : Type u} (D : Digraph V) {n : ℕ} (γ : ElemPath V n) : Prop :=
   IsRegularElemPath γ ∧ ∀ j : Fin n, D.Adj (γ j.castSucc) (γ j.succ)
+
 lemma isAllowedRegularPath_def {V : Type u} (D : Digraph V) {n : ℕ} (γ : ElemPath V n) :
     IsAllowedRegularPath D γ =
       (IsRegularElemPath γ ∧ ∀ j : Fin n, D.Adj (γ j.castSucc) (γ j.succ)) := rfl
+
 @[grind =] theorem isAllowedRegularPath_iff {V : Type u} {D : Digraph V} {n : ℕ}
     {γ : ElemPath V n} :
     IsAllowedRegularPath D γ ↔
       IsRegularElemPath γ ∧ ∀ j : Fin n, D.Adj (γ j.castSucc) (γ j.succ) := .rfl
+
 @[simp] theorem isAllowedRegularPath_zero {V : Type u} (D : Digraph V) (γ : ElemPath V 0) :
     IsAllowedRegularPath D γ := ⟨isRegularElemPath_zero γ, fun j ↦ Fin.elim0 j⟩
 
@@ -232,10 +248,12 @@ theorem elemPathBoundary_comp_elemPathBoundary (V : Type u) (R : Type v) [Ring R
 
 theorem elemPathChainComplex_X_nat (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (elemPathChainComplex V R).X (n : ℤ) = ModuleCat.of R (ElemPath V n →₀ R) := rfl
+
 @[simp] theorem elemPathChainComplex_d_nat (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (elemPathChainComplex V R).d ((n : ℤ) + 1) (n : ℤ) =
       ModuleCat.ofHom (elemPathBoundary V R n) := by
   dsimp [elemPathChainComplex, ChainComplex.of, ChainComplex.of.d]; simp
+
 private lemma elemPathChainComplex_d_negSucc (V : Type u) (R : Type v) [Ring R] (k : ℕ) :
     (elemPathChainComplex V R).d (Int.negSucc k + 1) (Int.negSucc k) = 0 := by
   dsimp [elemPathChainComplex, ChainComplex.of, ChainComplex.of.d]; simp
@@ -380,8 +398,10 @@ section RegularPathComplex
 noncomputable def elemToRegularProj (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (ElemPath V n →₀ R) →ₗ[R] (RegularElemPath V n →₀ R) :=
   Finsupp.lsubtypeDomain {γ : ElemPath V n | IsRegularElemPath γ}
+
 @[simp] theorem elemToRegularProj_apply (V : Type u) (R : Type v) [Ring R] (n : ℕ)
     (c : ElemPath V n →₀ R) (x : RegularElemPath V n) : elemToRegularProj V R n c x = c x.1 := rfl
+
 theorem elemToRegularProj_single (V : Type u) (R : Type v) [Ring R] (n : ℕ)
     (γ : ElemPath V n) (r : R) [Decidable (IsRegularElemPath γ)] :
     elemToRegularProj V R n (Finsupp.single γ r) =
@@ -396,10 +416,12 @@ theorem elemToRegularProj_single (V : Type u) (R : Type v) [Ring R] (n : ℕ)
 noncomputable def regularToElemIncl (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (RegularElemPath V n →₀ R) →ₗ[R] (ElemPath V n →₀ R) :=
   Finsupp.lmapDomain R R Subtype.val
+
 @[simp] theorem regularToElemIncl_single (V : Type u) (R : Type v) [Ring R] (n : ℕ)
     (x : RegularElemPath V n) (r : R) :
     regularToElemIncl V R n (Finsupp.single x r) = Finsupp.single x.1 r :=
   Finsupp.mapDomain_single
+
 @[simp] theorem elemToRegularProj_comp_regularToElemIncl (V : Type u) (R : Type v) [Ring R]
     (n : ℕ) : (elemToRegularProj V R n).comp (regularToElemIncl V R n) = LinearMap.id := by
   classical
@@ -490,10 +512,12 @@ theorem regularPathBoundary_comp_regularPathBoundary (V : Type u) (R : Type v) [
 
 theorem regularPathChainComplex_X_nat (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (regularPathChainComplex V R).X (n : ℤ) = ModuleCat.of R (RegularElemPath V n →₀ R) := rfl
+
 @[simp] theorem regularPathChainComplex_d_nat (V : Type u) (R : Type v) [Ring R] (n : ℕ) :
     (regularPathChainComplex V R).d ((n : ℤ) + 1) (n : ℤ) =
       ModuleCat.ofHom (regularPathBoundary V R n) := by
   dsimp [regularPathChainComplex, ChainComplex.of, ChainComplex.of.d]; simp
+
 private lemma regularPathChainComplex_d_negSucc (V : Type u) (R : Type v) [Ring R] (k : ℕ) :
     (regularPathChainComplex V R).d (Int.negSucc k + 1) (Int.negSucc k) = 0 := by
   dsimp [regularPathChainComplex, ChainComplex.of, ChainComplex.of.d]; simp
@@ -517,6 +541,7 @@ noncomputable def elemQuotNonRegularLinearEquiv (V : Type u) (R : Type v) [Ring 
   ((nonRegularPathSubmodule V R (n : ℤ)).quotEquivOfEq _ (ker_elemToRegularProj V R n).symm).trans
     (LinearMap.quotKerEquivOfSurjective (elemToRegularProj V R n)
       (surjective_elemToRegularProj V R n))
+
 @[simp] theorem elemQuotNonRegularLinearEquiv_mk (V : Type u) (R : Type v) [Ring R] (n : ℕ)
     (c : (elemPathChainComplex V R).X (n : ℤ)) :
     elemQuotNonRegularLinearEquiv V R n (Submodule.Quotient.mk c) =
@@ -631,7 +656,9 @@ section ReversalAction
 
 /-- Orientation sign `(-1) ^ (n * (n + 1) / 2)` making path reversal a chain map in degree `n`. -/
 def pathRevSign (n : ℕ) : ℤ := (-1 : ℤ) ^ (n * (n + 1) / 2)
+
 lemma pathRevSign_def (n : ℕ) : pathRevSign n = (-1 : ℤ) ^ (n * (n + 1) / 2) := rfl
+
 @[simp] theorem pathRevSign_mul_self (n : ℕ) : pathRevSign n * pathRevSign n = 1 := by
   rw [pathRevSign, ← pow_add, ← two_mul, pow_mul]; norm_num
 
@@ -1031,9 +1058,11 @@ theorem map_regularPathRevAction_le {R : Type v} [Ring R] {V : Type u}
 noncomputable def allowedRegularPathSubmodule {V : Type u} (D : Digraph V) (R : Type v)
     [Ring R] : ∀ q : ℤ, Submodule R ((regularPathChainComplex V R).X q) :=
   regularPathSubmoduleOfSet R fun n ↦ {γ : ElemPath V n | IsAllowedRegularPath D γ}
+
 lemma allowedRegularPathSubmodule_def {V : Type u} (D : Digraph V) (R : Type v) [Ring R] :
     allowedRegularPathSubmodule D R =
       regularPathSubmoduleOfSet R (fun n ↦ {γ : ElemPath V n | IsAllowedRegularPath D γ}) := rfl
+
 @[grind =] theorem mem_allowedRegularPathSubmodule_iff {V : Type u} {D : Digraph V}
     {R : Type v} [Ring R] {n : ℕ} {c : RegularElemPath V n →₀ R} :
     c ∈ allowedRegularPathSubmodule D R (n : ℤ) ↔
@@ -1069,6 +1098,7 @@ theorem allowedRegularPathSubmodule_mono {V : Type u} {R : Type v} [Ring R] {D�
 @[implicit_reducible] noncomputable def PathHomology {V : Type u} (D : Digraph V) (R : Type v)
     [Ring R] (q : ℤ) : ModuleCat.{max u v} R :=
   ChainComplex.embeddedHomology (regularPathChainComplex V R) (allowedRegularPathSubmodule D R) q
+
 lemma pathHomology_def {V : Type u} (D : Digraph V) (R : Type v) [Ring R] (q : ℤ) :
     PathHomology D R q =
       ChainComplex.embeddedHomology (regularPathChainComplex V R)

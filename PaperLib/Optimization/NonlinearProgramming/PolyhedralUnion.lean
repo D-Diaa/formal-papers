@@ -1068,8 +1068,11 @@ end EavesAndPolyhedralUnion
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![0, 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private noncomputable def indefBilinFin2 : R2 →ₗ[ℝ] R2 →ₗ[ℝ] ℝ :=

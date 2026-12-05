@@ -147,11 +147,17 @@ lemma coeffL03_def (Fxxx Fxxy Fxyy Fyyy Gxxx Gxxy Gxyy Gyyy : ℝ) :
         (Gxxx - 3 * Gxyy + 3 * Fxxy - Fyyy : ℝ) * I) := rfl
 
 @[simp, grind =] lemma coeffL20_zero : coeffL20 0 0 0 0 0 0 = 0 := by simp [coeffL20]
+
 @[simp, grind =] lemma coeffL11_zero : coeffL11 0 0 0 0 = 0 := by simp [coeffL11]
+
 @[simp, grind =] lemma coeffL02_zero : coeffL02 0 0 0 0 0 0 = 0 := by simp [coeffL02]
+
 @[simp, grind =] lemma coeffL30_zero : coeffL30 0 0 0 0 0 0 0 0 = 0 := by simp [coeffL30]
+
 @[simp, grind =] lemma coeffL21_zero : coeffL21 0 0 0 0 0 0 0 0 = 0 := by simp [coeffL21]
+
 @[simp, grind =] lemma coeffL12_zero : coeffL12 0 0 0 0 0 0 0 0 = 0 := by simp [coeffL12]
+
 @[simp, grind =] lemma coeffL03_zero : coeffL03 0 0 0 0 0 0 0 0 = 0 := by simp [coeffL03]
 
 /-- The complex cubic jet

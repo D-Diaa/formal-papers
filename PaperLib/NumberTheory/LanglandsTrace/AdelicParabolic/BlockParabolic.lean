@@ -45,49 +45,63 @@ open Finset
   numBlocks : ℕ
   /-- Block index assigned to each basis coordinate $i \in \{0, \dots, n - 1\}$. -/
   blockOf : Fin n → Fin numBlocks
+
 /-- Number of blocks of a constructed `AutomorphicForm.ParabolicBlockPartition`. -/
 @[simp] lemma ParabolicBlockPartition.mk_numBlocks {n r : ℕ} (b : Fin n → Fin r) :
     (ParabolicBlockPartition.mk r b).numBlocks = r := rfl
+
 /-- Block assignment of a constructed `AutomorphicForm.ParabolicBlockPartition`. -/
 @[simp] lemma ParabolicBlockPartition.mk_blockOf {n r : ℕ} (b : Fin n → Fin r) :
     (ParabolicBlockPartition.mk r b).blockOf = b := rfl
+
 /-- Distinct ordered block partitions exist for every rank $n$. -/
 instance instNontrivialParabolicBlockPartition (n : ℕ) : Nontrivial (ParabolicBlockPartition n) :=
   ⟨⟨n + 1, fun i ↦ ⟨i.1, by omega⟩⟩, ⟨n + 2, fun i ↦ ⟨i.1, by omega⟩⟩,
     fun h ↦ by have hn := congrArg ParabolicBlockPartition.numBlocks h; dsimp at hn; omega⟩
+
 /-- Proper standard parabolic partition predicate: $r \ge 2$, monotone, and surjective. -/
 def IsProperBlockPartition {n : ℕ} (P : ParabolicBlockPartition n) : Prop :=
   2 ≤ P.numBlocks ∧ Monotone P.blockOf ∧ Function.Surjective P.blockOf
+
 /-- Defining equality for `AutomorphicForm.IsProperBlockPartition`. -/
 lemma isProperBlockPartition_def {n : ℕ} (P : ParabolicBlockPartition n) :
     IsProperBlockPartition P =
       (2 ≤ P.numBlocks ∧ Monotone P.blockOf ∧ Function.Surjective P.blockOf) := rfl
+
 /-- Equivalence characterization of `AutomorphicForm.IsProperBlockPartition`. -/
 @[simp, grind =] lemma isProperBlockPartition_iff {n : ℕ} (P : ParabolicBlockPartition n) :
     IsProperBlockPartition P ↔
       2 ≤ P.numBlocks ∧ Monotone P.blockOf ∧ Function.Surjective P.blockOf := Iff.rfl
+
 /-- Standard Borel block partition $B_2 = (2, \mathrm{id})$ on $\mathrm{GL}_2$. -/
 def borelBlockPartitionTwo : ParabolicBlockPartition 2 := ⟨2, id⟩
+
 /-- Defining formula for `AutomorphicForm.borelBlockPartitionTwo`. -/
 lemma borelBlockPartitionTwo_def : borelBlockPartitionTwo = ⟨2, id⟩ := rfl
+
 /-- The Borel partition $B_2$ has $2$ blocks. -/
 @[simp, grind =] lemma borelBlockPartitionTwo_numBlocks :
     borelBlockPartitionTwo.numBlocks = 2 := rfl
+
 /-- The block assignment of $B_2$ is the identity map on `Fin 2`. -/
 @[simp, grind =] lemma borelBlockPartitionTwo_blockOf : borelBlockPartitionTwo.blockOf = id := rfl
+
 /-- The Borel partition $B_2 = (2, \mathrm{id})$ is a proper standard parabolic partition. -/
 theorem isProperBlockPartition_borelTwo : IsProperBlockPartition borelBlockPartitionTwo :=
   ⟨le_rfl, monotone_id, Function.surjective_id⟩
+
 /-- The single-block partition $(1, 0)$ of rank $n$ is not proper. -/
 theorem not_isProperBlockPartition_single (n : ℕ) :
     ¬ IsProperBlockPartition (⟨1, fun _ ↦ 0⟩ : ParabolicBlockPartition n) := by
   rintro ⟨hr, -, -⟩; change 2 ≤ 1 at hr; omega
+
 /-- Positive and negative witnesses for `AutomorphicForm.IsProperBlockPartition` at rank $2$. -/
 theorem exists_isProperBlockPartition :
     (∃ P : ParabolicBlockPartition 2, IsProperBlockPartition P) ∧
       ∃ P : ParabolicBlockPartition 2, ¬ IsProperBlockPartition P :=
   ⟨⟨borelBlockPartitionTwo, isProperBlockPartition_borelTwo⟩, ⟨1, fun _ ↦ 0⟩,
     not_isProperBlockPartition_single 2⟩
+
 /-- Product of two block-upper-triangular matrices remains block-upper-triangular. -/
 private lemma blockUpper_mul_eq_zero {n : ℕ} (P : ParabolicBlockPartition n) {A : Type*}
     [CommRing A]
@@ -98,6 +112,7 @@ private lemma blockUpper_mul_eq_zero {n : ℕ} (P : ParabolicBlockPartition n) {
   by_cases hik : P.blockOf k < P.blockOf i
   · rw [h₁ i k hik, zero_mul]
   · rw [h₂ k j (lt_of_lt_of_le hij (not_lt.mp hik)), mul_zero]
+
 /-- Diagonal-block entries of a product of block-unitriangular matrices equal $\delta_{i, j}$. -/
 private lemma blockUnitri_mul_diag {n : ℕ} (P : ParabolicBlockPartition n) {A : Type*} [CommRing A]
     {M₁ M₂ : Matrix (Fin n) (Fin n) A}
@@ -129,15 +144,18 @@ def blockParabolicSubgroup : Subgroup (GL (Fin n) A) where
   one_mem' := ⟨fun _ _ hij ↦ Matrix.one_apply_ne (fun h ↦ lt_irrefl _ (h ▸ hij)), fun _ _ hij ↦ by
     rw [inv_one]; exact Matrix.one_apply_ne (fun h ↦ lt_irrefl _ (h ▸ hij))⟩
   inv_mem' ha := ⟨ha.2, by simpa using ha.1⟩
+
 /-- Underlying carrier set of `AutomorphicForm.blockParabolicSubgroup`. -/
 lemma blockParabolicSubgroup_def : (blockParabolicSubgroup P A : Set (GL (Fin n) A)) =
     {g | (∀ i j, P.blockOf j < P.blockOf i → g.val i j = 0) ∧
       ∀ i j, P.blockOf j < P.blockOf i → (g⁻¹).val i j = 0} := rfl
+
 variable {A} in
 /-- Membership characterization for `AutomorphicForm.blockParabolicSubgroup`. -/
 @[simp, grind =] lemma mem_blockParabolicSubgroup_iff {g : GL (Fin n) A} :
     g ∈ blockParabolicSubgroup P A ↔ (∀ i j, P.blockOf j < P.blockOf i → g.val i j = 0) ∧
       ∀ i j, P.blockOf j < P.blockOf i → (g⁻¹).val i j = 0 := Iff.rfl
+
 /-- Standard block Levi subgroup $M_P(A) \le \mathrm{GL}_n(A)$. -/
 def blockLeviSubgroup : Subgroup (GL (Fin n) A) where
   carrier := {g | (∀ i j, P.blockOf i ≠ P.blockOf j → g.val i j = 0) ∧
@@ -155,15 +173,18 @@ def blockLeviSubgroup : Subgroup (GL (Fin n) A) where
   one_mem' := ⟨fun _ _ hij ↦ Matrix.one_apply_ne (fun h ↦ hij (congrArg P.blockOf h)),
     fun _ _ hij ↦ by rw [inv_one]; exact Matrix.one_apply_ne (fun h ↦ hij (congrArg P.blockOf h))⟩
   inv_mem' ha := ⟨ha.2, by simpa using ha.1⟩
+
 /-- Underlying carrier set of `AutomorphicForm.blockLeviSubgroup`. -/
 lemma blockLeviSubgroup_def : (blockLeviSubgroup P A : Set (GL (Fin n) A)) =
     {g | (∀ i j, P.blockOf i ≠ P.blockOf j → g.val i j = 0) ∧
       ∀ i j, P.blockOf i ≠ P.blockOf j → (g⁻¹).val i j = 0} := rfl
+
 variable {A} in
 /-- Membership characterization for `AutomorphicForm.blockLeviSubgroup`. -/
 @[simp, grind =] lemma mem_blockLeviSubgroup_iff {g : GL (Fin n) A} :
     g ∈ blockLeviSubgroup P A ↔ (∀ i j, P.blockOf i ≠ P.blockOf j → g.val i j = 0) ∧
       ∀ i j, P.blockOf i ≠ P.blockOf j → (g⁻¹).val i j = 0 := Iff.rfl
+
 /-- Unipotent radical $N_P(A) \le \mathrm{GL}_n(A)$ of block-upper-unitriangular matrices. -/
 def blockUnipotentSubgroup : Subgroup (GL (Fin n) A) where
   carrier := {u |
@@ -181,12 +202,14 @@ def blockUnipotentSubgroup : Subgroup (GL (Fin n) A) where
     fun _ _ _ ↦ by rw [inv_one]; rfl, fun _ _ hij ↦ by
       rw [inv_one]; exact Matrix.one_apply_ne (fun h ↦ lt_irrefl _ (h ▸ hij))⟩
   inv_mem' := by rintro a ⟨h1, h2, h3, h4⟩; exact ⟨h3, h4, by simpa using h1, by simpa using h2⟩
+
 /-- Underlying carrier set of `AutomorphicForm.blockUnipotentSubgroup`. -/
 lemma blockUnipotentSubgroup_def : (blockUnipotentSubgroup P A : Set (GL (Fin n) A)) =
     {u | (∀ i j, P.blockOf i = P.blockOf j → u.val i j = (1 : Matrix (Fin n) (Fin n) A) i j) ∧
       (∀ i j, P.blockOf j < P.blockOf i → u.val i j = 0) ∧
       (∀ i j, P.blockOf i = P.blockOf j → (u⁻¹).val i j = (1 : Matrix (Fin n) (Fin n) A) i j) ∧
       ∀ i j, P.blockOf j < P.blockOf i → (u⁻¹).val i j = 0} := rfl
+
 variable {A} in
 /-- Membership characterization for `AutomorphicForm.blockUnipotentSubgroup`. -/
 @[simp, grind =] lemma mem_blockUnipotentSubgroup_iff {u : GL (Fin n) A} :
@@ -195,12 +218,15 @@ variable {A} in
       (∀ i j, P.blockOf j < P.blockOf i → u.val i j = 0) ∧
       (∀ i j, P.blockOf i = P.blockOf j → (u⁻¹).val i j = (1 : Matrix (Fin n) (Fin n) A) i j) ∧
       ∀ i j, P.blockOf j < P.blockOf i → (u⁻¹).val i j = 0 := Iff.rfl
+
 /-- Inclusion $M_P(A) \le P(A)$ of the Levi subgroup into the block parabolic subgroup. -/
 theorem blockLeviSubgroup_le_parabolic : blockLeviSubgroup P A ≤ blockParabolicSubgroup P A :=
   fun _ hg ↦ ⟨fun i j hij ↦ hg.1 i j (ne_of_gt hij), fun i j hij ↦ hg.2 i j (ne_of_gt hij)⟩
+
 /-- Inclusion $N_P(A) \le P(A)$ of the unipotent radical into the block parabolic subgroup. -/
 theorem blockUnipotentSubgroup_le_parabolic :
     blockUnipotentSubgroup P A ≤ blockParabolicSubgroup P A := fun _ ⟨_, hu, _, hi⟩ ↦ ⟨hu, hi⟩
+
 /-- Trivial intersection $M_P(A) \cap N_P(A) = \{I_n\}$. -/
 @[simp, grind =] theorem blockLeviSubgroup_inf_blockUnipotentSubgroup_eq_bot :
     blockLeviSubgroup P A ⊓ blockUnipotentSubgroup P A = ⊥ :=
@@ -208,6 +234,7 @@ theorem blockUnipotentSubgroup_le_parabolic :
     by_cases hij : P.blockOf i = P.blockOf j
     · exact hN.1 i j hij
     · exact (hM.1 i j hij).trans (Matrix.one_apply_ne (fun h ↦ hij (congrArg P.blockOf h))).symm
+
 variable {A} in
 /-- Block-diagonal extraction is multiplicative on block-upper-triangular matrices. -/
 private lemma blockDiag_mul {M₁ M₂ : Matrix (Fin n) (Fin n) A}
@@ -227,6 +254,7 @@ private lemma blockDiag_mul {M₁ M₂ : Matrix (Fin n) (Fin n) A}
     by_cases hik : P.blockOf i = P.blockOf k <;>
       simp [hik, show P.blockOf i = P.blockOf k → P.blockOf k ≠ P.blockOf j from
         fun h1 h2 ↦ hij (h1.trans h2)]
+
 /-- Block-diagonal extraction fixes the identity matrix $I_n$. -/
 private lemma blockDiag_one : (Matrix.of fun i j ↦
     if P.blockOf i = P.blockOf j then (1 : Matrix (Fin n) (Fin n) A) i j else 0) = 1 :=
@@ -234,6 +262,7 @@ private lemma blockDiag_one : (Matrix.of fun i j ↦
     by_cases h : P.blockOf i = P.blockOf j
     · simp [h]
     · simp [h, Matrix.one_apply_ne (fun e ↦ h (congrArg P.blockOf e))]
+
 /-- Bundled block-diagonal Levi projection homomorphism $\pi_P \colon P(A) \to M_P(A)$. -/
 def blockLeviProj : blockParabolicSubgroup P A →* blockLeviSubgroup P A where
   toFun p := ⟨{ val := Matrix.of fun i j ↦ if P.blockOf i = P.blockOf j then p.1.val i j else 0
@@ -243,27 +272,32 @@ def blockLeviProj : blockParabolicSubgroup P A →* blockLeviSubgroup P A where
     ⟨fun _ _ h ↦ by simp [h], fun _ _ h ↦ by simp [h]⟩⟩
   map_one' := by exact Subtype.ext <| Units.ext (blockDiag_one P A)
   map_mul' p q := by exact Subtype.ext <| Units.ext (blockDiag_mul P p.2.1 q.2.1).symm
+
 variable {A} in
 /-- Matrix-value formula for `AutomorphicForm.blockLeviProj`. -/
 lemma blockLeviProj_def (p : blockParabolicSubgroup P A) :
     (blockLeviProj P A p).1.val =
       Matrix.of fun i j ↦ if P.blockOf i = P.blockOf j then p.1.val i j else 0 := rfl
+
 variable {A} in
 /-- Entrywise matrix evaluation of `AutomorphicForm.blockLeviProj`. -/
 @[simp, grind =] lemma blockLeviProj_val_apply (p : blockParabolicSubgroup P A)
     (i j) :
     (blockLeviProj P A p).1.val i j = if P.blockOf i = P.blockOf j then p.1.val i j else 0 := rfl
+
 variable {A} in
 /-- Entrywise inverse-matrix evaluation of `AutomorphicForm.blockLeviProj`. -/
 @[simp, grind =] lemma blockLeviProj_inv_apply (p : blockParabolicSubgroup P A)
     (i j) : (blockLeviProj P A p).1.inv i j =
       if P.blockOf i = P.blockOf j then (p.1⁻¹).val i j else 0 := rfl
+
 variable {A} in
 /-- The Levi projection $\pi_P \colon P(A) \to M_P(A)$ retracts $M_P(A) \hookrightarrow P(A)$. -/
 @[simp, grind =] theorem blockLeviProj_inl (m : blockLeviSubgroup P A) :
     blockLeviProj P A ⟨m.1, blockLeviSubgroup_le_parabolic P A m.2⟩ = m :=
   Subtype.ext <| Units.ext <| Matrix.ext fun i j ↦ by
     rw [blockLeviProj_val_apply]; by_cases hij : P.blockOf i = P.blockOf j <;> simp [hij, m.2.1 i j]
+
 variable {A} in
 /-- An element $p \in P(A)$ maps to $1$ under $\pi_P$ iff its matrix lies in $N_P(A)$. -/
 @[simp, grind =] theorem blockLeviProj_eq_one_iff {p : blockParabolicSubgroup P A} :
@@ -277,15 +311,18 @@ variable {A} in
   · rw [blockLeviProj_val_apply]; by_cases hij : P.blockOf i = P.blockOf j
     · simp [hij, h.1 i j hij]
     · simp [hij, Matrix.one_apply_ne (fun h' ↦ hij (congrArg P.blockOf h'))]
+
 variable {A} in
 /-- An element $p \in P(A)$ lies in $\ker(\pi_P)$ iff its matrix lies in $N_P(A)$. -/
 theorem mem_ker_blockLeviProj_iff {p : blockParabolicSubgroup P A} :
     p ∈ (blockLeviProj P A).ker ↔ p.1 ∈ blockUnipotentSubgroup P A :=
   (MonoidHom.mem_ker).trans (blockLeviProj_eq_one_iff P)
+
 /-- Kernel identification $\ker(\pi_P) = N_P(A) \cap P(A)$ as subgroups of $P(A)$. -/
 theorem ker_blockLeviProj : (blockLeviProj P A).ker =
     (blockUnipotentSubgroup P A).comap (blockParabolicSubgroup P A).subtype :=
   Subgroup.ext fun _ ↦ mem_ker_blockLeviProj_iff P
+
 variable {A} in
 /-- Parabolic normalization: $p \in P(A)$ and $u \in N_P(A)$ imply $p u p^{-1} \in N_P(A)$. -/
 theorem conj_mem_blockUnipotentSubgroup {p u : GL (Fin n) A}
@@ -293,6 +330,7 @@ theorem conj_mem_blockUnipotentSubgroup {p u : GL (Fin n) A}
     p * u * p⁻¹ ∈ blockUnipotentSubgroup P A :=
   (mem_ker_blockLeviProj_iff P).mp ((MonoidHom.normal_ker (blockLeviProj P A)).conj_mem
     ⟨u, blockUnipotentSubgroup_le_parabolic P A hu⟩ ((mem_ker_blockLeviProj_iff P).mpr hu) ⟨p, hp⟩)
+
 variable {A} in
 /-- Right Levi factorization $P(A) = N_P(A) M_P(A)$. -/
 theorem unipotent_mul_levi_eq_parabolic {p : GL (Fin n) A} (hp : p ∈ blockParabolicSubgroup P A) :
@@ -303,6 +341,7 @@ theorem unipotent_mul_levi_eq_parabolic {p : GL (Fin n) A} (hp : p ∈ blockPara
     rw [MonoidHom.mem_ker, map_mul, map_inv, blockLeviProj_inl, mul_inv_cancel]
   exact ⟨m.1, m.2, (p' * m'⁻¹).1, (mem_ker_blockLeviProj_iff P).mp hk,
     (inv_mul_cancel_right p m.1).symm⟩
+
 variable {A} in
 /-- Left Levi factorization $P(A) = M_P(A) N_P(A)$. -/
 theorem levi_mul_unipotent_eq_parabolic {p : GL (Fin n) A} (hp : p ∈ blockParabolicSubgroup P A) :
@@ -313,6 +352,7 @@ theorem levi_mul_unipotent_eq_parabolic {p : GL (Fin n) A} (hp : p ∈ blockPara
     rw [MonoidHom.mem_ker, map_mul, map_inv, blockLeviProj_inl, inv_mul_cancel]
   exact ⟨m.1, m.2, (m'⁻¹ * p').1, (mem_ker_blockLeviProj_iff P).mp hk,
     (mul_inv_cancel_left m.1 p).symm⟩
+
 /-- Subgroup join identity $M_P(A) \vee N_P(A) = P(A)$ in $\mathrm{GL}_n(A)$. -/
 @[simp, grind =] theorem blockLeviSubgroup_sup_blockUnipotentSubgroup :
     blockLeviSubgroup P A ⊔ blockUnipotentSubgroup P A = blockParabolicSubgroup P A :=
@@ -325,23 +365,29 @@ end RingSubgroups
 /-- Maximal upper-unitriangular subgroup $U_n(A) = N_{(n, \mathrm{id})}(A) \le \mathrm{GL}_n(A)$. -/
 def maxUnipotentSubgroup (A : Type*) [CommRing A] (n : ℕ) : Subgroup (GL (Fin n) A) :=
   blockUnipotentSubgroup ⟨n, id⟩ A
+
 /-- Defining formula for `AutomorphicForm.maxUnipotentSubgroup`. -/
 lemma maxUnipotentSubgroup_def (A : Type*) [CommRing A] (n : ℕ) :
     maxUnipotentSubgroup A n = blockUnipotentSubgroup ⟨n, id⟩ A := rfl
+
 /-- Superdiagonal sum $\sigma_{\mathrm{sup}}(M) = \sum_{j = i + 1} M_{i, j}$. -/
 def superdiagSum {A : Type*} [AddCommMonoid A] {n : ℕ} (M : Matrix (Fin n) (Fin n) A) : A :=
   ∑ i : Fin n, ∑ j ∈ univ.filter (fun j : Fin n ↦ j.1 = i.1 + 1), M i j
+
 /-- Defining sum formula for `AutomorphicForm.superdiagSum`. -/
 lemma superdiagSum_def {A : Type*} [AddCommMonoid A] {n : ℕ} (M : Matrix (Fin n) (Fin n) A) :
     superdiagSum M = ∑ i : Fin n, ∑ j ∈ univ.filter (fun j : Fin n ↦ j.1 = i.1 + 1), M i j := rfl
+
 /-- The superdiagonal sum of the zero matrix vanishes. -/
 @[simp, grind =] lemma superdiagSum_zero {A : Type*} [AddCommMonoid A] {n : ℕ} :
     superdiagSum (0 : Matrix (Fin n) (Fin n) A) = 0 := by simp [superdiagSum]
+
 /-- The superdiagonal sum of the identity matrix $I_n$ vanishes. -/
 @[simp, grind =] theorem superdiagSum_one (A : Type*) [Semiring A] (n : ℕ) :
     superdiagSum (1 : Matrix (Fin n) (Fin n) A) = 0 :=
   sum_eq_zero fun i _ ↦ sum_eq_zero fun j hj ↦ Matrix.one_apply_ne fun h ↦ by
     have hv := congrArg Fin.val h; have hj' := (mem_filter.mp hj).2; omega
+
 /-- On $U_n(A)$, `AutomorphicForm.superdiagSum` converts matrix multiplication into addition. -/
 theorem superdiagSum_mul {A : Type*} [CommRing A] {n : ℕ} (u v : maxUnipotentSubgroup A n) :
     superdiagSum (u * v).1.val = superdiagSum u.1.val + superdiagSum v.1.val := by
@@ -362,6 +408,7 @@ theorem superdiagSum_mul {A : Type*} [CommRing A] {n : ℕ} (u v : maxUnipotentS
       rw [hv_l k j hjk, mul_zero]
   rw [hsub, sum_pair (fun h ↦ by have hv := congrArg Fin.val h; omega), hu_d i i rfl,
     hv_d j j rfl, Matrix.one_apply_eq, Matrix.one_apply_eq, one_mul, mul_one, add_comm]
+
 /-- Generic unipotent character $\psi_U \colon U_n(A) \to C$ via $\psi(\sigma_{\mathrm{sup}})$. -/
 def genericUnipotentChar {A C : Type*} [CommRing A] [CommGroup C] (n : ℕ) (ψ : AddChar A C) :
     maxUnipotentSubgroup A n →* C where
@@ -372,6 +419,7 @@ def genericUnipotentChar {A C : Type*} [CommRing A] [CommGroup C] (n : ℕ) (ψ 
   map_mul' u v := by
     change ψ (superdiagSum (u * v).1.val) = ψ (superdiagSum u.1.val) * ψ (superdiagSum v.1.val)
     rw [superdiagSum_mul, AddChar.map_add_eq_mul]
+
 /-- Evaluation formula for `AutomorphicForm.genericUnipotentChar`. -/
 @[simp, grind =] lemma genericUnipotentChar_apply {A C : Type*} [CommRing A] [CommGroup C] (n : ℕ)
     (ψ : AddChar A C) (u : maxUnipotentSubgroup A n) :
@@ -383,6 +431,7 @@ open MeasureTheory
 /-- Right-coset quotient $H \backslash G$ under $x \sim y \iff y x^{-1} \in H$. -/
 abbrev RightCosetQuotient {G : Type*} [Group G] (H : Subgroup G) : Type _ :=
   Quotient (QuotientGroup.rightRel H)
+
 /-- Right-translation bijection $R_{g_0}(H x) = H(x g_0)$ on right cosets. -/
 def rightMulCoset {G : Type*} [Group G] (H : Subgroup G) (g₀ : G) :
     RightCosetQuotient H ≃ RightCosetQuotient H where
@@ -392,36 +441,45 @@ def rightMulCoset {G : Type*} [Group G] (H : Subgroup G) (g₀ : G) :
     rw [QuotientGroup.rightRel_apply] at h ⊢; convert h using 1; group
   left_inv z := Quotient.inductionOn z fun x ↦ congrArg (Quotient.mk _) (mul_inv_cancel_right x g₀)
   right_inv z := Quotient.inductionOn z fun x ↦ congrArg (Quotient.mk _) (inv_mul_cancel_right x g₀)
+
 /-- Defining quotient-map formula for `AutomorphicForm.rightMulCoset`. -/
 lemma rightMulCoset_def {G : Type*} [Group G] (H : Subgroup G) (g₀ : G)
     (z : RightCosetQuotient H) :
     rightMulCoset H g₀ z = Quotient.map' (· * g₀) (fun _ _ h ↦ by
       rw [QuotientGroup.rightRel_apply] at h ⊢; convert h using 1; group) z := rfl
+
 /-- Action of `AutomorphicForm.rightMulCoset` on a coset representative. -/
 @[simp, grind =] lemma rightMulCoset_mk {G : Type*} [Group G] (H : Subgroup G) (g₀ x : G) :
     rightMulCoset H g₀ (Quotient.mk _ x) = Quotient.mk _ (x * g₀) := rfl
+
 /-- Inverse of `AutomorphicForm.rightMulCoset` is right translation by $g_0^{-1}$. -/
 @[simp, grind =] lemma rightMulCoset_symm {G : Type*} [Group G] (H : Subgroup G) (g₀ : G) :
     (rightMulCoset H g₀).symm = rightMulCoset H g₀⁻¹ :=
   Equiv.ext fun z ↦ Quotient.inductionOn z fun _ ↦ rfl
+
 /-- Right translation by $1$ acts as the identity on right cosets. -/
 @[simp, grind =] lemma rightMulCoset_one {G : Type*} [Group G] (H : Subgroup G)
     (z : RightCosetQuotient H) : rightMulCoset H 1 z = z :=
   Quotient.inductionOn z fun x ↦ congrArg (Quotient.mk _) (mul_one x)
+
 /-- Right-action composition law for `AutomorphicForm.rightMulCoset`. -/
 @[simp, grind =] lemma rightMulCoset_mul {G : Type*} [Group G] (H : Subgroup G) (g₁ g₂ : G)
     (z : RightCosetQuotient H) :
     rightMulCoset H (g₁ * g₂) z = rightMulCoset H g₂ (rightMulCoset H g₁ z) :=
   Quotient.inductionOn z fun x ↦ congrArg (Quotient.mk _) (mul_assoc x g₁ g₂).symm
+
 /-- Left invariance $f(h g) = f(g)$ of $f \colon G \to \alpha$ under $H \le G$. -/
 def IsLeftSubgroupInvariant {G α : Type*} [Group G] (H : Subgroup G) (f : G → α) : Prop :=
   ∀ h ∈ H, ∀ g : G, f (h * g) = f g
+
 /-- Defining equality for `AutomorphicForm.IsLeftSubgroupInvariant`. -/
 lemma isLeftSubgroupInvariant_def {G α : Type*} [Group G] (H : Subgroup G) (f : G → α) :
     IsLeftSubgroupInvariant H f = (∀ h ∈ H, ∀ g : G, f (h * g) = f g) := rfl
+
 /-- Equivalence characterization of `AutomorphicForm.IsLeftSubgroupInvariant`. -/
 @[simp, grind =] lemma isLeftSubgroupInvariant_iff {G α : Type*} [Group G] (H : Subgroup G)
     (f : G → α) : IsLeftSubgroupInvariant H f ↔ ∀ h ∈ H, ∀ g : G, f (h * g) = f g := Iff.rfl
+
 /-- Left invariance under $H_1$ and $H_2$ implies left invariance under $H_1 \vee H_2$. -/
 theorem IsLeftSubgroupInvariant.sup {G α : Type*} [Group G] {H₁ H₂ : Subgroup G} {f : G → α}
     (h₁ : IsLeftSubgroupInvariant H₁ f) (h₂ : IsLeftSubgroupInvariant H₂ f) :
@@ -433,6 +491,7 @@ theorem IsLeftSubgroupInvariant.sup {G α : Type*} [Group G] {H₁ H₂ : Subgro
       inv_mem' := fun {a} ha g ↦ by simpa using (ha (a⁻¹ * g)).symm }
   have hle : H₁ ⊔ H₂ ≤ S := sup_le (fun x hx ↦ h₁ x hx) (fun x hx ↦ h₂ x hx)
   exact fun h hh ↦ hle hh
+
 /-- Positive and negative `[Nontrivial]` witnesses for `AutomorphicForm.IsLeftSubgroupInvariant`. -/
 theorem exists_isLeftSubgroupInvariant :
     (∃ (H : Subgroup (Multiplicative ℤ)) (f : Multiplicative ℤ → ZMod 2),
@@ -450,6 +509,7 @@ theorem exists_isLeftSubgroupInvariant :
     fun h ⟨m, hm⟩ g ↦ ?_⟩, ⟨⊤, Multiplicative.toAdd, fun h ↦ by simpa using h (.ofAdd 1) trivial 1⟩⟩
   simp [toAdd_mul, hm, Int.cast_add, show ((m + m : ℤ) : ZMod 2) = 0 by
     rw [← two_mul, Int.cast_mul, show ((2 : ℤ) : ZMod 2) = 0 by decide, zero_mul]]
+
 /-- Descended coset evaluation $\overline{f} \colon H \backslash G \to \alpha$. -/
 noncomputable def leftCosetEval {G α : Type*} [Group G] [Zero α] (H : Subgroup G) (f : G → α) :
     RightCosetQuotient H → α :=
@@ -457,34 +517,41 @@ noncomputable def leftCosetEval {G α : Type*} [Group G] [Zero α] (H : Subgroup
     (fun hf ↦ Quotient.lift f fun a b hab ↦ by
       have h1 := hf (b * a⁻¹) (QuotientGroup.rightRel_apply.mp hab) a
       rw [inv_mul_cancel_right] at h1; exact h1.symm) (fun _ ↦ 0)
+
 /-- Defining formula for `AutomorphicForm.leftCosetEval`. -/
 lemma leftCosetEval_def {G α : Type*} [Group G] [Zero α] (H : Subgroup G) (f : G → α) :
     leftCosetEval H f = @dite _ (IsLeftSubgroupInvariant H f) (Classical.propDecidable _)
       (fun hf ↦ Quotient.lift f fun a b hab ↦ by
         have h1 := hf (b * a⁻¹) (QuotientGroup.rightRel_apply.mp hab) a
         rw [inv_mul_cancel_right] at h1; exact h1.symm) (fun _ ↦ 0) := rfl
+
 /-- Evaluation of `AutomorphicForm.leftCosetEval` at a coset representative for left $H$-invariant
 $f$. -/
 @[grind =] lemma leftCosetEval_mk {G α : Type*} [Group G] [Zero α] {H : Subgroup G}
     {f : G → α} (hf : IsLeftSubgroupInvariant H f) (x : G) :
     leftCosetEval H f (Quotient.mk _ x) = f x := by
   rw [leftCosetEval_def, dite_eq_left_of_eq_true (eq_true hf), Quotient.lift_mk]
+
 /-- The zero function descends to the zero function under `AutomorphicForm.leftCosetEval`. -/
 @[simp, grind =] lemma leftCosetEval_zero {G α : Type*} [Group G] [Zero α] (H : Subgroup G) :
     leftCosetEval H (0 : G → α) = 0 :=
   funext fun z ↦ Quotient.inductionOn z fun x ↦ leftCosetEval_mk (fun _ _ _ ↦ rfl) x
+
 /-- Right $G$-invariance $(R_{g_0})_* \mu = \mu$ of a measure $\mu$ on $H \backslash G$. -/
 def IsRightInvariantCosetMeasure {G : Type*} [Group G] (H : Subgroup G)
     [MeasurableSpace (RightCosetQuotient H)] (μ : Measure (RightCosetQuotient H)) : Prop :=
   ∀ g₀ : G, Measure.map (rightMulCoset H g₀) μ = μ
+
 /-- Defining equality for `AutomorphicForm.IsRightInvariantCosetMeasure`. -/
 lemma isRightInvariantCosetMeasure_def {G : Type*} [Group G] (H : Subgroup G)
     [MeasurableSpace (RightCosetQuotient H)] (μ : Measure (RightCosetQuotient H)) :
     IsRightInvariantCosetMeasure H μ = ∀ g₀ : G, Measure.map (rightMulCoset H g₀) μ = μ := rfl
+
 /-- Equivalence characterization of `AutomorphicForm.IsRightInvariantCosetMeasure`. -/
 @[simp, grind =] lemma isRightInvariantCosetMeasure_iff {G : Type*} [Group G] (H : Subgroup G)
     [MeasurableSpace (RightCosetQuotient H)] (μ : Measure (RightCosetQuotient H)) :
     IsRightInvariantCosetMeasure H μ ↔ ∀ g₀ : G, Measure.map (rightMulCoset H g₀) μ = μ := Iff.rfl
+
 /-- Counting measure on any discrete right-coset space is right $G$-invariant. -/
 theorem isRightInvariantCosetMeasure_count {G : Type*} [Group G] (H : Subgroup G) :
     @IsRightInvariantCosetMeasure G _ H ⊤ (@Measure.count _ ⊤) := by
@@ -497,6 +564,7 @@ theorem isRightInvariantCosetMeasure_count {G : Type*} [Group G] (H : Subgroup G
         rw [Measure.map_map e.measurable e.symm.measurable]; simp
     _ ≤ Measure.count.map e :=
         Measure.map_mono (e.symm.injective.map_count_le e.symm.measurable) e.measurable
+
 /-- Positive and negative witnesses for `AutomorphicForm.IsRightInvariantCosetMeasure`. -/
 theorem exists_isRightInvariantCosetMeasure :
     (∃ (H : Subgroup (Multiplicative ℤ)) (_ : Nontrivial (RightCosetQuotient H))

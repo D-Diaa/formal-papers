@@ -66,15 +66,19 @@ structure HermitianBundleFamily (A : Type*) [CommRing A] (d k : ℕ) where
 
 /-- Canonical positive common denominator $\prod_i \mathrm{den}(q_i)$ of $q \in \mathbb{Q}^k$. -/
 def commonDenom {k : ℕ} (q : Fin k → ℚ) : ℕ := ∏ i : Fin k, (q i).den
+
 theorem commonDenom_def {k : ℕ} (q : Fin k → ℚ) : commonDenom q = ∏ i : Fin k, (q i).den := by rfl
+
 theorem commonDenom_pos {k : ℕ} (q : Fin k → ℚ) : 0 < commonDenom q :=
   Finset.prod_pos fun i _ ↦ (q i).pos
 
 /-- Cleared integer vector obtained by multiplying $q \in \mathbb{Q}^k$ by `commonDenom q`. -/
 def clearDenom {k : ℕ} (q : Fin k → ℚ) : Fin k → ℤ :=
   fun i ↦ (q i).num * ((commonDenom q / (q i).den : ℕ) : ℤ)
+
 theorem clearDenom_def {k : ℕ} (q : Fin k → ℚ) :
     clearDenom q = fun i ↦ (q i).num * ((commonDenom q / (q i).den : ℕ) : ℤ) := by rfl
+
 @[simp, grind =]
 theorem clearDenom_apply {k : ℕ} (q : Fin k → ℚ) (i : Fin k) :
     clearDenom q i = (q i).num * ((commonDenom q / (q i).den : ℕ) : ℤ) := by rfl
@@ -141,6 +145,7 @@ variable {A : Type*} [CommRing A] {d k : ℕ}
 \widehat{\mathrm{vol}}(D q) / D^{d+1}$ for $q \in \mathbb{Q}^k$. -/
 noncomputable def ratArakelovVol (F : HermitianBundleFamily A d k) (q : Fin k → ℚ) : ℝ :=
   arakelovVol d (F.ring (clearDenom q)) / ((commonDenom q : ℝ) ^ (d + 1))
+
 theorem ratArakelovVol_def (F : HermitianBundleFamily A d k) (q : Fin k → ℚ) :
     F.ratArakelovVol q =
       arakelovVol d (F.ring (clearDenom q)) / ((commonDenom q : ℝ) ^ (d + 1)) := by rfl
@@ -257,8 +262,10 @@ theorem isRationalArithmeticVolume [NoZeroDivisors A] (F : HermitianBundleFamily
 /-- Moriwaki's continuous real arithmetic volume function on $\mathbb{R}^k$. -/
 noncomputable def realArakelovVol (F : HermitianBundleFamily A d k) : (Fin k → ℝ) → ℝ :=
   realVolExtension F.ratArakelovVol
+
 theorem realArakelovVol_def (F : HermitianBundleFamily A d k) :
     F.realArakelovVol = realVolExtension F.ratArakelovVol := by rfl
+
 @[simp, grind =]
 theorem realArakelovVol_apply (F : HermitianBundleFamily A d k) (x : Fin k → ℝ) :
     F.realArakelovVol x = realVolExtension F.ratArakelovVol x := by rfl
@@ -268,38 +275,45 @@ theorem realArakelovVol_rat [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {q : Fin k → ℚ} (hq : ratToReal k q ∈ interior (F.cone : Set (Fin k → ℝ))) :
     F.realArakelovVol (ratToReal k q) = F.ratArakelovVol q :=
   realVolExtension_ratToReal F.isRationalArithmeticVolume hq
+
 /-- Agreement of `F.realArakelovVol` with `arakelovVol d (F.ring z)` on integral interior points. -/
 theorem realArakelovVol_int [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {z : Fin k → ℤ} (hz : (fun i ↦ (z i : ℝ)) ∈ interior (F.cone : Set (Fin k → ℝ))) :
     F.realArakelovVol (fun i ↦ (z i : ℝ)) = arakelovVol d (F.ring z) := by
   have hq : ratToReal k (fun i ↦ (z i : ℚ)) = fun i ↦ (z i : ℝ) := by ext i; simp [ratToReal_apply]
   rw [← hq, F.realArakelovVol_rat (hq.symm ▸ hz), F.ratArakelovVol_int]
+
 /-- Nonnegativity of `F.realArakelovVol` on `interior F.cone`. -/
 theorem realArakelovVol_nonneg [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {x : Fin k → ℝ} (hx : x ∈ interior (F.cone : Set (Fin k → ℝ))) : 0 ≤ F.realArakelovVol x :=
   realVolExtension_nonneg F.isRationalArithmeticVolume hx
+
 /-- Positive $(d+1)$-homogeneity of `F.realArakelovVol` on `interior F.cone`. -/
 theorem realArakelovVol_homog [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {x : Fin k → ℝ} (hx : x ∈ interior (F.cone : Set (Fin k → ℝ))) {t : ℝ} (ht : 0 < t) :
     F.realArakelovVol (t • x) = t ^ (d + 1) * F.realArakelovVol x :=
   realVolExtension_homog F.isRationalArithmeticVolume hx ht
+
 /-- Monotonicity of `F.realArakelovVol` with respect to `F.cone` on `interior F.cone`. -/
 theorem realArakelovVol_mono [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {x y : Fin k → ℝ} (hx : x ∈ interior (F.cone : Set (Fin k → ℝ)))
     (hy : y ∈ interior (F.cone : Set (Fin k → ℝ))) (hdiff : y - x ∈ F.cone) :
     F.realArakelovVol x ≤ F.realArakelovVol y :=
   realVolExtension_mono F.isRationalArithmeticVolume hx hy hdiff
+
 /-- **Moriwaki Local Lipschitz Continuity Theorem** on closed balls inside `F.cone`. -/
 theorem lipschitzOnWith_realArakelovVol_closedBall [NoZeroDivisors A]
     (F : HermitianBundleFamily A d k) {x₀ : Fin k → ℝ} {r : ℝ} (hr : 0 < r)
     (hball : Metric.ball x₀ r ⊆ (F.cone : Set (Fin k → ℝ))) :
     ∃ K : ℝ≥0, LipschitzOnWith K F.realArakelovVol (Metric.closedBall x₀ (r / 8)) :=
   lipschitzOnWith_realVolExtension_closedBall F.isRationalArithmeticVolume hr hball
+
 /-- **Moriwaki Continuity Theorem**: `F.realArakelovVol` is continuous on `interior F.cone`. -/
 theorem continuousOn_realArakelovVol_interior [NoZeroDivisors A]
     (F : HermitianBundleFamily A d k) :
     ContinuousOn F.realArakelovVol (interior (F.cone : Set (Fin k → ℝ))) :=
   continuousOn_realVolExtension_interior F.isRationalArithmeticVolume
+
 /-- Uniqueness of Moriwaki's continuous extension from rational classes to `interior F.cone`. -/
 theorem eq_realArakelovVol_of_continuousOn [NoZeroDivisors A] (F : HermitianBundleFamily A d k)
     {f : (Fin k → ℝ) → ℝ} (hf_cont : ContinuousOn f (interior (F.cone : Set (Fin k → ℝ))))
@@ -372,14 +386,18 @@ section ProjProductSurface
 
 private noncomputable def bidegIdxExp (m : ℕ) (idx : Fin ((m + 1) * (m + 1))) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 (finProdFinEquiv.symm idx).1.1 + Finsupp.single 1 (finProdFinEquiv.symm idx).2.1
+
 private lemma bidegIdxExp_apply_zero (m : ℕ) (idx : Fin ((m + 1) * (m + 1))) :
     bidegIdxExp m idx 0 = (finProdFinEquiv.symm idx).1.1 := by simp [bidegIdxExp]
+
 private lemma bidegIdxExp_apply_one (m : ℕ) (idx : Fin ((m + 1) * (m + 1))) :
     bidegIdxExp m idx 1 = (finProdFinEquiv.symm idx).2.1 := by simp [bidegIdxExp]
+
 private lemma bidegIdxExp_injective (m : ℕ) : Function.Injective (bidegIdxExp m) := fun i j h ↦
   finProdFinEquiv.symm.injective (Prod.ext
     (Fin.ext (by simpa only [bidegIdxExp_apply_zero] using congrArg (fun f : Fin 2 →₀ ℕ ↦ f 0) h))
     (Fin.ext (by simpa only [bidegIdxExp_apply_one] using congrArg (fun f : Fin 2 →₀ ℕ ↦ f 1) h)))
+
 private lemma bidegIdxExp_mk (m : ℕ) {s : Fin 2 →₀ ℕ} (h0 : s 0 ≤ m) (h1 : s 1 ≤ m) :
     bidegIdxExp m (finProdFinEquiv (⟨s 0, Nat.lt_succ_of_le h0⟩, ⟨s 1, Nat.lt_succ_of_le h1⟩)) =
       s := by ext k; fin_cases k <;> simp [bidegIdxExp_apply_zero, bidegIdxExp_apply_one]
@@ -395,13 +413,16 @@ def bidegLe (m : ℕ) : Submodule ℤ (MvPolynomial (Fin 2) ℤ) where
 theorem bidegLe_def (m : ℕ) :
     (bidegLe m : Set (MvPolynomial (Fin 2) ℤ)) =
       {p : MvPolynomial (Fin 2) ℤ | ∀ s ∈ p.support, s 0 ≤ m ∧ s 1 ≤ m} := by rfl
+
 @[grind =]
 theorem mem_bidegLe_iff (m : ℕ) (p : MvPolynomial (Fin 2) ℤ) :
     p ∈ bidegLe m ↔ ∀ s ∈ p.support, s 0 ≤ m ∧ s 1 ≤ m := by rfl
+
 theorem one_mem_bidegLe (m : ℕ) : (1 : MvPolynomial (Fin 2) ℤ) ∈ bidegLe m := fun s hs ↦ by
   have hs0 : s = 0 := Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset
     (show s ∈ (MvPolynomial.monomial 0 (1 : ℤ)).support from hs))
   subst hs0; simp
+
 theorem mul_mem_bidegLe {m n : ℕ} {p q : MvPolynomial (Fin 2) ℤ}
     (hp : p ∈ bidegLe m) (hq : q ∈ bidegLe n) : p * q ∈ bidegLe (m + n) := fun s hs ↦ by
   obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp (MvPolynomial.support_mul p q hs)
@@ -448,11 +469,13 @@ private noncomputable def bidegLeRepr (m : ℕ) :
 /-- Canonical monomial $\mathbb{Z}$-basis of `bidegLe m` of rank $(m + 1)^2$. -/
 noncomputable def bidegLeBasis (m : ℕ) : Module.Basis (Fin ((m + 1) * (m + 1))) ℤ (bidegLe m) :=
   Module.Basis.ofRepr (bidegLeRepr m)
+
 @[simp]
 theorem bidegLeBasis_repr_apply (m : ℕ) (p : bidegLe m) (idx : Fin ((m + 1) * (m + 1))) :
     (bidegLeBasis m).repr p idx =
       p.1.coeff (Finsupp.single 0 (finProdFinEquiv.symm idx).1.1 +
         Finsupp.single 1 (finProdFinEquiv.symm idx).2.1) := by rfl
+
 theorem bidegLeBasis_apply (m : ℕ) (idx : Fin ((m + 1) * (m + 1))) :
     ((bidegLeBasis m idx : bidegLe m) : MvPolynomial (Fin 2) ℤ) =
       MvPolynomial.X 0 ^ (finProdFinEquiv.symm idx).1.1 *
@@ -465,23 +488,29 @@ theorem bidegLeBasis_apply (m : ℕ) (idx : Fin ((m + 1) * (m + 1))) :
 
 /-- Submultiplicative $\ell^1$ coefficient norm on $\mathbb{Z}[X_0, X_1]$. -/
 noncomputable def mvL1Norm (p : MvPolynomial (Fin 2) ℤ) : ℝ := ∑ s ∈ p.support, |(p.coeff s : ℝ)|
+
 theorem mvL1Norm_def (p : MvPolynomial (Fin 2) ℤ) :
     mvL1Norm p = ∑ s ∈ p.support, |(p.coeff s : ℝ)| := by rfl
+
 @[simp]
 theorem mvL1Norm_nonneg (p : MvPolynomial (Fin 2) ℤ) : 0 ≤ mvL1Norm p :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp]
 theorem mvL1Norm_zero : mvL1Norm 0 = 0 := by simp [mvL1Norm_def]
+
 theorem mvL1Norm_monomial (s : Fin 2 →₀ ℕ) (c : ℤ) :
     mvL1Norm (MvPolynomial.monomial s c) = |(c : ℝ)| := by
   by_cases hc : c = 0
   · subst hc; simp
   · rw [mvL1Norm_def, MvPolynomial.support_monomial, ite_eq_right_iff.mpr (fun h ↦ absurd h hc),
       Finset.sum_singleton, MvPolynomial.coeff_monomial, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]
+
 @[simp]
 theorem mvL1Norm_one : mvL1Norm 1 = 1 := by
   rw [show (1 : MvPolynomial (Fin 2) ℤ) = MvPolynomial.monomial 0 1 from rfl, mvL1Norm_monomial]
   simp
+
 theorem mvL1Norm_zsmul (k : ℤ) (p : MvPolynomial (Fin 2) ℤ) :
     mvL1Norm (k • p) = |(k : ℝ)| * mvL1Norm p := by
   by_cases hk : k = 0
@@ -609,16 +638,21 @@ noncomputable def projProductWeilRing : AdelicGradedSectionRing (MvPolynomial (F
 
 @[simp, grind =]
 theorem projProductWeilRing_sections (m : ℕ) : projProductWeilRing.sections m = bidegLe m := by rfl
+
 @[simp, grind =]
 theorem projProductWeilRing_rank (m : ℕ) : projProductWeilRing.rank m = (m + 1) * (m + 1) := by rfl
+
 @[simp, grind =]
 theorem projProductWeilRing_supNorm (m : ℕ) (p : MvPolynomial (Fin 2) ℤ) :
     projProductWeilRing.supNorm m p = mvL1Norm p := by rfl
+
 @[simp, grind =]
 theorem projProductWeilRing_gram (m : ℕ) : projProductWeilRing.gram m = 1 := by rfl
+
 @[simp, grind =]
 theorem projProductWeilRing_distortion (m : ℕ) :
     projProductWeilRing.distortion m = (m + 1 : ℝ) := by rfl
+
 @[simp]
 theorem projProductWeilRing_arakelovEulerChar (m : ℕ) :
     projProductWeilRing.arakelovEulerChar m = 0 := by
@@ -739,6 +773,7 @@ private lemma tendsto_projProductWeilRing_logCount_zero :
 private lemma ennrealArakelovVol_projProductWeilRing :
     ennrealArakelovVol 2 projProductWeilRing = 0 := by
   simpa using ennrealArakelovVol_eq_of_tendsto tendsto_projProductWeilRing_logCount_zero
+
 /-- The untwisted $\mathbb{P}^1_{\mathbb{Z}} \times \mathbb{P}^1_{\mathbb{Z}}$ section ring has
 vanishing arithmetic volume. -/
 theorem arakelovVol_projProductWeilRing : arakelovVol 2 projProductWeilRing = 0 :=

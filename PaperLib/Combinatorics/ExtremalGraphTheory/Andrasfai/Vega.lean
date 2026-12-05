@@ -81,14 +81,19 @@ variable {U V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {F : SimpleGrap
 /-- `G` is a *proper blow-up* of `H` along `f` if `IsBlowupOf G H f` and `f` is surjective. -/
 def IsProperBlowupOf (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) : Prop :=
   IsBlowupOf G H f ∧ Function.Surjective f
+
 theorem isProperBlowupOf_def (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) :
     IsProperBlowupOf G H f = (IsBlowupOf G H f ∧ Function.Surjective f) := by rfl
+
 @[simp] theorem isProperBlowupOf_iff {f : V → W} :
     IsProperBlowupOf G H f ↔ IsBlowupOf G H f ∧ Function.Surjective f := Iff.rfl
+
 theorem IsProperBlowupOf.isBlowupOf {f : V → W} (h : IsProperBlowupOf G H f) : IsBlowupOf G H f :=
   h.1
+
 theorem IsProperBlowupOf.surjective {f : V → W} (h : IsProperBlowupOf G H f) :
     Function.Surjective f := h.2
+
 /-- Proper blow-up maps compose. -/
 theorem IsProperBlowupOf.comp {G' : SimpleGraph U} {f : U → V} {g : V → W}
     (hf : IsProperBlowupOf G' G f) (hg : IsProperBlowupOf G H g) :
@@ -97,19 +102,25 @@ theorem IsProperBlowupOf.comp {G' : SimpleGraph U} {f : U → V} {g : V → W}
 /-- `G` is a *proper blow-up* of `H` if a surjective blow-up map `V → W` exists. -/
 def IsProperBlowup (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∃ f : V → W, IsProperBlowupOf G H f
+
 theorem isProperBlowup_def (G : SimpleGraph V) (H : SimpleGraph W) :
     IsProperBlowup G H = ∃ f : V → W, IsProperBlowupOf G H f := by rfl
+
 theorem isProperBlowup_iff : IsProperBlowup G H ↔ ∃ f : V → W, IsProperBlowupOf G H f :=
   Iff.rfl
+
 /-- Every graph is a proper blow-up of itself via `id`. -/
 theorem isProperBlowup_refl (G : SimpleGraph V) : IsProperBlowup G G :=
   ⟨id, ⟨isBlowupOf_iff.mpr fun _ _ ↦ Iff.rfl, Function.surjective_id⟩⟩
+
 theorem IsProperBlowup.isBlowup (h : IsProperBlowup G H) : IsBlowup G H :=
   let ⟨f, hf⟩ := h; isBlowup_iff.mpr ⟨f, hf.1⟩
+
 /-- Transitivity of `PaperLib.SimpleGraph.IsProperBlowup`. -/
 theorem IsProperBlowup.trans {G' : SimpleGraph U} (h1 : IsProperBlowup G' G)
     (h2 : IsProperBlowup G H) : IsProperBlowup G' H :=
   let ⟨f, hf⟩ := h1; let ⟨g, hg⟩ := h2; ⟨g ∘ f, hf.comp hg⟩
+
 /-- Graph isomorphisms preserve and reflect `PaperLib.SimpleGraph.IsProperBlowup` in both
 arguments. -/
 theorem IsProperBlowup.congr {W' : Type*} {G₁ : SimpleGraph U} {G₂ : SimpleGraph V}
@@ -127,24 +138,32 @@ theorem IsProperBlowup.congr {W' : Type*} {G₁ : SimpleGraph U} {G₂ : SimpleG
 /-- The *weighted blow-up* of `F : SimpleGraph W` with vertex multiplicities `w : W → ℕ`. -/
 def weightedBlowup (F : SimpleGraph W) (w : W → ℕ) : SimpleGraph (Σ z : W, Fin (w z)) :=
   F.comap Sigma.fst
+
 theorem weightedBlowup_def (F : SimpleGraph W) (w : W → ℕ) :
     weightedBlowup F w = F.comap Sigma.fst := by rfl
+
 @[simp] theorem weightedBlowup_adj {w : W → ℕ} {x y : Σ z : W, Fin (w z)} :
     (weightedBlowup F w).Adj x y ↔ F.Adj x.1 y.1 := Iff.rfl
+
 /-- Decidable adjacency on `weightedBlowup F w`. -/
 instance instDecidableRelWeightedBlowupAdj (w : W → ℕ) [DecidableRel F.Adj] :
     DecidableRel (weightedBlowup F w).Adj := fun _ _ ↦ decidable_of_iff _ weightedBlowup_adj.symm
+
 theorem isBlowupOf_weightedBlowup (F : SimpleGraph W) (w : W → ℕ) :
     IsBlowupOf (weightedBlowup F w) F Sigma.fst := isBlowupOf_comap F Sigma.fst
+
 /-- When `∀ z, 0 < w z`, `Sigma.fst` exhibits `weightedBlowup F w` as a proper blow-up of `F`. -/
 theorem isProperBlowupOf_weightedBlowup {w : W → ℕ} (hw : ∀ z, 0 < w z) :
     IsProperBlowupOf (weightedBlowup F w) F Sigma.fst :=
   ⟨isBlowupOf_weightedBlowup F w, fun z ↦ ⟨⟨z, ⟨0, hw z⟩⟩, rfl⟩⟩
+
 theorem isProperBlowup_weightedBlowup {w : W → ℕ} (hw : ∀ z, 0 < w z) :
     IsProperBlowup (weightedBlowup F w) F := ⟨Sigma.fst, isProperBlowupOf_weightedBlowup hw⟩
+
 /-- Vertex count of `weightedBlowup F w` on a finite base type `W`. -/
 theorem card_weightedBlowup [Fintype W] (w : W → ℕ) :
     Fintype.card (Σ z : W, Fin (w z)) = ∑ z : W, w z := by simp
+
 /-- Degree of `x` in `weightedBlowup F w` as the weight sum over `F.neighborFinset x.1`. -/
 theorem degree_weightedBlowup [Fintype W] [DecidableRel F.Adj] (w : W → ℕ)
     (x : Σ z : W, Fin (w z)) :
@@ -156,34 +175,45 @@ theorem degree_weightedBlowup [Fintype W] [DecidableRel F.Adj] (w : W → ℕ)
 
 /-- The `p`-*balanced blow-up* of `F : SimpleGraph W` on `W × Fin p`. -/
 def balancedBlowup (F : SimpleGraph W) (p : ℕ) : SimpleGraph (W × Fin p) := F.comap Prod.fst
+
 theorem balancedBlowup_def (F : SimpleGraph W) (p : ℕ) :
     balancedBlowup F p = F.comap Prod.fst := by rfl
+
 @[simp] theorem balancedBlowup_adj {p : ℕ} {x y : W × Fin p} :
     (balancedBlowup F p).Adj x y ↔ F.Adj x.1 y.1 := Iff.rfl
+
 /-- Decidable adjacency on `balancedBlowup F p`. -/
 instance instDecidableRelBalancedBlowupAdj (p : ℕ) [DecidableRel F.Adj] :
     DecidableRel (balancedBlowup F p).Adj := fun _ _ ↦ decidable_of_iff _ balancedBlowup_adj.symm
+
 theorem isBlowupOf_balancedBlowup (F : SimpleGraph W) (p : ℕ) :
     IsBlowupOf (balancedBlowup F p) F Prod.fst := isBlowupOf_comap F Prod.fst
+
 theorem isProperBlowupOf_balancedBlowup {p : ℕ} (hp : 0 < p) :
     IsProperBlowupOf (balancedBlowup F p) F Prod.fst :=
   ⟨isBlowupOf_balancedBlowup F p, fun z ↦ ⟨(z, ⟨0, hp⟩), rfl⟩⟩
+
 theorem isProperBlowup_balancedBlowup {p : ℕ} (hp : 0 < p) :
     IsProperBlowup (balancedBlowup F p) F := ⟨Prod.fst, isProperBlowupOf_balancedBlowup hp⟩
+
 /-- Canonical graph isomorphism `weightedBlowup F (fun _ ↦ p) ≃g balancedBlowup F p`. -/
 def weightedBlowupConstIsoBalancedBlowup (F : SimpleGraph W) (p : ℕ) :
     weightedBlowup F (fun _ ↦ p) ≃g balancedBlowup F p :=
   { toEquiv := Equiv.sigmaEquivProd W (Fin p), map_rel_iff' := Iff.rfl }
+
 @[simp] theorem weightedBlowupConstIsoBalancedBlowup_apply (F : SimpleGraph W) (p : ℕ)
     (x : Σ _ : W, Fin p) : weightedBlowupConstIsoBalancedBlowup F p x = (x.1, x.2) := by rfl
+
 @[simp] theorem weightedBlowupConstIsoBalancedBlowup_symm_apply (F : SimpleGraph W) (p : ℕ)
     (x : W × Fin p) : (weightedBlowupConstIsoBalancedBlowup F p).symm x = ⟨x.1, x.2⟩ := by rfl
+
 /-- Degree of `(v, r)` in `balancedBlowup F p` equals `p * F.degree v`. -/
 theorem degree_balancedBlowup [Fintype W] {F : SimpleGraph W} [DecidableRel F.Adj] (p : ℕ)
     (x : W × Fin p) : (balancedBlowup F p).degree x = p * F.degree x.1 := by
   rw [← (weightedBlowupConstIsoBalancedBlowup F p).symm.degree_eq x,
     weightedBlowupConstIsoBalancedBlowup_symm_apply, degree_weightedBlowup]
   simp [card_neighborFinset_eq_degree, Nat.mul_comm]
+
 /-- For `0 < p`, the minimum degree of `balancedBlowup F p` equals `p * F.minDegree`. -/
 theorem minDegree_balancedBlowup [Fintype W] {F : SimpleGraph W} [DecidableRel F.Adj] {p : ℕ}
     (hp : 0 < p) : (balancedBlowup F p).minDegree = p * F.minDegree := by
@@ -194,6 +224,7 @@ theorem minDegree_balancedBlowup [Fintype W] {F : SimpleGraph W} [DecidableRel F
     · simpa [degree_balancedBlowup, ← hv₀] using
         (balancedBlowup F p).minDegree_le_degree (v₀, ⟨0, hp⟩)
     · rw [degree_balancedBlowup]; exact Nat.mul_le_mul_left p (F.minDegree_le_degree x.1)
+
 /-- For `0 < p`, the maximum degree of `balancedBlowup F p` equals `p * F.maxDegree`. -/
 theorem maxDegree_balancedBlowup [Fintype W] {F : SimpleGraph W} [DecidableRel F.Adj] {p : ℕ}
     (hp : 0 < p) : (balancedBlowup F p).maxDegree = p * F.maxDegree := by
@@ -235,6 +266,7 @@ private def vegaVertexEquiv (i : ℕ) : Fin (3 * i - 1) ⊕ Fin 8 ≃ VegaVertex
 /-- Cardinality of `VegaVertex i`. -/
 @[simp] theorem card_vegaVertex (i : ℕ) : Fintype.card (VegaVertex i) = (3 * i - 1) + 8 := by
   rw [← Fintype.card_congr (vegaVertexEquiv i)]; simp
+
 theorem card_vegaVertex_of_pos {i : ℕ} (hi : 1 ≤ i) :
     Fintype.card (VegaVertex i) = 3 * i + 7 := by rw [card_vegaVertex]; omega
 
@@ -271,43 +303,59 @@ open VegaVertex
 variable {i : ℕ} {j j' : Fin (3 * i - 1)} {z : VegaVertex i}
 @[simp] theorem vegaGraphBase_adj_inner_inner :
     (vegaGraphBase i).Adj (inner j) (inner j') ↔ (andrasfaiGraph i).Adj j j' := Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_a_left :
     (vegaGraphBase i).Adj a z ↔ z = v ∨ z = w ∨ z = x ∨ ∃ k, inner k = z ∧ k.val < i := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_b_left : (vegaGraphBase i).Adj b z ↔
     z = u ∨ z = w ∨ z = x ∨ ∃ k, inner k = z ∧ i ≤ k.val ∧ k.val < 2 * i := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_c_left :
     (vegaGraphBase i).Adj c z ↔ z = u ∨ z = v ∨ z = x ∨ ∃ k, inner k = z ∧ 2 * i ≤ k.val := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_u_left :
     (vegaGraphBase i).Adj u z ↔ z = b ∨ z = c ∨ z = y ∨ ∃ k, inner k = z ∧ k.val < i := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_v_left : (vegaGraphBase i).Adj v z ↔
     z = a ∨ z = c ∨ z = y ∨ ∃ k, inner k = z ∧ i ≤ k.val ∧ k.val < 2 * i := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_w_left :
     (vegaGraphBase i).Adj w z ↔ z = a ∨ z = b ∨ z = y ∨ ∃ k, inner k = z ∧ 2 * i ≤ k.val := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_x_left :
     (vegaGraphBase i).Adj x z ↔ z = a ∨ z = b ∨ z = c ∨ z = y := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_y_left :
     (vegaGraphBase i).Adj y z ↔ z = u ∨ z = v ∨ z = w ∨ z = x := by
   cases z <;> simp [vegaGraphBase, vegaBaseAdj]
+
 @[simp] theorem vegaGraphBase_adj_inner_a :
     (vegaGraphBase i).Adj (inner j) a ↔ j.val < i := Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_b :
     (vegaGraphBase i).Adj (inner j) b ↔ i ≤ j.val ∧ j.val < 2 * i := Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_c : (vegaGraphBase i).Adj (inner j) c ↔ 2 * i ≤ j.val :=
   Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_u :
     (vegaGraphBase i).Adj (inner j) u ↔ j.val < i := Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_v :
     (vegaGraphBase i).Adj (inner j) v ↔ i ≤ j.val ∧ j.val < 2 * i := Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_w : (vegaGraphBase i).Adj (inner j) w ↔ 2 * i ≤ j.val :=
   Iff.rfl
+
 @[simp] theorem vegaGraphBase_adj_inner_x : ¬ (vegaGraphBase i).Adj (inner j) x := id
+
 @[simp] theorem vegaGraphBase_adj_inner_y : ¬ (vegaGraphBase i).Adj (inner j) y := id
 end VegaBaseAdj
 
@@ -335,34 +383,49 @@ instance instDecidableRelVegaGraphBaseAdj (i : ℕ) : DecidableRel (vegaGraphBas
 `2 * i - 1` is retained iff `ν = 0`, and all other vertices are always retained. -/
 def VegaPresent (i μ ν : ℕ) (z : VegaVertex i) : Prop :=
   (z = .y → μ = 0) ∧ (∀ j : Fin (3 * i - 1), z = .inner j → j.val = 2 * i - 1 → ν = 0)
+
 theorem vegaPresent_def (i μ ν : ℕ) (z : VegaVertex i) : VegaPresent i μ ν z =
     ((z = .y → μ = 0) ∧ (∀ j : Fin (3 * i - 1), z = .inner j → j.val = 2 * i - 1 → ν = 0)) := by
   rfl
+
 theorem vegaPresent_iff {i μ ν : ℕ} {z : VegaVertex i} : VegaPresent i μ ν z ↔
     (z = .y → μ = 0) ∧ (∀ j : Fin (3 * i - 1), z = .inner j → j.val = 2 * i - 1 → ν = 0) :=
   Iff.rfl
+
 /-- Decidability of `PaperLib.SimpleGraph.VegaPresent`. -/
 instance instDecidablePredVegaPresent (i μ ν : ℕ) : DecidablePred (VegaPresent i μ ν) :=
   fun _ ↦ decidable_of_iff _ vegaPresent_iff.symm
+
 @[simp] theorem vegaPresent_a (i μ ν : ℕ) : VegaPresent i μ ν .a := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_b (i μ ν : ℕ) : VegaPresent i μ ν .b := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_c (i μ ν : ℕ) : VegaPresent i μ ν .c := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_u (i μ ν : ℕ) : VegaPresent i μ ν .u := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_v (i μ ν : ℕ) : VegaPresent i μ ν .v := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_w (i μ ν : ℕ) : VegaPresent i μ ν .w := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_x (i μ ν : ℕ) : VegaPresent i μ ν .x := ⟨by simp, by simp⟩
+
 @[simp] theorem vegaPresent_y (i μ ν : ℕ) : VegaPresent i μ ν .y ↔ μ = 0 := by
   simp [vegaPresent_iff]
+
 @[simp] theorem vegaPresent_inner (i μ ν : ℕ) (j : Fin (3 * i - 1)) :
     VegaPresent i μ ν (.inner j) ↔ (j.val = 2 * i - 1 → ν = 0) := by simp [vegaPresent_iff]
+
 @[simp] theorem vegaPresent_zero_zero (i : ℕ) (z : VegaVertex i) : VegaPresent i 0 0 z :=
   ⟨fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
 
 /-- Active vertex subtype `{ z : VegaVertex i // VegaPresent i μ ν z }` of `Υ_i^{μν}`. -/
 @[expose] def VegaSubvertex (i μ ν : ℕ) : Type := { z : VegaVertex i // VegaPresent i μ ν z }
+
 /-- Decidable equality on `VegaSubvertex i μ ν`. -/
 instance instDecidableEqVegaSubvertex (i μ ν : ℕ) : DecidableEq (VegaSubvertex i μ ν) :=
   inferInstanceAs (DecidableEq { z : VegaVertex i // VegaPresent i μ ν z })
+
 /-- Finite enumeration of `VegaSubvertex i μ ν`. -/
 instance instFintypeVegaSubvertex (i μ ν : ℕ) : Fintype (VegaSubvertex i μ ν) :=
   inferInstanceAs (Fintype { z : VegaVertex i // VegaPresent i μ ν z })
@@ -370,19 +433,25 @@ instance instFintypeVegaSubvertex (i μ ν : ℕ) : Fintype (VegaSubvertex i μ 
 /-- The Vega graph `Υ_i^{μν}` on `VegaSubvertex i μ ν`, induced from `vegaGraphBase i`. -/
 def vegaGraph (i μ ν : ℕ) : SimpleGraph (VegaSubvertex i μ ν) :=
   (vegaGraphBase i).comap Subtype.val
+
 theorem vegaGraph_def (i μ ν : ℕ) :
     vegaGraph i μ ν = (vegaGraphBase i).comap Subtype.val := by rfl
+
 @[simp] theorem vegaGraph_adj {i μ ν : ℕ} {z₁ z₂ : VegaSubvertex i μ ν} :
     (vegaGraph i μ ν).Adj z₁ z₂ ↔ (vegaGraphBase i).Adj z₁.1 z₂.1 := Iff.rfl
+
 /-- Decidable adjacency in `vegaGraph i μ ν`. -/
 instance instDecidableRelVegaGraphAdj (i μ ν : ℕ) : DecidableRel (vegaGraph i μ ν).Adj :=
   fun _ _ ↦ decidable_of_iff _ vegaGraph_adj.symm
+
 /-- Canonical graph isomorphism `vegaGraph i 0 0 ≃g vegaGraphBase i`. -/
 def vegaGraphZeroZeroIsoBase (i : ℕ) : vegaGraph i 0 0 ≃g vegaGraphBase i :=
   { toFun := Subtype.val, invFun := fun z ↦ ⟨z, vegaPresent_zero_zero i z⟩,
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl, map_rel_iff' := Iff.rfl }
+
 @[simp] theorem vegaGraphZeroZeroIsoBase_apply (i : ℕ) (z : VegaSubvertex i 0 0) :
     vegaGraphZeroZeroIsoBase i z = z.1 := by rfl
+
 @[simp] theorem vegaGraphZeroZeroIsoBase_symm_apply (i : ℕ) (z : VegaVertex i) :
     ((vegaGraphZeroZeroIsoBase i).symm z).1 = z := by rfl
 
@@ -417,6 +486,7 @@ private def grotzschToVegaFun : Fin 11 → VegaSubvertex 2 1 1
   | 3 => ⟨.inner ⟨4, by decide⟩, by simp⟩ | 4 => ⟨.c, by simp⟩ | 5 => ⟨.x, by simp⟩
   | 6 => ⟨.inner ⟨0, by decide⟩, by simp⟩ | 7 => ⟨.w, by simp⟩ | 8 => ⟨.v, by simp⟩
   | 9 => ⟨.inner ⟨1, by decide⟩, by simp⟩ | 10 => ⟨.a, by simp⟩
+
 private def vegaToGrotzschFun (z : VegaSubvertex 2 1 1) : Fin 11 := match z.1 with
   | .u => 0 | .b => 1 | .inner ⟨0, _⟩ => 6 | .inner ⟨1, _⟩ => 9 | .inner ⟨2, _⟩ => 2
   | .inner ⟨3, _⟩ => 0 | .inner ⟨4, _⟩ => 3 | .c => 4 | .x => 5 | .w => 7 | .v => 8
@@ -440,6 +510,7 @@ def grotzschIsoVegaTwoOneOne : grotzschGraph ≃g vegaGraph 2 1 1 where
 
 private def vegaHomIdx (i k : ℕ) : ℕ :=
   if k = 0 then 0 else if k = 1 then i - 1 else if k = 2 then i else 2 * i
+
 private def vegaTwoOneOneHomFun {i μ ν : ℕ} (hi : 2 ≤ i) :
     VegaSubvertex 2 1 1 → VegaSubvertex i μ ν
   | ⟨.inner j, hz⟩ => ⟨.inner ⟨vegaHomIdx i j.val, by
@@ -505,33 +576,53 @@ theorem chromaticNumber_vegaGraph {i μ ν : ℕ} (hi : 2 ≤ i) :
 def vegaWeight00 (i : ℕ) : VegaVertex i → ℤ
   | .x | .y => 1 | .a | .b | .u | .v => 3 * (i : ℤ) - 2 | .c | .w => 3 * (i : ℤ) - 3
   | .inner j => if j.val = 0 ∨ j.val = 2 * i - 1 then 1 else 3
+
 theorem vegaWeight00_def (i : ℕ) (z : VegaVertex i) : vegaWeight00 i z = match z with
     | .x | .y => 1 | .a | .b | .u | .v => 3 * (i : ℤ) - 2 | .c | .w => 3 * (i : ℤ) - 3
     | .inner j => if j.val = 0 ∨ j.val = 2 * i - 1 then 1 else 3 := by rfl
+
 @[simp] theorem vegaWeight00_x (i : ℕ) : vegaWeight00 i .x = 1 := by rfl
+
 @[simp] theorem vegaWeight00_y (i : ℕ) : vegaWeight00 i .y = 1 := by rfl
+
 @[simp] theorem vegaWeight00_a (i : ℕ) : vegaWeight00 i .a = 3 * (i : ℤ) - 2 := by rfl
+
 @[simp] theorem vegaWeight00_b (i : ℕ) : vegaWeight00 i .b = 3 * (i : ℤ) - 2 := by rfl
+
 @[simp] theorem vegaWeight00_u (i : ℕ) : vegaWeight00 i .u = 3 * (i : ℤ) - 2 := by rfl
+
 @[simp] theorem vegaWeight00_v (i : ℕ) : vegaWeight00 i .v = 3 * (i : ℤ) - 2 := by rfl
+
 @[simp] theorem vegaWeight00_c (i : ℕ) : vegaWeight00 i .c = 3 * (i : ℤ) - 3 := by rfl
+
 @[simp] theorem vegaWeight00_w (i : ℕ) : vegaWeight00 i .w = 3 * (i : ℤ) - 3 := by rfl
+
 @[simp] theorem vegaWeight00_inner (i : ℕ) (j : Fin (3 * i - 1)) :
     vegaWeight00 i (.inner j) = if j.val = 0 ∨ j.val = 2 * i - 1 then 1 else 3 := by rfl
 
 /-- First Brandt–Pisanski difference weight `f : VegaVertex i → ℤ`. -/
 def vegaDiffF (i : ℕ) : VegaVertex i → ℤ
   | .u | .v | .w | .y => 1 | .x => -1 | .a | .b | .c | .inner _ => 0
+
 theorem vegaDiffF_def (i : ℕ) (z : VegaVertex i) : vegaDiffF i z = match z with
     | .u | .v | .w | .y => 1 | .x => -1 | .a | .b | .c | .inner _ => 0 := by rfl
+
 @[simp] theorem vegaDiffF_u (i : ℕ) : vegaDiffF i .u = 1 := by rfl
+
 @[simp] theorem vegaDiffF_v (i : ℕ) : vegaDiffF i .v = 1 := by rfl
+
 @[simp] theorem vegaDiffF_w (i : ℕ) : vegaDiffF i .w = 1 := by rfl
+
 @[simp] theorem vegaDiffF_y (i : ℕ) : vegaDiffF i .y = 1 := by rfl
+
 @[simp] theorem vegaDiffF_x (i : ℕ) : vegaDiffF i .x = -1 := by rfl
+
 @[simp] theorem vegaDiffF_a (i : ℕ) : vegaDiffF i .a = 0 := by rfl
+
 @[simp] theorem vegaDiffF_b (i : ℕ) : vegaDiffF i .b = 0 := by rfl
+
 @[simp] theorem vegaDiffF_c (i : ℕ) : vegaDiffF i .c = 0 := by rfl
+
 @[simp] theorem vegaDiffF_inner (i : ℕ) (j : Fin (3 * i - 1)) :
     vegaDiffF i (.inner j) = 0 := by rfl
 
@@ -539,32 +630,47 @@ theorem vegaDiffF_def (i : ℕ) (z : VegaVertex i) : vegaDiffF i z = match z wit
 def vegaDiffG (i : ℕ) : VegaVertex i → ℤ
   | .b | .v => 1 | .a | .c | .u | .w | .x | .y => 0
   | .inner j => if j.val = 0 then -1 else if j.val = i - 1 ∨ j.val = 2 * i - 1 then 1 else 0
+
 theorem vegaDiffG_def (i : ℕ) (z : VegaVertex i) : vegaDiffG i z = match z with
     | .b | .v => 1 | .a | .c | .u | .w | .x | .y => 0
     | .inner j =>
         if j.val = 0 then -1 else if j.val = i - 1 ∨ j.val = 2 * i - 1 then 1 else 0 := by rfl
+
 @[simp] theorem vegaDiffG_b (i : ℕ) : vegaDiffG i .b = 1 := by rfl
+
 @[simp] theorem vegaDiffG_v (i : ℕ) : vegaDiffG i .v = 1 := by rfl
+
 @[simp] theorem vegaDiffG_a (i : ℕ) : vegaDiffG i .a = 0 := by rfl
+
 @[simp] theorem vegaDiffG_c (i : ℕ) : vegaDiffG i .c = 0 := by rfl
+
 @[simp] theorem vegaDiffG_u (i : ℕ) : vegaDiffG i .u = 0 := by rfl
+
 @[simp] theorem vegaDiffG_w (i : ℕ) : vegaDiffG i .w = 0 := by rfl
+
 @[simp] theorem vegaDiffG_x (i : ℕ) : vegaDiffG i .x = 0 := by rfl
+
 @[simp] theorem vegaDiffG_y (i : ℕ) : vegaDiffG i .y = 0 := by rfl
+
 @[simp] theorem vegaDiffG_inner (i : ℕ) (j : Fin (3 * i - 1)) : vegaDiffG i (.inner j) =
     if j.val = 0 then -1 else if j.val = i - 1 ∨ j.val = 2 * i - 1 then 1 else 0 := by rfl
 
 /-- Signed Brandt–Pisanski weight `ω_{μν}(z) = ω_{00}(z) - μ * f(z) - ν * g(z)`. -/
 def vegaSignedWeight (i μ ν : ℕ) (z : VegaVertex i) : ℤ :=
   vegaWeight00 i z - (μ : ℤ) * vegaDiffF i z - (ν : ℤ) * vegaDiffG i z
+
 theorem vegaSignedWeight_def (i μ ν : ℕ) : vegaSignedWeight i μ ν =
     fun z ↦ vegaWeight00 i z - (μ : ℤ) * vegaDiffF i z - (ν : ℤ) * vegaDiffG i z := by rfl
+
 @[simp] theorem vegaSignedWeight_apply (i μ ν : ℕ) (z : VegaVertex i) : vegaSignedWeight i μ ν z =
     vegaWeight00 i z - (μ : ℤ) * vegaDiffF i z - (ν : ℤ) * vegaDiffG i z := by rfl
+
 /-- Natural-valued Brandt–Pisanski vertex weight on `VegaSubvertex i μ ν`. -/
 def vegaWeight (i μ ν : ℕ) (z : VegaSubvertex i μ ν) : ℕ := (vegaSignedWeight i μ ν z.1).toNat
+
 theorem vegaWeight_def (i μ ν : ℕ) :
     vegaWeight i μ ν = fun z ↦ (vegaSignedWeight i μ ν z.1).toNat := by rfl
+
 @[simp] theorem vegaWeight_apply (i μ ν : ℕ) (z : VegaSubvertex i μ ν) :
     vegaWeight i μ ν z = (vegaSignedWeight i μ ν z.1).toNat := by rfl
 
@@ -593,9 +699,11 @@ theorem vegaSignedWeight_eq_zero_of_not_vegaPresent (hi : 2 ≤ i) (hμ : μ ≤
     {z : VegaVertex i} (hz : ¬ VegaPresent i μ ν z) : vegaSignedWeight i μ ν z = 0 :=
   le_antisymm (not_lt.mp ((vegaSignedWeight_pos_iff hi hμ hν z).not.mpr hz))
     (vegaSignedWeight_nonneg hi hμ hν z)
+
 theorem coe_vegaWeight (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) (z : VegaSubvertex i μ ν) :
     (vegaWeight i μ ν z : ℤ) = vegaSignedWeight i μ ν z.1 :=
   Int.toNat_of_nonneg (vegaSignedWeight_nonneg hi hμ hν z.1)
+
 /-- Strict positivity of `vegaWeight` on all active vertices of `vegaGraph i μ ν`. -/
 theorem vegaWeight_pos (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) (z : VegaSubvertex i μ ν) :
     0 < vegaWeight i μ ν z := by
@@ -612,6 +720,7 @@ private lemma card_filter_Ico_fin {n l r : ℕ} (hlr : l ≤ r) (hr : r ≤ n) :
     exact ⟨fun _ ↦ ⟨⟨j.val - l, by omega⟩, Fin.ext (by change l + (j.val - l) = j.val; omega)⟩,
       fun ⟨k, hk⟩ ↦ by subst hk; change l ≤ l + k.val ∧ l + k.val < r; omega⟩
   rw [hset, Finset.card_map, Finset.card_fin]
+
 private lemma sum_inner_vegaWeight00 (hi : 2 ≤ i) (P : Fin (3 * i - 1) → Prop) [DecidablePred P] :
     ∑ j : Fin (3 * i - 1), (if P j then vegaWeight00 i (.inner j) else 0) =
       3 * ((Finset.univ.filter P).card : ℤ) -
@@ -626,6 +735,7 @@ private lemma sum_inner_vegaWeight00 (hi : 2 ≤ i) (P : Fin (3 * i - 1) → Pro
     · simp only [hp, ite_false, ite_self]; ring
   simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_boole, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]; rfl
+
 private lemma sum_inner_vegaDiffG (hi : 2 ≤ i) (P : Fin (3 * i - 1) → Prop) [DecidablePred P] :
     ∑ j : Fin (3 * i - 1), (if P j then vegaDiffG i (.inner j) else 0) =
       -(if P ⟨0, by omega⟩ then (1 : ℤ) else 0) +
@@ -651,16 +761,20 @@ theorem sum_vegaWeight00 (hi : 2 ≤ i) :
   rw [sum_vegaVertex, hinner]
   simp only [vegaWeight00_a, vegaWeight00_b, vegaWeight00_c, vegaWeight00_u, vegaWeight00_v,
     vegaWeight00_w, vegaWeight00_x, vegaWeight00_y]; omega
+
 theorem sum_vegaDiffF (i : ℕ) : ∑ z : VegaVertex i, vegaDiffF i z = 3 := by
   rw [sum_vegaVertex]; simp
+
 theorem sum_vegaDiffG (hi : 2 ≤ i) : ∑ z : VegaVertex i, vegaDiffG i z = 3 := by
   have hinner := sum_inner_vegaDiffG hi (fun _ ↦ True)
   simp only [ite_true] at hinner; rw [sum_vegaVertex, hinner]; simp
+
 theorem sum_vegaSignedWeight (hi : 2 ≤ i) (μ ν : ℕ) :
     ∑ z : VegaVertex i, vegaSignedWeight i μ ν z =
       3 * (9 * (i : ℤ) - (6 + (μ : ℤ) + (ν : ℤ))) - 1 := by
   simp only [vegaSignedWeight_apply, Finset.sum_sub_distrib, ← Finset.mul_sum,
     sum_vegaWeight00 hi, sum_vegaDiffF, sum_vegaDiffG hi]; ring
+
 private lemma sum_subtype_eq_sum_vegaVertex (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1)
     (P : VegaVertex i → Prop) [DecidablePred P] :
     ∑ z : VegaSubvertex i μ ν, (if P z.1 then (vegaWeight i μ ν z : ℤ) else 0) =
@@ -676,11 +790,13 @@ private lemma sum_subtype_eq_sum_vegaVertex (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν
       dsimp [g]; rw [vegaSignedWeight_eq_zero_of_not_vegaPresent hi hμ hν hz, ite_self]
   rw [hsub, ← Finset.sum_filter_add_sum_filter_not Finset.univ (VegaPresent i μ ν) g, hzero,
     add_zero]
+
 /-- Total active natural weight `∑ z, vegaWeight i μ ν z = 3 * (9 * i - (6 + μ + ν)) - 1`. -/
 theorem sum_vegaWeight (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) :
     ∑ z : VegaSubvertex i μ ν, vegaWeight i μ ν z = 3 * (9 * i - (6 + μ + ν)) - 1 := by
   have h := sum_subtype_eq_sum_vegaVertex hi hμ hν (fun _ ↦ True)
   simp only [ite_true] at h; rw [sum_vegaSignedWeight hi μ ν, ← Nat.cast_sum] at h; omega
+
 private lemma sum_neighborFinset_vegaGraphBase {M : Type*} [AddCommMonoid M] (i : ℕ)
     (z : VegaVertex i) (f : VegaVertex i → M) :
     ∑ z' ∈ (vegaGraphBase i).neighborFinset z, f z' =
@@ -810,23 +926,29 @@ end VegaWeightProps
 def vegaRegularBlowup (i μ ν : ℕ) :
     SimpleGraph (Σ z : VegaSubvertex i μ ν, Fin (vegaWeight i μ ν z)) :=
   weightedBlowup (vegaGraph i μ ν) (vegaWeight i μ ν)
+
 theorem vegaRegularBlowup_def (i μ ν : ℕ) :
     vegaRegularBlowup i μ ν = weightedBlowup (vegaGraph i μ ν) (vegaWeight i μ ν) := by rfl
+
 @[simp] theorem vegaRegularBlowup_adj {i μ ν : ℕ}
     {q₁ q₂ : Σ z : VegaSubvertex i μ ν, Fin (vegaWeight i μ ν z)} :
     (vegaRegularBlowup i μ ν).Adj q₁ q₂ ↔ (vegaGraph i μ ν).Adj q₁.1 q₂.1 := Iff.rfl
+
 /-- Decidable adjacency in `vegaRegularBlowup i μ ν`. -/
 instance instDecidableRelVegaRegularBlowupAdj (i μ ν : ℕ) :
     DecidableRel (vegaRegularBlowup i μ ν).Adj :=
   fun _ _ ↦ decidable_of_iff _ vegaRegularBlowup_adj.symm
+
 /-- `vegaRegularBlowup i μ ν` is a proper blow-up of `vegaGraph i μ ν` for `2 ≤ i`, `μ, ν ≤ 1`. -/
 theorem isProperBlowup_vegaRegularBlowup {i μ ν : ℕ} (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) :
     IsProperBlowup (vegaRegularBlowup i μ ν) (vegaGraph i μ ν) :=
   isProperBlowup_weightedBlowup (vegaWeight_pos hi hμ hν)
+
 /-- Vertex count `3 * (9 * i - (6 + μ + ν)) - 1` of `vegaRegularBlowup i μ ν`. -/
 theorem card_vegaRegularBlowup {i μ ν : ℕ} (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) :
     Fintype.card (Σ z : VegaSubvertex i μ ν, Fin (vegaWeight i μ ν z)) =
       3 * (9 * i - (6 + μ + ν)) - 1 := by rw [card_weightedBlowup, sum_vegaWeight hi hμ hν]
+
 /-- For `2 ≤ i`, `μ, ν ≤ 1`, `vegaRegularBlowup i μ ν` is `(9 * i - (6 + μ + ν))`-regular. -/
 theorem isRegularOfDegree_vegaRegularBlowup {i μ ν : ℕ} (hi : 2 ≤ i) (hμ : μ ≤ 1) (hν : ν ≤ 1) :
     (vegaRegularBlowup i μ ν).IsRegularOfDegree (9 * i - (6 + μ + ν)) := fun q ↦ by

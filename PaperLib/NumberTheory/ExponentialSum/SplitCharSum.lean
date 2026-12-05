@@ -1094,6 +1094,7 @@ end MultiExponentWeil
 section Witnesses
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 private lemma zpowers_unit_eq_top_of_pow {p : ℕ} [Fact p.Prime] {g : ZMod p}

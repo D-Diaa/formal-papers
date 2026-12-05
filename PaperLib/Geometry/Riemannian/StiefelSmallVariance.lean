@@ -716,6 +716,7 @@ section CounterexampleThreeTwo
 open scoped MatrixOrder
 
 private abbrev E₃ := EuclideanSpace ℝ (Fin 3)
+
 private abbrev E₃₂ := EuclideanSpace ℝ (Fin 3 × Fin 2)
 
 private def refMat32 : Matrix (Fin 3) (Fin 2) ℝ :=
@@ -726,11 +727,16 @@ private lemma refMat32_mem : refMat32 ∈ Matrix.stiefelMatrixSet (Fin 3) (Fin 2
   ext i j; fin_cases i <;> fin_cases j <;> simp [refMat32, Matrix.mul_apply, Fin.sum_univ_three]
 
 private def μ₀32 : stiefel E₃ 2 := matrixToStiefel refMat32_mem
+
 private def pertMat32 (H : E₃₂) : Matrix (Fin 3) (Fin 2) ℝ := refMat32 + euclToMatrix 3 2 H
+
 private def gramMat32 (H : E₃₂) : Matrix (Fin 2) (Fin 2) ℝ := (pertMat32 H)ᵀ * pertMat32 H
+
 private def gramInvSqrt32 (H : E₃₂) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.posSemidefRpow (-1 / 2) (gramMat32 H)
+
 private def polarMat32 (H : E₃₂) : Matrix (Fin 3) (Fin 2) ℝ := pertMat32 H * gramInvSqrt32 H
+
 private def polarFrame32 (H : E₃₂) : Fin 2 → E₃ := fun j ↦ WithLp.toLp 2 ((polarMat32 H).col j)
 
 private lemma exists_stiefel32_diam : ∃ D : ℝ, 0 ≤ D ∧

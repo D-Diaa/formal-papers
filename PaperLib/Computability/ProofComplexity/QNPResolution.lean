@@ -3,11 +3,11 @@ module
 public import PaperLib.Computability.ProofComplexity.QBF
 
 /-!
-# Oracle QBF Resolution (`Q^NP-res`)
+# Clause Splitting and the `Σ^∃_1`-Rule for `Q^NP-res`
 
 This module formalizes existential and universal clause splitting (`existentialPart`,
 `universalPart`), the `Σ^∃_1`-rule side condition (`EntailsExistential`) underlying oracle QBF
-resolution (`Q^NP-res`), and their algebraic and semantic properties under standard Lean axioms.
+resolution (`Q^NP-res`), and their algebraic and propositional semantic properties.
 
 ## Main definitions
 
@@ -25,11 +25,14 @@ resolution (`Q^NP-res`), and their algebraic and semantic properties under stand
 - `PaperLib.ProofComplexity.Clause.existentialPart_mono`,
   `PaperLib.ProofComplexity.Clause.universalPart_mono`,
   `PaperLib.ProofComplexity.Clause.existentialPart_idem`,
-  `PaperLib.ProofComplexity.Clause.universalPart_idem`: monotonicity, idempotence, and
+  `PaperLib.ProofComplexity.Clause.universalPart_idem`,
+  `PaperLib.ProofComplexity.Clause.existentialPart_universalPart`,
+  `PaperLib.ProofComplexity.Clause.universalPart_existentialPart`: monotonicity, idempotence, and
   cross-annihilation of the existential and universal projections.
 - `PaperLib.ProofComplexity.Clause.EntailsExistential.entailsClause`,
   `PaperLib.ProofComplexity.Clause.EntailsExistential.universalPart_subset_of_mem`,
   `PaperLib.ProofComplexity.Clause.EntailsExistential.mono_right`,
+  `PaperLib.ProofComplexity.Clause.EntailsExistential.mono_left`,
   `PaperLib.ProofComplexity.Clause.EntailsExistential.entailsClause_full`: projection, weakening,
   and propositional semantic soundness of the `Σ^∃_1`-rule.
 

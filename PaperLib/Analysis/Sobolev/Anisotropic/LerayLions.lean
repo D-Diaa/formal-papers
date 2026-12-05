@@ -556,7 +556,7 @@ theorem IsAnisoLerayLionsWeakSol.ae_nonneg {N : ℕ} [NeZero N]
 
 end Nonnegativity
 
-/-! ### Existence of weak solutions via Galerkin and Boccardo–Murat gradient convergence -/
+/-! ### Finite-dimensional Galerkin approximations for bounded lower-order terms -/
 
 section Existence
 
@@ -1257,9 +1257,10 @@ private lemma continuous_llForm_left {N : ℕ}
   exact ⟨η, hη, tendsto_llForm_of_bounded_of_ae hp hOmega hΛ hCu_nn hA_meas hA_cont hA_abs
     hB_meas hB_cont hB_bdd (fun n ↦ by simpa using hCu ⟨n, rfl⟩) hae_val hae_der φ₀⟩
 
-/-- **Existence of finite-dimensional Galerkin approximations.** On any finite-dimensional
-subspace `V ⊆ W1p0Aniso Omega p` (`[NeZero N]`, `1 < p j`), there exists `u ∈ V` solving the
-anisotropic Leray–Lions Galerkin equations against all `φ ∈ V`. -/
+/-- **Existence of finite-dimensional Galerkin approximations.** On a bounded open set `Omega`
+with `[NeZero N]` and `1 < p j`, for Carathéodory coercive bounded coefficients `A`, bounded
+lower-order term `B`, and bounded forcing `f`, any finite-dimensional subspace
+`V ⊆ W1p0Aniso Omega p` admits a Galerkin solution `u ∈ V` tested against all `φ ∈ V`. -/
 theorem exists_anisoLerayLionsGalerkinSol {N : ℕ} [NeZero N]
     {Omega : Opens (EuclideanSpace ℝ (Fin N))} {p : Fin N → ℝ} [Fact (∀ j, 1 ≤ p j)]
     (hp : ∀ j, 1 < p j) (hOmega : Bornology.IsBounded (Omega : Set (EuclideanSpace ℝ (Fin N))))

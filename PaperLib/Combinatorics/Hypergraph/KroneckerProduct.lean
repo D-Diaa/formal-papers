@@ -110,19 +110,25 @@ lemma kroneckerProd_def (G : Hypergraph V) (H : Hypergraph W) :
     G.kroneckerProd H = ⟨V(G) ×ˢ V(H), {f : Set (V × W) | ∃ e₁ ∈ E(G), ∃ e₂ ∈ E(H), ∃ φ : e₁ ≃ e₂,
       f = Set.range (fun x : e₁ ↦ ((x : V), (φ x : W)))},
       fun _ hf ↦ (G.kroneckerProd H).subset_vertexSet_of_mem_edgeSet hf⟩ := rfl
+
 @[simp] theorem kroneckerProd_vertexSet (G : Hypergraph V) (H : Hypergraph W) :
     V(G.kroneckerProd H) = V(G) ×ˢ V(H) := rfl
+
 @[grind =] theorem mem_kroneckerProd_vertexSet_iff {G : Hypergraph V} {H : Hypergraph W}
     {p : V × W} : p ∈ V(G.kroneckerProd H) ↔ p.1 ∈ V(G) ∧ p.2 ∈ V(H) := Iff.rfl
+
 @[simp, grind =] theorem mem_kroneckerProd_edgeSet_iff {G : Hypergraph V} {H : Hypergraph W}
     {f : Set (V × W)} : f ∈ E(G.kroneckerProd H) ↔ ∃ e₁ ∈ E(G), ∃ e₂ ∈ E(H), ∃ φ : e₁ ≃ e₂,
       f = Set.range (fun x : e₁ ↦ ((x : V), (φ x : W))) := Iff.rfl
+
 /-- Left Kronecker product with the empty hypergraph `⊥` is `⊥`. -/
 @[simp] theorem bot_kroneckerProd (H : Hypergraph W) : (⊥ : Hypergraph V).kroneckerProd H = ⊥ := by
   ext <;> simp
+
 /-- Right Kronecker product with the empty hypergraph `⊥` is `⊥`. -/
 @[simp] theorem kroneckerProd_bot (G : Hypergraph V) : G.kroneckerProd (⊥ : Hypergraph W) = ⊥ := by
   ext <;> simp
+
 /-- Monotonicity of `Hypergraph.kroneckerProd` with respect to `Hypergraph.IsSubhypergraph`. -/
 theorem IsSubhypergraph.kroneckerProd {G₁ G₂ : Hypergraph V} {H₁ H₂ : Hypergraph W}
     (hG : G₁.IsSubhypergraph G₂) (hH : H₁.IsSubhypergraph H₂) :
@@ -134,11 +140,13 @@ theorem mem_range_equiv_iff {e₁ : Set V} {e₂ : Set W} (φ : e₁ ≃ e₂) {
     p ∈ Set.range (fun x : e₁ ↦ ((x : V), (φ x : W))) ↔
       ∃ hv : p.1 ∈ e₁, (φ ⟨p.1, hv⟩ : W) = p.2 :=
   ⟨by rintro ⟨x, rfl⟩; exact ⟨x.2, rfl⟩, fun ⟨hv, hw⟩ ↦ ⟨⟨p.1, hv⟩, Prod.ext rfl hw⟩⟩
+
 /-- Projecting the graph of any bijection `φ : e₁ ≃ e₂` onto `V` recovers `e₁`. -/
 @[simp] theorem fst_image_range_equiv {e₁ : Set V} {e₂ : Set W} (φ : e₁ ≃ e₂) :
     Prod.fst '' Set.range (fun x : e₁ ↦ ((x : V), (φ x : W))) = e₁ := by
   ext v; simp only [Set.mem_image, Set.mem_range, exists_exists_eq_and]
   exact ⟨fun ⟨x, hx⟩ ↦ hx ▸ x.2, fun hv ↦ ⟨⟨v, hv⟩, rfl⟩⟩
+
 /-- Projecting the graph of any bijection `φ : e₁ ≃ e₂` onto `W` recovers `e₂`. -/
 @[simp] theorem snd_image_range_equiv {e₁ : Set V} {e₂ : Set W} (φ : e₁ ≃ e₂) :
     Prod.snd '' Set.range (fun x : e₁ ↦ ((x : V), (φ x : W))) = e₂ := by
@@ -161,6 +169,7 @@ theorem range_equiv_eq_iff {e₁ e₁' : Set V} {e₂ e₂' : Set W} (φ : e₁ 
     rw [h, mem_range_equiv_iff] at hm; exact hm.2.symm
   · subst he₁; ext ⟨v, w⟩; rw [mem_range_equiv_iff, mem_range_equiv_iff]
     exact exists_congr fun hv ↦ by rw [hpt v hv hv]
+
 /-- Two bijections `φ, ψ : e₁ ≃ e₂` generate the same graph iff `φ = ψ`. -/
 @[simp] theorem range_equiv_eq_iff_eq {e₁ : Set V} {e₂ : Set W} (φ ψ : e₁ ≃ e₂) :
     Set.range (fun x : e₁ ↦ ((x : V), (φ x : W))) =
@@ -173,10 +182,12 @@ theorem range_equiv_eq_iff {e₁ e₁' : Set V} {e₂ e₂' : Set W} (φ : e₁ 
 theorem fst_image_mem_edgeSet {G : Hypergraph V} {H : Hypergraph W} {f : Set (V × W)}
     (hf : f ∈ E(G.kroneckerProd H)) : Prod.fst '' f ∈ E(G) := by
   obtain ⟨_, he₁, _, -, φ, rfl⟩ := hf; simpa using he₁
+
 /-- Every hyperedge of `G.kroneckerProd H` projects onto a hyperedge of `H` under `Prod.snd`. -/
 theorem snd_image_mem_edgeSet {G : Hypergraph V} {H : Hypergraph W} {f : Set (V × W)}
     (hf : f ∈ E(G.kroneckerProd H)) : Prod.snd '' f ∈ E(H) := by
   obtain ⟨_, -, _, he₂, φ, rfl⟩ := hf; simpa using he₂
+
 /-- For `e₁ ∈ E(G)` and `e₂ ∈ E(H)`, the hyperedges of `G.kroneckerProd H` projecting to `(e₁, e₂)`
 are precisely the graphs of bijections `φ : e₁ ≃ e₂`. -/
 theorem mem_kroneckerProd_edgeSet_and_images_iff {G : Hypergraph V} {H : Hypergraph W}
@@ -194,6 +205,7 @@ theorem finite_range_equiv_iff {e₁ : Set V} {e₂ : Set W} (φ : e₁ ≃ e₂
     (Set.range (fun x : e₁ ↦ ((x : V), (φ x : W)))).Finite ↔ e₁.Finite := by
   refine ⟨fun hf ↦ fst_image_range_equiv φ ▸ hf.image Prod.fst, fun he₁ ↦ ?_⟩
   have : Finite e₁ := he₁.to_subtype; exact Set.finite_range _
+
 /-- The natural cardinality `ncard` of the graph of `φ : e₁ ≃ e₂` equals `e₁.ncard`. -/
 @[simp] theorem ncard_range_equiv {e₁ : Set V} {e₂ : Set W} (φ : e₁ ≃ e₂) :
     (Set.range (fun x : e₁ ↦ ((x : V), (φ x : W)))).ncard = e₁.ncard := by
@@ -207,6 +219,7 @@ theorem IsUniform.kroneckerProd {G : Hypergraph V} {H : Hypergraph W} {k : ℕ}
   rintro _ ⟨e₁, he₁, _, -, φ, rfl⟩
   exact ⟨(finite_range_equiv_iff φ).mpr (hG.finite_of_mem he₁),
     (ncard_range_equiv φ).trans (hG.ncard_eq he₁)⟩
+
 /-- Symmetric uniformity preservation: if `H` is `k`-uniform, then `G.kroneckerProd H` is
 `k`-uniform for every hypergraph `G`. -/
 theorem IsUniform.kroneckerProd_of_right {G : Hypergraph V} {H : Hypergraph W} {k : ℕ}
@@ -306,6 +319,7 @@ noncomputable def kroneckerEdgeFiberEquivPerm {G : Hypergraph V} {H : Hypergraph
         dsimp only; rw [range_perm_eq_range_equiv]
         exact congrArg (fun ψ : e₁ ≃ e₂ ↦ Set.range (fun x : e₁ ↦ ((x : V), (ψ x : W))))
           (Equiv.ext fun x ↦ by simp))
+
 @[simp] theorem kroneckerEdgeFiberEquivPerm_apply_coe {G : Hypergraph V} {H : Hypergraph W}
     {e₁ : Set V} {e₂ : Set W} (he₁ : e₁ ∈ E(G)) (he₂ : e₂ ∈ E(H))
     {k : ℕ} (u : Fin k ≃ e₁) (v : Fin k ≃ e₂) (π : Equiv.Perm (Fin k)) :
@@ -364,8 +378,10 @@ def kroneckerProdComm (G : Hypergraph V) (H : Hypergraph W) :
       fun ⟨⟨_, _⟩, _⟩ ↦ rfl, fun ⟨⟨_, _⟩, _⟩ ↦ rfl⟩
     (by exact kroneckerProdComm_map_edge _ fun _ ↦ rfl)
     (by exact kroneckerProdComm_map_edge _ fun _ ↦ rfl)
+
 @[simp] theorem kroneckerProdComm_apply (G : Hypergraph V) (H : Hypergraph W)
     (p : V(G.kroneckerProd H)) : (kroneckerProdComm G H).apply p = p.1.swap := rfl
+
 @[simp] theorem kroneckerProdComm_symm_apply (G : Hypergraph V) (H : Hypergraph W)
     (q : V(H.kroneckerProd G)) : (kroneckerProdComm G H).symm.apply q = q.1.swap := rfl
 
@@ -439,9 +455,11 @@ def kroneckerProdAssoc (G : Hypergraph U) (H : Hypergraph V) (K : Hypergraph W) 
         have hg : g₂₃ (φ ⟨u, hu⟩) = ψ ⟨u, hu⟩ := by simp [φ]
         exact ⟨⟨⟨u, hu⟩, Prod.ext rfl hψ₁⟩,
           (congrArg Prod.snd (congrArg Subtype.val hg)).trans (congrArg Prod.snd hvw)⟩)
+
 @[simp] theorem kroneckerProdAssoc_apply (G : Hypergraph U) (H : Hypergraph V) (K : Hypergraph W)
     (p : V((G.kroneckerProd H).kroneckerProd K)) :
     (kroneckerProdAssoc G H K).apply p = (p.1.1.1, (p.1.1.2, p.1.2)) := rfl
+
 @[simp] theorem kroneckerProdAssoc_symm_apply (G : Hypergraph U) (H : Hypergraph V)
     (K : Hypergraph W) (q : V(G.kroneckerProd (H.kroneckerProd K))) :
     (kroneckerProdAssoc G H K).symm.apply q = ((q.1.1, q.1.2.1), q.1.2.2) := rfl
@@ -500,10 +518,12 @@ def Iso.kroneckerProdCongr {G₁ : Hypergraph V₁} {G₂ : Hypergraph V₂}
       fun ⟨⟨_, _⟩, _, _⟩ ↦ by ext <;> simp, fun ⟨⟨_, _⟩, _, _⟩ ↦ by ext <;> simp⟩
     (by exact kroneckerProdCongr_map_edge φ ψ _ fun _ ↦ rfl)
     (by exact kroneckerProdCongr_map_edge φ.symm ψ.symm _ fun _ ↦ rfl)
+
 @[simp] theorem Iso.kroneckerProdCongr_apply {G₁ : Hypergraph V₁} {G₂ : Hypergraph V₂}
     {H₁ : Hypergraph W₁} {H₂ : Hypergraph W₂} (φ : G₁.Iso G₂) (ψ : H₁.Iso H₂)
     (p : V(G₁.kroneckerProd H₁)) : (φ.kroneckerProdCongr ψ).apply p =
       (φ.apply ⟨p.1.1, p.2.1⟩, ψ.apply ⟨p.1.2, p.2.2⟩) := rfl
+
 @[simp] theorem Iso.kroneckerProdCongr_symm_apply {G₁ : Hypergraph V₁} {G₂ : Hypergraph V₂}
     {H₁ : Hypergraph W₁} {H₂ : Hypergraph W₂} (φ : G₁.Iso G₂) (ψ : H₁.Iso H₂)
     (q : V(G₂.kroneckerProd H₂)) : (φ.kroneckerProdCongr ψ).symm.apply q =
@@ -513,9 +533,11 @@ def Iso.kroneckerProdCongr {G₁ : Hypergraph V₁} {G₂ : Hypergraph V₂}
 @[simp] theorem kroneckerProd_order (G : Hypergraph V) (H : Hypergraph W) :
     (G.kroneckerProd H).order = G.order * H.order := by
   rw [order_def, order_def, order_def, kroneckerProd_vertexSet, Set.ncard_prod]
+
 /-- Finiteness of vertex sets is preserved under `Hypergraph.kroneckerProd`. -/
 theorem finite_kroneckerProd_vertexSet {G : Hypergraph V} {H : Hypergraph W}
     (hVG : V(G).Finite) (hVH : V(H).Finite) : V(G.kroneckerProd H).Finite := hVG.prod hVH
+
 /-- When `V(G)` and `V(H)` are finite, `E(G.kroneckerProd H)` is finite. -/
 theorem finite_kroneckerProd_edgeSet {G : Hypergraph V} {H : Hypergraph W}
     (hVG : V(G).Finite) (hVH : V(H).Finite) : E(G.kroneckerProd H).Finite :=
@@ -673,6 +695,7 @@ theorem IsUniform.kroneckerProd_degree_of_le_two {G : Hypergraph V} {H : Hypergr
     (hk : k ≤ 2) (hG : G.IsUniform k) (hH : H.IsUniform k) (v : V) (w : W) :
     (G.kroneckerProd H).degree (v, w) = G.degree v * H.degree w := by
   rw [hG.kroneckerProd_degree hH v w, factorial_sub_one_eq_one_of_le_two hk, one_mul]
+
 /-- If `G` and `H` are `k`-uniform and regular of degrees `d₁` and `d₂`, then `G.kroneckerProd H`
 is regular of degree `(k - 1).factorial * d₁ * d₂`. -/
 theorem IsRegularOfDegree.kroneckerProd {G : Hypergraph V} {H : Hypergraph W} {k d₁ d₂ : ℕ}
@@ -680,6 +703,7 @@ theorem IsRegularOfDegree.kroneckerProd {G : Hypergraph V} {H : Hypergraph W} {k
     (hd₁ : G.IsRegularOfDegree d₁) (hd₂ : H.IsRegularOfDegree d₂) :
     (G.kroneckerProd H).IsRegularOfDegree ((k - 1).factorial * d₁ * d₂) := by
   rintro ⟨v, w⟩ ⟨hv, hw⟩; rw [hG.kroneckerProd_degree hH v w, hd₁ v hv, hd₂ w hw]
+
 /-- For `k ≤ 2`, the Kronecker product of a `d₁`-regular `k`-uniform hypergraph and a `d₂`-regular
 `k`-uniform hypergraph is `(d₁ * d₂)`-regular. -/
 theorem IsRegularOfDegree.kroneckerProd_of_le_two {G : Hypergraph V} {H : Hypergraph W}
@@ -687,6 +711,7 @@ theorem IsRegularOfDegree.kroneckerProd_of_le_two {G : Hypergraph V} {H : Hyperg
     (hd₁ : G.IsRegularOfDegree d₁) (hd₂ : H.IsRegularOfDegree d₂) :
     (G.kroneckerProd H).IsRegularOfDegree (d₁ * d₂) := by
   simpa [factorial_sub_one_eq_one_of_le_two hk] using hd₁.kroneckerProd hG hH hd₂
+
 /-- The Kronecker product of two regular `k`-uniform hypergraphs is regular. -/
 theorem IsRegular.kroneckerProd {G : Hypergraph V} {H : Hypergraph W} {k : ℕ}
     (hG : G.IsUniform k) (hH : H.IsUniform k) (hrG : G.IsRegular) (hrH : H.IsRegular) :
@@ -773,6 +798,7 @@ theorem IsUniform.adjTensor_kroneckerProd {G : Hypergraph V} {H : Hypergraph W} 
   · simp [h₁, h₂]
   · simp [h₁, h₂]
   · simp [h₁, h₂]
+
 /-- For `k ≤ 2`, `(G.kroneckerProd H).adjTensor k` equals the unscaled Kronecker product. -/
 theorem IsUniform.adjTensor_kroneckerProd_of_le_two {G : Hypergraph V} {H : Hypergraph W}
     {k : ℕ} (hk : k ≤ 2) (hG : G.IsUniform k) (hH : H.IsUniform k) :
@@ -792,6 +818,7 @@ theorem IsUniform.degTensor_kroneckerProd {G : Hypergraph V} {H : Hypergraph W} 
     funext fun ⟨v, w⟩ ↦ by simp only [hG.kroneckerProd_degree hH v w, Nat.cast_mul, Pi.smul_apply,
       smul_eq_mul, Hypermatrix.kroneckerVec_apply, mul_assoc]
   rw [hvec]; congr!
+
 /-- For `k ≤ 2`, `(G.kroneckerProd H).degTensor k` equals the unscaled Kronecker product. -/
 theorem IsUniform.degTensor_kroneckerProd_of_le_two {G : Hypergraph V} {H : Hypergraph W}
     {k : ℕ} (hk : k ≤ 2) (hG : G.IsUniform k) (hH : H.IsUniform k) :
@@ -806,6 +833,7 @@ theorem IsUniform.signlessLapTensor_kroneckerProd {G : Hypergraph V} {H : Hyperg
         Hypermatrix.kronecker (G.adjTensor k) (H.adjTensor k)) := by
   rw [signlessLapTensor_def, hG.degTensor_kroneckerProd hH, hG.adjTensor_kroneckerProd hH,
     ← smul_add]
+
 /-- Difference form of Qi's Laplacian tensor on `G.kroneckerProd H`. -/
 theorem IsUniform.lapTensor_kroneckerProd_sub {G : Hypergraph V} {H : Hypergraph W} {k : ℕ}
     (hG : G.IsUniform k) (hH : H.IsUniform k) :
@@ -813,6 +841,7 @@ theorem IsUniform.lapTensor_kroneckerProd_sub {G : Hypergraph V} {H : Hypergraph
       (Hypermatrix.kronecker (G.degTensor k) (H.degTensor k) -
         Hypermatrix.kronecker (G.adjTensor k) (H.adjTensor k)) := by
   rw [lapTensor_def, hG.degTensor_kroneckerProd hH, hG.adjTensor_kroneckerProd hH, ← smul_sub]
+
 /-- **Multilinear expansion of Qi's Laplacian tensor on the Kronecker product**:
 `ℒ(G × H) = (k - 1)! • (𝒟(G) ⊗ ℒ(H) + ℒ(G) ⊗ 𝒟(H) - ℒ(G) ⊗ ℒ(H))`. -/
 theorem IsUniform.lapTensor_kroneckerProd {G : Hypergraph V} {H : Hypergraph W} {k : ℕ}
@@ -823,6 +852,7 @@ theorem IsUniform.lapTensor_kroneckerProd {G : Hypergraph V} {H : Hypergraph W} 
         Hypermatrix.kronecker (G.lapTensor k) (H.lapTensor k)) := by
   rw [hG.lapTensor_kroneckerProd_sub hH, Hypermatrix.kronecker_sub_kronecker,
     ← lapTensor_def, ← lapTensor_def]
+
 /-- For `k ≤ 2`, Qi's Laplacian tensor of `G.kroneckerProd H` satisfies the unscaled identity. -/
 theorem IsUniform.lapTensor_kroneckerProd_of_le_two {G : Hypergraph V} {H : Hypergraph W}
     {k : ℕ} (hk : k ≤ 2) (hG : G.IsUniform k) (hH : H.IsUniform k) :
@@ -869,6 +899,7 @@ theorem isRegularOfDegree_singleEdgeCube {k : ℕ} (hk : 1 ≤ k) :
       Set.mem_singleton_iff]
     exact ⟨fun ⟨h, _⟩ ↦ h, fun h ↦ ⟨h, h ▸ Set.mem_univ v⟩⟩
   rw [hinc, Set.ncard_singleton]
+
 /-- For `2 ≤ k`, the Gaifman primal graph of `singleEdgeCube k` is the complete graph `⊤`. -/
 theorem primalGraph_singleEdgeCube {k : ℕ} (hk : 2 ≤ k) :
     (singleEdgeCube k).primalGraph = ⊤ := by
@@ -881,12 +912,14 @@ theorem singleEdgeCube_three_kroneckerProd_size :
     ((singleEdgeCube 3).kroneckerProd (singleEdgeCube 3)).size = 6 := by
   rw [(isUniform_singleEdgeCube 3).kroneckerProd_size (isUniform_singleEdgeCube 3),
     singleEdgeCube_size (by decide)]; decide
+
 /-- The Kronecker square of `singleEdgeCube 3` on `Fin 3 × Fin 3` is `2`-regular. -/
 theorem singleEdgeCube_three_kroneckerProd_isRegularOfDegree_two :
     ((singleEdgeCube 3).kroneckerProd (singleEdgeCube 3)).IsRegularOfDegree 2 := by
   simpa using (isRegularOfDegree_singleEdgeCube (k := 3) (by decide)).kroneckerProd
     (isUniform_singleEdgeCube 3) (isUniform_singleEdgeCube 3)
     (isRegularOfDegree_singleEdgeCube (k := 3) (by decide))
+
 /-- Sharpness of the `(k - 1)!` degree factor at `k = 3`: although `singleEdgeCube 3` is
 `1`-regular, its Kronecker square on `Fin 3 × Fin 3` is not `(1 * 1)`-regular. -/
 theorem not_singleEdgeCube_three_kroneckerProd_isRegularOfDegree_one :

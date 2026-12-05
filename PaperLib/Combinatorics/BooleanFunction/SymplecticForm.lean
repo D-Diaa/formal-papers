@@ -47,6 +47,7 @@ section WeightModFourAndQuadraticRepresentation
 variable {m : ℕ}
 
 private lemma zmod_two_mul_self (a : ZMod 2) : a * a = a := by fin_cases a <;> rfl
+
 private lemma zmod_two_ne_zero_iff {a : ZMod 2} : a ≠ 0 ↔ a = 1 := by
   fin_cases a
   · exact ⟨fun h ↦ absurd rfl h, fun h ↦ absurd h zero_ne_one⟩

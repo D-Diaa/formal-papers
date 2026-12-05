@@ -58,26 +58,33 @@ variable {N V : Type*} [AddCommGroup N] [NormedAddCommGroup V] [NormedSpace ℝ 
 /-- The continuous real-linear extension `ℓ_m ∈ V*` (`StrongDual ℝ V`) of `m : N →+ ℤ`. -/
 noncomputable def continuousCharacter (hi : IsIntegralLattice i) (m : N →+ ℤ) : StrongDual ℝ V :=
   let _ := hi.finiteDimensional; (hi.realCharacter m).toContinuousLinearMap
+
 /-- Definitional unfolding of `continuousCharacter` via `realCharacter.toContinuousLinearMap`. -/
 theorem continuousCharacter_def (hi : IsIntegralLattice i) (m : N →+ ℤ) : continuousCharacter hi m =
     (let _ := hi.finiteDimensional; (hi.realCharacter m).toContinuousLinearMap) := (rfl)
+
 /-- Evaluating `continuousCharacter hi m` at `v` agrees with `hi.realCharacter m v`. -/
 @[simp, grind =] theorem continuousCharacter_apply (hi : IsIntegralLattice i) (m : N →+ ℤ) (v : V) :
     continuousCharacter hi m v = hi.realCharacter m v := (rfl)
+
 /-- The zero integral character extends to the zero continuous linear functional. -/
 @[simp] theorem continuousCharacter_zero (hi : IsIntegralLattice i) :
     continuousCharacter hi 0 = 0 := by ext v; simp
+
 /-- `continuousCharacter` preserves addition of integral characters. -/
 @[simp] theorem continuousCharacter_add (hi : IsIntegralLattice i) (m₁ m₂ : N →+ ℤ) :
     continuousCharacter hi (m₁ + m₂) = continuousCharacter hi m₁ + continuousCharacter hi m₂ := by
   ext v; simp
+
 /-- `continuousCharacter` preserves negation of integral characters. -/
 @[simp] theorem continuousCharacter_neg (hi : IsIntegralLattice i) (m : N →+ ℤ) :
     continuousCharacter hi (-m) = -continuousCharacter hi m := by ext v; simp
+
 /-- `continuousCharacter` preserves subtraction of integral characters. -/
 @[simp] theorem continuousCharacter_sub (hi : IsIntegralLattice i) (m₁ m₂ : N →+ ℤ) :
     continuousCharacter hi (m₁ - m₂) = continuousCharacter hi m₁ - continuousCharacter hi m₂ := by
   ext v; simp
+
 /-- Continuous real extension of integral characters is injective. -/
 theorem continuousCharacter_injective (hi : IsIntegralLattice i) :
     Function.Injective (continuousCharacter hi) := fun _ _ h ↦
@@ -99,80 +106,103 @@ namespace SupportFun
 /-- `SupportFun`s coerce injectively to functions `Φ.support → ℝ`. -/
 instance instFunLike (Φ : Fan i) : FunLike Φ.SupportFun Φ.support ℝ :=
   ⟨SupportFun.toFun, fun φ ψ h ↦ by cases φ; cases ψ; congr⟩
+
 /-- Coercion of an integral support function to `Φ.support → ℝ`. -/
 instance instCoeFun (Φ : Fan i) : CoeFun Φ.SupportFun (fun _ ↦ Φ.support → ℝ) := ⟨DFunLike.coe⟩
+
 /-- The underlying `toFun` field of an integral support function equals its coercion. -/
 @[simp] theorem toFun_eq_coe {Φ : Fan i} (φ : Φ.SupportFun) : φ.toFun = ⇑φ := (rfl)
+
 /-- Coercing `SupportFun.mk f hf` back to `Φ.support → ℝ` recovers `f`. -/
 @[simp] theorem coe_mk {Φ : Fan i} (f : Φ.support → ℝ) (hf : ∀ σ (hσ : σ ∈ Φ.cones), ∃ m : N →+ ℤ,
     ∀ x (hx : x ∈ σ), f ⟨x, Φ.subset_support hσ hx⟩ = Φ.lattice.realCharacter m x) :
     ⇑(SupportFun.mk (Φ := Φ) f hf) = f := (rfl)
+
 /-- Two integral support functions are equal iff they agree at every point of `Φ.support`. -/
 @[ext] protected theorem ext {Φ : Fan i} {φ ψ : Φ.SupportFun} (h : ∀ x, φ x = ψ x) : φ = ψ :=
   DFunLike.ext φ ψ h
+
 /-- On each `σ ∈ Φ.cones`, `φ` agrees with `realCharacter m` for some `m : N →+ ℤ`. -/
 theorem exists_character {Φ : Fan i} (φ : Φ.SupportFun) {σ : PointedCone ℝ V}
     (hσ : σ ∈ Φ.cones) : ∃ m : N →+ ℤ, ∀ x (hx : x ∈ σ),
       φ ⟨x, Φ.subset_support hσ hx⟩ = Φ.lattice.realCharacter m x := φ.exists_character' σ hσ
+
 /-- Zero integral support function on `Φ`. -/
 instance instZero (Φ : Fan i) : Zero Φ.SupportFun := ⟨⟨0, fun _ _ ↦ ⟨0, fun _ _ ↦ by simp⟩⟩⟩
+
 /-- Pointwise sum of two integral support functions on `Φ`. -/
 instance instAdd (Φ : Fan i) : Add Φ.SupportFun := ⟨fun φ ψ ↦ ⟨φ + ψ, fun _ hσ ↦
   let ⟨m₁, hm₁⟩ := φ.exists_character hσ; let ⟨m₂, hm₂⟩ := ψ.exists_character hσ
   ⟨m₁ + m₂, fun x hx ↦ by simp [hm₁ x hx, hm₂ x hx]⟩⟩⟩
+
 /-- Pointwise negation of an integral support function on `Φ`. -/
 instance instNeg (Φ : Fan i) : Neg Φ.SupportFun := ⟨fun φ ↦ ⟨-φ, fun _ hσ ↦
   let ⟨m, hm⟩ := φ.exists_character hσ; ⟨-m, fun x hx ↦ by simp [hm x hx]⟩⟩⟩
+
 /-- Pointwise difference of two integral support functions on `Φ`. -/
 instance instSub (Φ : Fan i) : Sub Φ.SupportFun := ⟨fun φ ψ ↦ ⟨φ - ψ, fun _ hσ ↦
   let ⟨m₁, hm₁⟩ := φ.exists_character hσ; let ⟨m₂, hm₂⟩ := ψ.exists_character hσ
   ⟨m₁ - m₂, fun x hx ↦ by simp [hm₁ x hx, hm₂ x hx]⟩⟩⟩
+
 /-- Pointwise natural-number scalar multiple of an integral support function on `Φ`. -/
 instance instSMulNat (Φ : Fan i) : SMul ℕ Φ.SupportFun := ⟨fun k φ ↦ ⟨k • ⇑φ, fun _ hσ ↦
   let ⟨m, hm⟩ := φ.exists_character hσ; ⟨k • m, fun x hx ↦ by simp [hm x hx]⟩⟩⟩
+
 /-- Pointwise integer scalar multiple of an integral support function on `Φ`. -/
 instance instSMulInt (Φ : Fan i) : SMul ℤ Φ.SupportFun := ⟨fun k φ ↦ ⟨k • ⇑φ, fun _ hσ ↦
   let ⟨m, hm⟩ := φ.exists_character hσ; ⟨k • m, fun x hx ↦ by simp [hm x hx]⟩⟩⟩
+
 /-- Evaluating the zero support function at `x : Φ.support` yields `0`. -/
 @[simp, grind =] theorem zero_apply {Φ : Fan i} (x : Φ.support) :
     (0 : Φ.SupportFun) x = 0 := (rfl)
+
 /-- Pointwise evaluation of a sum of integral support functions. -/
 @[simp, grind =] theorem add_apply {Φ : Fan i} (φ ψ : Φ.SupportFun) (x : Φ.support) :
     (φ + ψ) x = φ x + ψ x := (rfl)
+
 /-- Pointwise evaluation of the negation of an integral support function. -/
 @[simp, grind =] theorem neg_apply {Φ : Fan i} (φ : Φ.SupportFun) (x : Φ.support) :
     (-φ) x = -φ x := (rfl)
+
 /-- Pointwise evaluation of the difference of two integral support functions. -/
 @[simp, grind =] theorem sub_apply {Φ : Fan i} (φ ψ : Φ.SupportFun) (x : Φ.support) :
     (φ - ψ) x = φ x - ψ x := (rfl)
+
 /-- Pointwise evaluation of a natural-number multiple of an integral support function. -/
 @[simp, grind =] theorem nsmul_apply {Φ : Fan i} (k : ℕ) (φ : Φ.SupportFun) (x : Φ.support) :
     (k • φ) x = k • φ x := (rfl)
+
 /-- Pointwise evaluation of an integer multiple of an integral support function. -/
 @[simp, grind =] theorem zsmul_apply {Φ : Fan i} (k : ℤ) (φ : Φ.SupportFun) (x : Φ.support) :
     (k • φ) x = k • φ x := (rfl)
+
 /-- Integral support functions on `Φ` form an additive commutative group. -/
 instance instAddCommGroup (Φ : Fan i) : AddCommGroup Φ.SupportFun :=
   DFunLike.coe_injective.addCommGroup _ rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- The support of a fan is closed under nonnegative real scaling. -/
 theorem smul_mem_support_of_nonneg {Φ : Fan i} {c : ℝ} (hc : 0 ≤ c) {x : V} (hx : x ∈ Φ.support) :
     c • x ∈ Φ.support :=
   let ⟨σ, hσ, hxσ⟩ := Φ.mem_support.1 hx; Φ.subset_support hσ (σ.smul_mem hc hxσ)
+
 /-- Positive homogeneity of an integral support function along nonnegative real scaling. -/
 theorem smul_apply_of_nonneg {Φ : Fan i} (φ : Φ.SupportFun) {c : ℝ} (hc : 0 ≤ c) {x : V}
     (hx : x ∈ Φ.support) : φ ⟨c • x, smul_mem_support_of_nonneg hc hx⟩ = c * φ ⟨x, hx⟩ := by
   obtain ⟨σ, hσ, hxσ⟩ := Φ.mem_support.1 hx; obtain ⟨m, hm⟩ := φ.exists_character hσ
   rw [hm (c • x) (σ.smul_mem hc hxσ), map_smul, smul_eq_mul, hm x hxσ]
+
 /-- Every integral support function vanishes at `0` whenever `0 ∈ Φ.support`. -/
 @[simp] theorem apply_zero {Φ : Fan i} (φ : Φ.SupportFun) (h0 : (0 : V) ∈ Φ.support) :
     φ ⟨0, h0⟩ = 0 := by simpa using φ.smul_apply_of_nonneg (le_refl (0 : ℝ)) h0
 end SupportFun
 /-- The set `Φ_max` of full-dimensional cones of `Φ` (`Submodule.span ℝ σ = ⊤`). -/
 def maxCones (Φ : Fan i) : Set (PointedCone ℝ V) := {σ ∈ Φ.cones | Submodule.span ℝ (σ : Set V) = ⊤}
+
 /-- Definitional unfolding of `Fan.maxCones`. -/
 theorem maxCones_def (Φ : Fan i) :
     Φ.maxCones = {σ ∈ Φ.cones | Submodule.span ℝ (σ : Set V) = ⊤} := (rfl)
+
 /-- A cone lies in `Φ.maxCones` iff it belongs to `Φ.cones` and spans `V`. -/
 @[simp, grind =] theorem mem_maxCones {Φ : Fan i} {σ : PointedCone ℝ V} :
     σ ∈ Φ.maxCones ↔ σ ∈ Φ.cones ∧ Submodule.span ℝ (σ : Set V) = ⊤ := (Iff.rfl)
@@ -180,64 +210,81 @@ namespace SupportFun
 /-- Total evaluation `V → ℝ` of an integral support function on a complete fan `Φ`. -/
 def eval {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) (v : V) : ℝ :=
   φ ⟨v, hΦ.mem_support v⟩
+
 /-- Definitional unfolding of `SupportFun.eval` via evaluation on `Φ.support`. -/
 theorem eval_def {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) (v : V) :
     φ.eval hΦ v = φ ⟨v, hΦ.mem_support v⟩ := (rfl)
+
 /-- Total evaluation `φ.eval hΦ` at `x.1` agrees with `φ x` for `x : Φ.support`. -/
 @[simp, grind =] theorem eval_coe {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun)
     (x : Φ.support) : φ.eval hΦ x.1 = φ x := (rfl)
+
 /-- Total evaluation of the zero support function is identically `0`. -/
 @[simp, grind =] theorem eval_zero_fun {Φ : Fan i} (hΦ : Φ.IsComplete) (v : V) :
     (0 : Φ.SupportFun).eval hΦ v = 0 := (rfl)
+
 /-- Total evaluation of a sum of support functions is the sum of their evaluations. -/
 @[simp, grind =] theorem eval_add {Φ : Fan i} (hΦ : Φ.IsComplete) (φ ψ : Φ.SupportFun)
     (v : V) : (φ + ψ).eval hΦ v = φ.eval hΦ v + ψ.eval hΦ v := (rfl)
+
 /-- Total evaluation of `-φ` is the negation of the total evaluation of `φ`. -/
 @[simp, grind =] theorem eval_neg {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) (v : V) :
     (-φ).eval hΦ v = -φ.eval hΦ v := (rfl)
+
 /-- Total evaluation of a difference of support functions is the difference of evaluations. -/
 @[simp, grind =] theorem eval_sub {Φ : Fan i} (hΦ : Φ.IsComplete) (φ ψ : Φ.SupportFun)
     (v : V) : (φ - ψ).eval hΦ v = φ.eval hΦ v - ψ.eval hΦ v := (rfl)
+
 /-- Total evaluation commutes with integer scalar multiplication of support functions. -/
 @[simp, grind =] theorem eval_zsmul {Φ : Fan i} (hΦ : Φ.IsComplete) (k : ℤ)
     (φ : Φ.SupportFun) (v : V) : (k • φ).eval hΦ v = k • φ.eval hΦ v := (rfl)
+
 /-- Total evaluation of any integral support function vanishes at `0 : V`. -/
 @[simp] theorem eval_at_zero {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) :
     φ.eval hΦ 0 = 0 := φ.apply_zero (hΦ.mem_support 0)
+
 /-- Positive homogeneity of `SupportFun.eval` on a complete fan. -/
 theorem eval_smul_of_nonneg {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) {c : ℝ}
     (hc : 0 ≤ c) (v : V) : φ.eval hΦ (c • v) = c * φ.eval hΦ v :=
   φ.smul_apply_of_nonneg hc (hΦ.mem_support v)
+
 /-- Two support functions on a complete fan agree iff their total evaluations agree on `V`. -/
 theorem ext_eval {Φ : Fan i} (hΦ : Φ.IsComplete) {φ ψ : Φ.SupportFun}
     (h : ∀ v : V, φ.eval hΦ v = ψ.eval hΦ v) : φ = ψ := SupportFun.ext fun x ↦ h x.1
+
 /-- `φ` is *upper convex* (superadditive) when `φ(v) + φ(w) ≤ φ(v + w)` for all `v, w : V`. -/
 def IsUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) : Prop :=
   ∀ v w : V, φ.eval hΦ v + φ.eval hΦ w ≤ φ.eval hΦ (v + w)
+
 /-- Unfolding characterization of `SupportFun.IsUpperConvex`. -/
 @[grind =] theorem isUpperConvex_iff {Φ : Fan i} {hΦ : Φ.IsComplete} {φ : Φ.SupportFun} :
     φ.IsUpperConvex hΦ ↔ ∀ v w : V, φ.eval hΦ v + φ.eval hΦ w ≤ φ.eval hΦ (v + w) := (Iff.rfl)
+
 /-- `φ` is *character upper convex* when characters on `Φ.maxCones` majorize `φ` on `V`. -/
 def IsCharUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) : Prop :=
   ∀ σ ∈ Φ.maxCones, ∀ m : N →+ ℤ, (∀ v ∈ σ, φ.eval hΦ v = Φ.lattice.realCharacter m v) →
     ∀ v : V, φ.eval hΦ v ≤ Φ.lattice.realCharacter m v
+
 /-- Unfolding characterization of `SupportFun.IsCharUpperConvex`. -/
 @[grind =] theorem isCharUpperConvex_iff {Φ : Fan i} {hΦ : Φ.IsComplete}
     {φ : Φ.SupportFun} : φ.IsCharUpperConvex hΦ ↔ ∀ σ ∈ Φ.maxCones, ∀ m : N →+ ℤ,
       (∀ v ∈ σ, φ.eval hΦ v = Φ.lattice.realCharacter m v) →
         ∀ v : V, φ.eval hΦ v ≤ Φ.lattice.realCharacter m v := (Iff.rfl)
+
 /-- `φ` is *strictly upper convex* across `Φ.maxCones` when upper convex and characters on
 `σ ∈ Φ.maxCones` strictly dominate `φ` outside `σ`. -/
 def IsStrictlyUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun) : Prop :=
   φ.IsUpperConvex hΦ ∧ ∀ σ ∈ Φ.maxCones, ∀ m : N →+ ℤ,
     (∀ v ∈ σ, φ.eval hΦ v = Φ.lattice.realCharacter m v) →
       ∀ v ∉ σ, φ.eval hΦ v < Φ.lattice.realCharacter m v
+
 /-- Unfolding characterization of `SupportFun.IsStrictlyUpperConvex`. -/
 @[grind =] theorem isStrictlyUpperConvex_iff {Φ : Fan i} {hΦ : Φ.IsComplete}
     {φ : Φ.SupportFun} : φ.IsStrictlyUpperConvex hΦ ↔
       (∀ v w : V, φ.eval hΦ v + φ.eval hΦ w ≤ φ.eval hΦ (v + w)) ∧
         ∀ σ ∈ Φ.maxCones, ∀ m : N →+ ℤ, (∀ v ∈ σ, φ.eval hΦ v = Φ.lattice.realCharacter m v) →
           ∀ v ∉ σ, φ.eval hΦ v < Φ.lattice.realCharacter m v := (Iff.rfl)
+
 /-- Strict upper convexity implies upper convexity. -/
 theorem IsStrictlyUpperConvex.isUpperConvex {Φ : Fan i} {hΦ : Φ.IsComplete} {φ : Φ.SupportFun}
     (h : φ.IsStrictlyUpperConvex hΦ) : φ.IsUpperConvex hΦ := h.1
@@ -245,9 +292,11 @@ end SupportFun
 /-- The lattice global-section set `Γ_M(D) = {m : N →+ ℤ | div(χ^m) + D ≥ 0}` of `D`. -/
 def divisorGlobalSections (Φ : Fan i) (D : Φ.ToricWeilDivisor) : Set (N →+ ℤ) :=
   {m | Φ.IsEffectiveWeilDivisor (Φ.characterDivisorHom m + D)}
+
 /-- Definitional unfolding of `Fan.divisorGlobalSections`. -/
 theorem divisorGlobalSections_def (Φ : Fan i) (D : Φ.ToricWeilDivisor) : Φ.divisorGlobalSections D =
     {m | Φ.IsEffectiveWeilDivisor (Φ.characterDivisorHom m + D)} := (rfl)
+
 /-- `m ∈ Γ_M(D)` iff `-D ρ ≤ m (u_ρ)` for every ray `ρ : Φ.Ray`. -/
 @[simp, grind =] theorem mem_divisorGlobalSections {Φ : Fan i} {D : Φ.ToricWeilDivisor}
     {m : N →+ ℤ} : m ∈ Φ.divisorGlobalSections D ↔ ∀ ρ : Φ.Ray, -D ρ ≤ m (Φ.rayGenerator ρ) := by
@@ -259,16 +308,20 @@ variable {N V : Type*} [AddCommGroup N] [NormedAddCommGroup V] [NormedSpace ℝ 
 /-- The divisorial polyhedron `P_D = {x ∈ V* | ∀ ρ, -(D ρ : ℝ) ≤ x (i (u_ρ))}` of `D`. -/
 noncomputable def divisorPolyhedron (Φ : Fan i) (D : Φ.ToricWeilDivisor) : Set (StrongDual ℝ V) :=
   facetPolyhedron i Φ.rayGenerator (fun ρ ↦ -(D ρ : ℝ))
+
 /-- Definitional unfolding of `Fan.divisorPolyhedron` as a `facetPolyhedron`. -/
 theorem divisorPolyhedron_def (Φ : Fan i) (D : Φ.ToricWeilDivisor) :
     Φ.divisorPolyhedron D = facetPolyhedron i Φ.rayGenerator (fun ρ ↦ -(D ρ : ℝ)) := (rfl)
+
 /-- `x ∈ P_D` iff `-(D ρ : ℝ) ≤ x (i (u_ρ))` for every ray `ρ : Φ.Ray`. -/
 @[simp, grind =] theorem mem_divisorPolyhedron {Φ : Fan i} {D : Φ.ToricWeilDivisor}
     {x : StrongDual ℝ V} : x ∈ Φ.divisorPolyhedron D ↔ ∀ ρ, -(D ρ : ℝ) ≤ x (i (Φ.rayGenerator ρ)) :=
   divisorPolyhedron_def Φ D ▸ mem_facetPolyhedron
+
 /-- The divisorial polyhedron `P_D` is closed in `V*`. -/
 theorem isClosed_divisorPolyhedron (Φ : Fan i) (D : Φ.ToricWeilDivisor) :
     IsClosed (Φ.divisorPolyhedron D) := divisorPolyhedron_def Φ D ▸ isClosed_facetPolyhedron
+
 /-- An integral character `m` belongs to `Γ_M(D)` iff `continuousCharacter Φ.lattice m ∈ P_D`. -/
 @[grind =] theorem continuousCharacter_mem_divisorPolyhedron_iff (Φ : Fan i)
     (D : Φ.ToricWeilDivisor) (m : N →+ ℤ) :
@@ -293,9 +346,11 @@ private lemma cartier_character_eq_on_inter (Φ : Fan i) {D : Φ.ToricWeilDiviso
     rintro _ ⟨ρ, hρ : ρ.toCone.1 ≤ σ ⊓ τ, rfl⟩
     simp [LinearMap.mem_ker, hm₁ ρ (hρ.trans inf_le_left), hm₂ ρ (hρ.trans inf_le_right)]
   simpa [sub_eq_zero] using (Submodule.span_le.2 hker) (PointedCone.hull_le_span ℝ _ hv')
+
 private lemma cartier_spec (Φ : Fan i) (D : Φ.cartierSubgroup) {σ} (hσ : σ ∈ Φ.cones) :
     ∃ m : N →+ ℤ, ∀ ρ : Φ.Ray, ρ.toCone.1 ≤ σ → m (Φ.rayGenerator ρ) = -D.1 ρ :=
   (isCartierDivisor_iff.1 (mem_cartierSubgroup.1 D.2)) σ hσ
+
 private noncomputable def supportFunctionOfCartier (Φ : Fan i) (D : Φ.cartierSubgroup) :
     Φ.SupportFun :=
   ⟨fun x ↦
@@ -304,6 +359,7 @@ private noncomputable def supportFunctionOfCartier (Φ : Fan i) (D : Φ.cartierS
       let hxs := Φ.mem_support.1 (Φ.subset_support hσ hx)
       cartier_character_eq_on_inter Φ hxs.choose_spec.1 hσ
         (cartier_spec Φ D hxs.choose_spec.1).choose_spec hm hxs.choose_spec.2 hx⟩⟩
+
 private lemma supportFunctionOfCartier_apply_of_mem (Φ : Fan i) (D : Φ.cartierSubgroup) {σ}
     (hσ : σ ∈ Φ.cones) {m : N →+ ℤ}
     (hm : ∀ ρ : Φ.Ray, ρ.toCone.1 ≤ σ → m (Φ.rayGenerator ρ) = -D.1 ρ) {v} (hv : v ∈ σ) (hvsupp) :
@@ -311,21 +367,25 @@ private lemma supportFunctionOfCartier_apply_of_mem (Φ : Fan i) (D : Φ.cartier
   cartier_character_eq_on_inter Φ (Φ.mem_support.1 hvsupp).choose_spec.1 hσ
     (cartier_spec Φ D (Φ.mem_support.1 hvsupp).choose_spec.1).choose_spec hm
     (Φ.mem_support.1 hvsupp).choose_spec.2 hv
+
 private lemma exists_neg_int_ray_val (Φ : Fan i) (φ : Φ.SupportFun) (ρ : Φ.Ray) : ∃ k : ℤ,
     φ ⟨i (Φ.rayGenerator ρ), Φ.subset_support ρ.toCone.2 (Φ.rayGenerator_mem ρ)⟩ = -(k : ℝ) :=
   let ⟨m, hm⟩ := φ.exists_character ρ.toCone.2; ⟨-m (Φ.rayGenerator ρ), by
     rw [hm _ (Φ.rayGenerator_mem ρ), Φ.lattice.realCharacter_apply, Int.cast_neg, neg_neg]⟩
+
 private noncomputable def cartierOfSupportFunction (Φ : Fan i) (φ : Φ.SupportFun) :
     Φ.cartierSubgroup :=
   ⟨fun ρ ↦ (exists_neg_int_ray_val Φ φ ρ).choose, mem_cartierSubgroup.2 <| isCartierDivisor_iff.2
     fun _ hσ ↦ let ⟨m, hm⟩ := φ.exists_character hσ; ⟨m, fun ρ hρ ↦ Int.cast_injective (α := ℝ) <|
       by rw [Int.cast_neg, ← Φ.lattice.realCharacter_apply, ← hm _ (hρ (Φ.rayGenerator_mem ρ))]
          exact (exists_neg_int_ray_val Φ φ ρ).choose_spec⟩⟩
+
 private lemma cartierOfSupportFunction_spec (Φ : Fan i) (φ : Φ.SupportFun) (ρ : Φ.Ray) :
     (((cartierOfSupportFunction Φ φ).1 ρ : ℤ) : ℝ) =
       -φ ⟨i (Φ.rayGenerator ρ), Φ.subset_support ρ.toCone.2 (Φ.rayGenerator_mem ρ)⟩ := by
   have h := (exists_neg_int_ray_val Φ φ ρ).choose_spec
   change (((exists_neg_int_ray_val Φ φ ρ).choose : ℤ) : ℝ) = _; linarith
+
 /-- Canonical group isomorphism `CDiv_T(Φ) ≃+ SF(Φ)` on `Φ`. -/
 noncomputable def cartierEquivSupportFunction (Φ : Fan i) :
     Φ.cartierSubgroup ≃+ Φ.SupportFun :=
@@ -348,6 +408,7 @@ noncomputable def cartierEquivSupportFunction (Φ : Fan i) :
         rw [AddMonoidHom.add_apply, hm₁ ρ hρ, hm₂ ρ hρ, AddSubgroup.coe_add, Pi.add_apply, neg_add])
         hvσ hv, SupportFun.add_apply, supportFunctionOfCartier_apply_of_mem Φ D₁ hσ hm₁ hvσ hv,
         supportFunctionOfCartier_apply_of_mem Φ D₂ hσ hm₂ hvσ hv, map_add, LinearMap.add_apply] }
+
 /-- Evaluating `cartierEquivSupportFunction Φ D` on `σ ∈ Φ.cones` agrees with local Cartier `m`. -/
 theorem cartierEquivSupportFunction_apply_of_mem_cone (Φ : Fan i) (D : Φ.cartierSubgroup)
     {σ : PointedCone ℝ V} (hσ : σ ∈ Φ.cones) {m : N →+ ℤ}
@@ -355,6 +416,7 @@ theorem cartierEquivSupportFunction_apply_of_mem_cone (Φ : Fan i) (D : Φ.carti
     (hvsupp : v ∈ Φ.support) :
     Φ.cartierEquivSupportFunction D ⟨v, hvsupp⟩ = Φ.lattice.realCharacter m v :=
   supportFunctionOfCartier_apply_of_mem Φ D hσ hm hv hvsupp
+
 /-- At every primitive ray generator `i (u_ρ)`, `φ_D` evaluates to `-D ρ`. -/
 @[simp, grind =] theorem cartierEquivSupportFunction_rayGenerator (Φ : Fan i)
     (D : Φ.cartierSubgroup) (ρ : Φ.Ray) (hmem : i (Φ.rayGenerator ρ) ∈ Φ.support) :
@@ -362,18 +424,21 @@ theorem cartierEquivSupportFunction_apply_of_mem_cone (Φ : Fan i) (D : Φ.carti
   obtain ⟨m, hm⟩ := cartier_spec Φ D ρ.toCone.2
   rw [Φ.cartierEquivSupportFunction_apply_of_mem_cone D ρ.toCone.2 hm (Φ.rayGenerator_mem ρ) hmem,
     Φ.lattice.realCharacter_apply, hm ρ le_rfl, Int.cast_neg]
+
 /-- On a complete fan, `(cartierEquivSupportFunction Φ D).eval hΦ (i (u_ρ)) = -D ρ`. -/
 @[simp, grind =] theorem eval_cartierEquivSupportFunction_rayGenerator {Φ : Fan i}
     (hΦ : Φ.IsComplete)
     (D : Φ.cartierSubgroup) (ρ : Φ.Ray) :
     (Φ.cartierEquivSupportFunction D).eval hΦ (i (Φ.rayGenerator ρ)) = -(D.1 ρ : ℝ) :=
   Φ.cartierEquivSupportFunction_rayGenerator D ρ (hΦ.mem_support (i (Φ.rayGenerator ρ)))
+
 /-- The inverse `(cartierEquivSupportFunction Φ).symm φ` has ray coefficients `-φ(i(u_ρ))`. -/
 @[simp, grind =] theorem coe_cartierEquivSupportFunction_symm_apply (Φ : Fan i)
     (φ : Φ.SupportFun) (ρ : Φ.Ray) :
     (((Φ.cartierEquivSupportFunction.symm φ : Φ.cartierSubgroup).1 ρ : ℤ) : ℝ) =
       -φ ⟨i (Φ.rayGenerator ρ), Φ.subset_support ρ.toCone.2 (Φ.rayGenerator_mem ρ)⟩ :=
   cartierOfSupportFunction_spec Φ φ ρ
+
 /-- `φ` corresponds to `D` iff `φ(i(u_ρ)) = -D ρ` at every ray `ρ : Φ.Ray`. -/
 theorem cartierEquivSupportFunction_eq_iff (Φ : Fan i) (D : Φ.cartierSubgroup)
     (φ : Φ.SupportFun) : Φ.cartierEquivSupportFunction D = φ ↔ ∀ ρ : Φ.Ray,
@@ -382,6 +447,7 @@ theorem cartierEquivSupportFunction_eq_iff (Φ : Fan i) (D : Φ.cartierSubgroup)
     rw [← Φ.cartierEquivSupportFunction.eq_symm_apply]; exact Subtype.ext <| funext fun ρ ↦
       Int.cast_injective (α := ℝ) <| by rw [Φ.coe_cartierEquivSupportFunction_symm_apply, h ρ,
         neg_neg]⟩
+
 /-- The support function of a principal Cartier divisor `div(χ^m)` is `v ↦ -⟨m, v⟩`. -/
 @[simp, grind =] theorem cartierEquivSupportFunction_principalCartierHom_apply (Φ : Fan i)
     (m : N →+ ℤ) (x : Φ.support) : Φ.cartierEquivSupportFunction (Φ.principalCartierHom m) x =
@@ -389,12 +455,14 @@ theorem cartierEquivSupportFunction_eq_iff (Φ : Fan i) (D : Φ.cartierSubgroup)
   let ⟨_, hσ, hxσ⟩ := Φ.mem_support.1 x.2
   (Φ.cartierEquivSupportFunction_apply_of_mem_cone (Φ.principalCartierHom m) hσ (m := -m)
     (fun _ _ ↦ by simp) hxσ x.2).trans (by rw [map_neg, LinearMap.neg_apply])
+
 /-- On a complete fan, the support function of `div(χ^m)` evaluates to `-⟨m, v⟩`. -/
 @[simp] theorem eval_cartierEquivSupportFunction_principalCartierHom {Φ : Fan i}
     (hΦ : Φ.IsComplete) (m : N →+ ℤ)
     (v : V) : (Φ.cartierEquivSupportFunction (Φ.principalCartierHom m)).eval hΦ v =
       -Φ.lattice.realCharacter m v :=
   Φ.cartierEquivSupportFunction_principalCartierHom_apply m ⟨v, hΦ.mem_support v⟩
+
 /-- Principal translation rule `Γ_M(D + div(χ^m)) = {m' - m | m' ∈ Γ_M(D)}`. -/
 theorem divisorGlobalSections_add_characterDivisorHom (Φ : Fan i) (D : Φ.ToricWeilDivisor)
     (m : N →+ ℤ) :
@@ -426,6 +494,7 @@ private lemma linearMap_eq_of_eq_on_maxCone {Φ : Fan i} {σ : PointedCone ℝ V
   LinearMap.ext fun v ↦ sub_eq_zero.1 <|
     (hσ.2 ▸ Submodule.span_le.2 fun u hu ↦ by simp [LinearMap.mem_ker, h u hu] :
       (⊤ : Submodule ℝ V) ≤ LinearMap.ker (f - g)) trivial
+
 /-- On a complete fan `Φ` in a real normed space `V`, `Φ.maxCones` covers `V`. -/
 theorem IsComplete.iUnion_maxCones_eq_univ {Φ : Fan i} (hΦ : Φ.IsComplete) :
     ⋃ σ ∈ Φ.maxCones, (σ : Set V) = Set.univ := by
@@ -456,10 +525,12 @@ theorem IsComplete.iUnion_maxCones_eq_univ {Φ : Fan i} (hΦ : Φ.IsComplete) :
     let ⟨_, hs⟩ := PointedCone.fg_iff_dualFG.1 (Φ.isToricCone (mem_maxCones.1 hσ).1).fg
     hs ▸ PointedCone.isClosed_dual LinearMap.continuous_of_finiteDimensional).mem_of_tendsto
     hx_tendsto hev_max
+
 /-- Every `v : V` belongs to some `σ ∈ Φ.maxCones` when `Φ` is complete. -/
 theorem IsComplete.exists_mem_maxCones {Φ : Fan i} (hΦ : Φ.IsComplete) (v : V) :
     ∃ σ ∈ Φ.maxCones, v ∈ σ :=
   let ⟨σ, hσ, hv⟩ := Set.mem_iUnion₂.1 (hΦ.iUnion_maxCones_eq_univ ▸ Set.mem_univ v); ⟨σ, hσ, hv⟩
+
 /-- Every complete fan in a real normed space has at least one full-dimensional cone. -/
 theorem IsComplete.maxCones_nonempty {Φ : Fan i} (hΦ : Φ.IsComplete) : Φ.maxCones.Nonempty :=
   let ⟨σ, hσ, _⟩ := hΦ.exists_mem_maxCones 0; ⟨σ, hσ⟩
@@ -471,20 +542,24 @@ theorem existsUnique_character_of_mem_maxCones {Φ : Fan i} (hΦ : Φ.IsComplete
   let ⟨m, hm⟩ := φ.exists_character hσ.1; ⟨m, fun v hv ↦ hm v hv, fun _ hm' ↦
     Φ.lattice.realCharacter_injective
       (linearMap_eq_of_eq_on_maxCone hσ fun v hv ↦ (hm' v hv).symm.trans (hm v hv))⟩
+
 /-- The unique character `m_σ : N →+ ℤ` representing `φ` on `σ ∈ Φ.maxCones`. -/
 noncomputable def maxConeCharacter {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun)
     {σ : PointedCone ℝ V} (hσ : σ ∈ Φ.maxCones) : N →+ ℤ :=
   (φ.existsUnique_character_of_mem_maxCones hΦ hσ).choose
+
 /-- Defining specification of `SupportFun.maxConeCharacter` on `σ`. -/
 theorem maxConeCharacter_spec {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun)
     {σ : PointedCone ℝ V} (hσ : σ ∈ Φ.maxCones) {v : V} (hv : v ∈ σ) :
     φ.eval hΦ v = Φ.lattice.realCharacter (φ.maxConeCharacter hΦ hσ) v :=
   (φ.existsUnique_character_of_mem_maxCones hΦ hσ).choose_spec.1 v hv
+
 /-- Uniqueness of `SupportFun.maxConeCharacter` on `σ ∈ Φ.maxCones`. -/
 theorem maxConeCharacter_unique {Φ : Fan i} (hΦ : Φ.IsComplete) (φ : Φ.SupportFun)
     {σ : PointedCone ℝ V} (hσ : σ ∈ Φ.maxCones) {m : N →+ ℤ}
     (hm : ∀ v ∈ σ, φ.eval hΦ v = Φ.lattice.realCharacter m v) : m = φ.maxConeCharacter hΦ hσ :=
   (φ.existsUnique_character_of_mem_maxCones hΦ hσ).choose_spec.2 m hm
+
 /-- On a complete fan in a real normed space, `IsUpperConvex` iff `IsCharUpperConvex`. -/
 theorem isUpperConvex_iff_isCharUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     (φ : Φ.SupportFun) : φ.IsUpperConvex hΦ ↔ φ.IsCharUpperConvex hΦ := by
@@ -502,6 +577,7 @@ theorem isUpperConvex_iff_isCharUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     have hspec := fun u hu ↦ φ.maxConeCharacter_spec hΦ hσ (v := u) hu
     rw [φ.maxConeCharacter_spec hΦ hσ hvw, map_add]
     linarith [hchar σ hσ _ hspec v, hchar σ hσ _ hspec w]
+
 /-- Under upper convexity, `m_σ` majorizes `φ` globally on `V` for every `σ ∈ Φ.maxCones`. -/
 theorem eval_le_maxConeCharacter_of_isUpperConvex {Φ : Fan i} {hΦ : Φ.IsComplete}
     {φ : Φ.SupportFun} (hconv : φ.IsUpperConvex hΦ) {σ : PointedCone ℝ V}
@@ -509,6 +585,7 @@ theorem eval_le_maxConeCharacter_of_isUpperConvex {Φ : Fan i} {hΦ : Φ.IsCompl
     φ.eval hΦ v ≤ Φ.lattice.realCharacter (φ.maxConeCharacter hΦ hσ) v :=
   (φ.isUpperConvex_iff_isCharUpperConvex hΦ).1 hconv σ hσ _
     (fun _ hu ↦ φ.maxConeCharacter_spec hΦ hσ hu) v
+
 /-- Under strict upper convexity, `σ ↦ φ.maxConeCharacter hΦ hσ` is injective on `Φ.maxCones`. -/
 theorem maxConeCharacter_injective_of_isStrictlyUpperConvex {Φ : Fan i} {hΦ : Φ.IsComplete}
     {φ : Φ.SupportFun} (hstrict : φ.IsStrictlyUpperConvex hΦ) {σ τ : PointedCone ℝ V}
@@ -546,6 +623,7 @@ theorem eval_cartierEquivSupportFunction_le_of_mem_divisorPolyhedron {Φ : Fan i
   simp only [LinearMap.sub_apply, ContinuousLinearMap.coe_coe] at hv_diff
   have hval : (Φ.cartierEquivSupportFunction D).eval hΦ v = Φ.lattice.realCharacter m v :=
     Φ.cartierEquivSupportFunction_apply_of_mem_cone D hτ hm hvτ _; linarith
+
 /-- Under upper convexity of `φ_D`, `m_σ ∈ Φ.divisorGlobalSections D.1` for `σ ∈ Φ.maxCones`. -/
 theorem maxConeCharacter_mem_divisorGlobalSections_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ)
@@ -556,6 +634,7 @@ theorem maxConeCharacter_mem_divisorGlobalSections_of_isUpperConvex {Φ : Fan i}
       hconv hσ (i (Φ.rayGenerator ρ))
     rwa [Φ.eval_cartierEquivSupportFunction_rayGenerator hΦ D ρ, Φ.lattice.realCharacter_apply,
       ← Int.cast_neg, Int.cast_le] at hle
+
 /-- Under upper convexity of `φ_D`, `ℓ_{m_σ} ∈ Φ.divisorPolyhedron D.1` for `σ ∈ Φ.maxCones`. -/
 theorem continuousCharacter_maxConeCharacter_mem_divisorPolyhedron_of_isUpperConvex {Φ : Fan i}
     (hΦ : Φ.IsComplete) {D : Φ.cartierSubgroup}
@@ -565,18 +644,21 @@ theorem continuousCharacter_maxConeCharacter_mem_divisorPolyhedron_of_isUpperCon
       Φ.divisorPolyhedron D.1 :=
   (Φ.continuousCharacter_mem_divisorPolyhedron_iff D.1 _).2
     (maxConeCharacter_mem_divisorGlobalSections_of_isUpperConvex hΦ hconv hσ)
+
 /-- Under upper convexity on a complete fan, `Φ.divisorGlobalSections D.1` is nonempty. -/
 theorem divisorGlobalSections_nonempty_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) :
     (Φ.divisorGlobalSections D.1).Nonempty :=
   let ⟨_, hσ⟩ := hΦ.maxCones_nonempty
   ⟨_, maxConeCharacter_mem_divisorGlobalSections_of_isUpperConvex hΦ hconv hσ⟩
+
 /-- Under upper convexity on a complete fan, `Φ.divisorPolyhedron D.1` is nonempty. -/
 theorem divisorPolyhedron_nonempty_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) :
     (Φ.divisorPolyhedron D.1).Nonempty :=
   let ⟨_, hσ⟩ := hΦ.maxCones_nonempty
   ⟨_, continuousCharacter_maxConeCharacter_mem_divisorPolyhedron_of_isUpperConvex hΦ hconv hσ⟩
+
 /-- On a complete fan `Φ` in a real normed space `V`, `P_D` is compact for every Cartier `D`. -/
 theorem isCompact_divisorPolyhedron {Φ : Fan i} (hΦ : Φ.IsComplete) (D : Φ.cartierSubgroup) :
     IsCompact (Φ.divisorPolyhedron D.1) := by
@@ -592,6 +674,7 @@ theorem isCompact_divisorPolyhedron {Φ : Fan i} (hΦ : Φ.IsComplete) (D : Φ.c
     (Finset.single_le_sum (fun _ _ ↦ by positivity) (Finset.mem_univ k))
   · linarith [le_max_left (|φ.eval hΦ (b k)|) (|φ.eval hΦ (-b k)|), neg_abs_le (φ.eval hΦ (b k))]
   · linarith [le_max_right (|φ.eval hΦ (b k)|) (|φ.eval hΦ (-b k)|), neg_abs_le (φ.eval hΦ (-b k))]
+
 /-- Under upper convexity, `φ_D(v)` is the attained minimum of `x ↦ x v` over `P_D`. -/
 theorem isLeast_image_divisorPolyhedron_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) (v : V) :
@@ -602,6 +685,7 @@ theorem isLeast_image_divisorPolyhedron_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.
     continuousCharacter_maxConeCharacter_mem_divisorPolyhedron_of_isUpperConvex hΦ hconv hσ,
     by simpa using ((Φ.cartierEquivSupportFunction D).maxConeCharacter_spec hΦ hσ hvσ).symm⟩,
     fun _ ⟨x, hx, h⟩ ↦ h ▸ eval_cartierEquivSupportFunction_le_of_mem_divisorPolyhedron hΦ D hx v⟩
+
 /-- Under upper convexity, `φ_D(v)` is the attained minimum of `m ↦ ⟨m, v⟩` over `Γ_M(D)`. -/
 theorem isLeast_image_divisorGlobalSections_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) (v : V) :
@@ -613,6 +697,7 @@ theorem isLeast_image_divisorGlobalSections_of_isUpperConvex {Φ : Fan i} (hΦ :
     ((Φ.cartierEquivSupportFunction D).maxConeCharacter_spec hΦ hσ hvσ).symm⟩, fun _ ⟨m, hm, h⟩ ↦
     h ▸ eval_cartierEquivSupportFunction_le_of_mem_divisorPolyhedron hΦ D
       ((Φ.continuousCharacter_mem_divisorPolyhedron_iff D.1 m).2 hm) v⟩
+
 /-- Under upper convexity, `{x v | x ∈ P_D}` is nonempty and bounded below with `sInf = φ_D(v)`. -/
 theorem eval_eq_sInf_divisorPolyhedron_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) (v : V) :
@@ -622,6 +707,7 @@ theorem eval_eq_sInf_divisorPolyhedron_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.I
         sInf ((fun x : StrongDual ℝ V ↦ x v) '' Φ.divisorPolyhedron D.1) :=
   let h := isLeast_image_divisorPolyhedron_of_isUpperConvex hΦ hconv v
   ⟨⟨_, h.1⟩, h.bddBelow, h.csInf_eq.symm⟩
+
 /-- Under upper convexity, `{⟨m, v⟩ | m ∈ Γ_M(D)}` is nonempty, bounded below, `sInf = φ_D(v)`. -/
 theorem eval_eq_sInf_divisorGlobalSections_of_isUpperConvex {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ) (v : V) :
@@ -631,6 +717,7 @@ theorem eval_eq_sInf_divisorGlobalSections_of_isUpperConvex {Φ : Fan i} (hΦ : 
         sInf ((fun m : N →+ ℤ ↦ Φ.lattice.realCharacter m v) '' Φ.divisorGlobalSections D.1) :=
   let h := isLeast_image_divisorGlobalSections_of_isUpperConvex hΦ hconv v
   ⟨⟨_, h.1⟩, h.bddBelow, h.csInf_eq.symm⟩
+
 /-- Under upper convexity of `φ_D`, `ℓ_{m_σ}` is an extreme point of `P_D` for `σ ∈ Φ.maxCones`. -/
 theorem continuousCharacter_maxConeCharacter_mem_extremePoints {Φ : Fan i} (hΦ : Φ.IsComplete)
     {D : Φ.cartierSubgroup} (hconv : (Φ.cartierEquivSupportFunction D).IsUpperConvex hΦ)
@@ -653,6 +740,7 @@ theorem continuousCharacter_maxConeCharacter_mem_extremePoints {Φ : Fan i} (hΦ
   have ha0 : a * (x₁ v - φ.eval hΦ v) = 0 := by
     nlinarith [mul_nonneg ha.le (sub_nonneg.2 h₁), mul_nonneg hb.le (sub_nonneg.2 h₂)]
   change x₁ v = x₀ v; linarith [(mul_eq_zero.1 ha0).resolve_left ha.ne']
+
 /-- Under strict upper convexity, `ℓ_{m_σ} ∈ (P_D).extremePoints ℝ` for `σ ∈ Φ.maxCones`. -/
 theorem SupportFun.IsStrictlyUpperConvex.mem_extremePoints_divisorPolyhedron {Φ : Fan i}
     {hΦ : Φ.IsComplete}
@@ -669,32 +757,41 @@ private lemma span_p1_cone_eq_top {σ : PointedCone ℝ (Fin 1 → ℝ)} {u : Fi
     (hu0 : u 0 ≠ 0) : Submodule.span ℝ (σ : Set (Fin 1 → ℝ)) = ⊤ := eq_top_iff.2 fun x _ ↦ by
   have hx : x = (x 0 / u 0) • u := by ext j; simp [Subsingleton.elim j 0, div_mul_cancel₀ _ hu0]
   exact hx ▸ Submodule.smul_mem _ _ (Submodule.subset_span hu)
+
 private lemma span_affineRayCone_eq_top : Submodule.span ℝ (affineRayCone : Set (Fin 1 → ℝ)) = ⊤ :=
   span_p1_cone_eq_top ((mem_affineRayCone_iff 1).2 (by norm_num)) one_ne_zero
+
 private lemma span_negativeRayCone_eq_top :
     Submodule.span ℝ (negativeRayCone : Set (Fin 1 → ℝ)) = ⊤ :=
   span_p1_cone_eq_top ((mem_negativeRayCone_iff (-1)).2 (by norm_num)) (by norm_num)
+
 /-- The positive standard ray `ρ_+ = ℝ≥0` of `projectiveLineFan`. -/
 def p1PosRay : projectiveLineFan.Ray := ⟨⟨affineRayCone, affineRayCone_mem_projectiveLineFan⟩, by
   rw [span_affineRayCone_eq_top, finrank_top, Module.finrank_pi]; simp⟩
+
 /-- The negative standard ray `ρ_- = ℝ≤0` of `projectiveLineFan`. -/
 def p1NegRay : projectiveLineFan.Ray := ⟨⟨negativeRayCone, negativeRayCone_mem_projectiveLineFan⟩,
   by rw [span_negativeRayCone_eq_top, finrank_top, Module.finrank_pi]; simp⟩
+
 /-- The underlying cone of `p1PosRay` is `affineRayCone`. -/
 @[simp] theorem toCone_p1PosRay : p1PosRay.toCone.1 = affineRayCone := (rfl)
+
 /-- The underlying cone of `p1NegRay` is `negativeRayCone`. -/
 @[simp] theorem toCone_p1NegRay : p1NegRay.toCone.1 = negativeRayCone := (rfl)
+
 /-- The two rays `p1PosRay` and `p1NegRay` of `projectiveLineFan` are distinct. -/
 theorem p1PosRay_ne_p1NegRay : p1PosRay ≠ p1NegRay := fun h ↦ by
   have hcone : affineRayCone = negativeRayCone := congrArg (fun ρ ↦ ρ.toCone.1) h
   have hle := (mem_negativeRayCone_iff 1).1 (hcone ▸ (mem_affineRayCone_iff 1).2 (by norm_num))
   norm_num at hle
+
 /-- Every ray of `projectiveLineFan` is either `p1PosRay` or `p1NegRay`. -/
 theorem eq_p1PosRay_or_eq_p1NegRay (ρ : projectiveLineFan.Ray) : ρ = p1PosRay ∨ ρ = p1NegRay := by
   rcases (mem_projectiveLineFan_cones ρ.toCone.1).1 ρ.toCone.2 with hbot | hpos | hneg
   · exact absurd hbot ρ.toCone_ne_bot
   · exact Or.inl (Subtype.ext (Subtype.ext hpos))
   · exact Or.inr (Subtype.ext (Subtype.ext hneg))
+
 /-- The full-dimensional cones of `projectiveLineFan` are `affineRayCone` and `negativeRayCone`. -/
 theorem mem_projectiveLineFan_maxCones {σ : PointedCone ℝ (Fin 1 → ℝ)} :
     σ ∈ projectiveLineFan.maxCones ↔ σ = affineRayCone ∨ σ = negativeRayCone := by
@@ -709,6 +806,7 @@ theorem mem_projectiveLineFan_maxCones {σ : PointedCone ℝ (Fin 1 → ℝ)} :
   · rcases h with rfl | rfl
     · exact ⟨Or.inr (Or.inl rfl), span_affineRayCone_eq_top⟩
     · exact ⟨Or.inr (Or.inr rfl), span_negativeRayCone_eq_top⟩
+
 /-- The primitive ray generator of `p1PosRay` on `projectiveLineFan` is `1`. -/
 @[simp] theorem rayGenerator_p1PosRay : projectiveLineFan.rayGenerator p1PosRay = 1 := by
   rw [projectiveLineFan.rayGenerator_def]
@@ -719,6 +817,7 @@ theorem mem_projectiveLineFan_maxCones {σ : PointedCone ℝ (Fin 1 → ℝ)} :
       rw [Ray.toPointedCone_toToricRay, toCone_p1PosRay]; simp [intCast_finOne_one],
       by simpa only [basisFun_finOne_eq_one] using (Pi.basisFun ℤ (Fin 1)).isPrimitive 0⟩)
     projectiveLineFan.lattice (projectiveLineFan.isToricCone p1PosRay.toCone.2)).symm
+
 /-- The primitive ray generator of `p1NegRay` on `projectiveLineFan` is `-1`. -/
 @[simp] theorem rayGenerator_p1NegRay : projectiveLineFan.rayGenerator p1NegRay = -1 := by
   rw [projectiveLineFan.rayGenerator_def]
@@ -729,16 +828,20 @@ theorem mem_projectiveLineFan_maxCones {σ : PointedCone ℝ (Fin 1 → ℝ)} :
       rw [Ray.toPointedCone_toToricRay, toCone_p1NegRay]; simp [intCast_finOne_one],
       by simpa only [basisFun_finOne_eq_one] using ((Pi.basisFun ℤ (Fin 1)).isPrimitive 0).neg⟩)
     projectiveLineFan.lattice (projectiveLineFan.isToricCone p1NegRay.toCone.2)).symm
+
 private def p1CharOfInt (k : ℤ) : (Fin 1 → ℤ) →+ ℤ :=
   (k • LinearMap.proj (R := ℤ) (0 : Fin 1)).toAddMonoidHom
+
 private lemma p1CharOfInt_apply (k : ℤ) (n : Fin 1 → ℤ) : p1CharOfInt k n = k * n 0 :=
   by simp [p1CharOfInt]
+
 private lemma realCharacter_p1CharOfInt (k : ℤ) (v : Fin 1 → ℝ) :
     projectiveLineFan.lattice.realCharacter (p1CharOfInt k) v = (k : ℝ) * v 0 := by
   have hv : v = v 0 • ((Int.castAddHom ℝ).compLeft (Fin 1) (1 : Fin 1 → ℤ)) := by
     ext j; simp [Subsingleton.elim j 0, intCast_finOne_one]
   conv_lhs => rw [hv]
   rw [map_smul, projectiveLineFan.lattice.realCharacter_apply, p1CharOfInt_apply]; simp [mul_comm]
+
 private lemma p1Cartier_pos_witness (D : projectiveLineFan.ToricWeilDivisor)
     (ρ : projectiveLineFan.Ray) (hρ : ρ.toCone.1 ≤ affineRayCone) :
     p1CharOfInt (-D p1PosRay) (projectiveLineFan.rayGenerator ρ) = -D ρ := by
@@ -746,6 +849,7 @@ private lemma p1Cartier_pos_witness (D : projectiveLineFan.ToricWeilDivisor)
   · simp [p1CharOfInt_apply]
   · exact absurd ((mem_affineRayCone_iff (-1)).1
       (hρ ((mem_negativeRayCone_iff (-1)).2 (by norm_num)))) (by norm_num)
+
 private lemma p1Cartier_neg_witness (D : projectiveLineFan.ToricWeilDivisor)
     (ρ : projectiveLineFan.Ray) (hρ : ρ.toCone.1 ≤ negativeRayCone) :
     p1CharOfInt (D p1NegRay) (projectiveLineFan.rayGenerator ρ) = -D ρ := by
@@ -753,30 +857,37 @@ private lemma p1Cartier_neg_witness (D : projectiveLineFan.ToricWeilDivisor)
   · exact absurd ((mem_negativeRayCone_iff 1).1
       (hρ ((mem_affineRayCone_iff 1).2 (by norm_num)))) (by norm_num)
   · simp [p1CharOfInt_apply]
+
 /-- Every torus-invariant Weil divisor on `projectiveLineFan` is Cartier. -/
 theorem isCartierDivisor_projectiveLineFan (D : projectiveLineFan.ToricWeilDivisor) :
     projectiveLineFan.IsCartierDivisor D :=
   isRegular_projectiveLineFan.isCartierDivisor D
+
 /-- The degree homomorphism `deg : Div_T(Φ_{ℙ¹}) →+ ℤ` sending `D` to `D(ρ_+) + D(ρ_-)`. -/
 def p1DegreeHom : projectiveLineFan.ToricWeilDivisor →+ ℤ :=
   ⟨⟨fun D ↦ D p1PosRay + D p1NegRay, by simp⟩, fun _ _ ↦ by simp [add_add_add_comm]⟩
+
 /-- Evaluating `p1DegreeHom D` returns `D p1PosRay + D p1NegRay`. -/
 @[simp, grind =] theorem p1DegreeHom_apply (D : projectiveLineFan.ToricWeilDivisor) :
     p1DegreeHom D = D p1PosRay + D p1NegRay := (rfl)
+
 /-- The prime Weil divisor of `p1PosRay` has degree `1`. -/
 theorem p1DegreeHom_primeWeilDivisor_pos :
     p1DegreeHom (projectiveLineFan.primeWeilDivisor p1PosRay) = 1 := by
   rw [p1DegreeHom_apply, projectiveLineFan.primeWeilDivisor_self,
     projectiveLineFan.primeWeilDivisor_of_ne p1PosRay_ne_p1NegRay.symm, add_zero]
+
 /-- The prime Weil divisor of `p1NegRay` has degree `1`. -/
 theorem p1DegreeHom_primeWeilDivisor_neg :
     p1DegreeHom (projectiveLineFan.primeWeilDivisor p1NegRay) = 1 := by
   rw [p1DegreeHom_apply, projectiveLineFan.primeWeilDivisor_of_ne p1PosRay_ne_p1NegRay,
     projectiveLineFan.primeWeilDivisor_self, zero_add]
+
 /-- The degree homomorphism on `projectiveLineFan` is surjective. -/
 theorem p1DegreeHom_surjective : Function.Surjective p1DegreeHom := fun d ↦
   ⟨d • projectiveLineFan.primeWeilDivisor p1NegRay, by
     rw [map_zsmul, p1DegreeHom_primeWeilDivisor_neg, smul_eq_mul, mul_one]⟩
+
 /-- The kernel of `p1DegreeHom` equals the range of `projectiveLineFan.characterDivisorHom`. -/
 theorem ker_p1DegreeHom_eq_range_characterDivisorHom :
     p1DegreeHom.ker = projectiveLineFan.characterDivisorHom.range := by
@@ -787,24 +898,29 @@ theorem ker_p1DegreeHom_eq_range_characterDivisorHom :
   · simp [p1CharOfInt_apply]
   · simp only [characterDivisorHom_apply, rayGenerator_p1NegRay, p1CharOfInt_apply,
       Pi.neg_apply, Pi.one_apply, mul_neg, mul_one]; omega
+
 /-- Canonical group isomorphism `Cl(Φ_{ℙ¹}) ≃+ ℤ` induced by the degree homomorphism. -/
 noncomputable def p1ClassGroupEquivInt : projectiveLineFan.WeilClassGroup ≃+ ℤ :=
   (QuotientAddGroup.quotientAddEquivOfEq ker_p1DegreeHom_eq_range_characterDivisorHom.symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective p1DegreeHom p1DegreeHom_surjective)
+
 /-- `p1ClassGroupEquivInt` sends the class of `D` to `p1DegreeHom D`. -/
 @[simp, grind =] theorem p1ClassGroupEquivInt_mkClassGroup
     (D : projectiveLineFan.ToricWeilDivisor) :
     p1ClassGroupEquivInt (projectiveLineFan.mkClassGroup D) = p1DegreeHom D :=
   mkClassGroup_def projectiveLineFan ▸ rfl
+
 /-- Canonical group isomorphism `Pic(Φ_{ℙ¹}) ≃+ ℤ` on the regular projective-line fan. -/
 noncomputable def p1PicardGroupEquivInt : projectiveLineFan.CartierPicardGroup ≃+ ℤ :=
   isRegular_projectiveLineFan.picardEquivClass.trans p1ClassGroupEquivInt
+
 /-- `p1PicardGroupEquivInt` sends the Picard class of `D` to `p1DegreeHom D.1`. -/
 @[simp, grind =] theorem p1PicardGroupEquivInt_mkPicardGroup
     (D : projectiveLineFan.cartierSubgroup) :
     p1PicardGroupEquivInt (projectiveLineFan.mkPicardGroup D) = p1DegreeHom D.1 := by
   rw [p1PicardGroupEquivInt, AddEquiv.trans_apply, IsRegular.picardEquivClass_apply,
     projectiveLineFan.picardToClassHom_mkPicardGroup, p1ClassGroupEquivInt_mkClassGroup]
+
 /-- Formula for `φ_D(v)` on `v 0 ≥ 0` on `projectiveLineFan`: `φ_D(v) = -(D ρ_+) * v 0`. -/
 theorem eval_p1SupportFunction_of_nonneg (D : projectiveLineFan.cartierSubgroup) {v : Fin 1 → ℝ}
     (hv : 0 ≤ v 0) : (projectiveLineFan.cartierEquivSupportFunction D).eval
@@ -812,6 +928,7 @@ theorem eval_p1SupportFunction_of_nonneg (D : projectiveLineFan.cartierSubgroup)
   rw [SupportFun.eval_def, projectiveLineFan.cartierEquivSupportFunction_apply_of_mem_cone D
     affineRayCone_mem_projectiveLineFan (p1Cartier_pos_witness D.1)
     ((mem_affineRayCone_iff v).2 hv), realCharacter_p1CharOfInt, Int.cast_neg]
+
 /-- Formula for `φ_D(v)` on `v 0 ≤ 0` on `projectiveLineFan`: `φ_D(v) = (D ρ_-) * v 0`. -/
 theorem eval_p1SupportFunction_of_nonpos (D : projectiveLineFan.cartierSubgroup) {v : Fin 1 → ℝ}
     (hv : v 0 ≤ 0) : (projectiveLineFan.cartierEquivSupportFunction D).eval
@@ -819,18 +936,21 @@ theorem eval_p1SupportFunction_of_nonpos (D : projectiveLineFan.cartierSubgroup)
   rw [SupportFun.eval_def, projectiveLineFan.cartierEquivSupportFunction_apply_of_mem_cone D
     negativeRayCone_mem_projectiveLineFan (p1Cartier_neg_witness D.1)
     ((mem_negativeRayCone_iff v).2 hv), realCharacter_p1CharOfInt]
+
 private lemma eval_p1_eq_realCharacter_pos (D : projectiveLineFan.cartierSubgroup) {v}
     (hv : v ∈ affineRayCone) : (projectiveLineFan.cartierEquivSupportFunction D).eval
       isComplete_projectiveLineFan v =
       projectiveLineFan.lattice.realCharacter (p1CharOfInt (-D.1 p1PosRay)) v := by
   rw [eval_p1SupportFunction_of_nonneg D ((mem_affineRayCone_iff v).1 hv),
     realCharacter_p1CharOfInt, Int.cast_neg]
+
 private lemma eval_p1_eq_realCharacter_neg (D : projectiveLineFan.cartierSubgroup) {v}
     (hv : v ∈ negativeRayCone) : (projectiveLineFan.cartierEquivSupportFunction D).eval
       isComplete_projectiveLineFan v =
       projectiveLineFan.lattice.realCharacter (p1CharOfInt (D.1 p1NegRay)) v := by
   rw [eval_p1SupportFunction_of_nonpos D ((mem_negativeRayCone_iff v).1 hv),
     realCharacter_p1CharOfInt]
+
 private lemma p1_char_eq_of_eq_on_maxCone {D : projectiveLineFan.cartierSubgroup}
     {σ : PointedCone ℝ (Fin 1 → ℝ)} (hσ : σ ∈ projectiveLineFan.maxCones) {m m₀ : (Fin 1 → ℤ) →+ ℤ}
     (hm : ∀ v ∈ σ, (projectiveLineFan.cartierEquivSupportFunction D).eval
@@ -841,12 +961,14 @@ private lemma p1_char_eq_of_eq_on_maxCone {D : projectiveLineFan.cartierSubgroup
     isComplete_projectiveLineFan hσ hm).trans
     ((projectiveLineFan.cartierEquivSupportFunction D).maxConeCharacter_unique
       isComplete_projectiveLineFan hσ hm₀).symm
+
 private lemma p1_eval_neg_one_sub (D : projectiveLineFan.cartierSubgroup) :
     projectiveLineFan.lattice.realCharacter (p1CharOfInt (-D.1 p1PosRay)) (-1) -
       (projectiveLineFan.cartierEquivSupportFunction D).eval isComplete_projectiveLineFan (-1) =
       (p1DegreeHom D.1 : ℝ) := by
   rw [eval_p1SupportFunction_of_nonpos D (by norm_num), realCharacter_p1CharOfInt,
     p1DegreeHom_apply]; simp only [Pi.neg_apply, Pi.one_apply, Int.cast_neg, Int.cast_add]; ring
+
 /-- On `projectiveLineFan`, `φ_D` is upper convex if and only if `0 ≤ deg(D)`. -/
 theorem isUpperConvex_projectiveLineFan_iff (D : projectiveLineFan.cartierSubgroup) :
     (projectiveLineFan.cartierEquivSupportFunction D).IsUpperConvex
@@ -869,6 +991,7 @@ theorem isUpperConvex_projectiveLineFan_iff (D : projectiveLineFan.cartierSubgro
         realCharacter_p1CharOfInt, eval_p1SupportFunction_of_nonneg D hv]; nlinarith
     · rw [p1_char_eq_of_eq_on_maxCone hσ hm fun _ ↦ eval_p1_eq_realCharacter_neg D,
         realCharacter_p1CharOfInt, eval_p1SupportFunction_of_nonpos D hv]
+
 /-- On `projectiveLineFan`, `φ_D` is strictly upper convex across `maxCones` iff `0 < deg(D)`. -/
 theorem isStrictlyUpperConvex_projectiveLineFan_iff (D : projectiveLineFan.cartierSubgroup) :
     (projectiveLineFan.cartierEquivSupportFunction D).IsStrictlyUpperConvex
@@ -889,6 +1012,7 @@ theorem isStrictlyUpperConvex_projectiveLineFan_iff (D : projectiveLineFan.carti
     · have hv0 : 0 < v 0 := lt_of_not_ge (mt (mem_negativeRayCone_iff v).2 hv)
       rw [p1_char_eq_of_eq_on_maxCone hσ hm fun _ ↦ eval_p1_eq_realCharacter_neg D,
         realCharacter_p1CharOfInt, eval_p1SupportFunction_of_nonneg D hv0.le]; nlinarith
+
 /-- Characterization of `Γ_M(d • D_-)` on `projectiveLineFan`: `m ∈ Γ_M(d • D_-) ↔ 0 ≤ m 1 ≤ d`. -/
 theorem mem_divisorGlobalSections_p1NegRay_iff (d : ℤ) (m : (Fin 1 → ℤ) →+ ℤ) :
     m ∈ projectiveLineFan.divisorGlobalSections (d • projectiveLineFan.primeWeilDivisor p1NegRay) ↔
@@ -903,6 +1027,7 @@ theorem mem_divisorGlobalSections_p1NegRay_iff (d : ℤ) (m : (Fin 1 → ℤ) �
     · simpa [projectiveLineFan.primeWeilDivisor_of_ne p1PosRay_ne_p1NegRay] using h0
     · rw [rayGenerator_p1NegRay, map_neg, Pi.smul_apply, projectiveLineFan.primeWeilDivisor_self,
         smul_eq_mul, mul_one]; omega
+
 private lemma divisorGlobalSections_p1NegRay_eq_image_Icc (d : ℤ) :
     projectiveLineFan.divisorGlobalSections (d • projectiveLineFan.primeWeilDivisor p1NegRay) =
       p1CharOfInt '' Set.Icc 0 d := by
@@ -911,6 +1036,7 @@ private lemma divisorGlobalSections_p1NegRay_eq_image_Icc (d : ℤ) :
   · have hx : x = x 0 • (1 : Fin 1 → ℤ) := by ext j; simp [Subsingleton.elim j 0]
     rw [p1CharOfInt_apply]; conv_rhs => rw [hx]; rw [map_zsmul, smul_eq_mul, mul_comm]
   · subst h; simpa [p1CharOfInt_apply] using hk
+
 /-- For every `d : ℕ`, `Γ_M(d • D_-)` on `projectiveLineFan` has cardinality `d + 1`. -/
 theorem ncard_divisorGlobalSections_p1NegRay (d : ℕ) : (projectiveLineFan.divisorGlobalSections
     ((d : ℤ) • projectiveLineFan.primeWeilDivisor p1NegRay)).ncard = d + 1 := by
@@ -918,16 +1044,19 @@ theorem ncard_divisorGlobalSections_p1NegRay (d : ℕ) : (projectiveLineFan.divi
     simpa [p1CharOfInt_apply] using DFunLike.congr_fun h 1
   rw [divisorGlobalSections_p1NegRay_eq_image_Icc, Set.ncard_image_of_injective _ hinj,
     ← Finset.coe_Icc, Set.ncard_coe_finset, Int.card_Icc]; omega
+
 /-- For every integer `d ≥ 0`, `((Γ_M(d • D_-)).ncard : ℤ) = d + 1`. -/
 theorem ncard_divisorGlobalSections_p1NegRay_of_nonneg {d : ℤ} (hd : 0 ≤ d) :
     ((projectiveLineFan.divisorGlobalSections
       (d • projectiveLineFan.primeWeilDivisor p1NegRay)).ncard : ℤ) = d + 1 := by
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hd
   exact_mod_cast ncard_divisorGlobalSections_p1NegRay n
+
 /-- For every negative integer `d < 0`, `Γ_M(d • D_-)` on `projectiveLineFan` is empty. -/
 theorem divisorGlobalSections_p1NegRay_eq_empty_of_neg {d : ℤ} (hd : d < 0) :
     projectiveLineFan.divisorGlobalSections (d • projectiveLineFan.primeWeilDivisor p1NegRay) =
       ∅ := by ext m; rw [mem_divisorGlobalSections_p1NegRay_iff]; simp; omega
+
 /-- Positive witness: `projectiveLineFan` carries a strictly upper convex support function. -/
 theorem exists_isStrictlyUpperConvex_projectiveLineFan : ∃ φ : projectiveLineFan.SupportFun,
     φ.IsStrictlyUpperConvex isComplete_projectiveLineFan :=
@@ -935,12 +1064,14 @@ theorem exists_isStrictlyUpperConvex_projectiveLineFan : ∃ φ : projectiveLine
     (isCartierDivisor_projectiveLineFan (projectiveLineFan.primeWeilDivisor p1NegRay))⟩,
     (isStrictlyUpperConvex_projectiveLineFan_iff _).2
       (p1DegreeHom_primeWeilDivisor_neg.symm ▸ zero_lt_one)⟩
+
 /-- Separating witness: `projectiveLineFan` has an upper convex non-strict support function. -/
 theorem exists_isUpperConvex_and_not_isStrictlyUpperConvex_projectiveLineFan :
     ∃ φ : projectiveLineFan.SupportFun, φ.IsUpperConvex isComplete_projectiveLineFan ∧
       ¬ φ.IsStrictlyUpperConvex isComplete_projectiveLineFan :=
   ⟨projectiveLineFan.cartierEquivSupportFunction 0, (isUpperConvex_projectiveLineFan_iff 0).2
     (by simp), mt (isStrictlyUpperConvex_projectiveLineFan_iff 0).1 (by simp)⟩
+
 /-- Negative witness: `projectiveLineFan` carries a non-upper-convex support function. -/
 theorem exists_not_isUpperConvex_projectiveLineFan : ∃ φ : projectiveLineFan.SupportFun,
     ¬ φ.IsUpperConvex isComplete_projectiveLineFan ∧

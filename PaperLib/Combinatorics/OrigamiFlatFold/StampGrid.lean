@@ -52,10 +52,13 @@ def stampCreaseEquivSum (m n : ℕ) :
 
 @[simp, grind =] lemma stampCreaseEquivSum_horiz {m n : ℕ} (r : Fin (m - 1)) (c : Fin n) :
     stampCreaseEquivSum m n (.horiz r c) = .inl (r, c) := rfl
+
 @[simp, grind =] lemma stampCreaseEquivSum_vert {m n : ℕ} (r : Fin m) (c : Fin (n - 1)) :
     stampCreaseEquivSum m n (.vert r c) = .inr (r, c) := rfl
+
 @[simp, grind =] lemma stampCreaseEquivSum_symm_inl {m n : ℕ} (p : Fin (m - 1) × Fin n) :
     (stampCreaseEquivSum m n).symm (.inl p) = .horiz p.1 p.2 := rfl
+
 @[simp, grind =] lemma stampCreaseEquivSum_symm_inr {m n : ℕ} (p : Fin m × Fin (n - 1)) :
     (stampCreaseEquivSum m n).symm (.inr p) = .vert p.1 p.2 := rfl
 
@@ -78,15 +81,19 @@ def stampVertexMV {m n : ℕ} (f : MVAssignment (StampCrease m n))
 @[simp, grind =] lemma stampVertexMV_zero {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
     stampVertexMV f r c 0 = f (.horiz r ⟨c.1, by omega⟩) := rfl
+
 @[simp, grind =] lemma stampVertexMV_one {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
     stampVertexMV f r c 1 = f (.vert ⟨r.1, by omega⟩ c) := rfl
+
 @[simp, grind =] lemma stampVertexMV_two {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
     stampVertexMV f r c 2 = f (.horiz r ⟨c.1 + 1, by omega⟩) := rfl
+
 @[simp, grind =] lemma stampVertexMV_three {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
     stampVertexMV f r c 3 = f (.vert ⟨r.1 + 1, by omega⟩ c) := rfl
+
 @[simp] lemma stampVertexMV_flip {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
     stampVertexMV f.flip r c = (stampVertexMV f r c).flip :=
@@ -100,6 +107,7 @@ def IsLocallyMaekawaGrid {m n : ℕ} (f : MVAssignment (StampCrease m n)) : Prop
 lemma isLocallyMaekawaGrid_def {m n : ℕ} (f : MVAssignment (StampCrease m n)) :
     IsLocallyMaekawaGrid f ↔
       ∀ (r : Fin (m - 1)) (c : Fin (n - 1)), (stampVertexMV f r c).SatisfiesMaekawa := Iff.rfl
+
 @[grind =] lemma isLocallyMaekawaGrid_iff {m n : ℕ} (f : MVAssignment (StampCrease m n)) :
     IsLocallyMaekawaGrid f ↔
       ∀ (r : Fin (m - 1)) (c : Fin (n - 1)), (stampVertexMV f r c).SatisfiesMaekawa := Iff.rfl
@@ -169,15 +177,19 @@ def locallyMaekawaGridEquiv {m n : ℕ} (hm : 1 ≤ m) :
 @[simp, grind =] lemma locallyMaekawaGridEquiv_apply_inl {m n : ℕ} (hm : 1 ≤ m)
     (f : Subtype (IsLocallyMaekawaGrid (m := m) (n := n))) (p : Fin (m - 1) × Fin n) :
     locallyMaekawaGridEquiv hm f (.inl p) = f.1 (.horiz p.1 p.2) := by rfl
+
 @[simp, grind =] lemma locallyMaekawaGridEquiv_apply_inr {m n : ℕ} (hm : 1 ≤ m)
     (f : Subtype (IsLocallyMaekawaGrid (m := m) (n := n))) (c : Fin (n - 1)) :
     locallyMaekawaGridEquiv hm f (.inr c) = f.1 (.vert ⟨0, hm⟩ c) := by rfl
+
 @[simp, grind =] lemma locallyMaekawaGridEquiv_symm_horiz {m n : ℕ} (hm : 1 ≤ m)
     (g : MVAssignment ((Fin (m - 1) × Fin n) ⊕ Fin (n - 1))) (r : Fin (m - 1)) (c : Fin n) :
     ((locallyMaekawaGridEquiv hm).symm g).1 (.horiz r c) = g (.inl (r, c)) := by rfl
+
 @[simp, grind =] lemma locallyMaekawaGridEquiv_symm_vert_zero {m n : ℕ} (hm : 1 ≤ m)
     (g : MVAssignment ((Fin (m - 1) × Fin n) ⊕ Fin (n - 1))) (c : Fin (n - 1)) :
     ((locallyMaekawaGridEquiv hm).symm g).1 (.vert ⟨0, hm⟩ c) = g (.inr c) := by rfl
+
 @[simp, grind =] lemma locallyMaekawaGridEquiv_symm_vert_succ {m n : ℕ} (hm : 1 ≤ m)
     (g : MVAssignment ((Fin (m - 1) × Fin n) ⊕ Fin (n - 1)))
     (r : Fin (m - 1)) (c : Fin (n - 1)) :
@@ -233,6 +245,7 @@ lemma respectsStampCreaseOrder_def {m n : ℕ} (f : MVAssignment (StampCrease m 
         σ (⟨r.1, by omega⟩, c) < σ (⟨r.1 + 1, by omega⟩, c)) ∧
       (∀ (r : Fin m) (c : Fin (n - 1)), (-1 : ℤ) ^ (r.1 + c.1) * (f (.vert r c)).toInt = 1 ↔
         σ (r, ⟨c.1, by omega⟩) < σ (r, ⟨c.1 + 1, by omega⟩)) := Iff.rfl
+
 @[grind =] lemma respectsStampCreaseOrder_iff {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (σ : (Fin m × Fin n) ≃ Fin (m * n)) :
     RespectsStampCreaseOrder f σ ↔
@@ -282,6 +295,7 @@ lemma isStampGridLayering_def {m n : ℕ} (f : MVAssignment (StampCrease m n))
       (∀ (r₁ r₂ : Fin m) (c₁ c₂ : Fin (n - 1)), c₁.1 % 2 = c₂.1 % 2 →
         ¬ IntervalsCross (σ (r₁, ⟨c₁.1, by omega⟩)) (σ (r₁, ⟨c₁.1 + 1, by omega⟩))
           (σ (r₂, ⟨c₂.1, by omega⟩)) (σ (r₂, ⟨c₂.1 + 1, by omega⟩))) := Iff.rfl
+
 @[grind =] lemma isStampGridLayering_iff {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (σ : (Fin m × Fin n) ≃ Fin (m * n)) :
     IsStampGridLayering f σ ↔ RespectsStampCreaseOrder f σ ∧
@@ -354,6 +368,7 @@ def IsFoldableStampGrid {m n : ℕ} (f : MVAssignment (StampCrease m n)) : Prop 
 
 lemma isFoldableStampGrid_def {m n : ℕ} (f : MVAssignment (StampCrease m n)) :
     IsFoldableStampGrid f ↔ ∃ σ : (Fin m × Fin n) ≃ Fin (m * n), IsStampGridLayering f σ := Iff.rfl
+
 @[grind =] lemma isFoldableStampGrid_iff {m n : ℕ} (f : MVAssignment (StampCrease m n)) :
     IsFoldableStampGrid f ↔ ∃ σ : (Fin m × Fin n) ≃ Fin (m * n), IsStampGridLayering f σ := Iff.rfl
 
@@ -423,10 +438,13 @@ def transposeCrease (m n : ℕ) : StampCrease n m ≃ StampCrease m n where
 
 @[simp, grind =] lemma transposeCrease_horiz {m n : ℕ} (r : Fin (n - 1)) (c : Fin m) :
     transposeCrease m n (.horiz r c) = .vert c r := rfl
+
 @[simp, grind =] lemma transposeCrease_vert {m n : ℕ} (r : Fin n) (c : Fin (m - 1)) :
     transposeCrease m n (.vert r c) = .horiz c r := rfl
+
 @[simp, grind =] lemma transposeCrease_symm (m n : ℕ) :
     (transposeCrease m n).symm = transposeCrease n m := by ext e; cases e <;> rfl
+
 @[simp] lemma transposeCrease_transposeCrease {m n : ℕ} (e : StampCrease n m) :
     transposeCrease n m (transposeCrease m n e) = e := by cases e <;> rfl
 
@@ -439,8 +457,10 @@ def transposeMV (m n : ℕ) : MVAssignment (StampCrease m n) ≃ MVAssignment (S
 
 @[simp, grind =] lemma transposeMV_apply {m n : ℕ} (f : MVAssignment (StampCrease m n))
     (e : StampCrease n m) : transposeMV m n f e = f (transposeCrease m n e) := rfl
+
 @[simp, grind =] lemma transposeMV_symm (m n : ℕ) :
     (transposeMV m n).symm = transposeMV n m := by ext f e; rfl
+
 @[simp] lemma transposeMV_transposeMV {m n : ℕ} (f : MVAssignment (StampCrease m n)) :
     transposeMV n m (transposeMV m n f) = f := (transposeMV m n).symm_apply_apply f
 
@@ -455,6 +475,7 @@ def transposeLayerEquiv (m n : ℕ) :
 @[simp, grind =] lemma transposeLayerEquiv_apply {m n : ℕ}
     (σ : (Fin m × Fin n) ≃ Fin (m * n)) (r : Fin n) (c : Fin m) :
     transposeLayerEquiv m n σ (r, c) = finCongr (Nat.mul_comm m n) (σ (c, r)) := rfl
+
 @[simp, grind =] lemma transposeLayerEquiv_symm {m n : ℕ} :
     (transposeLayerEquiv m n).symm = transposeLayerEquiv n m := by ext τ ⟨r, c⟩; rfl
 

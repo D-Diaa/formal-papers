@@ -236,32 +236,41 @@ variable {X : Scheme.{u}}
 
 /-- The non-regular locus (classical singular locus over a perfect field) `X.regularLocusᶜ`. -/
 def nonRegularLocus (X : Scheme.{u}) : Set X := X.regularLocusᶜ
+
 /-- Definitional unfolding of `Scheme.nonRegularLocus`. -/
 theorem nonRegularLocus_def (X : Scheme.{u}) : nonRegularLocus X = X.regularLocusᶜ := by rfl
+
 /-- `x ∈ nonRegularLocus X` iff the stalk `𝒪_{X,x}` is not a regular local ring. -/
 @[simp, grind =] theorem mem_nonRegularLocus_iff {x : X} :
     x ∈ nonRegularLocus X ↔ ¬ IsRegularLocalRing (X.presheaf.stalk x) := by exact Iff.rfl
+
 /-- Complement of `nonRegularLocus X` is `X.regularLocus`. -/
 @[simp, grind =] theorem compl_nonRegularLocus (X : Scheme.{u}) :
     (nonRegularLocus X)ᶜ = X.regularLocus := compl_compl _
+
 /-- Every regular scheme has empty non-regular locus. -/
 @[simp] theorem nonRegularLocus_eq_empty_of_isRegular (X : Scheme.{u}) [IsRegular X] :
     nonRegularLocus X = ∅ := by rw [nonRegularLocus_def, regularLocus_eq_univ X, Set.compl_univ]
+
 /-- A locally Noetherian scheme is regular iff its non-regular locus is empty. -/
 theorem nonRegularLocus_eq_empty_iff [IsLocallyNoetherian X] :
     nonRegularLocus X = ∅ ↔ IsRegular X := by
   rw [nonRegularLocus_def, Set.compl_empty_iff, regularLocus_eq_univ_iff]
+
 /-- The generic point of an integral scheme is not in `nonRegularLocus X`. -/
 theorem genericPoint_notMem_nonRegularLocus (X : Scheme.{u}) [IsIntegral X] :
     genericPoint X ∉ nonRegularLocus X := fun h ↦ h (genericPoint_mem_regularLocus X)
+
 /-- `nonRegularLocus X` is stable under specialization. -/
 theorem stableUnderSpecialization_nonRegularLocus (X : Scheme.{u}) :
     StableUnderSpecialization (nonRegularLocus X) :=
   stableUnderSpecialization_compl_regularLocus X
+
 /-- For `X` locally of finite type over a perfect field `k`, `nonRegularLocus X` is closed. -/
 theorem isClosed_nonRegularLocus_of_perfectField {k : Type u} [Field k] [PerfectField k]
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] : IsClosed (nonRegularLocus X) :=
   (Hom.isOpen_regularLocus_of_perfectField f).isClosed_compl
+
 /-- On a locally Noetherian normal scheme, every non-regular point has coheight at least `2`. -/
 theorem two_le_coheight_of_mem_nonRegularLocus [IsLocallyNoetherian X] [IsNormalScheme X]
     {x : X} (hx : x ∈ nonRegularLocus X) : 2 ≤ Order.coheight x :=
@@ -346,24 +355,30 @@ variable {X S : Scheme.{u}}
 
 /-- The non-smooth locus of a morphism `f : X ⟶ S` locally of finite presentation. -/
 def nonSmoothLocus (f : X ⟶ S) [LocallyOfFinitePresentation f] : Set X := (f.smoothLocus : Set X)ᶜ
+
 /-- Definitional unfolding of `Scheme.Hom.nonSmoothLocus`. -/
 theorem nonSmoothLocus_def (f : X ⟶ S) [LocallyOfFinitePresentation f] :
     nonSmoothLocus f = (f.smoothLocus : Set X)ᶜ := by rfl
+
 /-- Membership in `nonSmoothLocus f` is non-membership in `f.smoothLocus`. -/
 @[simp, grind =] theorem mem_nonSmoothLocus_iff (f : X ⟶ S) [LocallyOfFinitePresentation f]
     {x : X} : x ∈ nonSmoothLocus f ↔ x ∉ f.smoothLocus := by exact Iff.rfl
+
 /-- The non-smooth locus of a morphism locally of finite presentation is closed. -/
 theorem isClosed_nonSmoothLocus (f : X ⟶ S) [LocallyOfFinitePresentation f] :
     IsClosed (nonSmoothLocus f) := f.smoothLocus.isOpen.isClosed_compl
+
 /-- Over a regular base `S`, `nonRegularLocus X ⊆ nonSmoothLocus f`. -/
 theorem nonRegularLocus_subset_nonSmoothLocus (f : X ⟶ S) [LocallyOfFinitePresentation f]
     [TauCeti.AlgebraicGeometry.IsRegular S] : nonRegularLocus X ⊆ nonSmoothLocus f :=
   Set.compl_subset_compl.mpr f.smoothLocus_subset_regularLocus
+
 /-- Over a perfect field `k`, `nonRegularLocus X = nonSmoothLocus f`. -/
 theorem nonRegularLocus_eq_nonSmoothLocus_of_perfectField {k : Type u} [Field k] [PerfectField k]
     (f : X ⟶ Spec (.of k)) [LocallyOfFinitePresentation f] :
     nonRegularLocus X = nonSmoothLocus f := by
   rw [nonRegularLocus_def, nonSmoothLocus_def, f.smoothLocus_eq_regularLocus_of_perfectField]
+
 /-- A morphism locally of finite presentation is smooth iff its non-smooth locus is empty. -/
 theorem nonSmoothLocus_eq_empty_iff_smooth (f : X ⟶ S) [LocallyOfFinitePresentation f] :
     nonSmoothLocus f = ∅ ↔ Smooth f := by
@@ -410,21 +425,28 @@ instance instAddCommGroup : AddCommGroup (DerivationJet d hd_add hd_mul M) :=
 
 /-- `fst` of `0`. -/
 @[simp, grind =] lemma zero_fst : (0 : DerivationJet d hd_add hd_mul M).fst = 0 := by rfl
+
 /-- `snd` of `0`. -/
 @[simp, grind =] lemma zero_snd : (0 : DerivationJet d hd_add hd_mul M).snd = 0 := by rfl
+
 /-- `fst` of a sum. -/
 @[simp, grind =] lemma add_fst (x y : DerivationJet d hd_add hd_mul M) :
     (x + y).fst = x.fst + y.fst := by rfl
+
 /-- `snd` of a sum. -/
 @[simp, grind =] lemma add_snd (x y : DerivationJet d hd_add hd_mul M) :
     (x + y).snd = x.snd + y.snd := by rfl
+
 /-- `fst` of negation. -/
 @[simp, grind =] lemma neg_fst (x : DerivationJet d hd_add hd_mul M) : (-x).fst = -x.fst := by rfl
+
 /-- `snd` of negation. -/
 @[simp, grind =] lemma neg_snd (x : DerivationJet d hd_add hd_mul M) : (-x).snd = -x.snd := by rfl
+
 /-- `fst` of a difference. -/
 @[simp, grind =] lemma sub_fst (x y : DerivationJet d hd_add hd_mul M) :
     (x - y).fst = x.fst - y.fst := by rfl
+
 /-- `snd` of a difference. -/
 @[simp, grind =] lemma sub_snd (x y : DerivationJet d hd_add hd_mul M) :
     (x - y).snd = x.snd - y.snd := by rfl
@@ -466,6 +488,7 @@ instance instModule : Module A (DerivationJet d hd_add hd_mul M) where
 /-- `fst` of scalar multiplication. -/
 @[simp, grind =] lemma smul_fst (a : A) (x : DerivationJet d hd_add hd_mul M) :
     (a • x).fst = a • x.fst := by rfl
+
 /-- `snd` of scalar multiplication. -/
 @[simp, grind =] lemma smul_snd (a : A) (x : DerivationJet d hd_add hd_mul M) :
     (a • x).snd = a • x.snd - d a ⊗ₜ[A] x.fst := by rfl
@@ -558,9 +581,11 @@ noncomputable def jetRightHom : A →+* TrivSqZeroExt A Ω[A⁄R] where
 theorem jetRightHom_apply (a : A) :
     jetRightHom R A a =
       TrivSqZeroExt.inl a + TrivSqZeroExt.inr (KaehlerDifferential.D R A a) := by rfl
+
 /-- `fst` of `jetRightHom R A a`. -/
 @[simp, grind =] lemma jetRightHom_fst (a : A) : (jetRightHom R A a).fst = a := by
   simp [jetRightHom_apply]
+
 /-- `snd` of `jetRightHom R A a`. -/
 @[simp, grind =] lemma jetRightHom_snd (a : A) :
     (jetRightHom R A a).snd = KaehlerDifferential.D R A a := by simp [jetRightHom_apply]
@@ -570,6 +595,7 @@ noncomputable def jetRightAlgHom [IsScalarTower R Aᵐᵒᵖ Ω[A⁄R]] :
     A →ₐ[R] TrivSqZeroExt A Ω[A⁄R] :=
   { jetRightHom R A with
     commutes' r := by apply TrivSqZeroExt.ext <;> simp [TrivSqZeroExt.algebraMap_eq_inl'] }
+
 /-- Explicit formula for `jetRightAlgHom R A`. -/
 theorem jetRightAlgHom_apply [IsScalarTower R Aᵐᵒᵖ Ω[A⁄R]] (a : A) :
     jetRightAlgHom R A a =
@@ -626,41 +652,54 @@ noncomputable def jetMap [Module R M] [IsScalarTower R A M] :
 /-- Canonical `A`-linear projection `π : J¹_{A/R}(M) →ₗ[A] M`. -/
 noncomputable def jetProj : firstJetModule R A M →ₗ[A] M where
   toFun x := x.fst; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 /-- Canonical `A`-linear inclusion `ι : Ω[A⁄R] ⊗[A] M →ₗ[A] J¹_{A/R}(M)`. -/
 noncomputable def jetIncl : TensorProduct A Ω[A⁄R] M →ₗ[A] firstJetModule R A M where
   toFun η := ⟨0, η⟩
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
+
 /-- `fst` of `jetMapAdd`. -/
 @[simp, grind =] lemma jetMapAdd_fst (m : M) : (jetMapAdd R A M m).fst = m := by rfl
+
 /-- `snd` of `jetMapAdd`. -/
 @[simp, grind =] lemma jetMapAdd_snd (m : M) : (jetMapAdd R A M m).snd = 0 := by rfl
+
 /-- Evaluation of `jetProj`. -/
 @[simp, grind =] lemma jetProj_apply (x : firstJetModule R A M) : jetProj R A M x = x.fst := by rfl
+
 /-- `fst` of `jetIncl`. -/
 @[simp, grind =] lemma jetIncl_fst (η : TensorProduct A Ω[A⁄R] M) :
     (jetIncl R A M η).fst = 0 := by rfl
+
 /-- `snd` of `jetIncl`. -/
 @[simp, grind =] lemma jetIncl_snd (η : TensorProduct A Ω[A⁄R] M) :
     (jetIncl R A M η).snd = η := by rfl
+
 /-- `jetProj` splits `jetMapAdd`. -/
 @[grind =] lemma jetProj_jetMapAdd (m : M) : jetProj R A M (jetMapAdd R A M m) = m := by rfl
+
 /-- `jetProj` vanishes on `jetIncl`. -/
 @[grind =] lemma jetProj_jetIncl (η : TensorProduct A Ω[A⁄R] M) :
     jetProj R A M (jetIncl R A M η) = 0 := by rfl
+
 /-- `jetProj ∘ jetIncl = 0`. -/
 @[simp, grind =] lemma jetProj_comp_jetIncl : (jetProj R A M).comp (jetIncl R A M) = 0 := by
   ext ω m; rfl
+
 /-- `jetProj` is surjective for every `A`-module `M`. -/
 theorem jetProj_surjective : Function.Surjective (jetProj R A M) :=
   fun m ↦ ⟨jetMapAdd R A M m, rfl⟩
+
 /-- `jetIncl` is injective for every `A`-module `M`. -/
 theorem jetIncl_injective : Function.Injective (jetIncl R A M) :=
   fun _ _ h ↦ congrArg DerivationJet.snd h
+
 /-- Exactness of `0 → Ω[A⁄R] ⊗[A] M → J¹_{A/R}(M) → M → 0`. -/
 theorem ker_jetProj_eq_range_jetIncl :
     LinearMap.ker (jetProj R A M) = LinearMap.range (jetIncl R A M) := by
   ext x; exact ⟨fun hx ↦ ⟨x.snd, DerivationJet.ext hx.symm rfl⟩, fun ⟨_, h⟩ ↦ h ▸ rfl⟩
+
 /-- **Leibniz rule:** `j¹(a • m) = a • j¹(m) + ι(d a ⊗ₜ m)`. -/
 theorem jetMapAdd_smul (a : A) (m : M) :
     jetMapAdd R A M (a • m) =
@@ -670,6 +709,7 @@ theorem jetMapAdd_smul (a : A) (m : M) :
 /-- For `M = A`, `firstJetModule R A A ≃ₗ[A] A × Ω[A⁄R]`. -/
 noncomputable def firstJetModuleSelfEquiv : firstJetModule R A A ≃ₗ[A] A × Ω[A⁄R] :=
   DerivationJet.selfEquiv
+
 /-- Under `firstJetModuleSelfEquiv`, `j¹(a)` corresponds to `(a, d a)`. -/
 @[simp, grind =] lemma firstJetModuleSelfEquiv_jetMapAdd (a : A) :
     firstJetModuleSelfEquiv R A (jetMapAdd R A A a) = (a, KaehlerDifferential.D R A a) := by
@@ -841,6 +881,7 @@ noncomputable def presheafFirstJet (L : X.Modules) :
 noncomputable def firstJetSheaf (L : X.Modules) : X.Modules :=
   (PresheafOfModules.sheafification (R := X.ringCatSheaf) (𝟙 X.ringCatSheaf.obj)).obj
     (presheafFirstJet f L)
+
 /-- Definitional unfolding of `firstJetSheaf`. -/
 theorem firstJetSheaf_def (L : X.Modules) :
     firstJetSheaf f L =
@@ -1240,6 +1281,7 @@ theorem isFiniteLocallyFree_firstJetSheaf [Smooth f] (L : InvertibleSheaf X) :
 `FiniteLocallyFreeSheaf X`. -/
 noncomputable def firstJetFiniteLocallyFree [Smooth f] (L : InvertibleSheaf X) :
     FiniteLocallyFreeSheaf X := ⟨firstJetSheaf f L.obj, isFiniteLocallyFree_firstJetSheaf f L⟩
+
 /-- The underlying `𝒪_X`-module of `firstJetFiniteLocallyFree f L` is `firstJetSheaf f L.obj`. -/
 @[simp, grind =] lemma firstJetFiniteLocallyFree_obj [Smooth f] (L : InvertibleSheaf X) :
     (firstJetFiniteLocallyFree f L).obj = firstJetSheaf f L.obj := by rfl

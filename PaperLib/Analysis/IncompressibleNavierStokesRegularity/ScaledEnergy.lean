@@ -61,10 +61,12 @@ private lemma qmp_restrict_preimage {α β : Type*} [MeasurableSpace α] [Measur
     rw [Measure.map_apply e.measurable hE, Measure.restrict_apply (e.measurable hE), ← hpre,
       ← preimage_inter, ← Measure.map_apply e.measurable (hE.inter hT), hmap, smul_apply,
       smul_eq_mul, hνE, mul_zero]⟩
+
 private lemma integrable_of_mp {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [NormedAddCommGroup E] {μ : Measure α} {ν : Measure β} {f : β → E} {g : α → β}
     (hf : Integrable f ν) (hg : MeasurePreserving g μ ν) : Integrable (f ∘ g) μ :=
   memLp_one_iff_integrable.mp ((memLp_one_iff_integrable.mpr hf).comp_measurePreserving hg)
+
 private lemma integrable_of_qmp_smul {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [NormedAddCommGroup E] {μ : Measure α} {ν : Measure β} {f : β → E} (e : α ≃ᵐ β) {c : ℝ≥0∞}
     (hc : c ≠ ⊤) (hmap : Measure.map e μ = c • ν) {S : Set α} {T : Set β}
@@ -77,6 +79,7 @@ private lemma integrable_of_qmp_smul {α β E : Type*} [MeasurableSpace α] [Mea
   have hf_smul : Integrable f (c • (ν.restrict T)) := hf.smul_measure hc
   rw [← heq] at hf_smul
   exact (integrable_map_measure hf_smul.aestronglyMeasurable e.measurable.aemeasurable).mp hf_smul
+
 private lemma integrableOn_norm_pow_three_of_ten_div_three {z₀ : Spacetime3} {a : ℝ}
     {f : Spacetime3 → Vec3}
     (hf_m : AEStronglyMeasurable f (volume.restrict (parabolicCyl z₀ a)))
@@ -90,16 +93,19 @@ private lemma integrableOn_norm_pow_three_of_ten_div_three {z₀ : Spacetime3} {
   have hm3 := hm103.mono_exponent (ENNReal.ofReal_le_ofReal (by norm_num : (3 : ℝ) ≤ 10 / 3))
   simpa [IntegrableOn, ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3), Real.rpow_ofNat]
     using hm3.integrable_norm_rpow (by norm_num) ENNReal.ofReal_ne_top
+
 private lemma scaledL3VelC_nonneg_aux (u : Spacetime3 → Vec3) (z₀ : Spacetime3) (r : ℝ) :
     0 ≤ scaledL3VelC u z₀ r := by
   rw [scaledL3VelC_apply]
   exact mul_nonneg (inv_nonneg.mpr (sq_nonneg r))
     (setIntegral_nonneg (measurableSet_parabolicCyl _ _) fun _ _ ↦ pow_nonneg (norm_nonneg _) 3)
+
 private lemma scaledPressureD_nonneg_aux (π : Spacetime3 → ℝ) (z₀ : Spacetime3) (r : ℝ) :
     0 ≤ scaledPressureD π z₀ r := by
   rw [scaledPressureD_apply]
   exact mul_nonneg (inv_nonneg.mpr (sq_nonneg r)) (setIntegral_nonneg
     (measurableSet_parabolicCyl _ _) fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _)
+
 private lemma scaledDirichletE_nonneg_aux (u : Spacetime3 → Vec3) (z₀ : Spacetime3) {r : ℝ}
     (hr : 0 ≤ r) : 0 ≤ scaledDirichletE u z₀ r := by
   rw [scaledDirichletE_apply]
@@ -115,9 +121,11 @@ solenoidal initial datum $u_0 \in L^2(\mathbb{R}^3)$. -/
 def LerayGlobalWeakExistenceAt (T : ℝ) (u₀ : Vec3 → Vec3) : Prop :=
   MemLp u₀ 2 volume → IsDistributionalDivFreeOn Set.univ u₀ →
     ∃ u : Spacetime3 → Vec3, IsLerayHopfWeakSolution T u₀ u
+
 lemma lerayGlobalWeakExistenceAt_def (T : ℝ) (u₀ : Vec3 → Vec3) :
     LerayGlobalWeakExistenceAt T u₀ = (MemLp u₀ 2 volume → IsDistributionalDivFreeOn Set.univ u₀ →
       ∃ u : Spacetime3 → Vec3, IsLerayHopfWeakSolution T u₀ u) := rfl
+
 @[grind =] lemma lerayGlobalWeakExistenceAt_iff {T : ℝ} {u₀ : Vec3 → Vec3} :
     LerayGlobalWeakExistenceAt T u₀ ↔ (MemLp u₀ 2 volume → IsDistributionalDivFreeOn Set.univ u₀ →
       ∃ u : Spacetime3 → Vec3, IsLerayHopfWeakSolution T u₀ u) := Iff.rfl
@@ -127,8 +135,10 @@ $T > 0$ and divergence-free initial velocity $u_0 \in L^2(\mathbb{R}^3)$, there 
 Leray–Hopf weak solution $u$ on $\mathbb{R}^3 \times (0, T)$ with initial velocity $u_0$. -/
 def LerayGlobalWeakExistence : Prop :=
   ∀ (T : ℝ), 0 < T → ∀ u₀ : Vec3 → Vec3, LerayGlobalWeakExistenceAt T u₀
+
 lemma lerayGlobalWeakExistence_def : LerayGlobalWeakExistence =
     (∀ (T : ℝ), 0 < T → ∀ u₀ : Vec3 → Vec3, LerayGlobalWeakExistenceAt T u₀) := rfl
+
 @[simp, grind =] lemma lerayGlobalWeakExistence_iff : LerayGlobalWeakExistence ↔
     ∀ (T : ℝ), 0 < T → ∀ u₀ : Vec3 → Vec3, LerayGlobalWeakExistenceAt T u₀ := Iff.rfl
 
@@ -145,10 +155,12 @@ def CKNLerayHopfL4SuitableAt (T : ℝ) (u₀ : Vec3 → Vec3) (u : Spacetime3 �
   IsLerayHopfWeakSolution T u₀ u →
     IntegrableOn (fun z ↦ ‖u z‖ ^ 4) (Set.univ ×ˢ Set.Ioo 0 T) volume →
     ∃ π : Spacetime3 → ℝ, IsSuitableWeakSolutionOn Set.univ 0 T u π
+
 lemma cknLerayHopfL4SuitableAt_def (T : ℝ) (u₀ : Vec3 → Vec3) (u : Spacetime3 → Vec3) :
     CKNLerayHopfL4SuitableAt T u₀ u = (IsLerayHopfWeakSolution T u₀ u →
       IntegrableOn (fun z ↦ ‖u z‖ ^ 4) (Set.univ ×ˢ Set.Ioo 0 T) volume →
       ∃ π : Spacetime3 → ℝ, IsSuitableWeakSolutionOn Set.univ 0 T u π) := rfl
+
 @[grind =] lemma cknLerayHopfL4SuitableAt_iff {T : ℝ} {u₀ : Vec3 → Vec3} {u : Spacetime3 → Vec3} :
     CKNLerayHopfL4SuitableAt T u₀ u ↔ (IsLerayHopfWeakSolution T u₀ u →
       IntegrableOn (fun z ↦ ‖u z‖ ^ 4) (Set.univ ×ˢ Set.Ioo 0 T) volume →
@@ -160,8 +172,10 @@ solution $u$ on $\mathbb{R}^3 \times (0, T)$ satisfying $\|u\|^4 \in L^1(\mathbb
 $\mathbb{R}^3 \times (0, T)$. -/
 def CKNLerayHopfL4Suitable : Prop :=
   ∀ (T : ℝ) (u₀ : Vec3 → Vec3) (u : Spacetime3 → Vec3), CKNLerayHopfL4SuitableAt T u₀ u
+
 lemma cknLerayHopfL4Suitable_def : CKNLerayHopfL4Suitable =
     (∀ (T : ℝ) (u₀ : Vec3 → Vec3) (u : Spacetime3 → Vec3), CKNLerayHopfL4SuitableAt T u₀ u) := rfl
+
 @[simp, grind =] lemma cknLerayHopfL4Suitable_iff : CKNLerayHopfL4Suitable ↔
     ∀ (T : ℝ) (u₀ : Vec3 → Vec3) (u : Spacetime3 → Vec3), CKNLerayHopfL4SuitableAt T u₀ u := Iff.rfl
 
@@ -185,9 +199,11 @@ $\mathbb{R}^3 \times (0, T)$ whose points in $\mathbb{R}^3 \times (0, T]$ are al
 def CKNSlabSmoothOfRegularPointsAt (T : ℝ) (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ) : Prop :=
   IsSuitableWeakSolutionOn Set.univ 0 T u π →
     (∀ z₀ ∈ closedTopSlab T, IsRegularPointAt u z₀) → IsSmoothOnSlab u T
+
 lemma cknSlabSmoothOfRegularPointsAt_def (T : ℝ) (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ) :
     CKNSlabSmoothOfRegularPointsAt T u π = (IsSuitableWeakSolutionOn Set.univ 0 T u π →
       (∀ z₀ ∈ closedTopSlab T, IsRegularPointAt u z₀) → IsSmoothOnSlab u T) := rfl
+
 @[grind =] lemma cknSlabSmoothOfRegularPointsAt_iff {T : ℝ} {u : Spacetime3 → Vec3}
     {π : Spacetime3 → ℝ} : CKNSlabSmoothOfRegularPointsAt T u π ↔
       (IsSuitableWeakSolutionOn Set.univ 0 T u π →
@@ -200,9 +216,11 @@ space-time smooth on $\mathbb{R}^3 \times (0, T]$. -/
 def CKNSlabSmoothOfRegularPoints : Prop :=
   ∀ (T : ℝ), 0 < T → ∀ (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ),
     CKNSlabSmoothOfRegularPointsAt T u π
+
 lemma cknSlabSmoothOfRegularPoints_def : CKNSlabSmoothOfRegularPoints =
     (∀ (T : ℝ), 0 < T → ∀ (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ),
       CKNSlabSmoothOfRegularPointsAt T u π) := rfl
+
 @[simp, grind =] lemma cknSlabSmoothOfRegularPoints_iff : CKNSlabSmoothOfRegularPoints ↔
     ∀ (T : ℝ), 0 < T → ∀ (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ),
       CKNSlabSmoothOfRegularPointsAt T u π := Iff.rfl
@@ -237,6 +255,7 @@ def HasLocalL4GagliardoBoundOn (t₁ t₂ B : ℝ) (u : Spacetime3 → Vec3) : P
         (∫ x in euclidBall x₀ r, ‖u (x, t)‖ ^ 4) ≤ B ^ 2 * (r⁻¹ *
           √(∫ x in euclidBall x₀ (2 * r), ‖u (x, t)‖ ^ 2) +
             √(∫ x in euclidBall x₀ (2 * r), velGradNormSq (G x))) ^ 2
+
 lemma hasLocalL4GagliardoBoundOn_def (t₁ t₂ B : ℝ) (u : Spacetime3 → Vec3) :
     HasLocalL4GagliardoBoundOn t₁ t₂ B u = (0 ≤ B ∧ ∀ᵐ t ∂volume.restrict (Set.Ioo t₁ t₂),
       ∀ (x₀ : Vec3) {r : ℝ}, 0 < r → ∀ G : Vec3 → VelGrad3,
@@ -247,6 +266,7 @@ lemma hasLocalL4GagliardoBoundOn_def (t₁ t₂ B : ℝ) (u : Spacetime3 → Vec
           (∫ x in euclidBall x₀ r, ‖u (x, t)‖ ^ 4) ≤ B ^ 2 * (r⁻¹ *
             √(∫ x in euclidBall x₀ (2 * r), ‖u (x, t)‖ ^ 2) +
               √(∫ x in euclidBall x₀ (2 * r), velGradNormSq (G x))) ^ 2) := rfl
+
 @[simp, grind =] lemma hasLocalL4GagliardoBoundOn_iff {t₁ t₂ B : ℝ} {u : Spacetime3 → Vec3} :
     HasLocalL4GagliardoBoundOn t₁ t₂ B u ↔ 0 ≤ B ∧ ∀ᵐ t ∂volume.restrict (Set.Ioo t₁ t₂),
       ∀ (x₀ : Vec3) {r : ℝ}, 0 < r → ∀ G : Vec3 → VelGrad3,
@@ -436,6 +456,7 @@ private lemma preimage_smul_ball_eq {lam : ℝ} (hlam : 0 < lam) (x₀ : Vec3) (
     Units.smul_mk0, mem_euclidBall_iff, dist_eq_norm, ← smul_sub, norm_smul,
     Real.norm_of_nonneg hlam.le]
   exact ⟨fun h1 ↦ lt_of_mul_lt_mul_left h1 hlam.le, fun h1 ↦ mul_lt_mul_of_pos_left h1 hlam⟩
+
 private lemma setIntegral_comp_smul_ball {x₀ : Vec3} {ρ lam : ℝ} (hlam : 0 < lam) (f : Vec3 → ℝ) :
     (∫ x in euclidBall x₀ ρ, f (lam • x)) =
       (lam ^ 3)⁻¹ * ∫ y in euclidBall (lam • x₀) (lam * ρ), f y := by
@@ -444,6 +465,7 @@ private lemma setIntegral_comp_smul_ball {x₀ : Vec3} {ρ lam : ℝ} (hlam : 0 
   rw [map_smul_vec3_volume hlam, preimage_smul_ball_eq hlam x₀ ρ, Measure.restrict_smul,
     integral_smul_measure, ENNReal.toReal_ofReal (by positivity), smul_eq_mul] at he
   exact he.symm
+
 private lemma integrable_comp_smul_ball {E : Type*} [NormedAddCommGroup E] {x₀ : Vec3}
     {lam ρ : ℝ} (hlam : 0 < lam) {f : Vec3 → E}
     (hf : Integrable f (volume.restrict (euclidBall (lam • x₀) (lam * ρ)))) :
@@ -451,12 +473,14 @@ private lemma integrable_comp_smul_ball {E : Type*} [NormedAddCommGroup E] {x₀
   integrable_of_qmp_smul ((Homeomorph.smul (Units.mk0 lam hlam.ne')).toMeasurableEquiv)
     ENNReal.ofReal_ne_top (map_smul_vec3_volume hlam) (isOpen_euclidBall _ _).measurableSet
     (preimage_smul_ball_eq hlam x₀ ρ) hf
+
 private lemma integrable_comp_inv_smul_ball {E : Type*} [NormedAddCommGroup E] {x₀ : Vec3}
     {lam ρ : ℝ} (hlam : 0 < lam) {f : Vec3 → E}
     (hf : Integrable f (volume.restrict (euclidBall x₀ ρ))) :
     Integrable (fun y ↦ f (lam⁻¹ • y)) (volume.restrict (euclidBall (lam • x₀) (lam * ρ))) :=
   integrable_comp_smul_ball (inv_pos.mpr hlam)
     (by rwa [inv_smul_smul₀ hlam.ne' x₀, inv_mul_cancel_left₀ hlam.ne' ρ])
+
 private lemma hasWeakVelGradOn_inv_scale_ball {x₀ : Vec3} {r lam t : ℝ} (hlam : 0 < lam)
     {u : Spacetime3 → Vec3} {G : Vec3 → VelGrad3}
     (hw : HasWeakVelGradOn (euclidBall x₀ (2 * r)) (fun x ↦ rescaleVel lam u (x, t)) G) :
@@ -472,6 +496,7 @@ private lemma hasWeakVelGradOn_inv_scale_ball {x₀ : Vec3} {r lam t : ℝ} (hla
     (hpre.symm ▸ hw)).congr_ae (Eventually.of_forall fun y ↦ by
       simp [rescaleVel_apply, parabolicPointScale_def, smul_inv_smul₀ hlam.ne',
         inv_smul_smul₀ hlam.ne']) EventuallyEq.rfl
+
 private lemma l4_gagliardo_rhs_scale (B r lam Iu IG : ℝ) (hlam : 0 < lam) (hr : 0 < r) :
     B ^ 2 * (r⁻¹ * √(lam⁻¹ * Iu) + √(lam * IG)) ^ 2 =
       lam * (B ^ 2 * ((lam * r)⁻¹ * √Iu + √IG) ^ 2) := by
@@ -560,6 +585,7 @@ def SereginZhouScaledEnergyClause (M₀ c : ℝ) : Prop :=
       ∀ {r₀ r : ℝ}, 0 < r₀ → r₀ ≤ 1 / 2 → 0 < r → r < r₀ →
         HasSliceL2BoundOn u z₀ r ∧ scaledEnergyA u z₀ r + scaledL3VelC u z₀ r +
           scaledPressureD π z₀ r + scaledDirichletE u z₀ r ≤ c * (r₀ ^ (1 / 2 : ℝ) + B ^ 2 + B ^ 6)
+
 lemma sereginZhouScaledEnergyClause_def (M₀ c : ℝ) : SereginZhouScaledEnergyClause M₀ c =
     (∀ (t₁ t₂ B : ℝ) (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ),
       IsSuitableWeakSolutionOn Set.univ t₁ t₂ u π → HasLocalL4GagliardoBoundOn t₁ t₂ B u →
@@ -569,6 +595,7 @@ lemma sereginZhouScaledEnergyClause_def (M₀ c : ℝ) : SereginZhouScaledEnergy
           HasSliceL2BoundOn u z₀ r ∧ scaledEnergyA u z₀ r + scaledL3VelC u z₀ r +
             scaledPressureD π z₀ r + scaledDirichletE u z₀ r ≤
               c * (r₀ ^ (1 / 2 : ℝ) + B ^ 2 + B ^ 6)) := rfl
+
 @[grind =] lemma sereginZhouScaledEnergyClause_iff {M₀ c : ℝ} :
     SereginZhouScaledEnergyClause M₀ c ↔
       ∀ (t₁ t₂ B : ℝ) (u : Spacetime3 → Vec3) (π : Spacetime3 → ℝ),
@@ -588,8 +615,10 @@ $z_0 = (x_0, t_0)$ with $t_1 \le t_0 - 1$, $t_0 \le t_2$, and $C(u; z_0, 1) + D(
 $A(u; z_0, r) + C(u; z_0, r) + D(\pi; z_0, r) + E(u; z_0, r) \le c (r_0^{1/2} + B^2 + B^6)$. -/
 def SereginZhouScaledEnergyBound : Prop :=
   ∀ M₀ : ℝ, 0 ≤ M₀ → ∃ c : ℝ, 0 < c ∧ SereginZhouScaledEnergyClause M₀ c
+
 lemma sereginZhouScaledEnergyBound_def : SereginZhouScaledEnergyBound =
     (∀ M₀ : ℝ, 0 ≤ M₀ → ∃ c : ℝ, 0 < c ∧ SereginZhouScaledEnergyClause M₀ c) := rfl
+
 @[simp, grind =] lemma sereginZhouScaledEnergyBound_iff : SereginZhouScaledEnergyBound ↔
     ∀ M₀ : ℝ, 0 ≤ M₀ → ∃ c : ℝ, 0 < c ∧ SereginZhouScaledEnergyClause M₀ c := Iff.rfl
 
@@ -754,6 +783,7 @@ def ESSInvadingStokesCompactnessClause (T : ℕ → ℝ) (u : ℕ → Spacetime3
           scaledDirichletE (u (φ k)) z₀ a ≤ M) →
       HasSliceL2BoundOn v z₀ a ∧ scaledEnergyA v z₀ a + scaledL3VelC v z₀ a +
         scaledPressureD π' z₀ a + scaledDirichletE v z₀ a ≤ M)
+
 lemma essInvadingStokesCompactnessClause_def (T : ℕ → ℝ) (u : ℕ → Spacetime3 → Vec3)
     (π : ℕ → Spacetime3 → ℝ) : ESSInvadingStokesCompactnessClause T u π =
       ((∀ k, 0 < T k) → Tendsto T atTop atTop →
@@ -776,6 +806,7 @@ lemma essInvadingStokesCompactnessClause_def (T : ℕ → ℝ) (u : ℕ → Spac
               scaledDirichletE (u (φ k)) z₀ a ≤ M) →
           HasSliceL2BoundOn v z₀ a ∧ scaledEnergyA v z₀ a + scaledL3VelC v z₀ a +
             scaledPressureD π' z₀ a + scaledDirichletE v z₀ a ≤ M)) := rfl
+
 @[grind =] lemma essInvadingStokesCompactnessClause_iff {T : ℕ → ℝ} {u : ℕ → Spacetime3 → Vec3}
     {π : ℕ → Spacetime3 → ℝ} : ESSInvadingStokesCompactnessClause T u π ↔
       ((∀ k, 0 < T k) → Tendsto T atTop atTop →
@@ -811,9 +842,11 @@ $(v, \pi')$. -/
 def ESSInvadingStokesCompactness : Prop :=
   ∀ (T : ℕ → ℝ) (u : ℕ → Spacetime3 → Vec3) (π : ℕ → Spacetime3 → ℝ),
     ESSInvadingStokesCompactnessClause T u π
+
 lemma essInvadingStokesCompactness_def : ESSInvadingStokesCompactness =
     (∀ (T : ℕ → ℝ) (u : ℕ → Spacetime3 → Vec3) (π : ℕ → Spacetime3 → ℝ),
       ESSInvadingStokesCompactnessClause T u π) := rfl
+
 @[simp, grind =] lemma essInvadingStokesCompactness_iff : ESSInvadingStokesCompactness ↔
     ∀ (T : ℕ → ℝ) (u : ℕ → Spacetime3 → Vec3) (π : ℕ → Spacetime3 → ℝ),
       ESSInvadingStokesCompactnessClause T u π := Iff.rfl

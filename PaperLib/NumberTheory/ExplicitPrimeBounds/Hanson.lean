@@ -543,12 +543,19 @@ private lemma vonMangoldt_le_ub {n : ℕ} (hn : n < 1849) :
 private def psiOk (n acc : ℕ) : Bool := decide (acc ≤ 109861 * n)
 
 private lemma chkPsi0 : chkBin vmUb psiOk 9 230 1 0 = some 22792442 := by decide
+
 private lemma chkPsi1 : chkBin vmUb psiOk 9 230 231 22792442 = some 45874354 := by decide
+
 private lemma chkPsi2 : chkBin vmUb psiOk 9 230 461 45874354 = some 69283317 := by decide
+
 private lemma chkPsi3 : chkBin vmUb psiOk 9 230 691 69283317 = some 91817785 := by decide
+
 private lemma chkPsi4 : chkBin vmUb psiOk 9 230 921 91817785 = some 114442853 := by decide
+
 private lemma chkPsi5 : chkBin vmUb psiOk 9 230 1151 114442853 = some 137163298 := by decide
+
 private lemma chkPsi6 : chkBin vmUb psiOk 9 230 1381 137163298 = some 162035030 := by decide
+
 private lemma chkPsi7 : chkBin vmUb psiOk 9 230 1611 162035030 = some 183278248 := by decide
 
 private lemma sum_vmUb_le_small {n : ℕ} (hn1 : 1 ≤ n) (hn2 : n < 1807) :
@@ -851,6 +858,7 @@ private lemma isPrimeCand_of_prime {p : ℕ} (hp : p.Prime) : isPrimeCand p = tr
       hmod 7 (by decide) (by decide), hcop.gcd_eq_one]
 
 private def piBit (n : ℕ) : ℕ := if isPrimeCand n then 1 else 0
+
 private def piCnt (n : ℕ) : ℕ := ∑ m ∈ Finset.range (n + 1), piBit m
 
 private lemma primeCounting_le_piCnt (n : ℕ) : n.primeCounting ≤ piCnt n := by
@@ -893,15 +901,23 @@ private lemma sum_block30_le {k : ℕ} (hk : 6 ≤ k) :
   omega
 
 private def piPtOk (n acc : ℕ) : Bool := n == 113 || decide (acc * logUb100k n ≤ 125506 * n)
+
 private def piBlkOk (k acc : ℕ) : Bool := decide (acc * logUb100k (30 * k) ≤ 125506 * (30 * k))
 
 private lemma piCnt_two : piCnt 2 = 1 := by decide
+
 private lemma piPt0 : chkBin piBit piPtOk 9 199 3 1 = some 46 := by decide
+
 private lemma piPt1 : chkBin piBit piPtOk 9 199 202 46 = some 78 := by decide
+
 private lemma piPt2 : chkBin piBit piPtOk 9 199 401 78 = some 109 := by decide
+
 private lemma piBlk0 : chkBin blk30 piBlkOk 9 204 20 109 = some 867 := by decide
+
 private lemma piBlk1 : chkBin blk30 piBlkOk 9 204 224 867 = some 1530 := by decide
+
 private lemma piBlk2 : chkBin blk30 piBlkOk 9 204 428 1530 = some 2156 := by decide
+
 private lemma piBlk3 : chkBin blk30 piBlkOk 9 202 632 2156 = some 2763 := by decide
 
 private lemma piCnt_add (a b : ℕ) :

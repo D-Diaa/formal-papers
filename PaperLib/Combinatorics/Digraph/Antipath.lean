@@ -54,11 +54,14 @@ variable {V : Type*} [Fintype V]
 /-- Minimum positive outdegree of a finite digraph `D` (`0` when `D` has no arcs). -/
 noncomputable def pseudoOutDegree (D : Digraph V) : ℕ :=
   sInf {d : ℕ | 0 < d ∧ ∃ v : V, D.outDegree v = d}
+
 lemma pseudoOutDegree_def (D : Digraph V) :
     D.pseudoOutDegree = sInf {d : ℕ | 0 < d ∧ ∃ v : V, D.outDegree v = d} := rfl
+
 /-- Minimum positive indegree of a finite digraph `D` (`0` when `D` has no arcs). -/
 noncomputable def pseudoInDegree (D : Digraph V) : ℕ :=
   sInf {d : ℕ | 0 < d ∧ ∃ v : V, D.inDegree v = d}
+
 lemma pseudoInDegree_def (D : Digraph V) :
     D.pseudoInDegree = sInf {d : ℕ | 0 < d ∧ ∃ v : V, D.inDegree v = d} := rfl
 
@@ -67,14 +70,17 @@ private lemma sInf_pos_iff_nonempty {S : Set ℕ} (h : ∀ d ∈ S, 0 < d) : 0 <
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty.mp hne, Nat.sInf_empty] at hpos
     exact Nat.lt_irrefl 0 hpos, fun hne ↦ h (sInf S) (Nat.sInf_mem hne)⟩
+
 private lemma pseudoOutSet_nonempty_iff (D : Digraph V) :
     {d : ℕ | 0 < d ∧ ∃ v : V, D.outDegree v = d}.Nonempty ↔ ∃ u v, D.Adj u v :=
   ⟨fun ⟨_, hd, v, hv⟩ ↦ let ⟨w, hw⟩ := outDegree_pos_iff.mp (hv ▸ hd); ⟨v, w, hw⟩,
    fun ⟨u, v, huv⟩ ↦ ⟨D.outDegree u, outDegree_pos_iff.mpr ⟨v, huv⟩, u, rfl⟩⟩
+
 private lemma pseudoInSet_nonempty_iff (D : Digraph V) :
     {d : ℕ | 0 < d ∧ ∃ v : V, D.inDegree v = d}.Nonempty ↔ ∃ u v, D.Adj u v :=
   ⟨fun ⟨_, hd, v, hv⟩ ↦ let ⟨u, hu⟩ := inDegree_pos_iff.mp (hv ▸ hd); ⟨u, v, hu⟩,
    fun ⟨u, v, huv⟩ ↦ ⟨D.inDegree v, inDegree_pos_iff.mpr ⟨u, huv⟩, v, rfl⟩⟩
+
 private lemma pseudoSemiSet_nonempty_iff (D : Digraph V) :
     {d : ℕ | 0 < d ∧ ∃ v : V, D.outDegree v = d ∨ D.inDegree v = d}.Nonempty ↔
       ∃ u v, D.Adj u v := by
@@ -82,12 +88,15 @@ private lemma pseudoSemiSet_nonempty_iff (D : Digraph V) :
   rintro ⟨_, hd, v, hv | hv⟩
   · obtain ⟨w, hw⟩ := outDegree_pos_iff.mp (hv ▸ hd); exact ⟨v, w, hw⟩
   · obtain ⟨u, hu⟩ := inDegree_pos_iff.mp (hv ▸ hd); exact ⟨u, v, hu⟩
+
 /-- `D.pseudoOutDegree` is positive if and only if `D` has at least one arc. -/
 theorem pseudoOutDegree_pos_iff {D : Digraph V} : 0 < D.pseudoOutDegree ↔ ∃ u v, D.Adj u v :=
   (sInf_pos_iff_nonempty fun _ ↦ And.left).trans (pseudoOutSet_nonempty_iff D)
+
 /-- `D.pseudoInDegree` is positive if and only if `D` has at least one arc. -/
 theorem pseudoInDegree_pos_iff {D : Digraph V} : 0 < D.pseudoInDegree ↔ ∃ u v, D.Adj u v :=
   (sInf_pos_iff_nonempty fun _ ↦ And.left).trans (pseudoInSet_nonempty_iff D)
+
 /-- `D.minPseudoSemidegree` equals the infimum of all positive outdegrees and indegrees of `D`
 (with `sInf ∅ = 0` when `D` has no arcs). -/
 theorem minPseudoSemidegree_eq_sInf (D : Digraph V) :
@@ -117,11 +126,13 @@ theorem minPseudoSemidegree_eq_sInf (D : Digraph V) :
     have hS : S = ∅ :=
       Set.not_nonempty_iff_eq_empty.mp ((pseudoSemiSet_nonempty_iff D).not.mpr hadj)
     rw [hD, minPseudoSemidegree_bot, hS, Nat.sInf_empty]
+
 /-- `D.minPseudoSemidegree` is positive if and only if `D` has at least one arc. -/
 theorem minPseudoSemidegree_pos_iff {D : Digraph V} :
     0 < D.minPseudoSemidegree ↔ ∃ u v, D.Adj u v := by
   rw [minPseudoSemidegree_eq_sInf]
   exact (sInf_pos_iff_nonempty fun _ ↦ And.left).trans (pseudoSemiSet_nonempty_iff D)
+
 /-- `D.minPseudoSemidegree` equals `min D.pseudoOutDegree D.pseudoInDegree`. -/
 theorem minPseudoSemidegree_eq_min (D : Digraph V) :
     D.minPseudoSemidegree = min D.pseudoOutDegree D.pseudoInDegree := by
@@ -141,21 +152,27 @@ theorem minPseudoSemidegree_eq_min (D : Digraph V) :
       Set.not_nonempty_iff_eq_empty.mp ((pseudoInSet_nonempty_iff D).not.mpr hadj),
       Set.not_nonempty_iff_eq_empty.mp ((pseudoSemiSet_nonempty_iff D).not.mpr hadj),
       Nat.sInf_empty, min_self]
+
 @[simp] theorem pseudoOutDegree_reverse (D : Digraph V) :
     D.reverse.pseudoOutDegree = D.pseudoInDegree := by
   rw [pseudoOutDegree_def, pseudoInDegree_def]; simp_rw [outDegree_reverse]
+
 @[simp] theorem pseudoInDegree_reverse (D : Digraph V) :
     D.reverse.pseudoInDegree = D.pseudoOutDegree := by
   rw [pseudoInDegree_def, pseudoOutDegree_def]; simp_rw [inDegree_reverse]
+
 @[simp] theorem minPseudoSemidegree_reverse (D : Digraph V) :
     D.reverse.minPseudoSemidegree = D.minPseudoSemidegree := by
   rw [minPseudoSemidegree_eq_min, minPseudoSemidegree_eq_min, pseudoOutDegree_reverse,
     pseudoInDegree_reverse, min_comm]
+
 @[simp] theorem pseudoOutDegree_bot : (⊥ : Digraph V).pseudoOutDegree = 0 := by
   rw [pseudoOutDegree_def, Set.not_nonempty_iff_eq_empty.mp
     ((pseudoOutSet_nonempty_iff (⊥ : Digraph V)).not.mpr fun ⟨_, _, h⟩ ↦ h), Nat.sInf_empty]
+
 @[simp] theorem pseudoInDegree_bot : (⊥ : Digraph V).pseudoInDegree = 0 := by
   rw [← pseudoOutDegree_reverse, reverse_bot, pseudoOutDegree_bot]
+
 /-- The minimum outdegree never exceeds the minimum pseudo-outdegree. -/
 theorem minOutDegree_le_pseudoOutDegree (D : Digraph V) :
     D.minOutDegree ≤ D.pseudoOutDegree := by
@@ -168,10 +185,12 @@ theorem minOutDegree_le_pseudoOutDegree (D : Digraph V) :
     · rw [minOutDegree_def, Set.range_eq_empty_iff.mpr hV, Nat.sInf_empty, hps]
     · have h0 : D.outDegree v₀ = 0 := outDegree_eq_zero_iff.mpr fun w hw ↦ hadj ⟨v₀, w, hw⟩
       exact (D.minOutDegree_le v₀).trans_eq (h0.trans hps.symm)
+
 /-- The minimum indegree never exceeds the minimum pseudo-indegree. -/
 theorem minInDegree_le_pseudoInDegree (D : Digraph V) : D.minInDegree ≤ D.pseudoInDegree := by
   simpa [minOutDegree_reverse, pseudoOutDegree_reverse] using
     D.reverse.minOutDegree_le_pseudoOutDegree
+
 /-- Threshold characterization of `k ≤ D.minPseudoSemidegree` for `1 ≤ k`: `D` contains at least
 one arc, and every vertex has outdegree `0` or at least `k`, and indegree `0` or at least `k`. -/
 theorem le_minPseudoSemidegree_iff_of_one_le {D : Digraph V} {k : ℕ} (hk : 1 ≤ k) :
@@ -186,11 +205,13 @@ theorem le_minPseudoSemidegree_iff_of_one_le {D : Digraph V} {k : ℕ} (hk : 1 �
   · rintro ⟨hadj, hall⟩
     have hD : D ≠ ⊥ := by rintro rfl; rcases hadj with ⟨_, _, h⟩; exact h
     exact (le_minPseudoSemidegree_iff hD).mpr hall
+
 /-- If `k ≤ D.minPseudoSemidegree` and `D.Adj u v`, then `k ≤ D.outDegree u`. -/
 theorem le_outDegree_of_le_minPseudoSemidegree_of_adj {D : Digraph V} {k : ℕ} {u v : V}
     (hk : k ≤ D.minPseudoSemidegree) (huv : D.Adj u v) : k ≤ D.outDegree u := by
   rw [minPseudoSemidegree_eq_sInf] at hk
   exact hk.trans (Nat.sInf_le ⟨outDegree_pos_iff.mpr ⟨v, huv⟩, u, .inl rfl⟩)
+
 /-- If `k ≤ D.minPseudoSemidegree` and `D.Adj u v`, then `k ≤ D.inDegree v`. -/
 theorem le_inDegree_of_le_minPseudoSemidegree_of_adj {D : Digraph V} {k : ℕ} {u v : V}
     (hk : k ≤ D.minPseudoSemidegree) (huv : D.Adj u v) : k ≤ D.inDegree v := by
@@ -208,12 +229,14 @@ theorem Iso.pseudoOutDegree_eq {V W : Type*} [Fintype V] [Fintype W]
   refine and_congr_right fun _ ↦
     ⟨fun ⟨w, hw⟩ ↦ ?_, fun ⟨v, hv⟩ ↦ ⟨φ v, (φ.outDegree_eq v).trans hv⟩⟩
   obtain ⟨v, rfl⟩ := φ.surjective w; exact ⟨v, (φ.outDegree_eq v).symm.trans hw⟩
+
 /-- Digraph isomorphisms preserve minimum pseudo-indegrees on finite vertex types. -/
 theorem Iso.pseudoInDegree_eq {V W : Type*} [Fintype V] [Fintype W]
     {D : Digraph V} {E : Digraph W} (φ : D.Iso E) : E.pseudoInDegree = D.pseudoInDegree := by
   rw [← pseudoOutDegree_reverse, ← D.pseudoOutDegree_reverse]
   exact Iso.pseudoOutDegree_eq (D := D.reverse) (E := E.reverse)
     ⟨φ.toEquiv, fun {_ _} ↦ φ.map_rel_iff⟩
+
 /-- Digraph isomorphisms preserve minimum pseudo-semidegrees on finite vertex types. -/
 theorem Iso.minPseudoSemidegree_eq {V W : Type*} [Fintype V] [Fintype W]
     {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
@@ -250,16 +273,20 @@ private lemma antipathDirs_not (b : Bool) (k : ℕ) :
   · exact .inr ⟨h2, h1, by split_ifs at h3 ⊢ <;> simpa using h3⟩
   · exact .inl ⟨h2, h1, by split_ifs at h3 ⊢ <;> simpa using h3⟩
   · exact .inr ⟨h2, h1, by split_ifs at h3 ⊢ <;> simpa using h3⟩
+
 /-- Decidable adjacency instance for `Digraph.antipath`. -/
 instance instDecidableRelAntipathAdj (b : Bool) (k : ℕ) :
     DecidableRel (antipath b k).Adj :=
   fun i j ↦ instDecidableRelOrientedPathAdj k (antipathDirs b k) i j
+
 @[simp] theorem antipath_reverse (b : Bool) (k : ℕ) :
     (antipath b k).reverse = antipath (!b) k := by
   rw [antipath_def, orientedPath_reverse, antipathDirs_not, ← antipath_def]
+
 /-- Every canonical antipath is an oriented (asymmetric) digraph. -/
 theorem antipath_isOriented (b : Bool) (k : ℕ) :
     (antipath b k).IsOriented := (isAntiDirected_antipath b k).isOriented
+
 /-- Every canonical antipath is acyclic. -/
 theorem antipath_isAcyclic (b : Bool) (k : ℕ) :
     (antipath b k).IsAcyclic := orientedPath_isAcyclic k (antipathDirs b k)
@@ -284,37 +311,47 @@ def antipathOddIso (ℓ : ℕ) :
         refine .inr ⟨by omega, by omega, ?_⟩; simp only [hp]; simpa using hd
       · have hp : (2 * ℓ + 1 + 1 - (i.val + 1)) % 2 = 0 ↔ j.val % 2 = 0 := by omega
         refine .inl ⟨by omega, by omega, ?_⟩; simp only [hp]; simpa using hd
+
 @[simp] theorem antipathOddIso_apply (ℓ : ℕ) (i : Fin (2 * ℓ + 1 + 1)) :
     antipathOddIso ℓ i = i.rev := rfl
+
 @[simp] theorem antipathOddIso_symm_apply (ℓ : ℕ) (i : Fin (2 * ℓ + 1 + 1)) :
     (antipathOddIso ℓ).symm i = i.rev := rfl
+
 /-- `D.ContainsAntipath k` holds when `D` contains a copy of `antipath b k` for some `b : Bool`. -/
 def ContainsAntipath {V : Type*} (D : Digraph V) (k : ℕ) : Prop :=
   ∃ b : Bool, (antipath b k).ContainsCopy D
+
 lemma containsAntipath_def {V : Type*} (D : Digraph V) (k : ℕ) :
     D.ContainsAntipath k = ∃ b : Bool, (antipath b k).ContainsCopy D := rfl
+
 @[grind =] theorem containsAntipath_iff {V : Type*} {D : Digraph V} {k : ℕ} :
     D.ContainsAntipath k ↔ ∃ b : Bool, (antipath b k).ContainsCopy D := .rfl
+
 /-- For odd `2 * ℓ + 1`, `D.ContainsAntipath (2 * ℓ + 1)` holds iff `D` contains
 `antipath true (2 * ℓ + 1)`. -/
 theorem containsAntipath_odd_iff {V : Type*} (D : Digraph V) (ℓ : ℕ) :
     D.ContainsAntipath (2 * ℓ + 1) ↔ (antipath true (2 * ℓ + 1)).ContainsCopy D := by
   rw [containsAntipath_iff]; refine ⟨fun ⟨b, hb⟩ ↦ ?_, fun h ↦ ⟨true, h⟩⟩
   cases b; exacts [(antipathOddIso ℓ).containsCopy_iff_left.mpr hb, hb]
+
 @[simp] theorem containsAntipath_reverse_iff {V : Type*} (D : Digraph V) (k : ℕ) :
     D.reverse.ContainsAntipath k ↔ D.ContainsAntipath k := by
   simp only [containsAntipath_iff]
   refine ⟨fun ⟨b, hb⟩ ↦ ⟨!b, ?_⟩, fun ⟨b, hb⟩ ↦ ⟨!b, ?_⟩⟩
   · rwa [← antipath_reverse, ← containsCopy_reverse_iff, reverse_reverse]
   · rw [← antipath_reverse, containsCopy_reverse_iff]; exact hb
+
 /-- Digraph isomorphisms preserve and reflect `ContainsAntipath`. -/
 theorem Iso.containsAntipath_iff {V W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (k : ℕ) : D.ContainsAntipath k ↔ E.ContainsAntipath k :=
   exists_congr fun _ ↦ φ.containsCopy_iff_right
+
 /-- Monotonicity of `ContainsAntipath` under spanning subdigraph inclusion. -/
 theorem ContainsAntipath.mono {V : Type*} {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {k : ℕ}
     (h : D₁.ContainsAntipath k) : D₂.ContainsAntipath k :=
   let ⟨b, hb⟩ := h; ⟨b, hb.trans (.of_le hle)⟩
+
 /-- Canonical prefix embedding of `antipath b m'` into `antipath b m` whenever `m' ≤ m`. -/
 def Copy.antipathCastLE {m' m : ℕ} (hle : m' ≤ m) (b : Bool) :
     (antipath b m').Copy (antipath b m) where
@@ -325,12 +362,15 @@ def Copy.antipathCastLE {m' m : ℕ} (hle : m' ≤ m) (b : Bool) :
       · exact .inl ⟨by simpa using hij, lt_of_lt_of_le hi hle, by simpa using hd⟩
       · exact .inr ⟨by simpa using hij, lt_of_lt_of_le hj hle, by simpa using hd⟩⟩
   injective' := Fin.castLE_injective (Nat.succ_le_succ hle)
+
 @[simp] theorem Copy.antipathCastLE_apply {m' m : ℕ} (hle : m' ≤ m) (b : Bool)
     (i : Fin (m' + 1)) : Copy.antipathCastLE hle b i = Fin.castLE (Nat.succ_le_succ hle) i := rfl
+
 /-- Antipath containment is downward closed in length (`m' ≤ m`). -/
 theorem ContainsAntipath.of_le {V : Type*} {D : Digraph V} {m' m : ℕ} (hle : m' ≤ m)
     (h : D.ContainsAntipath m) : D.ContainsAntipath m' :=
   let ⟨b, hb⟩ := h; ⟨b, ContainsCopy.trans ⟨Copy.antipathCastLE hle b⟩ hb⟩
+
 /-- Digraph isomorphisms preserve and reflect anti-directedness. -/
 theorem Iso.isAntiDirected_iff {V W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsAntiDirected ↔ E.IsAntiDirected := by
@@ -338,6 +378,7 @@ theorem Iso.isAntiDirected_iff {V W : Type*} {D : Digraph V} {E : Digraph W} (φ
     fun h u v w ⟨huv, hvw⟩ ↦ h (φ u) (φ v) (φ w) ⟨φ.map_rel_iff.mpr huv, φ.map_rel_iff.mpr hvw⟩⟩
   obtain ⟨u, rfl⟩ := φ.surjective x; obtain ⟨v, rfl⟩ := φ.surjective y
   obtain ⟨w, rfl⟩ := φ.surjective z; exact h u v w ⟨φ.map_rel_iff.mp hxy, φ.map_rel_iff.mp hyz⟩
+
 private lemma eq_antipathDirs_of_alternating {k : ℕ} {dirs : Fin k → Bool}
     (halt : ∀ (i : ℕ) (hi : i + 1 < k), dirs ⟨i, Nat.lt_of_succ_lt hi⟩ ≠ dirs ⟨i + 1, hi⟩) :
     ∃ b : Bool, dirs = antipathDirs b k := by
@@ -354,6 +395,7 @@ private lemma eq_antipathDirs_of_alternating {k : ℕ} {dirs : Fin k → Bool}
         cases h0 : dirs 0 <;> by_cases hp : j % 2 = 0 <;>
           cases h1 : dirs ⟨j + 1, ht⟩ <;> simp_all
     exact hstep i.val i.isLt
+
 /-- Any anti-directed oriented path `P` on a nonempty finite type `U` whose copy embeds into `D`
 witnesses `D.ContainsAntipath (Fintype.card U - 1)`. -/
 theorem IsOrientedPath.containsAntipath_of_isAntiDirected {U V : Type*} [Fintype U]
@@ -365,6 +407,7 @@ theorem IsOrientedPath.containsAntipath_of_isAntiDirected {U V : Type*} [Fintype
     (isAntiDirected_orientedPath_iff.mp (φ.isAntiDirected_iff.mp hanti))
   rw [hb, ← antipath_def] at φ
   exact ⟨b, φ.containsCopy_iff_left.mp hcopy⟩
+
 /-- `D` contains a `k`-antipath iff it contains a copy of some anti-directed oriented path on
 `k + 1` vertices. -/
 theorem containsAntipath_iff_exists_isOrientedPath_isAntiDirected.{u, v} {V : Type u}
@@ -395,12 +438,15 @@ def IsAlternatingChain (D : Digraph V) : Bool → List V → Prop
 
 @[simp] theorem isAlternatingChain_nil (D : Digraph V) (b : Bool) :
     D.IsAlternatingChain b [] := trivial
+
 @[simp] theorem isAlternatingChain_singleton (D : Digraph V) (b : Bool) (v : V) :
     D.IsAlternatingChain b [v] := trivial
+
 @[simp] theorem isAlternatingChain_cons_cons (D : Digraph V) (b : Bool) (u v : V)
     (xs : List V) :
     D.IsAlternatingChain b (u :: v :: xs) ↔
       (if b then D.Adj u v else D.Adj v u) ∧ D.IsAlternatingChain (!b) (v :: xs) := .rfl
+
 /-- Index-wise characterization of `Digraph.IsAlternatingChain`. -/
 theorem isAlternatingChain_iff_forall_getElem {D : Digraph V} {b : Bool} {L : List V} :
     D.IsAlternatingChain b L ↔
@@ -421,6 +467,7 @@ theorem isAlternatingChain_iff_forall_getElem {D : Digraph V} {b : Bool} {L : Li
           simp only [List.getElem_cons_succ, bool_if_succ] at hs ⊢; exact hs
       · have hs := h (j + 1) (by simpa using hj)
         simp only [List.getElem_cons_succ, bool_if_succ] at hs ⊢; exact hs
+
 @[simp] theorem isAlternatingChain_reverse_iff {D : Digraph V} {b : Bool} {L : List V} :
     D.reverse.IsAlternatingChain b L ↔ D.IsAlternatingChain (!b) L := by
   induction L generalizing b with
@@ -431,12 +478,14 @@ theorem isAlternatingChain_iff_forall_getElem {D : Digraph V} {b : Bool} {L : Li
     | cons y ys =>
       rw [isAlternatingChain_cons_cons, isAlternatingChain_cons_cons, ih, Bool.not_not]
       cases b <;> simp [reverse_adj]
+
 /-- Taking a prefix of length `m` preserves `Digraph.IsAlternatingChain`. -/
 theorem IsAlternatingChain.take {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingChain b L) (m : ℕ) : D.IsAlternatingChain b (L.take m) := by
   rw [isAlternatingChain_iff_forall_getElem] at h ⊢; intro i hi
   have hiL : i + 1 < L.length := lt_of_lt_of_le hi (List.length_take_le' m L)
   simpa [List.getElem_take] using h i hiL
+
 /-- Dropping the first `m` elements of an alternating chain shifts parity by `m % 2`. -/
 theorem IsAlternatingChain.drop {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingChain b L) (m : ℕ) :
@@ -447,6 +496,7 @@ theorem IsAlternatingChain.drop {D : Digraph V} {b : Bool} {L : List V}
       !(if m % 2 = 0 then b else !b)) = if (m + i) % 2 = 0 then b else !b := by
     by_cases hm : m % 2 = 0 <;> by_cases hi2 : i % 2 = 0 <;> simp [hm, hi2, hpar]
   rw [hdir]; simpa [List.getElem_drop, Nat.add_assoc] using h (m + i) (by omega)
+
 private lemma isAlternatingChain_append_tail {D : Digraph V} :
     ∀ (b₁ : Bool) (L₁ L₂ : List V) (h₁ : L₁ ≠ []) (h₂ : L₂ ≠ []),
       D.IsAlternatingChain b₁ L₁ →
@@ -469,30 +519,40 @@ private lemma isAlternatingChain_append_tail {D : Digraph V} :
       simpa [hpar, hs] using hc₂
     · have hs : (xs.length + 1) % 2 = 0 := by omega
       simpa [hpar, hs] using hc₂
+
 /-- A nonempty duplicate-free vertex list satisfying `D.IsAlternatingChain b L`. -/
 def IsAlternatingList (D : Digraph V) (b : Bool) (L : List V) : Prop :=
   L ≠ [] ∧ L.Nodup ∧ D.IsAlternatingChain b L
+
 lemma isAlternatingList_def (D : Digraph V) (b : Bool) (L : List V) :
     D.IsAlternatingList b L = (L ≠ [] ∧ L.Nodup ∧ D.IsAlternatingChain b L) := rfl
+
 @[simp, grind =] theorem isAlternatingList_iff {D : Digraph V} {b : Bool} {L : List V} :
     D.IsAlternatingList b L ↔ L ≠ [] ∧ L.Nodup ∧ D.IsAlternatingChain b L := .rfl
+
 theorem IsAlternatingList.ne_nil {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : L ≠ [] := h.1
+
 theorem IsAlternatingList.nodup {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : L.Nodup := h.2.1
+
 theorem IsAlternatingList.isAlternatingChain {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : D.IsAlternatingChain b L := h.2.2
+
 theorem IsAlternatingList.length_pos {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : 0 < L.length := List.length_pos_iff.mpr h.ne_nil
+
 /-- Every singleton vertex list `[v]` is an alternating list. -/
 theorem isAlternatingList_singleton (D : Digraph V) (b : Bool) (v : V) :
     D.IsAlternatingList b [v] :=
   ⟨List.cons_ne_nil _ _, List.nodup_singleton v, isAlternatingChain_singleton D b v⟩
+
 /-- A two-vertex pair `[u, v]` of distinct adjacent vertices forms an alternating list. -/
 theorem isAlternatingList_pair {D : Digraph V} {b : Bool} {u v : V} (hne : u ≠ v)
     (hadj : if b then D.Adj u v else D.Adj v u) : D.IsAlternatingList b [u, v] :=
   ⟨List.cons_ne_nil _ _, List.nodup_cons.mpr ⟨by simpa using hne, List.nodup_singleton v⟩,
     hadj, isAlternatingChain_singleton D _ v⟩
+
 /-- Index-wise characterization of `Digraph.IsAlternatingList`. -/
 theorem isAlternatingList_iff_forall_getElem {D : Digraph V} {b : Bool} {L : List V} :
     D.IsAlternatingList b L ↔
@@ -500,14 +560,17 @@ theorem isAlternatingList_iff_forall_getElem {D : Digraph V} {b : Bool} {L : Lis
         ∀ (i : ℕ) (hi : i + 1 < L.length),
           if (if i % 2 = 0 then b else !b) then D.Adj L[i] L[i + 1] else D.Adj L[i + 1] L[i] := by
   rw [isAlternatingList_iff, isAlternatingChain_iff_forall_getElem]
+
 /-- Alternating lists are preserved under spanning subdigraph inclusion. -/
 theorem IsAlternatingList.mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {b : Bool} {L : List V}
     (h : D₁.IsAlternatingList b L) : D₂.IsAlternatingList b L := by
   rw [isAlternatingList_iff_forall_getElem] at h ⊢; refine ⟨h.1, h.2.1, fun i hi ↦ ?_⟩
   have hstep := h.2.2 i hi; split_ifs at hstep ⊢ <;> exact hle hstep
+
 theorem isAlternatingList_reverse_iff {D : Digraph V} {b : Bool} {L : List V} :
     D.reverse.IsAlternatingList b L ↔ D.IsAlternatingList (!b) L := by
   simp only [isAlternatingList_iff, isAlternatingChain_reverse_iff]
+
 /-- Lifting an alternating list from `D.induce S` along `Subtype.val`. -/
 theorem IsAlternatingList.map_subtypeVal {D : Digraph V} {S : Set V} {b : Bool} {L : List S}
     (h : (D.induce S).IsAlternatingList b L) : D.IsAlternatingList b (L.map Subtype.val) := by
@@ -516,6 +579,7 @@ theorem IsAlternatingList.map_subtypeVal {D : Digraph V} {S : Set V} {b : Bool} 
     fun i hi ↦ ?_⟩
   rw [List.length_map] at hi; have hstep := h.2.2 i hi
   simp only [List.getElem_map]; split_ifs at hstep ⊢ <;> exact induce_adj.mp hstep
+
 /-- Taking a nonempty prefix `L.take m` (`1 ≤ m`) preserves `IsAlternatingList`. -/
 theorem IsAlternatingList.take {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) {m : ℕ} (hm : 1 ≤ m) :
@@ -525,6 +589,7 @@ theorem IsAlternatingList.take {D : Digraph V} {b : Bool} {L : List V}
     have h0 : (L.take m).length = 0 := by simp [hnil]
     rw [List.length_take] at h0; omega,
    h.nodup.sublist (List.take_sublist m L), h.isAlternatingChain.take m⟩
+
 /-- Dropping a proper prefix `L.drop m` (`m < L.length`) yields an alternating list with shifted
 parity. -/
 theorem IsAlternatingList.drop {D : Digraph V} {b : Bool} {L : List V}
@@ -534,6 +599,7 @@ theorem IsAlternatingList.drop {D : Digraph V} {b : Bool} {L : List V}
     have h0 : (L.drop m).length = 0 := by simp [hnil]
     rw [List.length_drop] at h0; omega,
    h.nodup.sublist (List.drop_sublist m L), h.isAlternatingChain.drop m⟩
+
 /-- Prepending a fresh vertex `u ∉ L` extends an alternating list on the left. -/
 theorem IsAlternatingList.cons {D : Digraph V} {b : Bool} {u : V} {L : List V}
     (hL : D.IsAlternatingList (!b) L) (hu : u ∉ L)
@@ -543,6 +609,7 @@ theorem IsAlternatingList.cons {D : Digraph V} {b : Bool} {u : V} {L : List V}
   | nil => exact absurd rfl hL.ne_nil
   | cons v vs =>
     exact ⟨List.cons_ne_nil _ _, List.nodup_cons.mpr ⟨hu, hL.nodup⟩, hadj, hL.isAlternatingChain⟩
+
 /-- Splicing two alternating lists `L₁` and `L₂` sharing only `L₁.getLast = L₂.head` with
 compatible parity yields an alternating list `L₁ ++ L₂.tail`. -/
 theorem IsAlternatingList.append_tail {D : Digraph V} {b₁ b₂ : Bool} {L₁ L₂ : List V}
@@ -554,6 +621,7 @@ theorem IsAlternatingList.append_tail {D : Digraph V} {b₁ b₂ : Bool} {L₁ L
    List.nodup_append.mpr ⟨h₁.nodup, h₂.nodup.tail, List.disjoint_iff_ne.mp hdisj⟩,
    isAlternatingChain_append_tail b₁ L₁ L₂ h₁.ne_nil h₂.ne_nil h₁.isAlternatingChain
      (hdir ▸ h₂.isAlternatingChain) hjoin⟩
+
 /-- Canonical antipath copy `(antipath b (L.length - 1)).Copy D` from an alternating list `L`. -/
 def IsAlternatingList.copy {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : (antipath b (L.length - 1)).Copy D where
@@ -568,26 +636,34 @@ def IsAlternatingList.copy {D : Digraph V} {b : Bool} {L : List V}
       · have hstep := hall j.val (by have := h.length_pos; omega)
         by_cases hp : j.val % 2 = 0 <;> simp_all⟩
   injective' := fun {i j} hij ↦ Fin.ext (h.nodup.getElem_inj_iff.1 hij)
+
 @[simp] theorem IsAlternatingList.copy_apply {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) (i : Fin (L.length - 1 + 1)) :
     h.copy i = L[i.val]'(by have := h.length_pos; have := i.isLt; omega) := rfl
+
 theorem IsAlternatingList.copy_zero {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : h.copy 0 = L.head h.ne_nil := by simp [List.head_eq_getElem]
+
 theorem IsAlternatingList.copy_last {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) :
     h.copy (Fin.last (L.length - 1)) = L.getLast h.ne_nil := by simp [List.getLast_eq_getElem]
+
 /-- Every alternating list `L` in `D` witnesses `D.ContainsAntipath (L.length - 1)`. -/
 theorem IsAlternatingList.containsAntipath {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) : D.ContainsAntipath (L.length - 1) := ⟨b, ⟨h.copy⟩⟩
+
 /-- An alternating list `L` of length at least `k + 1` witnesses `D.ContainsAntipath k`. -/
 theorem IsAlternatingList.containsAntipath_of_le {D : Digraph V} {b : Bool} {L : List V}
     (h : D.IsAlternatingList b L) {k : ℕ} (hk : k + 1 ≤ L.length) : D.ContainsAntipath k :=
   h.containsAntipath.of_le (by omega)
+
 /-- Extract the vertex list `List.ofFn f` from an antipath copy `f : (antipath b k).Copy D`. -/
 def Copy.toAlternatingList {D : Digraph V} {b : Bool} {k : ℕ}
     (f : (antipath b k).Copy D) : List V := List.ofFn f
+
 lemma Copy.toAlternatingList_def {D : Digraph V} {b : Bool} {k : ℕ}
     (f : (antipath b k).Copy D) : f.toAlternatingList = List.ofFn f := rfl
+
 /-- The vertex list `List.ofFn f` of an antipath copy is an alternating list of length `k + 1`. -/
 theorem Copy.isAlternatingList_toAlternatingList {D : Digraph V} {b : Bool} {k : ℕ}
     (f : (antipath b k).Copy D) : D.IsAlternatingList b f.toAlternatingList := by
@@ -604,6 +680,7 @@ theorem Copy.isAlternatingList_toAlternatingList {D : Digraph V} {b : Bool} {k :
       refine f.map_adj ((antipath_adj b k ⟨i + 1, hi⟩ ⟨i, Nat.lt_succ_of_lt hik⟩).mpr (.inr
         ⟨rfl, hik, ?_⟩))
       by_cases hp : i % 2 = 0 <;> simp_all
+
 /-- `D` contains a `k`-antipath iff it admits an alternating vertex list of length `k + 1`. -/
 theorem containsAntipath_iff_exists_isAlternatingList (D : Digraph V) (k : ℕ) :
     D.ContainsAntipath k ↔ ∃ b L, D.IsAlternatingList b L ∧ L.length = k + 1 :=
@@ -616,10 +693,13 @@ end AlternatingList
 section Anticycle
 /-- The alternating orientation tuple on `ZMod (2 * m)` sending `i` to `decide (i.val % 2 = 0)`. -/
 def anticycleDirs (m : ℕ) : ZMod (2 * m) → Bool := fun i ↦ decide (i.val % 2 = 0)
+
 lemma anticycleDirs_def (m : ℕ) :
     anticycleDirs m = fun i : ZMod (2 * m) ↦ decide (i.val % 2 = 0) := rfl
+
 @[simp, grind =] theorem anticycleDirs_apply (m : ℕ) (i : ZMod (2 * m)) :
     anticycleDirs m i = decide (i.val % 2 = 0) := rfl
+
 private lemma anticycleDirs_add_one (m : ℕ) (i : ZMod (2 * m)) :
     anticycleDirs m (i + 1) = !anticycleDirs m i := by
   have hmod : (i + 1).val % 2 = (i.val + 1) % 2 := by
@@ -635,19 +715,25 @@ private lemma anticycleDirs_add_one (m : ℕ) (i : ZMod (2 * m)) :
     simp [hpar, hs]
   · have hs : (i.val + 1) % 2 = 0 := by omega
     simp [hpar, hs]
+
 /-- Canonical even anticycle on `ZMod (2 * m)` with alternating arc orientations. -/
 def anticycle (m : ℕ) : Digraph (ZMod (2 * m)) := orientedCycle (2 * m) (anticycleDirs m)
+
 lemma anticycle_def (m : ℕ) : anticycle m = orientedCycle (2 * m) (anticycleDirs m) := rfl
+
 @[simp, grind =] theorem anticycle_adj (m : ℕ) (i j : ZMod (2 * m)) :
     (anticycle m).Adj i j ↔
       (j = i + 1 ∧ i.val % 2 = 0) ∨ (i = j + 1 ∧ j.val % 2 = 1) := by
   rw [anticycle_def, orientedCycle_adj]; simp [anticycleDirs_apply]
+
 /-- Decidable adjacency instance for `Digraph.anticycle`. -/
 instance instDecidableRelAnticycleAdj (m : ℕ) : DecidableRel (anticycle m).Adj :=
   fun i j ↦ instDecidableRelOrientedCycleAdj (2 * m) (anticycleDirs m) i j
+
 /-- For `2 ≤ m`, `anticycle m` is an oriented cycle on `2 * m` vertices. -/
 theorem anticycle_isOrientedCycle {m : ℕ} [NeZero m] (hm : 2 ≤ m) :
     (anticycle m).IsOrientedCycle := isOrientedCycle_orientedCycle (by omega) (anticycleDirs m)
+
 /-- Every canonical anticycle is anti-directed. -/
 theorem anticycle_isAntiDirected (m : ℕ) : (anticycle m).IsAntiDirected := by
   intro u v w ⟨huv, hvw⟩; rw [anticycle_def, orientedCycle_adj] at huv hvw
@@ -656,9 +742,11 @@ theorem anticycle_isAntiDirected (m : ℕ) : (anticycle m).IsAntiDirected := by
   · have hu : u = w := add_right_cancel h2; subst hu; rw [h1] at h2'; cases h2'
   · rw [h1] at h2; cases h2
   · rw [h2, anticycleDirs_add_one, h2'] at h1; cases h1
+
 /-- Every canonical anticycle is an oriented (asymmetric) digraph. -/
 theorem anticycle_isOriented (m : ℕ) : (anticycle m).IsOriented :=
   (anticycle_isAntiDirected m).isOriented
+
 /-- Shifting by `1` in `ZMod (2 * m)` gives an isomorphism `(anticycle m).reverse ≃ anticycle m`.
 -/
 def anticycleReverseIso (m : ℕ) : (anticycle m).reverse.Iso (anticycle m) where
@@ -668,34 +756,44 @@ def anticycleReverseIso (m : ℕ) : (anticycle m).reverse.Iso (anticycle m) wher
     rw [anticycle_def, orientedCycle_adj, orientedCycle_adj]
     simp only [anticycleDirs_add_one, add_left_inj, Bool.not_eq_true',
       Bool.not_eq_false', or_comm]
+
 @[simp] theorem anticycleReverseIso_apply (m : ℕ) (i : ZMod (2 * m)) :
     anticycleReverseIso m i = i + 1 := rfl
+
 @[simp] theorem anticycleReverseIso_symm_apply (m : ℕ) (i : ZMod (2 * m)) :
     (anticycleReverseIso m).symm i = i - 1 := by
   change i + (-1) = i - 1; rw [sub_eq_add_neg]
+
 /-- `D.ContainsAnticycle n` holds when `n` is even, `4 ≤ n`, and `D` contains
 `anticycle (n / 2)`. -/
 def ContainsAnticycle {V : Type*} (D : Digraph V) (n : ℕ) : Prop :=
   Even n ∧ 4 ≤ n ∧ (anticycle (n / 2)).ContainsCopy D
+
 lemma containsAnticycle_def {V : Type*} (D : Digraph V) (n : ℕ) :
     D.ContainsAnticycle n = (Even n ∧ 4 ≤ n ∧ (anticycle (n / 2)).ContainsCopy D) := rfl
+
 @[grind =] theorem containsAnticycle_iff {V : Type*} {D : Digraph V} {n : ℕ} :
     D.ContainsAnticycle n ↔ Even n ∧ 4 ≤ n ∧ (anticycle (n / 2)).ContainsCopy D := .rfl
+
 @[simp] theorem containsAnticycle_reverse_iff {V : Type*} (D : Digraph V) (n : ℕ) :
     D.reverse.ContainsAnticycle n ↔ D.ContainsAnticycle n := by
   simp only [containsAnticycle_iff]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   rw [← (anticycleReverseIso (n / 2)).containsCopy_iff_left, containsCopy_reverse_iff]
+
 /-- Digraph isomorphisms preserve and reflect `ContainsAnticycle`. -/
 theorem Iso.containsAnticycle_iff {V W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (n : ℕ) : D.ContainsAnticycle n ↔ E.ContainsAnticycle n :=
   and_congr_right fun _ ↦ and_congr_right fun _ ↦ φ.containsCopy_iff_right
+
 /-- Monotonicity of `ContainsAnticycle` under spanning subdigraph inclusion. -/
 theorem ContainsAnticycle.mono {V : Type*} {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {n : ℕ}
     (h : D₁.ContainsAnticycle n) : D₂.ContainsAnticycle n := ⟨h.1, h.2.1, h.2.2.trans (.of_le hle)⟩
+
 private lemma antipath_containsCopy_congr {V : Type*} {D : Digraph V} {k₁ k₂ : ℕ} (hk : k₁ = k₂)
     (b : Bool) (h : (antipath b k₁).ContainsCopy D) : (antipath b k₂).ContainsCopy D :=
   hk ▸ h
+
 /-- Every `n`-anticycle contains an `(n - 1)`-antipath. -/
 theorem ContainsAnticycle.containsAntipath {V : Type*} {D : Digraph V} {n : ℕ}
     (h : D.ContainsAnticycle n) : D.ContainsAntipath (n - 1) := by
@@ -711,6 +809,7 @@ theorem ContainsAnticycle.containsAntipath {V : Type*} {D : Digraph V} {n : ℕ}
     split_ifs with hpar <;> simp [hpar]
   rw [hdir, ← antipath_def, ← anticycle_def] at hseg
   exact ⟨true, (antipath_containsCopy_congr (by omega) true hseg).trans hcopy⟩
+
 private lemma isAntiDirected_orientedCycle_iso_anticycle {m : ℕ} (hm : 2 ≤ m)
     {dirs : ZMod (2 * m) → Bool} (hanti : (orientedCycle (2 * m) dirs).IsAntiDirected) :
     Nonempty ((orientedCycle (2 * m) dirs).Iso (anticycle m)) := by
@@ -741,10 +840,12 @@ private lemma isAntiDirected_orientedCycle_iso_anticycle {m : ℕ} (hm : 2 ≤ m
   · have hEq : orientedCycle (2 * m) dirs = anticycle m := by
       rw [anticycle_def]; congr 1; funext i; simpa [hd0] using hdirs_all i
     exact hEq ▸ ⟨RelIso.refl _⟩
+
 private lemma orientedCycle_iso_anticycle_of_eq {n m : ℕ} (hm : 2 ≤ m) (hn : n = 2 * m)
     {dirs : ZMod n → Bool} (hanti : (orientedCycle n dirs).IsAntiDirected) :
     Nonempty ((orientedCycle n dirs).Iso (anticycle m)) := by
   subst hn; exact isAntiDirected_orientedCycle_iso_anticycle hm hanti
+
 /-- Any anti-directed oriented cycle `C` on `U` whose copy embeds into `D` witnesses
 `D.ContainsAnticycle (Fintype.card U)`. -/
 theorem IsOrientedCycle.containsAnticycle_of_isAntiDirected {U V : Type*} [Fintype U]
@@ -764,6 +865,7 @@ theorem IsOrientedCycle.containsAnticycle_of_isAntiDirected {U V : Type*} [Finty
   obtain ⟨ψ⟩ := orientedCycle_iso_anticycle_of_eq hm2 hcard (φ.isAntiDirected_iff.mp hanti)
   have hiso : C.Iso (anticycle m) := φ.trans ψ
   exact ⟨heven, h4, hiso.containsCopy_iff_left.mp hcopy⟩
+
 /-- `D` contains an `n`-anticycle iff it contains a copy of some anti-directed oriented cycle on `n`
 vertices. -/
 theorem containsAnticycle_iff_exists_isOrientedCycle_isAntiDirected.{u, v} {V : Type u}
@@ -916,6 +1018,7 @@ theorem containsAntipath_one_of_one_le_minPseudoSemidegree {V : Type*} [Fintype 
     (hD : D.IsOriented) (hpseudo : 1 ≤ D.minPseudoSemidegree) : D.ContainsAntipath 1 := by
   obtain ⟨u, v, huv⟩ := minPseudoSemidegree_pos_iff.mp hpseudo
   exact (isAlternatingList_pair (b := true) (hD.isLoopless.ne_of_adj huv) huv).containsAntipath
+
 /-- Every finite oriented digraph with `1 ≤ D.minPseudoSemidegree` contains every
 `orientedPath 1 dirs`. -/
 theorem containsCopy_orientedPath_one_of_one_le_minPseudoSemidegree {V : Type*} [Fintype V]
@@ -930,6 +1033,7 @@ theorem containsCopy_orientedPath_one_of_one_le_minPseudoSemidegree {V : Type*} 
   · have hEq : orientedPath 1 dirs = antipath true 1 := by
       rw [antipath_def]; congr 1; funext i; fin_cases i; simpa [antipathDirs_apply] using hd
     exact hEq ▸ ⟨hcopy⟩
+
 /-- Unconditional `minSemidegree = 1` base case of Stein's oriented path conjecture. -/
 theorem containsCopy_orientedPath_one_of_one_le_minSemidegree {V : Type*} [Fintype V]
     {D : Digraph V} (hD : D.IsOriented) (hdeg : 1 ≤ D.minSemidegree)
@@ -945,9 +1049,11 @@ section Witnesses
 /-- Every vertex of `cycTournamentFinThree` has outdegree `1`. -/
 theorem outDegree_cycTournamentFinThree (v : Fin 3) : cycTournamentFinThree.outDegree v = 1 := by
   rw [outDegree_eq_card_filter]; fin_cases v <;> decide
+
 /-- Every vertex of `cycTournamentFinThree` has indegree `1`. -/
 theorem inDegree_cycTournamentFinThree (v : Fin 3) : cycTournamentFinThree.inDegree v = 1 := by
   rw [inDegree_eq_card_filter]; fin_cases v <;> decide
+
 /-- `cycTournamentFinThree` has minimum semidegree `1`. -/
 theorem minSemidegree_cycTournamentFinThree : cycTournamentFinThree.minSemidegree = 1 := by
   apply le_antisymm
@@ -955,6 +1061,7 @@ theorem minSemidegree_cycTournamentFinThree : cycTournamentFinThree.minSemidegre
       (outDegree_cycTournamentFinThree 0)
   · rw [le_minSemidegree_iff]
     intro v; exact ⟨(outDegree_cycTournamentFinThree v).ge, (inDegree_cycTournamentFinThree v).ge⟩
+
 /-- `cycTournamentFinThree` has minimum pseudo-semidegree `1`. -/
 theorem minPseudoSemidegree_cycTournamentFinThree :
     cycTournamentFinThree.minPseudoSemidegree = 1 := by
@@ -963,14 +1070,17 @@ theorem minPseudoSemidegree_cycTournamentFinThree :
       (by decide : cycTournamentFinThree.Adj 0 1) |>.trans_eq (outDegree_cycTournamentFinThree 0)
   · exact minSemidegree_cycTournamentFinThree ▸
       cycTournamentFinThree.minSemidegree_le_minPseudoSemidegree
+
 /-- `cycTournamentFinThree` contains a `1`-antipath. -/
 theorem containsAntipath_one_cycTournamentFinThree : cycTournamentFinThree.ContainsAntipath 1 :=
   containsAntipath_one_of_one_le_minPseudoSemidegree isTournament_cycTournamentFinThree.isOriented
     minPseudoSemidegree_cycTournamentFinThree.ge
+
 private lemma two_le_ncard_pair_subset {U : Type*} {x y : U} (hne : x ≠ y) {S : Set U}
     (hS : S.Finite) (hx : x ∈ S) (hy : y ∈ S) : 2 ≤ S.ncard := by
   calc 2 = ({x, y} : Set U).ncard := (Set.ncard_pair hne).symm
     _ ≤ S.ncard := Set.ncard_le_ncard (by rintro z (rfl | rfl) <;> assumption) hS
+
 /-- `cycTournamentFinThree` contains no `2`-antipath. -/
 theorem not_containsAntipath_two_cycTournamentFinThree :
     ¬ cycTournamentFinThree.ContainsAntipath 2 := by
@@ -984,10 +1094,12 @@ theorem not_containsAntipath_two_cycTournamentFinThree :
       (Set.toFinite _) (f.map_adj (u := 0) (v := 1) (by decide))
       (f.map_adj (u := 2) (v := 1) (by decide))
     rw [← inDegree_def, inDegree_cycTournamentFinThree] at hin; omega
+
 /-- Separating witness: `singleArc.addIsoVertex` on `Option (Fin 2)` has minimum semidegree `0`. -/
 theorem minSemidegree_singleArc_addIsoVertex : singleArc.addIsoVertex.minSemidegree = 0 :=
   Nat.eq_zero_of_le_zero ((singleArc.addIsoVertex.minSemidegree_le_outDegree none).trans_eq
     (outDegree_eq_zero_iff.mpr fun _ ↦ addIsoVertex_adj_none_left singleArc _))
+
 /-- `singleArc.addIsoVertex` on `Option (Fin 2)` has minimum pseudo-semidegree `1`. -/
 theorem minPseudoSemidegree_singleArc_addIsoVertex :
     singleArc.addIsoVertex.minPseudoSemidegree = 1 := by
@@ -1011,12 +1123,15 @@ theorem minPseudoSemidegree_singleArc_addIsoVertex :
     · exact ⟨.inl (outDegree_eq_zero_iff.mpr fun y hy ↦ by
         cases y with | none => exact hy | some u => exact Fin.zero_ne_one hy.1.symm),
         .inr hin1.ge⟩
+
 /-- Positive witness on `ZMod 4`: `anticycle 2` contains a `4`-anticycle. -/
 theorem containsAnticycle_four_anticycle_two : (anticycle 2).ContainsAnticycle 4 :=
   ⟨⟨2, rfl⟩, le_rfl, ContainsCopy.refl (anticycle 2)⟩
+
 /-- `anticycle 2` on `ZMod 4` contains a `3`-antipath. -/
 theorem containsAntipath_three_anticycle_two : (anticycle 2).ContainsAntipath 3 :=
   containsAnticycle_four_anticycle_two.containsAntipath
+
 /-- Negative witness on `ZMod 4`: `anticycle 2` does not contain a `3`-anticycle. -/
 theorem not_containsAnticycle_three_anticycle_two : ¬ (anticycle 2).ContainsAnticycle 3 := by
   rintro ⟨_, h4, _⟩; omega

@@ -80,14 +80,17 @@ theorem isUnrootedBinaryTree_iff :
 
 /-- Every unrooted binary tree is a tree. -/
 theorem IsUnrootedBinaryTree.isTree (hG : G.IsUnrootedBinaryTree) : G.IsTree := hG.1
+
 /-- Every vertex of an unrooted binary tree has `1` or `3` neighbors. -/
 theorem IsUnrootedBinaryTree.ncard_neighborSet_eq (hG : G.IsUnrootedBinaryTree) (v : V) :
     (G.neighborSet v).ncard = 1 ∨ (G.neighborSet v).ncard = 3 := hG.2 v
+
 /-- Every vertex of an unrooted binary tree is either a leaf or has `3` neighbors. -/
 theorem IsUnrootedBinaryTree.isLeaf_or_ncard_neighborSet_eq_three
     (hG : G.IsUnrootedBinaryTree) (v : V) :
     G.IsLeaf v ∨ (G.neighborSet v).ncard = 3 := by
   rw [isLeaf_iff_ncard_neighborSet_eq_one]; exact hG.ncard_neighborSet_eq v
+
 /-- Every non-leaf vertex of an unrooted binary tree has `3` neighbors. -/
 theorem IsUnrootedBinaryTree.ncard_neighborSet_eq_three_of_not_isLeaf
     (hG : G.IsUnrootedBinaryTree) {v : V} (hv : ¬ G.IsLeaf v) :

@@ -163,6 +163,7 @@ structure IsCompactPiecewiseSDE (μ σ : ℝ → ℝ) (K : Finset ℝ) (l r c_σ
   hμ_bdd : ∀ x, |μ x| ≤ B_μ
   hσ_bdd : ∀ x, c_σ ≤ σ x ∧ σ x ≤ C_σ
   h_cont : ∀ x ∉ (K : Set ℝ), ContinuousAt μ x ∧ ContinuousAt σ x
+
 /-- Equivalence unfolding `IsCompactPiecewiseSDE`. -/
 @[grind =]
 theorem isCompactPiecewiseSDE_iff {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_σ C_σ B_μ : ℝ} :
@@ -172,6 +173,7 @@ theorem isCompactPiecewiseSDE_iff {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_
         (∀ x ∉ (K : Set ℝ), ContinuousAt μ x ∧ ContinuousAt σ x) :=
   ⟨fun h ↦ ⟨h.hlr, h.hc_σ, h.hμ_supp, h.hμ_bdd, h.hσ_bdd, h.h_cont⟩,
     fun ⟨hlr, hc_σ, h1, h2, h3, h4⟩ ↦ ⟨hlr, hc_σ, h1, h2, h3, h4⟩⟩
+
 private lemma measurable_of_continuousAt_compl_finset {f : ℝ → ℝ} {K : Finset ℝ}
     (hf : ∀ x ∉ (K : Set ℝ), ContinuousAt f x) : Measurable f := fun s hs ↦ by
   let U : Set ℝ := (K : Set ℝ)ᶜ
@@ -190,16 +192,22 @@ namespace IsCompactPiecewiseSDE
 variable {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_σ C_σ B_μ : ℝ}
 lemma B_μ_nonneg (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) : 0 ≤ B_μ :=
   (abs_nonneg (μ 0)).trans (h.hμ_bdd 0)
+
 lemma c_σ_le_C_σ (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) : c_σ ≤ C_σ :=
   (h.hσ_bdd 0).1.trans (h.hσ_bdd 0).2
+
 lemma C_σ_pos (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) : 0 < C_σ :=
   h.hc_σ.trans_le h.c_σ_le_C_σ
+
 lemma σ_pos (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (x : ℝ) : 0 < σ x :=
   h.hc_σ.trans_le (h.hσ_bdd x).1
+
 lemma σ_ne_zero (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (x : ℝ) : σ x ≠ 0 :=
   (h.σ_pos x).ne'
+
 theorem measurable_μ (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) : Measurable μ :=
   measurable_of_continuousAt_compl_finset fun x hx ↦ (h.h_cont x hx).1
+
 theorem measurable_σ (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) : Measurable σ :=
   measurable_of_continuousAt_compl_finset fun x hx ↦ (h.h_cont x hx).2
 end IsCompactPiecewiseSDE
@@ -207,53 +215,68 @@ end IsCompactPiecewiseSDE
 /-- Feller scale derivative `s'(x) = exp (-∫ u in 0..x, 2 μ(u) / σ(u)²)` anchored at `0`. -/
 noncomputable def compactScaleDeriv (μ σ : ℝ → ℝ) (x : ℝ) : ℝ :=
   scaleDeriv μ (fun u ↦ σ u ^ 2) 0 x
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.compactScaleDeriv`. -/
 lemma compactScaleDeriv_def (μ σ : ℝ → ℝ) :
     compactScaleDeriv μ σ = scaleDeriv μ (fun u ↦ σ u ^ 2) 0 := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.compactScaleDeriv`. -/
 @[grind =]
 lemma compactScaleDeriv_apply (μ σ : ℝ → ℝ) (x : ℝ) :
     compactScaleDeriv μ σ x = scaleDeriv μ (fun u ↦ σ u ^ 2) 0 x := by rfl
+
 /-- At `x = 0`, `compactScaleDeriv μ σ 0 = 1`. -/
 @[simp]
 theorem compactScaleDeriv_self (μ σ : ℝ → ℝ) : compactScaleDeriv μ σ 0 = 1 :=
   scaleDeriv_self μ _ 0
+
 /-- `compactScaleDeriv μ σ x` is unconditionally strictly positive. -/
 theorem compactScaleDeriv_pos (μ σ : ℝ → ℝ) (x : ℝ) : 0 < compactScaleDeriv μ σ x :=
   scaleDeriv_pos μ _ 0 x
+
 /-- `compactScaleDeriv μ σ x` is unconditionally nonzero. -/
 theorem compactScaleDeriv_ne_zero (μ σ : ℝ → ℝ) (x : ℝ) : compactScaleDeriv μ σ x ≠ 0 :=
   scaleDeriv_ne_zero μ _ 0 x
+
 /-- Feller scale function `S(x) = ∫ y in 0..x, compactScaleDeriv μ σ y` anchored at `0`. -/
 noncomputable def compactScaleFunction (μ σ : ℝ → ℝ) (x : ℝ) : ℝ :=
   scaleFunction μ (fun u ↦ σ u ^ 2) 0 x
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.compactScaleFunction`. -/
 lemma compactScaleFunction_def (μ σ : ℝ → ℝ) :
     compactScaleFunction μ σ = scaleFunction μ (fun u ↦ σ u ^ 2) 0 := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.compactScaleFunction`. -/
 @[grind =]
 lemma compactScaleFunction_apply (μ σ : ℝ → ℝ) (x : ℝ) :
     compactScaleFunction μ σ x = scaleFunction μ (fun u ↦ σ u ^ 2) 0 x := by rfl
+
 /-- At `x = 0`, `compactScaleFunction μ σ 0 = 0`. -/
 @[simp]
 theorem compactScaleFunction_self (μ σ : ℝ → ℝ) : compactScaleFunction μ σ 0 = 0 :=
   scaleFunction_self μ _ 0
+
 /-- Global functional inverse `Q = S⁻¹` of `PaperLib.ProbabilityTheory.compactScaleFunction`. -/
 noncomputable def compactScaleInv (μ σ : ℝ → ℝ) (y : ℝ) : ℝ :=
   Function.invFun (compactScaleFunction μ σ) y
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.compactScaleInv`. -/
 lemma compactScaleInv_def (μ σ : ℝ → ℝ) :
     compactScaleInv μ σ = Function.invFun (compactScaleFunction μ σ) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.compactScaleInv`. -/
 @[grind =]
 lemma compactScaleInv_apply (μ σ : ℝ → ℝ) (y : ℝ) :
     compactScaleInv μ σ y = Function.invFun (compactScaleFunction μ σ) y := by rfl
+
 /-- Time-changed volatility `s'(Q(y)) * σ(Q(y))` in natural-scale coordinates. -/
 noncomputable def timeChangedVol (μ σ : ℝ → ℝ) (y : ℝ) : ℝ :=
   compactScaleDeriv μ σ (compactScaleInv μ σ y) * σ (compactScaleInv μ σ y)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.timeChangedVol`. -/
 lemma timeChangedVol_def (μ σ : ℝ → ℝ) : timeChangedVol μ σ = fun y ↦
     compactScaleDeriv μ σ (compactScaleInv μ σ y) * σ (compactScaleInv μ σ y) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.timeChangedVol`. -/
 @[grind =]
 lemma timeChangedVol_apply (μ σ : ℝ → ℝ) (y : ℝ) : timeChangedVol μ σ y =
@@ -264,18 +287,21 @@ variable {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_σ C_σ B_μ : ℝ}
 private lemma measurable_scaleIntegrand (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     Measurable (fun u ↦ 2 * μ u / σ u ^ 2) :=
   (measurable_const.mul h.measurable_μ).div (h.measurable_σ.pow_const 2)
+
 private lemma abs_scaleIntegrand_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (u : ℝ) :
     |2 * μ u / σ u ^ 2| ≤ 2 * B_μ / c_σ ^ 2 := by
   rw [abs_div, abs_mul, abs_of_pos two_pos, abs_of_pos (sq_pos_of_pos (h.σ_pos u))]
   exact div_le_div₀ (mul_nonneg zero_le_two h.B_μ_nonneg)
     (mul_le_mul_of_nonneg_left (h.hμ_bdd u) zero_le_two) (sq_pos_of_pos h.hc_σ)
     (pow_le_pow_left₀ h.hc_σ.le (h.hσ_bdd u).1 2)
+
 private lemma intervalIntegrable_scaleIntegrand (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (a b : ℝ) : IntervalIntegrable (fun u ↦ 2 * μ u / σ u ^ 2) volume a b :=
   (intervalIntegrable_const (μ := volume) (c := 2 * B_μ / c_σ ^ 2)).mono_fun
     h.measurable_scaleIntegrand.aestronglyMeasurable (.of_forall fun u ↦ by
       simpa only [Real.norm_eq_abs, abs_of_nonneg (div_nonneg
         (mul_nonneg zero_le_two h.B_μ_nonneg) (sq_nonneg _))] using h.abs_scaleIntegrand_le u)
+
 private lemma abs_integral_scaleIntegrand_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (x : ℝ) : |∫ u in (0 : ℝ)..x, 2 * μ u / σ u ^ 2| ≤ (r - l) * (2 * B_μ / c_σ ^ 2) := by
   let q u := 2 * μ u / σ u ^ 2; let g := (Set.Icc l r).indicator (fun _ ↦ 2 * B_μ / c_σ ^ 2)
@@ -293,16 +319,19 @@ private lemma abs_integral_scaleIntegrand_le (h : IsCompactPiecewiseSDE μ σ K 
     (.of_forall fun _ ↦ (norm_nonneg _).trans (hle _))).trans_eq ?_))
   rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul,
     Real.volume_real_Icc_of_le h.hlr]
+
 /-- Explicit global lower bound on `compactScaleDeriv μ σ`. -/
 theorem compactScaleDeriv_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (x : ℝ) :
     Real.exp (-((r - l) * (2 * B_μ / c_σ ^ 2))) ≤ compactScaleDeriv μ σ x := by
   rw [compactScaleDeriv_apply, scaleDeriv_apply, Real.exp_le_exp]
   linarith [(abs_le.mp (h.abs_integral_scaleIntegrand_le x)).2]
+
 /-- Explicit global upper bound on `compactScaleDeriv μ σ`. -/
 theorem compactScaleDeriv_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (x : ℝ) :
     compactScaleDeriv μ σ x ≤ Real.exp ((r - l) * (2 * B_μ / c_σ ^ 2)) := by
   rw [compactScaleDeriv_apply, scaleDeriv_apply, Real.exp_le_exp]
   linarith [(abs_le.mp (h.abs_integral_scaleIntegrand_le x)).1]
+
 /-- Global continuity of `compactScaleDeriv μ σ` even across the jump set `K`. -/
 theorem continuous_compactScaleDeriv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     Continuous (compactScaleDeriv μ σ) := by
@@ -318,6 +347,7 @@ theorem continuous_compactScaleDeriv (h : IsCompactPiecewiseSDE μ σ K l r c_σ
   rw [show compactScaleDeriv μ σ = fun x ↦ Real.exp (-(∫ u in (0 : ℝ)..x, 2 * μ u / σ u ^ 2))
     from (funext fun x ↦ by rw [compactScaleDeriv_apply, scaleDeriv_apply])]
   exact Real.continuous_exp.comp hLip.continuous.neg
+
 /-- Pointwise differentiability of `compactScaleDeriv μ σ` away from the jump set `K`. -/
 theorem hasDerivAt_compactScaleDeriv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {x : ℝ} (hx : x ∉ (K : Set ℝ)) :
@@ -329,28 +359,33 @@ theorem hasDerivAt_compactScaleDeriv (h : IsCompactPiecewiseSDE μ σ K l r c_σ
   rw [show compactScaleDeriv μ σ = fun z ↦ Real.exp (-(∫ u in (0 : ℝ)..z, 2 * μ u / σ u ^ 2))
     from (funext fun z ↦ by rw [compactScaleDeriv_apply, scaleDeriv_apply])]
   refine hQ.neg.exp.congr_deriv ?_; simp only [Pi.neg_apply]; ring
+
 /-- Strict differentiability of `compactScaleFunction μ σ` everywhere on `ℝ`. -/
 theorem hasStrictDerivAt_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (x : ℝ) : HasStrictDerivAt (compactScaleFunction μ σ) (compactScaleDeriv μ σ x) x := by
   rw [show compactScaleFunction μ σ = fun z ↦ ∫ u in (0 : ℝ)..z, compactScaleDeriv μ σ u from
     (funext fun z ↦ by rw [compactScaleFunction_apply, scaleFunction_apply, compactScaleDeriv_def])]
   exact h.continuous_compactScaleDeriv.integral_hasStrictDerivAt 0 x
+
 /-- First derivative formula `deriv (compactScaleFunction μ σ) = compactScaleDeriv μ σ`. -/
 theorem deriv_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     deriv (compactScaleFunction μ σ) = compactScaleDeriv μ σ :=
   funext fun x ↦ (h.hasStrictDerivAt_compactScaleFunction x).hasDerivAt.deriv
+
 /-- Global `C¹` regularity of `compactScaleFunction μ σ`. -/
 theorem contDiff_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     ContDiff ℝ 1 (compactScaleFunction μ σ) :=
   contDiff_one_iff_deriv.mpr ⟨fun x ↦
     (h.hasStrictDerivAt_compactScaleFunction x).hasDerivAt.differentiableAt,
     by rw [h.deriv_compactScaleFunction]; exact h.continuous_compactScaleDeriv⟩
+
 private lemma compactScaleFunction_sub (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (x y : ℝ) : compactScaleFunction μ σ y - compactScaleFunction μ σ x =
       ∫ u in x..y, compactScaleDeriv μ σ u := by
   simpa only [compactScaleFunction_apply, scaleFunction_apply, ← compactScaleDeriv_def] using
     intervalIntegral.integral_interval_sub_left (h.continuous_compactScaleDeriv.intervalIntegrable
       (μ := volume) 0 y) (h.continuous_compactScaleDeriv.intervalIntegrable (μ := volume) 0 x)
+
 /-- Lower bi-Lipschitz increment bound on `compactScaleFunction μ σ` for `x ≤ y`. -/
 theorem compactScaleFunction_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {x y : ℝ}
     (hxy : x ≤ y) : Real.exp (-((r - l) * (2 * B_μ / c_σ ^ 2))) * (y - x) ≤
@@ -360,6 +395,7 @@ theorem compactScaleFunction_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ 
     intervalIntegral.integral_mono_on hxy (intervalIntegrable_const (μ := volume))
       (h.continuous_compactScaleDeriv.intervalIntegrable (μ := volume) x y)
       fun _ _ ↦ h.compactScaleDeriv_ge _
+
 /-- Upper bi-Lipschitz increment bound on `compactScaleFunction μ σ` for `x ≤ y`. -/
 theorem compactScaleFunction_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {x y : ℝ}
     (hxy : x ≤ y) : compactScaleFunction μ σ y - compactScaleFunction μ σ x ≤
@@ -369,10 +405,12 @@ theorem compactScaleFunction_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ 
     intervalIntegral.integral_mono_on hxy
       (h.continuous_compactScaleDeriv.intervalIntegrable (μ := volume) x y)
       (intervalIntegrable_const (μ := volume)) fun _ _ ↦ h.compactScaleDeriv_le _
+
 /-- Strict monotonicity of `compactScaleFunction μ σ` on `ℝ`. -/
 theorem strictMono_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     StrictMono (compactScaleFunction μ σ) := strictMono_of_deriv_pos fun x ↦ by
   rw [h.deriv_compactScaleFunction]; exact compactScaleDeriv_pos μ σ x
+
 /-- Surjectivity of `compactScaleFunction μ σ` onto `ℝ`. -/
 theorem surjective_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     Function.Surjective (compactScaleFunction μ σ) := fun y ↦ by
@@ -388,19 +426,23 @@ theorem surjective_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c
     linarith [mul_le_mul_of_nonneg_left (le_max_right 0 (y / c)) hc.le, mul_div_cancel₀ y hc.ne']
   exact mem_range_of_exists_le_of_exists_ge h.contDiff_compactScaleFunction.continuous
     ⟨_, ha⟩ ⟨_, hb⟩
+
 /-- Right-inverse identity `S (Q y) = y` for `compactScaleInv`. -/
 theorem compactScaleFunction_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (y : ℝ) : compactScaleFunction μ σ (compactScaleInv μ σ y) = y :=
   Function.rightInverse_invFun h.surjective_compactScaleFunction y
+
 /-- Left-inverse identity `Q (S x) = x` for `compactScaleInv`. -/
 theorem compactScaleInv_compactScaleFunction (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     (x : ℝ) : compactScaleInv μ σ (compactScaleFunction μ σ x) = x :=
   Function.leftInverse_invFun h.strictMono_compactScaleFunction.injective x
+
 /-- Strict monotonicity of `compactScaleInv μ σ` on `ℝ`. -/
 theorem strictMono_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     StrictMono (compactScaleInv μ σ) := fun _ _ hy ↦ by
   by_contra hle; push Not at hle; have hS := h.strictMono_compactScaleFunction.monotone hle
   simp only [h.compactScaleFunction_compactScaleInv] at hS; exact not_lt_of_ge hS hy
+
 /-- Lower bi-Lipschitz increment bound on `compactScaleInv μ σ` for `y₁ ≤ y₂`. -/
 theorem compactScaleInv_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {y₁ y₂ : ℝ}
     (hy : y₁ ≤ y₂) : (Real.exp ((r - l) * (2 * B_μ / c_σ ^ 2)))⁻¹ * (y₂ - y₁) ≤
@@ -408,6 +450,7 @@ theorem compactScaleInv_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ 
   have hS := h.compactScaleFunction_sub_le (h.strictMono_compactScaleInv.monotone hy)
   simp only [h.compactScaleFunction_compactScaleInv] at hS
   exact (inv_mul_le_iff₀ (Real.exp_pos _)).mpr hS
+
 /-- Upper bi-Lipschitz increment bound on `compactScaleInv μ σ` for `y₁ ≤ y₂`. -/
 theorem compactScaleInv_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {y₁ y₂ : ℝ}
     (hy : y₁ ≤ y₂) : compactScaleInv μ σ y₂ - compactScaleInv μ σ y₁ ≤
@@ -415,6 +458,7 @@ theorem compactScaleInv_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ 
   have hS := h.compactScaleFunction_sub_ge (h.strictMono_compactScaleInv.monotone hy)
   simp only [h.compactScaleFunction_compactScaleInv] at hS
   exact (le_inv_mul_iff₀ (Real.exp_pos _)).mpr hS
+
 /-- Global continuity (in fact Lipschitz continuity) of `compactScaleInv μ σ`. -/
 theorem continuous_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     Continuous (compactScaleInv μ σ) :=
@@ -427,16 +471,19 @@ theorem continuous_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C
       rw [abs_sub_comm (compactScaleInv μ σ y₁), abs_sub_comm y₁ y₂,
         abs_of_nonneg (sub_nonneg.mpr (h.strictMono_compactScaleInv.monotone hy)),
         abs_of_nonneg (sub_nonneg.mpr hy)]; exact h.compactScaleInv_sub_le hy).continuous
+
 /-- Pointwise derivative `HasDerivAt` of `compactScaleInv μ σ` everywhere on `ℝ`. -/
 theorem hasDerivAt_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (y : ℝ) :
     HasDerivAt (compactScaleInv μ σ) (compactScaleDeriv μ σ (compactScaleInv μ σ y))⁻¹ y :=
   (h.hasStrictDerivAt_compactScaleFunction _).hasDerivAt.of_local_left_inverse
     h.continuous_compactScaleInv.continuousAt (compactScaleDeriv_ne_zero μ σ _)
     (Eventually.of_forall h.compactScaleFunction_compactScaleInv)
+
 /-- First derivative formula `deriv (compactScaleInv μ σ) y = (s'(Q(y)))⁻¹`. -/
 theorem deriv_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (y : ℝ) :
     deriv (compactScaleInv μ σ) y = (compactScaleDeriv μ σ (compactScaleInv μ σ y))⁻¹ :=
   (h.hasDerivAt_compactScaleInv y).deriv
+
 /-- Global `C¹` regularity of `compactScaleInv μ σ`. -/
 theorem contDiff_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     ContDiff ℝ 1 (compactScaleInv μ σ) := by
@@ -445,6 +492,7 @@ theorem contDiff_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_�
       (compactScaleDeriv μ σ (compactScaleInv μ σ y))⁻¹ from funext h.deriv_compactScaleInv]
   exact (h.continuous_compactScaleDeriv.comp h.continuous_compactScaleInv).inv₀
     fun _ ↦ compactScaleDeriv_ne_zero μ σ _
+
 /-- Second derivative formula as `HasDerivAt (deriv Q)` whenever `Q y ∉ K`. -/
 theorem hasDerivAt_deriv_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {y : ℝ} (hy : compactScaleInv μ σ y ∉ (K : Set ℝ)) : HasDerivAt (deriv (compactScaleInv μ σ))
@@ -458,6 +506,7 @@ theorem hasDerivAt_deriv_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r 
   refine hinv.congr_deriv ?_
   have hs_ne := compactScaleDeriv_ne_zero μ σ (Q y); have hσ_ne := h.σ_ne_zero (Q y)
   dsimp only [Function.comp_apply, s', Q] at *; field_simp [hs_ne, hσ_ne]
+
 /-- Local `C²` smoothness of `compactScaleInv μ σ` at every `y` with `Q y ∉ K`. -/
 theorem contDiffAt_two_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {y : ℝ} (hy : compactScaleInv μ σ y ∉ (K : Set ℝ)) :
@@ -479,28 +528,34 @@ theorem contDiffAt_two_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_
     (((h.continuous_compactScaleDeriv.continuousAt.comp hQ).mul
       ((h.h_cont (Q z) hz).2.comp hQ)).pow 2)
     (pow_ne_zero 2 (mul_ne_zero (compactScaleDeriv_ne_zero μ σ _) (h.σ_ne_zero _)))) h_ev.symm
+
 /-- Second derivative formula `deriv (deriv (compactScaleInv μ σ)) y` whenever `Q y ∉ K`. -/
 theorem deriv_deriv_compactScaleInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {y : ℝ}
     (hy : compactScaleInv μ σ y ∉ (K : Set ℝ)) : deriv (deriv (compactScaleInv μ σ)) y =
       2 * μ (compactScaleInv μ σ y) / (compactScaleDeriv μ σ (compactScaleInv μ σ y) *
         σ (compactScaleInv μ σ y)) ^ 2 := (h.hasDerivAt_deriv_compactScaleInv hy).deriv
+
 /-- Explicit positive lower bound on `timeChangedVol μ σ`. -/
 theorem timeChangedVol_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (y : ℝ) :
     Real.exp (-((r - l) * (2 * B_μ / c_σ ^ 2))) * c_σ ≤ timeChangedVol μ σ y :=
   mul_le_mul (h.compactScaleDeriv_ge _) (h.hσ_bdd _).1 h.hc_σ.le (compactScaleDeriv_pos μ σ _).le
+
 /-- Explicit upper bound on `timeChangedVol μ σ`. -/
 theorem timeChangedVol_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (y : ℝ) :
     timeChangedVol μ σ y ≤ Real.exp ((r - l) * (2 * B_μ / c_σ ^ 2)) * C_σ :=
   mul_le_mul (h.compactScaleDeriv_le _) (h.hσ_bdd _).2 (h.σ_pos _).le (Real.exp_pos _).le
+
 /-- Strict positivity of `timeChangedVol μ σ`. -/
 theorem timeChangedVol_pos (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (y : ℝ) :
     0 < timeChangedVol μ σ y :=
   lt_of_lt_of_le (mul_pos (Real.exp_pos _) h.hc_σ) (h.timeChangedVol_ge y)
+
 /-- Borel measurability of `timeChangedVol μ σ`. -/
 theorem measurable_timeChangedVol (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) :
     Measurable (timeChangedVol μ σ) :=
   (h.continuous_compactScaleDeriv.measurable.comp h.continuous_compactScaleInv.measurable).mul
     (h.measurable_σ.comp h.continuous_compactScaleInv.measurable)
+
 /-- Continuity of `timeChangedVol μ σ` at every `y` with `compactScaleInv μ σ y ∉ K`. -/
 theorem continuousAt_timeChangedVol (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) {y : ℝ}
     (hy : compactScaleInv μ σ y ∉ (K : Set ℝ)) : ContinuousAt (timeChangedVol μ σ) y :=
@@ -549,6 +604,7 @@ section TimeChangedBrownian
 private lemma untopA_coe_nnreal (u : ℝ≥0) : ((u : WithTop ℝ≥0)).untopA = u :=
   le_antisymm ((WithTop.untopA_le_iff WithTop.coe_ne_top).mpr le_rfl)
     ((WithTop.le_untopA_iff WithTop.coe_ne_top).mpr le_rfl)
+
 private lemma continuous_nnreal_of_mono_sub_le {f : ℝ≥0 → ℝ≥0} (hf : Monotone f) {L : ℝ}
     (hL : 0 ≤ L) (hle : ∀ u₁ u₂, u₁ ≤ u₂ → (f u₂ : ℝ) - f u₁ ≤ L * ((u₂ : ℝ) - u₁)) :
     Continuous f :=
@@ -559,11 +615,13 @@ private lemma continuous_nnreal_of_mono_sub_le {f : ℝ≥0 → ℝ≥0} (hf : M
     rw [abs_sub_comm (f u₁ : ℝ), abs_sub_comm (u₁ : ℝ) u₂,
       abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr (hf hu))),
       abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hu))]; exact hle u₁ u₂ hu).continuous
+
 private lemma integral_timeMeasure_eq_intervalIntegral {f : ℝ≥0 → ℝ} (T : ℝ≥0) :
     ∫ s, f s ∂(timeMeasure T) = ∫ r in (0 : ℝ)..(T : ℝ), f r.toNNReal := by
   rw [intervalIntegral.integral_of_le T.coe_nonneg, ← map_coe_timeMeasure T,
     NNReal.isClosedEmbedding_coe.measurableEmbedding.integral_map]
   simp only [Real.toNNReal_coe]
+
 private noncomputable def negProcessMinApprox {Ω : Type*} (B : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) :
     ℕ → Ω → ℝ
   | 0, ω => -B (t 0) ω
@@ -576,51 +634,62 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 real-valued process `B`. -/
 noncomputable def skorokhodUpperReflect (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   S_b - skorokhodReflect (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.skorokhodUpperReflect`. -/
 lemma skorokhodUpperReflect_def (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) :
     skorokhodUpperReflect B S_b S_0 = fun (u : ℝ≥0) ω ↦
       S_b - skorokhodReflect (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.skorokhodUpperReflect`. -/
 @[grind =]
 lemma skorokhodUpperReflect_apply (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) :
     skorokhodUpperReflect B S_b S_0 u ω =
       S_b - skorokhodReflect (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u := by rfl
+
 /-- Associated nondecreasing upper-reflection regulator
 `L_u = skorokhodRegulator (S_b - S_0) (-B) u`. -/
 noncomputable def skorokhodUpperRegulator (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) :
     ℝ := skorokhodRegulator (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.skorokhodUpperRegulator`. -/
 lemma skorokhodUpperRegulator_def (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) :
     skorokhodUpperRegulator B S_b S_0 = fun (u : ℝ≥0) ω ↦
       skorokhodRegulator (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.skorokhodUpperRegulator`. -/
 @[grind =]
 lemma skorokhodUpperRegulator_apply (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) :
     skorokhodUpperRegulator B S_b S_0 u ω =
       skorokhodRegulator (S_b - S_0) (fun v ↦ -B v.toNNReal ω) u := by rfl
+
 private lemma continuous_neg_process {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) :
     Continuous (fun v : ℝ ↦ -B v.toNNReal ω) :=
   (hcont.comp continuous_real_toNNReal).neg
+
 private lemma bddBelow_neg_process {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) (T : ℝ) :
     BddBelow ((fun v : ℝ ↦ -B v.toNNReal ω) '' Set.Icc 0 T) :=
   (isCompact_Icc.image_of_continuousOn (continuous_neg_process hcont).continuousOn).bddBelow
+
 /-- Skorokhod equation `Y_u = S_0 + B_u - L_u`. -/
 theorem skorokhodUpperReflect_eq_add_sub (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) :
     skorokhodUpperReflect B S_b S_0 u ω =
       S_0 + B u ω - skorokhodUpperRegulator B S_b S_0 u ω := by
   rw [skorokhodUpperReflect_apply, skorokhodUpperRegulator_apply, skorokhodReflect_apply,
     Real.toNNReal_coe]; ring
+
 /-- Upper barrier constraint `Y_u ≤ S_b` for a continuous driving path. -/
 theorem skorokhodUpperReflect_le {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) (u : ℝ≥0) {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) :
     skorokhodUpperReflect B S_b S_0 u ω ≤ S_b :=
   sub_le_self _ (skorokhodReflect_nonneg_of_bddBelow (S_b - S_0) u.coe_nonneg
     (bddBelow_neg_process hcont u))
+
 /-- Nonnegativity of `skorokhodUpperRegulator`. -/
 theorem skorokhodUpperRegulator_nonneg (B : ℝ≥0 → Ω → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0) (ω : Ω) :
     0 ≤ skorokhodUpperRegulator B S_b S_0 u ω := skorokhodRegulator_nonneg _ _ _
+
 /-- Initial vanishing `L_0 = 0` when `S_0 ≤ S_b` and `B 0 ω = 0`. -/
 @[simp]
 theorem skorokhodUpperRegulator_zero {B : ℝ≥0 → Ω → ℝ} {S_b S_0 : ℝ} (hS : S_0 ≤ S_b)
@@ -628,6 +697,7 @@ theorem skorokhodUpperRegulator_zero {B : ℝ≥0 → Ω → ℝ} {S_b S_0 : ℝ
     skorokhodUpperRegulator B S_b S_0 0 ω = 0 := by
   rw [skorokhodUpperRegulator_apply, NNReal.coe_zero]
   exact skorokhodRegulator_zero (sub_nonneg.mpr hS) (by simp [hB0])
+
 /-- Initial position `Y_0 = S_0` when `S_0 ≤ S_b` and `B 0 ω = 0`. -/
 @[simp]
 theorem skorokhodUpperReflect_zero {B : ℝ≥0 → Ω → ℝ} {S_b S_0 : ℝ} (hS : S_0 ≤ S_b)
@@ -635,12 +705,14 @@ theorem skorokhodUpperReflect_zero {B : ℝ≥0 → Ω → ℝ} {S_b S_0 : ℝ} 
     skorokhodUpperReflect B S_b S_0 0 ω = S_0 := by
   rw [skorokhodUpperReflect_eq_add_sub, hB0, skorokhodUpperRegulator_zero hS hB0]
   ring
+
 /-- Pathwise monotonicity of `skorokhodUpperRegulator` in `u : ℝ≥0`. -/
 theorem monotone_skorokhodUpperRegulator {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) :
     Monotone (fun u ↦ skorokhodUpperRegulator B S_b S_0 u ω) := fun u₁ u₂ hu ↦
   monotoneOn_skorokhodRegulator_Icc (S_b - S_0) (bddBelow_neg_process hcont u₂)
     ⟨u₁.coe_nonneg, NNReal.coe_le_coe.mpr hu⟩ ⟨u₂.coe_nonneg, le_rfl⟩ (NNReal.coe_le_coe.mpr hu)
+
 /-- Pathwise continuity of `skorokhodUpperRegulator` on `ℝ≥0`. -/
 theorem continuous_skorokhodUpperRegulator {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) :
@@ -654,6 +726,7 @@ theorem continuous_skorokhodUpperRegulator {B : ℝ≥0 → Ω → ℝ} (S_b S_0
       NNReal.continuous_coe.continuousOn fun v (hv : v < (N : ℝ≥0)) ↦
         ⟨v.coe_nonneg, (NNReal.coe_lt_coe.mpr hv).le⟩
   exact hcomp.continuousAt (isOpen_Iio.mem_nhds (NNReal.coe_lt_coe.mp (by exact_mod_cast hN)))
+
 /-- Pathwise continuity of `skorokhodUpperReflect` on `ℝ≥0`. -/
 theorem continuous_skorokhodUpperReflect {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω}
     (hcont : Continuous (fun v ↦ B v ω)) :
@@ -662,6 +735,7 @@ theorem continuous_skorokhodUpperReflect {B : ℝ≥0 → Ω → ℝ} (S_b S_0 :
     fun u ↦ S_0 + B u ω - skorokhodUpperRegulator B S_b S_0 u ω from
       funext fun u ↦ skorokhodUpperReflect_eq_add_sub B S_b S_0 u ω]
   exact (continuous_const.add hcont).sub (continuous_skorokhodUpperRegulator S_b S_0 hcont)
+
 /-- Flat-off constancy: if `Y_s < S_b` on `(a, b)`, then `L_b = L_a`. -/
 theorem skorokhodUpperRegulator_eq_of_lt_Ioo {B : ℝ≥0 → Ω → ℝ} {S_b S_0 : ℝ} {a b : ℝ≥0}
     (hab : a ≤ b) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω))
@@ -674,6 +748,7 @@ theorem skorokhodUpperRegulator_eq_of_lt_Ioo {B : ℝ≥0 → Ω → ℝ} {S_b S
     ⟨NNReal.coe_lt_coe.mp (by simpa [Real.coe_toNNReal s hs0] using hs.1),
      NNReal.coe_lt_coe.mp (by simpa [Real.coe_toNNReal s hs0] using hs.2)⟩
   rw [skorokhodUpperReflect_apply, Real.coe_toNNReal s hs0] at hlt_s; linarith
+
 /-- Strong adaptedness of `skorokhodUpperRegulator B S_b S_0` to any filtration `ℱ` to which
 `B` is adapted with continuous sample paths. -/
 theorem stronglyAdapted_skorokhodUpperRegulator {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
@@ -725,6 +800,7 @@ theorem stronglyAdapted_skorokhodUpperRegulator {ℱ : Filtration ℝ≥0 mΩ} {
       -B v.toNNReal ω) '' Set.Icc 0 (u : ℝ)) + (S_b - S_0))) from
     (funext fun ω ↦ by rw [skorokhodUpperRegulator_apply, skorokhodRegulator_apply])]
   exact (measurable_const.max (hinf.add measurable_const).neg).stronglyMeasurable
+
 /-- Strong adaptedness of `skorokhodUpperReflect B S_b S_0` to any filtration `ℱ` to which `B`
 is adapted with continuous sample paths. -/
 theorem stronglyAdapted_skorokhodUpperReflect {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
@@ -741,19 +817,23 @@ theorem stronglyAdapted_skorokhodUpperReflect {ℱ : Filtration ℝ≥0 mΩ} {B 
 noncomputable def timeChangeClock (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0)
     (ω : Ω) : ℝ≥0 := Real.toNNReal (∫ v in (0 : ℝ)..(u : ℝ),
   ((timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v.toNNReal ω)) ^ 2)⁻¹)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.timeChangeClock`. -/
 lemma timeChangeClock_def (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) :
     timeChangeClock B μ σ S_b S_0 = fun (u : ℝ≥0) ω ↦ Real.toNNReal (∫ v in (0 : ℝ)..(u : ℝ),
       ((timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v.toNNReal ω)) ^ 2)⁻¹) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.timeChangeClock`. -/
 @[grind =]
 lemma timeChangeClock_apply (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0)
     (ω : Ω) : timeChangeClock B μ σ S_b S_0 u ω = Real.toNNReal (∫ v in (0 : ℝ)..(u : ℝ),
       ((timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v.toNNReal ω)) ^ 2)⁻¹) := by rfl
+
 /-- At `u = 0`, `timeChangeClock B μ σ S_b S_0 0 ω = 0`. -/
 @[simp]
 theorem timeChangeClock_zero (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (ω : Ω) :
     timeChangeClock B μ σ S_b S_0 0 ω = 0 := by simp [timeChangeClock_apply]
+
 private lemma coe_timeChangeClock (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (u : ℝ≥0)
     (ω : Ω) : (timeChangeClock B μ σ S_b S_0 u ω : ℝ) =
       ∫ v in (0 : ℝ)..(u : ℝ),
@@ -775,6 +855,7 @@ private lemma intervalIntegrable_clockIntegrand (h : IsCompactPiecewiseSDE μ σ
     (.of_forall fun _ ↦ ?_)
   simpa only [Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _))] using
     inv_anti₀ (sq_pos_of_pos hc1) (pow_le_pow_left₀ hc1.le (h.timeChangedVol_ge _) 2)
+
 /-- Lower bi-Lipschitz increment bound on `timeChangeClock` for `u₁ ≤ u₂`. -/
 theorem timeChangeClock_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω))
@@ -790,6 +871,7 @@ theorem timeChangeClock_sub_ge (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ 
       (h.intervalIntegrable_clockIntegrand S_b S_0 hcont u₁ u₂)
       fun _ _ ↦ inv_anti₀ (sq_pos_of_pos (h.timeChangedVol_pos _))
         (pow_le_pow_left₀ (h.timeChangedVol_pos _).le (h.timeChangedVol_le _) 2)
+
 /-- Upper bi-Lipschitz increment bound on `timeChangeClock` for `u₁ ≤ u₂`. -/
 theorem timeChangeClock_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω))
@@ -806,6 +888,7 @@ theorem timeChangeClock_sub_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ 
       (h.intervalIntegrable_clockIntegrand S_b S_0 hcont u₁ u₂)
       (intervalIntegrable_const (μ := volume))
       fun _ _ ↦ inv_anti₀ (sq_pos_of_pos hc1) (pow_le_pow_left₀ hc1.le (h.timeChangedVol_ge _) 2)
+
 /-- Strict monotonicity of `timeChangeClock B μ σ S_b S_0 · ω`. -/
 theorem strictMono_timeChangeClock (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -815,12 +898,14 @@ theorem strictMono_timeChangeClock (h : IsCompactPiecewiseSDE μ σ K l r c_σ C
   rw [← NNReal.coe_lt_coe]
   linarith [h.timeChangeClock_sub_ge S_b S_0 hcont hu.le,
     mul_pos hpos (sub_pos.mpr (NNReal.coe_lt_coe.mpr hu))]
+
 /-- Global continuity (in fact Lipschitz continuity) of `timeChangeClock B μ σ S_b S_0 · ω`. -/
 theorem continuous_timeChangeClock (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
     Continuous (fun u ↦ timeChangeClock B μ σ S_b S_0 u ω) :=
   continuous_nnreal_of_mono_sub_le (h.strictMono_timeChangeClock S_b S_0 hcont).monotone
     (inv_nonneg.mpr (sq_nonneg _)) fun _ _ hu ↦ h.timeChangeClock_sub_le S_b S_0 hcont hu
+
 /-- Divergent upper growth `timeChangeClock B μ σ S_b S_0 u ω → ∞` as `u → ∞`. -/
 theorem tendsto_timeChangeClock_atTop (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -834,6 +919,7 @@ theorem tendsto_timeChangeClock_atTop (h : IsCompactPiecewiseSDE μ σ K l r c_�
   rw [NNReal.coe_mul, NNReal.coe_pow, Real.coe_toNNReal C1 hC1.le] at hbu; rw [← NNReal.coe_le_coe]
   exact ((by field_simp [hC1.ne'] : (b : ℝ) = (C1 ^ 2)⁻¹ * (C1 ^ 2 * (b : ℝ))).trans_le
     (mul_le_mul_of_nonneg_left hbu (inv_nonneg.mpr (sq_nonneg C1)))).trans hsub
+
 /-- Strong adaptedness of `timeChangeClock B μ σ S_b S_0` to `ℱ`. -/
 theorem stronglyAdapted_timeChangeClock (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} (had : Adapted ℱ B)
@@ -859,15 +945,18 @@ end IsCompactPiecewiseSDE
 noncomputable def timeChangeInv (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (t : ℝ≥0)
     (ω : Ω) : WithTop ℝ≥0 :=
   ((sInf {u : ℝ≥0 | t ≤ timeChangeClock B μ σ S_b S_0 u ω} : ℝ≥0) : WithTop ℝ≥0)
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.timeChangeInv`. -/
 lemma timeChangeInv_def (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (t : ℝ≥0) :
     timeChangeInv B μ σ S_b S_0 t = fun ω ↦
       ((sInf {u : ℝ≥0 | t ≤ timeChangeClock B μ σ S_b S_0 u ω} : ℝ≥0) : WithTop ℝ≥0) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.timeChangeInv`. -/
 @[grind =]
 lemma timeChangeInv_apply (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (t : ℝ≥0) (ω : Ω) :
     timeChangeInv B μ σ S_b S_0 t ω =
       ((sInf {u : ℝ≥0 | t ≤ timeChangeClock B μ σ S_b S_0 u ω} : ℝ≥0) : WithTop ℝ≥0) := by rfl
+
 /-- `timeChangeInv` is everywhere finite (`≠ ⊤`). -/
 theorem timeChangeInv_ne_top (B : ℝ≥0 → Ω → ℝ) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) (t : ℝ≥0)
     (ω : Ω) : timeChangeInv B μ σ S_b S_0 t ω ≠ ⊤ := by
@@ -901,6 +990,7 @@ theorem timeChangeClock_untopA_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K 
         sub_sub_cancel_left, abs_neg, abs_of_nonneg η.coe_nonneg]
       exact (NNReal.coe_le_coe.mpr (min_le_left _ _)).trans_lt
         (by rw [Real.coe_toNNReal _ (half_pos hδ).le]; exact half_lt_self hδ))).le)
+
 /-- Equivalence `α_t ≤ u ↔ t ≤ C(u)` characterizing the stopping-time sublevel events. -/
 theorem timeChangeInv_le_coe_iff (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) (t u : ℝ≥0) {ω : Ω}
@@ -912,6 +1002,7 @@ theorem timeChangeInv_le_coe_iff (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_�
       ((h.strictMono_timeChangeClock S_b S_0 hcont).monotone hu),
     fun htu ↦ by
       rw [timeChangeInv_apply, untopA_coe_nnreal]; exact csInf_le (OrderBot.bddBelow _) htu⟩
+
 /-- At `t = 0`, `timeChangeInv B μ σ S_b S_0 0 ω = 0`. -/
 theorem timeChangeInv_zero (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -919,6 +1010,7 @@ theorem timeChangeInv_zero (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ
   le_antisymm
     (by rw [← WithTop.coe_zero, h.timeChangeInv_le_coe_iff S_b S_0 0 0 hcont]; exact zero_le)
     bot_le
+
 /-- Explicit deterministic linear upper bound on `timeChangeInv`. -/
 theorem timeChangeInv_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) (t : ℝ≥0) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -932,6 +1024,7 @@ theorem timeChangeInv_le (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
   simp only [timeChangeClock_zero, NNReal.coe_zero, sub_zero, NNReal.coe_mul, NNReal.coe_pow,
     Real.coe_toNNReal C1 hC1.le] at hsub; rw [← NNReal.coe_le_coe]
   exact ((by field_simp [hC1.ne'] : (t : ℝ) = (C1 ^ 2)⁻¹ * (C1 ^ 2 * (t : ℝ)))).trans_le hsub
+
 /-- Pathwise monotonicity of `timeChangeInv`. -/
 theorem monotone_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -939,6 +1032,7 @@ theorem monotone_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ 
   WithTop.coe_le_coe.mpr (csInf_le_csInf (OrderBot.bddBelow _)
     ((h.tendsto_timeChangeClock_atTop S_b S_0 hcont).eventually_ge_atTop t₂).exists
     fun _ hu ↦ ht.trans hu)
+
 /-- Pathwise strict monotonicity of `(timeChangeInv B μ σ S_b S_0 · ω).untopA`. -/
 theorem strictMono_untopA_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -947,6 +1041,7 @@ theorem strictMono_untopA_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c
   have hC := (h.strictMono_timeChangeClock S_b S_0 hcont).monotone hle
   simp only [h.timeChangeClock_untopA_timeChangeInv S_b S_0 _ hcont] at hC
   exact not_lt_of_ge hC ht
+
 /-- Pathwise continuity of `(timeChangeInv B μ σ S_b S_0 · ω).untopA`. -/
 theorem continuous_untopA_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {B : ℝ≥0 → Ω → ℝ} (S_b S_0 : ℝ) {ω : Ω} (hcont : Continuous (fun v ↦ B v ω)) :
@@ -957,6 +1052,7 @@ theorem continuous_untopA_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c
       ((h.strictMono_untopA_timeChangeInv S_b S_0 hcont).monotone ht)
     simp only [h.timeChangeClock_untopA_timeChangeInv S_b S_0 _ hcont] at hsub
     exact (inv_mul_le_iff₀ (sq_pos_of_pos (mul_pos (Real.exp_pos _) h.C_σ_pos))).mp hsub
+
 /-- Stopping-time property of `timeChangeInv B μ σ S_b S_0 t` relative to `ℱ`. -/
 theorem isStoppingTime_timeChangeInv (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} (had : Adapted ℱ B)
@@ -978,6 +1074,7 @@ noncomputable def reflectedSDEFiltration {μ σ : ℝ → ℝ} {K : Finset ℝ} 
     (h.isStoppingTime_timeChangeInv had hcont S_b S_0 _)
     (fun ω ↦ h.monotone_timeChangeInv S_b S_0 (hcont ω) hst)
   le' t := (h.isStoppingTime_timeChangeInv had hcont S_b S_0 t).measurableSpace_le
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.reflectedSDEFiltration`. -/
 lemma reflectedSDEFiltration_apply {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_σ C_σ B_μ : ℝ}
     (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ) (ℱ : Filtration ℝ≥0 mΩ)
@@ -985,6 +1082,7 @@ lemma reflectedSDEFiltration_apply {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c
     (S_b S_0 : ℝ) (t : ℝ≥0) :
     reflectedSDEFiltration h ℱ had hcont S_b S_0 t =
       (h.isStoppingTime_timeChangeInv had hcont S_b S_0 t).measurableSpace := by rfl
+
 /-- Time-changed Brownian motion `W^b_t = N_{α_t}` obtained by evaluating the auxiliary Itô
 integral `N_u = ∫₀^u (timeChangedVol μ σ (Y_v))⁻¹ dB_v` at `timeChangeInv`. -/
 noncomputable def timeChangedBrownian {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -992,12 +1090,14 @@ noncomputable def timeChangedBrownian {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥
     (ω : Ω) : ℝ := stoppedValue
   (hB.itoIntegral (fun v ω' ↦ (timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v ω'))⁻¹))
   (timeChangeInv B μ σ S_b S_0 t) ω
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.timeChangedBrownian`. -/
 lemma timeChangedBrownian_def {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (μ σ : ℝ → ℝ) (S_b S_0 : ℝ) :
     timeChangedBrownian hB μ σ S_b S_0 = fun t ω ↦ stoppedValue
       (hB.itoIntegral (fun v ω' ↦ (timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v ω'))⁻¹))
       (timeChangeInv B μ σ S_b S_0 t) ω := by rfl
+
 /-- Pointwise evaluation of `PaperLib.ProbabilityTheory.timeChangedBrownian`. -/
 @[grind =]
 lemma timeChangedBrownian_apply {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -1030,6 +1130,7 @@ private lemma brownianIntegrable_tcIntegrand :
   rw [Function.uncurry_apply_pair, Real.norm_eq_abs,
     abs_of_nonneg (inv_nonneg.mpr (h.timeChangedVol_pos _).le)]
   exact inv_anti₀ (mul_pos (Real.exp_pos _) h.hc_σ) (h.timeChangedVol_ge _)
+
 private lemma martingale_tcAux_sq_sub_clock :
     Martingale (fun t ω ↦ (hB.itoIntegral
       (fun v ω' ↦ (timeChangedVol μ σ (skorokhodUpperReflect B S_b S_0 v ω'))⁻¹) t ω) ^ 2 -
@@ -1096,6 +1197,7 @@ private lemma martingale_tcAux_sq_sub_clock :
     simp_rw [H, inv_pow]; exact integral_timeMeasure_eq_intervalIntegral t
   dsimp only [H, N] at *; rw [h0', zero_pow two_ne_zero, sub_zero] at h_eq
   rw [h_eq, hlocω, hint_clock, add_sub_cancel_right]
+
 private lemma martingale_stopped_of_bounded {M X : ℝ≥0 → Ω → ℝ}
     (hM : Martingale M ℱ P) (hM_cont : ∀ᵐ ω ∂P, Continuous (fun u ↦ M u ω))
     (hX_sa : StronglyAdapted (reflectedSDEFiltration h ℱ hB.adapted hcont S_b S_0) X)
@@ -1132,6 +1234,7 @@ theorem ae_continuous_timeChangedBrownian {μ σ : ℝ → ℝ} {K : Finset ℝ}
   (hB.ae_continuous_itoIntegral (.of_forall hcont)
     (brownianIntegrable_tcIntegrand h hB hcont S_b S_0)).mono
     fun ω hcω ↦ hcω.comp (h.continuous_untopA_timeChangeInv S_b S_0 (hcont ω))
+
 /-- Almost-sure initial vanishing `W^b_0 =ᵐ[P] 0` of `timeChangedBrownian`. -/
 theorem timeChangedBrownian_zero_ae_eq {μ σ : ℝ → ℝ} {K : Finset ℝ}
     {l r c_σ C_σ B_μ : ℝ} (h : IsCompactPiecewiseSDE μ σ K l r c_σ C_σ B_μ)
@@ -1143,6 +1246,7 @@ theorem timeChangedBrownian_zero_ae_eq {μ σ : ℝ → ℝ} {K : Finset ℝ}
     (brownianIntegrable_tcIntegrand h hB hcont S_b S_0)).mono
     fun ω hω ↦ by rw [timeChangedBrownian_apply,
       stoppedValue_of_eq (h.timeChangeInv_zero S_b S_0 (hcont ω))]; exact hω
+
 /-- **Lévy characterization of the time-changed Brownian motion**: `timeChangedBrownian` is a
 filtered pre-Brownian motion relative to `reflectedSDEFiltration` and `P`. -/
 theorem isFilteredPreBrownianReal_timeChanged {μ σ : ℝ → ℝ} {K : Finset ℝ} {l r c_σ C_σ B_μ : ℝ}
@@ -1204,15 +1308,18 @@ noncomputable def gluedWienerFiltration :
     Filtration ℝ≥0 (inferInstance : MeasurableSpace (ℕ → C(unitInterval, ℝ))) :=
   Filtration.natural gluedWienerProcess fun t ↦
     (measurable_gluedWienerProcess t).stronglyMeasurable
+
 /-- Definitional expansion of `PaperLib.ProbabilityTheory.gluedWienerFiltration`. -/
 lemma gluedWienerFiltration_def : gluedWienerFiltration = Filtration.natural gluedWienerProcess
     (fun t ↦ (measurable_gluedWienerProcess t).stronglyMeasurable) := by rfl
+
 /-- `gluedWienerProcess` is a filtered pre-Brownian motion relative to `gluedWienerFiltration`
 and `stdWienerInfinitePi`. -/
 theorem isFilteredPreBrownianReal_gluedWienerFiltration :
     IsFilteredPreBrownianReal gluedWienerFiltration gluedWienerProcess stdWienerInfinitePi :=
   gluedWienerFiltration_def ▸
     isPreBrownianReal_gluedWienerProcess.isFilteredPreBrownianReal_natural _
+
 /-- Instantiation of `isFilteredPreBrownianReal_timeChanged` on the glued Wiener space
 `(ℕ → C(unitInterval, ℝ), gluedWienerFiltration, stdWienerInfinitePi)`. -/
 theorem isFilteredPreBrownianReal_timeChanged_glued {μ σ : ℝ → ℝ} {K : Finset ℝ}

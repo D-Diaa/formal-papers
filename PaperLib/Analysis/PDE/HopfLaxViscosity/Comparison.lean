@@ -599,9 +599,12 @@ end ComparisonAndUniqueness
 section Witnesses
 
 private abbrev E1 : Type := EuclideanSpace ℝ (Fin 1)
+
 private def e0 : E1 := (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ 1)
+
 private lemma e0_norm : ‖e0‖ = 1 := by
   nlinarith [norm_nonneg e0, show ‖e0‖ ^ 2 = 1 by simp [e0, EuclideanSpace.norm_sq_eq]]
+
 private lemma e0_inner_self : ⟪e0, e0⟫_ℝ = 1 := by
   rw [real_inner_self_eq_norm_sq, e0_norm]; norm_num
 

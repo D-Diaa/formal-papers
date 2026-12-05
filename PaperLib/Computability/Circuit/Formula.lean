@@ -93,17 +93,23 @@ def gateSize (φ : Formula α) : ℕ := match φ with
 lemma gateSize_def (φ : Formula α) : φ.gateSize = match φ with
     | .bot | .top | .var _ => 0 | .compl φ₁ => φ₁.gateSize + 1
     | .inf φ₁ φ₂ | .sup φ₁ φ₂ => φ₁.gateSize + φ₂.gateSize + 1 := by cases φ <;> rfl
+
 /-- The bottom constant leaf has internal gate count $0$. -/
 @[simp, grind =] lemma gateSize_bot : (Formula.bot : Formula α).gateSize = 0 := rfl
+
 /-- The top constant leaf has internal gate count $0$. -/
 @[simp, grind =] lemma gateSize_top : (Formula.top : Formula α).gateSize = 0 := rfl
+
 /-- A variable leaf has internal gate count $0$. -/
 @[simp, grind =] lemma gateSize_var (x : α) : (Formula.var x).gateSize = 0 := rfl
+
 /-- Unary complement adds $1$ to internal gate count. -/
 @[simp, grind =] lemma gateSize_compl (φ : Formula α) : φ.compl.gateSize = φ.gateSize + 1 := rfl
+
 /-- Binary meet adds $1$ to the sum of child internal gate counts. -/
 @[simp, grind =] lemma gateSize_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).gateSize = φ₁.gateSize + φ₂.gateSize + 1 := rfl
+
 /-- Binary join adds $1$ to the sum of child internal gate counts. -/
 @[simp, grind =] lemma gateSize_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).gateSize = φ₁.gateSize + φ₂.gateSize + 1 := rfl
@@ -117,17 +123,23 @@ def leafSize (φ : Formula α) : ℕ := match φ with
 lemma leafSize_def (φ : Formula α) : φ.leafSize = match φ with
     | .bot | .top | .var _ => 1 | .compl φ₁ => φ₁.leafSize
     | .inf φ₁ φ₂ | .sup φ₁ φ₂ => φ₁.leafSize + φ₂.leafSize := by cases φ <;> rfl
+
 /-- The bottom constant leaf has leaf count $1$. -/
 @[simp, grind =] lemma leafSize_bot : (Formula.bot : Formula α).leafSize = 1 := rfl
+
 /-- The top constant leaf has leaf count $1$. -/
 @[simp, grind =] lemma leafSize_top : (Formula.top : Formula α).leafSize = 1 := rfl
+
 /-- A variable leaf has leaf count $1$. -/
 @[simp, grind =] lemma leafSize_var (x : α) : (Formula.var x).leafSize = 1 := rfl
+
 /-- Unary complement preserves syntactic leaf count. -/
 @[simp, grind =] lemma leafSize_compl (φ : Formula α) : φ.compl.leafSize = φ.leafSize := rfl
+
 /-- Binary meet sums the syntactic leaf counts of its children. -/
 @[simp, grind =] lemma leafSize_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
+
 /-- Binary join sums the syntactic leaf counts of its children. -/
 @[simp, grind =] lemma leafSize_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).leafSize = φ₁.leafSize + φ₂.leafSize := rfl
@@ -141,17 +153,23 @@ def depth (φ : Formula α) : ℕ := match φ with
 lemma depth_def (φ : Formula α) : φ.depth = match φ with
     | .bot | .top | .var _ => 0 | .compl φ₁ => φ₁.depth + 1
     | .inf φ₁ φ₂ | .sup φ₁ φ₂ => max φ₁.depth φ₂.depth + 1 := by cases φ <;> rfl
+
 /-- The bottom constant leaf has tree depth $0$. -/
 @[simp, grind =] lemma depth_bot : (Formula.bot : Formula α).depth = 0 := rfl
+
 /-- The top constant leaf has tree depth $0$. -/
 @[simp, grind =] lemma depth_top : (Formula.top : Formula α).depth = 0 := rfl
+
 /-- A variable leaf has tree depth $0$. -/
 @[simp, grind =] lemma depth_var (x : α) : (Formula.var x).depth = 0 := rfl
+
 /-- Unary complement increments syntactic tree depth by $1$. -/
 @[simp, grind =] lemma depth_compl (φ : Formula α) : φ.compl.depth = φ.depth + 1 := rfl
+
 /-- Binary meet has depth one plus the maximum depth of its children. -/
 @[simp, grind =] lemma depth_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
+
 /-- Binary join has depth one plus the maximum depth of its children. -/
 @[simp, grind =] lemma depth_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).depth = max φ₁.depth φ₂.depth + 1 := rfl
@@ -205,25 +223,33 @@ lemma mapInput_def (f : α → β) (φ : Formula α) : φ.mapInput f = match φ 
     | .bot => .bot | .top => .top | .var x => .var (f x) | .compl φ₁ => .compl (φ₁.mapInput f)
     | .inf φ₁ φ₂ => .inf (φ₁.mapInput f) (φ₂.mapInput f)
     | .sup φ₁ φ₂ => .sup (φ₁.mapInput f) (φ₂.mapInput f) := by cases φ <;> rfl
+
 /-- `Formula.mapInput` fixes `Formula.bot`. -/
 @[simp, grind =] lemma mapInput_bot (f : α → β) : (Formula.bot : Formula α).mapInput f = .bot := rfl
+
 /-- `Formula.mapInput` fixes `Formula.top`. -/
 @[simp, grind =] lemma mapInput_top (f : α → β) : (Formula.top : Formula α).mapInput f = .top := rfl
+
 /-- `Formula.mapInput` relabels a variable leaf `.var x` to `.var (f x)`. -/
 @[simp, grind =] lemma mapInput_var (f : α → β) (x : α) :
     (Formula.var x).mapInput f = .var (f x) := rfl
+
 /-- `Formula.mapInput` commutes with `Formula.compl`. -/
 @[simp, grind =] lemma mapInput_compl (f : α → β) (φ : Formula α) :
     φ.compl.mapInput f = (φ.mapInput f).compl := rfl
+
 /-- `Formula.mapInput` commutes with `Formula.inf`. -/
 @[simp, grind =] lemma mapInput_inf (f : α → β) (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).mapInput f = (φ₁.mapInput f).inf (φ₂.mapInput f) := rfl
+
 /-- `Formula.mapInput` commutes with `Formula.sup`. -/
 @[simp, grind =] lemma mapInput_sup (f : α → β) (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).mapInput f = (φ₁.mapInput f).sup (φ₂.mapInput f) := rfl
+
 /-- Relabeling input variables by `id` leaves a formula unchanged. -/
 @[simp, grind =] lemma mapInput_id (φ : Formula α) : φ.mapInput id = φ := by
   induction φ <;> simp [*]
+
 /-- Composition law for `Formula.mapInput`. -/
 @[simp, grind =] lemma mapInput_comp (g : β → γ) (f : α → β) (φ : Formula α) :
     (φ.mapInput f).mapInput g = φ.mapInput (g ∘ f) := by induction φ <;> simp [*]
@@ -231,9 +257,11 @@ lemma mapInput_def (f : α → β) (φ : Formula α) : φ.mapInput f = match φ 
 /-- Renaming input variables preserves internal gate count. -/
 @[simp, grind =] lemma gateSize_mapInput (f : α → β) (φ : Formula α) :
     (φ.mapInput f).gateSize = φ.gateSize := by induction φ <;> simp [*]
+
 /-- Renaming input variables preserves syntactic leaf count. -/
 @[simp, grind =] lemma leafSize_mapInput (f : α → β) (φ : Formula α) :
     (φ.mapInput f).leafSize = φ.leafSize := by induction φ <;> simp [*]
+
 /-- Renaming input variables preserves syntactic depth. -/
 @[simp, grind =] lemma depth_mapInput (f : α → β) (φ : Formula α) :
     (φ.mapInput f).depth = φ.depth := by induction φ <;> simp [*]
@@ -254,21 +282,27 @@ lemma eval_def [BooleanAlgebra B] (φ : Formula α) (v : α → B) : φ.eval v =
     | .bot => ⊥ | .top => ⊤ | .var x => v x | .compl φ₁ => (φ₁.eval v)ᶜ
     | .inf φ₁ φ₂ => φ₁.eval v ⊓ φ₂.eval v | .sup φ₁ φ₂ => φ₁.eval v ⊔ φ₂.eval v := by
   cases φ <;> rfl
+
 /-- `Formula.bot` evaluates to $\bot$. -/
 @[simp, grind =] lemma eval_bot [BooleanAlgebra B] (v : α → B) :
     (Formula.bot : Formula α).eval v = ⊥ := rfl
+
 /-- `Formula.top` evaluates to $\top$. -/
 @[simp, grind =] lemma eval_top [BooleanAlgebra B] (v : α → B) :
     (Formula.top : Formula α).eval v = ⊤ := rfl
+
 /-- Variable leaf `.var x` evaluates to `v x`. -/
 @[simp, grind =] lemma eval_var [BooleanAlgebra B] (x : α) (v : α → B) :
     (Formula.var x).eval v = v x := rfl
+
 /-- Complement formula `φ.compl` evaluates to `(φ.eval v)ᶜ`. -/
 @[simp, grind =] lemma eval_compl [BooleanAlgebra B] (φ : Formula α) (v : α → B) :
     φ.compl.eval v = (φ.eval v)ᶜ := rfl
+
 /-- Meet formula `φ₁.inf φ₂` evaluates to `φ₁.eval v ⊓ φ₂.eval v`. -/
 @[simp, grind =] lemma eval_inf [BooleanAlgebra B] (φ₁ φ₂ : Formula α) (v : α → B) :
     (φ₁.inf φ₂).eval v = φ₁.eval v ⊓ φ₂.eval v := rfl
+
 /-- Join formula `φ₁.sup φ₂` evaluates to `φ₁.eval v ⊔ φ₂.eval v`. -/
 @[simp, grind =] lemma eval_sup [BooleanAlgebra B] (φ₁ φ₂ : Formula α) (v : α → B) :
     (φ₁.sup φ₂).eval v = φ₁.eval v ⊔ φ₂.eval v := rfl
@@ -283,6 +317,7 @@ def Computes [BooleanAlgebra B] (φ : Formula α) (f : (α → B) → B) : Prop 
 /-- Definitional unfolding of `Formula.Computes`. -/
 lemma computes_def [BooleanAlgebra B] (φ : Formula α) (f : (α → B) → B) :
     φ.Computes f = ∀ v, φ.eval v = f v := rfl
+
 /-- Equivalence unfolding `Formula.Computes` to pointwise equality of `Formula.eval`. -/
 @[simp, grind =] lemma computes_iff [BooleanAlgebra B] {φ : Formula α} {f : (α → B) → B} :
     φ.Computes f ↔ ∀ v, φ.eval v = f v := Iff.rfl
@@ -303,18 +338,24 @@ lemma toCircuit_def (φ : Formula α) : φ.toCircuit = match φ with
     | .compl φ₁ => φ₁.toCircuit.compl
     | .inf φ₁ φ₂ => φ₁.toCircuit.inf φ₂.toCircuit
     | .sup φ₁ φ₂ => φ₁.toCircuit.sup φ₂.toCircuit := by cases φ <;> rfl
+
 /-- `Formula.bot` compiles to `Circuit.const false`. -/
 @[simp, grind =] lemma toCircuit_bot : (Formula.bot : Formula α).toCircuit = .const false := rfl
+
 /-- `Formula.top` compiles to `Circuit.const true`. -/
 @[simp, grind =] lemma toCircuit_top : (Formula.top : Formula α).toCircuit = .const true := rfl
+
 /-- Variable leaf `.var x` compiles to `Circuit.var x`. -/
 @[simp, grind =] lemma toCircuit_var (x : α) : (Formula.var x).toCircuit = .var x := rfl
+
 /-- `Formula.toCircuit` commutes with complement. -/
 @[simp, grind =] lemma toCircuit_compl (φ : Formula α) :
     φ.compl.toCircuit = φ.toCircuit.compl := rfl
+
 /-- `Formula.toCircuit` commutes with binary meet. -/
 @[simp, grind =] lemma toCircuit_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).toCircuit = φ₁.toCircuit.inf φ₂.toCircuit := rfl
+
 /-- `Formula.toCircuit` commutes with binary join. -/
 @[simp, grind =] lemma toCircuit_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).toCircuit = φ₁.toCircuit.sup φ₂.toCircuit := rfl
@@ -331,6 +372,7 @@ lemma computes_toCircuit_iff [BooleanAlgebra B] {φ : Formula α} {f : (α → B
 /-- Compiling a De Morgan formula $\varphi$ to a circuit preserves gate count (`size`). -/
 @[simp, grind =] lemma size_toCircuit (φ : Formula α) : φ.toCircuit.size = φ.gateSize := by
   induction φ <;> simp [*]
+
 /-- Compiling a De Morgan formula $\varphi$ to a circuit preserves depth (`depth = depth`). -/
 @[simp, grind =] lemma depth_toCircuit (φ : Formula α) : φ.toCircuit.depth = φ.depth := by
   induction φ <;> simp [*]
@@ -359,15 +401,19 @@ def unfoldVal (prev : Fin k → Formula α) (w : Wire α k) : Formula α := matc
 /-- Definitional unfolding of `Wire.unfoldVal`. -/
 lemma unfoldVal_def (prev : Fin k → Formula α) (w : Wire α k) : w.unfoldVal prev = match w with
     | .const false => .bot | .const true => .top | .input x => .var x | .gate j => prev j := rfl
+
 /-- Unfolding constant `false` wire yields `Formula.bot`. -/
 @[simp, grind =] lemma unfoldVal_const_false (prev : Fin k → Formula α) :
     (Wire.const false : Wire α k).unfoldVal prev = .bot := rfl
+
 /-- Unfolding constant `true` wire yields `Formula.top`. -/
 @[simp, grind =] lemma unfoldVal_const_true (prev : Fin k → Formula α) :
     (Wire.const true : Wire α k).unfoldVal prev = .top := rfl
+
 /-- Unfolding input wire `.input x` yields `Formula.var x`. -/
 @[simp, grind =] lemma unfoldVal_input (prev : Fin k → Formula α) (x : α) :
     (Wire.input x : Wire α k).unfoldVal prev = .var x := rfl
+
 /-- Unfolding internal gate wire `.gate j` yields `prev j`. -/
 @[simp, grind =] lemma unfoldVal_gate (prev : Fin k → Formula α) (j : Fin k) :
     (Wire.gate j : Wire α k).unfoldVal prev = prev j := rfl
@@ -415,12 +461,15 @@ lemma unfoldVal_def (prev : Fin k → Formula α) (g : Gate α k) : g.unfoldVal 
     | .compl w => .compl (w.unfoldVal prev)
     | .inf w₁ w₂ => .inf (w₁.unfoldVal prev) (w₂.unfoldVal prev)
     | .sup w₁ w₂ => .sup (w₁.unfoldVal prev) (w₂.unfoldVal prev) := rfl
+
 /-- Unfolding a complement gate applies `Formula.compl` to the unfolded operand wire. -/
 @[simp, grind =] lemma unfoldVal_compl (prev : Fin k → Formula α) (w : Wire α k) :
     (Gate.compl w).unfoldVal prev = (w.unfoldVal prev).compl := rfl
+
 /-- Unfolding a meet gate applies `Formula.inf` to the unfolded operand wires. -/
 @[simp, grind =] lemma unfoldVal_inf (prev : Fin k → Formula α) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).unfoldVal prev = (w₁.unfoldVal prev).inf (w₂.unfoldVal prev) := rfl
+
 /-- Unfolding a join gate applies `Formula.sup` to the unfolded operand wires. -/
 @[simp, grind =] lemma unfoldVal_sup (prev : Fin k → Formula α) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).unfoldVal prev = (w₁.unfoldVal prev).sup (w₂.unfoldVal prev) := rfl
@@ -462,15 +511,19 @@ def unfoldWire (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) : 
 lemma unfoldWire_def (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) :
     C.unfoldWire hk w =
       w.unfoldVal (fun j : Fin k ↦ C.unfoldGate ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := rfl
+
 /-- Unfolding constant `false` wire in circuit $C$ yields `Formula.bot`. -/
 @[simp, grind =] lemma unfoldWire_const_false (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) :
     C.unfoldWire hk (.const false) = .bot := rfl
+
 /-- Unfolding constant `true` wire in circuit $C$ yields `Formula.top`. -/
 @[simp, grind =] lemma unfoldWire_const_true (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) :
     C.unfoldWire hk (.const true) = .top := rfl
+
 /-- Unfolding input wire `.input x` in circuit $C$ yields `Formula.var x`. -/
 @[simp, grind =] lemma unfoldWire_input (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (x : α) :
     C.unfoldWire hk (.input x) = .var x := rfl
+
 /-- Unfolding gate wire `.gate j` in circuit $C$ yields `C.unfoldGate` at $j$. -/
 @[simp, grind =] lemma unfoldWire_gate (C : Circuit α) {k : ℕ} (hk : k ≤ C.size) (j : Fin k) :
     C.unfoldWire hk (.gate j) = C.unfoldGate ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := rfl
@@ -599,16 +652,21 @@ def binSize (ψ : NNFFormula α) : ℕ := match ψ with
 lemma binSize_def (ψ : NNFFormula α) : ψ.binSize = match ψ with
     | .const _ | .posVar _ | .negVar _ => 0
     | .inf ψ₁ ψ₂ | .sup ψ₁ ψ₂ => ψ₁.binSize + ψ₂.binSize + 1 := by cases ψ <;> rfl
+
 /-- A constant NNF leaf has binary connective count $0$. -/
 @[simp, grind =] lemma binSize_const (b : Bool) :
     (NNFFormula.const b : NNFFormula α).binSize = 0 := rfl
+
 /-- A positive literal leaf has binary connective count $0$. -/
 @[simp, grind =] lemma binSize_posVar (x : α) : (NNFFormula.posVar x).binSize = 0 := rfl
+
 /-- A negative literal leaf has binary connective count $0$. -/
 @[simp, grind =] lemma binSize_negVar (x : α) : (NNFFormula.negVar x).binSize = 0 := rfl
+
 /-- Binary meet adds $1$ to the sum of child binary connective counts. -/
 @[simp, grind =] lemma binSize_inf (ψ₁ ψ₂ : NNFFormula α) :
     (ψ₁.inf ψ₂).binSize = ψ₁.binSize + ψ₂.binSize + 1 := rfl
+
 /-- Binary join adds $1$ to the sum of child binary connective counts. -/
 @[simp, grind =] lemma binSize_sup (ψ₁ ψ₂ : NNFFormula α) :
     (ψ₁.sup ψ₂).binSize = ψ₁.binSize + ψ₂.binSize + 1 := rfl
@@ -623,24 +681,31 @@ lemma eval_def [BooleanAlgebra B] (ψ : NNFFormula α) (v : α → B) : ψ.eval 
     | .const false => ⊥ | .const true => ⊤ | .posVar x => v x | .negVar x => (v x)ᶜ
     | .inf ψ₁ ψ₂ => ψ₁.eval v ⊓ ψ₂.eval v | .sup ψ₁ ψ₂ => ψ₁.eval v ⊔ ψ₂.eval v := by
   cases ψ with | const b => cases b <;> rfl | _ => rfl
+
 /-- Constant `false` NNF leaf evaluates to $\bot$. -/
 @[simp, grind =] lemma eval_const_false [BooleanAlgebra B] (v : α → B) :
     (NNFFormula.const false : NNFFormula α).eval v = ⊥ := rfl
+
 /-- Constant `true` NNF leaf evaluates to $\top$. -/
 @[simp, grind =] lemma eval_const_true [BooleanAlgebra B] (v : α → B) :
     (NNFFormula.const true : NNFFormula α).eval v = ⊤ := rfl
+
 /-- Over `Bool`, constant NNF leaf `.const b` evaluates directly to `b`. -/
 @[grind =] lemma eval_const_bool (b : Bool) (v : α → Bool) :
     (NNFFormula.const b : NNFFormula α).eval v = b := by cases b <;> rfl
+
 /-- Positive literal `.posVar x` evaluates to `v x`. -/
 @[simp, grind =] lemma eval_posVar [BooleanAlgebra B] (x : α) (v : α → B) :
     (NNFFormula.posVar x).eval v = v x := rfl
+
 /-- Negative literal `.negVar x` evaluates to `(v x)ᶜ`. -/
 @[simp, grind =] lemma eval_negVar [BooleanAlgebra B] (x : α) (v : α → B) :
     (NNFFormula.negVar x).eval v = (v x)ᶜ := rfl
+
 /-- NNF meet `ψ₁.inf ψ₂` evaluates to `ψ₁.eval v ⊓ ψ₂.eval v`. -/
 @[simp, grind =] lemma eval_inf [BooleanAlgebra B] (ψ₁ ψ₂ : NNFFormula α) (v : α → B) :
     (ψ₁.inf ψ₂).eval v = ψ₁.eval v ⊓ ψ₂.eval v := rfl
+
 /-- NNF join `ψ₁.sup ψ₂` evaluates to `ψ₁.eval v ⊔ ψ₂.eval v`. -/
 @[simp, grind =] lemma eval_sup [BooleanAlgebra B] (ψ₁ ψ₂ : NNFFormula α) (v : α → B) :
     (ψ₁.sup ψ₂).eval v = ψ₁.eval v ⊔ ψ₂.eval v := rfl
@@ -651,6 +716,7 @@ def Computes [BooleanAlgebra B] (ψ : NNFFormula α) (f : (α → B) → B) : Pr
 /-- Definitional unfolding of `NNFFormula.Computes`. -/
 lemma computes_def [BooleanAlgebra B] (ψ : NNFFormula α) (f : (α → B) → B) :
     ψ.Computes f = ∀ v, ψ.eval v = f v := rfl
+
 /-- Equivalence unfolding `NNFFormula.Computes` to pointwise equality of `NNFFormula.eval`. -/
 @[simp, grind =] lemma computes_iff [BooleanAlgebra B] {ψ : NNFFormula α} {f : (α → B) → B} :
     ψ.Computes f ↔ ∀ v, ψ.eval v = f v := Iff.rfl
@@ -673,21 +739,27 @@ lemma toFormula_def (ψ : NNFFormula α) : ψ.toFormula = match ψ with
     | .inf ψ₁ ψ₂ => .inf ψ₁.toFormula ψ₂.toFormula
     | .sup ψ₁ ψ₂ => .sup ψ₁.toFormula ψ₂.toFormula := by
   cases ψ with | const b => cases b <;> rfl | _ => rfl
+
 /-- Constant `false` NNF leaf embeds as `Formula.bot`. -/
 @[simp, grind =] lemma toFormula_const_false :
     (NNFFormula.const false : NNFFormula α).toFormula = .bot := rfl
+
 /-- Constant `true` NNF leaf embeds as `Formula.top`. -/
 @[simp, grind =] lemma toFormula_const_true :
     (NNFFormula.const true : NNFFormula α).toFormula = .top := rfl
+
 /-- Positive literal `.posVar x` embeds as `Formula.var x`. -/
 @[simp, grind =] lemma toFormula_posVar (x : α) :
     (NNFFormula.posVar x).toFormula = .var x := rfl
+
 /-- Negative literal `.negVar x` embeds as `(Formula.var x).compl`. -/
 @[simp, grind =] lemma toFormula_negVar (x : α) :
     (NNFFormula.negVar x).toFormula = (Formula.var x).compl := rfl
+
 /-- `NNFFormula.toFormula` commutes with binary meet. -/
 @[simp, grind =] lemma toFormula_inf (ψ₁ ψ₂ : NNFFormula α) :
     (ψ₁.inf ψ₂).toFormula = ψ₁.toFormula.inf ψ₂.toFormula := rfl
+
 /-- `NNFFormula.toFormula` commutes with binary join. -/
 @[simp, grind =] lemma toFormula_sup (ψ₁ ψ₂ : NNFFormula α) :
     (ψ₁.sup ψ₂).toFormula = ψ₁.toFormula.sup ψ₂.toFormula := rfl
@@ -736,6 +808,7 @@ def toNNFByPol : Formula α → Bool → NNFFormula α
 
 /-- Positive-polarity De Morgan translation pushing all negations down to variable literals. -/
 def toNNFPos (φ : Formula α) : NNFFormula α := φ.toNNFByPol true
+
 /-- Negative-polarity De Morgan translation dualizing constants and binary connectives. -/
 def toNNFNeg (φ : Formula α) : NNFFormula α := φ.toNNFByPol false
 
@@ -744,36 +817,49 @@ lemma toNNFPos_def (φ : Formula α) : φ.toNNFPos = match φ with
     | .bot => .const false | .top => .const true | .var x => .posVar x | .compl φ₁ => φ₁.toNNFNeg
     | .inf φ₁ φ₂ => .inf φ₁.toNNFPos φ₂.toNNFPos
     | .sup φ₁ φ₂ => .sup φ₁.toNNFPos φ₂.toNNFPos := by cases φ <;> rfl
+
 /-- Definitional unfolding of `Formula.toNNFNeg`. -/
 lemma toNNFNeg_def (φ : Formula α) : φ.toNNFNeg = match φ with
     | .bot => .const true | .top => .const false | .var x => .negVar x | .compl φ₁ => φ₁.toNNFPos
     | .inf φ₁ φ₂ => .sup φ₁.toNNFNeg φ₂.toNNFNeg
     | .sup φ₁ φ₂ => .inf φ₁.toNNFNeg φ₂.toNNFNeg := by cases φ <;> rfl
+
 /-- Positive NNF translation maps `Formula.bot` to `.const false`. -/
 @[simp, grind =] lemma toNNFPos_bot : (Formula.bot : Formula α).toNNFPos = .const false := rfl
+
 /-- Positive NNF translation maps `Formula.top` to `.const true`. -/
 @[simp, grind =] lemma toNNFPos_top : (Formula.top : Formula α).toNNFPos = .const true := rfl
+
 /-- Positive NNF translation maps `.var x` to `.posVar x`. -/
 @[simp, grind =] lemma toNNFPos_var (x : α) : (Formula.var x).toNNFPos = .posVar x := rfl
+
 /-- Positive NNF translation of `φ.compl` switches to `φ.toNNFNeg`. -/
 @[simp, grind =] lemma toNNFPos_compl (φ : Formula α) : φ.compl.toNNFPos = φ.toNNFNeg := rfl
+
 /-- Positive NNF translation preserves binary meet. -/
 @[simp, grind =] lemma toNNFPos_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).toNNFPos = φ₁.toNNFPos.inf φ₂.toNNFPos := rfl
+
 /-- Positive NNF translation preserves binary join. -/
 @[simp, grind =] lemma toNNFPos_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).toNNFPos = φ₁.toNNFPos.sup φ₂.toNNFPos := rfl
+
 /-- Negative NNF translation maps `Formula.bot` to `.const true`. -/
 @[simp, grind =] lemma toNNFNeg_bot : (Formula.bot : Formula α).toNNFNeg = .const true := rfl
+
 /-- Negative NNF translation maps `Formula.top` to `.const false`. -/
 @[simp, grind =] lemma toNNFNeg_top : (Formula.top : Formula α).toNNFNeg = .const false := rfl
+
 /-- Negative NNF translation maps `.var x` to `.negVar x`. -/
 @[simp, grind =] lemma toNNFNeg_var (x : α) : (Formula.var x).toNNFNeg = .negVar x := rfl
+
 /-- Negative NNF translation of `φ.compl` switches to `φ.toNNFPos`. -/
 @[simp, grind =] lemma toNNFNeg_compl (φ : Formula α) : φ.compl.toNNFNeg = φ.toNNFPos := rfl
+
 /-- Negative NNF translation dualizes binary meet into binary join. -/
 @[simp, grind =] lemma toNNFNeg_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).toNNFNeg = φ₁.toNNFNeg.sup φ₂.toNNFNeg := rfl
+
 /-- Negative NNF translation dualizes binary join into binary meet. -/
 @[simp, grind =] lemma toNNFNeg_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).toNNFNeg = φ₁.toNNFNeg.inf φ₂.toNNFNeg := rfl
@@ -783,17 +869,23 @@ def toNNF (φ : Formula α) : NNFFormula α := φ.toNNFPos
 
 /-- Definitional unfolding of `Formula.toNNF` as `Formula.toNNFPos`. -/
 lemma toNNF_def (φ : Formula α) : φ.toNNF = φ.toNNFPos := rfl
+
 /-- `Formula.toNNF` maps `Formula.bot` to `.const false`. -/
 @[simp, grind =] lemma toNNF_bot : (Formula.bot : Formula α).toNNF = .const false := rfl
+
 /-- `Formula.toNNF` maps `Formula.top` to `.const true`. -/
 @[simp, grind =] lemma toNNF_top : (Formula.top : Formula α).toNNF = .const true := rfl
+
 /-- `Formula.toNNF` maps `.var x` to `.posVar x`. -/
 @[simp, grind =] lemma toNNF_var (x : α) : (Formula.var x).toNNF = .posVar x := rfl
+
 /-- `Formula.toNNF` maps `φ.compl` to `φ.toNNFNeg`. -/
 @[simp, grind =] lemma toNNF_compl (φ : Formula α) : φ.compl.toNNF = φ.toNNFNeg := rfl
+
 /-- `Formula.toNNF` commutes with binary meet. -/
 @[simp, grind =] lemma toNNF_inf (φ₁ φ₂ : Formula α) :
     (φ₁.inf φ₂).toNNF = φ₁.toNNF.inf φ₂.toNNF := rfl
+
 /-- `Formula.toNNF` commutes with binary join. -/
 @[simp, grind =] lemma toNNF_sup (φ₁ φ₂ : Formula α) :
     (φ₁.sup φ₂).toNNF = φ₁.toNNF.sup φ₂.toNNF := rfl
@@ -817,9 +909,11 @@ private lemma eval_toNNFPos_and_toNNFNeg [BooleanAlgebra B] (φ : Formula α) (v
 /-- Positive-polarity NNF translation preserves Boolean-algebra evaluation identically. -/
 @[simp, grind =] lemma eval_toNNFPos [BooleanAlgebra B] (φ : Formula α) (v : α → B) :
     φ.toNNFPos.eval v = φ.eval v := (eval_toNNFPos_and_toNNFNeg φ v).1
+
 /-- Negative-polarity NNF translation evaluates to the Boolean complement `(φ.eval v)ᶜ`. -/
 @[simp, grind =] lemma eval_toNNFNeg [BooleanAlgebra B] (φ : Formula α) (v : α → B) :
     φ.toNNFNeg.eval v = (φ.eval v)ᶜ := (eval_toNNFPos_and_toNNFNeg φ v).2
+
 /-- De Morgan NNF translation preserves Boolean-algebra evaluation identically. -/
 @[simp, grind =] lemma eval_toNNF [BooleanAlgebra B] (φ : Formula α) (v : α → B) :
     φ.toNNF.eval v = φ.eval v := eval_toNNFPos φ v
@@ -848,9 +942,11 @@ private lemma binSize_toNNFPos_and_toNNFNeg_le (φ : Formula α) :
 /-- Positive-polarity NNF translation satisfies `φ.toNNFPos.binSize ≤ φ.gateSize`. -/
 lemma binSize_toNNFPos_le (φ : Formula α) : φ.toNNFPos.binSize ≤ φ.gateSize :=
   (binSize_toNNFPos_and_toNNFNeg_le φ).1
+
 /-- Negative-polarity NNF translation satisfies `φ.toNNFNeg.binSize ≤ φ.gateSize`. -/
 lemma binSize_toNNFNeg_le (φ : Formula α) : φ.toNNFNeg.binSize ≤ φ.gateSize :=
   (binSize_toNNFPos_and_toNNFNeg_le φ).2
+
 /-- De Morgan NNF translation satisfies `φ.toNNF.binSize ≤ φ.gateSize`. -/
 lemma binSize_toNNF_le (φ : Formula α) : φ.toNNF.binSize ≤ φ.gateSize := binSize_toNNFPos_le φ
 
@@ -888,6 +984,7 @@ def shannonCofactor {m : ℕ} (f : (Fin (m + 1) → Bool) → Bool) (b : Bool) :
 /-- Definitional unfolding of `shannonCofactor`. -/
 lemma shannonCofactor_def {m : ℕ} (f : (Fin (m + 1) → Bool) → Bool) (b : Bool) :
     shannonCofactor f b = fun u ↦ f (Fin.snoc u b) := rfl
+
 /-- Applying `shannonCofactor f b` to `u` evaluates `f` at `Fin.snoc u b`. -/
 @[simp, grind =] lemma shannonCofactor_apply {m : ℕ} (f : (Fin (m + 1) → Bool) → Bool) (b : Bool)
     (u : Fin m → Bool) : shannonCofactor f b u = f (Fin.snoc u b) := rfl
@@ -906,6 +1003,7 @@ def shannonFormula : ∀ {n : ℕ}, ((Fin n → Bool) → Bool) → Formula (Fin
 /-- Base-case ($n = 0$) equation for `shannonFormula`. -/
 @[simp, grind =] lemma shannonFormula_zero (f : (Fin 0 → Bool) → Bool) :
     shannonFormula f = if f Fin.elim0 then .top else .bot := rfl
+
 /-- Inductive-step ($n = m + 1$) Boole--Shannon expansion equation for `shannonFormula`. -/
 @[simp, grind =] lemma shannonFormula_succ {m : ℕ} (f : (Fin (m + 1) → Bool) → Bool) :
     shannonFormula f =
@@ -1008,10 +1106,13 @@ def xorFormula : Formula (Fin 2) :=
 /-- Definitional unfolding of `xorFormula`. -/
 lemma xorFormula_def :
     xorFormula = .inf (.sup (.var 0) (.var 1)) (.compl (.inf (.var 0) (.var 1))) := rfl
+
 /-- `xorFormula` has internal gate count $4$. -/
 @[simp, grind =] lemma gateSize_xorFormula : xorFormula.gateSize = 4 := rfl
+
 /-- `xorFormula` has syntactic leaf count $4$. -/
 @[simp, grind =] lemma leafSize_xorFormula : xorFormula.leafSize = 4 := rfl
+
 /-- `xorFormula` has syntactic depth $3$. -/
 @[simp, grind =] lemma depth_xorFormula : xorFormula.depth = 3 := rfl
 
@@ -1045,6 +1146,7 @@ def xorNNFFormula : NNFFormula (Fin 2) := xorFormula.toNNF
 
 /-- Definitional unfolding of `xorNNFFormula`. -/
 lemma xorNNFFormula_def : xorNNFFormula = xorFormula.toNNF := rfl
+
 /-- `xorNNFFormula` has binary connective count $3$. -/
 @[simp, grind =] lemma binSize_xorNNFFormula : xorNNFFormula.binSize = 3 := rfl
 

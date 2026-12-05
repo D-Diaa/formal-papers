@@ -99,9 +99,11 @@ variable [CompleteSpace E]
     rw [show s * t - t * s = 0 by ring, zero_smul, mlieBracket_const_smul_left hXd,
       mlieBracket_const_smul_right hXd, mlieBracket_self, Pi.zero_apply, smul_zero, smul_zero,
       neg_zero]
+
 theorem InfinitesimalAction.ofVectorField_def {X : Π x : M, TangentSpace I x}
     (hX : ContMDiff I I.tangent ∞ (T% X)) : (InfinitesimalAction.ofVectorField hX).toLinearMap =
       LinearMap.toSpanSingleton ℝ (Π x : M, TangentSpace I x) X := rfl
+
 @[simp, grind =] theorem InfinitesimalAction.ofVectorField_apply {X : Π x : M, TangentSpace I x}
     (hX : ContMDiff I I.tangent ∞ (T% X)) (t : ℝ) :
     InfinitesimalAction.ofVectorField hX t = t • X := rfl
@@ -123,12 +125,14 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
     mlieBracket I X (fun y ↦ H.structI y (Y y)) x = H.structI x (mlieBracket I X Y x) ∧
     mlieBracket I X (fun y ↦ H.structJ y (Y y)) x = H.structJ x (mlieBracket I X Y x) ∧
     mlieBracket I X (fun y ↦ H.structK y (Y y)) x = H.structK x (mlieBracket I X Y x)
+
 theorem isTriholomorphic_def (H : SmoothHypercomplexStructure I M)
     (X : Π x : M, TangentSpace I x) : H.IsTriholomorphic X =
       (CMDiff ∞ (T% X) ∧ ∀ ⦃Y : Π x : M, TangentSpace I x⦄, CMDiff ∞ (T% Y) → ∀ x : M,
         mlieBracket I X (fun y ↦ H.structI y (Y y)) x = H.structI x (mlieBracket I X Y x) ∧
         mlieBracket I X (fun y ↦ H.structJ y (Y y)) x = H.structJ x (mlieBracket I X Y x) ∧
         mlieBracket I X (fun y ↦ H.structK y (Y y)) x = H.structK x (mlieBracket I X Y x)) := rfl
+
 @[grind =] theorem isTriholomorphic_iff : H.IsTriholomorphic X ↔ CMDiff ∞ (T% X) ∧
     (∀ ⦃Y : Π x : M, TangentSpace I x⦄, CMDiff ∞ (T% Y) → ∀ x : M,
       mlieBracket I X (fun y ↦ H.structI y (Y y)) x = H.structI x (mlieBracket I X Y x)) ∧
@@ -139,23 +143,28 @@ theorem isTriholomorphic_def (H : SmoothHypercomplexStructure I M)
   ⟨fun ⟨hX, h⟩ ↦ ⟨hX, fun _ hY x ↦ (h hY x).1, fun _ hY x ↦ (h hY x).2.1,
       fun _ hY x ↦ (h hY x).2.2⟩,
     fun ⟨hX, hI, hJ, hK⟩ ↦ ⟨hX, fun _ hY x ↦ ⟨hI hY x, hJ hY x, hK hY x⟩⟩⟩
+
 /-- Smoothness (`CMDiff ∞`) of a tri-holomorphic vector field. -/
 theorem IsTriholomorphic.contMDiff (hX : H.IsTriholomorphic X) : CMDiff ∞ (T% X) := hX.1
+
 /-- Lie-bracket commutation `[X, I Y]_x = I_x [X, Y]_x` for a tri-holomorphic vector field. -/
 theorem IsTriholomorphic.mlieBracket_structI (hX : H.IsTriholomorphic X)
     {Y : Π x : M, TangentSpace I x} (hY : CMDiff ∞ (T% Y)) (x : M) :
     mlieBracket I X (fun y ↦ H.structI y (Y y)) x = H.structI x (mlieBracket I X Y x) :=
   (hX.2 hY x).1
+
 /-- Lie-bracket commutation `[X, J Y]_x = J_x [X, Y]_x` for a tri-holomorphic vector field. -/
 theorem IsTriholomorphic.mlieBracket_structJ (hX : H.IsTriholomorphic X)
     {Y : Π x : M, TangentSpace I x} (hY : CMDiff ∞ (T% Y)) (x : M) :
     mlieBracket I X (fun y ↦ H.structJ y (Y y)) x = H.structJ x (mlieBracket I X Y x) :=
   (hX.2 hY x).2.1
+
 /-- Lie-bracket commutation `[X, K Y]_x = K_x [X, Y]_x` for a tri-holomorphic vector field. -/
 theorem IsTriholomorphic.mlieBracket_structK (hX : H.IsTriholomorphic X)
     {Y : Π x : M, TangentSpace I x} (hY : CMDiff ∞ (T% Y)) (x : M) :
     mlieBracket I X (fun y ↦ H.structK y (Y y)) x = H.structK x (mlieBracket I X Y x) :=
   (hX.2 hY x).2.2
+
 /-- Commuting with `structI` and `structJ` forces commutation with `structK = structI ∘ structJ`. -/
 theorem isTriholomorphic_of_structI_structJ (hX : CMDiff ∞ (T% X))
     (hI : ∀ ⦃Y : Π x : M, TangentSpace I x⦄, CMDiff ∞ (T% Y) → ∀ x : M,
@@ -167,6 +176,7 @@ theorem isTriholomorphic_of_structI_structJ (hX : CMDiff ∞ (T% X))
   have hKY : (fun y ↦ H.structK y (Y y)) = fun y ↦ H.structI y (H.structJ y (Y y)) :=
     funext fun y ↦ (H.structI_apply_structJ y (Y y)).symm
   rw [hKY, hI (H.structJ.contMDiff_apply hY) x, hJ hY x, H.structI_apply_structJ]
+
 /-- The zero vector field is tri-holomorphic on any hypercomplex manifold. -/
 theorem isTriholomorphic_zero (H : SmoothHypercomplexStructure I M) :
     H.IsTriholomorphic (0 : Π x : M, TangentSpace I x) :=
@@ -198,6 +208,7 @@ theorem IsTriholomorphic.twistorSection (hX : H.IsTriholomorphic X) (a : Euclide
     mlieBracket_const_smul_right hJd, mlieBracket_const_smul_right hKd,
     hX.mlieBracket_structI hY x, hX.mlieBracket_structJ hY x, hX.mlieBracket_structK hY x,
     twistorSection_apply]
+
 /-- The sum of two tri-holomorphic vector fields is tri-holomorphic. -/
 theorem IsTriholomorphic.add (hX : H.IsTriholomorphic X) (hX' : H.IsTriholomorphic X') :
     H.IsTriholomorphic (X + X') := by
@@ -216,6 +227,7 @@ theorem IsTriholomorphic.add (hX : H.IsTriholomorphic X) (hX' : H.IsTriholomorph
   exact isTriholomorphic_of_structI_structJ (hX.contMDiff.add_section hX'.contMDiff)
     (hcomm H.structI (fun _ ↦ hX.mlieBracket_structI) (fun _ ↦ hX'.mlieBracket_structI))
     (hcomm H.structJ (fun _ ↦ hX.mlieBracket_structJ) (fun _ ↦ hX'.mlieBracket_structJ))
+
 /-- A real scalar multiple of a tri-holomorphic vector field is tri-holomorphic. -/
 theorem IsTriholomorphic.const_smul (hX : H.IsTriholomorphic X) (c : ℝ) :
     H.IsTriholomorphic (c • X) := by
@@ -244,28 +256,36 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 tri-holomorphic for `H` and a Killing vector field for `g`. -/
 @[expose] def IsTriholomorphicKilling (H : SmoothHypercomplexStructure I M)
     (X : Π x : M, TangentSpace I x) : Prop := H.IsTriholomorphic X ∧ Manifold.IsKillingField I X
+
 theorem isTriholomorphicKilling_def (H : SmoothHypercomplexStructure I M)
     (X : Π x : M, TangentSpace I x) :
     H.IsTriholomorphicKilling X = (H.IsTriholomorphic X ∧ Manifold.IsKillingField I X) := rfl
+
 @[grind =] theorem isTriholomorphicKilling_iff :
     H.IsTriholomorphicKilling X ↔ H.IsTriholomorphic X ∧ Manifold.IsKillingField I X := Iff.rfl
+
 /-- Underlying `IsTriholomorphic` property of a tri-holomorphic Killing field. -/
 theorem IsTriholomorphicKilling.isTriholomorphic (hX : H.IsTriholomorphicKilling X) :
     H.IsTriholomorphic X := hX.1
+
 /-- Underlying `Manifold.IsKillingField` property of a tri-holomorphic Killing field. -/
 theorem IsTriholomorphicKilling.isKillingField (hX : H.IsTriholomorphicKilling X) :
     Manifold.IsKillingField I X := hX.2
+
 /-- Smoothness (`CMDiff ∞`) of a tri-holomorphic Killing vector field. -/
 theorem IsTriholomorphicKilling.contMDiff (hX : H.IsTriholomorphicKilling X) : CMDiff ∞ (T% X) :=
   hX.1.contMDiff
+
 /-- The zero vector field is a tri-holomorphic Killing field. -/
 theorem isTriholomorphicKilling_zero (H : SmoothHypercomplexStructure I M) :
     H.IsTriholomorphicKilling (0 : Π x : M, TangentSpace I x) :=
   ⟨H.isTriholomorphic_zero, Manifold.isKillingField_zero⟩
+
 /-- The sum of two tri-holomorphic Killing fields is a tri-holomorphic Killing field. -/
 theorem IsTriholomorphicKilling.add [CompleteSpace E] (hX : H.IsTriholomorphicKilling X)
     (hX' : H.IsTriholomorphicKilling X') : H.IsTriholomorphicKilling (X + X') :=
   ⟨hX.1.add hX'.1, hX.2.add hX'.2⟩
+
 /-- A real scalar multiple of a tri-holomorphic Killing field is a tri-holomorphic Killing field. -/
 theorem IsTriholomorphicKilling.const_smul [CompleteSpace E] (hX : H.IsTriholomorphicKilling X)
     (c : ℝ) : H.IsTriholomorphicKilling (c • X) := ⟨hX.1.const_smul c, hX.2.const_smul c⟩
@@ -286,18 +306,21 @@ moment maps for `ω_I, ω_J, ω_K`. -/
     (μI μJ μK : M → Module.Dual ℝ 𝔤) : Prop :=
   (∀ Z : 𝔤, H.IsTriholomorphicKilling (a Z)) ∧ H.structI.fundamentalTwoForm.IsMomentMap a μI ∧
     H.structJ.fundamentalTwoForm.IsMomentMap a μJ ∧ H.structK.fundamentalTwoForm.IsMomentMap a μK
+
 theorem isHyperkahlerMomentMap_def {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
     (H : SmoothHypercomplexStructure I M) (a : InfinitesimalAction 𝔤 I M)
     (μI μJ μK : M → Module.Dual ℝ 𝔤) : H.IsHyperkahlerMomentMap a μI μJ μK =
       ((∀ Z : 𝔤, H.IsTriholomorphicKilling (a Z)) ∧ H.structI.fundamentalTwoForm.IsMomentMap a μI ∧
         H.structJ.fundamentalTwoForm.IsMomentMap a μJ ∧
         H.structK.fundamentalTwoForm.IsMomentMap a μK) := rfl
+
 @[grind =] theorem isHyperkahlerMomentMap_iff {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
     {H : SmoothHypercomplexStructure I M} {a : InfinitesimalAction 𝔤 I M}
     {μI μJ μK : M → Module.Dual ℝ 𝔤} : H.IsHyperkahlerMomentMap a μI μJ μK ↔
       (∀ Z : 𝔤, H.IsTriholomorphicKilling (a Z)) ∧ H.structI.fundamentalTwoForm.IsMomentMap a μI ∧
         H.structJ.fundamentalTwoForm.IsMomentMap a μJ ∧
         H.structK.fundamentalTwoForm.IsMomentMap a μK := Iff.rfl
+
 /-- Adding constants `(νI, νJ, νK)` in `𝔤*` preserves `IsHyperkahlerMomentMap`. -/
 theorem IsHyperkahlerMomentMap.add_const {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
     {H : SmoothHypercomplexStructure I M} {a : InfinitesimalAction 𝔤 I M}
@@ -305,6 +328,7 @@ theorem IsHyperkahlerMomentMap.add_const {𝔤 : Type*} [LieRing 𝔤] [LieAlgeb
     (νI νJ νK : Module.Dual ℝ 𝔤) :
     H.IsHyperkahlerMomentMap a (fun x ↦ μI x + νI) (fun x ↦ μJ x + νJ) (fun x ↦ μK x + νK) :=
   ⟨h.1, h.2.1.add_const νI, h.2.2.1.add_const νJ, h.2.2.2.add_const νK⟩
+
 /-- Restricting a hyperkähler moment map along a Lie algebra homomorphism `f : 𝔥 →ₗ⁅ℝ⁆ 𝔤`. -/
 theorem IsHyperkahlerMomentMap.comp {𝔤 𝔥 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
     [LieRing 𝔥] [LieAlgebra ℝ 𝔥] {H : SmoothHypercomplexStructure I M}
@@ -324,6 +348,7 @@ and `d(μ · 2)_x v = ω_K(X_x, v)`. -/
     mvfderiv I (fun y ↦ μ y 0) x v = H.structI.fundamentalTwoForm.eval₂ x (X x) v ∧
     mvfderiv I (fun y ↦ μ y 1) x v = H.structJ.fundamentalTwoForm.eval₂ x (X x) v ∧
     mvfderiv I (fun y ↦ μ y 2) x v = H.structK.fundamentalTwoForm.eval₂ x (X x) v
+
 theorem isCircleMomentMap_def (H : SmoothHypercomplexStructure I M)
     (X : Π x : M, TangentSpace I x) (μ : M → EuclideanSpace ℝ (Fin 3)) :
     H.IsCircleMomentMap X μ =
@@ -331,6 +356,7 @@ theorem isCircleMomentMap_def (H : SmoothHypercomplexStructure I M)
         mvfderiv I (fun y ↦ μ y 0) x v = H.structI.fundamentalTwoForm.eval₂ x (X x) v ∧
         mvfderiv I (fun y ↦ μ y 1) x v = H.structJ.fundamentalTwoForm.eval₂ x (X x) v ∧
         mvfderiv I (fun y ↦ μ y 2) x v = H.structK.fundamentalTwoForm.eval₂ x (X x) v) := rfl
+
 @[grind =] theorem isCircleMomentMap_iff {H : SmoothHypercomplexStructure I M}
     {X : Π x : M, TangentSpace I x} {μ : M → EuclideanSpace ℝ (Fin 3)} :
     H.IsCircleMomentMap X μ ↔ ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ μ ∧
@@ -350,28 +376,36 @@ include hμ
 
 /-- Smoothness (`C^∞`) of a circle hyperkähler moment map `μ`. -/
 theorem contMDiff : ContMDiff I 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ μ := hμ.1
+
 /-- Smoothness (`C^∞`) of coordinate `y ↦ μ y r` (`r : Fin 3`). -/
 theorem contMDiff_coord (r : Fin 3) : ContMDiff I 𝓘(ℝ) ∞ (fun y ↦ μ y r) :=
   (EuclideanSpace.proj (𝕜 := ℝ) r).contMDiff.comp hμ.contMDiff
+
 /-- Smoothness (`C^∞`) of the directional projection `y ↦ ⟪a, μ y⟫`. -/
 theorem contMDiff_inner_dir (a : EuclideanSpace ℝ (Fin 3)) :
     ContMDiff I 𝓘(ℝ) ∞ (fun y ↦ ⟪a, μ y⟫) := (innerSL ℝ a).contMDiff.comp hμ.contMDiff
+
 /-- Pointwise differentiability of `μ` at `x : M`. -/
 theorem mdifferentiableAt (x : M) : MDifferentiableAt I 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) μ x :=
   (hμ.contMDiff x).mdifferentiableAt (by simp)
+
 /-- Pointwise differentiability of coordinate `r : Fin 3` at `x : M`. -/
 theorem mdifferentiableAt_coord (r : Fin 3) (x : M) :
     MDifferentiableAt I 𝓘(ℝ) (fun y ↦ μ y r) x :=
   (hμ.contMDiff_coord r x).mdifferentiableAt (by simp)
+
 /-- First coordinate moment identity `d(μ · 0)_x v = ω_I(X_x, v)`. -/
 theorem mvfderiv_coord_zero (x : M) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ μ y 0) x v = H.structI.fundamentalTwoForm.eval₂ x (X x) v := (hμ.2 x v).1
+
 /-- Second coordinate moment identity `d(μ · 1)_x v = ω_J(X_x, v)`. -/
 theorem mvfderiv_coord_one (x : M) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ μ y 1) x v = H.structJ.fundamentalTwoForm.eval₂ x (X x) v := (hμ.2 x v).2.1
+
 /-- Third coordinate moment identity `d(μ · 2)_x v = ω_K(X_x, v)`. -/
 theorem mvfderiv_coord_two (x : M) (v : TangentSpace I x) :
     mvfderiv I (fun y ↦ μ y 2) x v = H.structK.fundamentalTwoForm.eval₂ x (X x) v := (hμ.2 x v).2.2
+
 /-- Shifting a circle hyperkähler moment map by a constant `c : EuclideanSpace ℝ (Fin 3)`. -/
 theorem add_const (c : EuclideanSpace ℝ (Fin 3)) : H.IsCircleMomentMap X (fun y ↦ μ y + c) := by
   have hd (r : Fin 3) (x : M) (v : TangentSpace I x) :
@@ -382,6 +416,7 @@ theorem add_const (c : EuclideanSpace ℝ (Fin 3)) : H.IsCircleMomentMap X (fun 
     fun x v ↦ (hd 0 x v).trans (hμ.mvfderiv_coord_zero x v),
     fun x v ↦ (hd 1 x v).trans (hμ.mvfderiv_coord_one x v),
     fun x v ↦ (hd 2 x v).trans (hμ.mvfderiv_coord_two x v)⟩
+
 /-- **Directional differential identity**: `d(y ↦ ⟪a, μ y⟫)_x v = ⟪J_{a, x} X_x, v⟫`. -/
 theorem mvfderiv_inner_dir (hH : H.IsHyperhermitian) (a : EuclideanSpace ℝ (Fin 3))
     (x : M) (v : TangentSpace I x) :
@@ -433,33 +468,40 @@ include hμ
 theorem mgradient_inner_dir (hH : H.IsHyperhermitian) (a : EuclideanSpace ℝ (Fin 3)) (x : M) :
     Manifold.mgradient I (fun y ↦ ⟪a, μ y⟫) x = H.twistorSection a x (X x) :=
   (Manifold.eq_mgradient_iff.mpr fun v ↦ (hμ.mvfderiv_inner_dir hH a x v).symm).symm
+
 /-- First component gradient formula: `∇ (μ · 0) x = I_x X_x`. -/
 theorem mgradient_coord_zero (hH : H.IsHyperhermitian) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 0) x = H.structI x (X x) :=
   (Manifold.eq_mgradient_iff.mpr fun v ↦ by
     rw [hμ.mvfderiv_coord_zero, hH.1.fundamentalTwoForm_eval₂_eq]).symm
+
 /-- Second component gradient formula: `∇ (μ · 1) x = J_x X_x`. -/
 theorem mgradient_coord_one (hH : H.IsHyperhermitian) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 1) x = H.structJ x (X x) :=
   (Manifold.eq_mgradient_iff.mpr fun v ↦ by
     rw [hμ.mvfderiv_coord_one, hH.2.1.fundamentalTwoForm_eval₂_eq]).symm
+
 /-- Third component gradient formula: `∇ (μ · 2) x = K_x X_x`. -/
 theorem mgradient_coord_two (hH : H.IsHyperhermitian) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 2) x = H.structK x (X x) :=
   (Manifold.eq_mgradient_iff.mpr fun v ↦ by
     rw [hμ.mvfderiv_coord_two, hH.2.2.fundamentalTwoForm_eval₂_eq]).symm
+
 /-- Applying `I_x` to `∇ (μ · 0) x` recovers `-X_x`. -/
 theorem structI_mgradient_coord_zero (hH : H.IsHyperhermitian) (x : M) :
     H.structI x (Manifold.mgradient I (fun y ↦ μ y 0) x) = -X x := by
   rw [hμ.mgradient_coord_zero hH x, H.structI.apply_apply]
+
 /-- Applying `J_x` to `∇ (μ · 1) x` recovers `-X_x`. -/
 theorem structJ_mgradient_coord_one (hH : H.IsHyperhermitian) (x : M) :
     H.structJ x (Manifold.mgradient I (fun y ↦ μ y 1) x) = -X x := by
   rw [hμ.mgradient_coord_one hH x, H.structJ.apply_apply]
+
 /-- Applying `K_x` to `∇ (μ · 2) x` recovers `-X_x`. -/
 theorem structK_mgradient_coord_two (hH : H.IsHyperhermitian) (x : M) :
     H.structK x (Manifold.mgradient I (fun y ↦ μ y 2) x) = -X x := by
   rw [hμ.mgradient_coord_two hH x, H.structK.apply_apply]
+
 /-- Inner product of directional moment gradients: `⟪∇ ⟨a, μ⟩ x, ∇ ⟨b, μ⟩ x⟫ = ⟪a, b⟫ * ‖X x‖ ^ 2`.
 -/
 theorem inner_mgradient_inner_dir (hH : H.IsHyperhermitian)
@@ -469,6 +511,7 @@ theorem inner_mgradient_inner_dir (hH : H.IsHyperhermitian)
   rw [hμ.mgradient_inner_dir hH, hμ.mgradient_inner_dir hH, H.twistorSection_eq_twistorEndo,
     H.twistorSection_eq_twistorEndo,
     ((H.isHyperhermitian_iff_forall_atPoint).mp hH x).inner_twistorEndo_self]
+
 /-- **Orthogonal gradient-frame identity**:
 `⟪∇ (μ · r) x, ∇ (μ · s) x⟫ = (if r = s then 1 else 0) * ‖X x‖ ^ 2`. -/
 theorem inner_mgradient_coord (hH : H.IsHyperhermitian) (r s : Fin 3) (x : M) :
@@ -478,6 +521,7 @@ theorem inner_mgradient_coord (hH : H.IsHyperhermitian) (r s : Fin 3) (x : M) :
   have hcoord (k : Fin 3) : (fun y : M ↦ μ y k) = fun y ↦ ⟪b k, μ y⟫ :=
     funext fun y ↦ by rw [real_inner_comm, EuclideanSpace.inner_basisFun_real]
   rw [hcoord r, hcoord s, hμ.inner_mgradient_inner_dir hH, orthonormal_iff_ite.mp b.orthonormal]
+
 /-- Explicit adjoint formula `(dμ_x)† w = J_{w, x} X_x` on a hyperhermitian manifold. -/
 theorem adjoint_mfderiv_apply (hH : H.IsHyperhermitian) (x : M)
     (w : TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) (μ x)) :
@@ -492,6 +536,7 @@ theorem adjoint_mfderiv_apply (hH : H.IsHyperhermitian) (x : M)
       ContinuousLinearMap.comp_apply, (innerSL ℝ a).fderiv, innerSL_apply_apply]; rfl
   have hmc := mgradient_comp_eq_mfderiv_adjoint hu (hμ.mdifferentiableAt x)
   rw [hgrad] at hmc; exact hmc.symm.trans (hμ.mgradient_inner_dir hH a x)
+
 /-- **Horizontal weak conformality of circle moment maps**: on any hyperhermitian manifold, `μ` is
 horizontally weakly conformal with dilation `x ↦ ‖X x‖`. -/
 theorem isHorizontallyWeaklyConformalWith (hH : H.IsHyperhermitian) :
@@ -520,6 +565,7 @@ theorem isHorizontallyWeaklyConformalWith (hH : H.IsHyperhermitian) :
     exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
   · dsimp only; rw [hadj r, hadj s, hμ.inner_mgradient_coord hH r s x,
       ite_eq_right_iff.mpr fun h ↦ (hrs h).elim, zero_mul]
+
 /-- At any point `x : M` where `X x ≠ 0`, `mfderiv μ x` is horizontally conformal with `‖X x‖`. -/
 theorem isHorizontallyConformalWith_mfderiv_of_ne_zero (hH : H.IsHyperhermitian) {x : M}
     (hx : X x ≠ 0) :
@@ -527,6 +573,7 @@ theorem isHorizontallyConformalWith_mfderiv_of_ne_zero (hH : H.IsHyperhermitian)
   ContinuousLinearMap.isHorizontallyConformalWith_iff.mpr
     ⟨(hμ.isHorizontallyWeaklyConformalWith hH).isHorizontallyWeaklyConformalWith_mfderiv x,
       norm_pos_iff.mpr hx⟩
+
 /-- When `X` is nowhere vanishing, `μ` is horizontally conformal with dilation `x ↦ ‖X x‖`. -/
 theorem isHorizontallyConformalWith_of_ne_zero (hH : H.IsHyperhermitian) (hX0 : ∀ x : M, X x ≠ 0) :
     IsHorizontallyConformalWith I 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) μ (fun x ↦ ‖X x‖) :=
@@ -543,26 +590,32 @@ include hHK
 theorem mgradient_coord_zero (hμ : H.IsCircleMomentMap X μ) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 0) x = H.structI x (X x) :=
   hμ.mgradient_coord_zero hHK.isHyperhermitian x
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.mgradient_coord_one`. -/
 theorem mgradient_coord_one (hμ : H.IsCircleMomentMap X μ) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 1) x = H.structJ x (X x) :=
   hμ.mgradient_coord_one hHK.isHyperhermitian x
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.mgradient_coord_two`. -/
 theorem mgradient_coord_two (hμ : H.IsCircleMomentMap X μ) (x : M) :
     Manifold.mgradient I (fun y ↦ μ y 2) x = H.structK x (X x) :=
   hμ.mgradient_coord_two hHK.isHyperhermitian x
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.mgradient_inner_dir`. -/
 theorem mgradient_inner_dir (hμ : H.IsCircleMomentMap X μ) (a : EuclideanSpace ℝ (Fin 3)) (x : M) :
     Manifold.mgradient I (fun y ↦ ⟪a, μ y⟫) x = H.twistorSection a x (X x) :=
   hμ.mgradient_inner_dir hHK.isHyperhermitian a x
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.inner_mgradient_coord`. -/
 theorem inner_mgradient_coord (hμ : H.IsCircleMomentMap X μ) (r s : Fin 3) (x : M) :
     ⟪Manifold.mgradient I (fun y ↦ μ y r) x, Manifold.mgradient I (fun y ↦ μ y s) x⟫ =
       (if r = s then 1 else 0) * ‖X x‖ ^ 2 := hμ.inner_mgradient_coord hHK.isHyperhermitian r s x
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.isHorizontallyWeaklyConformalWith`. -/
 theorem isHorizontallyWeaklyConformalWith (hμ : H.IsCircleMomentMap X μ) :
     IsHorizontallyWeaklyConformalWith I 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) μ (fun x ↦ ‖X x‖) :=
   hμ.isHorizontallyWeaklyConformalWith hHK.isHyperhermitian
+
 /-- Hyperkähler specialization of `IsCircleMomentMap.isHorizontallyConformalWith_of_ne_zero`. -/
 theorem isHorizontallyConformalWith_of_ne_zero (hμ : H.IsCircleMomentMap X μ)
     (hX0 : ∀ x : M, X x ≠ 0) :
@@ -653,18 +706,21 @@ theorem leviCivita_comm_structI (hHK : H.IsHyperkahler) (x : M) (v : TangentSpac
   let ⟨_, hYc, hYv⟩ := FiberBundle.exists_contMDiff_section_eq I E ∞ v
   hYv ▸ (mlieBracket_eq_iff_leviCivita_comm hHK.1 ((hX.contMDiff x).mdifferentiableAt (by simp))
     ((hYc x).mdifferentiableAt (by simp))).mp (hX.mlieBracket_structI hYc x)
+
 /-- On a `T2Space` hyperkähler manifold, `∇_{J_x v} X = J_x (∇_v X)`. -/
 theorem leviCivita_comm_structJ (hHK : H.IsHyperkahler) (x : M) (v : TangentSpace I x) :
     leviCivitaConnection I M X x (H.structJ x v) = H.structJ x (leviCivitaConnection I M X x v) :=
   let ⟨_, hYc, hYv⟩ := FiberBundle.exists_contMDiff_section_eq I E ∞ v
   hYv ▸ (mlieBracket_eq_iff_leviCivita_comm hHK.2.1 ((hX.contMDiff x).mdifferentiableAt (by simp))
     ((hYc x).mdifferentiableAt (by simp))).mp (hX.mlieBracket_structJ hYc x)
+
 /-- On a `T2Space` hyperkähler manifold, `∇_{K_x v} X = K_x (∇_v X)`. -/
 theorem leviCivita_comm_structK (hHK : H.IsHyperkahler) (x : M) (v : TangentSpace I x) :
     leviCivitaConnection I M X x (H.structK x v) = H.structK x (leviCivitaConnection I M X x v) :=
   let ⟨_, hYc, hYv⟩ := FiberBundle.exists_contMDiff_section_eq I E ∞ v
   hYv ▸ (mlieBracket_eq_iff_leviCivita_comm hHK.2.2 ((hX.contMDiff x).mdifferentiableAt (by simp))
     ((hYc x).mdifferentiableAt (by simp))).mp (hX.mlieBracket_structK hYc x)
+
 /-- On a `T2Space` hyperkähler manifold, `∇_{J_{a, x} v} X = J_{a, x} (∇_v X)`. -/
 theorem leviCivita_comm_twistorSection (hHK : H.IsHyperkahler) (a : EuclideanSpace ℝ (Fin 3))
     (x : M) (v : TangentSpace I x) : leviCivitaConnection I M X x (H.twistorSection a x v) =
@@ -701,14 +757,17 @@ include hXK
 theorem leviCivita_comm_structI (hHK : H.IsHyperkahler) (x : M) (v : TangentSpace I x) :
     leviCivitaConnection I M X x (H.structI x v) = H.structI x (leviCivitaConnection I M X x v) :=
   hXK.isTriholomorphic.leviCivita_comm_structI hHK x v
+
 /-- Specialization of `IsTriholomorphic.leviCivita_comm_structJ` to `IsTriholomorphicKilling`. -/
 theorem leviCivita_comm_structJ (hHK : H.IsHyperkahler) (x : M) (v : TangentSpace I x) :
     leviCivitaConnection I M X x (H.structJ x v) = H.structJ x (leviCivitaConnection I M X x v) :=
   hXK.isTriholomorphic.leviCivita_comm_structJ hHK x v
+
 /-- Specialization of `IsTriholomorphic.leviCivita_comm_structK` to `IsTriholomorphicKilling`. -/
 theorem leviCivita_comm_structK (hHK : H.IsHyperkahler) (x : M) (v : TangentSpace I x) :
     leviCivitaConnection I M X x (H.structK x v) = H.structK x (leviCivitaConnection I M X x v) :=
   hXK.isTriholomorphic.leviCivita_comm_structK hHK x v
+
 /-- Specialization of `IsTriholomorphic.leviCivita_comm_twistorSection` to Killing fields. -/
 theorem leviCivita_comm_twistorSection (hHK : H.IsHyperkahler) (a : EuclideanSpace ℝ (Fin 3))
     (x : M) (v : TangentSpace I x) : leviCivitaConnection I M X x (H.twistorSection a x v) =
@@ -734,6 +793,7 @@ theorem laplaceBeltrami_inner_dir_eq_zero (hHK : H.IsHyperkahler) (hX : H.IsTrih
   · simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe, atPoint_structJ,
       SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
     exact hX.leviCivita_comm_structJ hHK x v
+
 /-- Every coordinate `y ↦ μ y r` (`r : Fin 3`) is harmonic (`Δ_M μ_r = 0`). -/
 theorem laplaceBeltrami_coord_eq_zero (hHK : H.IsHyperkahler) (hX : H.IsTriholomorphic X)
     (r : Fin 3) (x : M) : Manifold.laplaceBeltrami I (fun y ↦ μ y r) x = 0 := by
@@ -741,6 +801,7 @@ theorem laplaceBeltrami_coord_eq_zero (hHK : H.IsHyperkahler) (hX : H.IsTriholom
     funext fun y ↦ by rw [real_inner_comm, EuclideanSpace.inner_basisFun_real]
   rw [hcoord]
   exact hμ.laplaceBeltrami_inner_dir_eq_zero hHK hX (EuclideanSpace.basisFun (Fin 3) ℝ r) x
+
 /-- **Harmonicity of hyperkähler moment maps**: every circle moment map `μ` of a tri-holomorphic
 vector field `X` on a `T2Space` hyperkähler manifold is a harmonic map (`τ(μ) = 0`). -/
 theorem isHarmonicMap (hHK : H.IsHyperkahler) (hX : H.IsTriholomorphic X) :
@@ -751,6 +812,7 @@ theorem isHarmonicMap (hHK : H.IsHyperkahler) (hX : H.IsTriholomorphic X) :
   have hcoord : (fun y : M ↦ ⟪μ y, b r⟫) = fun y ↦ μ y r :=
     funext fun y ↦ EuclideanSpace.inner_basisFun_real (Fin 3) (μ y) r
   rw [hcoord]; exact hμ.laplaceBeltrami_coord_eq_zero hHK hX r x
+
 /-- On a `T2Space` hyperkähler manifold, any tri-holomorphic vector field admitting a circle moment
 map is automatically a Killing vector field. -/
 theorem isKillingField_of_isTriholomorphic (hHK : H.IsHyperkahler) (hX : H.IsTriholomorphic X) :
@@ -790,11 +852,14 @@ private lemma leviCivita_quat_eq (V : Π q : ℍ, TangentSpace 𝓘(ℝ, ℍ) q)
 /-- Constant unit translation vector field `X(q) = 1` on `ℍ`. -/
 @[expose] def quatUnitField : Π q : ℍ, TangentSpace 𝓘(ℝ, ℍ) q :=
   fun q ↦ (NormedSpace.fromTangentSpace q).symm 1
+
 theorem quatUnitField_def (q : ℍ) :
     quatUnitField q = (NormedSpace.fromTangentSpace q).symm 1 := rfl
+
 @[simp, grind =] theorem fromTangentSpace_quatUnitField (q : ℍ) :
     NormedSpace.fromTangentSpace q (quatUnitField q) = 1 :=
   (NormedSpace.fromTangentSpace q).apply_symm_apply 1
+
 @[simp, grind =] theorem norm_quatUnitField (q : ℍ) : ‖quatUnitField q‖ = 1 := by
   rw [norm_tangentSpace_vectorSpace, fromTangentSpace_quatUnitField, norm_one]
 
@@ -802,13 +867,17 @@ theorem quatUnitField_def (q : ℍ) :
 @[expose] def quatUnitMomentMap (q : ℍ) : EuclideanSpace ℝ (Fin 3) :=
   q.imI • EuclideanSpace.single 0 (1 : ℝ) + q.imJ • EuclideanSpace.single 1 (1 : ℝ) +
     q.imK • EuclideanSpace.single 2 (1 : ℝ)
+
 theorem quatUnitMomentMap_def (q : ℍ) : quatUnitMomentMap q =
     q.imI • EuclideanSpace.single 0 (1 : ℝ) + q.imJ • EuclideanSpace.single 1 (1 : ℝ) +
       q.imK • EuclideanSpace.single 2 (1 : ℝ) := rfl
+
 @[simp, grind =] theorem quatUnitMomentMap_apply_zero (q : ℍ) :
     quatUnitMomentMap q 0 = q.imI := by simp [quatUnitMomentMap_def]
+
 @[simp, grind =] theorem quatUnitMomentMap_apply_one (q : ℍ) :
     quatUnitMomentMap q 1 = q.imJ := by simp [quatUnitMomentMap_def]
+
 @[simp, grind =] theorem quatUnitMomentMap_apply_two (q : ℍ) :
     quatUnitMomentMap q 2 = q.imK := by simp [quatUnitMomentMap_def]
 
@@ -827,11 +896,13 @@ private lemma isTriholomorphic_quat_of_fderiv {V : Π q : ℍ, TangentSpace 𝓘
       leviCivita_quat_eq V hVd, Jc.fromTangentSpace_constSmooth_apply, hc]
   exact hHK.isTriholomorphic_iff_leviCivita_comm.mpr ⟨contMDiff_vectorSpace_iff_contDiff.mpr hV,
     fun q v ↦ ⟨hcomm quatHypercomplex.structI q v, hcomm quatHypercomplex.structJ q v⟩⟩
+
 /-- `quatUnitField` is tri-holomorphic with respect to `quatHypercomplex.constSmooth` on `ℍ`. -/
 theorem isTriholomorphic_quatUnitField :
     quatHypercomplex.constSmooth.IsTriholomorphic quatUnitField :=
   isTriholomorphic_quat_of_fderiv contDiff_const fun Jc q u ↦ by
     rw [show fderiv ℝ (quatUnitField : ℍ → ℍ) q = 0 from fderiv_const_apply (1 : ℍ)]; simp
+
 /-- `quatUnitField` is a Killing vector field on flat `ℍ`. -/
 theorem isKillingField_quatUnitField : Manifold.IsKillingField 𝓘(ℝ, ℍ) quatUnitField := by
   rw [(isMetricCompatible_leviCivitaConnection (M := ℍ) 𝓘(ℝ, ℍ)).isKillingField_iff_inner_self
@@ -841,6 +912,7 @@ theorem isKillingField_quatUnitField : Manifold.IsKillingField 𝓘(ℝ, ℍ) qu
     leviCivita_quat_eq quatUnitField (differentiableAt_const (1 : ℍ)) u,
     show fderiv ℝ (quatUnitField : ℍ → ℍ) q = 0 from fderiv_const_apply (1 : ℍ),
     zero_apply, inner_zero_left]
+
 /-- `quatUnitField` is a tri-holomorphic Killing field on `(ℍ, quatHypercomplex.constSmooth)`. -/
 theorem isTriholomorphicKilling_quatUnitField :
     quatHypercomplex.constSmooth.IsTriholomorphicKilling quatUnitField :=
@@ -876,6 +948,7 @@ theorem isCircleMomentMap_quatUnitMomentMap :
       fun q v ↦ hI ▸ mvfderiv_innerSL_eq_constSmooth_eval₂ _ hH.1 q v,
       fun q v ↦ hJ ▸ mvfderiv_innerSL_eq_constSmooth_eval₂ _ hH.2.1 q v,
       fun q v ↦ hK ▸ mvfderiv_innerSL_eq_constSmooth_eval₂ _ hH.2.2 q v⟩
+
 /-- `quatUnitMomentMap : ℍ → EuclideanSpace ℝ (Fin 3)` is horizontally conformal with dilation `1`
 and a harmonic map. -/
 theorem isHorizontallyConformalWith_and_isHarmonicMap_quatUnitMomentMap :
@@ -893,17 +966,21 @@ theorem isHorizontallyConformalWith_and_isHarmonicMap_quatUnitMomentMap :
 /-- Euler radial vector field `X(q) = q` on `ℍ`. -/
 @[expose] def quatEulerField : Π q : ℍ, TangentSpace 𝓘(ℝ, ℍ) q :=
   fun q ↦ (NormedSpace.fromTangentSpace q).symm q
+
 theorem quatEulerField_def (q : ℍ) :
     quatEulerField q = (NormedSpace.fromTangentSpace q).symm q := rfl
+
 @[simp, grind =] theorem fromTangentSpace_quatEulerField (q : ℍ) :
     NormedSpace.fromTangentSpace q (quatEulerField q) = q :=
   (NormedSpace.fromTangentSpace q).apply_symm_apply q
+
 /-- The Euler radial vector field `X(q) = q` on `ℍ` is tri-holomorphic. -/
 theorem isTriholomorphic_quatEulerField :
     quatHypercomplex.constSmooth.IsTriholomorphic quatEulerField :=
   isTriholomorphic_quat_of_fderiv contDiff_id fun _ q _ ↦ by
     rw [show fderiv ℝ (quatEulerField : ℍ → ℍ) q = ContinuousLinearMap.id ℝ ℍ from fderiv_fun_id]
     rfl
+
 /-- The Euler radial vector field `X(q) = q` on `ℍ` is **not** a Killing vector field. -/
 theorem not_isKillingField_quatEulerField : ¬ Manifold.IsKillingField 𝓘(ℝ, ℍ) quatEulerField := by
   intro hK
@@ -915,10 +992,12 @@ theorem not_isKillingField_quatEulerField : ¬ Manifold.IsKillingField 𝓘(ℝ,
     show fderiv ℝ (quatEulerField : ℍ → ℍ) 0 = ContinuousLinearMap.id ℝ ℍ from fderiv_fun_id,
     fromTangentSpace_quatUnitField, ContinuousLinearMap.id_apply, Quaternion.inner_self] at h0
   norm_num at h0
+
 /-- The Euler radial vector field `X(q) = q` on `ℍ` is **not** `IsTriholomorphicKilling`. -/
 theorem not_isTriholomorphicKilling_quatEulerField :
     ¬ quatHypercomplex.constSmooth.IsTriholomorphicKilling quatEulerField :=
   fun h ↦ not_isKillingField_quatEulerField h.isKillingField
+
 /-- The Euler radial vector field `X(q) = q` admits **no** circle hyperkähler moment map on `ℍ`. -/
 theorem not_isCircleMomentMap_quatEulerField (μ : ℍ → EuclideanSpace ℝ (Fin 3)) :
     ¬ quatHypercomplex.constSmooth.IsCircleMomentMap quatEulerField μ :=
@@ -929,11 +1008,14 @@ theorem not_isCircleMomentMap_quatEulerField (μ : ℍ → EuclideanSpace ℝ (F
 tri-holomorphic for left multiplication by `(i, j, k)`). -/
 @[expose] def quatLeftIField : Π q : ℍ, TangentSpace 𝓘(ℝ, ℍ) q :=
   fun q ↦ (NormedSpace.fromTangentSpace q).symm ((⟨0, 1, 0, 0⟩ : ℍ) * q)
+
 theorem quatLeftIField_def (q : ℍ) :
     quatLeftIField q = (NormedSpace.fromTangentSpace q).symm ((⟨0, 1, 0, 0⟩ : ℍ) * q) := rfl
+
 @[simp, grind =] theorem fromTangentSpace_quatLeftIField (q : ℍ) :
     NormedSpace.fromTangentSpace q (quatLeftIField q) = (⟨0, 1, 0, 0⟩ : ℍ) * q :=
   (NormedSpace.fromTangentSpace q).apply_symm_apply _
+
 /-- `quatLeftIField` (`X(q) = i * q`) is Killing on `ℍ`, yet fails `IsTriholomorphic`. -/
 theorem isKillingField_and_not_isTriholomorphic_quatLeftIField :
     Manifold.IsKillingField 𝓘(ℝ, ℍ) quatLeftIField ∧

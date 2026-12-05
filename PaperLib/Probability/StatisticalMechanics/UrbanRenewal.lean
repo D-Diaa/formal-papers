@@ -117,10 +117,13 @@ theorem outer_def {G₀ : SimpleGraph V} (site : SpiderSite G₀) :
 
 @[simp] theorem outer_zero {G₀ : SimpleGraph V} (site : SpiderSite G₀) :
     site.outer 0 = site.A := by rfl
+
 @[simp] theorem outer_one {G₀ : SimpleGraph V} (site : SpiderSite G₀) :
     site.outer 1 = site.B := by rfl
+
 @[simp] theorem outer_two {G₀ : SimpleGraph V} (site : SpiderSite G₀) :
     site.outer 2 = site.C := by rfl
+
 @[simp] theorem outer_three {G₀ : SimpleGraph V} (site : SpiderSite G₀) :
     site.outer 3 = site.D := by rfl
 
@@ -173,12 +176,15 @@ theorem spiderExpandedGraph_adj {G₀ : SimpleGraph V} (site : SpiderSite G₀) 
 
 @[simp] theorem spiderExpandedGraph_adj_inl_inl {G₀ : SimpleGraph V} (site : SpiderSite G₀)
     (u v : V) : (spiderExpandedGraph site).Adj (Sum.inl u) (Sum.inl v) ↔ G₀.Adj u v := by rfl
+
 @[simp] theorem spiderExpandedGraph_adj_inl_inr {G₀ : SimpleGraph V} (site : SpiderSite G₀)
     (u : V) (i : Fin 4) :
     (spiderExpandedGraph site).Adj (Sum.inl u) (Sum.inr i) ↔ u = site.outer i := by rfl
+
 @[simp] theorem spiderExpandedGraph_adj_inr_inl {G₀ : SimpleGraph V} (site : SpiderSite G₀)
     (i : Fin 4) (u : V) :
     (spiderExpandedGraph site).Adj (Sum.inr i) (Sum.inl u) ↔ u = site.outer i := by rfl
+
 @[simp] theorem spiderExpandedGraph_adj_inr_inr {G₀ : SimpleGraph V} (site : SpiderSite G₀)
     (i j : Fin 4) : (spiderExpandedGraph site).Adj (Sum.inr i) (Sum.inr j) ↔
       s(i, j) = s(1, 0) ∨ s(i, j) = s(0, 2) ∨ s(i, j) = s(3, 1) ∨ s(i, j) = s(3, 2) := by rfl
@@ -255,9 +261,11 @@ theorem spiderExpandedWeight_def (site : SimpleGraph.SpiderSite G₀) (ν : Sym2
 @[simp] theorem spiderExpandedWeight_inl_inl (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) (u v : V) :
     spiderExpandedWeight site ν w x y z s(Sum.inl u, Sum.inl v) = ν s(u, v) := by rfl
+
 @[simp] theorem spiderExpandedWeight_inl_inr (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) (u : V) (i : Fin 4) :
     spiderExpandedWeight site ν w x y z s(Sum.inl u, Sum.inr i) = 1 := by rfl
+
 @[simp] theorem spiderExpandedWeight_inr_inl (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) (i : Fin 4) (u : V) :
     spiderExpandedWeight site ν w x y z s(Sum.inr i, Sum.inl u) = 1 := by rfl
@@ -265,12 +273,15 @@ theorem spiderExpandedWeight_def (site : SimpleGraph.SpiderSite G₀) (ν : Sym2
 @[simp] theorem spiderExpandedWeight_10 (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) : spiderExpandedWeight site ν w x y z s(Sum.inr 1, Sum.inr 0) = w := by
   rw [spiderExpandedWeight_def]; simp
+
 @[simp] theorem spiderExpandedWeight_02 (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) : spiderExpandedWeight site ν w x y z s(Sum.inr 0, Sum.inr 2) = x := by
   rw [spiderExpandedWeight_def]; simp
+
 @[simp] theorem spiderExpandedWeight_31 (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) : spiderExpandedWeight site ν w x y z s(Sum.inr 3, Sum.inr 1) = y := by
   rw [spiderExpandedWeight_def]; simp
+
 @[simp] theorem spiderExpandedWeight_32 (site : SimpleGraph.SpiderSite G₀) (ν : Sym2 V → ℝ)
     (w x y z : ℝ) : spiderExpandedWeight site ν w x y z s(Sum.inr 3, Sum.inr 2) = z := by
   rw [spiderExpandedWeight_def]; simp
@@ -313,14 +324,17 @@ private lemma site_diamond_ne (site : SimpleGraph.SpiderSite G₀) :
     (ν : Sym2 V → ℝ) (w x y z : ℝ) :
     spiderContractedWeight site ν w x y z s(site.B, site.A) = z / (w * z + x * y) := by
   simp [spiderContractedWeight_apply]
+
 @[simp] theorem spiderContractedWeight_AC [DecidableEq V] (site : SimpleGraph.SpiderSite G₀)
     (ν : Sym2 V → ℝ) (w x y z : ℝ) :
     spiderContractedWeight site ν w x y z s(site.A, site.C) = y / (w * z + x * y) := by
   simp [spiderContractedWeight_apply, (site_diamond_ne site).1.symm]
+
 @[simp] theorem spiderContractedWeight_DB [DecidableEq V] (site : SimpleGraph.SpiderSite G₀)
     (ν : Sym2 V → ℝ) (w x y z : ℝ) :
     spiderContractedWeight site ν w x y z s(site.D, site.B) = x / (w * z + x * y) := by
   have h := site_diamond_ne site; simp [spiderContractedWeight_apply, h.2.1.symm, h.2.2.2.1.symm]
+
 @[simp] theorem spiderContractedWeight_DC [DecidableEq V] (site : SimpleGraph.SpiderSite G₀)
     (ν : Sym2 V → ℝ) (w x y z : ℝ) :
     spiderContractedWeight site ν w x y z s(site.D, site.C) = w / (w * z + x * y) := by
@@ -424,8 +438,11 @@ private abbrev spLeg (site : SimpleGraph.SpiderSite G₀) (i : Fin 4) : Sym2 (V 
   s(Sum.inl (site.outer i), Sum.inr i)
 
 private abbrev spD10 (V : Type u) : Sym2 (V ⊕ Fin 4) := s(Sum.inr 1, Sum.inr 0)
+
 private abbrev spD02 (V : Type u) : Sym2 (V ⊕ Fin 4) := s(Sum.inr 0, Sum.inr 2)
+
 private abbrev spD31 (V : Type u) : Sym2 (V ⊕ Fin 4) := s(Sum.inr 3, Sum.inr 1)
+
 private abbrev spD32 (V : Type u) : Sym2 (V ⊕ Fin 4) := s(Sum.inr 3, Sum.inr 2)
 
 private abbrev allFourLegs (site : SimpleGraph.SpiderSite G₀)

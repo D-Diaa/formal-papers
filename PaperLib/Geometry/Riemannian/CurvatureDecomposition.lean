@@ -65,6 +65,7 @@ private theorem sum_apply_mul_apply_eq {ι κ : Type*} [Fintype ι] [Fintype κ]
     _ = ∑ k, f (c k) * g (c k) := by
           simp only [horth, orthonormal_iff_ite.mp c.orthonormal, mul_ite, mul_one, mul_zero,
             Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
 private def shiftQuad (S : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) :
     W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ
@@ -72,6 +73,7 @@ private def shiftQuad (S : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[�
       (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp) (fun _ _ _ ↦ by simp))
     (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
     (fun _ _ _ ↦ by ext; simp) (fun _ _ _ ↦ by ext; simp)
+
 private theorem sum4_shiftQuad {ι₁ ι₂ ι₃ κ₁ κ₂ : Type*}
     [Fintype ι₁] [Fintype ι₂] [Fintype ι₃] [Fintype κ₁] [Fintype κ₂]
     (S T : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ) (b₁ : ι₁ → W) (b₂ : ι₂ → W)
@@ -95,6 +97,7 @@ orthonormal basis (`hilbertSchmidtInner_eq_sum`). -/
 def hilbertSchmidtInner (h k : BilinForm ℝ W) : ℝ :=
   ∑ i, ∑ j, h (stdOrthonormalBasis ℝ W i) (stdOrthonormalBasis ℝ W j) *
     k (stdOrthonormalBasis ℝ W i) (stdOrthonormalBasis ℝ W j)
+
 /-- Unfolding identity for `hilbertSchmidtInner` in the standard orthonormal basis. -/
 theorem hilbertSchmidtInner_def (h k : BilinForm ℝ W) :
     hilbertSchmidtInner h k = ∑ i, ∑ j, h (stdOrthonormalBasis ℝ W i) (stdOrthonormalBasis ℝ W j) *
@@ -332,6 +335,7 @@ theorem quadHilbertSchmidtNormSq_nonneg (T : W →ₗ[ℝ] W →ₗ[ℝ] W →�
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp h₁ k (Finset.mem_univ k)
   have h₃ := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp h₂ l (Finset.mem_univ l)
   rw [sq_eq_zero_iff.mp h₃, mul_zero]
+
 private theorem quadHilbertSchmidtNormSq_add_three_of_orth
     {A B C : W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] W →ₗ[ℝ] ℝ}
     (hAB : quadHilbertSchmidtInner A B = 0) (hAC : quadHilbertSchmidtInner A C = 0)
@@ -905,6 +909,7 @@ theorem weylTensor_sphere (hn : n ≠ 2) (p : sphere (0 : E) 1) : ∇S.weylTenso
 /-- The Levi-Civita connection of the round unit `n`-sphere is Einstein at every point. -/
 theorem isEinsteinAt_sphere (p : sphere (0 : E) 1) : ∇S.IsEinsteinAt p :=
   tracelessRicciTensor_sphere p
+
 /-- The Levi-Civita connection of the round unit `n`-sphere is globally Einstein. -/
 theorem isEinstein_sphere : ∇S.IsEinstein := isEinsteinAt_sphere
 
@@ -941,6 +946,7 @@ private def orthoFrame (p : Nil) : Fin 3 → TangentSpace J p
   | 0 => (tangentSpaceCastModel J p).symm (1, 0, 0)
   | 1 => (tangentSpaceCastModel J p).symm (0, 1, p.x)
   | 2 => (tangentSpaceCastModel J p).symm (0, 0, 1)
+
 private def orthoBasis (p : Nil) : OrthonormalBasis (Fin 3) ℝ (TangentSpace J p) :=
   OrthonormalBasis.mk (v := orthoFrame p)
     (by
@@ -960,6 +966,7 @@ private def orthoBasis (p : Nil) : OrthonormalBasis (Fin 3) ℝ (TangentSpace J 
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩)))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨2, rfl⟩)))
+
 @[simp] private theorem orthoBasis_apply (p : Nil) (i : Fin 3) :
     orthoBasis p i = orthoFrame p i := by rw [orthoBasis, OrthonormalBasis.coe_mk]
 
@@ -998,6 +1005,7 @@ theorem tracelessRicciTensor_ne_zero (p : Nil) : ∇N.tracelessRicciTensor p ≠
 
 /-- Thurston's Heisenberg manifold `Nil` is not Einstein at any point. -/
 theorem not_isEinsteinAt (p : Nil) : ¬ ∇N.IsEinsteinAt p := tracelessRicciTensor_ne_zero p
+
 /-- Thurston's Heisenberg manifold `Nil` is not Einstein (`¬ ∇N.IsEinstein`). -/
 theorem not_isEinstein : ¬ ∇N.IsEinstein := fun h ↦ not_isEinsteinAt (1 : Nil) (h (1 : Nil))
 

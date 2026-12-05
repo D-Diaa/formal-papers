@@ -862,6 +862,7 @@ end IdealStructure
 section ConcreteWitnesses
 
 local instance instFactPrimeTwoCyclic : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeCyclic : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Coprime-length witness over `ZMod 3`: `(DualNumber (ZMod 3))[X] ⧸ Ideal.span {X ^ 2 - 1}` is a

@@ -51,15 +51,20 @@ section ScaledPlanarHex
 noncomputable def scaledPlanarHexMatrix (d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => d | 0, 1 => d / 2 | 1, 0 => 0 | 1, 1 => Real.sqrt 3 / 2 * d
+
 theorem scaledPlanarHexMatrix_def (d : ℝ) :
     scaledPlanarHexMatrix d = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => d | 0, 1 => d / 2 | 1, 0 => 0 | 1, 1 => Real.sqrt 3 / 2 * d := rfl
+
 @[simp, grind =]
 theorem scaledPlanarHexMatrix_apply_zero_zero (d : ℝ) : scaledPlanarHexMatrix d 0 0 = d := rfl
+
 @[simp, grind =]
 theorem scaledPlanarHexMatrix_apply_zero_one (d : ℝ) : scaledPlanarHexMatrix d 0 1 = d / 2 := rfl
+
 @[simp, grind =]
 theorem scaledPlanarHexMatrix_apply_one_zero (d : ℝ) : scaledPlanarHexMatrix d 1 0 = 0 := rfl
+
 @[simp, grind =]
 theorem scaledPlanarHexMatrix_apply_one_one (d : ℝ) :
     scaledPlanarHexMatrix d 1 1 = Real.sqrt 3 / 2 * d := rfl
@@ -116,8 +121,10 @@ theorem euclideanLatticePoint_scaledPlanarHexMatrix_apply_one (d : ℝ) (z : Fin
 /-- The planar hexagonal lattice scaled to minimal distance `d`. -/
 noncomputable def scaledPlanarHexLattice (d : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   euclideanLatticeOfMatrix (scaledPlanarHexMatrix d)
+
 theorem scaledPlanarHexLattice_def (d : ℝ) :
     scaledPlanarHexLattice d = euclideanLatticeOfMatrix (scaledPlanarHexMatrix d) := rfl
+
 @[simp, grind =]
 theorem mem_scaledPlanarHexLattice_iff {d : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ scaledPlanarHexLattice d ↔
@@ -131,15 +138,18 @@ theorem scaledPlanarHexLattice_two : scaledPlanarHexLattice 2 = planarHexLattice
 theorem zero_mem_scaledPlanarHexLattice (d : ℝ) :
     (0 : EuclideanSpace ℝ (Fin 2)) ∈ scaledPlanarHexLattice d :=
   zero_mem_euclideanLatticeOfMatrix (scaledPlanarHexMatrix d)
+
 /-- `scaledPlanarHexLattice d` is closed under addition. -/
 theorem add_mem_scaledPlanarHexLattice {d : ℝ} {x y : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ scaledPlanarHexLattice d) (hy : y ∈ scaledPlanarHexLattice d) :
     x + y ∈ scaledPlanarHexLattice d :=
   add_mem_euclideanLatticeOfMatrix hx hy
+
 /-- `scaledPlanarHexLattice d` is closed under negation. -/
 theorem neg_mem_scaledPlanarHexLattice {d : ℝ} {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ scaledPlanarHexLattice d) : -x ∈ scaledPlanarHexLattice d :=
   neg_mem_euclideanLatticeOfMatrix hx
+
 /-- `scaledPlanarHexLattice d` is closed under subtraction. -/
 theorem sub_mem_scaledPlanarHexLattice {d : ℝ} {x y : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∈ scaledPlanarHexLattice d) (hy : y ∈ scaledPlanarHexLattice d) :
@@ -185,9 +195,11 @@ noncomputable def planarHexAddSubgroup : AddSubgroup (EuclideanSpace ℝ (Fin 2)
   zero_mem' := zero_mem_euclideanLatticeOfMatrix planarHexMatrix
   add_mem' := add_mem_euclideanLatticeOfMatrix
   neg_mem' := neg_mem_euclideanLatticeOfMatrix
+
 @[simp, grind =]
 theorem coe_planarHexAddSubgroup :
     (planarHexAddSubgroup : Set (EuclideanSpace ℝ (Fin 2))) = planarHexLattice := rfl
+
 @[simp, grind =]
 theorem mem_planarHexAddSubgroup_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarHexAddSubgroup ↔ x ∈ planarHexLattice := Iff.rfl
@@ -213,16 +225,20 @@ noncomputable def planarHexBasis : Module.Basis (Fin 2) ℝ (EuclideanSpace ℝ 
         have h3 : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
         ext i; fin_cases i <;> simp [mul_div_cancel₀ _ h3]
         ring }
+
 @[simp, grind =]
 theorem planarHexBasis_zero : planarHexBasis 0 = WithLp.toLp 2 ![2, 0] := by
   ext i; fin_cases i <;> simp [planarHexBasis]
+
 @[simp, grind =]
 theorem planarHexBasis_one : planarHexBasis 1 = WithLp.toLp 2 ![1, Real.sqrt 3] := by
   ext i; fin_cases i <;> simp [planarHexBasis]
+
 @[simp, grind =]
 theorem planarHexBasis_repr_zero (x : EuclideanSpace ℝ (Fin 2)) :
     planarHexBasis.repr x 0 = (x 0 - x 1 / Real.sqrt 3) / 2 := by
   simp [planarHexBasis]
+
 @[simp, grind =]
 theorem planarHexBasis_repr_one (x : EuclideanSpace ℝ (Fin 2)) :
     planarHexBasis.repr x 1 = x 1 / Real.sqrt 3 := by
@@ -243,11 +259,13 @@ theorem mem_span_int_range_planarHexBasis_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ Submodule.span ℤ (Set.range planarHexBasis) ↔ x ∈ planarHexLattice := by
   rw [Submodule.mem_span_range_iff_exists_fun, mem_planarHexLattice_iff]
   exact exists_congr fun z ↦ by rw [sum_zsmul_planarHexBasis]
+
 /-- As a set, the `ℤ`-span of `planarHexBasis` equals `planarHexLattice`. -/
 theorem coe_span_int_range_planarHexBasis :
     (Submodule.span ℤ (Set.range planarHexBasis) : Set (EuclideanSpace ℝ (Fin 2))) =
       planarHexLattice :=
   Set.ext fun _ ↦ mem_span_int_range_planarHexBasis_iff
+
 /-- The `ℤ`-span of `planarHexBasis` has the same underlying additive subgroup as
 `planarHexAddSubgroup`. -/
 theorem span_int_range_planarHexBasis_toAddSubgroup :
@@ -264,10 +282,13 @@ section CoveringRadius
 three vertices `0`, `(d, 0)`, and `(d / 2, √3 / 2 * d)` at distance `d / √3`. -/
 noncomputable def planarHexDeepHole (d : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![d / 2, d / (2 * Real.sqrt 3)]
+
 theorem planarHexDeepHole_def (d : ℝ) :
     planarHexDeepHole d = WithLp.toLp 2 ![d / 2, d / (2 * Real.sqrt 3)] := rfl
+
 @[simp, grind =]
 theorem planarHexDeepHole_apply_zero (d : ℝ) : planarHexDeepHole d 0 = d / 2 := rfl
+
 @[simp, grind =]
 theorem planarHexDeepHole_apply_one (d : ℝ) :
     planarHexDeepHole d 1 = d / (2 * Real.sqrt 3) := rfl
@@ -438,8 +459,10 @@ abbrev PlanarHexTorus : Type := EuclideanSpace ℝ (Fin 2) ⧸ planarHexAddSubgr
 /-- The canonical additive quotient homomorphism `ℝ² →+ PlanarHexTorus`. -/
 noncomputable def planarHexQuotMk : EuclideanSpace ℝ (Fin 2) →+ PlanarHexTorus :=
   QuotientAddGroup.mk' planarHexAddSubgroup
+
 theorem planarHexQuotMk_def :
     planarHexQuotMk = QuotientAddGroup.mk' planarHexAddSubgroup := rfl
+
 /-- The quotient map `planarHexQuotMk` is surjective. -/
 theorem planarHexQuotMk_surjective : Function.Surjective planarHexQuotMk :=
   QuotientAddGroup.mk'_surjective planarHexAddSubgroup
@@ -462,6 +485,7 @@ theorem planarHexQuotMk_eq_iff {x y : EuclideanSpace ℝ (Fin 2)} :
 theorem planarHexQuotMk_eq_zero_iff {x : EuclideanSpace ℝ (Fin 2)} :
     planarHexQuotMk x = 0 ↔ x ∈ planarHexLattice := by
   rw [← map_zero planarHexQuotMk, planarHexQuotMk_eq_iff, sub_zero]
+
 /-- The quotient map `planarHexQuotMk` is measurable. -/
 theorem measurable_planarHexQuotMk : Measurable planarHexQuotMk :=
   QuotientAddGroup.measurable_coe
@@ -469,12 +493,15 @@ theorem measurable_planarHexQuotMk : Measurable planarHexQuotMk :=
 /-- The half-open fundamental parallelogram of `planarHexBasis` in `ℝ²`. -/
 noncomputable def planarHexFundamentalDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
   ZSpan.fundamentalDomain planarHexBasis
+
 theorem planarHexFundamentalDomain_def :
     planarHexFundamentalDomain = ZSpan.fundamentalDomain planarHexBasis := rfl
+
 @[simp, grind =]
 theorem mem_planarHexFundamentalDomain_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarHexFundamentalDomain ↔ ∀ i : Fin 2, planarHexBasis.repr x i ∈ Set.Ico (0 : ℝ) 1 :=
   Iff.rfl
+
 /-- `planarHexFundamentalDomain` is a measurable subset of `ℝ²`. -/
 theorem measurableSet_planarHexFundamentalDomain : MeasurableSet planarHexFundamentalDomain :=
   ZSpan.fundamentalDomain_measurableSet planarHexBasis
@@ -533,9 +560,11 @@ theorem volume_planarHexFundamentalDomain :
 -/
 noncomputable def planarHexTorusMeasure : MeasureTheory.Measure PlanarHexTorus :=
   (MeasureTheory.volume.restrict planarHexFundamentalDomain).map planarHexQuotMk
+
 theorem planarHexTorusMeasure_def :
     planarHexTorusMeasure =
       (MeasureTheory.volume.restrict planarHexFundamentalDomain).map planarHexQuotMk := rfl
+
 /-- Evaluation of `planarHexTorusMeasure` on a measurable set `s` in `PlanarHexTorus`. -/
 theorem planarHexTorusMeasure_apply {s : Set PlanarHexTorus} (hs : MeasurableSet s) :
     planarHexTorusMeasure s =
@@ -706,14 +735,17 @@ section SubdivisionsAndWitnesses
 -/
 noncomputable def planarHexSubdivVec (k : ℕ) (p : Fin k × Fin k) : EuclideanSpace ℝ (Fin 2) :=
   euclideanLatticePoint (scaledPlanarHexMatrix (2 / (k : ℝ))) ![(p.1 : ℤ), (p.2 : ℤ)]
+
 theorem planarHexSubdivVec_def (k : ℕ) (p : Fin k × Fin k) :
     planarHexSubdivVec k p =
       euclideanLatticePoint (scaledPlanarHexMatrix (2 / (k : ℝ))) ![(p.1 : ℤ), (p.2 : ℤ)] := rfl
+
 @[simp, grind =]
 theorem planarHexSubdivVec_apply_zero (k : ℕ) (p : Fin k × Fin k) :
     planarHexSubdivVec k p 0 = 2 / (k : ℝ) * (p.1 : ℝ) + 1 / (k : ℝ) * (p.2 : ℝ) := by
   rw [planarHexSubdivVec_def, euclideanLatticePoint_scaledPlanarHexMatrix_apply_zero]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Int.cast_natCast]; ring
+
 @[simp, grind =]
 theorem planarHexSubdivVec_apply_one (k : ℕ) (p : Fin k × Fin k) :
     planarHexSubdivVec k p 1 = Real.sqrt 3 / (k : ℝ) * (p.2 : ℝ) := by
@@ -768,10 +800,12 @@ theorem planarHexQuotMk_comp_planarHexSubdivVec_injective {k : ℕ} (hk : 0 < k)
 noncomputable def planarHexSubdivCosets (k : ℕ) : Finset PlanarHexTorus :=
   @Finset.image _ _ (Classical.decEq PlanarHexTorus)
     (planarHexQuotMk ∘ planarHexSubdivVec k) (Finset.univ : Finset (Fin k × Fin k))
+
 theorem planarHexSubdivCosets_def (k : ℕ) :
     planarHexSubdivCosets k =
       @Finset.image _ _ (Classical.decEq PlanarHexTorus)
         (planarHexQuotMk ∘ planarHexSubdivVec k) (Finset.univ : Finset (Fin k × Fin k)) := rfl
+
 @[simp, grind =]
 theorem mem_planarHexSubdivCosets_iff {k : ℕ} {a : PlanarHexTorus} :
     a ∈ planarHexSubdivCosets k ↔

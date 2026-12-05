@@ -98,9 +98,11 @@ variable {ι : Type*}
 constant-line shifts `(x + a • 1) ⊓ (y + b • 1)`. -/
 def IsMinTropCone (K : Set (ι → ℝ)) : Prop :=
   ∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ, (x + a • (1 : ι → ℝ)) ⊓ (y + b • (1 : ι → ℝ)) ∈ K
+
 theorem isMinTropCone_def (K : Set (ι → ℝ)) :
     IsMinTropCone K = (∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ,
       (x + a • (1 : ι → ℝ)) ⊓ (y + b • (1 : ι → ℝ)) ∈ K) := by rfl
+
 theorem isMinTropCone_iff {K : Set (ι → ℝ)} :
     IsMinTropCone K ↔ ∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ,
       (x + a • (1 : ι → ℝ)) ⊓ (y + b • (1 : ι → ℝ)) ∈ K := Iff.rfl
@@ -109,33 +111,42 @@ theorem isMinTropCone_iff {K : Set (ι → ℝ)} :
 constant-line shifts `(x + a • 1) ⊔ (y + b • 1)`. -/
 def IsMaxTropCone (K : Set (ι → ℝ)) : Prop :=
   ∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ, (x + a • (1 : ι → ℝ)) ⊔ (y + b • (1 : ι → ℝ)) ∈ K
+
 theorem isMaxTropCone_def (K : Set (ι → ℝ)) :
     IsMaxTropCone K = (∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ,
       (x + a • (1 : ι → ℝ)) ⊔ (y + b • (1 : ι → ℝ)) ∈ K) := by rfl
+
 theorem isMaxTropCone_iff {K : Set (ι → ℝ)} :
     IsMaxTropCone K ↔ ∀ ⦃x⦄, x ∈ K → ∀ ⦃y⦄, y ∈ K → ∀ a b : ℝ,
       (x + a • (1 : ι → ℝ)) ⊔ (y + b • (1 : ι → ℝ)) ∈ K := Iff.rfl
 
 /-- The empty set in `ι → ℝ` is a min-tropical cone. -/
 theorem isMinTropCone_empty : IsMinTropCone (∅ : Set (ι → ℝ)) := fun _ hx ↦ False.elim hx
+
 /-- The empty set in `ι → ℝ` is a max-tropical cone. -/
 theorem isMaxTropCone_empty : IsMaxTropCone (∅ : Set (ι → ℝ)) := fun _ hx ↦ False.elim hx
+
 /-- The ambient space `Set.univ : Set (ι → ℝ)` is a min-tropical cone. -/
 theorem isMinTropCone_univ : IsMinTropCone (Set.univ : Set (ι → ℝ)) :=
   fun _ _ _ _ _ _ ↦ Set.mem_univ _
+
 /-- The ambient space `Set.univ : Set (ι → ℝ)` is a max-tropical cone. -/
 theorem isMaxTropCone_univ : IsMaxTropCone (Set.univ : Set (ι → ℝ)) :=
   fun _ _ _ _ _ _ ↦ Set.mem_univ _
+
 /-- Arbitrary intersections of min-tropical cones are min-tropical cones. -/
 theorem isMinTropCone_sInter {S : Set (Set (ι → ℝ))} (hS : ∀ K ∈ S, IsMinTropCone K) :
     IsMinTropCone (⋂₀ S) := fun _ hx _ hy a b K hK ↦ hS K hK (hx K hK) (hy K hK) a b
+
 /-- Arbitrary intersections of max-tropical cones are max-tropical cones. -/
 theorem isMaxTropCone_sInter {S : Set (Set (ι → ℝ))} (hS : ∀ K ∈ S, IsMaxTropCone K) :
     IsMaxTropCone (⋂₀ S) := fun _ hx _ hy a b K hK ↦ hS K hK (hx K hK) (hy K hK) a b
+
 /-- Indexed intersections of min-tropical cones are min-tropical cones. -/
 theorem isMinTropCone_iInter {α : Sort*} {K : α → Set (ι → ℝ)} (hK : ∀ a, IsMinTropCone (K a)) :
     IsMinTropCone (⋂ a, K a) := fun _ hx _ hy c d ↦ Set.mem_iInter.mpr fun a ↦
   hK a (Set.mem_iInter.mp hx a) (Set.mem_iInter.mp hy a) c d
+
 /-- Indexed intersections of max-tropical cones are max-tropical cones. -/
 theorem isMaxTropCone_iInter {α : Sort*} {K : α → Set (ι → ℝ)} (hK : ∀ a, IsMaxTropCone (K a)) :
     IsMaxTropCone (⋂ a, K a) := fun _ hx _ hy c d ↦ Set.mem_iInter.mpr fun a ↦
@@ -145,13 +156,16 @@ theorem isMaxTropCone_iInter {α : Sort*} {K : α → Set (ι → ℝ)} (hK : �
 theorem IsMinTropCone.add_smul_one_mem {K : Set (ι → ℝ)} (hK : IsMinTropCone K)
     {x : ι → ℝ} (hx : x ∈ K) (c : ℝ) : x + c • (1 : ι → ℝ) ∈ K := by
   simpa only [inf_idem] using hK hx hx c c
+
 /-- Every max-tropical cone is invariant under constant-line shifts `+ c • 1`. -/
 theorem IsMaxTropCone.add_smul_one_mem {K : Set (ι → ℝ)} (hK : IsMaxTropCone K)
     {x : ι → ℝ} (hx : x ∈ K) (c : ℝ) : x + c • (1 : ι → ℝ) ∈ K := by
   simpa only [sup_idem] using hK hx hx c c
+
 /-- Every min-tropical cone is closed under binary pointwise infima. -/
 theorem IsMinTropCone.inf_mem {K : Set (ι → ℝ)} (hK : IsMinTropCone K)
     {x y : ι → ℝ} (hx : x ∈ K) (hy : y ∈ K) : x ⊓ y ∈ K := by simpa using hK hx hy 0 0
+
 /-- Every max-tropical cone is closed under binary pointwise suprema. -/
 theorem IsMaxTropCone.sup_mem {K : Set (ι → ℝ)} (hK : IsMaxTropCone K)
     {x y : ι → ℝ} (hx : x ∈ K) (hy : y ∈ K) : x ⊔ y ∈ K := by simpa using hK hx hy 0 0
@@ -228,8 +242,10 @@ variable {ι : Type*}
 min-tropical cone in `ι → ℝ`. -/
 def IsMinTropConvex (A : Set (ProjTorus ι)) : Prop :=
   ∃ K : Set (ι → ℝ), IsMinTropCone K ∧ projTorusMk '' K = A
+
 theorem isMinTropConvex_def (A : Set (ProjTorus ι)) :
     IsMinTropConvex A = (∃ K : Set (ι → ℝ), IsMinTropCone K ∧ projTorusMk '' K = A) := by rfl
+
 @[simp, grind =] theorem isMinTropConvex_iff_preimage {A : Set (ProjTorus ι)} :
     IsMinTropConvex A ↔ IsMinTropCone (projTorusMk ⁻¹' A) := by
   refine ⟨?_, fun h ↦ ⟨projTorusMk ⁻¹' A, h, Set.image_preimage_eq A projTorusMk_surjective⟩⟩
@@ -239,8 +255,10 @@ theorem isMinTropConvex_def (A : Set (ProjTorus ι)) :
 max-tropical cone in `ι → ℝ`. -/
 def IsMaxTropConvex (A : Set (ProjTorus ι)) : Prop :=
   ∃ K : Set (ι → ℝ), IsMaxTropCone K ∧ projTorusMk '' K = A
+
 theorem isMaxTropConvex_def (A : Set (ProjTorus ι)) :
     IsMaxTropConvex A = (∃ K : Set (ι → ℝ), IsMaxTropCone K ∧ projTorusMk '' K = A) := by rfl
+
 @[simp, grind =] theorem isMaxTropConvex_iff_preimage {A : Set (ProjTorus ι)} :
     IsMaxTropConvex A ↔ IsMaxTropCone (projTorusMk ⁻¹' A) := by
   refine ⟨?_, fun h ↦ ⟨projTorusMk ⁻¹' A, h, Set.image_preimage_eq A projTorusMk_surjective⟩⟩
@@ -249,12 +267,15 @@ theorem isMaxTropConvex_def (A : Set (ProjTorus ι)) :
 /-- The empty set in `ProjTorus ι` is min-tropically convex. -/
 theorem isMinTropConvex_empty : IsMinTropConvex (∅ : Set (ProjTorus ι)) :=
   isMinTropConvex_iff_preimage.mpr isMinTropCone_empty
+
 /-- The empty set in `ProjTorus ι` is max-tropically convex. -/
 theorem isMaxTropConvex_empty : IsMaxTropConvex (∅ : Set (ProjTorus ι)) :=
   isMaxTropConvex_iff_preimage.mpr isMaxTropCone_empty
+
 /-- The whole torus `Set.univ : Set (ProjTorus ι)` is min-tropically convex. -/
 theorem isMinTropConvex_univ : IsMinTropConvex (Set.univ : Set (ProjTorus ι)) :=
   isMinTropConvex_iff_preimage.mpr isMinTropCone_univ
+
 /-- The whole torus `Set.univ : Set (ProjTorus ι)` is max-tropically convex. -/
 theorem isMaxTropConvex_univ : IsMaxTropConvex (Set.univ : Set (ProjTorus ι)) :=
   isMaxTropConvex_iff_preimage.mpr isMaxTropCone_univ
@@ -324,6 +345,7 @@ theorem IsMaxTropConvex.image_add_left {A : Set (ProjTorus ι)} (hA : IsMaxTropC
 theorem IsMinTropConvex.singleton_add {A : Set (ProjTorus ι)} (hA : IsMinTropConvex A)
     (v : ProjTorus ι) : IsMinTropConvex (({v} : Set (ProjTorus ι)) + A) := by
   rw [Set.singleton_add]; exact hA.image_add_left v
+
 /-- Pointwise translation `{v} + A` preserves max-tropical convexity. -/
 theorem IsMaxTropConvex.singleton_add {A : Set (ProjTorus ι)} (hA : IsMaxTropConvex A)
     (v : ProjTorus ι) : IsMaxTropConvex (({v} : Set (ProjTorus ι)) + A) := by
@@ -335,17 +357,20 @@ theorem isMinTropConvex_sInter {S : Set (Set (ProjTorus ι))}
   rw [isMinTropConvex_iff_preimage, Set.preimage_sInter]
   exact isMinTropCone_iInter fun A ↦ isMinTropCone_iInter fun hA ↦
     isMinTropConvex_iff_preimage.mp (hS A hA)
+
 /-- Arbitrary intersections of max-tropically convex sets are max-tropically convex. -/
 theorem isMaxTropConvex_sInter {S : Set (Set (ProjTorus ι))}
     (hS : ∀ A ∈ S, IsMaxTropConvex A) : IsMaxTropConvex (⋂₀ S) := by
   rw [isMaxTropConvex_iff_preimage, Set.preimage_sInter]
   exact isMaxTropCone_iInter fun A ↦ isMaxTropCone_iInter fun hA ↦
     isMaxTropConvex_iff_preimage.mp (hS A hA)
+
 /-- Indexed intersections of min-tropically convex sets are min-tropically convex. -/
 theorem isMinTropConvex_iInter {α : Sort*} {A : α → Set (ProjTorus ι)}
     (hA : ∀ a, IsMinTropConvex (A a)) : IsMinTropConvex (⋂ a, A a) := by
   rw [isMinTropConvex_iff_preimage, Set.preimage_iInter]
   exact isMinTropCone_iInter fun a ↦ isMinTropConvex_iff_preimage.mp (hA a)
+
 /-- Indexed intersections of max-tropically convex sets are max-tropically convex. -/
 theorem isMaxTropConvex_iInter {α : Sort*} {A : α → Set (ProjTorus ι)}
     (hA : ∀ a, IsMaxTropConvex (A a)) : IsMaxTropConvex (⋂ a, A a) := by
@@ -355,43 +380,54 @@ theorem isMaxTropConvex_iInter {α : Sort*} {A : α → Set (ProjTorus ι)}
 /-- The min-tropical convex hull of `A ⊆ ProjTorus ι`. -/
 def minTropHull (A : Set (ProjTorus ι)) : Set (ProjTorus ι) :=
   ⋂₀ {B | A ⊆ B ∧ IsMinTropConvex B}
+
 theorem minTropHull_def (A : Set (ProjTorus ι)) :
     minTropHull A = ⋂₀ {B | A ⊆ B ∧ IsMinTropConvex B} := by rfl
 
 /-- The max-tropical convex hull of `A ⊆ ProjTorus ι`. -/
 def maxTropHull (A : Set (ProjTorus ι)) : Set (ProjTorus ι) :=
   ⋂₀ {B | A ⊆ B ∧ IsMaxTropConvex B}
+
 theorem maxTropHull_def (A : Set (ProjTorus ι)) :
     maxTropHull A = ⋂₀ {B | A ⊆ B ∧ IsMaxTropConvex B} := by rfl
 
 /-- Every set is contained in its min-tropical convex hull. -/
 theorem subset_minTropHull (A : Set (ProjTorus ι)) : A ⊆ minTropHull A := fun _ hx _ hB ↦ hB.1 hx
+
 /-- Every set is contained in its max-tropical convex hull. -/
 theorem subset_maxTropHull (A : Set (ProjTorus ι)) : A ⊆ maxTropHull A := fun _ hx _ hB ↦ hB.1 hx
+
 /-- The min-tropical convex hull `minTropHull A` is min-tropically convex. -/
 theorem isMinTropConvex_minTropHull (A : Set (ProjTorus ι)) :
     IsMinTropConvex (minTropHull A) := isMinTropConvex_sInter fun _ hB ↦ hB.2
+
 /-- The max-tropical convex hull `maxTropHull A` is max-tropically convex. -/
 theorem isMaxTropConvex_maxTropHull (A : Set (ProjTorus ι)) :
     IsMaxTropConvex (maxTropHull A) := isMaxTropConvex_sInter fun _ hB ↦ hB.2
+
 /-- Minimality of `minTropHull A` among min-tropically convex supersets of `A`. -/
 theorem minTropHull_min {A B : Set (ProjTorus ι)} (hAB : A ⊆ B) (hB : IsMinTropConvex B) :
     minTropHull A ⊆ B := Set.sInter_subset_of_mem ⟨hAB, hB⟩
+
 /-- Minimality of `maxTropHull A` among max-tropically convex supersets of `A`. -/
 theorem maxTropHull_min {A B : Set (ProjTorus ι)} (hAB : A ⊆ B) (hB : IsMaxTropConvex B) :
     maxTropHull A ⊆ B := Set.sInter_subset_of_mem ⟨hAB, hB⟩
+
 /-- Monotonicity of `minTropHull`. -/
 @[mono, gcongr] theorem minTropHull_mono {A B : Set (ProjTorus ι)} (hAB : A ⊆ B) :
     minTropHull A ⊆ minTropHull B :=
   minTropHull_min (hAB.trans (subset_minTropHull B)) (isMinTropConvex_minTropHull B)
+
 /-- Monotonicity of `maxTropHull`. -/
 @[mono, gcongr] theorem maxTropHull_mono {A B : Set (ProjTorus ι)} (hAB : A ⊆ B) :
     maxTropHull A ⊆ maxTropHull B :=
   maxTropHull_min (hAB.trans (subset_maxTropHull B)) (isMaxTropConvex_maxTropHull B)
+
 /-- Any min-tropically convex set equals its `minTropHull`. -/
 theorem IsMinTropConvex.minTropHull_eq {A : Set (ProjTorus ι)} (hA : IsMinTropConvex A) :
     minTropHull A = A :=
   Set.Subset.antisymm (minTropHull_min Set.Subset.rfl hA) (subset_minTropHull A)
+
 /-- Any max-tropically convex set equals its `maxTropHull`. -/
 theorem IsMaxTropConvex.maxTropHull_eq {A : Set (ProjTorus ι)} (hA : IsMaxTropConvex A) :
     maxTropHull A = A :=
@@ -399,18 +435,25 @@ theorem IsMaxTropConvex.maxTropHull_eq {A : Set (ProjTorus ι)} (hA : IsMaxTropC
 
 @[simp] theorem minTropHull_idem (A : Set (ProjTorus ι)) :
     minTropHull (minTropHull A) = minTropHull A := (isMinTropConvex_minTropHull A).minTropHull_eq
+
 @[simp] theorem maxTropHull_idem (A : Set (ProjTorus ι)) :
     maxTropHull (maxTropHull A) = maxTropHull A := (isMaxTropConvex_maxTropHull A).maxTropHull_eq
+
 @[simp] theorem minTropHull_empty : minTropHull (∅ : Set (ProjTorus ι)) = ∅ :=
   isMinTropConvex_empty.minTropHull_eq
+
 @[simp] theorem maxTropHull_empty : maxTropHull (∅ : Set (ProjTorus ι)) = ∅ :=
   isMaxTropConvex_empty.maxTropHull_eq
+
 @[simp] theorem minTropHull_univ : minTropHull (Set.univ : Set (ProjTorus ι)) = Set.univ :=
   isMinTropConvex_univ.minTropHull_eq
+
 @[simp] theorem maxTropHull_univ : maxTropHull (Set.univ : Set (ProjTorus ι)) = Set.univ :=
   isMaxTropConvex_univ.maxTropHull_eq
+
 @[simp] theorem minTropHull_singleton (a : ProjTorus ι) :
     minTropHull ({a} : Set (ProjTorus ι)) = {a} := (isMinTropConvex_singleton a).minTropHull_eq
+
 @[simp] theorem maxTropHull_singleton (a : ProjTorus ι) :
     maxTropHull ({a} : Set (ProjTorus ι)) = {a} := (isMaxTropConvex_singleton a).maxTropHull_eq
 
@@ -461,6 +504,7 @@ theorem maxTropHull_image_add_left (v : ProjTorus ι) (A : Set (ProjTorus ι)) :
 theorem minTropHull_singleton_add (v : ProjTorus ι) (A : Set (ProjTorus ι)) :
     minTropHull (({v} : Set (ProjTorus ι)) + A) = ({v} : Set (ProjTorus ι)) + minTropHull A := by
   simp only [Set.singleton_add, minTropHull_image_add_left]
+
 /-- Pointwise translation equivariance of `maxTropHull`. -/
 theorem maxTropHull_singleton_add (v : ProjTorus ι) (A : Set (ProjTorus ι)) :
     maxTropHull (({v} : Set (ProjTorus ι)) + A) = ({v} : Set (ProjTorus ι)) + maxTropHull A := by
@@ -472,6 +516,7 @@ theorem minTropHull_insert_of_mem {A : Set (ProjTorus ι)} {x : ProjTorus ι}
   Set.Subset.antisymm
     (minTropHull_min (Set.insert_subset hx (subset_minTropHull A)) (isMinTropConvex_minTropHull A))
     (minTropHull_mono (Set.subset_insert x A))
+
 /-- Inserting an element already in `maxTropHull A` leaves `maxTropHull` unchanged. -/
 theorem maxTropHull_insert_of_mem {A : Set (ProjTorus ι)} {x : ProjTorus ι}
     (hx : x ∈ maxTropHull A) : maxTropHull (insert x A) = maxTropHull A :=
@@ -485,6 +530,7 @@ theorem minTropHull_union_subset_iff {A B C : Set (ProjTorus ι)} :
   ⟨fun h ↦ ⟨Set.subset_union_left.trans ((subset_minTropHull _).trans h),
       Set.subset_union_right.trans ((subset_minTropHull _).trans h)⟩,
     fun ⟨hA, hB⟩ ↦ minTropHull_min (Set.union_subset hA hB) (isMinTropConvex_minTropHull C)⟩
+
 /-- Union containment criterion for `maxTropHull`. -/
 theorem maxTropHull_union_subset_iff {A B C : Set (ProjTorus ι)} :
     maxTropHull (A ∪ B) ⊆ maxTropHull C ↔ A ⊆ maxTropHull C ∧ B ⊆ maxTropHull C :=
@@ -494,28 +540,38 @@ theorem maxTropHull_union_subset_iff {A B C : Set (ProjTorus ι)} :
 
 /-- The closed min-tropical segment `[a, b]_min = minTropHull {a, b}` in `ProjTorus ι`. -/
 def minTropSeg (a b : ProjTorus ι) : Set (ProjTorus ι) := minTropHull {a, b}
+
 theorem minTropSeg_def (a b : ProjTorus ι) : minTropSeg a b = minTropHull {a, b} := by rfl
+
 /-- The open min-tropical segment `(a, b)_min = minTropSeg a b \ {a, b}` in `ProjTorus ι`. -/
 def openMinTropSeg (a b : ProjTorus ι) : Set (ProjTorus ι) := minTropSeg a b \ {a, b}
+
 theorem openMinTropSeg_def (a b : ProjTorus ι) :
     openMinTropSeg a b = minTropSeg a b \ {a, b} := by rfl
+
 /-- The closed max-tropical segment `[a, b]_max = maxTropHull {a, b}` in `ProjTorus ι`. -/
 def maxTropSeg (a b : ProjTorus ι) : Set (ProjTorus ι) := maxTropHull {a, b}
+
 theorem maxTropSeg_def (a b : ProjTorus ι) : maxTropSeg a b = maxTropHull {a, b} := by rfl
+
 /-- The open max-tropical segment `(a, b)_max = maxTropSeg a b \ {a, b}` in `ProjTorus ι`. -/
 def openMaxTropSeg (a b : ProjTorus ι) : Set (ProjTorus ι) := maxTropSeg a b \ {a, b}
+
 theorem openMaxTropSeg_def (a b : ProjTorus ι) :
     openMaxTropSeg a b = maxTropSeg a b \ {a, b} := by rfl
 
 /-- Symmetry of `minTropSeg`. -/
 theorem minTropSeg_comm (a b : ProjTorus ι) : minTropSeg a b = minTropSeg b a := by
   rw [minTropSeg_def, minTropSeg_def, Set.pair_comm]
+
 /-- Symmetry of `openMinTropSeg`. -/
 theorem openMinTropSeg_comm (a b : ProjTorus ι) : openMinTropSeg a b = openMinTropSeg b a := by
   rw [openMinTropSeg_def, openMinTropSeg_def, minTropSeg_comm, Set.pair_comm]
+
 /-- Symmetry of `maxTropSeg`. -/
 theorem maxTropSeg_comm (a b : ProjTorus ι) : maxTropSeg a b = maxTropSeg b a := by
   rw [maxTropSeg_def, maxTropSeg_def, Set.pair_comm]
+
 /-- Symmetry of `openMaxTropSeg`. -/
 theorem openMaxTropSeg_comm (a b : ProjTorus ι) : openMaxTropSeg a b = openMaxTropSeg b a := by
   rw [openMaxTropSeg_def, openMaxTropSeg_def, maxTropSeg_comm, Set.pair_comm]
@@ -523,26 +579,33 @@ theorem openMaxTropSeg_comm (a b : ProjTorus ι) : openMaxTropSeg a b = openMaxT
 /-- The left endpoint belongs to `minTropSeg a b`. -/
 theorem left_mem_minTropSeg (a b : ProjTorus ι) : a ∈ minTropSeg a b :=
   subset_minTropHull _ (Set.mem_insert a {b})
+
 /-- The right endpoint belongs to `minTropSeg a b`. -/
 theorem right_mem_minTropSeg (a b : ProjTorus ι) : b ∈ minTropSeg a b :=
   subset_minTropHull _ (Set.mem_insert_of_mem a (Set.mem_singleton b))
+
 /-- The left endpoint belongs to `maxTropSeg a b`. -/
 theorem left_mem_maxTropSeg (a b : ProjTorus ι) : a ∈ maxTropSeg a b :=
   subset_maxTropHull _ (Set.mem_insert a {b})
+
 /-- The right endpoint belongs to `maxTropSeg a b`. -/
 theorem right_mem_maxTropSeg (a b : ProjTorus ι) : b ∈ maxTropSeg a b :=
   subset_maxTropHull _ (Set.mem_insert_of_mem a (Set.mem_singleton b))
 
 @[simp] theorem minTropSeg_self (a : ProjTorus ι) : minTropSeg a a = {a} := by simp [minTropSeg_def]
+
 @[simp] theorem maxTropSeg_self (a : ProjTorus ι) : maxTropSeg a a = {a} := by simp [maxTropSeg_def]
+
 @[simp] theorem openMinTropSeg_self (a : ProjTorus ι) : openMinTropSeg a a = ∅ := by
   simp [openMinTropSeg_def]
+
 @[simp] theorem openMaxTropSeg_self (a : ProjTorus ι) : openMaxTropSeg a a = ∅ := by
   simp [openMaxTropSeg_def]
 
 /-- Negation duality `maxTropSeg (-a) (-b) = -minTropSeg a b`. -/
 theorem maxTropSeg_neg (a b : ProjTorus ι) : maxTropSeg (-a) (-b) = -minTropSeg a b := by
   rw [maxTropSeg_def, minTropSeg_def, ← maxTropHull_neg, Set.neg_insert, Set.neg_singleton]
+
 /-- Negation duality `minTropSeg (-a) (-b) = -maxTropSeg a b`. -/
 theorem minTropSeg_neg (a b : ProjTorus ι) : minTropSeg (-a) (-b) = -maxTropSeg a b := by
   simpa using (congrArg Neg.neg (maxTropSeg_neg (-a) (-b))).symm
@@ -632,6 +695,7 @@ variable {ι : Type*}
 /-- The closed `i`-th min-tropical sector at `0` in `ProjTorus ι`. -/
 def minSector (i : ι) : Set (ProjTorus ι) :=
   {u | ∃ x : ι → ℝ, projTorusMk x = u ∧ ∀ j, x i ≤ x j}
+
 theorem minSector_def (i : ι) :
     minSector i = {u | ∃ x : ι → ℝ, projTorusMk x = u ∧ ∀ j, x i ≤ x j} := by rfl
 
@@ -647,6 +711,7 @@ theorem projTorusMk_mem_minSector_iff {x : ι → ℝ} {i : ι} :
 /-- The closed `i`-th max-tropical sector at `0` in `ProjTorus ι`. -/
 def maxSector (i : ι) : Set (ProjTorus ι) :=
   {u | ∃ x : ι → ℝ, projTorusMk x = u ∧ ∀ j, x j ≤ x i}
+
 theorem maxSector_def (i : ι) :
     maxSector i = {u | ∃ x : ι → ℝ, projTorusMk x = u ∧ ∀ j, x j ≤ x i} := by rfl
 
@@ -667,6 +732,7 @@ theorem projTorusMk_mem_maxSector_iff {x : ι → ℝ} {i : ι} :
 /-- The origin `0` belongs to `minSector i`. -/
 theorem zero_mem_minSector (i : ι) : (0 : ProjTorus ι) ∈ minSector i :=
   ⟨0, map_zero projTorusMk, fun _ ↦ le_rfl⟩
+
 /-- The origin `0` belongs to `maxSector i`. -/
 theorem zero_mem_maxSector (i : ι) : (0 : ProjTorus ι) ∈ maxSector i :=
   ⟨0, map_zero projTorusMk, fun _ ↦ le_rfl⟩
@@ -699,6 +765,7 @@ theorem isMaxTropConvex_minSector (i : ι) : IsMaxTropConvex (minSector i) := by
 /-- Every sector `maxSector i` is min-tropically convex. -/
 theorem isMinTropConvex_maxSector (i : ι) : IsMinTropConvex (maxSector i) := by
   rw [maxSector_eq_neg_minSector, isMinTropConvex_neg_iff]; exact isMaxTropConvex_minSector i
+
 /-- Every sector `maxSector i` is max-tropically convex. -/
 theorem isMaxTropConvex_maxSector (i : ι) : IsMaxTropConvex (maxSector i) := by
   rw [maxSector_eq_neg_minSector, isMaxTropConvex_neg_iff]; exact isMinTropConvex_minSector i
@@ -706,6 +773,7 @@ theorem isMaxTropConvex_maxSector (i : ι) : IsMaxTropConvex (maxSector i) := by
 /-- A point `a` is `i`-exposed in `A ⊆ ProjTorus ι` if `(a + minSector i) ∩ A = {a}`. -/
 def IsCoordExposed (A : Set (ProjTorus ι)) (i : ι) (a : ProjTorus ι) : Prop :=
   (({a} : Set (ProjTorus ι)) + minSector i) ∩ A = {a}
+
 theorem isCoordExposed_def (A : Set (ProjTorus ι)) (i : ι) (a : ProjTorus ι) :
     IsCoordExposed A i a = ((({a} : Set (ProjTorus ι)) + minSector i) ∩ A = {a}) := by rfl
 
@@ -726,8 +794,10 @@ theorem isCoordExposed_iff {A : Set (ProjTorus ι)} {i : ι} {a : ProjTorus ι} 
 
 /-- A point `a` is exposed in `A ⊆ ProjTorus ι` if it is `i`-exposed in `A` for some `i : ι`. -/
 def IsExposed (A : Set (ProjTorus ι)) (a : ProjTorus ι) : Prop := ∃ i : ι, IsCoordExposed A i a
+
 theorem isExposed_def (A : Set (ProjTorus ι)) (a : ProjTorus ι) :
     IsExposed A a = (∃ i : ι, IsCoordExposed A i a) := by rfl
+
 theorem isExposed_iff {A : Set (ProjTorus ι)} {a : ProjTorus ι} :
     IsExposed A a ↔ ∃ i : ι, IsCoordExposed A i a := Iff.rfl
 
@@ -907,9 +977,11 @@ theorem mem_maxTropHull_iff_forall_exists_canonCoord_eq_zero {A : Set (ProjTorus
 /-- The min-tropical hyperplane with apex `v : ProjTorus ι`. -/
 def minHyperplane (v : ProjTorus ι) : Set (ProjTorus ι) :=
   {x | ∃ i j : ι, i ≠ j ∧ canonCoord (x - v) i = 0 ∧ canonCoord (x - v) j = 0}
+
 theorem minHyperplane_def (v : ProjTorus ι) :
     minHyperplane v =
       {x | ∃ i j : ι, i ≠ j ∧ canonCoord (x - v) i = 0 ∧ canonCoord (x - v) j = 0} := by rfl
+
 theorem mem_minHyperplane_iff {v x : ProjTorus ι} :
     x ∈ minHyperplane v ↔
       ∃ i j : ι, i ≠ j ∧ canonCoord (x - v) i = 0 ∧ canonCoord (x - v) j = 0 := Iff.rfl
@@ -917,9 +989,11 @@ theorem mem_minHyperplane_iff {v x : ProjTorus ι} :
 /-- The max-tropical hyperplane with apex `v : ProjTorus ι`. -/
 def maxHyperplane (v : ProjTorus ι) : Set (ProjTorus ι) :=
   {x | ∃ i j : ι, i ≠ j ∧ canonCoord (v - x) i = 0 ∧ canonCoord (v - x) j = 0}
+
 theorem maxHyperplane_def (v : ProjTorus ι) :
     maxHyperplane v =
       {x | ∃ i j : ι, i ≠ j ∧ canonCoord (v - x) i = 0 ∧ canonCoord (v - x) j = 0} := by rfl
+
 theorem mem_maxHyperplane_iff {v x : ProjTorus ι} :
     x ∈ maxHyperplane v ↔
       ∃ i j : ι, i ≠ j ∧ canonCoord (v - x) i = 0 ∧ canonCoord (v - x) j = 0 := Iff.rfl
@@ -1010,6 +1084,7 @@ variable {ι : Type*}
 
 /-- The box polytrope `projTorusMk '' Set.Icc a b` associated to `a, b : ι → ℝ`. -/
 def boxPolytrope (a b : ι → ℝ) : Set (ProjTorus ι) := projTorusMk '' Set.Icc a b
+
 theorem boxPolytrope_def (a b : ι → ℝ) : boxPolytrope a b = projTorusMk '' Set.Icc a b := by rfl
 
 /-- Every box polytrope `boxPolytrope a b` is min-tropically convex. -/
@@ -1049,12 +1124,14 @@ theorem isMaxTropConvex_boxPolytrope (a b : ι → ℝ) : IsMaxTropConvex (boxPo
 /-- Every box polytrope `boxPolytrope a b` is convex in the real vector space `ProjTorus ι`. -/
 theorem convex_boxPolytrope (a b : ι → ℝ) : Convex ℝ (boxPolytrope a b) :=
   (convex_Icc a b).linear_image projTorusMk
+
 /-- Every box polytrope `boxPolytrope a b` is compact in `ProjTorus ι`. -/
 theorem isCompact_boxPolytrope (a b : ι → ℝ) : IsCompact (boxPolytrope a b) := by
   have hIcc : Set.Icc a b = Set.pi Set.univ fun i ↦ Set.Icc (a i) (b i) := by
     ext x; simp [Pi.le_def]
   rw [boxPolytrope_def, hIcc]
   exact (isCompact_univ_pi fun _ ↦ isCompact_Icc).image continuous_projTorusMk
+
 /-- Every box polytrope `boxPolytrope a b` is closed in `ProjTorus ι`. -/
 theorem isClosed_boxPolytrope (a b : ι → ℝ) : IsClosed (boxPolytrope a b) :=
   (isCompact_boxPolytrope a b).isClosed
@@ -1068,14 +1145,17 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι]
 /-- The oriented `asymDist`-geodesic segment from `a` to `b` in `ProjTorus ι`. -/
 def geodesicSeg (a b : ProjTorus ι) : Set (ProjTorus ι) :=
   {x | asymDist a x + asymDist x b = asymDist a b}
+
 theorem geodesicSeg_def (a b : ProjTorus ι) :
     geodesicSeg a b = {x | asymDist a x + asymDist x b = asymDist a b} := by rfl
+
 theorem mem_geodesicSeg_iff {a b x : ProjTorus ι} :
     x ∈ geodesicSeg a b ↔ asymDist a x + asymDist x b = asymDist a b := Iff.rfl
 
 /-- The starting point `a` belongs to `geodesicSeg a b`. -/
 theorem left_mem_geodesicSeg (a b : ProjTorus ι) : a ∈ geodesicSeg a b := by
   rw [mem_geodesicSeg_iff, asymDist_self, zero_add]
+
 /-- The target point `b` belongs to `geodesicSeg a b`. -/
 theorem right_mem_geodesicSeg (a b : ProjTorus ι) : b ∈ geodesicSeg a b := by
   rw [mem_geodesicSeg_iff, asymDist_self, add_zero]
@@ -1211,15 +1291,19 @@ private lemma geodesicSeg_eq_boxPolytrope_canonCoord (a b : ProjTorus ι) :
 /-- Every oriented geodesic segment `geodesicSeg a b` is min-tropically convex. -/
 theorem isMinTropConvex_geodesicSeg (a b : ProjTorus ι) : IsMinTropConvex (geodesicSeg a b) := by
   rw [geodesicSeg_eq_boxPolytrope_canonCoord]; exact isMinTropConvex_boxPolytrope _ _
+
 /-- Every oriented geodesic segment `geodesicSeg a b` is max-tropically convex. -/
 theorem isMaxTropConvex_geodesicSeg (a b : ProjTorus ι) : IsMaxTropConvex (geodesicSeg a b) := by
   rw [geodesicSeg_eq_boxPolytrope_canonCoord]; exact isMaxTropConvex_boxPolytrope _ _
+
 /-- Every oriented geodesic segment `geodesicSeg a b` is Euclidean-convex in `ProjTorus ι`. -/
 theorem convex_geodesicSeg (a b : ProjTorus ι) : Convex ℝ (geodesicSeg a b) := by
   rw [geodesicSeg_eq_boxPolytrope_canonCoord]; exact convex_boxPolytrope _ _
+
 /-- Every oriented geodesic segment `geodesicSeg a b` is compact in `ProjTorus ι`. -/
 theorem isCompact_geodesicSeg (a b : ProjTorus ι) : IsCompact (geodesicSeg a b) := by
   rw [geodesicSeg_eq_boxPolytrope_canonCoord]; exact isCompact_boxPolytrope _ _
+
 /-- Every oriented geodesic segment `geodesicSeg a b` is closed in `ProjTorus ι`. -/
 theorem isClosed_geodesicSeg (a b : ProjTorus ι) : IsClosed (geodesicSeg a b) :=
   (isCompact_geodesicSeg a b).isClosed
@@ -1227,10 +1311,12 @@ theorem isClosed_geodesicSeg (a b : ProjTorus ι) : IsClosed (geodesicSeg a b) :
 /-- Every oriented geodesic segment `geodesicSeg a b` contains `segment ℝ a b`. -/
 theorem segment_subset_geodesicSeg (a b : ProjTorus ι) : segment ℝ a b ⊆ geodesicSeg a b :=
   (convex_geodesicSeg a b).segment_subset (left_mem_geodesicSeg a b) (right_mem_geodesicSeg a b)
+
 /-- Every oriented geodesic segment `geodesicSeg a b` contains `minTropSeg a b`. -/
 theorem minTropSeg_subset_geodesicSeg (a b : ProjTorus ι) : minTropSeg a b ⊆ geodesicSeg a b :=
   minTropHull_min (Set.pair_subset (left_mem_geodesicSeg a b) (right_mem_geodesicSeg a b))
     (isMinTropConvex_geodesicSeg a b)
+
 /-- Every oriented geodesic segment `geodesicSeg a b` contains `maxTropSeg a b`. -/
 theorem maxTropSeg_subset_geodesicSeg (a b : ProjTorus ι) : maxTropSeg a b ⊆ geodesicSeg a b :=
   maxTropHull_min (Set.pair_subset (left_mem_geodesicSeg a b) (right_mem_geodesicSeg a b))

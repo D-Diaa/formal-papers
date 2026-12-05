@@ -32,8 +32,10 @@ public section
   [3, 3, 5, 6, 4, 8, 2, 8, 1, 8, 4, 8, 0],
   [3, 3, 5, 6, 4, 8, 2, 8, 4, 8, 1, 8, 0]
 ]
+
 /-- Length of slice `0` of `E`-type `8`. -/
 @[simp] theorem canonMs17T8S0_length : canonMs17T8S0.length = 9 := rfl
+
 /-- Slice `1` (`[9, 124)`) of Stage-2 `M`-tuples for `E`-type `8`. -/
 @[expose] def canonMs17T8S1 : List (List ℕ) := [
   [3, 3, 5, 9, 4, 8, 2, 8, 4, 4, 2, 8, 0],
@@ -152,8 +154,10 @@ public section
   [3, 5, 6, 12, 1, 8, 8, 8, 2, 2, 1, 4, 0],
   [3, 5, 6, 12, 1, 8, 8, 8, 2, 4, 1, 2, 0]
 ]
+
 /-- Length of slice `1` of `E`-type `8`. -/
 @[simp] theorem canonMs17T8S1_length : canonMs17T8S1.length = 115 := rfl
+
 /-- Slice `2` (`[124, 178)`) of Stage-2 `M`-tuples for `E`-type `8`. -/
 @[expose] def canonMs17T8S2 : List (List ℕ) := [
   [3, 5, 6, 12, 2, 8, 1, 8, 2, 4, 1, 8, 0],
@@ -211,13 +215,16 @@ public section
   [3, 12, 12, 3, 1, 4, 2, 4, 2, 8, 1, 8, 0],
   [3, 12, 12, 3, 1, 4, 2, 8, 2, 8, 1, 4, 0]
 ]
+
 /-- Length of slice `2` of `E`-type `8`. -/
 @[simp] theorem canonMs17T8S2_length : canonMs17T8S2.length = 54 := rfl
 
 /-- Right-associated tail `1` of `canonMs17T8`. -/
 @[expose] def canonMs17T8Tail1 : List (List ℕ) := canonMs17T8S1 ++ canonMs17T8S2
+
 /-- Full canonical Stage-2 `M`-tuples for `E`-type `8` (`178` entries). -/
 @[expose] def canonMs17T8 : List (List ℕ) := canonMs17T8S0 ++ canonMs17T8Tail1
+
 /-- Slice decomposition of membership in `canonMs17T8`. -/
 theorem mem_canonMs17T8_iff {x : List ℕ} :
     x ∈ canonMs17T8 ↔ x ∈ canonMs17T8S0 ∨ x ∈ canonMs17T8S1 ∨ x ∈ canonMs17T8S2 := by
@@ -228,45 +235,59 @@ private def s2W17_8_0 : List ℕ :=
    0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 56, 56, 0, 56, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7,
    7, 7, 7, 7, 7, 49, 49, 7, 2, 2, 0, 0, 0, 2, 7, 2, 49, 169, 169, 169, 169, 169, 169, 0, 0, 315,
    0, 51, 51, 51, 51, 0, 0, 0, 0, 169, 169, 567, 169, 0, 0, 169]
+
 private def s2W17_8_1 : List ℕ :=
   [169, 169, 0, 0, 0, 0, 169, 169, 558, 169, 0, 0, 169, 169, 169, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 169, 169, 169, 169, 0, 0, 169, 169, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 169, 169, 169, 169,
    169, 169, 169, 169, 169, 169, 0, 0, 169, 169, 0, 0, 0, 0, 169, 169, 169, 169, 169, 169, 169,
    169, 169, 169, 169, 0, 0, 0, 0, 0, 0, 0, 169, 169, 0, 0, 569, 401, 169, 169, 169, 169, 0, 0,
    169, 169, 169, 169, 169, 169, 51]
+
 private def s2W17_8_2 : List ℕ :=
   [51, 175, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 175, 0, 0, 175, 0, 0, 0, 0, 0, 175, 0, 0, 0, 0, 175, 175, 175, 175, 0, 0,
    175, 175, 175, 175, 175, 175, 51, 51, 51, 170, 170, 401, 51, 51, 51, 51, 176, 0, 0, 0, 0, 0,
    51, 51, 251, 0, 526, 0, 0, 251, 51, 51, 51, 51, 51, 51, 176, 176, 51, 176, 51, 0, 51, 51]
+
 private def s2W17_8_3 : List ℕ :=
   [51, 51, 0, 0, 0, 0, 0, 0, 51, 51, 528, 0, 51, 51, 528, 0, 528, 0, 0, 0, 0, 528, 0, 0, 528, 0,
    528, 574, 0, 528, 0, 0, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51,
    51, 528, 528, 528, 528, 51, 0, 51, 51, 0, 51, 528, 51, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 169, 169]
+
 private def s2W17_8_4 : List ℕ :=
   [7, 2, 2, 169, 169, 169, 169, 66, 169, 65, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 2, 2, 2, 329, 329, 0, 0, 0, 2, 0, 2, 2, 2, 257, 0, 2, 522, 0, 0,
    258, 2, 2, 2, 2, 7, 7, 7, 7, 2, 2, 2, 2, 329, 329, 7, 258, 329, 329, 2, 7, 2, 0, 2, 2, 2, 2,
    169, 169, 169, 169, 391, 0, 169, 330, 0, 0, 65, 65, 175, 65, 175, 335, 0]
+
 private def s2W17_8_5 : List ℕ :=
   [0, 65, 336, 65, 65, 65, 0, 65, 329, 65, 329, 65, 65, 65, 330, 65, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 2, 7, 7, 7, 7,
    2, 2, 2, 2, 7, 7, 7, 7, 7, 2, 7, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+
 private def s2W17_8_6 : List ℕ :=
   [7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 65, 65, 65, 65, 65, 7, 65, 65, 65, 65, 65, 7, 7, 7, 7, 7, 7, 7, 65, 65, 7, 65,
    65, 2, 65, 65, 65, 2, 7, 2, 65, 65, 65, 65, 65, 2, 2, 2, 2, 7, 7, 2, 7, 7, 7, 7, 7, 2, 2, 2,
    2, 65, 65, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private def s2W17_8_7 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 65, 7, 2, 2, 65]
+
 private def s2W17_8_t6 : List ℕ := s2W17_8_6 ++ s2W17_8_7
+
 private def s2W17_8_t5 : List ℕ := s2W17_8_5 ++ s2W17_8_t6
+
 private def s2W17_8_t4 : List ℕ := s2W17_8_4 ++ s2W17_8_t5
+
 private def s2W17_8_t3 : List ℕ := s2W17_8_3 ++ s2W17_8_t4
+
 private def s2W17_8_t2 : List ℕ := s2W17_8_2 ++ s2W17_8_t3
+
 private def s2W17_8_t1 : List ℕ := s2W17_8_1 ++ s2W17_8_t2
+
 private def s2Wits17_8 : List ℕ := s2W17_8_0 ++ s2W17_8_t1
 
 /-- Stage-2 reduction for `(17_4)` `E`-type `8`. -/
@@ -313,8 +334,10 @@ theorem exists_canonM17_8 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 5, 11, 1, 8, 2, 4, 8, 8, 2, 4, 4, 0],
   [3, 5, 11, 1, 8, 4, 4, 2, 2, 4, 8, 8, 0]
 ]
+
 /-- Length of slice `0` of `E`-type `9`. -/
 @[simp] theorem canonMs17T9S0_length : canonMs17T9S0.length = 28 := rfl
+
 /-- Slice `1` (`[28, 98)`) of Stage-2 `M`-tuples for `E`-type `9`. -/
 @[expose] def canonMs17T9S1 : List (List ℕ) := [
   [3, 5, 11, 1, 8, 4, 4, 2, 8, 2, 4, 8, 0],
@@ -388,8 +411,10 @@ theorem exists_canonM17_8 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 5, 14, 2, 8, 1, 2, 8, 8, 1, 4, 4, 0],
   [3, 5, 14, 2, 8, 1, 4, 2, 4, 1, 8, 8, 0]
 ]
+
 /-- Length of slice `1` of `E`-type `9`. -/
 @[simp] theorem canonMs17T9S1_length : canonMs17T9S1.length = 70 := rfl
+
 /-- Slice `2` (`[98, 176)`) of Stage-2 `M`-tuples for `E`-type `9`. -/
 @[expose] def canonMs17T9S2 : List (List ℕ) := [
   [3, 5, 14, 2, 8, 1, 4, 2, 8, 1, 4, 8, 0],
@@ -471,8 +496,10 @@ theorem exists_canonM17_8 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 12, 7, 1, 4, 2, 8, 2, 4, 1, 8, 8, 0],
   [3, 12, 7, 1, 4, 2, 8, 2, 8, 1, 4, 8, 0]
 ]
+
 /-- Length of slice `2` of `E`-type `9`. -/
 @[simp] theorem canonMs17T9S2_length : canonMs17T9S2.length = 78 := rfl
+
 /-- Slice `3` (`[176, 208)`) of Stage-2 `M`-tuples for `E`-type `9`. -/
 @[expose] def canonMs17T9S3 : List (List ℕ) := [
   [3, 12, 7, 1, 4, 2, 8, 4, 8, 1, 2, 8, 0],
@@ -508,15 +535,19 @@ theorem exists_canonM17_8 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 12, 7, 4, 8, 4, 8, 1, 1, 2, 2, 8, 0],
   [3, 12, 7, 4, 8, 4, 8, 1, 2, 1, 2, 8, 0]
 ]
+
 /-- Length of slice `3` of `E`-type `9`. -/
 @[simp] theorem canonMs17T9S3_length : canonMs17T9S3.length = 32 := rfl
 
 /-- Right-associated tail `2` of `canonMs17T9`. -/
 @[expose] def canonMs17T9Tail2 : List (List ℕ) := canonMs17T9S2 ++ canonMs17T9S3
+
 /-- Right-associated tail `1` of `canonMs17T9`. -/
 @[expose] def canonMs17T9Tail1 : List (List ℕ) := canonMs17T9S1 ++ canonMs17T9Tail2
+
 /-- Full canonical Stage-2 `M`-tuples for `E`-type `9` (`208` entries). -/
 @[expose] def canonMs17T9 : List (List ℕ) := canonMs17T9S0 ++ canonMs17T9Tail1
+
 /-- Slice decomposition of membership in `canonMs17T9`. -/
 theorem mem_canonMs17T9_iff {x : List ℕ} :
     x ∈ canonMs17T9 ↔ x ∈ canonMs17T9S0 ∨ x ∈ canonMs17T9S1 ∨ x ∈ canonMs17T9S2 ∨
@@ -528,22 +559,28 @@ private def s2W17_9_0 : List ℕ :=
    49, 0, 49, 49, 2, 49, 2, 0, 2, 2, 2, 2, 7, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 51, 51, 51,
    51, 51, 51, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
 private def s2W17_9_1 : List ℕ :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 51,
    0, 51, 0, 0, 0, 0, 51, 51, 0, 51, 51, 51, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51,
    51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51]
+
 private def s2W17_9_2 : List ℕ :=
   [51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 51, 51, 0, 0, 51, 51,
    51, 0, 0, 0, 51, 51, 51, 51, 51, 51, 0, 0, 51, 51, 51, 51, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 0, 0, 0, 7, 7, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
 private def s2W17_9_3 : List ℕ :=
   [0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
    7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 7, 7, 7, 7, 0, 0, 7, 0, 0, 0, 0, 7,
    7, 7, 7, 0, 0, 7, 2, 65, 7]
+
 private def s2W17_9_t2 : List ℕ := s2W17_9_2 ++ s2W17_9_3
+
 private def s2W17_9_t1 : List ℕ := s2W17_9_1 ++ s2W17_9_t2
+
 private def s2Wits17_9 : List ℕ := s2W17_9_0 ++ s2W17_9_t1
 
 /-- Stage-2 reduction for `(17_4)` `E`-type `9`. -/
@@ -607,6 +644,7 @@ theorem exists_canonM17_9 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [3, 13, 4, 8, 4, 4, 8, 1, 1, 2, 2, 2, 8],
   [3, 13, 4, 8, 4, 4, 8, 1, 2, 2, 1, 2, 8]
 ]
+
 /-- Length of slice `0` of `E`-type `10`. -/
 @[simp] theorem canonMs17T10S0_length : canonMs17T10S0.length = 45 := rfl
 
@@ -618,9 +656,11 @@ private def s2W17_10_0 : List ℕ :=
    7, 7, 0, 0, 7, 0, 0, 0, 2, 0, 0, 25, 25, 2, 2, 2, 2, 0, 0, 2, 0, 0, 25, 25, 2, 2, 2, 2, 0, 0,
    25, 25, 0, 0, 25, 25, 0, 0, 25, 25, 0, 0, 0, 25, 25, 25, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 0, 0, 25, 25, 0, 0, 25]
+
 private def s2W17_10_1 : List ℕ :=
   [0, 0, 25, 25, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 25, 25, 0, 0, 25, 0, 0, 25, 25, 0, 0, 2,
    25, 2, 25, 0, 0, 2, 25, 0, 0, 25, 25, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7]
+
 private def s2Wits17_10 : List ℕ := s2W17_10_0 ++ s2W17_10_1
 
 /-- Stage-2 reduction for `(17_4)` `E`-type `10`. -/
@@ -643,14 +683,18 @@ theorem exists_canonM17_10 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [15, 1, 1, 1, 2, 2, 4, 2, 4, 8, 4, 8, 8],
   [15, 1, 1, 1, 2, 2, 4, 2, 8, 8, 4, 4, 8]
 ]
+
 /-- Length of slice `0` of `E`-type `11`. -/
 @[simp] theorem canonMs17T11S0_length : canonMs17T11S0.length = 4 := rfl
+
 /-- Slice `1` (`[4, 5)`) of Stage-2 `M`-tuples for `E`-type `11`. -/
 @[expose] def canonMs17T11S1 : List (List ℕ) := [
   [15, 1, 1, 1, 2, 4, 8, 2, 4, 8, 2, 4, 8]
 ]
+
 /-- Length of slice `1` of `E`-type `11`. -/
 @[simp] theorem canonMs17T11S1_length : canonMs17T11S1.length = 1 := rfl
+
 /-- Slice `2` (`[5, 12)`) of Stage-2 `M`-tuples for `E`-type `11`. -/
 @[expose] def canonMs17T11S2 : List (List ℕ) := [
   [15, 1, 1, 2, 1, 2, 2, 4, 4, 8, 4, 8, 8],
@@ -661,13 +705,16 @@ theorem exists_canonM17_10 {d : Decomp 13 4} (hg : DecompGood (by omega) d)
   [15, 1, 1, 2, 1, 4, 8, 2, 4, 8, 2, 4, 8],
   [15, 1, 2, 4, 1, 2, 8, 1, 4, 8, 2, 4, 8]
 ]
+
 /-- Length of slice `2` of `E`-type `11`. -/
 @[simp] theorem canonMs17T11S2_length : canonMs17T11S2.length = 7 := rfl
 
 /-- Right-associated tail `1` of `canonMs17T11`. -/
 @[expose] def canonMs17T11Tail1 : List (List ℕ) := canonMs17T11S1 ++ canonMs17T11S2
+
 /-- Full canonical Stage-2 `M`-tuples for `E`-type `11` (`12` entries). -/
 @[expose] def canonMs17T11 : List (List ℕ) := canonMs17T11S0 ++ canonMs17T11Tail1
+
 /-- Slice decomposition of membership in `canonMs17T11`. -/
 theorem mem_canonMs17T11_iff {x : List ℕ} :
     x ∈ canonMs17T11 ↔ x ∈ canonMs17T11S0 ∨ x ∈ canonMs17T11S1 ∨ x ∈ canonMs17T11S2 := by
@@ -676,12 +723,15 @@ theorem mem_canonMs17T11_iff {x : List ℕ} :
 private lemma mSl_11_0 {x} (h : x ∈ canonMs17T11S0) :
     x ∈ canonMs17T11 := by
   simp only [canonMs17T11, canonMs17T11Tail1, List.mem_append]; tauto
+
 private lemma mSl_11_1 {x} (h : x ∈ canonMs17T11S1) :
     x ∈ canonMs17T11 := by
   simp only [canonMs17T11, canonMs17T11Tail1, List.mem_append]; tauto
+
 private lemma mSl_11_2 {x} (h : x ∈ canonMs17T11S2) :
     x ∈ canonMs17T11 := by
   simp only [canonMs17T11, canonMs17T11Tail1, List.mem_append]; tauto
+
 private def states17_11 : List MState := [
   ⟨1, 1, 4, 3, 1, 1, 1, 65535, [1, 1, 15]⟩,
   ⟨1, 2, 4, 2, 2, 1, 1, 65535, [2, 1, 15]⟩,
@@ -694,9 +744,11 @@ private def states17_11 : List MState := [
   ⟨1, 8, 4, 1, 1, 2, 2, 65535, [8, 4, 15]⟩,
   ⟨1, 8, 4, 1, 1, 1, 3, 65535, [8, 8, 15]⟩
 ]
+
 private theorem hstates17_11 :
     expandMLoop 4 (buildEmInfo 4 em17T11) 999 0 0 0 0 0 0 0 [] 3 =
       states17_11 := rfl
+
 private def ws17_11_0 : List ℕ :=
   [0, 0, 2, 2, 76, 0, 0, 25, 25, 25, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 49, 2, 3, 0, 2, 3, 2, 2,
    2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 201, 0, 2, 2, 226,
@@ -711,12 +763,14 @@ private def ws17_11_0 : List ℕ :=
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_0 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 1 4 3 1 1 1 65535 [1, 1, 15]
       ((canonMs17T11S0 ++ (canonMs17T11S1 ++ (canonMs17T11S2.take 6))),
        ws17_11_0)).isSome = true := by decide
+
 private def ws17_11_1 : List ℕ :=
   [7, 7, 2, 2, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 7, 7, 7,
    7, 7, 7, 7, 7, 7, 2, 7, 7, 2, 7, 7, 2, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 2,
@@ -731,12 +785,14 @@ private def ws17_11_1 : List ℕ :=
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_1 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 2 4 2 2 1 1 65535 [2, 1, 15]
       ((canonMs17T11S2.drop 6),
        ws17_11_1)).isSome = true := by decide
+
 private def ws17_11_2 : List ℕ :=
   [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -746,23 +802,27 @@ private def ws17_11_2 : List ℕ :=
    3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 3, 3, 2, 3, 2, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 2, 3, 3, 2,
    3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_2 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 4 4 2 1 2 1 65535 [4, 1, 15]
       ([],
        ws17_11_2)).isSome = true := by decide
+
 private def ws17_11_3 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_3 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 8 4 2 1 1 2 65535 [8, 1, 15]
       ([],
        ws17_11_3)).isSome = true := by decide
+
 private def ws17_11_4 : List ℕ :=
   [7, 7, 2, 2, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 2, 7, 7, 2, 7, 2, 2, 2,
    2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7,
@@ -773,12 +833,14 @@ private def ws17_11_4 : List ℕ :=
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_4 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 2 4 1 3 1 1 65535 [2, 2, 15]
       ([],
        ws17_11_4)).isSome = true := by decide
+
 private def ws17_11_5 : List ℕ :=
   [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -788,23 +850,27 @@ private def ws17_11_5 : List ℕ :=
    7, 7, 7, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 2, 3, 3, 2, 3,
    2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 7, 7, 3, 2, 7, 2,
    3, 7, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_5 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 4 4 1 2 2 1 65535 [4, 2, 15]
       ([],
        ws17_11_5)).isSome = true := by decide
+
 private def ws17_11_6 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_6 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 8 4 1 2 1 2 65535 [8, 2, 15]
       ([],
        ws17_11_6)).isSome = true := by decide
+
 private def ws17_11_7 : List ℕ :=
   [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
@@ -812,26 +878,31 @@ private def ws17_11_7 : List ℕ :=
    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
    3, 3, 3, 3, 3]
+
 private theorem chk17_11_7 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 4 4 1 1 3 1 65535 [4, 4, 15]
       ([],
        ws17_11_7)).isSome = true := by decide
+
 private def ws17_11_8 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_8 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3
       1 8 4 1 1 2 2 65535 [8, 4, 15]
       ([],
        ws17_11_8)).isSome = true := by decide
+
 private def ws17_11_9 : List ℕ :=
   [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
    2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+
 private theorem chk17_11_9 :
     (checkMLoop 4 1 em17T11 (em17T11.take 1)
       (buildEmInfo 4 (em17T11.drop 3)) 3

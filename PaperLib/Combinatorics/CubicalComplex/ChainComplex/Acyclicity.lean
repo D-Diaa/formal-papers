@@ -47,11 +47,13 @@ noncomputable def facetFalseDimCell {c : Subcube ι} (hc : c.IsFiniteDim) {i : �
       have hni : i ∉ (e : Subcube ι).freeSet := by simp [hei]
       rw [Subcube.dim_def, Subcube.freeSet_facet,
         sdiff_eq_left.mpr (Set.disjoint_singleton_right.mpr hni), ← Subcube.dim_def, e.dim_coe]⟩
+
 /-- Underlying subcube of `facetFalseDimCell hc e hei` is `(e : Subcube ι).facet i false`. -/
 @[simp, grind =]
 theorem coe_facetFalseDimCell {c : Subcube ι} (hc : c.IsFiniteDim) {i : ι} {n : ℕ}
     (e : (cube c hc).DimCell n) {b : Bool} (hei : (e : Subcube ι) i = some b) :
     (facetFalseDimCell hc e hei : Subcube ι) = (e : Subcube ι).facet i false := rfl
+
 /-- Single-coordinate facet retraction `C_n(□(c); R) →ₗ[R] C_n(□(δ_{i, 0}(c)); R)` sending `[e]`
 to `[δ_{i, 0}(e)]` when `e(i) ∈ {0, 1}` and to `0` when `e(i) = *`. -/
 noncomputable def prismRetractToFacet (R : Type v) [Semiring R] {c : Subcube ι}
@@ -61,6 +63,7 @@ noncomputable def prismRetractToFacet (R : Type v) [Semiring R] {c : Subcube ι}
   Finsupp.linearCombination R fun e ↦ match hei : (e : Subcube ι) i with
     | none => 0
     | some _ => Finsupp.single (facetFalseDimCell hc e hei) (1 : R)
+
 /-- Single-coordinate facet retraction `ρ_i : C_n(□(c); R) →ₗ[R] C_n(□(c); R)` factoring through
 `C_n(□(δ_{i, 0}(c)); R)`. -/
 noncomputable def prismRetract (R : Type v) [Semiring R] {c : Subcube ι} (hc : c.IsFiniteDim)
@@ -69,12 +72,14 @@ noncomputable def prismRetract (R : Type v) [Semiring R] {c : Subcube ι} (hc : 
   let hle : cube (c.facet i false) (hc.isFiniteDim_facet i false) ≤ cube c hc :=
     cube_le_iff.mpr (mem_cube_iff.mpr (Subcube.facet_le_of_mem_freeSet hi false))
   (chainInclusion R hle n).comp (prismRetractToFacet R hc i n)
+
 /-- Definitional expansion of `CubicalComplex.prismRetract`. -/
 lemma prismRetract_def (R : Type v) [Semiring R] {c : Subcube ι} (hc : c.IsFiniteDim)
     {i : ι} (hi : i ∈ c.freeSet) (n : ℕ) : prismRetract R hc hi n =
       (chainInclusion R (K := cube (c.facet i false) (hc.isFiniteDim_facet i false))
         (cube_le_iff.mpr (mem_cube_iff.mpr (Subcube.facet_le_of_mem_freeSet hi false))) n).comp
         (prismRetractToFacet R hc i n) := rfl
+
 private theorem prismRetractToFacet_single_of_eq_none (R : Type v) [Semiring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) (i : ι) {n : ℕ}
     (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = none) (r : R) :
@@ -82,6 +87,7 @@ private theorem prismRetractToFacet_single_of_eq_none (R : Type v) [Semiring R] 
   rw [prismRetractToFacet, Finsupp.linearCombination_single]; split
   · exact smul_zero r
   · rename_i b hb; exact (Option.some_ne_none b (hb.symm.trans hei)).elim
+
 private theorem prismRetractToFacet_single_of_eq_some (R : Type v) [Semiring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) (i : ι) {n : ℕ}
     (e : (cube c hc).DimCell n) {b : Bool} (hei : (e : Subcube ι) i = some b) (r : R) :
@@ -90,12 +96,14 @@ private theorem prismRetractToFacet_single_of_eq_some (R : Type v) [Semiring R] 
   rw [prismRetractToFacet, Finsupp.linearCombination_single]; split
   · rename_i hnone; exact (Option.some_ne_none b (hei.symm.trans hnone)).elim
   · rw [Finsupp.smul_single, smul_eq_mul, mul_one]; rfl
+
 private theorem prismRetract_single_of_eq_none (R : Type v) [Semiring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) {n : ℕ}
     (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = none) (r : R) :
     prismRetract R hc hi n (Finsupp.single e r) = 0 := by
   rw [prismRetract_def, LinearMap.comp_apply, prismRetractToFacet_single_of_eq_none R hc i e hei,
     map_zero]
+
 private theorem prismRetract_single_of_eq_some (R : Type v) [Semiring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) {n : ℕ}
     (e : (cube c hc).DimCell n) {b : Bool} (hei : (e : Subcube ι) i = some b) (r : R) :
@@ -105,6 +113,7 @@ private theorem prismRetract_single_of_eq_some (R : Type v) [Semiring R] {c : Su
         (facetFalseDimCell hc e hei)) r := by
   rw [prismRetract_def, LinearMap.comp_apply, prismRetractToFacet_single_of_eq_some R hc i e hei,
     chainInclusion_single]
+
 /-- `prismRetractToFacet` is a left inverse to the subcomplex chain inclusion from
 `cube (c.facet i false) _` into `cube c hc`. -/
 @[simp, grind =]
@@ -123,6 +132,7 @@ theorem prismRetractToFacet_comp_chainInclusion (R : Type v) [Semiring R] {c : S
     Subcube.le_iff.mp (mem_cube_iff.mp e.mem) i false (Subcube.facet_apply_self c i false)
   rw [prismRetractToFacet_single_of_eq_some R hc i (dimCellInclusion hle e) hei]
   exact congrArg (Finsupp.single · 1) (DimCell.ext (Subcube.facet_eq_self_of_apply_eq_some hei))
+
 /-- `prismRetract` acts as the identity on chains supported in `cube (c.facet i false) _`. -/
 theorem prismRetract_comp_chainInclusion (R : Type v) [Semiring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) (n : ℕ) :
@@ -133,6 +143,7 @@ theorem prismRetract_comp_chainInclusion (R : Type v) [Semiring R] {c : Subcube 
         (cube_le_iff.mpr (mem_cube_iff.mpr (Subcube.facet_le_of_mem_freeSet hi false))) n := by
   rw [prismRetract_def, LinearMap.comp_assoc, prismRetractToFacet_comp_chainInclusion R hc hi n,
     LinearMap.comp_id]
+
 /-- `prismRetractToFacet` preserves the degree-`0` augmentation map. -/
 @[simp, grind =]
 theorem augmentation_comp_prismRetractToFacet (R : Type v) [Semiring R] {c : Subcube ι}
@@ -144,6 +155,7 @@ theorem augmentation_comp_prismRetractToFacet (R : Type v) [Semiring R] {c : Sub
   obtain ⟨x, hx⟩ := e.isFiniteDim.dim_eq_zero_iff.mp e.dim_coe
   have hei : (e : Subcube ι) i = some (x i) := by rw [hx, Subcube.vertex_apply]
   rw [prismRetractToFacet_single_of_eq_some R hc i e hei, augmentation_single]
+
 /-- `prismRetract` preserves the degree-`0` augmentation map `ε ∘ ρ_i = ε`. -/
 @[simp, grind =]
 theorem augmentation_comp_prismRetract (R : Type v) [Semiring R] {c : Subcube ι}
@@ -151,6 +163,7 @@ theorem augmentation_comp_prismRetract (R : Type v) [Semiring R] {c : Subcube ι
     ((cube c hc).augmentation R).comp (prismRetract R hc hi 0) = (cube c hc).augmentation R := by
   rw [prismRetract_def, ← LinearMap.comp_assoc, augmentation_comp_chainInclusion,
     augmentation_comp_prismRetractToFacet]
+
 /-- Package `e.prismExtend i` as an `(n + 1)`-cell of `□(c)` when `e(i) = some true`. -/
 noncomputable def prismExtendDimCell {c : Subcube ι} (hc : c.IsFiniteDim) {i : ι}
     (hi : i ∈ c.freeSet) {n : ℕ} (e : (cube c hc).DimCell n)
@@ -159,23 +172,27 @@ noncomputable def prismExtendDimCell {c : Subcube ι} (hc : c.IsFiniteDim) {i : 
   ⟨(e : Subcube ι).prismExtend i,
     mem_cube_iff.mpr (Subcube.prismExtend_le (mem_cube_iff.mp e.mem) hi),
     (e.isFiniteDim.dim_prismExtend_of_notMem_freeSet hni).trans (congrArg (· + 1) e.dim_coe)⟩
+
 /-- Underlying subcube of `prismExtendDimCell hc hi e hei` is `(e : Subcube ι).prismExtend i`. -/
 @[simp, grind =]
 theorem coe_prismExtendDimCell {c : Subcube ι} (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet)
     {n : ℕ} (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = some true) :
     (prismExtendDimCell hc hi e hei : Subcube ι) = (e : Subcube ι).prismExtend i := rfl
+
 private theorem freeFinset_facet [DecidableEq ι] {c : Subcube ι} (hc : c.IsFiniteDim)
     (i : ι) (b : Bool) : (hc.isFiniteDim_facet i b).freeFinset = hc.freeFinset.erase i := by
   ext j; rw [Subcube.mem_freeFinset_iff, Finset.mem_erase, Subcube.mem_freeFinset_iff]
   by_cases hji : j = i
   · subst hji; simp
   · simp [Subcube.facet_apply_of_ne hji, hji]
+
 private theorem freeFinset_prismExtend [DecidableEq ι] {e : Subcube ι} (he : e.IsFiniteDim)
     (i : ι) : (he.prismExtend i).freeFinset = insert i he.freeFinset := by
   ext j; rw [Subcube.mem_freeFinset_iff, Finset.mem_insert, Subcube.mem_freeFinset_iff]
   by_cases hji : j = i
   · subst hji; simp
   · simp [Subcube.prismExtend_apply_of_ne hji, hji]
+
 private theorem chainInclusion_injective (R : Type v) [Semiring R] {K L : CubicalComplex ι}
     (hKL : K ≤ L) (n : ℕ) : Function.Injective (chainInclusion R hKL n) := by
   rw [chainInclusion_def]
@@ -197,6 +214,7 @@ noncomputable def prismHomotopy (R : Type v) [Ring R] {c : Subcube ι} (hc : c.I
         Finsupp.single (prismExtendDimCell hc hi e hei) (1 : R)
     | some false => 0
     | none => 0
+
 private theorem prismHomotopy_single_of_eq_some_true (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) {n : ℕ}
     (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = some true) (r : R) :
@@ -207,6 +225,7 @@ private theorem prismHomotopy_single_of_eq_some_true (R : Type v) [Ring R] {c : 
   · rfl
   · rename_i h; cases hei.symm.trans h
   · rename_i h; cases hei.symm.trans h
+
 private theorem prismHomotopy_single_of_eq_some_false (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) {n : ℕ}
     (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = some false) (r : R) :
@@ -215,6 +234,7 @@ private theorem prismHomotopy_single_of_eq_some_false (R : Type v) [Ring R] {c :
   · rename_i h; cases hei.symm.trans h
   · exact smul_zero r
   · exact smul_zero r
+
 private theorem prismHomotopy_single_of_eq_none (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) {n : ℕ}
     (e : (cube c hc).DimCell n) (hei : (e : Subcube ι) i = none) (r : R) :
@@ -223,6 +243,7 @@ private theorem prismHomotopy_single_of_eq_none (R : Type v) [Ring R] {c : Subcu
   · rename_i h; cases hei.symm.trans h
   · exact smul_zero r
   · exact smul_zero r
+
 /-- Degree-`0` prism homotopy identity `∂_0 ∘ h_i = id - ρ_i` on `C_0(□(c); R)`. -/
 theorem cubicalBoundary_comp_prismHomotopy_zero (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) :
@@ -264,6 +285,7 @@ theorem cubicalBoundary_comp_prismHomotopy_zero (R : Type v) [Ring R] {c : Subcu
             (Subcube.facet_eq_self_of_apply_eq_some hei)),
         show facetDimCell e' hi_mem false = dimCellInclusion _ (facetFalseDimCell hc e hei) from
           DimCell.ext (Subcube.facet_prismExtend_self _ i false)]
+
 /-- Positive-degree prism homotopy identity `∂_{n + 1} ∘ h_i + h_i ∘ ∂_n = id - ρ_i` on
 `C_{n + 1}(□(c); R)` for all `n ≥ 0`. -/
 theorem cubicalBoundary_comp_prismHomotopy_succ (R : Type v) [Ring R] {c : Subcube ι}
@@ -411,6 +433,7 @@ theorem cubicalBoundary_comp_prismHomotopy_succ (R : Type v) [Ring R] {c : Subcu
           pow_one, mul_neg_one, neg_mul, mul_comm ((-1 : ℤ) ^ _), neg_add_cancel]
       · rw [coordPos_insert_lt hniS hgt, coordPos_erase_gt S hgt, pow_add, pow_add, pow_add,
           pow_one, mul_neg_one, mul_neg, mul_comm ((-1 : ℤ) ^ _), neg_add_cancel]
+
 /-- `prismRetract` is a chain map: `∂_k ∘ ρ_i = ρ_i ∘ ∂_k` for all `k ≥ 0`. -/
 theorem cubicalBoundary_comp_prismRetract (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) (k : ℕ) :
@@ -435,6 +458,7 @@ theorem cubicalBoundary_comp_prismRetract (R : Type v) [Ring R] {c : Subcube ι}
     simp only [LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply, LinearMap.sub_apply,
       LinearMap.id_apply, cubicalBoundary_cubicalBoundary_eq_zero, map_zero, add_zero] at hm ⊢
     rw [hleft] at hm; exact sub_right_inj.mp hm
+
 /-- `prismRetractToFacet` is a chain map from `C_•(□(c); R)` to `C_•(□(δ_{i, 0}(c)); R)`. -/
 theorem cubicalBoundary_comp_prismRetractToFacet (R : Type v) [Ring R] {c : Subcube ι}
     (hc : c.IsFiniteDim) {i : ι} (hi : i ∈ c.freeSet) (k : ℕ) :
@@ -446,6 +470,7 @@ theorem cubicalBoundary_comp_prismRetractToFacet (R : Type v) [Ring R] {c : Subc
   refine LinearMap.ext fun z ↦ chainInclusion_injective R hle k ?_
   exact (chainInclusion_cubicalBoundary R hle k _).trans
     (LinearMap.congr_fun (cubicalBoundary_comp_prismRetract R hc hi k) z)
+
 private theorem acyclicity_cube_aux (R : Type v) [Ring R] :
     ∀ (m : ℕ) (c : Subcube ι) (hc : c.IsFiniteDim), c.dim = m →
       (∀ k : ℕ, LinearMap.ker ((cube c hc).cubicalBoundary R k) =
@@ -512,6 +537,7 @@ private theorem acyclicity_cube_aux (R : Type v) [Ring R] :
         LinearMap.id_apply] at hhom
       exact ⟨prismHomotopy R hc hi 0 z + chainInclusion R hle 1 w₀,
         by rw [map_add, hhom, ← hρ, sub_add_cancel]⟩
+
 /-- Positive-degree exactness of closed cubes: for every finite-dimensional subcube `c` and unital
 ring `R`, `ker ∂_k = im ∂_{k + 1}` in `C_{k + 1}(□(c); R)` for all `k ≥ 0`. -/
 theorem ker_cubicalBoundary_cube_eq_range (c : Subcube ι) (hc : c.IsFiniteDim)
@@ -519,6 +545,7 @@ theorem ker_cubicalBoundary_cube_eq_range (c : Subcube ι) (hc : c.IsFiniteDim)
     LinearMap.ker ((cube c hc).cubicalBoundary R k) =
       LinearMap.range ((cube c hc).cubicalBoundary R (k + 1)) :=
   (acyclicity_cube_aux R c.dim c hc rfl).1 k
+
 /-- Vanishing of positive-degree cubical homology of closed cubes: `H_{k + 1}(□(c); R)` is a
 subsingleton for every finite-dimensional subcube `c`, every unital ring `R`, and every `k ≥ 0`. -/
 theorem subsingleton_cubicalHomology_cube_succ (c : Subcube ι) (hc : c.IsFiniteDim)
@@ -526,11 +553,13 @@ theorem subsingleton_cubicalHomology_cube_succ (c : Subcube ι) (hc : c.IsFinite
   refine Submodule.Quotient.subsingleton_iff.mpr (eq_top_iff.mpr fun ⟨z, hz⟩ _ ↦ ?_)
   rw [Submodule.mem_comap, Submodule.coe_subtype, ← ker_cubicalBoundary_cube_eq_range c hc R k]
   exact hz
+
 /-- Degree-`0` augmentation exactness of closed cubes: `im ∂_0 = ker ε` in `C_0(□(c); R)`. -/
 theorem range_cubicalBoundary_zero_cube_eq_ker_augmentation (c : Subcube ι) (hc : c.IsFiniteDim)
     (R : Type v) [Ring R] : LinearMap.range ((cube c hc).cubicalBoundary R 0) =
       LinearMap.ker ((cube c hc).augmentation R) :=
   (acyclicity_cube_aux R c.dim c hc rfl).2
+
 /-- Canonical `R`-linear isomorphism `H_0(□(c); R) ≃ₗ[R] R` induced by `augmentation` for every
 finite-dimensional subcube `c` and every unital ring `R`. -/
 noncomputable def cubicalHomologyZeroCubeEquiv (c : Subcube ι) (hc : c.IsFiniteDim)

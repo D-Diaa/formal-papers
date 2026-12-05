@@ -1307,7 +1307,7 @@ public theorem rePred_iff_dioph {p : ℕ → Prop} :
       funext fun n ↦ propext (hP (fun _ ↦ n)).symm
     exact hfun ▸ rePred_poly_zero P
 
-/-! ### Universal quartic Diophantine equations over `ℕ` and over `ℤ` -/
+/-! ### Universal quartic Diophantine equations over `ℕ` -/
 
 /-- **Universal Quartic Diophantine Equation over `ℕ` (Matiyasevich–Skolem–Jones)**: there exists
 a single integer polynomial `U : MvPolynomial (Fin 2 ⊕ Fin m) ℤ` of total degree at most `4`
@@ -1362,8 +1362,7 @@ public theorem exists_universal_quartic_nat :
     exact (congrArg (fun g ↦ eval g P₀) (funext fun v ↦ by simp [x₁])).trans hx₁
 
 /-- Every recursively enumerable predicate `p : ℕ → Prop` is represented by a single polynomial
-`Q : MvPolynomial (Fin 1 ⊕ Fin m) ℤ` of total degree at most `4` over `ℕ`, and also by a single
-polynomial `Qℤ : MvPolynomial (Fin 1 ⊕ Fin mℤ) ℤ` of total degree at most `4` over `ℤ`. -/
+`Q : MvPolynomial (Fin 1 ⊕ Fin m) ℤ` of total degree at most `4` over `ℕ`. -/
 public theorem rePred_exists_quartic_nat {p : ℕ → Prop} (hp : REPred p) :
     ∃ (m : ℕ) (Q : MvPolynomial (Fin 1 ⊕ Fin m) ℤ),
       Q.totalDegree ≤ 4 ∧

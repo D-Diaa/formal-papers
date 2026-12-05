@@ -105,8 +105,11 @@ instance instSMulCommClass : SMulCommClass G R (SubRep F) where
   smul_comm g r x := SubRep.ext <| Subtype.ext (smul_comm g r x.val.1)
 
 @[simp, grind =] theorem val_zero : (0 : SubRep F).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (x y : SubRep F) : (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem val_smul (r : R) (x : SubRep F) : (r • x).val = r • x.val := by rfl
+
 @[simp, grind =] theorem val_smul_group (g : G) (x : SubRep F) :
     ((g • x).val : V) = g • (x.val : V) := by rfl
 
@@ -118,10 +121,13 @@ def subtype (F : OrdinaryFiltration R G V) : SubRep F →ₗ[R] V where
 
 theorem subtype_def (F : OrdinaryFiltration R G V) :
     (SubRep.subtype F : SubRep F → V) = fun x ↦ x.val.1 := by rfl
+
 @[simp, grind =] theorem subtype_apply (F : OrdinaryFiltration R G V) (x : SubRep F) :
     SubRep.subtype F x = x.val.1 := by rfl
+
 theorem subtype_injective (F : OrdinaryFiltration R G V) : Function.Injective (SubRep.subtype F) :=
   fun _ _ h ↦ SubRep.ext (Subtype.ext h)
+
 theorem subtype_smul (F : OrdinaryFiltration R G V) (g : G) (x : SubRep F) :
     SubRep.subtype F (g • x) = g • SubRep.subtype F x := by rfl
 end SubRep
@@ -199,8 +205,10 @@ instance instSMulCommClass : SMulCommClass G R (OrdinaryQuotient F) where
     rw [smul_comm]; rfl
 
 @[simp, grind =] theorem val_zero : (0 : OrdinaryQuotient F).val = 0 := by rfl
+
 @[simp, grind =] theorem val_add (x y : OrdinaryQuotient F) :
     (x + y).val = x.val + y.val := by rfl
+
 @[simp, grind =] theorem val_smul (r : R) (x : OrdinaryQuotient F) :
     (r • x).val = r • x.val := by rfl
 end OrdinaryQuotient
@@ -217,20 +225,26 @@ def toQuotient (F : OrdinaryFiltration R G V) : V →ₗ[R] OrdinaryQuotient F w
 
 theorem toQuotient_def (F : OrdinaryFiltration R G V) :
     (F.toQuotient : V → OrdinaryQuotient F) = fun v ↦ ⟨Submodule.Quotient.mk v⟩ := by rfl
+
 @[simp, grind =] theorem toQuotient_apply_val (F : OrdinaryFiltration R G V) (v : V) :
     (F.toQuotient v).val = Submodule.Quotient.mk v := by rfl
+
 theorem toQuotient_surjective (F : OrdinaryFiltration R G V) :
     Function.Surjective F.toQuotient := fun x ↦ by
   obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective F.filPlus x.val
   exact ⟨v, OrdinaryQuotient.ext hv⟩
+
 @[simp, grind =] theorem toQuotient_smul (F : OrdinaryFiltration R G V) (g : G) (v : V) :
     F.toQuotient (g • v) = g • F.toQuotient v := by apply OrdinaryQuotient.ext; rfl
+
 @[simp, grind =] theorem ker_toQuotient (F : OrdinaryFiltration R G V) :
     LinearMap.ker F.toQuotient = F.filPlus := by
   ext v; rw [LinearMap.mem_ker, OrdinaryQuotient.ext_iff, toQuotient_apply_val,
     OrdinaryQuotient.val_zero, Submodule.Quotient.mk_eq_zero]
+
 @[simp, grind =] theorem toQuotient_eq_zero_iff (F : OrdinaryFiltration R G V) {v : V} :
     F.toQuotient v = 0 ↔ v ∈ F.filPlus := by rw [← LinearMap.mem_ker, ker_toQuotient]
+
 theorem exact_subtype_toQuotient (F : OrdinaryFiltration R G V) :
     Function.Exact (SubRep.subtype F) F.toQuotient := by
   rw [LinearMap.exact_iff, ker_toQuotient]; ext v

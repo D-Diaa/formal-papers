@@ -67,14 +67,20 @@ open AddCommGroup MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 
 private abbrev MatP (p n : ℕ) [Fact p.Prime] := Matrix (Fin n) (Fin n) ℤ_[p]
+
 private abbrev MatZ (a n : ℕ) := Matrix (Fin n) (Fin n) (ZMod a)
+
 private abbrev VecP (p n : ℕ) [Fact p.Prime] := Fin n → ℤ_[p]
+
 private noncomputable def etaProd (p n : ℕ) : ℝ :=
   ∏ j ∈ Finset.range n, (1 - ((p : ℝ) ^ (j + 1))⁻¹)
+
 private noncomputable abbrev redMat {p n : ℕ} [Fact p.Prime] (m : ℕ) (A : MatP p n) :
     MatZ (p ^ m) n := A.map (PadicInt.toZModPow m)
+
 private lemma redMat_mul {p n : ℕ} [Fact p.Prime] (m : ℕ) (A B : MatP p n) :
     redMat m (A * B) = redMat m A * redMat m B := by ext; simp [redMat, Matrix.mul_apply]
+
 private lemma card_eq_codomain_mul_ker {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (f : A →+ B) (hf : Function.Surjective f) : Nat.card A = Nat.card B * Nat.card f.ker := by
   rw [AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker,
@@ -398,28 +404,35 @@ theorem padicCokernelFlagStep_mono {p : ℕ} [Fact p.Prime] {k n : ℕ}
 private noncomputable def zmodPowVecHom (p n N : ℕ) [Fact p.Prime] :
     VecP p n →+ (Fin n → ZMod (p ^ N)) :=
   AddMonoidHom.mk' (fun v i ↦ PadicInt.toZModPow N (v i)) fun _ _ ↦ by funext i; simp
+
 private lemma surjective_zmodPowVecHom (p n N : ℕ) [Fact p.Prime] [NeZero (p ^ N)] :
     Function.Surjective (zmodPowVecHom p n N) :=
   fun w ↦ ⟨fun i ↦ ((w i).val : ℤ_[p]), funext fun i ↦ by simp [zmodPowVecHom]⟩
+
 private lemma exists_nsmul_eq_of_zmodPowVecHom_eq_zero {p n N : ℕ} [Fact p.Prime]
     {v : VecP p n} (hv : zmodPowVecHom p n N v = 0) : ∃ u : VecP p n, v = (p ^ N) • u := by
   choose u hu using fun i ↦ (PadicInt.toZModPow_eq_zero_iff_dvd N (v i)).mp (congr_fun hv i)
   exact ⟨u, funext fun i ↦ by rw [Pi.smul_apply, nsmul_eq_mul, Nat.cast_pow]; exact hu i⟩
+
 private noncomputable def liftZModPowMat {p n M : ℕ} [Fact p.Prime] (C₀ : MatZ (p ^ M) n) :
     MatP p n := Matrix.of fun i j ↦ ((C₀ i j).val : ℤ_[p])
+
 private lemma map_liftZModPowMat {p n M : ℕ} [Fact p.Prime] [NeZero (p ^ M)]
     (C₀ : MatZ (p ^ M) n) : redMat M (liftZModPowMat (p := p) C₀) = C₀ := by
   ext i j; simp [redMat, liftZModPowMat]
+
 private lemma mul_ofCols_mulVec {R : Type*} [CommRing R] {n : ℕ}
     (E : Matrix (Fin n) (Fin n) R) (c : Fin n → Fin n → R) (i j : Fin n) :
     (E * Matrix.of fun a b ↦ c b a) i j = E.mulVec (c j) i := by
   simp [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+
 private lemma exists_matrix_smul_of_map_toZModPow_eq {p n M : ℕ} [Fact p.Prime] {A B : MatP p n}
     (h : redMat M A = redMat M B) : ∃ Δ : MatP p n, A - B = ((p : ℤ_[p]) ^ M) • Δ := by
   choose Δ hΔ using fun i j : Fin n ↦ (PadicInt.toZModPow_eq_zero_iff_dvd M ((A - B) i j)).mp
     (by rw [Matrix.sub_apply, map_sub]; exact sub_eq_zero.mpr (congr_fun (congr_fun h i) j))
   exact ⟨Matrix.of Δ, Matrix.ext fun i j ↦ by
     simpa only [Matrix.of_apply, Matrix.smul_apply, smul_eq_mul] using hΔ i j⟩
+
 private lemma map_toZMod_add_smul_p {p n : ℕ} [Fact p.Prime] (C X : MatP p n) :
     (C + (p : ℤ_[p]) • X).map PadicInt.toZMod = C.map PadicInt.toZMod :=
   Matrix.ext fun _ _ ↦ by simp [(PadicInt.toZMod_eq_zero_iff_dvd (p : ℤ_[p])).mpr dvd_rfl]

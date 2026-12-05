@@ -531,7 +531,7 @@ theorem hasDerivAt_heatGraphAlpha_s {n : ℕ} {A : EuclideanSpace ℝ (Fin n) �
 
 end HeatGraphMap
 
-/-! ## 4. Harmonic Pullback Identity and DKS Sawtooth $L^2$ Estimate -/
+/-! ## 4. Harmonicity Structure, Chain Rules, and Cutoff Helpers -/
 
 section HarmonicPullback
 

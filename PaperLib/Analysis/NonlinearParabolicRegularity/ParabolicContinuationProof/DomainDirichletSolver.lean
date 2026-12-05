@@ -45,7 +45,9 @@ open scoped ContDiff NNReal ENNReal BoundedContinuousFunction
 variable {n : ℕ}
 
 private lemma half_pos_nn : (0 : ℝ≥0) < 1 / 2 := by norm_num
+
 private lemma half_lt_one_nn : (1 / 2 : ℝ≥0) < 1 := by norm_num
+
 private lemma half_le_one_nn : (1 / 2 : ℝ≥0) ≤ 1 := by norm_num
 
 private lemma norm_mulCLM_le : ‖ContinuousLinearMap.mul ℝ ℝ‖ ≤ 1 :=

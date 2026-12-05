@@ -46,19 +46,23 @@ namespace ProbabilityTheory
 conditional measure `cond μ (Ioi u)` along `x ↦ x - u`. -/
 noncomputable def thresholdExcessMeasure (μ : Measure ℝ) (u : ℝ) : Measure ℝ :=
   (cond μ (Ioi u)).map (fun x ↦ x - u)
+
 /-- Definitional unfolding of `thresholdExcessMeasure` as `(cond μ (Ioi u)).map (· - u)`. -/
 @[grind =] theorem thresholdExcessMeasure_def (μ : Measure ℝ) (u : ℝ) :
     thresholdExcessMeasure μ u = (cond μ (Ioi u)).map (fun x ↦ x - u) := (rfl)
+
 /-- The threshold excess measure of the zero measure vanishes at every threshold `u : ℝ`. -/
 @[simp] theorem thresholdExcessMeasure_zero (u : ℝ) :
     thresholdExcessMeasure (0 : Measure ℝ) u = 0 :=
     by rw [thresholdExcessMeasure_def, cond_eq_zero_of_meas_eq_zero (by simp), Measure.map_zero]
+
 /-- When `μ` is a Borel probability measure with `cdf μ u = 1`, `thresholdExcessMeasure μ u = 0`. -/
 theorem thresholdExcessMeasure_eq_zero_of_cdf_eq_one {μ : Measure ℝ} [IsProbabilityMeasure μ] {u :
     ℝ} (hu : cdf μ u = 1) : thresholdExcessMeasure μ u = 0 := by
   have h0 : μ (Ioi u) = 0 := (measureReal_eq_zero_iff (h := measure_ne_top μ _)).mp <| by
     rw [Measure.measureReal_Ioi_eq_one_sub_cdf, hu, sub_self]
   rw [thresholdExcessMeasure_def, cond_eq_zero_of_meas_eq_zero h0, Measure.map_zero]
+
 /-- For a Borel probability measure `μ` and threshold `u` with `cdf μ u < 1`,
 `thresholdExcessMeasure μ u` is a probability measure. -/
 theorem isProbabilityMeasure_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] {u : ℝ}
@@ -68,6 +72,7 @@ theorem isProbabilityMeasure_thresholdExcessMeasure {μ : Measure ℝ} [IsProbab
     rw [Measure.measureReal_Ioi_eq_one_sub_cdf] at hr; linarith
   let _ : IsProbabilityMeasure (cond μ (Ioi u)) := cond_isProbabilityMeasure hne
   rw [thresholdExcessMeasure_def]; infer_instance
+
 /-- Every threshold excess measure assigns zero mass to `(-∞, 0]`. -/
 theorem thresholdExcessMeasure_Iic_zero (μ : Measure ℝ) (u : ℝ) :
     thresholdExcessMeasure μ u (Iic 0) = 0 := by
@@ -76,10 +81,12 @@ theorem thresholdExcessMeasure_Iic_zero (μ : Measure ℝ) (u : ℝ) :
   have hemp : Ioi u ∩ ((fun x : ℝ ↦ x - u) ⁻¹' Iic 0) = ∅ := eq_empty_of_forall_notMem fun x hx ↦
     by simp only [mem_inter_iff, mem_Ioi, mem_preimage, mem_Iic] at hx; linarith
   rw [hemp, measure_empty, mul_zero]
+
 /-- Every threshold excess measure assigns zero mass to `(-∞, 0)`. -/
 theorem thresholdExcessMeasure_Iio_zero (μ : Measure ℝ) (u : ℝ) :
     thresholdExcessMeasure μ u (Iio 0) = 0 :=
   measure_mono_null Iio_subset_Iic_self (thresholdExcessMeasure_Iic_zero μ u)
+
 /-- Cumulative distribution function of `thresholdExcessMeasure μ u` when `cdf μ u < 1`:
 `0` for `y < 0` and `(cdf μ (u + y) - cdf μ u) / (1 - cdf μ u)` for `0 ≤ y`. -/
 theorem cdf_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] {u : ℝ} (hu : cdf μ u <
@@ -101,6 +108,7 @@ theorem cdf_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] 
     rw [measureReal_def, cond_apply measurableSet_Ioi, hpre, ENNReal.toReal_mul, ENNReal.toReal_inv,
       ← measureReal_def, ← measureReal_def, Measure.measureReal_Ioi_eq_one_sub_cdf,
       μ.measureReal_Ioc_eq_cdf_sub (le_add_of_nonneg_right (not_lt.mp hy)), div_eq_inv_mul]
+
 /-- Survival function of `thresholdExcessMeasure μ u` on `[0, ∞)` when `cdf μ u < 1`:
 `survivalFun (thresholdExcessMeasure μ u) y = survivalFun μ (u + y) / survivalFun μ u`. -/
 theorem survivalFun_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] {u y : ℝ} (hu :
@@ -108,10 +116,12 @@ theorem survivalFun_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeas
     survivalFun μ u := by
   rw [survivalFun_def, survivalFun_def, survivalFun_def, cdf_thresholdExcessMeasure hu,
     ite_eq_right (not_lt.mpr hy)]; field_simp [(sub_pos.mpr hu).ne']; ring
+
 /-- Below `0`, `survivalFun (thresholdExcessMeasure μ u) y = 1` whenever `cdf μ u < 1`. -/
 theorem survivalFun_thresholdExcessMeasure_of_neg {μ : Measure ℝ} [IsProbabilityMeasure μ] {u y : ℝ}
     (hu : cdf μ u < 1) (hy : y < 0) : survivalFun (thresholdExcessMeasure μ u) y = 1 := by
   rw [survivalFun_def, cdf_thresholdExcessMeasure hu, ite_eq_left hy, sub_zero]
+
 /-- Iterated threshold conditioning: for nested thresholds `u ≤ v` with `cdf μ v < 1`,
 `thresholdExcessMeasure (thresholdExcessMeasure μ u) (v - u) = thresholdExcessMeasure μ v`. -/
 theorem thresholdExcessMeasure_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] {u v
@@ -158,6 +168,7 @@ private theorem lintegral_ofReal_survivalFun_Ioi_eq (μ : Measure ℝ) [IsProbab
   rw [survivalFun_eq_measureReal_Ioi, measureReal_def, ENNReal.ofReal_toReal (measure_ne_top μ _)]
   congr 1; ext x; simp only [mem_Ioi, mem_ofPred_eq, lt_max_iff, hs.not_gt, or_false]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 private theorem integrable_max_sub_of_integrable_max {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hint : Integrable (fun x : ℝ ↦ max x 0) μ) (u : ℝ) :
     Integrable (fun x : ℝ ↦ max (x - u) 0) μ := by
@@ -166,6 +177,7 @@ private theorem integrable_max_sub_of_integrable_max {μ : Measure ℝ} [IsProba
   · rw [max_eq_right (sub_nonpos.mpr hxu)]; exact add_nonneg (le_max_right x 0) (abs_nonneg u)
   · rw [max_eq_left (sub_nonneg.mpr hux.le)]; change x - u ≤ max x 0 + |u|
     linarith [le_max_left x 0, neg_le_abs u]
+
 /-- Under positive-part integrability `Integrable (fun x ↦ max x 0) μ`, the excess `(x - u)` is
 integrable on `Ioi u`. -/
 theorem integrableOn_sub_Ioi_of_integrable_max {μ : Measure ℝ} [IsProbabilityMeasure μ] (hint :
@@ -175,6 +187,7 @@ theorem integrableOn_sub_Ioi_of_integrable_max {μ : Measure ℝ} [IsProbability
   by_cases hx : x ∈ Ioi u
   · simp [hx, max_eq_left (sub_nonneg.mpr (mem_Ioi.mp hx).le)]
   · simp [hx, max_eq_right (sub_nonpos.mpr (not_lt.mp hx))]
+
 /-- Under positive-part integrability `Integrable (fun x ↦ max x 0) μ`, the identity is integrable
 under `thresholdExcessMeasure μ u` for every `u : ℝ`. -/
 theorem integrable_id_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMeasure μ] (hint :
@@ -184,10 +197,12 @@ theorem integrable_id_thresholdExcessMeasure {μ : Measure ℝ} [IsProbabilityMe
   · rw [cond_eq_zero_of_meas_eq_zero h0]; exact integrable_zero_measure
   · rw [cond, integrable_smul_measure (ENNReal.inv_ne_zero.mpr (measure_ne_top μ _))
       (ENNReal.inv_ne_top.mpr h0)]; exact integrableOn_sub_Ioi_of_integrable_max hint u
+
 /-- Under `Integrable id μ`, the identity is integrable under `thresholdExcessMeasure μ u`. -/
 theorem integrable_id_thresholdExcessMeasure_of_integrable_id {μ : Measure ℝ} [IsProbabilityMeasure
     μ] (hint : Integrable id μ) (u : ℝ) : Integrable id (thresholdExcessMeasure μ u) :=
   integrable_id_thresholdExcessMeasure (hint.sup (integrable_zero _ _ _)) u
+
 /-- Under positive-part integrability `Integrable (fun x ↦ max x 0) μ`, `survivalFun μ` is Lebesgue
 integrable on `(u, ∞)` for every `u : ℝ`. -/
 theorem integrableOn_survivalFun_Ioi_of_max {μ : Measure ℝ} [IsProbabilityMeasure μ] (hint :
@@ -198,6 +213,7 @@ theorem integrableOn_survivalFun_Ioi_of_max {μ : Measure ℝ} [IsProbabilityMea
     lintegral_ofReal_survivalFun_Ioi_eq μ u]
   exact (lintegral_ofReal_ne_top_iff_integrable hmax.aestronglyMeasurable
     (ae_of_all _ fun _ ↦ le_max_right _ _)).mpr hmax
+
 /-- Tonelli tail-integral identity under positive-part integrability:
 `∫ t in Ioi u, survivalFun μ t = ∫ x in Ioi u, (x - u) ∂μ`. -/
 theorem integral_survivalFun_Ioi_eq_setIntegral_sub_of_max {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -212,6 +228,7 @@ theorem integral_survivalFun_Ioi_eq_setIntegral_sub_of_max {μ : Measure ℝ} [I
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_); by_cases hx : x ∈ Ioi u
   · simp [hx, max_eq_left (sub_nonneg.mpr (mem_Ioi.mp hx).le)]
   · simp [hx, max_eq_right (sub_nonpos.mpr (not_lt.mp hx))]
+
 /-- Exact bridge between the threshold excess expectation and `meanResidualLife`: for any Borel
 probability measure `μ` with `Integrable (fun x ↦ max x 0) μ` and any `u : ℝ`,
 `∫ y, y ∂thresholdExcessMeasure μ u = meanResidualLife μ u`. -/
@@ -230,12 +247,14 @@ theorem integral_id_thresholdExcessMeasure_eq_meanResidualLife {μ : Measure ℝ
   · have hu1 : cdf μ u = 1 := le_antisymm (cdf_le_one μ u) (not_lt.mp hu)
     rw [thresholdExcessMeasure_eq_zero_of_cdf_eq_one hu1, integral_zero_measure,
       meanResidualLife_of_survivalFun_eq_zero (by rw [survivalFun_def, hu1, sub_self])]
+
 /-- Specialization of `integral_id_thresholdExcessMeasure_eq_meanResidualLife` to `Integrable id μ`.
 -/
 theorem integral_id_thresholdExcessMeasure_eq_meanResidualLife' {μ : Measure ℝ}
     [IsProbabilityMeasure μ] (hint : Integrable id μ) (u : ℝ) :
     (∫ y, y ∂thresholdExcessMeasure μ u) = meanResidualLife μ u :=
   integral_id_thresholdExcessMeasure_eq_meanResidualLife (hint.sup (integrable_zero _ _ _)) u
+
 /-- Tonelli tail-integral formula for the threshold excess expectation:
 `∫ y, y ∂thresholdExcessMeasure μ u = (1 - cdf μ u)⁻¹ * ∫ t in Ioi u, (1 - cdf μ t)`. -/
 theorem integral_id_thresholdExcessMeasure_eq_inv_mul_setIntegral {μ : Measure ℝ}
@@ -243,6 +262,7 @@ theorem integral_id_thresholdExcessMeasure_eq_inv_mul_setIntegral {μ : Measure 
     (∫ y, y ∂thresholdExcessMeasure μ u) = (1 - cdf μ u)⁻¹ * ∫ t in Ioi u, (1 - cdf μ t) := by
   rw [integral_id_thresholdExcessMeasure_eq_meanResidualLife hint u, meanResidualLife_def,
     div_eq_inv_mul]; simp_rw [survivalFun_def]
+
 /-- Strict positivity of `meanResidualLife μ u` for `cdf μ u < 1` and
 `Integrable (fun x ↦ max x 0) μ`. -/
 theorem meanResidualLife_pos {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -263,6 +283,7 @@ theorem meanResidualLife_pos {μ : Measure ℝ} [IsProbabilityMeasure μ]
   exact (lt_of_lt_of_le (by positivity) hle).trans_le
     (setIntegral_mono_set (integrableOn_survivalFun_Ioi_of_max hint u)
       (ae_of_all _ fun t ↦ survivalFun_nonneg μ t) (Eventually.of_forall fun _ ht ↦ ht.1))
+
 /-- Strict positivity of `∫ y, y ∂thresholdExcessMeasure μ u` when `cdf μ u < 1` and
 `Integrable (fun x ↦ max x 0) μ`. -/
 theorem integral_id_thresholdExcessMeasure_pos {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -278,6 +299,7 @@ theorem thresholdExcessMeasure_generalizedParetoMeasure {s ξ u : ℝ} (hs : 0 <
     (hw : 0 < s + ξ * u) : thresholdExcessMeasure (generalizedParetoMeasure s ξ) u =
       generalizedParetoMeasure (s + ξ * u) ξ :=
   map_sub_cond_generalizedParetoMeasure hs hu hw
+
 /-- Mean of the threshold excess law of `generalizedParetoMeasure s ξ` above admissible `u ≥ 0`:
 `∫ y, y ∂thresholdExcessMeasure (generalizedParetoMeasure s ξ) u = (s + ξ * u) / (1 - ξ)`. -/
 theorem integral_id_thresholdExcessMeasure_generalizedParetoMeasure {s ξ u : ℝ} (hs : 0 < s)
@@ -285,6 +307,7 @@ theorem integral_id_thresholdExcessMeasure_generalizedParetoMeasure {s ξ u : �
     (∫ y, y ∂thresholdExcessMeasure (generalizedParetoMeasure s ξ) u) = (s + ξ * u) / (1 - ξ) := by
   rw [thresholdExcessMeasure_generalizedParetoMeasure hs hu hw,
     integral_id_generalizedParetoMeasure hw hξ]
+
 /-- Affine mean residual life of `generalizedParetoMeasure s ξ` (`0 < s`, `ξ < 1`) at admissible
 `u ≥ 0` (`0 < s + ξ * u`):
 `meanResidualLife (generalizedParetoMeasure s ξ) u = (s + ξ * u) / (1 - ξ)`. -/
@@ -295,6 +318,7 @@ theorem meanResidualLife_generalizedParetoMeasure {s ξ u : ℝ} (hs : 0 < s) (h
   rw [← integral_id_thresholdExcessMeasure_eq_meanResidualLife'
     ((integrable_id_generalizedParetoMeasure_iff hs).mpr hξ) u,
     integral_id_thresholdExcessMeasure_generalizedParetoMeasure hs hξ hu hw]
+
 private theorem survivalFun_eq_of_affine_meanResidualLife {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {s ξ : ℝ} (hs : 0 < s) (hξ : ξ < 1) (h0 : μ (Iic 0) = 0) (hint : Integrable id μ)
     (hcont : ContinuousOn (cdf μ) {u : ℝ | 0 ≤ u ∧ 0 < s + ξ * u})
@@ -396,6 +420,7 @@ private theorem survivalFun_eq_of_affine_meanResidualLife {μ : Measure ℝ} [Is
       (1 + ξ * u / s) ^ (-1 / ξ) * ((s + ξ * u) / (1 - ξ)) by
       field_simp [hs.ne', (sub_pos.mpr hξ).ne']] at hIu_eq
     exact mul_right_cancel₀ (div_pos hu (sub_pos.mpr hξ)).ne' hIu_eq
+
 /-- Affine mean residual life rigidity (`meanResidualLife` form): among integrable Borel probability
 measures `μ` on `ℝ` with `μ (Iic 0) = 0` and `cdf μ` continuous on `{u | 0 ≤ u ∧ 0 < s + ξ * u}`
 (`0 < s`, `ξ < 1`), `μ = generalizedParetoMeasure s ξ` iff `cdf μ u < 1` and
@@ -441,6 +466,7 @@ theorem eq_generalizedParetoMeasure_iff_meanResidualLife {μ : Measure ℝ} [IsP
           rw [survivalFun_def, ite_eq_right hξ_neg.ne] at hSu; linarith
         exact le_of_tendsto hle_lim (eventually_mem_nhdsWithin.mono fun u hu ↦
           monotone_cdf μ ((mem_Iio.mp hu).le.trans hx_ge))
+
 /-- Affine mean residual life rigidity (`thresholdExcessMeasure` integral form): among integrable
 Borel probability measures `μ` on `ℝ` with `μ (Iic 0) = 0` and `cdf μ` continuous on
 `{u | 0 ≤ u ∧ 0 < s + ξ * u}` (`0 < s`, `ξ < 1`), `μ = generalizedParetoMeasure s ξ` iff

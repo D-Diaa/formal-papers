@@ -54,28 +54,34 @@ namespace ProbabilityTheory
 def heatDecayRate (q : ℕ) (p : ℝ) : ℝ :=
   if p ≤ 2 then 1 - ((q : ℝ) ^ (1 / p) + (q : ℝ) ^ (1 - 1 / p)) / (q + 1)
   else 1 - 2 * Real.sqrt q / (q + 1)
+
 /-- Definitional unfolding of `ProbabilityTheory.heatDecayRate`. -/
 theorem heatDecayRate_def (q : ℕ) (p : ℝ) :
     heatDecayRate q p =
       if p ≤ 2 then 1 - ((q : ℝ) ^ (1 / p) + (q : ℝ) ^ (1 - 1 / p)) / (q + 1)
       else 1 - 2 * Real.sqrt q / (q + 1) := rfl
+
 @[simp, grind =] theorem heatDecayRate_one (q : ℕ) : heatDecayRate q 1 = 0 := by
   rw [heatDecayRate_def, ite_eq_left (by norm_num : (1 : ℝ) ≤ 2),
     div_one, Real.rpow_one, sub_self, Real.rpow_zero, div_self (by positivity), sub_self]
+
 @[simp, grind =] theorem heatDecayRate_two (q : ℕ) :
     heatDecayRate q 2 = 1 - 2 * Real.sqrt q / (q + 1) := by
   rw [heatDecayRate_def, ite_eq_left (le_refl (2 : ℝ)),
     show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]; ring
+
 /-- For every `p ≥ 2`, `heatDecayRate q p` coincides with `heatDecayRate q 2`. -/
 theorem heatDecayRate_of_two_le (q : ℕ) {p : ℝ} (hp : 2 ≤ p) :
     heatDecayRate q p = heatDecayRate q 2 := by
   rcases eq_or_lt_of_le hp with rfl | hgt
   · rfl
   · rw [heatDecayRate_def, ite_eq_right (not_le.mpr hgt), heatDecayRate_two]
+
 /-- Identification $b_2 = 1 - \gamma(0)$ (`\label{eq:heatLpnorms}`). -/
 theorem heatDecayRate_two_eq_one_sub_realSphericalEigenvalue_zero (q : ℕ) :
     heatDecayRate q 2 = 1 - realSphericalEigenvalue q 0 := by
   rw [heatDecayRate_two, realSphericalEigenvalue_zero]
+
 /-- Nonnegativity $0 \le b_p$ and upper bound $b_p \le 1$ for `1 ≤ q` and `1 ≤ p`. -/
 theorem heatDecayRate_bounds {q : ℕ} (hq : 1 ≤ q) {p : ℝ} (hp : 1 ≤ p) :
     0 ≤ heatDecayRate q p ∧ heatDecayRate q p ≤ 1 := by
@@ -94,6 +100,7 @@ theorem heatDecayRate_bounds {q : ℕ} (hq : 1 ≤ q) {p : ℝ} (hp : 1 ≤ p) :
     exact ⟨sub_nonneg.mpr ((div_le_one (by positivity)).mpr
       (by nlinarith [sq_nonneg (Real.sqrt q - 1), Real.sq_sqrt hq0.le])),
       sub_le_self _ (by positivity)⟩
+
 /-- Strict positivity $0 < b_p$ for `2 ≤ q` and `1 < p`. -/
 theorem heatDecayRate_pos {q : ℕ} (hq : 2 ≤ q) {p : ℝ} (hp : 1 < p) :
     0 < heatDecayRate q p := by
@@ -116,14 +123,18 @@ theorem heatDecayRate_pos {q : ℕ} (hq : 2 ≤ q) {p : ℝ} (hp : 1 < p) :
 (`\label{prop:MedSe_ellp}`). -/
 def medollaSettiRadius (q : ℕ) (p : ℝ) : ℝ :=
   ((q : ℝ) ^ (1 / p) - (q : ℝ) ^ (1 - 1 / p)) / (q + 1)
+
 /-- Definitional unfolding of `ProbabilityTheory.medollaSettiRadius`. -/
 theorem medollaSettiRadius_def (q : ℕ) (p : ℝ) :
     medollaSettiRadius q p = ((q : ℝ) ^ (1 / p) - (q : ℝ) ^ (1 - 1 / p)) / (q + 1) := rfl
+
 @[simp, grind =] theorem medollaSettiRadius_two (q : ℕ) : medollaSettiRadius q 2 = 0 := by
   rw [medollaSettiRadius_def, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, sub_self, zero_div]
+
 @[simp, grind =] theorem medollaSettiRadius_one (q : ℕ) :
     medollaSettiRadius q 1 = ((q : ℝ) - 1) / (q + 1) := by
   rw [medollaSettiRadius_def, div_one, Real.rpow_one, sub_self, Real.rpow_zero]
+
 /-- Strict positivity $0 < R_p$ for `2 ≤ q` and `1 ≤ p < 2`. -/
 theorem medollaSettiRadius_pos {q : ℕ} (hq : 2 ≤ q) {p : ℝ} (hp1 : 1 ≤ p) (hp2 : p < 2) :
     0 < medollaSettiRadius q p := by
@@ -140,45 +151,53 @@ theorem rpow_one_fourth_ge {x y : ℝ} (hx : 0 ≤ x) (h : x ^ 4 ≤ y) : x ≤ 
     rw [← Real.rpow_natCast, ← Real.rpow_mul hx,
       show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num, Real.rpow_one]).le.trans
     (Real.rpow_le_rpow (pow_nonneg hx 4) h (by positivity))
+
 /-- Fourth-root upper bound: if $0 \le x$, $0 \le y$, and $x \le y^4$, then $x^{1/4} \le y$. -/
 theorem rpow_one_fourth_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x ≤ y ^ 4) :
     x ^ (1 / 4 : ℝ) ≤ y :=
   (Real.rpow_le_rpow hx h (by positivity)).trans_eq (by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hy,
       show ((4 : ℕ) : ℝ) * (1 / 4) = 1 by norm_num, Real.rpow_one])
+
 private lemma mul_exp_neg_two_mul_le {b x : ℝ} (hb : 0 < b) :
     x * Real.exp (-2 * b * x) ≤ (1 / b) * Real.exp (-b * x) := by
   have h1 : x ≤ (1 / b) * Real.exp (b * x) := by
     rw [one_div_mul_eq_div, le_div_iff₀ hb, mul_comm]; linarith [Real.add_one_le_exp (b * x)]
   exact (mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le).trans_eq
     (by rw [mul_assoc, ← Real.exp_add]; congr 2; linarith)
+
 private lemma sq_mul_exp_neg_two_mul_le {b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) :
     x ^ 2 * Real.exp (-2 * b * x) ≤ (2 / b) ^ 2 * Real.exp (-b * x) := by
   have h1 : x ≤ (2 / b) * Real.exp ((b / 2) * x) := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hb]; linarith [Real.add_one_le_exp ((b / 2) * x)]
   exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hx h1 2) (Real.exp_pos _).le).trans_eq
     (by rw [mul_pow, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add]; congr 2; push_cast; ring)
+
 private lemma le_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
     {a b : ℝ} (hab : a ≤ b) (hpos : ∀ y, a ≤ y → y ≤ b → 0 ≤ f' y) : f a ≤ f b :=
   monotoneOn_of_deriv_nonneg (convex_Icc a b) (fun y _ ↦ (hf y).continuousAt.continuousWithinAt)
     (fun y _ ↦ (hf y).differentiableAt.differentiableWithinAt)
     (fun y hy ↦ by rw [interior_Icc] at hy; rw [(hf y).deriv]; exact hpos y hy.1.le hy.2.le)
     ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
+
 private lemma le_of_hasDerivAt_nonpos {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
     {a b : ℝ} (hab : a ≤ b) (hneg : ∀ y, a ≤ y → y ≤ b → f' y ≤ 0) : f b ≤ f a :=
   neg_le_neg_iff.mp (le_of_hasDerivAt_nonneg (fun x ↦ (hf x).neg) hab
     fun y hya hyb ↦ neg_nonneg.mpr (hneg y hya hyb))
+
 /-- Exponential decay $C e^{-\kappa g(t)} \to 0$ as $t \to \infty$ whenever $\kappa > 0$ and
 $g(t) \to \infty$. -/
 theorem tendsto_const_mul_exp_neg_comp_atTop {C κ : ℝ} (hκ : 0 < κ) {g : ℝ → ℝ}
     (hg : Tendsto g atTop atTop) : Tendsto (fun t ↦ C * Real.exp (-κ * g t)) atTop (𝓝 0) := by
   simpa using (Real.tendsto_exp_atBot.comp
     (Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr hκ) hg)).const_mul C
+
 /-- Summability of a nonnegative summable series restricted to any predicate `P : ℕ → Prop`. -/
 theorem summable_ite_of_nonneg {a : ℕ → ℝ} (ha : Summable a) (h0 : ∀ n, 0 ≤ a n)
     (P : ℕ → Prop) [DecidablePred P] : Summable (fun n : ℕ ↦ if P n then a n else 0) :=
   ha.of_nonneg_of_le (fun n ↦ by by_cases h : P n <;> simp [h, h0 n])
     fun n ↦ by by_cases h : P n <;> simp [h, h0 n]
+
 /-- Monotonicity of restricted nonnegative `tsum`s under pointwise predicate implication. -/
 theorem tsum_ite_mono {a : ℕ → ℝ} (ha : Summable a) (h0 : ∀ n, 0 ≤ a n)
     (P Q : ℕ → Prop) [DecidablePred P] [DecidablePred Q] (himp : ∀ n, P n → Q n) :
@@ -188,6 +207,7 @@ theorem tsum_ite_mono {a : ℕ → ℝ} (ha : Summable a) (h0 : ∀ n, 0 ≤ a n
     · rw [ite_eq_left hP, ite_eq_left (himp n hP)]
     · rw [ite_eq_right hP]; by_cases hQ : Q n <;> simp [hQ, h0 n])
     (summable_ite_of_nonneg ha h0 Q)
+
 /-- Union bound for restricted nonnegative `tsum`s when `P n → Q₁ n ∨ Q₂ n`. -/
 theorem tsum_ite_le_add {a : ℕ → ℝ} (ha : Summable a) (h0 : ∀ n, 0 ≤ a n)
     (P Q₁ Q₂ : ℕ → Prop) [DecidablePred P] [DecidablePred Q₁] [DecidablePred Q₂]
@@ -361,6 +381,7 @@ theorem treeDiffusivity_rpow_identities {q : ℕ} (hq : 1 ≤ q) {t : ℝ} (ht :
     have hdiv : u / (t * u ^ (1 / 2 : ℝ)) = u ^ (1 / 2 : ℝ) / t := by
       nth_rw 1 [← husq]; rw [sq]; field_simp [(Real.rpow_pos_of_pos hu _).ne', ht.ne']
     rw [hdiv, hu_eq, Real.mul_rpow hγ₀.le ht.le, mul_div_assoc, ht_12]
+
 /-- Large-time diffusivity setup for $t \ge \max(1, 1 / \gamma(0))$ (`1 ≤ q`):
 $t \ge 1$, $u = \gamma(0) t \ge 1$, $(u^{1/2})^2 = u$, and
 $u^{1/2} \le (1 + m^2 + u^2)^{1/4}$ for every $m \in \mathbb{R}$. -/
@@ -391,6 +412,7 @@ def vertexXiRate (q : ℕ) (t : ℝ) (n : ℕ) : ℝ :=
   let u := treeDiffusivity q t
   (((n + 1 : ℕ) : ℝ) / (t * (1 + ((n + 1 : ℕ) : ℝ) ^ 2 + u ^ 2) ^ (1 / 4 : ℝ))) *
     (q : ℝ) ^ (-(n : ℝ) / 2) * Real.exp (-t + u * Lattice.xiFun (((n + 1 : ℕ) : ℝ) / u))
+
 /-- Definitional unfolding of `ProbabilityTheory.vertexXiRate`. -/
 theorem vertexXiRate_def (q : ℕ) (t : ℝ) (n : ℕ) :
     vertexXiRate q t n =
@@ -399,6 +421,7 @@ theorem vertexXiRate_def (q : ℕ) (t : ℝ) (n : ℕ) :
       (q : ℝ) ^ (-(n : ℝ) / 2) *
       Real.exp (-t + treeDiffusivity q t *
         Lattice.xiFun (((n + 1 : ℕ) : ℝ) / treeDiffusivity q t)) := rfl
+
 /-- Nonnegativity of `vertexXiRate q t n` for `0 ≤ t`. -/
 theorem vertexXiRate_nonneg (q : ℕ) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
     0 ≤ vertexXiRate q t n := by
@@ -457,55 +480,72 @@ theorem exists_vertexXiRate_bounds {q : ℕ} (hq : 2 ≤ q) :
 /-- Hyperbolic saddle point $z_0(q, \delta) = (q^\delta - q^{-\delta}) / 2 = \sinh(\delta \log q)$
 maximizing `saddlePhase q δ`. -/
 def saddlePoint (q : ℕ) (δ : ℝ) : ℝ := ((q : ℝ) ^ δ - (q : ℝ) ^ (-δ)) / 2
+
 /-- Definitional unfolding of `ProbabilityTheory.saddlePoint`. -/
 theorem saddlePoint_def (q : ℕ) (δ : ℝ) :
     saddlePoint q δ = ((q : ℝ) ^ δ - (q : ℝ) ^ (-δ)) / 2 := rfl
+
 @[simp, grind =] theorem saddlePoint_zero (q : ℕ) :
     saddlePoint q 0 = 0 := by simp [saddlePoint_def]
+
 /-- Shifted saddle-point phase $\psi_{q, \delta}(z) = \xi(z) + \delta (\log q) z$. -/
 def saddlePhase (q : ℕ) (δ : ℝ) (z : ℝ) : ℝ := Lattice.xiFun z + δ * Real.log q * z
+
 /-- Definitional unfolding of `ProbabilityTheory.saddlePhase`. -/
 theorem saddlePhase_def (q : ℕ) (δ : ℝ) (z : ℝ) :
     saddlePhase q δ z = Lattice.xiFun z + δ * Real.log q * z := rfl
+
 @[simp, grind =] theorem saddlePhase_zero_left (q : ℕ) (z : ℝ) :
     saddlePhase q 0 z = Lattice.xiFun z := by simp [saddlePhase_def]
+
 /-- Curvature lower-bound constant $c_0(q, \delta) = (2 \sqrt{1 + (z_0 + 1)^2})^{-1}$
 controlling quadratic and linear decay of `saddlePhase q δ` away from `saddlePoint q δ`. -/
 def saddleCurv (q : ℕ) (δ : ℝ) : ℝ := 1 / (2 * Real.sqrt (1 + (saddlePoint q δ + 1) ^ 2))
+
 /-- Definitional unfolding of `ProbabilityTheory.saddleCurv`. -/
 theorem saddleCurv_def (q : ℕ) (δ : ℝ) :
     saddleCurv q δ = 1 / (2 * Real.sqrt (1 + (saddlePoint q δ + 1) ^ 2)) := rfl
+
 /-- Strict positivity of `saddleCurv q δ` for all `q : ℕ` and `δ : ℝ`. -/
 theorem saddleCurv_pos (q : ℕ) (δ : ℝ) :
     0 < saddleCurv q δ := by rw [saddleCurv_def]; positivity
+
 /-- Time exponent in the $p$-th power of the $\ell^p$ tree heat kernel norm:
 $(1 - p) / 2$ for $p < 2$ and $-3 / 2$ for $p \ge 2$. -/
 def saddleTimeExp (p : ℝ) : ℝ := if p < 2 then (1 - p) / 2 else -(3 / 2)
+
 /-- Definitional unfolding of `ProbabilityTheory.saddleTimeExp`. -/
 theorem saddleTimeExp_def (p : ℝ) :
     saddleTimeExp p = if p < 2 then (1 - p) / 2 else -(3 / 2) := rfl
+
 /-- Evaluation of `saddleTimeExp p` for `p < 2`. -/
 theorem saddleTimeExp_of_lt_two {p : ℝ} (hp : p < 2) :
     saddleTimeExp p = (1 - p) / 2 := by rw [saddleTimeExp_def, ite_eq_left hp]
+
 /-- Evaluation of `saddleTimeExp p` for `2 ≤ p`. -/
 theorem saddleTimeExp_of_two_le {p : ℝ} (hp : 2 ≤ p) :
     saddleTimeExp p = -(3 / 2) := by rw [saddleTimeExp_def, ite_eq_right (not_lt.mpr hp)]
+
 @[simp, grind =] theorem saddleTimeExp_two : saddleTimeExp 2 = -(3 / 2) :=
   saddleTimeExp_of_two_le le_rfl
+
 /-- Nonpositivity of `saddleTimeExp p` for `1 ≤ p`. -/
 theorem saddleTimeExp_nonpos {p : ℝ} (hp : 1 ≤ p) :
     saddleTimeExp p ≤ 0 := by rw [saddleTimeExp_def]; split_ifs <;> linarith
+
 /-- Gaussian-core prefactor entering `saddle_tail_pointwise_le` for $1 \le p \le 2$. -/
 def saddleGaussPref (q : ℕ) (p : ℝ) : ℝ :=
   if p < 2 then ((saddlePoint q (1 / p - 1 / 2) + 1) *
     (realSphericalEigenvalue q 0) ^ (1 / 2 : ℝ)) ^ p
   else 1 / saddleCurv q (1 / p - 1 / 2)
+
 /-- Definitional unfolding of `ProbabilityTheory.saddleGaussPref`. -/
 theorem saddleGaussPref_def (q : ℕ) (p : ℝ) :
     saddleGaussPref q p =
       if p < 2 then ((saddlePoint q (1 / p - 1 / 2) + 1) *
         (realSphericalEigenvalue q 0) ^ (1 / 2 : ℝ)) ^ p
       else 1 / saddleCurv q (1 / p - 1 / 2) := rfl
+
 /-- Strict positivity of `saddleGaussPref q p` for `1 ≤ q` and `0 < p`. -/
 theorem saddleGaussPref_pos {q : ℕ} (hq : 1 ≤ q) {p : ℝ} (hp : 0 < p) :
     0 < saddleGaussPref q p := by
@@ -886,6 +926,7 @@ private lemma saddle_tail_core_le {q : ℕ} (hq : 2 ≤ q) {p : ℝ} (hp1 : 1 �
   exact (hG_mid.trans (mul_le_mul_of_nonneg_left hexp_half
     (show 0 ≤ saddleGaussPref q p * t ^ (saddleTimeExp p - 1 / 2) by positivity))).trans_eq
     (by ring)
+
 private lemma saddle_tail_outer_le {q : ℕ} (hq : 2 ≤ q) {p : ℝ} (hp1 : 1 ≤ p)
     (hp2 : p ≤ 2) {t : ℝ} (hT : max 1 (1 / realSphericalEigenvalue q 0) ≤ t) (n : ℕ)
     (hum : treeDiffusivity q t <

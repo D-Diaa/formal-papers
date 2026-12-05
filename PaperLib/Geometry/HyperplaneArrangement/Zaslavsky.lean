@@ -59,31 +59,40 @@ section Definitions
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- Complement `{x : V | ∀ H ∈ A, x ∉ H}` of a finite real affine hyperplane arrangement `A`. -/
 def setAffineComplement (A : Finset (AffineHyperplane ℝ V)) : Set V := {x : V | ∀ H ∈ A, x ∉ H}
+
 lemma setAffineComplement_def (A : Finset (AffineHyperplane ℝ V)) :
     setAffineComplement A = {x : V | ∀ H ∈ A, x ∉ H} := by rfl
+
 @[simp, grind =] theorem mem_setAffineComplement_iff {A : Finset (AffineHyperplane ℝ V)} {x : V} :
     x ∈ setAffineComplement A ↔ ∀ H ∈ A, x ∉ H := by rfl
+
 /-- `setAffineComplement A` is the complement of the union of all hyperplanes in `A`. -/
 theorem setAffineComplement_eq_compl_biUnion (A : Finset (AffineHyperplane ℝ V)) :
     setAffineComplement A = (⋃ H ∈ A, (H : Set V))ᶜ := by ext x; simp
+
 @[simp] theorem setAffineComplement_empty :
     setAffineComplement (∅ : Finset (AffineHyperplane ℝ V)) = Set.univ := by ext x; simp
+
 /-- Inserting `H₀` removes `(H₀ : Set V)` from `setAffineComplement A`. -/
 theorem setAffineComplement_insert [DecidableEq (AffineHyperplane ℝ V)]
     (H₀ : AffineHyperplane ℝ V) (A : Finset (AffineHyperplane ℝ V)) :
     setAffineComplement (insert H₀ A) = setAffineComplement A \ (H₀ : Set V) := by
   ext x; simp only [mem_setAffineComplement_iff, Finset.mem_insert, forall_eq_or_imp]
   exact ⟨fun ⟨h₀, hA⟩ ↦ ⟨hA, h₀⟩, fun ⟨hA, h₀⟩ ↦ ⟨h₀, hA⟩⟩
+
 /-- A subset `R ⊆ V` is a **region** of `A` if it is the topological connected component inside
 `setAffineComplement A` of some point `x ∈ setAffineComplement A`. -/
 def IsRegion (A : Finset (AffineHyperplane ℝ V)) (R : Set V) : Prop :=
   ∃ x ∈ setAffineComplement A, R = connectedComponentIn (setAffineComplement A) x
+
 lemma isRegion_def (A : Finset (AffineHyperplane ℝ V)) (R : Set V) :
     IsRegion A R ↔
       ∃ x ∈ setAffineComplement A, R = connectedComponentIn (setAffineComplement A) x := by rfl
+
 @[simp, grind =] theorem isRegion_iff {A : Finset (AffineHyperplane ℝ V)} {R : Set V} :
     IsRegion A R ↔
       ∃ x ∈ setAffineComplement A, R = connectedComponentIn (setAffineComplement A) x := by rfl
+
 /-- Bundled topological region (connected component of `setAffineComplement A`) of `A`. -/
 @[expose] def Region (A : Finset (AffineHyperplane ℝ V)) : Type _ := {R : Set V // IsRegion A R}
 
@@ -91,18 +100,24 @@ namespace Region
 variable {A : Finset (AffineHyperplane ℝ V)} (R : Region A) {R₁ R₂ : Region A}
 /-- `SetLike` structure on `Region A` with underlying point set `(R.1 : Set V)`. -/
 instance instSetLike : SetLike (Region A) V := ⟨Subtype.val, fun _ _ h ↦ Subtype.ext h⟩
+
 @[simp] theorem coe_mk (S : Set V) (hS : IsRegion A S) :
     ((⟨S, hS⟩ : Region A) : Set V) = S := by rfl
+
 @[ext] theorem ext (h : ∀ x, x ∈ R₁ ↔ x ∈ R₂) : R₁ = R₂ := SetLike.ext h
+
 /-- Underlying `IsRegion` witness for `R : Region A`. -/
 theorem isRegion : IsRegion A (R : Set V) := R.2
+
 /-- Every region of `A` is nonempty. -/
 theorem nonempty : (R : Set V).Nonempty :=
   let ⟨x, hx, hEq⟩ := isRegion_iff.mp R.isRegion; ⟨x, hEq.symm ▸ mem_connectedComponentIn hx⟩
+
 /-- Every region of `A` is contained in `setAffineComplement A`. -/
 theorem subset_setAffineComplement : (R : Set V) ⊆ setAffineComplement A :=
   let ⟨x, _, hEq⟩ := isRegion_iff.mp R.isRegion
   hEq.symm ▸ connectedComponentIn_subset (setAffineComplement A) x
+
 /-- Every region of `A` is topologically connected. -/
 theorem isConnected : IsConnected (R : Set V) :=
   let ⟨_, hx, hEq⟩ := isRegion_iff.mp R.isRegion
@@ -113,36 +128,47 @@ end Region
 noncomputable def regionOfPoint {A : Finset (AffineHyperplane ℝ V)} {x : V}
     (hx : x ∈ setAffineComplement A) : Region A :=
   ⟨connectedComponentIn (setAffineComplement A) x, ⟨x, hx, rfl⟩⟩
+
 @[simp] theorem coe_regionOfPoint {A : Finset (AffineHyperplane ℝ V)} {x : V}
     (hx : x ∈ setAffineComplement A) :
     (regionOfPoint hx : Set V) = connectedComponentIn (setAffineComplement A) x := by rfl
+
 /-- Every point `x ∈ setAffineComplement A` belongs to `regionOfPoint hx`. -/
 theorem mem_regionOfPoint_self {A : Finset (AffineHyperplane ℝ V)} {x : V}
     (hx : x ∈ setAffineComplement A) : x ∈ regionOfPoint hx := mem_connectedComponentIn hx
+
 /-- Any region `R : Region A` containing `x` equals `regionOfPoint` at `x`. -/
 theorem eq_regionOfPoint_of_mem {A : Finset (AffineHyperplane ℝ V)} {R : Region A} {x : V}
     (hx : x ∈ R) : R = regionOfPoint (R.subset_setAffineComplement hx) :=
   let ⟨_, _, hEq⟩ := isRegion_iff.mp R.isRegion
   SetLike.coe_injective (hEq.trans (connectedComponentIn_eq (hEq ▸ hx)))
+
 /-- Distinct regions of `A` have disjoint underlying point sets. -/
 theorem Region.disjoint_of_ne {A : Finset (AffineHyperplane ℝ V)} {R₁ R₂ : Region A}
     (hne : R₁ ≠ R₂) : Disjoint (R₁ : Set V) (R₂ : Set V) :=
   Set.disjoint_left.mpr fun _ hx₁ hx₂ ↦
     hne ((eq_regionOfPoint_of_mem hx₁).trans (eq_regionOfPoint_of_mem hx₂).symm)
+
 /-- Total number of regions `r(A) = |Region A|` of a finite real affine arrangement `A`. -/
 noncomputable def regionCount (A : Finset (AffineHyperplane ℝ V)) : ℕ := Nat.card (Region A)
+
 lemma regionCount_def (A : Finset (AffineHyperplane ℝ V)) :
     regionCount A = Nat.card (Region A) := by rfl
+
 /-- Ehrenborg's metric subset level `ℓ(R)` of a region `R : Region A`. -/
 noncomputable def regionLevel {A : Finset (AffineHyperplane ℝ V)} (R : Region A) : ℕ :=
   subsetLevel (R : Set V)
+
 lemma regionLevel_def {A : Finset (AffineHyperplane ℝ V)} (R : Region A) :
     regionLevel R = subsetLevel (R : Set V) := by rfl
+
 @[simp] theorem regionLevel_eq_subsetLevel {A : Finset (AffineHyperplane ℝ V)} (R : Region A) :
     regionLevel R = subsetLevel (R : Set V) := by rfl
+
 /-- Number `r_k(A)` of regions of `A` having metric subset level equal to `k`. -/
 noncomputable def regionLevelCount (A : Finset (AffineHyperplane ℝ V)) (k : ℕ) : ℕ :=
   Nat.card {R : Region A // regionLevel R = k}
+
 lemma regionLevelCount_def (A : Finset (AffineHyperplane ℝ V)) (k : ℕ) :
     regionLevelCount A k = Nat.card {R : Region A // regionLevel R = k} := by rfl
 end Definitions
@@ -155,16 +181,20 @@ private lemma mem_iff_toDualPair_eq (H : AffineHyperplane ℝ V) (x : V) :
     x ∈ H ↔ H.toDualPair.1 x = H.toDualPair.2 := by
   conv_lhs => rw [← H.mkOfDual_toDualPair]
   exact AffineHyperplane.mem_mkOfDual_iff H.toDualPair_fst_ne_zero H.toDualPair.2
+
 private lemma direction_eq_ker_toDualPair (H : AffineHyperplane ℝ V) :
     H.direction = LinearMap.ker H.toDualPair.1 := by
   conv_lhs => rw [← H.mkOfDual_toDualPair]
   exact AffineHyperplane.direction_mkOfDual H.toDualPair_fst_ne_zero H.toDualPair.2
+
 private lemma parallel_iff_exists_unit_smul (H₀ H₁ : AffineHyperplane ℝ V) :
     H₀.Parallel H₁ ↔ ∃ u : ℝˣ, H₀.toDualPair.1 = (u : ℝ) • H₁.toDualPair.1 := by
   conv_lhs => rw [← H₀.mkOfDual_toDualPair, ← H₁.mkOfDual_toDualPair]
   exact AffineHyperplane.parallel_mkOfDual_iff _ _ _ _
+
 private lemma exists_apply_ne_zero {f : V →ₗ[ℝ] ℝ} (hf : f ≠ 0) : ∃ v : V, f v ≠ 0 := by
   by_contra h; push Not at h; exact hf (LinearMap.ext h)
+
 private lemma convex_openPolyhedron {ι : Type*} (g : ι → V →ₗ[ℝ] ℝ) (d : ι → ℝ) :
     Convex ℝ (openPolyhedron g d) := fun x hx y hy a b ha hb hab ↦ mem_openPolyhedron_iff.mpr
   fun i ↦ by
@@ -173,6 +203,7 @@ private lemma convex_openPolyhedron {ι : Type*} (g : ι → V →ₗ[ℝ] ℝ) 
     rcases eq_or_lt_of_le ha with rfl | ha'
     · simp only [zero_add, zero_mul] at hab ⊢; rw [hab, one_mul]; exact hyi
     · exact lt_of_eq_of_lt (by rw [← one_mul (d i), ← hab]) (by nlinarith)
+
 private lemma convex_gt_halfspace (f : V →ₗ[ℝ] ℝ) (c : ℝ) : Convex ℝ {x : V | c < f x} :=
   (show {x : V | c < f x} = openPolyhedron (fun _ : Unit ↦ f) (fun _ ↦ c) by ext x; simp) ▸
     convex_openPolyhedron _ _
@@ -181,18 +212,22 @@ private lemma convex_gt_halfspace (f : V →ₗ[ℝ] ℝ) (c : ℝ) : Convex ℝ
 noncomputable def openSignChamber (A : Finset (AffineHyperplane ℝ V)) (σ : ↥A → Bool) : Set V :=
   openPolyhedron (fun H : ↥A ↦ if σ H then H.1.toDualPair.1 else -H.1.toDualPair.1)
     (fun H : ↥A ↦ if σ H then H.1.toDualPair.2 else -H.1.toDualPair.2)
+
 lemma openSignChamber_def (A : Finset (AffineHyperplane ℝ V)) (σ : ↥A → Bool) :
     openSignChamber A σ =
       openPolyhedron (fun H : ↥A ↦ if σ H then H.1.toDualPair.1 else -H.1.toDualPair.1)
         (fun H : ↥A ↦ if σ H then H.1.toDualPair.2 else -H.1.toDualPair.2) := by rfl
+
 @[simp, grind =] theorem mem_openSignChamber_iff {A : Finset (AffineHyperplane ℝ V)}
     {σ : ↥A → Bool} {x : V} : x ∈ openSignChamber A σ ↔ ∀ H : ↥A,
       if σ H then H.1.toDualPair.2 < H.1.toDualPair.1 x
       else H.1.toDualPair.1 x < H.1.toDualPair.2 := by
   rw [openSignChamber_def, mem_openPolyhedron_iff]
   exact forall_congr' fun H ↦ by cases σ H <;> simp
+
 private noncomputable def signVecOfPoint (A : Finset (AffineHyperplane ℝ V)) (x : V) :
     ↥A → Bool := by classical exact fun H ↦ decide (H.1.toDualPair.2 < H.1.toDualPair.1 x)
+
 private lemma mem_openSignChamber_signVecOfPoint {A : Finset (AffineHyperplane ℝ V)} {x : V}
     (hx : x ∈ setAffineComplement A) : x ∈ openSignChamber A (signVecOfPoint A x) := by
   classical rw [mem_openSignChamber_iff]; intro H
@@ -200,9 +235,11 @@ private lemma mem_openSignChamber_signVecOfPoint {A : Finset (AffineHyperplane �
   by_cases hlt : H.1.toDualPair.2 < H.1.toDualPair.1 x
   · simp [hlt]
   · simp [hlt, lt_of_le_of_ne (not_lt.mp hlt) hne]
+
 /-- Every open sign chamber `openSignChamber A σ` is convex. -/
 theorem convex_openSignChamber (A : Finset (AffineHyperplane ℝ V)) (σ : ↥A → Bool) :
     Convex ℝ (openSignChamber A σ) := openSignChamber_def A σ ▸ convex_openPolyhedron _ _
+
 /-- Distinct sign vectors `σ₁ ≠ σ₂` cut out disjoint open sign chambers. -/
 theorem disjoint_openSignChamber {A : Finset (AffineHyperplane ℝ V)} {σ₁ σ₂ : ↥A → Bool}
     (hne : σ₁ ≠ σ₂) : Disjoint (openSignChamber A σ₁) (openSignChamber A σ₂) := by
@@ -213,6 +250,7 @@ theorem disjoint_openSignChamber {A : Finset (AffineHyperplane ℝ V)} {σ₁ σ
   · rw [hσ₁] at h₁; rw [hσ₂] at h₂; exact (lt_asymm (by simpa using h₁) (by simpa using h₂)).elim
   · rw [hσ₁] at h₁; rw [hσ₂] at h₂; exact (lt_asymm (by simpa using h₁) (by simpa using h₂)).elim
   · rfl
+
 /-- `setAffineComplement A` is the union of `openSignChamber A σ` over all `σ : ↥A → Bool`. -/
 theorem setAffineComplement_eq_iUnion_openSignChamber (A : Finset (AffineHyperplane ℝ V)) :
     setAffineComplement A = ⋃ σ : ↥A → Bool, openSignChamber A σ := by
@@ -222,6 +260,7 @@ theorem setAffineComplement_eq_iUnion_openSignChamber (A : Finset (AffineHyperpl
   cases h : σ ⟨H, hH⟩ <;> rw [h] at hσ <;> simp only [Bool.false_eq_true, ↓reduceIte] at hσ
   · exact hσ.ne
   · exact hσ.ne'
+
 private lemma exists_forall_toDualPair_ne_zero (A : Finset (AffineHyperplane ℝ V)) :
     ∃ v : V, ∀ H ∈ A, H.toDualPair.1 v ≠ 0 := by
   classical induction A using Finset.induction_on with
@@ -238,6 +277,7 @@ private lemma exists_forall_toDualPair_ne_zero (A : Finset (AffineHyperplane ℝ
           by rw [div_eq_iff hfv]; linarith⟩)
     · exact ht (Finset.mem_image.mpr ⟨H, Finset.mem_insert_of_mem hHB,
         by rw [div_eq_iff (hv H hHB)]; linarith⟩)
+
 /-- Every finite real affine hyperplane arrangement `A` has a nonempty complement. -/
 theorem setAffineComplement_nonempty (A : Finset (AffineHyperplane ℝ V)) :
     (setAffineComplement A).Nonempty := by
@@ -246,9 +286,11 @@ theorem setAffineComplement_nonempty (A : Finset (AffineHyperplane ℝ V)) :
   refine ⟨t • v, fun H hH hx ↦ notMem_finset_sum_abs_add_one bad ?_⟩
   rw [mem_iff_toDualPair_eq, map_smul, smul_eq_mul] at hx
   exact Finset.mem_image.mpr ⟨H, hH, by rw [div_eq_iff (hv H hH)]; dsimp [t] at hx; linarith⟩
+
 /-- Every finite real affine arrangement `A` has at least one region. -/
 instance instNonemptyRegion (A : Finset (AffineHyperplane ℝ V)) : Nonempty (Region A) :=
   let ⟨_, hx⟩ := setAffineComplement_nonempty A; ⟨regionOfPoint hx⟩
+
 /-- The empty arrangement on `V` has `regionCount` equal to `1`. -/
 @[simp] theorem regionCount_empty : regionCount (∅ : Finset (AffineHyperplane ℝ V)) = 1 := by
   have : Unique (Region (∅ : Finset (AffineHyperplane ℝ V))) :=
@@ -269,6 +311,7 @@ theorem isOpen_openSignChamber (A : Finset (AffineHyperplane ℝ V)) (σ : ↥A 
       openPolyhedron g d = ⋂ H : ↥A, {x : V | d H < g H x} := fun _ _ ↦ by ext x; simp
   rw [openSignChamber_def, heq]; exact isOpen_iInter_of_finite fun _ ↦
     isOpen_lt continuous_const (LinearMap.continuous_of_finiteDimensional _)
+
 private lemma connectedComponentIn_eq_openSignChamber {A : Finset (AffineHyperplane ℝ V)}
     {σ : ↥A → Bool} {x : V} (hx : x ∈ openSignChamber A σ) :
     connectedComponentIn (setAffineComplement A) x = openSignChamber A σ := by
@@ -284,6 +327,7 @@ private lemma connectedComponentIn_eq_openSignChamber {A : Finset (AffineHyperpl
     exact if hρ : ρ = σ then Or.inl (hρ ▸ hzρ) else Or.inr (Set.mem_iUnion.mpr ⟨⟨ρ, hρ⟩, hzρ⟩)
   · rw [Set.disjoint_left]; intro z hzσ hzV; obtain ⟨⟨ρ, hρ⟩, hzρ⟩ := Set.mem_iUnion.mp hzV
     exact Set.disjoint_left.mp (disjoint_openSignChamber hρ.symm) hzσ hzρ
+
 /-- In finite dimensions, `R ⊆ V` is a region of `A` iff `R` is a nonempty `openSignChamber A σ`. -/
 theorem isRegion_iff_exists_openSignChamber (A : Finset (AffineHyperplane ℝ V)) (R : Set V) :
     IsRegion A R ↔ ∃ σ : ↥A → Bool, R.Nonempty ∧ R = openSignChamber A σ := by
@@ -293,14 +337,17 @@ theorem isRegion_iff_exists_openSignChamber (A : Finset (AffineHyperplane ℝ V)
   · rintro ⟨σ, ⟨x, hx⟩, rfl⟩
     exact ⟨x, setAffineComplement_eq_iUnion_openSignChamber A ▸ Set.mem_iUnion.mpr ⟨σ, hx⟩,
       (connectedComponentIn_eq_openSignChamber hx).symm⟩
+
 /-- Every region of `A` in a finite-dimensional real normed space is an open set. -/
 theorem Region.isOpen {A : Finset (AffineHyperplane ℝ V)} (R : Region A) : IsOpen (R : Set V) :=
   let ⟨σ, _, hEq⟩ := (isRegion_iff_exists_openSignChamber A (R : Set V)).mp R.isRegion
   hEq ▸ isOpen_openSignChamber A σ
+
 /-- Every region of `A` in a finite-dimensional real normed space is convex. -/
 theorem Region.convex {A : Finset (AffineHyperplane ℝ V)} (R : Region A) : Convex ℝ (R : Set V) :=
   let ⟨σ, _, hEq⟩ := (isRegion_iff_exists_openSignChamber A (R : Set V)).mp R.isRegion
   hEq ▸ convex_openSignChamber A σ
+
 /-- Bijection between `Region A` and nonempty open sign chambers of `A`. -/
 noncomputable def regionEquivSignChamber (A : Finset (AffineHyperplane ℝ V)) :
     Region A ≃ {σ : ↥A → Bool // (openSignChamber A σ).Nonempty} where
@@ -319,19 +366,24 @@ noncomputable def regionEquivSignChamber (A : Finset (AffineHyperplane ℝ V)) :
     have hx_s : R.nonempty.some ∈ openSignChamber A s.1 := R.nonempty.some_mem
     by_contra hne; exact Set.disjoint_left.mp (disjoint_openSignChamber hne)
       (mem_openSignChamber_signVecOfPoint (R.subset_setAffineComplement hx_s)) hx_s
+
 /-- Finite type instance on `Region A` in finite dimensions. -/
 noncomputable instance instFintypeRegion (A : Finset (AffineHyperplane ℝ V)) :
     Fintype (Region A) := by classical exact Fintype.ofEquiv _ (regionEquivSignChamber A).symm
+
 @[simp] theorem card_region_eq_regionCount (A : Finset (AffineHyperplane ℝ V)) :
     Fintype.card (Region A) = regionCount A := Nat.card_eq_fintype_card.symm
+
 /-- Every finite real affine arrangement on a finite-dimensional real normed space has strictly
 positive `regionCount`. -/
 theorem regionCount_pos (A : Finset (AffineHyperplane ℝ V)) : 0 < regionCount A := by
   rw [← card_region_eq_regionCount]; exact Fintype.card_pos
+
 /-- The metric subset level of any region `R : Region A` is bounded above by `finrank ℝ V`. -/
 theorem regionLevel_le_finrank {A : Finset (AffineHyperplane ℝ V)} (R : Region A) :
     regionLevel R ≤ finrank ℝ V := by
   rw [regionLevel_eq_subsetLevel]; exact subsetLevel_le_finrank (R : Set V)
+
 /-- There are no regions of level strictly greater than `finrank ℝ V`. -/
 theorem regionLevelCount_eq_zero_of_gt (A : Finset (AffineHyperplane ℝ V)) {k : ℕ}
     (hk : finrank ℝ V < k) : regionLevelCount A k = 0 := by
@@ -339,6 +391,7 @@ theorem regionLevelCount_eq_zero_of_gt (A : Finset (AffineHyperplane ℝ V)) {k 
   have : IsEmpty {R : Region A // regionLevel R = k} :=
     ⟨fun ⟨R, hR⟩ ↦ by have := regionLevel_le_finrank R; omega⟩
   exact Nat.card_of_isEmpty
+
 /-- Summing `regionLevelCount A k` over `k ∈ {0, ..., finrank ℝ V}` recovers `regionCount A`. -/
 theorem sum_regionLevelCount (A : Finset (AffineHyperplane ℝ V)) :
     ∑ k ∈ Finset.range (finrank ℝ V + 1), regionLevelCount A k = regionCount A := by
@@ -399,17 +452,22 @@ def regionEquivMapAffine : Region A ≃ Region (mapAffine e A) where
     change y ∈ e '' (e.symm '' (R' : Set W)) ↔ y ∈ R'
     exact ⟨fun ⟨_, ⟨z, hz, hzx⟩, hxy⟩ ↦ by rwa [← hxy, ← hzx, e.apply_symm_apply],
       fun hy ↦ ⟨e.symm y, ⟨y, hy, rfl⟩, e.apply_symm_apply y⟩⟩
+
 @[simp, grind =] theorem coe_regionEquivMapAffine (R : Region A) :
     (regionEquivMapAffine e A R : Set W) = e '' (R : Set V) := by rfl
+
 @[simp, grind =] theorem coe_regionEquivMapAffine_symm (R' : Region (mapAffine e A)) :
     ((regionEquivMapAffine e A).symm R' : Set V) = e.symm '' (R' : Set W) := by rfl
+
 /-- `regionEquivMapAffine` preserves `regionLevel`. -/
 theorem regionLevel_regionEquivMapAffine (R : Region A) :
     regionLevel (regionEquivMapAffine e A R) = regionLevel R := by
   rw [regionLevel_eq_subsetLevel, regionLevel_eq_subsetLevel, coe_regionEquivMapAffine,
     subsetLevel_image_affineEquiv]
+
 @[simp] theorem regionCount_mapAffine : regionCount (mapAffine e A) = regionCount A :=
   Nat.card_congr (regionEquivMapAffine e A).symm
+
 @[simp] theorem regionLevelCount_mapAffine (k : ℕ) :
     regionLevelCount (mapAffine e A) k = regionLevelCount A k := by
   rw [regionLevelCount_def, regionLevelCount_def]
@@ -427,6 +485,7 @@ variable {K V P W Q : Type*} [Field K] [AddCommGroup V] [Module K V] [AffineSpac
   ext K'; simp only [mem_restrictAffine_iff, Finset.mem_insert]
   exact ⟨fun ⟨H, hH, hne, hinter, hEq⟩ ↦ ⟨H, hH.resolve_left hne, hne, hinter, hEq⟩,
     fun ⟨H, hH, hne, hinter, hEq⟩ ↦ ⟨H, Or.inr hH, hne, hinter, hEq⟩⟩
+
 @[simp] theorem restrictAlong_insert_self (A : Finset (AffineHyperplane K P))
     (H₀ : AffineHyperplane K P) (e : ↥H₀ ≃ᵃ[K] Q) :
     restrictAlong (insert H₀ A) H₀ e = restrictAlong A H₀ e := by
@@ -534,6 +593,7 @@ noncomputable def splitRegionEquivRestrict
     exact (eq_regionOfPoint_of_mem (R := Q')
       ⟨e.symm w, mem_regionOfPoint_self hgwM, e.apply_symm_apply w⟩).trans
       (eq_regionOfPoint_of_mem hwQ).symm
+
 @[simp] theorem coe_splitRegionEquivRestrict
     {A : Finset (AffineHyperplane ℝ V)} {H₀ : AffineHyperplane ℝ V} (hH₀ : H₀ ∉ A)
     (e : ↥H₀ ≃ᵃ[ℝ] W) (s : {R : Region A // ((R : Set V) ∩ (H₀ : Set V)).Nonempty}) :
@@ -598,6 +658,7 @@ private noncomputable def regionInsertFun :
       ⟨(R : Set V) ∩ {x : V | -c R < (-f R) x}, isRegion_insert_gt hneg_iff
         (split_gt_nonempty (neg_ne_zero.mpr (hf_ne R))
           (let ⟨x₀, hx₀R, hx₀H⟩ := hR; ⟨x₀, hx₀R, (hneg_iff x₀).mp hx₀H⟩))⟩
+
 private lemma coe_regionInsertFun_inl (R : Region A)
     [Decidable ((R : Set V) ∩ (H₀ : Set V)).Nonempty] :
     (regionInsertFun A H₀ f c hf_ne hH₀_iff (Sum.inl R) : Set V) =
@@ -605,6 +666,7 @@ private lemma coe_regionInsertFun_inl (R : Region A)
       else (R : Set V) := by
   by_cases hR : ((R : Set V) ∩ (H₀ : Set V)).Nonempty <;>
     { simp only [regionInsertFun, hR, ↓reduceDIte, ↓reduceIte]; rfl }
+
 private lemma coe_regionInsertFun_inr
     (s : {R : Region A // ((R : Set V) ∩ (H₀ : Set V)).Nonempty}) :
     (regionInsertFun A H₀ f c hf_ne hH₀_iff (Sum.inr s) : Set V) =
@@ -612,6 +674,7 @@ private lemma coe_regionInsertFun_inr
   rcases s with ⟨R, hR⟩
   change (R : Set V) ∩ {x : V | -c R < (-f R) x} = (R : Set V) ∩ {x : V | f R x < c R}
   ext x; simp
+
 private lemma regionInsertFun_bijective :
     Function.Bijective (regionInsertFun A H₀ f c hf_ne hH₀_iff) := by
   classical
@@ -668,6 +731,7 @@ theorem regionCount_insert_of_notMem [DecidableEq (AffineHyperplane ℝ V)]
       (fun _ ↦ H₀.toDualPair.1) (fun _ ↦ H₀.toDualPair.2)
       (fun _ ↦ H₀.toDualPair_fst_ne_zero) (fun _ x ↦ mem_iff_toDualPair_eq H₀ x)))
   rw [regionCount_def, regionCount_def, regionCount_def, ← Nat.card_congr eqv, Nat.card_sum]
+
 /-- Deletion–restriction recurrence for `regionCount` along `H₀ ∈ A` and `e : ↥H₀ ≃ᵃ[ℝ] W`. -/
 theorem regionCount_eq_add_restrictAlong [DecidableEq (AffineHyperplane ℝ V)]
     {A : Finset (AffineHyperplane ℝ V)} {H₀ : AffineHyperplane ℝ V} (hH₀ : H₀ ∈ A)
@@ -675,6 +739,7 @@ theorem regionCount_eq_add_restrictAlong [DecidableEq (AffineHyperplane ℝ V)]
     regionCount A = regionCount (A.erase H₀) + regionCount (restrictAlong A H₀ e) := by
   have h := regionCount_insert_of_notMem (Finset.notMem_erase H₀ A) e
   rwa [Finset.insert_erase hH₀] at h
+
 private lemma card_restrictAlong_lt {U Q : Type*} [AddCommGroup U] [Module ℝ U]
     [AddCommGroup Q] [Module ℝ Q] {A : Finset (AffineHyperplane ℝ U)}
     {H₀ : AffineHyperplane ℝ U} (hH₀ : H₀ ∈ A) (e : ↥H₀ ≃ᵃ[ℝ] Q) :
@@ -692,6 +757,7 @@ private lemma card_restrictAlong_lt {U Q : Type*} [AddCommGroup U] [Module ℝ U
     ⟨Finset.filter_subset _ A, fun h ↦ (Finset.mem_filter.mp (h hH₀)).2.1 rfl⟩
   exact (Finset.card_le_card hsub).trans_lt
     (Finset.card_image_le.trans_lt (by rwa [Finset.card_attach]))
+
 /-- **Zaslavsky's Theorem**: the number of regions `regionCount A` of any finite real affine
 hyperplane arrangement `A` on a finite-dimensional real normed space `V` equals
 `(-1) ^ (finrank ℝ V) * (charPolySet A).eval (-1)`. -/
@@ -739,6 +805,7 @@ theorem regionLevel_eq_finrank_of_zero_mem {A : Finset (AffineHyperplane ℝ V)}
       smul_eq_mul] at hxH hyH ⊢; linarith [mul_nonpos_of_nonneg_of_nonpos ht hyH.le]
   · rw [h] at hxH hyH; simp only [↓reduceIte, map_add, map_smul, smul_eq_mul] at hxH hyH ⊢
     linarith [mul_nonneg ht hyH.le]
+
 /-- For a central arrangement `A` (`(0 : V) ∈ H` for all `H ∈ A`), `regionLevelCount A k` equals
 `regionCount A` at `k = finrank ℝ V` and `0` for all `k ≠ finrank ℝ V`. -/
 theorem regionLevelCount_of_zero_mem {A : Finset (AffineHyperplane ℝ V)}
@@ -753,6 +820,7 @@ theorem regionLevelCount_of_zero_mem {A : Finset (AffineHyperplane ℝ V)}
     have : IsEmpty {R : Region A // regionLevel R = k} :=
       ⟨fun ⟨R, hR⟩ ↦ hk (hR.symm.trans (regionLevel_eq_finrank_of_zero_mem h0 R))⟩
     exact Nat.card_of_isEmpty
+
 /-- Level counts of the empty arrangement on `V`: `1` at `k = finrank ℝ V` and `0` otherwise. -/
 theorem regionLevelCount_empty (k : ℕ) :
     regionLevelCount (∅ : Finset (AffineHyperplane ℝ V)) k =
@@ -909,6 +977,7 @@ theorem regionLevelCount_insert_of_parallel [DecidableEq (AffineHyperplane ℝ V
     (q := fun S : Region (insert H₀ A) ↦ regionLevel S = k) fun s ↦ by rw [hlvl])
   rw [regionLevelCount_def, regionLevelCount_def, regionLevelCount_def,
     ← Nat.card_congr eqv_k, Nat.card_sum]
+
 /-- Adjoining a hyperplane `H₀ ∉ A` parallel to an existing hyperplane in `A` preserves the number
 of top-level (`finrank ℝ V`) regions. -/
 theorem regionLevelCount_insert_top_of_parallel [DecidableEq (AffineHyperplane ℝ V)]
@@ -927,38 +996,50 @@ end CentralAndParallelLevels
 
 section EuclideanWitnesses
 private abbrev E2 : Type := EuclideanSpace ℝ (Fin 2)
+
 private abbrev PlaneArr : Type := Finset (AffineHyperplane ℝ E2)
+
 private def euclidCoordForm (i : Fin 2) : E2 →ₗ[ℝ] ℝ :=
   { toFun := fun x ↦ x i, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] private lemma euclidCoordForm_apply (i : Fin 2) (x : E2) : euclidCoordForm i x = x i := rfl
+
 private lemma euclidCoordForm_ne_zero (i : Fin 2) : euclidCoordForm i ≠ 0 := fun h ↦ by
   fin_cases i
   · have := LinearMap.congr_fun h (!₂[1, 0] : E2); simp at this
   · have := LinearMap.congr_fun h (!₂[0, 1] : E2); simp at this
+
 /-- Coordinate line `{x : ℝ² | x 0 = 0}` in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def euclidLineXZero : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 2)) :=
   AffineHyperplane.mkOfDual (euclidCoordForm_ne_zero 0) 0
+
 /-- Shifted coordinate line `{x : ℝ² | x 0 = 1}` in `EuclideanSpace ℝ (Fin 2)`, parallel to
 `euclidLineXZero`. -/
 noncomputable def euclidLineXOne : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 2)) :=
   AffineHyperplane.mkOfDual (euclidCoordForm_ne_zero 0) 1
+
 /-- Second coordinate axis `{x : ℝ² | x 1 = 0}` in `EuclideanSpace ℝ (Fin 2)`, transverse to
 `euclidLineXZero`. -/
 noncomputable def euclidLineYZero : AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 2)) :=
   AffineHyperplane.mkOfDual (euclidCoordForm_ne_zero 1) 0
+
 private lemma euclidLineXOne_ne_euclidLineXZero : euclidLineXOne ≠ euclidLineXZero := fun h ↦ by
   have h0 : (0 : E2) ∈ euclidLineXZero := by simp [euclidLineXZero]
   rw [← h] at h0; simp [euclidLineXOne] at h0
+
 private lemma euclidLineYZero_ne_euclidLineXZero : euclidLineYZero ≠ euclidLineXZero := fun h ↦ by
   have h1 : (!₂[0, 1] : E2) ∈ euclidLineXZero := by simp [euclidLineXZero]
   rw [← h] at h1; simp [euclidLineYZero] at h1
+
 /-- Two-line arrangement `{x₀ = 0, x₀ = 1}` of parallel lines in `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def euclidParallelLines : Finset (AffineHyperplane ℝ (EuclideanSpace ℝ (Fin 2))) := by
   classical exact insert euclidLineXOne {euclidLineXZero}
+
 private lemma regionCount_singleton_euclidLineXZero :
     regionCount ({euclidLineXZero} : PlaneArr) = 2 := by
   have h := regionCount_cast_eq_neg_one_pow_mul_eval_neg_one ({euclidLineXZero} : PlaneArr)
   rw [charPolySet_singleton, finrank_euclideanSpace_fin] at h; norm_num at h; exact_mod_cast h
+
 /-- Positive benchmark witness for `regionLevelCount_insert_of_parallel`: `{x₀ = 0, x₀ = 1}` in
 `EuclideanSpace ℝ (Fin 2)` has `2` regions of level `2`, `1` strip region of level `1`, and `0`
 regions of any other level. -/
@@ -992,11 +1073,13 @@ theorem regionLevelCount_euclidParallelLines (k : ℕ) :
   · rcases eq_or_ne k 1 with rfl | hk1
     · simp
     · simp [hk2, hk1]
+
 /-- Positive benchmark witness: two parallel lines `{x₀ = 0, x₀ = 1}` in `EuclideanSpace ℝ (Fin 2)`
 divide the plane into `3` regions. -/
 theorem regionCount_euclidParallelLines : regionCount euclidParallelLines = 3 := by
   rw [← sum_regionLevelCount euclidParallelLines, finrank_euclideanSpace_fin]
   simp [Finset.sum_range_succ, regionLevelCount_euclidParallelLines]
+
 /-- Hypothesis-sharpness counterexample for `regionLevelCount_insert_of_parallel` and
 `regionLevelCount_insert_top_of_parallel`: when `H₀ = {x₁ = 0}` is adjoined to `A = {{x₀ = 0}}` in
 `EuclideanSpace ℝ (Fin 2)` without parallelism, `H₀ ∉ A` and `¬ ∃ H₁ ∈ A, H₀.Parallel H₁`, and at

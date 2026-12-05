@@ -48,9 +48,11 @@ namespace MeasureTheory
 
 /-- Spectral counting function $N(\lambda) := \#\{k \in \mathbb{N} : \lambda_k \le \lambda\}$. -/
 noncomputable def spectralCountLe (ev : ℕ → ℝ) (lam : ℝ) : ℕ := ({k : ℕ | ev k ≤ lam}).ncard
+
 /-- Unfolding lemma for `MeasureTheory.spectralCountLe`. -/
 lemma spectralCountLe_def : spectralCountLe =
     fun (ev : ℕ → ℝ) (lam : ℝ) ↦ ({k : ℕ | ev k ≤ lam}).ncard := by ext; simp only [spectralCountLe]
+
 /-- Pointwise evaluation of `MeasureTheory.spectralCountLe`. -/
 @[simp, grind =] lemma spectralCountLe_apply (ev : ℕ → ℝ) (lam : ℝ) :
     spectralCountLe ev lam = ({k : ℕ | ev k ≤ lam}).ncard := by simp only [spectralCountLe]
@@ -59,17 +61,20 @@ private lemma finite_setOf_le_of_tendsto {ev : ℕ → ℝ} (hev : Tendsto ev at
     ({k : ℕ | ev k ≤ lam}).Finite := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp (hev.eventually_gt_atTop lam)
   exact (Set.finite_Iio N).subset fun k hk ↦ lt_of_not_ge fun h ↦ not_le.mpr (hN k h) hk
+
 /-- When `ev` tends to $+\infty$, `spectralCountLe ev` is monotone. -/
 theorem spectralCountLe_mono {ev : ℕ → ℝ} (hev : Tendsto ev atTop atTop) :
     Monotone (spectralCountLe ev) := fun _ b hab ↦ by
   simp only [spectralCountLe_apply]
   exact Set.ncard_le_ncard (fun _ hk ↦ le_trans hk hab) (finite_setOf_le_of_tendsto hev b)
+
 /-- If every entry of `ev` strictly exceeds `lam`, then `spectralCountLe ev lam = 0`. -/
 theorem spectralCountLe_eq_zero_of_lt {ev : ℕ → ℝ} {lam : ℝ} (h : ∀ k, lam < ev k) :
     spectralCountLe ev lam = 0 := by
   have he : {k : ℕ | ev k ≤ lam} = ∅ :=
     Set.eq_empty_iff_forall_notMem.mpr fun k hk ↦ (not_le.mpr (h k)) hk
   simp [spectralCountLe_apply, he]
+
 /-- For nonnegative `ev` and `lam ≥ 0`, taking square roots preserves `spectralCountLe`. -/
 theorem spectralCountLe_sqrt_eq {ev : ℕ → ℝ} (hev : ∀ k, 0 ≤ ev k) {lam : ℝ} (hlam : 0 ≤ lam) :
     spectralCountLe (fun k ↦ Real.sqrt (ev k)) (Real.sqrt lam) = spectralCountLe ev lam := by
@@ -204,29 +209,37 @@ private lemma unitBandWeight_eq_fourierIntegral (v : ℝ) :
 /-- Even unit-mass mollifier $\rho(s) := \int_{\mathbb{R}} \Psi(t)\,\Psi(t - s)\,\mathrm{d}t$. -/
 noncomputable def hormanderMollifier (s : ℝ) : ℝ :=
   ∫ t : ℝ, unitBandWeight t * unitBandWeight (t - s)
+
 /-- Rescaled Hörmander–Levitan mollifier $\rho_R(s) := R\,\rho(R s)$. -/
 noncomputable def hormanderMollifierScale (R s : ℝ) : ℝ := R * hormanderMollifier (R * s)
+
 /-- Unfolding lemma for `MeasureTheory.hormanderMollifier`. -/
 lemma hormanderMollifier_def : hormanderMollifier =
     fun s : ℝ ↦ ∫ t : ℝ, unitBandWeight t * unitBandWeight (t - s) := by
   ext; simp only [hormanderMollifier]
+
 /-- Unfolding lemma for `MeasureTheory.hormanderMollifierScale`. -/
 lemma hormanderMollifierScale_def (R : ℝ) : hormanderMollifierScale R =
     fun s : ℝ ↦ R * hormanderMollifier (R * s) := by ext; simp only [hormanderMollifierScale]
+
 /-- Pointwise evaluation of `MeasureTheory.hormanderMollifier`. -/
 lemma hormanderMollifier_apply (s : ℝ) : hormanderMollifier s =
     ∫ t : ℝ, unitBandWeight t * unitBandWeight (t - s) := by simp only [hormanderMollifier]
+
 /-- Pointwise evaluation of `MeasureTheory.hormanderMollifierScale`. -/
 lemma hormanderMollifierScale_apply (R s : ℝ) :
     hormanderMollifierScale R s = R * hormanderMollifier (R * s) := by
   simp only [hormanderMollifierScale]
+
 /-- At bandwidth $R = 0$, the rescaled mollifier vanishes identically. -/
 @[simp, grind =] lemma hormanderMollifierScale_zero_left (s : ℝ) :
     hormanderMollifierScale 0 s = 0 := by simp [hormanderMollifierScale_apply]
+
 /-- The Hörmander–Levitan mollifier is nonnegative everywhere on $\mathbb{R}$. -/
 theorem hormanderMollifier_nonneg (s : ℝ) : 0 ≤ hormanderMollifier s := by
   rw [hormanderMollifier_apply]
   exact integral_nonneg fun t ↦ mul_nonneg (unitBandWeight_nonneg t) (unitBandWeight_nonneg _)
+
 /-- The Hörmander–Levitan mollifier is even: $\rho(-s) = \rho(s)$. -/
 theorem hormanderMollifier_even (s : ℝ) : hormanderMollifier (-s) = hormanderMollifier s := by
   simp only [hormanderMollifier_apply, sub_neg_eq_add]
@@ -251,9 +264,11 @@ private lemma integrable_unitBandWeight_prod :
     simp_rw [Real.norm_of_nonneg (mul_nonneg (unitBandWeight_nonneg t) (unitBandWeight_nonneg _))]
     rw [integral_const_mul, integral_sub_left_eq_self, integral_unitBandWeight, mul_one]
   simpa only [Function.uncurry_apply_pair, hnorm] using integrable_unitBandWeight
+
 /-- The Hörmander–Levitan mollifier is integrable on $\mathbb{R}$. -/
 theorem integrable_hormanderMollifier : Integrable hormanderMollifier :=
   integrable_unitBandWeight_prod.integral_prod_left
+
 /-- The Hörmander–Levitan mollifier has total integral $1$ over $\mathbb{R}$. -/
 @[simp, grind =] theorem integral_hormanderMollifier : (∫ s : ℝ, hormanderMollifier s) = 1 := by
   simp_rw [hormanderMollifier_apply]; rw [integral_integral_swap integrable_unitBandWeight_prod]
@@ -449,11 +464,13 @@ theorem integrable_hormanderMollifier_mul_one_add_abs_pow (m : ℕ) :
 
 private lemma hormanderMollifierScale_nonneg {R : ℝ} (hR : 0 ≤ R) (s : ℝ) :
     0 ≤ hormanderMollifierScale R s := mul_nonneg hR (hormanderMollifier_nonneg (R * s))
+
 private lemma integral_hormanderMollifierScale {R : ℝ} (hR : 0 < R) :
     (∫ s : ℝ, hormanderMollifierScale R s) = 1 := by
   simp_rw [hormanderMollifierScale_apply]
   rw [integral_const_mul, Measure.integral_comp_mul_left, abs_inv, abs_of_pos hR, smul_eq_mul,
     integral_hormanderMollifier, mul_one, mul_inv_cancel₀ hR.ne']
+
 private lemma exists_pos_lower_bound_hormanderMollifierScale {R : ℝ} (hR : 0 < R) :
     ∃ a > 0, ∃ c₀ > 0, ∀ s ∈ Icc (-a) a, c₀ ≤ hormanderMollifierScale R s := by
   obtain ⟨a, ha, c₀, hc₀, hbound⟩ := exists_pos_lower_bound_hormanderMollifier
@@ -462,6 +479,7 @@ private lemma exists_pos_lower_bound_hormanderMollifierScale {R : ℝ} (hR : 0 <
   refine mul_le_mul_of_nonneg_left (hbound (R * s) ⟨?_, ?_⟩) hR.le
   · have h1 := mul_le_mul_of_nonneg_left hs.1 hR.le; rwa [mul_neg, mul_div_cancel₀ _ hR.ne'] at h1
   · have h2 := mul_le_mul_of_nonneg_left hs.2 hR.le; rwa [mul_div_cancel₀ _ hR.ne'] at h2
+
 private lemma integrable_hormanderMollifierScale_mul_one_add_abs_pow {R : ℝ} (hR : 0 < R) (m : ℕ) :
     Integrable (fun s : ℝ ↦ hormanderMollifierScale R s * (1 + |s|) ^ m) := by
   set K : ℝ := max 1 R⁻¹

@@ -63,6 +63,7 @@ def djStrip (p₀ : ℝ) : Set (ℝ × ℝ) := {qp | p₀ < qp.2 ∧ qp.2 < 0}
 
 /-- Definitional set formula for `djStrip`. -/
 lemma djStrip_def (p₀ : ℝ) : djStrip p₀ = {qp | p₀ < qp.2 ∧ qp.2 < 0} := rfl
+
 /-- Membership characterization of `djStrip`. -/
 @[simp, grind =] lemma mem_djStrip {p₀ : ℝ} {qp : ℝ × ℝ} :
     qp ∈ djStrip p₀ ↔ p₀ < qp.2 ∧ qp.2 < 0 := Iff.rfl
@@ -77,6 +78,7 @@ def closedDJStrip (p₀ : ℝ) : Set (ℝ × ℝ) := {qp | p₀ ≤ qp.2 ∧ qp.
 
 /-- Definitional set formula for `closedDJStrip`. -/
 lemma closedDJStrip_def (p₀ : ℝ) : closedDJStrip p₀ = {qp | p₀ ≤ qp.2 ∧ qp.2 ≤ 0} := rfl
+
 /-- Membership characterization of `closedDJStrip`. -/
 @[simp, grind =] lemma mem_closedDJStrip {p₀ : ℝ} {qp : ℝ × ℝ} :
     qp ∈ closedDJStrip p₀ ↔ p₀ ≤ qp.2 ∧ qp.2 ≤ 0 := Iff.rfl
@@ -117,10 +119,13 @@ lemma djMatrix_def (r s : ℝ) :
 
 /-- $(0, 0)$ entry of `djMatrix`. -/
 @[simp, grind =] lemma djMatrix_zero_zero (r s : ℝ) : djMatrix r s 0 0 = 1 := rfl
+
 /-- $(0, 1)$ entry of `djMatrix`. -/
 @[simp, grind =] lemma djMatrix_zero_one (r s : ℝ) : djMatrix r s 0 1 = -(r / s) := rfl
+
 /-- $(1, 0)$ entry of `djMatrix`. -/
 @[simp, grind =] lemma djMatrix_one_zero (r s : ℝ) : djMatrix r s 1 0 = -(r / s) := rfl
+
 /-- $(1, 1)$ entry of `djMatrix`. -/
 @[simp, grind =] lemma djMatrix_one_one (r s : ℝ) : djMatrix r s 1 1 = (1 + r ^ 2) / s ^ 2 := rfl
 
@@ -176,16 +181,20 @@ variable {p₀ g Q : ℝ} {γ : ℝ → ℝ} {h : ℝ → ℝ → ℝ}
 /-- Strict negativity of the relative mass flux $p_0 < 0$. -/
 theorem SatisfiesDJHeightProblem.flux_neg (hh : SatisfiesDJHeightProblem p₀ g Q γ h) : p₀ < 0 :=
   hh.1
+
 /-- Strict positivity $\partial_p h(q, p) > 0$ throughout $\overline{R}_{\mathrm{DJ}}(p_0)$. -/
 theorem SatisfiesDJHeightProblem.partialY_pos (hh : SatisfiesDJHeightProblem p₀ g Q γ h)
     {qp : ℝ × ℝ} (hqp : qp ∈ closedDJStrip p₀) : 0 < curriedPartialY h qp.1 qp.2 := hh.2.1 qp hqp
+
 /-- Interior quasilinear Dubreil-Jacotin vorticity equation on $R_{\mathrm{DJ}}(p_0)$. -/
 theorem SatisfiesDJHeightProblem.interior_eq (hh : SatisfiesDJHeightProblem p₀ g Q γ h)
     {qp : ℝ × ℝ} (hqp : qp ∈ djStrip p₀) :
     djOperator h qp.1 qp.2 + γ (-qp.2) * curriedPartialY h qp.1 qp.2 = 0 := hh.2.2.1 qp hqp
+
 /-- Flat-bed homogeneous Dirichlet boundary condition $h(q, p_0) = 0$. -/
 theorem SatisfiesDJHeightProblem.bed_eq (hh : SatisfiesDJHeightProblem p₀ g Q γ h) (q : ℝ) :
     h q p₀ = 0 := hh.2.2.2.1 q
+
 /-- Free-surface quadratic oblique boundary condition along $p = 0$. -/
 theorem SatisfiesDJHeightProblem.bernoulli_surface (hh : SatisfiesDJHeightProblem p₀ g Q γ h)
     (q : ℝ) :
@@ -275,6 +284,7 @@ def djLowerEllipticity (M₁ M₂ : ℝ) : ℝ := 1 / (1 + M₁ ^ 2 + M₂ ^ 2)
 /-- Definitional function formula for `djLowerEllipticity`. -/
 lemma djLowerEllipticity_def (M₁ : ℝ) :
     djLowerEllipticity M₁ = fun M₂ ↦ 1 / (1 + M₁ ^ 2 + M₂ ^ 2) := rfl
+
 /-- Pointwise evaluation of `djLowerEllipticity`. -/
 @[simp, grind =] lemma djLowerEllipticity_apply (M₁ M₂ : ℝ) :
     djLowerEllipticity M₁ M₂ = 1 / (1 + M₁ ^ 2 + M₂ ^ 2) := rfl
@@ -291,6 +301,7 @@ def djUpperEllipticity (M₁ m₂ : ℝ) : ℝ := 1 + (1 + M₁ ^ 2) / m₂ ^ 2
 /-- Definitional function formula for `djUpperEllipticity`. -/
 lemma djUpperEllipticity_def (M₁ : ℝ) :
     djUpperEllipticity M₁ = fun m₂ ↦ 1 + (1 + M₁ ^ 2) / m₂ ^ 2 := rfl
+
 /-- Pointwise evaluation of `djUpperEllipticity`. -/
 @[simp, grind =] lemma djUpperEllipticity_apply (M₁ m₂ : ℝ) :
     djUpperEllipticity M₁ m₂ = 1 + (1 + M₁ ^ 2) / m₂ ^ 2 := rfl
@@ -483,6 +494,7 @@ def semiHodographForward (ψ : ℝ → ℝ → ℝ) (xy : ℝ × ℝ) : ℝ × �
 /-- Definitional function formula for `semiHodographForward`. -/
 lemma semiHodographForward_def (ψ : ℝ → ℝ → ℝ) :
     semiHodographForward ψ = fun xy ↦ (xy.1, -ψ xy.1 xy.2) := rfl
+
 /-- Pointwise evaluation of `semiHodographForward`. -/
 @[simp, grind =] lemma semiHodographForward_apply (ψ : ℝ → ℝ → ℝ) (xy : ℝ × ℝ) :
     semiHodographForward ψ xy = (xy.1, -ψ xy.1 xy.2) := rfl
@@ -493,6 +505,7 @@ def semiHodographInverse (d : ℝ) (h : ℝ → ℝ → ℝ) (qp : ℝ × ℝ) :
 /-- Definitional function formula for `semiHodographInverse`. -/
 lemma semiHodographInverse_def (d : ℝ) (h : ℝ → ℝ → ℝ) :
     semiHodographInverse d h = fun qp ↦ (qp.1, h qp.1 qp.2 - d) := rfl
+
 /-- Pointwise evaluation of `semiHodographInverse`. -/
 @[simp, grind =] lemma semiHodographInverse_apply (d : ℝ) (h : ℝ → ℝ → ℝ) (qp : ℝ × ℝ) :
     semiHodographInverse d h qp = (qp.1, h qp.1 qp.2 - d) := rfl
@@ -527,26 +540,32 @@ section PairProperties
 variable {d p₀ : ℝ} {η : ℝ → ℝ} {ψ h : ℝ → ℝ → ℝ}
 /-- Strict negativity of the relative mass flux $p_0 < 0$ for a semi-hodograph pair. -/
 theorem IsSemiHodographPair.flux_neg (hp : IsSemiHodographPair d p₀ η ψ h) : p₀ < 0 := hp.1
+
 /-- Strict positivity of fluid depth $\eta(x) > -d$ for a semi-hodograph pair. -/
 theorem IsSemiHodographPair.bed_lt_surface (hp : IsSemiHodographPair d p₀ η ψ h) (x : ℝ) :
     -d < η x := hp.2.1 x
+
 /-- Absence of stagnation $\partial_y \psi < 0$ on $\overline{\Omega}_{\mathrm{fluid}}(d, \eta)$. -/
 theorem IsSemiHodographPair.partialY_psi_neg (hp : IsSemiHodographPair d p₀ η ψ h) {q : ℝ × ℝ}
     (hq : q ∈ closedFluidDomain d η) : curriedPartialY ψ q.1 q.2 < 0 := hp.2.2.1 q hq
+
 /-- Strict vertical monotonicity $\partial_p h > 0$ on $\overline{R}_{\mathrm{DJ}}(p_0)$. -/
 theorem IsSemiHodographPair.partialY_height_pos (hp : IsSemiHodographPair d p₀ η ψ h)
     {qp : ℝ × ℝ} (hqp : qp ∈ closedDJStrip p₀) :
     0 < curriedPartialY h qp.1 qp.2 := hp.2.2.2.1 qp hqp
+
 /-- Stream-to-height range and left-inverse identity on
 $\overline{\Omega}_{\mathrm{fluid}}(d, \eta)$. -/
 theorem IsSemiHodographPair.height_comp_stream (hp : IsSemiHodographPair d p₀ η ψ h) {q : ℝ × ℝ}
     (hq : q ∈ closedFluidDomain d η) :
     (-ψ q.1 q.2) ∈ Icc p₀ 0 ∧ h q.1 (-ψ q.1 q.2) = q.2 + d := hp.2.2.2.2.1 q hq
+
 /-- Height-to-stream range and right-inverse identity on $\overline{R}_{\mathrm{DJ}}(p_0)$. -/
 theorem IsSemiHodographPair.stream_comp_height (hp : IsSemiHodographPair d p₀ η ψ h)
     {qp : ℝ × ℝ} (hqp : qp ∈ closedDJStrip p₀) :
     (h qp.1 qp.2 - d) ∈ Icc (-d) (η qp.1) ∧ -ψ qp.1 (h qp.1 qp.2 - d) = qp.2 :=
   hp.2.2.2.2.2.1 qp hqp
+
 /-- Surface elevation recovery $\eta(q) = h(q, 0) - d$. -/
 theorem IsSemiHodographPair.surface_eq (hp : IsSemiHodographPair d p₀ η ψ h) (q : ℝ) :
     η q = h q 0 - d := hp.2.2.2.2.2.2 q
@@ -874,6 +893,7 @@ def uniformStream : ℝ → ℝ → ℝ := fun _ y ↦ -y
 
 /-- Definitional function formula for `uniformStream`. -/
 lemma uniformStream_def : uniformStream = fun _ y ↦ -y := rfl
+
 /-- Pointwise evaluation of `uniformStream`. -/
 @[simp, grind =] lemma uniformStream_apply (x y : ℝ) : uniformStream x y = -y := rfl
 
@@ -883,18 +903,22 @@ def uniformHeight : ℝ → ℝ → ℝ := fun _ p ↦ p + 1
 
 /-- Definitional function formula for `uniformHeight`. -/
 lemma uniformHeight_def : uniformHeight = fun _ p ↦ p + 1 := rfl
+
 /-- Pointwise evaluation of `uniformHeight`. -/
 @[simp, grind =] lemma uniformHeight_apply (q p : ℝ) : uniformHeight q p = p + 1 := rfl
 
 /-- Horizontal partial derivative of `uniformStream` vanishes identically. -/
 @[simp] lemma curriedPartialX_uniformStream (x y : ℝ) : curriedPartialX uniformStream x y = 0 := by
   rw [curriedPartialX_apply, uniformStream_def, deriv_const]
+
 /-- Vertical partial derivative of `uniformStream` equals $-1$. -/
 @[simp] lemma curriedPartialY_uniformStream (x y : ℝ) : curriedPartialY uniformStream x y = -1 :=
   curriedPartialY_eq_of_hasDerivAt (hasDerivAt_id y).neg
+
 /-- Horizontal partial derivative of `uniformHeight` vanishes identically. -/
 @[simp] lemma curriedPartialX_uniformHeight (q p : ℝ) : curriedPartialX uniformHeight q p = 0 := by
   rw [curriedPartialX_apply, uniformHeight_def, deriv_const]
+
 /-- Vertical partial derivative of `uniformHeight` equals $1$. -/
 @[simp] lemma curriedPartialY_uniformHeight (q p : ℝ) : curriedPartialY uniformHeight q p = 1 :=
   curriedPartialY_eq_of_hasDerivAt ((hasDerivAt_id p).add_const 1)

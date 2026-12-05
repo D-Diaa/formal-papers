@@ -19,19 +19,18 @@ import TauCeti.Topology.Algebra.Module.Trace
 import TauCeti.Topology.Instances.Matrix
 
 /-!
-# Flat-Chart Half-Space Equivalence, Vanishing Boundary, and Twice-Differentiated PDE
+# Flat-Chart Half-Space Equivalence and Vanishing Boundary
 
-Provides the half-space coordinate transport and twice-differentiated chart PDE machinery for
+Provides the half-space coordinate transport and vanishing-boundary machinery for
 boundary `W^{4,s}` (`s > n`) Monge–Ampère estimates in a `GraphBoundaryChart`:
 
 1. `eucSplitEquiv`, `halfBallEuc`, `ballEuc`: isometric equivalence
    `ℝ^{m+1} ≃ₗᵢ WithLp 2 (ℝ × ℝ^m)` preserving volume and aligning `halfBallOpen m r` with
    `normalHalfSpace 0 ∩ ballEuc m r`, together with `traceCLM` conjugation and matrix inverse
    differentiation helpers.
-2. Vanishing-boundary membership in `W^{1,s}_0(halfBallEuc m r)` for `ζ * ∂_q ∂_p ((u - φ) ∘ c.Φ)`
-   (`p ≠ 0, q ≠ 0`) via `W1p.mem_w1p0Submodule_of_continuousOn_closure`.
-3. Twice-differentiated chart PDE identity and difference identity, plus localized half-space
-   Calderón–Zygmund `L^s` estimates for tangential fourth partials `p ≠ 0, q ≠ 0`.
+2. Smooth cutoffs (`exists_smooth_cutoff_euc`) and vanishing-boundary membership in
+   `W^{1,s}_0(halfBallEuc m r)` for `ζ * ∂_q ∂_p ((u - φ) ∘ c.Φ)` (`p ≠ 0, q ≠ 0`) via
+   `W1p.mem_w1p0Submodule_of_continuousOn_closure`.
 -/
 
 @[expose] public section

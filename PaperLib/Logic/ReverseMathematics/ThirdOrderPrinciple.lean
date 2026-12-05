@@ -88,11 +88,14 @@ section BinaryExpansionUniquenessAndPositivity
 @[expose] def binaryPrefixNat (α : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | m + 1 => 2 * binaryPrefixNat α m + if α m then 1 else 0
+
 /-- Base case `binaryPrefixNat α 0 = 0`. -/
 @[simp, grind =] theorem binaryPrefixNat_zero (α : ℕ → Bool) : binaryPrefixNat α 0 = 0 := rfl
+
 /-- Recursive step for `binaryPrefixNat α (m + 1)`. -/
 @[simp, grind =] theorem binaryPrefixNat_succ (α : ℕ → Bool) (m : ℕ) :
     binaryPrefixNat α (m + 1) = 2 * binaryPrefixNat α m + if α m then 1 else 0 := rfl
+
 /-- The $m$-th partial dyadic sum of $\alpha$ equals `binaryPrefixNat α m / 2^m`. -/
 theorem sum_binaryCantorToReal_eq_binaryPrefixNat (α : ℕ → Bool) :
     ∀ m : ℕ, (∑ n ∈ Finset.range m, (if α n then (1 : ℝ) else 0) / (2 : ℝ) ^ (n + 1)) =
@@ -102,6 +105,7 @@ theorem sum_binaryCantorToReal_eq_binaryPrefixNat (α : ℕ → Bool) :
     rw [Finset.sum_range_succ, sum_binaryCantorToReal_eq_binaryPrefixNat α m, binaryPrefixNat_succ,
       Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, pow_succ]
     cases α m <;> simp <;> ring
+
 /-- Shifting a binary expansion by $2^m$ splits it into `binaryPrefixNat α m` plus the tail. -/
 theorem binaryCantorToReal_mul_two_pow (α : ℕ → Bool) (m : ℕ) :
     (2 : ℝ) ^ m * MeasureTheory.binaryCantorToReal α =
@@ -114,6 +118,7 @@ theorem binaryCantorToReal_mul_two_pow (α : ℕ → Bool) (m : ℕ) :
     rw [show j + m + 1 = (j + 1) + m by omega, pow_add]; ring
   have hm : (2 : ℝ) ^ m ≠ 0 := by positivity
   rw [binaryCantorToReal_eq_tsum, hsplit, htail]; field_simp
+
 /-- Any Cantor sequence $\alpha$ with at least one `false` bit evaluates strictly below $1$. -/
 theorem binaryCantorToReal_lt_one_of_exists_false {α : ℕ → Bool} {k : ℕ} (hk : α k = false) :
     MeasureTheory.binaryCantorToReal α < 1 := by
@@ -141,6 +146,7 @@ theorem binaryCantorToReal_lt_one_of_exists_false {α : ℕ → Bool} {k : ℕ} 
   have hk0 : (if α k then (1 : ℝ) else 0) / (2 : ℝ) ^ (k + 1) = 0 := by simp [hk]
   have hk_pos : (0 : ℝ) < 1 / (2 : ℝ) ^ (k + 1) := by positivity
   simp only [↓reduceIte] at htrue; linarith
+
 /-- If $\alpha$ takes `false` infinitely often, $\beta(\iota_{\mathrm{bin}}(\alpha)) = \alpha$. -/
 theorem realToCantor_binaryCantorToReal_of_forall_exists_false {α : ℕ → Bool}
     (hfalse : ∀ N : ℕ, ∃ k ≥ N, α k = false) :
@@ -163,6 +169,7 @@ theorem realToCantor_binaryCantorToReal_of_forall_exists_false {α : ℕ → Boo
     rw [binaryCantorToReal_mul_two_pow, Nat.floor_eq_iff (by positivity)]
     exact ⟨by linarith, by linarith⟩
   rw [hfl, binaryPrefixNat_succ]; cases α n <;> simp
+
 /-- A real number $r \in \mathbb{R}$ is strictly positive iff $\eta(\beta(r))$ has a zero entry. -/
 theorem pos_iff_exists_cantorToSeq_realToCantor_eq_zero {r : ℝ} :
     0 < r ↔ ∃ j : ℕ, cantorToSeq (MeasureTheory.realToCantor r) j = 0 := by
@@ -176,13 +183,16 @@ theorem pos_iff_exists_cantorToSeq_realToCantor_eq_zero {r : ℝ} :
       have heq := MeasureTheory.binaryCantorToReal_realToCantor (x := r) ⟨hr.le, hr1.le⟩
       rw [hfalse, MeasureTheory.binaryCantorToReal_const_false] at heq; linarith
   · by_contra! hr; simp [cantorToSeq_apply, MeasureTheory.realToCantor_of_nonpos hr] at hj
+
 /-- Least-index real-to-natural map $\min\{n \in \mathbb{N} \mid x_n = y\}$, defaulting to $0$. -/
 noncomputable def leastIndexRealFun (x : ℕ → ℝ) (y : ℝ) : ℕ := by
   classical exact if hex : ∃ n : ℕ, x n = y then Nat.find hex else 0
+
 /-- When $y$ occurs in $x$, `leastIndexRealFun x y` returns a valid index witnessing `x n = y`. -/
 theorem leastIndexRealFun_spec {x : ℕ → ℝ} {y : ℝ} (hex : ∃ n : ℕ, x n = y) :
     x (leastIndexRealFun x y) = y := by
   rw [leastIndexRealFun, dite_eq_left hex]; exact Nat.find_spec hex
+
 /-- When $y$ does not occur in $x$, `leastIndexRealFun x y` defaults to $0$. -/
 theorem leastIndexRealFun_eq_zero_of_forall_ne {x : ℕ → ℝ} {y : ℝ} (hall : ∀ n : ℕ, x n ≠ y) :
     leastIndexRealFun x y = 0 := by
@@ -197,38 +207,48 @@ namespace HenkinHierarchy
 /-- Third-order comprehension principle $\mathsf{BOOT}$ on $\mathcal{M}$. -/
 def ModelsBOOT (M : HenkinHierarchy) : Prop :=
   ∀ Y ∈ M.baireFuns2, ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ f ∈ M.seqs, Y f n = 0
+
 /-- Characterization of `ModelsBOOT`. -/
 theorem modelsBOOT_iff {M : HenkinHierarchy} : ModelsBOOT M ↔
     ∀ Y ∈ M.baireFuns2, ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ f ∈ M.seqs, Y f n = 0 := Iff.rfl
+
 /-- Binary-sequence range existence principle $\mathsf{RANGE}$ on $\mathcal{M}$. -/
 def ModelsRANGE (M : HenkinHierarchy) : Prop :=
   ∀ G ∈ M.baireFuns1, ∃ Z ∈ M.omegaModel,
     ∀ n : ℕ, n ∈ Z ↔ ∃ f ∈ M.seqs, (∀ k : ℕ, f k ≤ 1) ∧ G f = n
+
 /-- Characterization of `ModelsRANGE`. -/
 theorem modelsRANGE_iff {M : HenkinHierarchy} : ModelsRANGE M ↔ ∀ G ∈ M.baireFuns1,
     ∃ Z ∈ M.omegaModel, ∀ n : ℕ, n ∈ Z ↔ ∃ f ∈ M.seqs, (∀ k : ℕ, f k ≤ 1) ∧ G f = n := Iff.rfl
+
 /-- Non-injection uncountability principle $\mathsf{NIN}_{[0, 1]}$ on $\mathcal{M}$. -/
 def ModelsNIN (M : HenkinHierarchy) : Prop :=
   ¬ ∃ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns ∧ Set.InjOn Y (Set.Icc 0 1 ∩ M.reals)
+
 /-- Characterization of `ModelsNIN`. -/
 theorem modelsNIN_iff {M : HenkinHierarchy} : ModelsNIN M ↔ ¬ ∃ Y : ℝ → ℕ,
     (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns ∧ Set.InjOn Y (Set.Icc 0 1 ∩ M.reals) := Iff.rfl
+
 /-- Non-enumeration uncountability principle $\mathsf{NBI}$ on $\mathcal{M}$. -/
 def ModelsNBI (M : HenkinHierarchy) : Prop :=
   ∀ x ∈ M.realSeqs, ∃ y ∈ Set.Icc 0 1 ∩ M.reals, ∀ n : ℕ, x n ≠ y
+
 /-- Characterization of `ModelsNBI`. -/
 theorem modelsNBI_iff {M : HenkinHierarchy} :
     ModelsNBI M ↔ ∀ x ∈ M.realSeqs, ∃ y ∈ Set.Icc 0 1 ∩ M.reals, ∀ n : ℕ, x n ≠ y := Iff.rfl
+
 /-- Countable coding principle $\mathsf{cocode}_0$ on represented subsets $A \subseteq [0, 1]$. -/
 def ModelsCocode0 (M : HenkinHierarchy) : Prop :=
   ∀ A : Set ℝ, A ⊆ Set.Icc 0 1 → M.RepresentsRealSet A →
     ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
       ∃ x ∈ M.realSeqs, ∀ a ∈ A ∩ M.reals, ∃ n : ℕ, x n = a
+
 /-- Characterization of `ModelsCocode0`. -/
 theorem modelsCocode0_iff {M : HenkinHierarchy} :
     ModelsCocode0 M ↔ ∀ A : Set ℝ, A ⊆ Set.Icc 0 1 → M.RepresentsRealSet A →
       ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
         ∃ x ∈ M.realSeqs, ∀ a ∈ A ∩ M.reals, ∃ n : ℕ, x n = a := Iff.rfl
+
 /-- Standard range-existence principle $\mathsf{range}_0$ on represented subsets
 $A \subseteq [0, 1]$ (existence of the range set $Y(A \cap \mathcal{R}) \in \mathcal{M}_\omega$
 without bundling an inverse real sequence). -/
@@ -236,11 +256,13 @@ def ModelsRangeEx0 (M : HenkinHierarchy) : Prop :=
   ∀ A : Set ℝ, A ⊆ Set.Icc 0 1 → M.RepresentsRealSet A →
     ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
       ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ a ∈ A ∩ M.reals, Y a = n
+
 /-- Characterization of `ModelsRangeEx0`. -/
 theorem modelsRangeEx0_iff {M : HenkinHierarchy} :
     ModelsRangeEx0 M ↔ ∀ A : Set ℝ, A ⊆ Set.Icc 0 1 → M.RepresentsRealSet A →
       ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
         ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ a ∈ A ∩ M.reals, Y a = n := Iff.rfl
+
 /-- Combined range-and-inverse principle $\mathsf{range}_0^{\mathrm{inv}}$ on represented subsets
 $A \subseteq [0, 1]$, bundling both the range $X \in \mathcal{M}_\omega$ of `ModelsRangeEx0` and
 a right-inverse enumerating sequence $x \in \mathcal{R}_{\mathcal{M}}^{\mathbb{N}}$. -/
@@ -249,24 +271,28 @@ def ModelsRange0 (M : HenkinHierarchy) : Prop :=
     ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
       ∃ X ∈ M.omegaModel, (∀ n : ℕ, n ∈ X ↔ ∃ a ∈ A ∩ M.reals, Y a = n) ∧
         ∃ x ∈ M.realSeqs, ∀ n ∈ X, x n ∈ A ∩ M.reals ∧ Y (x n) = n
+
 /-- Characterization of `ModelsRange0`. -/
 theorem modelsRange0_iff {M : HenkinHierarchy} :
     ModelsRange0 M ↔ ∀ A : Set ℝ, A ⊆ Set.Icc 0 1 → M.RepresentsRealSet A →
       ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns → Set.InjOn Y (A ∩ M.reals) →
         ∃ X ∈ M.omegaModel, (∀ n : ℕ, n ∈ X ↔ ∃ a ∈ A ∩ M.reals, Y a = n) ∧
           ∃ x ∈ M.realSeqs, ∀ n ∈ X, x n ∈ A ∩ M.reals ∧ Y (x n) = n := Iff.rfl
+
 /-- Closed-set countable coding principle $\mathsf{cocode}_0^{\mathrm{cl}}$ on $\mathcal{M}$. -/
 def ModelsCocode0Closed (M : HenkinHierarchy) : Prop :=
   ∀ C : Set ℝ, M.HasClosedSetCode C →
     ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns →
       Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
         ∃ x ∈ M.realSeqs, ∀ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, ∃ n : ℕ, x n = a
+
 /-- Characterization of `ModelsCocode0Closed`. -/
 theorem modelsCocode0Closed_iff {M : HenkinHierarchy} :
     ModelsCocode0Closed M ↔ ∀ C : Set ℝ, M.HasClosedSetCode C →
       ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns →
         Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
           ∃ x ∈ M.realSeqs, ∀ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, ∃ n : ℕ, x n = a := Iff.rfl
+
 /-- Standard closed-set range-existence principle $\mathsf{range}_0^{\mathrm{cl}}$ on
 $\mathcal{M}$ (without bundling an inverse real sequence). -/
 def ModelsRangeEx0Closed (M : HenkinHierarchy) : Prop :=
@@ -274,6 +300,7 @@ def ModelsRangeEx0Closed (M : HenkinHierarchy) : Prop :=
     ∀ Y : ℝ → ℕ, (fun x : ℝ ↦ (Y x : ℝ)) ∈ M.realFuns →
       Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
         ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, Y a = n
+
 /-- Characterization of `ModelsRangeEx0Closed`. -/
 theorem modelsRangeEx0Closed_iff {M : HenkinHierarchy} :
     ModelsRangeEx0Closed M ↔ ∀ C : Set ℝ, M.HasClosedSetCode C →
@@ -281,6 +308,7 @@ theorem modelsRangeEx0Closed_iff {M : HenkinHierarchy} :
         Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
           ∃ X ∈ M.omegaModel, ∀ n : ℕ, n ∈ X ↔ ∃ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, Y a = n :=
   Iff.rfl
+
 /-- Combined closed-set range-and-inverse principle $\mathsf{range}_0^{\mathrm{cl, inv}}$ on
 $\mathcal{M}$, bundling both the range $X \in \mathcal{M}_\omega$ and a right-inverse real
 sequence $x \in \mathcal{R}_{\mathcal{M}}^{\mathbb{N}}$. -/
@@ -290,6 +318,7 @@ def ModelsRange0Closed (M : HenkinHierarchy) : Prop :=
       Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
         ∃ X ∈ M.omegaModel, (∀ n : ℕ, n ∈ X ↔ ∃ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, Y a = n) ∧
           ∃ x ∈ M.realSeqs, ∀ n ∈ X, x n ∈ (C ∩ Set.Icc 0 1) ∩ M.reals ∧ Y (x n) = n
+
 /-- Characterization of `ModelsRange0Closed`. -/
 theorem modelsRange0Closed_iff {M : HenkinHierarchy} :
     ModelsRange0Closed M ↔ ∀ C : Set ℝ, M.HasClosedSetCode C →
@@ -297,6 +326,7 @@ theorem modelsRange0Closed_iff {M : HenkinHierarchy} :
         Set.InjOn Y ((C ∩ Set.Icc 0 1) ∩ M.reals) →
           ∃ X ∈ M.omegaModel, (∀ n : ℕ, n ∈ X ↔ ∃ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, Y a = n) ∧
             ∃ x ∈ M.realSeqs, ∀ n ∈ X, x n ∈ (C ∩ Set.Icc 0 1) ∩ M.reals ∧ Y (x n) = n := Iff.rfl
+
 /-- Uniform internal representation of a sequence $(A_n)_{n \in \mathbb{N}}$ of real subsets in
 $\mathcal{M}$: each $A_n$ is represented in $\mathcal{M}$ and a single function
 $F \in \mathcal{F}_{\mathcal{M}}$ encodes $\{(n, x) \mid x \in A_n\}$ via `cantorToIcc`. -/
@@ -304,34 +334,42 @@ def RepresentsRealSetSeq (M : HenkinHierarchy) (A : ℕ → Set ℝ) : Prop :=
   (∃ F ∈ M.realFuns, ∀ x : ℝ,
       ∃ α : ℕ → Bool, (∀ n : ℕ, α n = true ↔ x ∈ A n) ∧ F x = cantorToIcc α) ∧
     ∀ n : ℕ, M.RepresentsRealSet (A n)
+
 /-- Characterization of `RepresentsRealSetSeq`. -/
 theorem representsRealSetSeq_iff {M : HenkinHierarchy} {A : ℕ → Set ℝ} :
     RepresentsRealSetSeq M A ↔
       (∃ F ∈ M.realFuns, ∀ x : ℝ,
           ∃ α : ℕ → Bool, (∀ n : ℕ, α n = true ↔ x ∈ A n) ∧ F x = cantorToIcc α) ∧
         ∀ n : ℕ, M.RepresentsRealSet (A n) := Iff.rfl
+
 /-- Extracts the single uniform encoding function $F \in \mathcal{F}_{\mathcal{M}}$. -/
 theorem RepresentsRealSetSeq.exists_realFun {M : HenkinHierarchy} {A : ℕ → Set ℝ}
     (hA : RepresentsRealSetSeq M A) :
     ∃ F ∈ M.realFuns, ∀ x : ℝ,
       ∃ α : ℕ → Bool, (∀ n : ℕ, α n = true ↔ x ∈ A n) ∧ F x = cantorToIcc α := hA.1
+
 /-- Extracts pointwise representation of each fiber $A_n$. -/
 theorem RepresentsRealSetSeq.representsRealSet {M : HenkinHierarchy} {A : ℕ → Set ℝ}
     (hA : RepresentsRealSetSeq M A) (n : ℕ) : M.RepresentsRealSet (A n) := hA.2 n
+
 /-- Uniform finite-union enumeration principle $\mathsf{enum}$ on $\mathcal{M}$. -/
 def ModelsEnum (M : HenkinHierarchy) : Prop :=
   ∀ A : ℕ → Set ℝ, (∀ n : ℕ, (A n).Finite) → RepresentsRealSetSeq M A →
     ∃ x ∈ M.realSeqs, ∀ a ∈ (⋃ n : ℕ, A n) ∩ M.reals, ∃ m : ℕ, x m = a
+
 /-- Characterization of `ModelsEnum`. -/
 theorem modelsEnum_iff {M : HenkinHierarchy} : ModelsEnum M ↔ ∀ A : ℕ → Set ℝ,
     (∀ n : ℕ, (A n).Finite) → RepresentsRealSetSeq M A →
       ∃ x ∈ M.realSeqs, ∀ a ∈ (⋃ n, A n) ∩ M.reals, ∃ m, x m = a := Iff.rfl
+
 /-- Floor-sequence closure: $(n \mapsto \lfloor u_n \rfloor_+) \in \mathcal{S}$. -/
 def HasFloorSeqClosure (M : HenkinHierarchy) : Prop :=
   ∀ u ∈ M.realSeqs, (fun n : ℕ ↦ ⌊u n⌋₊) ∈ M.seqs
+
 /-- Characterization of `HasFloorSeqClosure`. -/
 theorem hasFloorSeqClosure_iff {M : HenkinHierarchy} :
     HasFloorSeqClosure M ↔ ∀ u ∈ M.realSeqs, (fun n : ℕ ↦ ⌊u n⌋₊) ∈ M.seqs := Iff.rfl
+
 /-- Real-sequence closure: bundled binary evaluations, $u \pm v$, and `HasFloorSeqClosure`. -/
 structure HasRealSeqClosure (M : HenkinHierarchy) : Prop where
   /-- Bundled binary evaluations of paired sequences belong to `M.realSeqs`. -/
@@ -344,6 +382,7 @@ structure HasRealSeqClosure (M : HenkinHierarchy) : Prop where
   sub_mem : ∀ u ∈ M.realSeqs, ∀ v ∈ M.realSeqs, (fun n : ℕ ↦ u n - v n) ∈ M.realSeqs
   /-- Natural-part floors of real sequences in `M.realSeqs` belong to `M.seqs`. -/
   hasFloorSeqClosure : HasFloorSeqClosure M
+
 /-- Characterization of `HasRealSeqClosure`. -/
 theorem hasRealSeqClosure_iff {M : HenkinHierarchy} :
     HasRealSeqClosure M ↔ (∀ f ∈ M.seqs,
@@ -357,6 +396,7 @@ theorem hasRealSeqClosure_iff {M : HenkinHierarchy} :
       h.hasFloorSeqClosure⟩,
     fun ⟨hb, had, hf⟩ ↦ ⟨hb, fun u hu v hv ↦ (had u hu v hv).1,
       fun u hu v hv ↦ (had u hu v hv).2, hf⟩⟩
+
 /-- Type-$2$ Baire combinator closure on $\mathcal{B}_1$ and $\mathcal{B}_2$. -/
 structure HasBaireCombinatorClosure (M : HenkinHierarchy) : Prop where
   /-- Constant unary Baire functionals belong to `M.baireFuns1`. -/
@@ -401,6 +441,7 @@ structure HasBaireCombinatorClosure (M : HenkinHierarchy) : Prop where
   /-- Floor of `F ∘ binaryCantorToReal ∘ seqToCantor` belongs to `M.baireFuns1`. -/
   realFunFloor1_mem : ∀ F ∈ M.realFuns,
     (fun f ↦ ⌊F (MeasureTheory.binaryCantorToReal (seqToCantor f))⌋₊) ∈ M.baireFuns1
+
 /-- Characterization of `HasBaireCombinatorClosure`. -/
 theorem hasBaireCombinatorClosure_iff {M : HenkinHierarchy} :
     HasBaireCombinatorClosure M ↔ (∀ c : ℕ, (fun _ : ℕ → ℕ ↦ c) ∈ M.baireFuns1) ∧
@@ -484,6 +525,7 @@ theorem IsRCA0Omega.modelsNBI {M : HenkinHierarchy} (hM : M.IsRCA0Omega) : Model
   have hmod1 : (3 * n + 1) % 3 = 1 := by omega
   cases hb : MeasureTheory.realToCantor (x n) (3 * n + 1) <;>
     simp [seqToCantor_apply, g, hmod1, hdiv, cantorToSeq_apply, hb] at hbit
+
 /-- Least-index real-function closure bridges `ModelsNIN` to `ModelsNBI`. -/
 theorem ModelsNIN.modelsNBI_of_leastIndexRealFun_mem {M : HenkinHierarchy} (hNIN : ModelsNIN M)
     (hidx : ∀ x ∈ M.realSeqs, (fun y : ℝ ↦ (leastIndexRealFun x y : ℝ)) ∈ M.realFuns) :
@@ -491,10 +533,12 @@ theorem ModelsNIN.modelsNBI_of_leastIndexRealFun_mem {M : HenkinHierarchy} (hNIN
   intro x hx; by_contra! hall
   refine hNIN ⟨leastIndexRealFun x, hidx x hx, fun a ha b hb hab ↦ ?_⟩
   rw [← leastIndexRealFun_spec (hall a ha), ← leastIndexRealFun_spec (hall b hb), hab]
+
 /-- If `M.realFuns = Set.univ`, then `ModelsNIN` implies `ModelsNBI`. -/
 theorem ModelsNIN.modelsNBI_of_realFuns_eq_univ {M : HenkinHierarchy} (hNIN : ModelsNIN M)
     (hF : M.realFuns = Set.univ) : ModelsNBI M :=
   hNIN.modelsNBI_of_leastIndexRealFun_mem fun _ _ ↦ hF ▸ Set.mem_univ _
+
 /-- Over $\mathsf{RCA}_0^\omega$, `ModelsCocode0Closed` implies `ModelsNIN`. -/
 theorem IsRCA0Omega.modelsNIN_of_modelsCocode0Closed {M : HenkinHierarchy} (hM : M.IsRCA0Omega)
     (hcocode : ModelsCocode0Closed M) : ModelsNIN M := by
@@ -508,6 +552,7 @@ theorem IsRCA0Omega.modelsNIN_of_modelsCocode0Closed {M : HenkinHierarchy} (hM :
   rw [hCIcc] at henum
   obtain ⟨y, hy, hne⟩ := IsRCA0Omega.modelsNBI hM x hx
   obtain ⟨n, hn⟩ := henum y hy; exact hne n hn
+
 /-- Over $\mathsf{RCA}_0^\omega$, `ModelsCocode0` implies `ModelsNIN`. -/
 theorem IsRCA0Omega.modelsNIN_of_modelsCocode0 {M : HenkinHierarchy} (hM : M.IsRCA0Omega)
     (hcocode : ModelsCocode0 M) : ModelsNIN M := by
@@ -530,6 +575,7 @@ theorem IsRCA0Omega.modelsNIN_of_modelsCocode0 {M : HenkinHierarchy} (hM : M.IsR
     · exact hne 1 (by simp [x])
     · obtain ⟨m, hm⟩ := henum₀ y ⟨⟨hy0', hy1'⟩, hyR⟩
       exact hne (m + 2) (by simp [x, hm])
+
 /-- If uniformly represented finite sets cover $[0, 1] \cap \mathcal{R}$, `ModelsNBI` refutes
 `ModelsEnum`. -/
 theorem ModelsNBI.not_modelsEnum_of_cover {M : HenkinHierarchy} (hNBI : ModelsNBI M)
@@ -562,6 +608,7 @@ theorem IsRCA0Omega.modelsRANGE_of_modelsBOOT {M : HenkinHierarchy} (hM : M.IsRC
     exact ⟨fun k ↦ min (f k) 1, hf', fun _ ↦ Nat.min_le_right _ _, by omega⟩
   · refine (hZ_spec n).mpr ⟨f, hf, ?_⟩
     rw [show (fun k ↦ min (f k) 1) = f from funext fun k ↦ min_eq_left (hle k), hGf]; omega
+
 /-- Over `IsACA0Omega` and `HasBaireCombinatorClosure`, `ModelsRANGE` implies `ModelsBOOT`. -/
 theorem IsACA0Omega.modelsBOOT_of_modelsRANGE {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hB : HasBaireCombinatorClosure M) (hRANGE : ModelsRANGE M) : ModelsBOOT M := by
@@ -631,20 +678,24 @@ theorem IsACA0Omega.modelsBOOT_of_modelsRANGE {M : HenkinHierarchy} (hACA : M.Is
         (hE.apply_eq_zero_iff _).mpr ⟨f k, by simp⟩
       rw [h0]; omega
     rw [ht1, mul_one]
+
 /-- Over `IsACA0Omega` and `HasBaireCombinatorClosure`, `ModelsBOOT ↔ ModelsRANGE`. -/
 theorem IsACA0Omega.modelsBOOT_iff_modelsRANGE {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hB : HasBaireCombinatorClosure M) : ModelsBOOT M ↔ ModelsRANGE M :=
   ⟨IsRCA0Omega.modelsRANGE_of_modelsBOOT hACA.1 hB, IsACA0Omega.modelsBOOT_of_modelsRANGE hACA hB⟩
+
 /-- In every hierarchy, `ModelsRange0` implies `ModelsRangeEx0`. -/
 theorem ModelsRange0.modelsRangeEx0 {M : HenkinHierarchy} (hrange : ModelsRange0 M) :
     ModelsRangeEx0 M := fun A hAIcc hArep Y hYF hYinj ↦
   let ⟨X, hX, hX_spec, _⟩ := hrange A hAIcc hArep Y hYF hYinj
   ⟨X, hX, hX_spec⟩
+
 /-- In every hierarchy, `ModelsRange0Closed` implies `ModelsRangeEx0Closed`. -/
 theorem ModelsRange0Closed.modelsRangeEx0Closed {M : HenkinHierarchy}
     (hrange : ModelsRange0Closed M) : ModelsRangeEx0Closed M := fun C hC Y hYF hYinj ↦
   let ⟨X, hX, hX_spec, _⟩ := hrange C hC Y hYF hYinj
   ⟨X, hX, hX_spec⟩
+
 /-- In every hierarchy, `ModelsRange0` implies `ModelsCocode0`. -/
 theorem ModelsRange0.modelsCocode0 {M : HenkinHierarchy} (hrange : ModelsRange0 M) :
     ModelsCocode0 M := by
@@ -652,6 +703,7 @@ theorem ModelsRange0.modelsCocode0 {M : HenkinHierarchy} (hrange : ModelsRange0 
   obtain ⟨X, -, hX, x, hx, hx_spec⟩ := hrange A hAIcc hArep Y hYF hYinj
   exact ⟨x, hx, fun a ha ↦ ⟨Y a, hYinj (hx_spec (Y a) ((hX (Y a)).mpr ⟨a, ha, rfl⟩)).1 ha
     (hx_spec (Y a) ((hX (Y a)).mpr ⟨a, ha, rfl⟩)).2⟩⟩
+
 /-- In every hierarchy, `ModelsRange0Closed` implies `ModelsCocode0Closed`. -/
 theorem ModelsRange0Closed.modelsCocode0Closed {M : HenkinHierarchy}
     (hrange : ModelsRange0Closed M) : ModelsCocode0Closed M := by
@@ -659,22 +711,26 @@ theorem ModelsRange0Closed.modelsCocode0Closed {M : HenkinHierarchy}
   obtain ⟨X, -, hX, x, hx, hx_spec⟩ := hrange C hC Y hYF hYinj
   exact ⟨x, hx, fun a ha ↦ ⟨Y a, hYinj (hx_spec (Y a) ((hX (Y a)).mpr ⟨a, ha, rfl⟩)).1 ha
     (hx_spec (Y a) ((hX (Y a)).mpr ⟨a, ha, rfl⟩)).2⟩⟩
+
 /-- Under closed-interval representation, `ModelsCocode0` implies `ModelsCocode0Closed`. -/
 theorem ModelsCocode0.modelsCocode0Closed_of_representsRealSet {M} (hcocode : ModelsCocode0 M)
     (hrep : ∀ C, M.HasClosedSetCode C → M.RepresentsRealSet (C ∩ Set.Icc 0 1)) :
     ModelsCocode0Closed M :=
   fun C hC Y hYF hYinj ↦ hcocode (C ∩ Set.Icc 0 1) Set.inter_subset_right (hrep C hC) Y hYF hYinj
+
 /-- Under closed-interval representation, `ModelsRangeEx0` implies `ModelsRangeEx0Closed`. -/
 theorem ModelsRangeEx0.modelsRangeEx0Closed_of_representsRealSet {M}
     (hrange : ModelsRangeEx0 M)
     (hrep : ∀ C, M.HasClosedSetCode C → M.RepresentsRealSet (C ∩ Set.Icc 0 1)) :
     ModelsRangeEx0Closed M :=
   fun C hC Y hYF hYinj ↦ hrange (C ∩ Set.Icc 0 1) Set.inter_subset_right (hrep C hC) Y hYF hYinj
+
 /-- Under closed-interval representation, `ModelsRange0` implies `ModelsRange0Closed`. -/
 theorem ModelsRange0.modelsRange0Closed_of_representsRealSet {M} (hrange : ModelsRange0 M)
     (hrep : ∀ C, M.HasClosedSetCode C → M.RepresentsRealSet (C ∩ Set.Icc 0 1)) :
     ModelsRange0Closed M :=
   fun C hC Y hYF hYinj ↦ hrange (C ∩ Set.Icc 0 1) Set.inter_subset_right (hrep C hC) Y hYF hYinj
+
 /-- Over `IsACA0Omega`, $\{n \mid 0 < w_n\} \in \mathcal{M}_2(\mathcal{M})$ for `w ∈ M.realSeqs`. -/
 theorem IsACA0Omega.posSet_mem_omegaModel {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     {w : ℕ → ℝ} (hw : w ∈ M.realSeqs) : {n : ℕ | 0 < w n} ∈ M.omegaModel := by
@@ -696,6 +752,7 @@ theorem IsACA0Omega.posSet_mem_omegaModel {M : HenkinHierarchy} (hACA : M.IsACA0
     ArithTerm.eval_pair, ArithTerm.eval_var, Fin.cons_zero, Fin.cons_one, Matrix.cons_val_zero,
     Nat.unpair_pair]
   exact pos_iff_exists_cantorToSeq_realToCantor_eq_zero
+
 /-- Abstract range-inversion engine over `IsACA0Omega` and `HasFloorSeqClosure`. -/
 theorem IsACA0Omega.exists_omegaModel_and_inv_of_enum {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hF : HasFloorSeqClosure M) {B : Set ℝ} {Y : ℝ → ℕ}
@@ -759,6 +816,7 @@ theorem IsACA0Omega.exists_omegaModel_and_inv_of_enum {M : HenkinHierarchy} (hAC
     exact ⟨⟨(hχP (idx n)).mpr hcP1, hACA.1.hasRealSeqEvalClosure.1 u hu (idx n)⟩, by
       dsimp only [Function.comp_apply]; omega⟩
   · exact ⟨u, hu, fun n hn ↦ False.elim (hX_ne ⟨n, hn⟩)⟩
+
 /-- Over `IsACA0Omega` and `HasFloorSeqClosure`, `ModelsCocode0` implies `ModelsRange0`. -/
 theorem IsACA0Omega.modelsRange0_of_modelsCocode0 {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hF : HasFloorSeqClosure M) (hcocode : ModelsCocode0 M) : ModelsRange0 M := by
@@ -769,14 +827,17 @@ theorem IsACA0Omega.modelsRange0_of_modelsCocode0 {M : HenkinHierarchy} (hACA : 
     ext m; exact (hFA_spec (u m)).2.symm
   have hP : {m : ℕ | u m ∈ A} ∈ M.omegaModel := heq ▸ IsACA0Omega.posSet_mem_omegaModel hACA hFAu
   exact IsACA0Omega.exists_omegaModel_and_inv_of_enum hACA hF hYF hu henum hP
+
 /-- Over `IsACA0Omega` and `HasFloorSeqClosure`, `ModelsCocode0` implies `ModelsRangeEx0`. -/
 theorem IsACA0Omega.modelsRangeEx0_of_modelsCocode0 {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hF : HasFloorSeqClosure M) (hcocode : ModelsCocode0 M) : ModelsRangeEx0 M :=
   (IsACA0Omega.modelsRange0_of_modelsCocode0 hACA hF hcocode).modelsRangeEx0
+
 /-- Over `IsACA0Omega` and `HasFloorSeqClosure`, `ModelsCocode0 ↔ ModelsRange0`. -/
 theorem IsACA0Omega.modelsCocode0_iff_modelsRange0 {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hF : HasFloorSeqClosure M) : ModelsCocode0 M ↔ ModelsRange0 M :=
   ⟨IsACA0Omega.modelsRange0_of_modelsCocode0 hACA hF, ModelsRange0.modelsCocode0⟩
+
 /-- Over `IsACA0Omega` + `HasRealSeqClosure`, `ModelsCocode0Closed → ModelsRange0Closed`. -/
 theorem IsACA0Omega.modelsRange0Closed_of_modelsCocode0Closed {M : HenkinHierarchy}
     (hACA : M.IsACA0Omega) (hRS : HasRealSeqClosure M) (hcocode : ModelsCocode0Closed M) :
@@ -813,18 +874,21 @@ theorem IsACA0Omega.modelsRange0Closed_of_modelsCocode0Closed {M : HenkinHierarc
     exact ⟨fun ⟨hmC, hmI⟩ ↦ ⟨hIcc_iff.mp hmI, hC_iff.mp hmC⟩,
       fun ⟨hmI, hmC⟩ ↦ ⟨hC_iff.mpr hmC, hIcc_iff.mpr hmI⟩⟩
   exact IsACA0Omega.exists_omegaModel_and_inv_of_enum hACA hRS.hasFloorSeqClosure hYF hu henum hP
+
 /-- Over `IsACA0Omega` + `HasRealSeqClosure`, `ModelsCocode0Closed` implies
 `ModelsRangeEx0Closed`. -/
 theorem IsACA0Omega.modelsRangeEx0Closed_of_modelsCocode0Closed {M : HenkinHierarchy}
     (hACA : M.IsACA0Omega) (hRS : HasRealSeqClosure M) (hcocode : ModelsCocode0Closed M) :
     ModelsRangeEx0Closed M :=
   (IsACA0Omega.modelsRange0Closed_of_modelsCocode0Closed hACA hRS hcocode).modelsRangeEx0Closed
+
 /-- Over `IsACA0Omega` and `HasRealSeqClosure`, `ModelsCocode0Closed ↔ ModelsRange0Closed`. -/
 theorem IsACA0Omega.modelsCocode0Closed_iff_modelsRange0Closed {M : HenkinHierarchy}
     (hACA : M.IsACA0Omega) (hRS : HasRealSeqClosure M) :
     ModelsCocode0Closed M ↔ ModelsRange0Closed M :=
   ⟨IsACA0Omega.modelsRange0Closed_of_modelsCocode0Closed hACA hRS,
     ModelsRange0Closed.modelsCocode0Closed⟩
+
 /-- Over `IsACA0Omega` + closures, `ModelsBOOT` implies `ModelsCocode0`. -/
 theorem IsACA0Omega.modelsCocode0_of_modelsBOOT {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hRS : HasRealSeqClosure M) (hB : HasBaireCombinatorClosure M) (hBOOT : ModelsBOOT M) :
@@ -884,17 +948,20 @@ theorem IsACA0Omega.modelsCocode0_of_modelsBOOT {M : HenkinHierarchy} (hACA : M.
     rw [seqToCantor_apply]
     exact Bool.eq_iff_iff.mpr (decide_eq_true_iff.trans (hhW0.trans ((hχ _).symm.trans hmemW)))
   rw [hseq_eq, MeasureTheory.binaryCantorToReal_realToCantor haIcc]
+
 /-- Over `IsACA0Omega` + closures, `ModelsBOOT` implies `ModelsRange0`. -/
 theorem IsACA0Omega.modelsRange0_of_modelsBOOT {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hRS : HasRealSeqClosure M) (hB : HasBaireCombinatorClosure M) (hBOOT : ModelsBOOT M) :
     ModelsRange0 M :=
   IsACA0Omega.modelsRange0_of_modelsCocode0 hACA hRS.hasFloorSeqClosure
     (IsACA0Omega.modelsCocode0_of_modelsBOOT hACA hRS hB hBOOT)
+
 /-- Over `IsACA0Omega` + closures, `ModelsBOOT` implies `ModelsRangeEx0`. -/
 theorem IsACA0Omega.modelsRangeEx0_of_modelsBOOT {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
     (hRS : HasRealSeqClosure M) (hB : HasBaireCombinatorClosure M) (hBOOT : ModelsBOOT M) :
     ModelsRangeEx0 M :=
   (IsACA0Omega.modelsRange0_of_modelsBOOT hACA hRS hB hBOOT).modelsRangeEx0
+
 /-- Over `IsACA0Omega`, `HasRealSeqClosure`, `HasBaireCombinatorClosure`, and `ModelsQFAC01`,
 standard range-existence `ModelsRangeEx0` upgrades to full range-and-inverse `ModelsRange0`. -/
 theorem IsACA0Omega.modelsRange0_of_modelsRangeEx0 {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
@@ -957,6 +1024,7 @@ theorem IsACA0Omega.modelsRange0_of_modelsRangeEx0 {M : HenkinHierarchy} (hACA :
   have hxR := (hACA.1.hasCantorBinaryClosure.1 (Φ n) (hΦ_mem n)).1
   have hYn : Y (MeasureTheory.binaryCantorToReal (seqToCantor (Φ n))) = n := by omega
   simpa only [Nat.unpair_pair] using ⟨⟨hxA, hxR⟩, hYn⟩
+
 /-- Over `IsACA0Omega`, `HasRealSeqClosure`, `HasBaireCombinatorClosure`, and `ModelsQFAC01`,
 standard range-existence `ModelsRangeEx0` implies `ModelsCocode0`. -/
 theorem IsACA0Omega.modelsCocode0_of_modelsRangeEx0 {M : HenkinHierarchy} (hACA : M.IsACA0Omega)
@@ -977,46 +1045,55 @@ theorem modelsBOOT_of_seqs_eq_univ {M : HenkinHierarchy} (hS : M.seqs = Set.univ
     ModelsBOOT M :=
   fun Y _ ↦ ⟨{n : ℕ | ∃ f ∈ M.seqs, Y f n = 0},
     omegaModel_eq_univ_of_seqs_eq_univ hS ▸ Set.mem_univ _, fun _ ↦ Iff.rfl⟩
+
 /-- If `M.seqs = Set.univ`, then `ModelsRANGE M`. -/
 theorem modelsRANGE_of_seqs_eq_univ {M : HenkinHierarchy} (hS : M.seqs = Set.univ) :
     ModelsRANGE M :=
   fun G _ ↦ ⟨{n : ℕ | ∃ f ∈ M.seqs, (∀ k : ℕ, f k ≤ 1) ∧ G f = n},
     omegaModel_eq_univ_of_seqs_eq_univ hS ▸ Set.mem_univ _, fun _ ↦ Iff.rfl⟩
+
 /-- If `M.reals = Set.univ`, then `ModelsNIN M`. -/
 theorem modelsNIN_of_reals_eq_univ {M : HenkinHierarchy} (hR : M.reals = Set.univ) :
     ModelsNIN M := by
   rintro ⟨Y, -, hYinj⟩; rw [hR, Set.inter_univ] at hYinj
   exact not_isRMCountable_Icc_zero_one ⟨Y, hYinj⟩
+
 /-- If `M.reals = Set.univ`, then `ModelsNBI M`. -/
 theorem modelsNBI_of_reals_eq_univ {M : HenkinHierarchy} (hR : M.reals = Set.univ) :
     ModelsNBI M := by
   intro x _; obtain ⟨y, hy, hne⟩ := exists_mem_Icc_zero_one_notMem_range x
   exact ⟨y, ⟨hy, hR ▸ Set.mem_univ y⟩, hne⟩
+
 /-- If `M.realSeqs = Set.univ`, then `ModelsCocode0 M`. -/
 theorem modelsCocode0_of_realSeqs_eq_univ {M : HenkinHierarchy} (hU : M.realSeqs = Set.univ) :
     ModelsCocode0 M := by
   intro A _ _ Y _ hYinj; obtain ⟨x, hx⟩ := IsRMCountable.isRMEnumerable ⟨Y, hYinj⟩
   exact ⟨x, hU ▸ Set.mem_univ x, hx⟩
+
 /-- If `M.realSeqs = Set.univ`, then `ModelsCocode0Closed M`. -/
 theorem modelsCocode0Closed_of_realSeqs_eq_univ {M : HenkinHierarchy}
     (hU : M.realSeqs = Set.univ) : ModelsCocode0Closed M := by
   intro C _ Y _ hYinj; obtain ⟨x, hx⟩ := IsRMCountable.isRMEnumerable ⟨Y, hYinj⟩
   exact ⟨x, hU ▸ Set.mem_univ x, hx⟩
+
 /-- If `M.realSeqs = Set.univ`, then `ModelsEnum M`. -/
 theorem modelsEnum_of_realSeqs_eq_univ {M : HenkinHierarchy} (hU : M.realSeqs = Set.univ) :
     ModelsEnum M := by
   intro A hfin _; obtain ⟨x, hx⟩ := isRMEnumerable_iUnion fun n ↦ (hfin n).isRMEnumerable
   exact ⟨x, hU ▸ Set.mem_univ x, fun a ⟨ha, _⟩ ↦ hx a ha⟩
+
 /-- If `M.seqs = Set.univ`, then standard range-existence `ModelsRangeEx0 M` holds. -/
 theorem modelsRangeEx0_of_seqs_eq_univ {M : HenkinHierarchy} (hS : M.seqs = Set.univ) :
     ModelsRangeEx0 M := fun _ _ _ Y _ _ ↦
   ⟨{n : ℕ | ∃ a ∈ _ ∩ M.reals, Y a = n},
     omegaModel_eq_univ_of_seqs_eq_univ hS ▸ Set.mem_univ _, fun _ ↦ Iff.rfl⟩
+
 /-- If `M.seqs = Set.univ`, then closed-set range-existence `ModelsRangeEx0Closed M` holds. -/
 theorem modelsRangeEx0Closed_of_seqs_eq_univ {M : HenkinHierarchy} (hS : M.seqs = Set.univ) :
     ModelsRangeEx0Closed M := fun C _ Y _ _ ↦
   ⟨{n : ℕ | ∃ a ∈ (C ∩ Set.Icc 0 1) ∩ M.reals, Y a = n},
     omegaModel_eq_univ_of_seqs_eq_univ hS ▸ Set.mem_univ _, fun _ ↦ Iff.rfl⟩
+
 /-- If `M.seqs = Set.univ` and `M.realSeqs = Set.univ`, then `ModelsRange0 M`. -/
 theorem modelsRange0_of_seqs_realSeqs_eq_univ {M : HenkinHierarchy}
     (hS : M.seqs = Set.univ) (hU : M.realSeqs = Set.univ) : ModelsRange0 M := by
@@ -1026,6 +1103,7 @@ theorem modelsRange0_of_seqs_realSeqs_eq_univ {M : HenkinHierarchy}
   refine ⟨X, omegaModel_eq_univ_of_seqs_eq_univ hS ▸ Set.mem_univ X, fun _ ↦ Iff.rfl,
     fun n ↦ if hn : n ∈ X then Classical.choose hn else 0, hU ▸ Set.mem_univ _, fun n hn ↦ ?_⟩
   simpa only [hn, ↓reduceDIte] using Classical.choose_spec hn
+
 /-- If `M.seqs = Set.univ` and `M.realSeqs = Set.univ`, then `ModelsRange0Closed M`. -/
 theorem modelsRange0Closed_of_seqs_realSeqs_eq_univ {M : HenkinHierarchy}
     (hS : M.seqs = Set.univ) (hU : M.realSeqs = Set.univ) : ModelsRange0Closed M := by
@@ -1041,15 +1119,19 @@ namespace IsZ2BigOmega
 /-- Any $\mathsf{Z}_2^\Omega$ hierarchy models $\mathsf{BOOT}$. -/
 theorem modelsBOOT {M} (hZ : IsZ2BigOmega M) : ModelsBOOT M :=
   modelsBOOT_of_seqs_eq_univ hZ.seqs_eq_univ
+
 /-- Any $\mathsf{Z}_2^\Omega$ hierarchy models $\mathsf{RANGE}$. -/
 theorem modelsRANGE {M} (hZ : IsZ2BigOmega M) : ModelsRANGE M :=
   modelsRANGE_of_seqs_eq_univ hZ.seqs_eq_univ
+
 /-- Any $\mathsf{Z}_2^\Omega$ hierarchy models $\mathsf{NIN}_{[0, 1]}$. -/
 theorem modelsNIN {M} (hZ : IsZ2BigOmega M) : ModelsNIN M :=
   modelsNIN_of_reals_eq_univ hZ.reals_eq_univ
+
 /-- Any $\mathsf{Z}_2^\Omega$ hierarchy models $\mathsf{NBI}$. -/
 theorem modelsNBI {M} (hZ : IsZ2BigOmega M) : ModelsNBI M :=
   modelsNBI_of_reals_eq_univ hZ.reals_eq_univ
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M.realSeqs = Set.univ`. -/
 theorem realSeqs_eq_univ {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) :
     M.realSeqs = Set.univ := by
@@ -1076,28 +1158,35 @@ theorem realSeqs_eq_univ {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) :
     exact_mod_cast hz
   have hfl : (fun n : ℕ ↦ (⌊s n⌋ : ℝ)) ∈ M.realSeqs := hfl_eq ▸ hfl_raw
   simpa only [Int.floor_add_fract] using hRS.add_mem _ hfl _ hfr
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M` models $\mathsf{cocode}_0$. -/
 theorem modelsCocode0 {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) : ModelsCocode0 M :=
   modelsCocode0_of_realSeqs_eq_univ (IsZ2BigOmega.realSeqs_eq_univ hZ hRS)
+
 /-- Under `IsZ2BigOmega`, `M` models standard range-existence $\mathsf{range}_0$. -/
 theorem modelsRangeEx0 {M} (hZ : IsZ2BigOmega M) : ModelsRangeEx0 M :=
   modelsRangeEx0_of_seqs_eq_univ hZ.seqs_eq_univ
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M` models $\mathsf{range}_0^{\mathrm{inv}}$. -/
 theorem modelsRange0 {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) : ModelsRange0 M :=
   modelsRange0_of_seqs_realSeqs_eq_univ hZ.seqs_eq_univ (IsZ2BigOmega.realSeqs_eq_univ hZ hRS)
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M` models $\mathsf{cocode}_0^{\mathrm{cl}}$. -/
 theorem modelsCocode0Closed {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) :
     ModelsCocode0Closed M :=
   modelsCocode0Closed_of_realSeqs_eq_univ (IsZ2BigOmega.realSeqs_eq_univ hZ hRS)
+
 /-- Under `IsZ2BigOmega`, `M` models closed-set range-existence $\mathsf{range}_0^{\mathrm{cl}}$. -/
 theorem modelsRangeEx0Closed {M} (hZ : IsZ2BigOmega M) : ModelsRangeEx0Closed M :=
   modelsRangeEx0Closed_of_seqs_eq_univ hZ.seqs_eq_univ
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M` models
 $\mathsf{range}_0^{\mathrm{cl, inv}}$. -/
 theorem modelsRange0Closed {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) :
     ModelsRange0Closed M :=
   modelsRange0Closed_of_seqs_realSeqs_eq_univ hZ.seqs_eq_univ
     (IsZ2BigOmega.realSeqs_eq_univ hZ hRS)
+
 /-- Under `IsZ2BigOmega` and `HasRealSeqClosure`, `M` models $\mathsf{enum}$. -/
 theorem modelsEnum {M} (hZ : IsZ2BigOmega M) (hRS : HasRealSeqClosure M) : ModelsEnum M :=
   modelsEnum_of_realSeqs_eq_univ (IsZ2BigOmega.realSeqs_eq_univ hZ hRS)
@@ -1106,72 +1195,93 @@ end IsZ2BigOmega
 
 /-- The full hierarchy `⊤` satisfies `HasFloorSeqClosure`. -/
 theorem hasFloorSeqClosure_top : HasFloorSeqClosure (⊤ : HenkinHierarchy) := fun _ _ ↦ trivial
+
 /-- The full hierarchy `⊤` satisfies `HasRealSeqClosure`. -/
 theorem hasRealSeqClosure_top : HasRealSeqClosure (⊤ : HenkinHierarchy) :=
   ⟨fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, hasFloorSeqClosure_top⟩
+
 /-- The full hierarchy `⊤` satisfies `HasBaireCombinatorClosure`. -/
 theorem hasBaireCombinatorClosure_top : HasBaireCombinatorClosure (⊤ : HenkinHierarchy) :=
   ⟨fun _ ↦ trivial, fun _ ↦ trivial, trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial,
     fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ ↦ trivial,
     fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial,
     fun _ _ _ _ ↦ trivial, fun _ _ _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ ↦ trivial⟩
+
 /-- The full hierarchy `⊤` models $\mathsf{BOOT}$. -/
 theorem modelsBOOT_top : ModelsBOOT (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsBOOT isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{RANGE}$. -/
 theorem modelsRANGE_top : ModelsRANGE (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsRANGE isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{NIN}_{[0, 1]}$. -/
 theorem modelsNIN_top : ModelsNIN (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsNIN isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{NBI}$. -/
 theorem modelsNBI_top : ModelsNBI (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsNBI isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{cocode}_0$. -/
 theorem modelsCocode0_top : ModelsCocode0 (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsCocode0 isZ2BigOmega_top hasRealSeqClosure_top
+
 /-- The full hierarchy `⊤` models standard range-existence $\mathsf{range}_0$. -/
 theorem modelsRangeEx0_top : ModelsRangeEx0 (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsRangeEx0 isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{range}_0^{\mathrm{inv}}$. -/
 theorem modelsRange0_top : ModelsRange0 (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsRange0 isZ2BigOmega_top hasRealSeqClosure_top
+
 /-- The full hierarchy `⊤` models $\mathsf{cocode}_0^{\mathrm{cl}}$. -/
 theorem modelsCocode0Closed_top : ModelsCocode0Closed (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsCocode0Closed isZ2BigOmega_top hasRealSeqClosure_top
+
 /-- The full hierarchy `⊤` models closed-set range-existence $\mathsf{range}_0^{\mathrm{cl}}$. -/
 theorem modelsRangeEx0Closed_top : ModelsRangeEx0Closed (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsRangeEx0Closed isZ2BigOmega_top
+
 /-- The full hierarchy `⊤` models $\mathsf{range}_0^{\mathrm{cl, inv}}$. -/
 theorem modelsRange0Closed_top : ModelsRange0Closed (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsRange0Closed isZ2BigOmega_top hasRealSeqClosure_top
+
 /-- The full hierarchy `⊤` models $\mathsf{enum}$. -/
 theorem modelsEnum_top : ModelsEnum (⊤ : HenkinHierarchy) :=
   IsZ2BigOmega.modelsEnum isZ2BigOmega_top hasRealSeqClosure_top
+
 /-- `⊥` refutes `HasBaireCombinatorClosure`. -/
 theorem not_hasBaireCombinatorClosure_bot : ¬ HasBaireCombinatorClosure (⊥ : HenkinHierarchy) :=
   fun h ↦ h.const1_mem 0
+
 /-- Counterhierarchy restricting $\mathcal{S} = \{f \mid f(1) = 0\}$. -/
 def zeroAtOneHierarchy : HenkinHierarchy :=
   ⟨{f : ℕ → ℕ | f 1 = 0}, .univ, .univ, .univ, .univ, .univ, .univ⟩
+
 /-- `zeroAtOneHierarchy` refutes `HasFloorSeqClosure`. -/
 theorem not_hasFloorSeqClosure_zeroAtOneHierarchy : ¬ HasFloorSeqClosure zeroAtOneHierarchy := by
   intro h; have h1 : ⌊(1 : ℝ)⌋₊ = 0 := h (fun _ ↦ 1) trivial; simp at h1
+
 /-- `zeroAtOneHierarchy` refutes `HasRealSeqClosure`. -/
 theorem not_hasRealSeqClosure_zeroAtOneHierarchy : ¬ HasRealSeqClosure zeroAtOneHierarchy :=
   fun h ↦ not_hasFloorSeqClosure_zeroAtOneHierarchy h.hasFloorSeqClosure
+
 /-- `zeroAtOneHierarchy` refutes `ModelsBOOT`. -/
 theorem not_modelsBOOT_zeroAtOneHierarchy : ¬ ModelsBOOT zeroAtOneHierarchy := by
   intro hBOOT; obtain ⟨X, ⟨χ, hχ0, hχ⟩, hX⟩ := hBOOT (fun _ _ ↦ 0) trivial
   exact Nat.one_ne_zero (((hχ 1).mp ((hX 1).mpr ⟨fun _ ↦ 0, rfl, rfl⟩)).symm.trans hχ0)
+
 /-- `zeroAtOneHierarchy` refutes `ModelsRANGE`. -/
 theorem not_modelsRANGE_zeroAtOneHierarchy : ¬ ModelsRANGE zeroAtOneHierarchy := by
   intro hRANGE; obtain ⟨Z, ⟨χ, hχ0, hχ⟩, hZ⟩ := hRANGE (fun _ ↦ 1) trivial
   exact Nat.one_ne_zero
     (((hχ 1).mp ((hZ 1).mpr ⟨fun _ ↦ 0, rfl, fun _ ↦ Nat.zero_le 1, rfl⟩)).symm.trans hχ0)
+
 /-- Counterhierarchy restricting $\mathcal{R} = \{1 / (n + 1) \mid n \in \mathbb{N}\}$. -/
 noncomputable def unitFractionHierarchy : HenkinHierarchy :=
   ⟨.univ, Set.range (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)), .univ, .univ, .univ, .univ, .univ⟩
+
 /-- `unitFractionHierarchy` refutes `ModelsNIN`. -/
 theorem not_modelsNIN_unitFractionHierarchy : ¬ ModelsNIN unitFractionHierarchy := by
   rw [modelsNIN_iff, not_not]; refine ⟨fun y : ℝ ↦ ⌊1 / y⌋₊, trivial, ?_⟩
@@ -1181,15 +1291,18 @@ theorem not_modelsNIN_unitFractionHierarchy : ¬ ModelsNIN unitFractionHierarchy
   dsimp only at heq; rw [hd₁, hd₂, Nat.floor_natCast, Nat.floor_natCast] at heq
   obtain rfl : n₁ = n₂ := by omega
   rfl
+
 /-- `unitFractionHierarchy` refutes `ModelsNBI`. -/
 theorem not_modelsNBI_unitFractionHierarchy : ¬ ModelsNBI unitFractionHierarchy := by
   intro hNBI; obtain ⟨_, ⟨-, n, rfl⟩, hne⟩ := hNBI (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) trivial
   exact hne n rfl
+
 /-- Counterhierarchy with $\mathcal{R} = \{1 / (n + 2) \mid n \in \mathbb{N}\}$ and
 $\mathcal{R}^{\mathbb{N}} = \{s \mid \forall n,\; 1 \le s_n\}$. -/
 noncomputable def shiftedUnitFractionHierarchy : HenkinHierarchy :=
   ⟨.univ, Set.range (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)), {s : ℕ → ℝ | ∀ n : ℕ, 1 ≤ s n},
     .univ, .univ, .univ, .univ⟩
+
 private lemma injOn_inv_floor_shiftedUnitFraction :
     Set.InjOn (fun y : ℝ ↦ ⌊1 / y⌋₊) shiftedUnitFractionHierarchy.reals := by
   rintro _ ⟨n₁, rfl⟩ _ ⟨n₂, rfl⟩ heq
@@ -1198,6 +1311,7 @@ private lemma injOn_inv_floor_shiftedUnitFraction :
   dsimp only at heq; rw [hd₁, hd₂, Nat.floor_natCast, Nat.floor_natCast] at heq
   obtain rfl : n₁ = n₂ := by omega
   rfl
+
 /-- `shiftedUnitFractionHierarchy` refutes `ModelsCocode0Closed`. -/
 theorem not_modelsCocode0Closed_shiftedUnitFractionHierarchy :
     ¬ ModelsCocode0Closed shiftedUnitFractionHierarchy := by
@@ -1208,15 +1322,18 @@ theorem not_modelsCocode0Closed_shiftedUnitFractionHierarchy :
     (injOn_inv_floor_shiftedUnitFraction.mono Set.inter_subset_right)
   obtain ⟨n, hn⟩ := henum (1 / 2) ⟨⟨trivial, by norm_num⟩, ⟨0, by norm_num⟩⟩
   have hge := hx n; linarith
+
 /-- `shiftedUnitFractionHierarchy` refutes `ModelsRange0Closed`. -/
 theorem not_modelsRange0Closed_shiftedUnitFractionHierarchy :
     ¬ ModelsRange0Closed shiftedUnitFractionHierarchy :=
   fun h ↦ not_modelsCocode0Closed_shiftedUnitFractionHierarchy h.modelsCocode0Closed
+
 /-- `shiftedUnitFractionHierarchy` satisfies standard closed-set range-existence
 `ModelsRangeEx0Closed`. -/
 theorem modelsRangeEx0Closed_shiftedUnitFractionHierarchy :
     ModelsRangeEx0Closed shiftedUnitFractionHierarchy :=
   modelsRangeEx0Closed_of_seqs_eq_univ rfl
+
 /-- `shiftedUnitFractionHierarchy` refutes `ModelsCocode0`. -/
 theorem not_modelsCocode0_shiftedUnitFractionHierarchy :
     ¬ ModelsCocode0 shiftedUnitFractionHierarchy := by
@@ -1226,15 +1343,18 @@ theorem not_modelsCocode0_shiftedUnitFractionHierarchy :
     (injOn_inv_floor_shiftedUnitFraction.mono Set.inter_subset_right)
   obtain ⟨n, hn⟩ := henum (1 / 2) ⟨by norm_num, ⟨0, by norm_num⟩⟩
   have hge := hx n; linarith
+
 /-- `shiftedUnitFractionHierarchy` refutes `ModelsRange0`. -/
 theorem not_modelsRange0_shiftedUnitFractionHierarchy :
     ¬ ModelsRange0 shiftedUnitFractionHierarchy :=
   fun h ↦ not_modelsCocode0_shiftedUnitFractionHierarchy h.modelsCocode0
+
 /-- `shiftedUnitFractionHierarchy` satisfies standard range-existence `ModelsRangeEx0`,
 separating pure range-existence from range-and-inverse `ModelsRange0`. -/
 theorem modelsRangeEx0_shiftedUnitFractionHierarchy :
     ModelsRangeEx0 shiftedUnitFractionHierarchy :=
   modelsRangeEx0_of_seqs_eq_univ rfl
+
 /-- `shiftedUnitFractionHierarchy` refutes `ModelsEnum`. -/
 theorem not_modelsEnum_shiftedUnitFractionHierarchy :
     ¬ ModelsEnum shiftedUnitFractionHierarchy := by
@@ -1248,6 +1368,7 @@ theorem not_modelsEnum_shiftedUnitFractionHierarchy :
       fun _ ↦ representsRealSet_of_realFuns_eq_univ rfl _⟩
   obtain ⟨n, hn⟩ := hx_enum (1 / 2) ⟨Set.mem_iUnion.mpr ⟨0, rfl⟩, ⟨0, by norm_num⟩⟩
   have hge := hx n; linarith
+
 /-- A countable hierarchy representing every singleton `{r}` (`r ∈ M.reals`) can satisfy both
 `ModelsNBI` and uniform `ModelsEnum`, since arbitrary external covers need not be uniformly
 represented by a single function in `M.realFuns`. -/

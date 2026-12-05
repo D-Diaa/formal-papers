@@ -269,6 +269,7 @@ noncomputable def addVal (v : AbsoluteValue K ℝ) (a : K) : ℝ := -Real.log (v
 theorem addVal_def (v : AbsoluteValue K ℝ) (a : K) : addVal v a = -Real.log (v a) := (rfl)
 
 @[simp] theorem addVal_one (v : AbsoluteValue K ℝ) : addVal v 1 = 0 := by simp [addVal_def]
+
 @[simp] theorem addVal_neg (v : AbsoluteValue K ℝ) (a : K) : addVal v (-a) = addVal v a := by
   simp [addVal_def]
 

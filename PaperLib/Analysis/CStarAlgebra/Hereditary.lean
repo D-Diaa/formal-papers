@@ -58,9 +58,11 @@ ideal* if $L$ is norm-closed and absorbs left multiplication by arbitrary elemen
 @[simp, grind =]
 theorem isClosedLeftIdeal_iff {L : Submodule ℂ A} :
     L.IsClosedLeftIdeal ↔ IsClosed (L : Set A) ∧ ∀ (a : A) ⦃x : A⦄, x ∈ L → a * x ∈ L := Iff.rfl
+
 /-- Every closed left ideal is norm-closed as a subset of $A$. -/
 theorem IsClosedLeftIdeal.isClosed {L : Submodule ℂ A} (hL : L.IsClosedLeftIdeal) :
     IsClosed (L : Set A) := hL.1
+
 /-- Left-multiplication absorption for a closed left ideal $L \subseteq A$. -/
 theorem IsClosedLeftIdeal.mul_mem {L : Submodule ℂ A} (hL : L.IsClosedLeftIdeal) (a : A) {x : A}
     (hx : x ∈ L) : a * x ∈ L := hL.2 a hx
@@ -158,11 +160,13 @@ $L \subseteq A$, bundled as a non-unital $*$-subalgebra of $A$. -/
 @[simp]
 theorem IsClosedLeftIdeal.coe_symmetricCore {L : Submodule ℂ A} (hL : L.IsClosedLeftIdeal) :
     (hL.symmetricCore : Set A) = {x : A | x ∈ L ∧ star x ∈ L} := rfl
+
 /-- Membership characterization of the symmetric core $L \cap L^*$: $x \in B(L)$ if and only if
 $x \in L$ and $x^* \in L$. -/
 @[simp, grind =]
 theorem IsClosedLeftIdeal.mem_symmetricCore_iff {L : Submodule ℂ A} (hL : L.IsClosedLeftIdeal)
     {x : A} : x ∈ hL.symmetricCore ↔ x ∈ L ∧ star x ∈ L := Iff.rfl
+
 /-- The symmetric core $L \cap L^*$ of a closed left ideal is norm-closed. -/
 theorem IsClosedLeftIdeal.isClosed_symmetricCore {L : Submodule ℂ A} (hL : L.IsClosedLeftIdeal) :
     IsClosed (hL.symmetricCore : Set A) :=
@@ -192,9 +196,11 @@ is *hereditary* if $B$ is norm-closed and $0 \le a \le b$ with $b \in B$ implies
 @[simp, grind =]
 theorem isHereditary_iff {B : NonUnitalStarSubalgebra ℂ A} :
     B.IsHereditary ↔ IsClosed (B : Set A) ∧ ∀ ⦃a b : A⦄, b ∈ B → 0 ≤ a → a ≤ b → a ∈ B := Iff.rfl
+
 /-- Every hereditary $C^*$-subalgebra is norm-closed as a subset of $A$. -/
 theorem IsHereditary.isClosed {B : NonUnitalStarSubalgebra ℂ A} (hB : B.IsHereditary) :
     IsClosed (B : Set A) := hB.1
+
 /-- Order-hereditariness: if $0 \le a \le b$ with $b \in B$, then $a \in B$. -/
 theorem IsHereditary.mem_of_nonneg_of_le {B : NonUnitalStarSubalgebra ℂ A} (hB : B.IsHereditary)
     {a b : A} (hb : b ∈ B) (ha : 0 ≤ a) (hab : a ≤ b) : a ∈ B := hB.2 hb ha hab
@@ -248,6 +254,7 @@ private lemma add_star_mul_self_le_two_smul (x y : A) :
     rw [two_smul, star_add, star_sub]
     noncomm_ring
   exact hdiff ▸ star_mul_self_nonneg (x - y)
+
 /-- The *associated left ideal* $L(B) = \{x \in A : x^* x \in B\}$ of a hereditary
 $C^*$-subalgebra $B \subseteq A$, bundled as a $\mathbb{C}$-submodule of $A$. -/
 @[expose] def IsHereditary.associatedLeftIdeal {B : NonUnitalStarSubalgebra ℂ A}
@@ -271,6 +278,7 @@ $C^*$-subalgebra $B$. -/
 @[simp]
 theorem IsHereditary.coe_associatedLeftIdeal {B : NonUnitalStarSubalgebra ℂ A}
     (hB : B.IsHereditary) : (hB.associatedLeftIdeal : Set A) = {x : A | star x * x ∈ B} := rfl
+
 /-- Membership characterization of the associated left ideal $L(B)$: $x \in L(B)$ if and only if
 $x^* x \in B$. -/
 @[simp, grind =]
@@ -442,6 +450,7 @@ private lemma mem_of_isSelfAdjoint_mul_self_mem {B : NonUnitalStarSubalgebra ℂ
       (le_add_of_nonneg_right (CFC.negPart_nonneg s)))
     (hB.mem_of_nonneg_of_le habs_mem (CFC.negPart_nonneg s)
       (le_add_of_nonneg_left (CFC.posPart_nonneg s)))
+
 /-- For every hereditary $C^*$-subalgebra $B \subseteq A$, the symmetric core $L(B) \cap L(B)^*$ of
 its associated left ideal recovers $B$. -/
 @[simp]
@@ -575,6 +584,7 @@ theorem coe_hereditaryClosedLeftIdealOrderIso_apply
     (B : {B : NonUnitalStarSubalgebra ℂ A // B.IsHereditary}) :
     ((hereditaryClosedLeftIdealOrderIso B : {L : Submodule ℂ A // L.IsClosedLeftIdeal}) :
       Submodule ℂ A) = B.2.associatedLeftIdeal := rfl
+
 /-- The underlying hereditary $C^*$-subalgebra of `hereditaryClosedLeftIdealOrderIso.symm L` is
 `L.2.symmetricCore`. -/
 @[simp]
@@ -681,6 +691,7 @@ bundled as a non-unital $*$-subalgebra of $A$. -/
 @[simp]
 theorem coe_corner {p : A} (hp : IsStarProjection p) :
     (hp.corner : Set A) = {x : A | p * x * p = x} := rfl
+
 /-- Membership characterization of the projection corner $p A p$: $x \in p A p$ if and only if
 $p x p = x$. -/
 @[simp, grind =]
@@ -802,6 +813,7 @@ $\mathrm{Her}(c) = \overline{c A c}$. -/
 @[simp]
 theorem coe_hereditaryGen {c : A} (hc : 0 ≤ c) :
     (hereditaryGen hc : Set A) = closure {y : A | ∃ x : A, c * x * c = y} := rfl
+
 /-- Membership characterization of $\mathrm{Her}(c) = \overline{c A c}$. -/
 @[simp, grind =]
 theorem mem_hereditaryGen_iff {c : A} (hc : 0 ≤ c) {y : A} :

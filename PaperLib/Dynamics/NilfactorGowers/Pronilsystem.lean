@@ -58,12 +58,15 @@ section RadialClamp
 $\mathbb{C}$: fixes points with $\|z\| \le M$ and radially rescales points outside. -/
 noncomputable def radialClamp (M : ℝ) (z : ℂ) : ℂ :=
   if ‖z‖ ≤ M then z else ((M / ‖z‖ : ℝ) : ℂ) * z
+
 lemma radialClamp_def (M : ℝ) (z : ℂ) :
     radialClamp M z = if ‖z‖ ≤ M then z else ((M / ‖z‖ : ℝ) : ℂ) * z := rfl
+
 @[simp, grind =] theorem radialClamp_zero_left (z : ℂ) : radialClamp 0 z = 0 := by
   rw [radialClamp_def]; split_ifs with hz
   · exact norm_le_zero_iff.mp hz
   · simp
+
 @[simp, grind =] theorem radialClamp_zero_right (M : ℝ) : radialClamp M 0 = 0 := by
   rw [radialClamp_def]; split_ifs <;> simp
 
@@ -250,9 +253,11 @@ noncomputable def cosetPseudoMetricSpace (Γ : Subgroup G)
       · obtain ⟨r, hr, hball⟩ := hU (QuotientGroup.mk a) ha
         exact ⟨r, hr, fun b hb ↦
           hball (Metric.mem_ball.mpr ((cosetDist_le_dist Γ b a).trans_lt hb))⟩)
+
 @[simp] theorem cosetPseudoMetricSpace_dist (Γ : Subgroup G)
     (hinv : ∀ x y z : G, dist (x * z) (y * z) = dist x y) (u v : G ⧸ Γ) :
     @dist _ (cosetPseudoMetricSpace Γ hinv).toDist u v = cosetDist Γ u v := rfl
+
 /-- The topology of `QuotientGroup.cosetPseudoMetricSpace` agrees definitionally with the canonical
 quotient topology on $G / \Gamma$. -/
 theorem cosetPseudoMetricSpace_toTopologicalSpace (Γ : Subgroup G)
@@ -273,9 +278,11 @@ respect to the homogeneous coset distance `QuotientGroup.cosetDist`. -/
 def IsCosetLipschitz (Γ : Subgroup G) (F : G ⧸ Γ → ℂ) : Prop :=
   (∃ B : ℝ, 0 ≤ B ∧ ∀ u, ‖F u‖ ≤ B) ∧
     (∃ L : ℝ, 0 ≤ L ∧ ∀ u v, dist (F u) (F v) ≤ L * cosetDist Γ u v)
+
 lemma isCosetLipschitz_def (Γ : Subgroup G) (F : G ⧸ Γ → ℂ) :
     IsCosetLipschitz Γ F = ((∃ B : ℝ, 0 ≤ B ∧ ∀ u, ‖F u‖ ≤ B) ∧
       (∃ L : ℝ, 0 ≤ L ∧ ∀ u v, dist (F u) (F v) ≤ L * cosetDist Γ u v)) := rfl
+
 @[simp, grind =] theorem isCosetLipschitz_iff (Γ : Subgroup G) (F : G ⧸ Γ → ℂ) :
     IsCosetLipschitz Γ F ↔ (∃ B : ℝ, 0 ≤ B ∧ ∀ u, ‖F u‖ ≤ B) ∧
       (∃ L : ℝ, 0 ≤ L ∧ ∀ u v, dist (F u) (F v) ≤ L * cosetDist Γ u v) := Iff.rfl
@@ -304,9 +311,11 @@ theorem IsCosetLipschitz.radialClamp_comp {Γ : Subgroup G} {F : G ⧸ Γ → �
 noncomputable def cosetLipNorm (Γ : Subgroup G) (F : G ⧸ Γ → ℂ) : ℝ :=
   sSup (Set.range (fun u ↦ ‖F u‖)) +
     sSup (insert 0 {r : ℝ | ∃ u v, u ≠ v ∧ r = dist (F u) (F v) / cosetDist Γ u v})
+
 lemma cosetLipNorm_def (Γ : Subgroup G) (F : G ⧸ Γ → ℂ) :
     cosetLipNorm Γ F = sSup (Set.range (fun u ↦ ‖F u‖)) +
       sSup (insert 0 {r : ℝ | ∃ u v, u ≠ v ∧ r = dist (F u) (F v) / cosetDist Γ u v}) := rfl
+
 @[simp] theorem cosetLipNorm_zero (Γ : Subgroup G) : cosetLipNorm Γ 0 = 0 := by
   have h1 : Set.range (fun u : G ⧸ Γ ↦ ‖(0 : G ⧸ Γ → ℂ) u‖) = {0} := by ext x; simp
   have h2 : insert (0 : ℝ) {r : ℝ | ∃ u v : G ⧸ Γ, u ≠ v ∧
@@ -358,9 +367,11 @@ noncomputable def cosetMetricSpace (Γ : Subgroup G)
     { toPseudoMetricSpace := cosetPseudoMetricSpace Γ hinv
       eq_of_dist_eq_zero := fun h ↦ (cosetDist_eq_zero_iff hinv hΓ _ _).mp h }
     rfl
+
 @[simp] theorem cosetMetricSpace_dist (Γ : Subgroup G)
     (hinv : ∀ x y z : G, dist (x * z) (y * z) = dist x y) (hΓ : IsClosed (Γ : Set G))
     (u v : G ⧸ Γ) : @dist _ (cosetMetricSpace Γ hinv hΓ).toDist u v = cosetDist Γ u v := rfl
+
 /-- The topology of `QuotientGroup.cosetMetricSpace` agrees definitionally with the canonical
 quotient topology on $G / \Gamma$. -/
 theorem cosetMetricSpace_toTopologicalSpace (Γ : Subgroup G)
@@ -506,8 +517,10 @@ def mapOfLe (φ : G →* H) (h : Γ.map φ ≤ Δ) : G ⧸ Γ → H ⧸ Δ :=
   Quotient.map' φ fun _ _ hxy ↦ by
     rw [QuotientGroup.leftRel_apply] at hxy ⊢
     exact h (by simpa [map_mul, map_inv] using Subgroup.mem_map_of_mem φ hxy)
+
 @[simp, grind =] theorem mapOfLe_mk (φ : G →* H) (h : Γ.map φ ≤ Δ) (x : G) :
     mapOfLe φ h (QuotientGroup.mk x) = QuotientGroup.mk (φ x) := rfl
+
 @[simp, grind =] theorem mapOfLe_smul (φ : G →* H) (h : Γ.map φ ≤ Δ) (g : G) (q : G ⧸ Γ) :
     mapOfLe φ h (g • q) = φ g • mapOfLe φ h q := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
@@ -545,6 +558,7 @@ def projectiveLimitStep (p : ∀ m, X (m + 1) → X m) : ∀ (m' m : ℕ), m ≤
   | m' + 1, m, h, x =>
     if hm : m = m' + 1 then hm.symm ▸ x
     else projectiveLimitStep p m' m (Nat.le_of_lt_succ (lt_of_le_of_ne h hm)) (p m' x)
+
 @[simp, grind =] theorem projectiveLimitStep_self (p : ∀ m, X (m + 1) → X m) (m : ℕ) (x : X m) :
     projectiveLimitStep p m m le_rfl x = x := by
   cases m with | zero => rfl | succ _ => simp [projectiveLimitStep]
@@ -950,8 +964,10 @@ section ConcreteWitnesses
 kernel of reduction modulo $2$. -/
 def evenIntSubgroup : Subgroup (Multiplicative ℤ) :=
   (AddMonoidHom.toMultiplicative (Int.castAddHom (ZMod 2))).ker
+
 lemma evenIntSubgroup_def :
     evenIntSubgroup = (AddMonoidHom.toMultiplicative (Int.castAddHom (ZMod 2))).ker := rfl
+
 @[simp, grind =] theorem mem_evenIntSubgroup_iff {x : Multiplicative ℤ} :
     x ∈ evenIntSubgroup ↔ ((Multiplicative.toAdd x : ℤ) : ZMod 2) = 0 := by
   rw [evenIntSubgroup_def, MonoidHom.mem_ker]; exact Multiplicative.toAdd.injective.eq_iff
@@ -971,10 +987,13 @@ def evenIntQuotEquiv : Multiplicative ℤ ⧸ evenIntSubgroup ≃ ZMod 2 where
     have hadd : ∀ a : ZMod 2, a + a = 0 := by decide
     simpa using hadd ((Multiplicative.toAdd x : ℤ) : ZMod 2)
   right_inv z := by simp
+
 @[simp, grind =] theorem evenIntQuotEquiv_mk (x : Multiplicative ℤ) :
     evenIntQuotEquiv (QuotientGroup.mk x) = ((Multiplicative.toAdd x : ℤ) : ZMod 2) := rfl
+
 @[simp, grind =] theorem evenIntQuotEquiv_symm_zero :
     evenIntQuotEquiv.symm 0 = QuotientGroup.mk (1 : Multiplicative ℤ) := rfl
+
 @[simp, grind =] theorem evenIntQuotEquiv_symm_one :
     evenIntQuotEquiv.symm 1 = QuotientGroup.mk (Multiplicative.ofAdd (1 : ℤ)) := rfl
 
@@ -990,6 +1009,7 @@ private lemma evenIntQuot_eq_or (q : Multiplicative ℤ ⧸ evenIntSubgroup) :
 noncomputable def evenIntQuotHaar : @Measure (Multiplicative ℤ ⧸ evenIntSubgroup) (borel _) :=
   (2⁻¹ : ℝ≥0∞) • (@Measure.dirac _ (borel _) (QuotientGroup.mk 1) +
     @Measure.dirac _ (borel _) (QuotientGroup.mk (Multiplicative.ofAdd (1 : ℤ))))
+
 lemma evenIntQuotHaar_def :
     evenIntQuotHaar = (2⁻¹ : ℝ≥0∞) • (@Measure.dirac _ (borel _) (QuotientGroup.mk 1) +
       @Measure.dirac _ (borel _) (QuotientGroup.mk (Multiplicative.ofAdd (1 : ℤ)))) := rfl

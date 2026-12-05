@@ -148,14 +148,17 @@ def embeddingConst (L : Fin d → ℝ) (s : ℝ) : ℝ :=
 theorem embeddingConst_def (L : Fin d → ℝ) (s : ℝ) :
     embeddingConst L s =
       Real.sqrt ((boxVol L)⁻¹ * ∑' k : Fin d → ℤ, (1 + freqSq L k) ^ (-s)) := by rfl
+
 theorem embeddingConst_nonneg (L : Fin d → ℝ) (s : ℝ) : 0 ≤ embeddingConst L s :=
   Real.sqrt_nonneg _
+
 theorem embeddingConst_pos (L : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s) :
     0 < embeddingConst L s := by
   rw [embeddingConst_def, Real.sqrt_pos]
   exact mul_pos (inv_pos.2 (boxVol_pos L)) <|
     (summable_inv_one_add_freqSq_rpow L hs).tsum_pos
       (fun k ↦ Real.rpow_nonneg (by linarith [freqSq_nonneg L k]) _) 0 (by simp)
+
 theorem embeddingConst_sq (L : Fin d → ℝ) (s : ℝ) :
     embeddingConst L s ^ 2 = (boxVol L)⁻¹ * ∑' k : Fin d → ℤ, (1 + freqSq L k) ^ (-s) := by
   rw [embeddingConst_def, Real.sq_sqrt]
@@ -203,6 +206,7 @@ variable {d : ℕ}
 
 @[simp] theorem norm_boxChar (a b : Fin d → ℝ) (k : Fin d → ℤ) (x : Fin d → ℝ) :
     ‖boxChar a b k x‖ = 1 := by rw [boxChar_def, mul_comm, Complex.norm_exp_ofReal_mul_I]
+
 theorem continuous_boxChar (a b : Fin d → ℝ) (k : Fin d → ℤ) : Continuous (boxChar a b k) := by
   rw [show boxChar a b k = fun x ↦
     Complex.exp (Complex.I * ((∑ j, freq (fun i ↦ b i - a i) k j * (x j - a j) : ℝ) : ℂ)) from
@@ -210,12 +214,15 @@ theorem continuous_boxChar (a b : Fin d → ℝ) (k : Fin d → ℤ) : Continuou
   exact Complex.continuous_exp.comp <| continuous_const.mul <| Complex.continuous_ofReal.comp <|
     continuous_finsetSum Finset.univ fun j _ ↦
       continuous_const.mul ((continuous_apply j).sub continuous_const)
+
 @[simp] theorem boxChar_zero (a b : Fin d → ℝ) (x : Fin d → ℝ) : boxChar a b 0 x = 1 := by
   simp [boxChar_def]
+
 theorem boxChar_add (a b : Fin d → ℝ) (k m : Fin d → ℤ) (x : Fin d → ℝ) :
     boxChar a b (k + m) x = boxChar a b k x * boxChar a b m x := by
   rw [boxChar_def, boxChar_def, boxChar_def, ← Complex.exp_add]
   congr 1; simp only [freq_add, add_mul, Finset.sum_add_distrib, Complex.ofReal_add, mul_add]
+
 theorem boxChar_sub (a b : Fin d → ℝ) (k m : Fin d → ℤ) (x : Fin d → ℝ) :
     boxChar a b (k - m) x = boxChar a b k x * starRingEnd ℂ (boxChar a b m x) := by
   rw [sub_eq_add_neg, boxChar_add, starRingEnd_boxChar]
@@ -277,35 +284,43 @@ theorem eval_periodic {a b : Fin d → ℝ} (hab : ∀ j, a j < b j) {s : ℝ}
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) (n : Fin d → ℤ) :
     eval a b u (fun j ↦ x j + (n j : ℝ) * (b j - a j)) = eval a b u x :=
   tsum_congr fun k ↦ by rw [boxChar_periodic hab]
+
 @[simp] theorem eval_zero (a b : Fin d → ℝ) {s : ℝ} (x : Fin d → ℝ) :
     eval a b (0 : PeriodicBoxSobolev (fun j ↦ b j - a j) s) x = 0 := by simp [eval_def]
+
 theorem eval_add (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     eval a b (u + v) x = eval a b u x + eval a b v x := by
   rw [eval_def, eval_def, eval_def,
     ← (summable_coeff_mul_boxChar a b hs u x).tsum_add (summable_coeff_mul_boxChar a b hs v x)]
   exact tsum_congr fun k ↦ by simp [add_mul]
+
 theorem eval_sub (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     eval a b (u - v) x = eval a b u x - eval a b v x := by
   rw [eval_def, eval_def, eval_def,
     ← (summable_coeff_mul_boxChar a b hs u x).tsum_sub (summable_coeff_mul_boxChar a b hs v x)]
   exact tsum_congr fun k ↦ by simp [sub_mul]
+
 theorem eval_neg (a b : Fin d → ℝ) {s : ℝ} (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s)
     (x : Fin d → ℝ) : eval a b (-u) x = -eval a b u x := by
   rw [eval_def, eval_def, ← tsum_neg]; exact tsum_congr fun k ↦ by simp
+
 theorem eval_smul (a b : Fin d → ℝ) {s : ℝ} (c : ℂ)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     eval a b (c • u) x = c * eval a b u x := by
   rw [eval_def, eval_def, ← tsum_mul_left]; exact tsum_congr fun k ↦ by simp [mul_assoc]
+
 theorem eval_conj (a b : Fin d → ℝ) {s : ℝ} (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s)
     (x : Fin d → ℝ) : eval a b (conj u) x = starRingEnd ℂ (eval a b u x) := by
   rw [eval_def, eval_def, ← Complex.conjCLE_apply, Complex.conjCLE.map_tsum,
     ← (Equiv.neg (Fin d → ℤ)).tsum_eq]
   exact tsum_congr fun k ↦ by simp [starRingEnd_boxChar]
+
 @[simp] theorem eval_single (a b : Fin d → ℝ) {s : ℝ} (k : Fin d → ℤ) (c : ℂ) (x : Fin d → ℝ) :
     eval a b (single (fun j ↦ b j - a j) s k c) x = c * boxChar a b k x := by
   rw [eval_def, tsum_eq_single k fun m hm ↦ by simp [hm]]; simp
+
 @[simp] theorem eval_inclusion (a b : Fin d → ℝ) {t s : ℝ} (h : t ≤ s)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     eval a b (inclusion h u) x = eval a b u x := by simp [eval_def]
@@ -399,16 +414,20 @@ def evalSupNorm (a b : Fin d → ℝ) {s : ℝ} (u : PeriodicBoxSobolev (fun j �
 theorem evalSupNorm_def (a b : Fin d → ℝ) {s : ℝ}
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     evalSupNorm a b u = ⨆ x : Fin d → ℝ, ‖eval a b u x‖ := by rfl
+
 theorem bddAbove_range_norm_eval (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     BddAbove (Set.range fun x ↦ ‖eval a b u x‖) :=
   ⟨embeddingConst (fun j ↦ b j - a j) s * ‖u‖, by rintro _ ⟨x, rfl⟩; exact norm_eval_le a b hs u x⟩
+
 theorem evalSupNorm_nonneg (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) : 0 ≤ evalSupNorm a b u :=
   (norm_nonneg (eval a b u 0)).trans (le_ciSup (bddAbove_range_norm_eval a b hs u) 0)
+
 theorem norm_eval_le_evalSupNorm (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) (x : Fin d → ℝ) :
     ‖eval a b u x‖ ≤ evalSupNorm a b u := le_ciSup (bddAbove_range_norm_eval a b hs u) x
+
 theorem evalSupNorm_le (a b : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev (fun j ↦ b j - a j) s) :
     evalSupNorm a b u ≤ embeddingConst (fun j ↦ b j - a j) s * ‖u‖ :=
@@ -427,8 +446,10 @@ def algConst (L : Fin d → ℝ) (s : ℝ) : ℝ := (2 : ℝ) ^ (s + 1) * embedd
 
 theorem algConst_def (L : Fin d → ℝ) (s : ℝ) :
     algConst L s = (2 : ℝ) ^ (s + 1) * embeddingConst L s := by rfl
+
 theorem algConst_nonneg (L : Fin d → ℝ) (s : ℝ) : 0 ≤ algConst L s :=
   mul_nonneg (by positivity) (embeddingConst_nonneg L s)
+
 theorem algConst_pos (L : Fin d → ℝ) {s : ℝ} (hs : (d : ℝ) / 2 < s) : 0 < algConst L s :=
   mul_pos (by positivity) (embeddingConst_pos L hs)
 
@@ -555,6 +576,7 @@ def mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s) (u v : PeriodicBo
 
 theorem mul_def {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s) (u v : PeriodicBoxSobolev L s) :
     (mul hs u v).coeff = fun k ↦ ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by rfl
+
 @[simp] theorem mul_coeff {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : PeriodicBoxSobolev L s) (k : Fin d → ℤ) :
     (mul hs u v).coeff k = ∑' m : Fin d → ℤ, u.coeff m * v.coeff (k - m) := by rfl
@@ -610,28 +632,36 @@ theorem add_mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v w : PeriodicBoxSobolev L s) : mul hs (u + v) w = mul hs u w + mul hs v w := by
   ext k; simp only [mul_coeff, add_coeff, _root_.add_mul]
   exact (summable_coeff_mul_sub hs u w k).tsum_add (summable_coeff_mul_sub hs v w k)
+
 theorem mul_add {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v w : PeriodicBoxSobolev L s) : mul hs u (v + w) = mul hs u v + mul hs u w := by
   ext k; simp only [mul_coeff, add_coeff, _root_.mul_add]
   exact (summable_coeff_mul_sub hs u v k).tsum_add (summable_coeff_mul_sub hs u w k)
+
 theorem sub_mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v w : PeriodicBoxSobolev L s) : mul hs (u - v) w = mul hs u w - mul hs v w := by
   ext k; simp only [mul_coeff, sub_coeff, _root_.sub_mul]
   exact (summable_coeff_mul_sub hs u w k).tsum_sub (summable_coeff_mul_sub hs v w k)
+
 theorem mul_sub {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v w : PeriodicBoxSobolev L s) : mul hs u (v - w) = mul hs u v - mul hs u w := by
   ext k; simp only [mul_coeff, sub_coeff, _root_.mul_sub]
   exact (summable_coeff_mul_sub hs u v k).tsum_sub (summable_coeff_mul_sub hs u w k)
+
 theorem smul_mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s) (c : ℂ)
     (u v : PeriodicBoxSobolev L s) : mul hs (c • u) v = c • mul hs u v := by
   ext k; simp only [mul_coeff, smul_coeff, _root_.mul_assoc, tsum_mul_left]
+
 theorem mul_smul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s) (c : ℂ)
     (u v : PeriodicBoxSobolev L s) : mul hs u (c • v) = c • mul hs u v := by
   ext k; simp only [mul_coeff, smul_coeff, mul_left_comm, tsum_mul_left]
+
 @[simp] theorem zero_mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev L s) : mul hs 0 u = 0 := by ext k; simp
+
 @[simp] theorem mul_zero {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicBoxSobolev L s) : mul hs u 0 = 0 := by ext k; simp
+
 theorem conj_mul {L : Fin d → ℝ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u v : PeriodicBoxSobolev L s) : conj (mul hs u v) = mul hs (conj u) (conj v) := by
   ext k; simp only [conj_coeff, mul_coeff]
@@ -983,18 +1013,24 @@ def modeBox (d N : ℕ) : Finset (Fin d → ℤ) :=
 theorem modeBox_def (d N : ℕ) :
     modeBox d N =
       Fintype.piFinset fun _ : Fin d ↦ Finset.Icc (-((N / 2 : ℕ) : ℤ)) ((N / 2 : ℕ) : ℤ) := by rfl
+
 @[simp] theorem mem_modeBox {N : ℕ} {k : Fin d → ℤ} :
     k ∈ modeBox d N ↔ ∀ j, |k j| ≤ (N / 2 : ℕ) := by
   simp only [modeBox_def, Fintype.mem_piFinset, Finset.mem_Icc, abs_le]
+
 theorem neg_mem_modeBox {N : ℕ} {k : Fin d → ℤ} (hk : k ∈ modeBox d N) : -k ∈ modeBox d N := by
   rw [mem_modeBox] at hk ⊢; intro j; simpa using hk j
+
 theorem neg_mem_modeBox_iff {N : ℕ} {k : Fin d → ℤ} :
     -k ∈ modeBox d N ↔ k ∈ modeBox d N :=
   ⟨fun h ↦ by simpa using neg_mem_modeBox h, neg_mem_modeBox⟩
+
 theorem zero_mem_modeBox (d N : ℕ) : (0 : Fin d → ℤ) ∈ modeBox d N := by
   rw [mem_modeBox]; intro _; simp only [Pi.zero_apply, abs_zero]; exact Int.natCast_nonneg _
+
 @[simp] theorem card_modeBox (d N : ℕ) : (modeBox d N).card = (2 * (N / 2) + 1) ^ d := by
   rw [modeBox_def, Fintype.card_piFinset_const, Int.card_Icc]; congr 1; omega
+
 theorem modeBox_mono {M N : ℕ} (h : M ≤ N) : modeBox d M ⊆ modeBox d N := fun k hk ↦ by
   rw [mem_modeBox] at hk ⊢
   exact fun j ↦ (hk j).trans (by exact_mod_cast Nat.div_le_div_right h)
@@ -1051,40 +1087,51 @@ def proj (L : Fin d → ℝ) (s : ℝ) (N : ℕ) :
 
 theorem proj_def (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     (proj L s N u).coeff = fun k ↦ if k ∈ modeBox d N then u.coeff k else 0 := by rfl
+
 @[simp] theorem proj_coeff (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) : (proj L s N u).coeff k = if k ∈ modeBox d N then u.coeff k else 0 := by rfl
+
 @[simp] theorem proj_idem (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     proj L s N (proj L s N u) = proj L s N u := by
   ext k; simp only [proj_coeff]; split_ifs <;> rfl
+
 theorem norm_proj_le (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     ‖proj L s N u‖ ≤ ‖u‖ := by have h := norm_proj_aux_le L s N u; rwa [one_mul] at h
+
 theorem inner_proj_left (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u v : PeriodicBoxSobolev L s) :
     ⟪proj L s N u, v⟫_ℂ = ⟪u, proj L s N v⟫_ℂ := by
   refine (hasSum_inner (proj L s N u) v).unique ?_
   convert hasSum_inner u (proj L s N v) using 2 with k
   simp only [proj_coeff]; split_ifs <;> simp
+
 theorem inner_proj_sub_proj (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u v : PeriodicBoxSobolev L s) :
     ⟪proj L s N u, v - proj L s N v⟫_ℂ = 0 := by
   rw [inner_sub_right, ← inner_proj_left, proj_idem, sub_self]
+
 theorem inner_sub_proj_eq (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u v : PeriodicBoxSobolev L s) :
     ⟪u - proj L s N u, v⟫_ℂ = ⟪u - proj L s N u, v - proj L s N v⟫_ℂ := by
   have h0 : ⟪u - proj L s N u, proj L s N v⟫_ℂ = 0 := by
     rw [← inner_conj_symm, inner_proj_sub_proj, map_zero]
   rw [inner_sub_right, h0, sub_zero]
+
 theorem norm_sq_eq_norm_proj_sq_add (L : Fin d → ℝ) (s : ℝ) (N : ℕ)
     (u : PeriodicBoxSobolev L s) : ‖u‖ ^ 2 = ‖proj L s N u‖ ^ 2 + ‖u - proj L s N u‖ ^ 2 := by
   conv_lhs => rw [show u = proj L s N u + (u - proj L s N u) by abel]
   rw [@norm_add_sq ℂ, inner_proj_sub_proj, map_zero, MulZeroClass.mul_zero, add_zero]
+
 theorem norm_sub_proj_le (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     ‖u - proj L s N u‖ ≤ ‖u‖ :=
   (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 <| by
     rw [norm_sq_eq_norm_proj_sq_add L s N u]; exact le_add_of_nonneg_left (sq_nonneg _)
+
 theorem proj_conj (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     proj L s N (conj u) = conj (proj L s N u) := by
   ext k; simp only [proj_coeff, conj_coeff, neg_mem_modeBox_iff]; split_ifs <;> simp
+
 theorem proj_comm_inclusion (L : Fin d → ℝ) {t s : ℝ} (h : t ≤ s) (N : ℕ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (proj L s N u) = proj L t N (inclusion h u) := by ext k; simp
+
 theorem proj_eq_sum_single (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     proj L s N u = ∑ k ∈ modeBox d N, single L s k (u.coeff k) := by ext m; simp [sum_coeff]
 
@@ -1114,14 +1161,17 @@ theorem maxLen_def (L : Fin d → ℝ) :
         Finset.univ.sup' (Finset.univ_nonempty_iff.2 (Fin.pos_iff_nonempty.1 h))
           (fun j ↦ safeLen (L j))
       else 0 := by rfl
+
 theorem maxLen_nonneg (L : Fin d → ℝ) : 0 ≤ maxLen L := by
   rw [maxLen_def]; split_ifs with h
   · exact (safeLen_pos (L ⟨0, h⟩)).le.trans
       (Finset.le_sup' (fun j ↦ safeLen (L j)) (Finset.mem_univ ⟨0, h⟩))
   · exact le_rfl
+
 theorem le_maxLen (L : Fin d → ℝ) (j : Fin d) : safeLen (L j) ≤ maxLen L := by
   rw [maxLen_def, dite_eq_left (Fin.pos j)]
   exact Finset.le_sup' (fun i ↦ safeLen (L i)) (Finset.mem_univ j)
+
 theorem maxLen_pos (L : Fin d → ℝ) (hd : 0 < d) : 0 < maxLen L :=
   (safeLen_pos (L ⟨0, hd⟩)).trans_le (le_maxLen L ⟨0, hd⟩)
 
@@ -1206,15 +1256,19 @@ def projLift (L : Fin d → ℝ) (s s' : ℝ) (N : ℕ) (u : PeriodicBoxSobolev 
 
 theorem projLift_def (L : Fin d → ℝ) (s s' : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     projLift L s s' N u = ∑ k ∈ modeBox d N, single L s' k (u.coeff k) := by rfl
+
 @[simp] theorem projLift_coeff (L : Fin d → ℝ) (s s' : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s)
     (k : Fin d → ℤ) :
     (projLift L s s' N u).coeff k = if k ∈ modeBox d N then u.coeff k else 0 := by
   simp [projLift_def, sum_coeff]
+
 @[simp] theorem projLift_same (L : Fin d → ℝ) (s : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     projLift L s s N u = proj L s N u := by ext k; simp
+
 @[simp] theorem inclusion_projLift (L : Fin d → ℝ) {r s s' : ℝ} (h : r ≤ s') (N : ℕ)
     (u : PeriodicBoxSobolev L s) :
     inclusion h (projLift L s s' N u) = projLift L s r N u := by ext k; simp
+
 theorem projLift_conj (L : Fin d → ℝ) (s s' : ℝ) (N : ℕ) (u : PeriodicBoxSobolev L s) :
     projLift L s s' N (conj u) = conj (projLift L s s' N u) := by
   ext k; simp only [projLift_coeff, conj_coeff, neg_mem_modeBox_iff]; split_ifs <;> simp

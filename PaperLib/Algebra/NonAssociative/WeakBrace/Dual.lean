@@ -170,26 +170,37 @@ section DualProperties
 variable {S : Type*} [DualWeakLeftBrace S]
 
 private lemma sub_eq (x y : S) : x - y = x + -y := AddInverseSemigroup.sub_eq_add_neg x y
+
 private lemma neg_rev (x y : S) : -(x + y) = -y + -x := AddInverseSemigroup.neg_add_rev x y
+
 private lemma msm (x : S) : x * star x * x = x := InverseSemigroup.mul_star_mul_self x
+
 private lemma add_idem {e : S} (he : e ∈ AddInverseSemigroup.idempotents S) : e + e = e :=
   AddInverseSemigroup.mem_idempotents_iff.mp he
+
 private lemma mul_idem {e : S} (he : e ∈ InverseSemigroup.idempotents S) : e * e = e :=
   InverseSemigroup.mem_idempotents_iff.mp he
+
 private lemma mId (a : S) : a * star a ∈ InverseSemigroup.idempotents S :=
   InverseSemigroup.mul_star_self_mem_idempotents a
+
 private lemma ms_aId (a : S) : a * star a ∈ AddInverseSemigroup.idempotents S :=
   mem_add_idempotents_iff_mem_mul_idempotents.mpr (mId a)
+
 private lemma neg_aId {e : S} (he : e ∈ AddInverseSemigroup.idempotents S) : -e = e :=
   AddInverseSemigroup.neg_eq_self_of_mem_idempotents he
+
 private lemma star_mId {e : S} (he : e ∈ InverseSemigroup.idempotents S) : star e = e :=
   InverseSemigroup.star_eq_self_of_mem_idempotents he
+
 private lemma add_neg_eq_neg_add (a : S) : a + -a = -a + a :=
   (AddInverseSemigroup.idem_eq_add_neg a).symm.trans (WeakLeftBrace.idem_eq_neg_add a)
+
 private lemma idempotent_add_comm {e : S} (he : e ∈ AddInverseSemigroup.idempotents S) (x : S) :
     e + x = x + e :=
   AddInverseSemigroup.isAddCliffordSemigroup_iff.mp (WeakLeftBrace.isAddCliffordSemigroup S) e
     (add_idem he) x
+
 private lemma mul_neg_add_eq (a b c : S) : a * (-b + c) = a - a * b + a * c := by
   rw [WeakLeftBrace.mul_add, WeakLeftBrace.mul_neg, sub_eq, sub_eq,
     add_assoc (a + -(a * b)) a (-a), add_assoc (a + -(a * b)) (a + -a) (a * c),
@@ -212,31 +223,41 @@ private lemma eq_of_sandwich {T : Type*} [InverseSemigroup T] {L R M₁ M₂ : T
 private lemma idem_mul_comm {e : S} (he : e ∈ InverseSemigroup.idempotents S) (x : S) :
     e * x = x * e :=
   (isCliffordSemigroup S) e (InverseSemigroup.mem_idempotents_iff.mp he) x
+
 private lemma ms_comm (a x : S) : (a * star a) * x = x * (a * star a) :=
   idem_mul_comm (mId a) x
+
 private lemma ms_idem (a : S) : (a * star a) * (a * star a) = a * star a :=
   mul_idem (mId a)
+
 private lemma ms_mul_idem (a x : S) : (a * star a) * ((a * star a) * x) = (a * star a) * x := by
   rw [← mul_assoc, ms_idem]
+
 private lemma mul_idem_mul_left {e : S} (he : e ∈ InverseSemigroup.idempotents S) (x : S) :
     e * (e * x) = e * x := by rw [← mul_assoc, mul_idem he]
+
 private lemma ms_mul (a b : S) : (a * b) * star (a * b) = (a * star a) * (b * star b) :=
   (isCliffordSemigroup S).mul_star_mul a b
+
 private lemma ms_add (a b : S) : (a + b) * star (a + b) = (a * star a) * (b * star b) := by
   have he := ms_aId a
   rw [mul_star_self, mul_star_self, mul_star_self, neg_rev, add_assoc, ← add_assoc (-a) a b,
     ← mul_star_self a, idempotent_add_comm he b, ← add_assoc (-b) b (a * star a),
     ← mul_star_self b, add_eq_mul_of_mem_idempotents (mId b) (mId a), ms_comm b]
+
 private lemma ms_neg (a : S) : (-a) * star (-a) = a * star a := by
   rw [mul_star_self, neg_neg, add_neg_eq_neg_add, ← mul_star_self]
+
 private lemma mul_idem_absorb {e x : S} (_he : e ∈ InverseSemigroup.idempotents S)
     (h : x * star x = e * (x * star x)) : e * x = x := by
   calc e * x = e * (x * star x * x) := by rw [msm]
     _ = (e * (x * star x)) * x := (mul_assoc _ _ _).symm
     _ = x := by rw [← h, msm]
+
 private lemma add_idem_absorb {e x : S} (he : e ∈ InverseSemigroup.idempotents S)
     (h : x * star x = e * (x * star x)) : e + x = x := by
   rw [← idempotent_mul_eq_add he, mul_idem_absorb he h]
+
 private lemma add_idem_absorb_neg {e x : S} (he : e ∈ InverseSemigroup.idempotents S)
     (h : x * star x = e * (x * star x)) : e + (-x) = -x := by
   have he_a := mem_add_idempotents_iff_mem_mul_idempotents.mpr he
@@ -354,10 +375,13 @@ theorem deformedSolution_of_mem_idempotents {z : S} (hz : z ∈ InverseSemigroup
 private lemma ms_zz_idem (z w : S) :
     (w * z) * star (w * z) = (z * star z) * ((w * z) * star (w * z)) := by
   rw [ms_mul w z, ← ms_comm z (w * star w), ms_mul_idem z (w * star w)]
+
 private lemma ms_mul_eq_z (z w : S) : (z * star z) * (w * z) = w * z :=
   mul_idem_absorb (mId z) (ms_zz_idem z w)
+
 private lemma ms_add_z (z w : S) : (z * star z) + w * z = w * z :=
   add_idem_absorb (mId z) (ms_zz_idem z w)
+
 private lemma ms_add_neg_z (z w : S) : (z * star z) + -(w * z) = -(w * z) :=
   add_idem_absorb_neg (mId z) (ms_zz_idem z w)
 
@@ -382,8 +406,11 @@ private lemma ms_mul_cancel_left (p q r : S) :
         rw [ms_idem p]
 
 private def dL (z a b : S) : S := -(a * z) + a * b * z
+
 private def dR (z b a : S) : S := star (dL z a b) * a * b
+
 private lemma dL_def (z a b : S) : dL z a b = -(a * z) + a * b * z := rfl
+
 private lemma dR_def (z b a : S) : dR z b a = star (dL z a b) * a * b := rfl
 
 private lemma dL_mul_star (z a b : S) :

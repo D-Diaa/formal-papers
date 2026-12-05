@@ -54,17 +54,23 @@ section Profiles
 
 /-- Definitional expansion of `QuasisymmetricFunction.monomWeight`. -/
 theorem monomWeight_def (d : ℕ+ →₀ ℕ) : monomWeight d = d.sum fun _ e ↦ e := rfl
+
 @[simp] theorem monomWeight_zero : monomWeight 0 = 0 :=
   map_zero (Finsupp.degree : (ℕ+ →₀ ℕ) →+ ℕ)
+
 @[simp] theorem monomWeight_add (d₁ d₂ : ℕ+ →₀ ℕ) :
     monomWeight (d₁ + d₂) = monomWeight d₁ + monomWeight d₂ :=
   map_add (Finsupp.degree : (ℕ+ →₀ ℕ) →+ ℕ) d₁ d₂
+
 @[simp] theorem monomWeight_single (k : ℕ+) (e : ℕ) : monomWeight (Finsupp.single k e) = e :=
   Finsupp.degree_single k e
+
 @[simp] theorem monomWeight_eq_zero_iff {d : ℕ+ →₀ ℕ} : monomWeight d = 0 ↔ d = 0 :=
   Finsupp.degree_eq_zero_iff d
+
 @[simp] theorem monomWeight_mapDomain {ι : Type*} (f : ι → ℕ+) (q : ι →₀ ℕ) :
     monomWeight (Finsupp.mapDomain f q) = q.degree := Finsupp.degree_mapDomain f q
+
 @[simp] theorem monomWeight_sum {ι : Type*} (s : Finset ι) (f : ι → ℕ+ →₀ ℕ) :
     monomWeight (∑ i ∈ s, f i) = ∑ i ∈ s, monomWeight (f i) :=
   map_sum (Finsupp.degree : (ℕ+ →₀ ℕ) →+ ℕ) f s
@@ -79,12 +85,16 @@ exponents in increasing order of variable index. -/
 theorem monomProfile_def (d : ℕ+ →₀ ℕ) :
     monomProfile d = (d.support.sort (· ≤ ·)).map fun k ↦
       Nat.toPNat (max 1 (d k)) (Nat.lt_of_lt_of_le Nat.zero_lt_one (le_max_left 1 (d k))) := rfl
+
 @[simp] theorem monomProfile_zero : monomProfile 0 = [] := by
   rw [monomProfile_def, Finsupp.support_zero, Finset.sort_empty, List.map_nil]
+
 @[simp] theorem length_monomProfile (d : ℕ+ →₀ ℕ) : (monomProfile d).length = d.support.card := by
   rw [monomProfile_def, List.length_map, Finset.length_sort]
+
 @[simp] theorem monomProfile_eq_nil_iff {d : ℕ+ →₀ ℕ} : monomProfile d = [] ↔ d = 0 := by
   rw [← List.length_eq_zero_iff, length_monomProfile, Finset.card_eq_zero, Finsupp.support_eq_empty]
+
 @[simp] theorem monomProfile_single (k a : ℕ+) :
     monomProfile (Finsupp.single k (a : ℕ)) = [a] := by
   have hs : (Finsupp.single k (a : ℕ)).support = {k} := by ext x; simp [a.ne_zero]
@@ -173,17 +183,22 @@ theorem monomProfile_eq_iff (d : ℕ+ →₀ ℕ) (α : List ℕ+) :
 theorem stdMonom_def (α : List ℕ+) : stdMonom α =
     ∑ i : Fin α.length, Finsupp.single (Nat.toPNat (i.1 + 1) (Nat.succ_pos _)) (α.get i : ℕ) :=
   rfl
+
 @[simp] theorem stdMonom_nil : stdMonom [] = 0 := by
   simp only [stdMonom_def, List.length_nil, Fin.sum_univ_zero]
+
 @[simp] theorem monomProfile_stdMonom (α : List ℕ+) : monomProfile (stdMonom α) = α :=
   (monomProfile_eq_iff (stdMonom α) α).mpr
     ⟨fun i ↦ Nat.toPNat (i.1 + 1) (Nat.succ_pos _), fun _ _ h ↦ Nat.succ_lt_succ h, stdMonom_def α⟩
+
 @[simp] theorem monomWeight_stdMonom (α : List ℕ+) :
     monomWeight (stdMonom α) = NSym.compWeight α := by
   rw [← compWeight_monomProfile, monomProfile_stdMonom]
+
 /-- Injectivity of the standard monomial embedding `stdMonom : List ℕ+ → (ℕ+ →₀ ℕ)`. -/
 theorem stdMonom_injective : Function.Injective stdMonom := fun _ _ h ↦ by
   have hp := congrArg monomProfile h; rwa [monomProfile_stdMonom, monomProfile_stdMonom] at hp
+
 @[simp] theorem stdMonom_inj {α β : List ℕ+} : stdMonom α = stdMonom β ↔ α = β :=
   stdMonom_injective.eq_iff
 
@@ -202,6 +217,7 @@ variable {R : Type*} [CommSemiring R]
 
 @[simp] theorem coeff_monomSeries (α : List ℕ+) (d : ℕ+ →₀ ℕ) :
     (monomSeries R α).coeff d = if monomProfile d = α then 1 else 0 := rfl
+
 @[simp] theorem monomSeries_nil : monomSeries R [] = 1 := by
   classical ext d; simp only [coeff_monomSeries, MvPowerSeries.coeff_one, monomProfile_eq_nil_iff]
 
@@ -396,19 +412,23 @@ theorem toPowerSeries_injective :
 
 noncomputable instance : Zero (QuasisymmetricFunction R) :=
   ⟨⟨0, ⟨0, fun _ _ ↦ rfl⟩, fun _ _ _ ↦ rfl⟩⟩
+
 noncomputable instance : One (QuasisymmetricFunction R) :=
   ⟨⟨1, ⟨0, isBoundedDegree_C (1 : R)⟩, isQuasisymmetric_C (1 : R)⟩⟩
+
 noncomputable instance : Add (QuasisymmetricFunction R) :=
   ⟨fun f g ↦ ⟨f.toPowerSeries + g.toPowerSeries,
     ⟨max f.isBoundedDegree.choose g.isBoundedDegree.choose, fun d hd ↦ by
       rw [map_add, f.isBoundedDegree.choose_spec d (lt_of_le_of_lt (le_max_left _ _) hd),
         g.isBoundedDegree.choose_spec d (lt_of_le_of_lt (le_max_right _ _) hd), add_zero]⟩,
     fun _ _ h ↦ by rw [map_add, map_add, f.isQuasisymmetric _ _ h, g.isQuasisymmetric _ _ h]⟩⟩
+
 noncomputable instance : Mul (QuasisymmetricFunction R) :=
   ⟨fun f g ↦ ⟨f.toPowerSeries * g.toPowerSeries,
     ⟨f.isBoundedDegree.choose + g.isBoundedDegree.choose,
       isBoundedDegree_mul_powerSeries f.isBoundedDegree.choose_spec g.isBoundedDegree.choose_spec⟩,
     isQuasisymmetric_mul_powerSeries f.isQuasisymmetric g.isQuasisymmetric⟩⟩
+
 instance {S : Type*} [Semiring S] [Module S R] : SMul S (QuasisymmetricFunction R) :=
   ⟨fun s f ↦ ⟨fun d ↦ s • f.toPowerSeries d,
     ⟨f.isBoundedDegree.choose, fun d hd ↦ by
@@ -417,8 +437,10 @@ instance {S : Type*} [Semiring S] [Module S R] : SMul S (QuasisymmetricFunction 
     fun d₁ d₂ h ↦ by
       change s • f.toPowerSeries.coeff d₁ = s • f.toPowerSeries.coeff d₂
       rw [f.isQuasisymmetric d₁ d₂ h]⟩⟩
+
 noncomputable instance : NatCast (QuasisymmetricFunction R) :=
   ⟨fun n ↦ ⟨(n : MvPowerSeries ℕ+ R), ⟨0, isBoundedDegree_C (n : R)⟩, isQuasisymmetric_C (n : R)⟩⟩
+
 noncomputable instance : Pow (QuasisymmetricFunction R) ℕ :=
   ⟨fun f n ↦ Nat.rec 1 (fun _ acc ↦ acc * f) n⟩
 
@@ -433,14 +455,19 @@ noncomputable instance : CommSemiring (QuasisymmetricFunction R) :=
     (fun _ _ ↦ rfl) toPowerSeries_pow (fun _ ↦ rfl)
 
 @[simp] theorem toPowerSeries_zero : (0 : QuasisymmetricFunction R).toPowerSeries = 0 := rfl
+
 @[simp] theorem toPowerSeries_one : (1 : QuasisymmetricFunction R).toPowerSeries = 1 := rfl
+
 @[simp] theorem toPowerSeries_add (f g : QuasisymmetricFunction R) :
     (f + g).toPowerSeries = f.toPowerSeries + g.toPowerSeries := rfl
+
 @[simp] theorem toPowerSeries_mul (f g : QuasisymmetricFunction R) :
     (f * g).toPowerSeries = f.toPowerSeries * g.toPowerSeries := rfl
+
 @[simp] theorem toPowerSeries_smul {S : Type*} [Semiring S] [Module S R] (s : S)
     (f : QuasisymmetricFunction R) :
     (s • f).toPowerSeries = s • f.toPowerSeries := rfl
+
 @[simp] theorem toPowerSeries_natCast (n : ℕ) :
     (n : QuasisymmetricFunction R).toPowerSeries = (n : MvPowerSeries ℕ+ R) := rfl
 
@@ -456,6 +483,7 @@ noncomputable instance : Algebra R (QuasisymmetricFunction R) where
 
 @[simp] theorem toPowerSeries_algebraMap (r : R) :
     (algebraMap R (QuasisymmetricFunction R) r).toPowerSeries = MvPowerSeries.C r := rfl
+
 @[simp] theorem toPowerSeries_sum {ι : Type*} (s : Finset ι) (f : ι → QuasisymmetricFunction R) :
     (∑ i ∈ s, f i).toPowerSeries = ∑ i ∈ s, (f i).toPowerSeries := by
   induction s using Finset.cons_induction with | empty => simp | cons _ _ _ ih => simp [ih]
@@ -469,9 +497,11 @@ noncomputable instance : Algebra R (QuasisymmetricFunction R) where
 
 @[simp] theorem toPowerSeriesAlgHom_apply (f : QuasisymmetricFunction R) :
     toPowerSeriesAlgHom f = f.toPowerSeries := rfl
+
 /-- `QuasisymmetricFunction.toPowerSeriesAlgHom` is injective. -/
 theorem toPowerSeriesAlgHom_injective : Function.Injective (toPowerSeriesAlgHom (R := R)) :=
   toPowerSeries_injective
+
 instance [Nontrivial R] : Nontrivial (QuasisymmetricFunction R) :=
   ⟨⟨1, 0, fun h ↦ one_ne_zero (congrArg (fun f : QuasisymmetricFunction R ↦
     f.toPowerSeries.coeff 0) h)⟩⟩
@@ -486,12 +516,14 @@ noncomputable instance : Neg (QuasisymmetricFunction R) :=
   ⟨fun f ↦ ⟨-f.toPowerSeries, ⟨f.isBoundedDegree.choose, fun d hd ↦ by
     rw [map_neg, f.isBoundedDegree.choose_spec d hd, neg_zero]⟩,
     fun _ _ h ↦ by rw [map_neg, map_neg, f.isQuasisymmetric _ _ h]⟩⟩
+
 noncomputable instance : Sub (QuasisymmetricFunction R) :=
   ⟨fun f g ↦ ⟨f.toPowerSeries - g.toPowerSeries,
     ⟨max f.isBoundedDegree.choose g.isBoundedDegree.choose, fun d hd ↦ by
       rw [map_sub, f.isBoundedDegree.choose_spec d (lt_of_le_of_lt (le_max_left _ _) hd),
         g.isBoundedDegree.choose_spec d (lt_of_le_of_lt (le_max_right _ _) hd), sub_zero]⟩,
     fun _ _ h ↦ by rw [map_sub, map_sub, f.isQuasisymmetric _ _ h, g.isQuasisymmetric _ _ h]⟩⟩
+
 noncomputable instance : IntCast (QuasisymmetricFunction R) :=
   ⟨fun n ↦ ⟨(n : MvPowerSeries ℕ+ R), ⟨0, fun d hd ↦ by
     rw [← map_intCast (algebraMap R (MvPowerSeries ℕ+ R)), ← MvPowerSeries.c_eq_algebraMap]
@@ -506,8 +538,10 @@ noncomputable instance : CommRing (QuasisymmetricFunction R) :=
 
 @[simp] theorem toPowerSeries_neg (f : QuasisymmetricFunction R) :
     (-f).toPowerSeries = -f.toPowerSeries := rfl
+
 @[simp] theorem toPowerSeries_sub (f g : QuasisymmetricFunction R) :
     (f - g).toPowerSeries = f.toPowerSeries - g.toPowerSeries := rfl
+
 @[simp] theorem toPowerSeries_intCast (n : ℤ) :
     (n : QuasisymmetricFunction R).toPowerSeries = (n : MvPowerSeries ℕ+ R) := rfl
 
@@ -528,8 +562,10 @@ variable {R : Type*} [CommSemiring R]
 theorem monomial_def (α : List ℕ+) : (monomial α : QuasisymmetricFunction R) =
     ⟨monomSeries R α, ⟨NSym.compWeight α, isBoundedDegree_monomSeries α⟩,
       isQuasisymmetric_monomSeries α⟩ := rfl
+
 @[simp] theorem toPowerSeries_monomial (α : List ℕ+) :
     (monomial α : QuasisymmetricFunction R).toPowerSeries = monomSeries R α := rfl
+
 @[simp] theorem monomial_nil : (monomial ([] : List ℕ+) : QuasisymmetricFunction R) = 1 :=
   QuasisymmetricFunction.ext monomSeries_nil
 
@@ -540,6 +576,7 @@ theorem monomial_def (α : List ℕ+) : (monomial α : QuasisymmetricFunction R)
 /-- Definitional expansion of `QuasisymmetricFunction.coeffM`. -/
 theorem coeffM_def (α : List ℕ+) (f : QuasisymmetricFunction R) :
     coeffM α f = f.toPowerSeries.coeff (stdMonom α) := rfl
+
 /-- Any power series coefficient of `f` at `d` equals `coeffM (monomProfile d) f`. -/
 theorem coeff_eq_coeffM (f : QuasisymmetricFunction R) (d : ℕ+ →₀ ℕ) :
     f.toPowerSeries.coeff d = coeffM (monomProfile d) f :=
@@ -564,6 +601,7 @@ theorem monomial_injective [Nontrivial R] : Function.Injective (monomial (R := R
 
 @[simp] theorem monomial_inj [Nontrivial R] {α β : List ℕ+} :
     (monomial α : QuasisymmetricFunction R) = monomial β ↔ α = β := monomial_injective.eq_iff
+
 @[simp] theorem monomial_ne_zero [Nontrivial R] (α : List ℕ+) :
     (monomial α : QuasisymmetricFunction R) ≠ 0 := by
   intro h; have hc := congrArg (coeffM α) h
@@ -603,10 +641,12 @@ the monomial basis $\{M_\alpha\}$ with `NSym.monomialQSym α`. -/
 
 @[simp] theorem equivNSymQSym_apply_coeff (f : QuasisymmetricFunction R) (α : List ℕ+) :
     NSym.coeffM α (equivNSymQSym f) = coeffM α f := rfl
+
 @[simp] theorem equivNSymQSym_monomial (α : List ℕ+) :
     equivNSymQSym (monomial α : QuasisymmetricFunction R) = NSym.monomialQSym α := by
   apply NSym.ext_coeffM; intro β
   rw [equivNSymQSym_apply_coeff, coeffM_monomial, NSym.coeffM_monomialQSym]
+
 @[simp] theorem equivNSymQSym_symm_monomialQSym (α : List ℕ+) :
     equivNSymQSym.symm (NSym.monomialQSym α : NSym.QSym R) = monomial α := by
   rw [← equivNSymQSym_monomial, LinearEquiv.symm_apply_apply]
@@ -619,6 +659,7 @@ variable (R) in
 
 @[simp] theorem basisM_apply (α : List ℕ+) : basisM R α = monomial α := by
   rw [basisM, Module.Basis.map_apply, NSym.basisM_apply, equivNSymQSym_symm_monomialQSym]
+
 @[simp] theorem basisM_repr_apply (f : QuasisymmetricFunction R) (α : List ℕ+) :
     (basisM R).repr f α = coeffM α f := by
   rw [basisM, Module.Basis.map_repr, LinearEquiv.trans_apply, LinearEquiv.symm_symm,
@@ -753,8 +794,10 @@ variable {R : Type*} [CommSemiring R]
 
 /-- Canonical inclusion `Fin d → ℕ+` sending `i` to `i + 1`. -/
 @[expose] def truncIncl (d : ℕ) (i : Fin d) : ℕ+ := Nat.toPNat (i.1 + 1) (Nat.succ_pos _)
+
 private lemma truncIncl_injective (d : ℕ) : Function.Injective (truncIncl d) :=
   fun _ _ h ↦ Fin.ext (Nat.succ.inj (congrArg PNat.val h))
+
 private lemma mapDomain_truncIncl_eq_zero_iff (d : ℕ) (u : Fin d →₀ ℕ) :
     Finsupp.mapDomain (truncIncl d) u = 0 ↔ u = 0 :=
   (Finsupp.mapDomain_injective (truncIncl_injective d)).eq_iff' Finsupp.mapDomain_zero

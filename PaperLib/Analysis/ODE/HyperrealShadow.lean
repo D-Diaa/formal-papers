@@ -46,15 +46,20 @@ section InfinitesimalHelpers
 
 private lemma germ_coe_lt_const {I : Type*} {U : Ultrafilter I} {f : I → ℝ} {c : ℝ} :
     (f : Germ U.toFilter ℝ) < (c : Germ U.toFilter ℝ) ↔ ∀ᶠ i in U.toFilter, f i < c := Germ.coe_lt
+
 private lemma germ_zero_lt_coe {I : Type*} {U : Ultrafilter I} {f : I → ℝ} :
     (0 : Germ U.toFilter ℝ) < (f : Germ U.toFilter ℝ) ↔ ∀ᶠ i in U.toFilter, 0 < f i := Germ.coe_lt
+
 private lemma germ_const_le_coe {I : Type*} {U : Ultrafilter I} {c : ℝ} {f : I → ℝ} :
     (c : Germ U.toFilter ℝ) ≤ (f : Germ U.toFilter ℝ) ↔ ∀ᶠ i in U.toFilter, c ≤ f i := Germ.coe_le
+
 private lemma germ_const_add {I : Type*} {l : Filter I} (a b : ℝ) :
     (a : Germ l ℝ) + (b : Germ l ℝ) = ((a + b : ℝ) : Germ l ℝ) := rfl
+
 private lemma germ_const_abs_sub {I : Type*} {U : Ultrafilter I} (a b : ℝ) :
     |(a : Germ U.toFilter ℝ) - (b : Germ U.toFilter ℝ)| =
       ((|a - b| : ℝ) : Germ U.toFilter ℝ) := (Germ.const_abs (a - b)).symm
+
 private lemma germ_map_norm_real {I : Type*} {U : Ultrafilter I} (z : Germ U.toFilter ℝ) :
     z.map norm = |z| := by
   rw [Germ.abs_def]

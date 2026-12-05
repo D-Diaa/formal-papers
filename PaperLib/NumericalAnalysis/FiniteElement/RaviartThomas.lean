@@ -77,6 +77,7 @@ noncomputable def polyMulX {d : ℕ} :
 
 @[simp, grind =] theorem polyDiv_apply {d : ℕ} (v : Fin d → MvPolynomial (Fin d) ℝ) :
     polyDiv v = ∑ i : Fin d, MvPolynomial.pderiv i (v i) := rfl
+
 @[simp, grind =] theorem polyMulX_apply {d : ℕ} (q : MvPolynomial (Fin d) ℝ) (i : Fin d) :
     polyMulX q i = q * MvPolynomial.X i := rfl
 
@@ -114,12 +115,15 @@ noncomputable def localRTSpace (d k : ℕ) : Submodule ℝ (Fin d → MvPolynomi
 theorem localBDMSpace_def (d k : ℕ) :
     localBDMSpace d k =
       Submodule.pi Set.univ fun _ ↦ MvPolynomial.restrictTotalDegree (Fin d) ℝ k := rfl
+
 theorem localRTSpace_def (d k : ℕ) :
     localRTSpace d k =
       localBDMSpace d k ⊔ (MvPolynomial.homogeneousSubmodule (Fin d) ℝ k).map polyMulX := rfl
+
 @[grind =] theorem mem_localBDMSpace_iff {d k : ℕ} {v : Fin d → MvPolynomial (Fin d) ℝ} :
     v ∈ localBDMSpace d k ↔ ∀ i : Fin d, (v i).totalDegree ≤ k := by
   simp [localBDMSpace_def, Submodule.mem_pi, MvPolynomial.mem_restrictTotalDegree]
+
 theorem mem_localRTSpace_iff {d k : ℕ} {v : Fin d → MvPolynomial (Fin d) ℝ} :
     v ∈ localRTSpace d k ↔
       ∃ p ∈ localBDMSpace d k, ∃ q : MvPolynomial (Fin d) ℝ,
@@ -132,9 +136,11 @@ theorem mem_localRTSpace_iff {d k : ℕ} {v : Fin d → MvPolynomial (Fin d) ℝ
   · rintro ⟨p, hp, q, hq, rfl⟩
     exact ⟨p, hp, polyMulX q,
       Submodule.mem_map.mpr ⟨q, (MvPolynomial.mem_homogeneousSubmodule k q).mpr hq, rfl⟩, rfl⟩
+
 theorem localBDMSpace_mono {d k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     localBDMSpace d k₁ ≤ localBDMSpace d k₂ := fun _ hv ↦
   mem_localBDMSpace_iff.mpr fun i ↦ (mem_localBDMSpace_iff.mp hv i).trans hk
+
 theorem localBDMSpace_le_localRTSpace (d k : ℕ) :
     localBDMSpace d k ≤ localRTSpace d k := le_sup_left
 
@@ -278,10 +284,12 @@ variable {Elem : Type*} {V : Elem → Type*} [∀ T, AddCommGroup (V T)] [∀ T,
 def globalBDMSpace (hDiv0 : Submodule ℝ (∀ T : Elem, V T))
     (bPk : ∀ T : Elem, Submodule ℝ (V T)) : Submodule ℝ (∀ T : Elem, V T) :=
   hDiv0 ⊓ Submodule.pi Set.univ bPk
+
 /-- Global broken Raviart–Thomas finite element space `\mathbf{V}_{h,k}^{\mathrm{RT}}`. -/
 def globalRTSpace (hDiv0 : Submodule ℝ (∀ T : Elem, V T))
     (rtT : ∀ T : Elem, Submodule ℝ (V T)) : Submodule ℝ (∀ T : Elem, V T) :=
   hDiv0 ⊓ Submodule.pi Set.univ rtT
+
 /-- Global discontinuous zero-mean pressure space `M_{h,k}`. -/
 def globalPressureSpace {Q : Elem → Type*} [∀ T, AddCommGroup (Q T)] [∀ T, Module ℝ (Q T)]
     (Pk : ∀ T : Elem, Submodule ℝ (Q T)) (meanMap : (∀ T : Elem, Q T) →ₗ[ℝ] ℝ) :
@@ -292,22 +300,27 @@ variable {hDiv0 : Submodule ℝ (∀ T : Elem, V T)} {bPk rtT : ∀ T : Elem, Su
 @[grind =] theorem mem_globalBDMSpace_iff {v : ∀ T : Elem, V T} :
     v ∈ globalBDMSpace hDiv0 bPk ↔ v ∈ hDiv0 ∧ ∀ T : Elem, v T ∈ bPk T := by
   simp [globalBDMSpace, Submodule.mem_inf, Submodule.mem_pi]
+
 @[grind =] theorem mem_globalRTSpace_iff {v : ∀ T : Elem, V T} :
     v ∈ globalRTSpace hDiv0 rtT ↔ v ∈ hDiv0 ∧ ∀ T : Elem, v T ∈ rtT T := by
   simp [globalRTSpace, Submodule.mem_inf, Submodule.mem_pi]
+
 @[grind =] theorem mem_globalPressureSpace_iff {Q : Elem → Type*} [∀ T, AddCommGroup (Q T)]
     [∀ T, Module ℝ (Q T)] {Pk : ∀ T : Elem, Submodule ℝ (Q T)}
     {meanMap : (∀ T : Elem, Q T) →ₗ[ℝ] ℝ} {q : ∀ T : Elem, Q T} :
     q ∈ globalPressureSpace Pk meanMap ↔ (∀ T : Elem, q T ∈ Pk T) ∧ meanMap q = 0 := by
   simp [globalPressureSpace, Submodule.mem_inf, Submodule.mem_pi, LinearMap.mem_ker]
+
 theorem globalBDMSpace_le_globalRTSpace (hle : ∀ T : Elem, bPk T ≤ rtT T) :
     globalBDMSpace hDiv0 bPk ≤ globalRTSpace hDiv0 rtT := fun _ hv ↦
   let ⟨hdiv0, hvT⟩ := mem_globalBDMSpace_iff.mp hv
   mem_globalRTSpace_iff.mpr ⟨hdiv0, fun T ↦ hle T (hvT T)⟩
+
 theorem globalRTSpace_le_globalBDMSpace_of_le (hle : ∀ T : Elem, rtT T ≤ bPk T) :
     globalRTSpace hDiv0 rtT ≤ globalBDMSpace hDiv0 bPk := fun _ hv ↦
   let ⟨hdiv0, hvT⟩ := mem_globalRTSpace_iff.mp hv
   mem_globalBDMSpace_iff.mpr ⟨hdiv0, fun T ↦ hle T (hvT T)⟩
+
 /-- Global divergence-free $\mathrm{RT}_k \to \mathrm{BDM}_k$ inclusion: if every elementwise
 divergence-free $\mathrm{RT}$ field belongs to the local $\mathrm{BDM}$ space, then any globally
 divergence-free field in `globalRTSpace` belongs to `globalBDMSpace`. -/
@@ -320,6 +333,7 @@ theorem mem_globalBDMSpace_of_mem_globalRTSpace_of_div_eq_zero
     v ∈ globalBDMSpace hDiv0 bPk :=
   let ⟨hdiv0, hvT⟩ := mem_globalRTSpace_iff.mp hv
   mem_globalBDMSpace_iff.mpr ⟨hdiv0, fun T ↦ hLocal T (v T) (hvT T) (hdiv T)⟩
+
 /-- Concrete polynomial global divergence-free $\mathrm{RT}_k \to \mathrm{BDM}_k$ inclusion over
 `Fin d → MvPolynomial (Fin d) ℝ` using Euler's homogeneous divergence identity. -/
 theorem mem_globalBDMSpace_of_mem_globalRTSpace_of_polyDiv_eq_zero {d k : ℕ} (hd : 0 < d)
@@ -348,20 +362,27 @@ variable {S : Submodule ℝ H} {P : H →ₗ[ℝ] H}
 
 theorem isLocalL2Proj_def (S : Submodule ℝ H) (P : H →ₗ[ℝ] H) :
     IsLocalL2Proj S P = ((∀ q : H, P q ∈ S) ∧ ∀ q : H, ∀ r ∈ S, ⟪P q - q, r⟫ = 0) := rfl
+
 @[grind =] theorem isLocalL2Proj_iff :
     IsLocalL2Proj S P ↔ (∀ q : H, P q ∈ S) ∧ ∀ q : H, ∀ r ∈ S, ⟪P q - q, r⟫ = 0 := Iff.rfl
+
 theorem IsLocalL2Proj.mem_range (hP : IsLocalL2Proj S P) (q : H) : P q ∈ S := hP.1 q
+
 theorem IsLocalL2Proj.inner_sub_eq_zero (hP : IsLocalL2Proj S P) (q : H) {r : H} (hr : r ∈ S) :
     ⟪P q - q, r⟫ = 0 := hP.2 q r hr
+
 theorem IsLocalL2Proj.inner_eq (hP : IsLocalL2Proj S P) (q : H) {r : H} (hr : r ∈ S) :
     ⟪P q, r⟫ = ⟪q, r⟫ := by
   have h := hP.inner_sub_eq_zero q hr; rw [inner_sub_left] at h; linarith
+
 theorem IsLocalL2Proj.apply_eq_self (hP : IsLocalL2Proj S P) {r : H} (hr : r ∈ S) : P r = r := by
   have horth : ⟪P r - r, P r - r⟫ = 0 :=
     hP.inner_sub_eq_zero r (Submodule.sub_mem S (hP.mem_range r) hr)
   rw [real_inner_self_eq_norm_sq, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero] at horth; exact horth
+
 theorem IsLocalL2Proj.idempotent (hP : IsLocalL2Proj S P) (q : H) : P (P q) = P q :=
   hP.apply_eq_self (hP.mem_range q)
+
 theorem IsLocalL2Proj.selfAdjoint (hP : IsLocalL2Proj S P) (q₁ q₂ : H) :
     ⟪P q₁, q₂⟫ = ⟪q₁, P q₂⟫ := by
   calc ⟪P q₁, q₂⟫
@@ -369,6 +390,7 @@ theorem IsLocalL2Proj.selfAdjoint (hP : IsLocalL2Proj S P) (q₁ q₂ : H) :
     _ = ⟪P q₂, P q₁⟫ := (hP.inner_eq q₂ (hP.mem_range q₁)).symm
     _ = ⟪P q₁, P q₂⟫ := real_inner_comm _ _
     _ = ⟪q₁, P q₂⟫ := hP.inner_eq q₁ (hP.mem_range q₂)
+
 theorem IsLocalL2Proj.pythagoras (hP : IsLocalL2Proj S P) (q : H) :
     ‖q‖ ^ 2 = ‖P q‖ ^ 2 + ‖q - P q‖ ^ 2 := by
   have horth : ⟪P q, q - P q⟫ = 0 := by
@@ -376,10 +398,13 @@ theorem IsLocalL2Proj.pythagoras (hP : IsLocalL2Proj S P) (q : H) :
     rw [real_inner_comm, ← neg_sub (P q) q, inner_neg_left]; linarith
   conv_lhs => rw [show q = P q + (q - P q) by abel]
   rw [norm_add_sq_real, horth]; ring
+
 theorem IsLocalL2Proj.norm_le (hP : IsLocalL2Proj S P) (q : H) : ‖P q‖ ≤ ‖q‖ :=
   le_of_sq_le_sq (by nlinarith [hP.pythagoras q, sq_nonneg ‖q - P q‖]) (norm_nonneg q)
+
 theorem IsLocalL2Proj.norm_sub_le (hP : IsLocalL2Proj S P) (q : H) : ‖q - P q‖ ≤ ‖q‖ :=
   le_of_sq_le_sq (by nlinarith [hP.pythagoras q, sq_nonneg ‖P q‖]) (norm_nonneg q)
+
 theorem IsLocalL2Proj.best_approx (hP : IsLocalL2Proj S P) (q : H) {r : H} (hr : r ∈ S) :
     ‖q - P q‖ ≤ ‖q - r‖ := by
   have horth : ⟪q - P q, P q - r⟫ = 0 := by
@@ -388,6 +413,7 @@ theorem IsLocalL2Proj.best_approx (hP : IsLocalL2Proj S P) (q : H) {r : H} (hr :
   refine le_of_sq_le_sq ?_ (norm_nonneg (q - r))
   rw [show q - r = (q - P q) + (P q - r) by abel, norm_add_sq_real, horth]
   nlinarith [sq_nonneg ‖P q - r‖]
+
 theorem IsLocalL2Proj.unique {P₁ P₂ : H →ₗ[ℝ] H}
     (hP₁ : IsLocalL2Proj S P₁) (hP₂ : IsLocalL2Proj S P₂) : P₁ = P₂ := by
   ext q
@@ -421,11 +447,13 @@ variable {Elem : Type*} {Q : Elem → Type*} [∀ T, NormedAddCommGroup (Q T)]
 theorem globalL2Proj_idempotent (hP : ∀ T : Elem, IsLocalL2Proj (Pk T) (PT T))
     (q : ∀ T : Elem, Q T) : globalL2Proj PT (globalL2Proj PT q) = globalL2Proj PT q :=
   funext fun T ↦ (hP T).idempotent (q T)
+
 theorem globalL2Proj_inner_sub_eq_zero [Fintype Elem]
     (hP : ∀ T : Elem, IsLocalL2Proj (Pk T) (PT T))
     (q : ∀ T : Elem, Q T) {r : ∀ T : Elem, Q T} (hr : ∀ T : Elem, r T ∈ Pk T) :
     brokenInner (globalL2Proj PT q - q) r = 0 := by
   rw [brokenInner_def]; exact Finset.sum_eq_zero fun T _ ↦ (hP T).inner_sub_eq_zero (q T) (hr T)
+
 theorem brokenNorm_globalL2Proj_le [Fintype Elem]
     (hP : ∀ T : Elem, IsLocalL2Proj (Pk T) (PT T)) (q : ∀ T : Elem, Q T) :
     brokenNorm (globalL2Proj PT q) ≤ brokenNorm q := by
@@ -459,15 +487,18 @@ theorem hasL2ProjSobolevApprox_def (Pk : (∀ T : Elem, Q T) →ₗ[ℝ] (∀ T 
       (0 ≤ C ∧ ∀ q : ∀ T : Elem, Q T,
         brokenNorm (Pk q - q) + h * brokenNorm (fun T ↦ gradQ T ((Pk q - q) T)) ≤
           C * h ^ (k + 1) * seminorm q) := rfl
+
 @[grind =] theorem hasL2ProjSobolevApprox_iff :
     HasL2ProjSobolevApprox Pk gradQ h k C seminorm ↔
       0 ≤ C ∧ ∀ q : ∀ T : Elem, Q T,
         brokenNorm (Pk q - q) + h * brokenNorm (fun T ↦ gradQ T ((Pk q - q) T)) ≤
           C * h ^ (k + 1) * seminorm q := Iff.rfl
+
 theorem HasL2ProjSobolevApprox.norm_sub_le
     (hApprox : HasL2ProjSobolevApprox Pk gradQ h k C seminorm) (hh : 0 ≤ h)
     (q : ∀ T : Elem, Q T) : brokenNorm (Pk q - q) ≤ C * h ^ (k + 1) * seminorm q := by
   linarith [hApprox.2 q, mul_nonneg hh (brokenNorm_nonneg (fun T ↦ gradQ T ((Pk q - q) T)))]
+
 theorem HasL2ProjSobolevApprox.grad_norm_sub_le
     (hApprox : HasL2ProjSobolevApprox Pk gradQ h k C seminorm) (hh : 0 < h)
     (q : ∀ T : Elem, Q T) :
@@ -494,9 +525,11 @@ theorem hasL2ProjLinftyApprox_def (P0 : Qloc →ₗ[ℝ] Qloc) (normLinf normW1i
     (hT C : ℝ) :
     HasL2ProjLinftyApprox P0 normLinf normW1inf hT C =
       (0 ≤ C ∧ ∀ q : Qloc, normLinf (q - P0 q) ≤ C * hT * normW1inf q) := rfl
+
 @[grind =] theorem hasL2ProjLinftyApprox_iff :
     HasL2ProjLinftyApprox P0 normLinf normW1inf hT C ↔
       0 ≤ C ∧ ∀ q : Qloc, normLinf (q - P0 q) ≤ C * hT * normW1inf q := Iff.rfl
+
 theorem HasL2ProjLinftyApprox.bound (h : HasL2ProjLinftyApprox P0 normLinf normW1inf hT C)
     (q : Qloc) : normLinf (q - P0 q) ≤ C * hT * normW1inf q := h.2 q
 end LinftyApprox
@@ -533,16 +566,20 @@ theorem isRTInterpolantOnElement_def (rtSpace bPkMinusOne : Submodule ℝ L2V)
     IsRTInterpolantOnElement rtSpace bPkMinusOne PkFace normalTrace v pi_v =
       (pi_v ∈ rtSpace ∧ (∀ w ∈ bPkMinusOne, ⟪pi_v - v, w⟫ = 0) ∧
         (∀ F : Face, ∀ w ∈ PkFace F, ⟪normalTrace F (pi_v - v), w⟫ = 0)) := rfl
+
 @[grind =] theorem isRTInterpolantOnElement_iff {v pi_v : L2V} :
     IsRTInterpolantOnElement rtSpace bPkMinusOne PkFace normalTrace v pi_v ↔
       pi_v ∈ rtSpace ∧ (∀ w ∈ bPkMinusOne, ⟪pi_v - v, w⟫ = 0) ∧
         (∀ F : Face, ∀ w ∈ PkFace F, ⟪normalTrace F (pi_v - v), w⟫ = 0) := Iff.rfl
+
 theorem IsRTInterpolantOnElement.mem_rtSpace {v pi_v : L2V}
     (h : IsRTInterpolantOnElement rtSpace bPkMinusOne PkFace normalTrace v pi_v) :
     pi_v ∈ rtSpace := h.1
+
 theorem IsRTInterpolantOnElement.interior_moment {v pi_v : L2V}
     (h : IsRTInterpolantOnElement rtSpace bPkMinusOne PkFace normalTrace v pi_v)
     {w : L2V} (hw : w ∈ bPkMinusOne) : ⟪pi_v - v, w⟫ = 0 := h.2.1 w hw
+
 theorem IsRTInterpolantOnElement.facet_moment {v pi_v : L2V}
     (h : IsRTInterpolantOnElement rtSpace bPkMinusOne PkFace normalTrace v pi_v)
     (F : Face) {w : L2F F} (hw : w ∈ PkFace F) : ⟪normalTrace F (pi_v - v), w⟫ = 0 := h.2.2 F w hw
@@ -634,16 +671,19 @@ theorem hasRTInterpolantApprox_def (rtInterp : (∀ T : Elem, V T) →ₗ[ℝ] (
       (0 ≤ C ∧ ∀ (v : ∀ T : Elem, V T) (T : Elem),
         ‖(rtInterp v - v) T‖ + hT T * ‖gradT T ((rtInterp v - v) T)‖ ≤
           C * (hT T) ^ (k + 1) * seminorm T v) := rfl
+
 @[grind =] theorem hasRTInterpolantApprox_iff :
     HasRTInterpolantApprox rtInterp gradT hT k C seminorm ↔
       0 ≤ C ∧ ∀ (v : ∀ T : Elem, V T) (T : Elem),
         ‖(rtInterp v - v) T‖ + hT T * ‖gradT T ((rtInterp v - v) T)‖ ≤
           C * (hT T) ^ (k + 1) * seminorm T v := Iff.rfl
+
 theorem HasRTInterpolantApprox.norm_sub_le
     (hApprox : HasRTInterpolantApprox rtInterp gradT hT k C seminorm)
     (v : ∀ T : Elem, V T) {T : Elem} (hh : 0 ≤ hT T) :
     ‖(rtInterp v - v) T‖ ≤ C * (hT T) ^ (k + 1) * seminorm T v := by
   linarith [hApprox.2 v T, mul_nonneg hh (norm_nonneg (gradT T ((rtInterp v - v) T)))]
+
 theorem HasRTInterpolantApprox.grad_norm_sub_le
     (hApprox : HasRTInterpolantApprox rtInterp gradT hT k C seminorm)
     (v : ∀ T : Elem, V T) {T : Elem} (hh : 0 < hT T) :
@@ -698,21 +738,27 @@ variable {Pk : Submodule ℝ H} {grad : H →ₗ[ℝ] G} {hT C : ℝ}
 theorem hasPolynomialInverseInequality_def (Pk : Submodule ℝ H) (grad : H →ₗ[ℝ] G) (hT C : ℝ) :
     HasPolynomialInverseInequality Pk grad hT C =
       (0 < hT ∧ 0 ≤ C ∧ ∀ v ∈ Pk, ‖grad v‖ ≤ C * hT⁻¹ * ‖v‖) := rfl
+
 @[grind =] theorem hasPolynomialInverseInequality_iff :
     HasPolynomialInverseInequality Pk grad hT C ↔
       0 < hT ∧ 0 ≤ C ∧ ∀ v ∈ Pk, ‖grad v‖ ≤ C * hT⁻¹ * ‖v‖ := Iff.rfl
+
 theorem HasPolynomialInverseInequality.pos_hT (h : HasPolynomialInverseInequality Pk grad hT C) :
     0 < hT := h.1
+
 theorem HasPolynomialInverseInequality.nonneg_const
     (h : HasPolynomialInverseInequality Pk grad hT C) : 0 ≤ C := h.2.1
+
 theorem HasPolynomialInverseInequality.bound (h : HasPolynomialInverseInequality Pk grad hT C)
     {v : H} (hv : v ∈ Pk) : ‖grad v‖ ≤ C * hT⁻¹ * ‖v‖ := h.2.2 v hv
+
 theorem HasPolynomialInverseInequality.mul_hT_le
     (h : HasPolynomialInverseInequality Pk grad hT C) {v : H} (hv : v ∈ Pk) :
     hT * ‖grad v‖ ≤ C * ‖v‖ := by
   have hb := mul_le_mul_of_nonneg_left (h.bound hv) h.pos_hT.le
   have hcancel : hT * (C * hT⁻¹ * ‖v‖) = C * ‖v‖ := by field_simp [h.pos_hT.ne']
   linarith
+
 theorem HasPolynomialInverseInequality.sqrt_hT_mul_le
     (h : HasPolynomialInverseInequality Pk grad hT C) {v : H} (hv : v ∈ Pk) :
     Real.sqrt hT * ‖grad v‖ ≤ C * (Real.sqrt hT)⁻¹ * ‖v‖ := by
@@ -741,14 +787,18 @@ theorem hasLocalTraceSqrtInequality_def (grad : H →ₗ[ℝ] G) (trace : H →�
     HasLocalTraceSqrtInequality grad trace hT C =
       (0 < hT ∧ 0 ≤ C ∧
         ∀ v : H, ‖trace v‖ ≤ C * ((Real.sqrt hT)⁻¹ * ‖v‖ + Real.sqrt hT * ‖grad v‖)) := rfl
+
 @[grind =] theorem hasLocalTraceSqrtInequality_iff :
     HasLocalTraceSqrtInequality grad trace hT C ↔
       0 < hT ∧ 0 ≤ C ∧
         ∀ v : H, ‖trace v‖ ≤ C * ((Real.sqrt hT)⁻¹ * ‖v‖ + Real.sqrt hT * ‖grad v‖) := Iff.rfl
+
 theorem HasLocalTraceSqrtInequality.pos_hT (h : HasLocalTraceSqrtInequality grad trace hT C) :
     0 < hT := h.1
+
 theorem HasLocalTraceSqrtInequality.nonneg_const (h : HasLocalTraceSqrtInequality grad trace hT C) :
     0 ≤ C := h.2.1
+
 theorem HasLocalTraceSqrtInequality.bound (h : HasLocalTraceSqrtInequality grad trace hT C)
     (v : H) : ‖trace v‖ ≤ C * ((Real.sqrt hT)⁻¹ * ‖v‖ + Real.sqrt hT * ‖grad v‖) := h.2.2 v
 

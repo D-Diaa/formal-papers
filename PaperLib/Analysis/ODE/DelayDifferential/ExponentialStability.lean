@@ -89,12 +89,16 @@ private lemma aestronglyMeasurable_of_continuousOn_Ici_of_neg_eq_zero' {F : Type
 
 private noncomputable def linOpC {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) :
     (Fin d → ℂ) →L[ℂ] (Fin d → ℂ) := A.mulVecLin.toContinuousLinearMap
+
 private lemma linOpC_one {d : ℕ} : linOpC (1 : Matrix (Fin d) (Fin d) ℂ) = 1 := by
   ext v i; simp [linOpC]
+
 private lemma linOpC_sub {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) :
     linOpC (A - B) = linOpC A - linOpC B := by ext v i; simp [linOpC]
+
 private lemma linOpC_smul {d : ℕ} (c : ℂ) (A : Matrix (Fin d) (Fin d) ℂ) :
     linOpC (c • A) = c • linOpC A := by ext v i; simp [linOpC]
+
 private lemma linOpC_mul {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) :
     linOpC (A * B) = linOpC A * linOpC B := by ext v i; simp [linOpC, Matrix.mulVec_mulVec]
 

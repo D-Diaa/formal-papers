@@ -49,26 +49,33 @@ section LocalCombinators
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma papp {f g : α → List Bool} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea (id : List Bool → List Bool) (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ} (hf : ComputableInPolyTime ea id f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
@@ -78,8 +85,10 @@ end LocalCombinators
 /-- Prefix-free unary bit-string encoding of `k : ℕ` as `k` copies of `true` terminated by
 `false` (`1^k 0`). -/
 def encodeUnaryToken (k : ℕ) : List Bool := List.replicate k true ++ [false]
+
 lemma encodeUnaryToken_def (k : ℕ) :
     encodeUnaryToken k = List.replicate k true ++ [false] := rfl
+
 @[simp, grind =] lemma length_encodeUnaryToken (k : ℕ) :
     (encodeUnaryToken k).length = k + 1 := by simp [encodeUnaryToken]
 
@@ -88,6 +97,7 @@ def decodeUnaryToken : List Bool → Option (ℕ × List Bool)
   | [] => none
   | false :: rest => some (0, rest)
   | true :: rest => (decodeUnaryToken rest).map fun p ↦ (p.1 + 1, p.2)
+
 lemma decodeUnaryToken_def (L : List Bool) :
     decodeUnaryToken L =
       match L with
@@ -114,6 +124,7 @@ def nthUnaryTok (L : List Bool) (r : ℕ) : ℕ :=
   ((List.range L.length).filter fun p ↦
     L.getD p false &&
     decide (((List.range p).filter fun q ↦ !(L.getD q false)).length = r)).length
+
 lemma nthUnaryTok_def (L : List Bool) (r : ℕ) :
     nthUnaryTok L r =
       ((List.range L.length).filter fun p ↦
@@ -262,8 +273,10 @@ structure CircuitSATInstance where
 namespace CircuitSATInstance
 /-- Boolean evaluation of `C : CircuitSATInstance` on an input assignment `x`. -/
 def eval (C : CircuitSATInstance) (x : Fin C.numInputs → Bool) : Bool := C.circuit.eval x
+
 lemma eval_def (C : CircuitSATInstance) (x : Fin C.numInputs → Bool) :
     C.eval x = C.circuit.eval x := rfl
+
 @[simp, grind =] lemma eval_mk (n : ℕ) (c : BooleanCircuit.Circuit (Fin n)) (x : Fin n → Bool) :
     (CircuitSATInstance.mk n c).eval x = c.eval x := rfl
 end CircuitSATInstance
@@ -271,6 +284,7 @@ end CircuitSATInstance
 /-- Number of satisfying Boolean input assignments of `C : CircuitSATInstance`. -/
 def countCircuitSAT (C : CircuitSATInstance) : ℕ :=
   (Finset.univ.filter fun x : Fin C.numInputs → Bool ↦ C.eval x = true).card
+
 lemma countCircuitSAT_def (C : CircuitSATInstance) :
     countCircuitSAT C =
       (Finset.univ.filter fun x : Fin C.numInputs → Bool ↦ C.eval x = true).card := rfl
@@ -281,8 +295,10 @@ def wireTokens {n k : ℕ} : BooleanCircuit.Wire (Fin n) k → List ℕ
 
 @[simp, grind =] lemma wireTokens_const {n k : ℕ} (b : Bool) :
     wireTokens (.const b : BooleanCircuit.Wire (Fin n) k) = [0, cond b 1 0] := rfl
+
 @[simp, grind =] lemma wireTokens_input {n k : ℕ} (i : Fin n) :
     wireTokens (.input i : BooleanCircuit.Wire (Fin n) k) = [1, i.val] := rfl
+
 @[simp, grind =] lemma wireTokens_gate {n k : ℕ} (j : Fin k) :
     wireTokens (.gate j : BooleanCircuit.Wire (Fin n) k) = [2, j.val] := rfl
 
@@ -294,8 +310,10 @@ def gateTokens {n k : ℕ} : BooleanCircuit.Gate (Fin n) k → List ℕ
 
 @[simp, grind =] lemma gateTokens_compl {n k : ℕ} (w : BooleanCircuit.Wire (Fin n) k) :
     gateTokens (.compl w) = 0 :: wireTokens w ++ [0, 0] := rfl
+
 @[simp, grind =] lemma gateTokens_inf {n k : ℕ} (w₁ w₂ : BooleanCircuit.Wire (Fin n) k) :
     gateTokens (.inf w₁ w₂) = 1 :: wireTokens w₁ ++ wireTokens w₂ := rfl
+
 @[simp, grind =] lemma gateTokens_sup {n k : ℕ} (w₁ w₂ : BooleanCircuit.Wire (Fin n) k) :
     gateTokens (.sup w₁ w₂) = 2 :: wireTokens w₁ ++ wireTokens w₂ := rfl
 
@@ -303,6 +321,7 @@ def gateTokens {n k : ℕ} : BooleanCircuit.Gate (Fin n) k → List ℕ
 def circuitSATTokens (C : CircuitSATInstance) : List ℕ :=
   [C.numInputs, C.circuit.size] ++ wireTokens C.circuit.output ++
     (List.finRange C.circuit.size).flatMap fun g ↦ gateTokens (C.circuit.gates g)
+
 lemma circuitSATTokens_def (C : CircuitSATInstance) :
     circuitSATTokens C = [C.numInputs, C.circuit.size] ++ wireTokens C.circuit.output ++
       (List.finRange C.circuit.size).flatMap fun g ↦ gateTokens (C.circuit.gates g) := rfl
@@ -310,12 +329,14 @@ lemma circuitSATTokens_def (C : CircuitSATInstance) :
 /-- Canonical prefix-free unary bit-string encoding of `C : CircuitSATInstance`. -/
 def encodeCircuitSAT (C : CircuitSATInstance) : List Bool :=
   (circuitSATTokens C).flatMap encodeUnaryToken
+
 lemma encodeCircuitSAT_def (C : CircuitSATInstance) :
     encodeCircuitSAT C = (circuitSATTokens C).flatMap encodeUnaryToken := rfl
 
 /-- Length of `wireTokens w` is always `2`. -/
 theorem wireTokens_length {n k : ℕ} (w : BooleanCircuit.Wire (Fin n) k) :
     (wireTokens w).length = 2 := by cases w <;> rfl
+
 /-- Length of `gateTokens g` is always `5`. -/
 theorem gateTokens_length {n k : ℕ} (g : BooleanCircuit.Gate (Fin n) k) :
     (gateTokens g).length = 5 := by
@@ -462,16 +483,19 @@ def Satisfies {n : ℕ} (c : OneInThreeClause n) (τ : Fin n → Bool) : Prop :=
   (τ c.1.1 = c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
   (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 = c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
   (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 = c.2.2.2)
+
 lemma satisfies_def {n : ℕ} (c : OneInThreeClause n) (τ : Fin n → Bool) :
     c.Satisfies τ =
       ((τ c.1.1 = c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
        (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 = c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
        (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 = c.2.2.2)) := rfl
+
 @[simp, grind =] lemma satisfies_iff {n : ℕ} {c : OneInThreeClause n} {τ : Fin n → Bool} :
     c.Satisfies τ ↔
       (τ c.1.1 = c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
       (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 = c.2.1.2 ∧ τ c.2.2.1 ≠ c.2.2.2) ∨
       (τ c.1.1 ≠ c.1.2 ∧ τ c.2.1.1 ≠ c.2.1.2 ∧ τ c.2.2.1 = c.2.2.2) := Iff.rfl
+
 /-- Decidability of `OneInThreeClause.Satisfies`. -/
 instance instDecidableSatisfies {n : ℕ} (c : OneInThreeClause n) (τ : Fin n → Bool) :
     Decidable (c.Satisfies τ) :=
@@ -497,6 +521,7 @@ structure OneInThreeSATInstance where
 /-- Number of satisfying Boolean truth assignments of `Ψ : OneInThreeSATInstance`. -/
 def countOneInThreeSAT (Ψ : OneInThreeSATInstance) : ℕ :=
   (Finset.univ.filter fun τ : Fin Ψ.numVars → Bool ↦ ∀ c ∈ Ψ.clauses, c.Satisfies τ).card
+
 lemma countOneInThreeSAT_def (Ψ : OneInThreeSATInstance) :
     countOneInThreeSAT Ψ =
       (Finset.univ.filter fun τ : Fin Ψ.numVars → Bool ↦ ∀ c ∈ Ψ.clauses, c.Satisfies τ).card :=
@@ -507,6 +532,7 @@ lemma countOneInThreeSAT_def (Ψ : OneInThreeSATInstance) :
 def oneInThreeSATTokens (Ψ : OneInThreeSATInstance) : List ℕ :=
   [Ψ.numVars, Ψ.clauses.length] ++ Ψ.clauses.flatMap fun c ↦
     [c.1.1.val, cond c.1.2 1 0, c.2.1.1.val, cond c.2.1.2 1 0, c.2.2.1.val, cond c.2.2.2 1 0]
+
 lemma oneInThreeSATTokens_def (Ψ : OneInThreeSATInstance) :
     oneInThreeSATTokens Ψ = [Ψ.numVars, Ψ.clauses.length] ++ Ψ.clauses.flatMap fun c ↦
       [c.1.1.val, cond c.1.2 1 0, c.2.1.1.val, cond c.2.1.2 1 0, c.2.2.1.val, cond c.2.2.2 1 0] :=
@@ -515,6 +541,7 @@ lemma oneInThreeSATTokens_def (Ψ : OneInThreeSATInstance) :
 /-- Canonical prefix-free unary bit-string encoding of `Ψ : OneInThreeSATInstance`. -/
 def encodeOneInThreeSAT (Ψ : OneInThreeSATInstance) : List Bool :=
   (oneInThreeSATTokens Ψ).flatMap encodeUnaryToken
+
 lemma encodeOneInThreeSAT_def (Ψ : OneInThreeSATInstance) :
     encodeOneInThreeSAT Ψ = (oneInThreeSATTokens Ψ).flatMap encodeUnaryToken := rfl
 
@@ -581,50 +608,65 @@ theorem computableInPolyTime_numClauses_oneInThreeSAT :
 /-- Variable index of the first literal of clause `j` in `Ψ` (`0` if `j` is out of bounds). -/
 def oneInThreeLit1Var (Ψ : OneInThreeSATInstance) (j : ℕ) : ℕ :=
   (Ψ.clauses[j]?.map fun c ↦ c.1.1.val).getD 0
+
 /-- Polarity bit of the first literal of clause `j` in `Ψ` (`false` if `j` is out of bounds). -/
 def oneInThreeLit1Pol (Ψ : OneInThreeSATInstance) (j : ℕ) : Bool :=
   (Ψ.clauses[j]?.map fun c ↦ c.1.2).getD false
+
 /-- Variable index of the second literal of clause `j` in `Ψ` (`0` if `j` is out of bounds). -/
 def oneInThreeLit2Var (Ψ : OneInThreeSATInstance) (j : ℕ) : ℕ :=
   (Ψ.clauses[j]?.map fun c ↦ c.2.1.1.val).getD 0
+
 /-- Polarity bit of the second literal of clause `j` in `Ψ` (`false` if `j` is out of bounds). -/
 def oneInThreeLit2Pol (Ψ : OneInThreeSATInstance) (j : ℕ) : Bool :=
   (Ψ.clauses[j]?.map fun c ↦ c.2.1.2).getD false
+
 /-- Variable index of the third literal of clause `j` in `Ψ` (`0` if `j` is out of bounds). -/
 def oneInThreeLit3Var (Ψ : OneInThreeSATInstance) (j : ℕ) : ℕ :=
   (Ψ.clauses[j]?.map fun c ↦ c.2.2.1.val).getD 0
+
 /-- Polarity bit of the third literal of clause `j` in `Ψ` (`false` if `j` is out of bounds). -/
 def oneInThreeLit3Pol (Ψ : OneInThreeSATInstance) (j : ℕ) : Bool :=
   (Ψ.clauses[j]?.map fun c ↦ c.2.2.2).getD false
 
 lemma oneInThreeLit1Var_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit1Var Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.1.1.val).getD 0 := rfl
+
 lemma oneInThreeLit1Pol_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit1Pol Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.1.2).getD false := rfl
+
 lemma oneInThreeLit2Var_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit2Var Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.2.1.1.val).getD 0 := rfl
+
 lemma oneInThreeLit2Pol_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit2Pol Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.2.1.2).getD false := rfl
+
 lemma oneInThreeLit3Var_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit3Var Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.2.2.1.val).getD 0 := rfl
+
 lemma oneInThreeLit3Pol_def (Ψ : OneInThreeSATInstance) (j : ℕ) :
     oneInThreeLit3Pol Ψ j = (Ψ.clauses[j]?.map fun c ↦ c.2.2.2).getD false := rfl
 
 @[simp, grind =] lemma oneInThreeLit1Var_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit1Var Ψ j = (Ψ.clauses[j]'hj).1.1.val := by
   simp [oneInThreeLit1Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma oneInThreeLit1Pol_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit1Pol Ψ j = (Ψ.clauses[j]'hj).1.2 := by
   simp [oneInThreeLit1Pol, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma oneInThreeLit2Var_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit2Var Ψ j = (Ψ.clauses[j]'hj).2.1.1.val := by
   simp [oneInThreeLit2Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma oneInThreeLit2Pol_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit2Pol Ψ j = (Ψ.clauses[j]'hj).2.1.2 := by
   simp [oneInThreeLit2Pol, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma oneInThreeLit3Var_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit3Var Ψ j = (Ψ.clauses[j]'hj).2.2.1.val := by
   simp [oneInThreeLit3Var, List.getElem?_eq_getElem hj]
+
 @[simp, grind =] lemma oneInThreeLit3Pol_of_lt {Ψ : OneInThreeSATInstance} {j : ℕ}
     (hj : j < Ψ.clauses.length) : oneInThreeLit3Pol Ψ j = (Ψ.clauses[j]'hj).2.2.2 := by
   simp [oneInThreeLit3Pol, List.getElem?_eq_getElem hj]
@@ -711,13 +753,16 @@ namespace ThreeDMHypergraph
 def IsMatching (E : ThreeDMHypergraph) (M : Finset (Fin E.k × Fin E.k × Fin E.k)) : Prop :=
   M ⊆ E.edges ∧ M.card = E.k ∧
     ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2.1 ≠ e₂.2.1 ∧ e₁.2.2 ≠ e₂.2.2
+
 lemma isMatching_def (E : ThreeDMHypergraph) (M : Finset (Fin E.k × Fin E.k × Fin E.k)) :
     E.IsMatching M = (M ⊆ E.edges ∧ M.card = E.k ∧
       ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2.1 ≠ e₂.2.1 ∧ e₁.2.2 ≠ e₂.2.2) := rfl
+
 @[simp, grind =] lemma isMatching_iff {E : ThreeDMHypergraph}
     {M : Finset (Fin E.k × Fin E.k × Fin E.k)} :
     E.IsMatching M ↔ M ⊆ E.edges ∧ M.card = E.k ∧
       ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2.1 ≠ e₂.2.1 ∧ e₁.2.2 ≠ e₂.2.2 := Iff.rfl
+
 /-- Decidability of `ThreeDMHypergraph.IsMatching`. -/
 instance instDecidableIsMatching (E : ThreeDMHypergraph)
     (M : Finset (Fin E.k × Fin E.k × Fin E.k)) :
@@ -730,13 +775,16 @@ in each of the three coordinates. -/
 def Covers (E : ThreeDMHypergraph) : Prop :=
   (∀ x : Fin E.k, ∃ e ∈ E.edges, e.1 = x) ∧ (∀ y : Fin E.k, ∃ e ∈ E.edges, e.2.1 = y) ∧
   (∀ z : Fin E.k, ∃ e ∈ E.edges, e.2.2 = z)
+
 lemma covers_def (E : ThreeDMHypergraph) :
     E.Covers = ((∀ x : Fin E.k, ∃ e ∈ E.edges, e.1 = x) ∧
       (∀ y : Fin E.k, ∃ e ∈ E.edges, e.2.1 = y) ∧ (∀ z : Fin E.k, ∃ e ∈ E.edges, e.2.2 = z)) := rfl
+
 @[simp, grind =] lemma covers_iff {E : ThreeDMHypergraph} :
     E.Covers ↔ (∀ x : Fin E.k, ∃ e ∈ E.edges, e.1 = x) ∧
       (∀ y : Fin E.k, ∃ e ∈ E.edges, e.2.1 = y) ∧ (∀ z : Fin E.k, ∃ e ∈ E.edges, e.2.2 = z) :=
   Iff.rfl
+
 /-- Decidability of `ThreeDMHypergraph.Covers`. -/
 instance instDecidableCovers (E : ThreeDMHypergraph) : Decidable E.Covers :=
   inferInstanceAs (Decidable ((∀ x : Fin E.k, ∃ e ∈ E.edges, e.1 = x) ∧
@@ -746,6 +794,7 @@ end ThreeDMHypergraph
 /-- Number of perfect 3-dimensional matchings in `E : ThreeDMHypergraph`. -/
 def countThreeDM (E : ThreeDMHypergraph) : ℕ :=
   (E.edges.powerset.filter fun M ↦ E.IsMatching M).card
+
 lemma countThreeDM_def (E : ThreeDMHypergraph) :
     countThreeDM E = (E.edges.powerset.filter fun M ↦ E.IsMatching M).card := rfl
 
@@ -813,6 +862,7 @@ def encodeThreeDMHypergraph (E : ThreeDMHypergraph) : List Bool :=
       let y : Fin E.k := ⟨idx / E.k % E.k, Nat.mod_lt _ (Nat.pos_of_ne_zero h)⟩
       let z : Fin E.k := ⟨idx % E.k, Nat.mod_lt _ (Nat.pos_of_ne_zero h)⟩
       decide ((x, y, z) ∈ E.edges)
+
 lemma encodeThreeDMHypergraph_def (E : ThreeDMHypergraph) :
     encodeThreeDMHypergraph E = encodeUnaryToken E.k ++ (List.range (E.k * E.k * E.k)).map fun idx ↦
       if h : E.k = 0 then false

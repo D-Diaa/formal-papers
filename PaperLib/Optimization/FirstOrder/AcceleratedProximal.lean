@@ -65,21 +65,28 @@ namespace IsNesterovWeightSeq
 
 /-- Initial weight `t 0 = 1`. -/
 theorem zero_eq {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) : t 0 = 1 := ht.1
+
 /-- Lower bound `1 ≤ t k`. -/
 theorem one_le {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : 1 ≤ t k := ht.2.1 k
+
 /-- Positivity `0 < t k`. -/
 theorem pos {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : 0 < t k :=
   zero_lt_one.trans_le (ht.one_le k)
+
 /-- Non-vanishing `t k ≠ 0`. -/
 theorem ne_zero {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : t k ≠ 0 := (ht.pos k).ne'
+
 /-- Nonnegativity `0 ≤ t k`. -/
 theorem nonneg {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : 0 ≤ t k := (ht.pos k).le
+
 /-- Quadratic slack inequality `t (k + 1) ^ 2 - t (k + 1) ≤ t k ^ 2`. -/
 theorem sq_sub_le {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) :
     t (k + 1) ^ 2 - t (k + 1) ≤ t k ^ 2 := ht.2.2 k
+
 /-- Nonnegativity `0 ≤ t k ^ 2 - t k`. -/
 theorem sq_sub_nonneg {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : 0 ≤ t k ^ 2 - t k := by
   nlinarith [ht.one_le k]
+
 /-- Inverse weight bound `(t k)⁻¹ ≤ 1`. -/
 theorem inv_le_one {t : ℕ → ℝ} (ht : IsNesterovWeightSeq t) (k : ℕ) : (t k)⁻¹ ≤ 1 :=
   inv_le_one_of_one_le₀ (ht.one_le k)
@@ -280,13 +287,16 @@ namespace IsAcceleratedProxGradSeq
 /-- Initial extrapolation identity `y 0 = x 0`. -/
 theorem y_zero {g : H → H} {ψ : H → EReal} {γ : ℝ≥0} {x y : ℕ → H} {t : ℕ → ℝ}
     (h : IsAcceleratedProxGradSeq g ψ γ x y t) : y 0 = x 0 := h.1
+
 /-- Weight sequence admissibility `IsNesterovWeightSeq t`. -/
 theorem weights {g : H → H} {ψ : H → EReal} {γ : ℝ≥0} {x y : ℕ → H} {t : ℕ → ℝ}
     (h : IsAcceleratedProxGradSeq g ψ γ x y t) : IsNesterovWeightSeq t := h.2.1
+
 /-- Proximal-gradient primal update `x (k + 1) = proxGradStep g ψ γ (y k)`. -/
 theorem x_succ {g : H → H} {ψ : H → EReal} {γ : ℝ≥0} {x y : ℕ → H} {t : ℕ → ℝ}
     (h : IsAcceleratedProxGradSeq g ψ γ x y t) (k : ℕ) :
     x (k + 1) = proxGradStep g ψ γ (y k) := (h.2.2 k).1
+
 /-- Extrapolation update `y (k + 1) = x (k + 1) + ((t k - 1) / t (k + 1)) • (x (k + 1) - x k)`. -/
 theorem y_succ {g : H → H} {ψ : H → EReal} {γ : ℝ≥0} {x y : ℕ → H} {t : ℕ → ℝ}
     (h : IsAcceleratedProxGradSeq g ψ γ x y t) (k : ℕ) :
@@ -352,12 +362,15 @@ theorem fistaState_eq_pair (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (t : 
 /-- Initial primal FISTA iterate `fistaX g ψ γ t x₀ 0 = x₀`. -/
 @[simp, grind =] theorem fistaX_zero (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (t : ℕ → ℝ) (x₀ : H) :
     fistaX g ψ γ t x₀ 0 = x₀ := rfl
+
 /-- Initial extrapolated FISTA iterate `fistaY g ψ γ t x₀ 0 = x₀`. -/
 @[simp, grind =] theorem fistaY_zero (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (t : ℕ → ℝ) (x₀ : H) :
     fistaY g ψ γ t x₀ 0 = x₀ := rfl
+
 /-- Primal FISTA successor `fistaX g ψ γ t x₀ (k + 1) = proxGradStep g ψ γ (fistaY ... k)`. -/
 @[simp, grind =] theorem fistaX_succ (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (t : ℕ → ℝ) (x₀ : H)
     (k : ℕ) : fistaX g ψ γ t x₀ (k + 1) = proxGradStep g ψ γ (fistaY g ψ γ t x₀ k) := rfl
+
 /-- Extrapolated FISTA successor `fistaY g ψ γ t x₀ (k + 1)`. -/
 @[simp, grind =] theorem fistaY_succ (g : H → H) (ψ : H → EReal) (γ : ℝ≥0) (t : ℕ → ℝ) (x₀ : H)
     (k : ℕ) :

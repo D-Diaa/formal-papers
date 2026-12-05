@@ -52,12 +52,14 @@ section CyclicAndPlanarCone
 /-- Cyclic successor `i ↦ (i + 1) mod c` on `Fin c`, avoiding a `[NeZero c]` typeclass binder. -/
 def cyclicNext {c : ℕ} (i : Fin c) : Fin c :=
   ⟨(i.1 + 1) % c, Nat.mod_lt _ (Nat.pos_of_ne_zero (by rintro rfl; exact i.elim0))⟩
+
 @[simp, grind =] theorem cyclicNext_val {c : ℕ} (i : Fin c) :
     (cyclicNext i).1 = (i.1 + 1) % c := (rfl)
 
 /-- Cyclic predecessor `i ↦ (i + c - 1) mod c` on `Fin c`. -/
 def cyclicPrev {c : ℕ} (i : Fin c) : Fin c :=
   ⟨(i.1 + c - 1) % c, Nat.mod_lt _ (Nat.pos_of_ne_zero (by rintro rfl; exact i.elim0))⟩
+
 @[simp, grind =] theorem cyclicPrev_val {c : ℕ} (i : Fin c) :
     (cyclicPrev i).1 = (i.1 + c - 1) % c := (rfl)
 
@@ -82,6 +84,7 @@ def cyclicPrev {c : ℕ} (i : Fin c) : Fin c :=
 /-- `cyclicNext` is injective on `Fin c`. -/
 theorem cyclicNext_injective {c : ℕ} : Function.Injective (cyclicNext (c := c)) :=
   Function.LeftInverse.injective cyclicPrev_cyclicNext
+
 /-- When `2 ≤ c`, `cyclicNext i ≠ i`. -/
 theorem cyclicNext_ne_self {c : ℕ} (hc : 2 ≤ c) (i : Fin c) : cyclicNext i ≠ i := by
   intro h; have hv := congrArg Fin.val h; rw [cyclicNext_val] at hv
@@ -95,6 +98,7 @@ theorem finTwoDet_mul_finTwoDet {R : Type*} [CommRing R] (a b u v : Fin 2 → R)
     finTwoDet a b * finTwoDet u v =
       finTwoDet a v * finTwoDet u b - finTwoDet a u * finTwoDet v b := by
   simp only [finTwoDet_apply]; ring
+
 /-- The standard embedding `intCastVec : (Fin d → ℤ) →+ (Fin d → ℝ)` is an integral lattice. -/
 theorem isIntegralLattice_intCastVec (d : ℕ) : IsIntegralLattice (intCastVec (d := d)) := by
   rw [intCastVec_def]; exact isIntegralLattice_intCast d
@@ -359,9 +363,11 @@ variable {c : ℕ} {r : Fin c → (Fin 2 → ℤ)}
 /-- The ray indexing `r : Fin c → (Fin 2 → ℤ)` of a cyclic planar fan is injective. -/
 theorem IsCyclicPlanarFanRays.injective (h : IsCyclicPlanarFanRays r) : Function.Injective r :=
   h.2.1
+
 /-- Every ray vector of a cyclic planar fan is primitive. -/
 theorem IsCyclicPlanarFanRays.isPrimitive (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     IsPrimitive (r i) := h.2.2.1 i
+
 /-- Adjacent rays of a cyclic planar fan have strictly positive determinant. -/
 theorem IsCyclicPlanarFanRays.det_pos (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     0 < finTwoDet (r i) (r (cyclicNext i)) := h.2.2.2.1 i
@@ -446,6 +452,7 @@ noncomputable def planarCyclicFan (h : IsCyclicPlanarFanRays r) : Fan (intCastVe
     (by rintro _ ⟨i, rfl⟩; rw [intCastVec_def]
         exact isToricCone_planarTwoRayCone_of_det_ne_zero (h.2.2.2.1 i).ne')
     (by rintro _ _ ⟨i, rfl⟩ ⟨j, rfl⟩; exact h.2.2.2.2.2 i j)
+
 theorem planarCyclicFan_def (h : IsCyclicPlanarFanRays r) :
     planarCyclicFan h =
       Fan.ofCones (isIntegralLattice_intCastVec 2) (Set.range (planarCyclicMaxCone r))
@@ -453,6 +460,7 @@ theorem planarCyclicFan_def (h : IsCyclicPlanarFanRays r) :
         (by rintro _ ⟨i, rfl⟩; rw [intCastVec_def]
             exact isToricCone_planarTwoRayCone_of_det_ne_zero (h.2.2.2.1 i).ne')
         (by rintro _ _ ⟨i, rfl⟩ ⟨j, rfl⟩; exact h.2.2.2.2.2 i j) := (rfl)
+
 /-- A pointed cone belongs to `planarCyclicFan h` iff it is a face of some maximal cone `σ_i`. -/
 @[simp, grind =] theorem mem_planarCyclicFan_cones (h : IsCyclicPlanarFanRays r)
     {τ : PointedCone ℝ (Fin 2 → ℝ)} :
@@ -460,10 +468,12 @@ theorem planarCyclicFan_def (h : IsCyclicPlanarFanRays r) :
   rw [planarCyclicFan_def, Fan.mem_ofCones_cones]
   exact ⟨fun ⟨_, ⟨i, rfl⟩, hi⟩ ↦ ⟨i, hi⟩,
     fun ⟨i, hi⟩ ↦ ⟨planarCyclicMaxCone r i, ⟨i, rfl⟩, hi⟩⟩
+
 /-- Every maximal cone `planarCyclicMaxCone r i` belongs to `planarCyclicFan h`. -/
 theorem planarCyclicMaxCone_mem_planarCyclicFan (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     planarCyclicMaxCone r i ∈ (planarCyclicFan h).cones :=
   (mem_planarCyclicFan_cones h).2 ⟨i, PointedCone.IsFaceOf.refl _⟩
+
 /-- Every single ray `ℝ≥0 · intCastVec (r i)` belongs to `planarCyclicFan h`. -/
 theorem hull_ray_mem_planarCyclicFan (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     PointedCone.hull ℝ {intCastVec (r i)} ∈ (planarCyclicFan h).cones :=
@@ -497,11 +507,13 @@ theorem isComplete_planarCyclicFan (h : IsCyclicPlanarFanRays r) :
     (planarCyclicFan h).IsComplete := by
   rw [Fan.isComplete_iff]; intro x; obtain ⟨i, hi⟩ := h.2.2.2.2.1 x
   exact ⟨planarCyclicMaxCone r i, planarCyclicMaxCone_mem_planarCyclicFan h i, hi⟩
+
 /-- Every cyclic planar fan is simplicial. -/
 theorem isSimplicial_planarCyclicFan (h : IsCyclicPlanarFanRays r) :
     (planarCyclicFan h).IsSimplicial := by
   rw [planarCyclicFan_def, Fan.isSimplicial_ofCones_iff]
   rintro _ ⟨i, rfl⟩; exact isSimplicialCone_planarTwoRayCone (h.2.2.2.1 i).ne'
+
 /-- A cyclic planar fan is regular (smooth) iff every adjacent cone determinant equals `1`. -/
 theorem isRegular_planarCyclicFan_iff (h : IsCyclicPlanarFanRays r) :
     (planarCyclicFan h).IsRegular ↔ ∀ i : Fin c, finTwoDet (r i) (r (cyclicNext i)) = 1 := by
@@ -520,8 +532,10 @@ noncomputable def planarCyclicFanRay (h : IsCyclicPlanarFanRays r) (i : Fin c) :
   ⟨⟨PointedCone.hull ℝ {intCastVec (r i)}, hull_ray_mem_planarCyclicFan h i⟩,
     PointedCone.finrank_span_coe_hull_singleton
       (mt intCastVec_eq_zero_iff.mp (h.2.2.1 i).ne_zero)⟩
+
 @[simp, grind =] theorem toCone_planarCyclicFanRay (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     (planarCyclicFanRay h i).toCone.1 = PointedCone.hull ℝ {intCastVec (r i)} := (rfl)
+
 /-- The canonical primitive ray generator of `planarCyclicFanRay h i` is `r i`. -/
 @[simp, grind =] theorem rayGenerator_planarCyclicFanRay (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     (planarCyclicFan h).rayGenerator (planarCyclicFanRay h i) = r i := by
@@ -548,12 +562,15 @@ noncomputable def planarCyclicFanRayEquiv (h : IsCyclicPlanarFanRays r) :
         · exfalso; have h1 := ρ.finrank_span
           rw [hi, planarCyclicMaxCone_def, finrank_span_planarTwoRayCone
             (by rw [finTwoDet_intCastVec]; exact_mod_cast (h.2.2.2.1 i).ne')] at h1; omega⟩
+
 @[simp, grind =] theorem toCone_planarCyclicFanRayEquiv (h : IsCyclicPlanarFanRays r) (i : Fin c) :
     (planarCyclicFanRayEquiv h i).toCone.1 = PointedCone.hull ℝ {intCastVec (r i)} := (rfl)
+
 /-- Under `planarCyclicFanRayEquiv h`, the primitive ray generator of the `i`-th ray is `r i`. -/
 @[simp, grind =] theorem rayGenerator_planarCyclicFanRayEquiv (h : IsCyclicPlanarFanRays r)
     (i : Fin c) : (planarCyclicFan h).rayGenerator (planarCyclicFanRayEquiv h i) = r i :=
   rayGenerator_planarCyclicFanRay h i
+
 /-- A cyclic planar fan with `c` rays has exactly `c` fan rays. -/
 @[simp] theorem card_ray_planarCyclicFan (h : IsCyclicPlanarFanRays r) :
     Nat.card (planarCyclicFan h).Ray = c := by
@@ -568,15 +585,18 @@ section FakeProjPlane
 `n₁ + n₂ + n₃ = 0` and `0 < finTwoDet n₁ n₂`. -/
 def IsFakeProjPlaneRays (n₁ n₂ n₃ : Fin 2 → ℤ) : Prop :=
   IsPrimitive n₁ ∧ IsPrimitive n₂ ∧ IsPrimitive n₃ ∧ n₁ + n₂ + n₃ = 0 ∧ 0 < finTwoDet n₁ n₂
+
 @[simp, grind =] theorem isFakeProjPlaneRays_iff {n₁ n₂ n₃ : Fin 2 → ℤ} :
     IsFakeProjPlaneRays n₁ n₂ n₃ ↔
       IsPrimitive n₁ ∧ IsPrimitive n₂ ∧ IsPrimitive n₃ ∧
         n₁ + n₂ + n₃ = 0 ∧ 0 < finTwoDet n₁ n₂ := Iff.rfl
+
 /-- `det(n₂, n₃) = det(n₁, n₂)` for a fake toric projective plane. -/
 theorem IsFakeProjPlaneRays.det_snd_trd {n₁ n₂ n₃ : Fin 2 → ℤ}
     (h : IsFakeProjPlaneRays n₁ n₂ n₃) : finTwoDet n₂ n₃ = finTwoDet n₁ n₂ := by
   rw [eq_neg_of_add_eq_zero_right h.2.2.2.1, finTwoDet_neg_right, finTwoDet_add_right,
     finTwoDet_self, add_zero, finTwoDet_swap, neg_neg]
+
 /-- `det(n₃, n₁) = det(n₁, n₂)` for a fake toric projective plane. -/
 theorem IsFakeProjPlaneRays.det_trd_fst {n₁ n₂ n₃ : Fin 2 → ℤ}
     (h : IsFakeProjPlaneRays n₁ n₂ n₃) : finTwoDet n₃ n₁ = finTwoDet n₁ n₂ := by
@@ -621,14 +641,18 @@ theorem IsFakeProjPlaneRays.isCyclicPlanarFanRays {n₁ n₂ n₃ : Fin 2 → �
 /-- The complete planar fan of the fake toric projective plane determined by `(n₁, n₂, n₃)`. -/
 noncomputable def fakeProjPlaneFan {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
     Fan (intCastVec (d := 2)) := planarCyclicFan h.isCyclicPlanarFanRays
+
 theorem fakeProjPlaneFan_def {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
     fakeProjPlaneFan h = planarCyclicFan h.isCyclicPlanarFanRays := (rfl)
+
 /-- Every fake toric projective plane fan is complete. -/
 theorem isComplete_fakeProjPlaneFan {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
     (fakeProjPlaneFan h).IsComplete := isComplete_planarCyclicFan h.isCyclicPlanarFanRays
+
 /-- Every fake toric projective plane fan is simplicial. -/
 theorem isSimplicial_fakeProjPlaneFan {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
     (fakeProjPlaneFan h).IsSimplicial := isSimplicial_planarCyclicFan h.isCyclicPlanarFanRays
+
 /-- A fake toric projective plane fan is regular (isomorphic to `ℙ²`) iff `finTwoDet n₁ n₂ = 1`. -/
 theorem isRegular_fakeProjPlaneFan_iff {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
     (fakeProjPlaneFan h).IsRegular ↔ finTwoDet n₁ n₂ = 1 := by
@@ -637,6 +661,7 @@ theorem isRegular_fakeProjPlaneFan_iff {n₁ n₂ n₃ : Fin 2 → ℤ} (h : IsF
   · exact h1
   · change finTwoDet n₂ n₃ = 1; rw [h.det_snd_trd]; exact h1
   · change finTwoDet n₃ n₁ = 1; rw [h.det_trd_fst]; exact h1
+
 /-- A fake toric projective plane fan is regular iff any pair among `{n₁, n₂, n₃}` has unit
 determinant. -/
 theorem isRegular_fakeProjPlaneFan_iff_exists_det_natAbs_eq_one {n₁ n₂ n₃ : Fin 2 → ℤ}
@@ -646,6 +671,7 @@ theorem isRegular_fakeProjPlaneFan_iff_exists_det_natAbs_eq_one {n₁ n₂ n₃ 
         (finTwoDet n₃ n₁).natAbs = 1 := by
   rw [isRegular_fakeProjPlaneFan_iff h, h.det_snd_trd, h.det_trd_fst, or_self, or_self]
   have := h.2.2.2.2; omega
+
 /-- Every fake toric projective plane has rational divisor class-group rank `1`. -/
 theorem finrank_rat_toricClassGroup_fakeProjPlaneFan {n₁ n₂ n₃ : Fin 2 → ℤ}
     (h : IsFakeProjPlaneRays n₁ n₂ n₃) :
@@ -667,13 +693,17 @@ def oppositeRayQuotHom (v : Fin 2 → ℤ) : (Fin 2 → ℤ) →+ (Fin 1 → ℤ
   toFun w _ := finTwoDet v w
   map_zero' := by ext _; simp
   map_add' x y := by ext _; simp [finTwoDet_add_right]
+
 @[simp, grind =] theorem oppositeRayQuotHom_apply (v w : Fin 2 → ℤ) (k : Fin 1) :
     oppositeRayQuotHom v w k = finTwoDet v w := (rfl)
+
 @[simp] theorem oppositeRayQuotHom_self (v : Fin 2 → ℤ) :
     oppositeRayQuotHom v v = 0 := by ext _; simp
+
 /-- If `u + w = 0`, then `oppositeRayQuotHom u` kills `w`. -/
 theorem oppositeRayQuotHom_apply_of_add_eq_zero {u w : Fin 2 → ℤ} (h : u + w = 0) :
     oppositeRayQuotHom u w = 0 := by ext _; simp [eq_neg_of_add_eq_zero_right h]
+
 /-- When `v : Fin 2 → ℤ` is primitive, `oppositeRayQuotHom v : ℤ² →+ ℤ¹` is surjective. -/
 theorem oppositeRayQuotHom_surjective {v : Fin 2 → ℤ} (hv : IsPrimitive v) :
     Function.Surjective (oppositeRayQuotHom v) := by
@@ -686,11 +716,13 @@ theorem oppositeRayQuotHom_surjective {v : Fin 2 → ℤ} (hv : IsPrimitive v) :
     rw [finTwoDet_apply]; simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one]; linarith
   intro a; refine ⟨a 0 • w, ?_⟩
   ext k; rw [Subsingleton.elim k 0, oppositeRayQuotHom_apply, finTwoDet_smul_right, hdet1, mul_one]
+
 /-- The real linear map extending `oppositeRayQuotHom v`. -/
 def oppositeRayRealMap (v : Fin 2 → ℤ) : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 1 → ℝ) where
   toFun x _ := finTwoDet (intCastVec v) x
   map_add' x y := by ext _; simp [finTwoDet_add_right]
   map_smul' c x := by ext _; simp [finTwoDet_smul_right]
+
 @[simp, grind =] theorem oppositeRayRealMap_apply (v : Fin 2 → ℤ) (x : Fin 2 → ℝ) (k : Fin 1) :
     oppositeRayRealMap v x k = finTwoDet (intCastVec v) x := (rfl)
 
@@ -744,9 +776,11 @@ noncomputable def planarCyclicFan.toProjectiveLineFanHom {c : ℕ} {r : Fin c �
         finTwoDet_intCastVec, finTwoDet_intCastVec]
       exact add_nonpos (mul_nonpos_of_nonneg_of_nonpos hs (Int.cast_nonpos.mpr h1))
         (mul_nonpos_of_nonneg_of_nonpos ht (Int.cast_nonpos.mpr h2))
+
 @[simp, grind =] theorem planarCyclicFan.toProjectiveLineFanHom_latticeMap {c : ℕ}
     {r : Fin c → (Fin 2 → ℤ)} (h : IsCyclicPlanarFanRays r) {i j : Fin c} (h_opp : r i + r j = 0) :
     (planarCyclicFan.toProjectiveLineFanHom h h_opp).latticeMap = oppositeRayQuotHom (r i) := (rfl)
+
 @[simp, grind =] theorem planarCyclicFan.toProjectiveLineFanHom_realMap {c : ℕ}
     {r : Fin c → (Fin 2 → ℤ)} (h : IsCyclicPlanarFanRays r) {i j : Fin c} (h_opp : r i + r j = 0) :
     (planarCyclicFan.toProjectiveLineFanHom h h_opp).realMap = oppositeRayRealMap (r i) := (rfl)
@@ -812,6 +846,7 @@ theorem planarCyclicFan.isSubdivision_of_subset {c₁ c₂ : ℕ}
     ext x; simp only [Fan.mem_support]
     exact ⟨fun _ ↦ (Fan.isComplete_iff _).1 (isComplete_planarCyclicFan h₂) x,
       fun _ ↦ (Fan.isComplete_iff _).1 (isComplete_planarCyclicFan h₁) x⟩
+
 /-- **Ray-deletion birational contraction to a fake toric projective plane**: given three rays
 `r i₁, r i₂, r i₃` of `h : IsCyclicPlanarFanRays r` with `r i₁ + r i₂ + r i₃ = 0` and
 `0 < finTwoDet (r i₁) (r i₂)`, `planarCyclicFan h` is a `Fan.IsSubdivision` of the corresponding
@@ -831,13 +866,16 @@ end ToricMorphisms
 section Witnesses
 private lemma isPrim1 {v : Fin 2 → ℤ} (k : Fin 2) (hk : v k = 1) : IsPrimitive v :=
   isPrimitive_def.2 ⟨LinearMap.proj k, hk⟩
+
 private lemma isPrimNeg1 {v : Fin 2 → ℤ} (k : Fin 2) (hk : v k = -1) : IsPrimitive v :=
   isPrimitive_def.2 ⟨-LinearMap.proj k, by simp [hk]⟩
+
 private lemma mem_cone_pos {u v : Fin 2 → ℤ} {x : Fin 2 → ℝ} (hdet : 0 < finTwoDet u v)
     (h1 : 0 ≤ (u 0 : ℝ) * x 1 - (u 1 : ℝ) * x 0)
     (h2 : 0 ≤ x 0 * (v 1 : ℝ) - x 1 * (v 0 : ℝ)) :
     x ∈ planarTwoRayCone (intCastVec u) (intCastVec v) :=
   (mem_planarTwoRayCone_iff_det (by rw [finTwoDet_intCastVec]; exact_mod_cast hdet)).2 ⟨h1, h2⟩
+
 private lemma maxCone_disj {c : ℕ} {r : Fin c → (Fin 2 → ℤ)} {i j : Fin c} (w : Fin 2 → ℤ)
     (h1 : finTwoDet w (r i) < 0) (h2 : finTwoDet w (r (cyclicNext i)) < 0)
     (h3 : 0 ≤ finTwoDet w (r j)) (h4 : 0 ≤ finTwoDet w (r (cyclicNext j))) :
@@ -846,12 +884,17 @@ private lemma maxCone_disj {c : ℕ} {r : Fin c → (Fin 2 → ℤ)} {i j : Fin 
 
 /-- The standard three primitive rays `(1, 0)`, `(0, 1)`, `(-1, -1)` of `ℙ²`. -/
 def stdProjPlaneRays : Fin 3 → (Fin 2 → ℤ) := ![![1, 0], ![0, 1], ![-1, -1]]
+
 @[simp, grind =] theorem stdProjPlaneRays_zero : stdProjPlaneRays 0 = ![1, 0] := (rfl)
+
 @[simp, grind =] theorem stdProjPlaneRays_one : stdProjPlaneRays 1 = ![0, 1] := (rfl)
+
 @[simp, grind =] theorem stdProjPlaneRays_two : stdProjPlaneRays 2 = ![-1, -1] := (rfl)
+
 /-- The standard `ℙ²` rays satisfy `IsFakeProjPlaneRays`. -/
 theorem isFakeProjPlaneRays_stdProjPlane : IsFakeProjPlaneRays ![1, 0] ![0, 1] ![-1, -1] :=
   ⟨isPrim1 0 rfl, isPrim1 1 rfl, isPrimNeg1 0 rfl, by decide, by decide⟩
+
 /-- The standard `ℙ²` fan is regular (smooth). -/
 theorem isRegular_fakeProjPlaneFan_stdProjPlane :
     (fakeProjPlaneFan isFakeProjPlaneRays_stdProjPlane).IsRegular :=
@@ -859,16 +902,21 @@ theorem isRegular_fakeProjPlaneFan_stdProjPlane :
 
 /-- The primitive rays `(-2, 1)`, `(1, -2)`, `(1, 1)` of `ℙ² / (ℤ/3ℤ)` (determinant `3`). -/
 def singularFakeProjPlaneRays : Fin 3 → (Fin 2 → ℤ) := ![![-2, 1], ![1, -2], ![1, 1]]
+
 @[simp, grind =] theorem singularFakeProjPlaneRays_zero :
     singularFakeProjPlaneRays 0 = ![-2, 1] := (rfl)
+
 @[simp, grind =] theorem singularFakeProjPlaneRays_one :
     singularFakeProjPlaneRays 1 = ![1, -2] := (rfl)
+
 @[simp, grind =] theorem singularFakeProjPlaneRays_two :
     singularFakeProjPlaneRays 2 = ![1, 1] := (rfl)
+
 /-- The rays `(-2, 1)`, `(1, -2)`, `(1, 1)` satisfy `IsFakeProjPlaneRays`. -/
 theorem isFakeProjPlaneRays_singularFakeProjPlane :
     IsFakeProjPlaneRays ![-2, 1] ![1, -2] ![1, 1] :=
   ⟨isPrim1 1 rfl, isPrim1 0 rfl, isPrim1 0 rfl, by decide, by decide⟩
+
 /-- The singular fake toric projective plane `ℙ² / (ℤ/3ℤ)` is not regular (determinant `3`). -/
 theorem not_isRegular_fakeProjPlaneFan_singularFakeProjPlane :
     ¬ (fakeProjPlaneFan isFakeProjPlaneRays_singularFakeProjPlane).IsRegular := by
@@ -876,10 +924,15 @@ theorem not_isRegular_fakeProjPlaneFan_singularFakeProjPlane :
 
 /-- The four primitive rays `(1, 0)`, `(0, 1)`, `(-1, 0)`, `(0, -1)` of `ℙ¹ × ℙ¹`. -/
 def p1ProdP1Rays : Fin 4 → (Fin 2 → ℤ) := ![![1, 0], ![0, 1], ![-1, 0], ![0, -1]]
+
 @[simp, grind =] theorem p1ProdP1Rays_zero : p1ProdP1Rays 0 = ![1, 0] := (rfl)
+
 @[simp, grind =] theorem p1ProdP1Rays_one : p1ProdP1Rays 1 = ![0, 1] := (rfl)
+
 @[simp, grind =] theorem p1ProdP1Rays_two : p1ProdP1Rays 2 = ![-1, 0] := (rfl)
+
 @[simp, grind =] theorem p1ProdP1Rays_three : p1ProdP1Rays 3 = ![0, -1] := (rfl)
+
 /-- `p1ProdP1Rays` is a complete cyclic planar fan ray system. -/
 theorem isCyclicPlanarFanRays_p1ProdP1 : IsCyclicPlanarFanRays p1ProdP1Rays := by
   refine isCyclicPlanarFanRays_of_nonadjacent_disjoint (by decide) ?_ ?_ ?_ ?_
@@ -900,24 +953,32 @@ theorem isCyclicPlanarFanRays_p1ProdP1 : IsCyclicPlanarFanRays p1ProdP1Rays := b
       | exact maxCone_disj ![1, 1] (by decide) (by decide) (by decide) (by decide)
       | exact maxCone_disj ![1, -1] (by decide) (by decide) (by decide) (by decide)
       | exact maxCone_disj ![-1, -1] (by decide) (by decide) (by decide) (by decide)
+
 /-- The fan of `ℙ¹ × ℙ¹` is regular (smooth). -/
 theorem isRegular_planarCyclicFan_p1ProdP1 :
     (planarCyclicFan isCyclicPlanarFanRays_p1ProdP1).IsRegular :=
   (isRegular_planarCyclicFan_iff isCyclicPlanarFanRays_p1ProdP1).2 fun i ↦ by fin_cases i <;> decide
+
 /-- Explicit opposite-ray toric projection `ℙ¹ × ℙ¹ → ℙ¹` killing `(1, 0)` and `(-1, 0)`. -/
 noncomputable def p1ProdP1ToProjectiveLine :
     FanHom (planarCyclicFan isCyclicPlanarFanRays_p1ProdP1) projectiveLineFan :=
   planarCyclicFan.toProjectiveLineFanHom isCyclicPlanarFanRays_p1ProdP1 (i := 0) (j := 2)
     (by decide)
+
 @[simp, grind =] theorem p1ProdP1ToProjectiveLine_latticeMap :
     p1ProdP1ToProjectiveLine.latticeMap = oppositeRayQuotHom ![1, 0] := (rfl)
 
 /-- The four primitive rays `(1, 0)`, `(0, 1)`, `(-1, 0)`, `(-1, -1)` of `Bl₁ ℙ²`. -/
 def hirzebruchOneRays : Fin 4 → (Fin 2 → ℤ) := ![![1, 0], ![0, 1], ![-1, 0], ![-1, -1]]
+
 @[simp, grind =] theorem hirzebruchOneRays_zero : hirzebruchOneRays 0 = ![1, 0] := (rfl)
+
 @[simp, grind =] theorem hirzebruchOneRays_one : hirzebruchOneRays 1 = ![0, 1] := (rfl)
+
 @[simp, grind =] theorem hirzebruchOneRays_two : hirzebruchOneRays 2 = ![-1, 0] := (rfl)
+
 @[simp, grind =] theorem hirzebruchOneRays_three : hirzebruchOneRays 3 = ![-1, -1] := (rfl)
+
 /-- `hirzebruchOneRays` is a complete cyclic planar fan ray system. -/
 theorem isCyclicPlanarFanRays_hirzebruchOne : IsCyclicPlanarFanRays hirzebruchOneRays := by
   refine isCyclicPlanarFanRays_of_nonadjacent_disjoint (by decide) ?_ ?_ ?_ ?_
@@ -940,28 +1001,34 @@ theorem isCyclicPlanarFanRays_hirzebruchOne : IsCyclicPlanarFanRays hirzebruchOn
       | exact maxCone_disj ![-2, -1] (by decide) (by decide) (by decide) (by decide)
       | exact maxCone_disj ![1, -1] (by decide) (by decide) (by decide) (by decide)
       | exact maxCone_disj ![2, 1] (by decide) (by decide) (by decide) (by decide)
+
 /-- The fan of `Bl₁ ℙ²` is regular (smooth). -/
 theorem isRegular_planarCyclicFan_hirzebruchOne :
     (planarCyclicFan isCyclicPlanarFanRays_hirzebruchOne).IsRegular :=
   (isRegular_planarCyclicFan_iff isCyclicPlanarFanRays_hirzebruchOne).2 fun i ↦ by
     fin_cases i <;> decide
+
 /-- Explicit opposite-ray toric ruling `Bl₁ ℙ² → ℙ¹` killing `(1, 0)` and `(-1, 0)`. -/
 noncomputable def hirzebruchOneToProjectiveLine :
     FanHom (planarCyclicFan isCyclicPlanarFanRays_hirzebruchOne) projectiveLineFan :=
   planarCyclicFan.toProjectiveLineFanHom isCyclicPlanarFanRays_hirzebruchOne (i := 0) (j := 2)
     (by decide)
+
 @[simp, grind =] theorem hirzebruchOneToProjectiveLine_latticeMap :
     hirzebruchOneToProjectiveLine.latticeMap = oppositeRayQuotHom ![1, 0] := (rfl)
+
 /-- Explicit ray-deletion subdivision `Bl₁ ℙ² → ℙ²` deleting the exceptional ray `(-1, 0)`. -/
 theorem hirzebruchOne_isSubdivision_stdProjPlane :
     (planarCyclicFan isCyclicPlanarFanRays_hirzebruchOne).IsSubdivision
       (fakeProjPlaneFan isFakeProjPlaneRays_stdProjPlane) :=
   planarCyclicFan.isSubdivision_fakeProjPlaneFan isCyclicPlanarFanRays_hirzebruchOne
     (i₁ := 0) (i₂ := 1) (i₃ := 3) (by decide) (by decide)
+
 /-- Negative witness for `IsFakeProjPlaneRays`: `((1, 0), (0, 1), (-1, 0))` does not sum to `0`. -/
 theorem not_isFakeProjPlaneRays_unbalanced :
     ¬ IsFakeProjPlaneRays ![1, 0] ![0, 1] ![-1, 0] := by
   intro h; have h1 := congrFun h.2.2.2.1 1; simp at h1
+
 /-- Negative witness for `IsCyclicPlanarFanRays`: a two-ray family fails `3 ≤ c`. -/
 theorem not_isCyclicPlanarFanRays_two_rays :
     ¬ IsCyclicPlanarFanRays (![![1, 0], ![-1, 0]] : Fin 2 → (Fin 2 → ℤ)) :=

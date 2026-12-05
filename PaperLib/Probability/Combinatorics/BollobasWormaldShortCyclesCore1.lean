@@ -22,21 +22,37 @@ namespace PaperLib.Probability.Combinatorics.BollobasWormaldShortCycles
 open scoped Nat BigOperators
 
 /-!
-# Short Cycles in the Configuration Model and Poisson Approximation
+# Short Cycles in the Configuration Model: Core Combinatorics
 
-This module formalizes the configuration model on `d * n` half-edges partitioned into `n` cells
-of size `d`, the counts `C_k` of `k`-cycles (`k = 1` loops, `k = 2` parallel double edges,
-`k ≥ 3` simple `k`-cycles), and the Poisson parameters `λ_k = (d - 1)^k / (2k)`.
+This module sets up the configuration model on `d * n` half-edges partitioned into `n` cells
+of size `d`, potential `k`-cycles (`k = 1` loops, `k = 2` parallel double edges, `k ≥ 3`
+simple `k`-cycles), their cycle counts `C_k`, and the Poisson parameters `λ_k = (d - 1)^k / (2k)`.
+It also establishes exact matching counts, simplicity characterization, and the expansion of
+joint factorial moments over valid cycle tuples.
 
-Main results:
-1. `tendsto_joint_factorial_moments`: joint factorial moment convergence
-   `E[∏_{k=1}^g (C_k)_{r_k}] → ∏_{k=1}^g λ_k^{r_k}` as `n → ∞` with `d * n` even.
-2. `tendsto_joint_poisson_of_factorial_moments` and `tendsto_short_cycles_joint_poisson`:
-   multivariate Brun's sieve / Bonferroni inclusion-exclusion yielding joint Poisson convergence
-   `P(C_1 = c_1, …, C_g = c_g) → ∏_{k=1}^g exp(-λ_k) λ_k^{c_k} / c_k!`.
-3. `tendsto_prob_isSimple` and `tendsto_condProb_short_cycles_given_simple`:
-   simplicity probability convergence `P(C_1 = 0, C_2 = 0) → exp(-(d^2 - 1) / 4)` and
-   joint Poisson convergence of `(C_3, …, C_g)` conditioned on simplicity.
+## Main definitions
+
+* `PerfectMatching`, `IsPartialMatching`, `Configuration`: perfect and partial matchings on
+  `d * n` half-edges.
+* `configProb`, `configExpect`, `configCondProb`, `evenProdFilter`: uniform probability,
+  expectation, conditional probability, and the even-product filter `Even (d * n)`.
+* `CycleSpec`, `PotentialCycle`, `cycleCount`, `poissonParam`: oriented and unoriented
+  potential `k`-cycles, cycle counts `C_k`, and `λ_k`.
+* `isSimple`: simple configurations (no loops and no parallel edges).
+* `CycleTuple`, `validTuples`, `disjointTuples`, `overlapTuples`: tuples of potential cycles
+  used to expand joint factorial moments.
+
+## Main results
+
+* `card_perfectMatching_even`, `card_perfectMatching_extending`: exact counts `(N - 1)‼` and
+  `(N - 2 * S.card - 1)‼` of perfect matchings and extensions of a partial matching.
+* `configProb_containsSet`, `doubleFactorial_ratio_eq_inv_prod`, `doubleFactorial_ratio_le_pow`:
+  inclusion probabilities for partial matchings and odd double-factorial ratio estimates.
+* `CycleSpec.card_fibers_edges`: each potential `k`-cycle has `2 * k` oriented representations.
+* `isSimple_iff_cycleCount_zero`: a configuration is simple iff `C_1 = 0` and `C_2 = 0`.
+* `prod_descFactorial_cycleCount_eq_card`, `expect_prod_descFactorial_eq_sum`,
+  `disjointTuple_edges_card_and_matching`: combinatorial expansion of joint factorial moments
+  and edge counts for vertex-disjoint cycle tuples.
 -/
 
 /-! ### Section 1: Perfect Matchings and the Configuration Model -/

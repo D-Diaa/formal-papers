@@ -77,8 +77,11 @@ theorem isInghamDecayProfile_iff {θ : ℝ → ℝ} :
 namespace IsInghamDecayProfile
 
 theorem antitoneOn {θ : ℝ → ℝ} (hθ : IsInghamDecayProfile θ) : AntitoneOn θ (Set.Ici 0) := hθ.1
+
 theorem nonneg {θ : ℝ → ℝ} (hθ : IsInghamDecayProfile θ) : ∀ t : ℝ, 0 ≤ t → 0 ≤ θ t := hθ.2.1
+
 theorem tendsto_zero {θ : ℝ → ℝ} (hθ : IsInghamDecayProfile θ) : Tendsto θ atTop (𝓝 0) := hθ.2.2.1
+
 theorem not_summable {θ : ℝ → ℝ} (hθ : IsInghamDecayProfile θ) :
     ¬ Summable (fun m : ℕ ↦ θ m / m) := hθ.2.2.2
 
@@ -122,8 +125,10 @@ end IsInghamDecayProfile
 section OneSidedTransforms
 private def hMinus (h₀ : ℝ → ℂ) (r₀ : ℝ) (z : ℂ) : ℂ :=
   ∫ s in Set.Iic (-r₀), h₀ s * Complex.exp (-2 * π * I * z * s)
+
 private def hPlus (h₀ : ℝ → ℂ) (r₀ : ℝ) (z : ℂ) : ℂ :=
   ∫ s in Set.Ici r₀, h₀ s * Complex.exp (-2 * π * I * z * s)
+
 private lemma hPlus_eq_hMinus_neg (h₀ : ℝ → ℂ) (r₀ : ℝ) (z : ℂ) :
     hPlus h₀ r₀ z = hMinus (fun s ↦ h₀ (-s)) r₀ (-z) := by
   rw [hPlus, hMinus, ← integral_indicator measurableSet_Ici,
@@ -138,6 +143,7 @@ private lemma hPlus_eq_hMinus_neg (h₀ : ℝ → ℂ) (r₀ : ℝ) (z : ℂ) :
   · have hns : -s ∉ Set.Ici r₀ := by
       rw [Set.mem_Ici]; rw [Set.mem_Iic] at hs; linarith
     rw [Set.indicator_of_notMem hns, Set.indicator_of_notMem hs]
+
 private lemma neg_two_pi_mul_I_mul_re (z : ℂ) (s : ℝ) :
     (-2 * (π : ℂ) * I * z * (s : ℂ)).re = 2 * π * z.im * s := by
   rw [show (-2 * (π : ℂ) * I * z * (s : ℂ)) = ((-2 * π * s : ℝ) : ℂ) * (I * z) by
@@ -145,6 +151,7 @@ private lemma neg_two_pi_mul_I_mul_re (z : ℂ) (s : ℝ) :
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
     zero_mul, one_mul, sub_zero, zero_sub]
   ring
+
 private lemma integrableOn_hMinus_integrand {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) {z : ℂ} (hz : 0 ≤ z.im) :
     IntegrableOn (fun s : ℝ ↦ h₀ s * Complex.exp (-2 * π * I * z * s)) (Set.Iic (-r₀)) volume := by
@@ -158,6 +165,7 @@ private lemma integrableOn_hMinus_integrand {h₀ : ℝ → ℂ} (hh₀ : Integr
       have hpi : 0 ≤ 2 * π * z.im := by positivity
       exact mul_nonpos_of_nonneg_of_nonpos hpi hs0
     exact mul_le_of_le_one_right (norm_nonneg _) (Real.exp_le_one_iff.mpr hnonpos)
+
 private lemma norm_hMinus_le {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) {z : ℂ} (hz : 0 ≤ z.im) :
     ‖hMinus h₀ r₀ z‖ ≤ (∫ s : ℝ, ‖h₀ s‖) * Real.exp (-2 * π * r₀ * z.im) := by
@@ -179,6 +187,7 @@ private lemma norm_hMinus_le {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volum
         mul_le_mul_of_nonneg_right
           (setIntegral_le_integral hh₀.norm (.of_forall fun _ ↦ norm_nonneg _))
           (Real.exp_pos _).le
+
 private lemma norm_hMinus_le_l1 {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) {z : ℂ} (hz : 0 ≤ z.im) :
     ‖hMinus h₀ r₀ z‖ ≤ ∫ s : ℝ, ‖h₀ s‖ := by
@@ -187,12 +196,14 @@ private lemma norm_hMinus_le_l1 {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ vo
     (Real.exp_le_one_iff.mpr ?_)
   have hpi : 0 ≤ 2 * π * r₀ := by positivity
   nlinarith
+
 private lemma norm_hPlus_le {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) {z : ℂ} (hz : z.im ≤ 0) :
     ‖hPlus h₀ r₀ z‖ ≤ (∫ s : ℝ, ‖h₀ s‖) * Real.exp (2 * π * r₀ * z.im) := by
   rw [hPlus_eq_hMinus_neg]
   have hle := norm_hMinus_le hh₀.comp_neg hr₀ (z := -z) (by simp [hz])
   simpa [integral_neg_eq_self (fun s ↦ ‖h₀ s‖), Complex.neg_im] using hle
+
 private lemma norm_hPlus_le_l1 {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) {z : ℂ} (hz : z.im ≤ 0) :
     ‖hPlus h₀ r₀ z‖ ≤ ∫ s : ℝ, ‖h₀ s‖ := by
@@ -201,6 +212,7 @@ private lemma norm_hPlus_le_l1 {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ vol
     (Real.exp_le_one_iff.mpr ?_)
   have hpi : 0 ≤ 2 * π * r₀ := by positivity
   exact mul_nonpos_of_nonneg_of_nonpos hpi hz
+
 private lemma continuousOn_hMinus {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) : ContinuousOn (hMinus h₀ r₀) {z : ℂ | 0 ≤ z.im} := by
   intro z₀ hz₀
@@ -220,12 +232,14 @@ private lemma continuousOn_hMinus {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ 
   · filter_upwards [ae_restrict_mem measurableSet_Iic] with s _
     exact (by fun_prop : Continuous fun z : ℂ ↦
       h₀ s * Complex.exp (-2 * π * I * z * s)).continuousWithinAt.tendsto
+
 private lemma continuousOn_hPlus {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) : ContinuousOn (hPlus h₀ r₀) {z : ℂ | z.im ≤ 0} := by
   rw [show hPlus h₀ r₀ = fun z ↦ hMinus (fun s ↦ h₀ (-s)) r₀ (-z) from
     funext (hPlus_eq_hMinus_neg h₀ r₀)]
   exact (continuousOn_hMinus hh₀.comp_neg hr₀).comp continuous_neg.continuousOn
     (fun z hz ↦ by simpa using hz)
+
 private lemma differentiableOn_hMinus {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) : DifferentiableOn ℂ (hMinus h₀ r₀) {z : ℂ | 0 < z.im} := by
   intro z₀ hz₀
@@ -284,12 +298,14 @@ private lemma differentiableOn_hMinus {h₀ : ℝ → ℂ} (hh₀ : Integrable h
     (Metric.ball_mem_nhds z₀ hδ) hmeas_z (integrableOn_hMinus_integrand hh₀ hr₀ hz₀.le)
     hK'_meas hbd (hh₀.norm.integrableOn.const_mul δ⁻¹) hdiff).2.differentiableAt
     |>.differentiableWithinAt
+
 private lemma differentiableOn_hPlus {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) : DifferentiableOn ℂ (hPlus h₀ r₀) {z : ℂ | z.im < 0} := by
   rw [show hPlus h₀ r₀ = fun z ↦ hMinus (fun s ↦ h₀ (-s)) r₀ (-z) from
     funext (hPlus_eq_hMinus_neg h₀ r₀)]
   exact (differentiableOn_hMinus hh₀.comp_neg hr₀).comp differentiable_neg.differentiableOn
     (fun z hz ↦ by simpa using hz)
+
 private lemma hMinus_add_hPlus_eq_fourier {h₀ : ℝ → ℂ} (hh₀ : Integrable h₀ volume)
     {r₀ : ℝ} (hr₀ : 0 < r₀) (hvan : ∀ s ∈ Set.Ioo (-r₀) r₀, h₀ s = 0) (u : ℝ) :
     hMinus h₀ r₀ u + hPlus h₀ r₀ u = 𝓕 h₀ u := by
@@ -353,6 +369,7 @@ private lemma integral_sub_center_add_mul_I_inv (L c : ℝ) (hc : c ≠ 0) :
     (((continuous_ofReal.add (continuous_const.mul continuous_const)).continuousOn.inv₀
       (fun u _ ↦ huc u)).intervalIntegrable)]
   simp only [neg_sq, Real.arctan_neg, neg_div, Complex.ofReal_neg]; push_cast; ring
+
 private lemma integral_horiz_inv_sub (x L y : ℝ) (hy : y ≠ 1) :
     (∫ t : ℝ in (x - L)..(x + L), ((t : ℂ) + (y : ℂ) * I - ((x : ℂ) + I))⁻¹) =
       (-2 * Real.arctan (L / (y - 1)) : ℝ) * I := by
@@ -363,6 +380,7 @@ private lemma integral_horiz_inv_sub (x L y : ℝ) (hy : y ≠ 1) :
       ∫ u : ℝ in (-L)..L, ((u : ℂ) + ((y - 1 : ℝ) : ℂ) * I)⁻¹ :=
     intervalIntegral.integral_congr fun u _ ↦ by congr 1; push_cast; ring
   rw [hcongr, integral_sub_center_add_mul_I_inv L (y - 1) (sub_ne_zero.mpr hy)]
+
 private lemma integral_boundary_rect_inv_sub {x L a b : ℝ} (hL : 0 < L) (ha : a < 1) (hb : 1 < b) :
     (∫ t : ℝ in (x - L)..(x + L), ((t : ℂ) + (a : ℂ) * I - ((x : ℂ) + I))⁻¹) -
       (∫ t : ℝ in (x - L)..(x + L), ((t : ℂ) + (b : ℂ) * I - ((x : ℂ) + I))⁻¹) +
@@ -433,6 +451,7 @@ private lemma integral_boundary_rect_inv_sub {x L a b : ℝ} (hL : 0 < L) (ha : 
       (2 * ((Real.arctan (L / (-c₁)) + Real.arctan ((-c₁) / L)) +
         (Real.arctan (L / d₁) + Real.arctan (d₁ / L))) : ℝ) * I := by push_cast; ring
   rw [hsum, harc1, harc2]; push_cast; ring
+
 private lemma cauchy_rect_formula {G : ℂ → ℂ} {x L a b : ℝ}
     (hL : 0 < L) (ha : a < 1) (hb : 1 < b)
     (hGc : ContinuousOn G ([[x - L, x + L]] ×ℂ [[a, b]]))
@@ -920,6 +939,7 @@ section HardyVanishing
 
 private lemma isOpen_re_gt (σ₀ : ℝ) : IsOpen {s : ℂ | σ₀ < s.re} :=
   isOpen_lt continuous_const Complex.continuous_re
+
 private lemma isOpen_im_gt (y₀ : ℝ) : IsOpen {z : ℂ | y₀ < z.im} :=
   isOpen_lt continuous_const Complex.continuous_im
 

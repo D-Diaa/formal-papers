@@ -144,6 +144,7 @@ variable {μ ν : Measure ℝ≥0} {a b c d : ℝ≥0} {f g : ℝ → ℝ}
 
 /-- A Thorin–Bernstein representing measure has no atom at zero. -/
 lemma measure_singleton_zero (h : RepresentsThorinBernstein μ a b f) : μ {0} = 0 := h.1
+
 /-- A Thorin–Bernstein representing measure integrates `thorinWeight`. -/
 lemma integrable_weight (h : RepresentsThorinBernstein μ a b f) : Integrable thorinWeight μ :=
   h.2.1

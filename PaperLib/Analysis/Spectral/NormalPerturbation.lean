@@ -273,6 +273,7 @@ end SpectralVariation
 section Witnesses
 
 private noncomputable def e1 : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (1, 0)
+
 private noncomputable def e2 : WithLp 2 (ℂ × ℂ) := WithLp.toLp 2 (0, 1)
 
 private lemma e1_ne_zero : e1 ≠ 0 := fun h ↦ by

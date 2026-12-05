@@ -179,16 +179,20 @@ variable {m n r n₂ α : Type*}
 /-- Left column block of `V : Matrix m n α` indexed by `r` along `eCol : r ⊕ n₂ ≃ n`. -/
 def colBlockLeft (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) : Matrix m r α :=
   V.submatrix id (eCol ∘ Sum.inl)
+
 theorem colBlockLeft_def (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) :
     colBlockLeft eCol V = V.submatrix id (eCol ∘ Sum.inl) := rfl
+
 @[simp, grind =] theorem colBlockLeft_apply (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) (i : m)
     (j : r) : colBlockLeft eCol V i j = V i (eCol (Sum.inl j)) := rfl
 
 /-- Right column block of `V : Matrix m n α` indexed by `n₂` along `eCol : r ⊕ n₂ ≃ n`. -/
 def colBlockRight (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) : Matrix m n₂ α :=
   V.submatrix id (eCol ∘ Sum.inr)
+
 theorem colBlockRight_def (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) :
     colBlockRight eCol V = V.submatrix id (eCol ∘ Sum.inr) := rfl
+
 @[simp, grind =] theorem colBlockRight_apply (eCol : r ⊕ n₂ ≃ n) (V : Matrix m n α) (i : m)
     (j : n₂) : colBlockRight eCol V i j = V i (eCol (Sum.inr j)) := rfl
 
@@ -201,26 +205,37 @@ variable {m n r m₂ n₂ R : Type*} [Semiring R] [Fintype m] [Fintype n]
 
 /-- Top-left `r × r` block of `(Vᵀ * H * U).submatrix eCol eRow`. -/
 def blockX (H : Matrix n m R) : Matrix r r R := toBlocks₁₁ ((Vᵀ * H * U).submatrix eCol eRow)
+
 theorem blockX_def (H : Matrix n m R) :
     blockX eRow eCol U V H = toBlocks₁₁ ((Vᵀ * H * U).submatrix eCol eRow) := rfl
+
 @[simp, grind =] theorem blockX_apply (H : Matrix n m R) (i j : r) :
     blockX eRow eCol U V H i j = (Vᵀ * H * U) (eCol (Sum.inl i)) (eRow (Sum.inl j)) := rfl
+
 /-- Top-right `r × m₂` block of `(Vᵀ * H * U).submatrix eCol eRow`. -/
 def blockY (H : Matrix n m R) : Matrix r m₂ R := toBlocks₁₂ ((Vᵀ * H * U).submatrix eCol eRow)
+
 theorem blockY_def (H : Matrix n m R) :
     blockY eRow eCol U V H = toBlocks₁₂ ((Vᵀ * H * U).submatrix eCol eRow) := rfl
+
 @[simp, grind =] theorem blockY_apply (H : Matrix n m R) (i : r) (j : m₂) :
     blockY eRow eCol U V H i j = (Vᵀ * H * U) (eCol (Sum.inl i)) (eRow (Sum.inr j)) := rfl
+
 /-- Bottom-left `n₂ × r` block of `(Vᵀ * H * U).submatrix eCol eRow`. -/
 def blockZ (H : Matrix n m R) : Matrix n₂ r R := toBlocks₂₁ ((Vᵀ * H * U).submatrix eCol eRow)
+
 theorem blockZ_def (H : Matrix n m R) :
     blockZ eRow eCol U V H = toBlocks₂₁ ((Vᵀ * H * U).submatrix eCol eRow) := rfl
+
 @[simp, grind =] theorem blockZ_apply (H : Matrix n m R) (i : n₂) (j : r) :
     blockZ eRow eCol U V H i j = (Vᵀ * H * U) (eCol (Sum.inr i)) (eRow (Sum.inl j)) := rfl
+
 /-- Bottom-right `n₂ × m₂` block of `(Vᵀ * H * U).submatrix eCol eRow`. -/
 def blockW (H : Matrix n m R) : Matrix n₂ m₂ R := toBlocks₂₂ ((Vᵀ * H * U).submatrix eCol eRow)
+
 theorem blockW_def (H : Matrix n m R) :
     blockW eRow eCol U V H = toBlocks₂₂ ((Vᵀ * H * U).submatrix eCol eRow) := rfl
+
 @[simp, grind =] theorem blockW_apply (H : Matrix n m R) (i : n₂) (j : m₂) :
     blockW eRow eCol U V H i j = (Vᵀ * H * U) (eCol (Sum.inr i)) (eRow (Sum.inr j)) := rfl
 
@@ -229,6 +244,7 @@ theorem blockW_def (H : Matrix n m R) :
 def blockReconstruct (X : Matrix r r R) (Y : Matrix r m₂ R)
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) : Matrix n m R :=
   V * reindex eCol eRow (fromBlocks X Y Z W) * Uᵀ
+
 theorem blockReconstruct_def (X : Matrix r r R) (Y : Matrix r m₂ R)
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) :
     blockReconstruct eRow eCol U V X Y Z W =
@@ -267,12 +283,15 @@ private lemma transpose_conj_eq (H : Matrix n m R) : Uᵀ * Hᵀ * V = (Vᵀ * H
 @[simp, grind =] theorem blockX_transpose (H : Matrix n m R) :
     blockX eCol eRow V U Hᵀ = (blockX eRow eCol U V H)ᵀ := by
   ext i j; simp [blockX_apply, transpose_conj_eq]
+
 @[simp, grind =] theorem blockY_transpose (H : Matrix n m R) :
     blockY eCol eRow V U Hᵀ = (blockZ eRow eCol U V H)ᵀ := by
   ext i j; simp [blockY_apply, blockZ_apply, transpose_conj_eq]
+
 @[simp, grind =] theorem blockZ_transpose (H : Matrix n m R) :
     blockZ eCol eRow V U Hᵀ = (blockY eRow eCol U V H)ᵀ := by
   ext i j; simp [blockY_apply, blockZ_apply, transpose_conj_eq]
+
 @[simp, grind =] theorem blockW_transpose (H : Matrix n m R) :
     blockW eCol eRow V U Hᵀ = (blockW eRow eCol U V H)ᵀ := by
   ext i j; simp [blockW_apply, transpose_conj_eq]
@@ -305,16 +324,19 @@ private lemma submatrix_conj_blockReconstruct
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) :
     blockX eRow eCol U V (blockReconstruct eRow eCol U V X Y Z W) = X := by
   rw [blockX_def, submatrix_conj_blockReconstruct hU hV]; rfl
+
 @[simp, grind =] theorem blockY_blockReconstruct (hU : U ∈ orthogonalGroup m R)
     (hV : V ∈ orthogonalGroup n R) (X : Matrix r r R) (Y : Matrix r m₂ R)
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) :
     blockY eRow eCol U V (blockReconstruct eRow eCol U V X Y Z W) = Y := by
   rw [blockY_def, submatrix_conj_blockReconstruct hU hV]; rfl
+
 @[simp, grind =] theorem blockZ_blockReconstruct (hU : U ∈ orthogonalGroup m R)
     (hV : V ∈ orthogonalGroup n R) (X : Matrix r r R) (Y : Matrix r m₂ R)
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) :
     blockZ eRow eCol U V (blockReconstruct eRow eCol U V X Y Z W) = Z := by
   rw [blockZ_def, submatrix_conj_blockReconstruct hU hV]; rfl
+
 @[simp, grind =] theorem blockW_blockReconstruct (hU : U ∈ orthogonalGroup m R)
     (hV : V ∈ orthogonalGroup n R) (X : Matrix r r R) (Y : Matrix r m₂ R)
     (Z : Matrix n₂ r R) (W : Matrix n₂ m₂ R) :
@@ -366,6 +388,7 @@ def blockConjLinearEquiv (eRow : r ⊕ m₂ ≃ m) (eCol : r ⊕ n₂ ≃ n)
     blockConjLinearEquiv eRow eCol hU hV H =
       (blockX eRow eCol U V H, blockY eRow eCol U V H,
         blockZ eRow eCol U V H, blockW eRow eCol U V H) := rfl
+
 @[simp] theorem blockConjLinearEquiv_symm_apply (eRow : r ⊕ m₂ ≃ m) (eCol : r ⊕ n₂ ≃ n)
     (hU : U ∈ orthogonalGroup m R) (hV : V ∈ orthogonalGroup n R)
     (p : Matrix r r R × Matrix r m₂ R × Matrix n₂ r R × Matrix n₂ m₂ R) :
@@ -389,11 +412,13 @@ def IsBlockSVD (eRow : r ⊕ m₂ ≃ m) (eCol : r ⊕ n₂ ≃ n)
     (A : Matrix m n ℝ) (U : Matrix m m ℝ) (d : r → ℝ) (V : Matrix n n ℝ) : Prop :=
   U ∈ orthogonalGroup m ℝ ∧ V ∈ orthogonalGroup n ℝ ∧ (∀ i, 0 < d i) ∧
     A = U * reindex eRow eCol (fromBlocks (diagonal d) 0 0 0) * Vᵀ
+
 theorem isBlockSVD_def (eRow : r ⊕ m₂ ≃ m) (eCol : r ⊕ n₂ ≃ n)
     (A : Matrix m n ℝ) (U : Matrix m m ℝ) (d : r → ℝ) (V : Matrix n n ℝ) :
     IsBlockSVD eRow eCol A U d V ↔
       U ∈ orthogonalGroup m ℝ ∧ V ∈ orthogonalGroup n ℝ ∧ (∀ i, 0 < d i) ∧
         A = U * reindex eRow eCol (fromBlocks (diagonal d) 0 0 0) * Vᵀ := Iff.rfl
+
 @[simp, grind =] theorem isBlockSVD_iff {eRow : r ⊕ m₂ ≃ m} {eCol : r ⊕ n₂ ≃ n}
     {A : Matrix m n ℝ} {U : Matrix m m ℝ} {d : r → ℝ} {V : Matrix n n ℝ} :
     IsBlockSVD eRow eCol A U d V ↔
@@ -406,23 +431,30 @@ variable {eRow : r ⊕ m₂ ≃ m} {eCol : r ⊕ n₂ ≃ n}
 /-- The left factor `U` in a rank-partitioned SVD is orthogonal. -/
 theorem IsBlockSVD.mem_orthogonalGroup_left (h : IsBlockSVD eRow eCol A U d V) :
     U ∈ orthogonalGroup m ℝ := h.1
+
 /-- The right factor `V` in a rank-partitioned SVD is orthogonal. -/
 theorem IsBlockSVD.mem_orthogonalGroup_right (h : IsBlockSVD eRow eCol A U d V) :
     V ∈ orthogonalGroup n ℝ := h.2.1
+
 /-- Every retained singular value `d i` in a rank-partitioned SVD is strictly positive. -/
 theorem IsBlockSVD.pos (h : IsBlockSVD eRow eCol A U d V) (i : r) : 0 < d i := h.2.2.1 i
+
 /-- Matrix reconstruction identity `A = U * Σ * Vᵀ` of a rank-partitioned SVD. -/
 theorem IsBlockSVD.eq_mul (h : IsBlockSVD eRow eCol A U d V) :
     A = U * reindex eRow eCol (fromBlocks (diagonal d) 0 0 0) * Vᵀ := h.2.2.2
+
 /-- Left orthogonal factor satisfies `U * Uᵀ = 1`. -/
 theorem IsBlockSVD.mul_transpose_left (h : IsBlockSVD eRow eCol A U d V) : U * Uᵀ = 1 :=
   (mem_orthogonalGroup_iff _ _).mp h.mem_orthogonalGroup_left
+
 /-- Left orthogonal factor satisfies `Uᵀ * U = 1`. -/
 theorem IsBlockSVD.transpose_mul_left (h : IsBlockSVD eRow eCol A U d V) : Uᵀ * U = 1 :=
   (mem_orthogonalGroup_iff' _ _).mp h.mem_orthogonalGroup_left
+
 /-- Right orthogonal factor satisfies `V * Vᵀ = 1`. -/
 theorem IsBlockSVD.mul_transpose_right (h : IsBlockSVD eRow eCol A U d V) : V * Vᵀ = 1 :=
   (mem_orthogonalGroup_iff _ _).mp h.mem_orthogonalGroup_right
+
 /-- Right orthogonal factor satisfies `Vᵀ * V = 1`. -/
 theorem IsBlockSVD.transpose_mul_right (h : IsBlockSVD eRow eCol A U d V) : Vᵀ * V = 1 :=
   (mem_orthogonalGroup_iff' _ _).mp h.mem_orthogonalGroup_right
@@ -936,6 +968,7 @@ section Witnesses
 
 private lemma finSumFinEquiv_symm_zero :
     (finSumFinEquiv : Fin 1 ⊕ Fin 1 ≃ Fin 2).symm 0 = Sum.inl 0 := rfl
+
 private lemma finSumFinEquiv_symm_one :
     (finSumFinEquiv : Fin 1 ⊕ Fin 1 ≃ Fin 2).symm 1 = Sum.inr 0 := rfl
 

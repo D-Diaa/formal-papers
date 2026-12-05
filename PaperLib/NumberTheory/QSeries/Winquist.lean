@@ -49,18 +49,23 @@ noncomputable def winquistProd (a b q : 𝕜) : 𝕜 :=
 theorem winquistProd_def (a b q : 𝕜) :
     winquistProd a b q = thetaBracket a q * thetaBracket b q * thetaBracket (a * b) q *
       thetaBracket (a / b) q * (TauCeti.qPochhammerInf q q)⁻¹ ^ 2 := by rfl
+
 /-- Vanishing of `QSeries.winquistProd` at `a = 1`. -/
 @[simp, grind =] theorem winquistProd_one_left (b q : 𝕜) : winquistProd 1 b q = 0 := by
   simp [winquistProd_def]
+
 /-- Vanishing of `QSeries.winquistProd` at `b = 1`. -/
 @[simp, grind =] theorem winquistProd_one_right (a q : 𝕜) : winquistProd a 1 q = 0 := by
   simp [winquistProd_def]
+
 /-- Vanishing of `QSeries.winquistProd` on the diagonal `b = a` for `a ≠ 0`. -/
 theorem winquistProd_self {a : 𝕜} (ha : a ≠ 0) (q : 𝕜) :
     winquistProd a a q = 0 := by rw [winquistProd_def, div_self ha, thetaBracket_one]; ring
+
 /-- Vanishing of `QSeries.winquistProd` on the antidiagonal `b = a⁻¹` for `a ≠ 0`. -/
 theorem winquistProd_inv_right {a : 𝕜} (ha : a ≠ 0) (q : 𝕜) : winquistProd a a⁻¹ q = 0 := by
   rw [winquistProd_def, mul_inv_cancel₀ ha, thetaBracket_one]; ring
+
 /-- Degenerate base evaluation of `QSeries.winquistProd` at `q = 0`. -/
 @[simp, grind =] theorem winquistProd_zero_right (a b : 𝕜) :
     winquistProd a b 0 = (1 - a) * (1 - b) * (1 - a * b) * (1 - a / b) := by
@@ -74,6 +79,7 @@ theorem winquistProd_swap {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (ha 
     winquistProd b a q = -(b / a) * winquistProd a b q := by
   have hinv := thetaBracket_inv hq hq0 (div_ne_zero ha hb)
   rw [inv_div] at hinv; rw [winquistProd_def, winquistProd_def, mul_comm b a, hinv]; ring
+
 /-- Single-step left base-shift law $W(q a, b; q) = -a^{-3} W(a, b; q)$. -/
 theorem winquistProd_mul_base_left {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
     (ha : a ≠ 0) (hb : b ≠ 0) : winquistProd (q * a) b q = -a ^ (-3 : ℤ) * winquistProd a b q := by
@@ -83,6 +89,7 @@ theorem winquistProd_mul_base_left {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q �
     thetaBracket_mul_base hq hq0 (div_ne_zero ha hb),
     show a ^ (-3 : ℤ) = (a ^ 3)⁻¹ by
       rw [show (-3 : ℤ) = -((3 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast]]; field_simp [ha, hb]
+
 /-- Single-step right base-shift law $W(a, q b; q) = -q^{-1} b^{-3} W(a, b; q)$. -/
 theorem winquistProd_mul_base_right {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
     (ha : a ≠ 0) (hb : b ≠ 0) :
@@ -91,6 +98,7 @@ theorem winquistProd_mul_base_right {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q �
     winquistProd_swap hq hq0 ha hb, show b ^ (-3 : ℤ) = (b ^ 3)⁻¹ by
       rw [show (-3 : ℤ) = -((3 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast]]
   field_simp [ha, hb, hq0]
+
 /-- General left $q^y$-power shift law $W(u q^{A + t y}, v q^B; q^y) =
 (-u^3)^{-t} q^{-(3 t A + 3 y t(t - 1)/2)} W(u q^A, v q^B; q^y)$. -/
 theorem winquistProd_zpow_shift_left {u v q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
@@ -121,6 +129,7 @@ theorem winquistProd_zpow_shift_left {u v q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q 
     · rw [← mul_zpow, ← mul_zpow]; congr 1; field_simp [hv]
     · rw [← zpow_add₀ hq0, ← zpow_add₀ hq0]; congr 1; ring
   linear_combination M * hcomb
+
 /-- General right $q^y$-power shift law $W(u q^A, v q^{B + t y}; q^y) =
 (-v^3)^{-t} q^{-(3 t B + t y + 3 y t(t - 1)/2)} W(u q^A, v q^B; q^y)$. -/
 theorem winquistProd_zpow_shift_right {u v q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0)
@@ -164,6 +173,7 @@ private noncomputable def winquistRHS {𝕜 : Type*} [NormedField 𝕜] (a b q :
     b * (thetaBracket (a ^ 3) (q ^ 3) * thetaBracket (b ^ 3 * q ^ 2) (q ^ 3)) -
     (a / b) * (thetaBracket (a ^ 3 * q) (q ^ 3) * thetaBracket (b ^ 3) (q ^ 3)) +
     (a ^ 2 / b) * (thetaBracket (a ^ 3 * q ^ 2) (q ^ 3) * thetaBracket (b ^ 3) (q ^ 3))
+
 private lemma thetaBracket_self_cube {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] {q : 𝕜}
     (hq : ‖q‖ < 1) : thetaBracket q (q ^ 3) = TauCeti.qPochhammerInf q q ∧
       thetaBracket (q ^ 2) (q ^ 3) = TauCeti.qPochhammerInf q q := by
@@ -174,6 +184,7 @@ private lemma thetaBracket_self_cube {𝕜 : Type*} [NormedField 𝕜] [Complete
         QCalculus.qPochhammerInf_eq_mul_cube q hq, show q * q ^ 2 = q ^ 3 by ring]
     exact ⟨h1, by
       rw [show q ^ 2 = q ^ 3 / q by field_simp [hq0], thetaBracket_div (pow_ne_zero 3 hq0), h1]⟩
+
 private lemma winquistRHS_mul_base_left {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜]
     {a b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) :
     winquistRHS (q * a) b q = -a ^ (-3 : ℤ) * winquistRHS a b q := by
@@ -187,6 +198,7 @@ private lemma winquistRHS_mul_base_left {𝕜 : Type*} [NormedField 𝕜] [Compl
     show a ^ (-3 : ℤ) = (a ^ 3)⁻¹ by
       rw [show (-3 : ℤ) = -((3 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast]]
   field_simp [ha, hb, hq0]; ring
+
 private lemma winquistRHS_mul_base_right {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜]
     (a : 𝕜) {b q : 𝕜} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (hb : b ≠ 0) :
     winquistRHS a (q * b) q = -q⁻¹ * b ^ (-3 : ℤ) * winquistRHS a b q := by
@@ -200,6 +212,7 @@ private lemma winquistRHS_mul_base_right {𝕜 : Type*} [NormedField 𝕜] [Comp
     show b ^ (-3 : ℤ) = (b ^ 3)⁻¹ by
       rw [show (-3 : ℤ) = -((3 : ℕ) : ℤ) from rfl, zpow_neg, zpow_natCast]]
   field_simp [hb, hq0]; ring
+
 private lemma qPochhammer_mul_cube_of_sq_add_add_one_eq_zero {R : Type*} [CommRing R]
     {ζ : R} (hζ : ζ ^ 2 + ζ + 1 = 0) (z q : R) (m : ℕ) :
     TauCeti.qPochhammer z q m * TauCeti.qPochhammer (ζ * z) q m *
@@ -210,6 +223,7 @@ private lemma qPochhammer_mul_cube_of_sq_add_add_one_eq_zero {R : Type*} [CommRi
   rw [show ζ * z * q ^ k = ζ * x by ring, show ζ ^ 2 * z * q ^ k = ζ ^ 2 * x by ring,
     show z ^ 3 * (q ^ 3) ^ k = x ^ 3 by dsimp [x]; ring]
   linear_combination (-x + x ^ 2 * ζ - x ^ 3 * (ζ - 1)) * hζ
+
 private lemma qPochhammerInf_mul_cube_of_sq_add_add_one_eq_zero
     {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] {q ζ : 𝕜}
     (hq : ‖q‖ < 1) (hζ : ζ ^ 2 + ζ + 1 = 0) (z : 𝕜) :
@@ -221,6 +235,7 @@ private lemma qPochhammerInf_mul_cube_of_sq_add_add_one_eq_zero
       (TauCeti.tendsto_qPochhammer hq (ζ ^ 2 * z))).congr
       fun m ↦ qPochhammer_mul_cube_of_sq_add_add_one_eq_zero hζ z q m)
     (TauCeti.tendsto_qPochhammer hq3 (z ^ 3))
+
 private lemma thetaBracket_of_sq_add_add_one_eq_zero {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜]
     {q ζ : 𝕜} (hq : ‖q‖ < 1) (hζ : ζ ^ 2 + ζ + 1 = 0) :
     thetaBracket ζ q = (1 - ζ) * TauCeti.qPochhammerInf (q ^ 3) (q ^ 3) := by
@@ -229,6 +244,7 @@ private lemma thetaBracket_of_sq_add_add_one_eq_zero {𝕜 : Type*} [NormedField
   rw [thetaBracket_def, TauCeti.qPochhammerInf_eq_mul_shift hq ζ, show q / ζ = ζ ^ 2 * q by
     rw [div_eq_iff hζ0, show ζ ^ 2 * q * ζ = q * ζ ^ 3 by ring, hζ3, mul_one]]
   linear_combination (1 - ζ) * qPochhammerInf_mul_cube_of_sq_add_add_one_eq_zero hq hζ q
+
 private lemma thetaBracket_mul_cube_of_sq_add_add_one_eq_zero
     {𝕜 : Type*} [NormedField 𝕜] [CompleteSpace 𝕜] {q ζ z : 𝕜}
     (hq : ‖q‖ < 1) (hζ : ζ ^ 2 + ζ + 1 = 0) (hz : z ≠ 0) :
@@ -250,6 +266,7 @@ private lemma thetaBracket_mul_cube_of_sq_add_add_one_eq_zero
     (TauCeti.qPochhammerInf (q / z) q * TauCeti.qPochhammerInf (ζ * (q / z)) q *
       TauCeti.qPochhammerInf (ζ ^ 2 * (q / z)) q * (TauCeti.qPochhammerInf q q) ^ 3) * hc1 +
     (TauCeti.qPochhammerInf (z ^ 3) (q ^ 3) * (TauCeti.qPochhammerInf q q) ^ 3) * hc2
+
 private lemma winquistProd_eq_at_prim_cube_left {b q ω : ℂ}
     (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (hb : b ≠ 0) (hω : ω ^ 2 + ω + 1 = 0) :
     winquistProd ω b q = winquistRHS ω b q := by
@@ -275,6 +292,7 @@ private lemma winquistProd_eq_at_prim_cube_left {b q ω : ℂ}
           TauCeti.qPochhammerInf (q ^ 3) (q ^ 3) * (TauCeti.qPochhammerInf q q)⁻¹ ^ 2 by ring,
       hcube, thetaBracket_def]; field_simp [hb, hqq_ne]; ring
   rw [hlhs, winquistRHS, hω3, thetaBracket_one]; simp only [one_mul, hth_q1, hth_q2]; ring
+
 private lemma winquistProd_eq_at_prim_cube_right {a q ζ : ℂ}
     (hq : ‖q‖ < 1) (ha : a ≠ 0) (hζ : ζ ^ 2 + ζ + 1 = 0) :
     winquistProd a ζ q = winquistRHS a ζ q := by
@@ -296,12 +314,15 @@ private lemma winquistProd_eq_at_prim_cube_right {a q ζ : ℂ}
           TauCeti.qPochhammerInf (q ^ 3) (q ^ 3) * (TauCeti.qPochhammerInf q q)⁻¹ ^ 2 by ring,
       hcube, thetaBracket_def]; field_simp [hqq_ne]
   rw [hlhs, winquistRHS, hζ3, thetaBracket_one]; simp only [one_mul, hth_q1, hth_q2]; ring
+
 private def HasGlobalLaurent (F : ℂ → ℂ) (c : ℤ → ℂ) : Prop :=
   ∀ a : ℂ, a ≠ 0 →
     Summable (fun n : ℤ ↦ ‖c n * a ^ n‖) ∧ HasSum (fun n : ℤ ↦ c n * a ^ n) (F a)
+
 private lemma HasGlobalLaurent.congr_fun {F G : ℂ → ℂ} {c : ℤ → ℂ} (h : HasGlobalLaurent F c)
     (heq : ∀ a : ℂ, a ≠ 0 → F a = G a) : HasGlobalLaurent G c := fun a ha ↦ by
   rw [← heq a ha]; exact h a ha
+
 private lemma HasGlobalLaurent.hasLaurentSeriesOnAnnulus {F : ℂ → ℂ} {c : ℤ → ℂ}
     (h : HasGlobalLaurent F c) : TauCeti.HasLaurentSeriesOnAnnulus F c 0 0 ⊤ where
   r_nonneg := le_rfl
@@ -310,22 +331,26 @@ private lemma HasGlobalLaurent.hasLaurentSeriesOnAnnulus {F : ℂ → ℂ} {c : 
     have hw0 : w ≠ 0 := by
       have h2 := hw.2; rwa [Metric.mem_closedBall, dist_zero_right, norm_le_zero_iff] at h2
     exact (h w hw0).2.congr_fun fun n ↦ by rw [sub_zero, smul_eq_mul, mul_comm]
+
 private lemma HasGlobalLaurent.const_mul {F : ℂ → ℂ} {c : ℤ → ℂ} (h : HasGlobalLaurent F c)
     (k : ℂ) : HasGlobalLaurent (fun a ↦ k * F a) (fun n ↦ k * c n) := fun a ha ↦
   ⟨((h a ha).1.mul_left ‖k‖).congr fun n ↦ by simp only [mul_assoc, norm_mul],
     by simpa only [mul_assoc] using (h a ha).2.mul_left k⟩
+
 private lemma HasGlobalLaurent.add {F G : ℂ → ℂ} {c₁ c₂ : ℤ → ℂ}
     (hF : HasGlobalLaurent F c₁) (hG : HasGlobalLaurent G c₂) :
     HasGlobalLaurent (fun a ↦ F a + G a) (fun n ↦ c₁ n + c₂ n) := fun a ha ↦
   ⟨Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
     (fun n ↦ by dsimp only; rw [add_mul]; exact norm_add_le _ _) ((hF a ha).1.add (hG a ha).1),
     by simpa only [add_mul] using (hF a ha).2.add (hG a ha).2⟩
+
 private lemma HasGlobalLaurent.sub {F G : ℂ → ℂ} {c₁ c₂ : ℤ → ℂ}
     (hF : HasGlobalLaurent F c₁) (hG : HasGlobalLaurent G c₂) :
     HasGlobalLaurent (fun a ↦ F a - G a) (fun n ↦ c₁ n - c₂ n) := fun a ha ↦
   ⟨Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
     (fun n ↦ by dsimp only; rw [sub_mul]; exact norm_sub_le _ _) ((hF a ha).1.add (hG a ha).1),
     by simpa only [sub_mul] using (hF a ha).2.sub (hG a ha).2⟩
+
 private lemma HasGlobalLaurent.mul_zpow {F : ℂ → ℂ} {c : ℤ → ℂ} (h : HasGlobalLaurent F c)
     (m : ℤ) : HasGlobalLaurent (fun a ↦ a ^ m * F a) (fun n ↦ c (n - m)) := fun a ha ↦ by
   dsimp only; let e : ℤ ≃ ℤ := Equiv.subRight m
@@ -337,6 +362,7 @@ private lemma HasGlobalLaurent.mul_zpow {F : ℂ → ℂ} {c : ℤ → ℂ} (h :
       (fun n ↦ by rw [Function.comp_apply, ← norm_mul, ← hterm n]),
     ((e.hasSum_iff.mpr (h a ha).2).mul_left (a ^ m)).congr_fun
       (fun n ↦ by rw [Function.comp_apply, hterm n])⟩
+
 private lemma HasGlobalLaurent.mul {F G : ℂ → ℂ} {f_coeff g_coeff : ℤ → ℂ}
     (hF : HasGlobalLaurent F f_coeff) (hG : HasGlobalLaurent G g_coeff) :
     HasGlobalLaurent (fun a ↦ F a * G a) (fun n ↦ ∑' i : ℤ, f_coeff i * g_coeff (n - i)) :=
@@ -363,6 +389,7 @@ private lemma HasGlobalLaurent.mul {F G : ℂ → ℂ} {f_coeff g_coeff : ℤ �
     rw [← (hF a ha).2.tsum_eq, ← (hG a ha).2.tsum_eq,
       tsum_mul_tsum_of_summable_norm (hF a ha).1 (hG a ha).1, ← e.tsum_eq P], hPe.tsum_prod]
   exact hPe.prod.hasSum.congr_fun fun n ↦ (hinner n).symm
+
 private lemma HasGlobalLaurent.comp_cube {G : ℂ → ℂ} {c : ℤ → ℂ} (hG : HasGlobalLaurent G c) :
     HasGlobalLaurent (fun a ↦ G (a ^ 3)) (fun n ↦ if (3 : ℤ) ∣ n then c (n / 3) else 0) :=
     fun a ha ↦ by
@@ -380,6 +407,7 @@ private lemma HasGlobalLaurent.comp_cube {G : ℂ → ℂ} {c : ℤ → ℂ} (hG
       simpa [Function.comp_def] using
         (hG (a ^ 3) ha3).1.congr fun k ↦ (congrArg norm (hterm k)).symm,
     by rw [← hg_inj.hasSum_iff hzero]; exact (hG (a ^ 3) ha3).2.congr_fun hterm⟩
+
 private lemma hasGlobalLaurent_thetaBracket {c q : ℂ} (hq : ‖q‖ < 1) (hc : c ≠ 0) :
     HasGlobalLaurent (fun a ↦ thetaBracket (c * a) q)
       (fun n : ℤ ↦ (-c) ^ n * q ^ (n * (n - 1) / 2)) := fun a ha ↦ by
@@ -389,6 +417,7 @@ private lemma hasGlobalLaurent_thetaBracket {c q : ℂ} (hq : ‖q‖ < 1) (hc :
   refine ⟨(QCalculus.summable_norm_jacobi_triple_product hq hca).congr fun n ↦ ?_,
     (hasSum_thetaBracket hq hca).congr_fun hrew⟩
   congr 1; rw [neg_eq_neg_one_mul c, mul_zpow (-1 : ℂ) c n, mul_zpow c a n]; ring
+
 private lemma laurent_step_three_eq {D : ℂ → ℂ} {d_coeff : ℤ → ℂ} {q : ℂ}
     (hq : ‖q‖ < 1) (hq0 : q ≠ 0) (hD : HasGlobalLaurent D d_coeff)
     (hshift : ∀ a : ℂ, a ≠ 0 → D (q * a) = -a ^ (-3 : ℤ) * D a) :
@@ -602,6 +631,7 @@ noncomputable def winquistSeries (u v : Rˣ) (A B : ℤ) (y : ℕ+) : R⸨X⸩ :
       (thetaBracket (u ^ 3) (3 * A + (y : ℤ)) (3 * y) * thetaBracket (v ^ 3) (3 * B) (3 * y)) +
     HahnSeries.single (2 * A - B) ((u ^ 2 * v⁻¹ : Rˣ) : R) *
       (thetaBracket (u ^ 3) (3 * A + 2 * (y : ℤ)) (3 * y) * thetaBracket (v ^ 3) (3 * B) (3 * y))
+
 /-- Definitional unfolding of `LaurentSeries.winquistSeries`. -/
 theorem winquistSeries_def (u v : Rˣ) (A B : ℤ) (y : ℕ+) :
     winquistSeries u v A B y =
@@ -612,6 +642,7 @@ theorem winquistSeries_def (u v : Rˣ) (A B : ℤ) (y : ℕ+) :
           (3 * y) * thetaBracket (v ^ 3) (3 * B) (3 * y)) +
         HahnSeries.single (2 * A - B) ((u ^ 2 * v⁻¹ : Rˣ) : R) * (thetaBracket (u ^ 3)
           (3 * A + 2 * (y : ℤ)) (3 * y) * thetaBracket (v ^ 3) (3 * B) (3 * y)) := by rfl
+
 /-- Expansion compatibility $E_d(\mathcal{W}(u, v, A, B, y)) = \mathcal{W}(u, v, d A, d B, d y)$. -/
 theorem winquistSeries_expand (u v : Rˣ) (A B : ℤ) (y d : ℕ+) :
     LaurentSeries.expand R d (winquistSeries u v A B y) =
@@ -628,6 +659,7 @@ theorem winquistSeries_expand (u v : Rˣ) (A B : ℤ) (y d : ℕ+) :
     show (d : ℤ) * (3 * B) = 3 * ((d : ℤ) * B) by ring,
     show (d : ℤ) * (2 * A - B) = 2 * ((d : ℤ) * A) - (d : ℤ) * B by ring,
     show (d : ℤ) * (3 * A + 2 * (y : ℤ)) = 3 * ((d : ℤ) * A) + 2 * ((d : ℤ) * (y : ℤ)) by ring]
+
 /-- Base-change functoriality of `LaurentSeries.winquistSeries` under a ring homomorphism `φ`. -/
 theorem winquistSeries_map {S : Type*} [CommRing S] (φ : R →+* S)
     (u v : Rˣ) (A B : ℤ) (y : ℕ+) :
@@ -641,11 +673,13 @@ theorem winquistSeries_map {S : Type*} [CommRing S] (φ : R →+* S)
     · simp [HahnSeries.coeff_single_of_ne h]
   rw [hring, winquistSeries_def, winquistSeries_def]; simp only [map_add, map_sub, map_mul]
   simp only [← hring, hsingle, thetaBracket_map, ← map_pow, ← map_mul, ← map_inv]
+
 /-- Diagonal vanishing $\mathcal{W}(u, u, A, A, y) = 0$ over any commutative ring `R`. -/
 @[simp, grind =] theorem winquistSeries_self (u : Rˣ) (A : ℤ) (y : ℕ+) :
     winquistSeries u u A A y = 0 := by
   rw [winquistSeries_def, sub_self, mul_inv_cancel, Units.val_one, HahnSeries.single_zero_one,
     one_mul, show 2 * A - A = A by ring, show u ^ 2 * u⁻¹ = u by group]; ring
+
 /-- Left shift law for `LaurentSeries.winquistSeries` in `A`. -/
 theorem winquistSeries_shift_left (u v : Rˣ) (A B : ℤ) (y : ℕ+) (t : ℤ) :
     winquistSeries u v (A + t * (y : ℤ)) B y =
@@ -673,6 +707,7 @@ theorem winquistSeries_shift_left (u v : Rˣ) (A B : ℤ) (y : ℕ+) (t : ℤ) :
   rw [winquistSeries_def, winquistSeries_def, hs0,
     ← mul_assoc (HahnSeries.single _ ((u * v⁻¹ : Rˣ) : R)), hs1,
     ← mul_assoc (HahnSeries.single _ ((u ^ 2 * v⁻¹ : Rˣ) : R)), hs 2 ((u ^ 2 * v⁻¹ : Rˣ) : R)]; ring
+
 /-- Right shift law for `LaurentSeries.winquistSeries` in `B`. -/
 theorem winquistSeries_shift_right (u v : Rˣ) (A B : ℤ) (y : ℕ+) (t : ℤ) :
     winquistSeries u v A (B + t * (y : ℤ)) y =
@@ -786,12 +821,14 @@ theorem winquistSeries_eq_zero_of_dvd_left {v : ℤˣ} {A B : ℤ} {y : ℕ+} (h
   winquistSeries_eq_zero_of_prod_zero fun q hq hq0 ↦ by
     rw [Units.val_one, Int.cast_one, one_mul, QSeries.winquistProd_def,
       QSeries.thetaBracket_zpow_eq_zero hq hq0 hA]; ring
+
 /-- Vanishing of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `v = 1` and `(y : ℤ) ∣ B`. -/
 theorem winquistSeries_eq_zero_of_dvd_right {u : ℤˣ} {A B : ℤ} {y : ℕ+} (hB : (y : ℤ) ∣ B) :
     winquistSeries u (1 : ℤˣ) A B y = 0 :=
   winquistSeries_eq_zero_of_prod_zero fun q hq hq0 ↦ by
     rw [Units.val_one, Int.cast_one, one_mul, QSeries.winquistProd_def,
       QSeries.thetaBracket_zpow_eq_zero hq hq0 hB]; ring
+
 /-- Vanishing of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `v = u` and `(y : ℤ) ∣ A + B`. -/
 theorem winquistSeries_eq_zero_of_dvd_add {u : ℤˣ} {A B : ℤ} {y : ℕ+} (hAB : (y : ℤ) ∣ A + B) :
     winquistSeries u u A B y = 0 :=
@@ -801,6 +838,7 @@ theorem winquistSeries_eq_zero_of_dvd_add {u : ℤˣ} {A B : ℤ} {y : ℕ+} (hA
     rw [QSeries.winquistProd_def, show ((u.val : ℂ) * q ^ A) * ((u.val : ℂ) * q ^ B) =
       ((u.val : ℂ) * (u.val : ℂ)) * (q ^ A * q ^ B) by ring, hu2, one_mul, ← zpow_add₀ hq0,
       QSeries.thetaBracket_zpow_eq_zero hq hq0 hAB]; ring
+
 /-- Vanishing of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `v = u` and `(y : ℤ) ∣ A - B`. -/
 theorem winquistSeries_eq_zero_of_dvd_sub {u : ℤˣ} {A B : ℤ} {y : ℕ+} (hAB : (y : ℤ) ∣ A - B) :
     winquistSeries u u A B y = 0 :=
@@ -808,6 +846,7 @@ theorem winquistSeries_eq_zero_of_dvd_sub {u : ℤˣ} {A B : ℤ} {y : ℕ+} (hA
     have hu_ne : (u.val : ℂ) ≠ 0 := by rcases Int.units_eq_one_or u with rfl | rfl <;> norm_num
     rw [QSeries.winquistProd_def, mul_div_mul_left _ _ hu_ne, ← zpow_sub₀ hq0,
       QSeries.thetaBracket_zpow_eq_zero hq hq0 hAB]; ring
+
 private lemma two_dvd_coeff_winquistSeries_of_one {u v : ℤˣ} {A B : ℤ} {y : ℕ+}
     (h1 : winquistSeries (1 : ℤˣ) (1 : ℤˣ) A B y = 0) (n : ℤ) :
     (2 : ℤ) ∣ (winquistSeries u v A B y).coeff n := by
@@ -821,18 +860,22 @@ private lemma two_dvd_coeff_winquistSeries_of_one {u v : ℤˣ} {A B : ℤ} {y :
   have hc := congrArg (fun g : (ZMod 2)⸨X⸩ ↦ g.coeff n) hmap
   rw [HahnSeries.map_coeff, HahnSeries.coeff_zero, Int.coe_castRingHom] at hc
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp hc
+
 /-- Coefficientwise parity of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `(y : ℤ) ∣ A`. -/
 theorem two_dvd_coeff_winquistSeries_of_dvd_left {u v : ℤˣ} {A B : ℤ} {y : ℕ+}
     (hA : (y : ℤ) ∣ A) (n : ℤ) : (2 : ℤ) ∣ (winquistSeries u v A B y).coeff n :=
   two_dvd_coeff_winquistSeries_of_one (winquistSeries_eq_zero_of_dvd_left hA) n
+
 /-- Coefficientwise parity of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `(y : ℤ) ∣ B`. -/
 theorem two_dvd_coeff_winquistSeries_of_dvd_right {u v : ℤˣ} {A B : ℤ} {y : ℕ+}
     (hB : (y : ℤ) ∣ B) (n : ℤ) : (2 : ℤ) ∣ (winquistSeries u v A B y).coeff n :=
   two_dvd_coeff_winquistSeries_of_one (winquistSeries_eq_zero_of_dvd_right hB) n
+
 /-- Coefficientwise parity of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `(y : ℤ) ∣ A + B`. -/
 theorem two_dvd_coeff_winquistSeries_of_dvd_add {u v : ℤˣ} {A B : ℤ} {y : ℕ+}
     (hAB : (y : ℤ) ∣ A + B) (n : ℤ) : (2 : ℤ) ∣ (winquistSeries u v A B y).coeff n :=
   two_dvd_coeff_winquistSeries_of_one (winquistSeries_eq_zero_of_dvd_add hAB) n
+
 /-- Coefficientwise parity of `LaurentSeries.winquistSeries` in `ℤ⸨X⸩` when `(y : ℤ) ∣ A - B`. -/
 theorem two_dvd_coeff_winquistSeries_of_dvd_sub {u v : ℤˣ} {A B : ℤ} {y : ℕ+}
     (hAB : (y : ℤ) ∣ A - B) (n : ℤ) : (2 : ℤ) ∣ (winquistSeries u v A B y).coeff n :=
@@ -872,10 +915,12 @@ section PartitionCoeffBounds
 theorem natAbs_coeff_restrictedPartitionSeries_le_card (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
     (coeff n (restrictedPartitionSeries P)).natAbs ≤ Fintype.card n.Partition := by
   rw [coeff_restrictedPartitionSeries, Int.natAbs_natCast]; exact Finset.card_le_univ _
+
 /-- Coefficient majorant `|(coeff n (distinctPartitionSeries P))| ≤ card n.Partition`. -/
 theorem natAbs_coeff_distinctPartitionSeries_le_card (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
     (coeff n (distinctPartitionSeries P)).natAbs ≤ Fintype.card n.Partition := by
   rw [coeff_distinctPartitionSeries, Int.natAbs_natCast]; exact Finset.card_le_univ _
+
 /-- Coefficient majorant `|(coeff n (distinctSignedPartitionSeries P))| ≤ card n.Partition`. -/
 theorem natAbs_coeff_distinctSignedPartitionSeries_le_card (P : ℕ → Prop) [DecidablePred P]
     (n : ℕ) : (coeff n (distinctSignedPartitionSeries P)).natAbs ≤ Fintype.card n.Partition := by
@@ -884,6 +929,7 @@ theorem natAbs_coeff_distinctSignedPartitionSeries_le_card (P : ℕ → Prop) [D
     rw [Int.natCast_natAbs, coeff_distinctSignedPartitionSeries]
     exact (Finset.abs_sum_le_sum_abs _ _).trans_eq (by simp [S])
   exact (Nat.cast_le.mp h1).trans (Finset.card_le_univ S)
+
 /-- Coefficient majorant `|(coeff n (invQPochInfSeries a p))| ≤ card n.Partition` for `a, p > 0`. -/
 theorem natAbs_coeff_invQPochInfSeries_le_card {a p : ℕ} (ha : 0 < a) (hp : 0 < p) (n : ℕ) :
     (coeff n (invQPochInfSeries a p)).natAbs ≤ Fintype.card n.Partition := by
@@ -912,6 +958,7 @@ theorem hasAbsLaurentSum_coe_powerSeries {𝕜 : Type*} [NormedField 𝕜] (F : 
       rw [← Nat.cast_injective.summable_iff (fun n hn ↦ by rw [hzero_off n hn, norm_zero])]
       exact hnorm.congr fun n ↦ (congrArg norm (hcoeff_nat n)).symm,
     by rw [← Nat.cast_injective.hasSum_iff hzero_off]; exact hsum.congr_fun hcoeff_nat⟩
+
 private lemma summable_card_partition_mul_norm_pow {𝕜 : Type*} [NormedField 𝕜] {q : 𝕜}
     (hq : ‖q‖ < 1) : Summable fun n : ℕ ↦ (Fintype.card n.Partition : ℝ) * ‖q‖ ^ n := by
   have hnorm_q : ‖(‖q‖ : ℝ)‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg q)]
@@ -919,6 +966,7 @@ private lemma summable_card_partition_mul_norm_pow {𝕜 : Type*} [NormedField �
     Combinatorics.hasPolyWeightGrowth_const_one hnorm_q).congr fun n ↦ ?_
   rw [Combinatorics.weightedPartitionCount_const_one, Real.norm_eq_abs, abs_mul,
     abs_of_nonneg (Nat.cast_nonneg _), abs_pow, abs_of_nonneg (norm_nonneg q)]
+
 private lemma norm_intCast_mul_pow_le_card_partition {𝕜 : Type*} [NormedField 𝕜] {F : ℤ⟦X⟧}
     (hF : ∀ n : ℕ, (PowerSeries.coeff n F).natAbs ≤ Fintype.card n.Partition) (q : 𝕜) (n : ℕ) :
     ‖((PowerSeries.coeff n F : ℤ) : 𝕜) * q ^ n‖ ≤ (Fintype.card n.Partition : ℝ) * ‖q‖ ^ n := by
@@ -931,6 +979,7 @@ private lemma norm_intCast_mul_pow_le_card_partition {𝕜 : Type*} [NormedField
   rw [norm_mul, norm_pow, ← norm_natAbs (PowerSeries.coeff n F)]
   exact mul_le_mul_of_nonneg_right ((hnat _).trans (by exact_mod_cast hF n))
     (pow_nonneg (norm_nonneg q) n)
+
 private lemma tsum_prod_one_add_X_pow_eval {𝕜 : Type*} [NormedField 𝕜] (q : 𝕜) (c : ℤ)
     (a p m : ℕ) : (∑' n : ℕ, ((PowerSeries.coeff n
       (∏ k ∈ Finset.range m, (1 + PowerSeries.C c * (PowerSeries.X : ℤ⟦X⟧) ^ (a + p * k))) : ℤ) :
@@ -955,6 +1004,7 @@ private lemma tsum_prod_one_add_X_pow_eval {𝕜 : Type*} [NormedField 𝕜] (q 
     rw [Polynomial.coeff_coe, Polynomial.coeff_eq_zero_of_natDegree_lt
       (Nat.lt_of_succ_le (not_lt.mp (Finset.mem_range.not.mp hn))), Int.cast_zero, zero_mul]]
   simp only [Polynomial.coeff_coe]; rw [← heval m, Polynomial.eval₂_eq_sum_range]; rfl
+
 private lemma arith_pred_le_iff {a p N m : ℕ} (hp : 0 < p) :
     ((a ≤ m ∧ p ∣ m - a) ∧ m ≤ a + p * N) ↔
       m ∈ (Finset.range (N + 1)).image (fun k ↦ a + p * k) := by
@@ -963,6 +1013,7 @@ private lemma arith_pred_le_iff {a p N m : ℕ} (hp : 0 < p) :
   · exact ⟨k, Nat.lt_succ_iff.mpr (Nat.le_of_mul_le_mul_left (by omega) hp), by omega⟩
   · subst hmk; exact ⟨⟨Nat.le_add_right a _, ⟨k, by omega⟩⟩,
       Nat.add_le_add_left (Nat.mul_le_mul_left p (by omega)) a⟩
+
 private lemma coeff_eq_of_mul_dvd_sub_one {F F₁ F₂ : ℤ⟦X⟧} {n : ℕ}
     (hsplit : F = F₁ * F₂) (hdvd : (PowerSeries.X : ℤ⟦X⟧) ^ (n + 1) ∣ F₂ - 1) :
     PowerSeries.coeff n F₁ = PowerSeries.coeff n F := by
@@ -1006,6 +1057,7 @@ private lemma hasSum_of_approx_prefix {u : ℕ → 𝕜} {uApprox : ℕ → ℕ 
           (h2B.comp_injective (add_left_injective (N + 1)))
   rw [← tendsto_nhds_unique (tendsto_iff_norm_sub_tendsto_zero.mpr hdiff_lim) hlim]
   exact hu_norm.of_norm.hasSum
+
 private lemma hasAbsLaurentSum_of_arith_approx (F : ℤ⟦X⟧) (Ft : ℕ → ℤ⟦X⟧) (c : ℤ) (z : 𝕜)
     {a p : ℕ} (hp : 0 < p) {q : 𝕜} (hq : ‖q‖ < 1) (hz : -(c : 𝕜) * q ^ a = z)
     (hF_le : ∀ n, (PowerSeries.coeff n F).natAbs ≤ Fintype.card n.Partition)
@@ -1057,6 +1109,7 @@ theorem hasAbsLaurentSum_distinctSigned_arith {a p : ℕ} (ha : 0 < a) (hp : 0 <
           fun _ hm ↦ not_lt_of_ge hm.1.2 hm.2.2))
       (PowerSeries.X_pow_dvd_distinctSignedPartitionSeries_sub_one
         fun m _ hmn hm ↦ by linarith [hm.2, show n ≤ a + p * N by nlinarith]))
+
 /-- Formal-to-analytic bridge for `PowerSeries.distinctPartitionSeries` on $a + p k$: for
 `a, p > 0` and `‖q‖ < 1`, it evaluates absolutely at `q` to
 `TauCeti.qPochhammerInf (-(q ^ a)) (q ^ p)`. -/
@@ -1084,6 +1137,7 @@ theorem hasAbsLaurentSum_distinct_arith {a p : ℕ} (ha : 0 < a) (hp : 0 < p)
           fun _ hm ↦ not_lt_of_ge hm.1.2 hm.2.2))
       (PowerSeries.X_pow_dvd_distinctPartitionSeries_sub_one
         fun m _ hmn hm ↦ by linarith [hm.2, show n ≤ a + p * N by nlinarith]))
+
 /-- Formal-to-analytic bridge for `PowerSeries.invQPochInfSeries`: for `a, p > 0` and `‖q‖ < 1`,
 `PowerSeries.invQPochInfSeries a p` evaluates absolutely at `q` to
 `(TauCeti.qPochhammerInf (q ^ a) (q ^ p))⁻¹`. -/
@@ -1120,6 +1174,7 @@ private lemma thetaBracket_ne_zero_of_norm_lt {z q : ℂ} (hq : ‖q‖ < 1) (hz
   mul_ne_zero (mul_ne_zero (TauCeti.qPochhammerInf_ne_zero_of_norm_lt_one hq hz1)
     (TauCeti.qPochhammerInf_ne_zero_of_norm_lt_one hq hz2))
     (TauCeti.qPochhammerInf_ne_zero_of_norm_lt_one hq hq)
+
 /-- Concrete non-vacuity witness for `QSeries.winquistProd` and `QSeries.winquistProd_eq` at
 `a = -3 / 4`, `b = 3 / 4`, `q = 1 / 2` over `ℂ`. -/
 theorem winquistProd_witness :
@@ -1148,6 +1203,7 @@ theorem winquistProd_witness :
       (thetaBracket_ne_zero_of_norm_lt hq (by norm_num) (by norm_num)))
     (thetaBracket_ne_zero_of_norm_lt hq (by norm_num) (by norm_num))) hf4)
     (pow_ne_zero 2 (inv_ne_zero hqq))
+
 /-- Concrete non-vacuity witness for `LaurentSeries.winquistSeries` and
 `QSeries.hasAbsLaurentSum_winquistSeries` at `(u, v, A, B, y, q) = (-1, 1, 2, 1, 4, 1 / 2)`. -/
 theorem winquistSeries_witness :
@@ -1169,6 +1225,7 @@ theorem winquistSeries_witness :
       (thetaBracket_ne_zero_of_norm_lt hq4 (by norm_num) (by norm_num)))
       (pow_ne_zero 2 (inv_ne_zero hqq))
   exact ⟨h, hw_ne, fun h0 ↦ hw_ne ((h0 ▸ h).2.unique (hasAbsLaurentSum_zero (1 / 2 : ℂ)).2)⟩
+
 /-- Concrete non-vacuity witness for `QSeries.hasAbsLaurentSum_invQPochInfSeries` at `a = 1`,
 `p = 2`, and `q = 1 / 2` over `ℂ`. -/
 theorem invQPochInfSeries_witness :

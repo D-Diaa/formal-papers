@@ -286,16 +286,21 @@ instance instNormedSpace : NormedSpace ℝ SegmentJamesSpace :=
 end Setup
 
 @[simp] theorem toJamesTree_zero : (0 : SegmentJamesSpace).toJamesTree = 0 := by rfl
+
 @[simp] theorem toJamesTree_add (x y : SegmentJamesSpace) :
     (x + y).toJamesTree = x.toJamesTree + y.toJamesTree := by rfl
+
 @[simp] theorem toJamesTree_neg (x : SegmentJamesSpace) :
     (-x).toJamesTree = -x.toJamesTree := by rfl
+
 @[simp] theorem toJamesTree_sub (x y : SegmentJamesSpace) :
     (x - y).toJamesTree = x.toJamesTree - y.toJamesTree := by rfl
+
 @[simp] theorem toJamesTree_smul (c : ℝ) (x : SegmentJamesSpace) :
     (c • x).toJamesTree = c • x.toJamesTree := by
   change (instLocalModule.smul c x).toJamesTree = c • x.toJamesTree
   rfl
+
 @[simp] theorem norm_toJamesTree (x : SegmentJamesSpace) : ‖x.toJamesTree‖ = ‖x‖ := by
   change ‖x.toJamesTree‖ = instLocalNorm.norm x
   rfl
@@ -341,12 +346,16 @@ theorem apply_leftNode (x : SegmentJamesSpace) (n : ℕ) :
 
 @[simp] theorem zero_apply (n : ℕ) : (0 : SegmentJamesSpace) n = 0 := by
   simp [coe_def]
+
 @[simp] theorem add_apply (x y : SegmentJamesSpace) (n : ℕ) : (x + y) n = x n + y n := by
   simp [coe_def]
+
 @[simp] theorem sub_apply (x y : SegmentJamesSpace) (n : ℕ) : (x - y) n = x n - y n := by
   simp [coe_def]
+
 @[simp] theorem neg_apply (x : SegmentJamesSpace) (n : ℕ) : (-x) n = -x n := by
   simp [coe_def]
+
 @[simp] theorem smul_apply (c : ℝ) (x : SegmentJamesSpace) (n : ℕ) : (c • x) n = c * x n := by
   simp [coe_def]
 

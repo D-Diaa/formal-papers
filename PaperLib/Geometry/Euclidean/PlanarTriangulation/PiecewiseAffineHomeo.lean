@@ -56,6 +56,7 @@ namespace PaperLib.EuclideanGeometry
 open _root_.HyperbolicGeometry (HyperbolicTriangulation)
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev mkE2 (x y : ℝ) : E₂ := WithLp.toLp 2 ![x, y]
 
 private lemma e2_ext {x y : E₂} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
@@ -150,8 +151,10 @@ private lemma det_ne_zero_of_affineIndependent {t : Finset E₂}
 
 private noncomputable def bary0 (p q r x : E₂) : ℝ :=
   inner ℝ (rot90 (r - q)) (x - q) / inner ℝ (rot90 (q - p)) (r - p)
+
 private noncomputable def bary1 (p q r x : E₂) : ℝ :=
   inner ℝ (rot90 (p - r)) (x - r) / inner ℝ (rot90 (q - p)) (r - p)
+
 private noncomputable def bary2 (p q r x : E₂) : ℝ :=
   inner ℝ (rot90 (q - p)) (x - p) / inner ℝ (rot90 (q - p)) (r - p)
 

@@ -39,10 +39,10 @@ Formalize a work end-to-end as a standalone, `sorry`-free Lean 4 package inside 
 ## 3. Formalize Faithfully
 
 - Start every `.lean` file with `module`, minimal `public import`s (`import` for proof-only deps), and `public section` inside `namespace Papers.<mod_id>`.
-- Match every definition and theorem statement 1-to-1 to the source (no invented regularity hypotheses, surrogate definitions, unguarded totalizations like `/ 0` or `Nat.sub`, or `sorry`).
-- Add a non-degenerate joint-hypothesis witness for headline theorems that introduce custom predicates or structures.
+- Match every definition and theorem statement 1-to-1 to the source (no invented regularity hypotheses, surrogate definitions, unguarded totalizations like `/ 0` or `Nat.sub`, tautological deterministic stand-ins for probabilistic bounds, or `sorry`). Never substitute a simplified toy stand-in for a load-bearing component (cryptographic primitive, PDE/discretization operator, neural architecture, channel/noise model, or geometric structure) that breaks its essential security, soundness, physical, or mathematical invariant; either formalize the genuine component or parameterize over an abstract interface with explicit load-bearing hypotheses.
+- Add a non-degenerate joint-hypothesis witness for headline theorems that introduce custom predicates or structures, and prove a nonzero/non-constant witness for paper-local functional-equation or domain predicates so totalizations (e.g., `/ 0 = 0`) cannot silently collapse the predicate to `0`. Never prove a failure or incompleteness claim by passing a vacuous input (`[]`, `∅`, `0`).
 - Open conjectures and unrefereed preprints must be explicit `: Prop` hypotheses (never `axiom` or `megatheorem`).
-- If a source claim has a minor discrepancy or counterexample, prove a counterexample and the sharp repair (or disproof) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and document it collegially in `README.md` under `## Formalization Notes`.
+- If a source claim has a minor discrepancy or counterexample, prove a counterexample (formally verifying all implicit domain, regularity, and normalization qualifiers from the source prose, such as `IntegrableOn` and `∫ = 1` for a probability density) and the sharp repair (or disproof) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), and document it collegially in `README.md` under `## Formalization Notes`.
 - Include exact `arXiv:<id>vN` version tags, section-to-Lean correspondence, and required `CC BY*` / `CC0` attribution (`python3 "$FP_DIR/scripts/prepare_source.py" --offline --out-dir .source --print-attribution`). Omit hand-authored axiom lists from `formalization.yaml` and `README.md`.
 
 ## 4. Verify Before Opening a PR

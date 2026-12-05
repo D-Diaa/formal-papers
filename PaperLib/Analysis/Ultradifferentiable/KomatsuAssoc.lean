@@ -117,9 +117,12 @@ section LogConvexAPI
 variable {M N P : ℕ → ℝ}
 
 theorem IsLogConvexWeight.isPos (hM : IsLogConvexWeight M) : IsPosWeightSeq M := hM.1
+
 theorem IsLogConvexWeight.pos (hM : IsLogConvexWeight M) (j : ℕ) : 0 < M j := hM.1 j
+
 theorem IsLogConvexWeight.ne_zero (hM : IsLogConvexWeight M) (j : ℕ) : M j ≠ 0 :=
   ne_of_gt (hM.pos j)
+
 theorem IsLogConvexWeight.logConvex (hM : IsLogConvexWeight M) {j : ℕ} (hj : 1 ≤ j) :
     (M j) ^ 2 ≤ M (j - 1) * M (j + 1) := hM.2 j hj
 

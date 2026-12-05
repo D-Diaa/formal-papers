@@ -385,20 +385,27 @@ namespace FiniteIndexSubgroup
 variable {G : Type u} [Group G]
 /-- Extensionality for `Group.FiniteIndexSubgroup`. -/
 @[ext] theorem ext {H₁ H₂ : FiniteIndexSubgroup G} (h : H₁.1 = H₂.1) : H₁ = H₂ := Subtype.ext h
+
 instance instPartialOrder : PartialOrder (FiniteIndexSubgroup G) := Subtype.partialOrder _
+
 /-- Order characterization for `Group.FiniteIndexSubgroup`. -/
 @[simp, grind =] theorem le_iff {H₁ H₂ : FiniteIndexSubgroup G} : H₁ ≤ H₂ ↔ H₁.1 ≤ H₂.1 := Iff.rfl
+
 instance instSemilatticeInf : SemilatticeInf (FiniteIndexSubgroup G) where
   inf H₁ H₂ := ⟨H₁.1 ⊓ H₂.1, let _ := H₁.2; let _ := H₂.2; inferInstance⟩
   inf_le_left H₁ H₂ := inf_le_left (α := Subgroup G) (a := H₁.1) (b := H₂.1)
   inf_le_right H₁ H₂ := inf_le_right (α := Subgroup G) (a := H₁.1) (b := H₂.1)
   le_inf _ _ _ h₁ h₂ := le_inf (α := Subgroup G) h₁ h₂
+
 /-- The underlying subgroup of `H₁ ⊓ H₂` in `Group.FiniteIndexSubgroup G`. -/
 @[simp] theorem coe_inf (H₁ H₂ : FiniteIndexSubgroup G) : (H₁ ⊓ H₂).1 = H₁.1 ⊓ H₂.1 := rfl
+
 instance instOrderTop : OrderTop (FiniteIndexSubgroup G) where
   top := ⟨⊤, inferInstance⟩; le_top H := le_top (a := H.1)
+
 /-- The underlying subgroup of `⊤` in `Group.FiniteIndexSubgroup G`. -/
 @[simp] theorem coe_top : (⊤ : FiniteIndexSubgroup G).1 = ⊤ := rfl
+
 instance instNonempty : Nonempty (FiniteIndexSubgroup G) := ⟨⊤⟩
 end FiniteIndexSubgroup
 

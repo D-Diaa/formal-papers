@@ -68,10 +68,12 @@ section PostcriticallyFiniteQuadratic
 forward critical orbit $\{q_c^{[n]}(0) \mid n \in \mathbb{N}\}$ is finite. -/
 def IsPostcriticallyFiniteQuadratic (c : ℂ) : Prop :=
   (Set.range fun n : ℕ ↦ (quadraticMap c)^[n] 0).Finite
+
 /-- Definitional unfolding of `Complex.IsPostcriticallyFiniteQuadratic`. -/
 theorem isPostcriticallyFiniteQuadratic_def (c : ℂ) :
     c.IsPostcriticallyFiniteQuadratic =
       (Set.range fun n : ℕ ↦ (quadraticMap c)^[n] 0).Finite := rfl
+
 /-- Simp characterization of `Complex.IsPostcriticallyFiniteQuadratic`. -/
 @[simp, grind =] theorem isPostcriticallyFiniteQuadratic_iff {c : ℂ} :
     c.IsPostcriticallyFiniteQuadratic ↔
@@ -219,11 +221,13 @@ periodic point whose minimal-period multiplier is a root of unity. -/
 def IsParabolicQuadratic (c : ℂ) : Prop :=
   ∃ z ∈ Function.periodicPts (quadraticMap c),
     ∃ m : ℕ, 0 < m ∧ Dynamics.minimalMultiplier (quadraticMap c) z ^ m = 1
+
 /-- Definitional unfolding of `Complex.IsParabolicQuadratic`. -/
 theorem isParabolicQuadratic_def (c : ℂ) :
     c.IsParabolicQuadratic =
       (∃ z ∈ Function.periodicPts (quadraticMap c),
         ∃ m : ℕ, 0 < m ∧ Dynamics.minimalMultiplier (quadraticMap c) z ^ m = 1) := rfl
+
 /-- Simp characterization of `Complex.IsParabolicQuadratic`. -/
 @[simp, grind =] theorem isParabolicQuadratic_iff {c : ℂ} :
     c.IsParabolicQuadratic ↔

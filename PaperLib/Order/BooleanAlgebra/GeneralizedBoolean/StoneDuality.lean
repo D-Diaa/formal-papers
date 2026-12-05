@@ -266,6 +266,7 @@ variable (X) in
   isProperMap' := isProperMap_id
 
 @[simp, grind =] lemma id_apply (x : X) : ProperContinuousMap.id X x = x := rfl
+
 @[simp] lemma coe_id : ⇑(ProperContinuousMap.id X) = id := rfl
 
 /-- Composition of proper continuous maps. -/
@@ -277,13 +278,17 @@ variable (X) in
 @[simp, grind =]
 lemma comp_apply (g : ProperContinuousMap Y Z) (f : ProperContinuousMap X Y) (x : X) :
     g.comp f x = g (f x) := rfl
+
 @[simp]
 lemma coe_comp (g : ProperContinuousMap Y Z) (f : ProperContinuousMap X Y) :
     ⇑(g.comp f) = g ∘ f := rfl
+
 @[simp] lemma comp_id (f : ProperContinuousMap X Y) : f.comp (ProperContinuousMap.id X) = f := by
   ext; rfl
+
 @[simp] lemma id_comp (f : ProperContinuousMap X Y) : (ProperContinuousMap.id Y).comp f = f := by
   ext; rfl
+
 @[simp] lemma comp_assoc (h : ProperContinuousMap Z W) (g : ProperContinuousMap Y Z)
     (f : ProperContinuousMap X Y) : (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
 
@@ -307,6 +312,7 @@ theorem basicOpen_def (a : B) : basicOpen a = {U : GenBoolUltrafilter B | a ∈ 
 
 @[simp, grind =]
 lemma mem_basicOpen {a : B} {U : GenBoolUltrafilter B} : U ∈ basicOpen a ↔ a ∈ U := Iff.rfl
+
 @[simp, grind =] theorem basicOpen_bot : basicOpen (⊥ : B) = ∅ := by ext U; simp
 
 /-- `basicOpen a` is nonempty if and only if `a ≠ ⊥`. -/
@@ -316,6 +322,7 @@ theorem basicOpen_nonempty_iff {a : B} : (basicOpen a).Nonempty ↔ a ≠ ⊥ :=
 
 @[simp, grind =]
 theorem basicOpen_inf (a b : B) : basicOpen (a ⊓ b) = basicOpen a ∩ basicOpen b := by ext U; simp
+
 @[simp, grind =]
 theorem basicOpen_sup (a b : B) : basicOpen (a ⊔ b) = basicOpen a ∪ basicOpen b := by ext U; simp
 
@@ -449,10 +456,13 @@ instance instIsBooleanSpace : IsBooleanSpace (GenBoolUltrafilter B) where
 
 theorem basicCompactOpen_def (a : B) :
     basicCompactOpen a = ⟨⟨basicOpen a, isCompact_basicOpen a⟩, isOpen_basicOpen a⟩ := rfl
+
 @[simp, grind =] lemma coe_basicCompactOpen (a : B) :
     (basicCompactOpen a : Set (GenBoolUltrafilter B)) = basicOpen a := rfl
+
 @[simp, grind =] lemma mem_basicCompactOpen {a : B} {U : GenBoolUltrafilter B} :
     U ∈ basicCompactOpen a ↔ a ∈ U := Iff.rfl
+
 @[simp, grind =] lemma basicCompactOpen_le_iff {a b : B} :
     basicCompactOpen a ≤ basicCompactOpen b ↔ a ≤ b := basicOpen_subset_iff
 
@@ -469,6 +479,7 @@ variable (B) in
   map_rel_iff' := basicCompactOpen_le_iff
 
 @[simp, grind =] lemma stoneAlgEquiv_apply (a : B) : stoneAlgEquiv B a = basicCompactOpen a := rfl
+
 @[simp, grind =] lemma coe_stoneAlgEquiv_apply (a : B) :
     (stoneAlgEquiv B a : Set (GenBoolUltrafilter B)) = basicOpen a := rfl
 
@@ -496,6 +507,7 @@ variable {X : Type*} [TopologicalSpace X]
 
 theorem nhdsPFilter_def [IsBooleanSpace X] (x : X) :
     (nhdsPFilter x : Set (CompactOpens X)) = {U : CompactOpens X | x ∈ U} := rfl
+
 @[simp, grind =] lemma mem_nhdsPFilter [IsBooleanSpace X] {x : X} {U : CompactOpens X} :
     U ∈ nhdsPFilter x ↔ x ∈ U := Iff.rfl
 
@@ -509,8 +521,10 @@ theorem nhdsPFilter_def [IsBooleanSpace X] (x : X) :
 
 theorem nhdsFilter_def [IsBooleanSpace X] (x : X) :
     (nhdsFilter x : Set (CompactOpens X)) = {U : CompactOpens X | x ∈ U} := rfl
+
 @[simp, grind =] lemma mem_nhdsFilter [IsBooleanSpace X] {x : X} {U : CompactOpens X} :
     U ∈ nhdsFilter x ↔ x ∈ U := Iff.rfl
+
 @[simp, grind =] theorem nhdsFilter_preimage_basicOpen [IsBooleanSpace X] (U : CompactOpens X) :
     nhdsFilter ⁻¹' GenBoolUltrafilter.basicOpen U = (U : Set X) := rfl
 

@@ -44,12 +44,15 @@ variable {A L : Type*} [CommRing A] [LieRing L] [Module A L]
 
 /-- Top Lie–Rinehart subalgebra `⊤ = L`. -/
 instance instTop : Top (LieRinehartSubalgebra A L) := ⟨⟨⊤, fun _ _ ↦ Submodule.mem_top⟩⟩
+
 /-- Bottom Lie–Rinehart subalgebra `⊥ = {0}`. -/
 instance instBot : Bot (LieRinehartSubalgebra A L) := ⟨0⟩
+
 /-- Binary intersection `S₁ ⊓ S₂` of Lie–Rinehart subalgebras. -/
 instance instMin : Min (LieRinehartSubalgebra A L) :=
   ⟨fun S₁ S₂ ↦ ⟨S₁.toSubmodule ⊓ S₂.toSubmodule,
     fun hx hy ↦ ⟨S₁.lie_mem hx.1 hy.1, S₂.lie_mem hx.2 hy.2⟩⟩⟩
+
 /-- Arbitrary intersection `sInf S` of Lie–Rinehart subalgebras. -/
 instance instInfSet : InfSet (LieRinehartSubalgebra A L) :=
   ⟨fun S ↦ ⟨⨅ T : S, (T : LieRinehartSubalgebra A L).toSubmodule, fun {x y} hx hy ↦ by
@@ -57,24 +60,31 @@ instance instInfSet : InfSet (LieRinehartSubalgebra A L) :=
     change y ∈ ⨅ T : S, (T : LieRinehartSubalgebra A L).toSubmodule at hy
     change ⁅x, y⁆ ∈ ⨅ T : S, (T : LieRinehartSubalgebra A L).toSubmodule
     rw [Submodule.mem_iInf] at hx hy ⊢; exact fun T ↦ T.1.lie_mem (hx T) (hy T)⟩⟩
+
 /-- Arbitrary supremum `sSup S` of Lie–Rinehart subalgebras as intersection of upper bounds. -/
 instance instSupSet : SupSet (LieRinehartSubalgebra A L) :=
   ⟨fun S ↦ sInf {T : LieRinehartSubalgebra A L | ∀ U ∈ S, U ≤ T}⟩
+
 /-- Binary join `S₁ ⊔ S₂` of Lie–Rinehart subalgebras. -/
 instance instMax : Max (LieRinehartSubalgebra A L) := ⟨fun S₁ S₂ ↦ sSup {S₁, S₂}⟩
 
 @[simp] theorem mem_top (x : L) : x ∈ (⊤ : LieRinehartSubalgebra A L) := trivial
+
 @[simp, grind =] theorem mem_bot {x : L} : x ∈ (⊥ : LieRinehartSubalgebra A L) ↔ x = 0 :=
   Submodule.mem_bot A
+
 @[simp, grind =] theorem mem_inf {S₁ S₂ : LieRinehartSubalgebra A L} {x : L} :
     x ∈ S₁ ⊓ S₂ ↔ x ∈ S₁ ∧ x ∈ S₂ := Iff.rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (LieRinehartSubalgebra A L)} {x : L} :
     x ∈ sInf S ↔ ∀ T ∈ S, x ∈ T := by
   change x ∈ (⨅ T : S, (T : LieRinehartSubalgebra A L).toSubmodule) ↔ ∀ T ∈ S, x ∈ T
   rw [Submodule.mem_iInf]; exact ⟨fun h T hT ↦ h ⟨T, hT⟩, fun h ⟨T, hT⟩ ↦ h T hT⟩
 
 @[simp] theorem toSubmodule_top : (⊤ : LieRinehartSubalgebra A L).toSubmodule = ⊤ := rfl
+
 @[simp] theorem toSubmodule_bot : (⊥ : LieRinehartSubalgebra A L).toSubmodule = ⊥ := rfl
+
 @[simp] theorem toSubmodule_inf (S₁ S₂ : LieRinehartSubalgebra A L) :
     (S₁ ⊓ S₂).toSubmodule = S₁.toSubmodule ⊓ S₂.toSubmodule := rfl
 
@@ -110,6 +120,7 @@ def Hom.range (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) : LieRinehartSubalgebra 
 /-- The underlying submodule of `Hom.range f` is `LinearMap.range (Hom.toBaseLinearMap f)`. -/
 theorem Hom.range_def (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) :
     (Hom.range f).toSubmodule = LinearMap.range (Hom.toBaseLinearMap f) := rfl
+
 @[simp, grind =] theorem Hom.mem_range_iff (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) {y : L₂} :
     y ∈ Hom.range f ↔ ∃ x : L₁, f x = y := Iff.rfl
 
@@ -122,6 +133,7 @@ def Hom.comap (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) (S : LieRinehartSubalgeb
 /-- The underlying submodule of `Hom.comap f S` is the linear preimage of `S.toSubmodule`. -/
 theorem Hom.comap_def (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) (S : LieRinehartSubalgebra A L₂) :
     (Hom.comap f S).toSubmodule = S.toSubmodule.comap (Hom.toBaseLinearMap f) := rfl
+
 @[simp, grind =] theorem Hom.mem_comap_iff (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂)
     (S : LieRinehartSubalgebra A L₂) {x : L₁} : x ∈ Hom.comap f S ↔ f x ∈ S := Iff.rfl
 end SubalgebraOps
@@ -163,6 +175,7 @@ instance instSMulMemClass : SMulMemClass (LieRinehartIdeal A L) A L where
 
 /-- Two Lie–Rinehart ideals are equal if and only if they have the same elements. -/
 @[ext] theorem ext {I J : LieRinehartIdeal A L} (h : ∀ x, x ∈ I ↔ x ∈ J) : I = J := SetLike.ext h
+
 @[simp, grind =] theorem mem_toSubmodule {I : LieRinehartIdeal A L} {x : L} :
     x ∈ I.toSubmodule ↔ x ∈ I := Iff.rfl
 
@@ -185,6 +198,7 @@ def toLieRinehartSubalgebra (I : LieRinehartIdeal A L) : LieRinehartSubalgebra A
 /-- `I.toLieRinehartSubalgebra` has the same underlying `A`-submodule as `I`. -/
 theorem toLieRinehartSubalgebra_def (I : LieRinehartIdeal A L) :
     I.toLieRinehartSubalgebra.toSubmodule = I.toSubmodule := rfl
+
 @[simp, grind =] theorem mem_toLieRinehartSubalgebra {I : LieRinehartIdeal A L} {x : L} :
     x ∈ I.toLieRinehartSubalgebra ↔ x ∈ I := Iff.rfl
 
@@ -204,6 +218,7 @@ instance instMin : Min (LieRinehartIdeal A L) :=
 
 @[simp, grind =] theorem mem_bot {x : L} : x ∈ (⊥ : LieRinehartIdeal A L) ↔ x = 0 :=
   Submodule.mem_bot A
+
 @[simp, grind =] theorem mem_inf {I J : LieRinehartIdeal A L} {x : L} :
     x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
 end Basic
@@ -237,11 +252,13 @@ instance instInfSet : InfSet (LieRinehartIdeal A L) :=
 /-- Arbitrary supremum `sSup S` of Lie–Rinehart ideals. -/
 instance instSupSet : SupSet (LieRinehartIdeal A L) :=
   ⟨fun S ↦ sInf {J : LieRinehartIdeal A L | ∀ I ∈ S, I ≤ J}⟩
+
 /-- Binary supremum `I ⊔ J` of Lie–Rinehart ideals. -/
 instance instMax : Max (LieRinehartIdeal A L) := ⟨fun I J ↦ sSup {I, J}⟩
 
 @[simp, grind =] theorem mem_top_iff {x : L} :
     x ∈ (⊤ : LieRinehartIdeal A L) ↔ ∀ a : A, ⁅x, a⁆ = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_sInf {S : Set (LieRinehartIdeal A L)} {x : L} :
     x ∈ sInf S ↔ (∀ a : A, ⁅x, a⁆ = 0) ∧ ∀ I ∈ S, x ∈ I := by
   change x ∈ (⊤ : LieRinehartIdeal A L).toSubmodule ∧
@@ -359,17 +376,23 @@ theorem of_surjective (I : LieRinehartIdeal A L) : Function.Surjective (Quotient
   obtain ⟨x, rfl⟩ := of_surjective I q; exact h x
 
 @[simp, grind =] theorem of_zero (I : LieRinehartIdeal A L) : Quotient.of I 0 = 0 := rfl
+
 @[simp, grind =] theorem of_add (I : LieRinehartIdeal A L) (x y : L) :
     Quotient.of I (x + y) = Quotient.of I x + Quotient.of I y := rfl
+
 @[simp, grind =] theorem of_neg (I : LieRinehartIdeal A L) (x : L) :
     Quotient.of I (-x) = -Quotient.of I x := rfl
+
 @[simp, grind =] theorem of_sub (I : LieRinehartIdeal A L) (x y : L) :
     Quotient.of I (x - y) = Quotient.of I x - Quotient.of I y := rfl
+
 @[simp, grind =] theorem of_smul {S : Type*} [Semiring S] [SMul S A] [Module S L]
     [IsScalarTower S A L] (I : LieRinehartIdeal A L) (s : S) (x : L) :
     Quotient.of I (s • x) = s • Quotient.of I x := rfl
+
 @[simp, grind =] theorem of_eq_zero_iff {x : L} : Quotient.of I x = 0 ↔ x ∈ I :=
   Submodule.Quotient.mk_eq_zero I.toSubmodule
+
 /-- Two elements have the same coset in `I.Quotient` if and only if their difference lies in `I`. -/
 theorem of_eq_of_iff {x y : L} : Quotient.of I x = Quotient.of I y ↔ x - y ∈ I := by
   rw [← sub_eq_zero, ← of_sub, of_eq_zero_iff]
@@ -483,6 +506,7 @@ def liftQ (I : LieRinehartIdeal A L) (f : L →ₗ⁅AlgHom.id R A⁆ L₂) (hf 
 
 @[simp, grind =] theorem liftQ_of (I : LieRinehartIdeal A L) (f : L →ₗ⁅AlgHom.id R A⁆ L₂)
     (hf : ∀ x ∈ I, f x = 0) (x : L) : I.liftQ f hf (Quotient.of I x) = f x := rfl
+
 @[simp, grind =] theorem mkQ_comp_liftQ (I : LieRinehartIdeal A L) (f : L →ₗ⁅AlgHom.id R A⁆ L₂)
     (hf : ∀ x ∈ I, f x = 0) : (I.mkQ (R := R)).comp (I.liftQ f hf) = f := by ext x; rfl
 
@@ -499,6 +523,7 @@ def liftQEquiv (I : LieRinehartIdeal A L) :
 
 @[simp, grind =] theorem liftQEquiv_apply (I : LieRinehartIdeal A L)
     (g : I.Quotient →ₗ⁅AlgHom.id R A⁆ L₂) : (I.liftQEquiv g).1 = (I.mkQ (R := R)).comp g := rfl
+
 @[simp, grind =] theorem liftQEquiv_symm_apply (I : LieRinehartIdeal A L)
     (f : {f : L →ₗ⁅AlgHom.id R A⁆ L₂ // ∀ x ∈ I, f x = 0}) :
     I.liftQEquiv.symm f = I.liftQ f.1 f.2 := rfl
@@ -522,8 +547,10 @@ def Hom.ker (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) : LieRinehartIdeal A L₁ 
 /-- The underlying submodule of `Hom.ker f` is `LinearMap.ker (Hom.toBaseLinearMap f)`. -/
 theorem Hom.ker_def (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) :
     (Hom.ker f).toSubmodule = LinearMap.ker (Hom.toBaseLinearMap f) := rfl
+
 @[simp, grind =] theorem Hom.mem_ker_iff (f : L₁ →ₗ⁅AlgHom.id R A⁆ L₂) {x : L₁} :
     x ∈ Hom.ker f ↔ f x = 0 := Iff.rfl
+
 @[simp] theorem _root_.LieRinehartIdeal.ker_mkQ [IsScalarTower R A L₁]
     (I : LieRinehartIdeal A L₁) : Hom.ker (I.mkQ (R := R)) = I := by
   ext x; exact LieRinehartIdeal.Quotient.of_eq_zero_iff

@@ -84,17 +84,22 @@ theorem isVShapedAt_def (j : Fin n) (ξ : Equiv.Perm (Fin n)) :
 
 theorem isVShaped_def (ξ : Equiv.Perm (Fin n)) :
     IsVShaped ξ ↔ ∃ j : Fin n, IsVShapedAt j ξ := by rfl
+
 @[grind =] theorem isVShaped_iff {ξ : Equiv.Perm (Fin n)} :
     IsVShaped ξ ↔ ∃ j : Fin n, IsVShapedAt j ξ := by rfl
 
 theorem IsVShapedAt.lt_of_lt_of_le {j a b : Fin n} {ξ : Equiv.Perm (Fin n)}
     (h : IsVShapedAt j ξ) (hab : a < b) (hbj : b ≤ j) : ξ b < ξ a := h.1 a b hab hbj
+
 theorem IsVShapedAt.val_apply_eq_zero {j : Fin n} {ξ : Equiv.Perm (Fin n)}
     (h : IsVShapedAt j ξ) : (ξ j : ℕ) = 0 := h.2.1
+
 theorem IsVShapedAt.apply_eq_zero [NeZero n] {j : Fin n} {ξ : Equiv.Perm (Fin n)}
     (h : IsVShapedAt j ξ) : ξ j = 0 := Fin.val_eq_zero_iff.mp h.2.1
+
 theorem IsVShapedAt.lt_of_le_of_lt {j a b : Fin n} {ξ : Equiv.Perm (Fin n)}
     (h : IsVShapedAt j ξ) (hja : j ≤ a) (hab : a < b) : ξ a < ξ b := h.2.2 a b hja hab
+
 theorem IsVShapedAt.isVShaped {j : Fin n} {ξ : Equiv.Perm (Fin n)}
     (h : IsVShapedAt j ξ) : IsVShaped ξ := ⟨j, h⟩
 
@@ -139,11 +144,15 @@ def vShapedFinset (n : ℕ) : Finset (Equiv.Perm (Fin n)) := Finset.univ.filter 
 
 theorem vShapedFinsetAt_def (n : ℕ) (j : Fin n) :
     vShapedFinsetAt n j = Finset.univ.filter (IsVShapedAt j) := by rfl
+
 theorem vShapedFinset_def (n : ℕ) : vShapedFinset n = Finset.univ.filter IsVShaped := by rfl
+
 @[simp, grind =] theorem mem_vShapedFinsetAt_iff {j : Fin n} {ξ : Equiv.Perm (Fin n)} :
     ξ ∈ vShapedFinsetAt n j ↔ IsVShapedAt j ξ := by simp [vShapedFinsetAt]
+
 @[simp, grind =] theorem mem_vShapedFinset_iff {ξ : Equiv.Perm (Fin n)} :
     ξ ∈ vShapedFinset n ↔ IsVShaped ξ := by simp [vShapedFinset]
+
 @[simp, grind =] theorem vShapedFinset_zero : vShapedFinset 0 = ∅ := by ext ξ; simp
 
 /-- Distinct valley indices yield disjoint fibers `vShapedFinsetAt n j`. -/
@@ -225,19 +234,24 @@ private lemma strictMono_perm_fin_eq_one {ξ : Equiv.Perm (Fin n)} (hξ : Strict
 /-- The identity permutation on a nonempty `Fin n` is V-shaped. -/
 @[simp] theorem isVShaped_one [NeZero n] : IsVShaped (1 : Equiv.Perm (Fin n)) :=
   ⟨0, isVShapedAt_zero_iff.mpr rfl⟩
+
 /-- The order-reversing permutation `Fin.revPerm` on `Fin (m + 1)` is V-shaped. -/
 @[simp] theorem isVShaped_revPerm (m : ℕ) : IsVShaped (Fin.revPerm : Equiv.Perm (Fin (m + 1))) :=
   ⟨Fin.last m, isVShapedAt_last_iff.mpr rfl⟩
+
 /-- At valley `0`, the only V-shaped permutation of `Fin (m + 1)` is `1`. -/
 @[simp, grind =] theorem vShapedFinsetAt_zero (m : ℕ) : vShapedFinsetAt (m + 1) 0 = {1} := by
   ext ξ; simp
+
 /-- At valley `Fin.last m`, the only V-shaped permutation of `Fin (m + 1)` is `Fin.revPerm`. -/
 @[simp, grind =] theorem vShapedFinsetAt_last (m : ℕ) :
     vShapedFinsetAt (m + 1) (Fin.last m) = {Fin.revPerm} := by ext ξ; simp
+
 /-- At `n = 1`, `vShapedFinset 1 = {1}`. -/
 @[simp, grind =] theorem vShapedFinset_one : vShapedFinset 1 = {1} := by
   ext ξ; exact ⟨fun _ ↦ Finset.mem_singleton.mpr (Subsingleton.elim ξ 1),
     fun h ↦ by rw [Finset.mem_singleton.mp h]; exact mem_vShapedFinset_iff.mpr isVShaped_one⟩
+
 /-- The identity permutation lies in `vShapedFinset (m + 1)`. -/
 theorem one_mem_vShapedFinset (m : ℕ) :
     (1 : Equiv.Perm (Fin (m + 1))) ∈ vShapedFinset (m + 1) :=
@@ -280,12 +294,16 @@ def extendLast (η : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
 
 @[simp, grind =] theorem extendLast_last (η : Equiv.Perm (Fin n)) :
     extendLast η (Fin.last n) = Fin.last n := by simp [extendLast]
+
 @[simp, grind =] theorem extendLast_castSucc (η : Equiv.Perm (Fin n)) (i : Fin n) :
     extendLast η i.castSucc = (η i).castSucc := by simp [extendLast]
+
 @[simp, grind =] theorem extendLast_symm (η : Equiv.Perm (Fin n)) :
     (extendLast η).symm = extendLast η.symm := by rfl
+
 theorem extendLast_injective (n : ℕ) : Function.Injective (@extendLast n) := fun _ _ h ↦ by
   ext i; exact congrArg Fin.val (by simpa using congrArg (fun ξ ↦ ξ i.castSucc) h)
+
 @[grind =] theorem extendLast_symm_zero (η : Equiv.Perm (Fin (m + 1))) :
     (extendLast η).symm 0 = (η.symm 0).castSucc := extendLast_castSucc η.symm 0
 
@@ -346,14 +364,19 @@ def prependLast (η : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
 
 @[simp, grind =] theorem prependLast_zero (η : Equiv.Perm (Fin n)) :
     prependLast η 0 = Fin.last n := by rfl
+
 @[simp, grind =] theorem prependLast_succ (η : Equiv.Perm (Fin n)) (i : Fin n) :
     prependLast η i.succ = (η i).castSucc := by rfl
+
 @[simp, grind =] theorem prependLast_symm_last (η : Equiv.Perm (Fin n)) :
     (prependLast η).symm (Fin.last n) = 0 := by simp [prependLast]
+
 @[simp, grind =] theorem prependLast_symm_castSucc (η : Equiv.Perm (Fin n)) (i : Fin n) :
     (prependLast η).symm i.castSucc = (η.symm i).succ := by simp [prependLast]
+
 theorem prependLast_injective (n : ℕ) : Function.Injective (@prependLast n) := fun _ _ h ↦ by
   ext i; exact congrArg Fin.val (by simpa using congrArg (fun ξ ↦ ξ i.succ) h)
+
 @[simp, grind =] theorem prependLast_symm_zero (η : Equiv.Perm (Fin (m + 1))) :
     (prependLast η).symm 0 = (η.symm 0).succ := prependLast_symm_castSucc η 0
 
@@ -494,6 +517,7 @@ def vShapedSuccEquiv (m : ℕ) :
 
 @[simp, grind =] theorem vShapedSuccEquiv_apply_inl (η : vShapedFinset (m + 1)) :
     (vShapedSuccEquiv m (.inl η) : Equiv.Perm (Fin (m + 2))) = extendLast η.1 := by rfl
+
 @[simp, grind =] theorem vShapedSuccEquiv_apply_inr (η : vShapedFinset (m + 1)) :
     (vShapedSuccEquiv m (.inr η) : Equiv.Perm (Fin (m + 2))) = prependLast η.1 := by rfl
 
@@ -728,13 +752,17 @@ def iteratedCommutatorRight : ∀ {n : ℕ}, (Fin n → A) → A
 
 @[simp, grind =] theorem iteratedCommutatorRight_zero (a : Fin 0 → A) :
     iteratedCommutatorRight a = 0 := by rfl
+
 @[simp, grind =] theorem iteratedCommutatorRight_one (a : Fin 1 → A) :
     iteratedCommutatorRight a = a 0 := by rfl
+
 theorem iteratedCommutatorRight_succ_succ {m : ℕ} (a : Fin (m + 2) → A) :
     iteratedCommutatorRight a = a (Fin.last (m + 1)) * iteratedCommutatorRight (Fin.init a) -
       iteratedCommutatorRight (Fin.init a) * a (Fin.last (m + 1)) := by rfl
+
 @[simp, grind =] theorem iteratedCommutatorRight_two (a : Fin 2 → A) :
     iteratedCommutatorRight a = a 1 * a 0 - a 0 * a 1 := by rfl
+
 @[simp, grind =] theorem iteratedCommutatorRight_snoc_succ {m : ℕ} (a : Fin (m + 1) → A) (x : A) :
     iteratedCommutatorRight (Fin.snoc a x) =
       x * iteratedCommutatorRight a - iteratedCommutatorRight a * x := by
@@ -808,14 +836,19 @@ def iteratedBracketRight : ∀ {n : ℕ}, (Fin n → L) → L
 
 @[simp, grind =] theorem iteratedBracketRight_zero (g : Fin 0 → L) :
     iteratedBracketRight g = 0 := by rfl
+
 @[simp, grind =] theorem iteratedBracketRight_one (g : Fin 1 → L) :
     iteratedBracketRight g = g 0 := by rfl
+
 theorem iteratedBracketRight_succ_succ {m : ℕ} (g : Fin (m + 2) → L) :
     iteratedBracketRight g = ⁅g (Fin.last (m + 1)), iteratedBracketRight (Fin.init g)⁆ := by rfl
+
 @[simp, grind =] theorem iteratedBracketRight_two (g : Fin 2 → L) :
     iteratedBracketRight g = ⁅g 1, g 0⁆ := by rfl
+
 @[simp, grind =] theorem iteratedBracketRight_three (g : Fin 3 → L) :
     iteratedBracketRight g = ⁅g 2, ⁅g 1, g 0⁆⁆ := by rfl
+
 @[simp, grind =] theorem iteratedBracketRight_snoc_succ {m : ℕ} (g : Fin (m + 1) → L) (x : L) :
     iteratedBracketRight (Fin.snoc g x) = ⁅x, iteratedBracketRight g⁆ := by
   rw [iteratedBracketRight_succ_succ, Fin.snoc_last, Fin.init_snoc]

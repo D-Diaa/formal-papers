@@ -746,9 +746,12 @@ private def varTrackOff (m : ℕ) : TrackVertex (2 * (3 * m)) → ℕ
   | .inl () => 0
   | .inr (.inl i) => 1 + i.1
   | .inr (.inr i) => 1 + (2 * (3 * m) + 1) + i.1
+
 private lemma varTrackOff_inl (m : ℕ) : varTrackOff m (.inl ()) = 0 := rfl
+
 private lemma varTrackOff_inr_inl (m : ℕ) (i : Fin (2 * (3 * m) + 1)) :
     varTrackOff m (.inr (.inl i)) = 1 + i.1 := rfl
+
 private lemma varTrackOff_inr_inr (m : ℕ) (i : Fin (2 * (3 * m) + 1)) :
     varTrackOff m (.inr (.inr i)) = 1 + (2 * (3 * m) + 1) + i.1 := rfl
 

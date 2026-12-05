@@ -313,6 +313,7 @@ instance instPartialOrder : PartialOrder (MSFragment L) :=
     φ ∈ F.carrier ↔ φ ∈ F := Iff.rfl
 
 @[simp] theorem top_mem (F : MSFragment L) : (⊤ : L.MSSentence) ∈ F := F.top_mem'
+
 @[simp] theorem bot_mem (F : MSFragment L) : (⊥ : L.MSSentence) ∈ F := F.bot_mem'
 
 theorem inf_mem (F : MSFragment L) {φ ψ : L.MSSentence} (hφ : φ ∈ F) (hψ : ψ ∈ F) :

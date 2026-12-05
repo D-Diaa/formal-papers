@@ -150,6 +150,7 @@ theorem binaryEntropy_def (p : ℝ) :
     binaryEntropy p = -(p * Real.log p + (1 - p) * Real.log (1 - p)) := rfl
 
 @[simp] theorem binaryEntropy_zero : binaryEntropy 0 = 0 := by simp [binaryEntropy]
+
 @[simp] theorem binaryEntropy_one : binaryEntropy 1 = 0 := by simp [binaryEntropy]
 
 theorem binaryEntropy_one_half : binaryEntropy (1 / 2) = Real.log 2 := by

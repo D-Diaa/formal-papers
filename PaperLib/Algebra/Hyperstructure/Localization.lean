@@ -81,12 +81,17 @@ instance instFunLike : FunLike (UnitalKrasnerHom R S) R S where
     cases f with | mk f _ => cases g with | mk g _ => congr; exact DFunLike.coe_injective h
 
 @[simp] theorem coe_toKrasnerHom (f : UnitalKrasnerHom R S) : ⇑f.toKrasnerHom = f := rfl
+
 @[simp, grind =] theorem map_zero (f : UnitalKrasnerHom R S) : f 0 = 0 := f.map_zero'
+
 @[simp, grind =] theorem map_one (f : UnitalKrasnerHom R S) : f 1 = 1 := f.map_one'
+
 @[simp, grind =] theorem map_mul (f : UnitalKrasnerHom R S) (x y : R) : f (x * y) = f x * f y :=
   f.map_mul' x y
+
 @[simp, grind =] theorem image_hadd (f : UnitalKrasnerHom R S) (x y : R) :
     f '' HyperAdd.hadd x y = HyperAdd.hadd (f x) (f y) := f.toKrasnerHom.image_hadd x y
+
 @[simp, grind =] theorem id_apply (x : R) : UnitalKrasnerHom.id R x = x := rfl
 
 /-- Composition of unital good Krasner homomorphisms. -/
@@ -275,23 +280,29 @@ section ChainAndLocal
 /-- A non-unital Krasner hyperring is Noetherian if its hyperideals satisfy ACC
 (`WellFoundedGT`). -/
 def IsNoetherian (R : Type u) [NonUnitalKrasnerHyperring R] : Prop := WellFoundedGT (Hyperideal R)
+
 lemma isNoetherian_def (R : Type u) [NonUnitalKrasnerHyperring R] :
     IsNoetherian R = WellFoundedGT (Hyperideal R) := rfl
+
 @[grind =] theorem isNoetherian_iff (R : Type u) [NonUnitalKrasnerHyperring R] :
     IsNoetherian R ↔ WellFoundedGT (Hyperideal R) := Iff.rfl
 
 /-- A non-unital Krasner hyperring is Artinian if its hyperideals satisfy DCC
 (`WellFoundedLT`). -/
 def IsArtinian (R : Type u) [NonUnitalKrasnerHyperring R] : Prop := WellFoundedLT (Hyperideal R)
+
 lemma isArtinian_def (R : Type u) [NonUnitalKrasnerHyperring R] :
     IsArtinian R = WellFoundedLT (Hyperideal R) := rfl
+
 @[grind =] theorem isArtinian_iff (R : Type u) [NonUnitalKrasnerHyperring R] :
     IsArtinian R ↔ WellFoundedLT (Hyperideal R) := Iff.rfl
 
 /-- A unital Krasner hyperring is local if it possesses a unique maximal two-sided hyperideal. -/
 def IsLocal (R : Type u) [KrasnerHyperring R] : Prop := ∃! M : Hyperideal R, M.IsMaximal
+
 lemma isLocal_def (R : Type u) [KrasnerHyperring R] :
     IsLocal R = ∃! M : Hyperideal R, M.IsMaximal := rfl
+
 @[grind =] theorem isLocal_iff (R : Type u) [KrasnerHyperring R] :
     IsLocal R ↔ ∃! M : Hyperideal R, M.IsMaximal := Iff.rfl
 
@@ -427,23 +438,30 @@ def radical (I : Hyperideal R) : Hyperideal R where
     ⟨n, by rw [mul_pow]; exact I.mul_right_mem (r ^ n) hxn⟩
 
 @[simp, grind =] theorem mem_radical_iff : x ∈ radical I ↔ ∃ n : ℕ, x ^ n ∈ I := Iff.rfl
+
 theorem le_radical : I ≤ radical I := fun x hx ↦ ⟨1, by simpa using hx⟩
+
 theorem radical_mono (h : I ≤ J) : radical I ≤ radical J := fun _ ⟨n, hn⟩ ↦ ⟨n, h hn⟩
+
 theorem radical_idem : radical (radical I) = radical I :=
   le_antisymm (fun x ⟨m, n, hmn⟩ ↦ ⟨m * n, by rwa [pow_mul]⟩) le_radical
+
 theorem radical_inf : radical (I ⊓ J) = radical I ⊓ radical J :=
   le_antisymm (le_inf (radical_mono inf_le_left) (radical_mono inf_le_right))
     fun x ⟨⟨n, hxn⟩, ⟨m, hxm⟩⟩ ↦ ⟨n + m, by rw [pow_add]; exact I.mul_right_mem _ hxn,
       by rw [pow_add]; exact J.mul_left_mem _ hxm⟩
+
 theorem radical_mul : radical (I * J) = radical I ⊓ radical J := by
   refine le_antisymm ((radical_mono mul_le_inf).trans radical_inf.le) fun x hx ↦ ?_
   rw [← radical_inf] at hx; obtain ⟨n, hxn⟩ := hx
   exact ⟨n + n, by rw [pow_add]; exact mul_mem_mul_ideal hxn.1 hxn.2⟩
+
 theorem IsPrime.radical (hP : P.IsPrime) : radical P = P := by
   refine le_antisymm (fun x ⟨n, hn⟩ ↦ ?_) le_radical
   induction n with
   | zero => exact absurd (eq_top_iff_one_mem.mpr (by simpa using hn)) hP.1
   | succ n ih => rw [pow_succ] at hn; exact ((isPrime_iff_mem_mul.mp hP).2 _ _ hn).elim ih id
+
 theorem radical_eq_top_iff : radical I = ⊤ ↔ I = ⊤ :=
   ⟨fun h ↦ eq_top_iff_one_mem.mpr (by
     obtain ⟨n, hn⟩ := mem_radical_iff.mp (h ▸ mem_top (1 : R))
@@ -539,11 +557,15 @@ def krasnerLocRel (S : Submonoid R) (a b : R × S) : Prop :=
 
 lemma krasnerLocRel_def (S : Submonoid R) (a b : R × S) :
     krasnerLocRel S a b = ∃ u : S, (u : R) * (a.1 * b.2) = (u : R) * (b.1 * a.2) := rfl
+
 @[grind =] lemma krasnerLocRel_iff {S : Submonoid R} {a b : R × S} :
     krasnerLocRel S a b ↔ ∃ u : S, (u : R) * (a.1 * b.2) = (u : R) * (b.1 * a.2) := Iff.rfl
+
 lemma krasnerLocRel_refl (S : Submonoid R) (a : R × S) : krasnerLocRel S a a := ⟨1, rfl⟩
+
 lemma krasnerLocRel_symm {S : Submonoid R} {a b : R × S} (h : krasnerLocRel S a b) :
     krasnerLocRel S b a := let ⟨u, hu⟩ := h; ⟨u, hu.symm⟩
+
 lemma krasnerLocRel_trans {S : Submonoid R} {a b c : R × S}
     (hab : krasnerLocRel S a b) (hbc : krasnerLocRel S b c) : krasnerLocRel S a c := by
   rcases hab with ⟨u, hu⟩; rcases hbc with ⟨v, hv⟩
@@ -571,16 +593,19 @@ variable {R : Type u} [CommMonoid R]
 
 /-- Canonical fraction constructor `r / s` in `KrasnerLocalization S`. -/
 def mk (S : Submonoid R) (r : R) (s : S) : KrasnerLocalization S := Quotient.mk'' (r, s)
+
 lemma mk_def (S : Submonoid R) (r : R) (s : S) : mk S r s = Quotient.mk'' (r, s) := rfl
 
 @[elab_as_elim] protected theorem ind {S : Submonoid R} {P : KrasnerLocalization S → Prop}
     (h : ∀ (r : R) (s : S), P (mk S r s)) (q : KrasnerLocalization S) : P q :=
   Quotient.ind (fun p ↦ h p.1 p.2) q
+
 @[elab_as_elim] protected theorem ind₂ {S : Submonoid R}
     {P : KrasnerLocalization S → KrasnerLocalization S → Prop}
     (h : ∀ (r₁ : R) (s₁ : S) (r₂ : R) (s₂ : S), P (mk S r₁ s₁) (mk S r₂ s₂))
     (q₁ q₂ : KrasnerLocalization S) : P q₁ q₂ :=
   Quotient.ind₂ (fun p₁ p₂ ↦ h p₁.1 p₁.2 p₂.1 p₂.2) q₁ q₂
+
 @[elab_as_elim] protected theorem ind₃ {S : Submonoid R}
     {P : KrasnerLocalization S → KrasnerLocalization S → KrasnerLocalization S → Prop}
     (h : ∀ (r₁ : R) (s₁ : S) (r₂ : R) (s₂ : S) (r₃ : R) (s₃ : S),
@@ -618,8 +643,10 @@ section Hyperring
 variable {R : Type u} [CommKrasnerHyperring R]
 
 instance instZero (S : Submonoid R) : Zero (KrasnerLocalization S) := ⟨mk S 0 1⟩
+
 @[simp, grind =] theorem mk_zero (S : Submonoid R) (s : S) : mk S 0 s = 0 :=
   mk_eq_mk_iff.mpr ⟨1, by simp⟩
+
 theorem mk_eq_zero_iff {S : Submonoid R} {r : R} {s : S} :
     mk S r s = 0 ↔ ∃ u : S, (u : R) * r = 0 := by
   change mk S r s = mk S 0 1 ↔ _; rw [mk_eq_mk_iff]; simp
@@ -629,6 +656,7 @@ instance instNeg (S : Submonoid R) : Neg (KrasnerLocalization S) where
     calc (u : R) * ((-a.1) * b.2) = -((u : R) * (a.1 * b.2)) := by simp
       _ = -((u : R) * (b.1 * a.2)) := by rw [hu]
       _ = (u : R) * ((-b.1) * a.2) := by simp⟩
+
 @[simp, grind =] theorem neg_mk (S : Submonoid R) (r : R) (s : S) : -mk S r s = mk S (-r) s := rfl
 
 instance instHyperAdd (S : Submonoid R) : HyperAdd (KrasnerLocalization S) where
@@ -829,6 +857,7 @@ def mkHom (S : Submonoid R) : UnitalKrasnerHom R (KrasnerLocalization S) where
     exact exists_congr fun z ↦ and_congr_right fun _ ↦ eq_comm
 
 lemma mkHom_def (S : Submonoid R) : (mkHom S : R → KrasnerLocalization S) = fun r ↦ mk S r 1 := rfl
+
 @[simp, grind =] theorem mkHom_apply (S : Submonoid R) (r : R) : mkHom S r = mk S r 1 := rfl
 
 /-- Universal property of `KrasnerLocalization S`: any `UnitalKrasnerHom R T` inverting `S`

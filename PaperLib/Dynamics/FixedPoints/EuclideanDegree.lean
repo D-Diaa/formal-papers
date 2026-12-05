@@ -32,12 +32,15 @@ section DyadicCubesAndSignSeparation
 private lemma dyadicCoord_le_iff (k : ℕ) (m n : ℤ) :
     (m : ℝ) * (2 : ℝ)⁻¹ ^ k ≤ (n : ℝ) * (2 : ℝ)⁻¹ ^ k ↔ m ≤ n := by
   rw [mul_le_mul_iff_left₀ (by positivity), Int.cast_le]
+
 private lemma dyadicCoord_lt_iff (k : ℕ) (m n : ℤ) :
     (m : ℝ) * (2 : ℝ)⁻¹ ^ k < (n : ℝ) * (2 : ℝ)⁻¹ ^ k ↔ m < n := by
   rw [mul_lt_mul_iff_left₀ (by positivity), Int.cast_lt]
+
 private lemma dyadicCoord_succ_two_mul (k : ℕ) (m : ℤ) :
     ((2 * m : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1) = (m : ℝ) * (2 : ℝ)⁻¹ ^ k := by
   push_cast; rw [pow_succ']; ring
+
 private lemma dyadicCoord_ediv_two_subset (k : ℕ) (n : ℤ) {x : ℝ}
     (hx : x ∈ Icc ((n : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1)) (((n + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ (k + 1))) :
     x ∈ Icc (((n / 2 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k) (((n / 2 + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k) := by
@@ -46,6 +49,7 @@ private lemma dyadicCoord_ediv_two_subset (k : ℕ) (n : ℤ) {x : ℝ}
             exact ((dyadicCoord_le_iff (k + 1) (2 * (n / 2)) n).mpr (by omega)).trans hx.1,
     by rw [← dyadicCoord_succ_two_mul k (n / 2 + 1), h2]
        exact hx.2.trans ((dyadicCoord_le_iff (k + 1) (n + 1) (2 * (n / 2) + 2)).mpr (by omega))⟩
+
 private lemma dist_le_of_mem_dyadicIcc_aux {k : ℕ} {m : ℤ} {x y : ℝ}
     (hx : x ∈ Icc ((m : ℝ) * (2 : ℝ)⁻¹ ^ k) (((m + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k))
     (hy : y ∈ Icc ((m : ℝ) * (2 : ℝ)⁻¹ ^ k) (((m + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k)) :
@@ -58,9 +62,11 @@ variable {d : ℕ}
 
 /-- Dyadic grid point $i \mapsto v_i 2^{-k}$ in `Fin d → ℝ` at scale $k$ and integer vertex `v`. -/
 noncomputable def dyadicPoint (k : ℕ) (v : Fin d → ℤ) (i : Fin d) : ℝ := (v i : ℝ) * (2 : ℝ)⁻¹ ^ k
+
 /-- Definitional equality for `Dynamics.dyadicPoint`. -/
 theorem dyadicPoint_def (k : ℕ) (v : Fin d → ℤ) :
     dyadicPoint k v = fun i ↦ (v i : ℝ) * (2 : ℝ)⁻¹ ^ k := rfl
+
 /-- Coordinate evaluation of `Dynamics.dyadicPoint`. -/
 @[simp, grind =] theorem dyadicPoint_apply (k : ℕ) (v : Fin d → ℤ) (i : Fin d) :
     dyadicPoint k v i = (v i : ℝ) * (2 : ℝ)⁻¹ ^ k := rfl
@@ -68,9 +74,11 @@ theorem dyadicPoint_def (k : ℕ) (v : Fin d → ℤ) :
 /-- Compact $d$-dimensional dyadic cube $\prod_i [m_i 2^{-k}, (m_i + 1) 2^{-k}]$ in `Fin d → ℝ`. -/
 noncomputable def dyadicCube (k : ℕ) (m : Fin d → ℤ) : Set (Fin d → ℝ) :=
   Set.univ.pi fun i ↦ Icc ((m i : ℝ) * (2 : ℝ)⁻¹ ^ k) (((m i + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k)
+
 /-- Definitional equality for `Dynamics.dyadicCube`. -/
 theorem dyadicCube_def (k : ℕ) (m : Fin d → ℤ) : dyadicCube k m = Set.univ.pi fun i ↦
     Icc ((m i : ℝ) * (2 : ℝ)⁻¹ ^ k) (((m i + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k) := rfl
+
 /-- Coordinate-wise membership characterization for `Dynamics.dyadicCube`. -/
 @[simp, grind =] theorem mem_dyadicCube_iff {k : ℕ} {m : Fin d → ℤ} {x : Fin d → ℝ} :
     x ∈ dyadicCube k m ↔ ∀ i : Fin d,
@@ -125,10 +133,12 @@ theorem exists_inCubeVertices_of_mem_cubeNeighborhood {m₁ m₂ : Fin d → ℤ
 /-- Sign-separation of `f` on `S`: some coordinate of $x - f(x)$ is $\le 0$ or $> 0$ on `S`. -/
 def IsSignSeparatedOn (f : (Fin d → ℝ) → (Fin d → ℝ)) (S : Set (Fin d → ℝ)) : Prop :=
   ∃ i₀ : Fin d, (∀ x ∈ S, x i₀ - f x i₀ ≤ 0) ∨ (∀ x ∈ S, 0 < x i₀ - f x i₀)
+
 /-- Definitional equality for `Dynamics.IsSignSeparatedOn`. -/
 theorem isSignSeparatedOn_def (f : (Fin d → ℝ) → (Fin d → ℝ)) (S : Set (Fin d → ℝ)) :
     IsSignSeparatedOn f S =
       (∃ i₀ : Fin d, (∀ x ∈ S, x i₀ - f x i₀ ≤ 0) ∨ (∀ x ∈ S, 0 < x i₀ - f x i₀)) := rfl
+
 /-- Characterization of `Dynamics.IsSignSeparatedOn`. -/
 @[simp, grind =] theorem isSignSeparatedOn_iff {f : (Fin d → ℝ) → (Fin d → ℝ)}
     {S : Set (Fin d → ℝ)} : IsSignSeparatedOn f S ↔
@@ -142,9 +152,11 @@ theorem IsSignSeparatedOn.mono {f : (Fin d → ℝ) → (Fin d → ℝ)} {S₁ S
 /-- Sperner vertex labeling induced by `f : (Fin d → ℝ) → (Fin d → ℝ)` at dyadic scale $k$. -/
 noncomputable def mapLabeling (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ) (v : Fin d → ℤ) :
     Fin d → ℤ := spernerVec (dyadicPoint k v - f (dyadicPoint k v))
+
 /-- Definitional equality for `Dynamics.mapLabeling`. -/
 theorem mapLabeling_def (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ) :
     mapLabeling f k = fun v ↦ spernerVec (dyadicPoint k v - f (dyadicPoint k v)) := rfl
+
 /-- Pointwise evaluation of `Dynamics.mapLabeling`. -/
 @[simp, grind =] theorem mapLabeling_apply (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ)
     (v : Fin d → ℤ) : mapLabeling f k v = spernerVec (dyadicPoint k v - f (dyadicPoint k v)) := rfl
@@ -152,9 +164,11 @@ theorem mapLabeling_def (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ) :
 /-- Cubical fixed-point index sum of $f$ at scale $k$ over a finite set of cubes $M$. -/
 noncomputable def cubicalIndexSum (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ)
     (M : Finset (Fin d → ℤ)) : ℤ := ∑ m ∈ M, cubeIndex (mapLabeling f k) m
+
 /-- Definitional equality for `Dynamics.cubicalIndexSum`. -/
 @[grind =] theorem cubicalIndexSum_def (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ)
     (M : Finset (Fin d → ℤ)) : cubicalIndexSum f k M = ∑ m ∈ M, cubeIndex (mapLabeling f k) m := rfl
+
 /-- The cubical fixed-point index sum over the empty set of cubes is zero. -/
 @[simp, grind =] theorem cubicalIndexSum_empty (f : (Fin d → ℝ) → (Fin d → ℝ)) (k : ℕ) :
     cubicalIndexSum f k ∅ = 0 := by simp [cubicalIndexSum_def]
@@ -206,12 +220,14 @@ def IsCubicalIndexCover (f : (Fin d → ℝ) → (Fin d → ℝ)) (U : Set (Fin 
   (∀ m ∈ M, dyadicCube k m ⊆ U) ∧
     (∀ m ∈ M, (∃ m' ∈ cubeNeighborhood m, m' ∉ M) → IsSignSeparatedOn f (dyadicCube k m)) ∧
     (∀ m ∉ M, Disjoint (dyadicCube k m) (fixedPoints f ∩ U))
+
 /-- Definitional equality for `Dynamics.IsCubicalIndexCover`. -/
 theorem isCubicalIndexCover_def (f : (Fin d → ℝ) → (Fin d → ℝ)) (U : Set (Fin d → ℝ))
     (k : ℕ) (M : Finset (Fin d → ℤ)) : IsCubicalIndexCover f U k M =
       ((∀ m ∈ M, dyadicCube k m ⊆ U) ∧
         (∀ m ∈ M, (∃ m' ∈ cubeNeighborhood m, m' ∉ M) → IsSignSeparatedOn f (dyadicCube k m)) ∧
         (∀ m ∉ M, Disjoint (dyadicCube k m) (fixedPoints f ∩ U))) := rfl
+
 /-- Characterization of `Dynamics.IsCubicalIndexCover`. -/
 @[simp, grind =] theorem isCubicalIndexCover_iff {f : (Fin d → ℝ) → (Fin d → ℝ)}
     {U : Set (Fin d → ℝ)} {k : ℕ} {M : Finset (Fin d → ℤ)} :
@@ -380,8 +396,10 @@ private lemma mem_cubeNeighborhood_iterate_coarsenVertex {m₁ m₂ : Fin d → 
   | zero => simpa using h
   | succ r ih =>
     simpa only [Function.iterate_succ_apply] using ih (mem_cubeNeighborhood_coarsenVertex h)
+
 private def cubicalBox (d k N : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ ↦ Finset.Icc (-(((N : ℤ) + 1) * 2 ^ k)) (((N : ℤ) + 1) * 2 ^ k)
+
 private lemma mem_cubicalBox_of_norm_le {k N : ℕ} {m : Fin d → ℤ} {x : Fin d → ℝ}
     (hx : ‖x‖ ≤ N) (hm : x ∈ dyadicCube k m) : m ∈ cubicalBox d k N := by
   simp only [cubicalBox, Fintype.mem_piFinset, Finset.mem_Icc]; intro i
@@ -399,13 +417,16 @@ private lemma mem_cubicalBox_of_norm_le {k N : ℕ} {m : Fin d → ℤ} {x : Fin
     rw [hc] at h; exact_mod_cast h
   exact ⟨(Int.cast_le (R := ℝ)).mp (by push_cast; nlinarith),
     (Int.cast_le (R := ℝ)).mp (by push_cast; nlinarith)⟩
+
 private noncomputable def cubicalActiveCubes (K : Set (Fin d → ℝ)) (k N : ℕ) : Finset (Fin d → ℤ) :=
   by classical exact (cubicalBox d k N).filter fun m ↦ (K ∩ dyadicCube k m).Nonempty
+
 private lemma mem_cubicalActiveCubes_iff {K : Set (Fin d → ℝ)} {k N : ℕ}
     (hK : ∀ x ∈ K, ‖x‖ ≤ N) (m : Fin d → ℤ) :
     m ∈ cubicalActiveCubes K k N ↔ (K ∩ dyadicCube k m).Nonempty := by
   classical rw [cubicalActiveCubes, Finset.mem_filter]
   exact ⟨fun h ↦ h.2, fun ⟨x, hxK, hxm⟩ ↦ ⟨mem_cubicalBox_of_norm_le (hK x hxK) hxm, x, hxK, hxm⟩⟩
+
 private lemma dist_le_two_mul_of_mem_cubeNeighborhood {k : ℕ} {m m' : Fin d → ℤ}
     {x y : Fin d → ℝ} (hm : m ∈ cubeNeighborhood m')
     (hx : x ∈ dyadicCube k m') (hy : y ∈ dyadicCube k m) : dist x y ≤ 2 * (1 / 2 : ℝ) ^ k := by
@@ -456,6 +477,7 @@ private lemma cubicalIndexSum_eq_of_homotopy_step {H : ℝ → (Fin d → ℝ) �
     cubeIndex_mapLabeling_eq_zero_of_isSignSeparatedOn ⟨i₀, hor.imp
       (fun hle y hy ↦ hle t₁ ht₁ hdist y (hmd hy).1 (hmd hy).2)
       (fun hgt y hy ↦ hgt t₁ ht₁ hdist y (hmd hy).1 (hmd hy).2)⟩⟩
+
 private lemma exists_uniform_isCubicalIndexCover {H : ℝ → (Fin d → ℝ) → (Fin d → ℝ)}
     {U : Set (Fin d → ℝ)} (hH : IsIterateAdmissibleHomotopy 1 H U) :
     ∃ (k : ℕ) (M : Finset (Fin d → ℤ)) (δ : ℝ), 0 < δ ∧
@@ -529,6 +551,7 @@ noncomputable def piFixedPointIndex (d : ℕ) (f : (Fin d → ℝ) → (Fin d �
     (U : Set (Fin d → ℝ)) : ℤ := by
   classical exact if h : ∃ p : ℕ × Finset (Fin d → ℤ), IsCubicalIndexCover f U p.1 p.2 then
     cubicalIndexSum f h.choose.1 h.choose.2 else 0
+
 /-- Definitional equality for `Dynamics.piFixedPointIndex`. -/
 theorem piFixedPointIndex_def (d : ℕ) (f : (Fin d → ℝ) → (Fin d → ℝ)) (U : Set (Fin d → ℝ))
     [Decidable (∃ p : ℕ × Finset (Fin d → ℤ), IsCubicalIndexCover f U p.1 p.2)] :
@@ -574,6 +597,7 @@ theorem piFixedPointIndex_congr_eqOn {d : ℕ} {f g : (Fin d → ℝ) → (Fin d
 
 private noncomputable def dyadicFloorCube {d : ℕ} (k : ℕ) (c : Fin d → ℝ) (i : Fin d) : ℤ :=
   ⌊c i * (2 : ℝ) ^ k⌋
+
 private lemma dyadicFloorCube_bounds {d : ℕ} (k : ℕ) (c : Fin d → ℝ) (i : Fin d) :
     (dyadicFloorCube k c i : ℝ) * (2 : ℝ)⁻¹ ^ k ≤ c i ∧
       c i < ((dyadicFloorCube k c i + 1 : ℤ) : ℝ) * (2 : ℝ)⁻¹ ^ k := by
@@ -585,6 +609,7 @@ private lemma dyadicFloorCube_bounds {d : ℕ} (k : ℕ) (c : Fin d → ℝ) (i 
     push_cast [dyadicFloorCube]; exact Int.lt_floor_add_one (c i * (2 : ℝ) ^ k)
   have h2 := mul_lt_mul_of_pos_right hlt (by positivity : (0 : ℝ) < (2 : ℝ)⁻¹ ^ k)
   rw [hc] at h1 h2; exact ⟨h1, h2⟩
+
 private lemma isSignSeparatedOn_const_of_ne_dyadicFloorCube {d : ℕ} (k : ℕ) (c : Fin d → ℝ)
     {m' : Fin d → ℤ} (hne : m' ≠ dyadicFloorCube k c) :
     IsSignSeparatedOn (fun _ ↦ c) (dyadicCube k m') := by
@@ -594,6 +619,7 @@ private lemma isSignSeparatedOn_const_of_ne_dyadicFloorCube {d : ℕ} (k : ℕ) 
       ((dyadicCoord_le_iff k (m' i₀ + 1) (dyadicFloorCube k c i₀)).mpr (by omega)); linarith
   · have h := ((dyadicCoord_le_iff k (dyadicFloorCube k c i₀ + 1) (m' i₀)).mpr (by omega)).trans
       ((mem_dyadicCube_iff.mp hy) i₀).1; linarith
+
 private lemma notMem_dyadicCube_of_notMem_cubeNeighborhood_dyadicFloorCube {d : ℕ} (k : ℕ)
     (c : Fin d → ℝ) {m' : Fin d → ℤ}
     (hm' : m' ∉ cubeNeighborhood (dyadicFloorCube k c)) : c ∉ dyadicCube k m' := fun hc ↦ by
@@ -604,6 +630,7 @@ private lemma notMem_dyadicCube_of_notMem_cubeNeighborhood_dyadicFloorCube {d : 
   have h₂ : m' i₀ < dyadicFloorCube k c i₀ + 2 := (dyadicCoord_lt_iff k _ _).mp
     ((hc_i.1.trans_lt hb₂).trans ((dyadicCoord_lt_iff k _ _).mpr (by omega)))
   exact hi₀ ⟨by omega, by omega⟩
+
 private lemma piFixedPointIndex_norm_in {d : ℕ} {U : Set (Fin d → ℝ)} {c : Fin d → ℝ}
     (hU : IsOpen U) (hc : c ∈ U) : piFixedPointIndex d (fun _ ↦ c) U = 1 := by
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hU c hc
@@ -627,6 +654,7 @@ private lemma piFixedPointIndex_norm_in {d : ℕ} {U : Set (Fin d → ℝ)} {c :
   · exact fun _ _ hne ↦ cubeIndex_mapLabeling_eq_zero_of_isSignSeparatedOn
       (isSignSeparatedOn_const_of_ne_dyadicFloorCube k c hne)
   · exact fun hm₀ ↦ absurd (self_mem_cubeNeighborhood m₀) hm₀
+
 private lemma piFixedPointIndex_norm_out {d : ℕ} {U : Set (Fin d → ℝ)} {c : Fin d → ℝ}
     (hc : c ∉ closure U) : piFixedPointIndex d (fun _ ↦ c) U = 0 := by
   have hcov : IsCubicalIndexCover (fun _ ↦ c) U 0 ∅ :=
@@ -635,6 +663,7 @@ private lemma piFixedPointIndex_norm_out {d : ℕ} {U : Set (Fin d → ℝ)} {c 
       fun _ _ ↦ Set.disjoint_left.mpr fun x _ ⟨hx_fix, hxU⟩ ↦
         hc (subset_closure ((show c = x from hx_fix).symm ▸ hxU))⟩
   rw [piFixedPointIndex_eq_of_isCubicalIndexCover continuousOn_const hcov, cubicalIndexSum_empty]
+
 private lemma piFixedPointIndex_additivity {d : ℕ} {f : (Fin d → ℝ) → (Fin d → ℝ)}
     {U U₁ U₂ : Set (Fin d → ℝ)} (hf : IsIterateAdmissiblePair 1 f U) (hU₁ : IsOpen U₁)
     (hU₂ : IsOpen U₂) (hsub₁ : U₁ ⊆ U) (hsub₂ : U₂ ⊆ U) (hdisj : Disjoint U₁ U₂)
@@ -655,6 +684,7 @@ private lemma piFixedPointIndex_additivity {d : ℕ} {f : (Fin d → ℝ) → (F
     piFixedPointIndex_eq_of_isCubicalIndexCover (hcont.mono hsub₂) hM₂',
     cubicalIndexSum_def, cubicalIndexSum_def, cubicalIndexSum_def,
     Finset.sum_union (IsCubicalIndexCover.disjoint_of_disjoint hdisj hM₁' hM₂')]
+
 private lemma eq_of_abs_sub_lt_on_Icc {α : Type*} {φ : ℝ → α} {δ : ℝ} (hδ : 0 < δ)
     (hstep : ∀ t₀ ∈ Icc (0 : ℝ) 1, ∀ t₁ ∈ Icc (0 : ℝ) 1, |t₁ - t₀| < δ → φ t₀ = φ t₁) :
     φ 0 = φ 1 := by
@@ -670,6 +700,7 @@ private lemma eq_of_abs_sub_lt_on_Icc {α : Type*} {φ : ℝ → α} {δ : ℝ} 
       rw [show ((n + 1 : ℕ) : ℝ) / ((N : ℝ) + 1) - (n : ℝ) / ((N : ℝ) + 1) = 1 / ((N : ℝ) + 1)
         by push_cast; ring, abs_of_pos (by positivity)]; exact hN
   have h := h_ind (N + 1) le_rfl; rwa [Nat.cast_add_one, div_self (by positivity)] at h
+
 private lemma piFixedPointIndex_homotopy {d : ℕ} {H : ℝ → (Fin d → ℝ) → (Fin d → ℝ)}
     {U : Set (Fin d → ℝ)} (hH : IsIterateAdmissibleHomotopy 1 H U) :
     piFixedPointIndex d (H 0) U = piFixedPointIndex d (H 1) U := by
@@ -694,6 +725,7 @@ theorem isFixedPointIndex_piFixedPointIndex (d : ℕ) : IsFixedPointIndex (piFix
 noncomputable instance instFixedPointIndexTheoryPi (d : ℕ) : FixedPointIndexTheory (Fin d → ℝ) :=
   FixedPointIndexTheory.ofIsFixedPointIndex (piFixedPointIndex d)
     (isFixedPointIndex_piFixedPointIndex d)
+
 /-- Evaluation of `fixedPointIndex` on `Fin d → ℝ` as `piFixedPointIndex`. -/
 @[simp, grind =] theorem fixedPointIndex_pi_apply (d : ℕ) (f : (Fin d → ℝ) → (Fin d → ℝ))
     (U : Set (Fin d → ℝ)) : fixedPointIndex f U = piFixedPointIndex d f U := rfl
@@ -701,6 +733,7 @@ noncomputable instance instFixedPointIndexTheoryPi (d : ℕ) : FixedPointIndexTh
 /-- Canonical `TopologicalDegreeTheory` instance on `Fin d → ℝ` induced via displacement. -/
 noncomputable instance instTopologicalDegreeTheoryPi (d : ℕ) :
     TopologicalDegreeTheory (Fin d → ℝ) := (instFixedPointIndexTheoryPi d).toTopologicalDegreeTheory
+
 /-- Evaluation of `brouwerTopologicalDegree` on `Fin d → ℝ` via `piFixedPointIndex`. -/
 @[simp, grind =] theorem brouwerTopologicalDegree_pi_apply (d : ℕ) (f : (Fin d → ℝ) → (Fin d → ℝ))
     (U : Set (Fin d → ℝ)) :
@@ -720,6 +753,7 @@ private lemma isIterateAdmissiblePair_one_comap {Y Z : Type*} [TopologicalSpace 
   rw [← e.symm.preimage_closure]
   exact e.continuous.comp_continuousOn (hg.continuousOn.comp e.symm.continuous.continuousOn
     fun _ hx ↦ hx)
+
 private lemma isIterateAdmissibleHomotopy_one_comap {Y Z : Type*} [TopologicalSpace Y]
     [TopologicalSpace Z] {H : ℝ → Y → Y} {V : Set Y} (hH : IsIterateAdmissibleHomotopy 1 H V)
     (e : Y ≃ₜ Z) : IsIterateAdmissibleHomotopy 1 (fun t ↦ e ∘ H t ∘ e.symm) (e.symm ⁻¹' V) := by
@@ -735,6 +769,7 @@ private lemma isIterateAdmissibleHomotopy_one_comap {Y Z : Type*} [TopologicalSp
     hloc ▸ ψ.symm.image_eq_preimage_symm _ ▸ hH.isCompact.image ψ.symm.continuous⟩
   exact e.continuous.comp_continuousOn (hH.continuousOn.comp ψ.continuous.continuousOn
     fun p (hp : _ ∈ Icc 0 1 ×ˢ _) ↦ ⟨hp.1, by simpa [ψ, ← e.symm.preimage_closure] using hp.2⟩)
+
 private lemma isFixedPointIndex_comap_homeomorph {Y Z : Type*} [TopologicalSpace Y]
     [TopologicalSpace Z] {idx : (Z → Z) → Set Z → ℤ} (hidx : IsFixedPointIndex idx) (e : Y ≃ₜ Z) :
     IsFixedPointIndex (fun g V ↦ idx (e ∘ g ∘ e.symm) (e.symm ⁻¹' V)) where
@@ -760,11 +795,13 @@ noncomputable def euclideanFixedPointIndex (d : ℕ)
   piFixedPointIndex d ((EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph ∘ f ∘
     (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.symm)
     ((EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.symm ⁻¹' U)
+
 /-- Definitional equality for `Dynamics.euclideanFixedPointIndex`. -/
 theorem euclideanFixedPointIndex_def (d : ℕ) : euclideanFixedPointIndex d = fun f U ↦
     piFixedPointIndex d ((EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph ∘ f ∘
       (EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.symm)
       ((EuclideanSpace.equiv (Fin d) ℝ).toHomeomorph.symm ⁻¹' U) := rfl
+
 /-- Pointwise evaluation of `Dynamics.euclideanFixedPointIndex`. -/
 @[simp, grind =] theorem euclideanFixedPointIndex_apply (d : ℕ)
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -789,6 +826,7 @@ noncomputable instance instFixedPointIndexTheoryEuclideanSpace (d : ℕ) :
     FixedPointIndexTheory (EuclideanSpace ℝ (Fin d)) :=
   FixedPointIndexTheory.ofIsFixedPointIndex (euclideanFixedPointIndex d)
     (isFixedPointIndex_euclideanFixedPointIndex d)
+
 /-- Evaluation of `fixedPointIndex` on `EuclideanSpace ℝ (Fin d)` as
 `euclideanFixedPointIndex`. -/
 @[simp, grind =] theorem fixedPointIndex_euclideanSpace_apply (d : ℕ)
@@ -800,6 +838,7 @@ noncomputable instance instFixedPointIndexTheoryEuclideanSpace (d : ℕ) :
 noncomputable instance instTopologicalDegreeTheoryEuclideanSpace (d : ℕ) :
     TopologicalDegreeTheory (EuclideanSpace ℝ (Fin d)) :=
   (instFixedPointIndexTheoryEuclideanSpace d).toTopologicalDegreeTheory
+
 /-- Evaluation of `brouwerTopologicalDegree` on `EuclideanSpace ℝ (Fin d)` via
 `euclideanFixedPointIndex`. -/
 @[simp, grind =] theorem brouwerTopologicalDegree_euclideanSpace_apply (d : ℕ)

@@ -214,7 +214,9 @@ private structure RawComm where
   deriving DecidableEq
 
 private def RawComm.varList (c : RawComm) : List ℕ := c.a :: c.b :: c.tail
+
 private def RawComm.snoc (c : RawComm) (x : ℕ) : RawComm := ⟨c.a, c.b, c.tail ++ [x]⟩
+
 private def RawComm.toPoly (F : Type*) [Field F] (c : RawComm) : FreeAlgebra F ℕ :=
   faLeftComm (faComm (FreeAlgebra.ι F c.a) (FreeAlgebra.ι F c.b)) (c.tail.map (FreeAlgebra.ι F))
 
@@ -245,7 +247,9 @@ private structure CommBlock where
   deriving DecidableEq
 
 private def CommBlock.toRaw (b : CommBlock) : RawComm := ⟨b.head, b.minVar, b.tail⟩
+
 private def CommBlock.varList (b : CommBlock) : List ℕ := b.head :: b.minVar :: b.tail
+
 private def CommBlock.toPoly (F : Type*) [Field F] (b : CommBlock) : FreeAlgebra F ℕ :=
   b.toRaw.toPoly F
 

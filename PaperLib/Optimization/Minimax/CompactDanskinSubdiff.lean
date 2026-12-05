@@ -78,6 +78,7 @@ private lemma convex_epigraph_coe {E : Type*} [AddCommMonoid E] [Module ℝ E] {
     (hf : ConvexOn ℝ Set.univ f) : Convex ℝ {p : E × ℝ | (f p.1 : EReal) ≤ p.2} := by
   classical
   simpa using (TauCeti.convexOn_iff_convex_epigraph_ite (Ω := Set.univ) (u := f)).1 hf
+
 private lemma convex_epigraph_erealIndicator {E : Type*} [AddCommMonoid E] [Module ℝ E]
     {X : Set E} (hX : Convex ℝ X) : Convex ℝ {p : E × ℝ | erealIndicator X p.1 ≤ p.2} := by
   classical
@@ -87,6 +88,7 @@ private lemma convex_epigraph_erealIndicator {E : Type*} [AddCommMonoid E] [Modu
   rw [heq]
   exact (TauCeti.convexOn_iff_convex_epigraph_ite (Ω := X) (u := fun _ ↦ (0 : ℝ))).1
     (convexOn_const 0 hX)
+
 private lemma qualification_of_continuousAt_coe {H : Type*} [TopologicalSpace H]
     {g : H → EReal} {f : H → ℝ} {x₀ : H}
     (hgx₀ : g x₀ ≠ ⊤) (hcont : ContinuousAt f x₀) :
@@ -94,6 +96,7 @@ private lemma qualification_of_continuousAt_coe {H : Type*} [TopologicalSpace H]
   ⟨x₀, hgx₀, EReal.coe_ne_top (f x₀), f x₀ + 1,
     (hcont.eventually (isOpen_Iio.mem_nhds (lt_add_one (f x₀)))).mono fun _ hw ↦
       EReal.coe_le_coe_iff.2 hw.le⟩
+
 private lemma subdifferential_innerₗ_add_coe {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {f g : H → ℝ} (hf : ConvexOn ℝ Set.univ f)
     (hg : ConvexOn ℝ Set.univ g) {x₀ : H} (hg_cont : ContinuousAt g x₀) :
@@ -106,6 +109,7 @@ private lemma subdifferential_innerₗ_add_coe {H : Type*} [NormedAddCommGroup H
   exact TauCeti.subdifferential_innerₗ_add_eq (convex_epigraph_coe hf) (convex_epigraph_coe hg)
     (fun _ ↦ EReal.coe_ne_bot _) (fun _ ↦ EReal.coe_ne_bot _)
     (qualification_of_continuousAt_coe (g := fun x ↦ (f x : EReal)) (EReal.coe_ne_top _) hg_cont) x₀
+
 private lemma continuousAt_finset_sum_mul {Ω H : Type*} [TopologicalSpace H] (s : Finset Ω)
     (p : Ω → ℝ) {f : Ω → H → ℝ} {x₀ : H} (hcont : ∀ ω ∈ s, ContinuousAt (f ω) x₀) :
     ContinuousAt (fun x ↦ ∑ ω ∈ s, p ω * f ω x) x₀ := by
@@ -118,6 +122,7 @@ private lemma continuousAt_finset_sum_mul {Ω H : Type*} [TopologicalSpace H] (s
     rw [heq]
     exact (continuousAt_const.mul (hcont a (Finset.mem_insert_self a t))).add
       (ih fun ω hω ↦ hcont ω (Finset.mem_insert_of_mem hω))
+
 private lemma neBot_inf_comap_of_clusterPt {ι α : Type*} [TopologicalSpace α] {l : Filter ι}
     {f : ι → α} {a : α} (h : ClusterPt a (Filter.map f l)) :
     (l ⊓ Filter.comap f (𝓝 a)).NeBot := by
@@ -130,6 +135,7 @@ private lemma neBot_inf_comap_of_clusterPt {ι α : Type*} [TopologicalSpace α]
   have hWc : Wᶜ ∈ Filter.map f l := Filter.mem_map.2 (Filter.mem_of_superset hU hdisj)
   exact Filter.empty_notMem (𝓝 a ⊓ Filter.map f l)
     (by simpa [Set.inter_compl_self] using Filter.inter_mem_inf hW hWc)
+
 private lemma exists_strict_sep_margin_of_notMem_compact_convex {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {K : Set H} (hK_ne : K.Nonempty)
     (hK_comp : IsCompact K) (hK_conv : Convex ℝ K) {g : H} (hg : g ∉ K) :
@@ -155,6 +161,7 @@ private lemma exists_strict_sep_margin_of_notMem_compact_convex {H : Type*}
     rw [← inner_sub_left, show g - u = (g - y₀) - (u - y₀) by abel, inner_sub_left,
       real_inner_self_eq_norm_sq, real_inner_comm (u - y₀) (g - y₀)]
   linarith
+
 private lemma subdifferential_innerₗ_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x₀ : H) :
     TauCeti.subdifferential (innerₗ H) (fun _ : H ↦ (0 : EReal)) x₀ = {0} := by
@@ -428,18 +435,23 @@ section CompactDanskin
 /-- Pointwise supremum envelope `x ↦ sSup ((fun p ↦ Φ p x) '' P)` over a parameter set `P`. -/
 noncomputable def supEnvelope {α H : Type*} (P : Set α) (Φ : α → H → ℝ) (x : H) : ℝ :=
   sSup ((fun p ↦ Φ p x) '' P)
+
 theorem supEnvelope_def {α H : Type*} (P : Set α) (Φ : α → H → ℝ) (x : H) :
     supEnvelope P Φ x = sSup ((fun p ↦ Φ p x) '' P) := rfl
+
 @[simp, grind =] theorem supEnvelope_singleton {α H : Type*} (p : α) (Φ : α → H → ℝ) (x : H) :
     supEnvelope {p} Φ x = Φ p x := by rw [supEnvelope_def, Set.image_singleton, csSup_singleton]
 
 /-- Active parameter set `{p ∈ P | Φ p x = supEnvelope P Φ x}` attaining the supremum at `x`. -/
 def activeSupSet {α H : Type*} (P : Set α) (Φ : α → H → ℝ) (x : H) : Set α :=
   {p ∈ P | Φ p x = supEnvelope P Φ x}
+
 theorem activeSupSet_def {α H : Type*} (P : Set α) (Φ : α → H → ℝ) (x : H) :
     activeSupSet P Φ x = {p ∈ P | Φ p x = supEnvelope P Φ x} := rfl
+
 @[simp, grind =] theorem mem_activeSupSet_iff {α H : Type*} {P : Set α} {Φ : α → H → ℝ} {x : H}
     {p : α} : p ∈ activeSupSet P Φ x ↔ p ∈ P ∧ Φ p x = supEnvelope P Φ x := Iff.rfl
+
 theorem activeSupSet_subset {α H : Type*} (P : Set α) (Φ : α → H → ℝ) (x : H) :
     activeSupSet P Φ x ⊆ P := fun _ hp ↦ hp.1
 
@@ -451,6 +463,7 @@ theorem le_supEnvelope {P : Set α} (hP_comp : IsCompact P) {Φ : α → H → �
     (hcont : ContinuousOn (fun p ↦ Φ p x) P) {p : α} (hp : p ∈ P) :
     Φ p x ≤ supEnvelope P Φ x :=
   le_csSup (hP_comp.image_of_continuousOn hcont).bddAbove ⟨p, hp, rfl⟩
+
 /-- Upper-bound equivalence for `supEnvelope` over a nonempty compact parameter set `P`. -/
 theorem supEnvelope_le_iff {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)
     {Φ : α → H → ℝ} {x : H} (hcont : ContinuousOn (fun p ↦ Φ p x) P) {b : ℝ} :
@@ -458,6 +471,7 @@ theorem supEnvelope_le_iff {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompac
   refine ⟨fun h p hp ↦ (le_supEnvelope hP_comp hcont hp).trans h,
     fun h ↦ csSup_le (hP_ne.image _) ?_⟩
   rintro _ ⟨q, hq, rfl⟩; exact h q hq
+
 /-- Attainment of `supEnvelope` on a nonempty compact parameter set `P`. -/
 theorem exists_mem_supEnvelope_eq {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)
     {Φ : α → H → ℝ} {x : H} (hcont : ContinuousOn (fun p ↦ Φ p x) P) :
@@ -465,11 +479,13 @@ theorem exists_mem_supEnvelope_eq {P : Set α} (hP_ne : P.Nonempty) (hP_comp : I
   obtain ⟨p, hpP, hmax⟩ := hP_comp.exists_isMaxOn hP_ne hcont
   exact ⟨p, hpP, le_antisymm (le_supEnvelope hP_comp hcont hpP)
     ((supEnvelope_le_iff hP_ne hP_comp hcont).2 fun _ hq ↦ hmax hq)⟩
+
 /-- On a nonempty compact parameter set `P`, `activeSupSet P Φ x` is nonempty. -/
 theorem nonempty_activeSupSet {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)
     {Φ : α → H → ℝ} {x : H} (hcont : ContinuousOn (fun p ↦ Φ p x) P) :
     (activeSupSet P Φ x).Nonempty :=
   let ⟨p, hpP, heq⟩ := exists_mem_supEnvelope_eq hP_ne hP_comp hcont; ⟨p, hpP, heq⟩
+
 /-- On a compact parameter set `P`, `activeSupSet P Φ x` is compact (requiring no `T2Space α`). -/
 theorem isCompact_activeSupSet {P : Set α} (hP_comp : IsCompact P) {Φ : α → H → ℝ} {x : H}
     (hcont : ContinuousOn (fun p ↦ Φ p x) P) : IsCompact (activeSupSet P Φ x) := by
@@ -481,6 +497,7 @@ theorem isCompact_activeSupSet {P : Set α} (hP_comp : IsCompact P) {Φ : α →
     simp only [Set.mem_image, Set.mem_ofPred_eq, Subtype.exists, exists_and_right,
       exists_eq_right, exists_prop, mem_activeSupSet_iff]
   exact himg ▸ hcl.isCompact.image continuous_subtype_val
+
 /-- Membership in `activeSupSet P Φ x` is equivalent to being a maximizer of `Φ · x` on `P`. -/
 theorem mem_activeSupSet_iff_isMaxOn {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)
     {Φ : α → H → ℝ} {x : H} (hcont : ContinuousOn (fun p ↦ Φ p x) P) {p : α} :
@@ -488,6 +505,7 @@ theorem mem_activeSupSet_iff_isMaxOn {P : Set α} (hP_ne : P.Nonempty) (hP_comp 
   ⟨fun ⟨hpP, heq⟩ ↦ ⟨hpP, fun _ hq ↦ (le_supEnvelope hP_comp hcont hq).trans_eq heq.symm⟩,
     fun ⟨hpP, hmax⟩ ↦ ⟨hpP, le_antisymm (le_supEnvelope hP_comp hcont hpP)
       ((supEnvelope_le_iff hP_ne hP_comp hcont).2 fun _ hq ↦ hmax hq)⟩⟩
+
 /-- Pointwise supremum over a nonempty compact parameter set preserves convexity on `C`. -/
 theorem convexOn_supEnvelope {E : Type*} [AddCommMonoid E] [Module ℝ E] {C : Set E}
     (hC : Convex ℝ C) {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)
@@ -498,6 +516,7 @@ theorem convexOn_supEnvelope {E : Type*} [AddCommMonoid E] [Module ℝ E] {C : S
   intro p hp
   have h1 := (hconv p hp).2 hx hy ha hb hab; simp only [smul_eq_mul] at h1 ⊢
   nlinarith [le_supEnvelope hP_comp (hcont x hx) hp, le_supEnvelope hP_comp (hcont y hy) hp]
+
 /-- In finite dimensions, a global compact supremum of convex functions is continuous. -/
 theorem continuous_supEnvelope {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {P : Set α} (hP_ne : P.Nonempty) (hP_comp : IsCompact P)

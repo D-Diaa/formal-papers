@@ -132,33 +132,42 @@ def basketTerminalSpot (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (x z : EuclideanS
 
 theorem basketTerminalSpot_def (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (x z : EuclideanSpace ℝ ι) (i : ι) :
     basketTerminalSpot r vol τ x z i = x i * exp ((r - vol i ^ 2 / 2) * τ + √τ * z i) := rfl
+
 @[simp] theorem basketTerminalSpot_zero (r : ℝ) (vol : ι → ℝ) (x z : EuclideanSpace ℝ ι) (i : ι) :
     basketTerminalSpot r vol 0 x z i = x i := by simp [basketTerminalSpot_def]
+
 @[simp] theorem basketTerminalSpot_zero_spot (r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (z : EuclideanSpace ℝ ι) (i : ι) : basketTerminalSpot r vol τ 0 z i = 0 := by
   simp [basketTerminalSpot_def]
+
 theorem basketTerminalSpot_of_coord_zero {x : EuclideanSpace ℝ ι} {i : ι} (hxi : x i = 0)
     (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (z : EuclideanSpace ℝ ι) :
     basketTerminalSpot r vol τ x z i = 0 := by simp [basketTerminalSpot_def, hxi]
+
 theorem basketTerminalSpot_nonneg {x : EuclideanSpace ℝ ι} {i : ι} (hxi : 0 ≤ x i)
     (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (z : EuclideanSpace ℝ ι) :
     0 ≤ basketTerminalSpot r vol τ x z i := mul_nonneg hxi (exp_pos _).le
+
 theorem basketTerminalSpot_pos {x : EuclideanSpace ℝ ι} {i : ι} (hxi : 0 < x i)
     (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (z : EuclideanSpace ℝ ι) :
     0 < basketTerminalSpot r vol τ x z i := mul_pos hxi (exp_pos _)
+
 theorem basketTerminalSpot_add (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (x y z : EuclideanSpace ℝ ι) (i : ι) :
     basketTerminalSpot r vol τ (x + y) z i =
       basketTerminalSpot r vol τ x z i + basketTerminalSpot r vol τ y z i := by
   simp [basketTerminalSpot_def, add_mul]
+
 theorem basketTerminalSpot_smul (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (c : ℝ)
     (x z : EuclideanSpace ℝ ι) (i : ι) :
     basketTerminalSpot r vol τ (c • x) z i = c * basketTerminalSpot r vol τ x z i := by
   simp [basketTerminalSpot_def, mul_assoc]
+
 theorem continuous_basketTerminalSpot (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (x : EuclideanSpace ℝ ι)
     (i : ι) : Continuous (fun z : EuclideanSpace ℝ ι ↦ basketTerminalSpot r vol τ x z i) := by
   simp only [basketTerminalSpot_def]
   exact continuous_const.mul (Real.continuous_exp.comp (continuous_const.add
     (continuous_const.mul (EuclideanSpace.proj i).continuous)))
+
 theorem measurable_basketTerminalSpot (r : ℝ) (vol : ι → ℝ) (τ : ℝ) (x : EuclideanSpace ℝ ι)
     (i : ι) : Measurable (fun z : EuclideanSpace ℝ ι ↦ basketTerminalSpot r vol τ x z i) := by
   simp only [basketTerminalSpot_def]
@@ -175,19 +184,24 @@ def basketCallPayoff (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
 theorem basketCallPayoff_def (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (x z : EuclideanSpace ℝ ι) :
     basketCallPayoff w K r vol τ x z = ((∑ i, w i * basketTerminalSpot r vol τ x z i) - K)⁺ := rfl
+
 theorem basketCallPayoff_eq_max (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (x z : EuclideanSpace ℝ ι) :
     basketCallPayoff w K r vol τ x z =
       max ((∑ i, w i * basketTerminalSpot r vol τ x z i) - K) 0 := posPart_def _
+
 @[simp] theorem basketCallPayoff_zero (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ)
     (x z : EuclideanSpace ℝ ι) : basketCallPayoff w K r vol 0 x z = ((∑ i, w i * x i) - K)⁺ := by
   simp [basketCallPayoff_def]
+
 theorem basketCallPayoff_nonneg (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (x z : EuclideanSpace ℝ ι) : 0 ≤ basketCallPayoff w K r vol τ x z := posPart_nonneg _
+
 theorem continuous_basketCallPayoff (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (x : EuclideanSpace ℝ ι) :
     Continuous (fun z : EuclideanSpace ℝ ι ↦ basketCallPayoff w K r vol τ x z) := by
   simp only [basketCallPayoff_eq_max, basketTerminalSpot_def]; fun_prop
+
 theorem measurable_basketCallPayoff (w : ι → ℝ) (K r : ℝ) (vol : ι → ℝ) (τ : ℝ)
     (x : EuclideanSpace ℝ ι) :
     Measurable (fun z : EuclideanSpace ℝ ι ↦ basketCallPayoff w K r vol τ x z) :=
@@ -679,10 +693,13 @@ theorem basketCorrCovMatrix2_def (σ₁ σ₂ ρ : ℝ) :
 
 @[simp] theorem basketCorrCovMatrix2_apply_zero_zero (σ₁ σ₂ ρ : ℝ) :
     basketCorrCovMatrix2 σ₁ σ₂ ρ 0 0 = σ₁ ^ 2 := by simp [basketCorrCovMatrix2_def]
+
 @[simp] theorem basketCorrCovMatrix2_apply_one_one (σ₁ σ₂ ρ : ℝ) :
     basketCorrCovMatrix2 σ₁ σ₂ ρ 1 1 = σ₂ ^ 2 := by simp [basketCorrCovMatrix2_def]
+
 @[simp] theorem basketCorrCovMatrix2_apply_zero_one (σ₁ σ₂ ρ : ℝ) :
     basketCorrCovMatrix2 σ₁ σ₂ ρ 0 1 = ρ * σ₁ * σ₂ := by simp [basketCorrCovMatrix2_def]
+
 @[simp] theorem basketCorrCovMatrix2_apply_one_zero (σ₁ σ₂ ρ : ℝ) :
     basketCorrCovMatrix2 σ₁ σ₂ ρ 1 0 = ρ * σ₁ * σ₂ := by simp [basketCorrCovMatrix2_def]
 

@@ -61,33 +61,46 @@ variable {P : Type u} {Q : Type v} {R : Type w}
 
 /-- Syntactic negation `¬ φ := φ → ⊥`. -/
 def neg (φ : DepFormula P) : DepFormula P := imp φ bot
+
 @[grind =] lemma neg_def (φ : DepFormula P) : φ.neg = imp φ bot := rfl
+
 @[simp, grind =] lemma neg_inj {φ ψ : DepFormula P} : φ.neg = ψ.neg ↔ φ = ψ :=
   ⟨fun h ↦ (imp.inj h).1, congrArg neg⟩
 
 /-- Syntactic bi-implication `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)`. -/
 def biimp (φ ψ : DepFormula P) : DepFormula P := and (imp φ ψ) (imp ψ φ)
+
 @[grind =] lemma biimp_def (φ ψ : DepFormula P) : φ.biimp ψ = and (imp φ ψ) (imp ψ φ) := rfl
 
 instance instInhabited : Inhabited (DepFormula P) := ⟨bot⟩
+
 theorem bot_ne_top : (bot : DepFormula P) ≠ top := nofun
+
 instance instNontrivial : Nontrivial (DepFormula P) := ⟨⟨bot, top, bot_ne_top⟩⟩
 
 /-- Ordered list of variable occurrences in `φ : DepFormula P`. -/
 def varList : DepFormula P → List P
   | var p => [p] | bot | top => []
   | and φ ψ | tensor φ ψ | or φ ψ | imp φ ψ => φ.varList ++ ψ.varList
+
 @[simp, grind =] lemma varList_var (p : P) : (var p).varList = [p] := rfl
+
 @[simp, grind =] lemma varList_bot : (bot : DepFormula P).varList = [] := rfl
+
 @[simp, grind =] lemma varList_top : (top : DepFormula P).varList = [] := rfl
+
 @[simp, grind =] lemma varList_and (φ ψ : DepFormula P) :
     (φ.and ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] lemma varList_tensor (φ ψ : DepFormula P) :
     (φ.tensor ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] lemma varList_or (φ ψ : DepFormula P) :
     (φ.or ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] lemma varList_imp (φ ψ : DepFormula P) :
     (φ.imp ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] lemma varList_neg (φ : DepFormula P) : φ.neg.varList = φ.varList := by
   simp [neg_def]
 
@@ -95,20 +108,30 @@ def varList : DepFormula P → List P
 def varSet : DepFormula P → Set P
   | var p => {p} | bot | top => ∅
   | and φ ψ | tensor φ ψ | or φ ψ | imp φ ψ => φ.varSet ∪ ψ.varSet
+
 @[simp, grind =] lemma varSet_var (p : P) : (var p).varSet = {p} := rfl
+
 @[simp, grind =] lemma varSet_bot : (bot : DepFormula P).varSet = ∅ := rfl
+
 @[simp, grind =] lemma varSet_top : (top : DepFormula P).varSet = ∅ := rfl
+
 @[simp, grind =] lemma varSet_and (φ ψ : DepFormula P) :
     (φ.and ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] lemma varSet_tensor (φ ψ : DepFormula P) :
     (φ.tensor ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] lemma varSet_or (φ ψ : DepFormula P) :
     (φ.or ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] lemma varSet_imp (φ ψ : DepFormula P) :
     (φ.imp ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 @[simp, grind =] lemma varSet_neg (φ : DepFormula P) : φ.neg.varSet = φ.varSet := by simp [neg_def]
+
 @[simp, grind =] lemma varSet_biimp (φ ψ : DepFormula P) :
     (φ.biimp ψ).varSet = φ.varSet ∪ ψ.varSet := by simp [biimp_def, Set.union_comm]
+
 theorem mem_varList_iff {φ : DepFormula P} {p : P} : p ∈ φ.varList ↔ p ∈ φ.varSet := by
   induction φ <;> simp [*]
 
@@ -117,21 +140,32 @@ def map (f : P → Q) : DepFormula P → DepFormula Q
   | var p => var (f p) | bot => bot | top => top
   | and φ ψ => and (φ.map f) (ψ.map f) | tensor φ ψ => tensor (φ.map f) (ψ.map f)
   | or φ ψ => or (φ.map f) (ψ.map f) | imp φ ψ => imp (φ.map f) (ψ.map f)
+
 @[simp, grind =] lemma map_var (f : P → Q) (p : P) : (var p).map f = var (f p) := rfl
+
 @[simp, grind =] lemma map_bot (f : P → Q) : (bot : DepFormula P).map f = bot := rfl
+
 @[simp, grind =] lemma map_top (f : P → Q) : (top : DepFormula P).map f = top := rfl
+
 @[simp, grind =] lemma map_and (f : P → Q) (φ ψ : DepFormula P) :
     (φ.and ψ).map f = (φ.map f).and (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_tensor (f : P → Q) (φ ψ : DepFormula P) :
     (φ.tensor ψ).map f = (φ.map f).tensor (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_or (f : P → Q) (φ ψ : DepFormula P) :
     (φ.or ψ).map f = (φ.map f).or (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_imp (f : P → Q) (φ ψ : DepFormula P) :
     (φ.imp ψ).map f = (φ.map f).imp (ψ.map f) := rfl
+
 @[simp, grind =] lemma map_neg (f : P → Q) (φ : DepFormula P) : φ.neg.map f = (φ.map f).neg := rfl
+
 @[simp, grind =] lemma map_biimp (f : P → Q) (φ ψ : DepFormula P) :
     (φ.biimp ψ).map f = (φ.map f).biimp (ψ.map f) := rfl
+
 @[simp] theorem map_id (φ : DepFormula P) : φ.map id = φ := by induction φ <;> simp [*]
+
 theorem map_comp (g : Q → R) (f : P → Q) (φ : DepFormula P) :
     (φ.map f).map g = φ.map (g ∘ f) := by induction φ <;> simp [*]
 
@@ -140,30 +174,44 @@ def bind (σ : P → DepFormula Q) : DepFormula P → DepFormula Q
   | var p => σ p | bot => bot | top => top
   | and φ ψ => and (φ.bind σ) (ψ.bind σ) | tensor φ ψ => tensor (φ.bind σ) (ψ.bind σ)
   | or φ ψ => or (φ.bind σ) (ψ.bind σ) | imp φ ψ => imp (φ.bind σ) (ψ.bind σ)
+
 @[simp, grind =] lemma bind_var (σ : P → DepFormula Q) (p : P) : (var p).bind σ = σ p := rfl
+
 @[simp, grind =] lemma bind_bot (σ : P → DepFormula Q) : (bot : DepFormula P).bind σ = bot := rfl
+
 @[simp, grind =] lemma bind_top (σ : P → DepFormula Q) : (top : DepFormula P).bind σ = top := rfl
+
 @[simp, grind =] lemma bind_and (σ : P → DepFormula Q) (φ ψ : DepFormula P) :
     (φ.and ψ).bind σ = (φ.bind σ).and (ψ.bind σ) := rfl
+
 @[simp, grind =] lemma bind_tensor (σ : P → DepFormula Q) (φ ψ : DepFormula P) :
     (φ.tensor ψ).bind σ = (φ.bind σ).tensor (ψ.bind σ) := rfl
+
 @[simp, grind =] lemma bind_or (σ : P → DepFormula Q) (φ ψ : DepFormula P) :
     (φ.or ψ).bind σ = (φ.bind σ).or (ψ.bind σ) := rfl
+
 @[simp, grind =] lemma bind_imp (σ : P → DepFormula Q) (φ ψ : DepFormula P) :
     (φ.imp ψ).bind σ = (φ.bind σ).imp (ψ.bind σ) := rfl
+
 @[simp, grind =] lemma bind_neg (σ : P → DepFormula Q) (φ : DepFormula P) :
     φ.neg.bind σ = (φ.bind σ).neg := rfl
+
 @[simp, grind =] lemma bind_biimp (σ : P → DepFormula Q) (φ ψ : DepFormula P) :
     (φ.biimp ψ).bind σ = (φ.bind σ).biimp (ψ.bind σ) := rfl
+
 @[simp] theorem bind_pure (φ : DepFormula P) : φ.bind var = φ := by induction φ <;> simp [*]
+
 theorem bind_bind (τ : Q → DepFormula R) (σ : P → DepFormula Q) (φ : DepFormula P) :
     (φ.bind σ).bind τ = φ.bind (fun p ↦ (σ p).bind τ) := by induction φ <;> simp [*]
+
 theorem map_eq_bind (f : P → Q) (φ : DepFormula P) : φ.map f = φ.bind (fun p ↦ var (f p)) := by
   induction φ <;> simp [*]
 
 /-- Double-negation-on-atoms ($\mathsf{DNA}$) translation replacing each atom `p` with `¬ p`. -/
 def dnaTrans (φ : DepFormula P) : DepFormula P := φ.bind fun p ↦ (var p).neg
+
 lemma dnaTrans_def (φ : DepFormula P) : φ.dnaTrans = φ.bind fun p ↦ (var p).neg := rfl
+
 @[simp] lemma dnaTrans_top : (top : DepFormula P).dnaTrans = top := rfl
 
 /-- Syntactic embedding of intuitionistic / inquisitive formulas `IntFormula P` into
@@ -173,24 +221,35 @@ def ofIntFormula : IntFormula P → DepFormula P
   | .and φ ψ => (ofIntFormula φ).and (ofIntFormula ψ)
   | .or φ ψ => (ofIntFormula φ).or (ofIntFormula ψ)
   | .imp φ ψ => (ofIntFormula φ).imp (ofIntFormula ψ)
+
 @[simp, grind =] lemma ofIntFormula_var (p : P) : ofIntFormula (.var p) = .var p := rfl
+
 @[simp, grind =] lemma ofIntFormula_bot : ofIntFormula (.bot : IntFormula P) = .bot := rfl
+
 @[simp, grind =] lemma ofIntFormula_and (φ ψ : IntFormula P) :
     ofIntFormula (φ.and ψ) = (ofIntFormula φ).and (ofIntFormula ψ) := rfl
+
 @[simp, grind =] lemma ofIntFormula_or (φ ψ : IntFormula P) :
     ofIntFormula (φ.or ψ) = (ofIntFormula φ).or (ofIntFormula ψ) := rfl
+
 @[simp, grind =] lemma ofIntFormula_imp (φ ψ : IntFormula P) :
     ofIntFormula (φ.imp ψ) = (ofIntFormula φ).imp (ofIntFormula ψ) := rfl
+
 @[simp, grind =] lemma ofIntFormula_neg (φ : IntFormula P) :
     ofIntFormula φ.neg = (ofIntFormula φ).neg := rfl
+
 @[simp, grind =] lemma ofIntFormula_biimp (φ ψ : IntFormula P) :
     ofIntFormula (φ.biimp ψ) = (ofIntFormula φ).biimp (ofIntFormula ψ) := rfl
+
 lemma ofIntFormula_top : ofIntFormula (.top : IntFormula P) = imp bot bot := rfl
+
 @[simp] theorem ofIntFormula_map (f : P → Q) (φ : IntFormula P) :
     ofIntFormula (φ.map f) = (ofIntFormula φ).map f := by induction φ <;> simp [*]
+
 @[simp] theorem ofIntFormula_bind (σ : P → IntFormula Q) (φ : IntFormula P) :
     ofIntFormula (φ.bind σ) = (ofIntFormula φ).bind (fun p ↦ ofIntFormula (σ p)) := by
   induction φ <;> simp [*]
+
 @[simp] theorem varSet_ofIntFormula (φ : IntFormula P) :
     (ofIntFormula φ).varSet = φ.varSet := by induction φ <;> simp [*]
 
@@ -202,6 +261,7 @@ theorem ofIntFormula_injective :
   | and _ _ ih₁ ih₂ | or _ _ ih₁ ih₂ | imp _ _ ih₁ ih₂ =>
     intro ψ h; cases ψ <;> try cases h
     injection h with h₁ h₂; exact congrArg₂ _ (ih₁ h₁) (ih₂ h₂)
+
 @[simp] lemma ofIntFormula_inj {φ ψ : IntFormula P} :
     ofIntFormula φ = ofIntFormula ψ ↔ φ = ψ := ofIntFormula_injective.eq_iff
 
@@ -209,23 +269,33 @@ theorem ofIntFormula_injective :
 def IsStandard : DepFormula P → Prop
   | var _ | bot | top => True
   | and φ ψ | tensor φ ψ | imp φ ψ => φ.IsStandard ∧ ψ.IsStandard | or _ _ => False
+
 lemma isStandard_def (φ : DepFormula P) :
     φ.IsStandard = match φ with
       | var _ | bot | top => True
       | and ψ χ | tensor ψ χ | imp ψ χ => ψ.IsStandard ∧ χ.IsStandard | or _ _ => False := by
   cases φ <;> rfl
+
 @[simp] lemma isStandard_var (p : P) : (var p).IsStandard := trivial
+
 @[simp] lemma isStandard_bot : (bot : DepFormula P).IsStandard := trivial
+
 @[simp] lemma isStandard_top : (top : DepFormula P).IsStandard := trivial
+
 @[simp, grind =] lemma isStandard_and (φ ψ : DepFormula P) :
     (φ.and ψ).IsStandard ↔ φ.IsStandard ∧ ψ.IsStandard := Iff.rfl
+
 @[simp, grind =] lemma isStandard_tensor (φ ψ : DepFormula P) :
     (φ.tensor ψ).IsStandard ↔ φ.IsStandard ∧ ψ.IsStandard := Iff.rfl
+
 @[simp, grind =] lemma isStandard_or (φ ψ : DepFormula P) : (φ.or ψ).IsStandard ↔ False := Iff.rfl
+
 @[simp, grind =] lemma isStandard_imp (φ ψ : DepFormula P) :
     (φ.imp ψ).IsStandard ↔ φ.IsStandard ∧ ψ.IsStandard := Iff.rfl
+
 @[simp, grind =] lemma isStandard_neg (φ : DepFormula P) : φ.neg.IsStandard ↔ φ.IsStandard := by
   simp [neg_def]
+
 @[simp, grind =] lemma isStandard_ofIntFormula (φ : IntFormula P) :
     (ofIntFormula φ).IsStandard ↔ φ.IsStandard := by induction φ <;> simp [*]
 
@@ -241,23 +311,32 @@ def TeamModels (t : PropTeam P) : DepFormula P → Prop
   | tensor ψ χ => ∃ s r : PropTeam P, s ∪ r = t ∧ ψ.TeamModels s ∧ χ.TeamModels r
   | or ψ χ => ψ.TeamModels t ∨ χ.TeamModels t
   | imp ψ χ => ∀ s ⊆ t, ψ.TeamModels s → χ.TeamModels s
+
 @[simp, grind =] lemma teamModels_var (t : PropTeam P) (p : P) :
     (var p).TeamModels t ↔ ∀ w ∈ t, w p = true := Iff.rfl
+
 @[simp, grind =] lemma teamModels_bot (t : PropTeam P) :
     (bot : DepFormula P).TeamModels t ↔ t = ∅ := Iff.rfl
+
 @[simp, grind =] lemma teamModels_top (t : PropTeam P) :
     (top : DepFormula P).TeamModels t ↔ True := Iff.rfl
+
 @[simp, grind =] lemma teamModels_and (t : PropTeam P) (ψ χ : DepFormula P) :
     (ψ.and χ).TeamModels t ↔ ψ.TeamModels t ∧ χ.TeamModels t := Iff.rfl
+
 @[simp, grind =] lemma teamModels_tensor (t : PropTeam P) (ψ χ : DepFormula P) :
     (ψ.tensor χ).TeamModels t ↔
       ∃ s r : PropTeam P, s ∪ r = t ∧ ψ.TeamModels s ∧ χ.TeamModels r := Iff.rfl
+
 @[simp, grind =] lemma teamModels_or (t : PropTeam P) (ψ χ : DepFormula P) :
     (ψ.or χ).TeamModels t ↔ ψ.TeamModels t ∨ χ.TeamModels t := Iff.rfl
+
 @[simp, grind =] lemma teamModels_imp (t : PropTeam P) (ψ χ : DepFormula P) :
     (ψ.imp χ).TeamModels t ↔ ∀ s ⊆ t, ψ.TeamModels s → χ.TeamModels s := Iff.rfl
+
 lemma teamModels_neg (t : PropTeam P) (φ : DepFormula P) :
     φ.neg.TeamModels t ↔ ∀ s ⊆ t, φ.TeamModels s → s = ∅ := by simp [neg_def]
+
 @[simp, grind =] lemma teamModels_biimp (t : PropTeam P) (φ ψ : DepFormula P) :
     (φ.biimp ψ).TeamModels t ↔ ∀ s ⊆ t, (φ.TeamModels s ↔ ψ.TeamModels s) := by
   rw [biimp_def, teamModels_and, teamModels_imp, teamModels_imp]
@@ -402,7 +481,9 @@ section DependenceLogicAndAtoms
 /-- Propositional dependence logic $\mathsf{InqB}^\otimes$: all formulas of
 $\mathcal{L}_{\mathsf{IPC}}^\otimes$ supported by every propositional team `t : PropTeam ℕ`. -/
 def inqBTensor : Set (DepFormula ℕ) := {φ : DepFormula ℕ | ∀ t : PropTeam ℕ, φ.TeamModels t}
+
 lemma inqBTensor_def : inqBTensor = {φ : DepFormula ℕ | ∀ t : PropTeam ℕ, φ.TeamModels t} := rfl
+
 @[simp, grind =] lemma mem_inqBTensor_iff {φ : DepFormula ℕ} :
     φ ∈ inqBTensor ↔ ∀ t : PropTeam ℕ, φ.TeamModels t := Iff.rfl
 
@@ -441,6 +522,7 @@ variable {P : Type u}
 
 /-- Decided (polarized) atom $p \lor \neg p$ in `IntFormula P`. -/
 def IntFormula.decidedAtom (p : P) : IntFormula P := (IntFormula.var p).or (IntFormula.var p).neg
+
 lemma IntFormula.decidedAtom_def (p : P) :
     IntFormula.decidedAtom p = (IntFormula.var p).or (IntFormula.var p).neg := rfl
 
@@ -448,12 +530,14 @@ lemma IntFormula.decidedAtom_def (p : P) :
 def IntFormula.propDepAtom (ps : List P) (q : P) : IntFormula P :=
   (ps.foldr (fun p acc ↦ (IntFormula.decidedAtom p).and acc) IntFormula.top).imp
     (IntFormula.decidedAtom q)
+
 lemma IntFormula.propDepAtom_def (ps : List P) (q : P) : IntFormula.propDepAtom ps q =
     (ps.foldr (fun p acc ↦ (IntFormula.decidedAtom p).and acc) IntFormula.top).imp
       (IntFormula.decidedAtom q) := rfl
 
 /-- Decided (polarized) atom $p \lor \neg p$ in `DepFormula P`. -/
 def DepFormula.decidedAtom (p : P) : DepFormula P := (DepFormula.var p).or (DepFormula.var p).neg
+
 lemma DepFormula.decidedAtom_def (p : P) :
     DepFormula.decidedAtom p = (DepFormula.var p).or (DepFormula.var p).neg := rfl
 
@@ -461,6 +545,7 @@ lemma DepFormula.decidedAtom_def (p : P) :
 def DepFormula.propDepAtom (ps : List P) (q : P) : DepFormula P :=
   (ps.foldr (fun p acc ↦ (DepFormula.decidedAtom p).and acc) (DepFormula.imp .bot .bot)).imp
     (DepFormula.decidedAtom q)
+
 lemma DepFormula.propDepAtom_def (ps : List P) (q : P) : DepFormula.propDepAtom ps q =
     (ps.foldr (fun p acc ↦ (DepFormula.decidedAtom p).and acc) (DepFormula.imp .bot .bot)).imp
       (DepFormula.decidedAtom q) := rfl
@@ -565,19 +650,27 @@ def DepFormula.evalWithOp {P A : Type*} [HeytingAlgebra A] (op : A → A → A) 
 namespace DepFormula
 variable {P A : Type*} [HeytingAlgebra A] (op : A → A → A) (v : P → A)
 @[simp, grind =] lemma evalWithOp_var (p : P) : (var p).evalWithOp op v = v p := rfl
+
 @[simp, grind =] lemma evalWithOp_bot : (bot : DepFormula P).evalWithOp op v = ⊥ := rfl
+
 @[simp, grind =] lemma evalWithOp_top : (top : DepFormula P).evalWithOp op v = ⊤ := rfl
+
 @[simp, grind =] lemma evalWithOp_and (ψ χ : DepFormula P) :
     (ψ.and χ).evalWithOp op v = ψ.evalWithOp op v ⊓ χ.evalWithOp op v := rfl
+
 @[simp, grind =] lemma evalWithOp_tensor (ψ χ : DepFormula P) :
     (ψ.tensor χ).evalWithOp op v = op (ψ.evalWithOp op v) (χ.evalWithOp op v) := rfl
+
 @[simp, grind =] lemma evalWithOp_or (ψ χ : DepFormula P) :
     (ψ.or χ).evalWithOp op v = ψ.evalWithOp op v ⊔ χ.evalWithOp op v := rfl
+
 @[simp, grind =] lemma evalWithOp_imp (ψ χ : DepFormula P) :
     (ψ.imp χ).evalWithOp op v = ψ.evalWithOp op v ⇨ χ.evalWithOp op v := rfl
+
 @[simp, grind =] lemma evalWithOp_neg (φ : DepFormula P) :
     φ.neg.evalWithOp op v = (φ.evalWithOp op v)ᶜ := by
   rw [neg_def, evalWithOp_imp, evalWithOp_bot, himp_bot]
+
 @[simp, grind =] lemma evalWithOp_ofIntFormula (φ : IntFormula P) :
     (ofIntFormula φ).evalWithOp op v = φ.eval v := by induction φ <;> simp [*]
 end DepFormula
@@ -674,6 +767,7 @@ def IsEquationalInqBTensorOp {A : Type*} [HeytingAlgebra A] (op : A → A → A)
   (∀ x y : A, op (xᶜᶜ) (yᶜᶜ) = (xᶜ ⊓ yᶜ)ᶜ) ∧
   (∀ x y z : A, op x (y ⊔ z) = op x y ⊔ op x z) ∧
   (∀ x y z k : A, ((x ⇨ z) ⊓ (y ⇨ k)) ⇨ (op x y ⇨ op z k) = ⊤)
+
 @[simp, grind =] lemma isEquationalInqBTensorOp_iff {A : Type*} [HeytingAlgebra A]
     (op : A → A → A) :
     IsEquationalInqBTensorOp op ↔
@@ -727,6 +821,7 @@ preserving `InqBTensorAlgebra.tensorOp`. -/
 def IsInqBTensorHom {A B : Type*} [InqBTensorAlgebra A] [InqBTensorAlgebra B] (f : A → B) : Prop :=
   HeytingAlgebra.IsHeytingHom f ∧
     ∀ x y : A, f (InqBTensorAlgebra.tensorOp x y) = InqBTensorAlgebra.tensorOp (f x) (f y)
+
 @[simp, grind =] lemma isInqBTensorHom_iff {A B : Type*} [InqBTensorAlgebra A] [InqBTensorAlgebra B]
     {f : A → B} :
     IsInqBTensorHom f ↔ HeytingAlgebra.IsHeytingHom f ∧

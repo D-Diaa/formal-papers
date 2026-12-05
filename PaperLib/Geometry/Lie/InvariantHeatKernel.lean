@@ -91,13 +91,16 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G]
 /-- Single spectral heat mode in `C(G, ℂ)` for unitary model `m` and real weight `c`. -/
 noncomputable def invariantHeatTerm (m : IrrepModel ℂ G) (c : ℝ) : C(G, ℂ) :=
   ((m.dim : ℂ) * (c : ℂ)) • character m.rep m.continuous_rep
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatTerm`. -/
 theorem invariantHeatTerm_def (m : IrrepModel ℂ G) (c : ℝ) : invariantHeatTerm m c =
     ((m.dim : ℂ) * (c : ℂ)) • character m.rep m.continuous_rep := by rw [invariantHeatTerm]
+
 /-- Pointwise evaluation formula for `ContRepresentation.invariantHeatTerm`. -/
 @[simp, grind =] theorem invariantHeatTerm_apply (m : IrrepModel ℂ G) (c : ℝ) (g : G) :
     invariantHeatTerm m c g = (m.dim : ℂ) * (c : ℂ) * character m.rep m.continuous_rep g := by
   rw [invariantHeatTerm_def, ContinuousMap.smul_apply, smul_eq_mul]
+
 /-- Uniform sup-norm bound on a spectral heat mode when `[CompactSpace G]`. -/
 theorem norm_invariantHeatTerm_le [CompactSpace G] (m : IrrepModel ℂ G) (c : ℝ) :
     ‖invariantHeatTerm m c‖ ≤ (m.dim : ℝ) ^ 2 * |c| := by
@@ -105,6 +108,7 @@ theorem norm_invariantHeatTerm_le [CompactSpace G] (m : IrrepModel ℂ G) (c : �
   rw [invariantHeatTerm_apply, norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_real,
     Real.norm_eq_abs]
   exact (mul_le_mul_of_nonneg_left (norm_character_le_dim m g) (by positivity)).trans_eq (by ring)
+
 /-- Uniform sup-norm bound specialized to `Real.exp (-t * r)`. -/
 theorem norm_invariantHeatTerm_exp_le [CompactSpace G] (m : IrrepModel ℂ G) (t r : ℝ) :
     ‖invariantHeatTerm m (Real.exp (-t * r))‖ ≤ (m.dim : ℝ) ^ 2 * Real.exp (-t * r) := by
@@ -115,11 +119,13 @@ noncomputable def invariantHeatKernel (models : ι → IrrepModel ℂ G) (lam : 
     (g : G) : ℂ :=
   ∑' i : ι, ((models i).dim : ℂ) * (Real.exp (-t * lam i) : ℂ) *
     character (models i).rep (models i).continuous_rep g
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatKernel`. -/
 theorem invariantHeatKernel_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatKernel models lam t = fun g : G ↦ ∑' i : ι, ((models i).dim : ℂ) *
       (Real.exp (-t * lam i) : ℂ) * character (models i).rep (models i).continuous_rep g := by
   funext g; rw [invariantHeatKernel]
+
 /-- Pointwise evaluation formula for `ContRepresentation.invariantHeatKernel`. -/
 @[simp, grind =] theorem invariantHeatKernel_apply (models : ι → IrrepModel ℂ G) (lam : ι → ℝ)
     (t : ℝ) (g : G) :
@@ -134,6 +140,7 @@ theorem summable_invariantHeatKernel_of_le {models : ι → IrrepModel ℂ G} {l
     Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t' * lam i) :=
   hsum.of_nonneg_of_le (fun _ ↦ by positivity) fun i ↦ mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (neg_le_neg htt') (hlam i))) (sq_nonneg _)
+
 /-- Automatic $M$-test summability of the spectral time-derivative weights for `t > 0`. -/
 theorem summable_dim_sq_mul_lam_mul_exp {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     (hlam : ∀ i : ι, 0 ≤ lam i)
@@ -145,11 +152,13 @@ theorem summable_dim_sq_mul_lam_mul_exp {models : ι → IrrepModel ℂ G} {lam 
     ((hsum (t / 2) ht2).mul_left (t / 2)⁻¹)
   have hbd := mul_exp_neg_le_inv_mul_exp ht2 (by rw [two_mul, add_halves]) (hlam i)
   rw [mul_assoc]; exact (mul_le_mul_of_nonneg_left hbd (sq_nonneg _)).trans_eq (by ring)
+
 /-- Weierstrass $M$-test summability in `C(G, ℂ)` for the spectral heat kernel series. -/
 theorem summable_invariantHeatTerm [CompactSpace G] {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     {t : ℝ} (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i)) :
     Summable fun i : ι ↦ invariantHeatTerm (models i) (Real.exp (-t * lam i)) :=
   Summable.of_norm_bounded hsum fun i ↦ norm_invariantHeatTerm_exp_le (models i) t (lam i)
+
 /-- Pointwise summability of the spectral heat kernel series at every `g : G`. -/
 theorem summable_invariantHeatKernel_apply [CompactSpace G] {models : ι → IrrepModel ℂ G}
     {lam : ι → ℝ} {t : ℝ}
@@ -159,6 +168,7 @@ theorem summable_invariantHeatKernel_apply [CompactSpace G] {models : ι → Irr
   ((summable_invariantHeatTerm hsum).map (ContinuousMap.evalCLM ℂ g)
     (ContinuousMap.evalCLM ℂ g).continuous).congr fun i ↦ by
       rw [Function.comp_apply, ContinuousMap.evalCLM_apply, invariantHeatTerm_apply]
+
 /-- Continuity in `g : G` of `invariantHeatKernel models lam t` under $M$-test summability. -/
 theorem continuous_invariantHeatKernel [CompactSpace G] {models : ι → IrrepModel ℂ G}
     {lam : ι → ℝ} {t : ℝ}
@@ -177,23 +187,27 @@ noncomputable def invariantHeatKernelC (models : ι → IrrepModel ℂ G) (lam :
   let _ := Classical.propDecidable (Continuous (invariantHeatKernel models lam t))
   if h : Continuous (invariantHeatKernel models lam t) then ⟨invariantHeatKernel models lam t, h⟩
   else 0
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatKernelC`. -/
 theorem invariantHeatKernelC_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatKernelC models lam t =
       let _ := Classical.propDecidable (Continuous (invariantHeatKernel models lam t))
       if h : Continuous (invariantHeatKernel models lam t) then
         ⟨invariantHeatKernel models lam t, h⟩ else 0 := by rw [invariantHeatKernelC]
+
 /-- Evaluation of `invariantHeatKernelC` whenever `invariantHeatKernel` is continuous. -/
 theorem invariantHeatKernelC_of_continuous {models : ι → IrrepModel ℂ G} {lam : ι → ℝ} {t : ℝ}
     (hcont : Continuous (invariantHeatKernel models lam t)) :
     invariantHeatKernelC models lam t = ⟨invariantHeatKernel models lam t, hcont⟩ := by
   rw [invariantHeatKernelC_def, dite_eq_left hcont]
+
 /-- Pointwise evaluation of `invariantHeatKernelC` under spectral $M$-test summability. -/
 theorem invariantHeatKernelC_apply [CompactSpace G] {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     {t : ℝ} (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i))
     (g : G) : invariantHeatKernelC models lam t g = invariantHeatKernel models lam t g := by
   rw [invariantHeatKernelC_of_continuous (continuous_invariantHeatKernel hsum),
     ContinuousMap.coe_mk]
+
 /-- Uniform norm `HasSum` expansion of `invariantHeatKernelC` in `C(G, ℂ)`. -/
 theorem hasSum_invariantHeatKernelC [CompactSpace G] {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     {t : ℝ} (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i)) :
@@ -210,11 +224,13 @@ variable [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace
 /-- Embedding of `invariantHeatKernelC models lam t` into `Lp ℂ 2 (haarProb G)`. -/
 noncomputable def invariantHeatLp (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     Lp ℂ 2 (haarProb G) := ContinuousMap.toLp 2 (haarProb G) ℂ (invariantHeatKernelC models lam t)
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatLp`. -/
 theorem invariantHeatLp_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatLp models lam t =
       ContinuousMap.toLp 2 (haarProb G) ℂ (invariantHeatKernelC models lam t) := by
   rw [invariantHeatLp]
+
 /-- Almost-everywhere equality relating `invariantHeatLp` to `invariantHeatKernel`. -/
 theorem coeFn_invariantHeatLp {models : ι → IrrepModel ℂ G} {lam : ι → ℝ} {t : ℝ}
     (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i)) :
@@ -223,6 +239,7 @@ theorem coeFn_invariantHeatLp {models : ι → IrrepModel ℂ G} {lam : ι → �
   filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ) (haarProb G)
     (invariantHeatKernelC models lam t)] with g hg using
     hg.trans (invariantHeatKernelC_apply hsum g)
+
 /-- `L²(G, μ_G)` `HasSum` expansion of `invariantHeatLp` in terms of character modes. -/
 theorem hasSum_invariantHeatLp {models : ι → IrrepModel ℂ G} {lam : ι → ℝ} {t : ℝ}
     (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i)) :
@@ -234,10 +251,12 @@ theorem hasSum_invariantHeatLp {models : ι → IrrepModel ℂ G} {lam : ι → 
   rw [← invariantHeatLp_def] at hhas
   exact hhas.congr_fun fun i ↦ by
     rw [Function.comp_apply, invariantHeatTerm_def, map_smul, characterLp_def]
+
 /-- Heat convolution operator `T_t` on `Lp ℂ 2 (haarProb G)` via `invariantHeatKernelC`. -/
 noncomputable def invariantHeatOperator (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     Lp ℂ 2 (haarProb G) →L[ℂ] Lp ℂ 2 (haarProb G) :=
   convolutionOperator (invariantHeatKernelC models lam t)
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatOperator`. -/
 theorem invariantHeatOperator_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatOperator models lam t =
@@ -255,16 +274,19 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G]
 theorem invariantHeatKernel_conj (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) (u g : G) :
     invariantHeatKernel models lam t (u * g * u⁻¹) = invariantHeatKernel models lam t g := by
   simp only [invariantHeatKernel_apply, character_conj]
+
 /-- `invariantHeatKernel models lam t` is a class function on `G`. -/
 theorem isClassFunction_invariantHeatKernel (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     IsClassFunction (invariantHeatKernel models lam t) :=
   isClassFunction_iff.mpr fun g u ↦ invariantHeatKernel_conj models lam t u g
+
 /-- `invariantHeatKernelC models lam t` is a class function on `G`. -/
 theorem isClassFunction_invariantHeatKernelC (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     IsClassFunction (invariantHeatKernelC models lam t) := by
   by_cases hcont : Continuous (invariantHeatKernel models lam t)
   · rw [invariantHeatKernelC_of_continuous hcont]; exact isClassFunction_invariantHeatKernel ..
   · rw [invariantHeatKernelC_def, dite_eq_right hcont]; exact isClassFunction_const 0
+
 /-- Hermitian inversion symmetry `p_t(g⁻¹) = star (p_t(g))` of `invariantHeatKernel`. -/
 theorem invariantHeatKernel_inv (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) (g : G) :
     invariantHeatKernel models lam t g⁻¹ = star (invariantHeatKernel models lam t g) := by
@@ -272,18 +294,21 @@ theorem invariantHeatKernel_inv (models : ι → IrrepModel ℂ G) (lam : ι →
   exact tsum_congr fun i ↦ by
     rw [character_apply_inv (models i).rep (models i).continuous_rep (models i).isUnitary g,
       map_mul, map_mul, map_natCast, Complex.conj_ofReal]
+
 /-- Hermitian inversion symmetry `p_t(g⁻¹) = star (p_t(g))` of `invariantHeatKernelC`. -/
 theorem invariantHeatKernelC_inv (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) (g : G) :
     invariantHeatKernelC models lam t g⁻¹ = star (invariantHeatKernelC models lam t g) := by
   by_cases hcont : Continuous (invariantHeatKernel models lam t)
   · rw [invariantHeatKernelC_of_continuous hcont]; exact invariantHeatKernel_inv ..
   · rw [invariantHeatKernelC_def, dite_eq_right hcont]; simp
+
 /-- Evaluation of `invariantHeatKernel` at `1 : G`: `∑' i, d_i^2 * Real.exp (-t * lam i)`. -/
 theorem invariantHeatKernel_one (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatKernel models lam t 1 =
       ((∑' i : ι, ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i) : ℝ) : ℂ) := by
   rw [invariantHeatKernel_apply, Complex.ofReal_tsum]
   exact tsum_congr fun i ↦ by rw [character_one, finrank_euclideanSpace_fin]; push_cast; ring
+
 /-- Positivity and reality of `invariantHeatKernel models lam t 1` for a nonempty family. -/
 theorem invariantHeatKernel_one_re_pos [Nonempty ι] {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     {t : ℝ} (hsum : Summable fun i : ι ↦ ((models i).dim : ℝ) ^ 2 * Real.exp (-t * lam i)) :
@@ -293,6 +318,7 @@ theorem invariantHeatKernel_one_re_pos [Nonempty ι] {models : ι → IrrepModel
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   exact ⟨(mul_pos (sq_pos_of_pos (Nat.cast_pos.mpr (models i₀).dim_pos))
     (Real.exp_pos _)).trans_le (Summable.le_tsum hsum i₀ fun _ _ ↦ by positivity), rfl⟩
+
 /-- Peak-at-identity pointwise bound `‖p_t(g)‖ ≤ (p_t(1)).re` under $M$-test summability. -/
 theorem norm_invariantHeatKernel_le_one_eval [CompactSpace G] {models : ι → IrrepModel ℂ G}
     {lam : ι → ℝ} {t : ℝ}
@@ -304,6 +330,7 @@ theorem norm_invariantHeatKernel_le_one_eval [CompactSpace G] {models : ι → I
   rw [norm_mul, norm_mul, Complex.norm_natCast, Complex.norm_of_nonneg (Real.exp_pos _).le]
   exact (mul_le_mul_of_nonneg_left (norm_character_le_dim (models i) g) (by positivity)).trans_eq
     (by ring)
+
 /-- Self-adjointness of `invariantHeatOperator models lam t` on `Lp ℂ 2 (haarProb G)`. -/
 theorem isSelfAdjoint_invariantHeatOperator [IsTopologicalGroup G] [CompactSpace G]
     [MeasurableSpace G] [BorelSpace G] (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
@@ -408,6 +435,7 @@ theorem isBoundedMultiplier_heatSymbol {models : ι → IrrepModel ℂ G} {lam :
   have : Nontrivial (EuclideanSpace ℂ (Fin (models i).dim)) := (models i).isIrreducible.nontrivial
   rw [norm_smul, Complex.norm_of_nonneg (Real.exp_pos _).le, ContinuousLinearMap.norm_id, mul_one]
   exact Real.exp_le_one_iff.mpr (by nlinarith [hlam i])
+
 /-- Realization of `invariantHeatOperator models lam t` as a `TauCeti.peterWeylMultiplier`. -/
 theorem invariantHeatOperator_eq_peterWeylMultiplier {models : ι → IrrepModel ℂ G}
     (hskel : IsIrrepSkeleton models) {lam : ι → ℝ} (hlam : ∀ i : ι, 0 ≤ lam i) {t : ℝ}
@@ -417,6 +445,7 @@ theorem invariantHeatOperator_eq_peterWeylMultiplier {models : ι → IrrepModel
   eq_peterWeylMultiplier_of_fourierOp hskel _ _ fun f i ↦ by
     rw [fourierOp_invariantHeatOperator hskel hsum f i, ContinuousLinearMap.smul_comp,
       ContinuousLinearMap.id_comp]
+
 /-- Exact $L^2$ operator norm of `invariantHeatOperator models lam t`. -/
 theorem norm_invariantHeatOperator_eq {models : ι → IrrepModel ℂ G}
     (hskel : IsIrrepSkeleton models) {lam : ι → ℝ} (hlam : ∀ i : ι, 0 ≤ lam i) {t : ℝ}
@@ -426,6 +455,7 @@ theorem norm_invariantHeatOperator_eq {models : ι → IrrepModel ℂ G}
   refine congrArg iSup (funext fun i ↦ ?_)
   have : Nontrivial (EuclideanSpace ℂ (Fin (models i).dim)) := (models i).isIrreducible.nontrivial
   rw [norm_smul, Complex.norm_of_nonneg (Real.exp_pos _).le, ContinuousLinearMap.norm_id, mul_one]
+
 /-- Contraction bound `‖invariantHeatOperator models lam t‖ ≤ 1`. -/
 theorem norm_invariantHeatOperator_le_one {models : ι → IrrepModel ℂ G}
     (hskel : IsIrrepSkeleton models) {lam : ι → ℝ} (hlam : ∀ i : ι, 0 ≤ lam i) {t : ℝ}
@@ -522,6 +552,7 @@ theorem continuousConv_invariantHeatKernelC_comm (models : ι → IrrepModel ℂ
     continuousConv (invariantHeatKernelC models lam t) f =
       continuousConv f (invariantHeatKernelC models lam t) :=
   (isClassFunction_invariantHeatKernelC models lam t).continuousConv_comm_all f
+
 /-- Left-translation equivariance of `invariantHeatOperator models lam t`. -/
 theorem invariantHeatOperator_leftRegularLp {models : ι → IrrepModel ℂ G}
     (hskel : IsIrrepSkeleton models) {lam : ι → ℝ} (hlam : ∀ i : ι, 0 ≤ lam i) {t : ℝ}
@@ -531,6 +562,7 @@ theorem invariantHeatOperator_leftRegularLp {models : ι → IrrepModel ℂ G}
       leftRegularLp ℂ G g (invariantHeatOperator models lam t f) := by
   rw [invariantHeatOperator_eq_peterWeylMultiplier hskel hlam ht hsum,
     peterWeylMultiplier_leftRegularLp]
+
 /-- Convolution of `invariantHeatKernelC` commutes with any continuous radial mollifier. -/
 theorem continuousConv_invariantHeatKernelC_radialMollifier (models : ι → IrrepModel ℂ G)
     (lam : ι → ℝ) (t : ℝ) (φ : ContDiffBump (0 : ℝ)) {ρ : G → ℝ} (hρ : Continuous ρ)
@@ -596,12 +628,14 @@ noncomputable def invariantHeatTimeDeriv (models : ι → IrrepModel ℂ G) (lam
     (g : G) : ℂ :=
   ∑' i : ι, -((models i).dim : ℂ) * (lam i : ℂ) * (Real.exp (-t * lam i) : ℂ) *
     character (models i).rep (models i).continuous_rep g
+
 /-- Definitional unfolding of `ContRepresentation.invariantHeatTimeDeriv`. -/
 theorem invariantHeatTimeDeriv_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (t : ℝ) :
     invariantHeatTimeDeriv models lam t = fun g : G ↦ ∑' i : ι, -((models i).dim : ℂ) *
       (lam i : ℂ) * (Real.exp (-t * lam i) : ℂ) *
         character (models i).rep (models i).continuous_rep g := by
   funext g; rw [invariantHeatTimeDeriv]
+
 /-- Pointwise evaluation formula for `ContRepresentation.invariantHeatTimeDeriv`. -/
 @[simp, grind =] theorem invariantHeatTimeDeriv_apply (models : ι → IrrepModel ℂ G)
     (lam : ι → ℝ) (t : ℝ) (g : G) :
@@ -764,6 +798,7 @@ noncomputable def sphericalTraceCharacter (K : Subgroup G) [CompactSpace K]
     ((subgroupProjector K m.rep m.continuous_rep).comp (m.rep g)).toLinearMap
   continuous_toFun := ((traceCLM ℂ (EuclideanSpace ℂ (Fin m.dim))).continuous.comp
     (continuous_const.clm_comp m.continuous_rep)).congr fun _ ↦ traceCLM_apply _
+
 /-- Definitional unfolding of `ContRepresentation.sphericalTraceCharacter`. -/
 theorem sphericalTraceCharacter_def (K : Subgroup G) [CompactSpace K] (m : IrrepModel ℂ G) :
     sphericalTraceCharacter K m =
@@ -772,6 +807,7 @@ theorem sphericalTraceCharacter_def (K : Subgroup G) [CompactSpace K] (m : Irrep
         ((traceCLM ℂ (EuclideanSpace ℂ (Fin m.dim))).continuous.comp
           (continuous_const.clm_comp m.continuous_rep)).congr fun _ ↦ traceCLM_apply _⟩ := by
   rw [sphericalTraceCharacter]
+
 /-- Pointwise evaluation formula for `ContRepresentation.sphericalTraceCharacter`. -/
 @[simp, grind =] theorem sphericalTraceCharacter_apply (K : Subgroup G) [CompactSpace K]
     (m : IrrepModel ℂ G) (g : G) :
@@ -813,10 +849,12 @@ theorem sphericalTraceCharacter_one (K : Subgroup G) [CompactSpace K] (m : Irrep
 /-- Single `K`-spherical spectral heat mode in `C(G, ℂ)`. -/
 noncomputable def sphericalHeatTerm (K : Subgroup G) [CompactSpace K] (m : IrrepModel ℂ G)
     (c : ℝ) : C(G, ℂ) := ((m.dim : ℂ) * (c : ℂ)) • sphericalTraceCharacter K m
+
 /-- Definitional unfolding of `ContRepresentation.sphericalHeatTerm`. -/
 theorem sphericalHeatTerm_def (K : Subgroup G) [CompactSpace K] (m : IrrepModel ℂ G) (c : ℝ) :
     sphericalHeatTerm K m c = ((m.dim : ℂ) * (c : ℂ)) • sphericalTraceCharacter K m := by
   rw [sphericalHeatTerm]
+
 /-- Pointwise evaluation formula for `ContRepresentation.sphericalHeatTerm`. -/
 @[simp, grind =] theorem sphericalHeatTerm_apply (K : Subgroup G) [CompactSpace K]
     (m : IrrepModel ℂ G) (c : ℝ) (g : G) :
@@ -828,18 +866,21 @@ noncomputable def sphericalHeatKernel (models : ι → IrrepModel ℂ G) (lam : 
     (K : Subgroup G) [CompactSpace K] (t : ℝ) (g : G) : ℂ :=
   ∑' i : ι, ((models i).dim : ℂ) * (Real.exp (-t * lam i) : ℂ) *
     sphericalTraceCharacter K (models i) g
+
 /-- Definitional unfolding of `ContRepresentation.sphericalHeatKernel`. -/
 theorem sphericalHeatKernel_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (K : Subgroup G)
     [CompactSpace K] (t : ℝ) :
     sphericalHeatKernel models lam K t = fun g : G ↦ ∑' i : ι, ((models i).dim : ℂ) *
       (Real.exp (-t * lam i) : ℂ) * sphericalTraceCharacter K (models i) g := by
   funext g; rw [sphericalHeatKernel]
+
 /-- Pointwise evaluation formula for `ContRepresentation.sphericalHeatKernel`. -/
 @[simp, grind =] theorem sphericalHeatKernel_apply (models : ι → IrrepModel ℂ G) (lam : ι → ℝ)
     (K : Subgroup G) [CompactSpace K] (t : ℝ) (g : G) :
     sphericalHeatKernel models lam K t g = ∑' i : ι, ((models i).dim : ℂ) *
       (Real.exp (-t * lam i) : ℂ) * sphericalTraceCharacter K (models i) g := by
   rw [sphericalHeatKernel]
+
 /-- $K$-bi-invariance of `sphericalHeatKernel models lam K t`. -/
 theorem isBiInvariant_sphericalHeatKernel (models : ι → IrrepModel ℂ G) (lam : ι → ℝ)
     (K : Subgroup G) [CompactSpace K] (t : ℝ) :
@@ -854,6 +895,7 @@ noncomputable def sphericalHeatKernelC (models : ι → IrrepModel ℂ G) (lam :
   let _ := Classical.propDecidable (Continuous (sphericalHeatKernel models lam K t))
   if h : Continuous (sphericalHeatKernel models lam K t) then
     ⟨sphericalHeatKernel models lam K t, h⟩ else 0
+
 /-- Definitional unfolding of `ContRepresentation.sphericalHeatKernelC`. -/
 theorem sphericalHeatKernelC_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (K : Subgroup G)
     [CompactSpace K] (t : ℝ) :
@@ -968,6 +1010,7 @@ theorem summable_sphericalHeatTerm {models : ι → IrrepModel ℂ G} {lam : ι 
     Complex.norm_of_nonneg (Real.exp_pos _).le]
   exact (mul_le_mul_of_nonneg_left (norm_sphericalTraceCharacter_le K (models i) g)
     (by positivity)).trans_eq (by ring)
+
 /-- Continuity of `sphericalHeatKernel models lam K t` under spectral $M$-test summability. -/
 theorem continuous_sphericalHeatKernel {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     (K : Subgroup G) [CompactSpace K] {t : ℝ}
@@ -979,6 +1022,7 @@ theorem continuous_sphericalHeatKernel {models : ι → IrrepModel ℂ G} {lam :
     rw [tsum_continuousMap_apply (summable_sphericalHeatTerm K hsum) g, sphericalHeatKernel_apply]
     exact tsum_congr fun i ↦ (sphericalHeatTerm_apply K (models i) _ g).symm
   exact heq ▸ ContinuousMap.continuous _
+
 /-- Evaluation of `sphericalHeatKernelC` at `g : G` under spectral $M$-test summability. -/
 theorem sphericalHeatKernelC_apply {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     (K : Subgroup G) [CompactSpace K] {t : ℝ}
@@ -986,6 +1030,7 @@ theorem sphericalHeatKernelC_apply {models : ι → IrrepModel ℂ G} {lam : ι 
     sphericalHeatKernelC models lam K t g = sphericalHeatKernel models lam K t g := by
   rw [sphericalHeatKernelC_def, dite_eq_left (continuous_sphericalHeatKernel K hsum),
     ContinuousMap.coe_mk]
+
 /-- Uniform norm `HasSum` expansion of `sphericalHeatKernelC` in `C(G, ℂ)`. -/
 theorem hasSum_sphericalHeatKernelC {models : ι → IrrepModel ℂ G} {lam : ι → ℝ}
     (K : Subgroup G) [CompactSpace K] {t : ℝ}
@@ -1002,6 +1047,7 @@ noncomputable def sphericalHeatOperator (models : ι → IrrepModel ℂ G) (lam 
     (K : Subgroup G) [CompactSpace K] (t : ℝ) :
     Lp ℂ 2 (haarProb G) →L[ℂ] Lp ℂ 2 (haarProb G) :=
   convolutionOperator (sphericalHeatKernelC models lam K t)
+
 /-- Definitional unfolding of `ContRepresentation.sphericalHeatOperator`. -/
 theorem sphericalHeatOperator_def (models : ι → IrrepModel ℂ G) (lam : ι → ℝ) (K : Subgroup G)
     [CompactSpace K] (t : ℝ) :
@@ -1162,14 +1208,18 @@ private lemma character_fourierIrrepModel (n : ℤ) (x : Multiplicative (AddCirc
 
 /-- Standard Laplacian eigenvalue spectrum `n ↦ (2 * π * n)^2` on `S¹`. -/
 noncomputable def circleSpectrum (n : ℤ) : ℝ := (2 * Real.pi * (n : ℝ)) ^ 2
+
 /-- Definitional unfolding of `ContRepresentation.circleSpectrum`. -/
 theorem circleSpectrum_def (n : ℤ) :
     circleSpectrum n = (2 * Real.pi * (n : ℝ)) ^ 2 := by rw [circleSpectrum]
+
 /-- Non-negativity of `circleSpectrum n`. -/
 theorem circleSpectrum_nonneg (n : ℤ) : 0 ≤ circleSpectrum n := by
   rw [circleSpectrum_def]; positivity
+
 /-- Vanishing of `circleSpectrum` at `n = 0`. -/
 @[simp] theorem circleSpectrum_zero : circleSpectrum 0 = 0 := by simp [circleSpectrum_def]
+
 /-- Evenness `circleSpectrum (-n) = circleSpectrum n`. -/
 @[simp] theorem circleSpectrum_neg (n : ℤ) :
     circleSpectrum (-n) = circleSpectrum n := by simp [circleSpectrum_def]
@@ -1192,19 +1242,23 @@ theorem summable_circleHeatSpectrum {t : ℝ} (ht : 0 < t) :
 /-- Heat kernel on the unit circle `S¹ = Multiplicative (AddCircle (1 : ℝ))`. -/
 noncomputable def circleHeatKernel (t : ℝ) (x : Multiplicative (AddCircle (1 : ℝ))) : ℂ :=
   invariantHeatKernel (fourierIrrepModel 1) circleSpectrum t x
+
 /-- Definitional unfolding of `ContRepresentation.circleHeatKernel`. -/
 theorem circleHeatKernel_def (t : ℝ) :
     circleHeatKernel t = invariantHeatKernel (fourierIrrepModel 1) circleSpectrum t := by
   funext x; rw [circleHeatKernel]
+
 /-- Heat convolution semigroup on `Lp ℂ 2 (haarProb (Multiplicative (AddCircle (1 : ℝ))))`. -/
 noncomputable def circleHeatOperator (t : ℝ) :
     Lp ℂ 2 (haarProb (Multiplicative (AddCircle (1 : ℝ)))) →L[ℂ]
       Lp ℂ 2 (haarProb (Multiplicative (AddCircle (1 : ℝ)))) :=
   invariantHeatOperator (fourierIrrepModel 1) circleSpectrum t
+
 /-- Definitional unfolding of `ContRepresentation.circleHeatOperator`. -/
 theorem circleHeatOperator_def (t : ℝ) :
     circleHeatOperator t = invariantHeatOperator (fourierIrrepModel 1) circleSpectrum t := by
   rw [circleHeatOperator]
+
 /-- Explicit Fourier series identity for `circleHeatKernel t x`. -/
 theorem circleHeatKernel_eq_tsum (t : ℝ) (x : Multiplicative (AddCircle (1 : ℝ))) :
     circleHeatKernel t x =
@@ -1214,13 +1268,16 @@ theorem circleHeatKernel_eq_tsum (t : ℝ) (x : Multiplicative (AddCircle (1 : �
   exact tsum_congr fun n ↦ by
     rw [character_fourierIrrepModel, fourierIrrepModel_dim, Nat.cast_one, one_mul,
       circleSpectrum_def]
+
 /-- Continuity of `circleHeatKernel t` for `t > 0`. -/
 theorem continuous_circleHeatKernel {t : ℝ} (ht : 0 < t) : Continuous (circleHeatKernel t) :=
   continuous_invariantHeatKernel (summable_circleHeatSpectrum ht)
+
 /-- Strict positivity of `circleHeatKernel t 1` for `t > 0`. -/
 theorem circleHeatKernel_one_pos {t : ℝ} (ht : 0 < t) :
     0 < (circleHeatKernel t 1).re ∧ (circleHeatKernel t 1).im = 0 :=
   invariantHeatKernel_one_re_pos (summable_circleHeatSpectrum ht)
+
 /-- Real-valuedness of `circleHeatKernel t x` for all `t : ℝ` and `x ∈ S¹`. -/
 theorem circleHeatKernel_real (t : ℝ) (x : Multiplicative (AddCircle (1 : ℝ))) :
     (circleHeatKernel t x).im = 0 := by
@@ -1229,6 +1286,7 @@ theorem circleHeatKernel_real (t : ℝ) (x : Multiplicative (AddCircle (1 : ℝ)
   rw [← circleHeatKernel_def, circleHeatKernel_eq_tsum, circleHeatKernel_eq_tsum,
     ← (Equiv.neg ℤ).tsum_eq]
   exact tsum_congr fun n ↦ by simp [Equiv.neg_apply, fourier_apply, neg_mul]
+
 /-- Unit Haar mass of `circleHeatKernel t` for `t > 0`. -/
 theorem integral_circleHeatKernel {t : ℝ} (ht : 0 < t) :
     ∫ x : Multiplicative (AddCircle (1 : ℝ)), circleHeatKernel t x
@@ -1236,6 +1294,7 @@ theorem integral_circleHeatKernel {t : ℝ} (ht : 0 < t) :
   integral_invariantHeatKernel_eq_one (isIrrepSkeleton_fourierIrrepModel 1)
     (summable_circleHeatSpectrum ht) (fun _ ↦ by ext v; simp [fourierIrrepModel_rep_apply])
     circleSpectrum_zero
+
 /-- Pointwise Chapman–Kolmogorov identity on `S¹` for `0 < t`, `0 < s`. -/
 theorem circleHeatKernel_conv_eq_add {t s : ℝ} (ht : 0 < t) (hs : 0 < s)
     (x : Multiplicative (AddCircle (1 : ℝ))) :
@@ -1243,11 +1302,13 @@ theorem circleHeatKernel_conv_eq_add {t s : ℝ} (ht : 0 < t) (hs : 0 < s)
         ∂haarProb (Multiplicative (AddCircle (1 : ℝ))) = circleHeatKernel (t + s) x :=
   invariantHeatKernel_conv_eq_add (isIrrepSkeleton_fourierIrrepModel 1) circleSpectrum_nonneg
     hs.le (summable_circleHeatSpectrum ht) (summable_circleHeatSpectrum hs) x
+
 /-- Semigroup law `circleHeatOperator t ∘L circleHeatOperator s = circleHeatOperator (t + s)`. -/
 theorem circleHeatOperator_add {t s : ℝ} (ht : 0 < t) (hs : 0 < s) :
     circleHeatOperator t ∘L circleHeatOperator s = circleHeatOperator (t + s) :=
   invariantHeatOperator_add (isIrrepSkeleton_fourierIrrepModel 1) circleSpectrum_nonneg hs.le
     (summable_circleHeatSpectrum ht) (summable_circleHeatSpectrum hs)
+
 /-- Classical heat equation (`HasDerivAt`) on `S¹` for `t > 0`. -/
 theorem hasDerivAt_circleHeatKernel {t : ℝ} (ht : 0 < t)
     (x : Multiplicative (AddCircle (1 : ℝ))) :
@@ -1294,12 +1355,15 @@ private lemma su2IrrepModel_zero_rep (g : SU2) : (su2IrrepModel 0).rep g = 1 := 
 
 /-- Casimir / Laplacian spectrum `d ↦ d * (d + 2)` on `SU(2)`. -/
 noncomputable def su2CasimirSpectrum (d : ℕ) : ℝ := (d : ℝ) * ((d : ℝ) + 2)
+
 /-- Definitional unfolding of `ContRepresentation.su2CasimirSpectrum`. -/
 theorem su2CasimirSpectrum_def (d : ℕ) :
     su2CasimirSpectrum d = (d : ℝ) * ((d : ℝ) + 2) := by rw [su2CasimirSpectrum]
+
 /-- Non-negativity of `su2CasimirSpectrum d`. -/
 theorem su2CasimirSpectrum_nonneg (d : ℕ) : 0 ≤ su2CasimirSpectrum d := by
   rw [su2CasimirSpectrum_def]; positivity
+
 /-- Vanishing of `su2CasimirSpectrum` at `d = 0`. -/
 @[simp] theorem su2CasimirSpectrum_zero :
     su2CasimirSpectrum 0 = 0 := by simp [su2CasimirSpectrum_def]
@@ -1319,18 +1383,22 @@ theorem summable_su2HeatSpectrum {t : ℝ} (ht : 0 < t) :
 /-- Spectral invariant heat kernel on `SU(2)`. -/
 noncomputable def su2HeatKernel (t : ℝ) (g : SU2) : ℂ :=
   invariantHeatKernel su2IrrepModel su2CasimirSpectrum t g
+
 /-- Definitional unfolding of `ContRepresentation.su2HeatKernel`. -/
 theorem su2HeatKernel_def (t : ℝ) :
     su2HeatKernel t = invariantHeatKernel su2IrrepModel su2CasimirSpectrum t := by
   funext g; rw [su2HeatKernel]
+
 /-- Heat convolution semigroup on `Lp ℂ 2 (haarProb SU2)`. -/
 noncomputable def su2HeatOperator (t : ℝ) :
     Lp ℂ 2 (haarProb SU2) →L[ℂ] Lp ℂ 2 (haarProb SU2) :=
   invariantHeatOperator su2IrrepModel su2CasimirSpectrum t
+
 /-- Definitional unfolding of `ContRepresentation.su2HeatOperator`. -/
 theorem su2HeatOperator_def (t : ℝ) :
     su2HeatOperator t = invariantHeatOperator su2IrrepModel su2CasimirSpectrum t := by
   rw [su2HeatOperator]
+
 /-- Explicit character series identity for `su2HeatKernel t g`. -/
 theorem su2HeatKernel_eq_tsum (t : ℝ) (g : SU2) :
     su2HeatKernel t g =
@@ -1339,13 +1407,16 @@ theorem su2HeatKernel_eq_tsum (t : ℝ) (g : SU2) :
   rw [su2HeatKernel_def, invariantHeatKernel_apply]
   exact tsum_congr fun d ↦ by
     rw [character_su2IrrepModel, su2IrrepModel_dim, su2CasimirSpectrum_def]
+
 /-- Continuity of `su2HeatKernel t` for `t > 0`. -/
 theorem continuous_su2HeatKernel {t : ℝ} (ht : 0 < t) : Continuous (su2HeatKernel t) :=
   continuous_invariantHeatKernel (summable_su2HeatSpectrum ht)
+
 /-- Conjugation invariance of `su2HeatKernel t`. -/
 theorem su2HeatKernel_conj (t : ℝ) (u g : SU2) :
     su2HeatKernel t (u * g * u⁻¹) = su2HeatKernel t g :=
   invariantHeatKernel_conj su2IrrepModel su2CasimirSpectrum t u g
+
 /-- Real-valuedness of `su2HeatKernel t g` for all `t : ℝ` and `g : SU2`. -/
 theorem su2HeatKernel_real (t : ℝ) (g : SU2) : (su2HeatKernel t g).im = 0 := by
   refine Complex.conj_eq_iff_im.mp ?_
@@ -1353,32 +1424,38 @@ theorem su2HeatKernel_real (t : ℝ) (g : SU2) : (su2HeatKernel t g).im = 0 := b
   exact tsum_congr fun d ↦ by
     rw [character_su2IrrepModel, symPowerCharacter_apply, map_mul, map_mul, map_natCast,
       Complex.conj_ofReal, conj_character_symPower]
+
 /-- Strict positivity of `su2HeatKernel t 1` for `t > 0`. -/
 theorem su2HeatKernel_one_pos {t : ℝ} (ht : 0 < t) :
     0 < (su2HeatKernel t 1).re ∧ (su2HeatKernel t 1).im = 0 :=
   invariantHeatKernel_one_re_pos (summable_su2HeatSpectrum ht)
+
 /-- Unit Haar mass `∫ g, su2HeatKernel t g ∂haarProb SU2 = 1` for `t > 0`. -/
 theorem integral_su2HeatKernel {t : ℝ} (ht : 0 < t) :
     ∫ g : SU2, su2HeatKernel t g ∂haarProb SU2 = 1 :=
   integral_invariantHeatKernel_eq_one isIrrepSkeleton_su2IrrepModel
     (summable_su2HeatSpectrum ht) su2IrrepModel_zero_rep su2CasimirSpectrum_zero
+
 /-- Weyl integration formula specialization for `su2HeatKernel t` (`t > 0`). -/
 theorem weyl_integration_su2HeatKernel {t : ℝ} (ht : 0 < t) :
     (1 / (2 * Real.pi) : ℂ) * ∫ θ in (0 : ℝ)..Real.pi,
         su2HeatKernel t (torusExp θ) * ((4 * Real.sin θ ^ 2 : ℝ) : ℂ) = 1 := by
   rw [← weyl_integration_formula (continuous_su2HeatKernel ht) (su2HeatKernel_conj t)]
   exact integral_su2HeatKernel ht
+
 /-- Pointwise Chapman–Kolmogorov identity on `SU(2)` for `0 < t`, `0 < s`. -/
 theorem su2HeatKernel_conv_eq_add {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (g : SU2) :
     ∫ y : SU2, su2HeatKernel t (g * y⁻¹) * su2HeatKernel s y ∂haarProb SU2 =
       su2HeatKernel (t + s) g :=
   invariantHeatKernel_conv_eq_add isIrrepSkeleton_su2IrrepModel su2CasimirSpectrum_nonneg
     hs.le (summable_su2HeatSpectrum ht) (summable_su2HeatSpectrum hs) g
+
 /-- Semigroup law `su2HeatOperator t ∘L su2HeatOperator s = su2HeatOperator (t + s)`. -/
 theorem su2HeatOperator_add {t s : ℝ} (ht : 0 < t) (hs : 0 < s) :
     su2HeatOperator t ∘L su2HeatOperator s = su2HeatOperator (t + s) :=
   invariantHeatOperator_add isIrrepSkeleton_su2IrrepModel su2CasimirSpectrum_nonneg hs.le
     (summable_su2HeatSpectrum ht) (summable_su2HeatSpectrum hs)
+
 /-- Heat equation (`HasDerivAt`) on `SU(2)` for `t > 0`. -/
 theorem hasDerivAt_su2HeatKernel {t : ℝ} (ht : 0 < t) (g : SU2) :
     HasDerivAt (fun s : ℝ ↦ su2HeatKernel s g)

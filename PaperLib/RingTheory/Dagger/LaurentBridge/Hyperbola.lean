@@ -46,21 +46,26 @@ private noncomputable def fin2PairEquiv : (ℕ × ℕ) ≃ (Fin 2 →₀ ℕ) wh
   invFun e := (e 0, e 1)
   left_inv p := by simp
   right_inv e := by ext i; fin_cases i <;> simp
+
 private theorem degree_fin2 (e : Fin 2 →₀ ℕ) : e.degree = e 0 + e 1 := by
   conv_lhs => rw [← fin2PairEquiv.right_inv e]
   dsimp [fin2PairEquiv]; rw [map_add, Finsupp.degree_single, Finsupp.degree_single]
+
 private noncomputable def hyperbolaDiagIndex (m : ℤ) (j : ℕ) : Fin 2 →₀ ℕ :=
   if 0 ≤ m then fin2PairEquiv (m.natAbs + j, j) else fin2PairEquiv (j, m.natAbs + j)
+
 private theorem hyperbolaDiagIndex_zero_apply (m : ℤ) (j : ℕ) :
     hyperbolaDiagIndex m j 0 = if 0 ≤ m then m.natAbs + j else j := by
   dsimp [hyperbolaDiagIndex, fin2PairEquiv]
   split_ifs <;> simp [show ∀ k, (Finsupp.single (1 : Fin 2) k) 0 = 0 from fun _ ↦
     Finsupp.single_eq_of_ne (by decide)]
+
 private theorem hyperbolaDiagIndex_one_apply (m : ℤ) (j : ℕ) :
     hyperbolaDiagIndex m j 1 = if 0 ≤ m then j else m.natAbs + j := by
   dsimp [hyperbolaDiagIndex, fin2PairEquiv]
   split_ifs <;> simp [show ∀ k, (Finsupp.single (0 : Fin 2) k) 1 = 0 from fun _ ↦
     Finsupp.single_eq_of_ne (by decide)]
+
 private noncomputable def hyperbolaFiberEquiv (m : ℤ) :
     ℕ ≃ {e : Fin 2 →₀ ℕ // (e 0 : ℤ) - (e 1 : ℤ) = m} where
   toFun j := ⟨hyperbolaDiagIndex m j, by
@@ -236,6 +241,7 @@ noncomputable def laurentHyperbolaProj :
     (laurentHyperbolaProj f).coeff m =
       ∑' ab : {e : Fin 2 →₀ ℕ // (e 0 : ℤ) - (e 1 : ℤ) = m},
         coeff ab.1 (f : MvPowerSeries (Fin 2) R) := (rfl)
+
 /-- `laurentHyperbolaProj` contracts the Gauss norm: `‖Π_Laur(f)‖ ≤ ‖f‖`. -/
 theorem norm_laurentHyperbolaProj_le (f : washnitzerAlgebra (Fin 2) R) :
     ‖laurentHyperbolaProj f‖ ≤ ‖f‖ :=
@@ -243,6 +249,7 @@ theorem norm_laurentHyperbolaProj_le (f : washnitzerAlgebra (Fin 2) R) :
     rw [coeff_laurentHyperbolaProj]
     exact IsUltrametricDist.norm_tsum_le_of_forall_le_of_nonneg (norm_nonneg f) fun ab ↦
       washnitzerAlgebra.norm_coeff_le f ab.1
+
 private theorem laurentHyperbolaProj_X_aux (i : Fin 2) (k : ℤ)
     (hk : (((Finsupp.single i (1 : ℕ)) 0 : ℕ) : ℤ) -
       (((Finsupp.single i (1 : ℕ)) 1 : ℕ) : ℤ) = k) :
@@ -258,14 +265,17 @@ private theorem laurentHyperbolaProj_X_aux (i : Fin 2) (k : ℤ)
     refine (tsum_congr fun ⟨e, he⟩ ↦ ?_).trans tsum_zero
     rw [MvPowerSeries.coeff_X, ite_eq_right (fun h : e = Finsupp.single i 1 ↦
       hm (by rw [← he, h, hk]))]
+
 /-- `laurentHyperbolaProj` maps `X 0` to `varT R`. -/
 @[simp, grind =] theorem laurentHyperbolaProj_X_zero :
     laurentHyperbolaProj (washnitzerAlgebra.X (Fin 2) R 0) = OverconvergentLaurent.varT R :=
   laurentHyperbolaProj_X_aux 0 1 (by simp)
+
 /-- `laurentHyperbolaProj` maps `X 1` to `varTInv R`. -/
 @[simp, grind =] theorem laurentHyperbolaProj_X_one :
     laurentHyperbolaProj (washnitzerAlgebra.X (Fin 2) R 1) = OverconvergentLaurent.varTInv R :=
   laurentHyperbolaProj_X_aux 1 (-1) (by simp)
+
 private noncomputable def hyperbolaSection (d : OverconvergentLaurent R) :
     washnitzerAlgebra (Fin 2) R :=
   ⟨hyperbolaSectionSeries d, by
@@ -297,6 +307,7 @@ private noncomputable def hyperbolaSection (d : OverconvergentLaurent R) :
         rw [ite_eq_right (by omega : ¬ ((0 : ℤ) ≤ -(e 1 : ℤ))), Int.natAbs_neg, Int.natAbs_natCast]
         ext i; fin_cases i <;> simp [he0]
       · rw [ite_eq_right he0, norm_zero, zero_mul] at he; exact absurd he hε.not_ge⟩
+
 private theorem laurentHyperbolaProj_hyperbolaSection (d : OverconvergentLaurent R) :
     laurentHyperbolaProj (hyperbolaSection d) = d := by
   ext m
@@ -327,6 +338,7 @@ theorem exists_laurentHyperbolaProj_eq_and_norm_eq (d : OverconvergentLaurent R)
       (by
         have hle := norm_laurentHyperbolaProj_le (hyperbolaSection d)
         rwa [laurentHyperbolaProj_hyperbolaSection] at hle)⟩
+
 /-- The hyperbola Laurent projection `laurentHyperbolaProj` is surjective. -/
 theorem laurentHyperbolaProj_surjective :
     Function.Surjective (laurentHyperbolaProj (R := R)) := fun d ↦
@@ -448,9 +460,11 @@ noncomputable def washnitzerQuotientHyperbolaAlgEquiv :
       OverconvergentLaurent R :=
   (Ideal.quotientEquivAlgOfEq R ker_laurentHyperbolaProj.symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective laurentHyperbolaProj_surjective)
+
 /-- Evaluation of `washnitzerQuotientHyperbolaAlgEquiv R` on a quotient class. -/
 @[simp, grind =] theorem washnitzerQuotientHyperbolaAlgEquiv_mk (f : washnitzerAlgebra (Fin 2) R) :
     washnitzerQuotientHyperbolaAlgEquiv R (Ideal.Quotient.mk _ f) = laurentHyperbolaProj f := (rfl)
+
 /-- `(washnitzerQuotientHyperbolaAlgEquiv R).symm` sends `laurentHyperbolaProj f` to the class of
 `f`. -/
 @[simp, grind =] theorem washnitzerQuotientHyperbolaAlgEquiv_symm_laurentHyperbolaProj
@@ -458,11 +472,13 @@ noncomputable def washnitzerQuotientHyperbolaAlgEquiv :
     (washnitzerQuotientHyperbolaAlgEquiv R).symm (laurentHyperbolaProj f) =
       Ideal.Quotient.mk _ f := by
   rw [← washnitzerQuotientHyperbolaAlgEquiv_mk, AlgEquiv.symm_apply_apply]
+
 /-- `(washnitzerQuotientHyperbolaAlgEquiv R).symm` sends `varT R` to the class of `X 0`. -/
 @[simp, grind =] theorem washnitzerQuotientHyperbolaAlgEquiv_symm_varT :
     (washnitzerQuotientHyperbolaAlgEquiv R).symm (OverconvergentLaurent.varT R) =
       Ideal.Quotient.mk _ (washnitzerAlgebra.X (Fin 2) R 0) :=
   (washnitzerQuotientHyperbolaAlgEquiv R).injective (by simp)
+
 /-- `(washnitzerQuotientHyperbolaAlgEquiv R).symm` sends `varTInv R` to the class of `X 1`. -/
 @[simp, grind =] theorem washnitzerQuotientHyperbolaAlgEquiv_symm_varTInv :
     (washnitzerQuotientHyperbolaAlgEquiv R).symm (OverconvergentLaurent.varTInv R) =
@@ -481,12 +497,15 @@ algebra via `laurentHyperbolaProj : W_2(K) ↠ OverconvergentLaurent K`. -/
 instance overconvergentLaurent_isDaggerAlgebra :
     IsDaggerAlgebra K (OverconvergentLaurent K) :=
   ⟨2, laurentHyperbolaProj (R := K), laurentHyperbolaProj_surjective⟩
+
 /-- Over a complete ultrametric normed field `K`, `OverconvergentLaurent K` is a domain. -/
 instance overconvergentLaurent_isDomain : IsDomain (OverconvergentLaurent K) :=
   NoZeroDivisors.to_isDomain _
+
 /-- Over a complete ultrametric normed field `K`, `OverconvergentLaurent K` is Noetherian. -/
 instance overconvergentLaurent_isNoetherianRing : IsNoetherianRing (OverconvergentLaurent K) :=
   IsDaggerAlgebra.isNoetherianRing (K := K)
+
 /-- Over a complete ultrametric normed field `K`, `OverconvergentLaurent K` is a Jacobson ring. -/
 instance overconvergentLaurent_isJacobsonRing : IsJacobsonRing (OverconvergentLaurent K) :=
   IsDaggerAlgebra.isJacobsonRing (K := K)
@@ -571,6 +590,7 @@ noncomputable def completionOverconvergentLaurentEquiv :
     rw [ker_laurentHyperbolaProj, Ideal.map_span, Set.image_singleton, map_sub, map_mul, map_one,
       washnitzerAlgebra.toTate_X, washnitzerAlgebra.toTate_X]).trans
     (completionPresentationEquiv (laurentHyperbolaProj (R := K)) laurentHyperbolaProj_surjective)
+
 /-- Action of `completionOverconvergentLaurentEquiv K` on classes from `W_2(K)`. -/
 @[simp, grind =]
 theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (Fin 2) K) :
@@ -578,6 +598,7 @@ theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (F
       (Ideal.Quotient.mk _ (washnitzerAlgebra.toTate (Fin 2) K f)) =
       toCompletion K (OverconvergentLaurent K) (laurentHyperbolaProj f) := by
   simp [completionOverconvergentLaurentEquiv]
+
 /-- `completionOverconvergentLaurentEquiv K` maps the class of `X 0` to `toCompletion (varT K)`. -/
 @[simp, grind =] theorem completionOverconvergentLaurentEquiv_mk_X_zero :
     completionOverconvergentLaurentEquiv K
@@ -586,6 +607,7 @@ theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (F
   rw [completionOverconvergentLaurentEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
     ← washnitzerAlgebra.toTate_X (σ := Fin 2) (R := K) 0,
     completionPresentationEquiv_mk_toTate, laurentHyperbolaProj_X_zero]
+
 /-- `completionOverconvergentLaurentEquiv K` maps the class of `X 1` to
 `toCompletion (varTInv K)`. -/
 @[simp, grind =] theorem completionOverconvergentLaurentEquiv_mk_X_one :
@@ -595,6 +617,7 @@ theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (F
   rw [completionOverconvergentLaurentEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
     ← washnitzerAlgebra.toTate_X (σ := Fin 2) (R := K) 1,
     completionPresentationEquiv_mk_toTate, laurentHyperbolaProj_X_one]
+
 /-- Action of `(completionOverconvergentLaurentEquiv K).symm` on images from `W_2(K)`. -/
 @[simp, grind =] theorem completionOverconvergentLaurentEquiv_symm_toCompletion_laurentHyperbolaProj
     (f : washnitzerAlgebra (Fin 2) K) :
@@ -602,6 +625,7 @@ theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (F
       (toCompletion K (OverconvergentLaurent K) (laurentHyperbolaProj f)) =
       Ideal.Quotient.mk _ (washnitzerAlgebra.toTate (Fin 2) K f) :=
   (completionOverconvergentLaurentEquiv K).injective (by simp)
+
 /-- `(completionOverconvergentLaurentEquiv K).symm` sends `toCompletion (varT K)` to the class of
 `X 0`. -/
 @[simp, grind =] theorem completionOverconvergentLaurentEquiv_symm_toCompletion_varT :
@@ -609,6 +633,7 @@ theorem completionOverconvergentLaurentEquiv_mk_toTate (f : washnitzerAlgebra (F
       (toCompletion K (OverconvergentLaurent K) (OverconvergentLaurent.varT K)) =
       Ideal.Quotient.mk _ ⟨MvPowerSeries.X 0, isRestricted_X _ 0⟩ :=
   (completionOverconvergentLaurentEquiv K).injective (by simp)
+
 /-- `(completionOverconvergentLaurentEquiv K).symm` sends `toCompletion (varTInv K)` to the class of
 `X 1`. -/
 @[simp, grind =] theorem completionOverconvergentLaurentEquiv_symm_toCompletion_varTInv :

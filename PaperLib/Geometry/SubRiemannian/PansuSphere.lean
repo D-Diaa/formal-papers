@@ -155,8 +155,10 @@ lemma axialEucPrincipalCurv₂_def (f : ℝ → ℝ) (r : ℝ) :
 
 @[simp] lemma axialHorizMeanCurv_const (c r : ℝ) : axialHorizMeanCurv (fun _ ↦ c) r = 0 := by
   simp [axialHorizMeanCurv]
+
 @[simp] lemma axialEucPrincipalCurv₁_const (c r : ℝ) :
     axialEucPrincipalCurv₁ (fun _ ↦ c) r = 0 := by simp [axialEucPrincipalCurv₁]
+
 @[simp] lemma axialEucPrincipalCurv₂_const (c r : ℝ) :
     axialEucPrincipalCurv₂ (fun _ ↦ c) r = 0 := by simp [axialEucPrincipalCurv₂]
 
@@ -663,6 +665,7 @@ def koranyiBall (R : ℝ) : Set (ℝ × ℝ × ℝ) :=
 def koranyiProfile (R r : ℝ) : ℝ := (1 / 4) * √(R ^ 4 - r ^ 4)
 
 lemma koranyiProfile_def (R r : ℝ) : koranyiProfile R r = (1 / 4) * √(R ^ 4 - r ^ 4) := rfl
+
 @[simp] lemma koranyiProfile_self (R : ℝ) : koranyiProfile R R = 0 := by simp [koranyiProfile]
 
 /-- Level-set defining function `(x² + y²)² + 16 z² + 12 t (x² + y²) + 12 t² - R⁴` of the
@@ -699,6 +702,7 @@ def koranyiFlowProfile (R t r : ℝ) : ℝ :=
 
 lemma koranyiFlowProfile_def (R t r : ℝ) :
     koranyiFlowProfile R t r = (1 / 4) * √(R ^ 4 - r ^ 4 - 12 * t * r ^ 2 - 12 * t ^ 2) := rfl
+
 @[simp] lemma koranyiFlowProfile_zero_time (R r : ℝ) :
     koranyiFlowProfile R 0 r = koranyiProfile R r := by simp [koranyiFlowProfile, koranyiProfile]
 
@@ -971,6 +975,7 @@ theorem koranyiBall_subset_pansuBall {R : ℝ} (hR : 0 < R) :
 def eucBallProfile (R r : ℝ) : ℝ := √(R ^ 2 - r ^ 2)
 
 lemma eucBallProfile_def (R r : ℝ) : eucBallProfile R r = √(R ^ 2 - r ^ 2) := rfl
+
 @[simp] lemma eucBallProfile_self (R : ℝ) : eucBallProfile R R = 0 := by simp [eucBallProfile]
 
 private lemma hasDerivAt_eucBallProfile {R r : ℝ} (hpos : 0 < R ^ 2 - r ^ 2) :

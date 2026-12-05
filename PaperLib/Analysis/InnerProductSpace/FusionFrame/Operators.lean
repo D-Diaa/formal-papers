@@ -82,10 +82,12 @@ omit [CompleteSpace H] in variable (𝕜) in
 `C_ψ : H →L[𝕜] lp (fun _ : ι ↦ 𝕜) 2`, defined as `gAnalysisCLM (scalarGFamily 𝕜 ψ)`. -/
 noncomputable def frameAnalysisCLM (ψ : ι → H) : H →L[𝕜] lp (fun _ : ι ↦ 𝕜) 2 :=
   gAnalysisCLM (scalarGFamily 𝕜 ψ)
+
 omit [CompleteSpace H] in variable (𝕜) in
 /-- Definitional equation for `PaperLib.InnerProductSpace.frameAnalysisCLM`. -/
 theorem frameAnalysisCLM_def (ψ : ι → H) :
     frameAnalysisCLM 𝕜 ψ = gAnalysisCLM (scalarGFamily 𝕜 ψ) := by rfl
+
 omit [CompleteSpace H] in
 /-- Coordinate evaluation `(frameAnalysisCLM 𝕜 ψ f) i = ⟪ψ i, f⟫_𝕜` for a Bessel family `ψ`. -/
 theorem frameAnalysisCLM_apply (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (f : H) (i : ι) :
@@ -94,6 +96,7 @@ theorem frameAnalysisCLM_apply (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (f : H) (
   rw [frameAnalysisCLM_def]
   simpa only [scalarGFamily_apply] using
     gAnalysisCLM_apply (isGBesselWithBound_scalarGFamily_iff.mpr hB).isGBessel f i
+
 omit [CompleteSpace H] in
 /-- Agreement of `frameAnalysisCLM 𝕜 ψ` with `hv.analysisCLM` for any `B`-Bessel witness `hv`. -/
 theorem frameAnalysisCLM_eq_isBesselFamily_analysisCLM (hv : IsBesselFamily 𝕜 ψ B) :
@@ -105,20 +108,24 @@ variable (𝕜) in
 `D_ψ : lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] H`, defined as `gSynthesisCLM (scalarGFamily 𝕜 ψ)`. -/
 noncomputable def frameSynthesisCLM (ψ : ι → H) : lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] H :=
   gSynthesisCLM (scalarGFamily 𝕜 ψ)
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.InnerProductSpace.frameSynthesisCLM`. -/
 theorem frameSynthesisCLM_def (ψ : ι → H) :
     frameSynthesisCLM 𝕜 ψ = gSynthesisCLM (scalarGFamily 𝕜 ψ) := by rfl
+
 variable (𝕜) in
 /-- The adjoint of `frameSynthesisCLM 𝕜 ψ` is `frameAnalysisCLM 𝕜 ψ`. -/
 @[simp] theorem adjoint_frameSynthesisCLM (ψ : ι → H) :
     (frameSynthesisCLM 𝕜 ψ).adjoint = frameAnalysisCLM 𝕜 ψ :=
   adjoint_gSynthesisCLM (scalarGFamily 𝕜 ψ)
+
 variable (𝕜) in
 /-- The adjoint of `frameAnalysisCLM 𝕜 ψ` is `frameSynthesisCLM 𝕜 ψ`. -/
 @[simp] theorem adjoint_frameAnalysisCLM (ψ : ι → H) :
     (frameAnalysisCLM 𝕜 ψ).adjoint = frameSynthesisCLM 𝕜 ψ := by
   rw [frameAnalysisCLM_def, frameSynthesisCLM_def, gSynthesisCLM_def]
+
 /-- Action of `frameSynthesisCLM 𝕜 ψ` on a singleton `lp.single 2 i c`. -/
 theorem frameSynthesisCLM_single [DecidableEq ι] (hψ : ∃ B, IsBesselFamily 𝕜 ψ B)
     (i : ι) (c : 𝕜) : frameSynthesisCLM 𝕜 ψ (lp.single 2 i c) = c • ψ i := by
@@ -126,6 +133,7 @@ theorem frameSynthesisCLM_single [DecidableEq ι] (hψ : ∃ B, IsBesselFamily �
   rw [frameSynthesisCLM_def,
     gSynthesisCLM_single (isGBesselWithBound_scalarGFamily_iff.mpr hB).isGBessel,
     adjoint_scalarGFamily_apply]
+
 /-- Unconditional synthesis series `HasSum (fun i ↦ c i • ψ i) (frameSynthesisCLM 𝕜 ψ c)` for a
 Bessel family `ψ`. -/
 theorem hasSum_frameSynthesisCLM (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (c : lp (fun _ : ι ↦ 𝕜) 2) :
@@ -134,6 +142,7 @@ theorem hasSum_frameSynthesisCLM (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (c : lp
   rw [frameSynthesisCLM_def]
   simpa only [adjoint_scalarGFamily_apply] using
     hasSum_gSynthesisCLM (isGBesselWithBound_scalarGFamily_iff.mpr hB).isGBessel c
+
 /-- Agreement of `frameSynthesisCLM 𝕜 ψ` with `hv.synthesisCLM` for any `B`-Bessel witness `hv`. -/
 theorem frameSynthesisCLM_eq_isBesselFamily_synthesisCLM (hv : IsBesselFamily 𝕜 ψ B) :
     frameSynthesisCLM 𝕜 ψ = hv.synthesisCLM := by
@@ -145,17 +154,20 @@ variable (𝕜) in
 defined as `gFrameCLM (scalarGFamily 𝕜 ψ)`. -/
 noncomputable def frameOperatorCLM (ψ : ι → H) : H →L[𝕜] H :=
   gFrameCLM (scalarGFamily 𝕜 ψ)
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.InnerProductSpace.frameOperatorCLM`. -/
 theorem frameOperatorCLM_def (ψ : ι → H) :
     frameOperatorCLM 𝕜 ψ = (frameSynthesisCLM 𝕜 ψ).comp (frameAnalysisCLM 𝕜 ψ) := by
   rw [frameOperatorCLM, gFrameCLM_def, frameSynthesisCLM_def, frameAnalysisCLM_def]
+
 variable (𝕜) in
 /-- Pointwise evaluation `frameOperatorCLM 𝕜 ψ f = frameSynthesisCLM 𝕜 ψ (frameAnalysisCLM 𝕜 ψ f)`.
 -/
 theorem frameOperatorCLM_apply (ψ : ι → H) (f : H) :
     frameOperatorCLM 𝕜 ψ f = frameSynthesisCLM 𝕜 ψ (frameAnalysisCLM 𝕜 ψ f) := by
   rw [frameOperatorCLM_def, ContinuousLinearMap.comp_apply]
+
 /-- Unconditional series representation `HasSum (fun i ↦ ⟪ψ i, f⟫_𝕜 • ψ i) (frameOperatorCLM 𝕜 ψ f)`
 for a Bessel family `ψ`. -/
 theorem hasSum_frameOperatorCLM (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (f : H) :
@@ -164,15 +176,18 @@ theorem hasSum_frameOperatorCLM (hψ : ∃ B, IsBesselFamily 𝕜 ψ B) (f : H) 
   rw [frameOperatorCLM]
   simpa only [adjoint_scalarGFamily_apply, scalarGFamily_apply] using
     hasSum_gFrameCLM (isGBesselWithBound_scalarGFamily_iff.mpr hB).isGBessel f
+
 variable (𝕜) in
 /-- Self-adjointness of `frameOperatorCLM 𝕜 ψ`. -/
 theorem isSelfAdjoint_frameOperatorCLM (ψ : ι → H) : IsSelfAdjoint (frameOperatorCLM 𝕜 ψ) :=
   isSelfAdjoint_gFrameCLM (scalarGFamily 𝕜 ψ)
+
 variable (𝕜) in
 /-- Positivity of `frameOperatorCLM 𝕜 ψ`. -/
 theorem isPositive_frameOperatorCLM (ψ : ι → H) :
     ContinuousLinearMap.IsPositive (frameOperatorCLM 𝕜 ψ) :=
   isPositive_gFrameCLM (scalarGFamily 𝕜 ψ)
+
 /-- Agreement of `frameOperatorCLM 𝕜 ψ` with `hv.frameCLM` for any `B`-Bessel witness `hv`. -/
 theorem frameOperatorCLM_eq_isBesselFamily_frameCLM (hv : IsBesselFamily 𝕜 ψ B) :
     frameOperatorCLM 𝕜 ψ = hv.frameCLM := by
@@ -183,13 +198,16 @@ variable (𝕜) in
 /-- The canonical dual frame `i ↦ S_ψ⁻¹ (ψ i)` associated with a vector family `ψ : ι → H`. -/
 noncomputable def canonicalDualFrame (ψ : ι → H) (i : ι) : H :=
   Ring.inverse (frameOperatorCLM 𝕜 ψ) (ψ i)
+
 variable (𝕜) in
 /-- Definitional equation for `PaperLib.InnerProductSpace.canonicalDualFrame`. -/
 theorem canonicalDualFrame_def (ψ : ι → H) :
     canonicalDualFrame 𝕜 ψ = fun i ↦ Ring.inverse (frameOperatorCLM 𝕜 ψ) (ψ i) := by rfl
+
 /-- Pointwise evaluation `canonicalDualFrame 𝕜 ψ i = Ring.inverse (frameOperatorCLM 𝕜 ψ) (ψ i)`. -/
 @[grind =] theorem canonicalDualFrame_apply (ψ : ι → H) (i : ι) :
     canonicalDualFrame 𝕜 ψ i = Ring.inverse (frameOperatorCLM 𝕜 ψ) (ψ i) := by rfl
+
 /-- The scalar g-family of `canonicalDualFrame 𝕜 ψ` coincides with the canonical dual g-frame of
 `scalarGFamily 𝕜 ψ`. -/
 theorem scalarGFamily_canonicalDualFrame (ψ : ι → H) :
@@ -197,11 +215,13 @@ theorem scalarGFamily_canonicalDualFrame (ψ : ι → H) :
   ext i f
   simp only [scalarGFamily_apply, canonicalDualFrame_apply, canonicalDualGFrame_apply]
   exact (isSelfAdjoint_ringInverse_gFrameCLM (scalarGFamily 𝕜 ψ)).isSymmetric (ψ i) f
+
 /-- The canonical dual of an `(A, B)`-Hilbert frame is a `(B⁻¹, A⁻¹)`-Hilbert frame. -/
 theorem isHilbertFrame_canonicalDualFrame (hψ : IsHilbertFrame 𝕜 ψ A B) :
     IsHilbertFrame 𝕜 (canonicalDualFrame 𝕜 ψ) B⁻¹ A⁻¹ := by
   rw [← isGFrameWithBounds_scalarGFamily_iff, scalarGFamily_canonicalDualFrame]
   exact (isGFrameWithBounds_scalarGFamily_iff.mpr hψ).canonicalDualGFrame
+
 /-- Factorization `frameAnalysisCLM 𝕜 (canonicalDualFrame 𝕜 ψ) = frameAnalysisCLM 𝕜 ψ ∘ S_ψ⁻¹`
 for a Hilbert frame `ψ`. -/
 theorem frameAnalysisCLM_canonicalDualFrame (hψ : ∃ A B, IsHilbertFrame 𝕜 ψ A B) :
@@ -210,6 +230,7 @@ theorem frameAnalysisCLM_canonicalDualFrame (hψ : ∃ A B, IsHilbertFrame 𝕜 
   rw [frameAnalysisCLM_def, scalarGFamily_canonicalDualFrame,
     gAnalysisCLM_canonicalDualGFrame (isGFrame_scalarGFamily_iff.mpr hψ)]
   rfl
+
 /-- Factorization `frameSynthesisCLM 𝕜 (canonicalDualFrame 𝕜 ψ) = S_ψ⁻¹ ∘ frameSynthesisCLM 𝕜 ψ`
 for a Hilbert frame `ψ`. -/
 theorem frameSynthesisCLM_canonicalDualFrame (hψ : ∃ A B, IsHilbertFrame 𝕜 ψ A B) :
@@ -220,6 +241,7 @@ theorem frameSynthesisCLM_canonicalDualFrame (hψ : ∃ A B, IsHilbertFrame 𝕜
   rw [← adjoint_frameAnalysisCLM, frameAnalysisCLM_canonicalDualFrame hψ,
     ContinuousLinearMap.adjoint_comp, ← ContinuousLinearMap.star_eq_adjoint, hsa.star_eq,
     adjoint_frameAnalysisCLM]
+
 /-- Unconditional canonical dual frame reconstruction
 `HasSum (fun i ↦ ⟪canonicalDualFrame 𝕜 ψ i, f⟫_𝕜 • ψ i) f` for a Hilbert frame `ψ`. -/
 theorem hasSum_canonicalDualFrame_reconstruct_left (hψ : ∃ A B, IsHilbertFrame 𝕜 ψ A B) (f : H) :
@@ -227,6 +249,7 @@ theorem hasSum_canonicalDualFrame_reconstruct_left (hψ : ∃ A B, IsHilbertFram
   have h := hasSum_canonicalDualGFrame_right (isGFrame_scalarGFamily_iff.mpr hψ) f
   simpa only [← scalarGFamily_canonicalDualFrame, scalarGFamily_apply,
     adjoint_scalarGFamily_apply] using h
+
 /-- Unconditional canonical dual frame reconstruction
 `HasSum (fun i ↦ ⟪ψ i, f⟫_𝕜 • canonicalDualFrame 𝕜 ψ i) f` for a Hilbert frame `ψ`. -/
 theorem hasSum_canonicalDualFrame_reconstruct_right (hψ : ∃ A B, IsHilbertFrame 𝕜 ψ A B) (f : H) :
@@ -379,14 +402,17 @@ classical Riesz basis `ψ`. -/
 noncomputable def frameSynthesisEquiv (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     lp (fun _ : ι ↦ 𝕜) 2 ≃L[𝕜] H :=
   gSynthesisEquiv (isGRieszBasis_scalarGFamily_iff.mpr hψ)
+
 /-- The underlying continuous linear map of `frameSynthesisEquiv hψ` is `frameSynthesisCLM 𝕜 ψ`. -/
 @[simp] theorem coe_frameSynthesisEquiv (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     (frameSynthesisEquiv hψ : lp (fun _ : ι ↦ 𝕜) 2 →L[𝕜] H) = frameSynthesisCLM 𝕜 ψ :=
   coe_gSynthesisEquiv (isGRieszBasis_scalarGFamily_iff.mpr hψ)
+
 /-- Pointwise evaluation of `frameSynthesisEquiv hψ` agrees with `frameSynthesisCLM 𝕜 ψ`. -/
 @[simp] theorem frameSynthesisEquiv_apply (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B)
     (c : lp (fun _ : ι ↦ 𝕜) 2) : frameSynthesisEquiv hψ c = frameSynthesisCLM 𝕜 ψ c := by
   rw [frameSynthesisEquiv, gSynthesisEquiv_apply, frameSynthesisCLM_def]
+
 /-- Inverse formula `D_ψ⁻¹ = C_ψ ∘ S_ψ⁻¹` for a classical Riesz basis `ψ`. -/
 theorem frameSynthesisEquiv_symm_toCLM (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     (frameSynthesisEquiv hψ).symm.toContinuousLinearMap =
@@ -398,14 +424,17 @@ classical Riesz basis `ψ`. -/
 noncomputable def frameAnalysisEquiv (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     H ≃L[𝕜] lp (fun _ : ι ↦ 𝕜) 2 :=
   gAnalysisEquiv (isGRieszBasis_scalarGFamily_iff.mpr hψ)
+
 /-- The underlying continuous linear map of `frameAnalysisEquiv hψ` is `frameAnalysisCLM 𝕜 ψ`. -/
 @[simp] theorem coe_frameAnalysisEquiv (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     (frameAnalysisEquiv hψ : H →L[𝕜] lp (fun _ : ι ↦ 𝕜) 2) = frameAnalysisCLM 𝕜 ψ :=
   coe_gAnalysisEquiv (isGRieszBasis_scalarGFamily_iff.mpr hψ)
+
 /-- Pointwise evaluation of `frameAnalysisEquiv hψ` agrees with `frameAnalysisCLM 𝕜 ψ`. -/
 @[simp] theorem frameAnalysisEquiv_apply (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) (f : H) :
     frameAnalysisEquiv hψ f = frameAnalysisCLM 𝕜 ψ f := by
   rw [frameAnalysisEquiv, gAnalysisEquiv_apply, frameAnalysisCLM_def]
+
 /-- Inverse formula `C_ψ⁻¹ = S_ψ⁻¹ ∘ D_ψ` for a classical Riesz basis `ψ`. -/
 theorem frameAnalysisEquiv_symm_toCLM (hψ : ∃ A B, IsRieszBasis 𝕜 ψ A B) :
     (frameAnalysisEquiv hψ).symm.toContinuousLinearMap =
@@ -564,16 +593,19 @@ operator of a fusion Riesz basis `(V, v)`. -/
 noncomputable def fusionSynthesisEquiv (hV : IsFusionRieszBasis V v) :
     lp (fun i ↦ V i) 2 ≃L[𝕜] H :=
   gSynthesisEquiv (isFusionRieszBasis_iff_isGRieszBasis.mp hV).2
+
 /-- The underlying continuous linear map of `fusionSynthesisEquiv hV` is `fusionSynthesisCLM V v`.
 -/
 @[simp] theorem coe_fusionSynthesisEquiv (hV : IsFusionRieszBasis V v) :
     (fusionSynthesisEquiv hV : lp (fun i ↦ V i) 2 →L[𝕜] H) = fusionSynthesisCLM V v := by
   rw [fusionSynthesisCLM_def]
   exact coe_gSynthesisEquiv (isFusionRieszBasis_iff_isGRieszBasis.mp hV).2
+
 /-- Pointwise evaluation of `fusionSynthesisEquiv hV` agrees with `fusionSynthesisCLM V v`. -/
 @[simp] theorem fusionSynthesisEquiv_apply (hV : IsFusionRieszBasis V v)
     (g : lp (fun i ↦ V i) 2) : fusionSynthesisEquiv hV g = fusionSynthesisCLM V v g := by
   rw [fusionSynthesisEquiv, gSynthesisEquiv_apply, fusionSynthesisCLM_def]
+
 /-- Inverse formula `D_V⁻¹ = C_V ∘ S_V⁻¹` for a fusion Riesz basis `(V, v)`. -/
 theorem fusionSynthesisEquiv_symm_toCLM (hV : IsFusionRieszBasis V v) :
     (fusionSynthesisEquiv hV).symm.toContinuousLinearMap =
@@ -586,16 +618,19 @@ operator of a fusion Riesz basis `(V, v)`. -/
 noncomputable def fusionAnalysisEquiv (hV : IsFusionRieszBasis V v) :
     H ≃L[𝕜] lp (fun i ↦ V i) 2 :=
   gAnalysisEquiv (isFusionRieszBasis_iff_isGRieszBasis.mp hV).2
+
 /-- The underlying continuous linear map of `fusionAnalysisEquiv hV` is `fusionAnalysisCLM V v`.
 -/
 @[simp] theorem coe_fusionAnalysisEquiv (hV : IsFusionRieszBasis V v) :
     (fusionAnalysisEquiv hV : H →L[𝕜] lp (fun i ↦ V i) 2) = fusionAnalysisCLM V v := by
   rw [fusionAnalysisCLM_def]
   exact coe_gAnalysisEquiv (isFusionRieszBasis_iff_isGRieszBasis.mp hV).2
+
 /-- Pointwise evaluation of `fusionAnalysisEquiv hV` agrees with `fusionAnalysisCLM V v`. -/
 @[simp] theorem fusionAnalysisEquiv_apply (hV : IsFusionRieszBasis V v) (f : H) :
     fusionAnalysisEquiv hV f = fusionAnalysisCLM V v f := by
   rw [fusionAnalysisEquiv, gAnalysisEquiv_apply, fusionAnalysisCLM_def]
+
 /-- Inverse formula `C_V⁻¹ = S_V⁻¹ ∘ D_V` for a fusion Riesz basis `(V, v)`. -/
 theorem fusionAnalysisEquiv_symm_toCLM (hV : IsFusionRieszBasis V v) :
     (fusionAnalysisEquiv hV).symm.toContinuousLinearMap =

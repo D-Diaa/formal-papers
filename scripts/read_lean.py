@@ -54,6 +54,7 @@ from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -967,7 +968,7 @@ def _candidate_module_roots(
     rp = r.resolve()
     if rp not in seen:
       seen.add(rp)
-      dedup.append(rp)
+      dedup.append(r)
   return canon, dedup
 
 
@@ -1106,19 +1107,25 @@ def resolve_lean_targets(
   for cand in file_cands:
     if cand.is_file():
       res = cand.resolve()
-      return [(res, _display_rel(res, disp_cwd, repo_root))], inline_ranges, ""
+      return [(res, _display_rel(res, disp_cwd, repo_root, logical=cand))], inline_ranges, ""
 
   # Directory path target (e.g. `PaperLib/MyTopic/` or `PaperLib/MyTopic:1-80`): expand direct `*.lean`.
   if is_path_like and not target.endswith(".lean"):
     for cand in raw_cands:
       if cand.is_dir():
-        direct = sorted(p.resolve() for p in cand.iterdir() if p.is_file() and p.suffix == ".lean")
+        direct = sorted(
+            (p for p in cand.iterdir() if p.is_file() and p.suffix == ".lean"),
+            key=lambda p: p.name,
+        )
         if direct:
-          return [(p, _display_rel(p, disp_cwd, repo_root)) for p in direct], inline_ranges, ""
+          return [
+              (p.resolve(), _display_rel(p.resolve(), disp_cwd, repo_root, logical=p))
+              for p in direct
+          ], inline_ranges, ""
         subdirs = sorted(
             p.name for p in cand.iterdir() if p.is_dir() and not p.name.startswith(".")
         )
-        disp_d = _display_rel(cand.resolve(), disp_cwd, repo_root)
+        disp_d = _display_rel(cand.resolve(), disp_cwd, repo_root, logical=cand)
         if subdirs:
           shown = ", ".join(f"`{disp_d}/{s}/`" for s in subdirs[:8])
           more = f" ({len(subdirs)} total)" if len(subdirs) > 8 else ""
@@ -1134,19 +1141,32 @@ def resolve_lean_targets(
       cand = root / rel_lean
       if cand.is_file():
         res = cand.resolve()
-        return [(res, _display_rel(res, disp_cwd, repo_root))], inline_ranges, ""
+        return [(res, _display_rel(res, disp_cwd, repo_root, logical=cand))], inline_ranges, ""
 
   err = _diagnose_missing_target(target, segs, bases, decl_patterns=decl_patterns)
   return [], inline_ranges, err
 
 
-def _display_rel(resolved: Path, cwd: Path, repo_root: Path) -> str:
+def _display_rel(
+    resolved: Path, cwd: Path, repo_root: Path, *, logical: Path | None = None
+) -> str:
+  if logical is not None:
+    norm = Path(os.path.abspath(logical))
+    for base in (cwd, repo_root):
+      try:
+        return norm.relative_to(Path(os.path.abspath(base))).as_posix()
+      except ValueError:
+        continue
   for base in (cwd.resolve(), repo_root.resolve()):
     try:
       return resolved.relative_to(base).as_posix()
     except ValueError:
       continue
   return str(resolved)
+
+
+def _hide_unlimited_hint() -> bool:
+  return os.environ.get("FORMAL_PAPERS_NO_PUSH", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _format_range_tag(ranges: Sequence[LineRange], total_lines: int) -> str:
@@ -1367,13 +1387,16 @@ def read_lean_file(
   lines_out = [header, *output_lines]
   if truncated and next_orig_line is not None:
     cont = f"`{disp}:{next_orig_line}`" if batch_mode else f"`-L {next_orig_line}`"
+    hide_zero = _hide_unlimited_hint()
     if trunc_reason == "bytes":
+      extra = "" if hide_zero else " or `--max-bytes 0`"
       lines_out.append(
-          f"... [truncated at {emitted_count} emitted lines / {max_bytes}B; continue with {cont} or `--max-bytes 0`]"
+          f"... [truncated at {emitted_count} emitted lines / {max_bytes}B; continue with {cont}{extra}]"
       )
     else:
+      extra = "" if hide_zero else " or `--max-lines 0`"
       lines_out.append(
-          f"... [truncated at {max_lines} emitted lines; continue with {cont} or `--max-lines 0`]"
+          f"... [truncated at {max_lines} emitted lines; continue with {cont}{extra}]"
       )
   return ReadLeanResult(
       display_path=disp,
@@ -1552,9 +1575,10 @@ def main(argv: Sequence[str] | None = None) -> int:
       jobs = jobs[:max_jobs]
       shown = ", ".join(d for _, d, _ in omitted_jobs[:5])
       more = f", +{len(omitted_jobs) - 5} more" if len(omitted_jobs) > 5 else ""
+      extra = "" if _hide_unlimited_hint() else " or pass `--max-bytes 0`"
       batch_footer = (
           f"... [batch capped at {eff_max_bytes}B; {len(omitted_jobs)} more target(s) not shown: "
-          f"{shown}{more} — re-run them or pass `--max-bytes 0`]"
+          f"{shown}{more} — re-run them{extra}]"
       )
       eff_budget = max(
           _MIN_BATCH_TARGET_BYTES, eff_max_bytes - len(batch_footer.encode("utf-8")) - 2

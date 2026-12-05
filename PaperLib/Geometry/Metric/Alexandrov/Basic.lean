@@ -65,6 +65,7 @@ private lemma mono_Icc {f f' : ℝ → ℝ} (a b : ℝ) (hd : ∀ t, HasDerivAt 
   monotoneOn_of_deriv_nonneg (convex_Icc a b) (fun t _ ↦ (hd t).continuousAt.continuousWithinAt)
     (fun t _ ↦ (hd t).differentiableAt.differentiableWithinAt)
     fun t ht ↦ (hd t).deriv.symm ▸ hp t (by rwa [interior_Icc] at ht)
+
 private lemma anti_Icc {f f' : ℝ → ℝ} (a b : ℝ) (hd : ∀ t, HasDerivAt f (f' t) t)
     (hp : ∀ t ∈ Ioo a b, f' t ≤ 0) : AntitoneOn f (Icc a b) :=
   antitoneOn_of_deriv_nonpos (convex_Icc a b) (fun t _ ↦ (hd t).continuousAt.continuousWithinAt)
@@ -74,6 +75,7 @@ private lemma anti_Icc {f f' : ℝ → ℝ} (a b : ℝ) (hd : ∀ t, HasDerivAt 
 private noncomputable def modelSin (k t : ℝ) : ℝ :=
   if k < 0 then Real.sinh (Real.sqrt (-k) * t) / Real.sqrt (-k)
   else if k = 0 then t else Real.sin (Real.sqrt k * t) / Real.sqrt k
+
 private noncomputable def modelCos (k t : ℝ) : ℝ :=
   if k < 0 then Real.cosh (Real.sqrt (-k) * t)
   else if k = 0 then 1 else Real.cos (Real.sqrt k * t)
@@ -275,6 +277,7 @@ private lemma sinh_div_self_le_of_le {u v : ℝ} (hu : 0 < u) (huv : u ≤ v) :
     Real.sinh u / u ≤ Real.sinh v / v := by
   simpa [modelSin] using monotoneOn_modelSin_div (k₁ := -1) (k₂ := 0) (b := v + 1)
     (by norm_num) (by norm_num) ⟨hu, by linarith⟩ ⟨hu.trans_le huv, by linarith⟩ huv
+
 private lemma one_le_sinh_div_self {u : ℝ} (hu : 0 < u) : 1 ≤ Real.sinh u / u :=
   (one_le_div hu).2 (by simpa [Real.sinh_zero] using Real.sinh_sub_id_strictMono.monotone hu.le)
 
@@ -307,6 +310,7 @@ lemma comparisonCosK_def (k : ℝ) (p x y : X) : comparisonCosK k p x y =
 
 /-- Constant-curvature-$k$ comparison angle $\tilde{\angle}_k(x p y) \in [0, \pi]$. -/
 noncomputable def comparisonAngleK (k : ℝ) (p x y : X) : ℝ := Real.arccos (comparisonCosK k p x y)
+
 lemma comparisonAngleK_def (k : ℝ) (p x y : X) :
     comparisonAngleK k p x y = Real.arccos (comparisonCosK k p x y) := by rfl
 
@@ -327,44 +331,58 @@ private lemma comparisonCosK_eq_realCosK (k : ℝ) (p x y : X) :
 
 @[simp, grind =] lemma comparisonCosK_zero (p x y : X) :
     comparisonCosK 0 p x y = comparisonCos p x y := by simp [comparisonCosK_def]
+
 @[simp, grind =] lemma comparisonAngleK_zero (p x y : X) :
     comparisonAngleK 0 p x y = comparisonAngle p x y := by
   simp [comparisonAngleK_def, comparisonAngle_def]
+
 @[simp, grind =] lemma comparisonCosK_neg_one (p x y : X) :
     comparisonCosK (-1) p x y = hypComparisonCos p x y := by
   rw [comparisonCosK_def, hypComparisonCos_def]; norm_num
+
 @[simp, grind =] lemma comparisonAngleK_neg_one (p x y : X) :
     comparisonAngleK (-1) p x y = hypComparisonAngle p x y := by
   simp [comparisonAngleK_def, hypComparisonAngle_def]
+
 lemma comparisonCosK_of_neg {k : ℝ} (hk : k < 0) (p x y : X) :
     comparisonCosK k p x y = (Real.cosh (Real.sqrt (-k) * dist p x) *
       Real.cosh (Real.sqrt (-k) * dist p y) - Real.cosh (Real.sqrt (-k) * dist x y)) /
       (Real.sinh (Real.sqrt (-k) * dist p x) * Real.sinh (Real.sqrt (-k) * dist p y)) := by
   rw [comparisonCosK_def]; simp only [hk, ↓reduceIte]
+
 lemma comparisonCosK_comm (k : ℝ) (p x y : X) :
     comparisonCosK k p x y = comparisonCosK k p y x := by
   rw [comparisonCosK_def, comparisonCosK_def]; split_ifs
   · rw [dist_comm x y]; ring
   · exact comparisonCos_comm p x y
   · rw [dist_comm x y]; ring
+
 lemma comparisonAngleK_comm (k : ℝ) (p x y : X) :
     comparisonAngleK k p x y = comparisonAngleK k p y x := by
   rw [comparisonAngleK_def, comparisonAngleK_def, comparisonCosK_comm]
+
 private lemma comparisonCosK_eq_zero_of_dist_left (k : ℝ) {p x y : X} (hx : dist p x = 0) :
     comparisonCosK k p x y = 0 := by
   rw [comparisonCosK_def, hx]; split_ifs <;> simp [comparisonCos_def, hx]
+
 @[simp, grind =] lemma comparisonCosK_left_self (k : ℝ) (p y : X) : comparisonCosK k p p y = 0 :=
   comparisonCosK_eq_zero_of_dist_left k (dist_self p)
+
 @[simp, grind =] lemma comparisonCosK_right_self (k : ℝ) (p x : X) :
     comparisonCosK k p x p = 0 := by rw [comparisonCosK_comm]; exact comparisonCosK_left_self k p x
+
 @[simp, grind =] lemma comparisonAngleK_left_self (k : ℝ) (p y : X) :
     comparisonAngleK k p p y = Real.pi / 2 := by simp [comparisonAngleK_def]
+
 @[simp, grind =] lemma comparisonAngleK_right_self (k : ℝ) (p x : X) :
     comparisonAngleK k p x p = Real.pi / 2 := by simp [comparisonAngleK_def]
+
 lemma comparisonAngleK_nonneg (k : ℝ) (p x y : X) : 0 ≤ comparisonAngleK k p x y :=
   Real.arccos_nonneg _
+
 lemma comparisonAngleK_le_pi (k : ℝ) (p x y : X) : comparisonAngleK k p x y ≤ Real.pi :=
   Real.arccos_le_pi _
+
 lemma comparisonCosK_mem_Icc {k : ℝ} (p x y : X)
     (hdom : 0 < k → dist p x < Real.pi / Real.sqrt k ∧ dist p y < Real.pi / Real.sqrt k ∧
       dist p x + dist p y + dist x y ≤ 2 * Real.pi / Real.sqrt k) :
@@ -376,13 +394,16 @@ lemma comparisonCosK_mem_Icc {k : ℝ} (p x y : X)
   rw [comparisonCosK_eq_realCosK]; exact realCosK_mem_Icc hpx hpy
     (by simpa only [dist_comm x p, dist_comm y p] using abs_dist_sub_le x y p)
     (by simpa only [dist_comm x p] using dist_triangle x p y) hdom
+
 lemma comparisonCosK_mem_Icc_of_nonpos {k : ℝ} (hk : k ≤ 0) (p x y : X) :
     comparisonCosK k p x y ∈ Icc (-1 : ℝ) 1 :=
   comparisonCosK_mem_Icc p x y fun h ↦ absurd h (not_lt.2 hk)
+
 lemma cos_comparisonAngleK_of_nonpos {k : ℝ} (hk : k ≤ 0) (p x y : X) :
     Real.cos (comparisonAngleK k p x y) = comparisonCosK k p x y :=
   Real.cos_arccos (comparisonCosK_mem_Icc_of_nonpos hk p x y).1
     (comparisonCosK_mem_Icc_of_nonpos hk p x y).2
+
 lemma cos_comparisonAngleK_of_pos {k : ℝ} {p x y : X}
     (hx : dist p x < Real.pi / Real.sqrt k) (hy : dist p y < Real.pi / Real.sqrt k)
     (hperi : dist p x + dist p y + dist x y ≤ 2 * Real.pi / Real.sqrt k) :
@@ -436,6 +457,7 @@ theorem comparisonCosK_of_dist_eq_mul {Y : Type*} [PseudoMetricSpace Y] {f : X �
     have hsq : Real.sqrt (c ^ 2 * k) = Real.sqrt k * c := by
       rw [mul_comm, Real.sqrt_mul hk.le, Real.sqrt_sq hc.le]
     simp only [not_lt.2 hk.le, hk.ne', not_lt.2 hck.le, hck.ne', ↓reduceIte, hf, hsq, mul_assoc]
+
 theorem comparisonAngleK_of_dist_eq_mul {Y : Type*} [PseudoMetricSpace Y] {f : X → Y} {c : ℝ}
     (hc : 0 < c) (hf : ∀ u v : X, dist (f u) (f v) = c * dist u v) (k : ℝ) (p x y : X) :
     comparisonAngleK k (f p) (f x) (f y) = comparisonAngleK (c ^ 2 * k) p x y := by
@@ -461,9 +483,11 @@ theorem comparisonAngleK_mono_k {k₁ k₂ : ℝ} (h12 : k₁ ≤ k₂) (p x y :
       dist p x + dist p y + dist x y ≤ 2 * Real.pi / Real.sqrt k₂) :
     comparisonAngleK k₁ p x y ≤ comparisonAngleK k₂ p x y :=
   Real.arccos_le_arccos (comparisonCosK_anti_k h12 p x y hdom)
+
 theorem comparisonAngleK_mono_k_of_nonpos {k₁ k₂ : ℝ} (h12 : k₁ ≤ k₂) (hk₂ : k₂ ≤ 0) (p x y : X) :
     comparisonAngleK k₁ p x y ≤ comparisonAngleK k₂ p x y :=
   comparisonAngleK_mono_k h12 p x y fun h ↦ absurd h (not_lt.2 hk₂)
+
 theorem comparisonAngleK_le_comparisonAngle_of_nonpos {k : ℝ} (hk : k ≤ 0) (p x y : X) :
     comparisonAngleK k p x y ≤ comparisonAngle p x y := by
   simpa using comparisonAngleK_mono_k_of_nonpos hk le_rfl p x y
@@ -551,11 +575,13 @@ theorem comparisonCosK_eq_neg_one_iff_of_nonpos {k : ℝ} (hk : k ≤ 0) {p x y 
   change comparisonCosK k p x y = -1 ↔
     Real.sqrt (-k) * dist x y = Real.sqrt (-k) * dist x p + Real.sqrt (-k) * dist p y at hiff
   rwa [← mul_add, mul_right_inj' hr.ne'] at hiff
+
 theorem comparisonAngleK_eq_pi_iff_of_nonpos {k : ℝ} (hk : k ≤ 0) {p x y : X}
     (hx : x ≠ p) (hy : y ≠ p) :
     comparisonAngleK k p x y = Real.pi ↔ dist x y = dist x p + dist p y := by
   rw [comparisonAngleK_def, Real.arccos_eq_pi, ← comparisonCosK_eq_neg_one_iff_of_nonpos hk hx hy]
   exact ⟨fun h ↦ le_antisymm h (comparisonCosK_mem_Icc_of_nonpos hk p x y).1, fun h ↦ h.le⟩
+
 theorem continuousAt_comparisonCosK {k : ℝ} {p x y : X} (hx : x ≠ p) (hy : y ≠ p)
     (hdom : 0 < k → dist p x < Real.pi / Real.sqrt k ∧ dist p y < Real.pi / Real.sqrt k) :
     ContinuousAt (fun q : X × X × X ↦ comparisonCosK k q.1 q.2.1 q.2.2) (p, x, y) := by
@@ -567,6 +593,7 @@ theorem continuousAt_comparisonCosK {k : ℝ} {p x y : X} (hx : x ≠ p) (hy : y
   · simp only [comparisonCosK_def, not_lt.2 hk.le, hk.ne', ↓reduceIte]
     fun_prop (disch := exact (mul_pos (sin_mul_pos_of_dom hk (dist_pos.2 hx.symm) (hdom hk).1)
       (sin_mul_pos_of_dom hk (dist_pos.2 hy.symm) (hdom hk).2)).ne')
+
 theorem continuousAt_comparisonAngleK {k : ℝ} {p x y : X} (hx : x ≠ p) (hy : y ≠ p)
     (hdom : 0 < k → dist p x < Real.pi / Real.sqrt k ∧ dist p y < Real.pi / Real.sqrt k) :
     ContinuousAt (fun q : X × X × X ↦ comparisonAngleK k q.1 q.2.1 q.2.2) (p, x, y) :=
@@ -598,15 +625,18 @@ variable {X : Type*} [MetricSpace X]
         dist p b < Real.pi / Real.sqrt k ∧ dist p c < Real.pi / Real.sqrt k) →
         comparisonAngleK k p a b + comparisonAngleK k p b c + comparisonAngleK k p c a ≤
           2 * Real.pi := by rfl
+
 lemma IsCBB.dist_le_pi_div_sqrt {k : ℝ} (h : IsCBB k X) (hk : 0 < k) (x y : X) :
     dist x y ≤ Real.pi / Real.sqrt k := by
   have hp := h.1 hk x y y; rw [dist_self, add_zero, dist_comm y x, mul_div_assoc] at hp; linarith
+
 theorem isCBB_iff_of_nonpos {k : ℝ} (hk : k ≤ 0) : IsCBB k X ↔
     ∀ p a b c : X, a ≠ p → b ≠ p → c ≠ p →
       comparisonAngleK k p a b + comparisonAngleK k p b c + comparisonAngleK k p c a ≤
         2 * Real.pi :=
   ⟨fun ⟨_, hs⟩ p a b c ha hb hc ↦ hs p a b c ha hb hc fun h ↦ absurd h (not_lt.2 hk),
     fun hs ↦ ⟨fun h ↦ absurd h (not_lt.2 hk), fun p a b c ha hb hc _ ↦ hs p a b c ha hb hc⟩⟩
+
 theorem isCBB_zero_iff : IsCBB 0 X ↔ ∀ p a b c : X, a ≠ p → b ≠ p → c ≠ p →
     comparisonAngle p a b + comparisonAngle p b c + comparisonAngle p c a ≤ 2 * Real.pi := by simp
 
@@ -842,12 +872,15 @@ variable {X : Type u} [MetricSpace X]
 
 @[simp, grind =] lemma isAlexandrovSpace_iff {k : ℝ} : IsAlexandrovSpace k X ↔
     CompleteSpace X ∧ LocallyCompactSpace X ∧ TauCeti.IsLengthSpace X ∧ IsCBB k X := by rfl
+
 theorem IsAlexandrovSpace.properSpace {k : ℝ} (h : IsAlexandrovSpace k X) : ProperSpace X :=
   have := h.1; have := h.2.1; have := h.2.2.1
   TauCeti.IsLengthSpace.properSpace_of_locallyCompactSpace
+
 theorem IsAlexandrovSpace.isGeodesicSpace {k : ℝ} (h : IsAlexandrovSpace k X) :
     TauCeti.IsGeodesicSpace X :=
   have := h.properSpace; have := h.2.2.1; TauCeti.IsLengthSpace.isGeodesicSpace_of_properSpace
+
 theorem IsAlexandrovSpace.mono {k₁ k₂ : ℝ} (h : IsAlexandrovSpace k₂ X) (h12 : k₁ ≤ k₂) :
     IsAlexandrovSpace k₁ X := have := h.isGeodesicSpace; ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.mono h12⟩
 
@@ -885,9 +918,11 @@ theorem IsAlexandrovSpace.of_dist_eq_mul {Y : Type*} [MetricSpace Y] {k c : ℝ}
 @[simp, grind =] lemma isAlexandrovSpaceOfDim_iff {k : ℝ} {n : ℕ} :
     IsAlexandrovSpaceOfDim k n X ↔ IsAlexandrovSpace k X ∧ dimH (Set.univ : Set X) = (n : ℝ≥0∞) :=
   by rfl
+
 theorem IsAlexandrovSpaceOfDim.mono {k₁ k₂ : ℝ} {n : ℕ}
     (h : IsAlexandrovSpaceOfDim k₂ n X) (h12 : k₁ ≤ k₂) : IsAlexandrovSpaceOfDim k₁ n X :=
   ⟨h.1.mono h12, h.2⟩
+
 theorem IsAlexandrovSpaceOfDim.of_dist_eq_mul {Y : Type*} [MetricSpace Y] {k c : ℝ} {n : ℕ}
     (hc : 0 < c) (e : X ≃ Y) (he : ∀ u v : X, dist (e u) (e v) = c * dist u v)
     (h : IsAlexandrovSpaceOfDim k n X) : IsAlexandrovSpaceOfDim (k / c ^ 2) n Y := by
@@ -895,6 +930,7 @@ theorem IsAlexandrovSpaceOfDim.of_dist_eq_mul {Y : Type*} [MetricSpace Y] {k c :
   exact ⟨h.1.of_dist_eq_mul hc e he, (le_antisymm
     (by simpa [e.range_eq_univ] using he_lip.dimH_image_le Set.univ)
     (by simpa [e.symm.range_eq_univ] using he_symm_lip.dimH_image_le Set.univ)).trans h.2⟩
+
 theorem IsAlexandrovSpaceOfDim.exists_rescale {k c : ℝ} {n : ℕ} (hc : 0 < c)
     (h : IsAlexandrovSpaceOfDim k n X) :
     ∃ (Y : Type u) (_ : MetricSpace Y) (e : X ≃ Y),
@@ -925,10 +961,12 @@ section Witnesses
 theorem isCBB_euclideanSpace_of_nonpos {k : ℝ} (hk : k ≤ 0) (n : ℕ) :
     IsCBB k (EuclideanSpace ℝ (Fin n)) :=
   (isCBB_zero_iff_isCBBZeroSpace.2 inferInstance).mono_of_nonpos hk le_rfl
+
 theorem isAlexandrovSpaceOfDim_euclideanSpace_of_nonpos {k : ℝ} (hk : k ≤ 0) (n : ℕ) :
     IsAlexandrovSpaceOfDim k n (EuclideanSpace ℝ (Fin n)) :=
   ⟨⟨inferInstance, inferInstance, inferInstance, isCBB_euclideanSpace_of_nonpos hk n⟩, by
     rw [Real.dimH_univ_eq_finrank, finrank_euclideanSpace_fin]⟩
+
 theorem isAlexandrovSpaceOfDim_real_of_nonpos {k : ℝ} (hk : k ≤ 0) :
     IsAlexandrovSpaceOfDim k 1 ℝ :=
   ⟨⟨inferInstance, inferInstance, inferInstance,

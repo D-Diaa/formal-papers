@@ -64,32 +64,39 @@ variable {α β : Type*}
 words has equal length. -/
 @[expose] def IsHomogeneousRel (rels : FreeMonoid α → FreeMonoid α → Prop) : Prop :=
   ∀ ⦃u v : FreeMonoid α⦄, rels u v → u.toList.length = v.toList.length
+
 /-- Definitional unfolding of `PaperLib.FreeMonoid.IsHomogeneousRel`. -/
 theorem isHomogeneousRel_def (rels : FreeMonoid α → FreeMonoid α → Prop) :
     IsHomogeneousRel rels =
       ∀ ⦃u v : FreeMonoid α⦄, rels u v → u.toList.length = v.toList.length := rfl
+
 /-- Characterization of `PaperLib.FreeMonoid.IsHomogeneousRel`. -/
 @[grind =] theorem isHomogeneousRel_iff (rels : FreeMonoid α → FreeMonoid α → Prop) :
     IsHomogeneousRel rels ↔
       ∀ ⦃u v : FreeMonoid α⦄, rels u v → u.toList.length = v.toList.length := Iff.rfl
+
 /-- The empty relation on `FreeMonoid α` is homogeneous. -/
 theorem isHomogeneousRel_bot : IsHomogeneousRel (α := α) (fun _ _ ↦ False) := fun _ _ h ↦ h.elim
+
 /-- Pushforward of a homogeneous relation along `f : α → β` remains homogeneous. -/
 theorem IsHomogeneousRel.mapRel {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : IsHomogeneousRel rels) (f : α → β) : IsHomogeneousRel (mapRel f rels) := by
   rintro _ _ ⟨l, r, hlr, rfl, rfl⟩; simpa only [toList_map, List.length_map] using h hlr
+
 /-- A single rewrite step under a homogeneous relation preserves word length. -/
 theorem RewriteStep.length_eq {R : FreeMonoid α → FreeMonoid α → Prop}
     {u v : FreeMonoid α} (hstep : RewriteStep R u v) (h : IsHomogeneousRel R) :
     u.toList.length = v.toList.length := by
   rcases (rewriteStep_iff.mp hstep) with ⟨p, q, l, r, hlr, rfl, rfl⟩
   simp only [toList_mul, List.length_append, h hlr]
+
 /-- A multi-step rewrite derivation under a homogeneous relation preserves word length. -/
 theorem RewritesTo.length_eq {R : FreeMonoid α → FreeMonoid α → Prop}
     {u v : FreeMonoid α} (hrew : RewritesTo R u v) (h : IsHomogeneousRel R) :
     u.toList.length = v.toList.length := by
   rw [rewritesTo_iff_reflTransGen] at hrew
   induction hrew with | refl => rfl | tail _ hs ih => exact ih.trans (RewriteStep.length_eq hs h)
+
 /-- Symmetric Thue equivalence under a homogeneous relation preserves word length. -/
 theorem ThueEquiv.length_eq {R : FreeMonoid α → FreeMonoid α → Prop}
     {u v : FreeMonoid α} (heqv : ThueEquiv R u v) (h : IsHomogeneousRel R) :
@@ -100,11 +107,13 @@ theorem ThueEquiv.length_eq {R : FreeMonoid α → FreeMonoid α → Prop}
   | refl _ => rfl
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
 /-- The congruence closure `conGen rels` of a homogeneous relation preserves word length. -/
 theorem conGen_length_eq {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : IsHomogeneousRel rels) {u v : FreeMonoid α} (hc : conGen rels u v) :
     u.toList.length = v.toList.length :=
   ThueEquiv.length_eq (thueEquiv_iff_conGen.mpr hc) h
+
 /-- If every word appearing in a homogeneous relation `rels` has length at least `k`, then words
 of length strictly less than `k` are rigid under `ThueEquiv rels`. -/
 theorem ThueEquiv.eq_of_length_lt {rels : FreeMonoid α → FreeMonoid α → Prop}
@@ -138,34 +147,41 @@ variable {α β : Type*}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x : PresentedMonoid rels) : ℕ :=
   Quotient.lift (fun w : FreeMonoid α ↦ w.toList.length)
     (fun _ _ hc ↦ PaperLib.FreeMonoid.conGen_length_eq h hc) x
+
 /-- Definitional unfolding of `PaperLib.PresentedMonoid.homogLength`. -/
 theorem homogLength_def {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x : PresentedMonoid rels) :
     homogLength h x = Quotient.lift (fun w : FreeMonoid α ↦ w.toList.length)
       (fun _ _ hc ↦ PaperLib.FreeMonoid.conGen_length_eq h hc) x := rfl
+
 /-- Evaluation of `PaperLib.PresentedMonoid.homogLength` on `PresentedMonoid.mk rels w`. -/
 @[simp, grind =] theorem homogLength_mk {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (w : FreeMonoid α) :
     homogLength h (mk rels w) = w.toList.length := rfl
+
 /-- Every generator `PresentedMonoid.of rels a` has homogeneous length `1`. -/
 @[simp, grind =] theorem homogLength_of {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (a : α) : homogLength h (of rels a) = 1 := rfl
+
 /-- The identity element `1` in `PresentedMonoid rels` has homogeneous length `0`. -/
 @[simp, grind =] theorem homogLength_one {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) :
     homogLength h (1 : PresentedMonoid rels) = 0 := by
   rw [← map_one (mk rels), homogLength_mk, FreeMonoid.toList_one, List.length_nil]
+
 /-- Homogeneous length in `PresentedMonoid rels` is additive under multiplication. -/
 @[simp, grind =] theorem homogLength_mul {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x y : PresentedMonoid rels) :
     homogLength h (x * y) = homogLength h x + homogLength h y :=
   _root_.PresentedMonoid.inductionOn₂ x y fun _ _ ↦ by
     simp only [← map_mul, homogLength_mk, FreeMonoid.toList_mul, List.length_append]
+
 /-- Homogeneous length of a power `x ^ n` in `PresentedMonoid rels`. -/
 @[simp, grind =] theorem homogLength_pow {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x : PresentedMonoid rels) (n : ℕ) :
     homogLength h (x ^ n) = n * homogLength h x := by
   induction n with | zero => simp | succ k ih => rw [pow_succ, homogLength_mul, ih, Nat.succ_mul]
+
 /-- An element of a homogeneously presented monoid has length `0` iff it equals `1`. -/
 theorem homogLength_eq_zero_iff {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x : PresentedMonoid rels) :
@@ -176,12 +192,14 @@ theorem homogLength_eq_zero_iff {rels : FreeMonoid α → FreeMonoid α → Prop
   · have hw1 : w = 1 := FreeMonoid.ext hw; rw [hw1, map_one]
   · have h0 : homogLength h (mk rels w) = 0 := by rw [hx, homogLength_one]
     simpa [homogLength_mk] using h0
+
 /-- Any homogeneously presented monoid has no nontrivial units. -/
 theorem hasNoNontrivialUnit_of_isHomogeneousRel {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) :
     _root_.Monoid.HasNoNontrivialUnit (PresentedMonoid rels) :=
   _root_.Monoid.hasNoNontrivialUnit_of_length (homogLength h) (homogLength_mul h)
     (homogLength_eq_zero_iff h)
+
 /-- Homogeneous length agrees with minimal generator word length `Monoid.wordLength`. -/
 theorem homogLength_eq_wordLength {rels : FreeMonoid α → FreeMonoid α → Prop}
     (h : PaperLib.FreeMonoid.IsHomogeneousRel rels) (x : PresentedMonoid rels) :
@@ -191,6 +209,7 @@ theorem homogLength_eq_wordLength {rels : FreeMonoid α → FreeMonoid α → Pr
       (closure_range_of rels ▸ Submonoid.mem_top x)
   exact _root_.Monoid.wordLength_eq_of_additive_length hrep (homogLength h)
     (homogLength_one h) (homogLength_mul h) (homogLength_of h)
+
 /-- In a homogeneously presented monoid on a finite alphabet, each homogeneous degree is
 finite. -/
 theorem finite_homogLength_eq [Finite α] {rels : FreeMonoid α → FreeMonoid α → Prop}
@@ -203,6 +222,7 @@ theorem finite_homogLength_eq [Finite α] {rels : FreeMonoid α → FreeMonoid �
   have hu : u.toList.length = n := by simpa using hx
   refine ⟨fun i ↦ u.toList[i.1]'(hu.symm ▸ i.2), Subtype.ext ?_⟩; simp only [g]; congr 1
   exact FreeMonoid.ext (List.ext_getElem (by simp [hu]) fun _ _ _ ↦ by simp)
+
 /-- In a homogeneously presented monoid on a finite alphabet, every word-length ball is
 finite. -/
 theorem finite_homogLength_le [Finite α] {rels : FreeMonoid α → FreeMonoid α → Prop}
@@ -215,6 +235,7 @@ theorem finite_homogLength_le [Finite α] {rels : FreeMonoid α → FreeMonoid �
     fun ⟨k, x, hx⟩ ↦ ⟨x, hx ▸ Nat.le_of_lt_succ k.2⟩
   exact Finite.of_surjective g fun ⟨x, hx⟩ ↦
     ⟨⟨⟨homogLength h x, Nat.lt_succ_of_le hx⟩, ⟨x, rfl⟩⟩, rfl⟩
+
 /-- Transport of a presented monoid along a bijection `e : α ≃ β` of its generator alphabet. -/
 @[expose] def mapRelMulEquiv (rels : FreeMonoid α → FreeMonoid α → Prop) (e : α ≃ β) :
     PresentedMonoid rels ≃* PresentedMonoid (PaperLib.FreeMonoid.mapRel e rels) :=
@@ -237,6 +258,7 @@ theorem finite_homogLength_le [Finite α] {rels : FreeMonoid α → FreeMonoid �
     right_inv := fun y ↦ DFunLike.congr_fun
       (ext _ fun b ↦ by simp [φ, ψ, lift_of] : φ.comp ψ = MonoidHom.id _) y
     map_mul' := φ.map_mul }
+
 /-- Action of `PaperLib.PresentedMonoid.mapRelMulEquiv` on a generator. -/
 @[simp, grind =] theorem mapRelMulEquiv_of (rels : FreeMonoid α → FreeMonoid α → Prop)
     (e : α ≃ β) (a : α) :
@@ -253,17 +275,20 @@ class IsHomogeneouslyFG (M : Type*) [Monoid M] : Prop where
   exists_presentation :
     ∃ (S : Type) (_ : Finite S) (rels : FreeMonoid S → FreeMonoid S → Prop),
       PaperLib.FreeMonoid.IsHomogeneousRel rels ∧ Nonempty (M ≃* PresentedMonoid rels)
+
 /-- Unfolding characterization of `PaperLib.Monoid.IsHomogeneouslyFG`. -/
 theorem isHomogeneouslyFG_iff {M : Type*} [Monoid M] :
     IsHomogeneouslyFG M ↔
       ∃ (S : Type) (_ : Finite S) (rels : FreeMonoid S → FreeMonoid S → Prop),
         PaperLib.FreeMonoid.IsHomogeneousRel rels ∧ Nonempty (M ≃* PresentedMonoid rels) :=
   ⟨fun h ↦ h.exists_presentation, fun h ↦ ⟨h⟩⟩
+
 /-- Transport of `PaperLib.Monoid.IsHomogeneouslyFG` along a monoid isomorphism. -/
 theorem IsHomogeneouslyFG.of_mulEquiv {M N : Type*} [Monoid M] [Monoid N]
     [IsHomogeneouslyFG M] (e : M ≃* N) : IsHomogeneouslyFG N := by
   rcases (isHomogeneouslyFG_iff.mp ‹IsHomogeneouslyFG M›) with ⟨S, hfin, rels, hrel, ⟨eM⟩⟩
   exact ⟨S, hfin, rels, hrel, ⟨e.symm.trans eM⟩⟩
+
 /-- Equivalence of `PaperLib.Monoid.IsHomogeneouslyFG` across a monoid isomorphism. -/
 theorem IsHomogeneouslyFG.iff_of_mulEquiv {M N : Type*} [Monoid M] [Monoid N]
     (e : M ≃* N) : IsHomogeneouslyFG M ↔ IsHomogeneouslyFG N :=
@@ -299,6 +324,7 @@ private lemma additive_length_eq_zero_iff {M : Type*} [Monoid M] {S : Set M}
     rw [h_add] at hx
     rw [iha (Nat.eq_zero_of_add_eq_zero_right hx), ihb (Nat.eq_zero_of_add_eq_zero_left hx),
       mul_one]
+
 private lemma additive_length_eq_of_isGenerating {M : Type*} [Monoid M]
     {S₁ S₂ : Set M} (hgen₁ : Submonoid.closure S₁ = ⊤) (hgen₂ : Submonoid.closure S₂ = ⊤)
     (ℓ₁ ℓ₂ : M → ℕ) (h₁_one : ℓ₁ 1 = 0) (h₂_one : ℓ₂ 1 = 0)
@@ -442,11 +468,13 @@ namespace PaperLib.Monoid
 generated monoid. -/
 @[expose] noncomputable def homogLength {M : Type*} [Monoid M] [IsHomogeneouslyFG M] (x : M) : ℕ :=
   (isHomogeneouslyFG_iff_exists_finset_length.mp ‹IsHomogeneouslyFG M›).choose_spec.choose x
+
 /-- Definitional unfolding of `PaperLib.Monoid.homogLength`. -/
 theorem homogLength_def {M : Type*} [Monoid M] [IsHomogeneouslyFG M] (x : M) :
     homogLength x =
       (isHomogeneouslyFG_iff_exists_finset_length.mp ‹IsHomogeneouslyFG M›).choose_spec.choose
         x := rfl
+
 /-- Uniqueness of the canonical additive length function: any additive function taking value `1` on
 a generating set equals `PaperLib.Monoid.homogLength`. -/
 theorem homogLength_eq_of_additive_length {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
@@ -457,27 +485,32 @@ theorem homogLength_eq_of_additive_length {M : Type*} [Monoid M] [IsHomogeneousl
   rcases hex.choose_spec.choose_spec with ⟨hgen₀, h1₀, hadd₀, hS₀⟩
   exact additive_length_eq_of_isGenerating hgen₀ hgen _ ℓ h1₀ h_one hadd₀ h_add
     (fun s hs ↦ hS₀ s hs) h_gen x
+
 /-- The identity element of a homogeneously finitely generated monoid has length `0`. -/
 @[simp, grind =] theorem homogLength_one {M : Type*} [Monoid M] [IsHomogeneouslyFG M] :
     homogLength (1 : M) = 0 :=
   (isHomogeneouslyFG_iff_exists_finset_length.mp
     ‹IsHomogeneouslyFG M›).choose_spec.choose_spec.2.1
+
 /-- The canonical length function on a homogeneously finitely generated monoid is additive under
 multiplication. -/
 @[simp, grind =] theorem homogLength_mul {M : Type*} [Monoid M] [IsHomogeneouslyFG M] (a b : M) :
     homogLength (a * b) = homogLength a + homogLength b :=
   (isHomogeneouslyFG_iff_exists_finset_length.mp
     ‹IsHomogeneouslyFG M›).choose_spec.choose_spec.2.2.1 a b
+
 /-- Canonical length of a power `a ^ n` in a homogeneously finitely generated monoid. -/
 @[simp, grind =] theorem homogLength_pow {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
     (a : M) (n : ℕ) : homogLength (a ^ n) = n * homogLength a := by
   induction n with | zero => simp | succ k ih => rw [pow_succ, homogLength_mul, ih, Nat.succ_mul]
+
 /-- An element of a homogeneously finitely generated monoid has length `0` iff it equals `1`. -/
 theorem homogLength_eq_zero_iff {M : Type*} [Monoid M] [IsHomogeneouslyFG M] (x : M) :
     homogLength x = 0 ↔ x = 1 := by
   have hex := isHomogeneouslyFG_iff_exists_finset_length.mp ‹IsHomogeneouslyFG M›
   rcases hex.choose_spec.choose_spec with ⟨hgen₀, h1₀, hadd₀, hS₀⟩
   exact additive_length_eq_zero_iff hgen₀ _ h1₀ hadd₀ (fun s hs ↦ hS₀ s hs) x
+
 /-- Every homogeneously finitely generated monoid has no nontrivial unit. -/
 theorem IsHomogeneouslyFG.hasNoNontrivialUnit {M : Type*} [Monoid M] [IsHomogeneouslyFG M] :
     _root_.Monoid.HasNoNontrivialUnit M :=
@@ -547,6 +580,7 @@ theorem IsHomogeneouslyFG.finite_homogLength_eq {M : Type*} [Monoid M] [IsHomoge
       left_inv := fun ⟨_, _⟩ ↦ Subtype.ext (e.symm_apply_apply _)
       right_inv := fun ⟨_, _⟩ ↦ Subtype.ext (e.apply_symm_apply _) }
   exact Finite.of_equiv _ eqv.symm
+
 /-- Every length ball `{x : M // homogLength x ≤ n}` in a homogeneously finitely generated monoid
 is finite. -/
 theorem IsHomogeneouslyFG.finite_homogLength_le {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
@@ -558,18 +592,22 @@ theorem IsHomogeneouslyFG.finite_homogLength_le {M : Type*} [Monoid M] [IsHomoge
     fun ⟨k, x, hx⟩ ↦ ⟨x, hx ▸ Nat.le_of_lt_succ k.2⟩
   exact Finite.of_surjective g fun ⟨x, hx⟩ ↦
     ⟨⟨⟨homogLength x, Nat.lt_succ_of_le hx⟩, ⟨x, rfl⟩⟩, rfl⟩
+
 /-- The canonical finite generating set of atoms `{x : M | homogLength x = 1}` of a homogeneously
 finitely generated monoid. -/
 @[expose] noncomputable def homogAtoms (M : Type*) [Monoid M] [IsHomogeneouslyFG M] : Finset M :=
   (@Set.toFinite M {x : M | homogLength x = 1}
     (IsHomogeneouslyFG.finite_homogLength_eq (M := M) 1)).toFinset
+
 /-- Definitional unfolding of `PaperLib.Monoid.homogAtoms`. -/
 theorem homogAtoms_def (M : Type*) [Monoid M] [IsHomogeneouslyFG M] :
     homogAtoms M = (@Set.toFinite M {x : M | homogLength x = 1}
       (IsHomogeneouslyFG.finite_homogLength_eq (M := M) 1)).toFinset := rfl
+
 /-- Membership characterization for `PaperLib.Monoid.homogAtoms`. -/
 @[simp, grind =] theorem mem_homogAtoms_iff {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
     (x : M) : x ∈ homogAtoms M ↔ homogLength x = 1 := Set.Finite.mem_toFinset _
+
 /-- Every generating set of length-`1` elements in a homogeneously finitely generated monoid
 coincides with `PaperLib.Monoid.homogAtoms M`. -/
 theorem homogAtoms_eq_of_isGenerating {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
@@ -586,6 +624,7 @@ theorem homogAtoms_eq_of_isGenerating {M : Type*} [Monoid M] [IsHomogeneouslyFG 
         (homogLength a = 1 ∧ homogLength b = 0)) with ⟨ha0, hb1⟩ | ⟨ha1, hb0⟩
     · rw [(homogLength_eq_zero_iff a).mp ha0, one_mul]; exact ihb hb1
     · rw [(homogLength_eq_zero_iff b).mp hb0, mul_one]; exact iha ha1
+
 /-- The finite set `PaperLib.Monoid.homogAtoms M` generates `M` as a submonoid. -/
 @[simp] theorem closure_homogAtoms_eq_top {M : Type*} [Monoid M] [IsHomogeneouslyFG M] :
     Submonoid.closure (homogAtoms M : Set M) = ⊤ := by
@@ -594,6 +633,7 @@ theorem homogAtoms_eq_of_isGenerating {M : Type*} [Monoid M] [IsHomogeneouslyFG 
   have heq : hex.choose = homogAtoms M := homogAtoms_eq_of_isGenerating hgen₀ fun s hs ↦ by
     rw [homogLength_eq_of_additive_length hgen₀ _ h1₀ hadd₀ (fun t ht ↦ hS₀ t ht)]; exact hS₀ s hs
   rwa [← heq]
+
 /-- Canonical homogeneous length coincides with `Monoid.wordLength` over
 `PaperLib.Monoid.homogAtoms M`. -/
 theorem homogLength_eq_wordLength_homogAtoms {M : Type*} [Monoid M] [IsHomogeneouslyFG M]
@@ -616,21 +656,26 @@ variable {M : Type*} [Monoid M]
 intermediate element strictly between `x` and `y` in `LeftDvd`. -/
 @[expose] def LeftCovBy (x y : M) : Prop :=
   LeftDvd x y ∧ x ≠ y ∧ ∀ z : M, LeftDvd x z → LeftDvd z y → z = x ∨ z = y
+
 /-- Unfolding characterization of `PaperLib.Monoid.LeftCovBy`. -/
 @[grind =] theorem leftCovBy_iff (x y : M) :
     LeftCovBy x y ↔ LeftDvd x y ∧ x ≠ y ∧ ∀ z : M, LeftDvd x z → LeftDvd z y → z = x ∨ z = y :=
   Iff.rfl
+
 /-- An element `x` of a monoid is a left atom if `x ≠ 1` and its only left divisors are `1` and
 `x`. -/
 @[expose] def IsLeftAtom (x : M) : Prop := x ≠ 1 ∧ ∀ z : M, LeftDvd z x → z = 1 ∨ z = x
+
 /-- Unfolding characterization of `PaperLib.Monoid.IsLeftAtom`. -/
 @[grind =] theorem isLeftAtom_iff (x : M) :
     IsLeftAtom x ↔ x ≠ 1 ∧ ∀ z : M, LeftDvd z x → z = 1 ∨ z = x := Iff.rfl
+
 /-- `1` is covered by `x` in left divisibility if and only if `x` is a left atom. -/
 theorem leftCovBy_one_iff_isLeftAtom (x : M) : LeftCovBy (1 : M) x ↔ IsLeftAtom x := by
   simp only [leftCovBy_iff, isLeftAtom_iff, one_leftDvd, true_and, ne_comm]
   exact ⟨fun ⟨hx, hz⟩ ↦ ⟨hx, fun z hzx ↦ hz z trivial hzx⟩,
     fun ⟨hx, hz⟩ ↦ ⟨hx, fun z _ hzx ↦ hz z hzx⟩⟩
+
 /-- In a homogeneously finitely generated monoid, left divisibility is antisymmetric. -/
 theorem leftDvd_antisymm_of_isHomogeneouslyFG [IsHomogeneouslyFG M] {x y : M}
     (hxy : LeftDvd x y) (hyx : LeftDvd y x) : x = y := by
@@ -638,6 +683,7 @@ theorem leftDvd_antisymm_of_isHomogeneouslyFG [IsHomogeneouslyFG M] {x y : M}
   have hlen : homogLength x = homogLength x + homogLength u + homogLength v := by
     conv_lhs => rw [hv, homogLength_mul, homogLength_mul]
   rw [(homogLength_eq_zero_iff u).mp (by omega), mul_one]
+
 /-- Every non-identity element of a homogeneously finitely generated monoid has a length-`1`
 left divisor. -/
 theorem exists_homogLength_one_leftDvd [IsHomogeneouslyFG M] {x : M} (hx : x ≠ 1) :
@@ -651,6 +697,7 @@ theorem exists_homogLength_one_leftDvd [IsHomogeneouslyFG M] {x : M} (hx : x ≠
     by_cases ha1 : a = 1
     · subst ha1; rw [one_mul] at hx ⊢; exact ihb hx
     · rcases iha ha1 with ⟨s, hs1, hsa⟩; exact ⟨s, hs1, hsa.mul_right b⟩
+
 /-- In a homogeneously finitely generated monoid, `y` covers `x` in `LeftDvd` if and only if
 `y = x * s` for some element `s` of homogeneous length `1`. -/
 theorem leftCovBy_iff_exists_homogLength_eq_one [IsHomogeneouslyFG M] (x y : M) :
@@ -671,16 +718,19 @@ theorem leftCovBy_iff_exists_homogLength_eq_one [IsHomogeneouslyFG M] (x y : M) 
       rcases (by omega : homogLength u = 0 ∨ homogLength v = 0) with hu0 | hv0
       · exact Or.inl (by rw [(homogLength_eq_zero_iff u).mp hu0, mul_one])
       · exact Or.inr (by rw [hv, (homogLength_eq_zero_iff v).mp hv0, mul_one])
+
 /-- Covering in `LeftDvd` in terms of `PaperLib.Monoid.homogAtoms M`. -/
 theorem leftCovBy_iff_exists_mem_homogAtoms [IsHomogeneouslyFG M] (x y : M) :
     LeftCovBy x y ↔ ∃ s ∈ homogAtoms M, y = x * s := by
   simp only [leftCovBy_iff_exists_homogLength_eq_one, mem_homogAtoms_iff]
+
 /-- In a homogeneously finitely generated monoid, `x` has homogeneous length `1` if and only if
 `x` is a left atom in `LeftDvd`. -/
 theorem homogLength_eq_one_iff_isLeftAtom [IsHomogeneouslyFG M] (x : M) :
     homogLength x = 1 ↔ IsLeftAtom x := by
   rw [← leftCovBy_one_iff_isLeftAtom, leftCovBy_iff_exists_homogLength_eq_one]
   exact ⟨fun hx ↦ ⟨x, hx, (one_mul x).symm⟩, fun ⟨_, hs1, h⟩ ↦ by simpa [h] using hs1⟩
+
 /-- In a homogeneously finitely generated monoid, left atoms coincide with multiplicative
 irreducible non-identity elements. -/
 theorem isLeftAtom_iff_irreducible [IsHomogeneouslyFG M] (x : M) :
@@ -695,6 +745,7 @@ theorem isLeftAtom_iff_irreducible [IsHomogeneouslyFG M] (x : M) :
     rcases hirr s b rfl with rfl | rfl
     · simp at hs1
     · simpa [mul_one] using hs1
+
 /-- In a homogeneously finitely generated monoid, left atoms coincide with minimal non-identity
 elements under `LeftDvd`. -/
 theorem isLeftAtom_iff_minimal [IsHomogeneouslyFG M] (x : M) :
@@ -706,6 +757,7 @@ theorem isLeftAtom_iff_minimal [IsHomogeneouslyFG M] (x : M) :
   · by_cases hz1 : z = 1
     · exact Or.inl hz1
     · exact Or.inr (leftDvd_antisymm_of_isHomogeneouslyFG hzx (hmin z hz1 hzx))
+
 /-- In a left-cancellative homogeneously finitely generated monoid, left multiplication reflects
 and preserves left-divisibility covers. -/
 theorem leftCovBy_mul_left_iff [IsHomogeneouslyFG M] [IsLeftCancelMul M] (x y z : M) :
@@ -728,6 +780,7 @@ private lemma eq_of_of_mul_eq_of_mul {α : Type*} {s₁ s₂ : α} {t₁ t₂ : 
   simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.singleton_append,
     List.cons.injEq] at hl
   exact ⟨hl.1, FreeMonoid.ext hl.2⟩
+
 private def CancelInv {α : Type*} (rels : FreeMonoid α → FreeMonoid α → Prop)
     (u v : FreeMonoid α) : Prop :=
   ∀ s t s' t', u = FreeMonoid.of s * t → v = FreeMonoid.of s' * t' →
@@ -736,11 +789,13 @@ private def CancelInv {α : Type*} (rels : FreeMonoid α → FreeMonoid α → P
         PaperLib.FreeMonoid.ThueEquiv rels t (w₁ * q₁) ∧
         PaperLib.FreeMonoid.ThueEquiv rels q₁ q₂ ∧
         PaperLib.FreeMonoid.ThueEquiv rels (w₂ * q₂) t')
+
 private lemma cancelInv_refl {α : Type*} (rels : FreeMonoid α → FreeMonoid α → Prop)
     (u : FreeMonoid α) : CancelInv rels u u := by
   intro s t s' t' h₁ h₂
   rcases eq_of_of_mul_eq_of_mul (h₁.symm.trans h₂) with ⟨rfl, rfl⟩
   exact Or.inl ⟨rfl, PaperLib.FreeMonoid.ThueEquiv.refl t⟩
+
 private lemma cancelInv_symm {α : Type*} {rels : FreeMonoid α → FreeMonoid α → Prop}
     {u v : FreeMonoid α} (h : CancelInv rels u v) : CancelInv rels v u := by
   intro s t s' t' h₁ h₂
@@ -814,6 +869,7 @@ private lemma cancelInv_trans {α : Type*}
           have hl := PaperLib.FreeMonoid.ThueEquiv.length_eq ht2 h_hom; omega
         exact Or.inr ⟨w₁, w₃, q₁, q₄, hw₁, hw₃, ht1,
           hq12.trans ((ih hlen_wq (ht2.trans ht3)).trans hq34), ht4⟩
+
 private lemma thueEquiv_left_cancel_aux {α : Type*}
     {rels : FreeMonoid α → FreeMonoid α → Prop} (h_hom : PaperLib.FreeMonoid.IsHomogeneousRel rels)
     (h_uniq : ∀ s : α, ∀ w₁ w₂ : FreeMonoid α,
@@ -887,26 +943,33 @@ open _root_.FreeMonoid
 /-- Commutation relation `s₀ s₁ = s₁ s₀` on `FreeMonoid (Fin 2)`. -/
 @[expose] def commFin2Rel (u v : FreeMonoid (Fin 2)) : Prop :=
   u = of 0 * of 1 ∧ v = of 1 * of 0
+
 /-- Definitional unfolding of `PaperLib.FreeMonoid.commFin2Rel`. -/
 theorem commFin2Rel_def (u v : FreeMonoid (Fin 2)) :
     commFin2Rel u v = (u = of 0 * of 1 ∧ v = of 1 * of 0) := rfl
+
 /-- Characterization of `PaperLib.FreeMonoid.commFin2Rel`. -/
 @[grind =] theorem commFin2Rel_iff {u v : FreeMonoid (Fin 2)} :
     commFin2Rel u v ↔ u = of 0 * of 1 ∧ v = of 1 * of 0 := Iff.rfl
+
 /-- `PaperLib.FreeMonoid.commFin2Rel` is homogeneous of word length `2`. -/
 theorem isHomogeneousRel_commFin2Rel : IsHomogeneousRel commFin2Rel := by
   rintro _ _ ⟨rfl, rfl⟩; simp
+
 /-- Non-cancellative homogeneous relation `a² = b a`, `a b = b a` on `FreeMonoid (Fin 2)`. -/
 @[expose] def nonCancelFin2Rel (u v : FreeMonoid (Fin 2)) : Prop :=
   (u = of 0 * of 0 ∧ v = of 1 * of 0) ∨ (u = of 0 * of 1 ∧ v = of 1 * of 0)
+
 /-- Definitional unfolding of `PaperLib.FreeMonoid.nonCancelFin2Rel`. -/
 theorem nonCancelFin2Rel_def (u v : FreeMonoid (Fin 2)) :
     nonCancelFin2Rel u v =
       ((u = of 0 * of 0 ∧ v = of 1 * of 0) ∨ (u = of 0 * of 1 ∧ v = of 1 * of 0)) := rfl
+
 /-- Characterization of `PaperLib.FreeMonoid.nonCancelFin2Rel`. -/
 @[grind =] theorem nonCancelFin2Rel_iff {u v : FreeMonoid (Fin 2)} :
     nonCancelFin2Rel u v ↔
       (u = of 0 * of 0 ∧ v = of 1 * of 0) ∨ (u = of 0 * of 1 ∧ v = of 1 * of 0) := Iff.rfl
+
 /-- `PaperLib.FreeMonoid.nonCancelFin2Rel` is homogeneous of word length `2`. -/
 theorem isHomogeneousRel_nonCancelFin2Rel : IsHomogeneousRel nonCancelFin2Rel := by
   rintro _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp
@@ -920,6 +983,7 @@ private theorem freeMonoid_fin2_witness :
     PaperLib.Monoid.IsHomogeneouslyFG (FreeMonoid (Fin 2)) ∧
       IsLeftCancelMul (FreeMonoid (Fin 2)) ∧ Nontrivial (FreeMonoid (Fin 2)) :=
   ⟨inferInstance, inferInstance, ⟨⟨1, FreeMonoid.of 0, FreeMonoid.one_ne_of 0⟩⟩⟩
+
 private theorem presentedMonoid_bot_fin2_witness :
     PaperLib.Monoid.IsHomogeneouslyFG (PresentedMonoid (α := Fin 2) (fun _ _ ↦ False)) ∧
       IsLeftCancelMul (PresentedMonoid (α := Fin 2) (fun _ _ ↦ False)) ∧
@@ -929,6 +993,7 @@ private theorem presentedMonoid_bot_fin2_witness :
   · rintro _ _ _ ⟨_, h | h⟩ <;> exact h.elim
   · refine ⟨1, of _ 0, fun h ↦ ?_⟩
     have hlen := congr_arg (homogLength PaperLib.FreeMonoid.isHomogeneousRel_bot) h; simp at hlen
+
 private lemma commFin2Rel_head_eq {s : Fin 2} {w : FreeMonoid (Fin 2)}
     (h : ∃ u, PaperLib.FreeMonoid.commFin2Rel (FreeMonoid.of s * w) u ∨
       PaperLib.FreeMonoid.commFin2Rel u (FreeMonoid.of s * w)) :
@@ -946,6 +1011,7 @@ private lemma commFin2Rel_head_eq {s : Fin 2} {w : FreeMonoid (Fin 2)}
     | ⟨1, _⟩ =>
       simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.singleton_append,
         List.cons.injEq] at hl; exact Or.inr ⟨rfl, FreeMonoid.ext hl.2⟩
+
 /-- Positive witness: the commutative presentation `⟨s₀, s₁ | s₀ s₁ = s₁ s₀⟩` is left-cancellative
 by the unique-initial-letter criterion. -/
 theorem isLeftCancelMul_commFin2Rel :
@@ -955,6 +1021,7 @@ theorem isLeftCancelMul_commFin2Rel :
   rcases commFin2Rel_head_eq hw₁ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases commFin2Rel_head_eq hw₂ with ⟨hs, rfl⟩ | ⟨hs, rfl⟩ <;>
     first | rfl | exact absurd hs (by decide)
+
 private theorem commFin2Rel_witness :
     PaperLib.Monoid.IsHomogeneouslyFG (PresentedMonoid PaperLib.FreeMonoid.commFin2Rel) ∧
       IsLeftCancelMul (PresentedMonoid PaperLib.FreeMonoid.commFin2Rel) ∧
@@ -974,6 +1041,7 @@ private theorem commFin2Rel_witness :
     have h01 := congr_arg φ h
     simp only [φ, lift_of, _root_.Monoid.natProdGen_zero, _root_.Monoid.natProdGen_one] at h01
     have hf := congr_arg (Multiplicative.toAdd ∘ Prod.fst) h01; simp at hf
+
 /-- Negative example: `PresentedMonoid PaperLib.FreeMonoid.nonCancelFin2Rel` is homogeneously
 finitely generated and nontrivial, yet fails left cancellation (`of 0 * of 0 = of 0 * of 1` while
 `of 0 ≠ of 1`). -/
@@ -1004,6 +1072,7 @@ theorem not_isLeftCancelMul_nonCancelFin2Rel :
     simpa only [of, ← map_mul] using
       mk_eq_mk_of_rel (PaperLib.FreeMonoid.nonCancelFin2Rel_iff.mpr (Or.inr ⟨rfl, rfl⟩))
   exact h01_ne (mul_left_cancel (hrel1.trans hrel2.symm))
+
 /-- Negative example: `PresentedMonoid (α := Empty) (fun _ _ ↦ False)` is homogeneously finitely
 generated and left-cancellative, yet `Subsingleton` (`¬ Nontrivial`). -/
 theorem subsingleton_presentedMonoid_empty :

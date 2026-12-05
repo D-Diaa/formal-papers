@@ -74,6 +74,7 @@ namespace EuclideanGeometry
 /-! ### Internal Coordinate Helpers -/
 
 private noncomputable abbrev stdE0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 private noncomputable abbrev stdE1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
 
 private lemma norm_sq_fin_two (u : EuclideanSpace ℝ (Fin 2)) :

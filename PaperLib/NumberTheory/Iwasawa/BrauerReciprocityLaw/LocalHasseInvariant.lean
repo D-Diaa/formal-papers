@@ -72,10 +72,12 @@ variable {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [TopologicalSpace G]
 /-- Scoped `Fact` instance extracting primality from `q : Nat.Primes`. -/
 scoped instance instFactNatPrimesPrime (q : Nat.Primes) : Fact (q : ℕ).Prime :=
   ⟨q.prop⟩
+
 /-- Scoped additive commutative group structure on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instAddCommGroupModPowTateTwist : AddCommGroup (ModPowTateTwist χ r n) :=
   ModPowTateTwist.instAddCommGroup χ r n
+
 /-- Scoped discrete topology on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instTopologicalSpaceModPowTateTwist : TopologicalSpace (ModPowTateTwist χ r n) :=
@@ -93,10 +95,12 @@ scoped instance instFiniteModPowTateTwist : Finite (ModPowTateTwist χ r n) :=
 
 scoped instance instSubsingletonZeroModPowTateTwist : Subsingleton (ModPowTateTwist χ r 0) :=
   ModPowTateTwist.instSubsingletonZero χ r
+
 /-- Scoped `ℤ_[p]`-scalar multiplication on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instSMulPadicIntModPowTateTwist : SMul ℤ_[p] (ModPowTateTwist χ r n) :=
   ModPowTateTwist.instSMulPadicInt χ r n
+
 /-- Scoped `ℤ_[p]`-module structure on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instModulePadicIntModPowTateTwist : Module ℤ_[p] (ModPowTateTwist χ r n) :=
@@ -105,10 +109,12 @@ scoped instance instModulePadicIntModPowTateTwist : Module ℤ_[p] (ModPowTateTw
 scoped instance instContinuousSMulPadicIntModPowTateTwist :
     ContinuousSMul ℤ_[p] (ModPowTateTwist χ r n) :=
   ModPowTateTwist.instContinuousSMulPadicInt χ r n
+
 /-- Scoped twisted `G`-action on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instSMulGModPowTateTwist : SMul G (ModPowTateTwist χ r n) :=
   ModPowTateTwist.instSMulG χ r n
+
 /-- Scoped distributive `G`-action on `ModPowTateTwist χ r n`. -/
 @[instance_reducible]
 scoped instance instDistribMulActionGModPowTateTwist : DistribMulAction G (ModPowTateTwist χ r n) :=
@@ -120,18 +126,22 @@ scoped instance instSMulCommClassGPadicIntModPowTateTwist :
 
 scoped instance instContinuousSMulGModPowTateTwist : ContinuousSMul G (ModPowTateTwist χ r n) :=
   ModPowTateTwist.instContinuousSMulG χ r n
+
 /-- Scoped additive commutative group structure on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instAddCommGroupPadicTateLine : AddCommGroup (PadicTateLine χ r) :=
   PadicTateLine.instAddCommGroup χ r
+
 /-- Scoped `ℤ_[p]`-scalar multiplication on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instSMulPadicIntPadicTateLine : SMul ℤ_[p] (PadicTateLine χ r) :=
   PadicTateLine.instSMulPadicInt χ r
+
 /-- Scoped `ℤ_[p]`-module structure on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instModulePadicIntPadicTateLine : Module ℤ_[p] (PadicTateLine χ r) :=
   PadicTateLine.instModulePadicInt χ r
+
 /-- Scoped $p$-adic topology on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instTopologicalSpacePadicTateLine : TopologicalSpace (PadicTateLine χ r) :=
@@ -150,10 +160,12 @@ scoped instance instIsTopologicalAddGroupPadicTateLine :
 scoped instance instContinuousSMulPadicIntPadicTateLine :
     ContinuousSMul ℤ_[p] (PadicTateLine χ r) :=
   PadicTateLine.instContinuousSMulPadicInt χ r
+
 /-- Scoped twisted `G`-action on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instSMulGPadicTateLine : SMul G (PadicTateLine χ r) :=
   PadicTateLine.instSMulG χ r
+
 /-- Scoped distributive `G`-action on `PadicTateLine χ r`. -/
 @[instance_reducible]
 scoped instance instDistribMulActionGPadicTateLine : DistribMulAction G (PadicTateLine χ r) :=
@@ -869,12 +881,16 @@ scoped instance instAddCommGroupIntegralTateH2 : AddCommGroup (IntegralTateH2 G 
   Equiv.addCommGroup ⟨IntegralTateH2.val, IntegralTateH2.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 @[scoped simp] theorem integralTateH2_val_zero : (0 : IntegralTateH2 G χ r).val = 0 := rfl
+
 @[scoped simp] theorem integralTateH2_val_add (x y : IntegralTateH2 G χ r) :
     (x + y).val = x.val + y.val := rfl
+
 @[scoped simp] theorem integralTateH2_val_neg (x : IntegralTateH2 G χ r) :
     (-x).val = -x.val := rfl
+
 @[scoped simp] theorem integralTateH2_val_sub (x y : IntegralTateH2 G χ r) :
     (x - y).val = x.val - y.val := rfl
+
 /-- Scoped `ℤ_[p]`-scalar multiplication on `IntegralTateH2 G χ r`. -/
 scoped instance instSMulPadicIntIntegralTateH2 : SMul ℤ_[p] (IntegralTateH2 G χ r) where
   smul c x := ⟨explicitMap2 G (PadicTateLine χ r) G (PadicTateLine χ r) (ContinuousMonoidHom.id G)
@@ -893,6 +909,7 @@ theorem IntegralTateH2.val_smul_mk (c : ℤ_[p]) (z : Z2 G (PadicTateLine χ r))
         H2 G (PadicTateLine χ r)) :=
   explicitMap2_mk G (PadicTateLine χ r) G (PadicTateLine χ r) (ContinuousMonoidHom.id G)
     (h2ScaleHom c) (continuous_h2ScaleHom c) (h2ScaleHom_smul G c) z
+
 /-- Scoped `ℤ_[p]`-module structure on `IntegralTateH2 G χ r`. -/
 scoped instance instModulePadicIntIntegralTateH2 : Module ℤ_[p] (IntegralTateH2 G χ r) :=
   moduleOnWrappedH2 ⟨⟨IntegralTateH2.val, IntegralTateH2.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩,

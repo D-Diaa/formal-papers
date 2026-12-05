@@ -64,6 +64,7 @@ theorem squeezePolarOp_def (r φ : ℝ) :
 private theorem squeezePolarOp_apply (r φ : ℝ) (Ψ : SymFock ℂ) :
     squeezePolarOp r φ Ψ = phaseOp (φ / 2) (fockDilate r (phaseOp (-φ / 2) Ψ)) := by
   rw [squeezePolarOp_def]; rfl
+
 private theorem squeezePolarOp_symm_apply (r φ : ℝ) (X : SymFock ℂ) :
     (squeezePolarOp r φ).symm X =
       (phaseOp (-φ / 2)).symm ((fockDilate r).symm ((phaseOp (φ / 2)).symm X)) := by
@@ -111,6 +112,7 @@ theorem squeezePolarOp_mem_numberOp_domain (r φ : ℝ) {Ψ : SymFock ℂ}
 private theorem annihilOp_congr {X Y : SymFock ℂ}
     (hX : X ∈ (numberOpSqrt (H := ℂ)).domain) (hY : Y ∈ (numberOpSqrt (H := ℂ)).domain)
     (h : X = Y) : annihilOp (1 : ℂ) ⟨X, hX⟩ = annihilOp (1 : ℂ) ⟨Y, hY⟩ := by subst h; rfl
+
 private theorem createOp_congr {X Y : SymFock ℂ}
     (hX : X ∈ (numberOpSqrt (H := ℂ)).domain) (hY : Y ∈ (numberOpSqrt (H := ℂ)).domain)
     (h : X = Y) : createOp (1 : ℂ) ⟨X, hX⟩ = createOp (1 : ℂ) ⟨Y, hY⟩ := by subst h; rfl
@@ -181,38 +183,47 @@ private def annihilToNumSqrt :
     annihilOp_mem_numberOpSqrt_domain (1 : ℂ) Ψ.2⟩
   map_add' _ _ := Subtype.ext ((annihilOpLinear (1 : ℂ)).map_add ⟨_, _⟩ ⟨_, _⟩)
   map_smul' c _ := Subtype.ext ((annihilOpLinear (1 : ℂ)).map_smul c ⟨_, _⟩)
+
 private def createToNumSqrt :
     (numberOp (H := ℂ)).domain →ₗ[ℂ] (numberOpSqrt (H := ℂ)).domain where
   toFun Ψ := ⟨createOp (1 : ℂ) ⟨Ψ, numberOp_domain_le_numberOpSqrt_domain Ψ.2⟩,
     createOp_mem_numberOpSqrt_domain (1 : ℂ) Ψ.2⟩
   map_add' _ _ := Subtype.ext ((createOpLinear (1 : ℂ)).map_add ⟨_, _⟩ ⟨_, _⟩)
   map_smul' c _ := Subtype.ext ((createOpLinear (1 : ℂ)).map_smul c ⟨_, _⟩)
+
 private def annihilSqLinear : (numberOp (H := ℂ)).domain →ₗ[ℂ] SymFock ℂ :=
   (annihilOpLinear (1 : ℂ)).comp annihilToNumSqrt
+
 private def createSqLinear : (numberOp (H := ℂ)).domain →ₗ[ℂ] SymFock ℂ :=
   (createOpLinear (1 : ℂ)).comp createToNumSqrt
+
 private def dilateGen : (numberOp (H := ℂ)).domain →ₗ[ℂ] SymFock ℂ :=
   (1 / 2 : ℂ) • (annihilSqLinear - createSqLinear)
 
 private def schwartzToL2 (f : SchwartzMap ℝ ℝ) : Lp ℂ 2 (volume : Measure ℝ) :=
   ((f.memLp 2 volume).ofReal (K := ℂ)).toLp _
+
 private theorem schwartzToL2_apply_ae (f : SchwartzMap ℝ ℝ) :
     ⇑(schwartzToL2 f) =ᵐ[volume] fun x : ℝ ↦ (f x : ℂ) :=
   MemLp.coeFn_toLp ((f.memLp 2 volume).ofReal (K := ℂ))
+
 private def schwartzToFock (f : SchwartzMap ℝ ℝ) : SymFock ℂ :=
   hermiteFockEquiv.symm (schwartzToL2 f)
+
 private theorem schwartzToFock_sub (f g : SchwartzMap ℝ ℝ) :
     schwartzToFock (f - g) = schwartzToFock f - schwartzToFock g := by
   rw [schwartzToFock, schwartzToFock, schwartzToFock, ← map_sub]; congr 1; refine Lp.ext ?_
   filter_upwards [schwartzToL2_apply_ae (f - g), schwartzToL2_apply_ae f,
     schwartzToL2_apply_ae g, Lp.coeFn_sub (schwartzToL2 f) (schwartzToL2 g)] with x h1 h2 h3 h4
   rw [h1, h4, Pi.sub_apply, h2, h3, sub_apply, Complex.ofReal_sub]
+
 private theorem schwartzToFock_smul (c : ℝ) (f : SchwartzMap ℝ ℝ) :
     schwartzToFock (c • f) = (c : ℂ) • schwartzToFock f := by
   rw [schwartzToFock, schwartzToFock, ← map_smul]; congr 1; refine Lp.ext ?_
   filter_upwards [schwartzToL2_apply_ae (c • f), schwartzToL2_apply_ae f,
     Lp.coeFn_smul (c : ℂ) (schwartzToL2 f)] with x h1 h2 h3
   rw [h1, h3, Pi.smul_apply, h2, smul_apply, smul_eq_mul, smul_eq_mul, Complex.ofReal_mul]
+
 private theorem schwartzToFock_hermiteSchwartzMap (n : ℕ) :
     schwartzToFock (TauCeti.hermiteSchwartzMap n) = fockNumberVec n := by
   rw [schwartzToFock, ← hermiteFockEquiv_symm_hermiteFunctionLp]; congr 1; refine Lp.ext ?_
@@ -226,12 +237,15 @@ private def dilateCLE (r : ℝ) : ℝ ≃L[ℝ] ℝ where
   left_inv x := by dsimp; rw [← mul_assoc, ← Real.exp_add]; simp
   right_inv x := by dsimp; rw [← mul_assoc, ← Real.exp_add]; simp
   continuous_toFun := continuous_const_mul _; continuous_invFun := continuous_const_mul _
+
 private def dilateSchwartz (r : ℝ) : SchwartzMap ℝ ℝ →L[ℝ] SchwartzMap ℝ ℝ :=
   Real.exp (r / 2) • SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (dilateCLE r)
+
 private theorem dilateSchwartz_apply (r : ℝ) (f : SchwartzMap ℝ ℝ) (x : ℝ) :
     dilateSchwartz r f x = Real.exp (r / 2) * f (Real.exp r * x) := by
   rw [dilateSchwartz, smul_apply, smul_apply, smul_eq_mul,
     SchwartzMap.compCLMOfContinuousLinearEquiv_apply]; rfl
+
 private theorem schwartzToFock_dilateSchwartz (r : ℝ) (f : SchwartzMap ℝ ℝ) :
     schwartzToFock (dilateSchwartz r f) = fockDilate r (schwartzToFock f) := by
   have hl2 : schwartzToL2 (dilateSchwartz r f) = l2Dilate r (schwartzToL2 f) := by
@@ -248,6 +262,7 @@ private theorem schwartzToFock_dilateSchwartz (r : ℝ) (f : SchwartzMap ℝ ℝ
 
 private def dilateDerivSchwartz (f : SchwartzMap ℝ ℝ) : SchwartzMap ℝ ℝ :=
   (1 / 2 : ℝ) • f + SchwartzMap.smulLeftCLM ℝ (fun x : ℝ ↦ x) (SchwartzMap.derivCLM ℝ ℝ f)
+
 private theorem hasDerivAt_dilateSchwartz (f : SchwartzMap ℝ ℝ) (x s : ℝ) :
     HasDerivAt (fun u : ℝ ↦ dilateSchwartz u f x)
       (dilateSchwartz s (dilateDerivSchwartz f) x) s := by
@@ -467,13 +482,16 @@ theorem hasDerivAt_fockDilate_fockNumberVec (n : ℕ) :
 
 private def fockTrunc (K : ℕ) (Ψ : SymFock ℂ) : SymFock ℂ :=
   ∑ n ∈ Finset.range K, ⟪fockNumberVec n, Ψ⟫_ℂ • fockNumberVec n
+
 private theorem fockTrunc_mem_numberOp_domain (K : ℕ) (Ψ : SymFock ℂ) :
     fockTrunc K Ψ ∈ (numberOp (H := ℂ)).domain :=
   Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (fockNumberVec_mem_numberOp_domain n)
+
 private theorem coe_fockTrunc_domain (K : ℕ) (Ψ : SymFock ℂ) :
     (⟨fockTrunc K Ψ, fockTrunc_mem_numberOp_domain K Ψ⟩ : (numberOp (H := ℂ)).domain) =
       ∑ n ∈ Finset.range K, ⟪fockNumberVec n, Ψ⟫_ℂ •
         ⟨fockNumberVec n, fockNumberVec_mem_numberOp_domain n⟩ := by ext1; simp [fockTrunc]
+
 private theorem tendsto_fockTrunc (Ψ : SymFock ℂ) :
     Tendsto (fun K ↦ fockTrunc K Ψ) atTop (𝓝 Ψ) := (hasSum_fockNumberVec Ψ).tendsto_sum_nat
 
@@ -951,6 +969,7 @@ private theorem annihilOp_eq_of_equiv {E F : SymFock ℂ ≃ₗᵢ[ℂ] SymFock 
     (Ψ : (numberOpSqrt (H := ℂ)).domain) {hE : E (Ψ : SymFock ℂ) ∈ (numberOpSqrt (H := ℂ)).domain}
     {hF : F (Ψ : SymFock ℂ) ∈ (numberOpSqrt (H := ℂ)).domain} (h : E = F) :
     E.symm (annihilOp (1 : ℂ) ⟨E Ψ, hE⟩) = F.symm (annihilOp (1 : ℂ) ⟨F Ψ, hF⟩) := by subst h; rfl
+
 private theorem createOp_eq_of_equiv {E F : SymFock ℂ ≃ₗᵢ[ℂ] SymFock ℂ}
     (Ψ : (numberOpSqrt (H := ℂ)).domain) {hE : E (Ψ : SymFock ℂ) ∈ (numberOpSqrt (H := ℂ)).domain}
     {hF : F (Ψ : SymFock ℂ) ∈ (numberOpSqrt (H := ℂ)).domain} (h : E = F) :

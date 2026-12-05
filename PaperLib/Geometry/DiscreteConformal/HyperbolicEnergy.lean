@@ -52,8 +52,10 @@ namespace DiscreteConformal
 /-- Line-integral hyperbolic single-triangle Ricci energy from basepoint `u₀` to `u`. -/
 @[expose] public noncomputable def hyperTriEnergy (ε η u₀ u : Fin 3 → ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..1, ∑ i : Fin 3, hyperAngle ε η (u₀ + t • (u - u₀)) i * (u i - u₀ i)
+
 public lemma hyperTriEnergy_def (ε η u₀ u : Fin 3 → ℝ) : hyperTriEnergy ε η u₀ u =
     ∫ t in (0 : ℝ)..1, ∑ i : Fin 3, hyperAngle ε η (u₀ + t • (u - u₀)) i * (u i - u₀ i) := rfl
+
 @[simp, grind =] public lemma hyperTriEnergy_self (ε η u₀ : Fin 3 → ℝ) :
     hyperTriEnergy ε η u₀ u₀ = 0 := by simp [hyperTriEnergy]
 
@@ -62,18 +64,22 @@ public lemma hyperTriEnergy_def (ε η u₀ u : Fin 3 → ℝ) : hyperTriEnergy 
   ∫ t in (0 : ℝ)..1, ∑ i : Fin 3,
     hyperAngleExt ε η (hyperBasepoint ε + t • (u - hyperBasepoint ε)) i *
       (u i - hyperBasepoint ε i)
+
 public lemma hyperTriEnergyExt_def (ε η u : Fin 3 → ℝ) : hyperTriEnergyExt ε η u =
     ∫ t in (0 : ℝ)..1, ∑ i : Fin 3,
       hyperAngleExt ε η (hyperBasepoint ε + t • (u - hyperBasepoint ε)) i *
         (u i - hyperBasepoint ε i) := rfl
+
 @[simp, grind =] public lemma hyperTriEnergyExt_basepoint (ε η : Fin 3 → ℝ) :
     hyperTriEnergyExt ε η (hyperBasepoint ε) = 0 := by simp [hyperTriEnergyExt]
 
 /-- Extended single-triangle hyperbolic Ricci energy pulled back to $f$-coordinates. -/
 @[expose] public noncomputable def hyperTriEnergyExtF (ε η f : Fin 3 → ℝ) : ℝ :=
   hyperTriEnergyExt ε η (fun a ↦ hyperUOfF (ε a) (f a))
+
 public lemma hyperTriEnergyExtF_def (ε η f : Fin 3 → ℝ) :
     hyperTriEnergyExtF ε η f = hyperTriEnergyExt ε η (fun a ↦ hyperUOfF (ε a) (f a)) := rfl
+
 @[simp, grind =] public lemma hyperTriEnergyExtF_zero (ε η : Fin 3 → ℝ) :
     hyperTriEnergyExtF ε η 0 = 0 := by
   rw [hyperTriEnergyExtF_def]; exact hyperTriEnergyExt_basepoint ε η

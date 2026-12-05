@@ -49,32 +49,42 @@ variable (ψ : Fin 2 → 𝓓(Ω, ℝ)) (x : EuclideanSpace ℝ (Fin 2))
 /-- Assemble a `ℂ²`-valued test vector field from `ψ : Fin 2 → 𝓓(Ω, ℝ)`. -/
 noncomputable def testVec : EuclideanSpace ℂ (Fin 2) :=
   planarVecMk ((ψ 0 x : ℝ) : ℂ) ((ψ 1 x : ℝ) : ℂ)
+
 lemma testVec_def : testVec ψ x = planarVecMk ((ψ 0 x : ℝ) : ℂ) ((ψ 1 x : ℝ) : ℂ) := rfl
+
 @[simp, grind =] lemma testVec_apply (i : Fin 2) : testVec ψ x i = ((ψ i x : ℝ) : ℂ) := by
   fin_cases i <;> rfl
+
 @[simp, grind =] lemma testVec_zero : testVec (0 : Fin 2 → 𝓓(Ω, ℝ)) x = 0 :=
   euclideanFinTwo_ext (by simp) (by simp)
 end
 @[simp, grind =] lemma testVec_add (ψ₁ ψ₂ : Fin 2 → 𝓓(Ω, ℝ)) (x : EuclideanSpace ℝ (Fin 2)) :
     testVec (ψ₁ + ψ₂) x = testVec ψ₁ x + testVec ψ₂ x := euclideanFinTwo_ext (by simp) (by simp)
+
 /-- Place a scalar test function `φ : 𝓓(Ω, ℝ)` in coordinate slot `k : Fin 2` and `0` elsewhere. -/
 noncomputable def singleTestVec (k : Fin 2) (φ : 𝓓(Ω, ℝ)) : Fin 2 → 𝓓(Ω, ℝ) :=
   fun i ↦ if i = k then φ else 0
+
 lemma singleTestVec_def (k : Fin 2) (φ : 𝓓(Ω, ℝ)) :
     singleTestVec k φ = fun i ↦ if i = k then φ else 0 := rfl
+
 @[simp, grind =] lemma singleTestVec_apply (k : Fin 2) (φ : 𝓓(Ω, ℝ)) (i : Fin 2) :
     singleTestVec k φ i = if i = k then φ else 0 := rfl
+
 lemma singleTestVec_self (k : Fin 2) (φ : 𝓓(Ω, ℝ)) : singleTestVec k φ k = φ := by simp
+
 /-- Decomposition of `ψ : Fin 2 → 𝓓(Ω, ℝ)` into its two single-slot components. -/
 lemma eq_add_singleTestVec (ψ : Fin 2 → 𝓓(Ω, ℝ)) :
     ψ = singleTestVec 0 (ψ 0) + singleTestVec 1 (ψ 1) := by
   funext i; fin_cases i <;> simp [singleTestVec_apply]
+
 /-- Smoothness (`C^∞`, i.e., `ContDiff ℝ (⊤ : ℕ∞)`) of `testVec ψ`. -/
 theorem contDiff_testVec (ψ : Fin 2 → 𝓓(Ω, ℝ)) : ContDiff ℝ (⊤ : ℕ∞) (testVec ψ) := by
   rw [show testVec ψ = fun x ↦ ((ψ 0 x : ℝ) : ℂ) • planarVecMk 1 0 +
       ((ψ 1 x : ℝ) : ℂ) • planarVecMk 0 1 by funext x; apply euclideanFinTwo_ext <;> simp]
   exact ((Complex.ofRealCLM.contDiff.comp (ψ 0).contDiff).smul contDiff_const).add
     ((Complex.ofRealCLM.contDiff.comp (ψ 1).contDiff).smul contDiff_const)
+
 private lemma tsupport_testVec_subset_union (ψ : Fin 2 → 𝓓(Ω, ℝ)) :
     tsupport (testVec ψ) ⊆ tsupport (ψ 0 : EuclideanSpace ℝ (Fin 2) → ℝ) ∪
       tsupport (ψ 1 : EuclideanSpace ℝ (Fin 2) → ℝ) :=
@@ -83,10 +93,12 @@ private lemma tsupport_testVec_subset_union (ψ : Fin 2 → 𝓓(Ω, ℝ)) :
     exact hx (euclideanFinTwo_ext (by simp [image_eq_zero_of_notMem_tsupport h.1])
       (by simp [image_eq_zero_of_notMem_tsupport h.2])))
     ((isClosed_tsupport _).union (isClosed_tsupport _))
+
 /-- Every `testVec ψ` has compact support. -/
 theorem hasCompactSupport_testVec (ψ : Fin 2 → 𝓓(Ω, ℝ)) : HasCompactSupport (testVec ψ) :=
   ((ψ 0).hasCompactSupport.union (ψ 1).hasCompactSupport).of_isClosed_subset
     (isClosed_tsupport _) (tsupport_testVec_subset_union ψ)
+
 /-- The topological support of `testVec ψ` lies inside `Ω`. -/
 theorem tsupport_testVec_subset (ψ : Fin 2 → 𝓓(Ω, ℝ)) :
     tsupport (testVec ψ) ⊆ (Ω : Set (EuclideanSpace ℝ (Fin 2))) :=
@@ -99,12 +111,14 @@ variable {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
   {u v w : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
 private noncomputable def cProj (i : Fin 2) : EuclideanSpace ℂ (Fin 2) →L[ℝ] ℂ :=
   PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℂ) i
+
 private lemma contDiffOn_planarPartial {n : ℕ∞ω} (m : ℕ∞ω) {s : Set (EuclideanSpace ℝ (Fin 2))}
     (hs : IsOpen s) {f : EuclideanSpace ℝ (Fin 2) → ℂ} (hf : ContDiffOn ℝ n f s) (hmn : m + 1 ≤ n)
     (j : Fin 2) : ContDiffOn ℝ m (planarPartial j f) s :=
   ((ContinuousLinearMap.apply ℝ ℂ (planarBasis j)).contDiff.comp_contDiffOn
     (hf.fderivWithin hs.uniqueDiffOn hmn)).congr fun x hx ↦ by
       simp [planarPartial_def, fderivWithin_of_isOpen hs hx]
+
 private lemma contDiffAt_cauchyStress (lam mu : ℝ) {x : EuclideanSpace ℝ (Fin 2)}
     (hu : ContDiffAt ℝ 2 u x) (i j : Fin 2) :
     ContDiffAt ℝ 1 (fun y ↦ cauchyStress lam mu u y i j) x := by
@@ -114,12 +128,14 @@ private lemma contDiffAt_cauchyStress (lam mu : ℝ) {x : EuclideanSpace ℝ (Fi
       (contDiffAt_const (c := (1 : Matrix (Fin 2) (Fin 2) ℂ) i j))).add
     ((contDiffAt_const (c := (mu : ℂ))).mul ((hp i j).add (hp j i)))).congr_of_eventuallyEq
     (Eventually.of_forall fun y ↦ by dsimp only; rw [cauchyStress_apply, planarDiv_def]; rfl)
+
 private lemma planarPartial_eq_zero_of_open_zero {U : Set (EuclideanSpace ℝ (Fin 2))}
     (hU : IsOpen U) (h0 : ∀ z ∈ U, v z = 0) {y : EuclideanSpace ℝ (Fin 2)} (hy : y ∈ U)
     (i j : Fin 2) : planarPartial j (fun z ↦ v z i) y = 0 := by
   have hev : (fun z ↦ v z i) =ᶠ[𝓝 y] (0 : EuclideanSpace ℝ (Fin 2) → ℂ) :=
     eventuallyEq_of_mem (hU.mem_nhds hy) fun z hz ↦ by simp [h0 z hz]
   rw [planarPartial_congr_nhds j hev, planarPartial_zero]
+
 /-- The Lamé–Navier operator maps `C^2` fields on an open set `Ω` to continuous fields on `Ω`. -/
 theorem continuousOn_lameNavierOp (lam mu : ℝ) (hu : ContDiffOn ℝ 2 u Ω) :
     ContinuousOn (lameNavierOp lam mu u) Ω := by
@@ -136,6 +152,7 @@ theorem continuousOn_lameNavierOp (lam mu : ℝ) (hu : ContDiffOn ℝ 2 u Ω) :
   exact (((hc 0).smul (continuousOn_const (c := planarVecMk 1 0))).add
     ((hc 1).smul (continuousOn_const (c := planarVecMk 0 1)))).congr fun x _ ↦
       euclideanFinTwo_ext (by simp) (by simp)
+
 /-- The Lamé–Navier operator vanishes outside the topological support of `v`. -/
 theorem lameNavierOp_eq_zero_of_notMem_tsupport (lam mu : ℝ) {x : EuclideanSpace ℝ (Fin 2)}
     (hx : x ∉ tsupport v) : lameNavierOp lam mu v x = 0 := by
@@ -151,12 +168,14 @@ theorem lameNavierOp_eq_zero_of_notMem_tsupport (lam mu : ℝ) {x : EuclideanSpa
       planarPartial_congr_nhds 1 (hq 1), planarPartial_zero, planarPartial_zero, add_zero]
   exact euclideanFinTwo_ext (by simp [lameNavierOp_apply, hlap, planarPartial_congr_nhds _ hdiv])
     (by simp [lameNavierOp_apply, hlap, planarPartial_congr_nhds _ hdiv])
+
 /-- The Lamé–Navier operator does not enlarge topological support. -/
 theorem tsupport_lameNavierOp_subset (lam mu : ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)) :
     tsupport (lameNavierOp lam mu v) ⊆ tsupport v :=
   closure_minimal (fun _ hx ↦ by
     by_contra h; exact hx (lameNavierOp_eq_zero_of_notMem_tsupport lam mu h)) (isClosed_tsupport v)
+
 /-- Pairing a locally integrable field on `U` with a continuous compactly supported field whose
 topological support lies in `U` is globally integrable. -/
 theorem integrable_planarBilinDot_of_loc {U : Set (EuclideanSpace ℝ (Fin 2))}
@@ -172,11 +191,13 @@ theorem integrable_planarBilinDot_of_loc {U : Set (EuclideanSpace ℝ (Fin 2))}
       ((hui.bdd_mul hwi.aestronglyMeasurable (ae_of_all _ hC)).congr
         (ae_of_all _ fun _ ↦ mul_comm _ _))
   exact ((hc 0).add (hc 1)).congr (ae_of_all _ fun x ↦ (planarBilinDot_def (u x) (w x)).symm)
+
 /-- Pairing a locally integrable field on `Ω` with `testVec ψ` is globally integrable. -/
 theorem integrable_planarBilinDot_testVec (hu : LocallyIntegrableOn u Ω volume)
     (ψ : Fin 2 → 𝓓(Ω, ℝ)) : Integrable (fun x ↦ planarBilinDot (u x) (testVec ψ x)) volume :=
   integrable_planarBilinDot_of_loc hu (contDiff_testVec ψ).continuous
     (hasCompactSupport_testVec ψ) (tsupport_testVec_subset ψ)
+
 /-- Pairing a locally integrable field on `Ω` with `lameNavierOp lam mu (testVec ψ)` is globally
 integrable. -/
 theorem integrable_planarBilinDot_lameNavierOp_testVec (lam mu : ℝ)
@@ -187,11 +208,13 @@ theorem integrable_planarBilinDot_lameNavierOp_testVec (lam mu : ℝ)
     ((hasCompactSupport_testVec ψ).of_isClosed_subset (isClosed_tsupport _)
       (tsupport_lameNavierOp_subset lam mu (testVec ψ)))
     ((tsupport_lameNavierOp_subset lam mu (testVec ψ)).trans (tsupport_testVec_subset ψ))
+
 private lemma integrable_mass_testVec {rho : EuclideanSpace ℝ (Fin 2) → ℝ} {omega : ℝ}
     (hrhou : LocallyIntegrableOn (fun x ↦ ((rho x * omega ^ 2 : ℝ) : ℂ) • u x) Ω volume)
     (ψ : Fin 2 → 𝓓(Ω, ℝ)) : Integrable (fun x ↦ ((rho x * omega ^ 2 : ℝ) : ℂ) *
       planarBilinDot (u x) (testVec ψ x)) volume := by
   simpa only [planarBilinDot_smul_left] using integrable_planarBilinDot_testVec hrhou ψ
+
 private lemma integrable_weakLhs (lam mu : ℝ) {rho : EuclideanSpace ℝ (Fin 2) → ℝ} {omega : ℝ}
     (hu : LocallyIntegrableOn u Ω volume)
     (hru : LocallyIntegrableOn (fun x ↦ ((rho x * omega ^ 2 : ℝ) : ℂ) • u x) Ω volume)
@@ -199,6 +222,7 @@ private lemma integrable_weakLhs (lam mu : ℝ) {rho : EuclideanSpace ℝ (Fin 2
       (lameNavierOp lam mu (testVec ψ) x) + ((rho x * omega ^ 2 : ℝ) : ℂ) *
       planarBilinDot (u x) (testVec ψ x)) volume :=
   (integrable_planarBilinDot_lameNavierOp_testVec lam mu hu ψ).add (integrable_mass_testVec hru ψ)
+
 private lemma lameNavierOp_add_of_contDiff (lam mu : ℝ) (h₁ : ContDiff ℝ (2 : ℕ∞ω) u)
     (h₂ : ContDiff ℝ (2 : ℕ∞ω) v) (x : EuclideanSpace ℝ (Fin 2)) :
     lameNavierOp lam mu (u + v) x = lameNavierOp lam mu u x + lameNavierOp lam mu v x := by
@@ -221,6 +245,7 @@ private lemma lameNavierOp_add_of_contDiff (lam mu : ℝ) (h₁ : ContDiff ℝ (
      rw [planarPartial_add 0 (hd u h₁ _ 0 x) (hd v h₂ _ 0 x),
        planarPartial_add 1 (hd u h₁ _ 1 x) (hd v h₂ _ 1 x),
        planarPartial_add _ (hddiv u h₁) (hddiv v h₂)]; ring)
+
 private lemma lameNavierOp_const (lam mu : ℝ) (c : EuclideanSpace ℂ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : lameNavierOp lam mu (fun _ ↦ c) x = 0 := by
   have hp : ∀ i j, planarPartial j (fun _ ↦ c i) = fun _ ↦ (0 : ℂ) := fun i j ↦
@@ -243,6 +268,7 @@ def IsWeakNavierEqOn : Prop := LocallyIntegrableOn u Ω volume ∧
     ∫ x, (planarBilinDot (u x) (lameNavierOp lam mu (testVec ψ) x) +
       ((rho x * omega ^ 2 : ℝ) : ℂ) * planarBilinDot (u x) (testVec ψ x)) =
       ∫ x, planarBilinDot (f x) (testVec ψ x)
+
 lemma isWeakNavierEqOn_iff : IsWeakNavierEqOn lam mu rho omega Ω u f ↔
     LocallyIntegrableOn u Ω volume ∧
       LocallyIntegrableOn (fun x ↦ ((rho x * omega ^ 2 : ℝ) : ℂ) • u x) Ω volume ∧
@@ -250,10 +276,13 @@ lemma isWeakNavierEqOn_iff : IsWeakNavierEqOn lam mu rho omega Ω u f ↔
         ∫ x, (planarBilinDot (u x) (lameNavierOp lam mu (testVec ψ) x) +
           ((rho x * omega ^ 2 : ℝ) : ℂ) * planarBilinDot (u x) (testVec ψ x)) =
           ∫ x, planarBilinDot (f x) (testVec ψ x) := Iff.rfl
+
 /-- Constant-coefficient weak Navier–Lamé equation `L_{λ,μ} u + c u = f` on `Ω`. -/
 def IsWeakConstNavierEqOn : Prop := IsWeakNavierEqOn lam mu (fun _ ↦ c) 1 Ω u f
+
 lemma isWeakConstNavierEqOn_def :
     IsWeakConstNavierEqOn lam mu c Ω u f = IsWeakNavierEqOn lam mu (fun _ ↦ c) 1 Ω u f := rfl
+
 /-- Characterization of `IsWeakConstNavierEqOn`, discharging the automatic scalar-multiple guard. -/
 lemma isWeakConstNavierEqOn_iff : IsWeakConstNavierEqOn lam mu c Ω u f ↔
     LocallyIntegrableOn u Ω volume ∧ LocallyIntegrableOn f Ω volume ∧ ∀ ψ : Fin 2 → 𝓓(Ω, ℝ),
@@ -265,10 +294,13 @@ lemma isWeakConstNavierEqOn_iff : IsWeakConstNavierEqOn lam mu c Ω u f ↔
     fun ⟨hu, hf, hint⟩ ↦ ⟨hu, by
       rw [show (fun x ↦ ((c * 1 ^ 2 : ℝ) : ℂ) • u x) = (c : ℂ) • u by funext x; simp]
       exact hu.smul (c : ℂ), hf, fun ψ ↦ by simpa using hint ψ⟩⟩
+
 /-- Homogeneous weak Kupradze–Navier equation `L_{λ,μ} u + ρ ω² u = 0` on `Ω`. -/
 def IsWeakKupradzeOn : Prop := IsWeakNavierEqOn lam mu rho omega Ω u 0
+
 lemma isWeakKupradzeOn_def :
     IsWeakKupradzeOn lam mu rho omega Ω u = IsWeakNavierEqOn lam mu rho omega Ω u 0 := rfl
+
 /-- Characterization of `IsWeakKupradzeOn`. -/
 lemma isWeakKupradzeOn_iff : IsWeakKupradzeOn lam mu rho omega Ω u ↔
     LocallyIntegrableOn u Ω volume ∧
@@ -278,6 +310,7 @@ lemma isWeakKupradzeOn_iff : IsWeakKupradzeOn lam mu rho omega Ω u ↔
   rw [isWeakKupradzeOn_def, isWeakNavierEqOn_iff]
   exact ⟨fun ⟨hu, hru, _, hint⟩ ↦ ⟨hu, hru, fun ψ ↦ by simpa using hint ψ⟩,
     fun ⟨hu, hru, hint⟩ ↦ ⟨hu, hru, locallyIntegrableOn_zero, fun ψ ↦ by simpa using hint ψ⟩⟩
+
 /-- Componentwise characterization: `IsWeakNavierEqOn` holds iff it holds against all single-slot
 test vector fields `singleTestVec k φ` (`k : Fin 2`, `φ : 𝓓(Ω, ℝ)`). -/
 theorem isWeakNavierEqOn_iff_single : IsWeakNavierEqOn lam mu rho omega Ω u f ↔
@@ -316,6 +349,7 @@ variable {lam mu omega c₂ : ℝ} {rho rho' : EuclideanSpace ℝ (Fin 2) → �
     (omega : ℝ) (Ω : Opens (EuclideanSpace ℝ (Fin 2))) : IsWeakNavierEqOn lam mu rho omega Ω 0 0 :=
   ⟨locallyIntegrableOn_zero, by simpa using locallyIntegrableOn_zero, locallyIntegrableOn_zero,
     fun _ ↦ by simp⟩
+
 /-- Additivity of `IsWeakNavierEqOn`. -/
 theorem IsWeakNavierEqOn.add (h₁ : IsWeakNavierEqOn lam mu rho omega Ω u₁ f₁)
     (h₂ : IsWeakNavierEqOn lam mu rho omega Ω u₂ f₂) :
@@ -334,6 +368,7 @@ theorem IsWeakNavierEqOn.add (h₁ : IsWeakNavierEqOn lam mu rho omega Ω u₁ f
     refine Eq.trans ?_ (h.trans ?_)
     · congr 1; funext x; simp only [Pi.add_apply, planarBilinDot_add_left]; ring
     · congr 1; funext x; simp only [Pi.add_apply, planarBilinDot_add_left]
+
 /-- Complex scalar homogeneity of `IsWeakNavierEqOn`. -/
 theorem IsWeakNavierEqOn.smul (c : ℂ) (h : IsWeakNavierEqOn lam mu rho omega Ω u f) :
     IsWeakNavierEqOn lam mu rho omega Ω (c • u) (c • f) := by
@@ -346,20 +381,24 @@ theorem IsWeakNavierEqOn.smul (c : ℂ) (h : IsWeakNavierEqOn lam mu rho omega �
     refine Eq.trans ?_ (hm.trans ?_)
     · congr 1; funext x; simp only [Pi.smul_apply, planarBilinDot_smul_left]; ring
     · congr 1; funext x; simp only [Pi.smul_apply, planarBilinDot_smul_left]
+
 /-- Negation of `IsWeakNavierEqOn`. -/
 theorem IsWeakNavierEqOn.neg (h : IsWeakNavierEqOn lam mu rho omega Ω u f) :
     IsWeakNavierEqOn lam mu rho omega Ω (-u) (-f) := by simpa only [neg_one_smul] using h.smul (-1)
+
 /-- Subtraction of `IsWeakNavierEqOn`. -/
 theorem IsWeakNavierEqOn.sub (h₁ : IsWeakNavierEqOn lam mu rho omega Ω u₁ f₁)
     (h₂ : IsWeakNavierEqOn lam mu rho omega Ω u₂ f₂) :
     IsWeakNavierEqOn lam mu rho omega Ω (u₁ - u₂) (f₁ - f₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 /-- Localization of `IsWeakNavierEqOn` to any smaller open subset `Ω' ≤ Ω`. -/
 theorem IsWeakNavierEqOn.mono (hΩ : Ω' ≤ Ω) (h : IsWeakNavierEqOn lam mu rho omega Ω u f) :
     IsWeakNavierEqOn lam mu rho omega Ω' u f :=
   ⟨h.1.mono_set hΩ, h.2.1.mono_set hΩ, h.2.2.1.mono_set hΩ, fun ψ ↦ h.2.2.2 fun i ↦
     ⟨(ψ i : EuclideanSpace ℝ (Fin 2) → ℝ), (ψ i).contDiff, (ψ i).hasCompactSupport,
       (ψ i).tsupport_subset.trans hΩ⟩⟩
+
 /-- Almost-everywhere congruence on `Ω` for `IsWeakNavierEqOn`. -/
 theorem IsWeakNavierEqOn.congr_ae (h : IsWeakNavierEqOn lam mu rho omega Ω u f)
     (hu : u =ᵐ[volume.restrict Ω] u') (hrho : rho =ᵐ[volume.restrict Ω] rho')
@@ -378,6 +417,7 @@ theorem IsWeakNavierEqOn.congr_ae (h : IsWeakNavierEqOn lam mu rho omega Ω u f)
     by_cases hxΩ : x ∈ (Ω : Set (EuclideanSpace ℝ (Fin 2)))
     · rw [hxf hxΩ]
     · simp [image_eq_zero_of_notMem_tsupport fun hm ↦ hxΩ (tsupport_testVec_subset ψ hm)]
+
 /-- Shift the constant zero-order coefficient from `c₂` to `c₁` in `IsWeakConstNavierEqOn`. -/
 theorem IsWeakConstNavierEqOn.shift_coeff (c₁ : ℝ) (h : IsWeakConstNavierEqOn lam mu c₂ Ω u f) :
     IsWeakConstNavierEqOn lam mu c₁ Ω u (fun x ↦ f x - ((c₂ - c₁ : ℝ) : ℂ) • u x) := by
@@ -429,6 +469,7 @@ private lemma integrable_planarPartial_compact {g : EuclideanSpace ℝ (Fin 2) �
       by_contra hnx; exact hx (by
         rw [planarPartial_congr_nhds j (notMem_tsupport_iff_eventuallyEq.mp hnx),
           planarPartial_zero])) (isClosed_tsupport g)))
+
 private lemma integral_planarPartial_eq_zero {g : EuclideanSpace ℝ (Fin 2) → ℂ}
     (hg : ContDiff ℝ 1 g) (hgs : HasCompactSupport g) (j : Fin 2) :
     ∫ x, planarPartial j g x = 0 := by
@@ -439,6 +480,7 @@ private lemma integral_planarPartial_eq_zero {g : EuclideanSpace ℝ (Fin 2) →
     (by simpa using hg.continuous.integrable_of_hasCompactSupport hgs)
     (fun x _ ↦ by simpa using (hasFDerivAt_const (1 : ℝ) x).hasLineDerivAt (planarBasis j))
     (fun x _ ↦ (hg.differentiable one_ne_zero x).hasFDerivAt.hasLineDerivAt (planarBasis j))
+
 /-- Symmetry (integration by parts) of `lameNavierOp` against any test vector field `testVec ψ`
 for `u` that is `C^2` on `Ω`: `∫ u • L(testVec ψ) = ∫ (L u) • testVec ψ`. -/
 theorem integral_planarBilinDot_lameNavierOp_testVec (lam mu : ℝ) (hu : ContDiffOn ℝ 2 u Ω)
@@ -490,6 +532,7 @@ theorem integral_planarBilinDot_lameNavierOp_testVec (lam mu : ℝ) (hu : ContDi
     (integrable_planarBilinDot_lameNavierOp_testVec lam mu (hu.continuousOn.locallyIntegrableOn
       (μ := volume) Ω.isOpen.measurableSet) ψ), sub_eq_zero] at hdiv0
   exact hdiv0.symm
+
 private lemma integral_weak_ibp (hu : ContDiffOn ℝ 2 u Ω)
     (hru : LocallyIntegrableOn (fun x ↦ ((rho x * omega ^ 2 : ℝ) : ℂ) • u x) Ω volume)
     (ψ : Fin 2 → 𝓓(Ω, ℝ)) :
@@ -506,6 +549,7 @@ private lemma integral_weak_ibp (hu : ContDiffOn ℝ 2 u Ω)
     integral_planarBilinDot_lameNavierOp_testVec lam mu hu ψ,
     ← integral_add (integrable_planarBilinDot_testVec hLu ψ) (integrable_mass_testVec hru ψ)]
   congr 1; funext x; rw [planarBilinDot_add_left, planarBilinDot_smul_left]
+
 /-- **Classical-to-weak bridge**: a `C^2` classical solution of `L_{λ,μ} u + ρ ω² u = f` on `Ω`
 with locally integrable mass term `(ρ ω²) • u` is a weak solution `IsWeakNavierEqOn`. -/
 theorem isWeakNavierEqOn_of_contDiffOn (hu : ContDiffOn ℝ 2 u Ω)
@@ -523,6 +567,7 @@ theorem isWeakNavierEqOn_of_contDiffOn (hu : ContDiffOn ℝ 2 u Ω)
   by_cases hxΩ : x ∈ (Ω : Set (EuclideanSpace ℝ (Fin 2)))
   · rw [heq x hxΩ]
   · simp [image_eq_zero_of_notMem_tsupport fun hm ↦ hxΩ (tsupport_testVec_subset ψ hm)]
+
 /-- Almost-everywhere **weak-to-classical bridge**: a `C^2` weak solution of `IsWeakNavierEqOn`
 satisfies the classical PDE `L_{λ,μ} u + ρ ω² u = f` almost everywhere on `Ω`. -/
 theorem ae_eq_of_isWeakNavierEqOn_of_contDiffOn (hu : ContDiffOn ℝ 2 u Ω)
@@ -547,6 +592,7 @@ theorem ae_eq_of_isWeakNavierEqOn_of_contDiffOn (hu : ContDiffOn ℝ 2 u Ω)
     fin_cases k <;> simp [r, φ, planarBilinDot_def, singleTestVec_apply, Complex.real_smul] <;> ring
   filter_upwards [hcoord 0, hcoord 1] with x h0 h1 hxΩ
   exact sub_eq_zero.mp (euclideanFinTwo_ext (h0 hxΩ) (h1 hxΩ))
+
 /-- **Weak-to-classical bridge**: a `C^2` weak solution of `IsWeakNavierEqOn` with continuous
 density `ρ` and source `f` on `Ω` satisfies `L_{λ,μ} u(x) + ρ(x) ω² u(x) = f(x)` on `Ω`. -/
 theorem eq_of_isWeakNavierEqOn_of_contDiffOn (hu : ContDiffOn ℝ 2 u Ω)
@@ -567,16 +613,21 @@ variable (p : EuclideanSpace ℝ (Fin 2))
   (V : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2))
 /-- Real `2 × 2` orthogonal matrix `M_{ij} = (V e_j)_i` of a linear isometry equivalence `V`. -/
 noncomputable def orthogMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ V (planarBasis j) i
+
 lemma orthogMatrix_def : orthogMatrix V = Matrix.of fun i j ↦ V (planarBasis j) i := rfl
+
 @[simp, grind =] lemma orthogMatrix_apply (i j : Fin 2) :
     orthogMatrix V i j = V (planarBasis j) i := rfl
+
 private lemma real_eq_sum_planarBasis (x : EuclideanSpace ℝ (Fin 2)) :
     x = x 0 • planarBasis 0 + x 1 • planarBasis 1 := euclideanRealFinTwo_ext (by simp) (by simp)
+
 /-- Action of `V` in coordinates: `(V x) i = ∑ j, V (planarBasis j) i * x j`. -/
 lemma linearIsometryEquiv_apply_eq_sum (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) :
     V x i = ∑ j : Fin 2, V (planarBasis j) i * x j := by
   conv_lhs => rw [real_eq_sum_planarBasis x]
   simp [Fin.sum_univ_two, mul_comm]
+
 @[simp, grind =] lemma linearIsometryEquiv_symm_basis_apply (i j : Fin 2) :
     V.symm (planarBasis j) i = V (planarBasis i) j := by
   have h1 : ⟪V.symm (planarBasis j), planarBasis i⟫_ℝ = V.symm (planarBasis j) i := by
@@ -585,8 +636,10 @@ lemma linearIsometryEquiv_apply_eq_sum (x : EuclideanSpace ℝ (Fin 2)) (i : Fin
     rw [PiLp.inner_apply, Fin.sum_univ_two]; fin_cases j <;> simp
   have h3 := V.inner_map_map (V.symm (planarBasis j)) (planarBasis i)
   rw [V.apply_symm_apply] at h3; rw [← h1, ← h3, h2]
+
 @[simp, grind =] lemma orthogMatrix_symm : orthogMatrix V.symm = (orthogMatrix V).transpose := by
   ext i j; simp
+
 @[simp, grind =] lemma transpose_mul_orthogMatrix :
     (orthogMatrix V).transpose * orthogMatrix V = 1 := by
   ext i j; have h := V.inner_map_map (planarBasis i) (planarBasis j)
@@ -594,14 +647,17 @@ lemma linearIsometryEquiv_apply_eq_sum (x : EuclideanSpace ℝ (Fin 2)) (i : Fin
   have hr : ⟪planarBasis i, planarBasis j⟫_ℝ = if i = j then 1 else 0 := by
     rw [PiLp.inner_apply, Fin.sum_univ_two]; fin_cases i <;> fin_cases j <;> simp
   rw [hr, PiLp.inner_apply] at h; simpa [Matrix.transpose_apply, mul_comm] using h
+
 @[simp, grind =] lemma orthogMatrix_mul_transpose :
     orthogMatrix V * (orthogMatrix V).transpose = 1 := by
   simpa using transpose_mul_orthogMatrix V.symm
+
 private lemma map_ofReal_mul_one {A B : Matrix (Fin 2) (Fin 2) ℝ} (h : A * B = 1) :
     A.map Complex.ofReal * B.map Complex.ofReal = 1 := by
   ext i j; have hij := congr_arg Complex.ofReal (congr_fun (congr_fun h i) j)
   rw [Matrix.mul_apply, Matrix.one_apply] at hij ⊢
   simpa [Fin.sum_univ_two, apply_ite Complex.ofReal] using hij
+
 private lemma sum_orthog_row_mul (i k : Fin 2) :
     ∑ j : Fin 2, (V (planarBasis j) i : ℂ) * (V (planarBasis j) k : ℂ) =
       if i = k then 1 else 0 := by
@@ -615,8 +671,10 @@ noncomputable def complexifyOrthog :
     (∑ j : Fin 2, (V (planarBasis j) 1 : ℂ) * z j)
   map_add' _ _ := by apply euclideanFinTwo_ext <;> simp [Fin.sum_univ_two, mul_add] <;> ring
   map_smul' _ _ := by apply euclideanFinTwo_ext <;> simp [Fin.sum_univ_two] <;> ring
+
 @[simp, grind =] lemma complexifyOrthog_apply (z : EuclideanSpace ℂ (Fin 2)) (i : Fin 2) :
     complexifyOrthog V z i = ∑ j : Fin 2, (V (planarBasis j) i : ℂ) * z j := by fin_cases i <;> rfl
+
 @[simp, grind =] lemma complexifyOrthog_symm (z : EuclideanSpace ℂ (Fin 2)) :
     complexifyOrthog V (complexifyOrthog V.symm z) = z := by
   have h0 := sum_orthog_row_mul V 0 0; have h01 := sum_orthog_row_mul V 0 1
@@ -627,23 +685,28 @@ noncomputable def complexifyOrthog :
     simp only [complexifyOrthog_apply, linearIsometryEquiv_symm_basis_apply, Fin.sum_univ_two]
   · linear_combination z 0 * h0 + z 1 * h01
   · linear_combination z 0 * h10 + z 1 * h1
+
 @[simp, grind =] lemma complexifyOrthog_symm_apply (z : EuclideanSpace ℂ (Fin 2)) :
     complexifyOrthog V.symm (complexifyOrthog V z) = z := by
   simpa using complexifyOrthog_symm V.symm z
+
 @[simp, grind =] lemma complexifyOrthog_realToComplexVec (x : EuclideanSpace ℝ (Fin 2)) :
     complexifyOrthog V (realToComplexVec x) = realToComplexVec (V x) := by
   apply euclideanFinTwo_ext <;>
     (rw [complexifyOrthog_apply, realToComplexVec_apply, linearIsometryEquiv_apply_eq_sum];
      simp [Fin.sum_univ_two])
+
 /-- Adjoint identity for `planarBilinDot` under `complexifyOrthog`. -/
 lemma planarBilinDot_complexifyOrthog_left (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot (complexifyOrthog V w) z = planarBilinDot w (complexifyOrthog V.symm z) := by
   simp only [planarBilinDot_def, complexifyOrthog_apply, linearIsometryEquiv_symm_basis_apply,
     Fin.sum_univ_two]; ring
+
 /-- `complexifyOrthog V` preserves the complex-bilinear dot pairing `planarBilinDot`. -/
 @[simp, grind =] theorem planarBilinDot_complexifyOrthog (w z : EuclideanSpace ℂ (Fin 2)) :
     planarBilinDot (complexifyOrthog V w) (complexifyOrthog V z) = planarBilinDot w z := by
   rw [planarBilinDot_complexifyOrthog_left, complexifyOrthog_symm_apply]
+
 private noncomputable def complexifyOrthogCLM :
     EuclideanSpace ℂ (Fin 2) →L[ℝ] EuclideanSpace ℂ (Fin 2) :=
   ((complexifyOrthog V).restrictScalars ℝ).toContinuousLinearMap
@@ -652,8 +715,10 @@ private noncomputable def complexifyOrthogCLM :
 def rigidPreimage (Ω : Opens (EuclideanSpace ℝ (Fin 2))) : Opens (EuclideanSpace ℝ (Fin 2)) :=
   ⟨(fun y ↦ p + V y) ⁻¹' (Ω : Set (EuclideanSpace ℝ (Fin 2))),
     Ω.isOpen.preimage (continuous_const.add V.continuous)⟩
+
 @[simp, grind =] lemma mem_rigidPreimage (Ω : Opens (EuclideanSpace ℝ (Fin 2)))
     (y : EuclideanSpace ℝ (Fin 2)) : y ∈ rigidPreimage p V Ω ↔ p + V y ∈ Ω := Iff.rfl
+
 @[simp, grind =] lemma rigidPreimage_symm (Ω : Opens (EuclideanSpace ℝ (Fin 2))) :
     rigidPreimage (-V.symm p) V.symm (rigidPreimage p V Ω) = Ω := by ext x; simp [map_add, map_neg]
 
@@ -662,18 +727,24 @@ variable (u u₁ u₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2
 /-- Rigid-motion pullback `(p, V)^* u (y) = V⁻¹ (u (p + V y))` of a complex displacement field. -/
 noncomputable def rigidPullback (y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℂ (Fin 2) :=
   complexifyOrthog V.symm (u (p + V y))
+
 lemma rigidPullback_def (y : EuclideanSpace ℝ (Fin 2)) :
     rigidPullback p V u y = complexifyOrthog V.symm (u (p + V y)) := rfl
+
 @[simp, grind =] lemma rigidPullback_zero : rigidPullback p V 0 = 0 := by
   funext y; simp [rigidPullback_def]
+
 @[simp, grind =] lemma rigidPullback_add :
     rigidPullback p V (u₁ + u₂) = rigidPullback p V u₁ + rigidPullback p V u₂ := by
   funext y; simp [rigidPullback_def]
+
 @[simp, grind =] lemma rigidPullback_sub :
     rigidPullback p V (u₁ - u₂) = rigidPullback p V u₁ - rigidPullback p V u₂ := by
   funext y; simp [rigidPullback_def]
+
 @[simp, grind =] lemma rigidPullback_neg : rigidPullback p V (-u) = -rigidPullback p V u := by
   funext y; simp [rigidPullback_def]
+
 /-- Inverse pullback cancellation `rigidPullback (-V.symm p) V.symm (rigidPullback p V u) = u`. -/
 @[simp, grind =] theorem rigidPullback_symm :
     rigidPullback (-V.symm p) V.symm (rigidPullback p V u) = u := by
@@ -696,11 +767,13 @@ theorem _root_.ContDiffAt.rigidPullback {n : ℕ∞ω} (hu : ContDiffAt ℝ n u 
     ContDiffAt ℝ n (rigidPullback p V u) y :=
   (complexifyOrthogCLM V.symm).contDiff.contDiffAt.comp y
     (hu.comp y (contDiffAt_const.add V.toContinuousLinearMap.contDiff.contDiffAt))
+
 /-- Preservation of `ContDiffOn` under `rigidPullback`. -/
 theorem _root_.ContDiffOn.rigidPullback {n : ℕ∞ω} (hu : ContDiffOn ℝ n u s) :
     ContDiffOn ℝ n (rigidPullback p V u) ((fun y ↦ p + V y) ⁻¹' s) :=
   (complexifyOrthogCLM V.symm).contDiff.comp_contDiffOn
     (hu.comp (contDiff_const.add V.toContinuousLinearMap.contDiff).contDiffOn fun _ hy ↦ hy)
+
 /-- Preservation of `AnalyticAt` under `rigidPullback`. -/
 theorem _root_.AnalyticAt.rigidPullback (hu : AnalyticAt ℝ u (p + V y)) :
     AnalyticAt ℝ (rigidPullback p V u) y :=
@@ -708,15 +781,18 @@ theorem _root_.AnalyticAt.rigidPullback (hu : AnalyticAt ℝ u (p + V y)) :
     ((complexifyOrthogCLM V.symm).analyticAt (u (p + V y)))
     (AnalyticAt.comp (g := u) (f := fun z ↦ p + V z) hu
       (analyticAt_const.add (V.toContinuousLinearMap.analyticAt y)))
+
 /-- Preservation of `AnalyticOnNhd` under `rigidPullback`. -/
 theorem _root_.AnalyticOnNhd.rigidPullback (hu : AnalyticOnNhd ℝ u s) :
     AnalyticOnNhd ℝ (rigidPullback p V u) ((fun y ↦ p + V y) ⁻¹' s) :=
   fun y hy ↦ (hu (p + V y) hy).rigidPullback p V
+
 /-- Preservation of `ContinuousOn` under `rigidPullback`. -/
 theorem _root_.ContinuousOn.rigidPullback (hu : ContinuousOn u s) :
     ContinuousOn (rigidPullback p V u) ((fun y ↦ p + V y) ⁻¹' s) :=
   (complexifyOrthogCLM V.symm).continuous.comp_continuousOn
     (hu.comp (continuous_const.add V.continuous).continuousOn fun _ hy ↦ hy)
+
 /-- Preservation of `LocallyIntegrableOn` under `rigidPullback`. -/
 theorem _root_.MeasureTheory.LocallyIntegrableOn.rigidPullback
     (hu : LocallyIntegrableOn u s volume) :
@@ -728,6 +804,7 @@ theorem _root_.MeasureTheory.LocallyIntegrableOn.rigidPullback
       (by simpa [MapsTo] using ht), ((measurePreserving_rigidMap p V).integrableOn_comp_preimage
         e.toMeasurableEquiv.measurableEmbedding).mpr hut⟩
   exact (complexifyOrthogCLM V.symm).locallyIntegrableOn_comp hcomp
+
 /-- `rigidPullback` preserves and reflects `LocallyIntegrableOn`. -/
 theorem locallyIntegrableOn_rigidPullback_iff :
     LocallyIntegrableOn (rigidPullback p V u) ((fun y ↦ p + V y) ⁻¹' s) volume ↔
@@ -748,6 +825,7 @@ private lemma planarPartial_comp_rigid {g : EuclideanSpace ℝ (Fin 2) → ℂ}
   change (fderiv ℝ g (p + V y)) (V (planarBasis j)) = _
   conv_lhs => rw [real_eq_sum_planarBasis (V (planarBasis j))]
   simp only [map_add, map_smul, Complex.real_smul, Fin.sum_univ_two, planarPartial_def]
+
 /-- Displacement Jacobian equivariance: `D((p, V)^* u)(y) = M(V)ᵀ * Du(p + V y) * M(V)`. -/
 theorem dispJacobian_rigidPullback (hu : DifferentiableAt ℝ u (p + V y)) :
     dispJacobian (rigidPullback p V u) y =
@@ -762,6 +840,7 @@ theorem dispJacobian_rigidPullback (hu : DifferentiableAt ℝ u (p + V y)) :
   simp only [planarPartial_const_mul, planarPartial_comp_rigid p V (hu.coord _) k,
     Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, orthogMatrix_apply,
     dispJacobian_apply, Fin.sum_univ_two]; ring
+
 /-- Planar divergence is invariant under rigid motions: `div ((p, V)^* u)(y) = div u (p + V y)`. -/
 theorem planarDiv_rigidPullback (hu : DifferentiableAt ℝ u (p + V y)) :
     planarDiv (rigidPullback p V u) y = planarDiv u (p + V y) := by
@@ -769,6 +848,7 @@ theorem planarDiv_rigidPullback (hu : DifferentiableAt ℝ u (p + V y)) :
     dispJacobian_rigidPullback p V hu, Matrix.trace_mul_cycle,
     show (orthogMatrix V).map Complex.ofReal * ((orthogMatrix V).map Complex.ofReal).transpose = 1
       from map_ofReal_mul_one (orthogMatrix_mul_transpose V), Matrix.one_mul]
+
 /-- Cauchy stress equivariance: `σ_{λ,μ}((p, V)^* u)(y) = M(V)ᵀ * σ_{λ,μ}(u)(p + V y) * M(V)`. -/
 theorem cauchyStress_rigidPullback (lam mu : ℝ) (hu : DifferentiableAt ℝ u (p + V y)) :
     cauchyStress lam mu (rigidPullback p V u) y =
@@ -785,6 +865,7 @@ theorem cauchyStress_rigidPullback (lam mu : ℝ) (hu : DifferentiableAt ℝ u (
     planarDiv_rigidPullback p V hu, strainTensor_def, strainTensor_def,
     dispJacobian_rigidPullback p V hu, hsym]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hMM]
+
 /-- Conormal traction equivariance: `T_{λ,μ}((p, V)^* u, ν)(y) = V⁻¹ (T_{λ,μ}(u, V ν)(p + V y))`. -/
 theorem conormalTraction_rigidPullback (lam mu : ℝ) (nu : EuclideanSpace ℝ (Fin 2))
     (hu : DifferentiableAt ℝ u (p + V y)) :
@@ -797,6 +878,7 @@ theorem conormalTraction_rigidPullback (lam mu : ℝ) (nu : EuclideanSpace ℝ (
       complexifyOrthog_apply, linearIsometryEquiv_symm_basis_apply, Matrix.mul_apply,
       Matrix.transpose_apply, Matrix.map_apply, orthogMatrix_apply, Fin.sum_univ_two, hv0, hv1,
       Complex.ofReal_add, Complex.ofReal_mul]; ring)
+
 /-- Lamé–Navier operator equivariance under rigid motions:
 `L_{λ,μ} ((p, V)^* u) (y) = (p, V)^* (L_{λ,μ} u) (y)` when `u` is `C^2` at `p + V y`. -/
 theorem lameNavierOp_rigidPullback (lam mu : ℝ) (hu : ContDiffAt ℝ 2 u (p + V y)) :
@@ -843,6 +925,7 @@ theorem lameNavierOp_rigidPullback (lam mu : ℝ) (hu : ContDiffAt ℝ 2 u (p + 
             rw [linearIsometryEquiv_symm_basis_apply,
               sum_planarPartial_cauchyStress_eq_lameNavierOp lam mu hu a]
   exact euclideanFinTwo_ext (hcoord 0) (hcoord 1)
+
 /-- Time-harmonic Kupradze–Navier operator equivariance under rigid motions. -/
 theorem kupradzeNavierOp_rigidPullback (lam mu rho omega : ℝ) (hu : ContDiffAt ℝ 2 u (p + V y)) :
     kupradzeNavierOp lam mu rho omega (rigidPullback p V u) y =
@@ -863,11 +946,13 @@ noncomputable def rigidPushforwardScalarTest {Ω : Opens (EuclideanSpace ℝ (Fi
         rwa [tsupport_comp_eq_preimage (φ : EuclideanSpace ℝ (Fin 2) → ℝ) h] at hx
       have hmem : p + V (h x) ∈ Ω := φ.tsupport_subset hx'
       rwa [show p + V (h x) = x by change p + V (V.symm (-p + x)) = x; simp] at hmem⟩
+
 /-- Pushforward of a real test function pair along `(p, V)` to `Fin 2 → 𝓓(Ω, ℝ)`. -/
 noncomputable def rigidPushforwardTest {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
     (ψ : Fin 2 → 𝓓(rigidPreimage p V Ω, ℝ)) : Fin 2 → 𝓓(Ω, ℝ) := fun i ↦
   V (planarBasis 0) i • rigidPushforwardScalarTest p V (ψ 0) +
     V (planarBasis 1) i • rigidPushforwardScalarTest p V (ψ 1)
+
 private lemma rigidPullback_testVec_push {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
     (ψ : Fin 2 → 𝓓(rigidPreimage p V Ω, ℝ)) :
     rigidPullback p V (testVec (rigidPushforwardTest p V ψ)) = testVec ψ := by
@@ -879,6 +964,7 @@ private lemma rigidPullback_testVec_push {Ω : Opens (EuclideanSpace ℝ (Fin 2)
     apply euclideanFinTwo_ext <;> simp [rigidPushforwardTest, rigidPushforwardScalarTest, hinv,
       complexifyOrthog_apply, Fin.sum_univ_two]
   rw [hval, complexifyOrthog_symm_apply]
+
 private lemma isWeakNavierEqOn_rigidPullback_of {lam mu omega : ℝ}
     {rho : EuclideanSpace ℝ (Fin 2) → ℝ} {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
     {u f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℂ (Fin 2)}
@@ -908,6 +994,7 @@ private lemma isWeakNavierEqOn_rigidPullback_of {lam mu omega : ℝ}
       simp only [gL, hL y, htv y, rigidPullback_def, planarBilinDot_complexifyOrthog]
     · congr 1; funext y; change gR (p + V y) = _
       simp only [gR, htv y, rigidPullback_def, planarBilinDot_complexifyOrthog]
+
 /-- Full Euclidean rigid-motion equivariance of `IsWeakNavierEqOn`. -/
 theorem isWeakNavierEqOn_rigidPullback_iff (lam mu : ℝ) (rho : EuclideanSpace ℝ (Fin 2) → ℝ)
     (omega : ℝ) (Ω : Opens (EuclideanSpace ℝ (Fin 2)))
@@ -928,17 +1015,25 @@ variable (xi : EuclideanSpace ℝ (Fin 2))
 `R(ξ)² = ‖ξ‖² • 1` and diagonalizing `kelvinChristoffelSymbol`. -/
 def reflectionSymbolMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => -xi 1 | 0, 1 => xi 0 | 1, 0 => xi 0 | 1, 1 => xi 1
+
 lemma reflectionSymbolMatrix_def : reflectionSymbolMatrix xi = Matrix.of fun i j ↦
     match i, j with | 0, 0 => -xi 1 | 0, 1 => xi 0 | 1, 0 => xi 0 | 1, 1 => xi 1 := rfl
+
 @[simp, grind =] lemma reflectionSymbolMatrix_zero_zero :
     reflectionSymbolMatrix xi 0 0 = -xi 1 := rfl
+
 @[simp, grind =] lemma reflectionSymbolMatrix_zero_one : reflectionSymbolMatrix xi 0 1 = xi 0 := rfl
+
 @[simp, grind =] lemma reflectionSymbolMatrix_one_zero : reflectionSymbolMatrix xi 1 0 = xi 0 := rfl
+
 @[simp, grind =] lemma reflectionSymbolMatrix_one_one : reflectionSymbolMatrix xi 1 1 = xi 1 := rfl
+
 @[simp] lemma isSymm_reflectionSymbolMatrix : (reflectionSymbolMatrix xi).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
+
 private lemma norm_sq_finTwo : ‖xi‖ ^ 2 = xi 0 ^ 2 + xi 1 ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+
 /-- Scaled involution identity `R(ξ) * R(ξ) = ‖ξ‖² • 1`. -/
 theorem reflectionSymbolMatrix_sq : reflectionSymbolMatrix xi * reflectionSymbolMatrix xi =
     (‖xi‖ ^ 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -972,6 +1067,7 @@ theorem isWeakKupradzeOn_longitudinalPlaneWave {lam mu : ℝ} (omega : ℝ)
       (((1 : ℝ) * omega ^ 2 : ℝ) : ℂ)) fun x _ ↦ by
       simpa [kupradzeNavierOp_def] using
         kupradzeNavierOp_longitudinalPlaneWave omega (by norm_num : (0 : ℝ) ≤ 1) hp hd x
+
 /-- Negative non-vacuity witness: a nonzero constant displacement field fails
 `IsWeakKupradzeOn lam mu (fun _ ↦ 1) omega Ω` whenever `ω ≠ 0` and `Ω` is nonempty. -/
 theorem not_isWeakKupradzeOn_const {lam mu omega : ℝ}

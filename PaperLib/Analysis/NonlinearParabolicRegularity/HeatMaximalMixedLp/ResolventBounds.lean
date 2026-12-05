@@ -48,6 +48,7 @@ open scoped Convolution ContDiff ENNReal Laplacian NNReal RealInnerProductSpace 
 namespace PDE
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev ST (N : ℕ) := WithLp 2 (Euc N × ℝ)
 
 section SmoothResolventMixedLp

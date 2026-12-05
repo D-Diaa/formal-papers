@@ -243,29 +243,38 @@ variable {R : Type*} [NonUnitalRing R]
 
 theorem isLeftSUnital_iff_forall_exists_mul_left :
     IsLeftSUnital R ↔ ∀ x : R, ∃ e : R, e * x = x := (isLeftSUnital_tfae R).out 1 2
+
 theorem isLeftSUnital_iff_forall_finset_exists_mul_left :
     IsLeftSUnital R ↔ ∀ s : Finset R, ∃ e : R, ∀ x ∈ s, e * x = x :=
   (isLeftSUnital_tfae R).out 1 3
+
 /-- Every element of a left $s$-unital ring admits a left identity. -/
 theorem IsLeftSUnital.exists_mul_left [IsLeftSUnital R] (x : R) : ∃ e : R, e * x = x :=
   isLeftSUnital_iff_forall_exists_mul_left.mp ‹_› x
+
 /-- Every finite subset of a left $s$-unital ring admits a common left identity. -/
 theorem IsLeftSUnital.exists_finset_mul_left [IsLeftSUnital R] (s : Finset R) :
     ∃ e : R, ∀ x ∈ s, e * x = x := isLeftSUnital_iff_forall_finset_exists_mul_left.mp ‹_› s
+
 /-- Construct `Ring.IsLeftSUnital` from single-element left identities. -/
 theorem IsLeftSUnital.of_forall_exists_mul_left (h : ∀ x : R, ∃ e : R, e * x = x) :
     IsLeftSUnital R := isLeftSUnital_iff_forall_exists_mul_left.mpr h
+
 theorem isRightSUnital_iff_forall_exists_mul_right :
     IsRightSUnital R ↔ ∀ x : R, ∃ e : R, x * e = x := (isRightSUnital_tfae R).out 1 2
+
 theorem isRightSUnital_iff_forall_finset_exists_mul_right :
     IsRightSUnital R ↔ ∀ s : Finset R, ∃ e : R, ∀ x ∈ s, x * e = x :=
   (isRightSUnital_tfae R).out 1 3
+
 /-- Every element of a right $s$-unital ring admits a right identity. -/
 theorem IsRightSUnital.exists_mul_right [IsRightSUnital R] (x : R) : ∃ e : R, x * e = x :=
   isRightSUnital_iff_forall_exists_mul_right.mp ‹_› x
+
 /-- Every finite subset of a right $s$-unital ring admits a common right identity. -/
 theorem IsRightSUnital.exists_finset_mul_right [IsRightSUnital R] (s : Finset R) :
     ∃ e : R, ∀ x ∈ s, x * e = x := isRightSUnital_iff_forall_finset_exists_mul_right.mp ‹_› s
+
 /-- Construct `Ring.IsRightSUnital` from single-element right identities. -/
 theorem IsRightSUnital.of_forall_exists_mul_right (h : ∀ x : R, ∃ e : R, x * e = x) :
     IsRightSUnital R := isRightSUnital_iff_forall_exists_mul_right.mpr h
@@ -275,13 +284,16 @@ theorem IsRightSUnital.of_forall_exists_mul_right (h : ∀ x : R, ∃ e : R, x *
   rw [isRightSUnital_iff_forall_exists_mul_right, isLeftSUnital_iff_forall_exists_mul_left]
   exact ⟨fun h x ↦ let ⟨e, he⟩ := h (.op x); ⟨e.unop, congrArg MulOpposite.unop he⟩,
     fun h x ↦ let ⟨e, he⟩ := h x.unop; ⟨.op e, MulOpposite.unop_injective he⟩⟩
+
 /-- Left $s$-unitality on $R$ makes $R^{\mathrm{op}}$ right $s$-unital. -/
 instance instIsRightSUnitalMulOpposite [IsLeftSUnital R] : IsRightSUnital Rᵐᵒᵖ :=
   isRightSUnital_mulOpposite_iff.mpr inferInstance
+
 /-- Two-sided $s$-unitality is invariant under passing to the multiplicative opposite ring. -/
 @[simp] theorem isSUnital_mulOpposite_iff : IsSUnital Rᵐᵒᵖ ↔ IsSUnital R := by
   rw [isSUnital_iff, isSUnital_iff, isLeftSUnital_mulOpposite_iff, isRightSUnital_mulOpposite_iff,
     and_comm]
+
 /-- Two-sided $s$-unitality on $R$ makes $R^{\mathrm{op}}$ two-sided $s$-unital. -/
 instance instIsSUnitalMulOpposite [IsSUnital R] : IsSUnital Rᵐᵒᵖ :=
   isSUnital_mulOpposite_iff.mpr inferInstance
@@ -317,6 +329,7 @@ theorem HasLocalUnits.isSUnital (hR : HasLocalUnits R) : IsSUnital R :=
 theorem IsLeftSUnital.top_mul_top [IsLeftSUnital R] : (⊤ : TwoSidedIdeal R) * ⊤ = ⊤ :=
   eq_top_iff.mpr fun x _ ↦ let ⟨_, he⟩ := IsLeftSUnital.exists_mul_left (R := R) x
     he ▸ TwoSidedIdeal.mul_mem_mul (TwoSidedIdeal.mem_top R) (TwoSidedIdeal.mem_top R)
+
 /-- Every right $s$-unital associative ring satisfies $R^2 = R$. -/
 theorem IsRightSUnital.top_mul_top [IsRightSUnital R] : (⊤ : TwoSidedIdeal R) * ⊤ = ⊤ :=
   eq_top_iff.mpr fun x _ ↦ let ⟨_, he⟩ := IsRightSUnital.exists_mul_right (R := R) x
@@ -328,6 +341,7 @@ end Characterizations
 instance instIsSUnitalOfRing {R : Type*} [Ring R] : IsSUnital R :=
   isSUnital_iff.mpr ⟨.of_forall_exists_mul_left fun x ↦ ⟨1, one_mul x⟩,
     .of_forall_exists_mul_right fun x ↦ ⟨1, mul_one x⟩⟩
+
 /-- Over a commutative non-unital ring, left $s$-unitality and right $s$-unitality coincide. -/
 theorem isLeftSUnital_iff_isRightSUnital {R : Type*} [NonUnitalCommRing R] :
     IsLeftSUnital R ↔ IsRightSUnital R := by
@@ -345,12 +359,14 @@ theorem IsLeftSUnital.of_surjective {F : Type*} [FunLike F R S] [NonUnitalRingHo
   .of_forall_exists_mul_left fun y ↦
     let ⟨x, hx⟩ := hf y; let ⟨e, he⟩ := IsLeftSUnital.exists_mul_left (R := R) x
     ⟨f e, by rw [← hx, ← map_mul, he]⟩
+
 /-- Right $s$-unitality descends along any surjective non-unital ring homomorphism. -/
 theorem IsRightSUnital.of_surjective {F : Type*} [FunLike F R S] [NonUnitalRingHomClass F R S]
     [IsRightSUnital R] (f : F) (hf : Function.Surjective f) : IsRightSUnital S :=
   .of_forall_exists_mul_right fun y ↦
     let ⟨x, hx⟩ := hf y; let ⟨e, he⟩ := IsRightSUnital.exists_mul_right (R := R) x
     ⟨f e, by rw [← hx, ← map_mul, he]⟩
+
 /-- Two-sided $s$-unitality descends along any surjective non-unital ring homomorphism. -/
 theorem IsSUnital.of_surjective {F : Type*} [FunLike F R S] [NonUnitalRingHomClass F R S]
     [IsSUnital R] (f : F) (hf : Function.Surjective f) : IsSUnital S :=
@@ -361,11 +377,13 @@ instance instIsLeftSUnitalProd [IsLeftSUnital R] [IsLeftSUnital S] : IsLeftSUnit
   .of_forall_exists_mul_left fun ⟨x, y⟩ ↦
     let ⟨e₁, he₁⟩ := IsLeftSUnital.exists_mul_left x
     let ⟨e₂, he₂⟩ := IsLeftSUnital.exists_mul_left y; ⟨(e₁, e₂), Prod.ext he₁ he₂⟩
+
 /-- Binary product of right $s$-unital rings is right $s$-unital. -/
 instance instIsRightSUnitalProd [IsRightSUnital R] [IsRightSUnital S] : IsRightSUnital (R × S) :=
   .of_forall_exists_mul_right fun ⟨x, y⟩ ↦
     let ⟨e₁, he₁⟩ := IsRightSUnital.exists_mul_right x
     let ⟨e₂, he₂⟩ := IsRightSUnital.exists_mul_right y; ⟨(e₁, e₂), Prod.ext he₁ he₂⟩
+
 /-- Binary product of two-sided $s$-unital rings is two-sided $s$-unital. -/
 instance instIsSUnitalProd [IsSUnital R] [IsSUnital S] : IsSUnital (R × S) :=
   isSUnital_iff.mpr ⟨inferInstance, inferInstance⟩
@@ -377,6 +395,7 @@ instance instIsSUnitalProd [IsSUnital R] [IsSUnital S] : IsSUnital (R × S) :=
     .of_forall_exists_mul_left fun s ↦
       let ⟨e, he⟩ := @IsLeftSUnital.exists_mul_left _ _ h (0, s); ⟨e.2, congrArg Prod.snd he⟩⟩,
     fun ⟨_, _⟩ ↦ inferInstance⟩
+
 @[simp, grind =] theorem isRightSUnital_prod_iff :
     IsRightSUnital (R × S) ↔ IsRightSUnital R ∧ IsRightSUnital S :=
   ⟨fun h ↦ ⟨.of_forall_exists_mul_right fun r ↦
@@ -384,6 +403,7 @@ instance instIsSUnitalProd [IsSUnital R] [IsSUnital S] : IsSUnital (R × S) :=
     .of_forall_exists_mul_right fun s ↦
       let ⟨e, he⟩ := @IsRightSUnital.exists_mul_right _ _ h (0, s); ⟨e.2, congrArg Prod.snd he⟩⟩,
     fun ⟨_, _⟩ ↦ inferInstance⟩
+
 @[simp, grind =] theorem isSUnital_prod_iff : IsSUnital (R × S) ↔ IsSUnital R ∧ IsSUnital S := by
   rw [isSUnital_iff, isSUnital_iff, isSUnital_iff, isLeftSUnital_prod_iff, isRightSUnital_prod_iff]
   tauto
@@ -397,10 +417,12 @@ variable {ι : Type*} {R : ι → Type*} [∀ i, NonUnitalRing (R i)]
 instance instIsLeftSUnitalPi [∀ i, IsLeftSUnital (R i)] : IsLeftSUnital (∀ i, R i) := by
   refine .of_forall_exists_mul_left fun f ↦ ?_
   choose e he using fun i ↦ IsLeftSUnital.exists_mul_left (R := R i) (f i); exact ⟨e, funext he⟩
+
 /-- Arbitrary indexed product of right $s$-unital rings is right $s$-unital. -/
 instance instIsRightSUnitalPi [∀ i, IsRightSUnital (R i)] : IsRightSUnital (∀ i, R i) := by
   refine .of_forall_exists_mul_right fun f ↦ ?_
   choose e he using fun i ↦ IsRightSUnital.exists_mul_right (R := R i) (f i); exact ⟨e, funext he⟩
+
 /-- Arbitrary indexed product of two-sided $s$-unital rings is two-sided $s$-unital. -/
 instance instIsSUnitalPi [∀ i, IsSUnital (R i)] : IsSUnital (∀ i, R i) :=
   isSUnital_iff.mpr ⟨inferInstance, inferInstance⟩
@@ -410,11 +432,13 @@ instance instIsSUnitalPi [∀ i, IsSUnital (R i)] : IsSUnital (∀ i, R i) :=
   refine ⟨fun h i ↦ .of_forall_exists_mul_left fun x ↦ ?_, fun _ ↦ inferInstance⟩
   obtain ⟨e, he⟩ := @IsLeftSUnital.exists_mul_left _ _ h (Pi.single i x)
   exact ⟨e i, by simpa using congrFun he i⟩
+
 @[simp] theorem isRightSUnital_pi_iff : IsRightSUnital (∀ i, R i) ↔ ∀ i, IsRightSUnital (R i) := by
   classical
   refine ⟨fun h i ↦ .of_forall_exists_mul_right fun x ↦ ?_, fun _ ↦ inferInstance⟩
   obtain ⟨e, he⟩ := @IsRightSUnital.exists_mul_right _ _ h (Pi.single i x)
   exact ⟨e i, by simpa using congrFun he i⟩
+
 @[simp] theorem isSUnital_pi_iff : IsSUnital (∀ i, R i) ↔ ∀ i, IsSUnital (R i) := by
   simp only [isSUnital_iff, isLeftSUnital_pi_iff, isRightSUnital_pi_iff, forall_and]
 
@@ -427,9 +451,11 @@ variable {R : Type*} [NonUnitalRing R]
 /-- The quotient `R ⧸ I` of a left $s$-unital ring `R` by `I` is left $s$-unital. -/
 instance instIsLeftSUnital [Ring.IsLeftSUnital R] (I : TwoSidedIdeal R) :
     Ring.IsLeftSUnital (R ⧸ I) := Ring.IsLeftSUnital.of_surjective (mk I) (mk_surjective I)
+
 /-- The quotient `R ⧸ I` of a right $s$-unital ring `R` by `I` is right $s$-unital. -/
 instance instIsRightSUnital [Ring.IsRightSUnital R] (I : TwoSidedIdeal R) :
     Ring.IsRightSUnital (R ⧸ I) := Ring.IsRightSUnital.of_surjective (mk I) (mk_surjective I)
+
 /-- The quotient `R ⧸ I` of a two-sided $s$-unital ring `R` by `I` is two-sided $s$-unital. -/
 instance instIsSUnital [Ring.IsSUnital R] (I : TwoSidedIdeal R) : Ring.IsSUnital (R ⧸ I) :=
   Ring.IsSUnital.of_surjective (mk I) (mk_surjective I)
@@ -443,20 +469,25 @@ variable {k R S : Type*} [NonUnitalRing R] [NonUnitalRing S] [SMul k R] [SMul k 
 theorem RingEquiv.isLeftSUnital_iff (e : R ≃+* S) : Ring.IsLeftSUnital R ↔ Ring.IsLeftSUnital S :=
   ⟨fun h ↦ @Ring.IsLeftSUnital.of_surjective R S _ _ _ _ _ h e e.surjective,
     fun h ↦ @Ring.IsLeftSUnital.of_surjective S R _ _ _ _ _ h e.symm e.symm.surjective⟩
+
 /-- Right $s$-unitality is invariant under ring isomorphism. -/
 theorem RingEquiv.isRightSUnital_iff (e : R ≃+* S) :
     Ring.IsRightSUnital R ↔ Ring.IsRightSUnital S :=
   ⟨fun h ↦ @Ring.IsRightSUnital.of_surjective R S _ _ _ _ _ h e e.surjective,
     fun h ↦ @Ring.IsRightSUnital.of_surjective S R _ _ _ _ _ h e.symm e.symm.surjective⟩
+
 /-- Two-sided $s$-unitality is invariant under ring isomorphism. -/
 theorem RingEquiv.isSUnital_iff (e : R ≃+* S) : Ring.IsSUnital R ↔ Ring.IsSUnital S := by
   rw [Ring.isSUnital_iff, Ring.isSUnital_iff, e.isLeftSUnital_iff, e.isRightSUnital_iff]
+
 /-- Left $s$-unitality is invariant under non-unital algebra equivalence. -/
 theorem NonUnitalAlgEquiv.isLeftSUnital_iff (e : R ≃ₙₐ[k] S) :
     Ring.IsLeftSUnital R ↔ Ring.IsLeftSUnital S := e.toRingEquiv.isLeftSUnital_iff
+
 /-- Right $s$-unitality is invariant under non-unital algebra equivalence. -/
 theorem NonUnitalAlgEquiv.isRightSUnital_iff (e : R ≃ₙₐ[k] S) :
     Ring.IsRightSUnital R ↔ Ring.IsRightSUnital S := e.toRingEquiv.isRightSUnital_iff
+
 /-- Two-sided $s$-unitality is invariant under non-unital algebra equivalence. -/
 theorem NonUnitalAlgEquiv.isSUnital_iff (e : R ≃ₙₐ[k] S) : Ring.IsSUnital R ↔ Ring.IsSUnital S :=
   e.toRingEquiv.isSUnital_iff
@@ -522,12 +553,15 @@ non-unital ring $R$. -/
 
 @[simp, norm_cast] theorem coe_ringAnnihilator (R : Type*) [NonUnitalNonAssocRing R] :
     (ringAnnihilator R : Set R) = {x : R | ∀ r : R, x * r = 0 ∧ r * x = 0} := coe_mk' ..
+
 /-- Carrier characterization for `TwoSidedIdeal.ringAnnihilator`. -/
 theorem ringAnnihilator_def (R : Type*) [NonUnitalNonAssocRing R] :
     (ringAnnihilator R : Set R) = {x : R | ∀ r : R, x * r = 0 ∧ r * x = 0} := coe_ringAnnihilator R
+
 @[simp] theorem mem_ringAnnihilator_iff {R : Type*} [NonUnitalNonAssocRing R] {x : R} :
     x ∈ ringAnnihilator R ↔ ∀ r : R, x * r = 0 ∧ r * x = 0 := by
   rw [← SetLike.mem_coe, coe_ringAnnihilator, Set.mem_ofPred_eq]
+
 /-- Over an associative non-unital ring $R$, `(ringAnnihilator R).toNonUnitalSubring` coincides
 with `NonUnitalSubring.biAnnihilator Set.univ`. -/
 @[simp] theorem toNonUnitalSubring_ringAnnihilator (R : Type*) [NonUnitalRing R] :
@@ -674,6 +708,7 @@ namespace Ring
 
 /-- The field of rational numbers $\mathbb{Q}$ is two-sided $s$-unital. -/
 theorem isSUnital_rat : IsSUnital ℚ := inferInstance
+
 /-- The countable finite-support direct sum $\bigoplus_{n \in \mathbb{N}} \mathbb{Q}$ is two-sided
 $s$-unital. -/
 theorem isSUnital_finiteSupport_nat_rat :
@@ -702,9 +737,11 @@ theorem not_isLeftSUnital_evenInt : ¬ IsLeftSUnital NonUnitalSubring.evenInt :=
   obtain ⟨e, he⟩ := @IsLeftSUnital.exists_mul_left _ _ h ⟨2, NonUnitalSubring.two_mem_evenInt⟩
   obtain ⟨k, hk⟩ := NonUnitalSubring.mem_evenInt_iff.mp e.2
   have hmul : (e : ℤ) * 2 = 2 := congrArg Subtype.val he; omega
+
 /-- The non-unital ring $2\mathbb{Z}$ is not right $s$-unital. -/
 theorem not_isRightSUnital_evenInt : ¬ IsRightSUnital NonUnitalSubring.evenInt :=
   fun h ↦ not_isLeftSUnital_evenInt (isLeftSUnital_iff_isRightSUnital.mpr h)
+
 /-- The non-unital ring $2\mathbb{Z}$ is not $s$-unital. -/
 theorem not_isSUnital_evenInt : ¬ IsSUnital NonUnitalSubring.evenInt :=
   fun h ↦ not_isLeftSUnital_evenInt h.toIsLeftSUnital
@@ -728,9 +765,11 @@ namespace Matrix
 
 @[simp, norm_cast] theorem coe_topRow2Rat :
     (topRow2Rat : Set (Matrix (Fin 2) (Fin 2) ℚ)) = {M | M 1 0 = 0 ∧ M 1 1 = 0} := rfl
+
 /-- Carrier characterization for `Matrix.topRow2Rat`. -/
 theorem topRow2Rat_def :
     (topRow2Rat : Set (Matrix (Fin 2) (Fin 2) ℚ)) = {M | M 1 0 = 0 ∧ M 1 1 = 0} := rfl
+
 @[simp, grind =] theorem mem_topRow2Rat_iff {M : Matrix (Fin 2) (Fin 2) ℚ} :
     M ∈ topRow2Rat ↔ M 1 0 = 0 ∧ M 1 1 = 0 := Iff.rfl
 

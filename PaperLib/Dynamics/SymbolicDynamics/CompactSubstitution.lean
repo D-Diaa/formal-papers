@@ -151,10 +151,13 @@ def substWord (ρ : A → List A) (w : List A) : List A := w.flatMap ρ
 theorem substWord_def (ρ : A → List A) (w : List A) : substWord ρ w = w.flatMap ρ := rfl
 
 @[simp, grind =] theorem substWord_nil (ρ : A → List A) : substWord ρ [] = [] := rfl
+
 @[simp, grind =] theorem substWord_cons (ρ : A → List A) (a : A) (w : List A) :
     substWord ρ (a :: w) = ρ a ++ substWord ρ w := rfl
+
 @[simp, grind =] theorem substWord_append (ρ : A → List A) (u v : List A) :
     substWord ρ (u ++ v) = substWord ρ u ++ substWord ρ v := List.flatMap_append
+
 @[grind =] theorem substWord_singleton (ρ : A → List A) (a : A) :
     substWord ρ [a] = ρ a := by simp [substWord_def]
 
@@ -200,6 +203,7 @@ theorem substIter_def (ρ : A → List A) (k : ℕ) (a : A) :
   | succ k ih => rw [substIter, Function.iterate_succ_apply', ← ih, substWord_def]
 
 @[simp, grind =] theorem substIter_zero (ρ : A → List A) (a : A) : substIter ρ 0 a = [a] := rfl
+
 @[simp, grind =] theorem substIter_succ (ρ : A → List A) (k : ℕ) (a : A) :
     substIter ρ (k + 1) a = (substIter ρ k a).flatMap ρ := rfl
 

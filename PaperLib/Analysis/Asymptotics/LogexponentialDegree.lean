@@ -117,29 +117,39 @@ noncomputable def finTailSeq (v : List EReal) : ℕ → EReal := constTailSeq v 
 /-- Definitional formula for `seqUpperAdd`. -/
 theorem seqUpperAdd_def (d e : ℕ → EReal) :
     seqUpperAdd d e = fun k ↦ PaperLib.EReal.upperAdd (d k) (e k) := by rfl
+
 /-- Evaluation of `seqUpperAdd` at coordinate `k`. -/
 @[simp] theorem seqUpperAdd_apply (d e : ℕ → EReal) (k : ℕ) :
     seqUpperAdd d e k = PaperLib.EReal.upperAdd (d k) (e k) := by rfl
+
 /-- Definitional formula for `seqLowerSub`. -/
 theorem seqLowerSub_def (d e : ℕ → EReal) :
     seqLowerSub d e = fun k ↦ d k - e k := by rfl
+
 /-- Evaluation of `seqLowerSub` at coordinate `k`. -/
 @[simp] theorem seqLowerSub_apply (d e : ℕ → EReal) (k : ℕ) :
     seqLowerSub d e k = d k - e k := by rfl
+
 /-- Definitional formula for `seqNeg`. -/
 theorem seqNeg_def (d : ℕ → EReal) : seqNeg d = fun k ↦ -(d k) := by rfl
+
 /-- Evaluation of `seqNeg` at coordinate `k`. -/
 @[simp] theorem seqNeg_apply (d : ℕ → EReal) (k : ℕ) : seqNeg d k = -(d k) := by rfl
+
 /-- Definitional formula for `constTailSeq`. -/
 theorem constTailSeq_def (v : List EReal) (c : EReal) :
     constTailSeq v c = fun k ↦ v.getD k c := by rfl
+
 /-- Evaluation of `constTailSeq` at coordinate `k`. -/
 @[simp] theorem constTailSeq_apply (v : List EReal) (c : EReal) (k : ℕ) :
     constTailSeq v c k = v.getD k c := by rfl
+
 /-- Definitional formula for `finTailSeq`. -/
 theorem finTailSeq_def (v : List EReal) : finTailSeq v = constTailSeq v 0 := by rfl
+
 /-- Evaluation of `finTailSeq` at coordinate `k`. -/
 @[simp] theorem finTailSeq_apply (v : List EReal) (k : ℕ) : finTailSeq v k = v.getD k 0 := by rfl
+
 /-- `finTailSeq` shifts under list `cons`. -/
 theorem finTailSeq_cons_succ (a : EReal) (v : List EReal) (k : ℕ) :
     finTailSeq (a :: v) (k + 1) = finTailSeq v k := by simp [finTailSeq_apply]
@@ -147,18 +157,22 @@ theorem finTailSeq_cons_succ (a : EReal) (v : List EReal) (k : ℕ) :
 /-- `seqUpperAdd` is commutative. -/
 theorem seqUpperAdd_comm (d e : ℕ → EReal) : seqUpperAdd d e = seqUpperAdd e d := by
   ext k; exact PaperLib.EReal.upperAdd_comm (d k) (e k)
+
 /-- `seqUpperAdd` on real sequences agrees with real addition. -/
 theorem seqUpperAdd_coe_apply (d e : ℕ → ℝ) (k : ℕ) :
     seqUpperAdd (fun j ↦ (d j : EReal)) (fun j ↦ (e j : EReal)) k =
       ((d k + e k : ℝ) : EReal) := by
   simp [seqUpperAdd_apply]
+
 /-- `seqLowerSub` on real sequences agrees with real subtraction. -/
 theorem seqLowerSub_coe_apply (d e : ℕ → ℝ) (k : ℕ) :
     seqLowerSub (fun j ↦ (d j : EReal)) (fun j ↦ (e j : EReal)) k =
       ((d k - e k : ℝ) : EReal) := by
   simp [seqLowerSub_apply, EReal.coe_sub]
+
 /-- `seqNeg` is an involution. -/
 theorem seqNeg_involutive : Function.Involutive seqNeg := fun d ↦ by ext k; simp [seqNeg_apply]
+
 /-- Double coordinatewise negation is the identity. -/
 @[simp] theorem seqNeg_seqNeg (d : ℕ → EReal) : seqNeg (seqNeg d) = d := seqNeg_involutive d
 
@@ -488,37 +502,50 @@ noncomputable def logDegreeStepOn (X : Set ℝ) (f : ℝ → ℝ) : ℕ → Set 
     let d := asymptoticDegreeOn prev.1 prev.2
     if d = ⊥ ∨ d = ⊤ then prev
     else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x))
+
 /-- The `k`-th coordinate of the iterated logarithmic degree of `f` along `X`. -/
 noncomputable def logDegreeCoordOn (X : Set ℝ) (f : ℝ → ℝ) (k : ℕ) : EReal :=
   asymptoticDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2
+
 /-- The iterated logarithmic degree of `f` along `X`, in `Lex (ℕ → EReal)`. -/
 noncomputable def logDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Lex (ℕ → EReal) :=
   toLex (logDegreeCoordOn X f)
+
 /-- Iterated logarithmic degree recurrence along `atTop`. -/
 noncomputable def logDegreeStep (f : ℝ → ℝ) (k : ℕ) : Set ℝ × (ℝ → ℝ) :=
   logDegreeStepOn Set.univ f k
+
 /-- The `k`-th coordinate of the iterated logarithmic degree of `f` as `x → +∞`. -/
 noncomputable def logDegreeCoord (f : ℝ → ℝ) (k : ℕ) : EReal := logDegreeCoordOn Set.univ f k
+
 /-- The iterated logarithmic degree of `f` as `x → +∞`, in `Lex (ℕ → EReal)`. -/
 noncomputable def logDegree (f : ℝ → ℝ) : Lex (ℕ → EReal) := logDegreeOn Set.univ f
+
 /-- `f` has finite iterated logarithmic degree through coordinate `n` along `X`. -/
 def HasFiniteLogDegreeToOn (X : Set ℝ) (f : ℝ → ℝ) (n : ℕ) : Prop :=
   ∀ k ≤ n, logDegreeCoordOn X f k ≠ ⊥ ∧ logDegreeCoordOn X f k ≠ ⊤
+
 /-- `f` has finite iterated logarithmic degree at all coordinates along `X`. -/
 def HasFiniteLogDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ k : ℕ, logDegreeCoordOn X f k ≠ ⊥ ∧ logDegreeCoordOn X f k ≠ ⊤
+
 /-- `f` has exact iterated logarithmic degree through coordinate `n` along `X`. -/
 def HasExactLogDegreeToOn (X : Set ℝ) (f : ℝ → ℝ) (n : ℕ) : Prop :=
   ∀ k ≤ n, HasExactDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2
+
 /-- `f` has exact iterated logarithmic degree at all coordinates along `X`. -/
 def HasExactLogDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ k : ℕ, HasExactDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2
+
 /-- `f` has finite iterated logarithmic degree through coordinate `n` as `x → +∞`. -/
 def HasFiniteLogDegreeTo (f : ℝ → ℝ) (n : ℕ) : Prop := HasFiniteLogDegreeToOn Set.univ f n
+
 /-- `f` has finite iterated logarithmic degree at all coordinates as `x → +∞`. -/
 def HasFiniteLogDegree (f : ℝ → ℝ) : Prop := HasFiniteLogDegreeOn Set.univ f
+
 /-- `f` has exact iterated logarithmic degree through coordinate `n` as `x → +∞`. -/
 def HasExactLogDegreeTo (f : ℝ → ℝ) (n : ℕ) : Prop := HasExactLogDegreeToOn Set.univ f n
+
 /-- `f` has exact iterated logarithmic degree at all coordinates as `x → +∞`. -/
 def HasExactLogDegree (f : ℝ → ℝ) : Prop := HasExactLogDegreeOn Set.univ f
 
@@ -531,27 +558,36 @@ noncomputable def logExpDegreeStepOn (X : Set ℝ) (f : ℝ → ℝ) : ℕ → S
     if d = ⊤ then (prev.1, fun x ↦ max (Real.log |prev.2 x|) 0)
     else if d = ⊥ then (prev.1, fun x ↦ -(Real.log |prev.2 x|)⁻¹)
     else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x))
+
 /-- The `k`-th coordinate of the logexponential degree of `f` along `X`. -/
 noncomputable def logExpDegreeCoordOn (X : Set ℝ) (f : ℝ → ℝ) (k : ℕ) : EReal :=
   asymptoticDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2
+
 /-- The logexponential degree of `f` along `X`, in `Lex (ℕ → EReal)`. -/
 noncomputable def logExpDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Lex (ℕ → EReal) :=
   toLex (logExpDegreeCoordOn X f)
+
 /-- Logexponential degree recurrence along `atTop`. -/
 noncomputable def logExpDegreeStep (f : ℝ → ℝ) (k : ℕ) : Set ℝ × (ℝ → ℝ) :=
   logExpDegreeStepOn Set.univ f k
+
 /-- The `k`-th coordinate of the logexponential degree of `f` as `x → +∞`. -/
 noncomputable def logExpDegreeCoord (f : ℝ → ℝ) (k : ℕ) : EReal := logExpDegreeCoordOn Set.univ f k
+
 /-- The logexponential degree of `f` as `x → +∞`, in `Lex (ℕ → EReal)`. -/
 noncomputable def logExpDegree (f : ℝ → ℝ) : Lex (ℕ → EReal) := logExpDegreeOn Set.univ f
+
 /-- `f` has exact logexponential degree through coordinate `n` along `X`. -/
 def HasExactLogExpDegreeToOn (X : Set ℝ) (f : ℝ → ℝ) (n : ℕ) : Prop :=
   ∀ k ≤ n, HasExactDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2
+
 /-- `f` has exact logexponential degree at all coordinates along `X`. -/
 def HasExactLogExpDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ k : ℕ, HasExactDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2
+
 /-- `f` has exact logexponential degree through coordinate `n` as `x → +∞`. -/
 def HasExactLogExpDegreeTo (f : ℝ → ℝ) (n : ℕ) : Prop := HasExactLogExpDegreeToOn Set.univ f n
+
 /-- `f` has exact logexponential degree at all coordinates as `x → +∞`. -/
 def HasExactLogExpDegree (f : ℝ → ℝ) : Prop := HasExactLogExpDegreeOn Set.univ f
 
@@ -564,18 +600,23 @@ noncomputable def lowerLogExpDegreeStepOn (X : Set ℝ) (f : ℝ → ℝ) : ℕ 
     if d = ⊤ then (prev.1, fun x ↦ Real.log |prev.2 x|)
     else if d = ⊥ then ({x ∈ prev.1 | |prev.2 x| < 1}, fun x ↦ -(Real.log |prev.2 x|)⁻¹)
     else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x))
+
 /-- The `k`-th coordinate of the lower logexponential degree of `f` along `X`. -/
 noncomputable def lowerLogExpDegreeCoordOn (X : Set ℝ) (f : ℝ → ℝ) (k : ℕ) : EReal :=
   lowerAsymptoticDegreeOn (lowerLogExpDegreeStepOn X f k).1 (lowerLogExpDegreeStepOn X f k).2
+
 /-- The lower logexponential degree of `f` along `X`, in `Lex (ℕ → EReal)`. -/
 noncomputable def lowerLogExpDegreeOn (X : Set ℝ) (f : ℝ → ℝ) : Lex (ℕ → EReal) :=
   toLex (lowerLogExpDegreeCoordOn X f)
+
 /-- Lower logexponential degree recurrence along `atTop`. -/
 noncomputable def lowerLogExpDegreeStep (f : ℝ → ℝ) (k : ℕ) : Set ℝ × (ℝ → ℝ) :=
   lowerLogExpDegreeStepOn Set.univ f k
+
 /-- The `k`-th coordinate of the lower logexponential degree of `f` as `x → +∞`. -/
 noncomputable def lowerLogExpDegreeCoord (f : ℝ → ℝ) (k : ℕ) : EReal :=
   lowerLogExpDegreeCoordOn Set.univ f k
+
 /-- The lower logexponential degree of `f` as `x → +∞`, in `Lex (ℕ → EReal)`. -/
 noncomputable def lowerLogExpDegree (f : ℝ → ℝ) : Lex (ℕ → EReal) :=
   lowerLogExpDegreeOn Set.univ f
@@ -585,6 +626,7 @@ variable (X : Set ℝ) (f : ℝ → ℝ)
 
 /-- Base step of `logDegreeStepOn`. -/
 @[simp] theorem logDegreeStepOn_zero : logDegreeStepOn X f 0 = (X, f) := by rfl
+
 /-- Successor step of `logDegreeStepOn`. -/
 theorem logDegreeStepOn_succ (k : ℕ) :
     logDegreeStepOn X f (k + 1) =
@@ -593,52 +635,68 @@ theorem logDegreeStepOn_succ (k : ℕ) :
       if d = ⊥ ∨ d = ⊤ then prev
       else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x)) := by
   rfl
+
 /-- Definitional formula for `logDegreeCoordOn`. -/
 theorem logDegreeCoordOn_def (k : ℕ) :
     logDegreeCoordOn X f k =
       asymptoticDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2 := by rfl
+
 /-- Coordinate `0` of `logDegreeCoordOn` is `asymptoticDegreeOn`. -/
 @[simp] theorem logDegreeCoordOn_zero : logDegreeCoordOn X f 0 = asymptoticDegreeOn X f := by rfl
+
 /-- Definitional formula for `logDegreeOn`. -/
 theorem logDegreeOn_def : logDegreeOn X f = toLex (logDegreeCoordOn X f) := by rfl
+
 /-- `logDegreeStep` equals `logDegreeStepOn Set.univ`. -/
 theorem logDegreeStep_def (k : ℕ) : logDegreeStep f k = logDegreeStepOn Set.univ f k := by rfl
+
 /-- `logDegreeCoord` equals `logDegreeCoordOn Set.univ`. -/
 theorem logDegreeCoord_def (k : ℕ) : logDegreeCoord f k = logDegreeCoordOn Set.univ f k := by rfl
+
 /-- Coordinate `0` of `logDegreeCoord` is `asymptoticDegree`. -/
 @[simp] theorem logDegreeCoord_zero : logDegreeCoord f 0 = asymptoticDegree f := by
   rw [logDegreeCoord_def, logDegreeCoordOn_zero, asymptoticDegree_eq_on_univ]
+
 /-- `logDegree` equals `logDegreeOn Set.univ`. -/
 theorem logDegree_def : logDegree f = logDegreeOn Set.univ f := by rfl
+
 /-- Equivalence characterization for `HasFiniteLogDegreeToOn`. -/
 theorem hasFiniteLogDegreeToOn_iff (n : ℕ) :
     HasFiniteLogDegreeToOn X f n ↔
       ∀ k ≤ n, logDegreeCoordOn X f k ≠ ⊥ ∧ logDegreeCoordOn X f k ≠ ⊤ := by rfl
+
 /-- Equivalence characterization for `HasFiniteLogDegreeOn`. -/
 theorem hasFiniteLogDegreeOn_iff :
     HasFiniteLogDegreeOn X f ↔
       ∀ k : ℕ, logDegreeCoordOn X f k ≠ ⊥ ∧ logDegreeCoordOn X f k ≠ ⊤ := by rfl
+
 /-- Equivalence characterization for `HasExactLogDegreeToOn`. -/
 theorem hasExactLogDegreeToOn_iff (n : ℕ) :
     HasExactLogDegreeToOn X f n ↔
       ∀ k ≤ n, HasExactDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2 := by rfl
+
 /-- Equivalence characterization for `HasExactLogDegreeOn`. -/
 theorem hasExactLogDegreeOn_iff :
     HasExactLogDegreeOn X f ↔
       ∀ k : ℕ, HasExactDegreeOn (logDegreeStepOn X f k).1 (logDegreeStepOn X f k).2 := by rfl
+
 /-- Equivalence characterization for `HasFiniteLogDegreeTo`. -/
 theorem hasFiniteLogDegreeTo_iff (n : ℕ) :
     HasFiniteLogDegreeTo f n ↔ HasFiniteLogDegreeToOn Set.univ f n := by rfl
+
 /-- Equivalence characterization for `HasFiniteLogDegree`. -/
 theorem hasFiniteLogDegree_iff : HasFiniteLogDegree f ↔ HasFiniteLogDegreeOn Set.univ f := by rfl
+
 /-- Equivalence characterization for `HasExactLogDegreeTo`. -/
 theorem hasExactLogDegreeTo_iff (n : ℕ) :
     HasExactLogDegreeTo f n ↔ HasExactLogDegreeToOn Set.univ f n := by rfl
+
 /-- Equivalence characterization for `HasExactLogDegree`. -/
 theorem hasExactLogDegree_iff : HasExactLogDegree f ↔ HasExactLogDegreeOn Set.univ f := by rfl
 
 /-- Base step of `logExpDegreeStepOn`. -/
 @[simp] theorem logExpDegreeStepOn_zero : logExpDegreeStepOn X f 0 = (X, f) := by rfl
+
 /-- Successor step of `logExpDegreeStepOn`. -/
 theorem logExpDegreeStepOn_succ (k : ℕ) :
     logExpDegreeStepOn X f (k + 1) =
@@ -648,43 +706,55 @@ theorem logExpDegreeStepOn_succ (k : ℕ) :
       else if d = ⊥ then (prev.1, fun x ↦ -(Real.log |prev.2 x|)⁻¹)
       else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x)) := by
   rfl
+
 /-- Definitional formula for `logExpDegreeCoordOn`. -/
 theorem logExpDegreeCoordOn_def (k : ℕ) :
     logExpDegreeCoordOn X f k =
       asymptoticDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2 := by rfl
+
 /-- Coordinate `0` of `logExpDegreeCoordOn` is `asymptoticDegreeOn`. -/
 @[simp] theorem logExpDegreeCoordOn_zero :
     logExpDegreeCoordOn X f 0 = asymptoticDegreeOn X f := by rfl
+
 /-- Definitional formula for `logExpDegreeOn`. -/
 theorem logExpDegreeOn_def : logExpDegreeOn X f = toLex (logExpDegreeCoordOn X f) := by rfl
+
 /-- `logExpDegreeStep` equals `logExpDegreeStepOn Set.univ`. -/
 theorem logExpDegreeStep_def (k : ℕ) :
     logExpDegreeStep f k = logExpDegreeStepOn Set.univ f k := by rfl
+
 /-- `logExpDegreeCoord` equals `logExpDegreeCoordOn Set.univ`. -/
 theorem logExpDegreeCoord_def (k : ℕ) :
     logExpDegreeCoord f k = logExpDegreeCoordOn Set.univ f k := by rfl
+
 /-- Coordinate `0` of `logExpDegreeCoord` is `asymptoticDegree`. -/
 @[simp] theorem logExpDegreeCoord_zero : logExpDegreeCoord f 0 = asymptoticDegree f := by
   rw [logExpDegreeCoord_def, logExpDegreeCoordOn_zero, asymptoticDegree_eq_on_univ]
+
 /-- `logExpDegree` equals `logExpDegreeOn Set.univ`. -/
 theorem logExpDegree_def : logExpDegree f = logExpDegreeOn Set.univ f := by rfl
+
 /-- Equivalence characterization for `HasExactLogExpDegreeToOn`. -/
 theorem hasExactLogExpDegreeToOn_iff (n : ℕ) :
     HasExactLogExpDegreeToOn X f n ↔
       ∀ k ≤ n, HasExactDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2 := by rfl
+
 /-- Equivalence characterization for `HasExactLogExpDegreeOn`. -/
 theorem hasExactLogExpDegreeOn_iff :
     HasExactLogExpDegreeOn X f ↔
       ∀ k : ℕ, HasExactDegreeOn (logExpDegreeStepOn X f k).1 (logExpDegreeStepOn X f k).2 := by rfl
+
 /-- Equivalence characterization for `HasExactLogExpDegreeTo`. -/
 theorem hasExactLogExpDegreeTo_iff (n : ℕ) :
     HasExactLogExpDegreeTo f n ↔ HasExactLogExpDegreeToOn Set.univ f n := by rfl
+
 /-- Equivalence characterization for `HasExactLogExpDegree`. -/
 theorem hasExactLogExpDegree_iff :
     HasExactLogExpDegree f ↔ HasExactLogExpDegreeOn Set.univ f := by rfl
 
 /-- Base step of `lowerLogExpDegreeStepOn`. -/
 @[simp] theorem lowerLogExpDegreeStepOn_zero : lowerLogExpDegreeStepOn X f 0 = (X, f) := by rfl
+
 /-- Successor step of `lowerLogExpDegreeStepOn`. -/
 theorem lowerLogExpDegreeStepOn_succ (k : ℕ) :
     lowerLogExpDegreeStepOn X f (k + 1) =
@@ -694,27 +764,34 @@ theorem lowerLogExpDegreeStepOn_succ (k : ℕ) :
       else if d = ⊥ then ({x ∈ prev.1 | |prev.2 x| < 1}, fun x ↦ -(Real.log |prev.2 x|)⁻¹)
       else (Real.exp ⁻¹' prev.1, fun x ↦ prev.2 (Real.exp x) * Real.exp (-(d.toReal) * x)) := by
   rfl
+
 /-- Definitional formula for `lowerLogExpDegreeCoordOn`. -/
 theorem lowerLogExpDegreeCoordOn_def (k : ℕ) :
     lowerLogExpDegreeCoordOn X f k =
       lowerAsymptoticDegreeOn (lowerLogExpDegreeStepOn X f k).1
         (lowerLogExpDegreeStepOn X f k).2 := by rfl
+
 /-- Coordinate `0` of `lowerLogExpDegreeCoordOn` is `lowerAsymptoticDegreeOn`. -/
 @[simp] theorem lowerLogExpDegreeCoordOn_zero :
     lowerLogExpDegreeCoordOn X f 0 = lowerAsymptoticDegreeOn X f := by rfl
+
 /-- Definitional formula for `lowerLogExpDegreeOn`. -/
 theorem lowerLogExpDegreeOn_def :
     lowerLogExpDegreeOn X f = toLex (lowerLogExpDegreeCoordOn X f) := by rfl
+
 /-- `lowerLogExpDegreeStep` equals `lowerLogExpDegreeStepOn Set.univ`. -/
 theorem lowerLogExpDegreeStep_def (k : ℕ) :
     lowerLogExpDegreeStep f k = lowerLogExpDegreeStepOn Set.univ f k := by rfl
+
 /-- `lowerLogExpDegreeCoord` equals `lowerLogExpDegreeCoordOn Set.univ`. -/
 theorem lowerLogExpDegreeCoord_def (k : ℕ) :
     lowerLogExpDegreeCoord f k = lowerLogExpDegreeCoordOn Set.univ f k := by rfl
+
 /-- Coordinate `0` of `lowerLogExpDegreeCoord` is `lowerAsymptoticDegree`. -/
 @[simp] theorem lowerLogExpDegreeCoord_zero :
     lowerLogExpDegreeCoord f 0 = lowerAsymptoticDegree f := by
   rw [lowerLogExpDegreeCoord_def, lowerLogExpDegreeCoordOn_zero, lowerAsymptoticDegree_eq_on_univ]
+
 /-- `lowerLogExpDegree` equals `lowerLogExpDegreeOn Set.univ`. -/
 theorem lowerLogExpDegree_def : lowerLogExpDegree f = lowerLogExpDegreeOn Set.univ f := by rfl
 
@@ -725,11 +802,13 @@ theorem logDegreeStepOn_add (m n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih => rw [← Nat.add_assoc, logDegreeStepOn_succ, logDegreeStepOn_succ, ih]
+
 /-- Shift property for `logDegreeCoordOn`. -/
 theorem logDegreeCoordOn_add (m n : ℕ) :
     logDegreeCoordOn X f (m + n) =
       logDegreeCoordOn (logDegreeStepOn X f m).1 (logDegreeStepOn X f m).2 n := by
   rw [logDegreeCoordOn_def, logDegreeCoordOn_def, logDegreeStepOn_add]
+
 /-- Semigroup shift property for `logExpDegreeStepOn`. -/
 theorem logExpDegreeStepOn_add (m n : ℕ) :
     logExpDegreeStepOn X f (m + n) =
@@ -737,11 +816,13 @@ theorem logExpDegreeStepOn_add (m n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih => rw [← Nat.add_assoc, logExpDegreeStepOn_succ, logExpDegreeStepOn_succ, ih]
+
 /-- Shift property for `logExpDegreeCoordOn`. -/
 theorem logExpDegreeCoordOn_add (m n : ℕ) :
     logExpDegreeCoordOn X f (m + n) =
       logExpDegreeCoordOn (logExpDegreeStepOn X f m).1 (logExpDegreeStepOn X f m).2 n := by
   rw [logExpDegreeCoordOn_def, logExpDegreeCoordOn_def, logExpDegreeStepOn_add]
+
 /-- Semigroup shift property for `lowerLogExpDegreeStepOn`. -/
 theorem lowerLogExpDegreeStepOn_add (m n : ℕ) :
     lowerLogExpDegreeStepOn X f (m + n) =
@@ -751,6 +832,7 @@ theorem lowerLogExpDegreeStepOn_add (m n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [← Nat.add_assoc, lowerLogExpDegreeStepOn_succ, lowerLogExpDegreeStepOn_succ, ih]
+
 /-- Shift property for `lowerLogExpDegreeCoordOn`. -/
 theorem lowerLogExpDegreeCoordOn_add (m n : ℕ) :
     lowerLogExpDegreeCoordOn X f (m + n) =
@@ -1039,9 +1121,11 @@ theorem lowerLogExpDegreeOn_congr {X : Set ℝ} {f g : ℝ → ℝ} (h : f =ᶠ[
 /-- Iterated logarithmic degree along `atTop` is invariant under eventual equality. -/
 theorem logDegree_congr {f g : ℝ → ℝ} (h : f =ᶠ[atTop] g) : logDegree f = logDegree g :=
   logDegreeOn_congr (by simpa using h)
+
 /-- Logexponential degree along `atTop` is invariant under eventual equality. -/
 theorem logExpDegree_congr {f g : ℝ → ℝ} (h : f =ᶠ[atTop] g) : logExpDegree f = logExpDegree g :=
   logExpDegreeOn_congr (by simpa using h)
+
 /-- Lower logexponential degree along `atTop` is invariant under eventual equality. -/
 theorem lowerLogExpDegree_congr {f g : ℝ → ℝ} (h : f =ᶠ[atTop] g) :
     lowerLogExpDegree f = lowerLogExpDegree g := lowerLogExpDegreeOn_congr (by simpa using h)

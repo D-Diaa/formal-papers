@@ -702,7 +702,9 @@ private instance instNontrivialRatUnitsDL : Nontrivial ℚˣ where
   exists_pair_ne := ⟨1, -1, by decide⟩
 
 private abbrev GL3 := Matrix.GeneralLinearGroup (Fin 3) ℚ
+
 private noncomputable abbrev gl3T := glTitsSystem ℚ 2
+
 private noncomputable abbrev gl3S (i : Fin 2) : gl3T.WeylGroup :=
   gl3T.coxeterSystem.simple (glTitsSystemSimple ℚ 2 i)
 
@@ -827,7 +829,9 @@ private lemma mat3_mul (a00 a01 a02 a10 a11 a12 a20 a21 a22
   ext i j; fin_cases i <;> fin_cases j <;> simp [mat3, Matrix.mul_apply, Fin.sum_univ_three]
 
 private abbrev gl3_s0 : GL3 := glTitsSystemSimpleRep ℚ 2 0
+
 private abbrev gl3_s1 : GL3 := glTitsSystemSimpleRep ℚ 2 1
+
 private abbrev gl3_tv10 : GL3 := transvectionUnit (by decide : (1 : Fin 3) ≠ 0) (1 : ℚ)
 
 private lemma gl3_s0_val : gl3_s0.val = mat3 0 1 0 1 0 0 0 0 1 := by

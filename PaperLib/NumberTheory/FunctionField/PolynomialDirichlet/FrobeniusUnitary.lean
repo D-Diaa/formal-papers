@@ -204,6 +204,7 @@ end MoebiusInverse
 
 section GeneralWeilBounds
 private noncomputable def geomPowerSeries (α : ℂ) : PowerSeries ℂ := PowerSeries.mk fun k ↦ α ^ k
+
 private lemma coe_one_sub_C_mul_X_mul_geomPowerSeries (α : ℂ) :
     ((1 - Polynomial.C α * Polynomial.X : ℂ[X]) : PowerSeries ℂ) * geomPowerSeries α = 1 := by
   ext k
@@ -215,6 +216,7 @@ private lemma coe_one_sub_C_mul_X_mul_geomPowerSeries (α : ℂ) :
   | succ m =>
     rw [PowerSeries.coeff_succ_X_mul, geomPowerSeries, PowerSeries.coeff_mk,
       PowerSeries.coeff_mk, pow_succ']; simp
+
 private lemma coe_multiset_prod_mul_prod_geomPowerSeries (R : Multiset ℂ) :
     (((R.map fun α ↦ 1 - Polynomial.C α * Polynomial.X).prod : ℂ[X]) : PowerSeries ℂ) *
       (R.map geomPowerSeries).prod = 1 := by
@@ -223,6 +225,7 @@ private lemma coe_multiset_prod_mul_prod_geomPowerSeries (R : Multiset ℂ) :
   | cons α S ih =>
     rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.coe_mul, Multiset.map_cons,
       Multiset.prod_cons, mul_mul_mul_comm, coe_one_sub_C_mul_X_mul_geomPowerSeries, ih, one_mul]
+
 private lemma norm_coeff_multiset_prod_geomPowerSeries_le (R : Multiset ℂ) {s : ℝ} (hs : 0 ≤ s)
     (hR : ∀ α ∈ R, ‖α‖ ≤ s) (n : ℕ) :
     ‖PowerSeries.coeff n (R.map geomPowerSeries).prod‖ ≤ ((n + 1 : ℝ) ^ R.card) * s ^ n := by
@@ -301,6 +304,7 @@ end GeneralWeilBounds
 section FrobeniusUnitary
 private lemma norm_multiset_prod_complex (S : Multiset ℂ) : ‖S.prod‖ = (S.map norm).prod := by
   induction S using Multiset.induction_on with | empty => simp | cons _ _ ih => simp [ih]
+
 private lemma natDegree_le_and_coeff_card_multiset_prod_one_sub (S : Multiset ℂ) :
     (S.map fun α ↦ 1 - Polynomial.C α * Polynomial.X).prod.natDegree ≤ S.card ∧
       (S.map fun α ↦ 1 - Polynomial.C α * Polynomial.X).prod.coeff S.card =
@@ -320,6 +324,7 @@ private lemma natDegree_le_and_coeff_card_multiset_prod_one_sub (S : Multiset �
       coeff_C_mul, coeff_mul_X,
       coeff_eq_zero_of_natDegree_lt (ih.1.trans_lt (Nat.lt_succ_self T.card)),
       ih.2, zero_sub, pow_succ']; ring
+
 private lemma prod_le_and_eq_of_prod_eq_pow_card {M : Multiset ℝ} {s : ℝ} (hs : 0 < s)
     (hM : ∀ x ∈ M, 0 ≤ x ∧ x ≤ s) :
     M.prod ≤ s ^ M.card ∧ (M.prod = s ^ M.card → ∀ x ∈ M, x = s) := by
@@ -340,6 +345,7 @@ private lemma prod_le_and_eq_of_prod_eq_pow_card {M : Multiset ℝ} {s : ℝ} (h
     intro y hy; rcases Multiset.mem_cons.mp hy with rfl | hyN
     · exact hx_s
     · exact hN_eq (mul_left_cancel₀ hs.ne' (hx_s ▸ hprod)) y hyN
+
 private lemma det_one_sub_C_mul_X_smul_unitaryTorusHom {N : ℕ} (z : Fin N → Circle) (s : ℂ) :
     Matrix.det ((1 : Matrix (Fin N) (Fin N) ℂ[X]) - (Polynomial.C s * Polynomial.X) •
       (TauCeti.unitaryTorusHom (Fin N) z : Matrix (Fin N) (Fin N) ℂ).map Polynomial.C) =
@@ -430,6 +436,7 @@ def IsFrobeniusUnitary (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ)
   dirichletLPoly Q χ = Matrix.det ((1 : Matrix (Fin (Q.natDegree - 1)) (Fin (Q.natDegree - 1)) ℂ[X])
     - (Polynomial.C (Real.sqrt (Fintype.card F) : ℂ) * Polynomial.X) •
         (Θ : Matrix (Fin (Q.natDegree - 1)) (Fin (Q.natDegree - 1)) ℂ).map Polynomial.C)
+
 /-- Definitional unfolding of `PaperLib.Polynomial.IsFrobeniusUnitary`. -/
 theorem isFrobeniusUnitary_def (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ)
     (Θ : Matrix.unitaryGroup (Fin (Q.natDegree - 1)) ℂ) :
@@ -438,6 +445,7 @@ theorem isFrobeniusUnitary_def (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}
         (Polynomial.C (Real.sqrt (Fintype.card F) : ℂ) * Polynomial.X) •
           (Θ : Matrix (Fin (Q.natDegree - 1)) (Fin (Q.natDegree - 1)) ℂ).map Polynomial.C)) := by
   rfl
+
 @[simp, grind =] theorem isFrobeniusUnitary_iff {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ}
     {Θ : Matrix.unitaryGroup (Fin (Q.natDegree - 1)) ℂ} :
     IsFrobeniusUnitary Q χ Θ ↔ dirichletLPoly Q χ = Matrix.det
@@ -445,6 +453,7 @@ theorem isFrobeniusUnitary_def (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}
         (Polynomial.C (Real.sqrt (Fintype.card F) : ℂ) * Polynomial.X) •
           (Θ : Matrix (Fin (Q.natDegree - 1)) (Fin (Q.natDegree - 1)) ℂ).map Polynomial.C) := by
   rw [isFrobeniusUnitary_def]
+
 /-- **Existence of a normalized Frobenius unitary matrix**: for monic $Q \in F[X]$ ($\deg Q \ge 1$)
 and odd primitive $\chi$ modulo $Q$, there exists $\Theta \in \mathrm{U}(\deg Q - 1)$ satisfying
 `IsFrobeniusUnitary Q χ Θ`. -/
@@ -455,16 +464,19 @@ theorem exists_isFrobeniusUnitary {Q : F[X]} (hQ : Q.Monic) (hd : 1 ≤ Q.natDeg
   obtain ⟨z, hz⟩ := exists_reciprocalRoots_eq_sqrt_of_odd_primitive hQ hd hodd hprim
   exact ⟨TauCeti.unitaryTorusHom (Fin (Q.natDegree - 1)) z, by
     rw [isFrobeniusUnitary_iff, hz, det_one_sub_C_mul_X_smul_unitaryTorusHom]⟩
+
 /-- Canonical normalized Frobenius unitary representative $\Theta_\chi \in \mathrm{U}(\deg Q - 1)$
 attached to $Q \in F[X]$ and $\chi$ modulo $Q$ (defaulting to $1$ when no witness exists). -/
 noncomputable def frobeniusUnitary (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ) :
     Matrix.unitaryGroup (Fin (Q.natDegree - 1)) ℂ := by
   classical exact if h : ∃ Θ, IsFrobeniusUnitary Q χ Θ then h.choose else 1
+
 /-- Definitional unfolding of `PaperLib.Polynomial.frobeniusUnitary`. -/
 theorem frobeniusUnitary_def (Q : F[X]) (χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ)
     [Decidable (∃ Θ : Matrix.unitaryGroup (Fin (Q.natDegree - 1)) ℂ, IsFrobeniusUnitary Q χ Θ)] :
     frobeniusUnitary Q χ = if h : ∃ Θ, IsFrobeniusUnitary Q χ Θ then h.choose else 1 := by
   unfold frobeniusUnitary; split_ifs <;> rfl
+
 /-- For monic $Q \in F[X]$ ($\deg Q \ge 1$) and odd primitive $\chi$ modulo $Q$, the canonical
 representative `frobeniusUnitary Q χ` satisfies `IsFrobeniusUnitary Q χ (frobeniusUnitary Q χ)`. -/
 theorem isFrobeniusUnitary_frobeniusUnitary {Q : F[X]} (hQ : Q.Monic) (hd : 1 ≤ Q.natDegree)
@@ -474,6 +486,7 @@ theorem isFrobeniusUnitary_frobeniusUnitary {Q : F[X]} (hQ : Q.Monic) (hd : 1 �
   classical
   have hex := exists_isFrobeniusUnitary hQ hd hodd hprim
   rw [frobeniusUnitary_def, dite_eq_left hex]; exact hex.choose_spec
+
 /-- **Uniqueness up to $\mathrm{U}(\deg Q - 1)$-conjugacy**: given `IsFrobeniusUnitary Q χ Θ₁`,
 `IsFrobeniusUnitary Q χ Θ₂` holds if and only if `IsConj Θ₁ Θ₂`. -/
 theorem isFrobeniusUnitary_isConj_iff {Q : F[X]} {χ : MulChar (F[X] ⧸ Ideal.span {Q}) ℂ}

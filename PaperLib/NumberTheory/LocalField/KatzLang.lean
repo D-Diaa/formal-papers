@@ -52,69 +52,90 @@ private def mat2 {R : Type*} (a b c d : R) : Matrix (Fin 2) (Fin 2) R :=
     | ⟨0, _⟩, ⟨0, _⟩ => a | ⟨0, _⟩, ⟨1, _⟩ => b | ⟨1, _⟩, ⟨0, _⟩ => c | ⟨1, _⟩, ⟨1, _⟩ => d
 
 @[simp] private lemma mat2_00 {R : Type*} (a b c d : R) : mat2 a b c d 0 0 = a := rfl
+
 @[simp] private lemma mat2_01 {R : Type*} (a b c d : R) : mat2 a b c d 0 1 = b := rfl
+
 @[simp] private lemma mat2_10 {R : Type*} (a b c d : R) : mat2 a b c d 1 0 = c := rfl
+
 @[simp] private lemma mat2_11 {R : Type*} (a b c d : R) : mat2 a b c d 1 1 = d := rfl
 
 variable {R : Type*} [CommRing R]
 
 private lemma det_mat2 (a b c d : R) : (mat2 a b c d).det = a * d - b * c := by
   simp [Matrix.det_fin_two]
+
 private lemma mat2_mul (a b c d e f g h : R) : mat2 a b c d * mat2 e f g h =
     mat2 (a * e + b * g) (a * f + b * h) (c * e + d * g) (c * f + d * h) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma mat2_one : mat2 (1 : R) 0 0 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private def shearLower (c : R) : GL (Fin 2) R :=
   ⟨mat2 1 0 c 1, mat2 1 0 (-c) 1, by simp [mat2_mul, mat2_one], by simp [mat2_mul, mat2_one]⟩
+
 private def shearUpper (c : R) : GL (Fin 2) R :=
   ⟨mat2 1 c 0 1, mat2 1 (-c) 0 1, by simp [mat2_mul, mat2_one], by simp [mat2_mul, mat2_one]⟩
+
 private def swapGL : GL (Fin 2) R :=
   ⟨mat2 0 1 1 0, mat2 0 1 1 0, by simp [mat2_mul, mat2_one], by simp [mat2_mul, mat2_one]⟩
+
 private lemma shearLower_conj (c : R) (g : GL (Fin 2) R) : ((shearLower c)⁻¹ * g * shearLower c).1 =
     mat2 (g.1 0 0 + c * g.1 0 1) (g.1 0 1)
          (g.1 1 0 + c * g.1 1 1 - c * (g.1 0 0 + c * g.1 0 1)) (g.1 1 1 - c * g.1 0 1) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [shearLower, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 private lemma shearUpper_conj (c : R) (g : GL (Fin 2) R) : ((shearUpper c)⁻¹ * g * shearUpper c).1 =
     mat2 (g.1 0 0 - c * g.1 1 0) (c * (g.1 0 0 - c * g.1 1 0) + g.1 0 1 - c * g.1 1 1)
          (g.1 1 0) (g.1 1 1 + c * g.1 1 0) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [shearUpper, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
 private lemma swapGL_conj (g : GL (Fin 2) R) :
     (swapGL⁻¹ * g * swapGL).1 = mat2 (g.1 1 1) (g.1 1 0) (g.1 0 1) (g.1 0 0) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [swapGL, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma det_map_eq {S : Type*} [CommRing S] (f : R →+* S) (M : Matrix (Fin 2) (Fin 2) R) :
     (M.map f).det = f M.det := (RingHom.map_det f M).symm
+
 private lemma det_conj_gl (P : GL (Fin 2) R) (M : Matrix (Fin 2) (Fin 2) R) :
     (P⁻¹.1 * M * P.1).det = M.det := by
   have hP : P⁻¹.1.det * P.1.det = 1 := by rw [← Matrix.det_mul, Units.inv_mul, Matrix.det_one]
   rw [Matrix.det_mul, Matrix.det_mul, mul_right_comm, hP, one_mul]
+
 private lemma det_one_sub_conj (P g : GL (Fin 2) R) :
     (1 - (P⁻¹ * g * P).1).det = (1 - g.1).det := by
   rw [show 1 - (P⁻¹ * g * P).1 = P⁻¹.1 * (1 - g.1) * P.1 by
     simp [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc], det_conj_gl]
+
 private lemma mul_conj_eq (P g : GL (Fin 2) R) {B : Matrix (Fin 2) (Fin 2) R} {h : GL (Fin 2) R}
     (hmul : (P⁻¹ * g * P).1 * B = B * h.1) : g.1 * (P.1 * B) = (P.1 * B) * h.1 := by
   rw [← Matrix.mul_assoc, show g.1 * P.1 = P.1 * (P⁻¹ * g * P).1 by simp [Matrix.mul_assoc],
     Matrix.mul_assoc, hmul, Matrix.mul_assoc]
+
 private lemma isUnit_det_gl (P : GL (Fin 2) R) : IsUnit P.1.det :=
   isUnit_iff_exists_inv.mpr ⟨P⁻¹.1.det, by rw [← Matrix.det_mul, Units.mul_inv, Matrix.det_one]⟩
+
 private lemma det_gl_mul_diag_right (P : GL (Fin 2) R) (π : R) :
     (P.1 * mat2 1 0 0 π).det = P.1.det * π := by rw [Matrix.det_mul, det_mat2]; ring
+
 private lemma mul_left_cancel_of_det_ne_zero [IsDomain R] {A X Y : Matrix (Fin 2) (Fin 2) R}
     (hA : A.det ≠ 0) (h : A * X = A * Y) : X = Y := by
   have h1 := congrArg (A.adjugate * ·) h
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.adjugate_mul, Matrix.smul_mul, Matrix.smul_mul,
     Matrix.one_mul, Matrix.one_mul] at h1
   ext i j; exact mul_left_cancel₀ hA (congrFun (congrFun h1 i) j)
+
 private lemma det_eq_of_mul_eq [IsDomain R] {A X Y : Matrix (Fin 2) (Fin 2) R} (hA : A.det ≠ 0)
     (h : X * A = A * Y) : X.det = Y.det := by
   have hdet := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_mul, mul_comm X.det A.det] at hdet; exact mul_left_cancel₀ hA hdet
+
 private lemma det_one_sub_eq_of_mul_eq [IsDomain R] {A X Y : Matrix (Fin 2) (Fin 2) R}
     (hA : A.det ≠ 0) (h : X * A = A * Y) : (1 - X).det = (1 - Y).det :=
   det_eq_of_mul_eq hA (by rw [sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, h])
+
 private lemma gl_of_mul_eq [IsDomain R] {A M : Matrix (Fin 2) (Fin 2) R} {g : GL (Fin 2) R}
     (hA : A.det ≠ 0) (h : g.1 * A = A * M) : ∃ h' : GL (Fin 2) R, h'.1 = M :=
   ⟨Matrix.nonsingInvUnit M <| (det_eq_of_mul_eq hA h) ▸ isUnit_det_gl g, rfl⟩
@@ -265,6 +286,7 @@ variable {k : Type*} [Field k]
 
 private lemma mulVec_ne_zero_of_gl (P : GL (Fin 2) k) {v : Fin 2 → k} (hv : v ≠ 0) :
     P.1 *ᵥ v ≠ 0 := fun h ↦ hv (by simpa [Matrix.mulVec_mulVec] using congrArg (P⁻¹.1 *ᵥ ·) h)
+
 private lemma vecMul_ne_zero_of_gl (P : GL (Fin 2) k) {w : Fin 2 → k} (hw : w ≠ 0) :
     w ᵥ* P.1 ≠ 0 := fun h ↦ hw (by simpa [Matrix.vecMul_vecMul] using congrArg (· ᵥ* P⁻¹.1) h)
 
@@ -459,9 +481,11 @@ variable {R : Type*} [CommRing R]
 
 private lemma qmk_eq_zero {π x : R} : Ideal.Quotient.mk (Ideal.span {π}) x = 0 ↔ π ∣ x := by
   rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
+
 private lemma dvd_pow_succ_of_qmk {π x y : R} {a : ℕ} (hx : x = π ^ a * y)
     (hq : Ideal.Quotient.mk (Ideal.span {π}) y = 0) : π ^ (a + 1) ∣ x := by
   obtain ⟨t, ht⟩ := qmk_eq_zero.mp hq; exact ⟨t, by rw [hx, ht, pow_succ]; ring⟩
+
 private lemma exists_lift_ker_right {π : R} [(Ideal.span {π}).IsMaximal]
     {v : Fin 2 → R ⧸ Ideal.span {π}} (hv0 : v 0 ≠ 0) :
     ∃ c : R, ∀ x y : R, Ideal.Quotient.mk (Ideal.span {π}) x * v 0 +
@@ -470,6 +494,7 @@ private lemma exists_lift_ker_right {π : R} [(Ideal.span {π}).IsMaximal]
   obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (v 1 * (v 0)⁻¹)
   refine ⟨c, fun x y h ↦ qmk_eq_zero.mp (mul_right_cancel₀ hv0 ?_)⟩
   rw [zero_mul, map_add, map_mul, hc]; field_simp [hv0]; linear_combination h
+
 private lemma exists_lift_ker_left {π : R} [(Ideal.span {π}).IsMaximal]
     {w : Fin 2 → R ⧸ Ideal.span {π}} (hw0 : w 0 ≠ 0) :
     ∃ c : R, ∀ x y : R, w 0 * Ideal.Quotient.mk (Ideal.span {π}) x +
@@ -490,6 +515,7 @@ private lemma conj_diag_right {π : R} (hπ : π ≠ 0) {g : GL (Fin 2) R} (h10 
       simp [M, Matrix.mul_apply, Fin.sum_univ_two, hc, mul_comm]
   obtain ⟨h, hh⟩ := gl_of_mul_eq (by simp [det_mat2, hπ]) hmul
   exact ⟨h, hh ▸ hmul, by simp [hh, M], by simp [hh, M], by simp [hh, M, hc], by simp [hh, M]⟩
+
 private lemma conj_diag_left {π : R} (hπ : π ≠ 0) {g : GL (Fin 2) R} (h01 : π ∣ g.1 0 1) :
     ∃ h : GL (Fin 2) R, g.1 * mat2 π 0 0 1 = mat2 π 0 0 1 * h.1 ∧
       h.1 0 0 = g.1 0 0 ∧ π * h.1 0 1 = g.1 0 1 ∧ h.1 1 0 = π * g.1 1 0 ∧ h.1 1 1 = g.1 1 1 := by

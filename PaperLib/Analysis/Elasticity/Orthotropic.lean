@@ -112,35 +112,54 @@ theorem mem_symmMatrix3_iff {A : Matrix (Fin 3) (Fin 3) ℝ} : A ∈ SymmMatrix3
 /-- Canonical 6-component Voigt index table `(0,0), (1,1), (2,2), (1,2), (0,2), (0,1)` matching
 `(rr, θθ, zz, θz, rz, rθ)`. -/
 def voigtIdx : Fin 6 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1)]
+
 theorem voigtIdx_def : voigtIdx = ![(0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1)] := by rfl
+
 @[simp, grind =] theorem voigtIdx_zero : voigtIdx 0 = (0, 0) := by rfl
+
 @[simp, grind =] theorem voigtIdx_one : voigtIdx 1 = (1, 1) := by rfl
+
 @[simp, grind =] theorem voigtIdx_two : voigtIdx 2 = (2, 2) := by rfl
+
 @[simp, grind =] theorem voigtIdx_three : voigtIdx 3 = (1, 2) := by rfl
+
 @[simp, grind =] theorem voigtIdx_four : voigtIdx 4 = (0, 2) := by rfl
+
 @[simp, grind =] theorem voigtIdx_five : voigtIdx 5 = (0, 1) := by rfl
 
 /-- Voigt multiplicity weights `![1, 1, 1, 2, 2, 2]` accounting for off-diagonal shear pairs. -/
 def voigtMult : Fin 6 → ℝ := ![1, 1, 1, 2, 2, 2]
+
 theorem voigtMult_def : voigtMult = ![1, 1, 1, 2, 2, 2] := by rfl
+
 @[simp, grind =] theorem voigtMult_zero : voigtMult 0 = 1 := by rfl
+
 @[simp, grind =] theorem voigtMult_one : voigtMult 1 = 1 := by rfl
+
 @[simp, grind =] theorem voigtMult_two : voigtMult 2 = 1 := by rfl
+
 @[simp, grind =] theorem voigtMult_three : voigtMult 3 = 2 := by rfl
+
 @[simp, grind =] theorem voigtMult_four : voigtMult 4 = 2 := by rfl
+
 @[simp, grind =] theorem voigtMult_five : voigtMult 5 = 2 := by rfl
 
 /-- Extracts the 6-component Voigt vector `(A₀₀, A₁₁, A₂₂, A₁₂, A₀₂, A₀₁)` of a `3 × 3` matrix. -/
 def voigtVec (A : Matrix (Fin 3) (Fin 3) ℝ) : Fin 6 → ℝ :=
   ![A 0 0, A 1 1, A 2 2, A 1 2, A 0 2, A 0 1]
+
 theorem voigtVec_def (A : Matrix (Fin 3) (Fin 3) ℝ) :
     voigtVec A = ![A 0 0, A 1 1, A 2 2, A 1 2, A 0 2, A 0 1] := by rfl
+
 @[simp, grind =] theorem voigtVec_apply (A : Matrix (Fin 3) (Fin 3) ℝ) (k : Fin 6) :
     voigtVec A k = A (voigtIdx k).1 (voigtIdx k).2 := by fin_cases k <;> rfl
+
 @[simp, grind =] theorem voigtVec_zero : voigtVec (0 : Matrix (Fin 3) (Fin 3) ℝ) = 0 := by
   ext k; simp
+
 theorem voigtVec_add (A B : Matrix (Fin 3) (Fin 3) ℝ) :
     voigtVec (A + B) = voigtVec A + voigtVec B := by ext k; simp
+
 theorem voigtVec_smul (c : ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     voigtVec (c • A) = c • voigtVec A := by ext k; simp
 
@@ -181,6 +200,7 @@ def voigtLinearEquiv : SymmMatrix3 ≃ₗ[ℝ] (Fin 6 → ℝ) where
 
 @[simp, grind =] theorem voigtLinearEquiv_apply (A : SymmMatrix3) :
     voigtLinearEquiv A = voigtVec A.1 := by rfl
+
 @[simp, grind =] theorem voigtLinearEquiv_symm_apply (v : Fin 6 → ℝ) :
     (voigtLinearEquiv.symm v : Matrix (Fin 3) (Fin 3) ℝ) = voigtToMatrix v := by rfl
 
@@ -202,14 +222,17 @@ section HookeElasticity
 
 /-- Predicate that a fourth-order tensor has both minor and major symmetries (a Hooke tensor). -/
 def IsHookeTensor {ι : Type*} (W : FourthOrderTensor ι) : Prop := HasMinorSymm W ∧ HasMajorSymm W
+
 theorem isHookeTensor_def {ι : Type*} (W : FourthOrderTensor ι) :
     IsHookeTensor W = (HasMinorSymm W ∧ HasMajorSymm W) := by rfl
+
 @[simp, grind =] theorem isHookeTensor_iff {ι : Type*} {W : FourthOrderTensor ι} :
     IsHookeTensor W ↔ HasMinorSymm W ∧ HasMajorSymm W := Iff.rfl
 
 /-- Quadratic elastic stored-energy density `(1 / 2) * ⟪W : e, e⟫_ℝ` of a fourth-order tensor. -/
 noncomputable def hookeStoredEnergy {ι : Type*} [Fintype ι] (W : FourthOrderTensor ι)
     (e : Matrix ι ι ℝ) : ℝ := (1 / 2 : ℝ) * ⟪applyMatrix W e, e⟫_ℝ
+
 theorem hookeStoredEnergy_def {ι : Type*} [Fintype ι] (W : FourthOrderTensor ι)
     (e : Matrix ι ι ℝ) : hookeStoredEnergy W e = (1 / 2 : ℝ) * ⟪applyMatrix W e, e⟫_ℝ := by rfl
 
@@ -258,9 +281,11 @@ theorem hasDerivAt_hookeStoredEnergy {ι : Type*} [Fintype ι] {W : FourthOrderT
 /-- The `6 × 6` Voigt stiffness/compliance matrix of a 3D fourth-order tensor. -/
 def voigtMatrixOfTensor (W : FourthOrderTensor (Fin 3)) : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun a b ↦ W (voigtIdx a).1 (voigtIdx a).2 (voigtIdx b).1 (voigtIdx b).2
+
 theorem voigtMatrixOfTensor_def (W : FourthOrderTensor (Fin 3)) :
     voigtMatrixOfTensor W =
       Matrix.of fun a b ↦ W (voigtIdx a).1 (voigtIdx a).2 (voigtIdx b).1 (voigtIdx b).2 := by rfl
+
 @[simp, grind =] theorem voigtMatrixOfTensor_apply (W : FourthOrderTensor (Fin 3))
     (a b : Fin 6) :
     voigtMatrixOfTensor W a b =
@@ -307,6 +332,7 @@ section SaintVenantAndMetricStrain
 `e'' i j k l + e'' k l i j - e'' i k j l - e'' j l i k` for a strain second-derivative array. -/
 def saintVenantCompatibility {ι : Type*} (e'' : ι → ι → ι → ι → ℝ) (i j k l : ι) : ℝ :=
   e'' i j k l + e'' k l i j - e'' i k j l - e'' j l i k
+
 theorem saintVenantCompatibility_def {ι : Type*} (e'' : ι → ι → ι → ι → ℝ) (i j k l : ι) :
     saintVenantCompatibility e'' i j k l =
       e'' i j k l + e'' k l i j - e'' i k j l - e'' j l i k := by rfl
@@ -329,8 +355,10 @@ theorem saintVenantCompatibility_eq_zero_of_symm_hessian {ι : Type*}
 /-- Cauchy metric strain tensor `(1 / 2) • (g - g₀)` comparing deformed and reference metrics. -/
 noncomputable def metricCauchyStrain {ι : Type*} (g g₀ : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (1 / 2 : ℝ) • (g - g₀)
+
 theorem metricCauchyStrain_def {ι : Type*} (g g₀ : Matrix ι ι ℝ) :
     metricCauchyStrain g g₀ = (1 / 2 : ℝ) • (g - g₀) := by rfl
+
 @[simp, grind =] theorem metricCauchyStrain_apply {ι : Type*} (g g₀ : Matrix ι ι ℝ) (i j : ι) :
     metricCauchyStrain g g₀ i j = (1 / 2 : ℝ) * (g i j - g₀ i j) := by simp [metricCauchyStrain_def]
 
@@ -432,11 +460,13 @@ theorem frobenius_norm_cylToCartMatrix_sub_one_le (θ : ℝ) :
 def rotateFourthOrderTensor {ι : Type*} [Fintype ι] (Q : Matrix ι ι ℝ)
     (W : FourthOrderTensor ι) : FourthOrderTensor ι :=
   fun i j k l ↦ ∑ a : ι, ∑ b : ι, ∑ c : ι, ∑ d : ι, Q i a * Q j b * Q k c * Q l d * W a b c d
+
 theorem rotateFourthOrderTensor_def {ι : Type*} [Fintype ι] (Q : Matrix ι ι ℝ)
     (W : FourthOrderTensor ι) :
     rotateFourthOrderTensor Q W =
       fun i j k l ↦ ∑ a : ι, ∑ b : ι, ∑ c : ι, ∑ d : ι,
         Q i a * Q j b * Q k c * Q l d * W a b c d := by rfl
+
 @[simp, grind =] theorem rotateFourthOrderTensor_apply {ι : Type*} [Fintype ι] (Q : Matrix ι ι ℝ)
     (W : FourthOrderTensor ι) (i j k l : ι) :
     rotateFourthOrderTensor Q W i j k l =
@@ -493,6 +523,7 @@ section OrthotropicSymmetry
 matrix with `+1` at `(a, a)` and `-1` on the other two diagonal entries. -/
 def rot180Axis (a : Fin 3) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal fun i ↦ if i = a then 1 else -1
+
 theorem rot180Axis_def (a : Fin 3) :
     rot180Axis a = Matrix.diagonal fun i ↦ if i = a then 1 else -1 := by rfl
 
@@ -515,6 +546,7 @@ def orthotropicBlockMatrix (A : Matrix (Fin 3) (Fin 3) ℝ) (d0 d1 d2 : ℝ) :
   Matrix.of fun i j ↦
     if hi : i.val < 3 then if hj : j.val < 3 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
     else if i = j then if i = 3 then d0 else if i = 4 then d1 else d2 else 0
+
 theorem orthotropicBlockMatrix_def (A : Matrix (Fin 3) (Fin 3) ℝ) (d0 d1 d2 : ℝ) :
     orthotropicBlockMatrix A d0 d1 d2 = Matrix.of fun i j ↦
       if hi : i.val < 3 then if hj : j.val < 3 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0
@@ -524,15 +556,19 @@ theorem orthotropicBlockMatrix_def (A : Matrix (Fin 3) (Fin 3) ℝ) (d0 d1 d2 : 
     (d0 d1 d2 : ℝ) (i j : Fin 3) :
     orthotropicBlockMatrix A d0 d1 d2 ⟨i.val, by omega⟩ ⟨j.val, by omega⟩ = A i j := by
   simp [orthotropicBlockMatrix_def, i.isLt, j.isLt]
+
 @[simp, grind =] theorem orthotropicBlockMatrix_apply_33 (A : Matrix (Fin 3) (Fin 3) ℝ)
     (d0 d1 d2 : ℝ) : orthotropicBlockMatrix A d0 d1 d2 3 3 = d0 := by
   simp [orthotropicBlockMatrix_def]
+
 @[simp, grind =] theorem orthotropicBlockMatrix_apply_44 (A : Matrix (Fin 3) (Fin 3) ℝ)
     (d0 d1 d2 : ℝ) : orthotropicBlockMatrix A d0 d1 d2 4 4 = d1 := by
   simp [orthotropicBlockMatrix_def]
+
 @[simp, grind =] theorem orthotropicBlockMatrix_apply_55 (A : Matrix (Fin 3) (Fin 3) ℝ)
     (d0 d1 d2 : ℝ) : orthotropicBlockMatrix A d0 d1 d2 5 5 = d2 := by
   simp [orthotropicBlockMatrix_def]
+
 @[simp, grind =] theorem orthotropicBlockMatrix_one :
     orthotropicBlockMatrix (1 : Matrix (Fin 3) (Fin 3) ℝ) 1 1 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [orthotropicBlockMatrix_def]
@@ -566,10 +602,12 @@ zero normal-shear couplings and zero off-diagonal shear-shear couplings. -/
 def IsOrthotropicVoigtMatrix (M : Matrix (Fin 6) (Fin 6) ℝ) : Prop :=
   ∀ i j : Fin 6, (i.val < 3 ∧ 3 ≤ j.val) ∨ (3 ≤ i.val ∧ j.val < 3) ∨
     (3 ≤ i.val ∧ 3 ≤ j.val ∧ i ≠ j) → M i j = 0
+
 theorem isOrthotropicVoigtMatrix_def (M : Matrix (Fin 6) (Fin 6) ℝ) :
     IsOrthotropicVoigtMatrix M =
       ∀ i j : Fin 6, (i.val < 3 ∧ 3 ≤ j.val) ∨ (3 ≤ i.val ∧ j.val < 3) ∨
         (3 ≤ i.val ∧ 3 ≤ j.val ∧ i ≠ j) → M i j = 0 := by rfl
+
 @[simp, grind =] theorem isOrthotropicVoigtMatrix_iff {M : Matrix (Fin 6) (Fin 6) ℝ} :
     IsOrthotropicVoigtMatrix M ↔
       ∀ i j : Fin 6, (i.val < 3 ∧ 3 ≤ j.val) ∨ (3 ≤ i.val ∧ j.val < 3) ∨
@@ -663,9 +701,11 @@ ratios of an orthotropic material. -/
 def SatisfiesCompatibility (m : OrthotropicModuli) : Prop :=
   m.muRTheta / m.eR = m.muThetaR / m.eTheta ∧
     m.muRZ / m.eR = m.muZR / m.eZ ∧ m.muThetaZ / m.eTheta = m.muZTheta / m.eZ
+
 theorem satisfiesCompatibility_def (m : OrthotropicModuli) :
     m.SatisfiesCompatibility = (m.muRTheta / m.eR = m.muThetaR / m.eTheta ∧
       m.muRZ / m.eR = m.muZR / m.eZ ∧ m.muThetaZ / m.eTheta = m.muZTheta / m.eZ) := by rfl
+
 @[simp, grind =] theorem satisfiesCompatibility_iff (m : OrthotropicModuli) :
     m.SatisfiesCompatibility ↔ m.muRTheta / m.eR = m.muThetaR / m.eTheta ∧
       m.muRZ / m.eR = m.muZR / m.eZ ∧ m.muThetaZ / m.eTheta = m.muZTheta / m.eZ := Iff.rfl
@@ -690,6 +730,7 @@ theorem normalComplianceBlock_def (m : OrthotropicModuli) :
 strain Voigt vectors `(e_rr, e_θθ, e_zz, γ_θz, γ_rz, γ_rθ)`. -/
 noncomputable def complianceMatrix (m : OrthotropicModuli) : Matrix (Fin 6) (Fin 6) ℝ :=
   orthotropicBlockMatrix m.normalComplianceBlock (1 / m.gThetaZ) (1 / m.gRZ) (1 / m.gRTheta)
+
 theorem complianceMatrix_def (m : OrthotropicModuli) :
     m.complianceMatrix = orthotropicBlockMatrix m.normalComplianceBlock (1 / m.gThetaZ)
       (1 / m.gRZ) (1 / m.gRTheta) := by rfl
@@ -743,6 +784,7 @@ theorem complianceMatrix_mulVec_pureShearRTheta (m : OrthotropicModuli) (σrθ :
 
 /-- Determinant `det S_N` of the `3 × 3` normal compliance block. -/
 noncomputable def normalComplianceDet (m : OrthotropicModuli) : ℝ := m.normalComplianceBlock.det
+
 theorem normalComplianceDet_def (m : OrthotropicModuli) :
     m.normalComplianceDet = m.normalComplianceBlock.det := by rfl
 
@@ -765,12 +807,14 @@ theorem normalComplianceDet_eq (m : OrthotropicModuli) (heR : m.eR ≠ 0) (heThe
 /-- Explicit `3 × 3` normal stiffness block `(det S_N)⁻¹ • adj(S_N)`. -/
 noncomputable def normalStiffnessBlock (m : OrthotropicModuli) : Matrix (Fin 3) (Fin 3) ℝ :=
   m.normalComplianceDet⁻¹ • m.normalComplianceBlock.adjugate
+
 theorem normalStiffnessBlock_def (m : OrthotropicModuli) :
     m.normalStiffnessBlock = m.normalComplianceDet⁻¹ • m.normalComplianceBlock.adjugate := by rfl
 
 /-- Explicit `6 × 6` orthotropic Voigt stiffness matrix inverting `complianceMatrix`. -/
 noncomputable def stiffnessMatrix (m : OrthotropicModuli) : Matrix (Fin 6) (Fin 6) ℝ :=
   orthotropicBlockMatrix m.normalStiffnessBlock m.gThetaZ m.gRZ m.gRTheta
+
 theorem stiffnessMatrix_def (m : OrthotropicModuli) :
     m.stiffnessMatrix =
       orthotropicBlockMatrix m.normalStiffnessBlock m.gThetaZ m.gRZ m.gRTheta := by rfl
@@ -819,9 +863,11 @@ section SylvesterCriterion
 /-- Sylvester's leading principal minor criterion for a symmetric `3 × 3` real matrix. -/
 def IsSylvesterPosDef3 (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   A.IsSymm ∧ 0 < A 0 0 ∧ 0 < A 0 0 * A 1 1 - A 0 1 * A 1 0 ∧ 0 < A.det
+
 theorem isSylvesterPosDef3_def (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsSylvesterPosDef3 A =
       (A.IsSymm ∧ 0 < A 0 0 ∧ 0 < A 0 0 * A 1 1 - A 0 1 * A 1 0 ∧ 0 < A.det) := by rfl
+
 @[simp, grind =] theorem isSylvesterPosDef3_iff {A : Matrix (Fin 3) (Fin 3) ℝ} :
     IsSylvesterPosDef3 A ↔
       A.IsSymm ∧ 0 < A 0 0 ∧ 0 < A 0 0 * A 1 1 - A 0 1 * A 1 0 ∧ 0 < A.det := Iff.rfl

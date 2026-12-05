@@ -56,11 +56,14 @@ namespace NumberTheory.Discrepancy
 and $[t, 1)$ when $t > 1 / 2$. -/
 @[expose] noncomputable def centeredIco (t : ℝ) : Set ℝ :=
   if t ≤ 1 / 2 then Set.Ico 0 t else Set.Ico t 1
+
 theorem centeredIco_def (t : ℝ) :
     centeredIco t = if t ≤ 1 / 2 then Set.Ico 0 t else Set.Ico t 1 := rfl
+
 @[simp, grind =] theorem mem_centeredIco {t x : ℝ} :
     x ∈ centeredIco t ↔ if t ≤ 1 / 2 then x ∈ Set.Ico 0 t else x ∈ Set.Ico t 1 := by
   rw [centeredIco_def]; split_ifs <;> rfl
+
 /-- Every corner-anchored interval `centeredIco t` is Borel measurable. -/
 @[measurability] theorem measurableSet_centeredIco (t : ℝ) : MeasurableSet (centeredIco t) := by
   rw [centeredIco_def]; split_ifs <;> exact measurableSet_Ico
@@ -89,13 +92,16 @@ theorem volume_real_centeredIco_eq_sub_abs {t : ℝ} (ht : t ∈ Set.Icc (0 : �
 @[expose] noncomputable def centeredProjBox {d : ℕ} (u : Finset (Fin d)) (t : Fin d → ℝ) :
     Set (Fin d → ℝ) :=
   Set.pi Set.univ fun i ↦ if i ∈ u then centeredIco (t i) else Set.Ico 0 1
+
 theorem centeredProjBox_def {d : ℕ} (u : Finset (Fin d)) (t : Fin d → ℝ) :
     centeredProjBox u t =
       Set.pi Set.univ fun i ↦ if i ∈ u then centeredIco (t i) else Set.Ico 0 1 := rfl
+
 theorem mem_centeredProjBox {d : ℕ} {u : Finset (Fin d)} {t x : Fin d → ℝ} :
     x ∈ centeredProjBox u t ↔
       ∀ i, if i ∈ u then x i ∈ centeredIco (t i) else x i ∈ Set.Ico 0 1 := by
   rw [centeredProjBox_def, Set.mem_univ_pi]; exact forall_congr' fun _ ↦ by split_ifs <;> rfl
+
 /-- Every projected corner-anchored box `centeredProjBox u t` is Borel measurable. -/
 @[measurability] theorem measurableSet_centeredProjBox {d : ℕ} (u : Finset (Fin d))
     (t : Fin d → ℝ) : MeasurableSet (centeredProjBox u t) := by
@@ -122,11 +128,14 @@ theorem volume_real_centeredProjBox {d : ℕ} (u : Finset (Fin d)) {t : Fin d �
 /-- Full-dimensional corner-anchored box $J(\mathbf{t}) = \prod_{i=1}^d J(t_i)$. -/
 @[expose] noncomputable def centeredBox {d : ℕ} (t : Fin d → ℝ) : Set (Fin d → ℝ) :=
   centeredProjBox Finset.univ t
+
 theorem centeredBox_def {d : ℕ} (t : Fin d → ℝ) :
     centeredBox t = centeredProjBox Finset.univ t := rfl
+
 theorem mem_centeredBox {d : ℕ} {t x : Fin d → ℝ} :
     x ∈ centeredBox t ↔ ∀ i, x i ∈ centeredIco (t i) := by
   simp [centeredBox_def, mem_centeredProjBox]
+
 /-- Every full-dimensional corner-anchored box `centeredBox t` is Borel measurable. -/
 @[measurability] theorem measurableSet_centeredBox {d : ℕ} (t : Fin d → ℝ) :
     MeasurableSet (centeredBox t) := measurableSet_centeredProjBox Finset.univ t
@@ -144,6 +153,7 @@ $(\mathrm{CD}_{2, N}(\mathcal{P}))^2 = \sum_{\emptyset \neq u \subseteq \mathrm{
 @[expose] noncomputable def l2CenteredDiscrepancySq {d N : ℕ} (P : Fin N → Fin d → ℝ) : ℝ :=
   ∑ u ∈ (Finset.univ : Finset (Finset (Fin d))).erase ∅,
     ∫ t in PaperLib.MeasureTheory.unitCube d, (localDiscrepancy P (centeredProjBox u t)) ^ 2
+
 theorem l2CenteredDiscrepancySq_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2CenteredDiscrepancySq P =
       ∑ u ∈ (Finset.univ : Finset (Finset (Fin d))).erase ∅,
@@ -152,6 +162,7 @@ theorem l2CenteredDiscrepancySq_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 /-- Unnormalized centered $L_2$ discrepancy $\mathrm{CD}_{2, N}(\mathcal{P})$. -/
 @[expose] noncomputable def l2CenteredDiscrepancy {d N : ℕ} (P : Fin N → Fin d → ℝ) : ℝ :=
   Real.sqrt (l2CenteredDiscrepancySq P)
+
 theorem l2CenteredDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2CenteredDiscrepancy P = Real.sqrt (l2CenteredDiscrepancySq P) := rfl
 
@@ -159,9 +170,11 @@ theorem l2CenteredDiscrepancy_def {d N : ℕ} (P : Fin N → Fin d → ℝ) :
 theorem l2CenteredDiscrepancySq_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2CenteredDiscrepancySq P :=
   Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Nonnegativity of `l2CenteredDiscrepancy`. -/
 theorem l2CenteredDiscrepancy_nonneg {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     0 ≤ l2CenteredDiscrepancy P := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem l2CenteredDiscrepancy_sq {d N : ℕ} (P : Fin N → Fin d → ℝ) :
     l2CenteredDiscrepancy P ^ 2 = l2CenteredDiscrepancySq P :=
   Real.sq_sqrt (l2CenteredDiscrepancySq_nonneg P)
@@ -171,6 +184,7 @@ theorem l2CenteredDiscrepancySq_comp_equiv {d N : ℕ} (σ : Fin N ≃ Fin N)
     (P : Fin N → Fin d → ℝ) :
     l2CenteredDiscrepancySq (P ∘ σ) = l2CenteredDiscrepancySq P := by
   simp_rw [l2CenteredDiscrepancySq_def, localDiscrepancy_comp_equiv]
+
 /-- Permutation invariance of `l2CenteredDiscrepancy`. -/
 theorem l2CenteredDiscrepancy_comp_equiv {d N : ℕ} (σ : Fin N ≃ Fin N)
     (P : Fin N → Fin d → ℝ) :
@@ -260,9 +274,11 @@ private lemma setIntegral_Ico_zero_one_split {f : ℝ → ℝ}
 private lemma setIntegral_Ico_eq_interval {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     ∫ t in Set.Ico a b, f t = ∫ t in a..b, f t := by
   rw [setIntegral_congr_set Ico_ae_eq_Ioc, ← intervalIntegral.integral_of_le hab]
+
 private lemma setIntegral_Ioo_eq_interval {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     ∫ t in Set.Ioo a b, f t = ∫ t in a..b, f t := by
   rw [setIntegral_congr_set Ioo_ae_eq_Ioc, ← intervalIntegral.integral_of_le hab]
+
 private lemma setIntegral_Icc_eq_interval {a b : ℝ} (hab : a ≤ b) (f : ℝ → ℝ) :
     ∫ t in Set.Icc a b, f t = ∫ t in a..b, f t := by
   rw [setIntegral_congr_set Ioc_ae_eq_Icc.symm, ← intervalIntegral.integral_of_le hab]

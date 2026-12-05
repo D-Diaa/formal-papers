@@ -43,15 +43,18 @@ noncomputable def traceMulTransposeCLM (A : Matrix m n ℝ) : Matrix m n ℝ →
     { toFun := fun Δ ↦ (A * Δᵀ).trace
       map_add' := fun _ _ ↦ by simp [Matrix.transpose_add, Matrix.mul_add]
       map_smul' := fun _ _ ↦ by simp [Matrix.transpose_smul, Matrix.mul_smul] }
+
 /-- Definitional expansion of `Matrix.traceMulTransposeCLM`. -/
 lemma traceMulTransposeCLM_def (A : Matrix m n ℝ) :
     traceMulTransposeCLM A = LinearMap.toContinuousLinearMap
       { toFun := fun Δ ↦ (A * Δᵀ).trace
         map_add' := fun _ _ ↦ by simp [Matrix.transpose_add, Matrix.mul_add]
         map_smul' := fun _ _ ↦ by simp [Matrix.transpose_smul, Matrix.mul_smul] } := by rfl
+
 /-- Evaluation of `Matrix.traceMulTransposeCLM A` at `Δ`. -/
 @[simp, grind =] lemma traceMulTransposeCLM_apply (A Δ : Matrix m n ℝ) :
     traceMulTransposeCLM A Δ = (A * Δᵀ).trace := by rfl
+
 /-- `Matrix.traceMulTransposeCLM A` vanishes identically if and only if `A = 0`. -/
 theorem traceMulTransposeCLM_eq_zero_iff (A : Matrix m n ℝ) :
     traceMulTransposeCLM A = 0 ↔ A = 0 := by
@@ -78,9 +81,11 @@ variable {nx nz R : Type*} [Fintype nz] [NonUnitalNonAssocRing R]
 /-- General matrix quadratic gain-loss operator $P - M^\top K^\top - K M + K L K^\top$. -/
 def quadGainLoss (P : Matrix nx nx R) (M : Matrix nz nx R) (L : Matrix nz nz R)
     (K : Matrix nx nz R) : Matrix nx nx R := P - Mᵀ * Kᵀ - K * M + K * L * Kᵀ
+
 /-- Definitional unfolding of `ProbabilityTheory.quadGainLoss`. -/
 lemma quadGainLoss_def (P : Matrix nx nx R) (M : Matrix nz nx R) (L : Matrix nz nz R)
     (K : Matrix nx nz R) : quadGainLoss P M L K = P - Mᵀ * Kᵀ - K * M + K * L * Kᵀ := by rfl
+
 /-- Entry `(i, j)` of `ProbabilityTheory.quadGainLoss P M L K`. -/
 @[simp, grind =] lemma quadGainLoss_apply (P : Matrix nx nx R) (M : Matrix nz nx R)
     (L : Matrix nz nz R) (K : Matrix nx nz R) (i j : nx) :
@@ -109,11 +114,13 @@ theorem quadGainLoss_completion_of_squares (P : Matrix nx nx R) (M : Matrix nz n
   simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]
   rw [← Matrix.mul_assoc L⁻¹ L Kᵀ, Matrix.nonsing_inv_mul L hdet, Matrix.one_mul,
     ← Matrix.mul_assoc L L⁻¹ M, Matrix.mul_nonsing_inv L hdet, Matrix.one_mul]; abel
+
 /-- Evaluation of `quadGainLoss P M L` at the optimal gain `Mᵀ * L⁻¹`. -/
 theorem quadGainLoss_opt (P : Matrix nx nx R) (M : Matrix nz nx R) {L : Matrix nz nz R}
     (hL : L.IsSymm) (hLu : IsUnit L) : quadGainLoss P M L (Mᵀ * L⁻¹) = P - Mᵀ * L⁻¹ * M := by
   rw [quadGainLoss_completion_of_squares P M hL hLu (Mᵀ * L⁻¹), sub_self,
     Matrix.zero_mul, Matrix.zero_mul, add_zero]
+
 /-- Excess loss relative to the optimal gain `Mᵀ * L⁻¹`. -/
 theorem quadGainLoss_sub_opt (P : Matrix nx nx R) (M : Matrix nz nx R) {L : Matrix nz nz R}
     (hL : L.IsSymm) (hLu : IsUnit L) (K : Matrix nx nz R) :
@@ -136,6 +143,7 @@ private lemma eq_zero_of_mul_posDef_mul_transpose_eq_zero {L : Matrix nz nz ℝ}
           rw [Finset.sum_comm]; simp_rw [Finset.sum_mul]
       _ = 0 := by simpa [Matrix.mul_apply] using hdiag
   exact absurd hquad (ne_of_gt (hL.dotProduct_mulVec_pos fun hrow ↦ hij (congr_fun hrow j)))
+
 /-- Uniqueness of the matrix-valued minimizer for `quadGainLoss` when `L.PosDef`. -/
 theorem quadGainLoss_eq_opt_iff [DecidableEq nz] (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     {L : Matrix nz nz ℝ} (hL : L.PosDef) (K : Matrix nx nz ℝ) :
@@ -144,12 +152,14 @@ theorem quadGainLoss_eq_opt_iff [DecidableEq nz] (P : Matrix nx nx ℝ) (M : Mat
   have hsub : (K - Mᵀ * L⁻¹) * L * (K - Mᵀ * L⁻¹)ᵀ = 0 := by
     rw [← quadGainLoss_sub_opt P M hL.isHermitian.isSymm hL.isUnit K, h, sub_self]
   exact sub_eq_zero.mp (eq_zero_of_mul_posDef_mul_transpose_eq_zero hL hsub)
+
 /-- Positive semidefiniteness of the excess loss relative to `Mᵀ * L⁻¹` when `L.PosDef`. -/
 theorem posSemidef_quadGainLoss_sub [Finite nx] [DecidableEq nz] (P : Matrix nx nx ℝ)
     (M : Matrix nz nx ℝ) {L : Matrix nz nz ℝ} (hL : L.PosDef) (K : Matrix nx nz ℝ) :
     (quadGainLoss P M L K - quadGainLoss P M L (Mᵀ * L⁻¹)).PosSemidef := by
   rw [quadGainLoss_sub_opt P M hL.isHermitian.isSymm hL.isUnit K]
   exact hL.posSemidef.mul_mul_conjTranspose_same (K - Mᵀ * L⁻¹)
+
 /-- Loewner optimality of `Mᵀ * L⁻¹` for `quadGainLoss` when `L.PosDef`. -/
 theorem quadGainLoss_le [Finite nx] [DecidableEq nz] (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     {L : Matrix nz nz ℝ} (hL : L.PosDef) (K : Matrix nx nz ℝ) :
@@ -162,6 +172,7 @@ theorem trace_quadGainLoss_opt_le (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     (quadGainLoss P M L (Mᵀ * L⁻¹)).trace ≤ (quadGainLoss P M L K).trace := by
   have htr := (posSemidef_quadGainLoss_sub P M hL K).trace_nonneg; rw [Matrix.trace_sub] at htr
   linarith
+
 /-- Uniqueness of the trace minimizer for `quadGainLoss` when `L.PosDef`. -/
 theorem trace_quadGainLoss_eq_opt_iff (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     {L : Matrix nz nz ℝ} (hL : L.PosDef) (K : Matrix nx nz ℝ) :
@@ -210,6 +221,7 @@ private lemma hasFDerivAt_trace_quadGainLoss_general (P : Matrix nx nx ℝ) (M :
     simp only [Matrix.trace_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.smul_mul,
       Matrix.neg_mul, Matrix.trace_neg, Matrix.trace_add, Matrix.trace_smul, smul_eq_mul,
       hM2, hL1, Matrix.mul_assoc]; ring
+
 /-- Exact Fréchet derivative of $K \mapsto \mathrm{tr}(\mathcal{Q}(P, M, L, K))$ when `L.IsSymm`. -/
 theorem hasFDerivAt_trace_quadGainLoss (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     {L : Matrix nz nz ℝ} (hL : L.IsSymm) (K : Matrix nx nz ℝ) :
@@ -218,12 +230,14 @@ theorem hasFDerivAt_trace_quadGainLoss (P : Matrix nx nx ℝ) (M : Matrix nz nx 
   convert hasFDerivAt_trace_quadGainLoss_general P M L K using 1; ext Δ
   simp [hL.eq, ← two_smul ℝ L, Matrix.mul_smul, Matrix.smul_mul, Matrix.sub_mul,
     Matrix.trace_sub, Matrix.trace_smul]; ring
+
 /-- Exact `fderiv` formula for $K \mapsto \mathrm{tr}(\mathcal{Q}(P, M, L, K))$ when `L.IsSymm`. -/
 theorem fderiv_trace_quadGainLoss (P : Matrix nx nx ℝ) (M : Matrix nz nx ℝ)
     {L : Matrix nz nz ℝ} (hL : L.IsSymm) (K : Matrix nx nz ℝ) :
     fderiv ℝ (fun K' ↦ (quadGainLoss P M L K').trace) K =
       (2 : ℝ) • Matrix.traceMulTransposeCLM (K * L - Mᵀ) :=
   (hasFDerivAt_trace_quadGainLoss P M hL K).fderiv
+
 /-- First-order characterization of the trace minimizer for `quadGainLoss` when `L.PosDef`. -/
 theorem fderiv_trace_quadGainLoss_eq_zero_iff [DecidableEq nz] (P : Matrix nx nx ℝ)
     (M : Matrix nz nx ℝ) {L : Matrix nz nz ℝ} (hL : L.PosDef) (K : Matrix nx nz ℝ) :
@@ -248,17 +262,21 @@ variable {nx nz : Type*} [Fintype nx]
 /-- Correlated-noise innovation covariance $H P H^\top + H C + C^\top H^\top + R$. -/
 def kalmanCorrInnovCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) : Matrix nz nz ℝ := H * P * Hᵀ + H * C + Cᵀ * Hᵀ + R
+
 /-- Definitional unfolding of `ProbabilityTheory.kalmanCorrInnovCov`. -/
 lemma kalmanCorrInnovCov_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanCorrInnovCov H R C P = H * P * Hᵀ + H * C + Cᵀ * Hᵀ + R := by rfl
+
 /-- Entry `(i, j)` of `ProbabilityTheory.kalmanCorrInnovCov`. -/
 @[simp, grind =] lemma kalmanCorrInnovCov_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) (i j : nz) :
     kalmanCorrInnovCov H R C P i j = (H * P * Hᵀ + H * C + Cᵀ * Hᵀ + R) i j := by rfl
+
 /-- Reduction of `kalmanCorrInnovCov` at `C = 0` to `kalmanInnovCov`. -/
 @[simp] lemma kalmanCorrInnovCov_zero (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanCorrInnovCov H R 0 P = kalmanInnovCov H R P := by
   rw [kalmanCorrInnovCov_def, kalmanInnovCov_def]; simp
+
 /-- Symmetry of `kalmanCorrInnovCov` whenever `P` and `R` are symmetric. -/
 theorem isSymm_kalmanCorrInnovCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} (C : Matrix nx nz ℝ)
     {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hR : R.IsSymm) :
@@ -275,26 +293,31 @@ variable {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nz]
 noncomputable def kalmanCorrFilterGain (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) : Matrix nx nz ℝ :=
   (P * Hᵀ + C) * (kalmanCorrInnovCov H R C P)⁻¹
+
 /-- Definitional unfolding of `ProbabilityTheory.kalmanCorrFilterGain`. -/
 lemma kalmanCorrFilterGain_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) :
     kalmanCorrFilterGain H R C P = (P * Hᵀ + C) * (kalmanCorrInnovCov H R C P)⁻¹ := by rfl
+
 /-- Entry `(i, j)` of `ProbabilityTheory.kalmanCorrFilterGain`. -/
 @[simp, grind =] lemma kalmanCorrFilterGain_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) (i : nx) (j : nz) :
     kalmanCorrFilterGain H R C P i j =
       ((P * Hᵀ + C) * (kalmanCorrInnovCov H R C P)⁻¹) i j := by rfl
+
 /-- Reduction of `kalmanCorrFilterGain` at `C = 0` to `kalmanFilterGain`. -/
 @[simp] lemma kalmanCorrFilterGain_zero (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanCorrFilterGain H R 0 P = kalmanFilterGain H R P := by
   rw [kalmanCorrFilterGain_def, kalmanCorrInnovCov_zero, kalmanInnovCov_def,
     kalmanFilterGain_def, add_zero]
+
 /-- Whenever `kalmanCorrInnovCov H R C P` is invertible, `K^* S = P Hᵀ + C`. -/
 theorem kalmanCorrFilterGain_mul_kalmanCorrInnovCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hS : IsUnit (kalmanCorrInnovCov H R C P)) :
     kalmanCorrFilterGain H R C P * kalmanCorrInnovCov H R C P = P * Hᵀ + C := by
   have hinv := Matrix.nonsing_inv_mul _ ((kalmanCorrInnovCov H R C P).isUnit_iff_isUnit_det.mp hS)
   rw [kalmanCorrFilterGain_def, Matrix.mul_assoc, hinv, Matrix.mul_one]
+
 /-- Whenever `P, R` are symmetric and `S` is invertible, `S * (K^*)ᵀ = H * P + Cᵀ`. -/
 theorem kalmanCorrInnovCov_mul_transpose_kalmanCorrFilterGain (H : Matrix nz nx ℝ)
     {R : Matrix nz nz ℝ} (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -311,19 +334,23 @@ variable [DecidableEq nx]
 noncomputable def kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) : Matrix nx nx ℝ :=
   (1 - kalmanCorrFilterGain H R C P * H) * P - kalmanCorrFilterGain H R C P * Cᵀ
+
 /-- Definitional unfolding of `ProbabilityTheory.kalmanCorrMeasUpdateCov`. -/
 lemma kalmanCorrMeasUpdateCov_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanCorrMeasUpdateCov H R C P =
       (1 - kalmanCorrFilterGain H R C P * H) * P - kalmanCorrFilterGain H R C P * Cᵀ := by rfl
+
 /-- Entry `(i, j)` of `ProbabilityTheory.kalmanCorrMeasUpdateCov`. -/
 @[simp, grind =] lemma kalmanCorrMeasUpdateCov_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) (i j : nx) :
     kalmanCorrMeasUpdateCov H R C P i j = (((1 : Matrix nx nx ℝ) -
       kalmanCorrFilterGain H R C P * H) * P - kalmanCorrFilterGain H R C P * Cᵀ) i j := by rfl
+
 /-- Reduction of `kalmanCorrMeasUpdateCov` at `C = 0` to `kalmanMeasUpdateCov`. -/
 @[simp] lemma kalmanCorrMeasUpdateCov_zero (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) : kalmanCorrMeasUpdateCov H R 0 P = kalmanMeasUpdateCov H R P := by
   rw [kalmanCorrMeasUpdateCov_def, kalmanCorrFilterGain_zero, kalmanMeasUpdateCov_def]; simp
+
 /-- Expanded form `P - K^* (H P + Cᵀ)` of `kalmanCorrMeasUpdateCov`. -/
 theorem kalmanCorrMeasUpdateCov_eq_sub (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) :
@@ -339,22 +366,26 @@ variable {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nx]
 def kalmanCorrJosephCov (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) : Matrix nx nx ℝ :=
   (1 - K * H) * P * (1 - K * H)ᵀ - (1 - K * H) * C * Kᵀ - K * Cᵀ * (1 - K * H)ᵀ + K * R * Kᵀ
+
 /-- Definitional unfolding of `ProbabilityTheory.kalmanCorrJosephCov`. -/
 lemma kalmanCorrJosephCov_def (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) :
     kalmanCorrJosephCov H R C P K = (1 - K * H) * P * (1 - K * H)ᵀ -
       (1 - K * H) * C * Kᵀ - K * Cᵀ * (1 - K * H)ᵀ + K * R * Kᵀ := by rfl
+
 /-- Entry `(i, j)` of `ProbabilityTheory.kalmanCorrJosephCov`. -/
 @[simp, grind =] lemma kalmanCorrJosephCov_apply (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) (i j : nx) :
     kalmanCorrJosephCov H R C P K i j = (((1 : Matrix nx nx ℝ) - K * H) * P *
       ((1 : Matrix nx nx ℝ) - K * H)ᵀ - ((1 : Matrix nx nx ℝ) - K * H) * C * Kᵀ -
         K * Cᵀ * ((1 : Matrix nx nx ℝ) - K * H)ᵀ + K * R * Kᵀ) i j := by rfl
+
 /-- Reduction of `kalmanCorrJosephCov` at `C = 0` to the standard Joseph covariance form. -/
 @[simp] lemma kalmanCorrJosephCov_zero (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (P : Matrix nx nx ℝ) (K : Matrix nx nz ℝ) :
     kalmanCorrJosephCov H R 0 P K = (1 - K * H) * P * (1 - K * H)ᵀ + K * R * Kᵀ := by
   rw [kalmanCorrJosephCov_def]; simp
+
 /-- Symmetry of `kalmanCorrJosephCov` whenever `P` and `R` are symmetric. -/
 theorem isSymm_kalmanCorrJosephCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} (C : Matrix nx nz ℝ)
     {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hR : R.IsSymm) (K : Matrix nx nz ℝ) :
@@ -404,6 +435,7 @@ theorem kalmanCorrInnovCov_eq_fromBlocks {nx nz : Type*} [Fintype nx] [Fintype n
     kalmanCorrInnovCov_def]
   simp only [Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one, Matrix.add_mul, Matrix.mul_assoc]
   abel
+
 /-- Block factorization of `kalmanCorrJosephCov` via `[I - K H | -K]`. -/
 theorem kalmanCorrJosephCov_eq_fromBlocks {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nx]
     (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ) (P : Matrix nx nx ℝ)
@@ -413,6 +445,7 @@ theorem kalmanCorrJosephCov_eq_fromBlocks {nx nz : Type*} [Fintype nx] [Fintype 
     kalmanCorrJosephCov_def]
   simp only [Matrix.neg_mul, Matrix.transpose_neg, Matrix.mul_neg, Matrix.add_mul, Matrix.mul_assoc]
   abel
+
 /-- Positive semidefiniteness of `kalmanCorrInnovCov` when `fromBlocks P C Cᵀ R` is PSD. -/
 theorem posSemidef_kalmanCorrInnovCov {nx nz : Type*} [Fintype nx] [Finite nz]
     (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {C : Matrix nx nz ℝ} {P : Matrix nx nx ℝ}
@@ -421,6 +454,7 @@ theorem posSemidef_kalmanCorrInnovCov {nx nz : Type*} [Fintype nx] [Finite nz]
   let _ := Fintype.ofFinite nz
   rw [kalmanCorrInnovCov_eq_fromBlocks]
   exact hJ.mul_mul_conjTranspose_same (Matrix.fromCols H (1 : Matrix nz nz ℝ))
+
 /-- Positive semidefiniteness of `kalmanCorrJosephCov` when `fromBlocks P C Cᵀ R` is PSD. -/
 theorem posSemidef_kalmanCorrJosephCov {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nx]
     (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {C : Matrix nx nz ℝ} {P : Matrix nx nx ℝ}
@@ -428,6 +462,7 @@ theorem posSemidef_kalmanCorrJosephCov {nx nz : Type*} [Fintype nx] [Fintype nz]
     (kalmanCorrJosephCov H R C P K).PosSemidef := by
   rw [kalmanCorrJosephCov_eq_fromBlocks]
   exact hJ.mul_mul_conjTranspose_same (Matrix.fromCols (1 - K * H) (-K))
+
 /-- Positive definiteness of `kalmanCorrInnovCov` when `fromBlocks P C Cᵀ R` is PD. -/
 theorem posDef_kalmanCorrInnovCov_of_fromBlocks {nx nz : Type*} [Fintype nx] [Finite nz]
     (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {C : Matrix nx nz ℝ} {P : Matrix nx nx ℝ}
@@ -436,6 +471,7 @@ theorem posDef_kalmanCorrInnovCov_of_fromBlocks {nx nz : Type*} [Fintype nx] [Fi
   let _ := Fintype.ofFinite nz
   rw [kalmanCorrInnovCov_eq_fromBlocks]
   exact hJ.mul_mul_conjTranspose_same (vecMul_fromCols_one_injective H)
+
 /-- Positive definiteness of `kalmanCorrInnovCov` when the joint block is PSD and the Schur
 complement `R - Cᵀ * P.pinv * C` is positive definite. -/
 theorem posDef_kalmanCorrInnovCov_of_fromBlocks_posSemidef {nx nz : Type*} [Fintype nx]
@@ -468,6 +504,7 @@ theorem posDef_kalmanCorrInnovCov_of_fromBlocks_posSemidef {nx nz : Type*} [Fint
     have h4 : Cᵀ * (P.pinv * C) = Cᵀ * P.pinv * C := by rw [← Matrix.mul_assoc]
     rw [h1, h2, h3, h4, kalmanCorrInnovCov_def]; abel
   rw [hsplit]; exact hSchur.add_posSemidef (hPinv.conjTranspose_mul_mul_same (P * Hᵀ + C))
+
 /-- Positive definiteness of `kalmanCorrInnovCov` under `P.PosDef` and
 `(R - Cᵀ * P⁻¹ * C).PosDef`. -/
 theorem posDef_kalmanCorrInnovCov_of_schur {nx nz : Type*} [Fintype nx] [Finite nz] [DecidableEq nx]
@@ -479,6 +516,7 @@ theorem posDef_kalmanCorrInnovCov_of_schur {nx nz : Type*} [Fintype nx] [Finite 
     have hC : Cᵀ = Cᴴ := rfl
     rw [hC, Matrix.PosDef.fromBlocks_iff_pinv₁₁, hP.isUnit.pinv_eq_inv]; exact ⟨hP, hSchur⟩
   exact posDef_kalmanCorrInnovCov_of_fromBlocks H hJ
+
 /-- Positive definiteness of `kalmanCorrJosephCov` when `fromBlocks P C Cᵀ R` is PD. -/
 theorem posDef_kalmanCorrJosephCov {nx nz : Type*} [Fintype nx] [Fintype nz] [DecidableEq nx]
     (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ} {C : Matrix nx nz ℝ} {P : Matrix nx nx ℝ}
@@ -558,6 +596,7 @@ theorem kalmanCorr_completion_of_squares (H : Matrix nz nx ℝ) {R : Matrix nz n
       (K - kalmanCorrFilterGain H R C P) * kalmanCorrInnovCov H R C P *
         (K - kalmanCorrFilterGain H R C P)ᵀ :=
   kalmanCorr_completion_of_squares_aux H R C hP (isSymm_kalmanCorrInnovCov H C hP hR) hS K
+
 /-- Stabilized Joseph identity: `kalmanCorrMeasUpdateCov` equals `kalmanCorrJosephCov` at `K^*`. -/
 theorem kalmanCorrMeasUpdateCov_eq_joseph (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hR : R.IsSymm)
@@ -566,11 +605,13 @@ theorem kalmanCorrMeasUpdateCov_eq_joseph (H : Matrix nz nx ℝ) {R : Matrix nz 
       kalmanCorrJosephCov H R C P (kalmanCorrFilterGain H R C P) := by
   rw [kalmanCorr_completion_of_squares H C hP hR hS (kalmanCorrFilterGain H R C P), sub_self,
     Matrix.zero_mul, Matrix.zero_mul, add_zero]
+
 /-- Symmetry of `kalmanCorrMeasUpdateCov` under symmetry of `P, R` and invertibility of `S`. -/
 theorem isSymm_kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hR : R.IsSymm)
     (hS : IsUnit (kalmanCorrInnovCov H R C P)) : (kalmanCorrMeasUpdateCov H R C P).IsSymm := by
   rw [kalmanCorrMeasUpdateCov_eq_joseph H C hP hR hS]; exact isSymm_kalmanCorrJosephCov H C hP hR _
+
 /-- Positive semidefiniteness of `kalmanCorrMeasUpdateCov` when `fromBlocks P C Cᵀ R` is PSD and
 `kalmanCorrInnovCov H R C P` is invertible. -/
 theorem posSemidef_kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
@@ -579,6 +620,7 @@ theorem posSemidef_kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz
   have hP : P.IsSymm := (hJ.submatrix Sum.inl).isHermitian.isSymm
   have hR : R.IsSymm := (hJ.submatrix Sum.inr).isHermitian.isSymm
   rw [kalmanCorrMeasUpdateCov_eq_joseph H C hP hR hS]; exact posSemidef_kalmanCorrJosephCov H hJ _
+
 /-- Positive definiteness of `kalmanCorrMeasUpdateCov` when `fromBlocks P C Cᵀ R` is PD. -/
 theorem posDef_kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz ℝ}
     {C : Matrix nx nz ℝ} {P : Matrix nx nx ℝ} (hJ : (Matrix.fromBlocks P C Cᵀ R).PosDef) :
@@ -588,6 +630,7 @@ theorem posDef_kalmanCorrMeasUpdateCov (H : Matrix nz nx ℝ) {R : Matrix nz nz 
   rw [kalmanCorrMeasUpdateCov_eq_joseph H C hP hR
     (posDef_kalmanCorrInnovCov_of_fromBlocks H hJ).isUnit]
   exact posDef_kalmanCorrJosephCov H hJ _
+
 /-- Positive semidefiniteness of the Joseph excess covariance when `S.PosDef`. -/
 theorem posSemidef_kalmanCorrJosephCov_sub (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -596,12 +639,14 @@ theorem posSemidef_kalmanCorrJosephCov_sub (H : Matrix nz nx ℝ) (R : Matrix nz
   rw [kalmanCorr_completion_of_squares_aux H R C hP hS.isHermitian.isSymm hS.isUnit K,
     add_sub_cancel_left]
   exact hS.posSemidef.mul_mul_conjTranspose_same (K - kalmanCorrFilterGain H R C P)
+
 /-- Loewner optimality of `kalmanCorrFilterGain H R C P` among all linear gains `K`. -/
 theorem kalmanCorr_loewner_le (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ) (C : Matrix nx nz ℝ)
     {P : Matrix nx nx ℝ} (hP : P.IsSymm) (hS : (kalmanCorrInnovCov H R C P).PosDef)
     (K : Matrix nx nz ℝ) :
     open scoped MatrixOrder in kalmanCorrMeasUpdateCov H R C P ≤ kalmanCorrJosephCov H R C P K :=
   posSemidef_kalmanCorrJosephCov_sub H R C hP hS K
+
 /-- Equality in the Loewner bound holds if and only if `K = kalmanCorrFilterGain H R C P`. -/
 theorem kalmanCorrJosephCov_eq_measUpdateCov_iff (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -611,6 +656,7 @@ theorem kalmanCorrJosephCov_eq_measUpdateCov_iff (H : Matrix nz nx ℝ) (R : Mat
   rw [kalmanCorrJosephCov_eq_quadGainLoss H R C hP K,
     kalmanCorrMeasUpdateCov_eq_quadGainLoss_opt H R C hP hS.isHermitian.isSymm hS.isUnit,
     quadGainLoss_eq_opt_iff P (H * P + Cᵀ) hS K, transpose_cross_mul_inv_eq_gain H R C hP]
+
 /-- Minimum-variance trace optimality of `kalmanCorrFilterGain H R C P`. -/
 theorem trace_kalmanCorrMeasUpdateCov_le (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -618,6 +664,7 @@ theorem trace_kalmanCorrMeasUpdateCov_le (H : Matrix nz nx ℝ) (R : Matrix nz n
     (kalmanCorrMeasUpdateCov H R C P).trace ≤ (kalmanCorrJosephCov H R C P K).trace := by
   have htr := (posSemidef_kalmanCorrJosephCov_sub H R C hP hS K).trace_nonneg
   rw [Matrix.trace_sub] at htr; linarith
+
 /-- Uniqueness of the minimum-trace gain `kalmanCorrFilterGain H R C P`. -/
 theorem trace_kalmanCorrJosephCov_eq_measUpdateCov_iff (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -627,6 +674,7 @@ theorem trace_kalmanCorrJosephCov_eq_measUpdateCov_iff (H : Matrix nz nx ℝ) (R
   rw [kalmanCorrJosephCov_eq_quadGainLoss H R C hP K,
     kalmanCorrMeasUpdateCov_eq_quadGainLoss_opt H R C hP hS.isHermitian.isSymm hS.isUnit,
     trace_quadGainLoss_eq_opt_iff P (H * P + Cᵀ) hS K, transpose_cross_mul_inv_eq_gain H R C hP]
+
 /-- First-order characterization: `fderiv` of the trace Joseph loss vanishes iff `K = K^*`. -/
 theorem fderiv_trace_kalmanCorrJosephCov_eq_zero_iff (H : Matrix nz nx ℝ) (R : Matrix nz nz ℝ)
     (C : Matrix nx nz ℝ) {P : Matrix nx nx ℝ} (hP : P.IsSymm)
@@ -646,10 +694,13 @@ end OptimalityAndCalculus
 section FinTwoWitnesses
 
 private def witnessP : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 3 else 1
+
 private def witnessC : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j : Fin 2 ↦
   match i, j with | 0, 0 => 1 | 0, 1 => 1 | 1, 0 => 0 | 1, 1 => 1
+
 private def witnessH : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j : Fin 2 ↦
   match i, j with | 0, 0 => 1 | 0, 1 => 2 | 1, 0 => 0 | 1, 1 => 1
+
 private def witnessCoupledTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else 1
 

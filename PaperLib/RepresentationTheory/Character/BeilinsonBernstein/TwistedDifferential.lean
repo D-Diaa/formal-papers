@@ -124,17 +124,25 @@ def equivQuot (ext : PicardAtiyahExtension R A E L) (lam : R) :
   ⟨toQuot, BaerPushout.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 instance instZero : Zero (BaerPushout ext lam) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (BaerPushout ext lam) := ⟨fun q₁ q₂ ↦ ⟨q₁.toQuot + q₂.toQuot⟩⟩
+
 instance instNeg : Neg (BaerPushout ext lam) := ⟨fun q ↦ ⟨-q.toQuot⟩⟩
+
 instance instSub : Sub (BaerPushout ext lam) := ⟨fun q₁ q₂ ↦ ⟨q₁.toQuot - q₂.toQuot⟩⟩
+
 instance instNSMul : SMul ℕ (BaerPushout ext lam) := ⟨fun n q ↦ ⟨n • q.toQuot⟩⟩
+
 instance instZSMul : SMul ℤ (BaerPushout ext lam) := ⟨fun n q ↦ ⟨n • q.toQuot⟩⟩
 
 @[simp, grind =] theorem toQuot_zero : (0 : BaerPushout ext lam).toQuot = 0 := (rfl)
+
 @[simp, grind =] theorem toQuot_add (q₁ q₂ : BaerPushout ext lam) :
     (q₁ + q₂).toQuot = q₁.toQuot + q₂.toQuot := (rfl)
+
 @[simp, grind =] theorem toQuot_neg (q : BaerPushout ext lam) :
     (-q).toQuot = -q.toQuot := (rfl)
+
 @[simp, grind =] theorem toQuot_sub (q₁ q₂ : BaerPushout ext lam) :
     (q₁ - q₂).toQuot = q₁.toQuot - q₂.toQuot := (rfl)
 
@@ -143,11 +151,14 @@ instance instAddCommGroup : AddCommGroup (BaerPushout ext lam) :=
     (rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 instance instInhabited : Inhabited (BaerPushout ext lam) := ⟨0⟩
+
 instance instSMulR : SMul R (BaerPushout ext lam) := ⟨fun r q ↦ ⟨r • q.toQuot⟩⟩
+
 instance instSMulA : SMul A (BaerPushout ext lam) := ⟨fun a q ↦ ⟨a • q.toQuot⟩⟩
 
 @[simp, grind =] theorem toQuot_smulR (r : R) (q : BaerPushout ext lam) :
     (r • q).toQuot = r • q.toQuot := (rfl)
+
 @[simp, grind =] theorem toQuot_smulA (a : A) (q : BaerPushout ext lam) :
     (a • q).toQuot = a • q.toQuot := (rfl)
 
@@ -171,14 +182,19 @@ instance instIsScalarTower : IsScalarTower R A (BaerPushout ext lam) :=
   ⟨fun r a q ↦ BaerPushout.ext (by simp only [toQuot_smulR, toQuot_smulA, smul_assoc])⟩
 
 @[simp, grind =] theorem mk'_zero : mk' (ext := ext) (lam := lam) 0 0 = 0 := (rfl)
+
 @[simp, grind =] theorem mk'_add (e₁ e₂ : E) (b₁ b₂ : A) :
     mk' (ext := ext) (lam := lam) (e₁ + e₂) (b₁ + b₂) = mk' e₁ b₁ + mk' e₂ b₂ := (rfl)
+
 @[simp, grind =] theorem mk'_neg (e : E) (b : A) :
     mk' (ext := ext) (lam := lam) (-e) (-b) = -mk' e b := (rfl)
+
 @[simp, grind =] theorem mk'_sub (e₁ e₂ : E) (b₁ b₂ : A) :
     mk' (ext := ext) (lam := lam) (e₁ - e₂) (b₁ - b₂) = mk' e₁ b₁ - mk' e₂ b₂ := (rfl)
+
 @[simp, grind =] theorem mk'_smulR (r : R) (e : E) (b : A) :
     mk' (ext := ext) (lam := lam) (r • e) (r • b) = r • mk' e b := (rfl)
+
 @[simp, grind =] theorem mk'_smulA (a : A) (e : E) (b : A) :
     mk' (ext := ext) (lam := lam) (a • e) (a * b) = a • mk' e b := (rfl)
 

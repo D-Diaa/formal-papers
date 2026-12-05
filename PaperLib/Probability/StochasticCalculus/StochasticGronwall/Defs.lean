@@ -94,12 +94,14 @@ theorem cumulativeIntegral_def (a : ℝ≥0 → Ω → ℝ) :
 theorem cumulativeIntegralAt_def (a : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0) :
     cumulativeIntegralAt a τ = fun ω ↦ ∫⁻ s in {s : ℝ≥0 | 0 < s ∧ (s : WithTop ℝ≥0) ≤ τ ω},
       ENNReal.ofReal (a s ω) ∂nnvolume := rfl
+
 @[grind =] theorem cumulativeIntegralAt_apply (a : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0)
     (ω : Ω) : cumulativeIntegralAt a τ ω =
       ∫⁻ s in {s : ℝ≥0 | 0 < s ∧ (s : WithTop ℝ≥0) ≤ τ ω}, ENNReal.ofReal (a s ω) ∂nnvolume := rfl
 
 theorem cumulativeIntegral_zero (a : ℝ≥0 → Ω → ℝ) (ω : Ω) : cumulativeIntegral a 0 ω = 0 := by
   simp [cumulativeIntegral_apply]
+
 theorem monotone_cumulativeIntegral (a : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     Monotone (fun t ↦ cumulativeIntegral a t ω) := fun _ _ hst ↦
   lintegral_mono_set (Set.Ioc_subset_Ioc_right hst)
@@ -119,10 +121,12 @@ private lemma nnvolume_restrict_pos_le_eq_le (u : WithTop ℝ≥0) :
 theorem cumulativeIntegral_eq_lintegral_Iic (a : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     cumulativeIntegral a t ω = ∫⁻ s in Set.Iic t, ENNReal.ofReal (a s ω) ∂nnvolume := by
   rw [cumulativeIntegral_apply, nnvolume_restrict_Ioc_eq_Iic]
+
 theorem cumulativeIntegralAt_eq_lintegral_le (a : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTop ℝ≥0) (ω : Ω) :
     cumulativeIntegralAt a τ ω =
       ∫⁻ s in {s : ℝ≥0 | (s : WithTop ℝ≥0) ≤ τ ω}, ENNReal.ofReal (a s ω) ∂nnvolume := by
   rw [cumulativeIntegralAt_apply, nnvolume_restrict_pos_le_eq_le]
+
 theorem isLeftContinuous_cumulativeIntegral (a : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     IsLeftContinuous (fun t ↦ cumulativeIntegral a t ω) := by
   simpa only [cumulativeIntegral_eq_lintegral_Iic] using
@@ -346,8 +350,10 @@ variable {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {τ : Ω → WithTop �
     MemWeightedStoppingLp ℱ P hτ a p θ ξ ↔ StronglyMeasurable[hτ.measurableSpace] ξ ∧
       ∫⁻ ω, EReal.exp (((p / 2 * θ : ℝ) : EReal) * (cumulativeIntegralAt a τ ω : EReal)) *
         ENNReal.ofReal (|ξ ω| ^ p) ∂P < ⊤ := Iff.rfl
+
 theorem MemWeightedStoppingLp.stronglyMeasurable {hτ : IsStoppingTime ℱ τ} {ξ : Ω → ℝ}
     (hξ : MemWeightedStoppingLp ℱ P hτ a p θ ξ) : StronglyMeasurable[hτ.measurableSpace] ξ := hξ.1
+
 theorem MemWeightedStoppingLp.lintegral_lt_top {hτ : IsStoppingTime ℱ τ} {ξ : Ω → ℝ}
     (hξ : MemWeightedStoppingLp ℱ P hτ a p θ ξ) :
     ∫⁻ ω, EReal.exp (((p / 2 * θ : ℝ) : EReal) * (cumulativeIntegralAt a τ ω : EReal)) *
@@ -358,10 +364,13 @@ theorem MemWeightedStoppingLp.lintegral_lt_top {hτ : IsStoppingTime ℱ τ} {ξ
       ∫⁻ ω, (⨆ (t : ℝ≥0) (_ : (t : WithTop ℝ≥0) ≤ τ ω),
         EReal.exp (((p / 2 * θ : ℝ) : EReal) * (cumulativeIntegral a t ω : EReal)) *
           ENNReal.ofReal (|Y t ω| ^ p)) ∂P < ⊤ := Iff.rfl
+
 theorem MemWeightedSupProcess.adapted {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedSupProcess ℱ P τ a p θ Y) : Adapted ℱ Y := hY.1
+
 theorem MemWeightedSupProcess.isCadlag {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedSupProcess ℱ P τ a p θ Y) : ∀ ω, IsCadlag (fun t ↦ Y t ω) := hY.2.1
+
 theorem MemWeightedSupProcess.lintegral_lt_top {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedSupProcess ℱ P τ a p θ Y) :
     ∫⁻ ω, (⨆ (t : ℝ≥0) (_ : (t : WithTop ℝ≥0) ≤ τ ω),
@@ -373,10 +382,13 @@ theorem MemWeightedSupProcess.lintegral_lt_top {Y : ℝ≥0 → Ω → ℝ}
       ∫⁻ ω, (∫⁻ t in {t : ℝ≥0 | (t : WithTop ℝ≥0) ≤ τ ω}, ENNReal.ofReal (a t ω) *
         EReal.exp (((θ / 2 : ℝ) : EReal) * (cumulativeIntegral a t ω : EReal)) *
         ENNReal.ofReal |Y t ω| ∂nnvolume) ^ p ∂P < ⊤ := Iff.rfl
+
 theorem MemWeightedIntProcess.adapted {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedIntProcess ℱ P τ a p θ Y) : Adapted ℱ Y := hY.1
+
 theorem MemWeightedIntProcess.isCadlag {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedIntProcess ℱ P τ a p θ Y) : ∀ ω, IsCadlag (fun t ↦ Y t ω) := hY.2.1
+
 theorem MemWeightedIntProcess.lintegral_lt_top {Y : ℝ≥0 → Ω → ℝ}
     (hY : MemWeightedIntProcess ℱ P τ a p θ Y) :
     ∫⁻ ω, (∫⁻ t in {t : ℝ≥0 | (t : WithTop ℝ≥0) ≤ τ ω}, ENNReal.ofReal (a t ω) *
@@ -389,9 +401,11 @@ theorem MemWeightedIntProcess.lintegral_lt_top {Y : ℝ≥0 → Ω → ℝ}
       ∫⁻ ω, (∫⁻ t in {t : ℝ≥0 | (t : WithTop ℝ≥0) ≤ τ ω},
         EReal.exp ((θ : EReal) * (cumulativeIntegral a t ω : EReal)) *
           ENNReal.ofReal (‖Z t ω‖ ^ 2) ∂nnvolume) ^ (p / 2) ∂P < ⊤ := Iff.rfl
+
 theorem MemWeightedPredictable.isStronglyPredictable {d : ℕ}
     {Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)} (hZ : MemWeightedPredictable ℱ P τ a d p θ Z) :
     IsStronglyPredictable ℱ Z := hZ.1
+
 theorem MemWeightedPredictable.lintegral_lt_top {d : ℕ}
     {Z : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)} (hZ : MemWeightedPredictable ℱ P τ a d p θ Z) :
     ∫⁻ ω, (∫⁻ t in {t : ℝ≥0 | (t : WithTop ℝ≥0) ≤ τ ω},

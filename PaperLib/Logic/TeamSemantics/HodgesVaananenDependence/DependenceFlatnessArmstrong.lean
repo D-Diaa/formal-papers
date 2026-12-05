@@ -340,24 +340,31 @@ theorem satisfies_iff_teamModels (φ : DependenceFormula L V) (X : FirstOrder.Te
 /-- Free variables of `.fo φ`. -/
 @[simp] theorem freeVars_fo (φ : L.Formula V) :
     (DependenceFormula.fo φ).freeVars = φ.freeVarSet := rfl
+
 /-- Free variables of `.dep xs y`. -/
 @[simp] theorem freeVars_dep (xs : List V) (y : V) :
     (DependenceFormula.dep (L := L) xs y).freeVars = {v | v ∈ xs} ∪ {y} := rfl
+
 /-- Free variables of `.const y`. -/
 @[simp] theorem freeVars_const (y : V) :
     (DependenceFormula.const (L := L) y).freeVars = {y} := rfl
+
 /-- Free variables of `.bot`. -/
 @[simp] theorem freeVars_bot :
     (DependenceFormula.bot : DependenceFormula L V).freeVars = ∅ := rfl
+
 /-- Free variables of `.and φ ψ`. -/
 @[simp] theorem freeVars_and (φ ψ : DependenceFormula L V) :
     (DependenceFormula.and φ ψ).freeVars = φ.freeVars ∪ ψ.freeVars := rfl
+
 /-- Free variables of `.tensor φ ψ`. -/
 @[simp] theorem freeVars_tensor (φ ψ : DependenceFormula L V) :
     (DependenceFormula.tensor φ ψ).freeVars = φ.freeVars ∪ ψ.freeVars := rfl
+
 /-- Free variables of `.ex v φ`. -/
 @[simp] theorem freeVars_ex (v : V) (φ : DependenceFormula L V) :
     (DependenceFormula.ex v φ).freeVars = φ.freeVars \ {v} := rfl
+
 /-- Free variables of `.all v φ`. -/
 @[simp] theorem freeVars_all (v : V) (φ : DependenceFormula L V) :
     (DependenceFormula.all v φ).freeVars = φ.freeVars \ {v} := rfl
@@ -820,24 +827,31 @@ variable {L : FirstOrder.Language.{w₁, w₂}} {V : Type u} {M : Type v} [L.Str
 /-- First-order formulas `.fo ψ` belong to the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_fo (ψ : L.Formula V) :
     (DependenceFormula.fo ψ).IsFirstOrder := trivial
+
 /-- Dependence atoms do not belong to the first-order fragment. -/
 @[simp] theorem DependenceFormula.not_isFirstOrder_dep (xs : List V) (y : V) :
     ¬ (DependenceFormula.dep (L := L) xs y).IsFirstOrder := not_false
+
 /-- Constancy atoms do not belong to the first-order fragment. -/
 @[simp] theorem DependenceFormula.not_isFirstOrder_const (y : V) :
     ¬ (DependenceFormula.const (L := L) y).IsFirstOrder := not_false
+
 /-- Team falsum `.bot` belongs to the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_bot :
     (DependenceFormula.bot : DependenceFormula L V).IsFirstOrder := trivial
+
 /-- Conjunction preserves membership in the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_and (φ ψ : DependenceFormula L V) :
     (DependenceFormula.and φ ψ).IsFirstOrder ↔ φ.IsFirstOrder ∧ ψ.IsFirstOrder := Iff.rfl
+
 /-- Tensor disjunction preserves membership in the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_tensor (φ ψ : DependenceFormula L V) :
     (DependenceFormula.tensor φ ψ).IsFirstOrder ↔ φ.IsFirstOrder ∧ ψ.IsFirstOrder := Iff.rfl
+
 /-- Existential quantification preserves membership in the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_ex (v : V) (φ : DependenceFormula L V) :
     (DependenceFormula.ex v φ).IsFirstOrder ↔ φ.IsFirstOrder := Iff.rfl
+
 /-- Universal quantification preserves membership in the first-order fragment. -/
 @[simp] theorem DependenceFormula.isFirstOrder_all (v : V) (φ : DependenceFormula L V) :
     (DependenceFormula.all v φ).IsFirstOrder ↔ φ.IsFirstOrder := Iff.rfl

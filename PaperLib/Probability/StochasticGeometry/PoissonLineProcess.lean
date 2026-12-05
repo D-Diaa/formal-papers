@@ -79,9 +79,12 @@ private lemma integral_measureReal_eq_of_lt_top {Ω X : Type*} [MeasurableSpace 
 
 /-- The unit normal vector `n(φ) = (sin φ, cos φ)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def planarNormalVec (φ : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.sin φ, Real.cos φ]
+
 lemma planarNormalVec_def (φ : ℝ) : planarNormalVec φ = !₂[Real.sin φ, Real.cos φ] := by rfl
+
 @[simp, grind =] lemma planarNormalVec_apply_zero (φ : ℝ) :
     planarNormalVec φ 0 = Real.sin φ := by rfl
+
 @[simp, grind =] lemma planarNormalVec_apply_one (φ : ℝ) :
     planarNormalVec φ 1 = Real.cos φ := by rfl
 
@@ -112,9 +115,12 @@ theorem inner_planarNormalVec_left (φ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
 
 /-- The orthogonal unit direction vector `u(φ) = (cos φ, -sin φ)` along `planarNormalLine φ p`. -/
 def planarLineDirVec (φ : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.cos φ, -Real.sin φ]
+
 lemma planarLineDirVec_def (φ : ℝ) : planarLineDirVec φ = !₂[Real.cos φ, -Real.sin φ] := by rfl
+
 @[simp, grind =] lemma planarLineDirVec_apply_zero (φ : ℝ) :
     planarLineDirVec φ 0 = Real.cos φ := by rfl
+
 @[simp, grind =] lemma planarLineDirVec_apply_one (φ : ℝ) :
     planarLineDirVec φ 1 = -Real.sin φ := by rfl
 
@@ -140,8 +146,10 @@ theorem inner_planarLineDirVec_right (φ : ℝ) (z : EuclideanSpace ℝ (Fin 2))
 /-- The planar normal-form line `ℓ(φ, p) = {(x, y) ∈ ℝ² : x sin φ + y cos φ = p}`. -/
 def planarNormalLine (φ p : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {z | z 0 * Real.sin φ + z 1 * Real.cos φ = p}
+
 lemma planarNormalLine_def (φ p : ℝ) :
     planarNormalLine φ p = {z | z 0 * Real.sin φ + z 1 * Real.cos φ = p} := by rfl
+
 @[simp, grind =] lemma mem_planarNormalLine_iff {φ p : ℝ} {z : EuclideanSpace ℝ (Fin 2)} :
     z ∈ planarNormalLine φ p ↔ z 0 * Real.sin φ + z 1 * Real.cos φ = p := by rfl
 
@@ -235,13 +243,16 @@ theorem planarNormalLine_sub_pi_neg (φ p : ℝ) :
 /-- The canonical normal-line hitting locus `{(φ, p) ∈ [0, π) × ℝ : ℓ(φ, p) ∩ E ≠ ∅}`. -/
 def normalLineHitSet (E : Set (EuclideanSpace ℝ (Fin 2))) : Set (ℝ × ℝ) :=
   {q : ℝ × ℝ | q.1 ∈ Set.Ico 0 Real.pi ∧ (planarNormalLine q.1 q.2 ∩ E).Nonempty}
+
 lemma normalLineHitSet_def (E : Set (EuclideanSpace ℝ (Fin 2))) :
     normalLineHitSet E =
       {q : ℝ × ℝ | q.1 ∈ Set.Ico 0 Real.pi ∧ (planarNormalLine q.1 q.2 ∩ E).Nonempty} := by rfl
+
 @[simp, grind =] lemma mem_normalLineHitSet_iff {E : Set (EuclideanSpace ℝ (Fin 2))}
     {q : ℝ × ℝ} :
     q ∈ normalLineHitSet E ↔
       q.1 ∈ Set.Ico 0 Real.pi ∧ (planarNormalLine q.1 q.2 ∩ E).Nonempty := by rfl
+
 @[simp, grind =] lemma normalLineHitSet_empty :
     normalLineHitSet (∅ : Set (EuclideanSpace ℝ (Fin 2))) = ∅ := by ext; simp
 
@@ -261,6 +272,7 @@ theorem normalLineHitSet_closedBall_zero (r : ℝ) :
 `θ ≥ π`. -/
 def forgetLineOrientation (q : ℝ × ℝ) : ℝ × ℝ :=
   if q.1 < Real.pi then q else (q.1 - Real.pi, -q.2)
+
 lemma forgetLineOrientation_def (q : ℝ × ℝ) :
     forgetLineOrientation q = if q.1 < Real.pi then q else (q.1 - Real.pi, -q.2) := by rfl
 
@@ -275,6 +287,7 @@ theorem forgetLineOrientation_of_pi_le {q : ℝ × ℝ} (hq : Real.pi ≤ q.1) :
 
 @[simp, grind =] lemma forgetLineOrientation_zero_left (p : ℝ) :
     forgetLineOrientation (0, p) = (0, p) := forgetLineOrientation_of_lt_pi Real.pi_pos
+
 @[simp, grind =] lemma forgetLineOrientation_pi_left (p : ℝ) :
     forgetLineOrientation (Real.pi, p) = (0, -p) := by
   rw [forgetLineOrientation_of_pi_le le_rfl, sub_self]
@@ -323,10 +336,13 @@ theorem preimage_forgetLineOrientation_inter_directed {φ : ℝ} (hφ : φ ∈ S
 /-- The directional Crofton intensity measure `Λ_F(dφ dp) = (1_{[0, π)}(φ) F(φ) dφ) ⊗ dp`. -/
 def croftonIntensity (F : ℝ → ℝ≥0∞) : Measure (ℝ × ℝ) :=
   ((volume.restrict (Set.Ico 0 Real.pi)).withDensity F).prod volume
+
 lemma croftonIntensity_def (F : ℝ → ℝ≥0∞) :
     croftonIntensity F = ((volume.restrict (Set.Ico 0 Real.pi)).withDensity F).prod volume := by rfl
+
 @[simp, grind =] lemma croftonIntensity_zero : croftonIntensity 0 = 0 := by
   simp [croftonIntensity_def]
+
 @[simp, grind =] lemma croftonIntensity_prod (F : ℝ → ℝ≥0∞) (A B : Set ℝ) :
     croftonIntensity F (A ×ˢ B) =
       ((volume.restrict (Set.Ico 0 Real.pi)).withDensity F) A * volume B := Measure.prod_prod A B
@@ -391,8 +407,10 @@ theorem croftonIntensity_normalLineHitSet_eq (F : ℝ → ℝ≥0∞)
 
 /-- The isotropic Crofton intensity measure `Λ_λ = λ · (Leb|_{[0, π)} ⊗ Leb)`. -/
 def isotropicCroftonIntensity (rate : ℝ≥0∞) : Measure (ℝ × ℝ) := croftonIntensity (fun _ ↦ rate)
+
 lemma isotropicCroftonIntensity_def (rate : ℝ≥0∞) :
     isotropicCroftonIntensity rate = croftonIntensity (fun _ ↦ rate) := by rfl
+
 @[simp, grind =] lemma isotropicCroftonIntensity_zero : isotropicCroftonIntensity 0 = 0 := by
   simp [isotropicCroftonIntensity_def, croftonIntensity_def]
 
@@ -406,17 +424,21 @@ theorem isotropicCroftonIntensity_eq_smul (rate : ℝ≥0∞) :
 /-- The directed Crofton intensity measure `Λ̃_G(dθ dp) = (1_{[0, 2π)}(θ) G(θ) dθ) ⊗ dp`. -/
 def directedCroftonIntensity (G : ℝ → ℝ≥0∞) : Measure (ℝ × ℝ) :=
   ((volume.restrict (Set.Ico 0 (2 * Real.pi))).withDensity G).prod volume
+
 lemma directedCroftonIntensity_def (G : ℝ → ℝ≥0∞) :
     directedCroftonIntensity G =
       ((volume.restrict (Set.Ico 0 (2 * Real.pi))).withDensity G).prod volume := by rfl
+
 @[simp, grind =] lemma directedCroftonIntensity_zero : directedCroftonIntensity 0 = 0 := by
   simp [directedCroftonIntensity_def]
 
 /-- The directed isotropic Crofton intensity measure `Λ̃_λ` on `[0, 2π) × ℝ`. -/
 def directedIsotropicIntensity (rate : ℝ≥0∞) : Measure (ℝ × ℝ) :=
   directedCroftonIntensity (fun _ ↦ rate)
+
 lemma directedIsotropicIntensity_def (rate : ℝ≥0∞) :
     directedIsotropicIntensity rate = directedCroftonIntensity (fun _ ↦ rate) := by rfl
+
 @[simp, grind =] lemma directedIsotropicIntensity_zero : directedIsotropicIntensity 0 = 0 := by
   simp [directedIsotropicIntensity_def, directedCroftonIntensity_def]
 
@@ -534,14 +556,19 @@ theorem isPoissonRandomMeasure_map_forgetLineOrientation {Ω : Type*} [Measurabl
 /-- Parameter-space shear `τ_v(φ, p) = (φ, p + v₀ sin φ + v₁ cos φ)` induced by `v ∈ ℝ²`. -/
 def translateLineParam (v : EuclideanSpace ℝ (Fin 2)) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1, q.2 + (v 0 * Real.sin q.1 + v 1 * Real.cos q.1))
+
 lemma translateLineParam_def (v : EuclideanSpace ℝ (Fin 2)) (q : ℝ × ℝ) :
     translateLineParam v q = (q.1, q.2 + (v 0 * Real.sin q.1 + v 1 * Real.cos q.1)) := by rfl
+
 @[simp, grind =] lemma translateLineParam_fst (v : EuclideanSpace ℝ (Fin 2)) (q : ℝ × ℝ) :
     (translateLineParam v q).1 = q.1 := by rfl
+
 @[simp, grind =] lemma translateLineParam_snd (v : EuclideanSpace ℝ (Fin 2)) (q : ℝ × ℝ) :
     (translateLineParam v q).2 = q.2 + (v 0 * Real.sin q.1 + v 1 * Real.cos q.1) := by rfl
+
 @[simp, grind =] lemma translateLineParam_zero (q : ℝ × ℝ) : translateLineParam 0 q = q := by
   ext <;> simp
+
 /-- `translateLineParam v` is Borel measurable on `ℝ × ℝ`. -/
 @[fun_prop] theorem measurable_translateLineParam (v : EuclideanSpace ℝ (Fin 2)) :
     Measurable (translateLineParam v) := by unfold translateLineParam; fun_prop
@@ -851,10 +878,13 @@ theorem croftonIntensity_tilted_segment_Ioo {F : ℝ → ℝ≥0∞} (hF : Measu
 
 /-- Horizontal secant intersection `x`-coordinate `(p - t cos φ) / sin φ`. -/
 def secantCoord (t : ℝ) (q : ℝ × ℝ) : ℝ := (q.2 - t * Real.cos q.1) / Real.sin q.1
+
 lemma secantCoord_def (t : ℝ) (q : ℝ × ℝ) :
     secantCoord t q = (q.2 - t * Real.cos q.1) / Real.sin q.1 := by rfl
+
 @[simp, grind =] lemma secantCoord_apply (t φ p : ℝ) :
     secantCoord t (φ, p) = (p - t * Real.cos φ) / Real.sin φ := by rfl
+
 /-- `secantCoord t` is Borel measurable on `ℝ × ℝ`. -/
 @[fun_prop] theorem measurable_secantCoord (t : ℝ) : Measurable (secantCoord t) := by
   unfold secantCoord; fun_prop
@@ -876,11 +906,15 @@ theorem planarNormalLine_inter_horizontal_line_eq_singleton {φ : ℝ} (hsin : R
 
 /-- Marked secant intersection map `Ψ_t(φ, p) = ((p - t cos φ) / sin φ, φ)`. -/
 def secantMarkMap (t : ℝ) (q : ℝ × ℝ) : ℝ × ℝ := (secantCoord t q, q.1)
+
 lemma secantMarkMap_def (t : ℝ) (q : ℝ × ℝ) : secantMarkMap t q = (secantCoord t q, q.1) := by rfl
+
 @[simp, grind =] lemma secantMarkMap_fst (t : ℝ) (q : ℝ × ℝ) :
     (secantMarkMap t q).1 = secantCoord t q := by rfl
+
 @[simp, grind =] lemma secantMarkMap_snd (t : ℝ) (q : ℝ × ℝ) :
     (secantMarkMap t q).2 = q.1 := by rfl
+
 /-- `secantMarkMap t` is Borel measurable on `ℝ × ℝ`. -/
 @[fun_prop] theorem measurable_secantMarkMap (t : ℝ) : Measurable (secantMarkMap t) :=
   (measurable_secantCoord t).prodMk measurable_fst
@@ -951,16 +985,21 @@ theorem isPoissonRandomMeasure_map_secantCoord {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Half-distance `p_{x₀}(y) = dist x₀ y / 2` from `x₀` to `AffineSubspace.perpBisector x₀ y`. -/
 def bisectorDist (x₀ y : EuclideanSpace ℝ (Fin 2)) : ℝ := dist x₀ y / 2
+
 lemma bisectorDist_def (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     bisectorDist x₀ y = dist x₀ y / 2 := by rfl
+
 @[simp, grind =] lemma bisectorDist_self (x₀ : EuclideanSpace ℝ (Fin 2)) :
     bisectorDist x₀ x₀ = 0 := by simp [bisectorDist_def]
+
 /-- `bisectorDist x₀ y` is nonnegative. -/
 theorem bisectorDist_nonneg (x₀ y : EuclideanSpace ℝ (Fin 2)) : 0 ≤ bisectorDist x₀ y :=
   div_nonneg dist_nonneg zero_le_two
+
 @[simp, grind =] lemma bisectorDist_pos_iff {x₀ y : EuclideanSpace ℝ (Fin 2)} :
     0 < bisectorDist x₀ y ↔ y ≠ x₀ := by
   rw [bisectorDist_def, div_pos_iff_of_pos_right zero_lt_two, dist_pos, ne_comm]
+
 /-- `bisectorDist x₀` is Borel measurable on `ℝ²`. -/
 @[fun_prop] theorem measurable_bisectorDist (x₀ : EuclideanSpace ℝ (Fin 2)) :
     Measurable (bisectorDist x₀) := by unfold bisectorDist; fun_prop
@@ -1040,13 +1079,17 @@ theorem perpBisector_inter_closedBall_nonempty_iff (x₀ y : EuclideanSpace ℝ 
 /-- Polar bisector coordinate map `Φ_{x₀}(y) = (arg(y - x₀), dist x₀ y / 2)` around `x₀ ∈ ℝ²`. -/
 def bisectorPolarCoord (x₀ y : EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ :=
   (Complex.arg (complexEuclideanEquiv.symm (y - x₀)), bisectorDist x₀ y)
+
 lemma bisectorPolarCoord_def (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     bisectorPolarCoord x₀ y =
       (Complex.arg (complexEuclideanEquiv.symm (y - x₀)), bisectorDist x₀ y) := by rfl
+
 @[simp, grind =] lemma bisectorPolarCoord_fst (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     (bisectorPolarCoord x₀ y).1 = Complex.arg (complexEuclideanEquiv.symm (y - x₀)) := by rfl
+
 @[simp, grind =] lemma bisectorPolarCoord_snd (x₀ y : EuclideanSpace ℝ (Fin 2)) :
     (bisectorPolarCoord x₀ y).2 = bisectorDist x₀ y := by rfl
+
 /-- `bisectorPolarCoord x₀` is Borel measurable on `ℝ²`. -/
 @[fun_prop] theorem measurable_bisectorPolarCoord (x₀ : EuclideanSpace ℝ (Fin 2)) :
     Measurable (bisectorPolarCoord x₀) :=
@@ -1085,10 +1128,12 @@ theorem perpBisector_eq_vadd_planarNormalLine {x₀ y : EuclideanSpace ℝ (Fin 
 def bisectorPolarIntensity (ρ : ℝ≥0∞) : Measure (ℝ × ℝ) :=
   (volume.restrict (Set.Ioo (-Real.pi) Real.pi ×ˢ Set.Ioi (0 : ℝ))).withDensity
     (fun q ↦ 4 * ρ * ENNReal.ofReal q.2)
+
 lemma bisectorPolarIntensity_def (ρ : ℝ≥0∞) :
     bisectorPolarIntensity ρ =
       (volume.restrict (Set.Ioo (-Real.pi) Real.pi ×ˢ Set.Ioi (0 : ℝ))).withDensity
         (fun q ↦ 4 * ρ * ENNReal.ofReal q.2) := by rfl
+
 @[simp, grind =] lemma bisectorPolarIntensity_zero : bisectorPolarIntensity 0 = 0 := by
   simp [bisectorPolarIntensity_def]
 
@@ -1096,10 +1141,12 @@ lemma bisectorPolarIntensity_def (ρ : ℝ≥0∞) :
 def bisectorRadialIntensity (ρ : ℝ≥0∞) : Measure ℝ :=
   (volume.restrict (Set.Ioi (0 : ℝ))).withDensity
     (fun p ↦ 8 * ENNReal.ofReal Real.pi * ρ * ENNReal.ofReal p)
+
 lemma bisectorRadialIntensity_def (ρ : ℝ≥0∞) :
     bisectorRadialIntensity ρ =
       (volume.restrict (Set.Ioi (0 : ℝ))).withDensity
         (fun p ↦ 8 * ENNReal.ofReal Real.pi * ρ * ENNReal.ofReal p) := by rfl
+
 @[simp, grind =] lemma bisectorRadialIntensity_zero : bisectorRadialIntensity 0 = 0 := by
   simp [bisectorRadialIntensity_def]
 

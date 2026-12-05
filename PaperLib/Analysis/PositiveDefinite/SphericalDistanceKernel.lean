@@ -73,6 +73,7 @@ namespace Metric
 section SheppardLune
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 private def orthoPairProj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

@@ -272,11 +272,17 @@ private lemma gnsVec_val_injective (E : Type*) : Function.Injective (GNSVec.val 
   fun x y h ↦ by cases x; cases y; exact congrArg GNSVec.mk h
 
 private instance {E : Type*} [Zero E] : Zero (GNSVec E) := ⟨⟨0⟩⟩
+
 private instance {E : Type*} [Add E] : Add (GNSVec E) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance {E : Type*} [Neg E] : Neg (GNSVec E) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance {E : Type*} [Sub E] : Sub (GNSVec E) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance {E : Type*} [SMul ℕ E] : SMul ℕ (GNSVec E) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 private instance {E : Type*} [SMul ℤ E] : SMul ℤ (GNSVec E) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 private instance {E : Type*} [SMul ℂ E] : SMul ℂ (GNSVec E) := ⟨fun c x ↦ ⟨c • x.val⟩⟩
 
 private instance {E : Type*} [AddCommGroup E] : AddCommGroup (GNSVec E) :=
@@ -289,12 +295,16 @@ private instance {E : Type*} [AddCommGroup E] [Module ℂ E] : Module ℂ (GNSVe
 
 @[simp] private lemma gnsVec_val_zero {E : Type*} [AddCommGroup E] :
     (0 : GNSVec E).val = 0 := rfl
+
 @[simp] private lemma gnsVec_val_add {E : Type*} [AddCommGroup E] (x y : GNSVec E) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp] private lemma gnsVec_val_neg {E : Type*} [AddCommGroup E] (x : GNSVec E) :
     (-x).val = -x.val := rfl
+
 @[simp] private lemma gnsVec_val_sub {E : Type*} [AddCommGroup E] (x y : GNSVec E) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp] private lemma gnsVec_val_smul {E : Type*} [AddCommGroup E] [Module ℂ E]
     (c : ℂ) (x : GNSVec E) : (c • x).val = c • x.val := rfl
 

@@ -347,8 +347,11 @@ section TautGraphCoverHelpers
 open Set Function
 
 private noncomputable def gridR (N : ℕ) : ℝ := 1 / (N : ℝ) + 1 / (4 * (N : ℝ))
+
 private noncomputable def gridU (N q : ℕ) : ℝ := ((q : ℝ) + 1) / (N : ℝ) - 1 / (4 * (N : ℝ))
+
 private noncomputable def gridW (N q : ℕ) : ℝ := ((q : ℝ) + 2) / (N : ℝ) + 1 / (4 * (N : ℝ))
+
 private noncomputable def gridM (N q : ℕ) : ℝ := ((q : ℝ) + 3 / 2) / (N : ℝ)
 
 private lemma gridR_eq {N : ℕ} (hN : 0 < N) : gridR N = 5 / (4 * (N : ℝ)) := by

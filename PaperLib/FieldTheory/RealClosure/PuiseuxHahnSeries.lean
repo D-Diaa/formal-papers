@@ -57,6 +57,7 @@ instance instAlgebraLeft {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R 
       map_add' := fun _ _ ↦ rfl }
   commutes' r x := Algebra.commutes (ofLex r) x
   smul_def' r x := Algebra.smul_def (ofLex r) x
+
 /-- Transfer an `R`-algebra structure on `A` to an `R`-algebra structure on `Lex A`. -/
 instance instAlgebraRight {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A] :
     Algebra R (Lex A) where
@@ -69,19 +70,24 @@ instance instAlgebraRight {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R
       map_add' := fun _ _ ↦ rfl } (algebraMap R A)
   commutes' r x := Algebra.commutes r (ofLex x)
   smul_def' r x := Algebra.smul_def r (ofLex x)
+
 /-- Evaluation formula for `algebraMap (Lex R) A`. -/
 @[simp] theorem algebraMap_left_apply {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (r : Lex R) : algebraMap (Lex R) A r = algebraMap R A (ofLex r) := rfl
+
 /-- Evaluation formula for `algebraMap R (Lex A)`. -/
 @[simp] theorem algebraMap_right_apply {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (r : R) : algebraMap R (Lex A) r = toLex (algebraMap R A r) := rfl
+
 /-- The order type synonym `Lex R` of a real closed field `R` is real closed. -/
 instance instIsRealClosed {R : Type*} [Field R] [IsRealClosed R] : IsRealClosed (Lex R) :=
   (RingEquiv.mk toLex (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) : R ≃+* Lex R).isRealClosed
+
 /-- Scalar towers transport across `Lex` on the base ring. -/
 instance instIsScalarTowerLeft {R S A : Type*} [CommSemiring R] [CommSemiring S] [Semiring A]
     [Algebra R S] [Algebra S A] [Algebra R A] [IsScalarTower R S A] : IsScalarTower (Lex R) S A :=
   IsScalarTower.of_algebraMap_eq fun r ↦ IsScalarTower.algebraMap_apply R S A (ofLex r)
+
 /-- Algebraicity is invariant under passing to `Lex` on the base ring. -/
 theorem isAlgebraic_left_iff {R A : Type*} [CommRing R] [Ring A] [Algebra R A] :
     Algebra.IsAlgebraic (Lex R) A ↔ Algebra.IsAlgebraic R A := by
@@ -106,20 +112,24 @@ noncomputable def mapRingHom {K L : Type*} [Field K] [Field L] (f : K →+* L) :
   map_mul' x y := Subtype.ext (map_mul (HahnSeries.mapRingHom f) (x : HahnSeries ℚ K) y)
   map_zero' := Subtype.ext (map_zero (HahnSeries.mapRingHom f))
   map_add' x y := Subtype.ext (map_add (HahnSeries.mapRingHom f) (x : HahnSeries ℚ K) y)
+
 /-- Coercion of `TauCeti.puiseuxField.mapRingHom f x` to `HahnSeries ℚ L`. -/
 @[simp, grind =] theorem coe_mapRingHom {K L : Type*} [Field K] [Field L]
     (f : K →+* L) (x : puiseuxField K) :
     (mapRingHom f x : HahnSeries ℚ L) = HahnSeries.mapRingHom f (x : HahnSeries ℚ K) := rfl
+
 /-- `TauCeti.puiseuxField.mapRingHom` preserves the identity ring homomorphism. -/
 @[simp] theorem mapRingHom_id (K : Type*) [Field K] :
     mapRingHom (RingHom.id K) = RingHom.id (puiseuxField K) :=
   RingHom.ext fun _ ↦ Subtype.ext <| by rw [coe_mapRingHom, HahnSeries.mapRingHom_id]; rfl
+
 /-- Functoriality of `TauCeti.puiseuxField.mapRingHom` under ring homomorphism composition. -/
 theorem mapRingHom_comp {K L M : Type*} [Field K] [Field L] [Field M]
     (f : K →+* L) (g : L →+* M) : mapRingHom (g.comp f) = (mapRingHom g).comp (mapRingHom f) :=
   RingHom.ext fun _ ↦ Subtype.ext <| by
     rw [RingHom.comp_apply, coe_mapRingHom, coe_mapRingHom, coe_mapRingHom,
       HahnSeries.mapRingHom_comp]; rfl
+
 /-- Action of `TauCeti.puiseuxField.mapRingHom f` on a single monomial `single K q a`. -/
 @[simp] theorem mapRingHom_single {K L : Type*} [Field K] [Field L] (f : K →+* L) (q : ℚ) (a : K) :
     mapRingHom f (single K q a) = single L q (f a) := Subtype.ext <| by
@@ -132,9 +142,11 @@ variable (R : Type*) [Field R] [IsSemireal R]
 @[instance_reducible] noncomputable def algebraQuadraticAlgebra :
     Algebra (puiseuxField R) (puiseuxField (QuadraticAlgebra R (-1) 0)) :=
   (mapRingHom (algebraMap R (QuadraticAlgebra R (-1) 0))).toAlgebra
+
 /-- Definitional unfolding of `TauCeti.puiseuxField.algebraQuadraticAlgebra`. -/
 theorem algebraQuadraticAlgebra_def : algebraQuadraticAlgebra R =
     (mapRingHom (algebraMap R (QuadraticAlgebra R (-1) 0))).toAlgebra := rfl
+
 attribute [local instance] algebraQuadraticAlgebra in
 /-- Explicit `puiseuxField R`-algebra equivalence between `QuadraticAlgebra (puiseuxField R) (-1) 0`
 and `puiseuxField (QuadraticAlgebra R (-1) 0)`. -/
@@ -168,6 +180,7 @@ noncomputable def quadraticAlgebraEquiv :
       rw [hcoe, IntermediateField.coe_add, hcoe, hcoe, ← map_add eH]
       exact congrArg _ (by apply QuadraticAlgebra.ext <;> simp)
     commutes' := fun x ↦ Subtype.ext <| by rw [hcoe]; exact eH.commutes x }
+
 attribute [local instance] algebraQuadraticAlgebra in
 /-- Explicit evaluation formula for `TauCeti.puiseuxField.quadraticAlgebraEquiv R`. -/
 theorem quadraticAlgebraEquiv_def (z : QuadraticAlgebra (puiseuxField R) (-1) 0) :
@@ -175,6 +188,7 @@ theorem quadraticAlgebraEquiv_def (z : QuadraticAlgebra (puiseuxField R) (-1) 0)
       mapRingHom (algebraMap R (QuadraticAlgebra R (-1) 0)) z.re +
         mapRingHom (algebraMap R (QuadraticAlgebra R (-1) 0)) z.im *
           single (QuadraticAlgebra R (-1) 0) 0 QuadraticAlgebra.omega := rfl
+
 attribute [local instance] algebraQuadraticAlgebra in
 /-- Coefficientwise evaluation of `TauCeti.puiseuxField.quadraticAlgebraEquiv R`. -/
 @[simp, grind =] theorem coe_quadraticAlgebraEquiv_coeff
@@ -185,12 +199,14 @@ attribute [local instance] algebraQuadraticAlgebra in
   rw [quadraticAlgebraEquiv_def]; apply QuadraticAlgebra.ext <;>
     simp [coeff_mul_single_zero, Algebra.algebraMap_eq_smul_one, QuadraticAlgebra.re_smul,
       QuadraticAlgebra.im_smul, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+
 attribute [local instance] algebraQuadraticAlgebra in
 /-- Real-part coefficient formula for `(TauCeti.puiseuxField.quadraticAlgebraEquiv R).symm`. -/
 @[simp] theorem re_quadraticAlgebraEquiv_symm_coeff
     (f : puiseuxField (QuadraticAlgebra R (-1) 0)) (q : ℚ) :
     (((puiseuxField.quadraticAlgebraEquiv R).symm f).re : HahnSeries ℚ R).coeff q =
       ((f : HahnSeries ℚ (QuadraticAlgebra R (-1) 0)).coeff q).re := rfl
+
 attribute [local instance] algebraQuadraticAlgebra in
 /-- Imaginary-part coefficient formula for `(TauCeti.puiseuxField.quadraticAlgebraEquiv R).symm`. -/
 @[simp] theorem im_quadraticAlgebraEquiv_symm_coeff
@@ -216,23 +232,28 @@ noncomputable instance instLinearOrder {K : Type*} [Field K] [LinearOrder K] :
     LinearOrder (puiseuxField K) :=
   LinearOrder.lift' (fun x : puiseuxField K ↦ toLex (x : HahnSeries ℚ K))
     (toLex.injective.comp Subtype.val_injective)
+
 /-- Non-strict order comparison on `TauCeti.puiseuxField K` via `Lex (HahnSeries ℚ K)`. -/
 @[simp, grind =] theorem le_iff_toLex_le {K : Type*} [Field K] [LinearOrder K]
     {x y : puiseuxField K} : x ≤ y ↔ toLex (x : HahnSeries ℚ K) ≤ toLex (y : HahnSeries ℚ K) := .rfl
+
 /-- Strict order comparison on `TauCeti.puiseuxField K` via `Lex (HahnSeries ℚ K)`. -/
 @[simp, grind =] theorem lt_iff_toLex_lt {K : Type*} [Field K] [LinearOrder K]
     {x y : puiseuxField K} : x < y ↔ toLex (x : HahnSeries ℚ K) < toLex (y : HahnSeries ℚ K) := .rfl
+
 /-- `TauCeti.puiseuxField K` is a strictly ordered ring under the lexicographic order. -/
 instance instIsStrictOrderedRing {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] :
     IsStrictOrderedRing (puiseuxField K) :=
   Function.Injective.isStrictOrderedRing (fun x : puiseuxField K ↦ toLex (x : HahnSeries ℚ K))
     rfl rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun {_ _} ↦ Iff.rfl) (fun {_ _} ↦ Iff.rfl)
+
 /-- Over an ordered real closed field `R`, the lexicographic linear order on
 `TauCeti.puiseuxField R` coincides with `IsRealClosed.linearOrder (TauCeti.puiseuxField R)`. -/
 theorem linearOrder_eq_isRealClosedLinearOrder (R : Type*) [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] [IsRealClosed R] :
     (inferInstance : LinearOrder (puiseuxField R)) = IsRealClosed.linearOrder (puiseuxField R) :=
   IsRealClosed.linearOrder_unique inferInstance inferInstance
+
 /-- Over any real closed field `R` (equipped with `IsRealClosed.linearOrder R`),
 `IsRealClosed.linearOrder (TauCeti.puiseuxField R)` coincides with the lexicographic order. -/
 theorem isRealClosed_le_iff_toLex_le {R : Type*} [Field R] [IsRealClosed R]
@@ -241,6 +262,7 @@ theorem isRealClosed_le_iff_toLex_le {R : Type*} [Field R] [IsRealClosed R]
       toLex (x : HahnSeries ℚ R) ≤ toLex (y : HahnSeries ℚ R) := by
   let := IsRealClosed.linearOrder R; have := IsRealClosed.isStrictOrderedRing R
   rw [← linearOrder_eq_isRealClosedLinearOrder R]; rfl
+
 /-- For any strictly ordered field `K`, the level-`n` embedding `Lex K⸨X⸩ → TauCeti.puiseuxField K`
 is strictly monotone for the lexicographic orders. -/
 theorem levelEmbedding_strictMono {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
@@ -255,12 +277,14 @@ theorem levelEmbedding_strictMono {K : Type*} [Field K] [LinearOrder K] [IsStric
       coe_levelEmbedding n (ofLex f), HahnSeries.leadingCoeff_eq,
     LaurentSeries.order_ramifiedEmbedding, LaurentSeries.coeff_ramifiedEmbedding_intCast_div,
     ← HahnSeries.leadingCoeff_eq]
+
 /-- In particular, `algebraMap (Lex K⸨X⸩) (TauCeti.puiseuxField K)` is strictly monotone. -/
 theorem levelEmbedding_one_strictMono {K : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] : StrictMono (algebraMap (Lex K⸨X⸩) (puiseuxField K)) :=
   fun _ _ h ↦ by
     simpa only [Lex.algebraMap_left_apply, algebraMap_laurentSeries_apply] using
       levelEmbedding_strictMono 1 h
+
 /-- **Real closure of `R⸨X⸩`**: for any ordered real closed field `R`, `TauCeti.puiseuxField R` is a
 real closure of lexicographically ordered `Lex R⸨X⸩` along the level-`1` embedding. -/
 instance instIsRealClosureLexLaurentSeries (R : Type*) [Field R] [LinearOrder R]
@@ -275,11 +299,13 @@ namespace LaurentSeries
 noncomputable instance (priority := 900) instAlgebraOfAlgebra {K R : Type*}
     [CommSemiring K] [CommSemiring R] [Algebra K R] : Algebra K⸨X⸩ R⸨X⸩ :=
   (HahnSeries.mapRingHom (algebraMap K R)).toAlgebra
+
 /-- Evaluation formula for `algebraMap K⸨X⸩ R⸨X⸩` induced by `LaurentSeries.instAlgebraOfAlgebra`.
 -/
 @[simp] theorem algebraMap_of_algebra_apply {K R : Type*} [CommSemiring K]
     [CommSemiring R] [Algebra K R] (f : K⸨X⸩) :
     algebraMap K⸨X⸩ R⸨X⸩ f = HahnSeries.mapRingHom (algebraMap K R) f := rfl
+
 /-- If `algebraMap K R` is strictly monotone, `Lex K⸨X⸩ → Lex R⸨X⸩` is strictly monotone. -/
 theorem map_strictMono {K R : Type*} [Field K] [LinearOrder K]
     [IsStrictOrderedRing K] [Field R] [LinearOrder R] [IsStrictOrderedRing R]
@@ -300,14 +326,17 @@ namespace TauCeti.puiseuxField
 noncomputable instance (priority := 900) instAlgebraOfAlgebraLaurentSeries {K R : Type*}
     [Field K] [Field R] [Algebra K R] : Algebra K⸨X⸩ (puiseuxField R) :=
   ((algebraMap R⸨X⸩ (puiseuxField R)).comp (HahnSeries.mapRingHom (algebraMap K R))).toAlgebra
+
 /-- `K⸨X⸩`, `R⸨X⸩`, and `TauCeti.puiseuxField R` form a scalar tower. -/
 instance instIsScalarTowerLaurentSeries {K R : Type*} [Field K] [Field R] [Algebra K R] :
     IsScalarTower K⸨X⸩ R⸨X⸩ (puiseuxField R) := IsScalarTower.of_algebraMap_eq' rfl
+
 /-- Evaluation formula for `algebraMap K⸨X⸩ (TauCeti.puiseuxField R)`. -/
 @[simp] theorem algebraMap_laurentSeries_of_algebra_apply {K R : Type*} [Field K] [Field R]
     [Algebra K R] (f : K⸨X⸩) : algebraMap K⸨X⸩ (puiseuxField R) f =
       levelEmbedding R 1 (HahnSeries.mapRingHom (algebraMap K R) f) :=
   algebraMap_laurentSeries_apply _
+
 /-- If `algebraMap K R` is strictly monotone, `Lex K⸨X⸩ → puiseuxField R` is strictly monotone. -/
 theorem mapLaurentSeries_strictMono {K R : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     [Field R] [LinearOrder R] [IsStrictOrderedRing R] [Algebra K R]
@@ -317,6 +346,7 @@ theorem mapLaurentSeries_strictMono {K R : Type*} [Field K] [LinearOrder K] [IsS
     simpa only [Lex.algebraMap_left_apply, Lex.algebraMap_right_apply, ofLex_toLex,
       LaurentSeries.algebraMap_of_algebra_apply, algebraMap_laurentSeries_of_algebra_apply,
       algebraMap_laurentSeries_apply] using hstep
+
 /-- **Real closure of `K⸨X⸩` inside `TauCeti.puiseuxField R`**: when `R` is a real closure of `K`,
 `algebraicClosure (Lex K⸨X⸩) (TauCeti.puiseuxField R)` is a real closure of `Lex K⸨X⸩`. -/
 instance instIsRealClosureAlgebraicClosureLaurentSeries {K R : Type*} [Field K] [LinearOrder K]
@@ -327,6 +357,7 @@ instance instIsRealClosureAlgebraicClosureLaurentSeries {K R : Type*} [Field K] 
   have hsm := mapLaurentSeries_strictMono (IsRealClosure.algebraMap_strictMono (K := K) (R := R))
   exact algebraicClosure.isRealClosure fun _ hf ↦
     IsSquare.of_nonneg (by simpa using hsm.monotone hf)
+
 /-- When `R` is a real closure of `K`, `TauCeti.puiseuxField R` is a real closure of `Lex K⸨X⸩` iff
 `R⸨X⸩` is algebraic over `K⸨X⸩`. -/
 theorem isRealClosure_lex_laurentSeries_iff (K R : Type*) [Field K] [LinearOrder K]
@@ -351,10 +382,12 @@ variable {Γ K}
 /-- Definitional unfolding of `HahnSeries.valuationSubring Γ K`. -/
 theorem valuationSubring_def :
     valuationSubring Γ K = (HahnSeries.valuation Γ K).valuationSubring := rfl
+
 /-- Membership criterion for `HahnSeries.valuationSubring Γ K`: `0 ≤ f.orderTop`. -/
 @[simp, grind =] theorem mem_valuationSubring_iff {f : HahnSeries Γ K} :
     f ∈ valuationSubring Γ K ↔ 0 ≤ f.orderTop :=
   HahnSeries.mem_valuation_valuationSubring_iff f
+
 /-- Membership in the maximal ideal of `HahnSeries.valuationSubring Γ K` holds iff
 `0 < f.orderTop`. -/
 theorem mem_maximalIdeal_valuationSubring_iff {f : valuationSubring Γ K} :
@@ -363,11 +396,13 @@ theorem mem_maximalIdeal_valuationSubring_iff {f : valuationSubring Γ K} :
     IsLocalRing.maximalIdeal (HahnSeries.valuation Γ K).valuationSubring ↔ _
   rw [Valuation.mem_maximalIdeal_iff, ← exp_zero, ← neg_zero, HahnSeries.valuation_lt_exp_neg_iff]
   rfl
+
 /-- An element of `HahnSeries.valuationSubring Γ K` is a unit iff its `orderTop` equals `0`. -/
 @[simp, grind =] theorem isUnit_valuationSubring_iff {f : valuationSubring Γ K} :
     IsUnit f ↔ (f : HahnSeries Γ K).orderTop = 0 := by
   rw [← IsLocalRing.notMem_maximalIdeal, mem_maximalIdeal_valuationSubring_iff, not_lt]
   exact ⟨fun h ↦ le_antisymm h (mem_valuationSubring_iff.mp f.2), fun h ↦ h.le⟩
+
 variable (Γ K) in
 /-- Constant-coefficient projection `f ↦ f.coeff 0` on `HahnSeries.valuationSubring Γ K`. -/
 def constantCoeffHom : valuationSubring Γ K →+* K where
@@ -378,32 +413,39 @@ def constantCoeffHom : valuationSubring Γ K →+* K where
   map_mul' f g := by
     exact coeff_zero_mul_of_nonneg (mem_valuationSubring_iff.mp f.2)
       (mem_valuationSubring_iff.mp g.2)
+
 /-- Evaluation formula for `HahnSeries.constantCoeffHom Γ K`. -/
 @[simp, grind =] theorem constantCoeffHom_apply (f : valuationSubring Γ K) :
     constantCoeffHom Γ K f = (f : HahnSeries Γ K).coeff 0 := rfl
+
 /-- The kernel of `HahnSeries.constantCoeffHom Γ K` is the maximal ideal. -/
 theorem ker_constantCoeffHom :
     RingHom.ker (constantCoeffHom Γ K) = IsLocalRing.maximalIdeal (valuationSubring Γ K) := by
   ext f
   rw [RingHom.mem_ker, constantCoeffHom_apply, mem_maximalIdeal_valuationSubring_iff,
     orderTop_pos_iff_coeff_zero_eq_zero_of_nonneg (mem_valuationSubring_iff.mp f.2)]
+
 /-- `HahnSeries.constantCoeffHom Γ K` is surjective, split by `single 0 c`. -/
 theorem constantCoeffHom_surjective : Function.Surjective (constantCoeffHom Γ K) := fun c ↦
   ⟨⟨single 0 c, mem_valuationSubring_iff.mpr (zero_le_orderTop_single le_rfl c)⟩, by simp⟩
+
 variable (Γ K) in
 /-- Canonical ring isomorphism identifying the residue field of `HahnSeries.valuationSubring Γ K`
 with `K` via constant-coefficient projection `f ↦ f.coeff 0`. -/
 noncomputable def residueFieldEquiv : IsLocalRing.ResidueField (valuationSubring Γ K) ≃+* K :=
   (Ideal.quotEquivOfEq (ker_constantCoeffHom (Γ := Γ) (K := K)).symm).trans
     (RingHom.quotientKerEquivOfSurjective (constantCoeffHom_surjective (Γ := Γ) (K := K)))
+
 /-- Definitional unfolding of `HahnSeries.residueFieldEquiv Γ K`. -/
 theorem residueFieldEquiv_def : residueFieldEquiv Γ K =
     (Ideal.quotEquivOfEq (ker_constantCoeffHom (Γ := Γ) (K := K)).symm).trans
       (RingHom.quotientKerEquivOfSurjective (constantCoeffHom_surjective (Γ := Γ) (K := K))) := rfl
+
 /-- Evaluating `HahnSeries.residueFieldEquiv Γ K` on `IsLocalRing.residue _ f` extracts
 `f.coeff 0`. -/
 @[simp, grind =] theorem residueFieldEquiv_residue (f : valuationSubring Γ K) :
     residueFieldEquiv Γ K (IsLocalRing.residue _ f) = (f : HahnSeries Γ K).coeff 0 := rfl
+
 /-- The inverse of `HahnSeries.residueFieldEquiv Γ K` sends `c : K` to the residue class of the
 constant monomial `single 0 c`. -/
 theorem residueFieldEquiv_symm_eq_residue (c : K) :
@@ -495,6 +537,7 @@ theorem divisible_of_isRealClosed (R : Type*) {Γ : Type*} [AddCommGroup Γ] [Li
     (g : Γ) (n : ℕ) (hn : 0 < n) : ∃ d : Γ, n • d = g :=
   nonempty_divisibleBy_nat_iff.mp
     (nonempty_divisibleBy_of_isRealClosed_hahnSeries (Γ := Γ) (R := R)) n hn.ne' g
+
 /-- **Mac Lane–Krull–Ribemboim real-closedness characterization**: for any field `R` and
 linearly ordered abelian group `Γ`, `HahnSeries Γ R` is real closed if and only if `R` is real
 closed and `Γ` is divisible. -/
@@ -505,6 +548,7 @@ theorem isRealClosed_iff_divisible {Γ R : Type*} [AddCommGroup Γ] [LinearOrder
   rw [isRealClosed_hahnSeries_iff, nonempty_divisibleBy_nat_iff]
   exact and_congr_right fun _ ↦
     ⟨fun h g n hn ↦ h n hn.ne' g, fun h n hn g ↦ h g n (Nat.pos_of_ne_zero hn)⟩
+
 /-- When `R` is a strictly ordered field and `HahnSeries Γ R` is real closed, the lexicographic
 linear order on `Lex (HahnSeries Γ R)` coincides with `IsRealClosed.linearOrder`. -/
 theorem lexLinearOrder_eq_isRealClosedLinearOrder (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
@@ -512,6 +556,7 @@ theorem lexLinearOrder_eq_isRealClosedLinearOrder (Γ R : Type*) [AddCommGroup �
     [IsRealClosed (HahnSeries Γ R)] : (inferInstance : LinearOrder (Lex (HahnSeries Γ R))) =
       IsRealClosed.linearOrder (Lex (HahnSeries Γ R)) :=
   IsRealClosed.linearOrder_unique inferInstance inferInstance
+
 /-- For any strictly ordered field `R` and linearly ordered abelian group `Γ`,
 `HahnSeries.valuationSubring Γ R` is order-convex for the lexicographic linear order on
 `Lex (HahnSeries Γ R)`. -/
@@ -532,6 +577,7 @@ theorem isOrderConvex_valuationSubring_lex (Γ R : Type*) [AddCommGroup Γ] [Lin
       (hlt.trans_le (mem_valuationSubring_iff.mp ha))).not_ge hxa
   · exact (HahnSeries.abs_lt_abs_of_orderTop_ofLex
       (hlt.trans_le (mem_valuationSubring_iff.mp hb))).not_ge hxb'
+
 /-- Whenever `Γ` is nontrivial, `Lex (HahnSeries Γ R)` over any strictly ordered field `R` is
 non-Archimedean. -/
 theorem not_archimedean_lex (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
@@ -549,6 +595,7 @@ theorem not_archimedean_lex (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
     exact (WithTop.coe_lt_coe.mpr (neg_lt_zero.mpr hg_pos)).trans_le
       (zero_le_orderTop_single le_rfl (n : R))
   rw [hdiff, leadingCoeff_add_eq_left hord_lt, leadingCoeff_of_single] at hsub; linarith
+
 /-- For any strictly ordered field `R` and linearly ordered abelian group `Γ`, the
 lexicographically ordered Hahn series field `Lex (HahnSeries Γ R)` is Archimedean if and only
 if `Γ` is trivial (`Subsingleton Γ`) and `R` is Archimedean. -/
@@ -578,6 +625,7 @@ theorem archimedean_lex_iff (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
       change (single (0 : Γ) (n : R) - ofLex x).coeff 0 = _
       simp
     rw [hdiff, leadingCoeff_of_single]; linarith
+
 /-- Every Archimedean-bounded element `|toLex f| ≤ n` (`n : ℕ`) of `HahnSeries Γ R` belongs to
 `HahnSeries.valuationSubring Γ R`. -/
 theorem archimedeanSet_subset_valuationSubring (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
@@ -590,6 +638,7 @@ theorem archimedeanSet_subset_valuationSubring (Γ R : Type*) [AddCommGroup Γ] 
       rw [HahnSeries.orderTop_abs, ofLex_toLex]
       exact hlt.trans_le (zero_le_orderTop_single le_rfl (n : R)))
   rw [abs_abs, abs_of_nonneg (Nat.cast_nonneg n)] at hgt; exact hgt.not_ge hn
+
 /-- The set `{f : HahnSeries Γ R | ∃ n : ℕ, |toLex f| ≤ n}` coincides with
 `HahnSeries.valuationSubring Γ R` if and only if `R` is Archimedean. -/
 theorem archimedeanSet_eq_valuationSubring_iff (Γ R : Type*) [AddCommGroup Γ] [LinearOrder Γ]
@@ -636,6 +685,7 @@ end MacLaneKrullRibemboim
 `LaurentSeries.ramifiedEmbedding R 1`. -/
 noncomputable instance instAlgebraLaurentSeriesRat (R : Type*) [Field R] :
     Algebra R⸨X⸩ (HahnSeries ℚ R) := (LaurentSeries.ramifiedEmbedding R 1).toRingHom.toAlgebra
+
 /-- `R`, `R⸨X⸩`, and `HahnSeries ℚ R` form a scalar tower. -/
 instance instIsScalarTowerLaurentSeriesRat (R : Type*) [Field R] :
     IsScalarTower R R⸨X⸩ (HahnSeries ℚ R) where
@@ -646,6 +696,7 @@ instance instIsScalarTowerLaurentSeriesRat (R : Type*) [Field R] :
     change HahnSeries.ofPowerSeries ℚ R (algebraMap R (PowerSeries R) r) *
         LaurentSeries.ramifiedEmbedding R 1 f * g = _
     rw [PowerSeries.algebraMap_eq, HahnSeries.ofPowerSeries_C, C_mul_eq_smul, smul_mul_assoc]
+
 /-- `R⸨X⸩`, `TauCeti.puiseuxField R`, and `HahnSeries ℚ R` form a scalar tower. -/
 instance instIsScalarTowerPuiseuxHahnRat (R : Type*) [Field R] :
     IsScalarTower R⸨X⸩ (TauCeti.puiseuxField R) (HahnSeries ℚ R) where
@@ -653,6 +704,7 @@ instance instIsScalarTowerPuiseuxHahnRat (R : Type*) [Field R] :
     change ((algebraMap R⸨X⸩ (TauCeti.puiseuxField R) f * x : TauCeti.puiseuxField R) :
         HahnSeries ℚ R) * y = LaurentSeries.ramifiedEmbedding R 1 f * ((x : HahnSeries ℚ R) * y)
     rw [IntermediateField.coe_mul, TauCeti.puiseuxField.coe_algebraMap_laurentSeries, mul_assoc]
+
 /-- Rational Hahn series over a real closed field `R` form a real closed field. -/
 instance instIsRealClosedRat {R : Type*} [Field R] [IsRealClosed R] :
     IsRealClosed (HahnSeries ℚ R) := isRealClosed_of_divisible fun q n hn ↦
@@ -678,6 +730,7 @@ theorem puiseuxField_eq_algebraicClosure_laurentSeries (R : Type*) [Field R] [Is
       exact IsRealClosed.algebraicClosure_eq_bot
     obtain ⟨y, rfl⟩ := IntermediateField.mem_bot.mp (hbot ▸ mem_algebraicClosure_iff.mpr hx_over_P)
     exact y.2
+
 /-- Over any real closed field `R`, `TauCeti.puiseuxField R` is a proper real closed subfield of
 `HahnSeries ℚ R` coinciding with the relative algebraic closure of `R⸨X⸩`. -/
 theorem puiseuxField_proper_isRealClosed_hahnSeries (R : Type*) [Field R] [IsRealClosed R] :

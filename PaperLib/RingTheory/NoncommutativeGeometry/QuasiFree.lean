@@ -525,6 +525,7 @@ variable (φ : A →ₐ[R] B) (M : Type*)
 /-- Inherited additive abelian group structure on `PullbackBimodule φ M`. -/
 instance instAddCommGroup [AddCommGroup M] : AddCommGroup (PullbackBimodule φ M) :=
   inferInstanceAs (AddCommGroup M)
+
 /-- Inherited nontriviality on `PullbackBimodule φ M`. -/
 instance instNontrivial [Nontrivial M] : Nontrivial (PullbackBimodule φ M) :=
   inferInstanceAs (Nontrivial M)
@@ -535,14 +536,18 @@ variable [AddCommMonoid M]
 /-- Inherited additive commutative monoid structure on `PullbackBimodule φ M`. -/
 instance instAddCommMonoid : AddCommMonoid (PullbackBimodule φ M) :=
   inferInstanceAs (AddCommMonoid M)
+
 /-- Inherited base `R`-module structure on `PullbackBimodule φ M`. -/
 instance instModuleGround [Module R M] : Module R (PullbackBimodule φ M) :=
   inferInstanceAs (Module R M)
+
 /-- Canonical `R`-linear identification of `M` with `PullbackBimodule φ M`. -/
 def of [Module R M] : M ≃ₗ[R] PullbackBimodule φ M := LinearEquiv.refl R M
+
 /-- Left `A`-module action on `PullbackBimodule φ M` restricted along `φ`. -/
 instance instModuleLeft [Module B M] : Module A (PullbackBimodule φ M) :=
   Module.compHom M φ.toRingHom
+
 /-- Right `A`-module (`Aᵐᵒᵖ`-module) action on `PullbackBimodule φ M` restricted along `φ`. -/
 instance instModuleRight [Module Bᵐᵒᵖ M] : Module Aᵐᵒᵖ (PullbackBimodule φ M) :=
   Module.compHom M
@@ -552,12 +557,15 @@ instance instModuleRight [Module Bᵐᵒᵖ M] : Module Aᵐᵒᵖ (PullbackBimo
 /-- Left `A`-scalar action on `PullbackBimodule.of φ M m` acts via `φ a`. -/
 @[simp, grind =] theorem smul_left_of [Module R M] [Module B M] (a : A) (m : M) :
     a • of φ M m = of φ M (φ a • m) := (rfl)
+
 /-- Right `Aᵐᵒᵖ`-scalar action on `PullbackBimodule.of φ M m` acts via `op (φ a.unop)`. -/
 @[simp, grind =] theorem smul_right_of [Module R M] [Module Bᵐᵒᵖ M] (a : Aᵐᵒᵖ) (m : M) :
     a • of φ M m = of φ M (MulOpposite.op (φ a.unop) • m) := (rfl)
+
 /-- `(PullbackBimodule.of φ M).symm` intertwines left `A`-multiplication with `φ a`. -/
 @[simp, grind =] theorem symm_smul_left [Module R M] [Module B M]
     (a : A) (x : PullbackBimodule φ M) : (of φ M).symm (a • x) = φ a • (of φ M).symm x := (rfl)
+
 /-- `(PullbackBimodule.of φ M).symm` intertwines right `Aᵐᵒᵖ`-multiplication with
 `op (φ a.unop)`. -/
 @[simp, grind =] theorem symm_smul_right [Module R M] [Module Bᵐᵒᵖ M]
@@ -619,21 +627,25 @@ def trivSqZeroExtLiftEquiv :
   right_inv ψ := Subtype.ext <| AlgHom.ext fun a ↦ TrivSqZeroExt.ext
     (by simpa [liftAlgHomOfPullback] using (DFunLike.congr_fun ψ.2 a).symm)
     (by simp [liftAlgHomOfPullback])
+
 /-- Explicit formula for `trivSqZeroExtLiftEquiv φ M D` evaluated on `a : A`. -/
 theorem trivSqZeroExtLiftEquiv_apply (D : BimoduleDerivation R A (PullbackBimodule φ M)) (a : A) :
     (trivSqZeroExtLiftEquiv φ M D : A →ₐ[R] TrivSqZeroExt B M) a =
       inl (φ a) + inr ((PullbackBimodule.of φ M).symm (D a)) := by
   simp [trivSqZeroExtLiftEquiv, liftAlgHomOfPullback]
+
 /-- First component of `trivSqZeroExtLiftEquiv φ M D` evaluated at `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtLiftEquiv_apply_fst
     (D : BimoduleDerivation R A (PullbackBimodule φ M)) (a : A) :
     fst ((trivSqZeroExtLiftEquiv φ M D : A →ₐ[R] TrivSqZeroExt B M) a) = φ a := by
   simp [trivSqZeroExtLiftEquiv_apply]
+
 /-- Second component of `trivSqZeroExtLiftEquiv φ M D` evaluated at `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtLiftEquiv_apply_snd
     (D : BimoduleDerivation R A (PullbackBimodule φ M)) (a : A) :
     snd ((trivSqZeroExtLiftEquiv φ M D : A →ₐ[R] TrivSqZeroExt B M) a) =
       (PullbackBimodule.of φ M).symm (D a) := by simp [trivSqZeroExtLiftEquiv_apply]
+
 /-- Evaluation of `(trivSqZeroExtLiftEquiv φ M).symm ψ` on `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtLiftEquiv_symm_apply
     (ψ : {ψ : A →ₐ[R] TrivSqZeroExt B M // (fstHom R B M).comp ψ = φ}) (a : A) :
@@ -670,14 +682,17 @@ variable {R A M}
 theorem trivSqZeroExtSectionEquiv_apply (D : BimoduleDerivation R A M) (a : A) :
     (trivSqZeroExtSectionEquiv R A M D : A →ₐ[R] TrivSqZeroExt A M) a = inl a + inr (D a) := by
   simp [trivSqZeroExtSectionEquiv]
+
 /-- First component of `trivSqZeroExtSectionEquiv R A M D` evaluated at `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtSectionEquiv_apply_fst (D : BimoduleDerivation R A M)
     (a : A) : fst ((trivSqZeroExtSectionEquiv R A M D : A →ₐ[R] TrivSqZeroExt A M) a) = a := by
   simp [trivSqZeroExtSectionEquiv_apply]
+
 /-- Second component of `trivSqZeroExtSectionEquiv R A M D` evaluated at `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtSectionEquiv_apply_snd (D : BimoduleDerivation R A M)
     (a : A) : snd ((trivSqZeroExtSectionEquiv R A M D : A →ₐ[R] TrivSqZeroExt A M) a) = D a := by
   simp [trivSqZeroExtSectionEquiv_apply]
+
 /-- Evaluation of `(trivSqZeroExtSectionEquiv R A M).symm ψ` on `a : A`. -/
 @[simp, grind =] theorem trivSqZeroExtSectionEquiv_symm_apply
     (ψ : {ψ : A →ₐ[R] TrivSqZeroExt A M // (fstHom R A M).comp ψ = AlgHom.id R A}) (a : A) :
@@ -728,6 +743,7 @@ def cornerAlgHom (p : E →ₐ[R] B) : he.Corner →ₐ[R] (he.map p.toNonUnital
       change (he.cornerMap p.toNonUnitalRingHom (algebraMap R he.Corner r)).1 =
         (algebraMap R (he.map p.toNonUnitalRingHom).Corner r).1
       rw [he.val_cornerMap, Corner.val_algebraMap, Corner.val_algebraMap]; exact map_smul p r e }
+
 /-- Underlying element of `he.cornerAlgHom p x` equals `p x.1`. -/
 @[simp, grind =] theorem val_cornerAlgHom (p : E →ₐ[R] B) (x : he.Corner) :
     (he.cornerAlgHom p x).1 = p x.1 := he.val_cornerMap p.toNonUnitalRingHom x
@@ -753,6 +769,7 @@ def algHomOfMapOne (φ : A →ₗ[R] E) (h1 : φ 1 = e) (hmul : ∀ x y : A, φ 
   commutes' r := Subtype.ext <| by
     change φ (algebraMap R A r) = (algebraMap R he.Corner r).1
     rw [Algebra.algebraMap_eq_smul_one, map_smul, h1, Corner.val_algebraMap]
+
 /-- Underlying element of `he.algHomOfMapOne φ h1 hmul a` equals `φ a`. -/
 @[simp, grind =] theorem val_algHomOfMapOne_apply (φ : A →ₗ[R] E) (h1 : φ 1 = e)
     (hmul : ∀ x y : A, φ (x * y) = φ x * φ y) (a : A) :
@@ -791,6 +808,7 @@ def prodCornerAlgHom {R A₁ A₂ E : Type*} [CommSemiring R] [Semiring A₁] [S
           ← mul_assoc (1 - e), he.one_sub_mul_self, zero_mul, mul_zero]
       simp only [LinearMap.coe_mk, AddHom.coe_mk, Prod.fst_mul, Prod.snd_mul, map_mul,
         Corner.val_mul, add_mul, mul_add, h12, h21, add_zero, zero_add])
+
 /-- Evaluation of `he.prodCornerAlgHom g₁ g₂` on a pair `a : A₁ × A₂`. -/
 @[simp, grind =] theorem prodCornerAlgHom_apply {R A₁ A₂ E : Type*} [CommSemiring R]
     [Semiring A₁] [Semiring A₂] [Ring E] [Algebra R A₁] [Algebra R A₂] [Algebra R E] {e : E}

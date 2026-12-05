@@ -35,6 +35,7 @@ def getDeclsFilterModuleName (includeModule : Name → Bool) : CoreM (Array Name
     if modules[env.const2ModIdx[declName]?.get!]! then decls.push declName else decls
 
 private def allowedAxioms : Array Name := #[`propext, `Classical.choice, `Quot.sound]
+
 private def constructiveZfAllowedAxioms : Array Name := #[`propext, `Quot.sound]
 
 def declOwningMod (env : Environment) (declName : Name) : Name :=

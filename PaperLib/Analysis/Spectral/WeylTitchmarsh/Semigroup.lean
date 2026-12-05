@@ -73,8 +73,10 @@ theorem expUpperSymbol_of_nonpos {M t : ℝ} (ht : t ≤ 0) : expUpperSymbol M t
 
 @[simp, grind =] theorem expUpperSymbol_of_neg {M t : ℝ} (ht : t < 0) : expUpperSymbol M t = 1 :=
   expUpperSymbol_of_nonpos ht.le
+
 @[simp, grind =] theorem expUpperSymbol_zero (M : ℝ) : expUpperSymbol M 0 = 1 :=
   expUpperSymbol_of_nonpos le_rfl
+
 @[simp, grind =] theorem expUpperSymbol_apply_of_le {M t x : ℝ} (ht : 0 ≤ t) (hx : x ≤ M) :
     expUpperSymbol M t x = ((Real.exp (x * t) : ℝ) : ℂ) := by
   rw [expUpperSymbol_apply_of_nonneg ht, min_eq_left hx]
@@ -441,6 +443,7 @@ end SemiboundedSemigroup
 section SectorialResolvent
 
 private lemma neg_I_im_ne_zero : (-Complex.I).im ≠ 0 := by simp
+
 private lemma neg_I_sub_ofReal_ne_zero (x : ℝ) : -Complex.I - (x : ℂ) ≠ 0 :=
   fun h ↦ by simpa using congrArg Complex.im h
 
@@ -728,7 +731,9 @@ def natDiagPMap : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ �
         ((x : lp (fun _ : ℕ ↦ ℂ) 2) n)) }
 
 theorem natDiagPMap_def : natDiagPMap.domain = natDiagDomain := (rfl)
+
 @[simp, grind =] theorem natDiagPMap_domain : natDiagPMap.domain = natDiagDomain := (rfl)
+
 @[simp, grind =] theorem natDiagPMap_apply_apply (x : natDiagPMap.domain) (n : ℕ) :
     natDiagPMap x n = (n : ℂ) * (x : lp (fun _ : ℕ ↦ ℂ) 2) n := (rfl)
 

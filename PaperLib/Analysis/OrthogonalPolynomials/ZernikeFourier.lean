@@ -65,36 +65,46 @@ namespace Polynomial
 section SupNormBounds
 
 private def zernikeTrigU (θ : ℝ) : ℝ[X] := C (Real.cos θ) * X - C (Real.sin θ)
+
 private def zernikeTrigV (θ : ℝ) : ℝ[X] := C (Real.sin θ) * X + C (Real.cos θ)
+
 private def zernikeTrigP (k m : ℕ) (θ : ℝ) : ℝ[X] := zernikeTrigU θ ^ k * zernikeTrigV θ ^ (k + m)
+
 private def zernikeDiffOp (N : ℕ) (A : ℝ[X]) : ℝ[X] :=
   C (N : ℝ) * X * A - (1 + X ^ 2) * derivative A
+
 private lemma zernikeDiffOp_add_index (j₁ j₂ : ℕ) (A B : ℝ[X]) :
     zernikeDiffOp (j₁ + j₂) (A * B) = zernikeDiffOp j₁ A * B + A * zernikeDiffOp j₂ B := by
   simp only [zernikeDiffOp, Nat.cast_add, map_add, derivative_mul]; ring
+
 private lemma zernikeDiffOp_one_u (θ : ℝ) : zernikeDiffOp 1 (zernikeTrigU θ) = -zernikeTrigV θ := by
   simp [zernikeDiffOp, zernikeTrigU, zernikeTrigV]; ring
+
 private lemma zernikeDiffOp_one_v (θ : ℝ) : zernikeDiffOp 1 (zernikeTrigV θ) = zernikeTrigU θ := by
   simp [zernikeDiffOp, zernikeTrigU, zernikeTrigV]; ring
 
 private def PolyHasDerivAt (A A' : ℝ → ℝ[X]) (θ : ℝ) : Prop :=
   ∀ p : ℕ, HasDerivAt (fun t ↦ (A t).coeff p) ((A' θ).coeff p) θ
+
 private lemma polyHasDerivAt_mul {A A' B B' : ℝ → ℝ[X]} {θ : ℝ}
     (hA : PolyHasDerivAt A A' θ) (hB : PolyHasDerivAt B B' θ) :
     PolyHasDerivAt (fun t ↦ A t * B t) (fun t ↦ A' t * B t + A t * B' t) θ := fun p ↦ by
   convert HasDerivAt.sum (u := Finset.antidiagonal p) (fun q _ ↦ (hA q.1).mul (hB q.2)) using 1
   · ext t; simp [coeff_mul]
   · simp [coeff_mul, Finset.sum_add_distrib]
+
 private lemma polyHasDerivAt_u (θ : ℝ) :
     PolyHasDerivAt zernikeTrigU (fun t ↦ -zernikeTrigV t) θ := fun p ↦ by
   rcases p with _ | _ | p <;> [convert (Real.hasDerivAt_sin θ).neg using 1;
     convert Real.hasDerivAt_cos θ using 1; convert hasDerivAt_const θ (0 : ℝ) using 1] <;>
     [ext t; skip; ext t; skip; ext t; skip] <;> simp [zernikeTrigU, zernikeTrigV]
+
 private lemma polyHasDerivAt_v (θ : ℝ) :
     PolyHasDerivAt zernikeTrigV zernikeTrigU θ := fun p ↦ by
   rcases p with _ | _ | p <;> [convert Real.hasDerivAt_cos θ using 1;
     convert Real.hasDerivAt_sin θ using 1; convert hasDerivAt_const θ (0 : ℝ) using 1] <;>
     [ext t; skip; ext t; skip; ext t; skip] <;> simp [zernikeTrigU, zernikeTrigV]
+
 private lemma polyHasDerivAt_pow_of_diffOp {A A' : ℝ → ℝ[X]}
     (hA : ∀ θ, PolyHasDerivAt A A' θ) (hdiff : ∀ θ, zernikeDiffOp 1 (A θ) = A' θ)
     (j : ℕ) (θ : ℝ) :
@@ -106,6 +116,7 @@ private lemma polyHasDerivAt_pow_of_diffOp {A A' : ℝ → ℝ[X]}
   | succ j ih =>
     refine fun p ↦ ((polyHasDerivAt_mul ih (hA θ)) p).congr_deriv ?_
     dsimp only; rw [pow_succ, zernikeDiffOp_add_index j 1, hdiff θ]
+
 private lemma polyHasDerivAt_p (k m : ℕ) (θ : ℝ) :
     PolyHasDerivAt (zernikeTrigP k m)
       (fun t ↦ zernikeDiffOp (2 * k + m) (zernikeTrigP k m t)) θ := fun p ↦ by

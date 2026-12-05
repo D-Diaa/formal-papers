@@ -83,17 +83,23 @@ variable {G : Type*} [Category G]
 
 /-- The unit total arrow at an object `x : G`. -/
 def gunit (x : G) : Quiver.Total G := ⟨x, x, 𝟙 x⟩
+
 /-- Definitional formula for `gunit`. -/
 theorem gunit_def (x : G) : gunit x = ⟨x, x, 𝟙 x⟩ := rfl
+
 /-- Source endpoint of a unit arrow. -/
 @[simp, grind =] theorem gunit_left (x : G) : (gunit x).left = x := rfl
+
 /-- Target endpoint of a unit arrow. -/
 @[simp, grind =] theorem gunit_right (x : G) : (gunit x).right = x := rfl
+
 /-- Underlying identity morphism of a unit arrow. -/
 @[simp, grind =] theorem gunit_hom (x : G) : (gunit x).hom = 𝟙 x := rfl
+
 /-- The unit embedding `gunit` is injective. -/
 theorem gunit_injective : Function.Injective (gunit : G → Quiver.Total G) :=
   fun _ _ h ↦ congrArg Quiver.Total.left h
+
 /-- Injectivity characterization for `gunit`. -/
 @[simp] theorem gunit_inj {x y : G} : gunit x = gunit y ↔ x = y := gunit_injective.eq_iff
 
@@ -104,25 +110,33 @@ variable [IsGroupoid G]
 /-- The inverse of a total arrow `γ : Quiver.Total G`. -/
 noncomputable def ginv (γ : Quiver.Total G) : Quiver.Total G :=
   ⟨γ.right, γ.left, CategoryTheory.inv γ.hom⟩
+
 /-- Definitional formula for `ginv`. -/
 theorem ginv_def (γ : Quiver.Total G) :
     ginv γ = ⟨γ.right, γ.left, CategoryTheory.inv γ.hom⟩ := rfl
+
 /-- Source of `ginv γ` is the target of `γ`. -/
 @[simp, grind =] theorem ginv_left (γ : Quiver.Total G) : (ginv γ).left = γ.right := rfl
+
 /-- Target of `ginv γ` is the source of `γ`. -/
 @[simp, grind =] theorem ginv_right (γ : Quiver.Total G) : (ginv γ).right = γ.left := rfl
+
 /-- Underlying morphism of `ginv γ`. -/
 @[simp, grind =] theorem ginv_hom (γ : Quiver.Total G) :
     (ginv γ).hom = CategoryTheory.inv γ.hom := rfl
+
 /-- Inversion is an involution on total arrows. -/
 @[simp, grind =] theorem ginv_ginv (γ : Quiver.Total G) : ginv (ginv γ) = γ := by
   cases γ; simp [ginv_def]
+
 /-- Inversion fixes every unit arrow. -/
 @[simp, grind =] theorem ginv_gunit (x : G) : ginv (gunit x) = gunit x := by
   simp [ginv_def, gunit_def]
+
 /-- Inversion `ginv` on total arrows is injective. -/
 theorem ginv_injective : Function.Injective (ginv : Quiver.Total G → Quiver.Total G) :=
   fun _ _ h ↦ by simpa using congrArg ginv h
+
 /-- Injectivity characterization for `ginv`. -/
 @[simp] theorem ginv_inj {α β : Quiver.Total G} : ginv α = ginv β ↔ α = β :=
   ginv_injective.eq_iff
@@ -134,30 +148,38 @@ section Mul
 /-- Geometric multiplication `α β` of total arrows with `s(α) = r(β)` (`α.left = β.right`). -/
 def gmul (α β : Quiver.Total G) (h : α.left = β.right) : Quiver.Total G :=
   β.comp α h.symm
+
 /-- Definitional formula for `gmul`. -/
 theorem gmul_def (α β : Quiver.Total G) (h : α.left = β.right) :
     gmul α β h = β.comp α h.symm := rfl
+
 /-- Source of a geometric product `gmul α β h` is `β.left`. -/
 @[simp, grind =] theorem gmul_left (α β : Quiver.Total G) (h : α.left = β.right) :
     (gmul α β h).left = β.left := by rw [gmul_def, Quiver.Total.comp_left]
+
 /-- Target of a geometric product `gmul α β h` is `α.right`. -/
 @[simp, grind =] theorem gmul_right (α β : Quiver.Total G) (h : α.left = β.right) :
     (gmul α β h).right = α.right := by rw [gmul_def, Quiver.Total.comp_right]
+
 /-- Geometric multiplication of explicit `Quiver.Total.mk` arrows. -/
 @[simp] theorem gmul_mk {x y z : G} (f : y ⟶ z) (g : x ⟶ y) :
     gmul ⟨y, z, f⟩ ⟨x, y, g⟩ rfl = ⟨x, z, g ≫ f⟩ := by simp [gmul_def]
+
 /-- Geometric multiplication depends only on the two arrows, not on the composability proof. -/
 theorem gmul_congr {α α' β β' : Quiver.Total G} (hα : α = α') (hβ : β = β')
     (h : α.left = β.right) (h' : α'.left = β'.right) :
     gmul α β h = gmul α' β' h' := by subst hα hβ; rfl
+
 /-- Right unit law for geometric multiplication. -/
 @[simp, grind =] theorem gmul_gunit (γ : Quiver.Total G) {x : G} (h : γ.left = x) :
     gmul γ (gunit x) h = γ := by
   obtain ⟨y, z, f⟩ := γ; dsimp only at h; subst h; simp [gmul_def, gunit_def]
+
 /-- Left unit law for geometric multiplication. -/
 @[grind =] theorem gunit_gmul (γ : Quiver.Total G) {x : G} (h : x = γ.right) :
     gmul (gunit x) γ h = γ := by
   obtain ⟨y, z, f⟩ := γ; dsimp only at h; subst h; simp [gmul_def, gunit_def]
+
 /-- Geometric multiplication is associative on composable triples. -/
 theorem gmul_assoc (α β γ : Quiver.Total G) (h₁ : α.left = β.right) (h₂ : β.left = γ.right) :
     gmul (gmul α β h₁) γ ((gmul_left α β h₁).trans h₂) =
@@ -172,23 +194,28 @@ variable [IsGroupoid G]
 /-- Right inverse cancellation `γ * γ⁻¹ = r(γ)`. -/
 @[simp, grind =] theorem gmul_ginv_cancel (γ : Quiver.Total G) :
     gmul γ (ginv γ) rfl = gunit γ.right := by obtain ⟨x, y, f⟩ := γ; simp [ginv_def, gunit_def]
+
 /-- Left inverse cancellation `γ⁻¹ * γ = s(γ)`. -/
 @[simp, grind =] theorem ginv_gmul_cancel (γ : Quiver.Total G) :
     gmul (ginv γ) γ rfl = gunit γ.left := by obtain ⟨x, y, f⟩ := γ; simp [ginv_def, gunit_def]
+
 /-- Inversion reverses the order of geometric multiplication. -/
 theorem ginv_gmul (α β : Quiver.Total G) (h : α.left = β.right) :
     ginv (gmul α β h) = gmul (ginv β) (ginv α) h.symm := by
   obtain ⟨x, y, g⟩ := β; obtain ⟨y', z, f⟩ := α; dsimp only at h; subst h; simp [ginv_def]
+
 /-- Canceling the left factor `α` in `gmul α β h = γ` solves for `β`. -/
 theorem gmul_eq_cancel_left {α β γ : Quiver.Total G} {h : α.left = β.right}
     (hγ : gmul α β h = γ) : β = gmul (ginv α) γ (by simp [← hγ]) := by
   subst hγ; obtain ⟨a, b, f⟩ := α; obtain ⟨c, d, g⟩ := β
   dsimp only at h; subst h; simp [ginv_def]
+
 /-- Canceling the right factor `β` in `gmul α β h = γ` solves for `α`. -/
 theorem gmul_eq_cancel_right {α β γ : Quiver.Total G} {h : α.left = β.right}
     (hγ : gmul α β h = γ) : α = gmul γ (ginv β) (by simp [← hγ]) := by
   subst hγ; obtain ⟨a, b, f⟩ := α; obtain ⟨c, d, g⟩ := β
   dsimp only at h; subst h; simp [ginv_def]
+
 /-- Left cancellation for geometric multiplication. -/
 theorem gmul_left_cancel {α β β' : Quiver.Total G} {h : α.left = β.right}
     {h' : α.left = β'.right} (heq : gmul α β h = gmul α β' h') : β = β' := by
@@ -196,6 +223,7 @@ theorem gmul_left_cancel {α β β' : Quiver.Total G} {h : α.left = β.right}
   dsimp only at h h'; subst h h'; simp only [gmul_mk, Quiver.Total.mk.injEq] at heq
   rcases heq with ⟨rfl, _, he⟩; simp only [heq_iff_eq] at he
   rw [(cancel_mono f).mp he]
+
 /-- Right cancellation for geometric multiplication. -/
 theorem gmul_right_cancel {α α' β : Quiver.Total G} {h : α.left = β.right}
     {h' : α'.left = β.right} (heq : gmul α β h = gmul α' β h') : α = α' := by
@@ -211,12 +239,15 @@ end Mul
 /-- Geometric set product `A * B = {gmul α β h | α ∈ A, β ∈ B, α.left = β.right}`. -/
 def gsetMul (A B : Set (Quiver.Total G)) : Set (Quiver.Total G) :=
   {c | ∃ α ∈ A, ∃ β ∈ B, ∃ h : α.left = β.right, gmul α β h = c}
+
 /-- Definitional formula for `gsetMul`. -/
 theorem gsetMul_def (A B : Set (Quiver.Total G)) :
     gsetMul A B = {c | ∃ α ∈ A, ∃ β ∈ B, ∃ h : α.left = β.right, gmul α β h = c} := rfl
+
 /-- Membership characterization for `gsetMul`. -/
 @[simp, grind =] theorem mem_gsetMul_iff {A B : Set (Quiver.Total G)} {c : Quiver.Total G} :
     c ∈ gsetMul A B ↔ ∃ α ∈ A, ∃ β ∈ B, ∃ h : α.left = β.right, gmul α β h = c := Iff.rfl
+
 /-- An element `gmul α β h` belongs to `gsetMul A B` whenever `α ∈ A` and `β ∈ B`. -/
 theorem gmul_mem_gsetMul {A B : Set (Quiver.Total G)} {α β : Quiver.Total G}
     (hα : α ∈ A) (hβ : β ∈ B) (h : α.left = β.right) : gmul α β h ∈ gsetMul A B :=
@@ -243,12 +274,15 @@ variable [TauCeti.IsTopologicalGroupoid G]
 /-- The source map `Quiver.Total.left` of a topological groupoid is continuous. -/
 @[fun_prop] theorem continuous_source : Continuous (Quiver.Total.left : Quiver.Total G → G) :=
   TauCeti.IsTopologicalGroupoid.continuous_source
+
 /-- The target map `Quiver.Total.right` of a topological groupoid is continuous. -/
 @[fun_prop] theorem continuous_target : Continuous (Quiver.Total.right : Quiver.Total G → G) :=
   TauCeti.IsTopologicalGroupoid.continuous_target
+
 /-- The unit map `gunit : G → Quiver.Total G` is continuous. -/
 @[fun_prop] theorem continuous_gunit : Continuous (gunit : G → Quiver.Total G) :=
   TauCeti.IsTopologicalGroupoid.continuous_unit
+
 /-- The inversion map `ginv : Quiver.Total G → Quiver.Total G` is continuous. -/
 @[fun_prop] theorem continuous_ginv : Continuous (ginv : Quiver.Total G → Quiver.Total G) :=
   TauCeti.IsTopologicalGroupoid.continuous_inverse
@@ -266,9 +300,11 @@ noncomputable def inverseHomeomorph : Quiver.Total G ≃ₜ Quiver.Total G where
 /-- Forward application of `inverseHomeomorph`. -/
 @[simp] theorem inverseHomeomorph_apply (γ : Quiver.Total G) :
     inverseHomeomorph G γ = ginv γ := rfl
+
 /-- Inverse application of `inverseHomeomorph`. -/
 @[simp] theorem inverseHomeomorph_symm_apply (γ : Quiver.Total G) :
     (inverseHomeomorph G).symm γ = ginv γ := rfl
+
 /-- Geometric multiplication is continuous on the subspace of composable pairs. -/
 @[fun_prop] theorem continuous_gmul :
     Continuous fun p : {p : Quiver.Total G × Quiver.Total G // p.1.left = p.2.right} ↦
@@ -327,16 +363,20 @@ theorem isLocalHomeomorph_target :
     IsLocalHomeomorph (Quiver.Total.right : Quiver.Total G → G) :=
   (TauCeti.IsTopologicalGroupoid.isLocalHomeomorph_source_iff_target G).mp
     IsEtaleGroupoid.isLocalHomeomorph_source
+
 /-- The source map of an étale groupoid is an open map. -/
 theorem isOpenMap_source : IsOpenMap (Quiver.Total.left : Quiver.Total G → G) :=
   IsEtaleGroupoid.isLocalHomeomorph_source.isOpenMap
+
 /-- The target map of an étale groupoid is an open map. -/
 theorem isOpenMap_target : IsOpenMap (Quiver.Total.right : Quiver.Total G → G) :=
   isLocalHomeomorph_target.isOpenMap
+
 /-- Geometric multiplication in an étale groupoid is continuous on composable pairs. -/
 @[fun_prop] theorem continuous_gmul :
     Continuous fun p : {p : Quiver.Total G × Quiver.Total G // p.1.left = p.2.right} ↦
       gmul p.1.1 p.1.2 p.2 := CStarAlgebra.EtaleGroupoid.continuous_gmul
+
 /-- Inversion in an étale groupoid is continuous. -/
 @[fun_prop] theorem continuous_ginv : Continuous (ginv : Quiver.Total G → Quiver.Total G) :=
   CStarAlgebra.EtaleGroupoid.continuous_ginv
@@ -363,16 +403,21 @@ variable {G : Type*} [Category G]
 variable (G) in
 /-- The unit space `G^{(0)}` of a groupoid, realized as the range of `gunit`. -/
 def unitSpace : Set (Quiver.Total G) := Set.range gunit
+
 /-- Definitional formula for `unitSpace`. -/
 theorem unitSpace_def : unitSpace G = Set.range gunit := rfl
+
 /-- Membership characterization for `unitSpace`. -/
 @[simp, grind =] theorem mem_unitSpace_iff {γ : Quiver.Total G} :
     γ ∈ unitSpace G ↔ ∃ x : G, gunit x = γ := Iff.rfl
+
 /-- Every unit arrow belongs to `unitSpace`. -/
 theorem gunit_mem_unitSpace (x : G) : gunit x ∈ unitSpace G := ⟨x, rfl⟩
+
 /-- Any arrow in the unit space equals the unit at its source. -/
 theorem eq_gunit_left_of_mem_unitSpace {γ : Quiver.Total G} (hγ : γ ∈ unitSpace G) :
     γ = gunit γ.left := by obtain ⟨x, rfl⟩ := hγ; rfl
+
 /-- Inversion preserves membership in the unit space. -/
 theorem ginv_mem_unitSpace_iff [IsGroupoid G] {γ : Quiver.Total G} :
     ginv γ ∈ unitSpace G ↔ γ ∈ unitSpace G := by
@@ -398,29 +443,36 @@ def unitHomeomorph : G ≃ₜ unitSpace G where
 
 /-- Forward application of `unitHomeomorph`. -/
 @[simp] theorem unitHomeomorph_apply (x : G) : (unitHomeomorph G x).1 = gunit x := rfl
+
 /-- Inverse application of `unitHomeomorph`. -/
 @[simp] theorem unitHomeomorph_symm_apply (γ : unitSpace G) :
     (unitHomeomorph G).symm γ = γ.1.left := rfl
+
 /-- When the arrow space is Hausdorff, `gunit` is a closed embedding. -/
 theorem isClosedEmbedding_gunit [T2Space (Quiver.Total G)] :
     IsClosedEmbedding (gunit : G → Quiver.Total G) :=
   ⟨TauCeti.IsTopologicalGroupoid.isEmbedding_unit (C := G),
     TauCeti.isClosed_range_unit continuous_gunit continuous_source⟩
+
 /-- When the arrow space is Hausdorff, the unit space is closed in the arrow space. -/
 theorem isClosed_unitSpace [T2Space (Quiver.Total G)] : IsClosed (unitSpace G) :=
   isClosedEmbedding_gunit.isClosed_range
+
 /-- If the arrow space is Hausdorff, the object space is Hausdorff. -/
 theorem t2Space_obj [T2Space (Quiver.Total G)] : T2Space G :=
   (TauCeti.IsTopologicalGroupoid.isEmbedding_unit (C := G)).t2Space
+
 /-- If the arrow space is second countable, the object space is second countable. -/
 theorem secondCountableTopology_obj [SecondCountableTopology (Quiver.Total G)] :
     SecondCountableTopology G :=
   (TauCeti.IsTopologicalGroupoid.isEmbedding_unit (C := G)).isInducing.secondCountableTopology
+
 /-- If the arrow space is $\sigma$-compact, the object space is $\sigma$-compact. -/
 theorem sigmaCompactSpace_obj [SigmaCompactSpace (Quiver.Total G)] : SigmaCompactSpace G := by
   have hsurj : Set.range (Quiver.Total.left : Quiver.Total G → G) = Set.univ :=
     Set.range_eq_univ.mpr fun x ↦ ⟨gunit x, rfl⟩
   exact isSigmaCompact_univ_iff.mp (hsurj ▸ isSigmaCompact_range continuous_source)
+
 /-- If the arrow space is compact, the object space is compact. -/
 theorem compactSpace_obj [CompactSpace (Quiver.Total G)] : CompactSpace G := by
   have hsurj : Set.range (Quiver.Total.left : Quiver.Total G → G) = Set.univ :=
@@ -438,14 +490,18 @@ variable [IsGroupoid G] [TopologicalSpace G] [TopologicalSpace (Quiver.Total G)]
 theorem isOpenEmbedding_gunit : IsOpenEmbedding (gunit : G → Quiver.Total G) :=
   IsEtaleGroupoid.isLocalHomeomorph_source.isOpenEmbedding_of_comp
     IsOpenEmbedding.id continuous_gunit
+
 /-- In an étale groupoid, `unitSpace G` is open in the arrow space. -/
 theorem isOpen_unitSpace : IsOpen (unitSpace G) := isOpenEmbedding_gunit.isOpen_range
+
 /-- In a Hausdorff étale groupoid, `unitSpace G` is clopen. -/
 theorem isClopen_unitSpace [T2Space (Quiver.Total G)] : IsClopen (unitSpace G) :=
   ⟨isClosed_unitSpace, isOpen_unitSpace⟩
+
 /-- In a Hausdorff étale groupoid, `Set.range gunit` is clopen. -/
 theorem isClopen_range_gunit [T2Space (Quiver.Total G)] :
     IsClopen (Set.range (gunit : G → Quiver.Total G)) := isClopen_unitSpace
+
 /-- In an étale groupoid, local compactness of the arrow space passes to the object space. -/
 theorem locallyCompactSpace_obj [LocallyCompactSpace (Quiver.Total G)] :
     LocallyCompactSpace G := isOpenEmbedding_gunit.locallyCompactSpace
@@ -530,22 +586,29 @@ variable {G : Type*} [Category G]
 variable (G) in
 /-- The source fiber `G_x = {γ | γ.left = x}` as a subset of `Quiver.Total G`. -/
 def sourceFiber (x : G) : Set (Quiver.Total G) := {γ | γ.left = x}
+
 variable (G) in
 /-- The range fiber `G^x = {γ | γ.right = x}` as a subset of `Quiver.Total G`. -/
 def rangeFiber (x : G) : Set (Quiver.Total G) := {γ | γ.right = x}
+
 /-- Definitional formula for `sourceFiber`. -/
 theorem sourceFiber_def (x : G) : sourceFiber G x = {γ | γ.left = x} := rfl
+
 /-- Definitional formula for `rangeFiber`. -/
 theorem rangeFiber_def (x : G) : rangeFiber G x = {γ | γ.right = x} := rfl
+
 /-- Membership characterization for `sourceFiber`. -/
 @[simp, grind =] theorem mem_sourceFiber_iff {γ : Quiver.Total G} {x : G} :
     γ ∈ sourceFiber G x ↔ γ.left = x := Iff.rfl
+
 /-- Membership characterization for `rangeFiber`. -/
 @[simp, grind =] theorem mem_rangeFiber_iff {γ : Quiver.Total G} {x : G} :
     γ ∈ rangeFiber G x ↔ γ.right = x := Iff.rfl
+
 variable (G) in
 /-- The source fiber `G_x = {γ : Quiver.Total G // γ.left = x}` as a subtype. -/
 abbrev SourceFiber (x : G) : Type _ := {γ : Quiver.Total G // γ.left = x}
+
 variable (G) in
 /-- The range fiber `G^x = {γ : Quiver.Total G // γ.right = x}` as a subtype. -/
 abbrev RangeFiber (x : G) : Type _ := {γ : Quiver.Total G // γ.right = x}
@@ -557,6 +620,7 @@ variable [IsGroupoid G]
 /-- Inversion maps source fibers to range fibers. -/
 @[grind =] theorem ginv_mem_rangeFiber_iff {γ : Quiver.Total G} {x : G} :
     ginv γ ∈ rangeFiber G x ↔ γ ∈ sourceFiber G x := Iff.rfl
+
 /-- Inversion maps range fibers to source fibers. -/
 @[grind =] theorem ginv_mem_sourceFiber_iff {γ : Quiver.Total G} {x : G} :
     ginv γ ∈ sourceFiber G x ↔ γ ∈ rangeFiber G x := Iff.rfl
@@ -571,6 +635,7 @@ noncomputable def sourceFiberEquivRangeFiber (x : G) : SourceFiber G x ≃ Range
 /-- Forward application of `sourceFiberEquivRangeFiber`. -/
 @[simp] theorem sourceFiberEquivRangeFiber_apply (x : G) (γ : SourceFiber G x) :
     (sourceFiberEquivRangeFiber x γ).1 = ginv γ.1 := rfl
+
 /-- Inverse application of `sourceFiberEquivRangeFiber`. -/
 @[simp] theorem sourceFiberEquivRangeFiber_symm_apply (x : G) (γ : RangeFiber G x) :
     ((sourceFiberEquivRangeFiber x).symm γ).1 = ginv γ.1 := rfl
@@ -590,6 +655,7 @@ noncomputable def sourceFiberEquivOfArrow (η : Quiver.Total G) :
 /-- Forward application of `sourceFiberEquivOfArrow`. -/
 @[simp] theorem sourceFiberEquivOfArrow_apply (η : Quiver.Total G)
     (α : SourceFiber G η.right) : (sourceFiberEquivOfArrow η α).1 = gmul α.1 η α.2 := rfl
+
 /-- Inverse application of `sourceFiberEquivOfArrow`. -/
 @[simp] theorem sourceFiberEquivOfArrow_symm_apply (η : Quiver.Total G)
     (β : SourceFiber G η.left) :
@@ -610,6 +676,7 @@ noncomputable def rangeFiberEquivOfArrow (η : Quiver.Total G) :
 /-- Forward application of `rangeFiberEquivOfArrow`. -/
 @[simp] theorem rangeFiberEquivOfArrow_apply (η : Quiver.Total G)
     (α : RangeFiber G η.left) : (rangeFiberEquivOfArrow η α).1 = gmul η α.1 α.2.symm := rfl
+
 /-- Inverse application of `rangeFiberEquivOfArrow`. -/
 @[simp] theorem rangeFiberEquivOfArrow_symm_apply (η : Quiver.Total G)
     (β : RangeFiber G η.right) :
@@ -631,6 +698,7 @@ noncomputable def sourceFiberEquivRangeFiberOfArrow (γ : Quiver.Total G) :
 @[simp] theorem sourceFiberEquivRangeFiberOfArrow_apply (γ : Quiver.Total G)
     (η : SourceFiber G γ.left) :
     (sourceFiberEquivRangeFiberOfArrow γ η).1 = gmul γ (ginv η.1) η.2.symm := rfl
+
 /-- Inverse application of `sourceFiberEquivRangeFiberOfArrow`. -/
 @[simp] theorem sourceFiberEquivRangeFiberOfArrow_symm_apply (γ : Quiver.Total G)
     (α : RangeFiber G γ.right) :
@@ -646,19 +714,24 @@ variable [IsGroupoid G] [TopologicalSpace G] [TopologicalSpace (Quiver.Total G)]
 theorem isClosed_sourceFiber [TauCeti.IsTopologicalGroupoid G] [T2Space (Quiver.Total G)]
     (x : G) : IsClosed (sourceFiber G x) :=
   have := t2Space_obj (G := G); isClosed_singleton.preimage continuous_source
+
 /-- In a Hausdorff topological groupoid, every range fiber is closed. -/
 theorem isClosed_rangeFiber [TauCeti.IsTopologicalGroupoid G] [T2Space (Quiver.Total G)]
     (x : G) : IsClosed (rangeFiber G x) :=
   have := t2Space_obj (G := G); isClosed_singleton.preimage continuous_target
+
 /-- In an étale groupoid, every source fiber is discrete as a subset. -/
 theorem isDiscrete_sourceFiber [IsEtaleGroupoid G] (x : G) : IsDiscrete (sourceFiber G x) :=
   IsEtaleGroupoid.isLocalHomeomorph_source.isLocallyInjective.isDiscrete_preimage_singleton x
+
 /-- In an étale groupoid, every source fiber carries the discrete topology. -/
 theorem discreteTopology_sourceFiber [IsEtaleGroupoid G] (x : G) :
     DiscreteTopology (SourceFiber G x) := (isDiscrete_sourceFiber x).to_subtype
+
 /-- In an étale groupoid, every range fiber is discrete as a subset. -/
 theorem isDiscrete_rangeFiber [IsEtaleGroupoid G] (x : G) : IsDiscrete (rangeFiber G x) :=
   IsEtaleGroupoid.isLocalHomeomorph_target.isLocallyInjective.isDiscrete_preimage_singleton x
+
 /-- In an étale groupoid, every range fiber carries the discrete topology. -/
 theorem discreteTopology_rangeFiber [IsEtaleGroupoid G] (x : G) :
     DiscreteTopology (RangeFiber G x) := (isDiscrete_rangeFiber x).to_subtype
@@ -679,38 +752,48 @@ variable {G : Type*} [Quiver G] [TopologicalSpace (Quiver.Total G)]
 target maps are injective. -/
 def IsOpenBisection (B : Set (Quiver.Total G)) : Prop :=
   IsOpen B ∧ Set.InjOn Quiver.Total.left B ∧ Set.InjOn Quiver.Total.right B
+
 /-- Definitional formula for `IsOpenBisection`. -/
 theorem isOpenBisection_def (B : Set (Quiver.Total G)) :
     IsOpenBisection B ↔
       IsOpen B ∧ Set.InjOn Quiver.Total.left B ∧ Set.InjOn Quiver.Total.right B := Iff.rfl
+
 /-- Characterization of `IsOpenBisection`. -/
 @[simp, grind =] theorem isOpenBisection_iff (B : Set (Quiver.Total G)) :
     IsOpenBisection B ↔
       IsOpen B ∧ Set.InjOn Quiver.Total.left B ∧ Set.InjOn Quiver.Total.right B := Iff.rfl
+
 /-- An open bisection is open in the arrow space. -/
 theorem IsOpenBisection.isOpen {B : Set (Quiver.Total G)} (hB : IsOpenBisection B) :
     IsOpen B := hB.1
+
 /-- The source map is injective on an open bisection. -/
 theorem IsOpenBisection.injOn_left {B : Set (Quiver.Total G)} (hB : IsOpenBisection B) :
     Set.InjOn Quiver.Total.left B := hB.2.1
+
 /-- The target map is injective on an open bisection. -/
 theorem IsOpenBisection.injOn_right {B : Set (Quiver.Total G)} (hB : IsOpenBisection B) :
     Set.InjOn Quiver.Total.right B := hB.2.2
+
 /-- The empty set is an open bisection. -/
 theorem isOpenBisection_empty : IsOpenBisection (∅ : Set (Quiver.Total G)) :=
   ⟨isOpen_empty, Set.injOn_empty _, Set.injOn_empty _⟩
+
 /-- Any open subset of an open bisection is an open bisection. -/
 theorem IsOpenBisection.subset_of_isOpen {B U : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) (hU : IsOpen U) (hUB : U ⊆ B) : IsOpenBisection U :=
   ⟨hU, hB.injOn_left.mono hUB, hB.injOn_right.mono hUB⟩
+
 /-- The intersection of two open bisections is an open bisection. -/
 theorem IsOpenBisection.inter {B₁ B₂ : Set (Quiver.Total G)}
     (h₁ : IsOpenBisection B₁) (h₂ : IsOpenBisection B₂) : IsOpenBisection (B₁ ∩ B₂) :=
   h₁.subset_of_isOpen (h₁.isOpen.inter h₂.isOpen) Set.inter_subset_left
+
 /-- An open bisection meets every source fiber in at most one arrow. -/
 theorem IsOpenBisection.subsingleton_inter_sourceFiber {B : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) (x : G) : (B ∩ Quiver.Total.left ⁻¹' {x}).Subsingleton :=
   fun _ ⟨hαB, hαx⟩ _ ⟨hβB, hβx⟩ ↦ hB.injOn_left hαB hβB (hαx.trans hβx.symm)
+
 /-- An open bisection meets every range fiber in at most one arrow. -/
 theorem IsOpenBisection.subsingleton_inter_rangeFiber {B : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) (x : G) : (B ∩ Quiver.Total.right ⁻¹' {x}).Subsingleton :=
@@ -738,20 +821,24 @@ theorem IsOpenBisection.isOpenEmbedding_left {B : Set (Quiver.Total G)}
   .of_continuous_injective_isOpenMap (continuous_source.comp continuous_subtype_val)
     (Set.injOn_iff_injective.mp hB.injOn_left)
     (IsEtaleGroupoid.isOpenMap_source.comp hB.isOpen.isOpenMap_subtype_val)
+
 /-- In an étale groupoid, the target map restricts to an open embedding on an open bisection. -/
 theorem IsOpenBisection.isOpenEmbedding_right {B : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) : IsOpenEmbedding (B.domRestrict Quiver.Total.right) :=
   .of_continuous_injective_isOpenMap (continuous_target.comp continuous_subtype_val)
     (Set.injOn_iff_injective.mp hB.injOn_right)
     (IsEtaleGroupoid.isOpenMap_target.comp hB.isOpen.isOpenMap_subtype_val)
+
 /-- In an étale groupoid, the source image of an open bisection is open. -/
 theorem IsOpenBisection.image_left_isOpen {B : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) : IsOpen (Quiver.Total.left '' B) :=
   IsEtaleGroupoid.isOpenMap_source B hB.isOpen
+
 /-- In an étale groupoid, the target image of an open bisection is open. -/
 theorem IsOpenBisection.image_right_isOpen {B : Set (Quiver.Total G)}
     (hB : IsOpenBisection B) : IsOpen (Quiver.Total.right '' B) :=
   IsEtaleGroupoid.isOpenMap_target B hB.isOpen
+
 /-- Equivalence between `IsOpenBisection` and open-embedding restrictions in étale groupoids. -/
 theorem isOpenBisection_iff_isOpenEmbedding {B : Set (Quiver.Total G)} :
     IsOpenBisection B ↔ IsOpen B ∧ IsOpenEmbedding (B.domRestrict Quiver.Total.left) ∧
@@ -759,6 +846,7 @@ theorem isOpenBisection_iff_isOpenEmbedding {B : Set (Quiver.Total G)} :
   ⟨fun hB ↦ ⟨hB.isOpen, hB.isOpenEmbedding_left, hB.isOpenEmbedding_right⟩,
    fun ⟨hB, hl, hr⟩ ↦ ⟨hB, Set.injOn_iff_injective.mpr hl.injective,
       Set.injOn_iff_injective.mpr hr.injective⟩⟩
+
 /-- In an étale groupoid, the unit space is an open bisection. -/
 theorem isOpenBisection_unitSpace : IsOpenBisection (unitSpace G) :=
   ⟨isOpen_unitSpace, by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ h; exact congrArg gunit h,

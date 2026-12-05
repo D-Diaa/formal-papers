@@ -131,16 +131,22 @@ theorem oadd?_eq_some_iff {a b c : E} : oadd? a b = some c ↔ Ortho a b ∧ oad
 
 /-- Commutativity of `oadd`: `oadd a b = oadd b a`. -/
 @[grind =] theorem oadd_comm (a b : E) : oadd a b = oadd b a := by simp [oadd, oadd?_comm]
+
 /-- Symmetry of `Ortho`: `Ortho a b ↔ Ortho b a`. -/
 @[grind =] theorem ortho_comm (a b : E) : Ortho a b ↔ Ortho b a := by simp [Ortho, oadd?_comm]
+
 /-- Symmetry of `Ortho` in implication form. -/
 theorem Ortho.symm {a b : E} (h : Ortho a b) : Ortho b a := (ortho_comm a b).mp h
+
 /-- `0` is orthogonal to every element on the left. -/
 @[simp] theorem ortho_zero_left (a : E) : Ortho 0 a := by simp [Ortho]
+
 /-- `0` is a left identity for `oadd`. -/
 @[simp, grind =] theorem oadd_zero_left (a : E) : oadd 0 a = a := by simp [oadd]
+
 /-- `0` is orthogonal to every element on the right. -/
 @[simp] theorem ortho_zero_right (a : E) : Ortho a 0 := by simp [Ortho]
+
 /-- `0` is a right identity for `oadd`. -/
 @[simp, grind =] theorem oadd_zero_right (a : E) : oadd a 0 = a := by simp [oadd]
 
@@ -175,13 +181,16 @@ theorem oadd_assoc {a b c : E} (hab : Ortho a b) (hbc : Ortho b c) :
 /-- Positivity on the left: if `Ortho a b` and `oadd a b = 0`, then `a = 0`. -/
 theorem eq_zero_of_oadd_eq_zero {a b : E} (h : Ortho a b) (h0 : oadd a b = 0) : a = 0 :=
   eq_zero_of_oadd?_eq_zero (by rw [oadd?_eq_some h, h0])
+
 /-- Positivity on the right: if `Ortho a b` and `oadd a b = 0`, then `b = 0`. -/
 theorem eq_zero_right_of_oadd_eq_zero {a b : E} (h : Ortho a b) (h0 : oadd a b = 0) : b = 0 :=
   eq_zero_of_oadd_eq_zero h.symm (by rwa [oadd_comm])
+
 /-- Left cancellation for `oadd`. -/
 theorem oadd_left_cancel {a b c : E} (hab : Ortho a b) (hac : Ortho a c)
     (h : oadd a b = oadd a c) : b = c :=
   oadd?_cancel (oadd?_eq_some hab) (by rw [oadd?_eq_some hac, h])
+
 /-- Right cancellation for `oadd`. -/
 theorem oadd_right_cancel {a b c : E} (hac : Ortho a c) (hbc : Ortho b c)
     (h : oadd a c = oadd b c) : a = b := by
@@ -191,6 +200,7 @@ theorem oadd_right_cancel {a b c : E} (hac : Ortho a c) (hbc : Ortho b c)
 theorem oadd_eq_self_iff_right {a b : E} (hab : Ortho a b) : oadd a b = a ↔ b = 0 :=
   ⟨fun h ↦ oadd_left_cancel hab (ortho_zero_right a) (by rw [oadd_zero_right]; exact h),
    fun h ↦ by subst h; exact oadd_zero_right a⟩
+
 /-- When `Ortho a b`, `oadd a b = b ↔ a = 0`. -/
 theorem oadd_eq_self_iff_left {a b : E} (hab : Ortho a b) : oadd a b = b ↔ a = 0 := by
   rw [oadd_comm]; exact oadd_eq_self_iff_right hab.symm
@@ -528,31 +538,40 @@ theorem one_ne_zero [Nontrivial E] : (1 : E) ≠ 0 :=
 
 /-- Every element `a` is orthogonal to `compl a`. -/
 @[simp] theorem ortho_compl_self (a : E) : Ortho a (compl a) := by simp [Ortho]
+
 /-- The partial sum `oadd a (compl a)` equals `1`. -/
 @[simp, grind =] theorem oadd_compl_self (a : E) : oadd a (compl a) = 1 := by simp [oadd]
+
 /-- Partial sum of `compl a` and `a` equals `some 1`. -/
 @[simp, grind =] theorem compl_oadd?_self (a : E) : oadd? (compl a) a = some 1 := by
   rw [oadd?_comm, oadd?_compl_self]
+
 /-- `compl a` is orthogonal to `a`. -/
 @[simp] theorem compl_ortho_self (a : E) : Ortho (compl a) a := by simp [Ortho]
+
 /-- The partial sum `oadd (compl a) a` equals `1`. -/
 @[simp, grind =] theorem compl_oadd_self (a : E) : oadd (compl a) a = 1 := by simp [oadd]
 
 /-- Involution law for orthocomplementation: `compl (compl a) = a`. -/
 @[simp, grind =] theorem compl_compl (a : E) : compl (compl a) = a :=
   ((oadd?_eq_one_iff (compl a) a).mp (compl_oadd?_self a)).symm
+
 /-- Orthocomplement of `0` is `1`. -/
 @[simp, grind =] theorem compl_zero : compl (0 : E) = 1 :=
   ((oadd?_eq_one_iff 0 1).mp (zero_oadd? 1)).symm
+
 /-- Orthocomplement of `1` is `0`. -/
 @[simp, grind =] theorem compl_one : compl (1 : E) = 0 := by
   have h : compl (compl (0 : E)) = 0 := compl_compl 0; rwa [compl_zero] at h
+
 /-- Injectivity of orthocomplementation: `compl a = compl b ↔ a = b`. -/
 @[simp, grind =] theorem compl_inj {a b : E} : compl a = compl b ↔ a = b :=
   ⟨fun h ↦ by simpa using congrArg compl h, congrArg compl⟩
+
 /-- `compl a = 0 ↔ a = 1`. -/
 @[simp, grind =] theorem compl_eq_zero_iff {a : E} : compl a = 0 ↔ a = 1 := by
   rw [← compl_one, compl_inj]
+
 /-- `compl a = 1 ↔ a = 0`. -/
 @[simp, grind =] theorem compl_eq_one_iff {a : E} : compl a = 1 ↔ a = 0 := by
   rw [← compl_zero, compl_inj]
@@ -712,10 +731,13 @@ variable {E : Type u} [Zero E] [One E] (oadd? : E → E → Option E) (compl : E
 
 theorem ofAxioms_oadd? :
     (ofAxioms oadd? compl comm assoc eq_one_iff ortho_one_iff).oadd? = oadd? := by rfl
+
 theorem ofAxioms_compl :
     (ofAxioms oadd? compl comm assoc eq_one_iff ortho_one_iff).compl = compl := by rfl
+
 theorem ofAxioms_zero :
     (ofAxioms oadd? compl comm assoc eq_one_iff ortho_one_iff).zero = (0 : E) := by rfl
+
 theorem ofAxioms_one :
     (ofAxioms oadd? compl comm assoc eq_one_iff ortho_one_iff).one = (1 : E) := by rfl
 
@@ -923,12 +945,17 @@ end EffectAlgebra.Instances
 open scoped EffectAlgebra.Instances
 
 theorem EffectAlgebra.bool_zero : (0 : Bool) = false := by rfl
+
 theorem EffectAlgebra.bool_one : (1 : Bool) = true := by rfl
+
 theorem EffectAlgebra.bool_compl (a : Bool) : compl a = !a := by rfl
+
 theorem GeneralizedEffectAlgebra.bool_oadd? (a b : Bool) :
     oadd? a b = if a && b then none else some (a || b) := by rfl
+
 theorem GeneralizedEffectAlgebra.bool_ortho_iff {a b : Bool} :
     Ortho a b ↔ (a = false ∨ b = false) := by cases a <;> cases b <;> simp [Ortho, bool_oadd?]
+
 theorem GeneralizedEffectAlgebra.bool_oadd (a b : Bool) :
     oadd a b = bne a b := by cases a <;> cases b <;> rfl
 
@@ -977,14 +1004,19 @@ end EffectAlgebra.Instances
 open scoped EffectAlgebra.Instances
 
 theorem EffectAlgebra.uliftBool_zero : (0 : ULift.{u} Bool) = ⟨false⟩ := by rfl
+
 theorem EffectAlgebra.uliftBool_one : (1 : ULift.{u} Bool) = ⟨true⟩ := by rfl
+
 theorem EffectAlgebra.uliftBool_compl (a : ULift.{u} Bool) :
     compl a = ⟨!a.down⟩ := by rfl
+
 theorem GeneralizedEffectAlgebra.uliftBool_oadd? (a b : ULift.{u} Bool) :
     oadd? a b = if a.down && b.down then none else some ⟨a.down || b.down⟩ := by rfl
+
 theorem GeneralizedEffectAlgebra.uliftBool_ortho_iff {a b : ULift.{u} Bool} :
     Ortho a b ↔ (a.down = false ∨ b.down = false) := by
   rcases a with ⟨_ | _⟩ <;> rcases b with ⟨_ | _⟩ <;> simp [Ortho, uliftBool_oadd?]
+
 theorem GeneralizedEffectAlgebra.uliftBool_oadd (a b : ULift.{u} Bool) :
     oadd a b = ⟨bne a.down b.down⟩ := by rcases a with ⟨_ | _⟩ <;> rcases b with ⟨_ | _⟩ <;> rfl
 
@@ -1030,8 +1062,10 @@ open scoped EffectAlgebra.Instances
 
 theorem GeneralizedEffectAlgebra.punit_oadd? (a b : PUnit.{u + 1}) :
     oadd? a b = some PUnit.unit := by rfl
+
 theorem GeneralizedEffectAlgebra.punit_ortho (a b : PUnit.{u + 1}) : Ortho a b := by
   simp [Ortho, punit_oadd?]
+
 theorem GeneralizedEffectAlgebra.punit_le (a b : PUnit.{u + 1}) :
     @LE.le PUnit.{u + 1} GeneralizedEffectAlgebra.instPartialOrder.toLE a b :=
   ⟨PUnit.unit, by cases b; rfl⟩
@@ -1112,18 +1146,23 @@ variable {E₁ : Type u} {E₂ : Type v}
 theorem GeneralizedEffectAlgebra.prod_zero_def
     [GeneralizedEffectAlgebra E₁] [GeneralizedEffectAlgebra E₂] :
     (0 : E₁ × E₂) = (0, 0) := by rfl
+
 theorem GeneralizedEffectAlgebra.prod_zero_fst
     [GeneralizedEffectAlgebra E₁] [GeneralizedEffectAlgebra E₂] : (0 : E₁ × E₂).1 = 0 := by rfl
+
 theorem GeneralizedEffectAlgebra.prod_zero_snd
     [GeneralizedEffectAlgebra E₁] [GeneralizedEffectAlgebra E₂] : (0 : E₁ × E₂).2 = 0 := by rfl
 
 /-- Definitional characterization of `1` on `E₁ × E₂`. -/
 theorem EffectAlgebra.prod_one_def [EffectAlgebra E₁] [EffectAlgebra E₂] :
     (1 : E₁ × E₂) = (1, 1) := by rfl
+
 theorem EffectAlgebra.prod_one_fst [EffectAlgebra E₁] [EffectAlgebra E₂] :
     (1 : E₁ × E₂).1 = 1 := by rfl
+
 theorem EffectAlgebra.prod_one_snd [EffectAlgebra E₁] [EffectAlgebra E₂] :
     (1 : E₁ × E₂).2 = 1 := by rfl
+
 theorem EffectAlgebra.prod_compl [EffectAlgebra E₁] [EffectAlgebra E₂]
     (a : E₁ × E₂) : compl a = (compl a.1, compl a.2) := by rfl
 

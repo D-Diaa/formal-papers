@@ -45,9 +45,12 @@ section PowSucc
 variable {M : Type*} [Mul M]
 /-- Positive power `x^(n+1)` in any magma `[Mul M]`. -/
 def powSucc (x : M) : ℕ → M | 0 => x | n + 1 => powSucc x n * x
+
 theorem powSucc_def (x : M) :
     powSucc x = fun n ↦ match n with | 0 => x | n + 1 => powSucc x n * x := by ext (_ | _) <;> rfl
+
 @[simp, grind =] theorem powSucc_zero (x : M) : powSucc x 0 = x := rfl
+
 @[simp, grind =] theorem powSucc_succ (x : M) (n : ℕ) : powSucc x (n + 1) = powSucc x n * x := rfl
 end PowSucc
 
@@ -55,35 +58,48 @@ section BasicOrder
 variable {S : Type*} [AddIdempSemiring S] {ι : Type*}
 
 @[simp] theorem add_self_right (a b : S) : a + b + b = a + b := by rw [add_assoc, add_self]
+
 @[simp] theorem add_self_left (a b : S) : a + (a + b) = a + b := by rw [← add_assoc, add_self]
 
 /-- Natural join-semilattice partial order on an ai-semiring: `natLE a b` means `a + b = b`. -/
 def natLE (a b : S) : Prop := a + b = b
+
 theorem natLE_def (a b : S) : natLE a b = (a + b = b) := rfl
+
 @[simp, grind =] theorem natLE_iff {a b : S} : natLE a b ↔ a + b = b := Iff.rfl
+
 /-- Reflexivity of `natLE`. -/ @[refl] theorem natLE_refl (a : S) : natLE a a := add_self a
+
 /-- Antisymmetry of `natLE`. -/
 theorem natLE_antisymm {a b : S} (hab : natLE a b) (hba : natLE b a) : a = b := by
   rw [← hba, add_comm, hab]
+
 /-- Transitivity of `natLE`. -/
 theorem natLE_trans {a b c : S} (hab : natLE a b) (hbc : natLE b c) : natLE a c := by
   rw [natLE_iff, ← hbc, ← add_assoc, hab]
+
 /-- Left summand lies below `a + b` in `natLE`. -/
 theorem natLE_add_left (a b : S) : natLE a (a + b) := add_self_left a b
+
 /-- Right summand lies below `a + b` in `natLE`. -/
 theorem natLE_add_right (a b : S) : natLE b (a + b) := by rw [natLE_iff, add_left_comm, add_self]
+
 theorem add_natLE_iff {a b c : S} : natLE (a + b) c ↔ natLE a c ∧ natLE b c :=
   ⟨fun h ↦ ⟨natLE_trans (natLE_add_left a b) h, natLE_trans (natLE_add_right a b) h⟩,
    fun ⟨ha, hb⟩ ↦ by rw [natLE_iff, add_assoc, hb, ha]⟩
+
 /-- Addition is monotone in both arguments with respect to `natLE`. -/
 theorem add_natLE_add {a b c d : S} (hac : natLE a c) (hbd : natLE b d) : natLE (a + b) (c + d) :=
   add_natLE_iff.mpr ⟨natLE_trans hac (natLE_add_left c d), natLE_trans hbd (natLE_add_right c d)⟩
+
 /-- Left multiplication preserves `natLE`. -/
 theorem mul_natLE_mul_left (c : S) {a b : S} (h : natLE a b) : natLE (c * a) (c * b) := by
   rw [natLE_iff, ← left_distrib, h]
+
 /-- Right multiplication preserves `natLE`. -/
 theorem mul_natLE_mul_right {a b : S} (h : natLE a b) (c : S) : natLE (a * c) (b * c) := by
   rw [natLE_iff, ← right_distrib, h]
+
 /-- Multiplication is monotone in both arguments with respect to `natLE`. -/
 theorem mul_natLE_mul {a b c d : S} (hab : natLE a b) (hcd : natLE c d) : natLE (a * c) (b * d) :=
   natLE_trans (mul_natLE_mul_right hab c) (mul_natLE_mul_left b hcd)
@@ -94,42 +110,54 @@ variable (S) in
   { le := natLE, le_refl := natLE_refl, le_trans := fun _ _ _ ↦ natLE_trans,
     le_antisymm := fun _ _ ↦ natLE_antisymm, sup := (· + ·), le_sup_left := natLE_add_left,
     le_sup_right := natLE_add_right, sup_le := fun _ _ _ ha hb ↦ add_natLE_iff.mpr ⟨ha, hb⟩ }
+
 variable (S) in
 theorem toSemilatticeSup_def :
     (toSemilatticeSup S).le = natLE ∧ (toSemilatticeSup S).sup = (· + ·) := ⟨rfl, rfl⟩
+
 @[simp] theorem toSemilatticeSup_le (a b : S) : (toSemilatticeSup S).le a b ↔ natLE a b := Iff.rfl
+
 @[simp] theorem toSemilatticeSup_sup (a b : S) : (toSemilatticeSup S).sup a b = a + b := rfl
 
 /-- Finite nonempty sum in an ai-semiring, computed via `Finset.sup'` under `toSemilatticeSup`. -/
 def finsetSum (s : Finset ι) (hs : s.Nonempty) (f : ι → S) : S :=
   @Finset.sup' _ _ (toSemilatticeSup S) s hs f
+
 theorem finsetSum_def (s : Finset ι) (hs : s.Nonempty) (f : ι → S) :
     finsetSum s hs f = @Finset.sup' _ _ (toSemilatticeSup S) s hs f := rfl
+
 @[simp, grind =] theorem finsetSum_singleton (a : ι) (f : ι → S) :
     finsetSum {a} (Finset.singleton_nonempty a) f = f a :=
   @Finset.sup'_singleton _ _ (toSemilatticeSup S) f a
+
 @[simp] theorem finsetSum_union [DecidableEq ι] {s₁ s₂ : Finset ι} (h₁ : s₁.Nonempty)
     (h₂ : s₂.Nonempty) (f : ι → S) :
     finsetSum (s₁ ∪ s₂) (h₁.mono Finset.subset_union_left) f =
       finsetSum s₁ h₁ f + finsetSum s₂ h₂ f := by
   let _ := toSemilatticeSup S; exact Finset.sup'_union h₁ h₂ f
+
 theorem finsetSum_insert [DecidableEq ι] {s : Finset ι} (hs : s.Nonempty) (a : ι) (f : ι → S) :
     finsetSum (insert a s) (Finset.insert_nonempty a s) f = f a + finsetSum s hs f := by
   let _ := toSemilatticeSup S; exact Finset.sup'_insert hs f
+
 /-- Every summand lies below `finsetSum` in `natLE`. -/
 theorem natLE_finsetSum {s : Finset ι} (hs : s.Nonempty) (f : ι → S) {a : ι} (ha : a ∈ s) :
     natLE (f a) (finsetSum s hs f) := by let _ := toSemilatticeSup S; exact Finset.le_sup' f ha
+
 theorem finsetSum_natLE_iff {s : Finset ι} (hs : s.Nonempty) (f : ι → S) {b : S} :
     natLE (finsetSum s hs f) b ↔ ∀ a ∈ s, natLE (f a) b := by
   let _ := toSemilatticeSup S; exact Finset.sup'_le_iff hs f
+
 /-- Two `finsetSum`s over equal finite sets with equal summands are equal. -/
 theorem finsetSum_congr {s t : Finset ι} (hs : s.Nonempty) (ht : t.Nonempty) (hst : s = t)
     {f g : ι → S} (hfg : ∀ a ∈ s, f a = g a) : finsetSum s hs f = finsetSum t ht g := by
   let _ := toSemilatticeSup S; exact Finset.sup'_congr hs hst hfg
+
 /-- Left multiplication distributes over `finsetSum`. -/
 theorem mul_finsetSum (c : S) {s : Finset ι} (hs : s.Nonempty) (f : ι → S) :
     c * finsetSum s hs f = finsetSum s hs fun a ↦ c * f a := by
   let _ := toSemilatticeSup S; exact Finset.apply_sup'_eq_sup'_comp hs (c * ·) (left_distrib c)
+
 /-- Right multiplication distributes over `finsetSum`. -/
 theorem finsetSum_mul {s : Finset ι} (hs : s.Nonempty) (f : ι → S) (c : S) :
     finsetSum s hs f * c = finsetSum s hs fun a ↦ f a * c := by
@@ -144,12 +172,15 @@ section Constructions
 /-- Direct product of two additively idempotent semirings. -/
 instance instProd {S T : Type*} [AddIdempSemiring S] [AddIdempSemiring T] :
     AddIdempSemiring (S × T) := { add_self := fun p ↦ Prod.ext (add_self p.1) (add_self p.2) }
+
 /-- Indexed dependent product of additively idempotent semirings. -/
 instance instPi {ι : Type*} {S : ι → Type*} [∀ i, AddIdempSemiring (S i)] :
     AddIdempSemiring (∀ i, S i) := { add_self := fun f ↦ funext fun i ↦ add_self (f i) }
+
 /-- Multiplicative opposite of an additively idempotent semiring. -/
 instance instMulOpposite {S : Type*} [AddIdempSemiring S] : AddIdempSemiring Sᵐᵒᵖ :=
   { add_self := fun a ↦ MulOpposite.unop_injective (add_self a.unop) }
+
 /-- Universe lift of an additively idempotent semiring. -/
 instance instULift {S : Type u} [AddIdempSemiring S] : AddIdempSemiring (ULift.{v} S) :=
   { add_self := fun a ↦ congrArg ULift.up (add_self a.down) }
@@ -165,19 +196,24 @@ variable {S : Type u}
 /-- Addition on `AbsorberExtension S`, with `infty` absorbing. -/
 instance instAdd [Add S] : Add (AbsorberExtension S) :=
   ⟨fun | some a, some b => some (a + b) | _, _ => infty⟩
+
 /-- Multiplication on `AbsorberExtension S`, with `infty` absorbing. -/
 instance instMul [Mul S] : Mul (AbsorberExtension S) :=
   ⟨fun | some a, some b => some (a * b) | _, _ => infty⟩
 section AddMulSimp
 variable [Add S]
 @[simp, grind =] theorem some_add_some (a b : S) : some a + some b = some (a + b) := rfl
+
 @[simp] theorem infty_add (x : AbsorberExtension S) : infty + x = infty := by cases x <;> rfl
+
 @[simp] theorem add_infty (x : AbsorberExtension S) : x + infty = infty := by cases x <;> rfl
 end AddMulSimp
 section MulSimp
 variable [Mul S]
 @[simp, grind =] theorem some_mul_some (a b : S) : some a * some b = some (a * b) := rfl
+
 @[simp] theorem infty_mul (x : AbsorberExtension S) : infty * x = infty := by cases x <;> rfl
+
 @[simp] theorem mul_infty (x : AbsorberExtension S) : x * infty = infty := by cases x <;> rfl
 end MulSimp
 /-- `AbsorberExtension S` is an additively idempotent semiring whenever `S` is. -/
@@ -188,8 +224,10 @@ instance instAddIdempSemiring [AddIdempSemiring S] : AddIdempSemiring (AbsorberE
   mul_assoc a b c := by cases a <;> cases b <;> cases c <;> simp [mul_assoc]
   left_distrib a b c := by cases a <;> cases b <;> cases c <;> simp [left_distrib]
   right_distrib a b c := by cases a <;> cases b <;> cases c <;> simp [right_distrib]
+
 /-- `AbsorberExtension S` is nonempty, witnessed by `infty`. -/
 instance instNonempty : Nonempty (AbsorberExtension S) := ⟨infty⟩
+
 /-- `AbsorberExtension S` is nontrivial whenever `S` is nonempty. -/
 instance instNontrivial [Nonempty S] : Nontrivial (AbsorberExtension S) :=
   let ⟨a⟩ := ‹Nonempty S›; ⟨some a, infty, by simp⟩
@@ -206,6 +244,7 @@ theorem isAbsorbingTop_def {S : Type*} [Add S] [Mul S] (top : S) :
     IsAbsorbingTop top ↔ (∀ x, x + top = top) ∧ (∀ x, top + x = top) ∧
       (∀ x, x * top = top) ∧ (∀ x, top * x = top) :=
   ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
 @[simp, grind =] theorem isAbsorbingTop_iff {S : Type*} [AddCommSemigroup S] [Mul S] {top : S} :
     IsAbsorbingTop top ↔ (∀ x, x + top = top) ∧ (∀ x, x * top = top) ∧ (∀ x, top * x = top) :=
   ⟨fun h ↦ ⟨h.add_top, h.mul_top, h.top_mul⟩,
@@ -225,34 +264,45 @@ variable {ι : Type u} {Q : ι → Type v} {top : ∀ i, Q i}
 /-- Canonical map sending `a : Q i` into `ZeroDirectSum Q top` (`top i ↦ omega`). -/
 noncomputable def ofComp (i : ι) (a : Q i) : ZeroDirectSum Q top :=
   by classical exact if h : a = top i then omega else comp i ⟨a, h⟩
+
 theorem ofComp_def (i : ι) (a : Q i) : ofComp (top := top) i a =
     @dite _ (a = top i) (Classical.propDecidable _) (fun _ ↦ omega) (fun h ↦ comp i ⟨a, h⟩) := by
   classical simp [ofComp]
+
 @[simp, grind =] theorem ofComp_top (i : ι) : ofComp (top := top) i (top i) = omega := by
   classical simp [ofComp]
+
 @[simp, grind =] theorem ofComp_ne {i : ι} {a : Q i} (ha : a ≠ top i) :
     ofComp (top := top) i a = comp i ⟨a, ha⟩ := by classical simp [ofComp, ha]
+
 @[simp, grind =] theorem ofComp_coe (i : ι) (x : {a : Q i // a ≠ top i}) :
     ofComp (top := top) i x.1 = comp i x := ofComp_ne x.2
 
 /-- Evaluation of `x : ZeroDirectSum Q top` at coordinate `i : ι`. -/
 noncomputable def coord (x : ZeroDirectSum Q top) (i : ι) : Q i := match x with
   | omega => top i | comp j a => by classical exact if h : j = i then h ▸ a.1 else top i
+
 theorem coord_def (x : ZeroDirectSum Q top) (i : ι) : x.coord i = match x with
     | omega => top i
     | comp j a => @dite _ (j = i) (Classical.propDecidable _) (fun h ↦ h ▸ a.1) (fun _ ↦ top i) :=
   by cases x <;> classical simp [coord]
+
 @[simp, grind =] theorem coord_omega (i : ι) : (omega : ZeroDirectSum Q top).coord i = top i := rfl
+
 @[simp, grind =] theorem coord_comp_same (i : ι) (a : {x : Q i // x ≠ top i}) :
     (comp i a : ZeroDirectSum Q top).coord i = a.1 := by classical simp [coord]
+
 @[simp, grind =] theorem coord_comp_ne {i j : ι} (h : j ≠ i) (a : {x : Q j // x ≠ top j}) :
     (comp j a : ZeroDirectSum Q top).coord i = top i := by classical simp [coord, h]
+
 @[simp, grind =] theorem coord_ofComp_same (i : ι) (a : Q i) :
     (ofComp (top := top) i a).coord i = a := by
   rcases eq_or_ne a (top i) with rfl | ha <;> [simp; simp [ha] ]
+
 @[simp, grind =] theorem coord_ofComp_ne {i j : ι} (h : j ≠ i) (a : Q j) :
     (ofComp (top := top) j a).coord i = top i := by
   rcases eq_or_ne a (top j) with rfl | ha <;> [simp; simp [ha, h] ]
+
 theorem ofComp_injective (i : ι) : Function.Injective (ofComp (top := top) i) := fun _ _ h ↦ by
   simpa only [coord_ofComp_same] using congrArg (fun z ↦ coord z i) h
 
@@ -274,23 +324,28 @@ noncomputable def liftBinOp (op : ∀ i, Q i → Q i → Q i) :
   | comp i a, comp j b =>
     by classical exact if h : i = j then ofComp j (op j (h ▸ a.1) b.1) else omega
   | _, _ => omega
+
 theorem liftBinOp_def (op : ∀ i, Q i → Q i → Q i) (x y : ZeroDirectSum Q top) :
     liftBinOp op x y = match x, y with
       | comp i a, comp j b => @dite _ (i = j) (Classical.propDecidable _)
           (fun h ↦ ofComp j (op j (h ▸ a.1) b.1)) (fun _ ↦ omega)
       | _, _ => omega := by cases x <;> cases y <;> classical simp [liftBinOp]
+
 /-- Addition on `ZeroDirectSum Q top`: componentwise within `Q i`, `omega` across components. -/
 noncomputable instance instAdd [∀ i, Add (Q i)] : Add (ZeroDirectSum Q top) :=
   ⟨liftBinOp fun _ ↦ (· + ·)⟩
+
 /-- Multiplication on `ZeroDirectSum Q top`: componentwise within `Q i`, `omega` across `i ≠ j`. -/
 noncomputable instance instMul [∀ i, Mul (Q i)] : Mul (ZeroDirectSum Q top) :=
   ⟨liftBinOp fun _ ↦ (· * ·)⟩
 
 private lemma liftBinOp_same (op : ∀ i, Q i → Q i → Q i) (i : ι) (a b : {x : Q i // x ≠ top i}) :
     liftBinOp op (comp i a) (comp i b) = ofComp i (op i a.1 b.1) := by classical simp [liftBinOp]
+
 private lemma liftBinOp_ne (op : ∀ i, Q i → Q i → Q i) {i j : ι} (h : i ≠ j)
     (a : {x : Q i // x ≠ top i}) (b : {x : Q j // x ≠ top j}) :
     liftBinOp op (comp i a) (comp j b) = omega := by classical simp [liftBinOp, h]
+
 private lemma ofComp_liftBinOp (op : ∀ i, Q i → Q i → Q i) (hl : ∀ i x, op i (top i) x = top i)
     (hr : ∀ i x, op i x (top i) = top i) (i : ι) (a b : Q i) :
     ofComp (top := top) i (op i a b) = liftBinOp op (ofComp i a) (ofComp i b) := by
@@ -299,6 +354,7 @@ private lemma ofComp_liftBinOp (op : ∀ i, Q i → Q i → Q i) (hl : ∀ i x, 
   · rcases eq_or_ne b (top i) with rfl | hb
     · rw [hr, ofComp_top, ofComp_ne ha]; rfl
     · rw [ofComp_ne ha, ofComp_ne hb, liftBinOp_same]
+
 private lemma coord_liftBinOp (op : ∀ i, Q i → Q i → Q i) (hl : ∀ i x, op i (top i) x = top i)
     (hr : ∀ i x, op i x (top i) = top i) (x y : ZeroDirectSum Q top) (k : ι) :
     (liftBinOp op x y).coord k = op k (x.coord k) (y.coord k) := by
@@ -318,9 +374,12 @@ private lemma coord_liftBinOp (op : ∀ i, Q i → Q i → Q i) (hl : ∀ i x, o
 section AddOps
 variable [∀ i, Add (Q i)]
 @[simp] theorem omega_add (x : ZeroDirectSum Q top) : omega + x = omega := by cases x <;> rfl
+
 @[simp] theorem add_omega (x : ZeroDirectSum Q top) : x + omega = omega := by cases x <;> rfl
+
 @[simp, grind =] theorem comp_add_comp_same (i : ι) (a b : {x : Q i // x ≠ top i}) :
     (comp i a : ZeroDirectSum Q top) + comp i b = ofComp i (a.1 + b.1) := liftBinOp_same _ i a b
+
 @[simp, grind =] theorem comp_add_comp_ne {i j : ι} (h : i ≠ j)
     (a : {x : Q i // x ≠ top i}) (b : {x : Q j // x ≠ top j}) :
     (comp i a : ZeroDirectSum Q top) + comp j b = omega := liftBinOp_ne _ h a b
@@ -328,9 +387,12 @@ end AddOps
 section MulOps
 variable [∀ i, Mul (Q i)]
 @[simp] theorem omega_mul (x : ZeroDirectSum Q top) : omega * x = omega := by cases x <;> rfl
+
 @[simp] theorem mul_omega (x : ZeroDirectSum Q top) : x * omega = omega := by cases x <;> rfl
+
 @[simp, grind =] theorem comp_mul_comp_same (i : ι) (a b : {x : Q i // x ≠ top i}) :
     (comp i a : ZeroDirectSum Q top) * comp i b = ofComp i (a.1 * b.1) := liftBinOp_same _ i a b
+
 @[simp, grind =] theorem comp_mul_comp_ne {i j : ι} (h : i ≠ j)
     (a : {x : Q i // x ≠ top i}) (b : {x : Q j // x ≠ top j}) :
     (comp i a : ZeroDirectSum Q top) * comp j b = omega := liftBinOp_ne _ h a b
@@ -341,18 +403,23 @@ variable [∀ i, Add (Q i)] [∀ i, Mul (Q i)]
 @[simp, grind =] theorem ofComp_add (htop : ∀ i, IsAbsorbingTop (top i)) (i : ι) (a b : Q i) :
     ofComp (top := top) i (a + b) = ofComp i a + ofComp i b :=
   ofComp_liftBinOp _ (fun j ↦ (htop j).top_add) (fun j ↦ (htop j).add_top) i a b
+
 @[simp, grind =] theorem ofComp_mul (htop : ∀ i, IsAbsorbingTop (top i)) (i : ι) (a b : Q i) :
     ofComp (top := top) i (a * b) = ofComp i a * ofComp i b :=
   ofComp_liftBinOp _ (fun j ↦ (htop j).top_mul) (fun j ↦ (htop j).mul_top) i a b
+
 @[simp, grind =] theorem coord_add (htop : ∀ i, IsAbsorbingTop (top i))
     (x y : ZeroDirectSum Q top) (k : ι) : (x + y).coord k = x.coord k + y.coord k :=
   coord_liftBinOp _ (fun j ↦ (htop j).top_add) (fun j ↦ (htop j).add_top) x y k
+
 @[simp, grind =] theorem coord_mul (htop : ∀ i, IsAbsorbingTop (top i))
     (x y : ZeroDirectSum Q top) (k : ι) : (x * y).coord k = x.coord k * y.coord k :=
   coord_liftBinOp _ (fun j ↦ (htop j).top_mul) (fun j ↦ (htop j).mul_top) x y k
+
 /-- `omega` is a double-absorbing element of `ZeroDirectSum Q top`. -/
 theorem isAbsorbingTop_omega : IsAbsorbingTop (omega : ZeroDirectSum Q top) :=
   ⟨add_omega, omega_add, mul_omega, omega_mul⟩
+
 /-- If every triple product in each `Q i` equals `top i`, then every triple product in
 `ZeroDirectSum Q top` equals `omega`. -/
 theorem mul_mul_eq_omega (htop : ∀ i, IsAbsorbingTop (top i))
@@ -362,6 +429,7 @@ end AddMulOps
 
 /-- `ZeroDirectSum Q top` is nonempty, witnessed by `omega`. -/
 instance instNonempty : Nonempty (ZeroDirectSum Q top) := ⟨omega⟩
+
 /-- `AddIdempSemiring` structure on `ZeroDirectSum Q top` when each `top i` is absorbing. -/
 @[instance_reducible] noncomputable def instAddIdempSemiring [∀ i, AddIdempSemiring (Q i)]
     (htop : ∀ i, IsAbsorbingTop (top i)) : AddIdempSemiring (ZeroDirectSum Q top) where
@@ -371,6 +439,7 @@ instance instNonempty : Nonempty (ZeroDirectSum Q top) := ⟨omega⟩
   mul_assoc _ _ _ := ext_coord fun _ ↦ by simp [coord_mul htop, mul_assoc]
   left_distrib _ _ _ := ext_coord fun _ ↦ by simp [coord_add htop, coord_mul htop, left_distrib]
   right_distrib _ _ _ := ext_coord fun _ ↦ by simp [coord_add htop, coord_mul htop, right_distrib]
+
 /-- `CommSemigroup` structure on `ZeroDirectSum Q top` when each component is commutative. -/
 @[instance_reducible] noncomputable def instCommSemigroup [∀ i, Add (Q i)]
     [∀ i, CommSemigroup (Q i)] (htop : ∀ i, IsAbsorbingTop (top i)) :
@@ -384,22 +453,30 @@ def equivOptionSigma : ZeroDirectSum Q top ≃ Option (Σ i, {a : Q i // a ≠ t
   invFun | none => omega | some ⟨i, a⟩ => comp i a
   left_inv x := by cases x <;> rfl
   right_inv y := by rcases y with _ | ⟨_, _⟩ <;> rfl
+
 theorem equivOptionSigma_def : (equivOptionSigma (Q := Q) (top := top)).toFun =
     fun | omega => none | comp i a => some ⟨i, a⟩ := rfl
+
 @[simp] theorem equivOptionSigma_omega : equivOptionSigma (Q := Q) (top := top) omega = none := rfl
+
 @[simp] theorem equivOptionSigma_comp (i) (a) :
     equivOptionSigma (Q := Q) (top := top) (comp i a) = some ⟨i, a⟩ := rfl
+
 @[simp] theorem equivOptionSigma_symm_none :
     (equivOptionSigma (Q := Q) (top := top)).symm none = omega := rfl
+
 @[simp] theorem equivOptionSigma_symm_some (p) :
     (equivOptionSigma (Q := Q) (top := top)).symm (some p) = comp p.1 p.2 := rfl
+
 /-- Decidable equality on `ZeroDirectSum Q top` when `ι` and each `Q i` have decidable equality. -/
 instance instDecidableEq [DecidableEq ι] [∀ i, DecidableEq (Q i)] :
     DecidableEq (ZeroDirectSum Q top) := equivOptionSigma.decidableEq
+
 /-- `Fintype` instance on `ZeroDirectSum Q top` for finite index and component types. -/
 noncomputable instance instFintype [Fintype ι] [∀ i, Fintype (Q i)] :
     Fintype (ZeroDirectSum Q top) := by
   classical exact Fintype.ofEquiv _ equivOptionSigma.symm
+
 /-- Exact cardinality formula `|⨁⁰_i Q_i| = (∑_i (|Q_i| - 1)) + 1`. -/
 theorem card_eq [Fintype ι] [∀ i, Fintype (Q i)] :
     Fintype.card (ZeroDirectSum Q top) = (∑ i, (Fintype.card (Q i) - 1)) + 1 := by
@@ -420,18 +497,24 @@ inductive AddIdempFunc : ℕ → Type
   /-- Binary addition symbol `+`. -/ | add : AddIdempFunc 2
   /-- Binary multiplication symbol `*`. -/ | mul : AddIdempFunc 2
   deriving DecidableEq
+
 /-- Constant-free first-order algebraic language of semirings in signature `(+, *)`. -/
 def addIdempSemiring : Language.{0, 0} := { Functions := AddIdempFunc, Relations := fun _ ↦ Empty }
+
 theorem addIdempSemiring_def :
     addIdempSemiring = { Functions := AddIdempFunc, Relations := fun _ ↦ Empty } := rfl
+
 /-- `addIdempSemiring` is an algebraic language (having no relation symbols). -/
 instance instIsAlgebraicAddIdempSemiring : addIdempSemiring.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Decidable equality on function symbols of `addIdempSemiring`. -/
 instance instDecidableEqAddIdempSemiringFunctions (n : ℕ) :
     DecidableEq (addIdempSemiring.Functions n) := inferInstanceAs (DecidableEq (AddIdempFunc n))
+
 /-- Binary addition symbol typed as `addIdempSemiring.Functions 2`. -/
 abbrev addIdempAddFunc : addIdempSemiring.Functions 2 := AddIdempFunc.add
+
 /-- Binary multiplication symbol typed as `addIdempSemiring.Functions 2`. -/
 abbrev addIdempMulFunc : addIdempSemiring.Functions 2 := AddIdempFunc.mul
 end FirstOrder.Language
@@ -455,14 +538,17 @@ instance (priority := 100) toStructure {S : Type*} [AddIdempSemiring S] :
     addIdempSemiring.Structure S where
   funMap | .add, x => x 0 + x 1 | .mul, x => x 0 * x 1
   RelMap r _ := r.elim
+
 /-- `toStructure` is compatible with the carrier's `+` and `*` operations. -/
 instance (priority := 100) instCompatibleToStructure {S : Type*} [AddIdempSemiring S] :
     CompatibleAddIdempSemiring S := ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Product structure `prodStructure` is compatible with componentwise `+` and `*`. -/
 instance instCompatibleProd {S T : Type*} [Add S] [Mul S] [addIdempSemiring.Structure S]
     [CompatibleAddIdempSemiring S] [Add T] [Mul T] [addIdempSemiring.Structure T]
     [CompatibleAddIdempSemiring T] : CompatibleAddIdempSemiring (S × T) :=
   ⟨fun _ ↦ Prod.ext (by simp) (by simp), fun _ ↦ Prod.ext (by simp) (by simp)⟩
+
 /-- Dependent product structure `piStructure` is compatible with pointwise `+` and `*`. -/
 instance instCompatiblePi {ι : Type*} {S : ι → Type*} [∀ i, Add (S i)] [∀ i, Mul (S i)]
     [∀ i, addIdempSemiring.Structure (S i)] [∀ i, CompatibleAddIdempSemiring (S i)] :
@@ -474,10 +560,12 @@ private lemma eq_of_structure_fields {M : Type*} {s₁ s₂ : addIdempSemiring.S
       @Structure.funMap _ _ s₁ n f x = @Structure.funMap _ _ s₂ n f x) : s₁ = s₂ := by
   rcases s₁ with ⟨_, _⟩; rcases s₂ with ⟨_, _⟩; congr <;>
     [funext _ f x; funext _ r] <;> [exact hf f x; exact r.elim]
+
 /-- On a binary product `S × T`, `toStructure` coincides with `prodStructure`. -/
 theorem toStructure_prod_eq_prodStructure (S T : Type*) [AddIdempSemiring S]
     [AddIdempSemiring T] : @toStructure (S × T) instProd = prodStructure :=
   eq_of_structure_fields fun f _ ↦ by cases f <;> rfl
+
 /-- On an indexed product `∀ i, S i`, `toStructure` coincides with `piStructure`. -/
 theorem toStructure_pi_eq_piStructure {ι : Type*} (S : ι → Type*) [∀ i, AddIdempSemiring (S i)] :
     @toStructure (∀ i, S i) instPi = piStructure :=
@@ -488,13 +576,17 @@ variable {α β : Type*}
 /-- Binary addition term constructor `t₁ + t₂` in `addIdempSemiring`. -/
 def addTerm (t₁ t₂ : addIdempSemiring.Term α) : addIdempSemiring.Term α :=
   Term.func addIdempAddFunc ![t₁, t₂]
+
 theorem addTerm_def (t₁ t₂ : addIdempSemiring.Term α) :
     addTerm t₁ t₂ = Term.func addIdempAddFunc ![t₁, t₂] := rfl
+
 /-- Binary multiplication term constructor `t₁ * t₂` in `addIdempSemiring`. -/
 def mulTerm (t₁ t₂ : addIdempSemiring.Term α) : addIdempSemiring.Term α :=
   Term.func addIdempMulFunc ![t₁, t₂]
+
 theorem mulTerm_def (t₁ t₂ : addIdempSemiring.Term α) :
     mulTerm t₁ t₂ = Term.func addIdempMulFunc ![t₁, t₂] := rfl
+
 private lemma fin2_eta (x : Fin 2 → α) : x = ![x 0, x 1] := funext fun i ↦ by fin_cases i <;> rfl
 
 /-- Structural induction principle for `addIdempSemiring.Term α` via `var`, `addTerm`, `mulTerm`. -/
@@ -511,18 +603,24 @@ private lemma fin2_eta (x : Fin 2 → α) : x = ![x 0, x 1] := funext fun i ↦ 
 /-- Positive power term constructor `powSuccTerm t n` representing `t^(n+1)` (`n : ℕ`). -/
 def powSuccTerm (t : addIdempSemiring.Term α) : ℕ → addIdempSemiring.Term α
   | 0 => t | n + 1 => mulTerm (powSuccTerm t n) t
+
 theorem powSuccTerm_def (t : addIdempSemiring.Term α) :
     powSuccTerm t = fun n ↦ match n with | 0 => t | n + 1 => mulTerm (powSuccTerm t n) t := by
   ext (_ | _) <;> rfl
+
 @[simp, grind =] theorem powSuccTerm_zero (t : addIdempSemiring.Term α) : powSuccTerm t 0 = t := rfl
+
 @[simp, grind =] theorem powSuccTerm_succ (t : addIdempSemiring.Term α) (n : ℕ) :
     powSuccTerm t (n + 1) = mulTerm (powSuccTerm t n) t := rfl
+
 @[simp, grind =] theorem realize_addTerm {S : Type*} [Add S] [Mul S] [addIdempSemiring.Structure S]
     [CompatibleAddIdempSemiring S] (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
     (addTerm t₁ t₂).realize v = t₁.realize v + t₂.realize v := by simp [addTerm_def]
+
 @[simp, grind =] theorem realize_mulTerm {S : Type*} [Add S] [Mul S] [addIdempSemiring.Structure S]
     [CompatibleAddIdempSemiring S] (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
     (mulTerm t₁ t₂).realize v = t₁.realize v * t₂.realize v := by simp [mulTerm_def]
+
 @[simp, grind =] theorem realize_powSuccTerm {S : Type*} [Add S] [Mul S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S] (t : addIdempSemiring.Term α)
     (n : ℕ) (v : α → S) : (powSuccTerm t n).realize v = powSucc (t.realize v) n := by
@@ -537,6 +635,7 @@ theorem realize_eq_of_compatible {S : Type*} [Add S] [Mul S] {s₁ s₂ : addIde
   | var _ => rfl
   | add _ _ ih₁ ih₂ => rw [@realize_addTerm _ S _ _ s₁, @realize_addTerm _ S _ _ s₂, ih₁, ih₂]
   | mul _ _ ih₁ ih₂ => rw [@realize_mulTerm _ S _ _ s₁, @realize_mulTerm _ S _ _ s₂, ih₁, ih₂]
+
 /-- Compatible `addIdempSemiring.Structure`s on the same `(+, *)` satisfy the same equations. -/
 theorem satisfiesEquation_iff_of_compatible {S : Type*} [Add S] [Mul S]
     {s₁ s₂ : addIdempSemiring.Structure S} [@CompatibleAddIdempSemiring S _ _ s₁]
@@ -548,24 +647,30 @@ theorem satisfiesEquation_iff_of_compatible {S : Type*} [Add S] [Mul S]
     (σ : α → addIdempSemiring.Term β) :
     (addTerm t₁ t₂).subst σ = addTerm (t₁.subst σ) (t₂.subst σ) :=
   congrArg (Term.func addIdempAddFunc) (fin2_eta _)
+
 @[simp, grind =] theorem subst_mulTerm (t₁ t₂ : addIdempSemiring.Term α)
     (σ : α → addIdempSemiring.Term β) :
     (mulTerm t₁ t₂).subst σ = mulTerm (t₁.subst σ) (t₂.subst σ) :=
   congrArg (Term.func addIdempMulFunc) (fin2_eta _)
+
 @[simp, grind =] theorem subst_powSuccTerm (t : addIdempSemiring.Term α) (n : ℕ)
     (σ : α → addIdempSemiring.Term β) : (powSuccTerm t n).subst σ = powSuccTerm (t.subst σ) n := by
   induction n with | zero => rfl | succ _ ih => simp [ih]
+
 @[simp, grind =] theorem relabel_addTerm (t₁ t₂ : addIdempSemiring.Term α) (g : α → β) :
     (addTerm t₁ t₂).relabel g = addTerm (t₁.relabel g) (t₂.relabel g) :=
   congrArg (Term.func addIdempAddFunc) (fin2_eta _)
+
 @[simp, grind =] theorem relabel_mulTerm (t₁ t₂ : addIdempSemiring.Term α) (g : α → β) :
     (mulTerm t₁ t₂).relabel g = mulTerm (t₁.relabel g) (t₂.relabel g) :=
   congrArg (Term.func addIdempMulFunc) (fin2_eta _)
+
 /-- Compatibility of `Derives` with `addTerm`. -/
 theorem derives_addTerm {E : Set addIdempSemiring.FinEquation}
     {t₁ t₂ s₁ s₂ : addIdempSemiring.Term α} (h₁ : Derives E t₁ s₁) (h₂ : Derives E t₂ s₂) :
     Derives E (addTerm t₁ t₂) (addTerm s₁ s₂) :=
   Derives.func addIdempAddFunc fun i ↦ by fin_cases i <;> [exact h₁; exact h₂]
+
 /-- Compatibility of `Derives` with `mulTerm`. -/
 theorem derives_mulTerm {E : Set addIdempSemiring.FinEquation}
     {t₁ t₂ s₁ s₂ : addIdempSemiring.Term α} (h₁ : Derives E t₁ s₁) (h₂ : Derives E t₂ s₂) :
@@ -577,12 +682,15 @@ variable [DecidableEq α]
 @[simp, grind =] theorem varFinset_addTerm (t₁ t₂ : addIdempSemiring.Term α) :
     (addTerm t₁ t₂).varFinset = t₁.varFinset ∪ t₂.varFinset := by
   ext; simp [addTerm_def, Fin.exists_fin_two]
+
 @[simp, grind =] theorem varFinset_mulTerm (t₁ t₂ : addIdempSemiring.Term α) :
     (mulTerm t₁ t₂).varFinset = t₁.varFinset ∪ t₂.varFinset := by
   ext; simp [mulTerm_def, Fin.exists_fin_two]
+
 @[simp, grind =] theorem varFinset_powSuccTerm (t : addIdempSemiring.Term α) (n : ℕ) :
     (powSuccTerm t n).varFinset = t.varFinset := by
   induction n with | zero => rfl | succ _ ih => simp [ih]
+
 /-- Every term in the constant-free signature `addIdempSemiring` contains at least one variable. -/
 theorem varFinset_nonempty (t : addIdempSemiring.Term α) : t.varFinset.Nonempty := by
   induction t using term_ind with
@@ -592,7 +700,9 @@ end VarFinset
 
 /-- Absorption equation `t₁ ⪯ t₂`, encoded as `(t₁ + t₂, t₂)`. -/
 def absorbEq (t₁ t₂ : addIdempSemiring.Term α) : addIdempSemiring.Equation α := (addTerm t₁ t₂, t₂)
+
 theorem absorbEq_def (t₁ t₂ : addIdempSemiring.Term α) : absorbEq t₁ t₂ = (addTerm t₁ t₂, t₂) := rfl
+
 theorem satisfiesEquation_absorbEq_iff {S : Type*} [AddIdempSemiring S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S]
     (t₁ t₂ : addIdempSemiring.Term α) :
@@ -605,10 +715,12 @@ end TermOps
 inductive AiEquationalAxiom : Type
   | addAssoc | addComm | addIdemp | mulAssoc | leftDistrib | rightDistrib
   deriving DecidableEq
+
 /-- `Fintype` instance on `AiEquationalAxiom`. -/
 instance instFintypeAiEquationalAxiom : Fintype AiEquationalAxiom :=
   ⟨{.addAssoc, .addComm, .addIdemp, .mulAssoc, .leftDistrib, .rightDistrib},
    fun x ↦ by cases x <;> simp⟩
+
 /-- Finitary equation associated to each `AiEquationalAxiom`. -/
 def AiEquationalAxiom.toFinEquation : AiEquationalAxiom → addIdempSemiring.FinEquation
   | .addAssoc => ⟨3, addTerm (addTerm (.var 0) (.var 1)) (.var 2),
@@ -621,18 +733,23 @@ def AiEquationalAxiom.toFinEquation : AiEquationalAxiom → addIdempSemiring.Fin
       addTerm (mulTerm (.var 0) (.var 1)) (mulTerm (.var 0) (.var 2))⟩
   | .rightDistrib => ⟨3, mulTerm (addTerm (.var 0) (.var 1)) (.var 2),
       addTerm (mulTerm (.var 0) (.var 2)) (mulTerm (.var 1) (.var 2))⟩
+
 /-- The six finitary equations axiomatizing constant-free additively idempotent semirings. -/
 def aiAxioms : Finset addIdempSemiring.FinEquation :=
   Finset.univ.image AiEquationalAxiom.toFinEquation
+
 theorem aiAxioms_def : aiAxioms = Finset.univ.image AiEquationalAxiom.toFinEquation := rfl
+
 theorem mem_aiAxioms_of_axiom (ax : AiEquationalAxiom) : ax.toFinEquation ∈ aiAxioms :=
   Finset.mem_image.mpr ⟨ax, Finset.mem_univ ax, rfl⟩
+
 /-- Every compatible `AddIdempSemiring` satisfies all six axioms in `aiAxioms`. -/
 theorem satisfies_aiAxioms {S : Type*} [AddIdempSemiring S] [addIdempSemiring.Structure S]
     [CompatibleAddIdempSemiring S] : ∀ e ∈ aiAxioms, SatisfiesEquation S e.2.1 e.2.2 := by
   intro e he; rcases Finset.mem_image.mp he with ⟨ax, _, rfl⟩
   cases ax <;> dsimp [AiEquationalAxiom.toFinEquation] <;> intro v <;>
     simp [add_assoc, add_comm, mul_assoc, left_distrib, right_distrib]
+
 /-- `aiAxioms` is contained in `finEqTheory addIdempSemiring S` for every compatible `S`. -/
 theorem aiAxioms_subset_finEqTheory {S : Type*} [AddIdempSemiring S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S] :
@@ -643,6 +760,7 @@ private lemma realize_addTerm_raw {S α : Type*} [addIdempSemiring.Structure S]
     (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
     (addTerm t₁ t₂).realize v = Structure.funMap addIdempAddFunc ![t₁.realize v, t₂.realize v] :=
   (Term.realize_func _ _ _).trans (congrArg _ (fin2_eta _))
+
 private lemma realize_mulTerm_raw {S α : Type*} [addIdempSemiring.Structure S]
     (t₁ t₂ : addIdempSemiring.Term α) (v : α → S) :
     (mulTerm t₁ t₂).realize v = Structure.funMap addIdempMulFunc ![t₁.realize v, t₂.realize v] :=
@@ -671,6 +789,7 @@ private lemma realize_mulTerm_raw {S α : Type*} [addIdempSemiring.Structure S]
     right_distrib a b c := show mulOp (addOp a b) c = addOp (mulOp a c) (mulOp b c) by
       simpa [AiEquationalAxiom.toFinEquation, realize_addTerm_raw, realize_mulTerm_raw, addOp,
         mulOp] using hax .rightDistrib ![a, b, c] }
+
 /-- Compatibility of `addIdempSemiringOfModels` with the given `addIdempSemiring.Structure`. -/
 theorem compatible_addIdempSemiringOfModels (S : Type*) [addIdempSemiring.Structure S]
     (h : ∀ e ∈ aiAxioms, SatisfiesEquation S e.2.1 e.2.2) :
@@ -680,6 +799,7 @@ theorem compatible_addIdempSemiringOfModels (S : Type*) [addIdempSemiring.Struct
     (addIdempSemiringOfModels S h).toMul _
     (fun x ↦ congrArg (Structure.funMap addIdempAddFunc) (fin2_eta x))
     (fun x ↦ congrArg (Structure.funMap addIdempMulFunc) (fin2_eta x))
+
 /-- An `addIdempSemiring.Structure S` satisfies `aiAxioms` iff compatible with some
 `AddIdempSemiring S` instance. -/
 theorem models_aiAxioms_iff (S : Type*) [addIdempSemiring.Structure S] :
@@ -687,6 +807,7 @@ theorem models_aiAxioms_iff (S : Type*) [addIdempSemiring.Structure S] :
       ∃ inst : AddIdempSemiring S, @CompatibleAddIdempSemiring S inst.toAdd inst.toMul _ :=
   ⟨fun h ↦ ⟨addIdempSemiringOfModels S h, compatible_addIdempSemiringOfModels S h⟩,
    fun ⟨inst, hc⟩ ↦ @satisfies_aiAxioms S inst _ hc⟩
+
 /-- Every quotient of a compatible `AddIdempSemiring` by an `addIdempSemiring.Congruence`
 inherits a compatible `AddIdempSemiring` structure. -/
 @[instance_reducible] noncomputable def addIdempSemiringOfCongruence {S : Type*}
@@ -694,6 +815,7 @@ inherits a compatible `AddIdempSemiring` structure. -/
     (c : addIdempSemiring.Congruence S) : AddIdempSemiring c.Quotient :=
   addIdempSemiringOfModels c.Quotient fun e he ↦
     SatisfiesEquation.of_surjective c.quotMk c.quotMk_surjective (satisfies_aiAxioms e he)
+
 /-- Compatibility of `addIdempSemiringOfCongruence c` with `c.instStructureQuotient`. -/
 theorem compatible_addIdempSemiringOfCongruence {S : Type*} [AddIdempSemiring S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S]
@@ -705,8 +827,10 @@ theorem compatible_addIdempSemiringOfCongruence {S : Type*} [AddIdempSemiring S]
 def AbsorberExtension.someEmbedding (S : Type u) [AddIdempSemiring S] :
     S ↪[addIdempSemiring] AbsorberExtension S :=
   ⟨⟨.some, fun _ _ h ↦ by cases h; rfl⟩, fun f _ ↦ by cases f <;> rfl, fun r _ ↦ r.elim⟩
+
 theorem AbsorberExtension.someEmbedding_def (S : Type u) [AddIdempSemiring S] :
     (AbsorberExtension.someEmbedding S).toFun = AbsorberExtension.some := rfl
+
 @[simp, grind =] theorem AbsorberExtension.someEmbedding_apply {S : Type u} [AddIdempSemiring S]
     (a : S) : AbsorberExtension.someEmbedding S a = .some a := rfl
 
@@ -716,6 +840,7 @@ noncomputable instance instStructure {ι : Type u} {Q : ι → Type v} {top : �
     [∀ i, Add (Q i)] [∀ i, Mul (Q i)] : addIdempSemiring.Structure (ZeroDirectSum Q top) where
   funMap | .add, x => x 0 + x 1 | .mul, x => x 0 * x 1
   RelMap r _ := r.elim
+
 /-- `ZeroDirectSum.instStructure` is compatible with `+` and `*` on `ZeroDirectSum Q top`. -/
 instance instCompatible {ι : Type u} {Q : ι → Type v} {top : ∀ i, Q i}
     [∀ i, Add (Q i)] [∀ i, Mul (Q i)] : CompatibleAddIdempSemiring (ZeroDirectSum Q top) :=
@@ -729,20 +854,26 @@ noncomputable def inl (htop : ∀ i, IsAbsorbingTop (top i)) (i : ι) :
   ⟨⟨ofComp i, ofComp_injective i⟩,
    fun f x ↦ by cases f <;> [exact ofComp_add htop i _ _; exact ofComp_mul htop i _ _],
    fun r _ ↦ r.elim⟩
+
 theorem inl_def (htop : ∀ i, IsAbsorbingTop (top i)) (i : ι) :
     (inl htop i).toFun = ofComp (Q := Q) (top := top) i := rfl
+
 @[simp, grind =] theorem inl_apply (htop : ∀ i, IsAbsorbingTop (top i)) (i : ι) (a : Q i) :
     inl htop i a = ofComp (Q := Q) (top := top) i a := rfl
+
 /-- Subdirect `addIdempSemiring`-embedding `ZeroDirectSum Q top ↪ ∀ i, Q i` via `coord`. -/
 noncomputable def toPi (htop : ∀ i, IsAbsorbingTop (top i)) :
     ZeroDirectSum Q top ↪[addIdempSemiring] ∀ i, Q i :=
   ⟨⟨coord, fun _ _ h ↦ ext_coord (congrFun h)⟩,
    fun f x ↦ by cases f <;> funext k <;> [exact coord_add htop _ _ k; exact coord_mul htop _ _ k],
    fun r _ ↦ r.elim⟩
+
 theorem toPi_def (htop : ∀ i, IsAbsorbingTop (top i)) :
     (toPi htop).toFun = coord (Q := Q) (top := top) := rfl
+
 @[simp, grind =] theorem toPi_apply (htop : ∀ i, IsAbsorbingTop (top i))
     (x : ZeroDirectSum Q top) (i : ι) : toPi htop x i = x.coord i := rfl
+
 /-- The equational theory of `ZeroDirectSum Q top` is `⋂ i, finEqTheory (Q i)`. -/
 theorem finEqTheory_eq_iInter (htop : ∀ i, IsAbsorbingTop (top i)) :
     finEqTheory addIdempSemiring (ZeroDirectSum Q top) = ⋂ i, finEqTheory addIdempSemiring (Q i) :=
@@ -777,11 +908,13 @@ theorem derives_aiAxioms_union_iff {E : Set addIdempSemiring.FinEquation} {n : �
   exact (@satisfiesEquation_iff_of_compatible (Fin n) A instA.toAdd instA.toMul
     (@toStructure A instA) A.str (@instCompatibleToStructure A instA) hcomp t₁ t₂).mp
     (@h A instA hE)
+
 /-- Semantic completeness of `aiAxioms` alone across all `AddIdempSemiring`s in universe `u`. -/
 theorem derives_aiAxioms_iff {n : ℕ} {t₁ t₂ : addIdempSemiring.Term (Fin n)} :
     Derives (aiAxioms : Set addIdempSemiring.FinEquation) t₁ t₂ ↔
       ∀ (T : Type u) [AddIdempSemiring T], SatisfiesEquation T t₁ t₂ := by
   simpa using derives_aiAxioms_union_iff.{u} (E := ∅) (t₁ := t₁) (t₂ := t₂)
+
 /-- Relative finite-basis characterization: `IsFinitelyBased` holds iff some finite subset `F` of
 `finEqTheory S` together with `aiAxioms` derives every identity of `S`. -/
 theorem isFinitelyBased_iff_exists_finset_derives {S : Type*} [AddIdempSemiring S]
@@ -798,6 +931,7 @@ theorem isFinitelyBased_iff_exists_finset_derives {S : Type*} [AddIdempSemiring 
   exact exists_congr fun F ↦ by
     rw [Finset.coe_union, isBasisFor_iff, Set.union_subset_iff,
       and_iff_right (aiAxioms_subset_finEqTheory (S := S))]
+
 /-- Semantic criterion for `aiAxioms ∪ E` to form an equational basis of `S`. -/
 theorem isBasisFor_aiAxioms_union_of_aiModels {S : Type*} [AddIdempSemiring S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S]
@@ -808,6 +942,7 @@ theorem isBasisFor_aiAxioms_union_of_aiModels {S : Type*} [AddIdempSemiring S]
       (finEqTheory addIdempSemiring S) :=
   ⟨Set.union_subset aiAxioms_subset_finEqTheory fun e he ↦ mem_finEqTheory_iff.mpr (hS e he),
    fun e he ↦ (derives_aiAxioms_union_iff.{0}).mpr (hmod e he)⟩
+
 /-- Semantic finite-basis criterion for an `AddIdempSemiring` from a finite axiom set `F`. -/
 theorem isFinitelyBased_of_finset_aiModels {S : Type*} [AddIdempSemiring S]
     [addIdempSemiring.Structure S] [CompatibleAddIdempSemiring S]
@@ -832,22 +967,28 @@ def reverse : addIdempSemiring.Term α → addIdempSemiring.Term α
   | .var a => .var a
   | .func .add ts => AddIdempSemiring.addTerm (reverse (ts 0)) (reverse (ts 1))
   | .func .mul ts => AddIdempSemiring.mulTerm (reverse (ts 1)) (reverse (ts 0))
+
 @[simp, grind =] theorem reverse_var (a : α) :
     (Term.var a : addIdempSemiring.Term α).reverse = .var a := rfl
+
 @[simp, grind =] theorem reverse_addTerm (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.addTerm t₁ t₂).reverse = AddIdempSemiring.addTerm t₁.reverse t₂.reverse := rfl
+
 @[simp, grind =] theorem reverse_mulTerm (t₁ t₂ : addIdempSemiring.Term α) :
     (AddIdempSemiring.mulTerm t₁ t₂).reverse = AddIdempSemiring.mulTerm t₂.reverse t₁.reverse := rfl
+
 /-- Syntactic term reversal is an involution. -/
 @[simp] theorem reverse_reverse (t : addIdempSemiring.Term α) : t.reverse.reverse = t := by
   induction t using AddIdempSemiring.term_ind with
   | var _ => rfl | add _ _ ih₁ ih₂ => simp [ih₁, ih₂] | mul _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Term reversal commutes with syntactic substitution `Term.subst`. -/
 @[simp, grind =] theorem reverse_subst (t : addIdempSemiring.Term α)
     (σ : α → addIdempSemiring.Term β) :
     (t.subst σ).reverse = t.reverse.subst (fun a ↦ (σ a).reverse) := by
   induction t using AddIdempSemiring.term_ind with
   | var _ => rfl | add _ _ ih₁ ih₂ => simp [ih₁, ih₂] | mul _ _ ih₁ ih₂ => simp [ih₁, ih₂]
+
 /-- Term reversal preserves `varFinset`. -/
 @[simp, grind =] theorem varFinset_reverse [DecidableEq α] (t : addIdempSemiring.Term α) :
     t.reverse.varFinset = t.varFinset := by
@@ -861,11 +1002,16 @@ section OppositeDuality
 /-- Syntactic reversal of a finitary `addIdempSemiring`-equation, reversing both sides. -/
 def reverseFinEq (e : addIdempSemiring.FinEquation) : addIdempSemiring.FinEquation :=
   ⟨e.1, e.2.1.reverse, e.2.2.reverse⟩
+
 theorem reverseFinEq_def (e : addIdempSemiring.FinEquation) :
     reverseFinEq e = ⟨e.1, e.2.1.reverse, e.2.2.reverse⟩ := rfl
+
 @[simp, grind =] theorem reverseFinEq_fst (e) : (reverseFinEq e).1 = e.1 := rfl
+
 @[simp, grind =] theorem reverseFinEq_lhs (e) : (reverseFinEq e).2.1 = e.2.1.reverse := rfl
+
 @[simp, grind =] theorem reverseFinEq_rhs (e) : (reverseFinEq e).2.2 = e.2.2.reverse := rfl
+
 @[simp] theorem reverseFinEq_involutive (e) : reverseFinEq (reverseFinEq e) = e := by
   rcases e with ⟨_, _, _⟩; simp [reverseFinEq]
 
@@ -876,6 +1022,7 @@ theorem realize_reverse_mulOpposite {S α : Type*} [AddIdempSemiring S]
   induction t using term_ind with
   | var _ => rfl | add _ _ ih₁ ih₂ => simp [ih₁, ih₂]
   | mul _ _ ih₁ ih₂ => simp [ih₁, ih₂, ← MulOpposite.op_mul]
+
 /-- `Sᵐᵒᵖ` satisfies `t₁ ≈ t₂` if and only if `S` satisfies `t₁.reverse ≈ t₂.reverse`. -/
 theorem satisfiesEquation_mulOpposite_iff {S α : Type*} [AddIdempSemiring S]
     (t₁ t₂ : addIdempSemiring.Term α) :
@@ -886,10 +1033,12 @@ theorem satisfiesEquation_mulOpposite_iff {S α : Type*} [AddIdempSemiring S]
     rw [hv, ← Term.reverse_reverse t₁, ← Term.reverse_reverse t₂,
       realize_reverse_mulOpposite, realize_reverse_mulOpposite]
     exact congrArg MulOpposite.op (h (MulOpposite.unop ∘ v))
+
 theorem mem_finEqTheory_mulOpposite_iff {S : Type*} [AddIdempSemiring S]
     {e : addIdempSemiring.FinEquation} :
     e ∈ finEqTheory addIdempSemiring Sᵐᵒᵖ ↔ reverseFinEq e ∈ finEqTheory addIdempSemiring S :=
   satisfiesEquation_mulOpposite_iff e.2.1 e.2.2
+
 /-- Equational derivations in `addIdempSemiring` transport across `reverseFinEq`/`Term.reverse`. -/
 theorem derives_reverse {E : Set addIdempSemiring.FinEquation} {α : Type*}
     {t₁ t₂ : addIdempSemiring.Term α} (h : Derives E t₁ t₂) :
@@ -903,10 +1052,12 @@ theorem derives_reverse {E : Set addIdempSemiring.FinEquation} {α : Type*}
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
   | func f _ ih =>
     cases f <;> [exact derives_addTerm (ih 0) (ih 1); exact derives_mulTerm (ih 1) (ih 0)]
+
 /-- `IsBasisFor` is preserved under `Set.image reverseFinEq`. -/
 theorem isBasisFor_image_reverseFinEq {E T : Set addIdempSemiring.FinEquation}
     (h : IsBasisFor E T) : IsBasisFor (reverseFinEq '' E) (reverseFinEq '' T) :=
   ⟨Set.image_mono h.1, fun _ ⟨e, he, hde⟩ ↦ hde ▸ derives_reverse (h.2 e he)⟩
+
 theorem finEqTheory_mulOpposite_eq_image_reverseFinEq (S : Type*) [AddIdempSemiring S] :
     finEqTheory addIdempSemiring Sᵐᵒᵖ = reverseFinEq '' finEqTheory addIdempSemiring S := by
   ext e; simp only [mem_finEqTheory_mulOpposite_iff, Set.mem_image]
@@ -917,24 +1068,28 @@ private def mulOppositeMulOppositeEquiv (S : Type u) [AddIdempSemiring S] :
     Sᵐᵒᵖᵐᵒᵖ ≃[addIdempSemiring] S :=
   ⟨⟨fun x ↦ x.unop.unop, fun y ↦ .op (.op y), fun _ ↦ rfl, fun _ ↦ rfl⟩,
    fun f _ ↦ by cases f <;> rfl, fun r _ ↦ r.elim⟩
+
 private lemma isFinitelyBased_mulOpposite_of_isFinitelyBased {S : Type u} [AddIdempSemiring S]
     (h : IsFinitelyBased addIdempSemiring S) : IsFinitelyBased addIdempSemiring Sᵐᵒᵖ := by
   classical rcases h with ⟨F, hF⟩
   exact ⟨F.image reverseFinEq, by
     rw [Finset.coe_image, finEqTheory_mulOpposite_eq_image_reverseFinEq]
     exact isBasisFor_image_reverseFinEq hF⟩
+
 /-- `Sᵐᵒᵖ` is finitely based if and only if `S` is finitely based. -/
 @[simp] theorem isFinitelyBased_mulOpposite_iff {S : Type u} [AddIdempSemiring S] :
     IsFinitelyBased addIdempSemiring Sᵐᵒᵖ ↔ IsFinitelyBased addIdempSemiring S :=
   ⟨fun h ↦ (mulOppositeMulOppositeEquiv S).isFinitelyBased_iff.mp
     (isFinitelyBased_mulOpposite_of_isFinitelyBased h),
    isFinitelyBased_mulOpposite_of_isFinitelyBased⟩
+
 private lemma isBoundedVarBased_mulOpposite_of_isBoundedVarBased {S : Type u} [AddIdempSemiring S]
     (h : IsBoundedVarBased (finEqTheory addIdempSemiring S)) :
     IsBoundedVarBased (finEqTheory addIdempSemiring Sᵐᵒᵖ) := by
   rcases h with ⟨k, E, hk, hE⟩
   exact ⟨k, reverseFinEq '' E, fun _ ⟨e, he, eq⟩ ↦ eq ▸ hk e he, by
     rw [finEqTheory_mulOpposite_eq_image_reverseFinEq]; exact isBasisFor_image_reverseFinEq hE⟩
+
 /-- `finEqTheory addIdempSemiring Sᵐᵒᵖ` is bounded-variable based iff `finEqTheory S` is. -/
 @[simp] theorem isBoundedVarBased_finEqTheory_mulOpposite_iff {S : Type u} [AddIdempSemiring S] :
     IsBoundedVarBased (finEqTheory addIdempSemiring Sᵐᵒᵖ) ↔
@@ -948,10 +1103,13 @@ def mulOppositeProdEquiv (S T : Type*) [AddIdempSemiring S] [AddIdempSemiring T]
     (S × T)ᵐᵒᵖ ≃[addIdempSemiring] Sᵐᵒᵖ × Tᵐᵒᵖ :=
   ⟨⟨fun x ↦ (.op x.unop.1, .op x.unop.2), fun p ↦ .op (p.1.unop, p.2.unop),
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun f _ ↦ by cases f <;> rfl, fun r _ ↦ r.elim⟩
+
 theorem mulOppositeProdEquiv_def (S T : Type*) [AddIdempSemiring S] [AddIdempSemiring T] :
     (mulOppositeProdEquiv S T).toFun = fun x ↦ (.op x.unop.1, .op x.unop.2) := rfl
+
 @[simp] theorem mulOppositeProdEquiv_apply {S T : Type*} [AddIdempSemiring S] [AddIdempSemiring T]
     (x : (S × T)ᵐᵒᵖ) : mulOppositeProdEquiv S T x = (.op x.unop.1, .op x.unop.2) := rfl
+
 @[simp] theorem mulOppositeProdEquiv_symm_apply {S T : Type*} [AddIdempSemiring S]
     [AddIdempSemiring T] (p : Sᵐᵒᵖ × Tᵐᵒᵖ) :
     (mulOppositeProdEquiv S T).symm p = .op (p.1.unop, p.2.unop) := rfl
@@ -964,16 +1122,19 @@ private instance : AddIdempSemiring PUnit :=
   { add _ _ := .unit, mul _ _ := .unit, add_assoc _ _ _ := rfl, add_comm _ _ := rfl,
     add_self _ := rfl, mul_assoc _ _ _ := rfl, left_distrib _ _ _ := rfl,
     right_distrib _ _ _ := rfl }
+
 /-- Positive witness for `AddIdempSemiring` on a nontrivial carrier (`AbsorberExtension PUnit`). -/
 theorem exists_nontrivial_addIdempSemiring :
     ∃ (S : Type) (_ : AddIdempSemiring S), Nontrivial S :=
   ⟨AbsorberExtension PUnit, inferInstance, inferInstance⟩
+
 /-- Positive and negative witnesses for `IsAbsorbingTop` on `AbsorberExtension PUnit`. -/
 theorem exists_nontrivial_isAbsorbingTop_and_not :
     ∃ (S : Type) (_ : AddIdempSemiring S) (_ : Nontrivial S) (t u : S),
       IsAbsorbingTop t ∧ ¬ IsAbsorbingTop u :=
   ⟨AbsorberExtension PUnit, inferInstance, inferInstance, .infty, .some .unit,
     by simp, fun h ↦ by cases h.add_top .infty⟩
+
 /-- Negative witness for `models_aiAxioms_iff` on a nontrivial carrier (`Bool` with `xor`). -/
 theorem exists_nontrivial_not_models_aiAxioms :
     ∃ (S : Type) (_ : Nontrivial S) (str : addIdempSemiring.Structure S),

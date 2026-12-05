@@ -126,23 +126,27 @@ theorem sphereHarmonicCoeff_eq_inner (n : ℕ)
 
 @[simp] theorem sphereHarmonicCoeff_zero (n : ℕ) (idx : SphereHarmonicIdx n) :
     sphereHarmonicCoeff n 0 idx = 0 := by simp [sphereHarmonicCoeff_def]
+
 @[simp] theorem sphereHarmonicCoeff_add (n : ℕ)
     (f g : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))).toSphere)
     (idx : SphereHarmonicIdx n) :
     sphereHarmonicCoeff n (f + g) idx =
       sphereHarmonicCoeff n f idx + sphereHarmonicCoeff n g idx := by
   simp [sphereHarmonicCoeff_def]
+
 @[simp] theorem sphereHarmonicCoeff_sub (n : ℕ)
     (f g : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))).toSphere)
     (idx : SphereHarmonicIdx n) :
     sphereHarmonicCoeff n (f - g) idx =
       sphereHarmonicCoeff n f idx - sphereHarmonicCoeff n g idx := by
   simp [sphereHarmonicCoeff_def]
+
 @[simp] theorem sphereHarmonicCoeff_neg (n : ℕ)
     (f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))).toSphere)
     (idx : SphereHarmonicIdx n) :
     sphereHarmonicCoeff n (-f) idx = -sphereHarmonicCoeff n f idx := by
   simp [sphereHarmonicCoeff_def]
+
 @[simp] theorem sphereHarmonicCoeff_smul (n : ℕ) (c : ℝ)
     (f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin (n + 1)))).toSphere)
     (idx : SphereHarmonicIdx n) :
@@ -277,12 +281,16 @@ instance instSMulIntSphereSobolevH (s n : ℕ) : SMul ℤ (SphereSobolevH s n) :
     rw [← Int.cast_smul_eq_zsmul ℝ k u.toLp]; exact ((k : ℝ) • u).summable_weight⟩⟩
 
 @[simp] theorem SphereSobolevH.zero_toLp (s n : ℕ) : (0 : SphereSobolevH s n).toLp = 0 := rfl
+
 @[simp] theorem SphereSobolevH.add_toLp {s n : ℕ} (u v : SphereSobolevH s n) :
     (u + v).toLp = u.toLp + v.toLp := rfl
+
 @[simp] theorem SphereSobolevH.neg_toLp {s n : ℕ} (u : SphereSobolevH s n) :
     (-u).toLp = -u.toLp := rfl
+
 @[simp] theorem SphereSobolevH.sub_toLp {s n : ℕ} (u v : SphereSobolevH s n) :
     (u - v).toLp = u.toLp - v.toLp := rfl
+
 @[simp] theorem SphereSobolevH.smul_toLp {s n : ℕ} (c : ℝ) (u : SphereSobolevH s n) :
     (c • u).toLp = c • u.toLp := rfl
 
@@ -433,6 +441,7 @@ def toLpCLM (s n : ℕ) :
     1 (fun u ↦ by simpa using norm_toLp_le s n u)
 
 @[simp] theorem toLpCLM_apply (s n : ℕ) (u : SphereSobolevH s n) : toLpCLM s n u = u.toLp := by rfl
+
 theorem norm_toLpCLM_le (s n : ℕ) : ‖toLpCLM s n‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -838,6 +847,7 @@ theorem gjmsSpectralForm_comm (m n : ℕ) (u v : SphereSobolevH m n) :
 
 @[simp] theorem gjmsSpectralForm_zero_left (m n : ℕ) (v : SphereSobolevH m n) :
     gjmsSpectralForm m n 0 v = 0 := by simp [gjmsSpectralForm_def]
+
 @[simp] theorem gjmsSpectralForm_zero_right (m n : ℕ) (u : SphereSobolevH m n) :
     gjmsSpectralForm m n u 0 = 0 := by simp [gjmsSpectralForm_def]
 

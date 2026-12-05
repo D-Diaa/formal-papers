@@ -9,12 +9,12 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import TauCeti.Topology.Compactification.OnePoint.Nhds
 
 /-!
-# Longitude Curves and Circle Projections on `HandleSurface g`
+# Longitude Curves and Longitude Circle Projections on `HandleSurface g`
 
-Constructs the canonical longitude curves `handleLongitudeCurve g j` on `HandleSurface g`, the
-elementary circle projections `handleLongitudeProj g j` (`π_j`) and `handleMeridianProj g j`
-(`σ_j`), and proves essentiality and ambient-isotopy separation of all canonical seam and
-longitude curves via `Circle.degree`.
+Constructs the canonical longitude curves `handleLongitudeCurve g j` on `HandleSurface g`, proves
+that they are pairwise disjoint simple closed curves meeting the corresponding seam curves in a
+single point, and constructs the longitude circle projections `handleLongitudeProj g j` (`π_j`)
+together with their degree and seam-value properties.
 
 ## Main declarations
 
@@ -24,12 +24,10 @@ longitude curves via `Circle.degree`.
   `TopologicalSpace.handleSeamCurve_inter_handleLongitudeCurve`,
   `TopologicalSpace.disjoint_handleSeamCurve_handleLongitudeCurve_of_ne`,
   `TopologicalSpace.pairwise_disjoint_handleLongitudeCurve`
-- `TopologicalSpace.handleLongitudeProj`, `TopologicalSpace.handleMeridianProj`
-- `TopologicalSpace.isEssentialSimpleClosedCurve_handleSeamCurve`,
-  `TopologicalSpace.isEssentialSimpleClosedCurve_handleLongitudeCurve`,
-  `TopologicalSpace.not_isAmbientlyIsotopicSet_handleSeam_ne`,
-  `TopologicalSpace.not_isAmbientlyIsotopicSet_handleSeam_handleLongitude_ne`,
-  `TopologicalSpace.not_disjoint_handleSeam_of_isAmbientlyIsotopicSet_handleLongitude`
+- `TopologicalSpace.handleLongitudeProj`,
+  `TopologicalSpace.handleLongitudeProj_ne_neg_one_of_notMem_seam`,
+  `TopologicalSpace.degree_handleLongitudeProj_comp_longitudeLoop`,
+  `TopologicalSpace.handleLongitudeProj_apply_of_mem_seam_ne`
 -/
 
 @[expose] public section
@@ -400,7 +398,7 @@ theorem pairwise_disjoint_handleLongitudeCurve (g : ℕ) :
 
 end LongitudeCurves
 
-/-! ### Section 2: Circle Projections `π_j`, `σ_j`, Essentiality, and Isotopy Separation -/
+/-! ### Section 2: Longitude Circle Projection `π_j` -/
 
 section CircleProjections
 

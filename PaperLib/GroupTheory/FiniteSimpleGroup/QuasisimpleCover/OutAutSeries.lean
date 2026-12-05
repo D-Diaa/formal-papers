@@ -93,16 +93,21 @@ section Extractors
 variable {T : Type*} [Group T] {D DF : Subgroup (MulAut.OutAut T)}
 /-- Normality of the diagonal subgroup $D \trianglelefteq \mathrm{Out}(T)$. -/
 theorem normal_left (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) : D.Normal := h.1
+
 /-- Normality of the diagonal-by-field subgroup $DF \trianglelefteq \mathrm{Out}(T)$. -/
 theorem normal_right (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) : DF.Normal := h.2.1
+
 /-- Inclusion $D \le DF$ in a diagonal–field–graph series. -/
 theorem le (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) : D ≤ DF := h.2.2.1
+
 /-- Commutativity of $D$ in a diagonal–field–graph series. -/
 theorem isMulCommutative (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) :
     IsMulCommutative D := h.2.2.2.1
+
 /-- Cyclicity of $DF / D$ in a diagonal–field–graph series. -/
 theorem isCyclic_quotient (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) :
     have := h.normal_left; IsCyclic (↥DF ⧸ D.subgroupOf DF) := h.2.2.2.2.1
+
 /-- Metabelianness $(\mathrm{Out}(T) / DF)^{(2)} = \bot$ of the graph outer quotient. -/
 theorem derivedSeries_quotient_two (h : MulAut.OutAut.IsDiagonalFieldGraphSeries D DF) :
     have := h.normal_right; Subgroup.derivedSeries (MulAut.OutAut T ⧸ DF) 2 = ⊥ := h.2.2.2.2.2

@@ -287,7 +287,9 @@ theorem toContinuousMap_apply (f : ModulatedExpSchwartz M) (g : G) :
 
 /-- Zero function in `ModulatedExpSchwartz M`. -/
 noncomputable instance instZero : Zero (ModulatedExpSchwartz M) := ⟨⟨0⟩⟩
+
 noncomputable instance instInhabited : Inhabited (ModulatedExpSchwartz M) := ⟨0⟩
+
 instance instIsZeroApply : IsZeroApply (ModulatedExpSchwartz M) where
   zero_apply x := by
     change (0 : ExpSchwartzMap ℝ C(M.kerSubgroup, ℂ)) (M.logNorm x) (M.kerPart x) = 0
@@ -295,6 +297,7 @@ instance instIsZeroApply : IsZeroApply (ModulatedExpSchwartz M) where
 
 /-- Addition in `ModulatedExpSchwartz M`. -/
 noncomputable instance instAdd : Add (ModulatedExpSchwartz M) := ⟨fun f g ↦ ⟨f.slice + g.slice⟩⟩
+
 instance instIsAddApply : IsAddApply (ModulatedExpSchwartz M) where
   add_apply f g x := by
     change (f.slice + g.slice) (M.logNorm x) (M.kerPart x) = f x + g x
@@ -303,6 +306,7 @@ instance instIsAddApply : IsAddApply (ModulatedExpSchwartz M) where
 
 /-- Negation in `ModulatedExpSchwartz M`. -/
 noncomputable instance instNeg : Neg (ModulatedExpSchwartz M) := ⟨fun f ↦ ⟨-f.slice⟩⟩
+
 instance instIsNegApply : IsNegApply (ModulatedExpSchwartz M) where
   neg_apply f x := by
     change (-f.slice) (M.logNorm x) (M.kerPart x) = -f x
@@ -311,6 +315,7 @@ instance instIsNegApply : IsNegApply (ModulatedExpSchwartz M) where
 
 /-- Subtraction in `ModulatedExpSchwartz M`. -/
 noncomputable instance instSub : Sub (ModulatedExpSchwartz M) := ⟨fun f g ↦ ⟨f.slice - g.slice⟩⟩
+
 instance instIsSubApply : IsSubApply (ModulatedExpSchwartz M) where
   sub_apply f g x := by
     change (f.slice - g.slice) (M.logNorm x) (M.kerPart x) = f x - g x
@@ -319,6 +324,7 @@ instance instIsSubApply : IsSubApply (ModulatedExpSchwartz M) where
 
 /-- Natural scalar multiplication on `ModulatedExpSchwartz M`. -/
 noncomputable instance instNSMul : SMul ℕ (ModulatedExpSchwartz M) := ⟨fun n f ↦ ⟨n • f.slice⟩⟩
+
 instance instIsNSMulApply : IsSMulApply ℕ (ModulatedExpSchwartz M) where
   smul_apply f n x := by
     change (n • f.slice) (M.logNorm x) (M.kerPart x) = n • f x
@@ -327,6 +333,7 @@ instance instIsNSMulApply : IsSMulApply ℕ (ModulatedExpSchwartz M) where
 
 /-- Integer scalar multiplication on `ModulatedExpSchwartz M`. -/
 noncomputable instance instZSMul : SMul ℤ (ModulatedExpSchwartz M) := ⟨fun n f ↦ ⟨n • f.slice⟩⟩
+
 instance instIsZSMulApply : IsSMulApply ℤ (ModulatedExpSchwartz M) where
   smul_apply f n x := by
     change (n • f.slice) (M.logNorm x) (M.kerPart x) = n • f x

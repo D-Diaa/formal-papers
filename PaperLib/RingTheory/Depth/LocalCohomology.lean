@@ -45,17 +45,21 @@ variable {R : Type*} [CommSemiring R]
 @[expose]
 def powerTorsion (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M] : Submodule R M :=
   ⨆ n : ℕ, Submodule.torsionBySet R M ↑(I ^ n)
+
 /-- Equational unfolding of `Ideal.powerTorsion`. -/
 theorem powerTorsion_def (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M] :
     I.powerTorsion M = ⨆ n : ℕ, Submodule.torsionBySet R M ↑(I ^ n) := rfl
+
 /-- For every `n : ℕ`, `Submodule.torsionBySet R M ↑(I ^ n) ≤ I.powerTorsion M`. -/
 theorem torsionBySet_pow_le_powerTorsion (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M]
     (n : ℕ) : Submodule.torsionBySet R M ↑(I ^ n) ≤ I.powerTorsion M :=
   le_iSup (fun k : ℕ ↦ Submodule.torsionBySet R M ↑(I ^ k)) n
+
 /-- The `I`-torsion submodule `Submodule.torsionBySet R M I` is contained in `I.powerTorsion M`. -/
 theorem torsionBySet_le_powerTorsion (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M] :
     Submodule.torsionBySet R M I ≤ I.powerTorsion M := by
   simpa only [pow_one] using I.torsionBySet_pow_le_powerTorsion M 1
+
 /-- Membership in `I.powerTorsion M` holds iff membership in `Submodule.torsionBySet R M ↑(I ^ n)`
 for some `n : ℕ`. -/
 theorem mem_powerTorsion_iff_mem_torsionBySet {I : Ideal R} {M : Type*} [AddCommMonoid M]
@@ -64,12 +68,14 @@ theorem mem_powerTorsion_iff_mem_torsionBySet {I : Ideal R} {M : Type*} [AddComm
   have hmono : Monotone fun n : ℕ ↦ Submodule.torsionBySet R M ↑(I ^ n) :=
     fun _ _ hij ↦ Submodule.torsionBySet_le_torsionBySet_of_subset (Ideal.pow_le_pow_right hij)
   exact Submodule.mem_iSup_of_directed _ hmono.directed_le
+
 /-- An element `m : M` lies in `I.powerTorsion M` iff `I ^ n` annihilates `m` for some `n : ℕ`. -/
 @[grind =]
 theorem mem_powerTorsion_iff {I : Ideal R} {M : Type*} [AddCommMonoid M] [Module R M] {m : M} :
     m ∈ I.powerTorsion M ↔ ∃ n : ℕ, ∀ a ∈ I ^ n, a • m = 0 := by
   rw [mem_powerTorsion_iff_mem_torsionBySet]; exact exists_congr fun _ ↦ by
     simp only [Submodule.mem_torsionBySet_iff, Subtype.forall, SetLike.mem_coe]
+
 /-- With respect to the unit ideal `⊤`, `powerTorsion` is `⊥`. -/
 @[simp]
 theorem powerTorsion_top (M : Type*) [AddCommMonoid M] [Module R M] :
@@ -77,12 +83,14 @@ theorem powerTorsion_top (M : Type*) [AddCommMonoid M] [Module R M] :
   rw [eq_bot_iff]; intro m hm; obtain ⟨n, hn⟩ := mem_powerTorsion_iff.mp hm
   rw [Submodule.mem_bot, ← one_smul R m]
   exact hn 1 (by simpa only [one_pow] using Ideal.pow_mem_pow (Submodule.mem_top : (1 : R) ∈ ⊤) n)
+
 /-- With respect to the zero ideal `⊥`, `powerTorsion` is `⊤`. -/
 @[simp]
 theorem powerTorsion_bot (M : Type*) [AddCommMonoid M] [Module R M] :
     (⊥ : Ideal R).powerTorsion M = ⊤ := by
   rw [eq_top_iff]; intro m _; refine mem_powerTorsion_iff.mpr ⟨1, fun a ha ↦ ?_⟩
   rw [pow_one, Ideal.mem_bot] at ha; rw [ha, zero_smul]
+
 /-- For any nonzero exponent `k ≠ 0`, `(I ^ k).powerTorsion M = I.powerTorsion M`. -/
 @[simp]
 theorem powerTorsion_pow (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M] {k : ℕ}
@@ -92,15 +100,18 @@ theorem powerTorsion_pow (I : Ideal R) (M : Type*) [AddCommMonoid M] [Module R M
     fun ⟨n, hn⟩ ↦ ⟨n, fun a ha ↦ hn a ?_⟩⟩
   rw [← pow_mul] at ha
   exact Ideal.pow_le_pow_right (Nat.le_mul_of_pos_left n (Nat.pos_of_ne_zero hk)) ha
+
 /-- Ideal-power torsion is antitone in the ideal: `I ≤ J → J.powerTorsion M ≤ I.powerTorsion M`. -/
 theorem powerTorsion_le_powerTorsion_of_le {I J : Ideal R} (h : I ≤ J) (M : Type*)
     [AddCommMonoid M] [Module R M] : J.powerTorsion M ≤ I.powerTorsion M := by
   intro m hm; obtain ⟨n, hn⟩ := mem_powerTorsion_iff.mp hm
   exact mem_powerTorsion_iff.mpr ⟨n, fun a ha ↦ hn a (Ideal.pow_right_mono h n ha)⟩
+
 /-- `I ↦ I.powerTorsion M` is `Antitone` on `Ideal R`. -/
 theorem powerTorsion_anti (M : Type*) [AddCommMonoid M] [Module R M] :
     Antitone fun I : Ideal R ↦ I.powerTorsion M :=
   fun _ _ h ↦ powerTorsion_le_powerTorsion_of_le h M
+
 /-- Any `R`-linear map `f : M →ₗ[R] N` sends `I.powerTorsion M` into `I.powerTorsion N`. -/
 theorem map_powerTorsion_le (I : Ideal R) {M N : Type*} [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :
@@ -118,6 +129,7 @@ def powerTorsionFunctor : ModuleCat.{u} R ⥤ ModuleCat.{u} R where
     I.map_powerTorsion_le f.hom (Submodule.mem_map_of_mem hx)
   map_id _ := by ext ⟨x, hx⟩; rfl
   map_comp _ _ := by ext ⟨x, hx⟩; rfl
+
 /-- Equational unfolding of `Ideal.powerTorsionFunctor`. -/
 theorem powerTorsionFunctor_def : I.powerTorsionFunctor =
     { obj := fun M ↦ ModuleCat.of R (I.powerTorsion M)
@@ -125,9 +137,11 @@ theorem powerTorsionFunctor_def : I.powerTorsionFunctor =
         I.map_powerTorsion_le f.hom (Submodule.mem_map_of_mem hx)
       map_id := fun _ ↦ by ext ⟨x, hx⟩; rfl
       map_comp := fun _ _ ↦ by ext ⟨x, hx⟩; rfl } := rfl
+
 /-- Object evaluation of `Ideal.powerTorsionFunctor`. -/
 theorem powerTorsionFunctor_obj (M : ModuleCat.{u} R) :
     I.powerTorsionFunctor.obj M = ModuleCat.of R (I.powerTorsion M) := rfl
+
 /-- Action of `I.powerTorsionFunctor.map f` on an element `x : I.powerTorsion M`. -/
 @[simp]
 theorem powerTorsionFunctor_map_apply {M N : ModuleCat.{u} R} (f : M ⟶ N) (x : I.powerTorsion M) :
@@ -139,8 +153,11 @@ section Helpers
 variable {R : Type u} [CommRing R]
 variable (R) in
 private noncomputable abbrev extFun := Ext R (ModuleCat.{u} R)
+
 private noncomputable abbrev powDiag (I : Ideal R) := diagram (idealPowersDiagram I)
+
 private abbrev quotObj (I : Ideal R) (n : ℕ) : ModuleCat.{u} R := ModuleCat.of R (R ⧸ I ^ n)
+
 private lemma shortComplex_colim_exact {D₁ D₂ D₃ : (ℕᵒᵖ)ᵒᵖ ⥤ ModuleCat.{u} R}
     (α : D₁ ⟶ D₂) (β : D₂ ⟶ D₃) (hzero : ∀ j, α.app j ≫ β.app j = 0)
     (hexact : ∀ j, (ShortComplex.mk (α.app j) (β.app j) (hzero j)).Exact) :
@@ -159,6 +176,7 @@ private lemma shortComplex_colim_exact {D₁ D₂ D₃ : (ℕᵒᵖ)ᵒᵖ ⥤ M
   refine ⟨colimit.ι D₁ k yk, ?_⟩
   rw [← ConcreteCategory.comp_apply, colimit.ι_map, ConcreteCategory.comp_apply]
   dsimp only at hyk; rw [hyk, ← ConcreteCategory.comp_apply, colimit.w D₂ u]
+
 private lemma exact_of_colim_exact {D₁ D₂ D₃ : (ℕᵒᵖ)ᵒᵖ ⥤ ModuleCat.{u} R}
     {X₁ X₂ X₃ : ModuleCat.{u} R} (e₁ : X₁ ≅ colimit D₁) (e₂ : X₂ ≅ colimit D₂)
     (e₃ : X₃ ≅ colimit D₃) (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃) (hfg : f ≫ g = 0)
@@ -168,44 +186,54 @@ private lemma exact_of_colim_exact {D₁ D₂ D₃ : (ℕᵒᵖ)ᵒᵖ ⥤ Modul
     (ShortComplex.mk f g hfg).Exact :=
   ShortComplex.exact_of_iso (ShortComplex.isoMk e₁ e₂ e₃ comm₁ comm₂).symm
     (shortComplex_colim_exact α β hzero hexact)
+
 /-- Pointwise diagram `(ℕᵒᵖ)ᵒᵖ ⥤ ModuleCat.{u} R` evaluating `diagram (idealPowersDiagram I) i`. -/
 noncomputable abbrev evalDiagram (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     (ℕᵒᵖ)ᵒᵖ ⥤ ModuleCat.{u} R := diagram (idealPowersDiagram I) i ⋙ (evaluation _ _).obj M
+
 /-- Evaluation isomorphism `(localCohomology I i).obj M ≅ colimit (evalDiagram I i M)`. -/
 @[expose]
 noncomputable def objIsoColimit (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     (localCohomology I i).obj M ≅ colimit (evalDiagram I i M) :=
   colimitObjIsoColimitCompEvaluation (diagram (idealPowersDiagram I) i) M
+
 /-- Equational unfolding of `localCohomology.objIsoColimit`. -/
 theorem objIsoColimit_def (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
     objIsoColimit I i M =
       colimitObjIsoColimitCompEvaluation (diagram (idealPowersDiagram I) i) M := rfl
+
 private lemma objIsoColimit_inv_ι (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) (t : (ℕᵒᵖ)ᵒᵖ) :
     colimit.ι (evalDiagram I i M) t ≫ (objIsoColimit I i M).inv =
       (colimit.ι (powDiag I i) t).app M :=
   colimitObjIsoColimitCompEvaluation_ι_inv (powDiag I i) t M
+
 /-- Canonical colimit inclusion `(evalDiagram I i M).obj t ⟶ (localCohomology I i).obj M`. -/
 @[expose]
 noncomputable def ιLocalCohomology (I : Ideal R) (i : ℕ) (t : (ℕᵒᵖ)ᵒᵖ)
     (M : ModuleCat.{u} R) : (evalDiagram I i M).obj t ⟶ (localCohomology I i).obj M :=
   colimit.ι (evalDiagram I i M) t ≫ (objIsoColimit I i M).inv
+
 /-- Equational unfolding of `localCohomology.ιLocalCohomology`. -/
 theorem ιLocalCohomology_def (I : Ideal R) (i : ℕ) (t : (ℕᵒᵖ)ᵒᵖ) (M : ModuleCat.{u} R) :
     ιLocalCohomology I i t M = colimit.ι (evalDiagram I i M) t ≫ (objIsoColimit I i M).inv := rfl
+
 private lemma hom_ext_ιLocalCohomology {I : Ideal R} {i : ℕ} {M Y : ModuleCat.{u} R}
     {f g : (localCohomology I i).obj M ⟶ Y}
     (h : ∀ t, ιLocalCohomology I i t M ≫ f = ιLocalCohomology I i t M ≫ g) : f = g := by
   rw [← cancel_epi (objIsoColimit I i M).inv]; exact colimit.hom_ext h
+
 /-- Composing `ιLocalCohomology` with `(objIsoColimit I i M).hom` recovers `colimit.ι`. -/
 @[reassoc]
 theorem ιLocalCohomology_objIsoColimit_hom (I : Ideal R) (i : ℕ) (t : (ℕᵒᵖ)ᵒᵖ)
     (M : ModuleCat.{u} R) :
     ιLocalCohomology I i t M ≫ (objIsoColimit I i M).hom = colimit.ι (evalDiagram I i M) t := by
   dsimp only [ιLocalCohomology]; rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
 /-- Natural transformation `evalDiagram I i M ⟶ evalDiagram I i N` induced by `g : M ⟶ N`. -/
 noncomputable abbrev evalMapNatTrans (I : Ideal R) (i : ℕ) {M N : ModuleCat.{u} R}
     (g : M ⟶ N) : evalDiagram I i M ⟶ evalDiagram I i N :=
   Functor.whiskerLeft (diagram (idealPowersDiagram I) i) ((evaluation _ _).map g)
+
 /-- Naturality of `ιLocalCohomology` with respect to a morphism `g : M ⟶ N`. -/
 @[reassoc]
 theorem ιLocalCohomology_naturality (I : Ideal R) (i : ℕ) (t : (ℕᵒᵖ)ᵒᵖ)
@@ -214,6 +242,7 @@ theorem ιLocalCohomology_naturality (I : Ideal R) (i : ℕ) (t : (ℕᵒᵖ)ᵒ
   (congrArg (· ≫ (localCohomology I i).map g) (objIsoColimit_inv_ι I i M t)).trans <|
     ((colimit.ι (powDiag I i) t).naturality g).symm.trans <|
     congrArg (((evalMapNatTrans I i g).app t) ≫ ·) (objIsoColimit_inv_ι I i N t).symm
+
 private lemma map_objIsoColimit_hom (I : Ideal R) (i : ℕ) {M N : ModuleCat.{u} R} (g : M ⟶ N) :
     (localCohomology I i).map g ≫ (objIsoColimit I i N).hom =
       (objIsoColimit I i M).hom ≫ colim.map (evalMapNatTrans I i g) :=
@@ -221,6 +250,7 @@ private lemma map_objIsoColimit_hom (I : Ideal R) (i : ℕ) {M N : ModuleCat.{u}
     rw [← Category.assoc, ιLocalCohomology_naturality, Category.assoc,
       ιLocalCohomology_objIsoColimit_hom, ← Category.assoc, ιLocalCohomology_objIsoColimit_hom,
       colimit.ι_map]
+
 /-- Covariant functor sending `M` to the linear Yoneda Hom-cochain complex `Hom_R(K, M)`. -/
 noncomputable abbrev homComplexFunctor (K : ChainComplex (ModuleCat.{u} R) ℕ) :
     ModuleCat.{u} R ⥤ CochainComplex (ModuleCat.{u} R) ℕ where
@@ -230,16 +260,19 @@ noncomputable abbrev homComplexFunctor (K : ChainComplex (ModuleCat.{u} R) ℕ) 
       (ComplexShape.down ℕ)).app K).op
   map_id M := by ext k (a : K.X k ⟶ M); exact Category.comp_id a
   map_comp g h := by ext k (a : K.X k ⟶ _); exact (Category.assoc a g h).symm
+
 /-- For any chain complex `K` of `R`-modules, `homComplexFunctor K` is additive. -/
 instance instAdditiveHomComplexFunctor (K : ChainComplex (ModuleCat.{u} R) ℕ) :
     (homComplexFunctor K).Additive where
   map_add := by intros; ext k (a : K.X k ⟶ _); exact Preadditive.comp_add _ _ _ a _ _
+
 /-- Natural transformation `homComplexFunctor L ⟶ homComplexFunctor K` induced by `φ : K ⟶ L`. -/
 noncomputable abbrev homComplexFunctorMap {K L : ChainComplex (ModuleCat.{u} R) ℕ}
     (φ : K ⟶ L) : homComplexFunctor L ⟶ homComplexFunctor K where
   app M := (HomologicalComplex.unopFunctor _ _).map
     ((((linearYoneda R (ModuleCat.{u} R)).obj M).rightOp.mapHomologicalComplex _).map φ).op
   naturality _ _ _ := by ext k (a : L.X k ⟶ _); exact (Category.assoc (φ.f k) a _).symm
+
 private lemma shortExact_map_homComplexFunctor (K : ChainComplex (ModuleCat.{u} R) ℕ)
     [∀ k, Projective (K.X k)] {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) :
     (S.map (homComplexFunctor K)).ShortExact := by
@@ -251,6 +284,7 @@ private lemma shortExact_map_homComplexFunctor (K : ChainComplex (ModuleCat.{u} 
   · rw [ModuleCat.mono_iff_injective]; exact fun (a b : K.X k ⟶ S.X₁) hab ↦ (cancel_mono S.f).mp hab
   · rw [ModuleCat.epi_iff_surjective]
     exact fun (a : K.X k ⟶ S.X₃) ↦ ⟨Projective.factorThru a S.g, Projective.factorThru_comp a S.g⟩
+
 /-- Naturality of `ProjectiveResolution.isoExt` in the contravariant first variable. -/
 theorem isoExt_hom_naturality_left {X X' : ModuleCat.{u} R} (u : X ⟶ X')
     (P : ProjectiveResolution X) (Q : ProjectiveResolution X')
@@ -267,6 +301,7 @@ theorem isoExt_hom_naturality_left {X X' : ModuleCat.{u} R} (u : X ⟶ X')
     ((F.mapHomologicalComplex _).map φ) i
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)))
+
 /-- Naturality of `ProjectiveResolution.isoExt` in the covariant second variable. -/
 theorem isoExt_hom_naturality_right {X : ModuleCat.{u} R} (P : ProjectiveResolution X)
     (i : ℕ) {M M' : ModuleCat.{u} R} (g : M ⟶ M') :
@@ -287,17 +322,21 @@ theorem isoExt_hom_naturality_right {X : ModuleCat.{u} R} (P : ProjectiveResolut
     ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℕ)).app P.complex) i
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans (Category.assoc _ _ _).symm)))
+
 private instance preservesLimits_linearYoneda_obj (M : ModuleCat.{u} R) :
     PreservesLimits ((linearYoneda R (ModuleCat.{u} R)).obj M) :=
   have : PreservesLimits ((linearYoneda R (ModuleCat.{u} R)).obj M ⋙ forget _) :=
     (inferInstance : PreservesLimits (yoneda.obj M))
   preservesLimits_of_reflects_of_preserves _ (forget _)
+
 private instance preservesColimits_linearYoneda_rightOp (M : ModuleCat.{u} R) :
     PreservesColimits (((linearYoneda R (ModuleCat.{u} R)).obj M).rightOp) where
   preservesColimitsOfShape := preservesColimitsOfShape_rightOp _ _
+
 private noncomputable def homIsoExtZero (X M : ModuleCat.{u} R) :
     ModuleCat.of R (X ⟶ M) ≅ ((extFun R 0).obj (op X)).obj M :=
   ((((linearYoneda R (ModuleCat.{u} R)).obj M).rightOp).leftDerivedZeroIsoSelf.app X).unop
+
 private lemma homIsoExtZero_hom_naturality_left {X X' : ModuleCat.{u} R} (u : X ⟶ X')
     (M : ModuleCat.{u} R) (g : X' ⟶ M) :
     (((extFun R 0).map u.op).app M) ((homIsoExtZero X' M).hom g) =
@@ -305,6 +344,7 @@ private lemma homIsoExtZero_hom_naturality_left {X X' : ModuleCat.{u} R} (u : X 
   (LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp (congrArg Quiver.Hom.unop
     ((((linearYoneda R (ModuleCat.{u} R)).obj M).rightOp).fromLeftDerivedZero.naturality u).symm))
     g).symm
+
 private lemma homIsoExtZero_hom_naturality_right (X : ModuleCat.{u} R) {M N : ModuleCat.{u} R}
     (f : M ⟶ N) (g : X ⟶ M) : (((extFun R 0).obj (op X)).map f) ((homIsoExtZero X M).hom g) =
       (homIsoExtZero X N).hom (g ≫ f) := by
@@ -339,16 +379,19 @@ private lemma homIsoExtZero_hom_naturality_right (X : ModuleCat.{u} R) {M N : Mo
       (congrArg ((P.isoLeftDerivedObj G 0).hom ≫ ·) (Category.assoc _ _ _).symm).trans <|
       (Category.assoc _ _ _).symm.trans hG.symm
   exact LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp (congrArg Quiver.Hom.unop h)) g
+
 /-- Canonical morphism `Hom(R ⧸ I ^ n, M) ⟶ H^0_I(M)` into the `n`-th stage of the colimit. -/
 noncomputable def homToZeroObj (I : Ideal R) (M : ModuleCat.{u} R) (n : ℕ) :
     ModuleCat.of R (ModuleCat.of R (R ⧸ I ^ n) ⟶ M) ⟶ (localCohomology I 0).obj M :=
   (homIsoExtZero (quotObj I n) M).hom ≫ ιLocalCohomology I 0 (op (op n)) M
+
 private noncomputable def stageEvalToPowerTorsion (I : Ideal R) (M : ModuleCat.{u} R)
     (t : (ℕᵒᵖ)ᵒᵖ) : (evalDiagram I 0 M).obj t ⟶ ModuleCat.of R (I.powerTorsion M) :=
   (homIsoExtZero (quotObj I t.unop.unop) M).inv ≫ ModuleCat.ofHom
       (((Submodule.inclusion (I.torsionBySet_pow_le_powerTorsion M t.unop.unop)).comp
         ((I ^ t.unop.unop).quotientLinearMapEquivTorsionBySet M).toLinearMap).comp
         (ModuleCat.homLinearEquiv (S := R)).toLinearMap)
+
 private lemma coe_stageEvalToPowerTorsion_hom (I : Ideal R) (M : ModuleCat.{u} R)
     (n : ℕ) (g : quotObj I n ⟶ M) :
     (stageEvalToPowerTorsion I M (op (op n)) ((homIsoExtZero (quotObj I n) M).hom g) : M) =
@@ -361,6 +404,7 @@ private lemma coe_stageEvalToPowerTorsion_hom (I : Ideal R) (M : ModuleCat.{u} R
     (I ^ n).coe_quotientLinearMapEquivTorsionBySet_apply M
       (((homIsoExtZero (quotObj I n) M).inv ((homIsoExtZero (quotObj I n) M).hom g)).hom)
   exact hdef.trans (congrArg (fun h : quotObj I n ⟶ M ↦ h.hom 1) heq)
+
 private noncomputable abbrev powerTorsionCocone (I : Ideal R) (M : ModuleCat.{u} R) :
     Cocone (evalDiagram I 0 M) where
   pt := ModuleCat.of R (I.powerTorsion M)
@@ -381,10 +425,12 @@ private noncomputable abbrev powerTorsionCocone (I : Ideal R) (M : ModuleCat.{u}
         exact (congrArg (fun y ↦ (stageEvalToPowerTorsion I M (op (op n₂)) y : M)) hnat).trans <|
           (coe_stageEvalToPowerTorsion_hom I M n₂ (q ≫ g)).trans <|
           hq1.trans (coe_stageEvalToPowerTorsion_hom I M n₁ g).symm }
+
 /-- Canonical morphism `(localCohomology I 0).obj M ⟶ ModuleCat.of R (I.powerTorsion M)`. -/
 noncomputable def zeroObjToPowerTorsion (I : Ideal R) (M : ModuleCat.{u} R) :
     (localCohomology I 0).obj M ⟶ ModuleCat.of R (I.powerTorsion M) :=
   (objIsoColimit I 0 M).hom ≫ colimit.desc (evalDiagram I 0 M) (powerTorsionCocone I M)
+
 /-- Evaluating `zeroObjToPowerTorsion I M` on `homToZeroObj I M n g` returns `g.hom 1`. -/
 @[simp]
 theorem coe_zeroObjToPowerTorsion_homToZeroObj (I : Ideal R) (M : ModuleCat.{u} R) (n : ℕ)
@@ -397,6 +443,7 @@ theorem coe_zeroObjToPowerTorsion_homToZeroObj (I : Ideal R) (M : ModuleCat.{u} 
   have hval := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hι)
     ((homIsoExtZero (quotObj I n) M).hom g)
   exact (congrArg Subtype.val hval).trans (coe_stageEvalToPowerTorsion_hom I M n g)
+
 private lemma exists_homToZeroObj_eq (I : Ideal R) (M : ModuleCat.{u} R)
     (z : (localCohomology I 0).obj M) :
     ∃ (n : ℕ) (g : quotObj I n ⟶ M), homToZeroObj I M n g = z := by
@@ -409,6 +456,7 @@ private lemma exists_homToZeroObj_eq (I : Ideal R) (M : ModuleCat.{u} R)
     inferInstance).injective ?_⟩
   rw [← hx, ← hg]; exact LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp
     (ιLocalCohomology_objIsoColimit_hom I 0 (op (op n)) M)) _
+
 private lemma bijective_zeroObjToPowerTorsion (I : Ideal R) (M : ModuleCat.{u} R) :
     Function.Bijective (zeroObjToPowerTorsion I M).hom := by
   refine ⟨?_, fun ⟨m, hm⟩ ↦ ?_⟩
@@ -428,14 +476,17 @@ private lemma bijective_zeroObjToPowerTorsion (I : Ideal R) (M : ModuleCat.{u} R
       (I ^ n).quotientLinearMapEquivTorsionBySet_symm_apply_mk M ⟨m, hmn⟩ 1
     rw [map_one, one_smul] at hf1
     exact (coe_zeroObjToPowerTorsion_homToZeroObj I M n (ModuleCat.ofHom f)).trans hf1
+
 /-- **Zeroth local cohomology is `I`-power torsion.** Over any commutative ring `R`,
 `(localCohomology I 0).obj M` is `R`-linearly isomorphic to `I.powerTorsion M`. -/
 noncomputable def zeroObjLinearEquiv (I : Ideal R) (M : ModuleCat.{u} R) :
     ((localCohomology I 0).obj M) ≃ₗ[R] I.powerTorsion M :=
   LinearEquiv.ofBijective (zeroObjToPowerTorsion I M).hom (bijective_zeroObjToPowerTorsion I M)
+
 /-- Equational characterization of `localCohomology.zeroObjLinearEquiv`. -/
 theorem zeroObjLinearEquiv_def (I : Ideal R) (M : ModuleCat.{u} R) :
     (zeroObjLinearEquiv I M).toLinearMap = (zeroObjToPowerTorsion I M).hom := by ext; rfl
+
 /-- Evaluating `zeroObjLinearEquiv I M` on `homToZeroObj I M n g` returns `g.hom 1`. -/
 @[simp]
 theorem coe_zeroObjLinearEquiv_homToZeroObj (I : Ideal R) (M : ModuleCat.{u} R) (n : ℕ)
@@ -443,6 +494,7 @@ theorem coe_zeroObjLinearEquiv_homToZeroObj (I : Ideal R) (M : ModuleCat.{u} R) 
     (zeroObjLinearEquiv I M (homToZeroObj I M n g) : M) = g.hom 1 := by
   rw [← LinearEquiv.coe_toLinearMap, zeroObjLinearEquiv_def]
   exact coe_zeroObjToPowerTorsion_homToZeroObj I M n g
+
 /-- Naturality of `localCohomology.zeroObjLinearEquiv` with respect to `f : M ⟶ N` in
 `ModuleCat.{u} R`. -/
 @[simp]
@@ -459,22 +511,26 @@ theorem coe_zeroObjLinearEquiv_map (I : Ideal R) {M N : ModuleCat.{u} R} (f : M 
       (homIsoExtZero_hom_naturality_right (quotObj I n) f g))
   rw [hmap, coe_zeroObjLinearEquiv_homToZeroObj, coe_zeroObjLinearEquiv_homToZeroObj,
     ModuleCat.hom_comp, LinearMap.comp_apply]
+
 /-- Natural isomorphism `localCohomology I 0 ≅ I.powerTorsionFunctor` on `ModuleCat.{u} R`. -/
 @[expose]
 noncomputable def zeroIsoPowerTorsionFunctor (I : Ideal R) :
     localCohomology I 0 ≅ I.powerTorsionFunctor :=
   NatIso.ofComponents (fun M ↦ (zeroObjLinearEquiv I M).toModuleIso) fun f ↦ by
     ext z; exact Subtype.ext (coe_zeroObjLinearEquiv_map I f z)
+
 /-- Equational unfolding of `localCohomology.zeroIsoPowerTorsionFunctor`. -/
 theorem zeroIsoPowerTorsionFunctor_def (I : Ideal R) : zeroIsoPowerTorsionFunctor I =
       NatIso.ofComponents (fun M ↦ (zeroObjLinearEquiv I M).toModuleIso) fun f ↦ by
         ext z; exact Subtype.ext (coe_zeroObjLinearEquiv_map I f z) := rfl
+
 /-- Underlying value of `(zeroIsoPowerTorsionFunctor I).hom.app M z` agrees with
 `zeroObjLinearEquiv I M z`. -/
 @[simp]
 theorem coe_zeroIsoPowerTorsionFunctor_hom_app (I : Ideal R) (M : ModuleCat.{u} R)
     (z : (localCohomology I 0).obj M) :
     (((zeroIsoPowerTorsionFunctor I).hom.app M) z).1 = (zeroObjLinearEquiv I M z : M) := rfl
+
 private lemma homologyMap_smul_id (K : CochainComplex (ModuleCat.{u} R) ℕ) (a : R) (i : ℕ) :
     HomologicalComplex.homologyMap (a • 𝟙 K) i = a • 𝟙 (K.homology i) := by
   rw [← cancel_epi (K.homologyπ i), HomologicalComplex.homologyπ_naturality,
@@ -484,6 +540,7 @@ private lemma homologyMap_smul_id (K : CochainComplex (ModuleCat.{u} R) ℕ) (a 
       HomologicalComplex.smul_f_apply, HomologicalComplex.id_f, Linear.comp_smul,
       Category.comp_id, Linear.smul_comp, Category.id_comp]
   rw [hcyc, Linear.smul_comp, Category.id_comp]
+
 private lemma ext_smul_eq_zero_of_mem_pow (I : Ideal R) (i n : ℕ) (M : ModuleCat.{u} R)
     {a : R} (ha : a ∈ I ^ n) (x : ((extFun R i).obj (op (quotObj I n))).obj M) : a • x = 0 := by
   let X := quotObj I n; let P := projectiveResolution X; have haX : a • (𝟙 X : X ⟶ X) = 0 := by
@@ -514,6 +571,7 @@ private lemma ext_smul_eq_zero_of_mem_pow (I : Ideal R) (i n : ℕ) (M : ModuleC
   have hx := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hleft.symm) x
   rw [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at hx
   rw [map_smul, map_zero]; exact hx
+
 /-- **Local cohomology modules are `I`-power torsion** over any commutative ring `R`. -/
 theorem exists_pow_smul_eq_zero (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R)
     (z : (localCohomology I i).obj M) : ∃ n : ℕ, ∀ a ∈ I ^ n, a • z = 0 := by
@@ -524,6 +582,7 @@ theorem exists_pow_smul_eq_zero (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R)
     inferInstance).injective
   have hax : a • x = 0 := ext_smul_eq_zero_of_mem_pow I i t.unop.unop M ha x
   rw [map_zero, map_smul, ← hx, ← map_smul, hax, map_zero]
+
 /-- For every `I`, `i : ℕ`, and `M : ModuleCat.{u} R`, `I.powerTorsion (H^i_I(M)) = ⊤`. -/
 @[simp]
 theorem powerTorsion_obj_eq_top (I : Ideal R) (i : ℕ) (M : ModuleCat.{u} R) :
@@ -538,6 +597,7 @@ private noncomputable abbrev δExt (X : ModuleCat.{u} R) {S : ShortComplex (Modu
   ((projectiveResolution X).isoExt i S.X₃).hom ≫
     (shortExact_map_homComplexFunctor (projectiveResolution X).complex hS).δ i (i + 1) (by simp) ≫
     ((projectiveResolution X).isoExt (i + 1) S.X₁).inv
+
 private lemma δExt_naturality_left {X X' : ModuleCat.{u} R} (u : X ⟶ X')
     {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     ((extFun R i).map u.op).app S.X₃ ≫ δExt X hS i =
@@ -556,6 +616,7 @@ private lemma δExt_naturality_left {X X' : ModuleCat.{u} R} (u : X ⟶ X')
     ← Category.assoc (((extFun R i).map u.op).app S.X₃), h3,
     Category.assoc, Category.assoc, Category.assoc, h1, Category.assoc, Iso.inv_hom_id_assoc]
   exact congrArg (_ ≫ ·) hδ.symm
+
 private lemma δExt_naturality_shortComplex (X : ModuleCat.{u} R)
     {S₁ S₂ : ShortComplex (ModuleCat.{u} R)} (ψ : S₁ ⟶ S₂)
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (i : ℕ) :
@@ -572,6 +633,7 @@ private lemma δExt_naturality_shortComplex (X : ModuleCat.{u} R)
     ← Category.assoc (((extFun R i).obj (op X)).map ψ.τ₃), h3,
     Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   exact congrArg (_ ≫ ·) hδ
+
 private lemma map_g_comp_δExt (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) (i : ℕ) : ((extFun R i).obj (op X)).map S.g ≫ δExt X hS i = 0 := by
   let hSP := shortExact_map_homComplexFunctor (projectiveResolution X).complex hS
@@ -579,6 +641,7 @@ private lemma map_g_comp_δExt (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCa
       (S.map (homComplexFunctor (projectiveResolution X).complex)).g := rfl
   rw [δExt, ← Category.assoc, isoExt_hom_naturality_right _ i S.g, Category.assoc,
     ← Category.assoc (HomologicalComplex.homologyMap _ i), hg, hSP.comp_δ, zero_comp, comp_zero]
+
 private lemma δExt_comp_map_f (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) (i : ℕ) : δExt X hS i ≫ ((extFun R (i + 1)).obj (op X)).map S.f = 0 := by
   let hSP := shortExact_map_homComplexFunctor (projectiveResolution X).complex hS
@@ -587,6 +650,7 @@ private lemma δExt_comp_map_f (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCa
   rw [← cancel_mono ((projectiveResolution X).isoExt (i + 1) S.X₂).hom, zero_comp, δExt,
     Category.assoc, Category.assoc, Category.assoc, isoExt_hom_naturality_right _ (i + 1) S.f,
     Iso.inv_hom_id_assoc, hf, hSP.δ_comp, comp_zero]
+
 private lemma ext_map_f_comp_map_g (X : ModuleCat.{u} R) (S : ShortComplex (ModuleCat.{u} R))
     (i : ℕ) : ((extFun R i).obj (op X)).map S.f ≫ ((extFun R i).obj (op X)).map S.g = 0 := by
   rw [← cancel_mono ((projectiveResolution X).isoExt i S.X₃).hom, zero_comp, Category.assoc,
@@ -594,6 +658,7 @@ private lemma ext_map_f_comp_map_g (X : ModuleCat.{u} R) (S : ShortComplex (Modu
     isoExt_hom_naturality_right _ i S.f, Category.assoc,
     ← HomologicalComplex.homologyMap_comp, ← Functor.map_comp, S.zero,
     Functor.map_zero, HomologicalComplex.homologyMap_zero, comp_zero]
+
 private lemma stage_exact_map_f_map_g (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk (((extFun R i).obj (op X)).map S.f) (((extFun R i).obj (op X)).map S.g)
@@ -602,6 +667,7 @@ private lemma stage_exact_map_f_map_g (X : ModuleCat.{u} R) {S : ShortComplex (M
   exact ShortComplex.exact_of_iso (ShortComplex.isoMk (P.isoExt i S.X₁) (P.isoExt i S.X₂)
     (P.isoExt i S.X₃) (isoExt_hom_naturality_right P i S.f).symm
     (isoExt_hom_naturality_right P i S.g).symm).symm (hSP.homology_exact₂ i)
+
 private lemma stage_exact_map_g_δExt (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk (((extFun R i).obj (op X)).map S.g) (δExt X hS i)
@@ -614,6 +680,7 @@ private lemma stage_exact_map_g_δExt (X : ModuleCat.{u} R) {S : ShortComplex (M
       rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])).symm
     ((shortExact_map_homComplexFunctor (projectiveResolution X).complex hS).homology_exact₃
       i (i + 1) hij)
+
 private lemma stage_exact_δExt_map_f (X : ModuleCat.{u} R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk (δExt X hS i) (((extFun R (i + 1)).obj (op X)).map S.f)
@@ -633,16 +700,19 @@ noncomputable def δDiagramNatTrans {S : ShortComplex (ModuleCat.{u} R)} (hS : S
   naturality _ _ w := by
     dsimp only [evalDiagram, Functor.comp_map, evaluation_obj_map, diagram, Functor.op_map]
     exact δExt_naturality_left ((ringModIdeals (idealPowersDiagram I)).map w.unop) hS i
+
 /-- **Covariant connecting homomorphism in local cohomology** over any commutative ring `R`. -/
 noncomputable def δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (localCohomology I i).obj S.X₃ ⟶ (localCohomology I (i + 1)).obj S.X₁ :=
   (objIsoColimit I i S.X₃).hom ≫ colim.map (δDiagramNatTrans I hS i) ≫
     (objIsoColimit I (i + 1) S.X₁).inv
+
 @[reassoc]
 private lemma ιLocalCohomology_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact)
     (i : ℕ) (t : (ℕᵒᵖ)ᵒᵖ) : ιLocalCohomology I i t S.X₃ ≫ δ I hS i =
       (δDiagramNatTrans I hS i).app t ≫ ιLocalCohomology I (i + 1) t S.X₁ := by
   dsimp only [δ, ιLocalCohomology]; rw [Category.assoc, Iso.inv_hom_id_assoc, colimit.ι_map_assoc]
+
 /-- Explicit characterization of `localCohomology.δ` via `colimitObjIsoColimitCompEvaluation`. -/
 theorem δ_def {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (colimitObjIsoColimitCompEvaluation (diagram (idealPowersDiagram I) i) S.X₃).inv ≫ δ I hS i ≫
@@ -652,6 +722,7 @@ theorem δ_def {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ
   dsimp only [δ]
   rw [← Category.assoc _ _ (objIsoColimit I (i + 1) S.X₁).hom, Iso.inv_hom_id_assoc,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
 /-- Composition of induced local cohomology maps along a short complex vanishes. -/
 @[reassoc (attr := simp)]
 theorem map_f_comp_map_g (S : ShortComplex (ModuleCat.{u} R)) (i : ℕ) :
@@ -659,12 +730,14 @@ theorem map_f_comp_map_g (S : ShortComplex (ModuleCat.{u} R)) (i : ℕ) :
   hom_ext_ιLocalCohomology fun _ ↦ by
     rw [comp_zero, ιLocalCohomology_naturality_assoc, ιLocalCohomology_naturality, ← Category.assoc]
     exact (congrArg (· ≫ _) (ext_map_f_comp_map_g _ S i)).trans zero_comp
+
 /-- Composing `(localCohomology I i).map S.g` with the connecting map `δ I hS i` vanishes. -/
 @[reassoc (attr := simp)]
 theorem map_g_comp_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (localCohomology I i).map S.g ≫ δ I hS i = 0 := hom_ext_ιLocalCohomology fun _ ↦ by
     rw [comp_zero, ιLocalCohomology_naturality_assoc, ιLocalCohomology_δ, ← Category.assoc]
     exact (congrArg (· ≫ _) (map_g_comp_δExt _ hS i)).trans zero_comp
+
 /-- Composing the connecting map `δ I hS i` with `(localCohomology I (i + 1)).map S.f`
 vanishes. -/
 @[reassoc (attr := simp)]
@@ -672,6 +745,7 @@ theorem δ_comp_map_f {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (
     δ I hS i ≫ (localCohomology I (i + 1)).map S.f = 0 := hom_ext_ιLocalCohomology fun _ ↦ by
     rw [comp_zero, ιLocalCohomology_δ_assoc, ιLocalCohomology_naturality, ← Category.assoc]
     exact (congrArg (· ≫ _) (δExt_comp_map_f _ hS i)).trans zero_comp
+
 /-- **Naturality of `localCohomology.δ`** along morphisms `ψ : S₁ ⟶ S₂` of short exact sequences. -/
 @[reassoc]
 theorem δ_naturality {S₁ S₂ : ShortComplex (ModuleCat.{u} R)} (ψ : S₁ ⟶ S₂)
@@ -681,16 +755,19 @@ theorem δ_naturality {S₁ S₂ : ShortComplex (ModuleCat.{u} R)} (ψ : S₁ �
     rw [ιLocalCohomology_δ_assoc, ιLocalCohomology_naturality,
       ιLocalCohomology_naturality_assoc, ιLocalCohomology_δ, ← Category.assoc, ← Category.assoc]
     exact congrArg (· ≫ _) (δExt_naturality_shortComplex _ ψ hS₁ hS₂ i)
+
 /-- Left exactness in degree `0`: `(localCohomology I 0).map S.f` is injective. -/
 theorem injective_map_f_zero {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) :
     Function.Injective ((localCohomology I 0).map S.f) := by
   intro z₁ z₂ hz; apply (zeroObjLinearEquiv I S.X₁).injective; apply Subtype.ext
   apply (ModuleCat.mono_iff_injective S.f).mp hS.mono_f
   rw [← coe_zeroObjLinearEquiv_map, ← coe_zeroObjLinearEquiv_map, hz]
+
 /-- Left exactness in degree `0`: `(localCohomology I 0).map S.f` is a monomorphism. -/
 theorem mono_map_f_zero {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) :
     Mono ((localCohomology I 0).map S.f) :=
   (ModuleCat.mono_iff_injective _).mpr (injective_map_f_zero I hS)
+
 /-- **Exactness of `localCohomology` at `H^i_I(S.X₂)`**. -/
 theorem exact_map_f_map_g {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk ((localCohomology I i).map S.f) ((localCohomology I i).map S.g)
@@ -699,10 +776,12 @@ theorem exact_map_f_map_g {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExac
     _ _ (map_f_comp_map_g I S i) (evalMapNatTrans I i S.f) (evalMapNatTrans I i S.g)
     (fun _ ↦ ext_map_f_comp_map_g _ S i) (fun _ ↦ stage_exact_map_f_map_g _ hS i)
     (map_objIsoColimit_hom I i S.f).symm (map_objIsoColimit_hom I i S.g).symm
+
 /-- Function-level exactness at `H^i_I(S.X₂)`. -/
 theorem function_exact_map_f_map_g {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact)
     (i : ℕ) : Function.Exact ((localCohomology I i).map S.f) ((localCohomology I i).map S.g) :=
   (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (exact_map_f_map_g I hS i)
+
 /-- **Exactness of `localCohomology` at `H^i_I(S.X₃)`**. -/
 theorem exact_map_g_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk ((localCohomology I i).map S.g) (δ I hS i) (map_g_comp_δ I hS i)).Exact :=
@@ -711,10 +790,12 @@ theorem exact_map_g_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) 
     (δDiagramNatTrans I hS i) (fun _ ↦ map_g_comp_δExt _ hS i)
     (fun _ ↦ stage_exact_map_g_δExt _ hS i) (map_objIsoColimit_hom I i S.g).symm
     (by dsimp only [δ]; rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])
+
 /-- Function-level exactness at `H^i_I(S.X₃)`. -/
 theorem function_exact_map_g_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact)
     (i : ℕ) : Function.Exact ((localCohomology I i).map S.g) (δ I hS i) :=
   (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (exact_map_g_δ I hS i)
+
 /-- **Exactness of `localCohomology` at `H^{i+1}_I(S.X₁)`**. -/
 theorem exact_δ_map_f {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) (i : ℕ) :
     (ShortComplex.mk (δ I hS i) ((localCohomology I (i + 1)).map S.f)
@@ -725,6 +806,7 @@ theorem exact_δ_map_f {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) 
     (fun _ ↦ stage_exact_δExt_map_f _ hS i)
     (by dsimp only [δ]; rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])
     (map_objIsoColimit_hom I (i + 1) S.f).symm
+
 /-- Function-level exactness at `H^{i+1}_I(S.X₁)`. -/
 theorem function_exact_δ_map_f {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact)
     (i : ℕ) : Function.Exact (δ I hS i) ((localCohomology I (i + 1)).map S.f) :=
@@ -736,6 +818,7 @@ variable {R : Type u} [CommRing R] [IsNoetherianRing R] (I : Ideal R)
 theorem subsingleton_obj_of_lt_depth (M : ModuleCat.{u} R) [Module.Finite R M] {i : ℕ}
     (hi : (i : ℕ∞) < I.depth M) : Subsingleton ((localCohomology I i).obj M) :=
   ModuleCat.isZero_iff_subsingleton.mp (isZero_obj_of_lt_depth I M hi)
+
 /-- **Grothendieck's nonvanishing at finite grade** over a Noetherian ring `R`. -/
 theorem nontrivial_obj_of_depth_eq (M : ModuleCat.{u} R) [Module.Finite R M] {d : ℕ}
     (hd : I.depth M = d) : Nontrivial ((localCohomology I d).obj M) := by
@@ -767,6 +850,7 @@ theorem nontrivial_obj_of_depth_eq (M : ModuleCat.{u} R) [Module.Finite R M] {d 
       intro x y hxy; obtain ⟨w, hw⟩ := (hexact (x - y)).mp (by rw [map_sub, hxy, sub_self])
       rw [Subsingleton.elim w 0, map_zero] at hw; exact sub_eq_zero.mp hw.symm
     exact hX₁ ▸ hinj.nontrivial
+
 /-- Over a Noetherian ring `R`, `I.depth M = d` (`d : ℕ`) implies `¬ IsZero (H^d_I(M))`. -/
 theorem not_isZero_obj_of_depth_eq (M : ModuleCat.{u} R) [Module.Finite R M] {d : ℕ}
     (hd : I.depth M = d) : ¬ IsZero ((localCohomology I d).obj M) := by
@@ -794,12 +878,14 @@ theorem depth_eq_natCast_iff_localCohomology (d : ℕ) : I.depth M = d ↔
   · rfl
   · exact False.elim <| not_subsingleton_iff_nontrivial.mpr
       (localCohomology.nontrivial_obj_of_depth_eq I M hk.symm) (hvan k hlt)
+
 /-- **Grothendieck's local cohomology characterization of finite grade (`IsZero` form).** -/
 theorem depth_eq_natCast_iff_isZero_localCohomology (d : ℕ) : I.depth M = d ↔
       ¬ IsZero ((localCohomology I d).obj M) ∧ ∀ i < d, IsZero ((localCohomology I i).obj M) := by
   rw [depth_eq_natCast_iff_localCohomology]
   refine and_congr ?_ (forall₂_congr fun _ _ ↦ ModuleCat.isZero_iff_subsingleton.symm)
   rw [ModuleCat.isZero_iff_subsingleton, not_subsingleton_iff_nontrivial]
+
 /-- **Grothendieck's characterization of infinite grade.** -/
 theorem depth_eq_top_localCohomology_tfae : [I.depth M = ⊤, I • (⊤ : Submodule R M) = ⊤,
      ∀ i : ℕ, Subsingleton ((localCohomology I i).obj M),
@@ -813,6 +899,7 @@ theorem depth_eq_top_localCohomology_tfae : [I.depth M = ⊤, I • (⊤ : Submo
     obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp hne; exact not_subsingleton_iff_nontrivial.mpr
       (localCohomology.nontrivial_obj_of_depth_eq I M hd.symm) (hvan d)
   tfae_finish
+
 /-- **Grothendieck's supremum formula for grade (`Subsingleton` form).** -/
 theorem depth_eq_sSup_localCohomology : I.depth M =
       sSup {n : ℕ∞ | ∀ i : ℕ, (i : ℕ∞) < n → Subsingleton ((localCohomology I i).obj M)} := by
@@ -821,6 +908,7 @@ theorem depth_eq_sSup_localCohomology : I.depth M =
   by_contra! hlt; obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp (hlt.trans_le le_top).ne
   rw [← hd] at hlt; exact not_subsingleton_iff_nontrivial.mpr
     (localCohomology.nontrivial_obj_of_depth_eq I M hd.symm) (hn d hlt)
+
 /-- **Grothendieck's supremum formula for grade (`IsZero` form).** -/
 theorem depth_eq_sSup_isZero_localCohomology :
     I.depth M = sSup {n : ℕ∞ | ∀ i : ℕ, (i : ℕ∞) < n → IsZero ((localCohomology I i).obj M)} := by
@@ -837,6 +925,7 @@ theorem depth_eq_natCast_iff_localCohomology (d : ℕ) : IsLocalRing.depth M = d
       Nontrivial ((localCohomology (maximalIdeal R) d).obj M) ∧
         ∀ i < d, Subsingleton ((localCohomology (maximalIdeal R) i).obj M) :=
   (maximalIdeal R).depth_eq_natCast_iff_localCohomology M d
+
 /-- **Grothendieck's supremum formula for local depth (`Subsingleton` form).** -/
 theorem depth_eq_sSup_localCohomology : IsLocalRing.depth M =
       sSup {n : ℕ∞ | ∀ i : ℕ, (i : ℕ∞) < n →
@@ -861,10 +950,12 @@ theorem subsingleton_zero_span_two_int :
     Subsingleton ((localCohomology (Ideal.span {(2 : ℤ)}) 0).obj (ModuleCat.of ℤ ℤ)) :=
   ((Ideal.span {(2 : ℤ)}).depth_eq_natCast_iff_localCohomology (ModuleCat.of ℤ ℤ) 1).mp
     Int.depth_span_two_self |>.2 0 Nat.zero_lt_one
+
 /-- Over `ℤ` at `I = (2)`, `H^1_{(2)}(ℤ)` is nontrivial. -/
 theorem nontrivial_one_span_two_int :
     Nontrivial ((localCohomology (Ideal.span {(2 : ℤ)}) 1).obj (ModuleCat.of ℤ ℤ)) :=
   nontrivial_obj_of_depth_eq (Ideal.span {(2 : ℤ)}) (ModuleCat.of ℤ ℤ) Int.depth_span_two_self
+
 /-- Explicit `ℤ`-linear equivalence `H^0_{(2)}(ℤ ⧸ (4)) ≃ₗ[ℤ] ℤ ⧸ (4)`. -/
 @[expose]
 noncomputable def zeroObjSpanTwoQuotientFourLinearEquiv :
@@ -872,12 +963,14 @@ noncomputable def zeroObjSpanTwoQuotientFourLinearEquiv :
       (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)}))) ≃ₗ[ℤ] (ℤ ⧸ Ideal.span {(4 : ℤ)}) :=
   (zeroObjLinearEquiv (Ideal.span {(2 : ℤ)}) (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)}))).trans <|
     (LinearEquiv.ofEq _ _ Ideal.powerTorsion_span_two_quotient_four_int).trans Submodule.topEquiv
+
 /-- Equational unfolding of `localCohomology.zeroObjSpanTwoQuotientFourLinearEquiv`. -/
 theorem zeroObjSpanTwoQuotientFourLinearEquiv_def : zeroObjSpanTwoQuotientFourLinearEquiv =
       ((zeroObjLinearEquiv (Ideal.span {(2 : ℤ)})
         (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)}))).trans <|
         (LinearEquiv.ofEq _ _ Ideal.powerTorsion_span_two_quotient_four_int).trans
           Submodule.topEquiv) := rfl
+
 /-- Pointwise evaluation of `zeroObjSpanTwoQuotientFourLinearEquiv` via `zeroObjLinearEquiv`. -/
 @[simp]
 theorem zeroObjSpanTwoQuotientFourLinearEquiv_apply
@@ -885,6 +978,7 @@ theorem zeroObjSpanTwoQuotientFourLinearEquiv_apply
       (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)}))) : zeroObjSpanTwoQuotientFourLinearEquiv z =
       (zeroObjLinearEquiv (Ideal.span {(2 : ℤ)})
         (ModuleCat.of ℤ (ℤ ⧸ Ideal.span {(4 : ℤ)})) z : ℤ ⧸ Ideal.span {(4 : ℤ)}) := rfl
+
 /-- Over `ℤ` at `I = (2)`, `H^0_{(2)}(ℤ ⧸ (4))` is nontrivial. -/
 theorem nontrivial_zero_span_two_quotient_four_int :
     Nontrivial ((localCohomology (Ideal.span {(2 : ℤ)}) 0).obj

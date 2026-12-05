@@ -279,18 +279,23 @@ private def unipotentUpperGL2 (x : F) : GL (Fin 2) F :=
   ⟨Matrix.of ![![1, x], ![0, 1]], Matrix.of ![![1, -x], ![0, 1]],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]⟩
+
 private def unipotentLowerGL2 (y : F) : GL (Fin 2) F :=
   ⟨Matrix.of ![![1, 0], ![y, 1]], Matrix.of ![![1, 0], ![-y, 1]],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]⟩
+
 private def diagGL2 (a b : Fˣ) : GL (Fin 2) F :=
   ⟨Matrix.of ![![(a : F), 0], ![0, (b : F)]], Matrix.of ![![(a⁻¹ : F), 0], ![0, (b⁻¹ : F)]],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]⟩
+
 private def scalarGL2 (c : Fˣ) : GL (Fin 2) F := diagGL2 c c
+
 private lemma scalarGL2_mem_center (c : Fˣ) : scalarGL2 c ∈ Subgroup.center (GL (Fin 2) F) :=
   Subgroup.mem_center_iff.mpr fun _ ↦ Units.ext <| by
     ext i j; fin_cases i <;> fin_cases j <;> simp [scalarGL2, diagGL2, Matrix.mul_apply, mul_comm]
+
 private lemma mem_center_gl2_iff (z : GL (Fin 2) F) :
     z ∈ Subgroup.center (GL (Fin 2) F) ↔ ∃ c : Fˣ, z = scalarGL2 c := by
   refine ⟨fun hz ↦ ?_, fun ⟨c, hc⟩ ↦ hc ▸ scalarGL2_mem_center c⟩
@@ -310,6 +315,7 @@ private lemma mem_center_gl2_iff (z : GL (Fin 2) F) :
     rw [Matrix.det_fin_two, hz10, hz01, h0, zero_mul, mul_zero, sub_self] at hd; exact hd rfl
   refine ⟨Units.mk0 (z.val 0 0) hz00, Units.ext ?_⟩
   ext i j; fin_cases i <;> fin_cases j <;> simp [scalarGL2, diagGL2, hz10, hz01, hz_diag]
+
 private lemma iwahori_mul_eq {a b c d d₀ : F} (hd : d ≠ 0) (hd₀ : d₀ ≠ 0)
     (hdet : d₀ = (a * d - b * c) * d⁻¹) (k : GL (Fin 2) F)
     (h00 : k.val 0 0 = a) (h01 : k.val 0 1 = b) (h10 : k.val 1 0 = c) (h11 : k.val 1 1 = d) :
@@ -321,9 +327,11 @@ private lemma iwahori_mul_eq {a b c d d₀ : F} (hd : d ≠ 0) (hd₀ : d₀ ≠
 end GL2ElemHelpers
 private abbrev borelP (F : Type u) [Field F] : Subgroup (GL (Fin 2) F) :=
   AutomorphicForm.blockParabolicSubgroup AutomorphicForm.borelBlockPartitionTwo F
+
 private abbrev borelProj (F : Type u) [Field F] :
     borelP F →* AutomorphicForm.blockLeviSubgroup AutomorphicForm.borelBlockPartitionTwo F :=
   AutomorphicForm.blockLeviProj AutomorphicForm.borelBlockPartitionTwo F
+
 private abbrev borelN (F : Type u) [Field F] : Subgroup (GL (Fin 2) F) :=
   Representation.unipotentRad (borelP F) (borelProj F)
 section GL2Helpers
@@ -335,6 +343,7 @@ private lemma unipotentUpperGL2_mem_blockUnipotent (x : F) :
   refine ⟨fun i j hij ↦ ?_, fun i j hij ↦ ?_, fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩ <;>
     (rw [AutomorphicForm.borelBlockPartitionTwo_blockOf] at hij
      fin_cases i <;> fin_cases j <;> simp_all [unipotentUpperGL2])
+
 private lemma mem_borelN_iff (g : GL (Fin 2) F) :
     g ∈ borelN F ↔ g.val 0 0 = 1 ∧ g.val 1 0 = 0 ∧ g.val 1 1 = 1 := by
   rw [borelN, Representation.mem_unipotentRad_iff]
@@ -352,12 +361,15 @@ private lemma mem_borelN_iff (g : GL (Fin 2) F) :
       exact unipotentUpperGL2_mem_blockUnipotent (g.val 0 1)
     have hP : g ∈ borelP F := AutomorphicForm.blockUnipotentSubgroup_le_parabolic _ _ hu
     exact ⟨hP, (AutomorphicForm.blockLeviProj_eq_one_iff (p := ⟨g, hP⟩)).mpr hu⟩
+
 private lemma unipotentUpperGL2_mem_borelN (x : F) : unipotentUpperGL2 x ∈ borelN F :=
   (mem_borelN_iff _).mpr ⟨rfl, rfl, rfl⟩
+
 private lemma eq_unipotentUpperGL2_of_mem_borelN {g : GL (Fin 2) F} (hg : g ∈ borelN F) :
     g = unipotentUpperGL2 (g.val 0 1) := by
   obtain ⟨h00, h10, h11⟩ := (mem_borelN_iff g).mp hg
   apply Units.ext; ext i j; fin_cases i <;> fin_cases j <;> simp [unipotentUpperGL2, h00, h10, h11]
+
 private lemma diagGL2_mem_borelP (a b : Fˣ) : diagGL2 a b ∈ borelP F := by
   rw [AutomorphicForm.mem_blockParabolicSubgroup_iff]
   refine ⟨fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩ <;>
@@ -368,20 +380,25 @@ variable [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
 omit [ValuativeRel F] [IsNonarchimedeanLocalField F] in
 private lemma continuous_gl2_entry (i j : Fin 2) : Continuous (fun g : GL (Fin 2) F ↦ g.val i j) :=
   (continuous_id.matrix_elem i j).comp Units.continuous_val
+
 private lemma continuous_unipotentUpperGL2 : Continuous (unipotentUpperGL2 (F := F)) :=
   Units.continuous_iff.mpr
     ⟨continuous_pi fun i ↦ continuous_pi fun j ↦ by
         fin_cases i <;> fin_cases j <;> dsimp [unipotentUpperGL2] <;> fun_prop,
       continuous_pi fun i ↦ continuous_pi fun j ↦ by
         fin_cases i <;> fin_cases j <;> dsimp [unipotentUpperGL2] <;> fun_prop⟩
+
 private lemma uniformizer_mem_integer {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ) :
     (ϖ : F) ∈ 𝒪[F] := by
   rw [TauCeti.mem_integer_iff_toAdd_normalizedValuation_nonneg, (TauCeti.isUniformizer_def ϖ).mp hϖ]
   norm_num
+
 private lemma one_lt_card_residueField : 1 < Nat.card 𝓀[F] := Finite.one_lt_card
+
 private lemma normalizedAbsoluteValue_uniformizer {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ) :
     TauCeti.normalizedAbsoluteValue F (ϖ : F) = (Nat.card 𝓀[F] : ℚ≥0)⁻¹ := by
   rw [TauCeti.normalizedAbsoluteValue_coe, (TauCeti.isUniformizer_def ϖ).mp hϖ]; simp
+
 private lemma normalizedAbsoluteValue_neg (x : F) :
     TauCeti.normalizedAbsoluteValue F (-x) = TauCeti.normalizedAbsoluteValue F x := by
   have hsq : ((TauCeti.normalizedAbsoluteValue F (-1) : ℚ≥0) : ℝ) ^ 2 = 1 := by
@@ -391,6 +408,7 @@ private lemma normalizedAbsoluteValue_neg (x : F) :
   have h1 : TauCeti.normalizedAbsoluteValue F (-1) = 1 :=
     NNRat.cast_injective (α := ℝ) (by rw [NNRat.cast_one]; nlinarith)
   rw [show -x = (-1 : F) * x by ring, map_mul, h1, one_mul]
+
 private noncomputable def unipotentOpenSubgroup (ϖ : Fˣ) (k : ℕ) : OpenSubgroup (borelN F) where
   carrier := {u : borelN F | (ϖ : F) ^ k * u.1.val 0 1 ∈ 𝒪[F]}
   one_mem' := by simp
@@ -408,6 +426,7 @@ private noncomputable def unipotentOpenSubgroup (ϖ : Fˣ) (k : ℕ) : OpenSubgr
     exact Subring.neg_mem _ hu
   isOpen' := (Valuation.isOpen_integer (v := valuation F)).preimage
     (continuous_const.mul ((continuous_gl2_entry 0 1).comp continuous_subtype_val))
+
 private lemma isCompact_unipotentOpenSubgroup (ϖ : Fˣ) (k : ℕ) :
     IsCompact (unipotentOpenSubgroup ϖ k : Set (borelN F)) := by
   have hO : IsCompact (𝒪[F] : Set F) :=
@@ -425,12 +444,14 @@ private lemma isCompact_unipotentOpenSubgroup (ϖ : Fˣ) (k : ℕ) :
         exact (eq_unipotentUpperGL2_of_mem_borelN u.2).symm⟩⟩
   exact himg ▸ hO.image
     ((continuous_unipotentUpperGL2.comp (continuous_const.mul continuous_id)).subtype_mk _)
+
 private lemma unipotentOpenSubgroup_mono {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ)
     {i j : ℕ} (hij : i ≤ j) : unipotentOpenSubgroup ϖ i ≤ unipotentOpenSubgroup ϖ j := fun u hu ↦ by
   change (ϖ : F) ^ j * u.1.val 0 1 ∈ 𝒪[F]
   rw [show (ϖ : F) ^ j = (ϖ : F) ^ (j - i) * (ϖ : F) ^ i by
     rw [← pow_add, Nat.sub_add_cancel hij], mul_assoc]
   exact Subring.mul_mem _ (Subring.pow_mem _ (uniformizer_mem_integer hϖ) _) hu
+
 private lemma iUnion_unipotentOpenSubgroup {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ) :
     (⋃ k : ℕ, (unipotentOpenSubgroup ϖ k : Set (borelN F))) = Set.univ := by
   ext u; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
@@ -445,6 +466,7 @@ private lemma iUnion_unipotentOpenSubgroup {ϖ : Fˣ} (hϖ : TauCeti.IsUniformiz
       (TauCeti.isUniformizer_def ϖ).mp hϖ]
     simp only [toAdd_mul, toAdd_pow, toAdd_ofAdd, nsmul_eq_mul, mul_one]
     linarith [Int.self_le_toNat (-(TauCeti.normalizedValuation F x).toAdd)]
+
 private noncomputable def congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) : OpenSubgroup (GL (Fin 2) F) where
   carrier := {g : GL (Fin 2) F | g ∈ integralSubgroup (Fin 2) 𝒪[F] ∧
     ∀ i j : Fin 2, ((ϖ : F) ^ m)⁻¹ * (g.val i j - (1 : Matrix (Fin 2) (Fin 2) F) i j) ∈ 𝒪[F]}
@@ -476,21 +498,25 @@ private noncomputable def congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) : OpenSubgroup 
     exact isOpen_iInter_of_finite fun i ↦ isOpen_iInter_of_finite fun j ↦
       (Valuation.isOpen_integer (v := valuation F)).preimage
         (continuous_const.mul ((continuous_gl2_entry i j).sub continuous_const))
+
 private lemma isCompact_congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) :
     IsCompact (congrOpenSubgroup ϖ m : Set (GL (Fin 2) F)) :=
   (isCompact_integralSubgroup 2).of_isClosed_subset (congrOpenSubgroup ϖ m).isClosed fun _ h ↦ h.1
+
 private lemma unipotentUpperGL2_mem_congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) {x : F} (hx : x ∈ 𝒪[F])
     (hc : ((ϖ : F) ^ m)⁻¹ * x ∈ 𝒪[F]) : unipotentUpperGL2 x ∈ congrOpenSubgroup ϖ m :=
   ⟨mem_integralSubgroup_iff.mpr
       ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentUpperGL2, hx],
        fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentUpperGL2, Subring.neg_mem _ hx]⟩,
     fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentUpperGL2, hc]⟩
+
 private lemma unipotentLowerGL2_mem_congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) {y : F} (hy : y ∈ 𝒪[F])
     (hc : ((ϖ : F) ^ m)⁻¹ * y ∈ 𝒪[F]) : unipotentLowerGL2 y ∈ congrOpenSubgroup ϖ m :=
   ⟨mem_integralSubgroup_iff.mpr
       ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentLowerGL2, hy],
        fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentLowerGL2, Subring.neg_mem _ hy]⟩,
     fun i j ↦ by fin_cases i <;> fin_cases j <;> simp [unipotentLowerGL2, hc]⟩
+
 private lemma congrOpenSubgroup_anti {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ)
     {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) : congrOpenSubgroup ϖ m₂ ≤ congrOpenSubgroup ϖ m₁ := fun _ hg ↦
   ⟨hg.1, fun i j ↦ by
@@ -499,6 +525,7 @@ private lemma congrOpenSubgroup_anti {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K 
         rw [← pow_add, Nat.sub_add_cancel hm], mul_inv,
         mul_inv_cancel_left₀ (pow_ne_zero _ ϖ.ne_zero)], mul_assoc]
     exact Subring.mul_mem _ (Subring.pow_mem _ (uniformizer_mem_integer hϖ) _) (hg.2 i j)⟩
+
 private lemma conj_mem_congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) {k g : GL (Fin 2) F}
     (hk : k ∈ integralSubgroup (Fin 2) 𝒪[F]) (hg : g ∈ congrOpenSubgroup ϖ m) :
     k * g * k⁻¹ ∈ congrOpenSubgroup ϖ m := by
@@ -524,6 +551,7 @@ private lemma conj_mem_congrOpenSubgroup (ϖ : Fˣ) (m : ℕ) {k g : GL (Fin 2) 
         (k⁻¹).val b j) = k.val i a * (((ϖ : F) ^ m)⁻¹ *
         (g.val a b - (1 : Matrix (Fin 2) (Fin 2) F) a b)) * (k⁻¹).val b j by ring]
     exact Subring.mul_mem _ (Subring.mul_mem _ (hk_int.1 i a) (hg.2 a b)) (hk_int.2 b j)
+
 private lemma exists_congrOpenSubgroup_le {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ)
     (K : OpenSubgroup (GL (Fin 2) F)) : ∃ m : ℕ, 1 ≤ m ∧ congrOpenSubgroup ϖ m ≤ K := by
   let C : ℕ → Set (GL (Fin 2) F) :=
@@ -546,6 +574,7 @@ private lemma exists_congrOpenSubgroup_le {ϖ : Fˣ} (hϖ : TauCeti.IsUniformize
   refine ⟨s.sup id + 1, Nat.succ_pos _, fun g hg ↦ by_contra fun hgK ↦ ?_⟩
   exact Set.disjoint_left.mp hs hg.1 (Set.mem_iInter₂.mpr fun m hm ↦
     ⟨congrOpenSubgroup_anti hϖ (Nat.add_le_add_right (Finset.le_sup (f := id) hm) 1) hg, hgK⟩)
+
 private lemma unit_of_congr_one {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ)
     {m : ℕ} (hm : 1 ≤ m) {x : F} (hx : ((ϖ : F) ^ m)⁻¹ * (x - 1) ∈ 𝒪[F]) : x ≠ 0 ∧ x⁻¹ ∈ 𝒪[F] := by
   let v := TauCeti.normalizedAbsoluteValue F
@@ -566,6 +595,7 @@ private lemma unit_of_congr_one {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F)
   refine ⟨fun h0 ↦ by rw [h0, map_zero] at hx_ge; exact not_le_of_gt zero_lt_one hx_ge,
     (TauCeti.mem_integer_iff_normalizedAbsoluteValue_le_one _).mpr <| by
       change v x⁻¹ ≤ 1; rw [map_inv₀]; exact inv_le_one_of_one_le₀ hx_ge⟩
+
 private lemma exists_iwahori_decomp_congrOpenSubgroup {ϖ : Fˣ}
     (hϖ : TauCeti.IsUniformizer (K := F) ϖ) {m : ℕ} (hm : 1 ≤ m) {k : GL (Fin 2) F}
     (hk : k ∈ congrOpenSubgroup ϖ m) :
@@ -607,8 +637,10 @@ private lemma exists_iwahori_decomp_congrOpenSubgroup {ϖ : Fˣ}
     rfl, rfl, unipotentLowerGL2_mem_congrOpenSubgroup ϖ m (Subring.mul_mem _ hd_inv (hk_int 1 0))
       (by rw [mul_left_comm]; exact Subring.mul_mem _ hd_inv h10_c), rfl, rfl, rfl,
     iwahori_mul_eq hd_ne hd₀_ne (by simp [d₀, Matrix.det_fin_two]) k rfl rfl rfl rfl⟩
+
 private noncomputable def absReal (x : F) : ℝ :=
   ((TauCeti.normalizedAbsoluteValue F x : ℚ≥0) : ℝ)
+
 private lemma continuous_absReal : Continuous (absReal (F := F)) := by
   rw [continuous_iff_continuousAt]; intro x; rw [Metric.continuousAt_iff']; intro ε hε
   obtain ⟨ϖ, hϖ⟩ := TauCeti.exists_isUniformizer (K := F)
@@ -644,9 +676,11 @@ private lemma continuous_absReal : Continuous (absReal (F := F)) := by
     ⟨NNRat.cast_nonneg _, NNRat.cast_nonneg _, NNRat.cast_nonneg _⟩
   exact ⟨by rcases le_max_iff.mp hle2 with h | h <;> linarith,
     by rcases le_max_iff.mp hle1 with h | h <;> linarith⟩
+
 private noncomputable def gl2Height (g : GL (Fin 2) F) : ℝ :=
   (max (max (absReal (g.val 0 0)) (absReal (g.val 0 1)))
     (max (absReal (g.val 1 0)) (absReal (g.val 1 1)))) ^ 2 / absReal (g.det : F)
+
 private lemma continuous_gl2Height : Continuous (gl2Height (F := F)) := by
   have he : ∀ i j : Fin 2, Continuous (fun g : GL (Fin 2) F ↦ absReal (g.val i j)) :=
     fun i j ↦ continuous_absReal.comp (continuous_gl2_entry i j)
@@ -659,6 +693,7 @@ private lemma continuous_gl2Height : Continuous (gl2Height (F := F)) := by
   refine Continuous.div ((((he 0 0).max (he 0 1)).max ((he 1 0).max (he 1 1))).pow 2) hdet fun g ↦
     ne_of_gt <| by rw [absReal]; exact_mod_cast
       (TauCeti.normalizedAbsoluteValue F).pos (Matrix.GeneralLinearGroup.det g).ne_zero
+
 private lemma gl2Height_center_mul {z : GL (Fin 2) F} (hz : z ∈ Subgroup.center (GL (Fin 2) F))
     (g : GL (Fin 2) F) : gl2Height (z * g) = gl2Height g := by
   obtain ⟨c, rfl⟩ := (mem_center_gl2_iff z).mp hz
@@ -676,6 +711,7 @@ private lemma gl2Height_center_mul {z : GL (Fin 2) F} (hz : z ∈ Subgroup.cente
     rw [absReal, h1, map_mul, map_pow, NNRat.cast_mul, NNRat.cast_pow]; rfl
   simp only [gl2Height, he, hdet, ← mul_max_of_nonneg _ _ hc_pos.le, mul_pow]
   exact mul_div_mul_left _ _ (pow_ne_zero 2 hc_pos.ne')
+
 private lemma gl2Height_diagUniformizer_pow {ϖ : Fˣ} (hϖ : TauCeti.IsUniformizer (K := F) ϖ)
     (r : ℕ) : gl2Height (diagGL2 (ϖ ^ r) 1) = (Nat.card 𝓀[F] : ℝ) ^ r := by
   have hq_ge : (1 : ℝ) ≤ (Nat.card 𝓀[F] : ℝ) := by
@@ -691,12 +727,14 @@ private lemma gl2Height_diagUniformizer_pow {ϖ : Fˣ} (hϖ : TauCeti.IsUniformi
     Matrix.cons_val_one, Units.val_one, h01.1, h01.2, hϖ_abs, inv_pow]
   rw [max_eq_left (inv_nonneg.mpr (pow_nonneg (by linarith) r)),
     max_eq_right (zero_le_one : (0 : ℝ) ≤ 1), max_eq_right hle1, one_pow, div_inv_eq_mul, one_mul]
+
 private lemma isClosed_center_gl2 :
     IsClosed (Subgroup.center (GL (Fin 2) F) : Set (GL (Fin 2) F)) :=
   (Set.ext fun z ↦ by simp [Subgroup.mem_center_iff] :
       (Subgroup.center (GL (Fin 2) F) : Set (GL (Fin 2) F)) =
         ⋂ g : GL (Fin 2) F, {z : GL (Fin 2) F | g * z = z * g}) ▸ isClosed_iInter fun _ ↦
       isClosed_eq (continuous_const.mul continuous_id) (continuous_id.mul continuous_const)
+
 private lemma smoothAverage_unipotent_mono {V : Type w} [AddCommGroup V] [Module ℂ V]
     {π : Representation ℂ (GL (Fin 2) F) V} (hπ : π.IsSmooth) {ϖ : Fˣ}
     (hϖ : TauCeti.IsUniformizer (K := F) ϖ) {i j : ℕ} (hij : i ≤ j) {w : V}
@@ -715,6 +753,7 @@ private lemma smoothAverage_unipotent_mono {V : Type w} [AddCommGroup V] [Module
       (Coinvariants.sub_mem_ker (ρ := (π.comp (borelN F).subtype).comp
         (unipotentOpenSubgroup ϖ j).toSubgroup.subtype)
         ⟨g.1, unipotentOpenSubgroup_mono hϖ hij g.2⟩ x))) hz)
+
 private lemma compactModCenter_of_isSupercuspidalGL2 {V : Type w} [AddCommGroup V] [Module ℂ V]
     (π : Representation ℂ (GL (Fin 2) F) V) (hsc : IsSupercuspidalGL2 π)
     (v : V) (φ : π.dual.smoothSubmodule) :
@@ -819,6 +858,7 @@ private lemma compactModCenter_of_isSupercuspidalGL2 {V : Type w} [AddCommGroup 
     Finset.mem_range.mpr hr_lt,
     ⟨k₁, hk₁, diagGL2 (ϖ ^ r) 1 * k₂, ⟨diagGL2 (ϖ ^ r) 1, rfl, k₂, hk₂, rfl⟩, by group⟩⟩, ?_⟩
   dsimp only; rw [hcart, ← mul_assoc, ← mul_assoc, ← Subgroup.mem_center_iff.mp hz_mem k₁]; group
+
 private lemma isSupercuspidalGL2_of_compactModCenter {V : Type w} [AddCommGroup V] [Module ℂ V]
     (π : Representation ℂ (GL (Fin 2) F) V) (hadm : π.IsAdmissible)
     (hsupp : ∀ (v : V) (φ : π.dual.smoothSubmodule), ∃ C : Set (GL (Fin 2) F), IsCompact C ∧
@@ -1032,6 +1072,7 @@ private def smoothIrrSetoid : Setoid (SmoothIrrRep k G K) where
 /-- Isomorphism classes of smooth irreducible `k`-linear representations of `G` with nontrivial
 `K`-invariants. -/
 def SmoothIrrClass : Type (max u v + 1) := Quotient (smoothIrrSetoid k G K)
+
 private def heckeSimpleSetoid [IsHeckeTriple (⊤ : Submonoid G) K.toSubgroup K.toSubgroup] :
     Setoid (HeckeSimpleMod k G K) where
   r x y := Nonempty (x.Carrier ≃ₗ[𝕋 (⊤ : Submonoid G) K.toSubgroup k] y.Carrier)
@@ -1046,12 +1087,15 @@ variable {k : Type u} {G : Type v} [Field k] [Group G] [TopologicalSpace G] {K :
 
 /-- Quotient constructor for `SmoothIrrClass`. -/
 def SmoothIrrClass.mk : SmoothIrrRep k G K → SmoothIrrClass k G K := Quotient.mk _
+
 /-- Representative choice for `SmoothIrrClass`. -/
 noncomputable def SmoothIrrClass.out : SmoothIrrClass k G K → SmoothIrrRep k G K := Quotient.out
+
 /-- Equality criterion in `SmoothIrrClass`. -/
 @[simp, grind =] theorem SmoothIrrClass.mk_eq_iff (x y : SmoothIrrRep k G K) :
     SmoothIrrClass.mk x = SmoothIrrClass.mk y ↔ Nonempty (x.rep.Equiv y.rep) :=
   Quotient.eq (r := smoothIrrSetoid k G K)
+
 /-- Applying `mk` to `out` recovers the original class. -/
 @[simp, grind =] theorem SmoothIrrClass.mk_out (c : SmoothIrrClass k G K) :
     SmoothIrrClass.mk c.out = c := Quotient.out_eq c
@@ -1059,14 +1103,17 @@ noncomputable def SmoothIrrClass.out : SmoothIrrClass k G K → SmoothIrrRep k G
 variable [IsHeckeTriple (⊤ : Submonoid G) K.toSubgroup K.toSubgroup]
 /-- Quotient constructor for `HeckeSimpleClass`. -/
 def HeckeSimpleClass.mk : HeckeSimpleMod k G K → HeckeSimpleClass k G K := Quotient.mk _
+
 /-- Representative choice for `HeckeSimpleClass`. -/
 noncomputable def HeckeSimpleClass.out (c : HeckeSimpleClass k G K) : HeckeSimpleMod k G K :=
   Quotient.out c
+
 /-- Equality criterion in `HeckeSimpleClass`. -/
 @[simp, grind =] theorem HeckeSimpleClass.mk_eq_iff (x y : HeckeSimpleMod k G K) :
     HeckeSimpleClass.mk x = HeckeSimpleClass.mk y ↔
       Nonempty (x.Carrier ≃ₗ[𝕋 (⊤ : Submonoid G) K.toSubgroup k] y.Carrier) :=
   Quotient.eq (r := heckeSimpleSetoid k G K)
+
 /-- Applying `mk` to `out` recovers the original class. -/
 @[simp, grind =] theorem HeckeSimpleClass.mk_out (c : HeckeSimpleClass k G K) :
     HeckeSimpleClass.mk c.out = c := Quotient.out_eq c

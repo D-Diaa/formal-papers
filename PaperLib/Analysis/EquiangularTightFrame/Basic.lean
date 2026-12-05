@@ -58,8 +58,10 @@ variable {𝕜 I J : Type*}
 `EuclideanSpace 𝕜 I`. -/
 noncomputable def frameCol (Φ : Matrix I J 𝕜) (j : J) : EuclideanSpace 𝕜 I :=
   WithLp.toLp 2 fun i ↦ Φ i j
+
 theorem frameCol_def (Φ : Matrix I J 𝕜) (j : J) :
     frameCol Φ j = WithLp.toLp 2 fun i ↦ Φ i j := rfl
+
 @[simp, grind =] theorem frameCol_apply (Φ : Matrix I J 𝕜) (j : J) (i : I) :
     frameCol Φ j i = Φ i j := rfl
 
@@ -94,8 +96,10 @@ variable [DecidableEq I] [Fintype J]
 `Φ * Φᴴ = (A : 𝕜) • 1`. -/
 def IsTightFrameMatrix (Φ : Matrix I J 𝕜) (A : ℝ) : Prop :=
   0 < A ∧ Φ * Φᴴ = (A : 𝕜) • (1 : Matrix I I 𝕜)
+
 theorem isTightFrameMatrix_def (Φ : Matrix I J 𝕜) (A : ℝ) :
     IsTightFrameMatrix Φ A = (0 < A ∧ Φ * Φᴴ = (A : 𝕜) • (1 : Matrix I I 𝕜)) := rfl
+
 @[simp, grind =] theorem isTightFrameMatrix_iff {Φ : Matrix I J 𝕜} {A : ℝ} :
     IsTightFrameMatrix Φ A ↔ 0 < A ∧ Φ * Φᴴ = (A : 𝕜) • (1 : Matrix I I 𝕜) := by rfl
 
@@ -152,18 +156,24 @@ squared norm `b`, and every pair of distinct columns has inner-product norm `a`.
 def IsEquiangular (Φ : Matrix I J 𝕜) (b a : ℝ) : Prop :=
   0 < b ∧ 0 ≤ a ∧ (∀ j, ‖frameCol Φ j‖ ^ 2 = b) ∧
     (∀ j k, j ≠ k → ‖⟪frameCol Φ j, frameCol Φ k⟫_𝕜‖ = a)
+
 theorem isEquiangular_def (Φ : Matrix I J 𝕜) (b a : ℝ) :
     IsEquiangular Φ b a = (0 < b ∧ 0 ≤ a ∧ (∀ j, ‖frameCol Φ j‖ ^ 2 = b) ∧
       (∀ j k, j ≠ k → ‖⟪frameCol Φ j, frameCol Φ k⟫_𝕜‖ = a)) := rfl
+
 @[simp, grind =] theorem isEquiangular_iff {Φ : Matrix I J 𝕜} {b a : ℝ} :
     IsEquiangular Φ b a ↔ 0 < b ∧ 0 ≤ a ∧ (∀ j, ‖frameCol Φ j‖ ^ 2 = b) ∧
       (∀ j k, j ≠ k → ‖⟪frameCol Φ j, frameCol Φ k⟫_𝕜‖ = a) := by rfl
+
 theorem IsEquiangular.sq_norm_pos {Φ : Matrix I J 𝕜} {b a : ℝ} (h : IsEquiangular Φ b a) :
     0 < b := h.1
+
 theorem IsEquiangular.coherence_nonneg {Φ : Matrix I J 𝕜} {b a : ℝ} (h : IsEquiangular Φ b a) :
     0 ≤ a := h.2.1
+
 theorem IsEquiangular.norm_frameCol_sq {Φ : Matrix I J 𝕜} {b a : ℝ} (h : IsEquiangular Φ b a)
     (j : J) : ‖frameCol Φ j‖ ^ 2 = b := h.2.2.1 j
+
 theorem IsEquiangular.norm_inner_frameCol_of_ne {Φ : Matrix I J 𝕜} {b a : ℝ}
     (h : IsEquiangular Φ b a) {j k : J} (hjk : j ≠ k) :
     ‖⟪frameCol Φ j, frameCol Φ k⟫_𝕜‖ = a := h.2.2.2 j k hjk
@@ -202,12 +212,16 @@ variable [DecidableEq I] [Fintype J]
 `A`-tight frame matrix and `(b, a)`-equiangular. -/
 def IsETF (Φ : Matrix I J 𝕜) (A b a : ℝ) : Prop :=
   IsTightFrameMatrix Φ A ∧ IsEquiangular Φ b a
+
 theorem isETF_def (Φ : Matrix I J 𝕜) (A b a : ℝ) :
     IsETF Φ A b a = (IsTightFrameMatrix Φ A ∧ IsEquiangular Φ b a) := rfl
+
 @[simp, grind =] theorem isETF_iff {Φ : Matrix I J 𝕜} {A b a : ℝ} :
     IsETF Φ A b a ↔ IsTightFrameMatrix Φ A ∧ IsEquiangular Φ b a := by rfl
+
 theorem IsETF.isTightFrameMatrix {Φ : Matrix I J 𝕜} {A b a : ℝ} (h : IsETF Φ A b a) :
     IsTightFrameMatrix Φ A := h.1
+
 theorem IsETF.isEquiangular {Φ : Matrix I J 𝕜} {A b a : ℝ} (h : IsETF Φ A b a) :
     IsEquiangular Φ b a := h.2
 
@@ -521,12 +535,16 @@ variable {𝕜 I J : Type*} [RCLike 𝕜] [Fintype I] [DecidableEq I] [Fintype J
 /-- A simplex ETF is an `(A, b, a)`-ETF with `Fintype.card J = Fintype.card I + 1`. -/
 def IsSimplexETF (Φ : Matrix I J 𝕜) (A b a : ℝ) : Prop :=
   IsETF Φ A b a ∧ Fintype.card J = Fintype.card I + 1
+
 theorem isSimplexETF_def (Φ : Matrix I J 𝕜) (A b a : ℝ) :
     IsSimplexETF Φ A b a = (IsETF Φ A b a ∧ Fintype.card J = Fintype.card I + 1) := rfl
+
 @[simp, grind =] theorem isSimplexETF_iff {Φ : Matrix I J 𝕜} {A b a : ℝ} :
     IsSimplexETF Φ A b a ↔ IsETF Φ A b a ∧ Fintype.card J = Fintype.card I + 1 := by rfl
+
 theorem IsSimplexETF.isETF {Φ : Matrix I J 𝕜} {A b a : ℝ} (h : IsSimplexETF Φ A b a) :
     IsETF Φ A b a := h.1
+
 theorem IsSimplexETF.card_eq_succ {Φ : Matrix I J 𝕜} {A b a : ℝ} (h : IsSimplexETF Φ A b a) :
     Fintype.card J = Fintype.card I + 1 := h.2
 
@@ -534,14 +552,18 @@ theorem IsSimplexETF.card_eq_succ {Φ : Matrix I J 𝕜} {A b a : ℝ} (h : IsSi
 `-(a : 𝕜)`. -/
 def IsRegularSimplexETF (Φ : Matrix I J 𝕜) (A b a : ℝ) : Prop :=
   IsSimplexETF Φ A b a ∧ ∀ j k, j ≠ k → ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 = -(a : 𝕜)
+
 theorem isRegularSimplexETF_def (Φ : Matrix I J 𝕜) (A b a : ℝ) :
     IsRegularSimplexETF Φ A b a =
       (IsSimplexETF Φ A b a ∧ ∀ j k, j ≠ k → ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 = -(a : 𝕜)) := rfl
+
 @[simp, grind =] theorem isRegularSimplexETF_iff {Φ : Matrix I J 𝕜} {A b a : ℝ} :
     IsRegularSimplexETF Φ A b a ↔
       IsSimplexETF Φ A b a ∧ ∀ j k, j ≠ k → ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 = -(a : 𝕜) := by rfl
+
 theorem IsRegularSimplexETF.isSimplexETF {Φ : Matrix I J 𝕜} {A b a : ℝ}
     (h : IsRegularSimplexETF Φ A b a) : IsSimplexETF Φ A b a := h.1
+
 theorem IsRegularSimplexETF.inner_frameCol_of_ne {Φ : Matrix I J 𝕜} {A b a : ℝ}
     (h : IsRegularSimplexETF Φ A b a) {j k : J} (hjk : j ≠ k) :
     ⟪frameCol Φ j, frameCol Φ k⟫_𝕜 = -(a : 𝕜) := h.2 j k hjk
@@ -800,13 +822,17 @@ variable (𝕜) in
 distinct `i ≠ j`. -/
 def HasConstantCoherence (φ : ι → H) (a : ℝ) : Prop :=
   0 ≤ a ∧ ∀ i j, i ≠ j → ‖⟪φ i, φ j⟫_𝕜‖ = a
+
 variable (𝕜) in
 theorem hasConstantCoherence_def (φ : ι → H) (a : ℝ) :
     HasConstantCoherence 𝕜 φ a = (0 ≤ a ∧ ∀ i j, i ≠ j → ‖⟪φ i, φ j⟫_𝕜‖ = a) := rfl
+
 @[simp, grind =] theorem hasConstantCoherence_iff {φ : ι → H} {a : ℝ} :
     HasConstantCoherence 𝕜 φ a ↔ 0 ≤ a ∧ ∀ i j, i ≠ j → ‖⟪φ i, φ j⟫_𝕜‖ = a := by rfl
+
 theorem HasConstantCoherence.nonneg {φ : ι → H} {a : ℝ} (h : HasConstantCoherence 𝕜 φ a) :
     0 ≤ a := h.1
+
 theorem HasConstantCoherence.norm_inner_of_ne {φ : ι → H} {a : ℝ} (h : HasConstantCoherence 𝕜 φ a)
     {i j : ι} (hij : i ≠ j) : ‖⟪φ i, φ j⟫_𝕜‖ = a := h.2 i j hij
 

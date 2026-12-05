@@ -66,22 +66,28 @@ def IsConvexMinorantOf (S : Set E) (f g : E → ℝ) : Prop :=
 theorem isConvexMinorantOf_def (S : Set E) (f g : E → ℝ) :
     IsConvexMinorantOf S f g ↔
       ConvexOn ℝ (convexHull ℝ S) g ∧ ∀ x ∈ S, g x ≤ f x := Iff.rfl
+
 theorem IsConvexMinorantOf.const (hc : ∀ x ∈ S, c ≤ f x) :
     IsConvexMinorantOf S f (fun _ ↦ c) := ⟨convexOn_const c (convex_convexHull ℝ S), hc⟩
+
 theorem IsConvexMinorantOf.mono_set (hsub : S₁ ⊆ S₂) (hg : IsConvexMinorantOf S₂ f g) :
     IsConvexMinorantOf S₁ f g :=
   ⟨hg.1.subset (convexHull_mono hsub) (convex_convexHull ℝ S₁), fun x hx ↦ hg.2 x (hsub hx)⟩
+
 theorem IsConvexMinorantOf.mono_fun (hle : ∀ x ∈ S, f₁ x ≤ f₂ x)
     (hg : IsConvexMinorantOf S f₁ g) : IsConvexMinorantOf S f₂ g :=
   ⟨hg.1, fun x hx ↦ (hg.2 x hx).trans (hle x hx)⟩
+
 theorem IsConvexMinorantOf.congr (hf : Set.EqOn f₁ f₂ S)
     (hg : Set.EqOn g₁ g₂ (convexHull ℝ S)) (h₁ : IsConvexMinorantOf S f₁ g₁) :
     IsConvexMinorantOf S f₂ g₂ :=
   ⟨h₁.1.congr hg, fun x hx ↦ by rw [← hg (subset_convexHull ℝ S hx), ← hf hx]; exact h₁.2 x hx⟩
+
 /-- When `S` is convex, `IsConvexMinorantOf S f g` reduces to `IsConvexMinorantOn S f g`. -/
 theorem isConvexMinorantOf_of_convex (hS : Convex ℝ S) :
     IsConvexMinorantOf S f g ↔ IsConvexMinorantOn S f g := by
   rw [isConvexMinorantOf_def, isConvexMinorantOn_def, hS.convexHull_eq]
+
 @[simp] theorem isConvexMinorantOf_empty (f g : E → ℝ) : IsConvexMinorantOf (∅ : Set E) f g :=
   ⟨⟨convex_convexHull ℝ ∅, fun _ hx ↦ by simp at hx⟩, fun _ hx ↦ hx.elim⟩
 
@@ -93,28 +99,35 @@ def IsConvexEnvelopeOf (S : Set E) (f g : E → ℝ) : Prop :=
 theorem isConvexEnvelopeOf_def (S : Set E) (f g : E → ℝ) :
     IsConvexEnvelopeOf S f g ↔ IsConvexMinorantOf S f g ∧
       ∀ h, IsConvexMinorantOf S f h → ∀ x ∈ convexHull ℝ S, h x ≤ g x := Iff.rfl
+
 theorem isConvexEnvelopeOf_iff (S : Set E) (f g : E → ℝ) :
     IsConvexEnvelopeOf S f g ↔ (ConvexOn ℝ (convexHull ℝ S) g ∧ ∀ x ∈ S, g x ≤ f x) ∧
       ∀ h, ConvexOn ℝ (convexHull ℝ S) h → (∀ x ∈ S, h x ≤ f x) →
         ∀ x ∈ convexHull ℝ S, h x ≤ g x := by
   simp only [isConvexEnvelopeOf_def, isConvexMinorantOf_def, and_imp]
+
 /-- When `S` is convex, `IsConvexEnvelopeOf S f g` reduces to `IsConvexEnvelopeOn S f g`. -/
 theorem isConvexEnvelopeOf_of_convex (hS : Convex ℝ S) :
     IsConvexEnvelopeOf S f g ↔ IsConvexEnvelopeOn S f g := by
   simp only [isConvexEnvelopeOf_def, isConvexEnvelopeOn_def, isConvexMinorantOf_of_convex hS,
     hS.convexHull_eq]
+
 @[simp] theorem isConvexEnvelopeOf_empty (f g : E → ℝ) : IsConvexEnvelopeOf (∅ : Set E) f g := by
   simp [isConvexEnvelopeOf_def]
+
 theorem IsConvexEnvelopeOf.eqOn (h₁ : IsConvexEnvelopeOf S f g₁)
     (h₂ : IsConvexEnvelopeOf S f g₂) : Set.EqOn g₁ g₂ (convexHull ℝ S) :=
   fun x hx ↦ le_antisymm (h₂.2 g₁ h₁.1 x hx) (h₁.2 g₂ h₂.1 x hx)
+
 theorem IsConvexEnvelopeOf.congr (hf : Set.EqOn f₁ f₂ S)
     (hg : Set.EqOn g₁ g₂ (convexHull ℝ S)) (h₁ : IsConvexEnvelopeOf S f₁ g₁) :
     IsConvexEnvelopeOf S f₂ g₂ :=
   ⟨h₁.1.congr hf hg, fun k hk x hx ↦ hg hx ▸ h₁.2 k (hk.congr hf.symm (Set.eqOn_refl k _)) x hx⟩
+
 theorem IsConvexEnvelopeOf.mono_fun (h₁ : IsConvexEnvelopeOf S f₁ g₁)
     (h₂ : IsConvexEnvelopeOf S f₂ g₂) (hle : ∀ x ∈ S, f₁ x ≤ f₂ x) :
     ∀ x ∈ convexHull ℝ S, g₁ x ≤ g₂ x := h₂.2 g₁ (h₁.1.mono_fun hle)
+
 theorem IsConvexEnvelopeOf.mono_set (hsub : S₁ ⊆ S₂) (h₁ : IsConvexEnvelopeOf S₁ f g₁)
     (h₂ : IsConvexEnvelopeOf S₂ f g₂) : ∀ x ∈ convexHull ℝ S₁, g₂ x ≤ g₁ x :=
   h₁.2 g₂ (h₂.1.mono_set hsub)
@@ -126,6 +139,7 @@ noncomputable def convexEnvelopeOf (S : Set E) (f : E → ℝ) (x : E) : ℝ :=
 
 theorem convexEnvelopeOf_def (S : Set E) (f : E → ℝ) (x : E) :
     convexEnvelopeOf S f x = sSup {y : ℝ | ∃ g, IsConvexMinorantOf S f g ∧ g x = y} := rfl
+
 theorem convexEnvelopeOf_congr (hf : Set.EqOn f₁ f₂ S) (x : E) :
     convexEnvelopeOf S f₁ x = convexEnvelopeOf S f₂ x := by
   simp only [convexEnvelopeOf_def]; congr 1; ext y
@@ -154,6 +168,7 @@ private lemma bddAbove_minorant_values {x : E} (hx : x ∈ convexHull ℝ S) :
   obtain ⟨w, hw0, hw1, rfl⟩ := Finset.mem_convexHull'.mp hxt
   exact ⟨∑ p ∈ t, w p * f p, fun _ ⟨g, hg, heq⟩ ↦
     heq ▸ hg.le_sum_of_convexComb hw0 hw1 fun p hp ↦ hts (Finset.mem_coe.mpr hp)⟩
+
 private lemma nonempty_minorant_values (hb : BddBelow (f '' S)) (x : E) :
     {y : ℝ | ∃ g, IsConvexMinorantOf S f g ∧ g x = y}.Nonempty :=
   let ⟨m, hm⟩ := hb
@@ -163,9 +178,11 @@ private lemma nonempty_minorant_values (hb : BddBelow (f '' S)) (x : E) :
 theorem convexEnvelopeOf_le_of_mem (hb : BddBelow (f '' S)) {x : E} (hx : x ∈ S) :
     convexEnvelopeOf S f x ≤ f x :=
   csSup_le (nonempty_minorant_values hb x) fun _ ⟨_, hg, heq⟩ ↦ heq ▸ hg.2 x hx
+
 theorem le_convexEnvelopeOf_of_mem (hg : IsConvexMinorantOf S f g) {x : E}
     (hx : x ∈ convexHull ℝ S) : g x ≤ convexEnvelopeOf S f x :=
   le_csSup (bddAbove_minorant_values hx) ⟨g, hg, rfl⟩
+
 /-- `convexEnvelopeOf S f` is convex on `convexHull ℝ S` whenever `f` is bounded below on `S`. -/
 theorem convexOn_convexEnvelopeOf (hb : BddBelow (f '' S)) :
     ConvexOn ℝ (convexHull ℝ S) (convexEnvelopeOf S f) :=
@@ -174,31 +191,37 @@ theorem convexOn_convexEnvelopeOf (hb : BddBelow (f '' S)) :
       (hg.1.2 hx hy ha hb_nn hab).trans <| add_le_add
         (mul_le_mul_of_nonneg_left (le_convexEnvelopeOf_of_mem hg hx) ha)
         (mul_le_mul_of_nonneg_left (le_convexEnvelopeOf_of_mem hg hy) hb_nn)⟩
+
 /-- If `f` is bounded below on `S`, then `convexEnvelopeOf S f` is the convex envelope of `f`. -/
 theorem isConvexEnvelopeOf_convexEnvelopeOf (hb : BddBelow (f '' S)) :
     IsConvexEnvelopeOf S f (convexEnvelopeOf S f) :=
   ⟨⟨convexOn_convexEnvelopeOf hb, fun _ hx ↦ convexEnvelopeOf_le_of_mem hb hx⟩,
     fun _ hg _ hx ↦ le_convexEnvelopeOf_of_mem hg hx⟩
+
 /-- Any convex envelope `g` of `f` over `S` agrees with `convexEnvelopeOf S f` on
 `convexHull ℝ S`. -/
 theorem IsConvexEnvelopeOf.eqOn_convexEnvelopeOf (hg : IsConvexEnvelopeOf S f g) :
     Set.EqOn g (convexEnvelopeOf S f) (convexHull ℝ S) := fun x hx ↦
   (show IsGreatest {y : ℝ | ∃ k, IsConvexMinorantOf S f k ∧ k x = y} (g x) from
     ⟨⟨g, hg.1, rfl⟩, fun _ ⟨k, hk, heq⟩ ↦ heq ▸ hg.2 k hk x hx⟩).csSup_eq.symm
+
 @[simp] theorem convexEnvelopeOf_singleton (f : E → ℝ) (x : E) :
     convexEnvelopeOf ({x} : Set E) f x = f x :=
   le_antisymm (convexEnvelopeOf_le_of_mem ⟨f x, by simp⟩ (mem_singleton x))
     (le_convexEnvelopeOf_of_mem
       (IsConvexMinorantOf.const fun _ hy ↦ (mem_singleton_iff.mp hy).symm ▸ le_rfl)
       (subset_convexHull ℝ _ (mem_singleton x)))
+
 theorem convexEnvelopeOf_mono_fun (hb₁ : BddBelow (f₁ '' S)) (hle : ∀ x ∈ S, f₁ x ≤ f₂ x)
     {x : E} (hx : x ∈ convexHull ℝ S) : convexEnvelopeOf S f₁ x ≤ convexEnvelopeOf S f₂ x :=
   csSup_le_csSup (bddAbove_minorant_values hx) (nonempty_minorant_values hb₁ x)
     fun _ ⟨g, hg, heq⟩ ↦ ⟨g, hg.mono_fun hle, heq⟩
+
 theorem convexEnvelopeOf_mono_set (hsub : S₁ ⊆ S₂) (hb₂ : BddBelow (f '' S₂))
     {x : E} (hx : x ∈ convexHull ℝ S₁) : convexEnvelopeOf S₂ f x ≤ convexEnvelopeOf S₁ f x :=
   csSup_le_csSup (bddAbove_minorant_values hx) (nonempty_minorant_values hb₂ x)
     fun _ ⟨g, hg, heq⟩ ↦ ⟨g, hg.mono_set hsub, heq⟩
+
 theorem convexEnvelopeOf_le_sum_of_convexComb {ι : Type*} (hb : BddBelow (f '' S))
     {s : Finset ι} {w : ι → ℝ} {p : ι → E} (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1)
     (hp : ∀ i ∈ s, p i ∈ S) :

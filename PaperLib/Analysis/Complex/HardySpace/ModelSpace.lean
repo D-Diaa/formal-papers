@@ -65,20 +65,27 @@ namespace TauCeti
 /-! ### Private Helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
+
 private lemma toC_mem_sphere (t : UnitAddCircle) : toC t ∈ sphere (0 : ℂ) 1 :=
   mem_sphere_zero_iff_norm.mpr (Circle.norm_coe _)
+
 private lemma toC_mem_closedBall (t : UnitAddCircle) : toC t ∈ closedBall (0 : ℂ) 1 :=
   sphere_subset_closedBall (toC_mem_sphere t)
 
 private def radSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radSeq_pos (n : ℕ) : 0 < radSeq n := by
   have : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp only [radSeq]; linarith
+
 private lemma radSeq_lt_one (n : ℕ) : radSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radSeq : Tendsto radSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr

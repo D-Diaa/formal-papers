@@ -498,26 +498,36 @@ theorem satisfiesRiemannHurwitz_macbeath_psl2 {q : ℕ} (hq : IsMacbeathPrimePow
 
 /-- Positive witness: `13` is the smallest Macbeath prime. -/
 theorem isMacbeathPrime_thirteen : IsMacbeathPrime 13 := by decide
+
 /-- Positive witness: `29` is a Macbeath prime (`29 % 7 = 1`). -/
 theorem isMacbeathPrime_twentyNine : IsMacbeathPrime 29 := by decide
+
 /-- Negative witness: `2` is prime but not a Macbeath prime. -/
 theorem not_isMacbeathPrime_two : ¬ IsMacbeathPrime 2 := by decide
+
 /-- Negative witness: `3` is prime but not a Macbeath prime. -/
 theorem not_isMacbeathPrime_three : ¬ IsMacbeathPrime 3 := by decide
+
 /-- Negative witness: `7` is prime (`7 % 7 = 0`) and not a Macbeath prime. -/
 theorem not_isMacbeathPrime_seven : ¬ IsMacbeathPrime 7 := by decide
+
 /-- Negative witness: `8` satisfies `8 % 7 = 1` but is composite, hence not a Macbeath prime. -/
 theorem not_isMacbeathPrime_eight : ¬ IsMacbeathPrime 8 := by decide
+
 /-- Positive Macbeath prime-power witness for `q = 7`. -/
 theorem isMacbeathPrimePower_seven : IsMacbeathPrimePower 7 := Or.inl rfl
+
 /-- Positive Macbeath prime-power witness for `q = 8 = 2 ^ 3`. -/
 theorem isMacbeathPrimePower_eight : IsMacbeathPrimePower 8 := Or.inr (Or.inr ⟨2, by decide⟩)
+
 /-- Positive Macbeath prime-power witness for `q = 13`. -/
 theorem isMacbeathPrimePower_thirteen : IsMacbeathPrimePower 13 :=
   isMacbeathPrime_thirteen.isMacbeathPrimePower
+
 /-- Positive Macbeath prime-power witness for `q = 27 = 3 ^ 3`. -/
 theorem isMacbeathPrimePower_twentySeven : IsMacbeathPrimePower 27 :=
   Or.inr (Or.inr ⟨3, by decide⟩)
+
 /-- Positive Macbeath prime-power witness for `q = 29`. -/
 theorem isMacbeathPrimePower_twentyNine : IsMacbeathPrimePower 29 :=
   isMacbeathPrime_twentyNine.isMacbeathPrimePower
@@ -528,12 +538,15 @@ private theorem not_isMacbeathPrimePower_of_lt_seven {q : ℕ} (hq : q < 7) :
 /-- Negative Macbeath prime-power witness: `2` is not a Macbeath prime power. -/
 theorem not_isMacbeathPrimePower_two : ¬ IsMacbeathPrimePower 2 :=
   not_isMacbeathPrimePower_of_lt_seven (by decide)
+
 /-- Negative Macbeath prime-power witness: `3` is not a Macbeath prime power. -/
 theorem not_isMacbeathPrimePower_three : ¬ IsMacbeathPrimePower 3 :=
   not_isMacbeathPrimePower_of_lt_seven (by decide)
+
 /-- Negative Macbeath prime-power witness: `4 = 2 ^ 2` is not a Macbeath prime power. -/
 theorem not_isMacbeathPrimePower_four : ¬ IsMacbeathPrimePower 4 :=
   not_isMacbeathPrimePower_of_lt_seven (by decide)
+
 /-- Negative Macbeath prime-power witness: `9 = 3 ^ 2` is not a Macbeath prime power. -/
 theorem not_isMacbeathPrimePower_nine : ¬ IsMacbeathPrimePower 9 := by
   rintro (h7 | hp | ⟨p, hp, _, _, _, hq⟩)
@@ -547,12 +560,15 @@ theorem not_isMacbeathPrimePower_nine : ¬ IsMacbeathPrimePower 9 := by
 /-- For `q = 7`, the Hurwitz genus of Klein's `PSL(2, 𝔽₇)` is `3`. -/
 theorem psl2HurwitzGenus_seven : psl2HurwitzGenus 7 = 3 := by
   rw [psl2HurwitzGenus_def, psl2Order_def]; decide
+
 /-- For `q = 8`, the Hurwitz genus of `PSL(2, 𝔽₈)` is `7`. -/
 theorem psl2HurwitzGenus_eight : psl2HurwitzGenus 8 = 7 := by
   rw [psl2HurwitzGenus_def, psl2Order_def]; decide
+
 /-- For `q = 13`, the Hurwitz genus of `PSL(2, 𝔽₁₃)` is `14`. -/
 theorem psl2HurwitzGenus_thirteen : psl2HurwitzGenus 13 = 14 := by
   rw [psl2HurwitzGenus_def, psl2Order_def]; decide
+
 /-- For `q = 29`, the Hurwitz genus of `PSL(2, 𝔽₂₉)` is `146`. -/
 theorem psl2HurwitzGenus_twentyNine : psl2HurwitzGenus 29 = 146 := by
   rw [psl2HurwitzGenus_def, psl2Order_def]; decide
@@ -673,8 +689,11 @@ theorem mat2_def {R : Type*} (a b c d : R) :
   rfl
 
 @[simp, grind =] theorem mat2_apply_00 {R : Type*} (a b c d : R) : mat2 a b c d 0 0 = a := rfl
+
 @[simp, grind =] theorem mat2_apply_01 {R : Type*} (a b c d : R) : mat2 a b c d 0 1 = b := rfl
+
 @[simp, grind =] theorem mat2_apply_10 {R : Type*} (a b c d : R) : mat2 a b c d 1 0 = c := rfl
+
 @[simp, grind =] theorem mat2_apply_11 {R : Type*} (a b c d : R) : mat2 a b c d 1 1 = d := rfl
 
 private theorem mat2_det {R : Type*} [CommRing R] (a b c d : R) :

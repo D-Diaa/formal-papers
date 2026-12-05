@@ -366,18 +366,24 @@ def eval {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) : BasicIRLTe
   | .inv t => InvolutionLattice.inv (t.eval v)
 
 @[simp, grind =] lemma toIRLTerm_var (a : α) : (var a).toIRLTerm = .var a := rfl
+
 @[simp, grind =] lemma toIRLTerm_one : (one : BasicIRLTerm α).toIRLTerm = .one := rfl
+
 @[simp, grind =] lemma toIRLTerm_mul (s t : BasicIRLTerm α) :
     (mul s t).toIRLTerm = .mul s.toIRLTerm t.toIRLTerm := rfl
+
 @[simp, grind =] lemma toIRLTerm_inv (t : BasicIRLTerm α) :
     (inv t).toIRLTerm = .inv t.toIRLTerm := rfl
 
 @[simp, grind =] lemma eval_var {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) (a : α) :
     (var a).eval v = v a := rfl
+
 @[simp, grind =] lemma eval_one {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) :
     (one : BasicIRLTerm α).eval v = 1 := rfl
+
 @[simp, grind =] lemma eval_mul {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (s t : BasicIRLTerm α) : (mul s t).eval v = s.eval v * t.eval v := rfl
+
 @[simp, grind =] lemma eval_inv {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (t : BasicIRLTerm α) : (inv t).eval v = InvolutionLattice.inv (t.eval v) := rfl
 
@@ -398,14 +404,18 @@ def cnfTerm : List (List (BasicIRLTerm α)) → IRLTerm α
   | c :: cs => .inf (joinTerm c) (cnfTerm cs)
 
 @[simp, grind =] lemma joinTerm_nil : joinTerm ([] : List (BasicIRLTerm α)) = .one := rfl
+
 @[simp, grind =] lemma joinTerm_singleton (t : BasicIRLTerm α) :
     joinTerm [t] = t.toIRLTerm := rfl
+
 @[simp, grind =] lemma joinTerm_cons_cons (t₁ t₂ : BasicIRLTerm α) (ts : List (BasicIRLTerm α)) :
     joinTerm (t₁ :: t₂ :: ts) = .sup t₁.toIRLTerm (joinTerm (t₂ :: ts)) := rfl
 
 @[simp, grind =] lemma cnfTerm_nil : cnfTerm ([] : List (List (BasicIRLTerm α))) = .one := rfl
+
 @[simp, grind =] lemma cnfTerm_singleton (c : List (BasicIRLTerm α)) :
     cnfTerm [c] = joinTerm c := rfl
+
 @[simp, grind =] lemma cnfTerm_cons_cons (c₁ c₂ : List (BasicIRLTerm α))
     (cs : List (List (BasicIRLTerm α))) :
     cnfTerm (c₁ :: c₂ :: cs) = .inf (joinTerm c₁) (cnfTerm (c₂ :: cs)) := rfl
@@ -444,14 +454,19 @@ def eval {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) : IRLTerm α
 
 @[simp, grind =] lemma eval_var {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) (a : α) :
     (var a).eval v = v a := rfl
+
 @[simp, grind =] lemma eval_one {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L) :
     (one : IRLTerm α).eval v = 1 := rfl
+
 @[simp, grind =] lemma eval_mul {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (s t : IRLTerm α) : (mul s t).eval v = s.eval v * t.eval v := rfl
+
 @[simp, grind =] lemma eval_inv {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (t : IRLTerm α) : (inv t).eval v = InvolutionLattice.inv (t.eval v) := rfl
+
 @[simp, grind =] lemma eval_inf {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (s t : IRLTerm α) : (inf s t).eval v = s.eval v ⊓ t.eval v := rfl
+
 @[simp, grind =] lemma eval_sup {L : Type*} [InvolutiveResiduatedLattice L] (v : α → L)
     (s t : IRLTerm α) : (sup s t).eval v = s.eval v ⊔ t.eval v := rfl
 

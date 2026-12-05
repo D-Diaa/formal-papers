@@ -392,35 +392,47 @@ structure PyramidSpace where
 namespace PyramidSpace
 /-- Explicit constructor building a point of `PyramidSpace` from its three real coordinates. -/
 @[expose] def mk3 (x₀ x₁ x₂ : ℝ) : PyramidSpace where coords | 0 => x₀ | 1 => x₁ | 2 => x₂
+
 /-- Definitional unfolding of `PyramidSpace.mk3`. -/
 lemma mk3_def (x₀ x₁ x₂ : ℝ) : mk3 x₀ x₁ x₂ = ⟨fun | 0 => x₀ | 1 => x₁ | 2 => x₂⟩ := rfl
+
 /-- The `0`-th coordinate of `PyramidSpace.mk3 x₀ x₁ x₂` is `x₀`. -/
 @[simp, grind =] lemma mk3_coords_zero (x₀ x₁ x₂ : ℝ) : (mk3 x₀ x₁ x₂).coords 0 = x₀ := rfl
+
 /-- The `1`-st coordinate of `PyramidSpace.mk3 x₀ x₁ x₂` is `x₁`. -/
 @[simp, grind =] lemma mk3_coords_one (x₀ x₁ x₂ : ℝ) : (mk3 x₀ x₁ x₂).coords 1 = x₁ := rfl
+
 /-- The `2`-nd coordinate of `PyramidSpace.mk3 x₀ x₁ x₂` is `x₂`. -/
 @[simp, grind =] lemma mk3_coords_two (x₀ x₁ x₂ : ℝ) : (mk3 x₀ x₁ x₂).coords 2 = x₂ := rfl
 
 /-- Zero vector in `PyramidSpace`. -/
 instance instZero : Zero PyramidSpace := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition in `PyramidSpace`. -/
 instance instAdd : Add PyramidSpace := ⟨fun v w ↦ ⟨v.coords + w.coords⟩⟩
+
 /-- Coordinatewise negation in `PyramidSpace`. -/
 instance instNeg : Neg PyramidSpace := ⟨fun v ↦ ⟨-v.coords⟩⟩
+
 /-- Coordinatewise subtraction in `PyramidSpace`. -/
 instance instSub : Sub PyramidSpace := ⟨fun v w ↦ ⟨v.coords - w.coords⟩⟩
+
 /-- Coordinatewise scalar action on `PyramidSpace`. -/
 instance instSMul (R : Type*) [SMul R ℝ] : SMul R PyramidSpace :=
   ⟨fun r v ↦ ⟨r • v.coords⟩⟩
 
 /-- Coordinates of `0 : PyramidSpace` are `0`. -/
 @[simp, grind =] lemma zero_coords : (0 : PyramidSpace).coords = 0 := rfl
+
 /-- Coordinates of a sum in `PyramidSpace` are the pointwise sum of coordinates. -/
 @[simp, grind =] lemma add_coords (v w : PyramidSpace) : (v + w).coords = v.coords + w.coords := rfl
+
 /-- Coordinates of a negation in `PyramidSpace` are the negated coordinates. -/
 @[simp, grind =] lemma neg_coords (v : PyramidSpace) : (-v).coords = -v.coords := rfl
+
 /-- Coordinates of a difference in `PyramidSpace` are the pointwise difference of coordinates. -/
 @[simp, grind =] lemma sub_coords (v w : PyramidSpace) : (v - w).coords = v.coords - w.coords := rfl
+
 /-- Coordinates of a scalar multiple in `PyramidSpace` are the scaled coordinates. -/
 @[simp, grind =] lemma smul_coords {R : Type*} [SMul R ℝ] (r : R) (v : PyramidSpace) :
     (r • v).coords = r • v.coords := rfl
@@ -457,6 +469,7 @@ instance instLE : LE PyramidSpace where
 @[simp, grind =] lemma le_iff {v w : PyramidSpace} :
     v ≤ w ↔ |w.coords 0 - v.coords 0| + |w.coords 1 - v.coords 1| ≤ w.coords 2 - v.coords 2 :=
   Iff.rfl
+
 /-- Coordinate characterization of nonnegativity `0 ≤ v` in `PyramidSpace`. -/
 @[grind =] lemma nonneg_iff {v : PyramidSpace} :
     0 ≤ v ↔ |v.coords 0| + |v.coords 1| ≤ v.coords 2 := by simp [le_iff]
@@ -593,6 +606,7 @@ theorem IsRieszHom.monotone {T : E →ₗ[R] F} (hT : IsRieszHom T) : Monotone T
 /-- Evaluating `hT.toPositiveLinearMap` at `x` agrees with `T x`. -/
 @[simp, grind =] lemma IsRieszHom.toPositiveLinearMap_apply {T : E →ₗ[R] F} (hT : IsRieszHom T)
     (x : E) : hT.toPositiveLinearMap x = T x := rfl
+
 /-- The underlying linear map of `hT.toPositiveLinearMap` is `T`. -/
 @[simp, grind =] lemma IsRieszHom.toPositiveLinearMap_toLinearMap {T : E →ₗ[R] F}
     (hT : IsRieszHom T) : hT.toPositiveLinearMap.toLinearMap = T := rfl
@@ -603,14 +617,18 @@ theorem IsRieszHom.nonneg_of_nonneg {T : E →ₗ[R] F} (hT : IsRieszHom T) {x :
 
 /-- The identity linear map is a Riesz homomorphism. -/
 theorem isRieszHom_id : IsRieszHom (_root_.LinearMap.id : E →ₗ[R] E) := fun _ _ ↦ rfl
+
 /-- The zero linear map is a Riesz homomorphism. -/
 theorem isRieszHom_zero : IsRieszHom (0 : E →ₗ[R] F) := fun _ _ ↦ (sup_idem 0).symm
+
 /-- Composition of Riesz homomorphisms is a Riesz homomorphism. -/
 theorem IsRieszHom.comp {S : F →ₗ[R] G} {T : E →ₗ[R] F} (hS : IsRieszHom S) (hT : IsRieszHom T) :
     IsRieszHom (S.comp T) :=
   fun x y ↦ by simp only [_root_.LinearMap.comp_apply, hT x y, hS (T x) (T y)]
+
 /-- First-coordinate projection `LinearMap.fst R E F` is a Riesz homomorphism. -/
 theorem isRieszHom_fst : IsRieszHom (_root_.LinearMap.fst R E F) := fun _ _ ↦ rfl
+
 /-- Second-coordinate projection `LinearMap.snd R E F` is a Riesz homomorphism. -/
 theorem isRieszHom_snd : IsRieszHom (_root_.LinearMap.snd R E F) := fun _ _ ↦ rfl
 
@@ -649,14 +667,19 @@ instance instSupHomClass : SupHomClass (RieszHom R E F) E F where map_sup f := f
 
 /-- Extensionality for bundled `RieszHom`s by pointwise evaluation. -/
 @[ext] theorem ext {f g : RieszHom R E F} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- The underlying `toFun` field of a `RieszHom` equals its function coercion. -/
 @[simp, grind =] lemma toFun_eq_coe (f : RieszHom R E F) : f.toFun = f := rfl
+
 /-- Coercion of `f.toLinearMap` to a function agrees with `f`. -/
 @[simp, grind =] lemma coe_toLinearMap (f : RieszHom R E F) : ⇑f.toLinearMap = f := rfl
+
 /-- Coercion of `f.toSupHom` to a function agrees with `f`. -/
 @[simp, grind =] lemma coe_toSupHom (f : RieszHom R E F) : ⇑f.toSupHom = f := rfl
+
 /-- Function coercion of `RieszHom.mk f hf` agrees with `f`. -/
 @[simp, grind =] lemma coe_mk (f : E →ₗ[R] F) (hf) : ⇑(mk f hf) = f := rfl
+
 /-- Injectivity of `RieszHom.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_inj {f g : RieszHom R E F} :
     f.toLinearMap = g.toLinearMap ↔ f = g :=
@@ -670,9 +693,11 @@ instance instSupHomClass : SupHomClass (RieszHom R E F) E F where map_sup f := f
 /-- Definitional unfolding of `RieszHom.ofIsRieszHom`. -/
 lemma ofIsRieszHom_def (T : E →ₗ[R] F) (hT : LinearMap.IsRieszHom T) :
     ofIsRieszHom T hT = ⟨T, hT⟩ := rfl
+
 /-- Evaluation of `RieszHom.ofIsRieszHom T hT` at `x` equals `T x`. -/
 @[simp, grind =] lemma ofIsRieszHom_apply (T : E →ₗ[R] F) (hT : LinearMap.IsRieszHom T) (x : E) :
     ofIsRieszHom T hT x = T x := rfl
+
 /-- The underlying linear map of `RieszHom.ofIsRieszHom T hT` is `T`. -/
 @[simp, grind =] lemma ofIsRieszHom_toLinearMap (T : E →ₗ[R] F) (hT : LinearMap.IsRieszHom T) :
     (ofIsRieszHom T hT).toLinearMap = T := rfl
@@ -689,10 +714,13 @@ variable (R E) in
 
 /-- `RieszHom R E E` is inhabited by `RieszHom.id R E`. -/
 instance instInhabited : Inhabited (RieszHom R E E) := ⟨RieszHom.id R E⟩
+
 /-- Function coercion of `RieszHom.id R E` is the identity function. -/
 @[simp, grind =] lemma coe_id : ⇑(RieszHom.id R E) = _root_.id := rfl
+
 /-- Evaluating `RieszHom.id R E` at `x` returns `x`. -/
 @[simp, grind =] lemma id_apply (x : E) : RieszHom.id R E x = x := rfl
+
 /-- The underlying linear map of `RieszHom.id R E` is `LinearMap.id`. -/
 @[simp, grind =] lemma toLinearMap_id : (RieszHom.id R E).toLinearMap = _root_.LinearMap.id := rfl
 
@@ -704,34 +732,44 @@ instance instInhabited : Inhabited (RieszHom R E E) := ⟨RieszHom.id R E⟩
 /-- Function coercion of `g.comp f` is function composition `g ∘ f`. -/
 @[simp, grind =] lemma coe_comp (g : RieszHom R F G) (f : RieszHom R E F) : ⇑(g.comp f) = g ∘ f :=
   rfl
+
 /-- Evaluating `g.comp f` at `x` gives `g (f x)`. -/
 @[simp, grind =] lemma comp_apply (g : RieszHom R F G) (f : RieszHom R E F) (x : E) :
     (g.comp f) x = g (f x) := rfl
+
 /-- The underlying linear map of `g.comp f` is the composition of underlying linear maps. -/
 @[simp, grind =] lemma toLinearMap_comp (g : RieszHom R F G) (f : RieszHom R E F) :
     (g.comp f).toLinearMap = g.toLinearMap.comp f.toLinearMap := rfl
+
 /-- Associativity of composition for bundled `RieszHom`s. -/
 @[simp, grind =] lemma comp_assoc (h : RieszHom R G H) (g : RieszHom R F G) (f : RieszHom R E F) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
+
 /-- Right identity law for `RieszHom.comp`. -/
 @[simp, grind =] lemma comp_id (f : RieszHom R E F) : f.comp (RieszHom.id R E) = f := rfl
+
 /-- Left identity law for `RieszHom.comp`. -/
 @[simp, grind =] lemma id_comp (f : RieszHom R E F) : (RieszHom.id R F).comp f = f := rfl
 
 /-- Canonical forgetful map from bundled Riesz homomorphisms to `PositiveLinearMap`. -/
 @[expose] def toPositiveLinearMap (f : RieszHom R E F) : E →ₚ[R] F := PositiveLinearMap.ofClass f
+
 /-- Definitional unfolding of `RieszHom.toPositiveLinearMap`. -/
 lemma toPositiveLinearMap_def (f : RieszHom R E F) :
     f.toPositiveLinearMap = PositiveLinearMap.ofClass f := rfl
+
 /-- Evaluating `f.toPositiveLinearMap` at `x` gives `f x`. -/
 @[simp, grind =] lemma toPositiveLinearMap_apply (f : RieszHom R E F) (x : E) :
     f.toPositiveLinearMap x = f x := rfl
+
 /-- The underlying linear map of `f.toPositiveLinearMap` is `f.toLinearMap`. -/
 @[simp, grind =] lemma toPositiveLinearMap_toLinearMap (f : RieszHom R E F) :
     f.toPositiveLinearMap.toLinearMap = f.toLinearMap := rfl
+
 /-- `RieszHom.toPositiveLinearMap` maps `RieszHom.id R E` to `PositiveLinearMap.id R E`. -/
 @[simp, grind =] lemma toPositiveLinearMap_id :
     (RieszHom.id R E).toPositiveLinearMap = PositiveLinearMap.id R E := rfl
+
 /-- `RieszHom.toPositiveLinearMap` preserves composition. -/
 @[simp, grind =] lemma toPositiveLinearMap_comp (g : RieszHom R F G) (f : RieszHom R E F) :
     (g.comp f).toPositiveLinearMap = g.toPositiveLinearMap.comp f.toPositiveLinearMap := rfl
@@ -795,24 +833,31 @@ theorem tfae_isRieszHom (T : E →ₗ[R] F) :
 /-- Characterization of `PaperLib.LinearMap.IsRieszHom` via preservation of binary meets. -/
 theorem isRieszHom_iff_map_inf {T : E →ₗ[R] F} :
     IsRieszHom T ↔ ∀ x y : E, T (x ⊓ y) = T x ⊓ T y := (tfae_isRieszHom T).out 1 2
+
 /-- Characterization of `PaperLib.LinearMap.IsRieszHom` via preservation of positive parts. -/
 theorem isRieszHom_iff_map_posPart {T : E →ₗ[R] F} :
     IsRieszHom T ↔ ∀ x : E, T x⁺ = (T x)⁺ := (tfae_isRieszHom T).out 1 3
+
 /-- Characterization of `PaperLib.LinearMap.IsRieszHom` via preservation of moduli `|x|`. -/
 theorem isRieszHom_iff_map_abs {T : E →ₗ[R] F} :
     IsRieszHom T ↔ ∀ x : E, T |x| = |T x| := (tfae_isRieszHom T).out 1 4
+
 /-- Characterization of `PaperLib.LinearMap.IsRieszHom` via disjointness `T x⁺ ⊓ T x⁻ = 0`. -/
 theorem isRieszHom_iff_inf_posPart_negPart_eq_zero {T : E →ₗ[R] F} :
     IsRieszHom T ↔ ∀ x : E, T x⁺ ⊓ T x⁻ = 0 := (tfae_isRieszHom T).out 1 5
+
 /-- A Riesz homomorphism preserves binary meets. -/
 theorem IsRieszHom.map_inf {T : E →ₗ[R] F} (hT : IsRieszHom T) (x y : E) :
     T (x ⊓ y) = T x ⊓ T y := isRieszHom_iff_map_inf.mp hT x y
+
 /-- A Riesz homomorphism preserves positive parts. -/
 theorem IsRieszHom.map_posPart {T : E →ₗ[R] F} (hT : IsRieszHom T) (x : E) :
     T x⁺ = (T x)⁺ := isRieszHom_iff_map_posPart.mp hT x
+
 /-- A Riesz homomorphism preserves negative parts. -/
 theorem IsRieszHom.map_negPart {T : E →ₗ[R] F} (hT : IsRieszHom T) (x : E) :
     T x⁻ = (T x)⁻ := by rw [← posPart_neg, hT.map_posPart, map_neg, posPart_neg]
+
 /-- A Riesz homomorphism preserves lattice moduli `|x|`. -/
 theorem IsRieszHom.map_abs {T : E →ₗ[R] F} (hT : IsRieszHom T) (x : E) :
     T |x| = |T x| := isRieszHom_iff_map_abs.mp hT x
@@ -851,9 +896,11 @@ instance instLatticeHomClass : LatticeHomClass (RieszHom R E F) E F where
 /-- A bundled `RieszHom` preserves positive parts. -/
 @[grind =] theorem map_posPart (f : RieszHom R E F) (x : E) : f x⁺ = (f x)⁺ :=
   f.isRieszHom_toLinearMap.map_posPart x
+
 /-- A bundled `RieszHom` preserves negative parts. -/
 @[grind =] theorem map_negPart (f : RieszHom R E F) (x : E) : f x⁻ = (f x)⁻ :=
   f.isRieszHom_toLinearMap.map_negPart x
+
 /-- A bundled `RieszHom` preserves lattice moduli `|x|`. -/
 @[simp, grind =] theorem map_abs (f : RieszHom R E F) (x : E) : f |x| = |f x| :=
   f.isRieszHom_toLinearMap.map_abs x
@@ -876,9 +923,11 @@ end RieszHom
 lemma prodAddPositiveLinearMap_def : prodAddPositiveLinearMap =
     PositiveLinearMap.mk₀ (_root_.LinearMap.fst ℝ ℝ ℝ + _root_.LinearMap.snd ℝ ℝ ℝ) fun _ hx ↦
       add_nonneg (_root_.Prod.le_def.mp hx).1 (_root_.Prod.le_def.mp hx).2 := rfl
+
 /-- Evaluating `prodAddPositiveLinearMap` at `(x₁, x₂)` returns `x₁ + x₂`. -/
 @[simp, grind =]
 lemma prodAddPositiveLinearMap_apply (x : ℝ × ℝ) : prodAddPositiveLinearMap x = x.1 + x.2 := rfl
+
 /-- The underlying linear map of `prodAddPositiveLinearMap` is `fst + snd`. -/
 @[simp, grind =]
 lemma prodAddPositiveLinearMap_toLinearMap :

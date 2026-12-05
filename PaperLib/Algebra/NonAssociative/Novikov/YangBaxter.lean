@@ -1257,29 +1257,40 @@ variable {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A]
 
 /-- Zero element of `CoboundaryDualAlg r`. -/
 instance instZero : Zero (CoboundaryDualAlg r) := ⟨⟨0⟩⟩
+
 /-- Inhabited instance on `CoboundaryDualAlg r` given by `0`. -/
 instance instInhabited : Inhabited (CoboundaryDualAlg r) := ⟨0⟩
+
 /-- Addition on `CoboundaryDualAlg r` inherited from `Module.Dual R A`. -/
 instance instAdd : Add (CoboundaryDualAlg r) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Negation on `CoboundaryDualAlg r` inherited from `Module.Dual R A`. -/
 instance instNeg : Neg (CoboundaryDualAlg r) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Subtraction on `CoboundaryDualAlg r` inherited from `Module.Dual R A`. -/
 instance instSub : Sub (CoboundaryDualAlg r) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar action on `CoboundaryDualAlg r` inherited from `Module.Dual R A`. -/
 instance instSMul {S : Type*} [SMul S (Module.Dual R A)] : SMul S (CoboundaryDualAlg r) :=
   ⟨fun s x ↦ ⟨s • x.val⟩⟩
+
 /-- Coboundary dual multiplication `x * y = ⟨coboundaryDualMul r x.val y.val⟩`. -/
 noncomputable instance instMul : Mul (CoboundaryDualAlg r) :=
   ⟨fun x y ↦ ⟨coboundaryDualMul r x.val y.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : CoboundaryDualAlg r).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : CoboundaryDualAlg r) :
     (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : CoboundaryDualAlg r) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : CoboundaryDualAlg r) :
     (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S (Module.Dual R A)] (s : S)
     (x : CoboundaryDualAlg r) : (s • x).val = s • x.val := rfl
+
 @[simp, grind =] theorem mul_val (x y : CoboundaryDualAlg r) :
     (x * y).val = coboundaryDualMul r x.val y.val := rfl
 

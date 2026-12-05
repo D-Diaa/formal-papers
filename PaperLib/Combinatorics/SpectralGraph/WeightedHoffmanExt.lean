@@ -63,12 +63,16 @@ theorem hasConstRowSum_adjMatrix_of_isRegularOfDegree [Fintype V] {G : SimpleGra
 
 /-- The `{0, 1}`-valued **characteristic vector** `1_I : V → ℝ` of a finite vertex subset `I`. -/
 def charVec [DecidableEq V] (I : Finset V) (u : V) : ℝ := if u ∈ I then 1 else 0
+
 theorem charVec_def [DecidableEq V] (I : Finset V) :
     charVec I = fun u ↦ if u ∈ I then 1 else 0 := by rfl
+
 @[simp, grind =] theorem charVec_apply [DecidableEq V] (I : Finset V) (u : V) :
     charVec I u = if u ∈ I then 1 else 0 := by rfl
+
 theorem sum_charVec [Fintype V] [DecidableEq V] (I : Finset V) :
     ∑ u : V, charVec I u = (#I : ℝ) := by simp [charVec_apply]
+
 @[simp] theorem charVec_dotProduct_self [Fintype V] [DecidableEq V] (I : Finset V) :
     charVec I ⬝ᵥ charVec I = (#I : ℝ) := by
   rw [← sum_charVec]; exact Finset.sum_congr rfl fun u _ ↦ by by_cases hu : u ∈ I <;> simp [hu]
@@ -76,10 +80,13 @@ theorem sum_charVec [Fintype V] [DecidableEq V] (I : Finset V) :
 /-- The **balanced characteristic vector** `1_I - (#I / |V|) • 1` of a vertex subset `I`. -/
 noncomputable def balancedCharVec [Fintype V] [DecidableEq V] (I : Finset V) (u : V) : ℝ :=
   charVec I u - (#I : ℝ) / (Fintype.card V : ℝ)
+
 theorem balancedCharVec_def [Fintype V] [DecidableEq V] (I : Finset V) :
     balancedCharVec I = fun u ↦ charVec I u - (#I : ℝ) / (Fintype.card V : ℝ) := by rfl
+
 @[simp, grind =] theorem balancedCharVec_apply [Fintype V] [DecidableEq V] (I : Finset V)
     (u : V) : balancedCharVec I u = charVec I u - (#I : ℝ) / (Fintype.card V : ℝ) := by rfl
+
 /-- On a nonempty finite vertex set, the coordinates of `balancedCharVec I` sum to `0`. -/
 theorem sum_balancedCharVec [Fintype V] [DecidableEq V] [Nonempty V] (I : Finset V) :
     ∑ u : V, balancedCharVec I u = 0 := by
@@ -114,6 +121,7 @@ theorem charVec_dotProduct_mulVec_eq_zero [Fintype V] [DecidableEq V] {G : Simpl
       · simp [hoff u v huv (hI hu hv huv)]
     · simp [hv]
   · simp [hu]
+
 /-- Quadratic form `balancedCharVec I ⬝ᵥ (W *ᵥ balancedCharVec I) = -d * (#I)^2 / |V|`. -/
 theorem balancedCharVec_dotProduct_mulVec [Fintype V] [DecidableEq V] [Nonempty V]
     {G : SimpleGraph V} {W : Matrix V V ℝ} (hW : W ∈ G.weightedAdjSet) {d : ℝ}
@@ -140,9 +148,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
 /-- The **least eigenvalue** $\lambda_{|V|}(W)$ of a real symmetric matrix `W` on `V`. -/
 noncomputable def weightedMinEigenvalue {W : Matrix V V ℝ} (hW : W.IsSymm) : ℝ :=
   hW.isHermitian.eigenvalues₀ ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩
+
 theorem weightedMinEigenvalue_def {W : Matrix V V ℝ} (hW : W.IsSymm) :
     weightedMinEigenvalue hW = hW.isHermitian.eigenvalues₀
       ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ := by rfl
+
 /-- **Variational characterization**: `c ≤ weightedMinEigenvalue hS` iff
 `∀ x, c * (x ⬝ᵥ x) ≤ x ⬝ᵥ (W *ᵥ x)`. -/
 theorem le_weightedMinEigenvalue_iff {W : Matrix V V ℝ} (hS : W.IsSymm) {c : ℝ} :
@@ -274,6 +284,7 @@ theorem IsIndepSet.card_le_weighted_hoffman_ratio {G : SimpleGraph V} {I : Finse
     (#I : ℝ) ≤ (Fintype.card V : ℝ) * (-weightedMinEigenvalue hW.1) /
       (d - weightedMinEigenvalue hW.1) := by
   rw [le_div_iff₀ (sub_pos.mpr hμd), mul_comm]; exact hI.mul_card_le_weighted_hoffman hW hd
+
 /-- **Weighted Hoffman's ratio bound**: `(G.indepNum : ℝ) ≤ |V| * (-μ) / (d - μ)`. -/
 theorem indepNum_le_weighted_hoffman_ratio {G : SimpleGraph V} {W : Matrix V V ℝ}
     (hW : W ∈ G.weightedAdjSet) {d : ℝ} (hd : Matrix.HasConstRowSum W d)
@@ -282,12 +293,14 @@ theorem indepNum_le_weighted_hoffman_ratio {G : SimpleGraph V} {W : Matrix V V �
       (d - weightedMinEigenvalue hW.1) := by
   obtain ⟨I, hI⟩ := G.exists_isNIndepSet_indepNum
   exact hI.card_eq ▸ hI.isIndepSet.card_le_weighted_hoffman_ratio hW hd hμd
+
 /-- **Weighted Hoffman's ratio bound for `d > 0`**: `(G.indepNum : ℝ) ≤ |V| * (-μ) / (d - μ)`. -/
 theorem indepNum_le_weighted_hoffman_ratio_of_pos {G : SimpleGraph V} {W : Matrix V V ℝ}
     (hW : W ∈ G.weightedAdjSet) {d : ℝ} (hd : Matrix.HasConstRowSum W d) (hd_pos : 0 < d) :
     (G.indepNum : ℝ) ≤
       (Fintype.card V : ℝ) * (-weightedMinEigenvalue hW.1) / (d - weightedMinEigenvalue hW.1) :=
   indepNum_le_weighted_hoffman_ratio hW hd (weightedMinEigenvalue_lt_rowSum_of_pos hW hd hd_pos)
+
 /-- **Multiplicative equality-case eigenspace theorem**: if `(d - μ) * #I = |V| * (-μ)`, then
 `W *ᵥ balancedCharVec I = μ • balancedCharVec I`. -/
 theorem mulVec_balancedCharVec_of_mul_card_eq_weighted_hoffman {G : SimpleGraph V}
@@ -300,6 +313,7 @@ theorem mulVec_balancedCharVec_of_mul_card_eq_weighted_hoffman {G : SimpleGraph 
   have hn : (Fintype.card V : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   have hdef := rayleigh_deficit_balancedCharVec hW hd hI; rw [heq, sub_self, mul_zero] at hdef
   exact sub_eq_zero.mp ((mul_eq_zero.mp hdef).resolve_right hn)
+
 /-- **Equality-case eigenspace theorem**: if `μ < d` and `#I = |V| * (-μ) / (d - μ)`, then
 `W *ᵥ balancedCharVec I = μ • balancedCharVec I`. -/
 theorem mulVec_balancedCharVec_of_weighted_hoffman_eq {G : SimpleGraph V} {W : Matrix V V ℝ}
@@ -310,6 +324,7 @@ theorem mulVec_balancedCharVec_of_weighted_hoffman_eq {G : SimpleGraph V} {W : M
     W *ᵥ balancedCharVec I = weightedMinEigenvalue hW.1 • balancedCharVec I :=
   mulVec_balancedCharVec_of_mul_card_eq_weighted_hoffman hW hd hI
     (by rw [heq, mul_div_cancel₀ _ (sub_pos.mpr hμd).ne'])
+
 /-- **Eigenspace membership in the equality case** of the weighted Hoffman bound. -/
 theorem mem_eigenspace_of_weighted_hoffman_eq {G : SimpleGraph V} {W : Matrix V V ℝ}
     (hW : W ∈ G.weightedAdjSet) {d : ℝ} (hd : Matrix.HasConstRowSum W d)
@@ -319,6 +334,7 @@ theorem mem_eigenspace_of_weighted_hoffman_eq {G : SimpleGraph V} {W : Matrix V 
     balancedCharVec I ∈ Module.End.eigenspace (Matrix.toLin' W) (weightedMinEigenvalue hW.1) := by
   rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
   exact mulVec_balancedCharVec_of_weighted_hoffman_eq hW hd hμd hI heq
+
 /-- **Full equality characterization**: under `μ < d`, a nonempty independent set `I` satisfies
 `#I = |V| * (-μ) / (d - μ)` iff `W *ᵥ balancedCharVec I = μ • balancedCharVec I`. -/
 theorem weighted_hoffman_eq_iff_mulVec_balancedCharVec {G : SimpleGraph V} {W : Matrix V V ℝ}

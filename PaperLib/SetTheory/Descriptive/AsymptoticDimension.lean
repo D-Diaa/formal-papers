@@ -96,10 +96,13 @@ lemma isBorelExtendedMetric_iff [MeasurableSpace X] {ρ : X → X → ℝ≥0∞
 
 lemma IsBorelExtendedMetric.self [MeasurableSpace X] {ρ : X → X → ℝ≥0∞}
     (hρ : IsBorelExtendedMetric ρ) (x : X) : ρ x x = 0 := hρ.1 x
+
 lemma IsBorelExtendedMetric.comm [MeasurableSpace X] {ρ : X → X → ℝ≥0∞}
     (hρ : IsBorelExtendedMetric ρ) (x y : X) : ρ x y = ρ y x := hρ.2.1 x y
+
 lemma IsBorelExtendedMetric.triangle [MeasurableSpace X] {ρ : X → X → ℝ≥0∞}
     (hρ : IsBorelExtendedMetric ρ) (x y z : X) : ρ x z ≤ ρ x y + ρ y z := hρ.2.2.1 x y z
+
 lemma IsBorelExtendedMetric.measurableSet_le [MeasurableSpace X] {ρ : X → X → ℝ≥0∞}
     (hρ : IsBorelExtendedMetric ρ) (r : ℝ≥0∞) :
     MeasurableSet {p : X × X | ρ p.1 p.2 ≤ r} := hρ.2.2.2 r
@@ -107,6 +110,7 @@ lemma IsBorelExtendedMetric.measurableSet_le [MeasurableSpace X] {ρ : X → X �
 /-- The **finite-distance relation** `E_ρ` (`Descriptive.FiniteDistRel ρ`) of `ρ : X → X → ℝ≥0∞`,
 holding iff `ρ x y < ⊤`. -/
 def FiniteDistRel (ρ : X → X → ℝ≥0∞) (x y : X) : Prop := ρ x y < ⊤
+
 lemma finiteDistRel_def (ρ : X → X → ℝ≥0∞) (x y : X) : FiniteDistRel ρ x y = (ρ x y < ⊤) := rfl
 
 @[simp, grind =]
@@ -189,6 +193,7 @@ theorem IsCountableBorelExtendedMetric.isCountableBorel_finiteDistSetoid [Measur
 
 /-- Closed `ρ`-ball `B_ρ(x, r) = {y : X | ρ x y ≤ r}` (`Descriptive.rhoBall ρ x r`). -/
 def rhoBall (ρ : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) : Set X := {y : X | ρ x y ≤ r}
+
 lemma rhoBall_def (ρ : X → X → ℝ≥0∞) (x : X) (r : ℝ≥0∞) :
     rhoBall ρ x r = {y : X | ρ x y ≤ r} := rfl
 
@@ -223,8 +228,10 @@ noncomputable def pathEDist (G : SimpleGraph X) (x y : X) : ℝ≥0∞ := (G.edi
 lemma pathEDist_apply (G : SimpleGraph X) (x y : X) : G.pathEDist x y = (G.edist x y : ℝ≥0∞) := rfl
 
 lemma pathEDist_self (G : SimpleGraph X) (x : X) : G.pathEDist x x = 0 := by simp [pathEDist]
+
 lemma pathEDist_comm (G : SimpleGraph X) (x y : X) : G.pathEDist x y = G.pathEDist y x := by
   simp [pathEDist, G.edist_comm]
+
 lemma pathEDist_triangle (G : SimpleGraph X) (x y z : X) :
     G.pathEDist x z ≤ G.pathEDist x y + G.pathEDist y z := by
   simp only [pathEDist, ← ENat.toENNReal_add, ENat.toENNReal_le]
@@ -355,6 +362,7 @@ variable {X : Type*}
 `y ∈ S`. -/
 def classesMeeting (F : X → X → Prop) (S : Set X) : Set (Set X) :=
   (fun y : X ↦ {z : X | F y z}) '' S
+
 lemma classesMeeting_def (F : X → X → Prop) (S : Set X) :
     classesMeeting F S = (fun y : X ↦ {z : X | F y z}) '' S := rfl
 
@@ -366,6 +374,7 @@ lemma mem_classesMeeting_iff {F : X → X → Prop} {S : Set X} {C : Set X} :
 `(classesMeeting F S).encard ≤ m`. -/
 def MeetsAtMostClasses (F : X → X → Prop) (S : Set X) (m : ℕ) : Prop :=
   (classesMeeting F S).encard ≤ m
+
 lemma meetsAtMostClasses_def (F : X → X → Prop) (S : Set X) (m : ℕ) :
     MeetsAtMostClasses F S m = ((classesMeeting F S).encard ≤ m) := rfl
 
@@ -526,6 +535,7 @@ theorem HasBorelAsymptoticDimLe.mono [MeasurableSpace X] {ρ : X → X → ℝ�
 if `HasBorelAsymptoticDimLe ρ n` holds for some `n : ℕ`. -/
 def HasFiniteBorelAsymptoticDim [MeasurableSpace X] (ρ : X → X → ℝ≥0∞) : Prop :=
   ∃ n : ℕ, HasBorelAsymptoticDimLe ρ n
+
 lemma hasFiniteBorelAsymptoticDim_def [MeasurableSpace X] (ρ : X → X → ℝ≥0∞) :
     HasFiniteBorelAsymptoticDim ρ = ∃ n : ℕ, HasBorelAsymptoticDimLe ρ n := rfl
 
@@ -662,6 +672,7 @@ variable {X : Type*}
 (`G.HasBorelAsymptoticDimLe n`) if `G.pathEDist` has Borel asymptotic dimension at most `n`. -/
 def HasBorelAsymptoticDimLe [MeasurableSpace X] (G : SimpleGraph X) (n : ℕ) : Prop :=
   Descriptive.HasBorelAsymptoticDimLe G.pathEDist n
+
 lemma hasBorelAsymptoticDimLe_def [MeasurableSpace X] (G : SimpleGraph X) (n : ℕ) :
     G.HasBorelAsymptoticDimLe n = Descriptive.HasBorelAsymptoticDimLe G.pathEDist n := rfl
 
@@ -673,6 +684,7 @@ lemma hasBorelAsymptoticDimLe_iff [MeasurableSpace X] {G : SimpleGraph X} {n : �
 if `G.pathEDist` has finite Borel asymptotic dimension. -/
 def HasFiniteBorelAsymptoticDim [MeasurableSpace X] (G : SimpleGraph X) : Prop :=
   Descriptive.HasFiniteBorelAsymptoticDim G.pathEDist
+
 lemma hasFiniteBorelAsymptoticDim_def [MeasurableSpace X] (G : SimpleGraph X) :
     G.HasFiniteBorelAsymptoticDim = Descriptive.HasFiniteBorelAsymptoticDim G.pathEDist := rfl
 

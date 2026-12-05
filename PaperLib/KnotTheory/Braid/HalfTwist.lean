@@ -47,29 +47,37 @@ def congr {a b : ℕ} (h : a = b) : BraidGroup a ≃* BraidGroup b where
     (lift (fun i ↦ sigma (Fin.cast (congrArg (· - 1) h) i)) _ _).comp
       (lift (fun i ↦ sigma (Fin.cast (congrArg (· - 1) h.symm) i)) _ _) = .id _) g
   map_mul' := map_mul _
+
 /-- Defining equation for `BraidGroup.congr` via `BraidGroup.lift`. -/
 theorem congr_def {a b : ℕ} (h : a = b) (g : BraidGroup a) :
     congr h g = lift (fun i ↦ sigma (Fin.cast (congrArg (· - 1) h) i))
       (fun hc ↦ sigma_mul_sigma_comm (by simpa using hc))
       (fun hb ↦ sigma_braid (by simpa using hb)) g := (rfl)
+
 /-- Strand-count congruence maps standard generators `sigma i` by casting the index. -/
 @[simp, grind =] theorem congr_sigma {a b : ℕ} (h : a = b) (i : Fin (a - 1)) :
     congr h (sigma i) = sigma (Fin.cast (congrArg (· - 1) h) i) := by rw [congr_def, lift_sigma]
+
 /-- Strand-count congruence along a reflexive equality is `MulEquiv.refl`. -/
 @[simp] theorem congr_refl {a : ℕ} (h : a = a) : congr h = MulEquiv.refl (BraidGroup a) := by
   ext g : 1; exact DFunLike.congr_fun (hom_ext fun i ↦ by simp : (congr h).toMonoidHom = .id _) g
+
 /-- The inverse of `BraidGroup.congr h` is `BraidGroup.congr h.symm`. -/
 @[simp] theorem congr_symm {a b : ℕ} (h : a = b) : (congr h).symm = congr h.symm :=
   MulEquiv.ext fun _ ↦ rfl
+
 /-- Composing strand-count congruences composes the underlying equalities. -/
 theorem congr_trans {a b c : ℕ} (h₁ : a = b) (h₂ : b = c) :
     (congr h₁).trans (congr h₂) = congr (h₁.trans h₂) := by subst h₁; subst h₂; ext; simp
+
 /-- Applying two consecutive strand-count congruences equals applying their composite. -/
 @[simp] theorem congr_congr {a b c : ℕ} (h₁ : a = b) (h₂ : b = c) (g : BraidGroup a) :
     congr h₂ (congr h₁ g) = congr (h₁.trans h₂) g := by rw [← MulEquiv.trans_apply, congr_trans]
+
 /-- Strand-count congruence preserves the Artin exponent sum. -/
 theorem exponentSum_congr {a b : ℕ} (h : a = b) (g : BraidGroup a) :
     ArtinGroup.exponentSum _ (congr h g) = ArtinGroup.exponentSum _ g := by subst h; simp
+
 /-- Strand-count congruence intertwines `permHom` with `finCongr`. -/
 @[simp] theorem permHom_congr {a b : ℕ} (h : a = b) (g : BraidGroup a) :
     permHom b (congr h g) = (finCongr h).permCongr (permHom a g) := by subst h; ext; simp
@@ -81,6 +89,7 @@ theorem exponentSum_congr {a b : ℕ} (h : a = b) (g : BraidGroup a) :
   | sigma | one => simp
   | mul _ _ hx hy => rw [map_mul, reverse_mul, reverse_mul, map_mul, hx, hy]
   | inv _ hx => rw [map_inv, reverse_inv, reverse_inv, map_inv, hx]
+
 /-- Orientation reversal commutes with top-block shifting `natAdd`. -/
 @[simp] theorem reverse_natAdd (n : ℕ) {m : ℕ} (b : BraidGroup (m + 1)) :
     reverse (natAdd n b) = natAdd n (reverse b) := by
@@ -88,12 +97,14 @@ theorem exponentSum_congr {a b : ℕ} (h : a = b) (g : BraidGroup a) :
   | sigma | one => simp
   | mul _ _ hx hy => rw [map_mul, reverse_mul, reverse_mul, map_mul, hx, hy]
   | inv _ hx => rw [map_inv, reverse_inv, reverse_inv, map_inv, hx]
+
 /-- Adding `m + 1` top strands factors as adding `m` strands followed by `strandIncl`. -/
 theorem castAdd_succ {n : ℕ} (m : ℕ) (b : BraidGroup (n + 1)) :
     castAdd (m + 1) b = strandIncl (castAdd m b) :=
   DFunLike.congr_fun (hom_ext fun i ↦ by
     rw [castAdd_sigma, MonoidHom.comp_apply, castAdd_sigma, strandIncl_sigma]; rfl :
     (castAdd (m + 1) : BraidGroup (n + 1) →* _) = strandIncl.comp (castAdd m)) b
+
 /-- Shifting onto the top strands commutes with adding an uncrossed top strand via `strandIncl`. -/
 theorem natAdd_strandIncl (n : ℕ) {m : ℕ} (b : BraidGroup (m + 1)) :
     natAdd n (strandIncl b) = strandIncl (natAdd n b) :=
@@ -107,6 +118,7 @@ private lemma congr_hom_ext {a b c : ℕ} (h : b = c) {f : BraidGroup (a + 1) �
     (hfg : ∀ i : Fin a, congr h (f (sigma i)) = g (sigma i)) (x : BraidGroup (a + 1)) :
     congr h (f x) = g x :=
   DFunLike.congr_fun (hom_ext fun i ↦ by simpa using hfg i : (congr h).toMonoidHom.comp f = g) x
+
 private lemma congr_castAdd_strandIncl {n m : ℕ} (b : BraidGroup (n + 1)) :
     congr (by omega : (n + 1) + m + 1 = n + m + 2) (castAdd m (strandIncl b)) =
       castAdd (m + 1) b :=
@@ -128,6 +140,7 @@ theorem strandRev_castAdd {n m : ℕ} (g : BraidGroup (n + 1)) :
         natAdd_sigma, congr_sigma]
       congr 1; ext; simp only [Fin.val_rev, Fin.val_castAdd, Fin.val_cast, Fin.val_natAdd]
       have := i.isLt; omega) g).symm
+
 /-- Strand reversal exchanges top-block shifts `natAdd` and bottom-block embeddings `castAdd`. -/
 theorem strandRev_natAdd {n m : ℕ} (g : BraidGroup (m + 1)) :
     strandRev (n + m + 1) (natAdd n g) =
@@ -139,11 +152,13 @@ theorem strandRev_natAdd {n m : ℕ} (g : BraidGroup (m + 1)) :
         castAdd_sigma, congr_sigma]
       congr 1; ext; simp only [Fin.val_rev, Fin.val_natAdd, Fin.val_cast, Fin.val_castAdd]
       have := i.isLt; omega) g).symm
+
 /-- Strand reversal intertwines `strandIncl` with single-strand top shift `natAdd 1`. -/
 theorem strandRev_strandIncl {n : ℕ} (g : BraidGroup (n + 1)) :
     strandRev (n + 2) (strandIncl g) =
       congr (by omega : 1 + n + 1 = n + 2) (natAdd 1 (strandRev (n + 1) g)) := by
   rw [← castAdd_one, strandRev_castAdd]
+
 /-- Strand reversal intertwines single-strand top shift `natAdd 1` with `strandIncl`. -/
 theorem strandRev_natAdd_one {n : ℕ} (g : BraidGroup (n + 1)) :
     congr (by omega : 1 + n + 1 = n + 2) (strandRev (1 + n + 1) (natAdd 1 g)) =
@@ -154,17 +169,22 @@ theorem strandRev_natAdd_one {n : ℕ} (g : BraidGroup (n + 1)) :
 def fullAscSweep : (n : ℕ) → BraidGroup (n + 1)
   | 0 => 1
   | n + 1 => strandIncl (fullAscSweep n) * sigma (Fin.last n)
+
 /-- The full descending sweep braid `δ_n = σ_{n-1} ⋯ σ_1 σ_0 ∈ BraidGroup (n + 1)`. -/
 def fullDescSweep : (n : ℕ) → BraidGroup (n + 1)
   | 0 => 1
   | n + 1 => sigma (Fin.last n) * strandIncl (fullDescSweep n)
+
 /-- The `0`-step full ascending sweep is the trivial `1`-strand braid. -/
 @[simp, grind =] theorem fullAscSweep_zero : fullAscSweep 0 = 1 := (rfl)
+
 /-- Recursive step for the full ascending sweep `fullAscSweep (n + 1)`. -/
 @[simp, grind =] theorem fullAscSweep_succ (n : ℕ) :
     fullAscSweep (n + 1) = strandIncl (fullAscSweep n) * sigma (Fin.last n) := (rfl)
+
 /-- The `0`-step full descending sweep is the trivial `1`-strand braid. -/
 @[simp, grind =] theorem fullDescSweep_zero : fullDescSweep 0 = 1 := (rfl)
+
 /-- Recursive step for the full descending sweep `fullDescSweep (n + 1)`. -/
 @[simp, grind =] theorem fullDescSweep_succ (n : ℕ) :
     fullDescSweep (n + 1) = sigma (Fin.last n) * strandIncl (fullDescSweep n) := (rfl)
@@ -176,6 +196,7 @@ private lemma congr_natAdd_one_strandIncl {n : ℕ} (g : BraidGroup (n + 1)) :
     (g := strandIncl.comp ((congr (by omega : 1 + n + 1 = n + 2)).toMonoidHom.comp (natAdd 1)))
     (fun i ↦ by simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, strandIncl_sigma,
                   natAdd_sigma, congr_sigma]; congr 1) g
+
 /-- Shifting `fullDescSweep n` onto the top `n + 1` strands and right-multiplying by `sigma 0`
 yields `fullDescSweep (n + 1)`. -/
 theorem natAdd_one_fullDescSweep_mul_sigma_zero (n : ℕ) :
@@ -191,6 +212,7 @@ theorem natAdd_one_fullDescSweep_mul_sigma_zero (n : ℕ) :
         from Fin.ext (by simp; omega), mul_assoc,
       show sigma (n := n + 3) (0 : Fin (n + 2)) = strandIncl (sigma (0 : Fin (n + 1))) by
         rw [strandIncl_sigma]; rfl, ← map_mul, ih, fullDescSweep_succ]
+
 /-- Strand reversal maps the full ascending sweep `fullAscSweep n` to `fullDescSweep n`. -/
 @[simp] theorem strandRev_fullAscSweep (n : ℕ) :
     strandRev (n + 1) (fullAscSweep n) = fullDescSweep n := by
@@ -198,6 +220,7 @@ theorem natAdd_one_fullDescSweep_mul_sigma_zero (n : ℕ) :
   | zero => simp
   | succ n ih => rw [fullAscSweep_succ, map_mul, strandRev_strandIncl, ih, strandRev_sigma,
       Fin.rev_last, natAdd_one_fullDescSweep_mul_sigma_zero]
+
 /-- Strand reversal maps the full descending sweep `fullDescSweep n` to `fullAscSweep n`. -/
 @[simp] theorem strandRev_fullDescSweep (n : ℕ) :
     strandRev (n + 1) (fullDescSweep n) = fullAscSweep n := by
@@ -226,6 +249,7 @@ private lemma fullAscSweep_mul_sigma_castSucc :
       rw [fullAscSweep_succ, mul_assoc, hcomm, ← strandIncl_sigma, ← mul_assoc, ← map_mul,
         fullAscSweep_mul_sigma_castSucc j, map_mul, strandIncl_sigma, mul_assoc,
         ← Fin.succ_castSucc]
+
 /-- The full ascending sweep `fullAscSweep (n + 1)` intertwines `strandIncl` with `natAdd 1`. -/
 theorem fullAscSweep_mul_strandIncl {n : ℕ} (g : BraidGroup (n + 1)) :
     fullAscSweep (n + 1) * strandIncl g =
@@ -239,6 +263,7 @@ theorem fullAscSweep_mul_strandIncl {n : ℕ} (g : BraidGroup (n + 1)) :
         fullAscSweep_mul_sigma_castSucc, mul_inv_cancel_right]) g
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hg
   rw [hg, inv_mul_cancel_right]
+
 /-- The full descending sweep `fullDescSweep (n + 1)` intertwines `natAdd 1` with `strandIncl`. -/
 theorem fullDescSweep_mul_natAdd_one {n : ℕ} (g : BraidGroup (n + 1)) :
     fullDescSweep (n + 1) * congr (by omega : 1 + n + 1 = n + 2) (natAdd 1 g) =
@@ -246,6 +271,7 @@ theorem fullDescSweep_mul_natAdd_one {n : ℕ} (g : BraidGroup (n + 1)) :
   have h := congrArg (strandRev (n + 2)) (fullAscSweep_mul_strandIncl (strandRev (n + 1) g))
   rwa [map_mul, map_mul, strandRev_fullAscSweep, strandRev_strandIncl, strandRev_strandRev,
     strandRev_congr, strandRev_natAdd_one, strandRev_strandRev] at h
+
 /-- Squaring `fullDescSweep (n + 1)` splits off `strandIncl (fullDescSweep n)` on the left and
 `sigma 0` on the right. -/
 theorem fullDescSweep_sq (n : ℕ) :
@@ -284,14 +310,17 @@ theorem halfTwist_conj (s : ℕ) (g : BraidGroup s) :
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, halfTwist_mul_sigma, mul_inv_cancel_right,
       MulEquiv.coe_toMonoidHom, strandRev_sigma] :
     (MulAut.conj (halfTwist s)).toMonoidHom = (strandRev s).toMonoidHom) g
+
 /-- Left multiplication by `halfTwist s` moves any braid `g` past `halfTwist s` as
 `strandRev s g`. -/
 theorem halfTwist_mul (s : ℕ) (g : BraidGroup s) :
     halfTwist s * g = strandRev s g * halfTwist s := by
   rw [← halfTwist_conj s g, inv_mul_cancel_right]
+
 private lemma halfTwist_inv_conj (s : ℕ) (g : BraidGroup s) :
     (halfTwist s)⁻¹ * g * halfTwist s = strandRev s g :=
   (strandRev_apply_eq_conj_halfTwist s g).symm
+
 /-- Alternative top-block decomposition `Δ_{n+2} = ι_{1,n}^+(Δ_{n+1}) * α_{n+1}`. -/
 theorem halfTwist_eq_natAdd_one_mul_fullAscSweep (n : ℕ) :
     halfTwist (n + 2) =
@@ -299,6 +328,7 @@ theorem halfTwist_eq_natAdd_one_mul_fullAscSweep (n : ℕ) :
         fullAscSweep (n + 1) := by
   conv_lhs => rw [← strandRev_halfTwist (n + 2), halfTwist_succ_succ]
   rw [map_mul, strandRev_strandIncl, strandRev_halfTwist, strandRev_fullDescSweep]
+
 /-- Twice the Artin exponent sum of `halfTwist s` equals `s * (s - 1)`. -/
 theorem two_mul_exponentSum_halfTwist :
     ∀ s : ℕ,
@@ -309,10 +339,12 @@ theorem two_mul_exponentSum_halfTwist :
     rw [halfTwist_succ_succ, map_mul, toAdd_mul, exponentSum_strandIncl, exponentSum_fullDescSweep,
       toAdd_ofAdd, mul_add]
     push_cast at ih ⊢; linarith
+
 /-- The additive Artin exponent sum of the full twist `fullTwist s` equals `s * (s - 1)`. -/
 theorem toAdd_exponentSum_fullTwist (s : ℕ) :
     Multiplicative.toAdd (ArtinGroup.exponentSum _ (fullTwist s)) = (s : ℤ) * ((s : ℤ) - 1) := by
   rw [fullTwist_def, sq, map_mul, toAdd_mul, ← two_mul, two_mul_exponentSum_halfTwist]
+
 /-- Strand-count congruence transports `halfTwist a` to `halfTwist b`. -/
 @[simp] theorem congr_halfTwist {a b : ℕ} (h : a = b) : congr h (halfTwist a) = halfTwist b := by
   subst h; simp
@@ -321,11 +353,13 @@ theorem toAdd_exponentSum_fullTwist (s : ℕ) :
 def blockExchange (n m : ℕ) : BraidGroup ((n + 1) + m + 1) :=
   halfTwist ((n + 1) + m + 1) * castAdd m (strandIncl (halfTwist (n + 1))⁻¹) *
     natAdd (n + 1) (halfTwist (m + 1))⁻¹
+
 /-- Defining equation for `BraidGroup.blockExchange`. -/
 theorem blockExchange_def (n m : ℕ) :
     blockExchange n m = halfTwist ((n + 1) + m + 1) *
       castAdd m (strandIncl (halfTwist (n + 1))⁻¹) *
       natAdd (n + 1) (halfTwist (m + 1))⁻¹ := (rfl)
+
 /-- Transporting `blockExchange n m` to `BraidGroup (n + m + 2)`. -/
 theorem congr_blockExchange (n m : ℕ) :
     congr (by omega : (n + 1) + m + 1 = n + m + 2) (blockExchange n m) =
@@ -346,6 +380,7 @@ private lemma congr_strandRev_castAdd_strandIncl {n m : ℕ} (b : BraidGroup (n 
         strandRev_sigma, congr_sigma, natAdd_sigma]
       congr 1; ext; simp only [Fin.val_cast, Fin.val_rev, Fin.val_castAdd, Fin.val_castSucc,
         Fin.val_natAdd]; have := i.isLt; omega) b
+
 private lemma congr_strandRev_natAdd_succ {n m : ℕ} (b : BraidGroup (m + 1)) :
     congr (by omega : (n + 1) + m + 1 = (m + 1) + n + 1)
         (strandRev ((n + 1) + m + 1) (natAdd (n + 1) b)) =
@@ -400,25 +435,32 @@ open TauCeti.MarkovBraid TauCeti.BraidGroup BraidGroup
 /-- Strand reversal of a Markov braid. -/
 @[expose] def strandRev (β : MarkovBraid) : MarkovBraid :=
   ⟨β.predStrands, TauCeti.BraidGroup.strandRev (β.predStrands + 1) β.braid⟩
+
 /-- Defining equation for `MarkovBraid.strandRev`. -/
 theorem strandRev_def (β : MarkovBraid) :
     strandRev β = ⟨β.predStrands, TauCeti.BraidGroup.strandRev (β.predStrands + 1) β.braid⟩ :=
   (rfl)
+
 /-- Strand reversal preserves `predStrands` of a Markov braid. -/
 @[simp, grind =] theorem predStrands_strandRev (β : MarkovBraid) :
     (strandRev β).predStrands = β.predStrands := (rfl)
+
 /-- The underlying braid of `strandRev β` is `BraidGroup.strandRev (β.predStrands + 1) β.braid`. -/
 @[simp, grind =] theorem braid_strandRev (β : MarkovBraid) :
     (strandRev β).braid = TauCeti.BraidGroup.strandRev (β.predStrands + 1) β.braid := (rfl)
+
 /-- Action of `MarkovBraid.strandRev` on a pair constructor `⟨n, b⟩`. -/
 @[simp, grind =] theorem strandRev_mk (n : ℕ) (b : BraidGroup (n + 1)) :
     strandRev ⟨n, b⟩ = ⟨n, TauCeti.BraidGroup.strandRev (n + 1) b⟩ := (rfl)
+
 /-- `MarkovBraid.strandRev` is an involution. -/
 @[simp, grind =] theorem strandRev_strandRev (β : MarkovBraid) :
     strandRev (strandRev β) = β := by rcases β with ⟨n, b⟩; simp
+
 /-- Transporting a Markov braid along `h : n = m` via `BraidGroup.congr` leaves it unchanged. -/
 theorem congr {n m : ℕ} (h : n = m) (b : BraidGroup (n + 1)) :
     (⟨n, b⟩ : MarkovBraid) = ⟨m, BraidGroup.congr (by omega) b⟩ := by subst h; simp
+
 /-- Strand reversal preserves Markov equivalence via conjugation by Garside's half-twist. -/
 theorem markovEquiv_strandRev (β : MarkovBraid) : MarkovEquiv (strandRev β) β := by
   rcases β with ⟨n, b⟩
@@ -431,6 +473,7 @@ theorem markovEquiv_strandIncl_mul_sigma_last_zpow {n : ℕ} (b : BraidGroup (n 
   rcases Int.units_eq_one_or ε with rfl | rfl
   · simpa using (IsMarkovMove.stabilize b).markovEquiv
   · simpa using (IsMarkovMove.stabilizeInv b).markovEquiv
+
 /-- Two-sided top stabilization: `strandIncl b * σ_n^ε * strandIncl c ~_M c * b`. -/
 theorem markovEquiv_strandIncl_mul_sigma_last_zpow_mul_strandIncl {n : ℕ}
     (b c : BraidGroup (n + 1)) (ε : ℤˣ) :
@@ -442,6 +485,7 @@ theorem markovEquiv_strandIncl_mul_sigma_last_zpow_mul_strandIncl {n : ℕ}
       (strandIncl c)⁻¹ = strandIncl (c * b) * sigma (Fin.last n) ^ (ε : ℤ) by
     rw [map_mul]; group] at hc
   exact hc.symm.trans (markovEquiv_strandIncl_mul_sigma_last_zpow (c * b) ε)
+
 /-- Left top stabilization with unit sign `ε : ℤˣ`. -/
 theorem markovEquiv_sigma_last_zpow_mul_strandIncl {n : ℕ} (b : BraidGroup (n + 1)) (ε : ℤˣ) :
     MarkovEquiv ⟨n + 1, sigma (Fin.last n) ^ (ε : ℤ) * strandIncl b⟩ ⟨n, b⟩ := by
@@ -458,6 +502,7 @@ theorem markovEquiv_congr_natAdd_one_mul_sigma_zero_zpow {n : ℕ} (b : BraidGro
     map_zpow, BraidGroup.strandRev_sigma, Fin.rev_last] at hflip
   exact hflip.trans ((markovEquiv_strandIncl_mul_sigma_last_zpow
     (BraidGroup.strandRev (n + 1) b) ε).trans (markovEquiv_strandRev ⟨n, b⟩))
+
 /-- Right bottom stabilization in `BraidGroup (1 + n + 1)` with unit sign `ε : ℤˣ`. -/
 theorem markovEquiv_natAdd_one_mul_sigma_zero_zpow {n : ℕ} (b : BraidGroup (n + 1)) (ε : ℤˣ) :
     MarkovEquiv ⟨1 + n, natAdd 1 b * sigma (0 : Fin (1 + n)) ^ (ε : ℤ)⟩ ⟨n, b⟩ := by
@@ -465,6 +510,7 @@ theorem markovEquiv_natAdd_one_mul_sigma_zero_zpow {n : ℕ} (b : BraidGroup (n 
     show BraidGroup.congr (by omega : 1 + n + 1 = n + 2) (sigma (0 : Fin (1 + n))) =
       sigma (0 : Fin (n + 1)) by rw [congr_sigma]; congr 1]
   exact markovEquiv_congr_natAdd_one_mul_sigma_zero_zpow b ε
+
 /-- Left bottom stabilization in `BraidGroup (1 + n + 1)` with unit sign `ε : ℤˣ`. -/
 theorem markovEquiv_sigma_zero_zpow_mul_natAdd_one {n : ℕ} (b : BraidGroup (n + 1)) (ε : ℤˣ) :
     MarkovEquiv ⟨1 + n, sigma (0 : Fin (1 + n)) ^ (ε : ℤ) * natAdd 1 b⟩ ⟨n, b⟩ := by
@@ -475,6 +521,7 @@ theorem markovEquiv_sigma_zero_zpow_mul_natAdd_one {n : ℕ} (b : BraidGroup (n 
       (sigma (0 : Fin (1 + n)) ^ (ε : ℤ))⁻¹ =
       sigma (0 : Fin (1 + n)) ^ (ε : ℤ) * natAdd 1 b by group] at hc
   exact hc.trans (markovEquiv_natAdd_one_mul_sigma_zero_zpow b ε)
+
 /-- Left bottom stabilization transported to `BraidGroup (n + 2)`. -/
 theorem markovEquiv_sigma_zero_zpow_mul_congr_natAdd_one {n : ℕ} (b : BraidGroup (n + 1))
     (ε : ℤˣ) :
@@ -563,6 +610,7 @@ theorem disjointUnion_assoc (β₁ β₂ β₃ : MarkovBraid) :
   simp only [MonoidHom.comp_apply] at h₁ h₂ h₃; simp only [disjointUnion_mk]
   rw [MarkovBraid.congr (by omega : ((n₁ + 1) + n₂ + 1) + n₃ = (n₁ + 1) + ((n₂ + 1) + n₃)),
     map_mul, map_mul, map_mul, map_mul, h₁, h₂, h₃, mul_assoc, ← map_mul (natAdd (n₁ + 1))]
+
 /-- Orientation reversal distributes over disjoint unions of Markov braids. -/
 @[simp, grind =] theorem reverse_disjointUnion (β₁ β₂ : MarkovBraid) :
     (β₁.disjointUnion β₂).reverse = β₁.reverse.disjointUnion β₂.reverse := by
@@ -582,6 +630,7 @@ theorem markovEquiv_connectedSum_stabilize_right {n m : ℕ} (b₁ : BraidGroup 
     show natAdd n (sigma (Fin.last m) : BraidGroup (m + 2)) = sigma (Fin.last (n + m)) by
       rw [natAdd_sigma]; congr 1, ← mul_assoc, ← map_mul]
   exact markovEquiv_strandIncl_mul_sigma_last_zpow (castAdd m b₁ * natAdd n b₂) ε
+
 /-- Bottom stabilization on the first factor of a connected sum preserves its Markov class. -/
 theorem markovEquiv_connectedSum_stabilize_left {n m : ℕ} (b₁ : BraidGroup (n + 1))
     (b₂ : BraidGroup (m + 1)) (ε : ℤˣ) :
@@ -622,6 +671,7 @@ theorem markovEquiv_connectedSum_stabilize_left {n m : ℕ} (b₁ : BraidGroup (
 
 /-- `MarkovEquiv` bundled as a `Setoid` on `MarkovBraid`. -/
 @[expose] def markovSetoid : Setoid MarkovBraid := ⟨MarkovEquiv, MarkovEquiv.equivalence⟩
+
 /-- The relation of `MarkovBraid.markovSetoid` is `MarkovEquiv`. -/
 @[simp] theorem markovSetoid_r_iff {β γ : MarkovBraid} :
     markovSetoid.r β γ ↔ MarkovEquiv β γ := Iff.rfl
@@ -633,15 +683,19 @@ end MarkovBraid
 namespace MarkovBraid
 /-- The canonical projection sending a Markov braid `β` to its class `[β]` in `MarkovQuotient`. -/
 @[expose] def toMarkovQuotient (β : MarkovBraid) : MarkovQuotient := Quotient.mk markovSetoid β
+
 /-- Defining equation for `MarkovBraid.toMarkovQuotient`. -/
 theorem toMarkovQuotient_def (β : MarkovBraid) :
     toMarkovQuotient β = Quotient.mk markovSetoid β := (rfl)
+
 /-- Two Markov braids have the same class in `MarkovQuotient` iff they are Markov equivalent. -/
 @[simp] theorem toMarkovQuotient_eq_iff {β γ : MarkovBraid} :
     toMarkovQuotient β = toMarkovQuotient γ ↔ MarkovEquiv β γ := Quotient.eq
+
 /-- `MarkovBraid.toMarkovQuotient` is surjective. -/
 theorem toMarkovQuotient_surjective : Function.Surjective toMarkovQuotient :=
   Quotient.mk_surjective
+
 /-- Strand reversal does not change the Markov equivalence class in `MarkovQuotient`. -/
 @[simp] theorem toMarkovQuotient_strandRev (β : MarkovBraid) :
     toMarkovQuotient (strandRev β) = toMarkovQuotient β :=
@@ -654,31 +708,38 @@ namespace MarkovQuotient
 def disjointUnion : MarkovQuotient → MarkovQuotient → MarkovQuotient :=
   Quotient.lift₂ (fun β₁ β₂ ↦ MarkovBraid.toMarkovQuotient (β₁.disjointUnion β₂))
     fun _ _ _ _ h₁ h₂ ↦ MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.disjointUnion h₁ h₂)
+
 /-- Defining equation for `MarkovQuotient.disjointUnion`. -/
 theorem disjointUnion_def :
     disjointUnion =
       Quotient.lift₂ (fun β₁ β₂ ↦ MarkovBraid.toMarkovQuotient (β₁.disjointUnion β₂))
         fun _ _ _ _ h₁ h₂ ↦
           MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.disjointUnion h₁ h₂) := (rfl)
+
 /-- Evaluating `MarkovQuotient.disjointUnion` on quotient classes of Markov braids. -/
 @[simp, grind =] theorem disjointUnion_toMarkovQuotient (β₁ β₂ : MarkovBraid) :
     disjointUnion (MarkovBraid.toMarkovQuotient β₁) (MarkovBraid.toMarkovQuotient β₂) =
       MarkovBraid.toMarkovQuotient (β₁.disjointUnion β₂) := (rfl)
+
 /-- Disjoint union on `MarkovQuotient` is associative. -/
 theorem disjointUnion_assoc (x y z : MarkovQuotient) :
     disjointUnion (disjointUnion x y) z = disjointUnion x (disjointUnion y z) :=
   Quotient.inductionOn₃ x y z fun β₁ β₂ β₃ ↦
     congrArg MarkovBraid.toMarkovQuotient (MarkovBraid.disjointUnion_assoc β₁ β₂ β₃)
+
 /-- Disjoint union on `MarkovQuotient` is commutative. -/
 theorem disjointUnion_comm (x y : MarkovQuotient) :
     disjointUnion x y = disjointUnion y x :=
   Quotient.inductionOn₂ x y fun β₁ β₂ ↦
     MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovBraid.markovEquiv_disjointUnion_comm β₁ β₂)
+
 /-- `MarkovQuotient` forms a commutative semigroup under disjoint union. -/
 instance instCommSemigroup : CommSemigroup MarkovQuotient :=
   { mul := disjointUnion, mul_assoc := disjointUnion_assoc, mul_comm := disjointUnion_comm }
+
 /-- Multiplication on `MarkovQuotient` is `MarkovQuotient.disjointUnion`. -/
 theorem mul_def (x y : MarkovQuotient) : x * y = disjointUnion x y := (rfl)
+
 /-- Multiplying quotient classes in `MarkovQuotient` corresponds to `MarkovBraid.disjointUnion`. -/
 @[simp, grind =] theorem mul_toMarkovQuotient (β₁ β₂ : MarkovBraid) :
     MarkovBraid.toMarkovQuotient β₁ * MarkovBraid.toMarkovQuotient β₂ =
@@ -687,21 +748,26 @@ theorem mul_def (x y : MarkovQuotient) : x * y = disjointUnion x y := (rfl)
 /-- The closure component count descended to `MarkovQuotient`. -/
 noncomputable def componentCount : MarkovQuotient → ℕ :=
   Quotient.lift TauCeti.MarkovBraid.componentCount fun _ _ h ↦ MarkovEquiv.componentCount_eq h
+
 /-- Defining equation for `MarkovQuotient.componentCount`. -/
 theorem componentCount_def :
     componentCount =
       Quotient.lift TauCeti.MarkovBraid.componentCount fun _ _ h ↦
         MarkovEquiv.componentCount_eq h := (rfl)
+
 /-- Evaluating `MarkovQuotient.componentCount` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem componentCount_toMarkovQuotient (β : MarkovBraid) :
     componentCount (MarkovBraid.toMarkovQuotient β) = β.componentCount := (rfl)
+
 /-- Every Markov class has positive component count. -/
 theorem componentCount_pos (x : MarkovQuotient) : 0 < x.componentCount :=
   Quotient.inductionOn x TauCeti.MarkovBraid.componentCount_pos
+
 /-- Component count is additive with respect to `MarkovQuotient.disjointUnion`. -/
 @[simp] theorem componentCount_disjointUnion (x y : MarkovQuotient) :
     (disjointUnion x y).componentCount = x.componentCount + y.componentCount :=
   Quotient.inductionOn₂ x y TauCeti.MarkovBraid.componentCount_disjointUnion
+
 /-- Component count is additive with respect to semigroup multiplication on `MarkovQuotient`. -/
 @[simp] theorem componentCount_mul (x y : MarkovQuotient) :
     (x * y).componentCount = x.componentCount + y.componentCount :=
@@ -716,29 +782,36 @@ instance instNontrivial : Nontrivial MarkovQuotient :=
 def mirror : MarkovQuotient → MarkovQuotient :=
   Quotient.lift (fun β ↦ MarkovBraid.toMarkovQuotient β.mirror)
     fun _ _ h ↦ MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.mirror h)
+
 /-- Defining equation for `MarkovQuotient.mirror`. -/
 theorem mirror_def :
     mirror = Quotient.lift (fun β ↦ MarkovBraid.toMarkovQuotient β.mirror)
       fun _ _ h ↦ MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.mirror h) := (rfl)
+
 /-- Evaluating `MarkovQuotient.mirror` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem mirror_toMarkovQuotient (β : MarkovBraid) :
     mirror (MarkovBraid.toMarkovQuotient β) = MarkovBraid.toMarkovQuotient β.mirror := (rfl)
+
 /-- `MarkovQuotient.mirror` is an involution. -/
 @[simp, grind =] theorem mirror_mirror (x : MarkovQuotient) : x.mirror.mirror = x :=
   Quotient.inductionOn x fun β ↦ by
     change mirror (mirror (MarkovBraid.toMarkovQuotient β)) = MarkovBraid.toMarkovQuotient β; simp
+
 /-- `MarkovQuotient.mirror` distributes over semigroup multiplication. -/
 @[simp] theorem mirror_mul (x y : MarkovQuotient) : (x * y).mirror = x.mirror * y.mirror :=
   Quotient.inductionOn₂ x y fun β₁ β₂ ↦ by
     change mirror (MarkovBraid.toMarkovQuotient β₁ * MarkovBraid.toMarkovQuotient β₂) =
       mirror (MarkovBraid.toMarkovQuotient β₁) * mirror (MarkovBraid.toMarkovQuotient β₂); simp
+
 /-- Mirror reflection bundled as an involutive semigroup automorphism of `MarkovQuotient`. -/
 def mirrorMulAut : MulAut MarkovQuotient :=
   { toFun := mirror, invFun := mirror, left_inv := mirror_mirror, right_inv := mirror_mirror,
     map_mul' := mirror_mul }
+
 /-- Application of `MarkovQuotient.mirrorMulAut` agrees with `MarkovQuotient.mirror`. -/
 @[simp, grind =] theorem mirrorMulAut_apply (x : MarkovQuotient) : mirrorMulAut x = x.mirror :=
   (rfl)
+
 /-- `MarkovQuotient.mirrorMulAut` is self-inverse. -/
 @[simp, grind =] theorem mirrorMulAut_symm : mirrorMulAut.symm = mirrorMulAut :=
   MulEquiv.ext fun _ ↦ rfl
@@ -747,30 +820,37 @@ def mirrorMulAut : MulAut MarkovQuotient :=
 def reverse : MarkovQuotient → MarkovQuotient :=
   Quotient.lift (fun β ↦ MarkovBraid.toMarkovQuotient β.reverse)
     fun _ _ h ↦ MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.reverse h)
+
 /-- Defining equation for `MarkovQuotient.reverse`. -/
 theorem reverse_def :
     reverse = Quotient.lift (fun β ↦ MarkovBraid.toMarkovQuotient β.reverse)
       fun _ _ h ↦ MarkovBraid.toMarkovQuotient_eq_iff.mpr (MarkovEquiv.reverse h) := (rfl)
+
 /-- Evaluating `MarkovQuotient.reverse` on the quotient class of a Markov braid. -/
 @[simp, grind =] theorem reverse_toMarkovQuotient (β : MarkovBraid) :
     reverse (MarkovBraid.toMarkovQuotient β) = MarkovBraid.toMarkovQuotient β.reverse := (rfl)
+
 /-- `MarkovQuotient.reverse` is an involution. -/
 @[simp, grind =] theorem reverse_reverse (x : MarkovQuotient) : x.reverse.reverse = x :=
   Quotient.inductionOn x fun β ↦ by
     change reverse (reverse (MarkovBraid.toMarkovQuotient β)) = MarkovBraid.toMarkovQuotient β
     simp
+
 /-- `MarkovQuotient.reverse` distributes over semigroup multiplication. -/
 @[simp] theorem reverse_mul (x y : MarkovQuotient) : (x * y).reverse = x.reverse * y.reverse :=
   Quotient.inductionOn₂ x y fun β₁ β₂ ↦ by
     change reverse (MarkovBraid.toMarkovQuotient β₁ * MarkovBraid.toMarkovQuotient β₂) =
       reverse (MarkovBraid.toMarkovQuotient β₁) * reverse (MarkovBraid.toMarkovQuotient β₂); simp
+
 /-- Orientation reversal bundled as an involutive semigroup automorphism of `MarkovQuotient`. -/
 def reverseMulAut : MulAut MarkovQuotient :=
   { toFun := reverse, invFun := reverse, left_inv := reverse_reverse, right_inv := reverse_reverse,
     map_mul' := reverse_mul }
+
 /-- Application of `MarkovQuotient.reverseMulAut` agrees with `MarkovQuotient.reverse`. -/
 @[simp, grind =] theorem reverseMulAut_apply (x : MarkovQuotient) : reverseMulAut x = x.reverse :=
   (rfl)
+
 /-- `MarkovQuotient.reverseMulAut` is self-inverse. -/
 @[simp, grind =] theorem reverseMulAut_symm : reverseMulAut.symm = reverseMulAut :=
   MulEquiv.ext fun _ ↦ rfl

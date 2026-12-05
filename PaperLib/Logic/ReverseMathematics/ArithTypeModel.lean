@@ -182,39 +182,50 @@ instance instNontrivial (σ : SimpleType) : Nontrivial (ArithCombTerm σ) :=
 
 /-- Evaluation of a literal term `natLit n`. -/
 @[simp, grind =] theorem eval_natLit (n : ℕ) : (natLit n).eval = n := rfl
+
 /-- Evaluation of `add`. -/
 @[simp, grind =] theorem eval_add (x y : ℕ) :
     (add : ArithCombTerm (.base ⇒ .base ⇒ .base)).eval x y = x + y := rfl
+
 /-- Evaluation of `mul`. -/
 @[simp, grind =] theorem eval_mul (x y : ℕ) :
     (mul : ArithCombTerm (.base ⇒ .base ⇒ .base)).eval x y = x * y := rfl
+
 /-- Evaluation of `exp2`. -/
 @[simp, grind =] theorem eval_exp2 (x : ℕ) :
     (exp2 : ArithCombTerm (.base ⇒ .base)).eval x = (2 : ℕ) ^ x := rfl
+
 /-- Evaluation of `eqInd`. -/
 @[simp, grind =] theorem eval_eqInd (x y : ℕ) :
     (eqInd : ArithCombTerm (.base ⇒ .base ⇒ .base)).eval x y = if x = y then (1 : ℕ) else 0 := rfl
+
 /-- Evaluation of `leInd`. -/
 @[simp, grind =] theorem eval_leInd (x y : ℕ) :
     (leInd : ArithCombTerm (.base ⇒ .base ⇒ .base)).eval x y = if x ≤ y then (1 : ℕ) else 0 := rfl
+
 /-- Evaluation of `natRec0`. -/
 @[simp, grind =] theorem eval_natRec0 (z : ℕ) (step : ℕ → ℕ → ℕ) (n : ℕ) :
     (natRec0 : ArithCombTerm _).eval z step n = Nat.rec z step n := rfl
+
 /-- Evaluation of `combK`. -/
 @[simp, grind =] theorem eval_combK (σ τ : SimpleType) (x : σ.carrier) (y : τ.carrier) :
     (combK σ τ).eval x y = x := rfl
+
 /-- Evaluation of `combS`. -/
 @[simp, grind =] theorem eval_combS (σ τ ρ : SimpleType)
     (x : (σ ⇒ τ ⇒ ρ).carrier) (y : (σ ⇒ τ).carrier) (z : σ.carrier) :
     (combS σ τ ρ).eval x y z = x z (y z) := rfl
+
 /-- Evaluation of `exists2`. -/
 @[simp, grind =] theorem eval_exists2 :
     (exists2 : ArithCombTerm ((.base ⇒ .base) ⇒ .base)).eval = kleeneExists2 := rfl
+
 /-- Definitional unfolding of `mu` evaluation. -/
 theorem eval_mu_apply (f : ℕ → ℕ) :
     (mu : ArithCombTerm ((.base ⇒ .base) ⇒ .base)).eval f =
       @dite ℕ (∃ n : ℕ, f n = 0) (Classical.propDecidable _)
         (fun h ↦ Nat.find h) (fun _ ↦ 0) := rfl
+
 /-- Evaluation of `app`. -/
 @[simp, grind =] theorem eval_app {σ τ : SimpleType}
     (f : ArithCombTerm (σ ⇒ τ)) (x : ArithCombTerm σ) :
@@ -356,31 +367,41 @@ quotienting closed terms `ArithCombTerm σ` by `ArithCombRel`. -/
 
 /-- The ground carrier of `TypeStructure.arith` is `ℕ`. -/
 @[simp, grind =] theorem arith_natCarrier : arith.natCarrier = ℕ := rfl
+
 /-- The exponential arithmetic instance on `TypeStructure.arith` is `instExpArithNat`. -/
 @[simp, grind =] theorem arith_expArith : arith.expArith = instExpArithNat := rfl
+
 /-- The type-`σ` carrier of `TypeStructure.arith` is `Quotient (arithCombSetoid σ)`. -/
 theorem arith_carrier (σ : SimpleType) : arith.carrier σ = Quotient (arithCombSetoid σ) := rfl
+
 /-- Two quotient classes `⟦t₁⟧` and `⟦t₂⟧` in `arith.carrier σ` are equal iff
 `ArithCombRel t₁ t₂`. -/
 theorem arith_mk_eq_iff {σ : SimpleType} {t₁ t₂ : ArithCombTerm σ} :
     (⟦t₁⟧ : arith.carrier σ) = ⟦t₂⟧ ↔ ArithCombRel t₁ t₂ := Quotient.eq
+
 /-- Embedding `n : ℕ` into `arith.carrier .base` gives `⟦.natLit n⟧`. -/
 @[simp, grind =] theorem arith_ofNat (n : ℕ) : arith.ofNat n = ⟦.natLit n⟧ := rfl
+
 /-- Projecting `⟦t⟧` from `arith.carrier .base` to `ℕ` returns `t.eval`. -/
 @[simp, grind =] theorem arith_toNat (t : ArithCombTerm .base) : arith.toNat ⟦t⟧ = t.eval := rfl
+
 /-- Embedding numeral `n : ℕ` via `evalNat` gives `⟦.natLit n⟧`. -/
 @[simp, grind =] theorem arith_evalNat (n : ℕ) : arith.evalNat n = ⟦.natLit n⟧ := rfl
+
 /-- Internal application of quotient classes in `TypeStructure.arith`. -/
 @[simp, grind =] theorem arith_app_mk {σ τ : SimpleType}
     (f : ArithCombTerm (σ ⇒ τ)) (x : ArithCombTerm σ) :
     arith.app ⟦f⟧ ⟦x⟧ = ⟦.app f x⟧ := rfl
+
 /-- Evaluating a quotient type-1 function `⟦f⟧` at `x : ℕ` yields `f.eval x`. -/
 @[simp, grind =] theorem arith_evalNat1_mk (f : ArithCombTerm (.base ⇒ .base)) (x : ℕ) :
     arith.evalNat1 ⟦f⟧ x = f.eval x := rfl
+
 /-- Evaluating a quotient type-2 functional `⟦G⟧` on `⟦f⟧` yields `G.eval f.eval`. -/
 @[simp, grind =] theorem arith_evalApp2_mk (G : ArithCombTerm ((.base ⇒ .base) ⇒ .base))
     (f : ArithCombTerm (.base ⇒ .base)) :
     arith.evalApp2 ⟦G⟧ ⟦f⟧ = G.eval f.eval := rfl
+
 /-- Applying a quotient functional `⟦Y⟧` to `⟦f⟧` yields `⟦.app Y f⟧`. -/
 @[simp, grind =] theorem arith_evalApp2Fun_mk
     (Y : ArithCombTerm ((.base ⇒ .base) ⇒ .base ⇒ .base))
@@ -524,7 +545,9 @@ private def binApp2 (op f g : ArithCombTerm (.base ⇒ .base ⇒ .base)) :
   appS (comp1 (.combS .base .base .base) (comp1 m₁ f)) g
 
 private def fstTerm : ArithCombTerm (.base ⇒ .base ⇒ .base) := .combK .base .base
+
 private def sndTerm : ArithCombTerm (.base ⇒ .base ⇒ .base) := constT .base (combI .base)
+
 private def const2Term (n : ℕ) : ArithCombTerm (.base ⇒ .base ⇒ .base) :=
   constT .base (constT .base (.natLit n))
 
@@ -564,8 +587,10 @@ private def pair3Term : ArithCombTerm (.base ⇒ .base ⇒ .base ⇒ .base) :=
   .app (.app (combC .base (.base ⇒ .base ⇒ .base) (.base ⇒ .base ⇒ .base)) h₂) pairTerm
 
 private noncomputable def fn1 (t : ArithCombTerm (.base ⇒ .base)) (n : ℕ) : ℕ := t.eval n
+
 private noncomputable def fn2 (t : ArithCombTerm (.base ⇒ .base ⇒ .base)) (a b : ℕ) : ℕ :=
   t.eval a b
+
 private noncomputable def fn3 (t : ArithCombTerm (.base ⇒ .base ⇒ .base ⇒ .base))
     (a b c : ℕ) : ℕ := t.eval a b c
 
@@ -587,13 +612,20 @@ private theorem fn2_binApp2 (op f g : ArithCombTerm (.base ⇒ .base ⇒ .base))
     fn2 (binApp2 op f g) x y = fn2 op (fn2 f x y) (fn2 g x y) := rfl
 
 private theorem fn2_add (x y : ℕ) : fn2 .add x y = x + y := rfl
+
 private theorem fn2_mul (x y : ℕ) : fn2 .mul x y = x * y := rfl
+
 private theorem fn2_eqInd (x y : ℕ) : fn2 .eqInd x y = if x = y then 1 else 0 := rfl
+
 private theorem fn2_leInd (x y : ℕ) : fn2 .leInd x y = if x ≤ y then 1 else 0 := rfl
+
 private theorem fn2_combC_leInd (x y : ℕ) :
     fn2 (.app (combC .base .base .base) .leInd) x y = if y ≤ x then 1 else 0 := rfl
+
 private theorem fn2_fstTerm (x y : ℕ) : fn2 fstTerm x y = x := rfl
+
 private theorem fn2_sndTerm (x y : ℕ) : fn2 sndTerm x y = y := rfl
+
 private theorem fn2_const2Term (n x y : ℕ) : fn2 (const2Term n) x y = n := rfl
 
 private theorem fn1_predTerm (n : ℕ) : fn1 predTerm n = n - 1 := by

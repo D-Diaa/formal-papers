@@ -97,12 +97,15 @@ namespace AlgebraicGeometry.EmbeddedDesingularization.QuasiOrdinaryWeierstrass
 noncomputable def qoPoly (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K) (a : Fin n → ℕ) :
     MvPolynomial (Option (Fin n)) K :=
   MvPolynomial.X none ^ b - MvPolynomial.C c * ∏ i : Fin n, MvPolynomial.X (some i) ^ a i
+
 /-- Definitional unfolding of `qoPoly`. -/
 @[simp] theorem qoPoly_def (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K) (a : Fin n → ℕ) :
     qoPoly K b c a =
       MvPolynomial.X none ^ b - MvPolynomial.C c * ∏ i : Fin n, MvPolynomial.X (some i) ^ a i := rfl
+
 /-- Combinatorial order-`< b` resolution predicate `∑ i : Fin n, a i < b`. -/
 def IsQOResolved {n : ℕ} (a : Fin n → ℕ) (b : ℕ) : Prop := ∑ i : Fin n, a i < b
+
 /-- Characterization of `IsQOResolved a b` as `∑ i : Fin n, a i < b`. -/
 @[simp] theorem isQOResolved_iff {n : ℕ} (a : Fin n → ℕ) (b : ℕ) :
     IsQOResolved a b ↔ ∑ i : Fin n, a i < b := Iff.rfl
@@ -115,37 +118,46 @@ noncomputable def derivIdeal {σ : Type*} (I : Ideal (MvPolynomial σ K)) :
   | 0 => I
   | k + 1 => derivIdeal I k ⊔
       Ideal.span {g | ∃ f ∈ derivIdeal I k, ∃ v : σ, g = MvPolynomial.pderiv v f}
+
 /-- At order `0`, `derivIdeal I 0` equals `I`. -/
 @[simp] theorem derivIdeal_zero {σ : Type*} (I : Ideal (MvPolynomial σ K)) : derivIdeal I 0 = I :=
   rfl
+
 /-- Recursive step of `derivIdeal I (k + 1)`. -/
 theorem derivIdeal_succ {σ : Type*} (I : Ideal (MvPolynomial σ K)) (k : ℕ) :
     derivIdeal I (k + 1) = derivIdeal I k ⊔
       Ideal.span {g | ∃ f ∈ derivIdeal I k, ∃ v : σ, g = MvPolynomial.pderiv v f} := rfl
+
 /-- The point maximal ideal `𝔪_p = ⟨X_v - p(v) : v ∈ σ⟩` at `p : σ → K`. -/
 noncomputable def maximalIdealAt {σ : Type*} (p : σ → K) : Ideal (MvPolynomial σ K) :=
   Ideal.span (Set.range fun v : σ ↦ MvPolynomial.X v - MvPolynomial.C (p v))
+
 /-- Definitional unfolding of `maximalIdealAt p`. -/
 theorem maximalIdealAt_def {σ : Type*} (p : σ → K) :
     maximalIdealAt p = Ideal.span (Set.range fun v : σ ↦ MvPolynomial.X v - MvPolynomial.C (p v)) :=
   rfl
+
 /-- Partial-derivative vanishing order `≥ m` of `f ∈ K[X_σ]` at `p : σ → K`. -/
 def HasOrderAtLeast {σ : Type*} (m : ℕ) (f : MvPolynomial σ K) (p : σ → K) : Prop :=
   ∀ L : List σ, L.length < m →
     MvPolynomial.eval p (L.foldr (fun v g ↦ MvPolynomial.pderiv v g) f) = 0
+
 /-- Characterization of `HasOrderAtLeast m f p`. -/
 theorem hasOrderAtLeast_iff {σ : Type*} (m : ℕ) (f : MvPolynomial σ K) (p : σ → K) :
     HasOrderAtLeast m f p ↔ ∀ L : List σ, L.length < m →
       MvPolynomial.eval p (L.foldr (fun v g ↦ MvPolynomial.pderiv v g) f) = 0 := Iff.rfl
+
 /-- Finite set `Z_base(p) = {i ∈ Fin n | p (some i) = 0}` of base coordinates vanishing at `p`. -/
 noncomputable def zeroBaseCoords (p : Option (Fin n) → K) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter fun i ↦ p (some i) = 0
+
 /-- Membership in `zeroBaseCoords p` holds iff `p (some i) = 0`. -/
 @[simp] theorem mem_zeroBaseCoords (p : Option (Fin n) → K) (i : Fin n) :
     i ∈ zeroBaseCoords p ↔ p (some i) = 0 := by
   classical
   simp [zeroBaseCoords]
+
 private lemma iterate_pderiv_mem_derivIdeal {σ : Type*} {I : Ideal (MvPolynomial σ K)}
     {f : MvPolynomial σ K} (hf : f ∈ I) (v : σ) :
     ∀ k : ℕ, ((MvPolynomial.pderiv v)^[k] f) ∈ derivIdeal I k
@@ -154,6 +166,7 @@ private lemma iterate_pderiv_mem_derivIdeal {σ : Type*} {I : Ideal (MvPolynomia
       rw [Function.iterate_succ_apply', derivIdeal_succ]
       exact Ideal.mem_sup_right (Ideal.subset_span
         ⟨(MvPolynomial.pderiv v)^[k] f, iterate_pderiv_mem_derivIdeal hf v k, v, rfl⟩)
+
 private lemma descFactorial_mul_sub_factorial :
     ∀ {k b : ℕ}, k ≤ b → b.descFactorial k * (b - k).factorial = b.factorial
   | 0, _, _ => by simp
@@ -165,6 +178,7 @@ private lemma descFactorial_mul_sub_factorial :
             ring
         _ = b.descFactorial k * (b - k).factorial := by rw [hsub, Nat.factorial_succ]
         _ = b.factorial := descFactorial_mul_sub_factorial (Nat.le_of_succ_le hk)
+
 private lemma iterate_pderiv_X_pow {σ : Type*} (v : σ) (b : ℕ) :
     ∀ {k : ℕ}, k ≤ b → ((MvPolynomial.pderiv v)^[k] (MvPolynomial.X v ^ b : MvPolynomial σ K)) =
       MvPolynomial.C (b.descFactorial k : K) * MvPolynomial.X v ^ (b - k)
@@ -175,6 +189,7 @@ private lemma iterate_pderiv_X_pow {σ : Type*} (v : σ) (b : ℕ) :
         Nat.descFactorial_succ, Nat.cast_mul, MvPolynomial.C_mul, Nat.sub_sub,
         ← map_natCast MvPolynomial.C (b - k)]
       ring
+
 private lemma pderiv_base_prod_eq_zero_of_notMem (S : Finset (Fin n)) (a : Fin n → ℕ)
     {v : Option (Fin n)} (hv : ∀ i ∈ S, some i ≠ v) :
     MvPolynomial.pderiv v
@@ -187,6 +202,7 @@ private lemma pderiv_base_prod_eq_zero_of_notMem (S : Finset (Fin n)) (a : Fin n
         MvPolynomial.pderiv_X_of_ne (hv j (Finset.mem_insert_self j s)),
         ih (fun i hi ↦ hv i (Finset.mem_insert_of_mem hi))]
       simp
+
 /-- Over any commutative ring `K` (`2 ≤ b`), `∂_z^{(b - 1)}(qoPoly K b c a) = b! · z`
 (`\label{thm:edesing_qo_contact_and_singular_locus}`). -/
 theorem iterate_pderiv_none_qoPoly {b : ℕ} (hb : 2 ≤ b) (c : K) (a : Fin n → ℕ) :
@@ -202,10 +218,12 @@ theorem iterate_pderiv_none_qoPoly {b : ℕ} (hb : 2 ≤ b) (c : K) (a : Fin n �
   have hmul := descFactorial_mul_sub_factorial (by omega : b - 1 ≤ b)
   rw [hsub, Nat.factorial_one, mul_one] at hmul
   rw [hsub, pow_one, hmul]
+
 /-- Smoothness witness for `H = V(z)`: `∂_z(z) = 1`. -/
 theorem pderiv_none_X_none :
     MvPolynomial.pderiv (none : Option (Fin n))
       (MvPolynomial.X none : MvPolynomial (Option (Fin n)) K) = 1 := MvPolynomial.pderiv_X_self none
+
 private lemma eval_eq_zero_of_mem_maximalIdealAt {σ : Type*} {p : σ → K} {f : MvPolynomial σ K}
     (hf : f ∈ maximalIdealAt p) : MvPolynomial.eval p f = 0 := by
   rw [maximalIdealAt_def] at hf
@@ -216,6 +234,7 @@ private lemma eval_eq_zero_of_mem_maximalIdealAt {σ : Type*} {p : σ → K} {f 
   | zero => simp
   | add _ _ _ _ h₁ h₂ => simp [h₁, h₂]
   | smul _ _ _ hg => simp [hg]
+
 private lemma pderiv_mem_pow_of_mem_pow_succ {σ : Type*} {I : Ideal (MvPolynomial σ K)} (v : σ) :
     ∀ {k : ℕ} {f : MvPolynomial σ K}, f ∈ I ^ (k + 1) → MvPolynomial.pderiv v f ∈ I ^ k
   | 0, _, _ => by simp
@@ -229,6 +248,7 @@ private lemma pderiv_mem_pow_of_mem_pow_succ {σ : Type*} {I : Ideal (MvPolynomi
       | add _ _ _ _ hx hy =>
           rw [map_add]
           exact add_mem hx hy
+
 private lemma foldr_pderiv_mem_pow {σ : Type*} {I : Ideal (MvPolynomial σ K)} :
     ∀ (L : List σ) {m : ℕ} {f : MvPolynomial σ K}, L.length ≤ m → f ∈ I ^ m →
       L.foldr (fun v g ↦ MvPolynomial.pderiv v g) f ∈ I ^ (m - L.length)
@@ -238,12 +258,14 @@ private lemma foldr_pderiv_mem_pow {σ : Type*} {I : Ideal (MvPolynomial σ K)} 
       have ih := foldr_pderiv_mem_pow tl (Nat.le_of_succ_le hlen) hf
       rw [show m - tl.length = (m - (tl.length + 1)) + 1 by omega] at ih
       exact pderiv_mem_pow_of_mem_pow_succ v ih
+
 /-- Over any commutative ring, `f ∈ maximalIdealAt p ^ m` implies `HasOrderAtLeast m f p`. -/
 theorem hasOrderAtLeast_of_mem_maximalIdealAt_pow {σ : Type*} {m : ℕ} {f : MvPolynomial σ K}
     {p : σ → K} (hf : f ∈ maximalIdealAt p ^ m) : HasOrderAtLeast m f p := fun L hL ↦ by
   have hle := Ideal.pow_le_pow_right (I := maximalIdealAt p) (by omega : 1 ≤ m - L.length)
   rw [pow_one] at hle
   exact eval_eq_zero_of_mem_maximalIdealAt (hle (foldr_pderiv_mem_pow L (Nat.le_of_lt hL) hf))
+
 private lemma prod_X_pow_mem_ideal_pow (I : Ideal (MvPolynomial (Option (Fin n)) K))
     (a : Fin n → ℕ) (S : Finset (Fin n)) (hS : ∀ i ∈ S, MvPolynomial.X (some i) ∈ I) :
     (∏ i ∈ S, MvPolynomial.X (some i) ^ a i) ∈ I ^ (∑ i ∈ S, a i) := by
@@ -254,6 +276,7 @@ private lemma prod_X_pow_mem_ideal_pow (I : Ideal (MvPolynomial (Option (Fin n))
       rw [Finset.prod_insert hj, Finset.sum_insert hj, pow_add]
       exact Ideal.mul_mem_mul (Ideal.pow_mem_pow (hS j (Finset.mem_insert_self j s)) (a j))
         (ih fun i hi ↦ hS i (Finset.mem_insert_of_mem hi))
+
 private lemma qoPoly_mem_maximalIdealAt_pow_of_zero {b : ℕ} {c : K} {a : Fin n → ℕ}
     {p : Option (Fin n) → K} (hz : p none = 0) (hsum : b ≤ ∑ i ∈ zeroBaseCoords p, a i) :
     qoPoly K b c a ∈ maximalIdealAt p ^ b := by
@@ -266,12 +289,14 @@ private lemma qoPoly_mem_maximalIdealAt_pow_of_zero {b : ℕ} {c : K} {a : Fin n
     (zeroBaseCoords p) fun i hi ↦ hmem (some i) ((mem_zeroBaseCoords p i).mp hi))
   rw [qoPoly_def, ← Finset.prod_sdiff (Finset.subset_univ (zeroBaseCoords p)), ← mul_assoc]
   exact sub_mem (Ideal.pow_mem_pow (hmem none hz) b) (Ideal.mul_mem_left _ _ hZ)
+
 private lemma foldr_replicate_apply {α β : Type*} (F : β → α → α) (x : α) :
     ∀ (k : ℕ) (u : β), (List.replicate k u).foldr F x = (F u)^[k] x
   | 0, _ => rfl
   | k + 1, u => by
       rw [List.replicate_succ, List.foldr_cons, foldr_replicate_apply F x k u,
         Function.iterate_succ_apply']
+
 private lemma iterate_pderiv_mul_of_pderiv_left_eq_zero {σ : Type*} {v : σ} {P : MvPolynomial σ K}
     (hP : MvPolynomial.pderiv v P = 0) : ∀ (k : ℕ) (Q : MvPolynomial σ K),
       ((MvPolynomial.pderiv v)^[k]) (P * Q) = P * ((MvPolynomial.pderiv v)^[k]) Q
@@ -279,6 +304,7 @@ private lemma iterate_pderiv_mul_of_pderiv_left_eq_zero {σ : Type*} {v : σ} {P
   | k + 1, Q => by
       rw [Function.iterate_succ_apply', iterate_pderiv_mul_of_pderiv_left_eq_zero hP k Q,
         MvPolynomial.pderiv_mul, hP, zero_mul, zero_add, Function.iterate_succ_apply']
+
 private lemma foldr_pderiv_X_none_pow_eq_zero (b : ℕ) :
     ∀ {L : List (Option (Fin n))}, L ≠ [] → (∀ v ∈ L, v ≠ none) →
       L.foldr (fun v g ↦ MvPolynomial.pderiv v g)
@@ -290,6 +316,7 @@ private lemma foldr_pderiv_X_none_pow_eq_zero (b : ℕ) :
   | v :: w :: tl, _, hv => by
       rw [List.foldr_cons, foldr_pderiv_X_none_pow_eq_zero b (List.cons_ne_nil w tl)
         (fun u hu ↦ hv u (List.mem_cons_of_mem v hu)), map_zero]
+
 private lemma exists_base_pderiv_list (a : Fin n → ℕ) (S : Finset (Fin n)) :
     ∃ L : List (Option (Fin n)), L.length = ∑ i ∈ S, a i ∧ (∀ v ∈ L, v ≠ none) ∧
       L.foldr (fun v g ↦ MvPolynomial.pderiv v g)
@@ -349,6 +376,7 @@ theorem X_none_mem_derivIdeal_qoPoly {b : ℕ} (hb : 2 ≤ b) (c : K) (a : Fin n
   have hbf : (b.factorial : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero b)
   have hmul := Ideal.mul_mem_left _ (MvPolynomial.C ((b.factorial : K)⁻¹)) hmem
   rwa [← mul_assoc, ← MvPolynomial.C_mul, inv_mul_cancel₀ hbf, map_one, one_mul] at hmul
+
 private lemma zero_and_sum_ge_of_hasOrderAtLeast_qoPoly {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0)
     {a : Fin n → ℕ} {p : Option (Fin n) → K} (hord : HasOrderAtLeast b (qoPoly K b c a) p) :
     p none = 0 ∧ b ≤ ∑ i ∈ zeroBaseCoords p, a i := by
@@ -404,6 +432,7 @@ private lemma zero_and_sum_ge_of_hasOrderAtLeast_qoPoly {b : ℕ} (hb : 2 ≤ b)
         exact pow_ne_zero (a i) fun h0 ↦
           (Finset.mem_sdiff.mp hi).2 ((mem_zeroBaseCoords p i).mpr h0)
     exact mul_ne_zero hc (mul_ne_zero hfac_ne hrem_ne) hevL
+
 /-- **Exact point-maximal-ideal locus** (`\label{thm:edesing_qo_contact_and_singular_locus}`). -/
 theorem mem_maximalIdealAt_pow_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0)
     (a : Fin n → ℕ) (p : Option (Fin n) → K) :
@@ -411,6 +440,7 @@ theorem mem_maximalIdealAt_pow_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc :
   ⟨fun h ↦ zero_and_sum_ge_of_hasOrderAtLeast_qoPoly hb hc
     (hasOrderAtLeast_of_mem_maximalIdealAt_pow h),
     fun ⟨hz, hsum⟩ ↦ qoPoly_mem_maximalIdealAt_pow_of_zero hz hsum⟩
+
 /-- **Exact partial-derivative order-`≥ b` singular locus**
 (`\label{thm:edesing_qo_contact_and_singular_locus}`). -/
 theorem hasOrderAtLeast_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0) (a : Fin n → ℕ)
@@ -418,6 +448,7 @@ theorem hasOrderAtLeast_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 
     HasOrderAtLeast b (qoPoly K b c a) p ↔ p none = 0 ∧ b ≤ ∑ i ∈ zeroBaseCoords p, a i :=
   ⟨zero_and_sum_ge_of_hasOrderAtLeast_qoPoly hb hc, fun ⟨hz, hsum⟩ ↦
     hasOrderAtLeast_of_mem_maximalIdealAt_pow (qoPoly_mem_maximalIdealAt_pow_of_zero hz hsum)⟩
+
 /-- **Exact rational order-`< b` resolution criterion**
 (`\label{thm:edesing_qo_contact_and_singular_locus}`). -/
 theorem forall_not_hasOrderAtLeast_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0)
@@ -433,6 +464,7 @@ theorem forall_not_hasOrderAtLeast_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (
   · rcases (hasOrderAtLeast_qoPoly_iff hb hc a p).mp hp with ⟨-, hsum⟩
     exact Nat.not_lt.mpr
       (hsum.trans (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _)) hres
+
 /-- Ideal-power counterpart of `forall_not_hasOrderAtLeast_qoPoly_iff`. -/
 theorem forall_notMem_maximalIdealAt_pow_qoPoly_iff {b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0)
     (a : Fin n → ℕ) :
@@ -449,10 +481,12 @@ variable {n : ℕ}
 (`\label{def:edesing_qo_critical_center_and_charts}`). -/
 def IsMinimalCriticalSubset (b : ℕ) (a : Fin n → ℕ) (J : Finset (Fin n)) : Prop :=
   b ≤ ∑ i ∈ J, a i ∧ ∀ j₀ ∈ J, ∑ i ∈ J.erase j₀, a i < b
+
 /-- Characterization of `IsMinimalCriticalSubset b a J`. -/
 theorem isMinimalCriticalSubset_iff (b : ℕ) (a : Fin n → ℕ) (J : Finset (Fin n)) :
     IsMinimalCriticalSubset b a J ↔ b ≤ ∑ i ∈ J, a i ∧ ∀ j₀ ∈ J, ∑ i ∈ J.erase j₀, a i < b :=
   Iff.rfl
+
 /-- Canonical minimum-cardinality critical subset `J_can(b, a) ⊆ Fin n` when `b ≤ ∑ i, a i`. -/
 noncomputable def canonicalCriticalSubset (b : ℕ) (a : Fin n → ℕ) : Finset (Fin n) := by
   classical
@@ -460,6 +494,7 @@ noncomputable def canonicalCriticalSubset (b : ℕ) (a : Fin n → ℕ) : Finset
     (((Finset.univ : Finset (Finset (Fin n))).filter fun J ↦ b ≤ ∑ i ∈ J, a i).exists_min_image
       Finset.card ⟨Finset.univ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩).choose
   else Finset.univ
+
 /-- Whenever `b ≤ ∑ i, a i`, `canonicalCriticalSubset b a` satisfies `b ≤ ∑ i ∈ J, a i`. -/
 theorem canonicalCriticalSubset_sum_ge {b : ℕ} {a : Fin n → ℕ} (h : b ≤ ∑ i : Fin n, a i) :
     b ≤ ∑ i ∈ canonicalCriticalSubset b a, a i := by
@@ -468,6 +503,7 @@ theorem canonicalCriticalSubset_sum_ge {b : ℕ} {a : Fin n → ℕ} (h : b ≤ 
   exact (Finset.mem_filter.mp
     ((((Finset.univ : Finset (Finset (Fin n))).filter fun J ↦ b ≤ ∑ i ∈ J, a i).exists_min_image
       Finset.card ⟨Finset.univ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩).choose_spec.1)).2
+
 /-- `canonicalCriticalSubset b a` minimizes `|J|` among all `J'` with `b ≤ ∑ i ∈ J', a i`. -/
 theorem canonicalCriticalSubset_card_le {b : ℕ} {a : Fin n → ℕ} (h : b ≤ ∑ i : Fin n, a i)
     {J' : Finset (Fin n)} (hJ' : b ≤ ∑ i ∈ J', a i) :
@@ -477,6 +513,7 @@ theorem canonicalCriticalSubset_card_le {b : ℕ} {a : Fin n → ℕ} (h : b ≤
   exact ((((Finset.univ : Finset (Finset (Fin n))).filter fun J ↦ b ≤ ∑ i ∈ J, a i).exists_min_image
     Finset.card ⟨Finset.univ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩).choose_spec.2)
     J' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hJ'⟩)
+
 /-- Whenever `b ≤ ∑ i, a i`, `canonicalCriticalSubset b a` is a minimal critical subset
 (`\label{thm:edesing_qo_chart_transforms_and_smoothness}`). -/
 theorem isMinimalCriticalSubset_canonicalCriticalSubset {b : ℕ} {a : Fin n → ℕ}
@@ -486,6 +523,7 @@ theorem isMinimalCriticalSubset_canonicalCriticalSubset {b : ℕ} {a : Fin n →
     have hcard := canonicalCriticalSubset_card_le h (Nat.le_of_not_lt hnot)
     have hlt := Finset.card_erase_lt_of_mem hj₀
     omega⟩
+
 /-- Every coordinate `j₀ ∈ J` in a minimal critical subset has `1 ≤ a j₀`. -/
 theorem IsMinimalCriticalSubset.pos_of_mem {b : ℕ} {a : Fin n → ℕ} {J : Finset (Fin n)}
     (hJ : IsMinimalCriticalSubset b a J) {j₀ : Fin n} (hj₀ : j₀ ∈ J) : 1 ≤ a j₀ := by
@@ -493,6 +531,7 @@ theorem IsMinimalCriticalSubset.pos_of_mem {b : ℕ} {a : Fin n → ℕ} {J : Fi
   have hlt := hJ.2 j₀ hj₀
   have hge := hJ.1
   omega
+
 /-- Every `j₀ ∈ J` in a minimal critical subset satisfies `(∑ i ∈ J, a i) - b < a j₀`. -/
 theorem IsMinimalCriticalSubset.sub_lt_of_mem {b : ℕ} {a : Fin n → ℕ} {J : Finset (Fin n)}
     (hJ : IsMinimalCriticalSubset b a J) {j₀ : Fin n} (hj₀ : j₀ ∈ J) :
@@ -501,6 +540,7 @@ theorem IsMinimalCriticalSubset.sub_lt_of_mem {b : ℕ} {a : Fin n → ℕ} {J :
   have hlt := hJ.2 j₀ hj₀
   have hge := hJ.1
   omega
+
 /-- Any minimal critical subset `J` for `1 ≤ b` is nonempty. -/
 theorem IsMinimalCriticalSubset.nonempty {b : ℕ} (hb : 1 ≤ b) {a : Fin n → ℕ} {J : Finset (Fin n)}
     (hJ : IsMinimalCriticalSubset b a J) : J.Nonempty := by
@@ -509,15 +549,19 @@ theorem IsMinimalCriticalSubset.nonempty {b : ℕ} (hb : 1 ≤ b) {a : Fin n →
   have hge := hJ.1
   simp only [Finset.sum_empty] at hge
   omega
+
 /-- Updated base exponent tuple `a'` on the `x_{j₀}`-chart: `a' j₀ = (∑ i ∈ J, a i) - b`. -/
 def qoNextExp (b : ℕ) (a : Fin n → ℕ) (J : Finset (Fin n)) (j₀ : Fin n) : Fin n → ℕ :=
   Function.update a j₀ ((∑ i ∈ J, a i) - b)
+
 /-- Value of `qoNextExp b a J j₀` at `j₀`. -/
 @[simp] theorem qoNextExp_self (b : ℕ) (a : Fin n → ℕ) (J : Finset (Fin n)) (j₀ : Fin n) :
     qoNextExp b a J j₀ j₀ = (∑ i ∈ J, a i) - b := by simp [qoNextExp]
+
 /-- Value of `qoNextExp b a J j₀` away from `j₀`. -/
 @[simp] theorem qoNextExp_of_ne (b : ℕ) (a : Fin n → ℕ) (J : Finset (Fin n)) {j₀ i : Fin n}
     (hi : i ≠ j₀) : qoNextExp b a J j₀ i = a i := by simp [qoNextExp, hi]
+
 /-- **Strict exponent-sum drop** on every base `x_{j₀}`-chart (`j₀ ∈ J`). -/
 theorem qoNextExp_sum_lt {b : ℕ} {a : Fin n → ℕ} {J : Finset (Fin n)}
     (hJ : IsMinimalCriticalSubset b a J) {j₀ : Fin n} (hj₀ : j₀ ∈ J) :
@@ -537,16 +581,19 @@ noncomputable def qoCenterIdeal (K : Type u) [CommRing K] {n : ℕ} (J : Finset 
     Ideal (MvPolynomial (Option (Fin n)) K) :=
   Ideal.span (insert (MvPolynomial.X none)
     ((fun i : Fin n ↦ MvPolynomial.X (some i)) '' (J : Set (Fin n))))
+
 /-- Definitional unfolding of `qoCenterIdeal`. -/
 theorem qoCenterIdeal_def (K : Type u) [CommRing K] {n : ℕ} (J : Finset (Fin n)) :
     qoCenterIdeal K J = Ideal.span (insert (MvPolynomial.X none)
       ((fun i : Fin n ↦ MvPolynomial.X (some i)) '' (J : Set (Fin n)))) := rfl
+
 /-- The `b`-controlled transform `f^{(z)} = 1 - c z^{(∑_{i ∈ J} a i) - b} ∏_{i=0}^{n-1} yᵢ^{aᵢ}`
 on the transverse `z`-chart of the blowup along `C_J`. -/
 noncomputable def qoZChartTransform (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K)
     (a : Fin n → ℕ) (J : Finset (Fin n)) : MvPolynomial (Option (Fin n)) K :=
   1 - MvPolynomial.C c * MvPolynomial.X none ^ ((∑ i ∈ J, a i) - b) *
     ∏ i : Fin n, MvPolynomial.X (some i) ^ a i
+
 /-- Definitional unfolding of `qoZChartTransform`. -/
 @[simp] theorem qoZChartTransform_def (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K)
     (a : Fin n → ℕ) (J : Finset (Fin n)) :
@@ -565,6 +612,7 @@ theorem qoPoly_mem_qoCenterIdeal_pow {b : ℕ} (c : K) {a : Fin n → ℕ} {J : 
     Ideal.subset_span (Set.mem_insert_of_mem _ ⟨j, hj, rfl⟩)
   rw [qoPoly_def, ← Finset.prod_sdiff (Finset.subset_univ J), ← mul_assoc]
   exact sub_mem (Ideal.pow_mem_pow hz b) (Ideal.mul_mem_left _ _ (Ideal.pow_le_pow_right hJ hprod))
+
 /-- **Euler differential identity on the transverse `z`-chart**: for `1 ≤ a j₀`,
 `y_{j₀} · ∂_{y_{j₀}} f^{(z)} = - a_{j₀} · (1 - f^{(z)})`. -/
 theorem X_mul_pderiv_qoZChartTransform (b : ℕ) (c : K) (a : Fin n → ℕ) (J : Finset (Fin n))
@@ -618,12 +666,14 @@ noncomputable def qoBasePerm (J : Finset (Fin n)) : Fin n ≃ Fin n :=
     (Equiv.sumCongr (Fintype.equivFinOfCardEq h1) (Fintype.equivFinOfCardEq h2))).trans
     (finSumFinEquiv.trans
       (finCongr (Nat.add_sub_of_le (J.card_le_univ.trans_eq (Fintype.card_fin n)))))
+
 private lemma qoBasePerm_lt_card_iff (J : Finset (Fin n)) (i : Fin n) :
     (qoBasePerm J i : ℕ) < J.card ↔ i ∈ J := by
   dsimp [qoBasePerm]
   by_cases hi : i ∈ J
   · simp [Equiv.sumCompl_symm_apply_of_pos hi, hi]
   · simp [Equiv.sumCompl_symm_apply_of_neg hi, hi]
+
 /-- Coordinate bijection `Option (Fin n) ≃ Fin (n + 1)` sending `none ↦ 0` and `J` to `1..|J|`. -/
 noncomputable def qoCoordEquiv (J : Finset (Fin n)) : Option (Fin n) ≃ Fin (n + 1) where
   toFun v := Option.elim v 0 (fun i ↦ (qoBasePerm J i).succ)
@@ -633,15 +683,18 @@ noncomputable def qoCoordEquiv (J : Finset (Fin n)) : Option (Fin n) ≃ Fin (n 
     | none => rfl
     | some i => simp
   right_inv m := Fin.cases rfl (fun k ↦ by simp) m
+
 /-- `qoCoordEquiv J v < |J| + 1` holds iff `v = none` or `v = some i` with `i ∈ J`. -/
 theorem qoCoordEquiv_lt_iff (J : Finset (Fin n)) (v : Option (Fin n)) :
     (qoCoordEquiv J v : ℕ) < J.card + 1 ↔ v = none ∨ ∃ i ∈ J, v = some i := by
   cases v with
   | none => simp [qoCoordEquiv]
   | some i => simp [qoCoordEquiv, qoBasePerm_lt_card_iff]
+
 /-- Bound `|J| + 1 ≤ n + 1` for the codimension of `C_J`. -/
 theorem qoCenterRank_le (J : Finset (Fin n)) : J.card + 1 ≤ n + 1 :=
   Nat.succ_le_succ (J.card_le_univ.trans_eq (Fintype.card_fin n))
+
 /-- Under `MvPolynomial.renameEquiv K (qoCoordEquiv J)`, `qoCenterIdeal K J` maps onto
 `AlgebraicGeometry.coordCenterIdeal K (qoCenterRank_le J)`
 (`\label{rem:edesing_qo_jung_abhyankar_lipman}`). -/
@@ -673,6 +726,7 @@ theorem qoCenterIdeal_map_renameEquiv_eq_coordCenterIdeal (J : Finset (Fin n)) :
       · exact Or.inr ⟨i, hi, congrArg MvPolynomial.X hvi.symm⟩
     · change MvPolynomial.rename (qoCoordEquiv J) (MvPolynomial.X v) = _
       rw [MvPolynomial.rename_X, hv]
+
 /-- Polynomial `K`-algebra presentation of any Rees center chart via `coordBlowupAlgEquiv`. -/
 noncomputable def qoReesChartAlgEquiv (J : Finset (Fin n)) (c₀ : Option (Fin n))
     (hc₀ : (qoCoordEquiv J c₀ : ℕ) < J.card + 1) :
@@ -683,6 +737,7 @@ noncomputable def qoReesChartAlgEquiv (J : Finset (Fin n)) (c₀ : Option (Fin n
           (Fin.castLE (qoCenterRank_le J) ⟨(qoCoordEquiv J c₀).1, hc₀⟩))) :=
   (MvPolynomial.renameEquiv K (qoCoordEquiv J)).trans
     (coordBlowupAlgEquiv K (qoCenterRank_le J) ⟨(qoCoordEquiv J c₀).1, hc₀⟩)
+
 private noncomputable def qoChartSubst (J : Finset (Fin n)) (c₀ : Option (Fin n)) :
     Option (Fin n) → MvPolynomial (Option (Fin n)) K
   | none => if (none : Option (Fin n)) = c₀ then MvPolynomial.X c₀
@@ -693,6 +748,7 @@ private noncomputable def qoChartSubst (J : Finset (Fin n)) (c₀ : Option (Fin 
         if (some i : Option (Fin n)) = c₀ then MvPolynomial.X c₀
         else MvPolynomial.X c₀ * MvPolynomial.X (some i)
       else MvPolynomial.X (some i)
+
 private lemma qoReesChartAlgEquiv_comp_subst (J : Finset (Fin n)) (c₀ : Option (Fin n))
     (hc₀ : (qoCoordEquiv J c₀ : ℕ) < J.card + 1) (f : MvPolynomial (Option (Fin n)) K) :
     qoReesChartAlgEquiv K J c₀ hc₀ (MvPolynomial.aeval (qoChartSubst K J c₀) f) =
@@ -749,14 +805,17 @@ private lemma qoReesChartAlgEquiv_comp_subst (J : Finset (Fin n)) (c₀ : Option
         dsimp only [ρ] at hρi ⊢
         rw [hρi]
         exact coordBlowupAlgEquiv_apply_X_eq_of_not_lt K (qoCenterRank_le J) i₀ hnot
+
 /-- Polynomial `K`-algebra presentation of the transverse `z`-chart of `C_J`
 (`\label{def:edesing_qo_critical_center_and_charts}`). -/
 noncomputable def qoZChartAlgEquiv (J : Finset (Fin n)) :=
   qoReesChartAlgEquiv K J none ((qoCoordEquiv_lt_iff J none).mpr (Or.inl rfl))
+
 /-- Polynomial `K`-algebra presentation of the base `x_{j₀}`-chart (`j₀ ∈ J`) of `C_J`
 (`\label{def:edesing_qo_critical_center_and_charts}`). -/
 noncomputable def qoBaseChartAlgEquiv (J : Finset (Fin n)) {j₀ : Fin n} (hj₀ : j₀ ∈ J) :=
   qoReesChartAlgEquiv K J (some j₀) ((qoCoordEquiv_lt_iff J (some j₀)).mpr (Or.inr ⟨j₀, hj₀, rfl⟩))
+
 private lemma prod_subst_mul_subset (a : Fin n → ℕ) (J S : Finset (Fin n)) (c₀ : Option (Fin n))
     (hSJ : S ⊆ J) (hc : ∀ i ∈ S, (some i : Option (Fin n)) ≠ c₀) :
     (∏ i ∈ S, qoChartSubst K J c₀ (some i) ^ a i) =
@@ -767,10 +826,12 @@ private lemma prod_subst_mul_subset (a : Fin n → ℕ) (J S : Finset (Fin n)) (
       simp only [qoChartSubst, hSJ hi, hc i hi, ↓reduceIte]
       rw [mul_pow]
   rw [hcongr, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum]
+
 private lemma prod_subst_compl (a : Fin n → ℕ) (J : Finset (Fin n)) (c₀ : Option (Fin n)) :
     (∏ i ∈ Finset.univ \ J, qoChartSubst K J c₀ (some i) ^ a i) =
       ∏ i ∈ Finset.univ \ J, MvPolynomial.X (some i) ^ a i :=
   Finset.prod_congr rfl fun i hi ↦ by simp [qoChartSubst, (Finset.mem_sdiff.mp hi).2]
+
 /-- **Exact element factorization on the transverse `z`-chart**
 (`\label{thm:edesing_qo_chart_transforms_and_smoothness}`). -/
 theorem qoZChart_totalTransform_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Finset (Fin n)}
@@ -801,6 +862,7 @@ theorem qoZChart_totalTransform_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Fi
   have hnone : qoChartSubst K J none none = MvPolynomial.X none := by simp [qoChartSubst]
   rw [hnone, hbase, qoZChartTransform_def, hpow]
   ring
+
 private lemma qoChart_ideal_eq_of_totalTransform {b : ℕ} (c : K) {a : Fin n → ℕ}
     {J : Finset (Fin n)} (c₀ : Option (Fin n)) (hc₀ : (qoCoordEquiv J c₀ : ℕ) < J.card + 1)
     {g : MvPolynomial (Option (Fin n)) K}
@@ -835,6 +897,7 @@ private lemma qoChart_ideal_eq_of_totalTransform {b : ℕ} (c : K) {a : Fin n �
   congr 1
   rw [hx]
   exact htot
+
 /-- **Exact ideal factorization on the transverse `z`-chart**. -/
 theorem qoZChart_ideal_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Finset (Fin n)}
     (hJ : b ≤ ∑ i ∈ J, a i) :
@@ -844,6 +907,7 @@ theorem qoZChart_ideal_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Finset (Fin
           (MvPolynomial.renameEquiv K (qoCoordEquiv J)).toRingHom).map (algebraMap _ _)) ^ b *
         Ideal.span {qoZChartAlgEquiv K J (qoZChartTransform K b c a J)} :=
   qoChart_ideal_eq_of_totalTransform K c none _ (qoZChart_totalTransform_eq K c hJ)
+
 /-- **Exact element factorization on each base `x_{j₀}`-chart (`j₀ ∈ J`)**
 (`\label{thm:edesing_qo_chart_transforms_and_smoothness}`). -/
 theorem qoBaseChart_totalTransform_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Finset (Fin n)}
@@ -894,6 +958,7 @@ theorem qoBaseChart_totalTransform_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J :
   rw [hnone, hj0_s, mul_pow, ← Finset.prod_sdiff (Finset.subset_univ J),
     prod_subst_compl K a J (some j₀), hJ_prod, hpow, qoPoly_def, hrhs]
   ring
+
 /-- **Exact ideal factorization on each base `x_{j₀}`-chart (`j₀ ∈ J`)**. -/
 theorem qoBaseChart_ideal_eq {b : ℕ} (c : K) {a : Fin n → ℕ} {J : Finset (Fin n)}
     {j₀ : Fin n} (hj₀ : j₀ ∈ J) (hJ : b ≤ ∑ i ∈ J, a i) :
@@ -920,6 +985,7 @@ theorem qoZChartTransform_pderiv_ne_zero_of_eval_eq_zero (b : ℕ) (c : K) (a : 
   have hne : -(a j₀ : K) ≠ 0 := neg_ne_zero.mpr (Nat.cast_ne_zero.mpr (by omega))
   rw [← hid] at hne
   exact ⟨left_ne_zero_of_mul hne, right_ne_zero_of_mul hne⟩
+
 /-- On the entire transverse `z`-chart (`1 ≤ a j₀`, `CharZero K`), no `K`-rational point has
 vanishing order `≥ 2` for `qoZChartTransform K b c a J`. -/
 theorem qoZChartTransform_not_hasOrderAtLeast_two (b : ℕ) (c : K) (a : Fin n → ℕ)
@@ -927,6 +993,7 @@ theorem qoZChartTransform_not_hasOrderAtLeast_two (b : ℕ) (c : K) (a : Fin n �
     ¬ HasOrderAtLeast 2 (qoZChartTransform K b c a J) p := fun hord ↦
   (qoZChartTransform_pderiv_ne_zero_of_eval_eq_zero b c a J hj₀ (hord [] (by simp))).2
     (hord [some j₀] (by simp))
+
 /-- Ideal-power counterpart: `qoZChartTransform K b c a J ∉ maximalIdealAt p ^ 2` everywhere. -/
 theorem qoZChartTransform_notMem_maximalIdealAt_sq (b : ℕ) (c : K) (a : Fin n → ℕ)
     (J : Finset (Fin n)) {j₀ : Fin n} (hj₀ : 1 ≤ a j₀) (p : Option (Fin n) → K) :
@@ -945,15 +1012,18 @@ inductive QOResolutionTree (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K)
   | blowup {a : Fin n → ℕ} (J : Finset (Fin n)) (hJ : IsMinimalCriticalSubset b a J)
       (baseCharts : (j₀ : J) → QOResolutionTree K b c (qoNextExp b a J j₀.1)) :
       QOResolutionTree K b c a
+
 /-- Affine leaf chart descriptor in a quasi-ordinary resolution tree. -/
 inductive QOLeaf (n : ℕ) : Type
   | zChart (a : Fin n → ℕ) (J : Finset (Fin n)) : QOLeaf n
   | weierstrassLeaf (a : Fin n → ℕ) : QOLeaf n
+
 /-- Controlled-transform polynomial attached to a leaf chart `L : QOLeaf n`. -/
 noncomputable def QOLeaf.chartPoly (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K) :
     QOLeaf n → MvPolynomial (Option (Fin n)) K
   | .zChart a J => qoZChartTransform K b c a J
   | .weierstrassLeaf a => qoPoly K b c a
+
 /-- Membership of an affine leaf chart `L : QOLeaf n` in `T : QOResolutionTree K b c a`. -/
 inductive QOResolutionTree.MemLeaf {K : Type u} [CommRing K] {n b : ℕ} {c : K} :
     {a : Fin n → ℕ} → QOResolutionTree K b c a → QOLeaf n → Prop
@@ -965,11 +1035,13 @@ inductive QOResolutionTree.MemLeaf {K : Type u} [CommRing K] {n b : ℕ} {c : K}
   | baseChart {a : Fin n → ℕ} {J : Finset (Fin n)} (hJ : IsMinimalCriticalSubset b a J)
       (baseCharts : (j₀ : J) → QOResolutionTree K b c (qoNextExp b a J j₀.1))
       (j₀ : J) {L : QOLeaf n} (hL : MemLeaf (baseCharts j₀) L) : MemLeaf (.blowup J hJ baseCharts) L
+
 /-- Blowup tower height `depth(T) ∈ ℕ` of `T : QOResolutionTree K b c a`. -/
 def QOResolutionTree.depth {K : Type u} [CommRing K] {n b : ℕ} {c : K} :
     {a : Fin n → ℕ} → QOResolutionTree K b c a → ℕ
   | _, .terminal _ => 0
   | _, .blowup J _ baseCharts => 1 + J.attach.sup (fun j₀ ↦ (baseCharts j₀).depth)
+
 /-- **Canonical arbitrary-dimension embedded blowup resolution tree** for `qoPoly K b c a`
 (`\label{def:edesing_qo_resolution_tree}`). -/
 noncomputable def qoResolutionTree (K : Type u) [CommRing K] {n : ℕ} (b : ℕ) (c : K)
@@ -986,10 +1058,12 @@ termination_by ∑ i : Fin n, a i
 decreasing_by
   exact qoNextExp_sum_lt
     (isMinimalCriticalSubset_canonicalCriticalSubset (Nat.le_of_not_lt hres)) j₀.2
+
 private lemma qoResolutionTree_of_lt {K : Type u} [CommRing K] {n b : ℕ} {c : K} {a : Fin n → ℕ}
     (hres : ∑ i : Fin n, a i < b) : qoResolutionTree K b c a = QOResolutionTree.terminal hres := by
   rw [qoResolutionTree]
   simp only [hres, ↓reduceDIte]
+
 private lemma qoResolutionTree_of_ge {K : Type u} [CommRing K] {n b : ℕ} (hb : 1 ≤ b) {c : K}
     {a : Fin n → ℕ} (hge : b ≤ ∑ i : Fin n, a i) :
     qoResolutionTree K b c a = QOResolutionTree.blowup (canonicalCriticalSubset b a)
@@ -999,6 +1073,7 @@ private lemma qoResolutionTree_of_ge {K : Type u} [CommRing K] {n b : ℕ} (hb :
   have hb0 : b ≠ 0 := by omega
   conv_lhs => rw [qoResolutionTree]
   simp only [hnot, hb0, ↓reduceDIte]
+
 /-- Every `T : QOResolutionTree K b c a` (`1 ≤ b`) contains a resolved Weierstrass leaf
 (`\label{thm:edesing_qo_order_reduction_tower}`). -/
 theorem QOResolutionTree.exists_weierstrassLeaf {K : Type u} [CommRing K] {n b : ℕ} (hb : 1 ≤ b)
@@ -1010,6 +1085,7 @@ theorem QOResolutionTree.exists_weierstrassLeaf {K : Type u} [CommRing K] {n b :
       obtain ⟨j₀, hj₀⟩ := hJ.nonempty hb
       obtain ⟨a_leaf, hres, hmem⟩ := ih ⟨j₀, hj₀⟩
       exact ⟨a_leaf, hres, .baseChart hJ baseCharts ⟨j₀, hj₀⟩ hmem⟩
+
 /-- Height bound `T.depth ≤ ∑ i : Fin n, a i` for any `T : QOResolutionTree K b c a` (`1 ≤ b`). -/
 theorem QOResolutionTree.depth_le_sum {K : Type u} [CommRing K] {n b : ℕ} (hb : 1 ≤ b) {c : K}
     {a : Fin n → ℕ} (T : QOResolutionTree K b c a) : T.depth ≤ ∑ i : Fin n, a i := by
@@ -1027,6 +1103,7 @@ theorem QOResolutionTree.depth_le_sum {K : Type u} [CommRing K] {n b : ℕ} (hb 
           have h2 := qoNextExp_sum_lt hJ j₀.2
           omega
       omega
+
 /-- `(qoResolutionTree K b c a).depth = 0` (`1 ≤ b`) iff `IsQOResolved a b`. -/
 theorem qoResolutionTree_depth_eq_zero_iff {K : Type u} [CommRing K] {n b : ℕ} (hb : 1 ≤ b)
     (c : K) (a : Fin n → ℕ) : (qoResolutionTree K b c a).depth = 0 ↔ IsQOResolved a b := by
@@ -1035,6 +1112,7 @@ theorem qoResolutionTree_depth_eq_zero_iff {K : Type u} [CommRing K] {n b : ℕ}
     exact ⟨fun _ ↦ hres, fun _ ↦ rfl⟩
   · rw [qoResolutionTree_of_ge hb (Nat.le_of_not_lt hres)]
     simp [QOResolutionTree.depth, IsQOResolved, hres]
+
 /-- **Canonical leaf dichotomy** (`\label{thm:edesing_qo_order_reduction_tower}`) for any
 `T : QOResolutionTree K b c a` (`2 ≤ b`, `c ≠ 0`, `CharZero K`). -/
 theorem QOResolutionTree.leaf_dichotomy {K : Type u} [Field K] [CharZero K] {n b : ℕ} (hb : 2 ≤ b)
@@ -1056,6 +1134,7 @@ theorem QOResolutionTree.leaf_dichotomy {K : Type u} [Field K] [CharZero K] {n b
       exact ⟨some j₀,
         (qoZChartTransform_pderiv_ne_zero_of_eval_eq_zero b c a_par J (hJ.pos_of_mem hj₀) hp).2⟩
   | baseChart _ _ _ _ ih => exact ih
+
 /-- **Uniform order drop below `b`** on every leaf `L` of `qoResolutionTree K b c a`
 (`\label{thm:edesing_qo_order_reduction_tower}`). -/
 theorem qoResolutionTree_not_hasOrderAtLeast_of_memLeaf {K : Type u} [Field K] [CharZero K]
@@ -1074,6 +1153,7 @@ theorem qoResolutionTree_not_hasOrderAtLeast_of_memLeaf {K : Type u} [Field K] [
       omega
     exact hv (hord [v] hl1)
   · exact hterm p
+
 /-- Maximal-ideal power counterpart of `qoResolutionTree_not_hasOrderAtLeast_of_memLeaf`. -/
 theorem qoResolutionTree_notMem_maximalIdealAt_pow_of_memLeaf {K : Type u} [Field K] [CharZero K]
     {n b : ℕ} (hb : 2 ≤ b) {c : K} (hc : c ≠ 0) {a : Fin n → ℕ} {L : QOLeaf n}
@@ -1102,6 +1182,7 @@ private lemma depth_eq_one_of_canonical_singleton {K : Type u} [CommRing K] {n b
     rw [hj0, hcan]
   rw [qoResolutionTree_of_lt (heq.symm ▸ hnext)]
   rfl
+
 /-- **Semicubical cusp (`z² - x₀³ ∈ ℚ[z, x₀]`)** (`\label{prop:edesing_qo_classical_examples}`). -/
 theorem cusp_hasOrderAtLeast_iff (p : Option (Fin 1) → ℚ) :
     HasOrderAtLeast 2 (qoPoly ℚ 2 1 ![3]) p ↔ p none = 0 ∧ p (some 0) = 0 := by
@@ -1118,6 +1199,7 @@ theorem cusp_hasOrderAtLeast_iff (p : Option (Fin 1) → ℚ) :
       fin_cases i
       simp [hp0]
     simp [hZ, hp0]
+
 /-- `{0}` is the unique minimal critical subset for the semicubical cusp `(b = 2, a = ![3])`. -/
 theorem cusp_isMinimalCriticalSubset_iff (J : Finset (Fin 1)) :
     IsMinimalCriticalSubset 2 (![3] : Fin 1 → ℕ) J ↔ J = {0} := by
@@ -1131,6 +1213,7 @@ theorem cusp_isMinimalCriticalSubset_iff (J : Finset (Fin 1)) :
     refine ⟨by simp, fun j₀ hj₀ ↦ ?_⟩
     fin_cases j₀
     simp
+
 /-- After one blowup of `z² - x₀³`, `∂_{x₀}(z'² - x₀) = -1` everywhere on `𝔸²_ℚ`. -/
 theorem cusp_nextPoly_pderiv_ne_zero (p : Option (Fin 1) → ℚ) :
     MvPolynomial.eval p
@@ -1141,12 +1224,14 @@ theorem cusp_nextPoly_pderiv_ne_zero (p : Option (Fin 1) → ℚ) :
     simp [qoNextExp]
   rw [hexp, qoPoly_def, Fin.prod_univ_one]
   simp
+
 /-- The canonical resolution tower of the semicubical cusp `z² - x₀³` has depth `1`. -/
 theorem cusp_resolution_depth : (qoResolutionTree ℚ 2 (1 : ℚ) ![3]).depth = 1 :=
   have hge : 2 ≤ ∑ i : Fin 1, (![3] : Fin 1 → ℕ) i := by simp
   depth_eq_one_of_canonical_singleton (by decide) 1 hge
     ((cusp_isMinimalCriticalSubset_iff _).mp (isMinimalCriticalSubset_canonicalCriticalSubset hge))
     (by simp [qoNextExp])
+
 /-- **Whitney's umbrella (`z² - x₀² x₁ ∈ ℚ[z, x₀, x₁]`)**
 (`\label{prop:edesing_qo_classical_examples}`): order-`≥ 2` locus is the double line `V(z, x₀)`. -/
 theorem whitney_hasOrderAtLeast_iff (p : Option (Fin 2) → ℚ) :
@@ -1165,6 +1250,7 @@ theorem whitney_hasOrderAtLeast_iff (p : Option (Fin 2) → ℚ) :
     have hle : ∑ i ∈ zeroBaseCoords p, (![2, 1] : Fin 2 → ℕ) i ≤ 1 :=
       (Finset.sum_le_sum_of_subset (f := (![2, 1] : Fin 2 → ℕ)) hsub).trans_eq (by simp)
     exact absurd (hsum.trans hle) (by decide)
+
 /-- `{0}` is the *unique* minimal critical subset for Whitney's umbrella `(b = 2, a = ![2, 1])`. -/
 theorem whitney_isMinimalCriticalSubset_iff (J : Finset (Fin 2)) :
     IsMinimalCriticalSubset 2 (![2, 1] : Fin 2 → ℕ) J ↔ J = {0} := by
@@ -1192,6 +1278,7 @@ theorem whitney_isMinimalCriticalSubset_iff (J : Finset (Fin 2)) :
     rw [Finset.mem_singleton] at hj₀
     subst hj₀
     simp
+
 /-- Blowing up Whitney's umbrella along `⟨z, x₀⟩` gives `z'² - x₁`, with `∂_{x₁}(z'² - x₁) = -1`. -/
 theorem whitney_nextPoly_pderiv_ne_zero (p : Option (Fin 2) → ℚ) :
     MvPolynomial.eval p
@@ -1203,6 +1290,7 @@ theorem whitney_nextPoly_pderiv_ne_zero (p : Option (Fin 2) → ℚ) :
     · simp [qoNextExp]
   rw [hexp, qoPoly_def, Fin.prod_univ_two]
   simp
+
 /-- The canonical resolution tower of Whitney's umbrella `z² - x₀² x₁` has depth `1`. -/
 theorem whitney_resolution_depth : (qoResolutionTree ℚ 2 (1 : ℚ) ![2, 1]).depth = 1 := by
   have hge : 2 ≤ ∑ i : Fin 2, (![2, 1] : Fin 2 → ℕ) i := by
@@ -1213,6 +1301,7 @@ theorem whitney_resolution_depth : (qoResolutionTree ℚ 2 (1 : ℚ) ![2, 1]).de
   refine depth_eq_one_of_canonical_singleton (by decide) 1 hge hcan ?_
   rw [Fin.sum_univ_two]
   simp [qoNextExp]
+
 private lemma sum_two_threefold (S : Finset (Fin 3)) :
     ∑ i ∈ S, (![2, 2, 2] : Fin 3 → ℕ) i = 2 * S.card := by
   have hconst : ∀ i ∈ S, (![2, 2, 2] : Fin 3 → ℕ) i = 2 := fun i _ ↦ by
@@ -1221,6 +1310,7 @@ private lemma sum_two_threefold (S : Finset (Fin 3)) :
     · rfl
     · rfl
   rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul, mul_comm]
+
 /-- **Equimultiple threefold (`z³ - x₀² x₁² x₂² ∈ ℚ[z, x₀, x₁, x₂]`)**
 (`\label{prop:edesing_qo_classical_examples}`). -/
 theorem threefold_hasOrderAtLeast_iff (p : Option (Fin 3) → ℚ) :
@@ -1228,6 +1318,7 @@ theorem threefold_hasOrderAtLeast_iff (p : Option (Fin 3) → ℚ) :
   rw [hasOrderAtLeast_qoPoly_iff (by decide : 2 ≤ 3) one_ne_zero ![2, 2, 2] p,
     sum_two_threefold (zeroBaseCoords p)]
   exact and_congr_right fun _ ↦ by omega
+
 /-- For `z³ - x₀² x₁² x₂²`, `IsMinimalCriticalSubset 3 ![2, 2, 2] J` holds iff `J.card = 2`. -/
 theorem threefold_isMinimalCriticalSubset_iff (J : Finset (Fin 3)) :
     IsMinimalCriticalSubset 3 (![2, 2, 2] : Fin 3 → ℕ) J ↔ J.card = 2 := by
@@ -1239,43 +1330,55 @@ theorem threefold_isMinimalCriticalSubset_iff (J : Finset (Fin 3)) :
     omega
   · rw [sum_two_threefold (J.erase j₀), Finset.card_erase_of_mem hj₀]
     omega
+
 /-- Every leaf of `qoResolutionTree ℚ 3 1 ![2, 2, 2]` has vanishing order `< 3` on `𝔸⁴_ℚ`. -/
 theorem threefold_leaf_not_hasOrderAtLeast {L : QOLeaf 3}
     (hL : (qoResolutionTree ℚ 3 (1 : ℚ) ![2, 2, 2]).MemLeaf L) (p : Option (Fin 3) → ℚ) :
     ¬ HasOrderAtLeast 3 (L.chartPoly ℚ 3 1) p :=
   qoResolutionTree_not_hasOrderAtLeast_of_memLeaf (by decide : 2 ≤ 3) one_ne_zero hL p
+
 /-- Concrete `IsQOResolved` witness after one blowup of `z² - x₀³` (`a' = ![1], b = 2`). -/
 theorem cusp_isQOResolved_nextExp : IsQOResolved (qoNextExp 2 (![3] : Fin 1 → ℕ) {0} 0) 2 := by
   simp [IsQOResolved, qoNextExp]
+
 /-- Concrete `IsQOResolved` witness after one blowup of `z² - x₀² x₁` (`a' = ![0, 1], b = 2`). -/
 theorem whitney_isQOResolved_nextExp :
     IsQOResolved (qoNextExp 2 (![2, 1] : Fin 2 → ℕ) {0} 0) 2 := by
   rw [IsQOResolved, Fin.sum_univ_two]
   simp [qoNextExp]
+
 /-- Concrete `HasOrderAtLeast` witness for `z² - x₀³` at the origin over `ℚ`. -/
 theorem cusp_origin_hasOrderAtLeast :
     HasOrderAtLeast 2 (qoPoly ℚ 2 (1 : ℚ) ![3]) (0 : Option (Fin 1) → ℚ) :=
   (cusp_hasOrderAtLeast_iff 0).mpr ⟨rfl, rfl⟩
+
 /-- Concrete `HasOrderAtLeast` witness for `z² - x₀² x₁` at the origin over `ℚ`. -/
 theorem whitney_origin_hasOrderAtLeast :
     HasOrderAtLeast 2 (qoPoly ℚ 2 (1 : ℚ) ![2, 1]) (0 : Option (Fin 2) → ℚ) :=
   (whitney_hasOrderAtLeast_iff 0).mpr ⟨rfl, rfl⟩
+
 /-- Concrete `IsMinimalCriticalSubset` witness `{0}` for `z² - x₀³`. -/
 theorem cusp_isMinimalCriticalSubset_zero : IsMinimalCriticalSubset 2 (![3] : Fin 1 → ℕ) {0} :=
   (cusp_isMinimalCriticalSubset_iff {0}).mpr rfl
+
 /-- Concrete `IsMinimalCriticalSubset` witness `{0}` for `z² - x₀² x₁`. -/
 theorem whitney_isMinimalCriticalSubset_zero :
     IsMinimalCriticalSubset 2 (![2, 1] : Fin 2 → ℕ) {0} :=
   (whitney_isMinimalCriticalSubset_iff {0}).mpr rfl
+
 /-- Canonical resolution tree of the semicubical cusp `z² - x₀³` over `ℚ`. -/
 noncomputable def cuspQOTree : QOResolutionTree ℚ 2 1 ![3] := qoResolutionTree ℚ 2 1 ![3]
+
 /-- Canonical resolution tree of Whitney's umbrella `z² - x₀² x₁` over `ℚ`. -/
 noncomputable def whitneyQOTree : QOResolutionTree ℚ 2 1 ![2, 1] :=
   qoResolutionTree ℚ 2 1 ![2, 1]
+
 /-- Transverse `z`-chart leaf of `cuspQOTree`. -/
 def cuspZChartLeaf : QOLeaf 1 := .zChart ![3] {0}
+
 /-- Transverse `z`-chart leaf of `whitneyQOTree`. -/
 def whitneyZChartLeaf : QOLeaf 2 := .zChart ![2, 1] {0}
+
 /-- Concrete `QOResolutionTree.MemLeaf` witness for `cuspZChartLeaf` in `cuspQOTree`. -/
 theorem memLeaf_cuspZChartLeaf : cuspQOTree.MemLeaf cuspZChartLeaf := by
   have hge : 2 ≤ ∑ i : Fin 1, (![3] : Fin 1 → ℕ) i := by simp
@@ -1286,6 +1389,7 @@ theorem memLeaf_cuspZChartLeaf : cuspQOTree.MemLeaf cuspZChartLeaf := by
   unfold cuspQOTree
   rw [qoResolutionTree_of_ge (by decide) hge, ← hleaf]
   exact QOResolutionTree.MemLeaf.zChart (isMinimalCriticalSubset_canonicalCriticalSubset hge) _
+
 /-- Concrete `QOResolutionTree.MemLeaf` witness for `whitneyZChartLeaf` in `whitneyQOTree`. -/
 theorem memLeaf_whitneyZChartLeaf : whitneyQOTree.MemLeaf whitneyZChartLeaf := by
   have hge : 2 ≤ ∑ i : Fin 2, (![2, 1] : Fin 2 → ℕ) i := by
@@ -1298,17 +1402,20 @@ theorem memLeaf_whitneyZChartLeaf : whitneyQOTree.MemLeaf whitneyZChartLeaf := b
   unfold whitneyQOTree
   rw [qoResolutionTree_of_ge (by decide) hge, ← hleaf]
   exact QOResolutionTree.MemLeaf.zChart (isMinimalCriticalSubset_canonicalCriticalSubset hge) _
+
 /-- Exceptional-divisor point `q₀ = (0, 1)` on the transverse `z`-chart over `ZMod p`
 (`\label{prop:edesing_qo_char_p_sharpness}`). -/
 def charPPoint (p : ℕ) : Option (Fin 1) → ZMod p
   | none => 0
   | some _ => 1
+
 /-- `{0}` is a minimal critical subset for `z^p - x₀^p` (`b = p, a = ![p]`) over `ZMod p`. -/
 theorem charP_isMinimalCriticalSubset (p : ℕ) [Fact p.Prime] :
     IsMinimalCriticalSubset p (![p] : Fin 1 → ℕ) {0} := by
   refine ⟨by simp, fun j₀ hj₀ ↦ ?_⟩
   fin_cases j₀
   simpa using (Fact.out : p.Prime).pos
+
 /-- **Positive-characteristic Frobenius collapse on the `z`-chart**
 (`\label{prop:edesing_qo_char_p_sharpness}`): `1 - y₀^p = (1 - y₀)^p` over `ZMod p`. -/
 theorem charP_qoZChartTransform_eq_pow (p : ℕ) [Fact p.Prime] :
@@ -1317,17 +1424,20 @@ theorem charP_qoZChartTransform_eq_pow (p : ℕ) [Fact p.Prime] :
   rw [qoZChartTransform_def, Fin.prod_univ_one]
   simp only [Finset.sum_singleton, Matrix.cons_val_zero, tsub_self, pow_zero, map_one, one_mul]
   rw [sub_pow_char, one_pow]
+
 /-- At `q₀ = (0, 1)` over `ZMod p`, `qoZChartTransform (ZMod p) p 1 ![p] {0}` vanishes. -/
 theorem charP_qoZChartTransform_eval_eq_zero (p : ℕ) [Fact p.Prime] :
     MvPolynomial.eval (charPPoint p) (qoZChartTransform (ZMod p) p 1 ![p] {0}) = 0 := by
   rw [charP_qoZChartTransform_eq_pow, map_pow, map_sub, map_one, MvPolynomial.eval_X, charPPoint,
     sub_self, zero_pow (Fact.out : p.Prime).ne_zero]
+
 /-- Over `ZMod p`, every first partial derivative of `qoZChartTransform (ZMod p) p 1 ![p] {0}`
 vanishes identically in `(ZMod p)[z, y₀]`. -/
 theorem charP_qoZChartTransform_pderiv_eq_zero (p : ℕ) [Fact p.Prime] (v : Option (Fin 1)) :
     MvPolynomial.pderiv v (qoZChartTransform (ZMod p) p 1 ![p] {0}) = 0 := by
   rw [charP_qoZChartTransform_eq_pow, MvPolynomial.pderiv_pow,
     CharP.cast_eq_zero (MvPolynomial (Option (Fin 1)) (ZMod p)) p, zero_mul, zero_mul]
+
 /-- **Failure of `z`-chart order reduction in characteristic `p`**
 (`\label{prop:edesing_qo_char_p_sharpness}`): `qoZChartTransform ∈ maximalIdealAt q₀ ^ p`. -/
 theorem charP_qoZChartTransform_mem_maximalIdealAt_pow (p : ℕ) [Fact p.Prime] :
@@ -1338,6 +1448,7 @@ theorem charP_qoZChartTransform_mem_maximalIdealAt_pow (p : ℕ) [Fact p.Prime] 
   refine Ideal.pow_mem_pow (neg_mem ?_) p
   rw [maximalIdealAt_def]
   exact Ideal.subset_span ⟨some 0, rfl⟩
+
 /-- At `q₀ = (0, 1)` over `ZMod p`, `qoZChartTransform` retains `HasOrderAtLeast p`. -/
 theorem charP_qoZChartTransform_hasOrderAtLeast (p : ℕ) [Fact p.Prime] :
     HasOrderAtLeast p (qoZChartTransform (ZMod p) p 1 ![p] {0}) (charPPoint p) :=

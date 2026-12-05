@@ -617,22 +617,31 @@ instance instMul : Mul (ZeroMul A) := ⟨fun _ _ ↦ ⟨0⟩⟩
 
 /-- Unwrapping `0 : ZeroMul A` gives `0 : A`. -/
 @[simp, grind =] theorem toAdd_zero : (0 : ZeroMul A).toAdd = 0 := rfl
+
 /-- Unwrapping a sum in `ZeroMul A` distributes over addition. -/
 @[simp, grind =] theorem toAdd_add (x y : ZeroMul A) : (x + y).toAdd = x.toAdd + y.toAdd := rfl
+
 /-- Unwrapping negation in `ZeroMul A` distributes over negation. -/
 @[simp, grind =] theorem toAdd_neg (x : ZeroMul A) : (-x).toAdd = -x.toAdd := rfl
+
 /-- Unwrapping subtraction in `ZeroMul A` distributes over subtraction. -/
 @[simp, grind =] theorem toAdd_sub (x y : ZeroMul A) : (x - y).toAdd = x.toAdd - y.toAdd := rfl
+
 /-- Unwrapping natural scalar multiplication in `ZeroMul A`. -/
 @[simp, grind =] theorem toAdd_nsmul (n : ℕ) (x : ZeroMul A) : (n • x).toAdd = n • x.toAdd := rfl
+
 /-- Unwrapping integer scalar multiplication in `ZeroMul A`. -/
 @[simp, grind =] theorem toAdd_zsmul (n : ℤ) (x : ZeroMul A) : (n • x).toAdd = n • x.toAdd := rfl
+
 /-- Wrapping `0 : A` gives `0 : ZeroMul A`. -/
 @[simp, grind =] theorem ofAdd_zero : ofAdd (0 : A) = 0 := rfl
+
 /-- Wrapping a sum in `A` distributes over addition in `ZeroMul A`. -/
 @[simp, grind =] theorem ofAdd_add (a b : A) : ofAdd (a + b) = ofAdd a + ofAdd b := rfl
+
 /-- Wrapping a negation in `A` distributes over negation in `ZeroMul A`. -/
 @[simp, grind =] theorem ofAdd_neg (a : A) : ofAdd (-a) = -ofAdd a := rfl
+
 /-- Every product in `ZeroMul A` equals `0`. -/
 @[simp, grind =] theorem mul_eq_zero (x y : ZeroMul A) : x * y = 0 := rfl
 

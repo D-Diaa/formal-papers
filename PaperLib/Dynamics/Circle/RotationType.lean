@@ -56,11 +56,13 @@ $(\pi_b(\pi_t^{-1}(i)) : \mathbb{N}) = (i + k + 1) \bmod d$ for all $i \in \math
 @[expose] public def IsRotationShiftPermPair (π : PermPair 𝒜) (k : ℕ) : Prop :=
   2 ≤ Fintype.card 𝒜 ∧ k + 2 ≤ Fintype.card 𝒜 ∧
     ∀ i : Fin (Fintype.card 𝒜), (π.bot (π.top.symm i) : ℕ) = (i.1 + k + 1) % Fintype.card 𝒜
+
 /-- Definitional equality for `Dynamics.IsRotationShiftPermPair`. -/
 public lemma isRotationShiftPermPair_def (π : PermPair 𝒜) (k : ℕ) :
     IsRotationShiftPermPair π k = (2 ≤ Fintype.card 𝒜 ∧ k + 2 ≤ Fintype.card 𝒜 ∧
       ∀ i : Fin (Fintype.card 𝒜),
         (π.bot (π.top.symm i) : ℕ) = (i.1 + k + 1) % Fintype.card 𝒜) := rfl
+
 /-- Characterization of `Dynamics.IsRotationShiftPermPair`. -/
 public lemma isRotationShiftPermPair_iff (π : PermPair 𝒜) (k : ℕ) :
     IsRotationShiftPermPair π k ↔ 2 ≤ Fintype.card 𝒜 ∧ k + 2 ≤ Fintype.card 𝒜 ∧
@@ -250,9 +252,11 @@ public theorem natCard_quotient_sameCycle_ietSingularityPerm_of_rotationShift [N
 `Dynamics.ietIntersectionMatrix π`. -/
 noncomputable def ietIntersectionLin (π : PermPair 𝒜) : (𝒜 → ℝ) →ₗ[ℝ] (𝒜 → ℝ) :=
   ((ietIntersectionMatrix π).map (Int.cast : ℤ → ℝ)).mulVecLin
+
 /-- Definitional equality for `Dynamics.ietIntersectionLin`. -/
 lemma ietIntersectionLin_def (π : PermPair 𝒜) :
     ietIntersectionLin π = ((ietIntersectionMatrix π).map (Int.cast : ℤ → ℝ)).mulVecLin := rfl
+
 /-- Pointwise evaluation of `Dynamics.ietIntersectionLin`. -/
 @[simp, grind =] lemma ietIntersectionLin_apply (π : PermPair 𝒜) (v : 𝒜 → ℝ) :
     ietIntersectionLin π v = (ietIntersectionMatrix π).map (Int.cast : ℤ → ℝ) *ᵥ v := rfl
@@ -383,6 +387,7 @@ noncomputable def rotationKernelOrth (π : PermPair 𝒜) : Submodule ℝ (𝒜 
   zero_mem' := fun u _ ↦ zero_dotProduct u
   add_mem' := fun hv hw u hu ↦ by rw [add_dotProduct, hv u hu, hw u hu, add_zero]
   smul_mem' := fun c v hv u hu ↦ by rw [smul_dotProduct, hv u hu, smul_eq_mul, mul_zero]
+
 /-- Membership characterization for `Dynamics.rotationKernelOrth`. -/
 @[simp, grind =] lemma mem_rotationKernelOrth_iff (π : PermPair 𝒜) (v : 𝒜 → ℝ) :
     v ∈ rotationKernelOrth π ↔
@@ -525,6 +530,7 @@ noncomputable def rotationStableSubspace (π : PermPair 𝒜) (ℓ : 𝒜 → �
     ⟨by rw [add_dotProduct, hv.1, hw.1, add_zero], (rotationKernelOrth π).add_mem hv.2 hw.2⟩
   smul_mem' := fun c v hv ↦
     ⟨by rw [smul_dotProduct, hv.1, smul_eq_mul, mul_zero], (rotationKernelOrth π).smul_mem c hv.2⟩
+
 /-- Membership characterization for `Dynamics.rotationStableSubspace`. -/
 @[simp, grind =] lemma mem_rotationStableSubspace_iff (π : PermPair 𝒜) (ℓ v : 𝒜 → ℝ) :
     v ∈ rotationStableSubspace π ℓ ↔ dotProduct v ℓ = 0 ∧ v ∈ rotationKernelOrth π := Iff.rfl
@@ -534,6 +540,7 @@ noncomputable def rotationStableSubspace (π : PermPair 𝒜) (ℓ : 𝒜 → �
 noncomputable def rotationStableRatio (π : PermPair 𝒜) (k : ℕ) (ℓ : 𝒜 → ℝ) : ℝ :=
   -((∑ i : Fin (Fintype.card 𝒜) with i.1 < Fintype.card 𝒜 - k - 1, ℓ (π.top.symm i)) /
     (∑ i : Fin (Fintype.card 𝒜) with Fintype.card 𝒜 - k - 1 ≤ i.1, ℓ (π.top.symm i)))
+
 /-- Definitional equality for `Dynamics.rotationStableRatio`. -/
 lemma rotationStableRatio_def (π : PermPair 𝒜) (k : ℕ) (ℓ : 𝒜 → ℝ) :
     rotationStableRatio π k ℓ =
@@ -615,6 +622,7 @@ noncomputable def logSlopeJumpRatio (π : PermPair 𝒜) (ω : 𝒜 → ℝ)
     (j : Fin (Fintype.card 𝒜)) : ℝ :=
   Real.exp (ω (π.top.symm ⟨(j.1 + Fintype.card 𝒜 - 1) % Fintype.card 𝒜,
     Nat.mod_lt _ j.pos⟩) - ω (π.top.symm j))
+
 /-- Definitional equality for `Dynamics.logSlopeJumpRatio`. -/
 lemma logSlopeJumpRatio_def (π : PermPair 𝒜) (ω : 𝒜 → ℝ) (j : Fin (Fintype.card 𝒜)) :
     logSlopeJumpRatio π ω j =

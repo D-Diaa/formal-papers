@@ -56,41 +56,52 @@ variable {X : Type*} [Fintype X]
 /-- The $p$-biased expectation $\mathbb{E}_p[g] := \sum_{A \subseteq X} w_p(A)\, g(A)$. -/
 def pBiasedExpect (p : ℝ) (g : Finset X → ℝ) : ℝ :=
   ∑ A : Finset X, pBiasedWeight p A * g A
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedExpect`. -/
 lemma pBiasedExpect_def (p : ℝ) (g : Finset X → ℝ) :
     pBiasedExpect p g = ∑ A : Finset X, pBiasedWeight p A * g A := rfl
+
 @[simp, grind =] lemma pBiasedExpect_zero (p : ℝ) :
     pBiasedExpect (X := X) p (fun _ ↦ 0) = 0 := by simp [pBiasedExpect_def]
+
 @[simp] lemma pBiasedExpect_const (p c : ℝ) :
     pBiasedExpect (X := X) p (fun _ ↦ c) = c := by
   rw [pBiasedExpect_def, ← Finset.sum_mul, sum_pBiasedWeight_eq_one, one_mul]
+
 /-- Linearity of `BooleanFunction.pBiasedExpect` under addition. -/
 lemma pBiasedExpect_add (p : ℝ) (g h : Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ g A + h A) = pBiasedExpect p g + pBiasedExpect p h := by
   simp only [pBiasedExpect_def, mul_add, Finset.sum_add_distrib]
+
 /-- Linearity of `BooleanFunction.pBiasedExpect` under subtraction. -/
 lemma pBiasedExpect_sub (p : ℝ) (g h : Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ g A - h A) = pBiasedExpect p g - pBiasedExpect p h := by
   simp only [pBiasedExpect_def, mul_sub, Finset.sum_sub_distrib]
+
 /-- Homogeneity of `BooleanFunction.pBiasedExpect` under left scalar multiplication. -/
 lemma pBiasedExpect_mul_left (p c : ℝ) (g : Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ c * g A) = c * pBiasedExpect p g := by
   simp only [pBiasedExpect_def, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Linearity of `BooleanFunction.pBiasedExpect` over finite sums. -/
 lemma pBiasedExpect_sum {ι : Type*} (s : Finset ι) (p : ℝ) (f : ι → Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ ∑ i ∈ s, f i A) = ∑ i ∈ s, pBiasedExpect p (f i) := by
   simp only [pBiasedExpect_def, Finset.mul_sum]; exact Finset.sum_comm
+
 /-- Congruence of `BooleanFunction.pBiasedExpect` for pointwise equal functions. -/
 lemma pBiasedExpect_congr {p : ℝ} {g h : Finset X → ℝ} (hgh : ∀ A, g A = h A) :
     pBiasedExpect p g = pBiasedExpect p h := Finset.sum_congr rfl fun A _ ↦ by rw [hgh A]
+
 /-- Nonnegativity of `BooleanFunction.pBiasedExpect` for $p \in [0, 1]$ and nonnegative $g$. -/
 lemma pBiasedExpect_nonneg {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {g : Finset X → ℝ}
     (hg : ∀ A, 0 ≤ g A) : 0 ≤ pBiasedExpect p g :=
   Finset.sum_nonneg fun A _ ↦ mul_nonneg (pBiasedWeight_nonneg hp A) (hg A)
+
 /-- Monotonicity of `BooleanFunction.pBiasedExpect` for $p \in [0, 1]$. -/
 lemma pBiasedExpect_mono {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {g h : Finset X → ℝ}
     (hgh : ∀ A, g A ≤ h A) : pBiasedExpect p g ≤ pBiasedExpect p h :=
   Finset.sum_le_sum fun A _ ↦ mul_le_mul_of_nonneg_left (hgh A) (pBiasedWeight_nonneg hp A)
+
 /-- Expectation of a set-family indicator equals its $p$-biased measure. -/
 lemma pBiasedExpect_indicator (p : ℝ) (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
     pBiasedExpect p (fun A ↦ if A ∈ ℱ then (1 : ℝ) else 0) = pBiasedMeasure p ℱ := by
@@ -143,9 +154,11 @@ theorem pBiasedExpect_exp_card_inter [DecidableEq X] (p : ℝ) (C : Finset X) :
 /-- The $p$-biased variance $\mathrm{Var}_p(g) := \mathbb{E}_p[(g - \mathbb{E}_p[g])^2]$. -/
 def pBiasedVar (p : ℝ) (g : Finset X → ℝ) : ℝ :=
   pBiasedExpect p (fun A ↦ (g A - pBiasedExpect p g) ^ 2)
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedVar`. -/
 lemma pBiasedVar_def (p : ℝ) (g : Finset X → ℝ) :
     pBiasedVar p g = pBiasedExpect p (fun A ↦ (g A - pBiasedExpect p g) ^ 2) := rfl
+
 /-- Variance expansion identity: $\mathrm{Var}_p(g) = \mathbb{E}_p[g^2] - (\mathbb{E}_p[g])^2$. -/
 lemma pBiasedVar_eq_expect_sq_sub_sq (p : ℝ) (g : Finset X → ℝ) :
     pBiasedVar p g = pBiasedExpect p (fun A ↦ (g A) ^ 2) - (pBiasedExpect p g) ^ 2 := by
@@ -153,9 +166,11 @@ lemma pBiasedVar_eq_expect_sq_sub_sq (p : ℝ) (g : Finset X → ℝ) :
   rw [pBiasedVar_def, pBiasedExpect_congr (fun A ↦ show (g A - μ) ^ 2 =
       (g A) ^ 2 - 2 * μ * g A + μ ^ 2 by ring),
     pBiasedExpect_add, pBiasedExpect_sub, pBiasedExpect_mul_left, pBiasedExpect_const]; ring
+
 /-- Nonnegativity of `BooleanFunction.pBiasedVar` for $p \in [0, 1]$. -/
 lemma pBiasedVar_nonneg {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (g : Finset X → ℝ) :
     0 ≤ pBiasedVar p g := pBiasedExpect_nonneg hp fun _ ↦ sq_nonneg _
+
 /-- Variance of a set-family indicator:
 $\mathrm{Var}_p(\mathbf{1}_{\mathcal{F}}) = \mu_p(\mathcal{F})(1 - \mu_p(\mathcal{F}))$. -/
 lemma pBiasedVar_indicator (p : ℝ) (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
@@ -171,6 +186,7 @@ $\mathbb{E}_p[g \mid \mathcal{E}] := \mathbb{E}_p[g \cdot \mathbf{1}_{\mathcal{E
 \mu_p(\mathcal{E})$. -/
 def pBiasedCondExpect (p : ℝ) (ℰ : Set (Finset X)) (g : Finset X → ℝ) : ℝ :=
   by classical exact pBiasedExpect p (fun A ↦ if A ∈ ℰ then g A else 0) / pBiasedMeasure p ℰ
+
 /-- Definitional unfolding of `BooleanFunction.pBiasedCondExpect` for any decidable predicate on
 $\mathcal{E}$. -/
 lemma pBiasedCondExpect_def (p : ℝ) (ℰ : Set (Finset X)) [DecidablePred (· ∈ ℰ)]
@@ -179,8 +195,10 @@ lemma pBiasedCondExpect_def (p : ℝ) (ℰ : Set (Finset X)) [DecidablePred (· 
       pBiasedExpect p (fun A ↦ if A ∈ ℰ then g A else 0) / pBiasedMeasure p ℰ := by
   simp only [pBiasedCondExpect]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]
+
 @[simp, grind =] lemma pBiasedCondExpect_zero (p : ℝ) (ℰ : Set (Finset X)) :
     pBiasedCondExpect p ℰ (fun _ ↦ 0) = 0 := by classical rw [pBiasedCondExpect_def]; simp
+
 /-- Conditional expectation of a constant $c$ given a nonzero-measure event $\mathcal{E}$ is $c$. -/
 lemma pBiasedCondExpect_const {p : ℝ} {ℰ : Set (Finset X)} (hℰ : pBiasedMeasure p ℰ ≠ 0)
     (c : ℝ) : pBiasedCondExpect p ℰ (fun _ ↦ c) = c := by
@@ -189,6 +207,7 @@ lemma pBiasedCondExpect_const {p : ℝ} {ℰ : Set (Finset X)} (hℰ : pBiasedMe
     pBiasedExpect_congr (h := fun A ↦ c * if A ∈ ℰ then (1 : ℝ) else 0)
       (fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]),
     pBiasedExpect_mul_left, pBiasedExpect_indicator, mul_div_cancel_right₀ c hℰ]
+
 /-- Linearity of `BooleanFunction.pBiasedCondExpect` under addition. -/
 lemma pBiasedCondExpect_add (p : ℝ) (ℰ : Set (Finset X)) (g h : Finset X → ℝ) :
     pBiasedCondExpect p ℰ (fun A ↦ g A + h A) =
@@ -197,6 +216,7 @@ lemma pBiasedCondExpect_add (p : ℝ) (ℰ : Set (Finset X)) (g h : Finset X →
   rw [pBiasedCondExpect_def, pBiasedCondExpect_def, pBiasedCondExpect_def, ← add_div,
     ← pBiasedExpect_add]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]
+
 /-- Linearity of `BooleanFunction.pBiasedCondExpect` under subtraction. -/
 lemma pBiasedCondExpect_sub (p : ℝ) (ℰ : Set (Finset X)) (g h : Finset X → ℝ) :
     pBiasedCondExpect p ℰ (fun A ↦ g A - h A) =
@@ -205,12 +225,14 @@ lemma pBiasedCondExpect_sub (p : ℝ) (ℰ : Set (Finset X)) (g h : Finset X →
   rw [pBiasedCondExpect_def, pBiasedCondExpect_def, pBiasedCondExpect_def, ← sub_div,
     ← pBiasedExpect_sub]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]
+
 /-- Homogeneity of `BooleanFunction.pBiasedCondExpect` under left scalar multiplication. -/
 lemma pBiasedCondExpect_mul_left (p c : ℝ) (ℰ : Set (Finset X)) (g : Finset X → ℝ) :
     pBiasedCondExpect p ℰ (fun A ↦ c * g A) = c * pBiasedCondExpect p ℰ g := by
   classical
   rw [pBiasedCondExpect_def, pBiasedCondExpect_def, ← mul_div_assoc, ← pBiasedExpect_mul_left]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]
+
 /-- Linearity of `BooleanFunction.pBiasedCondExpect` over finite sums. -/
 lemma pBiasedCondExpect_sum {ι : Type*} (s : Finset ι) (p : ℝ) (ℰ : Set (Finset X))
     (f : ι → Finset X → ℝ) :
@@ -224,12 +246,14 @@ lemma pBiasedCondExpect_sum {ι : Type*} (s : Finset ι) (p : ℝ) (ℰ : Set (F
       exact Finset.sum_congr rfl fun i _ ↦ by rw [pBiasedCondExpect_def, div_eq_mul_inv],
     ← pBiasedExpect_sum]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA]
+
 /-- Congruence of `BooleanFunction.pBiasedCondExpect` for functions agreeing on $\mathcal{E}$. -/
 lemma pBiasedCondExpect_congr {p : ℝ} {ℰ : Set (Finset X)} {g h : Finset X → ℝ}
     (hgh : ∀ A ∈ ℰ, g A = h A) : pBiasedCondExpect p ℰ g = pBiasedCondExpect p ℰ h := by
   classical
   rw [pBiasedCondExpect_def, pBiasedCondExpect_def]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by by_cases hA : A ∈ ℰ <;> simp [hA, hgh]
+
 /-- Nonnegativity of `BooleanFunction.pBiasedCondExpect` for $p \in [0, 1]$ and nonnegative $g$. -/
 lemma pBiasedCondExpect_nonneg {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {ℰ : Set (Finset X)}
     {g : Finset X → ℝ} (hg : ∀ A ∈ ℰ, 0 ≤ g A) : 0 ≤ pBiasedCondExpect p ℰ g := by
@@ -237,6 +261,7 @@ lemma pBiasedCondExpect_nonneg {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {ℰ :
   rw [pBiasedCondExpect_def]
   exact div_nonneg (pBiasedExpect_nonneg hp fun A ↦ by split_ifs with hA; exacts [hg A hA, le_rfl])
     (pBiasedMeasure_nonneg hp ℰ)
+
 /-- Monotonicity of `BooleanFunction.pBiasedCondExpect` for $p \in [0, 1]$. -/
 lemma pBiasedCondExpect_mono {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {ℰ : Set (Finset X)}
     {g h : Finset X → ℝ} (hgh : ∀ A ∈ ℰ, g A ≤ h A) :
@@ -246,6 +271,7 @@ lemma pBiasedCondExpect_mono {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) {ℰ : S
   exact div_le_div_of_nonneg_right
     (pBiasedExpect_mono hp fun A ↦ by split_ifs with hA; exacts [hgh A hA, le_rfl])
     (pBiasedMeasure_nonneg hp ℰ)
+
 /-- Conditional expectation of an indicator equals the conditional probability
 $\mu_p(\mathcal{F} \cap \mathcal{E}) / \mu_p(\mathcal{E})$. -/
 lemma pBiasedCondExpect_indicator (p : ℝ) (ℰ ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)] :
@@ -255,6 +281,7 @@ lemma pBiasedCondExpect_indicator (p : ℝ) (ℰ ℱ : Set (Finset X)) [Decidabl
   rw [pBiasedCondExpect_def, ← pBiasedExpect_indicator p (ℱ ∩ ℰ)]
   exact congrArg (· / _) <| pBiasedExpect_congr fun A ↦ by
     by_cases hF : A ∈ ℱ <;> by_cases hE : A ∈ ℰ <;> simp [hF, hE]
+
 /-- Conditioning on `Set.univ` reduces `BooleanFunction.pBiasedCondExpect` to
 `BooleanFunction.pBiasedExpect`. -/
 @[simp, grind =] lemma pBiasedCondExpect_univ (p : ℝ) (g : Finset X → ℝ) :
@@ -334,12 +361,14 @@ $(D_x \mathcal{F})(A) := \mathbf{1}_{A \cup \{x\} \in \mathcal{F}} -
 def discreteDeriv (x : X) (ℱ : Set (Finset X)) (A : Finset X) : ℝ :=
   by classical exact (if insert x A ∈ ℱ then (1 : ℝ) else 0) -
     (if A.erase x ∈ ℱ then (1 : ℝ) else 0)
+
 /-- Definitional unfolding of `BooleanFunction.discreteDeriv`. -/
 lemma discreteDeriv_def [DecidableEq X] (x : X) (ℱ : Set (Finset X)) [DecidablePred (· ∈ ℱ)]
     (A : Finset X) :
     discreteDeriv x ℱ A =
       (if insert x A ∈ ℱ then (1 : ℝ) else 0) - (if A.erase x ∈ ℱ then (1 : ℝ) else 0) := by
   simp only [discreteDeriv]; congr 1 <;> convert rfl
+
 /-- The discrete derivative of an upper set is everywhere nonnegative. -/
 lemma discreteDeriv_nonneg_of_isUpperSet {ℱ : Set (Finset X)} (hℱ : IsUpperSet ℱ)
     (x : X) (A : Finset X) : 0 ≤ discreteDeriv x ℱ A := by
@@ -348,6 +377,7 @@ lemma discreteDeriv_nonneg_of_isUpperSet {ℱ : Set (Finset X)} (hℱ : IsUpperS
   by_cases hE : A.erase x ∈ ℱ
   · simp [hE, hℱ ((Finset.erase_subset x A).trans (Finset.subset_insert x A)) hE]
   · by_cases hI : insert x A ∈ ℱ <;> simp [hE, hI]
+
 /-- For an upper set $\mathcal{F}$, the discrete derivative equals the indicator of pivotality at
 coordinate $x$. -/
 lemma discreteDeriv_eq_indicator_of_isUpperSet [DecidableEq X] {ℱ : Set (Finset X)}
@@ -357,6 +387,7 @@ lemma discreteDeriv_eq_indicator_of_isUpperSet [DecidableEq X] {ℱ : Set (Finse
   by_cases hE : A.erase x ∈ ℱ
   · simp [hE, hℱ ((Finset.erase_subset x A).trans (Finset.subset_insert x A)) hE]
   · by_cases hI : insert x A ∈ ℱ <;> simp [hE, hI]
+
 /-- For an upper set $\mathcal{F}$, $\mathbb{E}_p[D_x \mathcal{F}] =
 \mathrm{Inf}_x^{(p)}(\mathcal{F})$. -/
 lemma pBiasedExpect_discreteDeriv_eq_pBiasedCoordInf [Fintype X] {ℱ : Set (Finset X)}
@@ -369,11 +400,14 @@ lemma pBiasedExpect_discreteDeriv_eq_pBiasedCoordInf [Fintype X] {ℱ : Set (Fin
 /-- The cylinder event $\{A \subseteq X \mid S \subseteq A \text{ and } \mathrm{Disjoint}\ D\ A\}$
 fixing coordinates in $S$ to $1$ and coordinates in $D$ to $0$. -/
 def cylinderEvent (S D : Finset X) : Set (Finset X) := {A : Finset X | S ⊆ A ∧ Disjoint D A}
+
 /-- Definitional unfolding of `BooleanFunction.cylinderEvent`. -/
 lemma cylinderEvent_def (S D : Finset X) :
     cylinderEvent S D = {A : Finset X | S ⊆ A ∧ Disjoint D A} := rfl
+
 @[simp, grind =] lemma mem_cylinderEvent_iff {S D A : Finset X} :
     A ∈ cylinderEvent S D ↔ S ⊆ A ∧ Disjoint D A := Iff.rfl
+
 @[simp, grind =] lemma cylinderEvent_empty_empty :
     cylinderEvent (∅ : Finset X) ∅ = Set.univ := by ext A; simp
 
@@ -543,6 +577,7 @@ theorem pBiasedExpect_split_coord [Fintype X] [DecidableEq X] (p : ℝ) (x : X)
   obtain ⟨h1, h2⟩ := pBiasedWeight_insert_of_notMem p hx
   simp only [Finset.insert_idem, Finset.erase_insert hx, Finset.erase_eq_of_notMem hx]
   rw [h1, h2]; ring
+
 /-- Conditioning on $x \in A$ evaluates expectation on `insert x A`. -/
 lemma pBiasedExpect_mem_coord [Fintype X] [DecidableEq X] (p : ℝ) (x : X) (g : Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ if x ∈ A then g A else 0) =
@@ -552,6 +587,7 @@ lemma pBiasedExpect_mem_coord [Fintype X] [DecidableEq X] (p : ℝ) (x : X) (g :
       (h := fun A ↦ g (insert x A)) (fun _ ↦ by simp),
     pBiasedExpect_congr (g := fun A ↦ if x ∈ A.erase x then g (A.erase x) else 0)
       (h := fun _ ↦ 0) (fun _ ↦ by simp), pBiasedExpect_zero]; ring
+
 /-- Conditioning on $x \notin A$ evaluates expectation on `A.erase x`. -/
 lemma pBiasedExpect_notMem_coord [Fintype X] [DecidableEq X] (p : ℝ) (x : X) (g : Finset X → ℝ) :
     pBiasedExpect p (fun A ↦ if x ∉ A then g A else 0) =
@@ -916,6 +952,7 @@ theorem exists_pBiasedPoincare_eq_fin_two (p : ℝ) :
   refine ⟨principalUpper {(0 : Fin 2)},
     isNontrivialUpperSet_principalUpper (Finset.singleton_nonempty 0), ?_⟩
   rw [pBiasedMeasure_principalUpper, pBiasedTotalInf_principalUpper]; simp
+
 /-- Strict-inequality witness for the $p$-biased discrete Poincaré inequality on `Fin 2`:
 `principalUpper Finset.univ` (the $2$-variable AND) satisfies strict inequality at $p = 1/2$. -/
 theorem exists_pBiasedPoincare_strict_fin_two :
@@ -925,9 +962,11 @@ theorem exists_pBiasedPoincare_strict_fin_two :
   refine ⟨principalUpper (Finset.univ : Finset (Fin 2)),
     isNontrivialUpperSet_principalUpper Finset.univ_nonempty, ?_⟩
   rw [pBiasedMeasure_principalUpper, pBiasedTotalInf_principalUpper]; norm_num
+
 /-- Positive cylinder-event witness on `Fin 2`. -/
 lemma exists_mem_cylinderEvent_fin_two :
     ∃ A : Finset (Fin 2), A ∈ cylinderEvent {(0 : Fin 2)} {(1 : Fin 2)} := ⟨{(0 : Fin 2)}, by simp⟩
+
 /-- Negative cylinder-event separation witness on `Fin 2`. -/
 lemma exists_notMem_cylinderEvent_fin_two :
     ∃ A : Finset (Fin 2), A ∉ cylinderEvent {(0 : Fin 2)} {(1 : Fin 2)} := ⟨{(1 : Fin 2)}, by simp⟩

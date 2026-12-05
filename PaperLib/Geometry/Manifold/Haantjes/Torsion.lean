@@ -189,18 +189,25 @@ instance instRing : Ring (OperatorField I M) where
 
 @[simp] theorem zero_apply (x : M) : (0 : OperatorField I M) x = 0 := by
   change (0 : Cₛ^∞⟮I; E →L[ℝ] E, fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x⟯) x = 0; simp
+
 @[simp] theorem one_apply (x : M) :
     (1 : OperatorField I M) x = ContinuousLinearMap.id ℝ (TangentSpace I x) := by rfl
+
 @[simp] theorem add_apply (K L : OperatorField I M) (x : M) : (K + L) x = K x + L x := by
   change (K.toSection + L.toSection) x = K.toSection x + L.toSection x; simp
+
 @[simp] theorem neg_apply (K : OperatorField I M) (x : M) : (-K) x = -K x := by
   change (-K.toSection) x = -K.toSection x; simp
+
 @[simp] theorem sub_apply (K L : OperatorField I M) (x : M) : (K - L) x = K x - L x := by
   change (K.toSection - L.toSection) x = K.toSection x - L.toSection x; simp
+
 @[simp] theorem mul_apply (K L : OperatorField I M) (x : M) : (K * L) x = (K x).comp (L x) :=
   ContMDiffSection.clmComp_apply K.toSection L.toSection x
+
 @[simp] theorem smul_apply (c : ℝ) (K : OperatorField I M) (x : M) : (c • K) x = c • K x := by
   change (c • K.toSection) x = c • K.toSection x; simp
+
 @[simp] theorem smul_contMDiffMap_apply (f : C^∞⟮I, M; ℝ⟯) (K : OperatorField I M) (x : M) :
     (f • K) x = f x • K x :=
   ContMDiffSection.smul_apply f K.toSection x
@@ -250,23 +257,31 @@ def applyVectorField (K : OperatorField I M) (X : VectorField I M) : VectorField
 
 @[simp] theorem applyVectorField_apply (K : OperatorField I M) (X : VectorField I M) (x : M) :
     K.applyVectorField X x = K x (X x) := by rfl
+
 @[simp] theorem zero_applyVectorField (X : VectorField I M) :
     (0 : OperatorField I M).applyVectorField X = 0 := by ext x; simp
+
 @[simp] theorem applyVectorField_zero (K : OperatorField I M) :
     K.applyVectorField 0 = 0 := by ext x; simp
+
 @[simp] theorem one_applyVectorField (X : VectorField I M) :
     (1 : OperatorField I M).applyVectorField X = X := by ext x; simp
 
 theorem add_applyVectorField (K L : OperatorField I M) (X : VectorField I M) :
     (K + L).applyVectorField X = K.applyVectorField X + L.applyVectorField X := by ext x; simp
+
 theorem applyVectorField_add (K : OperatorField I M) (X Y : VectorField I M) :
     K.applyVectorField (X + Y) = K.applyVectorField X + K.applyVectorField Y := by ext x; simp
+
 theorem neg_applyVectorField (K : OperatorField I M) (X : VectorField I M) :
     (-K).applyVectorField X = -K.applyVectorField X := by ext x; simp
+
 theorem applyVectorField_neg (K : OperatorField I M) (X : VectorField I M) :
     K.applyVectorField (-X) = -K.applyVectorField X := by ext x; simp
+
 theorem sub_applyVectorField (K L : OperatorField I M) (X : VectorField I M) :
     (K - L).applyVectorField X = K.applyVectorField X - L.applyVectorField X := by ext x; simp
+
 theorem applyVectorField_sub (K : OperatorField I M) (X Y : VectorField I M) :
     K.applyVectorField (X - Y) = K.applyVectorField X - K.applyVectorField Y := by ext x; simp
 
@@ -302,6 +317,7 @@ theorem scalarOperator_apply (f : C^∞⟮I, M; ℝ⟯) (x : M) :
   rw [scalarOperator_def, OperatorField.smul_contMDiffMap_apply, OperatorField.one_apply]
 
 @[simp] theorem scalarOperator_zero : scalarOperator (0 : C^∞⟮I, M; ℝ⟯) = 0 := by ext x v; simp
+
 @[simp] theorem scalarOperator_one : scalarOperator (1 : C^∞⟮I, M; ℝ⟯) = 1 := by ext x v; simp
 
 theorem scalarOperator_mul (f g : C^∞⟮I, M; ℝ⟯) :
@@ -464,6 +480,7 @@ theorem nijenhuisTorsion_swap (K : OperatorField I M) (X Y : VectorField I M) :
 
 @[simp] theorem nijenhuisTorsion_zero_left (K : OperatorField I M) (Y : VectorField I M) :
     nijenhuisTorsion K 0 Y = 0 := by simp [nijenhuisTorsion_def]
+
 @[simp] theorem nijenhuisTorsion_zero_right (K : OperatorField I M) (X : VectorField I M) :
     nijenhuisTorsion K X 0 = 0 := by simp [nijenhuisTorsion_def]
 
@@ -577,6 +594,7 @@ theorem haantjesTorsion_swap (K : OperatorField I M) (X Y : VectorField I M) :
 
 @[simp] theorem haantjesTorsion_zero_left (K : OperatorField I M) (Y : VectorField I M) :
     haantjesTorsion K 0 Y = 0 := by simp [haantjesTorsion_def]
+
 @[simp] theorem haantjesTorsion_zero_right (K : OperatorField I M) (X : VectorField I M) :
     haantjesTorsion K X 0 = 0 := by simp [haantjesTorsion_def]
 
@@ -664,11 +682,14 @@ def IsHaantjesOperatorOn (K : OperatorField I M) (U : Set M) : Prop :=
 
 @[simp] theorem isNijenhuisOperator_iff (K : OperatorField I M) :
     IsNijenhuisOperator K ↔ ∀ X Y : VectorField I M, nijenhuisTorsion K X Y = 0 := by rfl
+
 @[simp] theorem isNijenhuisOperatorOn_iff (K : OperatorField I M) (U : Set M) :
     IsNijenhuisOperatorOn K U ↔
       ∀ X Y : VectorField I M, ∀ x ∈ U, nijenhuisTorsion K X Y x = 0 := by rfl
+
 @[simp] theorem isHaantjesOperator_iff (K : OperatorField I M) :
     IsHaantjesOperator K ↔ ∀ X Y : VectorField I M, haantjesTorsion K X Y = 0 := by rfl
+
 @[simp] theorem isHaantjesOperatorOn_iff (K : OperatorField I M) (U : Set M) :
     IsHaantjesOperatorOn K U ↔
       ∀ X Y : VectorField I M, ∀ x ∈ U, haantjesTorsion K X Y x = 0 := by rfl

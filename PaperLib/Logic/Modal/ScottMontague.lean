@@ -62,14 +62,21 @@ lemma varList_def (φ : ModalFormula K) :
       | .neg ψ => ψ.varList | .box ψ => ψ.varList | .dia ψ => ψ.varList := by cases φ <;> rfl
 
 @[simp, grind =] theorem varList_var (k : K) : (var k).varList = [k] := rfl
+
 @[simp, grind =] theorem varList_top : (top : ModalFormula K).varList = [] := rfl
+
 @[simp, grind =] theorem varList_bot : (bot : ModalFormula K).varList = [] := rfl
+
 @[simp, grind =] theorem varList_and (φ ψ : ModalFormula K) :
     (φ.and ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] theorem varList_or (φ ψ : ModalFormula K) :
     (φ.or ψ).varList = φ.varList ++ ψ.varList := rfl
+
 @[simp, grind =] theorem varList_neg (φ : ModalFormula K) : φ.neg.varList = φ.varList := rfl
+
 @[simp, grind =] theorem varList_box (φ : ModalFormula K) : φ.box.varList = φ.varList := rfl
+
 @[simp, grind =] theorem varList_dia (φ : ModalFormula K) : φ.dia.varList = φ.varList := rfl
 
 @[simp, grind =] theorem varList_imp (φ ψ : ModalFormula K) :
@@ -103,16 +110,23 @@ lemma mapVar_def (f : K₁ → K₂) (φ : ModalFormula K₁) :
 
 @[simp, grind =] theorem mapVar_var (f : K₁ → K₂) (k : K₁) :
     (var k).mapVar f = .var (f k) := rfl
+
 @[simp, grind =] theorem mapVar_top (f : K₁ → K₂) : (top : ModalFormula K₁).mapVar f = .top := rfl
+
 @[simp, grind =] theorem mapVar_bot (f : K₁ → K₂) : (bot : ModalFormula K₁).mapVar f = .bot := rfl
+
 @[simp, grind =] theorem mapVar_and (f : K₁ → K₂) (φ ψ : ModalFormula K₁) :
     (φ.and ψ).mapVar f = (φ.mapVar f).and (ψ.mapVar f) := rfl
+
 @[simp, grind =] theorem mapVar_or (f : K₁ → K₂) (φ ψ : ModalFormula K₁) :
     (φ.or ψ).mapVar f = (φ.mapVar f).or (ψ.mapVar f) := rfl
+
 @[simp, grind =] theorem mapVar_neg (f : K₁ → K₂) (φ : ModalFormula K₁) :
     φ.neg.mapVar f = (φ.mapVar f).neg := rfl
+
 @[simp, grind =] theorem mapVar_box (f : K₁ → K₂) (φ : ModalFormula K₁) :
     φ.box.mapVar f = (φ.mapVar f).box := rfl
+
 @[simp, grind =] theorem mapVar_dia (f : K₁ → K₂) (φ : ModalFormula K₁) :
     φ.dia.mapVar f = (φ.mapVar f).dia := rfl
 
@@ -153,18 +167,25 @@ lemma bindVar_def (σ : K₁ → ModalFormula K₂) (φ : ModalFormula K₁) :
 
 @[simp, grind =] theorem bindVar_var (σ : K₁ → ModalFormula K₂) (k : K₁) :
     (var k).bindVar σ = σ k := rfl
+
 @[simp, grind =] theorem bindVar_top (σ : K₁ → ModalFormula K₂) :
     (top : ModalFormula K₁).bindVar σ = .top := rfl
+
 @[simp, grind =] theorem bindVar_bot (σ : K₁ → ModalFormula K₂) :
     (bot : ModalFormula K₁).bindVar σ = .bot := rfl
+
 @[simp, grind =] theorem bindVar_and (σ : K₁ → ModalFormula K₂) (φ ψ : ModalFormula K₁) :
     (φ.and ψ).bindVar σ = (φ.bindVar σ).and (ψ.bindVar σ) := rfl
+
 @[simp, grind =] theorem bindVar_or (σ : K₁ → ModalFormula K₂) (φ ψ : ModalFormula K₁) :
     (φ.or ψ).bindVar σ = (φ.bindVar σ).or (ψ.bindVar σ) := rfl
+
 @[simp, grind =] theorem bindVar_neg (σ : K₁ → ModalFormula K₂) (φ : ModalFormula K₁) :
     φ.neg.bindVar σ = (φ.bindVar σ).neg := rfl
+
 @[simp, grind =] theorem bindVar_box (σ : K₁ → ModalFormula K₂) (φ : ModalFormula K₁) :
     φ.box.bindVar σ = (φ.bindVar σ).box := rfl
+
 @[simp, grind =] theorem bindVar_dia (σ : K₁ → ModalFormula K₂) (φ : ModalFormula K₁) :
     φ.dia.bindVar σ = (φ.bindVar σ).dia := rfl
 
@@ -257,23 +278,30 @@ lemma evalProp_def (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool) (φ
 
 @[simp, grind =] theorem evalProp_var (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (k : K) : (var k).evalProp vVar vBox vDia = vVar k := rfl
+
 @[simp, grind =] theorem evalProp_top (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool) :
     (top : ModalFormula K).evalProp vVar vBox vDia = true := rfl
+
 @[simp, grind =] theorem evalProp_bot (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool) :
     (bot : ModalFormula K).evalProp vVar vBox vDia = false := rfl
+
 @[simp, grind =] theorem evalProp_and (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (φ ψ : ModalFormula K) :
     (φ.and ψ).evalProp vVar vBox vDia =
       (φ.evalProp vVar vBox vDia && ψ.evalProp vVar vBox vDia) := rfl
+
 @[simp, grind =] theorem evalProp_or (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (φ ψ : ModalFormula K) :
     (φ.or ψ).evalProp vVar vBox vDia =
       (φ.evalProp vVar vBox vDia || ψ.evalProp vVar vBox vDia) := rfl
+
 @[simp, grind =] theorem evalProp_neg (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (φ : ModalFormula K) :
     φ.neg.evalProp vVar vBox vDia = !(φ.evalProp vVar vBox vDia) := rfl
+
 @[simp, grind =] theorem evalProp_box (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (φ : ModalFormula K) : φ.box.evalProp vVar vBox vDia = vBox φ := rfl
+
 @[simp, grind =] theorem evalProp_dia (vVar : K → Bool) (vBox vDia : ModalFormula K → Bool)
     (φ : ModalFormula K) : φ.dia.evalProp vVar vBox vDia = vDia φ := rfl
 
@@ -350,20 +378,27 @@ lemma smTruthSet_def (N : W → Set (Set W)) (V : K → Set W) (φ : ModalFormul
 
 @[simp, grind =] theorem smTruthSet_var (N : W → Set (Set W)) (V : K → Set W) (k : K) :
     (var k).smTruthSet N V = V k := rfl
+
 @[simp, grind =] theorem smTruthSet_top (N : W → Set (Set W)) (V : K → Set W) :
     (top : ModalFormula K).smTruthSet N V = Set.univ := rfl
+
 @[simp, grind =] theorem smTruthSet_bot (N : W → Set (Set W)) (V : K → Set W) :
     (bot : ModalFormula K).smTruthSet N V = ∅ := rfl
+
 @[simp, grind =] theorem smTruthSet_and (N : W → Set (Set W)) (V : K → Set W)
     (φ ψ : ModalFormula K) :
     (φ.and ψ).smTruthSet N V = φ.smTruthSet N V ∩ ψ.smTruthSet N V := rfl
+
 @[simp, grind =] theorem smTruthSet_or (N : W → Set (Set W)) (V : K → Set W)
     (φ ψ : ModalFormula K) :
     (φ.or ψ).smTruthSet N V = φ.smTruthSet N V ∪ ψ.smTruthSet N V := rfl
+
 @[simp, grind =] theorem smTruthSet_neg (N : W → Set (Set W)) (V : K → Set W)
     (φ : ModalFormula K) : φ.neg.smTruthSet N V = (φ.smTruthSet N V)ᶜ := rfl
+
 @[simp, grind =] theorem smTruthSet_box (N : W → Set (Set W)) (V : K → Set W)
     (φ : ModalFormula K) : φ.box.smTruthSet N V = {w : W | φ.smTruthSet N V ∈ N w} := rfl
+
 @[simp, grind =] theorem smTruthSet_dia (N : W → Set (Set W)) (V : K → Set W)
     (φ : ModalFormula K) : φ.dia.smTruthSet N V = {w : W | (φ.smTruthSet N V)ᶜ ∉ N w} := rfl
 
@@ -403,43 +438,56 @@ lemma smSatisfies_iff {N : W → Set (Set W)} {V : K → Set W} {w : W} {φ : Mo
 
 @[simp, grind =] theorem smSatisfies_var {N : W → Set (Set W)} {V : K → Set W} {w : W} {k : K} :
     (var k).SmSatisfies N V w ↔ w ∈ V k := Iff.rfl
+
 @[simp] theorem smSatisfies_top (N : W → Set (Set W)) (V : K → Set W) (w : W) :
     (top : ModalFormula K).SmSatisfies N V w := trivial
+
 @[simp] theorem smSatisfies_bot (N : W → Set (Set W)) (V : K → Set W) (w : W) :
     ¬ (bot : ModalFormula K).SmSatisfies N V w := id
+
 @[simp, grind =] theorem smSatisfies_and {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ ψ : ModalFormula K} :
     (φ.and ψ).SmSatisfies N V w ↔ φ.SmSatisfies N V w ∧ ψ.SmSatisfies N V w := Iff.rfl
+
 @[simp, grind =] theorem smSatisfies_or {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ ψ : ModalFormula K} :
     (φ.or ψ).SmSatisfies N V w ↔ φ.SmSatisfies N V w ∨ ψ.SmSatisfies N V w := Iff.rfl
+
 @[simp, grind =] theorem smSatisfies_neg {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ : ModalFormula K} : φ.neg.SmSatisfies N V w ↔ ¬ φ.SmSatisfies N V w := Iff.rfl
+
 @[simp, grind =] theorem smSatisfies_box {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ : ModalFormula K} : φ.box.SmSatisfies N V w ↔ φ.smTruthSet N V ∈ N w := Iff.rfl
+
 @[simp, grind =] theorem smSatisfies_dia {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ : ModalFormula K} : φ.dia.SmSatisfies N V w ↔ (φ.smTruthSet N V)ᶜ ∉ N w := Iff.rfl
+
 @[simp, grind =] theorem smSatisfies_imp {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ ψ : ModalFormula K} :
     (φ.imp ψ).SmSatisfies N V w ↔ (φ.SmSatisfies N V w → ψ.SmSatisfies N V w) := by
   classical simp [imp_def, imp_iff_not_or]
+
 @[simp, grind =] theorem smSatisfies_biff {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {φ ψ : ModalFormula K} :
     (φ.biff ψ).SmSatisfies N V w ↔ (φ.SmSatisfies N V w ↔ ψ.SmSatisfies N V w) := by
   simp only [biff_def, smSatisfies_and, smSatisfies_imp]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩, fun h ↦ ⟨h.mp, h.mpr⟩⟩
+
 @[simp, grind =] theorem smSatisfies_conjList {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {l : List (ModalFormula K)} :
     (conjList l).SmSatisfies N V w ↔ ∀ φ ∈ l, φ.SmSatisfies N V w := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem smSatisfies_disjList {N : W → Set (Set W)} {V : K → Set W} {w : W}
     {l : List (ModalFormula K)} :
     (disjList l).SmSatisfies N V w ↔ ∃ φ ∈ l, φ.SmSatisfies N V w := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem smSatisfies_mapVar {N : W → Set (Set W)} {V : K₂ → Set W} {w : W}
     (f : K₁ → K₂) (φ : ModalFormula K₁) :
     (φ.mapVar f).SmSatisfies N V w ↔ φ.SmSatisfies N (V ∘ f) w := by
   simp only [smSatisfies_iff, smTruthSet_mapVar]
+
 @[simp, grind =] theorem smSatisfies_bindVar {N : W → Set (Set W)} {V : K₂ → Set W} {w : W}
     (σ : K₁ → ModalFormula K₂) (φ : ModalFormula K₁) :
     (φ.bindVar σ).SmSatisfies N V w ↔

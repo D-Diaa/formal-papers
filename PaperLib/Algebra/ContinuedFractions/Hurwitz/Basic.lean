@@ -73,8 +73,10 @@ namespace Zsqrtd
 instance instCountable (d : ℤ) : Countable (Zsqrtd d) :=
   Function.Injective.countable (f := fun z : Zsqrtd d ↦ (z.re, z.im))
     fun _ _ h ↦ Zsqrtd.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
+
 /-- The discrete measurable space structure (`⊤`) on `ℤ√d`. -/
 instance instMeasurableSpace (d : ℤ) : MeasurableSpace (Zsqrtd d) := ⊤
+
 /-- Every subset of `ℤ√d` is measurable under `Zsqrtd.instMeasurableSpace`. -/
 instance instDiscreteMeasurableSpace (d : ℤ) : DiscreteMeasurableSpace (Zsqrtd d) :=
   ⟨fun _ ↦ trivial⟩
@@ -90,6 +92,7 @@ open Complex Filter MeasureTheory Set
 /-- The squared Euclidean norm of a Gaussian integer in `ℂ` equals its algebraic norm. -/
 theorem norm_toComplex_sq_eq_norm (a : GaussianInt) : ‖(a : ℂ)‖ ^ 2 = (a.norm : ℝ) := by
   rw [← Complex.normSq_eq_norm_sq, ← GaussianInt.intCast_real_norm]
+
 /-- The Euclidean norm of a Gaussian integer in `ℂ` equals the square root of its norm. -/
 theorem norm_toComplex_eq_sqrt_norm (a : GaussianInt) : ‖(a : ℂ)‖ = Real.sqrt (a.norm : ℝ) := by
   rw [← norm_toComplex_sq_eq_norm, Real.sqrt_sq (norm_nonneg _)]
@@ -125,7 +128,9 @@ $z - [z] \in [-1/2, 1/2) \times [-1/2, 1/2)$. -/
 noncomputable def round (z : ℂ) : GaussianInt := ⟨⌊z.re + 1 / 2⌋, ⌊z.im + 1 / 2⌋⟩
 
 theorem round_def (z : ℂ) : round z = ⟨⌊z.re + 1 / 2⌋, ⌊z.im + 1 / 2⌋⟩ := rfl
+
 @[simp, grind =] theorem round_re (z : ℂ) : (round z).re = ⌊z.re + 1 / 2⌋ := rfl
+
 @[simp, grind =] theorem round_im (z : ℂ) : (round z).im = ⌊z.im + 1 / 2⌋ := rfl
 
 private lemma floor_add_half_eq_iff (x : ℝ) (k : ℤ) :
@@ -168,10 +173,13 @@ theorem round_eq_zero_iff (z : ℂ) :
 
 theorem sub_round_re_mem_Ico (z : ℂ) :
     (z - (round z : ℂ)).re ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2) := ((round_eq_iff z (round z)).mp rfl).1
+
 theorem sub_round_im_mem_Ico (z : ℂ) :
     (z - (round z : ℂ)).im ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2) := ((round_eq_iff z (round z)).mp rfl).2
+
 theorem abs_sub_round_re_le (z : ℂ) : |(z - (round z : ℂ)).re| ≤ 1 / 2 := by
   have ⟨h1, h2⟩ := sub_round_re_mem_Ico z; exact abs_le.mpr ⟨by linarith, h2.le⟩
+
 theorem abs_sub_round_im_le (z : ℂ) : |(z - (round z : ℂ)).im| ≤ 1 / 2 := by
   have ⟨h1, h2⟩ := sub_round_im_mem_Ico z; exact abs_le.mpr ⟨by linarith, h2.le⟩
 
@@ -208,27 +216,36 @@ theorem measurable_round : Measurable round :=
 def square : Set ℂ := {z : ℂ | round z = 0}
 
 theorem square_def : square = {z : ℂ | round z = 0} := rfl
+
 theorem mem_square_iff_round_eq_zero {z : ℂ} : z ∈ square ↔ round z = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_square_iff {z : ℂ} :
     z ∈ square ↔
       z.re ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2) ∧ z.im ∈ Set.Ico (-1 / 2 : ℝ) (1 / 2) :=
   round_eq_zero_iff z
+
 theorem square_eq_reProdIm :
     square = Set.Ico (-1 / 2 : ℝ) (1 / 2) ×ℂ Set.Ico (-1 / 2 : ℝ) (1 / 2) := by
   ext z; simp [Complex.mem_reProdIm]
+
 theorem sub_mem_square_iff_round_eq {z : ℂ} {a : GaussianInt} :
     z - (a : ℂ) ∈ square ↔ round z = a := by
   rw [mem_square_iff_round_eq_zero, round_sub_gaussianInt, sub_eq_zero]
+
 theorem sub_round_mem_square (z : ℂ) : z - (round z : ℂ) ∈ square :=
   sub_mem_square_iff_round_eq.mpr rfl
+
 theorem zero_mem_square : (0 : ℂ) ∈ square := by rw [mem_square_iff_round_eq_zero, round_zero]
+
 theorem norm_sq_le_half_of_mem_square {z : ℂ} (hz : z ∈ square) : ‖z‖ ^ 2 ≤ 1 / 2 := by
   have h := norm_sub_round_sq_le_half z
   rwa [mem_square_iff_round_eq_zero.mp hz, GaussianInt.toComplex_zero, sub_zero] at h
+
 theorem norm_le_inv_sqrt_two_of_mem_square {z : ℂ} (hz : z ∈ square) :
     ‖z‖ ≤ (Real.sqrt 2)⁻¹ := by
   have h := norm_sub_round_le_inv_sqrt_two z
   rwa [mem_square_iff_round_eq_zero.mp hz, GaussianInt.toComplex_zero, sub_zero] at h
+
 theorem norm_lt_one_of_mem_square {z : ℂ} (hz : z ∈ square) : ‖z‖ < 1 := by
   have h := norm_sub_round_lt_one z
   rwa [mem_square_iff_round_eq_zero.mp hz, GaussianInt.toComplex_zero, sub_zero] at h
@@ -237,10 +254,12 @@ theorem norm_lt_one_of_mem_square {z : ℂ} (hz : z ∈ square) : ‖z‖ < 1 :=
 theorem closure_square :
     closure square = Set.Icc (-1 / 2 : ℝ) (1 / 2) ×ℂ Set.Icc (-1 / 2 : ℝ) (1 / 2) := by
   rw [square_eq_reProdIm, Complex.closure_reProdIm, closure_Ico (by norm_num)]
+
 /-- The topological interior of `square` is the open square `(-1/2, 1/2) ×ℂ (-1/2, 1/2)`. -/
 theorem interior_square :
     interior square = Set.Ioo (-1 / 2 : ℝ) (1 / 2) ×ℂ Set.Ioo (-1 / 2 : ℝ) (1 / 2) := by
   rw [square_eq_reProdIm, Complex.interior_reProdIm, interior_Ico]
+
 theorem measurableSet_square : MeasurableSet square := by
   rw [square_def]; exact (measurableSet_singleton 0).preimage measurable_round
 
@@ -256,26 +275,36 @@ theorem volume_square : MeasureTheory.volume square = 1 := by
 
 /-- The punctured fundamental square $\mathfrak{F}^* = \mathfrak{F} \setminus \{0\}$. -/
 def puncturedSquare : Set ℂ := square \ {0}
+
 theorem puncturedSquare_def : puncturedSquare = square \ {0} := rfl
+
 @[simp, grind =] theorem mem_puncturedSquare_iff {z : ℂ} :
     z ∈ puncturedSquare ↔ z ∈ square ∧ z ≠ 0 := Iff.rfl
+
 theorem puncturedSquare_subset_square : puncturedSquare ⊆ square := Set.sdiff_subset
+
 theorem measurableSet_puncturedSquare : MeasurableSet puncturedSquare :=
   measurableSet_square.diff (measurableSet_singleton 0)
+
 /-- The punctured fundamental square `puncturedSquare` has Lebesgue measure $1$. -/
 theorem volume_puncturedSquare : MeasureTheory.volume puncturedSquare = 1 := by
   rw [puncturedSquare_def, measure_sdiff_null (measure_singleton (0 : ℂ)), volume_square]
 
 /-- The irrational fundamental square $\mathfrak{F}' = \mathfrak{F} \setminus \mathbb{Q}(i)$. -/
 def irrationalSquare : Set ℂ := square \ {z : ℂ | GaussianInt.IsGaussianRational z}
+
 theorem irrationalSquare_def :
     irrationalSquare = square \ {z : ℂ | GaussianInt.IsGaussianRational z} := rfl
+
 @[simp, grind =] theorem mem_irrationalSquare_iff {z : ℂ} :
     z ∈ irrationalSquare ↔ z ∈ square ∧ ¬ GaussianInt.IsGaussianRational z := Iff.rfl
+
 theorem ne_zero_of_mem_irrationalSquare {z : ℂ} (hz : z ∈ irrationalSquare) : z ≠ 0 := by
   rintro rfl; exact hz.2 GaussianInt.isGaussianRational_zero
+
 theorem irrationalSquare_subset_puncturedSquare : irrationalSquare ⊆ puncturedSquare :=
   fun _ hz ↦ ⟨hz.1, ne_zero_of_mem_irrationalSquare hz⟩
+
 theorem irrationalSquare_subset_square : irrationalSquare ⊆ square := Set.sdiff_subset
 
 /-- The set of Gaussian rationals $\mathbb{Q}(i) \subseteq \mathbb{C}$ is countable. -/
@@ -289,11 +318,14 @@ theorem countable_isGaussianRational : {z : ℂ | GaussianInt.IsGaussianRational
 theorem volume_isGaussianRational :
     MeasureTheory.volume {z : ℂ | GaussianInt.IsGaussianRational z} = 0 :=
   countable_isGaussianRational.measure_zero volume
+
 theorem measurableSet_irrationalSquare : MeasurableSet irrationalSquare :=
   measurableSet_square.diff countable_isGaussianRational.measurableSet
+
 /-- The irrational fundamental square `irrationalSquare` has Lebesgue measure $1$. -/
 theorem volume_irrationalSquare : MeasureTheory.volume irrationalSquare = 1 := by
   rw [irrationalSquare_def, measure_sdiff_null volume_isGaussianRational, volume_square]
+
 /-- The rational part `square \ irrationalSquare` has Lebesgue measure $0$. -/
 theorem volume_square_diff_irrationalSquare :
     MeasureTheory.volume (square \ irrationalSquare) = 0 :=
@@ -304,25 +336,34 @@ theorem volume_square_diff_irrationalSquare :
 /-- The closed exterior $\overline{\mathbb{E}}(c) = \{w \in \mathbb{C} \mid 1 \le \|w - c\|\}$
 of the unit disk centered at `c`. -/
 noncomputable def closedExterior (c : ℂ) : Set ℂ := (Metric.ball c 1)ᶜ
+
 /-- The open exterior $\mathbb{E}(c) = \{w \in \mathbb{C} \mid 1 < \|w - c\|\}$ of the closed unit
 disk centered at `c`. -/
 noncomputable def openExterior (c : ℂ) : Set ℂ := (Metric.closedBall c 1)ᶜ
 
 theorem closedExterior_def (c : ℂ) : closedExterior c = (Metric.ball c 1)ᶜ := rfl
+
 theorem openExterior_def (c : ℂ) : openExterior c = (Metric.closedBall c 1)ᶜ := rfl
+
 @[simp, grind =] theorem mem_closedExterior_iff {c w : ℂ} :
     w ∈ closedExterior c ↔ 1 ≤ ‖w - c‖ := by
   rw [closedExterior_def, Set.mem_compl_iff, Metric.mem_ball, dist_eq_norm, not_lt]
+
 @[simp, grind =] theorem mem_openExterior_iff {c w : ℂ} : w ∈ openExterior c ↔ 1 < ‖w - c‖ := by
   rw [openExterior_def, Set.mem_compl_iff, Metric.mem_closedBall, dist_eq_norm, not_le]
+
 theorem openExterior_subset_closedExterior (c : ℂ) : openExterior c ⊆ closedExterior c :=
   fun _ hw ↦ mem_closedExterior_iff.mpr (mem_openExterior_iff.mp hw).le
+
 theorem isClosed_closedExterior (c : ℂ) : IsClosed (closedExterior c) :=
   Metric.isOpen_ball.isClosed_compl
+
 theorem isOpen_openExterior (c : ℂ) : IsOpen (openExterior c) :=
   Metric.isClosed_closedBall.isOpen_compl
+
 theorem measurableSet_closedExterior (c : ℂ) : MeasurableSet (closedExterior c) :=
   (isClosed_closedExterior c).measurableSet
+
 theorem measurableSet_openExterior (c : ℂ) : MeasurableSet (openExterior c) :=
   (isOpen_openExterior c).measurableSet
 
@@ -378,20 +419,25 @@ theorem neg_half_le_re_iff_le_norm_inv_add_one {z : ℂ} (hz : z ≠ 0) :
   have h := re_mul_le_half_iff_le_norm_inv_sub hz (c := -1) (by simp)
   simpa [sub_neg_eq_add, neg_re] using (⟨fun h' ↦ by linarith, fun h' ↦ by linarith⟩ :
     -1 / 2 ≤ z.re ↔ -z.re ≤ 1 / 2).trans (by simpa [neg_re] using h)
+
 theorem re_lt_half_iff_lt_norm_inv_sub_one {z : ℂ} (hz : z ≠ 0) :
     z.re < 1 / 2 ↔ 1 < ‖z⁻¹ - 1‖ := by
   simpa using re_mul_lt_half_iff_lt_norm_inv_sub hz (c := 1) (by simp)
+
 theorem re_le_half_iff_le_norm_inv_sub_one {z : ℂ} (hz : z ≠ 0) :
     z.re ≤ 1 / 2 ↔ 1 ≤ ‖z⁻¹ - 1‖ := by
   simpa using re_mul_le_half_iff_le_norm_inv_sub hz (c := 1) (by simp)
+
 theorem neg_half_le_im_iff_le_norm_inv_sub_I {z : ℂ} (hz : z ≠ 0) :
     -1 / 2 ≤ z.im ↔ 1 ≤ ‖z⁻¹ - Complex.I‖ := by
   have h := re_mul_le_half_iff_le_norm_inv_sub hz (c := Complex.I) Complex.norm_I
   rw [Complex.I_mul_re] at h
   exact (⟨fun h' ↦ by linarith, fun h' ↦ by linarith⟩ : -1 / 2 ≤ z.im ↔ -z.im ≤ 1 / 2).trans h
+
 theorem im_lt_half_iff_lt_norm_inv_add_I {z : ℂ} (hz : z ≠ 0) :
     z.im < 1 / 2 ↔ 1 < ‖z⁻¹ + Complex.I‖ := by
   simpa [sub_neg_eq_add] using re_mul_lt_half_iff_lt_norm_inv_sub hz (c := -Complex.I) (by simp)
+
 theorem im_le_half_iff_le_norm_inv_add_I {z : ℂ} (hz : z ≠ 0) :
     z.im ≤ 1 / 2 ↔ 1 ≤ ‖z⁻¹ + Complex.I‖ := by
   simpa [sub_neg_eq_add] using re_mul_le_half_iff_le_norm_inv_sub hz (c := -Complex.I) (by simp)
@@ -545,10 +591,12 @@ theorem sqrt_two_le_norm_toComplex_round_inv_of_mem_puncturedSquare {z : ℂ}
     (hz : z ∈ puncturedSquare) : Real.sqrt 2 ≤ ‖(round z⁻¹ : ℂ)‖ := by
   rw [norm_toComplex_eq_sqrt_norm]
   exact Real.sqrt_le_sqrt (by exact_mod_cast two_le_norm_round_inv_of_mem_puncturedSquare hz)
+
 theorem round_inv_ne_zero_of_mem_puncturedSquare {z : ℂ} (hz : z ∈ puncturedSquare) :
     round z⁻¹ ≠ 0 := fun h ↦ by
   have h2 := two_le_norm_round_inv_of_mem_puncturedSquare hz
   rw [h, Zsqrtd.norm_zero] at h2; omega
+
 theorem not_isUnit_round_inv_of_mem_puncturedSquare {z : ℂ} (hz : z ∈ puncturedSquare) :
     ¬ IsUnit (round z⁻¹) := fun hu ↦ by
   have h1 := (Zsqrtd.norm_eq_one_iff' (d := -1) (by decide) (round z⁻¹)).mpr hu
@@ -563,17 +611,22 @@ noncomputable def gaussMap (z : ℂ) : ℂ :=
 
 theorem gaussMap_def (z : ℂ) :
     gaussMap z = if z = 0 then 0 else z⁻¹ - (round z⁻¹ : ℂ) := rfl
+
 @[simp, grind =] theorem gaussMap_zero : gaussMap 0 = 0 := by simp [gaussMap_def]
+
 theorem gaussMap_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
     gaussMap z = z⁻¹ - (round z⁻¹ : ℂ) := by simp [gaussMap_def, hz]
+
 theorem gaussMap_mem_square (z : ℂ) : gaussMap z ∈ square := by
   by_cases hz : z = 0
   · subst hz; rw [gaussMap_zero]; exact zero_mem_square
   · rw [gaussMap_of_ne_zero hz]; exact sub_round_mem_square z⁻¹
+
 /-- The complex Gauss map `gaussMap` is measurable. -/
 theorem measurable_gaussMap : Measurable gaussMap :=
   Measurable.ite (measurableSet_singleton 0) measurable_const
     (measurable_inv.sub ((measurable_of_countable _).comp (measurable_round.comp measurable_inv)))
+
 /-- `gaussMap` preserves and reflects membership in $\mathbb{Q}(i)$. -/
 theorem isGaussianRational_gaussMap_iff (z : ℂ) :
     GaussianInt.IsGaussianRational (gaussMap z) ↔ GaussianInt.IsGaussianRational z := by
@@ -581,9 +634,11 @@ theorem isGaussianRational_gaussMap_iff (z : ℂ) :
   · subst hz; simp
   · rw [gaussMap_of_ne_zero hz, sub_eq_add_neg, ← GaussianInt.toComplex_neg,
       GaussianInt.isGaussianRational_add_gaussianInt_iff, GaussianInt.isGaussianRational_inv_iff]
+
 theorem gaussMap_ne_zero_of_not_isGaussianRational {z : ℂ}
     (hz : ¬ GaussianInt.IsGaussianRational z) : gaussMap z ≠ 0 :=
   fun h0 ↦ hz ((isGaussianRational_gaussMap_iff z).mp (h0 ▸ GaussianInt.isGaussianRational_zero))
+
 theorem gaussMap_mem_irrationalSquare {z : ℂ} (hz : ¬ GaussianInt.IsGaussianRational z) :
     gaussMap z ∈ irrationalSquare :=
   ⟨gaussMap_mem_square z, mt (isGaussianRational_gaussMap_iff z).mp hz⟩
@@ -592,37 +647,48 @@ theorem gaussMap_mem_irrationalSquare {z : ℂ} (hz : ¬ GaussianInt.IsGaussianR
 noncomputable def rem (z : ℂ) (n : ℕ) : ℂ := gaussMap^[n] (z - (round z : ℂ))
 
 theorem rem_def (z : ℂ) (n : ℕ) : rem z n = gaussMap^[n] (z - (round z : ℂ)) := rfl
+
 @[simp, grind =] theorem rem_zero (z : ℂ) : rem z 0 = z - (round z : ℂ) := rfl
+
 @[simp, grind =] theorem rem_succ (z : ℂ) (n : ℕ) : rem z (n + 1) = gaussMap (rem z n) :=
   Function.iterate_succ_apply' gaussMap n (z - (round z : ℂ))
+
 theorem rem_mem_square (z : ℂ) (n : ℕ) : rem z n ∈ square := by
   cases n with
   | zero => exact sub_round_mem_square z
   | succ n => rw [rem_succ]; exact gaussMap_mem_square _
+
 theorem rem_of_mem_square {z : ℂ} (hz : z ∈ square) (n : ℕ) : rem z n = gaussMap^[n] z := by
   rw [rem_def, mem_square_iff_round_eq_zero.mp hz, GaussianInt.toComplex_zero, sub_zero]
+
 @[simp, grind =] theorem rem_add_gaussianInt (z : ℂ) (a : GaussianInt) (n : ℕ) :
     rem (z + (a : ℂ)) n = rem z n := by
   rw [rem_def, rem_def, round_add_gaussianInt, GaussianInt.toComplex_add]; congr 1; ring
+
 @[simp, grind =] theorem rem_gaussianInt (a : GaussianInt) (n : ℕ) : rem (a : ℂ) n = 0 := by
   induction n with
   | zero => simp [round_gaussianInt]
   | succ n ih => rw [rem_succ, ih, gaussMap_zero]
+
 theorem rem_rem (z : ℂ) (m n : ℕ) : rem (rem z m) n = rem z (m + n) := by
   rw [rem_of_mem_square (rem_mem_square z m), rem_def, rem_def,
     ← Function.iterate_add_apply, add_comm]
+
 theorem rem_eq_zero_of_eq_zero {z : ℂ} {n : ℕ} (h : rem z n = 0) : rem z (n + 1) = 0 := by
   rw [rem_succ, h, gaussMap_zero]
+
 theorem rem_eq_zero_of_le {z : ℂ} {m n : ℕ} (hmn : m ≤ n) (hm : rem z m = 0) : rem z n = 0 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
   clear hmn
   induction k with
   | zero => exact hm
   | succ k ih => exact rem_eq_zero_of_eq_zero ih
+
 /-- For each `n : ℕ`, the $n$-th Hurwitz remainder map `z ↦ rem z n` is measurable. -/
 theorem measurable_rem (n : ℕ) : Measurable (fun z : ℂ ↦ rem z n) :=
   (measurable_gaussMap.iterate n).comp
     (measurable_id.sub ((measurable_of_countable _).comp measurable_round))
+
 theorem isGaussianRational_rem_iff (z : ℂ) (n : ℕ) :
     GaussianInt.IsGaussianRational (rem z n) ↔ GaussianInt.IsGaussianRational z := by
   induction n with
@@ -630,6 +696,7 @@ theorem isGaussianRational_rem_iff (z : ℂ) (n : ℕ) :
     rw [rem_zero, sub_eq_add_neg, ← GaussianInt.toComplex_neg,
       GaussianInt.isGaussianRational_add_gaussianInt_iff]
   | succ n ih => rw [rem_succ, isGaussianRational_gaussMap_iff, ih]
+
 theorem rem_ne_zero_of_not_isGaussianRational {z : ℂ}
     (hz : ¬ GaussianInt.IsGaussianRational z) (n : ℕ) : rem z n ≠ 0 :=
   fun h0 ↦ hz ((isGaussianRational_rem_iff z n).mp (h0 ▸ GaussianInt.isGaussianRational_zero))
@@ -687,22 +754,31 @@ noncomputable def digit (z : ℂ) : ℕ → GaussianInt
   | n + 1 => if rem z n = 0 then 0 else round (rem z n)⁻¹
 
 @[simp, grind =] theorem digit_zero (z : ℂ) : digit z 0 = round z := rfl
+
 theorem digit_succ (z : ℂ) (n : ℕ) :
     digit z (n + 1) = if rem z n = 0 then 0 else round (rem z n)⁻¹ := rfl
+
 theorem digit_succ_of_ne_zero {z : ℂ} {n : ℕ} (h : rem z n ≠ 0) :
     digit z (n + 1) = round (rem z n)⁻¹ := by simp [digit_succ, h]
+
 theorem digit_succ_of_eq_zero {z : ℂ} {n : ℕ} (h : rem z n = 0) :
     digit z (n + 1) = 0 := by simp [digit_succ, h]
+
 theorem digit_add_gaussianInt_zero (z : ℂ) (a : GaussianInt) :
     digit (z + (a : ℂ)) 0 = digit z 0 + a := round_add_gaussianInt z a
+
 @[simp, grind =] theorem digit_add_gaussianInt_succ (z : ℂ) (a : GaussianInt) (n : ℕ) :
     digit (z + (a : ℂ)) (n + 1) = digit z (n + 1) := by simp only [digit_succ, rem_add_gaussianInt]
+
 theorem digit_add_succ_eq_digit_rem (z : ℂ) (m n : ℕ) :
     digit z (m + n + 1) = digit (rem z m) (n + 1) := by simp only [digit_succ, rem_rem]
+
 theorem digit_succ_eq_digit_rem (z : ℂ) (n : ℕ) :
     digit z (n + 1) = digit (rem z n) 1 := by simpa using digit_add_succ_eq_digit_rem z n 0
+
 @[simp, grind =] theorem round_gaussMap (z : ℂ) : round (gaussMap z) = 0 :=
   mem_square_iff_round_eq_zero.mp (gaussMap_mem_square z)
+
 theorem digit_gaussMap_zero (z : ℂ) : digit (gaussMap z) 0 = 0 := round_gaussMap z
 
 /-- On `square`, applying `gaussMap` shifts the positive-index Hurwitz digits by one. -/
@@ -729,10 +805,12 @@ theorem two_le_norm_digit_succ {z : ℂ} {n : ℕ} (h : rem z n ≠ 0) :
     2 ≤ (digit z (n + 1)).norm := by
   rw [digit_succ_of_ne_zero h]
   exact two_le_norm_round_inv_of_mem_puncturedSquare ⟨rem_mem_square z n, h⟩
+
 theorem sqrt_two_le_norm_digit_succ {z : ℂ} {n : ℕ} (h : rem z n ≠ 0) :
     Real.sqrt 2 ≤ ‖(digit z (n + 1) : ℂ)‖ := by
   rw [digit_succ_of_ne_zero h]
   exact sqrt_two_le_norm_toComplex_round_inv_of_mem_puncturedSquare ⟨rem_mem_square z n, h⟩
+
 /-- For every non-Gaussian-rational complex number and every `n ≥ 1`,
 `√2 ≤ ‖(digit z n : ℂ)‖`. -/
 theorem sqrt_two_le_norm_digit_of_not_isGaussianRational {z : ℂ}
@@ -744,10 +822,14 @@ theorem sqrt_two_le_norm_digit_of_not_isGaussianRational {z : ℂ}
 /-! ### Nontrivial positive and negative witnesses -/
 
 theorem zero_notMem_puncturedSquare : (0 : ℂ) ∉ puncturedSquare := fun h ↦ h.2 rfl
+
 theorem neg_half_mem_square : (-1 / 2 : ℂ) ∈ square := by rw [mem_square_iff]; norm_num
+
 theorem half_notMem_square : (1 / 2 : ℂ) ∉ square := by rw [mem_square_iff]; norm_num
+
 theorem neg_half_I_mem_square : (-1 / 2 : ℂ) * Complex.I ∈ square := by
   rw [mem_square_iff]; norm_num
+
 theorem half_I_notMem_square : (1 / 2 : ℂ) * Complex.I ∉ square := by
   rw [mem_square_iff]; norm_num
 

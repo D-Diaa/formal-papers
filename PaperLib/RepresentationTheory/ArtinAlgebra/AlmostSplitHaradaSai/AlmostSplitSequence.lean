@@ -102,41 +102,54 @@ variable {C : Type*} [Category* C]
 /-- A morphism `f : X ⟶ Y` is **left minimal** when every endomorphism of its target fixing `f`
 on the right is an isomorphism. -/
 @[expose] def IsLeftMinimal {X Y : C} (f : X ⟶ Y) : Prop := ∀ b : Y ⟶ Y, f ≫ b = f → IsIso b
+
 /-- A morphism `g : X ⟶ Y` is **right minimal** when every endomorphism of its source fixing `g`
 on the left is an isomorphism. -/
 @[expose] def IsRightMinimal {X Y : C} (g : X ⟶ Y) : Prop := ∀ b : X ⟶ X, b ≫ g = g → IsIso b
 
 theorem isLeftMinimal_def {X Y : C} (f : X ⟶ Y) :
     IsLeftMinimal f = (∀ b : Y ⟶ Y, f ≫ b = f → IsIso b) := rfl
+
 theorem isRightMinimal_def {X Y : C} (g : X ⟶ Y) :
     IsRightMinimal g = (∀ b : X ⟶ X, b ≫ g = g → IsIso b) := rfl
+
 theorem isLeftMinimal_iff {X Y : C} {f : X ⟶ Y} :
     IsLeftMinimal f ↔ ∀ b : Y ⟶ Y, f ≫ b = f → IsIso b := Iff.rfl
+
 theorem isRightMinimal_iff {X Y : C} {g : X ⟶ Y} :
     IsRightMinimal g ↔ ∀ b : X ⟶ X, b ≫ g = g → IsIso b := Iff.rfl
+
 theorem IsLeftMinimal.isIso_of_comp_eq {X Y : C} {f : X ⟶ Y} (hf : IsLeftMinimal f)
     {b : Y ⟶ Y} (hb : f ≫ b = f) : IsIso b := hf b hb
+
 theorem IsRightMinimal.isIso_of_comp_eq {X Y : C} {g : X ⟶ Y} (hg : IsRightMinimal g)
     {b : X ⟶ X} (hb : b ≫ g = g) : IsIso b := hg b hb
+
 @[simp] theorem isLeftMinimal_op_iff {X Y : C} {f : X ⟶ Y} :
     IsLeftMinimal f.op ↔ IsRightMinimal f :=
   ⟨fun h b hb ↦ (isIso_op_iff b).mp (h b.op (Quiver.Hom.unop_inj (by simpa using hb))),
    fun h b hb ↦ (isIso_unop_iff b).mp (h b.unop (Quiver.Hom.op_inj (by simpa using hb)))⟩
+
 @[simp] theorem isRightMinimal_op_iff {X Y : C} {g : X ⟶ Y} :
     IsRightMinimal g.op ↔ IsLeftMinimal g :=
   ⟨fun h b hb ↦ (isIso_op_iff b).mp (h b.op (Quiver.Hom.unop_inj (by simpa using hb))),
    fun h b hb ↦ (isIso_unop_iff b).mp (h b.unop (Quiver.Hom.op_inj (by simpa using hb)))⟩
+
 @[simp] theorem isLeftMinimal_unop_iff {X Y : Cᵒᵖ} {f : X ⟶ Y} :
     IsLeftMinimal f.unop ↔ IsRightMinimal f := (isRightMinimal_op_iff (g := f.unop)).symm
+
 @[simp] theorem isRightMinimal_unop_iff {X Y : Cᵒᵖ} {g : X ⟶ Y} :
     IsRightMinimal g.unop ↔ IsLeftMinimal g := (isLeftMinimal_op_iff (f := g.unop)).symm
 
 @[simp] theorem isLeftMinimal_id (X : C) : IsLeftMinimal (𝟙 X) :=
   fun b hb ↦ (show b = 𝟙 X by simpa using hb) ▸ inferInstance
+
 @[simp] theorem isRightMinimal_id (X : C) : IsRightMinimal (𝟙 X) :=
   fun b hb ↦ (show b = 𝟙 X by simpa using hb) ▸ inferInstance
+
 theorem IsLeftMinimal.of_epi {X Y : C} (f : X ⟶ Y) [Epi f] : IsLeftMinimal f :=
   fun b hb ↦ ((cancel_epi f).mp (by simpa using hb) : b = 𝟙 Y) ▸ inferInstance
+
 theorem IsRightMinimal.of_mono {X Y : C} (g : X ⟶ Y) [Mono g] : IsRightMinimal g :=
   fun b hb ↦ ((cancel_mono g).mp (by simpa using hb) : b = 𝟙 X) ▸ inferInstance
 
@@ -145,12 +158,15 @@ theorem IsLeftMinimal.comp_iso {X Y Y' : C} {f : X ⟶ Y} (hf : IsLeftMinimal f)
   have : IsIso (e ≫ b ≫ inv e) := hf _ (by
     rw [← Category.assoc, ← Category.assoc, hb, Category.assoc]; simp)
   simpa using (inferInstance : IsIso (inv e ≫ (e ≫ b ≫ inv e) ≫ e))
+
 theorem IsLeftMinimal.iso_comp {X' X Y : C} {f : X ⟶ Y} (hf : IsLeftMinimal f)
     (e : X' ⟶ X) [IsIso e] : IsLeftMinimal (e ≫ f) :=
   fun b hb ↦ hf b (by rw [← cancel_epi e, ← Category.assoc]; exact hb)
+
 theorem IsRightMinimal.comp_iso {X Y Y' : C} {g : X ⟶ Y} (hg : IsRightMinimal g)
     (e : Y ⟶ Y') [IsIso e] : IsRightMinimal (g ≫ e) :=
   fun b hb ↦ hg b (by rw [← cancel_mono e, Category.assoc]; exact hb)
+
 theorem IsRightMinimal.iso_comp {X' X Y : C} {g : X ⟶ Y} (hg : IsRightMinimal g)
     (e : X' ⟶ X) [IsIso e] : IsRightMinimal (e ≫ g) := fun b hb ↦ by
   have : IsIso (inv e ≫ b ≫ e) := hg _ (by
@@ -160,12 +176,15 @@ theorem IsRightMinimal.iso_comp {X' X Y : C} {g : X ⟶ Y} (hg : IsRightMinimal 
 @[simp] theorem isLeftMinimal_comp_iso_iff {X Y Y' : C} {f : X ⟶ Y} (e : Y ⟶ Y') [IsIso e] :
     IsLeftMinimal (f ≫ e) ↔ IsLeftMinimal f :=
   ⟨fun h ↦ by simpa using h.comp_iso (inv e), fun h ↦ h.comp_iso e⟩
+
 @[simp] theorem isLeftMinimal_iso_comp_iff {X' X Y : C} {f : X ⟶ Y} (e : X' ⟶ X) [IsIso e] :
     IsLeftMinimal (e ≫ f) ↔ IsLeftMinimal f :=
   ⟨fun h ↦ by simpa using h.iso_comp (inv e), fun h ↦ h.iso_comp e⟩
+
 @[simp] theorem isRightMinimal_comp_iso_iff {X Y Y' : C} {g : X ⟶ Y} (e : Y ⟶ Y') [IsIso e] :
     IsRightMinimal (g ≫ e) ↔ IsRightMinimal g :=
   ⟨fun h ↦ by simpa using h.comp_iso (inv e), fun h ↦ h.comp_iso e⟩
+
 @[simp] theorem isRightMinimal_iso_comp_iff {X' X Y : C} {g : X ⟶ Y} (e : X' ⟶ X) [IsIso e] :
     IsRightMinimal (e ≫ g) ↔ IsRightMinimal g :=
   ⟨fun h ↦ by simpa using h.iso_comp (inv e), fun h ↦ h.iso_comp e⟩
@@ -182,40 +201,54 @@ right almost split. -/
 
 theorem isMinimalLeftAlmostSplit_def {X Y : C} (f : X ⟶ Y) :
     IsMinimalLeftAlmostSplit f = (IsLeftMinimal f ∧ IsLeftAlmostSplit f) := rfl
+
 theorem isMinimalRightAlmostSplit_def {X Y : C} (g : X ⟶ Y) :
     IsMinimalRightAlmostSplit g = (IsRightMinimal g ∧ IsRightAlmostSplit g) := rfl
+
 theorem isMinimalLeftAlmostSplit_iff {X Y : C} {f : X ⟶ Y} :
     IsMinimalLeftAlmostSplit f ↔ IsLeftMinimal f ∧ IsLeftAlmostSplit f := Iff.rfl
+
 theorem isMinimalRightAlmostSplit_iff {X Y : C} {g : X ⟶ Y} :
     IsMinimalRightAlmostSplit g ↔ IsRightMinimal g ∧ IsRightAlmostSplit g := Iff.rfl
 
 theorem IsMinimalLeftAlmostSplit.isLeftMinimal {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) : IsLeftMinimal f := hf.1
+
 theorem IsMinimalLeftAlmostSplit.isLeftAlmostSplit {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) : IsLeftAlmostSplit f := hf.2
+
 theorem IsMinimalRightAlmostSplit.isRightMinimal {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) : IsRightMinimal g := hg.1
+
 theorem IsMinimalRightAlmostSplit.isRightAlmostSplit {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) : IsRightAlmostSplit g := hg.2
+
 theorem IsMinimalLeftAlmostSplit.not_isSplitMono {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) : ¬ IsSplitMono f := hf.2.not_isSplitMono
+
 theorem IsMinimalRightAlmostSplit.not_isSplitEpi {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) : ¬ IsSplitEpi g := hg.2.not_isSplitEpi
+
 theorem IsMinimalLeftAlmostSplit.factors {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) (Z : C) (h : X ⟶ Z) (hh : ¬ IsSplitMono h) :
     ∃ t : Y ⟶ Z, f ≫ t = h := hf.2.factors Z h hh
+
 theorem IsMinimalRightAlmostSplit.factors {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) (Z : C) (h : Z ⟶ Y) (hh : ¬ IsSplitEpi h) :
     ∃ t : Z ⟶ X, t ≫ g = h := hg.2.factors Z h hh
+
 theorem IsMinimalLeftAlmostSplit.comp_iso {X Y Y' : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) (e : Y ⟶ Y') [IsIso e] :
     IsMinimalLeftAlmostSplit (f ≫ e) := ⟨hf.1.comp_iso e, hf.2.comp_iso e⟩
+
 theorem IsMinimalLeftAlmostSplit.iso_comp {X' X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) (e : X' ⟶ X) [IsIso e] :
     IsMinimalLeftAlmostSplit (e ≫ f) := ⟨hf.1.iso_comp e, hf.2.iso_comp e⟩
+
 theorem IsMinimalRightAlmostSplit.comp_iso {X Y Y' : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) (e : Y ⟶ Y') [IsIso e] :
     IsMinimalRightAlmostSplit (g ≫ e) := ⟨hg.1.comp_iso e, hg.2.comp_iso e⟩
+
 theorem IsMinimalRightAlmostSplit.iso_comp {X' X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) (e : X' ⟶ X) [IsIso e] :
     IsMinimalRightAlmostSplit (e ≫ g) := ⟨hg.1.iso_comp e, hg.2.iso_comp e⟩
@@ -223,24 +256,31 @@ theorem IsMinimalRightAlmostSplit.iso_comp {X' X Y : C} {g : X ⟶ Y}
 @[simp] theorem isMinimalLeftAlmostSplit_op_iff {X Y : C} {f : X ⟶ Y} :
     IsMinimalLeftAlmostSplit f.op ↔ IsMinimalRightAlmostSplit f := by
   simp [isMinimalLeftAlmostSplit_iff, isMinimalRightAlmostSplit_iff]
+
 @[simp] theorem isMinimalRightAlmostSplit_op_iff {X Y : C} {g : X ⟶ Y} :
     IsMinimalRightAlmostSplit g.op ↔ IsMinimalLeftAlmostSplit g := by
   simp [isMinimalLeftAlmostSplit_iff, isMinimalRightAlmostSplit_iff]
+
 @[simp] theorem isMinimalLeftAlmostSplit_unop_iff {X Y : Cᵒᵖ} {f : X ⟶ Y} :
     IsMinimalLeftAlmostSplit f.unop ↔ IsMinimalRightAlmostSplit f :=
   (isMinimalRightAlmostSplit_op_iff (g := f.unop)).symm
+
 @[simp] theorem isMinimalRightAlmostSplit_unop_iff {X Y : Cᵒᵖ} {g : X ⟶ Y} :
     IsMinimalRightAlmostSplit g.unop ↔ IsMinimalLeftAlmostSplit g :=
   (isMinimalLeftAlmostSplit_op_iff (f := g.unop)).symm
+
 @[simp] theorem isMinimalLeftAlmostSplit_comp_iso_iff {X Y Y' : C} {f : X ⟶ Y} (e : Y ⟶ Y')
     [IsIso e] : IsMinimalLeftAlmostSplit (f ≫ e) ↔ IsMinimalLeftAlmostSplit f := by
   simp [isMinimalLeftAlmostSplit_iff]
+
 @[simp] theorem isMinimalLeftAlmostSplit_iso_comp_iff {X' X Y : C} {f : X ⟶ Y} (e : X' ⟶ X)
     [IsIso e] : IsMinimalLeftAlmostSplit (e ≫ f) ↔ IsMinimalLeftAlmostSplit f := by
   simp [isMinimalLeftAlmostSplit_iff]
+
 @[simp] theorem isMinimalRightAlmostSplit_comp_iso_iff {X Y Y' : C} {g : X ⟶ Y} (e : Y ⟶ Y')
     [IsIso e] : IsMinimalRightAlmostSplit (g ≫ e) ↔ IsMinimalRightAlmostSplit g := by
   simp [isMinimalRightAlmostSplit_iff]
+
 @[simp] theorem isMinimalRightAlmostSplit_iso_comp_iff {X' X Y : C} {g : X ⟶ Y} (e : X' ⟶ X)
     [IsIso e] : IsMinimalRightAlmostSplit (e ≫ g) ↔ IsMinimalRightAlmostSplit g := by
   simp [isMinimalRightAlmostSplit_iff]
@@ -248,15 +288,20 @@ theorem IsMinimalRightAlmostSplit.iso_comp {X' X Y : C} {g : X ⟶ Y}
 theorem IsMinimalLeftAlmostSplit.indecomposable [HasZeroMorphisms C] [HasBinaryBiproducts C]
     {X Y : C} {f : X ⟶ Y} (hf : IsMinimalLeftAlmostSplit f) : Indecomposable X :=
   hf.2.indecomposable
+
 theorem IsMinimalRightAlmostSplit.indecomposable [HasZeroMorphisms C] [HasBinaryBiproducts C]
     {X Y : C} {g : X ⟶ Y} (hg : IsMinimalRightAlmostSplit g) : Indecomposable Y :=
   hg.2.indecomposable
+
 theorem IsMinimalLeftAlmostSplit.isLocalRing_end [Preadditive C] {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) : IsLocalRing (End X) := hf.2.isLocalRing_end
+
 theorem IsMinimalRightAlmostSplit.isLocalRing_end [Preadditive C] {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) : IsLocalRing (End Y) := hg.2.isLocalRing_end
+
 theorem IsMinimalLeftAlmostSplit.mem_jacobsonRadical [Preadditive C] {X Y : C} {f : X ⟶ Y}
     (hf : IsMinimalLeftAlmostSplit f) : f ∈ jacobsonRadical X Y := hf.2.mem_jacobsonRadical
+
 theorem IsMinimalRightAlmostSplit.mem_jacobsonRadical [Preadditive C] {X Y : C} {g : X ⟶ Y}
     (hg : IsMinimalRightAlmostSplit g) : g ∈ jacobsonRadical X Y := hg.2.mem_jacobsonRadical
 
@@ -274,10 +319,12 @@ theorem isAlmostSplitSequence_iff [HasZeroMorphisms C] (S : ShortComplex C) :
     IsAlmostSplitSequence S ↔ S.ShortExact ∧ IsLeftAlmostSplit S.f ∧ IsRightAlmostSplit S.g :=
   ⟨fun h ↦ ⟨h.shortExact, h.isLeftAlmostSplit_f, h.isRightAlmostSplit_g⟩,
     fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 theorem isAlmostSplitSequence_iff_minimal_right [Abelian C] (S : ShortComplex C) :
     IsAlmostSplitSequence S ↔ S.ShortExact ∧ IsMinimalRightAlmostSplit S.g :=
   ⟨fun h ↦ ⟨h.shortExact, fun b hb ↦ h.isIso_of_comp_g_eq b hb, h.isRightAlmostSplit_g⟩,
     fun ⟨hS, hg⟩ ↦ hS.isAlmostSplit_of_isRightAlmostSplit hg.2 hg.1⟩
+
 theorem isAlmostSplitSequence_iff_minimal_left [Abelian C] (S : ShortComplex C) :
     IsAlmostSplitSequence S ↔ S.ShortExact ∧ IsMinimalLeftAlmostSplit S.f :=
   ⟨fun h ↦ ⟨h.shortExact, fun b hb ↦ h.isIso_of_f_comp_eq b hb, h.isLeftAlmostSplit_f⟩,
@@ -286,29 +333,37 @@ theorem isAlmostSplitSequence_iff_minimal_left [Abelian C] (S : ShortComplex C) 
 theorem IsAlmostSplitSequence.not_split [Preadditive C] {S : ShortComplex C}
     (hS : IsAlmostSplitSequence S) : IsEmpty S.Splitting :=
   isEmpty_splitting_of_isRightAlmostSplit hS.isRightAlmostSplit_g
+
 theorem IsAlmostSplitSequence.indecomposable_X₁ [HasZeroMorphisms C] [HasBinaryBiproducts C]
     {S : ShortComplex C} (hS : IsAlmostSplitSequence S) : Indecomposable S.X₁ :=
   hS.isLeftAlmostSplit_f.indecomposable
+
 theorem IsAlmostSplitSequence.indecomposable_X₃ [HasZeroMorphisms C] [HasBinaryBiproducts C]
     {S : ShortComplex C} (hS : IsAlmostSplitSequence S) : Indecomposable S.X₃ :=
   hS.isRightAlmostSplit_g.indecomposable
+
 theorem IsAlmostSplitSequence.not_projective_X₃ [HasZeroMorphisms C] {S : ShortComplex C}
     (hS : IsAlmostSplitSequence S) : ¬ Projective S.X₃ :=
   ShortComplex.IsAlmostSplit.not_projective_X₃ hS
+
 theorem IsAlmostSplitSequence.not_injective_X₁ [HasZeroMorphisms C] {S : ShortComplex C}
     (hS : IsAlmostSplitSequence S) : ¬ Injective S.X₁ :=
   ShortComplex.IsAlmostSplit.not_injective_X₁ hS
+
 theorem IsAlmostSplitSequence.isMinimalLeftAlmostSplit_f [Preadditive C] [Balanced C]
     {S : ShortComplex C} (hS : IsAlmostSplitSequence S) : IsMinimalLeftAlmostSplit S.f :=
   ⟨fun b hb ↦ hS.isIso_of_f_comp_eq b hb, hS.isLeftAlmostSplit_f⟩
+
 theorem IsAlmostSplitSequence.isMinimalRightAlmostSplit_g [Preadditive C] [Balanced C]
     {S : ShortComplex C} (hS : IsAlmostSplitSequence S) : IsMinimalRightAlmostSplit S.g :=
   ⟨fun b hb ↦ hS.isIso_of_comp_g_eq b hb, hS.isRightAlmostSplit_g⟩
 
 theorem isAlmostSplitSequence_op_iff [HasZeroMorphisms C] (S : ShortComplex C) :
     IsAlmostSplitSequence S.op ↔ IsAlmostSplitSequence S := ShortComplex.isAlmostSplit_op_iff
+
 theorem isAlmostSplitSequence_unop_iff [HasZeroMorphisms C] (S : ShortComplex Cᵒᵖ) :
     IsAlmostSplitSequence S.unop ↔ IsAlmostSplitSequence S := ShortComplex.isAlmostSplit_unop_iff
+
 theorem isAlmostSplitSequence_iff_of_iso [HasZeroMorphisms C] {S₁ S₂ : ShortComplex C}
     (e : S₁ ≅ S₂) : IsAlmostSplitSequence S₁ ↔ IsAlmostSplitSequence S₂ :=
   ShortComplex.isAlmostSplit_iff_of_iso e
@@ -575,13 +630,16 @@ variable [Balanced C] {S : ShortComplex C} {W : C}
 theorem IsAlmostSplitSequence.isIrreducibleMorphism_comp_g (hS : IsAlmostSplitSequence S)
     (hW : ¬ IsZero W) (i : W ⟶ S.X₂) [IsSplitMono i] : IsIrreducibleMorphism (i ≫ S.g) :=
   ShortComplex.IsAlmostSplit.isIrreducibleMorphism_comp_g hS hW i
+
 theorem IsAlmostSplitSequence.isIrreducibleMorphism_f_comp (hS : IsAlmostSplitSequence S)
     (hW : ¬ IsZero W) (p : S.X₂ ⟶ W) [IsSplitEpi p] : IsIrreducibleMorphism (S.f ≫ p) :=
   ShortComplex.IsAlmostSplit.isIrreducibleMorphism_f_comp hS hW p
+
 theorem IsAlmostSplitSequence.isIrreducibleMorphism_iff_exists_isSplitMono
     (hS : IsAlmostSplitSequence S) (hW : ¬ IsZero W) (g : W ⟶ S.X₃) :
     IsIrreducibleMorphism g ↔ ∃ i : W ⟶ S.X₂, IsSplitMono i ∧ i ≫ S.g = g :=
   ShortComplex.IsAlmostSplit.isIrreducibleMorphism_iff_exists_isSplitMono hS hW g
+
 theorem IsAlmostSplitSequence.isIrreducibleMorphism_iff_exists_isSplitEpi
     (hS : IsAlmostSplitSequence S) (hW : ¬ IsZero W) (f : S.X₁ ⟶ W) :
     IsIrreducibleMorphism f ↔ ∃ p : S.X₂ ⟶ W, IsSplitEpi p ∧ S.f ≫ p = f :=

@@ -64,6 +64,7 @@ theorem isHomDendriform_def (prec succ : A →ₗ[R] A →ₗ[R] A) (homMap : A 
       ((∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (prec y z + succ y z)) ∧
         (∀ x y z : A, prec (succ x y) (homMap z) = succ (homMap x) (prec y z)) ∧
         ∀ x y z : A, succ (homMap x) (succ y z) = succ (prec x y + succ x y) (homMap z)) := by rfl
+
 lemma isHomDendriform_iff {prec succ : A →ₗ[R] A →ₗ[R] A} {homMap : A →ₗ[R] A} :
     IsHomDendriform prec succ homMap ↔
       (∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (prec y z + succ y z)) ∧
@@ -127,16 +128,23 @@ theorem isHomDendriform (D : HomDendriformAlgebra R A) : IsHomDendriform D.prec 
 /-- Trivial Hom-dendriform algebra structure on $A$ with $\prec = 0$, $\succ = 0$, $\alpha = 0$. -/
 def zero : HomDendriformAlgebra R A :=
   ⟨0, 0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 theorem zero_def :
     (zero : HomDendriformAlgebra R A) =
       ⟨0, 0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩ := by rfl
+
 /-- Zero instance on `HomDendriformAlgebra R A`. -/
 instance instZero : Zero (HomDendriformAlgebra R A) := ⟨zero⟩
+
 /-- Default inhabited instance on `HomDendriformAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (HomDendriformAlgebra R A) := ⟨0⟩
+
 @[simp, grind =] theorem zero_eq_zero : (zero : HomDendriformAlgebra R A) = 0 := by rfl
+
 @[simp, grind =] theorem zero_prec : (0 : HomDendriformAlgebra R A).prec = 0 := by rfl
+
 @[simp, grind =] theorem zero_succ : (0 : HomDendriformAlgebra R A).succ = 0 := by rfl
+
 @[simp, grind =] theorem zero_homMap : (0 : HomDendriformAlgebra R A).homMap = 0 := by rfl
 
 /-- The opposite Hom-dendriform algebra $D^{\mathrm{op}}$ with $x \prec^{\mathrm{op}} y =
@@ -145,35 +153,47 @@ def op (D : HomDendriformAlgebra R A) : HomDendriformAlgebra R A :=
   ⟨D.succ.flip, D.prec.flip, D.homMap, (isHomDendriform_iff.mp D.isHomDendriform.op).1,
     (isHomDendriform_iff.mp D.isHomDendriform.op).2.1,
     (isHomDendriform_iff.mp D.isHomDendriform.op).2.2⟩
+
 theorem op_def (D : HomDendriformAlgebra R A) :
     D.op = ⟨D.succ.flip, D.prec.flip, D.homMap, (isHomDendriform_iff.mp D.isHomDendriform.op).1,
       (isHomDendriform_iff.mp D.isHomDendriform.op).2.1,
       (isHomDendriform_iff.mp D.isHomDendriform.op).2.2⟩ := by rfl
+
 theorem op_prec (D : HomDendriformAlgebra R A) : D.op.prec = D.succ.flip := by rfl
+
 theorem op_succ (D : HomDendriformAlgebra R A) : D.op.succ = D.prec.flip := by rfl
+
 @[simp, grind =] theorem op_prec_apply (D : HomDendriformAlgebra R A) (x y : A) :
     D.op.prec x y = D.succ y x := by rfl
+
 @[simp, grind =] theorem op_succ_apply (D : HomDendriformAlgebra R A) (x y : A) :
     D.op.succ x y = D.prec y x := by rfl
+
 @[simp, grind =] theorem op_homMap (D : HomDendriformAlgebra R A) :
     D.op.homMap = D.homMap := by rfl
+
 @[simp, grind =] theorem op_op (D : HomDendriformAlgebra R A) : D.op.op = D :=
   HomDendriformAlgebra.ext (by ext x y; rfl) (by ext x y; rfl) (by rfl)
 
 /-- Involutive equivalence sending each Hom-dendriform algebra on $A$ to its opposite. -/
 def opEquiv : HomDendriformAlgebra R A ≃ HomDendriformAlgebra R A := ⟨op, op, op_op, op_op⟩
+
 theorem opEquiv_def :
     (opEquiv : HomDendriformAlgebra R A ≃ HomDendriformAlgebra R A) =
       ⟨op, op, op_op, op_op⟩ := by rfl
+
 @[simp, grind =] theorem opEquiv_apply (D : HomDendriformAlgebra R A) :
     opEquiv D = D.op := by rfl
+
 @[simp, grind =] theorem opEquiv_symm :
     (opEquiv : HomDendriformAlgebra R A ≃ HomDendriformAlgebra R A).symm = opEquiv := by rfl
 
 /-- A Hom-dendriform algebra $D$ is symmetric if $x \prec y = y \succ x$ for all $x, y \in A$. -/
 def IsSymmetric (D : HomDendriformAlgebra R A) : Prop := ∀ x y : A, D.prec x y = D.succ y x
+
 theorem isSymmetric_def (D : HomDendriformAlgebra R A) :
     D.IsSymmetric = ∀ x y : A, D.prec x y = D.succ y x := by rfl
+
 theorem isSymmetric_iff {D : HomDendriformAlgebra R A} :
     D.IsSymmetric ↔ ∀ x y : A, D.prec x y = D.succ y x := Iff.rfl
 
@@ -181,10 +201,12 @@ theorem isSymmetric_iff {D : HomDendriformAlgebra R A} :
 def IsMultiplicative (D : HomDendriformAlgebra R A) : Prop :=
   (∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
     ∀ x y : A, D.homMap (D.succ x y) = D.succ (D.homMap x) (D.homMap y)
+
 theorem isMultiplicative_def (D : HomDendriformAlgebra R A) :
     D.IsMultiplicative =
       ((∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
         ∀ x y : A, D.homMap (D.succ x y) = D.succ (D.homMap x) (D.homMap y)) := by rfl
+
 theorem isMultiplicative_iff {D : HomDendriformAlgebra R A} :
     D.IsMultiplicative ↔
       (∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
@@ -192,7 +214,9 @@ theorem isMultiplicative_iff {D : HomDendriformAlgebra R A} :
 
 /-- Total multiplication $x *_D y = x \prec y + x \succ y$ of a Hom-dendriform algebra $D$. -/
 def totalMul (D : HomDendriformAlgebra R A) : A →ₗ[R] A →ₗ[R] A := D.prec + D.succ
+
 theorem totalMul_def (D : HomDendriformAlgebra R A) : D.totalMul = D.prec + D.succ := by rfl
+
 @[simp, grind =] theorem totalMul_apply (D : HomDendriformAlgebra R A) (x y : A) :
     D.totalMul x y = D.prec x y + D.succ x y := by rfl
 
@@ -214,17 +238,23 @@ open Dialgebra
 /-- Untwisted embedding of a dendriform algebra with $\alpha = \mathrm{id}_A$. -/
 def toHomDendriformAlgebra (D : DendriformAlgebra R A) : HomDendriformAlgebra R A :=
   ⟨D.prec, D.succ, LinearMap.id, D.prec_prec, D.prec_succ, D.succ_succ⟩
+
 theorem toHomDendriformAlgebra_def (D : DendriformAlgebra R A) :
     D.toHomDendriformAlgebra =
       ⟨D.prec, D.succ, LinearMap.id, D.prec_prec, D.prec_succ, D.succ_succ⟩ := by rfl
+
 theorem toHomDendriformAlgebra_prec (D : DendriformAlgebra R A) :
     D.toHomDendriformAlgebra.prec = D.prec := by rfl
+
 theorem toHomDendriformAlgebra_succ (D : DendriformAlgebra R A) :
     D.toHomDendriformAlgebra.succ = D.succ := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_prec_apply (D : DendriformAlgebra R A) (x y : A) :
     D.toHomDendriformAlgebra.prec x y = D.prec x y := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_succ_apply (D : DendriformAlgebra R A) (x y : A) :
     D.toHomDendriformAlgebra.succ x y = D.succ x y := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_homMap (D : DendriformAlgebra R A) :
     D.toHomDendriformAlgebra.homMap = LinearMap.id := by rfl
 
@@ -243,18 +273,23 @@ def yauTwist (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
   succ_succ' x y z := by
     rcases isDendriformHom_iff.mp hα with ⟨_, hs⟩; simp only [LinearMap.compr₂_apply]
     rw [← hs x (D.succ y z), ← map_add, ← hs (D.prec x y + D.succ x y) z, D.succ_succ]
+
 theorem yauTwist_prec (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsDendriformHom D.prec D.succ D.prec D.succ α) :
     (D.yauTwist α hα).prec = D.prec.compr₂ α := by rfl
+
 theorem yauTwist_succ (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsDendriformHom D.prec D.succ D.prec D.succ α) :
     (D.yauTwist α hα).succ = D.succ.compr₂ α := by rfl
+
 @[simp, grind =] theorem yauTwist_prec_apply (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsDendriformHom D.prec D.succ D.prec D.succ α) (x y : A) :
     (D.yauTwist α hα).prec x y = α (D.prec x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_succ_apply (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsDendriformHom D.prec D.succ D.prec D.succ α) (x y : A) :
     (D.yauTwist α hα).succ x y = α (D.succ x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_homMap (D : DendriformAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsDendriformHom D.prec D.succ D.prec D.succ α) : (D.yauTwist α hα).homMap = α := by rfl
 
@@ -281,11 +316,13 @@ satisfy the Hom-Zinbiel identity if $(x \circ y) \circ \alpha(z) = \alpha(x) \ci
 \alpha(x) \circ (z \circ y)$. -/
 def IsHomZinbiel (prec : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) : Prop :=
   ∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (prec y z) + prec (homMap x) (prec z y)
+
 theorem isHomZinbiel_def (prec : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) :
     IsHomZinbiel prec homMap =
       ∀ x y z : A,
         prec (prec x y) (homMap z) =
           prec (homMap x) (prec y z) + prec (homMap x) (prec z y) := by rfl
+
 lemma isHomZinbiel_iff {prec : A →ₗ[R] A →ₗ[R] A} {homMap : A →ₗ[R] A} :
     IsHomZinbiel prec homMap ↔
       ∀ x y z : A,
@@ -326,22 +363,30 @@ theorem isHomZinbiel (Z : HomZinbielAlgebra R A) : IsHomZinbiel Z.prec Z.homMap 
 
 /-- Trivial Hom-Zinbiel algebra structure on $A$ with $\circ = 0$ and $\alpha = 0$. -/
 def zero : HomZinbielAlgebra R A := ⟨0, 0, fun _ _ _ ↦ (add_zero 0).symm⟩
+
 theorem zero_def :
     (zero : HomZinbielAlgebra R A) = ⟨0, 0, fun _ _ _ ↦ (add_zero 0).symm⟩ := by rfl
+
 /-- Zero instance on `HomZinbielAlgebra R A`. -/
 instance instZero : Zero (HomZinbielAlgebra R A) := ⟨zero⟩
+
 /-- Default inhabited instance on `HomZinbielAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (HomZinbielAlgebra R A) := ⟨0⟩
+
 @[simp, grind =] theorem zero_eq_zero : (zero : HomZinbielAlgebra R A) = 0 := by rfl
+
 @[simp, grind =] theorem zero_prec : (0 : HomZinbielAlgebra R A).prec = 0 := by rfl
+
 @[simp, grind =] theorem zero_homMap : (0 : HomZinbielAlgebra R A).homMap = 0 := by rfl
 
 /-- A Hom-Zinbiel algebra $Z$ is multiplicative if $\alpha$ preserves $\circ$. -/
 def IsMultiplicative (Z : HomZinbielAlgebra R A) : Prop :=
   ∀ x y : A, Z.homMap (Z.prec x y) = Z.prec (Z.homMap x) (Z.homMap y)
+
 theorem isMultiplicative_def (Z : HomZinbielAlgebra R A) :
     Z.IsMultiplicative =
       ∀ x y : A, Z.homMap (Z.prec x y) = Z.prec (Z.homMap x) (Z.homMap y) := by rfl
+
 theorem isMultiplicative_iff {Z : HomZinbielAlgebra R A} :
     Z.IsMultiplicative ↔ ∀ x y : A, Z.homMap (Z.prec x y) = Z.prec (Z.homMap x) (Z.homMap y) :=
   Iff.rfl
@@ -359,14 +404,19 @@ def toHomDendriformAlgebra (Z : HomZinbielAlgebra R A) : HomDendriformAlgebra R 
   prec_prec' x y z := by simp only [LinearMap.flip_apply, map_add, Z.prec_prec x y z]
   prec_succ' x y z := by simpa only [LinearMap.flip_apply] using Z.prec_prec_homMap_comm y x z
   succ_succ' x y z := by simp only [LinearMap.flip_apply]; rw [map_add, Z.prec_prec z y x, add_comm]
+
 theorem toHomDendriformAlgebra_prec (Z : HomZinbielAlgebra R A) :
     Z.toHomDendriformAlgebra.prec = Z.prec := by rfl
+
 theorem toHomDendriformAlgebra_succ (Z : HomZinbielAlgebra R A) :
     Z.toHomDendriformAlgebra.succ = Z.prec.flip := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_prec_apply (Z : HomZinbielAlgebra R A) (x y : A) :
     Z.toHomDendriformAlgebra.prec x y = Z.prec x y := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_succ_apply (Z : HomZinbielAlgebra R A) (x y : A) :
     Z.toHomDendriformAlgebra.succ x y = Z.prec y x := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_homMap (Z : HomZinbielAlgebra R A) :
     Z.toHomDendriformAlgebra.homMap = Z.homMap := by rfl
 
@@ -376,7 +426,9 @@ theorem isSymmetric_toHomDendriformAlgebra (Z : HomZinbielAlgebra R A) :
 
 /-- Symmetrized product $x *_Z y = x \circ y + y \circ x$ of a Hom-Zinbiel algebra $Z$. -/
 def totalMul (Z : HomZinbielAlgebra R A) : A →ₗ[R] A →ₗ[R] A := Z.prec + Z.prec.flip
+
 theorem totalMul_def (Z : HomZinbielAlgebra R A) : Z.totalMul = Z.prec + Z.prec.flip := by rfl
+
 @[simp, grind =] theorem totalMul_apply (Z : HomZinbielAlgebra R A) (x y : A) :
     Z.totalMul x y = Z.prec x y + Z.prec y x := by rfl
 
@@ -397,10 +449,13 @@ namespace HomDendriformAlgebra.IsSymmetric
 def toHomZinbielAlgebra {D : HomDendriformAlgebra R A} (hD : D.IsSymmetric) :
     HomZinbielAlgebra R A :=
   ⟨D.prec, D.homMap, fun x y z ↦ by rw [D.prec_prec x y z, ← hD z y, map_add]⟩
+
 @[simp, grind =] theorem toHomZinbielAlgebra_prec {D : HomDendriformAlgebra R A}
     (hD : D.IsSymmetric) : hD.toHomZinbielAlgebra.prec = D.prec := by rfl
+
 @[simp, grind =] theorem toHomZinbielAlgebra_homMap {D : HomDendriformAlgebra R A}
     (hD : D.IsSymmetric) : hD.toHomZinbielAlgebra.homMap = D.homMap := by rfl
+
 @[simp, grind =] theorem toHomDendriformAlgebra_toHomZinbielAlgebra {D : HomDendriformAlgebra R A}
     (hD : D.IsSymmetric) : hD.toHomZinbielAlgebra.toHomDendriformAlgebra = D :=
   HomDendriformAlgebra.ext (by rfl) (LinearMap.ext₂ fun x y ↦ hD y x) (by rfl)
@@ -422,6 +477,7 @@ def equivSymmetricHomDendriform :
   invFun D := D.2.toHomZinbielAlgebra
   left_inv Z := Z.toHomZinbielAlgebra_toHomDendriformAlgebra
   right_inv D := Subtype.ext D.2.toHomDendriformAlgebra_toHomZinbielAlgebra
+
 theorem equivSymmetricHomDendriform_def :
     (equivSymmetricHomDendriform :
       HomZinbielAlgebra R A ≃ { D : HomDendriformAlgebra R A // D.IsSymmetric }) =
@@ -429,9 +485,11 @@ theorem equivSymmetricHomDendriform_def :
         fun D ↦ D.2.toHomZinbielAlgebra,
         fun Z ↦ Z.toHomZinbielAlgebra_toHomDendriformAlgebra,
         fun D ↦ Subtype.ext D.2.toHomDendriformAlgebra_toHomZinbielAlgebra⟩ := by rfl
+
 @[simp, grind =] theorem equivSymmetricHomDendriform_apply (Z : HomZinbielAlgebra R A) :
     equivSymmetricHomDendriform Z =
       ⟨Z.toHomDendriformAlgebra, Z.isSymmetric_toHomDendriformAlgebra⟩ := by rfl
+
 @[simp, grind =] theorem equivSymmetricHomDendriform_symm_apply
     (D : { D : HomDendriformAlgebra R A // D.IsSymmetric }) :
     equivSymmetricHomDendriform.symm D = D.2.toHomZinbielAlgebra := by rfl
@@ -447,10 +505,13 @@ open Dialgebra
 /-- Untwisted embedding of a Zinbiel algebra with $\alpha = \mathrm{id}_A$. -/
 def toHomZinbielAlgebra (Z : ZinbielAlgebra R A) : HomZinbielAlgebra R A :=
   ⟨Z.prec, LinearMap.id, fun x y z ↦ by simp only [LinearMap.id_apply]; rw [Z.prec_prec, map_add]⟩
+
 theorem toHomZinbielAlgebra_prec (Z : ZinbielAlgebra R A) :
     Z.toHomZinbielAlgebra.prec = Z.prec := by rfl
+
 @[simp, grind =] theorem toHomZinbielAlgebra_prec_apply (Z : ZinbielAlgebra R A) (x y : A) :
     Z.toHomZinbielAlgebra.prec x y = Z.prec x y := by rfl
+
 @[simp, grind =] theorem toHomZinbielAlgebra_homMap (Z : ZinbielAlgebra R A) :
     Z.toHomZinbielAlgebra.homMap = LinearMap.id := by rfl
 
@@ -463,11 +524,14 @@ def yauTwist (Z : ZinbielAlgebra R A) (α : A →ₗ[R] A)
     have hp := isZinbielHom_iff.mp hα; simp only [LinearMap.compr₂_apply]
     rw [← hp (Z.prec x y) z, ← hp x (Z.prec y z), ← hp x (Z.prec z y), Z.prec_prec,
       map_add, map_add, map_add]
+
 theorem yauTwist_prec (Z : ZinbielAlgebra R A) (α : A →ₗ[R] A) (hα : IsZinbielHom Z.prec Z.prec α) :
     (Z.yauTwist α hα).prec = Z.prec.compr₂ α := by rfl
+
 @[simp, grind =] theorem yauTwist_prec_apply (Z : ZinbielAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsZinbielHom Z.prec Z.prec α) (x y : A) :
     (Z.yauTwist α hα).prec x y = α (Z.prec x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_homMap (Z : ZinbielAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsZinbielHom Z.prec Z.prec α) : (Z.yauTwist α hα).homMap = α := by rfl
 
@@ -493,10 +557,12 @@ if $(x * y) \succ z = x \succ (y \succ z)$ and $(x * y) * z = x * (y * z)$. -/
 def IsLeftDipterous (mul succ : A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y z : A, succ (mul x y) z = succ x (succ y z)) ∧
     ∀ x y z : A, mul (mul x y) z = mul x (mul y z)
+
 theorem isLeftDipterous_def (mul succ : A →ₗ[R] A →ₗ[R] A) :
     IsLeftDipterous mul succ =
       ((∀ x y z : A, succ (mul x y) z = succ x (succ y z)) ∧
         ∀ x y z : A, mul (mul x y) z = mul x (mul y z)) := by rfl
+
 lemma isLeftDipterous_iff {mul succ : A →ₗ[R] A →ₗ[R] A} :
     IsLeftDipterous mul succ ↔
       (∀ x y z : A, succ (mul x y) z = succ x (succ y z)) ∧
@@ -519,14 +585,18 @@ namespace LeftDipterousAlgebra
 /-- Identity $(x * y) \succ z = x \succ (y \succ z)$. -/
 theorem succ_mul (D : LeftDipterousAlgebra R A) (x y z : A) :
     D.succ (D.mul x y) z = D.succ x (D.succ y z) := D.succ_mul' x y z
+
 /-- Associativity $(x * y) * z = x * (y * z)$ of `D.mul`. -/
 protected theorem mul_assoc (D : LeftDipterousAlgebra R A) (x y z : A) :
     D.mul (D.mul x y) z = D.mul x (D.mul y z) := D.mul_assoc' x y z
+
 /-- The underlying operations of a `LeftDipterousAlgebra` satisfy `IsLeftDipterous`. -/
 theorem isLeftDipterous (D : LeftDipterousAlgebra R A) : IsLeftDipterous D.mul D.succ :=
   ⟨D.succ_mul', D.mul_assoc'⟩
+
 /-- Zero instance on `LeftDipterousAlgebra R A`. -/
 instance instZero : Zero (LeftDipterousAlgebra R A) := ⟨⟨0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩⟩
+
 /-- Default inhabited instance on `LeftDipterousAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (LeftDipterousAlgebra R A) := ⟨0⟩
 
@@ -540,11 +610,13 @@ def IsLeftDipterousHom (D₁ : LeftDipterousAlgebra R A) (D₂ : LeftDipterousAl
     (f : A →ₗ[R] B) : Prop :=
   (∀ x y : A, f (D₁.mul x y) = D₂.mul (f x) (f y)) ∧
     ∀ x y : A, f (D₁.succ x y) = D₂.succ (f x) (f y)
+
 theorem isLeftDipterousHom_def (D₁ : LeftDipterousAlgebra R A) (D₂ : LeftDipterousAlgebra R B)
     (f : A →ₗ[R] B) :
     IsLeftDipterousHom D₁ D₂ f =
       ((∀ x y : A, f (D₁.mul x y) = D₂.mul (f x) (f y)) ∧
         ∀ x y : A, f (D₁.succ x y) = D₂.succ (f x) (f y)) := by rfl
+
 lemma isLeftDipterousHom_iff {D₁ : LeftDipterousAlgebra R A}
     {D₂ : LeftDipterousAlgebra R B} {f : A →ₗ[R] B} :
     IsLeftDipterousHom D₁ D₂ f ↔
@@ -558,10 +630,12 @@ if $(x \prec y) \prec z = x \prec (y * z)$ and $(x * y) * z = x * (y * z)$. -/
 def IsRightDipterous (prec mul : A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y z : A, prec (prec x y) z = prec x (mul y z)) ∧
     ∀ x y z : A, mul (mul x y) z = mul x (mul y z)
+
 theorem isRightDipterous_def (prec mul : A →ₗ[R] A →ₗ[R] A) :
     IsRightDipterous prec mul =
       ((∀ x y z : A, prec (prec x y) z = prec x (mul y z)) ∧
         ∀ x y z : A, mul (mul x y) z = mul x (mul y z)) := by rfl
+
 lemma isRightDipterous_iff {prec mul : A →ₗ[R] A →ₗ[R] A} :
     IsRightDipterous prec mul ↔
       (∀ x y z : A, prec (prec x y) z = prec x (mul y z)) ∧
@@ -584,14 +658,18 @@ namespace RightDipterousAlgebra
 /-- Identity $(x \prec y) \prec z = x \prec (y * z)$. -/
 theorem prec_prec (D : RightDipterousAlgebra R A) (x y z : A) :
     D.prec (D.prec x y) z = D.prec x (D.mul y z) := D.prec_prec' x y z
+
 /-- Associativity $(x * y) * z = x * (y * z)$ of `D.mul`. -/
 protected theorem mul_assoc (D : RightDipterousAlgebra R A) (x y z : A) :
     D.mul (D.mul x y) z = D.mul x (D.mul y z) := D.mul_assoc' x y z
+
 /-- The underlying operations of a `RightDipterousAlgebra` satisfy `IsRightDipterous`. -/
 theorem isRightDipterous (D : RightDipterousAlgebra R A) : IsRightDipterous D.prec D.mul :=
   ⟨D.prec_prec', D.mul_assoc'⟩
+
 /-- Zero instance on `RightDipterousAlgebra R A`. -/
 instance instZero : Zero (RightDipterousAlgebra R A) := ⟨⟨0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩⟩
+
 /-- Default inhabited instance on `RightDipterousAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (RightDipterousAlgebra R A) := ⟨0⟩
 
@@ -605,11 +683,13 @@ def IsRightDipterousHom (D₁ : RightDipterousAlgebra R A) (D₂ : RightDipterou
     (f : A →ₗ[R] B) : Prop :=
   (∀ x y : A, f (D₁.prec x y) = D₂.prec (f x) (f y)) ∧
     ∀ x y : A, f (D₁.mul x y) = D₂.mul (f x) (f y)
+
 theorem isRightDipterousHom_def (D₁ : RightDipterousAlgebra R A) (D₂ : RightDipterousAlgebra R B)
     (f : A →ₗ[R] B) :
     IsRightDipterousHom D₁ D₂ f =
       ((∀ x y : A, f (D₁.prec x y) = D₂.prec (f x) (f y)) ∧
         ∀ x y : A, f (D₁.mul x y) = D₂.mul (f x) (f y)) := by rfl
+
 lemma isRightDipterousHom_iff {D₁ : RightDipterousAlgebra R A}
     {D₂ : RightDipterousAlgebra R B} {f : A →ₗ[R] B} :
     IsRightDipterousHom D₁ D₂ f ↔
@@ -624,10 +704,12 @@ $(x * y) * \alpha(z) = \alpha(x) * (y * z)$. -/
 def IsLeftHomDipterous (mul succ : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) : Prop :=
   (∀ x y z : A, succ (mul x y) (homMap z) = succ (homMap x) (succ y z)) ∧
     ∀ x y z : A, mul (mul x y) (homMap z) = mul (homMap x) (mul y z)
+
 theorem isLeftHomDipterous_def (mul succ : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) :
     IsLeftHomDipterous mul succ homMap =
       ((∀ x y z : A, succ (mul x y) (homMap z) = succ (homMap x) (succ y z)) ∧
         ∀ x y z : A, mul (mul x y) (homMap z) = mul (homMap x) (mul y z)) := by rfl
+
 lemma isLeftHomDipterous_iff {mul succ : A →ₗ[R] A →ₗ[R] A} {homMap : A →ₗ[R] A} :
     IsLeftHomDipterous mul succ homMap ↔
       (∀ x y z : A, succ (mul x y) (homMap z) = succ (homMap x) (succ y z)) ∧
@@ -652,15 +734,19 @@ namespace LeftHomDipterousAlgebra
 /-- Identity $(x * y) \succ \alpha(z) = \alpha(x) \succ (y \succ z)$. -/
 theorem succ_mul_homAssoc (D : LeftHomDipterousAlgebra R A) (x y z : A) :
     D.succ (D.mul x y) (D.homMap z) = D.succ (D.homMap x) (D.succ y z) := D.succ_mul_homAssoc' x y z
+
 /-- Hom-associativity $(x * y) * \alpha(z) = \alpha(x) * (y * z)$ of `D.mul`. -/
 theorem mul_homAssoc (D : LeftHomDipterousAlgebra R A) (x y z : A) :
     D.mul (D.mul x y) (D.homMap z) = D.mul (D.homMap x) (D.mul y z) := D.mul_homAssoc' x y z
+
 /-- The underlying operations of a `LeftHomDipterousAlgebra` satisfy `IsLeftHomDipterous`. -/
 theorem isLeftHomDipterous (D : LeftHomDipterousAlgebra R A) :
     IsLeftHomDipterous D.mul D.succ D.homMap := ⟨D.succ_mul_homAssoc', D.mul_homAssoc'⟩
+
 /-- Zero instance on `LeftHomDipterousAlgebra R A`. -/
 instance instZero : Zero (LeftHomDipterousAlgebra R A) :=
   ⟨⟨0, 0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩⟩
+
 /-- Default inhabited instance on `LeftHomDipterousAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (LeftHomDipterousAlgebra R A) := ⟨0⟩
 
@@ -668,10 +754,12 @@ instance instInhabited : Inhabited (LeftHomDipterousAlgebra R A) := ⟨0⟩
 def IsMultiplicative (D : LeftHomDipterousAlgebra R A) : Prop :=
   (∀ x y : A, D.homMap (D.mul x y) = D.mul (D.homMap x) (D.homMap y)) ∧
     ∀ x y : A, D.homMap (D.succ x y) = D.succ (D.homMap x) (D.homMap y)
+
 theorem isMultiplicative_def (D : LeftHomDipterousAlgebra R A) :
     D.IsMultiplicative =
       ((∀ x y : A, D.homMap (D.mul x y) = D.mul (D.homMap x) (D.homMap y)) ∧
         ∀ x y : A, D.homMap (D.succ x y) = D.succ (D.homMap x) (D.homMap y)) := by rfl
+
 theorem isMultiplicative_iff {D : LeftHomDipterousAlgebra R A} :
     D.IsMultiplicative ↔
       (∀ x y : A, D.homMap (D.mul x y) = D.mul (D.homMap x) (D.homMap y)) ∧
@@ -685,10 +773,12 @@ $(x * y) * \alpha(z) = \alpha(x) * (y * z)$. -/
 def IsRightHomDipterous (prec mul : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) : Prop :=
   (∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (mul y z)) ∧
     ∀ x y z : A, mul (mul x y) (homMap z) = mul (homMap x) (mul y z)
+
 theorem isRightHomDipterous_def (prec mul : A →ₗ[R] A →ₗ[R] A) (homMap : A →ₗ[R] A) :
     IsRightHomDipterous prec mul homMap =
       ((∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (mul y z)) ∧
         ∀ x y z : A, mul (mul x y) (homMap z) = mul (homMap x) (mul y z)) := by rfl
+
 lemma isRightHomDipterous_iff {prec mul : A →ₗ[R] A →ₗ[R] A} {homMap : A →ₗ[R] A} :
     IsRightHomDipterous prec mul homMap ↔
       (∀ x y z : A, prec (prec x y) (homMap z) = prec (homMap x) (mul y z)) ∧
@@ -714,15 +804,19 @@ namespace RightHomDipterousAlgebra
 theorem prec_prec_homAssoc (D : RightHomDipterousAlgebra R A) (x y z : A) :
     D.prec (D.prec x y) (D.homMap z) = D.prec (D.homMap x) (D.mul y z) :=
   D.prec_prec_homAssoc' x y z
+
 /-- Hom-associativity $(x * y) * \alpha(z) = \alpha(x) * (y * z)$ of `D.mul`. -/
 theorem mul_homAssoc (D : RightHomDipterousAlgebra R A) (x y z : A) :
     D.mul (D.mul x y) (D.homMap z) = D.mul (D.homMap x) (D.mul y z) := D.mul_homAssoc' x y z
+
 /-- The underlying operations of a `RightHomDipterousAlgebra` satisfy `IsRightHomDipterous`. -/
 theorem isRightHomDipterous (D : RightHomDipterousAlgebra R A) :
     IsRightHomDipterous D.prec D.mul D.homMap := ⟨D.prec_prec_homAssoc', D.mul_homAssoc'⟩
+
 /-- Zero instance on `RightHomDipterousAlgebra R A`. -/
 instance instZero : Zero (RightHomDipterousAlgebra R A) :=
   ⟨⟨0, 0, 0, fun _ _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩⟩
+
 /-- Default inhabited instance on `RightHomDipterousAlgebra R A` given by the zero structure. -/
 instance instInhabited : Inhabited (RightHomDipterousAlgebra R A) := ⟨0⟩
 
@@ -730,10 +824,12 @@ instance instInhabited : Inhabited (RightHomDipterousAlgebra R A) := ⟨0⟩
 def IsMultiplicative (D : RightHomDipterousAlgebra R A) : Prop :=
   (∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
     ∀ x y : A, D.homMap (D.mul x y) = D.mul (D.homMap x) (D.homMap y)
+
 theorem isMultiplicative_def (D : RightHomDipterousAlgebra R A) :
     D.IsMultiplicative =
       ((∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
         ∀ x y : A, D.homMap (D.mul x y) = D.mul (D.homMap x) (D.homMap y)) := by rfl
+
 theorem isMultiplicative_iff {D : RightHomDipterousAlgebra R A} :
     D.IsMultiplicative ↔
       (∀ x y : A, D.homMap (D.prec x y) = D.prec (D.homMap x) (D.homMap y)) ∧
@@ -755,16 +851,21 @@ def yauTwist (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
   mul_homAssoc' x y z := by
     rcases hα with ⟨hm, _⟩
     simp only [LinearMap.compr₂_apply]; rw [← hm (D.mul x y) z, ← hm x (D.mul y z), D.mul_assoc]
+
 theorem yauTwist_mul (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsLeftDipterousHom D D α) : (D.yauTwist α hα).mul = D.mul.compr₂ α := by rfl
+
 theorem yauTwist_succ (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsLeftDipterousHom D D α) : (D.yauTwist α hα).succ = D.succ.compr₂ α := by rfl
+
 @[simp, grind =] theorem yauTwist_mul_apply (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsLeftDipterousHom D D α) (x y : A) :
     (D.yauTwist α hα).mul x y = α (D.mul x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_succ_apply (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsLeftDipterousHom D D α) (x y : A) :
     (D.yauTwist α hα).succ x y = α (D.succ x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_homMap (D : LeftDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsLeftDipterousHom D D α) : (D.yauTwist α hα).homMap = α := by rfl
 
@@ -789,16 +890,21 @@ def yauTwist (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
   mul_homAssoc' x y z := by
     rcases hα with ⟨_, hm⟩
     simp only [LinearMap.compr₂_apply]; rw [← hm (D.mul x y) z, ← hm x (D.mul y z), D.mul_assoc]
+
 theorem yauTwist_prec (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsRightDipterousHom D D α) : (D.yauTwist α hα).prec = D.prec.compr₂ α := by rfl
+
 theorem yauTwist_mul (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsRightDipterousHom D D α) : (D.yauTwist α hα).mul = D.mul.compr₂ α := by rfl
+
 @[simp, grind =] theorem yauTwist_prec_apply (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsRightDipterousHom D D α) (x y : A) :
     (D.yauTwist α hα).prec x y = α (D.prec x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_mul_apply (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsRightDipterousHom D D α) (x y : A) :
     (D.yauTwist α hα).mul x y = α (D.mul x y) := by rfl
+
 @[simp, grind =] theorem yauTwist_homMap (D : RightDipterousAlgebra R A) (α : A →ₗ[R] A)
     (hα : IsRightDipterousHom D D α) : (D.yauTwist α hα).homMap = α := by rfl
 
@@ -826,6 +932,7 @@ def sndMulPrec : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) :=
   LinearMap.mk₂ R (fun x y : R × R ↦ (x.2 * y.2, (0 : R)))
     (fun x₁ x₂ y ↦ by ext <;> simp [add_mul]) (fun c x y ↦ by ext <;> simp [mul_assoc])
     (fun x y₁ y₂ ↦ by ext <;> simp [mul_add]) (fun c x y ↦ by ext <;> simp [mul_left_comm])
+
 theorem sndMulPrec_def :
     sndMulPrec R =
       LinearMap.mk₂ R (fun x y : R × R ↦ (x.2 * y.2, (0 : R)))
@@ -833,15 +940,18 @@ theorem sndMulPrec_def :
         (fun x y₁ y₂ ↦ by ext <;> simp [mul_add])
         (fun c x y ↦ by ext <;> simp [mul_left_comm]) := by
   rfl
+
 @[simp, grind =] theorem sndMulPrec_apply (x y : R × R) :
     sndMulPrec R x y = (x.2 * y.2, 0) := by rfl
 
 /-- Unipotent shear $R$-linear map $\alpha(x_1, x_2) = (x_1 + x_2, x_2)$ on $R \times R$. -/
 def shearHomMap : (R × R) →ₗ[R] (R × R) :=
   (LinearMap.fst R R R + LinearMap.snd R R R).prod (LinearMap.snd R R R)
+
 theorem shearHomMap_def :
     shearHomMap R =
       (LinearMap.fst R R R + LinearMap.snd R R R).prod (LinearMap.snd R R R) := by rfl
+
 @[simp, grind =] theorem shearHomMap_apply (x : R × R) :
     shearHomMap R x = (x.1 + x.2, x.2) := by rfl
 
@@ -853,16 +963,21 @@ theorem isHomZinbiel_sndMulPrec_shearHomMap : IsHomZinbiel (sndMulPrec R) (shear
 $(x_1, x_2) \circ (y_1, y_2) = (x_2 y_2, 0)$ and $\alpha(x_1, x_2) = (x_1 + x_2, x_2)$. -/
 def shearHomZinbielAlgebra : HomZinbielAlgebra R (R × R) :=
   ⟨sndMulPrec R, shearHomMap R, isHomZinbiel_iff.mp (isHomZinbiel_sndMulPrec_shearHomMap R)⟩
+
 theorem shearHomZinbielAlgebra_def :
     shearHomZinbielAlgebra R =
       ⟨sndMulPrec R, shearHomMap R,
         isHomZinbiel_iff.mp (isHomZinbiel_sndMulPrec_shearHomMap R)⟩ := by rfl
+
 theorem shearHomZinbielAlgebra_prec :
     (shearHomZinbielAlgebra R).prec = sndMulPrec R := by rfl
+
 theorem shearHomZinbielAlgebra_homMap :
     (shearHomZinbielAlgebra R).homMap = shearHomMap R := by rfl
+
 @[simp, grind =] theorem shearHomZinbielAlgebra_prec_apply (x y : R × R) :
     (shearHomZinbielAlgebra R).prec x y = (x.2 * y.2, 0) := by rfl
+
 @[simp, grind =] theorem shearHomZinbielAlgebra_homMap_apply (x : R × R) :
     (shearHomZinbielAlgebra R).homMap x = (x.1 + x.2, x.2) := by rfl
 

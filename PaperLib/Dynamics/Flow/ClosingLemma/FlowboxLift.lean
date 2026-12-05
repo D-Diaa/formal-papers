@@ -43,7 +43,7 @@ open scoped ContDiff Manifold
 
 namespace Dynamics.ClosingLemma
 
-/-! ### 1. Straightening flowbox charts and single/multi-box lifts -/
+/-! ### Straightening flowbox charts and single/multi-box lifts -/
 
 section FlowboxLifts
 

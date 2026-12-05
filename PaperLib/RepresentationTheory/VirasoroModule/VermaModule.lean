@@ -119,7 +119,9 @@ instance instModule : Module K (HighestWeightChar K h) where
   zero_smul _ := ext (zero_mul _)
 
 @[simp] theorem val_zero : (0 : HighestWeightChar K h).val = 0 := by rfl
+
 @[simp] theorem val_add (a b : HighestWeightChar K h) : (a + b).val = a.val + b.val := by rfl
+
 @[simp] theorem val_smul (c : K) (a : HighestWeightChar K h) : (c • a).val = c * a.val := by rfl
 
 instance instNontrivial : Nontrivial (HighestWeightChar K h) :=
@@ -138,6 +140,7 @@ def equiv (K : Type*) [Field K] (h : K) : HighestWeightChar K h ≃ₗ[K] K wher
 
 @[simp] theorem equiv_apply {K : Type*} [Field K] {h : K} (a : HighestWeightChar K h) :
     equiv K h a = a.val := by rfl
+
 @[simp] theorem equiv_symm_apply {K : Type*} [Field K] {h : K} (c : K) :
     (equiv K h).symm c = ⟨c⟩ := by rfl
 

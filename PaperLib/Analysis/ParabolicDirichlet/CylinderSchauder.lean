@@ -376,14 +376,18 @@ section CylinderCutoffSchauder
 
 private def quinticRamp (z : ℝ) : ℝ :=
   if z ≤ 0 then 0 else if z < 1 then 10 * z ^ 3 - 15 * z ^ 4 + 6 * z ^ 5 else 1
+
 private def quinticRampDeriv (z : ℝ) : ℝ :=
   if z ≤ 0 then 0 else if z < 1 then 30 * z ^ 2 * (1 - z) ^ 2 else 0
+
 private def quinticRampDeriv2 (z : ℝ) : ℝ :=
   if z ≤ 0 then 0 else if z < 1 then 60 * z * (1 - z) * (1 - 2 * z) else 0
 
 private lemma quinticRamp_of_nonpos {z : ℝ} (hz : z ≤ 0) : quinticRamp z = 0 := ite_eq_left hz
+
 private lemma quinticRamp_of_one_le {z : ℝ} (hz : 1 ≤ z) : quinticRamp z = 1 := by
   simp only [quinticRamp, not_le.2 (zero_lt_one.trans_le hz), ↓reduceIte, not_lt.2 hz]
+
 private lemma quinticRamp_of_mem_Icc {z : ℝ} (hz : z ∈ Icc 0 1) :
     quinticRamp z = 10 * z ^ 3 - 15 * z ^ 4 + 6 * z ^ 5 := by
   simp only [quinticRamp]
@@ -396,8 +400,10 @@ private lemma quinticRamp_of_mem_Icc {z : ℝ} (hz : z ∈ Icc 0 1) :
 
 private lemma quinticRampDeriv_of_nonpos {z : ℝ} (hz : z ≤ 0) : quinticRampDeriv z = 0 :=
   ite_eq_left hz
+
 private lemma quinticRampDeriv_of_one_le {z : ℝ} (hz : 1 ≤ z) : quinticRampDeriv z = 0 := by
   simp only [quinticRampDeriv, not_le.2 (zero_lt_one.trans_le hz), ↓reduceIte, not_lt.2 hz]
+
 private lemma quinticRampDeriv_of_mem_Icc {z : ℝ} (hz : z ∈ Icc 0 1) :
     quinticRampDeriv z = 30 * z ^ 2 * (1 - z) ^ 2 := by
   simp only [quinticRampDeriv]
@@ -410,8 +416,10 @@ private lemma quinticRampDeriv_of_mem_Icc {z : ℝ} (hz : z ∈ Icc 0 1) :
 
 private lemma quinticRampDeriv2_of_nonpos {z : ℝ} (hz : z ≤ 0) : quinticRampDeriv2 z = 0 :=
   ite_eq_left hz
+
 private lemma quinticRampDeriv2_of_one_le {z : ℝ} (hz : 1 ≤ z) : quinticRampDeriv2 z = 0 := by
   simp only [quinticRampDeriv2, not_le.2 (zero_lt_one.trans_le hz), ↓reduceIte, not_lt.2 hz]
+
 private lemma quinticRampDeriv2_of_mem_Icc {z : ℝ} (hz : z ∈ Icc 0 1) :
     quinticRampDeriv2 z = 60 * z * (1 - z) * (1 - 2 * z) := by
   simp only [quinticRampDeriv2]
@@ -756,8 +764,11 @@ section SpaceCutoff
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 private local instance : NormedAddCommGroup (E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedAddCommGroup (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
+
 private local instance : NormedSpace ℝ (E →L[ℝ] E →L[ℝ] ℝ) := inferInstance
 
 private lemma norm_smulRight_clm_le (ℓ v : E →L[ℝ] ℝ) :
@@ -1127,6 +1138,7 @@ theorem exists_parabolic_cylinder_cutoff_rpow_bound
 
 private local instance {ι : Type*} [Fintype ι] :
     NormedAddCommGroup (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
+
 private local instance {ι : Type*} [Fintype ι] :
     NormedSpace ℝ (EuclideanSpace ℝ ι →L[ℝ] ℝ) := inferInstance
 attribute [local instance] instNormedAddCommGroupContinuousLinearMapRealId

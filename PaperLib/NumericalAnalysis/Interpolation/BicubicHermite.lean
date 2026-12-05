@@ -139,8 +139,10 @@ lemma bicubicHermiteInterp_def (dx dy : ℝ) (V Dx Dy Dxy : ℤ → ℤ → ℝ)
 /-- Nodal value sampling $V^u_{i,j} = u(x_i, y_j)$ on the 2D uniform grid. -/
 def sampleGrid2D (dx dy : ℝ) (u : ℝ × ℝ → ℝ) : ℤ → ℤ → ℝ :=
   fun i j ↦ u (uniformGridNode dx i, uniformGridNode dy j)
+
 lemma sampleGrid2D_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
     sampleGrid2D dx dy u = fun i j ↦ u (uniformGridNode dx i, uniformGridNode dy j) := rfl
+
 @[simp, grind =] lemma sampleGrid2D_apply (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (i j : ℤ) :
     sampleGrid2D dx dy u i j = u (uniformGridNode dx i, uniformGridNode dy j) := rfl
 
@@ -148,9 +150,11 @@ lemma sampleGrid2D_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
 uniform grid. -/
 def sampleGrid2DDerivX (dx dy : ℝ) (u : ℝ × ℝ → ℝ) : ℤ → ℤ → ℝ :=
   fun i j ↦ deriv (fun x' ↦ u (x', uniformGridNode dy j)) (uniformGridNode dx i)
+
 lemma sampleGrid2DDerivX_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
     sampleGrid2DDerivX dx dy u =
       fun i j ↦ deriv (fun x' ↦ u (x', uniformGridNode dy j)) (uniformGridNode dx i) := rfl
+
 @[simp, grind =] lemma sampleGrid2DDerivX_apply (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (i j : ℤ) :
     sampleGrid2DDerivX dx dy u i j =
       deriv (fun x' ↦ u (x', uniformGridNode dy j)) (uniformGridNode dx i) := rfl
@@ -159,9 +163,11 @@ lemma sampleGrid2DDerivX_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
 uniform grid. -/
 def sampleGrid2DDerivY (dx dy : ℝ) (u : ℝ × ℝ → ℝ) : ℤ → ℤ → ℝ :=
   fun i j ↦ deriv (fun y' ↦ u (uniformGridNode dx i, y')) (uniformGridNode dy j)
+
 lemma sampleGrid2DDerivY_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
     sampleGrid2DDerivY dx dy u =
       fun i j ↦ deriv (fun y' ↦ u (uniformGridNode dx i, y')) (uniformGridNode dy j) := rfl
+
 @[simp, grind =] lemma sampleGrid2DDerivY_apply (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (i j : ℤ) :
     sampleGrid2DDerivY dx dy u i j =
       deriv (fun y' ↦ u (uniformGridNode dx i, y')) (uniformGridNode dy j) := rfl
@@ -171,10 +177,12 @@ on the 2D uniform grid. -/
 def sampleGrid2DDerivXY (dx dy : ℝ) (u : ℝ × ℝ → ℝ) : ℤ → ℤ → ℝ :=
   fun i j ↦ deriv (fun x' ↦ deriv (fun y' ↦ u (x', y')) (uniformGridNode dy j))
     (uniformGridNode dx i)
+
 lemma sampleGrid2DDerivXY_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
     sampleGrid2DDerivXY dx dy u = fun i j ↦
       deriv (fun x' ↦ deriv (fun y' ↦ u (x', y')) (uniformGridNode dy j))
         (uniformGridNode dx i) := rfl
+
 @[simp, grind =] lemma sampleGrid2DDerivXY_apply (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (i j : ℤ) :
     sampleGrid2DDerivXY dx dy u i j =
       deriv (fun x' ↦ deriv (fun y' ↦ u (x', y')) (uniformGridNode dy j))
@@ -186,10 +194,12 @@ first partial derivatives, and mixed cross-derivatives of $u : \mathbb{R} \times
 def sampleBicubicHermiteInterp (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   bicubicHermiteInterp dx dy (sampleGrid2D dx dy u) (sampleGrid2DDerivX dx dy u)
     (sampleGrid2DDerivY dx dy u) (sampleGrid2DDerivXY dx dy u) p
+
 lemma sampleBicubicHermiteInterp_def (dx dy : ℝ) (u : ℝ × ℝ → ℝ) :
     sampleBicubicHermiteInterp dx dy u =
       bicubicHermiteInterp dx dy (sampleGrid2D dx dy u) (sampleGrid2DDerivX dx dy u)
         (sampleGrid2DDerivY dx dy u) (sampleGrid2DDerivXY dx dy u) := rfl
+
 @[simp, grind =] lemma sampleBicubicHermiteInterp_apply (dx dy : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     sampleBicubicHermiteInterp dx dy u p =
       bicubicHermiteInterp dx dy (sampleGrid2D dx dy u) (sampleGrid2DDerivX dx dy u)

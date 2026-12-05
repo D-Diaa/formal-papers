@@ -64,16 +64,20 @@ variable {R : Type*} [CommSemiring R]
 variable (R) in
 /-- Normal-form polynomial $x y \in R[x, y, z]$ of a double normal crossing curve. -/
 noncomputable def doubleCurvePoly : MvPolynomial (Fin 3) R := X 0 * X 1
+
 /-- Definitional unfolding of `doubleCurvePoly`. -/
 theorem doubleCurvePoly_def : doubleCurvePoly R = X 0 * X 1 := rfl
+
 @[simp, grind =] theorem eval_doubleCurvePoly (v : Fin 3 → R) :
     eval v (doubleCurvePoly R) = v 0 * v 1 := by simp [doubleCurvePoly_def]
 
 variable (R) in
 /-- Normal-form polynomial $x y z \in R[x, y, z]$ of a normal crossing triple point. -/
 noncomputable def triplePointPoly : MvPolynomial (Fin 3) R := X 0 * X 1 * X 2
+
 /-- Definitional unfolding of `triplePointPoly`. -/
 theorem triplePointPoly_def : triplePointPoly R = X 0 * X 1 * X 2 := rfl
+
 @[simp, grind =] theorem eval_triplePointPoly (v : Fin 3 → R) :
     eval v (triplePointPoly R) = v 0 * v 1 * v 2 := by simp [triplePointPoly_def]
 
@@ -81,9 +85,11 @@ theorem triplePointPoly_def : triplePointPoly R = X 0 * X 1 * X 2 := rfl
 elliptic $\tilde{E}_6$ singularity with modulus parameter `lam : R`. -/
 noncomputable def e6TildePoly (lam : R) : MvPolynomial (Fin 3) R :=
   X 0 ^ 3 + X 1 ^ 3 + X 2 ^ 3 + C lam * X 0 * X 1 * X 2
+
 /-- Definitional unfolding of `e6TildePoly`. -/
 theorem e6TildePoly_def (lam : R) :
     e6TildePoly lam = X 0 ^ 3 + X 1 ^ 3 + X 2 ^ 3 + C lam * X 0 * X 1 * X 2 := rfl
+
 @[simp, grind =] theorem eval_e6TildePoly (lam : R) (v : Fin 3 → R) :
     eval v (e6TildePoly lam) = v 0 ^ 3 + v 1 ^ 3 + v 2 ^ 3 + lam * v 0 * v 1 * v 2 := by
   simp [e6TildePoly_def]
@@ -93,9 +99,11 @@ variable (R) in
 cusp singularity $T_{p, q, r}$. -/
 noncomputable def cuspPoly (p q r : ℕ) : MvPolynomial (Fin 3) R :=
   X 0 ^ p + X 1 ^ q + X 2 ^ r + X 0 * X 1 * X 2
+
 /-- Definitional unfolding of `cuspPoly`. -/
 theorem cuspPoly_def (p q r : ℕ) :
     cuspPoly R p q r = X 0 ^ p + X 1 ^ q + X 2 ^ r + X 0 * X 1 * X 2 := rfl
+
 @[simp, grind =] theorem eval_cuspPoly (p q r : ℕ) (v : Fin 3 → R) :
     eval v (cuspPoly R p q r) = v 0 ^ p + v 1 ^ q + v 2 ^ r + v 0 * v 1 * v 2 := by
   simp [cuspPoly_def]
@@ -105,9 +113,11 @@ variable (R) in
 singularity along the $z$-axis. -/
 noncomputable def degenerateCuspPoly (p q : ℕ) : MvPolynomial (Fin 3) R :=
   X 0 ^ p + X 1 ^ q + X 0 * X 1 * X 2
+
 /-- Definitional unfolding of `degenerateCuspPoly`. -/
 theorem degenerateCuspPoly_def (p q : ℕ) :
     degenerateCuspPoly R p q = X 0 ^ p + X 1 ^ q + X 0 * X 1 * X 2 := rfl
+
 @[simp, grind =] theorem eval_degenerateCuspPoly (p q : ℕ) (v : Fin 3 → R) :
     eval v (degenerateCuspPoly R p q) = v 0 ^ p + v 1 ^ q + v 0 * v 1 * v 2 := by
   simp [degenerateCuspPoly_def]
@@ -117,8 +127,10 @@ variable (R) in
 singularity singular along both the $y$-axis and the $z$-axis. -/
 noncomputable def doubleCuspPoly (p : ℕ) : MvPolynomial (Fin 3) R :=
   X 0 ^ p + X 0 * X 1 * X 2
+
 /-- Definitional unfolding of `doubleCuspPoly`. -/
 theorem doubleCuspPoly_def (p : ℕ) : doubleCuspPoly R p = X 0 ^ p + X 0 * X 1 * X 2 := rfl
+
 @[simp, grind =] theorem eval_doubleCuspPoly (p : ℕ) (v : Fin 3 → R) :
     eval v (doubleCuspPoly R p) = v 0 ^ p + v 0 * v 1 * v 2 := by simp [doubleCuspPoly_def]
 
@@ -131,8 +143,10 @@ variable {R : Type*} [CommRing R]
 variable (R) in
 /-- Normal-form polynomial $x^2 - y^2 z \in R[x, y, z]$ of a Whitney pinch point (umbrella). -/
 noncomputable def pinchPointPoly : MvPolynomial (Fin 3) R := X 0 ^ 2 - X 1 ^ 2 * X 2
+
 /-- Definitional unfolding of `pinchPointPoly`. -/
 theorem pinchPointPoly_def : pinchPointPoly R = X 0 ^ 2 - X 1 ^ 2 * X 2 := rfl
+
 @[simp, grind =] theorem eval_pinchPointPoly (v : Fin 3 → R) :
     eval v (pinchPointPoly R) = v 0 ^ 2 - v 1 ^ 2 * v 2 := by simp [pinchPointPoly_def]
 
@@ -140,9 +154,11 @@ theorem pinchPointPoly_def : pinchPointPoly R = X 0 ^ 2 - X 1 ^ 2 * X 2 := rfl
 elliptic $\tilde{E}_7$ singularity with cross-ratio parameter `lam : R`. -/
 noncomputable def e7TildePoly (lam : R) : MvPolynomial (Fin 3) R :=
   X 2 ^ 2 - X 0 * X 1 * (X 0 - X 1) * (X 0 - C lam * X 1)
+
 /-- Definitional unfolding of `e7TildePoly`. -/
 theorem e7TildePoly_def (lam : R) :
     e7TildePoly lam = X 2 ^ 2 - X 0 * X 1 * (X 0 - X 1) * (X 0 - C lam * X 1) := rfl
+
 @[simp, grind =] theorem eval_e7TildePoly (lam : R) (v : Fin 3 → R) :
     eval v (e7TildePoly lam) = v 2 ^ 2 - v 0 * v 1 * (v 0 - v 1) * (v 0 - lam * v 1) := by
   simp [e7TildePoly_def]
@@ -151,9 +167,11 @@ theorem e7TildePoly_def (lam : R) :
 elliptic $\tilde{E}_8$ singularity with parameter `lam : R`. -/
 noncomputable def e8TildePoly (lam : R) : MvPolynomial (Fin 3) R :=
   X 2 ^ 2 - X 1 * (X 1 - X 0 ^ 2) * (X 1 - C lam * X 0 ^ 2)
+
 /-- Definitional unfolding of `e8TildePoly`. -/
 theorem e8TildePoly_def (lam : R) :
     e8TildePoly lam = X 2 ^ 2 - X 1 * (X 1 - X 0 ^ 2) * (X 1 - C lam * X 0 ^ 2) := rfl
+
 @[simp, grind =] theorem eval_e8TildePoly (lam : R) (v : Fin 3 → R) :
     eval v (e8TildePoly lam) = v 2 ^ 2 - v 1 * (v 1 - v 0 ^ 2) * (v 1 - lam * v 0 ^ 2) := by
   simp [e8TildePoly_def]
@@ -503,7 +521,9 @@ theorem degree_def (t : SimpleEllipticType) :
     t.degree = match t with | .e6Tilde => 3 | .e7Tilde => 2 | .e8Tilde => 1 := rfl
 
 @[simp, grind =] theorem degree_e6Tilde : e6Tilde.degree = 3 := rfl
+
 @[simp, grind =] theorem degree_e7Tilde : e7Tilde.degree = 2 := rfl
+
 @[simp, grind =] theorem degree_e8Tilde : e8Tilde.degree = 1 := rfl
 
 /-- Canonical normal-form polynomial in `MvPolynomial (Fin 3) R` associated to a hypersurface
@@ -522,8 +542,10 @@ theorem simpleEllipticPoly_def {R : Type*} [CommRing R] (lam : R) (t : SimpleEll
 
 @[simp, grind =] theorem simpleEllipticPoly_e6Tilde {R : Type*} [CommRing R] (lam : R) :
     e6Tilde.simpleEllipticPoly lam = e6TildePoly lam := rfl
+
 @[simp, grind =] theorem simpleEllipticPoly_e7Tilde {R : Type*} [CommRing R] (lam : R) :
     e7Tilde.simpleEllipticPoly lam = e7TildePoly lam := rfl
+
 @[simp, grind =] theorem simpleEllipticPoly_e8Tilde {R : Type*} [CommRing R] (lam : R) :
     e8Tilde.simpleEllipticPoly lam = e8TildePoly lam := rfl
 
@@ -558,14 +580,22 @@ theorem isIsolated_def (s : SlcSingularityType) :
       | .smooth | .normalCrossings | .triplePoint | .pinchPoint | .degenerateCusp => False := rfl
 
 @[simp] theorem isIsolated_smooth : ¬ smooth.IsIsolated := id
+
 @[simp] theorem isIsolated_normalCrossings : ¬ normalCrossings.IsIsolated := id
+
 @[simp] theorem isIsolated_triplePoint : ¬ triplePoint.IsIsolated := id
+
 @[simp] theorem isIsolated_pinchPoint : ¬ pinchPoint.IsIsolated := id
+
 @[simp] theorem isIsolated_duVal (t : TauCeti.AffineDynkinType) : (duVal t).IsIsolated := trivial
+
 @[simp] theorem isIsolated_simpleElliptic (t : SimpleEllipticType) :
     (simpleElliptic t).IsIsolated := trivial
+
 @[simp] theorem isIsolated_cusp (p q r : ℕ) : (cusp p q r).IsIsolated := trivial
+
 @[simp] theorem isIsolated_degenerateCusp : ¬ degenerateCusp.IsIsolated := id
+
 @[simp] theorem isIsolated_ellipticGorenstein : ellipticGorenstein.IsIsolated := trivial
 
 /-- Whether a Gorenstein slc surface singularity type is normal (no codimension-$1$ double
@@ -582,14 +612,22 @@ theorem isNormal_def (s : SlcSingularityType) :
       | .normalCrossings | .triplePoint | .pinchPoint | .degenerateCusp => False := rfl
 
 @[simp] theorem isNormal_smooth : smooth.IsNormal := trivial
+
 @[simp] theorem isNormal_normalCrossings : ¬ normalCrossings.IsNormal := id
+
 @[simp] theorem isNormal_triplePoint : ¬ triplePoint.IsNormal := id
+
 @[simp] theorem isNormal_pinchPoint : ¬ pinchPoint.IsNormal := id
+
 @[simp] theorem isNormal_duVal (t : TauCeti.AffineDynkinType) : (duVal t).IsNormal := trivial
+
 @[simp] theorem isNormal_simpleElliptic (t : SimpleEllipticType) :
     (simpleElliptic t).IsNormal := trivial
+
 @[simp] theorem isNormal_cusp (p q r : ℕ) : (cusp p q r).IsNormal := trivial
+
 @[simp] theorem isNormal_degenerateCusp : ¬ degenerateCusp.IsNormal := id
+
 @[simp] theorem isNormal_ellipticGorenstein : ellipticGorenstein.IsNormal := trivial
 
 /-- Whether a Gorenstein slc surface singularity type is log canonical (normal and semi log
@@ -610,16 +648,24 @@ theorem isLogCanonical_def (s : SlcSingularityType) :
       | .normalCrossings | .triplePoint | .pinchPoint | .degenerateCusp => False := rfl
 
 @[simp] theorem isLogCanonical_smooth : smooth.IsLogCanonical := trivial
+
 @[simp] theorem isLogCanonical_normalCrossings : ¬ normalCrossings.IsLogCanonical := id
+
 @[simp] theorem isLogCanonical_triplePoint : ¬ triplePoint.IsLogCanonical := id
+
 @[simp] theorem isLogCanonical_pinchPoint : ¬ pinchPoint.IsLogCanonical := id
+
 @[simp, grind =] theorem isLogCanonical_duVal (t : TauCeti.AffineDynkinType) :
     (duVal t).IsLogCanonical ↔ t.Valid := Iff.rfl
+
 @[simp] theorem isLogCanonical_simpleElliptic (t : SimpleEllipticType) :
     (simpleElliptic t).IsLogCanonical := trivial
+
 @[simp, grind =] theorem isLogCanonical_cusp (p q r : ℕ) :
     (cusp p q r).IsLogCanonical ↔ IsCuspIndex p q r := Iff.rfl
+
 @[simp] theorem isLogCanonical_degenerateCusp : ¬ degenerateCusp.IsLogCanonical := id
+
 @[simp] theorem isLogCanonical_ellipticGorenstein : ellipticGorenstein.IsLogCanonical := trivial
 
 /-- Every log canonical singularity type is normal. -/

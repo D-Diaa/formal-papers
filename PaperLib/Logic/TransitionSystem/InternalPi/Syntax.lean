@@ -65,54 +65,72 @@ lemma isVisible_def (μ : Action Name) : μ.isVisible = (μ ≠ .tau) := by rfl
 theorem isVisible_iff (μ : Action Name) : μ.isVisible ↔ μ ≠ .tau := Iff.rfl
 
 @[simp] theorem isVisible_tau : ¬ (Action.tau : Action Name).isVisible := fun h => h rfl
+
 @[simp] theorem isVisible_inp (a : Name) (bs : List Name) : (Action.inp a bs).isVisible :=
   fun h => by cases h
+
 @[simp] theorem isVisible_bout (a : Name) (bs : List Name) : (Action.bout a bs).isVisible :=
   fun h => by cases h
+
 @[simp] theorem isVisible_abs (bs : List Name) : (Action.abs bs).isVisible := fun h => by cases h
 
 /-- Predicate characterizing bound input actions `a(b̃)`. -/
 def isInput (μ : Action Name) : Prop := ∃ a bs, μ = .inp a bs
+
 /-- Definitional expansion of `Action.isInput`. -/
 lemma isInput_def (μ : Action Name) : μ.isInput = ∃ a bs, μ = .inp a bs := by rfl
+
 /-- Unfolding lemma for `Action.isInput`. -/
 theorem isInput_iff (μ : Action Name) : μ.isInput ↔ ∃ a bs, μ = .inp a bs := Iff.rfl
 
 @[simp] theorem isInput_tau : ¬ (Action.tau : Action Name).isInput := by rintro ⟨_, _, h⟩; cases h
+
 @[simp] theorem isInput_inp (a : Name) (bs : List Name) : (Action.inp a bs).isInput := ⟨a, bs, rfl⟩
+
 @[simp] theorem isInput_bout (a : Name) (bs : List Name) : ¬ (Action.bout a bs).isInput := by
   rintro ⟨_, _, h⟩; cases h
+
 @[simp] theorem isInput_abs (bs : List Name) : ¬ (Action.abs bs).isInput := by
   rintro ⟨_, _, h⟩; cases h
 
 /-- Predicate characterizing bound output actions `ā(b̃)`. -/
 def isOutput (μ : Action Name) : Prop := ∃ a bs, μ = .bout a bs
+
 /-- Definitional expansion of `Action.isOutput`. -/
 lemma isOutput_def (μ : Action Name) : μ.isOutput = ∃ a bs, μ = .bout a bs := by rfl
+
 /-- Unfolding lemma for `Action.isOutput`. -/
 theorem isOutput_iff (μ : Action Name) : μ.isOutput ↔ ∃ a bs, μ = .bout a bs := Iff.rfl
 
 @[simp] theorem isOutput_tau : ¬ (Action.tau : Action Name).isOutput := by rintro ⟨_, _, h⟩; cases h
+
 @[simp] theorem isOutput_inp (a : Name) (bs : List Name) : ¬ (Action.inp a bs).isOutput := by
   rintro ⟨_, _, h⟩; cases h
+
 @[simp] theorem isOutput_bout (a : Name) (bs : List Name) : (Action.bout a bs).isOutput :=
   ⟨a, bs, rfl⟩
+
 @[simp] theorem isOutput_abs (bs : List Name) : ¬ (Action.abs bs).isOutput := by
   rintro ⟨_, _, h⟩; cases h
 
 /-- Predicate characterizing input or output actions. -/
 def isIO (μ : Action Name) : Prop := μ.isInput ∨ μ.isOutput
+
 /-- Definitional expansion of `Action.isIO`. -/
 lemma isIO_def (μ : Action Name) : μ.isIO = (μ.isInput ∨ μ.isOutput) := by rfl
+
 /-- Unfolding lemma for `Action.isIO`. -/
 theorem isIO_iff (μ : Action Name) : μ.isIO ↔ μ.isInput ∨ μ.isOutput := Iff.rfl
 
 @[simp] theorem isIO_tau : ¬ (Action.tau : Action Name).isIO := by
   rw [isIO_iff]; rintro (h | h) <;> simp at h
+
 @[simp] theorem isIO_inp (a : Name) (bs : List Name) : (Action.inp a bs).isIO :=
   Or.inl (isInput_inp a bs)
+
 @[simp] theorem isIO_bout (a : Name) (bs : List Name) : (Action.bout a bs).isIO :=
   Or.inr (isOutput_bout a bs)
+
 @[simp] theorem isIO_abs (bs : List Name) : ¬ (Action.abs bs).isIO := by
   rw [isIO_iff]; rintro (h | h) <;> simp at h
 
@@ -129,8 +147,11 @@ lemma bn_def (μ : Action Name) :
       | .tau => [] | .inp _ bs => bs | .bout _ bs => bs | .abs bs => bs := by cases μ <;> rfl
 
 @[simp] theorem bn_tau : (Action.tau : Action Name).bn = [] := by rfl
+
 @[simp] theorem bn_inp (a : Name) (bs : List Name) : (Action.inp a bs).bn = bs := by rfl
+
 @[simp] theorem bn_bout (a : Name) (bs : List Name) : (Action.bout a bs).bn = bs := by rfl
+
 @[simp] theorem bn_abs (bs : List Name) : (Action.abs bs).bn = bs := by rfl
 
 /-- Free names (the subject, if any) of an action. -/
@@ -143,8 +164,11 @@ lemma fn_def (μ : Action Name) :
       | .tau => ∅ | .inp a _ => {a} | .bout a _ => {a} | .abs _ => ∅ := by cases μ <;> rfl
 
 @[simp] theorem fn_tau : (Action.tau : Action Name).fn = ∅ := by rfl
+
 @[simp] theorem fn_inp (a : Name) (bs : List Name) : (Action.inp a bs).fn = {a} := by rfl
+
 @[simp] theorem fn_bout (a : Name) (bs : List Name) : (Action.bout a bs).fn = {a} := by rfl
+
 @[simp] theorem fn_abs (bs : List Name) : (Action.abs bs).fn = ∅ := by rfl
 
 /-- All names (free and bound) occurring in an action. -/
@@ -155,10 +179,13 @@ theorem names_def [DecidableEq Name] (μ : Action Name) : μ.names = μ.fn ∪ �
 
 @[simp] theorem names_tau [DecidableEq Name] : (Action.tau : Action Name).names = ∅ := by
   simp [names_def]
+
 @[simp] theorem names_inp [DecidableEq Name] (a : Name) (bs : List Name) :
     (Action.inp a bs).names = insert a bs.toFinset := by simp [names_def]
+
 @[simp] theorem names_bout [DecidableEq Name] (a : Name) (bs : List Name) :
     (Action.bout a bs).names = insert a bs.toFinset := by simp [names_def]
+
 @[simp] theorem names_abs [DecidableEq Name] (bs : List Name) :
     (Action.abs bs).names = bs.toFinset := by simp [names_def]
 
@@ -173,22 +200,33 @@ lemma comp_def (μ : Action Name) :
       | .bout a bs => .inp a bs | .abs bs => .abs bs := by cases μ <;> rfl
 
 @[simp] theorem comp_tau : (Action.tau : Action Name).comp = .tau := by rfl
+
 @[simp] theorem comp_inp (a : Name) (bs : List Name) :
     (Action.inp a bs).comp = .bout a bs := by rfl
+
 @[simp] theorem comp_bout (a : Name) (bs : List Name) :
     (Action.bout a bs).comp = .inp a bs := by rfl
+
 @[simp] theorem comp_abs (bs : List Name) : (Action.abs bs).comp = .abs bs := by rfl
+
 @[simp] theorem comp_comp (μ : Action Name) : μ.comp.comp = μ := by cases μ <;> rfl
+
 @[simp] theorem comp_bn (μ : Action Name) : μ.comp.bn = μ.bn := by cases μ <;> rfl
+
 @[simp] theorem comp_fn (μ : Action Name) : μ.comp.fn = μ.fn := by cases μ <;> rfl
+
 @[simp] theorem comp_names [DecidableEq Name] (μ : Action Name) : μ.comp.names = μ.names := by
   simp [names_def]
+
 @[simp] theorem comp_isVisible (μ : Action Name) : μ.comp.isVisible ↔ μ.isVisible := by
   cases μ <;> simp
+
 @[simp] theorem comp_isInput (μ : Action Name) : μ.comp.isInput ↔ μ.isOutput := by
   cases μ <;> simp
+
 @[simp] theorem comp_isOutput (μ : Action Name) : μ.comp.isOutput ↔ μ.isInput := by
   cases μ <;> simp
+
 @[simp] theorem comp_isIO (μ : Action Name) : μ.comp.isIO ↔ μ.isIO := by cases μ <;> simp
 
 /-- Action of a name permutation on an `Action`. -/
@@ -205,12 +243,16 @@ lemma perm_def (π : Equiv.Perm Name) (μ : Action Name) :
 
 @[simp] theorem perm_tau (π : Equiv.Perm Name) :
     (Action.tau : Action Name).perm π = .tau := by rfl
+
 @[simp] theorem perm_inp (π : Equiv.Perm Name) (a : Name) (bs : List Name) :
     (Action.inp a bs).perm π = .inp (π a) (bs.map π) := by rfl
+
 @[simp] theorem perm_bout (π : Equiv.Perm Name) (a : Name) (bs : List Name) :
     (Action.bout a bs).perm π = .bout (π a) (bs.map π) := by rfl
+
 @[simp] theorem perm_abs (π : Equiv.Perm Name) (bs : List Name) :
     (Action.abs bs).perm π = .abs (bs.map π) := by rfl
+
 @[simp] theorem perm_one (μ : Action Name) : μ.perm 1 = μ := by cases μ <;> simp
 
 /-- Composition law for `Action.perm`. -/
@@ -220,23 +262,32 @@ theorem perm_mul (π₁ π₂ : Equiv.Perm Name) (μ : Action Name) :
 
 @[simp] theorem perm_inv_perm (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).perm π⁻¹ = μ := by rw [perm_mul, inv_mul_cancel, perm_one]
+
 @[simp] theorem perm_perm_inv (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π⁻¹).perm π = μ := by rw [perm_mul, mul_inv_cancel, perm_one]
+
 @[simp] theorem perm_comp (π : Equiv.Perm Name) (μ : Action Name) :
     μ.comp.perm π = (μ.perm π).comp := by cases μ <;> rfl
+
 @[simp] theorem perm_bn (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).bn = μ.bn.map π := by cases μ <;> rfl
+
 @[simp] theorem perm_fn [DecidableEq Name] (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).fn = μ.fn.image π := by cases μ <;> simp
+
 @[simp] theorem perm_names [DecidableEq Name] (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).names = μ.names.image π := by
   cases μ <;> simp [Finset.image_insert, list_toFinset_map]
+
 @[simp] theorem perm_isVisible (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).isVisible ↔ μ.isVisible := by cases μ <;> simp
+
 @[simp] theorem perm_isInput (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).isInput ↔ μ.isInput := by cases μ <;> simp
+
 @[simp] theorem perm_isOutput (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).isOutput ↔ μ.isOutput := by cases μ <;> simp
+
 @[simp] theorem perm_isIO (π : Equiv.Perm Name) (μ : Action Name) :
     (μ.perm π).isIO ↔ μ.isIO := by cases μ <;> simp
 
@@ -264,12 +315,15 @@ private lemma isWellFormed_sub_iff [DecidableEq Name] {μ : Action Name} {a : Na
 
 @[simp] theorem isWellFormed_tau [DecidableEq Name] (F : Finset Name) :
     (Action.tau : Action Name).IsWellFormed F := by rw [isWellFormed_iff]; simp
+
 @[simp] theorem isWellFormed_inp [DecidableEq Name] (a : Name) (bs : List Name) (F : Finset Name) :
     (Action.inp a bs).IsWellFormed F ↔ bs.Nodup ∧ a ∉ bs ∧ ∀ b ∈ bs, b ∉ F :=
   isWellFormed_sub_iff (bn_inp a bs) (fn_inp a bs)
+
 @[simp] theorem isWellFormed_bout [DecidableEq Name] (a : Name) (bs : List Name) (F : Finset Name) :
     (Action.bout a bs).IsWellFormed F ↔ bs.Nodup ∧ a ∉ bs ∧ ∀ b ∈ bs, b ∉ F :=
   isWellFormed_sub_iff (bn_bout a bs) (fn_bout a bs)
+
 @[simp] theorem isWellFormed_abs [DecidableEq Name] (bs : List Name) (F : Finset Name) :
     (Action.abs bs).IsWellFormed F ↔ bs.Nodup ∧ ∀ b ∈ bs, b ∉ F := by rw [isWellFormed_iff]; simp
 
@@ -328,10 +382,13 @@ def bn (s : Trace Name) : List Name := s.flatMap Action.bn
 lemma bn_def (s : Trace Name) : Trace.bn s = s.flatMap Action.bn := by rfl
 
 @[simp] theorem bn_nil : Trace.bn ([] : Trace Name) = [] := by rfl
+
 @[simp] theorem bn_cons (μ : Action Name) (s : Trace Name) :
     Trace.bn (μ :: s) = μ.bn ++ Trace.bn s := by rfl
+
 @[simp] theorem bn_append (s₁ s₂ : Trace Name) :
     Trace.bn (s₁ ++ s₂) = Trace.bn s₁ ++ Trace.bn s₂ := by simp [bn_def]
+
 @[simp] theorem bn_map_perm (π : Equiv.Perm Name) (s : Trace Name) :
     Trace.bn (s.map (Action.perm π)) = (Trace.bn s).map π := by
   induction s with | nil => rfl | cons μ s ih => simp [ih]
@@ -346,8 +403,10 @@ lemma fn_def [DecidableEq Name] (s : Trace Name) :
       | [] => ∅ | μ :: t => μ.fn ∪ (Trace.fn t \ μ.bn.toFinset) := by cases s <;> rfl
 
 @[simp] theorem fn_nil [DecidableEq Name] : Trace.fn ([] : Trace Name) = ∅ := by rfl
+
 @[simp] theorem fn_cons [DecidableEq Name] (μ : Action Name) (s : Trace Name) :
     Trace.fn (μ :: s) = μ.fn ∪ (Trace.fn s \ μ.bn.toFinset) := by rfl
+
 @[simp] theorem fn_map_perm [DecidableEq Name] (π : Equiv.Perm Name) (s : Trace Name) :
     Trace.fn (s.map (Action.perm π)) = (Trace.fn s).image π := by
   induction s with
@@ -365,11 +424,14 @@ lemma names_def [DecidableEq Name] (s : Trace Name) :
   cases s <;> rfl
 
 @[simp] theorem names_nil [DecidableEq Name] : Trace.names ([] : Trace Name) = ∅ := by rfl
+
 @[simp] theorem names_cons [DecidableEq Name] (μ : Action Name) (s : Trace Name) :
     Trace.names (μ :: s) = μ.names ∪ Trace.names s := by rfl
+
 @[simp] theorem names_append [DecidableEq Name] (s₁ s₂ : Trace Name) :
     Trace.names (s₁ ++ s₂) = Trace.names s₁ ∪ Trace.names s₂ := by
   induction s₁ with | nil => simp | cons μ s₁ ih => simp [ih, Finset.union_assoc]
+
 @[simp] theorem names_map_perm [DecidableEq Name] (π : Equiv.Perm Name) (s : Trace Name) :
     Trace.names (s.map (Action.perm π)) = (Trace.names s).image π := by
   induction s with | nil => simp | cons μ s ih => simp [ih, Finset.image_union]
@@ -393,11 +455,14 @@ lemma isVisible_def (s : Trace Name) : Trace.IsVisible s = ∀ μ ∈ s, μ.isVi
 theorem isVisible_iff (s : Trace Name) : Trace.IsVisible s ↔ ∀ μ ∈ s, μ.isVisible := Iff.rfl
 
 @[simp] theorem isVisible_nil : Trace.IsVisible ([] : Trace Name) := by intro _ h; cases h
+
 @[simp] theorem isVisible_cons (μ : Action Name) (s : Trace Name) :
     Trace.IsVisible (μ :: s) ↔ μ.isVisible ∧ Trace.IsVisible s := by simp [isVisible_iff]
+
 @[simp] theorem isVisible_append (s₁ s₂ : Trace Name) :
     Trace.IsVisible (s₁ ++ s₂) ↔ Trace.IsVisible s₁ ∧ Trace.IsVisible s₂ := by
   simp [isVisible_iff, or_imp, forall_and]
+
 @[simp] theorem isVisible_map_perm (π : Equiv.Perm Name) (s : Trace Name) :
     Trace.IsVisible (s.map (Action.perm π)) ↔ Trace.IsVisible s := by simp [isVisible_iff]
 
@@ -417,13 +482,16 @@ lemma isWellFormed_def [DecidableEq Name] (s : Trace Name) (F : Finset Name) :
 
 @[simp] theorem isWellFormed_nil [DecidableEq Name] (F : Finset Name) :
     Trace.IsWellFormed ([] : Trace Name) F := by trivial
+
 @[simp] theorem isWellFormed_cons [DecidableEq Name] (μ : Action Name) (s : Trace Name)
     (F : Finset Name) :
     Trace.IsWellFormed (μ :: s) F ↔
       μ.isVisible ∧ μ.IsWellFormed F ∧ Trace.IsWellFormed s (F ∪ μ.names) := by rfl
+
 /-- Singleton characterization of `Trace.IsWellFormed`. -/
 theorem isWellFormed_singleton [DecidableEq Name] (μ : Action Name) (F : Finset Name) :
     Trace.IsWellFormed ([μ] : Trace Name) F ↔ μ.isVisible ∧ μ.IsWellFormed F := by simp
+
 @[simp] theorem isWellFormed_append [DecidableEq Name] (s₁ s₂ : Trace Name) (F : Finset Name) :
     Trace.IsWellFormed (s₁ ++ s₂) F ↔
       Trace.IsWellFormed s₁ F ∧ Trace.IsWellFormed s₂ (F ∪ Trace.names s₁) := by
@@ -527,8 +595,10 @@ lemma resList_def (cs : List Name) (P : Proc Name Const) :
   cases cs <;> rfl
 
 @[simp] theorem resList_nil (P : Proc Name Const) : resList [] P = P := by rfl
+
 @[simp] theorem resList_cons (a : Name) (cs : List Name) (P : Proc Name Const) :
     resList (a :: cs) P = .res a (resList cs P) := by rfl
+
 @[simp] theorem resList_append (cs₁ cs₂ : List Name) (P : Proc Name Const) :
     resList (cs₁ ++ cs₂) P = resList cs₁ (resList cs₂ P) := by
   induction cs₁ with | nil => rfl | cons _ _ ih => simp [ih]
@@ -552,18 +622,25 @@ lemma fn_def [DecidableEq Name] (P : Proc Name Const) :
       | .conApp _ args => args.toFinset := by cases P <;> rfl
 
 @[simp] theorem fn_nil [DecidableEq Name] : (Proc.nil : Proc Name Const).fn = ∅ := by rfl
+
 @[simp] theorem fn_inp [DecidableEq Name] (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.inp a bs P).fn = insert a (P.fn \ bs.toFinset) := by rfl
+
 @[simp] theorem fn_bout [DecidableEq Name] (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.bout a bs P).fn = insert a (P.fn \ bs.toFinset) := by rfl
+
 @[simp] theorem fn_res [DecidableEq Name] (a : Name) (P : Proc Name Const) :
     (Proc.res a P).fn = P.fn.erase a := by rfl
+
 @[simp] theorem fn_par [DecidableEq Name] (P Q : Proc Name Const) :
     (Proc.par P Q).fn = P.fn ∪ Q.fn := by rfl
+
 @[simp] theorem fn_rep [DecidableEq Name] (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.rep a bs P).fn = insert a (P.fn \ bs.toFinset) := by rfl
+
 @[simp] theorem fn_conApp [DecidableEq Name] (k : Const) (args : List Name) :
     (Proc.conApp k args).fn = args.toFinset := by rfl
+
 @[simp] theorem fn_resList [DecidableEq Name] (cs : List Name) (P : Proc Name Const) :
     (resList cs P).fn = P.fn \ cs.toFinset := by
   induction cs with
@@ -584,16 +661,22 @@ lemma size_def (P : Proc Name Const) :
       | .rep _ _ Q => Q.size + 1 | .conApp _ _ => 1 := by cases P <;> rfl
 
 @[simp] theorem size_nil : (Proc.nil : Proc Name Const).size = 1 := by rfl
+
 @[simp] theorem size_inp (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.inp a bs P).size = P.size + 1 := by rfl
+
 @[simp] theorem size_bout (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.bout a bs P).size = P.size + 1 := by rfl
+
 @[simp] theorem size_res (a : Name) (P : Proc Name Const) :
     (Proc.res a P).size = P.size + 1 := by rfl
+
 @[simp] theorem size_par (P Q : Proc Name Const) :
     (Proc.par P Q).size = P.size + Q.size + 1 := by rfl
+
 @[simp] theorem size_rep (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.rep a bs P).size = P.size + 1 := by rfl
+
 @[simp] theorem size_conApp (k : Const) (args : List Name) :
     (Proc.conApp k args).size = 1 := by rfl
 
@@ -621,18 +704,25 @@ lemma perm_def (π : Equiv.Perm Name) (P : Proc Name Const) :
 
 @[simp] theorem perm_nil (π : Equiv.Perm Name) :
     (Proc.nil : Proc Name Const).perm π = .nil := by rfl
+
 @[simp] theorem perm_inp (π : Equiv.Perm Name) (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.inp a bs P).perm π = .inp (π a) (bs.map π) (P.perm π) := by rfl
+
 @[simp] theorem perm_bout (π : Equiv.Perm Name) (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.bout a bs P).perm π = .bout (π a) (bs.map π) (P.perm π) := by rfl
+
 @[simp] theorem perm_res (π : Equiv.Perm Name) (a : Name) (P : Proc Name Const) :
     (Proc.res a P).perm π = .res (π a) (P.perm π) := by rfl
+
 @[simp] theorem perm_par (π : Equiv.Perm Name) (P Q : Proc Name Const) :
     (Proc.par P Q).perm π = .par (P.perm π) (Q.perm π) := by rfl
+
 @[simp] theorem perm_rep (π : Equiv.Perm Name) (a : Name) (bs : List Name) (P : Proc Name Const) :
     (Proc.rep a bs P).perm π = .rep (π a) (bs.map π) (P.perm π) := by rfl
+
 @[simp] theorem perm_conApp (π : Equiv.Perm Name) (k : Const) (args : List Name) :
     (Proc.conApp k args).perm π = .conApp k (args.map π) := by rfl
+
 @[simp] theorem perm_one (P : Proc Name Const) : P.perm 1 = P := by induction P <;> simp [*]
 
 /-- Composition law for `Proc.perm`. -/
@@ -642,8 +732,10 @@ theorem perm_mul (π₁ π₂ : Equiv.Perm Name) (P : Proc Name Const) :
 
 @[simp] theorem perm_inv_perm (π : Equiv.Perm Name) (P : Proc Name Const) :
     (P.perm π).perm π⁻¹ = P := by rw [perm_mul, inv_mul_cancel, perm_one]
+
 @[simp] theorem perm_perm_inv (π : Equiv.Perm Name) (P : Proc Name Const) :
     (P.perm π⁻¹).perm π = P := by rw [perm_mul, mul_inv_cancel, perm_one]
+
 @[simp] theorem size_perm (π : Equiv.Perm Name) (P : Proc Name Const) :
     (P.perm π).size = P.size := by induction P <;> simp [*]
 

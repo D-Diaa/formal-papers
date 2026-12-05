@@ -239,6 +239,7 @@ private lemma WC_eq_top_iff (mhs : MixedHodgeStructure hℚ hℂ) (k : ℤ) :
     mhs.WC k = ⊤ ↔ mhs.WQ k = ⊤ := by
   rw [mhs.WC_def, ← top_le_iff, ← rationalToComplexSubmodule_top hℚ hℂ,
     rationalToComplexSubmodule_le_iff, top_le_iff]
+
 private lemma WC_eq_bot_iff (mhs : MixedHodgeStructure hℚ hℂ) (k : ℤ) :
     mhs.WC k = ⊥ ↔ mhs.WQ k = ⊥ := by
   rw [mhs.WC_def, rationalToComplexSubmodule_eq_bot_iff]
@@ -697,15 +698,18 @@ section SharpnessAndWitnesses
 theorem tateMixed_neg_sub_one_hasHodgeAbove (m : ℤ) :
     (tateMixed (-m - 1)).HasHodgeAbove m := by
   rw [tateMixed_hasHodgeAbove_iff]; omega
+
 /-- `ℤ(-m - 1)` has weights at most `2 * m + 2`. -/
 theorem tateMixed_neg_sub_one_hasWeightsAtMost (m : ℤ) :
     (tateMixed (-m - 1)).HasWeightsAtMost (2 * m + 2) := by
   rw [tateMixed_hasWeightsAtMost_iff]; omega
+
 /-- On `ℤ(-m - 1)`, the rational weight step `W_{2m + 1} ℚ` vanishes. -/
 theorem tateMixed_neg_sub_one_WQ_two_mul_add_one_eq_bot (m : ℤ) :
     (tateMixed (-m - 1)).WQ (2 * m + 1) = ⊥ :=
   (tateMixed (-m - 1)).WQ_two_mul_add_one_eq_bot_of_F_eq_top
     (MixedHodgeStructure.hasHodgeAbove_iff.mp (tateMixed_neg_sub_one_hasHodgeAbove m))
+
 /-- `ℤ(-m - 1)` does not have weights at most `2 * m + 1`. -/
 theorem not_tateMixed_neg_sub_one_hasWeightsAtMost_two_mul_add_one (m : ℤ) :
     ¬ (tateMixed (-m - 1)).HasWeightsAtMost (2 * m + 1) := by
@@ -750,6 +754,7 @@ theorem mixedTatePair_threshold_witnesses :
   simp only [tateMixed_hasWeightsAtMost_iff, tateMixed_hasWeightsAtLeast_iff,
     tateMixed_hasHodgeAbove_iff]
   norm_num
+
 private lemma subsingleton_zero_complexCarrier :
     Subsingleton (MixedHodgeStructureCat.zero : MixedHodgeStructureCat.{0}).complexCarrier := by
   let Z : MixedHodgeStructureCat.{0} := MixedHodgeStructureCat.zero
@@ -761,6 +766,7 @@ private lemma subsingleton_zero_complexCarrier :
       (fun _ q ↦ by rw [Subsingleton.elim q 0, TensorProduct.tmul_zero])
       (fun _ _ hx hy ↦ by rw [hx, hy, add_zero])
   exact e.symm.injective (by simpa only [map_zero] using hv)
+
 /-- Bundled mixed Hodge family on `(Fin 1 → ℕ) × ℕ` that vanishes for `k ≤ 2 * n + 2 * a 0` and
 equals `mixedTatePair` (`ℚ × ℚ`) for `k > 2 * n + 2 * a 0`. -/
 noncomputable def noriMixedWitnessObj (n : ℕ) (a : Fin 1 → ℕ) (k : ℕ) :

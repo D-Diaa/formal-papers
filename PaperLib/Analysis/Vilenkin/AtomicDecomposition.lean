@@ -58,6 +58,7 @@ private lemma summable_norm_of_rpow {ι : Type*} {p : ℝ} (hp₀ : 0 < p) (hp�
       by_contra! hgt
       exact ((Real.one_rpow p).symm.trans_lt (Real.rpow_lt_rpow zero_le_one hgt hp₀)).not_gt hj
     exact (Real.rpow_one ‖μseq j‖).symm.trans_le (Real.rpow_le_rpow_of_exponent_ge hpos hle hp₁)
+
 private lemma ennreal_tsum_rpow_le {ι : Type*} (c : ι → ℝ≥0∞) {p : ℝ} (hp₀ : 0 < p)
     (hp₁ : p ≤ 1) : (∑' j : ι, c j) ^ p ≤ ∑' j : ι, c j ^ p := by
   refine le_of_tendsto' ((ENNReal.continuous_rpow_const.tendsto _).comp
@@ -68,11 +69,13 @@ private lemma ennreal_tsum_rpow_le {ι : Type*} (c : ι → ℝ≥0∞) {p : ℝ
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact (ENNReal.rpow_add_le_add_rpow _ _ hp₀.le hp₁).trans (add_le_add le_rfl ih)
+
 private lemma tsum_enorm_rpow_eq_ofReal {p : ℝ} (hp₀ : 0 < p) {μseq : ℕ → ℂ}
     (hμ : Summable fun j ↦ ‖μseq j‖ ^ p) :
     (∑' j, ‖μseq j‖ₑ ^ p) = ENNReal.ofReal (∑' j, ‖μseq j‖ ^ p) := by
   rw [ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hμ]; refine tsum_congr fun j ↦ ?_
   rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hp₀.le]
+
 /-- Uniform level-`n` convergence on `VilenkinGroup m` of complex-weighted series of simple
 Vilenkin `p`-atoms when `0 < p ≤ 1` and `∑' j, ‖μseq j‖ ^ p` converges. -/
 theorem tendstoUniformly_sum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
@@ -85,6 +88,7 @@ theorem tendstoUniformly_sum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
     ((summable_norm_of_rpow hp₀ hp₁ hμ).mul_right ((vilenkinModulus m n : ℝ) ^ (1 / p)))
     fun j x ↦ (norm_mul _ _).le.trans <| mul_le_mul_of_nonneg_left
       (norm_vilenkinIntervalAvg_le_of_isSimpleVilenkinAtom m hp₀ (ha j) n x) (norm_nonneg _)
+
 /-- Every `ℓ^p`-weighted series (`0 < p ≤ 1`) of interval-average martingales of simple Vilenkin
 `p`-atoms defines a Vilenkin martingale. -/
 theorem martingale_tsum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
@@ -105,6 +109,7 @@ theorem martingale_tsum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
   simp_rw [hchild, tsum_mul_left]
   rw [Summable.tsum_finsetSum fun u _ ↦ summable_mul_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
     m hp₀ hp₁ hμ ha (n + 1) (Function.update x n u)]
+
 /-- Extended `H_p` quasi-norm synthesis inequality
 `eVilenkinHardyNorm m p (∑' j, μ_j a_j^{(n)}) ≤ (∑' j, ‖μ_j‖ₑ ^ p) ^ (1 / p)` for `0 < p ≤ 1`. -/
 theorem eVilenkinHardyNorm_tsum_vilenkinIntervalAvg_le
@@ -159,6 +164,7 @@ theorem eVilenkinHardyNorm_tsum_vilenkinIntervalAvg_le
           rw [← ENNReal.rpow_one (∫⁻ x, _ ∂_), ← one_div_mul_cancel hp₀.ne', ENNReal.rpow_mul]
           exact (ENNReal.rpow_le_rpow hb hp₀.le).trans_eq (ENNReal.one_rpow p)
         exact (mul_le_mul_right haj (‖μseq j‖ₑ ^ p)).trans_eq (mul_one _)
+
 /-- Every `ℓ^p`-weighted series (`0 < p ≤ 1`) of simple Vilenkin `p`-atoms defines a martingale in
 `MemVilenkinHardy m p`. -/
 theorem memVilenkinHardy_tsum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
@@ -170,6 +176,7 @@ theorem memVilenkinHardy_tsum_vilenkinIntervalAvg_of_isSimpleVilenkinAtom
     (eVilenkinHardyNorm_tsum_vilenkinIntervalAvg_le m hp₀ hp₁ hμ ha).trans_lt <| by
       rw [tsum_enorm_rpow_eq_ofReal hp₀ hμ]
       exact ENNReal.rpow_lt_top_of_nonneg (by positivity) ENNReal.ofReal_ne_top⟩
+
 /-- Real-valued `H_p` quasi-norm synthesis inequality
 `vilenkinHardyNorm m p (∑' j, μ_j a_j^{(n)}) ≤ (∑' j, ‖μ_j‖ ^ p) ^ (1 / p)` for `0 < p ≤ 1`. -/
 theorem vilenkinHardyNorm_tsum_vilenkinIntervalAvg_le
@@ -191,9 +198,11 @@ theorem vilenkinHardyNorm_tsum_vilenkinIntervalAvg_le
 martingale Hardy spaces $H_p(G_m)$ ($0 < p \le 1$, $m_k \le B$). -/
 noncomputable def vilenkinAtomicConst (p : ℝ) (B : ℕ) : ℝ :=
   (1 + (6 : ℝ) ^ p * (B : ℝ) / (1 - (2 : ℝ) ^ (-p))) ^ (1 / p)
+
 /-- Unfolding equation for `vilenkinAtomicConst`. -/
 theorem vilenkinAtomicConst_def (p : ℝ) (B : ℕ) : vilenkinAtomicConst p B =
     (1 + (6 : ℝ) ^ p * (B : ℝ) / (1 - (2 : ℝ) ^ (-p))) ^ (1 / p) := rfl
+
 /-- Positivity of `vilenkinAtomicConst p B` for `0 < p`. -/
 theorem vilenkinAtomicConst_pos {p : ℝ} (hp : 0 < p) (B : ℕ) : 0 < vilenkinAtomicConst p B := by
   rw [vilenkinAtomicConst_def]
@@ -202,25 +211,31 @@ theorem vilenkinAtomicConst_pos {p : ℝ} (hp : 0 < p) (B : ℕ) : 0 < vilenkinA
   positivity
 
 private abbrev VilenkinPrefix (m : ℕ → ℕ) (r : ℕ) : Type := ∀ i : Fin r, ZMod (m i.val)
+
 private def vilenkinPrefixLiftAt (m : ℕ → ℕ) (r : ℕ) (q : VilenkinPrefix m r) : VilenkinGroup m :=
   fun i ↦ if hi : i < r then q ⟨i, hi⟩ else 0
+
 private lemma mem_vilenkinInterval_prefixLiftAt (m : ℕ → ℕ) (r : ℕ) (x : VilenkinGroup m) :
     x ∈ vilenkinInterval m r (vilenkinPrefixLiftAt m r fun i ↦ x i.val) :=
   fun i hi ↦ by simp [vilenkinPrefixLiftAt, hi]
+
 private lemma eq_of_vilenkinInterval_prefixLiftAt_nonempty {m : ℕ → ℕ} {r : ℕ}
     {q₁ q₂ : VilenkinPrefix m r} (hne : (vilenkinInterval m r (vilenkinPrefixLiftAt m r q₁) ∩
       vilenkinInterval m r (vilenkinPrefixLiftAt m r q₂)).Nonempty) : q₁ = q₂ := by
   obtain ⟨z, hz₁, hz₂⟩ := hne; ext ⟨i, hi⟩
   have h1 := mem_vilenkinInterval.mp hz₁ i hi; have h2 := mem_vilenkinInterval.mp hz₂ i hi
   simp only [vilenkinPrefixLiftAt, hi, ↓reduceDIte] at h1 h2; exact h1.symm.trans h2
+
 private lemma mem_vilenkinInterval_iff_of_mem {m : ℕ → ℕ} {r : ℕ} {z x y : VilenkinGroup m}
     (hy : y ∈ vilenkinInterval m r x) :
     y ∈ vilenkinInterval m r z ↔ x ∈ vilenkinInterval m r z :=
   ⟨fun hyz i hi ↦ (mem_vilenkinInterval.mp hy i hi).symm.trans (mem_vilenkinInterval.mp hyz i hi),
    fun hxz i hi ↦ (mem_vilenkinInterval.mp hy i hi).trans (mem_vilenkinInterval.mp hxz i hi)⟩
+
 private def exceedsAt {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ) (k : ℤ) (r : ℕ)
     (x : VilenkinGroup m) : Prop :=
   ∃ j : ZMod (m r), (2 : ℝ) ^ k < ‖f (r + 1) (Function.update x r j)‖
+
 private lemma exceedsAt_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) {r : ℕ} {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m r x) :
@@ -232,8 +247,10 @@ private lemma exceedsAt_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
         exact mem_vilenkinInterval.mp hy i hir
       · rw [Function.update_self, Function.update_self]
   rw [vilenkinMartingale_eq_of_mem_vilenkinInterval hf hmem]
+
 private noncomputable def vilenkinTau {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ) (k : ℤ)
     (x : VilenkinGroup m) : ℕ∞ := sInf {n : ℕ∞ | ∃ r : ℕ, n = r ∧ exceedsAt f k r x}
+
 private lemma vilenkinTau_le_natCast_iff {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     {k : ℤ} {r : ℕ} {x : VilenkinGroup m} :
     vilenkinTau f k x ≤ (r : ℕ∞) ↔ ∃ s ≤ r, exceedsAt f k s x := by
@@ -243,10 +260,12 @@ private lemma vilenkinTau_le_natCast_iff {m : ℕ → ℕ} {f : ℕ → Vilenkin
   have hlt := hle.trans_lt (ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self r))
   rw [vilenkinTau, sInf_lt_iff] at hlt; obtain ⟨_, ⟨s, rfl, hs⟩, hslt⟩ := hlt
   exact ⟨s, Nat.lt_succ_iff.mp (ENat.natCast_lt_natCast.mp hslt), hs⟩
+
 private lemma natCast_lt_vilenkinTau_iff {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     {k : ℤ} {r : ℕ} {x : VilenkinGroup m} :
     (r : ℕ∞) < vilenkinTau f k x ↔ ∀ s ≤ r, ¬exceedsAt f k s x := by
   rw [← not_le, vilenkinTau_le_natCast_iff]; push Not; rfl
+
 private lemma vilenkinTau_eq_natCast_iff {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     {k : ℤ} {r : ℕ} {x : VilenkinGroup m} :
     vilenkinTau f k x = (r : ℕ∞) ↔ exceedsAt f k r x ∧ ∀ s < r, ¬exceedsAt f k s x := by
@@ -261,11 +280,13 @@ private lemma vilenkinTau_eq_natCast_iff {m : ℕ → ℕ} {f : ℕ → Vilenkin
   · refine le_antisymm
       (sInf_le (s := {n : ℕ∞ | ∃ u : ℕ, n = u ∧ exceedsAt f k u x}) ⟨r, rfl, hr⟩) (le_sInf ?_)
     rintro _ ⟨s, rfl, hs⟩; exact Nat.cast_le.mpr (by by_contra! h; exact hlt s h hs)
+
 private lemma vilenkinTau_mono {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ)
     {k₁ k₂ : ℤ} (hk : k₁ ≤ k₂) (x : VilenkinGroup m) :
     vilenkinTau f k₁ x ≤ vilenkinTau f k₂ x := by
   refine sInf_le_sInf ?_; rintro _ ⟨r, rfl, j, hj⟩
   exact ⟨r, rfl, j, (zpow_le_zpow_right₀ one_le_two hk).trans_lt hj⟩
+
 private lemma vilenkinTau_le_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) {r : ℕ} {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m r x) :
@@ -273,6 +294,7 @@ private lemma vilenkinTau_le_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
   rw [vilenkinTau_le_natCast_iff, vilenkinTau_le_natCast_iff]
   exact exists_congr fun s ↦ and_congr_right fun hsr ↦
     exceedsAt_congr hf k (vilenkinInterval_subset_of_le hsr x hy)
+
 private lemma vilenkinTau_eq_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) {r : ℕ} {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m r x) :
@@ -280,17 +302,21 @@ private lemma vilenkinTau_eq_congr {m : ℕ → ℕ} [∀ i, NeZero (m i)]
   rw [vilenkinTau_eq_natCast_iff, vilenkinTau_eq_natCast_iff]
   exact and_congr (exceedsAt_congr hf k hy) (forall₂_congr fun _ hsr ↦
     not_congr (exceedsAt_congr hf k (vilenkinInterval_subset_of_le hsr.le x hy)))
+
 private noncomputable def vilenkinStopped {m : ℕ → ℕ} (f : ℕ → VilenkinGroup m → ℂ)
     (k : ℤ) (n : ℕ) (x : VilenkinGroup m) : ℂ :=
   match vilenkinTau f k x with | ⊤ => f n x | (r : ℕ) => f (min n r) x
+
 private lemma vilenkinStopped_of_lt {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     {k : ℤ} {n : ℕ} {x : VilenkinGroup m} (h : (n : ℕ∞) ≤ vilenkinTau f k x) :
     vilenkinStopped f k n x = f n x := by
   rw [vilenkinStopped]; cases hτ : vilenkinTau f k x with
   | top => rfl | coe r => exact congrArg (f · x) (Nat.min_eq_left (Nat.cast_le.mp (hτ ▸ h)))
+
 private lemma vilenkinStopped_of_eq {m : ℕ → ℕ} {f : ℕ → VilenkinGroup m → ℂ}
     {k : ℤ} {n r : ℕ} {x : VilenkinGroup m} (h : vilenkinTau f k x = (r : ℕ∞)) :
     vilenkinStopped f k n x = f (min n r) x := by simp [vilenkinStopped, h]
+
 private lemma martingale_vilenkinStopped {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) : Martingale (vilenkinStopped f k) (vilenkinFiltration m) (vilenkinMeasure m) := by
@@ -324,6 +350,7 @@ private lemma martingale_vilenkinStopped {m : ℕ → ℕ} [∀ i, NeZero (m i)]
         exact lt_of_not_ge (mt (vilenkinTau_le_congr hf k (fun i hi ↦ by simp [hi.ne])).mp hle)
       rw [vilenkinStopped_of_lt hgt.le]; simp_rw [hterm]
       exact vilenkinMartingale_eq_inv_mul_sum_update hf n x
+
 private lemma norm_vilenkinStopped_le {m : ℕ → ℕ}
     {f : ℕ → VilenkinGroup m → ℂ} (hf0 : f 0 = 0) (k : ℤ) (n : ℕ) (x : VilenkinGroup m) :
     ‖vilenkinStopped f k n x‖ ≤ (2 : ℝ) ^ k := by
@@ -337,6 +364,7 @@ private lemma norm_vilenkinStopped_le {m : ℕ → ℕ}
   rw [vilenkinStopped]; cases hτ : vilenkinTau f k x with
   | top => exact hstep n (hτ ▸ le_top)
   | coe r => exact hstep (min n r) (hτ ▸ Nat.cast_le.mpr (Nat.min_le_right n r))
+
 private lemma ennreal_dyadic_sum_le_rpow {p : ℝ} (hp₀ : 0 < p) (y : ℝ≥0∞) :
     ENNReal.ofReal (1 - (2 : ℝ) ^ (-p)) *
       (∑' k : ℤ, ENNReal.ofReal (((2 : ℝ) ^ k) ^ p) *
@@ -394,6 +422,7 @@ private lemma ennreal_dyadic_sum_le_rpow {p : ℝ} (hp₀ : 0 < p) (y : ℝ≥0�
       (Finset.sum_range_sub (fun m : ℕ ↦ u (-(N : ℤ) + m)) (2 * N))
   have hu_nn : 0 ≤ u (-(N : ℤ) + (0 : ℕ)) := le_min (by positivity) (by positivity)
   linarith [min_le_right (((2 : ℝ) ^ (-(N : ℤ) + (2 * N : ℕ))) ^ p) (y.toReal ^ p)]
+
 private lemma dyadic_measure_tsum_le {m : ℕ → ℕ} {p : ℝ} (hp₀ : 0 < p)
     {f : ℕ → VilenkinGroup m → ℂ} (hf : MemVilenkinHardy m p f) :
     (∑' k : ℤ, ENNReal.ofReal (((2 : ℝ) ^ k) ^ p) *
@@ -433,6 +462,7 @@ private lemma dyadic_measure_tsum_le {m : ℕ → ℕ} {p : ℝ} (hp₀ : 0 < p)
   rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos hsub_pos, mul_comm,
     ← div_eq_mul_inv, ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr hsub_pos).ne')
       (Or.inl ENNReal.ofReal_ne_top), mul_comm]; exact hmul_le
+
 private lemma uniformIntegrable_of_norm_le {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {g : ℕ → VilenkinGroup m → ℝ} (hg : ∀ n, AEStronglyMeasurable (g n) (vilenkinMeasure m))
     {M : ℝ} (hM : 0 ≤ M) (hbdd : ∀ n x, ‖g n x‖ ≤ M) :
@@ -444,12 +474,14 @@ private lemma uniformIntegrable_of_norm_le {m : ℕ → ℕ} [∀ i, NeZero (m i
     have : M + 1 ≤ ‖g n x‖ := by exact_mod_cast hx
     linarith [hbdd n x]
   rw [hempty, eLpNorm_zero]; exact zero_le
+
 private lemma martingale_comp_clm {m : ℕ → ℕ} {g : ℕ → VilenkinGroup m → ℂ}
     (hg : Martingale g (vilenkinFiltration m) (vilenkinMeasure m)) (L : ℂ →L[ℝ] ℝ) :
     Martingale (fun n ↦ L ∘ g n) (vilenkinFiltration m) (vilenkinMeasure m) :=
   ⟨fun n ↦ L.continuous.comp_stronglyMeasurable (hg.stronglyMeasurable n), fun _ j hij ↦
     (L.comp_condExp_comm (hg.integrable j)).symm.trans
       ((hg.condExp_ae_eq hij).mono fun _ hx ↦ congrArg L hx)⟩
+
 private lemma exists_measurable_limit_of_bounded_vilenkinMartingale {m : ℕ → ℕ}
     [∀ i, NeZero (m i)] {g : ℕ → VilenkinGroup m → ℂ}
     (hg : Martingale g (vilenkinFiltration m) (vilenkinMeasure m))
@@ -545,9 +577,12 @@ private lemma exists_measurable_limit_of_bounded_vilenkinMartingale {m : ℕ →
       simp [gRe, gIm, L₁, L₂, Complex.ext_iff]
     exact congrFun (eq_of_ae_eq_of_stronglyMeasurable_vilenkinMeasurableSpace m n
       (stronglyMeasurable_vilenkinIntervalAvg m n g_inf) (hg.stronglyMeasurable n) hae_n) x
+
 private lemma isMeanZeroVilenkinAtom_zero (m : ℕ → ℕ) (p : ℝ) : IsMeanZeroVilenkinAtom m p 0 :=
   ⟨measurable_const, 0, 0, fun _ _ ↦ rfl, by simp, fun _ ↦ by simp⟩
+
 private abbrev ActiveIndex (m : ℕ → ℕ) : Type := ℤ × Σ r : ℕ, VilenkinPrefix m r
+
 private lemma isActiveCell_disjoint {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) {c₁ c₂ : Σ r : ℕ, VilenkinPrefix m r} (hne : c₁ ≠ c₂)
@@ -560,6 +595,7 @@ private lemma isActiveCell_disjoint {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     (((vilenkinTau_eq_congr hf k hz₁).mpr hc₁).symm.trans ((vilenkinTau_eq_congr hf k hz₂).mpr hc₂))
   rcases c₁ with ⟨r₁, q₁⟩; rcases c₂ with ⟨r₂, q₂⟩; dsimp only at hr; subst hr
   exact hne (congrArg (Sigma.mk r₁) (eq_of_vilenkinInterval_prefixLiftAt_nonempty ⟨z, hz₁, hz₂⟩))
+
 private lemma martingale_indicator_stopped_diff {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (k : ℤ) {r : ℕ} {q : VilenkinPrefix m r}
@@ -607,6 +643,7 @@ private lemma martingale_indicator_stopped_diff {m : ℕ → ℕ} [∀ i, NeZero
         have hterm : ∀ j : ZMod (m n), I.indicator (d (n + 1)) (Function.update x n j) = 0 :=
           fun j ↦ Set.indicator_of_notMem (mt (hmem_upd j).mp hxI) _
         simp_rw [hterm]; simp
+
 private lemma exists_activeCell_atom {m : ℕ → ℕ} [∀ i, NeZero (m i)] {p : ℝ}
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (hf0 : f 0 = 0) (k : ℤ) {r : ℕ} {q : VilenkinPrefix m r}
@@ -665,6 +702,7 @@ private lemma exists_activeCell_atom {m : ℕ → ℕ} [∀ i, NeZero (m i)] {p 
   · have hsmul : a_idx = ((lam⁻¹ : ℝ) : ℂ) • g_inf := rfl
     rw [hsmul, vilenkinIntervalAvg_smul, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
       ← Complex.ofReal_mul, mul_inv_cancel₀ hlam_pos.ne', Complex.ofReal_one, one_mul, hg_avg]
+
 private lemma tsum_activeCell_measure_le {m : ℕ → ℕ} {B : ℕ} (hm : ∀ k, 2 ≤ m k)
     (hB : ∀ k, m k ≤ B) {f : ℕ → VilenkinGroup m → ℂ}
     (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m)) (k : ℤ) :
@@ -730,6 +768,7 @@ private lemma tsum_activeCell_measure_le {m : ℕ → ℕ} {B : ℕ} (hm : ∀ k
         dsimp only [J]; split_ifs
         · exact inter_subset_right
         · exact empty_subset _
+
 private lemma tsum_int_telescoping {s : ℤ → ℂ} {c : ℂ} {K : ℕ}
     (hK_eq : s (K : ℤ) = c) (hK_zero : ∀ k : ℤ, (K : ℤ) ≤ k → s (k + 1) - s k = 0)
     (hbdd : ∀ k : ℤ, ‖s k‖ ≤ (2 : ℝ) ^ k) : (∑' k : ℤ, (s (k + 1) - s k)) = c := by
@@ -766,6 +805,7 @@ private lemma tsum_int_telescoping {s : ℤ → ℂ} {c : ℂ} {K : ℕ}
     simp_rw [htel]; conv_rhs => rw [← sub_zero (s 0)]
     exact tendsto_const_nhds.sub htend_zero
   rw [hpos_eval, hneg_eval, sub_add_cancel]
+
 private lemma tsum_stopped_diff_eq {m : ℕ → ℕ} [∀ i, NeZero (m i)]
     {f : ℕ → VilenkinGroup m → ℂ} (hf : Martingale f (vilenkinFiltration m) (vilenkinMeasure m))
     (hf0 : f 0 = 0) (n : ℕ) (x : VilenkinGroup m) :
@@ -984,6 +1024,7 @@ theorem exists_isMeanZeroVilenkinAtom_tsum_of_memVilenkinHardy_eq_zero
   exact ⟨a, fun j ↦ (μr j : ℂ), ha, heq ▸ hsum, by simpa only [heq] using hbound, hrep⟩
 
 private def prependSeq {α : Type*} (x₀ : α) (xs : ℕ → α) : ℕ → α | 0 => x₀ | j + 1 => xs j
+
 private theorem exists_simpleAtom_tsum_aux {m : ℕ → ℕ} {B : ℕ}
     (hm : ∀ k, 2 ≤ m k) (hB : ∀ k, m k ≤ B) {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1)
     {f : ℕ → VilenkinGroup m → ℂ} (hf : MemVilenkinHardy m p f) :
@@ -1078,6 +1119,7 @@ private theorem exists_simpleAtom_tsum_aux {m : ℕ → ℕ} {B : ℕ}
     change f n x = f 0 0 * vilenkinIntervalAvg m n (fun _ ↦ 1) x +
       ∑' j, (μr j : ℂ) * vilenkinIntervalAvg m n (a_mz j) x
     rw [vilenkinIntervalAvg_const, mul_one, ← hrep n x]; simp
+
 /-- **Weisz's stopping-time atomic decomposition (general case)**:
 every `f ∈ H_p(G_m)` ($0 < p \le 1$, $2 \le m_k \le B$) decomposes as an `ℓ^p`-weighted series of
 simple Vilenkin `p`-atoms with `(∑' j, ‖μ_j‖ ^ p) ^ (1 / p) ≤ C_{\mathrm{at}}(p, B) ‖f‖_{H_p}`. -/
@@ -1091,6 +1133,7 @@ theorem exists_isSimpleVilenkinAtom_tsum_of_memVilenkinHardy
       ∀ n x, f n x = ∑' j, μseq j * vilenkinIntervalAvg m n (a j) x := by
   obtain ⟨a, μseq, ha, _, hsum, hbound, hrep⟩ := exists_simpleAtom_tsum_aux hm hB hp₀ hp₁ hf
   exact ⟨a, μseq, ha, hsum, hbound, hrep⟩
+
 /-- **Real-valued refinement of Weisz's atomic decomposition**:
 if `f ∈ H_p(G_m)` ($0 < p \le 1$, $2 \le m_k \le B$) has vanishing imaginary part everywhere, then
 the simple Vilenkin `p`-atoms can be chosen real-valued (`(a j x).im = 0`) with real scalars. -/
@@ -1111,6 +1154,7 @@ theorem exists_real_isSimpleVilenkinAtom_tsum_of_memVilenkinHardy
   refine ⟨a, fun j ↦ (μc j).re, ha, ha_im, heq ▸ hsum, by simpa only [heq] using hbound,
     fun n x ↦ ?_⟩
   simp_rw [hμ_coe]; exact hrep n x
+
 /-- **Atomic characterization of $H_p(G_m)$**:
 for a bounded Vilenkin sequence ($2 \le m_k \le B$) and $0 < p \le 1$, a sequence `f` belongs to
 `MemVilenkinHardy m p` if and only if it is the pointwise sum of an `ℓ^p`-weighted series of
@@ -1201,6 +1245,7 @@ theorem eLpNorm_le_of_isSimpleVilenkinAtom_bound
     _ = ENNReal.ofReal (C₀ * vilenkinAtomicConst p B) * eVilenkinHardyNorm m p f := by
         rw [ENNReal.ofReal_mul (vilenkinAtomicConst_pos hp₀ B).le, ← mul_assoc,
           ← ENNReal.ofReal_mul hC₀, hf.ofReal_vilenkinHardyNorm]
+
 private lemma eLpNorm_le_of_setLIntegral_and_compl_atom_bound
     {m : ℕ → ℕ} {B : ℕ} (hm : ∀ k, 2 ≤ m k) (hB : ∀ k, m k ≤ B)
     {p : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1)
@@ -1251,6 +1296,7 @@ private lemma eLpNorm_le_of_setLIntegral_and_compl_atom_bound
     exact ENNReal.ofReal_le_ofReal (le_max_right _ _)
   · simp_rw [vilenkinIntervalAvg_const]
     exact hT_one.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))
+
 /-- **$\sigma$-sublinear atomic $(H_p, L_p)$ boundedness (Part (ii): $L^2$ + off-support)**:
 if `T` is bounded on the constant atom `1` in $L^p$, satisfies `‖T(a^{(n)})‖_{L^2} ≤ A₂ ‖a‖_{L^2}`
 for mean-zero $p$-atoms `a`, and satisfies `∫_{I_N(z)ᶜ} |T(a^{(n)})|^p dμ ≤ A₀^p` off each atom's
@@ -1345,6 +1391,7 @@ theorem eLpNorm_le_of_l2_and_compl_atom_bound
   simp_rw [eNorm_eq_self] at h_on_lp
   rw [← ENNReal.rpow_one (∫⁻ x in I, Ta x ^ p ∂_), ← one_div_mul_cancel hp₀.ne', ENNReal.rpow_mul]
   exact (ENNReal.rpow_le_rpow h_on_lp hp₀.le).trans_eq (ENNReal.ofReal_rpow_of_nonneg hA₂ hp₀.le)
+
 /-- **$\sigma$-sublinear atomic $(H_p, L_p)$ boundedness (pointwise on-support + off-support)**:
 if `T` is bounded on the constant atom `1` in $L^p$, satisfies the pointwise on-support bound
 `T(a^{(n)})(x) ≤ A_on M_N^{1/p}` on `I_N(z)`, and satisfies `∫_{I_N(z)ᶜ} |T(a^{(n)})|^p dμ ≤ A₀^p`

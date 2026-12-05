@@ -88,16 +88,24 @@ namespace IsStrictShortExact
 variable {f : E₁ →L[K] E} {g : E →L[K] E₂}
 
 theorem injective (h : IsStrictShortExact f g) : Function.Injective f := h.1
+
 theorem surjective (h : IsStrictShortExact f g) : Function.Surjective g := h.2.1
+
 theorem range_eq_ker (h : IsStrictShortExact f g) :
     LinearMap.range f.toLinearMap = LinearMap.ker g.toLinearMap := h.2.2.1
+
 theorem isInducing (h : IsStrictShortExact f g) : Topology.IsInducing f := h.2.2.2.1
+
 theorem isOpenMap (h : IsStrictShortExact f g) : IsOpenMap g := h.2.2.2.2
+
 theorem isEmbedding (h : IsStrictShortExact f g) : Topology.IsEmbedding f :=
   ⟨h.isInducing, h.injective⟩
+
 theorem apply_apply (h : IsStrictShortExact f g) (x : E₁) : g (f x) = 0 :=
   show f x ∈ LinearMap.ker g.toLinearMap from h.range_eq_ker ▸ LinearMap.mem_range_self _ x
+
 theorem comp_eq_zero (h : IsStrictShortExact f g) : g.comp f = 0 := by ext x; exact h.apply_apply x
+
 theorem mem_range_iff (h : IsStrictShortExact f g) {y : E} :
     (∃ x : E₁, f x = y) ↔ g y = 0 := by
   change y ∈ LinearMap.range f.toLinearMap ↔ y ∈ LinearMap.ker g.toLinearMap

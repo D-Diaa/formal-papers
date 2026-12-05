@@ -71,8 +71,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- The *Euclidean ray* $R(x, y) = \{x + t(y - x) \mid t \ge 0\}$ starting at $x$ through $y$. -/
 def euclideanRay (x y : E) : Set E := {z : E | ∃ t : ℝ, 0 ≤ t ∧ z = x + t • (y - x)}
+
 lemma euclideanRay_def (x y : E) :
     euclideanRay x y = {z : E | ∃ t : ℝ, 0 ≤ t ∧ z = x + t • (y - x)} := rfl
+
 @[simp, grind =]
 lemma mem_euclideanRay {x y z : E} :
     z ∈ euclideanRay x y ↔ ∃ t : ℝ, 0 ≤ t ∧ z = x + t • (y - x) := Iff.rfl
@@ -108,6 +110,7 @@ theorem ne_of_not_euclideanRay_subset {Ω : Set E} {x y : E} (hx : x ∈ Ω)
 $\Omega$. -/
 noncomputable def boundaryExitPt (Ω : Set E) (x y : E) : E :=
   x + (radialExtent Ω x (y - x)).toReal • (y - x)
+
 lemma boundaryExitPt_def (Ω : Set E) (x y : E) :
     boundaryExitPt Ω x y = x + (radialExtent Ω x (y - x)).toReal • (y - x) := rfl
 
@@ -407,7 +410,9 @@ end NormedSpace
 `EuclideanSpace ℝ (Fin 2)`. -/
 def upperHalfPlane : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x : EuclideanSpace ℝ (Fin 2) | 0 < x 1}
+
 lemma upperHalfPlane_def : upperHalfPlane = {x : EuclideanSpace ℝ (Fin 2) | 0 < x 1} := rfl
+
 @[simp, grind =]
 lemma mem_upperHalfPlane {x : EuclideanSpace ℝ (Fin 2)} : x ∈ upperHalfPlane ↔ 0 < x 1 := Iff.rfl
 
@@ -480,14 +485,18 @@ theorem funkDist_of_not_euclideanRay_subset {Ω : Set E} {x y : E} (hxy : x ≠ 
 
 /-- Subtype-restricted real-valued Funk distance on $\Omega$. -/
 noncomputable def funkSubDist (Ω : Set E) (x y : Ω) : ℝ := funkDist Ω x.1 y.1
+
 lemma funkSubDist_def (Ω : Set E) : funkSubDist Ω = fun x y : Ω ↦ funkDist Ω x.1 y.1 := rfl
+
 @[simp, grind =]
 lemma funkSubDist_apply (Ω : Set E) (x y : Ω) : funkSubDist Ω x y = funkDist Ω x.1 y.1 := rfl
 
 /-- Subtype-restricted $\mathbb{R}_{\ge 0}^\infty$-valued Funk distance on $\Omega$. -/
 noncomputable def funkEDist (Ω : Set E) (x y : Ω) : ℝ≥0∞ := ENNReal.ofReal (funkDist Ω x.1 y.1)
+
 lemma funkEDist_def (Ω : Set E) :
     funkEDist Ω = fun x y : Ω ↦ ENNReal.ofReal (funkDist Ω x.1 y.1) := rfl
+
 @[simp, grind =]
 lemma funkEDist_apply (Ω : Set E) (x y : Ω) :
     funkEDist Ω x y = ENNReal.ofReal (funkDist Ω x.1 y.1) := rfl
@@ -699,8 +708,10 @@ theorem toReal_funkEDist {Ω : Set E} (hopen : IsOpen Ω) (hconv : Convex ℝ Ω
 /-- Forward (right) Funk open ball $B^+_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(x, y) <
 \rho\}$. -/
 def funkForwardOpenBall (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω x y < ρ}
+
 lemma funkForwardOpenBall_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkForwardOpenBall Ω x ρ = {y ∈ Ω | funkDist Ω x y < ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkForwardOpenBall {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkForwardOpenBall Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω x y < ρ := Iff.rfl
@@ -708,8 +719,10 @@ lemma mem_funkForwardOpenBall {Ω : Set E} {x y : E} {ρ : ℝ} :
 /-- Backward (left) Funk open ball $B^-_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(y, x) <
 \rho\}$. -/
 def funkBackwardOpenBall (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω y x < ρ}
+
 lemma funkBackwardOpenBall_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkBackwardOpenBall Ω x ρ = {y ∈ Ω | funkDist Ω y x < ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkBackwardOpenBall {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkBackwardOpenBall Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω y x < ρ := Iff.rfl
@@ -717,8 +730,10 @@ lemma mem_funkBackwardOpenBall {Ω : Set E} {x y : E} {ρ : ℝ} :
 /-- Forward (right) Funk closed ball
 $\overline{B}^+_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(x, y) \le \rho\}$. -/
 def funkForwardClosedBall (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω x y ≤ ρ}
+
 lemma funkForwardClosedBall_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkForwardClosedBall Ω x ρ = {y ∈ Ω | funkDist Ω x y ≤ ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkForwardClosedBall {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkForwardClosedBall Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω x y ≤ ρ := Iff.rfl
@@ -726,8 +741,10 @@ lemma mem_funkForwardClosedBall {Ω : Set E} {x y : E} {ρ : ℝ} :
 /-- Backward (left) Funk closed ball
 $\overline{B}^-_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(y, x) \le \rho\}$. -/
 def funkBackwardClosedBall (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω y x ≤ ρ}
+
 lemma funkBackwardClosedBall_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkBackwardClosedBall Ω x ρ = {y ∈ Ω | funkDist Ω y x ≤ ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkBackwardClosedBall {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkBackwardClosedBall Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω y x ≤ ρ := Iff.rfl
@@ -735,8 +752,10 @@ lemma mem_funkBackwardClosedBall {Ω : Set E} {x y : E} {ρ : ℝ} :
 /-- Forward (right) Funk sphere $S^+_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(x, y) =
 \rho\}$. -/
 def funkForwardSphere (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω x y = ρ}
+
 lemma funkForwardSphere_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkForwardSphere Ω x ρ = {y ∈ Ω | funkDist Ω x y = ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkForwardSphere {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkForwardSphere Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω x y = ρ := Iff.rfl
@@ -744,8 +763,10 @@ lemma mem_funkForwardSphere {Ω : Set E} {x y : E} {ρ : ℝ} :
 /-- Backward (left) Funk sphere $S^-_\Omega(x, \rho) = \{y \in \Omega \mid F_\Omega(y, x) =
 \rho\}$. -/
 def funkBackwardSphere (Ω : Set E) (x : E) (ρ : ℝ) : Set E := {y ∈ Ω | funkDist Ω y x = ρ}
+
 lemma funkBackwardSphere_def (Ω : Set E) (x : E) (ρ : ℝ) :
     funkBackwardSphere Ω x ρ = {y ∈ Ω | funkDist Ω y x = ρ} := rfl
+
 @[simp, grind =]
 lemma mem_funkBackwardSphere {Ω : Set E} {x y : E} {ρ : ℝ} :
     y ∈ funkBackwardSphere Ω x ρ ↔ y ∈ Ω ∧ funkDist Ω y x = ρ := Iff.rfl

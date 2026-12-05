@@ -124,43 +124,58 @@ variable {F : Type*}
 
 /-- Zero element of `MassourosHyperfield F`. -/
 instance instZero [Zero F] : Zero (MassourosHyperfield F) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of `MassourosHyperfield F`. -/
 instance instOne [One F] : One (MassourosHyperfield F) := ⟨⟨1⟩⟩
+
 /-- Additive negation on `MassourosHyperfield F`. -/
 instance instNeg [Neg F] : Neg (MassourosHyperfield F) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Multiplicative inversion on `MassourosHyperfield F`. -/
 instance instInv [Inv F] : Inv (MassourosHyperfield F) := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `MassourosHyperfield F`. -/
 instance instDiv [Div F] : Div (MassourosHyperfield F) := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
+
 /-- Multiplication on `MassourosHyperfield F`. -/
 instance instMul [Mul F] : Mul (MassourosHyperfield F) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
 
 /-- Underlying value of `0 : MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_zero [Zero F] : (0 : MassourosHyperfield F).val = 0 := rfl
+
 /-- Underlying value of `1 : MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_one [One F] : (1 : MassourosHyperfield F).val = 1 := rfl
+
 /-- Underlying value of `-x` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_neg [Neg F] (x : MassourosHyperfield F) : (-x).val = -x.val := rfl
+
 /-- Underlying value of `x⁻¹` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_inv [Inv F] (x : MassourosHyperfield F) : x⁻¹.val = x.val⁻¹ := rfl
+
 /-- Underlying value of `x / y` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_div [Div F] (x y : MassourosHyperfield F) :
     (x / y).val = x.val / y.val := rfl
+
 /-- Underlying value of `x * y` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem val_mul [Mul F] (x y : MassourosHyperfield F) :
     (x * y).val = x.val * y.val := rfl
 
 /-- Wrapping `0 : F` yields `0 : MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_zero [Zero F] : (⟨0⟩ : MassourosHyperfield F) = 0 := rfl
+
 /-- Wrapping `1 : F` yields `1 : MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_one [One F] : (⟨1⟩ : MassourosHyperfield F) = 1 := rfl
+
 /-- Wrapping `-a` yields `-⟨a⟩` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_neg [Neg F] (a : F) : (⟨-a⟩ : MassourosHyperfield F) = -⟨a⟩ := rfl
+
 /-- Wrapping `a⁻¹` yields `⟨a⟩⁻¹` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_inv [Inv F] (a : F) : (⟨a⁻¹⟩ : MassourosHyperfield F) = ⟨a⟩⁻¹ := rfl
+
 /-- Wrapping `a / b` yields `⟨a⟩ / ⟨b⟩` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_div [Div F] (a b : F) :
     (⟨a / b⟩ : MassourosHyperfield F) = ⟨a⟩ / ⟨b⟩ := rfl
+
 /-- Wrapping `a * b` yields `⟨a⟩ * ⟨b⟩` in `MassourosHyperfield F`. -/
 @[simp, grind =] theorem mk_mul [Mul F] (a b : F) :
     (⟨a * b⟩ : MassourosHyperfield F) = ⟨a⟩ * ⟨b⟩ := rfl
@@ -538,14 +553,19 @@ variable {G : Type*}
 
 /-- Zero element `⟨0⟩` of `WeakHyperfield G`. -/
 instance instZero : Zero (WeakHyperfield G) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `⟨1⟩` of `WeakHyperfield G`. -/
 instance instOne [One G] : One (WeakHyperfield G) := ⟨⟨1⟩⟩
+
 /-- Self-inverse negation `-x = x` on `WeakHyperfield G`. -/
 instance instNeg : Neg (WeakHyperfield G) := ⟨fun x ↦ x⟩
+
 /-- Multiplicative inversion on `WeakHyperfield G`. -/
 instance instInv [Inv G] : Inv (WeakHyperfield G) := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `WeakHyperfield G`. -/
 instance instDiv [Div G] : Div (WeakHyperfield G) := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
+
 /-- Multiplication on `WeakHyperfield G`. -/
 instance instMul [Mul G] : Mul (WeakHyperfield G) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
 
@@ -571,28 +591,37 @@ instance instNontrivial [One G] : Nontrivial (WeakHyperfield G) :=
 
 /-- Underlying value of `0 : WeakHyperfield G`. -/
 @[simp, grind =] theorem val_zero : (0 : WeakHyperfield G).val = 0 := rfl
+
 /-- Underlying value of `1 : WeakHyperfield G`. -/
 @[simp, grind =] theorem val_one [One G] : (1 : WeakHyperfield G).val = 1 := rfl
+
 /-- Self-inverse negation `-x = x` on `WeakHyperfield G`. -/
 @[simp, grind =] theorem neg_eq_self (x : WeakHyperfield G) : -x = x := rfl
+
 /-- Underlying value of `x⁻¹` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem val_inv [Inv G] (x : WeakHyperfield G) : x⁻¹.val = x.val⁻¹ := rfl
+
 /-- Underlying value of `x / y` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem val_div [Div G] (x y : WeakHyperfield G) :
     (x / y).val = x.val / y.val := rfl
+
 /-- Underlying value of `x * y` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem val_mul [Mul G] (x y : WeakHyperfield G) :
     (x * y).val = x.val * y.val := rfl
 
 /-- Wrapping `0 : WithZero G` yields `0 : WeakHyperfield G`. -/
 @[simp, grind =] theorem mk_zero : (⟨0⟩ : WeakHyperfield G) = 0 := rfl
+
 /-- Wrapping `1 : WithZero G` yields `1 : WeakHyperfield G`. -/
 @[simp, grind =] theorem mk_one [One G] : (⟨1⟩ : WeakHyperfield G) = 1 := rfl
+
 /-- Wrapping `a⁻¹` yields `⟨a⟩⁻¹` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem mk_inv [Inv G] (a : WithZero G) : (⟨a⁻¹⟩ : WeakHyperfield G) = ⟨a⟩⁻¹ := rfl
+
 /-- Wrapping `a / b` yields `⟨a⟩ / ⟨b⟩` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem mk_div [Div G] (a b : WithZero G) :
     (⟨a / b⟩ : WeakHyperfield G) = ⟨a⟩ / ⟨b⟩ := rfl
+
 /-- Wrapping `a * b` yields `⟨a⟩ * ⟨b⟩` in `WeakHyperfield G`. -/
 @[simp, grind =] theorem mk_mul [Mul G] (a b : WithZero G) :
     (⟨a * b⟩ : WeakHyperfield G) = ⟨a⟩ * ⟨b⟩ := rfl
@@ -878,14 +907,19 @@ variable {G : Type*}
 
 /-- Zero element `⟨0⟩` of `FullNonzeroHyperfield G`. -/
 instance instZero : Zero (FullNonzeroHyperfield G) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `⟨1⟩` of `FullNonzeroHyperfield G`. -/
 instance instOne [One G] : One (FullNonzeroHyperfield G) := ⟨⟨1⟩⟩
+
 /-- Self-inverse negation `-x = x` on `FullNonzeroHyperfield G`. -/
 instance instNeg : Neg (FullNonzeroHyperfield G) := ⟨fun x ↦ x⟩
+
 /-- Multiplicative inversion on `FullNonzeroHyperfield G`. -/
 instance instInv [Inv G] : Inv (FullNonzeroHyperfield G) := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `FullNonzeroHyperfield G`. -/
 instance instDiv [Div G] : Div (FullNonzeroHyperfield G) := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
+
 /-- Multiplication on `FullNonzeroHyperfield G`. -/
 instance instMul [Mul G] : Mul (FullNonzeroHyperfield G) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
 
@@ -911,29 +945,38 @@ instance instNontrivial [One G] : Nontrivial (FullNonzeroHyperfield G) :=
 
 /-- Underlying value of `0 : FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem val_zero : (0 : FullNonzeroHyperfield G).val = 0 := rfl
+
 /-- Underlying value of `1 : FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem val_one [One G] : (1 : FullNonzeroHyperfield G).val = 1 := rfl
+
 /-- Self-inverse negation `-x = x` on `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem neg_eq_self (x : FullNonzeroHyperfield G) : -x = x := rfl
+
 /-- Underlying value of `x⁻¹` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem val_inv [Inv G] (x : FullNonzeroHyperfield G) : x⁻¹.val = x.val⁻¹ := rfl
+
 /-- Underlying value of `x / y` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem val_div [Div G] (x y : FullNonzeroHyperfield G) :
     (x / y).val = x.val / y.val := rfl
+
 /-- Underlying value of `x * y` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem val_mul [Mul G] (x y : FullNonzeroHyperfield G) :
     (x * y).val = x.val * y.val := rfl
 
 /-- Wrapping `0 : WithZero G` yields `0 : FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem mk_zero : (⟨0⟩ : FullNonzeroHyperfield G) = 0 := rfl
+
 /-- Wrapping `1 : WithZero G` yields `1 : FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem mk_one [One G] : (⟨1⟩ : FullNonzeroHyperfield G) = 1 := rfl
+
 /-- Wrapping `a⁻¹` yields `⟨a⟩⁻¹` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem mk_inv [Inv G] (a : WithZero G) :
     (⟨a⁻¹⟩ : FullNonzeroHyperfield G) = ⟨a⟩⁻¹ := rfl
+
 /-- Wrapping `a / b` yields `⟨a⟩ / ⟨b⟩` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem mk_div [Div G] (a b : WithZero G) :
     (⟨a / b⟩ : FullNonzeroHyperfield G) = ⟨a⟩ / ⟨b⟩ := rfl
+
 /-- Wrapping `a * b` yields `⟨a⟩ * ⟨b⟩` in `FullNonzeroHyperfield G`. -/
 @[simp, grind =] theorem mk_mul [Mul G] (a b : WithZero G) :
     (⟨a * b⟩ : FullNonzeroHyperfield G) = ⟨a⟩ * ⟨b⟩ := rfl

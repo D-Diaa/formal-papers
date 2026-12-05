@@ -51,8 +51,10 @@ section SurvivalQuantile
 /-- Upper survival quantile `S_μ^←(u) = μ.quantile (1 - u)` of a real measure `μ` at exceedance
 level `u : ℝ`. -/
 noncomputable def survivalQuantile (μ : Measure ℝ) (u : ℝ) : ℝ := μ.quantile (1 - u)
+
 lemma survivalQuantile_def (μ : Measure ℝ) :
     survivalQuantile μ = fun u ↦ μ.quantile (1 - u) := by rfl
+
 @[simp, grind =]
 lemma survivalQuantile_apply (μ : Measure ℝ) (u : ℝ) :
     survivalQuantile μ u = μ.quantile (1 - u) := by rfl
@@ -258,8 +260,10 @@ section ConditionalTailMeasures
 
 /-- Left tail conditional measure `μ[|(-∞, v]]` of `μ` below threshold `v : ℝ`. -/
 noncomputable def condLeftMeasure (μ : Measure ℝ) (v : ℝ) : Measure ℝ := cond μ (Set.Iic v)
+
 lemma condLeftMeasure_def (μ : Measure ℝ) (v : ℝ) :
     condLeftMeasure μ v = cond μ (Set.Iic v) := by rfl
+
 @[simp, grind =]
 lemma condLeftMeasure_apply (μ : Measure ℝ) (v : ℝ) (s : Set ℝ) :
     condLeftMeasure μ v s = (μ (Set.Iic v))⁻¹ * μ (Set.Iic v ∩ s) :=
@@ -267,8 +271,10 @@ lemma condLeftMeasure_apply (μ : Measure ℝ) (v : ℝ) (s : Set ℝ) :
 
 /-- Right tail conditional measure `μ[|(v, ∞)]` of `μ` above threshold `v : ℝ`. -/
 noncomputable def condRightMeasure (μ : Measure ℝ) (v : ℝ) : Measure ℝ := cond μ (Set.Ioi v)
+
 lemma condRightMeasure_def (μ : Measure ℝ) (v : ℝ) :
     condRightMeasure μ v = cond μ (Set.Ioi v) := by rfl
+
 @[simp, grind =]
 lemma condRightMeasure_apply (μ : Measure ℝ) (v : ℝ) (s : Set ℝ) :
     condRightMeasure μ v s = (μ (Set.Ioi v))⁻¹ * μ (Set.Ioi v ∩ s) :=
@@ -428,11 +434,13 @@ def IsIncreasingConvexOrder (μ ν : Measure ℝ) : Prop :=
   HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
     ∀ f : ℝ → ℝ, Monotone f → ConvexOn ℝ Set.univ f → Integrable f μ → Integrable f ν →
       ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν
+
 lemma isIncreasingConvexOrder_def (μ ν : Measure ℝ) :
     IsIncreasingConvexOrder μ ν =
       (HasFiniteFirstMoment μ ∧ HasFiniteFirstMoment ν ∧
         ∀ f : ℝ → ℝ, Monotone f → ConvexOn ℝ Set.univ f → Integrable f μ → Integrable f ν →
           ∫ x, f x ∂μ ≤ ∫ y, f y ∂ν) := by rfl
+
 @[simp, grind =]
 lemma isIncreasingConvexOrder_iff {μ ν : Measure ℝ} :
     IsIncreasingConvexOrder μ ν ↔
@@ -442,8 +450,10 @@ lemma isIncreasingConvexOrder_iff {μ ν : Measure ℝ} :
 
 lemma IsIncreasingConvexOrder.hasFiniteFirstMoment_left {μ ν : Measure ℝ}
     (h : IsIncreasingConvexOrder μ ν) : HasFiniteFirstMoment μ := h.1
+
 lemma IsIncreasingConvexOrder.hasFiniteFirstMoment_right {μ ν : Measure ℝ}
     (h : IsIncreasingConvexOrder μ ν) : HasFiniteFirstMoment ν := h.2.1
+
 lemma IsIncreasingConvexOrder.integral_le {μ ν : Measure ℝ} (h : IsIncreasingConvexOrder μ ν)
     {f : ℝ → ℝ} (hf_mono : Monotone f) (hf_conv : ConvexOn ℝ Set.univ f)
     (hfμ : Integrable f μ) (hfν : Integrable f ν) :
@@ -766,11 +776,13 @@ def IsSubmartingaleCoupling {Ω : Type*} [m₀ : MeasurableSpace Ω]
     (X Y : Ω → ℝ) (P : Measure Ω) : Prop :=
   IsFiniteMeasure P ∧ Measurable X ∧ Integrable X P ∧ Integrable Y P ∧
     X ≤ᵐ[P] P[Y | MeasurableSpace.comap X inferInstance]
+
 lemma isSubmartingaleCoupling_def {Ω : Type*} [m₀ : MeasurableSpace Ω]
     (X Y : Ω → ℝ) (P : Measure Ω) :
     IsSubmartingaleCoupling X Y P =
       (IsFiniteMeasure P ∧ Measurable X ∧ Integrable X P ∧ Integrable Y P ∧
         X ≤ᵐ[P] P[Y | MeasurableSpace.comap X inferInstance]) := by rfl
+
 @[simp, grind =]
 lemma isSubmartingaleCoupling_iff {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} :
@@ -780,12 +792,16 @@ lemma isSubmartingaleCoupling_iff {Ω : Type*} [m₀ : MeasurableSpace Ω]
 
 lemma IsSubmartingaleCoupling.isFiniteMeasure {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} (h : IsSubmartingaleCoupling X Y P) : IsFiniteMeasure P := h.1
+
 lemma IsSubmartingaleCoupling.measurable_left {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} (h : IsSubmartingaleCoupling X Y P) : Measurable X := h.2.1
+
 lemma IsSubmartingaleCoupling.integrable_left {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} (h : IsSubmartingaleCoupling X Y P) : Integrable X P := h.2.2.1
+
 lemma IsSubmartingaleCoupling.integrable_right {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} (h : IsSubmartingaleCoupling X Y P) : Integrable Y P := h.2.2.2.1
+
 lemma IsSubmartingaleCoupling.le_ae_condExp {Ω : Type*} [m₀ : MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} (h : IsSubmartingaleCoupling X Y P) :
     X ≤ᵐ[P] P[Y | MeasurableSpace.comap X inferInstance] := h.2.2.2.2
@@ -895,10 +911,12 @@ theorem isIncreasingConvexOrder_dirac_of_le {a b : ℝ} (hab : a ≤ b) :
     IsIncreasingConvexOrder (Measure.dirac a) (Measure.dirac b) :=
   (isStochasticallyDominated_dirac_of_le hab).isIncreasingConvexOrder
     (hasFiniteFirstMoment_dirac a) (hasFiniteFirstMoment_dirac b)
+
 /-- Reverse-ordered Dirac masses `b < a` fail `IsIncreasingConvexOrder`. -/
 theorem not_isIncreasingConvexOrder_dirac_of_lt {a b : ℝ} (hab : b < a) :
     ¬ IsIncreasingConvexOrder (Measure.dirac a) (Measure.dirac b) := fun h ↦ by
   have hle := h.integral_id_le; simp only [integral_dirac] at hle; linarith
+
 /-- Strict non-vacuity witness for `ProbabilityTheory.IsIncreasingConvexOrder`. -/
 theorem exists_ne_isIncreasingConvexOrder :
     ∃ μ ν : Measure ℝ, IsProbabilityMeasure μ ∧ IsProbabilityMeasure ν ∧
@@ -906,6 +924,7 @@ theorem exists_ne_isIncreasingConvexOrder :
   ⟨Measure.dirac 0, Measure.dirac 1, inferInstance, inferInstance,
     fun h ↦ by have hv := congrArg (fun m : Measure ℝ ↦ m ({0} : Set ℝ)) h; simp at hv,
     isIncreasingConvexOrder_dirac_of_le zero_le_one⟩
+
 /-- Non-tautology witness for `ProbabilityTheory.IsIncreasingConvexOrder`. -/
 theorem exists_not_isIncreasingConvexOrder :
     ∃ μ ν : Measure ℝ, IsProbabilityMeasure μ ∧ IsProbabilityMeasure ν ∧
@@ -919,16 +938,19 @@ theorem isSubmartingaleCoupling_const_of_le {Ω : Type*} [MeasurableSpace Ω] (P
     IsSubmartingaleCoupling (fun _ : Ω ↦ a) (fun _ : Ω ↦ b) P := by
   refine ⟨inferInstance, measurable_const, integrable_const a, integrable_const b, ?_⟩
   rw [condExp_const measurable_const.comap_le b]; exact ae_of_all P fun _ ↦ hab
+
 /-- Non-tautology witness for `ProbabilityTheory.IsSubmartingaleCoupling`. -/
 theorem not_isSubmartingaleCoupling_const_one_zero :
     ¬ IsSubmartingaleCoupling (fun _ : ℝ ↦ (1 : ℝ)) (fun _ : ℝ ↦ (0 : ℝ)) (Measure.dirac 0) :=
   fun h ↦ by have hle := h.integral_le; simp only [integral_dirac] at hle; linarith
+
 /-- Strict non-vacuity witness for `ProbabilityTheory.IsSubmartingaleCoupling`. -/
 theorem exists_ne_isSubmartingaleCoupling :
     ∃ (X Y : ℝ → ℝ) (P : Measure ℝ),
       IsProbabilityMeasure P ∧ X ≠ Y ∧ IsSubmartingaleCoupling X Y P :=
   ⟨fun _ ↦ 0, fun _ ↦ 1, Measure.dirac 0, inferInstance, fun h ↦ zero_ne_one (congrFun h 0),
     isSubmartingaleCoupling_const_of_le (Measure.dirac 0) zero_le_one⟩
+
 /-- Existential non-tautology witness for `ProbabilityTheory.IsSubmartingaleCoupling`. -/
 theorem exists_not_isSubmartingaleCoupling :
     ∃ (X Y : ℝ → ℝ) (P : Measure ℝ), IsProbabilityMeasure P ∧ ¬ IsSubmartingaleCoupling X Y P :=

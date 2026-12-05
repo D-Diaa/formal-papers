@@ -41,10 +41,12 @@ private lemma one_add_smul_eq_conjStarAlgAut {ιR : Type u} [Fintype ιR] [Decid
       1 + (c : ℂ) • diagonal (RCLike.ofReal ∘ hR.isHermitian.eigenvalues) := by
     ext i j; by_cases hij : i = j <;> simp [hij]
   rw [hdiag, map_add, map_one, map_smul, ← hR.isHermitian.spectral_theorem]
+
 private lemma trace_conjStarAlgAut_eq {ιR : Type u} [Fintype ιR] [DecidableEq ιR]
     (U : unitaryGroup ιR ℂ) (D : Matrix ιR ιR ℂ) :
     (conjStarAlgAut ℂ _ U D).trace = D.trace := by
   rw [conjStarAlgAut_apply, trace_mul_cycle, Unitary.coe_star_mul_self, one_mul]
+
 private lemma mul_kroneckerResolventR_eq_conjStarAlgAut {ιR : Type u} [Fintype ιR]
     [DecidableEq ιR] {RR : Matrix ιR ιR ℂ} {c : ℝ} (hR : RR.PosSemidef) (hc : 0 ≤ c) :
     RR * kroneckerResolventR RR c = conjStarAlgAut ℂ _ hR.isHermitian.eigenvectorUnitary
@@ -67,11 +69,13 @@ private lemma mul_kroneckerResolventR_eq_conjStarAlgAut {ιR : Type u} [Fintype 
   rw [hres]
   conv_lhs => arg 1; rw [hR.isHermitian.spectral_theorem]
   rw [← map_mul, diagonal_mul_diagonal]; congr 2; ext i; simp [div_eq_mul_inv]
+
 private lemma exists_eigenvalue_pos_of_posSemidef_ne_zero {ιR : Type u} [Fintype ιR]
     [DecidableEq ιR] {RR : Matrix ιR ιR ℂ} (hR : RR.PosSemidef) (hR_ne : RR ≠ 0) :
     ∃ i, 0 < hR.isHermitian.eigenvalues i := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp (mt hR.isHermitian.eigenvalues_eq_zero_iff.mp hR_ne)
   exact ⟨i, lt_of_le_of_ne (hR.eigenvalues_nonneg i) (Ne.symm hi)⟩
+
 private lemma kroneckerFixedPoint_swap {ιR : Type u} {ιT : Type v}
     [Fintype ιR] [DecidableEq ιR] [Fintype ιT] [DecidableEq ιT]
     {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ} {α t : ℝ}
@@ -82,6 +86,7 @@ private lemma kroneckerFixedPoint_swap {ιR : Type u} {ιT : Type v}
     (kroneckerFixedPoint_spec hRR hRR_ne hRT hRT_ne hα ht)
   exact (kroneckerFixedPoint_unique hRT hRT_ne hRR hRR_ne hα ht
     ((isKroneckerFixedPoint_iff RT RR α t _).mpr ⟨hs.2.1, hs.1, hs.2.2.2, hs.2.2.1⟩)).symm
+
 private lemma kroneckerGammaT_eq_swap {ιR : Type u} {ιT : Type v}
     [Fintype ιR] [DecidableEq ιR] [Fintype ιT] [DecidableEq ιT]
     {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ} {α t : ℝ}
@@ -90,6 +95,7 @@ private lemma kroneckerGammaT_eq_swap {ιR : Type u} {ιT : Type v}
     kroneckerGammaT RR RT α t = kroneckerGammaR RT RR α t := by
   rw [kroneckerGammaT_def, kroneckerGammaR_def,
     kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα ht]; rfl
+
 /-- Spectral eigenvalue-sum identity for `Re Tr((RR * kroneckerResolventR RR c) ^ k)`. -/
 theorem trace_mul_kroneckerResolventR_pow_re {ιR : Type u} [Fintype ιR] [DecidableEq ιR]
     {RR : Matrix ιR ιR ℂ} {c : ℝ} (hR : RR.PosSemidef) (hc : 0 ≤ c) (k : ℕ) :
@@ -104,15 +110,18 @@ theorem trace_mul_kroneckerResolventR_pow_re {ιR : Type u} [Fintype ιR] [Decid
         (1 + c * hR.isHermitian.eigenvalues i)) ^ k : ℝ) : ℂ) := by
     rw [Complex.ofReal_sum]; exact Finset.sum_congr rfl fun i _ ↦ by simp
   rw [hsum, Complex.ofReal_re]
+
 /-- The real trace of a positive-semidefinite matrix equals the sum of its eigenvalues. -/
 theorem trace_re_eq_sum_eigenvalues {ιR : Type u} [Fintype ιR] [DecidableEq ιR]
     {RR : Matrix ιR ιR ℂ} (hR : RR.PosSemidef) :
     RR.trace.re = ∑ i, hR.isHermitian.eigenvalues i := by
   simpa using trace_mul_kroneckerResolventR_re hR le_rfl
+
 /-- Positive semidefiniteness of a real nonnegative complex diagonal matrix. -/
 theorem posSemidef_diagonal_ofReal {ιR : Type u} [DecidableEq ιR] {lam : ιR → ℝ}
     (hlam : ∀ i, 0 ≤ lam i) : (diagonal fun i ↦ (lam i : ℂ)).PosSemidef := by
   rw [posSemidef_diagonal_iff]; intro i; exact_mod_cast hlam i
+
 /-- Upper bound on the Hermitian eigenvalues of a real diagonal matrix. -/
 theorem eigenvalues_diagonal_ofReal_le {ιR : Type u} [Fintype ιR] [DecidableEq ιR]
     {lam : ιR → ℝ} {C : ℝ} (hD : (diagonal fun i ↦ (lam i : ℂ)).PosSemidef)
@@ -142,6 +151,7 @@ theorem eigenvalues_diagonal_ofReal_le {ιR : Type u} [Fintype ιR] [DecidableEq
   have hre : 0 ≤ C - hD.isHermitian.eigenvalues i := by
     exact_mod_cast (posSemidef_diagonal_iff.mp hE) i
   linarith
+
 /-- Explicit spectral sum formula for the resolvent trace of a nonnegative real diagonal matrix. -/
 theorem trace_mul_kroneckerResolventR_re_diagonal_ofReal {ιR : Type u} [Fintype ιR]
     [DecidableEq ιR] {lam : ιR → ℝ} {c : ℝ} (hlam : ∀ i, 0 ≤ lam i) (hc : 0 ≤ c) :
@@ -171,23 +181,28 @@ variable {ιR : Type u} {ιT : Type v}
 noncomputable def kroneckerEtaR (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α t : ℝ) : ℝ :=
   let p := kroneckerFixedPoint RR RT α t
   α * ((RR * kroneckerResolventR RR (t * p.2)) ^ 3).trace.re
+
 /-- Definitional expansion of `kroneckerEtaR`. -/
 theorem kroneckerEtaR_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α t : ℝ) :
     kroneckerEtaR RR RT α t =
       α * ((RR * kroneckerResolventR RR (t * (kroneckerFixedPoint RR RT α t).2)) ^ 3).trace.re :=
   by rfl
+
 /-- Transmit third-order resolvent trace parameter `η_T` at the canonical Kronecker fixed point. -/
 noncomputable def kroneckerEtaT (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α t : ℝ) : ℝ :=
   let p := kroneckerFixedPoint RR RT α t
   α * ((RT * kroneckerResolventR RT (t * p.1)) ^ 3).trace.re
+
 /-- Definitional expansion of `kroneckerEtaT`. -/
 theorem kroneckerEtaT_def (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α t : ℝ) :
     kroneckerEtaT RR RT α t =
       α * ((RT * kroneckerResolventR RT (t * (kroneckerFixedPoint RR RT α t).1)) ^ 3).trace.re :=
   by rfl
+
 /-- At `t = 0`, `kroneckerDetEquiv` vanishes identically. -/
 @[simp] theorem kroneckerDetEquiv_zero (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α : ℝ) :
     kroneckerDetEquiv RR RT α 0 = 0 := by simp [kroneckerDetEquiv_def]
+
 /-- At `t = 0`, `kroneckerVariance` vanishes identically. -/
 @[simp] theorem kroneckerVariance_zero (RR : Matrix ιR ιR ℂ) (RT : Matrix ιT ιT ℂ) (α : ℝ) :
     kroneckerVariance RR RT α 0 = 0 := by simp [kroneckerVariance_def]
@@ -202,36 +217,42 @@ theorem kroneckerFixedPoint_fst_eq_sum (ht : 0 < t) :
       (1 + t * (kroneckerFixedPoint RR RT α t).2 * hRR.isHermitian.eigenvalues i) := by
   rw [kroneckerFixedPoint_fst_eq hRR hRR_ne hRT hRT_ne hα ht, trace_mul_kroneckerResolventR_re hRR
     (mul_pos ht (kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα ht)).le]
+
 /-- Spectral sum formula for the second component of `kroneckerFixedPoint`. -/
 theorem kroneckerFixedPoint_snd_eq_sum (ht : 0 < t) :
     (kroneckerFixedPoint RR RT α t).2 = α * ∑ j, hRT.isHermitian.eigenvalues j /
       (1 + t * (kroneckerFixedPoint RR RT α t).1 * hRT.isHermitian.eigenvalues j) := by
   rw [kroneckerFixedPoint_snd_eq hRR hRR_ne hRT hRT_ne hα ht, trace_mul_kroneckerResolventR_re hRT
     (mul_pos ht (kroneckerFixedPoint_fst_pos hRR hRR_ne hRT hRT_ne hα ht)).le]
+
 /-- Spectral sum formula for `kroneckerGammaR`. -/
 theorem kroneckerGammaR_eq_sum (ht : 0 < t) :
     kroneckerGammaR RR RT α t = α * ∑ i, (hRR.isHermitian.eigenvalues i /
       (1 + t * (kroneckerFixedPoint RR RT α t).2 * hRR.isHermitian.eigenvalues i)) ^ 2 := by
   rw [kroneckerGammaR_def, trace_mul_kroneckerResolventR_sq_re hRR
     (mul_pos ht (kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα ht)).le]
+
 /-- Spectral sum formula for `kroneckerGammaT`. -/
 theorem kroneckerGammaT_eq_sum (ht : 0 < t) :
     kroneckerGammaT RR RT α t = α * ∑ j, (hRT.isHermitian.eigenvalues j /
       (1 + t * (kroneckerFixedPoint RR RT α t).1 * hRT.isHermitian.eigenvalues j)) ^ 2 := by
   rw [kroneckerGammaT_def, trace_mul_kroneckerResolventR_sq_re hRT
     (mul_pos ht (kroneckerFixedPoint_fst_pos hRR hRR_ne hRT hRT_ne hα ht)).le]
+
 /-- Spectral sum formula for `kroneckerEtaR`. -/
 theorem kroneckerEtaR_eq_sum (ht : 0 < t) :
     kroneckerEtaR RR RT α t = α * ∑ i, (hRR.isHermitian.eigenvalues i /
       (1 + t * (kroneckerFixedPoint RR RT α t).2 * hRR.isHermitian.eigenvalues i)) ^ 3 := by
   rw [kroneckerEtaR_def, trace_mul_kroneckerResolventR_pow_re hRR
     (mul_pos ht (kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα ht)).le 3]
+
 /-- Spectral sum formula for `kroneckerEtaT`. -/
 theorem kroneckerEtaT_eq_sum (ht : 0 < t) :
     kroneckerEtaT RR RT α t = α * ∑ j, (hRT.isHermitian.eigenvalues j /
       (1 + t * (kroneckerFixedPoint RR RT α t).1 * hRT.isHermitian.eigenvalues j)) ^ 3 := by
   rw [kroneckerEtaT_def, trace_mul_kroneckerResolventR_pow_re hRT
     (mul_pos ht (kroneckerFixedPoint_fst_pos hRR hRR_ne hRT hRT_ne hα ht)).le 3]
+
 /-- Strict positivity of `kroneckerEtaR` under the canonical hypotheses. -/
 theorem kroneckerEtaR_pos (ht : 0 < t) : 0 < kroneckerEtaR RR RT α t := by
   have hft := kroneckerFixedPoint_snd_pos hRR hRR_ne hRT hRT_ne hα ht
@@ -241,17 +262,20 @@ theorem kroneckerEtaR_pos (ht : 0 < t) : 0 < kroneckerEtaR RR RT α t := by
     (fun i _ ↦ pow_nonneg (div_nonneg (hRR.eigenvalues_nonneg i)
       (by nlinarith [hRR.eigenvalues_nonneg i, mul_pos ht hft])) 3)
     ⟨i₀, Finset.mem_univ i₀, pow_pos (div_pos hi₀ (by nlinarith [mul_pos ht hft])) 3⟩)
+
 /-- Strict positivity of `kroneckerEtaT` under the canonical hypotheses. -/
 theorem kroneckerEtaT_pos (ht : 0 < t) : 0 < kroneckerEtaT RR RT α t := by
   have hswap : kroneckerEtaT RR RT α t = kroneckerEtaR RT RR α t := by
     rw [kroneckerEtaT_def, kroneckerEtaR_def,
       kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα ht]; rfl
   rw [hswap]; exact kroneckerEtaR_pos hRT hRT_ne hRR hRR_ne hα ht
+
 /-- Nonnegativity of `kroneckerDetEquiv` for all `0 ≤ t`. -/
 theorem kroneckerDetEquiv_nonneg (ht : 0 ≤ t) : 0 ≤ kroneckerDetEquiv RR RT α t := by
   rcases ht.eq_or_lt with rfl | ht_pos
   · simp
   · exact (kroneckerDetEquiv_pos hRR hRR_ne hRT hRT_ne hα ht_pos).le
+
 /-- Nonnegativity of `kroneckerVariance` for all `0 ≤ t`. -/
 theorem kroneckerVariance_nonneg (ht : 0 ≤ t) : 0 ≤ kroneckerVariance RR RT α t := by
   rcases ht.eq_or_lt with rfl | ht_pos
@@ -269,6 +293,7 @@ variable {ιR : Type u} {ιT : Type v}
 private lemma ne_zero_of_mean_pos {ι : Type u} [Fintype ι] {A : Matrix ι ι ℂ} {c : ℝ}
     (hc : 0 < c) (hmean : c ≤ A.trace.re / (Fintype.card ι : ℝ)) : A ≠ 0 := by
   intro hA; rw [hA, trace_zero, Complex.zero_re, zero_div] at hmean; linarith
+
 private lemma mean_le_upper {ι : Type u} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℂ} {a c C α : ℝ} (hA : A.PosSemidef) (ha : 0 < a) (hα : 0 < α)
     (hcard_lo : a ≤ (Fintype.card ι : ℝ) * α)
@@ -279,6 +304,7 @@ private lemma mean_le_upper {ι : Type u} [Fintype ι] [DecidableEq ι]
     rw [trace_re_eq_sum_eigenvalues hA]
     exact (Finset.sum_le_sum fun i _ ↦ hlam_hi i).trans (by simp)
   exact hmean.trans ((div_le_iff₀ hcard_pos).mpr (by linarith))
+
 private lemma alpha_sum_eigenvalues_ge {ι : Type u} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℂ} {a c α : ℝ} (hA : A.PosSemidef) (ha : 0 < a) (hc : 0 < c) (hα : 0 < α)
     (hcard_lo : a ≤ (Fintype.card ι : ℝ) * α)
@@ -290,12 +316,14 @@ private lemma alpha_sum_eigenvalues_ge {ι : Type u} [Fintype ι] [DecidableEq �
   calc a * c ≤ ((Fintype.card ι : ℝ) * α) * c := mul_le_mul_of_nonneg_right hcard_lo hc.le
     _ = α * (c * (Fintype.card ι : ℝ)) := by ring
     _ ≤ α * A.trace.re := mul_le_mul_of_nonneg_left h1 hα.le
+
 private lemma eta_lt_upper {a b c C U : ℝ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c) (hcC : c ≤ C)
     (hU : 0 < U) : a * c / (1 + U) ^ 2 < b * C := by
   have h1 : 1 < (1 + U) ^ 2 := by nlinarith
   have h2 : a * c ≤ b * C := mul_le_mul hab hcC hc.le (by linarith)
   have hbC : 0 < b * C := mul_pos (by linarith) (by linarith)
   exact (div_lt_iff₀ (by positivity)).mpr (by nlinarith)
+
 private lemma theta_half_props {ηR ηT M_R M_T : ℝ} (hηR : 0 < ηR) (hηT : 0 < ηT)
     (hR_lt : ηR < M_R) (hT_lt : ηT < M_T) :
     let θ := (1 - ηR / M_R) * (1 - ηT / M_T)
@@ -314,6 +342,7 @@ private lemma theta_half_props {ηR ηT M_R M_T : ℝ} (hηR : 0 < ηR) (hηT : 
   have hfacT_nn : 0 ≤ 1 - ηT / M_T := by linarith [(div_lt_one hMT).mpr hT_lt]
   exact ⟨mul_pos (by linarith) (by linarith), by nlinarith,
     mul_le_mul hleR hleT hfacT_nn (by linarith)⟩
+
 private lemma sq_contraction_of_four {t γRβ γTβ γRf γTf γHatR γHatT θ' : ℝ}
     (hγRβ : 0 ≤ γRβ) (hγRf : 0 ≤ γRf) (hγTf : 0 ≤ γTf) (hθ' : 0 < θ')
     (hCS_R : γHatR ^ 2 ≤ γRβ * γRf) (hCS_T : γHatT ^ 2 ≤ γTβ * γTf)
@@ -328,6 +357,7 @@ private lemma sq_contraction_of_four {t γRβ γTβ γRf γTf γHatR γHatT θ' 
       _ ≤ θ' * θ' := mul_le_mul hβ hfp (by positivity) hθ'.le
       _ = θ' ^ 2 := by ring
   by_contra hgt; push Not at hgt; nlinarith
+
 private lemma sum_resolvent_sub_sq_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {c : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hc : 0 ≤ c) :
     (∑ i, lam i / (1 + c * lam i)) - c * (∑ i, (lam i / (1 + c * lam i)) ^ 2) =
@@ -336,6 +366,7 @@ private lemma sum_resolvent_sub_sq_eq {ι : Type*} [Fintype ι] {lam : ι → �
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hne : 1 + c * lam i ≠ 0 := (by nlinarith [hlam i] : 0 < 1 + c * lam i).ne'
   field_simp [hne]; ring
+
 private lemma sum_resolvent_diff_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {c₁ c₂ : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) :
     (∑ i, lam i / (1 + c₁ * lam i)) - (∑ i, lam i / (1 + c₂ * lam i)) =
@@ -345,6 +376,7 @@ private lemma sum_resolvent_diff_eq {ι : Type*} [Fintype ι] {lam : ι → ℝ}
   have h1 : 1 + c₁ * lam i ≠ 0 := (by nlinarith [hlam i] : 0 < 1 + c₁ * lam i).ne'
   have h2 : 1 + c₂ * lam i ≠ 0 := (by nlinarith [hlam i] : 0 < 1 + c₂ * lam i).ne'
   rw [div_sub_div _ _ h1 h2, ← mul_div_assoc]; congr 1; ring
+
 private lemma mixed_sum_sq_le {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α c₁ c₂ : ℝ} :
     (α * ∑ i, lam i ^ 2 / ((1 + c₁ * lam i) * (1 + c₂ * lam i))) ^ 2 ≤
       (α * ∑ i, (lam i / (1 + c₁ * lam i)) ^ 2) *
@@ -361,6 +393,7 @@ private lemma mixed_sum_sq_le {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α c
     show α ^ 2 * ((∑ i, (lam i / (1 + c₁ * lam i)) ^ 2) *
       (∑ i, (lam i / (1 + c₂ * lam i)) ^ 2)) = (α * ∑ i, (lam i / (1 + c₁ * lam i)) ^ 2) *
         (α * ∑ i, (lam i / (1 + c₂ * lam i)) ^ 2) by ring]
+
 private lemma mixed_sum_bounds {ι : Type u} [Fintype ι] {lam : ι → ℝ} {α b C c₁ c₂ : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hlam_hi : ∀ i, lam i ≤ C) (hα : 0 < α) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂)
     (hcard_hi : (Fintype.card ι : ℝ) * α ≤ b) :
@@ -379,6 +412,7 @@ private lemma mixed_sum_bounds {ι : Type u} [Fintype ι] {lam : ι → ℝ} {α
       ≤ α * ((Fintype.card ι : ℝ) * C ^ 2) := mul_le_mul_of_nonneg_left hsum hα.le
     _ = ((Fintype.card ι : ℝ) * α) * C ^ 2 := by ring
     _ ≤ b * C ^ 2 := mul_le_mul_of_nonneg_right hcard_hi (sq_nonneg _)
+
 private lemma resolvent_sub_sq_ge_eta {ι : Type u} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℂ} {α c a c_mean C U : ℝ}
     (hA : A.PosSemidef) (ha : 0 < a) (hc_mean : 0 < c_mean) (hα : 0 < α)
@@ -411,6 +445,7 @@ private lemma resolvent_sub_sq_ge_eta {ι : Type u} [Fintype ι] [DecidableEq ι
     _ = α * ((∑ i, hA.isHermitian.eigenvalues i) / (1 + U * C) ^ 2) := by ring
     _ ≤ α * ∑ i, hA.isHermitian.eigenvalues i / (1 + c * hA.isHermitian.eigenvalues i) ^ 2 :=
         mul_le_mul_of_nonneg_left hsum hα.le
+
 private lemma perturb_half_contraction {ι : Type u} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι ℂ} {α t a b c_mean C U β₁ β₂ ε : ℝ}
     (hA : A.PosSemidef) (ha : 0 < a) (hc_mean : 0 < c_mean) (hα : 0 < α)
@@ -448,6 +483,7 @@ private lemma perturb_half_contraction {ι : Type u} [Fintype ι] [DecidableEq �
     linarith
   have hε_le' : ε ≤ η / 2 := hε_le
   exact ⟨hβ₁_pos, by linarith [(abs_le.mp hres).1]⟩
+
 private lemma diff_bound_of_linear {q θ' c M d e₁ e₂ ε : ℝ}
     (hlin : (1 - q) * d = e₁ - c * e₂) (hq : q ≤ θ') (hθ' : θ' < 1)
     (hc_nn : 0 ≤ c) (hc_le : c ≤ M) (he₁ : |e₁| ≤ ε) (he₂ : |e₂| ≤ ε) (hε : 0 ≤ ε) :
@@ -465,6 +501,7 @@ private lemma diff_bound_of_linear {q θ' c M d e₁ e₂ ε : ℝ}
       _ = |e₁ - c * e₂| := by rw [hlin]
       _ ≤ (1 + M) * ε := hnum
   rw [div_mul_eq_mul_div, le_div_iff₀ hΔ_pos]; linarith
+
 /-- Uniform upper bound `f(t) ≤ b₁ * C_R` for `t > 0`. -/
 theorem kroneckerFixedPoint_fst_le {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ}
     {α t b₁ C_R : ℝ} (hRR : RR.PosSemidef) (hRR_ne : RR ≠ 0) (hRT : RT.PosSemidef)
@@ -487,6 +524,7 @@ theorem kroneckerFixedPoint_fst_le {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ι
       ≤ α * ((Fintype.card ιR : ℝ) * C_R) := mul_le_mul_of_nonneg_left hsum hα.le
     _ = ((Fintype.card ιR : ℝ) * α) * C_R := by ring
     _ ≤ b₁ * C_R := mul_le_mul_of_nonneg_right hcardR_hi hCR
+
 /-- Uniform upper bound `ft(t) ≤ b₂ * C_T` for `t > 0`. -/
 theorem kroneckerFixedPoint_snd_le {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ}
     {α t b₂ C_T : ℝ} (hRR : RR.PosSemidef) (hRR_ne : RR ≠ 0) (hRT : RT.PosSemidef)
@@ -496,6 +534,7 @@ theorem kroneckerFixedPoint_snd_le {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ι
     (kroneckerFixedPoint RR RT α t).2 ≤ b₂ * C_T := by
   have h := kroneckerFixedPoint_fst_le hRT hRT_ne hRR hRR_ne hα ht hcardT_hi hlamT_hi
   rwa [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα ht] at h
+
 /-- Uniform positive lower bound on `f(t)` for `t ∈ (0, ρ]`. -/
 theorem kroneckerFixedPoint_fst_ge {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ}
     {α t a₁ b₂ C_R C_T c_R ρ : ℝ} (hRR : RR.PosSemidef) (hRT : RT.PosSemidef) (hRT_ne : RT ≠ 0)
@@ -538,6 +577,7 @@ theorem kroneckerFixedPoint_fst_ge {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ι
     _ ≤ α * ∑ i, hRR.isHermitian.eigenvalues i /
           (1 + t * (kroneckerFixedPoint RR RT α t).2 * hRR.isHermitian.eigenvalues i) :=
         mul_le_mul_of_nonneg_left hsum hα.le
+
 /-- Uniform positive lower bound on `ft(t)` for `t ∈ (0, ρ]`. -/
 theorem kroneckerFixedPoint_snd_ge {RR : Matrix ιR ιR ℂ} {RT : Matrix ιT ιT ℂ}
     {α t a₂ b₁ C_R C_T c_T ρ : ℝ} (hRR : RR.PosSemidef) (hRR_ne : RR ≠ 0) (hRT : RT.PosSemidef)
@@ -625,6 +665,7 @@ theorem sq_mul_kroneckerGamma_le_uniform :
       ((kroneckerFixedPoint RR RT α t).1 * (kroneckerFixedPoint RR RT α t).2) * θ := by ring
   rw [hrewL, hrewR] at hprod
   exact ⟨le_of_mul_le_mul_left hprod (mul_pos hf_pos hft_pos), hθ_lt⟩
+
 /-- Uniform upper bound on `kroneckerVariance` on `t ∈ (0, ρ]`. -/
 theorem kroneckerVariance_le_uniform :
     let ηR := a₁ * c_R / (1 + ρ * (b₂ * C_T) * C_R) ^ 2
@@ -637,6 +678,7 @@ theorem kroneckerVariance_le_uniform :
   rw [kroneckerVariance_def]
   linarith [Real.log_le_log (by linarith) (by linarith :
     1 - θ ≤ 1 - t ^ 2 * kroneckerGammaR RR RT α t * kroneckerGammaT RR RT α t)]
+
 /-- Uniform strict contraction for the mixed resolvent bilinear parameters arising from an
 approximate fixed-point pair `(β₁, β₂)`. -/
 theorem kroneckerFixedPoint_perturb_contraction {β₁ β₂ ε : ℝ}
@@ -706,6 +748,7 @@ theorem kroneckerFixedPoint_perturb_contraction {β₁ β₂ ε : ℝ}
       (kroneckerGammaR_pos hRR hRR_ne hRT hRT_ne hα ht.1).le
       (kroneckerGammaT_pos hRR hRR_ne hRT hRT_ne hα ht.1).le hθ'_pos hCS_R hCS_T
       hβ_contr (hfp_le.trans hθ_le), hθ'_lt⟩
+
 /-- **Perturbation stability of the Kronecker fixed-point system**: any approximate solution
 `(β₁, β₂)` with residual `≤ ε ≤ min (ηR / 2) (ηT / 2)` lies within `O(ε)` of
 `kroneckerFixedPoint RR RT α t` with explicit uniform Lipschitz constants. -/
@@ -781,6 +824,7 @@ private lemma tendsto_finset_sum_real {ι α : Type*} {l : Filter α} (s : Finse
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma continuousWithinAt_Icc_zero_of_tendsto {f : ℝ → ℝ} {ρ : ℝ} (c : ℝ)
     (hf0 : f 0 = c) (hgt : Tendsto f (𝓝[>] 0) (𝓝 c)) :
     ContinuousWithinAt f (Set.Icc 0 ρ) 0 := by
@@ -790,6 +834,7 @@ private lemma continuousWithinAt_Icc_zero_of_tendsto {f : ℝ → ℝ} {ρ : ℝ
   refine Tendsto.mono_left ?_ hsub
   rw [nhdsWithin_union, nhdsWithin_singleton]
   exact tendsto_sup.mpr ⟨hgt, by rw [← hf0]; exact tendsto_pure_nhds f 0⟩
+
 private lemma tendsto_mixed_sum {ι : Type*} [Fintype ι] {lam : ι → ℝ} {g : ℝ → ℝ} {α t c : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hg : ContinuousAt g t) (htc : 0 ≤ t * c) (hgt : g t = c) :
     Tendsto (fun s ↦ α * ∑ i, lam i ^ 2 / ((1 + s * g s * lam i) * (1 + t * c * lam i))) (𝓝 t)
@@ -807,9 +852,11 @@ private lemma tendsto_mixed_sum {ι : Type*} [Fintype ι] {lam : ι → ℝ} {g 
       ∑ i, (lam i / (1 + t * c * lam i)) ^ 2 :=
     Finset.sum_congr rfl fun i _ ↦ by rw [div_pow, sq (1 + t * c * lam i)]
   rwa [heq] at hmul
+
 private lemma slope_eq_of_linear {d x y c₁ c₂ : ℝ} (hd : d ≠ 0) (hc : c₁ ≠ 0)
     (h : d * x = -c₁ * y * c₂) : -(y / d) * c₂ = x / c₁ := by
   field_simp [hd, hc]; linear_combination -h
+
 private lemma hasDerivAt_sum_log_one_add {ι : Type*} [Fintype ι] {lam : ι → ℝ} {u : ℝ → ℝ}
     {u' t : ℝ} (hlam : ∀ i, 0 ≤ lam i) (hu : HasDerivAt u u' t) (hut : 0 ≤ u t) :
     HasDerivAt (fun s ↦ ∑ i, Real.log (1 + u s * lam i))
@@ -818,6 +865,7 @@ private lemma hasDerivAt_sum_log_one_add {ι : Type*} [Fintype ι] {lam : ι →
     ((hu.mul_const (lam i)).const_add 1).log (by nlinarith [hlam i] : 0 < 1 + u t * lam i).ne'
   convert h using 1
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 private lemma mixed_sum_nn_le_sq {ι : Type*} [Fintype ι] {lam : ι → ℝ} {α c₁ c₂ : ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hα : 0 < α) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂) :
     0 ≤ α * ∑ i, lam i ^ 2 / ((1 + c₁ * lam i) * (1 + c₂ * lam i)) ∧
@@ -840,10 +888,12 @@ private lemma fst_le_alpha_trace {s : ℝ} (hs : 0 < s) :
   rw [kroneckerFixedPoint_fst_eq_sum hRR hRR_ne hRT hRT_ne hα hs, trace_re_eq_sum_eigenvalues hRR]
   exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ div_le_self
     (hRR.eigenvalues_nonneg i) (by nlinarith [hRR.eigenvalues_nonneg i, mul_pos hs hft])) hα.le
+
 private lemma snd_le_alpha_trace {s : ℝ} (hs : 0 < s) :
     (kroneckerFixedPoint RR RT α s).2 ≤ α * RT.trace.re := by
   have h := fst_le_alpha_trace hRT hRT_ne hRR hRR_ne hα hs
   rwa [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hs] at h
+
 /-- Right-hand limit `f(s) → α * Re Tr(RR)` as `s → 0⁺`. -/
 theorem tendsto_kroneckerFixedPoint_fst_nhdsGT_zero :
     Tendsto (fun s ↦ (kroneckerFixedPoint RR RT α s).1) (𝓝[>] 0) (𝓝 (α * RR.trace.re)) := by
@@ -885,12 +935,14 @@ theorem tendsto_kroneckerFixedPoint_fst_nhdsGT_zero :
     linarith
   · filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
     exact fst_le_alpha_trace hRR hRR_ne hRT hRT_ne hα hs
+
 /-- Right-hand limit `ft(s) → α * Re Tr(RT)` as `s → 0⁺`. -/
 theorem tendsto_kroneckerFixedPoint_snd_nhdsGT_zero :
     Tendsto (fun s ↦ (kroneckerFixedPoint RR RT α s).2) (𝓝[>] 0) (𝓝 (α * RT.trace.re)) := by
   refine (tendsto_kroneckerFixedPoint_fst_nhdsGT_zero hRT hRT_ne hRR hRR_ne hα).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
   rw [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hs]; rfl
+
 /-- Right-hand limit `kroneckerDetEquiv RR RT α s → 0` as `s → 0⁺`. -/
 theorem tendsto_kroneckerDetEquiv_nhdsGT_zero :
     Tendsto (fun s ↦ kroneckerDetEquiv RR RT α s) (𝓝[>] 0) (𝓝 0) := by
@@ -926,6 +978,7 @@ theorem tendsto_kroneckerDetEquiv_nhdsGT_zero :
   refine hall.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with s (hs : 0 < s)
   exact (kroneckerDetEquiv_eq_sum hRR hRR_ne hRT hRT_ne hα hs).symm
+
 /-- Right-hand limit `kroneckerVariance RR RT α s → 0` as `s → 0⁺`. -/
 theorem tendsto_kroneckerVariance_nhdsGT_zero :
     Tendsto (fun s ↦ kroneckerVariance RR RT α s) (𝓝[>] 0) (𝓝 0) := by
@@ -965,6 +1018,7 @@ theorem tendsto_kroneckerVariance_nhdsGT_zero :
   exact (by simpa using ((Real.continuousAt_log one_ne_zero).tendsto.comp h1).neg :
     Tendsto (fun s ↦ -Real.log (1 - s ^ 2 * kroneckerGammaR RR RT α s * kroneckerGammaT RR RT α s))
       (𝓝[>] 0) (𝓝 0)).congr fun s ↦ (kroneckerVariance_def RR RT α s).symm
+
 private lemma diff_linear_identity {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     let p_s := kroneckerFixedPoint RR RT α s
     let p_t := kroneckerFixedPoint RR RT α t
@@ -1022,6 +1076,7 @@ private lemma diff_linear_identity {s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
     (mixed_sum_nn_le_sq hRT.eigenvalues_nonneg hα (mul_pos hs hfs).le (mul_pos ht hft).le).1
   have hAB_nn : 0 ≤ s * t * A * B := by positivity
   exact ⟨hlin, by rw [← Real.sqrt_sq hAB_nn]; exact Real.sqrt_le_sqrt hsq⟩
+
 /-- Continuity of the first component `s ↦ (kroneckerFixedPoint RR RT α s).1` at every `t > 0`. -/
 theorem continuousAt_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
     ContinuousAt (fun s ↦ (kroneckerFixedPoint RR RT α s).1) t := by
@@ -1090,12 +1145,14 @@ theorem continuousAt_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
     _ < (L + 1) * (ε / (L + 1)) :=
         mul_lt_mul_of_pos_left (lt_of_lt_of_le hs (min_le_right _ _)) (by linarith)
     _ = ε := mul_div_cancel₀ ε (by linarith)
+
 /-- Continuity of the second component `s ↦ (kroneckerFixedPoint RR RT α s).2` at every `t > 0`. -/
 theorem continuousAt_kroneckerFixedPoint_snd {t : ℝ} (ht : 0 < t) :
     ContinuousAt (fun s ↦ (kroneckerFixedPoint RR RT α s).2) t := by
   refine (continuousAt_kroneckerFixedPoint_fst hRT hRT_ne hRR hRR_ne hα ht).congr ?_
   filter_upwards [Ioi_mem_nhds ht] with s (hs : 0 < s)
   rw [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hs]; rfl
+
 /-- **Exact derivative of the first fixed-point component `f(t)` for `t > 0`.** -/
 theorem hasDerivAt_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
@@ -1146,6 +1203,7 @@ theorem hasDerivAt_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
     rw [Real.sqrt_lt' one_pos]; simpa using sq_mul_kroneckerGamma_lt_one hRR hRR_ne hRT hRT_ne hα ht
   rw [slope_def_field]
   exact slope_eq_of_linear (by linarith) (sub_ne_zero.mpr hne) hlin'
+
 /-- **Exact derivative of the second fixed-point component `ft(t)` for `t > 0`.** -/
 theorem hasDerivAt_kroneckerFixedPoint_snd {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
@@ -1169,6 +1227,7 @@ theorem hasDerivAt_kroneckerFixedPoint_snd {t : ℝ} (ht : 0 < t) :
   refine h.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with s (hs : 0 < s)
   rw [kroneckerFixedPoint_swap hRR hRR_ne hRT hRT_ne hα hs]; rfl
+
 private lemma hasDerivAt_mul_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
     let γR := kroneckerGammaR RR RT α t
@@ -1181,6 +1240,7 @@ private lemma hasDerivAt_mul_kroneckerFixedPoint_fst {t : ℝ} (ht : 0 < t) :
   have h := (hasDerivAt_id' t).fun_mul
     (hasDerivAt_kroneckerFixedPoint_fst hRR hRR_ne hRT hRT_ne hα ht)
   convert h using 1; dsimp only [p, γR, γT, Δ]; field_simp [hΔ_ne]; ring
+
 private lemma hasDerivAt_mul_kroneckerFixedPoint_snd {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
     let γR := kroneckerGammaR RR RT α t
@@ -1195,6 +1255,7 @@ private lemma hasDerivAt_mul_kroneckerFixedPoint_snd {t : ℝ} (ht : 0 < t) :
   have h := (hasDerivAt_id' t).fun_mul
     (hasDerivAt_kroneckerFixedPoint_snd hRR hRR_ne hRT hRT_ne hα ht)
   convert h using 1; dsimp only [p, γR, γT, Δ]; field_simp [hΔ_ne, hΔ_ne']; ring
+
 /-- **Exact derivative of `kroneckerDetEquiv` on `(0, ∞)`** (envelope theorem):
 `(d/dt) kroneckerDetEquiv RR RT α t = (1 / α) * f(t) * ft(t)`. -/
 theorem hasDerivAt_kroneckerDetEquiv {t : ℝ} (ht : 0 < t) :
@@ -1235,6 +1296,7 @@ theorem hasDerivAt_kroneckerDetEquiv {t : ℝ} (ht : 0 < t) :
   refine hcomb.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with s (hs : 0 < s)
   exact kroneckerDetEquiv_eq_sum hRR hRR_ne hRT hRT_ne hα hs
+
 /-- Continuity of `s ↦ kroneckerDetEquiv RR RT α s` on `[0, ρ]`. -/
 theorem continuousOn_kroneckerDetEquiv {ρ : ℝ} :
     ContinuousOn (fun s ↦ kroneckerDetEquiv RR RT α s) (Set.Icc 0 ρ) := by
@@ -1244,12 +1306,14 @@ theorem continuousOn_kroneckerDetEquiv {ρ : ℝ} :
       (tendsto_kroneckerDetEquiv_nhdsGT_zero hRR hRR_ne hRT hRT_ne hα)
   · exact (hasDerivAt_kroneckerDetEquiv hRR hRR_ne hRT hRT_ne hα
       hs_pos).continuousAt.continuousWithinAt
+
 /-- Continuity of `s ↦ if s = 0 then 0 else kroneckerDetEquiv RR RT α s` on `[0, ρ]`. -/
 theorem continuousOn_kroneckerDetEquiv_ite {ρ : ℝ} :
     ContinuousOn (fun s ↦ if s = 0 then 0 else kroneckerDetEquiv RR RT α s) (Set.Icc 0 ρ) := by
   have heq : (fun s ↦ if s = 0 then 0 else kroneckerDetEquiv RR RT α s) =
       fun s ↦ kroneckerDetEquiv RR RT α s := by ext s; split_ifs with h <;> simp [h]
   rw [heq]; exact continuousOn_kroneckerDetEquiv hRR hRR_ne hRT hRT_ne hα
+
 /-- **Fundamental-theorem integral formula for `kroneckerDetEquiv`**:
 `kroneckerDetEquiv RR RT α ρ = ∫ t in (0 : ℝ)..ρ, (1 / α) * f(t) * ft(t)` for `0 ≤ ρ`. -/
 theorem kroneckerDetEquiv_eq_integral {ρ : ℝ} (hρ : 0 ≤ ρ) :
@@ -1285,6 +1349,7 @@ theorem kroneckerDetEquiv_eq_integral {ρ : ℝ} (hρ : 0 ≤ ρ) :
     (continuousOn_kroneckerDetEquiv hRR hRR_ne hRT hRT_ne hα)
     (fun t ht ↦ hasDerivAt_kroneckerDetEquiv hRR hRR_ne hRT hRT_ne hα ht.1) hint
   simpa using hftc.symm
+
 /-- **Exact derivative of `kroneckerGammaR` on `(0, ∞)`.** -/
 theorem hasDerivAt_kroneckerGammaR {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
@@ -1324,6 +1389,7 @@ theorem hasDerivAt_kroneckerGammaR {t : ℝ} (ht : 0 < t) :
   refine hsum.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with s (hs : 0 < s)
   exact kroneckerGammaR_eq_sum hRR hRR_ne hRT hRT_ne hα hs
+
 /-- **Exact derivative of `kroneckerGammaT` on `(0, ∞)`.** -/
 theorem hasDerivAt_kroneckerGammaT {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
@@ -1349,6 +1415,7 @@ theorem hasDerivAt_kroneckerGammaT {t : ℝ} (ht : 0 < t) :
   refine h.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with s (hs : 0 < s)
   exact kroneckerGammaT_eq_swap hRR hRR_ne hRT hRT_ne hα hs
+
 /-- **Exact derivative of `kroneckerVariance` on `(0, ∞)`.** -/
 theorem hasDerivAt_kroneckerVariance {t : ℝ} (ht : 0 < t) :
     let p := kroneckerFixedPoint RR RT α t
@@ -1372,6 +1439,7 @@ theorem hasDerivAt_kroneckerVariance {t : ℝ} (ht : 0 < t) :
       fun s ↦ -Real.log (1 - s ^ 2 * kroneckerGammaR RR RT α s * kroneckerGammaT RR RT α s) := by
     ext s; exact kroneckerVariance_def RR RT α s
   rw [heq]; convert hlog using 1; dsimp only [p, γR, γT, ηR, ηT, Δ]; field_simp [hΔ_ne]; ring
+
 /-- Continuity of `s ↦ kroneckerVariance RR RT α s` on `[0, ρ]`. -/
 theorem continuousOn_kroneckerVariance {ρ : ℝ} :
     ContinuousOn (fun s ↦ kroneckerVariance RR RT α s) (Set.Icc 0 ρ) := by
@@ -1381,6 +1449,7 @@ theorem continuousOn_kroneckerVariance {ρ : ℝ} :
       (tendsto_kroneckerVariance_nhdsGT_zero hRR hRR_ne hRT hRT_ne hα)
   · exact (hasDerivAt_kroneckerVariance hRR hRR_ne hRT hRT_ne hα
       hs_pos).continuousAt.continuousWithinAt
+
 /-- Continuity of `s ↦ if s = 0 then 0 else kroneckerVariance RR RT α s` on `[0, ρ]`. -/
 theorem continuousOn_kroneckerVariance_ite {ρ : ℝ} :
     ContinuousOn (fun s ↦ if s = 0 then 0 else kroneckerVariance RR RT α s) (Set.Icc 0 ρ) := by

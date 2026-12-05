@@ -796,11 +796,14 @@ end MonoidHom
 namespace Finsupp
 
 private def zUnitsBoolSMul (u : ℤˣ) (b : Bool) : Bool := if u = 1 then b else !b
+
 private theorem zUnitsBoolSMul_one (b : Bool) : zUnitsBoolSMul 1 b = b := by simp [zUnitsBoolSMul]
+
 private theorem zUnitsBoolSMul_mul (u₁ u₂ : ℤˣ) (b : Bool) :
     zUnitsBoolSMul (u₁ * u₂) b = zUnitsBoolSMul u₁ (zUnitsBoolSMul u₂ b) := by
   rcases Int.units_eq_one_or u₁ with rfl | rfl <;>
     rcases Int.units_eq_one_or u₂ with rfl | rfl <;> cases b <;> decide
+
 private theorem zUnitsBoolSMul_not (u : ℤˣ) (b : Bool) :
     zUnitsBoolSMul u (!b) = !(zUnitsBoolSMul u b) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> cases b <;> decide
@@ -821,11 +824,15 @@ private def instTrivialDistribMulActionZUnitsInt : DistribMulAction ℤˣ ℤ wh
   smul _ x := x; one_smul _ := rfl; mul_smul _ _ _ := rfl; smul_zero _ := rfl; smul_add _ _ _ := rfl
 
 private theorem zUnits_nontrivial : Nontrivial ℤˣ := ⟨⟨1, -1, by decide⟩⟩
+
 private def witnessPos : Set Bool := {true}
+
 private theorem witnessPos_iff (b : Bool) : (!b) ∈ witnessPos ↔ b ∉ witnessPos := by
   cases b <;> simp [witnessPos]
+
 private def witnessPhi : Bool → ℤ →+ ℤ :=
   fun b ↦ if b then AddMonoidHom.id ℤ else -AddMonoidHom.id ℤ
+
 private theorem witnessPhi_fin (x : ℤ) : {α : witnessPos | witnessPhi α.1 x ≠ 0}.Finite :=
   Set.toFinite _
 

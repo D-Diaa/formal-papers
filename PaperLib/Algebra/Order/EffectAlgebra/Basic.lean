@@ -590,6 +590,7 @@ theorem optPadd_some_zero (a : Option E) : optPadd a (some (0 : E)) = a := by
   cases a <;> simp
 
 instance : Std.Commutative (optPadd (E := E)) := ⟨optPadd_comm⟩
+
 instance : Std.Associative (optPadd (E := E)) := ⟨optPadd_assoc⟩
 
 private theorem some_eq_of_optPadd_eq_some {a b : Option E} {s : E}

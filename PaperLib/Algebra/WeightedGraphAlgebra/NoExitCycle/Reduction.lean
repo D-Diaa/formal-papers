@@ -599,6 +599,7 @@ def incl (H : Set V) : HereditaryCompl H ⥤q V where
 
 @[simp, grind =] theorem incl_obj (H : Set V) (u : HereditaryCompl H) :
     (incl H).obj u = u.val := rfl
+
 @[simp, grind =] theorem incl_map (H : Set V) {u v : HereditaryCompl H} (e : u ⟶ v) :
     (incl H).map e = e := rfl
 

@@ -75,6 +75,7 @@ variable [StarModule ℂ A]
 /-- Extensionality on a Hilbert `C*`-module via left `A`-inner products. -/
 lemma ext_inner_left {x₁ x₂ : E} (h : ∀ y : E, ⟪y, x₁⟫_A = ⟪y, x₂⟫_A) : x₁ = x₂ :=
   sub_eq_zero.mp <| eq_zero_of_forall_inner_left A fun y ↦ by rw [inner_sub_right, h y, sub_self]
+
 /-- Extensionality on a Hilbert `C*`-module via right `A`-inner products. -/
 lemma ext_inner_right {x₁ x₂ : E} (h : ∀ y : E, ⟪x₁, y⟫_A = ⟪x₂, y⟫_A) : x₁ = x₂ :=
   sub_eq_zero.mp <| eq_zero_of_forall_inner_right A fun y ↦ by rw [inner_sub_left, h y, sub_self]
@@ -86,17 +87,22 @@ include A
 /-- Right distributivity `(a + b) • x = a • x + b • x` of the `A`-action on a `CStarModule A E`. -/
 lemma add_op_smul (a b : A) (x : E) : (a + b) • x = a • x + b • x :=
   ext_inner_left A fun _ ↦ by simp [add_mul]
+
 /-- Left distributivity `a • (x + y) = a • x + a • y` of the `A`-action on a `CStarModule A E`. -/
 lemma op_smul_add (a : A) (x y : E) : a • (x + y) = a • x + a • y :=
   ext_inner_left A fun _ ↦ by simp [mul_add]
+
 @[simp, grind =] lemma op_smul_zero (a : A) : a • (0 : E) = 0 :=
   ext_inner_left A fun _ ↦ by simp
+
 /-- Associativity `(a * b) • x = a • (b • x)` of the `A`-action on a `CStarModule A E`. -/
 lemma mul_op_smul (a b : A) (x : E) : (a * b) • x = a • (b • x) :=
   ext_inner_left A fun _ ↦ by simp [mul_assoc]
+
 /-- The `A`-action commutes with complex scalar multiplication on a `CStarModule A E`. -/
 lemma op_smul_comm_complex [SMulCommClass ℂ A A] (a : A) (c : ℂ) (x : E) :
     a • (c • x) = c • (a • x) := ext_inner_left A fun _ ↦ by simp [mul_smul_comm]
+
 /-- Compatibility `(c • a) • x = c • (a • x)` of complex and `A`-scalar actions on `E`. -/
 lemma complex_smul_op_smul [IsScalarTower ℂ A A] (c : ℂ) (a : A) (x : E) :
     (c • a) • x = c • (a • x) := ext_inner_left A fun _ ↦ by simp [smul_mul_assoc]
@@ -153,10 +159,13 @@ def IsAdjointable (A : Type*) {E F : Type*} [Inner A E] [Inner A F] (T : E → F
 
 lemma isAdjointPair_def (A : Type*) {E F : Type*} [Inner A E] [Inner A F]
     (T : E → F) (S : F → E) : IsAdjointPair A T S = ∀ x y, ⟪T x, y⟫_A = ⟪x, S y⟫_A := rfl
+
 lemma isAdjointable_def (A : Type*) {E F : Type*} [Inner A E] [Inner A F] (T : E → F) :
     IsAdjointable A T = ∃ S : F → E, IsAdjointPair A T S := rfl
+
 @[simp, grind =] lemma isAdjointPair_iff {A E F : Type*} [Inner A E] [Inner A F] {T : E → F}
     {S : F → E} : IsAdjointPair A T S ↔ ∀ x y, ⟪T x, y⟫_A = ⟪x, S y⟫_A := Iff.rfl
+
 @[simp, grind =] lemma isAdjointable_iff {A E F : Type*} [Inner A E] [Inner A F] {T : E → F} :
     IsAdjointable A T ↔ ∃ S : F → E, IsAdjointPair A T S := Iff.rfl
 
@@ -312,8 +321,10 @@ instance instContinuousLinearMapClass :
 
 @[ext] lemma ext {T₁ T₂ : AdjointableMap A E F} (h : ∀ x, T₁ x = T₂ x) : T₁ = T₂ :=
   DFunLike.ext T₁ T₂ h
+
 @[simp, grind =] lemma coe_toContinuousLinearMap (T : AdjointableMap A E F) :
     ⇑T.toContinuousLinearMap = ⇑T := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_apply (T : AdjointableMap A E F) (x : E) :
     T.toContinuousLinearMap x = T x := rfl
 
@@ -328,12 +339,15 @@ lemma toContinuousLinearMap_injective :
 
 /-- Every bundled `T : AdjointableMap A E F` forms an `A`-adjoint pair with `T.adjoint`. -/
 lemma isAdjointPair (T : AdjointableMap A E F) : IsAdjointPair A T T.adjoint := T.inner_map_left
+
 /-- The underlying function of any bundled `T : AdjointableMap A E F` is `A`-adjointable. -/
 lemma isAdjointable (T : AdjointableMap A E F) : IsAdjointable A (T : E → F) :=
   ⟨T.adjoint, T.isAdjointPair⟩
+
 /-- Right-slot adjointness identity `⟪x, T y⟫_A = ⟪T.adjoint x, y⟫_A` for an adjointable map. -/
 lemma inner_map_right (T : AdjointableMap A E F) (x : F) (y : E) :
     ⟪x, T y⟫_A = ⟪T.adjoint x, y⟫_A := (T.isAdjointPair.symm x y).symm
+
 @[simp, grind =] lemma map_op_smul (T : AdjointableMap A E F) (a : A) (x : E) :
     T (a • x) = a • T x := T.isAdjointPair.map_op_smul a x
 
@@ -346,9 +360,11 @@ def ofIsAdjointPair [StarOrderedRing A] [CompleteSpace E] [CompleteSpace F]
 lemma ofIsAdjointPair_def [StarOrderedRing A] [CompleteSpace E] [CompleteSpace F]
     (T : E → F) (S : F → E) (h : IsAdjointPair A T S) :
     ofIsAdjointPair T S h = ⟨h.continuousLinearMap, h.symm.continuousLinearMap, h⟩ := rfl
+
 @[simp, grind =] lemma ofIsAdjointPair_apply [StarOrderedRing A] [CompleteSpace E] [CompleteSpace F]
     (T : E → F) (S : F → E) (h : IsAdjointPair A T S) (x : E) :
     ofIsAdjointPair T S h x = T x := rfl
+
 @[simp, grind =] lemma adjoint_ofIsAdjointPair_apply [StarOrderedRing A] [CompleteSpace E]
     [CompleteSpace F] (T : E → F) (S : F → E) (h : IsAdjointPair A T S) (y : F) :
     (ofIsAdjointPair T S h).adjoint y = S y := rfl
@@ -357,9 +373,12 @@ lemma ofIsAdjointPair_def [StarOrderedRing A] [CompleteSpace E] [CompleteSpace F
 def id : AdjointableMap A E E := ⟨.id ℂ E, .id ℂ E, fun _ _ ↦ rfl⟩
 
 lemma id_def : (id : AdjointableMap A E E) = ⟨.id ℂ E, .id ℂ E, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] lemma id_apply (x : E) : (id : AdjointableMap A E E) x = x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_id :
     (id : AdjointableMap A E E).toContinuousLinearMap = .id ℂ E := rfl
+
 @[simp, grind =] lemma adjoint_id : (id : AdjointableMap A E E).adjoint = .id ℂ E := rfl
 
 /-- Composition of bundled `AdjointableMap`s, with `(S.comp T).adjoint = T.adjoint ∘L S.adjoint`. -/
@@ -370,17 +389,23 @@ def comp (S : AdjointableMap A F G) (T : AdjointableMap A E F) : AdjointableMap 
 lemma comp_def (S : AdjointableMap A F G) (T : AdjointableMap A E F) :
     S.comp T = ⟨S.toContinuousLinearMap ∘L T.toContinuousLinearMap, T.adjoint ∘L S.adjoint,
       fun x z ↦ (S.inner_map_left (T x) z).trans (T.inner_map_left x (S.adjoint z))⟩ := rfl
+
 @[simp, grind =] lemma comp_apply (S : AdjointableMap A F G) (T : AdjointableMap A E F) (x : E) :
     S.comp T x = S (T x) := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_comp (S : AdjointableMap A F G)
     (T : AdjointableMap A E F) :
     (S.comp T).toContinuousLinearMap = S.toContinuousLinearMap ∘L T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma adjoint_comp (S : AdjointableMap A F G) (T : AdjointableMap A E F) :
     (S.comp T).adjoint = T.adjoint ∘L S.adjoint := rfl
+
 @[simp, grind =] lemma id_comp (T : AdjointableMap A E F) :
     (id : AdjointableMap A F F).comp T = T := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma comp_id (T : AdjointableMap A E F) :
     T.comp (id : AdjointableMap A E E) = T := ext fun _ ↦ rfl
+
 /-- Associativity of composition for bundled adjointable maps. -/
 lemma comp_assoc {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H] [SMul A H]
     [CStarModule A H] (R : AdjointableMap A G H) (S : AdjointableMap A F G)
@@ -392,42 +417,54 @@ def symm (T : AdjointableMap A E F) : AdjointableMap A F E :=
 
 lemma symm_def (T : AdjointableMap A E F) :
     T.symm = ⟨T.adjoint, T.toContinuousLinearMap, fun y x ↦ (T.inner_map_right y x).symm⟩ := rfl
+
 @[simp, grind =] lemma symm_apply (T : AdjointableMap A E F) (y : F) : T.symm y = T.adjoint y := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_symm (T : AdjointableMap A E F) :
     T.symm.toContinuousLinearMap = T.adjoint := rfl
+
 @[simp, grind =] lemma adjoint_symm (T : AdjointableMap A E F) :
     T.symm.adjoint = T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma symm_symm (T : AdjointableMap A E F) : T.symm.symm = T := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_id : (id : AdjointableMap A E E).symm = id := ext fun _ ↦ rfl
+
 @[simp, grind =] lemma symm_comp (S : AdjointableMap A F G) (T : AdjointableMap A E F) :
     (S.comp T).symm = T.symm.comp S.symm := ext fun _ ↦ rfl
 
 /-- Zero adjointable map. -/
 instance instZero : Zero (AdjointableMap A E F) where zero := ⟨0, 0, fun _ _ ↦ by simp⟩
+
 /-- Pointwise addition of adjointable maps. -/
 instance instAdd : Add (AdjointableMap A E F) where
   add T S := ⟨T.toContinuousLinearMap + S.toContinuousLinearMap, T.adjoint + S.adjoint, fun x y ↦ by
     rw [add_apply, add_apply, inner_add_left, inner_add_right,
       T.inner_map_left', S.inner_map_left']⟩
+
 /-- Pointwise negation of adjointable maps. -/
 instance instNeg : Neg (AdjointableMap A E F) where
   neg T := ⟨-T.toContinuousLinearMap, -T.adjoint, fun x y ↦ by
     rw [neg_apply, neg_apply, inner_neg_left, inner_neg_right, T.inner_map_left']⟩
+
 /-- Pointwise subtraction of adjointable maps. -/
 instance instSub : Sub (AdjointableMap A E F) where
   sub T S := ⟨T.toContinuousLinearMap - S.toContinuousLinearMap, T.adjoint - S.adjoint, fun x y ↦ by
     rw [sub_apply, sub_apply, inner_sub_left, inner_sub_right,
       T.inner_map_left', S.inner_map_left']⟩
+
 /-- Natural-number scalar action on adjointable maps. -/
 instance instSMulNat : SMul ℕ (AdjointableMap A E F) where
   smul n T := ⟨n • T.toContinuousLinearMap, n • T.adjoint, fun x y ↦ by
     rw [smul_apply, smul_apply, ← Nat.cast_smul_eq_nsmul ℂ, ← Nat.cast_smul_eq_nsmul ℂ,
       inner_smul_left_complex, inner_smul_right_complex, T.inner_map_left']; simp⟩
+
 /-- Integer scalar action on adjointable maps. -/
 instance instSMulInt : SMul ℤ (AdjointableMap A E F) where
   smul n T := ⟨n • T.toContinuousLinearMap, n • T.adjoint, fun x y ↦ by
     rw [smul_apply, smul_apply, ← Int.cast_smul_eq_zsmul ℂ, ← Int.cast_smul_eq_zsmul ℂ,
       inner_smul_left_complex, inner_smul_right_complex, T.inner_map_left']; simp⟩
+
 /-- Complex scalar multiplication on `AdjointableMap A E F` (conjugate-linear on `adjoint`). -/
 instance instSMulComplex : SMul ℂ (AdjointableMap A E F) where
   smul c T := ⟨c • T.toContinuousLinearMap, star c • T.adjoint, fun x y ↦ by
@@ -435,28 +472,42 @@ instance instSMulComplex : SMul ℂ (AdjointableMap A E F) where
       T.inner_map_left']⟩
 
 @[simp, grind =] lemma zero_apply (x : E) : (0 : AdjointableMap A E F) x = 0 := rfl
+
 @[simp, grind =] lemma add_apply (T S : AdjointableMap A E F) (x : E) : (T + S) x = T x + S x := rfl
+
 @[simp, grind =] lemma neg_apply (T : AdjointableMap A E F) (x : E) : (-T) x = -T x := rfl
+
 @[simp, grind =] lemma sub_apply' (T S : AdjointableMap A E F) (x : E) :
     (T - S) x = T x - S x := rfl
+
 @[simp, grind =] lemma smul_apply' (c : ℂ) (T : AdjointableMap A E F) (x : E) :
     (c • T) x = c • T x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_zero :
     (0 : AdjointableMap A E F).toContinuousLinearMap = 0 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_add (T S : AdjointableMap A E F) :
     (T + S).toContinuousLinearMap = T.toContinuousLinearMap + S.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_neg (T : AdjointableMap A E F) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_sub (T S : AdjointableMap A E F) :
     (T - S).toContinuousLinearMap = T.toContinuousLinearMap - S.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_smul (c : ℂ) (T : AdjointableMap A E F) :
     (c • T).toContinuousLinearMap = c • T.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma adjoint_zero : (0 : AdjointableMap A E F).adjoint = 0 := rfl
+
 @[simp, grind =] lemma adjoint_add (T S : AdjointableMap A E F) :
     (T + S).adjoint = T.adjoint + S.adjoint := rfl
+
 @[simp, grind =] lemma adjoint_neg (T : AdjointableMap A E F) : (-T).adjoint = -T.adjoint := rfl
+
 @[simp, grind =] lemma adjoint_sub (T S : AdjointableMap A E F) :
     (T - S).adjoint = T.adjoint - S.adjoint := rfl
+
 @[simp, grind =] lemma adjoint_smul (c : ℂ) (T : AdjointableMap A E F) :
     (c • T).adjoint = star c • T.adjoint := rfl
 
@@ -483,6 +534,7 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (AdjointableM
     toContinuousLinearMapAddHom toContinuousLinearMap_injective
 
 lemma norm_def (T : AdjointableMap A E F) : ‖T‖ = ‖T.toContinuousLinearMap‖ := rfl
+
 @[simp, grind =] lemma norm_toContinuousLinearMap (T : AdjointableMap A E F) :
     ‖T.toContinuousLinearMap‖ = ‖T‖ := rfl
 
@@ -493,6 +545,7 @@ noncomputable instance instNormedSpaceComplex : NormedSpace ℂ (AdjointableMap 
 /-- Operator norm bound `‖T x‖ ≤ ‖T‖ * ‖x‖` for a bundled adjointable map `T`. -/
 lemma le_opNorm (T : AdjointableMap A E F) (x : E) : ‖T x‖ ≤ ‖T‖ * ‖x‖ :=
   T.toContinuousLinearMap.le_opNorm x
+
 /-- Upper bound criterion for the operator norm `‖T‖` of a bundled adjointable map `T`. -/
 lemma opNorm_le_bound (T : AdjointableMap A E F) {M : ℝ} (hM : 0 ≤ M)
     (h : ∀ x, ‖T x‖ ≤ M * ‖x‖) : ‖T‖ ≤ M := T.toContinuousLinearMap.opNorm_le_bound hM h
@@ -506,6 +559,7 @@ lemma opNorm_le_bound (T : AdjointableMap A E F) {M : ℝ} (hM : 0 ≤ M)
 
 @[simp, grind =] lemma norm_symm [StarOrderedRing A] (T : AdjointableMap A E F) :
     ‖T.symm‖ = ‖T‖ := T.norm_adjoint
+
 /-- Submultiplicativity `‖S.comp T‖ ≤ ‖S‖ * ‖T‖` of the operator norm on adjointable maps. -/
 lemma norm_comp_le (S : AdjointableMap A F G) (T : AdjointableMap A E F) :
     ‖S.comp T‖ ≤ ‖S‖ * ‖T‖ := S.toContinuousLinearMap.opNorm_comp_le T.toContinuousLinearMap
@@ -540,8 +594,10 @@ variable {A E : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 
 /-- Multiplicative identity `1 = id` on `AdjointableEnd A E`. -/
 instance instOne : One (AdjointableEnd A E) where one := id
+
 /-- Operator multiplication (composition) on `AdjointableEnd A E`. -/
 instance instMul : Mul (AdjointableEnd A E) where mul := comp
+
 /-- Natural-number powers on `AdjointableEnd A E`. -/
 instance instPowNat : Pow (AdjointableEnd A E) ℕ where
   pow T n := ⟨T.toContinuousLinearMap ^ n, T.adjoint ^ n, fun x y ↦ by
@@ -550,20 +606,29 @@ instance instPowNat : Pow (AdjointableEnd A E) ℕ where
     | succ k ih =>
       rw [pow_succ' T.toContinuousLinearMap, pow_succ T.adjoint]
       exact (T.inner_map_left _ _).trans (ih _ _)⟩
+
 /-- Natural-number cast into `AdjointableEnd A E`. -/
 instance instNatCast : NatCast (AdjointableEnd A E) where natCast n := n • (1 : AdjointableEnd A E)
+
 /-- Integer cast into `AdjointableEnd A E`. -/
 instance instIntCast : IntCast (AdjointableEnd A E) where intCast n := n • (1 : AdjointableEnd A E)
 
 lemma one_def : (1 : AdjointableEnd A E) = id := rfl
+
 lemma mul_def (T S : AdjointableEnd A E) : T * S = T.comp S := rfl
+
 @[simp, grind =] lemma one_apply (x : E) : (1 : AdjointableEnd A E) x = x := rfl
+
 @[simp, grind =] lemma mul_apply (T S : AdjointableEnd A E) (x : E) : (T * S) x = T (S x) := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_one :
     (1 : AdjointableEnd A E).toContinuousLinearMap = 1 := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_mul (T S : AdjointableEnd A E) :
     (T * S).toContinuousLinearMap = T.toContinuousLinearMap * S.toContinuousLinearMap := rfl
+
 @[simp, grind =] lemma adjoint_one : (1 : AdjointableEnd A E).adjoint = 1 := rfl
+
 @[simp, grind =] lemma adjoint_mul (T S : AdjointableEnd A E) :
     (T * S).adjoint = S.adjoint * T.adjoint := rfl
 
@@ -597,9 +662,12 @@ noncomputable instance instNormedAlgebraComplex : NormedAlgebra ℂ (Adjointable
 instance instStar : Star (AdjointableEnd A E) where star := symm
 
 lemma star_def (T : AdjointableEnd A E) : star T = T.symm := rfl
+
 @[simp, grind =] lemma star_apply (T : AdjointableEnd A E) (x : E) : (star T) x = T.adjoint x := rfl
+
 @[simp, grind =] lemma toContinuousLinearMap_star (T : AdjointableEnd A E) :
     (star T).toContinuousLinearMap = T.adjoint := rfl
+
 @[simp, grind =] lemma adjoint_star (T : AdjointableEnd A E) :
     (star T).adjoint = T.toContinuousLinearMap := rfl
 

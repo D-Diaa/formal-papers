@@ -216,9 +216,11 @@ theorem dilation_def (r : R) (p : HeisenbergGroup R) :
 /-- First horizontal coordinate of `HeisenbergGroup.dilation r p`. -/
 @[simp, grind =] theorem dilation_x (r : R) (p : HeisenbergGroup R) :
     (dilation r p).x = r * p.x := rfl
+
 /-- Second horizontal coordinate of `HeisenbergGroup.dilation r p`. -/
 @[simp, grind =] theorem dilation_y (r : R) (p : HeisenbergGroup R) :
     (dilation r p).y = r * p.y := rfl
+
 /-- Vertical coordinate of `HeisenbergGroup.dilation r p`. -/
 @[simp, grind =] theorem dilation_z (r : R) (p : HeisenbergGroup R) :
     (dilation r p).z = r ^ 2 * p.z := rfl
@@ -250,6 +252,7 @@ def dilationMulAut (r : Rˣ) : MulAut (HeisenbergGroup R) where
 /-- Evaluation of the Carnot dilation automorphism `dilationMulAut r`. -/
 @[simp, grind =] theorem dilationMulAut_apply (r : Rˣ) (p : HeisenbergGroup R) :
     dilationMulAut r p = dilation (r : R) p := rfl
+
 /-- Inverse of `dilationMulAut r` is `dilationMulAut r⁻¹`. -/
 @[simp] theorem dilationMulAut_symm (r : Rˣ) :
     (dilationMulAut r).symm = dilationMulAut r⁻¹ := rfl
@@ -275,12 +278,15 @@ noncomputable def balancedZ (p : HeisenbergGroup ℝ) : ℝ := p.z - p.x * p.y /
 
 /-- Definitional formula for `HeisenbergGroup.balancedZ`. -/
 theorem balancedZ_def (p : HeisenbergGroup ℝ) : balancedZ p = p.z - p.x * p.y / 2 := rfl
+
 /-- The balanced vertical coordinate vanishes at the identity `1`. -/
 @[simp, grind =] theorem balancedZ_one :
     balancedZ (1 : HeisenbergGroup ℝ) = 0 := by simp [balancedZ]
+
 /-- The balanced vertical coordinate is odd under group inversion. -/
 @[simp, grind =] theorem balancedZ_inv (p : HeisenbergGroup ℝ) :
     balancedZ p⁻¹ = -balancedZ p := by simp only [balancedZ, inv_x, inv_y, inv_z]; ring
+
 /-- The balanced vertical coordinate is homogeneous of degree `2` under Carnot dilations. -/
 @[simp, grind =] theorem balancedZ_dilation (r : ℝ) (p : HeisenbergGroup ℝ) :
     balancedZ (dilation r p) = r ^ 2 * balancedZ p := by
@@ -418,11 +424,14 @@ def ofKoranyi : WithKoranyiMetric ≃ HeisenbergGroup ℝ := Equiv.refl _
 
 /-- Inverse of `HeisenbergGroup.toKoranyi` is `ofKoranyi`. -/
 @[simp] theorem toKoranyi_symm : toKoranyi.symm = ofKoranyi := rfl
+
 /-- Inverse of `HeisenbergGroup.ofKoranyi` is `toKoranyi`. -/
 @[simp] theorem ofKoranyi_symm : ofKoranyi.symm = toKoranyi := rfl
+
 /-- Left-inverse simplification for `ofKoranyi` and `toKoranyi`. -/
 @[simp, grind =] theorem ofKoranyi_toKoranyi (p : HeisenbergGroup ℝ) :
     ofKoranyi (toKoranyi p) = p := rfl
+
 /-- Right-inverse simplification for `toKoranyi` and `ofKoranyi`. -/
 @[simp, grind =] theorem toKoranyi_ofKoranyi (p : WithKoranyiMetric) :
     toKoranyi (ofKoranyi p) = p := rfl
@@ -438,16 +447,21 @@ instance instNontrivialWithKoranyiMetric : Nontrivial WithKoranyiMetric :=
 
 /-- `toKoranyi` preserves the identity element. -/
 @[simp] theorem toKoranyi_one : toKoranyi 1 = 1 := rfl
+
 /-- `ofKoranyi` preserves the identity element. -/
 @[simp] theorem ofKoranyi_one : ofKoranyi 1 = 1 := rfl
+
 /-- `toKoranyi` preserves group multiplication. -/
 @[simp] theorem toKoranyi_mul (p q : HeisenbergGroup ℝ) :
     toKoranyi (p * q) = toKoranyi p * toKoranyi q := rfl
+
 /-- `ofKoranyi` preserves group multiplication. -/
 @[simp] theorem ofKoranyi_mul (p q : WithKoranyiMetric) :
     ofKoranyi (p * q) = ofKoranyi p * ofKoranyi q := rfl
+
 /-- `toKoranyi` preserves group inversion. -/
 @[simp] theorem toKoranyi_inv (p : HeisenbergGroup ℝ) : toKoranyi p⁻¹ = (toKoranyi p)⁻¹ := rfl
+
 /-- `ofKoranyi` preserves group inversion. -/
 @[simp] theorem ofKoranyi_inv (p : WithKoranyiMetric) : ofKoranyi p⁻¹ = (ofKoranyi p)⁻¹ := rfl
 
@@ -563,6 +577,7 @@ noncomputable def WithKoranyiMetric.homeomorphProd : WithKoranyiMetric ≃ₜ �
 /-- Forward evaluation of `WithKoranyiMetric.homeomorphProd`. -/
 @[simp, grind =] theorem WithKoranyiMetric.homeomorphProd_apply (p : WithKoranyiMetric) :
     WithKoranyiMetric.homeomorphProd p = ((ofKoranyi p).x, (ofKoranyi p).y, (ofKoranyi p).z) := rfl
+
 /-- Inverse evaluation of `WithKoranyiMetric.homeomorphProd`. -/
 @[simp, grind =] theorem WithKoranyiMetric.homeomorphProd_symm_apply (a : ℝ × ℝ × ℝ) :
     WithKoranyiMetric.homeomorphProd.symm a = toKoranyi ⟨a.1, a.2.1, a.2.2⟩ := rfl

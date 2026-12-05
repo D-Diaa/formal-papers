@@ -62,20 +62,26 @@ theorem integrableOn_exp_superexp_Ioi {κ : ℝ} (hκ : κ < 0) (M a : ℝ) :
   exact h_loc.union h_tail
 
 private abbrev ray (u θ : ℝ) : ℂ := (u : ℂ) + (θ : ℂ) * Complex.I
+
 private lemma norm_exp_ray (u θ : ℝ) : ‖Complex.exp (ray u θ)‖ = Real.exp u := by
   rw [Complex.norm_exp]; simp [ray]
+
 private lemma re_exp_ray (u θ : ℝ) : (Complex.exp (ray u θ)).re = Real.exp u * Real.cos θ := by
   rw [Complex.exp_re]; simp [ray]
+
 private lemma arg_exp_ray {u θ : ℝ} (hθ : θ ∈ Set.Ioc (-Real.pi) Real.pi) :
     (Complex.exp (ray u θ)).arg = θ := by
   rw [ray, Complex.exp_add, ← Complex.ofReal_exp, Complex.exp_mul_I]
   exact Complex.arg_mul_cos_add_sin_mul_I (Real.exp_pos u) hθ
+
 private lemma re_ofReal_mul_exp (t u θ : ℝ) :
     ((t : ℂ) * Complex.exp (ray u θ)).re = t * (Real.exp u * Real.cos θ) := by
   rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, re_exp_ray]
+
 private lemma re_ofReal_mul_exp_I (t θ : ℝ) :
     ((t : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)).re = t * Real.cos θ := by
   rw [show (θ : ℂ) * Complex.I = ray 0 θ by simp [ray], re_ofReal_mul_exp]; simp
+
 private lemma ray_neg_eq (u φ : ℝ) : ray u (-φ) = (u : ℂ) - (φ : ℂ) * Complex.I := by
   simp only [ray]; push_cast; ring
 
@@ -282,6 +288,7 @@ theorem hankel_logPolar_shift {G : ℂ → ℂ} {φ ψ a b : ℝ}
 
 private noncomputable abbrev lapKernel (F : ℂ → ℂ) (t : ℝ) (w : ℂ) : ℂ :=
   Complex.exp ((t : ℂ) * Complex.exp w) * F (Complex.exp w) * Complex.exp w
+
 private noncomputable abbrev cauchyKernel (F : ℂ → ℂ) (x : ℝ) (w : ℂ) : ℂ :=
   F (Complex.exp w) * Complex.exp w / ((x : ℂ) - Complex.exp w)
 

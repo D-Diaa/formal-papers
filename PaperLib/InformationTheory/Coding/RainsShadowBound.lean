@@ -117,21 +117,30 @@ open scoped PowerSeries.WithPiTopology
 open PowerSeries
 private theorem le_sum_of_mem_of_nonneg {α : Type*} (s : Finset α) (f : α → ℚ)
     (hf : ∀ x ∈ s, 0 ≤ f x) {a : α} (ha : a ∈ s) : f a ≤ ∑ x ∈ s, f x := Finset.single_le_sum hf ha
+
 private noncomputable def unitOneAdd : ℚ⟦X⟧ˣ :=
   Units.mkOfMulEqOne (1 + X) (mk fun n ↦ (-1 : ℚ) ^ n) <| by
     rw [mul_comm]; exact mk_neg_one_pow_mul_one_add_eq_one ℚ
+
 private noncomputable def unitOneSub : ℚ⟦X⟧ˣ := Units.mkOfMulEqOne (1 - X) (mk 1) <| by
     rw [mul_comm]; exact mk_one_mul_one_sub_eq_one ℚ
+
 private theorem val_unitOneAdd : (unitOneAdd : ℚ⟦X⟧) = 1 + X := rfl
+
 private theorem val_unitOneSub : (unitOneSub : ℚ⟦X⟧) = 1 - X := rfl
+
 private theorem val_inv_unitOneSub : (↑unitOneSub⁻¹ : ℚ⟦X⟧) = mk 1 := rfl
+
 private theorem unit_zpow_neg_nat (u : ℚ⟦X⟧ˣ) (n : ℕ) :
     ((u ^ (-(n : ℤ)) : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) = (↑u⁻¹ : ℚ⟦X⟧) ^ n := by
   rw [zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
+
 private theorem derivative_unitOneAdd : d⁄dX (unitOneAdd : ℚ⟦X⟧) = 1 := by
   rw [val_unitOneAdd, map_add, derivative_one, derivative_X, zero_add]
+
 private theorem derivative_unitOneSub : d⁄dX (unitOneSub : ℚ⟦X⟧) = -1 := by
   rw [val_unitOneSub, map_sub, derivative_one, derivative_X, zero_sub]
+
 private theorem derivative_unit_zpow (u : ℚ⟦X⟧ˣ) (z : ℤ) : d⁄dX ((u ^ z : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) =
       C (z : ℚ) * ((u ^ (z - 1) : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) * d⁄dX (u : ℚ⟦X⟧) := by
   cases z with
@@ -151,9 +160,11 @@ private theorem derivative_unit_zpow (u : ℚ⟦X⟧ˣ) (z : ℤ) : d⁄dX ((u ^
     have hC : C (((-((n + 1 : ℕ) : ℤ) : ℤ) : ℚ)) = -((n + 1 : ℕ) : ℚ⟦X⟧) := by
       push_cast; simp [map_neg, map_add, map_natCast]
     rw [hC]; push_cast; ring
+
 private theorem unit_zpow_eq_sub_one_mul (u : ℚ⟦X⟧ˣ) (z : ℤ) :
     ((u ^ z : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) = ((u ^ (z - 1) : ℚ⟦X⟧ˣ) : ℚ⟦X⟧) * (u : ℚ⟦X⟧) := by
   rw [← Units.val_mul, ← zpow_add_one, sub_add_cancel]
+
 private theorem master_derivative_identity (a : ℤ) (r : ℕ) :
     let K : ℚ⟦X⟧ := (↑(unitOneAdd ^ a) : ℚ⟦X⟧) * (↑(unitOneSub ^ (-2 * (r : ℤ))) : ℚ⟦X⟧)
     X * d⁄dX K - C (r : ℚ) * K =
@@ -173,14 +184,17 @@ private theorem master_derivative_identity (a : ℤ) (r : ℕ) :
     hsub1, val_unitOneAdd, val_unitOneSub]
   simp only [Int.cast_mul, Int.cast_neg, Int.cast_ofNat, Int.cast_natCast,
     map_sub, map_mul, map_neg, map_ofNat]; ring
+
 private theorem coeff_X_mul_derivative_sub_eq_zero (f : ℚ⟦X⟧) {r : ℕ} (hr : 1 ≤ r) :
     coeff r (X * d⁄dX f - C (r : ℚ) * f) = 0 := by
   rcases r with _ | k
   · omega
   · rw [map_sub, coeff_succ_X_mul, coeff_derivative, coeff_C_mul]; push_cast; ring
+
 private noncomputable def dualSeriesA (m d : ℕ) : ℚ⟦X⟧ :=
   (1 - 6 * X + X ^ 2) * (↑(unitOneAdd ^ (4 * (d : ℤ) - (m : ℤ) - 1)) : ℚ⟦X⟧) *
     (↑(unitOneSub ^ (-(2 * (d : ℤ) + 1))) : ℚ⟦X⟧)
+
 private theorem coeff_self_lagrange_eq_zero {r : ℕ} (hr : 1 ≤ r) :
     coeff r ((1 - 6 * X + X ^ 2) * (↑(unitOneAdd ^ (4 * (r : ℤ) - 1)) : ℚ⟦X⟧) *
       (↑(unitOneSub ^ (-(2 * (r : ℤ) + 1))) : ℚ⟦X⟧)) = 0 := by
@@ -191,8 +205,10 @@ private theorem coeff_self_lagrange_eq_zero {r : ℕ} (hr : 1 ≤ r) :
   have hm' : (r : ℚ) * coeff r ((1 - 6 * X + X ^ 2) * (↑(unitOneAdd ^ (4 * (r : ℤ) - 1)) : ℚ⟦X⟧) *
       (↑(unitOneSub ^ (-(2 * (r : ℤ) + 1))) : ℚ⟦X⟧)) = 0 := by linarith
   exact (mul_eq_zero.mp hm').resolve_left (Nat.cast_ne_zero.mpr (by omega))
+
 private noncomputable def gleasonTermPoly (m i : ℕ) : Polynomial ℚ :=
   (1 + Polynomial.X) ^ (m - 4 * i) * (Polynomial.X * (1 - Polynomial.X) ^ 2) ^ i
+
 private theorem coe_gleasonTermPoly (m i : ℕ) (hi : 4 * i ≤ m) :
     ((gleasonTermPoly m i : Polynomial ℚ) : ℚ⟦X⟧) =
       X ^ i * (↑(unitOneAdd ^ ((m : ℤ) - 4 * (i : ℤ))) : ℚ⟦X⟧) *
@@ -206,6 +222,7 @@ private theorem coe_gleasonTermPoly (m i : ℕ) (hi : 4 * i ≤ m) :
     rw [gleasonTermPoly, mul_pow, ← pow_mul]; ring
   rw [hgt]; simp only [Polynomial.coe_mul, Polynomial.coe_pow, Polynomial.coe_add,
     Polynomial.coe_sub, Polynomial.coe_one, Polynomial.coe_X]
+
 private theorem coeff_dualSeriesA_mul_gleasonTermPoly {m d i : ℕ} (hi : 4 * i ≤ m) :
     coeff d (dualSeriesA m d * (gleasonTermPoly m i : ℚ⟦X⟧)) = if i = d then 1 else 0 := by
   rw [coe_gleasonTermPoly m i hi]
@@ -238,6 +255,7 @@ private theorem coeff_dualSeriesA_mul_gleasonTermPoly {m d i : ℕ} (hi : 4 * i 
     rw [hc1, hc2]; norm_num
   · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h (by omega : ¬ i ≤ d)),
       ite_eq_right_iff.mpr (fun h ↦ absurd h hgt.ne')]
+
 private theorem neg_coeff_dualSeriesA_eq (m d : ℕ) (hd : 1 ≤ d) :
     -coeff d (dualSeriesA m d) = ((m : ℚ) / (d : ℚ)) * coeff (d - 1)
       ((↑(unitOneAdd ^ (4 * (d : ℤ) - (m : ℤ) - 1)) : ℚ⟦X⟧) *
@@ -255,7 +273,9 @@ private theorem neg_coeff_dualSeriesA_eq (m d : ℕ) (hd : 1 ≤ d) :
     · rw [mul_assoc, coeff_succ_X_mul]; rfl
   rw [hX] at hm; have hd0 : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   dsimp only [dualSeriesA]; rw [div_mul_eq_mul_div, eq_div_iff hd0]; linarith
+
 private noncomputable def evenGeom : ℚ⟦X⟧ := mk fun n ↦ if Even n then 1 else 0
+
 private theorem evenGeom_eq_inv_mul_inv :
     evenGeom = (↑unitOneAdd⁻¹ : ℚ⟦X⟧) * (↑unitOneSub⁻¹ : ℚ⟦X⟧) := by
   have hmul : evenGeom * ((unitOneAdd : ℚ⟦X⟧) * (unitOneSub : ℚ⟦X⟧)) = 1 := by
@@ -280,6 +300,7 @@ private theorem evenGeom_eq_inv_mul_inv :
     _ = (evenGeom * ((unitOneAdd : ℚ⟦X⟧) * (unitOneSub : ℚ⟦X⟧))) *
         ((↑unitOneAdd⁻¹ : ℚ⟦X⟧) * (↑unitOneSub⁻¹ : ℚ⟦X⟧)) := by ring
     _ = (↑unitOneAdd⁻¹ : ℚ⟦X⟧) * (↑unitOneSub⁻¹ : ℚ⟦X⟧) := by rw [hmul, one_mul]
+
 private theorem coeff_evenGeom_pow_props (k : ℕ) :
     (∀ n, 0 ≤ coeff n (evenGeom ^ k)) ∧ (∀ n, Odd n → coeff n (evenGeom ^ k) = 0) ∧
       (1 ≤ k → ∀ r, 1 ≤ coeff (2 * r) (evenGeom ^ k)) := by
@@ -310,6 +331,7 @@ private theorem coeff_evenGeom_pow_props (k : ℕ) :
           (fun p ↦ coeff p.1 (evenGeom ^ (k + 1)) * coeff p.2 evenGeom)
           (fun p _ ↦ mul_nonneg (hnn p.1) (hev_nn p.2)) hmem
         dsimp only at hle; rw [h2, mul_one] at hle; exact (hpos (by omega) r).trans hle
+
 private theorem coeff_one_add_X_pow_props (Δ : ℕ) :
     (∀ n, 0 ≤ coeff n ((1 + X : ℚ⟦X⟧) ^ Δ)) ∧ coeff 0 ((1 + X : ℚ⟦X⟧) ^ Δ) = 1 ∧
       (1 ≤ Δ → 1 ≤ coeff 1 ((1 + X : ℚ⟦X⟧) ^ Δ)) := by
@@ -331,6 +353,7 @@ private theorem coeff_one_add_X_pow_props (Δ : ℕ) :
       have hc1 : coeff 1 (1 + X : ℚ⟦X⟧) = 1 := by simp
       have hc0 : coeff 0 (1 + X : ℚ⟦X⟧) = 1 := by simp
       rw [hc1, hc0]; have h1_nn := hnn 1; linarith
+
 private theorem coeff_dualSeriesA_eq_zero_of_eq {m d : ℕ} (hd : 1 ≤ d) (heven : Even d)
     (hm : m = 6 * d - 1) : coeff d (dualSeriesA m d) = 0 := by
   have hneg := neg_coeff_dualSeriesA_eq m d hd
@@ -342,6 +365,7 @@ private theorem coeff_dualSeriesA_eq_zero_of_eq {m d : ℕ} (hd : 1 ≤ d) (heve
   obtain ⟨k, rfl⟩ := heven
   rw [hprod, (coeff_evenGeom_pow_props (2 * (k + k))).2.1 (k + k - 1) ⟨k - 1, by omega⟩,
     mul_zero] at hneg; linarith
+
 private theorem coeff_dualSeriesA_neg_of_lt {m d : ℕ} (hm_pos : 1 ≤ m) (hd : 2 ≤ d)
     (hlt : m < 6 * d - 1) : coeff d (dualSeriesA m d) < 0 := by
   have hneg := neg_coeff_dualSeriesA_eq m d (by omega)
@@ -376,12 +400,15 @@ private theorem coeff_dualSeriesA_neg_of_lt {m d : ℕ} (hm_pos : 1 ≤ m) (hd :
     mul_pos (div_pos (Nat.cast_pos.mpr hm_pos) (Nat.cast_pos.mpr (by omega)))
       (lt_of_lt_of_le zero_lt_one hc_pos)
   linarith
+
 private noncomputable def dualSeriesB (m d : ℕ) : ℚ⟦X⟧ :=
   C ((-1 : ℚ) ^ d * (2 : ℚ) ^ (6 * (d : ℤ) - 2 * (m : ℤ))) *
     (1 + X) * (↑(unitOneSub ^ (-(2 * (d : ℤ) + 1))) : ℚ⟦X⟧)
+
 private noncomputable def shadowTermPoly (m i : ℕ) : Polynomial ℚ :=
   Polynomial.C ((-1 : ℚ) ^ i * (2 : ℚ) ^ (2 * m - 6 * i)) *
     Polynomial.X ^ (m / 4 - i) * (1 - Polynomial.X) ^ (2 * i)
+
 private theorem poly_coeff_one_add_mul_one_sub_pow_eq_zero {r : ℕ} (hr : 1 ≤ r) :
     ((1 + Polynomial.X : Polynomial ℚ) * (1 - Polynomial.X) ^ (2 * r - 1)).coeff r = 0 := by
   have hsub : (1 - Polynomial.X : Polynomial ℚ) = (-Polynomial.X) + 1 := by ring
@@ -429,6 +456,7 @@ private theorem poly_coeff_one_add_mul_one_sub_pow_eq_zero {r : ℕ} (hr : 1 ≤
     have hsymm : (2 * (k + 1) - 1).choose (k + 1) = (2 * (k + 1) - 1).choose k := by
       simpa [h1] using (Nat.choose_symm (by omega : k ≤ 2 * (k + 1) - 1))
     rw [hmul, hexp (k + 1), hexp k, hsymm, pow_succ]; ring
+
 private theorem coeff_dualSeriesB_mul_shadowTermPoly {m d i : ℕ} (hd : d ≤ m / 4)
     (hi : i ≤ m / 4) :
     coeff (m / 4 - d) (dualSeriesB m d * (shadowTermPoly m i : ℚ⟦X⟧)) =
@@ -480,6 +508,7 @@ private theorem coeff_dualSeriesB_mul_shadowTermPoly {m d i : ℕ} (hd : d ≤ m
           (1 - Polynomial.X) ^ (2 * (i - d) - 1) : Polynomial ℚ) : ℚ⟦X⟧) := by simp
     rw [hpoly, Polynomial.coeff_coe, poly_coeff_one_add_mul_one_sub_pow_eq_zero (by omega),
       mul_zero]
+
 private theorem coeff_mk_one_pow_pos (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
     1 ≤ coeff n ((mk 1 : ℚ⟦X⟧) ^ k) := by
   induction k generalizing n with
@@ -495,6 +524,7 @@ private theorem coeff_mk_one_pow_pos (k : ℕ) (hk : 1 ≤ k) (n : ℕ) :
         (fun p ↦ coeff p.1 ((mk 1 : ℚ⟦X⟧) ^ (k + 1)) * coeff p.2 (mk 1 : ℚ⟦X⟧))
         (fun p _ ↦ mul_nonneg (hnn p.1) (by simp)) hmem
       dsimp only at hle; rw [h0, mul_one] at hle; exact (ih (by omega) n).trans hle
+
 private theorem coeff_dualSeriesB_pos_of_even {m d : ℕ} (heven : Even d) (n : ℕ) :
     0 < coeff n (dualSeriesB m d) := by
   have hunit : ((↑(unitOneSub ^ (-(2 * (d : ℤ) + 1))) : ℚ⟦X⟧)) = (mk 1 : ℚ⟦X⟧) ^ (2 * d + 1) := by
@@ -512,12 +542,14 @@ private theorem coeff_dualSeriesB_pos_of_even {m d : ℕ} (heven : Even d) (n : 
     rw [add_mul, one_mul, map_add, coeff_succ_X_mul]
     have h1 := coeff_mk_one_pow_pos (2 * d + 1) (by omega) (n + 1)
     have h2 := coeff_mk_one_pow_pos (2 * d + 1) (by omega) n; linarith
+
 private theorem coeff_mul_coe_eq_sum_range (f : ℚ⟦X⟧) (P : Polynomial ℚ) (d : ℕ) :
     coeff d (f * (P : ℚ⟦X⟧)) = ∑ w ∈ Finset.range (d + 1), coeff (d - w) f * P.coeff w := by
   rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b ↦ coeff a f * coeff b ↑P)]
   refine (Finset.sum_flip (n := d) (fun w ↦ coeff w f * coeff (d - w) (P : ℚ⟦X⟧))).symm.trans ?_
   refine Finset.sum_congr rfl fun w hw ↦ ?_
   rw [Nat.sub_sub_self (Nat.lt_succ_iff.mp (Finset.mem_range.mp hw)), Polynomial.coeff_coe]
+
 private theorem coe_finset_sum_poly {α : Type*} (s : Finset α) (f : α → Polynomial ℚ) :
     ((∑ i ∈ s, f i : Polynomial ℚ) : ℚ⟦X⟧) = ∑ i ∈ s, ((f i : Polynomial ℚ) : ℚ⟦X⟧) :=
   map_sum Polynomial.coeToPowerSeries.ringHom f s
@@ -532,26 +564,32 @@ private theorem eval_zero_eq_coeff_zero (p : Polynomial ℚ) : p.eval 0 = p.coef
     rcases n with _ | n
     · simp
     · simp [zero_pow (Nat.succ_ne_zero n)]
+
 private theorem eval_finset_sum_poly {α : Type*} (s : Finset α) (f : α → Polynomial ℚ) (x : ℚ) :
     Polynomial.eval x (∑ i ∈ s, f i) = ∑ i ∈ s, Polynomial.eval x (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Polynomial.eval_add, ih, Finset.sum_insert ha]
+
 private noncomputable def homogEval (U V : Polynomial ℚ) (m : ℕ) (P : Polynomial ℚ) :
     Polynomial ℚ := ∑ w ∈ Finset.range (m + 1), C (P.coeff w) * U ^ (m - w) * V ^ w
+
 private theorem homogEval_add (U V : Polynomial ℚ) (m : ℕ) (P Q : Polynomial ℚ) :
     homogEval U V m (P + Q) = homogEval U V m P + homogEval U V m Q := by
   simp only [homogEval, Polynomial.coeff_add, map_add, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private theorem homogEval_sub (U V : Polynomial ℚ) (m : ℕ) (P Q : Polynomial ℚ) :
     homogEval U V m (P - Q) = homogEval U V m P - homogEval U V m Q := by
   simp only [homogEval, Polynomial.coeff_sub, map_sub, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private theorem homogEval_C_mul (U V : Polynomial ℚ) (m : ℕ) (a : ℚ) (P : Polynomial ℚ) :
     homogEval U V m (C a * P) = C a * homogEval U V m P := by
   simp only [homogEval, Polynomial.coeff_C_mul, map_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private theorem homogEval_sum {α : Type*} (s : Finset α) (U V : Polynomial ℚ) (m : ℕ)
     (f : α → Polynomial ℚ) :
     homogEval U V m (∑ i ∈ s, f i) = ∑ i ∈ s, homogEval U V m (f i) := by
@@ -559,6 +597,7 @@ private theorem homogEval_sum {α : Type*} (s : Finset α) (U V : Polynomial ℚ
   induction s using Finset.induction_on with
   | empty => simp [homogEval]
   | insert a s ha ih => rw [Finset.sum_insert ha, homogEval_add, ih, Finset.sum_insert ha]
+
 private theorem coeff_mul_eq_zero_of_gt {P Q : Polynomial ℚ} {m₁ m₂ : ℕ}
     (hP : ∀ w, m₁ < w → P.coeff w = 0) (hQ : ∀ w, m₂ < w → Q.coeff w = 0) :
     ∀ w, m₁ + m₂ < w → (P * Q).coeff w = 0 := by
@@ -568,6 +607,7 @@ private theorem coeff_mul_eq_zero_of_gt {P Q : Polynomial ℚ} {m₁ m₂ : ℕ}
   by_cases h1 : m₁ < ab.1
   · rw [hP ab.1 h1, zero_mul]
   · rw [hQ ab.2 (by omega), mul_zero]
+
 private theorem coeff_pow_eq_zero_of_gt {P : Polynomial ℚ} {m : ℕ}
     (hP : ∀ w, m < w → P.coeff w = 0) (k : ℕ) : ∀ w, m * k < w → (P ^ k).coeff w = 0 := by
   induction k with
@@ -575,6 +615,7 @@ private theorem coeff_pow_eq_zero_of_gt {P : Polynomial ℚ} {m : ℕ}
   | succ k ih =>
     intro w hw; rw [pow_succ]
     exact coeff_mul_eq_zero_of_gt ih hP w (by rw [Nat.mul_succ] at hw; exact hw)
+
 private theorem homogEval_mul (U V : Polynomial ℚ) {m₁ m₂ : ℕ} {P Q : Polynomial ℚ}
     (hP : ∀ w, m₁ < w → P.coeff w = 0) (hQ : ∀ w, m₂ < w → Q.coeff w = 0) :
     homogEval U V (m₁ + m₂) (P * Q) = homogEval U V m₁ P * homogEval U V m₂ Q := by
@@ -617,6 +658,7 @@ private theorem homogEval_mul (U V : Polynomial ℚ) {m₁ m₂ : ℕ} {P Q : Po
     · rw [hQ ab.2 (by omega), mul_zero]
     · rw [hP ab.1 (by omega), zero_mul]
   rw [hfib, ← map_sum, hsum_eq]
+
 private theorem homogEval_pow (U V : Polynomial ℚ) {m : ℕ} {P : Polynomial ℚ}
     (hP : ∀ w, m < w → P.coeff w = 0) (k : ℕ) :
     homogEval U V (m * k) (P ^ k) = (homogEval U V m P) ^ k := by
@@ -624,38 +666,46 @@ private theorem homogEval_pow (U V : Polynomial ℚ) {m : ℕ} {P : Polynomial �
   | zero => simp [homogEval]
   | succ k ih =>
     rw [Nat.mul_succ, pow_succ, pow_succ, homogEval_mul U V (coeff_pow_eq_zero_of_gt hP k) hP, ih]
+
 private theorem coeff_one_add_X_gt :
     ∀ w, 1 < w → (1 + X : Polynomial ℚ).coeff w = 0 := fun w hw ↦ by
   rw [Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X,
     ite_eq_right_iff.mpr (by omega), ite_eq_right_iff.mpr (by omega), add_zero]
+
 private theorem coeff_xi_gt3 : ∀ w, 3 < w → (X * (1 - X) ^ 2 : Polynomial ℚ).coeff w = 0 := by
   intro w hw; rw [show (X * (1 - X) ^ 2 : Polynomial ℚ) = X - 2 * X ^ 2 + X ^ 3 by ring]
   simp only [Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_ofNat_mul,
     Polynomial.coeff_X, Polynomial.coeff_X_pow]
   rw [ite_eq_right_iff.mpr (by omega), ite_eq_right_iff.mpr (by omega),
     ite_eq_right_iff.mpr (by omega)]; norm_num
+
 private theorem coeff_xi_gt : ∀ w, 4 < w → (X * (1 - X) ^ 2 : Polynomial ℚ).coeff w = 0 :=
   fun w hw ↦ coeff_xi_gt3 w (by omega)
+
 private theorem homogEval_mw_one_add_X : homogEval ((1 + X) ^ 2) ((1 - X) ^ 2) 1 (1 + X) =
       2 * (1 + X ^ 2) := by
   simp only [homogEval, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
     Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X]; norm_num; ring
+
 private theorem homogEval_mw_xi : homogEval ((1 + X) ^ 2) ((1 - X) ^ 2) 4 (X * (1 - X) ^ 2) =
       16 * (X ^ 2 * (1 - X ^ 2) ^ 2) := by
   rw [show (X * (1 - X) ^ 2 : Polynomial ℚ) = X - 2 * X ^ 2 + X ^ 3 by ring]
   simp only [homogEval, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
     Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_ofNat_mul,
     Polynomial.coeff_X, Polynomial.coeff_X_pow]; norm_num; simp only [map_ofNat]; ring
+
 private theorem homogEval_shadow_one_add_X : homogEval ((1 + X) ^ 2) (-(1 - X) ^ 2) 1 (1 + X) =
       4 * X := by
   simp only [homogEval, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
     Polynomial.coeff_add, Polynomial.coeff_one, Polynomial.coeff_X]; norm_num; ring
+
 private theorem homogEval_shadow_xi : homogEval ((1 + X) ^ 2) (-(1 - X) ^ 2) 4 (X * (1 - X) ^ 2) =
       -4 * (1 - X ^ 4) ^ 2 := by
   rw [show (X * (1 - X) ^ 2 : Polynomial ℚ) = X - 2 * X ^ 2 + X ^ 3 by ring]
   simp only [homogEval, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
     Polynomial.coeff_add, Polynomial.coeff_sub, Polynomial.coeff_ofNat_mul,
     Polynomial.coeff_X, Polynomial.coeff_X_pow]; norm_num; simp only [map_ofNat]; ring
+
 private theorem gleason_decomposition (m : ℕ) : ∀ P : Polynomial ℚ, (∀ w, m < w → P.coeff w = 0) →
       homogEval ((1 + X) ^ 2) ((1 - X) ^ 2) m P = (2 : Polynomial ℚ) ^ m * P.comp (X ^ 2) →
       ∃ c : ℕ → ℚ, P = ∑ i ∈ Finset.range (m / 4 + 1), C (c i) * gleasonTermPoly m i := by
@@ -832,6 +882,7 @@ private theorem sum_range_two_mul_add_one_of_odd_eq_zero {M : Type*} [AddCommMon
     rw [show 2 * (m + 1) + 1 = (2 * m + 1) + 1 + 1 by omega, Finset.sum_range_succ,
       Finset.sum_range_succ, ih, hodd (2 * m + 1) ⟨m, rfl⟩, add_zero,
       Finset.sum_range_succ (n := m + 1), Nat.mul_succ]
+
 private theorem aeval_weightEnumerator_of_even {ι : Type*} [Fintype ι]
     {D : Set (ι → ZMod 2)} {m : ℕ} (hm : Fintype.card ι = 2 * m)
     (hD : ∀ x ∈ D, Even (hammingNorm x)) (x y : Polynomial ℚ) :
@@ -849,9 +900,11 @@ private theorem aeval_weightEnumerator_of_even {ι : Type*} [Fintype ι]
   refine Finset.sum_congr rfl fun w _ ↦ ?_
   simp only [map_mul, map_pow, MvPolynomial.aeval_C, MvPolynomial.aeval_X, Matrix.cons_val_zero,
     Matrix.cons_val_one, show 2 * m - 2 * w = 2 * (m - w) by omega, pow_mul]; congr 2
+
 private noncomputable def halfWeightPoly {ι : Type*} [Fintype ι]
     (C : LinearCode (ZMod 2) ι) : Polynomial ℚ := ∑ w ∈ Finset.range (Fintype.card ι / 2 + 1),
     Polynomial.C (((C : Set (ι → ZMod 2)).weightDistribution (2 * w) : ℕ) : ℚ) * X ^ w
+
 private theorem coeff_halfWeightPoly {ι : Type*} [Fintype ι] {C : LinearCode (ZMod 2) ι}
     (hC : C.IsSelfDual) (w : ℕ) :
     (halfWeightPoly C).coeff w = ((C : Set (ι → ZMod 2)).weightDistribution (2 * w) : ℚ) := by
@@ -865,6 +918,7 @@ private theorem coeff_halfWeightPoly {ι : Type*} [Fintype ι] {C : LinearCode (
   · rw [Set.weightDistribution_eq_zero_of_card_lt (by omega), Nat.cast_zero]
     exact Finset.sum_eq_zero fun b hb ↦
       ite_eq_right_iff.mpr (by have := Finset.mem_range.mp hb; omega)
+
 private noncomputable def halfWtLinearMap {ι : Type*} [Fintype ι] (C : LinearCode (ZMod 2) ι)
     (hSO : C.IsSelfOrthogonal) : C →ₗ[ZMod 2] ZMod 2 where
   toFun x := ((hammingNorm x.1 / 2 : ℕ) : ZMod 2)
@@ -884,9 +938,11 @@ private noncomputable def halfWtLinearMap {ι : Type*} [Fintype ι] (C : LinearC
     rcases (by decide : ∀ b : ZMod 2, b = 0 ∨ b = 1) a with rfl | rfl
     · rw [Submodule.coe_smul_of_tower, zero_smul, hammingNorm_zero]; simp
     · rw [Submodule.coe_smul_of_tower, one_smul]; simp
+
 private noncomputable def doublyEvenSub {ι : Type*} [Fintype ι] (C : LinearCode (ZMod 2) ι)
     (hSO : C.IsSelfOrthogonal) : LinearCode (ZMod 2) ι :=
   (LinearMap.ker (halfWtLinearMap C hSO)).map C.subtype
+
 private theorem mem_doublyEvenSub {ι : Type*} [Fintype ι] {C : LinearCode (ZMod 2) ι}
     (hSO : C.IsSelfOrthogonal) {x : ι → ZMod 2} :
     x ∈ doublyEvenSub C hSO ↔ x ∈ C ∧ 4 ∣ hammingNorm x := by
@@ -901,17 +957,20 @@ private theorem mem_doublyEvenSub {ι : Type*} [Fintype ι] {C : LinearCode (ZMo
     rw [LinearMap.mem_ker, halfWtLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
       ZMod.natCast_eq_zero_iff_even]
     change Even (hammingNorm x / 2); exact ⟨q, by omega⟩
+
 private noncomputable def shadowSet {ι : Type*} [Fintype ι] (C : LinearCode (ZMod 2) ι)
     (hC : C.IsSelfDual) : Set (ι → ZMod 2) :=
   by classical exact if TauCeti.BinaryCode.IsDoublyEven C then (C : Set (ι → ZMod 2))
     else ((doublyEvenSub C hC.isSelfOrthogonal).euclideanDual : Set (ι → ZMod 2)) \
       (C : Set (ι → ZMod 2))
+
 private theorem aeval_one_X_eq_map_weightPolynomial {ι : Type*} [Fintype ι]
     (D : Set (ι → ZMod 2)) :
     MvPolynomial.aeval ![1, X] D.weightEnumerator =
       Polynomial.map (Int.castRingHom ℚ) D.weightPolynomial := by
   rw [Set.weightEnumerator_def, Set.weightPolynomial_def, map_sum, Polynomial.map_sum]
   exact Finset.sum_congr rfl fun w _ ↦ by simp [← Polynomial.C_mul_X_pow_eq_monomial]
+
 private theorem eval_macWilliams_poly {p p' : MvPolynomial (Fin 2) ℤ} {m : ℕ}
     (h : (m : MvPolynomial (Fin 2) ℤ) * p' = MvPolynomial.aeval
         ![MvPolynomial.X 0 + (Nat.card (ZMod 2) - 1 : MvPolynomial (Fin 2) ℤ) * MvPolynomial.X 1,
@@ -924,6 +983,7 @@ private theorem eval_macWilliams_poly {p p' : MvPolynomial (Fin 2) ℤ} {m : ℕ
   have heval := congrArg (MvPolynomial.aeval (![1, X] : Fin 2 → Polynomial ℚ)) h
   simpa only [map_mul, map_natCast, MvPolynomial.aeval_eq_bind₁, MvPolynomial.aeval_bind₁,
     hvec] using heval
+
 private theorem code_and_shadow_identities {ι : Type*} [Fintype ι] {C : LinearCode (ZMod 2) ι}
     (hC : C.IsSelfDual) :
     let m := Fintype.card ι / 2
@@ -1037,6 +1097,7 @@ private theorem code_and_shadow_identities {ι : Type*} [Fintype ι] {C : Linear
       (eval_macWilliams_poly (Submodule.natCard_mul_weightEnumerator_euclideanDual C₀))
     rw [← mul_assoc, hcard0, hpoly_sum, mul_add, h2_C₀, hmwC] at hmw0_2
     exact add_left_cancel hmw0_2
+
 private theorem coeff_X_pow_mul_comp_X_pow_four (Q : Polynomial ℚ) (r l : ℕ) :
     (X ^ r * Q.comp (X ^ 4)).coeff (4 * l + r) = Q.coeff l := by
   induction Q using Polynomial.induction_on' with
@@ -1054,6 +1115,7 @@ private theorem coeff_X_pow_mul_comp_X_pow_four (Q : Polynomial ℚ) (r l : ℕ)
     by_cases hkl : k = l
     · subst hkl; simp
     · rw [ite_eq_right_iff.mpr (by omega), ite_eq_right_iff.mpr fun h ↦ absurd h.symm hkl]
+
 private theorem hammingMinDist_le_rainsUpperBound_le_eight {ι : Type*} [Fintype ι]
     {C : LinearCode (ZMod 2) ι} (hC : C.IsSelfDual) (hn : Fintype.card ι ≤ 8) :
     (C : Set (ι → ZMod 2)).hammingMinDist ≤ rainsUpperBound (Fintype.card ι) := by

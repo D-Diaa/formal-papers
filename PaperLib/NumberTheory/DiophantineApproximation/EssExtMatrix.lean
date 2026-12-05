@@ -1295,11 +1295,13 @@ theorem sum_extWeights_eq {n p : ℕ} (hp1 : 1 ≤ p) (f : Fin n → ℝ) :
     _ = ∑ a : Fin n, ((n - 1).choose (p - 1) : ℝ) * f a := Finset.sum_congr rfl fun a _ ↦ by
         rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, card_extIndex_mem hp1 a]
     _ = ((n - 1).choose (p - 1) : ℝ) * ∑ a : Fin n, f a := (Finset.mul_sum ..).symm
+
 theorem choose_le_two_pow (n p : ℕ) : n.choose p ≤ 2 ^ n := by
   by_cases hpn : p ≤ n
   · exact (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _)
       (Finset.mem_range.mpr (by omega))).trans_eq (Nat.sum_range_choose n)
   · rw [Nat.choose_eq_zero_of_lt (by omega)]; exact Nat.zero_le _
+
 theorem log_factorial_le_mul : ∀ k : ℕ,
     Real.log (k.factorial : ℝ) ≤ (k : ℝ) * Real.log (max 1 (k : ℝ))
   | 0 => by simp
@@ -1308,6 +1310,7 @@ theorem log_factorial_le_mul : ∀ k : ℕ,
       ← Real.log_pow]
     exact Real.log_le_log (Nat.cast_pos.mpr (Nat.factorial_pos _))
       (by exact_mod_cast Nat.factorial_le_pow (k + 1))
+
 theorem subset_prod_ratio_le {n p : ℕ} (hp1 : 1 ≤ p) (hpn : p < n)
     {μ : Fin n → ℝ} (hμ_pos : ∀ j, 0 < μ j) (hμ_mono : Monotone μ)
     {s₀ s : Finset (Fin n)} (hs₀ : s₀ = Finset.univ.filter fun j : Fin n ↦ j.1 < p)

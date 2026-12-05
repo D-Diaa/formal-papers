@@ -91,9 +91,12 @@ instance instMonoidHomClass : MonoidHomClass (Epimorphisms G Q) G Q where
 
 @[simp, grind =]
 theorem hom_mk (f : G →* Q) (hf : Function.Surjective f) : (mk f hf).hom = f := by rfl
+
 @[simp, grind =]
 theorem mk_apply (f : G →* Q) (hf : Function.Surjective f) (g : G) : mk f hf g = f g := by rfl
+
 @[simp, grind =] theorem hom_apply (f : Epimorphisms G Q) (g : G) : f.hom g = f g := by rfl
+
 @[simp] theorem mk_hom (f : Epimorphisms G Q) : mk f.hom f.surjective = f := by rfl
 
 /-- The forgetful projection `Epimorphisms.hom : Epimorphisms G Q → (G →* Q)` is injective. -/
@@ -110,19 +113,25 @@ theorem ext_hom {f₁ f₂ : Epimorphisms G Q} (h : f₁.hom = f₂.hom) : f₁ 
 variable (G) in
 /-- The identity group homomorphism viewed as an epimorphism `G →* G`. -/
 def id : Epimorphisms G G := mk (MonoidHom.id G) Function.surjective_id
+
 @[simp] theorem hom_id : (id G).hom = MonoidHom.id G := by rfl
+
 @[simp] theorem id_apply (g : G) : id G g = g := by rfl
 
 /-- A multiplicative group isomorphism `G ≃* Q` viewed as an epimorphism. -/
 def ofMulEquiv (e : G ≃* Q) : Epimorphisms G Q := mk e.toMonoidHom e.surjective
+
 @[simp] theorem hom_ofMulEquiv (e : G ≃* Q) : (ofMulEquiv e).hom = e.toMonoidHom := by rfl
+
 @[simp] theorem ofMulEquiv_apply (e : G ≃* Q) (g : G) : ofMulEquiv e g = e g := by rfl
 
 /-- Composition of epimorphisms `G →* Q` and `Q →* R`. -/
 def comp (g : Epimorphisms Q R) (f : Epimorphisms G Q) : Epimorphisms G R :=
   mk (g.hom.comp f.hom) (g.surjective.comp f.surjective)
+
 @[simp] theorem hom_comp (g : Epimorphisms Q R) (f : Epimorphisms G Q) :
     (g.comp f).hom = g.hom.comp f.hom := by rfl
+
 @[simp] theorem comp_apply (g : Epimorphisms Q R) (f : Epimorphisms G Q) (x : G) :
     g.comp f x = g (f x) := by rfl
 
@@ -140,6 +149,7 @@ instance instMulActionMulAut : MulAction (MulAut Q) (Epimorphisms G Q) where
 
 @[simp, grind =] theorem hom_smul (σ : MulAut Q) (f : Epimorphisms G Q) :
     (σ • f).hom = σ.toMonoidHom.comp f.hom := by rfl
+
 @[simp, grind =]
 theorem smul_apply (σ : MulAut Q) (f : Epimorphisms G Q) (g : G) : (σ • f) g = σ (f g) := by rfl
 
@@ -343,11 +353,13 @@ noncomputable def epiFiniteEquivOfCompletionEquiv
     Epimorphisms.mk_apply, Equiv.trans_apply, Equiv.refl_apply]
   rw [TauCeti.ProfiniteCompletion.continuousMonoidHomEquiv_apply]
   exact TauCeti.ProfiniteCompletion.continuousMonoidHomEquiv_symm_apply_etaFn G Q f.hom g
+
 @[simp] theorem epiFiniteEquivOfCompletionEquiv_symm
     (e : ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of G) ≃ₜ*
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of H))
     (Q : Type w) [Group Q] [Finite Q] :
     (epiFiniteEquivOfCompletionEquiv e Q).symm = epiFiniteEquivOfCompletionEquiv e.symm Q := by rfl
+
 @[simp] theorem epiFiniteEquivOfCompletionEquiv_trans
     (e₁ : ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of G) ≃ₜ*
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of H))
@@ -405,17 +417,20 @@ noncomputable def distinctQuotientsEquivOfCompletionEquiv
     (Q : Type w) [Group Q] [Finite Q] (f : Epimorphisms G Q) :
     distinctQuotientsEquivOfCompletionEquiv e Q (DistinctQuotients.mk f) =
       DistinctQuotients.mk (epiFiniteEquivOfCompletionEquiv e Q f) := by rfl
+
 @[simp] theorem distinctQuotientsEquivOfCompletionEquiv_refl (Q : Type w) [Group Q] [Finite Q] :
     distinctQuotientsEquivOfCompletionEquiv
       (ContinuousMulEquiv.refl (ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of G))) Q =
       Equiv.refl (DistinctQuotients G Q) := by
   ext q; obtain ⟨f, rfl⟩ := DistinctQuotients.mk_surjective q; simp
+
 @[simp] theorem distinctQuotientsEquivOfCompletionEquiv_symm
     (e : ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of G) ≃ₜ*
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of H))
     (Q : Type w) [Group Q] [Finite Q] :
     (distinctQuotientsEquivOfCompletionEquiv e Q).symm =
       distinctQuotientsEquivOfCompletionEquiv e.symm Q := by rfl
+
 @[simp] theorem distinctQuotientsEquivOfCompletionEquiv_trans
     (e₁ : ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of G) ≃ₜ*
       ProfiniteGrp.ProfiniteCompletion.completion (GrpCat.of H))
@@ -503,6 +518,7 @@ theorem finite_normalSubgroup_quotient_mulEquiv :
 theorem pos_natCard_distinctQuotients_iff :
     0 < Nat.card (DistinctQuotients G Q) ↔ ∃ f : G →* Q, Function.Surjective f := by
   rw [Nat.card_pos_iff, nonempty_distinctQuotients_iff]; exact and_iff_left inferInstance
+
 theorem natCard_distinctQuotients_eq_zero_iff :
     Nat.card (DistinctQuotients G Q) = 0 ↔ ¬ ∃ f : G →* Q, Function.Surjective f := by
   classical

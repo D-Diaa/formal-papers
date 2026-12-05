@@ -558,10 +558,13 @@ def affineWeylVector [Finite ι] [Nonempty ι] : AffineWeight M :=
 
 lemma affineWeylVector_def [Finite ι] [Nonempty ι] :
     affineWeylVector b = ⟨TauCeti.weylVector P b, b.dualCoxeterNumber, 0⟩ := by rfl
+
 @[simp] lemma affineWeylVector_finitePart [Finite ι] [Nonempty ι] :
     (affineWeylVector b).finitePart = TauCeti.weylVector P b := by rfl
+
 @[simp] lemma affineWeylVector_level [Finite ι] [Nonempty ι] :
     (affineWeylVector b).level = b.dualCoxeterNumber := by rfl
+
 @[simp] lemma affineWeylVector_nullCoord [Finite ι] [Nonempty ι] :
     (affineWeylVector b).nullCoord = 0 := by rfl
 

@@ -43,8 +43,10 @@ private lemma isMultiplicative_zeta_pow (k : ℕ) :
   induction k with
   | zero => rw [pow_zero]; exact isMultiplicative_one
   | succ k ih => rw [pow_succ]; exact ih.mul isMultiplicative_zeta
+
 private lemma zeta_pow_apply_one (k : ℕ) : (ArithmeticFunction.zeta ^ k) 1 = 1 :=
   (isMultiplicative_zeta_pow k).map_one
+
 private lemma zeta_pow_succ_apply (k n : ℕ) :
     (ArithmeticFunction.zeta ^ (k + 1)) n = ∑ d ∈ n.divisors, (ArithmeticFunction.zeta ^ k) d := by
   rw [pow_succ, ArithmeticFunction.mul_zeta_apply]
@@ -142,6 +144,7 @@ theorem zeta_pow_of_squarefree (k : ℕ) {n : ℕ} (hn : Squarefree n) :
     | succ m ih => rw [zeta_pow_succ_apply, hp'.divisors, Finset.sum_pair hp'.one_lt.ne,
         zeta_pow_apply_one, ih, add_comm]
   rw [Finset.prod_congr rfl hprime, Finset.prod_const]
+
 private lemma harmonic_Icc_le_one_add_log {N : ℕ} (hN : 1 ≤ N) :
     ∑ d ∈ Finset.Icc 1 N, (1 : ℝ) / (d : ℝ) ≤ 1 + Real.log (N : ℝ) := by
   refine Nat.le_induction (by simp) (fun m hm ihm ↦ ?_) N hN
@@ -226,6 +229,7 @@ private lemma add_pow_add_sub_pow_le {A B C : ℝ} (hA : 0 ≤ A) (hBC : |B| ≤
     linarith [show B ^ (2 * k) ≤ C ^ (2 * k) by
       rw [pow_mul, ← sq_abs B, ← pow_mul]; exact pow_le_pow_left₀ (abs_nonneg B) hBC (2 * k)]
   · rw [hodd.neg_pow, hodd.neg_pow]; linarith
+
 private lemma half_add_pow_two_mul_add_sub_pow_two_mul (x y : ℝ) (m : ℕ) :
     (1 / 2 : ℝ) * ((x + y) ^ (2 * m) + (x - y) ^ (2 * m)) = ∑ j ∈ Finset.range (m + 1),
       ((2 * m).choose (2 * j) : ℝ) * (x ^ 2) ^ (m - j) * (y ^ 2) ^ j := by
@@ -241,6 +245,7 @@ private lemma half_add_pow_two_mul_add_sub_pow_two_mul (x y : ℝ) (m : ℕ) :
     · exact False.elim (hnot (Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr
         (by have := Finset.mem_range.mp hr; omega), by omega⟩))
     · rw [ho.neg_pow]; ring
+
 private lemma choose_two_mul_le {m j : ℕ} (hm : 1 ≤ m) (hj : j ≤ m) :
     (2 * m).choose (2 * j) ≤ m.choose j * (2 * m - 1) ^ j := by
   induction j with
@@ -323,11 +328,15 @@ theorem rpow_integral_add_pow_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     toReal_eLpNorm_eq_rpow_integral_pow hm hXY_nn (hX.add hY),
     toReal_eLpNorm_eq_rpow_integral_pow hm hX_nn hX,
     toReal_eLpNorm_eq_rpow_integral_pow hm hY_nn hY] at htoReal; exact htoReal
+
 private noncomputable def boolUnif : Measure Bool :=
   (1 / 2 : ℝ≥0) • Measure.dirac false + (1 / 2 : ℝ≥0) • Measure.dirac true
+
 private instance instIsProbabilityMeasureBoolUnifRMF : IsProbabilityMeasure boolUnif := by
   constructor; simp [boolUnif, ENNReal.inv_two_add_inv_two]
+
 private def boolSign (b : Bool) : ℂ := if b then 1 else -1
+
 private lemma map_boolSign_boolUnif : boolUnif.map boolSign =
     TauCeti.Probability.rademacherMeasure.map (Complex.ofReal : ℝ → ℂ) := by
   have hmB : Measurable boolSign := measurable_of_countable _
@@ -336,6 +345,7 @@ private lemma map_boolSign_boolUnif : boolUnif.map boolSign =
     Measure.map_add _ _ hmC, Measure.map_smul _ hmB.aemeasurable,
     Measure.map_smul _ hmB.aemeasurable, Measure.map_smul _ hmC.aemeasurable,
     Measure.map_smul _ hmC.aemeasurable]; simp [Measure.map_dirac, boolSign]
+
 private def finsetFinSuccEquiv (n : ℕ) : Finset (Fin (n + 1)) ≃ Bool × Finset (Fin n) where
   toFun A := (decide ((0 : Fin (n + 1)) ∈ A), Finset.univ.filter fun i ↦ i.succ ∈ A)
   invFun p := if p.1 then insert 0 (p.2.map ⟨Fin.succ, Fin.succ_injective n⟩)
@@ -344,12 +354,14 @@ private def finsetFinSuccEquiv (n : ℕ) : Finset (Fin (n + 1)) ≃ Bool × Fins
     by_cases h0 : (0 : Fin (n + 1)) ∈ A <;> simp only [h0, decide_true, decide_false, ↓reduceIte]
       <;> (ext j; exact Fin.cases (by simp [h0]) (fun i ↦ by simp) j)
   right_inv := by rintro ⟨_ | _, B⟩ <;> refine Prod.ext (by simp) ?_ <;> ext i <;> simp
+
 private lemma sum_univ_finset_fin_succ {M : Type*} [AddCommMonoid M] (n : ℕ)
     (g : Finset (Fin (n + 1)) → M) : ∑ A : Finset (Fin (n + 1)), g A =
       (∑ B : Finset (Fin n), g (B.map ⟨Fin.succ, Fin.succ_injective n⟩)) +
         ∑ B : Finset (Fin n), g (insert 0 (B.map ⟨Fin.succ, Fin.succ_injective n⟩)) := by
   rw [← (finsetFinSuccEquiv n).symm.sum_comp g, Fintype.sum_prod_type, Fintype.sum_bool, add_comm]
   rfl
+
 private lemma rpow_integral_fin_boolSign_le (n : ℕ) {m : ℕ} (hm : 1 ≤ m)
     (c : Finset (Fin n) → ℂ) :
     (∫ σ : Fin n → Bool, ‖∑ A : Finset (Fin n), c A * ∏ i ∈ A, boolSign (σ i)‖ ^ (2 * m)
@@ -471,6 +483,7 @@ theorem IsRademacherRMF.rpow_integral_norm_sum_powerset_le (hf : IsRademacherRMF
   rpow_integral_norm_sum_powerset_rademacherComplex_le
     (hf.iIndepFun_of_injective Subtype.val_injective fun p ↦ hS p.1 p.2)
     (fun p hp ↦ hf.hasLaw_prime ⟨p, hS p hp⟩) hm c
+
 private lemma sum_powerset_singleton_eq {M : Type*} [AddCommMonoid M] (S : Finset ℕ)
     (g : Finset ℕ → M) (hg : ∀ A ∈ S.powerset, A.card ≠ 1 → g A = 0) :
     ∑ A ∈ S.powerset, g A = ∑ p ∈ S, g {p} := by
@@ -555,6 +568,7 @@ theorem IsSteinhausRMF.integral_norm_sum_pow_two_mul_le (hf : IsSteinhausRMF f P
   rw [Finset.sum_pow']; refine Finset.sum_le_sum fun b _ ↦ ?_; rw [Finset.prod_mul_distrib]
   refine mul_le_mul_of_nonneg_right ?_ (Finset.prod_nonneg fun _ _ ↦ sq_nonneg _)
   rw [← Nat.cast_prod]; exact_mod_cast ArithmeticFunction.zeta_pow_prod_le Finset.univ m b
+
 private lemma squarefree_prod_of_prime {A : Finset ℕ} (hA : ∀ p ∈ A, p.Prime) :
     Squarefree (∏ p ∈ A, p) := by
   induction A using Finset.induction_on with
@@ -565,6 +579,7 @@ private lemma squarefree_prod_of_prime {A : Finset ℕ} (hA : ∀ p ∈ A, p.Pri
     rw [Finset.prod_insert hpB, Nat.squarefree_mul (Nat.coprime_prod_right_iff.mpr fun q hq ↦
       (Nat.coprime_primes hp (hB q hq)).mpr fun heq ↦ hpB (heq ▸ hq))]
     exact ⟨hp.squarefree, ih hB⟩
+
 private lemma sum_powerset_primes_ite_eq {M : Type*} [AddCommMonoid M] (N : ℕ)
     (G : Finset ℕ → ℕ → M) : ∑ A ∈ ((Finset.Icc 1 N).filter Nat.Prime).powerset,
       (if (∏ p ∈ A, p) ≤ N then G A (∏ p ∈ A, p) else 0) =
@@ -622,6 +637,7 @@ theorem IsRademacherRMF.integral_norm_sum_pow_two_mul_le (hf : IsRademacherRMF f
     (fun _ hp ↦ (Finset.mem_filter.mp hp).2) hm c).trans hrhs_le
   simp_rw [← hsum_eq] at hroot
   exact le_pow_of_rpow_one_div_le hm (integral_nonneg fun _ ↦ by positivity) hroot
+
 private lemma integral_rpow_two_mul_le_of_pow_ceil_le {Z : Ω → ℂ} {B R : ℝ}
     (hZ_meas : AEStronglyMeasurable Z P) (hZ_bd : ∀ᵐ ω ∂P, ‖Z ω‖ ≤ B) (hR : 0 ≤ R) {k : ℝ}
     (hk : 1 ≤ k) (hint_ceil : ∫ ω, ‖Z ω‖ ^ (2 * ⌈k⌉₊) ∂P ≤ R ^ ⌈k⌉₊) :
@@ -651,6 +667,7 @@ private lemma integral_rpow_two_mul_le_of_pow_ceil_le {Z : Ω → ℂ} {B R : �
     _ ≤ R ^ k := (Real.rpow_le_rpow hint_q_nn hint_ceil (div_nonneg (by linarith)
         hm_pos.le)).trans_eq (by rw [← Real.rpow_natCast, ← Real.rpow_mul hR,
           mul_div_cancel₀ k hm_pos.ne'])
+
 omit [IsProbabilityMeasure P] in
 private lemma sum_rmf_meas_bound (hmeas : ∀ n, AEMeasurable (f n) P)
     (hbd : ∀ n, ∀ᵐ ω ∂P, ‖f n ω‖ ≤ 1) (s : Finset ℕ) (a : ℕ → ℂ) :
@@ -687,6 +704,7 @@ theorem IsRademacherRMF.integral_norm_sum_rpow_two_mul_le (hf : IsRademacherRMF 
   obtain ⟨hmeas, hbd⟩ := sum_rmf_meas_bound hf.aemeasurable hf.ae_norm_le_one (Finset.Icc 1 N) a
   exact integral_rpow_two_mul_le_of_pow_ceil_le hmeas hbd
     (Finset.sum_nonneg fun _ _ ↦ by positivity) hk (hf.integral_norm_sum_pow_two_mul_le hm N a)
+
 private lemma rpow_sum_zeta_pow_mul_norm_sq_le {k M : ℝ} (hk : 1 ≤ k) (hM0 : 0 ≤ M) {N : ℕ}
     (hN : 1 ≤ N) {a : ℕ → ℂ} (ha : ∀ n ∈ Finset.Icc 1 N, ‖a n‖ ≤ M) :
     (∑ n ∈ Finset.Icc 1 N, ((ArithmeticFunction.zeta ^ (2 * ⌈k⌉₊ - 1)) n : ℝ) * ‖a n‖ ^ 2) ^ k ≤
@@ -729,6 +747,7 @@ theorem IsRademacherRMF.integral_norm_sum_rpow_two_mul_le_of_norm_le (hf : IsRad
 end RMFMoments
 
 private abbrev witnessCoeff (n : ℕ) : ℂ := if n = 1 then 1 else Complex.I
+
 private lemma mem_Icc_harper_witness_two {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {f : ℕ → Ω → ℂ} (hmeas : ∀ n, AEMeasurable (f n) P)
     (hbd : ∀ n, ∀ᵐ ω ∂P, ‖f n ω‖ ≤ 1)

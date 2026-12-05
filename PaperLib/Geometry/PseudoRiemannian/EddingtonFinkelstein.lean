@@ -49,23 +49,34 @@ section CoordinatesAndDomains
 
 /-- Construct a coordinate point `(t, r, θ, φ)` in `Fin 4 → ℝ`. -/
 def mkEfPt (t r θ φ : ℝ) : Fin 4 → ℝ := ![t, r, θ, φ]
+
 theorem mkEfPt_def (t r θ φ : ℝ) : mkEfPt t r θ φ = ![t, r, θ, φ] := rfl
+
 @[simp, grind =] theorem mkEfPt_zero (t r θ φ : ℝ) : mkEfPt t r θ φ 0 = t := rfl
+
 @[simp, grind =] theorem mkEfPt_one (t r θ φ : ℝ) : mkEfPt t r θ φ 1 = r := rfl
+
 @[simp, grind =] theorem mkEfPt_two (t r θ φ : ℝ) : mkEfPt t r θ φ 2 = θ := rfl
+
 @[simp, grind =] theorem mkEfPt_three (t r θ φ : ℝ) : mkEfPt t r θ φ 3 = φ := rfl
+
 @[simp] theorem mkEfPt_eta (x : Fin 4 → ℝ) : mkEfPt (x 0) (x 1) (x 2) (x 3) = x := by
   ext i; fin_cases i <;> rfl
 
 /-- Real cotangent function `cos θ / sin θ` used in spherical coordinate geometry. -/
 noncomputable def efCot (θ : ℝ) : ℝ := Real.cos θ / Real.sin θ
+
 theorem efCot_def (θ : ℝ) : efCot θ = Real.cos θ / Real.sin θ := rfl
+
 @[simp, grind =] theorem efCot_pi_div_two : efCot (Real.pi / 2) = 0 := by
   simp [efCot_def, Real.cos_pi_div_two]
+
 @[simp, grind =] theorem efCot_pi_div_four : efCot (Real.pi / 4) = 1 := by
   rw [efCot_def, Real.cos_pi_div_four, Real.sin_pi_div_four]; exact div_self (by positivity)
+
 theorem efCot_neg (θ : ℝ) : efCot (-θ) = -efCot θ := by
   simp [efCot_def, Real.cos_neg, Real.sin_neg, div_neg]
+
 theorem efCot_mul_sin {θ : ℝ} (hθ : Real.sin θ ≠ 0) : efCot θ * Real.sin θ = Real.cos θ := by
   rw [efCot_def, div_mul_cancel₀ _ hθ]
 
@@ -83,36 +94,49 @@ theorem contDiffAt_efCot {θ : ℝ} (hθ : Real.sin θ ≠ 0) {n : WithTop ℕ�
 
 /-- Regular coordinate chart `{x | x 1 ≠ 0 ∧ sin (x 2) ≠ 0}` avoiding `r = 0` and poles. -/
 def efRegularChart : Set (Fin 4 → ℝ) := {x | x 1 ≠ 0 ∧ Real.sin (x 2) ≠ 0}
+
 @[simp, grind =] theorem mem_efRegularChart_iff {x : Fin 4 → ℝ} :
     x ∈ efRegularChart ↔ x 1 ≠ 0 ∧ Real.sin (x 2) ≠ 0 := Iff.rfl
+
 theorem isOpen_efRegularChart : IsOpen efRegularChart :=
   (isOpen_ne.preimage (continuous_apply 1)).inter
     (isOpen_ne.preimage (Real.continuous_sin.comp (continuous_apply 2)))
+
 theorem mem_efRegularChart_witness : ![0, 1, Real.pi / 2, 0] ∈ efRegularChart := by
   simp [Real.sin_pi_div_two]
+
 theorem zero_notMem_efRegularChart : (0 : Fin 4 → ℝ) ∉ efRegularChart := by simp
 
 /-- Connected exterior coordinate domain `{x | 0 < x 1 ∧ x 2 ∈ (0, π)}`. -/
 def efExteriorDomain : Set (Fin 4 → ℝ) := {x | 0 < x 1 ∧ x 2 ∈ Set.Ioo 0 Real.pi}
+
 @[simp, grind =] theorem mem_efExteriorDomain_iff {x : Fin 4 → ℝ} :
     x ∈ efExteriorDomain ↔ 0 < x 1 ∧ x 2 ∈ Set.Ioo 0 Real.pi := Iff.rfl
+
 theorem mem_efExteriorDomain_mk {t r θ φ : ℝ} :
     mkEfPt t r θ φ ∈ efExteriorDomain ↔ 0 < r ∧ θ ∈ Set.Ioo 0 Real.pi := by
   simp [efExteriorDomain]
+
 theorem isOpen_efExteriorDomain : IsOpen efExteriorDomain :=
   (isOpen_Ioi.preimage (continuous_apply 1)).inter (isOpen_Ioo.preimage (continuous_apply 2))
+
 theorem mem_efExteriorDomain_equator {t r φ : ℝ} (hr : 0 < r) :
     mkEfPt t r (Real.pi / 2) φ ∈ efExteriorDomain := by
   rw [mem_efExteriorDomain_mk]; exact ⟨hr, half_pos Real.pi_pos, half_lt_self Real.pi_pos⟩
+
 theorem mem_efExteriorDomain_witness : mkEfPt 0 1 (Real.pi / 2) 0 ∈ efExteriorDomain :=
   mem_efExteriorDomain_equator one_pos
+
 theorem zero_notMem_efExteriorDomain : (0 : Fin 4 → ℝ) ∉ efExteriorDomain := by simp
+
 theorem convex_efExteriorDomain : Convex ℝ efExteriorDomain :=
   fun _ hx _ hy _ _ ha hb hab ↦
     ⟨convex_Ioi (0 : ℝ) hx.1 hy.1 ha hb hab, convex_Ioo 0 Real.pi hx.2 hy.2 ha hb hab⟩
+
 theorem isConnected_efExteriorDomain : IsConnected efExteriorDomain :=
   ⟨⟨mkEfPt 0 1 (Real.pi / 2) 0, mem_efExteriorDomain_witness⟩,
     convex_efExteriorDomain.isPreconnected⟩
+
 theorem efExteriorDomain_subset_efRegularChart : efExteriorDomain ⊆ efRegularChart :=
   fun _ hx ↦ ⟨ne_of_gt hx.1, ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hx.2.1 hx.2.2)⟩
 
@@ -126,14 +150,22 @@ variable (κ : ℝ) (f : ℝ → ℝ → ℝ) (x : Fin 4 → ℝ)
 noncomputable def efMetric : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![-f (x 0) (x 1), κ, 0, 0], ![κ, 0, 0, 0], ![0, 0, (x 1) ^ 2, 0],
     ![0, 0, 0, (x 1) ^ 2 * Real.sin (x 2) ^ 2]]
+
 theorem efMetric_def : efMetric κ f x = Matrix.of ![![-f (x 0) (x 1), κ, 0, 0], ![κ, 0, 0, 0],
     ![0, 0, (x 1) ^ 2, 0], ![0, 0, 0, (x 1) ^ 2 * Real.sin (x 2) ^ 2]] := rfl
+
 @[simp, grind =] theorem efMetric_00 : efMetric κ f x 0 0 = -f (x 0) (x 1) := rfl
+
 @[simp, grind =] theorem efMetric_01 : efMetric κ f x 0 1 = κ := rfl
+
 @[simp, grind =] theorem efMetric_10 : efMetric κ f x 1 0 = κ := rfl
+
 @[simp, grind =] theorem efMetric_11 : efMetric κ f x 1 1 = 0 := rfl
+
 @[simp, grind =] theorem efMetric_22 : efMetric κ f x 2 2 = (x 1) ^ 2 := rfl
+
 @[simp, grind =] theorem efMetric_33 : efMetric κ f x 3 3 = (x 1) ^ 2 * Real.sin (x 2) ^ 2 := rfl
+
 theorem isSymm_efMetric : (efMetric κ f x).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
@@ -142,15 +174,22 @@ theorem isSymm_efMetric : (efMetric κ f x).IsSymm := by
 noncomputable def efInvMetric : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of ![![0, 1 / κ, 0, 0], ![1 / κ, f (x 0) (x 1) / κ ^ 2, 0, 0],
     ![0, 0, 1 / (x 1) ^ 2, 0], ![0, 0, 0, 1 / ((x 1) ^ 2 * Real.sin (x 2) ^ 2)]]
+
 theorem efInvMetric_def : efInvMetric κ f x = Matrix.of ![![0, 1 / κ, 0, 0],
     ![1 / κ, f (x 0) (x 1) / κ ^ 2, 0, 0], ![0, 0, 1 / (x 1) ^ 2, 0],
     ![0, 0, 0, 1 / ((x 1) ^ 2 * Real.sin (x 2) ^ 2)]] := rfl
+
 @[simp, grind =] theorem efInvMetric_01 : efInvMetric κ f x 0 1 = 1 / κ := rfl
+
 @[simp, grind =] theorem efInvMetric_10 : efInvMetric κ f x 1 0 = 1 / κ := rfl
+
 @[simp, grind =] theorem efInvMetric_11 : efInvMetric κ f x 1 1 = f (x 0) (x 1) / κ ^ 2 := rfl
+
 @[simp, grind =] theorem efInvMetric_22 : efInvMetric κ f x 2 2 = 1 / (x 1) ^ 2 := rfl
+
 @[simp, grind =] theorem efInvMetric_33 :
     efInvMetric κ f x 3 3 = 1 / ((x 1) ^ 2 * Real.sin (x 2) ^ 2) := rfl
+
 theorem isSymm_efInvMetric : (efInvMetric κ f x).IsSymm := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
@@ -160,6 +199,7 @@ theorem det_efMetric : (efMetric κ f x).det = -(κ ^ 2 * (x 1) ^ 4 * Real.sin (
     Matrix.submatrix_apply, Matrix.det_fin_zero, efMetric_def, Matrix.of_apply, Fin.succAbove,
     Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
   norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]; ring
+
 theorem det_efMetric_ne_zero {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) : (efMetric κ f x).det ≠ 0 := by
   rw [det_efMetric]
@@ -173,6 +213,7 @@ theorem efMetric_mul_efInvMetric {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ �
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, efMetric, efInvMetric] <;>
     field_simp [hκ, hr, hs]; ring
+
 theorem efInvMetric_mul_efMetric {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) : efInvMetric κ f x * efMetric κ f x = 1 := by
   have h := congrArg Matrix.transpose (efMetric_mul_efInvMetric hκ f hx)
@@ -181,15 +222,19 @@ theorem efInvMetric_mul_efMetric {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ �
 
 /-- Symmetric bilinear pairing `g_x(u, w) = u ⬝ᵥ (efMetric κ f x *ᵥ w)`. -/
 noncomputable def efBilin (u w : Fin 4 → ℝ) : ℝ := u ⬝ᵥ (efMetric κ f x *ᵥ w)
+
 /-- Bundled `LinearMap.BilinForm` associated to `efMetric κ f x` via `Matrix.toBilin'`. -/
 noncomputable def efBilinForm : LinearMap.BilinForm ℝ (Fin 4 → ℝ) :=
   Matrix.toBilin' (efMetric κ f x)
+
 theorem efBilinForm_apply (u w : Fin 4 → ℝ) : efBilinForm κ f x u w = efBilin κ f x u w := by
   rw [efBilinForm, Matrix.toBilin'_apply', efBilin]
+
 theorem efBilin_eq (u w : Fin 4 → ℝ) :
     efBilin κ f x u w = -f (x 0) (x 1) * (u 0 * w 0) + κ * (u 0 * w 1 + u 1 * w 0) +
       (x 1) ^ 2 * (u 2 * w 2 + Real.sin (x 2) ^ 2 * (u 3 * w 3)) := by
   simp [efBilin, dotProduct, Matrix.mulVec, Fin.sum_univ_four, efMetric]; ring
+
 theorem efBilin_comm (u w : Fin 4 → ℝ) : efBilin κ f x u w = efBilin κ f x w u := by
   rw [efBilin_eq, efBilin_eq]; ring
 
@@ -199,6 +244,7 @@ theorem efMetric_mulVec_eq_zero_iff {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
   have hmul : efInvMetric κ f x *ᵥ (efMetric κ f x *ᵥ u) = 0 := by simp [h]
   rwa [Matrix.mulVec_mulVec, efInvMetric_mul_efMetric hκ f hx, Matrix.one_mulVec] at hmul
+
 theorem efBilin_eq_zero_of_forall {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) {u : Fin 4 → ℝ} (hu : ∀ w, efBilin κ f x u w = 0) : u = 0 := by
   refine (efMetric_mulVec_eq_zero_iff hκ f hx u).mp ?_
@@ -207,12 +253,15 @@ theorem efBilin_eq_zero_of_forall {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ �
 
 /-- Quadratic form `g_x(v, v) = v ⬝ᵥ (efMetric κ f x *ᵥ v)` of the Eddington–Finkelstein metric. -/
 noncomputable def efQuadraticForm (v : Fin 4 → ℝ) : ℝ := v ⬝ᵥ (efMetric κ f x *ᵥ v)
+
 theorem efQuadraticForm_eq_efBilin (v : Fin 4 → ℝ) :
     efQuadraticForm κ f x v = efBilin κ f x v v := rfl
+
 theorem efQuadraticForm_eq (v : Fin 4 → ℝ) :
     efQuadraticForm κ f x v = -f (x 0) (x 1) * v 0 ^ 2 + 2 * κ * v 0 * v 1 +
       (x 1) ^ 2 * (v 2 ^ 2 + Real.sin (x 2) ^ 2 * v 3 ^ 2) := by
   rw [efQuadraticForm_eq_efBilin, efBilin_eq]; ring
+
 theorem efQuadraticForm_radial_null : efQuadraticForm κ f x ![0, 1, 0, 0] = 0 := by
   simp [efQuadraticForm_eq]
 
@@ -222,9 +271,11 @@ noncomputable def efLorentzFrame : Fin 4 → Fin 4 → ℝ
   | 1 => ![1, (f (x 0) (x 1) + 1) / (2 * κ), 0, 0]
   | 2 => ![0, 0, 1 / x 1, 0]
   | 3 => ![0, 0, 0, 1 / (x 1 * Real.sin (x 2))]
+
 /-- Matrix whose rows are the four Lorentzian frame vectors `efLorentzFrame κ f x`. -/
 noncomputable def efLorentzFrameMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of (efLorentzFrame κ f x)
+
 theorem det_efLorentzFrameMatrix {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) :
     (efLorentzFrameMatrix κ f x).det = 1 / (κ * (x 1) ^ 2 * Real.sin (x 2)) := by
@@ -233,6 +284,7 @@ theorem det_efLorentzFrameMatrix {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ �
     Matrix.submatrix_apply, Matrix.det_fin_zero, efLorentzFrameMatrix, Matrix.of_apply,
     efLorentzFrame, Fin.succAbove, Fin.isValue, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
   norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]; field_simp [hκ, hr, hs]; ring
+
 theorem efBilin_efLorentzFrame {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) (i j : Fin 4) :
     efBilin κ f x (efLorentzFrame κ f x i) (efLorentzFrame κ f x j) =
@@ -249,6 +301,7 @@ theorem efLorentzFrameMatrix_mul_efMetric_mul_transpose {κ : ℝ} (hκ : κ ≠
   ext i j; rw [← efBilin_efLorentzFrame hκ f hx i j, efBilin, Matrix.mul_apply]
   simp only [efLorentzFrameMatrix, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
     dotProduct, Matrix.mulVec, Fin.sum_univ_four]; ring
+
 theorem linearIndependent_efLorentzFrame {κ : ℝ} (hκ : κ ≠ 0) (f : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ}
     (hx : x ∈ efRegularChart) : LinearIndependent ℝ (efLorentzFrame κ f x) := by
   rw [Fintype.linearIndependent_iff]; intro c hc i
@@ -281,9 +334,11 @@ noncomputable def efMetricDeriv (ft fr : ℝ → ℝ → ℝ) (x : Fin 4 → ℝ
     ![![-fr (x 0) (x 1), 0, 0, 0], 0, ![0, 0, 2 * x 1, 0],
       ![0, 0, 0, 2 * x 1 * Real.sin (x 2) ^ 2]],
     ![0, 0, 0, ![0, 0, 0, 2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2)]], 0]
+
 theorem efMetricDeriv_symm (ft fr : ℝ → ℝ → ℝ) (x : Fin 4 → ℝ) (ρ μ ν : Fin 4) :
     efMetricDeriv ft fr x ρ μ ν = efMetricDeriv ft fr x ρ ν μ := by
   fin_cases ρ <;> fin_cases μ <;> fin_cases ν <;> rfl
+
 private theorem hasDerivAt_shift {g : ℝ → ℝ} {a d : ℝ} (h : HasDerivAt g d a) :
     HasDerivAt (fun τ ↦ g (a + τ)) d 0 := by
   simpa [Function.comp_def, mul_one] using HasDerivAt.comp (0 : ℝ) (by simpa [add_zero] using h)
@@ -323,6 +378,7 @@ noncomputable def efChristoffel (κ : ℝ) (f ft fr : ℝ → ℝ → ℝ) (x : 
     ![0, ![0, 0, 1 / x 1, 0], ![0, 1 / x 1, 0, 0],
       ![0, 0, 0, -(Real.sin (x 2) * Real.cos (x 2))]],
     ![0, ![0, 0, 0, 1 / x 1], ![0, 0, 0, efCot (x 2)], ![0, 1 / x 1, efCot (x 2), 0]]]
+
 theorem efChristoffel_symm (κ : ℝ) (f ft fr : ℝ → ℝ → ℝ) (x : Fin 4 → ℝ) (α μ ν : Fin 4) :
     efChristoffel κ f ft fr x α μ ν = efChristoffel κ f ft fr x α ν μ := by
   fin_cases α <;> fin_cases μ <;> fin_cases ν <;> rfl
@@ -357,24 +413,29 @@ variable (κ : ℝ) (f ft fr : ℝ → ℝ → ℝ) (x v a : Fin 4 → ℝ)
 /-- Geodesic acceleration `-∑_{μ,ν} Γ^α_{μν} v^μ v^ν`. -/
 noncomputable def efGeodesicAccel (α : Fin 4) : ℝ :=
   -(∑ μ : Fin 4, ∑ ν : Fin 4, efChristoffel κ f ft fr x α μ ν * v μ * v ν)
+
 theorem efGeodesicAccel_zero : efGeodesicAccel κ f ft fr x v 0 =
     -(fr (x 0) (x 1) / (2 * κ)) * v 0 ^ 2 +
       (x 1 / κ) * (v 2 ^ 2 + Real.sin (x 2) ^ 2 * v 3 ^ 2) := by
   simp [efGeodesicAccel, Fin.sum_univ_four, efChristoffel]; ring
+
 theorem efGeodesicAccel_one : efGeodesicAccel κ f ft fr x v 1 =
     (ft (x 0) (x 1) / (2 * κ) - f (x 0) (x 1) * fr (x 0) (x 1) / (2 * κ ^ 2)) * v 0 ^ 2 +
       (fr (x 0) (x 1) / κ) * v 0 * v 1 +
       (x 1 * f (x 0) (x 1) / κ ^ 2) * (v 2 ^ 2 + Real.sin (x 2) ^ 2 * v 3 ^ 2) := by
   simp [efGeodesicAccel, Fin.sum_univ_four, efChristoffel]; ring
+
 theorem efGeodesicAccel_two : efGeodesicAccel κ f ft fr x v 2 =
     -(2 / x 1) * v 1 * v 2 + Real.sin (x 2) * Real.cos (x 2) * v 3 ^ 2 := by
   simp [efGeodesicAccel, Fin.sum_univ_four, efChristoffel]; ring
+
 theorem efGeodesicAccel_three : efGeodesicAccel κ f ft fr x v 3 =
     -(2 / x 1) * v 1 * v 3 - 2 * efCot (x 2) * v 2 * v 3 := by
   simp [efGeodesicAccel, Fin.sum_univ_four, efChristoffel]; ring
 
 /-- Geodesic equation residual `a^α + ∑_{μ,ν} Γ^α_{μν} v^μ v^ν`. -/
 noncomputable def efGeodesicResidual (α : Fin 4) : ℝ := a α - efGeodesicAccel κ f ft fr x v α
+
 theorem efGeodesicResidual_def (α : Fin 4) :
     efGeodesicResidual κ f ft fr x v a α = a α - efGeodesicAccel κ f ft fr x v α := rfl
 
@@ -383,18 +444,22 @@ noncomputable def efEulerLagrangeCovector (β : Fin 4) : ℝ :=
   2 * (∑ γ : Fin 4, efMetric κ f x β γ * a γ) +
     2 * (∑ μ : Fin 4, ∑ ν : Fin 4, efMetricDeriv ft fr x μ β ν * v μ * v ν) -
     (∑ μ : Fin 4, ∑ ν : Fin 4, efMetricDeriv ft fr x β μ ν * v μ * v ν)
+
 theorem efEulerLagrangeCovector_zero : efEulerLagrangeCovector κ f ft fr x v a 0 =
     2 * (-f (x 0) (x 1) * a 0 + κ * a 1) - ft (x 0) (x 1) * v 0 ^ 2 -
       2 * fr (x 0) (x 1) * v 0 * v 1 := by
   simp [efEulerLagrangeCovector, Fin.sum_univ_four, efMetric, efMetricDeriv]; ring
+
 theorem efEulerLagrangeCovector_one : efEulerLagrangeCovector κ f ft fr x v a 1 =
     2 * κ * a 0 + fr (x 0) (x 1) * v 0 ^ 2 -
       2 * x 1 * (v 2 ^ 2 + Real.sin (x 2) ^ 2 * v 3 ^ 2) := by
   simp [efEulerLagrangeCovector, Fin.sum_univ_four, efMetric, efMetricDeriv]; ring
+
 theorem efEulerLagrangeCovector_two : efEulerLagrangeCovector κ f ft fr x v a 2 =
     2 * (x 1) ^ 2 * a 2 + 4 * x 1 * v 1 * v 2 -
       2 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2) * v 3 ^ 2 := by
   simp [efEulerLagrangeCovector, Fin.sum_univ_four, efMetric, efMetricDeriv]; ring
+
 theorem efEulerLagrangeCovector_three : efEulerLagrangeCovector κ f ft fr x v a 3 =
     2 * (x 1) ^ 2 * Real.sin (x 2) ^ 2 * a 3 + 4 * x 1 * Real.sin (x 2) ^ 2 * v 1 * v 3 +
       4 * (x 1) ^ 2 * Real.sin (x 2) * Real.cos (x 2) * v 2 * v 3 := by
@@ -435,6 +500,7 @@ theorem efEulerLagrangeCovector_eq_two_smul_mulVec {κ : ℝ} (hκ : κ ≠ 0)
   simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, efGeodesicResidual,
     efGeodesicAccel, sub_neg_eq_add, mul_add, Finset.sum_add_distrib, efEulerLagrangeCovector]
   linarith [hsum]
+
 theorem efEulerLagrangeCovector_eq_zero_iff {κ : ℝ} (hκ : κ ≠ 0)
     (f ft fr : ℝ → ℝ → ℝ) {x : Fin 4 → ℝ} (hx : x ∈ efRegularChart) (v a : Fin 4 → ℝ) :
     efEulerLagrangeCovector κ f ft fr x v a = 0 ↔ efGeodesicResidual κ f ft fr x v a = 0 := by
@@ -444,6 +510,7 @@ theorem efEulerLagrangeCovector_eq_zero_iff {κ : ℝ} (hκ : κ ≠ 0)
 /-- Metric Lagrangian `L(s, x, v) = g_x(v, v)` along the tangent bundle. -/
 noncomputable def efLagrangian (κ : ℝ) (f : ℝ → ℝ → ℝ)
     (q : ℝ × (Fin 4 → ℝ) × (Fin 4 → ℝ)) : ℝ := efQuadraticForm κ f q.2.1 q.2.2
+
 theorem efLagrangian_def (κ : ℝ) (f : ℝ → ℝ → ℝ) (q : ℝ × (Fin 4 → ℝ) × (Fin 4 → ℝ)) :
     efLagrangian κ f q = efQuadraticForm κ f q.2.1 q.2.2 := rfl
 
@@ -478,6 +545,7 @@ theorem hasDerivAt_efLagrangian_eq_zero_of_geodesic {κ : ℝ} (hκ : κ ≠ 0)
     HasDerivAt (fun τ ↦ efLagrangian κ f (τ, γ τ, v τ)) 0 s := by
   simpa [(efEulerLagrangeCovector_eq_zero_iff hκ f ft fr hx (v s) a).mpr hgeo] using
     hasDerivAt_efLagrangian κ hγ hv hf
+
 theorem radial_null_geodesic_witness (s : ℝ) :
     efGeodesicResidual (-1) (fun _ _ ↦ 1) (fun _ _ ↦ 0) (fun _ _ ↦ 0)
       (mkEfPt 0 (1 + s) (Real.pi / 2) 0) ![0, 1, 0, 0] 0 = 0 := by
@@ -490,22 +558,32 @@ section SphericalKillingFields
 
 /-- First spherical Killing generator `∂_φ = (0, 0, 0, 1)`. -/
 def efRotPhiVec (_ : Fin 4 → ℝ) : Fin 4 → ℝ := ![0, 0, 0, 1]
+
 /-- Second spherical Killing generator `-cos φ ∂_θ + cot θ sin φ ∂_φ`. -/
 noncomputable def efRot2Vec (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![0, 0, -Real.cos (x 3), efCot (x 2) * Real.sin (x 3)]
+
 /-- Third spherical Killing generator `sin φ ∂_θ + cot θ cos φ ∂_φ`. -/
 noncomputable def efRot3Vec (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![0, 0, Real.sin (x 3), efCot (x 2) * Real.cos (x 3)]
+
 theorem efRotPhiVec_def (x : Fin 4 → ℝ) : efRotPhiVec x = ![0, 0, 0, 1] := rfl
+
 theorem efRot2Vec_def (x : Fin 4 → ℝ) :
     efRot2Vec x = ![0, 0, -Real.cos (x 3), efCot (x 2) * Real.sin (x 3)] := rfl
+
 theorem efRot3Vec_def (x : Fin 4 → ℝ) :
     efRot3Vec x = ![0, 0, Real.sin (x 3), efCot (x 2) * Real.cos (x 3)] := rfl
+
 @[simp] theorem efRotPhiVec_apply_three (x : Fin 4 → ℝ) : efRotPhiVec x 3 = 1 := rfl
+
 @[simp] theorem efRot2Vec_apply_two (x : Fin 4 → ℝ) : efRot2Vec x 2 = -Real.cos (x 3) := rfl
+
 @[simp] theorem efRot2Vec_apply_three (x : Fin 4 → ℝ) :
     efRot2Vec x 3 = efCot (x 2) * Real.sin (x 3) := rfl
+
 @[simp] theorem efRot3Vec_apply_two (x : Fin 4 → ℝ) : efRot3Vec x 2 = Real.sin (x 3) := rfl
+
 @[simp] theorem efRot3Vec_apply_three (x : Fin 4 → ℝ) :
     efRot3Vec x 3 = efCot (x 2) * Real.cos (x 3) := rfl
 
@@ -513,31 +591,40 @@ theorem efRot3Vec_def (x : Fin 4 → ℝ) :
 noncomputable def efSo3Vec (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let c := (TauCeti.soThreeEquiv ℝ).symm u
   c 0 • efRot2Vec x + c 1 • efRot3Vec x + c 2 • efRotPhiVec x
+
 theorem efSo3Vec_def (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec u x = ((TauCeti.soThreeEquiv ℝ).symm u 0) • efRot2Vec x +
       ((TauCeti.soThreeEquiv ℝ).symm u 1) • efRot3Vec x +
       ((TauCeti.soThreeEquiv ℝ).symm u 2) • efRotPhiVec x := rfl
+
 @[simp] theorem efSo3Vec_zero (x : Fin 4 → ℝ) : efSo3Vec 0 x = 0 := by simp [efSo3Vec_def]
+
 theorem efSo3Vec_add (u v : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec (u + v) x = efSo3Vec u x + efSo3Vec v x := by
   simp only [efSo3Vec_def, map_add, Pi.add_apply, add_smul]; abel
+
 theorem efSo3Vec_smul (r : ℝ) (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec (r • u) x = r • efSo3Vec u x := by
   simp only [efSo3Vec_def, map_smul, Pi.smul_apply, smul_eq_mul, smul_add, mul_smul]
+
 @[simp] theorem efSo3Vec_apply_zero (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec u x 0 = 0 := by simp [efSo3Vec_def, efRot2Vec_def, efRot3Vec_def, efRotPhiVec_def]
+
 @[simp] theorem efSo3Vec_apply_one (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec u x 1 = 0 := by simp [efSo3Vec_def, efRot2Vec_def, efRot3Vec_def, efRotPhiVec_def]
+
 theorem efSo3Vec_apply_two (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec u x 2 = -(TauCeti.soThreeEquiv ℝ).symm u 0 * Real.cos (x 3) +
       (TauCeti.soThreeEquiv ℝ).symm u 1 * Real.sin (x 3) := by
   simp [efSo3Vec_def, efRot2Vec_def, efRot3Vec_def, efRotPhiVec_def]
+
 theorem efSo3Vec_apply_three (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec u x 3 = (TauCeti.soThreeEquiv ℝ).symm u 2 + efCot (x 2) *
       ((TauCeti.soThreeEquiv ℝ).symm u 0 * Real.sin (x 3) +
         (TauCeti.soThreeEquiv ℝ).symm u 1 * Real.cos (x 3)) := by
   simp only [efSo3Vec_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     efRot2Vec_apply_three, efRot3Vec_apply_three, efRotPhiVec_apply_three]; ring
+
 theorem efSo3Vec_soThreeEquiv (c : Fin 3 → ℝ) (x : Fin 4 → ℝ) :
     efSo3Vec (TauCeti.soThreeEquiv ℝ c) x =
       c 0 • efRot2Vec x + c 1 • efRot3Vec x + c 2 • efRotPhiVec x := by simp [efSo3Vec_def]
@@ -548,12 +635,14 @@ private theorem contDiffAt_efCot_proj2 {x : Fin 4 → ℝ} (hx : Real.sin (x 2) 
     (Real.contDiff_sin.contDiffAt.comp x (contDiff_apply ℝ (fun _ : Fin 4 ↦ ℝ) 2).contDiffAt) hx
 
 theorem contDiffOn_efRotPhiVec : ContDiffOn ℝ ⊤ efRotPhiVec efRegularChart := contDiffOn_const
+
 theorem contDiffOn_efRot2Vec : ContDiffOn ℝ ⊤ efRot2Vec efRegularChart := fun x hx ↦
   (contDiffAt_pi.mpr (forall_fin4 (contDiffAt_const (c := (0 : ℝ)))
     (contDiffAt_const (c := (0 : ℝ)))
     (Real.contDiff_cos.contDiffAt.comp x (contDiff_apply ℝ (fun _ : Fin 4 ↦ ℝ) 3).contDiffAt).neg
     ((contDiffAt_efCot_proj2 hx.2).mul (Real.contDiff_sin.contDiffAt.comp x
       (contDiff_apply ℝ (fun _ : Fin 4 ↦ ℝ) 3).contDiffAt)))).contDiffWithinAt
+
 theorem contDiffOn_efRot3Vec : ContDiffOn ℝ ⊤ efRot3Vec efRegularChart := fun x hx ↦
   (contDiffAt_pi.mpr (forall_fin4 (contDiffAt_const (c := (0 : ℝ)))
     (contDiffAt_const (c := (0 : ℝ)))
@@ -566,6 +655,7 @@ theorem contDiffOn_efSo3Vec (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) :
     ContDiffOn ℝ ⊤ (efSo3Vec u) efRegularChart :=
   ((contDiffOn_efRot2Vec.const_smul _).add (contDiffOn_efRot3Vec.const_smul _)).add
     (contDiffOn_efRotPhiVec.const_smul _)
+
 theorem contDiffOn_efSo3Vec_exterior (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) :
     ContDiffOn ℝ ⊤ (efSo3Vec u) efExteriorDomain :=
   (contDiffOn_efSo3Vec u).mono efExteriorDomain_subset_efRegularChart
@@ -608,6 +698,7 @@ private theorem fderiv_efSo3Vec_apply (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ)
 /-- Coordinate Lie bracket `[X, Y](x) = dY_x(X x) - dX_x(Y x)` of vector fields on `Fin 4 → ℝ`. -/
 noncomputable def efVecBracket (X Y : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   fderiv ℝ Y x (X x) - fderiv ℝ X x (Y x)
+
 theorem efVecBracket_def (X Y : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (x : Fin 4 → ℝ) :
     efVecBracket X Y x = fderiv ℝ Y x (X x) - fderiv ℝ X x (Y x) := rfl
 
@@ -656,6 +747,7 @@ def IsSphereKilling (U₂ U₃ : ℝ × ℝ → ℝ) : Prop :=
       deriv (fun τ ↦ U₂ (θ, φ + τ)) 0 +
         Real.sin θ ^ 2 * deriv (fun τ ↦ U₃ (θ + τ, φ)) 0 = 0 ∧
       Real.cos θ * U₂ (θ, φ) + Real.sin θ * deriv (fun τ ↦ U₃ (θ, φ + τ)) 0 = 0
+
 @[simp] theorem isSphereKilling_iff {U₂ U₃ : ℝ × ℝ → ℝ} :
     IsSphereKilling U₂ U₃ ↔ ∀ θ ∈ Set.Ioo 0 Real.pi, ∀ φ : ℝ,
       deriv (fun τ ↦ U₂ (θ + τ, φ)) 0 = 0 ∧
@@ -695,8 +787,10 @@ theorem isSphereKilling_efSo3Vec (u : LieAlgebra.Orthogonal.so (Fin 3) ℝ) :
   convert isSphereKilling_efCot_combo ((TauCeti.soThreeEquiv ℝ).symm u 2)
     ((TauCeti.soThreeEquiv ℝ).symm u 0) ((TauCeti.soThreeEquiv ℝ).symm u 1) using 1 <;>
     funext ⟨θ, φ⟩ <;> simp [efSo3Vec_apply_two, efSo3Vec_apply_three]
+
 theorem isSphereKilling_rotPhi : IsSphereKilling (fun _ ↦ 0) (fun _ ↦ 1) := by
   convert isSphereKilling_efCot_combo 1 0 0 using 1 <;> funext p <;> simp
+
 theorem not_isSphereKilling_const_one_zero : ¬ IsSphereKilling (fun _ ↦ 1) (fun _ ↦ 0) := by
   intro h; have h3 := (h (Real.pi / 4) ⟨by positivity, by linarith [Real.pi_pos]⟩ 0).2.2
   simp only [deriv_const, mul_zero, add_zero, mul_one, Real.cos_pi_div_four] at h3

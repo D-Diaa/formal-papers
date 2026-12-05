@@ -887,6 +887,7 @@ theorem exists_pos_radius_totallySplit {K : Type*} [NormedField K] [CompleteSpac
 /-! ### 4. Concrete `p`-adic Witnesses and Inseparable Sharpness Counterexample -/
 
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 private lemma monic_and_natDegree_quad {R : Type*} [CommRing R] [Nontrivial R] (u v : R) :

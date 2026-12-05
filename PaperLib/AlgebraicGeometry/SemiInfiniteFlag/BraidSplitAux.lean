@@ -490,18 +490,22 @@ private lemma walkSign_eq_prod_stepSignFactor {Γ : List ι} {w : P.weylGroup}
 noncomputable def windowSign (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) {s k : ℕ} (hsk : s + k ≤ Γ.length) : ℤ :=
   ∏ i : Fin k, stepSignFactor P b Γ ws bb (winIdx hsk i)
+
 /-- Sum of `qwtStep` across the length-`k` window starting at `s`. -/
 noncomputable def windowQwt (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) {s k : ℕ} (hsk : s + k ≤ Γ.length) : M :=
   ∑ i : Fin k, qwtStep P b Γ ws bb (winIdx hsk i)
+
 /-- Sum of `qwtCorootStep` across the length-`k` window starting at `s`. -/
 noncomputable def windowQwtCoroot (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) {s k : ℕ} (hsk : s + k ≤ Γ.length) : N :=
   ∑ i : Fin k, qwtCorootStep P b Γ ws bb (winIdx hsk i)
+
 /-- Sum of `wtStep` across the length-`k` window starting at `s`. -/
 noncomputable def windowWt (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     {s k : ℕ} (hsk : s + k ≤ Γ.length) : M :=
   ∑ i : Fin k, wtStep P b lam Γ ws (winIdx hsk i)
+
 /-- Local degree contribution `X` across the length-`k` window starting at `s`. -/
 noncomputable def windowDeg' (lam : M) (Γ : List ι) (ws : Fin (Γ.length + 1) → P.weylGroup)
     (bb : Fin Γ.length → Bool) {s k : ℕ} (hsk : s + k ≤ Γ.length) : ℤ :=
@@ -709,12 +713,14 @@ private lemma stepSignFactor_of_step {Γ : List ι} {ws : Fin (Γ.length + 1) �
   by_cases hp : b.IsPos (P.weylGroupToPerm (ws t.castSucc)⁻¹ Γ[t])
   · rw [ite_eq_left ⟨ht, hp⟩, rootSign_of_isPos P b hp]
   · rw [ite_eq_right (fun h ↦ hp h.2), rootSign_of_isNeg P b hp]; norm_num
+
 omit [Finite ι] [Nonempty ι] [P.IsCrystallographic] [P.IsReduced] in
 private lemma stepSignFactor_of_stay {Γ : List ι} {ws : Fin (Γ.length + 1) → P.weylGroup}
     {bb : Fin Γ.length → Bool} {t : Fin Γ.length} (ht : t ∉ stepSet P Γ ws) :
     stepSignFactor P b Γ ws bb t =
       @ite _ (t ∈ staySimpleSet P b Γ ws ∧ bb t = true) (Classical.propDecidable _) (-1 : ℤ) 1 := by
   rw [stepSignFactor, ite_eq_right (fun h ↦ ht h.1), one_mul]
+
 omit [Nonempty ι] in
 private lemma rootSign_of_isQuantumEdge {w : P.weylGroup} {γ : ι}
     (hq : IsQuantumEdge P b w (posRootAbs P b (P.weylGroupToPerm w⁻¹ γ))) :
@@ -937,7 +943,9 @@ lemma patchBb3_patchBb3 {m n : ℕ} (s : ℕ) (hs3 : s + 3 ≤ n) (hmn : m = n)
 
 /-- Integer indicator of a proposition. -/
 noncomputable def ybInd (p : Prop) : ℤ := @ite _ p (Classical.propDecidable _) 1 0
+
 lemma ybInd_pos {p : Prop} (h : p) : ybInd p = 1 := ite_eq_left h
+
 lemma ybInd_neg {p : Prop} (h : ¬ p) : ybInd p = 0 := ite_eq_right h
 
 omit [Finite ι] [Nonempty ι] [P.IsReduced] in

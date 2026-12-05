@@ -240,6 +240,7 @@ theorem elongatedOuterLeft_def (v : ℤ × ℤ) : elongatedOuterLeft v = (v.1 - 
 
 @[simp, grind =] theorem elongatedOuterLeft_fst (v : ℤ × ℤ) : (elongatedOuterLeft v).1 = v.1 - 1 :=
   rfl
+
 @[simp, grind =] theorem elongatedOuterLeft_snd (v : ℤ × ℤ) : (elongatedOuterLeft v).2 = v.2 := rfl
 
 /-- Every vertex is adjacent to `PaperLib.SimpleGraph.elongatedOuterLeft` in
@@ -257,6 +258,7 @@ theorem elongatedOuterRight_def (v : ℤ × ℤ) : elongatedOuterRight v = (v.1 
 
 @[simp, grind =]
 theorem elongatedOuterRight_fst (v : ℤ × ℤ) : (elongatedOuterRight v).1 = v.1 + 1 := rfl
+
 @[simp, grind =] theorem elongatedOuterRight_snd (v : ℤ × ℤ) : (elongatedOuterRight v).2 = v.2 :=
   rfl
 
@@ -960,6 +962,7 @@ theorem isClosedTwinFree_snubSquareGrid : snubSquareGrid.IsClosedTwinFree :=
 @[simp, grind =] theorem snubSquarePeriodicEquiv_apply (p : (ℤ × ℤ) × Fin 4) :
     snubSquarePeriodicEquiv p =
       (2 * p.1.1 + ((p.2.1 % 2 : ℕ) : ℤ), 2 * p.1.2 + ((p.2.1 / 2 : ℕ) : ℤ)) := rfl
+
 @[simp, grind =] theorem snubSquarePeriodicEquiv_symm_apply (v : ℤ × ℤ) :
     snubSquarePeriodicEquiv.symm v =
       ((v.1 / 2, v.2 / 2), ⟨(v.1 % 2).toNat + 2 * (v.2 % 2).toNat, by omega⟩) := rfl
@@ -995,14 +998,19 @@ private lemma fin6_cases (k : Fin 6) : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k
 
 @[simp] theorem rhombiNeighborOffsets_zero :
     rhombiNeighborOffsets 0 = {((0, 0), 1), ((0, 0), 5), ((0, 1), 4), ((1, 0), 2)} := rfl
+
 @[simp] theorem rhombiNeighborOffsets_one :
     rhombiNeighborOffsets 1 = {((-1, 1), 5), ((0, 0), 0), ((0, 0), 2), ((0, 1), 3)} := rfl
+
 @[simp] theorem rhombiNeighborOffsets_two :
     rhombiNeighborOffsets 2 = {((-1, 0), 0), ((-1, 1), 4), ((0, 0), 1), ((0, 0), 3)} := rfl
+
 @[simp] theorem rhombiNeighborOffsets_three :
     rhombiNeighborOffsets 3 = {((-1, 0), 5), ((0, -1), 1), ((0, 0), 2), ((0, 0), 4)} := rfl
+
 @[simp] theorem rhombiNeighborOffsets_four :
     rhombiNeighborOffsets 4 = {((0, -1), 0), ((0, 0), 3), ((0, 0), 5), ((1, -1), 2)} := rfl
+
 @[simp] theorem rhombiNeighborOffsets_five :
     rhombiNeighborOffsets 5 = {((0, 0), 0), ((0, 0), 4), ((1, -1), 1), ((1, 0), 3)} := rfl
 
@@ -1201,11 +1209,16 @@ theorem connected_rhombitrihexagonalGrid : rhombitrihexagonalGrid.Connected wher
   | _ => ⟨Real.sqrt 3 / 2, -1 / 2⟩
 
 @[simp, grind =] theorem rhombiHexOffset_zero : rhombiHexOffset 0 = ⟨Real.sqrt 3 / 2, 1 / 2⟩ := rfl
+
 @[simp, grind =] theorem rhombiHexOffset_one : rhombiHexOffset 1 = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem rhombiHexOffset_two : rhombiHexOffset 2 = ⟨-Real.sqrt 3 / 2, 1 / 2⟩ := rfl
+
 @[simp, grind =]
 theorem rhombiHexOffset_three : rhombiHexOffset 3 = ⟨-Real.sqrt 3 / 2, -1 / 2⟩ := rfl
+
 @[simp, grind =] theorem rhombiHexOffset_four : rhombiHexOffset 4 = ⟨0, -1⟩ := rfl
+
 @[simp, grind =]
 theorem rhombiHexOffset_five : rhombiHexOffset 5 = ⟨Real.sqrt 3 / 2, -1 / 2⟩ := rfl
 

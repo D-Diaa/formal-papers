@@ -57,9 +57,11 @@ where edge `e` sends `P e` out of `fromNode e`, incurs loss `r e * l e`, and del
 `P e - r e * l e` into `toNode e`. -/
 def nodalNetBranchFlow (fromNode toNode : E → V) (r P l : E → ℝ) (i : V) : ℝ :=
   ∑ e : E, ((if i = toNode e then P e - r e * l e else 0) - (if i = fromNode e then P e else 0))
+
 theorem nodalNetBranchFlow_def (fromNode toNode : E → V) (r P l : E → ℝ) :
     nodalNetBranchFlow fromNode toNode r P l = fun i ↦ ∑ e : E,
       ((if i = toNode e then P e - r e * l e else 0) - (if i = fromNode e then P e else 0)) := rfl
+
 @[simp, grind =] theorem nodalNetBranchFlow_apply (fromNode toNode : E → V) (r P l : E → ℝ)
     (i : V) : nodalNetBranchFlow fromNode toNode r P l i = ∑ e : E,
       ((if i = toNode e then P e - r e * l e else 0) - (if i = fromNode e then P e else 0)) := rfl
@@ -112,9 +114,11 @@ def nodalNetBranchFlowLinearMap (fromNode toNode : E → V) (r : E → ℝ) :
   map_add' pl₁ pl₂ :=
     funext fun i ↦ nodalNetBranchFlow_add fromNode toNode r pl₁.1 pl₂.1 pl₁.2 pl₂.2 i
   map_smul' c pl := funext fun i ↦ nodalNetBranchFlow_smul fromNode toNode r c pl.1 pl.2 i
+
 theorem nodalNetBranchFlowLinearMap_def (fromNode toNode : E → V) (r : E → ℝ)
     (pl : (E → ℝ) × (E → ℝ)) : nodalNetBranchFlowLinearMap fromNode toNode r pl =
       nodalNetBranchFlow fromNode toNode r pl.1 pl.2 := rfl
+
 @[simp, grind =] theorem nodalNetBranchFlowLinearMap_apply (fromNode toNode : E → V) (r : E → ℝ)
     (pl : (E → ℝ) × (E → ℝ)) (i : V) : nodalNetBranchFlowLinearMap fromNode toNode r pl i =
       nodalNetBranchFlow fromNode toNode r pl.1 pl.2 i := rfl
@@ -160,10 +164,12 @@ variable {V E : Type*}
 def IsDistFlowOhm (fromNode toNode : E → V) (r x P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) : Prop :=
   ∀ e : E,
     v (toNode e) = v (fromNode e) - 2 * (r e * P e + x e * Q e) + ((r e) ^ 2 + (x e) ^ 2) * l e
+
 theorem isDistFlowOhm_def (fromNode toNode : E → V) (r x P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) :
     IsDistFlowOhm fromNode toNode r x P Q v l = ∀ e : E,
       v (toNode e) = v (fromNode e) - 2 * (r e * P e + x e * Q e) + ((r e) ^ 2 + (x e) ^ 2) * l e :=
   rfl
+
 @[simp, grind =] theorem isDistFlowOhm_iff (fromNode toNode : E → V) (r x P Q : E → ℝ) (v : V → ℝ)
     (l : E → ℝ) : IsDistFlowOhm fromNode toNode r x P Q v l ↔ ∀ e : E,
       v (toNode e) = v (fromNode e) - 2 * (r e * P e + x e * Q e) + ((r e) ^ 2 + (x e) ^ 2) * l e :=
@@ -182,8 +188,10 @@ theorem convex_isDistFlowOhm (fromNode toNode : E → V) (r x : E → ℝ) :
 
 /-- Pointwise box bounds `vMin i ≤ v i ≤ vMax i` on squared nodal voltage magnitudes. -/
 def IsVoltageBounded (vMin vMax v : V → ℝ) : Prop := ∀ i : V, vMin i ≤ v i ∧ v i ≤ vMax i
+
 theorem isVoltageBounded_def (vMin vMax v : V → ℝ) :
     IsVoltageBounded vMin vMax v = ∀ i : V, vMin i ≤ v i ∧ v i ≤ vMax i := rfl
+
 @[simp, grind =] theorem isVoltageBounded_iff (vMin vMax v : V → ℝ) :
     IsVoltageBounded vMin vMax v ↔ ∀ i : V, vMin i ≤ v i ∧ v i ≤ vMax i := .rfl
 
@@ -211,9 +219,11 @@ theorem convex_isVoltageBounded (vMin vMax : V → ℝ) :
 /-- Apparent-power thermal capacity constraint `0 ≤ sMax e ∧ (P e)^2 + (Q e)^2 ≤ (sMax e)^2`. -/
 def IsBranchThermalBounded (sMax P Q : E → ℝ) : Prop :=
   ∀ e : E, 0 ≤ sMax e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ (sMax e) ^ 2
+
 theorem isBranchThermalBounded_def (sMax P Q : E → ℝ) :
     IsBranchThermalBounded sMax P Q =
       ∀ e : E, 0 ≤ sMax e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ (sMax e) ^ 2 := rfl
+
 @[simp, grind =] theorem isBranchThermalBounded_iff (sMax P Q : E → ℝ) :
     IsBranchThermalBounded sMax P Q ↔
       ∀ e : E, 0 ≤ sMax e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ (sMax e) ^ 2 := .rfl
@@ -265,9 +275,11 @@ theorem convex_isBranchThermalBounded (sMax : E → ℝ) :
 /-- Exact nonlinear AC branch power-current relation `(P e)^2 + (Q e)^2 = v (fromNode e) * l e`. -/
 def IsBranchACExact (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) : Prop :=
   (∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 = v (fromNode e) * l e
+
 theorem isBranchACExact_def (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) :
     IsBranchACExact fromNode P Q v l =
       ((∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 = v (fromNode e) * l e) := rfl
+
 @[simp, grind =] theorem isBranchACExact_iff (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ)
     (l : E → ℝ) : IsBranchACExact fromNode P Q v l ↔
       (∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 = v (fromNode e) * l e := .rfl
@@ -275,9 +287,11 @@ theorem isBranchACExact_def (fromNode : E → V) (P Q : E → ℝ) (v : V → �
 /-- Farivar--Low SOCP branch relaxation `(P e)^2 + (Q e)^2 ≤ v (fromNode e) * l e`. -/
 def IsBranchSOCPRelaxed (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) : Prop :=
   (∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ v (fromNode e) * l e
+
 theorem isBranchSOCPRelaxed_def (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) :
     IsBranchSOCPRelaxed fromNode P Q v l =
       ((∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ v (fromNode e) * l e) := rfl
+
 @[simp, grind =] theorem isBranchSOCPRelaxed_iff (fromNode : E → V) (P Q : E → ℝ) (v : V → ℝ)
     (l : E → ℝ) : IsBranchSOCPRelaxed fromNode P Q v l ↔
       (∀ i : V, 0 ≤ v i) ∧ ∀ e : E, 0 ≤ l e ∧ (P e) ^ 2 + (Q e) ^ 2 ≤ v (fromNode e) * l e := .rfl
@@ -375,6 +389,7 @@ def IsSOCPDistFlowFeasible (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ) (
     (∀ i : V, i ≠ i₀ → nodalNetBranchFlow fromNode toNode x Q l i = -qInj i) ∧
     IsDistFlowOhm fromNode toNode r x P Q v l ∧ IsBranchSOCPRelaxed fromNode P Q v l ∧
     IsVoltageBounded vMin vMax v ∧ IsBranchThermalBounded sMax P Q
+
 theorem isSOCPDistFlowFeasible_def (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ)
     (r x sMax : E → ℝ) (vMin vMax pInj qInj : V → ℝ) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) :
     IsSOCPDistFlowFeasible fromNode toNode i₀ v₀ r x sMax vMin vMax pInj qInj P Q v l =
@@ -382,6 +397,7 @@ theorem isSOCPDistFlowFeasible_def (fromNode toNode : E → V) (i₀ : V) (v₀ 
         (∀ i : V, i ≠ i₀ → nodalNetBranchFlow fromNode toNode x Q l i = -qInj i) ∧
         IsDistFlowOhm fromNode toNode r x P Q v l ∧ IsBranchSOCPRelaxed fromNode P Q v l ∧
         IsVoltageBounded vMin vMax v ∧ IsBranchThermalBounded sMax P Q) := rfl
+
 @[simp, grind =] theorem isSOCPDistFlowFeasible_iff (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ)
     (r x sMax : E → ℝ) (vMin vMax pInj qInj : V → ℝ) (P Q : E → ℝ) (v : V → ℝ) (l : E → ℝ) :
     IsSOCPDistFlowFeasible fromNode toNode i₀ v₀ r x sMax vMin vMax pInj qInj P Q v l ↔
@@ -399,6 +415,7 @@ def IsLinDistFlowFeasible (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ) (r
       (ElectricalNetwork.directedIncidenceMatrix fromNode toNode *ᵥ Q) i = -qInj i) ∧
     IsDistFlowOhm fromNode toNode r x P Q v 0 ∧ (∀ i : V, 0 ≤ v i) ∧
     IsVoltageBounded vMin vMax v ∧ IsBranchThermalBounded sMax P Q
+
 theorem isLinDistFlowFeasible_def (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ)
     (r x sMax : E → ℝ) (vMin vMax pInj qInj : V → ℝ) (P Q : E → ℝ) (v : V → ℝ) :
     IsLinDistFlowFeasible fromNode toNode i₀ v₀ r x sMax vMin vMax pInj qInj P Q v =
@@ -408,6 +425,7 @@ theorem isLinDistFlowFeasible_def (fromNode toNode : E → V) (i₀ : V) (v₀ :
           (ElectricalNetwork.directedIncidenceMatrix fromNode toNode *ᵥ Q) i = -qInj i) ∧
         IsDistFlowOhm fromNode toNode r x P Q v 0 ∧ (∀ i : V, 0 ≤ v i) ∧
         IsVoltageBounded vMin vMax v ∧ IsBranchThermalBounded sMax P Q) := rfl
+
 @[simp, grind =] theorem isLinDistFlowFeasible_iff (fromNode toNode : E → V) (i₀ : V) (v₀ : ℝ)
     (r x sMax : E → ℝ) (vMin vMax pInj qInj : V → ℝ) (P Q : E → ℝ) (v : V → ℝ) :
     IsLinDistFlowFeasible fromNode toNode i₀ v₀ r x sMax vMin vMax pInj qInj P Q v ↔
@@ -582,28 +600,36 @@ section RadialFeeder
 
 /-- Sending-end map `k ↦ k.castSucc` of the `(n + 1)`-bus radial line feeder `0 → 1 → ⋯ → n`. -/
 def radialFrom (n : ℕ) : Fin n → Fin (n + 1) := Fin.castSucc
+
 theorem radialFrom_def (n : ℕ) : radialFrom n = Fin.castSucc := rfl
+
 @[simp, grind =] theorem radialFrom_apply (n : ℕ) (k : Fin n) : radialFrom n k = k.castSucc := rfl
 
 /-- Receiving-end map `k ↦ k.succ` of the `(n + 1)`-bus radial line feeder `0 → 1 → ⋯ → n`. -/
 def radialTo (n : ℕ) : Fin n → Fin (n + 1) := Fin.succ
+
 theorem radialTo_def (n : ℕ) : radialTo n = Fin.succ := rfl
+
 @[simp, grind =] theorem radialTo_apply (n : ℕ) (k : Fin n) : radialTo n k = k.succ := rfl
 
 /-- Closed-form lossless branch flow on branch `k` of `0 → 1 → ⋯ → n`. -/
 def radialBranchFlow {n : ℕ} (inj : Fin (n + 1) → ℝ) (k : Fin n) : ℝ :=
   -∑ j : Fin (n + 1) with k.castSucc < j, inj j
+
 theorem radialBranchFlow_def {n : ℕ} (inj : Fin (n + 1) → ℝ) :
     radialBranchFlow inj = fun k ↦ -∑ j : Fin (n + 1) with k.castSucc < j, inj j := rfl
+
 @[simp, grind =] theorem radialBranchFlow_apply {n : ℕ} (inj : Fin (n + 1) → ℝ) (k : Fin n) :
     radialBranchFlow inj k = -∑ j : Fin (n + 1) with k.castSucc < j, inj j := rfl
 
 /-- Closed-form lossless squared voltage profile along `0 → 1 → ⋯ → n` with slack voltage `v₀`. -/
 def radialVoltage {n : ℕ} (v₀ : ℝ) (r x P Q : Fin n → ℝ) (j : Fin (n + 1)) : ℝ :=
   v₀ - 2 * ∑ k : Fin n with k.succ ≤ j, (r k * P k + x k * Q k)
+
 theorem radialVoltage_def {n : ℕ} (v₀ : ℝ) (r x P Q : Fin n → ℝ) :
     radialVoltage v₀ r x P Q =
       fun j ↦ v₀ - 2 * ∑ k : Fin n with k.succ ≤ j, (r k * P k + x k * Q k) := rfl
+
 @[simp, grind =] theorem radialVoltage_apply {n : ℕ} (v₀ : ℝ) (r x P Q : Fin n → ℝ)
     (j : Fin (n + 1)) : radialVoltage v₀ r x P Q j =
       v₀ - 2 * ∑ k : Fin n with k.succ ≤ j, (r k * P k + x k * Q k) := rfl

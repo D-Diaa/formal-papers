@@ -167,6 +167,7 @@ private lemma unitorCoh_comp {K : Type u₀} [Bicategory.{w₀, v₀} K] {X Y Z 
 
 @[simp] theorem compIdOplaxHom_app (F : B ⥤ᵒᵖᴸ C) (X : B) :
     (compIdOplaxHom F).app X = 𝟙 (F.obj X) := rfl
+
 @[simp] theorem compIdOplaxHom_naturality (F : B ⥤ᵒᵖᴸ C) {X Y : B} (f : X ⟶ Y) :
     (compIdOplaxHom F).naturality f = (ρ_ (F.map f)).hom ≫ (λ_ (F.map f)).inv := rfl
 
@@ -189,6 +190,7 @@ against `compIdOplaxHom`. -/
 
 @[simp] theorem postcompOplaxTransIdIso_hom_as_app {F G : B ⥤ᵒᵖᴸ C} (α : F ⟶ G) (X : B) :
     (postcompOplaxTransIdIso α).hom.as.app X = (ρ_ (α.app X)).hom ≫ (λ_ (α.app X)).inv := rfl
+
 @[simp] theorem postcompOplaxTransIdIso_inv_as_app {F G : B ⥤ᵒᵖᴸ C} (α : F ⟶ G) (X : B) :
     (postcompOplaxTransIdIso α).inv.as.app X = (λ_ (α.app X)).hom ≫ (ρ_ (α.app X)).inv := rfl
 
@@ -236,6 +238,7 @@ theorem postcompOplaxTrans_comp_naturality {F G : B ⥤ᵒᵖᴸ C} (H₁ : C �
 
 @[simp] theorem compAssocOplaxHom_app (F : B ⥤ᵒᵖᴸ C) (H₁ : C ⥤ᵖ D) (H₂ : D ⥤ᵖ E) (X : B) :
     (compAssocOplaxHom F H₁ H₂).app X = 𝟙 (H₂.obj (H₁.obj (F.obj X))) := rfl
+
 @[simp] theorem compAssocOplaxHom_naturality (F : B ⥤ᵒᵖᴸ C) (H₁ : C ⥤ᵖ D) (H₂ : D ⥤ᵖ E)
     {X Y : B} (f : X ⟶ Y) :
     (compAssocOplaxHom F H₁ H₂).naturality f =
@@ -430,14 +433,18 @@ variable (I : Type u₀) [Bicategory.{w₀, v₀} I] (H : C ⥤ᵖ D)
 
 @[simp] theorem postcompColaxPseudofunctor_obj (F : PseudofunctorColaxCat I C) :
     (postcompColaxPseudofunctor I H).obj F = ⟨F.as.comp H⟩ := rfl
+
 @[simp] theorem postcompColaxPseudofunctor_map {F G : PseudofunctorColaxCat I C} (α : F ⟶ G) :
     (postcompColaxPseudofunctor I H).map α = postcompOplaxTrans H α := rfl
+
 @[simp] theorem postcompColaxPseudofunctor_map₂_as_app {F G : PseudofunctorColaxCat I C}
     {α β : F ⟶ G} (m : α ⟶ β) (i : I) :
     ((postcompColaxPseudofunctor I H).map₂ m).as.app i = H.map₂ (m.as.app i) := rfl
+
 @[simp] theorem postcompColaxPseudofunctor_mapId_hom_as_app (F : PseudofunctorColaxCat I C)
     (i : I) :
     ((postcompColaxPseudofunctor I H).mapId F).hom.as.app i = (H.mapId (F.as.obj i)).hom := rfl
+
 @[simp] theorem postcompColaxPseudofunctor_mapComp_hom_as_app {F G K : PseudofunctorColaxCat I C}
     (α : F ⟶ G) (β : G ⟶ K) (i : I) :
     ((postcompColaxPseudofunctor I H).mapComp α β).hom.as.app i =
@@ -734,20 +741,26 @@ variable (I : Type u₀) [Bicategory.{w₀, v₀} I] {F : C ⥤ᵖ D} {U : D ⥤
 
 @[simp] theorem colaxAdjunctionPostcomp_unit_app_app (X : PseudofunctorColaxCat I C) (i : I) :
     ((colaxAdjunctionPostcomp I adj).unit.app X).app i = adj.unit.app (X.as.obj i) := rfl
+
 @[simp] theorem colaxAdjunctionPostcomp_unit_app_naturality (X : PseudofunctorColaxCat I C)
     {i j : I} (f : i ⟶ j) :
     ((colaxAdjunctionPostcomp I adj).unit.app X).naturality f =
       adj.unit.naturality (X.as.map f) := rfl
+
 @[simp] theorem colaxAdjunctionPostcomp_counit_app_app (Y : PseudofunctorColaxCat I D) (i : I) :
     ((colaxAdjunctionPostcomp I adj).counit.app Y).app i = adj.counit.app (Y.as.obj i) := rfl
+
 @[simp] theorem colaxAdjunctionPostcomp_counit_app_naturality (Y : PseudofunctorColaxCat I D)
     {i j : I} (g : i ⟶ j) :
     ((colaxAdjunctionPostcomp I adj).counit.app Y).naturality g =
       adj.counit.naturality (Y.as.map g) := rfl
+
 @[simp] theorem colaxAdjunctionPostcomp_psi_as_app (X : PseudofunctorColaxCat I C) (i : I) :
     ((colaxAdjunctionPostcomp I adj).psi X).as.app i = adj.psi (X.as.obj i) := rfl
+
 @[simp] theorem colaxAdjunctionPostcomp_phi_as_app (Y : PseudofunctorColaxCat I D) (i : I) :
     ((colaxAdjunctionPostcomp I adj).phi Y).as.app i = adj.phi (Y.as.obj i) := rfl
+
 /-- Componentwise evaluation of the induced hom-category adjunction unit of
 `colaxAdjunctionPostcomp I adj`. -/
 theorem colaxAdjunctionPostcomp_homUnit_app_as_app (X : PseudofunctorColaxCat I C)
@@ -846,14 +859,18 @@ variable (C : Type u₃) [Bicategory.{w₃, v₃} C]
 
 @[simp] theorem precompColaxPseudofunctor_obj (F : PseudofunctorColaxCat B' C) :
     (precompColaxPseudofunctor C P).obj F = ⟨P.comp F.as⟩ := rfl
+
 @[simp] theorem precompColaxPseudofunctor_map {F G : PseudofunctorColaxCat B' C} (α : F ⟶ G) :
     (precompColaxPseudofunctor C P).map α = precompOplaxTrans P.toOplax α := rfl
+
 @[simp] theorem precompColaxPseudofunctor_map₂_as_app {F G : PseudofunctorColaxCat B' C}
     {α β : F ⟶ G} (m : α ⟶ β) (i : B) :
     ((precompColaxPseudofunctor C P).map₂ m).as.app i = m.as.app (P.obj i) := rfl
+
 @[simp] theorem precompColaxPseudofunctor_mapId_hom_as_app (F : PseudofunctorColaxCat B' C)
     (i : B) :
     ((precompColaxPseudofunctor C P).mapId F).hom.as.app i = 𝟙 (𝟙 (F.as.obj (P.obj i))) := rfl
+
 @[simp] theorem precompColaxPseudofunctor_mapComp_hom_as_app {F G K : PseudofunctorColaxCat B' C}
     (α : F ⟶ G) (β : G ⟶ K) (i : B) :
     ((precompColaxPseudofunctor C P).mapComp α β).hom.as.app i =
@@ -950,10 +967,13 @@ bicategory `B`. -/
 
 @[simp] theorem identityColaxAdjunction_unit_app (B : Type u₁) [Bicategory.{w₁, v₁} B] (a : B) :
     (identityColaxAdjunction B).unit.app a = 𝟙 a := rfl
+
 @[simp] theorem identityColaxAdjunction_counit_app (B : Type u₁) [Bicategory.{w₁, v₁} B] (b : B) :
     (identityColaxAdjunction B).counit.app b = 𝟙 b := rfl
+
 @[simp] theorem identityColaxAdjunction_psi (B : Type u₁) [Bicategory.{w₁, v₁} B] (a : B) :
     (identityColaxAdjunction B).psi a = (λ_ (𝟙 a)).hom := rfl
+
 @[simp] theorem identityColaxAdjunction_phi (B : Type u₁) [Bicategory.{w₁, v₁} B] (b : B) :
     (identityColaxAdjunction B).phi b = (λ_ (𝟙 b)).inv := rfl
 

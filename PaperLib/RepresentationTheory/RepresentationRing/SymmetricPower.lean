@@ -87,12 +87,16 @@ theorem symUnits_def (x : R) : symUnits x = signedLambdaUnits (-x) := (rfl)
 
 @[simp, grind =] theorem val_symUnits (x : R) :
     (symUnits x : PowerSeries R) = symSeries x := val_signedLambdaUnits (-x)
+
 @[simp, grind =] theorem coeff_symSeries (n : ℕ) (x : R) :
     PowerSeries.coeff n (symSeries x) = symOp n x := coeff_signedLambdaSeries n (-x)
+
 @[simp, grind =] theorem constantCoeff_symSeries (x : R) :
     PowerSeries.constantCoeff (symSeries x) = 1 := constantCoeff_signedLambdaSeries (-x)
+
 @[simp, grind =] theorem symOp_zero (x : R) : symOp 0 x = 1 := by
   rw [symOp_def, pow_zero, lambda_zero, one_mul]
+
 @[simp, grind =] theorem symOp_one (x : R) : symOp 1 x = x := by
   rw [symOp_def, pow_one, lambda_one]; ring
 
@@ -112,8 +116,10 @@ theorem isUnit_symSeries (x : R) : IsUnit (symSeries x) := isUnit_signedLambdaSe
 
 @[simp, grind =] theorem symSeries_zero : symSeries (0 : R) = 1 := by
   rw [symSeries_def, neg_zero, signedLambdaSeries_zero]
+
 @[simp, grind =] theorem symOp_zero_right {n : ℕ} (hn : 1 ≤ n) : symOp n (0 : R) = 0 := by
   rw [← coeff_symSeries, symSeries_zero, PowerSeries.coeff_one, ite_eq_right (by omega)]
+
 @[simp, grind =] theorem symSeries_neg (x : R) : symSeries (-x) = signedLambdaSeries x := by
   rw [symSeries_def, neg_neg]
 
@@ -127,8 +133,10 @@ theorem symSeries_mul_signedLambdaSeries (x : R) : symSeries x * signedLambdaSer
 
 @[simp, grind =] theorem symUnits_zero : symUnits (0 : R) = 1 := by
   rw [symUnits_def, neg_zero, signedLambdaUnits_zero]
+
 @[simp, grind =] theorem symUnits_add (x y : R) : symUnits (x + y) = symUnits x * symUnits y := by
   rw [symUnits_def, symUnits_def, symUnits_def, neg_add, signedLambdaUnits_add]
+
 @[simp, grind =] theorem symUnits_neg (x : R) : symUnits (-x) = signedLambdaUnits x := by
   rw [symUnits_def, neg_neg]
 
@@ -692,14 +700,19 @@ namespace BinomialRat
 
 /-- Canonical commutative ring structure on `BinomialRat` transported from $\mathbb{Q}$. -/
 instance instCommRing : CommRing BinomialRat := inferInstanceAs (CommRing ℚ)
+
 /-- `BinomialRat` is a nontrivial commutative ring. -/
 instance instNontrivial : Nontrivial BinomialRat := inferInstanceAs (Nontrivial ℚ)
+
 /-- Canonical $\mathbb{Q}$-algebra structure on `BinomialRat` transported from $\mathbb{Q}$. -/
 instance instAlgebraRat : Algebra ℚ BinomialRat := inferInstanceAs (Algebra ℚ ℚ)
+
 /-- Canonical ring isomorphism identifying `BinomialRat` with $\mathbb{Q}$. -/
 def toRat : BinomialRat ≃+* ℚ := RingEquiv.refl ℚ
+
 /-- Definitional unfolding of `BinomialRat.toRat`. -/
 theorem toRat_def : toRat = RingEquiv.refl ℚ := (rfl)
+
 @[simp, grind =] theorem toRat_algebraMap (q : ℚ) : toRat (algebraMap ℚ BinomialRat q) = q := (rfl)
 
 /-- Binomial generating series $(1 + t)^q = \exp(q \log(1 + t)) \in \mathbb{Q}[[t]]$. -/

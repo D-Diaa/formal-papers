@@ -56,9 +56,11 @@ namespace PaperLib.Optimization.CuttingPlanes
 
 /-- Subsets of `ι` of cardinality at most `k`, indexing the order-`k` Lasserre basis. -/
 abbrev LasserreSubset (ι : Type*) (k : ℕ) : Type _ := {J : Finset ι // J.card ≤ k}
+
 /-- `LasserreSubset ι k` is always nonempty via `∅`. -/
 local instance instNonemptyLasserreSubset (ι : Type*) (k : ℕ) :
     Nonempty (LasserreSubset ι k) := ⟨⟨∅, Nat.zero_le k⟩⟩
+
 private lemma continuous_quadForm {α β : Type*} [Fintype β] [TopologicalSpace α]
     {f : α → Matrix β β ℝ} (hf : Continuous f) (v : β → ℝ) :
     Continuous fun x ↦ v ⬝ᵥ (f x *ᵥ v) := by
@@ -72,37 +74,45 @@ variable {ι : Type*} [DecidableEq ι]
 def momentMatrix (s t : ℕ) (hs : s ≤ t + 1) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     Matrix (LasserreSubset ι s) (LasserreSubset ι s) ℝ := Matrix.of fun J J' ↦ y ⟨J.1 ∪ J'.1,
   (Finset.card_union_le J.1 J'.1).trans (by have := J.2; have := J'.2; omega)⟩
+
 /-- Entrywise evaluation of `momentMatrix`. -/
 theorem momentMatrix_apply (s t : ℕ) (hs : s ≤ t + 1)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) (J J' : LasserreSubset ι s) :
     momentMatrix s t hs y J J' = y ⟨J.1 ∪ J'.1,
       (Finset.card_union_le J.1 J'.1).trans (by have := J.2; have := J'.2; omega)⟩ := by rfl
+
 /-- Every moment matrix `momentMatrix s t hs y` is symmetric. -/
 theorem isSymm_momentMatrix (s t : ℕ) (hs : s ≤ t + 1) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     (momentMatrix s t hs y).IsSymm :=
   Matrix.ext fun J J' ↦ congrArg y (Subtype.ext (Finset.union_comm J'.1 J.1))
+
 /-- `momentMatrix s t hs` preserves addition. -/
 theorem momentMatrix_add (s t : ℕ) (hs : s ≤ t + 1) (y₁ y₂ : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     momentMatrix s t hs (y₁ + y₂) = momentMatrix s t hs y₁ + momentMatrix s t hs y₂ := by
   ext; simp [momentMatrix_apply]
+
 /-- `momentMatrix s t hs` preserves scalar multiplication. -/
 theorem momentMatrix_smul (s t : ℕ) (hs : s ≤ t + 1) (c : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     momentMatrix s t hs (c • y) = c • momentMatrix s t hs y := by
   ext; simp [momentMatrix_apply]
+
 /-- `momentMatrix s t hs` maps `0` to `0`. -/
 @[simp] theorem momentMatrix_zero (s t : ℕ) (hs : s ≤ t + 1) :
     momentMatrix (ι := ι) s t hs 0 = 0 := by ext; simp [momentMatrix_apply]
+
 /-- `momentMatrix s t hs` is continuous. -/
 @[fun_prop] theorem continuous_momentMatrix (s t : ℕ) (hs : s ≤ t + 1) :
     Continuous (momentMatrix (ι := ι) s t hs) :=
   continuous_pi fun _ ↦ continuous_pi fun _ ↦ continuous_apply _
+
 /-- Principal submatrix nesting for `momentMatrix` (`s₁ ≤ s₂ ≤ t + 1`). -/
 theorem momentMatrix_submatrix_le {s₁ s₂ t : ℕ} (hs₁₂ : s₁ ≤ s₂) (hs₂ : s₂ ≤ t + 1)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     (momentMatrix s₂ t hs₂ y).submatrix (fun J : LasserreSubset ι s₁ ↦ ⟨J.1, J.2.trans hs₁₂⟩)
       (fun J : LasserreSubset ι s₁ ↦ ⟨J.1, J.2.trans hs₁₂⟩) =
       momentMatrix s₁ t (hs₁₂.trans hs₂) y := by ext; rfl
+
 /-- Principal submatrix monotonicity of positive semidefiniteness for `momentMatrix`. -/
 theorem posSemidef_momentMatrix_le {s₁ s₂ t : ℕ} (hs₁₂ : s₁ ≤ s₂) {hs₂ : s₂ ≤ t + 1}
     {y : LasserreSubset ι (2 * (t + 1)) → ℝ} (hy : (momentMatrix s₂ t hs₂ y).PosSemidef) :
@@ -115,29 +125,35 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 def locShift {t : ℕ} (a : ι → ℝ) (b : ℝ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     LasserreSubset ι (2 * t + 1) → ℝ := fun K ↦ b * y ⟨K.1, K.2.trans (by omega)⟩ -
   ∑ i : ι, a i * y ⟨insert i K.1, (Finset.card_insert_le i K.1).trans (by have := K.2; omega)⟩
+
 /-- Coordinatewise evaluation of `locShift`. -/
 theorem locShift_apply {t : ℕ} (a : ι → ℝ) (b : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) (K : LasserreSubset ι (2 * t + 1)) :
     locShift a b y K = b * y ⟨K.1, K.2.trans (by omega)⟩ - ∑ i : ι, a i *
       y ⟨insert i K.1, (Finset.card_insert_le i K.1).trans (by have := K.2; omega)⟩ := by rfl
+
 /-- `locShift` is additive in `(a, b)`. -/
 theorem locShift_add_affine {t : ℕ} (a₁ a₂ : ι → ℝ) (b₁ b₂ : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     locShift (a₁ + a₂) (b₁ + b₂) y = locShift a₁ b₁ y + locShift a₂ b₂ y := by
   ext; simp only [locShift_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib]; ring
+
 /-- `locShift` is homogeneous in `(a, b)`. -/
 theorem locShift_smul_affine {t : ℕ} (c : ℝ) (a : ι → ℝ) (b : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     locShift (c • a) (c * b) y = c • locShift a b y := by
   ext; simp only [locShift_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+
 /-- `locShift` negates when `(a, b)` is negated. -/
 theorem locShift_neg {t : ℕ} (a : ι → ℝ) (b : ℝ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     locShift (-a) (-b) y = -locShift a b y := by
   ext; simp only [locShift_apply, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]; ring
+
 /-- `locShift a b` is additive in `y`. -/
 theorem locShift_add {t : ℕ} (a : ι → ℝ) (b : ℝ) (y₁ y₂ : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     locShift a b (y₁ + y₂) = locShift a b y₁ + locShift a b y₂ := by
   ext; simp only [locShift_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]; ring
+
 /-- `locShift a b` is homogeneous in `y`. -/
 theorem locShift_smul {t : ℕ} (a : ι → ℝ) (b : ℝ) (c : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) : locShift a b (c • y) = c • locShift a b y := by
@@ -152,6 +168,7 @@ theorem locShift_smul {t : ℕ} (a : ι → ℝ) (b : ℝ) (c : ℝ)
 theorem locShift_const_one {t : ℕ} (y : LasserreSubset ι (2 * (t + 1)) → ℝ)
     (K : LasserreSubset ι (2 * t + 1)) :
     locShift 0 1 y K = y ⟨K.1, K.2.trans (by omega)⟩ := by simp [locShift_apply]
+
 /-- `locShift a b` is continuous in `y`. -/
 @[fun_prop] theorem continuous_locShift {t : ℕ} (a : ι → ℝ) (b : ℝ) :
     Continuous (locShift (ι := ι) (t := t) a b) :=
@@ -163,11 +180,13 @@ def localizingMatrix (t : ℕ) (a : ι → ℝ) (b : ℝ) (y : LasserreSubset ι
     Matrix (LasserreSubset ι t) (LasserreSubset ι t) ℝ :=
   Matrix.of fun J J' ↦ locShift a b y ⟨J.1 ∪ J'.1,
     (Finset.card_union_le J.1 J'.1).trans (by have := J.2; have := J'.2; omega)⟩
+
 /-- Entrywise evaluation of `localizingMatrix`. -/
 theorem localizingMatrix_apply (t : ℕ) (a : ι → ℝ) (b : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) (J J' : LasserreSubset ι t) :
     localizingMatrix t a b y J J' = locShift a b y ⟨J.1 ∪ J'.1,
       (Finset.card_union_le J.1 J'.1).trans (by have := J.2; have := J'.2; omega)⟩ := by rfl
+
 /-- Every localizing matrix `localizingMatrix t a b y` is symmetric. -/
 theorem isSymm_localizingMatrix (t : ℕ) (a : ι → ℝ) (b : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) : (localizingMatrix t a b y).IsSymm :=
@@ -195,6 +214,7 @@ theorem localizingMatrix_smul (t : ℕ) (a : ι → ℝ) (b : ℝ) (c : ℝ)
 /-- `localizingMatrix t a b` maps `0` to `0`. -/
 @[simp] theorem localizingMatrix_zero (t : ℕ) (a : ι → ℝ) (b : ℝ) :
     localizingMatrix (ι := ι) t a b 0 = 0 := by ext; simp [localizingMatrix_apply, locShift_apply]
+
 /-- `localizingMatrix t` is additive in `(a, b)`. -/
 theorem localizingMatrix_add_affine (t : ℕ) (a₁ a₂ : ι → ℝ) (b₁ b₂ : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) : localizingMatrix t (a₁ + a₂) (b₁ + b₂) y =
@@ -217,6 +237,7 @@ theorem localizingMatrix_neg_affine (t : ℕ) (a : ι → ℝ) (b : ℝ)
 theorem localizingMatrix_const_mul (t : ℕ) (c : ℝ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     localizingMatrix t 0 c y = c • momentMatrix t t (Nat.le_succ t) y := by
   ext; simp [localizingMatrix_apply, locShift_apply, momentMatrix_apply]
+
 /-- Both `M_t(g * y)` and `M_t((-g) * y)` are positive semidefinite iff `M_t(g * y) = 0`. -/
 theorem localizingMatrix_neg_eq_zero_iff (t : ℕ) (a : ι → ℝ) (b : ℝ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
@@ -346,6 +367,7 @@ variable {ι : Type*}
 noncomputable def lasserreLinearize (t : ℕ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ)
     (p : MvPolynomial ι ℝ) : ℝ :=
   p.coeff.sum fun d c ↦ if h : d.support.card ≤ 2 * (t + 1) then c * y ⟨d.support, h⟩ else 0
+
 /-- Definitional equality for `lasserreLinearize`. -/
 theorem lasserreLinearize_def (t : ℕ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ)
     (p : MvPolynomial ι ℝ) : lasserreLinearize t y p = p.coeff.sum fun d c ↦
@@ -448,9 +470,11 @@ theorem lasserreLinearize_smul_y (t : ℕ) (c : ℝ) (y : LasserreSubset ι (2 *
 /-- Squarefree product polynomial `∏_{i ∈ J₁} X_i * ∏_{j ∈ J₂} (1 - X_j)`. -/
 noncomputable def laFactor (J₁ J₂ : Finset ι) : MvPolynomial ι ℝ :=
   (∏ i ∈ J₁, MvPolynomial.X i) * ∏ j ∈ J₂, (1 - MvPolynomial.X j)
+
 /-- Definitional equality for `laFactor`. -/
 theorem laFactor_def (J₁ J₂ : Finset ι) :
     laFactor J₁ J₂ = (∏ i ∈ J₁, MvPolynomial.X i) * ∏ j ∈ J₂, (1 - MvPolynomial.X j) := by rfl
+
 /-- `laFactor ∅ ∅ = 1`. -/
 @[simp] theorem laFactor_empty_empty : laFactor (∅ : Finset ι) ∅ = 1 := by simp [laFactor_def]
 
@@ -648,12 +672,15 @@ theorem lasserreLinearize_laFactor_mul_affine_eq_dotProduct_localizingMatrix [Fi
 /-- The exact rank-one lift `x ↦ (J ↦ ∏ i ∈ J, x_i)` to `LasserreSubset ι (2 * (t + 1)) → ℝ`. -/
 def lasserreExactLift (t : ℕ) (x : ι → ℝ) : LasserreSubset ι (2 * (t + 1)) → ℝ :=
   fun J ↦ ∏ i ∈ J.1, x i
+
 /-- Coordinatewise evaluation of `lasserreExactLift`. -/
 theorem lasserreExactLift_apply (t : ℕ) (x : ι → ℝ) (J : LasserreSubset ι (2 * (t + 1))) :
     lasserreExactLift t x J = ∏ i ∈ J.1, x i := by rfl
+
 /-- `lasserreExactLift t x` evaluates to `1` at `∅`. -/
 theorem lasserreExactLift_empty (t : ℕ) (x : ι → ℝ) :
     lasserreExactLift t x ⟨∅, Nat.zero_le _⟩ = 1 := by simp [lasserreExactLift_apply]
+
 /-- `lasserreExactLift t x` evaluates to `x i` at `{i}`. -/
 theorem lasserreExactLift_singleton (t : ℕ) (x : ι → ℝ) (i : ι) :
     lasserreExactLift t x ⟨{i}, by simp; omega⟩ = x i := by simp [lasserreExactLift_apply]
@@ -711,6 +738,7 @@ def hatLa {m ι : Type*} [Fintype ι] (t : ℕ) (A : Matrix m ι ℝ) (b : m →
     0 ≤ lasserreLinearize t y (laFactor J₁ J₂)) ∧ ∀ J₁ J₂ : Finset ι, J₁.card + J₂.card ≤ t →
     Disjoint J₁ J₂ → ∀ ℓ : m, 0 ≤ lasserreLinearize t y (laFactor J₁ J₂ *
       (MvPolynomial.C (b ℓ) - ∑ j, MvPolynomial.C (A ℓ j) * MvPolynomial.X j))}
+
 /-- Membership characterization for `hatLa`. -/
 @[grind =] theorem mem_hatLa_iff {m ι : Type*} [Fintype ι] {t : ℕ}
     {A : Matrix m ι ℝ} {b : m → ℝ} {y : LasserreSubset ι (2 * (t + 1)) → ℝ} :
@@ -721,6 +749,7 @@ def hatLa {m ι : Type*} [Fintype ι] (t : ℕ) (A : Matrix m ι ℝ) (b : m →
         0 ≤ lasserreLinearize t y (laFactor J₁ J₂ *
           (MvPolynomial.C (b ℓ) - ∑ j, MvPolynomial.C (A ℓ j) * MvPolynomial.X j)) := by
             exact Iff.rfl
+
 /-- `hatLa t A b` is convex. -/
 theorem convex_hatLa {m ι : Type*} [Fintype ι] (t : ℕ) (A : Matrix m ι ℝ) (b : m → ℝ) :
     Convex ℝ (hatLa t A b) := fun y₁ ⟨h1₀, h1f, h1m⟩ y₂ ⟨h2₀, h2f, h2m⟩ c₁ c₂ hc₁ hc₂ hsum ↦ by
@@ -818,11 +847,13 @@ def tildeLa {m ι : Type*} [Fintype ι] [DecidableEq ι] (t : ℕ) (A : Matrix m
     Set (LasserreSubset ι (2 * (t + 1)) → ℝ) :=
   {y | y ⟨∅, Nat.zero_le _⟩ = 1 ∧ (momentMatrix (t + 1) t le_rfl y).PosSemidef ∧
     ∀ ℓ : m, (localizingMatrix t (A ℓ) (b ℓ) y).PosSemidef}
+
 /-- Membership characterization for `tildeLa`. -/
 @[grind =] theorem mem_tildeLa_iff {m ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
     {A : Matrix m ι ℝ} {b : m → ℝ} {y : LasserreSubset ι (2 * (t + 1)) → ℝ} :
     y ∈ tildeLa t A b ↔ y ⟨∅, Nat.zero_le _⟩ = 1 ∧ (momentMatrix (t + 1) t le_rfl y).PosSemidef ∧
       ∀ ℓ : m, (localizingMatrix t (A ℓ) (b ℓ) y).PosSemidef := by exact Iff.rfl
+
 /-- `tildeLa t A b` is convex. -/
 theorem convex_tildeLa {m ι : Type*} [Fintype ι] [DecidableEq ι] (t : ℕ) (A : Matrix m ι ℝ)
     (b : m → ℝ) : Convex ℝ (tildeLa t A b) := by
@@ -863,16 +894,20 @@ theorem tildeLa_subset_hatLa {m ι : Type*} [Fintype ι] [DecidableEq ι] (t : �
 /-- Coordinate projection `y ↦ (i ↦ y {i})`. -/
 def projLa {ι : Type*} (t : ℕ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) : ι → ℝ :=
   fun i ↦ y ⟨{i}, by simp; omega⟩
+
 /-- Coordinatewise evaluation of `projLa`. -/
 @[grind =] theorem projLa_apply {ι : Type*} (t : ℕ)
     (y : LasserreSubset ι (2 * (t + 1)) → ℝ) (i : ι) :
     projLa t y i = y ⟨{i}, by simp; omega⟩ := by rfl
+
 /-- `projLa t` preserves addition. -/
 theorem projLa_add {ι : Type*} (t : ℕ) (y₁ y₂ : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     projLa t (y₁ + y₂) = projLa t y₁ + projLa t y₂ := by rfl
+
 /-- `projLa t` preserves scalar multiplication. -/
 theorem projLa_smul {ι : Type*} (t : ℕ) (c : ℝ) (y : LasserreSubset ι (2 * (t + 1)) → ℝ) :
     projLa t (c • y) = c • projLa t y := by rfl
+
 /-- `projLa t` is a left inverse to `lasserreExactLift t`. -/
 @[simp] theorem projLa_lasserreExactLift {ι : Type*} (t : ℕ) (x : ι → ℝ) :
     projLa t (lasserreExactLift t x) = x := by ext i; simp [projLa_apply, lasserreExactLift_apply]
@@ -881,10 +916,12 @@ theorem projLa_smul {ι : Type*} (t : ℕ) (c : ℝ) (y : LasserreSubset ι (2 *
 `tildeLa t A b`. -/
 def laSet {m ι : Type*} [Fintype ι] [DecidableEq ι] (t : ℕ) (A : Matrix m ι ℝ) (b : m → ℝ) :
     Set (ι → ℝ) := {x | ∃ y ∈ tildeLa t A b, projLa t y = x}
+
 /-- Membership characterization for `laSet`. -/
 @[grind =] theorem mem_laSet_iff {m ι : Type*} [Fintype ι] [DecidableEq ι] {t : ℕ}
     {A : Matrix m ι ℝ} {b : m → ℝ} {x : ι → ℝ} :
     x ∈ laSet t A b ↔ ∃ y ∈ tildeLa t A b, projLa t y = x := by exact Iff.rfl
+
 /-- `laSet t A b` is convex. -/
 theorem convex_laSet {m ι : Type*} [Fintype ι] [DecidableEq ι] (t : ℕ) (A : Matrix m ι ℝ)
     (b : m → ℝ) : Convex ℝ (laSet t A b) := by
@@ -950,6 +987,7 @@ variable {ι : Type*} [DecidableEq ι]
 /-- Membership characterization for `lasserreTmom`. -/
 @[simp, grind =] theorem mem_lasserreTmom_iff {t : ℕ} {y : LasserreSubset ι (2 * (t + 1)) → ℝ} :
     y ∈ lasserreTmom ι t ↔ (momentMatrix (t + 1) t le_rfl y).PosSemidef := by exact Iff.rfl
+
 /-- `lasserreTmom ι t` is convex. -/
 theorem convex_lasserreTmom (t : ℕ) : Convex ℝ (lasserreTmom ι t) := fun _ h₁ _ h₂ _ _ c₁ c₂ _ ↦ by
   rw [mem_lasserreTmom_iff, momentMatrix_add, momentMatrix_smul, momentMatrix_smul]
@@ -986,10 +1024,12 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Closed convex cone of pseudo-moments `y` with `localizingMatrix t a b y ⪰ 0`. -/
 def lasserreTloc (t : ℕ) (a : ι → ℝ) (b : ℝ) : Set (LasserreSubset ι (2 * (t + 1)) → ℝ) :=
   {y | (localizingMatrix t a b y).PosSemidef}
+
 /-- Membership characterization for `lasserreTloc`. -/
 @[simp, grind =] theorem mem_lasserreTloc_iff {t : ℕ} {a : ι → ℝ} {b : ℝ}
     {y : LasserreSubset ι (2 * (t + 1)) → ℝ} :
     y ∈ lasserreTloc t a b ↔ (localizingMatrix t a b y).PosSemidef := by exact Iff.rfl
+
 /-- `lasserreTloc t a b` is convex. -/
 theorem convex_lasserreTloc (t : ℕ) (a : ι → ℝ) (b : ℝ) : Convex ℝ (lasserreTloc t a b) := fun
     _ h₁ _ h₂ _ _ c₁ c₂ _ ↦ by
@@ -1024,6 +1064,7 @@ theorem lClosure_halfspaceDisjointFamily_lasserreTloc (t : ℕ) (a : ι → ℝ)
 def lasserreFamily {m : Type*} (t : ℕ) (A : Matrix m ι ℝ) (b : m → ℝ) :
     Set (Set (LasserreSubset ι (2 * (t + 1)) → ℝ)) := halfspaceDisjointFamily (lasserreTmom ι t) ∪
   ⋃ ℓ : m, halfspaceDisjointFamily (lasserreTloc t (A ℓ) (b ℓ))
+
 /-- Membership characterization for `lasserreFamily`. -/
 @[grind =] theorem mem_lasserreFamily_iff {m : Type*} {t : ℕ}
     {A : Matrix m ι ℝ} {b : m → ℝ} {L : Set (LasserreSubset ι (2 * (t + 1)) → ℝ)} :
@@ -1121,15 +1162,19 @@ omit [Fintype ι] [DecidableEq ι] in
 /-- Row `Sum.inr false` of `faceMatrix A c` is `-c`. -/
 @[simp] theorem faceMatrix_inr_false {m : Type*} (A : Matrix m ι ℝ) (c : ι → ℝ) :
     faceMatrix A c (Sum.inr false) = -c := by rfl
+
 /-- Adjoin `δ` and `-δ` corresponding to `faceMatrix A c`. -/
 def faceRhs {m : Type*} (b : m → ℝ) (δ : ℝ) : m ⊕ Bool → ℝ :=
   Sum.elim b fun flag ↦ if flag then δ else -δ
+
 /-- Entry `Sum.inl ℓ` of `faceRhs b δ` is `b ℓ`. -/
 @[simp] theorem faceRhs_inl {m : Type*} (b : m → ℝ) (δ : ℝ) (ℓ : m) :
     faceRhs b δ (Sum.inl ℓ) = b ℓ := by rfl
+
 /-- Entry `Sum.inr true` of `faceRhs b δ` is `δ`. -/
 @[simp] theorem faceRhs_inr_true {m : Type*} (b : m → ℝ) (δ : ℝ) :
     faceRhs b δ (Sum.inr true) = δ := by rfl
+
 /-- Entry `Sum.inr false` of `faceRhs b δ` is `-δ`. -/
 @[simp] theorem faceRhs_inr_false {m : Type*} (b : m → ℝ) (δ : ℝ) :
     faceRhs b δ (Sum.inr false) = -δ := by rfl

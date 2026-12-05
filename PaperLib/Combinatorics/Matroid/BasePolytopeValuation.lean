@@ -423,6 +423,7 @@ end HalfSpaceAndValuative
 section Fin4Subdivision
 
 private def pair01 : Finset (Fin 4) := {0, 1}
+
 private def pair23 : Finset (Fin 4) := {2, 3}
 
 private lemma disjoint_pair01_pair23 : Disjoint (pair01 : Set (Fin 4)) pair23 := by
@@ -597,21 +598,29 @@ private lemma fin4Split_relax_mem_basePolytope_iff {A B : Finset (Fin 4)}
 
 private noncomputable def fin4N₀ : Matroid (Fin 4) :=
   fin4Split pair01 pair23 disjoint_pair01_pair23
+
 private noncomputable def fin4N₁ : Matroid (Fin 4) := fin4N₀.relax (pair01 : Set (Fin 4))
+
 private noncomputable def fin4N₂ : Matroid (Fin 4) := fin4N₀.relax (pair23 : Set (Fin 4))
 
 private lemma fin4N₀_ch1 : fin4N₀.IsCircuitHyperplane (pair01 : Set (Fin 4)) :=
   fin4Split_isCircuitHyperplane_left union_pair01_pair23 (by decide) (by decide)
+
 private lemma fin4N₀_ch2 : fin4N₀.IsCircuitHyperplane (pair23 : Set (Fin 4)) := by
   dsimp [fin4N₀]; rw [fin4Split_comm]
   exact fin4Split_isCircuitHyperplane_left (Finset.union_comm pair01 pair23 ▸ union_pair01_pair23)
     (by decide) (by decide)
 
 private lemma fin4N₀_ground : fin4N₀.E = Set.univ := fin4Split_ground union_pair01_pair23
+
 private lemma fin4N₀_rank : fin4N₀.rank = 2 := fin4Split_rank (by decide) (by decide)
+
 private lemma fin4N₁_ground : fin4N₁.E = Set.univ := by rw [fin4N₁, relax_ground, fin4N₀_ground]
+
 private lemma fin4N₂_ground : fin4N₂.E = Set.univ := by rw [fin4N₂, relax_ground, fin4N₀_ground]
+
 private lemma fin4N₁_rank : fin4N₁.rank = 2 := by rw [fin4N₁, fin4N₀_ch1.relax_rank, fin4N₀_rank]
+
 private lemma fin4N₂_rank : fin4N₂.rank = 2 := by rw [fin4N₂, fin4N₀_ch2.relax_rank, fin4N₀_rank]
 
 private lemma fin4N₁_mem_iff (x : Fin 4 → ℝ) :
@@ -669,14 +678,18 @@ private lemma fin4_indicator_sum (x : Fin 4 → ℝ) :
 
 private lemma fin4N₀_not_isBase_01 : ¬ fin4N₀.IsBase (pair01 : Set (Fin 4)) := by
   rw [fin4N₀, fin4Split_isBase_iff union_pair01_pair23 (by decide) (by decide)]; simp
+
 private lemma fin4N₀_not_isBase_23 : ¬ fin4N₀.IsBase (pair23 : Set (Fin 4)) := by
   rw [fin4N₀, fin4Split_isBase_iff union_pair01_pair23 (by decide) (by decide)]; simp
+
 private lemma fin4N₁_not_isBase_23 : ¬ fin4N₁.IsBase (pair23 : Set (Fin 4)) := fun h ↦
   (fin4N₀_ch1.relax_isBase_iff.mp h).elim fin4N₀_not_isBase_23 fun hEq ↦
     absurd (Finset.coe_inj.mp hEq) (by decide)
+
 private lemma fin4N₂_not_isBase_01 : ¬ fin4N₂.IsBase (pair01 : Set (Fin 4)) := fun h ↦
   (fin4N₀_ch2.relax_isBase_iff.mp h).elim fin4N₀_not_isBase_01 fun hEq ↦
     absurd (Finset.coe_inj.mp hEq) (by decide)
+
 private lemma fin4_unif_isBase {S : Finset (Fin 4)} (hS : S.card = 2) :
     (unif 2 4).IsBase (S : Set (Fin 4)) :=
   (unif_isBase_iff (by decide)).mpr

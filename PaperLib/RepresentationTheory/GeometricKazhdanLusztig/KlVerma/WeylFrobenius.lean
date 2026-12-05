@@ -29,9 +29,7 @@ This module establishes:
 2. **Determinant identity**: `exists_det_weylAct_basis_eq` proves
    `det (weylAct H w (e j)) = c * Δ^(|W|/2)` for a nonzero scalar `c : K`.
 3. **Frobenius property of `C`**: `weylCoinvariantFrobeniusEquiv : C ≃ₗ[K] Module.Dual K C`
-   with `Φ x y = tr (x * y)`, implying
-   `finrank_hom_weylCoinvariant : finrank K (V →ₗ[C] C) = finrank K V` for every
-   finite-dimensional `C`-module `V`.
+   with `Φ x y = tr (x * y)`, where `tr := weylCoinvariantTrace b`.
 -/
 
 public section

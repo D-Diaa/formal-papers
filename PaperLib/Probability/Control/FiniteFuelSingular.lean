@@ -86,32 +86,40 @@ namespace IsFiniteFuelControl
 
 theorem nonneg_pos (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) (ω : Ω) (t : ℝ≥0) : 0 ≤ ξPos ω t :=
   (h.nonneg_zeroPos ω).trans ((ξPos ω).mono (by positivity))
+
 theorem nonneg_neg (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) (ω : Ω) (t : ℝ≥0) : 0 ≤ ξNeg ω t :=
   (h.nonneg_zeroNeg ω).trans ((ξNeg ω).mono (by positivity))
+
 theorem ae_le_fuel_pos (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, ξPos ω t ≤ c :=
   h.fuel_bound.mono fun ω hω t ↦ by linarith [h.nonneg_neg ω t, hω t]
+
 theorem ae_le_fuel_neg (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, ξNeg ω t ≤ c :=
   h.fuel_bound.mono fun ω hω t ↦ by linarith [h.nonneg_pos ω t, hω t]
+
 theorem ae_abs_sub_le_fuel (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, |ξPos ω t - ξNeg ω t| ≤ c :=
   h.fuel_bound.mono fun ω hω t ↦
     abs_le.mpr ⟨by linarith [h.nonneg_pos ω t, hω t], by linarith [h.nonneg_neg ω t, hω t]⟩
+
 /-- Swapping the upward and downward controls preserves finite-fuel admissibility. -/
 theorem swap (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) : IsFiniteFuelControl ℱ P c ξNeg ξPos :=
   ⟨h.adaptedNeg, h.adaptedPos, h.nonneg_zeroNeg, h.nonneg_zeroPos,
     h.fuel_bound.mono fun _ hω t ↦ by rw [add_comm]; exact hω t⟩
+
 theorem mono_fuel (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) (hc : c ≤ c') :
     IsFiniteFuelControl ℱ P c' ξPos ξNeg :=
   ⟨h.adaptedPos, h.adaptedNeg, h.nonneg_zeroPos, h.nonneg_zeroNeg,
     h.fuel_bound.mono fun _ hω t ↦ (hω t).trans hc⟩
+
 /-- Zero-fuel reduction: for `c ≤ 0`, both control components vanish almost surely. -/
 theorem ae_eq_zero_of_fuel_nonpos (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) (hc : c ≤ 0) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, ξPos ω t = 0 ∧ ξNeg ω t = 0 :=
   h.fuel_bound.mono fun ω hω t ↦
     ⟨by linarith [h.nonneg_pos ω t, h.nonneg_neg ω t, (hω t).trans hc],
      by linarith [h.nonneg_pos ω t, h.nonneg_neg ω t, (hω t).trans hc]⟩
+
 theorem ae_eq_zero_of_fuel_eq_zero (h : IsFiniteFuelControl ℱ P c ξPos ξNeg) (hc : c = 0) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, ξPos ω t = 0 ∧ ξNeg ω t = 0 := h.ae_eq_zero_of_fuel_nonpos hc.le
 
@@ -125,8 +133,10 @@ def IsMonotoneFiniteFuelControl (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) 
 @[simp] theorem isMonotoneFiniteFuelControl_iff :
     IsMonotoneFiniteFuelControl ℱ P c ξPos ξNeg ↔
       IsFiniteFuelControl ℱ P c ξPos ξNeg ∧ ∀ ω t, ξPos ω t = 0 := Iff.rfl
+
 theorem IsMonotoneFiniteFuelControl.isFiniteFuelControl
     (h : IsMonotoneFiniteFuelControl ℱ P c ξPos ξNeg) : IsFiniteFuelControl ℱ P c ξPos ξNeg := h.1
+
 theorem IsMonotoneFiniteFuelControl.pos_eq_zero
     (h : IsMonotoneFiniteFuelControl ℱ P c ξPos ξNeg) (ω : Ω) (t : ℝ≥0) : ξPos ω t = 0 := h.2 ω t
 
@@ -134,7 +144,9 @@ theorem IsMonotoneFiniteFuelControl.pos_eq_zero
 def zeroStieltjes : StieltjesFunction ℝ≥0 := 0
 
 theorem zeroStieltjes_def : zeroStieltjes = (0 : StieltjesFunction ℝ≥0) := rfl
+
 @[simp] theorem zeroStieltjes_apply (t : ℝ≥0) : zeroStieltjes t = 0 := rfl
+
 @[simp] theorem measure_zeroStieltjes : zeroStieltjes.measure = 0 := StieltjesFunction.measure_zero
 
 /-- The pair of zero controls is an admissible finite-fuel control whenever `0 ≤ c`. -/
@@ -177,18 +189,24 @@ variable (a : ℝ) (ha : 0 ≤ a)
 
 @[simp] theorem stepStieltjes_apply (σ : WithTop ℝ≥0) (t : ℝ≥0) :
     stepStieltjes a ha σ t = if σ ≤ (t : WithTop ℝ≥0) then a else 0 := rfl
+
 theorem stepStieltjes_apply_of_le {σ : WithTop ℝ≥0} {t : ℝ≥0} (h : σ ≤ (t : WithTop ℝ≥0)) :
     stepStieltjes a ha σ t = a := ite_eq_left h
+
 theorem stepStieltjes_apply_of_lt {σ : WithTop ℝ≥0} {t : ℝ≥0} (h : (t : WithTop ℝ≥0) < σ) :
     stepStieltjes a ha σ t = 0 := ite_eq_right (not_le.mpr h)
+
 @[simp] theorem stepStieltjes_top : stepStieltjes a ha ⊤ = zeroStieltjes := by
   ext t; rw [stepStieltjes_apply, zeroStieltjes_apply, ite_eq_right (WithTop.coe_lt_top t).not_ge]
+
 @[simp] theorem stepStieltjes_zero :
     stepStieltjes a ha (0 : WithTop ℝ≥0) = StieltjesFunction.const ℝ≥0 a := by
   ext t; rw [stepStieltjes_apply, StieltjesFunction.const_apply, ← WithTop.coe_zero,
     ite_eq_left (WithTop.coe_le_coe.mpr (by positivity))]
+
 theorem stepStieltjes_nonneg (σ : WithTop ℝ≥0) (t : ℝ≥0) : 0 ≤ stepStieltjes a ha σ t := by
   rw [stepStieltjes_apply]; split_ifs <;> linarith
+
 theorem stepStieltjes_le (σ : WithTop ℝ≥0) (t : ℝ≥0) : stepStieltjes a ha σ t ≤ a := by
   rw [stepStieltjes_apply]; split_ifs <;> linarith
 
@@ -247,12 +265,15 @@ theorem stieltjesDiscountedCostENNReal_def (α : ℝ) (f : StieltjesFunction ℝ
       | (t : ℝ≥0) =>
         ∫⁻ u in Set.Ioc (0 : ℝ≥0) t, ENNReal.ofReal (Real.exp (-α * (u : ℝ))) ∂f.measure
       | ⊤ => ∫⁻ u in Set.Ioi (0 : ℝ≥0), ENNReal.ofReal (Real.exp (-α * (u : ℝ))) ∂f.measure := rfl
+
 theorem stieltjesDiscountedCostENNReal_coe (α : ℝ) (f : StieltjesFunction ℝ≥0) (t : ℝ≥0) :
     stieltjesDiscountedCostENNReal α f (t : WithTop ℝ≥0) = ENNReal.ofReal (f 0) +
       ∫⁻ u in Set.Ioc (0 : ℝ≥0) t, ENNReal.ofReal (Real.exp (-α * (u : ℝ))) ∂f.measure := rfl
+
 @[simp] theorem stieltjesDiscountedCostENNReal_top (α : ℝ) (f : StieltjesFunction ℝ≥0) :
     stieltjesDiscountedCostENNReal α f ⊤ = ENNReal.ofReal (f 0) +
       ∫⁻ u in Set.Ioi (0 : ℝ≥0), ENNReal.ofReal (Real.exp (-α * (u : ℝ))) ∂f.measure := rfl
+
 @[simp] theorem stieltjesDiscountedCostENNReal_zero (α : ℝ) (f : StieltjesFunction ℝ≥0) :
     stieltjesDiscountedCostENNReal α f 0 = ENNReal.ofReal (f 0) := by
   rw [← WithTop.coe_zero, stieltjesDiscountedCostENNReal_coe]; simp
@@ -261,13 +282,17 @@ theorem stieltjesDiscountedCostENNReal_coe (α : ℝ) (f : StieltjesFunction ℝ
 `stieltjesDiscountedCostENNReal_coe_lt_top` or `stieltjesDiscountedCostENNReal_le_of_nonneg`. -/
 def stieltjesDiscountedCost (α : ℝ) (f : StieltjesFunction ℝ≥0) (τ : WithTop ℝ≥0) : ℝ :=
   (stieltjesDiscountedCostENNReal α f τ).toReal
+
 theorem stieltjesDiscountedCost_def (α : ℝ) (f : StieltjesFunction ℝ≥0) (τ : WithTop ℝ≥0) :
     stieltjesDiscountedCost α f τ = (stieltjesDiscountedCostENNReal α f τ).toReal := rfl
+
 theorem stieltjesDiscountedCost_nonneg (α : ℝ) (f : StieltjesFunction ℝ≥0) (τ : WithTop ℝ≥0) :
     0 ≤ stieltjesDiscountedCost α f τ := ENNReal.toReal_nonneg
+
 @[simp] theorem stieltjesDiscountedCostENNReal_zeroStieltjes (α : ℝ) (τ : WithTop ℝ≥0) :
     stieltjesDiscountedCostENNReal α zeroStieltjes τ = 0 := by
   cases τ with | top => simp | coe t => rw [stieltjesDiscountedCostENNReal_coe]; simp
+
 @[simp] theorem stieltjesDiscountedCost_zeroStieltjes (α : ℝ) (τ : WithTop ℝ≥0) :
     stieltjesDiscountedCost α zeroStieltjes τ = 0 := by simp [stieltjesDiscountedCost_def]
 
@@ -484,9 +509,11 @@ def controlledPosition (x : ℝ) (W : ℝ≥0 → Ω → ℝ)
 
 theorem controlledPosition_def (t : ℝ≥0) (ω : Ω) :
     controlledPosition x W ξPos ξNeg t ω = x + W t ω + ξPos ω t - ξNeg ω t := rfl
+
 @[simp] theorem controlledPosition_zero_controls (t : ℝ≥0) (ω : Ω) :
     controlledPosition x W (fun _ ↦ zeroStieltjes) (fun _ ↦ zeroStieltjes) t ω = x + W t ω := by
   simp [controlledPosition_def]
+
 theorem controlledPosition_neg_symm (t : ℝ≥0) (ω : Ω) :
     controlledPosition (-x) (fun s ω' ↦ -W s ω') ξNeg ξPos t ω =
       -controlledPosition x W ξPos ξNeg t ω := by simp only [controlledPosition_def]; ring
@@ -497,9 +524,11 @@ def remainingFuel (c : ℝ) (ξPos ξNeg : Ω → StieltjesFunction ℝ≥0) (t 
 
 theorem remainingFuel_def (t : ℝ≥0) (ω : Ω) :
     remainingFuel c ξPos ξNeg t ω = c - (ξPos ω t + ξNeg ω t) := rfl
+
 theorem remainingFuel_swap (t : ℝ≥0) (ω : Ω) :
     remainingFuel c ξNeg ξPos t ω = remainingFuel c ξPos ξNeg t ω := by
   simp only [remainingFuel_def, add_comm]
+
 theorem remainingFuel_antitone (ω : Ω) : Antitone (fun t ↦ remainingFuel c ξPos ξNeg t ω) :=
   fun _ _ hst ↦ sub_le_sub_left (add_le_add ((ξPos ω).mono hst) ((ξNeg ω).mono hst)) c
 
@@ -510,9 +539,11 @@ theorem adapted_controlledPosition (hW : Adapted ℱ W)
     (hξ : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     Adapted ℱ (controlledPosition x W ξPos ξNeg) := fun t ↦
   ((measurable_const.add (hW t)).add (hξ.adaptedPos t)).sub (hξ.adaptedNeg t)
+
 theorem adapted_remainingFuel (hξ : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     Adapted ℱ (remainingFuel c ξPos ξNeg) := fun t ↦
   measurable_const.sub ((hξ.adaptedPos t).add (hξ.adaptedNeg t))
+
 theorem remainingFuel_ae_nonneg (hξ : IsFiniteFuelControl ℱ P c ξPos ξNeg) :
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 ≤ remainingFuel c ξPos ξNeg t ω :=
   hξ.fuel_bound.mono fun _ hω t ↦ sub_nonneg.mpr (hω t)
@@ -532,15 +563,19 @@ theorem runningQuadraticCostENNReal_def (τ : WithTop ℝ≥0) (ω : Ω) :
           ENNReal.ofReal (Real.exp (-α * s) * lam * Y s.toNNReal ω ^ 2)
       | ⊤ => ∫⁻ s in Set.Ioi (0 : ℝ),
           ENNReal.ofReal (Real.exp (-α * s) * lam * Y s.toNNReal ω ^ 2) := rfl
+
 theorem runningQuadraticCostENNReal_coe (t : ℝ≥0) (ω : Ω) :
     runningQuadraticCostENNReal α lam Y (t : WithTop ℝ≥0) ω = ∫⁻ s in Set.Ioc (0 : ℝ) (t : ℝ),
       ENNReal.ofReal (Real.exp (-α * s) * lam * Y s.toNNReal ω ^ 2) := rfl
+
 @[simp] theorem runningQuadraticCostENNReal_top (ω : Ω) :
     runningQuadraticCostENNReal α lam Y ⊤ ω = ∫⁻ s in Set.Ioi (0 : ℝ),
       ENNReal.ofReal (Real.exp (-α * s) * lam * Y s.toNNReal ω ^ 2) := rfl
+
 @[simp] theorem runningQuadraticCostENNReal_zero (ω : Ω) :
     runningQuadraticCostENNReal α lam Y 0 ω = 0 := by
   rw [← WithTop.coe_zero, runningQuadraticCostENNReal_coe]; simp
+
 theorem runningQuadraticCostENNReal_neg (τ : WithTop ℝ≥0) (ω : Ω) :
     runningQuadraticCostENNReal α lam (fun t ω' ↦ -Y t ω') τ ω =
       runningQuadraticCostENNReal α lam Y τ ω := by
@@ -559,14 +594,18 @@ theorem terminalQuadraticCostENNReal_def (τ : WithTop ℝ≥0) (ω : Ω) :
     terminalQuadraticCostENNReal α delta Y τ ω = match τ with
       | (t : ℝ≥0) => ENNReal.ofReal (Real.exp (-α * (t : ℝ)) * delta * Y t ω ^ 2)
       | ⊤ => 0 := rfl
+
 theorem terminalQuadraticCostENNReal_coe (t : ℝ≥0) (ω : Ω) :
     terminalQuadraticCostENNReal α delta Y (t : WithTop ℝ≥0) ω =
       ENNReal.ofReal (Real.exp (-α * (t : ℝ)) * delta * Y t ω ^ 2) := rfl
+
 @[simp] theorem terminalQuadraticCostENNReal_top (ω : Ω) :
     terminalQuadraticCostENNReal α delta Y ⊤ ω = 0 := rfl
+
 @[simp] theorem terminalQuadraticCostENNReal_zero (ω : Ω) :
     terminalQuadraticCostENNReal α delta Y 0 ω = ENNReal.ofReal (delta * Y 0 ω ^ 2) := by
   rw [← WithTop.coe_zero, terminalQuadraticCostENNReal_coe]; simp
+
 theorem terminalQuadraticCostENNReal_neg (τ : WithTop ℝ≥0) (ω : Ω) :
     terminalQuadraticCostENNReal α delta (fun t ω' ↦ -Y t ω') τ ω =
       terminalQuadraticCostENNReal α delta Y τ ω := by
@@ -589,6 +628,7 @@ theorem finiteFuelPathCostENNReal_def (τ : Ω → WithTop ℝ≥0) (ω : Ω) :
         stieltjesDiscountedCostENNReal α (ξPos ω) (τ ω) +
         stieltjesDiscountedCostENNReal α (ξNeg ω) (τ ω) +
         terminalQuadraticCostENNReal α delta (controlledPosition x W ξPos ξNeg) (τ ω) ω := rfl
+
 @[simp] theorem finiteFuelPathCostENNReal_zero_stop (ω : Ω) :
     finiteFuelPathCostENNReal α lam delta x W
       (fun _ ↦ zeroStieltjes) (fun _ ↦ zeroStieltjes) (fun _ ↦ 0) ω =
@@ -612,6 +652,7 @@ variable {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure 
 def expectedFiniteFuelCostENNReal (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ) (α lam delta x : ℝ)
     (ξPos ξNeg : Ω → StieltjesFunction ℝ≥0) (τ : Ω → WithTop ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ ω, finiteFuelPathCostENNReal α lam delta x W ξPos ξNeg τ ω ∂P
+
 theorem expectedFiniteFuelCostENNReal_def :
     expectedFiniteFuelCostENNReal P W α lam delta x ξPos ξNeg τ =
       ∫⁻ ω, finiteFuelPathCostENNReal α lam delta x W ξPos ξNeg τ ω ∂P := rfl
@@ -620,8 +661,10 @@ theorem expectedFiniteFuelCostENNReal_def :
 def expectedFiniteFuelCost (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ) (α lam delta x : ℝ)
     (ξPos ξNeg : Ω → StieltjesFunction ℝ≥0) (τ : Ω → WithTop ℝ≥0) : ℝ :=
   (expectedFiniteFuelCostENNReal P W α lam delta x ξPos ξNeg τ).toReal
+
 theorem expectedFiniteFuelCost_def : expectedFiniteFuelCost P W α lam delta x ξPos ξNeg τ =
     (expectedFiniteFuelCostENNReal P W α lam delta x ξPos ξNeg τ).toReal := rfl
+
 theorem expectedFiniteFuelCost_nonneg :
     0 ≤ expectedFiniteFuelCost P W α lam delta x ξPos ξNeg τ := ENNReal.toReal_nonneg
 
@@ -670,6 +713,7 @@ def finiteFuelValueENNReal (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (W : 
   ⨅ (ξPos : Ω → StieltjesFunction ℝ≥0) (ξNeg : Ω → StieltjesFunction ℝ≥0)
     (_ : IsFiniteFuelControl ℱ P c ξPos ξNeg) (τ : Ω → WithTop ℝ≥0) (_ : IsStoppingTime ℱ τ),
     expectedFiniteFuelCostENNReal P W α lam delta x ξPos ξNeg τ
+
 theorem finiteFuelValueENNReal_def : finiteFuelValueENNReal ℱ P W α lam delta x c =
     ⨅ (ξPos : Ω → StieltjesFunction ℝ≥0) (ξNeg : Ω → StieltjesFunction ℝ≥0)
       (_ : IsFiniteFuelControl ℱ P c ξPos ξNeg) (τ : Ω → WithTop ℝ≥0) (_ : IsStoppingTime ℱ τ),
@@ -679,8 +723,10 @@ theorem finiteFuelValueENNReal_def : finiteFuelValueENNReal ℱ P W α lam delta
 def finiteFuelValue (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
     (α lam delta x c : ℝ) : ℝ :=
   (finiteFuelValueENNReal ℱ P W α lam delta x c).toReal
+
 theorem finiteFuelValue_def : finiteFuelValue ℱ P W α lam delta x c =
     (finiteFuelValueENNReal ℱ P W α lam delta x c).toReal := rfl
+
 theorem finiteFuelValue_nonneg : 0 ≤ finiteFuelValue ℱ P W α lam delta x c := ENNReal.toReal_nonneg
 
 /-- Extended-nonnegative value function restricted to monotone (downward-only) controls. -/
@@ -689,6 +735,7 @@ def monotoneFiniteFuelValueENNReal (ℱ : Filtration ℝ≥0 mΩ) (P : Measure �
   ⨅ (ξPos : Ω → StieltjesFunction ℝ≥0) (ξNeg : Ω → StieltjesFunction ℝ≥0)
     (_ : IsMonotoneFiniteFuelControl ℱ P c ξPos ξNeg) (τ : Ω → WithTop ℝ≥0)
     (_ : IsStoppingTime ℱ τ), expectedFiniteFuelCostENNReal P W α lam delta x ξPos ξNeg τ
+
 theorem monotoneFiniteFuelValueENNReal_def : monotoneFiniteFuelValueENNReal ℱ P W α lam delta x c =
     ⨅ (ξPos : Ω → StieltjesFunction ℝ≥0) (ξNeg : Ω → StieltjesFunction ℝ≥0)
       (_ : IsMonotoneFiniteFuelControl ℱ P c ξPos ξNeg) (τ : Ω → WithTop ℝ≥0)
@@ -698,8 +745,10 @@ theorem monotoneFiniteFuelValueENNReal_def : monotoneFiniteFuelValueENNReal ℱ 
 def monotoneFiniteFuelValue (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
     (α lam delta x c : ℝ) : ℝ :=
   (monotoneFiniteFuelValueENNReal ℱ P W α lam delta x c).toReal
+
 theorem monotoneFiniteFuelValue_def : monotoneFiniteFuelValue ℱ P W α lam delta x c =
     (monotoneFiniteFuelValueENNReal ℱ P W α lam delta x c).toReal := rfl
+
 theorem monotoneFiniteFuelValue_nonneg :
     0 ≤ monotoneFiniteFuelValue ℱ P W α lam delta x c := ENNReal.toReal_nonneg
 
@@ -864,10 +913,13 @@ section Witnesses
 
 private def boolTopFiltration : Filtration ℝ≥0 (⊤ : MeasurableSpace Bool) :=
   ⟨fun _ ↦ ⊤, fun _ _ _ ↦ le_rfl, fun _ ↦ le_rfl⟩
+
 private def boolStepTime (b : Bool) : WithTop ℝ≥0 :=
   if b then ((1 : ℝ≥0) : WithTop ℝ≥0) else ((2 : ℝ≥0) : WithTop ℝ≥0)
+
 private def boolStepNeg (b : Bool) : StieltjesFunction ℝ≥0 :=
   stepStieltjes 1 zero_le_one (boolStepTime b)
+
 private lemma isMonotone_boolStep : IsMonotoneFiniteFuelControl boolTopFiltration
     (Measure.dirac true) 1 (fun _ ↦ zeroStieltjes) boolStepNeg :=
   isMonotoneFiniteFuelControl_stepStieltjes 1 zero_le_one le_rfl fun _ ↦ trivial

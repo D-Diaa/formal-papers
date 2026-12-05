@@ -78,7 +78,9 @@ theorem qGammaNat_def {A : Type*} [Semiring A] (q : A) (n : ℕ) :
     qGammaNat q n = QAnalogue.qFactorial q (n - 1) := rfl
 
 @[simp, grind =] theorem qGammaNat_zero {A : Type*} [Semiring A] (q : A) : qGammaNat q 0 = 1 := rfl
+
 @[simp, grind =] theorem qGammaNat_one {A : Type*} [Semiring A] (q : A) : qGammaNat q 1 = 1 := rfl
+
 @[grind =] theorem qGammaNat_succ {A : Type*} [Semiring A] (q : A) (n : ℕ) :
     qGammaNat q (n + 1) = QAnalogue.qFactorial q n := rfl
 
@@ -1139,19 +1141,23 @@ theorem basicHypergeom_def {r s : ℕ} (a : Fin r → 𝕜) (b : Fin s → 𝕜)
 
 /-- Specialization ${}_0\phi_1(-; b; q, z)$. -/
 noncomputable def phi01 (b q z : 𝕜) : 𝕜 := basicHypergeom ![] ![b] q z
+
 theorem phi01_def (b q z : 𝕜) : phi01 b q z = basicHypergeom ![] ![b] q z := rfl
 
 /-- Specialization ${}_1\phi_1(a; b; q, z)$. -/
 noncomputable def phi11 (a b q z : 𝕜) : 𝕜 := basicHypergeom ![a] ![b] q z
+
 theorem phi11_def (a b q z : 𝕜) : phi11 a b q z = basicHypergeom ![a] ![b] q z := rfl
 
 /-- Specialization ${}_2\phi_1(a_1, a_2; b; q, z)$. -/
 noncomputable def phi21 (a₁ a₂ b q z : 𝕜) : 𝕜 := basicHypergeom ![a₁, a₂] ![b] q z
+
 theorem phi21_def (a₁ a₂ b q z : 𝕜) : phi21 a₁ a₂ b q z = basicHypergeom ![a₁, a₂] ![b] q z := rfl
 
 /-- Specialization ${}_3\phi_2(a_1, a_2, a_3; b_1, b_2; q, z)$. -/
 noncomputable def phi32 (a₁ a₂ a₃ b₁ b₂ q z : 𝕜) : 𝕜 :=
   basicHypergeom ![a₁, a₂, a₃] ![b₁, b₂] q z
+
 theorem phi32_def (a₁ a₂ a₃ b₁ b₂ q z : 𝕜) :
     phi32 a₁ a₂ a₃ b₁ b₂ q z = basicHypergeom ![a₁, a₂, a₃] ![b₁, b₂] q z := rfl
 

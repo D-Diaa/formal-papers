@@ -115,19 +115,29 @@ theorem fineContourHalf_properties {Θ : ℂ → ℂ} (hΘ : Complex.IsDiskInner
 section EdgeEstimates
 
 private noncomputable abbrev M_h : ℕ := fineInnerNRad (1 / 2)
+
 private noncomputable abbrev N_h : ℕ := fineNSub (1 / 2)
+
 private noncomputable abbrev S_h : ℕ := fineNSub (1 / 2)
+
 private noncomputable abbrev r0_h : ℝ := fineCoreRadius (1 / 2)
 
 private lemma hM353 : 353 ≤ M_h :=
   fineInnerNRad_ge (ε := 1 / 2) (by norm_num) (by norm_num)
+
 private lemma hS65 : 65 ≤ S_h :=
   fineNSub_ge (ε := 1 / 2) (by norm_num) (by norm_num)
+
 private lemma hN65 : 65 ≤ N_h := hS65
+
 private lemma hM0 : 0 < M_h := by have := hM353; omega
+
 private lemma hN0 : 0 < N_h := by have := hN65; omega
+
 private lemma hS0 : 0 < S_h := by have := hS65; omega
+
 private lemma hr0_pos : 0 < r0_h := fineCoreRadius_pos (by norm_num)
+
 private lemma hr0_lt : r0_h < annulusRadLo :=
   fineCoreRadius_lt_annulusRadLo (1 / 2)
 

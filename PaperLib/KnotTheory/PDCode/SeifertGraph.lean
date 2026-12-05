@@ -77,8 +77,10 @@ noncomputable def connectedComponentBotEquiv (V : Type*) :
     (⊥ : SimpleGraph V).ConnectedComponent ≃ V :=
   (⊥ : SimpleGraph V).connectedComponentEquivOfLabels id Function.surjective_id
     (fun _ _ h ↦ False.elim h) (fun _ _ h ↦ by change _ = _ at h; subst h; rfl)
+
 @[simp] theorem connectedComponentBotEquiv_mk (v : V) :
     connectedComponentBotEquiv V ((⊥ : SimpleGraph V).connectedComponentMk v) = v := (rfl)
+
 @[simp] theorem natCard_connectedComponent_bot (V : Type*) :
     Nat.card (⊥ : SimpleGraph V).ConnectedComponent = Nat.card V :=
   Nat.card_congr (connectedComponentBotEquiv V)
@@ -108,9 +110,11 @@ noncomputable def connectedComponentSumEquiv :
 @[simp] theorem connectedComponentSumEquiv_mk_inl (v : V) :
     connectedComponentSumEquiv G H ((G ⊕g H).connectedComponentMk (.inl v)) =
       .inl (G.connectedComponentMk v) := (rfl)
+
 @[simp] theorem connectedComponentSumEquiv_mk_inr (w : W) :
     connectedComponentSumEquiv G H ((G ⊕g H).connectedComponentMk (.inr w)) =
       .inr (H.connectedComponentMk w) := (rfl)
+
 /-- Connected-component count is additive under disjoint sum of finite graphs. -/
 theorem natCard_connectedComponent_sum [Finite V] [Finite W] :
     Nat.card (G ⊕g H).ConnectedComponent =
@@ -139,10 +143,13 @@ noncomputable def seifertCircleCount : ℕ := D.toPDCode.stateLoopCount D.seifer
 
 theorem seifertCircleCount_def :
     D.seifertCircleCount = D.toPDCode.stateLoopCount D.seifertState := (rfl)
+
 theorem seifertCircleCount_eq_card : D.seifertCircleCount = Fintype.card D.SeifertCircle :=
   (D.toPDCode.card_resolvedCircle D.seifertState).symm
+
 theorem seifertCircleCount_eq_natCard : D.seifertCircleCount = Nat.card D.SeifertCircle := by
   rw [seifertCircleCount_eq_card, Nat.card_eq_fintype_card]
+
 theorem seifertCircleCount_eq_crossinglessComponentCount (D₀ : OrientedPDCode 0) :
     D₀.seifertCircleCount = D₀.toPDCode.crossinglessComponentCount :=
   D₀.toPDCode.stateLoopCount_eq_crossinglessComponentCount D₀.seifertState
@@ -150,13 +157,16 @@ theorem seifertCircleCount_eq_crossinglessComponentCount (D₀ : OrientedPDCode 
 @[simp] theorem seifertCircleCount_mirror : D.mirror.seifertCircleCount = D.seifertCircleCount := by
   rw [seifertCircleCount_def, seifertCircleCount_def, mirror_toPDCode, PDCode.stateLoopCount_mirror]
   congr 1; funext i; rw [seifertState_mirror, Bool.not_not]
+
 @[simp] theorem seifertCircleCount_reverse :
     D.reverse.seifertCircleCount = D.seifertCircleCount := by
   rw [seifertCircleCount_def, seifertCircleCount_def, reverse_toPDCode, seifertState_reverse]
+
 @[simp] theorem seifertCircleCount_relabel (half : Fin (4 * n) ≃ Fin (4 * m))
     (cross : Fin n ≃ Fin m) : (D.relabel half cross).seifertCircleCount = D.seifertCircleCount := by
   rw [seifertCircleCount_def, seifertCircleCount_def, relabel_toPDCode,
     PDCode.stateLoopCount_relabel, seifertState_relabel]; congr 1; funext i; simp
+
 @[simp] theorem seifertCircleCount_rotateCrossing (i : Fin n) :
     (D.rotateCrossing i).seifertCircleCount = D.seifertCircleCount := by
   rw [seifertCircleCount_def, seifertCircleCount_def, toPDCode_rotateCrossing,
@@ -166,6 +176,7 @@ private theorem seifertState_disjointUnion_left (E : OrientedPDCode m) :
     (D.disjointUnion E).seifertState ∘ Fin.castAdd m = D.seifertState := by
   funext i; rw [Function.comp_apply, Bool.eq_iff_iff, seifertState_eq_true_iff,
     seifertState_eq_true_iff, crossingSign_disjointUnion_castAdd]
+
 private theorem seifertState_disjointUnion_right (E : OrientedPDCode m) :
     (D.disjointUnion E).seifertState ∘ Fin.natAdd n = E.seifertState := by
   funext i; rw [Function.comp_apply, Bool.eq_iff_iff, seifertState_eq_true_iff,
@@ -182,9 +193,13 @@ section SlotPairing
 variable {n : ℕ} (D : OrientedPDCode n)
 
 private theorem sF0 : slotSmoothing false 0 = 3 := by simp only [slotSmoothing_false]; decide
+
 private theorem sF1 : slotSmoothing false 1 = 2 := by simp only [slotSmoothing_false]; decide
+
 private theorem sF2 : slotSmoothing false 2 = 1 := by simp only [slotSmoothing_false]; decide
+
 private theorem sT0 : slotSmoothing true 0 = 1 := by simp only [slotSmoothing_true]; decide
+
 private theorem sT2 : slotSmoothing true 2 = 3 := by simp only [slotSmoothing_true]; decide
 
 private theorem crossingCircle_slot_eq_zero_or_two (i : Fin n) :
@@ -235,19 +250,24 @@ variable {n : ℕ} (D : OrientedPDCode n)
 /-- The **Seifert graph** $\Gamma(D)$ of `D`: distinct Seifert circles joined by a crossing. -/
 def seifertGraph : SimpleGraph D.SeifertCircle :=
   SimpleGraph.fromRel fun u v ↦ ∃ i : Fin n, u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧
+
 /-- The **positive Seifert subgraph** $\Gamma_+(D)$, keeping only positive crossing edges. -/
 def posSeifertGraph : SimpleGraph D.SeifertCircle :=
   SimpleGraph.fromRel fun u v ↦
     ∃ i : Fin n, D.crossingSign i = 1 ∧ u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧
+
 /-- The **negative Seifert subgraph** $\Gamma_-(D)$, keeping only negative crossing edges. -/
 def negSeifertGraph : SimpleGraph D.SeifertCircle :=
   SimpleGraph.fromRel fun u v ↦
     ∃ i : Fin n, D.crossingSign i = -1 ∧ u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧
+
 theorem seifertGraph_def : D.seifertGraph = SimpleGraph.fromRel fun u v ↦
     ∃ i : Fin n, u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧ := (rfl)
+
 theorem posSeifertGraph_def : D.posSeifertGraph = SimpleGraph.fromRel fun u v ↦
     ∃ i : Fin n, D.crossingSign i = 1 ∧
       u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧ := (rfl)
+
 theorem negSeifertGraph_def : D.negSeifertGraph = SimpleGraph.fromRel fun u v ↦
     ∃ i : Fin n, D.crossingSign i = -1 ∧
       u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧ := (rfl)
@@ -258,28 +278,34 @@ private theorem fromRel_signed_adj {α ι : Type*} (P : ι → Prop) (a b : ι �
   simp only [SimpleGraph.fromRel_adj, and_congr_right_iff]; refine fun _ ↦ ⟨?_, ?_⟩
   · rintro (⟨i, hP, h⟩ | ⟨i, hP, h⟩) <;> [exact ⟨i, hP, .inl h⟩; exact ⟨i, hP, .inr h⟩]
   · rintro ⟨i, hP, h | h⟩ <;> [exact .inl ⟨i, hP, h⟩; exact .inr ⟨i, hP, h⟩]
+
 @[simp] theorem seifertGraph_adj {u v : D.SeifertCircle} :
     D.seifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n,
       (u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧) ∨
       (v = .inl ⟦D.crossing i 0⟧ ∧ u = .inl ⟦D.crossing i 2⟧) := by simp [seifertGraph, exists_or]
+
 @[simp] theorem posSeifertGraph_adj {u v : D.SeifertCircle} :
     D.posSeifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n, D.crossingSign i = 1 ∧
       ((u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧) ∨
       (v = .inl ⟦D.crossing i 0⟧ ∧ u = .inl ⟦D.crossing i 2⟧)) := fromRel_signed_adj _ _ _
+
 @[simp] theorem negSeifertGraph_adj {u v : D.SeifertCircle} :
     D.negSeifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n, D.crossingSign i = -1 ∧
       ((u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧) ∨
       (v = .inl ⟦D.crossing i 0⟧ ∧ u = .inl ⟦D.crossing i 2⟧)) := fromRel_signed_adj _ _ _
+
 theorem seifertGraph_adj_iff_slot (k : Fin 4) {u v : D.SeifertCircle} :
     D.seifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n,
       (u = .inl ⟦D.crossing i k⟧ ∧ v = .inl ⟦D.crossing i (k + 2)⟧) ∨
       (v = .inl ⟦D.crossing i k⟧ ∧ u = .inl ⟦D.crossing i (k + 2)⟧) := by
   rw [seifertGraph_adj]; simp only [seifertCircle_crossing_pair_iff]
+
 theorem posSeifertGraph_adj_iff_slot (k : Fin 4) {u v : D.SeifertCircle} :
     D.posSeifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n, D.crossingSign i = 1 ∧
       ((u = .inl ⟦D.crossing i k⟧ ∧ v = .inl ⟦D.crossing i (k + 2)⟧) ∨
       (v = .inl ⟦D.crossing i k⟧ ∧ u = .inl ⟦D.crossing i (k + 2)⟧)) := by
   rw [posSeifertGraph_adj]; simp only [seifertCircle_crossing_pair_iff]
+
 theorem negSeifertGraph_adj_iff_slot (k : Fin 4) {u v : D.SeifertCircle} :
     D.negSeifertGraph.Adj u v ↔ u ≠ v ∧ ∃ i : Fin n, D.crossingSign i = -1 ∧
       ((u = .inl ⟦D.crossing i k⟧ ∧ v = .inl ⟦D.crossing i (k + 2)⟧) ∨
@@ -290,17 +316,22 @@ private theorem reachable_of_ne_imp_adj {α : Type*} {G : SimpleGraph α} {u v :
     (h : u ≠ v → G.Adj u v) : G.Reachable u v := by
   by_cases huv : u = v; · rw [huv]
   · exact (h huv).reachable
+
 theorem seifertGraph_reachable_crossing (i : Fin n) :
     D.seifertGraph.Reachable (.inl ⟦D.crossing i 0⟧) (.inl ⟦D.crossing i 2⟧) :=
   reachable_of_ne_imp_adj fun h ↦ D.seifertGraph_adj.mpr ⟨h, i, .inl ⟨rfl, rfl⟩⟩
+
 theorem posSeifertGraph_reachable_crossing (i : Fin n) (hi : D.crossingSign i = 1) :
     D.posSeifertGraph.Reachable (.inl ⟦D.crossing i 0⟧) (.inl ⟦D.crossing i 2⟧) :=
   reachable_of_ne_imp_adj fun h ↦ D.posSeifertGraph_adj.mpr ⟨h, i, hi, .inl ⟨rfl, rfl⟩⟩
+
 theorem negSeifertGraph_reachable_crossing (i : Fin n) (hi : D.crossingSign i = -1) :
     D.negSeifertGraph.Reachable (.inl ⟦D.crossing i 0⟧) (.inl ⟦D.crossing i 2⟧) :=
   reachable_of_ne_imp_adj fun h ↦ D.negSeifertGraph_adj.mpr ⟨h, i, hi, .inl ⟨rfl, rfl⟩⟩
+
 theorem posSeifertGraph_le_seifertGraph : D.posSeifertGraph ≤ D.seifertGraph := fun _ _ h ↦ by
   rw [posSeifertGraph_adj] at h; rw [seifertGraph_adj]; exact ⟨h.1, let ⟨i, _, hi⟩ := h.2; ⟨i, hi⟩⟩
+
 theorem negSeifertGraph_le_seifertGraph : D.negSeifertGraph ≤ D.seifertGraph := fun _ _ h ↦ by
   rw [negSeifertGraph_adj] at h; rw [seifertGraph_adj]; exact ⟨h.1, let ⟨i, _, hi⟩ := h.2; ⟨i, hi⟩⟩
 
@@ -314,18 +345,25 @@ theorem posSeifertGraph_sup_negSeifertGraph :
   rcases D.crossingSign_eq_one_or_neg_one i with hpos | hneg
   · exact .inl ⟨hne, i, hpos, hi⟩
   · exact .inr ⟨hne, i, hneg, hi⟩
+
 @[simp] theorem seifertGraph_eq_bot_of_zero_crossings (D₀ : OrientedPDCode 0) :
     D₀.seifertGraph = ⊥ := by ext u v; simp
+
 @[simp] theorem posSeifertGraph_eq_bot_of_zero_crossings (D₀ : OrientedPDCode 0) :
     D₀.posSeifertGraph = ⊥ := by ext u v; simp
+
 @[simp] theorem negSeifertGraph_eq_bot_of_zero_crossings (D₀ : OrientedPDCode 0) :
     D₀.negSeifertGraph = ⊥ := by ext u v; simp
+
 theorem posSeifertGraph_eq_seifertGraph_of_all_pos (h : ∀ i, D.crossingSign i = 1) :
     D.posSeifertGraph = D.seifertGraph := by ext u v; simp [h]
+
 theorem negSeifertGraph_eq_bot_of_all_pos (h : ∀ i, D.crossingSign i = 1) :
     D.negSeifertGraph = ⊥ := by ext u v; simp [h]
+
 theorem negSeifertGraph_eq_seifertGraph_of_all_neg (h : ∀ i, D.crossingSign i = -1) :
     D.negSeifertGraph = D.seifertGraph := by ext u v; simp [h]
+
 theorem posSeifertGraph_eq_bot_of_all_neg (h : ∀ i, D.crossingSign i = -1) :
     D.posSeifertGraph = ⊥ := by ext u v; simp [h]
 end SeifertGraphs
@@ -335,31 +373,41 @@ variable {n : ℕ} (D : OrientedPDCode n)
 
 /-- The number of connected components $O(D)$ of the Seifert graph $\Gamma(D)$. -/
 noncomputable def seifertComponentCount : ℕ := Nat.card D.seifertGraph.ConnectedComponent
+
 /-- The number of connected components $O_+(D)$ of $\Gamma_+(D)$ (deleting negative crossings). -/
 noncomputable def posSeifertComponentCount : ℕ := Nat.card D.posSeifertGraph.ConnectedComponent
+
 /-- The number of connected components $O_-(D)$ of $\Gamma_-(D)$ (deleting positive crossings). -/
 noncomputable def negSeifertComponentCount : ℕ := Nat.card D.negSeifertGraph.ConnectedComponent
 
 theorem seifertComponentCount_def :
     D.seifertComponentCount = Nat.card D.seifertGraph.ConnectedComponent := (rfl)
+
 theorem posSeifertComponentCount_def :
     D.posSeifertComponentCount = Nat.card D.posSeifertGraph.ConnectedComponent := (rfl)
+
 theorem negSeifertComponentCount_def :
     D.negSeifertComponentCount = Nat.card D.negSeifertGraph.ConnectedComponent := (rfl)
+
 theorem seifertComponentCount_eq_card [Fintype D.seifertGraph.ConnectedComponent] :
     D.seifertComponentCount = Fintype.card D.seifertGraph.ConnectedComponent :=
   Nat.card_eq_fintype_card
+
 theorem posSeifertComponentCount_eq_card [Fintype D.posSeifertGraph.ConnectedComponent] :
     D.posSeifertComponentCount = Fintype.card D.posSeifertGraph.ConnectedComponent :=
   Nat.card_eq_fintype_card
+
 theorem negSeifertComponentCount_eq_card [Fintype D.negSeifertGraph.ConnectedComponent] :
     D.negSeifertComponentCount = Fintype.card D.negSeifertGraph.ConnectedComponent :=
   Nat.card_eq_fintype_card
+
 theorem seifertComponentCount_eq_one_iff : D.seifertComponentCount = 1 ↔ D.seifertGraph.Connected :=
   SimpleGraph.card_connectedComponent_eq_one_iff
+
 theorem posSeifertComponentCount_eq_one_iff :
     D.posSeifertComponentCount = 1 ↔ D.posSeifertGraph.Connected :=
   SimpleGraph.card_connectedComponent_eq_one_iff
+
 theorem negSeifertComponentCount_eq_one_iff :
     D.negSeifertComponentCount = 1 ↔ D.negSeifertGraph.Connected :=
   SimpleGraph.card_connectedComponent_eq_one_iff
@@ -368,18 +416,23 @@ theorem negSeifertComponentCount_eq_one_iff :
 theorem seifertComponentCount_le_posSeifertComponentCount :
     D.seifertComponentCount ≤ D.posSeifertComponentCount :=
   SimpleGraph.ConnectedComponent.card_le_card_of_le D.posSeifertGraph_le_seifertGraph
+
 /-- Deleting positive crossings cannot decrease the component count: $O(D) \le O_-(D)$. -/
 theorem seifertComponentCount_le_negSeifertComponentCount :
     D.seifertComponentCount ≤ D.negSeifertComponentCount :=
   SimpleGraph.ConnectedComponent.card_le_card_of_le D.negSeifertGraph_le_seifertGraph
+
 private theorem natCard_cc_le_seifertCircleCount (G : SimpleGraph D.SeifertCircle) :
     Nat.card G.ConnectedComponent ≤ D.seifertCircleCount := by
   rw [seifertCircleCount_eq_natCard, ← SimpleGraph.natCard_connectedComponent_bot D.SeifertCircle]
   exact SimpleGraph.ConnectedComponent.card_le_card_of_le bot_le
+
 theorem posSeifertComponentCount_le_seifertCircleCount :
     D.posSeifertComponentCount ≤ D.seifertCircleCount := D.natCard_cc_le_seifertCircleCount _
+
 theorem negSeifertComponentCount_le_seifertCircleCount :
     D.negSeifertComponentCount ≤ D.seifertCircleCount := D.natCard_cc_le_seifertCircleCount _
+
 theorem seifertComponentCount_le_seifertCircleCount :
     D.seifertComponentCount ≤ D.seifertCircleCount := D.natCard_cc_le_seifertCircleCount _
 
@@ -388,10 +441,12 @@ theorem seifertComponentCount_pos_of_nonempty (h : Nonempty D.SeifertCircle) :
   have : Nonempty D.seifertGraph.ConnectedComponent :=
     SimpleGraph.nonempty_connectedComponent_iff.mpr h
   exact Nat.card_pos
+
 theorem posSeifertComponentCount_pos_of_nonempty (h : Nonempty D.SeifertCircle) :
     0 < D.posSeifertComponentCount :=
   (D.seifertComponentCount_pos_of_nonempty h).trans_le
     D.seifertComponentCount_le_posSeifertComponentCount
+
 theorem negSeifertComponentCount_pos_of_nonempty (h : Nonempty D.SeifertCircle) :
     0 < D.negSeifertComponentCount :=
   (D.seifertComponentCount_pos_of_nonempty h).trans_le
@@ -401,14 +456,17 @@ theorem posSeifertComponentCount_eq_seifertComponentCount_of_all_pos
     (h : ∀ i, D.crossingSign i = 1) : D.posSeifertComponentCount = D.seifertComponentCount := by
   rw [posSeifertComponentCount_def, seifertComponentCount_def,
     D.posSeifertGraph_eq_seifertGraph_of_all_pos h]
+
 theorem negSeifertComponentCount_eq_seifertCircleCount_of_all_pos (h : ∀ i, D.crossingSign i = 1) :
     D.negSeifertComponentCount = D.seifertCircleCount := by
   rw [negSeifertComponentCount_def, D.negSeifertGraph_eq_bot_of_all_pos h,
     SimpleGraph.natCard_connectedComponent_bot, seifertCircleCount_eq_natCard]
+
 theorem negSeifertComponentCount_eq_seifertComponentCount_of_all_neg
     (h : ∀ i, D.crossingSign i = -1) : D.negSeifertComponentCount = D.seifertComponentCount := by
   rw [negSeifertComponentCount_def, seifertComponentCount_def,
     D.negSeifertGraph_eq_seifertGraph_of_all_neg h]
+
 theorem posSeifertComponentCount_eq_seifertCircleCount_of_all_neg (h : ∀ i, D.crossingSign i = -1) :
     D.posSeifertComponentCount = D.seifertCircleCount := by
   rw [posSeifertComponentCount_def, D.posSeifertGraph_eq_bot_of_all_neg h,
@@ -419,12 +477,15 @@ private theorem natCard_eq_crossingless_of_bot (D₀ : OrientedPDCode 0)
     Nat.card G.ConnectedComponent = D₀.toPDCode.crossinglessComponentCount := by
   rw [hG, SimpleGraph.natCard_connectedComponent_bot, ← seifertCircleCount_eq_natCard,
     seifertCircleCount_eq_crossinglessComponentCount]
+
 theorem seifertComponentCount_eq_crossinglessComponentCount (D₀ : OrientedPDCode 0) :
     D₀.seifertComponentCount = D₀.toPDCode.crossinglessComponentCount :=
   natCard_eq_crossingless_of_bot D₀ D₀.seifertGraph_eq_bot_of_zero_crossings
+
 theorem posSeifertComponentCount_eq_crossinglessComponentCount (D₀ : OrientedPDCode 0) :
     D₀.posSeifertComponentCount = D₀.toPDCode.crossinglessComponentCount :=
   natCard_eq_crossingless_of_bot D₀ D₀.posSeifertGraph_eq_bot_of_zero_crossings
+
 theorem negSeifertComponentCount_eq_crossinglessComponentCount (D₀ : OrientedPDCode 0) :
     D₀.negSeifertComponentCount = D₀.toPDCode.crossinglessComponentCount :=
   natCard_eq_crossingless_of_bot D₀ D₀.negSeifertGraph_eq_bot_of_zero_crossings
@@ -450,6 +511,7 @@ theorem seifertComponentCount_eq_of_labels {ι : Type*} (f : D.SeifertCircle →
   D.signedComponentCount_eq_of_labels (fun _ ↦ True)
     (fun _ _ h ↦ let ⟨_, i, hi⟩ := D.seifertGraph_adj.mp h; ⟨i, trivial, hi⟩)
     f hsurj (fun i _ ↦ hcross i) hreach
+
 /-- Compute `D.posSeifertComponentCount` from a surjective labelling across positive crossings. -/
 theorem posSeifertComponentCount_eq_of_labels {ι : Type*} (f : D.SeifertCircle → ι)
     (hsurj : Function.Surjective f)
@@ -459,6 +521,7 @@ theorem posSeifertComponentCount_eq_of_labels {ι : Type*} (f : D.SeifertCircle 
     D.posSeifertComponentCount = Nat.card ι :=
   D.signedComponentCount_eq_of_labels (· = 1) (fun _ _ h ↦ (D.posSeifertGraph_adj.mp h).2)
     f hsurj hcross hreach
+
 /-- Compute `D.negSeifertComponentCount` from a surjective labelling across negative crossings. -/
 theorem negSeifertComponentCount_eq_of_labels {ι : Type*} (f : D.SeifertCircle → ι)
     (hsurj : Function.Surjective f)
@@ -476,8 +539,10 @@ variable {n m : ℕ}
 private abbrev CrossingPair (D : OrientedPDCode n) (i : Fin n) (u v : D.SeifertCircle) : Prop :=
   (u = .inl ⟦D.crossing i 0⟧ ∧ v = .inl ⟦D.crossing i 2⟧) ∨
     (v = .inl ⟦D.crossing i 0⟧ ∧ u = .inl ⟦D.crossing i 2⟧)
+
 private abbrev SignedAdj (D : OrientedPDCode n) (P : ℤ → Prop) (u v : D.SeifertCircle) : Prop :=
   u ≠ v ∧ ∃ i : Fin n, P (D.crossingSign i) ∧ CrossingPair D i u v
+
 private abbrev PairEquiv {D₁ : OrientedPDCode n} {D₂ : OrientedPDCode m}
     (e : D₁.SeifertCircle ≃ D₂.SeifertCircle) (cross : Fin n ≃ Fin m) : Prop :=
   ∀ i u v, CrossingPair D₂ (cross i) (e u) (e v) ↔ CrossingPair D₁ i u v
@@ -531,12 +596,14 @@ private def mkSeifertIso {D₁ : OrientedPDCode n} {D₂ : OrientedPDCode m}
     D₁.seifertGraph ≃g D₂.seifertGraph :=
   mkIso e cross (fun _ ↦ True) (fun _ ↦ True) (seifertGraph_adj_true _) (seifertGraph_adj_true _)
     (fun _ ↦ Iff.rfl) hp
+
 private def mkPosIso {D₁ : OrientedPDCode n} {D₂ : OrientedPDCode m}
     (e : D₁.SeifertCircle ≃ D₂.SeifertCircle) (cross : Fin n ≃ Fin m)
     (hsign : ∀ i, D₂.crossingSign (cross i) = D₁.crossingSign i) (hp : PairEquiv e cross) :
     D₁.posSeifertGraph ≃g D₂.posSeifertGraph :=
   mkIso e cross (· = 1) (· = 1) (fun _ _ ↦ posSeifertGraph_adj _) (fun _ _ ↦ posSeifertGraph_adj _)
     (fun i ↦ by rw [hsign]) hp
+
 private def mkNegIso {D₁ : OrientedPDCode n} {D₂ : OrientedPDCode m}
     (e : D₁.SeifertCircle ≃ D₂.SeifertCircle) (cross : Fin n ≃ Fin m)
     (hsign : ∀ i, D₂.crossingSign (cross i) = D₁.crossingSign i) (hp : PairEquiv e cross) :
@@ -550,30 +617,38 @@ variable (D : OrientedPDCode n)
 def mirrorSeifertCircleEquiv : D.mirror.SeifertCircle ≃ D.SeifertCircle :=
   mkSeifertEquiv (Equiv.refl _) (by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp [mirror_toPDCode, PDCode.statePerm_mirror])
+
 @[simp] theorem mirrorSeifertCircleEquiv_inl_mk (x : Fin (4 * n)) :
     D.mirrorSeifertCircleEquiv (.inl ⟦x⟧) = .inl ⟦x⟧ := mkSeifertEquiv_inl_mk _ _ _ _ x
+
 private theorem mirror_pair_iff : PairEquiv D.mirrorSeifertCircleEquiv (Equiv.refl _) :=
   pair_iff_of_map _ (Equiv.refl _) (Equiv.refl _) (fun _ _ ↦ by simp)
     D.mirrorSeifertCircleEquiv_inl_mk
+
 /-- Mirroring induces `D.mirror.seifertGraph ≃g D.seifertGraph`. -/
 def mirrorSeifertGraphIso : D.mirror.seifertGraph ≃g D.seifertGraph :=
   mkSeifertIso D.mirrorSeifertCircleEquiv (Equiv.refl _) D.mirror_pair_iff
+
 /-- Mirroring induces `D.mirror.posSeifertGraph ≃g D.negSeifertGraph`. -/
 def mirrorPosSeifertGraphIso : D.mirror.posSeifertGraph ≃g D.negSeifertGraph :=
   mkIso D.mirrorSeifertCircleEquiv (Equiv.refl _) (· = 1) (· = -1) (fun _ _ ↦ posSeifertGraph_adj _)
     (fun _ _ ↦ negSeifertGraph_adj _)
     (fun i ↦ by simp only [Equiv.refl_apply, crossingSign_mirror]; omega) D.mirror_pair_iff
+
 /-- Mirroring induces `D.mirror.negSeifertGraph ≃g D.posSeifertGraph`. -/
 def mirrorNegSeifertGraphIso : D.mirror.negSeifertGraph ≃g D.posSeifertGraph :=
   mkIso D.mirrorSeifertCircleEquiv (Equiv.refl _) (· = -1) (· = 1) (fun _ _ ↦ negSeifertGraph_adj _)
     (fun _ _ ↦ posSeifertGraph_adj _)
     (fun i ↦ by simp only [Equiv.refl_apply, crossingSign_mirror]; omega) D.mirror_pair_iff
+
 @[simp] theorem seifertComponentCount_mirror :
     D.mirror.seifertComponentCount = D.seifertComponentCount :=
   Nat.card_congr D.mirrorSeifertGraphIso.connectedComponentEquiv
+
 @[simp] theorem posSeifertComponentCount_mirror :
     D.mirror.posSeifertComponentCount = D.negSeifertComponentCount :=
   Nat.card_congr D.mirrorPosSeifertGraphIso.connectedComponentEquiv
+
 @[simp] theorem negSeifertComponentCount_mirror :
     D.mirror.negSeifertComponentCount = D.posSeifertComponentCount :=
   Nat.card_congr D.mirrorNegSeifertGraphIso.connectedComponentEquiv
@@ -584,26 +659,34 @@ variable (D : OrientedPDCode n)
 /-- Canonical bijection `D.reverse.SeifertCircle ≃ D.SeifertCircle`. -/
 def reverseSeifertCircleEquiv : D.reverse.SeifertCircle ≃ D.SeifertCircle :=
   mkSeifertEquiv (Equiv.refl _) (by simp) (fun _ ↦ by simp) (fun _ ↦ by simp [seifertState_reverse])
+
 @[simp] theorem reverseSeifertCircleEquiv_inl_mk (x : Fin (4 * n)) :
     D.reverseSeifertCircleEquiv (.inl ⟦x⟧) = .inl ⟦x⟧ := mkSeifertEquiv_inl_mk _ _ _ _ x
+
 private theorem reverse_pair_iff : PairEquiv D.reverseSeifertCircleEquiv (Equiv.refl _) :=
   pair_iff_of_map _ (Equiv.refl _) (Equiv.refl _) (fun _ _ ↦ by simp)
     D.reverseSeifertCircleEquiv_inl_mk
+
 /-- Global orientation reversal induces `D.reverse.seifertGraph ≃g D.seifertGraph`. -/
 def reverseSeifertGraphIso : D.reverse.seifertGraph ≃g D.seifertGraph :=
   mkSeifertIso D.reverseSeifertCircleEquiv (Equiv.refl _) D.reverse_pair_iff
+
 /-- Global orientation reversal induces `D.reverse.posSeifertGraph ≃g D.posSeifertGraph`. -/
 def reversePosSeifertGraphIso : D.reverse.posSeifertGraph ≃g D.posSeifertGraph :=
   mkPosIso D.reverseSeifertCircleEquiv (Equiv.refl _) (fun _ ↦ by simp) D.reverse_pair_iff
+
 /-- Global orientation reversal induces `D.reverse.negSeifertGraph ≃g D.negSeifertGraph`. -/
 def reverseNegSeifertGraphIso : D.reverse.negSeifertGraph ≃g D.negSeifertGraph :=
   mkNegIso D.reverseSeifertCircleEquiv (Equiv.refl _) (fun _ ↦ by simp) D.reverse_pair_iff
+
 @[simp] theorem seifertComponentCount_reverse :
     D.reverse.seifertComponentCount = D.seifertComponentCount :=
   Nat.card_congr D.reverseSeifertGraphIso.connectedComponentEquiv
+
 @[simp] theorem posSeifertComponentCount_reverse :
     D.reverse.posSeifertComponentCount = D.posSeifertComponentCount :=
   Nat.card_congr D.reversePosSeifertGraphIso.connectedComponentEquiv
+
 @[simp] theorem negSeifertComponentCount_reverse :
     D.reverse.negSeifertComponentCount = D.negSeifertComponentCount :=
   Nat.card_congr D.reverseNegSeifertGraphIso.connectedComponentEquiv
@@ -617,29 +700,37 @@ def relabelSeifertCircleEquiv : D.SeifertCircle ≃ (D.relabel half cross).Seife
     have hs : (D.seifertState ∘ cross.symm) ∘ cross = D.seifertState := by funext i; simp
     simp [relabel_toPDCode, PDCode.statePerm_relabel, seifertState_relabel, hs,
       Equiv.permCongr_apply]
+
 @[simp] theorem relabelSeifertCircleEquiv_inl_mk (x : Fin (4 * n)) :
     D.relabelSeifertCircleEquiv half cross (.inl ⟦x⟧) = .inl ⟦half x⟧ :=
   mkSeifertEquiv_inl_mk _ _ _ _ x
+
 private theorem relabel_pair_iff : PairEquiv (D.relabelSeifertCircleEquiv half cross) cross :=
   pair_iff_of_map _ half cross (fun _ _ ↦ by simp [relabel_toPDCode])
     (D.relabelSeifertCircleEquiv_inl_mk half cross)
+
 /-- Relabelling induces `D.seifertGraph ≃g (D.relabel half cross).seifertGraph`. -/
 def relabelSeifertGraphIso : D.seifertGraph ≃g (D.relabel half cross).seifertGraph :=
   mkSeifertIso (D.relabelSeifertCircleEquiv half cross) cross (D.relabel_pair_iff half cross)
+
 /-- Relabelling induces `D.posSeifertGraph ≃g (D.relabel half cross).posSeifertGraph`. -/
 def relabelPosSeifertGraphIso : D.posSeifertGraph ≃g (D.relabel half cross).posSeifertGraph :=
   mkPosIso (D.relabelSeifertCircleEquiv half cross) cross (fun _ ↦ by simp [crossingSign_relabel])
     (D.relabel_pair_iff half cross)
+
 /-- Relabelling induces `D.negSeifertGraph ≃g (D.relabel half cross).negSeifertGraph`. -/
 def relabelNegSeifertGraphIso : D.negSeifertGraph ≃g (D.relabel half cross).negSeifertGraph :=
   mkNegIso (D.relabelSeifertCircleEquiv half cross) cross (fun _ ↦ by simp [crossingSign_relabel])
     (D.relabel_pair_iff half cross)
+
 @[simp] theorem seifertComponentCount_relabel :
     (D.relabel half cross).seifertComponentCount = D.seifertComponentCount :=
   (Nat.card_congr (D.relabelSeifertGraphIso half cross).connectedComponentEquiv).symm
+
 @[simp] theorem posSeifertComponentCount_relabel :
     (D.relabel half cross).posSeifertComponentCount = D.posSeifertComponentCount :=
   (Nat.card_congr (D.relabelPosSeifertGraphIso half cross).connectedComponentEquiv).symm
+
 @[simp] theorem negSeifertComponentCount_relabel :
     (D.relabel half cross).negSeifertComponentCount = D.negSeifertComponentCount :=
   (Nat.card_congr (D.relabelNegSeifertGraphIso half cross).connectedComponentEquiv).symm
@@ -651,8 +742,10 @@ variable (D : OrientedPDCode n) (i : Fin n)
 def rotateCrossingSeifertCircleEquiv : D.SeifertCircle ≃ (D.rotateCrossing i).SeifertCircle :=
   mkSeifertEquiv (Equiv.refl _) (by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp [seifertState_rotateCrossing])
+
 @[simp] theorem rotateCrossingSeifertCircleEquiv_inl_mk (x : Fin (4 * n)) :
     D.rotateCrossingSeifertCircleEquiv i (.inl ⟦x⟧) = .inl ⟦x⟧ := mkSeifertEquiv_inl_mk _ _ _ _ x
+
 private theorem rotateCrossing_pair_iff :
     PairEquiv (D.rotateCrossingSeifertCircleEquiv i) (Equiv.refl _) := fun j u v ↦ by
   by_cases hji : j = i
@@ -669,23 +762,29 @@ private theorem rotateCrossing_pair_iff :
     simp only [Equiv.refl_apply, CrossingPair, hc,
       ← rotateCrossingSeifertCircleEquiv_inl_mk D i (D.crossing j _),
       (D.rotateCrossingSeifertCircleEquiv i).apply_eq_iff_eq]
+
 /-- Rotating crossing `i` induces `D.seifertGraph ≃g (D.rotateCrossing i).seifertGraph`. -/
 def rotateCrossingSeifertGraphIso : D.seifertGraph ≃g (D.rotateCrossing i).seifertGraph :=
   mkSeifertIso (D.rotateCrossingSeifertCircleEquiv i) (Equiv.refl _) (rotateCrossing_pair_iff D i)
+
 /-- Rotating crossing `i` induces `D.posSeifertGraph ≃g (D.rotateCrossing i).posSeifertGraph`. -/
 def rotateCrossingPosSeifertGraphIso : D.posSeifertGraph ≃g (D.rotateCrossing i).posSeifertGraph :=
   mkPosIso (D.rotateCrossingSeifertCircleEquiv i) (Equiv.refl _) (fun _ ↦ by simp)
     (rotateCrossing_pair_iff D i)
+
 /-- Rotating crossing `i` induces `D.negSeifertGraph ≃g (D.rotateCrossing i).negSeifertGraph`. -/
 def rotateCrossingNegSeifertGraphIso : D.negSeifertGraph ≃g (D.rotateCrossing i).negSeifertGraph :=
   mkNegIso (D.rotateCrossingSeifertCircleEquiv i) (Equiv.refl _) (fun _ ↦ by simp)
     (rotateCrossing_pair_iff D i)
+
 @[simp] theorem seifertComponentCount_rotateCrossing :
     (D.rotateCrossing i).seifertComponentCount = D.seifertComponentCount :=
   (Nat.card_congr (D.rotateCrossingSeifertGraphIso i).connectedComponentEquiv).symm
+
 @[simp] theorem posSeifertComponentCount_rotateCrossing :
     (D.rotateCrossing i).posSeifertComponentCount = D.posSeifertComponentCount :=
   (Nat.card_congr (D.rotateCrossingPosSeifertGraphIso i).connectedComponentEquiv).symm
+
 @[simp] theorem negSeifertComponentCount_rotateCrossing :
     (D.rotateCrossing i).negSeifertComponentCount = D.negSeifertComponentCount :=
   (Nat.card_congr (D.rotateCrossingNegSeifertGraphIso i).connectedComponentEquiv).symm
@@ -707,10 +806,12 @@ def disjointUnionSeifertCircleEquiv :
         (fun _ ↦ by rw [seifertState_disjointUnion_left]; rfl)).resolvedCircleCongr.sumCongr
       (mkSmoothingEquiv (Equiv.refl _) rfl (fun _ ↦ rfl)
         (fun _ ↦ by rw [seifertState_disjointUnion_right]; rfl)).resolvedCircleCongr)
+
 @[simp] theorem disjointUnionSeifertCircleEquiv_inl_mk_inl (x : Fin (4 * n)) :
     D.disjointUnionSeifertCircleEquiv E
       (.inl ⟦disjointUnionHalfEdgeEquiv n m (.inl x)⟧) = .inl (.inl ⟦x⟧) := by
   simp [disjointUnionSeifertCircleEquiv, mkSmoothingEquiv]
+
 @[simp] theorem disjointUnionSeifertCircleEquiv_inl_mk_inr (y : Fin (4 * m)) :
     D.disjointUnionSeifertCircleEquiv E
       (.inl ⟦disjointUnionHalfEdgeEquiv n m (.inr y)⟧) = .inr (.inl ⟦y⟧) := by
@@ -747,11 +848,13 @@ def disjointUnionSeifertGraphIso :
     (D.disjointUnion E).seifertGraph ≃g (D.seifertGraph ⊕g E.seifertGraph) :=
   mkDisjointUnionIso D E (fun _ ↦ True) (seifertGraph_adj_true _) (seifertGraph_adj_true _)
     (seifertGraph_adj_true _)
+
 /-- `(D.disjointUnion E).posSeifertGraph ≃g D.posSeifertGraph ⊕g E.posSeifertGraph`. -/
 def disjointUnionPosSeifertGraphIso :
     (D.disjointUnion E).posSeifertGraph ≃g (D.posSeifertGraph ⊕g E.posSeifertGraph) :=
   mkDisjointUnionIso D E (· = 1) (fun _ _ ↦ posSeifertGraph_adj _)
     (fun _ _ ↦ posSeifertGraph_adj _) (fun _ _ ↦ posSeifertGraph_adj _)
+
 /-- `(D.disjointUnion E).negSeifertGraph ≃g D.negSeifertGraph ⊕g E.negSeifertGraph`. -/
 def disjointUnionNegSeifertGraphIso :
     (D.disjointUnion E).negSeifertGraph ≃g (D.negSeifertGraph ⊕g E.negSeifertGraph) :=
@@ -763,14 +866,17 @@ private theorem natCard_sum_of_iso {V₁ V₂ V₃ : Type*} [Finite V₁] [Finit
     Nat.card G₃.ConnectedComponent =
       Nat.card G₁.ConnectedComponent + Nat.card G₂.ConnectedComponent := by
   rw [Nat.card_congr e.connectedComponentEquiv, SimpleGraph.natCard_connectedComponent_sum]
+
 @[simp] theorem seifertComponentCount_disjointUnion :
     (D.disjointUnion E).seifertComponentCount =
       D.seifertComponentCount + E.seifertComponentCount :=
   natCard_sum_of_iso (D.disjointUnionSeifertGraphIso E)
+
 @[simp] theorem posSeifertComponentCount_disjointUnion :
     (D.disjointUnion E).posSeifertComponentCount =
       D.posSeifertComponentCount + E.posSeifertComponentCount :=
   natCard_sum_of_iso (D.disjointUnionPosSeifertGraphIso E)
+
 @[simp] theorem negSeifertComponentCount_disjointUnion :
     (D.disjointUnion E).negSeifertComponentCount =
       D.negSeifertComponentCount + E.negSeifertComponentCount :=
@@ -782,25 +888,33 @@ section Benchmarks
 
 private theorem empty_crossingless : empty.toPDCode.crossinglessComponentCount = 0 := by
   rw [← empty.card_crossinglessComponents]; simp
+
 private theorem unknot_crossingless (o : Bool) :
     (unknot o).toPDCode.crossinglessComponentCount = 1 := by
   rw [← (unknot o).card_crossinglessComponents]; simp
 
 @[simp] theorem seifertCircleCount_empty : empty.seifertCircleCount = 0 :=
   empty.seifertCircleCount_eq_crossinglessComponentCount.trans empty_crossingless
+
 @[simp] theorem seifertComponentCount_empty : empty.seifertComponentCount = 0 :=
   empty.seifertComponentCount_eq_crossinglessComponentCount.trans empty_crossingless
+
 @[simp] theorem posSeifertComponentCount_empty : empty.posSeifertComponentCount = 0 :=
   empty.posSeifertComponentCount_eq_crossinglessComponentCount.trans empty_crossingless
+
 @[simp] theorem negSeifertComponentCount_empty : empty.negSeifertComponentCount = 0 :=
   empty.negSeifertComponentCount_eq_crossinglessComponentCount.trans empty_crossingless
+
 @[simp] theorem seifertCircleCount_unknot (o : Bool) : (unknot o).seifertCircleCount = 1 :=
   (unknot o).seifertCircleCount_eq_crossinglessComponentCount.trans (unknot_crossingless o)
+
 @[simp] theorem seifertComponentCount_unknot (o : Bool) : (unknot o).seifertComponentCount = 1 :=
   (unknot o).seifertComponentCount_eq_crossinglessComponentCount.trans (unknot_crossingless o)
+
 @[simp] theorem posSeifertComponentCount_unknot (o : Bool) :
     (unknot o).posSeifertComponentCount = 1 :=
   (unknot o).posSeifertComponentCount_eq_crossinglessComponentCount.trans (unknot_crossingless o)
+
 @[simp] theorem negSeifertComponentCount_unknot (o : Bool) :
     (unknot o).negSeifertComponentCount = 1 :=
   (unknot o).negSeifertComponentCount_eq_crossinglessComponentCount.trans (unknot_crossingless o)
@@ -832,9 +946,11 @@ theorem connected_seifertGraph_positiveKink : positiveKink.seifertGraph.Connecte
 
 @[simp] theorem seifertComponentCount_positiveKink : positiveKink.seifertComponentCount = 1 :=
   positiveKink.seifertComponentCount_eq_one_iff.mpr connected_seifertGraph_positiveKink
+
 @[simp] theorem posSeifertComponentCount_positiveKink : positiveKink.posSeifertComponentCount = 1 :=
   (positiveKink.posSeifertComponentCount_eq_seifertComponentCount_of_all_pos
     crossingSign_positiveKink).trans seifertComponentCount_positiveKink
+
 @[simp] theorem negSeifertComponentCount_positiveKink : positiveKink.negSeifertComponentCount = 2 :=
   (positiveKink.negSeifertComponentCount_eq_seifertCircleCount_of_all_pos
     crossingSign_positiveKink).trans seifertCircleCount_positiveKink
@@ -949,10 +1065,12 @@ theorem connected_seifertGraph_rightHandedTrefoilPDCode :
     rightHandedTrefoilPDCode.seifertComponentCount = 1 :=
   rightHandedTrefoilPDCode.seifertComponentCount_eq_one_iff.mpr
     connected_seifertGraph_rightHandedTrefoilPDCode
+
 @[simp] theorem posSeifertComponentCount_rightHandedTrefoilPDCode :
     rightHandedTrefoilPDCode.posSeifertComponentCount = 1 :=
   (rightHandedTrefoilPDCode.posSeifertComponentCount_eq_seifertComponentCount_of_all_pos
     rightHandedTrefoilPDCode_crossingSign).trans seifertComponentCount_rightHandedTrefoilPDCode
+
 @[simp] theorem negSeifertComponentCount_rightHandedTrefoilPDCode :
     rightHandedTrefoilPDCode.negSeifertComponentCount = 2 :=
   (rightHandedTrefoilPDCode.negSeifertComponentCount_eq_seifertCircleCount_of_all_pos

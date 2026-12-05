@@ -812,6 +812,7 @@ end InflationAndTowerIntegral
 
 section ConcreteWitnesses
 local instance instFactPrimeTwoWitness : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeWitness : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- `ℚ₂(i)/ℚ₂` (`DyadicSqrtNegOne`) is a finite Galois extension of `ℚ₂`. -/

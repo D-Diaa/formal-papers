@@ -109,10 +109,12 @@ variable {Y F : Type*} [CommSemiring F] [DecidableEq Y] {t : ℕ}
 block of `π`, and `0` otherwise. -/
 def eqIndicator (π : Finpartition (Finset.univ : Finset (Fin t))) (x : Fin t → Y) : F :=
   if ∀ B ∈ π.parts, ∀ i ∈ B, ∀ j ∈ B, x i = x j then 1 else 0
+
 /-- Explicit unfolding formula for `Tensor.eqIndicator`. -/
 theorem eqIndicator_def (π : Finpartition (Finset.univ : Finset (Fin t))) (x : Fin t → Y) :
     eqIndicator (F := F) π x =
       if ∀ B ∈ π.parts, ∀ i ∈ B, ∀ j ∈ B, x i = x j then 1 else 0 := by rfl
+
 /-- Reformulation of `Tensor.eqIndicator` in terms of `Finpartition.part` equality. -/
 theorem eqIndicator_eq_ite_part_eq (π : Finpartition (Finset.univ : Finset (Fin t)))
     (x : Fin t → Y) :
@@ -124,20 +126,24 @@ theorem eqIndicator_eq_ite_part_eq (π : Finpartition (Finset.univ : Finset (Fin
       ite_eq_left_iff.mpr fun nh ↦ absurd ((forall_mem_parts_eq_iff_part_eq π x).mp h) nh]
   · rw [ite_eq_right_iff.mpr fun h' ↦ absurd h' h,
       ite_eq_right_iff.mpr fun h' ↦ absurd ((forall_mem_parts_eq_iff_part_eq π x).mpr h') h]
+
 /-- `Tensor.eqIndicator π x` equals `1` when `x` is constant on every block of `π`. -/
 theorem eqIndicator_eq_one_of {π : Finpartition (Finset.univ : Finset (Fin t))} {x : Fin t → Y}
     (h : ∀ B ∈ π.parts, ∀ i ∈ B, ∀ j ∈ B, x i = x j) : eqIndicator (F := F) π x = 1 := by
   rw [eqIndicator_def, ite_eq_left_iff]; exact fun nh ↦ absurd h nh
+
 /-- `Tensor.eqIndicator π x` equals `0` when `x` fails to be constant on some block of `π`. -/
 theorem eqIndicator_eq_zero_of {π : Finpartition (Finset.univ : Finset (Fin t))} {x : Fin t → Y}
     (h : ¬ ∀ B ∈ π.parts, ∀ i ∈ B, ∀ j ∈ B, x i = x j) : eqIndicator (F := F) π x = 0 := by
   rw [eqIndicator_def, ite_eq_right_iff]; exact fun h' ↦ absurd h' h
+
 /-- Every value of `Tensor.eqIndicator π x` is either `1` or `0`. -/
 theorem eqIndicator_eq_one_or_zero (π : Finpartition (Finset.univ : Finset (Fin t)))
     (x : Fin t → Y) : eqIndicator (F := F) π x = 1 ∨ eqIndicator (F := F) π x = 0 := by
   rw [eqIndicator_def]; split_ifs
   · exact Or.inl rfl
   · exact Or.inr rfl
+
 /-- Over a nontrivial commutative semiring, `Tensor.eqIndicator π x = 1` if and only if `x` is
 constant on every block of `π`. -/
 theorem eqIndicator_eq_one_iff [Nontrivial F] (π : Finpartition (Finset.univ : Finset (Fin t)))
@@ -146,6 +152,7 @@ theorem eqIndicator_eq_one_iff [Nontrivial F] (π : Finpartition (Finset.univ : 
   rw [eqIndicator_def]; split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false zero_ne_one h
+
 /-- Over a nontrivial commutative semiring, `Tensor.eqIndicator π x = 0` if and only if `x` fails
 to be constant on some block of `π`. -/
 theorem eqIndicator_eq_zero_iff [Nontrivial F] (π : Finpartition (Finset.univ : Finset (Fin t)))
@@ -154,17 +161,20 @@ theorem eqIndicator_eq_zero_iff [Nontrivial F] (π : Finpartition (Finset.univ :
   rw [eqIndicator_def]; split_ifs with h
   · exact iff_of_false one_ne_zero (not_not.mpr h)
   · exact iff_of_true rfl h
+
 /-- Over a nontrivial commutative semiring, `Tensor.eqIndicator π x ≠ 0` if and only if `x` is
 constant on every block of `π`. -/
 theorem eqIndicator_ne_zero_iff [Nontrivial F] (π : Finpartition (Finset.univ : Finset (Fin t)))
     (x : Fin t → Y) :
     eqIndicator (F := F) π x ≠ 0 ↔ ∀ B ∈ π.parts, ∀ i ∈ B, ∀ j ∈ B, x i = x j := by
   rw [ne_eq, eqIndicator_eq_zero_iff, not_not]
+
 /-- Multiplicative idempotence of `Tensor.eqIndicator`. -/
 @[simp, grind =]
 theorem eqIndicator_mul_self (π : Finpartition (Finset.univ : Finset (Fin t))) (x : Fin t → Y) :
     eqIndicator (F := F) π x * eqIndicator (F := F) π x = eqIndicator (F := F) π x := by
   rcases eqIndicator_eq_one_or_zero (F := F) π x with h | h <;> rw [h] <;> simp
+
 /-- Invariance of `Tensor.eqIndicator` under postcomposition with an injective map `f : Y → Z`. -/
 theorem eqIndicator_comp_injective {Z : Type*} [DecidableEq Z]
     (π : Finpartition (Finset.univ : Finset (Fin t))) (x : Fin t → Y) {f : Y → Z}
@@ -176,6 +186,7 @@ theorem eqIndicator_comp_injective {Z : Type*} [DecidableEq Z]
       ite_eq_left_iff.mpr fun nh ↦ absurd (fun B hB i hi j hj ↦ hf (h B hB i hi j hj)) nh]
   · rw [ite_eq_right_iff.mpr fun h' ↦ absurd h' h,
       ite_eq_right_iff.mpr fun h' ↦ absurd (fun B hB i hi j hj ↦ congrArg f (h' B hB i hi j hj)) h]
+
 /-- At the indiscrete partition `⊤`, `Tensor.eqIndicator` tests whether `x` is constant across all
 coordinates in `Fin t`. -/
 @[simp, grind =]
@@ -192,6 +203,7 @@ theorem eqIndicator_top (x : Fin t → Y) :
       False.elim (Finset.notMem_empty i (ht ▸ Finset.mem_univ i))
     rw [ite_eq_left_iff.mpr fun nh ↦ absurd h1 nh, ite_eq_left_iff.mpr fun nh ↦ absurd h2 nh]
   · rw [Finpartition.parts_top ht]; congr 1; simp [Finset.mem_singleton]
+
 /-- At the discrete singleton partition `⊥`, `Tensor.eqIndicator` is identically `1`. -/
 @[simp, grind =]
 theorem eqIndicator_bot (x : Fin t → Y) :
@@ -210,10 +222,12 @@ section NaslundIndicator
 to a set partition `π` of `Fin t`. -/
 def naslundCoeff {t : ℕ} (π : Finpartition (Finset.univ : Finset (Fin t))) : ℤ :=
   (-1 : ℤ) ^ (t - π.parts.card) * ∏ B ∈ π.parts, ((B.card - 1).factorial : ℤ)
+
 /-- Explicit unfolding formula for `Tensor.naslundCoeff`. -/
 theorem naslundCoeff_def {t : ℕ} (π : Finpartition (Finset.univ : Finset (Fin t))) :
     naslundCoeff π =
       (-1 : ℤ) ^ (t - π.parts.card) * ∏ B ∈ π.parts, ((B.card - 1).factorial : ℤ) := by rfl
+
 /-- At the discrete singleton partition `⊥`, `Tensor.naslundCoeff` evaluates to `1`. -/
 @[simp, grind =]
 theorem naslundCoeff_bot {t : ℕ} :
@@ -222,6 +236,7 @@ theorem naslundCoeff_bot {t : ℕ} :
     Fintype.card_fin, Nat.sub_self, pow_zero, one_mul]
   refine Finset.prod_eq_one fun B hB ↦ ?_
   rw [Finset.mem_map] at hB; rcases hB with ⟨i, _, rfl⟩; simp
+
 /-- For `1 ≤ t`, at the indiscrete single-block partition `⊤`, `Tensor.naslundCoeff` evaluates to
 `(-1) ^ (t - 1) * (t - 1)!`. -/
 theorem naslundCoeff_top {t : ℕ} (ht : 1 ≤ t) :
@@ -231,6 +246,7 @@ theorem naslundCoeff_top {t : ℕ} (ht : 1 ≤ t) :
     Finset.Nonempty.ne_empty ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
   rw [naslundCoeff_def, Finpartition.parts_top huniv_ne, Finset.card_singleton,
     Finset.prod_singleton, Finset.card_univ, Fintype.card_fin]
+
 /-- Every Naslund partition-lattice coefficient is a nonzero integer. -/
 theorem naslundCoeff_ne_zero {t : ℕ} (π : Finpartition (Finset.univ : Finset (Fin t))) :
     naslundCoeff π ≠ 0 := by
@@ -245,6 +261,7 @@ noncomputable def naslundIndicator {Y F : Type*} [CommRing F] [DecidableEq Y] {t
   ∑ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin t))).filter
       (fun σ ↦ TauCeti.orbitCount σ ≠ 1),
     ((Equiv.Perm.sign σ : ℤ) : F) * (if ∀ i, x (σ i) = x i then 1 else 0)
+
 /-- Explicit permutation-sum formula for `Tensor.naslundIndicator`. -/
 theorem naslundIndicator_def {Y F : Type*} [CommRing F] [DecidableEq Y] {t : ℕ}
     (x : Fin t → Y) :
@@ -252,6 +269,7 @@ theorem naslundIndicator_def {Y F : Type*} [CommRing F] [DecidableEq Y] {t : ℕ
       ∑ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin t))).filter
           (fun σ ↦ TauCeti.orbitCount σ ≠ 1),
         ((Equiv.Perm.sign σ : ℤ) : F) * (if ∀ i, x (σ i) = x i then 1 else 0) := by rfl
+
 /-- At `t = 0`, `Tensor.naslundIndicator` evaluates to `1` since the unique permutation of `Fin 0`
 has `0 ≠ 1` orbits. -/
 @[simp, grind =]
@@ -263,6 +281,7 @@ theorem naslundIndicator_finZero {Y F : Type*} [CommRing F] [DecidableEq Y] (x :
   · intro hnot
     refine absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩) hnot
     rw [TauCeti.orbitCount_one, Nat.card_fin]; decide
+
 /-- At `t = 1`, `Tensor.naslundIndicator` vanishes identically because the unique permutation of
 `Fin 1` has a single orbit, showing that `2 ≤ t` is sharp in the injective and constant
 evaluation formulas. -/
@@ -272,6 +291,7 @@ theorem naslundIndicator_finOne {Y F : Type*} [CommRing F] [DecidableEq Y] (x : 
   rw [naslundIndicator_def]; refine Finset.sum_eq_zero fun σ hσ ↦ ?_
   have h1 : σ = 1 := Subsingleton.elim σ 1
   exfalso; apply (Finset.mem_filter.mp hσ).2; rw [h1, TauCeti.orbitCount_one, Nat.card_fin]
+
 /-- Invariance of `Tensor.naslundIndicator` under postcomposition with an injective map
 `f : Y → Z`. -/
 theorem naslundIndicator_comp_injective {Y Z F : Type*} [CommRing F] [DecidableEq Y]
@@ -563,6 +583,7 @@ theorem naslundIndicator_eq_sum_finpartition {Y F : Type*} [CommRing F] [Decidab
       (card_parts_orbitFinpartition σ ▸ horb))
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, hfilt,
     card_filter_orbitFinpartition_eq π, naslundCoeff_def]; push_cast; ring
+
 /-- For `2 ≤ t`, the sum of `Tensor.naslundCoeff π` over all proper set partitions `π ≠ ⊤` of
 `Fin t` equals `(-1) ^ t * (t - 1)!`. -/
 theorem sum_naslundCoeff_erase_top {t : ℕ} (ht : 2 ≤ t) :
@@ -572,6 +593,7 @@ theorem sum_naslundCoeff_erase_top {t : ℕ} (ht : 2 ≤ t) :
   have hexp := naslundIndicator_eq_sum_finpartition (F := ℤ) ht (fun _ : Fin t ↦ ())
   rw [hconst] at hexp; refine (Finset.sum_congr rfl fun π _ ↦ ?_).symm.trans hexp.symm
   rw [eqIndicator_eq_one_of (fun _ _ _ _ _ _ ↦ rfl), mul_one, Int.cast_id]
+
 /-- Partition-lattice Möbius sum identity: for `2 ≤ t`, the sum of `Tensor.naslundCoeff π` over
 all set partitions `π` of `Fin t` vanishes. -/
 theorem sum_naslundCoeff_univ {t : ℕ} (ht : 2 ≤ t) :

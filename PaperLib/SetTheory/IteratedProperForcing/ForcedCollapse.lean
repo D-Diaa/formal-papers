@@ -5,7 +5,7 @@ public import PaperLib.SetTheory.IteratedProperForcing.ModelReflection
 /-!
 # Ordinal-Carrier Forced Collapse `forcedCollapseLe`
 
-This module constructs the canonical ordinal-carrier `P`-name forcing poset
+This module constructs the canonical ordinal-carrier `P`-name preorder
 `(Q, forcedCollapseLe M pSet leSet om1 β Q enum, ∅)` pulling back `Col(om1, β)` along an
 enumeration `enum` truncated to the bounded name slice `nameSlice M pSet (colSliceOrd om1 β)`:
 
@@ -16,12 +16,8 @@ enumeration `enum` truncated to the bounded name slice `nameSlice M pSet (colSli
 2. **Uniform Transitive-Class Definability & Absoluteness (`CollapseDefinability`)**:
    - `IsClassForcedCollapseLe`, `uDef_isClassForcedCollapseLe`, `IsZFModel.forcedCollapseLe_mem`,
      `isClassForcedCollapseLe_iff_eq`, `isClassForcedCollapseLe_rankSlice_iff`,
-     `UltCollapse.forcedCollapseLe_jApp_eq`.
-3. **Evaluation, Poset Laws, Forced Properness, and Collapse Injection (`CollapseSemantics`)**:
-   - `nameVal_forcedCollapseLe_iff`, `forcesMem_forcedCollapseLe_iff`,
-     `IsZFCModel.isNamePoset_forcedCollapseLe`, `CoversColNames`, `uDef_coversColNames`,
-     `IsZFCModel.isForcedProper_forcedCollapseLe`,
-     `IsZFCModel.forcedCollapseLe_exists_injection`.
+     `UltCollapse.isClassForcedCollapseLe_jApp`, `CoversColNames`, `uDef_coversColNames`,
+     `coversColNames_iff`.
 -/
 
 @[expose] public section

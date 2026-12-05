@@ -45,8 +45,10 @@ private lemma measurable_sampleMean {ι : Type*} [Fintype ι] :
 /-- Two-sample standard-error scale factor `√(1 / |ι₁| + 1 / |ι₂|)` for nonempty `ι₁, ι₂`. -/
 def twoSampleStdErrFactor (ι₁ ι₂ : Type*) [Fintype ι₁] [Fintype ι₂] : ℝ :=
   √(1 / (Fintype.card ι₁ : ℝ) + 1 / (Fintype.card ι₂ : ℝ))
+
 lemma twoSampleStdErrFactor_def (ι₁ ι₂ : Type*) [Fintype ι₁] [Fintype ι₂] :
     twoSampleStdErrFactor ι₁ ι₂ = √(1 / (Fintype.card ι₁ : ℝ) + 1 / (Fintype.card ι₂ : ℝ)) := rfl
+
 /-- Symmetry of `ProbabilityTheory.twoSampleStdErrFactor`. -/
 theorem twoSampleStdErrFactor_comm (ι₁ ι₂ : Type*) [Fintype ι₁] [Fintype ι₂] :
     twoSampleStdErrFactor ι₂ ι₁ = twoSampleStdErrFactor ι₁ ι₂ := by
@@ -61,6 +63,7 @@ theorem twoSampleStdErrFactor_pos (h₁ : 0 < Fintype.card ι₁) (h₂ : 0 < Fi
   rw [twoSampleStdErrFactor_def, Real.sqrt_pos]
   have : (0 : ℝ) < Fintype.card ι₁ := Nat.cast_pos.mpr h₁
   have : (0 : ℝ) < Fintype.card ι₂ := Nat.cast_pos.mpr h₂; positivity
+
 /-- Quotient form `√((|ι₁| + |ι₂|) / (|ι₁| * |ι₂|))` of `twoSampleStdErrFactor`. -/
 theorem twoSampleStdErrFactor_eq_sqrt_add_div_mul (h₁ : 0 < Fintype.card ι₁)
     (h₂ : 0 < Fintype.card ι₂) : twoSampleStdErrFactor ι₁ ι₂ = √(((Fintype.card ι₁ : ℝ) +
@@ -73,15 +76,19 @@ theorem twoSampleStdErrFactor_eq_sqrt_add_div_mul (h₁ : 0 < Fintype.card ι₁
 intended for `2 < Fintype.card ι₁ + Fintype.card ι₂`. -/
 def pooledSampleVar (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   (sampleSumSqDev x + sampleSumSqDev y) / ((Fintype.card ι₁ : ℝ) + Fintype.card ι₂ - 2)
+
 lemma pooledSampleVar_def : (pooledSampleVar : (ι₁ → ℝ) → (ι₂ → ℝ) → ℝ) = fun x y ↦
     (sampleSumSqDev x + sampleSumSqDev y) / ((Fintype.card ι₁ : ℝ) + Fintype.card ι₂ - 2) := rfl
+
 @[grind =]
 lemma pooledSampleVar_apply (x : ι₁ → ℝ) (y : ι₂ → ℝ) : pooledSampleVar x y =
     (sampleSumSqDev x + sampleSumSqDev y) / ((Fintype.card ι₁ : ℝ) + Fintype.card ι₂ - 2) := rfl
+
 /-- Symmetry of `ProbabilityTheory.pooledSampleVar` in the two samples. -/
 theorem pooledSampleVar_comm (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     pooledSampleVar y x = pooledSampleVar x y := by
   rw [pooledSampleVar_apply, pooledSampleVar_apply]; ring
+
 /-- Joint measurability of `ProbabilityTheory.pooledSampleVar`. -/
 @[fun_prop]
 lemma measurable_pooledSampleVar :
@@ -94,25 +101,31 @@ lemma measurable_pooledSampleVar :
 `pooledSampleVar x y = 0`. Intended for `0 < |ι₁|`, `0 < |ι₂|`, and `2 < |ι₁| + |ι₂|`. -/
 def twoSampleTStatistic (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   (sampleMean x - sampleMean y) / (√(pooledSampleVar x y) * twoSampleStdErrFactor ι₁ ι₂)
+
 lemma twoSampleTStatistic_def : (twoSampleTStatistic : (ι₁ → ℝ) → (ι₂ → ℝ) → ℝ) = fun x y ↦
     (sampleMean x - sampleMean y) / (√(pooledSampleVar x y) * twoSampleStdErrFactor ι₁ ι₂) := rfl
+
 @[grind =] lemma twoSampleTStatistic_apply (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     twoSampleTStatistic x y =
       (sampleMean x - sampleMean y) / (√(pooledSampleVar x y) * twoSampleStdErrFactor ι₁ ι₂) := rfl
+
 /-- Vanishing of `pooledSampleVar x y` forces `twoSampleTStatistic x y = 0`. -/
 theorem twoSampleTStatistic_eq_zero_of_pooledSampleVar_eq_zero {x : ι₁ → ℝ} {y : ι₂ → ℝ}
     (hp : pooledSampleVar x y = 0) : twoSampleTStatistic x y = 0 := by
   rw [twoSampleTStatistic_apply, hp, Real.sqrt_zero, zero_mul, div_zero]
+
 /-- Equal sample means force `twoSampleTStatistic x y = 0`. -/
 theorem twoSampleTStatistic_eq_zero_of_sampleMean_eq {x : ι₁ → ℝ} {y : ι₂ → ℝ}
     (hm : sampleMean x = sampleMean y) : twoSampleTStatistic x y = 0 := by
   rw [twoSampleTStatistic_apply, hm, sub_self, zero_div]
+
 @[simp]
 theorem twoSampleTStatistic_const (c₁ c₂ : ℝ) :
     twoSampleTStatistic (fun _ : ι₁ ↦ c₁) (fun _ : ι₂ ↦ c₂) = 0 := by
   apply twoSampleTStatistic_eq_zero_of_pooledSampleVar_eq_zero
   rw [pooledSampleVar_apply, (sampleSumSqDev_eq_zero_iff_eq _).2 fun _ _ ↦ rfl,
     (sampleSumSqDev_eq_zero_iff_eq _).2 fun _ _ ↦ rfl, add_zero, zero_div]
+
 /-- Reindexing invariance of `ProbabilityTheory.twoSampleTStatistic`. -/
 theorem twoSampleTStatistic_comp_equiv {ι₁' ι₂' : Type*} [Fintype ι₁'] [Fintype ι₂']
     (e₁ : ι₁' ≃ ι₁) (e₂ : ι₂' ≃ ι₂) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -120,6 +133,7 @@ theorem twoSampleTStatistic_comp_equiv {ι₁' ι₂' : Type*} [Fintype ι₁'] 
   simp only [twoSampleTStatistic_apply, pooledSampleVar_apply, sampleMean_comp_equiv,
     sampleSumSqDev_comp_equiv, twoSampleStdErrFactor_def,
     Fintype.card_congr e₁, Fintype.card_congr e₂]
+
 /-- Joint measurability of `ProbabilityTheory.twoSampleTStatistic`. -/
 @[fun_prop]
 lemma measurable_twoSampleTStatistic :
@@ -145,6 +159,7 @@ theorem pooledSampleVar_nonneg (hcard : 2 < Fintype.card ι₁ + Fintype.card ι
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) : 0 ≤ pooledSampleVar x y :=
   div_nonneg (add_nonneg (sampleSumSqDev_nonneg x) (sampleSumSqDev_nonneg y))
     (card_add_sub_two_pos hcard).le
+
 /-- Vanishing locus of `pooledSampleVar` for `2 < |ι₁| + |ι₂|`. -/
 theorem pooledSampleVar_eq_zero_iff (hcard : 2 < Fintype.card ι₁ + Fintype.card ι₂)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -152,17 +167,20 @@ theorem pooledSampleVar_eq_zero_iff (hcard : 2 < Fintype.card ι₁ + Fintype.ca
   rw [pooledSampleVar_apply, div_eq_zero_iff, or_iff_left (card_add_sub_two_pos hcard).ne',
     add_eq_zero_iff_of_nonneg (sampleSumSqDev_nonneg x) (sampleSumSqDev_nonneg y),
     sampleSumSqDev_eq_zero_iff_eq, sampleSumSqDev_eq_zero_iff_eq]
+
 /-- Positivity locus of `pooledSampleVar` for `2 < |ι₁| + |ι₂|`. -/
 theorem pooledSampleVar_pos_iff (hcard : 2 < Fintype.card ι₁ + Fintype.card ι₂)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     0 < pooledSampleVar x y ↔ (∃ i j, x i ≠ x j) ∨ (∃ i j, y i ≠ y j) := by
   rw [lt_iff_le_and_ne, and_iff_right (pooledSampleVar_nonneg hcard x y), ne_comm, ne_eq,
     pooledSampleVar_eq_zero_iff hcard, not_and_or]; push Not; rfl
+
 /-- Antisymmetry of `twoSampleTStatistic` under swapping the two samples. -/
 theorem twoSampleTStatistic_swap (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     twoSampleTStatistic y x = -twoSampleTStatistic x y := by
   rw [twoSampleTStatistic_apply, twoSampleTStatistic_apply, pooledSampleVar_comm,
     twoSampleStdErrFactor_comm, ← neg_sub (sampleMean x) (sampleMean y), neg_div]
+
 /-- Sign reversal of `twoSampleTStatistic` under simultaneous negation. -/
 @[simp]
 theorem twoSampleTStatistic_neg (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -176,10 +194,12 @@ theorem twoSampleTStatistic_neg (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     show sampleSumSqDev (fun j ↦ -y j) = sampleSumSqDev y by
       simpa using sampleSumSqDev_const_mul (-1) y,
     show -sampleMean x - -sampleMean y = -(sampleMean x - sampleMean y) by ring, neg_div]
+
 /-- Translation invariance of `pooledSampleVar` under independent shifts. -/
 theorem pooledSampleVar_add_const (x : ι₁ → ℝ) (y : ι₂ → ℝ) (c₁ c₂ : ℝ) :
     pooledSampleVar (fun i ↦ x i + c₁) (fun j ↦ y j + c₂) = pooledSampleVar x y := by
   simp only [pooledSampleVar_apply, sampleSumSqDev_add_const]
+
 /-- Simultaneous shift invariance of `twoSampleTStatistic` for nonempty samples. -/
 theorem twoSampleTStatistic_add_const (h₁ : 0 < Fintype.card ι₁) (h₂ : 0 < Fintype.card ι₂)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (c : ℝ) :
@@ -188,10 +208,12 @@ theorem twoSampleTStatistic_add_const (h₁ : 0 < Fintype.card ι₁) (h₂ : 0 
   have _ : Nonempty ι₂ := Fintype.card_pos_iff.mp h₂
   rw [twoSampleTStatistic_apply, twoSampleTStatistic_apply, sampleMean_add_const,
     sampleMean_add_const, pooledSampleVar_add_const, add_sub_add_right_eq_sub]
+
 /-- Quadratic scaling of `pooledSampleVar` under common scalar multiplication. -/
 theorem pooledSampleVar_const_mul (a : ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     pooledSampleVar (fun i ↦ a * x i) (fun j ↦ a * y j) = a ^ 2 * pooledSampleVar x y := by
   simp only [pooledSampleVar_apply, sampleSumSqDev_const_mul]; ring
+
 /-- Positive scale invariance of `twoSampleTStatistic`. -/
 theorem twoSampleTStatistic_const_mul_pos {a : ℝ} (ha : 0 < a) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     twoSampleTStatistic (fun i ↦ a * x i) (fun j ↦ a * y j) = twoSampleTStatistic x y := by
@@ -202,18 +224,21 @@ theorem twoSampleTStatistic_const_mul_pos {a : ℝ} (ha : 0 < a) (x : ι₁ → 
     show a * √(pooledSampleVar x y) * twoSampleStdErrFactor ι₁ ι₂ =
       a * (√(pooledSampleVar x y) * twoSampleStdErrFactor ι₁ ι₂) by ring,
     mul_div_mul_left _ _ ha.ne']
+
 /-- Negative scale reversal of `twoSampleTStatistic`. -/
 theorem twoSampleTStatistic_const_mul_neg {a : ℝ} (ha : a < 0) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
     twoSampleTStatistic (fun i ↦ a * x i) (fun j ↦ a * y j) = -twoSampleTStatistic x y := by
   rw [show (fun i ↦ a * x i) = fun i ↦ -((-a) * x i) from funext fun _ ↦ by ring,
     show (fun j ↦ a * y j) = fun j ↦ -((-a) * y j) from funext fun _ ↦ by ring,
     twoSampleTStatistic_neg, twoSampleTStatistic_const_mul_pos (neg_pos.mpr ha)]
+
 /-- Zero characterization of `twoSampleTStatistic` under `0 < pooledSampleVar x y`. -/
 theorem twoSampleTStatistic_eq_zero_iff (h₁ : 0 < Fintype.card ι₁) (h₂ : 0 < Fintype.card ι₂)
     {x : ι₁ → ℝ} {y : ι₂ → ℝ} (hp : 0 < pooledSampleVar x y) :
     twoSampleTStatistic x y = 0 ↔ sampleMean x = sampleMean y := by
   have hden := (mul_pos (Real.sqrt_pos.mpr hp) (twoSampleStdErrFactor_pos h₁ h₂)).ne'
   rw [twoSampleTStatistic_apply, div_eq_zero_iff, or_iff_left hden, sub_eq_zero]
+
 /-- Equal-sample-size formula for `pooledSampleVar` (`|ι₁| = |ι₂|`, `1 < |ι₁|`). -/
 theorem pooledSampleVar_of_card_eq (hcard_eq : Fintype.card ι₁ = Fintype.card ι₂)
     (h₁ : 1 < Fintype.card ι₁) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -223,6 +248,7 @@ theorem pooledSampleVar_of_card_eq (hcard_eq : Fintype.card ι₁ = Fintype.card
   rw [pooledSampleVar_apply, ← hcard_eq,
     show (Fintype.card ι₁ : ℝ) + Fintype.card ι₁ - 2 = 2 * ((Fintype.card ι₁ : ℝ) - 1) by ring]
   field_simp [show (Fintype.card ι₁ : ℝ) - 1 ≠ 0 by linarith]
+
 /-- Equal-sample-size simplification of `twoSampleTStatistic` (`|ι₁| = |ι₂|`, `1 < |ι₁|`). -/
 theorem twoSampleTStatistic_of_card_eq (hcard_eq : Fintype.card ι₁ = Fintype.card ι₂)
     (h₁ : 1 < Fintype.card ι₁) (x : ι₁ → ℝ) (y : ι₂ → ℝ) : twoSampleTStatistic x y =
@@ -258,6 +284,7 @@ theorem sampleMean_eq_of_twoSampleTStatistic_eq_of_denom_eq {x : ι₁ → ℝ} 
   have hm : sampleMean x = sampleMean y := by
     have := (div_left_inj₀ hden_pos.ne').mp ht; linarith
   exact ⟨hm, twoSampleTStatistic_eq_zero_of_sampleMean_eq hm⟩
+
 /-- Three-sample transitivity under equal nonempty sizes, `2 < |ι₁| + |ι₃|`,
 `sampleSumSqDev x = sampleSumSqDev y`, and `0 < sampleSumSqDev x + sampleSumSqDev z`. -/
 theorem twoSampleTStatistic_transitivity_of_sampleSumSqDev_eq
@@ -273,6 +300,7 @@ theorem twoSampleTStatistic_transitivity_of_sampleSumSqDev_eq
   exact sampleMean_eq_of_twoSampleTStatistic_eq_of_denom_eq
     (mul_pos (Real.sqrt_pos.mpr hp) (twoSampleStdErrFactor_pos h₁ h₃))
     (by simp only [pooledSampleVar_apply, twoSampleStdErrFactor_def, hcard_eq, hss_eq]) ht
+
 /-- Three-sample equal-variance transitivity under equal sizes (`1 < |ι₁|`) and equal positive
 Bessel sample variance `ssq > 0`. -/
 theorem twoSampleTStatistic_transitivity_of_besselSampleVar_eq
@@ -501,51 +529,61 @@ section PValues
 
 /-- Two-sided Student-$t$ $p$-value `2 * (1 - cdf (studentTMeasure ν) |t|)` for `0 < ν`. -/
 def studentTTwoSidedPValue (ν t : ℝ) : ℝ := 2 * (1 - cdf (studentTMeasure ν) |t|)
+
 lemma studentTTwoSidedPValue_def (ν t : ℝ) :
     studentTTwoSidedPValue ν t = 2 * (1 - cdf (studentTMeasure ν) |t|) := rfl
+
 @[simp, grind =]
 theorem studentTTwoSidedPValue_neg (ν t : ℝ) :
     studentTTwoSidedPValue ν (-t) = studentTTwoSidedPValue ν t := by
   rw [studentTTwoSidedPValue_def, studentTTwoSidedPValue_def, abs_neg]
+
 @[simp, grind =]
 theorem studentTTwoSidedPValue_abs (ν t : ℝ) :
     studentTTwoSidedPValue ν |t| = studentTTwoSidedPValue ν t := by
   rw [studentTTwoSidedPValue_def, studentTTwoSidedPValue_def, abs_abs]
+
 /-- Measurability of `studentTTwoSidedPValue ν`. -/
 @[fun_prop]
 lemma measurable_studentTTwoSidedPValue (ν : ℝ) : Measurable (studentTTwoSidedPValue ν) := by
   change Measurable fun t ↦ 2 * (1 - cdf (studentTMeasure ν) |t|)
   exact measurable_const.mul (measurable_const.sub
     ((monotone_cdf (studentTMeasure ν)).measurable.comp continuous_abs.measurable))
+
 /-- Continuity of `studentTTwoSidedPValue ν` for `0 < ν`. -/
 theorem continuous_studentTTwoSidedPValue {ν : ℝ} (hν : 0 < ν) :
     Continuous (studentTTwoSidedPValue ν) := by
   change Continuous fun t ↦ 2 * (1 - cdf (studentTMeasure ν) |t|)
   exact continuous_const.mul
     (continuous_const.sub ((continuous_cdf_studentTMeasure hν).comp continuous_abs))
+
 /-- Beta identity: for `0 < ν`,
 `studentTTwoSidedPValue ν t = regularizedIncompleteBeta (ν / 2) (1 / 2) (ν / (ν + t ^ 2))`. -/
 theorem studentTTwoSidedPValue_eq_regularizedIncompleteBeta {ν : ℝ} (hν : 0 < ν) (t : ℝ) :
     studentTTwoSidedPValue ν t = regularizedIncompleteBeta (ν / 2) (1 / 2) (ν / (ν + t ^ 2)) := by
   rw [studentTTwoSidedPValue_def, cdf_studentTMeasure_eq hν |t|,
     ite_eq_right (not_lt_of_ge (abs_nonneg t)), sq_abs]; ring
+
 /-- Value at zero: `studentTTwoSidedPValue ν 0 = 1` for `0 < ν`. -/
 @[simp]
 theorem studentTTwoSidedPValue_zero {ν : ℝ} (hν : 0 < ν) : studentTTwoSidedPValue ν 0 = 1 := by
   rw [studentTTwoSidedPValue_eq_regularizedIncompleteBeta hν 0, sq, mul_zero, add_zero,
     div_self hν.ne', regularizedIncompleteBeta_eq_one_of_one_le (by positivity) one_half_pos le_rfl]
+
 /-- Range inclusion `studentTTwoSidedPValue ν t ∈ Set.Ioc 0 1` for `0 < ν`. -/
 theorem studentTTwoSidedPValue_mem_Ioc {ν : ℝ} (hν : 0 < ν) (t : ℝ) :
     studentTTwoSidedPValue ν t ∈ Set.Ioc 0 1 := by
   rw [studentTTwoSidedPValue_eq_regularizedIncompleteBeta hν]
   exact ⟨(regularizedIncompleteBeta_pos_iff (by positivity) one_half_pos).2 (by positivity),
     regularizedIncompleteBeta_le_one _ _ _⟩
+
 /-- Strict upper bound `studentTTwoSidedPValue ν t < 1 ↔ t ≠ 0` for `0 < ν`. -/
 theorem studentTTwoSidedPValue_lt_one_iff {ν : ℝ} (hν : 0 < ν) (t : ℝ) :
     studentTTwoSidedPValue ν t < 1 ↔ t ≠ 0 := by
   rw [studentTTwoSidedPValue_eq_regularizedIncompleteBeta hν,
     regularizedIncompleteBeta_lt_one_iff (by positivity) one_half_pos,
     div_lt_one (by positivity), lt_add_iff_pos_right, sq_pos_iff]
+
 /-- Tail-probability identity: for `0 < ν`,
 `studentTTwoSidedPValue ν t = (studentTMeasure ν).real {x | |t| ≤ |x|}`. -/
 theorem studentTTwoSidedPValue_eq_measureReal {ν : ℝ} (hν : 0 < ν) (t : ℝ) :
@@ -565,6 +603,7 @@ theorem studentTTwoSidedPValue_eq_measureReal {ν : ℝ} (hν : 0 < ν) (t : ℝ
     rw [hsplit, measureReal_union hdisj measurableSet_Ici, hleft, measureReal_congr
       (Ioi_ae_eq_Ici (a := |t|)).symm, Measure.measureReal_Ioi_eq_one_sub_cdf,
       studentTTwoSidedPValue_def]; ring
+
 /-- Antitonicity in `|t|`: for `0 < ν`,
 `studentTTwoSidedPValue ν t₂ ≤ studentTTwoSidedPValue ν t₁ ↔ |t₁| ≤ |t₂|`. -/
 theorem studentTTwoSidedPValue_le_iff_abs_le {ν : ℝ} (hν : 0 < ν) {t₁ t₂ : ℝ} :
@@ -572,6 +611,7 @@ theorem studentTTwoSidedPValue_le_iff_abs_le {ν : ℝ} (hν : 0 < ν) {t₁ t�
   have hle := (strictMono_cdf_studentTMeasure hν).le_iff_le (a := |t₁|) (b := |t₂|)
   rw [studentTTwoSidedPValue_def, studentTTwoSidedPValue_def, ← hle]
   constructor <;> intro h <;> linarith
+
 /-- Strict antitonicity in `|t|`: for `0 < ν`,
 `studentTTwoSidedPValue ν t₂ < studentTTwoSidedPValue ν t₁ ↔ |t₁| < |t₂|`. -/
 theorem studentTTwoSidedPValue_lt_iff_abs_lt {ν : ℝ} (hν : 0 < ν) {t₁ t₂ : ℝ} :
@@ -579,11 +619,13 @@ theorem studentTTwoSidedPValue_lt_iff_abs_lt {ν : ℝ} (hν : 0 < ν) {t₁ t�
   have hlt := (strictMono_cdf_studentTMeasure hν).lt_iff_lt (a := |t₁|) (b := |t₂|)
   rw [studentTTwoSidedPValue_def, studentTTwoSidedPValue_def, ← hlt]
   constructor <;> intro h <;> linarith
+
 /-- CDF threshold equivalence:
 `studentTTwoSidedPValue ν t ≤ α ↔ 1 - α / 2 ≤ cdf (studentTMeasure ν) |t|`. -/
 theorem studentTTwoSidedPValue_le_iff_cdf (ν t α : ℝ) :
     studentTTwoSidedPValue ν t ≤ α ↔ 1 - α / 2 ≤ cdf (studentTMeasure ν) |t| := by
   rw [studentTTwoSidedPValue_def]; constructor <;> intro h <;> linarith
+
 /-- Explicit incomplete-beta-inverse formula for `(studentTMeasure ν).quantile (1 - α / 2)`
 when `0 < ν` and `α ∈ (0, 1)`. -/
 theorem quantile_one_sub_half_studentTMeasure {ν : ℝ} (hν : 0 < ν) {α : ℝ}
@@ -592,6 +634,7 @@ theorem quantile_one_sub_half_studentTMeasure {ν : ℝ} (hν : 0 < ν) {α : �
   have hq := quantile_studentTMeasure hν (u := 1 - α / 2) ⟨by linarith, by linarith⟩
   rw [hq, ite_eq_right (by linarith : ¬ (1 - α / 2 < 1 / 2)),
     ite_eq_right (by linarith : 1 - α / 2 ≠ 1 / 2), show 2 * (1 - (1 - α / 2)) = α by ring]
+
 /-- Attainment of `α ∈ (0, 1)` at `(studentTMeasure ν).quantile (1 - α / 2)` when `0 < ν`. -/
 theorem studentTTwoSidedPValue_quantile_eq {ν : ℝ} (hν : 0 < ν) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) :
@@ -599,6 +642,7 @@ theorem studentTTwoSidedPValue_quantile_eq {ν : ℝ} (hν : 0 < ν) {α : ℝ}
   have hpos := quantile_studentTMeasure_pos hν (u := 1 - α / 2) ⟨by linarith, by linarith⟩
   rw [studentTTwoSidedPValue_def, abs_of_pos hpos,
     Measure.cdf_quantile _ (continuous_cdf_studentTMeasure hν) (by linarith) (by linarith)]; ring
+
 /-- Critical-value rejection equivalence (`0 < ν`, `α ∈ (0, 1)`). -/
 theorem studentTTwoSidedPValue_le_iff_quantile {ν : ℝ} (hν : 0 < ν) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (t : ℝ) :
@@ -606,6 +650,7 @@ theorem studentTTwoSidedPValue_le_iff_quantile {ν : ℝ} (hν : 0 < ν) {α : �
   nth_rw 1 [← studentTTwoSidedPValue_quantile_eq hν hα0 hα1]
   rw [studentTTwoSidedPValue_le_iff_abs_le hν, abs_of_pos
     (quantile_studentTMeasure_pos hν (u := 1 - α / 2) ⟨by linarith, by linarith⟩)]
+
 /-- Strict critical-value rejection equivalence (`0 < ν`, `α ∈ (0, 1)`). -/
 theorem studentTTwoSidedPValue_lt_iff_quantile {ν : ℝ} (hν : 0 < ν) {α : ℝ}
     (hα0 : 0 < α) (hα1 : α < 1) (t : ℝ) :
@@ -691,15 +736,19 @@ section Witnesses
 
 private lemma sampleMean_fin2 (a b : ℝ) : sampleMean (![a, b] : Fin 2 → ℝ) = (a + b) / 2 := by
   rw [sampleMean_apply, Fin.sum_univ_two]; norm_num
+
 private lemma sampleSumSqDev_fin2 (a b : ℝ) :
     sampleSumSqDev (![a, b] : Fin 2 → ℝ) = (a - b) ^ 2 / 2 := by
   rw [sampleSumSqDev_apply, Fin.sum_univ_two, sampleMean_fin2]; norm_num; ring
+
 private lemma sampleMean_fin3 (a b c : ℝ) :
     sampleMean (![a, b, c] : Fin 3 → ℝ) = (a + b + c) / 3 := by
   rw [sampleMean_apply, Fin.sum_univ_three]; norm_num
+
 private lemma sampleSumSqDev_fin3 (a b c : ℝ) :
     sampleSumSqDev (![a, b, c] : Fin 3 → ℝ) = ((a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2) / 3 := by
   rw [sampleSumSqDev_apply, Fin.sum_univ_three, sampleMean_fin3]; norm_num; ring
+
 private lemma twoSampleTStatistic_fin2_eq {a b c d r : ℝ} (hr : 0 ≤ r)
     (hsq : ((a - b) ^ 2 / 2 + (c - d) ^ 2 / 2) / 2 = r ^ 2) :
     twoSampleTStatistic (![a, b] : Fin 2 → ℝ) ![c, d] = ((a + b) / 2 - (c + d) / 2) / r := by
@@ -726,6 +775,7 @@ theorem twoSampleTStatistic_fin2_fin3_witness :
   exact ⟨by rw [sampleMean_fin2]; norm_num, by rw [sampleMean_fin3]; norm_num,
     by rw [sampleSumSqDev_fin2]; norm_num, by rw [sampleSumSqDev_fin3]; norm_num,
     hp, ht, by rw [twoSampleTStatistic_swap, ht]⟩
+
 /-- Concrete equal-variance transitivity witness on `Fin 3`. -/
 theorem twoSampleTStatistic_fin3_equal_variance_transitivity_witness :
     let x : Fin 3 → ℝ := ![0, 1, 2]; let y : Fin 3 → ℝ := ![2, 1, 0]
@@ -749,6 +799,7 @@ theorem twoSampleTStatistic_fin3_equal_variance_transitivity_witness :
     (by norm_num) (by norm_num) rfl (hssx.trans hssy.symm) (by rw [hssx, hssz]; norm_num) ht_eq
   exact ⟨fun h ↦ by have h0 := congrFun h 0; norm_num [x, y] at h0, hssx.trans hssy.symm,
     by rw [pooledSampleVar_apply, hssx, hssz]; norm_num, ht_eq, ht_ne, hm_eq, htxy⟩
+
 /-- Unequal-variance separation counterexample on `Fin 2`. -/
 theorem exists_eq_twoSampleTStatistic_ne_mean :
     ∃ x y z : Fin 2 → ℝ, 0 < sampleSumSqDev x ∧ 0 < sampleSumSqDev y ∧ 0 < sampleSumSqDev z ∧
@@ -767,6 +818,7 @@ theorem exists_eq_twoSampleTStatistic_ne_mean :
   · rw [ne_eq, twoSampleTStatistic_eq_zero_iff (by norm_num) (by norm_num)
       (by rw [pooledSampleVar_apply, sampleSumSqDev_fin2, sampleSumSqDev_fin2]; norm_num),
       sampleMean_fin2, sampleMean_fin2]; norm_num
+
 /-- Concrete `Fin 2 × Fin 2` two-sided $p$-value witness (`ν = 2`). -/
 theorem twoSampleTStatistic_fin2_pvalue_witness :
     let x : Fin 2 → ℝ := ![0, 12]; let y : Fin 2 → ℝ := ![-7, 9]

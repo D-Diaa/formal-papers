@@ -234,6 +234,7 @@ section BanachSpace
 variable {p : ℝ} [Fact (1 ≤ p)]
 
 private lemma hp_pos : (0 : ℝ) < p := lt_of_lt_of_le zero_lt_one Fact.out
+
 private lemma hp_ge_one : (1 : ℝ) ≤ p := Fact.out
 
 /-- Zero element of `DiskHardySpace p`. -/

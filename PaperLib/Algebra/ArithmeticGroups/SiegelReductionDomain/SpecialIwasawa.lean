@@ -76,28 +76,34 @@ def specialOrthogonalSubgroup (n : ℕ) : Subgroup SL(n, ℝ) where
 /-- Membership in `specialOrthogonalSubgroup n` reduces to `Matrix.orthogonalGroup (Fin n) ℝ`. -/
 @[scoped simp] theorem mem_specialOrthogonalSubgroup_iff {n : ℕ} {g : SL(n, ℝ)} :
     g ∈ specialOrthogonalSubgroup n ↔ g.1 ∈ Matrix.orthogonalGroup (Fin n) ℝ := by rfl
+
 /-- `g : SL(n, ℝ)` lies in `specialOrthogonalSubgroup n` iff `g.1 ∈ SO(n)`. -/
 theorem mem_specialOrthogonalSubgroup_iff_specialOrthogonalGroup {n : ℕ} {g : SL(n, ℝ)} :
     g ∈ specialOrthogonalSubgroup n ↔ g.1 ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ :=
   ⟨fun hg ↦ ⟨mem_specialOrthogonalSubgroup_iff.mp hg, g.2⟩,
     fun hg ↦ mem_specialOrthogonalSubgroup_iff.mpr hg.1⟩
+
 /-- Embeds a matrix `R ∈ SO(n)` as an element of `SL(n, ℝ)`. -/
 def mkSpecialOrthogonalSL {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (hR : R ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ) : SL(n, ℝ) := ⟨R, hR.2⟩
+
 /-- Every element constructed by `mkSpecialOrthogonalSL` lies in `specialOrthogonalSubgroup n`. -/
 theorem mkSpecialOrthogonalSL_mem {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ)
     (hR : R ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     mkSpecialOrthogonalSL R hR ∈ specialOrthogonalSubgroup n :=
   mem_specialOrthogonalSubgroup_iff.mpr hR.1
+
 /-- `mkSpecialOrthogonalSL` maps the identity matrix to `1 : SL(n, ℝ)`. -/
 theorem mkSpecialOrthogonalSL_one (n : ℕ) :
     mkSpecialOrthogonalSL (1 : Matrix (Fin n) (Fin n) ℝ) ⟨one_mem _, Matrix.det_one⟩ = 1 := rfl
+
 /-- `mkSpecialOrthogonalSL` respects matrix multiplication. -/
 theorem mkSpecialOrthogonalSL_mul {n : ℕ} {R₁ R₂ : Matrix (Fin n) (Fin n) ℝ}
     (h₁ : R₁ ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (h₂ : R₂ ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     mkSpecialOrthogonalSL R₁ h₁ * mkSpecialOrthogonalSL R₂ h₂ =
       mkSpecialOrthogonalSL (R₁ * R₂) (mul_mem h₁ h₂) := rfl
+
 /-- For `g ∈ specialOrthogonalSubgroup n`, the matrix of `g⁻¹` equals the transpose `g.1ᵀ`. -/
 theorem coe_inv_eq_transpose_of_mem_specialOrthogonalSubgroup {n : ℕ} {g : SL(n, ℝ)}
     (hg : g ∈ specialOrthogonalSubgroup n) : (g⁻¹).1 = g.1ᵀ :=
@@ -160,13 +166,16 @@ def mkPosDiagSL {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, 0 < d i) (hprod : ∏
     have hne : ∏ i, d i ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ ↦ (hd i).ne'
     rw [Matrix.det_diagonal]
     exact mul_left_cancel₀ hne (by rw [hprod, mul_one])⟩
+
 /-- Every element constructed by `mkPosDiagSL` belongs to `specialPosDiagSubgroup n`. -/
 theorem mkPosDiagSL_mem {n : ℕ} (d : Fin n → ℝ) (hd : ∀ i, 0 < d i) (hprod : ∏ i, d i = 1) :
     mkPosDiagSL d hd hprod ∈ specialPosDiagSubgroup n := ⟨d, hd, hprod, rfl⟩
+
 /-- `mkPosDiagSL` sends the all-ones vector to `1 : SL(n, ℝ)`. -/
 theorem mkPosDiagSL_one (n : ℕ) :
     mkPosDiagSL (fun _ : Fin n ↦ (1 : ℝ)) (fun _ ↦ zero_lt_one) Finset.prod_const_one = 1 :=
   Subtype.ext Matrix.diagonal_one
+
 /-- `mkPosDiagSL` converts pointwise products into group multiplication in `SL(n, ℝ)`. -/
 theorem mkPosDiagSL_mul {n : ℕ} {d₁ d₂ : Fin n → ℝ}
     (hd₁ : ∀ i, 0 < d₁ i) (hp₁ : ∏ i, d₁ i = 1) (hd₂ : ∀ i, 0 < d₂ i) (hp₂ : ∏ i, d₂ i = 1) :
@@ -174,24 +183,28 @@ theorem mkPosDiagSL_mul {n : ℕ} {d₁ d₂ : Fin n → ℝ}
       mkPosDiagSL (fun i ↦ d₁ i * d₂ i) (fun i ↦ mul_pos (hd₁ i) (hd₂ i))
         (by rw [Finset.prod_mul_distrib, hp₁, hp₂, mul_one]) :=
   Subtype.ext (Matrix.diagonal_mul_diagonal d₁ d₂)
+
 /-- `mkPosDiagSL` converts pointwise inverses into group inversion in `SL(n, ℝ)`. -/
 theorem mkPosDiagSL_inv {n : ℕ} {d : Fin n → ℝ} (hd : ∀ i, 0 < d i) (hprod : ∏ i, d i = 1) :
     (mkPosDiagSL d hd hprod)⁻¹ =
       mkPosDiagSL (fun i ↦ (d i)⁻¹) (fun i ↦ inv_pos.mpr (hd i))
         (by rw [Finset.prod_inv_distrib, hprod, inv_one]) :=
   Subtype.ext (val_inv_eq_of_mul_eq_one (mkPosDiagSL d hd hprod) (diagonal_inv_mul_diagonal hd))
+
 /-- Every diagonal entry of `g ∈ specialPosDiagSubgroup n` is strictly positive. -/
 theorem diag_pos_of_mem_specialPosDiagSubgroup {n : ℕ} {g : SL(n, ℝ)}
     (hg : g ∈ specialPosDiagSubgroup n) (i : Fin n) : 0 < g.1.diag i := by
   obtain ⟨d, hd, _, hg_eq⟩ := mem_specialPosDiagSubgroup_iff.mp hg
   rw [hg_eq, Matrix.diag_diagonal]
   exact hd i
+
 /-- The diagonal entries of `g ∈ specialPosDiagSubgroup n` multiply to `1`. -/
 theorem prod_diag_eq_one_of_mem_specialPosDiagSubgroup {n : ℕ} {g : SL(n, ℝ)}
     (hg : g ∈ specialPosDiagSubgroup n) : ∏ i, g.1.diag i = 1 := by
   obtain ⟨d, _, hprod, hg_eq⟩ := mem_specialPosDiagSubgroup_iff.mp hg
   rw [hg_eq, Matrix.diag_diagonal]
   exact hprod
+
 /-- Every `g ∈ specialPosDiagSubgroup n` equals `Matrix.diagonal g.1.diag`. -/
 theorem coe_eq_diagonal_diag_of_mem_specialPosDiagSubgroup {n : ℕ} {g : SL(n, ℝ)}
     (hg : g ∈ specialPosDiagSubgroup n) : g.1 = Matrix.diagonal g.1.diag := by
@@ -209,6 +222,7 @@ theorem mem_specialPosDiagSubgroup_iff_diag {n : ℕ} {g : SL(n, ℝ)} :
   have hdet : g.1.det = 1 := g.2
   rw [hdiag, Matrix.det_diagonal] at hdet
   exact hdet
+
 /-- Reconstructing `g ∈ specialPosDiagSubgroup n` from `g.1.diag` via `mkPosDiagSL` recovers `g`. -/
 theorem mkPosDiagSL_diag_of_mem {n : ℕ} {g : SL(n, ℝ)} (hg : g ∈ specialPosDiagSubgroup n) :
     mkPosDiagSL g.1.diag (diag_pos_of_mem_specialPosDiagSubgroup hg)
@@ -236,27 +250,34 @@ def specialUnipotentSubgroup (n : ℕ) : Subgroup SL(n, ℝ) where
   inv_mem' {g} hg := by
     rw [Set.mem_ofPred_eq, val_inv_eq_of_mul_eq_one g (Matrix.nonsing_inv_mul g.1 hg.isUnit_det)]
     exact hg.inv
+
 /-- Membership in `specialUnipotentSubgroup n` reduces to `g.1.IsUnipotentUpperTriangular`. -/
 @[scoped simp] theorem mem_specialUnipotentSubgroup_iff {n : ℕ} {g : SL(n, ℝ)} :
     g ∈ specialUnipotentSubgroup n ↔ g.1.IsUnipotentUpperTriangular := by rfl
+
 /-- For `u ∈ specialUnipotentSubgroup n`, `(u⁻¹).1` coincides with the matrix inverse `(u.1)⁻¹`. -/
 theorem coe_inv_eq_inv_of_mem_specialUnipotentSubgroup {n : ℕ} {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) : (u⁻¹).1 = (u.1)⁻¹ :=
   val_inv_eq_of_mul_eq_one u
     (Matrix.nonsing_inv_mul u.1 (mem_specialUnipotentSubgroup_iff.mp hu).isUnit_det)
+
 /-- Constructs an element of `SL(n, ℝ)` from a unipotent upper-triangular matrix `Z`. -/
 def mkUnipotentSL {n : ℕ} (Z : Matrix (Fin n) (Fin n) ℝ)
     (hZ : Z.IsUnipotentUpperTriangular) : SL(n, ℝ) := ⟨Z, hZ.det_eq_one⟩
+
 /-- Every element constructed by `mkUnipotentSL` belongs to `specialUnipotentSubgroup n`. -/
 theorem mkUnipotentSL_mem {n : ℕ} (Z : Matrix (Fin n) (Fin n) ℝ)
     (hZ : Z.IsUnipotentUpperTriangular) : mkUnipotentSL Z hZ ∈ specialUnipotentSubgroup n := hZ
+
 /-- `mkUnipotentSL` sends the identity matrix to `1 : SL(n, ℝ)`. -/
 theorem mkUnipotentSL_one (n : ℕ) :
     mkUnipotentSL (1 : Matrix (Fin n) (Fin n) ℝ) Matrix.isUnipotentUpperTriangular_one = 1 := rfl
+
 /-- `mkUnipotentSL` respects matrix multiplication. -/
 theorem mkUnipotentSL_mul {n : ℕ} {Z₁ Z₂ : Matrix (Fin n) (Fin n) ℝ}
     (h₁ : Z₁.IsUnipotentUpperTriangular) (h₂ : Z₂.IsUnipotentUpperTriangular) :
     mkUnipotentSL Z₁ h₁ * mkUnipotentSL Z₂ h₂ = mkUnipotentSL (Z₁ * Z₂) (h₁.mul h₂) := rfl
+
 /-- `mkUnipotentSL` respects matrix inversion. -/
 theorem mkUnipotentSL_inv {n : ℕ} {Z : Matrix (Fin n) (Fin n) ℝ}
     (hZ : Z.IsUnipotentUpperTriangular) :
@@ -359,32 +380,42 @@ noncomputable def slIwasawaK {n : ℕ} (g : SL(n, ℝ)) : SL(n, ℝ) :=
   mkSpecialOrthogonalSL (Matrix.iwasawaOrthogonal g.1)
     ((isIwasawaDecomposition_coe g).mem_specialOrthogonalGroup_of_det_pos
       (g.2.symm ▸ zero_lt_one))
+
 /-- Constructive positive diagonal vector `Fin n → ℝ` of `g : SL(n, ℝ)`. -/
 noncomputable def slIwasawaDiag {n : ℕ} (g : SL(n, ℝ)) : Fin n → ℝ := Matrix.iwasawaDiag g.1
+
 /-- Every entry of `slIwasawaDiag g` is strictly positive. -/
 theorem slIwasawaDiag_pos {n : ℕ} (g : SL(n, ℝ)) (i : Fin n) : 0 < slIwasawaDiag g i :=
   (isIwasawaDecomposition_coe g).diag_pos i
+
 /-- The entries of `slIwasawaDiag g` multiply to `1`. -/
 theorem slIwasawaDiag_prod {n : ℕ} (g : SL(n, ℝ)) : ∏ i, slIwasawaDiag g i = 1 :=
   (isIwasawaDecomposition_coe g).prod_diag_eq_one_of_det_eq_one g.2
+
 /-- Constructive `A`-projection `SL(n, ℝ) → SL(n, ℝ)` into `specialPosDiagSubgroup n`. -/
 noncomputable def slIwasawaA {n : ℕ} (g : SL(n, ℝ)) : SL(n, ℝ) :=
   mkPosDiagSL (slIwasawaDiag g) (slIwasawaDiag_pos g) (slIwasawaDiag_prod g)
+
 /-- Constructive `N`-projection `SL(n, ℝ) → SL(n, ℝ)` into `specialUnipotentSubgroup n`. -/
 noncomputable def slIwasawaN {n : ℕ} (g : SL(n, ℝ)) : SL(n, ℝ) :=
   mkUnipotentSL (Matrix.iwasawaUnipotent g.1) (isIwasawaDecomposition_coe g).unipotent
+
 /-- `slIwasawaK g` belongs to `specialOrthogonalSubgroup n`. -/
 theorem slIwasawaK_mem {n : ℕ} (g : SL(n, ℝ)) : slIwasawaK g ∈ specialOrthogonalSubgroup n :=
   mkSpecialOrthogonalSL_mem _ _
+
 /-- The diagonal of `(slIwasawaA g).1` recovers `slIwasawaDiag g`. -/
 theorem diag_slIwasawaA {n : ℕ} (g : SL(n, ℝ)) : (slIwasawaA g).1.diag = slIwasawaDiag g :=
   Matrix.diag_diagonal (slIwasawaDiag g)
+
 /-- `slIwasawaA g` belongs to `specialPosDiagSubgroup n`. -/
 theorem slIwasawaA_mem {n : ℕ} (g : SL(n, ℝ)) : slIwasawaA g ∈ specialPosDiagSubgroup n :=
   mkPosDiagSL_mem _ _ _
+
 /-- `slIwasawaN g` belongs to `specialUnipotentSubgroup n`. -/
 theorem slIwasawaN_mem {n : ℕ} (g : SL(n, ℝ)) : slIwasawaN g ∈ specialUnipotentSubgroup n :=
   mkUnipotentSL_mem _ _
+
 /-- Every `g : SL(n, ℝ)` equals `slIwasawaK g * slIwasawaA g * slIwasawaN g`. -/
 theorem slIwasawa_eq_mul {n : ℕ} (g : SL(n, ℝ)) :
     g = slIwasawaK g * slIwasawaA g * slIwasawaN g :=
@@ -416,13 +447,16 @@ theorem IsSLIwasawaDecomp.eq_canonical {n : ℕ} {g k a u : SL(n, ℝ)}
 /-- The `K`-projection of `1 : SL(n, ℝ)` is `1`. -/
 @[scoped simp] theorem slIwasawaK_one (n : ℕ) : slIwasawaK (1 : SL(n, ℝ)) = 1 :=
   ((IsSLIwasawaDecomp.one n).eq_canonical).1.symm
+
 /-- The `A`-projection of `1 : SL(n, ℝ)` is `1`. -/
 @[scoped simp] theorem slIwasawaA_one (n : ℕ) : slIwasawaA (1 : SL(n, ℝ)) = 1 :=
   ((IsSLIwasawaDecomp.one n).eq_canonical).2.1.symm
+
 /-- The positive diagonal vector of `1 : SL(n, ℝ)` is `fun _ ↦ 1`. -/
 @[scoped simp] theorem slIwasawaDiag_one (n : ℕ) : slIwasawaDiag (1 : SL(n, ℝ)) = fun _ ↦ 1 := by
   rw [← diag_slIwasawaA, slIwasawaA_one]
   exact Matrix.diag_one
+
 /-- The `N`-projection of `1 : SL(n, ℝ)` is `1`. -/
 @[scoped simp] theorem slIwasawaN_one (n : ℕ) : slIwasawaN (1 : SL(n, ℝ)) = 1 :=
   ((IsSLIwasawaDecomp.one n).eq_canonical).2.2.symm
@@ -434,18 +468,22 @@ theorem isSLIwasawaDecomp_mul_left {n : ℕ} {k : SL(n, ℝ)} (hk : k ∈ specia
   refine ⟨mul_mem hk (slIwasawaK_mem g), slIwasawaA_mem g, slIwasawaN_mem g, ?_⟩
   conv_lhs => rw [slIwasawa_eq_mul g]
   simp only [mul_assoc]
+
 /-- Left-orthogonal equivariance: `slIwasawaK (k * g) = k * slIwasawaK g`. -/
 theorem slIwasawaK_mul_left {n : ℕ} {k : SL(n, ℝ)} (hk : k ∈ specialOrthogonalSubgroup n)
     (g : SL(n, ℝ)) : slIwasawaK (k * g) = k * slIwasawaK g :=
   ((isSLIwasawaDecomp_mul_left hk g).eq_canonical).1.symm
+
 /-- Left-orthogonal invariance: `slIwasawaA (k * g) = slIwasawaA g`. -/
 theorem slIwasawaA_mul_left {n : ℕ} {k : SL(n, ℝ)} (hk : k ∈ specialOrthogonalSubgroup n)
     (g : SL(n, ℝ)) : slIwasawaA (k * g) = slIwasawaA g :=
   ((isSLIwasawaDecomp_mul_left hk g).eq_canonical).2.1.symm
+
 /-- Left-orthogonal invariance: `slIwasawaDiag (k * g) = slIwasawaDiag g`. -/
 theorem slIwasawaDiag_mul_left {n : ℕ} {k : SL(n, ℝ)} (hk : k ∈ specialOrthogonalSubgroup n)
     (g : SL(n, ℝ)) : slIwasawaDiag (k * g) = slIwasawaDiag g := by
   rw [← diag_slIwasawaA, slIwasawaA_mul_left hk g, diag_slIwasawaA]
+
 /-- Left-orthogonal invariance: `slIwasawaN (k * g) = slIwasawaN g`. -/
 theorem slIwasawaN_mul_left {n : ℕ} {k : SL(n, ℝ)} (hk : k ∈ specialOrthogonalSubgroup n)
     (g : SL(n, ℝ)) : slIwasawaN (k * g) = slIwasawaN g :=
@@ -458,18 +496,22 @@ theorem isSLIwasawaDecomp_mul_right {n : ℕ} (g : SL(n, ℝ)) {u : SL(n, ℝ)}
   refine ⟨slIwasawaK_mem g, slIwasawaA_mem g, mul_mem (slIwasawaN_mem g) hu, ?_⟩
   conv_lhs => rw [slIwasawa_eq_mul g]
   simp only [mul_assoc]
+
 /-- Right-unipotent invariance: `slIwasawaK (g * u) = slIwasawaK g`. -/
 theorem slIwasawaK_mul_right {n : ℕ} (g : SL(n, ℝ)) {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) : slIwasawaK (g * u) = slIwasawaK g :=
   ((isSLIwasawaDecomp_mul_right g hu).eq_canonical).1.symm
+
 /-- Right-unipotent invariance: `slIwasawaA (g * u) = slIwasawaA g`. -/
 theorem slIwasawaA_mul_right {n : ℕ} (g : SL(n, ℝ)) {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) : slIwasawaA (g * u) = slIwasawaA g :=
   ((isSLIwasawaDecomp_mul_right g hu).eq_canonical).2.1.symm
+
 /-- Right-unipotent invariance: `slIwasawaDiag (g * u) = slIwasawaDiag g`. -/
 theorem slIwasawaDiag_mul_right {n : ℕ} (g : SL(n, ℝ)) {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) : slIwasawaDiag (g * u) = slIwasawaDiag g := by
   rw [← diag_slIwasawaA, slIwasawaA_mul_right g hu, diag_slIwasawaA]
+
 /-- Right-unipotent equivariance: `slIwasawaN (g * u) = slIwasawaN g * u`. -/
 theorem slIwasawaN_mul_right {n : ℕ} (g : SL(n, ℝ)) {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) : slIwasawaN (g * u) = slIwasawaN g * u :=
@@ -482,6 +524,7 @@ theorem slIwasawa_of_mem_specialOrthogonalSubgroup {n : ℕ} {k : SL(n, ℝ)}
   obtain ⟨h1, h2, h3⟩ := IsSLIwasawaDecomp.eq_canonical
     ⟨hk, one_mem _, one_mem _, by rw [mul_one, mul_one]⟩
   exact ⟨h1.symm, h2.symm, h3.symm⟩
+
 /-- Canonical Iwasawa projections of `a ∈ specialPosDiagSubgroup n`. -/
 theorem slIwasawa_of_mem_specialPosDiagSubgroup {n : ℕ} {a : SL(n, ℝ)}
     (ha : a ∈ specialPosDiagSubgroup n) :
@@ -489,6 +532,7 @@ theorem slIwasawa_of_mem_specialPosDiagSubgroup {n : ℕ} {a : SL(n, ℝ)}
   obtain ⟨h1, h2, h3⟩ := IsSLIwasawaDecomp.eq_canonical
     ⟨one_mem _, ha, one_mem _, by rw [one_mul, mul_one]⟩
   exact ⟨h1.symm, h2.symm, h3.symm⟩
+
 /-- Canonical Iwasawa projections of `u ∈ specialUnipotentSubgroup n`. -/
 theorem slIwasawa_of_mem_specialUnipotentSubgroup {n : ℕ} {u : SL(n, ℝ)}
     (hu : u ∈ specialUnipotentSubgroup n) :
@@ -514,6 +558,7 @@ theorem gram_submatrix_det_eq_prod_sq {n k : ℕ} (g : SL(n, ℝ)) (hk : k ≤ n
     exact mul_comm _ _
   rw [hsub_eq]
   exact (isIwasawaDecomposition_coe g).gram_leading_det hk
+
 /-- Every leading `k × k` Gram minor of `g : SL(n, ℝ)` is strictly positive. -/
 theorem gram_submatrix_det_pos {n k : ℕ} (g : SL(n, ℝ)) (hk : k ≤ n) :
     0 < ((g.1ᵀ * g.1).submatrix (Fin.castLE hk) (Fin.castLE hk)).det := by
@@ -622,6 +667,7 @@ private lemma forall_fin2 {P : Fin 2 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 :=
   fin_cases i
   · exact h0
   · exact h1
+
 private lemma forall_fin3 {P : Fin 3 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 := by
   refine ⟨fun h ↦ ⟨h 0, h 1, h 2⟩, ?_⟩
   rintro ⟨h0, h1, h2⟩ i
@@ -629,12 +675,14 @@ private lemma forall_fin3 {P : Fin 3 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 �
   · exact h0
   · exact h1
   · exact h2
+
 private lemma matrix_ext_fin2 {A B : Matrix (Fin 2) (Fin 2) ℝ}
     (h : (A 0 0 = B 0 0 ∧ A 0 1 = B 0 1) ∧ A 1 0 = B 1 0 ∧ A 1 1 = B 1 1) : A = B := by
   ext i j
   revert i j
   rw [forall_fin2, forall_fin2, forall_fin2]
   exact h
+
 private lemma matrix_ext_fin3 {A B : Matrix (Fin 3) (Fin 3) ℝ}
     (h : (A 0 0 = B 0 0 ∧ A 0 1 = B 0 1 ∧ A 0 2 = B 0 2) ∧
       (A 1 0 = B 1 0 ∧ A 1 1 = B 1 1 ∧ A 1 2 = B 1 2) ∧
@@ -780,11 +828,13 @@ theorem isUnit_det_reflection_neg_one :
     IsUnit (Matrix.diagonal ![-1, (1 : ℝ)]).det := by
   rw [Matrix.det_diagonal, Fin.prod_univ_two]
   norm_num
+
 /-- `Matrix.diagonal ![-1, (1 : ℝ)]` has `|det Q| = 1`. -/
 theorem abs_det_reflection_neg_one :
     |(Matrix.diagonal ![-1, (1 : ℝ)]).det| = 1 := by
   rw [Matrix.det_diagonal, Fin.prod_univ_two]
   norm_num
+
 /-- **Sharpness counterexample**: although `Q = Matrix.diagonal ![-1, (1 : ℝ)]` satisfies
 `IsUnit Q.det` (`|det Q| = 1`), it admits no `SO(2)` Iwasawa factorization. -/
 theorem not_exists_specialOrthogonal_iwasawa_reflection :

@@ -270,21 +270,29 @@ namespace Dynamics
 section CollarSurgery
 
 private def hermiteClamp (s : ℝ) : ℝ := max 0 (min 1 s)
+
 private def hermiteStep (s : ℝ) : ℝ := 1 - 3 * (hermiteClamp s) ^ 2 + 2 * (hermiteClamp s) ^ 3
+
 private def hermiteStepDeriv (s : ℝ) : ℝ := -6 * hermiteClamp s + 6 * (hermiteClamp s) ^ 2
 
 private lemma hermiteClamp_of_le_zero {s : ℝ} (hs : s ≤ 0) : hermiteClamp s = 0 := by
   rw [hermiteClamp, min_eq_right (hs.trans zero_le_one), max_eq_left hs]
+
 private lemma hermiteClamp_of_one_le {s : ℝ} (hs : 1 ≤ s) : hermiteClamp s = 1 := by
   rw [hermiteClamp, min_eq_left hs, max_eq_right zero_le_one]
+
 private lemma hermiteClamp_of_mem {s : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) : hermiteClamp s = s := by
   rw [hermiteClamp, min_eq_right h1, max_eq_right h0]
+
 private lemma hermiteStep_of_le_zero {s : ℝ} (hs : s ≤ 0) : hermiteStep s = 1 := by
   rw [hermiteStep, hermiteClamp_of_le_zero hs]; norm_num
+
 private lemma hermiteStep_of_one_le {s : ℝ} (hs : 1 ≤ s) : hermiteStep s = 0 := by
   rw [hermiteStep, hermiteClamp_of_one_le hs]; norm_num
+
 private lemma hermiteStepDeriv_of_le_zero {s : ℝ} (hs : s ≤ 0) : hermiteStepDeriv s = 0 := by
   rw [hermiteStepDeriv, hermiteClamp_of_le_zero hs]; norm_num
+
 private lemma hermiteStepDeriv_of_one_le {s : ℝ} (hs : 1 ≤ s) : hermiteStepDeriv s = 0 := by
   rw [hermiteStepDeriv, hermiteClamp_of_one_le hs]; norm_num
 
@@ -355,26 +363,33 @@ private lemma contDiff_hermiteStep : ContDiff ℝ 1 hermiteStep := by
   exact (continuous_const.mul hc).add (continuous_const.mul (hc.pow 2))
 
 private noncomputable def annularCutoff (a b t : ℝ) : ℝ := hermiteStep ((t - a) / (b - a))
+
 private lemma annularCutoff_of_le {a b t : ℝ} (hab : a < b) (ht : t ≤ a) :
     annularCutoff a b t = 1 :=
   hermiteStep_of_le_zero (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht) (sub_pos.mpr hab).le)
+
 private lemma annularCutoff_of_ge {a b t : ℝ} (hab : a < b) (ht : b ≤ t) :
     annularCutoff a b t = 0 :=
   hermiteStep_of_one_le ((one_le_div (sub_pos.mpr hab)).mpr (by linarith))
+
 private lemma hasDerivAt_annularCutoff {a b : ℝ} (t : ℝ) :
     HasDerivAt (annularCutoff a b) (hermiteStepDeriv ((t - a) / (b - a)) / (b - a)) t :=
   ((hasDerivAt_hermiteStep ((t - a) / (b - a))).comp t
     (by simpa using ((hasDerivAt_id t).sub_const a).div_const (b - a))).congr_deriv (by ring)
+
 private lemma contDiff_annularCutoff {a b : ℝ} : ContDiff ℝ 1 (annularCutoff a b) :=
   contDiff_hermiteStep.comp ((contDiff_id.sub contDiff_const).div_const (b - a))
+
 private lemma deriv_annularCutoff_of_le {a b t : ℝ} (hab : a < b) (ht : t ≤ a) :
     deriv (annularCutoff a b) t = 0 := by
   rw [(hasDerivAt_annularCutoff t).deriv, hermiteStepDeriv_of_le_zero
     (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr ht) (sub_pos.mpr hab).le), zero_div]
+
 private lemma deriv_annularCutoff_of_ge {a b t : ℝ} (hab : a < b) (ht : b ≤ t) :
     deriv (annularCutoff a b) t = 0 := by
   rw [(hasDerivAt_annularCutoff t).deriv,
     hermiteStepDeriv_of_one_le ((one_le_div (sub_pos.mpr hab)).mpr (by linarith)), zero_div]
+
 private lemma abs_deriv_annularCutoff_le {a b : ℝ} (hab : a < b) (t : ℝ) :
     |deriv (annularCutoff a b) t| ≤ (3 / 2) / (b - a) := by
   rw [(hasDerivAt_annularCutoff t).deriv, abs_div, abs_of_pos (sub_pos.mpr hab)]
@@ -382,9 +397,11 @@ private lemma abs_deriv_annularCutoff_le {a b : ℝ} (hab : a < b) (t : ℝ) :
 
 private lemma norm_sq_eq_re_sq_add_im_sq (w : ℂ) : ‖w‖ ^ 2 = w.re ^ 2 + w.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply, sq, sq]
+
 private lemma norm_sq_eq_clm : (fun u : ℂ ↦ ‖u‖ ^ 2) =
     fun u : ℂ ↦ Complex.reCLM u * Complex.reCLM u + Complex.imCLM u * Complex.imCLM u :=
   funext fun u ↦ by rw [norm_sq_eq_re_sq_add_im_sq, sq, sq]; rfl
+
 private lemma hasFDerivAt_complex_norm_sq (w : ℂ) :
     HasFDerivAt (fun u : ℂ ↦ ‖u‖ ^ 2)
       ((2 * w.re) • Complex.reCLM + (2 * w.im) • Complex.imCLM) w := by
@@ -395,8 +412,10 @@ private lemma hasFDerivAt_complex_norm_sq (w : ℂ) :
 
 private noncomputable def dampedShiftPerturb (a b : ℝ) (v w : ℂ) : ℂ :=
   (annularCutoff a b (‖w‖ ^ 2) : ℂ) * v
+
 private noncomputable def dampedShift (a b : ℝ) (v w : ℂ) : ℂ :=
   w - dampedShiftPerturb a b v w
+
 private lemma contDiff_dampedShiftPerturb (a b : ℝ) (v : ℂ) :
     ContDiff ℝ 1 (dampedShiftPerturb a b v) := by
   have hnsq : ContDiff ℝ 1 (fun u : ℂ ↦ ‖u‖ ^ 2) := by
@@ -404,8 +423,10 @@ private lemma contDiff_dampedShiftPerturb (a b : ℝ) (v : ℂ) :
     exact (Complex.reCLM.contDiff.mul Complex.reCLM.contDiff).add
       (Complex.imCLM.contDiff.mul Complex.imCLM.contDiff)
   exact (Complex.ofRealCLM.contDiff.comp (contDiff_annularCutoff.comp hnsq)).mul contDiff_const
+
 private lemma contDiff_dampedShift (a b : ℝ) (v : ℂ) : ContDiff ℝ 1 (dampedShift a b v) :=
   contDiff_id.sub (contDiff_dampedShiftPerturb a b v)
+
 private lemma hasFDerivAt_dampedShiftPerturb (a b : ℝ) (v w : ℂ) :
     HasFDerivAt (dampedShiftPerturb a b v)
       (ContinuousLinearMap.smulRight ((deriv (annularCutoff a b) (‖w‖ ^ 2)) •
@@ -419,17 +440,20 @@ private lemma hasFDerivAt_dampedShiftPerturb (a b : ℝ) (v w : ℂ) :
   rw [show dampedShiftPerturb a b v = fun u : ℂ ↦ (annularCutoff a b (‖u‖ ^ 2)) • v from
     funext fun u ↦ by simp [dampedShiftPerturb, Complex.real_smul]]
   exact hcut.smul_const v
+
 private lemma hasFDerivAt_dampedShift (a b : ℝ) (v w : ℂ) :
     HasFDerivAt (dampedShift a b v)
       (ContinuousLinearMap.id ℝ ℂ - ContinuousLinearMap.smulRight
         ((deriv (annularCutoff a b) (‖w‖ ^ 2)) •
           ((2 * w.re) • Complex.reCLM + (2 * w.im) • Complex.imCLM)) v) w :=
   (hasFDerivAt_id w).fun_sub (hasFDerivAt_dampedShiftPerturb a b v w)
+
 private lemma planarWirtingerDeriv_dampedShift (a b : ℝ) (v w : ℂ) :
     planarWirtingerDeriv (dampedShift a b v) w =
       1 - ((deriv (annularCutoff a b) (‖w‖ ^ 2) : ℝ) : ℂ) * conj w * v := by
   rw [planarWirtingerDeriv_eq_fderiv, (hasFDerivAt_dampedShift a b v w).fderiv]
   apply Complex.ext <;> simp [Complex.real_smul] <;> ring
+
 private lemma planarWirtingerDerivBar_dampedShift (a b : ℝ) (v w : ℂ) :
     planarWirtingerDerivBar (dampedShift a b v) w =
       -((deriv (annularCutoff a b) (‖w‖ ^ 2) : ℝ) : ℂ) * w * v := by
@@ -646,7 +670,9 @@ end CollarSurgery
 section FiberedStraightening
 
 private noncomputable def surgeryRadius (d : ℕ) : ℝ := (1 / 2 : ℝ) ^ (1 / ((d : ℝ) - 1))
+
 private noncomputable def surgeryA (d : ℕ) (M : ℝ) : ℝ := (surgeryRadius d / 2 + M) ^ 2
+
 private noncomputable def surgeryB (d : ℕ) : ℝ := (surgeryRadius d) ^ 2
 
 private noncomputable def surgeryMap {X : Type*} (d : ℕ) (c : X → ℂ) (M : ℝ) (N : ℕ)
@@ -868,6 +894,7 @@ private lemma surgeryMap_qr_zero_lim {X : Type*} {d : ℕ} {c : X → ℂ} {M : 
 
 private noncomputable def fiberAnnulus {X : Type*} (d : ℕ) (c : X → ℂ) (x : X) : Set ℂ :=
   {z : ℂ | surgeryRadius d < ‖z‖ ∧ ‖monicFiberMap d c x z‖ < surgeryRadius d}
+
 private noncomputable def fiberBeltrami {X : Type*} (d : ℕ) (c : X → ℂ) (τ : X → X)
     (M : ℝ) (N : ℕ) (x : X) (z : ℂ) : ℂ :=
   ∑' n : ℕ, ((surgeryIter d c τ M N n x) ⁻¹' (fiberAnnulus d c (τ^[n] x))).indicator

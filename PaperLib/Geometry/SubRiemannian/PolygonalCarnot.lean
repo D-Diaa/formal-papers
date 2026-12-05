@@ -49,8 +49,10 @@ variable {L : Set (EuclideanSpace ℝ (Fin 2))}
 body (`IsCenteredSymmetricConvexBody L`) and a convex polytope (`IsPolytope L`). -/
 def IsSymmetricConvexPolygon (L : Set (EuclideanSpace ℝ (Fin 2))) : Prop :=
   IsCenteredSymmetricConvexBody L ∧ IsPolytope L
+
 lemma isSymmetricConvexPolygon_def (L : Set (EuclideanSpace ℝ (Fin 2))) :
     IsSymmetricConvexPolygon L = (IsCenteredSymmetricConvexBody L ∧ IsPolytope L) := rfl
+
 @[simp, grind =] lemma isSymmetricConvexPolygon_iff :
     IsSymmetricConvexPolygon L ↔ IsCenteredSymmetricConvexBody L ∧ IsPolytope L := Iff.rfl
 
@@ -59,10 +61,12 @@ whose closed segment `[s₁, s₂]` lies in `frontier L`. -/
 def IsAdjacentExtremePair (L : Set (EuclideanSpace ℝ (Fin 2)))
     (s₁ s₂ : EuclideanSpace ℝ (Fin 2)) : Prop :=
   s₁ ∈ L.extremePoints ℝ ∧ s₂ ∈ L.extremePoints ℝ ∧ s₁ ≠ s₂ ∧ segment ℝ s₁ s₂ ⊆ frontier L
+
 lemma isAdjacentExtremePair_def (L : Set (EuclideanSpace ℝ (Fin 2)))
     (s₁ s₂ : EuclideanSpace ℝ (Fin 2)) : IsAdjacentExtremePair L s₁ s₂ =
       (s₁ ∈ L.extremePoints ℝ ∧ s₂ ∈ L.extremePoints ℝ ∧ s₁ ≠ s₂ ∧ segment ℝ s₁ s₂ ⊆ frontier L) :=
   rfl
+
 @[simp, grind =] lemma isAdjacentExtremePair_iff {s₁ s₂ : EuclideanSpace ℝ (Fin 2)} :
     IsAdjacentExtremePair L s₁ s₂ ↔
       s₁ ∈ L.extremePoints ℝ ∧ s₂ ∈ L.extremePoints ℝ ∧ s₁ ≠ s₂ ∧ segment ℝ s₁ s₂ ⊆ frontier L :=
@@ -141,17 +145,22 @@ variable {L : Set (EuclideanSpace ℝ (Fin 2))}
 /-- Underlying centered symmetric convex body of a symmetric convex polygon. -/
 theorem isCenteredSymmetricConvexBody (hL : IsSymmetricConvexPolygon L) :
     IsCenteredSymmetricConvexBody L := hL.1
+
 /-- Underlying convex polytope property of a symmetric convex polygon. -/
 theorem isPolytope (hL : IsSymmetricConvexPolygon L) : IsPolytope L := hL.2
+
 private theorem isCompactPolyhedron_self (hL : IsSymmetricConvexPolygon L) :
     IsCompactPolyhedron L :=
   isCompactPolyhedron_iff_nonempty_and_isPolytope.mpr ⟨hL.1.nonempty, hL.2⟩
+
 /-- Finiteness of `extremePoints ℝ L` for a symmetric convex polygon. -/
 theorem extremePoints_finite (hL : IsSymmetricConvexPolygon L) : (L.extremePoints ℝ).Finite :=
   hL.2.extremePoints_finite
+
 /-- Krein–Milman convex-hull recovery `L = convexHull ℝ (L.extremePoints ℝ)`. -/
 theorem convexHull_extremePoints (hL : IsSymmetricConvexPolygon L) :
     L = convexHull ℝ (L.extremePoints ℝ) := hL.2.convexHull_extremePoints
+
 /-- Antipodal invariance of `extremePoints ℝ L`. -/
 theorem neg_mem_extremePoints_iff (hL : IsSymmetricConvexPolygon L)
     {v : EuclideanSpace ℝ (Fin 2)} : -v ∈ L.extremePoints ℝ ↔ v ∈ L.extremePoints ℝ :=
@@ -365,8 +374,10 @@ end IsSymmetricConvexPolygon
 
 /-- Concrete positive witness: the planar `ℓ¹` diamond `{v ∈ ℝ² | |v 0| + |v 1| ≤ 1}`. -/
 def planarL1Diamond : Set (EuclideanSpace ℝ (Fin 2)) := {v | |v 0| + |v 1| ≤ 1}
+
 lemma planarL1Diamond_def :
     planarL1Diamond = {v : EuclideanSpace ℝ (Fin 2) | |v 0| + |v 1| ≤ 1} := rfl
+
 @[simp, grind =] lemma mem_planarL1Diamond_iff {v : EuclideanSpace ℝ (Fin 2)} :
     v ∈ planarL1Diamond ↔ |v 0| + |v 1| ≤ 1 := Iff.rfl
 
@@ -454,26 +465,37 @@ namespace Heisenberg
 
 /-- Horizontal projection `(x, y, z) ↦ (x, y)` from symmetric coordinates `ℝ × ℝ × ℝ` to `ℝ²`. -/
 def horizProj (g : ℝ × ℝ × ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![g.1, g.2.1]
+
 lemma horizProj_def (g : ℝ × ℝ × ℝ) : horizProj g = WithLp.toLp 2 ![g.1, g.2.1] := rfl
+
 @[simp, grind =] lemma horizProj_apply_zero (g : ℝ × ℝ × ℝ) : horizProj g 0 = g.1 := rfl
+
 @[simp, grind =] lemma horizProj_apply_one (g : ℝ × ℝ × ℝ) : horizProj g 1 = g.2.1 := rfl
+
 @[simp, grind =] lemma horizProj_zero : horizProj (0 : ℝ × ℝ × ℝ) = 0 := by
   ext i; fin_cases i <;> rfl
+
 @[simp, grind =] lemma horizProj_symmMul (g h : ℝ × ℝ × ℝ) :
     horizProj (symmMul g h) = horizProj g + horizProj h := by
   ext i; fin_cases i <;> simp [horizProj_def]
+
 @[simp, grind =] lemma horizProj_symmInv (g : ℝ × ℝ × ℝ) :
     horizProj (symmInv g) = -horizProj g := by ext i; fin_cases i <;> simp [horizProj_def]
+
 @[simp, grind =] lemma horizProj_symmDilation (r : ℝ) (g : ℝ × ℝ × ℝ) :
     horizProj (symmDilation r g) = r • horizProj g := by ext i; fin_cases i <;> simp [horizProj_def]
 
 /-- Straight horizontal lift `v ↦ (v 0, v 1, 0)` of a planar vector into `ℝ × ℝ × ℝ`. -/
 def horizSegment (v : EuclideanSpace ℝ (Fin 2)) : ℝ × ℝ × ℝ := (v 0, v 1, 0)
+
 lemma horizSegment_def (v : EuclideanSpace ℝ (Fin 2)) : horizSegment v = (v 0, v 1, 0) := rfl
+
 @[simp, grind =] lemma horizProj_horizSegment (v : EuclideanSpace ℝ (Fin 2)) :
     horizProj (horizSegment v) = v := by ext i; fin_cases i <;> rfl
+
 @[simp, grind =] lemma horizSegment_zero :
     horizSegment 0 = (0 : ℝ × ℝ × ℝ) := by simp [horizSegment_def]
+
 lemma symmDilation_horizSegment (r : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     symmDilation r (horizSegment v) = horizSegment (r • v) := by ext <;> simp [horizSegment_def]
 
@@ -487,39 +509,54 @@ namespace HorizPolygonalPath
 
 /-- Trivial constant horizontal path `[]` at the origin. -/
 def nil : HorizPolygonalPath := ⟨[]⟩
+
 /-- Single-segment horizontal path `[v]` from `0` to `v`. -/
 def single (v : EuclideanSpace ℝ (Fin 2)) : HorizPolygonalPath := ⟨[v]⟩
+
 /-- Concatenation of two piecewise-linear horizontal paths. -/
 instance instAppend : Append HorizPolygonalPath where append p q := ⟨p.steps ++ q.steps⟩
+
 @[simp, grind =] lemma steps_nil : (nil : HorizPolygonalPath).steps = [] := rfl
+
 @[simp, grind =] lemma steps_single (v : EuclideanSpace ℝ (Fin 2)) : (single v).steps = [v] := rfl
+
 @[simp, grind =] lemma steps_append (p q : HorizPolygonalPath) :
     (p ++ q).steps = p.steps ++ q.steps := rfl
+
 lemma append_assoc (p q r : HorizPolygonalPath) : (p ++ q) ++ r = p ++ (q ++ r) := by
   ext1; simp [List.append_assoc]
+
 @[simp, grind =] lemma nil_append (p : HorizPolygonalPath) : nil ++ p = p := by ext1; simp
+
 @[simp, grind =] lemma append_nil (p : HorizPolygonalPath) : p ++ nil = p := by ext1; simp
 
 /-- Reversal of a piecewise-linear horizontal path (steps traversed backward and negated). -/
 def reverse (p : HorizPolygonalPath) : HorizPolygonalPath := ⟨p.steps.reverse.map (-·)⟩
+
 lemma reverse_def (p : HorizPolygonalPath) : p.reverse = ⟨p.steps.reverse.map (-·)⟩ := rfl
+
 @[simp, grind =] lemma steps_reverse (p : HorizPolygonalPath) :
     p.reverse.steps = p.steps.reverse.map (-·) := rfl
 
 /-- Homogeneous planar scaling of a piecewise-linear horizontal path. -/
 instance instSMul : SMul ℝ HorizPolygonalPath where smul r p := ⟨p.steps.map (r • ·)⟩
+
 @[simp, grind =] lemma steps_smul (r : ℝ) (p : HorizPolygonalPath) :
     (r • p).steps = p.steps.map (r • ·) := rfl
+
 lemma smul_append (r : ℝ) (p q : HorizPolygonalPath) : r • (p ++ q) = r • p ++ r • q := by
   ext1; simp
+
 lemma smul_smul (r s : ℝ) (p : HorizPolygonalPath) : r • (s • p) = (r * s) • p := by
   ext1; simp [List.map_map, Function.comp_def, _root_.smul_smul]
+
 @[simp, grind =] lemma one_smul (p : HorizPolygonalPath) : (1 : ℝ) • p = p := by
   ext1; simp [_root_.one_smul]
 
 /-- Element of `ℝ × ℝ × ℝ` (`H_3(ℝ)`) represented by a polygonal horizontal path. -/
 def toHeisenberg (p : HorizPolygonalPath) : ℝ × ℝ × ℝ :=
   p.steps.foldl (fun acc v ↦ symmMul acc (horizSegment v)) 0
+
 lemma toHeisenberg_def (p : HorizPolygonalPath) :
     p.toHeisenberg = p.steps.foldl (fun acc v ↦ symmMul acc (horizSegment v)) 0 := rfl
 
@@ -533,17 +570,22 @@ private lemma foldl_symmMul_shift (l : List (EuclideanSpace ℝ (Fin 2))) (g : �
     rw [ih (symmMul g (horizSegment v)), ih (horizSegment v), symmMul_assoc]
 
 @[simp, grind =] theorem toHeisenberg_nil : nil.toHeisenberg = 0 := rfl
+
 @[simp, grind =] theorem toHeisenberg_single (v : EuclideanSpace ℝ (Fin 2)) :
     (single v).toHeisenberg = horizSegment v := by simp [toHeisenberg_def, single]
+
 @[simp, grind =] theorem toHeisenberg_append (p q : HorizPolygonalPath) :
     (p ++ q).toHeisenberg = symmMul p.toHeisenberg q.toHeisenberg := by
   simp only [toHeisenberg_def, steps_append, List.foldl_append]; exact foldl_symmMul_shift q.steps _
 
 /-- Planar endpoint `p.steps.sum ∈ ℝ²` of a polygonal horizontal path. -/
 def endpoint (p : HorizPolygonalPath) : EuclideanSpace ℝ (Fin 2) := p.steps.sum
+
 lemma endpoint_def (p : HorizPolygonalPath) : p.endpoint = p.steps.sum := rfl
+
 /-- Balayage area swept by `p` around the origin (`p.toHeisenberg.2.2`). -/
 def balayageArea (p : HorizPolygonalPath) : ℝ := p.toHeisenberg.2.2
+
 lemma balayageArea_def (p : HorizPolygonalPath) : p.balayageArea = p.toHeisenberg.2.2 := rfl
 
 @[simp, grind =] theorem horizProj_toHeisenberg (p : HorizPolygonalPath) :
@@ -560,11 +602,15 @@ theorem toHeisenberg_eq_triple (p : HorizPolygonalPath) :
   rw [← p.horizProj_toHeisenberg]; ext <;> rfl
 
 @[simp, grind =] theorem endpoint_nil : nil.endpoint = 0 := by simp [endpoint_def, nil]
+
 @[simp, grind =] theorem endpoint_single (v : EuclideanSpace ℝ (Fin 2)) :
     (single v).endpoint = v := by simp [endpoint_def, single]
+
 @[simp, grind =] theorem endpoint_append (p q : HorizPolygonalPath) :
     (p ++ q).endpoint = p.endpoint + q.endpoint := by simp [endpoint_def]
+
 @[simp, grind =] theorem balayageArea_nil : nil.balayageArea = 0 := rfl
+
 @[simp, grind =] theorem balayageArea_single (v : EuclideanSpace ℝ (Fin 2)) :
     (single v).balayageArea = 0 := by simp [balayageArea_def, horizSegment_def]
 
@@ -589,6 +635,7 @@ theorem toHeisenberg_eq_triple (p : HorizPolygonalPath) :
 @[simp, grind =] theorem endpoint_reverse (p : HorizPolygonalPath) :
     p.reverse.endpoint = -p.endpoint := by
   rw [← horizProj_toHeisenberg, toHeisenberg_reverse, horizProj_symmInv, horizProj_toHeisenberg]
+
 @[simp, grind =] theorem balayageArea_reverse (p : HorizPolygonalPath) :
     p.reverse.balayageArea = -p.balayageArea := by
   rw [balayageArea_def, toHeisenberg_reverse, symmInv_snd_snd, balayageArea_def]
@@ -606,6 +653,7 @@ theorem toHeisenberg_eq_triple (p : HorizPolygonalPath) :
 @[simp, grind =] theorem endpoint_smul (r : ℝ) (p : HorizPolygonalPath) :
     (r • p).endpoint = r • p.endpoint := by
   rw [← horizProj_toHeisenberg, toHeisenberg_smul, horizProj_symmDilation, horizProj_toHeisenberg]
+
 @[simp, grind =] theorem balayageArea_smul (r : ℝ) (p : HorizPolygonalPath) :
     (r • p).balayageArea = r ^ 2 * p.balayageArea := by
   rw [balayageArea_def, toHeisenberg_smul, symmDilation_snd_snd, balayageArea_def]
@@ -613,13 +661,17 @@ theorem toHeisenberg_eq_triple (p : HorizPolygonalPath) :
 /-- Minkowski length `∑ v ← p.steps, gauge L v` of a polygonal horizontal path. -/
 def minkowskiLength (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) : ℝ :=
   (p.steps.map (gauge L)).sum
+
 lemma minkowskiLength_def (L : Set (EuclideanSpace ℝ (Fin 2))) (p : HorizPolygonalPath) :
     p.minkowskiLength L = (p.steps.map (gauge L)).sum := rfl
+
 @[simp, grind =] theorem minkowskiLength_nil (L : Set (EuclideanSpace ℝ (Fin 2))) :
     nil.minkowskiLength L = 0 := rfl
+
 @[simp, grind =] theorem minkowskiLength_single (L : Set (EuclideanSpace ℝ (Fin 2)))
     (v : EuclideanSpace ℝ (Fin 2)) : (single v).minkowskiLength L = gauge L v := by
   simp [minkowskiLength_def, single]
+
 @[simp, grind =] theorem minkowskiLength_append (L : Set (EuclideanSpace ℝ (Fin 2)))
     (p q : HorizPolygonalPath) :
     (p ++ q).minkowskiLength L = p.minkowskiLength L + q.minkowskiLength L := by
@@ -657,6 +709,7 @@ theorem gauge_endpoint_le_minkowskiLength {L : Set (EuclideanSpace ℝ (Fin 2))}
 
 /-- Euclidean length `∑ v ← p.steps, ‖v‖` of a polygonal horizontal path. -/
 def euclideanLength (p : HorizPolygonalPath) : ℝ := (p.steps.map (‖·‖)).sum
+
 lemma euclideanLength_def (p : HorizPolygonalPath) :
     p.euclideanLength = (p.steps.map (‖·‖)).sum := rfl
 
@@ -881,10 +934,13 @@ theorem polygonalCCNorm_unit_vertical_pos {L : Set (EuclideanSpace ℝ (Fin 2))}
 /-- Left-invariant polygonal Minkowski Carnot–Carathéodory distance on `ℝ × ℝ × ℝ`. -/
 def polygonalCCDist (L : Set (EuclideanSpace ℝ (Fin 2))) (g h : ℝ × ℝ × ℝ) : ℝ :=
   polygonalCCNorm L (symmMul (symmInv g) h)
+
 lemma polygonalCCDist_def (L : Set (EuclideanSpace ℝ (Fin 2))) (g h : ℝ × ℝ × ℝ) :
     polygonalCCDist L g h = polygonalCCNorm L (symmMul (symmInv g) h) := rfl
+
 @[simp, grind =] theorem polygonalCCDist_self (L : Set (EuclideanSpace ℝ (Fin 2)))
     (g : ℝ × ℝ × ℝ) : polygonalCCDist L g g = 0 := by simp [polygonalCCDist_def]
+
 @[simp, grind =] theorem polygonalCCDist_zero_left (L : Set (EuclideanSpace ℝ (Fin 2)))
     (g : ℝ × ℝ × ℝ) : polygonalCCDist L 0 g = polygonalCCNorm L g := by simp [polygonalCCDist_def]
 
@@ -934,22 +990,27 @@ structure WithPolygonalCCMetric (L : Set (EuclideanSpace ℝ (Fin 2)))
 def toPolygonalCC (L : Set (EuclideanSpace ℝ (Fin 2)))
     (hL : Convex.IsCenteredSymmetricConvexBody L) (g : ℝ × ℝ × ℝ) :
     WithPolygonalCCMetric L hL := ⟨g⟩
+
 @[simp, grind =] lemma ofPolygonalCC_toPolygonalCC {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} (g : ℝ × ℝ × ℝ) :
     (toPolygonalCC L hL g).ofPolygonalCC = g := rfl
+
 @[simp, grind =] lemma toPolygonalCC_ofPolygonalCC {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} (x : WithPolygonalCCMetric L hL) :
     toPolygonalCC L hL x.ofPolygonalCC = x := rfl
+
 /-- Nonemptiness of `WithPolygonalCCMetric L hL`. -/
 instance instNonemptyWithPolygonalCCMetric {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} :
     Nonempty (WithPolygonalCCMetric L hL) := ⟨toPolygonalCC L hL 0⟩
+
 /-- Nontriviality of `WithPolygonalCCMetric L hL`. -/
 instance instNontrivialWithPolygonalCCMetric {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} :
     Nontrivial (WithPolygonalCCMetric L hL) :=
   ⟨toPolygonalCC L hL 0, toPolygonalCC L hL (1, 0, 0), fun h ↦ by
     have h1 := congrArg (fun x ↦ x.ofPolygonalCC.1) h; norm_num at h1⟩
+
 /-- Left-invariant polygonal Minkowski Carnot–Carathéodory `MetricSpace` instance. -/
 instance instMetricSpaceWithPolygonalCCMetric {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} :
@@ -959,6 +1020,7 @@ instance instMetricSpaceWithPolygonalCCMetric {L : Set (EuclideanSpace ℝ (Fin 
   dist_comm _ _ := polygonalCCDist_comm hL _ _
   dist_triangle _ _ _ := polygonalCCDist_triangle L _ _ _
   eq_of_dist_eq_zero h := WithPolygonalCCMetric.ext ((polygonalCCDist_eq_zero_iff hL).mp h)
+
 @[simp, grind =] lemma dist_toPolygonalCC {L : Set (EuclideanSpace ℝ (Fin 2))}
     {hL : Convex.IsCenteredSymmetricConvexBody L} (g h : ℝ × ℝ × ℝ) :
     dist (toPolygonalCC L hL g) (toPolygonalCC L hL h) = polygonalCCDist L g h := rfl

@@ -74,6 +74,7 @@ theorem plug_def (C : SubCtx V) (t : Term V) :
   cases C <;> rfl
 
 @[simp] theorem plug_hole (t : Term V) : (SubCtx.hole : SubCtx V).plug t = t := by rfl
+
 @[simp] theorem plug_esub (C : SubCtx V) (x : V) (u t : Term V) :
     (SubCtx.esub C x u).plug t = .esub (C.plug t) x u := by rfl
 
@@ -90,6 +91,7 @@ theorem capturedVars_def (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem capturedVars_hole : (SubCtx.hole : SubCtx V).capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_esub (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).capturedVars = insert x C.capturedVars := by rfl
 
@@ -106,6 +108,7 @@ theorem comp_def (C₁ C₂ : SubCtx V) :
   cases C₁ <;> rfl
 
 @[simp] theorem hole_comp (C : SubCtx V) : SubCtx.hole.comp C = C := by rfl
+
 @[simp] theorem esub_comp (C₁ : SubCtx V) (x : V) (u : Term V) (C₂ : SubCtx V) :
     (SubCtx.esub C₁ x u).comp C₂ = .esub (C₁.comp C₂) x u := by rfl
 
@@ -141,6 +144,7 @@ theorem perm_def (π : Equiv.Perm V) (C : SubCtx V) :
   cases C <;> rfl
 
 @[simp] theorem perm_hole (π : Equiv.Perm V) : (SubCtx.hole : SubCtx V).perm π = .hole := by rfl
+
 @[simp] theorem perm_esub (π : Equiv.Perm V) (C : SubCtx V) (x : V) (u : Term V) :
     (SubCtx.esub C x u).perm π = .esub (C.perm π) (π x) (u.perm π) := by rfl
 
@@ -196,6 +200,7 @@ theorem swapVar_apply (x y : V) (C : SubCtx V) :
 
 @[simp] theorem swapVar_hole (x y : V) :
     (SubCtx.hole : SubCtx V).swapVar x y = .hole := by rfl
+
 @[simp] theorem swapVar_esub (x y : V) (C : SubCtx V) (z : V) (u : Term V) :
     (SubCtx.esub C z u).swapVar x y =
       .esub (C.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by
@@ -283,12 +288,16 @@ theorem plug_def (C : WeakCtx V) (t : Term V) :
   cases C <;> rfl
 
 @[simp] theorem plug_hole (t : Term V) : (WeakCtx.hole : WeakCtx V).plug t = t := by rfl
+
 @[simp] theorem plug_appL (C : WeakCtx V) (u t : Term V) :
     (WeakCtx.appL C u).plug t = .app (C.plug t) u := by rfl
+
 @[simp] theorem plug_appR (s : Term V) (C : WeakCtx V) (t : Term V) :
     (WeakCtx.appR s C).plug t = .app s (C.plug t) := by rfl
+
 @[simp] theorem plug_esubL (C : WeakCtx V) (x : V) (u t : Term V) :
     (WeakCtx.esubL C x u).plug t = .esub (C.plug t) x u := by rfl
+
 @[simp] theorem plug_esubR (s : Term V) (x : V) (C : WeakCtx V) (t : Term V) :
     (WeakCtx.esubR s x C).plug t = .esub s x (C.plug t) := by rfl
 
@@ -312,12 +321,16 @@ theorem capturedVars_def (C : WeakCtx V) :
   cases C <;> rfl
 
 @[simp] theorem capturedVars_hole : (WeakCtx.hole : WeakCtx V).capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_appL (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appR (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubL (C : WeakCtx V) (x : V) (u : Term V) :
     (WeakCtx.esubL C x u).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubR (t : Term V) (x : V) (C : WeakCtx V) :
     (WeakCtx.esubR t x C).capturedVars = C.capturedVars := by rfl
 
@@ -340,12 +353,16 @@ theorem comp_def (C₁ C₂ : WeakCtx V) :
   cases C₁ <;> rfl
 
 @[simp] theorem hole_comp (C : WeakCtx V) : WeakCtx.hole.comp C = C := by rfl
+
 @[simp] theorem appL_comp (C₁ : WeakCtx V) (u : Term V) (C₂ : WeakCtx V) :
     (WeakCtx.appL C₁ u).comp C₂ = .appL (C₁.comp C₂) u := by rfl
+
 @[simp] theorem appR_comp (t : Term V) (C₁ C₂ : WeakCtx V) :
     (WeakCtx.appR t C₁).comp C₂ = .appR t (C₁.comp C₂) := by rfl
+
 @[simp] theorem esubL_comp (C₁ : WeakCtx V) (x : V) (u : Term V) (C₂ : WeakCtx V) :
     (WeakCtx.esubL C₁ x u).comp C₂ = .esubL (C₁.comp C₂) x u := by rfl
+
 @[simp] theorem esubR_comp (t : Term V) (x : V) (C₁ C₂ : WeakCtx V) :
     (WeakCtx.esubR t x C₁).comp C₂ = .esubR t x (C₁.comp C₂) := by rfl
 
@@ -387,12 +404,16 @@ theorem perm_def (π : Equiv.Perm V) (C : WeakCtx V) :
   cases C <;> rfl
 
 @[simp] theorem perm_hole (π : Equiv.Perm V) : (WeakCtx.hole : WeakCtx V).perm π = .hole := by rfl
+
 @[simp] theorem perm_appL (π : Equiv.Perm V) (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).perm π = .appL (C.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_appR (π : Equiv.Perm V) (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).perm π = .appR (t.perm π) (C.perm π) := by rfl
+
 @[simp] theorem perm_esubL (π : Equiv.Perm V) (C : WeakCtx V) (x : V) (u : Term V) :
     (WeakCtx.esubL C x u).perm π = .esubL (C.perm π) (π x) (u.perm π) := by rfl
+
 @[simp] theorem perm_esubR (π : Equiv.Perm V) (t : Term V) (x : V) (C : WeakCtx V) :
     (WeakCtx.esubR t x C).perm π = .esubR (t.perm π) (π x) (C.perm π) := by rfl
 
@@ -448,16 +469,20 @@ theorem swapVar_apply (x y : V) (C : WeakCtx V) :
 
 @[simp] theorem swapVar_hole (x y : V) :
     (WeakCtx.hole : WeakCtx V).swapVar x y = .hole := by rfl
+
 @[simp] theorem swapVar_appL (x y : V) (C : WeakCtx V) (u : Term V) :
     (WeakCtx.appL C u).swapVar x y = .appL (C.swapVar x y) (u.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_appR (x y : V) (t : Term V) (C : WeakCtx V) :
     (WeakCtx.appR t C).swapVar x y = .appR (t.swapVar x y) (C.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_esubL (x y : V) (C : WeakCtx V) (z : V) (u : Term V) :
     (WeakCtx.esubL C z u).swapVar x y =
       .esubL (C.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by
         simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_esubR (x y : V) (t : Term V) (z : V) (C : WeakCtx V) :
     (WeakCtx.esubR t z C).swapVar x y =
       .esubR (t.swapVar x y) (Equiv.swap x y z) (C.swapVar x y) := by
@@ -537,8 +562,10 @@ theorem plug_def (C : NameCtx V) (t : Term V) :
   cases C <;> rfl
 
 @[simp] theorem plug_hole (t : Term V) : (NameCtx.hole : NameCtx V).plug t = t := by rfl
+
 @[simp] theorem plug_appL (C : NameCtx V) (u t : Term V) :
     (NameCtx.appL C u).plug t = .app (C.plug t) u := by rfl
+
 @[simp] theorem plug_esubL (C : NameCtx V) (x : V) (u t : Term V) :
     (NameCtx.esubL C x u).plug t = .esub (C.plug t) x u := by rfl
 
@@ -557,8 +584,10 @@ theorem capturedVars_def (C : NameCtx V) :
   cases C <;> rfl
 
 @[simp] theorem capturedVars_hole : (NameCtx.hole : NameCtx V).capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_appL (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubL (C : NameCtx V) (x : V) (u : Term V) :
     (NameCtx.esubL C x u).capturedVars = insert x C.capturedVars := by rfl
 
@@ -577,8 +606,10 @@ theorem comp_def (C₁ C₂ : NameCtx V) :
   cases C₁ <;> rfl
 
 @[simp] theorem hole_comp (C : NameCtx V) : NameCtx.hole.comp C = C := by rfl
+
 @[simp] theorem appL_comp (C₁ : NameCtx V) (u : Term V) (C₂ : NameCtx V) :
     (NameCtx.appL C₁ u).comp C₂ = .appL (C₁.comp C₂) u := by rfl
+
 @[simp] theorem esubL_comp (C₁ : NameCtx V) (x : V) (u : Term V) (C₂ : NameCtx V) :
     (NameCtx.esubL C₁ x u).comp C₂ = .esubL (C₁.comp C₂) x u := by rfl
 
@@ -616,8 +647,10 @@ theorem perm_def (π : Equiv.Perm V) (C : NameCtx V) :
   cases C <;> rfl
 
 @[simp] theorem perm_hole (π : Equiv.Perm V) : (NameCtx.hole : NameCtx V).perm π = .hole := by rfl
+
 @[simp] theorem perm_appL (π : Equiv.Perm V) (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).perm π = .appL (C.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_esubL (π : Equiv.Perm V) (C : NameCtx V) (x : V) (u : Term V) :
     (NameCtx.esubL C x u).perm π = .esubL (C.perm π) (π x) (u.perm π) := by rfl
 
@@ -673,9 +706,11 @@ theorem swapVar_apply (x y : V) (C : NameCtx V) :
 
 @[simp] theorem swapVar_hole (x y : V) :
     (NameCtx.hole : NameCtx V).swapVar x y = .hole := by rfl
+
 @[simp] theorem swapVar_appL (x y : V) (C : NameCtx V) (u : Term V) :
     (NameCtx.appL C u).swapVar x y = .appL (C.swapVar x y) (u.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_esubL (x y : V) (C : NameCtx V) (z : V) (u : Term V) :
     (NameCtx.esubL C z u).swapVar x y =
       .esubL (C.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by
@@ -755,8 +790,10 @@ theorem plug_def (C : CbVCtx V) (t : Term V) :
   cases C <;> rfl
 
 @[simp] theorem plug_hole (t : Term V) : (CbVCtx.hole : CbVCtx V).plug t = t := by rfl
+
 @[simp] theorem plug_appL (C : CbVCtx V) (u t : Term V) :
     (CbVCtx.appL C u).plug t = .app (C.plug t) u := by rfl
+
 @[simp] theorem plug_appR (s : Term V) (C : CbVCtx V) (t : Term V) :
     (CbVCtx.appR s C).plug t = .app s (C.plug t) := by rfl
 
@@ -775,8 +812,10 @@ theorem capturedVars_def (C : CbVCtx V) :
   cases C <;> rfl
 
 @[simp] theorem capturedVars_hole : (CbVCtx.hole : CbVCtx V).capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_appL (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appR (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).capturedVars = C.capturedVars := by rfl
 
@@ -799,8 +838,10 @@ theorem comp_def (C₁ C₂ : CbVCtx V) :
   cases C₁ <;> rfl
 
 @[simp] theorem hole_comp (C : CbVCtx V) : CbVCtx.hole.comp C = C := by rfl
+
 @[simp] theorem appL_comp (C₁ : CbVCtx V) (u : Term V) (C₂ : CbVCtx V) :
     (CbVCtx.appL C₁ u).comp C₂ = .appL (C₁.comp C₂) u := by rfl
+
 @[simp] theorem appR_comp (t : Term V) (C₁ C₂ : CbVCtx V) :
     (CbVCtx.appR t C₁).comp C₂ = .appR t (C₁.comp C₂) := by rfl
 
@@ -838,8 +879,10 @@ theorem perm_def (π : Equiv.Perm V) (C : CbVCtx V) :
   cases C <;> rfl
 
 @[simp] theorem perm_hole (π : Equiv.Perm V) : (CbVCtx.hole : CbVCtx V).perm π = .hole := by rfl
+
 @[simp] theorem perm_appL (π : Equiv.Perm V) (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).perm π = .appL (C.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_appR (π : Equiv.Perm V) (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).perm π = .appR (t.perm π) (C.perm π) := by rfl
 
@@ -895,9 +938,11 @@ theorem swapVar_apply (x y : V) (C : CbVCtx V) :
 
 @[simp] theorem swapVar_hole (x y : V) :
     (CbVCtx.hole : CbVCtx V).swapVar x y = .hole := by rfl
+
 @[simp] theorem swapVar_appL (x y : V) (C : CbVCtx V) (u : Term V) :
     (CbVCtx.appL C u).swapVar x y = .appL (C.swapVar x y) (u.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_appR (x y : V) (t : Term V) (C : CbVCtx V) :
     (CbVCtx.appR t C).swapVar x y = .appR (t.swapVar x y) (C.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
@@ -988,14 +1033,19 @@ theorem plug_def (C : FullCtx V) (t : Term V) :
   cases C <;> rfl
 
 @[simp] theorem plug_hole (t : Term V) : (FullCtx.hole : FullCtx V).plug t = t := by rfl
+
 @[simp] theorem plug_lam (x : V) (C : FullCtx V) (t : Term V) :
     (FullCtx.lam x C).plug t = .lam x (C.plug t) := by rfl
+
 @[simp] theorem plug_appL (C : FullCtx V) (u t : Term V) :
     (FullCtx.appL C u).plug t = .app (C.plug t) u := by rfl
+
 @[simp] theorem plug_appR (s : Term V) (C : FullCtx V) (t : Term V) :
     (FullCtx.appR s C).plug t = .app s (C.plug t) := by rfl
+
 @[simp] theorem plug_esubL (C : FullCtx V) (x : V) (u t : Term V) :
     (FullCtx.esubL C x u).plug t = .esub (C.plug t) x u := by rfl
+
 @[simp] theorem plug_esubR (s : Term V) (x : V) (C : FullCtx V) (t : Term V) :
     (FullCtx.esubR s x C).plug t = .esub s x (C.plug t) := by rfl
 
@@ -1021,14 +1071,19 @@ theorem capturedVars_def (C : FullCtx V) :
   cases C <;> rfl
 
 @[simp] theorem capturedVars_hole : (FullCtx.hole : FullCtx V).capturedVars = ∅ := by rfl
+
 @[simp] theorem capturedVars_lam (x : V) (C : FullCtx V) :
     (FullCtx.lam x C).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appL (C : FullCtx V) (u : Term V) :
     (FullCtx.appL C u).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_appR (t : Term V) (C : FullCtx V) :
     (FullCtx.appR t C).capturedVars = C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubL (C : FullCtx V) (x : V) (u : Term V) :
     (FullCtx.esubL C x u).capturedVars = insert x C.capturedVars := by rfl
+
 @[simp] theorem capturedVars_esubR (t : Term V) (x : V) (C : FullCtx V) :
     (FullCtx.esubR t x C).capturedVars = C.capturedVars := by rfl
 
@@ -1053,14 +1108,19 @@ theorem comp_def (C₁ C₂ : FullCtx V) :
   cases C₁ <;> rfl
 
 @[simp] theorem hole_comp (C : FullCtx V) : FullCtx.hole.comp C = C := by rfl
+
 @[simp] theorem lam_comp (x : V) (C₁ C₂ : FullCtx V) :
     (FullCtx.lam x C₁).comp C₂ = .lam x (C₁.comp C₂) := by rfl
+
 @[simp] theorem appL_comp (C₁ : FullCtx V) (u : Term V) (C₂ : FullCtx V) :
     (FullCtx.appL C₁ u).comp C₂ = .appL (C₁.comp C₂) u := by rfl
+
 @[simp] theorem appR_comp (t : Term V) (C₁ C₂ : FullCtx V) :
     (FullCtx.appR t C₁).comp C₂ = .appR t (C₁.comp C₂) := by rfl
+
 @[simp] theorem esubL_comp (C₁ : FullCtx V) (x : V) (u : Term V) (C₂ : FullCtx V) :
     (FullCtx.esubL C₁ x u).comp C₂ = .esubL (C₁.comp C₂) x u := by rfl
+
 @[simp] theorem esubR_comp (t : Term V) (x : V) (C₁ C₂ : FullCtx V) :
     (FullCtx.esubR t x C₁).comp C₂ = .esubR t x (C₁.comp C₂) := by rfl
 
@@ -1104,14 +1164,19 @@ theorem perm_def (π : Equiv.Perm V) (C : FullCtx V) :
   cases C <;> rfl
 
 @[simp] theorem perm_hole (π : Equiv.Perm V) : (FullCtx.hole : FullCtx V).perm π = .hole := by rfl
+
 @[simp] theorem perm_lam (π : Equiv.Perm V) (x : V) (C : FullCtx V) :
     (FullCtx.lam x C).perm π = .lam (π x) (C.perm π) := by rfl
+
 @[simp] theorem perm_appL (π : Equiv.Perm V) (C : FullCtx V) (u : Term V) :
     (FullCtx.appL C u).perm π = .appL (C.perm π) (u.perm π) := by rfl
+
 @[simp] theorem perm_appR (π : Equiv.Perm V) (t : Term V) (C : FullCtx V) :
     (FullCtx.appR t C).perm π = .appR (t.perm π) (C.perm π) := by rfl
+
 @[simp] theorem perm_esubL (π : Equiv.Perm V) (C : FullCtx V) (x : V) (u : Term V) :
     (FullCtx.esubL C x u).perm π = .esubL (C.perm π) (π x) (u.perm π) := by rfl
+
 @[simp] theorem perm_esubR (π : Equiv.Perm V) (t : Term V) (x : V) (C : FullCtx V) :
     (FullCtx.esubR t x C).perm π = .esubR (t.perm π) (π x) (C.perm π) := by rfl
 
@@ -1167,19 +1232,24 @@ theorem swapVar_apply (x y : V) (C : FullCtx V) :
 
 @[simp] theorem swapVar_hole (x y : V) :
     (FullCtx.hole : FullCtx V).swapVar x y = .hole := by rfl
+
 @[simp] theorem swapVar_lam (x y z : V) (C : FullCtx V) :
     (FullCtx.lam z C).swapVar x y = .lam (Equiv.swap x y z) (C.swapVar x y) := by
   simp [swapVar_apply]
+
 @[simp] theorem swapVar_appL (x y : V) (C : FullCtx V) (u : Term V) :
     (FullCtx.appL C u).swapVar x y = .appL (C.swapVar x y) (u.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_appR (x y : V) (t : Term V) (C : FullCtx V) :
     (FullCtx.appR t C).swapVar x y = .appR (t.swapVar x y) (C.swapVar x y) := by
       simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_esubL (x y : V) (C : FullCtx V) (z : V) (u : Term V) :
     (FullCtx.esubL C z u).swapVar x y =
       .esubL (C.swapVar x y) (Equiv.swap x y z) (u.swapVar x y) := by
         simp [swapVar_apply, Term.swapVar_apply]
+
 @[simp] theorem swapVar_esubR (x y : V) (t : Term V) (z : V) (C : FullCtx V) :
     (FullCtx.esubR t z C).swapVar x y =
       .esubR (t.swapVar x y) (Equiv.swap x y z) (C.swapVar x y) := by

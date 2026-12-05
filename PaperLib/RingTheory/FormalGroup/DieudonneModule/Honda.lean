@@ -55,14 +55,19 @@ variable {p h W e} in
 @[ext] theorem ext {x y : HondaDieudonneModule p h W e}
     (hxy : ∀ i : Fin h, x.toFun i = y.toFun i) :
     x = y := by cases x; cases y; congr; exact funext hxy
+
 /-- Zero tuple in `HondaDieudonneModule p h W e`. -/
 instance instZero : Zero (HondaDieudonneModule p h W e) := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `HondaDieudonneModule p h W e`. -/
 instance instAdd : Add (HondaDieudonneModule p h W e) := ⟨fun x y ↦ ⟨x.toFun + y.toFun⟩⟩
+
 /-- Coordinatewise negation on `HondaDieudonneModule p h W e`. -/
 instance instNeg : Neg (HondaDieudonneModule p h W e) := ⟨fun x ↦ ⟨-x.toFun⟩⟩
+
 /-- Coordinatewise subtraction on `HondaDieudonneModule p h W e`. -/
 instance instSub : Sub (HondaDieudonneModule p h W e) := ⟨fun x y ↦ ⟨x.toFun - y.toFun⟩⟩
+
 /-- Coordinatewise scalar multiplication on `HondaDieudonneModule p h W e`. -/
 instance instSMul {R : Type*} [SMul R W] : SMul R (HondaDieudonneModule p h W e) :=
   ⟨fun r x ↦ ⟨r • x.toFun⟩⟩
@@ -70,15 +75,19 @@ variable {p h W e}
 /-- Every coordinate of `0 : HondaDieudonneModule p h W e` is `0`. -/
 @[simp, grind =] theorem zero_toFun (i : Fin h) :
     (0 : HondaDieudonneModule p h W e).toFun i = 0 := rfl
+
 /-- Addition in `HondaDieudonneModule p h W e` acts coordinatewise. -/
 @[simp, grind =] theorem add_toFun (x y : HondaDieudonneModule p h W e) (i : Fin h) :
     (x + y).toFun i = x.toFun i + y.toFun i := rfl
+
 /-- Negation in `HondaDieudonneModule p h W e` acts coordinatewise. -/
 @[simp, grind =] theorem neg_toFun (x : HondaDieudonneModule p h W e) (i : Fin h) :
     (-x).toFun i = -x.toFun i := rfl
+
 /-- Subtraction in `HondaDieudonneModule p h W e` acts coordinatewise. -/
 @[simp, grind =] theorem sub_toFun (x y : HondaDieudonneModule p h W e) (i : Fin h) :
     (x - y).toFun i = x.toFun i - y.toFun i := rfl
+
 /-- Scalar multiplication in `HondaDieudonneModule p h W e` acts coordinatewise. -/
 @[simp, grind =] theorem smul_toFun {R : Type*} [SMul R W] (r : R)
     (x : HondaDieudonneModule p h W e) (i : Fin h) : (r • x).toFun i = r • x.toFun i := rfl
@@ -87,44 +96,56 @@ variable (p h W e)
 instance instAddCommGroup : AddCommGroup (HondaDieudonneModule p h W e) :=
   Function.Injective.addCommGroup toFun (fun _ _ hxy ↦ ext (congrFun hxy))
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- $W$-module structure on `HondaDieudonneModule p h W e`. -/
 instance instModule : Module W (HondaDieudonneModule p h W e) :=
   Function.Injective.module W ⟨⟨toFun, rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ hxy ↦ ext (congrFun hxy)) (fun _ _ ↦ rfl)
+
 /-- Coordinate $W$-linear equivalence $D_{p, h}(W, e) \simeq_W (\mathrm{Fin}(h) \to W)$. -/
 def equivFun : HondaDieudonneModule p h W e ≃ₗ[W] (Fin h → W) :=
   ⟨⟨⟨toFun, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `HondaDieudonneModule.equivFun`. -/
 theorem equivFun_def : equivFun p h W e =
     ⟨⟨⟨toFun, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩,
       mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 variable {p h W e} in
 /-- Applying `equivFun p h W e` extracts the underlying coordinate tuple. -/
 @[simp, grind =] theorem equivFun_apply (x : HondaDieudonneModule p h W e) :
     equivFun p h W e x = x.toFun := rfl
+
 variable {p h W e} in
 /-- The coordinate tuple of `(equivFun p h W e).symm f` is `f`. -/
 @[simp, grind =] theorem equivFun_symm_toFun (f : Fin h → W) :
     ((equivFun p h W e).symm f).toFun = f := rfl
+
 /-- Standard $W$-basis $e_0, \dots, e_{h - 1}$ of `HondaDieudonneModule p h W e`. -/
 noncomputable def basis : Module.Basis (Fin h) W (HondaDieudonneModule p h W e) :=
   (Pi.basisFun W (Fin h)).map (equivFun p h W e).symm
+
 /-- Definitional unfolding of `HondaDieudonneModule.basis`. -/
 theorem basis_def : basis p h W e = (Pi.basisFun W (Fin h)).map (equivFun p h W e).symm := rfl
+
 variable {p h W e} in
 /-- The $j$-th coordinate of the $i$-th standard basis vector is $\delta_{j, i}$. -/
 @[simp, grind =] theorem basis_toFun (i j : Fin h) :
     (basis p h W e i).toFun j = if j = i then 1 else 0 := by
   simp [basis_def, Pi.basisFun_apply, Pi.single_apply]
+
 /-- `HondaDieudonneModule p h W e` is a free $W$-module. -/
 instance instModuleFree : Module.Free W (HondaDieudonneModule p h W e) :=
   Module.Free.of_basis (basis p h W e)
+
 /-- `HondaDieudonneModule p h W e` is a finitely generated $W$-module. -/
 instance instModuleFinite : Module.Finite W (HondaDieudonneModule p h W e) :=
   Module.Finite.of_basis (basis p h W e)
+
 /-- Over any nontrivial commutative ring $W$, `finrank` of `HondaDieudonneModule p h W e` is $h$. -/
 theorem finrank_eq [Nontrivial W] : Module.finrank W (HondaDieudonneModule p h W e) = h := by
   rw [Module.finrank_eq_card_basis (basis p h W e), Fintype.card_fin]
+
 /-- Over any nontrivial commutative ring $W$, `HondaDieudonneModule p h W e` is nontrivial. -/
 instance instNontrivial [Nontrivial W] : Nontrivial (HondaDieudonneModule p h W e) :=
   ⟨⟨basis p h W e 0, 0, fun h0 ↦ one_ne_zero (α := W) <| by
@@ -138,6 +159,7 @@ variable (p : ℕ) (h : ℕ+) (W : Type*) [CommRing W] (e : W ≃+* W)
 def frobFun (x : HondaDieudonneModule p h W e) (i : Fin h) : W :=
   if hi : (i : ℕ) + 1 < (h : ℕ) then (p : W) * e (x.toFun ⟨(i : ℕ) + 1, hi⟩)
   else e (x.toFun ⟨0, h.pos⟩)
+
 /-- Coordinate formula for $\mathcal{V}_h$ on `HondaDieudonneModule p h W e`. -/
 def verschiebungFun (x : HondaDieudonneModule p h W e) (i : Fin h) : W :=
   if (i : ℕ) = 0 then (p : W) * e.symm (x.toFun ⟨(h : ℕ) - 1, Nat.sub_lt h.pos Nat.one_pos⟩)
@@ -181,21 +203,25 @@ theorem frob_toFun (x : HondaDieudonneModule p h W e) (i : Fin h) :
     (DieudonneModule.frob p (σ := e.toRingHom) x).toFun i =
       if hi : (i : ℕ) + 1 < (h : ℕ) then (p : W) * e (x.toFun ⟨(i : ℕ) + 1, hi⟩)
       else e (x.toFun ⟨0, h.pos⟩) := rfl
+
 /-- Coordinate formula for $\mathcal{V}_h$ on `HondaDieudonneModule p h W e`. -/
 theorem verschiebung_toFun (x : HondaDieudonneModule p h W e) (i : Fin h) :
     (DieudonneModule.verschiebung p e.toRingHom x).toFun i =
       if (i : ℕ) = 0 then
         (p : W) * e.symm (x.toFun ⟨(h : ℕ) - 1, Nat.sub_lt h.pos Nat.one_pos⟩)
       else e.symm (x.toFun ⟨(i : ℕ) - 1, by omega⟩) := rfl
+
 /-- For $i + 1 < h$, the $i$-th coordinate of $\mathcal{F}_h(x)$ is $p \cdot e(x_{i + 1})$. -/
 @[simp] theorem frob_toFun_of_succ_lt (x : HondaDieudonneModule p h W e) {i : Fin h}
     (hi : (i : ℕ) + 1 < (h : ℕ)) : (DieudonneModule.frob p (σ := e.toRingHom) x).toFun i =
       (p : W) * e (x.toFun ⟨(i : ℕ) + 1, hi⟩) := by rw [frob_toFun, dite_eq_left hi]
+
 /-- The last coordinate of $\mathcal{F}_h(x)$ is $e(x_0)$. -/
 @[simp] theorem frob_toFun_last (x : HondaDieudonneModule p h W e) :
     (DieudonneModule.frob p (σ := e.toRingHom) x).toFun
         ⟨(h : ℕ) - 1, Nat.sub_lt h.pos Nat.one_pos⟩ = e (x.toFun ⟨0, h.pos⟩) := by
   have hp : 0 < (h : ℕ) := h.pos; rw [frob_toFun, dite_eq_right (by dsimp only; omega)]
+
 /-- Degree-zero coordinate of $\mathcal{V}_h(x)$ on `HondaDieudonneModule p h W e`. -/
 theorem verschiebung_toFun_zero (x : HondaDieudonneModule p h W e) :
     (DieudonneModule.verschiebung p e.toRingHom x).toFun ⟨0, h.pos⟩ =
@@ -344,6 +370,7 @@ theorem mem_range_verschiebung_iff (x : HondaDieudonneModule p h W e) :
   · have hjlt : (i : ℕ) - 1 + 1 < (h : ℕ) := by omega
     dsimp only; rw [dite_eq_left hjlt, e.symm_apply_apply]
     exact congrArg x.toFun (Fin.ext (by dsimp only; omega))
+
 variable (p h W e) in
 /-- Image $\mathcal{V}_h(D_{p, h}(W, e))$ bundled as a $W$-submodule. -/
 def verschiebungRangeSubmodule : Submodule W (HondaDieudonneModule p h W e) where
@@ -358,10 +385,12 @@ def verschiebungRangeSubmodule : Submodule W (HondaDieudonneModule p h W e) wher
 theorem verschiebungRangeSubmodule_def :
     (verschiebungRangeSubmodule p h W e : Set (HondaDieudonneModule p h W e)) =
       Set.range (DieudonneModule.verschiebung p e.toRingHom) := rfl
+
 /-- An element $x \in D_{p, h}(W, e)$ lies in the Verschiebung image submodule iff $p \mid x_0$. -/
 @[simp, grind =] theorem mem_verschiebungRangeSubmodule_iff {x : HondaDieudonneModule p h W e} :
     x ∈ verschiebungRangeSubmodule p h W e ↔ (p : W) ∣ x.toFun ⟨0, h.pos⟩ :=
   mem_range_verschiebung_iff x
+
 /-- `verschiebungRangeSubmodule` is an invariant Dieudonné submodule. -/
 instance instIsDieudonneSubmoduleVerschiebungRange :
     Submodule.IsDieudonneSubmodule p e.toRingHom (verschiebungRangeSubmodule p h W e) where
@@ -371,6 +400,7 @@ instance instIsDieudonneSubmoduleVerschiebungRange :
       smul_eq_mul]
     exact dvd_mul_right (p : W) _
   verschiebung_mem x _ := ⟨x, rfl⟩
+
 variable (p h W e) in
 /-- Canonical $W$-linear equivalence $D_{p, h}(W, e) / \mathcal{V}_h(D_{p, h}(W, e)) \simeq_W
 W / p W$, lifting $\overline{w} \in W / p W$ to $\overline{w \cdot e_0}$. -/
@@ -411,6 +441,7 @@ noncomputable def tangentQuotientLinearEquiv :
 @[simp, grind =] theorem tangentQuotientLinearEquiv_mk (x : HondaDieudonneModule p h W e) :
     tangentQuotientLinearEquiv p h W e (Submodule.Quotient.mk x) =
       Ideal.Quotient.mk (Ideal.span {(p : W)}) (x.toFun ⟨0, h.pos⟩) := rfl
+
 /-- The inverse of `tangentQuotientLinearEquiv` sends $\overline{w}$ to $\overline{w \cdot e_0}$. -/
 @[simp, grind =] theorem tangentQuotientLinearEquiv_symm_mk (w : W) :
     (tangentQuotientLinearEquiv p h W e).symm (Ideal.Quotient.mk (Ideal.span {(p : W)}) w) =
@@ -428,6 +459,7 @@ theorem nonempty_linearEquiv_iff :
   refine ⟨fun ⟨f⟩ ↦ PNat.eq <|
     eq_of_fin_equiv W ((equivFun p h₁ W e).symm.trans (f.trans (equivFun p h₂ W e))), ?_⟩
   rintro rfl; exact ⟨LinearEquiv.refl W _⟩
+
 /-- Over any nontrivial commutative ring $W$, $D_{p, h_1}(W, e)$ and $D_{p, h_2}(W, e)$ admit a
 Dieudonné equivalence if and only if $h_1 = h_2$. -/
 theorem nonempty_dieudonneEquiv_iff :
@@ -435,6 +467,7 @@ theorem nonempty_dieudonneEquiv_iff :
       (HondaDieudonneModule p h₁ W e) (HondaDieudonneModule p h₂ W e)) ↔ h₁ = h₂ :=
   ⟨fun ⟨f⟩ ↦ (nonempty_linearEquiv_iff p W e).mp ⟨f.toLinearEquiv⟩,
     by rintro rfl; exact ⟨DieudonneEquiv.refl p e.toRingHom _⟩⟩
+
 /-- Over any nontrivial commutative ring $W$, distinct ranks $h_1 \ne h_2$ yield no Dieudonné
 equivalence between $D_{p, h_1}(W, e)$ and $D_{p, h_2}(W, e)$. -/
 theorem isEmpty_dieudonneEquiv_of_ne (hne : h₁ ≠ h₂) :

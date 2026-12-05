@@ -103,44 +103,59 @@ variable {G : Type*}
 /-- The coordinate box `∏ j, [0, P.length j]` of a generalized arithmetic progression `P`. -/
 def box (P : GeneralizedProgression G) : Finset (Fin P.dim → ℕ) :=
   Fintype.piFinset fun j ↦ Iic (P.length j)
+
 theorem box_def (P : GeneralizedProgression G) :
     P.box = Fintype.piFinset fun j ↦ Iic (P.length j) := by rfl
+
 @[simp, grind =] theorem mem_box {P : GeneralizedProgression G} {ℓ : Fin P.dim → ℕ} :
     ℓ ∈ P.box ↔ ∀ j, ℓ j ≤ P.length j := by simp [box]
+
 @[grind ←] theorem zero_mem_box (P : GeneralizedProgression G) :
     (0 : Fin P.dim → ℕ) ∈ P.box := by simp
+
 theorem box_nonempty (P : GeneralizedProgression G) : P.box.Nonempty := ⟨0, P.zero_mem_box⟩
 
 /-- The formal volume `∏ j, (P.length j + 1)` of a generalized arithmetic progression `P`. -/
 def volume (P : GeneralizedProgression G) : ℕ := ∏ j : Fin P.dim, (P.length j + 1)
+
 theorem volume_def (P : GeneralizedProgression G) :
     P.volume = ∏ j : Fin P.dim, (P.length j + 1) := by rfl
+
 @[simp, grind =] theorem card_box (P : GeneralizedProgression G) : #P.box = P.volume := by
   simp [box, volume, Fintype.card_piFinset]
+
 theorem volume_pos (P : GeneralizedProgression G) : 0 < P.volume :=
   P.card_box ▸ P.box_nonempty.card_pos
 
 /-- The `k`-dilate `k · P` scaling all side lengths by `k` while preserving `dim` and `step`. -/
 @[expose] def dilate (P : GeneralizedProgression G) (k : ℕ) : GeneralizedProgression G :=
   ⟨P.dim, P.base, P.step, fun j ↦ k * P.length j⟩
+
 theorem dilate_def (P : GeneralizedProgression G) (k : ℕ) :
     P.dilate k = ⟨P.dim, P.base, P.step, fun j ↦ k * P.length j⟩ := by rfl
+
 @[simp, grind =] theorem dilate_dim (P : GeneralizedProgression G) (k : ℕ) :
     (P.dilate k).dim = P.dim := by rfl
+
 @[simp, grind =] theorem dilate_base (P : GeneralizedProgression G) (k : ℕ) :
     (P.dilate k).base = P.base := by rfl
+
 @[simp, grind =] theorem dilate_step (P : GeneralizedProgression G) (k : ℕ) :
     (P.dilate k).step = P.step := by rfl
+
 @[simp, grind =] theorem dilate_length (P : GeneralizedProgression G) (k : ℕ) (j : Fin P.dim) :
     (P.dilate k).length j = k * P.length j := by rfl
+
 @[simp, grind =] theorem dilate_one (P : GeneralizedProgression G) : P.dilate 1 = P := by
   cases P; simp [dilate]
+
 @[simp, grind =] theorem box_dilate_zero (P : GeneralizedProgression G) :
     (P.dilate 0).box = {0} := by
   ext ℓ; rw [mem_box, mem_singleton]
   refine ⟨fun h ↦ funext fun j ↦ ?_, fun h j ↦ by simp [h]⟩
   have hj : ℓ j ≤ 0 * P.length j := h j
   rw [Nat.zero_mul] at hj; exact Nat.eq_zero_of_le_zero hj
+
 theorem box_dilate_mono (P : GeneralizedProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).box ⊆ (P.dilate k₂).box := by
   cases P; exact Fintype.piFinset_subset _ _ fun _ ↦ Iic_subset_Iic.mpr (Nat.mul_le_mul_right _ hk)
@@ -152,50 +167,66 @@ variable {G : Type*} [AddCommMonoid G]
 /-- Evaluation `P.base + ∑ j, ℓ j • P.step j` of a GAP `P` at `ℓ : Fin P.dim → ℕ`. -/
 def eval (P : GeneralizedProgression G) (ℓ : Fin P.dim → ℕ) : G :=
   P.base + ∑ j : Fin P.dim, ℓ j • P.step j
+
 theorem eval_def (P : GeneralizedProgression G) (ℓ : Fin P.dim → ℕ) :
     P.eval ℓ = P.base + ∑ j : Fin P.dim, ℓ j • P.step j := by rfl
+
 @[simp, grind =] theorem eval_zero (P : GeneralizedProgression G) : P.eval 0 = P.base := by
   simp [eval]
+
 @[simp, grind =] theorem dilate_eval (P : GeneralizedProgression G) (k : ℕ) :
     (P.dilate k).eval = P.eval := by rfl
 
 /-- The underlying `Finset G` of `P`, defined without `[DecidableEq G]` via `Classical.decEq`. -/
 noncomputable def toFinset (P : GeneralizedProgression G) : Finset G :=
   @Finset.image _ _ (Classical.decEq G) P.eval P.box
+
 theorem toFinset_def (P : GeneralizedProgression G) :
     P.toFinset = @Finset.image _ _ (Classical.decEq G) P.eval P.box := by rfl
+
 theorem toFinset_eq_image [DecidableEq G] (P : GeneralizedProgression G) :
     P.toFinset = P.box.image P.eval := by rw [toFinset_def]; congr!
 
 /-- The underlying subset `Set G` of a generalized arithmetic progression `P`. -/
 def toSet (P : GeneralizedProgression G) : Set G := P.eval '' (P.box : Set (Fin P.dim → ℕ))
+
 theorem toSet_def (P : GeneralizedProgression G) :
     P.toSet = P.eval '' (P.box : Set (Fin P.dim → ℕ)) := by rfl
+
 @[simp, norm_cast, grind =] theorem coe_toFinset (P : GeneralizedProgression G) :
     (P.toFinset : Set G) = P.toSet := by
   rw [toFinset_def, toSet_def, @Finset.coe_image _ _ (Classical.decEq G)]
+
 @[simp, grind =] theorem mem_toSet {P : GeneralizedProgression G} {x : G} :
     x ∈ P.toSet ↔ ∃ ℓ, (∀ j, ℓ j ≤ P.length j) ∧ P.eval ℓ = x := by simp [toSet]
+
 @[simp, grind =] theorem mem_toFinset {P : GeneralizedProgression G} {x : G} :
     x ∈ P.toFinset ↔ ∃ ℓ, (∀ j, ℓ j ≤ P.length j) ∧ P.eval ℓ = x := by
   rw [← mem_coe, coe_toFinset, mem_toSet]
+
 theorem eval_mem_toFinset {P : GeneralizedProgression G} {ℓ : Fin P.dim → ℕ}
     (hℓ : ∀ j, ℓ j ≤ P.length j) : P.eval ℓ ∈ P.toFinset := mem_toFinset.mpr ⟨ℓ, hℓ, rfl⟩
+
 theorem eval_mem_toSet {P : GeneralizedProgression G} {ℓ : Fin P.dim → ℕ}
     (hℓ : ∀ j, ℓ j ≤ P.length j) : P.eval ℓ ∈ P.toSet := mem_toSet.mpr ⟨ℓ, hℓ, rfl⟩
+
 @[grind ←] theorem base_mem_toFinset (P : GeneralizedProgression G) :
     P.base ∈ P.toFinset := P.eval_zero ▸ eval_mem_toFinset fun _ ↦ Nat.zero_le _
+
 @[grind ←] theorem base_mem_toSet (P : GeneralizedProgression G) : P.base ∈ P.toSet := by
   rw [← coe_toFinset]; exact P.base_mem_toFinset
+
 theorem toFinset_nonempty (P : GeneralizedProgression G) : P.toFinset.Nonempty :=
   ⟨P.base, P.base_mem_toFinset⟩
 
 /-- The cardinality of `P.toFinset` is bounded above by the formal volume `P.volume`. -/
 theorem card_toFinset_le_volume (P : GeneralizedProgression G) : #P.toFinset ≤ P.volume := by
   classical rw [toFinset_eq_image, ← card_box]; exact Finset.card_image_le
+
 theorem toSet_dilate_mono (P : GeneralizedProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).toSet ⊆ (P.dilate k₂).toSet :=
   Set.image_mono (Finset.coe_subset.mpr (P.box_dilate_mono hk))
+
 theorem toFinset_dilate_mono (P : GeneralizedProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).toFinset ⊆ (P.dilate k₂).toFinset := by
   rw [← Finset.coe_subset, coe_toFinset, coe_toFinset]; exact P.toSet_dilate_mono hk
@@ -203,28 +234,37 @@ theorem toFinset_dilate_mono (P : GeneralizedProgression G) {k₁ k₂ : ℕ} (h
 /-- A generalized arithmetic progression `P` is *proper* if `P.eval` is injective on `P.box`. -/
 def IsProper (P : GeneralizedProgression G) : Prop :=
   Set.InjOn P.eval (P.box : Set (Fin P.dim → ℕ))
+
 theorem isProper_def (P : GeneralizedProgression G) :
     P.IsProper = Set.InjOn P.eval (P.box : Set (Fin P.dim → ℕ)) := by rfl
+
 @[grind =] theorem isProper_iff_card_toFinset_eq_volume (P : GeneralizedProgression G) :
     P.IsProper ↔ #P.toFinset = P.volume := by
   classical rw [isProper_def, toFinset_eq_image, ← card_box, Finset.card_image_iff]
+
 theorem IsProper.card_toFinset_eq_volume {P : GeneralizedProgression G} (hP : P.IsProper) :
     #P.toFinset = P.volume := P.isProper_iff_card_toFinset_eq_volume.mp hP
 
 /-- A generalized arithmetic progression `P` is *`k`-proper* if `k · P` is proper. -/
 def IsKProper (P : GeneralizedProgression G) (k : ℕ) : Prop := (P.dilate k).IsProper
+
 theorem isKProper_def (P : GeneralizedProgression G) (k : ℕ) :
     P.IsKProper k = (P.dilate k).IsProper := by rfl
+
 @[simp, grind ←] theorem isKProper_zero (P : GeneralizedProgression G) : P.IsKProper 0 := by
   rw [isKProper_def, isProper_def, box_dilate_zero, Finset.coe_singleton]
   exact Set.injOn_singleton P.eval 0
+
 @[simp, grind =] theorem isKProper_one_iff (P : GeneralizedProgression G) :
     P.IsKProper 1 ↔ P.IsProper := by rw [isKProper_def, dilate_one]
+
 theorem IsKProper.mono {P : GeneralizedProgression G} {k₁ k₂ : ℕ}
     (hk : k₁ ≤ k₂) (hP : P.IsKProper k₂) : P.IsKProper k₁ :=
   fun _ h₁ _ h₂ heq ↦ hP (P.box_dilate_mono hk h₁) (P.box_dilate_mono hk h₂) heq
+
 theorem IsKProper.isProper {P : GeneralizedProgression G} {k : ℕ}
     (hk : 1 ≤ k) (hP : P.IsKProper k) : P.IsProper := P.isKProper_one_iff.mp (hP.mono hk)
+
 theorem isKProper_iff_card_toFinset_eq_volume (P : GeneralizedProgression G) (k : ℕ) :
     P.IsKProper k ↔ #(P.dilate k).toFinset = (P.dilate k).volume :=
   (P.dilate k).isProper_iff_card_toFinset_eq_volume
@@ -272,40 +312,53 @@ variable {G : Type*}
 /-- The symmetric coordinate box `∏ j, [-P.length j, P.length j] ⊆ ℤ^d` of `P`. -/
 def box (P : CenteredProgression G) : Finset (Fin P.dim → ℤ) :=
   Fintype.piFinset fun j ↦ Icc (-(P.length j : ℤ)) (P.length j : ℤ)
+
 theorem box_def (P : CenteredProgression G) :
     P.box = Fintype.piFinset fun j ↦ Icc (-(P.length j : ℤ)) (P.length j : ℤ) := by rfl
+
 @[simp, grind =] theorem mem_box {P : CenteredProgression G} {ℓ : Fin P.dim → ℤ} :
     ℓ ∈ P.box ↔ ∀ j, |ℓ j| ≤ (P.length j : ℤ) := by
   simp [box, abs_le]
+
 @[grind ←] theorem zero_mem_box (P : CenteredProgression G) :
     (0 : Fin P.dim → ℤ) ∈ P.box := by simp
+
 theorem box_nonempty (P : CenteredProgression G) : P.box.Nonempty := ⟨0, P.zero_mem_box⟩
 
 /-- The formal volume `∏ j, (2 * P.length j + 1)` of a centered progression `P`. -/
 def volume (P : CenteredProgression G) : ℕ := ∏ j : Fin P.dim, (2 * P.length j + 1)
+
 theorem volume_def (P : CenteredProgression G) :
     P.volume = ∏ j : Fin P.dim, (2 * P.length j + 1) := by rfl
+
 @[simp, grind =] theorem card_box (P : CenteredProgression G) : #P.box = P.volume := by
   rw [box_def, volume_def, Fintype.card_piFinset]
   refine Finset.prod_congr rfl fun j _ ↦ ?_
   rw [Int.card_Icc]
   omega
+
 theorem volume_pos (P : CenteredProgression G) : 0 < P.volume :=
   P.card_box ▸ P.box_nonempty.card_pos
 
 /-- The centered `k`-dilate `k ⋆ P` scaling all half-lengths by `k`. -/
 @[expose] def dilate (P : CenteredProgression G) (k : ℕ) : CenteredProgression G :=
   ⟨P.dim, P.step, fun j ↦ k * P.length j⟩
+
 theorem dilate_def (P : CenteredProgression G) (k : ℕ) :
     P.dilate k = ⟨P.dim, P.step, fun j ↦ k * P.length j⟩ := by rfl
+
 @[simp, grind =] theorem dilate_dim (P : CenteredProgression G) (k : ℕ) :
     (P.dilate k).dim = P.dim := by rfl
+
 @[simp, grind =] theorem dilate_step (P : CenteredProgression G) (k : ℕ) :
     (P.dilate k).step = P.step := by rfl
+
 @[simp, grind =] theorem dilate_length (P : CenteredProgression G) (k : ℕ) (j : Fin P.dim) :
     (P.dilate k).length j = k * P.length j := by rfl
+
 @[simp, grind =] theorem dilate_one (P : CenteredProgression G) : P.dilate 1 = P := by
   cases P; simp [dilate]
+
 @[simp, grind =] theorem box_dilate_zero (P : CenteredProgression G) :
     (P.dilate 0).box = {0} := by
   cases P with
@@ -315,6 +368,7 @@ theorem dilate_def (P : CenteredProgression G) (k : ℕ) :
     have hj : |ℓ j| ≤ ((0 * length j : ℕ) : ℤ) := h j
     rw [Nat.zero_mul, Nat.cast_zero, abs_nonpos_iff] at hj
     exact hj
+
 theorem box_dilate_mono (P : CenteredProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).box ⊆ (P.dilate k₂).box := by
   cases P with
@@ -330,65 +384,86 @@ variable {G : Type*} [AddCommGroup G]
 /-- Linear evaluation `∑ j, ℓ j • P.step j` of a centered progression `P` at `ℓ : Fin P.dim → ℤ`. -/
 def eval (P : CenteredProgression G) (ℓ : Fin P.dim → ℤ) : G :=
   ∑ j : Fin P.dim, ℓ j • P.step j
+
 theorem eval_def (P : CenteredProgression G) (ℓ : Fin P.dim → ℤ) :
     P.eval ℓ = ∑ j : Fin P.dim, ℓ j • P.step j := by rfl
+
 @[simp, grind =] theorem eval_zero (P : CenteredProgression G) : P.eval 0 = 0 := by
   simp [eval]
+
 @[simp, grind =] theorem eval_neg (P : CenteredProgression G) (ℓ : Fin P.dim → ℤ) :
     P.eval (-ℓ) = -P.eval ℓ := by
   simp [eval, neg_smul, Finset.sum_neg_distrib]
+
 @[simp, grind =] theorem eval_add (P : CenteredProgression G) (ℓ₁ ℓ₂ : Fin P.dim → ℤ) :
     P.eval (ℓ₁ + ℓ₂) = P.eval ℓ₁ + P.eval ℓ₂ := by
   simp [eval, add_smul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem eval_sub (P : CenteredProgression G) (ℓ₁ ℓ₂ : Fin P.dim → ℤ) :
     P.eval (ℓ₁ - ℓ₂) = P.eval ℓ₁ - P.eval ℓ₂ := by
   simp [eval, sub_smul, Finset.sum_sub_distrib]
+
 @[grind =] theorem eval_zsmul (P : CenteredProgression G) (c : ℤ) (ℓ : Fin P.dim → ℤ) :
     P.eval (c • ℓ) = c • P.eval ℓ := by
   simp [eval, mul_smul, Finset.smul_sum]
+
 @[grind =] theorem eval_nsmul (P : CenteredProgression G) (n : ℕ) (ℓ : Fin P.dim → ℤ) :
     P.eval (n • ℓ) = n • P.eval ℓ := by
   rw [← natCast_zsmul, ← natCast_zsmul, eval_zsmul]
+
 @[simp, grind =] theorem dilate_eval (P : CenteredProgression G) (k : ℕ) :
     (P.dilate k).eval = P.eval := by rfl
 
 /-- The underlying `Finset G` of `P`, defined without `[DecidableEq G]` via `Classical.decEq`. -/
 noncomputable def toFinset (P : CenteredProgression G) : Finset G :=
   @Finset.image _ _ (Classical.decEq G) P.eval P.box
+
 theorem toFinset_def (P : CenteredProgression G) :
     P.toFinset = @Finset.image _ _ (Classical.decEq G) P.eval P.box := by rfl
+
 theorem toFinset_eq_image [DecidableEq G] (P : CenteredProgression G) :
     P.toFinset = P.box.image P.eval := by rw [toFinset_def]; congr!
 
 /-- The underlying subset `Set G` of a centered progression `P`. -/
 def toSet (P : CenteredProgression G) : Set G := P.eval '' (P.box : Set (Fin P.dim → ℤ))
+
 theorem toSet_def (P : CenteredProgression G) :
     P.toSet = P.eval '' (P.box : Set (Fin P.dim → ℤ)) := by rfl
+
 @[simp, norm_cast, grind =] theorem coe_toFinset (P : CenteredProgression G) :
     (P.toFinset : Set G) = P.toSet := by
   rw [toFinset_def, toSet_def, @Finset.coe_image _ _ (Classical.decEq G)]
+
 @[simp, grind =] theorem mem_toSet {P : CenteredProgression G} {x : G} :
     x ∈ P.toSet ↔ ∃ ℓ, (∀ j, |ℓ j| ≤ (P.length j : ℤ)) ∧ P.eval ℓ = x := by simp [toSet]
+
 @[simp, grind =] theorem mem_toFinset {P : CenteredProgression G} {x : G} :
     x ∈ P.toFinset ↔ ∃ ℓ, (∀ j, |ℓ j| ≤ (P.length j : ℤ)) ∧ P.eval ℓ = x := by
   rw [← mem_coe, coe_toFinset, mem_toSet]
+
 theorem eval_mem_toFinset {P : CenteredProgression G} {ℓ : Fin P.dim → ℤ}
     (hℓ : ∀ j, |ℓ j| ≤ (P.length j : ℤ)) : P.eval ℓ ∈ P.toFinset := mem_toFinset.mpr ⟨ℓ, hℓ, rfl⟩
+
 theorem eval_mem_toSet {P : CenteredProgression G} {ℓ : Fin P.dim → ℤ}
     (hℓ : ∀ j, |ℓ j| ≤ (P.length j : ℤ)) : P.eval ℓ ∈ P.toSet := mem_toSet.mpr ⟨ℓ, hℓ, rfl⟩
+
 @[grind ←] theorem zero_mem_toFinset (P : CenteredProgression G) :
     (0 : G) ∈ P.toFinset := P.eval_zero ▸ eval_mem_toFinset fun _ ↦ by simp
+
 @[grind ←] theorem zero_mem_toSet (P : CenteredProgression G) : (0 : G) ∈ P.toSet := by
   rw [← coe_toFinset]; exact P.zero_mem_toFinset
+
 theorem toFinset_nonempty (P : CenteredProgression G) : P.toFinset.Nonempty :=
   ⟨0, P.zero_mem_toFinset⟩
 
 /-- The cardinality of `P.toFinset` is bounded above by the formal volume `P.volume`. -/
 theorem card_toFinset_le_volume (P : CenteredProgression G) : #P.toFinset ≤ P.volume := by
   classical rw [toFinset_eq_image, ← card_box]; exact Finset.card_image_le
+
 theorem toSet_dilate_mono (P : CenteredProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).toSet ⊆ (P.dilate k₂).toSet :=
   Set.image_mono (Finset.coe_subset.mpr (P.box_dilate_mono hk))
+
 theorem toFinset_dilate_mono (P : CenteredProgression G) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
     (P.dilate k₁).toFinset ⊆ (P.dilate k₂).toFinset := by
   rw [← Finset.coe_subset, coe_toFinset, coe_toFinset]; exact P.toSet_dilate_mono hk
@@ -396,28 +471,37 @@ theorem toFinset_dilate_mono (P : CenteredProgression G) {k₁ k₂ : ℕ} (hk :
 /-- A centered progression `P` is *proper* if `P.eval` is injective on `P.box`. -/
 def IsProper (P : CenteredProgression G) : Prop :=
   Set.InjOn P.eval (P.box : Set (Fin P.dim → ℤ))
+
 theorem isProper_def (P : CenteredProgression G) :
     P.IsProper = Set.InjOn P.eval (P.box : Set (Fin P.dim → ℤ)) := by rfl
+
 @[grind =] theorem isProper_iff_card_toFinset_eq_volume (P : CenteredProgression G) :
     P.IsProper ↔ #P.toFinset = P.volume := by
   classical rw [isProper_def, toFinset_eq_image, ← card_box, Finset.card_image_iff]
+
 theorem IsProper.card_toFinset_eq_volume {P : CenteredProgression G} (hP : P.IsProper) :
     #P.toFinset = P.volume := P.isProper_iff_card_toFinset_eq_volume.mp hP
 
 /-- A centered progression `P` is *`k`-proper* if `k ⋆ P` is proper. -/
 def IsKProper (P : CenteredProgression G) (k : ℕ) : Prop := (P.dilate k).IsProper
+
 theorem isKProper_def (P : CenteredProgression G) (k : ℕ) :
     P.IsKProper k = (P.dilate k).IsProper := by rfl
+
 @[simp, grind ←] theorem isKProper_zero (P : CenteredProgression G) : P.IsKProper 0 := by
   rw [isKProper_def, isProper_def, box_dilate_zero, Finset.coe_singleton]
   exact Set.injOn_singleton P.eval 0
+
 @[simp, grind =] theorem isKProper_one_iff (P : CenteredProgression G) :
     P.IsKProper 1 ↔ P.IsProper := by rw [isKProper_def, dilate_one]
+
 theorem IsKProper.mono {P : CenteredProgression G} {k₁ k₂ : ℕ}
     (hk : k₁ ≤ k₂) (hP : P.IsKProper k₂) : P.IsKProper k₁ :=
   fun _ h₁ _ h₂ heq ↦ hP (P.box_dilate_mono hk h₁) (P.box_dilate_mono hk h₂) heq
+
 theorem IsKProper.isProper {P : CenteredProgression G} {k : ℕ}
     (hk : 1 ≤ k) (hP : P.IsKProper k) : P.IsProper := P.isKProper_one_iff.mp (hP.mono hk)
+
 theorem isKProper_iff_card_toFinset_eq_volume (P : CenteredProgression G) (k : ℕ) :
     P.IsKProper k ↔ #(P.dilate k).toFinset = (P.dilate k).volume :=
   (P.dilate k).isProper_iff_card_toFinset_eq_volume
@@ -515,12 +599,16 @@ theorem toGeneralizedProgression_def (P : CenteredProgression G) :
     P.toGeneralizedProgression =
       ⟨P.dim, -∑ j : Fin P.dim, (P.length j : ℤ) • P.step j,
         P.step, fun j ↦ 2 * P.length j⟩ := by rfl
+
 @[simp, grind =] theorem toGeneralizedProgression_dim (P : CenteredProgression G) :
     P.toGeneralizedProgression.dim = P.dim := by rfl
+
 @[simp, grind =] theorem toGeneralizedProgression_step (P : CenteredProgression G) :
     P.toGeneralizedProgression.step = P.step := by rfl
+
 @[simp, grind =] theorem toGeneralizedProgression_length (P : CenteredProgression G)
     (j : Fin P.dim) : P.toGeneralizedProgression.length j = 2 * P.length j := by rfl
+
 @[simp, grind =] theorem toGeneralizedProgression_volume (P : CenteredProgression G) :
     P.toGeneralizedProgression.volume = P.volume := by rfl
 
@@ -615,21 +703,26 @@ theorem toGeneralizedProgression_isKProper_iff (P : CenteredProgression G) (k : 
 noncomputable def coord (P : CenteredProgression G) (k : ℕ) (x : G) : Fin P.dim → ℤ :=
   @dite _ (x ∈ (P.dilate k).toSet) (Classical.propDecidable _)
     (fun hx ↦ (mem_toSet.mp hx).choose) (fun _ ↦ 0)
+
 theorem coord_def (P : CenteredProgression G) (k : ℕ) (x : G) :
     P.coord k x = @dite _ (x ∈ (P.dilate k).toSet) (Classical.propDecidable _)
       (fun hx ↦ (mem_toSet.mp hx).choose) (fun _ ↦ 0) := by rfl
+
 theorem coord_mem_box (P : CenteredProgression G) (k : ℕ) (x : G) :
     P.coord k x ∈ (P.dilate k).box := by
   by_cases hx : x ∈ (P.dilate k).toSet
   · simp only [coord_def, hx, ↓reduceDIte]
     exact mem_box.mpr (mem_toSet.mp hx).choose_spec.1
   · simp only [coord_def, hx, ↓reduceDIte]; exact (P.dilate k).zero_mem_box
+
 theorem abs_coord_le (P : CenteredProgression G) (k : ℕ) (x : G) (j : Fin P.dim) :
     |P.coord k x j| ≤ (k : ℤ) * (P.length j : ℤ) := by
   simpa [dilate_length] using (mem_box.mp (P.coord_mem_box k x)) j
+
 theorem coord_eq_zero_of_notMem {P : CenteredProgression G} {k : ℕ} {x : G}
     (hx : x ∉ (P.dilate k).toSet) : P.coord k x = 0 := by
   simp only [coord_def, hx, ↓reduceDIte]; rfl
+
 theorem eval_coord {P : CenteredProgression G} {k : ℕ} {x : G}
     (hx : x ∈ (P.dilate k).toSet) : P.eval (P.coord k x) = x := by
   simp only [coord_def, hx, ↓reduceDIte]; exact (mem_toSet.mp hx).choose_spec.2
@@ -648,11 +741,13 @@ theorem coord_eq_of_eval_eq {P : CenteredProgression G} {k : ℕ} {x : G}
 theorem coord_eval {P : CenteredProgression G} {k : ℕ} {ℓ : Fin P.dim → ℤ}
     (hℓ : ∀ j, |ℓ j| ≤ (k : ℤ) * (P.length j : ℤ)) (hP : P.IsKProper k) :
     P.coord k (P.eval ℓ) = ℓ := coord_eq_of_eval_eq hℓ rfl hP
+
 theorem coord_eq_coord_of_le {P : CenteredProgression G} {k₁ k₂ : ℕ} {x : G}
     (hx : x ∈ (P.dilate k₁).toSet) (hk : k₁ ≤ k₂) (hP : P.IsKProper k₂) :
     P.coord k₂ x = P.coord k₁ x :=
   coord_eq_of_eval_eq (fun j ↦ (P.abs_coord_le k₁ x j).trans
     (by exact_mod_cast Nat.mul_le_mul_right (P.length j) hk)) (P.eval_coord hx) hP
+
 theorem coord_zero {P : CenteredProgression G} {k : ℕ} (hP : P.IsKProper k) :
     P.coord k 0 = 0 := coord_eq_of_eval_eq (fun _ ↦ by positivity) P.eval_zero hP
 
@@ -733,14 +828,19 @@ variable {G : Type*}
 /-- The centered difference progression `(v₁, …, v_d; L₁, …, L_d)` representing `P - P`. -/
 @[expose] def diffCentered (P : GeneralizedProgression G) : CenteredProgression G :=
   ⟨P.dim, P.step, P.length⟩
+
 theorem diffCentered_def (P : GeneralizedProgression G) :
     P.diffCentered = ⟨P.dim, P.step, P.length⟩ := by rfl
+
 @[simp, grind =] theorem diffCentered_dim (P : GeneralizedProgression G) :
     P.diffCentered.dim = P.dim := by rfl
+
 @[simp, grind =] theorem diffCentered_step (P : GeneralizedProgression G) :
     P.diffCentered.step = P.step := by rfl
+
 @[simp, grind =] theorem diffCentered_length (P : GeneralizedProgression G) :
     P.diffCentered.length = P.length := by rfl
+
 theorem diffCentered_volume_le (P : GeneralizedProgression G) :
     P.diffCentered.volume ≤ 2 ^ P.dim * P.volume := by
   calc

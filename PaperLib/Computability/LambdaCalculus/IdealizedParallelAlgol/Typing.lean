@@ -136,7 +136,9 @@ inductive HasType (S : StoreCtx) : Ctx → Term → Ty → Prop
   | k + 2 => k + 2
 
 @[simp] lemma swapRen_zero : swapRen 0 = 1 := rfl
+
 @[simp] lemma swapRen_one : swapRen 1 = 0 := rfl
+
 @[simp] lemma swapRen_add_two (k : ℕ) : swapRen (k + 2) = k + 2 := rfl
 
 lemma swapRen_involutive : Function.Involutive swapRen := by

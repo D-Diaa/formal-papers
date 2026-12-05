@@ -887,39 +887,55 @@ variable {α 𝕜 E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
 
 /-- Zero element `⟨0, 0⟩` of `OrliczSum E Φ Γ μ`. -/
 instance instZero : Zero (OrliczSum E Φ Γ μ) := ⟨⟨0, 0⟩⟩
+
 /-- Coordinatewise addition on `OrliczSum E Φ Γ μ`. -/
 instance instAdd : Add (OrliczSum E Φ Γ μ) := ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 /-- Coordinatewise negation on `OrliczSum E Φ Γ μ`. -/
 instance instNeg : Neg (OrliczSum E Φ Γ μ) := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 /-- Coordinatewise subtraction on `OrliczSum E Φ Γ μ`. -/
 instance instSub : Sub (OrliczSum E Φ Γ μ) := ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
+
 /-- Natural scalar multiplication on `OrliczSum E Φ Γ μ`. -/
 instance instSMulNat : SMul ℕ (OrliczSum E Φ Γ μ) := ⟨fun n p ↦ ⟨n • p.fst, n • p.snd⟩⟩
+
 /-- Integer scalar multiplication on `OrliczSum E Φ Γ μ`. -/
 instance instSMulInt : SMul ℤ (OrliczSum E Φ Γ μ) := ⟨fun z p ↦ ⟨z • p.fst, z • p.snd⟩⟩
 
 /-- First coordinate of zero in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_zero : (0 : OrliczSum E Φ Γ μ).fst = 0 := rfl
+
 /-- Second coordinate of zero in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_zero : (0 : OrliczSum E Φ Γ μ).snd = 0 := rfl
+
 /-- First coordinate of addition in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_add (p q : OrliczSum E Φ Γ μ) : (p + q).fst = p.fst + q.fst := rfl
+
 /-- Second coordinate of addition in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_add (p q : OrliczSum E Φ Γ μ) : (p + q).snd = p.snd + q.snd := rfl
+
 /-- First coordinate of negation in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_neg (p : OrliczSum E Φ Γ μ) : (-p).fst = -p.fst := rfl
+
 /-- Second coordinate of negation in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_neg (p : OrliczSum E Φ Γ μ) : (-p).snd = -p.snd := rfl
+
 /-- First coordinate of subtraction in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_sub (p q : OrliczSum E Φ Γ μ) : (p - q).fst = p.fst - q.fst := rfl
+
 /-- Second coordinate of subtraction in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_sub (p q : OrliczSum E Φ Γ μ) : (p - q).snd = p.snd - q.snd := rfl
+
 /-- First coordinate of natural scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_nsmul (n : ℕ) (p : OrliczSum E Φ Γ μ) : (n • p).fst = n • p.fst := rfl
+
 /-- Second coordinate of natural scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_nsmul (n : ℕ) (p : OrliczSum E Φ Γ μ) : (n • p).snd = n • p.snd := rfl
+
 /-- First coordinate of integer scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_zsmul (z : ℤ) (p : OrliczSum E Φ Γ μ) : (z • p).fst = z • p.fst := rfl
+
 /-- Second coordinate of integer scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_zsmul (z : ℤ) (p : OrliczSum E Φ Γ μ) : (z • p).snd = z • p.snd := rfl
 
@@ -937,6 +953,7 @@ instance instSMul [NormedField 𝕜] [NormedSpace 𝕜 E] : SMul 𝕜 (OrliczSum
 /-- First coordinate of scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem fst_smul [NormedField 𝕜] [NormedSpace 𝕜 E] (k : 𝕜) (p : OrliczSum E Φ Γ μ) :
     (k • p).fst = k • p.fst := rfl
+
 /-- Second coordinate of scalar multiplication in `OrliczSum E Φ Γ μ`. -/
 @[simp] theorem snd_smul [NormedField 𝕜] [NormedSpace 𝕜 E] (k : 𝕜) (p : OrliczSum E Φ Γ μ) :
     (k • p).snd = k • p.snd := rfl

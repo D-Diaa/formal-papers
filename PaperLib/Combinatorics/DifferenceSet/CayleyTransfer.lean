@@ -131,16 +131,22 @@ variable {G : Type*} [Group G]
 
 @[simp, grind =] theorem rightCayley_adj (S : Set G) (x y : G) :
     (rightCayley G S).Adj x y ↔ y * x⁻¹ ∈ S := Iff.rfl
+
 @[simp, grind =] theorem rightCayleyIsoCayleyOp_apply (S : Set G) (x : G) :
     rightCayleyIsoCayleyOp G S x = MulOpposite.op x := rfl
+
 @[simp, grind =] theorem rightCayleyIsoCayleyOp_symm_apply (S : Set G) (x : Gᵐᵒᵖ) :
     (rightCayleyIsoCayleyOp G S).symm x = MulOpposite.unop x := rfl
+
 @[simp, grind =] theorem rightCayleyIsoCayleyInv_apply (S : Set G) (x : G) :
     rightCayleyIsoCayleyInv G S x = x⁻¹ := rfl
+
 @[simp, grind =] theorem rightCayleyIsoCayleyInv_symm_apply (S : Set G) (x : G) :
     (rightCayleyIsoCayleyInv G S).symm x = x⁻¹ := rfl
+
 @[simp, grind =] theorem rightCayleyMulRightIso_apply (S : Set G) (g x : G) :
     rightCayleyMulRightIso G S g x = x * g := rfl
+
 @[simp, grind =] theorem rightCayleyMulRightIso_symm_apply (S : Set G) (g x : G) :
     (rightCayleyMulRightIso G S g).symm x = x * g⁻¹ := rfl
 
@@ -434,16 +440,23 @@ instance instDecidableEq [Fintype G] [DecidableEq G] : DecidableEq (RightAutSemi
     ⟨fun ⟨ha, he⟩ ↦ RightAutSemidirect.ext ha he, fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
 
 instance instOne : One (RightAutSemidirect G) := ⟨⟨1, 1⟩⟩
+
 instance instMul : Mul (RightAutSemidirect G) :=
   ⟨fun x y ↦ ⟨y.aut * x.aut, y.aut x.elem * y.elem⟩⟩
+
 instance instInv : Inv (RightAutSemidirect G) := ⟨fun x ↦ ⟨x.aut⁻¹, x.aut⁻¹ x.elem⁻¹⟩⟩
 
 @[simp, grind =] lemma one_aut : (1 : RightAutSemidirect G).aut = 1 := rfl
+
 @[simp, grind =] lemma one_elem : (1 : RightAutSemidirect G).elem = 1 := rfl
+
 @[simp, grind =] lemma mul_aut (x y : RightAutSemidirect G) : (x * y).aut = y.aut * x.aut := rfl
+
 @[simp, grind =] lemma mul_elem (x y : RightAutSemidirect G) :
     (x * y).elem = y.aut x.elem * y.elem := rfl
+
 @[simp, grind =] lemma inv_aut (x : RightAutSemidirect G) : x⁻¹.aut = x.aut⁻¹ := rfl
+
 @[simp, grind =] lemma inv_elem (x : RightAutSemidirect G) : x⁻¹.elem = x.aut⁻¹ x.elem⁻¹ := rfl
 
 /-- Group structure on `RightAutSemidirect G`. -/
@@ -503,8 +516,10 @@ variable {G : Type*} [Group G]
 
 lemma mulEquivHolomorphOp_def (x : RightAutSemidirect G) :
     mulEquivHolomorphOp G x = MulOpposite.op ⟨x.elem⁻¹, x.aut⟩ := rfl
+
 @[simp, grind =] theorem mulEquivHolomorphOp_apply (x : RightAutSemidirect G) :
     mulEquivHolomorphOp G x = MulOpposite.op ⟨x.elem⁻¹, x.aut⟩ := rfl
+
 @[simp, grind =] theorem mulEquivHolomorphOp_symm_apply (w : (Holomorph G)ᵐᵒᵖ) :
     (mulEquivHolomorphOp G).symm w =
       ⟨(MulOpposite.unop w).right, (MulOpposite.unop w).left⁻¹⟩ := rfl
@@ -515,7 +530,9 @@ instance instFinite [Finite G] : Finite (RightAutSemidirect G) :=
     ((mulEquivHolomorphOp G).toEquiv.trans MulOpposite.opEquiv.symm).symm
 
 lemma translationHom_def (g : G) : translationHom G g = ⟨1, g⟩ := rfl
+
 @[simp, grind =] lemma translationHom_aut (g : G) : (translationHom G g).aut = 1 := rfl
+
 @[simp, grind =] lemma translationHom_elem (g : G) : (translationHom G g).elem = g := rfl
 
 /-- `RightAutSemidirect.translationHom G` is injective. -/
@@ -530,6 +547,7 @@ theorem mem_translationSubgroup_iff {z : RightAutSemidirect G} :
 
 @[simp, grind =] theorem translationEquiv_apply (g : G) :
     (translationEquiv G g : RightAutSemidirect G) = translationHom G g := rfl
+
 @[simp, grind =] theorem translationEquiv_symm_apply (z : translationSubgroup G) :
     (translationEquiv G).symm z = z.1.elem := rfl
 
@@ -549,7 +567,9 @@ def act (z : RightAutSemidirect G) (h : G) : G := z.aut h * z.elem
 lemma act_def (z : RightAutSemidirect G) (h : G) : act z h = z.aut h * z.elem := rfl
 
 @[simp, grind =] lemma act_one_left (h : G) : act (1 : RightAutSemidirect G) h = h := by simp [act]
+
 @[simp, grind =] lemma act_one_right (z : RightAutSemidirect G) : act z 1 = z.elem := by simp [act]
+
 @[simp, grind =] lemma act_mul (x y : RightAutSemidirect G) (h : G) :
     act (x * y) h = act y (act x h) := by simp [act, map_mul, mul_assoc]
 
@@ -566,10 +586,13 @@ def toPerm (z : RightAutSemidirect G) : Equiv.Perm G where
   right_inv h := by rw [← act_mul, inv_mul_cancel, act_one_left]
 
 lemma toPerm_def (z : RightAutSemidirect G) : (toPerm z : G → G) = act z := rfl
+
 @[simp, grind =] theorem toPerm_apply (z : RightAutSemidirect G) (h : G) :
     toPerm z h = act z h := rfl
+
 @[simp, grind =] theorem toPerm_symm_apply (z : RightAutSemidirect G) (h : G) :
     (toPerm z).symm h = act z⁻¹ h := rfl
+
 @[simp] theorem toPerm_one : toPerm (1 : RightAutSemidirect G) = 1 := by ext h; simp
 
 theorem toPerm_mul (x y : RightAutSemidirect G) :
@@ -725,6 +748,7 @@ noncomputable def IsRegularBaseOrbit.equiv {calG : Subgroup (RightAutSemidirect 
 
 @[simp, grind =] theorem IsRegularBaseOrbit.equiv_apply {calG : Subgroup (RightAutSemidirect G)}
     (hreg : IsRegularBaseOrbit calG) (z : calG) : hreg.equiv z = z.1.elem := rfl
+
 @[simp] theorem IsRegularBaseOrbit.equiv_one {calG : Subgroup (RightAutSemidirect G)}
     (hreg : IsRegularBaseOrbit calG) : hreg.equiv 1 = 1 := rfl
 

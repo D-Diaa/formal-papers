@@ -670,10 +670,13 @@ end Inflation
 section Bockstein
 
 private lemma zmod_cast42_0 : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 0 = 0 := map_zero _
+
 private lemma zmod_cast42_1 : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 1 = 1 := map_one _
+
 private lemma zmod_cast42_2 : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 2 = 0 := by
   rw [show (2 : ZMod 4) = ((2 : ℕ) : ZMod 4) from rfl, map_natCast]
   decide
+
 private lemma zmod_cast42_3 : ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) 3 = 1 := by
   rw [show (3 : ZMod 4) = ((3 : ℕ) : ZMod 4) from rfl, map_natCast]
   decide

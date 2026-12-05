@@ -103,12 +103,16 @@ structure WeightedEuclidean {n : Type*} (P : Matrix n n ℝ) where
 
 /-- Zero coordinate vector in `WeightedEuclidean P`. -/
 instance instZeroWeightedEuclidean : Zero (WeightedEuclidean P) := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `WeightedEuclidean P`. -/
 instance instAddWeightedEuclidean : Add (WeightedEuclidean P) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 /-- Coordinatewise negation on `WeightedEuclidean P`. -/
 instance instNegWeightedEuclidean : Neg (WeightedEuclidean P) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Coordinatewise subtraction on `WeightedEuclidean P`. -/
 instance instSubWeightedEuclidean : Sub (WeightedEuclidean P) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 /-- Scalar multiplication on `WeightedEuclidean P` inherited from `n → ℝ`. -/
 instance instSMulWeightedEuclidean {R : Type*} [SMul R (n → ℝ)] :
     SMul R (WeightedEuclidean P) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
@@ -139,10 +143,13 @@ def ofWeightedEuclidean : WeightedEuclidean P ≃ₗ[ℝ] (n → ℝ) := toWeigh
 
 @[simp, grind =] theorem toWeightedEuclidean_symm :
     (toWeightedEuclidean (n := n) (P := P)).symm = ofWeightedEuclidean := by rfl
+
 @[simp, grind =] theorem ofWeightedEuclidean_symm :
     (ofWeightedEuclidean (n := n) (P := P)).symm = toWeightedEuclidean := by rfl
+
 @[simp, grind =] theorem ofWeightedEuclidean_toWeightedEuclidean (v : n → ℝ) :
     ofWeightedEuclidean (toWeightedEuclidean (P := P) v) = v := by rfl
+
 @[simp, grind =] theorem toWeightedEuclidean_ofWeightedEuclidean (x : WeightedEuclidean P) :
     toWeightedEuclidean (ofWeightedEuclidean x) = x := by rfl
 
@@ -154,19 +161,24 @@ theorem weightedEuclidean_ext_iff {x y : WeightedEuclidean P} :
 /-- `WeightedEuclidean P` is a subsingleton over an empty index type. -/
 instance instSubsingletonWeightedEuclidean [IsEmpty n] : Subsingleton (WeightedEuclidean P) :=
   (ofWeightedEuclidean (n := n) (P := P)).toEquiv.subsingleton
+
 /-- `WeightedEuclidean P` has a unique element over an empty index type. -/
 instance instUniqueWeightedEuclidean [IsEmpty n] : Unique (WeightedEuclidean P) :=
   (ofWeightedEuclidean (n := n) (P := P)).toEquiv.unique
+
 /-- `WeightedEuclidean P` is nontrivial over any nonempty index type. -/
 instance instNontrivialWeightedEuclidean [Nonempty n] : Nontrivial (WeightedEuclidean P) :=
   (ofWeightedEuclidean (n := n) (P := P)).toEquiv.nontrivial
+
 /-- Decidable equality on `WeightedEuclidean P` when `(n → ℝ)` has decidable equality. -/
 instance instDecidableEqWeightedEuclidean [DecidableEq (n → ℝ)] :
     DecidableEq (WeightedEuclidean P) :=
   (ofWeightedEuclidean (n := n) (P := P)).toEquiv.decidableEq
+
 /-- `WeightedEuclidean P` is finite-dimensional over `ℝ` whenever `n` is finite. -/
 instance instModuleFiniteWeightedEuclidean [Finite n] : Module.Finite ℝ (WeightedEuclidean P) :=
   Module.Finite.equiv (toWeightedEuclidean (n := n) (P := P))
+
 /-- `WeightedEuclidean P` is a free `ℝ`-module whenever `n` is finite. -/
 instance instModuleFreeWeightedEuclidean [Finite n] : Module.Free ℝ (WeightedEuclidean P) :=
   Module.Free.of_equiv (toWeightedEuclidean (n := n) (P := P))
@@ -248,9 +260,11 @@ theorem weightedEuclideanEquivLp_def (P : Matrix n n ℝ) [Fact P.PosDef] :
 @[simp, grind =] theorem weightedEuclideanEquivLp_apply (P : Matrix n n ℝ) [Fact P.PosDef]
     (x : EuclideanSpace ℝ n) :
     weightedEuclideanEquivLp P x = toWeightedEuclidean x.ofLp := by rfl
+
 @[simp, grind =] theorem weightedEuclideanEquivLp_symm_apply (P : Matrix n n ℝ) [Fact P.PosDef]
     (x : WeightedEuclidean P) :
     (weightedEuclideanEquivLp P).symm x = WithLp.toLp 2 (ofWeightedEuclidean x) := by rfl
+
 /-- Underlying coordinate tuple of `weightedEuclideanEquivLp P x`. -/
 @[grind =] theorem ofWeightedEuclidean_weightedEuclideanEquivLp (P : Matrix n n ℝ)
     [Fact P.PosDef] (x : EuclideanSpace ℝ n) :
@@ -340,25 +354,33 @@ theorem toWeightedCLM_def (P : Matrix n n ℝ) [Fact P.PosDef] (A : Matrix n n �
 @[simp, grind =] theorem toWeightedCLM_apply (P : Matrix n n ℝ) [Fact P.PosDef] (A : Matrix n n ℝ)
     (x : WeightedEuclidean P) :
     toWeightedCLM P A x = toWeightedEuclidean (A *ᵥ ofWeightedEuclidean x) := by rfl
+
 /-- Coordinate action of `Matrix.toWeightedCLM P A`. -/
 @[grind =] theorem ofWeightedEuclidean_toWeightedCLM (P : Matrix n n ℝ) [Fact P.PosDef]
     (A : Matrix n n ℝ) (x : WeightedEuclidean P) :
     ofWeightedEuclidean (toWeightedCLM P A x) = A *ᵥ ofWeightedEuclidean x := by rfl
+
 @[simp, grind =] theorem toWeightedCLM_zero (P : Matrix n n ℝ) [Fact P.PosDef] :
     toWeightedCLM P (0 : Matrix n n ℝ) = 0 := by ext x i; simp [toWeightedCLM_apply]
+
 @[simp, grind =] theorem toWeightedCLM_one [DecidableEq n] (P : Matrix n n ℝ) [Fact P.PosDef] :
     toWeightedCLM P (1 : Matrix n n ℝ) = 1 := by ext x i; simp [toWeightedCLM_apply]
+
 @[simp, grind =] theorem toWeightedCLM_add (P : Matrix n n ℝ) [Fact P.PosDef]
     (A B : Matrix n n ℝ) : toWeightedCLM P (A + B) = toWeightedCLM P A + toWeightedCLM P B := by
   ext x i; simp [toWeightedCLM_apply, add_mulVec]
+
 @[simp, grind =] theorem toWeightedCLM_neg (P : Matrix n n ℝ) [Fact P.PosDef] (A : Matrix n n ℝ) :
     toWeightedCLM P (-A) = -toWeightedCLM P A := by ext x i; simp [toWeightedCLM_apply, neg_mulVec]
+
 @[simp, grind =] theorem toWeightedCLM_sub (P : Matrix n n ℝ) [Fact P.PosDef]
     (A B : Matrix n n ℝ) : toWeightedCLM P (A - B) = toWeightedCLM P A - toWeightedCLM P B := by
   ext x i; simp [toWeightedCLM_apply, sub_mulVec]
+
 @[simp, grind =] theorem toWeightedCLM_smul (P : Matrix n n ℝ) [Fact P.PosDef] (c : ℝ)
     (A : Matrix n n ℝ) : toWeightedCLM P (c • A) = c • toWeightedCLM P A := by
   ext x i; simp [toWeightedCLM_apply, smul_mulVec]
+
 @[simp, grind =] theorem toWeightedCLM_mul (P : Matrix n n ℝ) [Fact P.PosDef]
     (A B : Matrix n n ℝ) : toWeightedCLM P (A * B) = toWeightedCLM P A ∘L toWeightedCLM P B := by
   ext x i; simp [toWeightedCLM_apply, mulVec_mulVec]

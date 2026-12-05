@@ -84,34 +84,42 @@ section BellSeriesDefs
 `f` at a base `p : ℕ`. -/
 def bellSeries {R : Type*} [Zero R] (p : ℕ) (f : ArithmeticFunction R) : PowerSeries R :=
   PowerSeries.mk fun k ↦ f (p ^ k)
+
 /-- Definitional unfolding of `ArithmeticFunction.bellSeries`. -/
 theorem bellSeries_def {R : Type*} [Zero R] (p : ℕ) (f : ArithmeticFunction R) :
     bellSeries p f = PowerSeries.mk fun k ↦ f (p ^ k) := by rfl
+
 /-- Evaluation of `bellSeries p f` as a formal power series at a monomial exponent
 `s : Unit →₀ ℕ`. -/
 @[simp, grind =]
 theorem bellSeries_apply {R : Type*} [Zero R] (p : ℕ) (f : ArithmeticFunction R)
     (s : Unit →₀ ℕ) : bellSeries p f s = f (p ^ s ()) := by rfl
+
 /-- The `k`-th coefficient of `bellSeries p f` is `f (p ^ k)`. -/
 @[simp, grind =]
 theorem coeff_bellSeries {R : Type*} [Semiring R] (k p : ℕ) (f : ArithmeticFunction R) :
     PowerSeries.coeff k (bellSeries p f) = f (p ^ k) :=
   PowerSeries.coeff_mk k _
+
 /-- The constant coefficient of `bellSeries p f` is `f 1`. -/
 @[simp, grind =]
 theorem constantCoeff_bellSeries {R : Type*} [Semiring R] (p : ℕ) (f : ArithmeticFunction R) :
     PowerSeries.constantCoeff (bellSeries p f) = f 1 := by simp [bellSeries]
+
 /-- The Bell series of the zero arithmetic function is `0`. -/
 @[simp, grind =]
 theorem bellSeries_zero_right {R : Type*} [Zero R] (p : ℕ) :
     bellSeries p (0 : ArithmeticFunction R) = 0 := by funext s; rfl
+
 /-- At base `0`, `bellSeries 0 f` is the constant power series `C (f 1)`. -/
 theorem bellSeries_zero_left {R : Type*} [Semiring R] (f : ArithmeticFunction R) :
     bellSeries 0 f = PowerSeries.C (f 1) := by ext (_ | k) <;> simp
+
 /-- At base `1`, every coefficient of `bellSeries 1 f` equals `f 1`. -/
 theorem bellSeries_one_left {R : Type*} [Zero R] (f : ArithmeticFunction R) :
     bellSeries 1 f = PowerSeries.mk fun _ ↦ f 1 := by
   funext s; rw [bellSeries_apply, one_pow]; rfl
+
 /-- For any integer `p > 1`, the Bell series of the Dirichlet identity `1` at `p` is `1`. -/
 theorem bellSeries_one_right {R : Type*} [Semiring R] {p : ℕ} (hp : 1 < p) :
     bellSeries p (1 : ArithmeticFunction R) = 1 := by
@@ -119,11 +127,13 @@ theorem bellSeries_one_right {R : Type*} [Semiring R] {p : ℕ} (hp : 1 < p) :
   · simp
   · rw [coeff_bellSeries, one_apply_ne (one_lt_pow₀ hp (Nat.succ_ne_zero k)).ne',
       PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero k)]
+
 /-- At any prime `p`, the Bell series of the Dirichlet identity `1` is `1`. -/
 @[simp, grind =]
 theorem bellSeries_one {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime) :
     bellSeries p (1 : ArithmeticFunction R) = 1 :=
   bellSeries_one_right hp.one_lt
+
 /-- The prime-power support embedding $\Phi_q : R\llbracket X \rrbracket \to \mathcal{A}(R)$
 assigning to a formal power series `F` the arithmetic function supported on `{q ^ k : k ∈ ℕ}` with
 value `PowerSeries.coeff k F` at `q ^ k` when `1 < q` (and `0` when `q ≤ 1`). -/
@@ -132,17 +142,20 @@ noncomputable def primePowSupport {R : Type*} [Semiring R] (q : ℕ) (F : PowerS
   toFun n :=
     if 1 < q ∧ n ≠ 0 ∧ q ^ Nat.log q n = n then PowerSeries.coeff (Nat.log q n) F else 0
   map_zero' := by simp
+
 /-- Definitional unfolding of `ArithmeticFunction.primePowSupport`. -/
 theorem primePowSupport_def {R : Type*} [Semiring R] (q : ℕ) (F : PowerSeries R) :
     primePowSupport q F =
       ⟨fun n ↦
         if 1 < q ∧ n ≠ 0 ∧ q ^ Nat.log q n = n then PowerSeries.coeff (Nat.log q n) F else 0,
        by simp⟩ := by rfl
+
 /-- Pointwise evaluation of `ArithmeticFunction.primePowSupport`. -/
 theorem primePowSupport_apply {R : Type*} [Semiring R] (q : ℕ) (F : PowerSeries R) (n : ℕ) :
     primePowSupport q F n =
       if 1 < q ∧ n ≠ 0 ∧ q ^ Nat.log q n = n then PowerSeries.coeff (Nat.log q n) F else 0 := by
   rfl
+
 /-- For `1 < q`, evaluating `primePowSupport q F` at `q ^ k` recovers the `k`-th coefficient of
 `F`. -/
 @[simp, grind =]
@@ -151,16 +164,19 @@ theorem primePowSupport_apply_pow {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q
     primePowSupport q F (q ^ k) = PowerSeries.coeff k F := by
   have hq0 : q ^ k ≠ 0 := pow_ne_zero k (by omega)
   rw [primePowSupport_apply, ite_eq_left ⟨hq, hq0, by rw [Nat.log_pow hq k]⟩, Nat.log_pow hq k]
+
 /-- Away from powers of `q`, `primePowSupport q F` vanishes. -/
 theorem primePowSupport_apply_of_forall_pow_ne {R : Type*} [Semiring R] {q n : ℕ}
     (F : PowerSeries R) (h : ∀ k : ℕ, q ^ k ≠ n) :
     primePowSupport q F n = 0 := by
   rw [primePowSupport_apply, ite_eq_right]
   exact fun ⟨_, _, hk⟩ ↦ h (Nat.log q n) hk
+
 /-- When `q ≤ 1`, `primePowSupport q F` is identically `0`. -/
 theorem primePowSupport_of_le_one {R : Type*} [Semiring R] {q : ℕ} (hq : q ≤ 1)
     (F : PowerSeries R) : primePowSupport q F = 0 := by
   ext n; rw [primePowSupport_apply, ite_eq_right (fun h ↦ by omega), zero_apply]
+
 /-- The prime-power support embedding sends `0 : PowerSeries R` to `0 : ArithmeticFunction R`. -/
 @[simp, grind =]
 theorem primePowSupport_zero_right {R : Type*} [Semiring R] (q : ℕ) :
@@ -175,9 +191,11 @@ private def powProdEmb {q : ℕ} (hq : 1 < q) : ℕ × ℕ ↪ ℕ × ℕ where
   inj' ij₁ ij₂ h := by
     injection h with h1 h2
     exact Prod.ext (Nat.pow_right_injective hq h1) (Nat.pow_right_injective hq h2)
+
 @[simp]
 private lemma powProdEmb_apply {q : ℕ} (hq : 1 < q) (ij : ℕ × ℕ) :
     powProdEmb hq ij = (q ^ ij.1, q ^ ij.2) := rfl
+
 private lemma map_powProdEmb_subset {q : ℕ} (hq : 1 < q) (k : ℕ) :
     (Finset.antidiagonal k).map (powProdEmb hq) ⊆ (q ^ k).divisorsAntidiagonal := by
   intro ab hab
@@ -185,6 +203,7 @@ private lemma map_powProdEmb_subset {q : ℕ} (hq : 1 < q) (k : ℕ) :
   rw [Finset.mem_antidiagonal] at hij
   rw [Nat.mem_divisorsAntidiagonal, powProdEmb_apply]
   exact ⟨by rw [← _root_.pow_add, hij], pow_ne_zero k (by omega)⟩
+
 private lemma map_powProdEmb_eq_of_prime {p : ℕ} (hp : p.Prime) (k : ℕ) :
     (Finset.antidiagonal k).map (powProdEmb hp.one_lt) = (p ^ k).divisorsAntidiagonal := by
   refine Finset.Subset.antisymm (map_powProdEmb_subset hp.one_lt k) fun ⟨a, b⟩ hab ↦ ?_
@@ -194,22 +213,27 @@ private lemma map_powProdEmb_eq_of_prime {p : ℕ} (hp : p.Prime) (k : ℕ) :
   rw [← _root_.pow_add] at hab
   have hij : i + j = k := Nat.pow_right_injective hp.one_lt hab.1
   exact Finset.mem_map.mpr ⟨(i, j), Finset.mem_antidiagonal.mpr hij, rfl⟩
+
 /-- Bell series commute with pointwise addition of arithmetic functions. -/
 @[simp, grind =]
 theorem bellSeries_add {R : Type*} [Semiring R] (p : ℕ) (f g : ArithmeticFunction R) :
     bellSeries p (f + g) = bellSeries p f + bellSeries p g := by ext k; simp
+
 /-- Bell series commute with scalar multiplication. -/
 @[simp, grind =]
 theorem bellSeries_smul {S R : Type*} [Semiring S] [Semiring R] [Module S R] (p : ℕ) (c : S)
     (f : ArithmeticFunction R) : bellSeries p (c • f) = c • bellSeries p f := by ext k; simp
+
 /-- Bell series commute with negation over a ring. -/
 @[simp, grind =]
 theorem bellSeries_neg {R : Type*} [Ring R] (p : ℕ) (f : ArithmeticFunction R) :
     bellSeries p (-f) = -bellSeries p f := by ext k; simp
+
 /-- Bell series commute with subtraction over a ring. -/
 @[simp, grind =]
 theorem bellSeries_sub {R : Type*} [Ring R] (p : ℕ) (f g : ArithmeticFunction R) :
     bellSeries p (f - g) = bellSeries p f - bellSeries p g := by ext k; simp
+
 /-- At any prime `p`, the Bell series of a Dirichlet convolution `f * g` is the product of the
 Bell series `bellSeries p f * bellSeries p g`. -/
 @[simp, grind =]
@@ -220,6 +244,7 @@ theorem bellSeries_mul {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime)
   rw [coeff_bellSeries, ArithmeticFunction.mul_apply, PowerSeries.coeff_mul,
     ← map_powProdEmb_eq_of_prime hp k, Finset.sum_map]
   exact Finset.sum_congr rfl fun ij _ ↦ by simp
+
 /-- At any prime `p`, the Bell series map `f ↦ bellSeries p f` bundled as a ring homomorphism
 `ArithmeticFunction R →+* PowerSeries R`. -/
 def bellSeriesRingHom (R : Type*) [Semiring R] {p : ℕ} (hp : p.Prime) :
@@ -229,21 +254,25 @@ def bellSeriesRingHom (R : Type*) [Semiring R] {p : ℕ} (hp : p.Prime) :
   map_mul' := bellSeries_mul hp
   map_zero' := bellSeries_zero_right p
   map_add' := bellSeries_add p
+
 /-- Definitional unfolding of `ArithmeticFunction.bellSeriesRingHom`. -/
 theorem bellSeriesRingHom_def (R : Type*) [Semiring R] {p : ℕ} (hp : p.Prime) :
     bellSeriesRingHom R hp =
       { toFun := bellSeries p, map_one' := bellSeries_one hp, map_mul' := bellSeries_mul hp,
         map_zero' := bellSeries_zero_right p, map_add' := bellSeries_add p } := by rfl
+
 /-- Application of `ArithmeticFunction.bellSeriesRingHom` agrees with
 `ArithmeticFunction.bellSeries`. -/
 @[simp, grind =]
 theorem bellSeriesRingHom_apply {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime)
     (f : ArithmeticFunction R) : bellSeriesRingHom R hp f = bellSeries p f := by rfl
+
 /-- At any prime `p`, Bell series commute with Dirichlet convolution powers `f ^ m`. -/
 @[simp, grind =]
 theorem bellSeries_pow {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime)
     (f : ArithmeticFunction R) (m : ℕ) : bellSeries p (f ^ m) = bellSeries p f ^ m :=
   map_pow (bellSeriesRingHom R hp) f m
+
 /-- At any prime `p` over a commutative semiring `R`, the Bell series map bundled as an
 `R`-algebra homomorphism `ArithmeticFunction R →ₐ[R] PowerSeries R`. -/
 def bellSeriesAlgHom (R : Type*) [CommSemiring R] {p : ℕ} (hp : p.Prime) :
@@ -252,6 +281,7 @@ def bellSeriesAlgHom (R : Type*) [CommSemiring R] {p : ℕ} (hp : p.Prime) :
   commutes' c := by
     rw [RingHom.toFun_eq_coe, bellSeriesRingHom_apply, Algebra.algebraMap_eq_smul_one,
       bellSeries_smul, bellSeries_one hp, Algebra.algebraMap_eq_smul_one]
+
 /-- Definitional unfolding of `ArithmeticFunction.bellSeriesAlgHom`. -/
 theorem bellSeriesAlgHom_def (R : Type*) [CommSemiring R] {p : ℕ} (hp : p.Prime) :
     bellSeriesAlgHom R hp =
@@ -259,11 +289,13 @@ theorem bellSeriesAlgHom_def (R : Type*) [CommSemiring R] {p : ℕ} (hp : p.Prim
         commutes' := fun c ↦ by
           rw [RingHom.toFun_eq_coe, bellSeriesRingHom_apply, Algebra.algebraMap_eq_smul_one,
             bellSeries_smul, bellSeries_one hp, Algebra.algebraMap_eq_smul_one] } := by rfl
+
 /-- Application of `ArithmeticFunction.bellSeriesAlgHom` agrees with
 `ArithmeticFunction.bellSeries`. -/
 @[simp, grind =]
 theorem bellSeriesAlgHom_apply {R : Type*} [CommSemiring R] {p : ℕ} (hp : p.Prime)
     (f : ArithmeticFunction R) : bellSeriesAlgHom R hp f = bellSeries p f := by rfl
+
 /-- For `1 < q`, `primePowSupport q` sends `1 : PowerSeries R` to `1 : ArithmeticFunction R`. -/
 theorem primePowSupport_one {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q) :
     primePowSupport q (1 : PowerSeries R) = 1 := by
@@ -277,12 +309,14 @@ theorem primePowSupport_one {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q) :
   · push Not at hn
     have hn1 : n ≠ 1 := fun h1 ↦ hn 0 (by simp [h1])
     rw [primePowSupport_apply_of_forall_pow_ne 1 hn, one_apply_ne hn1]
+
 /-- `primePowSupport q` commutes with addition of formal power series. -/
 theorem primePowSupport_add {R : Type*} [Semiring R] (q : ℕ) (F G : PowerSeries R) :
     primePowSupport q (F + G) = primePowSupport q F + primePowSupport q G := by
   ext n
   rw [primePowSupport_apply, add_apply, primePowSupport_apply, primePowSupport_apply]
   split_ifs <;> simp
+
 /-- `primePowSupport q` commutes with scalar multiplication. -/
 theorem primePowSupport_smul {S R : Type*} [Semiring S] [Semiring R] [Module S R] (q : ℕ)
     (c : S) (F : PowerSeries R) :
@@ -290,6 +324,7 @@ theorem primePowSupport_smul {S R : Type*} [Semiring S] [Semiring R] [Module S R
   ext n
   rw [primePowSupport_apply, smul_apply, primePowSupport_apply]
   split_ifs <;> simp
+
 /-- For every integer `q > 1`, `primePowSupport q` sends Cauchy products in `PowerSeries R` to
 Dirichlet convolutions in `ArithmeticFunction R`. -/
 theorem primePowSupport_mul {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q)
@@ -331,6 +366,7 @@ theorem primePowSupport_mul {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q)
         rw [primePowSupport_apply_of_forall_pow_ne G hb, mul_zero]
     · push Not at ha
       rw [primePowSupport_apply_of_forall_pow_ne F ha, zero_mul]
+
 /-- For every integer `q > 1`, `primePowSupport q` bundled as a ring homomorphism
 `PowerSeries R →+* ArithmeticFunction R`. -/
 noncomputable def primePowSupportRingHom (R : Type*) [Semiring R] {q : ℕ} (hq : 1 < q) :
@@ -340,17 +376,20 @@ noncomputable def primePowSupportRingHom (R : Type*) [Semiring R] {q : ℕ} (hq 
   map_mul' := primePowSupport_mul hq
   map_zero' := primePowSupport_zero_right q
   map_add' := primePowSupport_add q
+
 /-- Definitional unfolding of `ArithmeticFunction.primePowSupportRingHom`. -/
 theorem primePowSupportRingHom_def (R : Type*) [Semiring R] {q : ℕ} (hq : 1 < q) :
     primePowSupportRingHom R hq =
       { toFun := primePowSupport q, map_one' := primePowSupport_one hq,
         map_mul' := primePowSupport_mul hq, map_zero' := primePowSupport_zero_right q,
         map_add' := primePowSupport_add q } := by rfl
+
 /-- Application of `ArithmeticFunction.primePowSupportRingHom` agrees with
 `ArithmeticFunction.primePowSupport`. -/
 @[simp, grind =]
 theorem primePowSupportRingHom_apply {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q)
     (F : PowerSeries R) : primePowSupportRingHom R hq F = primePowSupport q F := by rfl
+
 /-- For every integer `q > 1` over a commutative semiring `R`, `primePowSupport q` bundled as an
 `R`-algebra homomorphism `PowerSeries R →ₐ[R] ArithmeticFunction R`. -/
 noncomputable def primePowSupportAlgHom (R : Type*) [CommSemiring R] {q : ℕ} (hq : 1 < q) :
@@ -359,6 +398,7 @@ noncomputable def primePowSupportAlgHom (R : Type*) [CommSemiring R] {q : ℕ} (
   commutes' c := by
     rw [RingHom.toFun_eq_coe, primePowSupportRingHom_apply, Algebra.algebraMap_eq_smul_one,
       primePowSupport_smul, primePowSupport_one hq, Algebra.algebraMap_eq_smul_one]
+
 /-- Definitional unfolding of `ArithmeticFunction.primePowSupportAlgHom`. -/
 theorem primePowSupportAlgHom_def (R : Type*) [CommSemiring R] {q : ℕ} (hq : 1 < q) :
     primePowSupportAlgHom R hq =
@@ -367,41 +407,49 @@ theorem primePowSupportAlgHom_def (R : Type*) [CommSemiring R] {q : ℕ} (hq : 1
           rw [RingHom.toFun_eq_coe, primePowSupportRingHom_apply, Algebra.algebraMap_eq_smul_one,
             primePowSupport_smul, primePowSupport_one hq, Algebra.algebraMap_eq_smul_one] } := by
   rfl
+
 /-- Application of `ArithmeticFunction.primePowSupportAlgHom` agrees with
 `ArithmeticFunction.primePowSupport`. -/
 @[simp, grind =]
 theorem primePowSupportAlgHom_apply {R : Type*} [CommSemiring R] {q : ℕ} (hq : 1 < q)
     (F : PowerSeries R) : primePowSupportAlgHom R hq F = primePowSupport q F := by rfl
+
 /-- Retraction identity $B_q(\Phi_q(F)) = F$ for every integer `q > 1` and formal power series
 `F`. -/
 @[simp, grind =]
 theorem bellSeries_primePowSupport {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q)
     (F : PowerSeries R) : bellSeries q (primePowSupport q F) = F := by
   ext k; rw [coeff_bellSeries, primePowSupport_apply_pow hq]
+
 /-- For every integer `q > 1`, `primePowSupport q` is injective. -/
 theorem primePowSupport_injective {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q) :
     Function.Injective (primePowSupport q : PowerSeries R → ArithmeticFunction R) :=
   Function.LeftInverse.injective (bellSeries_primePowSupport hq)
+
 /-- For every integer `q > 1`, `bellSeries q` is surjective onto `PowerSeries R`. -/
 theorem bellSeries_surjective {R : Type*} [Semiring R] {q : ℕ} (hq : 1 < q) :
     Function.Surjective (bellSeries q : ArithmeticFunction R → PowerSeries R) :=
   fun F ↦ ⟨primePowSupport q F, bellSeries_primePowSupport hq F⟩
+
 /-- At every prime `p`, the `R`-algebra homomorphism `bellSeriesAlgHom R hp` is surjective. -/
 theorem bellSeriesAlgHom_surjective (R : Type*) [CommSemiring R] {p : ℕ} (hp : p.Prime) :
     Function.Surjective (bellSeriesAlgHom R hp) :=
   bellSeries_surjective hp.one_lt
+
 /-- At any prime `p`, the Bell series of an inverse unit `↑u⁻¹` is a left inverse to the Bell
 series of `↑u`. -/
 theorem bellSeries_unit_inv_mul {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime)
     (u : (ArithmeticFunction R)ˣ) :
     bellSeries p (↑u⁻¹ : ArithmeticFunction R) * bellSeries p (u : ArithmeticFunction R) = 1 := by
   rw [← bellSeries_mul hp, Units.inv_mul, bellSeries_one hp]
+
 /-- At any prime `p`, the Bell series of an inverse unit `↑u⁻¹` is a right inverse to the Bell
 series of `↑u`. -/
 theorem bellSeries_mul_unit_inv {R : Type*} [Semiring R] {p : ℕ} (hp : p.Prime)
     (u : (ArithmeticFunction R)ˣ) :
     bellSeries p (u : ArithmeticFunction R) * bellSeries p (↑u⁻¹ : ArithmeticFunction R) = 1 := by
   rw [← bellSeries_mul hp, Units.mul_inv, bellSeries_one hp]
+
 /-- Over a commutative ring `R`, for any prime `p` and any `f : ArithmeticFunction R` with
 `IsUnit (f 1)`, the Bell series of `Ring.inverse f` equals `Ring.inverse (bellSeries p f)`. -/
 theorem bellSeries_inverse {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime)
@@ -415,6 +463,7 @@ theorem bellSeries_inverse {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime)
   exact ((Ring.eq_mul_inverse_iff_mul_eq (bellSeries p (↑u⁻¹ : ArithmeticFunction R)) 1
     (bellSeries p (u : ArithmeticFunction R)) hunit).mpr
     (bellSeries_unit_inv_mul hp u)).trans (one_mul _)
+
 /-- Over a commutative monoid with zero, two multiplicative arithmetic functions are equal if and
 only if their Bell series agree at every prime `p`. -/
 theorem IsMultiplicative.eq_iff_bellSeries_eq {R : Type*} [CommMonoidWithZero R]
@@ -448,6 +497,7 @@ private lemma one_sub_C_mul_X_mul_eq_one_iff {R : Type*} [Ring R] (c : R) (F : P
     | succ k =>
       rw [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_mul_X, h k, sub_self,
         PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero k)]
+
 private lemma quadratic_mul_eq_one_iff {R : Type*} [Ring R] (a b : R) (F : PowerSeries R)
     (h0 : PowerSeries.coeff 0 F = 1) (h1 : PowerSeries.coeff 1 F = a) :
     (1 - PowerSeries.C a * PowerSeries.X + PowerSeries.C b * PowerSeries.X ^ 2) * F = 1 ↔
@@ -488,6 +538,7 @@ private lemma quadratic_mul_eq_one_iff {R : Type*} [Ring R] (a b : R) (F : Power
         PowerSeries.coeff_succ_mul_X, PowerSeries.coeff_mul_X_pow, h r,
         PowerSeries.coeff_one, ite_eq_right (by omega)]
       abel
+
 /-- Every completely multiplicative arithmetic function `f` valued in a ring `R` satisfies
 `(1 - C (f p) * X) * bellSeries p f = 1` for every `p : ℕ`. -/
 theorem IsCompletelyMultiplicative.one_sub_C_mul_X_mul_bellSeries {R : Type*} [Ring R]
@@ -496,6 +547,7 @@ theorem IsCompletelyMultiplicative.one_sub_C_mul_X_mul_bellSeries {R : Type*} [R
   rw [one_sub_C_mul_X_mul_eq_one_iff (f p) (bellSeries p f) (by simp [hf.map_one])]
   intro k
   rw [coeff_bellSeries, coeff_bellSeries, _root_.pow_succ', hf.map_mul]
+
 /-- Over a commutative ring `R`, a multiplicative arithmetic function `f` is completely
 multiplicative if and only if `(1 - C (f p) * X) * bellSeries p f = 1` for every prime `p`. -/
 theorem IsMultiplicative.isCompletelyMultiplicative_iff_bellSeries {R : Type*} [CommRing R]
@@ -515,6 +567,7 @@ theorem IsMultiplicative.isCompletelyMultiplicative_iff_bellSeries {R : Type*} [
       have hk := hp' k
       rw [coeff_bellSeries, coeff_bellSeries] at hk
       rw [hk, ih, _root_.pow_succ']
+
 /-- At every prime `p`, the Bell series of `ζ` satisfies `(1 - X) * bellSeries p ζ = 1`. -/
 theorem one_sub_X_mul_bellSeries_zeta {R : Type*} [Ring R] {p : ℕ} (hp : p.Prime) :
     (1 - PowerSeries.X) * bellSeries p (ζ : ArithmeticFunction R) = 1 := by
@@ -522,6 +575,7 @@ theorem one_sub_X_mul_bellSeries_zeta {R : Type*} [Ring R] {p : ℕ} (hp : p.Pri
     isCompletelyMultiplicative_zeta.natCast
   have hp0 : p ≠ 0 := hp.ne_zero
   simpa [hp0] using hζ.one_sub_C_mul_X_mul_bellSeries p
+
 /-- At every prime `p` over a commutative ring `R`, the Bell series of the Möbius function `μ` is
 `1 - X`. -/
 @[simp, grind =]
@@ -537,6 +591,7 @@ theorem bellSeries_moebius {R : Type*} [CommRing R] {p : ℕ} (hp : p.Prime) :
             rw [mul_assoc, bellSeries_mul hp]
     _ = 1 - PowerSeries.X := by
             rw [coe_zeta_mul_coe_moebius, bellSeries_one hp, mul_one]
+
 /-- At every prime `p`, the Bell series of `pow k` satisfies
 `(1 - C (p ^ k) * X) * bellSeries p (pow k) = 1`. -/
 theorem one_sub_C_pow_mul_X_mul_bellSeries_pow {R : Type*} [Ring R] {p : ℕ} (hp : p.Prime)
@@ -547,6 +602,7 @@ theorem one_sub_C_pow_mul_X_mul_bellSeries_pow {R : Type*} [Ring R] {p : ℕ} (h
     (isCompletelyMultiplicative_pow k).natCast
   have hp0 : p ≠ 0 := hp.ne_zero
   simpa [hp0] using hpow.one_sub_C_mul_X_mul_bellSeries p
+
 /-- At every prime `p` over a commutative ring `R`, the Bell series of the divisor power sum `σ k`
 satisfies `(1 - X) * (1 - C (p ^ k) * X) * bellSeries p (σ k) = 1`. -/
 theorem one_sub_X_mul_one_sub_C_pow_mul_X_mul_bellSeries_sigma {R : Type*} [CommRing R]
@@ -567,6 +623,7 @@ theorem one_sub_X_mul_one_sub_C_pow_mul_X_mul_bellSeries_sigma {R : Type*} [Comm
     _ = 1 * 1 := by
         rw [one_sub_X_mul_bellSeries_zeta hp, one_sub_C_pow_mul_X_mul_bellSeries_pow hp k]
     _ = 1 := mul_one 1
+
 /-- At every prime `p`, the Bell series of Liouville's function satisfies
 `(1 + X) * bellSeries p liouville = 1`. -/
 theorem one_add_X_mul_bellSeries_liouville {R : Type*} [Ring R] {p : ℕ} (hp : p.Prime) :
@@ -577,6 +634,7 @@ theorem one_add_X_mul_bellSeries_liouville {R : Type*} [Ring R] {p : ℕ} (hp : 
     rw [intCoe_apply, liouville_apply hp.ne_zero, cardFactors_apply_prime hp, _root_.pow_one,
       Int.cast_neg, Int.cast_one]
   simpa [hval, sub_neg_eq_add] using hliouv.one_sub_C_mul_X_mul_bellSeries p
+
 /-- Local single-base equivalence: for any arithmetic function `f` over a ring `R` with `f 1 = 1`
 and any `p : ℕ`, `w : R`, `f` satisfies the two-step recurrence
 `f (p ^ (r + 2)) = f p * f (p ^ (r + 1)) - w * f (p ^ r)` for all `r : ℕ` if and only if
@@ -589,6 +647,7 @@ theorem prime_pow_rec_iff_bellSeries {R : Type*} [Ring R] {f : ArithmeticFunctio
   symm
   rw [quadratic_mul_eq_one_iff (f p) w (bellSeries p f) (by simp [hf1]) (by simp)]
   simp only [coeff_bellSeries]
+
 /-- Over a ring `R`, an arithmetic function `f` with `f 1 = 1` satisfies the global two-step
 prime-power recurrence `HasPrimePowerRec f w` if and only if
 `(1 - C (f p) * X + C (w p) * X ^ 2) * bellSeries p f = 1` at every prime `p`. -/
@@ -600,6 +659,7 @@ theorem hasPrimePowerRec_iff_bellSeries {R : Type*} [Ring R] {f : ArithmeticFunc
           bellSeries p f = 1 := by
   refine forall₂_congr fun p _ ↦ ?_
   exact prime_pow_rec_iff_bellSeries hf1 p (w p)
+
 /-- Over any nontrivial commutative ring `R`, there exists a multiplicative arithmetic function
 satisfying a two-step prime-power recurrence (`σ 0` with weight `w = 1`) that is not completely
 multiplicative. -/
@@ -698,6 +758,7 @@ theorem bellSeries_twistedDivisorSum_euler {R : Type*} [CommRing R] {u v : ℕ} 
               (ArithmeticFunction.pow e : ArithmeticFunction R))) := by ring
     _ = 1 * 1 := by rw [he1, he2]
     _ = 1 := mul_one 1
+
 /-- For any commutative ring `R`, exponent `e : ℕ`, and Dirichlet characters `psi` modulo `u` and
 `phi` modulo `v`, `twistedDivisorSum e psi phi` satisfies the two-step prime-power recurrence with
 weight `fun p ↦ psi p * phi p * p ^ e`. -/
@@ -729,14 +790,17 @@ def pmulLinearMap {R : Type*} [CommSemiring R] (D : ArithmeticFunction R) :
   toFun := D.pmul
   map_add' := pmul_add D
   map_smul' := pmul_smul D
+
 /-- Definitional unfolding of `ArithmeticFunction.pmulLinearMap`. -/
 theorem pmulLinearMap_def {R : Type*} [CommSemiring R] (D : ArithmeticFunction R) :
     pmulLinearMap D =
       { toFun := D.pmul, map_add' := pmul_add D, map_smul' := pmul_smul D } := by rfl
+
 /-- Application of `ArithmeticFunction.pmulLinearMap D` to `f` is `D.pmul f`. -/
 @[simp, grind =]
 theorem pmulLinearMap_apply {R : Type*} [CommSemiring R] (D f : ArithmeticFunction R) :
     pmulLinearMap D f = D.pmul f := by rfl
+
 /-- Pointwise multiplication by a completely additive arithmetic function `D` annihilates the
 Dirichlet identity `1`. -/
 theorem IsCompletelyAdditive.pmul_one_eq_zero {R : Type*} [Semiring R]
@@ -746,6 +810,7 @@ theorem IsCompletelyAdditive.pmul_one_eq_zero {R : Type*} [Semiring R]
   by_cases hn : n = 1
   · subst hn; simp [hD.map_one]
   · simp [hn]
+
 /-- Over a commutative semiring, pointwise multiplication by a completely additive arithmetic
 function `D` satisfies the Leibniz rule with respect to Dirichlet convolution. -/
 theorem IsCompletelyAdditive.pmul_mul {R : Type*} [CommSemiring R]
@@ -762,6 +827,7 @@ theorem IsCompletelyAdditive.pmul_mul {R : Type*} [CommSemiring R]
   have hb0 : b ≠ 0 := right_ne_zero_of_mul (hab_eq.symm ▸ hn)
   rw [← hab_eq, hD.map_mul ha0 hb0, pmul_apply, pmul_apply]
   ring
+
 /-- Pointwise multiplication `f ↦ D.pmul f` by a completely additive arithmetic function `D`
 bundled as an `R`-derivation `Derivation R (ArithmeticFunction R) (ArithmeticFunction R)`. -/
 def IsCompletelyAdditive.pmulDerivation {R : Type*} [CommSemiring R]
@@ -772,6 +838,7 @@ def IsCompletelyAdditive.pmulDerivation {R : Type*} [CommSemiring R]
   leibniz' f g := by
     rw [pmulLinearMap_apply, pmulLinearMap_apply, pmulLinearMap_apply, smul_eq_mul, smul_eq_mul,
       hD.pmul_mul f g, add_comm, mul_comm g (D.pmul f)]
+
 /-- Definitional unfolding of `ArithmeticFunction.IsCompletelyAdditive.pmulDerivation`. -/
 theorem IsCompletelyAdditive.pmulDerivation_def {R : Type*} [CommSemiring R]
     (D : ArithmeticFunction R) (hD : D.IsCompletelyAdditive) :
@@ -781,11 +848,13 @@ theorem IsCompletelyAdditive.pmulDerivation_def {R : Type*} [CommSemiring R]
         leibniz' := fun f g ↦ by
           rw [pmulLinearMap_apply, pmulLinearMap_apply, pmulLinearMap_apply, smul_eq_mul,
             smul_eq_mul, hD.pmul_mul f g, add_comm, mul_comm g (D.pmul f)] } := by rfl
+
 /-- Application of `IsCompletelyAdditive.pmulDerivation D hD` to `f` is `D.pmul f`. -/
 @[simp, grind =]
 theorem IsCompletelyAdditive.pmulDerivation_apply {R : Type*} [CommSemiring R]
     (D : ArithmeticFunction R) (hD : D.IsCompletelyAdditive) (f : ArithmeticFunction R) :
     IsCompletelyAdditive.pmulDerivation D hD f = D.pmul f := by rfl
+
 /-- Conversely, over any semiring `R`, if `D.pmul 1 = 0` and `D.pmul` satisfies the Leibniz rule
 with respect to Dirichlet convolution, then `D` is completely additive. -/
 theorem isCompletelyAdditive_of_pmul_derivation {R : Type*} [Semiring R]
@@ -800,6 +869,7 @@ theorem isCompletelyAdditive_of_pmul_derivation {R : Type*} [Semiring R]
     single_mul, single_mul, mul_one, one_mul, add_apply, single_apply_self hmn,
     single_apply_self hmn, single_apply_self hmn] at heq
   exact heq
+
 /-- Over a commutative semiring `R`, `D.pmul` annihilates `1` and satisfies the Leibniz rule on
 `ArithmeticFunction R` if and only if `D` is completely additive. -/
 theorem isCompletelyAdditive_iff_pmul_derivation {R : Type*} [CommSemiring R]
@@ -809,6 +879,7 @@ theorem isCompletelyAdditive_iff_pmul_derivation {R : Type*} [CommSemiring R]
       D.IsCompletelyAdditive :=
   ⟨fun ⟨h1, hleib⟩ ↦ isCompletelyAdditive_of_pmul_derivation h1 hleib,
     fun hD ↦ ⟨hD.pmul_one_eq_zero, hD.pmul_mul⟩⟩
+
 /-- Over a semiring `R` with cancellative addition, the Leibniz rule for `D.pmul` alone implies
 that `D` is completely additive. -/
 theorem isCompletelyAdditive_of_pmul_leibniz {R : Type*} [Semiring R] [IsCancelAdd R]
@@ -824,6 +895,7 @@ theorem isCompletelyAdditive_of_pmul_leibniz {R : Type*} [Semiring R] [IsCancelA
   by_cases hn : n = 1
   · subst hn; simp [hD1]
   · simp [hn]
+
 /-- Over a commutative semiring `R` with cancellative addition, `D.pmul` satisfies the Leibniz
 rule on `ArithmeticFunction R` if and only if `D` is completely additive. -/
 theorem isCompletelyAdditive_iff_pmul_leibniz {R : Type*} [CommSemiring R] [IsCancelAdd R]
@@ -831,6 +903,7 @@ theorem isCompletelyAdditive_iff_pmul_leibniz {R : Type*} [CommSemiring R] [IsCa
     (∀ f g : ArithmeticFunction R, D.pmul (f * g) = D.pmul f * g + f * D.pmul g) ↔
       D.IsCompletelyAdditive :=
   ⟨isCompletelyAdditive_of_pmul_leibniz, fun hD ↦ hD.pmul_mul⟩
+
 /-- Unconditional power rule for a completely additive derivation `D.pmul` on
 `ArithmeticFunction R` for all `m : ℕ` (with `0 - 1 = 0` in `ℕ` annihilated by `0 • _`). -/
 theorem IsCompletelyAdditive.pmul_pow_all {R : Type*} [CommSemiring R]
@@ -839,6 +912,7 @@ theorem IsCompletelyAdditive.pmul_pow_all {R : Type*} [CommSemiring R]
     D.pmul (f ^ m) = m • (f ^ (m - 1) * D.pmul f) := by
   have h := (hD.pmulDerivation D).leibniz_pow f m
   rwa [pmulDerivation_apply, pmulDerivation_apply, smul_eq_mul] at h
+
 /-- Power rule for a completely additive derivation `D.pmul` on `ArithmeticFunction R` for
 `1 ≤ m`. -/
 theorem IsCompletelyAdditive.pmul_pow {R : Type*} [CommSemiring R]
@@ -847,6 +921,7 @@ theorem IsCompletelyAdditive.pmul_pow {R : Type*} [CommSemiring R]
     D.pmul (f ^ m) = m • (f ^ (m - 1) * D.pmul f) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hm
   exact hD.pmul_pow_all f (k + 1)
+
 /-- Inverse rule for a completely additive derivation `D.pmul` applied to an explicit Dirichlet
 unit `u : (ArithmeticFunction R)ˣ`. -/
 theorem IsCompletelyAdditive.pmul_unit_inv {R : Type*} [CommRing R]
@@ -859,6 +934,7 @@ theorem IsCompletelyAdditive.pmul_unit_inv {R : Type*} [CommRing R]
   rw [mul_zero, mul_add, ← mul_assoc (↑u⁻¹) (u : ArithmeticFunction R), Units.inv_mul,
     one_mul, ← mul_assoc] at h2
   exact eq_neg_of_add_eq_zero_right h2.symm
+
 /-- Inverse rule for a completely additive derivation `D.pmul` applied to `Ring.inverse f` when
 `IsUnit (f 1)`. -/
 theorem IsCompletelyAdditive.pmul_inverse {R : Type*} [CommRing R]
@@ -867,37 +943,44 @@ theorem IsCompletelyAdditive.pmul_inverse {R : Type*} [CommRing R]
     D.pmul (Ring.inverse f) = - (Ring.inverse f * D.pmul f * Ring.inverse f) := by
   obtain ⟨u, rfl⟩ := isUnit_iff_isUnit_apply_one.mpr hf
   rw [Ring.inverse_unit, hD.pmul_unit_inv]
+
 /-- The formal logarithmic derivative $\mathcal{L}_D(f) = \partial_D(f) * f^{-1}$ of an arithmetic
 function `f` with respect to an arithmetic function `D` over a commutative ring `R` (using
 `Ring.inverse f`, which equals the Dirichlet inverse when `IsUnit (f 1)` and `0` otherwise). -/
 noncomputable def logDeriv {R : Type*} [CommRing R] (D f : ArithmeticFunction R) :
     ArithmeticFunction R :=
   D.pmul f * Ring.inverse f
+
 /-- Definitional unfolding of `ArithmeticFunction.logDeriv`. -/
 theorem logDeriv_def {R : Type*} [CommRing R] (D f : ArithmeticFunction R) :
     logDeriv D f = D.pmul f * Ring.inverse f := by rfl
+
 /-- On any unit `u : (ArithmeticFunction R)ˣ`, `logDeriv D u = D.pmul u * ↑u⁻¹`. -/
 @[simp, grind =]
 theorem logDeriv_apply_unit {R : Type*} [CommRing R] (D : ArithmeticFunction R)
     (u : (ArithmeticFunction R)ˣ) :
     logDeriv D (u : ArithmeticFunction R) = D.pmul u * (↑u⁻¹ : ArithmeticFunction R) := by
   rw [logDeriv_def, Ring.inverse_unit]
+
 /-- When `¬ IsUnit (f 1)`, `logDeriv D f = 0`. -/
 theorem logDeriv_of_not_isUnit {R : Type*} [CommRing R] (D : ArithmeticFunction R)
     {f : ArithmeticFunction R} (hf : ¬ IsUnit (f 1)) :
     logDeriv D f = 0 := by
   have hfu : ¬ IsUnit f := mt isUnit_iff_isUnit_apply_one.mp hf
   rw [logDeriv_def, Ring.inverse_non_unit f hfu, mul_zero]
+
 /-- At `1`, `logDeriv D 1 = single 1 (D 1)`. -/
 @[simp, grind =]
 theorem logDeriv_one_right {R : Type*} [CommRing R] (D : ArithmeticFunction R) :
     logDeriv D (1 : ArithmeticFunction R) = single 1 (D 1) := by
   rw [logDeriv_def, Ring.inverse_one, mul_one, ← single_one_one, pmul_single, mul_one]
+
 /-- For a completely additive arithmetic function `D`, `logDeriv D 1 = 0`. -/
 theorem IsCompletelyAdditive.logDeriv_one {R : Type*} [CommRing R]
     {D : ArithmeticFunction R} (hD : D.IsCompletelyAdditive) :
     logDeriv D (1 : ArithmeticFunction R) = 0 := by
   rw [logDeriv_def, hD.pmul_one_eq_zero, zero_mul]
+
 /-- For a completely additive arithmetic function `D` over a commutative ring `R`, `logDeriv D`
 converts Dirichlet products of invertible arithmetic functions (`IsUnit (f 1)` and `IsUnit (g 1)`)
 into sums: `logDeriv D (f * g) = logDeriv D f + logDeriv D g`. -/
@@ -918,6 +1001,7 @@ theorem IsCompletelyAdditive.logDeriv_mul {R : Type*} [CommRing R]
       f * D.pmul g * (Ring.inverse g * Ring.inverse f)
         = (f * Ring.inverse f) * (D.pmul g * Ring.inverse g) := by ring
       _ = D.pmul g * Ring.inverse g := by rw [Ring.mul_inverse_cancel f hfu, one_mul]
+
 /-- For a completely additive arithmetic function `D` over a commutative ring `R` and any `f` with
 `IsUnit (f 1)`, `logDeriv D (Ring.inverse f) = - logDeriv D f`. -/
 theorem IsCompletelyAdditive.logDeriv_inverse {R : Type*} [CommRing R]
@@ -930,6 +1014,7 @@ theorem IsCompletelyAdditive.logDeriv_inverse {R : Type*} [CommRing R]
   have hsum := hD.logDeriv_mul hf hinv1
   rw [Ring.mul_inverse_cancel f hfu, hD.logDeriv_one] at hsum
   exact eq_neg_of_add_eq_zero_right hsum.symm
+
 open scoped ArithmeticFunction in
 /-- Over `ℝ` with `D = ArithmeticFunction.log`, the formal logarithmic derivative of `ζ` is the
 classical von Mangoldt function `Λ`. -/

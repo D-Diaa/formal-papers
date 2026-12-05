@@ -83,22 +83,30 @@ private lemma norm_le_sqrt_dim_mul_of_abs_le {d : ℕ} {v : EuclideanSpace ℝ (
 def unitClamp (t : ℝ) : ℝ := min (max t 0) 1
 
 lemma unitClamp_def (t : ℝ) : unitClamp t = min (max t 0) 1 := by rfl
+
 @[simp, grind =] lemma unitClamp_of_le_zero {t : ℝ} (ht : t ≤ 0) : unitClamp t = 0 := by
   rw [unitClamp_def, max_eq_right ht, min_eq_left zero_le_one]
+
 @[simp, grind =] lemma unitClamp_of_one_le {t : ℝ} (ht : 1 ≤ t) : unitClamp t = 1 := by
   rw [unitClamp_def, max_eq_left (zero_le_one.trans ht), min_eq_right ht]
+
 @[simp, grind =] lemma unitClamp_of_mem_Icc {t : ℝ} (ht : t ∈ Set.Icc 0 1) : unitClamp t = t := by
   rw [unitClamp_def, max_eq_left ht.1, min_eq_left ht.2]
+
 @[grind =] lemma unitClamp_zero : unitClamp 0 = 0 := unitClamp_of_le_zero le_rfl
+
 @[grind =] lemma unitClamp_one : unitClamp 1 = 1 := unitClamp_of_one_le le_rfl
+
 @[simp] lemma unitClamp_nonneg (t : ℝ) : 0 ≤ unitClamp t := by
   rw [unitClamp_def]; exact le_min (le_max_right t 0) zero_le_one
+
 @[simp] lemma unitClamp_le_one (t : ℝ) : unitClamp t ≤ 1 := by
   rw [unitClamp_def]; exact min_le_right (max t 0) 1
 
 /-- Every clamped parameter belongs to `[0, 1]`. -/
 lemma unitClamp_mem_Icc (t : ℝ) : unitClamp t ∈ Set.Icc 0 1 :=
   ⟨unitClamp_nonneg t, unitClamp_le_one t⟩
+
 @[grind =] lemma unitClamp_idem (t : ℝ) : unitClamp (unitClamp t) = unitClamp t :=
   unitClamp_of_mem_Icc (unitClamp_mem_Icc t)
 
@@ -127,9 +135,12 @@ lemma hilbertCellIndex_def (d n : ℕ) (t : ℝ) :
 @[simp, grind =] lemma val_hilbertCellIndex (d n : ℕ) (t : ℝ) :
     (hilbertCellIndex d n t).1 = min ⌊(2 : ℝ) ^ (d * n) * unitClamp t⌋₊ (2 ^ (d * n) - 1) := by
   rfl
+
 @[simp, grind =] lemma hilbertCellIndex_unitClamp (d n : ℕ) (t : ℝ) :
     hilbertCellIndex d n (unitClamp t) = hilbertCellIndex d n t := by ext; simp
+
 @[simp, grind =] lemma hilbertCellIndex_zero (d n : ℕ) : hilbertCellIndex d n 0 = 0 := by ext; simp
+
 @[grind =] lemma val_hilbertCellIndex_one (d n : ℕ) :
     (hilbertCellIndex d n 1).1 = 2 ^ (d * n) - 1 := by
   rw [val_hilbertCellIndex, unitClamp_one, mul_one,
@@ -250,9 +261,11 @@ lemma hilbertCurveApprox_def (d n : ℕ) (t : ℝ) :
     hilbertCurveApprox d n t =
       WithLp.toLp 2 fun j ↦
         ((hilbertDiscrete d n (hilbertCellIndex d n t) j : ℝ) + 1 / 2) / (2 : ℝ) ^ n := by rfl
+
 @[simp, grind =] lemma hilbertCurveApprox_apply (d n : ℕ) (t : ℝ) (j : Fin d) :
     hilbertCurveApprox d n t j =
       ((hilbertDiscrete d n (hilbertCellIndex d n t) j : ℝ) + 1 / 2) / (2 : ℝ) ^ n := by rfl
+
 @[simp, grind =] lemma hilbertCurveApprox_unitClamp (d n : ℕ) (t : ℝ) :
     hilbertCurveApprox d n (unitClamp t) = hilbertCurveApprox d n t := by ext j; simp
 
@@ -352,6 +365,7 @@ theorem tendsto_hilbertCurveApprox (d : ℕ) (t : ℝ) :
       rw [dist_comm, dist_eq_norm, norm_hilbertCurveApprox_succ_sub, pow_succ]
       exact le_of_eq (by ring)
   rw [hilbertCurve_def]; exact tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete hcauchy)
+
 /-- Explicit uniform tail bound between `hilbertCurve d t` and `hilbertCurveApprox d n t`. -/
 theorem norm_hilbertCurve_sub_approx_le (d n : ℕ) (t : ℝ) :
     ‖hilbertCurve d t - hilbertCurveApprox d n t‖ ≤ Real.sqrt d / (2 * (2 : ℝ) ^ n) := by
@@ -361,6 +375,7 @@ theorem norm_hilbertCurve_sub_approx_le (d n : ℕ) (t : ℝ) :
     exact le_of_eq (by ring)
   have hdist := dist_le_of_le_geometric_two_of_tendsto hstep (tendsto_hilbertCurveApprox d t) n
   rw [dist_comm, dist_eq_norm] at hdist; exact hdist.trans_eq (by ring)
+
 /-- `hilbertCurveApprox d n` converges uniformly on `ℝ` to `hilbertCurve d` as `n → ∞`. -/
 theorem tendstoUniformly_hilbertCurveApprox (d : ℕ) :
     TendstoUniformly (hilbertCurveApprox d) (hilbertCurve d) Filter.atTop := by
@@ -373,9 +388,11 @@ theorem tendstoUniformly_hilbertCurveApprox (d : ℕ) :
   exact (norm_hilbertCurve_sub_approx_le d n t).trans_lt
     (by rwa [show Real.sqrt d / (2 * (2 : ℝ) ^ n) = (Real.sqrt d / 2) * (1 / 2 : ℝ) ^ n by
       rw [one_div_pow]; ring])
+
 @[simp, grind =] lemma hilbertCurve_unitClamp (d : ℕ) (t : ℝ) :
     hilbertCurve d (unitClamp t) = hilbertCurve d t := by
   rw [hilbertCurve_def, hilbertCurve_def]; simp_rw [hilbertCurveApprox_unitClamp]
+
 /-- For `n ≤ m`, `hilbertCurveApprox d m t ∈ hilbertSubcube d n (hilbertCellIndex d n t)`. -/
 theorem hilbertCurveApprox_mem_hilbertSubcube {d n m : ℕ} (hnm : n ≤ m) (t : ℝ) :
     hilbertCurveApprox d m t ∈ hilbertSubcube d n (hilbertCellIndex d n t) := by
@@ -403,11 +420,13 @@ theorem hilbertCurveApprox_mem_hilbertSubcube {d n m : ℕ} (hnm : n ≤ m) (t :
     change ((A : ℝ) + 1 / 2) * (2 : ℝ) ^ n ≤
       ((B : ℝ) + 1) * ((2 : ℝ) ^ (m - n) * (2 : ℝ) ^ n)
     nlinarith
+
 /-- `hilbertCurve d t` belongs to `hilbertSubcube d n (hilbertCellIndex d n t)`. -/
 theorem hilbertCurve_mem_hilbertSubcube_cellIndex (d n : ℕ) (t : ℝ) :
     hilbertCurve d t ∈ hilbertSubcube d n (hilbertCellIndex d n t) :=
   (isClosed_hilbertSubcube d n _).mem_of_tendsto (tendsto_hilbertCurveApprox d t)
     (Filter.eventually_atTop.mpr ⟨n, fun _ hm ↦ hilbertCurveApprox_mem_hilbertSubcube hm t⟩)
+
 /-- Every value `hilbertCurve d t` belongs to the closed unit cube `[0, 1] ^ d`. -/
 theorem hilbertCurve_mem_unitCube (d : ℕ) (t : ℝ) :
     hilbertCurve d t ∈ {z : EuclideanSpace ℝ (Fin d) | ∀ j, z j ∈ Set.Icc 0 1} :=
@@ -680,13 +699,16 @@ theorem hilbertCurve_one_of_mem_Icc {t : ℝ} (ht : t ∈ Set.Icc 0 1) (j : Fin 
   exact (abs_sub_le_of_mem_Icc ⟨hc_lo, hc_hi⟩
     ⟨(div_le_iff₀ hpos).mpr (by linarith), (le_div_iff₀ hpos).mpr (by linarith)⟩).trans_eq
     (by ring)
+
 /-- The one-dimensional Hilbert curve `hilbertCurve 1` is `C^∞` smooth on `[0, 1]`. -/
 theorem contDiffOn_hilbertCurve_one : ContDiffOn ℝ ⊤ (hilbertCurve 1) (Set.Icc 0 1) :=
   (PiLp.contDiff_toLp.comp (contDiff_pi.mpr fun _ ↦ contDiff_id)).contDiffOn.congr fun _ ht ↦
     PiLp.ext fun j ↦ hilbertCurve_one_of_mem_Icc ht j
+
 /-- The one-dimensional Hilbert curve `hilbertCurve 1` is differentiable on `[0, 1]`. -/
 theorem differentiableOn_hilbertCurve_one : DifferentiableOn ℝ (hilbertCurve 1) (Set.Icc 0 1) :=
   contDiffOn_hilbertCurve_one.differentiableOn (by simp)
+
 /-- `hilbertCurve 1` is differentiable at every interior point `t ∈ (0, 1)`. -/
 theorem differentiableAt_hilbertCurve_one {t : ℝ} (ht : t ∈ Set.Ioo 0 1) :
     DifferentiableAt ℝ (hilbertCurve 1) t :=
@@ -917,6 +939,7 @@ theorem not_differentiableWithinAt_hilbertCurve_Icc {d : ℕ} (hd : 2 ≤ d) {t 
 theorem not_differentiableAt_hilbertCurve {d : ℕ} (hd : 2 ≤ d) {t : ℝ}
     (ht : t ∈ Set.Icc 0 1) : ¬ DifferentiableAt ℝ (hilbertCurve d) t :=
   fun h ↦ not_differentiableWithinAt_hilbertCurve_Icc hd ht h.differentiableWithinAt
+
 /-- At any `t ∈ [0, 1]`, `hilbertCurve d` is differentiable within `[0, 1]` at `t` iff `d ≤ 1`. -/
 theorem differentiableWithinAt_hilbertCurve_Icc_iff {d : ℕ} {t : ℝ} (ht : t ∈ Set.Icc 0 1) :
     DifferentiableWithinAt ℝ (hilbertCurve d) (Set.Icc 0 1) t ↔ d ≤ 1 := by
@@ -927,12 +950,14 @@ theorem differentiableWithinAt_hilbertCurve_Icc_iff {d : ℕ} {t : ℝ} (ht : t 
     · rw [show hilbertCurve 0 = fun _ ↦ 0 by funext s; ext j; exact j.elim0]
       exact differentiableWithinAt_const 0
     · exact differentiableOn_hilbertCurve_one t ht
+
 /-- `hilbertCurve d` is differentiable on `[0, 1]` if and only if `d ≤ 1`. -/
 theorem differentiableOn_hilbertCurve_Icc_iff (d : ℕ) :
     DifferentiableOn ℝ (hilbertCurve d) (Set.Icc 0 1) ↔ d ≤ 1 :=
   ⟨fun h ↦ (differentiableWithinAt_hilbertCurve_Icc_iff ⟨le_rfl, zero_le_one⟩).mp
       (h 0 ⟨le_rfl, zero_le_one⟩),
     fun hd _ ht ↦ (differentiableWithinAt_hilbertCurve_Icc_iff ht).mpr hd⟩
+
 /-- Sharpness witness contrasting `d = 1` differentiability with `d = 2` nowhere differentiability
 on `[0, 1]`. -/
 theorem differentiableOn_hilbertCurve_one_and_not_two :

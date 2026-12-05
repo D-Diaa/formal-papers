@@ -927,6 +927,7 @@ noncomputable instance : SMul ℝ (NetAmbient n M) where
       (isNetIntegrable_smul c f.isNetIntegrable)⟩
 
 noncomputable instance : SMul ℕ (NetAmbient n M) := ⟨nsmulRec⟩
+
 noncomputable instance : SMul ℤ (NetAmbient n M) := ⟨zsmulRec⟩
 
 noncomputable instance : AddCommGroup (NetAmbient n M) where
@@ -951,11 +952,15 @@ theorem toAEEqFun_injective : Function.Injective (toAEEqFun (n := n) (M := M)) :
   fun _ _ h ↦ NetAmbient.ext h
 
 @[simp] theorem toAEEqFun_zero : (0 : NetAmbient n M).toAEEqFun = 0 := rfl
+
 @[simp] theorem toAEEqFun_add (f g : NetAmbient n M) :
     (f + g).toAEEqFun = f.toAEEqFun + g.toAEEqFun := rfl
+
 @[simp] theorem toAEEqFun_neg (f : NetAmbient n M) : (-f).toAEEqFun = -f.toAEEqFun := rfl
+
 @[simp] theorem toAEEqFun_sub (f g : NetAmbient n M) :
     (f - g).toAEEqFun = f.toAEEqFun - g.toAEEqFun := rfl
+
 @[simp] theorem toAEEqFun_smul (c : ℝ) (f : NetAmbient n M) :
     (c • f).toAEEqFun = c • f.toAEEqFun := rfl
 
@@ -1083,6 +1088,7 @@ noncomputable instance : SMul ℝ (NetSpace n M p q) where
       (memNetSpace_smul c f.memNetSpace)⟩
 
 noncomputable instance : SMul ℕ (NetSpace n M p q) := ⟨nsmulRec⟩
+
 noncomputable instance : SMul ℤ (NetSpace n M p q) := ⟨zsmulRec⟩
 
 noncomputable instance : AddCommGroup (NetSpace n M p q) where
@@ -1104,11 +1110,15 @@ noncomputable instance : Module ℝ (NetSpace n M p q) where
   zero_smul a := NetSpace.ext (zero_smul ℝ a.toAmbient)
 
 @[simp] theorem toAmbient_zero : (0 : NetSpace n M p q).toAmbient = 0 := rfl
+
 @[simp] theorem toAmbient_add (f g : NetSpace n M p q) :
     (f + g).toAmbient = f.toAmbient + g.toAmbient := rfl
+
 @[simp] theorem toAmbient_neg (f : NetSpace n M p q) : (-f).toAmbient = -f.toAmbient := rfl
+
 @[simp] theorem toAmbient_sub (f g : NetSpace n M p q) :
     (f - g).toAmbient = f.toAmbient - g.toAmbient := rfl
+
 @[simp] theorem toAmbient_smul (c : ℝ) (f : NetSpace n M p q) :
     (c • f).toAmbient = c • f.toAmbient := rfl
 

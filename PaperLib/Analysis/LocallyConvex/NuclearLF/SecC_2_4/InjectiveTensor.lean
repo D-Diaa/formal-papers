@@ -223,22 +223,33 @@ theorem ext {u v : InjectiveTensorProduct 𝕜 E F}
 
 @[simp] theorem equiv_apply (u : InjectiveTensorProduct 𝕜 E F) :
     equiv 𝕜 E F u = u.toTensorProduct := rfl
+
 @[simp] theorem equiv_symm_apply (z : E ⊗[𝕜] F) : (equiv 𝕜 E F).symm z = ⟨z⟩ := rfl
+
 @[simp] theorem toTensorProduct_zero : (0 : InjectiveTensorProduct 𝕜 E F).toTensorProduct = 0 := rfl
+
 @[simp] theorem toTensorProduct_add (u v : InjectiveTensorProduct 𝕜 E F) :
     (u + v).toTensorProduct = u.toTensorProduct + v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_neg (u : InjectiveTensorProduct 𝕜 E F) :
     (-u).toTensorProduct = -u.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_sub (u v : InjectiveTensorProduct 𝕜 E F) :
     (u - v).toTensorProduct = u.toTensorProduct - v.toTensorProduct := rfl
+
 @[simp] theorem toTensorProduct_smul (c : 𝕜) (u : InjectiveTensorProduct 𝕜 E F) :
     (c • u).toTensorProduct = c • u.toTensorProduct := rfl
+
 @[simp] theorem mk_zero : (mk 0 : InjectiveTensorProduct 𝕜 E F) = 0 := rfl
+
 @[simp] theorem mk_add (u v : E ⊗[𝕜] F) :
     (mk (u + v) : InjectiveTensorProduct 𝕜 E F) = mk u + mk v := rfl
+
 @[simp] theorem mk_neg (u : E ⊗[𝕜] F) : (mk (-u) : InjectiveTensorProduct 𝕜 E F) = -mk u := rfl
+
 @[simp] theorem mk_sub (u v : E ⊗[𝕜] F) :
     (mk (u - v) : InjectiveTensorProduct 𝕜 E F) = mk u - mk v := rfl
+
 @[simp] theorem mk_smul (c : 𝕜) (u : E ⊗[𝕜] F) :
     (mk (c • u) : InjectiveTensorProduct 𝕜 E F) = c • mk u := rfl
 
@@ -431,12 +442,15 @@ noncomputable def map (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) :
 
 @[simp] theorem map_apply (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (u : InjectiveTensorProduct 𝕜 E₁ F₁) :
     map f g u = ⟨TensorProduct.map f.toLinearMap g.toLinearMap u.toTensorProduct⟩ := rfl
+
 @[simp] theorem map_tmul (f : E₁ →L[𝕜] E₂) (g : F₁ →L[𝕜] F₂) (x : E₁) (y : F₁) :
     map f g (tmul 𝕜 E₁ F₁ x y) = tmul 𝕜 E₂ F₂ (f x) (g y) := by apply ext; simp
+
 @[simp] theorem map_id :
     map (ContinuousLinearMap.id 𝕜 E₁) (ContinuousLinearMap.id 𝕜 F₁) =
       ContinuousLinearMap.id 𝕜 (InjectiveTensorProduct 𝕜 E₁ F₁) :=
   continuousLinearMap_ext fun _ _ ↦ by simp
+
 /-- Functorial composition law for `InjectiveTensorProduct.map`. -/
 theorem map_comp (f₂ : E₂ →L[𝕜] E₃) (f₁ : E₁ →L[𝕜] E₂) (g₂ : F₂ →L[𝕜] F₃) (g₁ : F₁ →L[𝕜] F₂) :
     map (f₂.comp f₁) (g₂.comp g₁) = (map f₂ g₂).comp (map f₁ g₁) :=

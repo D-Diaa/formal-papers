@@ -224,12 +224,19 @@ private theorem cubeCoordEquiv_symm_apply {Ω : Type*} [MeasurableSpace Ω]
 /-! ### Explicit edge list of `SimpleGraph.hypercubeGraph 3` -/
 
 private def v000 : Fin 3 → Bool := ![false, false, false]
+
 private def v001 : Fin 3 → Bool := ![false, false, true]
+
 private def v010 : Fin 3 → Bool := ![false, true, false]
+
 private def v011 : Fin 3 → Bool := ![false, true, true]
+
 private def v110 : Fin 3 → Bool := ![true, true, false]
+
 private def v111 : Fin 3 → Bool := ![true, true, true]
+
 private def v100 : Fin 3 → Bool := ![true, false, false]
+
 private def v101 : Fin 3 → Bool := ![true, false, true]
 
 private def cubeThreeEdgeList : List (Sym2 (Fin 3 → Bool)) :=

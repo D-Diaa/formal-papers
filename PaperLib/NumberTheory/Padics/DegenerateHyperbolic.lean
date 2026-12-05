@@ -83,26 +83,37 @@ theorem degCoth_def (lam x a : K) : degCoth lam x a = degCosh lam x a / degSinh 
 
 @[simp, grind =] theorem degCosh_zero_arg [CharZero K] (lam a : K) :
     degCosh lam (0 : K) a = 1 := by simp [degCosh_def]
+
 @[simp, grind =] theorem degSinh_zero_arg (lam a : K) :
     degSinh lam (0 : K) a = 0 := by simp [degSinh_def]
+
 @[simp, grind =] theorem degTanh_zero_arg (lam a : K) :
     degTanh lam (0 : K) a = 0 := by simp [degTanh_def]
+
 @[simp, grind =] theorem degCosh_zero_right [CharZero K] (lam x : K) :
     degCosh lam x (0 : K) = 1 := by simp [degCosh_def]
+
 @[simp, grind =] theorem degSinh_zero_right (lam x : K) :
     degSinh lam x (0 : K) = 0 := by simp [degSinh_def]
+
 @[simp, grind =] theorem degTanh_zero_right (lam x : K) :
     degTanh lam x (0 : K) = 0 := by simp [degTanh_def]
+
 @[simp] theorem degCosh_neg (lam x a : K) : degCosh lam (-x) a = degCosh lam x a := by
   simp only [degCosh_def, neg_neg, add_comm]
+
 @[simp] theorem degSinh_neg (lam x a : K) : degSinh lam (-x) a = -degSinh lam x a := by
   simp only [degSinh_def, neg_neg, ← neg_div]; congr 1; ring
+
 @[simp] theorem degTanh_neg (lam x a : K) : degTanh lam (-x) a = -degTanh lam x a := by
   simp [degTanh_def, neg_div]
+
 @[simp] theorem degCoth_neg (lam x a : K) : degCoth lam (-x) a = -degCoth lam x a := by
   simp [degCoth_def, div_neg]
+
 @[simp] theorem degCosh_zero_left (x a : K) :
     degCosh (0 : K) x a = (exp (x * a) + exp (-x * a)) / 2 := by simp [degCosh_def]
+
 @[simp] theorem degSinh_zero_left (x a : K) :
     degSinh (0 : K) x a = (exp (x * a) - exp (-x * a)) / 2 := by simp [degSinh_def]
 

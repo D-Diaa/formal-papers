@@ -76,10 +76,12 @@ def IsLinkCycle (L : PreAbstractSimplicialComplex ι) : Prop :=
   L.IsFinite ∧ L.IsPure 1 ∧ L ≠ ⊥ ∧
     (∀ u ∈ L.vertices, ∀ v ∈ L.vertices, L.oneSkeleton.Reachable u v) ∧
     ∀ v ∈ L.vertices, ({w : ι | L.oneSkeleton.Adj v w}).ncard = 2
+
 theorem isLinkCycle_def (L : PreAbstractSimplicialComplex ι) :
     L.IsLinkCycle ↔ L.IsFinite ∧ L.IsPure 1 ∧ L ≠ ⊥ ∧
       (∀ u ∈ L.vertices, ∀ v ∈ L.vertices, L.oneSkeleton.Reachable u v) ∧
       ∀ v ∈ L.vertices, ({w : ι | L.oneSkeleton.Adj v w}).ncard = 2 := by rfl
+
 @[simp, grind =]
 theorem isLinkCycle_iff {L : PreAbstractSimplicialComplex ι} :
     L.IsLinkCycle ↔ L.IsFinite ∧ L.IsPure 1 ∧ L ≠ ⊥ ∧
@@ -94,12 +96,14 @@ def IsLinkPath (L : PreAbstractSimplicialComplex ι) : Prop :=
     (∀ v ∈ L.vertices, ({w : ι | L.oneSkeleton.Adj v w}).ncard = 1 ∨
       ({w : ι | L.oneSkeleton.Adj v w}).ncard = 2) ∧
     ({v ∈ L.vertices | ({w : ι | L.oneSkeleton.Adj v w}).ncard = 1}).ncard = 2
+
 theorem isLinkPath_def (L : PreAbstractSimplicialComplex ι) :
     L.IsLinkPath ↔ L.IsFinite ∧ L.IsPure 1 ∧ L ≠ ⊥ ∧
       (∀ u ∈ L.vertices, ∀ v ∈ L.vertices, L.oneSkeleton.Reachable u v) ∧
       (∀ v ∈ L.vertices, ({w : ι | L.oneSkeleton.Adj v w}).ncard = 1 ∨
         ({w : ι | L.oneSkeleton.Adj v w}).ncard = 2) ∧
       ({v ∈ L.vertices | ({w : ι | L.oneSkeleton.Adj v w}).ncard = 1}).ncard = 2 := by rfl
+
 @[simp, grind =]
 theorem isLinkPath_iff {L : PreAbstractSimplicialComplex ι} :
     L.IsLinkPath ↔ L.IsFinite ∧ L.IsPure 1 ∧ L ≠ ⊥ ∧
@@ -322,6 +326,7 @@ def vertexLink (K : AbstractSimplicialComplex ι) (v : ι) : PreAbstractSimplici
 theorem vertexLink_def (K : AbstractSimplicialComplex ι) (v : ι) :
     (K.vertexLink v).faces =
       {ρ : Finset ι | ρ.Nonempty ∧ v ∉ ρ ∧ ∃ σ ∈ K, (σ : Set ι) = insert v (ρ : Set ι)} := by rfl
+
 theorem mem_vertexLink_iff_exists {v : ι} {ρ : Finset ι} :
     ρ ∈ K.vertexLink v ↔
       ρ.Nonempty ∧ v ∉ ρ ∧ ∃ σ ∈ K, (σ : Set ι) = insert v (ρ : Set ι) := by rfl
@@ -428,16 +433,20 @@ variable {ι κ : Type*} {K : AbstractSimplicialComplex ι} {L : AbstractSimplic
 /-- A vertex `v` of `K` is an interior vertex when its vertex link is a link cycle. -/
 def IsInteriorVertex (K : AbstractSimplicialComplex ι) (v : ι) : Prop :=
   (K.vertexLink v).IsLinkCycle
+
 theorem isInteriorVertex_def (K : AbstractSimplicialComplex ι) (v : ι) :
     K.IsInteriorVertex v ↔ (K.vertexLink v).IsLinkCycle := by rfl
+
 @[simp, grind =]
 theorem isInteriorVertex_iff {v : ι} : K.IsInteriorVertex v ↔ (K.vertexLink v).IsLinkCycle := by rfl
 
 /-- A vertex `v` of `K` is a boundary vertex when its vertex link is a link path. -/
 def IsBoundaryVertex (K : AbstractSimplicialComplex ι) (v : ι) : Prop :=
   (K.vertexLink v).IsLinkPath
+
 theorem isBoundaryVertex_def (K : AbstractSimplicialComplex ι) (v : ι) :
     K.IsBoundaryVertex v ↔ (K.vertexLink v).IsLinkPath := by rfl
+
 @[simp, grind =]
 theorem isBoundaryVertex_iff {v : ι} : K.IsBoundaryVertex v ↔ (K.vertexLink v).IsLinkPath := by rfl
 
@@ -454,9 +463,11 @@ theorem IsBoundaryVertex.not_isInteriorVertex {v : ι} (h : K.IsBoundaryVertex v
 def IsSurfaceTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   Finite ι ∧ K.oneSkeleton.Connected ∧
     ∀ v : ι, (K.vertexLink v).IsLinkCycle ∨ (K.vertexLink v).IsLinkPath
+
 theorem isSurfaceTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsSurfaceTriangulation ↔ Finite ι ∧ K.oneSkeleton.Connected ∧
       ∀ v : ι, (K.vertexLink v).IsLinkCycle ∨ (K.vertexLink v).IsLinkPath := by rfl
+
 @[simp, grind =]
 theorem isSurfaceTriangulation_iff :
     K.IsSurfaceTriangulation ↔ Finite ι ∧ K.oneSkeleton.Connected ∧
@@ -480,9 +491,11 @@ theorem isSurfaceTriangulation_iff_isConnected [DecidableEq ι] :
 /-- A closed surface triangulation is a surface triangulation in which every vertex is interior. -/
 def IsClosedSurfaceTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsSurfaceTriangulation ∧ ∀ v : ι, K.IsInteriorVertex v
+
 theorem isClosedSurfaceTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsClosedSurfaceTriangulation ↔ K.IsSurfaceTriangulation ∧ ∀ v : ι, K.IsInteriorVertex v := by
   rfl
+
 @[simp, grind =]
 theorem isClosedSurfaceTriangulation_iff :
     K.IsClosedSurfaceTriangulation ↔ K.IsSurfaceTriangulation ∧ ∀ v : ι, K.IsInteriorVertex v := by
@@ -492,34 +505,44 @@ theorem isClosedSurfaceTriangulation_iff :
 pseudomanifold boundary is a single link cycle. -/
 def IsOncePuncturedSurfaceTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   K.IsSurfaceTriangulation ∧ (K.pseudomanifoldBoundary 2).IsLinkCycle
+
 theorem isOncePuncturedSurfaceTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsOncePuncturedSurfaceTriangulation ↔
       K.IsSurfaceTriangulation ∧ (K.pseudomanifoldBoundary 2).IsLinkCycle := by rfl
+
 @[simp, grind =]
 theorem isOncePuncturedSurfaceTriangulation_iff :
     K.IsOncePuncturedSurfaceTriangulation ↔
       K.IsSurfaceTriangulation ∧ (K.pseudomanifoldBoundary 2).IsLinkCycle := by rfl
 
 theorem IsSurfaceTriangulation.finite (h : K.IsSurfaceTriangulation) : Finite ι := h.1
+
 theorem IsSurfaceTriangulation.nonempty (h : K.IsSurfaceTriangulation) : Nonempty ι :=
   h.2.1.nonempty
+
 theorem IsSurfaceTriangulation.finite_faces (h : K.IsSurfaceTriangulation) : K.faces.Finite := by
   have _ : Finite ι := h.1; exact Set.toFinite _
+
 theorem IsSurfaceTriangulation.oneSkeleton_connected (h : K.IsSurfaceTriangulation) :
     K.oneSkeleton.Connected := h.2.1
+
 theorem IsSurfaceTriangulation.isConnected [DecidableEq ι] (h : K.IsSurfaceTriangulation) :
     K.toPreAbstractSimplicialComplex.IsConnected :=
   (oneSkeleton_connected_iff_isConnected.mp h.2.1).2
+
 theorem IsSurfaceTriangulation.vertexLink_isLinkCycle_or_isLinkPath
     (h : K.IsSurfaceTriangulation) (v : ι) :
     (K.vertexLink v).IsLinkCycle ∨ (K.vertexLink v).IsLinkPath := h.2.2 v
 
 theorem IsClosedSurfaceTriangulation.isSurfaceTriangulation
     (h : K.IsClosedSurfaceTriangulation) : K.IsSurfaceTriangulation := h.1
+
 theorem IsClosedSurfaceTriangulation.isInteriorVertex
     (h : K.IsClosedSurfaceTriangulation) (v : ι) : K.IsInteriorVertex v := h.2 v
+
 theorem IsOncePuncturedSurfaceTriangulation.isSurfaceTriangulation
     (h : K.IsOncePuncturedSurfaceTriangulation) : K.IsSurfaceTriangulation := h.1
+
 theorem IsOncePuncturedSurfaceTriangulation.pseudomanifoldBoundary_isLinkCycle
     (h : K.IsOncePuncturedSurfaceTriangulation) : (K.pseudomanifoldBoundary 2).IsLinkCycle := h.2
 

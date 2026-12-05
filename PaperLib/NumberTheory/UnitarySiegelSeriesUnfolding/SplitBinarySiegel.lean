@@ -41,50 +41,67 @@ variable {O O_E : Type*} [CommRing O] [CommRing O_E] [StarRing O_E] [Algebra O O
 
 private def splitFstHom (eO : O_E ≃⋆ₐ[O] SwapProd O) : O_E →+* O :=
   ⟨⟨⟨fun x ↦ (eO x).fst, by simp⟩, fun _ _ ↦ by simp⟩, by simp, fun _ _ ↦ by simp⟩
+
 private def splitSndHom (eO : O_E ≃⋆ₐ[O] SwapProd O) : O_E →+* O :=
   ⟨⟨⟨fun x ↦ (eO x).snd, by simp⟩, fun _ _ ↦ by simp⟩, by simp, fun _ _ ↦ by simp⟩
+
 private theorem split_ext (eO : O_E ≃⋆ₐ[O] SwapProd O) {x y : O_E}
     (h1 : splitFstHom eO x = splitFstHom eO y) (h2 : splitSndHom eO x = splitSndHom eO y) :
     x = y := eO.injective (SwapProd.ext h1 h2)
+
 private theorem splitFstHom_symm (eO : O_E ≃⋆ₐ[O] SwapProd O) (p : SwapProd O) :
     splitFstHom eO (eO.symm p) = p.fst := congrArg SwapProd.fst (eO.apply_symm_apply p)
+
 private theorem splitSndHom_symm (eO : O_E ≃⋆ₐ[O] SwapProd O) (p : SwapProd O) :
     splitSndHom eO (eO.symm p) = p.snd := congrArg SwapProd.snd (eO.apply_symm_apply p)
+
 private theorem splitFstHom_alg (eO : O_E ≃⋆ₐ[O] SwapProd O) (x : O) :
     splitFstHom eO (algebraMap O O_E x) = x := by
   simpa [splitFstHom] using congrArg SwapProd.fst (AlgHomClass.commutes eO x)
+
 private theorem splitSndHom_alg (eO : O_E ≃⋆ₐ[O] SwapProd O) (x : O) :
     splitSndHom eO (algebraMap O O_E x) = x := by
   simpa [splitSndHom] using congrArg SwapProd.snd (AlgHomClass.commutes eO x)
+
 private def splitPairMat (eO : O_E ≃⋆ₐ[O] SwapProd O) (M₁ M₂ : Matrix (Fin 2) (Fin 2) O) :
     Matrix (Fin 2) (Fin 2) O_E := Matrix.of fun i j ↦ eO.symm ⟨M₁ i j, M₂ i j⟩
+
 private theorem splitPairMat_map_fst (eO : O_E ≃⋆ₐ[O] SwapProd O)
     (M₁ M₂ : Matrix (Fin 2) (Fin 2) O) : (splitPairMat eO M₁ M₂).map (splitFstHom eO) = M₁ :=
   Matrix.ext fun i j ↦ splitFstHom_symm eO ⟨M₁ i j, M₂ i j⟩
+
 private theorem splitPairMat_map_snd (eO : O_E ≃⋆ₐ[O] SwapProd O)
     (M₁ M₂ : Matrix (Fin 2) (Fin 2) O) : (splitPairMat eO M₁ M₂).map (splitSndHom eO) = M₂ :=
   Matrix.ext fun i j ↦ splitSndHom_symm eO ⟨M₁ i j, M₂ i j⟩
+
 private theorem splitPairMat_mul (eO : O_E ≃⋆ₐ[O] SwapProd O)
     (M₁ M₂ N₁ N₂ : Matrix (Fin 2) (Fin 2) O) :
     splitPairMat eO M₁ M₂ * splitPairMat eO N₁ N₂ = splitPairMat eO (M₁ * N₁) (M₂ * N₂) :=
   Matrix.ext fun i j ↦ split_ext eO
     (by simp [splitPairMat, Matrix.mul_apply, map_mul, splitFstHom_symm])
     (by simp [splitPairMat, Matrix.mul_apply, map_mul, splitSndHom_symm])
+
 private theorem splitPairMat_one (eO : O_E ≃⋆ₐ[O] SwapProd O) :
     splitPairMat eO 1 1 = (1 : Matrix (Fin 2) (Fin 2) O_E) := Matrix.ext fun i j ↦ split_ext eO
   (by fin_cases i <;> fin_cases j <;> simp [splitPairMat, splitFstHom_symm])
   (by fin_cases i <;> fin_cases j <;> simp [splitPairMat, splitSndHom_symm])
+
 private theorem splitPairMat_conjTranspose (eO : O_E ≃⋆ₐ[O] SwapProd O)
     (M₁ M₂ : Matrix (Fin 2) (Fin 2) O) : (splitPairMat eO M₁ M₂)ᴴ = splitPairMat eO M₂ᵀ M₁ᵀ :=
   Matrix.ext fun i j ↦ split_ext eO (by simp [splitPairMat, splitFstHom, map_star])
     (by simp [splitPairMat, splitSndHom, map_star])
+
 private def splitPairGL (eO : O_E ≃⋆ₐ[O] SwapProd O) (u₁ u₂ : GL (Fin 2) O) : GL (Fin 2) O_E :=
   ⟨splitPairMat eO u₁.val u₂.val, splitPairMat eO u₁.inv u₂.inv,
     by rw [splitPairMat_mul, u₁.val_inv, u₂.val_inv, splitPairMat_one],
     by rw [splitPairMat_mul, u₁.inv_val, u₂.inv_val, splitPairMat_one]⟩
+
 private theorem hnf2_00 (π : O) (c d : ℕ) (x : O) : hnf2 π c d x 0 0 = π ^ c := rfl
+
 private theorem hnf2_01 (π : O) (c d : ℕ) (x : O) : hnf2 π c d x 0 1 = x := rfl
+
 private theorem hnf2_10 (π : O) (c d : ℕ) (x : O) : hnf2 π c d x 1 0 = 0 := rfl
+
 private theorem hnf2_11 (π : O) (c d : ℕ) (x : O) : hnf2 π c d x 1 1 = π ^ d := rfl
 
 end SplitPairHelpers
@@ -104,9 +121,11 @@ private def splitFactorCond (U : UnramifiedQuadEtale O F O_E E) (m b d₁ d₂ :
     Prop :=
   U.ϖ ^ d₁ ∣ U.ϖ ^ m * x₁ ∧ U.ϖ ^ d₂ ∣ U.ϖ ^ m * x₂ ∧
     U.ϖ ^ (d₁ + d₂) ∣ U.ϖ ^ b + U.ϖ ^ m * x₁ * x₂
+
 private abbrev ValidPair (U : UnramifiedQuadEtale O F O_E E) (m b d₁ d₂ : ℕ) :=
   { p : QuotO U d₁ × QuotO U d₂ // ∀ x₁ x₂ : O, QuotO.mk U d₁ x₁ = p.1 →
     QuotO.mk U d₂ x₂ = p.2 → splitFactorCond U m b d₁ d₂ x₁ x₂ }
+
 private theorem splitFactorCond_mod (U : UnramifiedQuadEtale O F O_E E) {m b d₁ d₂ : ℕ}
     {x₁ y₁ x₂ y₂ : O} (h₁ : QuotO.mk U d₁ x₁ = QuotO.mk U d₁ y₁)
     (h₂ : QuotO.mk U d₂ x₂ = QuotO.mk U d₂ y₂) :
@@ -125,6 +144,7 @@ private theorem splitFactorCond_mod (U : UnramifiedQuadEtale O F O_E E) {m b d�
     ⟨s + z₁ * w₂ + z₂ * w₁ + U.ϖ ^ m * z₁ * z₂, by
       rw [hb₁, hb₂, pow_add]; rw [pow_add] at hs
       linear_combination hs + U.ϖ ^ d₁ * z₁ * hw₂ + U.ϖ ^ d₂ * z₂ * hw₁⟩⟩
+
 private theorem split_hnf2_entries (U : UnramifiedQuadEtale O F O_E E) {a b c₁ d₁ c₂ d₂ : ℕ}
     {x₁ x₂ : O} {A : Matrix (Fin 2) (Fin 2) O}
     (hA : (hnf2 U.ϖ c₂ d₂ x₂)ᵀ * A * hnf2 U.ϖ c₁ d₁ x₁ = Matrix.diagonal ![U.ϖ ^ a, U.ϖ ^ b]) :
@@ -159,6 +179,7 @@ private theorem split_hnf2_entries (U : UnramifiedQuadEtale O F O_E E) {a b c₁
       Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.cons_val_fin_one, hA00] at h
     rw [pow_add]; linear_combination h - x₁ * h10 - x₂ * h01
   exact ⟨hc, hA00, h01, h10, h11⟩
+
 private theorem split_hnf2_factor_iff (U : UnramifiedQuadEtale O F O_E E) {a b c₁ d₁ c₂ d₂ : ℕ}
     (x₁ x₂ : O) :
     (∃ A : Matrix (Fin 2) (Fin 2) O,
@@ -195,6 +216,7 @@ private theorem split_hnf2_factor_iff (U : UnramifiedQuadEtale O F O_E E) {a b c
         hA0.1, hA0.2.1, hA0.2.2.1, hA0.2.2.2, Matrix.diagonal_apply_eq, Matrix.cons_val_one,
         Matrix.cons_val_fin_one]
       rw [pow_add] at hs; linear_combination -hs + x₁ * hr + x₂ * hq
+
 private theorem split_hnf2_resRank_zero_iff (U : UnramifiedQuadEtale O F O_E E)
     {a b c₁ d₁ c₂ d₂ : ℕ} (hab : a ≤ b) {x₁ x₂ : O} {A : Matrix (Fin 2) (Fin 2) O}
     (hA : (hnf2 U.ϖ c₂ d₂ x₂)ᵀ * A * hnf2 U.ϖ c₁ d₁ x₁ = Matrix.diagonal ![U.ϖ ^ a, U.ϖ ^ b]) :
@@ -230,21 +252,27 @@ private theorem split_hnf2_resRank_zero_iff (U : UnramifiedQuadEtale O F O_E E)
 
 private theorem quotO_surjective (U : UnramifiedQuadEtale O F O_E E) (d : ℕ) (y : QuotO U d) :
     ∃ x : O, QuotO.mk U d x = y := Ideal.Quotient.mk_surjective y
+
 private noncomputable def liftQuotO (U : UnramifiedQuadEtale O F O_E E) (d : ℕ) (y : QuotO U d) :
     O := (quotO_surjective U d y).choose
+
 private theorem mk_liftQuotO (U : UnramifiedQuadEtale O F O_E E) (d : ℕ) (y : QuotO U d) :
     QuotO.mk U d (liftQuotO U d y) = y := (quotO_surjective U d y).choose_spec
+
 private def quotO_factor (U : UnramifiedQuadEtale O F O_E E) {k s : ℕ} (h : s ≤ k) :
     QuotO U k →+* QuotO U s :=
   Ideal.Quotient.factor (Ideal.span_singleton_le_span_singleton.mpr (pow_dvd_pow U.ϖ h))
+
 private theorem quotO_factor_mk (U : UnramifiedQuadEtale O F O_E E) {k s : ℕ} (h : s ≤ k) (a : O) :
     quotO_factor U h (QuotO.mk U k a) = QuotO.mk U s a := Ideal.Quotient.factor_mk _ a
+
 private def quotO_mulPow_emb (U : UnramifiedQuadEtale O F O_E E) {d k r : ℕ} (h : d = r + k) :
     QuotO U k → QuotO U d := fun y ↦
   Quotient.liftOn' y (fun z ↦ QuotO.mk U d (U.ϖ ^ r * z)) fun _ _ hab ↦ by
     rcases Ideal.mem_span_singleton.mp ((Submodule.quotientRel_def _).mp hab) with ⟨w, hw⟩
     exact Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr
       ⟨w, by rw [h, pow_add]; linear_combination U.ϖ ^ r * hw⟩)
+
 private theorem quotO_mulPow_emb_inj (U : UnramifiedQuadEtale O F O_E E) {d k r : ℕ}
     (h : d = r + k) : Function.Injective (quotO_mulPow_emb U h) := fun y₁ y₂ heq ↦ by
   obtain ⟨a, rfl⟩ := quotO_surjective U k y₁; obtain ⟨b, rfl⟩ := quotO_surjective U k y₂
@@ -252,6 +280,7 @@ private theorem quotO_mulPow_emb_inj (U : UnramifiedQuadEtale O F O_E E) {d k r 
   exact Ideal.Quotient.eq.mpr (Ideal.mem_span_singleton.mpr
     ⟨w, mul_left_cancel₀ (pow_ne_zero r U.hϖ.ne_zero)
       (by rw [h, pow_add] at hw; linear_combination hw)⟩)
+
 private theorem card_quotO_lift_prod (U : UnramifiedQuadEtale O F O_E E) {k₁ k₂ s : ℕ}
     (h₁ : s ≤ k₁) (h₂ : s ≤ k₂) (P : O → O → Prop)
     (hP : ∀ x₁ y₁ x₂ y₂, QuotO.mk U s x₁ = QuotO.mk U s y₁ →
@@ -299,6 +328,7 @@ private theorem card_quotO_lift_prod (U : UnramifiedQuadEtale O F O_E E) {k₁ k
      fun ⟨⟨_, _⟩, _⟩ ↦ Subtype.ext (Prod.ext (add_sub_cancel _ _) (add_sub_cancel _ _))⟩
   rw [← Nat.card_congr e, Nat.card_prod, Nat.card_prod, card_quotO_dvd U h₁, card_quotO_dvd U h₂,
     ← pow_add, mul_comm]
+
 private theorem mul_add_pow_mod (U : UnramifiedQuadEtale O F O_E E) (s t : ℕ)
     {x₁ y₁ x₂ y₂ : O} (h₁ : QuotO.mk U s x₁ = QuotO.mk U s y₁)
     (h₂ : QuotO.mk U s x₂ = QuotO.mk U s y₂) :
@@ -311,6 +341,7 @@ private theorem mul_add_pow_mod (U : UnramifiedQuadEtale O F O_E E) (s t : ℕ)
   rcases Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp hq₁.symm) with ⟨r₁, hr₁⟩
   rcases Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp hq₂.symm) with ⟨r₂, hr₂⟩
   exact ⟨w + r₁ * a₂ + b₁ * r₂, by linear_combination hw + a₂ * hr₁ + b₁ * hr₂⟩
+
 private theorem card_mul_add_pow_quotO (U : UnramifiedQuadEtale O F O_E E) :
     ∀ s t : ℕ,
       Nat.card { p : QuotO U s × QuotO U s // ∀ x₁ x₂ : O, QuotO.mk U s x₁ = p.1 →
@@ -420,6 +451,7 @@ private def splitCount (q m b d₁ d₂ : ℕ) : ℕ :=
   if b < E then 0
   else let t := b - E; q ^ (k₁ - s + (k₂ - s)) *
     if t < s then (t + 1) * (q - 1) * q ^ (s - 1) else s * (q - 1) * q ^ (s - 1) + q ^ s
+
 private theorem card_splitFactorCond (U : UnramifiedQuadEtale O F O_E E) {m b : ℕ} (hmb : m ≤ b)
     (d₁ d₂ : ℕ) : Nat.card (ValidPair U m b d₁ d₂) = splitCount U.resCard m b d₁ d₂ := by
   classical
@@ -507,10 +539,12 @@ private theorem sum_min_symm (L u : ℕ) (hu : 2 * u ≤ L) :
         (fun i ↦ u + 1 ≤ i ∧ i ≤ L - (u + 1)) = Finset.Icc (u + 1) (L - (u + 1)) by
         ext i; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]; omega, Nat.card_Icc]
     zify [show u ≤ L by omega, show u + 1 ≤ L by omega, show u + 1 ≤ L - (u + 1) + 1 by omega]; ring
+
 private def splitRowSum (q m b D : ℕ) : ℕ :=
   if D ≤ m then (D + 1) * q ^ D
   else if D ≤ b then (D + 1) * q ^ m + m * (D - m) * (q - 1) * q ^ (m - 1)
   else (b - m + 1) * (m + b - D + 1) * (q - 1) * q ^ (m - 1)
+
 private theorem splitCount_le_b {q m b d₁ d₂ : ℕ} (hgt : m < d₁ + d₂) (hle : d₁ + d₂ ≤ b) :
     splitCount q m b d₁ d₂ =
       q ^ m + min (min d₁ d₂) (min m (d₁ + d₂ - m)) * (q - 1) * q ^ (m - 1) := by
@@ -525,6 +559,7 @@ private theorem splitCount_le_b {q m b d₁ d₂ : ℕ} (hgt : m < d₁ + d₂) 
     have h2 : q ^ (min d₁ m - s + (min d₂ m - s)) * q ^ s = q ^ m := by
       rw [← pow_add]; congr 1; omega
     linear_combination s * (q - 1) * h1 + h2
+
 private theorem splitCount_gt_b {q m b D i : ℕ} (hmb : m ≤ b) (hbD : b < D) (hDmb : D ≤ m + b)
     (hi : i ≤ 2 * b - D) :
     splitCount q m b (D - b + i) (b - i) =
@@ -537,6 +572,7 @@ private theorem splitCount_gt_b {q m b D i : ℕ} (hmb : m ≤ b) (hbD : b < D) 
   have h1 : q ^ (min d₁ m - s + (min d₂ m - s)) * q ^ (s - 1) = q ^ (m - 1) := by
     rw [← pow_add]; congr 1; omega
   linear_combination (min (min i (2 * b - D - i)) (min (b - m) (m + b - D)) + 1) * (q - 1) * h1
+
 private theorem sum_splitCount {q m b D : ℕ} (hmb : m ≤ b) :
     ∑ d₁ ∈ Finset.range (D + 1), splitCount q m b d₁ (D - d₁) =
       if D ≤ m + b then splitRowSum q m b D else 0 := by
@@ -590,16 +626,20 @@ private theorem sum_splitCount {q m b D : ℕ} (hmb : m ≤ b) :
   · simp only [hDmb, ↓reduceIte]; exact Finset.sum_eq_zero fun d₁ hd₁ ↦ by
       have := Finset.mem_range.mp hd₁; dsimp only [splitCount]
       simp [show b < m + (d₁ - m) + (D - d₁ - m) by omega]
+
 private def splitF {R : Type*} [CommRing R] (q : ℕ) (T : R) (a b : ℕ) : R :=
   ∑ k ∈ Finset.range (a + 1), ((q : R) * T) ^ k * ∑ j ∈ Finset.range (a + b - 2 * k + 1), T ^ j
+
 private def splitH {R : Type*} [CommRing R] (q : ℕ) (T : R) (m b : ℕ) : R :=
   (∑ k ∈ Finset.range m, ((q : R) * T) ^ k) +
     ((q : R) * T) ^ m * ∑ j ∈ Finset.range (b - m + 1), T ^ j
+
 private def splitS {R : Type*} [CommRing R] (q : ℕ) (T : R) (m b : ℕ) : R :=
   ∑ D ∈ Finset.range (m + b + 1), T ^ D *
     if D = m + b then (splitRowSum q m b D : R)
     else (1 - T) * ((splitRowSum q m b D : R) - (q : R) * T * if m = 0 then 0 else
       if D ≤ m - 1 + (b - 1) then (splitRowSum q (m - 1) (b - 1) D : R) else 0)
+
 private theorem one_sub_mul_sum_add_top {R : Type*} [CommRing R] (T : R) (f : ℕ → R) :
     ∀ N : ℕ, (1 - T) * (∑ D ∈ Finset.range N, T ^ D * f D) + T ^ N * f N =
       f 0 + ∑ D ∈ Finset.range N, T ^ (D + 1) * (f (D + 1) - f D)
@@ -607,6 +647,7 @@ private theorem one_sub_mul_sum_add_top {R : Type*} [CommRing R] (T : R) (f : �
   | N + 1 => by
     rw [Finset.sum_range_succ, Finset.sum_range_succ, mul_add, pow_succ]
     linear_combination one_sub_mul_sum_add_top T f N
+
 private theorem splitF_sub_mul_eq_splitH {R : Type*} [CommRing R] (q : ℕ) (T : R) {m b : ℕ}
     (hm : 1 ≤ m) (hmb : m ≤ b) : splitF q T m b - T * splitF q T (m - 1) b = splitH q T m b := by
   dsimp only [splitF, splitH]
@@ -620,6 +661,7 @@ private theorem splitF_sub_mul_eq_splitH {R : Type*} [CommRing R] (q : ℕ) (T :
     rw [show m + b - 2 * k + 1 = (m - 1 + b - 2 * k + 1) + 1 by omega, Finset.sum_range_succ',
       Finset.mul_sum, pow_zero, Finset.sum_congr rfl fun x _ ↦ pow_succ' T x]; ring
   linear_combination ((q : R) * T) ^ k * hgeom
+
 private theorem splitS_zero {R : Type*} [CommRing R] (q : ℕ) (T : R) (b : ℕ) :
     splitS q T 0 b = splitH q T 0 b := by
   have hrow : ∀ D ≤ b, (splitRowSum q 0 b D : R) = (D : R) + 1 := fun D hD ↦ by
@@ -637,6 +679,7 @@ private theorem splitS_zero {R : Type*} [CommRing R] (q : ℕ) (T : R) (b : ℕ)
     pow_zero, one_mul, Nat.sub_zero, Finset.sum_range_succ', pow_zero, Nat.cast_zero, zero_add,
     add_comm 1]
   congr 1; exact Finset.sum_congr rfl fun D _ ↦ by push_cast; ring
+
 private theorem splitS_pos {R : Type*} [CommRing R] {q : ℕ} (hq : 1 ≤ q) (T : R) {m b : ℕ}
     (hm : 1 ≤ m) (hmb : m ≤ b) :
     splitS q T m b = splitH q T m b - T * splitH q T (m - 1) b := by
@@ -737,6 +780,7 @@ private theorem splitS_pos {R : Type*} [CommRing R] {q : ℕ} (hq : 1 ≤ q) (T 
     pow_zero, show m₀ + (b - m₀) - m₀ + 1 = (b - m₀) + 1 by omega,
     show m₀ + (b - m₀) - (m₀ + 1) + 1 = b - m₀ by omega, Finset.sum_range_succ (n := b - m₀),
     mul_pow, mul_pow, pow_succ, pow_succ, pow_succ, pow_add]; ring
+
 private theorem split_poly_sum {R : Type*} [CommRing R] {q : ℕ} (hq : 1 ≤ q) (T : R) :
     ∀ a b : ℕ, a ≤ b →
       ∑ c ∈ Finset.range (a + 1), ((c + 1 : ℕ) : R) * T ^ c * splitS q T (a - c) b =
@@ -774,19 +818,23 @@ private theorem split_poly_sum {R : Type*} [CommRing R] {q : ℕ} (hq : 1 ≤ q)
 
 private abbrev diag2B (U : UnramifiedQuadEtale O F O_E E) (a b : ℕ) : Matrix (Fin 2) (Fin 2) O_E :=
   Matrix.diagonal ![algebraMap O O_E (U.ϖ ^ a), algebraMap O O_E (U.ϖ ^ b)]
+
 private abbrev SplitIdx (U : UnramifiedQuadEtale O F O_E E) (a b : ℕ) :=
   Σ c : Fin (a + 1), Fin (c.1 + 1) × Σ Dtot : Fin (a + b - c.1 + 1),
     Σ d₁ : Fin (Dtot.1 + 1), ValidPair U (a - c.1) b d₁.1 (Dtot.1 - d₁.1)
+
 private def splitZeroPred (U : UnramifiedQuadEtale O F O_E E) (a b c D d₁ : ℕ)
     (p : QuotO U d₁ × QuotO U (D - d₁)) : Prop :=
   c < a ∧ splitFactorCond U (a - c - 1) (b - 1) d₁ (D - d₁)
     (liftQuotO U d₁ p.1) (liftQuotO U (D - d₁) p.2)
+
 private noncomputable def splitTerm (U : UnramifiedQuadEtale O F O_E E) (T : Polynomial ℤ)
     (a b c D d₁ : ℕ) (p : QuotO U d₁ × QuotO U (D - d₁)) : Polynomial ℤ := by
   classical
   exact T ^ (c + D) * if c + D = a + b then 1
     else if splitZeroPred U a b c D d₁ p then
       (1 - T) * (1 - Polynomial.C (U.resCard : ℤ) * T) else 1 - T
+
 private theorem splitPairMat_quadNorm_det (U : UnramifiedQuadEtale O F O_E E)
     (eO : O_E ≃⋆ₐ[O] SwapProd O) (M₁ M₂ : Matrix (Fin 2) (Fin 2) O) :
     U.quadNormInt (splitPairMat eO M₁ M₂).det = M₁.det * M₂.det := by
@@ -799,11 +847,13 @@ private theorem splitPairMat_quadNorm_det (U : UnramifiedQuadEtale O F O_E E)
       change splitFstHom eO _ = _; simp [Matrix.det_fin_two, splitPairMat, splitFstHom_symm],
     show (eO (splitPairMat eO M₁ M₂).det).snd = M₂.det from by
       change splitSndHom eO _ = _; simp [Matrix.det_fin_two, splitPairMat, splitSndHom_symm]]
+
 private noncomputable def splitGmat (U : UnramifiedQuadEtale O F O_E E)
     (eO : O_E ≃⋆ₐ[O] SwapProd O) {a b : ℕ} (q : SplitIdx U a b) : Matrix (Fin 2) (Fin 2) O_E :=
   splitPairMat eO (hnf2 U.ϖ q.2.1.1 q.2.2.2.1.1 (liftQuotO U q.2.2.2.1.1 q.2.2.2.2.1.1))
     (hnf2 U.ϖ (q.1.1 - q.2.1.1) (q.2.2.1.1 - q.2.2.2.1.1)
       (liftQuotO U (q.2.2.1.1 - q.2.2.2.1.1) q.2.2.2.2.1.2))
+
 private theorem splitGmat_factor (U : UnramifiedQuadEtale O F O_E E) (eO : O_E ≃⋆ₐ[O] SwapProd O)
     {a b : ℕ} (q : SplitIdx U a b) :
     ∃ A : Matrix (Fin 2) (Fin 2) O, (splitPairMat eO A Aᵀ).IsHermitian ∧
@@ -825,6 +875,7 @@ private theorem splitGmat_factor (U : UnramifiedQuadEtale O F O_E E) (eO : O_E �
   have hAT := congrArg Matrix.transpose hA
   rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, ← Matrix.mul_assoc,
     Matrix.diagonal_transpose] at hAT; rw [hAT, hB_pair]
+
 private theorem split_toDiv_bijective (U : UnramifiedQuadEtale O F O_E E)
     (eO : O_E ≃⋆ₐ[O] SwapProd O) {a b : ℕ} :
     Function.Bijective (fun q : SplitIdx U a b ↦
@@ -922,6 +973,7 @@ private theorem split_toDiv_bijective (U : UnramifiedQuadEtale O F O_E E)
       dsimp only [splitPairGL, splitGmat, q]; rw [splitPairMat_mul, hw₁]; congr 1
       simpa [Nat.add_sub_cancel_left] using hw₂]
     exact (range_mul_gl_eq U (splitPairGL eO w₁ w₂) _).symm
+
 private theorem split_inner_sum (U : UnramifiedQuadEtale O F O_E E) {a b : ℕ} (hab : a ≤ b)
     (c : Fin (a + 1)) (T : Polynomial ℤ)
     [∀ (Dtot d₁ : ℕ), Fintype (ValidPair U (a - c.1) b d₁ (Dtot - d₁))] :
@@ -1010,6 +1062,7 @@ private theorem split_inner_sum (U : UnramifiedQuadEtale O F O_E E) {a b : ℕ} 
         ← Nat.cast_sum, sum_splitCount (by omega), hpow]
       by_cases hle : Dtot ≤ a - c.1 - 1 + (b - 1) <;>
         simp only [hle, ↓reduceIte, Nat.cast_zero] <;> ring
+
 private theorem split_term_eq (U : UnramifiedQuadEtale O F O_E E) (hsplit : U.quadSign = 1)
     (eO : O_E ≃⋆ₐ[O] SwapProd O) {a b : ℕ} (hab : a ≤ b) (q : SplitIdx U a b)
     (M : DivisorSublattice U (diag2B U a b))

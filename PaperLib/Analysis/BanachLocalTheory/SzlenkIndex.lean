@@ -68,13 +68,16 @@ private def topoIndexAt (d : Y → Y → ℝ) (ε : ℝ) (K : Set Y) : WithTop O
 
 private theorem topoIter_zero (d : Y → Y → ℝ) (ε : ℝ) (K : Set Y) : topoIter.{u} d ε K 0 = K :=
   Ordinal.limitRecOn_zero _ _ _
+
 private theorem topoIter_add_one (d : Y → Y → ℝ) (ε : ℝ) (K : Set Y) (α : Ordinal.{u}) :
     topoIter.{u} d ε K (α + 1) = topoDeriv d ε (topoIter.{u} d ε K α) :=
   Ordinal.limitRecOn_add_one α _ _ _
+
 private theorem topoIter_limit (d : Y → Y → ℝ) (ε : ℝ) (K : Set Y) {α : Ordinal.{u}}
     (hα : Order.IsSuccLimit α) :
     topoIter.{u} d ε K α = ⋂ β : {β : Ordinal.{u} // β < α}, topoIter.{u} d ε K β.1 :=
   Ordinal.limitRecOn_limit α _ _ _ hα
+
 private theorem topoDeriv_subset {d : Y → Y → ℝ} {ε : ℝ} {K : Set Y} : topoDeriv d ε K ⊆ K :=
   fun _ hw ↦ hw.1
 
@@ -100,12 +103,14 @@ private theorem topoDeriv_mono {d : Y → Y → ℝ} {ε : ℝ} {K₁ K₂ : Set
     topoDeriv d ε K₁ ⊆ topoDeriv d ε K₂ :=
   fun _ ⟨hw, hV⟩ ↦ ⟨h hw, fun V hVw ↦
     let ⟨u, hu, v, hv, huv⟩ := hV V hVw; ⟨u, ⟨hu.1, h hu.2⟩, v, ⟨hv.1, h hv.2⟩, huv⟩⟩
+
 private theorem topoIter_mono {d : Y → Y → ℝ} {ε : ℝ} {K₁ K₂ : Set Y} (h : K₁ ⊆ K₂)
     (α : Ordinal.{u}) : topoIter.{u} d ε K₁ α ⊆ topoIter.{u} d ε K₂ α :=
   Ordinal.limitRecOn α (by simpa [topoIter_zero] using h)
     (fun _ ih ↦ by rw [topoIter_add_one, topoIter_add_one]; exact topoDeriv_mono ih)
     (fun _ hβ ih ↦ by
       rw [topoIter_limit d ε K₁ hβ, topoIter_limit d ε K₂ hβ]; exact iInter_mono fun γ ↦ ih γ.1 γ.2)
+
 private theorem topoIter_antitone_ord {d : Y → Y → ℝ} {ε : ℝ} {K : Set Y} {α β : Ordinal.{u}}
     (h : α ≤ β) : topoIter.{u} d ε K β ⊆ topoIter.{u} d ε K α :=
   (Ordinal.limitRecOn β
@@ -122,14 +127,17 @@ private theorem topoIter_antitone_ord {d : Y → Y → ℝ} {ε : ℝ} {K : Set 
       · rw [topoIter_limit d ε K hγ]
         exact iInter_subset (fun δ : {δ : Ordinal.{u} // δ < γ} ↦ topoIter.{u} d ε K δ.1) ⟨α, hlt⟩))
     α h
+
 private theorem topoIter_subset {d : Y → Y → ℝ} {ε : ℝ} {K : Set Y} (α : Ordinal.{u}) :
     topoIter.{u} d ε K α ⊆ K := by
   simpa [topoIter_zero] using
     topoIter_antitone_ord (d := d) (ε := ε) (K := K) (α := 0) (OrderBot.bot_le α)
+
 private theorem topoDeriv_antitone_eps {d : Y → Y → ℝ} {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) {K : Set Y} :
     topoDeriv d ε₂ K ⊆ topoDeriv d ε₁ K :=
   fun _ ⟨hw, hV⟩ ↦ ⟨hw, fun V hVw ↦
     let ⟨u, hu, v, hv, huv⟩ := hV V hVw; ⟨u, hu, v, hv, h.trans_lt huv⟩⟩
+
 private theorem topoIter_antitone_eps {d : Y → Y → ℝ} {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) (K : Set Y)
     (α : Ordinal.{u}) : topoIter.{u} d ε₂ K α ⊆ topoIter.{u} d ε₁ K α :=
   Ordinal.limitRecOn α (by simp [topoIter_zero])
@@ -170,6 +178,7 @@ private theorem lt_topoIndexAt_iff {d : Y → Y → ℝ} {ε : ℝ} {K : Set Y} 
     have hsub := topoIter_antitone_ord (d := d) (ε := ε) (K := K) hle
     rw [hmem, subset_empty_iff] at hsub; exact hne.ne_empty hsub
   · simp only [WithTop.coe_lt_top, true_iff, nonempty_iff_ne_empty]; exact fun hemp ↦ hex ⟨α, hemp⟩
+
 private theorem image_topoDeriv_subset {Z : Type*} [TopologicalSpace Z] {dY : Y → Y → ℝ}
     {dZ : Z → Z → ℝ} (φ : Y ≃ₜ Z) {εY εZ : ℝ}
     (hdist : ∀ u v : Y, εY < dY u v → εZ < dZ (φ u) (φ v)) (K : Set Y) :
@@ -177,6 +186,7 @@ private theorem image_topoDeriv_subset {Z : Type*} [TopologicalSpace Z] {dY : Y 
   rintro _ ⟨w, ⟨hwK, hVw⟩, rfl⟩; refine ⟨⟨w, hwK, rfl⟩, fun V hV ↦ ?_⟩
   obtain ⟨u, ⟨huV, huK⟩, v, ⟨hvV, hvK⟩, huv⟩ := hVw (φ ⁻¹' V) (φ.continuous.continuousAt hV)
   exact ⟨φ u, ⟨huV, u, huK, rfl⟩, φ v, ⟨hvV, v, hvK, rfl⟩, hdist u v huv⟩
+
 private theorem image_topoIter_subset {Z : Type*} [TopologicalSpace Z] {dY : Y → Y → ℝ}
     {dZ : Z → Z → ℝ} (φ : Y ≃ₜ Z) {εY εZ : ℝ}
     (hdist : ∀ u v : Y, εY < dY u v → εZ < dZ (φ u) (φ v)) (K : Set Y) (α : Ordinal.{u}) :
@@ -188,6 +198,7 @@ private theorem image_topoIter_subset {Z : Type*} [TopologicalSpace Z] {dY : Y �
     (fun _ hβ ih ↦ by
       rw [topoIter_limit dY εY K hβ, topoIter_limit dZ εZ (φ '' K) hβ]
       exact subset_iInter fun γ ↦ (Set.image_mono (iInter_subset _ γ)).trans (ih γ.1 γ.2))
+
 private theorem diff_topoIter_subset_iUnion (d : Y → Y → ℝ) (ε : ℝ) (K : Set Y)
     (α : Ordinal.{u}) :
     K \ topoIter.{u} d ε K α ⊆

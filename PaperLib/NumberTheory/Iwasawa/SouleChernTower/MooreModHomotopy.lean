@@ -82,14 +82,20 @@ private lemma mapLeft_congr {V W X : Type*} [TopologicalSpace V] [TopologicalSpa
 
 private abbrev MC (k d : ℕ) : Type :=
   TauCeti.ReducedMappingCone (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev mcBase (k d : ℕ) : MC k d :=
   TauCeti.ReducedMappingCone.basepoint (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev SMC (k d : ℕ) : Type := TauCeti.ReducedSuspension (MC k d) (mcBase k d)
+
 private abbrev smcBase (k d : ℕ) : SMC k d := TauCeti.ReducedSuspension.basepoint (mcBase k d)
+
 private abbrev mcPinch (k d : ℕ) :=
   TauCeti.ReducedMappingCone.pinch (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev mcBaseIncl (k d : ℕ) :=
   TauCeti.ReducedMappingCone.mkBase (sphereDegreeMap k d) (sphereDegreeMap_northPole k d)
+
 private abbrev piMk {n : ℕ} {X : Type*} [TopologicalSpace X] {x₀ : X}
     (p : Ω^ (Fin n) X x₀) : π_ n X x₀ := ⟦p⟧
 

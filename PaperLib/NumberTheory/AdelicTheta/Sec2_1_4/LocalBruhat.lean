@@ -123,30 +123,42 @@ theorem LocalBruhatSpace.ext_apply {f g : LocalBruhatSpace V} (h : ∀ x, f x = 
 
 /-- Zero function in `LocalBruhatSpace V`. -/
 instance : Zero (LocalBruhatSpace V) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `LocalBruhatSpace V`. -/
 instance : Add (LocalBruhatSpace V) := ⟨fun f g ↦ ⟨f.toSubmodule + g.toSubmodule⟩⟩
+
 /-- Pointwise negation on `LocalBruhatSpace V`. -/
 instance : Neg (LocalBruhatSpace V) := ⟨fun f ↦ ⟨-f.toSubmodule⟩⟩
+
 /-- Pointwise subtraction on `LocalBruhatSpace V`. -/
 instance : Sub (LocalBruhatSpace V) := ⟨fun f g ↦ ⟨f.toSubmodule - g.toSubmodule⟩⟩
+
 /-- Natural-number scalar multiplication on `LocalBruhatSpace V`. -/
 instance : SMul ℕ (LocalBruhatSpace V) := ⟨fun n f ↦ ⟨n • f.toSubmodule⟩⟩
+
 /-- Integer scalar multiplication on `LocalBruhatSpace V`. -/
 instance : SMul ℤ (LocalBruhatSpace V) := ⟨fun n f ↦ ⟨n • f.toSubmodule⟩⟩
+
 /-- Complex scalar multiplication on `LocalBruhatSpace V`. -/
 instance : SMul ℂ (LocalBruhatSpace V) := ⟨fun c f ↦ ⟨c • f.toSubmodule⟩⟩
+
 /-- Real scalar multiplication on `LocalBruhatSpace V`. -/
 instance : SMul ℝ (LocalBruhatSpace V) := ⟨fun r f ↦ ⟨(r : ℂ) • f.toSubmodule⟩⟩
 
 @[simp] theorem LocalBruhatSpace.zero_apply (x : V) : (0 : LocalBruhatSpace V) x = 0 := rfl
+
 @[simp] theorem LocalBruhatSpace.add_apply (f g : LocalBruhatSpace V) (x : V) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem LocalBruhatSpace.neg_apply (f : LocalBruhatSpace V) (x : V) :
     (-f) x = -(f x) := rfl
+
 @[simp] theorem LocalBruhatSpace.sub_apply (f g : LocalBruhatSpace V) (x : V) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem LocalBruhatSpace.smul_apply (c : ℂ) (f : LocalBruhatSpace V) (x : V) :
     (c • f) x = c * f x := rfl
+
 @[simp] theorem LocalBruhatSpace.real_smul_apply (r : ℝ) (f : LocalBruhatSpace V) (x : V) :
     (r • f) x = (r : ℂ) * f x := rfl
 

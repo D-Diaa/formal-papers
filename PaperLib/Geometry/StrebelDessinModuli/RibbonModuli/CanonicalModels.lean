@@ -361,26 +361,37 @@ theorem isTrivalent_tetrahedralRibbonGraph : tetrahedralRibbonGraph.IsTrivalent 
 
 /-- Opposite-edge class of dart `0` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_0 : tetrahedralDartClass 0 = 0 := rfl
+
 /-- Opposite-edge class of dart `1` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_1 : tetrahedralDartClass 1 = 1 := rfl
+
 /-- Opposite-edge class of dart `2` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_2 : tetrahedralDartClass 2 = 2 := rfl
+
 /-- Opposite-edge class of dart `3` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_3 : tetrahedralDartClass 3 = 0 := rfl
+
 /-- Opposite-edge class of dart `4` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_4 : tetrahedralDartClass 4 = 1 := rfl
+
 /-- Opposite-edge class of dart `5` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_5 : tetrahedralDartClass 5 = 2 := rfl
+
 /-- Opposite-edge class of dart `6` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_6 : tetrahedralDartClass 6 = 1 := rfl
+
 /-- Opposite-edge class of dart `7` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_7 : tetrahedralDartClass 7 = 2 := rfl
+
 /-- Opposite-edge class of dart `8` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_8 : tetrahedralDartClass 8 = 0 := rfl
+
 /-- Opposite-edge class of dart `9` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_9 : tetrahedralDartClass 9 = 2 := rfl
+
 /-- Opposite-edge class of dart `10` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_10 : tetrahedralDartClass 10 = 0 := rfl
+
 /-- Opposite-edge class of dart `11` in `tetrahedralRibbonGraph`. -/
 @[simp] theorem tetrahedralDartClass_11 : tetrahedralDartClass 11 = 1 := rfl
 

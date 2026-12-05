@@ -80,25 +80,31 @@ variable {d m n : ℕ}
 /-- Induced `(∞, 2)`-norm `sup_{‖x‖₂ ≤ 1} ‖B x^m‖_∞` of a real `(1, m)`-tensor `B`. -/
 noncomputable def infL2Norm (B : Tensor1M d m n ℝ) : ℝ :=
   B.inducedNorm (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n)
+
 /-- Definitional formula for `Tensor1M.infL2Norm`. -/
 theorem infL2Norm_def (B : Tensor1M d m n ℝ) :
     B.infL2Norm = B.inducedNorm (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) := by rfl
+
 /-- `Tensor1M.infL2Norm` is nonnegative. -/
 theorem infL2Norm_nonneg (B : Tensor1M d m n ℝ) : 0 ≤ B.infL2Norm :=
   inducedNorm_nonneg (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B
+
 /-- Homogeneous `(∞, 2)` bound `‖B.contractVec x‖ ≤ B.infL2Norm * ‖e2 n x‖ ^ m`. -/
 theorem norm_contractVec_le_infL2Norm (B : Tensor1M d m n ℝ) (x : Fin n → ℝ) :
     ‖B.contractVec x‖ ≤ B.infL2Norm * ‖e2 n x‖ ^ m :=
   norm_contractVec_le_inducedNorm (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B x
+
 /-- Unit-ball `(∞, 2)` bound: if `‖e2 n x‖ ≤ 1`, then `‖B.contractVec x‖ ≤ B.infL2Norm`. -/
 theorem norm_contractVec_le_infL2Norm_of_norm_le_one (B : Tensor1M d m n ℝ) {x : Fin n → ℝ}
     (hx : ‖e2 n x‖ ≤ 1) : ‖B.contractVec x‖ ≤ B.infL2Norm :=
   norm_contractVec_le_inducedNorm_of_norm_le_one (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B hx
+
 /-- Coordinatewise `(∞, 2)` bound `|B.contractVec x i| ≤ B.infL2Norm * ‖e2 n x‖ ^ m`. -/
 theorem abs_contractVec_apply_le_infL2Norm (B : Tensor1M d m n ℝ) (x : Fin n → ℝ) (i : Fin d) :
     |B.contractVec x i| ≤ B.infL2Norm * ‖e2 n x‖ ^ m := by
   rw [← Real.norm_eq_abs]
   exact (norm_le_pi_norm (B.contractVec x) i).trans (B.norm_contractVec_le_infL2Norm x)
+
 /-- Unit-ball coordinatewise `(∞, 2)` bound: if `‖e2 n x‖ ≤ 1`, then
 `|B.contractVec x i| ≤ B.infL2Norm`. -/
 theorem abs_contractVec_apply_le_infL2Norm_of_norm_le_one (B : Tensor1M d m n ℝ)
@@ -106,10 +112,12 @@ theorem abs_contractVec_apply_le_infL2Norm_of_norm_le_one (B : Tensor1M d m n �
   rw [← Real.norm_eq_abs]
   exact (norm_le_pi_norm (B.contractVec x) i).trans
     (B.norm_contractVec_le_infL2Norm_of_norm_le_one hx)
+
 /-- Unit-ball supremum formula for `Tensor1M.infL2Norm`. -/
 theorem infL2Norm_eq_sSup (B : Tensor1M d m n ℝ) :
     B.infL2Norm = sSup { ‖B.contractVec x‖ | (x : Fin n → ℝ) (_ : ‖e2 n x‖ ≤ 1) } :=
   inducedNorm_eq_sSup (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B
+
 /-- Unit-sphere supremum formula for `Tensor1M.infL2Norm` when `0 < m` and `0 < n`. -/
 theorem infL2Norm_eq_sSup_sphere (hm : 0 < m) (hn : 0 < n) (B : Tensor1M d m n ℝ) :
     B.infL2Norm = sSup { ‖B.contractVec x‖ | (x : Fin n → ℝ) (_ : ‖e2 n x‖ = 1) } :=
@@ -131,31 +139,38 @@ theorem exists_norm_eq_one_infL2Norm (hn : 0 < n) (B : Tensor1M d m n ℝ) :
     exact inducedNorm_le_of_unit_bound _ _ B fun y _ ↦
       le_of_eq (by rw [LinearEquiv.refl_apply, hconst])
   · exact exists_coord_norm_eq_one_inducedNorm (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B hm hn
+
 /-- Dot-product sphere attainment for `Tensor1M.infL2Norm`: when `0 < n`, there exists `x` with
 `x ⬝ᵥ x = 1` attaining `‖B.contractVec x‖ = B.infL2Norm`. -/
 theorem exists_dot_eq_one_infL2Norm (hn : 0 < n) (B : Tensor1M d m n ℝ) :
     ∃ x : Fin n → ℝ, x ⬝ᵥ x = 1 ∧ ‖B.contractVec x‖ = B.infL2Norm := by
   obtain ⟨x, hx1, hx⟩ := B.exists_norm_eq_one_infL2Norm hn
   exact ⟨x, (norm_e2_eq_one_iff n x).mp hx1, hx⟩
+
 /-- Definiteness of `Tensor1M.infL2Norm` under covariant symmetry: `B.infL2Norm = 0 ↔ B = 0`. -/
 theorem infL2Norm_eq_zero_iff {B : Tensor1M d m n ℝ} (hB : B.IsCovSymmetric) :
     B.infL2Norm = 0 ↔ B = 0 :=
   inducedNorm_eq_zero_iff (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) hB
+
 /-- Positivity of `Tensor1M.infL2Norm` on nonzero covariantly symmetric `(1, m)`-tensors. -/
 theorem infL2Norm_pos_iff {B : Tensor1M d m n ℝ} (hB : B.IsCovSymmetric) :
     0 < B.infL2Norm ↔ B ≠ 0 :=
   inducedNorm_pos_iff (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) hB
+
 /-- The `(∞, 2)`-norm of the zero `(1, m)`-tensor is zero. -/
 @[simp] theorem infL2Norm_zero : (0 : Tensor1M d m n ℝ).infL2Norm = 0 :=
   inducedNorm_zero (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n)
+
 /-- Triangle inequality for `Tensor1M.infL2Norm`. -/
 theorem infL2Norm_add_le (B C : Tensor1M d m n ℝ) :
     (B + C).infL2Norm ≤ B.infL2Norm + C.infL2Norm :=
   inducedNorm_add_le (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B C
+
 /-- Positive homogeneity of `Tensor1M.infL2Norm` under real scalar multiplication. -/
 theorem infL2Norm_smul (c : ℝ) (B : Tensor1M d m n ℝ) :
     (c • B).infL2Norm = ‖c‖ * B.infL2Norm :=
   inducedNorm_smul (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) c B
+
 /-- Negation invariance of `Tensor1M.infL2Norm`. -/
 @[simp] theorem infL2Norm_neg (B : Tensor1M d m n ℝ) : (-B).infL2Norm = B.infL2Norm :=
   inducedNorm_neg (LinearEquiv.refl ℝ (Fin d → ℝ)) (e2 n) B
@@ -247,18 +262,22 @@ theorem IsCovSymmetric.infL2Norm_eq_sup_maxSingularValue_sliceMatrix {d n : ℕ}
 `IsCovSymmetric.infL2Norm_eq_sup_maxSingularValue_sliceMatrix`. -/
 def skewSliceWitness : Tensor1M 1 2 2 ℝ :=
   fun _ ↦ CubicTensor.ofMatrix (Matrix.of ![![0, 1], ![-1, 0]])
+
 /-- Definitional formula for `Tensor1M.skewSliceWitness`. -/
 theorem skewSliceWitness_def :
     skewSliceWitness = fun _ ↦ CubicTensor.ofMatrix (Matrix.of ![![0, 1], ![-1, 0]]) := by rfl
+
 /-- Slice matrix of `Tensor1M.skewSliceWitness`. -/
 @[simp, grind =] theorem skewSliceWitness_sliceMatrix (i : Fin 1) :
     skewSliceWitness.sliceMatrix i = Matrix.of ![![0, 1], ![-1, 0]] := by
   rw [sliceMatrix_def, skewSliceWitness_def, CubicTensor.toMatrix_ofMatrix]
+
 /-- `skewSliceWitness` is not covariantly symmetric. -/
 theorem not_isCovSymmetric_skewSliceWitness : ¬ skewSliceWitness.IsCovSymmetric := by
   rw [isCovSymmetric_two_iff]; intro h
   have h01 := congrFun (congrFun (h 0) 0) 1
   norm_num [Matrix.transpose_apply, skewSliceWitness_def] at h01
+
 /-- The `(∞, 2)`-norm of `skewSliceWitness` vanishes (`skewSliceWitness.infL2Norm = 0`). -/
 theorem infL2Norm_skewSliceWitness : skewSliceWitness.infL2Norm = 0 := by
   refine le_antisymm ?_ skewSliceWitness.infL2Norm_nonneg
@@ -270,6 +289,7 @@ theorem infL2Norm_skewSliceWitness : skewSliceWitness.infL2Norm = 0 := by
       Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply]
     ring
   simp [h0]
+
 /-- The single slice of `skewSliceWitness` has largest singular value `1`. -/
 theorem maxSingularValue_sliceMatrix_skewSliceWitness :
     maxSingularValue (skewSliceWitness.sliceMatrix 0) = 1 := by
@@ -278,6 +298,7 @@ theorem maxSingularValue_sliceMatrix_skewSliceWitness :
     ext j k; fin_cases j <;> fin_cases k <;>
       simp [skewSliceWitness_sliceMatrix, Matrix.mul_apply, Fin.sum_univ_two]
   simpa using maxSingularValue_eq_sqrt_of_transpose_mul_self zero_le_one hgram
+
 /-- Strict gap `skewSliceWitness.infL2Norm < (skewSliceWitness.sliceMatrix 0).maxSingularValue`. -/
 theorem infL2Norm_lt_maxSingularValue_skewSliceWitness :
     skewSliceWitness.infL2Norm < maxSingularValue (skewSliceWitness.sliceMatrix 0) := by
@@ -298,6 +319,7 @@ variable {d m n : ℕ} {EB : Type*} [SeminormedAddCommGroup EB] [NormedSpace ℝ
 relative to a coordinate linear equivalence `eB : (Fin n → ℝ) ≃ₗ[ℝ] EB`. -/
 noncomputable def frobContractNorm (B : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) : ℝ :=
   sSup { frobNorm (B.contractMat (eB.symm v)) | (v : EB) (_ : ‖v‖ ≤ 1) }
+
 /-- Definitional formula for `Tensor1M.frobContractNorm`. -/
 theorem frobContractNorm_def (B : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     B.frobContractNorm eB =
@@ -311,17 +333,20 @@ private theorem nonempty_frobUnitBall (B : Tensor1M d m n ℝ) (eB : (Fin n → 
 theorem frobContractNorm_nonneg (B : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     0 ≤ B.frobContractNorm eB :=
   Real.sSup_nonneg <| by rintro - ⟨_, _, rfl⟩; exact frobNorm_nonneg _
+
 /-- Upper bound on `frobContractNorm` from a uniform bound on `{x : Fin n → ℝ | ‖eB x‖ ≤ 1}`. -/
 theorem frobContractNorm_le_of_unit_bound (B : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB)
     {C : ℝ} (hB : ∀ x : Fin n → ℝ, ‖eB x‖ ≤ 1 → frobNorm (B.contractMat x) ≤ C) :
     B.frobContractNorm eB ≤ C :=
   csSup_le (nonempty_frobUnitBall B eB) fun _ ⟨v, hv, hr⟩ ↦
     hr ▸ hB (eB.symm v) (by simpa using hv)
+
 /-- The `(Frobenius, b)`-norm of the zero tensor is zero. -/
 @[simp] theorem frobContractNorm_zero (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     (0 : Tensor1M d m n ℝ).frobContractNorm eB = 0 :=
   le_antisymm (frobContractNorm_le_of_unit_bound 0 eB fun _ _ ↦ by simp)
     (frobContractNorm_nonneg 0 eB)
+
 /-- Negation invariance of `Tensor1M.frobContractNorm`. -/
 @[simp] theorem frobContractNorm_neg (B : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     (-B).frobContractNorm eB = B.frobContractNorm eB := by
@@ -520,10 +545,12 @@ theorem frobContractNorm_smul (c : ℝ) (B : Tensor1M d m n ℝ) (eB : (Fin n �
               ((c • B).frobNorm_contractMat_le_frobContractNorm eB x) (abs_nonneg c⁻¹)
         _ = (c • B).frobContractNorm eB := by
             rw [← mul_assoc, norm_inv, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hc), one_mul]
+
 /-- Subadditivity of `Tensor1M.frobContractNorm` on differences. -/
 theorem frobContractNorm_sub_le (B C : Tensor1M d m n ℝ) (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
     (B - C).frobContractNorm eB ≤ B.frobContractNorm eB + C.frobContractNorm eB := by
   simpa [sub_eq_add_neg] using frobContractNorm_add_le B (-C) eB
+
 /-- Reverse triangle inequality for `Tensor1M.frobContractNorm`. -/
 theorem abs_frobContractNorm_sub_frobContractNorm_le (B C : Tensor1M d m n ℝ)
     (eB : (Fin n → ℝ) ≃ₗ[ℝ] EB) :
@@ -570,36 +597,45 @@ variable {d m n : ℕ}
 
 /-- Euclidean `(Frobenius, 2)`-norm `sup_{‖x‖₂ ≤ 1} ‖B x^{m-1}‖_F` of a real `(1, m)`-tensor `B`. -/
 noncomputable def frobL2Norm (B : Tensor1M d m n ℝ) : ℝ := B.frobContractNorm (e2 n)
+
 /-- Definitional formula for `Tensor1M.frobL2Norm`. -/
 theorem frobL2Norm_def (B : Tensor1M d m n ℝ) : B.frobL2Norm = B.frobContractNorm (e2 n) := by rfl
+
 /-- `Tensor1M.frobL2Norm` is nonnegative. -/
 theorem frobL2Norm_nonneg (B : Tensor1M d m n ℝ) : 0 ≤ B.frobL2Norm :=
   B.frobContractNorm_nonneg (e2 n)
+
 /-- Homogeneous `(Frobenius, 2)` bound
 `(B.contractMat x).frobNorm ≤ B.frobL2Norm * ‖e2 n x‖ ^ (m - 1)`. -/
 theorem frobNorm_contractMat_le_frobL2Norm (B : Tensor1M d m n ℝ) (x : Fin n → ℝ) :
     frobNorm (B.contractMat x) ≤ B.frobL2Norm * ‖e2 n x‖ ^ (m - 1) :=
   B.frobNorm_contractMat_le_frobContractNorm (e2 n) x
+
 /-- Unit-ball `(Frobenius, 2)` bound: if `‖e2 n x‖ ≤ 1`, then
 `(B.contractMat x).frobNorm ≤ B.frobL2Norm`. -/
 theorem frobNorm_contractMat_le_frobL2Norm_of_norm_le_one (B : Tensor1M d m n ℝ)
     {x : Fin n → ℝ} (hx : ‖e2 n x‖ ≤ 1) : frobNorm (B.contractMat x) ≤ B.frobL2Norm :=
   B.frobNorm_contractMat_le_frobContractNorm_of_norm_le_one (e2 n) hx
+
 /-- Sphere attainment for `Tensor1M.frobL2Norm`: when `0 < n`, there exists `x` with `x ⬝ᵥ x = 1`
 attaining `(B.contractMat x).frobNorm = B.frobL2Norm`. -/
 theorem exists_dot_eq_one_frobL2Norm (hn : 0 < n) (B : Tensor1M d m n ℝ) :
     ∃ x : Fin n → ℝ, x ⬝ᵥ x = 1 ∧ frobNorm (B.contractMat x) = B.frobL2Norm := by
   obtain ⟨x, hx1, hx⟩ := B.exists_coord_norm_eq_one_frobContractNorm hn (e2 n)
   exact ⟨x, (norm_e2_eq_one_iff n x).mp hx1, hx⟩
+
 /-- The `(Frobenius, 2)`-norm of the zero tensor is zero. -/
 @[simp] theorem frobL2Norm_zero : (0 : Tensor1M d m n ℝ).frobL2Norm = 0 :=
   frobContractNorm_zero (e2 n)
+
 /-- Triangle inequality for `Tensor1M.frobL2Norm`. -/
 theorem frobL2Norm_add_le (B C : Tensor1M d m n ℝ) :
     (B + C).frobL2Norm ≤ B.frobL2Norm + C.frobL2Norm := frobContractNorm_add_le B C (e2 n)
+
 /-- Positive homogeneity of `Tensor1M.frobL2Norm` under real scalar multiplication. -/
 theorem frobL2Norm_smul (c : ℝ) (B : Tensor1M d m n ℝ) :
     (c • B).frobL2Norm = ‖c‖ * B.frobL2Norm := frobContractNorm_smul c B (e2 n)
+
 /-- Negation invariance of `Tensor1M.frobL2Norm`. -/
 @[simp] theorem frobL2Norm_neg (B : Tensor1M d m n ℝ) : (-B).frobL2Norm = B.frobL2Norm :=
   frobContractNorm_neg B (e2 n)
@@ -607,38 +643,47 @@ theorem frobL2Norm_smul (c : ℝ) (B : Tensor1M d m n ℝ) :
 /-- Supremum `(Frobenius, ∞)`-norm `sup_{‖x‖_∞ ≤ 1} ‖B x^{m-1}‖_F` of a real `(1, m)`-tensor `B`. -/
 noncomputable def frobInfNorm (B : Tensor1M d m n ℝ) : ℝ :=
   B.frobContractNorm (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- Definitional formula for `Tensor1M.frobInfNorm`. -/
 theorem frobInfNorm_def (B : Tensor1M d m n ℝ) :
     B.frobInfNorm = B.frobContractNorm (LinearEquiv.refl ℝ (Fin n → ℝ)) := by rfl
+
 /-- `Tensor1M.frobInfNorm` is nonnegative. -/
 theorem frobInfNorm_nonneg (B : Tensor1M d m n ℝ) : 0 ≤ B.frobInfNorm :=
   B.frobContractNorm_nonneg (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- Homogeneous `(Frobenius, ∞)` bound
 `(B.contractMat x).frobNorm ≤ B.frobInfNorm * ‖x‖ ^ (m - 1)`. -/
 theorem frobNorm_contractMat_le_frobInfNorm (B : Tensor1M d m n ℝ) (x : Fin n → ℝ) :
     frobNorm (B.contractMat x) ≤ B.frobInfNorm * ‖x‖ ^ (m - 1) :=
   B.frobNorm_contractMat_le_frobContractNorm (LinearEquiv.refl ℝ (Fin n → ℝ)) x
+
 /-- Unit-ball `(Frobenius, ∞)` bound: if `‖x‖ ≤ 1`, then
 `(B.contractMat x).frobNorm ≤ B.frobInfNorm`. -/
 theorem frobNorm_contractMat_le_frobInfNorm_of_norm_le_one (B : Tensor1M d m n ℝ)
     {x : Fin n → ℝ} (hx : ‖x‖ ≤ 1) : frobNorm (B.contractMat x) ≤ B.frobInfNorm :=
   B.frobNorm_contractMat_le_frobContractNorm_of_norm_le_one (LinearEquiv.refl ℝ (Fin n → ℝ)) hx
+
 /-- Sphere attainment for `Tensor1M.frobInfNorm`: when `0 < n`, there exists `x` with `‖x‖ = 1`
 attaining `(B.contractMat x).frobNorm = B.frobInfNorm`. -/
 theorem exists_norm_eq_one_frobInfNorm (hn : 0 < n) (B : Tensor1M d m n ℝ) :
     ∃ x : Fin n → ℝ, ‖x‖ = 1 ∧ frobNorm (B.contractMat x) = B.frobInfNorm :=
   B.exists_coord_norm_eq_one_frobContractNorm hn (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- The `(Frobenius, ∞)`-norm of the zero tensor is zero. -/
 @[simp] theorem frobInfNorm_zero : (0 : Tensor1M d m n ℝ).frobInfNorm = 0 :=
   frobContractNorm_zero (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- Triangle inequality for `Tensor1M.frobInfNorm`. -/
 theorem frobInfNorm_add_le (B C : Tensor1M d m n ℝ) :
     (B + C).frobInfNorm ≤ B.frobInfNorm + C.frobInfNorm :=
   frobContractNorm_add_le B C (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- Positive homogeneity of `Tensor1M.frobInfNorm` under real scalar multiplication. -/
 theorem frobInfNorm_smul (c : ℝ) (B : Tensor1M d m n ℝ) :
     (c • B).frobInfNorm = ‖c‖ * B.frobInfNorm :=
   frobContractNorm_smul c B (LinearEquiv.refl ℝ (Fin n → ℝ))
+
 /-- Negation invariance of `Tensor1M.frobInfNorm`. -/
 @[simp] theorem frobInfNorm_neg (B : Tensor1M d m n ℝ) : (-B).frobInfNorm = B.frobInfNorm :=
   frobContractNorm_neg B (LinearEquiv.refl ℝ (Fin n → ℝ))
@@ -675,12 +720,15 @@ section Mode3Unfolding
 `B.sliceMatrix i` vertically with `(i, j), k`-entry `B i ![j, k]`. -/
 def mode3Unfolding {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R) :
     Matrix (Fin d × Fin n) (Fin n) R := Matrix.of fun p k ↦ B p.1 ![p.2, k]
+
 /-- Definitional formula for `Tensor1M.mode3Unfolding`. -/
 theorem mode3Unfolding_def {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R) :
     B.mode3Unfolding = Matrix.of fun p k ↦ B p.1 ![p.2, k] := by rfl
+
 /-- Entrywise evaluation of `Tensor1M.mode3Unfolding`. -/
 @[simp, grind =] theorem mode3Unfolding_apply {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R)
     (p : Fin d × Fin n) (k : Fin n) : B.mode3Unfolding p k = B p.1 ![p.2, k] := by rfl
+
 /-- The standard `n × (dn)` mode-3 matricization `(B.mode3Unfolding)ᵀ` has the same largest
 singular value as `B.mode3Unfolding`. -/
 theorem maxSingularValue_transpose_mode3Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
@@ -691,27 +739,33 @@ theorem maxSingularValue_transpose_mode3Unfolding {d n : ℕ} (B : Tensor1M d 2 
 tensor `B`. -/
 def mode3Gram {d n : ℕ} {R : Type*} [CommSemiring R] (B : Tensor1M d 2 n R) :
     Matrix (Fin n) (Fin n) R := ∑ i : Fin d, (B.sliceMatrix i)ᵀ * B.sliceMatrix i
+
 /-- Definitional formula for `Tensor1M.mode3Gram`. -/
 theorem mode3Gram_def {d n : ℕ} {R : Type*} [CommSemiring R] (B : Tensor1M d 2 n R) :
     B.mode3Gram = ∑ i : Fin d, (B.sliceMatrix i)ᵀ * B.sliceMatrix i := by rfl
+
 /-- Entrywise formula for `Tensor1M.mode3Gram`. -/
 @[simp, grind =] theorem mode3Gram_apply {d n : ℕ} {R : Type*} [CommSemiring R]
     (B : Tensor1M d 2 n R) (k l : Fin n) :
     B.mode3Gram k l = ∑ i : Fin d, ∑ j : Fin n, B i ![j, k] * B i ![j, l] := by
   simp [mode3Gram_def, Matrix.sum_apply, Matrix.mul_apply]
+
 /-- Gram factorization `(B.mode3Unfolding)ᵀ * B.mode3Unfolding = B.mode3Gram`. -/
 theorem transpose_mul_mode3Unfolding {d n : ℕ} {R : Type*} [CommSemiring R]
     (B : Tensor1M d 2 n R) : (B.mode3Unfolding)ᵀ * B.mode3Unfolding = B.mode3Gram := by
   ext k l; rw [Matrix.mul_apply, Fintype.sum_prod_type, mode3Gram_apply]; rfl
+
 /-- Real conjugate-transpose Gram factorization
 `(B.mode3Unfolding)ᴴ * B.mode3Unfolding = B.mode3Gram`. -/
 theorem conjTranspose_mul_mode3Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
     (B.mode3Unfolding)ᴴ * B.mode3Unfolding = B.mode3Gram := by
   rw [Matrix.conjTranspose_eq_transpose_of_trivial, transpose_mul_mode3Unfolding]
+
 /-- `B.mode3Gram` is positive semidefinite for every real `(1, 2)`-tensor `B`. -/
 theorem posSemidef_mode3Gram {d n : ℕ} (B : Tensor1M d 2 n ℝ) : (B.mode3Gram).PosSemidef := by
   rw [← conjTranspose_mul_mode3Unfolding]
   exact Matrix.posSemidef_conjTranspose_mul_self B.mode3Unfolding
+
 /-- `B.mode3Gram` is Hermitian (real symmetric) for every real `(1, 2)`-tensor `B`. -/
 theorem isHermitian_mode3Gram {d n : ℕ} (B : Tensor1M d 2 n ℝ) : (B.mode3Gram).IsHermitian :=
   B.posSemidef_mode3Gram.isHermitian
@@ -728,12 +782,14 @@ theorem frobNorm_contractMat_sq_eq_norm_mode3Unfolding_sq {d n : ℕ} (B : Tenso
     change (B.mode3Unfolding *ᵥ x) (i, j) = (B.sliceMatrix i *ᵥ x) j
     simp [Matrix.mulVec, dotProduct]
   rw [hval, Real.norm_eq_abs, sq_abs]
+
 /-- Frobenius norm of `B.contractMat x` equals `‖B.mode3Unfolding.toEuclideanLin (e2 n x)‖`. -/
 theorem frobNorm_contractMat_eq_norm_mode3Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ)
     (x : Fin n → ℝ) :
     frobNorm (B.contractMat x) = ‖B.mode3Unfolding.toEuclideanLin (e2 n x)‖ :=
   (sq_eq_sq₀ (frobNorm_nonneg _) (norm_nonneg _)).mp
     (B.frobNorm_contractMat_sq_eq_norm_mode3Unfolding_sq x)
+
 /-- Quadratic-form identity `(B.contractMat x).frobNorm ^ 2 = x ⬝ᵥ (B.mode3Gram *ᵥ x)`. -/
 theorem frobNorm_contractMat_sq_eq_quadForm_mode3Gram {d n : ℕ} (B : Tensor1M d 2 n ℝ)
     (x : Fin n → ℝ) :
@@ -780,12 +836,14 @@ theorem frobL2Norm_sq_eq_eigenvalues₀_mode3Gram {d n : ℕ} (hn : 0 < n) (B : 
   rw [B.frobL2Norm_eq_maxSingularValue_mode3Unfolding, maxSingularValue_eq_l2OpNorm, sq,
     ← Matrix.l2_opNorm_conjTranspose_mul_self, conjTranspose_mul_mode3Unfolding]
   exact B.posSemidef_mode3Gram.l2_opNorm_eq_eigenvalues₀_zero
+
 /-- **Exact spectral formula for `frobL2Norm`**: when `0 < n`, `B.frobL2Norm` equals the square
 root of the largest eigenvalue of `B.mode3Gram`. -/
 theorem frobL2Norm_eq_sqrt_eigenvalues₀_mode3Gram {d n : ℕ} (hn : 0 < n)
     (B : Tensor1M d 2 n ℝ) :
     B.frobL2Norm = Real.sqrt ((B.isHermitian_mode3Gram).eigenvalues₀ ⟨0, by simp [hn]⟩) := by
   rw [← B.frobL2Norm_sq_eq_eigenvalues₀_mode3Gram hn, Real.sqrt_sq B.frobL2Norm_nonneg]
+
 /-- When `0 < n`, `B.frobL2Norm ^ 2` is the greatest element of `spectrum ℝ B.mode3Gram`. -/
 theorem isGreatest_spectrum_mode3Gram_frobL2Norm_sq {d n : ℕ} (hn : 0 < n)
     (B : Tensor1M d 2 n ℝ) : IsGreatest (spectrum ℝ B.mode3Gram) (B.frobL2Norm ^ 2) := by
@@ -794,6 +852,7 @@ theorem isGreatest_spectrum_mode3Gram_frobL2Norm_sq {d n : ℕ} (hn : 0 < n)
   rw [B.frobL2Norm_eq_maxSingularValue_mode3Unfolding, maxSingularValue_eq_l2OpNorm,
     ← conjTranspose_mul_mode3Unfolding]
   exact B.mode3Unfolding.isGreatest_spectrum_conjTranspose_mul_self
+
 /-- Omitting `Real.sqrt` in `frobL2Norm_eq_sqrt_eigenvalues₀_mode3Gram` holds if and only if
 `B.frobL2Norm = 0` or `B.frobL2Norm = 1`. -/
 theorem frobL2Norm_eq_eigenvalues₀_mode3Gram_iff {d n : ℕ} (hn : 0 < n)
@@ -805,11 +864,13 @@ theorem frobL2Norm_eq_eigenvalues₀_mode3Gram_iff {d n : ℕ} (hn : 0 < n)
   · have hmul : B.frobL2Norm * (B.frobL2Norm - 1) = 0 := by linear_combination -h
     exact (mul_eq_zero.mp hmul).imp id sub_eq_zero.mp
   · rintro (h | h) <;> simp [h]
+
 /-- **Mode-3 matricization upper bound**: for any real `(1, 2)`-tensor `B`,
 `B.l2Norm ≤ (B.mode3Unfolding).maxSingularValue`. -/
 theorem l2Norm_le_maxSingularValue_mode3Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
     B.l2Norm ≤ maxSingularValue B.mode3Unfolding :=
   B.frobL2Norm_eq_maxSingularValue_mode3Unfolding ▸ B.l2Norm_le_frobL2Norm zero_lt_two
+
 /-- When `0 < n`, `B.l2Norm ≤ √(λ_max(B.mode3Gram))`. -/
 theorem l2Norm_le_sqrt_eigenvalues₀_mode3Gram {d n : ℕ} (hn : 0 < n) (B : Tensor1M d 2 n ℝ) :
     B.l2Norm ≤ Real.sqrt ((B.isHermitian_mode3Gram).eigenvalues₀ ⟨0, by simp [hn]⟩) :=
@@ -825,9 +886,11 @@ section Mode1Unfolding
 `B i ![j, k]`. -/
 def mode1Unfolding {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R) :
     Matrix (Fin d) (Fin n × Fin n) R := Matrix.of fun i p ↦ B i ![p.1, p.2]
+
 /-- Definitional formula for `Tensor1M.mode1Unfolding`. -/
 theorem mode1Unfolding_def {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R) :
     B.mode1Unfolding = Matrix.of fun i p ↦ B i ![p.1, p.2] := by rfl
+
 /-- Entrywise evaluation of `Tensor1M.mode1Unfolding`. -/
 @[simp, grind =] theorem mode1Unfolding_apply {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R)
     (i : Fin d) (p : Fin n × Fin n) : B.mode1Unfolding i p = B i ![p.1, p.2] := by rfl
@@ -835,9 +898,11 @@ theorem mode1Unfolding_def {d n : ℕ} {R : Type*} (B : Tensor1M d 2 n R) :
 /-- Outer-product vectorization `vec(x ⊗ x) : Fin n × Fin n → R` with `(j, k)`-entry `x j * x k`. -/
 def outerVec {n : ℕ} {R : Type*} [Mul R] (x : Fin n → R) : Fin n × Fin n → R :=
   fun p ↦ x p.1 * x p.2
+
 /-- Definitional formula for `Tensor1M.outerVec`. -/
 theorem outerVec_def {n : ℕ} {R : Type*} [Mul R] (x : Fin n → R) :
     outerVec x = fun p ↦ x p.1 * x p.2 := by rfl
+
 /-- Entrywise evaluation of `Tensor1M.outerVec`. -/
 @[simp, grind =] theorem outerVec_apply {n : ℕ} {R : Type*} [Mul R] (x : Fin n → R)
     (p : Fin n × Fin n) : outerVec x p = x p.1 * x p.2 := by rfl
@@ -850,17 +915,20 @@ theorem contractVec_eq_mode1Unfolding_mulVec {d n : ℕ} {R : Type*} [CommSemiri
   rw [contractVec_apply, CubicTensor.homogForm_def, Matrix.mulVec, dotProduct,
     ← Equiv.sum_comp (finTwoArrowEquiv (Fin n)).symm]
   exact Finset.sum_congr rfl fun p _ ↦ by simp [finTwoArrowEquiv, Fin.prod_univ_two]
+
 /-- Sum of squared entries of `outerVec x` equals `(x ⬝ᵥ x) ^ 2`. -/
 theorem sum_outerVec_sq {n : ℕ} (x : Fin n → ℝ) :
     ∑ p : Fin n × Fin n, (outerVec x p) ^ 2 = (x ⬝ᵥ x) ^ 2 := by
   rw [Fintype.sum_prod_type, dotProduct, sq]
   simp_rw [outerVec_apply, mul_pow, ← Finset.mul_sum, ← Finset.sum_mul, sq]
+
 /-- Euclidean `ℓ₂` norm of `outerVec x` equals `‖e2 n x‖ ^ 2`. -/
 theorem norm_toLp_outerVec {n : ℕ} (x : Fin n → ℝ) :
     ‖(WithLp.toLp 2 (outerVec x) : EuclideanSpace ℝ (Fin n × Fin n))‖ = ‖e2 n x‖ ^ 2 := by
   refine (sq_eq_sq₀ (norm_nonneg _) (sq_nonneg _)).mp ?_
   rw [EuclideanSpace.norm_sq_eq, norm_e2_sq, ← sum_outerVec_sq]
   exact Finset.sum_congr rfl fun p _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+
 /-- Homogeneous mode-1 spectral bound:
 `‖e2 d (B.contractVec x)‖ ≤ (B.mode1Unfolding).maxSingularValue * ‖e2 n x‖ ^ 2`. -/
 theorem norm_contractVec_le_maxSingularValue_mode1Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ)
@@ -871,6 +939,7 @@ theorem norm_contractVec_le_maxSingularValue_mode1Unfolding {d n : ℕ} (B : Ten
     rw [contractVec_eq_mode1Unfolding_mulVec, e2_def]; rfl
   rw [heq, ← norm_toLp_outerVec x]
   exact norm_toEuclideanLin_le_maxSingularValue B.mode1Unfolding (WithLp.toLp 2 (outerVec x))
+
 /-- **Mode-1 matricization upper bound**: for any real `(1, 2)`-tensor `B`,
 `B.l2Norm ≤ (B.mode1Unfolding).maxSingularValue`. -/
 theorem l2Norm_le_maxSingularValue_mode1Unfolding {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
@@ -878,6 +947,7 @@ theorem l2Norm_le_maxSingularValue_mode1Unfolding {d n : ℕ} (B : Tensor1M d 2 
   rw [l2Norm_def]
   exact inducedNorm_le_of_bound (e2 d) (e2 n) B (maxSingularValue_nonneg B.mode1Unfolding)
     B.norm_contractVec_le_maxSingularValue_mode1Unfolding
+
 /-- **Combined mode-3 and mode-1 `2`-norm upper bound**:
 `B.l2Norm ≤ min (B.mode3Unfolding).maxSingularValue (B.mode1Unfolding).maxSingularValue`. -/
 theorem l2Norm_le_min_maxSingularValue_unfoldings {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
@@ -894,12 +964,15 @@ section FiberL1Bound
 `(i, j)`-entry `∑ k : Fin n, |B i ![j, k]|`. -/
 def fiberL1Matrix {d n : ℕ} (B : Tensor1M d 2 n ℝ) : Matrix (Fin d) (Fin n) ℝ :=
   Matrix.of fun i j ↦ ∑ k : Fin n, |B i ![j, k]|
+
 /-- Definitional formula for `Tensor1M.fiberL1Matrix`. -/
 theorem fiberL1Matrix_def {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
     B.fiberL1Matrix = Matrix.of fun i j ↦ ∑ k : Fin n, |B i ![j, k]| := by rfl
+
 /-- Entrywise evaluation of `Tensor1M.fiberL1Matrix`. -/
 @[simp, grind =] theorem fiberL1Matrix_apply {d n : ℕ} (B : Tensor1M d 2 n ℝ)
     (i : Fin d) (j : Fin n) : B.fiberL1Matrix i j = ∑ k : Fin n, |B i ![j, k]| := by rfl
+
 /-- Every entry of `B.fiberL1Matrix` is nonnegative. -/
 theorem fiberL1Matrix_entry_nonneg {d n : ℕ} (B : Tensor1M d 2 n ℝ) (i : Fin d) (j : Fin n) :
     0 ≤ B.fiberL1Matrix i j := by
@@ -917,6 +990,7 @@ theorem abs_contractMat_two_apply_le_fiberL1Matrix {d n : ℕ} (B : Tensor1M d 2
     _ ≤ ∑ k : Fin n, |B i ![j, k]| * ‖x‖ :=
         Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_left
           (by simpa [Real.norm_eq_abs] using norm_le_pi_norm x k) (abs_nonneg _)
+
 /-- Homogeneous Frobenius bound `(B.contractMat x).frobNorm ≤ (B.fiberL1Matrix).frobNorm * ‖x‖`. -/
 theorem frobNorm_contractMat_le_frobNorm_fiberL1Matrix_mul_norm {d n : ℕ} (B : Tensor1M d 2 n ℝ)
     (x : Fin n → ℝ) :
@@ -929,6 +1003,7 @@ theorem frobNorm_contractMat_le_frobNorm_fiberL1Matrix_mul_norm {d n : ℕ} (B :
   refine Finset.sum_le_sum fun j _ ↦ ?_
   rw [← mul_pow, ← sq_abs (B.contractMat x i j)]
   exact pow_le_pow_left₀ (abs_nonneg _) (B.abs_contractMat_two_apply_le_fiberL1Matrix x i j) 2
+
 /-- For every `x : Fin n → ℝ` with `‖x‖ ≤ 1`,
 `(B.contractMat x).frobNorm ≤ (B.fiberL1Matrix).frobNorm`. -/
 theorem frobNorm_contractMat_le_frobNorm_fiberL1Matrix {d n : ℕ} (B : Tensor1M d 2 n ℝ)
@@ -936,6 +1011,7 @@ theorem frobNorm_contractMat_le_frobNorm_fiberL1Matrix {d n : ℕ} (B : Tensor1M
     frobNorm (B.contractMat x) ≤ frobNorm B.fiberL1Matrix :=
   (B.frobNorm_contractMat_le_frobNorm_fiberL1Matrix_mul_norm x).trans
     (mul_le_of_le_one_right (frobNorm_nonneg _) hx)
+
 /-- **Fiber-`ℓ₁` upper bound for the `(Frobenius, ∞)`-norm**:
 `B.frobInfNorm ≤ (B.fiberL1Matrix).frobNorm`. -/
 theorem frobInfNorm_le_frobNorm_fiberL1Matrix {d n : ℕ} (B : Tensor1M d 2 n ℝ) :
@@ -960,6 +1036,7 @@ theorem frobNorm_contractMat_ones_eq_of_sameSign {d n : ℕ} {B : Tensor1M d 2 n
     · rw [abs_of_nonpos (Finset.sum_nonpos fun k _ ↦ hneg k), ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun k _ ↦ (abs_of_nonpos (hneg k)).symm
   rw [← sq_abs (B.contractMat (fun _ ↦ 1) i j), habs]
+
 /-- **Exact `(Frobenius, ∞)`-norm under fiber sign coherence**: whenever for each `(i, j)` all
 entries `B i ![j, k]` share a common sign, `B.frobInfNorm = (B.fiberL1Matrix).frobNorm`. -/
 theorem frobInfNorm_eq_frobNorm_fiberL1Matrix_of_sameSign {d n : ℕ} {B : Tensor1M d 2 n ℝ}
@@ -970,6 +1047,7 @@ theorem frobInfNorm_eq_frobNorm_fiberL1Matrix_of_sameSign {d n : ℕ} {B : Tenso
     (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun _ ↦ by simp
   rw [← frobNorm_contractMat_ones_eq_of_sameSign hB]
   exact B.frobNorm_contractMat_le_frobInfNorm_of_norm_le_one hones
+
 /-- **Exact `(Frobenius, ∞)`-norm under entrywise nonnegativity**: if `0 ≤ B i ![j, k]` for all
 `i, j, k`, then `B.frobInfNorm = (B.fiberL1Matrix).frobNorm`. -/
 theorem frobInfNorm_eq_frobNorm_fiberL1Matrix_of_nonneg {d n : ℕ} {B : Tensor1M d 2 n ℝ}
@@ -986,17 +1064,21 @@ section ComparisonWitnesses
 /-- Witness 1 (`d = 1, n = 2`, single slice `I₂`): mode-3 unfolding bound is exact (`1`) whereas
 mode-1 unfolding bound is strictly looser (`√2`). -/
 def mode3TighterWitness : Tensor1M 1 2 2 ℝ := fun _ ↦ CubicTensor.ofMatrix 1
+
 /-- Definitional formula for `Tensor1M.mode3TighterWitness`. -/
 theorem mode3TighterWitness_def :
     mode3TighterWitness = fun _ ↦ CubicTensor.ofMatrix (1 : Matrix (Fin 2) (Fin 2) ℝ) := by rfl
+
 /-- Slice matrix of `Tensor1M.mode3TighterWitness`. -/
 @[simp, grind =] theorem mode3TighterWitness_sliceMatrix (i : Fin 1) :
     mode3TighterWitness.sliceMatrix i = 1 := by
   rw [sliceMatrix_def, mode3TighterWitness_def, CubicTensor.toMatrix_ofMatrix]
+
 /-- `mode3TighterWitness` is covariantly symmetric. -/
 theorem isCovSymmetric_mode3TighterWitness : mode3TighterWitness.IsCovSymmetric := by
   rw [isCovSymmetric_two_iff]; intro i
   rw [mode3TighterWitness_sliceMatrix]; exact Matrix.isSymm_one
+
 /-- Mode-3 unfolding of `mode3TighterWitness` has largest singular value `1`. -/
 theorem maxSingularValue_mode3Unfolding_mode3TighterWitness :
     maxSingularValue mode3TighterWitness.mode3Unfolding = 1 := by
@@ -1005,6 +1087,7 @@ theorem maxSingularValue_mode3Unfolding_mode3TighterWitness :
     rw [transpose_mul_mode3Unfolding, mode3Gram_def, Fin.sum_univ_one,
       mode3TighterWitness_sliceMatrix, Matrix.transpose_one, mul_one, one_smul]
   simpa using maxSingularValue_eq_sqrt_of_transpose_mul_self zero_le_one hgram
+
 /-- Exact Euclidean `2`-norm `mode3TighterWitness.l2Norm = 1`. -/
 theorem l2Norm_mode3TighterWitness : mode3TighterWitness.l2Norm = 1 := by
   refine le_antisymm
@@ -1019,6 +1102,7 @@ theorem l2Norm_mode3TighterWitness : mode3TighterWitness.l2Norm = 1 := by
   calc (1 : ℝ) = ‖e2 1 (mode3TighterWitness.contractVec ![1, 0])‖ := by rw [hcv, hn1]
     _ ≤ mode3TighterWitness.l2Norm :=
         mode3TighterWitness.norm_contractVec_le_l2Norm_of_norm_le_one hx
+
 /-- Mode-1 unfolding of `mode3TighterWitness` has largest singular value `√2`. -/
 theorem maxSingularValue_mode1Unfolding_mode3TighterWitness :
     maxSingularValue mode3TighterWitness.mode1Unfolding = Real.sqrt 2 := by
@@ -1030,6 +1114,7 @@ theorem maxSingularValue_mode1Unfolding_mode3TighterWitness :
       Fin.sum_univ_two]
     norm_num [mode1Unfolding_apply, mode3TighterWitness_def, Matrix.one_apply]
   exact maxSingularValue_eq_sqrt_of_transpose_mul_self (by norm_num) hgram
+
 /-- Complete comparison summary for `mode3TighterWitness`:
 `l2Norm = (mode3Unfolding).maxSingularValue = 1 < √2 = (mode1Unfolding).maxSingularValue`. -/
 theorem mode3TighterWitness_comparisons :
@@ -1051,16 +1136,19 @@ noncomputable def mode1TighterWitness : Tensor1M 3 2 2 ℝ :=
   ![CubicTensor.ofMatrix (Matrix.of ![![1, 0], ![0, 0]]),
     CubicTensor.ofMatrix ((Real.sqrt 2)⁻¹ • Matrix.of ![![0, 1], ![1, 0]]),
     CubicTensor.ofMatrix (Matrix.of ![![0, 0], ![0, 1]])]
+
 /-- Definitional formula for `Tensor1M.mode1TighterWitness`. -/
 theorem mode1TighterWitness_def :
     mode1TighterWitness =
       ![CubicTensor.ofMatrix (Matrix.of ![![1, 0], ![0, 0]]),
         CubicTensor.ofMatrix ((Real.sqrt 2)⁻¹ • Matrix.of ![![0, 1], ![1, 0]]),
         CubicTensor.ofMatrix (Matrix.of ![![0, 0], ![0, 1]])] := by rfl
+
 /-- `mode1TighterWitness` is covariantly symmetric. -/
 theorem isCovSymmetric_mode1TighterWitness : mode1TighterWitness.IsCovSymmetric := by
   rw [isCovSymmetric_two_iff]; intro i; fin_cases i <;>
     (ext j k; fin_cases j <;> fin_cases k <;> simp [mode1TighterWitness_def, sliceMatrix_def])
+
 /-- Mode-3 Gram matrix of `mode1TighterWitness` equals `(3 / 2) • I₂`. -/
 theorem mode3Gram_mode1TighterWitness :
     mode1TighterWitness.mode3Gram = (3 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -1069,6 +1157,7 @@ theorem mode3Gram_mode1TighterWitness :
   ext j k; rw [mode3Gram_apply, Fin.sum_univ_three]
   fin_cases j <;> fin_cases k <;>
     simp [Fin.sum_univ_two, mode1TighterWitness_def, hsq] <;> norm_num
+
 /-- Mode-3 unfolding of `mode1TighterWitness` has largest singular value `√(3 / 2)`. -/
 theorem maxSingularValue_mode3Unfolding_mode1TighterWitness :
     maxSingularValue mode1TighterWitness.mode3Unfolding = Real.sqrt (3 / 2) := by
@@ -1076,6 +1165,7 @@ theorem maxSingularValue_mode3Unfolding_mode1TighterWitness :
       (3 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
     rw [transpose_mul_mode3Unfolding, mode3Gram_mode1TighterWitness]
   exact maxSingularValue_eq_sqrt_of_transpose_mul_self (by norm_num) hgram
+
 /-- Mode-1 unfolding of `mode1TighterWitness` has orthonormal rows and singular value `1`. -/
 theorem maxSingularValue_mode1Unfolding_mode1TighterWitness :
     maxSingularValue mode1TighterWitness.mode1Unfolding = 1 := by
@@ -1089,6 +1179,7 @@ theorem maxSingularValue_mode1Unfolding_mode1TighterWitness :
     fin_cases r <;> fin_cases s <;>
       norm_num [mode1Unfolding_apply, mode1TighterWitness_def, hsq]
   simpa using maxSingularValue_eq_sqrt_of_transpose_mul_self zero_le_one hgram
+
 /-- Exact Euclidean `2`-norm `mode1TighterWitness.l2Norm = 1`. -/
 theorem l2Norm_mode1TighterWitness : mode1TighterWitness.l2Norm = 1 := by
   refine le_antisymm
@@ -1104,6 +1195,7 @@ theorem l2Norm_mode1TighterWitness : mode1TighterWitness.l2Norm = 1 := by
   calc (1 : ℝ) = ‖e2 3 (mode1TighterWitness.contractVec ![1, 0])‖ := by rw [hcv, hn3]
     _ ≤ mode1TighterWitness.l2Norm :=
         mode1TighterWitness.norm_contractVec_le_l2Norm_of_norm_le_one hx
+
 /-- Complete comparison summary for `mode1TighterWitness`:
 `l2Norm = (mode1Unfolding).maxSingularValue = 1 < √(3 / 2) = (mode3Unfolding).maxSingularValue`. -/
 theorem mode1TighterWitness_comparisons :
@@ -1122,13 +1214,16 @@ theorem mode1TighterWitness_comparisons :
 `frobInfNorm = 2 < 2 * √2 = (fiberL1Matrix).frobNorm`. -/
 def frobInfStrictWitness : Tensor1M 1 2 2 ℝ :=
   fun _ ↦ CubicTensor.ofMatrix (Matrix.of ![![1, -1], ![1, 1]])
+
 /-- Definitional formula for `Tensor1M.frobInfStrictWitness`. -/
 theorem frobInfStrictWitness_def :
     frobInfStrictWitness = fun _ ↦ CubicTensor.ofMatrix (Matrix.of ![![1, -1], ![1, 1]]) := by rfl
+
 /-- Slice matrix of `Tensor1M.frobInfStrictWitness`. -/
 @[simp, grind =] theorem frobInfStrictWitness_sliceMatrix (i : Fin 1) :
     frobInfStrictWitness.sliceMatrix i = Matrix.of ![![1, -1], ![1, 1]] := by
   rw [sliceMatrix_def, frobInfStrictWitness_def, CubicTensor.toMatrix_ofMatrix]
+
 /-- Exact `(Frobenius, ∞)`-norm `frobInfStrictWitness.frobInfNorm = 2`. -/
 theorem frobInfNorm_frobInfStrictWitness : frobInfStrictWitness.frobInfNorm = 2 := by
   have hsq_eq (x : Fin 2 → ℝ) :
@@ -1156,6 +1251,7 @@ theorem frobInfNorm_frobInfStrictWitness : frobInfStrictWitness.frobInfNorm = 2 
       rw [hsq_eq]; norm_num
     rw [← hval]
     exact frobInfStrictWitness.frobNorm_contractMat_le_frobInfNorm_of_norm_le_one hones
+
 /-- Exact Frobenius norm of `frobInfStrictWitness.fiberL1Matrix` is `2 * √2`. -/
 theorem frobNorm_fiberL1Matrix_frobInfStrictWitness :
     frobNorm frobInfStrictWitness.fiberL1Matrix = 2 * Real.sqrt 2 := by
@@ -1166,6 +1262,7 @@ theorem frobNorm_fiberL1Matrix_frobInfStrictWitness :
       CubicTensor.ofMatrix_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   rw [frobNorm_def, hsum, Real.sqrt_sq (by positivity)]
+
 /-- Complete comparison summary for `frobInfStrictWitness`:
 `frobInfNorm = 2 < 2 * √2 = (fiberL1Matrix).frobNorm`. -/
 theorem frobInfStrictWitness_comparisons :

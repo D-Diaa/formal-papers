@@ -199,8 +199,11 @@ private lemma nextDir_reach {b : DirMask} {k₁ k₂ : Fin 4}
     · exact Or.inr (Or.inr (Or.inr h.symm))
 
 private lemma prevDir_face_0 : ∀ b0 b3 : Bool, prevDir (b0, true, true, b3) 2 = 1 := by decide
+
 private lemma prevDir_face_1 : ∀ b0 b1 : Bool, prevDir (b0, b1, true, true) 3 = 2 := by decide
+
 private lemma prevDir_face_2 : ∀ b1 b2 : Bool, prevDir (true, b1, b2, true) 0 = 3 := by decide
+
 private lemma prevDir_face_3 : ∀ b2 b3 : Bool, prevDir (true, true, b2, b3) 1 = 0 := by decide
 
 private def gridAvail {m n : ℕ} (u : Fin m × Fin n) : DirMask :=

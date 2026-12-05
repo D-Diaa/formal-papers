@@ -725,9 +725,12 @@ end MixingAndMoments
 section GeometricGridAndMainLaw
 
 private noncomputable def gridStep (q : ℕ) : ℝ := 1 + 1 / ((q : ℝ) + 1)
+
 private noncomputable def gridN (q m : ℕ) : ℕ := ⌊(gridStep q) ^ m⌋₊
+
 private noncomputable def gridM (q m : ℕ) : ℕ :=
   ⌊(gridN q m : ℝ) * (Real.log (gridN q m : ℝ)) ^ (3 / 4 : ℝ)⌋₊
+
 private noncomputable def dvNorm (K : ℕ) : ℝ := (K : ℝ) * Real.log (K : ℝ) / Real.log 2
 
 private lemma one_lt_gridStep (q : ℕ) : 1 < gridStep q := by

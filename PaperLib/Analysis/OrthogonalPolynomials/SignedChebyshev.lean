@@ -46,30 +46,43 @@ theorem T_comp_comm (a b : ℤ) : (T R a).comp (T R b) = (T R b).comp (T R a) :=
 
 /-- Dilated first-kind Chebyshev (Vieta–Lucas) polynomial `\mathcal{T}_k(X)`. -/
 @[expose] noncomputable def dilatedT (k : ℤ) : R[X] := Polynomial.Chebyshev.C R k
+
 /-- Definitional unfolding of `dilatedT`. -/
 theorem dilatedT_def (k : ℤ) : dilatedT R k = Polynomial.Chebyshev.C R k := rfl
 
 /-- Dilated second-kind Chebyshev (Vieta–Fibonacci) polynomial `\mathcal{U}_k(X)`. -/
 @[expose] noncomputable def dilatedU (k : ℤ) : R[X] := Polynomial.Chebyshev.S R k
+
 /-- Definitional unfolding of `dilatedU`. -/
 theorem dilatedU_def (k : ℤ) : dilatedU R k = Polynomial.Chebyshev.S R k := rfl
 
 @[simp, grind =] theorem dilatedT_zero : dilatedT R 0 = 2 := C_zero R
+
 @[simp, grind =] theorem dilatedT_one : dilatedT R 1 = X := C_one R
+
 @[simp, grind =] theorem dilatedT_neg_one : dilatedT R (-1) = X := C_neg_one R
+
 @[simp, grind =] theorem dilatedT_two : dilatedT R 2 = X ^ 2 - 2 := C_two R
+
 /-- Three-term recurrence for `dilatedT`. -/
 theorem dilatedT_add_two (k : ℤ) :
     dilatedT R (k + 2) = X * dilatedT R (k + 1) - dilatedT R k := C_add_two R k
+
 @[simp, grind =] theorem dilatedU_zero : dilatedU R 0 = 1 := S_zero R
+
 @[simp, grind =] theorem dilatedU_one : dilatedU R 1 = X := S_one R
+
 @[simp, grind =] theorem dilatedU_neg_one : dilatedU R (-1) = 0 := S_neg_one R
+
 @[simp, grind =] theorem dilatedU_two : dilatedU R 2 = X ^ 2 - 1 := S_two R
+
 /-- Three-term recurrence for `dilatedU`. -/
 theorem dilatedU_add_two (k : ℤ) :
     dilatedU R (k + 2) = X * dilatedU R (k + 1) - dilatedU R k := S_add_two R k
+
 @[simp] theorem map_dilatedT {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℤ) :
     Polynomial.map f (dilatedT R k) = dilatedT R' k := by rw [dilatedT_def, dilatedT_def, map_C]
+
 @[simp] theorem map_dilatedU {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℤ) :
     Polynomial.map f (dilatedU R k) = dilatedU R' k := by rw [dilatedU_def, dilatedU_def, map_S]
 
@@ -201,13 +214,17 @@ private lemma map_two_step {R' : Type*} [CommRing R'] (f : R →+* R')
   | n + 2 => X * signChangedDilatedT (n + 1) + signChangedDilatedT n
 
 @[simp, grind =] theorem signChangedDilatedT_zero : signChangedDilatedT R 0 = 2 := rfl
+
 @[simp, grind =] theorem signChangedDilatedT_one : signChangedDilatedT R 1 = X := rfl
+
 /-- Three-term recurrence for `signChangedDilatedT`. -/
 theorem signChangedDilatedT_add_two (n : ℕ) :
     signChangedDilatedT R (n + 2) =
       X * signChangedDilatedT R (n + 1) + signChangedDilatedT R n := rfl
+
 @[simp, grind =] theorem signChangedDilatedT_two : signChangedDilatedT R 2 = X ^ 2 + 2 := by
   rw [signChangedDilatedT_add_two, signChangedDilatedT_one, signChangedDilatedT_zero]; ring
+
 @[simp] theorem map_signChangedDilatedT {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℕ) :
     Polynomial.map f (signChangedDilatedT R k) = signChangedDilatedT R' k :=
   map_two_step R f (signChangedDilatedT R) (signChangedDilatedT R') X X (by simp) (by simp)
@@ -221,13 +238,17 @@ theorem signChangedDilatedT_add_two (n : ℕ) :
   | n + 2 => X * signChangedDilatedU (n + 1) + signChangedDilatedU n
 
 @[simp, grind =] theorem signChangedDilatedU_zero : signChangedDilatedU R 0 = 1 := rfl
+
 @[simp, grind =] theorem signChangedDilatedU_one : signChangedDilatedU R 1 = X := rfl
+
 /-- Three-term recurrence for `signChangedDilatedU`. -/
 theorem signChangedDilatedU_add_two (n : ℕ) :
     signChangedDilatedU R (n + 2) =
       X * signChangedDilatedU R (n + 1) + signChangedDilatedU R n := rfl
+
 @[simp, grind =] theorem signChangedDilatedU_two : signChangedDilatedU R 2 = X ^ 2 + 1 := by
   rw [signChangedDilatedU_add_two, signChangedDilatedU_one, signChangedDilatedU_zero]; ring
+
 @[simp] theorem map_signChangedDilatedU {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℕ) :
     Polynomial.map f (signChangedDilatedU R k) = signChangedDilatedU R' k :=
   map_two_step R f (signChangedDilatedU R) (signChangedDilatedU R') X X (by simp) (by simp)
@@ -240,12 +261,16 @@ theorem signChangedDilatedU_add_two (n : ℕ) :
   | n + 2 => 2 * X * signChangedT (n + 1) + signChangedT n
 
 @[simp, grind =] theorem signChangedT_zero : signChangedT R 0 = 1 := rfl
+
 @[simp, grind =] theorem signChangedT_one : signChangedT R 1 = X := rfl
+
 /-- Three-term recurrence for `signChangedT`. -/
 theorem signChangedT_add_two (n : ℕ) :
     signChangedT R (n + 2) = 2 * X * signChangedT R (n + 1) + signChangedT R n := rfl
+
 @[simp, grind =] theorem signChangedT_two : signChangedT R 2 = 2 * X ^ 2 + 1 := by
   rw [signChangedT_add_two, signChangedT_one, signChangedT_zero]; ring
+
 @[simp] theorem map_signChangedT {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℕ) :
     Polynomial.map f (signChangedT R k) = signChangedT R' k :=
   map_two_step R f (signChangedT R) (signChangedT R') (2 * X) (2 * X) (by simp) (by simp)
@@ -258,12 +283,16 @@ theorem signChangedT_add_two (n : ℕ) :
   | n + 2 => 2 * X * signChangedU (n + 1) + signChangedU n
 
 @[simp, grind =] theorem signChangedU_zero : signChangedU R 0 = 1 := rfl
+
 @[simp, grind =] theorem signChangedU_one : signChangedU R 1 = 2 * X := rfl
+
 /-- Three-term recurrence for `signChangedU`. -/
 theorem signChangedU_add_two (n : ℕ) :
     signChangedU R (n + 2) = 2 * X * signChangedU R (n + 1) + signChangedU R n := rfl
+
 @[simp, grind =] theorem signChangedU_two : signChangedU R 2 = 4 * X ^ 2 + 1 := by
   rw [signChangedU_add_two, signChangedU_one, signChangedU_zero]; ring
+
 @[simp] theorem map_signChangedU {R' : Type*} [CommRing R'] (f : R →+* R') (k : ℕ) :
     Polynomial.map f (signChangedU R k) = signChangedU R' k :=
   map_two_step R f (signChangedU R) (signChangedU R') (2 * X) (2 * X) (by simp) (by simp)
@@ -481,7 +510,9 @@ private lemma map_signed_rec {R' : Type*} [CommRing R'] (f : R →+* R')
   termination_by k => Int.natAbs k + Int.natAbs (k - 1)
 
 @[simp, grind =] theorem signedT_zero (l : ℕ) : signedT R l 0 = 1 := by simp [signedT]
+
 @[simp, grind =] theorem signedT_one (l : ℕ) : signedT R l 1 = X := by simp [signedT]
+
 @[simp, grind =] theorem signedT_neg_one (l : ℕ) : signedT R l (-1) = (-1 : R[X]) ^ l * X := by
   change signedT R l (Int.negSucc 0) = (-1 : R[X]) ^ l * X
   rw [signedT]; simp only [Nat.cast_zero, neg_zero, signedT_zero, mul_one, zero_add, signedT_one]
@@ -526,7 +557,9 @@ theorem signedT_of_odd {l : ℕ} (hl : Odd l) (n : ℕ) : signedT R l n = signCh
   termination_by k => Int.natAbs k + Int.natAbs (k - 1)
 
 @[simp, grind =] theorem signedU_zero (l : ℕ) : signedU R l 0 = 1 := by simp [signedU]
+
 @[simp, grind =] theorem signedU_one (l : ℕ) : signedU R l 1 = 2 * X := by simp [signedU]
+
 @[simp, grind =] theorem signedU_neg_one (l : ℕ) : signedU R l (-1) = 0 := by
   change signedU R l (Int.negSucc 0) = 0; rw [signedU]; simp
 
@@ -567,14 +600,18 @@ theorem signedU_of_odd {l : ℕ} (hl : Odd l) (n : ℕ) : signedU R l n = signCh
   | n + 2 => X * signedDilatedT l (n + 1) - (-1 : R[X]) ^ l * signedDilatedT l n
 
 @[simp, grind =] theorem signedDilatedT_zero (l : ℕ) : signedDilatedT R l 0 = 2 := rfl
+
 @[simp, grind =] theorem signedDilatedT_one (l : ℕ) : signedDilatedT R l 1 = X := rfl
+
 /-- Three-term recurrence for `signedDilatedT`. -/
 theorem signedDilatedT_add_two (l n : ℕ) :
     signedDilatedT R l (n + 2) =
       X * signedDilatedT R l (n + 1) - (-1 : R[X]) ^ l * signedDilatedT R l n := rfl
+
 @[simp, grind =] theorem signedDilatedT_two (l : ℕ) :
     signedDilatedT R l 2 = X ^ 2 - 2 * (-1 : R[X]) ^ l := by
   rw [signedDilatedT_add_two, signedDilatedT_one, signedDilatedT_zero]; ring
+
 @[simp] theorem map_signedDilatedT {R' : Type*} [CommRing R'] (f : R →+* R') (l n : ℕ) :
     Polynomial.map f (signedDilatedT R l n) = signedDilatedT R' l n := by
   induction n using Nat.twoStepInduction with
@@ -692,14 +729,18 @@ theorem signedT_mul (l k m : ℕ) :
   | n + 2 => X * signedDilatedU l (n + 1) - (-1 : R[X]) ^ l * signedDilatedU l n
 
 @[simp, grind =] theorem signedDilatedU_zero (l : ℕ) : signedDilatedU R l 0 = 1 := rfl
+
 @[simp, grind =] theorem signedDilatedU_one (l : ℕ) : signedDilatedU R l 1 = X := rfl
+
 /-- Three-term recurrence for `signedDilatedU`. -/
 theorem signedDilatedU_add_two (l n : ℕ) :
     signedDilatedU R l (n + 2) =
       X * signedDilatedU R l (n + 1) - (-1 : R[X]) ^ l * signedDilatedU R l n := rfl
+
 @[simp, grind =] theorem signedDilatedU_two (l : ℕ) :
     signedDilatedU R l 2 = X ^ 2 - (-1 : R[X]) ^ l := by
   rw [signedDilatedU_add_two, signedDilatedU_one, signedDilatedU_zero]; ring
+
 @[simp] theorem map_signedDilatedU {R' : Type*} [CommRing R'] (f : R →+* R') (l n : ℕ) :
     Polynomial.map f (signedDilatedU R l n) = signedDilatedU R' l n := by
   induction n using Nat.twoStepInduction with

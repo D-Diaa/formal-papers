@@ -95,12 +95,15 @@ variable {V : Type*}
 
 /-- The all-positive signature on a simple graph `G`, assigning `+1` to every edge. -/
 def allPositiveSignature (G : SimpleGraph V) : G.EdgeLabeling ℤˣ := fun _ ↦ 1
+
 /-- Definitional expansion of `SimpleGraph.allPositiveSignature`. -/
 theorem allPositiveSignature_def (G : SimpleGraph V) :
     allPositiveSignature G = fun _ ↦ 1 := rfl
+
 @[simp, grind =]
 theorem allPositiveSignature_apply (G : SimpleGraph V) (e : G.edgeSet) :
     allPositiveSignature G e = 1 := rfl
+
 @[simp, grind =]
 theorem allPositiveSignature_get (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
     (allPositiveSignature G).get u v h = 1 := rfl
@@ -111,6 +114,7 @@ def negEdgeFinset [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (σ : G.EdgeLabeling ℤˣ) : Finset (Sym2 V) :=
   (G.edgeFinset.attach.filter fun e ↦ σ ⟨e.1, mem_edgeFinset.mp e.2⟩ = -1).map
     ⟨Subtype.val, Subtype.val_injective⟩
+
 /-- Definitional expansion of `SimpleGraph.negEdgeFinset`. -/
 theorem negEdgeFinset_def [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (σ : G.EdgeLabeling ℤˣ) :
@@ -136,6 +140,7 @@ theorem sym2_mem_negEdgeFinset_iff [Fintype V] {G : SimpleGraph V}
 /-- The number of negative edges in a finite signed graph `(G, σ)`. -/
 def negEdgeCount [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (σ : G.EdgeLabeling ℤˣ) : ℕ := (negEdgeFinset σ).card
+
 /-- Definitional expansion of `SimpleGraph.negEdgeCount`. -/
 theorem negEdgeCount_def [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (σ : G.EdgeLabeling ℤˣ) : negEdgeCount σ = (negEdgeFinset σ).card := rfl
@@ -144,9 +149,11 @@ theorem negEdgeCount_def [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
 incident to `v` and leaves all other edge signs unchanged. -/
 def switchVertex {G : SimpleGraph V} [DecidableEq V] (σ : G.EdgeLabeling ℤˣ) (v : V) :
     G.EdgeLabeling ℤˣ := fun e ↦ if v ∈ e.1 then -σ e else σ e
+
 /-- Definitional expansion of `SimpleGraph.switchVertex`. -/
 theorem switchVertex_def {G : SimpleGraph V} [DecidableEq V] (σ : G.EdgeLabeling ℤˣ) (v : V) :
     switchVertex σ v = fun e ↦ if v ∈ e.1 then -σ e else σ e := rfl
+
 @[simp, grind =]
 theorem switchVertex_apply {G : SimpleGraph V} [DecidableEq V] (σ : G.EdgeLabeling ℤˣ) (v : V)
     (e : G.edgeSet) : switchVertex σ v e = if v ∈ e.1 then -σ e else σ e := rfl
@@ -180,6 +187,7 @@ theorem switchSet_def {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) (S : Finse
     switchSet σ S = fun e ↦ by
       classical
       exact if e.1.Crosses (S : Set V) then -σ e else σ e := rfl
+
 @[simp, grind =]
 theorem switchSet_apply {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) (S : Finset V)
     (e : G.edgeSet) [Decidable (e.1.Crosses (S : Set V))] :
@@ -288,6 +296,7 @@ theorem negEdgeCount_switchSet_allPositive [Fintype V] [DecidableEq V] {G : Simp
 a finite sequence of single-vertex switchings. -/
 def IsSwitchingEquiv {G : SimpleGraph V} [DecidableEq V] (σ σ' : G.EdgeLabeling ℤˣ) : Prop :=
   Relation.ReflTransGen (fun τ₁ τ₂ ↦ ∃ v : V, switchVertex τ₁ v = τ₂) σ σ'
+
 /-- Definitional expansion of `SimpleGraph.IsSwitchingEquiv`. -/
 theorem isSwitchingEquiv_def {G : SimpleGraph V} [DecidableEq V] (σ σ' : G.EdgeLabeling ℤˣ) :
     IsSwitchingEquiv σ σ' ↔
@@ -315,12 +324,14 @@ theorem isSwitchingEquiv_iff_exists_switchSet {G : SimpleGraph V} [DecidableEq V
 /-- Switching equivalence is reflexive. -/
 theorem isSwitchingEquiv_refl {G : SimpleGraph V} [DecidableEq V] (σ : G.EdgeLabeling ℤˣ) :
     IsSwitchingEquiv σ σ := Relation.ReflTransGen.refl
+
 /-- Switching equivalence is symmetric. -/
 theorem IsSwitchingEquiv.symm {G : SimpleGraph V} [DecidableEq V] {σ σ' : G.EdgeLabeling ℤˣ}
     (h : IsSwitchingEquiv σ σ') : IsSwitchingEquiv σ' σ := by
   obtain ⟨S, rfl⟩ := isSwitchingEquiv_iff_exists_switchSet.mp h
   exact isSwitchingEquiv_iff_exists_switchSet.mpr
     ⟨S, by rw [switchSet_switchSet, symmDiff_self, Finset.bot_eq_empty, switchSet_empty]⟩
+
 /-- Switching equivalence is transitive. -/
 theorem IsSwitchingEquiv.trans {G : SimpleGraph V} [DecidableEq V] {σ₁ σ₂ σ₃ : G.EdgeLabeling ℤˣ}
     (h₁₂ : IsSwitchingEquiv σ₁ σ₂) (h₂₃ : IsSwitchingEquiv σ₂ σ₃) :
@@ -337,13 +348,16 @@ def Walk.sign {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) : ∀ {u v : V}, G
 @[simp, grind =]
 theorem Walk.sign_nil {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) (u : V) :
     (Walk.nil : G.Walk u u).sign σ = 1 := rfl
+
 @[simp, grind =]
 theorem Walk.sign_cons {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) {u v w : V} (h : G.Adj u v)
     (p : G.Walk v w) : (Walk.cons h p).sign σ = σ.get u v h * p.sign σ := rfl
+
 @[simp, grind =]
 theorem Walk.sign_append {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) {u v w : V}
     (p : G.Walk u v) (q : G.Walk v w) : (p.append q).sign σ = p.sign σ * q.sign σ := by
   induction p with | nil => simp | cons _ _ ih => simp [ih, mul_assoc]
+
 @[simp, grind =]
 theorem Walk.sign_reverse {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) {u v : V}
     (p : G.Walk u v) : p.reverse.sign σ = p.sign σ := by
@@ -433,6 +447,7 @@ theorem Walk.sign_switchSet {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ)
 /-- A signed graph `(G, σ)` is *balanced* if every cycle of `G` has sign `+1`. -/
 def IsBalanced {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) : Prop :=
   ∀ ⦃u : V⦄ (c : G.Walk u u), c.IsCycle → c.sign σ = 1
+
 /-- Definitional expansion of `SimpleGraph.IsBalanced`. -/
 theorem isBalanced_def {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) :
     IsBalanced σ ↔ ∀ ⦃u : V⦄ (c : G.Walk u u), c.IsCycle → c.sign σ = 1 := Iff.rfl
@@ -472,11 +487,13 @@ def paritySignature [Fintype V] {G : SimpleGraph V} (f : V ≃ Fin (Fintype.card
     G.EdgeLabeling ℤˣ :=
   EdgeLabeling.mk (fun u v _ ↦ if (f u).val % 2 = (f v).val % 2 then 1 else -1)
     (fun u v _ ↦ by by_cases h : (f u).val % 2 = (f v).val % 2 <;> simp [h, eq_comm])
+
 /-- Definitional expansion of `SimpleGraph.paritySignature`. -/
 theorem paritySignature_def [Fintype V] {G : SimpleGraph V} (f : V ≃ Fin (Fintype.card V)) :
     paritySignature (G := G) f =
       EdgeLabeling.mk (fun u v _ ↦ if (f u).val % 2 = (f v).val % 2 then 1 else -1)
         (fun u v _ ↦ by by_cases h : (f u).val % 2 = (f v).val % 2 <;> simp [h, eq_comm]) := rfl
+
 /-- Evaluation of `SimpleGraph.paritySignature` on an adjacent pair `u ~ v`. -/
 @[simp, grind =]
 theorem paritySignature_get [Fintype V] {G : SimpleGraph V} (f : V ≃ Fin (Fintype.card V))
@@ -488,9 +505,11 @@ theorem paritySignature_get [Fintype V] {G : SimpleGraph V} (f : V ≃ Fin (Fint
 consisting of vertices `v` with `(f v).val % 2 = 0` (i.e. `Odd ((f v).val + 1)`). -/
 def oddParitySet [Fintype V] (f : V ≃ Fin (Fintype.card V)) : Finset V :=
   Finset.univ.filter fun v ↦ (f v).val % 2 = 0
+
 /-- Definitional expansion of `SimpleGraph.oddParitySet`. -/
 theorem oddParitySet_def [Fintype V] (f : V ≃ Fin (Fintype.card V)) :
     oddParitySet f = Finset.univ.filter fun v ↦ (f v).val % 2 = 0 := rfl
+
 @[simp, grind =]
 theorem mem_oddParitySet_iff [Fintype V] (f : V ≃ Fin (Fintype.card V)) (v : V) :
     v ∈ oddParitySet f ↔ (f v).val % 2 = 0 := by simp [oddParitySet_def]
@@ -499,9 +518,11 @@ theorem mem_oddParitySet_iff [Fintype V] (f : V ≃ Fin (Fintype.card V)) (v : V
 consisting of vertices `v` with `(f v).val % 2 = 1` (i.e. `Even ((f v).val + 1)`). -/
 def evenParitySet [Fintype V] (f : V ≃ Fin (Fintype.card V)) : Finset V :=
   Finset.univ.filter fun v ↦ (f v).val % 2 = 1
+
 /-- Definitional expansion of `SimpleGraph.evenParitySet`. -/
 theorem evenParitySet_def [Fintype V] (f : V ≃ Fin (Fintype.card V)) :
     evenParitySet f = Finset.univ.filter fun v ↦ (f v).val % 2 = 1 := rfl
+
 @[simp, grind =]
 theorem mem_evenParitySet_iff [Fintype V] (f : V ≃ Fin (Fintype.card V)) (v : V) :
     v ∈ evenParitySet f ↔ (f v).val % 2 = 1 := by simp [evenParitySet_def]
@@ -561,9 +582,11 @@ theorem paritySignature_eq_switchSet_evenParitySet [Fintype V] {G : SimpleGraph 
 for some bijective vertex labeling `f : V ≃ Fin |V|`. -/
 def IsParitySignature [Fintype V] {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) : Prop :=
   ∃ f : V ≃ Fin (Fintype.card V), paritySignature (G := G) f = σ
+
 /-- Definitional expansion of `SimpleGraph.IsParitySignature`. -/
 theorem isParitySignature_def [Fintype V] {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) :
     IsParitySignature σ ↔ ∃ f : V ≃ Fin (Fintype.card V), paritySignature (G := G) f = σ := Iff.rfl
+
 /-- Logical characterization of `SimpleGraph.IsParitySignature`. -/
 @[simp, grind =]
 theorem isParitySignature_iff [Fintype V] {G : SimpleGraph V} (σ : G.EdgeLabeling ℤˣ) :
@@ -651,6 +674,7 @@ def IsParitySwitchStep [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     paritySignature (G := G) f = σ ∧
     u ∈ oddParitySet f ∧ v ∈ evenParitySet f ∧
     switchVertex (switchVertex σ u) v = σ'
+
 /-- Definitional expansion of `SimpleGraph.IsParitySwitchStep`. -/
 theorem isParitySwitchStep_def [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (σ σ' : G.EdgeLabeling ℤˣ) :

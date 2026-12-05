@@ -57,21 +57,26 @@ open PaperLib
 namespace Nat
 /-- The radical quotient `n / radical n` of a natural number `n`. -/
 noncomputable def radicalQuot (n : ℕ) : ℕ := n / UniqueFactorizationMonoid.radical n
+
 /-- Definitional unfolding of `Nat.radicalQuot`. -/
 theorem radicalQuot_def (n : ℕ) : n.radicalQuot = n / UniqueFactorizationMonoid.radical n := by
   rw [radicalQuot]
+
 /-- The radical quotient of `0` is `0`. -/
 @[simp, grind =]
 theorem radicalQuot_zero : (0 : ℕ).radicalQuot = 0 := by rw [radicalQuot_def, Nat.zero_div]
+
 /-- The radical quotient of `1` is `1`. -/
 @[simp, grind =]
 theorem radicalQuot_one : (1 : ℕ).radicalQuot = 1 := by
   rw [radicalQuot_def, Nat.radical_eq_one_iff.mpr le_rfl, Nat.div_one]
+
 /-- Multiplying `n.radicalQuot` by `UniqueFactorizationMonoid.radical n` recovers `n`. -/
 @[simp]
 theorem radicalQuot_mul_radical (n : ℕ) :
     n.radicalQuot * UniqueFactorizationMonoid.radical n = n := by
   rw [radicalQuot_def]; exact Nat.div_mul_cancel UniqueFactorizationMonoid.radical_dvd_self
+
 /-- The radical quotient of `n` divides `n`. -/
 theorem radicalQuot_dvd_self (n : ℕ) : n.radicalQuot ∣ n :=
   ⟨UniqueFactorizationMonoid.radical n, (radicalQuot_mul_radical n).symm⟩
@@ -106,24 +111,30 @@ end Nat
 namespace Int
 /-- The radical quotient `n / radical n` of an integer `n`. -/
 noncomputable def radicalQuot (n : ℤ) : ℤ := n / UniqueFactorizationMonoid.radical n
+
 /-- Definitional unfolding of `Int.radicalQuot`. -/
 theorem radicalQuot_def (n : ℤ) : n.radicalQuot = n / UniqueFactorizationMonoid.radical n := by
   rw [radicalQuot]
+
 /-- Multiplying `n.radicalQuot` by `UniqueFactorizationMonoid.radical n` recovers `n`. -/
 @[simp]
 theorem radicalQuot_mul_radical (n : ℤ) :
     n.radicalQuot * UniqueFactorizationMonoid.radical n = n := by
   rw [radicalQuot_def]; exact Int.ediv_mul_cancel UniqueFactorizationMonoid.radical_dvd_self
+
 /-- The radical quotient of `n` divides `n`. -/
 theorem radicalQuot_dvd_self (n : ℤ) : n.radicalQuot ∣ n :=
   ⟨UniqueFactorizationMonoid.radical n, (radicalQuot_mul_radical n).symm⟩
+
 /-- The radical quotient of `0` is `0`. -/
 @[simp, grind =]
 theorem radicalQuot_zero : (0 : ℤ).radicalQuot = 0 := by rw [radicalQuot_def, Int.zero_ediv]
+
 /-- The radical quotient of `1` is `1`. -/
 @[simp, grind =]
 theorem radicalQuot_one : (1 : ℤ).radicalQuot = 1 := by
   rw [radicalQuot_def, Int.radical_eq_one_iff.mpr (by decide), Int.ediv_one]
+
 /-- The radical quotient is an odd function on `ℤ`. -/
 @[simp, grind =]
 theorem radicalQuot_neg (n : ℤ) : (-n).radicalQuot = -n.radicalQuot := by
@@ -131,11 +142,13 @@ theorem radicalQuot_neg (n : ℤ) : (-n).radicalQuot = -n.radicalQuot := by
     rw [← Int.radical_natAbs_eq_radical, ← Int.radical_natAbs_eq_radical, Int.natAbs_neg]
   apply mul_right_cancel₀ (Int.radical_pos n).ne'
   rw [← hr, radicalQuot_mul_radical, hr, neg_mul, radicalQuot_mul_radical]
+
 /-- Casting from `ℕ` commutes with `radicalQuot`. -/
 @[simp, norm_cast]
 theorem radicalQuot_natCast (n : ℕ) : (n : ℤ).radicalQuot = (n.radicalQuot : ℤ) := by
   apply mul_right_cancel₀ (Int.radical_pos (n : ℤ)).ne'
   rw [radicalQuot_mul_radical, Int.radical_natCast, ← Nat.cast_mul, Nat.radicalQuot_mul_radical]
+
 /-- Taking `Int.natAbs` commutes with `radicalQuot`. -/
 @[simp]
 theorem natAbs_radicalQuot (n : ℤ) : n.radicalQuot.natAbs = n.natAbs.radicalQuot := by
@@ -143,11 +156,13 @@ theorem natAbs_radicalQuot (n : ℤ) : n.radicalQuot.natAbs = n.natAbs.radicalQu
   have h := congrArg Int.natAbs (radicalQuot_mul_radical n)
   rw [Int.natAbs_mul, ← Int.radical_natAbs_eq_radical, Int.natAbs_natCast] at h
   rw [h, Nat.radicalQuot_mul_radical]
+
 /-- A prime `p : ℕ` divides `n.radicalQuot` in `ℤ` if and only if `(p : ℤ) ^ 2 ∣ n`. -/
 theorem prime_dvd_radicalQuot_iff {p : ℕ} {n : ℤ} (hp : p.Prime) :
     (p : ℤ) ∣ n.radicalQuot ↔ (p : ℤ) ^ 2 ∣ n := by
   rw [Int.natCast_dvd, natAbs_radicalQuot, Nat.prime_dvd_radicalQuot_iff hp, ← Int.natCast_dvd,
     Nat.cast_pow]
+
 /-- A prime `p : ℕ` divides `Int.gcd n.radicalQuot m` iff `(p : ℤ) ^ 2 ∣ n` and `(p : ℤ) ∣ m`. -/
 theorem prime_dvd_gcd_radicalQuot_iff {p : ℕ} {n m : ℤ} (hp : p.Prime) :
     (p : ℤ) ∣ Int.gcd n.radicalQuot m ↔ (p : ℤ) ^ 2 ∣ n ∧ (p : ℤ) ∣ m := by
@@ -252,6 +267,7 @@ def IsLatticeLCyclic (ℓ : ℕ) (f : ℤ[X]) : Prop :=
   ∀ (M : Type) [AddCommGroup M] [Module ℤ M] [Module.Free ℤ M] [Module.Finite ℤ M]
     (F : Module.End ℤ M), F.charpoly = f →
     IsAddLCyclic ℓ (M ⧸ LinearMap.range ((1 : Module.End ℤ M) - F))
+
 /-- Definitional characterization of `Polynomial.IsLatticeLCyclic`. -/
 @[simp, grind =]
 theorem isLatticeLCyclic_iff (ℓ : ℕ) (f : ℤ[X]) :
@@ -266,6 +282,7 @@ def IsLatticeCyclic (f : ℤ[X]) : Prop :=
   ∀ (M : Type) [AddCommGroup M] [Module ℤ M] [Module.Free ℤ M] [Module.Finite ℤ M]
     (F : Module.End ℤ M), F.charpoly = f →
     IsAddCyclic (M ⧸ LinearMap.range ((1 : Module.End ℤ M) - F))
+
 /-- Definitional characterization of `Polynomial.IsLatticeCyclic`. -/
 @[simp, grind =]
 theorem isLatticeCyclic_iff (f : ℤ[X]) :
@@ -308,6 +325,7 @@ theorem IsLatticeLCyclic.apply {ℓ : ℕ} {f : ℤ[X]} (hf : f.IsLatticeLCyclic
   let e : M ≃ₗ[ℤ] (Fin (Module.finrank ℤ M) → ℤ) := (Module.finBasis ℤ M).equivFun
   exact (AddEquiv.isAddLCyclic_iff (cokernelEquivOfLinearEquiv e F)).mpr
     (hf (Fin (Module.finrank ℤ M) → ℤ) (e.conj F) (by rw [e.charpoly_conj, hF]))
+
 /-- Universe-polymorphic application of `Polynomial.IsLatticeCyclic`. -/
 theorem IsLatticeCyclic.apply {f : ℤ[X]} (hf : f.IsLatticeCyclic)
     {M : Type*} [AddCommGroup M] [Module ℤ M] [Module.Free ℤ M] [Module.Finite ℤ M]
@@ -748,12 +766,14 @@ variable {K : Type u} [Field K]
 
 /-- An abelian variety `A` over `K` is **cyclic** if `RationalPoints A` is cyclic. -/
 def IsCyclic (A : AbelianVariety K) : Prop := IsAddCyclic (RationalPoints A)
+
 /-- Definitional characterization of `AbelianVariety.IsCyclic`. -/
 @[simp, grind =]
 theorem isCyclic_iff (A : AbelianVariety K) : A.IsCyclic ↔ IsAddCyclic (RationalPoints A) := Iff.rfl
 
 /-- An abelian variety `A` over `K` is **`ℓ`-cyclic** if `RationalPoints A` is `ℓ`-cyclic. -/
 def IsLCyclic (ℓ : ℕ) (A : AbelianVariety K) : Prop := IsAddLCyclic ℓ (RationalPoints A)
+
 /-- Definitional characterization of `AbelianVariety.IsLCyclic`. -/
 @[simp, grind =]
 theorem isLCyclic_iff (ℓ : ℕ) (A : AbelianVariety K) :
@@ -762,6 +782,7 @@ theorem isLCyclic_iff (ℓ : ℕ) (A : AbelianVariety K) :
 /-- An abelian variety `A` has **cyclic isogeny class** if every `B` isogenous to `A` is cyclic. -/
 def IsIsogenyClassCyclic (A : AbelianVariety K) : Prop :=
   ∀ B : AbelianVariety K, AreIsogenous A B → B.IsCyclic
+
 /-- Definitional characterization of `AbelianVariety.IsIsogenyClassCyclic`. -/
 @[simp, grind =]
 theorem isIsogenyClassCyclic_iff (A : AbelianVariety K) :
@@ -771,6 +792,7 @@ theorem isIsogenyClassCyclic_iff (A : AbelianVariety K) :
 `ℓ`-cyclic. -/
 def IsIsogenyClassLCyclic (ℓ : ℕ) (A : AbelianVariety K) : Prop :=
   ∀ B : AbelianVariety K, AreIsogenous A B → B.IsLCyclic ℓ
+
 /-- Definitional characterization of `AbelianVariety.IsIsogenyClassLCyclic`. -/
 @[simp, grind =]
 theorem isIsogenyClassLCyclic_iff (ℓ : ℕ) (A : AbelianVariety K) :
@@ -779,12 +801,15 @@ theorem isIsogenyClassLCyclic_iff (ℓ : ℕ) (A : AbelianVariety K) :
 /-- Every cyclic abelian variety is `ℓ`-cyclic for every `ℓ : ℕ`. -/
 theorem IsCyclic.isLCyclic {A : AbelianVariety K} (hA : A.IsCyclic) (ℓ : ℕ) : A.IsLCyclic ℓ :=
   IsAddCyclic.isAddLCyclic hA ℓ
+
 /-- If the isogeny class of `A` is cyclic, then `A` itself is cyclic. -/
 theorem IsIsogenyClassCyclic.isCyclic {A : AbelianVariety K} (hA : A.IsIsogenyClassCyclic) :
     A.IsCyclic := hA A (areIsogenous_refl A)
+
 /-- If the isogeny class of `A` is `ℓ`-cyclic, then `A` itself is `ℓ`-cyclic. -/
 theorem IsIsogenyClassLCyclic.isLCyclic {ℓ : ℕ} {A : AbelianVariety K}
     (hA : A.IsIsogenyClassLCyclic ℓ) : A.IsLCyclic ℓ := hA A (areIsogenous_refl A)
+
 /-- If the isogeny class of `A` is cyclic, then it is `ℓ`-cyclic for every `ℓ : ℕ`. -/
 theorem IsIsogenyClassCyclic.isIsogenyClassLCyclic {A : AbelianVariety K}
     (hA : A.IsIsogenyClassCyclic) (ℓ : ℕ) : A.IsIsogenyClassLCyclic ℓ :=
@@ -794,6 +819,7 @@ theorem IsIsogenyClassCyclic.isIsogenyClassLCyclic {A : AbelianVariety K}
 theorem isCyclic_iff_forall_prime_isLCyclic (A : AbelianVariety K) [Finite (RationalPoints A)] :
     A.IsCyclic ↔ ∀ ℓ : ℕ, ℓ.Prime → A.IsLCyclic ℓ :=
   isAddCyclic_iff_forall_isAddLCyclic (RationalPoints A)
+
 /-- Local-to-global isogeny-class cyclicity when every `B` isogenous to `A` has finite points. -/
 theorem isIsogenyClassCyclic_iff_forall_prime_isIsogenyClassLCyclic (A : AbelianVariety K)
     (hfin : ∀ B : AbelianVariety K, AreIsogenous A B → Finite (RationalPoints B)) :
@@ -805,14 +831,17 @@ theorem isIsogenyClassCyclic_iff_forall_prime_isIsogenyClassLCyclic (A : Abelian
 /-- Cyclicity is invariant under isomorphisms of abelian varieties. -/
 theorem isCyclic_congr {A B : AbelianVariety K} (e : A ≅ B) : A.IsCyclic ↔ B.IsCyclic :=
   (RationalPoints.ofIso e).isAddCyclic
+
 /-- `ℓ`-cyclicity is invariant under isomorphisms of abelian varieties. -/
 theorem isLCyclic_congr {ℓ : ℕ} {A B : AbelianVariety K} (e : A ≅ B) :
     A.IsLCyclic ℓ ↔ B.IsLCyclic ℓ := AddEquiv.isAddLCyclic_iff (RationalPoints.ofIso e)
+
 /-- Isogeny-class cyclicity is invariant under isomorphisms of abelian varieties. -/
 theorem isIsogenyClassCyclic_congr {A B : AbelianVariety K} (e : A ≅ B) :
     A.IsIsogenyClassCyclic ↔ B.IsIsogenyClassCyclic :=
   ⟨fun h C hBC ↦ h C ((AreIsogenous.of_iso e).trans hBC),
    fun h C hAC ↦ h C ((AreIsogenous.of_iso e.symm).trans hAC)⟩
+
 /-- Isogeny-class `ℓ`-cyclicity is invariant under isomorphisms of abelian varieties. -/
 theorem isIsogenyClassLCyclic_congr {ℓ : ℕ} {A B : AbelianVariety K} (e : A ≅ B) :
     A.IsIsogenyClassLCyclic ℓ ↔ B.IsIsogenyClassLCyclic ℓ :=
@@ -824,6 +853,7 @@ theorem IsCyclic.of_baseChange {A : AbelianVariety K} {L : Type u} [Field L] [Al
     (h : (A.baseChange L).IsCyclic) : A.IsCyclic :=
   @isAddCyclic_of_injective _ _ _ _ h (RationalPoints.baseChangeMap A L)
     (RationalPoints.baseChangeMap_injective A L)
+
 /-- **Base-change permanence for `ℓ`-cyclicity:** if `A.baseChange L` is `ℓ`-cyclic, so is `A`. -/
 theorem IsLCyclic.of_baseChange {ℓ : ℕ} {A : AbelianVariety K} {L : Type u}
     [Field L] [Algebra K L] (h : (A.baseChange L).IsLCyclic ℓ) : A.IsLCyclic ℓ :=
@@ -841,9 +871,11 @@ end AbelianVarietyCyclicity
 /-- The trivial abelian variety `trivial K` is cyclic. -/
 theorem isCyclic_trivial (K : Type u) [Field K] : (trivial K).IsCyclic :=
   isCyclic_of_dim_eq_zero (dim_trivial K)
+
 /-- The trivial abelian variety `trivial K` is `ℓ`-cyclic for every `ℓ : ℕ`. -/
 theorem isLCyclic_trivial (K : Type u) [Field K] (ℓ : ℕ) : (trivial K).IsLCyclic ℓ :=
   (isCyclic_trivial K).isLCyclic ℓ
+
 /-- The isogeny class of `trivial K` is cyclic. -/
 theorem isIsogenyClassCyclic_trivial (K : Type u) [Field K] : (trivial K).IsIsogenyClassCyclic :=
   fun _ hB ↦ isCyclic_of_dim_eq_zero ((AreIsogenous.dim_eq hB).symm.trans (dim_trivial K))

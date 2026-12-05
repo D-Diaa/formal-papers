@@ -80,9 +80,13 @@ def im (u : W22Complex mu Omega) : Wkp mu Omega 2 2 := u.ofLp.im
 def mk (uRe uIm : Wkp mu Omega 2 2) : W22Complex mu Omega := WithLp.toLp 2 ⟨uRe, uIm⟩
 
 theorem re_def (u : W22Complex mu Omega) : u.re = u.ofLp.re := rfl
+
 theorem im_def (u : W22Complex mu Omega) : u.im = u.ofLp.im := rfl
+
 @[simp, grind =] theorem re_mk (uRe uIm : Wkp mu Omega 2 2) : (mk uRe uIm).re = uRe := rfl
+
 @[simp, grind =] theorem im_mk (uRe uIm : Wkp mu Omega 2 2) : (mk uRe uIm).im = uIm := rfl
+
 @[simp, grind =] theorem mk_re_im (u : W22Complex mu Omega) : mk u.re u.im = u := rfl
 
 @[ext]
@@ -90,15 +94,24 @@ theorem ext {u v : W22Complex mu Omega} (hre : u.re = v.re) (him : u.im = v.im) 
   WithLp.ofLp_injective 2 (Complexification.ext hre him)
 
 @[simp] theorem re_zero : (0 : W22Complex mu Omega).re = 0 := rfl
+
 @[simp] theorem im_zero : (0 : W22Complex mu Omega).im = 0 := rfl
+
 theorem re_add (u v : W22Complex mu Omega) : (u + v).re = u.re + v.re := rfl
+
 theorem im_add (u v : W22Complex mu Omega) : (u + v).im = u.im + v.im := rfl
+
 theorem re_sub (u v : W22Complex mu Omega) : (u - v).re = u.re - v.re := rfl
+
 theorem im_sub (u v : W22Complex mu Omega) : (u - v).im = u.im - v.im := rfl
+
 theorem re_neg (u : W22Complex mu Omega) : (-u).re = -u.re := rfl
+
 theorem im_neg (u : W22Complex mu Omega) : (-u).im = -u.im := rfl
+
 theorem re_smul (c : ℂ) (u : W22Complex mu Omega) :
     (c • u).re = c.re • u.re - c.im • u.im := rfl
+
 theorem im_smul (c : ℂ) (u : W22Complex mu Omega) :
     (c • u).im = c.im • u.re + c.re • u.im := rfl
 
@@ -122,6 +135,7 @@ def imL : W22Complex mu Omega →L[ℝ] Wkp mu Omega 2 2 :=
 def conj (u : W22Complex mu Omega) : W22Complex mu Omega := mk u.re (-u.im)
 
 @[simp, grind =] theorem re_conj (u : W22Complex mu Omega) : u.conj.re = u.re := rfl
+
 @[simp, grind =] theorem im_conj (u : W22Complex mu Omega) : u.conj.im = -u.im := rfl
 
 end GeneralDim

@@ -42,6 +42,7 @@ $\Gamma^{\mathrm{op}}$. -/
 def emMapFun {A : Type u} [AddCommMonoid A] {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : Fin k → A) (j : Fin ℓ) : A :=
   ∑ i : Fin k, if f i.succ = j.succ then x i else 0
+
 /-- Definitional unfolding of `emMapFun`. -/
 lemma emMapFun_def {A : Type u} [AddCommMonoid A] {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x : Fin k → A) (j : Fin ℓ) :
@@ -51,11 +52,13 @@ lemma emMapFun_def {A : Type u} [AddCommMonoid A] {k ℓ : ℕ}
 @[simp, grind =] lemma emMapFun_zero {A : Type u} [AddCommMonoid A] {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) : emMapFun f (0 : Fin k → A) = 0 := by
   ext j; simp [emMapFun_def]
+
 /-- Fiber-sum pushforward `emMapFun` distributes over pointwise tuple addition. -/
 @[simp, grind =] lemma emMapFun_add {A : Type u} [AddCommMonoid A] {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) (x y : Fin k → A) :
     emMapFun f (x + y) = emMapFun f x + emMapFun f y := by
   ext j; simp [emMapFun_def, ← Finset.sum_add_distrib, ite_add_zero]
+
 /-- Fiber-sum pushforward `emMapFun` along the identity morphism is the identity. -/
 @[simp, grind =] lemma emMapFun_id {A : Type u} [AddCommMonoid A] (k : ℕ) (x : Fin k → A) :
     emMapFun (𝟙 (SegalGammaOp.mk k)) x = x := by ext j; simp [emMapFun_def, Fin.succ_inj]
@@ -95,12 +98,14 @@ with level-$k$ carrier $\mathrm{Fin}\;k \to A$ pointed at $0$ and fiber-sum func
   obj k := Fin k → A; zero _ := 0; subsingleton_zero := ⟨fun _ _ ↦ funext fun i ↦ Fin.elim0 i⟩
   map f x := emMapFun f x; map_zero f := emMapFun_zero f
   map_id := emMapFun_id; map_comp := emMapFun_comp
+
 /-- Canonical equivalence between $\mathrm{Fin}\;k \to A$ and basepoint-vanishing $A$-valued
 functions on $k_+$. -/
 @[simps!] def emDivisorEquiv (A : Type u) [Zero A] (k : ℕ) :
     (Fin k → A) ≃ {φ : Fin (k + 1) → A // φ 0 = 0} where
   toFun x := ⟨Fin.cases 0 x, rfl⟩; invFun φ i := φ.1 i.succ; left_inv _ := funext fun _ ↦ rfl
   right_inv φ := Subtype.ext (funext fun i ↦ by refine Fin.cases ?_ (fun _ ↦ rfl) i; exact φ.2.symm)
+
 /-- Pointed evaluation equivalence $HA(1_+) \simeq A$ at the unique non-basepoint coordinate. -/
 @[simps] def emObjOneEquiv (A : Type u) [AddCommMonoid A] : (emSModule A).obj 1 ≃ A where
   toFun x := x 0; invFun a _ := a
@@ -115,19 +120,23 @@ coordinate. -/
   rw [Finset.sum_eq_single j]; · simp
   · intro i _ hij; rw [SegalGammaOp.coordProj_succ_of_ne hij]; rfl
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 /-- Action of `SegalGammaOp.coordProj` on $HA$ projects onto the $j$-th coordinate. -/
 @[grind =] lemma emSModule_map_coordProj {A : Type u} [AddCommMonoid A] (k : ℕ) (j : Fin k)
     (x : Fin k → A) : (emSModule A).map (SegalGammaOp.coordProj k j) x = fun _ ↦ x j :=
   emMapFun_coordProj k j x
+
 /-- Fiber-sum pushforward `emMapFun` along `SegalGammaOp.foldMap` sums all coordinates. -/
 @[simp, grind =] lemma emMapFun_foldMap {A : Type u} [AddCommMonoid A] (k : ℕ)
     (x : Fin k → A) : emMapFun (SegalGammaOp.foldMap k) x = fun _ ↦ ∑ i : Fin k, x i := by
   refine funext fun r ↦ ?_; rw [Subsingleton.elim r 0]
   change (∑ i : Fin k, if SegalGammaOp.foldMap k i.succ = 1 then x i else 0) = _; simp
+
 /-- Action of `SegalGammaOp.foldMap` on $HA$ sums all coordinates. -/
 @[grind =] lemma emSModule_map_foldMap {A : Type u} [AddCommMonoid A] (k : ℕ)
     (x : Fin k → A) : (emSModule A).map (SegalGammaOp.foldMap k) x = fun _ ↦ ∑ i : Fin k, x i :=
   emMapFun_foldMap k x
+
 /-- Fiber-sum pushforward `emMapFun` along `SegalGammaOp.coordIncl` places $y(0)$ at coordinate
 $j$ and $0$ elsewhere. -/
 @[simp, grind =] lemma emMapFun_coordIncl {A : Type u} [AddCommMonoid A] (k : ℕ) (j : Fin k)
@@ -162,12 +171,15 @@ def emSpmModule (A : Type u) [AddCommGroup A] : SpmModule.{u} where
         ∑ i : Fin _, if f i.succ = j.succ then -(x i) else 0
       rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun i _ ↦ ?_; split_ifs <;> simp)
   neg_comp_neg := SModule.hom_ext fun _ x ↦ funext fun i ↦ neg_neg (x i)
+
 /-- Underlying $\mathbb{S}$-module of `emSpmModule` is `emSModule`. -/
 @[simp, grind =] lemma emSpmModule_toSModule (A : Type u) [AddCommGroup A] :
     (emSpmModule A).toSModule = emSModule A := rfl
+
 /-- Levelwise negation on `emSpmModule` acts coordinatewise by additive inversion. -/
 @[simp, grind =] lemma emSpmModule_neg_app {A : Type u} [AddCommGroup A] (k : ℕ)
     (x : (emSpmModule A).obj k) (i : Fin k) : (emSpmModule A).neg.app k x i = -(x i) := rfl
+
 /-- Action of `SignType` on `emSpmModule` acts coordinatewise via `SignType.act`. -/
 @[simp, grind =] lemma emSpmModule_smul_app {A : Type u} [AddCommGroup A] (c : SignType) (k : ℕ)
     (x : (emSpmModule A).obj k) (i : Fin k) :
@@ -189,6 +201,7 @@ def emSpmModule (A : Type u) [AddCommGroup A] : SpmModule.{u} where
 /-- `emMap` sends the identity additive monoid homomorphism to the identity on $HA$. -/
 @[simp, grind =] lemma emMap_id (A : Type u) [AddCommMonoid A] :
     emMap (AddMonoidHom.id A) = 𝟙 (emSModule A) := SModule.hom_ext fun _ _ ↦ rfl
+
 /-- `emMap` preserves composition of additive monoid homomorphisms. -/
 @[simp, grind =] lemma emMap_comp {A B C : Type u} [AddCommMonoid A] [AddCommMonoid B]
     [AddCommMonoid C] (φ : A →+ B) (ψ : B →+ C) : emMap (ψ.comp φ) = emMap φ ≫ emMap ψ :=
@@ -199,6 +212,7 @@ $\mathbb{S}[\pm 1]$-modules. -/
 def emSpmMap {A B : Type u} [AddCommGroup A] [AddCommGroup B] (φ : A →+ B) :
     emSpmModule A ⟶ emSpmModule B where
   toHom := emMap φ; map_neg' := SModule.hom_ext fun _ x ↦ funext fun i ↦ map_neg φ (x i)
+
 /-- Underlying $\mathbb{S}$-module morphism of `emSpmMap` is `emMap`. -/
 @[simp, grind =] lemma emSpmMap_toHom {A B : Type u} [AddCommGroup A] [AddCommGroup B]
     (φ : A →+ B) : (emSpmMap φ).toHom = emMap φ := rfl
@@ -206,6 +220,7 @@ def emSpmMap {A B : Type u} [AddCommGroup A] [AddCommGroup B] (φ : A →+ B) :
 /-- `emSpmMap` sends the identity group homomorphism to the identity on $HA$. -/
 @[simp, grind =] lemma emSpmMap_id (A : Type u) [AddCommGroup A] :
     emSpmMap (AddMonoidHom.id A) = 𝟙 (emSpmModule A) := SpmModule.Hom.ext (emMap_id A)
+
 /-- `emSpmMap` preserves composition of additive group homomorphisms. -/
 @[simp, grind =] lemma emSpmMap_comp {A B C : Type u} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] (φ : A →+ B) (ψ : B →+ C) : emSpmMap (ψ.comp φ) = emSpmMap φ ≫ emSpmMap ψ :=
@@ -219,6 +234,7 @@ def SubSpmModule.ofAddSubgroup {A : Type u} [AddCommGroup A] (K : AddSubgroup A)
     change (∑ i : Fin _, if f i.succ = j.succ then x i else 0) ∈ K
     refine K.sum_mem fun i _ ↦ by split_ifs; exacts [hx i, K.zero_mem]
   neg_mem' hx i := K.neg_mem (hx i)
+
 /-- Membership criterion for `SubSpmModule.ofAddSubgroup` by coordinatewise membership in $K$. -/
 @[simp, grind =] lemma SubSpmModule.mem_ofAddSubgroup_iff {A : Type u} [AddCommGroup A]
     (K : AddSubgroup A) {k : ℕ} {x : (emSpmModule A).obj k} :
@@ -228,6 +244,7 @@ def SubSpmModule.ofAddSubgroup {A : Type u} [AddCommGroup A] (K : AddSubgroup A)
 theorem ker_emSpmMap_eq {A B : Type u} [AddCommGroup A] [AddCommGroup B] (φ : A →+ B) :
     SpmModule.Hom.ker (emSpmMap φ) = SubSpmModule.ofAddSubgroup φ.ker := by
   ext k x; exact (funext_iff : (fun i : Fin k ↦ φ (x i)) = (0 : Fin k → B) ↔ _)
+
 /-- Canonical isomorphism $HK \cong$ `SubSpmModule.toSpmModule` of `SubSpmModule.ofAddSubgroup`
 for $K \le A$. -/
 def emSpmSubgroupIso {A : Type u} [AddCommGroup A] (K : AddSubgroup A) :
@@ -252,6 +269,7 @@ def emProdIso (A B : Type u) [AddCommMonoid A] [AddCommMonoid B] :
       (congrFun ((emMap (AddMonoidHom.fst A B)).naturality' f fun i ↦ (p.1 i, p.2 i)).symm j)
       (congrFun ((emMap (AddMonoidHom.snd A B)).naturality' f fun i ↦ (p.1 i, p.2 i)).symm j))
   hom_inv_id := SModule.hom_ext fun _ _ ↦ rfl; inv_hom_id := SModule.hom_ext fun _ _ ↦ rfl
+
 /-- Canonical product isomorphism $H(A \times B) \cong HA \times HB$ of
 $\mathbb{S}[\pm 1]$-modules. -/
 def emSpmProdIso (A B : Type u) [AddCommGroup A] [AddCommGroup B] :
@@ -297,12 +315,15 @@ def emHomEquiv (A B : Type u) [AddCommMonoid A] [AddCommMonoid B] :
           (congrArg₂ (· + ·) (emHom_coord_eq Φ 2 z 0) (emHom_coord_eq Φ 2 z 1)) },
    emMap, fun Φ ↦ SModule.hom_ext fun k x ↦ funext fun j ↦ (emHom_coord_eq Φ k x j).symm,
    fun _ ↦ AddMonoidHom.ext fun _ ↦ rfl⟩
+
 /-- Forward evaluation of `emHomEquiv` at an element $a \in A$. -/
 @[simp, grind =] lemma emHomEquiv_apply {A B : Type u} [AddCommMonoid A] [AddCommMonoid B]
     (Φ : emSModule A ⟶ emSModule B) (a : A) : emHomEquiv A B Φ a = Φ.app 1 (fun _ ↦ a) 0 := rfl
+
 /-- The inverse of `emHomEquiv` is `emMap`. -/
 @[simp, grind =] lemma emHomEquiv_symm_apply {A B : Type u} [AddCommMonoid A] [AddCommMonoid B]
     (φ : A →+ B) : (emHomEquiv A B).symm φ = emMap φ := rfl
+
 /-- Full and faithful embedding bijection $\mathrm{Hom}_{\mathbb{S}[\pm 1]}(HA, HB) \simeq
 (A \to+ B)$. -/
 def emSpmHomEquiv (A B : Type u) [AddCommGroup A] [AddCommGroup B] :
@@ -310,9 +331,11 @@ def emSpmHomEquiv (A B : Type u) [AddCommGroup A] [AddCommGroup B] :
   ⟨fun Φ ↦ emHomEquiv A B Φ.toHom, emSpmMap,
    fun Φ ↦ SpmModule.Hom.ext ((emHomEquiv A B).left_inv Φ.toHom),
    fun φ ↦ (emHomEquiv A B).right_inv φ⟩
+
 /-- Forward evaluation of `emSpmHomEquiv` factors through `emHomEquiv`. -/
 @[simp, grind =] lemma emSpmHomEquiv_apply {A B : Type u} [AddCommGroup A] [AddCommGroup B]
     (Φ : emSpmModule A ⟶ emSpmModule B) : emSpmHomEquiv A B Φ = emHomEquiv A B Φ.toHom := rfl
+
 /-- The inverse of `emSpmHomEquiv` is `emSpmMap`. -/
 @[simp, grind =] lemma emSpmHomEquiv_symm_apply {A B : Type u} [AddCommGroup A] [AddCommGroup B]
     (φ : A →+ B) : (emSpmHomEquiv A B).symm φ = emSpmMap φ := rfl
@@ -445,9 +468,11 @@ instance instLargeCategory : LargeCategory SAlgebra.{u} where
   Hom := SAlgebra.Hom; id A := ⟨𝟙 A.toSModule, rfl, fun _ _ ↦ rfl⟩
   comp φ ψ := ⟨φ.toHom ≫ ψ.toHom, by simp [φ.map_one, ψ.map_one],
     fun x y ↦ by simp [φ.map_mul, ψ.map_mul]⟩
+
 /-- Underlying $\mathbb{S}$-module morphism of the identity in `SAlgebra`. -/
 @[simp, grind =] lemma id_toHom (A : SAlgebra.{u}) :
     (𝟙 A : A ⟶ A).toHom = 𝟙 A.toSModule := rfl
+
 /-- Underlying $\mathbb{S}$-module morphism of a composite in `SAlgebra`. -/
 @[simp, grind =] lemma comp_toHom {A B C : SAlgebra.{u}} (φ : A ⟶ B) (ψ : B ⟶ C) :
     (φ ≫ ψ).toHom = φ.toHom ≫ ψ.toHom := rfl
@@ -460,11 +485,13 @@ def IsCommSAlgebra (A : SAlgebra.{u}) : Prop :=
   ∀ {k ℓ : ℕ} (x : A.obj k) (y : A.obj ℓ),
     A.map (SegalGammaOp.smashBraiding (SegalGammaOp.mk k) (SegalGammaOp.mk ℓ)).hom
       (A.mul x y) = A.mul y x
+
 /-- Definitional unfolding of `IsCommSAlgebra`. -/
 lemma isCommSAlgebra_def (A : SAlgebra.{u}) :
     IsCommSAlgebra A = ∀ {k ℓ : ℕ} (x : A.obj k) (y : A.obj ℓ),
       A.map (SegalGammaOp.smashBraiding (SegalGammaOp.mk k) (SegalGammaOp.mk ℓ)).hom
         (A.mul x y) = A.mul y x := rfl
+
 /-- Equivalence unfolding `IsCommSAlgebra` into braiding invariance of smash multiplication. -/
 @[simp, grind =] lemma isCommSAlgebra_iff (A : SAlgebra.{u}) :
     IsCommSAlgebra A ↔ ∀ {k ℓ : ℕ} (x : A.obj k) (y : A.obj ℓ),
@@ -492,24 +519,29 @@ def SAlgebra.mulToInternalHom (A : SAlgebra.{u}) :
 @[simp, grind =] lemma SAlgebra.mulToInternalHom_app (A : SAlgebra.{u}) (k : ℕ) (x : A.obj k)
     (ℓ : ℕ) (y : A.obj ℓ) :
     ((A.mulToInternalHom.app k x : A.toSModule ⟶ A.toSModule.shift k)).app ℓ y = A.mul x y := rfl
+
 /-- Smash product of elements in the sphere $\mathbb{S}$-module $\mathbb{S}$. -/
 def sphereMul {k ℓ : ℕ} (x : Fin (k + 1)) (y : Fin (ℓ + 1)) : Fin (k * ℓ + 1) :=
   SegalGammaOp.smashMap (SegalGammaOp.elemMap x) (SegalGammaOp.elemMap y)
     (SegalGammaOp.smashPair 0 0)
+
 /-- Definitional unfolding of `sphereMul`. -/
 lemma sphereMul_def {k ℓ : ℕ} (x : Fin (k + 1)) (y : Fin (ℓ + 1)) :
     sphereMul x y = SegalGammaOp.smashMap (SegalGammaOp.elemMap x) (SegalGammaOp.elemMap y)
       (SegalGammaOp.smashPair 0 0) := rfl
+
 /-- Left basepoint absorption for `sphereMul`. -/
 @[simp, grind =] lemma sphereMul_zero_left {k ℓ : ℕ} (y : Fin (ℓ + 1)) :
     sphereMul (0 : Fin (k + 1)) y = 0 := by
   rw [sphereMul_def, SegalGammaOp.elemMap_zero_eq_zeroHom, SegalGammaOp.smashMap_zeroHom_left,
     SegalGammaOp.zeroHom_apply]
+
 /-- Right basepoint absorption for `sphereMul`. -/
 @[simp, grind =] lemma sphereMul_zero_right {k ℓ : ℕ} (x : Fin (k + 1)) :
     sphereMul x (0 : Fin (ℓ + 1)) = 0 := by
   rw [sphereMul_def, SegalGammaOp.elemMap_zero_eq_zeroHom, SegalGammaOp.smashMap_zeroHom_right,
     SegalGammaOp.zeroHom_apply]
+
 /-- On non-basepoint elements, `sphereMul` agrees with `SegalGammaOp.smashPair`. -/
 @[simp, grind =] lemma sphereMul_succ_succ {k ℓ : ℕ} (i : Fin k) (j : Fin ℓ) :
     sphereMul i.succ j.succ = SegalGammaOp.smashPair i j :=
@@ -523,16 +555,19 @@ lemma sphereMul_naturality {k₁ k₂ ℓ₁ ℓ₂ : ℕ}
   change (SegalGammaOp.smashMap (SegalGammaOp.elemMap x) (SegalGammaOp.elemMap y) ≫
     SegalGammaOp.smashMap f g) (SegalGammaOp.smashPair 0 0) = _
   rw [← SegalGammaOp.smashMap_comp, SegalGammaOp.elemMap_comp, SegalGammaOp.elemMap_comp]; rfl
+
 /-- Left unitality of `sphereMul` along `SegalGammaOp.smashLeftUnitor`. -/
 lemma sphereMul_one_left {ℓ : ℕ} (y : Fin (ℓ + 1)) :
     (SegalGammaOp.smashLeftUnitor (SegalGammaOp.mk ℓ)).hom (sphereMul (0 : Fin 1).succ y) = y :=
   Fin.cases (by simp)
     (fun _ ↦ by rw [sphereMul_succ_succ, SegalGammaOp.smashLeftUnitor_hom_smashPair]) y
+
 /-- Right unitality of `sphereMul` along `SegalGammaOp.smashRightUnitor`. -/
 lemma sphereMul_one_right {k : ℕ} (x : Fin (k + 1)) :
     (SegalGammaOp.smashRightUnitor (SegalGammaOp.mk k)).hom (sphereMul x (0 : Fin 1).succ) = x :=
   Fin.cases (by simp)
     (fun _ ↦ by rw [sphereMul_succ_succ, SegalGammaOp.smashRightUnitor_hom_smashPair]) x
+
 /-- Associativity of `sphereMul` along `SegalGammaOp.smashAssociator`. -/
 lemma sphereMul_assoc {k ℓ m : ℕ} (x : Fin (k + 1)) (y : Fin (ℓ + 1)) (z : Fin (m + 1)) :
     (SegalGammaOp.smashAssociator (SegalGammaOp.mk k) (SegalGammaOp.mk ℓ) (SegalGammaOp.mk m)).hom
@@ -541,6 +576,7 @@ lemma sphereMul_assoc {k ℓ m : ℕ} (x : Fin (k + 1)) (y : Fin (ℓ + 1)) (z :
     rw [sphereMul_succ_succ, SegalGammaOp.smashPair_def i j, sphereMul_succ_succ,
       SegalGammaOp.smashAssociator_hom_smashPair, sphereMul_succ_succ,
       SegalGammaOp.smashPair_def j r, sphereMul_succ_succ]) z) y) x
+
 /-- Commutativity of `sphereMul` along `SegalGammaOp.smashBraiding`. -/
 lemma sphereMul_braiding {k ℓ : ℕ} (x : Fin (k + 1)) (y : Fin (ℓ + 1)) :
     (SegalGammaOp.smashBraiding (SegalGammaOp.mk k) (SegalGammaOp.mk ℓ)).hom (sphereMul x y) =
@@ -555,11 +591,13 @@ def sphereSAlgebra : SAlgebra.{0} where
   mul_zero_left := sphereMul_zero_left; mul_zero_right := sphereMul_zero_right
   mul_naturality := sphereMul_naturality; one_mul := sphereMul_one_left
   mul_one := sphereMul_one_right; mul_assoc := sphereMul_assoc
+
 /-- Underlying $\mathbb{S}$-module of `sphereSAlgebra` is `sphereSModule`. -/
 @[simp, grind =] lemma sphereSAlgebra_toSModule : sphereSAlgebra.toSModule = sphereSModule := rfl
 
 /-- The sphere $\mathbb{S}$-algebra $\mathbb{S}$ is commutative. -/
 theorem isCommSAlgebra_sphereSAlgebra : IsCommSAlgebra sphereSAlgebra := sphereMul_braiding
+
 /-- Smash multiplication on `SpmElem` multiplying signs in `SignType` and indices via
 `sphereMul`. -/
 def SpmElem.mul {k ℓ : ℕ} : SpmElem k → SpmElem ℓ → SpmElem (k * ℓ)
@@ -568,6 +606,7 @@ def SpmElem.mul {k ℓ : ℕ} : SpmElem k → SpmElem ℓ → SpmElem (k * ℓ)
       SpmElem.mkSign 1 (SegalGammaOp.smashPair i j)
   | SpmElem.pos i, SpmElem.neg j | SpmElem.neg i, SpmElem.pos j =>
       SpmElem.mkSign (-1) (SegalGammaOp.smashPair i j)
+
 /-- Compatibility of `SpmElem.mul` with `SpmElem.mkSign`, `SignType` multiplication, and
 `sphereMul`. -/
 @[simp, grind =] lemma SpmElem.mul_mkSign {k ℓ : ℕ} (c₁ c₂ : SignType) (x : Fin (k + 1))
@@ -609,6 +648,7 @@ def spmSAlgebra : SAlgebra.{0} where
     rw [SpmElem.mul_mkSign, SpmElem.mul_mkSign, SpmElem.mul_mkSign, SpmElem.mul_mkSign,
       SpmElem.map_mkSign, mul_assoc]
     exact congrArg (SpmElem.mkSign _) (sphereMul_assoc x y z)
+
 /-- Underlying $\mathbb{S}$-module of `spmSAlgebra` is `spmSModule`. -/
 @[simp, grind =] lemma spmSAlgebra_toSModule : spmSAlgebra.toSModule = spmSModule := rfl
 
@@ -620,6 +660,7 @@ theorem isCommSAlgebra_spmSAlgebra : IsCommSAlgebra spmSAlgebra := fun {k ℓ} w
     SpmElem.mul (SpmElem.mkSign c₂ y) (SpmElem.mkSign c₁ x)
   rw [SpmElem.mul_mkSign, SpmElem.map_mkSign, SpmElem.mul_mkSign, mul_comm c₁ c₂]
   exact congrArg (SpmElem.mkSign _) (sphereMul_braiding x y)
+
 /-- Eilenberg--MacLane $\mathbb{S}$-algebra $HR$ of a semiring $R$, with smash multiplication
 $(x \wedge y)_{(i, j)} = x_i y_j$. -/
 def emSAlgebra (R : Type u) [Semiring R] : SAlgebra.{u} where
@@ -684,9 +725,11 @@ def emSAlgebra (R : Type u) [Semiring R] : SAlgebra.{u} where
     obtain ⟨⟨i, jr⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨j, r⟩, rfl⟩ := finProdFinEquiv.surjective jr
     exact (emMapFun_of_equiv e hf _ _).trans (by simp [e, mul_assoc])
+
 /-- Underlying $\mathbb{S}$-module of `emSAlgebra` is `emSModule`. -/
 @[simp, grind =] lemma emSAlgebra_toSModule (R : Type u) [Semiring R] :
     (emSAlgebra R).toSModule = emSModule R := rfl
+
 /-- Evaluation of smash multiplication in `emSAlgebra` at a product index. -/
 @[simp, grind =] lemma emSAlgebra_mul_finProdFinEquiv {R : Type u} [Semiring R] {k ℓ : ℕ}
     (x : Fin k → R) (y : Fin ℓ → R) (i : Fin k) (j : Fin ℓ) :
@@ -717,17 +760,20 @@ theorem isCommSAlgebra_emSAlgebra (R : Type u) [CommSemiring R] :
   obtain ⟨⟨j, i⟩, rfl⟩ := finProdFinEquiv.surjective p
   exact (emSAlgebra_map_braiding x y j i).trans
     ((mul_comm (x i) (y j)).trans (emSAlgebra_mul_finProdFinEquiv y x j i).symm)
+
 /-- Non-vacuity witness for `IsCommSAlgebra`: the sphere $\mathbb{S}$-algebra has a nontrivial
 level-$1$ carrier and is commutative. -/
 theorem exists_isCommSAlgebra :
     ∃ (A : SAlgebra.{0}), Nontrivial (A.obj 1) ∧ IsCommSAlgebra A :=
   ⟨sphereSAlgebra, ⟨⟨(0 : Fin 2), (1 : Fin 2), Fin.zero_ne_one⟩⟩, isCommSAlgebra_sphereSAlgebra⟩
+
 /-- At level $1_+$, the Eilenberg--MacLane $\mathbb{S}$-algebra $H(\mathrm{End}_+(\mathbb{Z} \times
 \mathbb{Z}))$ is nontrivial. -/
 theorem nontrivial_emSAlgebra_end_int_prod :
     Nontrivial ((emSAlgebra (AddMonoid.End (ℤ × ℤ))).obj 1) :=
   ⟨⟨(0 : Fin 1 → _), (fun _ ↦ 1 : Fin 1 → _), fun h ↦
     zero_ne_one (congrArg (fun f : AddMonoid.End (ℤ × ℤ) ↦ (f (1, 0)).1) (congrFun h 0))⟩⟩
+
 /-- For the noncommutative additive endomorphism ring $R = \mathrm{End}_+(\mathbb{Z} \times
 \mathbb{Z})$, the Eilenberg--MacLane $\mathbb{S}$-algebra $HR$ is not commutative. -/
 theorem not_isCommSAlgebra_emSAlgebra_end_int_prod :
@@ -738,6 +784,7 @@ theorem not_isCommSAlgebra_emSAlgebra_end_int_prod :
     (finProdFinEquiv ((0 : Fin 1), (0 : Fin 1)))
   rw [emSAlgebra_map_braiding, emSAlgebra_mul_finProdFinEquiv] at heq
   exact one_ne_zero (congrArg (fun f : AddMonoid.End (ℤ × ℤ) ↦ (f (0, 1)).1) heq)
+
 /-- Non-tautology witness for `IsCommSAlgebra` via `AddMonoid.End` on $\mathbb{Z} \times
 \mathbb{Z}$. -/
 theorem exists_not_isCommSAlgebra :
@@ -751,9 +798,11 @@ def SpmElem.toEm (R : Type*) [Ring R] {k : ℕ} : SpmElem k → (Fin k → R)
   | SpmElem.zero => 0
   | SpmElem.pos i => fun i' ↦ if i = i' then 1 else 0
   | SpmElem.neg i => fun i' ↦ if i = i' then -1 else 0
+
 /-- `SpmElem.toEm` sends `SpmElem.zero` to the zero tuple. -/
 @[simp, grind =] lemma SpmElem.toEm_zero (R : Type*) [Ring R] {k : ℕ} :
     SpmElem.toEm R (SpmElem.zero : SpmElem k) = 0 := rfl
+
 /-- Evaluation of `SpmElem.toEm` on elements constructed via `SpmElem.mkSign`. -/
 @[simp, grind =] lemma SpmElem.toEm_mkSign (R : Type*) [Ring R] {k : ℕ} (c : SignType)
     (x : Fin (k + 1)) (i' : Fin k) :
@@ -794,8 +843,10 @@ def spmToEmSAlgebraHom (R : Type) [Ring R] : SAlgebra.Hom spmSAlgebra (emSAlgebr
 /-- Level-$k$ action of `spmToEmSAlgebraHom` evaluates `SpmElem.toEm`. -/
 @[simp, grind =] lemma spmToEmSAlgebraHom_toHom_app (R : Type) [Ring R] (k : ℕ) (w : SpmElem k) :
     (spmToEmSAlgebraHom R).toHom.app k w = SpmElem.toEm R w := rfl
+
 /-- Canonical $\mathbb{S}$-algebra morphism $\mathbb{S}[\pm 1] \longrightarrow H\mathbb{Z}$. -/
 def spmToIntSAlgebraHom : SAlgebra.Hom spmSAlgebra (emSAlgebra ℤ) := spmToEmSAlgebraHom ℤ
+
 /-- Canonical $\mathbb{S}$-algebra morphism $\mathbb{S}[\pm 1] \longrightarrow H\mathbb{R}$. -/
 noncomputable def spmToRealSAlgebraHom : SAlgebra.Hom spmSAlgebra (emSAlgebra ℝ) :=
   spmToEmSAlgebraHom ℝ
@@ -810,9 +861,11 @@ universe u
 additive commutative group $A$. -/
 def IsNormBounded {A : Type u} [SeminormedAddCommGroup A] (r : ℝ) {k : ℕ} (x : Fin k → A) : Prop :=
   ∑ i : Fin k, ‖x i‖ ≤ r
+
 /-- Definitional unfolding of `IsNormBounded`. -/
 lemma isNormBounded_def {A : Type u} [SeminormedAddCommGroup A] (r : ℝ) {k : ℕ} (x : Fin k → A) :
     IsNormBounded r x = (∑ i : Fin k, ‖x i‖ ≤ r) := rfl
+
 /-- Equivalence unfolding `IsNormBounded` into the $\ell^1$-norm inequality. -/
 @[simp, grind =] lemma isNormBounded_iff {A : Type u} [SeminormedAddCommGroup A] (r : ℝ) {k : ℕ}
     (x : Fin k → A) : IsNormBounded r x ↔ ∑ i : Fin k, ‖x i‖ ≤ r := Iff.rfl
@@ -821,13 +874,16 @@ lemma isNormBounded_def {A : Type u} [SeminormedAddCommGroup A] (r : ℝ) {k : �
 theorem isNormBounded_two_one_neg_one_real :
     IsNormBounded 2 (Fin.cases (1 : ℝ) fun _ : Fin 1 ↦ (-1 : ℝ)) := by
   rw [isNormBounded_iff, sum_fin_two]; change ‖(1 : ℝ)‖ + ‖(-1 : ℝ)‖ ≤ 2; norm_num
+
 /-- In $\mathbb{R}^2$, the tuple $(2, 2)$ does not satisfy the $\ell^1$-norm bound $2$. -/
 theorem not_isNormBounded_two_two_two_real : ¬ IsNormBounded 2 (fun _ : Fin 2 ↦ (2 : ℝ)) := by
   rw [isNormBounded_iff, sum_fin_two]; norm_num
+
 /-- Non-vacuity witness for `IsNormBounded` on distinct real coordinates $(1, -1)$ at $r = 2$. -/
 theorem exists_isNormBounded_real : ∃ x : Fin 2 → ℝ, x 0 ≠ x 1 ∧ IsNormBounded 2 x :=
   ⟨Fin.cases (1 : ℝ) fun _ : Fin 1 ↦ (-1 : ℝ), by change (1 : ℝ) ≠ -1; norm_num,
     isNormBounded_two_one_neg_one_real⟩
+
 /-- Non-tautology witness for `IsNormBounded`: $(2, 2) \in \mathbb{R}^2$ violates the bound $2$. -/
 theorem exists_not_isNormBounded_real : ∃ x : Fin 2 → ℝ, ¬ IsNormBounded 2 x :=
   ⟨fun _ ↦ 2, not_isNormBounded_two_two_two_real⟩
@@ -837,12 +893,15 @@ namespace IsNormBounded
 /-- The zero tuple satisfies `IsNormBounded` for any $r \ge 0$. -/
 lemma zero {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} (hr : 0 ≤ r) (k : ℕ) :
     IsNormBounded r (0 : Fin k → A) := by simpa [isNormBounded_iff] using hr
+
 /-- Any radius witnessing `IsNormBounded` is nonnegative. -/
 lemma nonneg {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} {k : ℕ} {x : Fin k → A}
     (hx : IsNormBounded r x) : 0 ≤ r := (Finset.sum_nonneg fun i _ ↦ norm_nonneg (x i)).trans hx
+
 /-- Monotonicity of `IsNormBounded` with respect to the radius bound $r$. -/
 lemma mono {A : Type u} [SeminormedAddCommGroup A] {r₁ r₂ : ℝ} (h : r₁ ≤ r₂) {k : ℕ}
     {x : Fin k → A} (hx : IsNormBounded r₁ x) : IsNormBounded r₂ x := hx.trans h
+
 /-- Pointwise negation preserves `IsNormBounded`. -/
 lemma neg {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} {k : ℕ} {x : Fin k → A}
     (hx : IsNormBounded r x) : IsNormBounded r (fun i ↦ -(x i)) := by
@@ -852,6 +911,7 @@ lemma neg {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} {k : ℕ} {x : Fin k
 theorem signAct {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} {k : ℕ} (c : Fin k → SignType)
     {x : Fin k → A} (hx : IsNormBounded r x) : IsNormBounded r (fun i ↦ (c i).act (x i)) :=
   (Finset.sum_le_sum fun i _ ↦ SignType.norm_act_le (c i) (x i)).trans hx
+
 /-- Fiber-sum pushforward `emMapFun` preserves $\ell^1$-norm bounds. -/
 theorem emMapFun {A : Type u} [SeminormedAddCommGroup A] {r : ℝ} {k ℓ : ℕ}
     (f : SegalGammaOp.mk k ⟶ SegalGammaOp.mk ℓ) {x : Fin k → A} (hx : IsNormBounded r x) :
@@ -887,6 +947,7 @@ theorem emSAlgebra_mul {R : Type u} [SeminormedRing R] {r₁ r₂ : ℝ} {k ℓ 
     _ = (∑ i : Fin k, ‖x i‖) * ∑ j : Fin ℓ, ‖y j‖ := by
         rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ (Finset.mul_sum _ _ _).symm
     _ ≤ r₁ * r₂ := mul_le_mul hx hy (Finset.sum_nonneg fun j _ ↦ norm_nonneg (y j)) hx.nonneg
+
 /-- Ratio-rescaled smash submultiplicativity $\|HR\|_{s / r}(k_+) \times \|HR\|_r(\ell_+) \to
 \|HR\|_s((k \cdot \ell)_+)$ for $r > 0$. -/
 theorem emSAlgebra_mul_div {R : Type u} [SeminormedRing R] {r s : ℝ} (hr : 0 < r) {k ℓ : ℕ}
@@ -904,6 +965,7 @@ def normSubSpmModule (A : Type u) [SeminormedAddCommGroup A] (r : ℝ) (hr : 0 �
   zero_mem' k := IsNormBounded.zero hr k
   map_mem' {_ _} f {_} hx := hx.emMapFun f
   neg_mem' hx := hx.neg
+
 /-- Membership criterion for `normSubSpmModule` by the $\ell^1$-norm bound. -/
 @[simp, grind =] lemma mem_normSubSpmModule_iff {A : Type u} [SeminormedAddCommGroup A] {r : ℝ}
     (hr : 0 ≤ r) {k : ℕ} {x : (emSpmModule A).obj k} :
@@ -918,10 +980,12 @@ def normSubObjOneEquiv (A : Type u) [SeminormedAddCommGroup A] (r : ℝ) (hr : 0
    fun a ↦ ⟨fun _ ↦ a.1, by
     change ∑ i : Fin 1, ‖a.1‖ ≤ r; rw [Finset.univ_unique, Finset.sum_singleton]; exact a.2⟩,
    fun x ↦ Subtype.ext (funext fun i ↦ congrArg x.1 (Subsingleton.elim 0 i)), fun _ ↦ rfl⟩
+
 /-- Underlying value of `normSubObjOneEquiv` evaluates at coordinate $0$. -/
 @[simp, grind =] lemma normSubObjOneEquiv_coe {A : Type u} [SeminormedAddCommGroup A] {r : ℝ}
     (hr : 0 ≤ r) (x : (normSubSpmModule A r hr).toSpmModule.obj 1) :
     (normSubObjOneEquiv A r hr x).1 = x.1 0 := rfl
+
 /-- Underlying value of the inverse of `normSubObjOneEquiv` is the constant $1$-tuple. -/
 @[simp, grind =] lemma normSubObjOneEquiv_symm_coe {A : Type u} [SeminormedAddCommGroup A] {r : ℝ}
     (hr : 0 ≤ r) (a : {a : A // ‖a‖ ≤ r}) (i : Fin 1) :
@@ -931,6 +995,7 @@ def normSubObjOneEquiv (A : Type u) [SeminormedAddCommGroup A] (r : ℝ) (hr : 0
 theorem normSubSpmModule_mono (A : Type u) [SeminormedAddCommGroup A] {r₁ r₂ : ℝ}
     (hr₁ : 0 ≤ r₁) (hr₂ : 0 ≤ r₂) (h : r₁ ≤ r₂) :
     normSubSpmModule A r₁ hr₁ ≤ normSubSpmModule A r₂ hr₂ := fun _ _ hx ↦ hx.mono h
+
 /-- Partial sum characterization in $\|HA\|_r$: a $k$-tuple of level-$1$ elements sums to $s$ in
 $\|HA\|_r$ if and only if $\sum_j \|x_j\| \le r$ and $s = \sum_j x_j$. -/
 theorem normSubSpmModule_isPartialSum_iff {A : Type u} [SeminormedAddCommGroup A] {r : ℝ}
@@ -956,6 +1021,7 @@ theorem normSubSpmModule_eq_bot_of_zero (A : Type u) [NormedAddCommGroup A] :
   have h0 := le_antisymm hx (Finset.sum_nonneg fun i _ ↦ norm_nonneg (x i))
   have hall := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ norm_nonneg (x i)).mp h0
   exact funext fun i ↦ norm_eq_zero.mp (hall i (Finset.mem_univ i))
+
 /-- Integer floor invariance: for every real $r \ge 0$, $\|H\mathbb{Z}\|_r =
 \|H\mathbb{Z}\|_{\lfloor r \rfloor_+}$. -/
 theorem normSubSpmModule_int_eq_floor (r : ℝ) (hr : 0 ≤ r) :
@@ -965,6 +1031,7 @@ theorem normSubSpmModule_int_eq_floor (r : ℝ) (hr : 0 ≤ r) :
     rw [Nat.cast_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Int.norm_eq_abs, ← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
   rw [hcast, ← Nat.le_floor_iff hr, Nat.cast_le]
+
 /-- Preimage of $\|HB\|_r$ along $H\phi$ for a norm-preserving homomorphism $\phi : A \to+ B$ is
 $\|HA\|_r$. -/
 theorem normSubSpmModule_comap_of_norm_eq {A B : Type u} [SeminormedAddCommGroup A]
@@ -999,6 +1066,7 @@ noncomputable def normMulToInternalHom (R : Type u) [SeminormedRing R] {r s : �
       (normSubSpmModule R r hr.le).toSModule ⟶
         ((normSubSpmModule R s hs).toSModule).shift k)).app ℓ y).1 =
       (emSAlgebra R).mul x.1 y.1 := rfl
+
 /-- Upgrade of `normMulToInternalHom` to an $\mathbb{S}[\pm 1]$-module morphism. -/
 noncomputable def normMulToInternalSpmHom (R : Type u) [SeminormedRing R] {r s : ℝ}
     (hr : 0 < r) (hs : 0 ≤ s) :
@@ -1017,6 +1085,7 @@ noncomputable def normMulToInternalSpmHom (R : Type u) [SeminormedRing R] {r s :
             M₂.toSModule ⟶ M₃.toSModule.shift k)).app ℓ y).1 p =
           -(x.1 (finProdFinEquiv.symm p).1 * y.1 (finProdFinEquiv.symm p).2) := rfl
       rw [h1, h2]; exact neg_mul _ _))
+
 /-- Underlying $\mathbb{S}$-module morphism of `normMulToInternalSpmHom` is
 `normMulToInternalHom`. -/
 @[simp, grind =] lemma normMulToInternalSpmHom_toHom (R : Type u) [SeminormedRing R] {r s : ℝ}

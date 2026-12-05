@@ -60,32 +60,41 @@ variable {R m : Type*} [CommSemiring R] [Fintype m]
 
 /-- The *quantum Rényi 0-entropy* (Hartley / max-entropy) `S₀(ρ) = log(rank ρ)` (in nats). -/
 def zeroEntropy (ρ : Matrix m m R) : ℝ := Real.log (ρ.rank : ℝ)
+
 /-- Definitional expansion of `Matrix.zeroEntropy`. -/
 theorem zeroEntropy_def (ρ : Matrix m m R) : ρ.zeroEntropy = Real.log (ρ.rank : ℝ) := by rfl
+
 /-- The base-2 *quantum Rényi 0-entropy* `S₀,₂(ρ) = log(rank ρ) / log 2` (in bits). -/
 def zeroEntropyTwo (ρ : Matrix m m R) : ℝ := Real.log (ρ.rank : ℝ) / Real.log 2
+
 /-- Definitional expansion of `Matrix.zeroEntropyTwo`. -/
 theorem zeroEntropyTwo_def (ρ : Matrix m m R) :
     ρ.zeroEntropyTwo = Real.log (ρ.rank : ℝ) / Real.log 2 := by rfl
+
 /-- Base-2 quantum Rényi 0-entropy equals natural-logarithm 0-entropy divided by `log 2`. -/
 theorem zeroEntropyTwo_eq_div_log_two (ρ : Matrix m m R) :
     ρ.zeroEntropyTwo = ρ.zeroEntropy / Real.log 2 := by rfl
+
 /-- The zero matrix has quantum Rényi 0-entropy `0`. -/
 @[simp] theorem zeroEntropy_zero [Nontrivial R] : (0 : Matrix m m R).zeroEntropy = 0 := by
   have h0 : (0 : Matrix m m R).rank = 0 := by
     rw [Matrix.rank, mulVecLin_zero, LinearMap.range_zero, finrank_bot]
   rw [zeroEntropy_def, h0, Nat.cast_zero, Real.log_zero]
+
 /-- The zero matrix has base-2 quantum Rényi 0-entropy `0`. -/
 @[simp] theorem zeroEntropyTwo_zero [Nontrivial R] : (0 : Matrix m m R).zeroEntropyTwo = 0 := by
   rw [zeroEntropyTwo_eq_div_log_two, zeroEntropy_zero, zero_div]
+
 /-- Any matrix of positive rank has nonnegative quantum Rényi 0-entropy. -/
 theorem zeroEntropy_nonneg_of_rank_pos {ρ : Matrix m m R} (h : 1 ≤ ρ.rank) :
     0 ≤ ρ.zeroEntropy := by
   rw [zeroEntropy_def]; exact Real.log_nonneg (by exact_mod_cast h)
+
 /-- Any matrix of positive rank has nonnegative base-2 quantum Rényi 0-entropy. -/
 theorem zeroEntropyTwo_nonneg_of_rank_pos {ρ : Matrix m m R} (h : 1 ≤ ρ.rank) :
     0 ≤ ρ.zeroEntropyTwo :=
   div_nonneg (zeroEntropy_nonneg_of_rank_pos h) (Real.log_pos one_lt_two).le
+
 /-- Every density matrix over an `RCLike` field has rank at least `1`. -/
 theorem IsDensityMatrix.rank_pos {𝕜 : Type*} [RCLike 𝕜] {ρ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) : 1 ≤ ρ.rank := by
@@ -100,14 +109,17 @@ theorem IsDensityMatrix.rank_pos {𝕜 : Type*} [RCLike 𝕜] {ρ : Matrix m m �
       hrange ▸ LinearMap.mem_range_self ρ.mulVecLin (Pi.single j 1)
     simpa using hmem
   simpa [mulVecLin_apply, mulVec_single] using congr_fun hj i
+
 /-- Every density matrix has nonnegative quantum Rényi 0-entropy. -/
 theorem IsDensityMatrix.zeroEntropy_nonneg {𝕜 : Type*} [RCLike 𝕜] {ρ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) : 0 ≤ ρ.zeroEntropy :=
   zeroEntropy_nonneg_of_rank_pos hρ.rank_pos
+
 /-- Every density matrix has nonnegative base-2 quantum Rényi 0-entropy. -/
 theorem IsDensityMatrix.zeroEntropyTwo_nonneg {𝕜 : Type*} [RCLike 𝕜] {ρ : Matrix m m 𝕜}
     (hρ : ρ.IsDensityMatrix) : 0 ≤ ρ.zeroEntropyTwo :=
   zeroEntropyTwo_nonneg_of_rank_pos hρ.rank_pos
+
 /-- Quantum Rényi 0-entropy is bounded above by `log (card m)`. -/
 theorem zeroEntropy_le_log_card [StrongRankCondition R] (ρ : Matrix m m R) :
     ρ.zeroEntropy ≤ Real.log (Fintype.card m) := by
@@ -115,26 +127,31 @@ theorem zeroEntropy_le_log_card [StrongRankCondition R] (ρ : Matrix m m R) :
   rcases Nat.eq_zero_or_pos ρ.rank with h0 | hpos
   · rw [h0, Nat.cast_zero, Real.log_zero]; exact Real.log_natCast_nonneg _
   · exact Real.log_le_log (Nat.cast_pos.mpr hpos) (Nat.cast_le.mpr (Matrix.rank_le_card_width ρ))
+
 /-- Base-2 quantum Rényi 0-entropy is bounded above by `log (card m) / log 2`. -/
 theorem zeroEntropyTwo_le_log_card [StrongRankCondition R] (ρ : Matrix m m R) :
     ρ.zeroEntropyTwo ≤ Real.log (Fintype.card m) / Real.log 2 :=
   div_le_div_of_nonneg_right (zeroEntropy_le_log_card ρ) (Real.log_pos one_lt_two).le
+
 /-- Quantum Rényi 0-entropy is additive under Kronecker products of nonzero-rank matrices. -/
 theorem zeroEntropy_kronecker {K n : Type*} [Field K] [Fintype n] {A : Matrix m m K}
     {B : Matrix n n K} (hA : 1 ≤ A.rank) (hB : 1 ≤ B.rank) :
     (A ⊗ₖ B).zeroEntropy = A.zeroEntropy + B.zeroEntropy := by
   rw [zeroEntropy_def, zeroEntropy_def, zeroEntropy_def, Matrix.rank_kronecker, Nat.cast_mul,
     Real.log_mul (by positivity) (by positivity)]
+
 /-- Base-2 quantum Rényi 0-entropy is additive under Kronecker products of nonzero-rank matrices. -/
 theorem zeroEntropyTwo_kronecker {K n : Type*} [Field K] [Fintype n] {A : Matrix m m K}
     {B : Matrix n n K} (hA : 1 ≤ A.rank) (hB : 1 ≤ B.rank) :
     (A ⊗ₖ B).zeroEntropyTwo = A.zeroEntropyTwo + B.zeroEntropyTwo := by
   rw [zeroEntropyTwo_eq_div_log_two, zeroEntropyTwo_eq_div_log_two, zeroEntropyTwo_eq_div_log_two,
     zeroEntropy_kronecker hA hB, add_div]
+
 /-- Reindexing rows and columns along an equivalence preserves quantum Rényi 0-entropy. -/
 @[simp, grind =] theorem zeroEntropy_submatrix_equiv {n : Type*} [Fintype n] (e : n ≃ m)
     (ρ : Matrix m m R) : (ρ.submatrix e e).zeroEntropy = ρ.zeroEntropy := by
   rw [zeroEntropy_def, zeroEntropy_def, Matrix.rank_submatrix]
+
 /-- Reindexing rows and columns along an equivalence preserves base-2 quantum Rényi 0-entropy. -/
 @[simp, grind =] theorem zeroEntropyTwo_submatrix_equiv {n : Type*} [Fintype n] (e : n ≃ m)
     (ρ : Matrix m m R) : (ρ.submatrix e e).zeroEntropyTwo = ρ.zeroEntropyTwo := by
@@ -151,21 +168,26 @@ right. -/
 def piSplitSubset [DecidableEq ι] (S : Finset ι) (α : ι → Type*) :
     (∀ j, α j) ≃ (∀ j : {j : ι // j ∉ S}, α j) × (∀ j : S, α j.1) :=
   (Equiv.piEquivPiSubtypeProd (· ∈ S) α).trans (Equiv.prodComm _ _)
+
 /-- Definitional expansion of `Matrix.piSplitSubset`. -/
 theorem piSplitSubset_def [DecidableEq ι] (S : Finset ι) (α : ι → Type*) :
     piSplitSubset S α = (Equiv.piEquivPiSubtypeProd (· ∈ S) α).trans (Equiv.prodComm _ _) := by
   rfl
+
 /-- First projection of `Matrix.piSplitSubset` restricts to sites outside `S`. -/
 @[simp, grind =] theorem piSplitSubset_apply_fst [DecidableEq ι] (S : Finset ι) (σ : ∀ j, α j) :
     (piSplitSubset S α σ).1 = fun j : {j : ι // j ∉ S} ↦ σ j.1 := by rfl
+
 /-- Second projection of `Matrix.piSplitSubset` restricts to sites in `S`. -/
 @[simp, grind =] theorem piSplitSubset_apply_snd [DecidableEq ι] (S : Finset ι) (σ : ∀ j, α j) :
     (piSplitSubset S α σ).2 = fun j : S ↦ σ j.1 := by rfl
+
 /-- Evaluating `(piSplitSubset S α).symm (τ, a)` at `j ∈ S` recovers `a ⟨j, hj⟩`. -/
 @[simp, grind =] theorem piSplitSubset_symm_apply_mem [DecidableEq ι] {S : Finset ι} {j : ι}
     (hj : j ∈ S) (τ : ∀ k : {k : ι // k ∉ S}, α k) (a : ∀ k : S, α k.1) :
     (piSplitSubset S α).symm (τ, a) j = a ⟨j, hj⟩ := by
   simp [piSplitSubset_def, Equiv.piEquivPiSubtypeProd, hj]
+
 /-- Evaluating `(piSplitSubset S α).symm (τ, a)` at `j ∉ S` recovers `τ ⟨j, hj⟩`. -/
 @[simp, grind =] theorem piSplitSubset_symm_apply_not_mem [DecidableEq ι] {S : Finset ι} {j : ι}
     (hj : j ∉ S) (τ : ∀ k : {k : ι // k ∉ S}, α k) (a : ∀ k : S, α k.1) :
@@ -178,11 +200,13 @@ variable [Fintype ι] [DecidableEq ι] [∀ j, Fintype (α j)]
 def subMarginal {R : Type*} [AddCommMonoid R] (S : Finset ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) : Matrix (∀ j : S, α j.1) (∀ j : S, α j.1) R :=
   partialTraceLeft (Γ.submatrix (piSplitSubset S α).symm (piSplitSubset S α).symm)
+
 /-- Definitional expansion of `Matrix.subMarginal`. -/
 theorem subMarginal_def {R : Type*} [AddCommMonoid R] (S : Finset ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     subMarginal S Γ =
       partialTraceLeft (Γ.submatrix (piSplitSubset S α).symm (piSplitSubset S α).symm) := by rfl
+
 /-- Entrywise expansion of `Matrix.subMarginal`. -/
 @[simp, grind =] theorem subMarginal_apply {R : Type*} [AddCommMonoid R] (S : Finset ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) (a b : ∀ j : S, α j.1) :
@@ -190,48 +214,58 @@ theorem subMarginal_def {R : Type*} [AddCommMonoid R] (S : Finset ι)
       ∑ τ : ∀ j : {j : ι // j ∉ S}, α j,
         Γ ((piSplitSubset S α).symm (τ, a)) ((piSplitSubset S α).symm (τ, b)) := by
   simp [subMarginal_def, partialTraceLeft_apply]
+
 /-- The subset marginal of the zero matrix is zero. -/
 @[simp] theorem subMarginal_zero {R : Type*} [AddCommMonoid R] (S : Finset ι) :
     subMarginal S (0 : Matrix (∀ j, α j) (∀ j, α j) R) = 0 := by ext a b; simp
+
 /-- Subset marginalization is additive. -/
 @[simp] theorem subMarginal_add {R : Type*} [AddCommMonoid R] (S : Finset ι)
     (Γ₁ Γ₂ : Matrix (∀ j, α j) (∀ j, α j) R) :
     subMarginal S (Γ₁ + Γ₂) = subMarginal S Γ₁ + subMarginal S Γ₂ := by
   ext a b; simp [Finset.sum_add_distrib]
+
 /-- Subset marginalization preserves subtraction. -/
 @[simp] theorem subMarginal_sub {R : Type*} [AddCommGroup R] (S : Finset ι)
     (Γ₁ Γ₂ : Matrix (∀ j, α j) (∀ j, α j) R) :
     subMarginal S (Γ₁ - Γ₂) = subMarginal S Γ₁ - subMarginal S Γ₂ := by
   ext a b; simp [Finset.sum_sub_distrib]
+
 /-- Subset marginalization commutes with scalar multiplication. -/
 @[simp] theorem subMarginal_smul {S' R : Type*} [AddCommMonoid R] [DistribSMul S' R] (S : Finset ι)
     (c : S') (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     subMarginal S (c • Γ) = c • subMarginal S Γ := by ext a b; simp [Finset.smul_sum]
+
 /-- Subset marginalization commutes with conjugate transposition. -/
 @[simp] theorem subMarginal_conjTranspose {R : Type*} [AddCommMonoid R] [StarAddMonoid R]
     (S : Finset ι) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     subMarginal S Γᴴ = (subMarginal S Γ)ᴴ := by ext a b; simp [star_sum]
+
 /-- Taking a subset marginal preserves the matrix trace. -/
 @[simp] theorem trace_subMarginal {R : Type*} [AddCommMonoid R] (S : Finset ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) : (subMarginal S Γ).trace = Γ.trace := by
   rw [subMarginal_def, trace_partialTraceLeft]
   simp only [trace, diag_apply, submatrix_apply]
   exact Equiv.sum_comp (piSplitSubset S α).symm fun σ ↦ Γ σ σ
+
 /-- The subset marginal of a Hermitian matrix is Hermitian. -/
 theorem IsHermitian.subMarginal {R : Type*} [AddCommMonoid R] [StarAddMonoid R] {S : Finset ι}
     {Γ : Matrix (∀ j, α j) (∀ j, α j) R} (hΓ : Γ.IsHermitian) :
     (Matrix.subMarginal S Γ).IsHermitian := by
   rw [IsHermitian, ← subMarginal_conjTranspose, hΓ.eq]
+
 /-- The subset marginal of a positive semidefinite matrix is positive semidefinite. -/
 theorem PosSemidef.subMarginal {R : Type*} [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
     {S : Finset ι} {Γ : Matrix (∀ j, α j) (∀ j, α j) R} (hΓ : Γ.PosSemidef) :
     (Matrix.subMarginal S Γ).PosSemidef := by
   rw [subMarginal_def]; exact (hΓ.submatrix (piSplitSubset S α).symm).partialTraceLeft
+
 /-- The subset marginal of a density matrix is a density matrix. -/
 theorem IsDensityMatrix.subMarginal {𝕜 : Type*} [RCLike 𝕜] {S : Finset ι}
     {Γ : Matrix (∀ j, α j) (∀ j, α j) 𝕜} (hΓ : Γ.IsDensityMatrix) :
     (Matrix.subMarginal S Γ).IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hΓ.posSemidef.subMarginal, (trace_subMarginal S Γ).trans hΓ.trace⟩
+
 /-- The marginal on `Finset.univ` equals `Γ` reindexed along
 `(∀ j : Finset.univ, α j.1) ≃ ∀ j, α j`. -/
 theorem subMarginal_univ {R : Type*} [AddCommMonoid R] (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
@@ -242,6 +276,7 @@ theorem subMarginal_univ {R : Type*} [AddCommMonoid R] (Γ : Matrix (∀ j, α j
      fun f ↦ funext fun j ↦ (j.2 (Finset.mem_univ j.1)).elim⟩
   ext a b; rw [subMarginal_apply, Fintype.sum_unique, submatrix_apply]
   congr 1 <;> ext j <;> exact piSplitSubset_symm_apply_mem (Finset.mem_univ j) _ _
+
 /-- The marginal on `Finset.univ` has the same rank as `Γ`. -/
 @[simp] theorem rank_subMarginal_univ {R : Type*} [CommSemiring R]
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
@@ -249,6 +284,7 @@ theorem subMarginal_univ {R : Type*} [AddCommMonoid R] (Γ : Matrix (∀ j, α j
   let e : (∀ j : (Finset.univ : Finset ι), α j.1) ≃ (∀ j, α j) :=
     ⟨fun a j ↦ a ⟨j, Finset.mem_univ j⟩, fun σ j ↦ σ j.1, fun _ ↦ rfl, fun _ ↦ rfl⟩
   rw [subMarginal_univ]; exact Matrix.rank_submatrix Γ e e
+
 /-- Every entry of the empty-subset marginal equals `Γ.trace`. -/
 theorem subMarginal_empty_apply {R : Type*} [AddCommMonoid R]
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) (a b : ∀ j : (∅ : Finset ι), α j.1) :
@@ -262,6 +298,7 @@ theorem subMarginal_empty_apply {R : Type*} [AddCommMonoid R]
        piSplitSubset_symm_apply_not_mem (Finset.notMem_empty j) (fun k ↦ σ k.1) a⟩
   change ∑ τ, Γ (e τ) (e τ) = Γ.trace
   simpa [trace, diag_apply] using Equiv.sum_comp e fun σ ↦ Γ σ σ
+
 /-- The singleton-subset marginal coincides with `marginal i Γ` up to singleton reindexing. -/
 theorem subMarginal_singleton {R : Type*} [AddCommMonoid R] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
@@ -283,6 +320,7 @@ theorem subMarginal_singleton {R : Type*} [AddCommMonoid R] (i : ι)
     · rw [piSplitSubset_symm_apply_not_mem (by simpa using hij), piSplitRight_symm_apply_ne hij]
       rfl
   rw [harg a, harg b]
+
 /-- The singleton-subset marginal has the same rank as `marginal i Γ`. -/
 @[simp] theorem rank_subMarginal_singleton {R : Type*} [CommSemiring R] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
@@ -294,6 +332,7 @@ theorem subMarginal_singleton {R : Type*} [AddCommMonoid R] (i : ι)
        have hji : j = i := Finset.mem_singleton.mp hj; subst hji; rfl,
      fun _ ↦ rfl⟩
   rw [subMarginal_singleton]; exact Matrix.rank_submatrix (marginal i Γ) e e
+
 /-- The subset marginal of a multi-factor Kronecker product scales the restricted product by the
 product of traces on the complement. -/
 theorem subMarginal_piKronecker {R : Type*} [CommSemiring R] (S : Finset ι)
@@ -323,12 +362,14 @@ theorem subMarginal_piKronecker {R : Type*} [CommSemiring R] (S : Finset ι)
   simp_rw [hterm, ← Finset.sum_mul]; congr 1
   simp only [trace, diag_apply]
   exact (Fintype.prod_sum fun (j : {j : ι // j ∉ S}) (x : α j.1) ↦ M j.1 x x).symm
+
 /-- If every factor outside `S` has trace `1`, `subMarginal S (piKronecker M)` restricts `M` to `S`.
 -/
 theorem subMarginal_piKronecker_of_trace_one {R : Type*} [CommSemiring R] {S : Finset ι}
     (M : ∀ j, Matrix (α j) (α j) R) (htr : ∀ j, j ∉ S → (M j).trace = 1) :
     subMarginal S (piKronecker M) = piKronecker (fun j : S ↦ M j.1) := by
   rw [subMarginal_piKronecker, Finset.prod_eq_one fun j _ ↦ htr j.1 j.2, one_smul]
+
 /-- **Transitivity (nesting) of subset marginals**: if `T ⊆ S`, marginalizing `subMarginal S Γ`
 to `T.subtype (· ∈ S)` yields `subMarginal T Γ` up to coordinate restriction. -/
 theorem subMarginal_subMarginal {R : Type*} [AddCommMonoid R] {S T : Finset ι} (hTS : T ⊆ S)
@@ -368,6 +409,7 @@ theorem subMarginal_subMarginal {R : Type*} [AddCommMonoid R] {S T : Finset ι} 
     · have hT : j ∉ T := fun h ↦ hS (hTS h)
       rw [piSplitSubset_symm_apply_not_mem hS, piSplitSubset_symm_apply_not_mem hT]; simp [e, hS]
   rw [harg a, harg b]
+
 /-- Nested subset marginals preserve rank. -/
 @[simp] theorem rank_subMarginal_subMarginal {R : Type*} [CommSemiring R] {S T : Finset ι}
     (hTS : T ⊆ S) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
@@ -549,11 +591,13 @@ theorem PosSemidef.zeroEntropy_le_add_partialTrace {A : Matrix (m × n) (m × n)
   rw [zeroEntropy_def, zeroEntropy_def, zeroEntropy_def,
     ← Real.log_mul (by positivity) (by positivity), ← Nat.cast_mul]
   exact Real.log_le_log (Nat.cast_pos.mpr (by omega)) (Nat.cast_le.mpr hmul)
+
 /-- **Subadditivity of quantum Rényi 0-entropy** (in nats) for bipartite density matrices. -/
 theorem IsDensityMatrix.zeroEntropy_le_add_partialTrace {ρ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.IsDensityMatrix) :
     ρ.zeroEntropy ≤ ρ.partialTraceRight.zeroEntropy + ρ.partialTraceLeft.zeroEntropy :=
   hρ.posSemidef.zeroEntropy_le_add_partialTrace hρ.rank_pos
+
 /-- **Subadditivity of base-2 quantum Rényi 0-entropy** (in bits) for bipartite density matrices. -/
 theorem IsDensityMatrix.zeroEntropyTwo_le_add_partialTrace {ρ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.IsDensityMatrix) :
@@ -561,6 +605,7 @@ theorem IsDensityMatrix.zeroEntropyTwo_le_add_partialTrace {ρ : Matrix (m × n)
   rw [zeroEntropyTwo_eq_div_log_two, zeroEntropyTwo_eq_div_log_two, zeroEntropyTwo_eq_div_log_two,
     ← add_div]
   exact div_le_div_of_nonneg_right hρ.zeroEntropy_le_add_partialTrace (Real.log_pos one_lt_two).le
+
 /-- **Pure bipartite state marginal rank equality**: both reduced matrices of `pureVecDensity ψ`
 have equal rank. -/
 theorem partialTraceRight_rank_eq_partialTraceLeft_rank_pureVecDensity (ψ : m × n → 𝕜) :
@@ -572,12 +617,14 @@ theorem partialTraceRight_rank_eq_partialTraceLeft_rank_pureVecDensity (ψ : m �
     (M * Mᴴ).rank = (Mᴴᴴ * Mᴴ).rank := by rw [conjTranspose_conjTranspose]
     _ = Mᴴ.rank := Matrix.rank_conjTranspose_mul_self Mᴴ
     _ = M.rank := Matrix.rank_conjTranspose_of_field M
+
 /-- Both reduced matrices of a bipartite pure state have equal quantum Rényi 0-entropy (nats). -/
 theorem zeroEntropy_partialTraceRight_pureVecDensity (ψ : m × n → 𝕜) :
     (pureVecDensity ψ).partialTraceRight.zeroEntropy =
       (pureVecDensity ψ).partialTraceLeft.zeroEntropy := by
   rw [zeroEntropy_def, zeroEntropy_def,
     partialTraceRight_rank_eq_partialTraceLeft_rank_pureVecDensity]
+
 /-- Both reduced matrices of a bipartite pure state have equal base-2 quantum Rényi 0-entropy. -/
 theorem zeroEntropyTwo_partialTraceRight_pureVecDensity (ψ : m × n → 𝕜) :
     (pureVecDensity ψ).partialTraceRight.zeroEntropyTwo =
@@ -823,21 +870,26 @@ variable {R m n p : Type*}
 /-- The `(A, B)`-marginal of `Γ : Matrix (m × n × p) (m × n × p) R` (tracing out `p`). -/
 def partialTraceTriAB [AddCommMonoid R] [Fintype p] (Γ : Matrix (m × n × p) (m × n × p) R) :
     Matrix (m × n) (m × n) R := of fun x y ↦ ∑ c : p, Γ (x.1, x.2, c) (y.1, y.2, c)
+
 /-- Definitional expansion of `Matrix.partialTraceTriAB`. -/
 theorem partialTraceTriAB_def [AddCommMonoid R] [Fintype p]
     (Γ : Matrix (m × n × p) (m × n × p) R) :
     Γ.partialTraceTriAB = of fun x y ↦ ∑ c : p, Γ (x.1, x.2, c) (y.1, y.2, c) := by rfl
+
 /-- Entrywise formula for `Matrix.partialTraceTriAB`. -/
 @[simp, grind =] theorem partialTraceTriAB_apply [AddCommMonoid R] [Fintype p]
     (Γ : Matrix (m × n × p) (m × n × p) R) (x y : m × n) :
     Γ.partialTraceTriAB x y = ∑ c : p, Γ (x.1, x.2, c) (y.1, y.2, c) := by rfl
+
 /-- The `(A, C)`-marginal of `Γ : Matrix (m × n × p) (m × n × p) R` (tracing out `n`). -/
 def partialTraceTriAC [AddCommMonoid R] [Fintype n] (Γ : Matrix (m × n × p) (m × n × p) R) :
     Matrix (m × p) (m × p) R := of fun x y ↦ ∑ b : n, Γ (x.1, b, x.2) (y.1, b, y.2)
+
 /-- Definitional expansion of `Matrix.partialTraceTriAC`. -/
 theorem partialTraceTriAC_def [AddCommMonoid R] [Fintype n]
     (Γ : Matrix (m × n × p) (m × n × p) R) :
     Γ.partialTraceTriAC = of fun x y ↦ ∑ b : n, Γ (x.1, b, x.2) (y.1, b, y.2) := by rfl
+
 /-- Entrywise formula for `Matrix.partialTraceTriAC`. -/
 @[simp, grind =] theorem partialTraceTriAC_apply [AddCommMonoid R] [Fintype n]
     (Γ : Matrix (m × n × p) (m × n × p) R) (x y : m × p) :

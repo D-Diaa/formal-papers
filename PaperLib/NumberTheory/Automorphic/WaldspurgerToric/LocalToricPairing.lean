@@ -44,8 +44,10 @@ namespace Automorphic.LocalPairing
 private lemma circle_star_coeHom (z : Circle) : star (Circle.coeHom z) = Circle.coeHom z⁻¹ := by
   change star (z : ℂ) = ((z⁻¹ : Circle) : ℂ)
   rw [Complex.star_def, ← Circle.coe_inv_eq_conj]
+
 private lemma circle_star_mul_coeHom (z : Circle) : star (Circle.coeHom z) * Circle.coeHom z = 1 :=
   by rw [circle_star_coeHom, ← map_mul, inv_mul_cancel, map_one]
+
 /-- A unitary representation of a group `G` on a complex inner product space `V`. -/
 abbrev UnitaryRep (G V : Type*) [Group G] [NormedAddCommGroup V] [InnerProductSpace ℂ V] : Type _ :=
   G →* (V ≃ₗᵢ[ℂ] V)
@@ -60,6 +62,7 @@ theorem unitaryRep_inner_act_left (ρ : UnitaryRep G V) (g : G) (v₁ v₂ : V) 
     rfl
   conv_lhs => rw [← h1]
   exact (ρ g).inner_map_map v₁ (ρ g⁻¹ v₂)
+
 /-- Pointwise Cauchy--Schwarz bound on the toric matrix-coefficient integrand. -/
 theorem norm_matrixCoeff_mul_char_le (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) (v₁ v₂ :
     V) (t : T) : ‖inner ℂ (ρ (ι t) v₁) v₂ * Circle.coeHom (χ t)‖ ≤ ‖v₁‖ * ‖v₂‖ := by
@@ -82,26 +85,32 @@ theorem integral_unitaryChar_eq_zero_of_ne_one [MeasurableMul T] (μ : Measure T
   have hsub : (Circle.coeHom (ψ s) - 1) * ∫ t, Circle.coeHom (ψ t) ∂μ = 0 := by
     rw [sub_mul, one_mul, hshift, sub_self]
   exact (mul_eq_zero.mp hsub).resolve_left fun h0 ↦ hs (Circle.ext (sub_eq_zero.mp h0))
+
 /-- **Local toric matrix-coefficient pairing** $\alpha_\chi(v_1, v_2)$, conjugate-linear in `v₁`
 and `ℂ`-linear in `v₂` following Mathlib's `InnerProductSpace ℂ V` convention. -/
 def toricMatrixIntegral (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →* Circle)
     (v₁ v₂ : V) : ℂ := ∫ t, inner ℂ (ρ (ι t) v₁) v₂ * Circle.coeHom (χ t) ∂μ
+
 /-- Definitional unfolding of `Automorphic.LocalPairing.toricMatrixIntegral`. -/
 theorem toricMatrixIntegral_def (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →* Circle)
     (v₁ v₂ : V) : toricMatrixIntegral ρ ι μ χ v₁ v₂ = ∫ t, inner ℂ (ρ (ι t) v₁) v₂ * (χ t : ℂ) ∂μ :=
   rfl
+
 /-- `toricMatrixIntegral` vanishes when the first vector is zero. -/
 @[simp] theorem toricMatrixIntegral_zero_left (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ
     : T →* Circle) (v₂ : V) : toricMatrixIntegral ρ ι μ χ 0 v₂ = 0 := by
   simp [toricMatrixIntegral]
+
 /-- `toricMatrixIntegral` vanishes when the second vector is zero. -/
 @[simp] theorem toricMatrixIntegral_zero_right (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ
     : T →* Circle) (v₁ : V) : toricMatrixIntegral ρ ι μ χ v₁ 0 = 0 := by
   simp [toricMatrixIntegral]
+
 /-- `toricMatrixIntegral` vanishes with respect to the zero measure. -/
 @[simp] theorem toricMatrixIntegral_zero_measure (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →*
     Circle) (v₁ v₂ : V) : toricMatrixIntegral ρ ι (0 : Measure T) χ v₁ v₂ = 0 := by
   simp [toricMatrixIntegral]
+
 /-- Conjugate-linearity of `toricMatrixIntegral` in the first vector argument. -/
 theorem toricMatrixIntegral_smul_left (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) (c : ℂ) (v₁ v₂ : V) : toricMatrixIntegral ρ ι μ χ (c • v₁) v₂ = star c *
@@ -111,6 +120,7 @@ theorem toricMatrixIntegral_smul_left (ρ : UnitaryRep G V) (ι : T →* G) (μ 
   refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
   dsimp only
   rw [map_smul, inner_smul_left, ← Complex.star_def, mul_assoc]
+
 /-- Complex linearity of `toricMatrixIntegral` in the second vector argument. -/
 theorem toricMatrixIntegral_smul_right (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) (c : ℂ) (v₁ v₂ : V) : toricMatrixIntegral ρ ι μ χ v₁ (c • v₂) = c * toricMatrixIntegral
@@ -120,16 +130,19 @@ theorem toricMatrixIntegral_smul_right (ρ : UnitaryRep G V) (ι : T →* G) (μ
   refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
   dsimp only
   rw [inner_smul_right, mul_assoc]
+
 /-- Negating the first argument negates `toricMatrixIntegral`. -/
 @[simp] theorem toricMatrixIntegral_neg_left (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ :
     T →* Circle) (v₁ v₂ : V) : toricMatrixIntegral ρ ι μ χ (-v₁) v₂ = -toricMatrixIntegral ρ ι μ χ
     v₁ v₂ := by
   simpa using toricMatrixIntegral_smul_left ρ ι μ χ (-1 : ℂ) v₁ v₂
+
 /-- Negating the second argument negates `toricMatrixIntegral`. -/
 @[simp] theorem toricMatrixIntegral_neg_right (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ
     : T →* Circle) (v₁ v₂ : V) : toricMatrixIntegral ρ ι μ χ v₁ (-v₂) = -toricMatrixIntegral ρ ι μ
     χ v₁ v₂ := by
   simpa using toricMatrixIntegral_smul_right ρ ι μ χ (-1 : ℂ) v₁ v₂
+
 /-- Additivity of `toricMatrixIntegral` in the first vector argument. -/
 theorem toricMatrixIntegral_add_left (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) (u₁ u₂ v₂ : V) (hi₁ : Integrable (fun t ↦ inner ℂ (ρ (ι t) u₁) v₂ * Circle.coeHom (χ
@@ -141,6 +154,7 @@ theorem toricMatrixIntegral_add_left (ρ : UnitaryRep G V) (ι : T →* G) (μ :
   refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
   dsimp only
   rw [map_add, inner_add_left, add_mul]
+
 /-- Additivity of `toricMatrixIntegral` in the second vector argument. -/
 theorem toricMatrixIntegral_add_right (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) (v₁ w₁ w₂ : V) (hi₁ : Integrable (fun t ↦ inner ℂ (ρ (ι t) v₁) w₁ * Circle.coeHom (χ
@@ -152,6 +166,7 @@ theorem toricMatrixIntegral_add_right (ρ : UnitaryRep G V) (ι : T →* G) (μ 
   refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
   dsimp only
   rw [inner_add_right, add_mul]
+
 /-- **Hermitian symmetry** of `toricMatrixIntegral` under an inversion-invariant measure on `T`. -/
 theorem star_toricMatrixIntegral [MeasurableInv T] (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure
     T) [μ.IsInvInvariant] (χ : T →* Circle) (v₁ v₂ : V) : star (toricMatrixIntegral ρ ι μ χ v₁ v₂)
@@ -167,6 +182,7 @@ theorem star_toricMatrixIntegral [MeasurableInv T] (ρ : UnitaryRep G V) (ι : T
   have h := (unitaryRep_inner_act_left ρ (ι t)⁻¹ v₂ v₁).symm
   rw [inv_inv] at h
   rw [h]
+
 /-- **First-slot $T$-equivariance**: translating `v₁` by `ρ (ι s)` multiplies by `star (χ s)`. -/
 theorem toricMatrixIntegral_act_left [MeasurableMul T] (ρ : UnitaryRep G V) (ι : T →* G) (μ :
     Measure T) [μ.IsMulRightInvariant] (χ : T →* Circle) (s : T) (v₁ v₂ : V) : toricMatrixIntegral
@@ -184,6 +200,7 @@ theorem toricMatrixIntegral_act_left [MeasurableMul T] (ρ : UnitaryRep G V) (ι
       circle_star_mul_coeHom, one_mul]
   rw [hact, ← hchar]
   ring
+
 /-- **Second-slot $T$-equivariance**: translating `v₂` by `ρ (ι s)` multiplies by `χ s`. -/
 theorem toricMatrixIntegral_act_right [MeasurableMul T] (ρ : UnitaryRep G V) (ι : T →* G) (μ :
     Measure T) [μ.IsMulLeftInvariant] (χ : T →* Circle) (s : T) (v₁ v₂ : V) : toricMatrixIntegral ρ
@@ -198,6 +215,7 @@ theorem toricMatrixIntegral_act_right [MeasurableMul T] (ρ : UnitaryRep G V) (�
     rfl
   rw [hact, (ρ (ι s)).inner_map_map, map_mul χ, map_mul Circle.coeHom]
   ring
+
 /-- **Central / scalar character obstruction**: scalar mismatch forces `toricMatrixIntegral = 0`.
 -/
 theorem toricMatrixIntegral_eq_zero_of_scalar_mismatch [MeasurableMul T] (ρ : UnitaryRep G V) (ι :
@@ -211,6 +229,7 @@ theorem toricMatrixIntegral_eq_zero_of_scalar_mismatch [MeasurableMul T] (ρ : U
   rcases mul_eq_zero.mp hdiff with hsc | hzero
   · exact False.elim (hne (by simpa using congrArg star (sub_eq_zero.mp hsc)))
   · exact hzero
+
 /-- **Counting-measure formula**: finite character sum of matrix coefficients on `Measure.count`.
 -/
 theorem toricMatrixIntegral_count [Fintype T] [MeasurableSingletonClass T] (ρ : UnitaryRep G V) (ι
@@ -232,15 +251,19 @@ variable {G T V : Type*} [Group G] [Group T] [MeasurableSpace T] [NormedAddCommG
 \, d\mu(t)$. -/
 def isotypicProjector (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →* Circle) (v : V) :
     V := ∫ t, star (Circle.coeHom (χ t)) • ρ (ι t) v ∂μ
+
 /-- Definitional unfolding of `Automorphic.LocalPairing.isotypicProjector`. -/
 theorem isotypicProjector_def (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →* Circle)
     (v : V) : isotypicProjector ρ ι μ χ v = ∫ t, star (χ t : ℂ) • ρ (ι t) v ∂μ := rfl
+
 /-- `isotypicProjector` maps the zero vector to zero. -/
 @[simp] theorem isotypicProjector_zero (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) : isotypicProjector ρ ι μ χ 0 = 0 := by simp [isotypicProjector]
+
 /-- `isotypicProjector` with respect to the zero measure vanishes identically. -/
 @[simp] theorem isotypicProjector_zero_measure (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle)
     (v : V) : isotypicProjector ρ ι (0 : Measure T) χ v = 0 := by simp [isotypicProjector]
+
 /-- **$T$-equivariance of `isotypicProjector`** under a left-invariant measure on `T`. -/
 theorem act_isotypicProjector [MeasurableMul T] (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T)
     [μ.IsMulLeftInvariant] (χ : T →* Circle) (s : T) (v : V) : ρ (ι s) (isotypicProjector ρ ι μ χ
@@ -261,6 +284,7 @@ theorem act_isotypicProjector [MeasurableMul T] (ρ : UnitaryRep G V) (ι : T �
     rw [map_mul χ, map_mul Circle.coeHom, star_mul', mul_comm (star (Circle.coeHom (χ s))),
       mul_comm (Circle.coeHom (χ s)), mul_assoc, circle_star_mul_coeHom, mul_one]
   rw [map_smul, hact, ← mul_smul, hchar]
+
 /-- Explicit finite-sum formula for `isotypicProjector` on `Measure.count`. -/
 theorem isotypicProjector_count [CompleteSpace V] [Fintype T] [MeasurableSingletonClass T] (ρ :
     UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) (v : V) : isotypicProjector ρ ι Measure.count χ
@@ -270,6 +294,7 @@ theorem isotypicProjector_count [CompleteSpace V] [Fintype T] [MeasurableSinglet
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   have h1 : (Measure.count : Measure T).real {t} = 1 := by simp [Measure.real]
   rw [h1, one_smul]
+
 /-- **Left adjoint identity**: inner product against `isotypicProjector` recovers
 `toricMatrixIntegral`. -/
 theorem inner_isotypicProjector_left [CompleteSpace V] (ρ : UnitaryRep G V) (ι : T →* G) (μ :
@@ -286,6 +311,7 @@ theorem inner_isotypicProjector_left [CompleteSpace V] (ρ : UnitaryRep G V) (ι
     inner ℂ (ρ (ι t) v₁) v₂ * Circle.coeHom (χ t)
   rw [inner_smul_right, map_mul, ← Complex.star_def, star_star, Complex.star_def,
     inner_conj_symm, mul_comm]
+
 /-- **Volume-scaled projector factorization**: `(μ.real Set.univ : ℂ) * toricMatrixIntegral` equals
 the inner product of `isotypicProjector` images. -/
 theorem measureReal_univ_mul_toricMatrixIntegral [CompleteSpace V] [MeasurableMul T] (ρ :
@@ -305,6 +331,7 @@ theorem measureReal_univ_mul_toricMatrixIntegral [CompleteSpace V] [MeasurableMu
     rw [inner_smul_right, inner_isotypicProjector_left ρ ι μ χ (ρ (ι s) v₂) hi₁,
       toricMatrixIntegral_act_right ρ ι μ χ s v₁ v₂, ← mul_assoc, circle_star_mul_coeHom, one_mul]
   rw [hInt, integral_const, Complex.real_smul]
+
 /-- **Isotypic projector factorization theorem**: when `0 < μ.real Set.univ`, `toricMatrixIntegral`
 equals `(μ.real Set.univ)⁻¹ * ⟪P_χ v₁, P_χ v₂⟫_ℂ`. -/
 theorem toricMatrixIntegral_eq_inv_mul_inner [CompleteSpace V] [MeasurableMul T] (ρ : UnitaryRep G
@@ -315,6 +342,7 @@ theorem toricMatrixIntegral_eq_inv_mul_inner [CompleteSpace V] [MeasurableMul T]
     ι μ χ v₂) := by
   rw [← measureReal_univ_mul_toricMatrixIntegral ρ ι μ χ hi₁ hi₂, ← mul_assoc,
     inv_mul_cancel₀ (ofReal_ne_zero.mpr hμ.ne'), one_mul]
+
 /-- Diagonal norm-square formula for `toricMatrixIntegral ρ ι μ χ v v`. -/
 theorem toricMatrixIntegral_self_eq_inv_mul_norm_sq [CompleteSpace V] [MeasurableMul T] (ρ :
     UnitaryRep G V) (ι : T →* G) (μ : Measure T) [μ.IsMulLeftInvariant] (χ : T →* Circle) {v : V}
@@ -324,6 +352,7 @@ theorem toricMatrixIntegral_self_eq_inv_mul_norm_sq [CompleteSpace V] [Measurabl
   rw [toricMatrixIntegral_eq_inv_mul_inner ρ ι μ χ hμ hiv hiv, inner_self_eq_norm_sq_to_K]
   push_cast
   rfl
+
 /-- **Bochner positivity theorem** (`toricMatrixIntegral_self_nonneg`): for any finite
 left-invariant measure `μ`, `toricMatrixIntegral ρ ι μ χ v v` is real and nonnegative. -/
 theorem toricMatrixIntegral_self_nonneg [CompleteSpace V] [MeasurableMul T] (ρ : UnitaryRep G V) (ι
@@ -337,6 +366,7 @@ theorem toricMatrixIntegral_self_nonneg [CompleteSpace V] [MeasurableMul T] (ρ 
     simp
   · rw [toricMatrixIntegral_self_eq_inv_mul_norm_sq ρ ι μ χ hpos hiv, ofReal_im, ofReal_re]
     exact ⟨rfl, mul_nonneg (inv_nonneg.mpr hpos.le) (sq_nonneg _)⟩
+
 /-- **Strict positivity characterization**: `0 < (toricMatrixIntegral ρ ι μ χ v v).re` iff
 `isotypicProjector ρ ι μ χ v ≠ 0`. -/
 theorem toricMatrixIntegral_self_re_pos_iff [CompleteSpace V] [MeasurableMul T] (ρ : UnitaryRep G
@@ -345,6 +375,7 @@ theorem toricMatrixIntegral_self_re_pos_iff [CompleteSpace V] [MeasurableMul T] 
     (toricMatrixIntegral ρ ι μ χ v v).re ↔ isotypicProjector ρ ι μ χ v ≠ 0 := by
   rw [toricMatrixIntegral_self_eq_inv_mul_norm_sq ρ ι μ χ hμ hiv, ofReal_re,
     mul_pos_iff_of_pos_left (inv_pos.mpr hμ), sq_pos_iff, norm_ne_zero_iff]
+
 /-- Strict positivity criterion on finite discrete tori with counting measure. -/
 theorem toricMatrixIntegral_count_self_re_pos_iff [CompleteSpace V] [Finite T]
     [DiscreteMeasurableSpace T] (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) (v : V) : 0 <
@@ -370,10 +401,12 @@ def ToricLinearSpace (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) 
   smul_mem' c {ℓ} hℓ t v := by
     simp only [LinearMap.smul_apply, smul_eq_mul, hℓ t v]
     ring
+
 /-- Membership characterization in `Automorphic.LocalPairing.ToricLinearSpace`. -/
 theorem mem_toricLinearSpace_iff {ρ : UnitaryRep G V} {ι : T →* G} {χ : T →* Circle}
     {ℓ : V →ₗ[ℂ] ℂ} : ℓ ∈ ToricLinearSpace ρ ι χ ↔
       ∀ (t : T) (v : V), ℓ (ρ (ι t) v) = Circle.coeHom (χ t) * ℓ v := Iff.rfl
+
 /-- Riesz construction of a `T`-equivariant linear functional `v ↦ ⟪w, v⟫_ℂ` from a `χ`-eigenvector
 `w ∈ V`. -/
 def toricLinearFormOfEigenvec (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) (w : V)
@@ -389,6 +422,7 @@ def toricLinearFormOfEigenvec (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →*
       rw [inv_inv] at h
       exact h
     rw [hadj, hinv, inner_smul_left, ← Complex.star_def, star_star]⟩
+
 /-- A nonzero `χ`-eigenvector produces a nonzero `T`-equivariant linear functional. -/
 theorem toricLinearFormOfEigenvec_ne_zero (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle)
     {w : V} (hw : ∀ t : T, ρ (ι t) w = Circle.coeHom (χ t) • w) (hne : w ≠ 0) :
@@ -396,6 +430,7 @@ theorem toricLinearFormOfEigenvec_ne_zero (ρ : UnitaryRep G V) (ι : T →* G) 
   have hval : (toricLinearFormOfEigenvec ρ ι χ w hw : V →ₗ[ℂ] ℂ) w = 0 := by
     rw [hzero, LinearMap.zero_apply]
   exact hne (inner_self_eq_zero.mp hval)
+
 /-- Vanishing of `ToricLinearSpace` under a central/scalar character mismatch. -/
 theorem toricLinearSpace_eq_bot_of_scalar_mismatch (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →*
     Circle) {z : T} {c : ℂ} (hz : ∀ v : V, ρ (ι z) v = c • v) (hne : c ≠ Circle.coeHom (χ z)) :
@@ -443,6 +478,7 @@ theorem exists_pos_toricMatrixIntegral_iff_continuousLinear [CompleteSpace V] [M
       rw [hfun, integral_const, Complex.real_smul]
     rw [hp0, map_zero] at hval
     exact mul_ne_zero (ofReal_ne_zero.mpr hμ.ne') hv hval.symm
+
 /-- **Finite-dimensional Gross--Prasad test-vector criterion**: `∃ v, 0 < Re α_χ(v, v)` iff there
 exists a nonzero algebraic `T`-equivariant linear functional `ℓ : V →ₗ[ℂ] ℂ`. -/
 theorem exists_pos_toricMatrixIntegral_iff_toricLinear [FiniteDimensional ℂ V] [MeasurableMul T] (ρ
@@ -456,6 +492,7 @@ theorem exists_pos_toricMatrixIntegral_iff_toricLinear [FiniteDimensional ℂ V]
       fun v ↦ LinearMap.congr_fun h0 v), heq⟩,
     fun ⟨ℓ, hne, heq⟩ ↦ ⟨ℓ.toContinuousLinearMap, fun h0 ↦ hne (LinearMap.ext
       fun v ↦ DFunLike.congr_fun h0 v), fun t v ↦ heq t v⟩⟩
+
 /-- **Discrete finite-torus test-vector criterion** for `Measure.count` on any complete `V`. -/
 theorem exists_pos_toricMatrixIntegral_count_iff [CompleteSpace V] [Finite T]
     [DiscreteMeasurableSpace T] (ρ : UnitaryRep G V) (ι : T →* G) (χ : T →* Circle) : (∃ v : V, 0 <
@@ -504,11 +541,13 @@ def ToricEquivariantSesquilinear (ρ : UnitaryRep G V) (ι : T →* G) (χ : T �
      fun t v₁ v₂ ↦ by
       simp only [LinearMap.smul_apply, smul_eq_mul, hB.2 t v₁ v₂]
       ring⟩
+
 /-- Membership characterization in `Automorphic.LocalPairing.ToricEquivariantSesquilinear`. -/
 theorem mem_toricEquivariantSesquilinear_iff {ρ : UnitaryRep G V} {ι : T →* G} {χ : T →* Circle}
     {B : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ} : B ∈ ToricEquivariantSesquilinear ρ ι χ ↔
       (∀ (t : T) (v₁ v₂ : V), B (ρ (ι t) v₁) v₂ = Circle.coeHom (χ t) * B v₁ v₂) ∧
       (∀ (t : T) (v₁ v₂ : V), B v₁ (ρ (ι t) v₂) = star (Circle.coeHom (χ t)) * B v₁ v₂) := Iff.rfl
+
 /-- **Waldspurger multiplicity-one proportionality (generator form)**: unique rank-1 factorization
 `B v₁ v₂ = c * ℓ₀ v₁ * star (ℓ₀ v₂)` when `ToricLinearSpace ρ ι χ` is spanned by `ℓ₀ ≠ 0`. -/
 theorem existsUnique_scalar_of_span_singleton {ρ : UnitaryRep G V} {ι : T →* G} {χ : T →* Circle}
@@ -547,6 +586,7 @@ theorem existsUnique_scalar_of_span_singleton {ρ : UnitaryRep G V} {ι : T →*
     ring
   refine ⟨star d, hfac, fun c' hc' ↦ mul_right_cancel₀ (mul_ne_zero hv₀ (star_ne_zero.mpr hv₀)) ?_⟩
   linear_combination (hc' v₀ v₀).symm.trans (hfac v₀ v₀)
+
 /-- **Waldspurger multiplicity-one theorem (`finrank = 1` form)**: unique rank-1 factorization `B
 v₁ v₂ = c * ℓ₀ v₁ * star (ℓ₀ v₂)` whenever `Module.finrank ℂ (ToricLinearSpace ρ ι χ) = 1`. -/
 theorem existsUnique_scalar_of_finrank_eq_one {ρ : UnitaryRep G V} {ι : T →* G} {χ : T →* Circle}
@@ -559,6 +599,7 @@ theorem existsUnique_scalar_of_finrank_eq_one {ρ : UnitaryRep G V} {ι : T →*
     rw [hdim, finrank_span_singleton hℓ₀_sub]
   exact existsUnique_scalar_of_span_singleton ℓ₀ hℓ₀
     (fun ℓ ↦ Submodule.mem_span_singleton.mp (hspan_top.symm ▸ Submodule.mem_top)) B
+
 /-- **Nonnegativity of the multiplicity-one proportionality constant** under diagonal positivity.
 -/
 theorem proportionality_scalar_nonneg {B : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ} {ℓ₀ : V →ₗ[ℂ] ℂ} {c : ℂ} (hℓ₀ : ℓ₀ ≠
@@ -593,6 +634,7 @@ def toricSesquilinearForm [MeasurableMul T] (ρ : UnitaryRep G V) (ι : T →* G
        simpa using toricMatrixIntegral_smul_right ρ ι μ χ c v₂ u },
    ⟨fun t v₁ v₂ ↦ toricMatrixIntegral_act_right ρ ι μ χ t v₂ v₁,
     fun t v₁ v₂ ↦ toricMatrixIntegral_act_left ρ ι μ χ t v₂ v₁⟩⟩
+
 /-- **Rank-1 factorization of `toricMatrixIntegral`** under multiplicity one (`finrank = 1`). -/
 theorem toricMatrixIntegral_rank_one_of_finrank_eq_one [CompleteSpace V] [MeasurableMul T] (ρ :
     UnitaryRep G V) (ι : T →* G) (μ : Measure T) [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant]
@@ -619,13 +661,16 @@ section ConjugationAlgebraic
 variable {G T V : Type*} [Group G] [Group T] [NormedAddCommGroup V] [InnerProductSpace ℂ V]
 /-- **Conjugated torus embedding** `t ↦ g₀ * ι t * g₀⁻¹`. -/
 def conjEmbedding (g₀ : G) (ι : T →* G) : T →* G := (MulAut.conj g₀).toMonoidHom.comp ι
+
 /-- Pointwise formula `conjEmbedding g₀ ι t = g₀ * ι t * g₀⁻¹`. -/
 @[simp] theorem conjEmbedding_apply (g₀ : G) (ι : T →* G) (t : T) : conjEmbedding g₀ ι t = g₀ * ι t
     * g₀⁻¹ := rfl
+
 /-- Conjugating by the identity element leaves the torus embedding unchanged. -/
 @[simp] theorem conjEmbedding_one (ι : T →* G) : conjEmbedding (1 : G) ι = ι := by
   ext t
   simp [conjEmbedding]
+
 /-- Canonical `ℂ`-linear isomorphism `ToricLinearSpace ρ (conjEmbedding g₀ ι) χ ≃ₗ[ℂ]
 ToricLinearSpace ρ ι χ` induced by precomposition with `ρ g₀`. -/
 def conjToricLinearEquiv (ρ : UnitaryRep G V) (g₀ : G) (ι : T →* G) (χ : T →* Circle) :
@@ -657,6 +702,7 @@ def conjToricLinearEquiv (ρ : UnitaryRep G V) (g₀ : G) (ι : T →* G) (χ : 
     change ℓ.1 ((ρ g₀⁻¹ * ρ g₀) v) = ℓ.1 v
     rw [← map_mul, inv_mul_cancel, map_one]
     rfl
+
 /-- Dimension invariance of `ToricLinearSpace` under $G$-conjugation of the torus embedding. -/
 theorem finrank_toricLinearSpace_conjEmbedding (ρ : UnitaryRep G V) (g₀ : G) (ι : T →* G)
     (χ : T →* Circle) : Module.finrank ℂ (ToricLinearSpace ρ (conjEmbedding g₀ ι) χ) =
@@ -669,13 +715,16 @@ variable {G T V : Type*} [Group G] [Group T] [MeasurableSpace T] [NormedAddCommG
 /-- **Scale-invariant normalized toric ratio** $\alpha_\chi(v, v) / \|v\|^2$ on `V`. -/
 def normalizedToricRatio (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →* Circle)
     (v : V) : ℂ := toricMatrixIntegral ρ ι μ χ v v / ((‖v‖ ^ 2 : ℝ) : ℂ)
+
 /-- Definitional unfolding of `Automorphic.LocalPairing.normalizedToricRatio`. -/
 theorem normalizedToricRatio_def (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) (v : V) : normalizedToricRatio ρ ι μ χ v = toricMatrixIntegral ρ ι μ χ v v / ((‖v‖ ^ 2
     : ℝ) : ℂ) := rfl
+
 /-- `normalizedToricRatio` evaluates to `0` at the zero vector. -/
 @[simp] theorem normalizedToricRatio_zero (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T
     →* Circle) : normalizedToricRatio ρ ι μ χ 0 = 0 := by simp [normalizedToricRatio]
+
 /-- **Projective scale invariance**: scaling `v` by `c ≠ 0` preserves `normalizedToricRatio`. -/
 theorem normalizedToricRatio_smul (ρ : UnitaryRep G V) (ι : T →* G) (μ : Measure T) (χ : T →*
     Circle) {c : ℂ} (hc : c ≠ 0) (v : V) : normalizedToricRatio ρ ι μ χ (c • v) =
@@ -692,6 +741,7 @@ theorem normalizedToricRatio_smul (ρ : UnitaryRep G V) (ι : T →* G) (μ : Me
   have hnc : ((‖c‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (sq_pos_of_pos (norm_pos_iff.mpr hc)).ne'
   rw [hc_conj, hpush]
   exact mul_div_mul_left _ _ hnc
+
 /-- **$G$-conjugation invariance of `toricMatrixIntegral`**. -/
 theorem toricMatrixIntegral_conjEmbedding (ρ : UnitaryRep G V) (g₀ : G) (ι : T →* G) (μ : Measure
     T) (χ : T →* Circle) (v₁ v₂ : V) : toricMatrixIntegral ρ (conjEmbedding g₀ ι) μ χ (ρ g₀ v₁) (ρ
@@ -703,6 +753,7 @@ theorem toricMatrixIntegral_conjEmbedding (ρ : UnitaryRep G V) (g₀ : G) (ι :
     change (ρ (g₀ * ι t * g₀⁻¹) * ρ g₀) v₁ = (ρ g₀ * ρ (ι t)) v₁
     rw [← map_mul ρ, ← map_mul ρ, mul_assoc (g₀ * ι t) g₀⁻¹ g₀, inv_mul_cancel, mul_one]
   rw [hact, (ρ g₀).inner_map_map]
+
 /-- **$G$-conjugation invariance of `normalizedToricRatio`**. -/
 theorem normalizedToricRatio_conjEmbedding (ρ : UnitaryRep G V) (g₀ : G) (ι : T →* G) (μ : Measure
     T) (χ : T →* Circle) (v : V) : normalizedToricRatio ρ (conjEmbedding g₀ ι) μ χ (ρ g₀ v) =
@@ -716,19 +767,26 @@ end ConjugationMeasure
 section ConcreteWitnesses
 /-- Scoped Borel measurable structure on `Circle` for Haar integration on $S^1$. -/
 scoped instance instMeasurableSpaceCircle : MeasurableSpace Circle := borel Circle
+
 /-- Scoped `BorelSpace` witness on `Circle`. -/
 scoped instance instBorelSpaceCircle : BorelSpace Circle := ⟨rfl⟩
+
 /-- Scoped discrete measurable structure on `Multiplicative (ZMod 4)`. -/
 scoped instance instMeasurableSpaceMultZMod4 : MeasurableSpace (Multiplicative (ZMod 4)) := ⊤
+
 /-- Scoped `DiscreteMeasurableSpace` witness on `Multiplicative (ZMod 4)`. -/
 scoped instance instDiscreteMeasurableSpaceMultZMod4 :
     DiscreteMeasurableSpace (Multiplicative (ZMod 4)) := ⟨fun _ ↦ trivial⟩
+
 /-- First standard orthonormal basis vector $e_0 = (1, 0)$ in `EuclideanSpace ℂ (Fin 2)`. -/
 def stdBasis0 : EuclideanSpace ℂ (Fin 2) := !₂[(1 : ℂ), 0]
+
 /-- Second standard orthonormal basis vector $e_1 = (0, 1)$ in `EuclideanSpace ℂ (Fin 2)`. -/
 def stdBasis1 : EuclideanSpace ℂ (Fin 2) := !₂[(0 : ℂ), 1]
+
 /-- The imaginary unit `i` as an element of the compact group `Circle`. -/
 def circleI : Circle := ⟨Complex.I, mem_sphere_zero_iff_norm.mpr (by simp)⟩
+
 /-- Diagonal unitary representation of `Circle × Circle` on `EuclideanSpace ℂ (Fin 2)`. -/
 def diagUnitary2 : Circle × Circle →* (EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2))
     where
@@ -764,9 +822,11 @@ def diagUnitary2 : Circle × Circle →* (EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[�
   map_mul' u w := LinearIsometryEquiv.ext fun v ↦ PiLp.ext (Fin.forall_fin_two.mpr
     ⟨mul_assoc (Circle.coeHom u.1) (Circle.coeHom w.1) (v 0),
      mul_assoc (Circle.coeHom u.2) (Circle.coeHom w.2) (v 1)⟩)
+
 /-- Unitary operator $I \mapsto \mathrm{diag}(i, -i)$ on `EuclideanSpace ℂ (Fin 2)`. -/
 def quatOpI : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   diagUnitary2 (circleI, -circleI)
+
 /-- Unitary symplectic operator $J \mapsto \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ on
 `EuclideanSpace ℂ (Fin 2)`. -/
 def quatOpJ : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) where
@@ -782,25 +842,32 @@ def quatOpJ : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 
     have h0 : ‖(!₂[-v 1, v 0] : EuclideanSpace ℂ (Fin 2)) 0‖ = ‖v 1‖ := norm_neg (v 1)
     have h1 : ‖(!₂[-v 1, v 0] : EuclideanSpace ℂ (Fin 2)) 1‖ = ‖v 0‖ := rfl
     exact (congrArg₂ (· + ·) (congrArg (· ^ 2) h0) (congrArg (· ^ 2) h1)).trans (add_comm _ _)
+
 private lemma circleI_sq : circleI ^ 2 = -1 := Circle.ext Complex.I_sq
+
 private lemma circleI_pow_four : circleI ^ 4 = 1 := by
   have h4 : circleI ^ 4 = (circleI ^ 2) ^ 2 := by group
   rw [h4, circleI_sq]
   simp
+
 private lemma quatOpI_sq : quatOpI ^ 2 = diagUnitary2 (-1, -1) := by
   change diagUnitary2 (circleI, -circleI) ^ 2 = diagUnitary2 (-1, -1)
   rw [← map_pow]
   refine congrArg diagUnitary2 (Prod.ext circleI_sq ?_)
   change (-circleI) ^ 2 = -1
   rw [neg_sq, circleI_sq]
+
 private lemma quatOpI_pow_four : quatOpI ^ 4 = 1 := by
   have h4 : quatOpI ^ 4 = quatOpI ^ 2 * quatOpI ^ 2 := by group
   have hp : ((-1, -1) : Circle × Circle) * (-1, -1) = 1 := Prod.ext (by simp) (by simp)
   rw [h4, quatOpI_sq, ← map_mul, hp, map_one]
+
 private lemma quatOpI_pow_mod_four (n : ℕ) : quatOpI ^ n = quatOpI ^ (n % 4) := by
   conv_lhs => rw [← Nat.div_add_mod n 4]
   rw [pow_add, pow_mul, quatOpI_pow_four, one_pow, one_mul]
+
 private lemma coeHom_neg (z : Circle) : Circle.coeHom (-z) = -Circle.coeHom z := Circle.coe_neg z
+
 private lemma quatOpI_mul_quatOpJ : quatOpI * quatOpJ = quatOpJ * quatOpI ^ 3 := by
   have h3 : quatOpI ^ 3 = diagUnitary2 (-circleI, circleI) := by
     change diagUnitary2 (circleI, -circleI) ^ 3 = diagUnitary2 (-circleI, circleI)
@@ -816,6 +883,7 @@ private lemma quatOpI_mul_quatOpJ : quatOpI * quatOpJ = quatOpJ * quatOpI ^ 3 :=
   refine LinearIsometryEquiv.ext fun v ↦ PiLp.ext (Fin.forall_fin_two.mpr ⟨?_, rfl⟩)
   change Circle.coeHom circleI * (-v 1) = -(Circle.coeHom circleI * v 1)
   ring
+
 private lemma quatOpI_pow_mul_quatOpJ (m : ℕ) : quatOpI ^ m * quatOpJ = quatOpJ * quatOpI ^ (3 * m)
     := by
   induction m with
@@ -823,6 +891,7 @@ private lemma quatOpI_pow_mul_quatOpJ (m : ℕ) : quatOpI ^ m * quatOpJ = quatOp
   | succ m ih =>
     rw [pow_succ, mul_assoc, quatOpI_mul_quatOpJ, ← mul_assoc, ih, mul_assoc, ← pow_add]
     rfl
+
 private lemma quatOpJ_sq : quatOpJ * quatOpJ = quatOpI ^ 2 := by
   rw [quatOpI_sq]
   refine LinearIsometryEquiv.ext fun v ↦ PiLp.ext (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)
@@ -830,6 +899,7 @@ private lemma quatOpJ_sq : quatOpJ * quatOpJ = quatOpI ^ 2 := by
     rw [coeHom_neg, map_one, neg_one_mul]
   · change -v 1 = Circle.coeHom (-1) * v 1
     rw [coeHom_neg, map_one, neg_one_mul]
+
 /-- **Irreducible 2-dimensional unitary representation** of `QuaternionGroup 2` ($Q_8$) on
 `EuclideanSpace ℂ (Fin 2)`. -/
 def quatRep : UnitaryRep (QuaternionGroup 2) (EuclideanSpace ℂ (Fin 2)) where
@@ -861,12 +931,14 @@ def quatRep : UnitaryRep (QuaternionGroup 2) (EuclideanSpace ℂ (Fin 2)) where
       rw [hpow, pow_add, pow_add, ← quatOpJ_sq, mul_assoc quatOpJ quatOpJ,
         ← quatOpI_pow_mul_quatOpJ]
       group
+
 /-- Embedding `Multiplicative (ZMod 4) →* QuaternionGroup 2` of $T = \langle I \rangle \cong
 \mathbb{Z}/4\mathbb{Z}$ into $Q_8$. -/
 def quatTorusEmbed : Multiplicative (ZMod 4) →* QuaternionGroup 2 where
   toFun t := QuaternionGroup.a (Multiplicative.toAdd t)
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Unitary character $\chi_+(I^k) = i^k$ on `Multiplicative (ZMod 4)`. -/
 def quatCharPos : Multiplicative (ZMod 4) →* Circle where
   toFun t := circleI ^ (Multiplicative.toAdd t).val
@@ -882,13 +954,16 @@ def quatCharPos : Multiplicative (ZMod 4) →* Circle where
       rw [pow_add, pow_mul, circleI_pow_four, one_pow, one_mul]
     rw [← pow_add, hp, hp ((Multiplicative.toAdd x).val + (Multiplicative.toAdd y).val),
       hmod (Multiplicative.toAdd x) (Multiplicative.toAdd y)]
+
 /-- Inverse unitary character $\chi_-(I^k) = i^{-k}$ on `Multiplicative (ZMod 4)`. -/
 def quatCharNeg : Multiplicative (ZMod 4) →* Circle := quatCharPos⁻¹
+
 private def fin4EquivMultZMod4 : Fin 4 ≃ Multiplicative (ZMod 4) where
   toFun k := Multiplicative.ofAdd (k.val : ZMod 4)
   invFun t := ⟨(Multiplicative.toAdd t).val, ZMod.val_lt _⟩
   left_inv k := Fin.ext (ZMod.val_natCast_of_lt k.isLt)
   right_inv t := congrArg Multiplicative.ofAdd (ZMod.natCast_zmod_val (Multiplicative.toAdd t))
+
 private lemma quatOrbit_coord (k : Fin 4) (v : EuclideanSpace ℂ (Fin 2)) : (quatRep (quatTorusEmbed
     (fin4EquivMultZMod4 k)) v) 0 = (Complex.I ^ k.val) * v 0 ∧ (quatRep (quatTorusEmbed
     (fin4EquivMultZMod4 k)) v) 1 = ((-Complex.I) ^ k.val) * v 1 := by
@@ -906,6 +981,7 @@ private lemma quatOrbit_coord (k : Fin 4) (v : EuclideanSpace ℂ (Fin 2)) : (qu
   · change Circle.coeHom ((-circleI) ^ k.val) * v 1 = (-Complex.I) ^ k.val * v 1
     rw [map_pow, coeHom_neg]
     rfl
+
 private lemma toricMatrixIntegral_quat_fin4_sum (χ : Multiplicative (ZMod 4) →* Circle) (v₁ v₂ :
     EuclideanSpace ℂ (Fin 2)) : toricMatrixIntegral quatRep quatTorusEmbed Measure.count χ v₁ v₂ =
     ∑ k : Fin 4, (v₂ 0 * starRingEnd ℂ (Complex.I ^ k.val * v₁ 0) + v₂ 1 * starRingEnd ℂ
@@ -917,6 +993,7 @@ private lemma toricMatrixIntegral_quat_fin4_sum (χ : Multiplicative (ZMod 4) �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [PiLp.inner_apply, Fin.sum_univ_two, RCLike.inner_apply, RCLike.inner_apply,
     (quatOrbit_coord k v₁).1, (quatOrbit_coord k v₁).2]
+
 /-- **Explicit evaluation of `toricMatrixIntegral` on $Q_8$ for $\chi_-(I^k) = i^{-k}$**: the
 pairing factors cleanly as the rank-1 Hermitian form `4 * star (v₁ 1) * v₂ 1`. -/
 theorem toricMatrixIntegral_quatCharNeg (v₁ v₂ : EuclideanSpace ℂ (Fin 2)) : toricMatrixIntegral
@@ -937,6 +1014,7 @@ theorem toricMatrixIntegral_quatCharNeg (v₁ v₂ : EuclideanSpace ℂ (Fin 2))
   ring_nf
   rw [Complex.I_sq]
   ring
+
 /-- **Explicit evaluation of `toricMatrixIntegral` on $Q_8$ for $\chi_+(I^k) = i^k$**: the pairing
 factors cleanly as `4 * star (v₁ 0) * v₂ 0`. -/
 theorem toricMatrixIntegral_quatCharPos (v₁ v₂ : EuclideanSpace ℂ (Fin 2)) : toricMatrixIntegral
@@ -956,6 +1034,7 @@ theorem toricMatrixIntegral_quatCharPos (v₁ v₂ : EuclideanSpace ℂ (Fin 2))
   ring_nf
   rw [Complex.I_sq]
   ring
+
 /-- Basis evaluations of the $Q_8$ toric pairing (`= 4` on `stdBasis0`, `= 0` on `stdBasis1`). -/
 theorem toricMatrixIntegral_quatCharPos_basis : toricMatrixIntegral quatRep quatTorusEmbed
     Measure.count quatCharPos stdBasis0 stdBasis0 = 4 ∧ toricMatrixIntegral quatRep quatTorusEmbed
@@ -965,9 +1044,11 @@ theorem toricMatrixIntegral_quatCharPos_basis : toricMatrixIntegral quatRep quat
   have h1 : stdBasis1 0 = 0 := rfl
   rw [h0, h1]
   simp
+
 /-- Normalized Haar probability measure on `Circle`. -/
 abbrev circleHaar : Measure Circle :=
   Measure.haarMeasure (⊤ : TopologicalSpace.PositiveCompacts Circle)
+
 /-- Total real mass of `circleHaar` equals `1`. -/
 theorem circleHaar_real_univ : circleHaar.real Set.univ = 1 := by
   have h1 : circleHaar (⊤ : TopologicalSpace.PositiveCompacts Circle) = 1 :=
@@ -975,9 +1056,11 @@ theorem circleHaar_real_univ : circleHaar.real Set.univ = 1 := by
   have htop : ((⊤ : TopologicalSpace.PositiveCompacts Circle) : Set Circle) = Set.univ := rfl
   rw [htop] at h1
   simp [Measure.real, h1]
+
 /-- Continuous 2-dimensional unitary representation $z \mapsto \mathrm{diag}(z, 1)$ of `Circle`. -/
 def circleStdRep : UnitaryRep Circle (EuclideanSpace ℂ (Fin 2)) :=
   diagUnitary2.comp (MonoidHom.prod (MonoidHom.id Circle) 1)
+
 /-- **Continuous circle torus witness**: on `T = Circle` with `circleHaar` and `id`,
 `toricMatrixIntegral` evaluates to `star (v₁ 0) * v₂ 0`. -/
 theorem toricMatrixIntegral_circleStd (v₁ v₂ : EuclideanSpace ℂ (Fin 2)) : toricMatrixIntegral
@@ -1007,6 +1090,7 @@ theorem toricMatrixIntegral_circleStd (v₁ v₂ : EuclideanSpace ℂ (Fin 2)) :
   have hzero : ∫ z : Circle, Circle.coeHom z ∂circleHaar = 0 :=
     integral_unitaryChar_eq_zero_of_ne_one circleHaar hid_ne
   rw [hzero, mul_zero, add_zero, circleHaar_real_univ, one_smul]
+
 private def dualEuclideanFin2Equiv : (EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) where
   toFun ℓ i := ℓ (EuclideanSpace.single i 1)
   map_add' _ _ := rfl
@@ -1029,6 +1113,7 @@ private def dualEuclideanFin2Equiv : (EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] ℂ
     ring
   right_inv f := funext (Fin.forall_fin_two.mpr
     ⟨by simp [EuclideanSpace.single], by simp [EuclideanSpace.single]⟩)
+
 /-- **Sharpness in multiplicity two (part 1)**: trivial action on `EuclideanSpace ℂ (Fin 2)` has
 `Module.finrank ℂ (ToricLinearSpace ...) = 2`. -/
 theorem finrank_toricLinearSpace_trivial_fin2 {G T : Type*} [Group G] [Group T] (ι : T →* G) :
@@ -1039,6 +1124,7 @@ theorem finrank_toricLinearSpace_trivial_fin2 {G T : Type*} [Group G] [Group T] 
     ext ℓ
     simp [ToricLinearSpace]
   rw [htop, finrank_top, dualEuclideanFin2Equiv.finrank_eq, Module.finrank_fin_fun]
+
 /-- **Sharpness in multiplicity two (part 2)**: on `EuclideanSpace ℂ (Fin 2)` (`finrank = 2`), the
 standard invariant inner product does not factor through any single linear functional `ℓ`. -/
 theorem not_exists_rankOne_inner_fin2 : (¬ ∃ (c : ℂ) (ℓ : EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] ℂ), ∀ v :
@@ -1069,6 +1155,7 @@ theorem not_exists_rankOne_inner_fin2 : (¬ ∃ (c : ℂ) (ℓ : EuclideanSpace 
     rw [hℓw, norm_zero, sq, mul_zero, ofReal_zero, mul_zero] at hfw
     exact hw_ne (inner_self_eq_zero.mp hfw)
   exact ⟨hmain, fun ⟨ℓ, hfac⟩ ↦ hmain ⟨1, ℓ, fun v ↦ by simpa using hfac v⟩⟩
+
 /-- **Sharpness under central-character mismatch**: on `quatRep` (`I² = -1` acting by `-1`),
 pairing against the trivial character `1` yields `toricMatrixIntegral = 0` and `ToricLinearSpace =
 ⊥`. -/

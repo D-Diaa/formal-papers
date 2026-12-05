@@ -81,6 +81,7 @@ attribute [local instance] ImmersedLieSubgroupData.group
 
 noncomputable local instance instCompleteSpaceIntegralLeafModel : CompleteSpace E :=
   FiniteDimensional.completeSpace ℝ E
+
 local instance instIsManifoldTwoIntegralLeaf : IsManifold I (1 + 1) G :=
   inferInstanceAs (IsManifold I 2 G)
 
@@ -99,6 +100,7 @@ private theorem shrink_Icc_around {s₀ δ : ℝ} (hs₀ : s₀ ∈ Icc (0 : ℝ
       fun _ hs ↦ ⟨max_le hs.2.1 (le_of_lt hs.1.1), le_min hs.2.2 (le_of_lt hs.1.2)⟩⟩⟩
 
 private abbrev UE (d : ℕ) := ULift.{u, 0} (EuclideanSpace ℝ (Fin d))
+
 private abbrev UH (d : ℕ) := ULift.{v, 0} (EuclideanSpace ℝ (Fin d))
 
 private noncomputable def uliftHomeo (d : ℕ) : UH.{v} d ≃ₜ UE.{u} d :=

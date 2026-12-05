@@ -259,26 +259,33 @@ theorem discreteSin_add (s t : ℝ) :
 
 theorem isSymmetric_discreteCos (t : ℝ) : (discreteCos Λh hsym t).toLinearMap.IsSymmetric :=
   hsym.isSymmetric_cfc _
+
 theorem isSymmetric_discreteSinNorm (t : ℝ) :
     (discreteSinNorm Λh hsym t).toLinearMap.IsSymmetric := hsym.isSymmetric_cfc _
+
 theorem isSymmetric_discreteSin (t : ℝ) : (discreteSin Λh hsym t).toLinearMap.IsSymmetric :=
   hsym.isSymmetric_cfc _
 
 theorem commute_discreteCos_posPow (t α : ℝ) :
     Commute (discreteCos Λh hsym t) (Λh.posPow hsym α) := by
   rw [discreteCos_def, ContinuousLinearMap.posPow_def]; exact cfc_clm_commute Λh hsym _ _
+
 theorem commute_discreteSinNorm_posPow (t α : ℝ) :
     Commute (discreteSinNorm Λh hsym t) (Λh.posPow hsym α) := by
   rw [discreteSinNorm_def, ContinuousLinearMap.posPow_def]; exact cfc_clm_commute Λh hsym _ _
+
 theorem commute_discreteSin_posPow (t α : ℝ) :
     Commute (discreteSin Λh hsym t) (Λh.posPow hsym α) := by
   rw [discreteSin_def, ContinuousLinearMap.posPow_def]; exact cfc_clm_commute Λh hsym _ _
+
 theorem commute_discreteCos_discreteSinNorm (s t : ℝ) :
     Commute (discreteCos Λh hsym s) (discreteSinNorm Λh hsym t) := by
   rw [discreteCos_def, discreteSinNorm_def]; exact cfc_clm_commute Λh hsym _ _
+
 theorem commute_discreteCos_discreteSin (s t : ℝ) :
     Commute (discreteCos Λh hsym s) (discreteSin Λh hsym t) := by
   rw [discreteCos_def, discreteSin_def]; exact cfc_clm_commute Λh hsym _ _
+
 theorem commute_discreteSinNorm_discreteSin (s t : ℝ) :
     Commute (discreteSinNorm Λh hsym s) (discreteSin Λh hsym t) := by
   rw [discreteSinNorm_def, discreteSin_def]; exact cfc_clm_commute Λh hsym _ _
@@ -396,18 +403,23 @@ theorem hasDerivAt_discreteCos_apply (hpos : ∀ v : V, v ≠ 0 → 0 < ⟪Λh v
 /-- Operator-norm continuity of $t \mapsto S_h(t)$. -/
 theorem continuous_discreteSin : Continuous (fun t ↦ discreteSin Λh hsym t) :=
   continuous_iff_continuousAt.mpr fun t ↦ (hasDerivAt_discreteSin Λh hsym t).continuousAt
+
 /-- Continuity of $t \mapsto S_h(t) v$. -/
 theorem continuous_discreteSin_apply (v : V) : Continuous (fun t ↦ discreteSin Λh hsym t v) :=
   (continuous_discreteSin Λh hsym).clm_apply continuous_const
+
 /-- Operator-norm continuity of $t \mapsto C_h(t)$. -/
 theorem continuous_discreteCos : Continuous (fun t ↦ discreteCos Λh hsym t) :=
   continuous_cfc_clm Λh hsym fun _ ↦ Real.continuous_cos.comp (continuous_id.mul continuous_const)
+
 /-- Continuity of $t \mapsto C_h(t) v$. -/
 theorem continuous_discreteCos_apply (v : V) : Continuous (fun t ↦ discreteCos Λh hsym t v) :=
   (continuous_discreteCos Λh hsym).clm_apply continuous_const
+
 /-- Operator-norm continuity of $t \mapsto \sin(t \Lambda_h^{1/2})$. -/
 theorem continuous_discreteSinNorm : Continuous (fun t ↦ discreteSinNorm Λh hsym t) :=
   continuous_cfc_clm Λh hsym fun _ ↦ Real.continuous_sin.comp (continuous_id.mul continuous_const)
+
 /-- Continuity of $t \mapsto \sin(t \Lambda_h^{1/2}) v$. -/
 theorem continuous_discreteSinNorm_apply (v : V) :
     Continuous (fun t ↦ discreteSinNorm Λh hsym t v) :=

@@ -68,10 +68,13 @@ noncomputable def grad2D (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) : ℝ × ℝ
 
 theorem grad2D_def (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     grad2D φ y = (fderiv ℝ φ y (1, 0), fderiv ℝ φ y (0, 1)) := rfl
+
 @[simp, grind =] theorem grad2D_fst (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     (grad2D φ y).1 = fderiv ℝ φ y (1, 0) := rfl
+
 @[simp, grind =] theorem grad2D_snd (φ : ℝ × ℝ → ℝ) (y : ℝ × ℝ) :
     (grad2D φ y).2 = fderiv ℝ φ y (0, 1) := rfl
+
 @[simp] theorem grad2D_const (c : ℝ) (y : ℝ × ℝ) : grad2D (fun _ ↦ c) y = (0, 0) := by
   simp [grad2D_def]
 
@@ -112,6 +115,7 @@ theorem admissibleTestClass_def (Ω : Set (ℝ × ℝ)) :
     admissibleTestClass Ω = { φ | ContDiffOn ℝ 2 φ Ω ∧ (∃ C₀ : ℝ, ∀ y ∈ Ω, |φ y| ≤ C₀) ∧
       (∃ C₁ : ℝ, ∀ y ∈ Ω, ‖fderiv ℝ φ y‖ ≤ C₁) ∧
       (∃ C₂ : ℝ, ∀ y ∈ Ω, ‖iteratedFDeriv ℝ 2 φ y‖ ≤ C₂) } := rfl
+
 @[simp, grind =] theorem mem_admissibleTestClass_iff {Ω : Set (ℝ × ℝ)} {φ : ℝ × ℝ → ℝ} :
     φ ∈ admissibleTestClass Ω ↔ ContDiffOn ℝ 2 φ Ω ∧ (∃ C₀ : ℝ, ∀ y ∈ Ω, |φ y| ≤ C₀) ∧
       (∃ C₁ : ℝ, ∀ y ∈ Ω, ‖fderiv ℝ φ y‖ ≤ C₁) ∧
@@ -130,13 +134,16 @@ def admissibleSubClass (Ω : Set (ℝ × ℝ)) (A : (ℝ × ℝ) → (ℝ × ℝ
     Set ((ℝ × ℝ) → ℝ) :=
   { φ ∈ admissibleTestClass Ω |
       (∀ y ∈ Ω, A y (grad2D φ y) ≤ 1) ∧ secondPartialsBounded Ω φ M }
+
 theorem admissibleSubClass_def (Ω : Set (ℝ × ℝ)) (A : (ℝ × ℝ) → (ℝ × ℝ) → ℝ) (M : ℝ) :
     admissibleSubClass Ω A M = { φ ∈ admissibleTestClass Ω |
       (∀ y ∈ Ω, A y (grad2D φ y) ≤ 1) ∧ secondPartialsBounded Ω φ M } := rfl
+
 @[simp, grind =] theorem mem_admissibleSubClass_iff {Ω : Set (ℝ × ℝ)}
     {A : (ℝ × ℝ) → (ℝ × ℝ) → ℝ} {M : ℝ} {φ : ℝ × ℝ → ℝ} :
     φ ∈ admissibleSubClass Ω A M ↔ φ ∈ admissibleTestClass Ω ∧
       (∀ y ∈ Ω, A y (grad2D φ y) ≤ 1) ∧ secondPartialsBounded Ω φ M := Iff.rfl
+
 /-- Every constant function belongs to `admissibleSubClass Ω A M` when $A(y, 0) \le 1$ on $\Omega$
 and $M \ge 0$. -/
 theorem const_mem_admissibleSubClass {Ω : Set (ℝ × ℝ)} {A : (ℝ × ℝ) → (ℝ × ℝ) → ℝ}

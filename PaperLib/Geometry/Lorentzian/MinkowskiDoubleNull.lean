@@ -774,13 +774,17 @@ theorem isLorentzianMetric_twistedNullMetric : IsLorentzianMetric 3 twistedNullM
       ← ContMDiffNondegenerateMetric.signature_snd, hm]
 
 private def twistedLVec (p : E4) : E4 := b4 1 - (2 * p 0) • b4 2
+
 private def twistedL (p : E4) : TangentSpace 𝓘(ℝ, E4) p :=
   (NormedSpace.fromTangentSpace p).symm (twistedLVec p)
+
 private def twistedLbar (p : E4) : TangentSpace 𝓘(ℝ, E4) p :=
   (NormedSpace.fromTangentSpace p).symm (b4 0)
+
 private def twistedEVec : Fin 2 → E4
   | ⟨0, _⟩ => b4 2
   | ⟨1, _⟩ => b4 3
+
 private def twistedE : Fin 2 → Π p : E4, TangentSpace 𝓘(ℝ, E4) p
   | A, p => (NormedSpace.fromTangentSpace p).symm (twistedEVec A)
 

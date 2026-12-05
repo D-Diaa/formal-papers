@@ -66,9 +66,11 @@ private lemma eq_C_of_isUnit {K σ : Type*} [Field K] {u : MvPolynomial σ K} (h
   have heq := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp
     ((MvPolynomial.isUnit_iff_totalDegree_eq_zero hu.ne_zero).mp hu)
   exact ⟨Units.mk0 (u.coeff 0) fun h ↦ hu.ne_zero (by rw [heq, h, map_zero]), heq⟩
+
 private lemma homogeneousComponent_C_eq {K σ : Type*} [CommSemiring K] (c : K) (m : ℕ) :
     homogeneousComponent m (C c : MvPolynomial σ K) = if m = 0 then C c else 0 :=
   MvPolynomial.homogeneousComponent_of_mem (MvPolynomial.isHomogeneous_C σ c)
+
 private lemma homogeneousComponent_mul_of_isHomogeneous_deg {K σ : Type*} [CommSemiring K]
     {p q : MvPolynomial σ K} {m : ℕ} (hp : p.IsHomogeneous m) (d : ℕ) :
     p ∣ homogeneousComponent d (p * q) := by
@@ -79,6 +81,7 @@ private lemma homogeneousComponent_mul_of_isHomogeneous_deg {K σ : Type*} [Comm
   split_ifs
   · exact dvd_mul_right p _
   · exact dvd_zero p
+
 private lemma prime_dvd_finset_prod_iff {R ι : Type*} [CommSemiring R] {p : R} (hp : Prime p)
     (s : Finset ι) (f : ι → R) : p ∣ ∏ i ∈ s, f i ↔ ∃ i ∈ s, p ∣ f i := by
   induction s using Finset.cons_induction with
@@ -86,6 +89,7 @@ private lemma prime_dvd_finset_prod_iff {R ι : Type*} [CommSemiring R] {p : R} 
     simp only [Finset.prod_empty, Finset.notMem_empty, false_and, exists_false, iff_false]
     exact fun h ↦ hp.not_isUnit (isUnit_of_dvd_one h)
   | cons a s _ ih => rw [Finset.prod_cons, hp.dvd_mul, ih]; simp
+
 private lemma prime_pow_dvd_of_dvd_mul_not_dvd {R : Type*} [CommRing R] [IsDomain R]
     {p a b : R} (hp : Prime p) (hnb : ¬ p ∣ b) : ∀ {m : ℕ}, p ^ m ∣ a * b → p ^ m ∣ a
   | 0, _ => by simp
@@ -95,6 +99,7 @@ private lemma prime_pow_dvd_of_dvd_mul_not_dvd {R : Type*} [CommRing R] [IsDomai
     obtain ⟨d, rfl⟩ := prime_pow_dvd_of_dvd_mul_not_dvd hp hnb (m := m)
       ⟨c, mul_left_cancel₀ hp.ne_zero (by rw [← mul_assoc, hc, pow_succ']; ring)⟩
     exact ⟨d, by rw [pow_succ']; ring⟩
+
 private lemma prod_pow_dvd_of_forall_pow_dvd {R ι : Type*} [CommRing R] [IsDomain R]
     {s : Finset ι} {f : ι → R} {k : ι → ℕ} {q : R}
     (hp : ∀ i ∈ s, Prime (f i)) (hnd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ¬ f i ∣ f j)
@@ -115,6 +120,7 @@ private lemma prod_pow_dvd_of_forall_pow_dvd {R ι : Type*} [CommRing R] [IsDoma
     obtain ⟨t, rfl⟩ := prime_pow_dvd_of_dvd_mul_not_dvd hap hna
       (mul_comm (∏ i ∈ s, f i ^ k i) r ▸ hdvd a (Finset.mem_insert_self a s))
     exact ⟨t, by ring⟩
+
 private lemma det_dvd_prod_of_span_diagonal {K σ : Type*} [CommRing K] [Fintype σ] [DecidableEq σ]
     {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {dcol : σ → MvPolynomial σ K}
     (hmem : ∀ k : σ, dcol k • pderiv k ∈ Submodule.span (MvPolynomial σ K) (Set.range θ)) :
@@ -132,6 +138,7 @@ private lemma det_dvd_prod_of_span_diagonal {K σ : Type*} [CommRing K] [Fintype
       _ = if i = k then dcol i else 0 := by
           simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, MvPolynomial.pderiv_X]
           by_cases hik : i = k <;> simp [hik]).symm
+
 private lemma mk_comp_symm_eq_mapDual {K σ τ : Type*} [Field K] (e : (σ → K) ≃ₗ[K] (τ → K))
     {H : ℙ K (Dual K (σ → K))} (hne : H.rep.comp e.symm.toLinearMap ≠ 0) :
     Projectivization.mk K (H.rep.comp e.symm.toLinearMap) hne = mapDual e H := by
@@ -139,6 +146,7 @@ private lemma mk_comp_symm_eq_mapDual {K σ τ : Type*} [Field K] (e : (σ → K
   rw [hyperplane_mk, hyperplane_mapDual, Submodule.mem_map_equiv]
   conv_rhs => rw [← H.mk_rep, hyperplane_mk]
   rw [LinearMap.mem_ker, LinearMap.mem_ker]; rfl
+
 private lemma eq_sum_range_homogeneousComponent {K σ : Type*} [CommSemiring K]
     (f : MvPolynomial σ K) (d : ℕ) (hf : f.totalDegree ≤ d) :
     f = ∑ r ∈ Finset.range (d + 1), homogeneousComponent r f := by
@@ -146,6 +154,7 @@ private lemma eq_sum_range_homogeneousComponent {K σ : Type*} [CommSemiring K]
   · exact (MvPolynomial.sum_homogeneousComponent (φ := f)).symm
   · intro r _ hr; rw [Finset.mem_range] at hr
     exact MvPolynomial.homogeneousComponent_eq_zero r f (by omega)
+
 private lemma homogeneousComponent_mul_of_totalDegree_le {K σ : Type*} [CommSemiring K]
     {a b : MvPolynomial σ K} {m n : ℕ} (ha : a.totalDegree ≤ m) (hb : b.totalDegree ≤ n) :
     (a * b).totalDegree ≤ m + n ∧
@@ -219,15 +228,19 @@ multiarrangement `(A, k)` on `σ → K`. -/
 noncomputable def multiDefiningPoly (A : Finset (ℙ K (Dual K (σ → K))))
     (k : ℙ K (Dual K (σ → K)) → ℕ) : MvPolynomial σ K :=
   ∏ H ∈ A, linearPoly H.rep ^ k H
+
 lemma multiDefiningPoly_def (A : Finset (ℙ K (Dual K (σ → K)))) (k : ℙ K (Dual K (σ → K)) → ℕ) :
     multiDefiningPoly A k = ∏ H ∈ A, linearPoly H.rep ^ k H := by rfl
+
 @[simp, grind =] theorem multiDefiningPoly_empty (k : ℙ K (Dual K (σ → K)) → ℕ) :
     multiDefiningPoly (∅ : Finset (ℙ K (Dual K (σ → K)))) k = 1 := Finset.prod_empty
+
 @[simp] theorem multiDefiningPoly_insert [DecidableEq (ℙ K (Dual K (σ → K)))]
     {A : Finset (ℙ K (Dual K (σ → K)))} {H : ℙ K (Dual K (σ → K))} (hH : H ∉ A)
     (k : ℙ K (Dual K (σ → K)) → ℕ) :
     multiDefiningPoly (insert H A) k = linearPoly H.rep ^ k H * multiDefiningPoly A k :=
   Finset.prod_insert hH
+
 @[simp, grind =] theorem multiDefiningPoly_zero (A : Finset (ℙ K (Dual K (σ → K)))) :
     multiDefiningPoly A (0 : ℙ K (Dual K (σ → K)) → ℕ) = 1 := by simp [multiDefiningPoly_def]
 
@@ -292,10 +305,12 @@ noncomputable def logDerMultiSubmodule (A : Finset (ℙ K (Dual K (σ → K))))
   zero_mem' H _ := by simp
   smul_mem' p {θ} hθ H hH := by
     rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (hθ H hH) p
+
 lemma logDerMultiSubmodule_def (A : Finset (ℙ K (Dual K (σ → K))))
     (k : ℙ K (Dual K (σ → K)) → ℕ) :
     (logDerMultiSubmodule A k : Set (Derivation K (MvPolynomial σ K) (MvPolynomial σ K))) =
       {θ | ∀ H ∈ A, linearPoly H.rep ^ k H ∣ θ (linearPoly H.rep)} := by rfl
+
 @[simp, grind =] theorem mem_logDerMultiSubmodule_iff {A : Finset (ℙ K (Dual K (σ → K)))}
     {k : ℙ K (Dual K (σ → K)) → ℕ} {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
     θ ∈ logDerMultiSubmodule A k ↔ ∀ H ∈ A, linearPoly H.rep ^ k H ∣ θ (linearPoly H.rep) :=
@@ -319,8 +334,10 @@ theorem dvd_deriv_linearPoly_pow_iff_of_mk_eq {H : ℙ K (Dual K (σ → K))}
 @[simp] theorem logDerMultiSubmodule_one_eq_logDerSubmodule
     (A : Finset (ℙ K (Dual K (σ → K)))) :
     logDerMultiSubmodule A 1 = logDerSubmodule A := by ext θ; simp
+
 @[simp, grind =] theorem logDerMultiSubmodule_empty (k : ℙ K (Dual K (σ → K)) → ℕ) :
     logDerMultiSubmodule (∅ : Finset (ℙ K (Dual K (σ → K)))) k = ⊤ := by ext θ; simp
+
 /-- At constant multiplicity `0`, `logDerMultiSubmodule A 0` is the full derivation module `⊤`. -/
 @[simp, grind =] theorem logDerMultiSubmodule_zero_eq_top (A : Finset (ℙ K (Dual K (σ → K)))) :
     logDerMultiSubmodule A (0 : ℙ K (Dual K (σ → K)) → ℕ) = ⊤ := by ext θ; simp
@@ -376,11 +393,15 @@ variable {K σ ι : Type*} [Field K] [Fintype σ]
 
 /-- The affine polynomial `linearPoly h.1 - C h.2` for `(h.1, h.2) : Dual K (σ → K) × K`. -/
 noncomputable def affinePoly (h : Dual K (σ → K) × K) : MvPolynomial σ K := linearPoly h.1 - C h.2
+
 lemma affinePoly_def (h : Dual K (σ → K) × K) : affinePoly h = linearPoly h.1 - C h.2 := by rfl
+
 @[simp, grind =] theorem eval_affinePoly (v : σ → K) (h : Dual K (σ → K) × K) :
     MvPolynomial.eval v (affinePoly h) = h.1 v - h.2 := by simp [affinePoly_def]
+
 theorem pderiv_affinePoly [DecidableEq σ] (i : σ) (h : Dual K (σ → K) × K) :
     pderiv i (affinePoly h) = C (h.1 (Pi.single i 1)) := by simp [affinePoly_def]
+
 @[simp, grind =] theorem deriv_apply_affinePoly
     (θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (h : Dual K (σ → K) × K) :
     θ (affinePoly h) = θ (linearPoly h.1) := by simp [affinePoly_def]
@@ -460,6 +481,7 @@ private lemma coordAlgEquiv_affinePoly {τ : Type*} [Fintype τ]
 /-- Predicate that distinct indices in `A` define pairwise non-associated affine polynomials. -/
 def PairwiseNonAssocAffine (A : ι → Dual K (σ → K) × K) : Prop :=
   Pairwise fun i j ↦ ¬ Associated (affinePoly (A i)) (affinePoly (A j))
+
 lemma pairwiseNonAssocAffine_def (A : ι → Dual K (σ → K) × K) :
     PairwiseNonAssocAffine A ↔
       Pairwise fun i j ↦ ¬ Associated (affinePoly (A i)) (affinePoly (A j)) := Iff.rfl
@@ -467,8 +489,10 @@ lemma pairwiseNonAssocAffine_def (A : ι → Dual K (σ → K) × K) :
 /-- The defining polynomial `∏ i, affinePoly (A i) ^ k i` of an indexed affine multiarrangement. -/
 noncomputable def affineMultiDefiningPoly (A : ι → Dual K (σ → K) × K) (k : ι → ℕ) [Fintype ι] :
     MvPolynomial σ K := ∏ i : ι, affinePoly (A i) ^ k i
+
 lemma affineMultiDefiningPoly_def (A : ι → Dual K (σ → K) × K) (k : ι → ℕ) [Fintype ι] :
     affineMultiDefiningPoly A k = ∏ i : ι, affinePoly (A i) ^ k i := by rfl
+
 @[simp, grind =] theorem affineMultiDefiningPoly_zero (A : ι → Dual K (σ → K) × K) [Fintype ι] :
     affineMultiDefiningPoly A (0 : ι → ℕ) = 1 := by simp [affineMultiDefiningPoly_def]
 
@@ -511,9 +535,11 @@ noncomputable def logDerAffineMultiSubmodule (A : ι → Dual K (σ → K) × K)
   zero_mem' i := by simp
   smul_mem' p {θ} hθ i := by
     rw [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]; exact dvd_mul_of_dvd_right (hθ i) p
+
 lemma logDerAffineMultiSubmodule_def (A : ι → Dual K (σ → K) × K) (k : ι → ℕ) :
     (logDerAffineMultiSubmodule A k : Set (Derivation K (MvPolynomial σ K) (MvPolynomial σ K))) =
       {θ | ∀ i : ι, affinePoly (A i) ^ k i ∣ θ (affinePoly (A i))} := by rfl
+
 @[simp, grind =] theorem mem_logDerAffineMultiSubmodule_iff {A : ι → Dual K (σ → K) × K}
     {k : ι → ℕ} {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
     θ ∈ logDerAffineMultiSubmodule A k ↔ ∀ i : ι, affinePoly (A i) ^ k i ∣ θ (affinePoly (A i)) :=
@@ -524,8 +550,10 @@ arrangement `A` (`k = 1`). -/
 noncomputable def logDerAffineSubmodule (A : ι → Dual K (σ → K) × K) :
     Submodule (MvPolynomial σ K) (Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) :=
   logDerAffineMultiSubmodule A 1
+
 lemma logDerAffineSubmodule_def (A : ι → Dual K (σ → K) × K) :
     logDerAffineSubmodule A = logDerAffineMultiSubmodule A 1 := by rfl
+
 @[simp, grind =] theorem mem_logDerAffineSubmodule_iff {A : ι → Dual K (σ → K) × K}
     {θ : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
     θ ∈ logDerAffineSubmodule A ↔ ∀ i : ι, affinePoly (A i) ∣ θ (affinePoly (A i)) := by
@@ -641,6 +669,7 @@ noncomputable def affineMultiSaitoBasis [Fintype ι] {A : ι → Dual K (σ → 
   mkSubmoduleBasis hθ (fun h0 ↦ affineMultiDefiningPoly_ne_zero hA k (by
     obtain ⟨u, hu⟩ := hdet; rw [h0, zero_mul] at hu; exact hu.symm))
     (span_eq_logDerAffineMultiSubmodule_of_associated_det hA hpair hθ hdet)
+
 @[simp] theorem affineMultiSaitoBasis_apply [Fintype ι] {A : ι → Dual K (σ → K) × K}
     (hA : IsNonzeroAffine A) (hpair : PairwiseNonAssocAffine A) {k : ι → ℕ}
     {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)}
@@ -850,6 +879,7 @@ noncomputable def affineMultiSaitoBasisOfLeading [Fintype ι] {A : ι → Dual K
     have hhom := (homogeneousComponent_det_saitoMatrix_eq hdeg).2
     rw [h0, map_zero] at hhom; exact hlead hhom.symm)
     (span_eq_logDerAffineMultiSubmodule_of_leading_det hA hpair hθ hdeg hlead hsum)
+
 @[simp] theorem affineMultiSaitoBasisOfLeading_apply [Fintype ι] {A : ι → Dual K (σ → K) × K}
     (hA : IsNonzeroAffine A) (hpair : PairwiseNonAssocAffine A) {k : ι → ℕ}
     {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d : σ → ℕ}
@@ -870,8 +900,10 @@ section ZieglerSaito
 variable {K σ : Type*} [Field K]
 private noncomputable def centralAsAffine (A : Finset (ℙ K (Dual K (σ → K)))) :
     ↥A → Dual K (σ → K) × K := fun H ↦ (H.1.rep, 0)
+
 private lemma isNonzeroAffine_centralAsAffine (A : Finset (ℙ K (Dual K (σ → K)))) :
     IsNonzeroAffine (centralAsAffine A) := (isNonzeroAffine_def _).mpr fun H ↦ H.1.rep_ne_zero
+
 private lemma pairwiseNonAssocAffine_centralAsAffine [Fintype σ]
     (A : Finset (ℙ K (Dual K (σ → K)))) : PairwiseNonAssocAffine (centralAsAffine A) :=
   fun H₁ H₂ hne hassoc ↦ hne <| Subtype.ext <| by
@@ -879,11 +911,13 @@ private lemma pairwiseNonAssocAffine_centralAsAffine [Fintype σ]
       simpa [centralAsAffine, affinePoly_def] using hassoc
     rwa [associated_linearPoly_iff H₁.1.rep_ne_zero H₂.1.rep_ne_zero,
       H₁.1.mk_rep, H₂.1.mk_rep] at h1
+
 private lemma affineMultiDefiningPoly_centralAsAffine [Fintype σ]
     (A : Finset (ℙ K (Dual K (σ → K)))) (k : ℙ K (Dual K (σ → K)) → ℕ) :
     affineMultiDefiningPoly (centralAsAffine A) (k ∘ Subtype.val) = multiDefiningPoly A k := by
   rw [affineMultiDefiningPoly_def, multiDefiningPoly_def, ← Finset.prod_coe_sort A]
   exact Finset.prod_congr rfl fun H _ ↦ by simp [centralAsAffine, affinePoly_def]
+
 private lemma logDerAffineMultiSubmodule_centralAsAffine [Fintype σ]
     (A : Finset (ℙ K (Dual K (σ → K)))) (k : ℙ K (Dual K (σ → K)) → ℕ) :
     logDerAffineMultiSubmodule (centralAsAffine A) (k ∘ Subtype.val) =
@@ -900,6 +934,7 @@ theorem multiDefiningPoly_dvd_det_saitoMatrix {A : Finset (ℙ K (Dual K (σ →
   exact affineMultiDefiningPoly_dvd_det_saitoMatrix (isNonzeroAffine_centralAsAffine A)
     (pairwiseNonAssocAffine_centralAsAffine A)
     (fun j ↦ (logDerAffineMultiSubmodule_centralAsAffine A k).symm ▸ hθ j)
+
 /-- **Ziegler–Saito sufficiency**: if `θ j ∈ logDerMultiSubmodule A k` and `(saitoMatrix θ).det` is
 associated to `multiDefiningPoly A k`, then `θ` spans `logDerMultiSubmodule A k`. -/
 theorem span_eq_logDerMultiSubmodule_of_associated_det {A : Finset (ℙ K (Dual K (σ → K)))}
@@ -912,6 +947,7 @@ theorem span_eq_logDerMultiSubmodule_of_associated_det {A : Finset (ℙ K (Dual 
     (pairwiseNonAssocAffine_centralAsAffine A)
     (fun j ↦ (logDerAffineMultiSubmodule_centralAsAffine A k).symm ▸ hθ j)
     (by rwa [affineMultiDefiningPoly_centralAsAffine])
+
 /-- The `MvPolynomial σ K`-basis of `logDerMultiSubmodule A k` provided by the Ziegler–Saito
 criterion. -/
 noncomputable def multiSaitoBasis {A : Finset (ℙ K (Dual K (σ → K)))}
@@ -922,12 +958,14 @@ noncomputable def multiSaitoBasis {A : Finset (ℙ K (Dual K (σ → K)))}
   mkSubmoduleBasis hθ (fun h0 ↦ multiDefiningPoly_ne_zero A k (by
     obtain ⟨u, hu⟩ := hdet; rw [h0, zero_mul] at hu; exact hu.symm))
     (span_eq_logDerMultiSubmodule_of_associated_det hθ hdet)
+
 @[simp] theorem multiSaitoBasis_apply {A : Finset (ℙ K (Dual K (σ → K)))}
     {k : ℙ K (Dual K (σ → K)) → ℕ} {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)}
     (hθ : ∀ j, θ j ∈ logDerMultiSubmodule A k)
     (hdet : Associated (saitoMatrix θ).det (multiDefiningPoly A k)) (j : σ) :
     (multiSaitoBasis hθ hdet j : Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) = θ j := by
   simp [multiSaitoBasis, mkSubmoduleBasis]
+
 /-- **Ziegler–Saito necessity**: if `θ` spans `logDerMultiSubmodule A k`, then
 `(saitoMatrix θ).det` is associated to `multiDefiningPoly A k`. -/
 theorem associated_det_saitoMatrix_of_span_multi {A : Finset (ℙ K (Dual K (σ → K)))}
@@ -938,6 +976,7 @@ theorem associated_det_saitoMatrix_of_span_multi {A : Finset (ℙ K (Dual K (σ 
   exact associated_det_saitoMatrix_of_span_affineMulti (isNonzeroAffine_centralAsAffine A)
     (pairwiseNonAssocAffine_centralAsAffine A)
     (hspan.trans (logDerAffineMultiSubmodule_centralAsAffine A k).symm)
+
 /-- **Ziegler–Saito criterion** (span form) for central multiarrangements. -/
 theorem multi_saito_criterion_span {A : Finset (ℙ K (Dual K (σ → K)))}
     {k : ℙ K (Dual K (σ → K)) → ℕ} {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} :
@@ -947,6 +986,7 @@ theorem multi_saito_criterion_span {A : Finset (ℙ K (Dual K (σ → K)))}
   ⟨fun hspan ↦ ⟨fun j ↦ hspan ▸ Submodule.subset_span ⟨j, rfl⟩,
       associated_det_saitoMatrix_of_span_multi hspan⟩,
     fun ⟨hθ, hdet⟩ ↦ span_eq_logDerMultiSubmodule_of_associated_det hθ hdet⟩
+
 /-- **Homogeneous multiarrangement determinant criterion**: for homogeneous `θ j ∈ D(A, k)` of
 degrees `d j`, `det (saitoMatrix θ)` is associated to `multiDefiningPoly A k` iff it is nonzero
 and `∑ j, d j = ∑ H ∈ A, k H`. -/
@@ -973,6 +1013,7 @@ theorem associated_det_saitoMatrix_iff_of_homogeneous_multi {A : Finset (ℙ K (
       (multiDefiningPoly_ne_zero A k) hq0, totalDegree_multiDefiningPoly, hsum] at hdeg
     obtain ⟨u, rfl⟩ := (MvPolynomial.isUnit_iff_totalDegree_eq_zero hq0).mpr (by omega)
     exact ⟨u⁻¹, by rw [hq, mul_assoc, Units.mul_inv, mul_one]⟩
+
 /-- **Ziegler–Saito homogeneous degree criterion** for central multiarrangements. -/
 theorem multi_saito_criterion {A : Finset (ℙ K (Dual K (σ → K)))} {k : ℙ K (Dual K (σ → K)) → ℕ}
     {θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)} {d : σ → ℕ}
@@ -1007,11 +1048,13 @@ def IsFreeMultiCoord (A : Finset (ℙ K (Dual K (σ → K)))) (k : ℙ K (Dual K
   ∃ (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (d : σ → ℕ),
     (∀ j, θ j ∈ logDerMultiSubmodule A k ∧ IsHomogeneousDeriv (θ j) (d j)) ∧
       Associated (saitoMatrix θ).det (multiDefiningPoly A k)
+
 lemma isFreeMultiCoord_def (A : Finset (ℙ K (Dual K (σ → K)))) (k : ℙ K (Dual K (σ → K)) → ℕ) :
     IsFreeMultiCoord A k ↔
       ∃ (θ : σ → Derivation K (MvPolynomial σ K) (MvPolynomial σ K)) (d : σ → ℕ),
         (∀ j, θ j ∈ logDerMultiSubmodule A k ∧ IsHomogeneousDeriv (θ j) (d j)) ∧
           Associated (saitoMatrix θ).det (multiDefiningPoly A k) := Iff.rfl
+
 private lemma isFreeMultiCoord_mapCentral_of {σ' τ' : Type*} [Fintype σ'] [DecidableEq σ']
     [Fintype τ'] [DecidableEq τ'] (f : (σ' → K) ≃ₗ[K] (τ' → K)) (eqv : σ' ≃ τ')
     {B : Finset (ℙ K (Dual K (σ' → K)))} {k : ℙ K (Dual K (σ' → K)) → ℕ}
@@ -1023,6 +1066,7 @@ private lemma isFreeMultiCoord_mapCentral_of {σ' τ' : Type*} [Fintype σ'] [De
     ((associated_det_saitoMatrix_transportDeriv_equiv f eqv θ).trans
       (hdet.map (coordAlgEquiv f).toMonoidHom)).trans
       (associated_multiDefiningPoly_mapCentral f B k)⟩
+
 /-- `IsFreeMultiCoord` is invariant under coordinate change `e : (σ → K) ≃ₗ[K] (τ → K)`. -/
 theorem isFreeMultiCoord_mapCentral_iff [Fintype τ] [DecidableEq τ]
     (e : (σ → K) ≃ₗ[K] (τ → K)) (A : Finset (ℙ K (Dual K (σ → K))))
@@ -1034,20 +1078,24 @@ theorem isFreeMultiCoord_mapCentral_iff [Fintype τ] [DecidableEq τ]
   have h1 := isFreeMultiCoord_mapCentral_of e.symm (Fintype.equivOfCardEq hcard.symm) h
   have hcomp : (k ∘ mapDual e.symm) ∘ mapDual e.symm.symm = k := by ext H; simp [← mapDual_symm]
   rwa [mapCentral_symm_mapCentral, hcomp] at h1
+
 /-- At multiplicity `1`, `IsFreeMultiCoord A 1` is equivalent to `IsFreeCoord A`. -/
 theorem isFreeMultiCoord_one_iff_isFreeCoord (A : Finset (ℙ K (Dual K (σ → K)))) :
     IsFreeMultiCoord A 1 ↔ IsFreeCoord A := by
   simp only [isFreeMultiCoord_def, isFreeCoord_def, logDerMultiSubmodule_one_eq_logDerSubmodule,
     multiDefiningPoly_one_eq_definingPoly]
+
 /-- The unique multiset of homogeneous basis degrees of a free coordinate multiarrangement
 (or `0` when not free). -/
 noncomputable def coordMultiExponents (A : Finset (ℙ K (Dual K (σ → K))))
     (k : ℙ K (Dual K (σ → K)) → ℕ) : Multiset ℕ := by
   classical exact if h : IsFreeMultiCoord A k then Finset.univ.val.map h.choose_spec.choose else 0
+
 /-- When `¬ IsFreeMultiCoord A k`, `coordMultiExponents A k` takes the default value `0`. -/
 theorem coordMultiExponents_of_not_isFreeMultiCoord {A : Finset (ℙ K (Dual K (σ → K)))}
     {k : ℙ K (Dual K (σ → K)) → ℕ} (h : ¬ IsFreeMultiCoord A k) :
     coordMultiExponents A k = 0 := by classical simp [coordMultiExponents, h]
+
 /-- Any homogeneous multiarrangement Saito basis `(θ, d)` determines `coordMultiExponents A k`. -/
 theorem coordMultiExponents_eq_of_saito {A : Finset (ℙ K (Dual K (σ → K)))}
     {k : ℙ K (Dual K (σ → K)) → ℕ}
@@ -1065,6 +1113,7 @@ theorem coordMultiExponents_eq_of_saito {A : Finset (ℙ K (Dual K (σ → K)))}
       (by obtain ⟨u, hu⟩ := hdet; rw [h0, zero_mul] at hu; exact hu.symm))
     (multi_saito_criterion_span.mpr ⟨fun j ↦ (h1 j).1, hdet1⟩)
     (multi_saito_criterion_span.mpr ⟨fun j ↦ (hθd j).1, hdet⟩)
+
 /-- `coordMultiExponents` is invariant under `mapCentral e`. -/
 theorem coordMultiExponents_mapCentral [Fintype τ] [DecidableEq τ]
     (e : (σ → K) ≃ₗ[K] (τ → K)) (A : Finset (ℙ K (Dual K (σ → K))))
@@ -1085,6 +1134,7 @@ theorem coordMultiExponents_mapCentral [Fintype τ] [DecidableEq τ]
   · rw [coordMultiExponents_of_not_isFreeMultiCoord hA,
       coordMultiExponents_of_not_isFreeMultiCoord
         (mt (isFreeMultiCoord_mapCentral_iff e A k).mp hA)]
+
 /-- At multiplicity `1`, `coordMultiExponents A 1` recovers `coordExponents A`. -/
 theorem coordMultiExponents_one_eq_coordExponents (A : Finset (ℙ K (Dual K (σ → K)))) :
     coordMultiExponents A 1 = coordExponents A := by
@@ -1097,10 +1147,12 @@ theorem coordMultiExponents_one_eq_coordExponents (A : Finset (ℙ K (Dual K (σ
   · rw [coordMultiExponents_of_not_isFreeMultiCoord
         (mt (isFreeMultiCoord_one_iff_isFreeCoord A).mp h),
       coordExponents_of_not_isFreeCoord h]
+
 private lemma det_saitoMatrix_pderiv' : (saitoMatrix fun j : σ ↦ pderiv (R := K) j).det = 1 := by
   rw [show saitoMatrix (fun j : σ ↦ pderiv (R := K) j) = 1 from Matrix.ext fun i j ↦ by
     simp [saitoMatrix_apply, MvPolynomial.pderiv_X, Matrix.one_apply, Pi.single_apply],
     Matrix.det_one]
+
 /-- Every empty multiarrangement is free with `|σ|` exponents equal to `0`. -/
 theorem isFreeMultiCoord_empty (k : ℙ K (Dual K (σ → K)) → ℕ) :
     IsFreeMultiCoord (∅ : Finset (ℙ K (Dual K (σ → K)))) k :=
@@ -1171,10 +1223,12 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W
 def IsFreeMultiCentral (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) : Prop :=
   ∃ e : V ≃ₗ[K] (Fin (finrank K V) → K),
     IsFreeMultiCoord (mapCentral e A) (k ∘ mapDual e.symm)
+
 lemma isFreeMultiCentral_def (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
     IsFreeMultiCentral A k ↔
       ∃ e : V ≃ₗ[K] (Fin (finrank K V) → K),
         IsFreeMultiCoord (mapCentral e A) (k ∘ mapDual e.symm) := Iff.rfl
+
 private lemma mapCentral_change_frame_multi {σ τ : Type*} (e₁ : V ≃ₗ[K] (σ → K))
     (e₂ : V ≃ₗ[K] (τ → K)) (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
     mapCentral e₂ A = mapCentral (e₁.symm.trans e₂) (mapCentral e₁ A) ∧
@@ -1196,6 +1250,7 @@ theorem isFreeMultiCentral_iff_of_equiv {σ : Type*} [Fintype σ] [DecidableEq �
     let e₀ := (Module.finBasis K V).equivFun
     obtain ⟨hA, hk⟩ := mapCentral_change_frame_multi e e₀ A k
     exact ⟨e₀, by rw [hA, hk, isFreeMultiCoord_mapCentral_iff]; exact h⟩
+
 /-- `IsFreeMultiCentral A k` holds iff `mapCentral e A` is free for EVERY coordinate frame `e`. -/
 theorem isFreeMultiCentral_iff_forall_equiv (A : Finset (ℙ K (Dual K V)))
     (k : ℙ K (Dual K V) → ℕ) :
@@ -1204,26 +1259,31 @@ theorem isFreeMultiCentral_iff_forall_equiv (A : Finset (ℙ K (Dual K V)))
         IsFreeMultiCoord (mapCentral e A) (k ∘ mapDual e.symm) :=
   ⟨fun h e ↦ (isFreeMultiCentral_iff_of_equiv e A k).mp h,
     fun h ↦ ⟨(Module.finBasis K V).equivFun, h _⟩⟩
+
 /-- Coordinate-free multi-exponents multiset of a finite central multiarrangement `(A, k)`
 (`0` if not free). -/
 noncomputable def multiExponents (A : Finset (ℙ K (Dual K V)))
     (k : ℙ K (Dual K V) → ℕ) : Multiset ℕ :=
   coordMultiExponents (mapCentral (Module.finBasis K V).equivFun A)
     (k ∘ mapDual (Module.finBasis K V).equivFun.symm)
+
 lemma multiExponents_def (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
     multiExponents A k = coordMultiExponents (mapCentral (Module.finBasis K V).equivFun A)
       (k ∘ mapDual (Module.finBasis K V).equivFun.symm) := by rfl
+
 /-- `multiExponents A k` equals `coordMultiExponents` in ANY coordinate frame `e`. -/
 theorem multiExponents_eq_coordMultiExponents {σ : Type*} [Fintype σ] [DecidableEq σ]
     (e : V ≃ₗ[K] (σ → K)) (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
     multiExponents A k = coordMultiExponents (mapCentral e A) (k ∘ mapDual e.symm) := by
   obtain ⟨hA, hk⟩ := mapCentral_change_frame_multi (Module.finBasis K V).equivFun e A k
   rw [multiExponents_def]; conv_rhs => rw [hA, hk, coordMultiExponents_mapCentral]
+
 /-- When `¬ IsFreeMultiCentral A k`, `multiExponents A k` takes the default value `0`. -/
 theorem multiExponents_of_not_isFreeMultiCentral {A : Finset (ℙ K (Dual K V))}
     {k : ℙ K (Dual K V) → ℕ} (h : ¬ IsFreeMultiCentral A k) : multiExponents A k = 0 :=
   coordMultiExponents_of_not_isFreeMultiCoord
     (mt (isFreeMultiCentral_iff_of_equiv (Module.finBasis K V).equivFun A k).mpr h)
+
 /-- Linear equivalences preserve `IsFreeMultiCentral`. -/
 theorem isFreeMultiCentral_mapCentral_iff [Module.Finite K W] (e : V ≃ₗ[K] W)
     (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
@@ -1232,6 +1292,7 @@ theorem isFreeMultiCentral_mapCentral_iff [Module.Finite K W] (e : V ≃ₗ[K] W
   rw [isFreeMultiCentral_iff_of_equiv eW, isFreeMultiCentral_iff_of_equiv (e.trans eW),
     mapCentral_trans, show (k ∘ mapDual e.symm) ∘ mapDual eW.symm =
       k ∘ mapDual (e.trans eW).symm by ext; simp [mapDual_trans]]
+
 /-- Linear equivalences preserve `multiExponents`. -/
 theorem multiExponents_mapCentral [Module.Finite K W] (e : V ≃ₗ[K] W)
     (A : Finset (ℙ K (Dual K V))) (k : ℙ K (Dual K V) → ℕ) :
@@ -1240,6 +1301,7 @@ theorem multiExponents_mapCentral [Module.Finite K W] (e : V ≃ₗ[K] W)
   rw [multiExponents_eq_coordMultiExponents eW, multiExponents_eq_coordMultiExponents (e.trans eW),
     mapCentral_trans, show (k ∘ mapDual e.symm) ∘ mapDual eW.symm =
       k ∘ mapDual (e.trans eW).symm by ext; simp [mapDual_trans]]
+
 /-- Computing `multiExponents A k` from any homogeneous Saito basis in any coordinate frame `e`. -/
 theorem multiExponents_eq_of_saitoBasis {σ : Type*} [Fintype σ] [DecidableEq σ]
     (e : V ≃ₗ[K] (σ → K)) {A : Finset (ℙ K (Dual K V))} {k : ℙ K (Dual K V) → ℕ}
@@ -1250,6 +1312,7 @@ theorem multiExponents_eq_of_saitoBasis {σ : Type*} [Fintype σ] [DecidableEq �
       (multiDefiningPoly (mapCentral e A) (k ∘ mapDual e.symm))) :
     multiExponents A k = Finset.univ.val.map d := by
   rw [multiExponents_eq_coordMultiExponents e, coordMultiExponents_eq_of_saito hθd hdet]
+
 /-- For a free central multiarrangement `(A, k)` in `V`, `(multiExponents A k).card` equals
 `finrank K V`. -/
 theorem IsFreeMultiCentral.card_multiExponents {A : Finset (ℙ K (Dual K V))}
@@ -1258,6 +1321,7 @@ theorem IsFreeMultiCentral.card_multiExponents {A : Finset (ℙ K (Dual K V))}
   let e := (Module.finBasis K V).equivFun
   obtain ⟨_, _, hθd, hdet⟩ := (isFreeMultiCentral_iff_of_equiv e A k).mp hA
   rw [multiExponents_eq_of_saitoBasis e hθd hdet, Multiset.card_map]; simp
+
 /-- For a free central multiarrangement `(A, k)` in `V`, `(multiExponents A k).sum` equals
 `∑ H ∈ A, k H`. -/
 theorem IsFreeMultiCentral.sum_multiExponents {A : Finset (ℙ K (Dual K V))}
@@ -1273,23 +1337,27 @@ theorem IsFreeMultiCentral.sum_multiExponents {A : Finset (ℙ K (Dual K V))}
     exact Finset.sum_congr rfl fun H _ ↦ by
       change k ((mapDual e.symm) ((mapDual e) H)) = k H; rw [← mapDual_symm, Equiv.symm_apply_apply]
   change (Finset.univ.val.map d).sum = _; rw [← Finset.sum_eq_multiset_sum, hsum, hmap]
+
 /-- At multiplicity `1`, `IsFreeMultiCentral A 1` is equivalent to `IsFreeCentral A`. -/
 theorem isFreeMultiCentral_one_iff_isFreeCentral (A : Finset (ℙ K (Dual K V))) :
     IsFreeMultiCentral A 1 ↔ IsFreeCentral A := by
   let e := (Module.finBasis K V).equivFun
   rw [isFreeMultiCentral_iff_of_equiv e, isFreeCentral_iff_of_equiv e]
   exact isFreeMultiCoord_one_iff_isFreeCoord (mapCentral e A)
+
 /-- At multiplicity `1`, `multiExponents A 1` recovers `exponents A`. -/
 theorem multiExponents_one_eq_exponents (A : Finset (ℙ K (Dual K V))) :
     multiExponents A 1 = exponents A := by
   let e := (Module.finBasis K V).equivFun
   rw [multiExponents_eq_coordMultiExponents e, exponents_eq_coordExponents e]
   exact coordMultiExponents_one_eq_coordExponents (mapCentral e A)
+
 /-- The empty multiarrangement in `V` is free for arbitrary multiplicities `k`. -/
 theorem isFreeMultiCentral_empty (k : ℙ K (Dual K V) → ℕ) :
     IsFreeMultiCentral (∅ : Finset (ℙ K (Dual K V))) k := by
   rw [isFreeMultiCentral_iff_of_equiv (Module.finBasis K V).equivFun, mapCentral_empty]
   exact isFreeMultiCoord_empty _
+
 /-- The empty multiarrangement in `V` has `finrank K V` multi-exponents equal to `0`. -/
 theorem multiExponents_empty (k : ℙ K (Dual K V) → ℕ) :
     multiExponents (∅ : Finset (ℙ K (Dual K V))) k = Multiset.replicate (finrank K V) 0 := by
@@ -1297,6 +1365,7 @@ theorem multiExponents_empty (k : ℙ K (Dual K V) → ℕ) :
   rw [multiExponents_eq_of_saitoBasis e (θ := fun j ↦ pderiv j) (d := fun _ ↦ 0)
     (fun j ↦ ⟨by simp, isHomogeneousDeriv_pderiv j⟩) (by simp [det_saitoMatrix_pderiv']),
     Multiset.map_const', Finset.card_val, Finset.card_univ, Fintype.card_fin]
+
 /-- Every central multiarrangement `(A, k)` with `A.card ≤ 2` in a `2`-dimensional vector space
 over an arbitrary field `K` is free. -/
 theorem isFreeMultiCentral_of_finrank_eq_two_of_card_le_two (hdim : finrank K V = 2)
@@ -1360,6 +1429,7 @@ theorem isFreeMultiCentral_coordPlanesCentral (k : ℙ K (Dual K (Fin 2 → K)) 
     IsFreeMultiCentral (coordPlanesCentral K) k :=
   isFreeMultiCentral_of_finrank_eq_two_of_card_le_two (Module.finrank_fin_fun K)
     (coordPlanesCentral_card K).le k
+
 /-- Positive nontrivial witness: `coordPlanesCentral K` with constant multiplicity `2` is free
 with sum of multi-exponents equal to `4`. -/
 theorem exists_isFreeMultiCentral_nontrivial :
@@ -1369,12 +1439,14 @@ theorem exists_isFreeMultiCentral_nontrivial :
     isFreeMultiCentral_coordPlanesCentral K _, ?_⟩
   rw [(isFreeMultiCentral_coordPlanesCentral K (fun _ ↦ 2)).sum_multiExponents, Finset.sum_const,
     coordPlanesCentral_card, smul_eq_mul]
+
 /-- Negative witness: `genericFourPlanesCentral K` with constant multiplicity `1` is not free as a
 multiarrangement over any field `K`. -/
 theorem not_isFreeMultiCentral_genericFourPlanesCentral_one :
     ¬ IsFreeMultiCentral (genericFourPlanesCentral K) 1 := by
   rw [isFreeMultiCentral_one_iff_isFreeCentral]
   exact not_isFreeCentral_genericFourPlanesCentral K
+
 /-- Negative witness for `PairwiseNonAssocAffine`: two identical affine hyperplanes in `Fin 2 → K`
 are not pairwise non-associated. -/
 theorem not_pairwiseNonAssocAffine_const :

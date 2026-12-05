@@ -228,6 +228,7 @@ private lemma inert_mid {n : ℕ} (p : (diagonalRootBase.{u} n).support)
   · simp [List.append_assoc]
   · simp [hme, (standardCrystal.{u} n).wordCrystal.ε_eq_zero_iff.mp (Nat.eq_zero_of_le_zero h2)]
   · simp [Option.map_map, Function.comp_def, List.append_assoc]
+
 private lemma inert_surround {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {u : List (Fin (n + 1))}
     (hu : ∀ z ∈ u, z ≠ (diagonalSimpleNode n p).castSucc ∧ z ≠ (diagonalSimpleNode n p).succ)
@@ -248,6 +249,7 @@ private lemma inert_surround {n : ℕ} (p : (diagonalRootBase.{u} n).support)
   split_ifs with hz
   · rw [(standardCrystal.{u} n).wordCrystal.ε_eq_zero_iff.mp (h2.1.symm.trans hz)]; rfl
   · rw [h2.2.2]; simp [Option.map_map, Function.comp_def, List.append_assoc]
+
 private lemma sortedLE_reverse_ε_φ {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {R : List (Fin (n + 1))} (hR : R.SortedLE) :
     (standardCrystal.{u} n).wordCrystal.ε p R.reverse =
@@ -267,9 +269,11 @@ private lemma sortedLE_reverse_ε_φ {n : ℕ} (p : (diagonalRootBase.{u} n).sup
     · by_cases ha_c : a = (diagonalSimpleNode n p).castSucc
       · subst ha_c; simp only [↓reduceIte, (diagonalSimpleNode n p).castSucc_lt_succ.ne]; omega
       · simp [ha_s, ha_c]
+
 private def lowerFirst {n : ℕ} (i : Fin n) : List (Fin (n + 1)) → List (Fin (n + 1))
   | [] => []
   | a :: R => if a = i.succ then i.castSucc :: R else a :: lowerFirst i R
+
 private lemma mem_lowerFirst {n : ℕ} {i : Fin n} {R : List (Fin (n + 1))} {w : Fin (n + 1)}
     (hw : w ∈ lowerFirst i R) : w ∈ R ∨ (i.succ ∈ R ∧ w = i.castSucc) := by
   induction R with | nil => simp [lowerFirst] at hw | cons b S ihS =>
@@ -278,6 +282,7 @@ private lemma mem_lowerFirst {n : ℕ} {i : Fin n} {R : List (Fin (n + 1))} {w :
         (Or.inl ∘ List.mem_cons_of_mem _)
     · exact (List.mem_cons.mp hw).elim (fun h ↦ Or.inl (h ▸ List.mem_cons_self)) fun hwS ↦
         (ihS hwS).imp (List.mem_cons_of_mem _) fun ⟨hs, h⟩ ↦ ⟨List.mem_cons_of_mem _ hs, h⟩
+
 private lemma sortedLE_lowerFirst {n : ℕ} (i : Fin n) {R : List (Fin (n + 1))} (hR : R.SortedLE) :
     (lowerFirst i R).SortedLE := by
   induction R with | nil => exact List.sortedLE_nil | cons a R ih =>
@@ -288,15 +293,18 @@ private lemma sortedLE_lowerFirst {n : ℕ} (i : Fin n) {R : List (Fin (n + 1))}
     · refine List.sortedLE_cons.mpr ⟨fun z hz ↦ ?_, ih hRs⟩
       exact (mem_lowerFirst hz).elim (haR z) fun ⟨hsR, h⟩ ↦
         h ▸ Fin.le_castSucc_iff.mpr (lt_of_le_of_ne (haR _ hsR) ha)
+
 private lemma length_lowerFirst {n : ℕ} (i : Fin n) (R : List (Fin (n + 1))) :
     (lowerFirst i R).length = R.length := by
   induction R with | nil => rfl | cons _ R ih => dsimp [lowerFirst]; split_ifs <;> simp [ih]
+
 private lemma lowerFirst_append_of_notMem {n : ℕ} {i : Fin n} {A B : List (Fin (n + 1))}
     (h : i.succ ∉ A) :
     lowerFirst i (A ++ B) = A ++ lowerFirst i B := by
   induction A with | nil => rfl | cons a As ih =>
     simp [lowerFirst, show a ≠ i.succ from fun h0 ↦ h (h0 ▸ List.mem_cons_self),
       ih fun h0 ↦ h (List.mem_cons_of_mem _ h0)]
+
 private lemma sortedLE_reverse_e {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {R : List (Fin (n + 1))} (hR : R.SortedLE)
     (hpos : 0 < R.count (diagonalSimpleNode n p).succ) :
@@ -312,6 +320,7 @@ private lemma sortedLE_reverse_e {n : ℕ} (p : (diagonalRootBase.{u} n).support
     · have hposR : 0 < R.count (diagonalSimpleNode n p).succ := by
         rw [List.count_cons, beq_false_of_ne ha] at hpos; simpa using hpos
       simp only [ha, ↓reduceIte, Nat.zero_le, lowerFirst, ih hRs hposR]; simp
+
 private lemma sortedLE_reverse_e_eq_some_iff {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {R : List (Fin (n + 1))} (hR : R.SortedLE) {u : List (Fin (n + 1))} :
     (standardCrystal.{u} n).wordCrystal.e p R.reverse = some u ↔
@@ -321,12 +330,14 @@ private lemma sortedLE_reverse_e_eq_some_iff {n : ℕ} (p : (diagonalRootBase.{u
   have hpos := Nat.pos_of_ne_zero ((sortedLE_reverse_ε_φ p hR).1 ▸
     (standardCrystal.{u} n).wordCrystal.e_ne_none_iff.mp (h ▸ Option.some_ne_none u))
   rw [sortedLE_reverse_e p hR hpos] at h; exact ⟨hpos, Option.some.inj h.symm⟩
+
 private lemma sortedLE_append_cons {α : Type*} [LinearOrder α] {A B : List α} {x y : α}
     (hA : A.SortedLE) (hB : B.SortedLE) (hleA : ∀ z ∈ A, z ≤ x) (hxy : x ≤ y)
     (hleB : ∀ z ∈ B, y ≤ z) : (A ++ y :: B).SortedLE :=
   List.sortedLE_append.mpr ⟨hA, List.sortedLE_cons.mpr ⟨hleB, hB⟩, fun z hz w hw ↦
     (List.mem_cons.mp hw).elim (fun h ↦ h ▸ (hleA z hz).trans hxy)
       fun hwB ↦ ((hleA z hz).trans hxy).trans (hleB w hwB)⟩
+
 private abbrev BumpSplitProp {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     (A B : List (Fin (n + 1))) (x y : Fin (n + 1)) : Prop :=
   (standardCrystal.{u} n).wordCrystal.ε p (x :: (A ++ y :: B).reverse) =
@@ -338,6 +349,7 @@ private abbrev BumpSplitProp {n : ℕ} (p : (diagonalRootBase.{u} n).support)
       R₁.SortedLE ∧ (rowBump x₁ R₁).2 ≠ none ∧
         (standardCrystal.{u} n).wordCrystal.e p ((A ++ x :: B).reverse ++ [y]) =
           some ((rowBump x₁ R₁).1.reverse ++ (rowBump x₁ R₁).2.toList))
+
 private lemma bump_split_of_lt_castSucc {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {A B : List (Fin (n + 1))} {x y : Fin (n + 1)} (hA : A.SortedLE) (hB : B.SortedLE)
     (hleA : ∀ z ∈ A, z ≤ x) (hxy : x < y) (hleB : ∀ z ∈ B, y ≤ z)
@@ -385,6 +397,7 @@ private lemma bump_split_of_lt_castSucc {n : ℕ} (p : (diagonalRootBase.{u} n).
     refine ⟨hR₁_s, by simp [hb1], ?_⟩
     rw [hb1, hsOut, hout.2.2]
     simp [hys, sortedLE_reverse_e p hB hposB, List.reverse_append, List.append_assoc]
+
 private lemma bump_split_of_succ_lt {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {A B : List (Fin (n + 1))} {x y : Fin (n + 1)} (hA : A.SortedLE) (hB : B.SortedLE)
     (hleA : ∀ z ∈ A, z ≤ x) (hxy : x < y) (hleB : ∀ z ∈ B, y ≤ z)
@@ -444,6 +457,7 @@ private lemma bump_split_of_succ_lt {n : ℕ} (p : (diagonalRootBase.{u} n).supp
       by simp [hb1], ?_⟩
     rw [hb1, hsOut, hout.2.2, he_xA, ite_eq_right hle_xA, sortedLE_reverse_e p hA hposA]
     simp [List.reverse_append, List.append_assoc]
+
 private lemma bump_split_equivariance {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     {A B : List (Fin (n + 1))} {x y : Fin (n + 1)} (hA : A.SortedLE) (hB : B.SortedLE)
     (hleA : ∀ z ∈ A, z ≤ x) (hxy : x < y) (hleB : ∀ z ∈ B, y ≤ z) : BumpSplitProp p A B x y := by
@@ -536,6 +550,7 @@ theorem exists_sortedLE_of_standardCrystal_wordCrystal_e_reverse {n : ℕ}
     ∃ R₁ : List (Fin (n + 1)), R₁.SortedLE ∧ R₁.length = R.length ∧ u = R₁.reverse := by
   obtain ⟨_, rfl⟩ := (sortedLE_reverse_e_eq_some_iff p hR).mp he
   exact ⟨_, sortedLE_lowerFirst _ hR, length_lowerFirst _ R, rfl⟩
+
 private lemma rowBump_ε_φ {n : ℕ} (p : (diagonalRootBase.{u} n).support)
     (x : Fin (n + 1)) {R : List (Fin (n + 1))} (hR : R.SortedLE) :
     (standardCrystal.{u} n).wordCrystal.ε p (x :: R.reverse) =
@@ -800,6 +815,7 @@ theorem standardCrystal_wordCrystal_e_rowInsert {n : ℕ}
             rowsReadingWord_cons, (standardCrystal.{u} n).wordCrystal_e_append_of_lt (by
               rw [← (standardCrystal_wordCrystal_ε_φ_rowInsert p y hPs).1,
                 NormalCrystal.wordCrystal_ε_cons]; omega), he_ih]; simp
+
 private lemma foldl_rowInsert_take_of_isRowAbove {α : Type*} [LinearOrder α]
     {R Q₀ : List α} (hR : R.SortedLE) (Qs : List (List α)) (habove : R.IsRowAbove Q₀) :
     ∀ k ≤ Q₀.length, (R.take k).foldl (fun T x ↦ rowInsert x T) (Q₀ :: Qs) =
@@ -824,6 +840,7 @@ private lemma foldl_rowInsert_take_of_isRowAbove {α : Type*} [LinearOrder α]
       rw [rowBump_append _ _ _ hpre, rowBump_cons_of_lt _ (habove.getElem_lt k hkR hk)]
     rw [rowInsert_cons_of_eq_some _ (congrArg Prod.snd hbump),
       congrArg Prod.fst hbump, append_assoc, singleton_append]
+
 private lemma foldl_rowInsert_append_of_sortedLE {α : Type*} [LinearOrder α]
     (Qs : List (List α)) (pre suf : List α) (hsuf : (pre ++ suf).SortedLE) :
     suf.foldl (fun T x ↦ rowInsert x T) (pre :: Qs) = (pre ++ suf) :: Qs := by
@@ -832,6 +849,7 @@ private lemma foldl_rowInsert_append_of_sortedLE {α : Type*} [LinearOrder α]
     have hb : (rowBump x pre).2 = none := (rowBump_snd_eq_none_iff x pre).mpr hprex
     simp only [foldl_cons, rowInsert_cons_of_eq_none Qs hb, rowBump_of_forall_le x pre hprex]
     simpa [append_assoc] using ihs (pre ++ [x]) (by rwa [append_assoc, singleton_append])
+
 private lemma foldl_rowInsert_of_isRowAbove {α : Type*} [LinearOrder α]
     {R : List α} (hRne : R ≠ []) (hR : R.SortedLE) {Q : List (List α)} (hQ : Q.IsTableauRows)
     (habove : R.IsRowAbove (Q.headD [])) :
@@ -880,11 +898,13 @@ theorem standardCrystal_wordCrystal_ε_φ_robinsonSchensted {n : ℕ}
       (isTableauRows_robinsonSchensted_fst u.reverse).sortedLE
     rw [List.reverse_cons, robinsonSchensted_append_singleton, ← hins_ε, ← hins_φ]
     simp [ihε, ihφ]
+
 private lemma lt_length_iff_pos_getD_length {γ : Type*} {R : List (List γ)}
     (hR : [] ∉ R) (k : ℕ) : k < R.length ↔ 0 < (R.getD k []).length :=
   ⟨fun hk ↦ List.getD_eq_getElem R [] hk ▸
       List.length_pos_iff.mpr fun hnil ↦ hR (hnil ▸ List.getElem_mem hk),
    fun hpos ↦ not_le.mp fun hge ↦ by rw [List.getD_eq_default _ _ hge] at hpos; simp at hpos⟩
+
 private lemma map_length_eq_of_getD_length_eq {α β : Type*} {P : List (List α)} {Q : List (List β)}
     (hP : [] ∉ P) (hQ : [] ∉ Q)
     (hgetD : ∀ k, (P.getD k []).length = (Q.getD k []).length) :

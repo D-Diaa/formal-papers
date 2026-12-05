@@ -210,9 +210,12 @@ instance : FunLike (OneParamSubgroup G) ℝ G where
 
 @[simp] theorem toHom_apply (b : OneParamSubgroup G) (t : ℝ) :
     b.toHom (Multiplicative.ofAdd t) = b t := rfl
+
 @[simp] theorem map_zero (b : OneParamSubgroup G) : b 0 = 1 := b.toHom.map_one
+
 @[simp] theorem map_add (b : OneParamSubgroup G) (s t : ℝ) : b (s + t) = b s * b t :=
   b.toHom.map_mul (Multiplicative.ofAdd s) (Multiplicative.ofAdd t)
+
 @[simp, fun_prop] theorem continuous (b : OneParamSubgroup G) : Continuous b := b.toHom.continuous
 
 end Monoid
@@ -229,9 +232,13 @@ section CommGroup
 variable {G : Type*} [CommGroup G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 instance : Zero (OneParamSubgroup G) := ⟨⟨1⟩⟩
+
 instance : Add (OneParamSubgroup G) := ⟨fun b₁ b₂ ↦ ⟨b₁.toHom * b₂.toHom⟩⟩
+
 instance : Neg (OneParamSubgroup G) := ⟨fun b ↦ ⟨b.toHom⁻¹⟩⟩
+
 instance : Sub (OneParamSubgroup G) := ⟨fun b₁ b₂ ↦ ⟨b₁.toHom / b₂.toHom⟩⟩
+
 instance : SMul ℝ (OneParamSubgroup G) :=
   ⟨fun r b ↦
     ⟨{ toFun := fun x ↦ b.toHom (Multiplicative.ofAdd (r * Multiplicative.toAdd x))
@@ -244,9 +251,13 @@ instance : SMul ℝ (OneParamSubgroup G) :=
 
 omit [IsTopologicalGroup G] in
 @[simp] theorem zero_apply (t : ℝ) : (0 : OneParamSubgroup G) t = 1 := rfl
+
 @[simp] theorem add_apply (b₁ b₂ : OneParamSubgroup G) (t : ℝ) : (b₁ + b₂) t = b₁ t * b₂ t := rfl
+
 @[simp] theorem neg_apply (b : OneParamSubgroup G) (t : ℝ) : (-b) t = (b t)⁻¹ := rfl
+
 @[simp] theorem sub_apply (b₁ b₂ : OneParamSubgroup G) (t : ℝ) : (b₁ - b₂) t = b₁ t / b₂ t := rfl
+
 omit [IsTopologicalGroup G] in
 @[simp] theorem smul_apply (r : ℝ) (b : OneParamSubgroup G) (t : ℝ) : (r • b) t = b (r * t) := rfl
 
@@ -289,15 +300,22 @@ variable {G : Type*} [Monoid G] [TopologicalSpace G]
 def eval (c : QuasiChar G) (g : G) : ℂ := (c g : ℂ)
 
 theorem eval_def (c : QuasiChar G) (g : G) : c.eval g = (c g : ℂ) := rfl
+
 @[simp] theorem eval_one (c : QuasiChar G) : c.eval 1 = 1 := by simp [eval]
+
 @[simp] theorem eval_mul (c : QuasiChar G) (g₁ g₂ : G) :
     c.eval (g₁ * g₂) = c.eval g₁ * c.eval g₂ := by simp [eval]
+
 @[simp] theorem eval_ne_zero (c : QuasiChar G) (g : G) : c.eval g ≠ 0 := Units.ne_zero (c g)
+
 @[simp, fun_prop] theorem continuous_eval (c : QuasiChar G) : Continuous c.eval :=
   Units.continuous_val.comp c.continuous
+
 @[simp] theorem eval_one_quasiChar (g : G) : (1 : QuasiChar G).eval g = 1 := rfl
+
 @[simp] theorem eval_mul_quasiChar (c₁ c₂ : QuasiChar G) (g : G) :
     (c₁ * c₂).eval g = c₁.eval g * c₂.eval g := rfl
+
 @[simp] theorem eval_inv_quasiChar (c : QuasiChar G) (g : G) : c⁻¹.eval g = (c.eval g)⁻¹ :=
   Units.val_inv_eq_inv_val (c g)
 
@@ -636,25 +654,39 @@ instance : ContinuousMapClass (SmoothFun G) G ℂ where
 @[fun_prop] theorem continuous (f : SmoothFun G) : Continuous f := f.isSmooth'.1 []
 
 instance : Zero (SmoothFun G) := ⟨⟨0, isSmooth_const 0⟩⟩
+
 instance : One (SmoothFun G) := ⟨⟨1, isSmooth_const 1⟩⟩
+
 instance : Add (SmoothFun G) :=
   ⟨fun f₁ f₂ ↦ ⟨f₁.toFun + f₂.toFun, isSmooth_add f₁.isSmooth' f₂.isSmooth'⟩⟩
+
 instance : Neg (SmoothFun G) := ⟨fun f ↦ ⟨-f.toFun, isSmooth_neg f.isSmooth'⟩⟩
+
 instance : Sub (SmoothFun G) :=
   ⟨fun f₁ f₂ ↦ ⟨f₁.toFun - f₂.toFun, by
     rw [sub_eq_add_neg]; exact isSmooth_add f₁.isSmooth' (isSmooth_neg f₂.isSmooth')⟩⟩
+
 instance : Mul (SmoothFun G) :=
   ⟨fun f₁ f₂ ↦ ⟨f₁.toFun * f₂.toFun, isSmooth_mul f₁.isSmooth' f₂.isSmooth'⟩⟩
+
 instance : SMul ℂ (SmoothFun G) := ⟨fun z f ↦ ⟨z • f.toFun, isSmooth_smul z f.isSmooth'⟩⟩
+
 instance : NatCast (SmoothFun G) := ⟨fun n ↦ ⟨fun _ ↦ n, isSmooth_const n⟩⟩
+
 instance : IntCast (SmoothFun G) := ⟨fun n ↦ ⟨fun _ ↦ n, isSmooth_const n⟩⟩
 
 @[simp] theorem zero_apply (g : G) : (0 : SmoothFun G) g = 0 := rfl
+
 @[simp] theorem one_apply (g : G) : (1 : SmoothFun G) g = 1 := rfl
+
 @[simp] theorem add_apply (f₁ f₂ : SmoothFun G) (g : G) : (f₁ + f₂) g = f₁ g + f₂ g := rfl
+
 @[simp] theorem neg_apply (f : SmoothFun G) (g : G) : (-f) g = -f g := rfl
+
 @[simp] theorem sub_apply (f₁ f₂ : SmoothFun G) (g : G) : (f₁ - f₂) g = f₁ g - f₂ g := rfl
+
 @[simp] theorem mul_apply (f₁ f₂ : SmoothFun G) (g : G) : (f₁ * f₂) g = f₁ g * f₂ g := rfl
+
 @[simp] theorem smul_apply (z : ℂ) (f : SmoothFun G) (g : G) : (z • f) g = z * f g := rfl
 
 instance : CommRing (SmoothFun G) where
@@ -820,8 +852,10 @@ def invOp : SmoothFun G →ₗ[ℂ] SmoothFun G where
   map_add' _ _ := rfl; map_smul' _ _ := rfl
 
 @[simp] theorem invOp_apply (f : SmoothFun G) (g : G) : invOp f g = f g⁻¹ := rfl
+
 @[simp] theorem invOp_invOp (f : SmoothFun G) : invOp (invOp f) = f :=
   DFunLike.ext _ _ fun _ ↦ by simp
+
 @[simp] theorem invOp_comp_invOp :
     (invOp (G := G)).comp invOp = LinearMap.id (R := ℂ) (M := SmoothFun G) := by ext f g; simp
 
@@ -948,18 +982,24 @@ theorem apply_quasiChar (D : invariantDiffOpAlgebra G) (c : QuasiChar G) :
 
 @[simp] theorem symbol_dirDerivOp (b : OneParamSubgroup G) (c : QuasiChar G) :
     symbol (dirDerivOp b) c = charSlope b c := by simp [symbol, dirDerivOp]
+
 @[simp] theorem symbol_one (c : QuasiChar G) :
     symbol (1 : invariantDiffOpAlgebra G) c = 1 := by simp [symbol]
+
 @[simp] theorem symbol_algebraMap (z : ℂ) (c : QuasiChar G) :
     symbol (algebraMap ℂ (invariantDiffOpAlgebra G) z) c = z := by simp [symbol]
+
 @[simp] theorem symbol_add (D₁ D₂ : invariantDiffOpAlgebra G) (c : QuasiChar G) :
     symbol (D₁ + D₂) c = symbol D₁ c + symbol D₂ c := by simp [symbol]
+
 @[simp] theorem symbol_mul (D₁ D₂ : invariantDiffOpAlgebra G) (c : QuasiChar G) :
     symbol (D₁ * D₂) c = symbol D₁ c * symbol D₂ c := by
   change D₁.1 (D₂.1 c.toSmoothFun) 1 = symbol D₁ c * symbol D₂ c
   rw [apply_quasiChar D₂ c, map_smul, apply_quasiChar D₁ c]; simp [mul_comm]
+
 @[simp] theorem symbol_smul (z : ℂ) (D : invariantDiffOpAlgebra G) (c : QuasiChar G) :
     symbol (z • D) c = z * symbol D c := by simp [symbol]
+
 @[simp] theorem symbol_pow (D : invariantDiffOpAlgebra G) (n : ℕ) (c : QuasiChar G) :
     symbol (D ^ n) c = (symbol D c) ^ n := by
   induction n with | zero => simp | succ n ih => simp [pow_succ, ih]
@@ -1010,21 +1050,27 @@ theorem formalAdjoint_apply_eq (D : invariantDiffOpAlgebra G) :
 @[simp] theorem formalAdjoint_dirDerivOp (b : OneParamSubgroup G) :
     formalAdjoint (dirDerivOp b) = -dirDerivOp b :=
   Subtype.ext (SmoothFun.invOp_dirDeriv_invOp b)
+
 @[simp] theorem formalAdjoint_one : formalAdjoint (1 : invariantDiffOpAlgebra G) = 1 :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]
+
 @[simp] theorem formalAdjoint_algebraMap (z : ℂ) :
     formalAdjoint (algebraMap ℂ (invariantDiffOpAlgebra G) z) =
       algebraMap ℂ (invariantDiffOpAlgebra G) z :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]
+
 @[simp] theorem formalAdjoint_add (D₁ D₂ : invariantDiffOpAlgebra G) :
     formalAdjoint (D₁ + D₂) = formalAdjoint D₁ + formalAdjoint D₂ :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]
+
 @[simp] theorem formalAdjoint_mul (D₁ D₂ : invariantDiffOpAlgebra G) :
     formalAdjoint (D₁ * D₂) = formalAdjoint D₁ * formalAdjoint D₂ :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]
+
 @[simp] theorem formalAdjoint_smul (z : ℂ) (D : invariantDiffOpAlgebra G) :
     formalAdjoint (z • D) = z • formalAdjoint D :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]
+
 @[simp] theorem formalAdjoint_formalAdjoint (D : invariantDiffOpAlgebra G) :
     formalAdjoint (formalAdjoint D) = D :=
   Subtype.ext <| by ext f g; simp [formalAdjoint]

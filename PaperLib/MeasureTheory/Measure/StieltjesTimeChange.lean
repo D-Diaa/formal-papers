@@ -163,10 +163,15 @@ private lemma clampedLeftLim_eq_leftLim_clampExtension (hA : IsCompactStieltjesO
 namespace IsCompactStieltjesOn
 
 lemma pos_left (hA : IsCompactStieltjesOn A a b) : 0 < a := hA.1
+
 lemma pos_right (hA : IsCompactStieltjesOn A a b) : 0 < b := hA.2.1
+
 lemma monotoneOn (hA : IsCompactStieltjesOn A a b) : MonotoneOn A (Icc 0 a) := hA.2.2.1
+
 lemma apply_zero (hA : IsCompactStieltjesOn A a b) : A 0 = 0 := hA.2.2.2.1
+
 lemma apply_right (hA : IsCompactStieltjesOn A a b) : A a = b := hA.2.2.2.2.1
+
 lemma continuousWithinAt_Ici (hA : IsCompactStieltjesOn A a b) {s : ℝ} (hs : s ∈ Ioo 0 a) :
     ContinuousWithinAt A (Ici s) s := hA.2.2.2.2.2 s hs
 

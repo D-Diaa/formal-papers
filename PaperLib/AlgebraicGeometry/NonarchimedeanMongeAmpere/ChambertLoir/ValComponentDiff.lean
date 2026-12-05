@@ -13,17 +13,14 @@ import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
 import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 
 /-!
-# Exact Component Evaluation of `valSnapperSheaf` on Top Special-Fiber Points
+# Special-Fiber Section Lifting and Forward Differences of `valChi`
 
-Proves:
-1. `exists_linearIndependent_sections_specialFiber`: lifting a `κ`-basis of `Γ(V, ℋ_V^n)` on
-   a top special-fiber component `V` to global sections of `ℋ^n` on `𝒳` with `κ`-linearly
-   independent residue-field coordinates at the generic point `z` of `V` in `𝒳_s`.
-2. `fwdDiff_valChi_eq_valSnapperSheaf`: `d`-th forward difference of `m ↦ valChi(ℋ^m ⊗ 𝒬)`
-   equals `valSnapperSheaf K 𝒳 d 𝒢 ht (fun _ ↦ ℋ)`.
-3. `valSnapperSheaf_component_lower_bound` and `valSnapperSheaf_component_eval`: exact formula
-   `valSnapperSheaf K 𝒳 d 𝒬_ξ ht_ξ ℒs =`
-   `(-Real.log ‖π‖) * mult(ξ) * specialFiberPtSnapper(...)`.
+## Main results
+- `exists_linearIndependent_sections_specialFiber`: lifts a `κ`-basis of `Γ(V, ℋ_V^n)` on a
+  top special-fiber component `V` to global sections of `ℋ^n` on `𝒳` with `κ`-linearly
+  independent residue-field coordinates at the generic point `z` of `V` in `𝒳_s`.
+- `fwdDiff_valChi_eq_valSnapperSheaf`: the `d`-th forward difference of `m ↦ valChi(ℋ^m ⊗ 𝒬)`
+  equals `valSnapperSheaf K 𝒳 d 𝒬 ht (fun _ ↦ ℋ)`.
 -/
 
 public section

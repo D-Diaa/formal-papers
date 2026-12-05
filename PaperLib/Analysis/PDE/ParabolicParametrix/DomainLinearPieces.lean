@@ -57,7 +57,9 @@ variable {n : ℕ}
 section HolderEntryHelpers
 
 private lemma half_pos_nn : (0 : ℝ≥0) < 1 / 2 := by norm_num
+
 private lemma half_lt_one_nn : (1 / 2 : ℝ≥0) < 1 := by norm_num
+
 private lemma half_le_one_nn : (1 / 2 : ℝ≥0) ≤ 1 := by norm_num
 
 /-- Pointwise product of real-valued `α`-Hölder functions on a metric space `X`. -/

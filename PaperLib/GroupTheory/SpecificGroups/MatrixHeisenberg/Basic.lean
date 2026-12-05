@@ -84,6 +84,7 @@ def equivProd : MatrixHeisenbergGroup n R ≃ (Fin n → R) × (Fin n → R) × 
 
 @[simp, grind =] theorem equivProd_apply (g : MatrixHeisenbergGroup n R) :
     equivProd g = (g.a, g.b, g.c) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply (p : (Fin n → R) × (Fin n → R) × R) :
     equivProd.symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
 
@@ -125,14 +126,22 @@ theorem inv_def (g : MatrixHeisenbergGroup n R) :
     g⁻¹ = ⟨-g.a, -g.b, -g.c + ∑ i, g.a i * g.b i⟩ := rfl
 
 @[simp, grind =] theorem mul_a (g h : MatrixHeisenbergGroup n R) : (g * h).a = g.a + h.a := rfl
+
 @[simp, grind =] theorem mul_b (g h : MatrixHeisenbergGroup n R) : (g * h).b = g.b + h.b := rfl
+
 @[simp, grind =] theorem mul_c (g h : MatrixHeisenbergGroup n R) :
     (g * h).c = g.c + h.c + ∑ i, g.a i * h.b i := rfl
+
 @[simp, grind =] theorem one_a : (1 : MatrixHeisenbergGroup n R).a = 0 := rfl
+
 @[simp, grind =] theorem one_b : (1 : MatrixHeisenbergGroup n R).b = 0 := rfl
+
 @[simp, grind =] theorem one_c : (1 : MatrixHeisenbergGroup n R).c = 0 := rfl
+
 @[simp, grind =] theorem inv_a (g : MatrixHeisenbergGroup n R) : g⁻¹.a = -g.a := rfl
+
 @[simp, grind =] theorem inv_b (g : MatrixHeisenbergGroup n R) : g⁻¹.b = -g.b := rfl
+
 @[simp, grind =] theorem inv_c (g : MatrixHeisenbergGroup n R) :
     g⁻¹.c = -g.c + ∑ i, g.a i * g.b i := rfl
 
@@ -308,6 +317,7 @@ def mulEquivMultiplicative : MatrixHeisenbergGroup 0 R ≃* Multiplicative R whe
 
 @[simp, grind =] theorem mulEquivMultiplicative_apply (g : MatrixHeisenbergGroup 0 R) :
     mulEquivMultiplicative g = Multiplicative.ofAdd g.c := rfl
+
 @[simp, grind =] theorem mulEquivMultiplicative_symm_apply (x : Multiplicative R) :
     mulEquivMultiplicative.symm x = ⟨0, 0, Multiplicative.toAdd x⟩ := rfl
 
@@ -330,6 +340,7 @@ def mulEquivHeisenbergGroup : MatrixHeisenbergGroup 1 R ≃* TauCeti.HeisenbergG
 
 @[simp, grind =] theorem mulEquivHeisenbergGroup_apply (g : MatrixHeisenbergGroup 1 R) :
     mulEquivHeisenbergGroup g = ⟨g.a 0, g.b 0, g.c⟩ := rfl
+
 @[simp, grind =] theorem mulEquivHeisenbergGroup_symm_apply (h : TauCeti.HeisenbergGroup R) :
     mulEquivHeisenbergGroup.symm h = ⟨fun _ ↦ h.x, fun _ ↦ h.y, h.z⟩ := rfl
 
@@ -352,33 +363,41 @@ theorem toMatrix_def (g : MatrixHeisenbergGroup n R) :
 
 @[simp] theorem toMatrix_apply_zero_zero (g : MatrixHeisenbergGroup n R) :
     toMatrix g 0 0 = 1 := rfl
+
 @[simp] theorem toMatrix_apply_zero_mid (g : MatrixHeisenbergGroup n R) (j : Fin n) :
     toMatrix g 0 j.castSucc.succ = g.a j := by
   simp [toMatrix]
+
 @[simp] theorem toMatrix_apply_zero_last (g : MatrixHeisenbergGroup n R) :
     toMatrix g 0 (Fin.last (n + 1)) = g.c := by
   rw [← Fin.succ_last]
   simp only [toMatrix, Matrix.of_apply, Fin.cases_zero, Fin.cases_succ, Fin.lastCases_last]
+
 @[simp] theorem toMatrix_apply_mid_zero (g : MatrixHeisenbergGroup n R) (i : Fin n) :
     toMatrix g i.castSucc.succ 0 = 0 := by
   simp [toMatrix]
+
 @[simp] theorem toMatrix_apply_mid_mid (g : MatrixHeisenbergGroup n R) (i j : Fin n) :
     toMatrix g i.castSucc.succ j.castSucc.succ = if i = j then 1 else 0 := by
   simp [toMatrix]
+
 @[simp] theorem toMatrix_apply_mid_last (g : MatrixHeisenbergGroup n R) (i : Fin n) :
     toMatrix g i.castSucc.succ (Fin.last (n + 1)) = g.b i := by
   rw [← Fin.succ_last]
   simp only [toMatrix, Matrix.of_apply, Fin.cases_succ, Fin.lastCases_castSucc,
     Fin.lastCases_last]
+
 @[simp] theorem toMatrix_apply_last_zero (g : MatrixHeisenbergGroup n R) :
     toMatrix g (Fin.last (n + 1)) 0 = 0 := by
   rw [← Fin.succ_last]
   simp only [toMatrix, Matrix.of_apply, Fin.cases_zero, Fin.cases_succ, Fin.lastCases_last]
+
 @[simp] theorem toMatrix_apply_last_mid (g : MatrixHeisenbergGroup n R) (j : Fin n) :
     toMatrix g (Fin.last (n + 1)) j.castSucc.succ = 0 := by
   rw [← Fin.succ_last]
   simp only [toMatrix, Matrix.of_apply, Fin.cases_succ, Fin.lastCases_last,
     Fin.lastCases_castSucc]
+
 @[simp] theorem toMatrix_apply_last_last (g : MatrixHeisenbergGroup n R) :
     toMatrix g (Fin.last (n + 1)) (Fin.last (n + 1)) = 1 := by
   rw [← Fin.succ_last]
@@ -425,21 +444,29 @@ theorem toMatrixHom_def (g : MatrixHeisenbergGroup n R) : toMatrixHom g = toMatr
 
 @[simp] theorem toMatrixHom_apply_zero_zero (g : MatrixHeisenbergGroup n R) :
     toMatrixHom g 0 0 = 1 := toMatrix_apply_zero_zero g
+
 @[simp] theorem toMatrixHom_apply_zero_mid (g : MatrixHeisenbergGroup n R) (j : Fin n) :
     toMatrixHom g 0 j.castSucc.succ = g.a j := toMatrix_apply_zero_mid g j
+
 @[simp] theorem toMatrixHom_apply_zero_last (g : MatrixHeisenbergGroup n R) :
     toMatrixHom g 0 (Fin.last (n + 1)) = g.c := toMatrix_apply_zero_last g
+
 @[simp] theorem toMatrixHom_apply_mid_zero (g : MatrixHeisenbergGroup n R) (i : Fin n) :
     toMatrixHom g i.castSucc.succ 0 = 0 := toMatrix_apply_mid_zero g i
+
 @[simp] theorem toMatrixHom_apply_mid_mid (g : MatrixHeisenbergGroup n R) (i j : Fin n) :
     toMatrixHom g i.castSucc.succ j.castSucc.succ = if i = j then 1 else 0 :=
   toMatrix_apply_mid_mid g i j
+
 @[simp] theorem toMatrixHom_apply_mid_last (g : MatrixHeisenbergGroup n R) (i : Fin n) :
     toMatrixHom g i.castSucc.succ (Fin.last (n + 1)) = g.b i := toMatrix_apply_mid_last g i
+
 @[simp] theorem toMatrixHom_apply_last_zero (g : MatrixHeisenbergGroup n R) :
     toMatrixHom g (Fin.last (n + 1)) 0 = 0 := toMatrix_apply_last_zero g
+
 @[simp] theorem toMatrixHom_apply_last_mid (g : MatrixHeisenbergGroup n R) (j : Fin n) :
     toMatrixHom g (Fin.last (n + 1)) j.castSucc.succ = 0 := toMatrix_apply_last_mid g j
+
 @[simp] theorem toMatrixHom_apply_last_last (g : MatrixHeisenbergGroup n R) :
     toMatrixHom g (Fin.last (n + 1)) (Fin.last (n + 1)) = 1 := toMatrix_apply_last_last g
 

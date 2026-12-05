@@ -99,6 +99,7 @@ theorem mvPowerSeries_weightedEuler_nsmul_identity {R σ : Type*} [CommSemiring 
     simp [Finsupp.weight_apply, Finsupp.sum_fintype, nsmul_eq_mul, Finset.sum_mul, mul_comm,
       mul_assoc]]
   by_cases hwt : Finsupp.weight w e = d <;> simp [hwt, hf.coeff_eq_zero]
+
 /-- **Weighted Euler identity for multivariate formal power series**. -/
 theorem mvPowerSeries_weightedEuler_identity {R σ : Type*} [CommSemiring R] [Fintype σ]
     {w : σ → ℕ} {d : ℕ} {f : MvPowerSeries σ R} (hf : f.IsWeightedHomogeneous w d) :
@@ -106,6 +107,7 @@ theorem mvPowerSeries_weightedEuler_identity {R σ : Type*} [CommSemiring R] [Fi
       MvPowerSeries.C (d : R) * f := by
   simpa only [nsmul_eq_mul, Nat.cast_mul, mul_assoc, map_natCast] using
     mvPowerSeries_weightedEuler_nsmul_identity hf
+
 /-- For weighted-homogeneous `f` of degree `d` with `IsUnit (d : k)`, `f ∈ jacobianIdeal f`. -/
 theorem mvPowerSeries_mem_jacobianIdeal_of_isWeightedHomogeneous {k σ : Type*} [CommRing k]
     [Finite σ] {w : σ → ℕ} {d : ℕ} {f : MvPowerSeries σ k} (hf : f.IsWeightedHomogeneous w d)
@@ -124,6 +126,7 @@ theorem mvPowerSeries_mem_jacobianIdeal_of_isWeightedHomogeneous {k σ : Type*} 
   milnorEquivTjurinaOfEuler (s := Finset.univ) (c := fun i ↦ (w i : MvPowerSeries σ k) * X i)
     (hd.map (algebraMap k _))
     (by simpa [algebraMap_apply] using mvPowerSeries_weightedEuler_identity hf)
+
 theorem mvPowerSeriesMilnorEquivTjurina_def {k σ : Type*} [CommRing k]
     [Finite σ] {w : σ → ℕ} {d : ℕ} {f : MvPowerSeries σ k} (hf : f.IsWeightedHomogeneous w d)
     (hd : IsUnit (d : k)) : let _ := Fintype.ofFinite σ
@@ -131,11 +134,13 @@ theorem mvPowerSeriesMilnorEquivTjurina_def {k σ : Type*} [CommRing k]
     RingTheory.milnorEquivTjurinaOfEuler (s := Finset.univ) (c := fun i ↦
     (w i : MvPowerSeries σ k) * MvPowerSeries.X i) (hd.map (algebraMap k _)) (by
       simpa [MvPowerSeries.algebraMap_apply] using mvPowerSeries_weightedEuler_identity hf) := rfl
+
 @[simp] theorem mvPowerSeriesMilnorEquivTjurina_apply {k σ : Type*}
     [CommRing k] [Finite σ] {w : σ → ℕ} {d : ℕ} {f : MvPowerSeries σ k}
     (hf : f.IsWeightedHomogeneous w d) (hd : IsUnit (d : k)) (x : MvPowerSeries.MilnorAlgebra f) :
     mvPowerSeriesMilnorEquivTjurina hf hd x =
       MvPowerSeries.milnorToTjurina f x := milnorEquivTjurinaOfEuler_apply _ _ x
+
 @[simp] theorem mvPowerSeriesMilnorEquivTjurina_symm_mkTjurina {k σ : Type*}
     [CommRing k] [Finite σ] {w : σ → ℕ} {d : ℕ} {f : MvPowerSeries σ k}
     (hf : f.IsWeightedHomogeneous w d) (hd : IsUnit (d : k)) (φ : MvPowerSeries σ k) :
@@ -150,6 +155,7 @@ theorem mvPowerSeries_tjurinaNumber_eq_milnorNumber_of_isWeightedHomogeneous {k 
   rw [tjurinaNumber_def, milnorNumber_def]
   exact (mvPowerSeriesMilnorEquivTjurina hf
     (isUnit_iff_ne_zero.mpr hd)).toLinearEquiv.symm.length_eq
+
 /-- In characteristic zero, positive-degree weighted-homogeneous power series satisfy `τ = μ`. -/
 theorem mvPowerSeries_tjurinaNumber_eq_milnorNumber_of_isWeightedHomogeneous_charZero
     {k σ : Type*} [Field k] [CharZero k] [Finite σ] {w : σ → ℕ} {d : ℕ} (hd : 0 < d)
@@ -249,6 +255,7 @@ open TauCeti.GradedAlgebra (isInternal_quotientPiece mem_quotientPiece_iff
 private lemma mvPolynomial_jacobianIdeal_def {k σ : Type*} [CommRing k] (f : MvPolynomial σ k) :
     jacobianIdeal f = Ideal.span (Set.range fun j : σ ↦ pderiv j f) :=
   RingTheory.jacobianIdeal_def _ f
+
 private noncomputable def quotientEquivMilnorAlgebra {R σ : Type*} [CommRing R]
     {f : MvPolynomial σ R} {I : Ideal (MvPolynomial σ R)} (hI : I = jacobianIdeal f) :
     (MvPolynomial σ R ⧸ I) ≃ₐ[R] MilnorAlgebra f :=
@@ -258,44 +265,54 @@ private noncomputable def quotientEquivMilnorAlgebra {R σ : Type*} [CommRing R]
       Ideal.Quotient.eq_zero_iff_mem.mpr (hI ▸ derivation_mem_jacobianIdeal _ f i))
     (milnorAlgebra_algHom_ext (algHom_ext fun _ ↦ congrArg fwd (liftMilnor_mkMilnor _ _ _ _ _)))
     (Ideal.Quotient.algHom_ext _ (algHom_ext fun _ ↦ liftMilnor_mkMilnor _ _ _ _ _))
+
 private lemma quotientEquivMilnorAlgebra_mk {R σ : Type*} [CommRing R] {f : MvPolynomial σ R}
     {I : Ideal (MvPolynomial σ R)} (hI : I = jacobianIdeal f) (p : MvPolynomial σ R) :
     quotientEquivMilnorAlgebra hI (Ideal.Quotient.mk I p) = mkMilnor f p := by
   rw [← AlgEquiv.eq_symm_apply]; change Ideal.Quotient.mkₐ R I p = _
   dsimp [quotientEquivMilnorAlgebra]; rw [AlgEquiv.ofAlgHom_symm_apply]
   exact (liftMilnor_mkMilnor (pderiv (R := R)) f (Ideal.Quotient.mkₐ R I) _ p).symm
+
 /-- Weighted degree-`m` homogeneous piece of `k[X_i] / I`. -/
 @[expose] noncomputable def weightedQuotientPiece (k : Type*) [CommRing k] {σ : Type*}
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) (m : ℕ) : Submodule k (MvPolynomial σ k ⧸ I) :=
   Submodule.map (Ideal.Quotient.mkₐ k I).toLinearMap (weightedHomogeneousSubmodule k w m)
+
 theorem weightedQuotientPiece_def (k : Type*) [CommRing k] {σ : Type*} (w : σ → ℕ)
     (I : Ideal (MvPolynomial σ k)) (m : ℕ) : weightedQuotientPiece k w I m =
     Submodule.map (Ideal.Quotient.mkₐ k I).toLinearMap (weightedHomogeneousSubmodule k w m) := rfl
+
 theorem mem_weightedQuotientPiece_iff {k : Type*} [CommRing k] {σ : Type*}
     {w : σ → ℕ} {I : Ideal (MvPolynomial σ k)} {m : ℕ} {x : MvPolynomial σ k ⧸ I} :
     x ∈ weightedQuotientPiece k w I m ↔
       ∃ p : MvPolynomial σ k, p.IsWeightedHomogeneous w m ∧ Ideal.Quotient.mk I p = x := by
   simp [weightedQuotientPiece, mem_weightedHomogeneousSubmodule]
+
 private lemma weightedQuotientPiece_eq_quotientPiece (k : Type*) [CommRing k] {σ : Type*}
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) (m : ℕ) :
     weightedQuotientPiece k w I m = quotientPiece (weightedHomogeneousSubmodule k w) I m := by
   rw [weightedQuotientPiece_def, quotientPiece_def]
+
 /-- The weighted Hilbert series `∑ m, dim_k (k[X_i]/I)_m t^m ∈ ℤ⟦t⟧`. -/
 @[expose] noncomputable def weightedIdealHilbertSeries (k : Type*) [Field k] {σ : Type*}
     (w : σ → ℕ) (I : Ideal (MvPolynomial σ k)) : PowerSeries ℤ :=
   PowerSeries.mk fun m ↦ (Module.finrank k (weightedQuotientPiece k w I m) : ℤ)
+
 theorem weightedIdealHilbertSeries_def (k : Type*) [Field k] {σ : Type*} (w : σ → ℕ)
     (I : Ideal (MvPolynomial σ k)) : weightedIdealHilbertSeries k w I =
     PowerSeries.mk fun m ↦ (Module.finrank k (weightedQuotientPiece k w I m) : ℤ) := rfl
+
 @[simp, grind =] theorem coeff_weightedIdealHilbertSeries (k : Type*) [Field k] {σ : Type*} (w : σ
     → ℕ) (I : Ideal (MvPolynomial σ k)) (m : ℕ) : PowerSeries.coeff m (weightedIdealHilbertSeries k
     w I) = (Module.finrank k (weightedQuotientPiece k w I m) : ℤ) := by
   rw [weightedIdealHilbertSeries_def, PowerSeries.coeff_mk]
+
 private lemma eq_C_coeff_zero_of_isWeightedHomog {k σ : Type*} [CommSemiring k] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {p : MvPolynomial σ k} (hp : p.IsWeightedHomogeneous w 0) :
     p = MvPolynomial.C (p.coeff 0) :=
   (weightedHomogeneousComponent_eq_self hp).symm.trans <|
     weightedHomogeneousComponent_zero p fun i ↦ (hw i).ne'
+
 private lemma finrank_quotientPiece_span_X_aux (k : Type*) [Field k] {σ : Type*} {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) (n : ℕ) : Module.finrank k (quotientPiece
       (weightedHomogeneousSubmodule k w) (Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial
@@ -320,6 +337,7 @@ private lemma finrank_quotientPiece_span_X_aux (k : Type*) [Field k] {σ : Type*
       MvPolynomial.monomial (d - Finsupp.single i 1) (p.coeff d) *
         (MvPolynomial.X i : MvPolynomial σ k) = MvPolynomial.monomial d (p.coeff d)) ▸
       Ideal.mul_mem_left I _ (Ideal.subset_span ⟨i, rfl⟩)
+
 /-- **Weighted Koszul Poincaré series identity for regular sequences**. -/
 theorem weightedIdealHilbertSeries_mul_prod_of_isWeaklyRegular {k σ : Type*} [Field k] [Fintype σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {r : ℕ} {fs : Fin r → MvPolynomial σ k} {d : Fin r → ℕ}
@@ -358,10 +376,13 @@ theorem weightedIdealHilbertSeries_mul_prod_of_isWeaklyRegular {k σ : Type*} [F
       ∏ j : Fin r, (1 - PowerSeries.X ^ d j) by simp [pairs, List.map_ofFn, List.prod_ofFn]]
     at hhilb
   rw [hhilb, mul_right_comm, ← hxs, one_mul]
+
 private noncomputable def geomSumPolyCI (r : ℕ) : Polynomial ℤ :=
   ∑ j ∈ Finset.range r, Polynomial.X ^ j
+
 private lemma coeff_geomSumPolyCI (r m : ℕ) : (geomSumPolyCI r).coeff m = if m < r then 1 else 0 :=
   by simp [geomSumPolyCI]
+
 private lemma prod_geomSumPolyCI_monic_deg {ι : Type*} [Fintype ι] (g : ι → ℕ)
     (hg : ∀ i, 0 < g i) : (∏ i : ι, geomSumPolyCI (g i)).Monic ∧
       (∏ i : ι, geomSumPolyCI (g i)).natDegree = ∑ i : ι, (g i - 1) := by
@@ -375,6 +396,7 @@ private lemma prod_geomSumPolyCI_monic_deg {ι : Type*} [Fintype ι] (g : ι →
   exact ⟨Polynomial.monic_prod_of_monic _ _ fun i _ ↦ (h1 _ (hg i)).1,
     (Polynomial.natDegree_prod_of_monic _ _ fun i _ ↦ (h1 _ (hg i)).1).trans
       (Finset.sum_congr rfl fun i _ ↦ (h1 _ (hg i)).2)⟩
+
 private lemma one_sub_X_pow_prod_eq_geomSum {ι : Type*} [Fintype ι] (g : ι → ℕ) :
     (1 - PowerSeries.X : PowerSeries ℤ) ^ Fintype.card ι *
       ((∏ i : ι, geomSumPolyCI (g i) : Polynomial ℤ) : PowerSeries ℤ) =
@@ -386,6 +408,7 @@ private lemma one_sub_X_pow_prod_eq_geomSum {ι : Type*} [Fintype ι] (g : ι �
     (Polynomial.coeToPowerSeries.ringHom (R := ℤ))
     (by rw [geomSumPolyCI, mul_comm]; exact geom_sum_mul_neg _ (g i) :
       (1 - Polynomial.X : Polynomial ℤ) * geomSumPolyCI (g i) = 1 - Polynomial.X ^ g i)
+
 private lemma weightedIdealHilbertSeries_mul_geom_prod {k σ : Type*} [Field k] [Fintype σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
     {d : Fin (Fintype.card σ) → ℕ} (hhom : ∀ j, (fs j).IsWeightedHomogeneous w (d j))
@@ -399,10 +422,12 @@ private lemma weightedIdealHilbertSeries_mul_geom_prod {k σ : Type*} [Field k] 
   rw [← mul_assoc, mul_comm ((1 - PowerSeries.X : PowerSeries ℤ) ^ Fintype.card σ), mul_assoc,
     one_sub_X_pow_prod_eq_geomSum w,
     weightedIdealHilbertSeries_mul_prod_of_isWeaklyRegular hw hhom hreg, hR]
+
 private lemma sum_sub_one_add_card {ι : Type*} [Fintype ι] (g : ι → ℕ) (hg : ∀ i, 0 < g i) :
     ∑ i : ι, (g i - 1) + Fintype.card ι = ∑ i : ι, g i := by
   rw [← Finset.card_univ, Finset.card_eq_sum_ones, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Nat.sub_add_cancel (hg i)
+
 /-- Above `∑ j, d j - ∑ i, w i`, every weighted graded piece of `k[X_i] / (fs)` vanishes. -/
 theorem finrank_weightedQuotientPiece_eq_zero_of_gt {k σ : Type*} [Field k] [Fintype σ] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
@@ -441,6 +466,7 @@ theorem finrank_weightedQuotientPiece_eq_zero_of_gt {k σ : Type*} [Field k] [Fi
       rw [show R = 0 from Finset.prod_eq_zero (Finset.mem_univ j₀)
         (by simp [geomSumPolyCI, Nat.eq_zero_of_le_zero hj₀]), Polynomial.coeff_zero]
   dsimp only [I] at hle; omega
+
 private lemma weightedQuotient_directSum_finrank {k σ : Type*} [Field k] [Fintype σ] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
     {d : Fin (Fintype.card σ) → ℕ} (hhom : ∀ j, (fs j).IsWeightedHomogeneous w (d j))
@@ -472,6 +498,7 @@ private lemma weightedQuotient_directSum_finrank {k σ : Type*} [Field k] [Finty
   exact ⟨Module.Finite.equiv e, by
     rw [← e.finrank_eq, TauCeti.finrank_directSum_eq_sum _ (Finset.range M) hs]
     exact Finset.sum_congr rfl fun m _ ↦ by rw [weightedQuotientPiece_eq_quotientPiece]⟩
+
 /-- Weighted-homogeneous regular sequence of length `card σ` gives finite-dim quotient. -/
 theorem finite_quotient_of_weightedRegularSequence {k σ : Type*} [Field k] [Fintype σ] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
@@ -479,6 +506,7 @@ theorem finite_quotient_of_weightedRegularSequence {k σ : Type*} [Field k] [Fin
     (hreg : IsWeaklyRegular (MvPolynomial σ k) (List.ofFn fs)) :
     Module.Finite k (MvPolynomial σ k ⧸ Ideal.span (Set.range fs)) :=
   (weightedQuotient_directSum_finrank hw hhom hreg).1
+
 /-- **Weighted Artinian complete intersection dimension (`ℕ` form)**. -/
 theorem weightedArtinianCompleteIntersection_finrank_mul {k σ : Type*} [Field k] [Fintype σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
@@ -505,6 +533,7 @@ theorem weightedArtinianCompleteIntersection_finrank_mul {k σ : Type*} [Field k
     exact Finset.sum_congr rfl fun m _ ↦ by simp [coeff_weightedIdealHilbertSeries]; rfl
   simp only [Polynomial.eval_mul, Polynomial.eval_prod, hev_g, hPeval] at hev
   exact Int.ofNat.inj (by simpa using hev)
+
 /-- **Weighted Artinian complete intersection Bézout formula**: `dim_k = ∏ d_j / ∏ w_i`. -/
 theorem weightedArtinianCompleteIntersection_finrank {k σ : Type*} [Field k] [Fintype σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {fs : Fin (Fintype.card σ) → MvPolynomial σ k}
@@ -516,12 +545,14 @@ theorem weightedArtinianCompleteIntersection_finrank {k σ : Type*} [Field k] [F
     (weightedArtinianCompleteIntersection_finrank_mul hw hhom hreg); push_cast at hmulQ
   exact (eq_div_iff (Finset.prod_ne_zero_iff.mpr fun i _ ↦
     Nat.cast_ne_zero.mpr (hw i).ne')).mpr hmulQ
+
 private lemma not_finite_mvPolynomial {k σ : Type*} [Field k] (i : σ) :
     ¬ Module.Finite k (MvPolynomial σ k) := fun _ ↦ by
   have h := ((MvPolynomial.basisMonomials σ k).linearIndependent.comp
     (fun n : Fin (Module.finrank k (MvPolynomial σ k) + 1) ↦ Finsupp.single i (n : ℕ))
     ((Finsupp.single_injective i).comp Fin.val_injective)).fintype_card_le_finrank
   rw [Fintype.card_fin] at h; omega
+
 private lemma exists_X_pow_mem_of_hasFinite_aux {k σ : Type*} [Field k] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d)
     (hfin : HasFiniteMilnorNumber f) (i : σ) :
@@ -547,6 +578,7 @@ private lemma exists_X_pow_mem_of_hasFinite_aux {k σ : Type*} [Field k] {w : σ
   exact ⟨m₀, by
     have hmul := Ideal.mul_mem_left _ (MvPolynomial.C (c m₀)⁻¹) hcomp
     rwa [← mul_assoc, ← map_mul, inv_mul_cancel₀ hm₀, map_one, one_mul] at hmul⟩
+
 private lemma constantCoeff_pderiv_eq_zero_aux {k σ : Type*} [Field k] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d)
     (hnontriv : Nontrivial (MilnorAlgebra f)) (j : σ) : constantCoeff (pderiv j f) = 0 := by
@@ -558,6 +590,7 @@ private lemma constantCoeff_pderiv_eq_zero_aux {k σ : Type*} [Field k] {w : σ 
   exact one_ne_zero ((map_one (mkMilnor f)).symm.trans
     ((mkMilnor_eq_zero_iff (D := pderiv (R := k))).mpr (by
       change (1 : MvPolynomial σ k) ∈ jacobianIdeal f; rw [htop]; trivial)))
+
 private lemma weight_lt_deg_of_hasFinite_nontrivial_aux {k σ : Type*} [Field k] [Finite σ] {w : σ →
     ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d) (hfin
     : HasFiniteMilnorNumber f) (hnontriv : Nontrivial (MilnorAlgebra f)) (i : σ) : w i < d := by
@@ -603,6 +636,7 @@ private lemma weight_lt_deg_of_hasFinite_nontrivial_aux {k σ : Type*} [Field k]
       Finset.prod_eq_zero (Finsupp.mem_support_iff.mpr hr), mul_zero]
     simp [show r ≠ i from fun h ↦ hr (h ▸ hmi), zero_pow hr]
   have hev0 := hkill hN; simp at hev0
+
 private lemma mvPowerSeries_fin_regular_and_dim (k : Type*) [Field k] (n : ℕ) : IsRegularLocalRing
     (MvPowerSeries (Fin n) k) ∧ ringKrullDim (MvPowerSeries (Fin n) k) = (n : WithBot ℕ∞) := by
   induction n with
@@ -615,6 +649,7 @@ private lemma mvPowerSeries_fin_regular_and_dim (k : Type*) [Field k] (n : ℕ) 
     have := TauCeti.PowerSeries.isRegularLocalRing (R := MvPowerSeries (Fin n) k)
     exact ⟨IsRegularLocalRing.of_ringEquiv e.symm, by rw [ringKrullDim_eq_of_ringEquiv e,
       PowerSeries.ringKrullDim_of_isNoetherianRing, ih.2, Nat.cast_succ]⟩
+
 private lemma exists_poly_weightedComponent_eq_of_mem_span_coe {k σ τ : Type*} [Field k]
     [Finite σ] {w : σ → ℕ} (hw : ∀ i, 0 < w i) (gs : τ → MvPolynomial σ k) {p : MvPolynomial σ k}
     (hp : (p : MvPowerSeries σ k) ∈ Ideal.span (Set.range fun j ↦ (gs j : MvPowerSeries σ k)))
@@ -644,6 +679,7 @@ private lemma exists_poly_weightedComponent_eq_of_mem_span_coe {k σ τ : Type*}
         MvPolynomial.coeff_coe]
     · simp [notMem_support_iff.mp hb]
   · rfl
+
 private lemma isWeaklyRegular_of_coe_mvPowerSeries_aux {k σ : Type*} [Field k] [Finite σ] {w : σ →
     ℕ} (hw : ∀ i, 0 < w i) {gs : List (MvPolynomial σ k)} (hhom : ∀ g ∈ gs, ∃ m : ℕ,
     g.IsWeightedHomogeneous w m) (hreg : IsWeaklyRegular (MvPowerSeries σ k) (gs.map
@@ -672,16 +708,19 @@ private lemma isWeaklyRegular_of_coe_mvPowerSeries_aux {k σ : Type*} [Field k] 
   obtain ⟨Q, hQ, hcomp⟩ :=
     exists_poly_weightedComponent_eq_of_mem_span_coe hw (fun j : Fin rs.length ↦ rs[j]) hp_ps n
   rw [hcomp]; exact weightedHomogeneousComponent_mem_of_mem k w hI_hom (hI_eq ▸ hQ) n
+
 private lemma mvPowerSeries_jacobianIdeal_coe {k σ : Type*} [CommRing k] (f : MvPolynomial σ k) :
     MvPowerSeries.jacobianIdeal (f : MvPowerSeries σ k) = Ideal.span (Set.range fun j : σ ↦
       ((pderiv j f : MvPolynomial σ k) : MvPowerSeries σ k)) := by
   change RingTheory.jacobianIdeal (MvPowerSeries.pderiv (R := k)) _ = _
   rw [RingTheory.jacobianIdeal_def]; congr 1; ext q; simp [MvPowerSeries.pderiv_coe]
+
 private lemma map_jacobianIdeal_coe {k σ : Type*} [CommRing k] (f : MvPolynomial σ k) :
     Ideal.map coeToMvPowerSeries.ringHom (jacobianIdeal f) =
       MvPowerSeries.jacobianIdeal (f : MvPowerSeries σ k) := by
   rw [mvPolynomial_jacobianIdeal_def, Ideal.map_span, mvPowerSeries_jacobianIdeal_coe]
   congr 1; ext q; simp
+
 private lemma isWeaklyRegular_pderiv_of_equiv_aux {k σ : Type*} [Field k] [Fintype σ] {w : σ → ℕ}
     (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d) (hfin :
     HasFiniteMilnorNumber f) (hnontriv : Nontrivial (MilnorAlgebra f)) (e : Fin (Fintype.card σ) ≃
@@ -715,6 +754,7 @@ private lemma isWeaklyRegular_pderiv_of_equiv_aux {k σ : Type*} [Field k] [Fint
   exact (TauCeti.IsRegularLocalRing.isCohenMacaulay.isRegular_of_le_radical hmax hrad2 (by
     rw [List.length_ofFn, Module.supportDim_self_eq_ringKrullDim,
       (ringKrullDim_eq_of_ringEquiv eFin.symm).trans hDim0])).toIsWeaklyRegular
+
 private lemma span_X_pow_le_of_forall_mem {k σ : Type*} [CommRing k] [Fintype σ] {I : Ideal
     (MvPolynomial σ k)} {N : ℕ} (hmem : ∀ i : σ, (MvPolynomial.X i : MvPolynomial σ k) ^ N ∈ I) :
     Ideal.span (Set.range (MvPolynomial.X : σ → MvPolynomial σ k)) ^ (Fintype.card σ * N + 1) ≤ I
@@ -730,6 +770,7 @@ private lemma span_X_pow_le_of_forall_mem {k σ : Type*} [CommRing k] [Fintype �
   simpa [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial,
     tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hi)] using
     Ideal.mul_mem_left _ (MvPolynomial.monomial (d - Finsupp.single i N) (p.coeff d)) (hmem i)
+
 /-- Canonical isomorphism `MvPolynomial.MilnorAlgebra f ≃ₐ[k] MvPowerSeries.MilnorAlgebra f`. -/
 noncomputable def mvPolynomialMilnorAlgebraEquivMvPowerSeries {k σ : Type*} [Field k] [Finite σ]
     {f : MvPolynomial σ k} (hpow : ∀ i : σ, ∃ N : ℕ,
@@ -789,6 +830,7 @@ noncomputable def mvPolynomialMilnorAlgebraEquivMvPowerSeries {k σ : Type*} [Fi
           ∏ i : σ, (MvPowerSeries.X i : MvPowerSeries σ k) ^ (m i : ℕ) by
       change coeToMvPowerSeries.algHom k P = _; simp [P]]
     exact hspan_le (MvPowerSeries.sub_sum_box_mem_span_X_pow (fun _ : σ ↦ N₀) φ)⟩
+
 theorem mvPolynomialMilnorAlgebraEquivMvPowerSeries_def {k σ : Type*} [Field k] [Finite σ]
     {f : MvPolynomial σ k} (hpow : ∀ i : σ, ∃ N : ℕ,
       (MvPolynomial.X i : MvPolynomial σ k) ^ N ∈ MvPolynomial.jacobianIdeal f)
@@ -796,6 +838,7 @@ theorem mvPolynomialMilnorAlgebraEquivMvPowerSeries_def {k σ : Type*} [Field k]
     mvPolynomialMilnorAlgebraEquivMvPowerSeries hpow (MvPolynomial.mkMilnor f p) =
       MvPowerSeries.mkMilnor (f : MvPowerSeries σ k) (p : MvPowerSeries σ k) :=
   liftMilnor_mkMilnor _ _ _ _ p
+
 @[simp] theorem mvPolynomialMilnorAlgebraEquivMvPowerSeries_mkMilnor {k σ : Type*} [Field k]
     [Finite σ] {f : MvPolynomial σ k} (hpow : ∀ i : σ, ∃ N : ℕ,
       (MvPolynomial.X i : MvPolynomial σ k) ^ N ∈ MvPolynomial.jacobianIdeal f)
@@ -803,6 +846,7 @@ theorem mvPolynomialMilnorAlgebraEquivMvPowerSeries_def {k σ : Type*} [Field k]
     mvPolynomialMilnorAlgebraEquivMvPowerSeries hpow (MvPolynomial.mkMilnor f p) =
       MvPowerSeries.mkMilnor (f : MvPowerSeries σ k) (p : MvPowerSeries σ k) :=
   mvPolynomialMilnorAlgebraEquivMvPowerSeries_def hpow p
+
 private lemma exists_X_pow_mem_of_mvPowerSeries_hasFinite {k σ : Type*} [Field k] [Finite σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k}
     (hf : f.IsWeightedHomogeneous w d)
@@ -824,6 +868,7 @@ private lemma exists_X_pow_mem_of_mvPowerSeries_hasFinite {k σ : Type*} [Field 
       (N * w i)).weightedHomogeneousComponent_same, hcomp]
   exact weightedHomogeneousComponent_mem_jacobianIdeal_of_mem hf
     (by rwa [mvPolynomial_jacobianIdeal_def]) (N * w i)
+
 /-- For positive-weight weighted-homogeneous `f`, `μ(f_ps) = μ(f_poly)`. -/
 theorem mvPowerSeries_milnorNumber_eq_mvPolynomial_of_hasFinite {k σ : Type*} [Field k] [Finite σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k}
@@ -832,6 +877,7 @@ theorem mvPowerSeries_milnorNumber_eq_mvPolynomial_of_hasFinite {k σ : Type*} [
   rw [MvPolynomial.milnorNumber_def, MvPowerSeries.milnorNumber_def]
   exact (mvPolynomialMilnorAlgebraEquivMvPowerSeries
     (exists_X_pow_mem_of_hasFinite_aux hw hf hfin)).symm.toLinearEquiv.length_eq
+
 /-- For positive weights, `HasFiniteMilnorNumber` agrees on `k[X]` and `k⟦X⟧`. -/
 theorem mvPowerSeries_hasFiniteMilnorNumber_iff_mvPolynomial_of_isWeightedHomogeneous {k σ : Type*}
     [Field k] [Finite σ] {w : σ → ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k} (hf :
@@ -846,6 +892,7 @@ theorem mvPowerSeries_hasFiniteMilnorNumber_iff_mvPolynomial_of_isWeightedHomoge
   · rw [MvPowerSeries.hasFiniteMilnorNumber_def,
       mvPowerSeries_milnorNumber_eq_mvPolynomial_of_hasFinite hw hf hpoly]
     exact (MvPolynomial.hasFiniteMilnorNumber_def _).mp hpoly
+
 private lemma exists_weight_eq_deg_of_subsingleton_strict {k σ : Type*} [Field k] {w : σ → ℕ}
     {d : ℕ} {f : MvPolynomial σ k} (hf : f.IsWeightedHomogeneous w d)
     (hsub : Subsingleton (MilnorAlgebra f)) : ∃ i₀ : σ, d = w i₀ := by
@@ -860,6 +907,7 @@ private lemma exists_weight_eq_deg_of_subsingleton_strict {k σ : Type*} [Field 
   have hle : w i₀ ≤ d := by
     by_contra! hlt; exact (fun h0' ↦ by simp [h0'] at hp_c0) (pderiv_eq_zero_of_lt_weight hf hlt)
   exact ⟨i₀, by omega⟩
+
 /-- **Milnor–Orlik dimension formula**: `((milnorNumber f).toNat : ℚ) = ∏ i, (d / w i - 1)`. -/
 theorem weightedHomogeneous_milnorFormula_prod {k σ : Type*} [Field k] [Fintype σ]
     {w : σ → ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} {f : MvPolynomial σ k}
@@ -888,6 +936,7 @@ theorem weightedHomogeneous_milnorFormula_prod {k σ : Type*} [Field k] [Fintype
       ← Finset.prod_div_distrib] at hdim
     rw [hdim]; exact Finset.prod_congr rfl fun i _ ↦
       by rw [sub_div, div_self (Nat.cast_ne_zero.mpr (hw i).ne')]
+
 /-- In char. zero, positive-degree weighted-homogeneous `f` has `μ = τ = μ_ps = ∏ (d/w_i - 1)`. -/
 theorem weightedHomogeneous_milnor_tjurina_powerSeries_eq {k σ : Type*} [Field k] [CharZero k]
     [Fintype σ] {w : σ → ℕ} (hw : ∀ i, 0 < w i) {d : ℕ} (hd : 0 < d) {f : MvPolynomial σ k}
@@ -900,6 +949,7 @@ theorem weightedHomogeneous_milnor_tjurina_powerSeries_eq {k σ : Type*} [Field 
   rw [MvPolynomial.tjurinaNumber_eq_milnorNumber_of_isWeightedHomogeneous hf
     (Nat.cast_ne_zero.mpr hd.ne')]
   exact weightedHomogeneous_milnorFormula_prod hw hf hfin
+
 /-- **Weighted Brieskorn–Pham product formula** for both polynomials and formal power series. -/
 theorem brieskornPham_weightedMilnorFormula_prod {k : Type*} [Field k] {n : ℕ} {w a : Fin n → ℕ}
     (hw : ∀ i, 0 < w i) {d : ℕ} (hda : ∀ i, w i * a i = d) (ha₀ : ∀ i, (a i : k) ≠ 0)
@@ -929,6 +979,7 @@ theorem sebastianiThom_milnorAlgebra_tensorMul {σ₁ σ₂ k : Type*} [Field k]
   ⟨MvPolynomial.milnorNumber_sebastianiThomJoin f g, by
     rw [← (MvPolynomial.sebastianiThomAlgEquiv f g).toLinearEquiv.finrank_eq,
       Module.finrank_tensorProduct]⟩
+
 /-- **Formal power series Sebastiani–Thom Milnor and dimension multiplicativity**. -/
 theorem mvPowerSeries_sebastianiThom_milnorMul {σ₁ σ₂ k : Type*} [Field k] [Finite σ₁] [Finite σ₂]
     {f : MvPowerSeries σ₁ k} {g : MvPowerSeries σ₂ k} (hf : MvPowerSeries.HasFiniteMilnorNumber f)
@@ -954,6 +1005,7 @@ private lemma isWeightedHomogeneous_rename_scale {σ τ k : Type*} [CommSemiring
     rw [Finsupp.sum_mapDomain_index (fun _ ↦ by simp) (fun _ _ _ ↦ by simp [add_mul]), ← he,
       Finsupp.mul_sum]
     exact Finsupp.sum_congr fun i _ ↦ by rw [hw i]; simp [smul_eq_mul, mul_left_comm]
+
 /-- Weighted homogeneity is preserved under `MvPolynomial.sebastianiThomJoin`. -/
 theorem isWeightedHomogeneous_sebastianiThomJoin {σ₁ σ₂ k : Type*} [CommSemiring k]
     {w₁ : σ₁ → ℕ} {w₂ : σ₂ → ℕ} {d₁ d₂ : ℕ} {f : MvPolynomial σ₁ k} {g : MvPolynomial σ₂ k}
@@ -963,6 +1015,7 @@ theorem isWeightedHomogeneous_sebastianiThomJoin {σ₁ σ₂ k : Type*} [CommSe
   rw [sebastianiThomJoin_def]
   exact (mul_comm d₁ d₂ ▸ isWeightedHomogeneous_rename_scale Sum.inl (fun _ ↦ rfl) hf).add
     (isWeightedHomogeneous_rename_scale Sum.inr (fun _ ↦ rfl) hg)
+
 /-- Weighted-homogeneous polynomial Tjurina tensor isomorphism. -/
 @[expose] noncomputable def mvPolynomialSebastianiThomTjurinaAlgEquiv {σ₁ σ₂ k : Type*} [Field k]
     [Finite σ₁] [Finite σ₂] {w₁ : σ₁ → ℕ} {w₂ : σ₂ → ℕ} {d₁ d₂ : ℕ}
@@ -976,6 +1029,7 @@ theorem isWeightedHomogeneous_sebastianiThomJoin {σ₁ σ₂ k : Type*} [CommSe
     ((sebastianiThomAlgEquiv f g).trans (milnorEquivTjurinaOfWeightedHomogeneous
       (isWeightedHomogeneous_sebastianiThomJoin hf hg)
       (isUnit_iff_ne_zero.mpr (by push_cast; exact mul_ne_zero hd₁ hd₂))))
+
 theorem mvPolynomialSebastianiThomTjurinaAlgEquiv_def {σ₁ σ₂ k : Type*} [Field k] [Finite σ₁]
     [Finite σ₂] {w₁ : σ₁ → ℕ} {w₂ : σ₂ → ℕ} {d₁ d₂ : ℕ} {f : MvPolynomial σ₁ k} {g : MvPolynomial
     σ₂ k} (hf : f.IsWeightedHomogeneous w₁ d₁) (hg : g.IsWeightedHomogeneous w₂ d₂) (hd₁ : (d₁ : k)
@@ -985,6 +1039,7 @@ theorem mvPolynomialSebastianiThomTjurinaAlgEquiv_def {σ₁ σ₂ k : Type*} [F
     (isUnit_iff_ne_zero.mpr hd₂)).symm).trans ((sebastianiThomAlgEquiv f g).trans
     (milnorEquivTjurinaOfWeightedHomogeneous (isWeightedHomogeneous_sebastianiThomJoin hf hg)
     (isUnit_iff_ne_zero.mpr (by push_cast; exact mul_ne_zero hd₁ hd₂)))) := rfl
+
 @[simp] theorem mvPolynomialSebastianiThomTjurinaAlgEquiv_tmul {σ₁ σ₂ k : Type*} [Field k] [Finite
     σ₁] [Finite σ₂] {w₁ : σ₁ → ℕ} {w₂ : σ₂ → ℕ} {d₁ d₂ : ℕ} {f : MvPolynomial σ₁ k} {g :
     MvPolynomial σ₂ k} (hf : f.IsWeightedHomogeneous w₁ d₁) (hg : g.IsWeightedHomogeneous w₂ d₂)
@@ -1003,6 +1058,7 @@ theorem mvPolynomialSebastianiThomTjurinaAlgEquiv_def {σ₁ σ₂ k : Type*} [F
     Algebra.TensorProduct.map_tmul, AlgEquiv.coe_toAlgHom, hu, hv]
   rw [sebastianiThomAlgEquiv_tmul, milnorEquivTjurinaOfWeightedHomogeneous_apply,
     milnorToTjurina_mkMilnor]
+
 /-- **Weighted-homogeneous Tjurina number multiplicativity (characteristic zero)**. -/
 theorem mvPolynomial_tjurinaNumber_sebastianiThomJoin {σ₁ σ₂ k : Type*} [Field k] [CharZero k]
     [Finite σ₁] [Finite σ₂] {w₁ : σ₁ → ℕ} {w₂ : σ₂ → ℕ} {d₁ d₂ : ℕ} (hd₁ : 0 < d₁) (hd₂ : 0 < d₂)
@@ -1020,6 +1076,7 @@ theorem mvPolynomial_tjurinaNumber_sebastianiThomJoin {σ₁ σ₂ k : Type*} [F
         (isWeightedHomogeneous_sebastianiThomJoin hf hg) h12, milnorNumber_sebastianiThomJoin],
     by rw [← (mvPolynomialSebastianiThomTjurinaAlgEquiv hf hg h1 h2).toLinearEquiv.finrank_eq,
       Module.finrank_tensorProduct]⟩
+
 /-- **Smooth and zero Sebastiani–Thom witness over `ℚ`**. -/
 theorem sebastianiThom_smooth_zero_witness :
     let fSmooth : MvPolynomial (Fin 1) ℚ := MvPolynomial.X 0
@@ -1053,43 +1110,55 @@ open MvPolynomial
 /-- The defining ideal `Ideal.span (Set.range f)` of `f : Fin r → MvPolynomial σ R`. -/
 @[expose] noncomputable def icisIdeal {σ R : Type*} [CommSemiring R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) : Ideal (MvPolynomial σ R) := Ideal.span (Set.range f)
+
 theorem icisIdeal_def {σ R : Type*} [CommSemiring R] {r : ℕ} (f : Fin r → MvPolynomial σ R) :
     icisIdeal f = Ideal.span (Set.range f) := rfl
+
 @[simp, grind =] theorem icisIdeal_le_iff {σ R : Type*} [CommSemiring R] {r : ℕ} {f : Fin r →
     MvPolynomial σ R} {I : Ideal (MvPolynomial σ R)} : icisIdeal f ≤ I ↔ ∀ i : Fin r, f i ∈ I := by
   rw [icisIdeal_def, Ideal.span_le, Set.range_subset_iff]; rfl
+
 /-- The `r × σ` Jacobian matrix `J(f)_{i, s} = ∂_{X_s} f_i`. -/
 @[expose] noncomputable def icisJacobianMatrix {σ R : Type*} [CommSemiring R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) : Matrix (Fin r) σ (MvPolynomial σ R) :=
   Matrix.of fun i s ↦ pderiv s (f i)
+
 theorem icisJacobianMatrix_def {σ R : Type*} [CommSemiring R] {r : ℕ} (f : Fin r → MvPolynomial σ
     R) : icisJacobianMatrix f = Matrix.of fun i s ↦ MvPolynomial.pderiv s (f i) := rfl
+
 @[simp, grind =] theorem icisJacobianMatrix_apply {σ R : Type*} [CommSemiring R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) (i : Fin r) (s : σ) :
     icisJacobianMatrix f i s = MvPolynomial.pderiv s (f i) := rfl
+
 /-- The square Jacobian determinant `det J(f)` for `f : Fin r → MvPolynomial (Fin r) R`. -/
 @[expose] noncomputable def icisJacobianDet {R : Type*} [CommRing R] {r : ℕ}
     (f : Fin r → MvPolynomial (Fin r) R) : MvPolynomial (Fin r) R := (icisJacobianMatrix f).det
+
 theorem icisJacobianDet_def {R : Type*} [CommRing R] {r : ℕ}
     (f : Fin r → MvPolynomial (Fin r) R) : icisJacobianDet f = (icisJacobianMatrix f).det := rfl
+
 @[simp, grind =] theorem icisJacobianDet_fin_two {R : Type*} [CommRing R] (f₁ f₂ : MvPolynomial
     (Fin 2) R) : icisJacobianDet ![f₁, f₂] = MvPolynomial.pderiv 0 f₁ * MvPolynomial.pderiv 1 f₂ -
     MvPolynomial.pderiv 1 f₁ * MvPolynomial.pderiv 0 f₂ := by
   rw [icisJacobianDet_def, Matrix.det_fin_two]; simp
+
 /-- The `j`-th critical (Lê–Greuel polar) ideal of `f : Fin r → MvPolynomial σ R`. -/
 @[expose] noncomputable def icisCriticalIdeal {σ R : Type*} [CommRing R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) (j : ℕ) : Ideal (MvPolynomial σ R) :=
   Ideal.span {p | ∃ i : Fin r, (i : ℕ) + 1 < j ∧ p = f i} ⊔
     Ideal.span {p | ∃ (row : Fin j ↪ {i : Fin r // (i : ℕ) < j}) (col : Fin j → σ),
       p = ((icisJacobianMatrix f).submatrix (fun t ↦ (row t).1) col).det}
+
 theorem icisCriticalIdeal_def {σ R : Type*} [CommRing R] {r : ℕ} (f : Fin r → MvPolynomial σ R) (j
     : ℕ) : icisCriticalIdeal f j = Ideal.span {p | ∃ i : Fin r, (i : ℕ) + 1 < j ∧ p = f i} ⊔
     Ideal.span {p | ∃ (row : Fin j ↪ {i : Fin r // (i : ℕ) < j}) (col : Fin j → σ), p =
     ((icisJacobianMatrix f).submatrix (fun t ↦ (row t).1) col).det} := rfl
+
 @[simp] theorem icisCriticalIdeal_zero {σ R : Type*} [CommRing R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) : icisCriticalIdeal f 0 = ⊤ :=
   (Ideal.eq_top_iff_one _).mpr <| Ideal.mem_sup_right <|
     Ideal.subset_span ⟨⟨Fin.elim0, fun a ↦ a.elim0⟩, Fin.elim0, by simp⟩
+
 @[simp] theorem icisCriticalIdeal_one {σ R : Type*} [CommRing R] {r : ℕ} (hr : 1 ≤ r) (f : Fin r →
     MvPolynomial σ R) : icisCriticalIdeal f 1 = MvPolynomial.jacobianIdeal (f ⟨0, hr⟩) := by
   have hbot : Ideal.span {p : MvPolynomial σ R | ∃ i : Fin r, (i : ℕ) + 1 < 1 ∧ p = f i} = ⊥ :=
@@ -1103,6 +1172,7 @@ theorem icisCriticalIdeal_def {σ R : Type*} [CommRing R] {r : ℕ} (f : Fin r �
     exact Ideal.subset_span ⟨col 0, rfl⟩
   · rintro _ ⟨s, rfl⟩; exact Ideal.subset_span ⟨⟨fun _ ↦ ⟨⟨0, hr⟩, Nat.zero_lt_one⟩,
       fun _ _ _ ↦ Subsingleton.elim _ _⟩, fun _ ↦ s, by rw [Matrix.det_unique]; rfl⟩
+
 /-- `icisCriticalIdeal f 2 = Ideal.span {f 0, icisJacobianDet f}` for `f : Fin 2 → k[x, y]`. -/
 theorem icisCriticalIdeal_fin_two {R : Type*} [CommRing R] (f : Fin 2 → MvPolynomial (Fin 2) R) :
     icisCriticalIdeal f 2 = Ideal.span {f 0, icisJacobianDet f} := by
@@ -1134,42 +1204,52 @@ theorem icisCriticalIdeal_fin_two {R : Type*} [CommRing R] (f : Fin 2 → MvPoly
     · exact Ideal.mem_sup_left (Ideal.subset_span rfl)
     · exact Ideal.mem_sup_right
         (Ideal.subset_span ⟨⟨fun i ↦ ⟨i, i.2⟩, fun _ _ h ↦ Subtype.ext_iff.mp h⟩, id, rfl⟩)
+
 /-- The `j`-th ICIS critical algebra `k[X_i] / icisCriticalIdeal f j`. -/
 noncomputable abbrev icisCriticalAlgebra {σ R : Type*} [CommRing R] {r : ℕ}
     (f : Fin r → MvPolynomial σ R) (j : ℕ) : Type _ := MvPolynomial σ R ⧸ icisCriticalIdeal f j
+
 /-- The `j`-th critical length `ν_j(f) = dim_k (k[X_i] / icisCriticalIdeal f j)` in `ℕ`. -/
 @[expose] noncomputable def icisCriticalLength {σ k : Type*} [Field k] {r : ℕ}
     (f : Fin r → MvPolynomial σ k) (j : ℕ) : ℕ := (Module.length k (icisCriticalAlgebra f j)).toNat
+
 theorem icisCriticalLength_def {σ k : Type*} [Field k] {r : ℕ} (f : Fin r → MvPolynomial σ k)
     (j : ℕ) : icisCriticalLength f j = (Module.length k (icisCriticalAlgebra f j)).toNat := rfl
+
 theorem icisCriticalLength_eq_finrank {σ k : Type*} [Field k] {r : ℕ} (f : Fin r → MvPolynomial σ
     k) (j : ℕ) : icisCriticalLength f j = Module.finrank k (icisCriticalAlgebra f j) := by
   rw [icisCriticalLength_def]; by_cases hfin : Module.Finite k (icisCriticalAlgebra f j)
   · rw [Module.length_eq_finrank]; rfl
   · simp [Module.length_eq_rank, Cardinal.toENat_eq_top.mpr
       (not_lt.mp (Module.rank_lt_aleph0_iff.not.mpr hfin)), Module.finrank_of_not_finite hfin]
+
 /-- General base-case (`j = 1`, `1 ≤ r`) equivalence with `MilnorAlgebra (f ⟨0, hr⟩)`. -/
 noncomputable def icisCriticalAlgebraOneEquivMilnorAlgebraOfPos {σ R : Type*} [CommRing R]
     {r : ℕ} (hr : 1 ≤ r) (f : Fin r → MvPolynomial σ R) :
     icisCriticalAlgebra f 1 ≃ₐ[R] MvPolynomial.MilnorAlgebra (f ⟨0, hr⟩) :=
   quotientEquivMilnorAlgebra (icisCriticalIdeal_one hr f)
+
 @[simp] theorem icisCriticalAlgebraOneEquivMilnorAlgebraOfPos_mk {σ R : Type*} [CommRing R]
     {r : ℕ} (hr : 1 ≤ r) (f : Fin r → MvPolynomial σ R) (p : MvPolynomial σ R) :
     icisCriticalAlgebraOneEquivMilnorAlgebraOfPos hr f
         (Ideal.Quotient.mk (icisCriticalIdeal f 1) p) = MvPolynomial.mkMilnor (f ⟨0, hr⟩) p :=
   quotientEquivMilnorAlgebra_mk (icisCriticalIdeal_one hr f) p
+
 /-- **Base case (`r = 1`)**: `icisCriticalAlgebra f 1 ≃ₐ[R] MvPolynomial.MilnorAlgebra (f 0)`. -/
 @[expose] noncomputable def icisCriticalAlgebraOneEquivMilnorAlgebra {σ R : Type*} [CommRing R]
     (f : Fin 1 → MvPolynomial σ R) :
     icisCriticalAlgebra f 1 ≃ₐ[R] MvPolynomial.MilnorAlgebra (f 0) :=
   icisCriticalAlgebraOneEquivMilnorAlgebraOfPos (le_refl 1) f
+
 theorem icisCriticalAlgebraOneEquivMilnorAlgebra_def {σ R : Type*} [CommRing R]
     (f : Fin 1 → MvPolynomial σ R) : icisCriticalAlgebraOneEquivMilnorAlgebra f =
       icisCriticalAlgebraOneEquivMilnorAlgebraOfPos (le_refl 1) f := rfl
+
 @[simp] theorem icisCriticalAlgebraOneEquivMilnorAlgebra_mk {σ R : Type*} [CommRing R] (f : Fin
     1 → MvPolynomial σ R) (p : MvPolynomial σ R) : icisCriticalAlgebraOneEquivMilnorAlgebra f
     (Ideal.Quotient.mk (icisCriticalIdeal f 1) p) = MvPolynomial.mkMilnor (f 0) p :=
   icisCriticalAlgebraOneEquivMilnorAlgebraOfPos_mk (le_refl 1) f p
+
 /-- **General Hamm–Greuel alternating-sum identity from Lê–Greuel recurrences**. -/
 theorem leGreuel_alternatingSum_of_recurrence {μ ν : ℕ → ℤ} {r : ℕ} (hr : 1 ≤ r)
     (hbase : μ 1 = ν 1) (hrec : ∀ j, 1 ≤ j → j < r → μ (j + 1) + μ j = ν (j + 1)) :
@@ -1185,6 +1265,7 @@ theorem leGreuel_alternatingSum_of_recurrence {μ ν : ℕ → ℤ} {r : ℕ} (h
       rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun j hj ↦ by
         rw [show k + 1 - j = k - j + 1 by have := (Finset.mem_Icc.mp hj).2; omega,
           pow_succ, mul_neg_one, neg_mul], ← ihk]; omega
+
 private lemma isWeightedHomogeneous_icisJacobianDet_fin_two {k : Type*} [CommRing k]
     {w : Fin 2 → ℕ} {d₁ d₂ : ℕ} (hsum : w 0 + w 1 ≤ d₁ + d₂) {f₁ f₂ : MvPolynomial (Fin 2) k}
     (hf₁ : f₁.IsWeightedHomogeneous w d₁) (hf₂ : f₂.IsWeightedHomogeneous w d₂) :
@@ -1198,9 +1279,11 @@ private lemma isWeightedHomogeneous_icisJacobianDet_fin_two {k : Type*} [CommRin
     rw [hd h1 h2]; exact (hf₁.pderiv_nat a).mul (hf₂.pderiv_nat b)
   rw [icisJacobianDet_fin_two]
   exact (mh 0 1 (fun _ _ ↦ by omega)).sub (mh 1 0 (fun _ _ ↦ by omega))
+
 private lemma smul_top_eq_span_singleton {R : Type*} [CommRing R] (g : R) :
     g • (⊤ : Submodule R R) = Ideal.span {g} :=
   (Submodule.ideal_span_singleton_smul g ⊤).symm.trans (by rw [Ideal.smul_eq_mul, Ideal.mul_top])
+
 private lemma weights_sum_le_degrees_of_icis_reg {k : Type*} [Field k] {w : Fin 2 → ℕ} (hw : ∀ i, 0
     < w i) {d₁ d₂ : ℕ} {f₁ f₂ : MvPolynomial (Fin 2) k} (hf₁ : f₁.IsWeightedHomogeneous w d₁) (hf₂
     : f₂.IsWeightedHomogeneous w d₂) (hregJ : IsWeaklyRegular (MvPolynomial (Fin 2) k) [f₁,
@@ -1227,6 +1310,7 @@ private lemma weights_sum_le_degrees_of_icis_reg {k : Type*} [Field k] {w : Fin 
     (R := k)) f₁ (AlgHom.id k _) fun i ↦ by simpa using (hJ_bot ▸ derivation_mem_jacobianIdeal _
     f₁ i : pderiv i f₁ ∈ (⊥ : Ideal (MvPolynomial (Fin 2) k)))).toLinearMap
     fun p ↦ ⟨mkMilnor f₁ p, liftMilnor_mkMilnor _ _ _ _ p⟩)
+
 private lemma weightedArtinianCompleteIntersection_finrank_two {k : Type*} [Field k] {w : Fin 2 →
     ℕ} (hw : ∀ i, 0 < w i) {f₁ f₂ : MvPolynomial (Fin 2) k} {d₁ d₂ : ℕ} (hf₁ :
     f₁.IsWeightedHomogeneous w d₁) (hf₂ : f₂.IsWeightedHomogeneous w d₂) (hreg : IsWeaklyRegular
@@ -1244,6 +1328,7 @@ private lemma weightedArtinianCompleteIntersection_finrank_two {k : Type*} [Fiel
     show (∏ j : Fin (Fintype.card (Fin 2)), (d j : ℚ)) = (d₁ : ℚ) * (d₂ : ℚ) by
       rw [Fintype.prod_equiv e (fun j ↦ (d j : ℚ)) (fun i : Fin 2 ↦ ((![d₁, d₂] i : ℕ) : ℚ))
         fun _ ↦ rfl, Fin.prod_univ_two]; rfl, Fin.prod_univ_two] at hdim
+
 /-- **Hamm–Greuel alternating-sum theorem for 2-variable weighted-homogeneous ICIS pairs**. -/
 theorem hammGreuel_icisMilnor_alternatingSum {k : Type*} [Field k] {w : Fin 2 → ℕ} (hw : ∀ i, 0 < w
     i) {d₁ d₂ : ℕ} {f₁ f₂ : MvPolynomial (Fin 2) k} (hf₁ : f₁.IsWeightedHomogeneous w d₁) (hf₂ :
@@ -1287,6 +1372,7 @@ theorem hammGreuel_icisMilnor_alternatingSum {k : Type*} [Field k] {w : Fin 2 �
       ((Module.finrank k (MvPolynomial (Fin 2) k ⧸ Ideal.span {f₁, f₂}) : ℤ) : ℚ) - 1 =
         ((icisCriticalLength ![f₁, f₂] 2 : ℤ) : ℚ) - ((icisCriticalLength ![f₁, f₂] 1 : ℤ) : ℚ))
   exact ⟨hZ, by omega⟩
+
 private lemma isSMulRegular_quotSMulTop_X_of_evalZeroOn_ne_zero {k σ : Type*} [Field k]
     {g : MvPolynomial σ k} (i : σ) (hg : evalZeroOn ({i} : Set σ) g ≠ 0) :
     IsSMulRegular (QuotSMulTop g (MvPolynomial σ k)) (X i : MvPolynomial σ k) := by
@@ -1306,6 +1392,7 @@ private lemma isSMulRegular_quotSMulTop_X_of_evalZeroOn_ne_zero {k σ : Type*} [
         monomial_mul_monomial, mul_one, tsub_add_cancel_of_le (single_le_of_ne_zero hdi)]⟩
   rw [smul_top_eq_span_singleton, Ideal.mem_span_singleton]
   exact ⟨q', mul_left_cancel₀ (X_ne_zero i) (by rw [hq]; ring)⟩
+
 /-- **Verified ICIS cusp Lê–Greuel witnesses** over `ℚ`. -/
 theorem icis_cusp_leGreuel_witness :
     let f₁ : MvPolynomial (Fin 2) ℚ := MvPolynomial.X 1 ^ 2 - MvPolynomial.X 0 ^ 3

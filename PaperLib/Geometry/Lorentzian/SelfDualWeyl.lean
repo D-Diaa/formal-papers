@@ -111,10 +111,13 @@ private lemma swapPairsQuadLinear_apply {V : Type*} [AddCommGroup V] [Module ℝ
 
 private lemma update_vec4_0 {V : Type*} (v₀ a b c d : V) :
     Function.update ![v₀, b, c, d] 0 a = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update_vec4_1 {V : Type*} (v₁ a b c d : V) :
     Function.update ![a, v₁, c, d] 1 b = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update_vec4_2 {V : Type*} (v₂ a b c d : V) :
     Function.update ![a, b, v₂, d] 2 c = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
+
 private lemma update_vec4_3 {V : Type*} (v₃ a b c d : V) :
     Function.update ![a, b, c, v₃] 3 d = ![a, b, c, d] := by ext i; fin_cases i <;> rfl
 
@@ -548,10 +551,12 @@ def bivectorMetricG (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M)
     (fun _ _ _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; ring)
     (fun _ _ _ _ _ ↦ by simp only [map_add]; ring)
     (fun _ _ _ _ _ ↦ by simp only [map_smul, smul_eq_mul]; ring)
+
 omit [FiniteDimensional ℝ E] in
 theorem bivectorMetricG_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M)
     (a b c d : TangentSpace I x) :
     bivectorMetricG g x a b c d = g x a c * g x b d - g x a d * g x b c := by rfl
+
 omit [FiniteDimensional ℝ E] in
 @[simp, grind =] theorem bivectorMetricG_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (x : M) (a b c d : TangentSpace I x) :
@@ -595,6 +600,7 @@ def selfDualMetricG (g : ContMDiffNondegenerateMetric (I := I) (M := M))
   (1 / 2 : ℂ) •
     ((-Complex.I) • complexifyQuadLinear (altFourToQuadLinear (lorentzianVolumeForm g o x)) +
       complexifyQuadLinear (bivectorMetricG g x))
+
 theorem selfDualMetricG_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (a b c d : TangentSpace I x) :
     selfDualMetricG g o x a b c d =
@@ -602,6 +608,7 @@ theorem selfDualMetricG_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
         (bivectorMetricG g x a b c d : ℂ)) := by
   simp only [selfDualMetricG, LinearMap.smul_apply, LinearMap.add_apply,
     complexifyQuadLinear_apply, altFourToQuadLinear_apply, smul_eq_mul]
+
 @[simp, grind =] theorem selfDualMetricG_apply (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (o : TauCeti.Manifold.Orientation I M (Fin 4)) (x : M) (a b c d : TangentSpace I x) :
     selfDualMetricG g o x a b c d =
@@ -659,8 +666,10 @@ def penroseWeylTensor (x : M) :
     TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ]
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℝ :=
   -g.weylTensor g.leviCivitaConnection x
+
 theorem penroseWeylTensor_def (x : M) :
     penroseWeylTensor g x = -g.weylTensor g.leviCivitaConnection x := by rfl
+
 @[simp, grind =] theorem penroseWeylTensor_apply (x : M) (a b c d : TangentSpace I x) :
     penroseWeylTensor g x a b c d = -g.weylTensor g.leviCivitaConnection x a b c d := by rfl
 
@@ -729,12 +738,14 @@ def selfDualWeyl (x : M) :
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   (1 / 2 : ℂ) • (complexifyQuadLinear (penroseWeylTensor g x) -
     Complex.I • complexifyQuadLinear (weylRightDual g o x))
+
 theorem selfDualWeyl_def (x : M) (a b c d : TangentSpace I x) :
     selfDualWeyl g o x a b c d =
       (1 / 2 : ℂ) * ((penroseWeylTensor g x a b c d : ℂ) -
         Complex.I * (weylRightDual g o x a b c d : ℂ)) := by
   simp only [selfDualWeyl, LinearMap.smul_apply, LinearMap.sub_apply, complexifyQuadLinear_apply,
     smul_eq_mul]
+
 @[simp, grind =] theorem selfDualWeyl_apply (x : M) (a b c d : TangentSpace I x) :
     selfDualWeyl g o x a b c d =
       (1 / 2 : ℂ) * ((penroseWeylTensor g x a b c d : ℂ) -
@@ -831,6 +842,7 @@ theorem weylScalarB_def (x : M) :
 
 /-- The **complex Weyl eigenvalue scalar** $w = -b / (2a)$ at `x`. -/
 def weylScalarW (x : M) : ℂ := -weylScalarB g o x / (2 * weylScalarA g o x)
+
 theorem weylScalarW_def (x : M) :
     weylScalarW g o x = -weylScalarB g o x / (2 * weylScalarA g o x) := by rfl
 
@@ -847,10 +859,12 @@ def petrovTensorD (x : M) :
       TangentSpace I x →ₗ[ℝ] TangentSpace I x →ₗ[ℝ] ℂ :=
   selfDualWeylCompose g o x - (weylScalarA g o x / 6) • selfDualMetricG g o x -
     (weylScalarB g o x / weylScalarA g o x) • selfDualWeyl g o x
+
 theorem petrovTensorD_def (x : M) :
     petrovTensorD g o x =
       selfDualWeylCompose g o x - (weylScalarA g o x / 6) • selfDualMetricG g o x -
         (weylScalarB g o x / weylScalarA g o x) • selfDualWeyl g o x := by rfl
+
 @[simp, grind =] theorem petrovTensorD_apply (x : M) (a b h e : TangentSpace I x) :
     petrovTensorD g o x a b h e =
       selfDualWeylCompose g o x a b h e - (weylScalarA g o x / 6) * selfDualMetricG g o x a b h e -

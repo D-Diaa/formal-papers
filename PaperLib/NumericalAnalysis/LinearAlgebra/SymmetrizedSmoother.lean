@@ -106,12 +106,15 @@ variable {I R : Type*} [Fintype I] [DecidableEq I] [CommRing R] [StarRing R]
 /-- The left-symmetrized smoother `Mᴴ * (Mᴴ + M - A)⁻¹ * M` associated with `(A, M)`. -/
 noncomputable def leftSymmSmoother (A M : Matrix I I R) : Matrix I I R :=
   Mᴴ * (Mᴴ + M - A)⁻¹ * M
+
 /-- Definitional expansion of `Matrix.leftSymmSmoother`. -/
 theorem leftSymmSmoother_def (A M : Matrix I I R) :
     leftSymmSmoother A M = Mᴴ * (Mᴴ + M - A)⁻¹ * M := by rfl
+
 /-- Evaluating `Matrix.leftSymmSmoother` at `M = 0` yields `0`. -/
 @[simp, grind =] theorem leftSymmSmoother_zero_right (A : Matrix I I R) :
     leftSymmSmoother A 0 = 0 := by simp [leftSymmSmoother_def]
+
 /-- For `(A, M) = (1, 1)`, `Matrix.leftSymmSmoother` equals `1`. -/
 @[simp, grind =] theorem leftSymmSmoother_one :
     leftSymmSmoother (1 : Matrix I I R) 1 = 1 := by simp [leftSymmSmoother_def]
@@ -126,12 +129,15 @@ theorem leftSymmSmoother_def (A M : Matrix I I R) :
 /-- The right-symmetrized smoother `M * (Mᴴ + M - A)⁻¹ * Mᴴ` associated with `(A, M)`. -/
 noncomputable def rightSymmSmoother (A M : Matrix I I R) : Matrix I I R :=
   M * (Mᴴ + M - A)⁻¹ * Mᴴ
+
 /-- Definitional expansion of `Matrix.rightSymmSmoother`. -/
 theorem rightSymmSmoother_def (A M : Matrix I I R) :
     rightSymmSmoother A M = M * (Mᴴ + M - A)⁻¹ * Mᴴ := by rfl
+
 /-- Evaluating `Matrix.rightSymmSmoother` at `M = 0` yields `0`. -/
 @[simp, grind =] theorem rightSymmSmoother_zero_right (A : Matrix I I R) :
     rightSymmSmoother A 0 = 0 := by simp [rightSymmSmoother_def]
+
 /-- For `(A, M) = (1, 1)`, `Matrix.rightSymmSmoother` equals `1`. -/
 @[simp, grind =] theorem rightSymmSmoother_one :
     rightSymmSmoother (1 : Matrix I I R) 1 = 1 := by simp [rightSymmSmoother_def]
@@ -147,6 +153,7 @@ theorem rightSymmSmoother_def (A M : Matrix I I R) :
 @[simp, grind =] theorem leftSymmSmoother_conjTranspose (A M : Matrix I I R) :
     leftSymmSmoother A Mᴴ = rightSymmSmoother A M := by
   rw [leftSymmSmoother_def, rightSymmSmoother_def, conjTranspose_conjTranspose, add_comm M Mᴴ]
+
 /-- Exchanging `M` with `Mᴴ` swaps `rightSymmSmoother` into `leftSymmSmoother`. -/
 @[simp, grind =] theorem rightSymmSmoother_conjTranspose (A M : Matrix I I R) :
     rightSymmSmoother A Mᴴ = leftSymmSmoother A M := by
@@ -163,22 +170,26 @@ variable {I J R : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
 noncomputable def petrovGalerkinTwoGrid (R_op : Matrix J I R) (A M : Matrix I I R)
     (P : Matrix I J R) : Matrix I I R :=
   (1 - (Mᴴ)⁻¹ * A) * amgErrorPropagation R_op A P * (1 - M⁻¹ * A)
+
 /-- Definitional expansion of `Matrix.petrovGalerkinTwoGrid`. -/
 theorem petrovGalerkinTwoGrid_def (R_op : Matrix J I R) (A M : Matrix I I R) (P : Matrix I J R) :
     petrovGalerkinTwoGrid R_op A M P =
       (1 - (Mᴴ)⁻¹ * A) * amgErrorPropagation R_op A P * (1 - M⁻¹ * A) := by rfl
+
 /-- With zero prolongation `P = 0`, `petrovGalerkinTwoGrid` reduces to pure pre- and post-smoothing
 `(1 - (Mᴴ)⁻¹ * A) * (1 - M⁻¹ * A)`. -/
 @[simp, grind =] theorem petrovGalerkinTwoGrid_zero_prolongation (R_op : Matrix J I R)
     (A M : Matrix I I R) :
     petrovGalerkinTwoGrid R_op A M (0 : Matrix I J R) = (1 - (Mᴴ)⁻¹ * A) * (1 - M⁻¹ * A) := by
   simp [petrovGalerkinTwoGrid_def]
+
 /-- With zero restriction `R_op = 0`, `petrovGalerkinTwoGrid` reduces to pure pre- and
 post-smoothing `(1 - (Mᴴ)⁻¹ * A) * (1 - M⁻¹ * A)`. -/
 @[simp, grind =] theorem petrovGalerkinTwoGrid_zero_restriction (A M : Matrix I I R)
     (P : Matrix I J R) :
     petrovGalerkinTwoGrid (0 : Matrix J I R) A M P = (1 - (Mᴴ)⁻¹ * A) * (1 - M⁻¹ * A) := by
   simp [petrovGalerkinTwoGrid_def]
+
 /-- When the fine-grid operator vanishes (`A = 0`), `petrovGalerkinTwoGrid` equals `1`. -/
 @[simp, grind =] theorem petrovGalerkinTwoGrid_zero_matrix (R_op : Matrix J I R)
     (M : Matrix I I R) (P : Matrix I J R) :
@@ -609,18 +620,22 @@ variable {I R : Type*} [LinearOrder I] [Fintype I] [CommRing R] [StarRing R]
 `diagPart (A * Aᴴ) - strictLowerNegPart (A * Aᴴ)` of `A`. -/
 def kaczmarzFactor (A : Matrix I I R) : Matrix I I R :=
   diagPart (A * Aᴴ) - strictLowerNegPart (A * Aᴴ)
+
 /-- Definitional expansion of `Matrix.kaczmarzFactor`. -/
 theorem kaczmarzFactor_def (A : Matrix I I R) :
     kaczmarzFactor A = diagPart (A * Aᴴ) - strictLowerNegPart (A * Aᴴ) := by rfl
+
 /-- Evaluating `Matrix.kaczmarzFactor` at `0` yields `0`. -/
 @[simp, grind =] theorem kaczmarzFactor_zero : kaczmarzFactor (0 : Matrix I I R) = 0 := by
   simp [kaczmarzFactor_def]
+
 /-- Evaluating `Matrix.kaczmarzFactor` at `1` yields `1`. -/
 @[simp, grind =] theorem kaczmarzFactor_one : kaczmarzFactor (1 : Matrix I I R) = 1 := by
   ext i j
   by_cases hij : j < i
   · simp [kaczmarzFactor_def, hij, hij.ne']
   · simp [kaczmarzFactor_def, hij]
+
 /-- `Matrix.kaczmarzFactor A` is always lower triangular. -/
 theorem isLowerTriangular_kaczmarzFactor (A : Matrix I I R) :
     (kaczmarzFactor A).IsLowerTriangular := fun i j hij ↦ by
@@ -629,12 +644,15 @@ theorem isLowerTriangular_kaczmarzFactor (A : Matrix I I R) :
 /-- The Kaczmarz splitting preconditioner `kaczmarzFactor A * (Aᴴ)⁻¹`. -/
 noncomputable def kaczmarzPrecond (A : Matrix I I R) : Matrix I I R :=
   kaczmarzFactor A * (Aᴴ)⁻¹
+
 /-- Definitional expansion of `Matrix.kaczmarzPrecond`. -/
 theorem kaczmarzPrecond_def (A : Matrix I I R) :
     kaczmarzPrecond A = kaczmarzFactor A * (Aᴴ)⁻¹ := by rfl
+
 /-- Evaluating `Matrix.kaczmarzPrecond` at `0` yields `0`. -/
 @[simp, grind =] theorem kaczmarzPrecond_zero : kaczmarzPrecond (0 : Matrix I I R) = 0 := by
   simp [kaczmarzPrecond_def]
+
 /-- Evaluating `Matrix.kaczmarzPrecond` at `1` yields `1`. -/
 @[simp, grind =] theorem kaczmarzPrecond_one : kaczmarzPrecond (1 : Matrix I I R) = 1 := by
   simp [kaczmarzPrecond_def]

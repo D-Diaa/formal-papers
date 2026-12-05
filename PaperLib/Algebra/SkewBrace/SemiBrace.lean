@@ -162,6 +162,7 @@ instance instOne : One (AddSemigroupEnd B) where one := ⟨AddHom.id B⟩
 instance instMul : Mul (AddSemigroupEnd B) where mul f g := ⟨f.toAddHom.comp g.toAddHom⟩
 
 @[simp, grind =] theorem one_apply (b : B) : (1 : AddSemigroupEnd B) b = b := by rfl
+
 @[simp, grind =] theorem mul_apply (f g : AddSemigroupEnd B) (b : B) : (f * g) b = f (g b) := by
   rfl
 
@@ -463,6 +464,7 @@ instance instMonoidHomClass : MonoidHomClass (Hom B C) B C where
   map_one f := f.map_one'
 
 @[simp, grind =] theorem toAddHom_apply (f : Hom B C) (b : B) : f.toAddHom b = f b := by rfl
+
 @[simp, grind =] theorem toMonoidHom_apply (f : Hom B C) (b : B) : f.toMonoidHom b = f b := by
   rfl
 
@@ -493,6 +495,7 @@ def comp (g : Hom C D) (f : Hom B C) : Hom B D :=
 theorem comp_apply (g : Hom C D) (f : Hom B C) (b : B) : g.comp f b = g (f b) := by rfl
 
 @[simp] theorem comp_id (f : Hom B C) : f.comp (Hom.id B) = f := by ext; rfl
+
 @[simp] theorem id_comp (f : Hom B C) : (Hom.id C).comp f = f := by ext; rfl
 
 /-- View a `SkewLeftBraceHom` as a `SemiBrace.Hom`. -/
@@ -532,6 +535,7 @@ instance instAddEquivClass : AddEquivClass (Equiv B C) B C where map_add e := e.
 instance instMulEquivClass : MulEquivClass (Equiv B C) B C where map_mul e := e.map_mul'
 
 @[simp, grind =] theorem toAddEquiv_apply (e : Equiv B C) (b : B) : e.toAddEquiv b = e b := by rfl
+
 @[simp, grind =] theorem toMulEquiv_apply (e : Equiv B C) (b : B) : e.toMulEquiv b = e b := by rfl
 
 /-- Underlying `SemiBrace.Hom` of a left semi-brace isomorphism. -/
@@ -933,6 +937,7 @@ instance instOne (sys : MatchedPair S T) : One (MatchedProduct sys) where one :=
 
 @[simp, grind =] theorem one_fst {sys : MatchedPair S T} : (1 : MatchedProduct sys).fst = 1 := by
   rfl
+
 @[simp, grind =] theorem one_snd {sys : MatchedPair S T} : (1 : MatchedProduct sys).snd = 1 := by
   rfl
 

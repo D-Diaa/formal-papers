@@ -127,6 +127,7 @@ theorem IsDensityMatrix.le_one [DecidableEq n] (hρ : ρ.IsDensityMatrix) : ρ �
   exact (PosSemidef.diagonal fun j ↦
     RCLike.ofReal_nonneg.mpr (sub_nonneg.mpr (hρ.eigenvalues_le_one j))).mul_mul_conjTranspose_same
       _
+
 /-- A convex combination $(1 - t)\rho + t\sigma$ ($t \in [0, 1]$) of density matrices is a
 density matrix. -/
 theorem IsDensityMatrix.convexComb (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix)
@@ -135,6 +136,7 @@ theorem IsDensityMatrix.convexComb (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensit
     ⟨(hρ.posSemidef.smul (sub_nonneg.mpr ht.2)).add (hσ.posSemidef.smul ht.1), ?_⟩
   rw [trace_add, trace_smul, trace_smul, hρ.trace, hσ.trace, Complex.real_smul, Complex.real_smul,
     mul_one, mul_one]; norm_cast; ring
+
 /-- Mixing $\sigma$ with $\rho$ satisfying $\ker \sigma \subseteq \ker \rho$ preserves the kernel
 for every $t \in [0, 1)$. -/
 theorem IsDensityMatrix.ker_convexComb_eq (hσ : σ.IsDensityMatrix) (hρ : ρ.IsDensityMatrix)
@@ -148,6 +150,7 @@ theorem IsDensityMatrix.ker_convexComb_eq (hσ : σ.IsDensityMatrix) (hρ : ρ.I
   · change ((1 - t) • σ + t • ρ) *ᵥ v = 0
     rw [add_mulVec, smul_mulVec, smul_mulVec, show σ *ᵥ v = 0 from hv,
       show ρ *ᵥ v = 0 from hker hv, smul_zero, smul_zero, add_zero]
+
 /-- A density matrix is positive definite if and only if its kernel is trivial. -/
 theorem IsDensityMatrix.posDef_iff_ker_eq_bot (hρ : ρ.IsDensityMatrix) :
     ρ.PosDef ↔ LinearMap.ker ρ.mulVecLin = ⊥ := by
@@ -156,11 +159,13 @@ theorem IsDensityMatrix.posDef_iff_ker_eq_bot (hρ : ρ.IsDensityMatrix) :
     lt_of_le_of_ne (hρ.posSemidef.dotProduct_mulVec_nonneg x) fun h0 ↦ hx ?_
   exact (LinearMap.ker_eq_bot.mp hker)
     (by simpa using hρ.posSemidef.dotProduct_mulVec_zero_iff.mp h0.symm)
+
 /-- Conjugating a density matrix by a unitary matrix yields a density matrix. -/
 theorem IsDensityMatrix.unitary_conj [DecidableEq n] (hρ : ρ.IsDensityMatrix)
     {U : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) : (U * ρ * Uᴴ).IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hρ.posSemidef.mul_mul_conjTranspose_same U,
     by rw [trace_mul_cycle, unitary_conjTranspose_mul_self hU, one_mul, hρ.trace]⟩
+
 /-- The Kronecker product of two density matrices is a density matrix. -/
 theorem IsDensityMatrix.kroneckerProd {m : Type*} [Fintype m] {σ : Matrix m m ℂ}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) : (ρ ⊗ₖ σ).IsDensityMatrix :=
@@ -234,12 +239,15 @@ theorem IsDensityMatrix.exists_pos_smul_le (hσ : σ.IsDensityMatrix) (hρ : ρ.
 theorem isDensityMatrix_maxMixed_fin_two :
     ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).IsDensityMatrix := by
   simpa using Matrix.isDensityMatrix_inv_card_smul_one (𝕜 := ℂ) (m := Fin 2)
+
 /-- Non-tautology witness on `Fin 2`: the zero matrix is not a density matrix. -/
 theorem not_isDensityMatrix_zero_fin_two : ¬ (0 : Matrix (Fin 2) (Fin 2) ℂ).IsDensityMatrix :=
   fun h ↦ by have htr := h.trace; simp at htr
+
 /-- Existence of a density matrix on `Fin 2`. -/
 theorem exists_isDensityMatrix_fin_two : ∃ ρ : Matrix (Fin 2) (Fin 2) ℂ, ρ.IsDensityMatrix :=
   ⟨(1 / 2 : ℝ) • 1, isDensityMatrix_maxMixed_fin_two⟩
+
 /-- Existence of a non-density matrix on `Fin 2`. -/
 theorem exists_not_isDensityMatrix_fin_two : ∃ ρ : Matrix (Fin 2) (Fin 2) ℂ, ¬ ρ.IsDensityMatrix :=
   ⟨0, not_isDensityMatrix_zero_fin_two⟩
@@ -669,14 +677,19 @@ def choiMatrix [DecidableEq m] (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) 
 
 theorem choiMatrix_def [DecidableEq m] (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     choiMatrix Φ = Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2 := by rfl
+
 @[simp, grind =] theorem choiMatrix_apply [DecidableEq m] (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ)
     (p q : m × n) : choiMatrix Φ p q = Φ (Matrix.single p.1 q.1 1) p.2 q.2 := by rfl
+
 @[simp] theorem choiMatrix_zero [DecidableEq m] :
     choiMatrix (0 : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) = 0 := by ext; simp
+
 @[simp] theorem choiMatrix_add [DecidableEq m] (Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     choiMatrix (Φ + Ψ) = choiMatrix Φ + choiMatrix Ψ := by ext; simp
+
 @[simp] theorem choiMatrix_sub [DecidableEq m] (Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     choiMatrix (Φ - Ψ) = choiMatrix Φ - choiMatrix Ψ := by ext; simp
+
 @[simp] theorem choiMatrix_smul {R : Type*} [Monoid R] [DistribMulAction R ℂ] [SMulCommClass ℂ R ℂ]
     [DecidableEq m] (c : R) (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     choiMatrix (c • Φ) = c • choiMatrix Φ := by ext; simp
@@ -838,6 +851,7 @@ def tensorIdLinearMap (v : Type*) (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n �
 theorem tensorIdLinearMap_def (v : Type*) (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     ⇑(tensorIdLinearMap v Φ) =
       fun X ↦ Matrix.of fun p q ↦ Φ (Matrix.of fun i j ↦ X (p.1, i) (q.1, j)) p.2 q.2 := by rfl
+
 @[simp, grind =] theorem tensorIdLinearMap_apply (v : Type*) (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ)
     (X : Matrix (v × m) (v × m) ℂ) (p q : v × n) :
     tensorIdLinearMap v Φ X p q = Φ (Matrix.of fun i j ↦ X (p.1, i) (q.1, j)) p.2 q.2 := by rfl
@@ -938,40 +952,55 @@ instance instFunLike : FunLike (QuantumChannel m n) (Matrix m m ℂ) (Matrix n n
 
 /-- Two quantum channels are equal if they agree on all matrices. -/
 @[ext] theorem ext {N M : QuantumChannel m n} (h : ∀ X, N X = M X) : N = M := DFunLike.ext N M h
+
 @[simp, grind =] theorem toLinearMap_apply (N : QuantumChannel m n) (X : Matrix m m ℂ) :
     N.toLinearMap X = N X := rfl
+
 /-- Every quantum channel is completely positive. -/
 theorem isCompletelyPositive (N : QuantumChannel m n) : IsCompletelyPositive N.toLinearMap :=
   N.isCompletelyPositive'
+
 /-- Every quantum channel is trace-preserving. -/
 theorem isTracePreserving (N : QuantumChannel m n) : IsTracePreserving N.toLinearMap :=
   N.isTracePreserving'
+
 @[simp] theorem map_add (N : QuantumChannel m n) (X Y : Matrix m m ℂ) : N (X + Y) = N X + N Y :=
   N.toLinearMap.map_add X Y
+
 @[simp] theorem map_smul (N : QuantumChannel m n) (c : ℂ) (X : Matrix m m ℂ) :
     N (c • X) = c • N X := N.toLinearMap.map_smul c X
+
 @[simp] theorem map_smul_real (N : QuantumChannel m n) (r : ℝ) (X : Matrix m m ℂ) :
     N (r • X) = r • N X := N.toLinearMap.map_smul_of_tower r X
+
 @[simp] theorem map_zero (N : QuantumChannel m n) : N 0 = 0 := N.toLinearMap.map_zero
+
 @[simp] theorem map_sub (N : QuantumChannel m n) (X Y : Matrix m m ℂ) : N (X - Y) = N X - N Y :=
   N.toLinearMap.map_sub X Y
+
 @[simp] theorem map_conjTranspose (N : QuantumChannel m n) (X : Matrix m m ℂ) : N Xᴴ = (N X)ᴴ :=
   N.isCompletelyPositive'.map_conjTranspose X
+
 /-- Quantum channels preserve Hermitian matrices. -/
 theorem map_isHermitian (N : QuantumChannel m n) {X : Matrix m m ℂ} (hX : X.IsHermitian) :
     (N X).IsHermitian := N.isCompletelyPositive'.map_isHermitian hX
+
 /-- Quantum channels preserve positive semidefiniteness. -/
 theorem map_posSemidef (N : QuantumChannel m n) {X : Matrix m m ℂ} (hX : X.PosSemidef) :
     (N X).PosSemidef := N.isCompletelyPositive'.map_posSemidef hX
+
 @[simp] theorem map_trace (N : QuantumChannel m n) (X : Matrix m m ℂ) : (N X).trace = X.trace :=
   N.isTracePreserving' X
+
 /-- Quantum channels map density matrices to density matrices. -/
 theorem map_isDensityMatrix (N : QuantumChannel m n) {ρ : Matrix m m ℂ} (hρ : ρ.IsDensityMatrix) :
     (N ρ).IsDensityMatrix :=
   Matrix.isDensityMatrix_iff.mpr ⟨N.map_posSemidef hρ.posSemidef, by rw [N.map_trace, hρ.trace]⟩
+
 /-- Quantum channels are monotone for the Loewner order. -/
 theorem map_le_map (N : QuantumChannel m n) {X Y : Matrix m m ℂ} (h : X ≤ Y) : N X ≤ N Y := by
   rw [Matrix.le_iff, ← N.map_sub]; exact N.map_posSemidef (Matrix.le_iff.mp h)
+
 /-- Quantum channels preserve kernel inclusion on positive semidefinite matrices. -/
 theorem ker_le_map (N : QuantumChannel m n) {ρ σ : Matrix m m ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
@@ -987,8 +1016,10 @@ def id (m : Type*) [Fintype m] [DecidableEq m] : QuantumChannel m m where
   isCompletelyPositive' :=
     isCompletelyPositive_of_kraus (K := fun _ : Unit ↦ (1 : Matrix m m ℂ)) fun X ↦ by simp
   isTracePreserving' _ := rfl
+
 theorem id_def (m : Type*) [Fintype m] [DecidableEq m] :
     (QuantumChannel.id m).toLinearMap = LinearMap.id := by rfl
+
 @[simp, grind =] theorem id_apply {m : Type*} [Fintype m] [DecidableEq m] (X : Matrix m m ℂ) :
     QuantumChannel.id m X = X := by rfl
 end IdChannel
@@ -1002,8 +1033,10 @@ def comp (N : QuantumChannel n k) (M : QuantumChannel m n) : QuantumChannel m k 
   toLinearMap := N.toLinearMap.comp M.toLinearMap
   isCompletelyPositive' := N.isCompletelyPositive'.comp M.isCompletelyPositive'
   isTracePreserving' X := by rw [LinearMap.comp_apply, N.isTracePreserving', M.isTracePreserving']
+
 theorem comp_def (N : QuantumChannel n k) (M : QuantumChannel m n) :
     (N.comp M).toLinearMap = N.toLinearMap.comp M.toLinearMap := by rfl
+
 @[simp, grind =] theorem comp_apply (N : QuantumChannel n k) (M : QuantumChannel m n)
     (X : Matrix m m ℂ) : (N.comp M) X = N (M X) := by rfl
 
@@ -1017,11 +1050,14 @@ def ofKraus {ι : Type*} [Fintype ι] (K : ι → Matrix n m ℂ) (hK : ∑ s, (
         simp only [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply, Finset.smul_sum] }
   isCompletelyPositive' := isCompletelyPositive_of_kraus fun _ ↦ rfl
   isTracePreserving' := (isTracePreserving_kraus_iff fun _ ↦ rfl).mpr hK
+
 theorem ofKraus_def {ι : Type*} [Fintype ι] (K : ι → Matrix n m ℂ)
     (hK : ∑ s, (K s)ᴴ * K s = 1) : ⇑(ofKraus K hK) = fun X ↦ ∑ s, K s * X * (K s)ᴴ := by rfl
+
 @[simp, grind =] theorem ofKraus_apply {ι : Type*} [Fintype ι] (K : ι → Matrix n m ℂ)
     (hK : ∑ s, (K s)ᴴ * K s = 1) (X : Matrix m m ℂ) :
     ofKraus K hK X = ∑ s, K s * X * (K s)ᴴ := by rfl
+
 /-- Isometric channel $X \mapsto V X V^{\mathrm{H}}$ for an isometry $V$ ($V^{\mathrm{H}}V = 1$). -/
 def ofIsometry (V : Matrix n m ℂ) (hV : Vᴴ * V = 1) : QuantumChannel m n where
   toLinearMap :=
@@ -1031,20 +1067,26 @@ def ofIsometry (V : Matrix n m ℂ) (hV : Vᴴ * V = 1) : QuantumChannel m n whe
   isCompletelyPositive' := isCompletelyPositive_of_kraus (K := fun _ : Unit ↦ V) fun _ ↦ by simp
   isTracePreserving' X := by
     change (V * X * Vᴴ).trace = X.trace; rw [Matrix.trace_mul_cycle, hV, one_mul]
+
 theorem ofIsometry_def (V : Matrix n m ℂ) (hV : Vᴴ * V = 1) :
     ⇑(ofIsometry V hV) = fun X ↦ V * X * Vᴴ := by rfl
+
 @[simp, grind =] theorem ofIsometry_apply (V : Matrix n m ℂ) (hV : Vᴴ * V = 1) (X : Matrix m m ℂ) :
     ofIsometry V hV X = V * X * Vᴴ := by rfl
+
 /-- Unitary channel $X \mapsto U X U^{\mathrm{H}}$ induced by $U \in U(m)$. -/
 def ofUnitary (U : Matrix.unitaryGroup m ℂ) : QuantumChannel m m :=
   ofIsometry (U : Matrix m m ℂ)
     (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp U.2)
+
 theorem ofUnitary_def (U : Matrix.unitaryGroup m ℂ) :
     ofUnitary U = ofIsometry (U : Matrix m m ℂ)
       (by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp U.2) := by
   rfl
+
 @[simp, grind =] theorem ofUnitary_apply (U : Matrix.unitaryGroup m ℂ) (X : Matrix m m ℂ) :
     ofUnitary U X = (U : Matrix m m ℂ) * X * (U : Matrix m m ℂ)ᴴ := by rfl
+
 /-- Replacer channel $X \mapsto \mathrm{Tr}(X)\,\sigma$ for a density matrix $\sigma$. -/
 def replacer (σ : Matrix n n ℂ) (hσ : σ.IsDensityMatrix) : QuantumChannel m n where
   toLinearMap :=
@@ -1065,10 +1107,13 @@ def replacer (σ : Matrix n n ℂ) (hσ : σ.IsDensityMatrix) : QuantumChannel m
     rw [hchoi]; exact Matrix.PosSemidef.one.kronecker hσ.posSemidef
   isTracePreserving' X := by
     change (X.trace • σ).trace = X.trace; rw [Matrix.trace_smul, hσ.trace, smul_eq_mul, mul_one]
+
 theorem replacer_def (σ : Matrix n n ℂ) (hσ : σ.IsDensityMatrix) :
     ⇑(replacer (m := m) σ hσ) = fun X ↦ X.trace • σ := by rfl
+
 @[simp, grind =] theorem replacer_apply (σ : Matrix n n ℂ) (hσ : σ.IsDensityMatrix)
     (X : Matrix m m ℂ) : replacer σ hσ X = X.trace • σ := by rfl
+
 /-- Convex combination $p \mathcal{N} + (1 - p) \mathcal{M}$ of two quantum channels. -/
 def convexComb (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChannel m n) :
     QuantumChannel m n where
@@ -1078,11 +1123,14 @@ def convexComb (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChannel 
   isTracePreserving' X := by
     simp only [LinearMap.add_apply, LinearMap.smul_apply, toLinearMap_apply, Matrix.trace_add,
       Matrix.trace_smul, N.map_trace, M.map_trace, Complex.real_smul]; push_cast; ring
+
 theorem convexComb_def (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChannel m n) :
     (convexComb p hp N M).toLinearMap = p • N.toLinearMap + (1 - p) • M.toLinearMap := by rfl
+
 @[simp, grind =] theorem convexComb_apply (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (N M : QuantumChannel m n) (X : Matrix m m ℂ) :
     convexComb p hp N M X = p • N X + (1 - p) • M X := by rfl
+
 /-- Stabilized channel $\mathrm{id}_v \otimes \mathcal{N}$ on $M_{v \times m}(\mathbb{C})$. -/
 def tensorId (v : Type*) [Fintype v] [DecidableEq v] (N : QuantumChannel m n) :
     QuantumChannel (v × m) (v × n) where
@@ -1096,17 +1144,21 @@ def tensorId (v : Type*) [Fintype v] [DecidableEq v] (N : QuantumChannel m n) :
       simpa [Matrix.trace, tensorIdLinearMap_apply] using
         N.map_trace (Matrix.of fun i j ↦ X (a, i) (a, j))
     simp only [Matrix.diag_apply]; simp_rw [hsum]; rw [Matrix.trace, Fintype.sum_prod_type]; rfl
+
 theorem tensorId_def (v : Type*) [Fintype v] [DecidableEq v] (N : QuantumChannel m n) :
     (tensorId v N).toLinearMap = tensorIdLinearMap v N.toLinearMap := by rfl
+
 @[simp, grind =] theorem tensorId_apply (v : Type*) [Fintype v] [DecidableEq v]
     (N : QuantumChannel m n) (X : Matrix (v × m) (v × m) ℂ) :
     tensorId v N X =
       Matrix.of fun p q ↦ N (Matrix.of fun i j ↦ X (p.1, i) (q.1, j)) p.2 q.2 := by rfl
+
 theorem tensorId_kronecker (v : Type*) [Fintype v] [DecidableEq v] (N : QuantumChannel m n)
     (A : Matrix v v ℂ) (B : Matrix m m ℂ) : tensorId v N (A ⊗ₖ B) = A ⊗ₖ N B := by
   ext ⟨a, α⟩ ⟨b, β⟩
   have hsub : (Matrix.of fun i j ↦ A a b * B i j) = A a b • B := by ext i j; rfl
   simp [hsub]
+
 /-- Flagged convex mixture channel
 $X \mapsto p E_{00} \otimes \mathcal{N}(X) + (1 - p) E_{11} \otimes \mathcal{M}(X)$. -/
 def flaggedMixture (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChannel m n) :
@@ -1139,15 +1191,18 @@ def flaggedMixture (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChan
       Matrix.trace_kronecker, Matrix.trace_single_one, Matrix.trace_single_one, N.map_trace,
       M.map_trace]
     simp only [Matrix.one_apply_eq, one_mul, Complex.real_smul]; push_cast; ring
+
 theorem flaggedMixture_def (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1) (N M : QuantumChannel m n) :
     ⇑(flaggedMixture p hp N M) = fun X ↦
       p • Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ⊗ₖ N X +
         (1 - p) • Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ⊗ₖ M X := by rfl
+
 @[simp, grind =] theorem flaggedMixture_apply (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (N M : QuantumChannel m n) (X : Matrix m m ℂ) :
     flaggedMixture p hp N M X =
       p • Matrix.single (0 : Fin 2) (0 : Fin 2) (1 : ℂ) ⊗ₖ N X +
         (1 - p) • Matrix.single (1 : Fin 2) (1 : Fin 2) (1 : ℂ) ⊗ₖ M X := by rfl
+
 theorem partialTraceLeft_flaggedMixture (p : ℝ) (hp : p ∈ Set.Icc (0 : ℝ) 1)
     (N M : QuantumChannel m n) (X : Matrix m m ℂ) :
     (flaggedMixture p hp N M X).partialTraceLeft = convexComb p hp N M X := by
@@ -1165,23 +1220,29 @@ variable {m n : Type*} [DecidableEq m]
 
 /-- The completely positive partial order: $\Phi \le_{\mathrm{cp}} \Psi$ iff $\Psi - \Phi$ is CP. -/
 def cpLE (Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop := IsCompletelyPositive (Ψ - Φ)
+
 @[simp, grind =] theorem cpLE_iff (Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     cpLE Φ Ψ ↔ IsCompletelyPositive (Ψ - Φ) := Iff.rfl
+
 /-- Complete-positivity domination is equivalent to Loewner domination of Choi matrices. -/
 theorem cpLE_iff_choiMatrix_le (Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     cpLE Φ Ψ ↔ choiMatrix Φ ≤ choiMatrix Ψ := by
   rw [cpLE_iff, isCompletelyPositive_iff, choiMatrix_sub, Matrix.le_iff]
+
 /-- Complete-positivity domination implies pointwise Loewner domination on PSD matrices. -/
 theorem cpLE_map_le [Finite m] [Finite n] {Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (h : cpLE Φ Ψ) {X : Matrix m m ℂ} (hX : X.PosSemidef) : Φ X ≤ Ψ X := by
   rw [Matrix.le_iff]; simpa [LinearMap.sub_apply] using h.map_posSemidef hX
+
 /-- Reflexivity of the completely positive order. -/
 theorem cpLE_refl (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : cpLE Φ Φ := by
   rw [cpLE_iff, sub_self, isCompletelyPositive_iff, choiMatrix_zero]; exact Matrix.PosSemidef.zero
+
 /-- Transitivity of the completely positive order. -/
 theorem cpLE.trans {Φ Ψ Θ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (h₁ : cpLE Φ Ψ) (h₂ : cpLE Ψ Θ) : cpLE Φ Θ := by
   rw [cpLE_iff, show Θ - Φ = (Θ - Ψ) + (Ψ - Φ) by abel]; exact h₂.add h₁
+
 /-- Nonnegative real scaling preserves the completely positive order. -/
 theorem cpLE.smul {Φ Ψ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (h : cpLE Φ Ψ)
     {c : ℝ} (hc : 0 ≤ c) : cpLE (c • Φ) (c • Ψ) := by
@@ -1210,8 +1271,10 @@ def complementaryOfIsometry (V : Matrix (n × e) m ℂ) (hV : Vᴴ * V = 1) : Qu
   isTracePreserving' X := by
     change ((V * X * Vᴴ).partialTraceLeft).trace = X.trace
     rw [Matrix.trace_partialTraceLeft, Matrix.trace_mul_cycle, hV, one_mul]
+
 theorem complementaryOfIsometry_def (V : Matrix (n × e) m ℂ) (hV : Vᴴ * V = 1) :
     ⇑(complementaryOfIsometry V hV) = fun X ↦ (V * X * Vᴴ).partialTraceLeft := by rfl
+
 @[simp, grind =] theorem complementaryOfIsometry_apply (V : Matrix (n × e) m ℂ) (hV : Vᴴ * V = 1)
     (X : Matrix m m ℂ) : complementaryOfIsometry V hV X = (V * X * Vᴴ).partialTraceLeft := by rfl
 end Complementary
@@ -1318,6 +1381,7 @@ section Witnesses
 theorem isCompletelyPositive_id_fin_two :
     IsCompletelyPositive (LinearMap.id : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ) :=
   (QuantumChannel.id (Fin 2)).isCompletelyPositive'
+
 /-- Negative CP witness on `Fin 2`: transposition on $M_2(\mathbb{C})$ is not CP. -/
 theorem not_isCompletelyPositive_transpose_fin_two :
     ¬ IsCompletelyPositive (Matrix.transposeLinearEquiv (Fin 2) (Fin 2) ℂ ℂ).toLinearMap := by
@@ -1327,10 +1391,12 @@ theorem not_isCompletelyPositive_transpose_fin_two :
         (CStarMatrix.ofMatrixₗ (R := ℂ)).symm.toLinearMap)) =
       CStarMatrix.transposeLinearMap (Fin 2) := by ext; rfl
   rw [heq]; exact CStarMatrix.not_choiMatrix_transposeLinearMap_nonneg
+
 /-- Positive TP witness on `Fin 2`: the identity map on $M_2(\mathbb{C})$ is TP. -/
 theorem isTracePreserving_id_fin_two :
     IsTracePreserving (LinearMap.id : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ) :=
   (QuantumChannel.id (Fin 2)).isTracePreserving'
+
 /-- Negative TP witness on `Fin 2`: the zero map on $M_2(\mathbb{C})$ is not TP. -/
 theorem not_isTracePreserving_zero_fin_two :
     ¬ IsTracePreserving (0 : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ) := fun h ↦ by

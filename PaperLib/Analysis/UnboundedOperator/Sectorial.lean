@@ -100,8 +100,10 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 `0 ≤ RCLike.re ⟪(x : H), T x⟫_𝕜` for every `x ∈ T.domain` (using Mathlib's convention where
 `⟪x, y⟫_𝕜` is conjugate-linear in `x` and linear in `y`, so `⟪x, T x⟫_𝕜` is `(T f, f)`). -/
 def IsAccretive (T : H →ₗ.[𝕜] H) : Prop := ∀ x : T.domain, 0 ≤ RCLike.re ⟪(x : H), T x⟫_𝕜
+
 theorem isAccretive_def (T : H →ₗ.[𝕜] H) :
     T.IsAccretive ↔ ∀ x : T.domain, 0 ≤ RCLike.re ⟪(x : H), T x⟫_𝕜 := Iff.rfl
+
 @[simp, grind =] theorem isAccretive_iff (T : H →ₗ.[𝕜] H) :
     T.IsAccretive ↔ ∀ x : T.domain, 0 ≤ RCLike.re ⟪(x : H), T x⟫_𝕜 := Iff.rfl
 
@@ -129,8 +131,10 @@ upper-half-plane operator-theoretic convention) if `0 ≤ (⟪(x : E), T x⟫_�
 conjugate-linear in the first slot and linear in the second. -/
 def IsDissipativeIm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (T : E →ₗ.[ℂ] E) : Prop := ∀ x : T.domain, 0 ≤ (⟪(x : E), T x⟫_ℂ).im
+
 theorem isDissipativeIm_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (T : E →ₗ.[ℂ] E) : T.IsDissipativeIm ↔ ∀ x : T.domain, 0 ≤ (⟪(x : E), T x⟫_ℂ).im := Iff.rfl
+
 @[simp, grind =] theorem isDissipativeIm_iff {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] (T : E →ₗ.[ℂ] E) :
     T.IsDissipativeIm ↔ ∀ x : T.domain, 0 ≤ (⟪(x : E), T x⟫_ℂ).im := Iff.rfl
@@ -155,10 +159,12 @@ theorem IsDissipativeIm.of_le {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 def IsSectorialWithAngle (T : H →ₗ.[𝕜] H) (β : ℝ) : Prop :=
   β ∈ Set.Ioo 0 (Real.pi / 2) ∧
     ∀ x : T.domain, Real.cot β * |RCLike.im ⟪(x : H), T x⟫_𝕜| ≤ RCLike.re ⟪(x : H), T x⟫_𝕜
+
 theorem isSectorialWithAngle_def (T : H →ₗ.[𝕜] H) (β : ℝ) :
     T.IsSectorialWithAngle β ↔ β ∈ Set.Ioo 0 (Real.pi / 2) ∧
       ∀ x : T.domain, Real.cot β * |RCLike.im ⟪(x : H), T x⟫_𝕜| ≤ RCLike.re ⟪(x : H), T x⟫_𝕜 :=
   Iff.rfl
+
 @[simp, grind =] theorem isSectorialWithAngle_iff (T : H →ₗ.[𝕜] H) (β : ℝ) :
     T.IsSectorialWithAngle β ↔ β ∈ Set.Ioo 0 (Real.pi / 2) ∧
       ∀ x : T.domain, Real.cot β * |RCLike.im ⟪(x : H), T x⟫_𝕜| ≤ RCLike.re ⟪(x : H), T x⟫_𝕜 :=
@@ -210,8 +216,10 @@ theorem IsSectorialWithAngle.of_le {T S : H →ₗ.[𝕜] H} {β : ℝ}
 /-- A partial linear map `T` is *sectorial* if it is sectorial with some semi-angle
 `β ∈ (0, π / 2)`. -/
 def IsSectorial (T : H →ₗ.[𝕜] H) : Prop := ∃ β : ℝ, T.IsSectorialWithAngle β
+
 theorem isSectorial_def (T : H →ₗ.[𝕜] H) :
     T.IsSectorial ↔ ∃ β : ℝ, T.IsSectorialWithAngle β := Iff.rfl
+
 @[simp, grind =] theorem isSectorial_iff (T : H →ₗ.[𝕜] H) :
     T.IsSectorial ↔ ∃ β : ℝ, T.IsSectorialWithAngle β := Iff.rfl
 
@@ -222,8 +230,10 @@ theorem IsSectorial.isAccretive {T : H →ₗ.[𝕜] H} (hT : T.IsSectorial) : T
 /-- An accretive partial linear map `T` is *extremal accretive* (non-sectorial accretive) if it is
 accretive but not sectorial with any semi-angle `β ∈ (0, π / 2)`. -/
 def IsExtremalAccretive (T : H →ₗ.[𝕜] H) : Prop := T.IsAccretive ∧ ¬ T.IsSectorial
+
 theorem isExtremalAccretive_def (T : H →ₗ.[𝕜] H) :
     T.IsExtremalAccretive ↔ T.IsAccretive ∧ ¬ T.IsSectorial := Iff.rfl
+
 @[simp, grind =] theorem isExtremalAccretive_iff (T : H →ₗ.[𝕜] H) :
     T.IsExtremalAccretive ↔ T.IsAccretive ∧ ¬ T.IsSectorial := Iff.rfl
 
@@ -237,9 +247,11 @@ theorem IsAccretive.isSectorial_or_isExtremalAccretive {T : H →ₗ.[𝕜] H} (
 semi-angle `β` and `β` is the smallest such semi-angle in `(0, π / 2)`. -/
 def HasExactSectorialAngle (T : H →ₗ.[𝕜] H) (β : ℝ) : Prop :=
   T.IsSectorialWithAngle β ∧ ∀ β' : ℝ, T.IsSectorialWithAngle β' → β ≤ β'
+
 theorem hasExactSectorialAngle_def (T : H →ₗ.[𝕜] H) (β : ℝ) :
     T.HasExactSectorialAngle β ↔
       T.IsSectorialWithAngle β ∧ ∀ β' : ℝ, T.IsSectorialWithAngle β' → β ≤ β' := Iff.rfl
+
 @[simp, grind =] theorem hasExactSectorialAngle_iff (T : H →ₗ.[𝕜] H) (β : ℝ) :
     T.HasExactSectorialAngle β ↔
       T.IsSectorialWithAngle β ∧ ∀ β' : ℝ, T.IsSectorialWithAngle β' → β ≤ β' := Iff.rfl

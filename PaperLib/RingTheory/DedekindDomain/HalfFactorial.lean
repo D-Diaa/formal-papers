@@ -40,34 +40,42 @@ variable {M : Type*} [CommMonoid M]
 $a \in L$ is irreducible and $\prod_{a \in L} a$ is associated to $x$. -/
 def IsIrreducibleFactorization (x : M) (L : Multiset M) : Prop :=
   (∀ a ∈ L, Irreducible a) ∧ Associated L.prod x
+
 /-- Unfolding characterization of `IsIrreducibleFactorization x L`: every element of `L` is
 irreducible and `L.prod` is associated to `x`. -/
 @[grind =] lemma isIrreducibleFactorization_iff {x : M} {L : Multiset M} :
     IsIrreducibleFactorization x L ↔ (∀ a ∈ L, Irreducible a) ∧ Associated L.prod x := Iff.rfl
+
 /-- Associated elements in $M$ admit the exact same irreducible factorizations. -/
 lemma Associated.isIrreducibleFactorization_iff {x y : M} (h : Associated x y) {L : Multiset M} :
     IsIrreducibleFactorization x L ↔ IsIrreducibleFactorization y L :=
   and_congr_right' ⟨fun hL ↦ hL.trans h, fun hL ↦ hL.trans h.symm⟩
+
 /-- The empty multiset $0$ factors $x \in M$ into irreducibles if and only if $x$ is a unit. -/
 lemma isIrreducibleFactorization_zero_iff {x : M} :
     IsIrreducibleFactorization x 0 ↔ IsUnit x := by
   simp [isIrreducibleFactorization_iff, Associated.comm, associated_one_iff_isUnit]
+
 /-- For any irreducible $x \in M$, the singleton $\{x\}$ is an irreducible factorization of $x$. -/
 lemma Irreducible.isIrreducibleFactorization_singleton {x : M} (hx : Irreducible x) :
     IsIrreducibleFactorization x {x} := ⟨by simp [hx], by simp⟩
+
 /-- Every irreducible factorization of a unit $x \in M^\times$ is the empty multiset $0$. -/
 lemma IsIrreducibleFactorization.eq_zero_of_isUnit {x : M} {L : Multiset M}
     (hx : IsUnit x) (hL : IsIrreducibleFactorization x L) : L = 0 :=
   Multiset.eq_zero_iff_forall_notMem.mpr fun a ha ↦
     (hL.1 a ha).not_isUnit (isUnit_of_dvd_unit (Multiset.dvd_prod ha) (hL.2.symm.isUnit hx))
+
 /-- Every irreducible factorization of a nonunit $x \notin M^\times$ is nonempty. -/
 lemma IsIrreducibleFactorization.ne_zero_of_not_isUnit {x : M} {L : Multiset M}
     (hx : ¬ IsUnit x) (hL : IsIrreducibleFactorization x L) : L ≠ 0 := by
   rintro rfl; exact hx (isIrreducibleFactorization_zero_iff.mp hL)
+
 /-- Every irreducible factorization $L$ of a nonunit $x \notin M^\times$ has $|L| > 0$. -/
 lemma IsIrreducibleFactorization.card_pos_of_not_isUnit {x : M} {L : Multiset M}
     (hx : ¬ IsUnit x) (hL : IsIrreducibleFactorization x L) : 0 < L.card :=
   Multiset.card_pos.mpr (hL.ne_zero_of_not_isUnit hx)
+
 /-- Multiplicative equivalences preserve irreducible factorizations of elements. -/
 lemma MulEquiv.isIrreducibleFactorization_map_iff {N : Type*} [CommMonoid N]
     (e : M ≃* N) {x : M} {L : Multiset M} :
@@ -75,17 +83,20 @@ lemma MulEquiv.isIrreducibleFactorization_map_iff {N : Type*} [CommMonoid N]
   simp only [isIrreducibleFactorization_iff, Multiset.forall_mem_map_iff,
     MulEquiv.irreducible_iff, ← map_multiset_prod]
   exact and_congr_right' ⟨fun h ↦ by simpa using h.map e.symm, fun h ↦ h.map e⟩
+
 /-- In a nontrivial zero-divisor-free monoid with zero, $0$ has no irreducible factorization. -/
 lemma not_isIrreducibleFactorization_zero {M₀ : Type*} [CommMonoidWithZero M₀]
     [NoZeroDivisors M₀] [Nontrivial M₀] (L : Multiset M₀) :
     ¬ IsIrreducibleFactorization (0 : M₀) L := fun ⟨h₁, h₂⟩ ↦
   not_irreducible_zero (h₁ 0 (Multiset.prod_eq_zero_iff.mp ((associated_zero_iff_eq_zero _).mp h₂)))
+
 /-- There exists a nontrivial commutative monoid with an element admitting an irreducible
 factorization (witnessed by $2 \in \mathbb{N}$ factored by $\{2\}$). -/
 lemma exists_isIrreducibleFactorization :
     ∃ (M : Type) (_ : CommMonoid M) (_ : Nontrivial M) (x : M) (L : Multiset M),
       IsIrreducibleFactorization x L :=
   ⟨ℕ, inferInstance, inferInstance, 2, {2}, Nat.prime_two.isIrreducibleFactorization_singleton⟩
+
 /-- There exists a nontrivial commutative monoid with an element and a multiset that is not an
 irreducible factorization of it (witnessed by $2 \in \mathbb{N}$ and $\emptyset$). -/
 lemma exists_not_isIrreducibleFactorization :
@@ -96,29 +107,35 @@ lemma exists_not_isIrreducibleFactorization :
 
 /-- An element $x \in M$ is *atomic* if it possesses at least one irreducible factorization. -/
 def IsAtomicElement (x : M) : Prop := ∃ L : Multiset M, IsIrreducibleFactorization x L
+
 /-- An element `x : M` is atomic if and only if it admits an irreducible factorization
 `L : Multiset M`. -/
 @[grind =] lemma isAtomicElement_iff {x : M} :
     IsAtomicElement x ↔ ∃ L : Multiset M, IsIrreducibleFactorization x L := Iff.rfl
+
 /-- Associated elements in $M$ are simultaneously atomic or non-atomic. -/
 lemma Associated.isAtomicElement_iff {x y : M} (h : Associated x y) :
     IsAtomicElement x ↔ IsAtomicElement y :=
   exists_congr fun _ ↦ h.isIrreducibleFactorization_iff
+
 /-- Multiplicative equivalences preserve atomicity of elements. -/
 lemma MulEquiv.isAtomicElement_iff {N : Type*} [CommMonoid N] (e : M ≃* N) {x : M} :
     IsAtomicElement (e x) ↔ IsAtomicElement x :=
   ⟨fun ⟨L, hL⟩ ↦ ⟨L.map e.symm, e.isIrreducibleFactorization_map_iff.mp
     (by simpa [Multiset.map_map] using hL)⟩,
    fun ⟨L, hL⟩ ↦ ⟨L.map e, e.isIrreducibleFactorization_map_iff.mpr hL⟩⟩
+
 /-- In a nontrivial zero-divisor-free commutative monoid with zero, $0$ is not atomic. -/
 lemma not_isAtomicElement_zero {M₀ : Type*} [CommMonoidWithZero M₀] [NoZeroDivisors M₀]
     [Nontrivial M₀] : ¬ IsAtomicElement (0 : M₀) :=
   fun ⟨L, hL⟩ ↦ not_isIrreducibleFactorization_zero L hL
+
 /-- There exists a nontrivial commutative monoid with an atomic element (witnessed by
 $2 \in \mathbb{N}$). -/
 lemma exists_isAtomicElement :
     ∃ (M : Type) (_ : CommMonoid M) (_ : Nontrivial M) (x : M), IsAtomicElement x :=
   ⟨ℕ, inferInstance, inferInstance, 2, ⟨{2}, Nat.prime_two.isIrreducibleFactorization_singleton⟩⟩
+
 /-- There exists a nontrivial commutative monoid with zero possessing a non-atomic element
 (witnessed by $0 \in \mathbb{N}$). -/
 lemma exists_not_isAtomicElement :
@@ -128,22 +145,27 @@ lemma exists_not_isAtomicElement :
 /-- The set $\mathsf{L}(x) \subseteq \mathbb{N}$ of irreducible factorization lengths of $x$. -/
 def factorizationLengths (x : M) : Set ℕ :=
   { n : ℕ | ∃ L : Multiset M, IsIrreducibleFactorization x L ∧ L.card = n }
+
 /-- Unfolding equation for `factorizationLengths x`. -/
 lemma factorizationLengths_def (x : M) : factorizationLengths x =
     { n : ℕ | ∃ L : Multiset M, IsIrreducibleFactorization x L ∧ L.card = n } := rfl
+
 /-- A natural number `n` belongs to `factorizationLengths x` if and only if `x` admits an
 irreducible factorization of cardinality `n`. -/
 @[simp, grind =] lemma mem_factorizationLengths_iff {x : M} {n : ℕ} :
     n ∈ factorizationLengths x ↔
       ∃ L : Multiset M, IsIrreducibleFactorization x L ∧ L.card = n := Iff.rfl
+
 /-- The length set $\mathsf{L}(x)$ is nonempty if and only if $x$ is an atomic element. -/
 @[simp] lemma factorizationLengths_nonempty_iff {x : M} :
     (factorizationLengths x).Nonempty ↔ IsAtomicElement x :=
   ⟨fun ⟨_, L, hL, _⟩ ↦ ⟨L, hL⟩, fun ⟨L, hL⟩ ↦ ⟨L.card, L, hL, rfl⟩⟩
+
 /-- Associated elements in $M$ have equal factorization length sets. -/
 lemma Associated.factorizationLengths_eq {x y : M} (h : Associated x y) :
     factorizationLengths x = factorizationLengths y := by
   ext n; exact exists_congr fun L ↦ and_congr_left fun _ ↦ h.isIrreducibleFactorization_iff
+
 /-- Multiplicative equivalences preserve factorization length sets. -/
 @[simp] lemma MulEquiv.factorizationLengths_apply {N : Type*} [CommMonoid N]
     (e : M ≃* N) (x : M) : factorizationLengths (e x) = factorizationLengths x := by
@@ -152,23 +174,28 @@ lemma Associated.factorizationLengths_eq {x y : M} (h : Associated x y) :
       (by simpa [Multiset.map_map] using hL), by simpa using hcard⟩,
     fun ⟨L, hL, hcard⟩ ↦ ⟨L.map e, e.isIrreducibleFactorization_map_iff.mpr hL,
       by simpa using hcard⟩⟩
+
 /-- In a nontrivial zero-divisor-free commutative monoid with zero, $\mathsf{L}(0) = \emptyset$. -/
 @[simp] lemma factorizationLengths_zero {M₀ : Type*} [CommMonoidWithZero M₀] [NoZeroDivisors M₀]
     [Nontrivial M₀] : factorizationLengths (0 : M₀) = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨L, hL, _⟩ ↦ not_isIrreducibleFactorization_zero L hL
+
 /-- Every factorization length $n \in \mathsf{L}(x)$ of a nonunit $x \notin M^\times$ is
 positive. -/
 lemma pos_of_mem_factorizationLengths {x : M} (hx : ¬ IsUnit x) {n : ℕ}
     (hn : n ∈ factorizationLengths x) : 0 < n := by
   rcases hn with ⟨L, hL, rfl⟩; exact hL.card_pos_of_not_isUnit hx
+
 /-- Every unit $x \in M^\times$ has factorization length set $\mathsf{L}(x) = \{0\}$. -/
 lemma IsUnit.factorizationLengths_eq {x : M} (hx : IsUnit x) : factorizationLengths x = {0} := by
   ext n; simp only [mem_factorizationLengths_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨L, hL, hcard⟩ ↦ by rw [← hcard, hL.eq_zero_of_isUnit hx, Multiset.card_zero],
     fun hn ↦ ⟨0, isIrreducibleFactorization_zero_iff.mpr hx, hn.symm⟩⟩
+
 /-- The multiplicative identity $1 \in M$ has factorization length set $\mathsf{L}(1) = \{0\}$. -/
 @[simp] lemma factorizationLengths_one : factorizationLengths (1 : M) = {0} :=
   isUnit_one.factorizationLengths_eq
+
 /-- Every irreducible element $x \in M$ has factorization length set $\mathsf{L}(x) = \{1\}$. -/
 lemma Irreducible.factorizationLengths_eq {x : M} (hx : Irreducible x) :
     factorizationLengths x = {1} := by
@@ -183,6 +210,7 @@ lemma Irreducible.factorizationLengths_eq {x : M} (hx : Irreducible x) :
   have hL' : L' = 0 := Multiset.eq_zero_iff_forall_notMem.mpr fun b hb ↦
     (hL.1 b (Multiset.mem_cons_of_mem hb)).not_isUnit (isUnit_of_dvd_unit (Multiset.dvd_prod hb) hu)
   simp [← hcard, hL']
+
 /-- Superadditivity of length sets: $n \in \mathsf{L}(x)$ and $m \in \mathsf{L}(y)$ imply
 $n + m \in \mathsf{L}(xy)$. -/
 lemma add_mem_factorizationLengths_mul {x y : M} {n m : ℕ}
@@ -234,6 +262,7 @@ atomic. -/
 @[grind =] lemma isAtomicMonoid_iff :
     IsAtomicMonoid M₀ ↔ ∀ a : M₀, a ≠ 0 → ¬ IsUnit a → IsAtomicElement a :=
   ⟨fun h ↦ h.exists_factors, fun h ↦ ⟨h⟩⟩
+
 /-- Multiplicative equivalences between commutative monoids with zero preserve `IsAtomicMonoid`. -/
 lemma MulEquiv.isAtomicMonoid_iff {N₀ : Type*} [CommMonoidWithZero N₀] (e : M₀ ≃* N₀) :
     IsAtomicMonoid M₀ ↔ IsAtomicMonoid N₀ := by
@@ -244,15 +273,18 @@ lemma MulEquiv.isAtomicMonoid_iff {N₀ : Type*} [CommMonoidWithZero N₀] (e : 
     fun h a ha0 hau ↦ e.isAtomicElement_iff.mp
       (h (e a) ((map_ne_zero_iff e e.injective).mpr ha0)
         (mt (MulEquiv.isUnit_map e).mp hau))⟩
+
 /-- Every nonzero element $a \ne 0$ of an atomic monoid with zero is atomic. -/
 lemma IsAtomicMonoid.isAtomicElement [IsAtomicMonoid M₀] {a : M₀} (ha : a ≠ 0) :
     IsAtomicElement a := by
   classical exact if hu : IsUnit a then ⟨0, isIrreducibleFactorization_zero_iff.mpr hu⟩
     else IsAtomicMonoid.exists_factors a ha hu
+
 /-- In an atomic monoid with zero, $\mathsf{L}(x)$ is nonempty for every $x \ne 0$. -/
 lemma IsAtomicMonoid.factorizationLengths_nonempty [IsAtomicMonoid M₀] {x : M₀} (hx : x ≠ 0) :
     (factorizationLengths x).Nonempty :=
   factorizationLengths_nonempty_iff.mpr (IsAtomicMonoid.isAtomicElement hx)
+
 /-- In an atomic monoid with zero, $\inf \mathsf{L}(x)$ is the least element of $\mathsf{L}(x)$ for
 every $x \ne 0$. -/
 lemma IsAtomicMonoid.isLeast_sInf_factorizationLengths [IsAtomicMonoid M₀] {x : M₀} (hx : x ≠ 0) :
@@ -312,6 +344,7 @@ atomic and every nonzero nonunit has a bounded factorization length set. -/
       IsAtomicMonoid M₀ ∧ ∀ a : M₀, a ≠ 0 → ¬ IsUnit a → BddAbove (factorizationLengths a) :=
   ⟨fun h ↦ ⟨h.toIsAtomicMonoid, h.bddAbove_factorizationLengths⟩,
     fun ⟨h₁, h₂⟩ ↦ { toIsAtomicMonoid := h₁, bddAbove_factorizationLengths := h₂ }⟩
+
 /-- Multiplicative equivalences between commutative monoids with zero preserve
 `IsBoundedFactorizationMonoid`. -/
 lemma MulEquiv.isBoundedFactorizationMonoid_iff {N₀ : Type*} [CommMonoidWithZero N₀]
@@ -324,6 +357,7 @@ lemma MulEquiv.isBoundedFactorizationMonoid_iff {N₀ : Type*} [CommMonoidWithZe
     fun h a ha0 hau ↦ e.factorizationLengths_apply a ▸
       h (e a) ((map_ne_zero_iff e e.injective).mpr ha0)
         (mt (MulEquiv.isUnit_map e).mp hau)⟩
+
 /-- In a bounded factorization monoid with zero, $\mathsf{L}(a)$ is bounded above for every
 $a \ne 0$. -/
 lemma IsBoundedFactorizationMonoid.bddAbove_factorizationLengths_of_ne_zero
@@ -331,11 +365,13 @@ lemma IsBoundedFactorizationMonoid.bddAbove_factorizationLengths_of_ne_zero
     BddAbove (factorizationLengths a) := by
   classical exact if hu : IsUnit a then Set.Finite.bddAbove (by simp [hu.factorizationLengths_eq])
     else IsBoundedFactorizationMonoid.bddAbove_factorizationLengths a ha hu
+
 /-- In a bounded factorization monoid with zero, $\mathsf{L}(x)$ is finite for every $x \ne 0$. -/
 lemma IsBoundedFactorizationMonoid.finite_factorizationLengths
     [IsBoundedFactorizationMonoid M₀] {x : M₀} (hx : x ≠ 0) : (factorizationLengths x).Finite :=
   Set.finite_iff_bddAbove.mpr
     (IsBoundedFactorizationMonoid.bddAbove_factorizationLengths_of_ne_zero hx)
+
 /-- In a bounded factorization monoid with zero, $\sup \mathsf{L}(x)$ is the greatest element of
 $\mathsf{L}(x)$ for every $x \ne 0$. -/
 lemma IsBoundedFactorizationMonoid.isGreatest_sSup_factorizationLengths
@@ -344,12 +380,14 @@ lemma IsBoundedFactorizationMonoid.isGreatest_sSup_factorizationLengths
   have hbdd := IsBoundedFactorizationMonoid.bddAbove_factorizationLengths_of_ne_zero hx
   ⟨Nat.sSup_mem (IsAtomicMonoid.factorizationLengths_nonempty hx) hbdd,
     fun _ hn ↦ le_csSup hbdd hn⟩
+
 /-- In a bounded factorization monoid with zero, $1 \le \inf \mathsf{L}(x)$ for every nonzero
 nonunit $x \in M_0$. -/
 theorem IsBoundedFactorizationMonoid.one_le_sInf_factorizationLengths
     [IsBoundedFactorizationMonoid M₀] {x : M₀} (hx0 : x ≠ 0) (hxu : ¬ IsUnit x) :
     1 ≤ sInf (factorizationLengths x) :=
   pos_of_mem_factorizationLengths hxu (IsAtomicMonoid.isLeast_sInf_factorizationLengths hx0).1
+
 /-- In a bounded factorization monoid with zero, $\inf \mathsf{L}(x) \le \sup \mathsf{L}(x)$ for
 every $x \ne 0$. -/
 theorem IsBoundedFactorizationMonoid.sInf_le_sSup_factorizationLengths
@@ -361,11 +399,14 @@ theorem IsBoundedFactorizationMonoid.sInf_le_sSup_factorizationLengths
 /-- `WithTop`-valued length bound mapping $0$ to $\top$ and $a \ne 0$ to $\sup \mathsf{L}(a)$. -/
 noncomputable def bfmMaxLength (a : M₀) : WithTop ℕ := by
   classical exact if a = 0 then ⊤ else ↑(sSup (factorizationLengths a))
+
 /-- Unfolding equation for `bfmMaxLength a`. -/
 lemma bfmMaxLength_def (a : M₀) : bfmMaxLength a =
     @ite (WithTop ℕ) (a = 0) (Classical.propDecidable _) ⊤ ↑(sSup (factorizationLengths a)) := (rfl)
+
 /-- The maximum factorization length of $0$ is $\top$. -/
 @[simp] lemma bfmMaxLength_zero : bfmMaxLength (0 : M₀) = ⊤ := by simp [bfmMaxLength]
+
 /-- For every nonzero $a \in M_0$, `bfmMaxLength a` equals $\sup \mathsf{L}(a)$ coerced to
 `WithTop ℕ`. -/
 @[simp] lemma bfmMaxLength_of_ne_zero {a : M₀} (ha : a ≠ 0) :
@@ -401,6 +442,7 @@ multisets of irreducibles with equal products have equal cardinality. -/
         L₁.prod = L₂.prod → L₁.card = L₂.card :=
   ⟨fun h ↦ ⟨h.toIsAtomicMonoid, h.card_eq_card_of_irreducible_prod_eq⟩,
     fun ⟨h₁, h₂⟩ ↦ { toIsAtomicMonoid := h₁, card_eq_card_of_irreducible_prod_eq := h₂ }⟩
+
 /-- In a half-factorial monoid, multisets of irreducibles with associated products have equal
 cardinality. -/
 lemma IsHalfFactorialMonoid.card_eq_card_of_associated_prod [IsHalfFactorialMonoid M₀]
@@ -414,6 +456,7 @@ lemma IsHalfFactorialMonoid.card_eq_card_of_associated_prod [IsHalfFactorialMono
       (fun hp₀ ↦ h₁ p (Multiset.mem_cons_of_mem hp₀))
     simpa using IsHalfFactorialMonoid.card_eq_card_of_irreducible_prod_eq h₁' h₂
       (by rw [Multiset.prod_cons, mul_right_comm, ← Multiset.prod_cons, hu])
+
 /-- Multiplicative equivalences between commutative monoids with zero preserve
 `IsHalfFactorialMonoid`. -/
 lemma MulEquiv.isHalfFactorialMonoid_iff {N₀ : Type*} [CommMonoidWithZero N₀] (e : M₀ ≃* N₀) :
@@ -428,6 +471,7 @@ lemma MulEquiv.isHalfFactorialMonoid_iff {N₀ : Type*} [CommMonoidWithZero N₀
       (by simpa [Multiset.forall_mem_map_iff, MulEquiv.irreducible_iff] using h₁)
       (by simpa [Multiset.forall_mem_map_iff, MulEquiv.irreducible_iff] using h₂)
       (by simpa [map_multiset_prod] using congrArg e hprod)
+
 /-- In a half-factorial monoid with zero, $|\mathsf{L}(x)| \le 1$ for every $x \in M_0$. -/
 lemma IsHalfFactorialMonoid.subsingleton_factorizationLengths [IsHalfFactorialMonoid M₀] (x : M₀) :
     (factorizationLengths x).Subsingleton := by
@@ -453,10 +497,12 @@ associated. -/
         f.card = g.card → Associated f.prod g.prod → Multiset.Rel Associated f g :=
   ⟨fun h ↦ ⟨h.toIsAtomicMonoid, h.rel_associated_of_card_eq⟩,
     fun ⟨h₁, h₂⟩ ↦ { toIsAtomicMonoid := h₁, rel_associated_of_card_eq := h₂ }⟩
+
 private lemma rel_associated_of_map_symm {N₀ : Type*} [CommMonoidWithZero N₀] (e : M₀ ≃* N₀)
     {f g : Multiset N₀} (h : Multiset.Rel Associated (f.map e.symm) (g.map e.symm)) :
     Multiset.Rel Associated f g :=
   (Multiset.rel_map.mp h).mono fun _ _ _ _ ha ↦ by simpa using ha.map e
+
 /-- Multiplicative equivalences between commutative monoids with zero preserve
 `IsLengthFactorial`. -/
 lemma MulEquiv.isLengthFactorial_iff {N₀ : Type*} [CommMonoidWithZero N₀] (e : M₀ ≃* N₀) :
@@ -506,19 +552,23 @@ lemma not_isAtomicMonoid_zmod_six : ¬ IsAtomicMonoid (ZMod 6) := by
   have hx := hL.1 a ha; have hcube : ∀ y : ZMod 6, y = y * (y * y) := by decide
   exact (hx.isUnit_or_isUnit (hcube a)).elim hx.not_isUnit
     (fun hu ↦ hx.not_isUnit (isUnit_of_mul_isUnit_left hu))
+
 /-- There exists a nontrivial atomic commutative monoid with zero (witnessed by $\mathbb{N}$). -/
 lemma exists_isAtomicMonoid :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀), IsAtomicMonoid M₀ :=
   ⟨ℕ, inferInstance, inferInstance, inferInstance⟩
+
 /-- There exists a nontrivial commutative monoid with zero that is not atomic (witnessed by
 $\mathbb{Z}/6\mathbb{Z}$). -/
 lemma exists_not_isAtomicMonoid :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀), ¬ IsAtomicMonoid M₀ :=
   ⟨ZMod 6, inferInstance, ⟨⟨0, 1, by decide⟩⟩, not_isAtomicMonoid_zmod_six⟩
+
 /-- There exists a nontrivial bounded factorization monoid with zero (witnessed by $\mathbb{N}$). -/
 lemma exists_isBoundedFactorizationMonoid :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀),
       IsBoundedFactorizationMonoid M₀ := ⟨ℕ, inferInstance, inferInstance, inferInstance⟩
+
 /-- There exists a nontrivial commutative monoid with zero that is not a bounded factorization
 monoid (witnessed by $\mathbb{Z}/6\mathbb{Z}$). -/
 lemma exists_not_isBoundedFactorizationMonoid :
@@ -526,20 +576,24 @@ lemma exists_not_isBoundedFactorizationMonoid :
       ¬ IsBoundedFactorizationMonoid M₀ :=
   ⟨ZMod 6, inferInstance, ⟨⟨0, 1, by decide⟩⟩,
     fun h ↦ not_isAtomicMonoid_zmod_six h.toIsAtomicMonoid⟩
+
 /-- There exists a nontrivial half-factorial monoid with zero (witnessed by $\mathbb{N}$). -/
 lemma exists_isHalfFactorialMonoid :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀), IsHalfFactorialMonoid M₀ :=
   ⟨ℕ, inferInstance, inferInstance, inferInstance⟩
+
 /-- There exists a nontrivial commutative monoid with zero that is not half-factorial (witnessed by
 $\mathbb{Z}/6\mathbb{Z}$). -/
 lemma exists_not_isHalfFactorialMonoid :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀), ¬ IsHalfFactorialMonoid M₀ :=
   ⟨ZMod 6, inferInstance, ⟨⟨0, 1, by decide⟩⟩,
     fun h ↦ not_isAtomicMonoid_zmod_six h.toIsAtomicMonoid⟩
+
 /-- There exists a nontrivial length-factorial monoid with zero (witnessed by $\mathbb{N}$). -/
 lemma exists_isLengthFactorial :
     ∃ (M₀ : Type) (_ : CommMonoidWithZero M₀) (_ : Nontrivial M₀), IsLengthFactorial M₀ :=
   ⟨ℕ, inferInstance, inferInstance, inferInstance⟩
+
 /-- There exists a nontrivial commutative monoid with zero that is not length-factorial (witnessed
 by $\mathbb{Z}/6\mathbb{Z}$). -/
 lemma exists_not_isLengthFactorial :
@@ -556,47 +610,58 @@ open scoped ENNReal
 /-- Element elasticity $\rho(x) := \sup_{n, m \in \mathsf{L}(x)} (n / m)$ in `ℝ≥0∞`. -/
 noncomputable def elementElasticity {M : Type*} [CommMonoid M] (x : M) : ℝ≥0∞ :=
   ⨆ n ∈ factorizationLengths x, ⨆ m ∈ factorizationLengths x, (n : ℝ≥0∞) / (m : ℝ≥0∞)
+
 /-- Unfolding equation for `elementElasticity x`. -/
 lemma elementElasticity_def {M : Type*} [CommMonoid M] (x : M) : elementElasticity x =
     ⨆ n ∈ factorizationLengths x, ⨆ m ∈ factorizationLengths x, (n : ℝ≥0∞) / (m : ℝ≥0∞) := rfl
+
 /-- Global elasticity $\rho(M_0) \in [0, \infty]$ over all nonzero nonunits $x \in M_0$. -/
 noncomputable def monoidElasticity (M₀ : Type*) [CommMonoidWithZero M₀] : ℝ≥0∞ :=
   ⨆ (x : M₀) (_ : x ≠ 0) (_ : ¬ IsUnit x), elementElasticity x
+
 /-- Unfolding equation for `monoidElasticity M₀`. -/
 lemma monoidElasticity_def (M₀ : Type*) [CommMonoidWithZero M₀] :
     monoidElasticity M₀ = ⨆ (x : M₀) (_ : x ≠ 0) (_ : ¬ IsUnit x), elementElasticity x := rfl
+
 /-- Upper-bound characterization of `elementElasticity x` in `ℝ≥0∞`: $\rho(x) \le c$ if and only if
 $n / m \le c$ for all $n, m \in \mathsf{L}(x)$. -/
 lemma elementElasticity_le_iff {M : Type*} [CommMonoid M] {x : M} {c : ℝ≥0∞} :
     elementElasticity x ≤ c ↔
       ∀ n ∈ factorizationLengths x, ∀ m ∈ factorizationLengths x, (n : ℝ≥0∞) / (m : ℝ≥0∞) ≤ c := by
   simp [elementElasticity_def]
+
 /-- Every ratio $n / m$ of lengths $n, m \in \mathsf{L}(x)$ is bounded above by
 `elementElasticity x`. -/
 lemma div_le_elementElasticity {M : Type*} [CommMonoid M] {x : M} {n m : ℕ}
     (hn : n ∈ factorizationLengths x) (hm : m ∈ factorizationLengths x) :
     (n : ℝ≥0∞) / (m : ℝ≥0∞) ≤ elementElasticity x :=
   elementElasticity_le_iff.mp le_rfl n hn m hm
+
 /-- Associated elements in a commutative monoid have equal element elasticity. -/
 lemma Associated.elementElasticity_eq {M : Type*} [CommMonoid M] {x y : M} (h : Associated x y) :
     elementElasticity x = elementElasticity y := by
   simp [elementElasticity_def, h.factorizationLengths_eq]
+
 /-- Multiplicative equivalences between commutative monoids preserve element elasticities. -/
 @[simp] theorem MulEquiv.elementElasticity_apply {M N : Type*} [CommMonoid M] [CommMonoid N]
     (e : M ≃* N) (x : M) : elementElasticity (e x) = elementElasticity x := by
   simp [elementElasticity_def, e.factorizationLengths_apply]
+
 /-- Every unit $x \in M^\times$ has element elasticity $\rho(x) = 0$. -/
 lemma IsUnit.elementElasticity_eq_zero {M : Type*} [CommMonoid M] {x : M} (hx : IsUnit x) :
     elementElasticity x = 0 := by simp [elementElasticity_def, hx.factorizationLengths_eq]
+
 /-- In a zero-divisor-free commutative monoid with zero, $\rho(0) = 0$. -/
 @[simp] lemma elementElasticity_zero {M₀ : Type*} [CommMonoidWithZero M₀] [NoZeroDivisors M₀] :
     elementElasticity (0 : M₀) = 0 := by
   rcases subsingleton_or_nontrivial M₀ with _ | _
   · exact (Subsingleton.elim (0 : M₀) 1 ▸ isUnit_one).elementElasticity_eq_zero
   · simp [elementElasticity_def, factorizationLengths_zero]
+
 /-- The multiplicative identity $1 \in M$ has element elasticity $\rho(1) = 0$. -/
 @[simp] lemma elementElasticity_one {M : Type*} [CommMonoid M] : elementElasticity (1 : M) = 0 :=
   isUnit_one.elementElasticity_eq_zero
+
 /-- Every irreducible element $x \in M$ has element elasticity $\rho(x) = 1$. -/
 lemma Irreducible.elementElasticity_eq_one {M : Type*} [CommMonoid M] {x : M} (hx : Irreducible x) :
     elementElasticity x = 1 := by simp [elementElasticity_def, hx.factorizationLengths_eq]
@@ -632,6 +697,7 @@ theorem IsBoundedFactorizationMonoid.one_le_elementElasticity {M₀ : Type*}
     [CommMonoidWithZero M₀] [IsBoundedFactorizationMonoid M₀] {x : M₀}
     (hx0 : x ≠ 0) (hxu : ¬ IsUnit x) : 1 ≤ elementElasticity x :=
   (IsAtomicMonoid.isAtomicElement hx0).one_le_elementElasticity hxu
+
 /-- In a bounded factorization monoid, a nonzero nonunit $x$ has $\rho(x) = 1$ iff
 $|\mathsf{L}(x)| \le 1$. -/
 theorem IsBoundedFactorizationMonoid.elementElasticity_eq_one_iff_subsingleton {M₀ : Type*}
@@ -639,6 +705,7 @@ theorem IsBoundedFactorizationMonoid.elementElasticity_eq_one_iff_subsingleton {
     (hx0 : x ≠ 0) (hxu : ¬ IsUnit x) :
     elementElasticity x = 1 ↔ (factorizationLengths x).Subsingleton :=
   (IsAtomicMonoid.isAtomicElement hx0).elementElasticity_eq_one_iff_subsingleton hxu
+
 /-- In a bounded factorization monoid, every $x \ne 0$ satisfies
 $\rho(x) = (\sup \mathsf{L}(x)) / (\inf \mathsf{L}(x))$ in `ℝ≥0∞`. -/
 theorem IsBoundedFactorizationMonoid.elementElasticity_eq_sSup_div_sInf {M₀ : Type*}
@@ -687,32 +754,38 @@ if $\rho(x) \le c$ for every nonzero nonunit $x \in M_0$. -/
 lemma monoidElasticity_le_iff {M₀ : Type*} [CommMonoidWithZero M₀] {c : ℝ≥0∞} :
     monoidElasticity M₀ ≤ c ↔ ∀ x : M₀, x ≠ 0 → ¬ IsUnit x → elementElasticity x ≤ c := by
   simp [monoidElasticity_def]
+
 /-- Every nonzero nonunit $x \in M_0$ satisfies $\rho(x) \le \rho(M_0)$. -/
 lemma elementElasticity_le_monoidElasticity {M₀ : Type*} [CommMonoidWithZero M₀] {x : M₀}
     (hx0 : x ≠ 0) (hxu : ¬ IsUnit x) : elementElasticity x ≤ monoidElasticity M₀ :=
   monoidElasticity_le_iff.mp le_rfl x hx0 hxu
+
 private lemma monoidElasticity_le_of_mulEquiv {M₀ N₀ : Type*} [CommMonoidWithZero M₀]
     [CommMonoidWithZero N₀] (e : M₀ ≃* N₀) : monoidElasticity M₀ ≤ monoidElasticity N₀ :=
   monoidElasticity_le_iff.mpr fun x hx0 hxu ↦
     e.elementElasticity_apply x ▸ elementElasticity_le_monoidElasticity
       ((map_ne_zero_iff e e.injective).mpr hx0) (mt (MulEquiv.isUnit_map e).mp hxu)
+
 /-- Multiplicative equivalences between commutative monoids with zero preserve global monoid
 elasticity. -/
 theorem MulEquiv.monoidElasticity_congr {M₀ N₀ : Type*} [CommMonoidWithZero M₀]
     [CommMonoidWithZero N₀] (e : M₀ ≃* N₀) : monoidElasticity M₀ = monoidElasticity N₀ :=
   le_antisymm (monoidElasticity_le_of_mulEquiv e) (monoidElasticity_le_of_mulEquiv e.symm)
+
 /-- An atomic monoid with zero possessing a nonzero nonunit satisfies $1 \le \rho(M_0)$. -/
 theorem IsAtomicMonoid.one_le_monoidElasticity {M₀ : Type*} [CommMonoidWithZero M₀]
     [IsAtomicMonoid M₀] (h : ∃ x : M₀, x ≠ 0 ∧ ¬ IsUnit x) : 1 ≤ monoidElasticity M₀ := by
   rcases h with ⟨x, hx0, hxu⟩
   exact ((IsAtomicMonoid.isAtomicElement hx0).one_le_elementElasticity hxu).trans
     (elementElasticity_le_monoidElasticity hx0 hxu)
+
 /-- Every half-factorial monoid with zero has global monoid elasticity at most $1$. -/
 theorem IsHalfFactorialMonoid.monoidElasticity_le_one {M₀ : Type*} [CommMonoidWithZero M₀]
     [IsHalfFactorialMonoid M₀] : monoidElasticity M₀ ≤ 1 :=
   monoidElasticity_le_iff.mpr fun x hx0 hxu ↦
     (((IsAtomicMonoid.isAtomicElement hx0).elementElasticity_eq_one_iff_subsingleton hxu).mpr
       (IsHalfFactorialMonoid.subsingleton_factorizationLengths x)).le
+
 /-- A zero-divisor-free commutative monoid with zero is half-factorial iff it is atomic and has
 global elasticity at most $1$. -/
 theorem isHalfFactorialMonoid_iff_monoidElasticity_le_one {M₀ : Type*} [CommMonoidWithZero M₀]
@@ -724,6 +797,7 @@ theorem isHalfFactorialMonoid_iff_monoidElasticity_le_one {M₀ : Type*} [CommMo
   have hxA : IsAtomicElement x := @IsAtomicMonoid.isAtomicElement M₀ _ hA x hx0
   exact (hxA.elementElasticity_eq_one_iff_subsingleton hxu).mp
     (le_antisymm (monoidElasticity_le_iff.mp hle x hx0 hxu) (hxA.one_le_elementElasticity hxu))
+
 /-- A zero-divisor-free monoid with zero possessing a nonzero nonunit is half-factorial iff it is
 atomic and has global elasticity equal to $1$. -/
 theorem isHalfFactorialMonoid_iff_monoidElasticity_eq_one {M₀ : Type*} [CommMonoidWithZero M₀]

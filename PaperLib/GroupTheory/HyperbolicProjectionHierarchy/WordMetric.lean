@@ -53,6 +53,7 @@ variable {G : Type*} [Group G]
 $P \cup P^{-1}$ with product $g$. -/
 noncomputable def signedWordLength (P : Set G) (g : G) : ℕ :=
   sInf {n : ℕ | ∃ l : List G, (∀ s ∈ l, s ∈ P ∪ P⁻¹) ∧ l.length = n ∧ l.prod = g}
+
 /-- Definitional unfolding of `Group.signedWordLength`. -/
 theorem signedWordLength_def (P : Set G) (g : G) : signedWordLength P g =
     sInf {n : ℕ | ∃ l : List G, (∀ s ∈ l, s ∈ P ∪ P⁻¹) ∧ l.length = n ∧ l.prod = g} := rfl
@@ -127,6 +128,7 @@ private lemma signedWordLength_eq_zero_of_mem_closure {P : Set G} {g : G}
 @[simp, grind =] theorem signedWordLength_inv_set (P : Set G) (g : G) :
     signedWordLength P⁻¹ g = signedWordLength P g := by
   simp only [signedWordLength, inv_inv, Set.union_comm]
+
 @[simp, grind =] theorem signedWordLength_union_inv (P : Set G) (g : G) :
     signedWordLength (P ∪ P⁻¹) g = signedWordLength P g := by
   have hunion : (P ∪ P⁻¹) ∪ (P ∪ P⁻¹)⁻¹ = P ∪ P⁻¹ := by ext x; simp
@@ -211,9 +213,11 @@ theorem signedWordLength_zpow_le {P : Set G} (hP : Subgroup.closure P = ⊤) (g 
 
 /-- Left-invariant word distance $d_P(g, h) = |g^{-1} h|_P \in \mathbb{N}$ on $G$. -/
 noncomputable def signedWordDist (P : Set G) (g h : G) : ℕ := signedWordLength P (g⁻¹ * h)
+
 /-- Definitional unfolding of `Group.signedWordDist`. -/
 theorem signedWordDist_def (P : Set G) (g h : G) :
     signedWordDist P g h = signedWordLength P (g⁻¹ * h) := rfl
+
 @[simp, grind =] theorem signedWordDist_self (P : Set G) (g : G) : signedWordDist P g g = 0 := by
   simp [signedWordDist]
 
@@ -225,8 +229,10 @@ theorem signedWordDist_comm (P : Set G) (g h : G) :
 @[simp, grind =] theorem signedWordDist_mul_left (P : Set G) (z g h : G) :
     signedWordDist P (z * g) (z * h) = signedWordDist P g h := by
   rw [signedWordDist, mul_inv_rev, mul_assoc, inv_mul_cancel_left, signedWordDist]
+
 @[simp, grind =] theorem signedWordDist_one_left (P : Set G) (g : G) :
     signedWordDist P 1 g = signedWordLength P g := by simp [signedWordDist]
+
 @[simp, grind =] theorem signedWordDist_one_right (P : Set G) (g : G) :
     signedWordDist P g 1 = signedWordLength P g := by
   rw [signedWordDist_comm, signedWordDist_one_left]
@@ -252,9 +258,11 @@ noncomputable def wordMetricSpace {P : Set G} (hP : Subgroup.closure P = ⊤) : 
   edist g h := (signedWordDist P g h : ℝ≥0∞)
   edist_dist g h := by simp
   eq_of_dist_eq_zero {g h} h0 := (signedWordDist_eq_zero_iff hP).mp (by exact_mod_cast h0)
+
 /-- Definitional unfolding of the `Dist` component of `Group.wordMetricSpace`. -/
 theorem wordMetricSpace_def {P : Set G} (hP : Subgroup.closure P = ⊤) :
     (wordMetricSpace hP).toDist = ⟨fun g h ↦ (signedWordDist P g h : ℝ)⟩ := rfl
+
 /-- Pointwise distance in `Group.wordMetricSpace hP` equals `(signedWordDist P g h : ℝ)`. -/
 theorem wordMetricSpace_dist_eq {P : Set G} (hP : Subgroup.closure P = ⊤) (g h : G) :
     @Dist.dist G (wordMetricSpace hP).toDist g h = (signedWordDist P g h : ℝ) := rfl
@@ -437,6 +445,7 @@ variable {G : Type*} [Group G]
 $(H, d_{S_H}) \hookrightarrow (G, d_S)$. -/
 noncomputable def subtypeLipschitzConst (H : Subgroup G) (S_H : Set H) (S : Set G) : ℕ :=
   sSup (insert 1 ((fun h : H ↦ Group.signedWordLength S (h : G)) '' S_H))
+
 theorem subtypeLipschitzConst_def (H : Subgroup G) (S_H : Set H) (S : Set G) :
     H.subtypeLipschitzConst S_H S =
       sSup (insert 1 ((fun h : H ↦ Group.signedWordLength S (h : G)) '' S_H)) := rfl
@@ -483,11 +492,13 @@ def IsUndistortedWRT (H : Subgroup G) {S_H : Set H} (hSH : Subgroup.closure S_H 
     {S : Set G} (hS : Subgroup.closure S = ⊤) : Prop :=
   ∃ L C : ℝ, @Metric.IsQuasiIsometricEmbedding H G (Group.wordMetricSpace hSH).toPseudoMetricSpace
     (Group.wordMetricSpace hS).toPseudoMetricSpace L C H.subtype
+
 theorem isUndistortedWRT_def (H : Subgroup G) {S_H : Set H} (hSH : Subgroup.closure S_H = ⊤)
     {S : Set G} (hS : Subgroup.closure S = ⊤) : H.IsUndistortedWRT hSH hS =
       ∃ L C : ℝ, @Metric.IsQuasiIsometricEmbedding H G
         (Group.wordMetricSpace hSH).toPseudoMetricSpace
         (Group.wordMetricSpace hS).toPseudoMetricSpace L C H.subtype := rfl
+
 @[simp, grind =] theorem isUndistortedWRT_iff {H : Subgroup G} {S_H : Set H}
     {hSH : Subgroup.closure S_H = ⊤} {S : Set G} {hS : Subgroup.closure S = ⊤} :
     H.IsUndistortedWRT hSH hS ↔ ∃ L C : ℝ, @Metric.IsQuasiIsometricEmbedding H G
@@ -500,9 +511,11 @@ quasi-isometric embedding. -/
 def IsUndistorted (H : Subgroup G) : Prop :=
   ∃ (S : Set G) (S_H : Set H) (hS : Subgroup.closure S = ⊤) (hSH : Subgroup.closure S_H = ⊤),
     S.Finite ∧ S_H.Finite ∧ H.IsUndistortedWRT hSH hS
+
 theorem isUndistorted_def (H : Subgroup G) : H.IsUndistorted =
     ∃ (S : Set G) (S_H : Set H) (hS : Subgroup.closure S = ⊤) (hSH : Subgroup.closure S_H = ⊤),
       S.Finite ∧ S_H.Finite ∧ H.IsUndistortedWRT hSH hS := rfl
+
 @[simp, grind =] theorem isUndistorted_iff {H : Subgroup G} : H.IsUndistorted ↔
     ∃ (S : Set G) (S_H : Set H) (hS : Subgroup.closure S = ⊤) (hSH : Subgroup.closure S_H = ⊤),
       S.Finite ∧ S_H.Finite ∧ H.IsUndistortedWRT hSH hS := Iff.rfl
@@ -689,8 +702,10 @@ private lemma signedWordLength_map_le_of_image_subset {H G : Type*} [Group H] [G
 
 private def shearMat (q : ℚ) : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then q else if i = j then 1 else 0
+
 private lemma shearMat_zero : shearMat 0 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [shearMat]
+
 private lemma shearMat_mul (p q : ℚ) : shearMat p * shearMat q = shearMat (p + q) := by
   ext i j
   rcases Fin.exists_fin_two.mp ⟨i, rfl⟩ with rfl | rfl <;>
@@ -700,11 +715,14 @@ private lemma shearMat_mul (p q : ℚ) : shearMat p * shearMat q = shearMat (p +
 
 private def diagFirstMat (q : ℚ) : Matrix (Fin 2) (Fin 2) ℚ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then q else if i = 1 ∧ j = 1 then 1 else 0
+
 private lemma diagFirstMat_one : diagFirstMat 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [diagFirstMat]
+
 private lemma diagFirstMat_mul (p q : ℚ) :
     diagFirstMat p * diagFirstMat q = diagFirstMat (p * q) := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [diagFirstMat, Matrix.mul_apply]
+
 private lemma diagFirstMat_conj_shearMat (p q r : ℚ) (hpr : p * r = 1) :
     diagFirstMat p * shearMat q * diagFirstMat r = shearMat (p * q) := by
   ext i j; fin_cases i <;> fin_cases j <;>
@@ -719,9 +737,11 @@ noncomputable def dyadicShearA : GL (Fin 2) ℚ where
     change shearMat 1 * shearMat (-1) = 1; rw [shearMat_mul, add_neg_cancel, shearMat_zero]
   inv_val := by
     change shearMat (-1) * shearMat 1 = 1; rw [shearMat_mul, neg_add_cancel, shearMat_zero]
+
 /-- Definitional matrix unfolding of `Group.dyadicShearA`. -/
 theorem dyadicShearA_def : (dyadicShearA : Matrix (Fin 2) (Fin 2) ℚ) =
     Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem dyadicShearA_apply (i j : Fin 2) :
     (dyadicShearA : Matrix (Fin 2) (Fin 2) ℚ) i j =
       if i = 0 ∧ j = 1 then 1 else if i = j then 1 else 0 := rfl
@@ -735,9 +755,11 @@ noncomputable def dyadicScaleT : GL (Fin 2) ℚ where
     change diagFirstMat 2 * diagFirstMat 2⁻¹ = 1; rw [diagFirstMat_mul]; norm_num [diagFirstMat_one]
   inv_val := by
     change diagFirstMat 2⁻¹ * diagFirstMat 2 = 1; rw [diagFirstMat_mul]; norm_num [diagFirstMat_one]
+
 /-- Definitional matrix unfolding of `Group.dyadicScaleT`. -/
 theorem dyadicScaleT_def : (dyadicScaleT : Matrix (Fin 2) (Fin 2) ℚ) =
     Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then 2 else if i = 1 ∧ j = 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem dyadicScaleT_apply (i j : Fin 2) :
     (dyadicScaleT : Matrix (Fin 2) (Fin 2) ℚ) i j =
       if i = 0 ∧ j = 0 then 2 else if i = 1 ∧ j = 1 then 1 else 0 := rfl
@@ -776,6 +798,7 @@ theorem dyadicScaleT_pow_conj_dyadicShearA (n : ℕ) :
 /-- The affine dyadic subgroup $G = \langle A, T \rangle \le \mathrm{GL}_2(\mathbb{Q})$. -/
 noncomputable def dyadicAffineGroup : Subgroup (GL (Fin 2) ℚ) :=
   Subgroup.closure {dyadicShearA, dyadicScaleT}
+
 /-- Definitional unfolding of `Group.dyadicAffineGroup`. -/
 theorem dyadicAffineGroup_def :
     dyadicAffineGroup = Subgroup.closure {dyadicShearA, dyadicScaleT} := rfl
@@ -783,17 +806,21 @@ theorem dyadicAffineGroup_def :
 /-- Generator $A$ viewed inside `dyadicAffineGroup`. -/
 noncomputable def dyadicAffineA : dyadicAffineGroup :=
   ⟨dyadicShearA, Subgroup.subset_closure (Set.mem_insert dyadicShearA _)⟩
+
 /-- Definitional unfolding of `Group.dyadicAffineA`. -/
 theorem dyadicAffineA_def :
     dyadicAffineA = ⟨dyadicShearA, Subgroup.subset_closure (Set.mem_insert dyadicShearA _)⟩ := rfl
+
 @[simp, grind =] theorem coe_dyadicAffineA : (dyadicAffineA : GL (Fin 2) ℚ) = dyadicShearA := rfl
 
 /-- Generator $T$ viewed inside `dyadicAffineGroup`. -/
 noncomputable def dyadicAffineT : dyadicAffineGroup :=
   ⟨dyadicScaleT, Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩
+
 /-- Definitional unfolding of `Group.dyadicAffineT`. -/
 theorem dyadicAffineT_def : dyadicAffineT =
     ⟨dyadicScaleT, Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩ := rfl
+
 @[simp, grind =] theorem coe_dyadicAffineT : (dyadicAffineT : GL (Fin 2) ℚ) = dyadicScaleT := rfl
 
 /-- The two-element subset $\{A, T\}$ generates `dyadicAffineGroup`. -/
@@ -822,15 +849,18 @@ theorem dyadicAffineT_pow_conj_dyadicAffineA (n : ℕ) :
 /-- The cyclic shear subgroup $H = \langle A \rangle \le G = \langle A, T \rangle$. -/
 noncomputable def dyadicShearInAffine : Subgroup dyadicAffineGroup :=
   Subgroup.closure {dyadicAffineA}
+
 /-- Definitional unfolding of `Group.dyadicShearInAffine`. -/
 theorem dyadicShearInAffine_def : dyadicShearInAffine = Subgroup.closure {dyadicAffineA} := rfl
 
 /-- Generator $A$ viewed inside `dyadicShearInAffine`. -/
 noncomputable def dyadicShearGen : dyadicShearInAffine :=
   ⟨dyadicAffineA, Subgroup.subset_closure (Set.mem_singleton _)⟩
+
 /-- Definitional unfolding of `Group.dyadicShearGen`. -/
 theorem dyadicShearGen_def :
     dyadicShearGen = ⟨dyadicAffineA, Subgroup.subset_closure (Set.mem_singleton _)⟩ := rfl
+
 @[simp, grind =] theorem coe_dyadicShearGen :
     (dyadicShearGen : dyadicAffineGroup) = dyadicAffineA := rfl
 

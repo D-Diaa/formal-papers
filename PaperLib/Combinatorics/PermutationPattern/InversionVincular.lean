@@ -45,28 +45,37 @@ theorem val_lt (e : InversionSequence n) (i : Fin n) : (e i : ℕ) < n :=
 /-- Append `x : Fin (n + 1)` to `e : InversionSequence n`. -/
 @[expose] def snoc (e : InversionSequence n) (x : Fin (n + 1)) : InversionSequence (n + 1) :=
   Fin.snoc (α := fun i : Fin (n + 1) ↦ Fin ((i : ℕ) + 1)) e x
+
 theorem snoc_def (e : InversionSequence n) (x : Fin (n + 1)) :
     snoc e x = Fin.snoc (α := fun i : Fin (n + 1) ↦ Fin ((i : ℕ) + 1)) e x := rfl
+
 @[simp, grind =] theorem snoc_castSucc (e : InversionSequence n) (x : Fin (n + 1)) (i : Fin n) :
     snoc e x i.castSucc = e i :=
   Fin.snoc_castSucc (α := fun k : Fin (n + 1) ↦ Fin ((k : ℕ) + 1)) x e i
+
 @[simp, grind =] theorem snoc_last (e : InversionSequence n) (x : Fin (n + 1)) :
     snoc e x (Fin.last n) = x :=
   Fin.snoc_last (α := fun k : Fin (n + 1) ↦ Fin ((k : ℕ) + 1)) x e
 
 /-- Drop the final entry of `e : InversionSequence (n + 1)` to obtain its length-`n` prefix. -/
 @[expose] def init (e : InversionSequence (n + 1)) : InversionSequence n := fun i ↦ e i.castSucc
+
 theorem init_def (e : InversionSequence (n + 1)) : init e = fun i : Fin n ↦ e i.castSucc := rfl
+
 @[simp, grind =] theorem init_apply (e : InversionSequence (n + 1)) (i : Fin n) :
     init e i = e i.castSucc := rfl
 
 /-- The final entry `e (Fin.last n) : Fin (n + 1)` of `e : InversionSequence (n + 1)`. -/
 @[expose] def last (e : InversionSequence (n + 1)) : Fin (n + 1) := e (Fin.last n)
+
 theorem last_def (e : InversionSequence (n + 1)) : last e = e (Fin.last n) := rfl
+
 @[simp, grind =] theorem init_snoc (e : InversionSequence n) (x : Fin (n + 1)) :
     init (snoc e x) = e := funext fun i ↦ snoc_castSucc e x i
+
 @[simp, grind =] theorem last_snoc (e : InversionSequence n) (x : Fin (n + 1)) :
     last (snoc e x) = x := snoc_last e x
+
 @[simp, grind =] theorem snoc_init (e : InversionSequence (n + 1)) :
     snoc (init e) (last e) = e :=
   funext fun i ↦ Fin.lastCases (snoc_last (init e) (last e)) (snoc_castSucc (init e) (last e)) i
@@ -78,11 +87,14 @@ theorem last_def (e : InversionSequence (n + 1)) : last e = e (Fin.last n) := rf
   invFun p := snoc p.1 p.2
   left_inv := snoc_init
   right_inv p := Prod.ext (init_snoc p.1 p.2) (last_snoc p.1 p.2)
+
 theorem snocEquiv_def (n : ℕ) : snocEquiv n =
     { toFun := fun e ↦ (init e, last e), invFun := fun p ↦ snoc p.1 p.2, left_inv := snoc_init,
       right_inv := fun p ↦ Prod.ext (init_snoc p.1 p.2) (last_snoc p.1 p.2) } := rfl
+
 @[simp, grind =] theorem snocEquiv_apply (e : InversionSequence (n + 1)) :
     snocEquiv n e = (init e, last e) := rfl
+
 @[simp, grind =] theorem snocEquiv_symm_apply (p : InversionSequence n × Fin (n + 1)) :
     (snocEquiv n).symm p = snoc p.1 p.2 := rfl
 
@@ -92,8 +104,10 @@ theorem snocEquiv_def (n : ℕ) : snocEquiv n =
     have hsub : (Finset.univ.filter fun k : Fin n ↦ k < i ∧ σ i < σ k) ⊆ Finset.Iio i :=
       fun k hk ↦ Finset.mem_Iio.mpr (Finset.mem_filter.mp hk).2.1
     exact Nat.lt_succ_of_le ((Finset.card_le_card hsub).trans_eq (by simp))⟩
+
 theorem ofPerm_def (σ : Equiv.Perm (Fin n)) : ofPerm σ = fun i ↦
     ⟨(Finset.univ.filter fun k : Fin n ↦ k < i ∧ σ i < σ k).card, (ofPerm σ i).isLt⟩ := rfl
+
 @[simp, grind =] theorem val_ofPerm (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     (ofPerm σ i : ℕ) = (Finset.univ.filter fun k : Fin n ↦ k < i ∧ σ i < σ k).card := rfl
 
@@ -174,26 +188,33 @@ theorem ofPerm_bijective : Function.Bijective (ofPerm (n := n)) := by
 /-- Canonical bijection `Equiv.Perm (Fin n) ≃ InversionSequence n` induced by `ofPerm`. -/
 noncomputable def permEquiv (n : ℕ) : Equiv.Perm (Fin n) ≃ InversionSequence n :=
   Equiv.ofBijective ofPerm ofPerm_bijective
+
 theorem permEquiv_def (n : ℕ) : permEquiv n = Equiv.ofBijective ofPerm ofPerm_bijective := by rfl
+
 @[simp, grind =] theorem permEquiv_apply (σ : Equiv.Perm (Fin n)) :
     permEquiv n σ = ofPerm σ := by rfl
+
 @[simp, grind =] theorem ofPerm_permEquiv_symm (e : InversionSequence n) :
     ofPerm ((permEquiv n).symm e) = e := (permEquiv n).apply_symm_apply e
+
 @[simp, grind =] theorem permEquiv_symm_ofPerm (σ : Equiv.Perm (Fin n)) :
     (permEquiv n).symm (ofPerm σ) = σ := (permEquiv n).symm_apply_apply σ
 
 /-- Indices `j : Fin n` of adjacent equal pairs `(e j : ℕ) = (e ⟨j + 1, h⟩ : ℕ)`. -/
 @[expose] def adjEqualIndices (e : InversionSequence n) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦ ∃ h : (j : ℕ) + 1 < n, (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ)
+
 theorem adjEqualIndices_def (e : InversionSequence n) : adjEqualIndices e =
     Finset.univ.filter fun j : Fin n ↦
       ∃ h : (j : ℕ) + 1 < n, (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ) := rfl
+
 theorem mem_adjEqualIndices {e : InversionSequence n} {j : Fin n} :
     j ∈ adjEqualIndices e ↔ ∃ h : (j : ℕ) + 1 < n, (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ) := by
   simp [adjEqualIndices]
 
 /-- Number of adjacent equal pairs `(e j : ℕ) = (e ⟨j + 1, h⟩ : ℕ)` in `e`. -/
 @[expose] def adjEqualCount (e : InversionSequence n) : ℕ := (adjEqualIndices e).card
+
 theorem adjEqualCount_def (e : InversionSequence n) :
     adjEqualCount e = (adjEqualIndices e).card := rfl
 
@@ -201,9 +222,11 @@ theorem adjEqualCount_def (e : InversionSequence n) :
 @[expose] def posAdjEqualIndices (e : InversionSequence n) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦
     ∃ h : (j : ℕ) + 1 < n, 0 < (e j : ℕ) ∧ (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ)
+
 theorem posAdjEqualIndices_def (e : InversionSequence n) : posAdjEqualIndices e =
     Finset.univ.filter fun j : Fin n ↦
       ∃ h : (j : ℕ) + 1 < n, 0 < (e j : ℕ) ∧ (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ) := rfl
+
 theorem mem_posAdjEqualIndices {e : InversionSequence n} {j : Fin n} :
     j ∈ posAdjEqualIndices e ↔
       ∃ h : (j : ℕ) + 1 < n, 0 < (e j : ℕ) ∧ (e j : ℕ) = (e ⟨(j : ℕ) + 1, h⟩ : ℕ) := by
@@ -211,6 +234,7 @@ theorem mem_posAdjEqualIndices {e : InversionSequence n} {j : Fin n} :
 
 /-- Number of positive adjacent equal pairs `0 < (e j : ℕ) = (e ⟨j + 1, h⟩ : ℕ)` in `e`. -/
 @[expose] def posAdjEqualCount (e : InversionSequence n) : ℕ := (posAdjEqualIndices e).card
+
 theorem posAdjEqualCount_def (e : InversionSequence n) :
     posAdjEqualCount e = (posAdjEqualIndices e).card := rfl
 
@@ -242,12 +266,16 @@ theorem posAdjEqualCount_le (e : InversionSequence n) : posAdjEqualCount e ≤ n
 
 @[simp, grind =] theorem adjEqualCount_zero (e : InversionSequence 0) : adjEqualCount e = 0 :=
   Nat.eq_zero_of_le_zero (adjEqualCount_le e)
+
 @[simp, grind =] theorem adjEqualCount_one (e : InversionSequence 1) : adjEqualCount e = 0 :=
   Nat.eq_zero_of_le_zero (adjEqualCount_le e)
+
 @[simp, grind =] theorem posAdjEqualCount_zero (e : InversionSequence 0) :
     posAdjEqualCount e = 0 := Nat.eq_zero_of_le_zero (posAdjEqualCount_le e)
+
 @[simp, grind =] theorem posAdjEqualCount_one (e : InversionSequence 1) :
     posAdjEqualCount e = 0 := Nat.eq_zero_of_le_zero (posAdjEqualCount_le e)
+
 @[simp, grind =] theorem posAdjEqualCount_two (e : InversionSequence 2) :
     posAdjEqualCount e = 0 := Nat.eq_zero_of_le_zero (posAdjEqualCount_le e)
 
@@ -260,6 +288,7 @@ theorem posAdjEqualCount_le (e : InversionSequence n) : posAdjEqualCount e ≤ n
 theorem containsVincular011_def (e : InversionSequence n) :
     ContainsVincular011 e = (∃ i j : Fin n, ∃ hj : (j : ℕ) + 1 < n,
       i < j ∧ (e i : ℕ) < (e j : ℕ) ∧ (e j : ℕ) = (e ⟨(j : ℕ) + 1, hj⟩ : ℕ)) := rfl
+
 theorem containsVincular011_iff {e : InversionSequence n} :
     ContainsVincular011 e ↔ ∃ i j : Fin n, ∃ hj : (j : ℕ) + 1 < n,
       i < j ∧ (e i : ℕ) < (e j : ℕ) ∧ (e j : ℕ) = (e ⟨(j : ℕ) + 1, hj⟩ : ℕ) := Iff.rfl
@@ -272,8 +301,10 @@ instance instDecidableContainsVincular011 (e : InversionSequence n) :
 
 /-- Avoidance of the vincular pattern `0\underline{11}`. -/
 @[expose] def AvoidsVincular011 (e : InversionSequence n) : Prop := ¬ ContainsVincular011 e
+
 theorem avoidsVincular011_def (e : InversionSequence n) :
     AvoidsVincular011 e = ¬ ContainsVincular011 e := rfl
+
 theorem avoidsVincular011_iff_not_contains {e : InversionSequence n} :
     AvoidsVincular011 e ↔ ¬ ContainsVincular011 e := Iff.rfl
 
@@ -396,18 +427,21 @@ theorem posAdjEqualCount_snoc (e : InversionSequence (n + 1)) (x : Fin (n + 2)) 
 /-- Number of inversion sequences of length `n` with `k` adjacent equal pairs. -/
 @[expose] def countAdjEqual (n k : ℕ) : ℕ :=
   (Finset.univ.filter fun e : InversionSequence n ↦ adjEqualCount e = k).card
+
 theorem countAdjEqual_def (n k : ℕ) : countAdjEqual n k =
     (Finset.univ.filter fun e : InversionSequence n ↦ adjEqualCount e = k).card := rfl
 
 /-- Number of inversion sequences of length `n` with `k` positive adjacent equal pairs. -/
 @[expose] def countPosAdjEqual (n k : ℕ) : ℕ :=
   (Finset.univ.filter fun e : InversionSequence n ↦ posAdjEqualCount e = k).card
+
 theorem countPosAdjEqual_def (n k : ℕ) : countPosAdjEqual n k =
     (Finset.univ.filter fun e : InversionSequence n ↦ posAdjEqualCount e = k).card := rfl
 
 /-- Number of `0\underline{11}`-avoiding inversion sequences of length `n`. -/
 @[expose] def countAvoidsVincular011 (n : ℕ) : ℕ :=
   (Finset.univ.filter fun e : InversionSequence n ↦ AvoidsVincular011 e).card
+
 theorem countAvoidsVincular011_def (n : ℕ) : countAvoidsVincular011 n =
     (Finset.univ.filter fun e : InversionSequence n ↦ AvoidsVincular011 e).card := rfl
 
@@ -454,6 +488,7 @@ theorem sum_countPosAdjEqual (n : ℕ) :
 private def snocZeroEmb (n : ℕ) : InversionSequence n ↪ InversionSequence (n + 1) where
   toFun d := snoc d 0
   inj' _ _ h := by simpa only [init_snoc] using congrArg init h
+
 private lemma snocZeroEmb_apply (d : InversionSequence n) : snocZeroEmb n d = snoc d 0 := rfl
 
 /-- Zero-tail bijection: sequences of length `n + 1` ending in `0` with `k` positive adjacent
@@ -589,6 +624,7 @@ theorem countPosAdjEqual_add_two_succ (n k : ℕ) :
       (n + 1) * countPosAdjEqual (n + 1) (k + 1) + countPosAdjEqual (n + 1) k +
         countPosAdjEqual n (k + 1) - countPosAdjEqual n k := by
   have hsum := countPosAdjEqual_add_two_succ_add n k; omega
+
 theorem intCast_countPosAdjEqual_add_two_succ (n k : ℕ) :
     (countPosAdjEqual (n + 2) (k + 1) : ℤ) =
       (n + 1 : ℤ) * countPosAdjEqual (n + 1) (k + 1) + countPosAdjEqual (n + 1) k +
@@ -610,28 +646,36 @@ theorem intCast_countPosAdjEqual_add_two (n k : ℕ) :
     countPosAdjEqual 0 k = if k = 0 then 1 else 0 := by
   rcases k with _ | m; · simp [countPosAdjEqual_def]
   simpa using countPosAdjEqual_eq_zero_of_gt (n := 0) (k := m + 1) (by omega)
+
 @[simp, grind =] theorem countPosAdjEqual_one (k : ℕ) :
     countPosAdjEqual 1 k = if k = 0 then 1 else 0 := by
   rcases k with _ | m; · simp [countPosAdjEqual_def]
   simpa using countPosAdjEqual_eq_zero_of_gt (n := 1) (k := m + 1) (by omega)
+
 @[simp, grind =] theorem countPosAdjEqual_two (k : ℕ) :
     countPosAdjEqual 2 k = if k = 0 then 2 else 0 := by
   rcases k with _ | m; · rw [countPosAdjEqual_add_two_zero 0]; simp
   simpa using countPosAdjEqual_eq_zero_of_gt (n := 2) (k := m + 1) (by omega)
+
 @[simp, grind =] theorem countPosAdjEqual_three (k : ℕ) :
     countPosAdjEqual 3 k = if k = 0 then 5 else if k = 1 then 1 else 0 := by
   rcases k with _ | _ | m
   · rw [countPosAdjEqual_add_two_zero 1]; simp
   · rw [countPosAdjEqual_add_two_succ 1 0]; simp
   · simpa using countPosAdjEqual_eq_zero_of_gt (n := 3) (k := m + 2) (by omega)
+
 @[simp, grind =] theorem countAvoidsVincular011_zero : countAvoidsVincular011 0 = 1 :=
   (countAvoidsVincular011_eq_countPosAdjEqual_zero 0).trans (countPosAdjEqual_zero 0)
+
 @[simp, grind =] theorem countAvoidsVincular011_one : countAvoidsVincular011 1 = 1 :=
   (countAvoidsVincular011_eq_countPosAdjEqual_zero 1).trans (countPosAdjEqual_one 0)
+
 @[simp, grind =] theorem countAvoidsVincular011_two : countAvoidsVincular011 2 = 2 :=
   (countAvoidsVincular011_eq_countPosAdjEqual_zero 2).trans (countPosAdjEqual_two 0)
+
 @[simp, grind =] theorem countAvoidsVincular011_three : countAvoidsVincular011 3 = 5 :=
   (countAvoidsVincular011_eq_countPosAdjEqual_zero 3).trans (countPosAdjEqual_three 0)
+
 @[simp, grind =] theorem countAvoidsVincular011_four : countAvoidsVincular011 4 = 17 := by
   rw [countAvoidsVincular011_add_two 2]; simp
 
@@ -651,9 +695,11 @@ theorem countPosAdjEqual_add_three_add_one (m : ℕ) :
 
 /-- Separating benchmarks at `(n, k) = (2, 0)` and `(3, 1)`. -/
 theorem countAdjEqual_two_zero : countAdjEqual 2 0 = 1 := countAdjEqual_succ_zero 1
+
 theorem countAdjEqual_two_zero_ne_countPosAdjEqual :
     countAdjEqual 2 0 ≠ countPosAdjEqual 2 0 := by
   rw [countAdjEqual_two_zero, countPosAdjEqual_two 0]; decide
+
 theorem countAdjEqual_three_one : countAdjEqual 3 1 = 3 := by
   have hsum := sum_countAdjEqual 2
   rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one] at hsum
@@ -661,6 +707,7 @@ theorem countAdjEqual_three_one : countAdjEqual 3 1 = 3 := by
   have h20 := countAdjEqual_two_zero
   have h21 : countAdjEqual 2 1 = 1 := by have hf2 : (2 : ℕ).factorial = 2 := rfl; omega
   rw [countAdjEqual_add_two_succ 1 0, h21, h20]
+
 theorem countAdjEqual_three_one_ne_countPosAdjEqual :
     countAdjEqual 3 1 ≠ countPosAdjEqual 3 1 := by
   rw [countAdjEqual_three_one, countPosAdjEqual_three 1]; decide
@@ -668,8 +715,11 @@ theorem countAdjEqual_three_one_ne_countPosAdjEqual :
 /-- Minimal `0\underline{11}`-containing witness `(0, 1, 1)` and avoidance of `⊥`. -/
 @[expose] def seq011 : InversionSequence 3 :=
   snoc (snoc (snoc (⊥ : InversionSequence 0) 0) 1) 1
+
 theorem seq011_def : seq011 = snoc (snoc (snoc (⊥ : InversionSequence 0) 0) 1) 1 := rfl
+
 theorem containsVincular011_seq011 : ContainsVincular011 seq011 := by decide
+
 theorem avoidsVincular011_bot (n : ℕ) : AvoidsVincular011 (⊥ : InversionSequence n) := by
   rw [avoidsVincular011_iff_posAdjEqualCount_eq_zero, posAdjEqualCount_def,
     Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]

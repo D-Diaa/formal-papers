@@ -706,6 +706,7 @@ private lemma realBasisN2_eq_mode (i : Fin 9) :
   fin_cases i <;> rfl
 
 private lemma realBasisN2Mode_inj : Function.Injective realBasisN2Mode := by decide
+
 private lemma realBasisN2Mode_nonneg (i : Fin 9) : 0 ≤ (realBasisN2Mode i).2.2 := by
   fin_cases i <;> decide
 

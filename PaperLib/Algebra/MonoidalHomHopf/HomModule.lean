@@ -75,29 +75,39 @@ variable {R A M : Type*} [CommRing R]
 theorem hsmulLeft_def (a : A) (m : M) : hsmulLeft R a m = hlact (R := R) (a ⊗ₜ[R] m) := by rfl
 
 @[simp] theorem hlact_tmul (a : A) (m : M) : hlact (R := R) (a ⊗ₜ[R] m) = hsmulLeft R a m := by rfl
+
 @[simp] theorem hsmulLeft_zero (a : A) : hsmulLeft R a (0 : M) = 0 := by
   rw [hsmulLeft_def, TensorProduct.tmul_zero, map_zero]
+
 @[simp] theorem zero_hsmulLeft (m : M) : hsmulLeft R (0 : A) m = 0 := by
   rw [hsmulLeft_def, TensorProduct.zero_tmul, map_zero]
+
 @[simp] theorem hsmulLeft_add (a : A) (m₁ m₂ : M) :
     hsmulLeft R a (m₁ + m₂) = hsmulLeft R a m₁ + hsmulLeft R a m₂ := by
   rw [hsmulLeft_def, TensorProduct.tmul_add, map_add, ← hsmulLeft_def, ← hsmulLeft_def]
+
 @[simp] theorem add_hsmulLeft (a₁ a₂ : A) (m : M) :
     hsmulLeft R (a₁ + a₂) m = hsmulLeft R a₁ m + hsmulLeft R a₂ m := by
   rw [hsmulLeft_def, TensorProduct.add_tmul, map_add, ← hsmulLeft_def, ← hsmulLeft_def]
+
 @[simp] theorem hsmulLeft_neg (a : A) (m : M) : hsmulLeft R a (-m) = -hsmulLeft R a m := by
   rw [hsmulLeft_def, TensorProduct.tmul_neg, map_neg, ← hsmulLeft_def]
+
 @[simp] theorem neg_hsmulLeft (a : A) (m : M) : hsmulLeft R (-a) m = -hsmulLeft R a m := by
   rw [hsmulLeft_def, TensorProduct.neg_tmul, map_neg, ← hsmulLeft_def]
+
 @[simp] theorem hsmulLeft_sub (a : A) (m₁ m₂ : M) :
     hsmulLeft R a (m₁ - m₂) = hsmulLeft R a m₁ - hsmulLeft R a m₂ := by
   rw [hsmulLeft_def, TensorProduct.tmul_sub, map_sub, ← hsmulLeft_def, ← hsmulLeft_def]
+
 @[simp] theorem sub_hsmulLeft (a₁ a₂ : A) (m : M) :
     hsmulLeft R (a₁ - a₂) m = hsmulLeft R a₁ m - hsmulLeft R a₂ m := by
   rw [hsmulLeft_def, TensorProduct.sub_tmul, map_sub, ← hsmulLeft_def, ← hsmulLeft_def]
+
 @[simp] theorem hsmulLeft_smul (r : R) (a : A) (m : M) :
     hsmulLeft R a (r • m) = r • hsmulLeft R a m := by
   rw [hsmulLeft_def, TensorProduct.tmul_smul, map_smul, ← hsmulLeft_def]
+
 @[simp] theorem smul_hsmulLeft (r : R) (a : A) (m : M) :
     hsmulLeft R (r • a) m = r • hsmulLeft R a m := by
   rw [hsmulLeft_def, TensorProduct.smul_tmul, ← hsmulLeft_def, hsmulLeft_smul]
@@ -182,29 +192,39 @@ theorem hsmulRight_def (m : M) (a : A) : hsmulRight R m a = hract (R := R) (m �
 
 @[simp] theorem hract_tmul (m : M) (a : A) : hract (R := R) (m ⊗ₜ[R] a) = hsmulRight R m a := by
   rfl
+
 @[simp] theorem hsmulRight_zero (m : M) : hsmulRight R m (0 : A) = 0 := by
   rw [hsmulRight_def, TensorProduct.tmul_zero, map_zero]
+
 @[simp] theorem zero_hsmulRight (a : A) : hsmulRight R (0 : M) a = 0 := by
   rw [hsmulRight_def, TensorProduct.zero_tmul, map_zero]
+
 @[simp] theorem hsmulRight_add (m : M) (a₁ a₂ : A) :
     hsmulRight R m (a₁ + a₂) = hsmulRight R m a₁ + hsmulRight R m a₂ := by
   rw [hsmulRight_def, TensorProduct.tmul_add, map_add, ← hsmulRight_def, ← hsmulRight_def]
+
 @[simp] theorem add_hsmulRight (m₁ m₂ : M) (a : A) :
     hsmulRight R (m₁ + m₂) a = hsmulRight R m₁ a + hsmulRight R m₂ a := by
   rw [hsmulRight_def, TensorProduct.add_tmul, map_add, ← hsmulRight_def, ← hsmulRight_def]
+
 @[simp] theorem hsmulRight_neg (m : M) (a : A) : hsmulRight R m (-a) = -hsmulRight R m a := by
   rw [hsmulRight_def, TensorProduct.tmul_neg, map_neg, ← hsmulRight_def]
+
 @[simp] theorem neg_hsmulRight (m : M) (a : A) : hsmulRight R (-m) a = -hsmulRight R m a := by
   rw [hsmulRight_def, TensorProduct.neg_tmul, map_neg, ← hsmulRight_def]
+
 @[simp] theorem hsmulRight_sub (m : M) (a₁ a₂ : A) :
     hsmulRight R m (a₁ - a₂) = hsmulRight R m a₁ - hsmulRight R m a₂ := by
   rw [hsmulRight_def, TensorProduct.tmul_sub, map_sub, ← hsmulRight_def, ← hsmulRight_def]
+
 @[simp] theorem sub_hsmulRight (m₁ m₂ : M) (a : A) :
     hsmulRight R (m₁ - m₂) a = hsmulRight R m₁ a - hsmulRight R m₂ a := by
   rw [hsmulRight_def, TensorProduct.sub_tmul, map_sub, ← hsmulRight_def, ← hsmulRight_def]
+
 @[simp] theorem hsmulRight_smul (r : R) (m : M) (a : A) :
     hsmulRight R m (r • a) = r • hsmulRight R m a := by
   rw [hsmulRight_def, TensorProduct.tmul_smul, map_smul, ← hsmulRight_def]
+
 @[simp] theorem smul_hsmulRight (r : R) (m : M) (a : A) :
     hsmulRight R (r • m) a = r • hsmulRight R m a := by
   rw [hsmulRight_def, TensorProduct.smul_tmul, ← hsmulRight_def, hsmulRight_smul]
@@ -400,12 +420,16 @@ theorem isHomBilinear_iff_left_and_right (f : M →ₗ[R] N) :
   ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨⟨h₁, h₂⟩, ⟨h₁, h₃⟩⟩, fun ⟨⟨h₁, h₂⟩, ⟨_, h₃⟩⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
 
 theorem IsHomBilinear.isHomMap {f : M →ₗ[R] N} (hf : IsHomBilinear R A B f) : IsHomMap f := hf.1
+
 theorem IsHomBilinear.isHomLeftLinear {f : M →ₗ[R] N} (hf : IsHomBilinear R A B f) :
     IsHomLeftLinear R A f := ⟨hf.1, hf.2.1⟩
+
 theorem IsHomBilinear.isHomRightLinear {f : M →ₗ[R] N} (hf : IsHomBilinear R A B f) :
     IsHomRightLinear R B f := ⟨hf.1, hf.2.2⟩
+
 theorem IsHomBilinear.map_hsmulLeft {f : M →ₗ[R] N} (hf : IsHomBilinear R A B f) (a : A) (m : M) :
     f (hsmulLeft R a m) = hsmulLeft R a (f m) := hf.2.1 a m
+
 theorem IsHomBilinear.map_hsmulRight {f : M →ₗ[R] N} (hf : IsHomBilinear R A B f) (m : M) (b : B) :
     f (hsmulRight R m b) = hsmulRight R (f m) b := hf.2.2 m b
 

@@ -113,23 +113,33 @@ theorem wellFounded_shortlex (α : Type*) [LT α] [WellFoundedLT α] :
 
 /-- Type synonym equipping a type `α` (typically `List β`) with its radix (shortlex) order. -/
 @[expose] def Radix (α : Type*) : Type _ := α
+
 /-- Embed an element `a : α` into `PaperLib.AbstractNumeration.Radix α`. -/
 @[expose, match_pattern] def toRadix {α : Type*} : α ≃ Radix α := Equiv.refl _
+
 /-- Project an element `a : PaperLib.AbstractNumeration.Radix α` back to `α`. -/
 @[expose, match_pattern] def ofRadix {α : Type*} : Radix α ≃ α := Equiv.refl _
+
 @[simp] theorem toRadix_ofRadix {α : Type*} (a : Radix α) : toRadix (ofRadix a) = a := rfl
+
 @[simp] theorem ofRadix_toRadix {α : Type*} (a : α) : ofRadix (toRadix a) = a := rfl
+
 theorem toRadix_inj {α : Type*} {a b : α} : toRadix a = toRadix b ↔ a = b := Iff.rfl
+
 theorem ofRadix_inj {α : Type*} {a b : Radix α} : ofRadix a = ofRadix b ↔ a = b := Iff.rfl
 
 instance instDecidableEqRadix {α : Type*} [DecidableEq α] : DecidableEq (Radix α) :=
   inferInstanceAs <| DecidableEq α
+
 instance instInhabitedRadix {α : Type*} [Inhabited α] : Inhabited (Radix α) :=
   inferInstanceAs <| Inhabited α
+
 instance instNonemptyRadix {α : Type*} [Nonempty α] : Nonempty (Radix α) :=
   inferInstanceAs <| Nonempty α
+
 instance instLTRadixList {α : Type*} [LT α] : LT (Radix (List α)) :=
   ⟨fun u v ↦ List.Shortlex (· < ·) (ofRadix u) (ofRadix v)⟩
+
 instance instLERadixList {α : Type*} [LT α] : LE (Radix (List α)) := ⟨fun u v ↦ u = v ∨ u < v⟩
 
 /-- Strict radix comparison on `PaperLib.AbstractNumeration.Radix (List α)` unfolds to
@@ -277,8 +287,10 @@ theorem isProlongable_of_isProlongableAt {σ : WordMorphism α} {a : α} (hne : 
 /-- The right-infinite fixed point `σ^ω(a) : ℕ → α`, defined as the entry at index `n` of
 `σ.iterWord a (n + 1)` (defaulting to `a` when out of bounds). -/
 def infWord (σ : WordMorphism α) (a : α) (n : ℕ) : α := ((σ.iterWord a (n + 1))[n]?).getD a
+
 theorem infWord_def (σ : WordMorphism α) (a : α) (n : ℕ) :
     infWord σ a n = ((σ.iterWord a (n + 1))[n]?).getD a := by rfl
+
 @[simp, grind =] theorem infWord_zero {σ : WordMorphism α} {a : α}
     (hpro : IsProlongableAt σ a) : infWord σ a 0 = a := by
   rw [infWord_def, WordMorphism.iterWord_one, hpro.getElem?_zero, Option.getD_some]
@@ -371,14 +383,20 @@ def toDFAO : DFAO ℕ (Option α) (Option α) where
   step q i := match q with | some b => (σ.mapLetter b)[i]? | none => none
   start := some a
   output := id
+
 theorem toDFAO_def : toDFAO σ a =
     { step := fun q i ↦ match q with | some b => (σ.mapLetter b)[i]? | none => none
       start := some a, output := id } := by rfl
+
 @[simp, grind =] theorem toDFAO_start : (toDFAO σ a).start = some a := by rfl
+
 @[simp, grind =] theorem toDFAO_output : (toDFAO σ a).output = id := by rfl
+
 @[simp, grind =] theorem toDFAO_step_some (b : α) (i : ℕ) :
     (toDFAO σ a).step (some b) i = (σ.mapLetter b)[i]? := by rfl
+
 @[simp, grind =] theorem toDFAO_step_none (i : ℕ) : (toDFAO σ a).step none i = none := by rfl
+
 @[simp, grind =] theorem evalFrom_toDFAO_none (w : List ℕ) :
     (toDFAO σ a).evalFrom none w = none := by
   induction w with | nil => simp | cons i w ih => simp [ih]
@@ -402,15 +420,19 @@ theorem eval_toDFAO_replicate_zero_append {σ : WordMorphism α} {a : α}
 
 /-- The language accepted by `(toDFAO σ a).toDFA (Set.range some)`. -/
 def morphLanguage : Language ℕ := ((toDFAO σ a).toDFA (Set.range some)).accepts
+
 theorem morphLanguage_def :
     morphLanguage σ a = ((toDFAO σ a).toDFA (Set.range some)).accepts := by rfl
+
 @[grind =] theorem mem_morphLanguage_iff {w : List ℕ} :
     w ∈ morphLanguage σ a ↔ ∃ b : α, (toDFAO σ a).eval w = some b := by
   rw [morphLanguage_def, DFAO.mem_accepts_toDFA, toDFAO_output, id_eq, Set.mem_range]
   exact ⟨fun ⟨b, hb⟩ ↦ ⟨b, hb.symm⟩, fun ⟨b, hb⟩ ↦ ⟨b, hb.symm⟩⟩
+
 /-- The empty word always belongs to `morphLanguage σ a`. -/
 theorem nil_mem_morphLanguage : [] ∈ morphLanguage σ a :=
   (mem_morphLanguage_iff σ a).mpr ⟨a, by simp⟩
+
 /-- When `σ` is prolongable at `a`, prepending `0` preserves membership in `morphLanguage σ a`. -/
 theorem mem_morphLanguage_zero_cons_iff {σ : WordMorphism α} {a : α}
     (hpro : IsProlongableAt σ a) (w : List ℕ) :
@@ -426,13 +448,17 @@ theorem isRegular_morphLanguage [Finite α] : (morphLanguage σ a).IsRegular := 
 /-- The abstract numeration language associated to `(σ, a)`: words in `morphLanguage σ a` that do
 not start with `0`. -/
 def abstractLanguage : Language ℕ := {w ∈ morphLanguage σ a | w.head? ≠ some 0}
+
 theorem abstractLanguage_def :
     abstractLanguage σ a = {w ∈ morphLanguage σ a | w.head? ≠ some 0} := by rfl
+
 @[simp, grind =] theorem mem_abstractLanguage_iff {w : List ℕ} :
     w ∈ abstractLanguage σ a ↔ w ∈ morphLanguage σ a ∧ w.head? ≠ some 0 := Iff.rfl
+
 /-- The empty word always belongs to `abstractLanguage σ a`. -/
 theorem nil_mem_abstractLanguage : [] ∈ abstractLanguage σ a := by
   simp [nil_mem_morphLanguage]
+
 /-- Every word in `abstractLanguage σ a` belongs to `morphLanguage σ a`. -/
 theorem abstractLanguage_le_morphLanguage : abstractLanguage σ a ≤ morphLanguage σ a :=
   fun _ hw ↦ hw.1
@@ -617,8 +643,10 @@ variable (σ : WordMorphism α)
 /-- List of all words of length `k` in `abstractLanguage σ a`, in increasing radix order. -/
 def abstractWordsOfLen (a : α) (k : ℕ) : List (List ℕ) :=
   (validWordsOfLenFrom σ a k).filter fun w ↦ decide (w.head? ≠ some 0)
+
 theorem abstractWordsOfLen_def (a : α) (k : ℕ) : abstractWordsOfLen σ a k =
     (validWordsOfLenFrom σ a k).filter fun w ↦ decide (w.head? ≠ some 0) := by rfl
+
 @[simp] theorem abstractWordsOfLen_zero (a : α) : abstractWordsOfLen σ a 0 = [[]] := by rfl
 
 /-- Membership characterization for `PaperLib.AbstractNumeration.abstractWordsOfLen`. -/
@@ -682,9 +710,12 @@ theorem length_abstractWordsOfLen_succ {σ : WordMorphism α} {a : α}
 /-- List of all words of length `< N` in `abstractLanguage σ a`, in increasing radix order. -/
 def abstractWordsUpTo (a : α) (N : ℕ) : List (List ℕ) :=
   (List.range N).flatMap (abstractWordsOfLen σ a)
+
 theorem abstractWordsUpTo_def (a : α) (N : ℕ) :
     abstractWordsUpTo σ a N = (List.range N).flatMap (abstractWordsOfLen σ a) := by rfl
+
 @[simp] theorem abstractWordsUpTo_zero (a : α) : abstractWordsUpTo σ a 0 = [] := by rfl
+
 theorem abstractWordsUpTo_succ (a : α) (N : ℕ) :
     abstractWordsUpTo σ a (N + 1) = abstractWordsUpTo σ a N ++ abstractWordsOfLen σ a N := by
   simp [abstractWordsUpTo_def, List.range_succ]
@@ -730,8 +761,10 @@ theorem pairwise_shortlex_abstractWordsUpTo (a : α) (N : ℕ) :
 system associated with `(σ, a)`, i.e., the `(n + 1)`-th word of `abstractLanguage σ a` in radix
 order. -/
 def morphRep (a : α) (n : ℕ) : List ℕ := ((abstractWordsUpTo σ a (n + 1))[n]?).getD []
+
 theorem morphRep_def (a : α) (n : ℕ) :
     morphRep σ a n = ((abstractWordsUpTo σ a (n + 1))[n]?).getD [] := by rfl
+
 @[simp, grind =] theorem morphRep_zero (a : α) : morphRep σ a 0 = [] := by rfl
 
 /-- The canonical evaluation `morphVal σ a w : ℕ`, stripping leading `0`s from `w` and returning
@@ -741,14 +774,17 @@ def morphVal (a : α) (w : List ℕ) : ℕ :=
   if w' ∈ abstractWordsUpTo σ a (w'.length + 1) then
     (abstractWordsUpTo σ a (w'.length + 1)).idxOf w'
   else 0
+
 theorem morphVal_def (a : α) (w : List ℕ) :
     morphVal σ a w =
       let w' := w.dropWhile (· == 0)
       if w' ∈ abstractWordsUpTo σ a (w'.length + 1) then
         (abstractWordsUpTo σ a (w'.length + 1)).idxOf w'
       else 0 := by rfl
+
 @[simp, grind =] theorem morphVal_nil (a : α) : morphVal σ a [] = 0 := by
   simp [morphVal_def, abstractWordsUpTo_succ]
+
 @[simp, grind =] theorem morphVal_zero_cons (a : α) (w : List ℕ) :
     morphVal σ a (0 :: w) = morphVal σ a w := by simp [morphVal_def]
 
@@ -893,9 +929,11 @@ def morphRepEquiv (a : α) (hne : σ.IsNonErasing) (hpro : IsProlongableAt σ a)
 @[simp, grind =] theorem coe_morphRepEquiv_apply (a : α) (hne : σ.IsNonErasing)
     (hpro : IsProlongableAt σ a) (n : ℕ) :
     (morphRepEquiv σ a hne hpro n : Radix (List ℕ)) = toRadix (morphRep σ a n) := by rfl
+
 theorem ofRadix_coe_morphRepEquiv_apply (a : α) (hne : σ.IsNonErasing)
     (hpro : IsProlongableAt σ a) (n : ℕ) :
     ofRadix (morphRepEquiv σ a hne hpro n).1 = morphRep σ a n := by rfl
+
 @[simp, grind =] theorem morphRepEquiv_symm_apply (a : α) (hne : σ.IsNonErasing)
     (hpro : IsProlongableAt σ a)
     (w : {w : Radix (List ℕ) // ofRadix w ∈ abstractLanguage σ a}) :
@@ -923,6 +961,7 @@ def morphRepRelIso (a : α) (hne : σ.IsNonErasing) (hpro : IsProlongableAt σ a
 @[simp, grind =] theorem coe_morphRepRelIso_apply (a : α) (hne : σ.IsNonErasing)
     (hpro : IsProlongableAt σ a) (n : ℕ) :
     (morphRepRelIso σ a hne hpro n : List ℕ) = morphRep σ a n := by rfl
+
 @[simp, grind =] theorem morphRepRelIso_symm_apply (a : α) (hne : σ.IsNonErasing)
     (hpro : IsProlongableAt σ a) (w : {w : List ℕ // w ∈ abstractLanguage σ a}) :
     (morphRepRelIso σ a hne hpro).symm w = morphVal σ a w.1 := by rfl
@@ -1045,8 +1084,10 @@ section Witnesses
 def fibonacciMorphism : WordMorphism Bool := WordMorphism.fibonacci
 
 theorem fibonacciMorphism_def : fibonacciMorphism = WordMorphism.fibonacci := by rfl
+
 @[simp, grind =] theorem fibonacciMorphism_mapLetter_false :
     fibonacciMorphism.mapLetter false = [false, true] := by rfl
+
 @[simp, grind =] theorem fibonacciMorphism_mapLetter_true :
     fibonacciMorphism.mapLetter true = [false] := by rfl
 
@@ -1105,14 +1146,17 @@ private theorem fibonacciMorphism_positive_witness :
 /-- Non-prolongable witness 1: `false ↦ [true, false]`, `true ↦ [false]` is non-erasing, yet
 not prolongable at either `false` or `true`. -/
 def swapMorphism : WordMorphism Bool := ⟨fun b ↦ if b then [false] else [true, false]⟩
+
 theorem isNonErasing_swapMorphism : swapMorphism.IsNonErasing :=
   WordMorphism.isNonErasing_iff.mpr fun b ↦ by cases b <;> decide
+
 theorem not_isProlongableAt_swapMorphism (b : Bool) : ¬ IsProlongableAt swapMorphism b := by
   cases b <;> rintro ⟨u, hu, -⟩ <;> simp [swapMorphism] at hu
 
 /-- Non-prolongable witness 2: `b ↦ [b]` is non-erasing and fixes the first letter, yet fails
 `IsProlongableAt` because `u` is empty; consequently its abstract language is `{[]}`. -/
 def idMorphism : WordMorphism Bool := WordMorphism.id
+
 theorem not_isProlongableAt_idMorphism (b : Bool) : ¬ IsProlongableAt idMorphism b := by
   rintro ⟨u, hu, hpos⟩; have hu' : u = [] := by simpa [idMorphism] using hu
   subst hu'; simp at hpos
@@ -1135,10 +1179,13 @@ theorem abstractLanguage_idMorphism_eq_singleton : abstractLanguage idMorphism f
 /-- Erasing witness: `false ↦ [false, true]`, `true ↦ []` is prolongable at `false`, yet fails
 `IsNonErasing`, causing `(iterWord false k).length` to stall at `2`. -/
 def erasingMorphism : WordMorphism Bool := ⟨fun b ↦ if b then [] else [false, true]⟩
+
 theorem isProlongableAt_erasingMorphism : IsProlongableAt erasingMorphism false :=
   ⟨[true], rfl, by decide⟩
+
 theorem not_isNonErasing_erasingMorphism : ¬ erasingMorphism.IsNonErasing := by
   intro h; have := WordMorphism.isNonErasing_iff.mp h true; simp [erasingMorphism] at this
+
 theorem length_iterWord_erasingMorphism_not_strictMono :
     (erasingMorphism.iterWord false 1).length = (erasingMorphism.iterWord false 2).length := by
   decide

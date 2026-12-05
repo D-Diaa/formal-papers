@@ -124,20 +124,28 @@ variable {x V : ℝ → ℝ} {T t : ℝ} {κ : Type*} {l : Filter κ} {M : κ �
   {τ : ∀ k, Fin (M k + 1) → ℝ}
 
 theorem HasFollmerQuadVar.nonneg (h : HasFollmerQuadVar x V T t l τ) : 0 ≤ t := h.1
+
 theorem HasFollmerQuadVar.le_horizon (h : HasFollmerQuadVar x V T t l τ) : t ≤ T := h.2.1
+
 theorem HasFollmerQuadVar.continuousOn_path (h : HasFollmerQuadVar x V T t l τ) :
     ContinuousOn x (Icc 0 t) := h.2.2.1
+
 theorem HasFollmerQuadVar.continuousOn_quadVar (h : HasFollmerQuadVar x V T t l τ) :
     ContinuousOn V (Icc 0 t) := h.2.2.2.1
+
 theorem HasFollmerQuadVar.monotone_partition (h : HasFollmerQuadVar x V T t l τ) (k : κ) :
     Monotone (τ k) := (h.2.2.2.2.1 k).1
+
 theorem HasFollmerQuadVar.partition_zero (h : HasFollmerQuadVar x V T t l τ) (k : κ) :
     τ k 0 = 0 := (h.2.2.2.2.1 k).2.1
+
 theorem HasFollmerQuadVar.partition_last (h : HasFollmerQuadVar x V T t l τ) (k : κ) :
     τ k (Fin.last (M k)) = T := (h.2.2.2.2.1 k).2.2
+
 theorem HasFollmerQuadVar.exists_mesh_tendsto_zero (h : HasFollmerQuadVar x V T t l τ) :
     ∃ δ : κ → ℝ, (∀ k (i : Fin (M k)), τ k i.succ - τ k i.castSucc ≤ δ k) ∧
       Tendsto δ l (𝓝 0) := h.2.2.2.2.2.1
+
 theorem HasFollmerQuadVar.tendsto_stoppedSum (h : HasFollmerQuadVar x V T t l τ) {s : ℝ}
     (hs : s ∈ Icc 0 t) : Tendsto (fun k ↦ ∑ i : Fin (M k), (x (stoppedPartition s (τ k) i.succ) -
       x (stoppedPartition s (τ k) i.castSucc)) ^ 2) l (𝓝 (V s)) := h.2.2.2.2.2.2 s hs

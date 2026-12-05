@@ -228,9 +228,11 @@ def toComplexOfIsOfType {p : ℕ} (η : V [⋀^Fin p]→L[ℝ] F)
 @[simp, grind =] theorem toComplexOfIsOfType_apply {p : ℕ} (η : V [⋀^Fin p]→L[ℝ] F)
     (hη : η.IsOfType (Complex.I • ContinuousLinearMap.id ℝ V) p 0) (v : Fin p → V) :
     toComplexOfIsOfType η hη v = η v := by rfl
+
 @[simp, grind =] theorem restrictScalars_toComplexOfIsOfType {p : ℕ} (η : V [⋀^Fin p]→L[ℝ] F)
     (hη : η.IsOfType (Complex.I • ContinuousLinearMap.id ℝ V) p 0) :
     (toComplexOfIsOfType η hη).restrictScalars ℝ = η := by ext v; rfl
+
 @[simp, grind =] theorem toComplexOfIsOfType_restrictScalars {p : ℕ} (α : V [⋀^Fin p]→L[ℂ] F) :
     toComplexOfIsOfType (α.restrictScalars ℝ) (restrictScalars_isOfType α) = α := by ext v; rfl
 
@@ -262,6 +264,7 @@ def complexOfIsOfTypeEquiv (p : ℕ) : pZeroSubmodule V F p ≃ₗ[ℂ] (V [⋀^
 
 @[simp, grind =] theorem complexOfIsOfTypeEquiv_apply {p : ℕ} (η : pZeroSubmodule V F p)
     (v : Fin p → V) : complexOfIsOfTypeEquiv V F p η v = η.1 v := by rfl
+
 @[simp, grind =] theorem complexOfIsOfTypeEquiv_symm_apply {p : ℕ} (α : V [⋀^Fin p]→L[ℂ] F) :
     (complexOfIsOfTypeEquiv V F p).symm α =
       ⟨α.restrictScalars ℝ, (mem_pZeroSubmodule _).mpr (restrictScalars_isOfType α)⟩ := by rfl
@@ -414,6 +417,7 @@ def holomorphicFormEquivClosedForms :
 
 @[simp, grind =] theorem coe_holomorphicFormEquivClosedForms (φ : HolomorphicForm E M F p) :
     ((holomorphicFormEquivClosedForms φ).1 : SmoothForm 𝓘(ℝ, E) M F p) = φ.1 := by rfl
+
 @[simp, grind =] theorem coe_holomorphicFormEquivClosedForms_symm
     (φ : Dolbeault.closedForms E M F p 0) :
     ((holomorphicFormEquivClosedForms.symm φ : HolomorphicForm E M F p) :

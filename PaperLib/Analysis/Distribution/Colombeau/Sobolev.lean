@@ -224,6 +224,7 @@ instance instNeg : Neg (WInfty μ Ω F) where
     (ae_of_all _ fun _ ↦ by rw [SmoothMap.extend_neg]; exact iteratedFDeriv_neg_apply.symm)⟩
 
 @[simp] theorem toSmoothMap_zero : (0 : WInfty μ Ω F).toSmoothMap = 0 := rfl
+
 @[simp] theorem toSmoothMap_neg (f : WInfty μ Ω F) : (-f).toSmoothMap = -f.toSmoothMap := rfl
 
 theorem extend_zero : (0 : WInfty μ Ω F).extend = 0 := by
@@ -273,6 +274,7 @@ instance instAddCommGroup : AddCommGroup (WInfty μ Ω F) where
 
 @[simp] theorem toSmoothMap_add (f g : WInfty μ Ω F) :
     (f + g).toSmoothMap = f.toSmoothMap + g.toSmoothMap := rfl
+
 @[simp] theorem toSmoothMap_sub (f g : WInfty μ Ω F) :
     (f - g).toSmoothMap = f.toSmoothMap - g.toSmoothMap := rfl
 
@@ -862,6 +864,7 @@ instance instNeg : Neg (HInfty μ Ω F) where
     (ae_of_all _ fun _ ↦ by rw [SmoothMap.extend_neg]; exact iteratedFDeriv_neg_apply.symm)⟩
 
 @[simp] theorem toSmoothMap_zero : (0 : HInfty μ Ω F).toSmoothMap = 0 := rfl
+
 @[simp] theorem toSmoothMap_neg (f : HInfty μ Ω F) : (-f).toSmoothMap = -f.toSmoothMap := rfl
 
 theorem extend_zero : (0 : HInfty μ Ω F).extend = 0 := by
@@ -911,6 +914,7 @@ instance instAddCommGroup : AddCommGroup (HInfty μ Ω F) where
 
 @[simp] theorem toSmoothMap_add (f g : HInfty μ Ω F) :
     (f + g).toSmoothMap = f.toSmoothMap + g.toSmoothMap := rfl
+
 @[simp] theorem toSmoothMap_sub (f g : HInfty μ Ω F) :
     (f - g).toSmoothMap = f.toSmoothMap - g.toSmoothMap := rfl
 

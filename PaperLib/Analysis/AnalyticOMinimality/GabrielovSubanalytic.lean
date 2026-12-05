@@ -596,8 +596,10 @@ theorem miller_powerField_baseCase_bot :
 /-- The unrestricted family of globally real-analytic functions on `Fin n → ℝ`, obtained by
 dropping the compact unit-cube restriction from `Real.restrictedAnalyticFamily`. -/
 def unrestrictedAnalyticFamily : Real.FunctionFamily := fun _ ↦ {f | AnalyticOnNhd ℝ f Set.univ}
+
 lemma unrestrictedAnalyticFamily_def :
     unrestrictedAnalyticFamily = fun _ ↦ {f | AnalyticOnNhd ℝ f Set.univ} := rfl
+
 @[simp, grind =] lemma mem_unrestrictedAnalyticFamily_iff {n : ℕ} {f : (Fin n → ℝ) → ℝ} :
     f ∈ unrestrictedAnalyticFamily n ↔ AnalyticOnNhd ℝ f Set.univ := Iff.rfl
 

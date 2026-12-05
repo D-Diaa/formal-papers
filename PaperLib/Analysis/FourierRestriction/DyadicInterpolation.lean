@@ -43,6 +43,7 @@ open scoped Convolution ENNReal NNReal
 /-! ### Section 1: Dyadic convolution helpers and Young's inequality -/
 
 private noncomputable def pentagonA (N k : ℕ) : ℝ := (2 * (N : ℝ) + 2 + k) / (2 * N * (k + 2))
+
 private noncomputable def pentagonB (N k : ℕ) : ℝ :=
   3 / 2 - ((k : ℝ) + 1) / (2 * N) - ((k : ℝ) + 4) / (2 * (k + 2))
 

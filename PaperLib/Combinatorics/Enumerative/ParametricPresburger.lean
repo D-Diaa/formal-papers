@@ -67,30 +67,41 @@ theorem eval_def (L : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
 
 /-- The identically zero parametric integer affine form. -/
 def zero : ParametricIntAffineHom k := ⟨0, 0, 0⟩
+
 /-- Constant parametric integer affine form with value `c`. -/
 def const (c : ℤ) : ParametricIntAffineHom k := ⟨c, 0, 0⟩
+
 /-- Parametric integer affine form `(g, x) ↦ (g : ℤ)`. -/
 def param : ParametricIntAffineHom k := ⟨0, 1, 0⟩
+
 /-- Coordinate projection `(g, x) ↦ x i` as a parametric integer affine form. -/
 def coord (i : Fin k) : ParametricIntAffineHom k := by
   classical exact ⟨0, 0, Pi.single i 1⟩
+
 /-- Pointwise sum of two parametric integer affine forms. -/
 def add (L₁ L₂ : ParametricIntAffineHom k) : ParametricIntAffineHom k :=
   ⟨L₁.constTerm + L₂.constTerm, L₁.paramCoeff + L₂.paramCoeff, L₁.varCoeff + L₂.varCoeff⟩
+
 /-- Pointwise negation of a parametric integer affine form. -/
 def neg (L : ParametricIntAffineHom k) : ParametricIntAffineHom k :=
   ⟨-L.constTerm, -L.paramCoeff, -L.varCoeff⟩
+
 /-- Pointwise difference of two parametric integer affine forms. -/
 def sub (L₁ L₂ : ParametricIntAffineHom k) : ParametricIntAffineHom k :=
   ⟨L₁.constTerm - L₂.constTerm, L₁.paramCoeff - L₂.paramCoeff, L₁.varCoeff - L₂.varCoeff⟩
+
 /-- Integer scalar multiple of a parametric integer affine form. -/
 def zsmul (c : ℤ) (L : ParametricIntAffineHom k) : ParametricIntAffineHom k :=
   ⟨c * L.constTerm, c * L.paramCoeff, fun i ↦ c * L.varCoeff i⟩
 
 instance instZero : Zero (ParametricIntAffineHom k) := ⟨zero⟩
+
 instance instAdd : Add (ParametricIntAffineHom k) := ⟨add⟩
+
 instance instNeg : Neg (ParametricIntAffineHom k) := ⟨neg⟩
+
 instance instSub : Sub (ParametricIntAffineHom k) := ⟨sub⟩
+
 instance instSMul : SMul ℤ (ParametricIntAffineHom k) := ⟨zsmul⟩
 
 /-- Additive commutative group structure on `ParametricIntAffineHom k`. -/
@@ -172,12 +183,16 @@ instance instAddCommGroup : AddCommGroup (ParametricIntAffineHom k) where
 @[simp, grind =] theorem eval_zero (g : ℕ) (x : Fin k → ℤ) :
     (0 : ParametricIntAffineHom k).eval g x = 0 := by
   change zero.eval g x = 0; simp [zero, eval]
+
 @[simp, grind =] theorem eval_zero_hom (g : ℕ) (x : Fin k → ℤ) :
     (zero : ParametricIntAffineHom k).eval g x = 0 := eval_zero g x
+
 @[simp, grind =] theorem eval_const (c : ℤ) (g : ℕ) (x : Fin k → ℤ) :
     (const c : ParametricIntAffineHom k).eval g x = c := by simp [const, eval]
+
 @[simp, grind =] theorem eval_param (g : ℕ) (x : Fin k → ℤ) :
     (param : ParametricIntAffineHom k).eval g x = (g : ℤ) := by simp [param, eval]
+
 @[simp, grind =] theorem eval_coord (i : Fin k) (g : ℕ) (x : Fin k → ℤ) :
     (coord i).eval g x = x i := by
   classical
@@ -185,27 +200,35 @@ instance instAddCommGroup : AddCommGroup (ParametricIntAffineHom k) where
   rw [Finset.sum_eq_single i (fun j _ hji ↦ by simp [Pi.single_eq_of_ne hji])
     (fun hi ↦ absurd (mem_univ i) hi)]
   simp
+
 @[simp, grind =] theorem eval_add (L₁ L₂ : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     (L₁ + L₂).eval g x = L₁.eval g x + L₂.eval g x := by
   change (add L₁ L₂).eval g x = L₁.eval g x + L₂.eval g x
   simp only [add, eval, Pi.add_apply, add_mul, sum_add_distrib]; ring
+
 @[simp, grind =] theorem eval_add_hom (L₁ L₂ : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     (L₁.add L₂).eval g x = L₁.eval g x + L₂.eval g x := eval_add L₁ L₂ g x
+
 @[simp, grind =] theorem eval_neg (L : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     (-L).eval g x = -L.eval g x := by
   change (neg L).eval g x = -L.eval g x
   simp only [neg, eval, Pi.neg_apply, neg_mul, sum_neg_distrib]; ring
+
 @[simp, grind =] theorem eval_neg_hom (L : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     L.neg.eval g x = -L.eval g x := eval_neg L g x
+
 @[simp, grind =] theorem eval_sub (L₁ L₂ : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     (L₁ - L₂).eval g x = L₁.eval g x - L₂.eval g x := by
   rw [sub_eq_add_neg, eval_add, eval_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem eval_sub_hom (L₁ L₂ : ParametricIntAffineHom k) (g : ℕ) (x : Fin k → ℤ) :
     (L₁.sub L₂).eval g x = L₁.eval g x - L₂.eval g x := eval_sub L₁ L₂ g x
+
 @[simp, grind =] theorem eval_zsmul (c : ℤ) (L : ParametricIntAffineHom k) (g : ℕ)
     (x : Fin k → ℤ) : (c • L).eval g x = c * L.eval g x := by
   change (zsmul c L).eval g x = c * L.eval g x
   simp only [zsmul, eval, mul_add, mul_sum, mul_assoc]
+
 @[simp, grind =] theorem eval_zsmul_hom (c : ℤ) (L : ParametricIntAffineHom k) (g : ℕ)
     (x : Fin k → ℤ) : (zsmul c L).eval g x = c * L.eval g x := eval_zsmul c L g x
 end ParametricIntAffineHom
@@ -242,32 +265,39 @@ variable {k : ℕ}
 /-- Pointwise set equality preserves `IsParametricPresburgerFamily`. -/
 theorem congr {A B : ℕ → Set (Fin k → ℤ)} (hA : IsParametricPresburgerFamily A)
     (h : ∀ g : ℕ, A g = B g) : IsParametricPresburgerFamily B := by rwa [← funext h]
+
 /-- Pointwise set difference of two parametric Presburger families is Presburger. -/
 theorem sdiff {A B : ℕ → Set (Fin k → ℤ)} (hA : IsParametricPresburgerFamily A)
     (hB : IsParametricPresburgerFamily B) : IsParametricPresburgerFamily (fun g ↦ A g \ B g) :=
   (hA.inter hB.compl).congr fun _ ↦ (Set.sdiff_eq _ _).symm
+
 /-- Pointwise implication `{x | x ∈ A g → x ∈ B g}` between Presburger families is Presburger. -/
 theorem imp {A B : ℕ → Set (Fin k → ℤ)} (hA : IsParametricPresburgerFamily A)
     (hB : IsParametricPresburgerFamily B) :
     IsParametricPresburgerFamily (fun g ↦ {x | x ∈ A g → x ∈ B g}) :=
   (hA.compl.union hB).congr fun _ ↦ Set.ext fun _ ↦ imp_iff_not_or.symm
+
 /-- Parametric integer inequality `{x | L₁(g, x) ≤ L₂(g, x)}` defines a Presburger family. -/
 theorem le (L₁ L₂ : ParametricIntAffineHom k) :
     IsParametricPresburgerFamily (fun g ↦ {x | L₁.eval g x ≤ L₂.eval g x}) :=
   (nonneg (L₂ - L₁)).congr fun g ↦ Set.ext fun x ↦ by simp
+
 /-- Strict parametric integer inequality `{x | L₁(g, x) < L₂(g, x)}` defines a Presburger family. -/
 theorem lt (L₁ L₂ : ParametricIntAffineHom k) :
     IsParametricPresburgerFamily (fun g ↦ {x | L₁.eval g x < L₂.eval g x}) :=
   (le L₂ L₁).compl.congr fun _ ↦ Set.ext fun _ ↦ by simp
+
 /-- Parametric integer affine equation `{x | L₁(g, x) = L₂(g, x)}` defines a Presburger family. -/
 theorem eq (L₁ L₂ : ParametricIntAffineHom k) :
     IsParametricPresburgerFamily (fun g ↦ {x | L₁.eval g x = L₂.eval g x}) :=
   ((le L₁ L₂).inter (le L₂ L₁)).congr fun _ ↦ Set.ext fun _ ↦ by simp [le_antisymm_iff]
+
 /-- Parametric integer affine disequality `{x | L₁(g, x) ≠ L₂(g, x)}` defines a Presburger
 family. -/
 theorem ne (L₁ L₂ : ParametricIntAffineHom k) :
     IsParametricPresburgerFamily (fun g ↦ {x | L₁.eval g x ≠ L₂.eval g x}) :=
   (eq L₁ L₂).compl
+
 /-- Indexed union over any `Finset` preserves `IsParametricPresburgerFamily`. -/
 theorem biUnion {ι : Type*} (s : Finset ι) {F : ι → ℕ → Set (Fin k → ℤ)}
     (hF : ∀ i ∈ s, IsParametricPresburgerFamily (F i)) :
@@ -278,6 +308,7 @@ theorem biUnion {ι : Type*} (s : Finset ι) {F : ι → ℕ → Set (Fin k → 
   | @insert a s _ ih =>
     exact ((hF a (mem_insert_self a s)).union
       (ih fun i hi ↦ hF i (mem_insert_of_mem hi))).congr fun g ↦ by simp
+
 /-- Indexed intersection over any `Finset` preserves `IsParametricPresburgerFamily`. -/
 theorem biInter {ι : Type*} (s : Finset ι) {F : ι → ℕ → Set (Fin k → ℤ)}
     (hF : ∀ i ∈ s, IsParametricPresburgerFamily (F i)) :
@@ -295,9 +326,11 @@ end IsParametricPresburgerFamily
 /-- The linearly bounded lattice box `{x : Fin k → ℤ | ∀ i, 0 ≤ x i ∧ x i ≤ A * g + B}`. -/
 def presburgerBox (k A B g : ℕ) : Set (Fin k → ℤ) :=
   {x | ∀ i : Fin k, 0 ≤ x i ∧ x i ≤ (A * g + B : ℤ)}
+
 /-- Unfolding definition of `presburgerBox`. -/
 theorem presburgerBox_def (k A B g : ℕ) :
     presburgerBox k A B g = {x | ∀ i : Fin k, 0 ≤ x i ∧ x i ≤ (A * g + B : ℤ)} := rfl
+
 @[simp, grind =] theorem mem_presburgerBox_iff {k A B g : ℕ} {x : Fin k → ℤ} :
     x ∈ presburgerBox k A B g ↔ ∀ i : Fin k, 0 ≤ x i ∧ x i ≤ (A * g + B : ℤ) := Iff.rfl
 

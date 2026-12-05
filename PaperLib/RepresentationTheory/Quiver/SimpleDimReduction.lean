@@ -71,17 +71,24 @@ private def smulBlock4 {κ' R : Type*} [Mul R] (c : R) (B : Block4 κ' R) : Bloc
   omega := c * B.omega
 
 @[simp] private lemma Block4.zero_phi {κ' R : Type*} [Zero R] : (0 : Block4 κ' R).phi = 0 := rfl
+
 @[simp] private lemma Block4.zero_psi {κ' R : Type*} [Zero R] : (0 : Block4 κ' R).psi = 0 := rfl
+
 @[simp] private lemma Block4.zero_theta {κ' R : Type*} [Zero R] :
     (0 : Block4 κ' R).theta = 0 := rfl
+
 @[simp] private lemma Block4.zero_omega {κ' R : Type*} [Zero R] :
     (0 : Block4 κ' R).omega = 0 := rfl
+
 @[simp] private lemma Block4.add_phi {κ' R : Type*} [Add R] (A B : Block4 κ' R) :
     (A + B).phi = A.phi + B.phi := rfl
+
 @[simp] private lemma Block4.add_psi {κ' R : Type*} [Add R] (A B : Block4 κ' R) :
     (A + B).psi = A.psi + B.psi := rfl
+
 @[simp] private lemma Block4.add_theta {κ' R : Type*} [Add R] (A B : Block4 κ' R) :
     (A + B).theta = A.theta + B.theta := rfl
+
 @[simp] private lemma Block4.add_omega {κ' R : Type*} [Add R] (A B : Block4 κ' R) :
     (A + B).omega = A.omega + B.omega := rfl
 

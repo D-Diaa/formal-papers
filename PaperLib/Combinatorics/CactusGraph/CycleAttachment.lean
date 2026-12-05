@@ -347,14 +347,17 @@ def attachGraphCongrLeft {V V' W : Type*} {G : SimpleGraph V} {G' : SimpleGraph 
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (A : Set W)
     (H : SimpleGraph W) (x : V) :
     attachGraphCongrLeft e hv₀ A H (Sum.inl x) = Sum.inl (e x) := by rfl
+
 @[simp] theorem attachGraphCongrLeft_apply_inr {V V' W : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (A : Set W)
     (H : SimpleGraph W) (w : W) :
     attachGraphCongrLeft e hv₀ A H (Sum.inr w) = Sum.inr w := by rfl
+
 @[simp] theorem attachGraphCongrLeft_symm_apply_inl {V V' W : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (A : Set W)
     (H : SimpleGraph W) (x : V') :
     (attachGraphCongrLeft e hv₀ A H).symm (Sum.inl x) = Sum.inl (e.symm x) := by rfl
+
 @[simp] theorem attachGraphCongrLeft_symm_apply_inr {V V' W : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (A : Set W)
     (H : SimpleGraph W) (w : W) :
@@ -375,13 +378,16 @@ theorem attachCycle_def {V : Type*} (G : SimpleGraph V) (v₀ : V) (m : ℕ) :
 
 @[simp] theorem attachCycle_adj_inl_inl {V : Type*} {G : SimpleGraph V} (v₀ : V) (m : ℕ)
     (x y : V) : (attachCycle G v₀ m).Adj (Sum.inl x) (Sum.inl y) ↔ G.Adj x y := by rfl
+
 @[simp] theorem attachCycle_adj_inr_inr {V : Type*} {G : SimpleGraph V} (v₀ : V) (m : ℕ)
     (i j : Fin (m - 1)) :
     (attachCycle G v₀ m).Adj (Sum.inr i) (Sum.inr j) ↔ (pathGraph (m - 1)).Adj i j := by rfl
+
 @[simp] theorem attachCycle_adj_inl_inr {V : Type*} {G : SimpleGraph V} (v₀ : V) (m : ℕ)
     (x : V) (i : Fin (m - 1)) :
     (attachCycle G v₀ m).Adj (Sum.inl x) (Sum.inr i) ↔
       x = v₀ ∧ (i.val = 0 ∨ i.val + 1 = m - 1) := by rfl
+
 @[simp] theorem attachCycle_adj_inr_inl {V : Type*} {G : SimpleGraph V} (v₀ : V) (m : ℕ)
     (i : Fin (m - 1)) (x : V) :
     (attachCycle G v₀ m).Adj (Sum.inr i) (Sum.inl x) ↔
@@ -404,14 +410,17 @@ def attachCycleCongrLeft {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'
 @[simp] theorem attachCycleCongrLeft_apply_inl {V V' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (m : ℕ) (x : V) :
     attachCycleCongrLeft e hv₀ m (Sum.inl x) = Sum.inl (e x) := by rfl
+
 @[simp] theorem attachCycleCongrLeft_apply_inr {V V' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (m : ℕ)
     (i : Fin (m - 1)) :
     attachCycleCongrLeft e hv₀ m (Sum.inr i) = Sum.inr i := by rfl
+
 @[simp] theorem attachCycleCongrLeft_symm_apply_inl {V V' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (m : ℕ)
     (x : V') :
     (attachCycleCongrLeft e hv₀ m).symm (Sum.inl x) = Sum.inl (e.symm x) := by rfl
+
 @[simp] theorem attachCycleCongrLeft_symm_apply_inr {V V' : Type*} {G : SimpleGraph V}
     {G' : SimpleGraph V'} {v₀ : V} {v₀' : V'} (e : G ≃g G') (hv₀ : e v₀ = v₀') (m : ℕ)
     (i : Fin (m - 1)) :
@@ -475,6 +484,7 @@ def attachCycleIso {V : Type*} (G : SimpleGraph V) (v₀ : V) {m : ℕ} (hm : 3 
     attachCycleIso G v₀ hm z =
       Sum.elim (fun _ ↦ ⟨0, by omega⟩) (fun i : Fin (m - 1) ↦ ⟨i.val + 1, by omega⟩) z.1 := by
   rfl
+
 @[simp] theorem attachCycleIso_symm_apply {V : Type*} (G : SimpleGraph V) (v₀ : V) {m : ℕ}
     (hm : 3 ≤ m) (k : Fin m) :
     (attachCycleIso G v₀ hm).symm k =
@@ -490,6 +500,7 @@ def pathGraphRevIso (n : ℕ) : pathGraph n ≃g pathGraph n where
 
 @[simp] theorem pathGraphRevIso_apply {n : ℕ} (i : Fin n) :
     pathGraphRevIso n i = i.rev := by rfl
+
 @[simp] theorem pathGraphRevIso_symm_apply {n : ℕ} (i : Fin n) :
     (pathGraphRevIso n).symm i = i.rev := by rfl
 
@@ -503,10 +514,13 @@ def attachCycleSwapIso {V : Type*} (G : SimpleGraph V) (v₀ : V) (m : ℕ) :
 
 @[simp] theorem attachCycleSwapIso_apply_inl {V : Type*} (G : SimpleGraph V) (v₀ : V) (m : ℕ)
     (x : V) : attachCycleSwapIso G v₀ m (Sum.inl x) = Sum.inl x := by rfl
+
 @[simp] theorem attachCycleSwapIso_apply_inr {V : Type*} (G : SimpleGraph V) (v₀ : V) (m : ℕ)
     (i : Fin (m - 1)) : attachCycleSwapIso G v₀ m (Sum.inr i) = Sum.inr i.rev := by rfl
+
 @[simp] theorem attachCycleSwapIso_symm_apply_inl {V : Type*} (G : SimpleGraph V) (v₀ : V)
     (m : ℕ) (x : V) : (attachCycleSwapIso G v₀ m).symm (Sum.inl x) = Sum.inl x := by rfl
+
 @[simp] theorem attachCycleSwapIso_symm_apply_inr {V : Type*} (G : SimpleGraph V) (v₀ : V)
     (m : ℕ) (i : Fin (m - 1)) :
     (attachCycleSwapIso G v₀ m).symm (Sum.inr i) = Sum.inr i.rev := by rfl

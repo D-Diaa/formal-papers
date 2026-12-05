@@ -191,6 +191,7 @@ def quotientFrameHom (S : Sublocale L) : FrameHom L S where
       fun x ↦ ⟨S.toNucleus x, SetLike.mem_coe.mp (S.range_toNucleus ▸ Set.mem_range_self x)⟩
     have hf : f = S.restrict := funext fun x ↦ Subtype.ext (S.toNucleus_apply x)
     change f (sSup A) = sSup (f '' A); rw [hf]; exact map_sSup S.restrict A
+
 lemma quotientFrameHom_def (S : Sublocale L) :
     ⇑(quotientFrameHom S) = fun x ↦
       ⟨S.toNucleus x, SetLike.mem_coe.mp (S.range_toNucleus ▸ Set.mem_range_self x)⟩ := by rfl

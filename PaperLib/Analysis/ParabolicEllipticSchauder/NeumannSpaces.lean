@@ -73,6 +73,7 @@ def IsSmoothNeumannDomain (θ : ℝ) (D : GaussGreenBundle n) : Prop :=
     IsGaussGreenBoundaryDomain D.interiorSet D ∧
     ContinuousOn D.outwardNormal D.boundarySet ∧
     ∃ r₀ M : ℝ, HasCkHolderBoundary 2 θ r₀ M D.interiorSet
+
 /-- Definitional unfolding of `IsSmoothNeumannDomain`. -/
 theorem isSmoothNeumannDomain_def (θ : ℝ) (D : GaussGreenBundle n) :
     IsSmoothNeumannDomain θ D =
@@ -223,6 +224,7 @@ in $[0, \infty]$ on $\overline{\Omega} \subseteq \mathbb{R}^n$. -/
 def spatialC0ENorm (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ⨆ x ∈ closure Ω, ENNReal.ofReal |f x|
+
 /-- Definitional unfolding of `spatialC0ENorm`. -/
 theorem spatialC0ENorm_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -454,6 +456,7 @@ variable {n : ℕ}
 def parabolicCylinder (Ω : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ) :
     Set (ParabolicSpaceTime (EuclideanSpace ℝ (Fin n))) :=
   coordsHomeomorph ⁻¹' (Ω ×ˢ Ioo 0 T)
+
 /-- Definitional unfolding of `parabolicCylinder`. -/
 theorem parabolicCylinder_def (Ω : Set (EuclideanSpace ℝ (Fin n))) (T : ℝ) :
     parabolicCylinder Ω T = coordsHomeomorph ⁻¹' (Ω ×ˢ Ioo 0 T) := by rfl

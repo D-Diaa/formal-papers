@@ -725,6 +725,7 @@ section CircleWitness
 
 /-- Local Borel measurable space on `Circle` for the compact witness. -/
 local instance instMeasurableSpaceCircleWitness : MeasurableSpace Circle := borel Circle
+
 /-- Local Borel space proof on `Circle` for the compact witness. -/
 local instance instBorelSpaceCircleWitness : BorelSpace Circle := ⟨rfl⟩
 
@@ -778,6 +779,7 @@ section AffineMeasure
 /-- Local Borel measurable space on `affineGroup` for right-Haar construction. -/
 local instance instMeasurableSpaceAffineGroupLocal : MeasurableSpace affineGroup :=
   borel affineGroup
+
 /-- Local Borel space proof on `affineGroup` for right-Haar construction. -/
 local instance instBorelSpaceAffineGroupLocal : BorelSpace affineGroup := ⟨rfl⟩
 
@@ -897,12 +899,15 @@ section ConcreteWitnesses
 
 /-- Local Borel measurable space on `Circle` for `isLcSofic_circle`. -/
 local instance instMeasurableSpaceCircleGroup : MeasurableSpace Circle := borel Circle
+
 /-- Local Borel space proof on `Circle` for `isLcSofic_circle`. -/
 local instance instBorelSpaceCircleGroup : BorelSpace Circle := ⟨rfl⟩
+
 /-- Local Borel measurable space on `affineGroup` for `not_isLcSofic_affineGroup`. -/
 local instance instMeasurableSpaceAffineGroupWitness :
     MeasurableSpace PartialLeftAction.affineGroup :=
   borel PartialLeftAction.affineGroup
+
 /-- Local Borel space proof on `affineGroup` for `not_isLcSofic_affineGroup`. -/
 local instance instBorelSpaceAffineGroupWitness :
     BorelSpace PartialLeftAction.affineGroup := ⟨rfl⟩

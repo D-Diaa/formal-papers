@@ -171,28 +171,40 @@ def PeriodicRoumieu (ω : ℝ → ℝ) (n : ℕ) : Type :=
 namespace PeriodicRoumieu
 variable {ω : ℝ → ℝ} {n : ℕ}
 instance : CoeFun (PeriodicRoumieu ω n) (fun _ ↦ PeriodicTorus n → ℂ) := ⟨Subtype.val⟩
+
 @[ext] theorem ext {f g : PeriodicRoumieu ω n} (h : (f : PeriodicTorus n → ℂ) = g) : f = g :=
   Subtype.ext h
+
 instance : Zero (PeriodicRoumieu ω n) := ⟨⟨0, isPeriodicRoumieu_zero ω⟩⟩
+
 instance : Inhabited (PeriodicRoumieu ω n) := ⟨0⟩
+
 instance : Neg (PeriodicRoumieu ω n) := ⟨fun f ↦ ⟨-f.1, f.2.neg⟩⟩
+
 instance : SMul ℂ (PeriodicRoumieu ω n) := ⟨fun c f ↦ ⟨c • f.1, f.2.smul c⟩⟩
+
 instance : SMul ℝ (PeriodicRoumieu ω n) := ⟨fun r f ↦ (r : ℂ) • f⟩
 section AlgebraAndTopology
 variable [hω : Fact (IsBMTWeight ω)]
 instance : One (PeriodicRoumieu ω n) := ⟨⟨1, isPeriodicRoumieu_one hω.out⟩⟩
+
 instance : Add (PeriodicRoumieu ω n) := ⟨fun f g ↦ ⟨f.1 + g.1, f.2.add hω.out g.2⟩⟩
+
 instance : Sub (PeriodicRoumieu ω n) := ⟨fun f g ↦ ⟨f.1 - g.1, f.2.sub hω.out g.2⟩⟩
+
 instance : Mul (PeriodicRoumieu ω n) := ⟨fun f g ↦ ⟨f.1 * g.1, f.2.mul hω.out g.2⟩⟩
+
 instance : AddCommGroup (PeriodicRoumieu ω n) where
   add_assoc a b c := ext (add_assoc a.1 b.1 c.1); zero_add a := ext (zero_add a.1)
   add_zero a := ext (add_zero a.1); nsmul := nsmulRec; zsmul := zsmulRec
   neg_add_cancel a := ext (neg_add_cancel a.1); add_comm a b := ext (add_comm a.1 b.1)
   sub_eq_add_neg a b := ext (sub_eq_add_neg a.1 b.1)
+
 instance : Module ℂ (PeriodicRoumieu ω n) where
   one_smul a := ext (one_smul ℂ a.1); mul_smul c d a := ext (mul_smul c d a.1)
   smul_zero c := ext (smul_zero c); smul_add c a b := ext (smul_add c a.1 b.1)
   add_smul c d a := ext (add_smul c d a.1); zero_smul a := ext (zero_smul ℂ a.1)
+
 instance : Module ℝ (PeriodicRoumieu ω n) where
   one_smul a := ext (by change ((1 : ℝ) : ℂ) • a.1 = a.1; simp)
   mul_smul r s a := ext (by
@@ -203,8 +215,10 @@ instance : Module ℝ (PeriodicRoumieu ω n) where
   add_smul r s a := ext (by
     change ((r + s : ℝ) : ℂ) • a.1 = (r : ℂ) • a.1 + (s : ℂ) • a.1; simp [add_smul])
   zero_smul a := ext (by change ((0 : ℝ) : ℂ) • a.1 = 0; simp)
+
 instance : IsScalarTower ℝ ℂ (PeriodicRoumieu ω n) :=
   ⟨fun r c a ↦ ext (by change ((r • c : ℂ) • a.1) = (r : ℂ) • (c • a.1); simp [mul_smul])⟩
+
 instance : CommRing (PeriodicRoumieu ω n) where
   mul_assoc a b c := ext (mul_assoc a.1 b.1 c.1); one_mul a := ext (one_mul a.1)
   mul_one a := ext (mul_one a.1); left_distrib a b c := ext (left_distrib a.1 b.1 c.1)
@@ -220,6 +234,7 @@ instance : CommRing (PeriodicRoumieu ω n) where
     change ((Int.negSucc m : ℤ) : ℂ) • (1 : PeriodicTorus n → ℂ) =
       -(((m + 1 : ℕ) : ℂ) • (1 : PeriodicTorus n → ℂ))
     rw [Int.cast_negSucc, neg_smul, Nat.cast_add, Nat.cast_one])
+
 instance : Algebra ℂ (PeriodicRoumieu ω n) :=
   Algebra.ofModule
     (fun c a b ↦ ext (by change (c • a.1) * b.1 = c • (a.1 * b.1); exact smul_mul_assoc c a.1 b.1))
@@ -239,10 +254,13 @@ noncomputable instance instTopologicalSpace : TopologicalSpace (PeriodicRoumieu 
 
 noncomputable instance instIsTopologicalAddGroup : IsTopologicalAddGroup (PeriodicRoumieu ω n) := by
   unfold instTopologicalSpace; infer_instance
+
 noncomputable instance instContinuousSMulReal : ContinuousSMul ℝ (PeriodicRoumieu ω n) := by
   unfold instTopologicalSpace; infer_instance
+
 noncomputable instance instLocallyConvexSpace : LocallyConvexSpace ℝ (PeriodicRoumieu ω n) := by
   unfold instTopologicalSpace; infer_instance
+
 noncomputable instance instContinuousSMulComplex : ContinuousSMul ℂ (PeriodicRoumieu ω n) := by
   have hI_cont : Continuous (fun f : PeriodicRoumieu ω n ↦ Complex.I • f) := by
     let g : PeriodicRoumieu ω n →ₗ[ℝ] PeriodicRoumieu ω n :=
@@ -271,6 +289,7 @@ noncomputable def inclCLM (k : ℕ) : RoumieuBanach ω n k →L[ℂ] PeriodicRou
   { roumieuIncl (ω := ω) (n := n) k with
     cont := TauCeti.FinalLocallyConvexTopology.continuous
       (fun j ↦ (roumieuIncl (ω := ω) (n := n) j).restrictScalars ℝ) k }
+
 @[simp]
 theorem inclCLM_apply (k : ℕ) (f : RoumieuBanach ω n k) :
     (inclCLM (ω := ω) (n := n) k f : PeriodicTorus n → ℂ) = f.1 := rfl

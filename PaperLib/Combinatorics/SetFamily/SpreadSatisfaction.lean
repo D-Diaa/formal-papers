@@ -341,19 +341,26 @@ private lemma isSpreadMeasure_mono_q {X : Type*} [Fintype X] [DecidableEq X]
     (hSp S).trans (pow_le_pow_left₀ hq1 hLe S.card)⟩
 
 private def deltaSeq (k : ℕ) : ℝ := (1 / 8 : ℝ) * (3 / 4 : ℝ) ^ k
+
 private lemma deltaSeq_pos (k : ℕ) : 0 < deltaSeq k := by dsimp only [deltaSeq]; positivity
+
 private lemma deltaSeq_le_eighth (k : ℕ) : deltaSeq k ≤ 1 / 8 := by
   dsimp only [deltaSeq]
   have hPow : (3 / 4 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   linarith
+
 private lemma one_sub_deltaSeq_pos (k : ℕ) : 0 < 1 - deltaSeq k := by
   linarith [deltaSeq_le_eighth k]
+
 private lemma one_sub_deltaSeq_le_one (k : ℕ) : 1 - deltaSeq k ≤ 1 := by linarith [deltaSeq_pos k]
 
 private def prodFactor (k : ℕ) : ℝ := ∏ i ∈ Finset.range k, (1 - deltaSeq i)
+
 private lemma prodFactor_zero : prodFactor 0 = 1 := by simp [prodFactor]
+
 private lemma prodFactor_succ (k : ℕ) : prodFactor (k + 1) = prodFactor k * (1 - deltaSeq k) := by
   simp [prodFactor, Finset.prod_range_succ]
+
 private lemma prodFactor_le_one (k : ℕ) : prodFactor k ≤ 1 := by
   induction k with
   | zero => simp [prodFactor]
@@ -362,6 +369,7 @@ private lemma prodFactor_le_one (k : ℕ) : prodFactor k ≤ 1 := by
     have hNonneg : 0 ≤ 1 - deltaSeq k := (one_sub_deltaSeq_pos k).le
     have hLe : 1 - deltaSeq k ≤ 1 := one_sub_deltaSeq_le_one k
     nlinarith [show 0 ≤ prodFactor k from Finset.prod_nonneg fun i _ ↦ (one_sub_deltaSeq_pos i).le]
+
 private lemma half_add_half_pow_le_prodFactor (k : ℕ) :
     (1 / 2 : ℝ) + (1 / 2 : ℝ) * (3 / 4 : ℝ) ^ k ≤ prodFactor k := by
   induction k with
@@ -375,6 +383,7 @@ private lemma half_add_half_pow_le_prodFactor (k : ℕ) :
         ((1 / 2 : ℝ) + (1 / 2 : ℝ) * (3 / 4 : ℝ) ^ k) * (1 - deltaSeq k) := by
       dsimp only [deltaSeq]; rw [pow_succ]; nlinarith
     exact hStep.trans hMul
+
 private lemma half_lt_prodFactor (k : ℕ) : (1 / 2 : ℝ) < prodFactor k := by
   have hPow : 0 < (3 / 4 : ℝ) ^ k := by positivity
   linarith [half_add_half_pow_le_prodFactor k]

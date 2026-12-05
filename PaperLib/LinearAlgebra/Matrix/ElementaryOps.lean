@@ -24,11 +24,15 @@ variable [Add R] [SMul R R] (A : Matrix (Fin m) (Fin n) R) (c : R)
 
 /-- Add `c` times row `i` to row `j` of `A`. -/
 def addRow (i j : Fin m) : Matrix (Fin m) (Fin n) R := A.updateRow j (A j + c • A i)
+
 theorem addRow_def (i j : Fin m) : A.addRow c i j = A.updateRow j (A j + c • A i) := rfl
+
 @[simp, grind =] theorem addRow_apply_same (i j : Fin m) (l : Fin n) :
     A.addRow c i j j l = A j l + c • A i l := by simp [addRow_def]
+
 @[simp, grind =] theorem addRow_apply_ne {i j a : Fin m} (ha : a ≠ j) (l : Fin n) :
     A.addRow c i j a l = A a l := by simp [addRow_def, ha]
+
 theorem addRow_apply (i j a : Fin m) (l : Fin n) :
     A.addRow c i j a l = if a = j then A j l + c • A i l else A a l := by
   simp [addRow_def, updateRow_apply]
@@ -36,12 +40,16 @@ theorem addRow_apply (i j a : Fin m) (l : Fin n) :
 /-- Add `c` times column `j` to column `k` of `A`. -/
 def addCol (j k : Fin n) : Matrix (Fin m) (Fin n) R :=
   A.updateCol k fun a ↦ A a k + c • A a j
+
 theorem addCol_def (j k : Fin n) :
     A.addCol c j k = A.updateCol k fun a ↦ A a k + c • A a j := rfl
+
 @[simp, grind =] theorem addCol_apply_same (a : Fin m) (j k : Fin n) :
     A.addCol c j k a k = A a k + c • A a j := by simp [addCol_def]
+
 @[simp, grind =] theorem addCol_apply_ne (a : Fin m) {j k b : Fin n} (hb : b ≠ k) :
     A.addCol c j k a b = A a b := by simp [addCol_def, hb]
+
 theorem addCol_apply (j k : Fin n) (a : Fin m) (b : Fin n) :
     A.addCol c j k a b = if b = k then A a k + c • A a j else A a b := by
   simp [addCol_def, updateCol_apply]
@@ -54,14 +62,19 @@ variable [Monoid R] [Zero R] (A : Matrix (Fin m) (Fin n) R) (w : Fin n → R) (u
 right column `(0, u)` where `u : Rˣ`. -/
 def borderUnit : Matrix (Fin (m + 1)) (Fin (n + 1)) R :=
   Matrix.of (Fin.snoc (fun i ↦ Fin.snoc (A i) 0) (Fin.snoc w (u : R)))
+
 theorem borderUnit_def :
     A.borderUnit w u = Matrix.of (Fin.snoc (fun i ↦ Fin.snoc (A i) 0) (Fin.snoc w (u : R))) := rfl
+
 @[simp, grind =] theorem borderUnit_castSucc_castSucc (i : Fin m) (j : Fin n) :
     A.borderUnit w u i.castSucc j.castSucc = A i j := by simp [borderUnit_def]
+
 @[simp, grind =] theorem borderUnit_castSucc_last (i : Fin m) :
     A.borderUnit w u i.castSucc (Fin.last n) = 0 := by simp [borderUnit_def]
+
 @[simp, grind =] theorem borderUnit_last_castSucc (j : Fin n) :
     A.borderUnit w u (Fin.last m) j.castSucc = w j := by simp [borderUnit_def]
+
 @[simp, grind =] theorem borderUnit_last_last :
     A.borderUnit w u (Fin.last m) (Fin.last n) = (u : R) := by simp [borderUnit_def]
 end Border
@@ -71,9 +84,12 @@ variable [Monoid R] [SMul R R] (A : Matrix (Fin m) (Fin n) R) (u : Rˣ)
 
 /-- Multiply row `i` of `A` by a unit `u : Rˣ`. -/
 def scaleRow (i : Fin m) : Matrix (Fin m) (Fin n) R := A.updateRow i ((u : R) • A i)
+
 theorem scaleRow_def (i : Fin m) : A.scaleRow u i = A.updateRow i ((u : R) • A i) := rfl
+
 @[simp, grind =] theorem scaleRow_apply_same (i : Fin m) (j : Fin n) :
     A.scaleRow u i i j = (u : R) • A i j := by simp [scaleRow_def]
+
 @[simp, grind =] theorem scaleRow_apply_ne {i a : Fin m} (ha : a ≠ i) (j : Fin n) :
     A.scaleRow u i a j = A a j := by simp [scaleRow_def, ha]
 end Scale
@@ -81,26 +97,33 @@ end Scale
 /-- Swap rows `i₁` and `i₂` of `A`. -/
 def swapRows (A : Matrix (Fin m) (Fin n) R) (i₁ i₂ : Fin m) : Matrix (Fin m) (Fin n) R :=
   A.submatrix (Equiv.swap i₁ i₂) id
+
 theorem swapRows_def (A : Matrix (Fin m) (Fin n) R) (i₁ i₂ : Fin m) :
     A.swapRows i₁ i₂ = A.submatrix (Equiv.swap i₁ i₂) id := rfl
+
 @[simp, grind =] theorem swapRows_apply (A : Matrix (Fin m) (Fin n) R) (i₁ i₂ a : Fin m)
     (b : Fin n) : A.swapRows i₁ i₂ a b = A (Equiv.swap i₁ i₂ a) b := rfl
 
 /-- Swap columns `j₁` and `j₂` of `A`. -/
 def swapCols (A : Matrix (Fin m) (Fin n) R) (j₁ j₂ : Fin n) : Matrix (Fin m) (Fin n) R :=
   A.submatrix id (Equiv.swap j₁ j₂)
+
 theorem swapCols_def (A : Matrix (Fin m) (Fin n) R) (j₁ j₂ : Fin n) :
     A.swapCols j₁ j₂ = A.submatrix id (Equiv.swap j₁ j₂) := rfl
+
 @[simp, grind =] theorem swapCols_apply (A : Matrix (Fin m) (Fin n) R) (j₁ j₂ : Fin n)
     (a : Fin m) (b : Fin n) : A.swapCols j₁ j₂ a b = A a (Equiv.swap j₁ j₂ b) := rfl
 
 /-- Append one all-zero row at the bottom of `A`. -/
 def insertZeroRow [Zero R] (A : Matrix (Fin m) (Fin n) R) : Matrix (Fin (m + 1)) (Fin n) R :=
   Matrix.of (Fin.snoc (fun i ↦ A i) 0)
+
 theorem insertZeroRow_def [Zero R] (A : Matrix (Fin m) (Fin n) R) :
     A.insertZeroRow = Matrix.of (Fin.snoc (fun i ↦ A i) 0) := rfl
+
 @[simp, grind =] theorem insertZeroRow_castSucc [Zero R] (A : Matrix (Fin m) (Fin n) R) (i : Fin m)
     (j : Fin n) : A.insertZeroRow i.castSucc j = A i j := by simp [insertZeroRow_def]
+
 @[simp, grind =] theorem insertZeroRow_last [Zero R] (A : Matrix (Fin m) (Fin n) R) (j : Fin n) :
     A.insertZeroRow (Fin.last m) j = 0 := by simp [insertZeroRow_def]
 
@@ -134,12 +157,16 @@ def ElemEquiv (U : Subgroup Rˣ) :
 
 theorem elemEquiv_def (U : Subgroup Rˣ) (X Y : Σ m n, Matrix (Fin m) (Fin n) R) :
     ElemEquiv U X Y ↔ Relation.EqvGen (ElemStep U) X Y := Iff.rfl
+
 theorem ElemEquiv.rel {U : Subgroup Rˣ} {X Y : Σ m n, Matrix (Fin m) (Fin n) R}
     (h : ElemStep U X Y) : ElemEquiv U X Y := Relation.EqvGen.rel _ _ h
+
 theorem ElemEquiv.refl (U : Subgroup Rˣ) (X : Σ m n, Matrix (Fin m) (Fin n) R) :
     ElemEquiv U X X := Relation.EqvGen.refl X
+
 theorem ElemEquiv.symm {U : Subgroup Rˣ} {X Y : Σ m n, Matrix (Fin m) (Fin n) R}
     (h : ElemEquiv U X Y) : ElemEquiv U Y X := Relation.EqvGen.symm _ _ h
+
 theorem ElemEquiv.trans {U : Subgroup Rˣ} {X Y Z : Σ m n, Matrix (Fin m) (Fin n) R}
     (hXY : ElemEquiv U X Y) (hYZ : ElemEquiv U Y Z) : ElemEquiv U X Z :=
   Relation.EqvGen.trans _ _ _ hXY hYZ
@@ -159,12 +186,16 @@ def ExtElemEquiv (U : Subgroup Rˣ) :
 
 theorem extElemEquiv_def (U : Subgroup Rˣ) (X Y : Σ m n, Matrix (Fin m) (Fin n) R) :
     ExtElemEquiv U X Y ↔ Relation.EqvGen (ExtElemStep U) X Y := Iff.rfl
+
 theorem ExtElemEquiv.rel {U : Subgroup Rˣ} {X Y : Σ m n, Matrix (Fin m) (Fin n) R}
     (h : ExtElemStep U X Y) : ExtElemEquiv U X Y := Relation.EqvGen.rel _ _ h
+
 theorem ExtElemEquiv.refl (U : Subgroup Rˣ) (X : Σ m n, Matrix (Fin m) (Fin n) R) :
     ExtElemEquiv U X X := Relation.EqvGen.refl X
+
 theorem ExtElemEquiv.symm {U : Subgroup Rˣ} {X Y : Σ m n, Matrix (Fin m) (Fin n) R}
     (h : ExtElemEquiv U X Y) : ExtElemEquiv U Y X := Relation.EqvGen.symm _ _ h
+
 theorem ExtElemEquiv.trans {U : Subgroup Rˣ} {X Y Z : Σ m n, Matrix (Fin m) (Fin n) R}
     (hXY : ExtElemEquiv U X Y) (hYZ : ExtElemEquiv U Y Z) : ExtElemEquiv U X Z :=
   Relation.EqvGen.trans _ _ _ hXY hYZ
@@ -649,6 +680,7 @@ def kerLinearEquivAddRow {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (c : R)
     LinearMap.ker A.mulVecLin ≃ₗ[R] LinearMap.ker (A.addRow c i j).mulVecLin :=
   LinearEquiv.ofEq _ _ <| by
     rw [addRow_eq_mul]; exact ker_mul_eq_of_isUnit_left (isUnit_one_add_single hij.symm c)
+
 @[simp] theorem kerLinearEquivAddRow_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (c : R)
     {i j : Fin m} (hij : i ≠ j) (v : LinearMap.ker A.mulVecLin) :
     (kerLinearEquivAddRow A c hij v).1 = v.1 := rfl
@@ -673,9 +705,11 @@ def kerLinearEquivAddCol {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (c : R)
     rw [mulVec_mulVec, hinv, one_mulVec]
   map_add' u v := Subtype.ext <| by simpa using mulVec_add (1 + Matrix.single j k (-c)) u.1 v.1
   map_smul' r v := Subtype.ext <| by simpa using mulVec_smul (1 + Matrix.single j k (-c)) r v.1
+
 @[simp] theorem kerLinearEquivAddCol_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (c : R)
     {j k : Fin n} (hjk : j ≠ k) (v : LinearMap.ker A.mulVecLin) :
     (kerLinearEquivAddCol A c hjk v).1 = (1 + Matrix.single j k (-c)) *ᵥ v.1 := rfl
+
 @[simp] theorem kerLinearEquivAddCol_symm_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (c : R)
     {j k : Fin n} (hjk : j ≠ k) (v : LinearMap.ker (A.addCol c j k).mulVecLin) :
     ((kerLinearEquivAddCol A c hjk).symm v).1 = (1 + Matrix.single j k c) *ᵥ v.1 := rfl
@@ -685,6 +719,7 @@ def kerLinearEquivScaleRow {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (u : Rˣ) 
     LinearMap.ker A.mulVecLin ≃ₗ[R] LinearMap.ker (A.scaleRow u i).mulVecLin :=
   LinearEquiv.ofEq _ _ <| by
     rw [scaleRow_eq_mul]; exact ker_mul_eq_of_isUnit_left (isUnit_diagonal_update_unit u i)
+
 @[simp] theorem kerLinearEquivScaleRow_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (u : Rˣ)
     (i : Fin m) (v : LinearMap.ker A.mulVecLin) : (kerLinearEquivScaleRow A u i v).1 = v.1 := rfl
 
@@ -696,6 +731,7 @@ def kerLinearEquivSwapRows {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (i₁ i₂
       Pi.zero_apply, swapRows_apply]
     exact ⟨fun h a ↦ h (Equiv.swap i₁ i₂ a),
       fun h a ↦ by simpa using h (Equiv.swap i₁ i₂ a)⟩
+
 @[simp] theorem kerLinearEquivSwapRows_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (i₁ i₂ : Fin m) (v : LinearMap.ker A.mulVecLin) :
     (kerLinearEquivSwapRows A i₁ i₂ v).1 = v.1 := rfl
@@ -720,6 +756,7 @@ def kerLinearEquivSwapCols {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) (j₁ j₂
   right_inv v := Subtype.ext <| funext fun j ↦ by simp
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 @[simp] theorem kerLinearEquivSwapCols_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (j₁ j₂ : Fin n) (v : LinearMap.ker A.mulVecLin) :
     (kerLinearEquivSwapCols A j₁ j₂ v).1 = v.1 ∘ Equiv.swap j₁ j₂ := rfl
@@ -732,6 +769,7 @@ def kerLinearEquivInsertZeroRow {m n : ℕ} (A : Matrix (Fin m) (Fin n) R) :
       Pi.zero_apply]
     exact ⟨fun h i ↦ Fin.lastCases (by simp) (fun a ↦ by simpa using h a) i,
       fun h a ↦ by simpa using h a.castSucc⟩
+
 @[simp] theorem kerLinearEquivInsertZeroRow_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (v : LinearMap.ker A.mulVecLin) : (kerLinearEquivInsertZeroRow A v).1 = v.1 := rfl
 
@@ -774,13 +812,16 @@ def kerLinearEquivBorderUnit {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     Fin.lastCases (by simp [dotProduct_add, mul_add]) (fun _ ↦ by simp) j
   map_smul' _ _ := Subtype.ext <| funext fun j ↦
     Fin.lastCases (by simp [dotProduct_smul, smul_eq_mul]; ring) (fun _ ↦ by simp) j
+
 @[simp] theorem kerLinearEquivBorderUnit_apply_castSucc {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (w : Fin n → R) (u : Rˣ) (v : LinearMap.ker A.mulVecLin) (j : Fin n) :
     (kerLinearEquivBorderUnit A w u v).1 j.castSucc = v.1 j := by simp [kerLinearEquivBorderUnit]
+
 @[simp] theorem kerLinearEquivBorderUnit_apply_last {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (w : Fin n → R) (u : Rˣ) (v : LinearMap.ker A.mulVecLin) :
     (kerLinearEquivBorderUnit A w u v).1 (Fin.last n) = -((u⁻¹ : Rˣ) : R) * (w ⬝ᵥ v.1) := by
   simp [kerLinearEquivBorderUnit]
+
 @[simp] theorem kerLinearEquivBorderUnit_symm_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) R)
     (w : Fin n → R) (u : Rˣ) (v : LinearMap.ker (A.borderUnit w u).mulVecLin) (j : Fin n) :
     ((kerLinearEquivBorderUnit A w u).symm v).1 j = v.1 j.castSucc := rfl

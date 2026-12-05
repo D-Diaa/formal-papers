@@ -65,30 +65,40 @@ section KirbyFennRourke
 
 @[simp] theorem finSuccEquiv_inl (m : ℕ) (i : Fin m) :
     finSuccEquiv m (Sum.inl i) = i.castSucc := rfl
+
 @[simp] theorem finSuccEquiv_inr (m : ℕ) (u : Unit) :
     finSuccEquiv m (Sum.inr u) = Fin.last m := rfl
+
 @[simp] theorem finSuccEquiv_symm_castSucc (m : ℕ) (i : Fin m) :
     (finSuccEquiv m).symm i.castSucc = Sum.inl i := by simp [finSuccEquiv]
+
 @[simp] theorem finSuccEquiv_symm_last (m : ℕ) :
     (finSuccEquiv m).symm (Fin.last m) = Sum.inr () := by simp [finSuccEquiv]
 
 /-- Kirby `K₁` blow-up of an integral matrix `A` by an isolated `ε = ±1` unknot component. -/
 def kirbyBlowUp {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℤ :=
   Matrix.fromBlocks A 0 0 (Matrix.of fun _ _ ↦ (ε : ℤ))
+
 theorem kirbyBlowUp_def {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) :
     kirbyBlowUp A ε = Matrix.fromBlocks A 0 0 (Matrix.of fun _ _ ↦ (ε : ℤ)) := by rw [kirbyBlowUp]
+
 @[simp] theorem kirbyBlowUp_apply_inl_inl {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) (i j : n) :
     kirbyBlowUp A ε (Sum.inl i) (Sum.inl j) = A i j := by rw [kirbyBlowUp_def]; rfl
+
 @[simp] theorem kirbyBlowUp_apply_inl_inr {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) (i : n)
     (u : Unit) : kirbyBlowUp A ε (Sum.inl i) (Sum.inr u) = 0 := by rw [kirbyBlowUp_def]; rfl
+
 @[simp] theorem kirbyBlowUp_apply_inr_inl {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) (u : Unit)
     (j : n) : kirbyBlowUp A ε (Sum.inr u) (Sum.inl j) = 0 := by rw [kirbyBlowUp_def]; rfl
+
 @[simp] theorem kirbyBlowUp_apply_inr_inr {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ)
     (u v : Unit) : kirbyBlowUp A ε (Sum.inr u) (Sum.inr v) = (ε : ℤ) := by
   rw [kirbyBlowUp_def]; rfl
+
 theorem kirbyBlowUp_isSymm {n : Type u} {A : Matrix n n ℤ} (hA : A.IsSymm) (ε : ℤˣ) :
     (kirbyBlowUp A ε).IsSymm := by
   rw [kirbyBlowUp_def]; exact hA.fromBlocks (by simp) (Matrix.IsSymm.ext fun _ _ ↦ rfl)
+
 theorem kirbyBlowUp_det {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) (ε : ℤˣ) :
     (kirbyBlowUp A ε).det = A.det * (ε : ℤ) := by
   rw [kirbyBlowUp_def, Matrix.det_fromBlocks_zero₁₂,
@@ -97,12 +107,15 @@ theorem kirbyBlowUp_det {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n
 /-- Elementary handleslide matrix `I + s E_{ij}` for sliding component `i` over `j`. -/
 def handleSlideMatrix {n : Type u} [DecidableEq n] (i j : n) (s : ℤ) : Matrix n n ℤ :=
   1 + Matrix.of fun a b ↦ if a = i ∧ b = j then s else 0
+
 theorem handleSlideMatrix_def {n : Type u} [DecidableEq n] (i j : n) (s : ℤ) :
     handleSlideMatrix i j s = 1 + Matrix.of fun a b ↦ if a = i ∧ b = j then s else 0 := by
   rw [handleSlideMatrix]
+
 @[simp] theorem handleSlideMatrix_apply {n : Type u} [DecidableEq n] (i j a b : n) (s : ℤ) :
     handleSlideMatrix i j s a b = (if a = b then 1 else 0) + (if a = i ∧ b = j then s else 0) := by
   simp [handleSlideMatrix_def, Matrix.one_apply]
+
 theorem handleSlideMatrix_mul_neg {n : Type u} [Fintype n] [DecidableEq n]
     {i j : n} (hij : i ≠ j) (s : ℤ) : handleSlideMatrix i j s * handleSlideMatrix i j (-s) = 1 := by
   let S₁ : Matrix n n ℤ := Matrix.of fun a b ↦ if a = i ∧ b = j then s else 0
@@ -114,6 +127,7 @@ theorem handleSlideMatrix_mul_neg {n : Type u} [Fintype n] [DecidableEq n]
   rw [handleSlideMatrix_def, handleSlideMatrix_def]; change (1 + S₁) * (1 + S₂) = 1
   rw [add_mul, one_mul, mul_add, mul_one, ← add_assoc, add_assoc 1 S₂ S₁, add_comm S₂ S₁, hadd,
     add_zero, hmul, add_zero]
+
 theorem handleSlideMatrix_det_one {n : Type u} [Fintype n] [DecidableEq n]
     {i j : n} (hij : i ≠ j) (s : ℤ) : (handleSlideMatrix i j s).det = 1 := by
   rw [Matrix.det_apply', Finset.sum_eq_single (1 : Equiv.Perm n)]
@@ -135,6 +149,7 @@ theorem handleSlideMatrix_det_one {n : Type u} [Fintype n] [DecidableEq n]
           (by simp [handleSlideMatrix_apply, hσi_ne, hij])
     simp only [handleSlideMatrix_apply] at hprod; simp [hprod]
   · intro h1; exact absurd (Finset.mem_univ 1) h1
+
 theorem isUnit_det_handleSlideMatrix {n : Type u} [Fintype n] [DecidableEq n]
     {i j : n} (hij : i ≠ j) (s : ℤ) : IsUnit (handleSlideMatrix i j s).det := by
   rw [handleSlideMatrix_det_one hij s]; exact isUnit_one
@@ -143,18 +158,22 @@ theorem isUnit_det_handleSlideMatrix {n : Type u} [Fintype n] [DecidableEq n]
 def kirbyHandleSlide {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (i j : n) (s : ℤ) : Matrix n n ℤ :=
   handleSlideMatrix i j s * A * (handleSlideMatrix i j s)ᵀ
+
 theorem kirbyHandleSlide_def {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) (i j : n)
     (s : ℤ) : kirbyHandleSlide A i j s = handleSlideMatrix i j s * A * (handleSlideMatrix i j s)ᵀ :=
   by rw [kirbyHandleSlide]
+
 theorem kirbyHandleSlide_isSymm {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hA : A.IsSymm) (i j : n) (s : ℤ) : (kirbyHandleSlide A i j s).IsSymm := by
   rw [Matrix.IsSymm, kirbyHandleSlide_def, Matrix.transpose_mul, Matrix.transpose_mul,
     Matrix.transpose_transpose, hA.eq, Matrix.mul_assoc]
+
 theorem kirbyHandleSlide_det {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) {i j : n} (hij : i ≠ j) (s : ℤ) :
     (kirbyHandleSlide A i j s).det = A.det := by
   rw [kirbyHandleSlide_def, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose,
     handleSlideMatrix_det_one hij s, one_mul, mul_one]
+
 theorem kirbyHandleSlide_submatrix {n m : Type u} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m] (A : Matrix n n ℤ) (σ : m ≃ n) (i j : n) (s : ℤ) :
     (kirbyHandleSlide A i j s).submatrix σ σ =
@@ -170,29 +189,38 @@ def fennRourkeBlowUp {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ) (ε : ℤ
   Matrix.fromBlocks (A + (ε : ℤ) • Matrix.vecMulVec w w)
     (Matrix.replicateCol Unit ((ε : ℤ) • w)) (Matrix.replicateRow Unit ((ε : ℤ) • w))
     (Matrix.of fun _ _ ↦ (ε : ℤ))
+
 theorem fennRourkeBlowUp_def {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ) (ε : ℤˣ) :
     fennRourkeBlowUp A w ε = Matrix.fromBlocks (A + (ε : ℤ) • Matrix.vecMulVec w w)
       (Matrix.replicateCol Unit ((ε : ℤ) • w)) (Matrix.replicateRow Unit ((ε : ℤ) • w))
       (Matrix.of fun _ _ ↦ (ε : ℤ)) := by rw [fennRourkeBlowUp]
+
 @[simp] theorem fennRourkeBlowUp_apply_inl_inl {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ)
     (ε : ℤˣ) (i j : n) : fennRourkeBlowUp A w ε (Sum.inl i) (Sum.inl j) =
       A i j + (ε : ℤ) * (w i * w j) := by simp [fennRourkeBlowUp_def, Matrix.vecMulVec_apply]
+
 @[simp] theorem fennRourkeBlowUp_apply_inl_inr {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ)
     (ε : ℤˣ) (i : n) (u : Unit) :
     fennRourkeBlowUp A w ε (Sum.inl i) (Sum.inr u) = (ε : ℤ) * w i := by simp [fennRourkeBlowUp_def]
+
 @[simp] theorem fennRourkeBlowUp_apply_inr_inl {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ)
     (ε : ℤˣ) (u : Unit) (j : n) :
     fennRourkeBlowUp A w ε (Sum.inr u) (Sum.inl j) = (ε : ℤ) * w j := by simp [fennRourkeBlowUp_def]
+
 @[simp] theorem fennRourkeBlowUp_apply_inr_inr {n : Type u} (A : Matrix n n ℤ) (w : n → ℤ)
     (ε : ℤˣ) (u v : Unit) : fennRourkeBlowUp A w ε (Sum.inr u) (Sum.inr v) = (ε : ℤ) := by
   rw [fennRourkeBlowUp_def]; rfl
+
 theorem fennRourkeBlowUp_isSymm {n : Type u} {A : Matrix n n ℤ} (hA : A.IsSymm)
     (w : n → ℤ) (ε : ℤˣ) : (fennRourkeBlowUp A w ε).IsSymm := by
   rw [Matrix.IsSymm.ext_iff]; rintro (i | ⟨⟩) (j | ⟨⟩) <;> simp [hA.apply, mul_comm]
+
 @[simp] theorem fennRourkeBlowUp_zero {n : Type u} (A : Matrix n n ℤ) (ε : ℤˣ) :
     fennRourkeBlowUp A 0 ε = kirbyBlowUp A ε := by ext (i | ⟨⟩) (j | ⟨⟩) <;> simp
+
 private theorem int_unit_sq (ε : ℤˣ) : (ε : ℤ) * (ε : ℤ) = 1 := by
   rcases Int.units_eq_one_or ε with rfl | rfl <;> norm_num
+
 private theorem fennRourkeBlowUp_eq_conj_kirbyBlowUp {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (w : n → ℤ) (ε : ℤˣ) : fennRourkeBlowUp A w ε =
       Matrix.fromBlocks 1 (Matrix.replicateCol Unit w) 0 1 * kirbyBlowUp A ε *
@@ -202,6 +230,7 @@ private theorem fennRourkeBlowUp_eq_conj_kirbyBlowUp {n : Type u} [Fintype n] [D
   · simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply, mul_comm]
   · simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply]
   · simp [Matrix.mul_apply, Fintype.sum_sum_type]
+
 theorem fennRourkeBlowUp_det {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (w : n → ℤ) (ε : ℤˣ) : (fennRourkeBlowUp A w ε).det = A.det * (ε : ℤ) := by
   rw [fennRourkeBlowUp_eq_conj_kirbyBlowUp]
@@ -225,23 +254,31 @@ inductive Kirby12Step :
 def Kirby12Equiv :
     (Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) →
     (Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) → Prop := Relation.EqvGen Kirby12Step
+
 theorem kirby12Equiv_def : Kirby12Equiv = Relation.EqvGen Kirby12Step := by rw [Kirby12Equiv]
+
 theorem kirby12Equiv_equivalence : Equivalence Kirby12Equiv := Relation.EqvGen.is_equivalence _
+
 theorem kirby12Equiv_refl (X : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) :
     Kirby12Equiv X X := Relation.EqvGen.refl X
+
 theorem kirby12Equiv_symm {X Y : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}}
     (h : Kirby12Equiv X Y) : Kirby12Equiv Y X := Relation.EqvGen.symm X Y h
+
 theorem kirby12Equiv_trans {X Y Z : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}}
     (hXY : Kirby12Equiv X Y) (hYZ : Kirby12Equiv Y Z) : Kirby12Equiv X Z :=
   Relation.EqvGen.trans X Y Z hXY hYZ
+
 theorem kirby12Equiv_blowUp (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.IsSymm) (ε : ℤˣ) :
     Kirby12Equiv ⟨m, ⟨A, hA⟩⟩ ⟨m + 1, ⟨(kirbyBlowUp A ε).reindex (finSuccEquiv m)
       (finSuccEquiv m), (kirbyBlowUp_isSymm hA ε).reindex (finSuccEquiv m)⟩⟩ :=
   Relation.EqvGen.rel _ _ (Kirby12Step.blowUp m A hA ε)
+
 theorem kirby12Equiv_handleSlide (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.IsSymm)
     (i j : Fin m) (hij : i ≠ j) (s : ℤ) : Kirby12Equiv ⟨m, ⟨A, hA⟩⟩
       ⟨m, ⟨kirbyHandleSlide A i j s, kirbyHandleSlide_isSymm hA i j s⟩⟩ :=
   Relation.EqvGen.rel _ _ (Kirby12Step.handleSlide m A hA i j hij s)
+
 theorem kirby12Equiv_perm (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.IsSymm)
     (σ : Equiv.Perm (Fin m)) : Kirby12Equiv ⟨m, ⟨A, hA⟩⟩ ⟨m, ⟨A.submatrix σ σ, hA.submatrix σ⟩⟩ :=
   Relation.EqvGen.rel _ _ (Kirby12Step.perm m A hA σ)
@@ -261,22 +298,29 @@ inductive FennRourkeStep :
 def FennRourkeEquiv :
     (Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) →
     (Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) → Prop := Relation.EqvGen FennRourkeStep
+
 theorem fennRourkeEquiv_def : FennRourkeEquiv = Relation.EqvGen FennRourkeStep := by
   rw [FennRourkeEquiv]
+
 theorem fennRourkeEquiv_equivalence : Equivalence FennRourkeEquiv :=
   Relation.EqvGen.is_equivalence FennRourkeStep
+
 theorem fennRourkeEquiv_refl (X : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}) :
     FennRourkeEquiv X X := Relation.EqvGen.refl X
+
 theorem fennRourkeEquiv_symm {X Y : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}}
     (h : FennRourkeEquiv X Y) : FennRourkeEquiv Y X := Relation.EqvGen.symm X Y h
+
 theorem fennRourkeEquiv_trans {X Y Z : Σ m : ℕ, {A : Matrix (Fin m) (Fin m) ℤ // A.IsSymm}}
     (hXY : FennRourkeEquiv X Y) (hYZ : FennRourkeEquiv Y Z) : FennRourkeEquiv X Z :=
   Relation.EqvGen.trans X Y Z hXY hYZ
+
 theorem fennRourkeEquiv_blowUp (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.IsSymm)
     (w : Fin m → ℤ) (ε : ℤˣ) : FennRourkeEquiv ⟨m, ⟨A, hA⟩⟩
       ⟨m + 1, ⟨(fennRourkeBlowUp A w ε).reindex (finSuccEquiv m) (finSuccEquiv m),
         (fennRourkeBlowUp_isSymm hA w ε).reindex (finSuccEquiv m)⟩⟩ :=
   Relation.EqvGen.rel _ _ (FennRourkeStep.blowUp m A hA w ε)
+
 theorem fennRourkeEquiv_perm (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.IsSymm)
     (σ : Equiv.Perm (Fin m)) : FennRourkeEquiv ⟨m, ⟨A, hA⟩⟩
       ⟨m, ⟨A.submatrix σ σ, hA.submatrix σ⟩⟩ :=
@@ -284,10 +328,12 @@ theorem fennRourkeEquiv_perm (m : ℕ) (A : Matrix (Fin m) (Fin m) ℤ) (hA : A.
 
 private def upperShear {m : ℕ} (f : Fin m → ℤ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   (Matrix.fromBlocks 1 (Matrix.replicateCol Unit f) 0 1).reindex (finSuccEquiv m) (finSuccEquiv m)
+
 private theorem upperShear_zero (m : ℕ) : upperShear (0 : Fin m → ℤ) = 1 := by
   ext a b; refine Fin.lastCases ?_ ?_ a <;> refine Fin.lastCases ?_ ?_ b <;>
     simp [upperShear, Matrix.one_apply, Fin.castSucc_inj, Fin.castSucc_ne_last,
       (Fin.castSucc_ne_last _).symm]
+
 private theorem handleSlideMatrix_mul_upperShear {m : ℕ} (f : Fin m → ℤ) (k : Fin m) (s : ℤ) :
     handleSlideMatrix k.castSucc (Fin.last m) s * upperShear f =
       upperShear (f + Pi.single k s) := by
@@ -446,11 +492,13 @@ private noncomputable def iterFennRourke {m : ℕ} (A : Matrix (Fin m) (Fin m) �
   | k + 1 => (fennRourkeBlowUp (iterFennRourke A v ε k)
       (fun r ↦ if h : (r : ℕ) < m then v ⟨r, h⟩ else 0) ε).reindex
         (finSuccEquiv (m + k)) (finSuccEquiv (m + k))
+
 private theorem iterFennRourke_isSymm {m : ℕ} {A : Matrix (Fin m) (Fin m) ℤ} (hA : A.IsSymm)
     (v : Fin m → ℤ) (ε : ℤˣ) (k : ℕ) : (iterFennRourke A v ε k).IsSymm := by
   induction k with
   | zero => exact hA
   | succ k ih => exact (fennRourkeBlowUp_isSymm ih _ ε).reindex (finSuccEquiv (m + k))
+
 private theorem fennRourkeEquiv_iterFennRourke {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ)
     (hA : A.IsSymm) (v : Fin m → ℤ) (ε : ℤˣ) (k : ℕ) : FennRourkeEquiv ⟨m, ⟨A, hA⟩⟩
       ⟨m + k, ⟨iterFennRourke A v ε k, iterFennRourke_isSymm hA v ε k⟩⟩ := by
@@ -458,6 +506,7 @@ private theorem fennRourkeEquiv_iterFennRourke {m : ℕ} (A : Matrix (Fin m) (Fi
   | zero => exact fennRourkeEquiv_refl ⟨m, ⟨A, hA⟩⟩
   | succ k ih => exact fennRourkeEquiv_trans ih (fennRourkeEquiv_blowUp (m + k)
       (iterFennRourke A v ε k) (iterFennRourke_isSymm hA v ε k) _ ε)
+
 private theorem iterFennRourke_apply_castAdd {m : ℕ} (A : Matrix (Fin m) (Fin m) ℤ) (j : Fin m)
     (ε : ℤˣ) (k : ℕ) : iterFennRourke A (Pi.single j (1 : ℤ)) ε k (Fin.castAdd k j)
       (Fin.castAdd k j) = A j j + (k : ℤ) * (ε : ℤ) := by
@@ -569,51 +618,64 @@ section DiscriminantAndSignature
 /-- The discriminant linking group `(n → ℤ) ⧸ LinearMap.range A.mulVecLin`. -/
 abbrev linkingCokernel {n : Type u} [Fintype n] (A : Matrix n n ℤ) : Type u :=
   (n → ℤ) ⧸ LinearMap.range A.mulVecLin
+
 private lemma det_map_intCast {n : Type u} [Fintype n] [DecidableEq n] (R : Type*) [CommRing R]
     (A : Matrix n n ℤ) : (A.map (Int.cast : ℤ → R)).det = (A.det : R) := by
   simpa using ((Int.castRingHom R).map_det A).symm
+
 private lemma isUnit_det_map_rat {n : Type u} [Fintype n] [DecidableEq n] {A : Matrix n n ℤ}
     (hdet : A.det ≠ 0) : IsUnit (A.map (Int.cast : ℤ → ℚ)).det := by
   rw [isUnit_iff_ne_zero, det_map_intCast]; exact Int.cast_ne_zero.mpr hdet
+
 private noncomputable def linkingPairingRaw {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (x y : n → ℤ) : AddCircle (1 : ℚ) := (((Int.cast ∘ x : n → ℚ) ⬝ᵥ
     ((A.map (Int.cast : ℤ → ℚ))⁻¹ *ᵥ (Int.cast ∘ y : n → ℚ)) : ℚ) : AddCircle (1 : ℚ))
+
 private theorem int_cast_comp_add {n : Type u} (x y : n → ℤ) :
     (Int.cast ∘ (x + y) : n → ℚ) = (Int.cast ∘ x) + (Int.cast ∘ y) := by ext i; simp
+
 private theorem int_cast_comp_mulVec {n : Type u} [Fintype n] (A : Matrix n n ℤ) (v : n → ℤ) :
     (Int.cast ∘ (A *ᵥ v) : n → ℚ) = (A.map Int.cast : Matrix n n ℚ) *ᵥ (Int.cast ∘ v) := by
   ext i; simp [Matrix.mulVec, dotProduct]
+
 private theorem rat_matrix_isSymm_inv {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hSymm : A.IsSymm) : ((A.map (Int.cast : ℤ → ℚ))⁻¹).IsSymm := by
   rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, (hSymm.map Int.cast).eq]
+
 private theorem linkingPairingRaw_range_right {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hdet : A.det ≠ 0) (x v : n → ℤ) : linkingPairingRaw A x (A *ᵥ v) = 0 := by
   rw [linkingPairingRaw, int_cast_comp_mulVec, mulVec_mulVec,
     Matrix.nonsing_inv_mul _ (isUnit_det_map_rat hdet), one_mulVec, show (Int.cast ∘ x : n → ℚ) ⬝ᵥ
       (Int.cast ∘ v : n → ℚ) = ((x ⬝ᵥ v : ℤ) : ℚ) by simp [dotProduct], AddCircle.coe_eq_zero_iff]
   exact ⟨x ⬝ᵥ v, by simp⟩
+
 private theorem linkingPairingRaw_symm {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hSymm : A.IsSymm) (x y : n → ℤ) :
     linkingPairingRaw A x y = linkingPairingRaw A y x := by
   simp only [linkingPairingRaw]; rw [(rat_matrix_isSymm_inv hSymm).dotProduct_mulVec_comm]
+
 private noncomputable def quotLiftAdd {n : Type u} [Fintype n] {G : Type*} [AddCommGroup G]
     (A : Matrix n n ℤ) (f : (n → ℤ) →+ G) (hf : ∀ v : n → ℤ, f (A *ᵥ v) = 0) :
     linkingCokernel A →+ G := QuotientAddGroup.lift (LinearMap.range A.mulVecLin).toAddSubgroup f
   fun _ hx ↦ by obtain ⟨v, rfl⟩ := hx; exact hf v
+
 private theorem quotLiftAdd_mk {n : Type u} [Fintype n] {G : Type*} [AddCommGroup G]
     (A : Matrix n n ℤ) (f : (n → ℤ) →+ G) (hf : ∀ v : n → ℤ, f (A *ᵥ v) = 0) (x : n → ℤ) :
     quotLiftAdd A f hf (Submodule.Quotient.mk x) = f x := by
   rw [← Submodule.Quotient.quotientAddGroupMk_eq_mk]; rfl
+
 private noncomputable def linkingPairingHomLeft {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (hdet : A.det ≠ 0) (x : n → ℤ) : linkingCokernel A →+ AddCircle (1 : ℚ) :=
   quotLiftAdd A (AddMonoidHom.mk ⟨linkingPairingRaw A x,
     by simpa using linkingPairingRaw_range_right hdet x 0⟩ fun y₁ y₂ ↦ by
       simp only [linkingPairingRaw, int_cast_comp_add, mulVec_add, dotProduct_add,
         AddCircle.coe_add]) (linkingPairingRaw_range_right hdet x)
+
 private theorem linkingPairingHomLeft_mk {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (hdet : A.det ≠ 0) (x y : n → ℤ) :
     linkingPairingHomLeft A hdet x (Submodule.Quotient.mk y) = linkingPairingRaw A x y := by
   rw [linkingPairingHomLeft, quotLiftAdd_mk]; rfl
+
 /-- The discriminant linking form `λ_A : coker(A) × coker(A) → ℚ/ℤ` of a nondegenerate
 symmetric integral matrix `A`. -/
 noncomputable def discriminantLinkingForm {n : Type u} [Fintype n] [DecidableEq n]
@@ -628,6 +690,7 @@ noncomputable def discriminantLinkingForm {n : Type u} [Fintype n] [DecidableEq 
       change linkingPairingHomLeft A hdet (A *ᵥ u) (Submodule.Quotient.mk y₀) = 0
       rw [linkingPairingHomLeft_mk, linkingPairingRaw_symm hSymm,
         linkingPairingRaw_range_right hdet]
+
 @[simp] theorem discriminantLinkingForm_mk {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (hSymm : A.IsSymm) (hdet : A.det ≠ 0) (x y : n → ℤ) :
     discriminantLinkingForm A hSymm hdet (Submodule.Quotient.mk x) (Submodule.Quotient.mk y) =
@@ -636,12 +699,14 @@ noncomputable def discriminantLinkingForm {n : Type u} [Fintype n] [DecidableEq 
   rw [discriminantLinkingForm, quotLiftAdd_mk]
   change linkingPairingHomLeft A hdet x (Submodule.Quotient.mk y) = _
   rw [linkingPairingHomLeft_mk, linkingPairingRaw]
+
 theorem discriminantLinkingForm_symm {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (hSymm : A.IsSymm) (hdet : A.det ≠ 0) (x y : linkingCokernel A) :
     discriminantLinkingForm A hSymm hdet x y = discriminantLinkingForm A hSymm hdet y x := by
   induction x using Submodule.Quotient.induction_on with | H x₀ =>
   induction y using Submodule.Quotient.induction_on with | H y₀ =>
   simp only [discriminantLinkingForm_mk]; exact linkingPairingRaw_symm hSymm x₀ y₀
+
 theorem discriminantLinkingForm_nondegenerate {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) (hSymm : A.IsSymm) (hdet : A.det ≠ 0) {x : linkingCokernel A}
     (hx : ∀ y : linkingCokernel A, discriminantLinkingForm A hSymm hdet x y = 0) : x = 0 := by
@@ -663,31 +728,40 @@ theorem discriminantLinkingForm_nondegenerate {n : Type u} [Fintype n] [Decidabl
 
 private noncomputable def symmRealPart {n : Type u} (A : Matrix n n ℤ) : Matrix n n ℝ :=
   (1 / 2 : ℝ) • (A.map (Int.cast : ℤ → ℝ) + (A.map (Int.cast : ℤ → ℝ))ᵀ)
+
 private lemma symmRealPart_isHermitian {n : Type u} (A : Matrix n n ℤ) :
     (symmRealPart A).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr ((Matrix.isSymm_add_transpose_self _).smul (1 / 2 : ℝ))
+
 /-- Positive index of inertia `b_+(A)` via `Matrix.IsHermitian.eigenvalues`. -/
 noncomputable def posInertia {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) : ℕ :=
   (Finset.univ.filter fun i ↦ 0 < (symmRealPart_isHermitian A).eigenvalues i).card
+
 /-- Negative index of inertia `b_-(A)` via `Matrix.IsHermitian.eigenvalues`. -/
 noncomputable def negInertia {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) : ℕ :=
   (Finset.univ.filter fun i ↦ (symmRealPart_isHermitian A).eigenvalues i < 0).card
+
 /-- Sylvester signature `σ(A) = b_+(A) - b_-(A)` of an integral matrix. -/
 noncomputable def matrixSignature {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :
     ℤ := (posInertia A : ℤ) - (negInertia A : ℤ)
+
 theorem matrixSignature_def {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :
     matrixSignature A = (posInertia A : ℤ) - (negInertia A : ℤ) := by rw [matrixSignature]
+
 private theorem symmPart_real_eq_of_isSymm {n : Type u} {A : Matrix n n ℤ} (hSymm : A.IsSymm) :
     symmRealPart A = A.map (Int.cast : ℤ → ℝ) := by
   rw [symmRealPart, (hSymm.map (Int.cast : ℤ → ℝ)).eq]; ext i j; simp; ring
+
 private lemma filter_eigs_eq_of_mat_eq {n : Type u} [Fintype n] [DecidableEq n]
     {M N : Matrix n n ℝ} (hMN : M = N) (hM : M.IsHermitian) (hN : N.IsHermitian)
     (p : ℝ → Prop) [DecidablePred p] : (Finset.univ.filter fun i ↦ p (hM.eigenvalues i)).card =
       (Finset.univ.filter fun i ↦ p (hN.eigenvalues i)).card := by subst hMN; rfl
+
 theorem posInertia_of_isSymm {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hSymm : A.IsSymm) : posInertia A = (Finset.univ.filter fun i ↦
       0 < (Matrix.isHermitian_iff_isSymm.mpr (hSymm.map (Int.cast : ℤ → ℝ))).eigenvalues i).card :=
   by rw [posInertia]; exact filter_eigs_eq_of_mat_eq (symmPart_real_eq_of_isSymm hSymm) _ _ (0 < ·)
+
 theorem negInertia_of_isSymm {n : Type u} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℤ} (hSymm : A.IsSymm) : negInertia A = (Finset.univ.filter fun i ↦
       (Matrix.isHermitian_iff_isSymm.mpr (hSymm.map (Int.cast : ℤ → ℝ))).eigenvalues i < 0).card :=
@@ -710,11 +784,13 @@ private theorem realHermitian_equiv_weightedSumSquares {n : Type u} [Fintype n] 
     simpa [RCLike.ofReal_real_eq_id, Function.comp_def] using hconj
   rw [← Matrix.toQuadraticForm'_diagonal, ← hdiag]
   exact ⟨(Matrix.isometryEquivCongr hUT_det S).symm⟩
+
 private theorem symmRealPart_toQuadraticForm' {n : Type u} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℤ) :
     (symmRealPart A).toQuadraticForm' = (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   ext x; simp only [symmRealPart, Matrix.toQuadraticForm'_smul, Matrix.toQuadraticForm'_add,
     Matrix.toQuadraticForm'_transpose, smul_apply, add_apply, smul_eq_mul]; ring
+
 private theorem posInertia_eq_sigPos {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :
     posInertia A = _root_.sigPos (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hsig := QuadraticForm.sigPos_of_equiv_weightedSumSquares
@@ -722,6 +798,7 @@ private theorem posInertia_eq_sigPos {n : Type u} [Fintype n] [DecidableEq n] (A
   rw [show posInertia A = ({i : n | 0 < (symmRealPart_isHermitian A).eigenvalues i} : Set n).ncard
     by rw [Set.ncard_eq_toFinset_card', posInertia]; congr 1; ext i; simp,
     ← hsig, symmRealPart_toQuadraticForm']
+
 private theorem negInertia_eq_sigNeg {n : Type u} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :
     negInertia A = _root_.sigNeg (A.map (Int.cast : ℤ → ℝ)).toQuadraticForm' := by
   have hsig := QuadraticForm.sigNeg_of_equiv_weightedSumSquares
@@ -729,6 +806,7 @@ private theorem negInertia_eq_sigNeg {n : Type u} [Fintype n] [DecidableEq n] (A
   rw [show negInertia A = ({i : n | (symmRealPart_isHermitian A).eigenvalues i < 0} : Set n).ncard
     by rw [Set.ncard_eq_toFinset_card', negInertia]; congr 1; ext i; simp,
     ← hsig, symmRealPart_toQuadraticForm']
+
 private theorem congr_real_isometry {n : Type u} [Fintype n] [DecidableEq n]
     {P : Matrix n n ℤ} (hP : IsUnit P.det) (A : Matrix n n ℤ) :
     ((P * A * Pᵀ).map (Int.cast : ℤ → ℝ)).toQuadraticForm'.Equivalent
@@ -743,14 +821,17 @@ private theorem congr_real_isometry {n : Type u} [Fintype n] [DecidableEq n]
 theorem posInertia_congr {n : Type u} [Fintype n] [DecidableEq n] {P : Matrix n n ℤ}
     (hP : IsUnit P.det) (A : Matrix n n ℤ) : posInertia (P * A * Pᵀ) = posInertia A := by
   rw [posInertia_eq_sigPos, posInertia_eq_sigPos]; exact (congr_real_isometry hP A).sigPos_eq
+
 /-- **Sylvester's law of inertia for unimodular congruence**: `negInertia` is invariant. -/
 theorem negInertia_congr {n : Type u} [Fintype n] [DecidableEq n] {P : Matrix n n ℤ}
     (hP : IsUnit P.det) (A : Matrix n n ℤ) : negInertia (P * A * Pᵀ) = negInertia A := by
   rw [negInertia_eq_sigNeg, negInertia_eq_sigNeg]; exact (congr_real_isometry hP A).sigNeg_eq
+
 /-- **Sylvester's law of inertia**: `matrixSignature` is invariant under unimodular congruence. -/
 theorem matrixSignature_congr {n : Type u} [Fintype n] [DecidableEq n] {P : Matrix n n ℤ}
     (hP : IsUnit P.det) (A : Matrix n n ℤ) : matrixSignature (P * A * Pᵀ) = matrixSignature A := by
   rw [matrixSignature_def, matrixSignature_def, posInertia_congr hP, negInertia_congr hP]
+
 theorem matrixSignature_submatrix_equiv {n m : Type u} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m] (e : m ≃ n) (A : Matrix n n ℤ) :
     matrixSignature (A.submatrix e e) = matrixSignature A := by
@@ -803,6 +884,7 @@ theorem kirby12Equiv_det_ne_zero_iff {X Y : Σ m : ℕ, {A : Matrix (Fin m) (Fin
 
 private noncomputable def mkCokernelHom {n : Type u} [Fintype n] (A : Matrix n n ℤ) :
     (n → ℤ) →+ linkingCokernel A := (LinearMap.range A.mulVecLin).mkQ.toAddMonoidHom
+
 private lemma quotLift_comp_mk_zero {n m : Type u} [Fintype n] [Fintype m]
     {A : Matrix n n ℤ} {B : Matrix m m ℤ} (f : (n → ℤ) →+ (m → ℤ))
     (hf : ∀ v, ∃ w, f (A *ᵥ v) = B *ᵥ w) (v : n → ℤ) :
@@ -810,6 +892,7 @@ private lemma quotLift_comp_mk_zero {n m : Type u} [Fintype n] [Fintype m]
   obtain ⟨w, hw⟩ := hf v; rw [AddMonoidHom.comp_apply]
   change Submodule.Quotient.mk (f (A *ᵥ v)) = 0; rw [hw, Submodule.Quotient.mk_eq_zero]
   exact ⟨w, rfl⟩
+
 private noncomputable def linkingCokernelEquiv {n m : Type u} [Fintype n] [Fintype m]
     {A : Matrix n n ℤ} {B : Matrix m m ℤ} (f : (n → ℤ) →+ (m → ℤ)) (g : (m → ℤ) →+ (n → ℤ))
     (hf : ∀ v, ∃ w, f (A *ᵥ v) = B *ᵥ w) (hg : ∀ w, ∃ v, g (B *ᵥ w) = A *ᵥ v)
@@ -833,6 +916,7 @@ private noncomputable def linkingCokernelEquiv {n m : Type u} [Fintype n] [Finty
       change Submodule.Quotient.mk (f (g y₀)) = Submodule.Quotient.mk y₀
       rw [Submodule.Quotient.eq]; exact ⟨w, hw.symm⟩,
     map_add' := fwd.map_add }
+
 private theorem linkingCokernelEquiv_mk {n m : Type u} [Fintype n] [Fintype m]
     {A : Matrix n n ℤ} {B : Matrix m m ℤ} (f : (n → ℤ) →+ (m → ℤ)) (g : (m → ℤ) →+ (n → ℤ))
     (hf : ∀ v, ∃ w, f (A *ᵥ v) = B *ᵥ w) (hg : ∀ w, ∃ v, g (B *ᵥ w) = A *ᵥ v)
@@ -1037,22 +1121,30 @@ section CharacteristicSublinksAndSpin
 /-- Mod-2 reduction of an integral linking matrix. -/
 def modTwoMatrix {n : Type u} (A : Matrix n n ℤ) : Matrix n n (ZMod 2) :=
   A.map (Int.cast : ℤ → ZMod 2)
+
 theorem modTwoMatrix_def {n : Type u} (A : Matrix n n ℤ) :
     modTwoMatrix A = A.map (Int.cast : ℤ → ZMod 2) := by rw [modTwoMatrix]
+
 @[simp] theorem modTwoMatrix_apply {n : Type u} (A : Matrix n n ℤ) (i j : n) :
     modTwoMatrix A i j = (A i j : ZMod 2) := by rw [modTwoMatrix_def]; rfl
+
 theorem modTwoMatrix_isSymm {n : Type u} {A : Matrix n n ℤ} (hA : A.IsSymm) :
     (modTwoMatrix A).IsSymm := by rw [modTwoMatrix_def]; exact hA.map (Int.cast : ℤ → ZMod 2)
+
 /-- Characteristic sublinks of `A` mod 2: `{x | modTwoMatrix A *ᵥ x = diag(A) mod 2}`. -/
 def characteristicSublinks {n : Type u} [Fintype n] (A : Matrix n n ℤ) : Set (n → ZMod 2) :=
   {x : n → ZMod 2 | modTwoMatrix A *ᵥ x = fun i ↦ (A i i : ZMod 2)}
+
 theorem characteristicSublinks_def {n : Type u} [Fintype n] (A : Matrix n n ℤ) :
     characteristicSublinks A = {x : n → ZMod 2 | modTwoMatrix A *ᵥ x = fun i ↦ (A i i : ZMod 2)} :=
   by rw [characteristicSublinks]
+
 @[simp] theorem mem_characteristicSublinks_iff {n : Type u} [Fintype n] (A : Matrix n n ℤ)
     (x : n → ZMod 2) : x ∈ characteristicSublinks A ↔
       modTwoMatrix A *ᵥ x = fun i ↦ (A i i : ZMod 2) := by rw [characteristicSublinks_def]; rfl
+
 private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> rfl
+
 private theorem zmod2_mul_self (a : ZMod 2) : a * a = a := by fin_cases a <;> rfl
 
 /-- **Quadratic Wu identity mod 2**: `x ⬝ᵥ (modTwoMatrix A *ᵥ x) = x ⬝ᵥ diag(A mod 2)`. -/
@@ -1170,6 +1262,7 @@ theorem natCard_ker_eq_natCard_cokernel_modTwo {n : Type u} [Fintype n] (A : Mat
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := LinearMap.ker (modTwoMatrix A).mulVecLin),
     Module.natCard_eq_pow_finrank (K := ZMod 2)
       (V := (n → ZMod 2) ⧸ LinearMap.range (modTwoMatrix A).mulVecLin), hfin]
+
 theorem natCard_characteristicSublinks {n : Type u} [Fintype n] {A : Matrix n n ℤ}
     (hSymm : A.IsSymm) : Nat.card (characteristicSublinks A) =
       Nat.card ((n → ZMod 2) ⧸ LinearMap.range (modTwoMatrix A).mulVecLin) := by
@@ -1198,22 +1291,28 @@ end CharacteristicSublinksAndSpin
 section NonVacuityWitnesses
 private theorem oneByOne_isSymm (a : ℤ) : (!![a] : Matrix (Fin 1) (Fin 1) ℤ).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ by fin_cases i; fin_cases j; rfl
+
 private lemma fin2_isSymm (a b c : ℤ) : (!![a, b; b, c] : Matrix (Fin 2) (Fin 2) ℤ).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ by fin_cases i <;> fin_cases j <;> rfl
+
 private lemma fin3_isSymm (a b c d e f : ℤ) :
     (!![a, b, c; b, d, e; c, e, f] : Matrix (Fin 3) (Fin 3) ℤ).IsSymm :=
   Matrix.IsSymm.ext fun i j ↦ by fin_cases i <;> fin_cases j <;> rfl
+
 private lemma kirby12_blowUp_eq {m : ℕ} {A : Matrix (Fin m) (Fin m) ℤ} (hA : A.IsSymm)
     {B : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ} (hB : B.IsSymm) (ε : ℤˣ)
     (heq : Matrix.reindex (finSuccEquiv m) (finSuccEquiv m) (kirbyBlowUp A ε) = B) :
     Kirby12Equiv ⟨m, ⟨A, hA⟩⟩ ⟨m + 1, ⟨B, hB⟩⟩ := by simpa [heq] using kirby12Equiv_blowUp m A hA ε
+
 private lemma kirby12_slide_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℤ} (hA : A.IsSymm)
     (hB : B.IsSymm) (i j : Fin m) (hij : i ≠ j) (s : ℤ) (heq : kirbyHandleSlide A i j s = B) :
     Kirby12Equiv ⟨m, ⟨A, hA⟩⟩ ⟨m, ⟨B, hB⟩⟩ := by
   simpa [heq] using kirby12Equiv_handleSlide m A hA i j hij s
+
 private lemma kirby12_perm_eq {m : ℕ} {A B : Matrix (Fin m) (Fin m) ℤ} (hA : A.IsSymm)
     (hB : B.IsSymm) (σ : Equiv.Perm (Fin m)) (heq : A.submatrix σ σ = B) :
     Kirby12Equiv ⟨m, ⟨A, hA⟩⟩ ⟨m, ⟨B, hB⟩⟩ := by simpa [heq] using kirby12Equiv_perm m A hA σ
+
 /-- Non-vacuity witness 1: the `1×1` matrix `(1)` (`S³`). -/
 theorem witnessS3OneByOne :
     let A : Matrix (Fin 1) (Fin 1) ℤ := !![1]

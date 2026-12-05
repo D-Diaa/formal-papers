@@ -310,12 +310,14 @@ noncomputable def bilinearBaseChange (L : Type u) [Field L] [Algebra K L]
             (fun _ _ ha hb ↦ by simp only [map_add, ha, hb]) }
       map_add' := fun _ _ ↦ by ext z; simp [add_smul]
       map_smul' := fun _ _ ↦ by ext z; simp [mul_smul] }
+
 @[simp] lemma bilinearBaseChange_tmul (L : Type u) [Field L] [Algebra K L]
     {M₁ M₂ M₃ : Type u} [AddCommGroup M₁] [Module K M₁] [AddCommGroup M₂] [Module K M₂]
     [AddCommGroup M₃] [Module K M₃] (f : M₁ →ₗ[K] M₂ →ₗ[K] M₃)
     (c₁ c₂ : L) (m₁ : M₁) (m₂ : M₂) :
     bilinearBaseChange L f (c₁ ⊗ₜ[K] m₁) (c₂ ⊗ₜ[K] m₂) = (c₁ * c₂) ⊗ₜ[K] f m₁ m₂ := by
   simp [bilinearBaseChange, TensorProduct.smul_tmul']
+
 @[reducible] noncomputable def baseChange (L : Type u) [Field L] [Algebra K L] :
     StandardGradedGen L n where
   U := L ⊗[K] G.U
@@ -334,18 +336,22 @@ noncomputable def bilinearBaseChange (L : Type u) [Field L] [Algebra K L]
       (motive := fun w ↦ c ⊗ₜ[K] w ∈ _) (G.span_succ p ▸ Submodule.mem_top)
       (fun j _ ⟨v, hv⟩ ↦ hv ▸ Submodule.mem_iSup_of_mem j ⟨c ⊗ₜ[K] v, by simp⟩) (by simp)
       (fun _ _ ha hb ↦ by rw [TensorProduct.tmul_add]; exact add_mem ha hb)) (fun _ _ ↦ add_mem)
+
 lemma finrank_baseChange_V (L : Type u) [Field L] [Algebra K L] (p : ℕ) :
     Module.finrank L ((G.baseChange L).V p) = Module.finrank K (G.V p) := Module.finrank_baseChange
 section MapBaseChange
 variable {L₁ L₂ : Type u} [Field L₁] [Field L₂] [Algebra K L₁] [Algebra K L₂]
 noncomputable def mapBaseChange (e : L₁ ≃ₐ[K] L₂) {M : Type u} [AddCommGroup M] [Module K M] :
     (L₁ ⊗[K] M) →ₗ[K] (L₂ ⊗[K] M) := TensorProduct.map e.toLinearMap LinearMap.id
+
 @[simp] lemma mapBaseChange_tmul (e : L₁ ≃ₐ[K] L₂) {M : Type u} [AddCommGroup M] [Module K M]
     (c : L₁) (m : M) : mapBaseChange e (c ⊗ₜ[K] m) = e c ⊗ₜ[K] m := rfl
+
 lemma mapBaseChange_surjective (e : L₁ ≃ₐ[K] L₂) {M : Type u} [AddCommGroup M] [Module K M] :
     Function.Surjective (mapBaseChange e : (L₁ ⊗[K] M) → (L₂ ⊗[K] M)) := fun z ↦
   ⟨mapBaseChange e.symm z, TensorProduct.inductionOn z (fun _ _ ↦ by simp)
     (fun _ _ ha hb ↦ by simp only [map_add, ha, hb])⟩
+
 lemma mapBaseChange_act (e : L₁ ≃ₐ[K] L₂) (p : ℕ) (u : L₁ ⊗[K] G.U) (v : L₁ ⊗[K] G.V p) :
     mapBaseChange e ((G.baseChange L₁).act p u v) =
       (G.baseChange L₂).act p (mapBaseChange e u) (mapBaseChange e v) :=
@@ -359,9 +365,11 @@ variable (L₁ L₂ : Type u) [Field L₁] [Field L₂] [Algebra K L₁] [Algebr
 noncomputable def baseChangeTowerEquiv {M : Type u} [AddCommGroup M] [Module K M] :
     (L₂ ⊗[L₁] (L₁ ⊗[K] M)) ≃ₗ[L₂] (L₂ ⊗[K] M) :=
   TensorProduct.AlgebraTensorModule.cancelBaseChange K L₁ L₂ L₂ M
+
 @[simp] lemma baseChangeTowerEquiv_tmul {M : Type u} [AddCommGroup M] [Module K M]
     (c₂ : L₂) (c₁ : L₁) (m : M) :
     baseChangeTowerEquiv L₁ L₂ (c₂ ⊗ₜ[L₁] (c₁ ⊗ₜ[K] m)) = (c₁ • c₂) ⊗ₜ[K] m := rfl
+
 lemma baseChangeTowerEquiv_act (p : ℕ) (u : L₂ ⊗[L₁] (L₁ ⊗[K] G.U))
     (v : L₂ ⊗[L₁] (L₁ ⊗[K] G.V p)) :
     baseChangeTowerEquiv L₁ L₂ (((G.baseChange L₁).baseChange L₂).act p u v) =
@@ -398,17 +406,21 @@ end BaseChangeTower
       (G.span_succ p ▸ Submodule.mem_top)
       (fun j _ ⟨v, hv⟩ ↦ hv ▸ Submodule.mem_iSup_of_mem j ⟨Submodule.Quotient.mk v, rfl⟩)
       (zero_mem _) (fun _ _ ha hb ↦ by rw [Submodule.Quotient.mk_add]; exact add_mem ha hb)
+
 noncomputable def yImageSubmodule (y : G.U) : ∀ p : ℕ, Submodule K (G.V p)
   | 0 => ⊥
   | p + 1 => LinearMap.range (G.act p y)
+
 @[reducible] noncomputable def quotByForm (y : G.U) : StandardGradedGen K n :=
   G.quotBySubmodules (G.yImageSubmodule y) fun p u ↦ by
     cases p with
     | zero => simp [yImageSubmodule]
     | succ p' => rintro _ ⟨v, rfl⟩; exact ⟨G.act p' u v, (G.act_comm p' u y v).symm⟩
+
 @[reducible] noncomputable def colonQuotByForm (y : G.U) : StandardGradedGen K n :=
   G.quotBySubmodules (fun p ↦ LinearMap.ker (G.act p y)) fun p u v hv ↦ by
     rw [Submodule.mem_comap, LinearMap.mem_ker, G.act_comm, LinearMap.mem_ker.mp hv, map_zero]
+
 lemma finrank_succ_eq_colonQuot_add_quot (y : G.U) (p : ℕ) :
     Module.finrank K (G.V (p + 1)) =
       Module.finrank K ((G.colonQuotByForm y).V p) +
@@ -418,6 +430,7 @@ lemma finrank_succ_eq_colonQuot_add_quot (y : G.U) (p : ℕ) :
     (LinearMap.quotKerEquivRange (G.act p y)).finrank_eq
   have hquot := Submodule.finrank_quotient_add_finrank (LinearMap.range (G.act p y))
   change Module.finrank K ((G.quotByForm y).V (p + 1)) + _ = _ at hquot; omega
+
 noncomputable def colonQuotBaseChangeEquiv (L : Type u) [Field L] [Algebra K L] (y : G.U) (p : ℕ) :
     ((G.colonQuotByForm y).baseChange L).V p ≃ₗ[L]
       ((G.baseChange L).colonQuotByForm ((1 : L) ⊗ₜ[K] y)).V p := by
@@ -438,11 +451,13 @@ noncomputable def colonQuotBaseChangeEquiv (L : Type u) [Field L] [Algebra K L] 
   exact ((π.baseChange L).quotKerEquivOfSurjective
       (LinearMap.lTensor_surjective L (Submodule.mkQ_surjective _))).symm.trans
     (Submodule.quotEquivOfEq _ _ hker)
+
 @[simp] lemma colonQuotBaseChangeEquiv_tmul_mk (L : Type u) [Field L] [Algebra K L]
     (y : G.U) (p : ℕ) (c : L) (v : G.V p) :
     G.colonQuotBaseChangeEquiv L y p (c ⊗ₜ[K] Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (c ⊗ₜ[K] v) := by
   apply (G.colonQuotBaseChangeEquiv L y p).symm.injective; rw [LinearEquiv.symm_apply_apply]; rfl
+
 noncomputable def quotBaseChangeMap (L : Type u) [Field L] [Algebra K L] (y : G.U) (p : ℕ) :
     ((G.quotByForm y).baseChange L).V p →ₗ[L]
       ((G.baseChange L).quotByForm ((1 : L) ⊗ₜ[K] y)).V p :=
@@ -462,6 +477,7 @@ noncomputable def quotBaseChangeMap (L : Type u) [Field L] [Algebra K L] (y : G.
         obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ q; simp [add_smul]
       map_smul' := fun _ _ ↦ LinearMap.ext fun q ↦ by
         obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ q; simp [mul_smul] }
+
 @[simp] lemma quotBaseChangeMap_tmul_mk (L : Type u) [Field L] [Algebra K L]
     (y : G.U) (p : ℕ) (c : L) (v : G.V p) :
     G.quotBaseChangeMap L y p (c ⊗ₜ[K] Submodule.Quotient.mk v) =
@@ -476,6 +492,7 @@ private noncomputable def mvRatFuncIterToL (α β : Type*) :
   (IsScalarTower.toAlgHom K (MvPolynomial α (FractionRing (MvPolynomial β K))) _).comp <|
     (MvPolynomial.mapAlgHom (IsScalarTower.toAlgHom K (MvPolynomial β K) _)).comp
       (MvPolynomial.sumAlgEquiv K α β).toAlgHom
+
 private noncomputable def mvRatFuncIterHom (α β : Type*) :
     FractionRing (MvPolynomial (α ⊕ β) K) →ₐ[K]
       FractionRing (MvPolynomial α (FractionRing (MvPolynomial β K))) :=
@@ -485,10 +502,12 @@ private noncomputable def mvRatFuncIterHom (α β : Type*) :
       (IsFractionRing.injective _ _) <|
         IsFractionRing.injective (MvPolynomial α (FractionRing (MvPolynomial β K)))
           (FractionRing (MvPolynomial α (FractionRing (MvPolynomial β K)))) h
+
 private lemma mvRatFuncIterHom_algebraMap (α β : Type*) (p : MvPolynomial (α ⊕ β) K) :
     mvRatFuncIterHom K α β (algebraMap _ _ p) = mvRatFuncIterToL K α β p := by
   unfold mvRatFuncIterHom
   exact IsLocalization.lift_eq (M := nonZeroDivisors (MvPolynomial (α ⊕ β) K)) _ p
+
 noncomputable def mvRatFuncIterEquiv (α β : Type*) :
     FractionRing (MvPolynomial α (FractionRing (MvPolynomial β K))) ≃ₐ[K]
       FractionRing (MvPolynomial (α ⊕ β) K) := by
@@ -524,6 +543,7 @@ noncomputable def mvRatFuncIterEquiv (α β : Type*) :
     intro z; obtain ⟨P, Q, -, rfl⟩ := IsFractionRing.div_surjective (A := RαKβ) z
     exact S.div_mem (hmem_poly P) (hmem_poly Q)
   exact (AlgEquiv.ofBijective ψ ⟨ψ.injective, hψ_surj⟩).symm
+
 lemma mvRatFuncIterEquiv_X_inl (α β : Type*) (a : α) :
     mvRatFuncIterEquiv K α β (algebraMap (MvPolynomial α (FractionRing (MvPolynomial β K)))
       (FractionRing (MvPolynomial α (FractionRing (MvPolynomial β K)))) (MvPolynomial.X a)) =
@@ -532,6 +552,7 @@ lemma mvRatFuncIterEquiv_X_inl (α β : Type*) (a : α) :
   unfold mvRatFuncIterEquiv; rw [AlgEquiv.symm_apply_eq]
   change _ = mvRatFuncIterHom K α β (algebraMap _ _ (MvPolynomial.X (Sum.inl a)))
   rw [mvRatFuncIterHom_algebraMap]; simp [mvRatFuncIterToL]
+
 lemma mvRatFuncIterEquiv_C_X_inr (α β : Type*) (b : β) :
     mvRatFuncIterEquiv K α β (algebraMap (MvPolynomial α (FractionRing (MvPolynomial β K)))
       (FractionRing (MvPolynomial α (FractionRing (MvPolynomial β K))))
@@ -542,21 +563,26 @@ lemma mvRatFuncIterEquiv_C_X_inr (α β : Type*) (b : β) :
   unfold mvRatFuncIterEquiv; rw [AlgEquiv.symm_apply_eq]
   change _ = mvRatFuncIterHom K α β (algebraMap _ _ (MvPolynomial.X (Sum.inr b)))
   rw [mvRatFuncIterHom_algebraMap]; simp [mvRatFuncIterToL]
+
 noncomputable def mvRatFuncReindexEquiv {σ₁ σ₂ : Type*} (e : σ₁ ≃ σ₂) :
     FractionRing (MvPolynomial σ₁ K) ≃ₐ[K] FractionRing (MvPolynomial σ₂ K) :=
   IsFractionRing.algEquivOfAlgEquiv (MvPolynomial.renameEquiv K e)
+
 @[simp] lemma mvRatFuncReindexEquiv_X {σ₁ σ₂ : Type*} (e : σ₁ ≃ σ₂) (s : σ₁) :
     mvRatFuncReindexEquiv K e
       (algebraMap (MvPolynomial σ₁ K) (FractionRing (MvPolynomial σ₁ K)) (MvPolynomial.X s)) =
     algebraMap (MvPolynomial σ₂ K) (FractionRing (MvPolynomial σ₂ K)) (MvPolynomial.X (e s)) := by
   simp [mvRatFuncReindexEquiv]
+
 abbrev GenericField (d n : ℕ) : Type u := FractionRing (MvPolynomial (ULift.{u} (Fin d × Fin n)) K)
+
 abbrev RowField (n : ℕ) : Type u := FractionRing (MvPolynomial (ULift.{u} (Fin n)) K)
 end RatFuncIter
 noncomputable def genericForm {K : Type u} [Field K] {n : ℕ} (G : StandardGradedGen K n)
     (d : ℕ) (i : Fin d) : (G.baseChange (GenericField K d n)).U :=
   ∑ j : Fin n, (algebraMap (MvPolynomial (ULift.{u} (Fin d × Fin n)) K) (GenericField K d n)
     (MvPolynomial.X (ULift.up (i, j)))) ⊗ₜ[K] G.x j
+
 noncomputable def rowForm {K : Type u} [Field K] {n : ℕ} (G : StandardGradedGen K n) :
     (G.baseChange (RowField K n)).U :=
   ∑ j : Fin n, (algebraMap (MvPolynomial (ULift.{u} (Fin n)) K) (RowField K n)
@@ -572,6 +598,7 @@ private lemma baseChange_repr_algMap_tmul {K R L : Type u} [Field K] [CommRing R
     map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.baseChange_repr_tmul L b 1 v r,
     Algebra.smul_def, mul_one, Algebra.smul_def, map_mul,
     IsScalarTower.algebraMap_apply K R L, mul_comm]
+
 private lemma linearIndependent_of_repr_det_ne_zero {F : Type u} [Field F] {M : Type u}
     [AddCommGroup M] [Module F M] {m : ℕ} (b : Module.Basis (Fin m) F M) (w : Fin m → M)
     (A : Matrix (Fin m) (Fin m) F) (hdet : A.det ≠ 0) (hrepr : ∀ r k, b.repr (w k) r = A r k) :
@@ -583,6 +610,7 @@ private lemma linearIndependent_of_repr_det_ne_zero {F : Type u} [Field F] {M : 
   exact ((Matrix.linearIndependent_rows_of_det_ne_zero hdet').map'
     (Finsupp.linearEquivFunOnFinite F F (Fin m)).symm.toLinearMap
     (LinearEquiv.ker _)).map' b.repr.symm.toLinearMap (LinearEquiv.ker _)
+
 private theorem genericForm_span_eq_top_one {K : Type u} [Field K] {n : ℕ}
     (G : StandardGradedGen K n) (d : ℕ) (hm_le : Module.finrank K (G.V 1) ≤ d) :
     (⨆ i : Fin d,
@@ -671,6 +699,7 @@ private theorem genericForm_span_eq_top_one {K : Type u} [Field K] {n : ℕ}
       (by rw [finrank_span_eq_card hli_w, Fintype.card_fin, G.finrank_baseChange_V])
     rw [eq_top_iff, ← hspan_w, Submodule.span_le]
     rintro _ ⟨k, rfl⟩; exact Submodule.mem_iSup_of_mem (Fin.castLE hm_le k) ⟨(1 : L) ⊗ₜ[K] e₀, rfl⟩
+
 private lemma eq_top_of_rowForm_range_le {L : Type u} [Field L] {n : ℕ}
     (H : StandardGradedGen L n) (p : ℕ) (W : Submodule L (H.V (p + 1)))
     (hW : ∀ v : H.V p, (H.baseChange (RowField L n)).act p H.rowForm ((1 : RowField L n) ⊗ₜ[L] v) ∈
@@ -711,6 +740,7 @@ private lemma eq_top_of_rowForm_range_le {L : Type u} [Field L] {n : ℕ}
     exact hι heval
   · intro k _ hkj; simp [δ, show ULift.up.{u} k ≠ ULift.up.{u} j from fun h ↦ hkj (ULift.up.inj h)]
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
+
 private lemma quotBaseChangeMap_act {K : Type u} [Field K] {n : ℕ}
     (G : StandardGradedGen K n) (L : Type u) [Field L] [Algebra K L] (y : G.U) (p : ℕ)
     (u : (G.baseChange L).U) (q : ((G.quotByForm y).baseChange L).V p) :
@@ -724,6 +754,7 @@ private lemma quotBaseChangeMap_act {K : Type u} [Field K] {n : ℕ}
       rw [G.quotBaseChangeMap_tmul_mk, G.quotBaseChangeMap_tmul_mk]; rfl)
     (fun _ _ ha hb ↦ by simp only [map_add, ha, hb]))
     (fun _ _ ha hb ↦ by simp only [map_add, LinearMap.add_apply, ha, hb])
+
 private lemma colonQuotBaseChangeEquiv_act {K : Type u} [Field K] {n : ℕ}
     (G : StandardGradedGen K n) (L : Type u) [Field L] [Algebra K L] (y : G.U) (p : ℕ)
     (u : (G.baseChange L).U) (q : ((G.colonQuotByForm y).baseChange L).V p) :
@@ -744,11 +775,14 @@ variable {K L₁ L₂ L₃ : Type u} [Field K] [Field L₁] [Field L₂] [Field 
 private noncomputable def towerMap (e : L₂ ≃ₐ[K] L₃) {M : Type u} [AddCommGroup M] [Module K M] :
     (L₂ ⊗[L₁] (L₁ ⊗[K] M)) →ₗ[K] (L₃ ⊗[K] M) :=
   (mapBaseChange e).comp ((baseChangeTowerEquiv L₁ L₂).toLinearMap.restrictScalars K)
+
 private lemma towerMap_tmul (e : L₂ ≃ₐ[K] L₃) {M : Type u} [AddCommGroup M] [Module K M]
     (c₂ : L₂) (c₁ : L₁) (m : M) : towerMap e (c₂ ⊗ₜ[L₁] (c₁ ⊗ₜ[K] m)) = e (c₁ • c₂) ⊗ₜ[K] m := rfl
+
 private lemma towerMap_surjective (e : L₂ ≃ₐ[K] L₃) {M : Type u} [AddCommGroup M] [Module K M] :
     Function.Surjective (towerMap (L₁ := L₁) e (M := M)) :=
   (mapBaseChange_surjective e).comp (baseChangeTowerEquiv L₁ L₂).surjective
+
 private lemma towerMap_act {n : ℕ} (G : StandardGradedGen K n) (e : L₂ ≃ₐ[K] L₃) (p : ℕ)
     (u : ((G.baseChange L₁).baseChange L₂).U) (v : ((G.baseChange L₁).baseChange L₂).V p) :
     towerMap e (((G.baseChange L₁).baseChange L₂).act p u v) =
@@ -756,6 +790,7 @@ private lemma towerMap_act {n : ℕ} (G : StandardGradedGen K n) (e : L₂ ≃�
   change mapBaseChange e
       (baseChangeTowerEquiv L₁ L₂ (((G.baseChange L₁).baseChange L₂).act p u v)) = _
   rw [G.baseChangeTowerEquiv_act L₁ L₂ p u v, G.mapBaseChange_act e p]; rfl
+
 private lemma genericForm_step_caseA_aux {n : ℕ} (G : StandardGradedGen K n) (e : L₂ ≃ₐ[K] L₃)
     (d' p' : ℕ) (y : (G.baseChange L₁).U) (z : Fin d' → ((G.baseChange L₁).baseChange L₂).U)
     (w : Fin (d' + 1) → (G.baseChange L₃).U)
@@ -843,6 +878,7 @@ private lemma genericForm_step_caseA {K : Type u} [Field K] {n : ℕ}
         (MvPolynomial.C (algebraMap (MvPolynomial (ULift.{u} (Fin n)) K) K₁
           (MvPolynomial.X (ULift.up j))))))) ⊗ₜ[K] G.x j = _
     rw [mvRatFuncIterEquiv_C_X_inr, mvRatFuncReindexEquiv_X]; rfl
+
 private lemma genericForm_step_caseB_aux {K L₁ L₂ L F : Type u} [Field K] [Field L₁] [Field L₂]
     [Field L] [Field F] [Algebra K L₁] [Algebra K L₂] [Algebra L₁ L₂] [IsScalarTower K L₁ L₂]
     [Algebra K L] [Algebra K F] [Algebra L F] [IsScalarTower K L F]
@@ -919,6 +955,7 @@ private lemma genericForm_step_caseB_aux {K L₁ L₂ L F : Type u} [Field K] [F
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]]
   exact Submodule.smul_mem _ c
     (Submodule.subset_span ⟨_, Submodule.mem_iSup_of_mem i ⟨x, rfl⟩, rfl⟩)
+
 private lemma genericForm_step_caseB {K : Type u} [Field K] {n : ℕ}
     (G : StandardGradedGen K n) (d' p' : ℕ)
     (hIH : (⨆ i : Fin (d' + 1), LinearMap.range
@@ -961,6 +998,7 @@ private lemma genericForm_step_caseB {K : Type u} [Field K] {n : ℕ}
             (MvPolynomial.X (ULift.up j))))))) = _
     rw [mvRatFuncIterEquiv_C_X_inr, mvRatFuncReindexEquiv_X, Equiv.sumComm_apply,
       Sum.swap_inr, AlgEquiv.symm_apply_eq]; exact (mvRatFuncIterEquiv_X_inl K _ _ _).symm
+
 private theorem genericForm_span_eq_top {K : Type u} [Field K] {n : ℕ}
     (G : StandardGradedGen K n) (d p : ℕ)
     (hfin : Module.finrank K (G.V (p + 1)) < Nat.choose (p + 1 + d) d) :

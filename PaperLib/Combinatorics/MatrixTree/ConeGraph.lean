@@ -72,6 +72,7 @@ def spanningTreeEquivSubtype (G : SimpleGraph V) :
 
 @[simp] theorem spanningTreeEquivSubtype_apply {G : SimpleGraph V} (T : G.SpanningTree) :
     spanningTreeEquivSubtype G T = ⟨T.toSimpleGraph, T.le, T.isTree⟩ := rfl
+
 @[simp] theorem spanningTreeEquivSubtype_symm_apply {G : SimpleGraph V}
     (H : {H : SimpleGraph V // H ≤ G ∧ H.IsTree}) :
     (spanningTreeEquivSubtype G).symm H = ⟨H.1, H.2.1, H.2.2⟩ := rfl
@@ -89,16 +90,20 @@ noncomputable instance instFintypeSpanningTree [Fintype V] (G : SimpleGraph V) :
 /-- Discrete measurable space (`⊤`) on `G.SpanningTree`. -/
 instance instMeasurableSpaceSpanningTree (G : SimpleGraph V) :
     MeasurableSpace G.SpanningTree := ⊤
+
 /-- Every subset of `G.SpanningTree` is measurable under the discrete sigma-algebra `⊤`. -/
 instance instDiscreteMeasurableSpaceSpanningTree (G : SimpleGraph V) :
     DiscreteMeasurableSpace G.SpanningTree := ⟨fun _ ↦ trivial⟩
+
 /-- Any spanning tree witnesses nonemptiness of the vertex type `V`. -/
 theorem SpanningTree.nonempty {G : SimpleGraph V} (T : G.SpanningTree) : Nonempty V :=
   T.isTree.connected.nonempty
+
 /-- Every connected simple graph admits at least one spanning tree. -/
 theorem Connected.nonempty_spanningTree {G : SimpleGraph V} (hG : G.Connected) :
     Nonempty G.SpanningTree :=
   let ⟨T, hle, hT⟩ := hG.exists_spanning_tree; ⟨⟨T, hle, hT⟩⟩
+
 /-- Any spanning tree on a finite vertex type `V` satisfies `|E(T)| + 1 = |V|`. -/
 theorem card_edgeFinset_spanningTree [Fintype V] {G : SimpleGraph V} (T : G.SpanningTree)
     [Fintype T.toSimpleGraph.edgeSet] : T.toSimpleGraph.edgeFinset.card + 1 = Fintype.card V :=
@@ -112,6 +117,7 @@ variable {V W R : Type*}
 
 /-- Lift `w : V → V → R` to `Sym2 V` via `Quot.out`; equals `w i j` on `s(i, j)` when symmetric. -/
 noncomputable def sym2Weight (w : V → V → R) (e : Sym2 V) : R := w e.out.1 e.out.2
+
 /-- Definitional expansion of `SimpleGraph.sym2Weight`. -/
 theorem sym2Weight_def (w : V → V → R) (e : Sym2 V) : sym2Weight w e = w e.out.1 e.out.2 := rfl
 
@@ -125,6 +131,7 @@ theorem sym2Weight_mk_of_symm {w : V → V → R} (hw : ∀ i j, w i j = w j i) 
 /-- `sym2Weight w` is nonnegative everywhere when `w` is nonnegative. -/
 theorem sym2Weight_nonneg [Zero R] [LE R] {w : V → V → R} (hw : ∀ i j, 0 ≤ w i j) (e : Sym2 V) :
     0 ≤ sym2Weight w e := hw e.out.1 e.out.2
+
 /-- `sym2Weight w` is positive everywhere when `w` is positive. -/
 theorem sym2Weight_pos [Zero R] [LT R] {w : V → V → R} (hw : ∀ i j, 0 < w i j) (e : Sym2 V) :
     0 < sym2Weight w e := hw e.out.1 e.out.2
@@ -155,8 +162,10 @@ def someEquivNeNone (V : Type*) : V ≃ {u : Option V // u ≠ none} where
 
 @[simp] theorem someEquivNeNone_apply (V : Type*) (x : V) :
     someEquivNeNone V x = ⟨some x, Option.some_ne_none x⟩ := rfl
+
 @[simp] theorem someEquivNeNone_symm_apply (V : Type*) (x : V)
     (hx : some x ≠ none := Option.some_ne_none x) : (someEquivNeNone V).symm ⟨some x, hx⟩ = x := rfl
+
 @[simp] theorem some_someEquivNeNone_symm (V : Type*) (u : {u : Option V // u ≠ none}) :
     some ((someEquivNeNone V).symm u) = u.1 := by
   rcases u with ⟨_ | x, hx⟩ <;> first | exact absurd rfl hx | rfl
@@ -215,18 +224,23 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- The base spanning forest on `V` obtained by deleting the apex `none` from `T`. -/
 def coneForest (T : (coneGraph G).SpanningTree) : SimpleGraph V :=
   T.toSimpleGraph.comap Option.some
+
 /-- Definitional formula for `SimpleGraph.coneForest`. -/
 theorem coneForest_def (T : (coneGraph G).SpanningTree) :
     coneForest T = T.toSimpleGraph.comap Option.some := rfl
+
 @[simp, grind =] theorem coneForest_adj (T : (coneGraph G).SpanningTree) (i j : V) :
     (coneForest T).Adj i j ↔ T.toSimpleGraph.Adj (some i) (some j) := Iff.rfl
+
 /-- Decidable adjacency instance for `coneForest T`. -/
 instance instDecidableRelConeForestAdj (T : (coneGraph G).SpanningTree)
     [DecidableRel T.toSimpleGraph.Adj] : DecidableRel (coneForest T).Adj :=
   fun i j ↦ inferInstanceAs (Decidable (T.toSimpleGraph.Adj (some i) (some j)))
+
 /-- The base forest `coneForest T` is a subgraph of `G`. -/
 theorem coneForest_le (T : (coneGraph G).SpanningTree) : coneForest T ≤ G :=
   fun i j h ↦ (coneGraph_adj_some_some G i j).mp (T.le h)
+
 /-- The base forest `coneForest T` is acyclic. -/
 theorem isAcyclic_coneForest (T : (coneGraph G).SpanningTree) : (coneForest T).IsAcyclic :=
   isAcyclic_comap_some T.isTree.isAcyclic
@@ -234,17 +248,21 @@ theorem isAcyclic_coneForest (T : (coneGraph G).SpanningTree) : (coneForest T).I
 /-- The set of roots of `T`: vertices `i : V` with `some i` adjacent to `none` in `T`. -/
 def coneRootSet (T : (coneGraph G).SpanningTree) : Set V :=
   {i | T.toSimpleGraph.Adj (some i) none}
+
 /-- Definitional expansion of `SimpleGraph.coneRootSet`. -/
 theorem coneRootSet_def (T : (coneGraph G).SpanningTree) :
     coneRootSet T = {i | T.toSimpleGraph.Adj (some i) none} := rfl
+
 @[simp, grind =] theorem mem_coneRootSet (T : (coneGraph G).SpanningTree) (i : V) :
     i ∈ coneRootSet T ↔ T.toSimpleGraph.Adj (some i) none := Iff.rfl
 
 /-- The finite set of roots of a cone-graph spanning tree `T` when `V` is finite. -/
 noncomputable def coneRoots [Fintype V] (T : (coneGraph G).SpanningTree) : Finset V := by
   classical exact Finset.univ.filter fun i ↦ T.toSimpleGraph.Adj (some i) none
+
 @[simp, grind =] theorem mem_coneRoots [Fintype V] (T : (coneGraph G).SpanningTree) (i : V) :
     i ∈ coneRoots T ↔ T.toSimpleGraph.Adj (some i) none := by classical simp [coneRoots]
+
 @[simp] theorem coe_coneRoots [Fintype V] (T : (coneGraph G).SpanningTree) :
     (coneRoots T : Set V) = coneRootSet T := by ext i; simp
 
@@ -257,6 +275,7 @@ theorem coneRootSet_nonempty [Nonempty V] (T : (coneGraph G).SpanningTree) :
     cases hb : b with
     | none => exact absurd (hb ▸ h) (T.toSimpleGraph.loopless.irrefl none)
     | some r => exact ⟨r, (hb ▸ h).symm⟩
+
 /-- Every cone-graph spanning tree on a finite nonempty vertex type `V` has nonempty root finset. -/
 theorem coneRoots_nonempty [Fintype V] [Nonempty V] (T : (coneGraph G).SpanningTree) :
     (coneRoots T).Nonempty :=
@@ -306,21 +325,26 @@ theorem existsUnique_mem_coneRoots_reachable [Fintype V] (T : (coneGraph G).Span
 /-- The unique root in `coneRootSet T` lying in the `coneForest T`-component of `x`. -/
 noncomputable def coneRoot (T : (coneGraph G).SpanningTree) (x : V) : V :=
   (existsUnique_mem_coneRootSet_reachable T x).choose
+
 /-- `coneRoot T x` lies in `coneRootSet T`. -/
 theorem coneRoot_mem_coneRootSet (T : (coneGraph G).SpanningTree) (x : V) :
     coneRoot T x ∈ coneRootSet T := (existsUnique_mem_coneRootSet_reachable T x).choose_spec.1.1
+
 /-- `coneRoot T x` lies in `coneRoots T`. -/
 theorem coneRoot_mem_coneRoots [Fintype V] (T : (coneGraph G).SpanningTree) (x : V) :
     coneRoot T x ∈ coneRoots T := (mem_coneRoots T _).mpr (coneRoot_mem_coneRootSet T x)
+
 /-- `x` is reachable from `coneRoot T x` in `coneForest T`. -/
 theorem reachable_coneRoot (T : (coneGraph G).SpanningTree) (x : V) :
     (coneForest T).Reachable x (coneRoot T x) :=
   (existsUnique_mem_coneRootSet_reachable T x).choose_spec.1.2
+
 /-- Characterization of `coneRoot T x = r`. -/
 theorem coneRoot_eq_iff (T : (coneGraph G).SpanningTree) {x r : V} :
     coneRoot T x = r ↔ r ∈ coneRootSet T ∧ (coneForest T).Reachable x r :=
   ⟨fun h ↦ h ▸ ⟨coneRoot_mem_coneRootSet T x, reachable_coneRoot T x⟩,
     fun hr ↦ ((existsUnique_mem_coneRootSet_reachable T x).choose_spec.2 r hr).symm⟩
+
 /-- Every root is its own `coneRoot`. -/
 theorem coneRoot_eq_self_of_mem {T : (coneGraph G).SpanningTree} {r : V}
     (hr : r ∈ coneRootSet T) : coneRoot T r = r := (coneRoot_eq_iff T).mpr ⟨hr, Reachable.rfl⟩
@@ -329,12 +353,14 @@ theorem coneRoot_eq_self_of_mem {T : (coneGraph G).SpanningTree} {r : V}
 
 private def someEdgeEmbedding (V : Type*) : Sym2 V ↪ Sym2 (Option V) :=
   ⟨Sym2.map Option.some, Sym2.map.injective (Option.some_injective V)⟩
+
 private def apexEdgeEmbedding (V : Type*) : V ↪ Sym2 (Option V) where
   toFun i := s(some i, none)
   inj' i j h := by
     rw [Sym2.eq_iff] at h; rcases h with ⟨h1, _⟩ | ⟨h1, _⟩
     · exact Option.some.inj h1
     · cases h1
+
 private theorem map_some_ne_apex (e : Sym2 V) (i : V) :
     Sym2.map Option.some e ≠ s(some i, (none : Option V)) := by
   induction e using Sym2.ind with
@@ -347,6 +373,7 @@ theorem disjoint_image_coneForest_coneRootSet (T : (coneGraph G).SpanningTree) :
     Disjoint (Sym2.map Option.some '' (coneForest T).edgeSet)
       ((fun i : V ↦ s(some i, (none : Option V))) '' coneRootSet T) := by
   rw [Set.disjoint_left]; rintro _ ⟨e, _, rfl⟩ ⟨i, _, heq⟩; exact map_some_ne_apex e i heq.symm
+
 /-- Set-level partition of `T.toSimpleGraph.edgeSet` into base forest edges and apex edges. -/
 theorem edgeSet_coneTree_eq_union (T : (coneGraph G).SpanningTree) :
     T.toSimpleGraph.edgeSet =
@@ -364,12 +391,14 @@ theorem edgeSet_coneTree_eq_union (T : (coneGraph G).SpanningTree) :
       · induction e' using Sym2.ind with
         | _ a b => rw [Sym2.map_mk] at heq; rw [← heq]; exact he'
       · rw [← heq]; exact hi
+
 private theorem disjoint_map_coneForest_coneRoots [Fintype V] (T : (coneGraph G).SpanningTree)
     [Fintype (coneForest T).edgeSet] :
     Disjoint ((coneForest T).edgeFinset.map (someEdgeEmbedding V))
       ((coneRoots T).map (apexEdgeEmbedding V)) := by
   rw [Finset.disjoint_left]; intro e h1 h2; rw [Finset.mem_map] at h1 h2
   rcases h1 with ⟨e', _, rfl⟩; rcases h2 with ⟨i, _, heq⟩; exact map_some_ne_apex e' i heq.symm
+
 private theorem edgeFinset_coneTree_eq_disjUnion [Fintype V] (T : (coneGraph G).SpanningTree)
     [Fintype T.toSimpleGraph.edgeSet] [Fintype (coneForest T).edgeSet] :
     T.toSimpleGraph.edgeFinset =
@@ -378,6 +407,7 @@ private theorem edgeFinset_coneTree_eq_disjUnion [Fintype V] (T : (coneGraph G).
   rw [← Finset.coe_inj]
   simp only [coe_edgeFinset, Finset.coe_disjUnion, Finset.coe_map, coe_coneRoots]
   exact edgeSet_coneTree_eq_union T
+
 /-- Disjointness of `Finset.image` base edges and apex edges. -/
 theorem disjoint_image_coneForest_coneRoots [Fintype V] [DecidableEq V]
     (T : (coneGraph G).SpanningTree) [Fintype (coneForest T).edgeSet] :
@@ -385,6 +415,7 @@ theorem disjoint_image_coneForest_coneRoots [Fintype V] [DecidableEq V]
       ((coneRoots T).image (fun i : V ↦ s(some i, (none : Option V)))) := by
   have h := disjoint_map_coneForest_coneRoots T
   rwa [Finset.map_eq_image, Finset.map_eq_image] at h
+
 /-- `Finset.image` union decomposition of `T.toSimpleGraph.edgeFinset`. -/
 theorem edgeFinset_coneTree_eq_image_union [Fintype V] [DecidableEq V]
     (T : (coneGraph G).SpanningTree)
@@ -394,6 +425,7 @@ theorem edgeFinset_coneTree_eq_image_union [Fintype V] [DecidableEq V]
       (coneRoots T).image (fun i : V ↦ s(some i, (none : Option V))) := by
   rw [edgeFinset_coneTree_eq_disjUnion T, Finset.disjUnion_eq_union, Finset.map_eq_image,
     Finset.map_eq_image]; rfl
+
 /-- **Cardinality identity**: for any spanning tree `T` of `coneGraph G` on finite `V`, the
 number of forest edges plus the number of roots equals `|V|`. -/
 theorem card_coneForest_edgeFinset_add_card_coneRoots [Fintype V]
@@ -405,6 +437,7 @@ theorem card_coneForest_edgeFinset_add_card_coneRoots [Fintype V]
       (coneForest T).edgeFinset.card + (coneRoots T).card := by
     rw [edgeFinset_coneTree_eq_disjUnion T, Finset.card_disjUnion, Finset.card_map, Finset.card_map]
   rw [Fintype.card_option] at htree; omega
+
 /-- **Multiplicative weight factorization**: for any commutative monoid `R` and symmetric weight
 `w : Option V → Option V → R`, the product of `sym2Weight w` over `T.toSimpleGraph.edgeFinset`
 factors into the product over `coneForest T` times the product over `coneRoots T`. -/
@@ -434,12 +467,16 @@ theorem extendAtRoot_def (x : V) (F : SimpleGraph V) (u v : Option V) :
     (extendAtRoot x F).Adj u v = match u, v with
       | none, none => False | none, some y => y = x | some y, none => y = x
       | some a, some b => F.Adj a b := rfl
+
 theorem extendAtRoot_adj_none_none (x : V) (F : SimpleGraph V) :
     ¬(extendAtRoot x F).Adj none none := id
+
 @[simp, grind =] theorem extendAtRoot_adj_none_some (x : V) (F : SimpleGraph V) (y : V) :
     (extendAtRoot x F).Adj none (some y) ↔ y = x := Iff.rfl
+
 @[simp, grind =] theorem extendAtRoot_adj_some_none (x : V) (F : SimpleGraph V) (y : V) :
     (extendAtRoot x F).Adj (some y) none ↔ y = x := Iff.rfl
+
 @[simp, grind =] theorem extendAtRoot_adj_some_some (x : V) (F : SimpleGraph V) (a b : V) :
     (extendAtRoot x F).Adj (some a) (some b) ↔ F.Adj a b := Iff.rfl
 
@@ -515,6 +552,7 @@ def coneSingleRootEquivSpanningTree (G : SimpleGraph V) (x : V) :
 @[simp] theorem coneSingleRootEquivSpanningTree_apply (G : SimpleGraph V) (x : V)
     (T : {T : (coneGraph G).SpanningTree // coneRootSet T = {x}}) :
     (coneSingleRootEquivSpanningTree G x T).toSimpleGraph = coneForest T.1 := rfl
+
 @[simp] theorem coneSingleRootEquivSpanningTree_symm_apply (G : SimpleGraph V) (x : V)
     (F : G.SpanningTree) :
     ((coneSingleRootEquivSpanningTree G x).symm F).1.toSimpleGraph =
@@ -526,15 +564,20 @@ def coneSingleRootEquivSpanningTree (G : SimpleGraph V) (x : V) :
 `coneForest T`. -/
 def IsForestConnected (T : (coneGraph G).SpanningTree) (x y : V) : Prop :=
   (coneForest T).Reachable x y
+
 /-- Definitional expansion of `SimpleGraph.IsForestConnected`. -/
 theorem isForestConnected_def (T : (coneGraph G).SpanningTree) (x y : V) :
     IsForestConnected T x y = (coneForest T).Reachable x y := rfl
+
 @[simp, grind =] theorem isForestConnected_iff (T : (coneGraph G).SpanningTree) (x y : V) :
     IsForestConnected T x y ↔ (coneForest T).Reachable x y := Iff.rfl
+
 theorem IsForestConnected.refl (T : (coneGraph G).SpanningTree) (x : V) :
     IsForestConnected T x x := Reachable.rfl
+
 theorem IsForestConnected.symm {T : (coneGraph G).SpanningTree} {x y : V}
     (h : IsForestConnected T x y) : IsForestConnected T y x := Reachable.symm h
+
 theorem IsForestConnected.trans {T : (coneGraph G).SpanningTree} {x y z : V}
     (h1 : IsForestConnected T x y) (h2 : IsForestConnected T y z) :
     IsForestConnected T x z := Reachable.trans h1 h2
@@ -557,23 +600,27 @@ of `x`'s component in `coneForest T` (equivalently `coneRoot T x = y`). -/
 noncomputable def forestConnectedRootTrees [Fintype V] (G : SimpleGraph V) (x y : V) :
     Finset (coneGraph G).SpanningTree := by
   classical exact Finset.univ.filter fun T ↦ y ∈ coneRoots T ∧ IsForestConnected T x y
+
 /-- Membership in `forestConnectedRootTrees G x y` via root containment and forest connectivity. -/
 theorem mem_forestConnectedRootTrees [Fintype V] (G : SimpleGraph V) (x y : V)
     (T : (coneGraph G).SpanningTree) :
     T ∈ forestConnectedRootTrees G x y ↔ y ∈ coneRoots T ∧ IsForestConnected T x y := by
   classical simp [forestConnectedRootTrees]
+
 /-- Membership in `forestConnectedRootTrees G x y` is equivalent to `coneRoot T x = y`. -/
 @[simp, grind =]
 theorem mem_forestConnectedRootTrees_iff_coneRoot_eq [Fintype V] (G : SimpleGraph V) (x y : V)
     (T : (coneGraph G).SpanningTree) : T ∈ forestConnectedRootTrees G x y ↔ coneRoot T x = y := by
   rw [mem_forestConnectedRootTrees, mem_coneRoots, isForestConnected_iff, coneRoot_eq_iff,
     mem_coneRootSet]
+
 /-- Distinct roots `x ≠ y` yield disjoint sets of spanning trees rooted for a fixed vertex `u`. -/
 theorem disjoint_forestConnectedRootTrees [Fintype V] (G : SimpleGraph V) (u : V)
     {x y : V} (hxy : x ≠ y) :
     Disjoint (forestConnectedRootTrees G u x) (forestConnectedRootTrees G u y) := by
   rw [Finset.disjoint_left]; intro T hx hy
   rw [mem_forestConnectedRootTrees_iff_coneRoot_eq] at hx hy; exact hxy (hx.symm.trans hy)
+
 /-- Swapping `x` and `y` yields disjoint sets of spanning trees whenever `x ≠ y`. -/
 theorem disjoint_forestConnectedRootTrees_swap [Fintype V] (G : SimpleGraph V)
     {x y : V} (hxy : x ≠ y) :
@@ -582,6 +629,7 @@ theorem disjoint_forestConnectedRootTrees_swap [Fintype V] (G : SimpleGraph V)
   have hr : coneRoot T y = y := coneRoot_eq_self_of_mem ((mem_coneRoots T y).mp h1.1)
   have hr' : coneRoot T y = x := (mem_forestConnectedRootTrees_iff_coneRoot_eq G y x T).mp h2
   exact hxy (hr'.symm.trans hr)
+
 /-- As `r` varies over `V`, `forestConnectedRootTrees G x r` forms a disjoint union partitioning
 `(coneGraph G).SpanningTree` (no `DecidableEq` required). -/
 theorem disjiUnion_forestConnectedRootTrees [Fintype V] (G : SimpleGraph V) (x : V) :
@@ -591,12 +639,14 @@ theorem disjiUnion_forestConnectedRootTrees [Fintype V] (G : SimpleGraph V) (x :
   rw [Finset.ext_iff]; intro T; simp only [Finset.mem_univ, iff_true]
   exact Finset.mem_disjiUnion.mpr ⟨coneRoot T x, Finset.mem_univ _,
     (mem_forestConnectedRootTrees_iff_coneRoot_eq G x _ T).mpr rfl⟩
+
 /-- `Finset.biUnion` form of `disjiUnion_forestConnectedRootTrees`. -/
 theorem biUnion_forestConnectedRootTrees [Fintype V] (G : SimpleGraph V)
     [DecidableEq (coneGraph G).SpanningTree] (x : V) :
     Finset.univ.biUnion (forestConnectedRootTrees G x) =
       (Finset.univ : Finset (coneGraph G).SpanningTree) := by
   rw [Finset.ext_iff]; intro T; simp
+
 /-- `forestConnectedRootTrees G x y` is empty whenever `x` and `y` are not reachable in `G`. -/
 theorem forestConnectedRootTrees_eq_empty_of_not_reachable [Fintype V] (G : SimpleGraph V)
     {x y : V} (h : ¬G.Reachable x y) : forestConnectedRootTrees G x y = ∅ := by
@@ -665,10 +715,13 @@ theorem isTree_coneGraph_bot (V : Type*) : (coneGraph (⊥ : SimpleGraph V)).IsT
 /-- Every `coneGraph G` admits `coneGraph ⊥` as a spanning tree (`coneForest = ⊥`). -/
 def coneStarSpanningTree {V : Type*} (G : SimpleGraph V) : (coneGraph G).SpanningTree where
   toSimpleGraph := coneGraph ⊥; le := coneGraph_mono bot_le; isTree := isTree_coneGraph_bot V
+
 @[simp] theorem coneForest_coneStarSpanningTree {V : Type*} (G : SimpleGraph V) :
     coneForest (coneStarSpanningTree G) = ⊥ := by ext a b; simp [coneStarSpanningTree]
+
 @[simp] theorem coneRootSet_coneStarSpanningTree {V : Type*} (G : SimpleGraph V) :
     coneRootSet (coneStarSpanningTree G) = Set.univ := by ext a; simp [coneStarSpanningTree]
+
 @[simp] theorem coneRoots_coneStarSpanningTree {V : Type*} [Fintype V] (G : SimpleGraph V) :
     coneRoots (coneStarSpanningTree G) = Finset.univ := by ext a; simp [coneStarSpanningTree]
 

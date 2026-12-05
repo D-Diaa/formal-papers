@@ -210,38 +210,52 @@ section Projections
 
 lemma IsRectangularBMetric.one_le {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d) :
     1 ≤ s := hd.1
+
 lemma IsRectangularBMetric.nonneg {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d)
     (x y : X) : 0 ≤ d x y := hd.2.1 x y
+
 lemma IsRectangularBMetric.eq_zero_iff {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d)
     {x y : X} : d x y = 0 ↔ x = y := hd.2.2.1 x y
+
 lemma IsRectangularBMetric.self {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d) (x : X) :
     d x x = 0 := hd.eq_zero_iff.mpr rfl
+
 lemma IsRectangularBMetric.pos_of_ne {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d)
     {x y : X} (hxy : x ≠ y) : 0 < d x y :=
   lt_of_le_of_ne (hd.nonneg x y) (Ne.symm (mt hd.eq_zero_iff.mp hxy))
+
 lemma IsRectangularBMetric.symm {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d)
     (x y : X) : d x y = d y x := hd.2.2.2.1 x y
+
 lemma IsRectangularBMetric.rect {s : ℝ} {d : X → X → ℝ} (hd : IsRectangularBMetric s d)
     {x y w z : X} (hwx : w ≠ x) (hwy : w ≠ y) (hzx : z ≠ x) (hzy : z ≠ y) (hwz : w ≠ z) :
     d x y ≤ s * (d x w + d w z + d z y) := hd.2.2.2.2 x y w z hwx hwy hzx hzy hwz
 
 lemma IsExtendedRectangularBMetric.one_le {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x y : X) : 1 ≤ θ x y := hd.1 x y
+
 lemma IsExtendedRectangularBMetric.pos_weight {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x y : X) : 0 < θ x y := by linarith [hd.one_le x y]
+
 lemma IsExtendedRectangularBMetric.nonneg_weight {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x y : X) : 0 ≤ θ x y := (hd.pos_weight x y).le
+
 lemma IsExtendedRectangularBMetric.nonneg {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x y : X) : 0 ≤ d x y := hd.2.1 x y
+
 lemma IsExtendedRectangularBMetric.eq_zero_iff {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) {x y : X} : d x y = 0 ↔ x = y := hd.2.2.1 x y
+
 lemma IsExtendedRectangularBMetric.self {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x : X) : d x x = 0 := hd.eq_zero_iff.mpr rfl
+
 lemma IsExtendedRectangularBMetric.pos_of_ne {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) {x y : X} (hxy : x ≠ y) : 0 < d x y :=
   lt_of_le_of_ne (hd.nonneg x y) (Ne.symm (mt hd.eq_zero_iff.mp hxy))
+
 lemma IsExtendedRectangularBMetric.symm {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) (x y : X) : d x y = d y x := hd.2.2.2.1 x y
+
 lemma IsExtendedRectangularBMetric.rect {θ : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsExtendedRectangularBMetric θ d) {x y w z : X}
     (hwx : w ≠ x) (hwy : w ≠ y) (hzx : z ≠ x) (hzy : z ≠ y) (hwz : w ≠ z) :
@@ -249,42 +263,58 @@ lemma IsExtendedRectangularBMetric.rect {θ : X → X → ℝ} {d : X → X → 
 
 lemma IsControlledMetric.one_le {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y : X) : 1 ≤ α x y := hd.1 x y
+
 lemma IsControlledMetric.pos_weight {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y : X) : 0 < α x y := by linarith [hd.one_le x y]
+
 lemma IsControlledMetric.nonneg_weight {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y : X) : 0 ≤ α x y := (hd.pos_weight x y).le
+
 lemma IsControlledMetric.nonneg {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y : X) : 0 ≤ d x y := hd.2.1 x y
+
 lemma IsControlledMetric.eq_zero_iff {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) {x y : X} : d x y = 0 ↔ x = y := hd.2.2.1 x y
+
 lemma IsControlledMetric.self {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x : X) : d x x = 0 := hd.eq_zero_iff.mpr rfl
+
 lemma IsControlledMetric.pos_of_ne {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) {x y : X} (hxy : x ≠ y) : 0 < d x y :=
   lt_of_le_of_ne (hd.nonneg x y) (Ne.symm (mt hd.eq_zero_iff.mp hxy))
+
 lemma IsControlledMetric.symm {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y : X) : d x y = d y x := hd.2.2.2.1 x y
+
 lemma IsControlledMetric.triangle {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledMetric α d) (x y z : X) :
     d x y ≤ α x z * d x z + α z y * d z y := hd.2.2.2.2 x y z
 
 lemma IsControlledRectangularMetric.one_le {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x y : X) : 1 ≤ α x y := hd.1 x y
+
 lemma IsControlledRectangularMetric.pos_weight {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x y : X) : 0 < α x y := by linarith [hd.one_le x y]
+
 lemma IsControlledRectangularMetric.nonneg_weight {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x y : X) : 0 ≤ α x y := (hd.pos_weight x y).le
+
 lemma IsControlledRectangularMetric.nonneg {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x y : X) : 0 ≤ d x y := hd.2.1 x y
+
 lemma IsControlledRectangularMetric.eq_zero_iff {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) {x y : X} : d x y = 0 ↔ x = y := hd.2.2.1 x y
+
 lemma IsControlledRectangularMetric.self {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x : X) : d x x = 0 := hd.eq_zero_iff.mpr rfl
+
 lemma IsControlledRectangularMetric.pos_of_ne {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) {x y : X} (hxy : x ≠ y) : 0 < d x y :=
   lt_of_le_of_ne (hd.nonneg x y) (Ne.symm (mt hd.eq_zero_iff.mp hxy))
+
 lemma IsControlledRectangularMetric.symm {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) (x y : X) : d x y = d y x := hd.2.2.2.1 x y
+
 lemma IsControlledRectangularMetric.rect {α : X → X → ℝ} {d : X → X → ℝ}
     (hd : IsControlledRectangularMetric α d) {x y w z : X}
     (hwx : w ≠ x) (hwy : w ≠ y) (hzx : z ≠ x) (hzy : z ≠ y) (hwz : w ≠ z) :
@@ -721,13 +751,17 @@ lemma asymmetricLimitDist_def (x y : Bool ⊕ ℕ) :
 
 @[simp, grind =] lemma asymmetricLimitDist_self (x : Bool ⊕ ℕ) :
     asymmetricLimitDist x x = 0 := by cases x <;> simp [asymmetricLimitDist_def]
+
 @[simp, grind =] lemma asymmetricLimitDist_inl_inl (b₁ b₂ : Bool) :
     asymmetricLimitDist (Sum.inl b₁) (Sum.inl b₂) = if b₁ = b₂ then 0 else 1 := rfl
+
 @[simp, grind =] lemma asymmetricLimitDist_inr_inr (m n : ℕ) :
     asymmetricLimitDist (Sum.inr m) (Sum.inr n) =
       if m = n then 0 else (2 : ℝ) ^ (-(min m n : ℤ)) := rfl
+
 @[simp, grind =] lemma asymmetricLimitDist_inl_inr (b : Bool) (n : ℕ) :
     asymmetricLimitDist (Sum.inl b) (Sum.inr n) = (2 : ℝ) ^ (-(n : ℤ)) := rfl
+
 @[simp, grind =] lemma asymmetricLimitDist_inr_inl (n : ℕ) (b : Bool) :
     asymmetricLimitDist (Sum.inr n) (Sum.inl b) = (2 : ℝ) ^ (-(n : ℤ)) := rfl
 
@@ -747,12 +781,16 @@ lemma asymmetricLimitAlpha_def (x y : Bool ⊕ ℕ) :
 
 @[simp, grind =] lemma asymmetricLimitAlpha_inr_false (n : ℕ) :
     asymmetricLimitAlpha (Sum.inr n) (Sum.inl false) = 1 := rfl
+
 @[simp, grind =] lemma asymmetricLimitAlpha_false_inr (n : ℕ) :
     asymmetricLimitAlpha (Sum.inl false) (Sum.inr n) = 1 := rfl
+
 @[simp, grind =] lemma asymmetricLimitAlpha_inr_true (n : ℕ) :
     asymmetricLimitAlpha (Sum.inr n) (Sum.inl true) = (2 : ℝ) ^ (n + 1) := rfl
+
 @[simp, grind =] lemma asymmetricLimitAlpha_true_inr (n : ℕ) :
     asymmetricLimitAlpha (Sum.inl true) (Sum.inr n) = (2 : ℝ) ^ (n + 1) := rfl
+
 @[simp, grind =] lemma asymmetricLimitAlpha_inr_inr (m n : ℕ) :
     asymmetricLimitAlpha (Sum.inr m) (Sum.inr n) = 1 := rfl
 

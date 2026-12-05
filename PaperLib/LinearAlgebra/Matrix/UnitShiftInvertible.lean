@@ -384,6 +384,7 @@ theorem card_gl_isUnit_sub_one_zmodTwo_two :
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
 
 private def e0Three : Fin 3 → ZMod 2 := Pi.single 0 1
+
 private lemma e0Three_ne_zero : e0Three ≠ 0 := fun h ↦ by
   have h0 := congr_fun h 0; simp [e0Three] at h0
 
@@ -402,7 +403,9 @@ private def colsThree (v₁ v₂ : Fin 3 → ZMod 2) : Matrix (Fin 3) (Fin 3) (Z
   Matrix.of fun i j ↦ match j with | 0 => e0Three i | 1 => v₁ i | 2 => v₂ i
 
 private lemma colsThree_col_zero (v₁ v₂ : Fin 3 → ZMod 2) : (colsThree v₁ v₂).col 0 = e0Three := rfl
+
 private lemma colsThree_col_one (v₁ v₂ : Fin 3 → ZMod 2) : (colsThree v₁ v₂).col 1 = v₁ := rfl
+
 private lemma colsThree_col_two (v₁ v₂ : Fin 3 → ZMod 2) : (colsThree v₁ v₂).col 2 = v₂ := rfl
 
 private lemma colsThree_mulVec (v₁ v₂ x : Fin 3 → ZMod 2) :

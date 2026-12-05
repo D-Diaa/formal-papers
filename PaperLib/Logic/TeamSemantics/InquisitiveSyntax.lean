@@ -141,6 +141,7 @@ def alls : ∀ {n : ℕ}, BoundedFormula S α n → Formula S α
   | _ + 1, φ => φ.all.alls
 
 @[simp] theorem alls_zero (φ : BoundedFormula S α 0) : φ.alls = φ := rfl
+
 @[simp] theorem alls_succ {k : ℕ} (φ : BoundedFormula S α (k + 1)) : φ.alls = φ.all.alls := rfl
 
 /-- Iterated inquisitive existential quantification closing all `n` bound variables. -/
@@ -149,6 +150,7 @@ def exsI : ∀ {n : ℕ}, BoundedFormula S α n → Formula S α
   | _ + 1, φ => φ.exI.exsI
 
 @[simp] theorem exsI_zero (φ : BoundedFormula S α 0) : φ.exsI = φ := rfl
+
 @[simp] theorem exsI_succ {k : ℕ} (φ : BoundedFormula S α (k + 1)) : φ.exsI = φ.exI.exsI := rfl
 
 end DerivedConnectives

@@ -40,9 +40,11 @@ private def weightFiltrationGradedCongr (W : ℤ → Submodule R V) {k l : ℤ} 
     LinearMap.filtrationGraded W k ≃ₗ[R] LinearMap.filtrationGraded W l :=
   Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq (W k) (W l) (congrArg W h)) <| by
     subst h; ext x; simp
+
 private lemma weightFiltrationGradedCongr_mk (W : ℤ → Submodule R V) {k l : ℤ} (h : k = l)
     (x : W k) : weightFiltrationGradedCongr W h (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ⟨x.1, h ▸ x.2⟩ := rfl
+
 private lemma subsingleton_weightFiltrationGraded_of_eq_top {W : ℤ → Submodule R V}
     (hmono : Monotone W) {k₁ l : ℤ} (hk₁ : W k₁ = ⊤) (hl : k₁ < l) :
     Subsingleton (LinearMap.filtrationGraded W l) := by
@@ -51,6 +53,7 @@ private lemma subsingleton_weightFiltrationGraded_of_eq_top {W : ℤ → Submodu
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ v
   rw [Submodule.Quotient.eq, Submodule.submoduleOf, Submodule.mem_comap, hl1]
   exact Submodule.mem_top
+
 private lemma isCompl_ker_range_of_bijective_comp {A B C : Type*} [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
     {φ : A →ₗ[R] B} {ψ : B →ₗ[R] C} (hbij : Function.Bijective (ψ ∘ₗ φ)) :
@@ -63,6 +66,7 @@ private lemma isCompl_ker_range_of_bijective_comp {A B C : Type*} [AddCommGroup 
     have hmem_ker : x - φ z ∈ LinearMap.ker ψ := by simp [← LinearMap.comp_apply, hz]
     simpa only [sub_add_cancel] using add_mem (Submodule.mem_sup_left hmem_ker)
       (Submodule.mem_sup_right (LinearMap.mem_range_self φ z))
+
 private lemma iSupIndep_map_of_injective {ι A B : Type*} [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module R B] {M : ι → Submodule R A} (hM : iSupIndep M)
     {φ : A →ₗ[R] B} (hφ : Function.Injective φ) : iSupIndep (fun i ↦ (M i).map φ) := by
@@ -72,6 +76,7 @@ private lemma iSupIndep_map_of_injective {ι A B : Type*} [AddCommGroup A] [Modu
     simp only [Submodule.map_iSup]
   obtain ⟨b, hb, hba⟩ := hsup ▸ hy; have hab : a = b := hφ hba.symm; subst hab
   rw [(Submodule.mem_bot R).1 (disjoint_iff_inf_le.1 (hM i) ⟨ha, hb⟩), map_zero]; exact zero_mem _
+
 private lemma isInternal_nat_of_succ {T : Type*} [AddCommGroup T] [Module R T]
     {B : ℕ → Submodule R T} (hind : iSupIndep (fun m ↦ B (m + 1)))
     (hcompl : IsCompl (B 0) (⨆ m, B (m + 1))) : DirectSum.IsInternal B := by
@@ -96,6 +101,7 @@ private lemma isInternal_nat_of_succ {T : Type*} [AddCommGroup T] [Module R T]
       exact sub_mem (le_iSup (fun n ↦ B (n + 1)) m hx_m) hy_all⟩
     rw [(Submodule.mem_bot R).1 (disjoint_iff_inf_le.1 hcompl.disjoint hb₀_mem), zero_add] at hx_m ⊢
     exact disjoint_iff_inf_le.1 (iSupIndep_def.1 hind m) ⟨hx_m, hy⟩
+
 private lemma isInternal_map_equiv {ι A B : Type*} [DecidableEq ι]
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
     {M : ι → Submodule R A} (hM : DirectSum.IsInternal M) (e : A ≃ₗ[R] B) :
@@ -103,6 +109,7 @@ private lemma isInternal_map_equiv {ι A B : Type*} [DecidableEq ι]
   rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top] at hM ⊢
   refine ⟨iSupIndep_map_of_injective hM.1 e.injective, ?_⟩
   rw [← Submodule.map_iSup, hM.2, Submodule.map_top, LinearMap.range_eq_top]; exact e.surjective
+
 private lemma isInternal_reindex {ι κ A : Type*} [DecidableEq ι] [DecidableEq κ]
     [AddCommGroup A] [Module R A] {M : ι → Submodule R A} {N' : κ → Submodule R A}
     (σ : κ ≃ ι) (hMN : ∀ k, N' k = M (σ k)) (hM : DirectSum.IsInternal M) :
@@ -125,10 +132,12 @@ theorem basis_mem_monodromyWeightFiltration (c : N.JordanChainBasis ι) {w k : �
     {p : Σ α : ι, Fin (c.len α)} (hp : w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) ≤ k) :
     c.basis p ∈ N.monodromyWeightFiltration w k :=
   (c.monodromyWeightFiltration_eq_span w k).symm ▸ Submodule.subset_span ⟨p, hp, rfl⟩
+
 private noncomputable def gradedBasisVec (c : N.JordanChainBasis ι) (w k : ℤ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = k}) :
     LinearMap.filtrationGraded (N.monodromyWeightFiltration w) k :=
   Submodule.Quotient.mk ⟨c.basis q.1, c.basis_mem_monodromyWeightFiltration q.2.le⟩
+
 private lemma linearIndependent_gradedBasisVec (c : N.JordanChainBasis ι) (w k : ℤ) :
     LinearIndependent R (c.gradedBasisVec w k) := by
   rw [linearIndependent_iff]; intro l hl; ext q; rw [Finsupp.zero_apply]
@@ -158,6 +167,7 @@ private lemma linearIndependent_gradedBasisVec (c : N.JordanChainBasis ι) (w k 
         rw [Finsupp.single_eq_of_ne (Subtype.val_injective.ne (ne_of_mem_of_not_mem hr hq)).symm,
           mul_zero]), Finsupp.notMem_support_iff.1 hq]
   exact hrepr.symm.trans hcoord
+
 private lemma top_le_span_gradedBasisVec (c : N.JordanChainBasis ι) (w k : ℤ) :
     (⊤ : Submodule R (LinearMap.filtrationGraded (N.monodromyWeightFiltration w) k)) ≤
       Submodule.span R (Set.range (c.gradedBasisVec w k)) := by
@@ -179,18 +189,21 @@ private lemma top_le_span_gradedBasisVec (c : N.JordanChainBasis ι) (w k : ℤ)
         (Submodule.Quotient.mk_eq_zero _).2 (c.basis_mem_monodromyWeightFiltration (by omega))
       change Submodule.Quotient.mk _ ∈ Submodule.span R _; rw [h0]; exact zero_mem _
   obtain ⟨z, hz, hzy⟩ := hle y.2; exact Subtype.ext hzy ▸ hz
+
 /-- The `R`-basis of `Gr^{M(N, w)}_k V` formed by the cosets of Jordan-chain basis vectors
 `c.basis p` of exact weight `w + c.len p.1 - 1 - 2 * p.2 = k`. -/
 noncomputable def monodromyWeightGradedBasis (c : N.JordanChainBasis ι) (w k : ℤ) :
     Module.Basis {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = k}
       R (LinearMap.filtrationGraded (N.monodromyWeightFiltration w) k) :=
   Module.Basis.mk (c.linearIndependent_gradedBasisVec w k) (c.top_le_span_gradedBasisVec w k)
+
 /-- Evaluation of `monodromyWeightGradedBasis` on `q` yields the coset of `c.basis q.1`. -/
 @[simp] theorem monodromyWeightGradedBasis_apply (c : N.JordanChainBasis ι) (w k : ℤ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = k}) :
     c.monodromyWeightGradedBasis w k q =
       Submodule.Quotient.mk ⟨c.basis q.1, c.basis_mem_monodromyWeightFiltration q.2.le⟩ := by
   rw [monodromyWeightGradedBasis, Module.Basis.mk_apply, gradedBasisVec]
+
 /-- Bijection `(α, b) ↦ (α, b + r)` between Jordan-chain indices of weights `w + r` and `w - r`. -/
 def lefschetzShiftIndexEquiv (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w + r} ≃
@@ -204,25 +217,30 @@ def lefschetzShiftIndexEquiv (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
   right_inv := fun ⟨⟨α, ⟨b, _⟩⟩, hwt⟩ ↦
     Subtype.ext (Sigma.ext rfl (heq_of_eq (Fin.ext
       (show b - r + r = b by dsimp only at hwt; omega))))
+
 /-- The Lefschetz index shift preserves the Jordan-chain index `α`. -/
 @[simp] theorem fst_lefschetzShiftIndexEquiv_apply (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w + r}) :
     (c.lefschetzShiftIndexEquiv w r q).1.1 = q.1.1 := by rw [lefschetzShiftIndexEquiv]; rfl
+
 /-- The Lefschetz index shift advances the position along the Jordan chain by `r`. -/
 @[simp] theorem val_snd_lefschetzShiftIndexEquiv_apply (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w + r}) :
     ((c.lefschetzShiftIndexEquiv w r q).1.2 : ℕ) = (q.1.2 : ℕ) + r := by
   rw [lefschetzShiftIndexEquiv]; rfl
+
 /-- The inverse Lefschetz index shift preserves the Jordan-chain index `α`. -/
 @[simp] theorem fst_lefschetzShiftIndexEquiv_symm_apply (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w - r}) :
     ((c.lefschetzShiftIndexEquiv w r).symm q).1.1 = q.1.1 := by rw [lefschetzShiftIndexEquiv]; rfl
+
 /-- The inverse Lefschetz index shift decreases the position along the Jordan chain by `r`. -/
 @[simp] theorem val_snd_lefschetzShiftIndexEquiv_symm_apply (c : N.JordanChainBasis ι) (w : ℤ)
     (r : ℕ)
     (q : {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w - r}) :
     (((c.lefschetzShiftIndexEquiv w r).symm q).1.2 : ℕ) = (q.1.2 : ℕ) - r := by
   rw [lefschetzShiftIndexEquiv]; rfl
+
 /-- `Gr^{M(N, w)}_{w + r}(N ^ r)` maps `monodromyWeightGradedBasis` cosets to `r`-shifted cosets. -/
 theorem lefschetzGradedEquiv_monodromyWeightGradedBasis (c : N.JordanChainBasis ι)
     (w : ℤ) (r : ℕ)
@@ -249,18 +267,21 @@ def primitiveGradedPos (N : End R V) (W : ℤ → Submodule R V)
   LinearMap.ker (weightFiltrationGradedMap N W (r + 1) (w + r) (w - r - 2)
     (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega))
     (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega)))
+
 /-- Definitional unfolding of `primitiveGradedPos` as the kernel of `Gr^W_{w + r}(N ^ (r + 1))`. -/
 theorem primitiveGradedPos_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r : ℕ) :
     N.primitiveGradedPos W hN w r = LinearMap.ker (weightFiltrationGradedMap N W (r + 1) (w + r)
       (w - r - 2) (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega))
       (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega))) := by rw [primitiveGradedPos]
+
 /-- The primitive graded submodule `P_k(N, W) ⊆ Gr^W_k V` for general `k : ℤ`, equal to `⊥` for
 `k < w` and `ker(Gr^W_k(N ^ ((k - w).toNat + 1)))` for `w ≤ k`. -/
 def primitiveGraded (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w k : ℤ) :
     Submodule R (LinearMap.filtrationGraded W k) :=
   if k < w then ⊥ else LinearMap.ker (weightFiltrationGradedPow N W hN ((k - w).toNat + 1) k)
+
 /-- Definitional unfolding of `primitiveGraded`. -/
 theorem primitiveGraded_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w k : ℤ) : N.primitiveGraded W hN w k = if k < w then ⊥
@@ -275,6 +296,7 @@ variable {N : End R V} {W : ℤ → Submodule R V} {hN : ∀ k, (W k).map N ≤ 
       (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega))
       (map_pow_le_of_map_sub_two_le hN (r + 1) (by push_cast; omega)) u = 0 := by
   rw [primitiveGradedPos_def, LinearMap.mem_ker]
+
 /-- `Submodule.Quotient.mk x` lies in `primitiveGradedPos` iff `(N ^ (r + 1)) x ∈ W (w - r - 3)`. -/
 theorem mk_mem_primitiveGradedPos_iff {r : ℕ} {x : W (w + r)} :
     Submodule.Quotient.mk x ∈ N.primitiveGradedPos W hN w r ↔
@@ -282,13 +304,16 @@ theorem mk_mem_primitiveGradedPos_iff {r : ℕ} {x : W (w + r)} :
   rw [mem_primitiveGradedPos_iff, weightFiltrationGradedMap_mk, Submodule.Quotient.mk_eq_zero,
     Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]
   exact eq_iff_iff.1 (congrArg ((N ^ (r + 1)) (x : V) ∈ W ·) (by omega))
+
 /-- Below central weight (`k < w`), `primitiveGraded` vanishes. -/
 @[simp] theorem primitiveGraded_of_lt {k : ℤ} (h : k < w) : N.primitiveGraded W hN w k = ⊥ := by
   simp [primitiveGraded_def, h]
+
 /-- For `w ≤ k`, `primitiveGraded` is the kernel of `Gr^W_k(N ^ ((k - w).toNat + 1))`. -/
 theorem primitiveGraded_of_le {k : ℤ} (h : w ≤ k) : N.primitiveGraded W hN w k =
     LinearMap.ker (weightFiltrationGradedPow N W hN ((k - w).toNat + 1) k) := by
   simp [primitiveGraded_def, not_lt.2 h]
+
 /-- Membership characterization of `primitiveGraded` in weight `k : ℤ`. -/
 @[grind =] theorem mem_primitiveGraded_iff {k : ℤ} {u : LinearMap.filtrationGraded W k} :
     u ∈ N.primitiveGraded W hN w k ↔ if k < w then u = 0
@@ -313,9 +338,11 @@ private def primChainIdx (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (a : {α : ι // c.len α = r + 1}) :
     {p : Σ α : ι, Fin (c.len α) // w + (c.len p.1 : ℤ) - 1 - 2 * ((p.2 : ℕ) : ℤ) = w + r} :=
   ⟨⟨a.1, ⟨0, c.len_pos a.1⟩⟩, by dsimp only; have := a.2; omega⟩
+
 private lemma injective_primChainIdx (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     Function.Injective (c.primChainIdx w r) := by
   rintro ⟨α₁, _⟩ ⟨α₂, _⟩ h; exact Subtype.ext (congrArg (fun q ↦ q.1.1) h)
+
 private lemma gradedBasis_primChainIdx_mem (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (a : {α : ι // c.len α = r + 1}) :
     c.monodromyWeightGradedBasis w (w + r) (c.primChainIdx w r a) ∈
@@ -326,16 +353,19 @@ private lemma gradedBasis_primChainIdx_mem (c : N.JordanChainBasis ι) (w : ℤ)
   rw [c.pow_apply_basis (r + 1) a.1 ⟨0, c.len_pos a.1⟩]
   split_ifs with hlt; · (have ha := a.2; dsimp only at hlt; omega)
   exact zero_mem _
+
 private noncomputable def primBasisVec (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
     (a : {α : ι // c.len α = r + 1}) : N.primitiveGradedPos (N.monodromyWeightFiltration w)
       (N.map_monodromyWeightFiltration_le w) w r :=
   ⟨c.monodromyWeightGradedBasis w (w + r) (c.primChainIdx w r a),
     c.gradedBasis_primChainIdx_mem w r a⟩
+
 private lemma linearIndependent_primBasisVec (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     LinearIndependent R (c.primBasisVec w r) :=
   LinearIndependent.of_comp (N.primitiveGradedPos _ _ w r).subtype
     ((c.monodromyWeightGradedBasis w (w + r)).linearIndependent.comp
       (c.primChainIdx w r) (c.injective_primChainIdx w r))
+
 private lemma top_le_span_primBasisVec (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     (⊤ : Submodule R (N.primitiveGradedPos (N.monodromyWeightFiltration w)
       (N.map_monodromyWeightFiltration_le w) w r)) ≤
@@ -402,12 +432,14 @@ private lemma top_le_span_primBasisVec (c : N.JordanChainBasis ι) (w : ℤ) (r 
   rw [hu_eq]; refine Submodule.sum_mem _ fun q _ ↦ Submodule.smul_mem _ _ ?_
   dsimp only [liftQ]; split_ifs with hlen
   exacts [Submodule.subset_span ⟨⟨q.1.1, hlen⟩, rfl⟩, zero_mem _]
+
 /-- For a Jordan-chain basis `c` of `N`, the cosets of chain heads `c.head α` of length `r + 1`
 form an `R`-basis of `P_{w + r}(N, M(N, w))`. -/
 noncomputable def primitiveGradedPosBasis (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ) :
     Module.Basis {α : ι // c.len α = r + 1} R (N.primitiveGradedPos (N.monodromyWeightFiltration w)
       (N.map_monodromyWeightFiltration_le w) w r) :=
   Module.Basis.mk (c.linearIndependent_primBasisVec w r) (c.top_le_span_primBasisVec w r)
+
 /-- Coercion of a `primitiveGradedPosBasis` vector into `Gr^{M(N, w)}_{w + r} V` is the coset of
 the corresponding Jordan-chain head `c.head a.1`. -/
 @[simp] theorem coe_primitiveGradedPosBasis_apply (c : N.JordanChainBasis ι) (w : ℤ) (r : ℕ)
@@ -448,11 +480,13 @@ theorem _root_.LinearMap.IsMonodromyWeightFiltration.injective_weightFiltrationG
     (by
       rw [← LinearMap.coe_comp, ← hcomp, lefschetzGradedMap_eq_monodromyGradedMap]
       exact (hW.bijective_graded r).1)
+
 /-- Specialization of `injective_weightFiltrationGradedMap` to `weightFiltrationGradedPow`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.injective_weightFiltrationGradedPow
     (hW : LinearMap.IsMonodromyWeightFiltration N w W) {r j : ℕ} (hjr : j ≤ r) :
     Function.Injective (weightFiltrationGradedPow N W hW.map_le j (w + r)) := by
   rw [weightFiltrationGradedPow_def]; exact hW.injective_weightFiltrationGradedMap hjr rfl _ _
+
 /-- For `j ≤ r`, `Gr^W_{w + r}(N ^ j)` restricts to `P_{w + r}(N, W) ≃ₗ[R] N^j(P_{w + r}(N, W))`. -/
 noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedPosMapEquiv
     (hW : LinearMap.IsMonodromyWeightFiltration N w W) {r j : ℕ} (hjr : j ≤ r) {l : ℤ}
@@ -461,6 +495,7 @@ noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedPo
     N.primitiveGradedPos W hW.map_le w r ≃ₗ[R] (N.primitiveGradedPos W hW.map_le w r).map
       (weightFiltrationGradedMap N W j (w + r) l hkl hkl') :=
   Submodule.equivMapOfInjective _ (hW.injective_weightFiltrationGradedMap hjr hl hkl hkl') _
+
 /-- Coercion of `primitiveGradedPosMapEquiv` to `Gr^W_l V` agrees with `Gr^W_{w + r}(N ^ j)`. -/
 @[simp] theorem _root_.LinearMap.IsMonodromyWeightFiltration.coe_primitiveGradedPosMapEquiv_apply
     (hW : LinearMap.IsMonodromyWeightFiltration N w W) {r j : ℕ} (hjr : j ≤ r) {l : ℤ}
@@ -469,6 +504,7 @@ noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedPo
     (u : N.primitiveGradedPos W hW.map_le w r) :
     ((hW.primitiveGradedPosMapEquiv hjr hl hkl hkl' u : LinearMap.filtrationGraded W l)) =
       weightFiltrationGradedMap N W j (w + r) l hkl hkl' u := by rfl
+
 /-- **Two-step primitive-image splitting**: `Gr^W_{w + r} V` splits as `P_{w + r}` and
 `range (Gr^W_{w + r + 2}(N))`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.isCompl_primitiveGradedPos_range
@@ -506,6 +542,7 @@ def lefschetzSummand (N : End R V) (W : ℤ → Submodule R V)
     Submodule R (LinearMap.filtrationGraded W k) :=
   (N.primitiveGraded W hN w (k + 2 * (j : ℤ))).map (weightFiltrationGradedMap N W j (k + 2 * j) k
     (map_pow_le_of_map_sub_two_le hN j (by omega)) (map_pow_le_of_map_sub_two_le hN j (by omega)))
+
 /-- Definitional unfolding of `lefschetzSummand`. -/
 theorem lefschetzSummand_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w k : ℤ) (j : ℕ) :
@@ -513,6 +550,7 @@ theorem lefschetzSummand_def (N : End R V) (W : ℤ → Submodule R V)
       (weightFiltrationGradedMap N W j (k + 2 * (j : ℤ)) k
         (map_pow_le_of_map_sub_two_le hN j (by omega))
         (map_pow_le_of_map_sub_two_le hN j (by omega))) := by rw [lefschetzSummand]
+
 /-- The `j`-th Lefschetz summand `N ^ j (P_{w + r + 2j}(N, W))` inside `Gr^W_{w + r} V`. -/
 def lefschetzSummandPos (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r j : ℕ) :
@@ -521,6 +559,7 @@ def lefschetzSummandPos (N : End R V) (W : ℤ → Submodule R V)
     (weightFiltrationGradedMap N W j (w + ↑(r + 2 * j)) (w + r)
       (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega))
       (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega)))
+
 /-- Definitional unfolding of `lefschetzSummandPos`. -/
 theorem lefschetzSummandPos_def (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r j : ℕ) :
@@ -528,6 +567,7 @@ theorem lefschetzSummandPos_def (N : End R V) (W : ℤ → Submodule R V)
       (weightFiltrationGradedMap N W j (w + ↑(r + 2 * j)) (w + r)
         (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega))
         (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega))) := by rw [lefschetzSummandPos]
+
 /-- The `0`-th positive-weight Lefschetz summand in weight `w + r` is `P_{w + r}(N, W)`. -/
 @[simp] theorem lefschetzSummandPos_zero (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r : ℕ) :
@@ -545,6 +585,7 @@ variable {N : End R V} {W : ℤ → Submodule R V} {hN : ∀ k, (W k).map N ≤ 
         (map_pow_le_of_map_sub_two_le hN j (by omega))
         (map_pow_le_of_map_sub_two_le hN j (by omega)) v = u := by
   rw [lefschetzSummand_def, Submodule.mem_map]
+
 /-- Membership in `lefschetzSummandPos` characterizes the image of `P_{w + r + 2j}(N, W)` under
 `Gr^W_{w + r + 2j}(N ^ j)`. -/
 @[grind =] theorem mem_lefschetzSummandPos_iff {r j : ℕ}
@@ -554,6 +595,7 @@ variable {N : End R V} {W : ℤ → Submodule R V} {hN : ∀ k, (W k).map N ≤ 
         (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega))
         (map_pow_le_of_map_sub_two_le hN j (by push_cast; omega)) v = u := by
   rw [lefschetzSummandPos_def, Submodule.mem_map]
+
 private lemma mem_lefschetzSummand_of_le_iff {k : ℤ} {j s : ℕ}
     (hks : k + 2 * (j : ℤ) = w + (s : ℤ)) {u : LinearMap.filtrationGraded W k} :
     u ∈ N.lefschetzSummand W hN w k j ↔
@@ -573,6 +615,7 @@ private lemma mem_lefschetzSummand_of_le_iff {k : ℤ} {j s : ℕ}
       Submodule.Quotient.mk_eq_zero, Submodule.submoduleOf, Submodule.mem_comap,
       Submodule.subtype_apply, show (k + 2 * (j : ℤ) - w).toNat = s by omega]
     exact (congrArg ((N ^ (s + 1)) x ∈ W ·) (by push_cast; omega)).mpr hprim
+
 private lemma mem_lefschetzSummandPos_iff_exists_rep {r j : ℕ}
     {u : LinearMap.filtrationGraded W (w + r)} : u ∈ N.lefschetzSummandPos W hN w r j ↔
       ∃ (x : V) (hx : x ∈ W (w + ↑(r + 2 * j))),
@@ -584,6 +627,7 @@ private lemma mem_lefschetzSummandPos_iff_exists_rep {r j : ℕ}
     exact ⟨y.1, y.2, mk_mem_primitiveGradedPos_iff.1 hv, by rw [weightFiltrationGradedMap_mk]⟩
   · rintro ⟨x, hx, hprim, rfl⟩; exact ⟨Submodule.Quotient.mk ⟨x, hx⟩,
       mk_mem_primitiveGradedPos_iff.2 hprim, by rw [weightFiltrationGradedMap_mk]⟩
+
 /-- Whenever `k + j < w`, the `j`-th Lefschetz summand `N ^ j (P_{k + 2j}(N, W))` vanishes. -/
 @[simp] theorem lefschetzSummand_eq_bot_of_lt {k : ℤ} {j : ℕ} (hkj : k + (j : ℤ) < w) :
     N.lefschetzSummand W hN w k j = ⊥ := by
@@ -608,6 +652,7 @@ end SummandLemmas
     N.lefschetzSummand W hN w (w + r) j = N.lefschetzSummandPos W hN w r j := by
   ext u; rw [mem_lefschetzSummand_of_le_iff (s := r + 2 * j) (by push_cast; omega),
     mem_lefschetzSummandPos_iff_exists_rep]
+
 /-- Identification of `lefschetzSummand` in weight `w - r` at `r + m` with `N ^ (r + m) (P_•)`. -/
 theorem lefschetzSummand_sub_nat_add (N : End R V) (W : ℤ → Submodule R V)
     (hN : ∀ k, (W k).map N ≤ W (k - 2)) (w : ℤ) (r m : ℕ) :
@@ -631,11 +676,13 @@ theorem _root_.LinearMap.IsMonodromyWeightFiltration.exists_lefschetzSummand_eq_
   have hsub := subsingleton_weightFiltrationGraded_of_eq_top hW.monotone hk₁
     (show k₁ < k + 2 * (j : ℤ) by omega)
   rw [eq_bot_iff]; rintro _ ⟨u, _, rfl⟩; rw [hsub.elim u 0, map_zero]; exact zero_mem _
+
 /-- Finite support of `lefschetzSummandPos` at weight `w + r`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.exists_lefschetzSummandPos_eq_bot
     (hW : LinearMap.IsMonodromyWeightFiltration N w W) (r : ℕ) :
     ∃ J : ℕ, ∀ j ≥ J, N.lefschetzSummandPos W hW.map_le w r j = ⊥ := by
   simpa only [lefschetzSummand_add_nat] using hW.exists_lefschetzSummand_eq_bot (w + r)
+
 /-- Linear equivalence `P_{w + r + 2j}(N, W) ≃ₗ[R] lefschetzSummandPos N W hW.map_le w r j`. -/
 noncomputable def
     _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedPosEquivLefschetzSummandPos
@@ -645,6 +692,7 @@ noncomputable def
   hW.primitiveGradedPosMapEquiv (r := r + 2 * j) (j := j) (by omega) (by push_cast; omega)
     (map_pow_le_of_map_sub_two_le hW.map_le j (by push_cast; omega))
     (map_pow_le_of_map_sub_two_le hW.map_le j (by push_cast; omega))
+
 /-- Coercion of `primitiveGradedPosEquivLefschetzSummandPos` to `Gr^W_{w + r} V` agrees with
 `Gr^W_{w + r + 2j}(N ^ j)`. -/
 @[simp] theorem
@@ -656,6 +704,7 @@ noncomputable def
       weightFiltrationGradedMap N W j (w + ↑(r + 2 * j)) (w + r)
         (map_pow_le_of_map_sub_two_le hW.map_le j (by push_cast; omega))
         (map_pow_le_of_map_sub_two_le hW.map_le j (by push_cast; omega)) u := by rfl
+
 /-- For `w ≤ k + j`, `Gr^W_{k + 2j}(N ^ j)` restricts to
 `P_{k + 2j}(N, W) ≃ₗ[R] lefschetzSummand N W hW.map_le w k j`. -/
 noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedEquivLefschetzSummand
@@ -678,6 +727,7 @@ noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedEq
       rw [hcomp, LinearMap.coe_comp]
       exact (hW.injective_weightFiltrationGradedMap (r := r') (j := j) (by omega)
         (by omega) _ _).comp e.injective) _
+
 /-- Coercion of `primitiveGradedEquivLefschetzSummand` to `Gr^W_k V` agrees with
 `Gr^W_{k + 2j}(N ^ j)`. -/
 @[simp] theorem
@@ -688,6 +738,7 @@ noncomputable def _root_.LinearMap.IsMonodromyWeightFiltration.primitiveGradedEq
       weightFiltrationGradedMap N W j (k + 2 * (j : ℤ)) k
         (map_pow_le_of_map_sub_two_le hW.map_le j (by omega))
         (map_pow_le_of_map_sub_two_le hW.map_le j (by omega)) u := by rfl
+
 /-- **Positive-weight Lefschetz primitive decomposition**: `Gr^W_{w + r} V` is the internal direct
 sum `⨁_{j : ℕ} N ^ j (P_{w + r + 2j}(N, W))`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_lefschetzSummandPos
@@ -745,6 +796,7 @@ theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_lefschetzSummand
           simp_rw [← hmap_succ, ← Submodule.map_iSup, ih_step.2, Submodule.map_top]
         refine isInternal_nat_of_succ hind_succ ?_
         rw [lefschetzSummandPos_zero, hsup_succ]; exact hW.isCompl_primitiveGradedPos_range r' _ _
+
 /-- **Negative-weight Lefschetz primitive decomposition** (`m : ℕ` form via `lefschetzSummand`):
 `Gr^W_{w - r} V = ⨁_{m : ℕ} lefschetzSummand N W hW.map_le w (w - r) (r + m)`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_lefschetzSummand_sub_nat
@@ -770,6 +822,7 @@ theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_lefschetzSummand
       LinearMap.monodromyGradedMap_mk]
     exact congrArg Submodule.Quotient.mk (Subtype.ext <| by
       change (N ^ (r + m)) x = (N ^ r) ((N ^ m) x); rw [pow_add, _root_.mul_apply_eq_comp])
+
 /-- **Negative-weight Lefschetz primitive decomposition** (`P_{w + r + 2m}` image form). -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_map_primitiveGradedPos_sub_nat
     (hW : LinearMap.IsMonodromyWeightFiltration N w W) (r : ℕ) :
@@ -778,6 +831,7 @@ theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_map_primitiveGra
         (map_pow_le_of_map_sub_two_le hW.map_le (r + m) (by push_cast; omega))
         (map_pow_le_of_map_sub_two_le hW.map_le (r + m) (by push_cast; omega)))) := by
   simpa only [← lefschetzSummand_sub_nat_add] using hW.isInternal_lefschetzSummand_sub_nat r
+
 /-- **Algebraic Lefschetz primitive decomposition** in arbitrary weight `k : ℤ`:
 `Gr^W_k V = ⨁_{j : ℕ, w ≤ k + j} N ^ j (P_{k + 2j}(N, W))`. -/
 theorem _root_.LinearMap.IsMonodromyWeightFiltration.isInternal_lefschetzSummand
@@ -809,6 +863,7 @@ theorem finrank_primitiveGradedPos_eq_count_jordanPartition {N : End K V} (hN : 
   obtain ⟨ι, _, ⟨c⟩⟩ := exists_jordanChainBasis hN; classical
   rw [Module.finrank_eq_card_basis (c.primitiveGradedPosBasis w r), c.jordanPartition_eq hN,
     c.count_partition_parts, Fintype.card_subtype]
+
 /-- **Kernel-dimension formula for primitive graded pieces** (`ℕ`-subtraction form). -/
 theorem finrank_primitiveGradedPos_eq_ker_sub {N : End K V} (hN : IsNilpotent N) (w : ℤ) (r : ℕ) :
     Module.finrank K (N.primitiveGradedPos (N.monodromyWeightFiltration w)
@@ -819,6 +874,7 @@ theorem finrank_primitiveGradedPos_eq_ker_sub {N : End K V} (hN : IsNilpotent N)
         Module.finrank K (LinearMap.ker (N ^ (r + 1)))) := by
   rw [finrank_primitiveGradedPos_eq_count_jordanPartition hN w r,
     N.count_jordanPartition_parts_succ hN r]
+
 /-- **Kernel-dimension formula for primitive graded pieces** (`ℤ`-cast second-difference form). -/
 theorem natCast_finrank_primitiveGradedPos_eq {N : End K V} (hN : IsNilpotent N) (w : ℤ) (r : ℕ) :
     (Module.finrank K (N.primitiveGradedPos (N.monodromyWeightFiltration w)
@@ -836,6 +892,7 @@ theorem natCast_finrank_primitiveGradedPos_eq {N : End K V} (hN : IsNilpotent N)
     Finset.card_le_card fun i hi ↦ by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; omega
   rw [finrank_primitiveGradedPos_eq_ker_sub hN w r]; omega
+
 /-- **Graded dimension as finite sum of primitive dimensions**:
 `finrank K Gr^{M(N, w)}_{w + r} V = ∑ᶠ j : ℕ, finrank K P_{w + r + 2j}(N, M(N, w))`. -/
 theorem finrank_weightFiltrationGraded_add_nat_eq_finsum {N : End K V} (hN : IsNilpotent N)
@@ -901,6 +958,7 @@ theorem gradedWeilForm_eq_zero_of_mem_lefschetzSummandPos
     ((show w - ↑(r + 2 * j) - 3 = w - (r : ℤ) - 2 * (j : ℤ) - 3 by push_cast; omega) ▸ hx_p)
     ((show w + ↑(r + 2 * j') = w + (r : ℤ) + 2 * (j' : ℤ) by push_cast; omega) ▸ y.2)
     ((show w - ↑(r + 2 * j') - 3 = w - (r : ℤ) - 2 * (j' : ℤ) - 3 by push_cast; omega) ▸ hy_p)
+
 /-- Submodule-level formulation of Lefschetz orthogonality under `Q.gradedWeilForm`. -/
 theorem lefschetzSummandPos_le_orthogonal_gradedWeilForm (Q : LinearMap.BilinForm R V)
     (N : Module.End R V) (W : ℤ → Submodule R V) {w : ℤ} (hN_W : ∀ k, (W k).map N ≤ W (k - 2))
@@ -908,6 +966,7 @@ theorem lefschetzSummandPos_le_orthogonal_gradedWeilForm (Q : LinearMap.BilinFor
     (hjj' : j ≠ j') : N.lefschetzSummandPos W hN_W w r j' ≤
       (Q.gradedWeilForm N W hN_W hOrth r).orthogonal (N.lefschetzSummandPos W hN_W w r j) :=
   fun _ hv _ hu ↦ Q.gradedWeilForm_eq_zero_of_mem_lefschetzSummandPos N W hN_W hOrth hBN hjj' hu hv
+
 /-- **Ring-level primitive nondegeneracy**: if `Q.gradedWeilForm N W hW.map_le hOrth r` is
 nondegenerate, so is its restriction to `P_{w + r}(N, W)`. -/
 theorem nondegenerate_restrict_primitiveGradedPos (Q : LinearMap.BilinForm R V) {N : Module.End R V}
@@ -950,6 +1009,7 @@ theorem nondegenerate_restrict_primitiveGradedPos_monodromy {Q : LinearMap.Bilin
     (Module.End.isMonodromyWeightFiltration_monodromyWeightFiltration hNil w)
     (hBN.isWeightOrthogonal_monodromyWeightFiltration w) hBN
     (Q.nondegenerate_gradedWeilForm_monodromy hNil hQ hRefl hBN w r)
+
 /-- Specialization of `nondegenerate_restrict_primitiveGradedPos_monodromy` to `(-1) ^ w`-symmetric
 forms `Q y x = (w.negOnePow : K) * Q x y`. -/
 theorem nondegenerate_restrict_primitiveGradedPos_monodromy_of_symm_weight

@@ -80,76 +80,106 @@ section EnergyGeometry
 variable (S : SubspaceSplittingSPD ι V)
 /-- The `A`-energy inner product `⟪S.op u, v⟫_ℝ`. -/
 noncomputable def energyInner (u v : V) : ℝ := ⟪S.op u, v⟫_ℝ
+
 theorem energyInner_def (u v : V) : S.energyInner u v = ⟪S.op u, v⟫_ℝ := by rfl
+
 theorem energyInner_symm (u v : V) : S.energyInner u v = S.energyInner v u := by
   rw [energyInner_def, energyInner_def]; nth_rw 1 [← S.isSelfAdjoint.adjoint_eq]
   rw [ContinuousLinearMap.adjoint_inner_left, real_inner_comm]
+
 @[simp] theorem energyInner_zero_left (v : V) : S.energyInner 0 v = 0 := by simp [energyInner_def]
+
 @[simp] theorem energyInner_zero_right (u : V) : S.energyInner u 0 = 0 := by simp [energyInner_def]
+
 @[simp] theorem energyInner_neg_left (u v : V) :
     S.energyInner (-u) v = -S.energyInner u v := by simp [energyInner_def]
+
 @[simp] theorem energyInner_neg_right (u v : V) :
     S.energyInner u (-v) = -S.energyInner u v := by simp [energyInner_def]
+
 theorem energyInner_add_left (u₁ u₂ v : V) : S.energyInner (u₁ + u₂) v =
     S.energyInner u₁ v + S.energyInner u₂ v := by simp [energyInner_def, inner_add_left]
+
 theorem energyInner_add_right (u v₁ v₂ : V) : S.energyInner u (v₁ + v₂) =
     S.energyInner u v₁ + S.energyInner u v₂ := by simp [energyInner_def, inner_add_right]
+
 theorem energyInner_sub_left (u₁ u₂ v : V) : S.energyInner (u₁ - u₂) v =
     S.energyInner u₁ v - S.energyInner u₂ v := by simp [energyInner_def, inner_sub_left]
+
 theorem energyInner_sub_right (u v₁ v₂ : V) : S.energyInner u (v₁ - v₂) =
     S.energyInner u v₁ - S.energyInner u v₂ := by simp [energyInner_def, inner_sub_right]
+
 theorem energyInner_smul_left (c : ℝ) (u v : V) :
     S.energyInner (c • u) v = c * S.energyInner u v := by
   simp [energyInner_def, real_inner_smul_left]
+
 theorem energyInner_smul_right (c : ℝ) (u v : V) :
     S.energyInner u (c • v) = c * S.energyInner u v := by
   simp [energyInner_def, real_inner_smul_right]
+
 theorem energyInner_sum_left {κ : Type*} (s : Finset κ) (f : κ → V) (v : V) :
     S.energyInner (∑ k ∈ s, f k) v = ∑ k ∈ s, S.energyInner (f k) v := by
   simp [energyInner_def, sum_inner]
+
 theorem energyInner_sum_right {κ : Type*} (s : Finset κ) (u : V) (f : κ → V) :
     S.energyInner u (∑ k ∈ s, f k) = ∑ k ∈ s, S.energyInner u (f k) := by
   simp [energyInner_def, inner_sum]
+
 theorem coercivity_mul_norm_sq_le_energyInner (u : V) :
     S.coercivity * ‖u‖ ^ 2 ≤ S.energyInner u u := S.energyInner_def u u ▸ S.coercivity_le u
+
 theorem energyInner_self_nonneg (u : V) : 0 ≤ S.energyInner u u :=
   (mul_nonneg S.coercivity_pos.le (sq_nonneg ‖u‖)).trans (S.coercivity_mul_norm_sq_le_energyInner u)
+
 theorem energyInner_self_le_opNorm_mul_norm_sq (u : V) : S.energyInner u u ≤ ‖S.op‖ * ‖u‖ ^ 2 :=
   S.energyInner_def u u ▸ (real_inner_le_norm _ _).trans
     ((mul_le_mul_of_nonneg_right (S.op.le_opNorm u) (norm_nonneg u)).trans_eq (by ring))
+
 @[simp] theorem energyInner_self_eq_zero_iff (u : V) : S.energyInner u u = 0 ↔ u = 0 :=
   ⟨fun h ↦ norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm (nonpos_of_mul_nonpos_right
     (h ▸ S.coercivity_mul_norm_sq_le_energyInner u) S.coercivity_pos) (sq_nonneg _))),
    fun h ↦ by simp [h]⟩
+
 /-- The `A`-energy norm `‖u‖_A = √⟪S.op u, u⟫_ℝ`. -/
 noncomputable def energyNorm (u : V) : ℝ := Real.sqrt (S.energyInner u u)
+
 theorem energyNorm_def (u : V) : S.energyNorm u = Real.sqrt (S.energyInner u u) := by rfl
+
 theorem energyNorm_nonneg (u : V) : 0 ≤ S.energyNorm u := Real.sqrt_nonneg _
+
 @[simp] theorem energyNorm_sq (u : V) : S.energyNorm u ^ 2 = S.energyInner u u :=
   S.energyNorm_def u ▸ Real.sq_sqrt (S.energyInner_self_nonneg u)
+
 @[simp] theorem energyNorm_zero : S.energyNorm 0 = 0 := by simp [energyNorm_def]
+
 @[simp] theorem energyNorm_neg (u : V) : S.energyNorm (-u) = S.energyNorm u := by
   simp [energyNorm_def]
+
 @[simp] theorem energyNorm_smul (c : ℝ) (u : V) : S.energyNorm (c • u) = |c| * S.energyNorm u := by
   rw [energyNorm_def, energyInner_smul_left, energyInner_smul_right, ← mul_assoc, ← sq,
     Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, ← energyNorm_def]
+
 @[simp] theorem energyNorm_eq_zero_iff (u : V) : S.energyNorm u = 0 ↔ u = 0 := by
   rw [energyNorm_def, Real.sqrt_eq_zero (S.energyInner_self_nonneg u),
     S.energyInner_self_eq_zero_iff]
+
 theorem energyNorm_add_sq (u v : V) : S.energyNorm (u + v) ^ 2 =
     S.energyNorm u ^ 2 + 2 * S.energyInner u v + S.energyNorm v ^ 2 := by
   rw [energyNorm_sq, energyNorm_sq, energyNorm_sq, energyInner_add_left,
     energyInner_add_right, energyInner_add_right, S.energyInner_symm v u]; ring
+
 theorem energyNorm_sub_sq (u v : V) : S.energyNorm (u - v) ^ 2 =
     S.energyNorm u ^ 2 - 2 * S.energyInner u v + S.energyNorm v ^ 2 := by
   rw [energyNorm_sq, energyNorm_sq, energyNorm_sq, energyInner_sub_left,
     energyInner_sub_right, energyInner_sub_right, S.energyInner_symm v u]; ring
+
 theorem energyNorm_equiv_norm (u : V) : Real.sqrt S.coercivity * ‖u‖ ≤ S.energyNorm u ∧
     S.energyNorm u ≤ Real.sqrt ‖S.op‖ * ‖u‖ := by
   rw [energyNorm_def, ← Real.sqrt_sq (norm_nonneg u)]
   exact ⟨(Real.sqrt_mul S.coercivity_pos.le _).symm ▸ Real.sqrt_le_sqrt
     (S.coercivity_mul_norm_sq_le_energyInner u), (Real.sqrt_mul (norm_nonneg S.op) _).symm ▸
     Real.sqrt_le_sqrt (S.energyInner_self_le_opNorm_mul_norm_sq u)⟩
+
 /-- Transport of a `SubspaceSplittingSPD` along a linear isometry equivalence. -/
 noncomputable def congr {W : Type w} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     [CompleteSpace W] (e : W ≃ₗᵢ[ℝ] V) : SubspaceSplittingSPD ι W where
@@ -174,11 +204,13 @@ noncomputable def congr {W : Type w} [NormedAddCommGroup W] [InnerProductSpace �
     rcases Submodule.mem_map.mp (himg.symm ▸ Submodule.mem_top :
       e w ∈ (⨆ i, (S.subspace i).comap e.toLinearMap).map e.toLinearMap) with ⟨w', hw', h⟩
     exact e.injective h ▸ hw'
+
 @[simp] theorem congr_energyInner {W : Type w} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     [CompleteSpace W] (e : W ≃ₗᵢ[ℝ] V) (x y : W) :
     (S.congr e).energyInner x y = S.energyInner (e x) (e y) := by
   rw [energyInner_def, energyInner_def]; change ⟪e.symm (S.op (e x)), y⟫_ℝ = ⟪S.op (e x), e y⟫_ℝ
   rw [← e.inner_map_map (e.symm (S.op (e x))) y, e.apply_symm_apply]
+
 @[simp] theorem congr_energyNorm {W : Type w} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
     [CompleteSpace W] (e : W ≃ₗᵢ[ℝ] V) (x : W) :
     (S.congr e).energyNorm x = S.energyNorm (e x) := by simp [energyNorm_def]
@@ -192,55 +224,70 @@ private lemma op_isStrictlyPositive : IsStrictlyPositive S.op :=
   ContinuousLinearMap.isStrictlyPositive_of_lowerFormBoundOn S.isSelfAdjoint S.coercivity_pos
     ((ContinuousLinearMap.lowerFormBoundOn_iff S.op ⊤ S.coercivity).mpr
       fun x _ ↦ by simpa [RCLike.re_to_real] using S.coercivity_le x)
+
 /-- Self-adjoint equivalence `A^{1/2} : V ≃L[ℝ] V` sending `A`-energy to `⟪·, ·⟫_ℝ`. -/
 noncomputable def sqrtEquiv : V ≃L[ℝ] V := ContinuousLinearMap.cfcSqrtEquiv S.op_isStrictlyPositive
+
 theorem sqrtEquiv_isSelfAdjoint : IsSelfAdjoint S.sqrtEquiv.toContinuousLinearMap := by
   rw [sqrtEquiv, ContinuousLinearMap.toContinuousLinearMap_cfcSqrtEquiv]
   exact (CFC.sqrt_nonneg S.op).isSelfAdjoint
+
 theorem sqrtEquiv_comp_sqrtEquiv :
     S.sqrtEquiv.toContinuousLinearMap ∘L S.sqrtEquiv.toContinuousLinearMap = S.op := by
   rw [sqrtEquiv, ContinuousLinearMap.toContinuousLinearMap_cfcSqrtEquiv]
   exact ContinuousLinearMap.cfcSqrt_comp_cfcSqrt S.op_isStrictlyPositive.nonneg
+
 theorem energyInner_eq_inner_sqrtEquiv (u v : V) :
     S.energyInner u v = ⟪S.sqrtEquiv u, S.sqrtEquiv v⟫_ℝ := by
   rw [energyInner_def, ← S.sqrtEquiv_comp_sqrtEquiv, ContinuousLinearMap.comp_apply]
   nth_rw 1 [← S.sqrtEquiv_isSelfAdjoint.adjoint_eq]
   rw [ContinuousLinearMap.adjoint_inner_left]; rfl
+
 theorem energyNorm_eq_norm_sqrtEquiv (u : V) : S.energyNorm u = ‖S.sqrtEquiv u‖ := by
   rw [energyNorm_def, S.energyInner_eq_inner_sqrtEquiv, real_inner_self_eq_norm_sq,
     Real.sqrt_sq (norm_nonneg _)]
+
 theorem energyInner_sqrtEquiv_symm (x y : V) :
     S.energyInner (S.sqrtEquiv.symm x) (S.sqrtEquiv.symm y) = ⟪x, y⟫_ℝ := by
   rw [S.energyInner_eq_inner_sqrtEquiv, S.sqrtEquiv.apply_symm_apply, S.sqrtEquiv.apply_symm_apply]
+
 theorem energyNorm_sqrtEquiv_symm (x : V) : S.energyNorm (S.sqrtEquiv.symm x) = ‖x‖ := by
   rw [energyNorm_eq_norm_sqrtEquiv, S.sqrtEquiv.apply_symm_apply]
+
 theorem abs_energyInner_le_energyNorm (u v : V) :
     |S.energyInner u v| ≤ S.energyNorm u * S.energyNorm v := by
   simp_rw [S.energyInner_eq_inner_sqrtEquiv, S.energyNorm_eq_norm_sqrtEquiv]
   exact abs_real_inner_le_norm _ _
+
 theorem energyNorm_add_le (u v : V) : S.energyNorm (u + v) ≤ S.energyNorm u + S.energyNorm v := by
   simp_rw [S.energyNorm_eq_norm_sqrtEquiv, map_add]; exact norm_add_le _ _
+
 private lemma mem_mappedSubspace_iff (i : ι) (x : V) :
     x ∈ (S.subspace i).map S.sqrtEquiv.toLinearMap ↔ S.sqrtEquiv.symm x ∈ S.subspace i :=
   ⟨fun ⟨y, hy, h⟩ ↦ by simpa [← h] using hy,
     fun hx ↦ ⟨S.sqrtEquiv.symm x, hx, S.sqrtEquiv.apply_symm_apply x⟩⟩
+
 private lemma mappedSubspace_completeSpace (i : ι) :
     CompleteSpace ↥((S.subspace i).map S.sqrtEquiv.toLinearMap) :=
   ((Set.ext fun x ↦ S.mem_mappedSubspace_iff i x :
     (((S.subspace i).map S.sqrtEquiv.toLinearMap : Submodule ℝ V) : Set V) =
       S.sqrtEquiv.symm ⁻¹' (S.subspace i : Set V)) ▸
     (S.isClosed i).preimage S.sqrtEquiv.symm.continuous).completeSpace_coe
+
 private noncomputable def mappedProj (i : ι) : V →L[ℝ] V :=
   have := S.mappedSubspace_completeSpace i
   ((S.subspace i).map S.sqrtEquiv.toLinearMap).starProjection
+
 /-- The `A`-orthogonal local projection `P_i = A^{-1/2} ∘ Q_i ∘ A^{1/2} : V →L[ℝ] V` onto
 `S.subspace i`. -/
 noncomputable def localProj (i : ι) : V →L[ℝ] V :=
   S.sqrtEquiv.symm.toContinuousLinearMap ∘L (S.mappedProj i ∘L S.sqrtEquiv.toContinuousLinearMap)
+
 @[simp] theorem localProj_mem (i : ι) (u : V) : S.localProj i u ∈ S.subspace i := by
   have := S.mappedSubspace_completeSpace i
   exact (S.mem_mappedSubspace_iff i (S.mappedProj i (S.sqrtEquiv u))).1
     (((S.subspace i).map S.sqrtEquiv.toLinearMap).starProjection_apply_mem (S.sqrtEquiv u))
+
 theorem energyInner_localProj_eq_of_mem {i : ι} (u : V) {v : V} (hv : v ∈ S.subspace i) :
     S.energyInner (S.localProj i u) v = S.energyInner u v := by
   rw [S.energyInner_eq_inner_sqrtEquiv, S.energyInner_eq_inner_sqrtEquiv, localProj,
@@ -249,40 +296,50 @@ theorem energyInner_localProj_eq_of_mem {i : ι} (u : V) {v : V} (hv : v ∈ S.s
   rw [mappedProj, Submodule.inner_starProjection_left_eq_right,
     ((S.subspace i).map S.sqrtEquiv.toLinearMap).starProjection_eq_self_iff.mpr
       ((S.mem_mappedSubspace_iff i _).2 (by simpa using hv))]; rfl
+
 theorem eq_localProj_of_mem_energyOrthogonal {i : ι} {u p : V} (hp : p ∈ S.subspace i)
     (horth : ∀ v ∈ S.subspace i, S.energyInner p v = S.energyInner u v) : p = S.localProj i u :=
   sub_eq_zero.mp ((S.energyInner_self_eq_zero_iff _).mp (by
     have hdiff := Submodule.sub_mem _ hp (S.localProj_mem i u)
     rw [energyInner_sub_left, horth _ hdiff, S.energyInner_localProj_eq_of_mem u hdiff, sub_self]))
+
 /-- Existence and uniqueness (Lax–Milgram) for the local `A`-orthogonal variational problem. -/
 theorem existsUnique_localProj_variational (i : ι) (u : V) :
     ∃! p : ↥(S.subspace i), ∀ v ∈ S.subspace i, S.energyInner (p : V) v = S.energyInner u v :=
   ⟨⟨S.localProj i u, S.localProj_mem i u⟩, fun _ hv ↦ S.energyInner_localProj_eq_of_mem u hv,
     fun p hp ↦ Subtype.ext (S.eq_localProj_of_mem_energyOrthogonal p.2 hp)⟩
+
 theorem localProj_apply_of_mem {i : ι} {u : V} (hu : u ∈ S.subspace i) : S.localProj i u = u :=
   (S.eq_localProj_of_mem_energyOrthogonal hu fun _ _ ↦ rfl).symm
+
 @[simp] theorem localProj_apply_eq_self_iff (i : ι) (u : V) :
     S.localProj i u = u ↔ u ∈ S.subspace i :=
   ⟨fun h ↦ h ▸ S.localProj_mem i u, S.localProj_apply_of_mem⟩
+
 @[simp] theorem localProj_comp_self (i : ι) : S.localProj i ∘L S.localProj i = S.localProj i := by
   ext u; exact S.localProj_apply_of_mem (S.localProj_mem i u)
+
 theorem energyInner_localProj_left (i : ι) (u v : V) :
     S.energyInner (S.localProj i u) v = S.energyInner u (S.localProj i v) := by
   rw [S.energyInner_eq_inner_sqrtEquiv, S.energyInner_eq_inner_sqrtEquiv]
   have := S.mappedSubspace_completeSpace i; simpa [localProj, mappedProj] using
     ((S.subspace i).map S.sqrtEquiv.toLinearMap).inner_starProjection_left_eq_right
       (S.sqrtEquiv u) (S.sqrtEquiv v)
+
 theorem energyInner_localProj_self (i : ι) (u : V) :
     S.energyInner (S.localProj i u) u = S.energyNorm (S.localProj i u) ^ 2 := by
   rw [energyNorm_sq, S.energyInner_symm,
     ← S.energyInner_localProj_eq_of_mem u (S.localProj_mem i u), S.energyInner_symm]
+
 theorem energyInner_localProj_nonneg (i : ι) (u : V) : 0 ≤ S.energyInner (S.localProj i u) u :=
   (S.energyInner_localProj_self i u).symm ▸ sq_nonneg _
+
 theorem energyNorm_sq_eq_add_localProj (i : ι) (u : V) : S.energyNorm u ^ 2 =
     S.energyNorm (S.localProj i u) ^ 2 + S.energyNorm (u - S.localProj i u) ^ 2 := by
   conv_lhs => rw [show u = S.localProj i u + (u - S.localProj i u) by abel]
   rw [S.energyNorm_add_sq, S.energyInner_symm (S.localProj i u), energyInner_sub_left,
     S.energyInner_localProj_eq_of_mem u (S.localProj_mem i u), sub_self, mul_zero, add_zero]
+
 theorem energyNorm_localProj_le (i : ι) (u : V) : S.energyNorm (S.localProj i u) ≤ S.energyNorm u :=
   (sq_le_sq₀ (S.energyNorm_nonneg _) (S.energyNorm_nonneg _)).1 <| by
     rw [S.energyNorm_sq_eq_add_localProj i u]; exact le_add_of_nonneg_right (sq_nonneg _)
@@ -294,20 +351,26 @@ section AdditiveOp
 variable [Fintype ι] (S : SubspaceSplittingSPD ι V)
 /-- The additive Schwarz operator `P_ad = ∑ i, S.localProj i : V →L[ℝ] V`. -/
 noncomputable def additiveSchwarzOp : V →L[ℝ] V := ∑ i : ι, S.localProj i
+
 theorem additiveSchwarzOp_def : S.additiveSchwarzOp = ∑ i : ι, S.localProj i := by rfl
+
 theorem additiveSchwarzOp_apply (u : V) :
     S.additiveSchwarzOp u = ∑ i : ι, S.localProj i u := by simp [additiveSchwarzOp_def]
+
 theorem energyInner_additiveSchwarzOp_symm (u v : V) :
     S.energyInner (S.additiveSchwarzOp u) v = S.energyInner u (S.additiveSchwarzOp v) := by
   simp_rw [S.additiveSchwarzOp_apply, S.energyInner_sum_left, S.energyInner_sum_right]
   exact Finset.sum_congr rfl fun i _ ↦ S.energyInner_localProj_left i u v
+
 theorem energyInner_additiveSchwarzOp_self (u : V) :
     S.energyInner (S.additiveSchwarzOp u) u = ∑ i : ι, S.energyNorm (S.localProj i u) ^ 2 := by
   rw [additiveSchwarzOp_apply, energyInner_sum_left]
   exact Finset.sum_congr rfl fun i _ ↦ S.energyInner_localProj_self i u
+
 theorem energyInner_additiveSchwarzOp_nonneg (u : V) :
     0 ≤ S.energyInner (S.additiveSchwarzOp u) u :=
   (S.energyInner_additiveSchwarzOp_self u).symm ▸ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp] theorem additiveSchwarzOp_eq_zero_iff (u : V) : S.additiveSchwarzOp u = 0 ↔ u = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, map_zero]⟩
   have hsum : ∑ i : ι, S.energyNorm (S.localProj i u) ^ 2 = 0 := by
@@ -322,6 +385,7 @@ theorem energyInner_additiveSchwarzOp_nonneg (u : V) :
   rw [Submodule.iInf_orthogonal, ← Submodule.map_iSup, S.iSup_eq_top, Submodule.map_top,
     LinearMap.range_eq_top.mpr S.sqrtEquiv.surjective, Submodule.top_orthogonal_eq_bot,
     Submodule.mem_bot] at horth; simpa using congrArg S.sqrtEquiv.symm horth
+
 theorem additiveSchwarzOp_injective : Function.Injective S.additiveSchwarzOp :=
   (injective_iff_map_eq_zero S.additiveSchwarzOp).2 fun u ↦ (S.additiveSchwarzOp_eq_zero_iff u).mp
 end AdditiveOp
@@ -330,6 +394,7 @@ section EnergyRayleigh
 variable (S : SubspaceSplittingSPD ι V)
 private def energyRayleighSet (T : V →L[ℝ] V) : Set ℝ :=
   {r : ℝ | ∃ u : V, S.energyNorm u = 1 ∧ r = S.energyInner (T u) u}
+
 private lemma abs_energyInner_le_of_energyNorm_one (T : V →L[ℝ] V) {u : V}
     (hu : S.energyNorm u = 1) : |S.energyInner (T u) u| ≤ ‖S.op‖ * ‖T‖ / S.coercivity := by
   have hle := S.coercivity_mul_norm_sq_le_energyInner u
@@ -339,9 +404,11 @@ private lemma abs_energyInner_le_of_energyNorm_one (T : V →L[ℝ] V) {u : V}
     simpa only [mul_assoc, ← sq] using mul_le_mul_of_nonneg_left
       (((le_div_iff₀' S.coercivity_pos).mpr hle).trans_eq (one_div _))
       (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+
 private lemma energyRayleighSet_empty_of_subsingleton [Subsingleton V] (T : V →L[ℝ] V) :
     S.energyRayleighSet T = ∅ := Set.eq_empty_of_forall_notMem fun _ ⟨u, hu, _⟩ ↦
   zero_ne_one (by rwa [Subsingleton.elim u 0, S.energyNorm_zero] at hu)
+
 private lemma energyRayleighSet_inv_sq_mem (T : V →L[ℝ] V) {u : V} (hu : u ≠ 0) :
     (S.energyNorm u ^ 2)⁻¹ * S.energyInner (T u) u ∈ S.energyRayleighSet T := by
   have hp := lt_of_le_of_ne (S.energyNorm_nonneg u)
@@ -349,14 +416,18 @@ private lemma energyRayleighSet_inv_sq_mem (T : V →L[ℝ] V) {u : V} (hu : u �
   refine ⟨(S.energyNorm u)⁻¹ • u, ?_, by
     simp only [map_smul, S.energyInner_smul_left, S.energyInner_smul_right]; ring⟩
   rw [S.energyNorm_smul, abs_of_pos (inv_pos.mpr hp), inv_mul_cancel₀ hp.ne']
+
 private lemma energyRayleighSet_nonempty [Nontrivial V] (T : V →L[ℝ] V) :
     (S.energyRayleighSet T).Nonempty :=
   let ⟨_, hx⟩ := exists_ne (0 : V); ⟨_, S.energyRayleighSet_inv_sq_mem T hx⟩
+
 /-- Minimum `A`-energy Rayleigh quotient of `T : V →L[ℝ] V`. -/
 noncomputable def minEnergyRayleigh (T : V →L[ℝ] V) : ℝ :=
   sInf {r : ℝ | ∃ u : V, S.energyNorm u = 1 ∧ r = S.energyInner (T u) u}
+
 theorem minEnergyRayleigh_def (T : V →L[ℝ] V) : S.minEnergyRayleigh T =
     sInf {r : ℝ | ∃ u : V, S.energyNorm u = 1 ∧ r = S.energyInner (T u) u} := by rfl
+
 theorem minEnergyRayleigh_mul_energyNorm_sq_le (T : V →L[ℝ] V) (u : V) :
     S.minEnergyRayleigh T * S.energyNorm u ^ 2 ≤ S.energyInner (T u) u := by
   by_cases hu : u = 0; · simp [hu]
@@ -367,16 +438,20 @@ theorem minEnergyRayleigh_mul_energyNorm_sq_le (T : V →L[ℝ] V) (u : V) :
   rw [S.minEnergyRayleigh_def]; change sInf (S.energyRayleighSet T) * _ ≤ _
   exact (mul_le_mul_of_nonneg_right (csInf_le hlb (S.energyRayleighSet_inv_sq_mem T hu))
     hp.le).trans_eq (by rw [mul_right_comm, inv_mul_cancel₀ hp.ne', one_mul])
+
 theorem le_minEnergyRayleigh_iff [Nontrivial V] (T : V →L[ℝ] V) {c : ℝ} :
     c ≤ S.minEnergyRayleigh T ↔ ∀ u : V, c * S.energyNorm u ^ 2 ≤ S.energyInner (T u) u :=
   ⟨fun h u ↦ (mul_le_mul_of_nonneg_right h (sq_nonneg _)).trans
     (S.minEnergyRayleigh_mul_energyNorm_sq_le T u), fun h ↦ S.minEnergyRayleigh_def T ▸
     le_csInf (S.energyRayleighSet_nonempty T) fun _ ⟨u, hu, hru⟩ ↦ hru ▸ by simpa [hu] using h u⟩
+
 /-- Maximum `A`-energy Rayleigh quotient of `T : V →L[ℝ] V`. -/
 noncomputable def maxEnergyRayleigh (T : V →L[ℝ] V) : ℝ :=
   sSup {r : ℝ | ∃ u : V, S.energyNorm u = 1 ∧ r = S.energyInner (T u) u}
+
 theorem maxEnergyRayleigh_def (T : V →L[ℝ] V) : S.maxEnergyRayleigh T =
     sSup {r : ℝ | ∃ u : V, S.energyNorm u = 1 ∧ r = S.energyInner (T u) u} := by rfl
+
 theorem energyInner_le_maxEnergyRayleigh_mul_energyNorm_sq (T : V →L[ℝ] V) (u : V) :
     S.energyInner (T u) u ≤ S.maxEnergyRayleigh T * S.energyNorm u ^ 2 := by
   by_cases hu : u = 0; · simp [hu]
@@ -386,11 +461,13 @@ theorem energyInner_le_maxEnergyRayleigh_mul_energyNorm_sq (T : V →L[ℝ] V) (
     mul_le_mul_of_nonneg_right (le_csSup ⟨‖S.op‖ * ‖T‖ / S.coercivity, fun _ ⟨_, hw, h⟩ ↦
       h ▸ (le_abs_self _).trans (S.abs_energyInner_le_of_energyNorm_one T hw)⟩
       (S.energyRayleighSet_inv_sq_mem T hu)) hp.le
+
 theorem maxEnergyRayleigh_le_iff [Nontrivial V] (T : V →L[ℝ] V) {c : ℝ} :
     S.maxEnergyRayleigh T ≤ c ↔ ∀ u : V, S.energyInner (T u) u ≤ c * S.energyNorm u ^ 2 :=
   ⟨fun h u ↦ (S.energyInner_le_maxEnergyRayleigh_mul_energyNorm_sq T u).trans
     (mul_le_mul_of_nonneg_right h (sq_nonneg _)), fun h ↦ S.maxEnergyRayleigh_def T ▸
     csSup_le (S.energyRayleighSet_nonempty T) fun _ ⟨u, hu, hru⟩ ↦ hru ▸ by simpa [hu] using h u⟩
+
 theorem minEnergyRayleigh_mono {T₁ T₂ : V →L[ℝ] V}
     (hT : ∀ u : V, S.energyInner (T₁ u) u ≤ S.energyInner (T₂ u) u) :
     S.minEnergyRayleigh T₁ ≤ S.minEnergyRayleigh T₂ := by
@@ -399,6 +476,7 @@ theorem minEnergyRayleigh_mono {T₁ T₂ : V →L[ℝ] V}
     rw [S.energyRayleighSet_empty_of_subsingleton T₁, S.energyRayleighSet_empty_of_subsingleton T₂]
   · exact (S.le_minEnergyRayleigh_iff T₂).2 fun u ↦
       (S.minEnergyRayleigh_mul_energyNorm_sq_le T₁ u).trans (hT u)
+
 theorem maxEnergyRayleigh_mono {T₁ T₂ : V →L[ℝ] V}
     (hT : ∀ u : V, S.energyInner (T₁ u) u ≤ S.energyInner (T₂ u) u) :
     S.maxEnergyRayleigh T₁ ≤ S.maxEnergyRayleigh T₂ := by
@@ -407,6 +485,7 @@ theorem maxEnergyRayleigh_mono {T₁ T₂ : V →L[ℝ] V}
     rw [S.energyRayleighSet_empty_of_subsingleton T₁, S.energyRayleighSet_empty_of_subsingleton T₂]
   · exact (S.maxEnergyRayleigh_le_iff T₁).2 fun u ↦
       (hT u).trans (S.energyInner_le_maxEnergyRayleigh_mul_energyNorm_sq T₂ u)
+
 theorem minEnergyRayleigh_le_maxEnergyRayleigh (T : V →L[ℝ] V) :
     S.minEnergyRayleigh T ≤ S.maxEnergyRayleigh T := by
   rcases subsingleton_or_nontrivial V with _ | _
@@ -417,15 +496,19 @@ theorem minEnergyRayleigh_le_maxEnergyRayleigh (T : V →L[ℝ] V) :
       S.minEnergyRayleigh T * S.energyNorm u ^ 2).trans_le
       ((S.minEnergyRayleigh_mul_energyNorm_sq_le T u).trans
         (S.energyInner_le_maxEnergyRayleigh_mul_energyNorm_sq T u))).trans_eq (by simp [hu])
+
 /-- The `A`-energy spectral condition number `maxEnergyRayleigh T / minEnergyRayleigh T`. -/
 noncomputable def energyCondNumber (T : V →L[ℝ] V) : ℝ :=
   S.maxEnergyRayleigh T / S.minEnergyRayleigh T
+
 theorem energyCondNumber_def (T : V →L[ℝ] V) :
     S.energyCondNumber T = S.maxEnergyRayleigh T / S.minEnergyRayleigh T := by rfl
+
 theorem one_le_energyCondNumber {T : V →L[ℝ] V} (hmin : 0 < S.minEnergyRayleigh T) :
     1 ≤ S.energyCondNumber T :=
   (S.energyCondNumber_def T).symm ▸
     (one_le_div hmin).mpr (S.minEnergyRayleigh_le_maxEnergyRayleigh T)
+
 theorem energyCondNumber_le_of_bounds [Nontrivial V] {T : V →L[ℝ] V} {c_min c_max : ℝ}
     (hc_min : 0 < c_min) (hlo : ∀ u : V, c_min * S.energyNorm u ^ 2 ≤ S.energyInner (T u) u)
     (hhi : ∀ u : V, S.energyInner (T u) u ≤ c_max * S.energyNorm u ^ 2) :
@@ -441,34 +524,42 @@ section Predicates
 def HasEnergyStableSplitting [Fintype ι] (S : SubspaceSplittingSPD ι V) (C₀ : ℝ) : Prop :=
   0 < C₀ ∧ ∀ u : V, ∃ w : ι → V, (∀ i, w i ∈ S.subspace i) ∧ u = ∑ i, w i ∧
     ∑ i, S.energyNorm (w i) ^ 2 ≤ C₀ * S.energyNorm u ^ 2
+
 theorem hasEnergyStableSplitting_iff [Fintype ι] (S : SubspaceSplittingSPD ι V) (C₀ : ℝ) :
     S.HasEnergyStableSplitting C₀ ↔ 0 < C₀ ∧ ∀ u : V, ∃ w : ι → V, (∀ i, w i ∈ S.subspace i) ∧
       u = ∑ i, w i ∧ ∑ i, S.energyNorm (w i) ^ 2 ≤ C₀ * S.energyNorm u ^ 2 := by rfl
+
 theorem HasEnergyStableSplitting.mono [Fintype ι] {S : SubspaceSplittingSPD ι V} {C₀ C₁ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) (hC : C₀ ≤ C₁) : S.HasEnergyStableSplitting C₁ :=
   ⟨hS.1.trans_le hC, fun u ↦ let ⟨w, hm, hs, hb⟩ := hS.2 u
     ⟨w, hm, hs, hb.trans (mul_le_mul_of_nonneg_right hC (sq_nonneg _))⟩⟩
+
 /-- Strengthened Cauchy–Schwarz condition in `S.energyInner` with symmetric nonnegative `E`. -/
 def HasEnergySCS (S : SubspaceSplittingSPD ι V) (E : Matrix ι ι ℝ) : Prop :=
   (∀ i j, E i j = E j i) ∧ (∀ i j, 0 ≤ E i j) ∧ ∀ i j, ∀ u ∈ S.subspace i,
     ∀ v ∈ S.subspace j, |S.energyInner u v| ≤ E i j * S.energyNorm u * S.energyNorm v
+
 theorem hasEnergySCS_iff (S : SubspaceSplittingSPD ι V) (E : Matrix ι ι ℝ) :
     S.HasEnergySCS E ↔ (∀ i j, E i j = E j i) ∧ (∀ i j, 0 ≤ E i j) ∧ ∀ i j,
       ∀ u ∈ S.subspace i, ∀ v ∈ S.subspace j,
         |S.energyInner u v| ≤ E i j * S.energyNorm u * S.energyNorm v := by rfl
+
 theorem HasEnergySCS.mono {S : SubspaceSplittingSPD ι V} {E E' : Matrix ι ι ℝ}
     (hE : S.HasEnergySCS E) (hsymm : ∀ i j, E' i j = E' j i) (hle : ∀ i j, E i j ≤ E' i j) :
     S.HasEnergySCS E' :=
   ⟨hsymm, fun i j ↦ (hE.2.1 i j).trans (hle i j), fun i j u hu v hv ↦
     (hE.2.2 i j u hu v hv).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (hle i j) (S.energyNorm_nonneg u)) (S.energyNorm_nonneg v))⟩
+
 /-- `A`-orthogonal `n_c`-coloring of the subspaces of `S`. -/
 def HasEnergyOrthogonalColoring (S : SubspaceSplittingSPD ι V) (n_c : ℕ) : Prop :=
   ∃ color : ι → Fin n_c, ∀ i j, color i = color j → i ≠ j →
     ∀ u ∈ S.subspace i, ∀ v ∈ S.subspace j, S.energyInner u v = 0
+
 theorem hasEnergyOrthogonalColoring_iff (S : SubspaceSplittingSPD ι V) (n_c : ℕ) :
     S.HasEnergyOrthogonalColoring n_c ↔ ∃ color : ι → Fin n_c, ∀ i j, color i = color j →
       i ≠ j → ∀ u ∈ S.subspace i, ∀ v ∈ S.subspace j, S.energyInner u v = 0 := by rfl
+
 theorem HasEnergyOrthogonalColoring.mono {S : SubspaceSplittingSPD ι V} {n₁ n₂ : ℕ}
     (hC : S.HasEnergyOrthogonalColoring n₁) (hn : n₁ ≤ n₂) : S.HasEnergyOrthogonalColoring n₂ :=
   let ⟨color, hcolor⟩ := hC
@@ -484,6 +575,7 @@ variable {ι : Type v} {V : Type u} [Fintype ι] [NormedAddCommGroup V] [InnerPr
 private lemma le_of_sq_le_mul {s R : ℝ} (hs : 0 ≤ s) (hR : 0 ≤ R) (hle : s ^ 2 ≤ R * s) : s ≤ R :=
   by_cases (fun h : s = 0 ↦ h ▸ hR) fun h ↦ le_of_mul_le_mul_right (by linarith : s * s ≤ R * s)
     (lt_of_le_of_ne hs (Ne.symm h))
+
 private lemma coercive_energy_of_hasEnergyStableSplitting (S : SubspaceSplittingSPD ι V)
     {C₀ : ℝ} (hS : S.HasEnergyStableSplitting C₀) (u : V) :
     C₀⁻¹ * S.energyNorm u ^ 2 ≤ S.energyInner (S.additiveSchwarzOp u) u := by
@@ -503,6 +595,7 @@ private lemma coercive_energy_of_hasEnergyStableSplitting (S : SubspaceSplitting
     linarith [sq (S.energyNorm u ^ 2),
       hsq.trans (mul_le_mul_of_nonneg_right hw_bd (S.energyInner_additiveSchwarzOp_nonneg u))])
     (sq_pos_of_ne_zero (mt (S.energyNorm_eq_zero_iff u).mp hu))
+
 private noncomputable def additiveSchwarzEquivOfEnergyCoercive (S : SubspaceSplittingSPD ι V)
     {α : ℝ} (hα : 0 < α)
     (hcoerc : ∀ u : V, α * S.energyNorm u ^ 2 ≤ S.energyInner (S.additiveSchwarzOp u) u) :
@@ -531,23 +624,29 @@ noncomputable def additiveSchwarzEquiv (S : SubspaceSplittingSPD ι V) {C₀ : �
     (hS : S.HasEnergyStableSplitting C₀) : V ≃L[ℝ] V :=
   additiveSchwarzEquivOfEnergyCoercive S (inv_pos.mpr hS.1)
     (coercive_energy_of_hasEnergyStableSplitting S hS)
+
 @[simp] theorem coe_additiveSchwarzEquiv (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) :
     (S.additiveSchwarzEquiv hS : V →L[ℝ] V) = S.additiveSchwarzOp := by rfl
+
 @[simp] theorem additiveSchwarzEquiv_apply (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) (u : V) :
     S.additiveSchwarzEquiv hS u = S.additiveSchwarzOp u := by rfl
+
 /-- Bounded linear inverse `P_ad⁻¹` of `additiveSchwarzOp` under a stable splitting. -/
 noncomputable def additiveSchwarzInv (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) : V →L[ℝ] V :=
   (S.additiveSchwarzEquiv hS).symm.toContinuousLinearMap
+
 theorem additiveSchwarzInv_def (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) :
     S.additiveSchwarzInv hS = (S.additiveSchwarzEquiv hS).symm.toContinuousLinearMap := by rfl
+
 @[simp] theorem additiveSchwarzOp_additiveSchwarzInv (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) (u : V) :
     S.additiveSchwarzOp (S.additiveSchwarzInv hS u) = u :=
   (S.additiveSchwarzEquiv hS).apply_symm_apply u
+
 @[simp] theorem additiveSchwarzInv_additiveSchwarzOp (S : SubspaceSplittingSPD ι V) {C₀ : ℝ}
     (hS : S.HasEnergyStableSplitting C₀) (u : V) :
     S.additiveSchwarzInv hS (S.additiveSchwarzOp u) = u :=
@@ -573,6 +672,7 @@ theorem lions_energy_variational_identity (S : SubspaceSplittingSPD ι V) {C₀ 
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   simp_rw [S.energyNorm_sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
     hcross, hnorm] at hnn; linarith
+
 /-- **P.-L. Lions's Equivalence**: for `0 < C₀`,
 `S.HasEnergyStableSplitting C₀ ↔ C₀⁻¹ ≤ S.minEnergyRayleigh S.additiveSchwarzOp`. -/
 theorem lions_energyStableSplitting_iff_minEnergyRayleigh [Nontrivial V]
@@ -598,6 +698,7 @@ theorem lions_energyStableSplitting_iff_minEnergyRayleigh [Nontrivial V]
   change s ≤ C₀ * S.energyNorm u ^ 2
   exact le_of_sq_le_mul (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (mul_nonneg hC₀.le (sq_nonneg _))
     (by nlinarith [hinner_sq, mul_le_mul_of_nonneg_left hv_sq (sq_nonneg (S.energyNorm u))])
+
 /-- Upper quadratic-form bound for `additiveSchwarzOp` via `HasEnergySCS E` and
 `symmMatrixRayleighBound E`. -/
 theorem additiveSchwarz_energyInner_le_scs (S : SubspaceSplittingSPD ι V)
@@ -650,12 +751,14 @@ theorem additiveSchwarz_maxEnergyRayleigh_le_of_coloring [Nontrivial V]
   exact ((S.energyInner_additiveSchwarzOp_self u).trans
     (Finset.sum_fiberwise Finset.univ color _).symm).symm ▸
     (Finset.sum_le_sum fun c _ ↦ hfiber c).trans_eq (by simp)
+
 /-- Two-sided quadratic-form sandwich for `S.additiveSchwarzOp` under stable splitting and SCS. -/
 theorem additiveSchwarz_quadForm_sandwich (S : SubspaceSplittingSPD ι V)
     {C₀ : ℝ} {E : Matrix ι ι ℝ} (hS : S.HasEnergyStableSplitting C₀) (hE : S.HasEnergySCS E)
     (u : V) : C₀⁻¹ * S.energyNorm u ^ 2 ≤ S.energyInner (S.additiveSchwarzOp u) u ∧
       S.energyInner (S.additiveSchwarzOp u) u ≤ symmMatrixRayleighBound E * S.energyNorm u ^ 2 :=
   ⟨coercive_energy_of_hasEnergyStableSplitting S hS u, additiveSchwarz_energyInner_le_scs S hE u⟩
+
 /-- **Additive Schwarz Eigenvalue and Condition-Number Sandwich**. -/
 theorem additiveSchwarz_eigenvalue_sandwich [Nontrivial V] (S : SubspaceSplittingSPD ι V)
     {C₀ : ℝ} {E : Matrix ι ι ℝ} (hS : S.HasEnergyStableSplitting C₀) (hE : S.HasEnergySCS E) :
@@ -667,6 +770,7 @@ theorem additiveSchwarz_eigenvalue_sandwich [Nontrivial V] (S : SubspaceSplittin
    (S.energyCondNumber_le_of_bounds (inv_pos.mpr hS.1)
      (coercive_energy_of_hasEnergyStableSplitting S hS)
      (additiveSchwarz_energyInner_le_scs S hE)).trans_eq (by rw [div_inv_eq_mul, mul_comm])⟩
+
 /-- Condition-number bound for `additiveSchwarzOp` from a stable splitting and `n_c`-coloring. -/
 theorem additiveSchwarz_energyCondNumber_le_of_coloring [Nontrivial V]
     (S : SubspaceSplittingSPD ι V) {C₀ : ℝ} {n_c : ℕ}
@@ -691,20 +795,26 @@ noncomputable def multiplicativeSchwarzStep {J : ℕ} (S : SubspaceSplittingSPD 
   | k + 1 => if hk : k < J then
       (ContinuousLinearMap.id ℝ V - S.localProj ⟨k, hk⟩) ∘L S.multiplicativeSchwarzStep k
     else S.multiplicativeSchwarzStep k
+
 @[simp] theorem multiplicativeSchwarzStep_zero {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V) :
     S.multiplicativeSchwarzStep 0 = ContinuousLinearMap.id ℝ V := by rfl
+
 theorem multiplicativeSchwarzStep_succ_of_lt {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V)
     {k : ℕ} (hk : k < J) : S.multiplicativeSchwarzStep (k + 1) =
       (ContinuousLinearMap.id ℝ V - S.localProj ⟨k, hk⟩) ∘L S.multiplicativeSchwarzStep k := by
   rw [multiplicativeSchwarzStep]; simp [hk]
+
 theorem multiplicativeSchwarzStep_succ_of_le {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V)
     {k : ℕ} (hk : J ≤ k) : S.multiplicativeSchwarzStep (k + 1) =
       S.multiplicativeSchwarzStep k := by rw [multiplicativeSchwarzStep]; simp [Nat.not_lt.mpr hk]
+
 /-- Full-sweep multiplicative Schwarz error propagator `E_J = (I - P_{J-1}) ⋯ (I - P_0)`. -/
 noncomputable def multiplicativeSchwarzOp {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V) :
     V →L[ℝ] V := S.multiplicativeSchwarzStep J
+
 theorem multiplicativeSchwarzOp_def {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V) :
     S.multiplicativeSchwarzOp = S.multiplicativeSchwarzStep J := by rfl
+
 theorem energyNorm_multiplicativeSchwarzStep_le {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V)
     (k : ℕ) (u : V) : S.energyNorm (S.multiplicativeSchwarzStep k u) ≤ S.energyNorm u := by
   induction k with
@@ -717,18 +827,22 @@ theorem energyNorm_multiplicativeSchwarzStep_le {J : ℕ} (S : SubspaceSplitting
       linarith [S.energyNorm_sq_eq_add_localProj ⟨k, hk⟩ (S.multiplicativeSchwarzStep k u),
         sq_nonneg (S.energyNorm (S.localProj ⟨k, hk⟩ (S.multiplicativeSchwarzStep k u)))]
     · rw [S.multiplicativeSchwarzStep_succ_of_le (Nat.not_lt.mp hk)]; exact ih
+
 theorem energyNorm_multiplicativeSchwarzOp_le {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V)
     (u : V) : S.energyNorm (S.multiplicativeSchwarzOp u) ≤ S.energyNorm u :=
   S.multiplicativeSchwarzOp_def ▸ S.energyNorm_multiplicativeSchwarzStep_le J u
+
 /-- Upper-triangular interaction condition (`ω₁ ≥ 0`). -/
 def HasUpperInteractionBound {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V) (ω₁ : ℝ) : Prop :=
   0 ≤ ω₁ ∧ ∀ v : Fin J → V, (∀ i, v i ∈ S.subspace i) →
     ∑ j : Fin J, S.energyNorm (S.localProj j (∑ i with j < i, v i) + v j) ^ 2 ≤
       (1 + ω₁) * ∑ j : Fin J, S.energyNorm (v j) ^ 2
+
 theorem hasUpperInteractionBound_iff {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V) (ω₁ : ℝ) :
     S.HasUpperInteractionBound ω₁ ↔ 0 ≤ ω₁ ∧ ∀ v : Fin J → V, (∀ i, v i ∈ S.subspace i) →
       ∑ j : Fin J, S.energyNorm (S.localProj j (∑ i with j < i, v i) + v j) ^ 2 ≤
         (1 + ω₁) * ∑ j : Fin J, S.energyNorm (v j) ^ 2 := by rfl
+
 theorem HasUpperInteractionBound.mono {J : ℕ} {S : SubspaceSplittingSPD (Fin J) V} {ω₁ ω₂ : ℝ}
     (hU : S.HasUpperInteractionBound ω₁) (hω : ω₁ ≤ ω₂) : S.HasUpperInteractionBound ω₂ :=
   ⟨hU.1.trans hω, fun v hv ↦ (hU.2 v hv).trans
@@ -739,6 +853,7 @@ private lemma filter_lt_succ_eq_insert {J m : ℕ} (hm : m < J) :
       insert ⟨m, hm⟩ (Finset.univ.filter fun k : Fin J ↦ k.1 < m) := by
   ext k; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
     Fin.ext_iff]; omega
+
 /-- Exact `A`-energy Pythagorean identity for multiplicative Schwarz. -/
 theorem multiplicativeSchwarz_energy_pythagorean {J : ℕ} (S : SubspaceSplittingSPD (Fin J) V)
     (u : V) : S.energyNorm u ^ 2 - S.energyNorm (S.multiplicativeSchwarzOp u) ^ 2 =
@@ -757,6 +872,7 @@ theorem multiplicativeSchwarz_energy_pythagorean {J : ℕ} (S : SubspaceSplittin
         ← ih hm_lt.le]; linarith
   have h := haux J le_rfl; rw [Finset.filter_true_of_mem fun k _ ↦ k.2] at h
   simpa [SubspaceSplittingSPD.multiplicativeSchwarzOp_def] using h
+
 private lemma sum_matrix_mul_abs_le_rowSum {κ : Type*} [Fintype κ] {E : Matrix κ κ ℝ}
     (hsymm : ∀ i j, E i j = E j i) (hnn : ∀ i j, 0 ≤ E i j) {ρ : ℝ} (hρ : 0 ≤ ρ)
     (hrow : ∀ i, ∑ j, E i j ≤ ρ) (a b : κ → ℝ) :
@@ -784,6 +900,7 @@ private lemma sum_matrix_mul_abs_le_rowSum {κ : Type*} [Fintype κ] {E : Matrix
     (mul_nonneg (hnn _ _) (abs_nonneg _)) (abs_nonneg _)) (by positivity)).1 <| hcs.trans <|
     (mul_le_mul hR1 hR2 (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (mul_nonneg hρ (hsn _))).trans_eq
       (by rw [mul_pow, mul_pow, Real.sq_sqrt (hsn a), Real.sq_sqrt (hsn b)]; ring)
+
 private lemma sum_subset_energyInner_le_offDiag {J : ℕ} {S : SubspaceSplittingSPD (Fin J) V}
     {E_off : Matrix (Fin J) (Fin J) ℝ} (hE_symm : ∀ i j, E_off i j = E_off j i)
     (hE_nn : ∀ i j, 0 ≤ E_off i j) {ρ_off : ℝ} (hρ : 0 ≤ ρ_off)
@@ -799,6 +916,7 @@ private lemma sum_subset_energyInner_le_offDiag {J : ℕ} {S : SubspaceSplitting
       simpa only [abs_of_nonneg (S.energyNorm_nonneg _)] using
         sum_matrix_mul_abs_le_rowSum hE_symm hE_nn hρ hE_row
           (fun j ↦ S.energyNorm (a j)) (fun i ↦ S.energyNorm (b i))
+
 /-- Derivation of `HasUpperInteractionBound (ρ_off + ρ_off ^ 2)` from `HasEnergySCS E` with
 off-diagonal row-sum bound `∑ j ≠ i, E i j ≤ ρ_off`. -/
 theorem hasUpperInteractionBound_of_offDiagRowSum_le {J : ℕ} {S : SubspaceSplittingSPD (Fin J) V}
@@ -865,6 +983,7 @@ theorem hasUpperInteractionBound_of_offDiagRowSum_le {J : ℕ} {S : SubspaceSpli
     (1 + (ρ_off + ρ_off ^ 2)) * ∑ j : Fin J, S.energyNorm (v j) ^ 2
   simp_rw [fun j ↦ S.energyNorm_add_sq (z j) (v j), Finset.sum_add_distrib, ← Finset.mul_sum]
   linarith
+
 /-- Derivation of `HasUpperInteractionBound (ρ + ρ ^ 2)` from `HasEnergySCS E` and row sums
 bounded by `ρ`. -/
 theorem hasUpperInteractionBound_of_rowSum_le {J : ℕ} {S : SubspaceSplittingSPD (Fin J) V}
@@ -872,6 +991,7 @@ theorem hasUpperInteractionBound_of_rowSum_le {J : ℕ} {S : SubspaceSplittingSP
     (hrow : ∀ i : Fin J, ∑ j, E i j ≤ ρ) : S.HasUpperInteractionBound (ρ + ρ ^ 2) :=
   hasUpperInteractionBound_of_offDiagRowSum_le hE hρ fun i ↦ (Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.erase_subset i Finset.univ) fun j _ _ ↦ hE.2.1 i j).trans (hrow i)
+
 /-- **Xu–Zikatanov Product Contraction Theorem**:
 `‖E_J u‖_A² ≤ (1 - (C₀ * (1 + ω₁))⁻¹) * ‖u‖_A²` and `1 - (C₀ * (1 + ω₁))⁻¹ < 1`. -/
 theorem xuZikatanov_multiplicativeSchwarz_contraction {J : ℕ}
@@ -923,6 +1043,7 @@ theorem xuZikatanov_multiplicativeSchwarz_contraction {J : ℕ}
     (sq_pos_of_ne_zero (mt (S.energyNorm_eq_zero_iff u).mp hu))
   rw [← div_le_iff₀' hden_pos, div_eq_inv_mul] at hu_sq
   linarith [(multiplicativeSchwarz_energy_pythagorean S u).symm]
+
 /-- Iterated geometric contraction for `m` sweeps of multiplicative Schwarz. -/
 theorem xuZikatanov_multiplicativeSchwarz_iter_contraction {J : ℕ}
     (S : SubspaceSplittingSPD (Fin J) V) {C₀ ω₁ : ℝ}
@@ -941,6 +1062,7 @@ theorem xuZikatanov_multiplicativeSchwarz_iter_contraction {J : ℕ}
     exact ((xuZikatanov_multiplicativeSchwarz_contraction S hS hU _).1).trans
       ((mul_le_mul_of_nonneg_left ih hq).trans_eq
         (by rw [← mul_assoc, ← pow_succ' (1 - (C₀ * (1 + ω₁))⁻¹) m]))
+
 /-- Multiplicative Schwarz contraction directly from `HasEnergySCS` and row-sum bound `ρ`. -/
 theorem xuZikatanov_multiplicativeSchwarz_contraction_of_scs {J : ℕ}
     (S : SubspaceSplittingSPD (Fin J) V) {C₀ ρ : ℝ} {E : Matrix (Fin J) (Fin J) ℝ}
@@ -961,9 +1083,11 @@ variable {V₁ V₂ : Type*} [NormedAddCommGroup V₁] [InnerProductSpace ℝ V�
 /-- Interface Schur complement operator `S_Γ = A₂₂ - A₁₂† A₁₁⁻¹ A₁₂ : V₂ →L[ℝ] V₂`. -/
 noncomputable def schurComplementOp (A₁₁ : V₁ →L[ℝ] V₁) (A₁₂ : V₂ →L[ℝ] V₁)
     (A₂₂ : V₂ →L[ℝ] V₂) : V₂ →L[ℝ] V₂ := A₂₂ - A₁₂.adjoint ∘L Ring.inverse A₁₁ ∘L A₁₂
+
 /-- Definitional unfolding of `schurComplementOp`. -/
 theorem schurComplementOp_def (A₁₁ : V₁ →L[ℝ] V₁) (A₁₂ : V₂ →L[ℝ] V₁) (A₂₂ : V₂ →L[ℝ] V₂) :
     schurComplementOp A₁₁ A₁₂ A₂₂ = A₂₂ - A₁₂.adjoint ∘L Ring.inverse A₁₁ ∘L A₁₂ := by rfl
+
 /-- **Block-SPD Schur Complement Lemma**: `schurComplementOp A₁₁ A₁₂ A₂₂` is SPD with coercivity
 `c` and satisfies the Dirichlet/Steklov–Poincaré minimum-energy equivalence. -/
 theorem schurComplement_spd_and_energy_equiv {A₁₁ : V₁ →L[ℝ] V₁} {A₁₂ : V₂ →L[ℝ] V₁}
@@ -1014,6 +1138,7 @@ theorem schurComplement_spd_and_energy_equiv {A₁₁ : V₁ →L[ℝ] V₁} {A�
   simp only [map_zero, inner_zero_left, mul_zero, add_zero, zero_add] at h0
   exact h0.trans <| (real_inner_le_norm _ _).trans <|
     (mul_le_mul_of_nonneg_right (A₂₂.le_opNorm y) (norm_nonneg y)).trans_eq (by ring)
+
 /-- Induced `SubspaceSplittingSPD` on `V₂` from the interface Schur complement. -/
 noncomputable def schurSubspaceSplittingSPD {ι : Type v} {A₁₁ : V₁ →L[ℝ] V₁} {A₁₂ : V₂ →L[ℝ] V₁}
     {A₂₂ : V₂ →L[ℝ] V₂} (h₁₁ : IsSelfAdjoint A₁₁) (h₂₂ : IsSelfAdjoint A₂₂) {c : ℝ} (hc : 0 < c)
@@ -1030,15 +1155,20 @@ end SchurComplement
 section PCGContraction
 /-- Chebyshev PCG contraction factor `(√κ - 1) / (√κ + 1)`. -/
 noncomputable def pcgContractionFactor (κ : ℝ) : ℝ := (Real.sqrt κ - 1) / (Real.sqrt κ + 1)
+
 theorem pcgContractionFactor_def (κ : ℝ) :
     pcgContractionFactor κ = (Real.sqrt κ - 1) / (Real.sqrt κ + 1) := by rfl
+
 @[simp] theorem pcgContractionFactor_one : pcgContractionFactor 1 = 0 := by
   simp [pcgContractionFactor_def]
+
 theorem pcgContractionFactor_nonneg {κ : ℝ} (hκ : 1 ≤ κ) : 0 ≤ pcgContractionFactor κ :=
   pcgContractionFactor_def κ ▸ div_nonneg (sub_nonneg.mpr
     (by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hκ)) (by positivity)
+
 theorem pcgContractionFactor_lt_one (κ : ℝ) : pcgContractionFactor κ < 1 := by
   rw [pcgContractionFactor_def, div_lt_one (by positivity)]; linarith
+
 theorem pcgContractionFactor_mono {κ₁ κ₂ : ℝ} (h₁₂ : κ₁ ≤ κ₂) :
     pcgContractionFactor κ₁ ≤ pcgContractionFactor κ₂ := by
   have hid (κ : ℝ) : pcgContractionFactor κ = 1 - 2 / (Real.sqrt κ + 1) := by
@@ -1046,6 +1176,7 @@ theorem pcgContractionFactor_mono {κ₁ κ₂ : ℝ} (h₁₂ : κ₁ ≤ κ₂
     field_simp [hp]; ring
   rw [hid κ₁, hid κ₂]; have : 0 < Real.sqrt κ₁ + 1 := by positivity
   have hs := Real.sqrt_le_sqrt h₁₂; gcongr
+
 /-- PCG contraction-factor bound for additive Schwarz from stable splitting and SCS matrix `E`. -/
 theorem additiveSchwarz_pcgContractionFactor_le {ι : Type v} {V : Type u} [Fintype ι]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [Nontrivial V]
@@ -1056,6 +1187,7 @@ theorem additiveSchwarz_pcgContractionFactor_le {ι : Type v} {V : Type u} [Fint
       pcgContractionFactor (C₀ * symmMatrixRayleighBound E) < 1 :=
   ⟨pcgContractionFactor_mono (additiveSchwarz_eigenvalue_sandwich S hS hE).2.2,
     pcgContractionFactor_lt_one _⟩
+
 private lemma chebyshev_T_eval_half_add_inv {z : ℝ} (hz : z ≠ 0) :
     ∀ k : ℕ, (Polynomial.Chebyshev.T ℝ k).eval ((z + z⁻¹) / 2) = (z ^ k + (z⁻¹) ^ k) / 2
   | 0 => by norm_num
@@ -1068,6 +1200,7 @@ private lemma chebyshev_T_eval_half_add_inv {z : ℝ} (hz : z ≠ 0) :
     rw [hrec]; simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_ofNat,
       Polynomial.eval_X, chebyshev_T_eval_half_add_inv hz (k + 1), chebyshev_T_eval_half_add_inv
       hz k, pow_succ', inv_pow]; field_simp [hz, pow_ne_zero k hz]; ring
+
 private lemma exists_chebyshev_residualPoly {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (k : ℕ) :
     ∃ p : Polynomial ℝ, p.natDegree ≤ k ∧ p.eval 0 = 1 ∧ ∀ t ∈ Set.Icc μ L,
       |p.eval t| ≤ 2 * pcgContractionFactor (L / μ) ^ k := by
@@ -1118,6 +1251,7 @@ private lemma exists_chebyshev_residualPoly {μ L : ℝ} (hμ : 0 < μ) (hμL : 
   exact ((mul_le_mul_of_nonneg_left (Polynomial.Chebyshev.abs_eval_T_real_le_one k hψt)
     (inv_nonneg.mpr hQ0_pos.le)).trans_eq (mul_one _)).trans ((inv_anti₀ (by positivity)
     hQ0_ge).trans_eq (by rw [inv_div, div_eq_mul_inv, inv_pow, inv_inv]))
+
 /-- **Hilbert-Space Chebyshev PCG Polynomial Contraction Bound**. -/
 theorem additiveSchwarz_chebyshev_polynomial_contraction {ι : Type v} {V : Type u} [Fintype ι]
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] (S : SubspaceSplittingSPD ι V)
@@ -1190,14 +1324,19 @@ end PCGContraction
 
 section Witnesses
 private noncomputable def wE0 : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+
 private noncomputable def wE1 : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single 0 1 + EuclideanSpace.single 1 1
+
 private lemma wE0_apply (i : Fin 2) : wE0 i = if i = 0 then 1 else 0 := by
   simp [wE0, EuclideanSpace.single, PiLp.single_apply]
+
 private lemma wE1_apply (i : Fin 2) : wE1 i = 1 := by
   fin_cases i <;> simp [wE1, EuclideanSpace.single]
+
 private lemma decomp_finTwo_axis_diag (u : EuclideanSpace ℝ (Fin 2)) :
     u = (u 0 - u 1) • wE0 + u 1 • wE1 := by ext i; fin_cases i <;> simp [wE0_apply, wE1_apply]
+
 private noncomputable def witnessSPD : SubspaceSplittingSPD (Fin 2) (EuclideanSpace ℝ (Fin 2)) where
   op := ContinuousLinearMap.diagFinTwo 2 5
   isSelfAdjoint := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr fun x y ↦ by
@@ -1216,14 +1355,17 @@ private noncomputable def witnessSPD : SubspaceSplittingSPD (Fin 2) (EuclideanSp
     rw [decomp_finTwo_axis_diag u]; exact Submodule.add_mem _
       (Submodule.mem_iSup_of_mem 0 (Submodule.smul_mem _ _ (Submodule.subset_span rfl)))
       (Submodule.mem_iSup_of_mem 1 (Submodule.smul_mem _ _ (Submodule.subset_span rfl)))
+
 private lemma witness_energyInner_eq (u v : EuclideanSpace ℝ (Fin 2)) :
     witnessSPD.energyInner u v = 2 * u 0 * v 0 + 5 * u 1 * v 1 := by
   rw [SubspaceSplittingSPD.energyInner_def]; simp only [witnessSPD,
     ContinuousLinearMap.diagFinTwo_apply, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
     dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+
 private lemma witness_energyNorm_sq_eq (u : EuclideanSpace ℝ (Fin 2)) :
     witnessSPD.energyNorm u ^ 2 = 2 * u 0 ^ 2 + 5 * u 1 ^ 2 := by
   rw [SubspaceSplittingSPD.energyNorm_sq, witness_energyInner_eq]; ring
+
 private lemma witness_axis_diag_scs_pair (a b : ℝ) :
     |witnessSPD.energyInner (a • wE0) (b • wE1)| ≤
       Real.sqrt (2 / 7) * witnessSPD.energyNorm (a • wE0) * witnessSPD.energyNorm (b • wE1) := by
@@ -1233,12 +1375,14 @@ private lemma witness_axis_diag_scs_pair (a b : ℝ) :
     witness_energyNorm_sq_eq, witness_energyNorm_sq_eq]
   simp only [PiLp.smul_apply, smul_eq_mul, wE0_apply, wE1_apply, ↓reduceIte, Fin.isValue,
     Fin.reduceEq, mul_one, mul_zero]; exact le_of_eq (by ring)
+
 private lemma witness_localProj0 {u p : EuclideanSpace ℝ (Fin 2)} (hp : p ∈ witnessSPD.subspace 0)
     (h : witnessSPD.energyInner p wE0 = witnessSPD.energyInner u wE0) :
     witnessSPD.localProj 0 u = p :=
   (witnessSPD.eq_localProj_of_mem_energyOrthogonal hp fun v hv ↦ by
     obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.mp hv
     simp only [SubspaceSplittingSPD.energyInner_smul_right, h]).symm
+
 /-- Concrete non-orthogonal SPD witness on `EuclideanSpace ℝ (Fin 2)` with `A = diag(2, 5)`. -/
 private theorem exists_subspaceSplittingSPD_sandwich_contraction_witness :
     ∃ (S : SubspaceSplittingSPD (Fin 2) (EuclideanSpace ℝ (Fin 2)))
@@ -1300,6 +1444,7 @@ private theorem exists_subspaceSplittingSPD_sandwich_contraction_witness :
   exact ⟨witnessSPD, E, rfl, hop_ne, hsplit, hE_scs, hE_spec, hU, hmin, hmax, hcond,
     fun u ↦ (xuZikatanov_multiplicativeSchwarz_contraction witnessSPD hsplit hU u).1,
     (xuZikatanov_multiplicativeSchwarz_contraction witnessSPD hsplit hU 0).2, hpcg_le, hpcg_lt⟩
+
 /-- Concrete negative sharpness witness on `EuclideanSpace ℝ (Fin 2)` with `A = diag(2, 5)`. -/
 private theorem exists_subspaceSplittingSPD_negative_sharpness_witness :
     ∃ S : SubspaceSplittingSPD (Fin 2) (EuclideanSpace ℝ (Fin 2)),

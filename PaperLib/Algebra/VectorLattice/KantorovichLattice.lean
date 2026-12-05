@@ -106,6 +106,7 @@ omit [IsOrderedAddMonoid F] in
 /-- Positive-operator order characterization on `OrderBoundedLinearMap`. -/
 @[grind =] lemma le_iff {S T : OrderBoundedLinearMap R E F} :
     S ≤ T ↔ ∀ ⦃x : E⦄, 0 ≤ x → S x ≤ T x := Iff.rfl
+
 omit [IsOrderedAddMonoid F] in
 /-- Nonnegativity characterization `0 ≤ T` on `OrderBoundedLinearMap`. -/
 @[grind =] lemma nonneg_iff {T : OrderBoundedLinearMap R E F} :
@@ -118,9 +119,11 @@ omit [IsOrderedAddMonoid F] in
 /-- Definitional unfolding of `OrderBoundedLinearMap.toPositiveLinearMap`. -/
 lemma toPositiveLinearMap_def (T : OrderBoundedLinearMap R E F) (hT : 0 ≤ T) :
     T.toPositiveLinearMap hT = _root_.PositiveLinearMap.mk₀ T.toLinearMap fun _ hx ↦ hT hx := rfl
+
 /-- Evaluating `T.toPositiveLinearMap hT` at `x` returns `T x`. -/
 @[simp, grind =] lemma toPositiveLinearMap_apply (T : OrderBoundedLinearMap R E F) (hT : 0 ≤ T)
     (x : E) : T.toPositiveLinearMap hT x = T x := rfl
+
 /-- The underlying linear map of `T.toPositiveLinearMap hT` is `T.toLinearMap`. -/
 @[simp, grind =] lemma toLinearMap_toPositiveLinearMap (T : OrderBoundedLinearMap R E F)
     (hT : 0 ≤ T) : (T.toPositiveLinearMap hT).toLinearMap = T.toLinearMap := rfl
@@ -204,6 +207,7 @@ omit [LinearOrder K] [IsStrictOrderedRing K] [IsOrderedAddMonoid E] [PosSMulMono
 /-- For `0 ≤ x`, the image `T '' Set.Icc 0 x` is nonempty (containing `T 0`). -/
 lemma nonempty_Icc0 (T : OrderBoundedLinearMap K E F) {x : E} (hx : 0 ≤ x) :
     (T '' Set.Icc 0 x).Nonempty := ⟨T 0, 0, ⟨le_rfl, hx⟩, rfl⟩
+
 omit [LinearOrder K] [IsStrictOrderedRing K] [IsOrderedAddMonoid E] [PosSMulMono K E]
   [IsOrderedAddMonoid F] [PosSMulMono K F] in
 /-- For `0 ≤ x`, the image `T '' Set.Icc 0 x` of an order-bounded linear map is bounded above. -/
@@ -246,13 +250,16 @@ lemma bddAbove_Icc0 (T : OrderBoundedLinearMap K E F) {x : E} (hx : 0 ≤ x) :
 lemma kantorovichPosOp_apply_nonneg (T : OrderBoundedLinearMap K E F) {x : E} (hx : 0 ≤ x) :
     kantorovichPosOp T x = sSup (T '' Set.Icc 0 x) := by
   rw [kantorovichPosOp, ofPositiveLinearMap_apply]; exact extendConeMap_apply_of_nonneg _ _ _ _ hx
+
 /-- `kantorovichPosOp T` is nonnegative (`0 ≤ kantorovichPosOp T`). -/
 lemma zero_le_kantorovichPosOp (T : OrderBoundedLinearMap K E F) : 0 ≤ kantorovichPosOp T :=
   ofPositiveLinearMap_nonneg _
+
 /-- `kantorovichPosOp T` dominates `T` (`T ≤ kantorovichPosOp T`). -/
 lemma self_le_kantorovichPosOp (T : OrderBoundedLinearMap K E F) : T ≤ kantorovichPosOp T :=
   fun _ hx ↦ (kantorovichPosOp_apply_nonneg T hx).symm ▸
     le_csSup (bddAbove_Icc0 T hx) (Set.mem_image_of_mem T ⟨hx, le_rfl⟩)
+
 /-- Universal least-upper-bound property of `kantorovichPosOp T` above `T` and `0`. -/
 lemma kantorovichPosOp_le (T U : OrderBoundedLinearMap K E F) (hTU : T ≤ U) (h0U : 0 ≤ U) :
     kantorovichPosOp T ≤ U := fun _ hx ↦ (kantorovichPosOp_apply_nonneg T hx).symm ▸
@@ -597,6 +604,7 @@ order-bounded extensive quantity `toOrderBoundedExtensive w` lifting `Finsupp.to
 /-- The underlying linear map of `Finsupp.toOrderBoundedExtensive w` is `Finsupp.toExtensive w`. -/
 @[simp, grind =] lemma toLinearMap_toOrderBoundedExtensive (w : X →₀ K) :
     (toOrderBoundedExtensive w).toLinearMap = Finsupp.toExtensive w := rfl
+
 /-- Evaluating `Finsupp.toOrderBoundedExtensive w` at `f` agrees with `Finsupp.toExtensive w f`. -/
 @[simp, grind =] lemma toOrderBoundedExtensive_apply (w : X →₀ K) (f : X → K) :
     toOrderBoundedExtensive w f = Finsupp.toExtensive w f := rfl

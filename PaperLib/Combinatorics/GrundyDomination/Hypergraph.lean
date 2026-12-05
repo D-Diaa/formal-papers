@@ -573,6 +573,7 @@ def activeCore (H : Hypergraph V) : Hypergraph V where
   subset_vertexSet_of_mem_edgeSet' _ he := Set.subset_sUnion_of_mem he.1
 
 @[simp] theorem activeCore_vertexSet (H : Hypergraph V) : V(H.activeCore) = ⋃₀ E(H) := rfl
+
 @[simp] theorem activeCore_edgeSet (H : Hypergraph V) : E(H.activeCore) = E(H) \ {∅} := rfl
 
 /-- If `V(H)` is finite, then `V(H.activeCore)` is finite. -/

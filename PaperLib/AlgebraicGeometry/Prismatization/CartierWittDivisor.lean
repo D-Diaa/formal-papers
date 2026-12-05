@@ -256,33 +256,44 @@ variable {R : Type u} [CommRing R]
 
 /-- Principal generalized Cartier divisor associated to `a : R`, with map `x ↦ a * x`. -/
 def principal (a : R) : GeneralizedCartierDivisor R := ⟨R, a • LinearMap.id⟩
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.principal`. -/
 theorem principal_def (a : R) : principal a = ⟨R, a • LinearMap.id⟩ := rfl
+
 /-- The structural map of `principal a` is multiplication by `a`. -/
 @[simp, grind =] theorem principal_map_apply (a x : R) : (principal a).map x = a * x := rfl
+
 /-- Generalized Cartier divisor attached to an invertible ideal `I : Ideal R`. -/
 def ofInvertibleIdeal (I : Ideal R) [Module.Invertible R I] : GeneralizedCartierDivisor R :=
   ⟨I, I.subtype⟩
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.ofInvertibleIdeal`. -/
 theorem ofInvertibleIdeal_def (I : Ideal R) [Module.Invertible R I] :
     ofInvertibleIdeal I = ⟨I, I.subtype⟩ := rfl
+
 /-- The structural map of `ofInvertibleIdeal I` is the subtype inclusion into `R`. -/
 @[simp, grind =] theorem ofInvertibleIdeal_map_apply (I : Ideal R) [Module.Invertible R I] (x : I) :
     (ofInvertibleIdeal I).map x = x.1 := rfl
+
 /-- The image ideal `LinearMap.range D.map ≤ R` cut out by `D`. -/
 def ideal (D : GeneralizedCartierDivisor R) : Ideal R := LinearMap.range D.map
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.ideal`. -/
 theorem ideal_def (D : GeneralizedCartierDivisor R) : D.ideal = LinearMap.range D.map := rfl
+
 /-- Membership criterion for the ideal cut out by a generalized Cartier divisor. -/
 @[simp, grind =] theorem mem_ideal_iff {D : GeneralizedCartierDivisor R} {r : R} :
     r ∈ D.ideal ↔ ∃ x : D.carrier, D.map x = r := Iff.rfl
+
 /-- Every value of `D.map` lies in `D.ideal`. -/
 theorem map_mem_ideal (D : GeneralizedCartierDivisor R) (x : D.carrier) : D.map x ∈ D.ideal :=
   ⟨x, rfl⟩
+
 /-- The ideal cut out by `principal a` is the principal ideal `Ideal.span {a}`. -/
 @[simp, grind =] theorem ideal_principal (a : R) : (principal a).ideal = Ideal.span {a} :=
   Ideal.ext fun _ ↦ ⟨fun ⟨x, hx⟩ ↦ Ideal.mem_span_singleton.mpr ⟨x, hx.symm⟩,
     fun hr ↦ let ⟨c, hc⟩ := Ideal.mem_span_singleton.mp hr; ⟨c, hc.symm⟩⟩
+
 /-- The ideal cut out by `ofInvertibleIdeal I` is `I` itself. -/
 @[simp, grind =] theorem ideal_ofInvertibleIdeal (I : Ideal R) [Module.Invertible R I] :
     (ofInvertibleIdeal I).ideal = I :=
@@ -323,24 +334,31 @@ instance instEquivLike {D₁ D₂ : GeneralizedCartierDivisor R} :
 /-- Identity equivalence of a generalized Cartier divisor. -/
 def refl (D : GeneralizedCartierDivisor R) : D.Equiv D :=
   ⟨LinearEquiv.refl R D.carrier, LinearMap.comp_id D.map⟩
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.Equiv.refl`. -/
 theorem refl_def (D : GeneralizedCartierDivisor R) :
     refl D = ⟨LinearEquiv.refl R D.carrier, LinearMap.comp_id D.map⟩ := rfl
+
 /-- The underlying linear equivalence of `refl D` is the identity on `D.carrier`. -/
 @[simp, grind =] theorem refl_linearEquiv_apply (D : GeneralizedCartierDivisor R) (x : D.carrier) :
     (refl D).linearEquiv x = x := rfl
+
 /-- The identity equivalence inhabits the automorphism type `D.Equiv D`. -/
 instance instInhabited (D : GeneralizedCartierDivisor R) : Inhabited (D.Equiv D) := ⟨refl D⟩
+
 /-- Symmetry of equivalences of generalized Cartier divisors. -/
 def symm {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) : D₂.Equiv D₁ :=
   ⟨e.linearEquiv.symm,
     LinearMap.ext fun y ↦ by simpa using (e.map_linearEquiv_apply (e.linearEquiv.symm y)).symm⟩
+
 /-- The underlying linear equivalence of `e.symm` is `e.linearEquiv.symm`. -/
 theorem symm_def {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.symm.linearEquiv = e.linearEquiv.symm := rfl
+
 /-- Application of `e.symm.linearEquiv` agrees with `e.linearEquiv.symm`. -/
 @[simp, grind =] theorem symm_linearEquiv_apply {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) (y : D₂.carrier) : e.symm.linearEquiv y = e.linearEquiv.symm y := rfl
+
 /-- The inverse linear equivalence of `e` intertwines the structural maps to `R`. -/
 @[simp, grind =] theorem map_linearEquiv_symm_apply {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) (y : D₂.carrier) : D₁.map (e.linearEquiv.symm y) = D₂.map y :=
@@ -349,42 +367,53 @@ theorem symm_def {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂)
 /-- Composition of equivalences of generalized Cartier divisors. -/
 def trans {D₁ D₂ D₃ : GeneralizedCartierDivisor R} (e₁₂ : D₁.Equiv D₂) (e₂₃ : D₂.Equiv D₃) :
     D₁.Equiv D₃ := ⟨e₁₂.linearEquiv.trans e₂₃.linearEquiv, LinearMap.ext fun x ↦ by simp⟩
+
 /-- The underlying linear equivalence of `e₁₂.trans e₂₃` is `e₁₂.linearEquiv.trans e₂₃.linearEquiv`.
 -/
 theorem trans_def {D₁ D₂ D₃ : GeneralizedCartierDivisor R} (e₁₂ : D₁.Equiv D₂)
     (e₂₃ : D₂.Equiv D₃) :
     (e₁₂.trans e₂₃).linearEquiv = e₁₂.linearEquiv.trans e₂₃.linearEquiv := rfl
+
 /-- Application of `(e₁₂.trans e₂₃).linearEquiv` is composition of the underlying linear
 equivalences. -/
 @[simp, grind =] theorem trans_linearEquiv_apply {D₁ D₂ D₃ : GeneralizedCartierDivisor R}
     (e₁₂ : D₁.Equiv D₂) (e₂₃ : D₂.Equiv D₃) (x : D₁.carrier) :
     (e₁₂.trans e₂₃).linearEquiv x = e₂₃.linearEquiv (e₁₂.linearEquiv x) := rfl
+
 /-- Symmetry of equivalences of generalized Cartier divisors is an involution. -/
 @[simp] theorem symm_symm {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.symm.symm = e := by ext x; rfl
+
 /-- The inverse of the identity equivalence is the identity equivalence. -/
 @[simp] theorem symm_refl (D : GeneralizedCartierDivisor R) :
     (refl D).symm = refl D := by ext x; rfl
+
 /-- Left identity law for composition of equivalences of generalized Cartier divisors. -/
 @[simp] theorem refl_trans {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     (refl D₁).trans e = e := by ext x; rfl
+
 /-- Right identity law for composition of equivalences of generalized Cartier divisors. -/
 @[simp] theorem trans_refl {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.trans (refl D₂) = e := by ext x; rfl
+
 /-- Composition of equivalences of generalized Cartier divisors is associative. -/
 theorem trans_assoc {D₁ D₂ D₃ D₄ : GeneralizedCartierDivisor R}
     (e₁₂ : D₁.Equiv D₂) (e₂₃ : D₂.Equiv D₃) (e₃₄ : D₃.Equiv D₄) :
     (e₁₂.trans e₂₃).trans e₃₄ = e₁₂.trans (e₂₃.trans e₃₄) := by ext x; rfl
+
 /-- Right inverse law for equivalences of generalized Cartier divisors. -/
 @[simp] theorem self_trans_symm {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.trans e.symm = refl D₁ := by ext x; simp
+
 /-- Left inverse law for equivalences of generalized Cartier divisors. -/
 @[simp] theorem symm_trans_self {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.symm.trans e = refl D₂ := by ext y; simp
+
 /-- Inversion reverses the order of composition of equivalences of generalized Cartier divisors. -/
 @[simp] theorem symm_trans {D₁ D₂ D₃ : GeneralizedCartierDivisor R}
     (e₁₂ : D₁.Equiv D₂) (e₂₃ : D₂.Equiv D₃) :
     (e₁₂.trans e₂₃).symm = e₂₃.symm.trans e₁₂.symm := by ext x; rfl
+
 /-- Group structure on automorphisms of `D` via `e₁ * e₂ = e₂.trans e₁`. -/
 instance instGroup (D : GeneralizedCartierDivisor R) : Group (D.Equiv D) where
   mul e₁ e₂ := e₂.trans e₁
@@ -394,10 +423,12 @@ instance instGroup (D : GeneralizedCartierDivisor R) : Group (D.Equiv D) where
   one_mul _ := by ext x; rfl
   mul_one _ := by ext x; rfl
   inv_mul_cancel e := e.self_trans_symm
+
 /-- Inversion `Equiv.symm` is a bijection between `D₁.Equiv D₂` and `D₂.Equiv D₁`. -/
 theorem symm_bijective {D₁ D₂ : GeneralizedCartierDivisor R} :
     Function.Bijective (symm : D₁.Equiv D₂ → D₂.Equiv D₁) :=
   Function.bijective_iff_has_inverse.mpr ⟨symm, symm_symm, symm_symm⟩
+
 /-- Equivalent generalized Cartier divisors cut out equal ideals of `R`. -/
 theorem ideal_eq {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     D₁.ideal = D₂.ideal :=
@@ -407,25 +438,31 @@ theorem ideal_eq {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂)
 /-- Canonical ring isomorphism between the quotient rings of equivalent divisors. -/
 def quotientRingEquiv {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     D₁.quotientRing ≃+* D₂.quotientRing := Ideal.quotEquivOfEq e.ideal_eq
+
 /-- Definitional unfolding of `quotientRingEquiv` as `Ideal.quotEquivOfEq`. -/
 theorem quotientRingEquiv_def {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) :
     e.quotientRingEquiv = Ideal.quotEquivOfEq e.ideal_eq := rfl
+
 /-- Action of `e.quotientRingEquiv` on quotient classes `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem quotientRingEquiv_mk {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) (r : R) :
     e.quotientRingEquiv (Ideal.Quotient.mk D₁.ideal r) = Ideal.Quotient.mk D₂.ideal r := rfl
+
 /-- Action of `e.quotientRingEquiv.symm` on quotient classes `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem quotientRingEquiv_symm_mk {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) (r : R) :
     e.quotientRingEquiv.symm (Ideal.Quotient.mk D₂.ideal r) = Ideal.Quotient.mk D₁.ideal r := rfl
+
 /-- The quotient ring isomorphism induced by `refl D` is the identity ring isomorphism. -/
 @[simp] theorem quotientRingEquiv_refl (D : GeneralizedCartierDivisor R) :
     (refl D).quotientRingEquiv = RingEquiv.refl D.quotientRing := by
   ext r; obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r; rfl
+
 /-- The quotient ring isomorphism induced by `e.symm` is `e.quotientRingEquiv.symm`. -/
 @[simp] theorem quotientRingEquiv_symm {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) : e.symm.quotientRingEquiv = e.quotientRingEquiv.symm := by
   ext r; obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r; rfl
+
 /-- The quotient ring isomorphism induced by `e₁₂.trans e₂₃` is the composition of the induced
 quotient ring isomorphisms. -/
 @[simp] theorem quotientRingEquiv_trans {D₁ D₂ D₃ : GeneralizedCartierDivisor R}
@@ -502,6 +539,7 @@ noncomputable def Equiv.baseChange (f : R →+* S) {D₁ D₂ : GeneralizedCarti
     {D₁ D₂ : GeneralizedCartierDivisor R} (e : D₁.Equiv D₂) (s : S) (x : D₁.carrier) :
     (e.baseChange f).linearEquiv (D₁.baseChangePure f s x) =
       D₂.baseChangePure f s (e.linearEquiv x) := rfl
+
 private theorem Equiv.baseChange_ext (f : R →+* S) {D₁ D₂ : GeneralizedCartierDivisor R}
     {e₁ e₂ : (D₁.baseChange f).Equiv (D₂.baseChange f)}
     (h : ∀ s x, e₁.linearEquiv (D₁.baseChangePure f s x) =
@@ -516,27 +554,33 @@ private theorem Equiv.baseChange_ext (f : R →+* S) {D₁ D₂ : GeneralizedCar
 @[simp] theorem Equiv.baseChange_refl (f : R →+* S) (D : GeneralizedCartierDivisor R) :
     (Equiv.refl D).baseChange f = Equiv.refl (D.baseChange f) :=
   Equiv.baseChange_ext f fun _ _ ↦ rfl
+
 /-- Base change commutes with inversion of equivalences of generalized Cartier divisors. -/
 @[simp] theorem Equiv.baseChange_symm (f : R →+* S) {D₁ D₂ : GeneralizedCartierDivisor R}
     (e : D₁.Equiv D₂) : e.symm.baseChange f = (e.baseChange f).symm :=
   Equiv.baseChange_ext f fun _ _ ↦ rfl
+
 /-- Base change preserves composition of equivalences of generalized Cartier divisors. -/
 @[simp] theorem Equiv.baseChange_trans (f : R →+* S)
     {D₁ D₂ D₃ : GeneralizedCartierDivisor R} (e₁₂ : D₁.Equiv D₂) (e₂₃ : D₂.Equiv D₃) :
     (e₁₂.trans e₂₃).baseChange f = (e₁₂.baseChange f).trans (e₂₃.baseChange f) :=
   Equiv.baseChange_ext f fun _ _ ↦ rfl
+
 /-- Functorial ring homomorphism `D.quotientRing →+* (D.baseChange f).quotientRing`. -/
 noncomputable def quotientMap (f : R →+* S) (D : GeneralizedCartierDivisor R) :
     D.quotientRing →+* (D.baseChange f).quotientRing :=
   Ideal.quotientMap (D.baseChange f).ideal f (by rw [ideal_baseChange]; exact Ideal.le_comap_map)
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.quotientMap`. -/
 theorem quotientMap_def (f : R →+* S) (D : GeneralizedCartierDivisor R) :
     D.quotientMap f = Ideal.quotientMap (D.baseChange f).ideal f
       (by rw [ideal_baseChange]; exact Ideal.le_comap_map) := rfl
+
 /-- Evaluation of `D.quotientMap f` on a quotient class `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem quotientMap_mk (f : R →+* S) (D : GeneralizedCartierDivisor R) (r : R) :
     D.quotientMap f (Ideal.Quotient.mk D.ideal r) =
       Ideal.Quotient.mk (D.baseChange f).ideal (f r) := rfl
+
 /-- Functorial composition law for `GeneralizedCartierDivisor.quotientMap`. -/
 @[simp] theorem quotientMap_comp {T : Type u} [CommRing T] (f : R →+* S) (g : S →+* T)
     (D : GeneralizedCartierDivisor R) (r : D.quotientRing) :
@@ -555,14 +599,17 @@ condition if every `(D.map x).coeff 0` is nilpotent in `R` and the first Witt co
 def IsCartierWitt (D : GeneralizedCartierDivisor (WittVector p R)) : Prop :=
   (∀ x : D.carrier, IsNilpotent ((D.map x).coeff 0)) ∧
     Ideal.span (Set.range fun x : D.carrier ↦ (D.map x).coeff 1) = ⊤
+
 /-- Definitional unfolding of `GeneralizedCartierDivisor.IsCartierWitt`. -/
 theorem isCartierWitt_def (D : GeneralizedCartierDivisor (WittVector p R)) :
     D.IsCartierWitt = ((∀ x : D.carrier, IsNilpotent ((D.map x).coeff 0)) ∧
       Ideal.span (Set.range fun x : D.carrier ↦ (D.map x).coeff 1) = ⊤) := rfl
+
 /-- Equivalence characterization of `GeneralizedCartierDivisor.IsCartierWitt`. -/
 @[grind =] theorem isCartierWitt_iff {D : GeneralizedCartierDivisor (WittVector p R)} :
     D.IsCartierWitt ↔ (∀ x : D.carrier, IsNilpotent ((D.map x).coeff 0)) ∧
       Ideal.span (Set.range fun x : D.carrier ↦ (D.map x).coeff 1) = ⊤ := Iff.rfl
+
 /-- `IsCartierWitt` is invariant under equivalence of generalized Cartier divisors. -/
 theorem Equiv.isCartierWitt_iff {D₁ D₂ : GeneralizedCartierDivisor (WittVector p R)}
     (e : D₁.Equiv D₂) : D₁.IsCartierWitt ↔ D₂.IsCartierWitt := by
@@ -659,22 +706,27 @@ theorem isCartierWitt (D : CartierWittDivisor p R) :
 /-- Promote a `GeneralizedCartierDivisor (WittVector p R)` satisfying `IsCartierWitt`. -/
 def ofIsCartierWitt (D : GeneralizedCartierDivisor (WittVector p R)) (hD : D.IsCartierWitt) :
     CartierWittDivisor p R := ⟨D, hD.1, hD.2⟩
+
 /-- Definitional unfolding of `CartierWittDivisor.ofIsCartierWitt`. -/
 theorem ofIsCartierWitt_def (D : GeneralizedCartierDivisor (WittVector p R))
     (hD : D.IsCartierWitt) : (ofIsCartierWitt D hD).toGeneralizedCartierDivisor = D := rfl
+
 /-- Principal Cartier–Witt divisor generated by `ξ` with `ξ.coeff 0` nilpotent and
 `ξ.IsDistinguished`. -/
 noncomputable def principal (ξ : WittVector p R) (h0 : IsNilpotent (ξ.coeff 0))
     (h1 : ξ.IsDistinguished) : CartierWittDivisor p R :=
   ofIsCartierWitt (.principal ξ)
     (GeneralizedCartierDivisor.isCartierWitt_principal_iff.mpr ⟨h0, h1⟩)
+
 /-- Definitional unfolding of `CartierWittDivisor.principal`. -/
 theorem principal_def (ξ : WittVector p R) (h0 : IsNilpotent (ξ.coeff 0))
     (h1 : ξ.IsDistinguished) : (principal ξ h0 h1).toGeneralizedCartierDivisor = .principal ξ :=
   rfl
+
 /-- The structural map of `CartierWittDivisor.principal ξ` is multiplication by `ξ`. -/
 @[simp, grind =] theorem principal_map_apply (ξ : WittVector p R) (h0 : IsNilpotent (ξ.coeff 0))
     (h1 : ξ.IsDistinguished) (w : WittVector p R) : (principal ξ h0 h1).map w = ξ * w := rfl
+
 /-- The quotient ring `WittVector p R ⧸ D.ideal` cut out by `D`. -/
 abbrev quotientRing (D : CartierWittDivisor p R) : Type u :=
   D.toGeneralizedCartierDivisor.quotientRing
@@ -688,10 +740,12 @@ noncomputable def baseChange (f : R →+* S) (D : CartierWittDivisor p R) :
     CartierWittDivisor p S :=
   ofIsCartierWitt (D.toGeneralizedCartierDivisor.baseChange (WittVector.map f))
     (D.isCartierWitt.baseChange f)
+
 /-- Definitional unfolding of `CartierWittDivisor.baseChange`. -/
 theorem baseChange_def (f : R →+* S) (D : CartierWittDivisor p R) :
     (D.baseChange f).toGeneralizedCartierDivisor =
       D.toGeneralizedCartierDivisor.baseChange (WittVector.map f) := rfl
+
 /-- The ideal cut out by `D.baseChange f` is `D.ideal.map (WittVector.map f)`. -/
 @[simp, grind =] theorem ideal_baseChange (f : R →+* S) (D : CartierWittDivisor p R) :
     (D.baseChange f).ideal = D.ideal.map (WittVector.map f) :=
@@ -701,9 +755,11 @@ theorem baseChange_def (f : R →+* S) (D : CartierWittDivisor p R) :
 noncomputable def quotientMap (f : R →+* S) (D : CartierWittDivisor p R) :
     D.quotientRing →+* (D.baseChange f).quotientRing :=
   D.toGeneralizedCartierDivisor.quotientMap (WittVector.map f)
+
 /-- Definitional unfolding of `CartierWittDivisor.quotientMap`. -/
 theorem quotientMap_def (f : R →+* S) (D : CartierWittDivisor p R) :
     D.quotientMap f = D.toGeneralizedCartierDivisor.quotientMap (WittVector.map f) := rfl
+
 /-- Evaluation of `D.quotientMap f` on a quotient class `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem quotientMap_mk (f : R →+* S) (D : CartierWittDivisor p R)
     (w : WittVector p R) : D.quotientMap f (Ideal.Quotient.mk D.ideal w) =
@@ -714,12 +770,15 @@ variable (p R) in
 noncomputable def deRham (hpN : IsNilpotent (p : R)) : CartierWittDivisor p R :=
   ofIsCartierWitt (.principal (p : WittVector p R))
     (GeneralizedCartierDivisor.isCartierWitt_principal_natCast_p_iff.mpr hpN)
+
 /-- Definitional unfolding of `CartierWittDivisor.deRham`. -/
 theorem deRham_def (hpN : IsNilpotent (p : R)) :
     (deRham p R hpN).toGeneralizedCartierDivisor = .principal (p : WittVector p R) := rfl
+
 /-- The structural map of `CartierWittDivisor.deRham` is multiplication by `p`. -/
 @[simp, grind =] theorem deRham_map_apply (hpN : IsNilpotent (p : R)) (w : WittVector p R) :
     (deRham p R hpN).map w = (p : WittVector p R) * w := rfl
+
 /-- The ideal cut out by `CartierWittDivisor.deRham` is the principal ideal `(p)`. -/
 @[simp, grind =] theorem ideal_deRham (hpN : IsNilpotent (p : R)) :
     (deRham p R hpN).ideal = Ideal.span {(p : WittVector p R)} :=
@@ -840,12 +899,15 @@ variable {p : ℕ} [hp : Fact p.Prime] {R S : Type u} [CommRing R] [CommRing S]
 /-- A Cartier–Witt divisor `D` over `R` lies in the **Hodge–Tate locus** if `(D.map x).coeff 0 = 0`
 for all `x : D.carrier`. -/
 def IsHodgeTate (D : CartierWittDivisor p R) : Prop := ∀ x : D.carrier, (D.map x).coeff 0 = 0
+
 /-- Definitional unfolding of `CartierWittDivisor.IsHodgeTate`. -/
 theorem isHodgeTate_def (D : CartierWittDivisor p R) :
     D.IsHodgeTate = (∀ x : D.carrier, (D.map x).coeff 0 = 0) := rfl
+
 /-- Equivalence characterization of `CartierWittDivisor.IsHodgeTate`. -/
 @[grind =] theorem isHodgeTate_iff {D : CartierWittDivisor p R} :
     D.IsHodgeTate ↔ ∀ x : D.carrier, (D.map x).coeff 0 = 0 := Iff.rfl
+
 /-- `IsHodgeTate` is invariant under equivalence of Cartier–Witt divisors. -/
 theorem Equiv.isHodgeTate_iff {D₁ D₂ : CartierWittDivisor p R} (e : D₁.Equiv D₂) :
     D₁.IsHodgeTate ↔ D₂.IsHodgeTate :=
@@ -876,15 +938,18 @@ noncomputable def hodgeTateAugmentation {D : CartierWittDivisor p R} (hHT : D.Is
     D.quotientRing →+* R :=
   Ideal.Quotient.lift D.ideal (WittVector.constantCoeff (p := p) (R := R))
     (by rintro w ⟨x, rfl⟩; exact hHT x)
+
 /-- Definitional unfolding of `CartierWittDivisor.hodgeTateAugmentation`. -/
 theorem hodgeTateAugmentation_def {D : CartierWittDivisor p R} (hHT : D.IsHodgeTate) :
     D.hodgeTateAugmentation hHT =
       Ideal.Quotient.lift D.ideal (WittVector.constantCoeff (p := p) (R := R))
         (by rintro w ⟨x, rfl⟩; exact hHT x) := rfl
+
 /-- Evaluation of `hodgeTateAugmentation` on a quotient class `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem hodgeTateAugmentation_mk {D : CartierWittDivisor p R}
     (hHT : D.IsHodgeTate) (w : WittVector p R) :
     D.hodgeTateAugmentation hHT (Ideal.Quotient.mk D.ideal w) = w.coeff 0 := rfl
+
 /-- `hodgeTateAugmentation` is surjective, with section induced by `WittVector.teichmuller`. -/
 theorem hodgeTateAugmentation_surjective {D : CartierWittDivisor p R} (hHT : D.IsHodgeTate) :
     Function.Surjective (D.hodgeTateAugmentation hHT) :=
@@ -895,15 +960,18 @@ noncomputable def deRhamQuotientEquiv [CharP R p] [PerfectRing R p] :
     (deRham p R ⟨1, by simp⟩).quotientRing ≃+* R :=
   (Ideal.quotEquivOfEq (ideal_deRham (p := p) (R := R) ⟨1, by simp⟩)).trans
     WittVector.quotientPEquiv
+
 /-- Definitional unfolding of `CartierWittDivisor.deRhamQuotientEquiv`. -/
 theorem deRhamQuotientEquiv_def [CharP R p] [PerfectRing R p] :
     deRhamQuotientEquiv (p := p) (R := R) =
       (Ideal.quotEquivOfEq (ideal_deRham (p := p) (R := R) ⟨1, by simp⟩)).trans
         WittVector.quotientPEquiv := rfl
+
 /-- Evaluation of `deRhamQuotientEquiv` on a quotient class `Ideal.Quotient.mk`. -/
 @[simp, grind =] theorem deRhamQuotientEquiv_mk [CharP R p] [PerfectRing R p]
     (w : WittVector p R) :
     deRhamQuotientEquiv (Ideal.Quotient.mk (deRham p R ⟨1, by simp⟩).ideal w) = w.coeff 0 := rfl
+
 /-- The inverse of `deRhamQuotientEquiv` sends `r` to the class of its Teichmüller lift `[r]`. -/
 @[simp, grind =] theorem deRhamQuotientEquiv_symm_apply [CharP R p] [PerfectRing R p] (r : R) :
     (deRhamQuotientEquiv (p := p) (R := R)).symm r =

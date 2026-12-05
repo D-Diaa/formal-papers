@@ -63,17 +63,25 @@ def bivariateCorrMatrix (ρ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![!
 
 lemma bivariateCorrMatrix_def (ρ : ℝ) :
     bivariateCorrMatrix ρ = Matrix.of ![![1, ρ], ![ρ, 1]] := rfl
+
 @[simp] lemma bivariateCorrMatrix_apply_zero_zero (ρ : ℝ) : bivariateCorrMatrix ρ 0 0 = 1 := rfl
+
 @[simp] lemma bivariateCorrMatrix_apply_zero_one (ρ : ℝ) : bivariateCorrMatrix ρ 0 1 = ρ := rfl
+
 @[simp] lemma bivariateCorrMatrix_apply_one_zero (ρ : ℝ) : bivariateCorrMatrix ρ 1 0 = ρ := rfl
+
 @[simp] lemma bivariateCorrMatrix_apply_one_one (ρ : ℝ) : bivariateCorrMatrix ρ 1 1 = 1 := rfl
+
 @[simp] theorem transpose_bivariateCorrMatrix (ρ : ℝ) :
     (bivariateCorrMatrix ρ)ᵀ = bivariateCorrMatrix ρ := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 theorem isHermitian_bivariateCorrMatrix (ρ : ℝ) : (bivariateCorrMatrix ρ).IsHermitian := by
   simp [Matrix.IsHermitian]
+
 @[simp] theorem det_bivariateCorrMatrix (ρ : ℝ) : (bivariateCorrMatrix ρ).det = 1 - ρ ^ 2 := by
   rw [Matrix.det_fin_two]; simp; ring
+
 theorem posSemidef_bivariateCorrMatrix {ρ : ℝ} (hρ : ρ ∈ Set.Icc (-1 : ℝ) 1) :
     (bivariateCorrMatrix ρ).PosSemidef :=
   posSemidef_fin2_of_unitDiag hρ (by simp) (by simp) (by simp) (by simp)
@@ -85,6 +93,7 @@ theorem posSemidef_bivariateCorrMatrix_iff {ρ : ℝ} :
   have h1 := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hS).2 ![1, 1]
   have h2 := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hS).2 ![1, -1]
   simp [dotProduct, mulVec, Fin.sum_univ_two] at h1 h2; exact ⟨by linarith, by linarith⟩
+
 theorem posDef_bivariateCorrMatrix {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) :
     (bivariateCorrMatrix ρ).PosDef :=
   (posSemidef_bivariateCorrMatrix (Ioo_subset_Icc_self hρ)).posDef_iff_det_ne_zero.mpr <| by
@@ -110,10 +119,12 @@ theorem map_pair_multivariateGaussian_bivariateCorrMatrix {ρ : ℝ} (hρ : ρ �
 
 private lemma one_sub_sq_pos_of_mem_Ioo {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) : 0 < 1 - ρ ^ 2 := by
   nlinarith [hρ.1, hρ.2]
+
 private lemma measureReal_map_apply' {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (μ : Measure α) {f : α → β} (hf : Measurable f) {s : Set β} (hs : MeasurableSet s) :
     (μ.map f).real s = μ.real (f ⁻¹' s) := by
   rw [measureReal_def, Measure.map_apply hf hs, ← measureReal_def]
+
 private lemma variance_eq_one_of_map_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} (hm : AEMeasurable X P) (hlaw : P.map X = gaussianReal 0 1) : Var[X; P] = 1 := by
   have hv := variance_id_map hm; rw [hlaw, variance_id_gaussianReal] at hv; simpa using hv.symm
@@ -169,6 +180,7 @@ theorem HasLaw.pearsonCorr_of_bivariateStdGaussian {Ω : Type*} [MeasurableSpace
   rw [pearsonCorr_def, hXY.covariance_of_bivariateStdGaussian hρ,
     variance_eq_one_of_map_gaussianReal hX.aemeasurable hX.map_eq,
     variance_eq_one_of_map_gaussianReal hY.aemeasurable hY.map_eq]; simp
+
 theorem pearsonCorr_fst_snd_bivariateStdGaussian {ρ : ℝ} (hρ : ρ ∈ Set.Icc (-1 : ℝ) 1) :
     pearsonCorr Prod.fst Prod.snd (bivariateStdGaussian ρ) = ρ :=
   HasLaw.pearsonCorr_of_bivariateStdGaussian ⟨measurable_id.aemeasurable, Measure.map_id⟩ hρ
@@ -181,20 +193,25 @@ def bivariateStdGaussianPDFReal (ρ u v : ℝ) : ℝ :=
 lemma bivariateStdGaussianPDFReal_def (ρ u v : ℝ) :
     bivariateStdGaussianPDFReal ρ u v = if |ρ| < 1 then (2 * Real.pi * Real.sqrt (1 - ρ ^ 2))⁻¹ *
       Real.exp (-(u ^ 2 - 2 * ρ * u * v + v ^ 2) / (2 * (1 - ρ ^ 2))) else 0 := rfl
+
 theorem bivariateStdGaussianPDFReal_of_mem_Ioo {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) (u v : ℝ) :
     bivariateStdGaussianPDFReal ρ u v = (2 * Real.pi * Real.sqrt (1 - ρ ^ 2))⁻¹ *
       Real.exp (-(u ^ 2 - 2 * ρ * u * v + v ^ 2) / (2 * (1 - ρ ^ 2))) := by
   simp [bivariateStdGaussianPDFReal_def, abs_lt.mpr ⟨hρ.1, hρ.2⟩]
+
 theorem bivariateStdGaussianPDFReal_of_not_mem_Ioo {ρ : ℝ} (hρ : ρ ∉ Set.Ioo (-1 : ℝ) 1)
     (u v : ℝ) : bivariateStdGaussianPDFReal ρ u v = 0 := by
   simp [bivariateStdGaussianPDFReal_def, show ¬ |ρ| < 1 from fun h ↦ hρ (abs_lt.mp h)]
+
 theorem bivariateStdGaussianPDFReal_nonneg (ρ u v : ℝ) :
     0 ≤ bivariateStdGaussianPDFReal ρ u v := by
   rw [bivariateStdGaussianPDFReal_def]; split_ifs <;> positivity
+
 theorem bivariateStdGaussianPDFReal_pos {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) (u v : ℝ) :
     0 < bivariateStdGaussianPDFReal ρ u v := by
   rw [bivariateStdGaussianPDFReal_of_mem_Ioo hρ]
   have hpos := one_sub_sq_pos_of_mem_Ioo hρ; positivity
+
 theorem bivariateStdGaussianPDFReal_comm (ρ u v : ℝ) :
     bivariateStdGaussianPDFReal ρ u v = bivariateStdGaussianPDFReal ρ v u := by
   simp only [bivariateStdGaussianPDFReal_def]; split_ifs <;> [congr 2; rfl]; ring
@@ -213,6 +230,7 @@ theorem bivariateStdGaussianPDFReal_eq_mul_gaussianPDFReal {ρ : ℝ} (hρ : ρ 
     rw [div_pow, Real.sq_sqrt hpos.le]; field_simp [hpos.ne']; ring
   rw [bivariateStdGaussianPDFReal_of_mem_Ioo hρ, gaussianPDFReal_zero_one,
     gaussianPDFReal_zero_one, mul_mul_mul_comm, ← Real.exp_add, hexp, ← hsqrt]; ring
+
 @[simp] theorem bivariateStdGaussianPDFReal_zero (u v : ℝ) :
     bivariateStdGaussianPDFReal 0 u v = gaussianPDFReal 0 1 u * gaussianPDFReal 0 1 v := by
   rw [bivariateStdGaussianPDFReal_eq_mul_gaussianPDFReal ⟨by norm_num, by norm_num⟩]; simp
@@ -268,8 +286,10 @@ def bivariateStdGaussianCdf (ρ u v : ℝ) : ℝ := jointCdf (bivariateStdGaussi
 
 lemma bivariateStdGaussianCdf_def (ρ u v : ℝ) :
     bivariateStdGaussianCdf ρ u v = jointCdf (bivariateStdGaussian ρ) u v := rfl
+
 theorem bivariateStdGaussianCdf_nonneg (ρ u v : ℝ) : 0 ≤ bivariateStdGaussianCdf ρ u v :=
   jointCdf_nonneg (bivariateStdGaussian ρ) u v
+
 theorem bivariateStdGaussianCdf_le_one (ρ u v : ℝ) : bivariateStdGaussianCdf ρ u v ≤ 1 :=
   jointCdf_le_one (bivariateStdGaussian ρ) u v
 
@@ -385,6 +405,7 @@ theorem bivariateStdGaussian_preimage_Ioc_pos {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (
       ((Real.toEReal ⁻¹' Set.Ioc a₁ a₂) ×ˢ (Real.toEReal ⁻¹' Set.Ioc b₁ b₂)) :=
   (bivariateStdGaussian_preimage_Ioo_pos hρ ha hb).trans_le <| measureReal_mono <|
     prod_mono (preimage_mono Ioo_subset_Ioc_self) (preimage_mono Ioo_subset_Ioc_self)
+
 theorem bivariateStdGaussian_preimage_Ico_pos {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1)
     {a₁ a₂ b₁ b₂ : EReal} (ha : a₁ < a₂) (hb : b₁ < b₂) :
     0 < (bivariateStdGaussian ρ).real
@@ -399,14 +420,18 @@ def bivariateStdGaussianCdfEReal (ρ : ℝ) (u v : EReal) : ℝ :=
 lemma bivariateStdGaussianCdfEReal_def (ρ : ℝ) (u v : EReal) :
     bivariateStdGaussianCdfEReal ρ u v = (bivariateStdGaussian ρ).real
       ((Real.toEReal ⁻¹' Set.Iic u) ×ˢ (Real.toEReal ⁻¹' Set.Iic v)) := rfl
+
 private lemma preimage_toEReal_Iic_bot : Real.toEReal ⁻¹' Iic (⊥ : EReal) = ∅ :=
   eq_empty_of_forall_notMem fun x hx ↦ (not_le_of_gt (EReal.bot_lt_coe x)) hx
+
 @[simp] theorem bivariateStdGaussianCdfEReal_bot_left (ρ : ℝ) (v : EReal) :
     bivariateStdGaussianCdfEReal ρ ⊥ v = 0 := by
   rw [bivariateStdGaussianCdfEReal_def, preimage_toEReal_Iic_bot, empty_prod, measureReal_empty]
+
 @[simp] theorem bivariateStdGaussianCdfEReal_bot_right (ρ : ℝ) (u : EReal) :
     bivariateStdGaussianCdfEReal ρ u ⊥ = 0 := by
   rw [bivariateStdGaussianCdfEReal_def, preimage_toEReal_Iic_bot, prod_empty, measureReal_empty]
+
 @[simp] theorem bivariateStdGaussianCdfEReal_coe_top (ρ u : ℝ) :
     bivariateStdGaussianCdfEReal ρ u ⊤ = cdf (gaussianReal 0 1) u := by
   have hfst : Iic u ×ˢ (Real.toEReal ⁻¹' Iic (⊤ : EReal)) = Prod.fst ⁻¹' Iic u := by
@@ -414,6 +439,7 @@ private lemma preimage_toEReal_Iic_bot : Real.toEReal ⁻¹' Iic (⊥ : EReal) =
   rw [bivariateStdGaussianCdfEReal_def, EReal.preimage_coe_Iic, hfst,
     ← measureReal_map_apply' _ measurable_fst measurableSet_Iic, map_fst_bivariateStdGaussian,
     cdf_eq_real]
+
 @[simp] theorem bivariateStdGaussianCdfEReal_top_coe {ρ : ℝ} (hρ : ρ ∈ Set.Icc (-1 : ℝ) 1)
     (v : ℝ) : bivariateStdGaussianCdfEReal ρ ⊤ v = cdf (gaussianReal 0 1) v := by
   have hsnd : (Real.toEReal ⁻¹' Iic (⊤ : EReal)) ×ˢ Iic v = Prod.snd ⁻¹' Iic v := by
@@ -421,10 +447,12 @@ private lemma preimage_toEReal_Iic_bot : Real.toEReal ⁻¹' Iic (⊥ : EReal) =
   rw [bivariateStdGaussianCdfEReal_def, EReal.preimage_coe_Iic, hsnd,
     ← measureReal_map_apply' _ measurable_snd measurableSet_Iic, map_snd_bivariateStdGaussian hρ,
     cdf_eq_real]
+
 @[simp] theorem bivariateStdGaussianCdfEReal_top_top (ρ : ℝ) :
     bivariateStdGaussianCdfEReal ρ ⊤ ⊤ = 1 := by
   have htop : Real.toEReal ⁻¹' Iic (⊤ : EReal) = univ := by ext x; simp
   rw [bivariateStdGaussianCdfEReal_def, htop, univ_prod_univ, probReal_univ]
+
 @[simp] theorem bivariateStdGaussianCdfEReal_coe_coe (ρ u v : ℝ) :
     bivariateStdGaussianCdfEReal ρ u v = bivariateStdGaussianCdf ρ u v := by
   rw [bivariateStdGaussianCdfEReal_def, EReal.preimage_coe_Iic, EReal.preimage_coe_Iic,
@@ -691,12 +719,14 @@ private lemma tendsto_bivariateStdGaussianCdf_corr_of_mem_Icc {r₀ : ℝ}
 theorem continuousOn_bivariateStdGaussianCdf_corr (u v : ℝ) :
     ContinuousOn (fun r ↦ bivariateStdGaussianCdf r u v) (Set.Icc (-1 : ℝ) 1) := fun _ hr ↦
   ContinuousAt.continuousWithinAt (tendsto_bivariateStdGaussianCdf_corr_of_mem_Icc hr u v)
+
 /-- Comonotonic upper-boundary limit `bivariateStdGaussianCdf r u v → min (Φ(u)) (Φ(v))`. -/
 theorem tendsto_bivariateStdGaussianCdf_nhdsLT_one (u v : ℝ) :
     Tendsto (fun r ↦ bivariateStdGaussianCdf r u v) (𝓝[<] 1)
       (𝓝 (min (cdf (gaussianReal 0 1) u) (cdf (gaussianReal 0 1) v))) :=
   bivariateStdGaussianCdf_one u v ▸ tendsto_nhdsWithin_of_tendsto_nhds
     (tendsto_bivariateStdGaussianCdf_corr_of_mem_Icc ⟨by norm_num, le_rfl⟩ u v)
+
 /-- Countermonotonic lower-boundary limit `r → (-1)⁺`. -/
 theorem tendsto_bivariateStdGaussianCdf_nhdsGT_neg_one (u v : ℝ) :
     Tendsto (fun r ↦ bivariateStdGaussianCdf r u v) (𝓝[>] (-1))
@@ -729,6 +759,7 @@ theorem hasDerivAt_bivariateStdGaussianPDFReal_corr {ρ : ℝ} (hρ : ρ ∈ Set
     (eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun r hr ↦
       bivariateStdGaussianPDFReal_of_mem_Ioo hr u v)
   rw [bivariateStdGaussianPDFReal_of_mem_Ioo hρ u v]; field_simp [hpos.ne']; ring
+
 /-- Second pure correlation derivative `∂²Φ₂/∂ρ²` of `bivariateStdGaussianCdf` (`ρ ∈ (-1, 1)`). -/
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_corr {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1)
     (u v : ℝ) : HasDerivAt (fun r ↦ deriv (fun s ↦ bivariateStdGaussianCdf s u v) r)
@@ -737,6 +768,7 @@ theorem hasDerivAt_deriv_bivariateStdGaussianCdf_corr {ρ : ℝ} (hρ : ρ ∈ S
   (hasDerivAt_bivariateStdGaussianPDFReal_corr hρ u v).congr_of_eventuallyEq
     (eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun _ hr ↦
       (hasDerivAt_bivariateStdGaussianCdf_corr hr u v).deriv)
+
 /-- Second pure threshold derivative `∂²Φ₂/∂u²` of `bivariateStdGaussianCdf` (`ρ ∈ (-1, 1)`). -/
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_left {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1)
     (u v : ℝ) : HasDerivAt (fun x ↦ deriv (fun t ↦ bivariateStdGaussianCdf ρ t v) x)
@@ -753,6 +785,7 @@ theorem hasDerivAt_deriv_bivariateStdGaussianCdf_left {ρ : ℝ} (hρ : ρ ∈ S
   have hlin := (((hasDerivAt_id' u).const_mul ρ).const_sub v).div_const (Real.sqrt (1 - ρ ^ 2))
   exact (h1.mul ((hasDerivAt_cdf_gaussianReal 0 one_ne_zero _).comp u hlin)).congr_deriv
     (by dsimp only [Function.comp_apply]; ring)
+
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_right {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1)
     (u v : ℝ) : HasDerivAt (fun y ↦ deriv (fun s ↦ bivariateStdGaussianCdf ρ u s) y)
       ((-v * gaussianPDFReal 0 1 v) *
@@ -761,6 +794,7 @@ theorem hasDerivAt_deriv_bivariateStdGaussianCdf_right {ρ : ℝ} (hρ : ρ ∈ 
           gaussianPDFReal 0 1 ((u - ρ * v) / Real.sqrt (1 - ρ ^ 2))) v := by
   simp_rw [bivariateStdGaussianCdf_comm (Ioo_subset_Icc_self hρ) u]
   exact hasDerivAt_deriv_bivariateStdGaussianCdf_left hρ v u
+
 /-- Mixed threshold-correlation derivative `∂²Φ₂/∂ρ∂u` of `bivariateStdGaussianCdf`. -/
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_left_corr {ρ : ℝ}
     (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) (u v : ℝ) :
@@ -770,6 +804,7 @@ theorem hasDerivAt_deriv_bivariateStdGaussianCdf_left_corr {ρ : ℝ}
   (hasDerivAt_condIntegrand_corr hρ u v).congr_of_eventuallyEq
     (eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun _ hr ↦
       (hasDerivAt_bivariateStdGaussianCdf_left hr u v).deriv)
+
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_right_corr {ρ : ℝ}
     (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) (u v : ℝ) :
     HasDerivAt (fun r ↦ deriv (fun y ↦ bivariateStdGaussianCdf r u y) v)
@@ -778,6 +813,7 @@ theorem hasDerivAt_deriv_bivariateStdGaussianCdf_right_corr {ρ : ℝ}
   refine (hasDerivAt_deriv_bivariateStdGaussianCdf_left_corr hρ v u).congr_of_eventuallyEq ?_
   filter_upwards [Ioo_mem_nhds hρ.1 hρ.2] with r hr
   congr 1; ext y; exact bivariateStdGaussianCdf_comm (Ioo_subset_Icc_self hr) u y
+
 /-- Mixed spatial derivative `∂²Φ₂/∂v∂u = φ₂(ρ, u, v)` of `bivariateStdGaussianCdf`. -/
 theorem hasDerivAt_deriv_bivariateStdGaussianCdf_left_right {ρ : ℝ}
     (hρ : ρ ∈ Set.Ioo (-1 : ℝ) 1) (u v : ℝ) :

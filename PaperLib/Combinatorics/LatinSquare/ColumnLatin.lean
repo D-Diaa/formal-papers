@@ -53,8 +53,10 @@ variable {α : Type*}
 /-- A binary table `A : α → α → α` is a column-Latin square when every column `i ↦ A i j` is a
 bijection on `α`. -/
 def IsColLatinSquare (A : α → α → α) : Prop := ∀ j : α, Function.Bijective (fun i ↦ A i j)
+
 lemma isColLatinSquare_def (A : α → α → α) :
     IsColLatinSquare A = ∀ j : α, Function.Bijective (fun i ↦ A i j) := rfl
+
 @[grind =] lemma isColLatinSquare_iff {A : α → α → α} :
     IsColLatinSquare A ↔ ∀ j : α, Function.Bijective (fun i ↦ A i j) := Iff.rfl
 
@@ -78,8 +80,10 @@ theorem isColLatinSquare_iff_surjective [Finite α] {A : α → α → α} :
 
 /-- A binary table `A : α → α → α` is a row-Latin square when every row `A i` is bijective. -/
 def IsRowLatinSquare (A : α → α → α) : Prop := ∀ i : α, Function.Bijective (A i)
+
 lemma isRowLatinSquare_def (A : α → α → α) :
     IsRowLatinSquare A = ∀ i : α, Function.Bijective (A i) := rfl
+
 @[grind =] lemma isRowLatinSquare_iff {A : α → α → α} :
     IsRowLatinSquare A ↔ ∀ i : α, Function.Bijective (A i) := Iff.rfl
 
@@ -129,6 +133,7 @@ instance instCoeFun : CoeFun (ColLatinSquare α) (fun _ ↦ α → α → α) :=
 /-- Two column-Latin squares are equal iff they agree at every row and column entry. -/
 @[ext] lemma ext {C₁ C₂ : ColLatinSquare α} (h : ∀ i j, C₁ i j = C₂ i j) : C₁ = C₂ := by
   cases C₁; cases C₂; congr; ext i j; exact h i j
+
 @[simp] lemma mk_apply (f : α → α → α) (hcol : ∀ j, Function.Bijective (fun i ↦ f i j))
     (i j : α) : (⟨f, hcol⟩ : ColLatinSquare α) i j = f i j := rfl
 
@@ -146,15 +151,19 @@ theorem col_surjective (C : ColLatinSquare α) (j : α) : Function.Surjective (f
 /-- The `j`-th column of `C` packaged as a permutation of `α`. -/
 noncomputable def colEquiv (C : ColLatinSquare α) (j : α) : Equiv.Perm α :=
   Equiv.ofBijective (fun i ↦ C i j) (C.col_bijective j)
+
 lemma colEquiv_def (C : ColLatinSquare α) (j : α) :
     C.colEquiv j = Equiv.ofBijective (fun i ↦ C i j) (C.col_bijective j) := rfl
+
 @[simp, grind =] lemma colEquiv_apply (C : ColLatinSquare α) (j i : α) :
     C.colEquiv j i = C i j := rfl
 
 /-- Bundle an unbundled `IsColLatinSquare` predicate into a `ColLatinSquare α`. -/
 def ofIsColLatinSquare {A : α → α → α} (h : IsColLatinSquare A) : ColLatinSquare α := ⟨A, h⟩
+
 lemma ofIsColLatinSquare_def {A : α → α → α} (h : IsColLatinSquare A) :
     ofIsColLatinSquare h = ⟨A, h⟩ := rfl
+
 @[simp, grind =] lemma ofIsColLatinSquare_apply {A : α → α → α} (h : IsColLatinSquare A)
     (i j : α) : ofIsColLatinSquare h i j = A i j := rfl
 
@@ -162,9 +171,11 @@ lemma ofIsColLatinSquare_def {A : α → α → α} (h : IsColLatinSquare A) :
 def ofColInjective [Finite α] {A : α → α → α}
     (h : ∀ j : α, Function.Injective (fun i ↦ A i j)) : ColLatinSquare α :=
   ⟨A, isColLatinSquare_iff_injective.mpr h⟩
+
 lemma ofColInjective_def [Finite α] {A : α → α → α}
     (h : ∀ j : α, Function.Injective (fun i ↦ A i j)) :
     ofColInjective h = ⟨A, isColLatinSquare_iff_injective.mpr h⟩ := rfl
+
 @[simp, grind =] lemma ofColInjective_apply [Finite α] {A : α → α → α}
     (h : ∀ j : α, Function.Injective (fun i ↦ A i j)) (i j : α) :
     ofColInjective h i j = A i j := rfl
@@ -175,12 +186,15 @@ noncomputable def equivColPerm : ColLatinSquare α ≃ (α → Equiv.Perm α) wh
   invFun c := ⟨fun i j ↦ c j i, fun j ↦ (c j).bijective⟩
   left_inv _ := by ext; rfl
   right_inv _ := by ext; rfl
+
 lemma equivColPerm_def :
     equivColPerm (α := α) =
       ⟨fun C ↦ C.colEquiv, fun c ↦ ⟨fun i j ↦ c j i, fun j ↦ (c j).bijective⟩,
         fun _ ↦ by ext; rfl, fun _ ↦ by ext; rfl⟩ := rfl
+
 @[simp, grind =] lemma equivColPerm_apply (C : ColLatinSquare α) (j : α) :
     equivColPerm C j = C.colEquiv j := rfl
+
 @[simp, grind =] lemma equivColPerm_symm_apply (c : α → Equiv.Perm α) (i j : α) :
     equivColPerm.symm c i j = c j i := rfl
 
@@ -194,15 +208,19 @@ variable {α : Type*}
 
 /-- Forget row bijectivity to view a bundled `LatinSquare α` as a `ColLatinSquare α`. -/
 def toColLatinSquare (L : LatinSquare α) : ColLatinSquare α := ⟨L, L.col_bijective⟩
+
 lemma toColLatinSquare_def (L : LatinSquare α) : L.toColLatinSquare = ⟨L, L.col_bijective⟩ := rfl
+
 @[simp, grind =] lemma toColLatinSquare_apply (L : LatinSquare α) (i j : α) :
     L.toColLatinSquare i j = L i j := rfl
 
 /-- The canonical inclusion `LatinSquare.toColLatinSquare` is injective. -/
 theorem toColLatinSquare_injective : Function.Injective (toColLatinSquare (α := α)) :=
   fun _ _ h ↦ ext fun i j ↦ congrFun (congrFun (congrArg ColLatinSquare.toFun h) i) j
+
 @[simp] lemma toColLatinSquare_inj {L₁ L₂ : LatinSquare α} :
     L₁.toColLatinSquare = L₂.toColLatinSquare ↔ L₁ = L₂ := toColLatinSquare_injective.eq_iff
+
 @[simp] lemma colEquiv_toColLatinSquare (L : LatinSquare α) (j : α) :
     L.toColLatinSquare.colEquiv j = L.colEquiv j := by ext; rfl
 
@@ -217,7 +235,9 @@ variable {α : Type*}
 /-- A bundled `ColLatinSquare α` is Latin when its underlying binary table satisfies
 `IsLatinSquare`. -/
 def IsLatin (C : ColLatinSquare α) : Prop := IsLatinSquare C
+
 lemma isLatin_def (C : ColLatinSquare α) : C.IsLatin = IsLatinSquare C := rfl
+
 @[grind =] lemma isLatin_iff {C : ColLatinSquare α} : C.IsLatin ↔ IsLatinSquare C := Iff.rfl
 
 /-- Since `C` already has bijective columns, `C.IsLatin` holds iff `IsRowLatinSquare C`. -/
@@ -242,10 +262,13 @@ theorem isLatin_iff_row_injective [Finite α] {C : ColLatinSquare α} :
 /-- Promote a `ColLatinSquare α` satisfying `IsLatin` to a bundled `LatinSquare α`. -/
 def IsLatin.toLatinSquare {C : ColLatinSquare α} (hC : C.IsLatin) : LatinSquare α :=
   ⟨C, hC.row_bijective, C.col_bijective⟩
+
 lemma IsLatin.toLatinSquare_def {C : ColLatinSquare α} (hC : C.IsLatin) :
     hC.toLatinSquare = ⟨C, hC.row_bijective, C.col_bijective⟩ := rfl
+
 @[simp, grind =] lemma IsLatin.toLatinSquare_apply {C : ColLatinSquare α} (hC : C.IsLatin)
     (i j : α) : hC.toLatinSquare i j = C i j := rfl
+
 @[simp] lemma IsLatin.toColLatinSquare_toLatinSquare {C : ColLatinSquare α} (hC : C.IsLatin) :
     hC.toLatinSquare.toColLatinSquare = C := by ext; rfl
 
@@ -264,22 +287,28 @@ variable {α : Type*}
 /-- Columnwise composition `(F * G) i j = F (G i j) j` on `ColLatinSquare α`. -/
 instance instMul : Mul (ColLatinSquare α) where
   mul F G := ⟨fun i j ↦ F (G i j) j, fun j ↦ (F.col_bijective j).comp (G.col_bijective j)⟩
+
 lemma mul_def (F G : ColLatinSquare α) :
     F * G = ⟨fun i j ↦ F (G i j) j, fun j ↦ (F.col_bijective j).comp (G.col_bijective j)⟩ := rfl
+
 @[simp, grind =] lemma mul_apply (F G : ColLatinSquare α) (i j : α) : (F * G) i j = F (G i j) j :=
   rfl
 
 /-- Identity column-Latin square `1` with `(1 : ColLatinSquare α) i j = i`. -/
 instance instOne : One (ColLatinSquare α) where
   one := ⟨fun i _ ↦ i, fun _ ↦ Function.bijective_id⟩
+
 lemma one_def : (1 : ColLatinSquare α) = ⟨fun i _ ↦ i, fun _ ↦ Function.bijective_id⟩ := rfl
+
 @[simp, grind =] lemma one_apply (i j : α) : (1 : ColLatinSquare α) i j = i := rfl
 
 /-- Columnwise inverse `F⁻¹` on `ColLatinSquare α` with `(F⁻¹) k j = (F.colEquiv j).symm k`. -/
 noncomputable instance instInv : Inv (ColLatinSquare α) where
   inv F := ⟨fun k j ↦ (F.colEquiv j).symm k, fun j ↦ (F.colEquiv j).symm.bijective⟩
+
 lemma inv_def (F : ColLatinSquare α) :
     F⁻¹ = ⟨fun k j ↦ (F.colEquiv j).symm k, fun j ↦ (F.colEquiv j).symm.bijective⟩ := rfl
+
 lemma inv_apply_def (F : ColLatinSquare α) (k j : α) : F⁻¹ k j = (F.colEquiv j).symm k := rfl
 
 /-- Right-cancellation identity `F (F⁻¹ k j) j = k` in column `j`. -/
@@ -302,20 +331,26 @@ noncomputable instance instGroup : Group (ColLatinSquare α) where
   inv_mul_cancel F := by ext i j; exact F.inv_apply_self i j
 
 @[simp] lemma colEquiv_one (j : α) : (1 : ColLatinSquare α).colEquiv j = 1 := by ext; rfl
+
 @[simp] lemma colEquiv_mul (F G : ColLatinSquare α) (j : α) :
     (F * G).colEquiv j = F.colEquiv j * G.colEquiv j := by ext; rfl
+
 @[simp] lemma colEquiv_inv (F : ColLatinSquare α) (j : α) :
     F⁻¹.colEquiv j = (F.colEquiv j)⁻¹ := by ext k; exact F.inv_apply_def k j
 
 /-- Canonical group isomorphism `ColLatinSquare α ≃* (α → Equiv.Perm α)`. -/
 noncomputable def mulEquivColPerm : ColLatinSquare α ≃* (α → Equiv.Perm α) :=
   { equivColPerm with map_mul' := fun _ _ ↦ by ext; rfl }
+
 lemma mulEquivColPerm_def :
     mulEquivColPerm (α := α) = { equivColPerm with map_mul' := fun _ _ ↦ by ext; rfl } := rfl
+
 @[simp, grind =] lemma mulEquivColPerm_apply (C : ColLatinSquare α) (j : α) :
     mulEquivColPerm C j = C.colEquiv j := rfl
+
 @[simp, grind =] lemma mulEquivColPerm_symm_apply (c : α → Equiv.Perm α) (i j : α) :
     mulEquivColPerm.symm c i j = c j i := rfl
+
 @[simp] lemma coe_mulEquivColPerm :
     (mulEquivColPerm (α := α) : ColLatinSquare α ≃ (α → Equiv.Perm α)) = equivColPerm := rfl
 
@@ -362,8 +397,10 @@ variable {ι α : Type*}
 same row `B i'` at two distinct columns `j ≠ j'`. -/
 def IsTransversalRepRow (A B : ColLatinSquare α) (i : α) : Prop :=
   ∀ i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j'
+
 lemma isTransversalRepRow_def (A B : ColLatinSquare α) (i : α) :
     A.IsTransversalRepRow B i = ∀ i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j' := rfl
+
 @[grind =] lemma isTransversalRepRow_iff {A B : ColLatinSquare α} {i : α} :
     A.IsTransversalRepRow B i ↔ ∀ i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j' :=
   Iff.rfl
@@ -372,8 +409,10 @@ lemma isTransversalRepRow_def (A B : ColLatinSquare α) (i : α) :
 of `A` represents a generalized transversal of `B`. -/
 def IsTRP (A B : ColLatinSquare α) : Prop :=
   ∀ i i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j'
+
 lemma isTRP_def (A B : ColLatinSquare α) :
     A.IsTRP B = ∀ i i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j' := rfl
+
 @[grind =] lemma isTRP_iff {A B : ColLatinSquare α} :
     A.IsTRP B ↔ ∀ i i' j j' : α, A i j = B i' j → A i j' = B i' j' → j = j' := Iff.rfl
 
@@ -396,15 +435,19 @@ theorem not_isTRP_self [Nontrivial α] (C : ColLatinSquare α) : ¬ C.IsTRP C :=
 
 /-- An `ι`-indexed family `C` consists of mutual TRPs when `(C s).IsTRP (C t)` for all `s ≠ t`. -/
 def AreMutualTRP (C : ι → ColLatinSquare α) : Prop := Pairwise (fun s t ↦ (C s).IsTRP (C t))
+
 lemma areMutualTRP_def (C : ι → ColLatinSquare α) :
     AreMutualTRP C = Pairwise (fun s t ↦ (C s).IsTRP (C t)) := rfl
+
 @[grind =] lemma areMutualTRP_iff {C : ι → ColLatinSquare α} :
     AreMutualTRP C ↔ ∀ ⦃s t⦄, s ≠ t → (C s).IsTRP (C t) := Iff.rfl
 
 /-- Two bundled column-Latin squares `A, B` are orthogonal when `(i, j) ↦ (A i j, B i j)` is a
 bijection on `α × α`. -/
 def Orthogonal (A B : ColLatinSquare α) : Prop := AreOrthogonalArrays A B
+
 lemma orthogonal_def (A B : ColLatinSquare α) : A.Orthogonal B = AreOrthogonalArrays A B := rfl
+
 @[grind =] lemma orthogonal_iff {A B : ColLatinSquare α} :
     A.Orthogonal B ↔ Function.Bijective (fun p : α × α ↦ (A p.1 p.2, B p.1 p.2)) :=
   areOrthogonalArrays_iff
@@ -439,8 +482,10 @@ theorem not_orthogonal_self [Nontrivial α] (C : ColLatinSquare α) : ¬ C.Ortho
 /-- An `ι`-indexed family `C` is mutually orthogonal when `(C s).Orthogonal (C t)` for `s ≠ t`. -/
 def AreMutuallyOrthogonal (C : ι → ColLatinSquare α) : Prop :=
   Pairwise (fun s t ↦ (C s).Orthogonal (C t))
+
 lemma areMutuallyOrthogonal_def (C : ι → ColLatinSquare α) :
     AreMutuallyOrthogonal C = Pairwise (fun s t ↦ (C s).Orthogonal (C t)) := rfl
+
 @[grind =] lemma areMutuallyOrthogonal_iff {C : ι → ColLatinSquare α} :
     AreMutuallyOrthogonal C ↔ ∀ ⦃s t⦄, s ≠ t → (C s).Orthogonal (C t) := Iff.rfl
 
@@ -676,11 +721,14 @@ variable {ι α : Type*}
 noncomputable def toMutualTRPFamily (C : ι → ColLatinSquare α) (i₀ : ι) (t : ι) :
     ColLatinSquare α := by
   classical exact if t = i₀ then C i₀ else C i₀ * (C t)⁻¹
+
 lemma toMutualTRPFamily_def (C : ι → ColLatinSquare α) (i₀ t : ι) :
     toMutualTRPFamily C i₀ t =
       @ite _ (t = i₀) (Classical.propDecidable _) (C i₀) (C i₀ * (C t)⁻¹) := rfl
+
 @[simp] lemma toMutualTRPFamily_self (C : ι → ColLatinSquare α) (i₀ : ι) :
     toMutualTRPFamily C i₀ i₀ = C i₀ := by simp [toMutualTRPFamily_def]
+
 lemma toMutualTRPFamily_of_ne (C : ι → ColLatinSquare α) {i₀ t : ι} (ht : t ≠ i₀) :
     toMutualTRPFamily C i₀ t = C i₀ * (C t)⁻¹ := by simp [toMutualTRPFamily_def, ht]
 
@@ -689,11 +737,14 @@ lemma toMutualTRPFamily_of_ne (C : ι → ColLatinSquare α) {i₀ t : ι} (ht :
 noncomputable def toMutuallyOrthogonalFamily (C : ι → ColLatinSquare α) (i₀ : ι) (t : ι) :
     ColLatinSquare α := by
   classical exact if t = i₀ then C i₀ else (C t)⁻¹ * C i₀
+
 lemma toMutuallyOrthogonalFamily_def (C : ι → ColLatinSquare α) (i₀ t : ι) :
     toMutuallyOrthogonalFamily C i₀ t =
       @ite _ (t = i₀) (Classical.propDecidable _) (C i₀) ((C t)⁻¹ * C i₀) := rfl
+
 @[simp] lemma toMutuallyOrthogonalFamily_self (C : ι → ColLatinSquare α) (i₀ : ι) :
     toMutuallyOrthogonalFamily C i₀ i₀ = C i₀ := by simp [toMutuallyOrthogonalFamily_def]
+
 lemma toMutuallyOrthogonalFamily_of_ne (C : ι → ColLatinSquare α) {i₀ t : ι} (ht : t ≠ i₀) :
     toMutuallyOrthogonalFamily C i₀ t = (C t)⁻¹ * C i₀ := by
   simp [toMutuallyOrthogonalFamily_def, ht]
@@ -807,8 +858,10 @@ theorem AreMutualTRP.areMutuallyOrthogonal_toMutuallyOrthogonalFamily_iff [Finit
 def finThreeNonLatinColSquare : ColLatinSquare (Fin 3) where
   toFun i _ := 2 * i
   col_bijective _ := by decide
+
 lemma finThreeNonLatinColSquare_def :
     finThreeNonLatinColSquare = ⟨fun i _ ↦ 2 * i, finThreeNonLatinColSquare.col_bijective⟩ := rfl
+
 @[simp, grind =] lemma finThreeNonLatinColSquare_apply (i j : Fin 3) :
     finThreeNonLatinColSquare i j = 2 * i := rfl
 
@@ -817,8 +870,10 @@ lemma finThreeNonLatinColSquare_def :
 def finThreeSharpnessPair : Fin 2 → ColLatinSquare (Fin 3)
   | 0 => (LatinSquare.add (Fin 3)).toColLatinSquare
   | 1 => finThreeNonLatinColSquare
+
 @[simp, grind =] lemma finThreeSharpnessPair_zero :
     finThreeSharpnessPair 0 = (LatinSquare.add (Fin 3)).toColLatinSquare := rfl
+
 @[simp, grind =] lemma finThreeSharpnessPair_one :
     finThreeSharpnessPair 1 = finThreeNonLatinColSquare := rfl
 

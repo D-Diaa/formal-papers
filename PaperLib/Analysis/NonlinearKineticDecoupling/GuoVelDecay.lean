@@ -8,14 +8,13 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoOpTame
 
 /-!
-# Truncated Velocity-Weight Propagation, Moments, and Torus-Sobolev Envelopes
+# Truncated Velocity Weights and Weighted Split Gain-Operator Bounds
 
-1. Truncated quadratic velocity weight `velTruncWeight K v = (min (1 + ‖v‖) K) ^ 2` (`K ≥ 1`)
-   and elastic-collision splitting inequalities.
-2. `ν⁻¹ L²` absorption and uniform-in-`K` bounds for `velTruncWeight K` composed with
-   `guoKSplit`, `guoLinearK`, and `guoGammaWith d γ b (thetaR γ R)`.
-3. Uniform-in-`K` energy propagation and monotone convergence yielding `vel_moment` and
-   torus-Sobolev + FTC dominating envelopes (`deriv_and_dom`) for smooth `H^∞` PDE solutions.
+1. Truncated quadratic velocity weight `velTruncWeight K v = (min (1 + ‖v‖) K) ^ 2` (`K ≥ 1`),
+   basic monotonicity/convergence properties, and elastic-collision splitting inequalities.
+2. Scaling identities and `ν⁻¹ L²` bounds for `guoK2GainSplit` and `guoK2StarSplit` with `qM d`,
+   together with uniform-in-`K` `ν⁻¹ L²` bounds for `velTruncWeight K` composed with the
+   angularly truncated operators `guoK2GainSplit` and `guoK2StarSplit`.
 -/
 
 @[expose] public section

@@ -939,7 +939,7 @@ theorem small_t_pieri_submod_decomp {r : ℕ} (hr : 4 ≤ r) (G : MinusculeRep r
 on `S = Set.Ioc 0 b` ($0 < b < 1$), a minuscule generator `G`, and a finite tuple of central
 operators `ops` separating all distinct weights in `pieriSet r w G` on `S`, the tensor product
 `G ⊗ F` splits rationally across all of `S` into pairwise orthogonal `WordIdemFamily` summands
-on `G :: F.word` indexed by `ν ∈ pieriSet r w G`, summing to `kroneckerMap id (F.proj t)`. -/
+on `G :: L` indexed by `ν ∈ pieriSet r w G`, summing to `kroneckerMap id (F.proj t)`. -/
 theorem pieriSplit {r : ℕ} (hr : 4 ≤ r) {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1)
     {L : List (MinusculeRep r)} {w : SoEvenWt r} {hw : soEvenDominant r w}
     (F : WordIdemFamily hr (Set.Ioc 0 b) L w hw) (G : MinusculeRep r)

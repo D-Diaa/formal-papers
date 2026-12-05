@@ -598,10 +598,13 @@ def doubleStarBicoloring (a b : ℕ) : (doubleStar a b).Coloring (Fin 2) :=
 
 @[simp] theorem doubleStarBicoloring_apply_inl_none (a b : ℕ) :
     doubleStarBicoloring a b (.inl none) = 1 := by rfl
+
 @[simp] theorem doubleStarBicoloring_apply_inl_some (a b : ℕ) (i : Fin a) :
     doubleStarBicoloring a b (.inl (some i)) = 0 := by rfl
+
 @[simp] theorem doubleStarBicoloring_apply_inr_none (a b : ℕ) :
     doubleStarBicoloring a b (.inr none) = 0 := by rfl
+
 @[simp] theorem doubleStarBicoloring_apply_inr_some (a b : ℕ) (j : Fin b) :
     doubleStarBicoloring a b (.inr (some j)) = 1 := by rfl
 

@@ -530,18 +530,27 @@ theorem ofTensor_injective :
   (WittTensorModule.equiv R σ P M).injective
 
 @[simp] theorem ofTensor_toTensor (x : P ⊗[R] M) : ofTensor (toTensor (σ := σ) x) = x := rfl
+
 @[simp] theorem toTensor_ofTensor (x : WittTensorModule R σ P M) : toTensor (ofTensor x) = x := rfl
+
 @[simp] theorem coe_linearEquiv : ⇑(WittTensorModule.linearEquiv R σ P M) = ofTensor := rfl
+
 @[simp] theorem coe_linearEquiv_symm :
     ⇑(WittTensorModule.linearEquiv R σ P M).symm = toTensor := rfl
+
 @[simp] theorem ofTensor_zero : ofTensor (0 : WittTensorModule R σ P M) = 0 := rfl
+
 @[simp] theorem ofTensor_add (x y : WittTensorModule R σ P M) :
     ofTensor (x + y) = ofTensor x + ofTensor y := rfl
+
 @[simp] theorem ofTensor_neg (x : WittTensorModule R σ P M) : ofTensor (-x) = -ofTensor x := rfl
+
 @[simp] theorem ofTensor_sub (x y : WittTensorModule R σ P M) :
     ofTensor (x - y) = ofTensor x - ofTensor y := rfl
+
 @[simp] theorem ofTensor_smul (r : R) (x : WittTensorModule R σ P M) :
     ofTensor (r • x) = r • ofTensor x := rfl
+
 @[simp] theorem ofTensor_sum {ι : Type*} (s : Finset ι) (f : ι → WittTensorModule R σ P M) :
     ofTensor (∑ k ∈ s, f k) = ∑ k ∈ s, ofTensor (f k) :=
   map_sum (WittTensorModule.linearEquiv R σ P M) f s
@@ -558,27 +567,36 @@ theorem ofTensor_tmul (p : P) (m : M) : ofTensor (tmul (σ := σ) p m) = p ⊗�
 
 @[simp] theorem tmul_zero_left (m : M) : (tmul (0 : P) m : WittTensorModule R σ P M) = 0 :=
   ofTensor_injective (by simp)
+
 @[simp] theorem tmul_zero_right (p : P) : (tmul p (0 : M) : WittTensorModule R σ P M) = 0 :=
   ofTensor_injective (by simp)
+
 theorem tmul_add_left (p₁ p₂ : P) (m : M) :
     (tmul (p₁ + p₂) m : WittTensorModule R σ P M) = tmul p₁ m + tmul p₂ m :=
   ofTensor_injective (TensorProduct.add_tmul p₁ p₂ m)
+
 theorem tmul_add_right (p : P) (m₁ m₂ : M) :
     (tmul p (m₁ + m₂) : WittTensorModule R σ P M) = tmul p m₁ + tmul p m₂ :=
   ofTensor_injective (TensorProduct.tmul_add p m₁ m₂)
+
 theorem tmul_sub_left (p₁ p₂ : P) (m : M) :
     (tmul (p₁ - p₂) m : WittTensorModule R σ P M) = tmul p₁ m - tmul p₂ m :=
   ofTensor_injective (TensorProduct.sub_tmul p₁ p₂ m)
+
 theorem tmul_sub_right (p : P) (m₁ m₂ : M) :
     (tmul p (m₁ - m₂) : WittTensorModule R σ P M) = tmul p m₁ - tmul p m₂ :=
   ofTensor_injective (TensorProduct.tmul_sub p m₁ m₂)
+
 theorem tmul_neg_left (p : P) (m : M) : (tmul (-p) m : WittTensorModule R σ P M) = -tmul p m :=
   ofTensor_injective (TensorProduct.neg_tmul p m)
+
 theorem tmul_neg_right (p : P) (m : M) : (tmul p (-m) : WittTensorModule R σ P M) = -tmul p m :=
   ofTensor_injective (TensorProduct.tmul_neg p m)
+
 theorem tmul_smul_left (r : R) (p : P) (m : M) :
     (tmul (r • p) m : WittTensorModule R σ P M) = r • tmul p m :=
   ofTensor_injective (TensorProduct.smul_tmul' r p m)
+
 theorem tmul_smul_right (r : R) (p : P) (m : M) :
     (tmul p (r • m) : WittTensorModule R σ P M) = r • tmul p m :=
   ofTensor_injective (TensorProduct.tmul_smul r p m)

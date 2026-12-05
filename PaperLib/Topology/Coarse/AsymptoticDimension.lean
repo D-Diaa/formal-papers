@@ -61,10 +61,13 @@ section ScaleFamilies
 controlled-bounded** (uniformly $\mathcal{E}$-bounded) if `⋃ i, U i ×ˢ U i` is controlled. -/
 def IsUniformlyBoundedFamily {X ι : Type*} [CoarseSpace X] (U : ι → Set X) : Prop :=
   IsControlled (⋃ i : ι, U i ×ˢ U i)
+
 theorem isUniformlyBoundedFamily_def {X ι : Type*} [CoarseSpace X] (U : ι → Set X) :
     IsUniformlyBoundedFamily U ↔ IsControlled (⋃ i : ι, U i ×ˢ U i) := .rfl
+
 @[simp, grind =] theorem isUniformlyBoundedFamily_iff {X ι : Type*} [CoarseSpace X]
     {U : ι → Set X} : IsUniformlyBoundedFamily U ↔ IsControlled (⋃ i : ι, U i ×ˢ U i) := .rfl
+
 /-- Every uniformly controlled-bounded family admits a reflexive symmetric controlled diameter
 gauge `D` containing `U i ×ˢ U i` for every index `i`. -/
 theorem IsUniformlyBoundedFamily.exists_symm_refl_gauge {X ι : Type*} [CoarseSpace X]
@@ -74,19 +77,23 @@ theorem IsUniformlyBoundedFamily.exists_symm_refl_gauge {X ι : Type*} [CoarseSp
   ⟨SetRel.id ∪ E₀ ∪ E₀.inv, hU.symm_refl_superset, isRefl_id_union_inv E₀, isSymm_id_union_inv E₀,
     fun i ↦ (subset_iUnion (fun j ↦ U j ×ˢ U j) i).trans
       (subset_union_right.trans subset_union_left)⟩
+
 /-- Pointwise shrinking preserves `IsUniformlyBoundedFamily`. -/
 theorem IsUniformlyBoundedFamily.mono_sets {X ι : Type*} [CoarseSpace X] {U V : ι → Set X}
     (hU : IsUniformlyBoundedFamily U) (hVU : ∀ i, V i ⊆ U i) : IsUniformlyBoundedFamily V :=
   hU.mono (iUnion_mono fun i ↦ prod_mono (hVU i) (hVU i))
+
 /-- Reindexing an indexed family preserves `IsUniformlyBoundedFamily`. -/
 theorem IsUniformlyBoundedFamily.comp {X ι κ : Type*} [CoarseSpace X] {U : ι → Set X}
     (hU : IsUniformlyBoundedFamily U) (g : κ → ι) : IsUniformlyBoundedFamily (U ∘ g) :=
   hU.mono (iUnion_subset fun k ↦ subset_iUnion (fun i ↦ U i ×ˢ U i) (g k))
+
 /-- Deduplicating `U : ι → Set X` to `Set.range U` preserves `IsUniformlyBoundedFamily`. -/
 theorem IsUniformlyBoundedFamily.range {X ι : Type*} [CoarseSpace X] {U : ι → Set X}
     (hU : IsUniformlyBoundedFamily U) :
     IsUniformlyBoundedFamily (Subtype.val : Set.range U → Set X) :=
   hU.mono (iUnion_subset fun ⟨_, ⟨i, rfl⟩⟩ ↦ subset_iUnion (fun j ↦ U j ×ˢ U j) i)
+
 /-- Combining two uniformly controlled-bounded families via `Sum.elim` preserves boundedness. -/
 theorem IsUniformlyBoundedFamily.sumElim {X ι κ : Type*} [CoarseSpace X] {U : ι → Set X}
     {V : κ → Set X} (hU : IsUniformlyBoundedFamily U) (hV : IsUniformlyBoundedFamily V) :
@@ -99,9 +106,11 @@ variable {X ι : Type*}
 index set `{i : ι | (E.image {x} ∩ U i).Nonempty}` has extended cardinality at most `m`. -/
 def HasCoarseMultiplicityLE (E : SetRel X X) (m : ℕ) (U : ι → Set X) : Prop :=
   ∀ x : X, {i : ι | (E.image {x} ∩ U i).Nonempty}.encard ≤ m
+
 theorem hasCoarseMultiplicityLE_def (E : SetRel X X) (m : ℕ) (U : ι → Set X) :
     HasCoarseMultiplicityLE E m U ↔ ∀ x : X, {i : ι | (E.image {x} ∩ U i).Nonempty}.encard ≤ m :=
   .rfl
+
 /-- `HasCoarseMultiplicityLE E m U` holds iff at every `x : X` the active index set is finite and
 has natural cardinality `Set.ncard` at most `m`. -/
 theorem hasCoarseMultiplicityLE_iff_finite_ncard_le {E : SetRel X X} {m : ℕ} {U : ι → Set X} :
@@ -109,16 +118,19 @@ theorem hasCoarseMultiplicityLE_iff_finite_ncard_le {E : SetRel X X} {m : ℕ} {
       ∀ x : X, {i : ι | (E.image {x} ∩ U i).Nonempty}.Finite ∧
         {i : ι | (E.image {x} ∩ U i).Nonempty}.ncard ≤ m := by
   simp_rw [hasCoarseMultiplicityLE_def, Set.encard_le_coe_iff_finite_ncard_le]
+
 /-- Monotonicity of `HasCoarseMultiplicityLE` in the multiplicity bound `m`. -/
 theorem HasCoarseMultiplicityLE.mono_nat {E : SetRel X X} {m₁ m₂ : ℕ} {U : ι → Set X}
     (h : HasCoarseMultiplicityLE E m₁ U) (hm : m₁ ≤ m₂) : HasCoarseMultiplicityLE E m₂ U :=
   fun x ↦ (h x).trans (Nat.cast_le.mpr hm)
+
 /-- Antitonicity of `HasCoarseMultiplicityLE` in the scale relation `E`. -/
 theorem HasCoarseMultiplicityLE.anti_rel {E₁ E₂ : SetRel X X} {m : ℕ} {U : ι → Set X}
     (h : HasCoarseMultiplicityLE E₂ m U) (hE : E₁ ⊆ E₂) : HasCoarseMultiplicityLE E₁ m U :=
   fun x ↦ (Set.encard_mono (show {i | (E₁.image {x} ∩ U i).Nonempty} ⊆
       {i | (E₂.image {x} ∩ U i).Nonempty} from fun _ hi ↦
     hi.mono (inter_subset_inter_left _ (SetRel.image_subset_image_left hE)))).trans (h x)
+
 /-- Deduplicating `U : ι → Set X` to `Set.range U` preserves `HasCoarseMultiplicityLE E m`. -/
 theorem HasCoarseMultiplicityLE.range {E : SetRel X X} {m : ℕ} {U : ι → Set X}
     (h : HasCoarseMultiplicityLE E m U) :
@@ -134,20 +146,25 @@ theorem HasCoarseMultiplicityLE.range {E : SetRel X X} {m : ℕ} {U : ι → Set
 disjoint from `E` for all distinct indices `i ≠ j`. -/
 def IsScaleDisjoint (E : SetRel X X) (U : ι → Set X) : Prop :=
   Pairwise fun i j ↦ Disjoint (U i ×ˢ U j) E
+
 theorem isScaleDisjoint_def (E : SetRel X X) (U : ι → Set X) :
     IsScaleDisjoint E U ↔ Pairwise fun i j ↦ Disjoint (U i ×ˢ U j) E := .rfl
+
 /-- Pointwise characterization of `IsScaleDisjoint`: distinct members have no `E`-related pair. -/
 theorem isScaleDisjoint_iff {E : SetRel X X} {U : ι → Set X} :
     IsScaleDisjoint E U ↔ ∀ ⦃i j : ι⦄ ⦃x y : X⦄, i ≠ j → x ∈ U i → y ∈ U j → (x, y) ∉ E :=
   ⟨fun h _ _ _ _ hij hx hy ↦ disjoint_left.mp (h hij) ⟨hx, hy⟩,
     fun h _ _ hij ↦ disjoint_left.mpr fun ⟨_, _⟩ ⟨hx, hy⟩ ↦ h hij hx hy⟩
+
 /-- Under `IsScaleDisjoint E U`, any `E`-related pair `(x, y)` in `U i ×ˢ U j` forces `i = j`. -/
 theorem IsScaleDisjoint.eq_of_mem {E : SetRel X X} {U : ι → Set X} (h : IsScaleDisjoint E U)
     {i j : ι} {x y : X} (hx : x ∈ U i) (hy : y ∈ U j) (hxy : (x, y) ∈ E) : i = j := by
   by_contra hij; exact isScaleDisjoint_iff.mp h hij hx hy hxy
+
 /-- Antitonicity of `IsScaleDisjoint` in the scale relation `E`. -/
 theorem IsScaleDisjoint.anti_rel {E₁ E₂ : SetRel X X} {U : ι → Set X} (h : IsScaleDisjoint E₂ U)
     (hE : E₁ ⊆ E₂) : IsScaleDisjoint E₁ U := fun _ _ hij ↦ (h hij).mono_right hE
+
 /-- Deduplicating `U : ι → Set X` to `Set.range U` preserves `IsScaleDisjoint E`. -/
 theorem IsScaleDisjoint.range {E : SetRel X X} {U : ι → Set X} (h : IsScaleDisjoint E U) :
     IsScaleDisjoint E (Subtype.val : Set.range U → Set X) := by
@@ -166,11 +183,13 @@ controlled-bounded and `E`-disjoint, and their union covers `Y`. -/
 def HasScaleColoring (E : SetRel X X) (n : ℕ) (Y : Set X) : Prop :=
   ∃ C : Fin (n + 1) → Set (Set X), (∀ c, IsUniformlyBoundedFamily (Subtype.val : C c → Set X)) ∧
     (∀ c, IsScaleDisjoint E (Subtype.val : C c → Set X)) ∧ Y ⊆ ⋃ (c : Fin (n + 1)) (s : C c), ↑s
+
 theorem hasScaleColoring_def (E : SetRel X X) (n : ℕ) (Y : Set X) :
     HasScaleColoring E n Y ↔ ∃ C : Fin (n + 1) → Set (Set X),
       (∀ c, IsUniformlyBoundedFamily (Subtype.val : C c → Set X)) ∧
       (∀ c, IsScaleDisjoint E (Subtype.val : C c → Set X)) ∧
       Y ⊆ ⋃ (c : Fin (n + 1)) (s : C c), (s : Set X) := .rfl
+
 /-- Construct `HasScaleColoring E n Y` from an indexed family `U : ∀ c : Fin (n + 1), J c → Set X`
 over arbitrary index types `J c : Type*`. -/
 theorem hasScaleColoring_of_indexed {E : SetRel X X} {n : ℕ} {Y : Set X}
@@ -188,10 +207,12 @@ def HasAsymptoticDimLESet (n : ℕ) (Y : Set X) : Prop :=
   ∀ E : SetRel X X, IsControlled E → ∃ 𝒞 : Set (Set X),
     IsUniformlyBoundedFamily (Subtype.val : 𝒞 → Set X) ∧
     HasCoarseMultiplicityLE E (n + 1) (Subtype.val : 𝒞 → Set X) ∧ Y ⊆ ⋃ s : 𝒞, (s : Set X)
+
 theorem hasAsymptoticDimLESet_def (n : ℕ) (Y : Set X) :
     HasAsymptoticDimLESet n Y ↔ ∀ E : SetRel X X, IsControlled E → ∃ 𝒞 : Set (Set X),
       IsUniformlyBoundedFamily (Subtype.val : 𝒞 → Set X) ∧
       HasCoarseMultiplicityLE E (n + 1) (Subtype.val : 𝒞 → Set X) ∧ Y ⊆ ⋃ s : 𝒞, (s : Set X) := .rfl
+
 /-- Convert an arbitrary indexed cover `U : ι → Set X` of `Y` of `E`-multiplicity `≤ n + 1` into a
 `Set (Set X)`-indexed witness via `Set.range U`. -/
 theorem exists_set_cover_of_indexed {ι : Type*} {E : SetRel X X} {n : ℕ} {Y : Set X}
@@ -201,6 +222,7 @@ theorem exists_set_cover_of_indexed {ι : Type*} {E : SetRel X X} {n : ℕ} {Y :
       HasCoarseMultiplicityLE E (n + 1) (Subtype.val : 𝒞 → Set X) ∧ Y ⊆ ⋃ s : 𝒞, (s : Set X) :=
   ⟨Set.range U, hBdd.range, hMult.range, hCov.trans (iUnion_subset fun i ↦
     subset_iUnion (Subtype.val : Set.range U → Set X) ⟨U i, i, rfl⟩)⟩
+
 /-- Establish `HasAsymptoticDimLESet n Y` from indexed covers over arbitrary universe-polymorphic
 index types `ι E : Type*`. -/
 theorem hasAsymptoticDimLESet_of_exists_indexed {n : ℕ} {Y : Set X} {ι : SetRel X X → Type*}
@@ -214,6 +236,7 @@ of a subset `Y ⊆ X`, defined as the infimum in `WithTop ℕ` of `{n : ℕ | Ha
 (equal to `⊤` when no finite bound exists). -/
 noncomputable def asymptoticDimSet (Y : Set X) : WithTop ℕ :=
   sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAsymptoticDimLESet n Y})
+
 theorem asymptoticDimSet_def (Y : Set X) :
     asymptoticDimSet Y = sInf ((Nat.cast : ℕ → WithTop ℕ) '' {n : ℕ | HasAsymptoticDimLESet n Y}) :=
   rfl
@@ -224,12 +247,15 @@ end SetDefinitions
 \le n$) if `HasAsymptoticDimLESet n (Set.univ : Set X)` holds. -/
 def HasAsymptoticDimLE (n : ℕ) (X : Type*) [CoarseSpace X] : Prop :=
   HasAsymptoticDimLESet n (Set.univ : Set X)
+
 theorem hasAsymptoticDimLE_def (n : ℕ) (X : Type*) [CoarseSpace X] :
     HasAsymptoticDimLE n X ↔ HasAsymptoticDimLESet n (Set.univ : Set X) := .rfl
+
 /-- The **asymptotic dimension** $\mathrm{asdim}(X, \mathcal{E}) \in \mathbb{N} \cup \{\infty\}$
 of a coarse space `X`. -/
 noncomputable def asymptoticDim (X : Type*) [CoarseSpace X] : WithTop ℕ :=
   asymptoticDimSet (Set.univ : Set X)
+
 theorem asymptoticDim_def (X : Type*) [CoarseSpace X] :
     asymptoticDim X = asymptoticDimSet (Set.univ : Set X) := rfl
 
@@ -239,6 +265,7 @@ variable {X : Type*} [CoarseSpace X]
 
 @[simp, grind =] theorem hasAsymptoticDimLESet_univ_iff {n : ℕ} :
     HasAsymptoticDimLESet n (Set.univ : Set X) ↔ HasAsymptoticDimLE n X := .rfl
+
 variable (X) in
 @[simp] theorem asymptoticDimSet_univ : asymptoticDimSet (Set.univ : Set X) = asymptoticDim X := rfl
 
@@ -247,9 +274,11 @@ theorem HasAsymptoticDimLESet.mono_nat {m n : ℕ} {A : Set X} (h : HasAsymptoti
     (hmn : m ≤ n) : HasAsymptoticDimLESet n A := fun E hE ↦
   let ⟨𝒞, hBdd, hMult, hCov⟩ := h E hE
   ⟨𝒞, hBdd, hMult.mono_nat (Nat.add_le_add_right hmn 1), hCov⟩
+
 /-- Monotonicity of `HasAsymptoticDimLE` in the dimension bound `n`. -/
 theorem HasAsymptoticDimLE.mono {m n : ℕ} (h : HasAsymptoticDimLE m X) (hmn : m ≤ n) :
     HasAsymptoticDimLE n X := HasAsymptoticDimLESet.mono_nat h hmn
+
 /-- Monotonicity of `HasAsymptoticDimLESet` under subset inclusion `A ⊆ B`. -/
 theorem HasAsymptoticDimLESet.mono_set {n : ℕ} {A B : Set X} (hB : HasAsymptoticDimLESet n B)
     (hAB : A ⊆ B) : HasAsymptoticDimLESet n A := fun E hE ↦
@@ -265,21 +294,26 @@ theorem HasAsymptoticDimLESet.mono_set {n : ℕ} {A B : Set X} (hB : HasAsymptot
     rintro _ ⟨m, hm, rfl⟩
     exact WithTop.coe_le_coe.mpr (Nat.succ_le_of_lt (lt_of_not_ge fun hmn ↦ hnot (hm.mono_nat hmn)))
   exact Nat.not_succ_le_self n (WithTop.coe_le_coe.mp (hge.trans hle))
+
 /-- Galois characterization of `asymptoticDim`: `asymptoticDim X ≤ n` in `WithTop ℕ` iff
 `HasAsymptoticDimLE n X`. -/
 @[simp, grind =] theorem asymptoticDim_le_natCast_iff {n : ℕ} :
     asymptoticDim X ≤ (n : WithTop ℕ) ↔ HasAsymptoticDimLE n X := asymptoticDimSet_le_natCast_iff
+
 @[simp, grind =] theorem asymptoticDimSet_eq_zero_iff {Y : Set X} :
     asymptoticDimSet Y = 0 ↔ HasAsymptoticDimLESet 0 Y := by
   rw [← nonpos_iff_eq_zero]; exact asymptoticDimSet_le_natCast_iff (n := 0)
+
 /-- `asymptoticDim X = 0` iff `HasAsymptoticDimLE 0 X`. -/
 @[simp, grind =] theorem asymptoticDim_eq_zero_iff :
     asymptoticDim X = 0 ↔ HasAsymptoticDimLE 0 X := asymptoticDimSet_eq_zero_iff
+
 @[simp] theorem asymptoticDimSet_eq_top_iff {Y : Set X} :
     asymptoticDimSet Y = ⊤ ↔ ∀ n : ℕ, ¬ HasAsymptoticDimLESet n Y := by
   rw [asymptoticDimSet_def, sInf_eq_top]
   exact ⟨fun h n hn ↦ WithTop.coe_ne_top (h n ⟨n, hn, rfl⟩),
     by rintro h _ ⟨n, hn, rfl⟩; exact (h n hn).elim⟩
+
 @[simp] theorem asymptoticDim_eq_top_iff :
     asymptoticDim X = ⊤ ↔ ∀ n : ℕ, ¬ HasAsymptoticDimLE n X := asymptoticDimSet_eq_top_iff
 
@@ -305,6 +339,7 @@ theorem asymptoticDim_eq_one_iff :
   | coe n =>
     exact asymptoticDimSet_le_natCast_iff.mpr
       ((asymptoticDimSet_le_natCast_iff.mp (hB ▸ le_rfl)).mono_set hAB)
+
 @[simp] theorem asymptoticDimSet_empty : asymptoticDimSet (∅ : Set X) = 0 := by
   rw [asymptoticDimSet_eq_zero_iff]
   refine fun _ _ ↦ ⟨∅, ?_, fun _ ↦ Set.encard_le_one_iff.mpr fun a ↦ a.2.elim, empty_subset _⟩
@@ -325,6 +360,7 @@ theorem hasScaleColoring_iff_exists_indexed {E : SetRel X X} {n : ℕ} {Y : Set 
   ⟨fun ⟨C, hBdd, hDisj, hCov⟩ ↦ ⟨fun c ↦ ↥(C c), fun c ↦ (Subtype.val : C c → Set X), hBdd,
       hDisj, hCov⟩,
     fun ⟨_, U, hBdd, hDisj, hCov⟩ ↦ hasScaleColoring_of_indexed U hBdd hDisj hCov⟩
+
 /-- Equivalence between `HasAsymptoticDimLESet n Y` and existence of `Type u`-indexed covers for
 `X : Type u`. -/
 theorem hasAsymptoticDimLESet_iff_exists_indexed {n : ℕ} {Y : Set X} :
@@ -615,9 +651,11 @@ theorem asymptoticDim_eq_zero_of_isSmall_univ {X : Type*} [CoarseSpace X]
     (h : IsSmall (Set.univ : Set X)) : asymptoticDim X = 0 :=
   asymptoticDim_eq_zero_iff_iUnion_relPow_isControlled.mpr fun _ _ _ _ ↦
     ((isSmall_def (Set.univ : Set X)).mp h).mono fun ⟨x, y⟩ _ ↦ ⟨mem_univ x, mem_univ y⟩
+
 /-- The indiscrete coarse space `(X, ⊤)` has asymptotic dimension `0`. -/
 @[simp] theorem asymptoticDim_top (X : Type*) : @asymptoticDim X ⊤ = 0 :=
   @asymptoticDim_eq_zero_of_isSmall_univ X ⊤ ((@isSmall_def X ⊤ Set.univ).mpr (isControlled_top _))
+
 /-- Every discrete coarse space `(X, ⊥)` has asymptotic dimension `0`. -/
 @[simp] theorem asymptoticDim_bot (X : Type*) : @asymptoticDim X ⊥ = 0 := by
   refine (@asymptoticDim_eq_zero_iff_iUnion_relPow_isControlled X ⊥).mpr fun V hV _ _ ↦ ?_
@@ -627,11 +665,13 @@ theorem asymptoticDim_eq_zero_of_isSmall_univ {X : Type*} [CoarseSpace X]
   | zero => exact Subset.rfl
   | succ _ ih =>
     rintro ⟨_, _⟩ ⟨_, hxy, hyz⟩; exact (SetRel.mem_id.mp (ih hxy)).trans (SetRel.mem_id.mp (hV hyz))
+
 /-- Every bounded pseudometric space has asymptotic dimension `0` in `ofPseudoMetricSpace X`. -/
 theorem asymptoticDim_ofPseudoMetricSpace_of_boundedSpace {X : Type*} [PseudoMetricSpace X]
     [BoundedSpace X] : @asymptoticDim X (ofPseudoMetricSpace X) = 0 :=
   @asymptoticDim_eq_zero_of_isSmall_univ X (ofPseudoMetricSpace X)
     (isSmall_ofPseudoMetricSpace_iff.mpr BoundedSpace.bounded_univ)
+
 /-- Every ultrametric pseudometric space (`IsUltrametricDist X`) has asymptotic dimension `0` in
 `ofPseudoMetricSpace X`. -/
 theorem asymptoticDim_ofPseudoMetricSpace_of_isUltrametricDist {X : Type*} [PseudoMetricSpace X]
@@ -726,6 +766,7 @@ theorem asymptoticDim_ofPseudoMetricSpace_eq_zero_iff_boundedSpace_of_isLengthSp
 private lemma dist_zero_natCast_int (m : ℕ) : dist (0 : ℤ) (m : ℤ) = (m : ℝ) := by
   rw [Int.dist_eq, Int.cast_zero, zero_sub, abs_neg, Int.cast_natCast,
     abs_of_nonneg (Nat.cast_nonneg m)]
+
 private lemma dist_natCast_succ_int (k : ℕ) : dist (k : ℤ) (((k + 1 : ℕ) : ℤ)) = 1 := by
   rw [Int.dist_eq]; push_cast; rw [sub_add_cancel_left, abs_neg, abs_one]
 
@@ -740,6 +781,7 @@ theorem not_hasAsymptoticDimLE_zero_int : ¬ @HasAsymptoticDimLE 0 ℤ (ofPseudo
   have hle : dist (0 : ℤ) (m : ℤ) ≤ R := hR (0, m) (mem_iUnion.mpr
     ⟨m, chain_mem_relPow (fun k : ℕ ↦ (k : ℤ)) (fun k _ ↦ (dist_natCast_succ_int k).le) m le_rfl⟩)
   exact hm.not_ge (dist_zero_natCast_int m ▸ hle)
+
 /-- The asymptotic dimension of `(ℤ, ofPseudoMetricSpace ℤ)` is nonzero. -/
 theorem asymptoticDim_ofPseudoMetricSpace_int_ne_zero :
     @asymptoticDim ℤ (ofPseudoMetricSpace ℤ) ≠ 0 :=
@@ -752,11 +794,13 @@ section IntAndRealDimension
 
 private def realColoringInterval (R : ℝ) (c : Fin 2) (k : ℤ) : Set ℝ :=
   Ico ((2 * (k : ℝ) + (c.1 : ℝ)) * (R + 1)) ((2 * (k : ℝ) + (c.1 : ℝ) + 1) * (R + 1))
+
 private lemma dist_le_of_mem_realColoringInterval {R : ℝ} {c : Fin 2} {k : ℤ} {x y : ℝ}
     (hx : x ∈ realColoringInterval R c k) (hy : y ∈ realColoringInterval R c k) :
     dist x y ≤ R + 1 := by
   rcases hx with ⟨hx₁, hx₂⟩; rcases hy with ⟨hy₁, hy₂⟩
   rw [Real.dist_eq, abs_le]; constructor <;> nlinarith
+
 private lemma isScaleDisjoint_realColoringInterval {R : ℝ} (hR : 0 ≤ R) (c : Fin 2) :
     IsScaleDisjoint {p : ℝ × ℝ | dist p.1 p.2 ≤ R} (realColoringInterval R c) := by
   rw [isScaleDisjoint_iff]; intro k₁ k₂ x y hk ⟨hx₁, hx₂⟩ ⟨hy₁, hy₂⟩ hxy
@@ -766,6 +810,7 @@ private lemma isScaleDisjoint_realColoringInterval {R : ℝ} (hR : 0 ≤ R) (c :
     nlinarith
   · have hk21 : (k₂ : ℝ) + 1 ≤ (k₁ : ℝ) := by exact_mod_cast Int.add_one_le_iff.mpr hgt
     nlinarith
+
 private lemma mem_iUnion_realColoringInterval {R : ℝ} (hR : 0 ≤ R) (x : ℝ) :
     x ∈ ⋃ (c : Fin 2) (k : ℤ), realColoringInterval R c k := by
   have hL : 0 < R + 1 := by linarith
@@ -790,6 +835,7 @@ theorem hasAsymptoticDimLE_one_real : @HasAsymptoticDimLE 1 ℝ (ofPseudoMetricS
         dist_le_of_mem_realColoringInterval hpk.1 hpk.2⟩)
     (fun c ↦ (isScaleDisjoint_realColoringInterval hR₀ c).anti_rel fun p hp ↦ hER p hp)
     fun x _ ↦ mem_iUnion_realColoringInterval hR₀ x
+
 /-- `(ℝ, ofPseudoMetricSpace ℝ)` has exact asymptotic dimension `1`. -/
 @[simp] theorem asymptoticDim_ofPseudoMetricSpace_real :
     @asymptoticDim ℝ (ofPseudoMetricSpace ℝ) = 1 :=
@@ -818,6 +864,7 @@ private lemma hasScaleColoring_one_int {E : SetRel ℤ ℤ}
 theorem hasAsymptoticDimLE_one_int : @HasAsymptoticDimLE 1 ℤ (ofPseudoMetricSpace ℤ) :=
   @hasAsymptoticDimLE_of_forall_hasScaleColoring ℤ (ofPseudoMetricSpace ℤ) 1
     fun _ hE ↦ hasScaleColoring_one_int hE
+
 /-- `(ℤ, ofPseudoMetricSpace ℤ)` has exact asymptotic dimension `1`. -/
 @[simp] theorem asymptoticDim_ofPseudoMetricSpace_int :
     @asymptoticDim ℤ (ofPseudoMetricSpace ℤ) = 1 :=
@@ -835,6 +882,7 @@ theorem exists_isUniformlyBoundedFamily_int :
   ⟨fun z ↦ {z}, isControlled_ofPseudoMetricSpace_iff.mpr ⟨0, le_rfl, fun p hp ↦ by
     rcases mem_iUnion.mp hp with ⟨z, hp₁, hp₂⟩
     rw [mem_singleton_iff.mp hp₁, mem_singleton_iff.mp hp₂, dist_self]⟩⟩
+
 /-- Negative witness on `ℤ`: the family of intervals `Icc 0 (n : ℤ)` is not uniformly
 controlled-bounded in `ofPseudoMetricSpace ℤ`. -/
 theorem exists_not_isUniformlyBoundedFamily_int :
@@ -844,6 +892,7 @@ theorem exists_not_isUniformlyBoundedFamily_int :
   obtain ⟨n, hn⟩ := exists_nat_gt R
   exact hn.not_ge (by simpa using (hR (0, n)
     (mem_iUnion.mpr ⟨n, ⟨le_rfl, Nat.cast_nonneg n⟩, ⟨Nat.cast_nonneg n, le_rfl⟩⟩)))
+
 /-- Positive witness on `ℤ`: singletons have `SetRel.id`-multiplicity at most `1` and are
 `SetRel.id`-disjoint. -/
 theorem exists_hasCoarseMultiplicityLE_and_isScaleDisjoint_int :
@@ -854,6 +903,7 @@ theorem exists_hasCoarseMultiplicityLE_and_isScaleDisjoint_int :
   rintro a b ⟨y₁, hy₁, rfl⟩ ⟨y₂, hy₂, rfl⟩
   exact (SetRel.mem_id.mp (mem_image_singleton_iff.mp hy₁)).symm.trans
     (SetRel.mem_id.mp (mem_image_singleton_iff.mp hy₂))
+
 /-- Negative witness on `ℤ`: the constant `Set.univ` family fails `HasCoarseMultiplicityLE` and
 `IsScaleDisjoint` at `SetRel.id`. -/
 theorem exists_not_hasCoarseMultiplicityLE_and_not_isScaleDisjoint_int :
@@ -862,6 +912,7 @@ theorem exists_not_hasCoarseMultiplicityLE_and_not_isScaleDisjoint_int :
       ⟨0, mem_image_singleton_iff.mpr rfl, mem_univ 0⟩
       ⟨0, mem_image_singleton_iff.mpr rfl, mem_univ 1⟩),
     fun h ↦ isScaleDisjoint_iff.mp h zero_ne_one (mem_univ (0 : ℤ)) (mem_univ 0) rfl⟩
+
 /-- Positive and negative witnesses for `HasScaleColoring` on `(ℤ, ofPseudoMetricSpace ℤ)` at unit
 scale: `Set.univ` admits a `2`-coloring (`n = 1`) but no `1`-coloring (`n = 0`). -/
 theorem hasScaleColoring_one_and_not_zero_unit_int :

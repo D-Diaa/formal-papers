@@ -56,6 +56,7 @@ open LaurentPolynomial
 variable {R : Type*} [CommRing R]
 private theorem neg_one_pow_mul_self (m : ℕ) : (-1 : R) ^ m * (-1 : R) ^ m = 1 := by
   rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+
 private theorem coeff_T_neg_sub_T_pow_of_le {k : ℕ} {d : ℤ} (hd : (k : ℤ) ≤ d) :
     ((T (-1) - T 1 : R[T;T⁻¹]) ^ k).coeff d = if d = k then (-1 : R) ^ k else 0 := by
   have hsub : (T (-1) - T 1 : R[T;T⁻¹]) = C (-1 : R) * (T 1 + C (-1 : R) * T (-1) + C 0) := by
@@ -63,13 +64,16 @@ private theorem coeff_T_neg_sub_T_pow_of_le {k : ℕ} {d : ℤ} (hd : (k : ℤ) 
   rw [hsub, mul_pow, ← map_pow, coeff_C_mul,
     coeff_pow_T_add_C_mul_T_neg_add_C_of_le (-1 : R) 0 k d hd]
   split_ifs <;> simp
+
 private theorem coeff_T_neg_sub_T_pow_of_lt {k m : ℕ} (hm : k < m) :
     ((T (-1) - T 1 : R[T;T⁻¹]) ^ k).coeff (m : ℤ) = 0 := by
   rw [coeff_T_neg_sub_T_pow_of_le (by exact_mod_cast hm.le)]
   exact ite_eq_right_iff.mpr fun h ↦ absurd (Int.ofNat.inj h) hm.ne'
+
 private theorem coeff_T_neg_sub_T_pow_self (m : ℕ) :
     ((T (-1) - T 1 : R[T;T⁻¹]) ^ m).coeff (m : ℤ) = (-1 : R) ^ m := by
   rw [coeff_T_neg_sub_T_pow_of_le le_rfl, ite_eq_left rfl]
+
 private theorem coeff_prod_T_sub_T_of_gt {α : Type*} (s : Finset α) (a b : α → R) :
     ∀ {d : ℤ}, (#s : ℤ) < d →
       (∏ i ∈ s, (T 1 * C (a i) - T (-1) * C (b i) : R[T;T⁻¹])).coeff d = 0 := by
@@ -84,6 +88,7 @@ private theorem coeff_prod_T_sub_T_of_gt {α : Type*} (s : Finset α) (a b : α 
       mul_comm (T (-1)) (C (b x)), mul_assoc, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
       coeff_C_mul, coeff_T_mul, coeff_C_mul, coeff_T_mul, ih (by omega), ih (by omega),
       mul_zero, mul_zero, sub_zero]
+
 private theorem coeff_prod_T_sub_T_card {α : Type*} (s : Finset α) (a b : α → R) :
     (∏ i ∈ s, (T 1 * C (a i) - T (-1) * C (b i) : R[T;T⁻¹])).coeff (#s : ℤ) = ∏ i ∈ s, a i := by
   classical
@@ -95,6 +100,7 @@ private theorem coeff_prod_T_sub_T_card {α : Type*} (s : Finset α) (a b : α �
       mul_comm (T (-1)) (C (b x)), mul_assoc, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
       coeff_C_mul, coeff_T_mul, coeff_C_mul, coeff_T_mul, add_sub_cancel_right, ih,
       coeff_prod_T_sub_T_of_gt s a b (by omega), mul_zero, sub_zero]
+
 private theorem coeff_units_zsmul (u : ℤˣ) (f : R[T;T⁻¹]) (d : ℤ) :
     (u • f).coeff d = u • f.coeff d := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> simp [Units.smul_def]
@@ -120,6 +126,7 @@ theorem coeff_seifertConwayDeterminant_card :
   rw [coeff_units_zsmul]; simp only [seifertConwayMatrix_apply]
   rw [← Finset.card_univ,
     coeff_prod_T_sub_T_card Finset.univ (fun i ↦ V (σ i) i) (fun i ↦ V i (σ i))]
+
 private theorem coeff_conwayPolynomial_of_gt_aux :
     ∀ (d m : ℕ), V.conwayPolynomial.natDegree < m + d → Fintype.card ι < m →
       V.conwayPolynomial.coeff m = 0
@@ -654,6 +661,7 @@ theorem IsHomogeneous.connectedSum {k m : ℕ} {w₁ : BraidWord (k + 1)} {w₂ 
 theorem IsHomogeneous.disjointUnion {k m : ℕ} {w₁ : BraidWord (k + 1)} {w₂ : BraidWord (m + 1)}
     (h₁ : w₁.IsHomogeneous) (h₂ : w₂.IsHomogeneous) : (w₁.disjointUnion w₂).IsHomogeneous :=
   (isHomogeneous_disjointUnion_iff w₁ w₂).mpr ⟨h₁, h₂⟩
+
 /-- Markov stabilization preserves and reflects homogeneity of braid words. -/
 @[simp, grind =] theorem isHomogeneous_stabilize_iff {k : ℕ} (w : BraidWord (k + 1)) (ε : ℤˣ) :
     (w.stabilize ε).IsHomogeneous ↔ w.IsHomogeneous := by

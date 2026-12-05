@@ -96,6 +96,7 @@ private lemma l1 {η₀ τ ν β : ℝ}
    fun g hg ↦ h𝒢_ok (u, v) g (mem_inter.mp hg).2, hℛ₀_hit (u, v)⟩
   rcases mem_inter.mp hg with ⟨h1, h2⟩
   exact mem_filter.mpr ⟨h1, ⟨(u, v), h2⟩⟩
+
 private lemma l2 {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] {η₀ τ ν : ℝ}
   (ht : 0 < ν) (hu : ν ≤ τ) (hx : 64 * τ ≤ η₀) (hs : η₀ ≤ 1 / 2)
@@ -211,6 +212,7 @@ private lemma l2 {V : Type*} [Fintype V] [DecidableEq V]
    have := mul_le_mul_of_nonneg_right (show ν / 8 ≤ η₀ / 8 by linarith) (Nat.cast_nonneg n)
    linarith
   exact ⟨by linarith [(he v.1).1], by linarith [(he v.1).2]⟩
+
 private lemma l3 {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) {β : ℝ} {L_res : ℕ} (hL : 1 ≤ L_res)
   (h1d : 0 < Fintype.card V)
@@ -468,6 +470,7 @@ private lemma l3 {V : Type*} [Fintype V] [DecidableEq V]
        (mem_union.mp h).elim (fun h1 ↦ (mem_union.mp h1).elim hwB hwP) hwR⟩)
   rw [h16, card_univ]
  exact hamilton_equiv_of_cycle_list D L_blk.flatten h1d hl hA hv hx
+
 theorem exists_hamilton_cycle_of_robust_out_expander.{u} {η : ℝ} (hη : 0 < η) :
   ∃ τ : ℝ, 0 < τ ∧ ∀ {ν : ℝ}, 0 < ν → ν ≤ τ → ∃ N₁ : ℕ, 3 ≤ N₁ ∧
      ∀ {V : Type u} [Fintype V] (D : Digraph V), D.IsLoopless → N₁ ≤ Fintype.card V →

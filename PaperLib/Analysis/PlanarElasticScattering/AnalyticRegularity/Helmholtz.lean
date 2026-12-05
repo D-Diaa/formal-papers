@@ -58,6 +58,7 @@ open Filter InnerProductSpace Laplacian MeasureTheory Metric Set Topology Topolo
 open scoped ContDiff Distributions
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E₃ := WithLp 2 (EuclideanSpace ℝ (Fin 2) × ℝ)
 
 /-! ### Bridge between `Laplacian.laplacian` and `planarScalarLaplacian` -/
@@ -226,16 +227,20 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Auxiliary 1D multiplier `g(t)` satisfying `g''(t) = c * g(t)` and `g(0) = 1`. -/
 noncomputable def helmholtzLiftFactor (c t : ℝ) : ℝ :=
   if 0 ≤ c then Real.exp (Real.sqrt c * t) else Real.cos (Real.sqrt (-c) * t)
+
 /-- Definitional unfolding of `helmholtzLiftFactor`. -/
 lemma helmholtzLiftFactor_def (c t : ℝ) : helmholtzLiftFactor c t =
     if 0 ≤ c then Real.exp (Real.sqrt c * t) else Real.cos (Real.sqrt (-c) * t) := rfl
+
 /-- Evaluation of `helmholtzLiftFactor` for `0 ≤ c`. -/
 lemma helmholtzLiftFactor_of_nonneg {c : ℝ} (hc : 0 ≤ c) (t : ℝ) :
     helmholtzLiftFactor c t = Real.exp (Real.sqrt c * t) := by simp [helmholtzLiftFactor, hc]
+
 /-- Evaluation of `helmholtzLiftFactor` for `c < 0`. -/
 lemma helmholtzLiftFactor_of_neg {c : ℝ} (hc : c < 0) (t : ℝ) :
     helmholtzLiftFactor c t = Real.cos (Real.sqrt (-c) * t) := by
   simp [helmholtzLiftFactor, not_le.mpr hc]
+
 /-- Normalization `helmholtzLiftFactor c 0 = 1`. -/
 @[simp, grind =] lemma helmholtzLiftFactor_zero (c : ℝ) : helmholtzLiftFactor c 0 = 1 := by
   by_cases hc : 0 ≤ c <;> simp [helmholtzLiftFactor, hc]
@@ -278,19 +283,25 @@ theorem deriv_deriv_helmholtzLiftFactor (c t : ℝ) :
       Real.mul_self_sqrt (by linarith)]; ring
 
 private noncomputable abbrev prodCLE := WithLp.prodContinuousLinearEquiv 2 ℝ E₂ ℝ
+
 private noncomputable def inlL : E₂ →L[ℝ] E₃ :=
   prodCLE.symm.toContinuousLinearMap.comp (ContinuousLinearMap.inl ℝ E₂ ℝ)
+
 private noncomputable def inrL : ℝ →L[ℝ] E₃ :=
   prodCLE.symm.toContinuousLinearMap.comp (ContinuousLinearMap.inr ℝ E₂ ℝ)
+
 private def prodCylinder (Ω : Opens E₂) : Opens E₃ :=
   ⟨(fun p : E₃ ↦ (WithLp.ofLp p).1) ⁻¹' (Ω : Set E₂),
     Ω.isOpen.preimage (WithLp.fstL 2 ℝ E₂ ℝ).continuous⟩
+
 private lemma toLp_eq_inlL_add (x : E₂) (t : ℝ) :
     WithLp.toLp 2 (x, t) = inlL x + WithLp.toLp 2 ((0 : E₂), t) := by
   apply WithLp.ofLp_injective 2; ext <;> simp [inlL]
+
 private lemma toLp_eq_inrL_add (x : E₂) (t : ℝ) :
     WithLp.toLp 2 (x, t) = inrL t + WithLp.toLp 2 (x, (0 : ℝ)) := by
   apply WithLp.ofLp_injective 2; ext <;> simp [inrL]
+
 private lemma laplacian_real_eq_dd (g : ℝ → ℝ) (t : ℝ) : Δ g t = deriv (deriv g) t := by
   rw [laplacian_eq_iteratedDeriv_real, iteratedDeriv_succ, iteratedDeriv_one]
 

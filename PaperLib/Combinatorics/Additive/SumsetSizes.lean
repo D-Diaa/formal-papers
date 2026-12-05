@@ -52,9 +52,12 @@ variable {X : Type*} [AddCommSemigroup X]
 
 /-- The `h`-fold iterated sumset `S + ... + S` (`h : ℕ+`) in an additive commutative semigroup. -/
 def pnatSumset (h : ℕ+) (S : Set X) : Set X := Nat.rec S (fun _ ih ↦ ih + S) ((h : ℕ) - 1)
+
 theorem pnatSumset_def (h : ℕ+) (S : Set X) :
     pnatSumset h S = Nat.rec S (fun _ ih ↦ ih + S) ((h : ℕ) - 1) := rfl
+
 @[simp, grind =] theorem pnatSumset_one (S : Set X) : pnatSumset 1 S = S := rfl
+
 @[simp, grind =] theorem pnatSumset_succ (h : ℕ+) (S : Set X) :
     pnatSumset (h + 1) S = pnatSumset h S + S := by
   rw [pnatSumset_def, show ((h + 1 : ℕ+) : ℕ) - 1 = ((h : ℕ) - 1) + 1 by
@@ -85,9 +88,12 @@ variable {X : Type*} [AddCommSemigroup X] [DecidableEq X]
 /-- The `h`-fold iterated sumset `A + ... + A` (`h : ℕ+`) of a finite subset of an additive
 commutative semigroup. -/
 def pnatSumset (h : ℕ+) (A : Finset X) : Finset X := Nat.rec A (fun _ ih ↦ ih + A) ((h : ℕ) - 1)
+
 theorem pnatSumset_def (h : ℕ+) (A : Finset X) :
     pnatSumset h A = Nat.rec A (fun _ ih ↦ ih + A) ((h : ℕ) - 1) := rfl
+
 @[simp, grind =] theorem pnatSumset_one (A : Finset X) : pnatSumset 1 A = A := rfl
+
 @[simp, grind =] theorem pnatSumset_succ (h : ℕ+) (A : Finset X) :
     pnatSumset (h + 1) A = pnatSumset h A + A := by
   rw [pnatSumset_def, show ((h + 1 : ℕ+) : ℕ) - 1 = ((h : ℕ) - 1) + 1 by
@@ -125,8 +131,10 @@ end SemigroupSumset
 /-- Set of cardinalities of `h`-fold sumsets of `k`-element subsets of `X`. -/
 def sumsetSizeSet (X : Type*) [AddCommSemigroup X] [DecidableEq X] (h : ℕ+) (k : ℕ) : Set ℕ :=
   {t : ℕ | ∃ A : Finset X, #A = k ∧ #(pnatSumset h A) = t}
+
 theorem sumsetSizeSet_def (X : Type*) [AddCommSemigroup X] [DecidableEq X] (h : ℕ+) (k : ℕ) :
     sumsetSizeSet X h k = {t : ℕ | ∃ A : Finset X, #A = k ∧ #(pnatSumset h A) = t} := rfl
+
 @[simp, grind =] theorem mem_sumsetSizeSet_iff {X : Type*} [AddCommSemigroup X] [DecidableEq X]
     {h : ℕ+} {k t : ℕ} :
     t ∈ sumsetSizeSet X h k ↔ ∃ A : Finset X, #A = k ∧ #(pnatSumset h A) = t := Iff.rfl
@@ -135,9 +143,11 @@ theorem sumsetSizeSet_def (X : Type*) [AddCommSemigroup X] [DecidableEq X] (h : 
 def restrictedSumsetSizeSet (X : Type*) [AddCommSemigroup X] [DecidableEq X]
     (h : ℕ+) (k : ℕ) : Set ℕ :=
   {t : ℕ | ∃ A : Finset X, #A = k ∧ #(restrictedSumset h A) = t}
+
 theorem restrictedSumsetSizeSet_def (X : Type*) [AddCommSemigroup X] [DecidableEq X]
     (h : ℕ+) (k : ℕ) : restrictedSumsetSizeSet X h k =
       {t : ℕ | ∃ A : Finset X, #A = k ∧ #(restrictedSumset h A) = t} := rfl
+
 @[simp, grind =] theorem mem_restrictedSumsetSizeSet_iff {X : Type*} [AddCommSemigroup X]
     [DecidableEq X] {h : ℕ+} {k t : ℕ} :
     t ∈ restrictedSumsetSizeSet X h k ↔ ∃ A : Finset X, #A = k ∧ #(restrictedSumset h A) = t :=
@@ -580,8 +590,10 @@ for every `k ≥ 3`,
 `sumsetSizeSet ℤ 3 k = {3 * k - 2} ∪ Set.Icc (3 * k) (Nat.choose (k + 2) 3)`. -/
 def RajagopalThreeFoldRange : Prop :=
   ∀ k ≥ 3, sumsetSizeSet ℤ 3 k = {3 * k - 2} ∪ Set.Icc (3 * k) (Nat.choose (k + 2) 3)
+
 theorem rajagopalThreeFoldRange_def : RajagopalThreeFoldRange =
     (∀ k ≥ 3, sumsetSizeSet ℤ 3 k = {3 * k - 2} ∪ Set.Icc (3 * k) (Nat.choose (k + 2) 3)) := rfl
+
 @[simp, grind =] theorem rajagopalThreeFoldRange_iff : RajagopalThreeFoldRange ↔
     ∀ k ≥ 3, sumsetSizeSet ℤ 3 k = {3 * k - 2} ∪ Set.Icc (3 * k) (Nat.choose (k + 2) 3) := Iff.rfl
 
@@ -590,9 +602,11 @@ theorem rajagopalThreeFoldRange_def : RajagopalThreeFoldRange =
 def rajagopalMissingSet (h k : ℕ) : Finset ℕ :=
   let m := h * (k - 1) + 1
   (range (min h k - 2)).biUnion fun ℓ ↦ Icc (m + ℓ * h + 1) (m + ℓ * h + (h - 2 - ℓ))
+
 theorem rajagopalMissingSet_def (h k : ℕ) : rajagopalMissingSet h k =
     (range (min h k - 2)).biUnion fun ℓ ↦
       Icc (h * (k - 1) + 1 + ℓ * h + 1) (h * (k - 1) + 1 + ℓ * h + (h - 2 - ℓ)) := rfl
+
 @[simp, grind =] theorem mem_rajagopalMissingSet_iff {h k t : ℕ} :
     t ∈ rajagopalMissingSet h k ↔ ∃ ℓ < min h k - 2,
       h * (k - 1) + 1 + ℓ * h + 1 ≤ t ∧ t ≤ h * (k - 1) + 1 + ℓ * h + (h - 2 - ℓ) := by
@@ -607,11 +621,13 @@ def RajagopalAsymptoticRange : Prop :=
   (∀ h : ℕ+, ∃ k₀ : ℕ, ∀ k > k₀, sumsetSizeSet ℤ h k =
     Set.Icc ((h : ℕ) * (k - 1) + 1) (Nat.choose ((h : ℕ) + k - 1) h) \
       (rajagopalMissingSet h k : Set ℕ))
+
 theorem rajagopalAsymptoticRange_def : RajagopalAsymptoticRange =
     ((∀ (h : ℕ+) (k : ℕ), Disjoint (rajagopalMissingSet h k : Set ℕ) (sumsetSizeSet ℤ h k)) ∧
     (∀ h : ℕ+, ∃ k₀ : ℕ, ∀ k > k₀, sumsetSizeSet ℤ h k =
       Set.Icc ((h : ℕ) * (k - 1) + 1) (Nat.choose ((h : ℕ) + k - 1) h) \
         (rajagopalMissingSet h k : Set ℕ))) := rfl
+
 @[simp, grind =] theorem rajagopalAsymptoticRange_iff : RajagopalAsymptoticRange ↔
     (∀ (h : ℕ+) (k : ℕ), Disjoint (rajagopalMissingSet h k : Set ℕ) (sumsetSizeSet ℤ h k)) ∧
     (∀ h : ℕ+, ∃ k₀ : ℕ, ∀ k > k₀, sumsetSizeSet ℤ h k =

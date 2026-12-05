@@ -49,42 +49,54 @@ private lemma pderiv_sum_X_pow {ι : Type*} [Fintype ι] {m : ℕ} (hm : 1 ≤ m
       if j = i then ((n + 1 : ℕ) : MvPolynomial ι R) * X i ^ n else 0 := by
     rw [pderiv_pow, pderiv_X]; split_ifs with hji <;> [subst hji; skip] <;> simp [*]
   rw [map_sum]; simp_rw [h]; simp
+
 /-- The degree-`m` homogeneous Fermat surface polynomial `∑ᵢ Xᵢ^m ∈ R[X₀, X₁, X₂, X₃]`. -/
 noncomputable def fermatSurfaceHomogPoly (m : ℕ) : MvPolynomial (Fin 4) R := ∑ i, X i ^ m
+
 /-- Unfolding equality for `fermatSurfaceHomogPoly R m`. -/
 theorem fermatSurfaceHomogPoly_def (m : ℕ) :
     fermatSurfaceHomogPoly R m = ∑ i : Fin 4, (X i : MvPolynomial (Fin 4) R) ^ m := rfl
+
 /-- At degree `m = 4`, `fermatSurfaceHomogPoly R 4` coincides with `fermatQuarticHomogPoly R`. -/
 @[simp, grind =] theorem fermatSurfaceHomogPoly_four :
     fermatSurfaceHomogPoly R 4 = fermatQuarticHomogPoly R := fermatQuarticHomogPoly_def R ▸ rfl
+
 /-- For every `m : ℕ`, `fermatSurfaceHomogPoly R m` is homogeneous of degree `m`. -/
 theorem isHomogeneous_fermatSurfaceHomogPoly (m : ℕ) :
     (fermatSurfaceHomogPoly R m).IsHomogeneous m :=
   IsHomogeneous.sum _ _ _ fun i _ ↦ isHomogeneous_X_pow i m
+
 /-- For `1 ≤ m`, `∂F_m/∂Xᵢ = m * Xᵢ^(m - 1)`. -/
 @[simp, grind =] theorem pderiv_fermatSurfaceHomogPoly {m : ℕ} (hm : 1 ≤ m) (i : Fin 4) :
     pderiv i (fermatSurfaceHomogPoly R m) = (m : MvPolynomial (Fin 4) R) * X i ^ (m - 1) :=
   pderiv_sum_X_pow R hm i
+
 /-- The affine Fermat surface chart polynomial `1 + Y₀^m + Y₁^m + Y₂^m ∈ R[Y₀, Y₁, Y₂]`. -/
 noncomputable def fermatSurfaceChartPoly (m : ℕ) : MvPolynomial (Fin 3) R := 1 + ∑ j, X j ^ m
+
 /-- Unfolding equality for `fermatSurfaceChartPoly R m`. -/
 theorem fermatSurfaceChartPoly_def (m : ℕ) : fermatSurfaceChartPoly R m =
     1 + ∑ j : Fin 3, (X j : MvPolynomial (Fin 3) R) ^ m := rfl
+
 /-- Explicit three-variable expansion of `fermatSurfaceChartPoly R m`. -/
 theorem fermatSurfaceChartPoly_eq (m : ℕ) : fermatSurfaceChartPoly R m =
     1 + (X 0 ^ m + X 1 ^ m + X 2 ^ m) := by rw [fermatSurfaceChartPoly_def, Fin.sum_univ_three]
+
 /-- At degree `m = 4`, `fermatSurfaceChartPoly R 4` coincides with `fermatQuarticChartPoly R`. -/
 @[simp, grind =] theorem fermatSurfaceChartPoly_four :
     fermatSurfaceChartPoly R 4 = fermatQuarticChartPoly R := fermatQuarticChartPoly_def R ▸ rfl
+
 /-- Evaluation of `fermatSurfaceChartPoly R m` at `y : Fin 3 → A` in any `R`-algebra `A`. -/
 @[simp, grind =] theorem aeval_fermatSurfaceChartPoly {A : Type*} [CommRing A] [Algebra R A]
     (m : ℕ) (y : Fin 3 → A) :
     aeval y (fermatSurfaceChartPoly R m) = 1 + (y 0 ^ m + y 1 ^ m + y 2 ^ m) := by
   rw [fermatSurfaceChartPoly_eq]; simp
+
 /-- For `1 ≤ m`, `∂f_m/∂Yⱼ = m * Yⱼ^(m - 1)`. -/
 @[simp, grind =] theorem pderiv_fermatSurfaceChartPoly {m : ℕ} (hm : 1 ≤ m) (j : Fin 3) :
     pderiv j (fermatSurfaceChartPoly R m) = (m : MvPolynomial (Fin 3) R) * X j ^ (m - 1) := by
   rw [fermatSurfaceChartPoly_def, map_add, pderiv_one, zero_add]; exact pderiv_sum_X_pow R hm j
+
 /-- Polynomial Euler identity `m * f_m - ∑ⱼ Yⱼ (∂f_m/∂Yⱼ) = m` for `1 ≤ m`. -/
 theorem mul_fermatSurfaceChartPoly_sub_sum_pderiv {m : ℕ} (hm : 1 ≤ m) :
     (m : MvPolynomial (Fin 3) R) * fermatSurfaceChartPoly R m -
@@ -94,6 +106,7 @@ theorem mul_fermatSurfaceChartPoly_sub_sum_pderiv {m : ℕ} (hm : 1 ≤ m) :
       ((m : MvPolynomial (Fin 3) R) * X j ^ (m - 1)) = (m : MvPolynomial (Fin 3) R) * X j ^ m := by
     rw [mul_left_comm, ← pow_succ', Nat.sub_add_cancel hm]
   rw [hexp 0, hexp 1, hexp 2]; ring
+
 /-- For `1 ≤ m` and `IsUnit (m : R)`, `f_m` and its partial derivatives generate `⊤`. -/
 theorem span_insert_pderiv_fermatSurfaceChartPoly_eq_top {m : ℕ} (hm : 1 ≤ m)
     (hm_unit : IsUnit (m : R)) : Ideal.span (insert (fermatSurfaceChartPoly R m)
@@ -109,6 +122,7 @@ theorem span_insert_pderiv_fermatSurfaceChartPoly_eq_top {m : ℕ} (hm : 1 ≤ m
   rw [Ideal.eq_top_iff_one, ← heuler]
   exact Ideal.sub_mem _ (Ideal.subset_span (Set.mem_insert _ _)) (Ideal.sum_mem _ fun j _ ↦
     Ideal.mul_mem_left _ _ (Ideal.subset_span (Set.mem_insert_of_mem _ ⟨j, rfl⟩)))
+
 /-- Negative Jacobian witness: whenever `(m : R) = 0`, `∂f_m/∂Yⱼ = 0`. -/
 theorem pderiv_fermatSurfaceChartPoly_eq_zero_of_cast_eq_zero {m : ℕ} (hm0 : (m : R) = 0)
     (j : Fin 3) : pderiv j (fermatSurfaceChartPoly R m) = 0 := by
@@ -116,20 +130,26 @@ theorem pderiv_fermatSurfaceChartPoly_eq_zero_of_cast_eq_zero {m : ℕ} (hm0 : (
   · rw [fermatSurfaceChartPoly_eq]; simp [pow_zero]
   · rw [pderiv_fermatSurfaceChartPoly R (Nat.one_le_iff_ne_zero.mpr hm) j, ← map_natCast C m, hm0,
       map_zero, zero_mul]
+
 /-- Coordinate ring `R[Y₀, Y₁, Y₂] ⧸ (1 + Y₀^m + Y₁^m + Y₂^m)` of the degree-`m` Fermat chart. -/
 abbrev fermatSurfaceChartRing (m : ℕ) : Type u :=
   MvPolynomial (Fin 3) R ⧸ Ideal.span {fermatSurfaceChartPoly R m}
+
 /-- Affine Fermat surface chart scheme `Spec (R[Y₀, Y₁, Y₂] ⧸ (1 + Y₀^m + Y₁^m + Y₂^m))`. -/
 noncomputable def fermatSurfaceChartScheme (m : ℕ) := Spec (.of (fermatSurfaceChartRing R m))
+
 /-- Unfolding equality for `fermatSurfaceChartScheme R m`. -/
 theorem fermatSurfaceChartScheme_def (m : ℕ) :
     fermatSurfaceChartScheme R m = Spec (.of (fermatSurfaceChartRing R m)) := rfl
+
 /-- Structure morphism `fermatSurfaceChartScheme R m ⟶ Spec R`. -/
 noncomputable def fermatSurfaceChartToSpec (m : ℕ) : fermatSurfaceChartScheme R m ⟶ Spec (.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R (fermatSurfaceChartRing R m)))
+
 /-- Unfolding equality for `fermatSurfaceChartToSpec R m`. -/
 theorem fermatSurfaceChartToSpec_def (m : ℕ) : fermatSurfaceChartToSpec R m =
     Spec.map (CommRingCat.ofHom (algebraMap R (fermatSurfaceChartRing R m))) := rfl
+
 /-- For `1 ≤ m` and `IsUnit (m : R)`, `fermatSurfaceChartToSpec R m` is smooth of rel. dim. `2`. -/
 theorem smoothOfRelativeDimension_fermatSurfaceChartToSpec {m : ℕ} (hm : 1 ≤ m)
     (hm_unit : IsUnit (m : R)) : SmoothOfRelativeDimension 2 (fermatSurfaceChartToSpec R m) := by
@@ -137,12 +157,14 @@ theorem smoothOfRelativeDimension_fermatSurfaceChartToSpec {m : ℕ} (hm : 1 ≤
   rw [HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 2)]
   simpa using locally_isStandardSmoothOfRelativeDimension_quotient _
     (span_insert_pderiv_fermatSurfaceChartPoly_eq_top R hm hm_unit)
+
 /-- Whenever `(p : R) = 0` and `1 ≤ ν`, `fermatSurfaceChartToSpec R (p ^ ν + 1)` is smooth. -/
 theorem smoothOfRelativeDimension_fermatSurfaceChartToSpec_pow_add_one {p ν : ℕ} (hν : 1 ≤ ν)
     (hp0 : (p : R) = 0) : SmoothOfRelativeDimension 2 (fermatSurfaceChartToSpec R (p ^ ν + 1)) :=
   smoothOfRelativeDimension_fermatSurfaceChartToSpec R (by omega) (by
     rw [Nat.cast_add, Nat.cast_pow, hp0, zero_pow (by omega : ν ≠ 0), zero_add, Nat.cast_one]
     exact isUnit_one)
+
 /-- The Fermat power-cover `R`-algebra homomorphism `Yⱼ ↦ Yⱼ^k` on Fermat chart rings. -/
 noncomputable def fermatPowerCoverAlgHom (d k : ℕ) :
     fermatSurfaceChartRing R d →ₐ[R] fermatSurfaceChartRing R (d * k) :=
@@ -159,24 +181,29 @@ noncomputable def fermatPowerCoverAlgHom (d k : ℕ) :
       rw [hpow 0, hpow 1, hpow 2, ← map_one π, ← map_add π, ← map_add π, ← map_add π,
         ← fermatSurfaceChartPoly_eq,
         Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl), zero_mul])
+
 /-- Action of `fermatPowerCoverAlgHom R d k` on a quotient class `P` modulo `f_d`. -/
 @[simp, grind =] theorem fermatPowerCoverAlgHom_mk (d k : ℕ) (P : MvPolynomial (Fin 3) R) :
     fermatPowerCoverAlgHom R d k (Ideal.Quotient.mk (Ideal.span {fermatSurfaceChartPoly R d}) P) =
       aeval (fun j : Fin 3 ↦
         Ideal.Quotient.mk (Ideal.span {fermatSurfaceChartPoly R (d * k)}) (X j ^ k)) P := rfl
+
 /-- `fermatPowerCoverAlgHom R d k` sends the `j`-th coordinate class to `(X j) ^ k`. -/
 @[grind =] theorem fermatPowerCoverAlgHom_mk_X (d k : ℕ) (j : Fin 3) :
     fermatPowerCoverAlgHom R d k
         (Ideal.Quotient.mk (Ideal.span {fermatSurfaceChartPoly R d}) (X j)) =
       Ideal.Quotient.mk (Ideal.span {fermatSurfaceChartPoly R (d * k)}) (X j ^ k) := by
   rw [fermatPowerCoverAlgHom_mk, aeval_X]
+
 /-- Power-cover morphism `fermatSurfaceChartScheme R (d * k) ⟶ fermatSurfaceChartScheme R d`. -/
 noncomputable def fermatPowerCoverHom (d k : ℕ) :
     fermatSurfaceChartScheme R (d * k) ⟶ fermatSurfaceChartScheme R d :=
   Spec.map (CommRingCat.ofHom (fermatPowerCoverAlgHom R d k).toRingHom)
+
 /-- Unfolding equality for `fermatPowerCoverHom R d k`. -/
 theorem fermatPowerCoverHom_def (d k : ℕ) : fermatPowerCoverHom R d k =
     Spec.map (CommRingCat.ofHom (fermatPowerCoverAlgHom R d k).toRingHom) := rfl
+
 /-- `fermatPowerCoverHom R d k` commutes with the structure morphisms to `Spec (.of R)`. -/
 @[simp, grind =] theorem fermatPowerCoverHom_comp_toSpec (d k : ℕ) :
     fermatPowerCoverHom R d k ≫ fermatSurfaceChartToSpec R d =
@@ -190,13 +217,16 @@ variable (R : Type u) [CommRing R]
 /-- Shioda's affine Hermitian surface polynomial `X Y^q + X^q Y + Z^q + Z ∈ R[X, Y, Z]`. -/
 noncomputable def shiodaHermitianPoly (q : ℕ) : MvPolynomial (Fin 3) R :=
   X 0 * X 1 ^ q + X 0 ^ q * X 1 + X 2 ^ q + X 2
+
 /-- Unfolding equality for `shiodaHermitianPoly R q`. -/
 theorem shiodaHermitianPoly_def (q : ℕ) : shiodaHermitianPoly R q =
     X 0 * X 1 ^ q + X 0 ^ q * X 1 + X 2 ^ q + X 2 := rfl
+
 /-- Evaluation of `shiodaHermitianPoly R q` at `v : Fin 3 → A` in any `R`-algebra `A`. -/
 @[simp, grind =] theorem aeval_shiodaHermitianPoly {A : Type*} [CommRing A] [Algebra R A] (q : ℕ)
     (v : Fin 3 → A) : aeval v (shiodaHermitianPoly R q) =
       v 0 * v 1 ^ q + v 0 ^ q * v 1 + v 2 ^ q + v 2 := by rw [shiodaHermitianPoly_def]; simp
+
 /-- Whenever `1 ≤ q` and `(q : R) = 0`, `∂H_q/∂Z = 1` in `R[X, Y, Z]`. -/
 theorem pderiv_two_shiodaHermitianPoly_of_cast_eq_zero {q : ℕ} (hq : 1 ≤ q) (hq0 : (q : R) = 0) :
     pderiv 2 (shiodaHermitianPoly R q) = 1 := by
@@ -205,6 +235,7 @@ theorem pderiv_two_shiodaHermitianPoly_of_cast_eq_zero {q : ℕ} (hq : 1 ≤ q) 
   rw [Pi.single_eq_of_ne (by decide : (0 : Fin 3) ≠ 2) 1,
     Pi.single_eq_of_ne (by decide : (1 : Fin 3) ≠ 2) 1,
     Pi.single_eq_same 2 1, ← map_natCast C (n + 1), hq0, map_zero]; ring
+
 /-- Whenever `1 ≤ ν` and `(p : R) = 0`, `H_{p^ν}` and its partial derivatives generate `⊤`. -/
 theorem span_insert_pderiv_shiodaHermitianPoly_eq_top {p ν : ℕ} (hν : 1 ≤ ν) (hp0 : (p : R) = 0) :
     Ideal.span (insert (shiodaHermitianPoly R (p ^ ν))
@@ -216,20 +247,26 @@ theorem span_insert_pderiv_shiodaHermitianPoly_eq_top {p ν : ℕ} (hν : 1 ≤ 
   · exact (pderiv_two_shiodaHermitianPoly_of_cast_eq_zero R
       (Nat.one_le_pow ν p (Nat.pos_of_ne_zero hp_ne))
       (by rw [Nat.cast_pow, hp0, zero_pow (by omega : ν ≠ 0)])).symm
+
 /-- Coordinate ring `R[X, Y, Z] ⧸ (H_q)` of Shioda's affine Hermitian surface. -/
 abbrev shiodaHermitianRing (q : ℕ) : Type u :=
   MvPolynomial (Fin 3) R ⧸ Ideal.span {shiodaHermitianPoly R q}
+
 /-- Affine scheme `Spec (R[X, Y, Z] ⧸ (H_q))` of Shioda's Hermitian surface. -/
 noncomputable def shiodaHermitianScheme (q : ℕ) : Scheme.{u} := Spec (.of (shiodaHermitianRing R q))
+
 /-- Unfolding equality for `shiodaHermitianScheme R q`. -/
 theorem shiodaHermitianScheme_def (q : ℕ) :
     shiodaHermitianScheme R q = Spec (.of (shiodaHermitianRing R q)) := rfl
+
 /-- Structure morphism `shiodaHermitianScheme R q ⟶ Spec R`. -/
 noncomputable def shiodaHermitianToSpec (q : ℕ) : shiodaHermitianScheme R q ⟶ Spec (.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R (shiodaHermitianRing R q)))
+
 /-- Unfolding equality for `shiodaHermitianToSpec R q`. -/
 theorem shiodaHermitianToSpec_def (q : ℕ) : shiodaHermitianToSpec R q =
     Spec.map (CommRingCat.ofHom (algebraMap R (shiodaHermitianRing R q))) := rfl
+
 /-- Whenever `1 ≤ ν` and `(p : R) = 0`, `shiodaHermitianToSpec R (p ^ ν)` is smooth over `R`. -/
 theorem smoothOfRelativeDimension_shiodaHermitianToSpec {p ν : ℕ} (hν : 1 ≤ ν) (hp0 : (p : R) = 0) :
     SmoothOfRelativeDimension 2 (shiodaHermitianToSpec R (p ^ ν)) := by
@@ -244,19 +281,24 @@ section Module
 variable {K A : Type*} [Field K] [AddCommGroup A] [Module K A]
 /-- First component `U₀(u, v) = ζ₁ ((ζ₂ (1 - ζ₂)⁻¹) u + v)` of Shioda's binary transform. -/
 def shiodaPair₀ (ζ₁ ζ₂ : K) (u v : A) : A := ζ₁ • ((ζ₂ * (1 - ζ₂)⁻¹) • u + v)
+
 /-- Unfolding equality for `shiodaPair₀ ζ₁ ζ₂ u v`. -/
 theorem shiodaPair₀_def (ζ₁ ζ₂ : K) (u v : A) :
     shiodaPair₀ ζ₁ ζ₂ u v = ζ₁ • ((ζ₂ * (1 - ζ₂)⁻¹) • u + v) := rfl
+
 /-- Second component `U₁(u, v) = (1 - ζ₂)⁻¹ u + v` of Shioda's binary transform. -/
 def shiodaPair₁ (ζ₂ : K) (u v : A) : A := (1 - ζ₂)⁻¹ • u + v
+
 /-- Unfolding equality for `shiodaPair₁ ζ₂ u v`. -/
 theorem shiodaPair₁_def (ζ₂ : K) (u v : A) : shiodaPair₁ ζ₂ u v = (1 - ζ₂)⁻¹ • u + v := rfl
+
 /-- Inverse recovery of the first variable `u = U₁(u, v) - ζ₁⁻¹ U₀(u, v)`. -/
 @[simp, grind =] theorem shiodaPair_recover_fst {ζ₁ ζ₂ : K} (hζ₁ : ζ₁ ≠ 0) (hne : ζ₂ ≠ 1)
     (u v : A) : shiodaPair₁ ζ₂ u v - ζ₁⁻¹ • shiodaPair₀ ζ₁ ζ₂ u v = u := by
   rw [shiodaPair₀_def, shiodaPair₁_def, inv_smul_smul₀ hζ₁, add_sub_add_right_eq_sub, ← sub_smul,
     show (1 - ζ₂)⁻¹ - ζ₂ * (1 - ζ₂)⁻¹ = (1 - ζ₂) * (1 - ζ₂)⁻¹ by ring,
     mul_inv_cancel₀ (sub_ne_zero.mpr hne.symm), one_smul]
+
 /-- Inverse recovery of the second variable `v = (1 - ζ₂)⁻¹ (ζ₁⁻¹ U₀(u, v) - ζ₂ U₁(u, v))`. -/
 @[simp, grind =] theorem shiodaPair_recover_snd {ζ₁ ζ₂ : K} (hζ₁ : ζ₁ ≠ 0) (hne : ζ₂ ≠ 1)
     (u v : A) : (1 - ζ₂)⁻¹ • (ζ₁⁻¹ • shiodaPair₀ ζ₁ ζ₂ u v - ζ₂ • shiodaPair₁ ζ₂ u v) = v := by
@@ -297,61 +339,78 @@ variable (K : Type u) [Field K]
 /-- Shioda's denominator `D_q(s) = s^(q^2) - s` in `FractionRing (MvPolynomial (Fin 2) K)`. -/
 noncomputable def shiodaDenom (q : ℕ) := (fractionRingX K (Fin 2) 0) ^ (q ^ 2) -
   fractionRingX K (Fin 2) 0
+
 /-- Unfolding equality for `shiodaDenom K q`. -/
 theorem shiodaDenom_def (q : ℕ) :
     shiodaDenom K q = (fractionRingX K (Fin 2) 0) ^ (q ^ 2) - fractionRingX K (Fin 2) 0 := rfl
+
 /-- First coordinate `x_q(s, w) = -(w^q + w) / (s^(q^2) - s)` in `K(s, w)`. -/
 noncomputable def shiodaParamX (q : ℕ) :=
   -(fractionRingX K (Fin 2) 1 ^ q + fractionRingX K (Fin 2) 1) / shiodaDenom K q
+
 /-- Unfolding equality for `shiodaParamX K q`. -/
 theorem shiodaParamX_def (q : ℕ) : shiodaParamX K q =
     -(fractionRingX K (Fin 2) 1 ^ q + fractionRingX K (Fin 2) 1) / shiodaDenom K q := rfl
+
 /-- Second coordinate `y_q(s, w) = s^q` in `K(s, w)`. -/
 noncomputable def shiodaParamY (q : ℕ) := fractionRingX K (Fin 2) 0 ^ q
+
 /-- Unfolding equality for `shiodaParamY K q`. -/
 theorem shiodaParamY_def (q : ℕ) : shiodaParamY K q = (fractionRingX K (Fin 2) 0) ^ q := rfl
+
 /-- Third coordinate `z_q(s, w) = (w s^(q^2) + s w^q) / (s^(q^2) - s)` in `K(s, w)`. -/
 noncomputable def shiodaParamZ (q : ℕ) : FractionRing (MvPolynomial (Fin 2) K) :=
   (fractionRingX K (Fin 2) 1 * (fractionRingX K (Fin 2) 0) ^ (q ^ 2) +
     fractionRingX K (Fin 2) 0 * (fractionRingX K (Fin 2) 1) ^ q) / shiodaDenom K q
+
 /-- Unfolding equality for `shiodaParamZ K q`. -/
 theorem shiodaParamZ_def (q : ℕ) : shiodaParamZ K q =
     (fractionRingX K (Fin 2) 1 * (fractionRingX K (Fin 2) 0) ^ (q ^ 2) +
       fractionRingX K (Fin 2) 0 * (fractionRingX K (Fin 2) 1) ^ q) / shiodaDenom K q := rfl
+
 /-- Shioda's Hermitian function subfield `L_q = K(x_q, y_q, z_q)` inside `K(s, w)`. -/
 noncomputable def shiodaSubfield (q : ℕ) :=
   adjoin K {shiodaParamX K q, shiodaParamY K q, shiodaParamZ K q}
+
 /-- Unfolding equality for `shiodaSubfield K q`. -/
 theorem shiodaSubfield_def (q : ℕ) :
     shiodaSubfield K q = adjoin K {shiodaParamX K q, shiodaParamY K q, shiodaParamZ K q} := rfl
+
 /-- `s^q = y_q` belongs to `shiodaSubfield K q`. -/
 theorem s_pow_mem_shiodaSubfield (q : ℕ) : (fractionRingX K (Fin 2) 0) ^ q ∈ shiodaSubfield K q :=
   subset_adjoin K _ (Or.inr (Or.inl rfl))
+
 /-- The `q`-power coordinate subfield `F_q = K(s^q, w^q)` inside `K(s, w)`. -/
 noncomputable def bivarFrobeniusSubfield (q : ℕ) :=
   adjoin K {fractionRingX K (Fin 2) 0 ^ q, fractionRingX K (Fin 2) 1 ^ q}
+
 /-- Unfolding equality for `bivarFrobeniusSubfield K q`. -/
 theorem bivarFrobeniusSubfield_def (q : ℕ) : bivarFrobeniusSubfield K q =
     adjoin K {(fractionRingX K (Fin 2) 0) ^ q, (fractionRingX K (Fin 2) 1) ^ q} := rfl
+
 /-- Shioda's rational parametrization triple `(Ỹ₀, Ỹ₁, Ỹ₂)` for `f_{q+1} = 0`. -/
 noncomputable def shiodaFermatParam (q : ℕ) (ζ₁ ζ₂ : K) :
     Fin 3 → FractionRing (MvPolynomial (Fin 2) K) :=
   ![shiodaPair₀ ζ₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1,
     shiodaPair₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1,
     shiodaPair₀ ζ₁ ζ₂ (shiodaParamZ K q) 1 / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1]
+
 /-- Unfolding equality for `shiodaFermatParam K q ζ₁ ζ₂`. -/
 theorem shiodaFermatParam_def (q : ℕ) (ζ₁ ζ₂ : K) : shiodaFermatParam K q ζ₁ ζ₂ =
     ![shiodaPair₀ ζ₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1,
       shiodaPair₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1,
       shiodaPair₀ ζ₁ ζ₂ (shiodaParamZ K q) 1 / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1] := rfl
+
 /-- Zeroth coordinate (`j = 0`) of `shiodaFermatParam K q ζ₁ ζ₂`. -/
 @[simp, grind =] theorem shiodaFermatParam_zero (q : ℕ) (ζ₁ ζ₂ : K) :
     shiodaFermatParam K q ζ₁ ζ₂ 0 = shiodaPair₀ ζ₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) /
       shiodaPair₁ ζ₂ (shiodaParamZ K q) 1 := rfl
+
 /-- First coordinate (`j = 1`) of `shiodaFermatParam K q ζ₁ ζ₂`. -/
 @[simp, grind =] theorem shiodaFermatParam_one (q : ℕ) (ζ₁ ζ₂ : K) :
     shiodaFermatParam K q ζ₁ ζ₂ 1 = shiodaPair₁ ζ₂ (shiodaParamX K q) (shiodaParamY K q) /
       shiodaPair₁ ζ₂ (shiodaParamZ K q) 1 := rfl
+
 /-- Second coordinate (`j = 2`) of `shiodaFermatParam K q ζ₁ ζ₂`. -/
 @[simp, grind =] theorem shiodaFermatParam_two (q : ℕ) (ζ₁ ζ₂ : K) : shiodaFermatParam K q ζ₁ ζ₂ 2 =
     shiodaPair₀ ζ₁ ζ₂ (shiodaParamZ K q) 1 / shiodaPair₁ ζ₂ (shiodaParamZ K q) 1 := rfl
@@ -372,18 +431,21 @@ theorem shiodaDenom_ne_zero {ν : ℕ} (hν : 1 ≤ ν) : shiodaDenom K (p ^ ν)
     Polynomial.coeff_X_pow, Polynomial.coeff_X_one, Polynomial.coeff_zero] at hc
   rw [ite_eq_right_iff.mpr fun h1 ↦ absurd h1 (by omega), zero_sub, neg_eq_zero] at hc
   exact one_ne_zero hc
+
 /-- First linear elimination relation `z_q + x_q * s = w` in `K(s, w)` (`q = p^ν`, `1 ≤ ν`). -/
 theorem shiodaParamZ_add_mul_s {ν : ℕ} (hν : 1 ≤ ν) :
     shiodaParamZ K (p ^ ν) + shiodaParamX K (p ^ ν) * fractionRingX K (Fin 2) 0 =
       fractionRingX K (Fin 2) 1 := by
   rw [shiodaParamZ_def, shiodaParamX_def, div_mul_eq_mul_div, ← add_div,
     div_eq_iff (shiodaDenom_ne_zero K p hν), shiodaDenom_def]; ring
+
 /-- Second linear elimination relation `z_q + x_q * y_q^(p^ν) = -w^(p^ν)` in `K(s, w)` (`1 ≤ ν`). -/
 theorem shiodaParamZ_add_mul_shiodaParamY_pow {ν : ℕ} (hν : 1 ≤ ν) :
     shiodaParamZ K (p ^ ν) + shiodaParamX K (p ^ ν) * (shiodaParamY K (p ^ ν)) ^ (p ^ ν) =
       -(fractionRingX K (Fin 2) 1) ^ (p ^ ν) := by
   rw [shiodaParamY_def, ← pow_mul, ← sq, shiodaParamZ_def, shiodaParamX_def, div_mul_eq_mul_div,
     ← add_div, div_eq_iff (shiodaDenom_ne_zero K p hν), shiodaDenom_def]; ring
+
 /-- Adjoining `s = fractionRingX K (Fin 2) 0` to `shiodaSubfield K (p^ν)` (`1 ≤ ν`) yields `⊤`. -/
 theorem shiodaSubfield_sup_adjoin_s_eq_top {ν : ℕ} (hν : 1 ≤ ν) :
     shiodaSubfield K (p ^ ν) ⊔ K⟮fractionRingX K (Fin 2) 0⟯ = ⊤ := by
@@ -396,6 +458,7 @@ theorem shiodaSubfield_sup_adjoin_s_eq_top {ν : ℕ} (hν : 1 ≤ ν) :
     exact E.add_mem
       (le_sup_left (α := IntermediateField K _) (subset_adjoin K _ (Or.inr (Or.inr rfl))))
       (E.mul_mem (le_sup_left (α := IntermediateField K _) (subset_adjoin K _ (Or.inl rfl))) hs)
+
 /-- For `1 ≤ ν`, `bivarFrobeniusSubfield K (p^ν) ≤ shiodaSubfield K (p^ν)`. -/
 theorem bivarFrobeniusSubfield_le_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     bivarFrobeniusSubfield K (p ^ ν) ≤ shiodaSubfield K (p ^ ν) := by
@@ -408,6 +471,7 @@ theorem bivarFrobeniusSubfield_le_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     exact L.neg_mem (L.add_mem (subset_adjoin K _ (Or.inr (Or.inr rfl)))
       (L.mul_mem (subset_adjoin K _ (Or.inl rfl))
         (L.pow_mem (subset_adjoin K _ (Or.inr (Or.inl rfl))) (p ^ ν))))
+
 /-- `shiodaSubfield K (p^ν)` is generated over `bivarFrobeniusSubfield K (p^ν)` by `x_{p^ν}`. -/
 theorem bivarFrobeniusSubfield_sup_adjoin_shiodaParamX {ν : ℕ} (hν : 1 ≤ ν) :
     bivarFrobeniusSubfield K (p ^ ν) ⊔ K⟮shiodaParamX K (p ^ ν)⟯ = shiodaSubfield K (p ^ ν) := by
@@ -428,6 +492,7 @@ theorem bivarFrobeniusSubfield_sup_adjoin_shiodaParamX {ν : ℕ} (hν : 1 ≤ �
     exact E.sub_mem (E.neg_mem (le_sup_left (α := IntermediateField K _)
       (subset_adjoin K _ (Or.inr rfl)))) (E.mul_mem hx (E.pow_mem
         (le_sup_left (α := IntermediateField K _) (subset_adjoin K _ (Or.inl rfl))) (p ^ ν)))
+
 /-- For `1 ≤ ν` and `ζ₂ ≠ 1`, `shiodaPair₁ ζ₂ (shiodaParamZ K (p ^ ν)) 1 ≠ 0` in `K(s, w)`. -/
 theorem shiodaPair₁_shiodaParamZ_ne_zero {ν : ℕ} (hν : 1 ≤ ν) {ζ₂ : K} (hne : ζ₂ ≠ 1) :
     shiodaPair₁ ζ₂ (shiodaParamZ K (p ^ ν)) 1 ≠ 0 := by
@@ -450,6 +515,7 @@ theorem shiodaPair₁_shiodaParamZ_ne_zero {ν : ℕ} (hν : 1 ≤ ν) {ζ₂ : 
     Polynomial.coeff_X_pow_self, Polynomial.coeff_zero] at hcoeff
   rw [ite_eq_right_iff.mpr fun h1 ↦ absurd h1 (by omega), zero_add, mul_one] at hcoeff
   exact inv_ne_zero (sub_ne_zero.mpr hne.symm) hcoeff
+
 /-- `shiodaFermatParam K (p^ν) ζ₁ ζ₂` generates `shiodaSubfield K (p^ν)` over `K` (`1 ≤ ν`). -/
 theorem adjoin_range_shiodaFermatParam {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁0 : ζ₁ ≠ 0) (hne : ζ₂ ≠ 1) :
@@ -515,10 +581,12 @@ private lemma relfinrank_congr {F₁ F₂ M : Type*} [Field F₁] [Field F₂] [
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
   exact congrArg Cardinal.toNat (rank_eq_of_equiv_equiv σ.toRingHom τ.toAddEquiv σ.bijective
     fun _ _ ↦ rfl)
+
 private lemma finrank_tower_of_le {K M : Type*} [Field K] [Field M] [Algebra K M]
     {Fq Mid : IntermediateField K M} (hle : Fq ≤ Mid) :
     Module.finrank ↥Fq ↥(extendScalars hle) * Module.finrank ↥Mid M = Module.finrank ↥Fq M :=
   Module.finrank_mul_finrank ↥Fq ↥(extendScalars hle) M
+
 /-- Over any field `K` and any `1 ≤ q`, `[K(s, w) : K(s^q, w^q)] = q^2`. -/
 theorem finrank_bivarFrobeniusSubfield (K : Type u) [Field K] {q : ℕ} (hq : 1 ≤ q) :
     Module.finrank ↥(bivarFrobeniusSubfield K q) (FractionRing (MvPolynomial (Fin 2) K)) = q ^ 2 :=
@@ -557,6 +625,7 @@ theorem finrank_bivarFrobeniusSubfield (K : Type u) [Field K] {q : ℕ} (hq : 1 
   have : 0 < Module.finrank ↥Mid M := h1 ▸ (by omega : 0 < q)
   rw [bivarFrobeniusSubfield_def]; change Module.finrank ↥Fq M = q ^ 2
   rw [← finrank_tower_of_le hFq_Mid, h1, h2, sq]
+
 /-- Over any field `K` and any `1 ≤ q`, `K(s, w)` is finite over `bivarFrobeniusSubfield K q`. -/
 theorem finiteDimensional_bivarFrobeniusSubfield (K : Type u) [Field K] {q : ℕ} (hq : 1 ≤ q) :
     FiniteDimensional ↥(bivarFrobeniusSubfield K q) (FractionRing (MvPolynomial (Fin 2) K)) :=
@@ -572,6 +641,7 @@ private lemma finrank_le_and_insep_of_adjoin_simple_top {F M : Type*} [Field F] 
     (isPurelyInseparable_adjoin_simple_iff_pow_mem F M p).mpr ⟨ν, hpow⟩
   exact ⟨TauCeti.IntermediateField.finrank_le_of_adjoin_simple_eq_top_of_pow_mem htop hq0 hpow,
     (equivOfEq htop |>.trans topEquiv).isPurelyInseparable⟩
+
 private lemma sandwich_degrees_and_insep {K M : Type*} [Field K] [Field M] [Algebra K M]
     (p : ℕ) [CharP K p] [Fact p.Prime] {ν : ℕ} {Fq Lq : IntermediateField K M} (hle : Fq ≤ Lq)
     {x s : M} (hLq_gen : Fq ⊔ K⟮x⟯ = Lq) (hx_pow : x ^ (p ^ ν) ∈ Fq) (hM_gen : Lq ⊔ K⟮s⟯ = ⊤)
@@ -605,6 +675,7 @@ private lemma sandwich_degrees_and_insep {K M : Type*} [Field K] [Field M] [Alge
     (Module.finrank_mul_finrank ↥Fq ↥Lq_Fq M).trans hfin
   exact ⟨FiniteDimensional.right ↥Fq ↥Lq_Fq M, FiniteDimensional.left ↥Fq ↥Lq_Fq M,
     by nlinarith, by nlinarith, hPI_top, hPI_bot⟩
+
 private lemma trdeg_eq_of_finite {K E F : Type u} [Field K] [Field E] [Field F] [Algebra K E]
     [Algebra K F] [Algebra E F] [IsScalarTower K E F] [FiniteDimensional E F] :
     Algebra.trdeg K E = Algebra.trdeg K F := by
@@ -627,6 +698,7 @@ theorem aeval_shiodaParam_shiodaHermitianPoly {ν : ℕ} (hν : 1 ≤ ν) :
   have h1 := congrArg (· ^ (p ^ ν)) (shiodaParamZ_add_mul_s K p hν)
   rw [add_pow_char_pow, mul_pow, ← shiodaParamY_def] at h1
   linear_combination shiodaParamZ_add_mul_shiodaParamY_pow K p hν + h1
+
 /-- The `p^ν`-th power of `shiodaParamX K (p^ν)` lies in `bivarFrobeniusSubfield K (p^ν)`. -/
 theorem shiodaParamX_pow_mem_bivarFrobeniusSubfield (ν : ℕ) :
     (shiodaParamX K (p ^ ν)) ^ (p ^ ν) ∈ bivarFrobeniusSubfield K (p ^ ν) := by
@@ -646,6 +718,7 @@ theorem shiodaParamX_pow_mem_bivarFrobeniusSubfield (ν : ℕ) :
     (subset_adjoin K _ (Or.inr rfl))))
     (Fq.sub_mem (Fq.pow_mem (subset_adjoin K _ (Or.inl rfl)) ((p ^ ν) ^ 2))
       (subset_adjoin K _ (Or.inl rfl)))
+
 private theorem shiodaSandwich_core {ν : ℕ} (hν : 1 ≤ ν) :
     let hle := bivarFrobeniusSubfield_le_shiodaSubfield K p hν
     FiniteDimensional ↥(shiodaSubfield K (p ^ ν)) (FractionRing (MvPolynomial (Fin 2) K)) ∧
@@ -660,38 +733,46 @@ private theorem shiodaSandwich_core {ν : ℕ} (hν : 1 ≤ ν) :
     (shiodaParamX_pow_mem_bivarFrobeniusSubfield K p ν)
     (shiodaSubfield_sup_adjoin_s_eq_top K p hν) (s_pow_mem_shiodaSubfield K (p ^ ν))
     (finrank_bivarFrobeniusSubfield K (Nat.one_le_pow ν p hp.pos))
+
 /-- `FractionRing (MvPolynomial (Fin 2) K)` is finite-dimensional over `shiodaSubfield K (p^ν)`. -/
 theorem finiteDimensional_shiodaSubfield_top {ν : ℕ} (hν : 1 ≤ ν) :
     FiniteDimensional ↥(shiodaSubfield K (p ^ ν)) (FractionRing (MvPolynomial (Fin 2) K)) :=
   (shiodaSandwich_core K p hν).1
+
 /-- **Shioda's exact upper degree.** For `1 ≤ ν`, `[K(s, w) : shiodaSubfield K (p^ν)] = p^ν`. -/
 theorem finrank_shiodaSubfield_top {ν : ℕ} (hν : 1 ≤ ν) :
     Module.finrank ↥(shiodaSubfield K (p ^ ν)) (FractionRing (MvPolynomial (Fin 2) K)) = p ^ ν :=
   (shiodaSandwich_core K p hν).2.2.1
+
 /-- **Shioda's exact lower degree.** For `1 ≤ ν`, `[L_{p^ν} : F_{p^ν}] = p^ν`. -/
 theorem finrank_bivarFrobeniusSubfield_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     Module.finrank ↥(bivarFrobeniusSubfield K (p ^ ν))
       ↥(extendScalars (bivarFrobeniusSubfield_le_shiodaSubfield K p hν)) = p ^ ν :=
   (shiodaSandwich_core K p hν).2.2.2.1
+
 /-- Relative degree `(bivarFrobeniusSubfield K (p^ν)).relfinrank (shiodaSubfield K (p^ν)) = p^ν`. -/
 theorem relfinrank_bivarFrobeniusSubfield_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     (bivarFrobeniusSubfield K (p ^ ν)).relfinrank (shiodaSubfield K (p ^ ν)) = p ^ ν :=
   (relfinrank_eq_finrank_of_le _).trans (finrank_bivarFrobeniusSubfield_shiodaSubfield K p hν)
+
 /-- `FractionRing (MvPolynomial (Fin 2) K)` is purely inseparable over `shiodaSubfield K (p^ν)`. -/
 theorem isPurelyInseparable_shiodaSubfield_top {ν : ℕ} (hν : 1 ≤ ν) :
     IsPurelyInseparable ↥(shiodaSubfield K (p ^ ν)) (FractionRing (MvPolynomial (Fin 2) K)) :=
   (shiodaSandwich_core K p hν).2.2.2.2.1
+
 /-- `shiodaSubfield K (p^ν)` is purely inseparable over `bivarFrobeniusSubfield K (p^ν)`. -/
 theorem isPurelyInseparable_bivarFrobeniusSubfield_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     IsPurelyInseparable ↥(bivarFrobeniusSubfield K (p ^ ν))
       ↥(extendScalars (bivarFrobeniusSubfield_le_shiodaSubfield K p hν)) :=
   (shiodaSandwich_core K p hν).2.2.2.2.2
+
 /-- For `1 ≤ ν`, `shiodaSubfield K (p^ν)` has transcendence degree `2` over `K`. -/
 theorem trdeg_shiodaSubfield {ν : ℕ} (hν : 1 ≤ ν) :
     Algebra.trdeg K ↥(shiodaSubfield K (p ^ ν)) = 2 := by
   have := finiteDimensional_shiodaSubfield_top K p hν
   simpa using (trdeg_eq_of_finite (K := K) (E := ↥(shiodaSubfield K (p ^ ν)))
     (F := FractionRing (MvPolynomial (Fin 2) K))).trans (trdeg_fractionRing K (Fin 2))
+
 /-- `fermatSurfaceChartPoly K (p^ν + 1)` vanishes at `shiodaFermatParam K (p^ν) ζ₁ ζ₂`. -/
 theorem aeval_shiodaFermatParam_fermatSurfaceChartPoly {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁ : ζ₁ ^ (p ^ ν + 1) = -1) (hζ₂ : ζ₂ ^ (p ^ ν + 1) = 1) (hne : ζ₂ ≠ 1) :
@@ -709,6 +790,7 @@ theorem aeval_shiodaFermatParam_fermatSurfaceChartPoly {ν : ℕ} (hν : 1 ≤ �
       shiodaParamZ K (p ^ ν) ^ (p ^ ν) + shiodaParamZ K (p ^ ν) = 0 at hher
   rw [h1, add_comm (1 : FractionRing (MvPolynomial (Fin 2) K)), add_eq_zero_iff_eq_neg,
     div_eq_iff hd, h2]; linear_combination hher
+
 /-- `K`-algebra map `fermatSurfaceChartRing K (p^ν + 1) →ₐ[K] K(s, w)` via `shiodaFermatParam`. -/
 noncomputable def shiodaFermatChartToRatFunc {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁ : ζ₁ ^ (p ^ ν + 1) = -1) (hζ₂ : ζ₂ ^ (p ^ ν + 1) = 1) (hne : ζ₂ ≠ 1) :
@@ -717,6 +799,7 @@ noncomputable def shiodaFermatChartToRatFunc {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ 
     (aeval (shiodaFermatParam K (p ^ ν) ζ₁ ζ₂)) fun g hg ↦ by
       rcases Ideal.mem_span_singleton.mp hg with ⟨c, rfl⟩
       rw [map_mul, aeval_shiodaFermatParam_fermatSurfaceChartPoly K p hν hζ₁ hζ₂ hne, zero_mul]
+
 /-- Evaluation of `shiodaFermatChartToRatFunc` on a quotient class `P` modulo `f_{p^ν + 1}`. -/
 @[simp, grind =] theorem shiodaFermatChartToRatFunc_mk {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁ : ζ₁ ^ (p ^ ν + 1) = -1) (hζ₂ : ζ₂ ^ (p ^ ν + 1) = 1) (hne : ζ₂ ≠ 1)
@@ -757,11 +840,13 @@ theorem irreducible_fermatSurfaceChartPoly (K : Type u) [Field K] {m : ℕ} (hm 
   have hirrΩ := TauCeti.irreducible_map_dehomogenize (K := Ω) (by decide : 2 ≤ 3)
     (isHomogeneous_fermatSurfaceHomogPoly K m) hsm 0 hu
   rw [hdeh] at hirrΩ; exact Irreducible.of_map hirrΩ
+
 /-- Whenever `1 ≤ m` and `(m : K) ≠ 0`, `fermatSurfaceChartRing K m` is an integral domain. -/
 theorem isDomain_fermatSurfaceChartRing (K : Type u) [Field K] {m : ℕ} (hm : 1 ≤ m)
     (hmK : (m : K) ≠ 0) : IsDomain (fermatSurfaceChartRing K m) :=
   let h := irreducible_fermatSurfaceChartPoly K hm hmK
   (Ideal.Quotient.isDomain_iff_prime _).mpr ((Ideal.span_singleton_prime h.ne_zero).mpr h.prime)
+
 private theorem injective_quotient_algHom_of_irreducible_of_trdeg_two {K L : Type u}
     [Field K] [Field L] [Algebra K L] {f : MvPolynomial (Fin 3) K} (hf : Irreducible f)
     (φ : (MvPolynomial (Fin 3) K ⧸ Ideal.span {f}) →ₐ[K] L)
@@ -810,6 +895,7 @@ private lemma cast_pow_add_one_ne_zero {ν : ℕ} (hν : 1 ≤ ν) : ((p ^ ν + 
   have : p.Prime := Fact.out
   rw [Nat.cast_add, Nat.cast_pow, CharP.cast_eq_zero, zero_pow (by omega : ν ≠ 0), zero_add,
     Nat.cast_one]; exact one_ne_zero
+
 /-- `shiodaFermatChartToRatFunc` is injective. -/
 theorem shiodaFermatChartToRatFunc_injective {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁ : ζ₁ ^ (p ^ ν + 1) = -1) (hζ₂ : ζ₂ ^ (p ^ ν + 1) = 1) (hne : ζ₂ ≠ 1) :
@@ -828,10 +914,12 @@ theorem shiodaFermatChartToRatFunc_injective {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ 
   refine injective_quotient_algHom_of_irreducible_of_trdeg_two
     (irreducible_fermatSurfaceChartPoly K (by omega) (cast_pow_add_one_ne_zero K p hν)) φ ?_
   change Algebra.trdeg K ↥(adjoin K Rng) = 2; rw [hadj, trdeg_shiodaSubfield K p hν]
+
 /-- When `1 ≤ ν`, `fermatSurfaceChartRing K (p ^ ν + 1)` is an integral domain. -/
 theorem isDomain_fermatSurfaceChartRing_pow_add_one {ν : ℕ} (hν : 1 ≤ ν) :
     IsDomain (fermatSurfaceChartRing K (p ^ ν + 1)) :=
   isDomain_fermatSurfaceChartRing K (by omega) (cast_pow_add_one_ne_zero K p hν)
+
 /-- `FractionRing (fermatSurfaceChartRing K (p^ν + 1))` is `K`-isomorphic to `shiodaSubfield`. -/
 noncomputable def shiodaFermatFractionAlgEquiv {ν : ℕ} (hν : 1 ≤ ν) {ζ₁ ζ₂ : K}
     (hζ₁ : ζ₁ ^ (p ^ ν + 1) = -1) (hζ₂ : ζ₂ ^ (p ^ ν + 1) = 1) (hne : ζ₂ ≠ 1) :
@@ -858,6 +946,7 @@ noncomputable def shiodaFermatFractionAlgEquiv {ν : ℕ} (hν : 1 ≤ ν) {ζ�
       refine ⟨algebraMap (fermatSurfaceChartRing K (p ^ ν + 1)) _ (Ideal.Quotient.mk _ (X j)), ?_⟩
       exact (IsFractionRing.lift_algebraMap hφ_inj (Ideal.Quotient.mk _ (X j))).trans (aeval_X _ j)
   exact lift.equivFieldRange.trans (equivOfEq hrange)
+
 /-- On elements coming from `fermatSurfaceChartRing K (p ^ ν + 1)`, `shiodaFermatFractionAlgEquiv`
 agrees with `shiodaFermatChartToRatFunc` in `FractionRing (MvPolynomial (Fin 2) K)`. -/
 @[simp, grind =] theorem coe_shiodaFermatFractionAlgEquiv_algebraMap {ν : ℕ} (hν : 1 ≤ ν)
@@ -869,6 +958,7 @@ agrees with `shiodaFermatChartToRatFunc` in `FractionRing (MvPolynomial (Fin 2) 
       FractionRing (MvPolynomial (Fin 2) K)) = shiodaFermatChartToRatFunc K p hν hζ₁ hζ₂ hne q := by
   have := isDomain_fermatSurfaceChartRing_pow_add_one K p hν
   simp [shiodaFermatFractionAlgEquiv]
+
 /-- The inverse of `shiodaFermatFractionAlgEquiv` sends the `j`-th generator
 `shiodaFermatParam K (p ^ ν) ζ₁ ζ₂ j` back to the image of `X j`. -/
 @[simp, grind =] theorem shiodaFermatFractionAlgEquiv_symm_shiodaFermatParam {ν : ℕ} (hν : 1 ≤ ν)
@@ -879,6 +969,7 @@ agrees with `shiodaFermatChartToRatFunc` in `FractionRing (MvPolynomial (Fin 2) 
         (FractionRing (fermatSurfaceChartRing K (p ^ ν + 1))) (Ideal.Quotient.mk _ (X j)) :=
   (shiodaFermatFractionAlgEquiv K p hν hζ₁ hζ₂ hne).injective <| by
     rw [AlgEquiv.apply_symm_apply]; ext; simp
+
 /-- When `p % 4 = 3`, `(4 : K) ≠ 0` and `fermatQuarticChartRing K` is an integral domain. -/
 theorem isDomain_fermatQuarticChartRing_of_mod_four_eq_three (hp4 : p % 4 = 3) :
     ((4 : ℕ) : K) ≠ 0 ∧ IsDomain (fermatQuarticChartRing K) := by
@@ -889,6 +980,7 @@ theorem isDomain_fermatQuarticChartRing_of_mod_four_eq_three (hp4 : p % 4 = 3) :
   have := isDomain_fermatSurfaceChartRing K (by decide) h4
   exact ⟨h4, (Ideal.quotientEquivAlgOfEq K (by rw [fermatSurfaceChartPoly_four]) :
     fermatQuarticChartRing K ≃ₐ[K] fermatSurfaceChartRing K 4).toMulEquiv.isDomain⟩
+
 /-- Root identities at `p % 4 = 3`: `4 * ((p + 1) / 4) = p ^ 1 + 1` and `(-1 : K) ≠ 1`. -/
 theorem mod_four_eq_three_pow_and_neg_one (hp4 : p % 4 = 3) :
     4 * ((p + 1) / 4) = p ^ 1 + 1 ∧ (-1 : K) ^ (p ^ 1 + 1) = 1 ∧ (-1 : K) ≠ 1 :=
@@ -897,6 +989,7 @@ theorem mod_four_eq_three_pow_and_neg_one (hp4 : p % 4 = 3) :
     (show Even (p ^ 1 + 1) by rw [pow_one, even_iff_two_dvd]; omega).neg_one_pow,
     fun h ↦ absurd (Nat.le_of_dvd (by decide)
       ((CharP.cast_eq_zero_iff K p 2).mp (by linear_combination -h))) (by omega)⟩
+
 /-- When `p % 4 = 3` and `ζ₁^(p + 1) = -1`, `fermatPowerCoverAlgHom K 4 ((p + 1) / 4)` injects. -/
 theorem fermatPowerCoverAlgHom_four_injective (hp4 : p % 4 = 3) {ζ₁ : K}
     (hζ₁ : ζ₁ ^ (p + 1) = -1) : Function.Injective (fermatPowerCoverAlgHom K 4 ((p + 1) / 4)) := by
@@ -946,6 +1039,7 @@ theorem fermatPowerCoverAlgHom_four_injective (hp4 : p % 4 = 3) {ζ₁ : K}
     (irreducible_fermatSurfaceChartPoly K (by decide)
       (isDomain_fermatQuarticChartRing_of_mod_four_eq_three K p hp4).1) θ
     ((trdeg_eq_of_finite (K := K) (E := ↥E) (F := ↥L_E)).trans (trdeg_shiodaSubfield K p le_rfl))
+
 /-- `K`-algebra map `fermatQuarticChartRing K →ₐ[K] K(s, w)` when `p % 4 = 3`. -/
 noncomputable def fermatQuarticChartToRatFunc (hp4 : p % 4 = 3) {ζ₁ : K}
     (hζ₁ : ζ₁ ^ (p + 1) = -1) :
@@ -958,6 +1052,7 @@ noncomputable def fermatQuarticChartToRatFunc (hp4 : p % 4 = 3) {ζ₁ : K}
       fermatSurfaceChartRing K (p ^ 1 + 1) := Ideal.quotientEquivAlgOfEq K (by rw [h.1])
   (shiodaFermatChartToRatFunc K p le_rfl hζ₁' h.2.1 h.2.2).comp
     (e_deg.toAlgHom.comp ((fermatPowerCoverAlgHom K 4 ((p + 1) / 4)).comp e4.toAlgHom))
+
 /-- Evaluation of `fermatQuarticChartToRatFunc` on a quotient class `P` modulo `f_4` via
 `shiodaFermatParam K p ζ₁ (-1) j ^ ((p + 1) / 4)`. -/
 @[simp, grind =] theorem fermatQuarticChartToRatFunc_mk (hp4 : p % 4 = 3) {ζ₁ : K}
@@ -979,6 +1074,7 @@ noncomputable def fermatQuarticChartToRatFunc (hp4 : p % 4 = 3) {ζ₁ : K}
   have he : e_deg (Ideal.Quotient.mk _ (X j ^ ((p + 1) / 4))) =
       Ideal.Quotient.mk _ (X j ^ ((p + 1) / 4)) := rfl
   rw [he, shiodaFermatChartToRatFunc_mk, map_pow, aeval_X, pow_one]
+
 /-- `fermatQuarticChartToRatFunc` is injective. -/
 theorem fermatQuarticChartToRatFunc_injective (hp4 : p % 4 = 3) {ζ₁ : K}
     (hζ₁ : ζ₁ ^ (p + 1) = -1) : Function.Injective (fermatQuarticChartToRatFunc K p hp4 hζ₁) := by
@@ -990,12 +1086,14 @@ theorem fermatQuarticChartToRatFunc_injective (hp4 : p % 4 = 3) {ζ₁ : K}
       fermatSurfaceChartRing K (p ^ 1 + 1) := Ideal.quotientEquivAlgOfEq K (by rw [h.1])
   exact (shiodaFermatChartToRatFunc_injective K p le_rfl hζ₁' h.2.1 h.2.2).comp
     (e_deg.injective.comp ((fermatPowerCoverAlgHom_four_injective K p hp4 hζ₁).comp e4.injective))
+
 /-- `K`-embedding `FractionRing (fermatQuarticChartRing K) →ₐ[K] K(s, w)` when `p % 4 = 3`. -/
 noncomputable def fermatQuarticFractionToRatFunc (hp4 : p % 4 = 3) {ζ₁ : K}
     (hζ₁ : ζ₁ ^ (p + 1) = -1) :
     FractionRing (fermatQuarticChartRing K) →ₐ[K] FractionRing (MvPolynomial (Fin 2) K) := by
   have := (isDomain_fermatQuarticChartRing_of_mod_four_eq_three K p hp4).2
   exact IsFractionRing.liftAlgHom (fermatQuarticChartToRatFunc_injective K p hp4 hζ₁)
+
 /-- On elements coming from `fermatQuarticChartRing K`, `fermatQuarticFractionToRatFunc` agrees
 with `fermatQuarticChartToRatFunc`. -/
 @[simp, grind =] theorem fermatQuarticFractionToRatFunc_algebraMap (hp4 : p % 4 = 3) {ζ₁ : K}
@@ -1005,6 +1103,7 @@ with `fermatQuarticChartToRatFunc`. -/
       fermatQuarticChartToRatFunc K p hp4 hζ₁ q := by
   have := (isDomain_fermatQuarticChartRing_of_mod_four_eq_three K p hp4).2
   simp [fermatQuarticFractionToRatFunc]
+
 /-- `fermatQuarticFractionToRatFunc` is injective. -/
 theorem fermatQuarticFractionToRatFunc_injective (hp4 : p % 4 = 3) {ζ₁ : K}
     (hζ₁ : ζ₁ ^ (p + 1) = -1) : Function.Injective (fermatQuarticFractionToRatFunc K p hp4 hζ₁) :=

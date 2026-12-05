@@ -181,11 +181,14 @@ private lemma continuous_slGen_mu {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc
 $(y_1(\mu, 0), y_2(\mu, 0)) = (0, 1)$. -/
 private noncomputable def slSol (Ω : ℝ → ℝ) (s μ p : ℝ) : ℝ × ℝ :=
   TauCeti.dysonSeriesLeft (slGen Ω s μ) p (0, 1)
+
 private noncomputable def slY1 (Ω : ℝ → ℝ) (s μ p : ℝ) : ℝ := (slSol Ω s μ p).1
+
 private noncomputable def slY2 (Ω : ℝ → ℝ) (s μ p : ℝ) : ℝ := (slSol Ω s μ p).2
 
 private lemma slY1_zero (Ω : ℝ → ℝ) (s μ : ℝ) : slY1 Ω s μ 0 = 0 := by
   simp [slY1, slSol, TauCeti.dysonSeriesLeft_zero]
+
 private lemma slY2_zero (Ω : ℝ → ℝ) (s μ : ℝ) : slY2 Ω s μ 0 = 1 := by
   simp [slY2, slSol, TauCeti.dysonSeriesLeft_zero]
 
@@ -221,9 +224,11 @@ private lemma continuous_slSol {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0
     (hs : IsAdmissibleLaminarSpeed Ω s) : Continuous (fun z : ℝ × ℝ ↦ slSol Ω s z.1 z.2) :=
   (ContinuousLinearMap.apply ℝ (ℝ × ℝ) ((0 : ℝ), (1 : ℝ))).continuous.comp
     (TauCeti.continuous_parametric_dysonSeriesLeft (p := slGen Ω s) (continuous_slGen hΩ hs))
+
 private lemma continuous_slY1 {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1)) {s : ℝ}
     (hs : IsAdmissibleLaminarSpeed Ω s) : Continuous (fun z : ℝ × ℝ ↦ slY1 Ω s z.1 z.2) :=
   continuous_fst.comp (continuous_slSol hΩ hs)
+
 private lemma continuous_slY2 {Ω : ℝ → ℝ} (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1)) {s : ℝ}
     (hs : IsAdmissibleLaminarSpeed Ω s) : Continuous (fun z : ℝ × ℝ ↦ slY2 Ω s z.1 z.2) :=
   continuous_snd.comp (continuous_slSol hΩ hs)

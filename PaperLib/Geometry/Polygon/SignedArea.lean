@@ -829,10 +829,13 @@ theorem unitSquarePolygon_def :
 
 /-- Vertex `0` of `Polygon.unitSquarePolygon` is `(0, 0)`. -/
 @[simp, grind =] theorem unitSquarePolygon_zero : unitSquarePolygon 0 = !₂[0, 0] := by rfl
+
 /-- Vertex `1` of `Polygon.unitSquarePolygon` is `(1, 0)`. -/
 @[simp, grind =] theorem unitSquarePolygon_one : unitSquarePolygon 1 = !₂[1, 0] := by rfl
+
 /-- Vertex `2` of `Polygon.unitSquarePolygon` is `(1, 1)`. -/
 @[simp, grind =] theorem unitSquarePolygon_two : unitSquarePolygon 2 = !₂[1, 1] := by rfl
+
 /-- Vertex `3` of `Polygon.unitSquarePolygon` is `(0, 1)`. -/
 @[simp, grind =] theorem unitSquarePolygon_three : unitSquarePolygon 3 = !₂[0, 1] := by rfl
 
@@ -867,10 +870,13 @@ theorem bowtiePolygon_def : bowtiePolygon = ⟨![!₂[0, 0], !₂[1, 1], !₂[1,
 
 /-- Vertex `0` of `Polygon.bowtiePolygon` is `(0, 0)`. -/
 @[simp, grind =] theorem bowtiePolygon_zero : bowtiePolygon 0 = !₂[0, 0] := by rfl
+
 /-- Vertex `1` of `Polygon.bowtiePolygon` is `(1, 1)`. -/
 @[simp, grind =] theorem bowtiePolygon_one : bowtiePolygon 1 = !₂[1, 1] := by rfl
+
 /-- Vertex `2` of `Polygon.bowtiePolygon` is `(1, 0)`. -/
 @[simp, grind =] theorem bowtiePolygon_two : bowtiePolygon 2 = !₂[1, 0] := by rfl
+
 /-- Vertex `3` of `Polygon.bowtiePolygon` is `(0, 1)`. -/
 @[simp, grind =] theorem bowtiePolygon_three : bowtiePolygon 3 = !₂[0, 1] := by rfl
 

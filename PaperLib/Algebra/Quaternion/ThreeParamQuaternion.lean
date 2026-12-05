@@ -157,8 +157,11 @@ instance instCoe : Coe R ℍ₃[R,c₁,c₂,c₃] := ⟨coe⟩
 theorem coe_def (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]) = ⟨x, 0, 0, 0⟩ := by rfl
 
 @[simp, norm_cast, grind =] theorem re_coe (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]).re = x := by rfl
+
 @[simp, norm_cast, grind =] theorem im₁_coe (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₂_coe (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₃_coe (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
 
 theorem coe_injective : Function.Injective (coe : R → ℍ₃[R,c₁,c₂,c₃]) := fun _ _ h ↦ congrArg re h
@@ -172,20 +175,31 @@ def im (q : ℍ₃[R,c₁,c₂,c₃]) : ℍ₃[R,c₁,c₂,c₃] := ⟨0, q.im�
 theorem im_def (q : ℍ₃[R,c₁,c₂,c₃]) : q.im = ⟨0, q.im₁, q.im₂, q.im₃⟩ := by rfl
 
 @[simp, grind =] theorem re_im (q : ℍ₃[R,c₁,c₂,c₃]) : q.im.re = 0 := by rfl
+
 @[simp, grind =] theorem im₁_im (q : ℍ₃[R,c₁,c₂,c₃]) : q.im.im₁ = q.im₁ := by rfl
+
 @[simp, grind =] theorem im₂_im (q : ℍ₃[R,c₁,c₂,c₃]) : q.im.im₂ = q.im₂ := by rfl
+
 @[simp, grind =] theorem im₃_im (q : ℍ₃[R,c₁,c₂,c₃]) : q.im.im₃ = q.im₃ := by rfl
+
 @[simp, grind =] theorem im_idem (q : ℍ₃[R,c₁,c₂,c₃]) : q.im.im = q.im := by rfl
+
 @[simp, norm_cast] theorem im_coe (x : R) : (x : ℍ₃[R,c₁,c₂,c₃]).im = ⟨0, 0, 0, 0⟩ := by rfl
 
 instance instZero : Zero ℍ₃[R,c₁,c₂,c₃] := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance instInhabited : Inhabited ℍ₃[R,c₁,c₂,c₃] := ⟨0⟩
 
 @[simp, grind =] theorem re_zero : (0 : ℍ₃[R,c₁,c₂,c₃]).re = 0 := by rfl
+
 @[simp, grind =] theorem im₁_zero : (0 : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, grind =] theorem im₂_zero : (0 : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, grind =] theorem im₃_zero : (0 : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
+
 @[simp] theorem im_zero : (0 : ℍ₃[R,c₁,c₂,c₃]).im = 0 := by rfl
+
 @[simp, norm_cast] theorem coe_zero : ((0 : R) : ℍ₃[R,c₁,c₂,c₃]) = 0 := by rfl
 
 end Zero
@@ -197,10 +211,15 @@ variable [Zero R] [One R]
 instance instOne : One ℍ₃[R,c₁,c₂,c₃] := ⟨⟨1, 0, 0, 0⟩⟩
 
 @[simp, grind =] theorem re_one : (1 : ℍ₃[R,c₁,c₂,c₃]).re = 1 := by rfl
+
 @[simp, grind =] theorem im₁_one : (1 : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, grind =] theorem im₂_one : (1 : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, grind =] theorem im₃_one : (1 : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
+
 @[simp] theorem im_one : (1 : ℍ₃[R,c₁,c₂,c₃]).im = 0 := by rfl
+
 @[simp, norm_cast] theorem coe_one : ((1 : R) : ℍ₃[R,c₁,c₂,c₃]) = 1 := by rfl
 
 /-- First imaginary basis unit `e₁ = ⟨0, 1, 0, 0⟩` of `ℍ₃[R,c₁,c₂,c₃]`. -/
@@ -213,26 +232,39 @@ def e₂ : ℍ₃[R,c₁,c₂,c₃] := ⟨0, 0, 1, 0⟩
 def e₃ : ℍ₃[R,c₁,c₂,c₃] := ⟨0, 0, 0, 1⟩
 
 theorem e₁_def : (e₁ : ℍ₃[R,c₁,c₂,c₃]) = ⟨0, 1, 0, 0⟩ := by rfl
+
 theorem e₂_def : (e₂ : ℍ₃[R,c₁,c₂,c₃]) = ⟨0, 0, 1, 0⟩ := by rfl
+
 theorem e₃_def : (e₃ : ℍ₃[R,c₁,c₂,c₃]) = ⟨0, 0, 0, 1⟩ := by rfl
 
 @[simp, grind =] theorem re_e₁ : (e₁ : ℍ₃[R,c₁,c₂,c₃]).re = 0 := by rfl
+
 @[simp, grind =] theorem im₁_e₁ : (e₁ : ℍ₃[R,c₁,c₂,c₃]).im₁ = 1 := by rfl
+
 @[simp, grind =] theorem im₂_e₁ : (e₁ : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, grind =] theorem im₃_e₁ : (e₁ : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
 
 @[simp, grind =] theorem re_e₂ : (e₂ : ℍ₃[R,c₁,c₂,c₃]).re = 0 := by rfl
+
 @[simp, grind =] theorem im₁_e₂ : (e₂ : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, grind =] theorem im₂_e₂ : (e₂ : ℍ₃[R,c₁,c₂,c₃]).im₂ = 1 := by rfl
+
 @[simp, grind =] theorem im₃_e₂ : (e₂ : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
 
 @[simp, grind =] theorem re_e₃ : (e₃ : ℍ₃[R,c₁,c₂,c₃]).re = 0 := by rfl
+
 @[simp, grind =] theorem im₁_e₃ : (e₃ : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, grind =] theorem im₂_e₃ : (e₃ : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, grind =] theorem im₃_e₃ : (e₃ : ℍ₃[R,c₁,c₂,c₃]).im₃ = 1 := by rfl
 
 @[simp] theorem im_e₁ : (e₁ : ℍ₃[R,c₁,c₂,c₃]).im = e₁ := by rfl
+
 @[simp] theorem im_e₂ : (e₂ : ℍ₃[R,c₁,c₂,c₃]).im = e₂ := by rfl
+
 @[simp] theorem im_e₃ : (e₃ : ℍ₃[R,c₁,c₂,c₃]).im = e₃ := by rfl
 
 end OneAndBasis
@@ -247,8 +279,11 @@ instance instAdd [Add R] : Add ℍ₃[R,c₁,c₂,c₃] where
   add a b := ⟨a.re + b.re, a.im₁ + b.im₁, a.im₂ + b.im₂, a.im₃ + b.im₃⟩
 
 @[simp, grind =] theorem re_add [Add R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a + b).re = a.re + b.re := rfl
+
 @[simp, grind =] theorem im₁_add [Add R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a + b).im₁ = a.im₁ + b.im₁ := rfl
+
 @[simp, grind =] theorem im₂_add [Add R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a + b).im₂ = a.im₂ + b.im₂ := rfl
+
 @[simp, grind =] theorem im₃_add [Add R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a + b).im₃ = a.im₃ + b.im₃ := rfl
 
 /-- Additive equivalence between `ℍ₃[R,c₁,c₂,c₃]` and `Fin 4 → R`. -/
@@ -275,16 +310,22 @@ instance instNeg [Neg R] : Neg ℍ₃[R,c₁,c₂,c₃] where
   neg a := ⟨-a.re, -a.im₁, -a.im₂, -a.im₃⟩
 
 @[simp, grind =] theorem re_neg [Neg R] (a : ℍ₃[R,c₁,c₂,c₃]) : (-a).re = -a.re := by rfl
+
 @[simp, grind =] theorem im₁_neg [Neg R] (a : ℍ₃[R,c₁,c₂,c₃]) : (-a).im₁ = -a.im₁ := by rfl
+
 @[simp, grind =] theorem im₂_neg [Neg R] (a : ℍ₃[R,c₁,c₂,c₃]) : (-a).im₂ = -a.im₂ := by rfl
+
 @[simp, grind =] theorem im₃_neg [Neg R] (a : ℍ₃[R,c₁,c₂,c₃]) : (-a).im₃ = -a.im₃ := by rfl
 
 instance instSub [Sub R] : Sub ℍ₃[R,c₁,c₂,c₃] where
   sub a b := ⟨a.re - b.re, a.im₁ - b.im₁, a.im₂ - b.im₂, a.im₃ - b.im₃⟩
 
 @[simp, grind =] theorem re_sub [Sub R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a - b).re = a.re - b.re := rfl
+
 @[simp, grind =] theorem im₁_sub [Sub R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a - b).im₁ = a.im₁ - b.im₁ := rfl
+
 @[simp, grind =] theorem im₂_sub [Sub R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a - b).im₂ = a.im₂ - b.im₂ := rfl
+
 @[simp, grind =] theorem im₃_sub [Sub R] (a b : ℍ₃[R,c₁,c₂,c₃]) : (a - b).im₃ = a.im₃ - b.im₃ := rfl
 
 instance instSMul [SMul S R] : SMul S ℍ₃[R,c₁,c₂,c₃] where
@@ -292,10 +333,13 @@ instance instSMul [SMul S R] : SMul S ℍ₃[R,c₁,c₂,c₃] where
 
 @[simp, grind =] theorem re_smul [SMul S R] (s : S) (a : ℍ₃[R,c₁,c₂,c₃]) : (s • a).re = s • a.re :=
   rfl
+
 @[simp, grind =]
 theorem im₁_smul [SMul S R] (s : S) (a : ℍ₃[R,c₁,c₂,c₃]) : (s • a).im₁ = s • a.im₁ := by rfl
+
 @[simp, grind =]
 theorem im₂_smul [SMul S R] (s : S) (a : ℍ₃[R,c₁,c₂,c₃]) : (s • a).im₂ = s • a.im₂ := by rfl
+
 @[simp, grind =]
 theorem im₃_smul [SMul S R] (s : S) (a : ℍ₃[R,c₁,c₂,c₃]) : (s • a).im₃ = s • a.im₃ := by rfl
 
@@ -410,15 +454,23 @@ instance instAddCommGroupWithOne : AddCommGroupWithOne ℍ₃[R,c₁,c₂,c₃] 
     rw [Int.cast_negSucc, coe_neg]
 
 @[simp, norm_cast, grind =] theorem re_natCast (n : ℕ) : (n : ℍ₃[R,c₁,c₂,c₃]).re = n := by rfl
+
 @[simp, norm_cast, grind =] theorem im₁_natCast (n : ℕ) : (n : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₂_natCast (n : ℕ) : (n : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₃_natCast (n : ℕ) : (n : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
+
 @[norm_cast] theorem coe_natCast (n : ℕ) : ((n : R) : ℍ₃[R,c₁,c₂,c₃]) = n := by rfl
 
 @[simp, norm_cast, grind =] theorem re_intCast (z : ℤ) : (z : ℍ₃[R,c₁,c₂,c₃]).re = z := by rfl
+
 @[simp, norm_cast, grind =] theorem im₁_intCast (z : ℤ) : (z : ℍ₃[R,c₁,c₂,c₃]).im₁ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₂_intCast (z : ℤ) : (z : ℍ₃[R,c₁,c₂,c₃]).im₂ = 0 := by rfl
+
 @[simp, norm_cast, grind =] theorem im₃_intCast (z : ℤ) : (z : ℍ₃[R,c₁,c₂,c₃]).im₃ = 0 := by rfl
+
 @[norm_cast] theorem coe_intCast (z : ℤ) : ((z : R) : ℍ₃[R,c₁,c₂,c₃]) = z := by rfl
 
 instance instRing : Ring ℍ₃[R,c₁,c₂,c₃] where
@@ -479,8 +531,11 @@ instance instStar : Star ℍ₃[R,c₁,c₂,c₃] where
 theorem star_def (q : ℍ₃[R,c₁,c₂,c₃]) : star q = ⟨q.re, -q.im₁, -q.im₂, -q.im₃⟩ := by rfl
 
 @[simp, grind =] theorem re_star (q : ℍ₃[R,c₁,c₂,c₃]) : (star q).re = q.re := by rfl
+
 @[simp, grind =] theorem im₁_star (q : ℍ₃[R,c₁,c₂,c₃]) : (star q).im₁ = -q.im₁ := by rfl
+
 @[simp, grind =] theorem im₂_star (q : ℍ₃[R,c₁,c₂,c₃]) : (star q).im₂ = -q.im₂ := by rfl
+
 @[simp, grind =] theorem im₃_star (q : ℍ₃[R,c₁,c₂,c₃]) : (star q).im₃ = -q.im₃ := by rfl
 
 instance instStarRing : StarRing ℍ₃[R,c₁,c₂,c₃] where
@@ -489,11 +544,16 @@ instance instStarRing : StarRing ℍ₃[R,c₁,c₂,c₃] where
   star_add a b := by ext <;> simp [add_comm]
 
 @[simp, norm_cast] theorem star_coe (r : R) : star (r : ℍ₃[R,c₁,c₂,c₃]) = r := by ext <;> simp
+
 @[simp]
 theorem star_smul (r : R) (q : ℍ₃[R,c₁,c₂,c₃]) : star (r • q) = r • star q := by ext <;> simp
+
 @[simp] theorem star_e₁ : star (e₁ : ℍ₃[R,c₁,c₂,c₃]) = -e₁ := by ext <;> simp
+
 @[simp] theorem star_e₂ : star (e₂ : ℍ₃[R,c₁,c₂,c₃]) = -e₂ := by ext <;> simp
+
 @[simp] theorem star_e₃ : star (e₃ : ℍ₃[R,c₁,c₂,c₃]) = -e₃ := by ext <;> simp
+
 @[simp] theorem star_im (q : ℍ₃[R,c₁,c₂,c₃]) : star q.im = -q.im := by ext <;> simp
 
 /-- Unique expansion of any `q : ℍ₃[R,c₁,c₂,c₃]` along `1, e₁, e₂, e₃`. -/
@@ -530,10 +590,15 @@ theorem e₃_sq : (e₃ : ℍ₃[R,c₁,c₂,c₃]) ^ 2 = ((-(c₂ * c₃) : R) 
   rw [sq, e₃_mul_e₃]
 
 @[simp, grind =] theorem e₁_mul_e₂ : (e₁ : ℍ₃[R,c₁,c₂,c₃]) * e₂ = c₁ • e₃ := by ext <;> simp
+
 @[simp, grind =] theorem e₂_mul_e₁ : (e₂ : ℍ₃[R,c₁,c₂,c₃]) * e₁ = -(c₁ • e₃) := by ext <;> simp
+
 @[simp, grind =] theorem e₁_mul_e₃ : (e₁ : ℍ₃[R,c₁,c₂,c₃]) * e₃ = -(c₂ • e₂) := by ext <;> simp
+
 @[simp, grind =] theorem e₃_mul_e₁ : (e₃ : ℍ₃[R,c₁,c₂,c₃]) * e₁ = c₂ • e₂ := by ext <;> simp
+
 @[simp, grind =] theorem e₂_mul_e₃ : (e₂ : ℍ₃[R,c₁,c₂,c₃]) * e₃ = c₃ • e₁ := by ext <;> simp
+
 @[simp, grind =] theorem e₃_mul_e₂ : (e₃ : ℍ₃[R,c₁,c₂,c₃]) * e₂ = -(c₃ • e₁) := by ext <;> simp
 
 /-- Triple product identity `e₁ * e₂ * e₃ = -(c₁ * c₂ * c₃)` in `ℍ₃[R,c₁,c₂,c₃]`. -/
@@ -574,6 +639,7 @@ theorem coe_basisOneE : ⇑(basisOneE (R := R) c₁ c₂ c₃) = ![1, e₁, e₂
   fin_cases i <;> ext <;> simp
 
 instance instModuleFinite : Module.Finite R ℍ₃[R,c₁,c₂,c₃] := .of_basis (basisOneE c₁ c₂ c₃)
+
 instance instModuleFree : Module.Free R ℍ₃[R,c₁,c₂,c₃] := .of_basis (basisOneE c₁ c₂ c₃)
 
 theorem rank_eq_four [StrongRankCondition R] : Module.rank R ℍ₃[R,c₁,c₂,c₃] = 4 := by
@@ -650,6 +716,7 @@ theorem reducedTrace_star (q : ℍ₃[R,c₁,c₂,c₃]) :
 
 theorem reducedTrace_coe (r : R) :
     reducedTrace c₁ c₂ c₃ (r : ℍ₃[R,c₁,c₂,c₃]) = 2 * r := by rfl
+
 /-- Evaluation of `reducedTrace` at `1 : ℍ₃[R,c₁,c₂,c₃]`. -/
 theorem reducedTrace_one : reducedTrace c₁ c₂ c₃ (1 : ℍ₃[R,c₁,c₂,c₃]) = 2 := by simp
 

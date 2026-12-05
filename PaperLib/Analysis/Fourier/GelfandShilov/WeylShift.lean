@@ -60,51 +60,65 @@ namespace PaperLib.Gabor
 /-- The standard symplectic form `[z₁, z₂] = x₁ ω₂ - ω₁ x₂` on the time-frequency plane
 `ℝ × ℝ`. -/
 def symplecticForm (z₁ z₂ : ℝ × ℝ) : ℝ := z₁.1 * z₂.2 - z₁.2 * z₂.1
+
 theorem symplecticForm_def (z₁ z₂ : ℝ × ℝ) :
     symplecticForm z₁ z₂ = z₁.1 * z₂.2 - z₁.2 * z₂.1 := by rfl
+
 @[simp, grind =] theorem symplecticForm_apply (z₁ z₂ : ℝ × ℝ) :
     symplecticForm z₁ z₂ = z₁.1 * z₂.2 - z₁.2 * z₂.1 := by rfl
+
 /-- Alternation of the standard symplectic form: `[z, z] = 0`. -/
 theorem symplecticForm_self (z : ℝ × ℝ) : symplecticForm z z = 0 := by
   simp only [symplecticForm_apply]; ring
+
 /-- Skew-symmetry of the standard symplectic form: `[z₂, z₁] = -[z₁, z₂]`. -/
 theorem symplecticForm_swap (z₁ z₂ : ℝ × ℝ) :
     symplecticForm z₂ z₁ = -symplecticForm z₁ z₂ := by
   simp only [symplecticForm_apply]; ring
+
 /-- Evaluating `symplecticForm` at `0` on the left yields `0`. -/
 theorem symplecticForm_zero_left (z : ℝ × ℝ) : symplecticForm 0 z = 0 := by
   simp [symplecticForm_apply]
+
 /-- Evaluating `symplecticForm` at `0` on the right yields `0`. -/
 theorem symplecticForm_zero_right (z : ℝ × ℝ) : symplecticForm z 0 = 0 := by
   simp [symplecticForm_apply]
+
 /-- Left additivity of `symplecticForm`. -/
 theorem symplecticForm_add_left (z₁ z₂ z₃ : ℝ × ℝ) :
     symplecticForm (z₁ + z₂) z₃ = symplecticForm z₁ z₃ + symplecticForm z₂ z₃ := by
   simp only [symplecticForm_apply, Prod.fst_add, Prod.snd_add]; ring
+
 /-- Right additivity of `symplecticForm`. -/
 theorem symplecticForm_add_right (z₁ z₂ z₃ : ℝ × ℝ) :
     symplecticForm z₁ (z₂ + z₃) = symplecticForm z₁ z₂ + symplecticForm z₁ z₃ := by
   simp only [symplecticForm_apply, Prod.fst_add, Prod.snd_add]; ring
+
 /-- Left `ℝ`-homogeneity of `symplecticForm`. -/
 theorem symplecticForm_smul_left (c : ℝ) (z₁ z₂ : ℝ × ℝ) :
     symplecticForm (c • z₁) z₂ = c * symplecticForm z₁ z₂ := by
   simp only [symplecticForm_apply, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
+
 /-- Right `ℝ`-homogeneity of `symplecticForm`. -/
 theorem symplecticForm_smul_right (c : ℝ) (z₁ z₂ : ℝ × ℝ) :
     symplecticForm z₁ (c • z₂) = c * symplecticForm z₁ z₂ := by
   simp only [symplecticForm_apply, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]; ring
+
 /-- Left negation law for `symplecticForm`. -/
 theorem symplecticForm_neg_left (z₁ z₂ : ℝ × ℝ) :
     symplecticForm (-z₁) z₂ = -symplecticForm z₁ z₂ := by
   simp only [symplecticForm_apply, Prod.fst_neg, Prod.snd_neg]; ring
+
 /-- Right negation law for `symplecticForm`. -/
 theorem symplecticForm_neg_right (z₁ z₂ : ℝ × ℝ) :
     symplecticForm z₁ (-z₂) = -symplecticForm z₁ z₂ := by
   simp only [symplecticForm_apply, Prod.fst_neg, Prod.snd_neg]; ring
+
 /-- Left subtraction law for `symplecticForm`. -/
 theorem symplecticForm_sub_left (z₁ z₂ z₃ : ℝ × ℝ) :
     symplecticForm (z₁ - z₂) z₃ = symplecticForm z₁ z₃ - symplecticForm z₂ z₃ := by
   simp only [symplecticForm_apply, Prod.fst_sub, Prod.snd_sub]; ring
+
 /-- Right subtraction law for `symplecticForm`. -/
 theorem symplecticForm_sub_right (z₁ z₂ z₃ : ℝ × ℝ) :
     symplecticForm z₁ (z₂ - z₃) = symplecticForm z₁ z₂ - symplecticForm z₁ z₃ := by
@@ -151,25 +165,32 @@ private lemma norm_exp_half_prod (a b : ℝ) :
 `(ρ(x, ω) f)(t) = exp (2π i ω (t - x / 2)) * f (t - x)` for `z = (x, ω) ∈ ℝ × ℝ`. -/
 def weylShiftFun (z : ℝ × ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
   fun t : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * z.2 * (t - z.1 / 2)) * f (t - z.1)
+
 theorem weylShiftFun_def (z : ℝ × ℝ) (f : ℝ → ℂ) :
     weylShiftFun z f =
       fun t : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * z.2 * (t - z.1 / 2)) * f (t - z.1) := by
   rfl
+
 @[simp, grind =] theorem weylShiftFun_apply (z : ℝ × ℝ) (f : ℝ → ℂ) (t : ℝ) :
     weylShiftFun z f t =
       Complex.exp (2 * Real.pi * Complex.I * z.2 * (t - z.1 / 2)) * f (t - z.1) := by rfl
+
 @[simp, grind =] theorem weylShiftFun_zero (f : ℝ → ℂ) : weylShiftFun 0 f = f := by
   funext t; simp [weylShiftFun_apply]
+
 @[simp, grind =] theorem weylShiftFun_mk_zero_zero (f : ℝ → ℂ) : weylShiftFun (0, 0) f = f :=
   weylShiftFun_zero f
+
 /-- Pointwise Weyl shifts commute with scalar multiplication `t ↦ c * f t`. -/
 theorem weylShiftFun_const_mul (z : ℝ × ℝ) (c : ℂ) (f : ℝ → ℂ) :
     weylShiftFun z (fun t ↦ c * f t) = fun t ↦ c * weylShiftFun z f t := by
   funext t; simp only [weylShiftFun_apply]; ring
+
 /-- Pointwise Weyl shifts distribute over function addition. -/
 theorem weylShiftFun_add (z : ℝ × ℝ) (f₁ f₂ : ℝ → ℂ) :
     weylShiftFun z (f₁ + f₂) = weylShiftFun z f₁ + weylShiftFun z f₂ := by
   funext t; simp only [Pi.add_apply, weylShiftFun_apply]; ring
+
 /-- Pointwise Weyl shifts commute with `ℂ`-scalar multiplication. -/
 theorem weylShiftFun_smul (z : ℝ × ℝ) (c : ℂ) (f : ℝ → ℂ) :
     weylShiftFun z (c • f) = c • weylShiftFun z f := by
@@ -201,15 +222,18 @@ def weylShiftLp (z : ℝ × ℝ) :
   (timeFreqShiftLp z.1 z.2).trans
     (unitScalarEquiv (Complex.exp (-(Real.pi * Complex.I * z.1 * z.2)))
       (norm_exp_half_prod z.1 z.2))
+
 /-- Exact phase relation between `weylShiftLp` and `timeFreqShiftLp` on `L²(ℝ, ℂ)`:
 `ρ(x, ω) f = exp (-π i x ω) • M_ω T_x f`. -/
 theorem weylShiftLp_eq_phase_smul_timeFreqShiftLp (z : ℝ × ℝ)
     (f : Lp ℂ 2 (volume : Measure ℝ)) :
     weylShiftLp z f =
       Complex.exp (-(Real.pi * Complex.I * z.1 * z.2)) • timeFreqShiftLp z.1 z.2 f := by rfl
+
 theorem weylShiftLp_def (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     weylShiftLp z f =
       Complex.exp (-(Real.pi * Complex.I * z.1 * z.2)) • timeFreqShiftLp z.1 z.2 f := by rfl
+
 /-- Almost-everywhere evaluation formula for `PaperLib.Gabor.weylShiftLp`. -/
 theorem coeFn_weylShiftLp (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (⇑(weylShiftLp z f) : ℝ → ℂ) =ᵐ[volume] weylShiftFun z f := by
@@ -217,6 +241,7 @@ theorem coeFn_weylShiftLp (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ))
       (timeFreqShiftLp z.1 z.2 f), coeFn_timeFreqShiftLp z.1 z.2 f] with t hsmul htfs
   rw [weylShiftLp_eq_phase_smul_timeFreqShiftLp, hsmul, Pi.smul_apply, smul_eq_mul, htfs,
     ← weylShiftFun_eq_phase_mul_timeFreqShiftFun]
+
 /-- Almost-everywhere evaluation of `weylShiftLp z` on `hg.toLp g`. -/
 theorem coeFn_weylShiftLp_toLp (z : ℝ × ℝ) {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     (⇑(weylShiftLp z (hg.toLp g)) : ℝ → ℂ) =ᵐ[volume] weylShiftFun z g := by
@@ -225,8 +250,10 @@ theorem coeFn_weylShiftLp_toLp (z : ℝ × ℝ) {g : ℝ → ℂ} (hg : MemLp g 
     coeFn_timeFreqShiftLp_toLp z.1 z.2 hg] with t hsmul htfs
   rw [weylShiftLp_eq_phase_smul_timeFreqShiftLp, hsmul, Pi.smul_apply, smul_eq_mul, htfs,
     ← weylShiftFun_eq_phase_mul_timeFreqShiftFun]
+
 @[simp, grind =] theorem weylShiftLp_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     weylShiftLp 0 f = f := by simp [weylShiftLp_eq_phase_smul_timeFreqShiftLp]
+
 @[simp, grind =] theorem weylShiftLp_mk_zero_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     weylShiftLp (0, 0) f = f := weylShiftLp_zero f
 
@@ -270,6 +297,7 @@ theorem weylShiftFun_weylShiftFun (z₁ z₂ : ℝ × ℝ) (f : ℝ → ℂ) :
   simp only [weylShiftFun_apply, symplecticForm_apply, Prod.fst_add, Prod.snd_add, sub_sub]
   rw [← mul_assoc, ← mul_assoc, ← Complex.exp_add, ← Complex.exp_add]
   congr 2; push_cast; ring
+
 /-- Commutator law for pointwise symmetric Heisenberg–Weyl shifts:
 `ρ(z₁)(ρ(z₂) f)(t) = exp (-2π i [z₁, z₂]) * ρ(z₂)(ρ(z₁) f)(t)`. -/
 theorem weylShiftFun_comm (z₁ z₂ : ℝ × ℝ) (f : ℝ → ℂ) :
@@ -281,6 +309,7 @@ theorem weylShiftFun_comm (z₁ z₂ : ℝ × ℝ) (f : ℝ → ℂ) :
     congrFun (weylShiftFun_weylShiftFun z₂ z₁ f) t, add_comm z₂ z₁, symplecticForm_swap z₁ z₂,
     ← mul_assoc, ← Complex.exp_add]
   congr 2; push_cast; ring
+
 /-- Projective group composition law for unitary `L²(ℝ)` Weyl shifts:
 `ρ(z₁)(ρ(z₂) f) = exp (-π i [z₁, z₂]) • ρ(z₁ + z₂) f`. -/
 theorem weylShiftLp_weylShiftLp (z₁ z₂ : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -293,11 +322,13 @@ theorem weylShiftLp_weylShiftLp (z₁ z₂ : ℝ × ℝ) (f : Lp ℂ 2 (volume :
     smul_smul, smul_smul, smul_smul]
   congr 1; simp only [symplecticForm_apply, Prod.fst_add, Prod.snd_add]
   rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]; congr 1; push_cast; ring
+
 @[simp, grind =] theorem weylShiftLp_symm (z : ℝ × ℝ) : (weylShiftLp z).symm = weylShiftLp (-z) :=
   LinearIsometryEquiv.ext fun f ↦ (weylShiftLp z).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, weylShiftLp_weylShiftLp, symplecticForm_neg_right,
       symplecticForm_self, neg_zero, Complex.ofReal_zero, mul_zero, neg_zero, Complex.exp_zero,
       one_smul, add_neg_cancel, weylShiftLp_zero])
+
 /-- Projective commutator identity for unitary `L²(ℝ)` Weyl shifts:
 `ρ(z₁)(ρ(z₂) f) = exp (-2π i [z₁, z₂]) • ρ(z₂)(ρ(z₁) f)`. -/
 theorem weylShiftLp_comm (z₁ z₂ : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -318,6 +349,7 @@ theorem fourierTransform_weylShiftLp (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Me
   rw [weylShiftLp_eq_phase_smul_timeFreqShiftLp, map_smul, fourierTransform_timeFreqShiftLp,
     weylShiftLp_eq_phase_smul_timeFreqShiftLp, smul_smul]
   congr 1; rw [← Complex.exp_add]; congr 1; push_cast; ring
+
 /-- Phase-free inverse Fourier intertwining for symmetric Weyl shifts on `L²(ℝ, ℂ)`:
 `𝓕⁻¹ (ρ(x, ω) f) = ρ(-ω, x) (𝓕⁻¹ f)`. -/
 theorem fourierTransform_symm_weylShiftLp (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -326,6 +358,7 @@ theorem fourierTransform_symm_weylShiftLp (z : ℝ × ℝ) (f : Lp ℂ 2 (volume
   (Lp.fourierTransformₗᵢ ℝ ℂ).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, fourierTransform_weylShiftLp,
       LinearIsometryEquiv.apply_symm_apply, neg_neg])
+
 /-- Phase-free unitary dilation intertwining for symmetric Weyl shifts on `L²(ℝ, ℂ)`:
 `D_c (ρ(x, ω) f) = ρ(x / c, c * ω) (D_c f)` for any `c ≠ 0`. -/
 theorem dilateLinearIsometryEquiv_weylShiftLp {c : ℝ} (hc : c ≠ 0) (z : ℝ × ℝ)
@@ -340,12 +373,16 @@ theorem dilateLinearIsometryEquiv_weylShiftLp {c : ℝ} (hc : c ≠ 0) (z : ℝ 
 /-- Pointwise quadratic time-chirp multiplier `(chirpFun r f)(t) = exp (π i r t²) * f t`. -/
 def chirpFun (r : ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
   fun t : ℝ ↦ Complex.exp (Real.pi * Complex.I * r * (t : ℂ) ^ 2) * f t
+
 theorem chirpFun_def (r : ℝ) (f : ℝ → ℂ) :
     chirpFun r f = fun t : ℝ ↦ Complex.exp (Real.pi * Complex.I * r * (t : ℂ) ^ 2) * f t := by rfl
+
 @[simp, grind =] theorem chirpFun_apply (r : ℝ) (f : ℝ → ℂ) (t : ℝ) :
     chirpFun r f t = Complex.exp (Real.pi * Complex.I * r * (t : ℂ) ^ 2) * f t := by rfl
+
 @[simp, grind =] theorem chirpFun_zero (f : ℝ → ℂ) : chirpFun 0 f = f := by
   funext t; simp [chirpFun_apply]
+
 /-- Composition law for pointwise quadratic time chirps. -/
 theorem chirpFun_add (r₁ r₂ : ℝ) (f : ℝ → ℂ) :
     chirpFun (r₁ + r₂) f = chirpFun r₁ (chirpFun r₂ f) := by
@@ -356,19 +393,23 @@ private lemma norm_exp_chirp (r x : ℝ) :
   rw [show (Real.pi * Complex.I * r * (x : ℂ) ^ 2 : ℂ) =
     ((Real.pi * r * x ^ 2 : ℝ) : ℂ) * Complex.I by push_cast; ring]
   exact Complex.norm_exp_ofReal_mul_I _
+
 private lemma memLp_top_exp_chirp (r : ℝ) :
     MemLp (fun x : ℝ ↦ Complex.exp (Real.pi * Complex.I * r * (x : ℂ) ^ 2)) ⊤
       (volume : Measure ℝ) :=
   memLp_top_of_bound (by fun_prop : Continuous fun x : ℝ ↦
     Complex.exp (Real.pi * Complex.I * r * (x : ℂ) ^ 2)).aestronglyMeasurable
     1 (.of_forall fun x ↦ (norm_exp_chirp r x).le)
+
 private def chirpSymbol (r : ℝ) : Lp ℂ ∞ (volume : Measure ℝ) :=
   (memLp_top_exp_chirp r).toLp
     (fun x : ℝ ↦ Complex.exp (Real.pi * Complex.I * r * (x : ℂ) ^ 2))
+
 private lemma coeFn_chirpSymbol (r : ℝ) :
     (⇑(chirpSymbol r) : ℝ → ℂ) =ᵐ[volume]
       fun x : ℝ ↦ Complex.exp (Real.pi * Complex.I * r * (x : ℂ) ^ 2) :=
   (memLp_top_exp_chirp r).coeFn_toLp
+
 private lemma chirpSymbol_comp_cancel (r₁ r₂ : ℝ) (h : r₁ + r₂ = 0) :
     Lp.multiplicationOperator (E := ℂ) (chirpSymbol r₁) ∘L
       Lp.multiplicationOperator (E := ℂ) (chirpSymbol r₂) = ContinuousLinearMap.id ℂ _ := by
@@ -396,21 +437,25 @@ def chirpLp (r : ℝ) : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 
       (chirpSymbol_comp_cancel r (-r) (add_neg_cancel r))) f)
     (LinearMap.ext fun f ↦ by simpa using congrFun (congrArg DFunLike.coe
       (chirpSymbol_comp_cancel (-r) r (neg_add_cancel r))) f)
+
 /-- Almost-everywhere evaluation formula for `PaperLib.Gabor.chirpLp`. -/
 theorem coeFn_chirpLp (r : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (⇑(chirpLp r f) : ℝ → ℂ) =ᵐ[volume] chirpFun r f := by
   filter_upwards [Lp.multiplicationOperator_ae (chirpSymbol r) f, coeFn_chirpSymbol r] with x hx hu
   simpa only [chirpLp, LinearIsometryEquiv.coe_ofLinearIsometry, LinearIsometry.coe_mk,
     LinearMap.coe_mk, ContinuousLinearMap.coe_coe, chirpFun_apply, smul_eq_mul, hu] using hx
+
 /-- Almost-everywhere evaluation of `chirpLp r` on `hg.toLp g`. -/
 theorem coeFn_chirpLp_toLp (r : ℝ) {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     (⇑(chirpLp r (hg.toLp g)) : ℝ → ℂ) =ᵐ[volume] chirpFun r g := by
   filter_upwards [coeFn_chirpLp r (hg.toLp g), hg.coeFn_toLp] with x hx hg'
   simp only [chirpFun_apply] at hx ⊢; rw [hx, hg']
+
 @[simp, grind =] theorem chirpLp_zero (f : Lp ℂ 2 (volume : Measure ℝ)) : chirpLp 0 f = f :=
   Lp.ext ((coeFn_chirpLp 0 f).mono fun _ hx ↦ by
     simpa only [chirpFun_apply, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero,
       one_mul] using hx)
+
 /-- One-parameter unitary group law for `chirpLp`. -/
 theorem chirpLp_add (r₁ r₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     chirpLp (r₁ + r₂) f = chirpLp r₁ (chirpLp r₂ f) :=
@@ -419,9 +464,11 @@ theorem chirpLp_add (r₁ r₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
       coeFn_chirpLp r₂ f] with x h12 h1 h2
     simp only [chirpFun_apply] at h12 h1 h2
     rw [h12, h1, h2, ← mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring)
+
 @[simp, grind =] theorem chirpLp_symm (r : ℝ) : (chirpLp r).symm = chirpLp (-r) :=
   LinearIsometryEquiv.ext fun f ↦ (chirpLp r).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, ← chirpLp_add, add_neg_cancel, chirpLp_zero])
+
 /-- Phase-free vertical shear intertwining of `chirpLp` with `weylShiftLp` on `L²(ℝ, ℂ)`:
 `chirpLp r (ρ(x, ω) f) = ρ(x, ω + r x) (chirpLp r f)`. -/
 theorem chirpLp_weylShiftLp (r : ℝ) (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -439,23 +486,29 @@ theorem chirpLp_weylShiftLp (r : ℝ) (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : M
 by the unitary `L²` Fourier transform. -/
 def freqChirpLp (r : ℝ) : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   (Lp.fourierTransformₗᵢ ℝ ℂ).symm.trans ((chirpLp r).trans (Lp.fourierTransformₗᵢ ℝ ℂ))
+
 theorem freqChirpLp_def (r : ℝ) :
     freqChirpLp r =
       (Lp.fourierTransformₗᵢ ℝ ℂ).symm.trans ((chirpLp r).trans (Lp.fourierTransformₗᵢ ℝ ℂ)) := by
   rfl
+
 /-- Evaluation of `freqChirpLp r` in terms of `chirpLp r` and `Lp.fourierTransformₗᵢ`. -/
 @[grind =] theorem freqChirpLp_apply (r : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     freqChirpLp r f =
       Lp.fourierTransformₗᵢ ℝ ℂ (chirpLp r ((Lp.fourierTransformₗᵢ ℝ ℂ).symm f)) := by rfl
+
 @[simp, grind =] theorem freqChirpLp_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     freqChirpLp 0 f = f := by simp [freqChirpLp_apply]
+
 /-- One-parameter unitary group law for `freqChirpLp`. -/
 theorem freqChirpLp_add (r₁ r₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     freqChirpLp (r₁ + r₂) f = freqChirpLp r₁ (freqChirpLp r₂ f) := by
   simp [freqChirpLp_apply, chirpLp_add]
+
 @[simp, grind =] theorem freqChirpLp_symm (r : ℝ) : (freqChirpLp r).symm = freqChirpLp (-r) :=
   LinearIsometryEquiv.ext fun f ↦ (freqChirpLp r).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, ← freqChirpLp_add, add_neg_cancel, freqChirpLp_zero])
+
 /-- Phase-free horizontal shear intertwining of `freqChirpLp` with `weylShiftLp` on `L²(ℝ, ℂ)`:
 `freqChirpLp r (ρ(x, ω) f) = ρ(x - r ω, ω) (freqChirpLp r f)`. -/
 theorem freqChirpLp_weylShiftLp (r : ℝ) (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -472,53 +525,64 @@ private def IsMetaplecticLinearAction (T : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) : 
     ∃ U : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ),
       ∀ (z : ℝ × ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)),
         U (weylShiftLp z f) = weylShiftLp (T z) (U f)
+
 private lemma IsMetaplecticLinearAction.comp {T₁ T₂ : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ}
     (h₁ : IsMetaplecticLinearAction T₁) (h₂ : IsMetaplecticLinearAction T₂) :
     IsMetaplecticLinearAction (T₂.comp T₁) := by
   obtain ⟨hs₁, U₁, hU₁⟩ := h₁; obtain ⟨hs₂, U₂, hU₂⟩ := h₂
   exact ⟨fun z₁ z₂ ↦ (hs₂ (T₁ z₁) (T₁ z₂)).trans (hs₁ z₁ z₂), U₁.trans U₂, fun z f ↦ by
     simp [LinearIsometryEquiv.trans_apply, hU₁, hU₂]⟩
+
 private def fourierPhaseMap : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
   toFun z := (z.2, -z.1)
   map_add' z₁ z₂ := Prod.ext rfl (neg_add z₁.1 z₂.1)
   map_smul' _ _ := Prod.ext rfl (by simp [smul_eq_mul])
+
 private lemma isMetaplecticLinearAction_fourierPhaseMap :
     IsMetaplecticLinearAction fourierPhaseMap :=
   ⟨fun z₁ z₂ ↦ by simp only [fourierPhaseMap, LinearMap.coe_mk, AddHom.coe_mk,
       symplecticForm_apply]; ring,
     Lp.fourierTransformₗᵢ ℝ ℂ, fourierTransform_weylShiftLp⟩
+
 private def invFourierPhaseMap : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
   toFun z := (-z.2, z.1)
   map_add' z₁ z₂ := Prod.ext (neg_add z₁.2 z₂.2) rfl
   map_smul' _ _ := Prod.ext (by simp [smul_eq_mul]) rfl
+
 private lemma isMetaplecticLinearAction_invFourierPhaseMap :
     IsMetaplecticLinearAction invFourierPhaseMap :=
   ⟨fun z₁ z₂ ↦ by simp only [invFourierPhaseMap, LinearMap.coe_mk, AddHom.coe_mk,
       symplecticForm_apply]; ring,
     (Lp.fourierTransformₗᵢ ℝ ℂ).symm, fourierTransform_symm_weylShiftLp⟩
+
 private def dilatePhaseMap (c : ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
   toFun z := (z.1 / c, c * z.2)
   map_add' z₁ z₂ := Prod.ext (add_div z₁.1 z₂.1 c) (mul_add c z₁.2 z₂.2)
   map_smul' _ _ := Prod.ext (by simp [smul_eq_mul, mul_div_assoc]) (by simp [smul_eq_mul]; ring)
+
 private lemma isMetaplecticLinearAction_dilatePhaseMap {c : ℝ} (hc : c ≠ 0) :
     IsMetaplecticLinearAction (dilatePhaseMap c) :=
   ⟨fun z₁ z₂ ↦ by
       simp only [dilatePhaseMap, LinearMap.coe_mk, AddHom.coe_mk, symplecticForm_apply]
       field_simp [hc],
     Lp.dilateLinearIsometryEquiv ℝ ℂ c hc, dilateLinearIsometryEquiv_weylShiftLp hc⟩
+
 private def chirpPhaseMap (r : ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
   toFun z := (z.1, z.2 + r * z.1)
   map_add' _ _ := Prod.ext rfl (by simp; ring)
   map_smul' _ _ := Prod.ext rfl (by simp [smul_eq_mul]; ring)
+
 private lemma isMetaplecticLinearAction_chirpPhaseMap (r : ℝ) :
     IsMetaplecticLinearAction (chirpPhaseMap r) :=
   ⟨fun z₁ z₂ ↦ by simp only [chirpPhaseMap, LinearMap.coe_mk, AddHom.coe_mk,
       symplecticForm_apply]; ring,
     chirpLp r, chirpLp_weylShiftLp r⟩
+
 private def freqChirpPhaseMap (r : ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ where
   toFun z := (z.1 - r * z.2, z.2)
   map_add' _ _ := Prod.ext (by simp; ring) rfl
   map_smul' _ _ := Prod.ext (by simp [smul_eq_mul]; ring) rfl
+
 private lemma isMetaplecticLinearAction_freqChirpPhaseMap (r : ℝ) :
     IsMetaplecticLinearAction (freqChirpPhaseMap r) :=
   ⟨fun z₁ z₂ ↦ by simp only [freqChirpPhaseMap, LinearMap.coe_mk, AddHom.coe_mk,
@@ -628,6 +692,7 @@ theorem linearIndependent_weylShiftLp_iff_timeFreqShiftLp {ι : Type*} (z : ι �
       LinearIndependent ℂ (fun i ↦ timeFreqShiftLp (z i).1 (z i).2 f) := by
   simp only [weylShiftLp_eq_phase_smul_timeFreqShiftLp]
   exact linearIndependent_nonzero_smul_iff (fun i ↦ Complex.exp_ne_zero _) _
+
 /-- Pointwise linear independence of symmetric Weyl shifts `weylShiftFun (z_i) g` is equivalent to
 pointwise linear independence of `timeFreqShiftFun (z_i).1 (z_i).2 g`. -/
 theorem linearIndependent_weylShiftFun_iff_timeFreqShiftFun {ι : Type*} (z : ι → ℝ × ℝ)
@@ -639,6 +704,7 @@ theorem linearIndependent_weylShiftFun_iff_timeFreqShiftFun {ι : Type*} (z : ι
         timeFreqShiftFun (z i).1 (z i).2 g :=
     funext fun i ↦ funext fun t ↦ weylShiftFun_eq_phase_mul_timeFreqShiftFun (z i) g t
   rw [heq]; exact linearIndependent_nonzero_smul_iff (fun i ↦ Complex.exp_ne_zero _) _
+
 /-- Base-point phase-space translation invariance of linear independence of Weyl shifts on
 `L²(ℝ, ℂ)`. -/
 theorem linearIndependent_weylShiftLp_add_const_iff {ι : Type*} (z₀ : ℝ × ℝ) (z : ι → ℝ × ℝ)
@@ -652,6 +718,7 @@ theorem linearIndependent_weylShiftLp_add_const_iff {ι : Type*} (z₀ : ℝ × 
         weylShiftLp (z₀ + z i) f := funext fun i ↦ weylShiftLp_weylShiftLp z₀ (z i) f
   rw [heq] at h1
   exact (linearIndependent_nonzero_smul_iff (fun i ↦ Complex.exp_ne_zero _) _).symm.trans h1
+
 /-- Fourier duality invariance of linear independence of Weyl shifts on `L²(ℝ, ℂ)`. -/
 theorem linearIndependent_weylShiftLp_fourierTransform_iff {ι : Type*} (z : ι → ℝ × ℝ)
     (f : Lp ℂ 2 (volume : Measure ℝ)) :
@@ -663,6 +730,7 @@ theorem linearIndependent_weylShiftLp_fourierTransform_iff {ι : Type*} (z : ι 
       fun i ↦ weylShiftLp ((z i).2, -(z i).1) (Lp.fourierTransformₗᵢ ℝ ℂ f) :=
     funext fun i ↦ fourierTransform_weylShiftLp (z i) f
   rwa [heq] at h1
+
 /-- A continuous square-integrable function `g : ℝ → ℂ` defines a nonzero class in `L²(ℝ, ℂ)` if
 and only if `g` is not identically zero. -/
 theorem toLp_ne_zero_iff_ne_zero {g : ℝ → ℂ} (hcont : Continuous g) (hg : MemLp g 2 volume) :
@@ -794,6 +862,7 @@ theorem linearIndependent_weylShiftLp_of_card_le_two {ι : Type*} [Fintype ι]
     · dsimp only [t]; rw [ite_eq_right one_ne_zero]
       exact fun h0 ↦ hUf ((weylShiftLp (0, 1)).injective (h0.trans (map_zero _).symm))
     · simpa [t] using smul_weylShiftLp_zero_one_ne_self hUf a
+
 /-- Pointwise 1-point and 2-point HRT theorem for any nonzero continuous square-integrable window
 `g : ℝ → ℂ`. -/
 theorem linearIndependent_weylShiftFun_of_card_le_two {ι : Type*} [Fintype ι]
@@ -803,6 +872,7 @@ theorem linearIndependent_weylShiftFun_of_card_le_two {ι : Type*} [Fintype ι]
   (linearIndependent_weylShiftLp_toLp_iff z hcont hg).mp
     (linearIndependent_weylShiftLp_of_card_le_two hcard hz
       ((toLp_ne_zero_iff_ne_zero hcont hg).mpr hg0))
+
 /-- Concrete intended-domain witness: for any two distinct points `z₁ ≠ z₂` in `ℝ × ℝ`, the
 symmetric Weyl shifts of the smooth Cauchy window `x ↦ ((1 + x²)⁻¹ : ℂ)` in `W(L∞, ℓ¹) ⊆ L²(ℝ)`
 are linearly independent over `ℂ`. -/
@@ -820,12 +890,14 @@ theorem linearIndependent_weylShiftFun_inv_one_add_sq_pair {z₁ z₂ : ℝ × �
   have hinj : Function.Injective (fun k : Fin 2 ↦ if k = 0 then z₁ else z₂) := by
     intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
   exact linearIndependent_weylShiftFun_of_card_le_two (by simp) hinj hcont hgW.memLp_two hg0
+
 /-- Sharpness witness (`f = 0`): for any nonempty index type `ι`, the Weyl shifts of the zero
 vector in `L²(ℝ, ℂ)` fail to be linearly independent. -/
 theorem not_linearIndependent_weylShiftLp_zero {ι : Type*} [Nonempty ι] (z : ι → ℝ × ℝ) :
     ¬ LinearIndependent ℂ (fun i ↦ weylShiftLp (z i) 0) := by
   simp only [map_zero]; change ¬ LinearIndependent ℂ (0 : ι → Lp ℂ 2 (volume : Measure ℝ))
   rw [linearIndependent_zero_iff]; exact not_isEmpty_of_nonempty ι
+
 /-- Sharpness witness (non-injective shifts): if `z : ι → ℝ × ℝ` is not injective, then
 `fun i ↦ weylShiftLp (z i) f` is linearly dependent for every `f ∈ L²(ℝ, ℂ)`. -/
 theorem not_linearIndependent_weylShiftLp_of_not_injective {ι : Type*} {z : ι → ℝ × ℝ}

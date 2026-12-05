@@ -71,12 +71,15 @@ variable {F E : Type*} [DivisionRing F] [AddCommGroup E] [Module F E]
 def IsQRankFunction (ρ : Submodule F E → ℝ) : Prop :=
   (∀ A : Submodule F E, 0 ≤ ρ A ∧ ρ A ≤ Module.finrank F A) ∧
     Monotone ρ ∧ (∀ A B : Submodule F E, ρ (A ⊓ B) + ρ (A ⊔ B) ≤ ρ A + ρ B)
+
 theorem isQRankFunction_def (ρ : Submodule F E → ℝ) :
     IsQRankFunction ρ ↔ (∀ A : Submodule F E, 0 ≤ ρ A ∧ ρ A ≤ Module.finrank F A) ∧
       Monotone ρ ∧ (∀ A B : Submodule F E, ρ (A ⊓ B) + ρ (A ⊔ B) ≤ ρ A + ρ B) := Iff.rfl
+
 theorem isQRankFunction_iff {ρ : Submodule F E → ℝ} :
     IsQRankFunction ρ ↔ (∀ A : Submodule F E, 0 ≤ ρ A ∧ ρ A ≤ Module.finrank F A) ∧
       Monotone ρ ∧ (∀ A B : Submodule F E, ρ (A ⊓ B) + ρ (A ⊔ B) ≤ ρ A + ρ B) := Iff.rfl
+
 theorem IsQRankFunction.rk_bot {ρ : Submodule F E → ℝ} (h : IsQRankFunction ρ) : ρ ⊥ = 0 := by
   have hle := (h.1 ⊥).2; rw [finrank_bot, Nat.cast_zero] at hle; linarith [(h.1 ⊥).1]
 
@@ -130,22 +133,33 @@ variable {F E : Type*} [DivisionRing F] [AddCommGroup E] [Module F E] [FiniteDim
 
 theorem ext_rk {M₁ M₂ : QPolymatroid F E} (h : ∀ V : Submodule F E, M₁.rk V = M₂.rk V) :
     M₁ = M₂ := QPolymatroid.ext (funext h)
+
 theorem isQRankFunction_rk (M : QPolymatroid F E) : IsQRankFunction M.rk :=
   ⟨fun V ↦ ⟨M.rk_nonneg V, M.rk_le_finrank V⟩, M.rk_mono, M.rk_submodular⟩
+
 /-- Bundle a $q$-rank function `ρ` into a `QPolymatroid F E`. -/
 def ofIsQRankFunction (ρ : Submodule F E → ℝ) (h : IsQRankFunction ρ) : QPolymatroid F E :=
   ⟨ρ, fun V ↦ (h.1 V).1, fun V ↦ (h.1 V).2, h.2.1, h.2.2⟩
+
 @[simp] theorem ofIsQRankFunction_rk_apply (ρ : Submodule F E → ℝ) (h : IsQRankFunction ρ)
     (V : Submodule F E) : (ofIsQRankFunction ρ h).rk V = ρ V := by rfl
+
 /-- Ambient rank of a $q$-polymatroid `M`, equal to `M.rk ⊤`. -/
 def rank (M : QPolymatroid F E) : ℝ := M.rk ⊤
+
 theorem rank_def (M : QPolymatroid F E) : M.rank = M.rk ⊤ := by rfl
+
 @[simp] theorem rk_bot (M : QPolymatroid F E) : M.rk ⊥ = 0 := M.isQRankFunction_rk.rk_bot
+
 @[simp] theorem rk_top (M : QPolymatroid F E) : M.rk ⊤ = M.rank := by rfl
+
 theorem rk_le_rank (M : QPolymatroid F E) (V : Submodule F E) : M.rk V ≤ M.rank := M.rk_mono le_top
+
 theorem rank_nonneg (M : QPolymatroid F E) : 0 ≤ M.rank := M.rk_nonneg ⊤
+
 theorem rank_le_finrank (M : QPolymatroid F E) : M.rank ≤ Module.finrank F E := by
   have h := M.rk_le_finrank ⊤; rwa [finrank_top] at h
+
 theorem rk_sup_le_add (M : QPolymatroid F E) (V W : Submodule F E) :
     M.rk (V ⊔ W) ≤ M.rk V + M.rk W := by linarith [M.rk_submodular V W, M.rk_nonneg (V ⊓ W)]
 
@@ -159,6 +173,7 @@ theorem rk_sup_span_singleton_le (M : QPolymatroid F E) (V : Submodule F E) (x :
     M.rk (V ⊔ F ∙ x) ≤ M.rk V + 1 := by
   have h : (Module.finrank F (F ∙ x) : ℝ) ≤ 1 := by exact_mod_cast finrank_span_singleton_le_one x
   linarith [M.rk_sup_le_add V (F ∙ x), M.rk_le_finrank (F ∙ x)]
+
 theorem rk_sup_of_le (M : QPolymatroid F E) {W V U : Submodule F E}
     (hWV : W ≤ V) (hU : M.rk (W ⊔ U) = M.rk W) : M.rk (V ⊔ U) = M.rk V := by
   have hsub := M.rk_submodular V (W ⊔ U); rw [← sup_assoc, sup_eq_left.mpr hWV] at hsub
@@ -180,6 +195,7 @@ private lemma rk_sup_eq_of_forall_mem_aux (M : QPolymatroid F E) {V : Submodule 
     rw [sup_sup_sup_comm, sup_idem, hsup] at hsub
     linarith [h w hwW, M.rk_mono (le_inf le_sup_left le_sup_left : V ≤ (V ⊔ W') ⊓ (V ⊔ F ∙ w)),
       M.rk_mono (le_sup_left : V ≤ V ⊔ W)]
+
 theorem rk_sup_eq_of_forall_mem (M : QPolymatroid F E) {V W : Submodule F E}
     (h : ∀ w ∈ W, M.rk (V ⊔ F ∙ w) = M.rk V) : M.rk (V ⊔ W) = M.rk V :=
   rk_sup_eq_of_forall_mem_aux M (Module.finrank F W) W rfl h
@@ -188,22 +204,28 @@ theorem rk_sup_eq_of_forall_mem (M : QPolymatroid F E) {V W : Submodule F E}
 noncomputable def convComb (M₁ M₂ : QPolymatroid F E) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     QPolymatroid F E :=
   ofIsQRankFunction _ (M₁.isQRankFunction_rk.convex_combo M₂.isQRankFunction_rk ht0 ht1)
+
 @[simp] theorem convComb_rk_apply (M₁ M₂ : QPolymatroid F E) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1)
     (X : Submodule F E) :
     (M₁.convComb M₂ t ht0 ht1).rk X = t * M₁.rk X + (1 - t) * M₂.rk X := by rfl
+
 theorem convComb_rank (M₁ M₂ : QPolymatroid F E) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     (M₁.convComb M₂ t ht0 ht1).rank = t * M₁.rank + (1 - t) * M₂.rank := by rfl
+
 theorem convComb_symm (M₁ M₂ : QPolymatroid F E) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     M₁.convComb M₂ t ht0 ht1 = M₂.convComb M₁ (1 - t) (by linarith) (by linarith) :=
   ext_rk fun X ↦ by simp only [convComb_rk_apply]; ring
+
 /-- Finite convex combination `∑ i ∈ s, w i • M i` of $q$-polymatroids. -/
 noncomputable def finConvComb {ι : Type*} (s : Finset ι) (w : ι → ℝ) (M : ι → QPolymatroid F E)
     (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1) : QPolymatroid F E :=
   ofIsQRankFunction _ (IsQRankFunction.finset_sum hw hsum fun i _ ↦ (M i).isQRankFunction_rk)
+
 @[simp] theorem finConvComb_rk_apply {ι : Type*} (s : Finset ι) (w : ι → ℝ)
     (M : ι → QPolymatroid F E) (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1)
     (X : Submodule F E) :
     (finConvComb s w M hw hsum).rk X = ∑ i ∈ s, w i * (M i).rk X := by rfl
+
 theorem finConvComb_rank {ι : Type*} (s : Finset ι) (w : ι → ℝ) (M : ι → QPolymatroid F E)
     (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1) :
     (finConvComb s w M hw hsum).rank = ∑ i ∈ s, w i * (M i).rank := by rfl
@@ -212,25 +234,34 @@ theorem finConvComb_rank {ι : Type*} (s : Finset ι) (w : ι → ℝ) (M : ι �
 
 /-- A $q$-polymatroid `M` is rational if all subspace ranks lie in `ℚ`. -/
 def IsRational (M : QPolymatroid F E) : Prop := ∃ r : Submodule F E → ℚ, ∀ X, M.rk X = r X
+
 theorem isRational_def (M : QPolymatroid F E) :
     M.IsRational ↔ ∃ r : Submodule F E → ℚ, ∀ X, M.rk X = r X := Iff.rfl
+
 /-- A rational `μ` is a denominator of `M` if `0 < μ` and `μ * M.rk X ∈ ℕ` for every `X`. -/
 def IsDenominator (M : QPolymatroid F E) (μ : ℚ) : Prop :=
   0 < μ ∧ ∀ X : Submodule F E, ∃ k : ℕ, (μ : ℝ) * M.rk X = k
+
 theorem isDenominator_def (M : QPolymatroid F E) (μ : ℚ) :
     M.IsDenominator μ ↔ 0 < μ ∧ ∀ X : Submodule F E, ∃ k : ℕ, (μ : ℝ) * M.rk X = k := Iff.rfl
+
 @[simp] theorem isDenominator_one_iff (M : QPolymatroid F E) :
     M.IsDenominator 1 ↔ ∀ X : Submodule F E, ∃ k : ℕ, M.rk X = k := by simp [isDenominator_def]
+
 /-- A rational `μ` is the principal denominator of `M` if it is the least denominator of `M`. -/
 def IsPrincipalDenominator (M : QPolymatroid F E) (μ : ℚ) : Prop :=
   IsLeast {ν : ℚ | M.IsDenominator ν} μ
+
 theorem isPrincipalDenominator_def (M : QPolymatroid F E) (μ : ℚ) :
     M.IsPrincipalDenominator μ ↔ IsLeast {ν : ℚ | M.IsDenominator ν} μ := Iff.rfl
+
 theorem IsPrincipalDenominator.isDenominator {M : QPolymatroid F E} {μ : ℚ}
     (h : M.IsPrincipalDenominator μ) : M.IsDenominator μ := h.1
+
 theorem IsPrincipalDenominator.unique {M : QPolymatroid F E} {μ ν : ℚ}
     (hμ : M.IsPrincipalDenominator μ) (hν : M.IsPrincipalDenominator ν) : μ = ν :=
   IsLeast.unique hμ hν
+
 theorem IsDenominator.isRational {M : QPolymatroid F E} {μ : ℚ} (hμ : M.IsDenominator μ) :
     M.IsRational := by
   choose k hk using hμ.2; have hμ0 : (μ : ℝ) ≠ 0 := by exact_mod_cast hμ.1.ne'
@@ -258,10 +289,13 @@ theorem isRational_iff_exists_isDenominator [Finite F] (M : QPolymatroid F E) :
 
 /-- Strong independence in a $q$-polymatroid: `M.rk I = Module.finrank F I`. -/
 def IsStrongIndep (M : QPolymatroid F E) (I : Submodule F E) : Prop := M.rk I = Module.finrank F I
+
 theorem isStrongIndep_def (M : QPolymatroid F E) (I : Submodule F E) :
     M.IsStrongIndep I ↔ M.rk I = Module.finrank F I := Iff.rfl
+
 @[simp] theorem isStrongIndep_bot (M : QPolymatroid F E) : M.IsStrongIndep ⊥ := by
   rw [isStrongIndep_def, M.rk_bot, finrank_bot, Nat.cast_zero]
+
 theorem IsStrongIndep.mono {M : QPolymatroid F E} {I J : Submodule F E}
     (hI : M.IsStrongIndep I) (hJI : J ≤ I) : M.IsStrongIndep J := by
   obtain ⟨W, _, hinf, hsup⟩ := exists_isCompl_within_subspace hJI
@@ -280,6 +314,7 @@ theorem IsDenominator.exists_nat_of_exists_isStrongIndep {M : QPolymatroid F E} 
   rw [hxind, hxdim, Nat.cast_one, mul_one] at hm
   have hμeq : μ = (m : ℚ) := Rat.cast_injective (α := ℝ) (hm.trans (Rat.cast_natCast m).symm)
   exact ⟨m, by exact_mod_cast (hμeq ▸ hμ.1 : (0 : ℚ) < (m : ℚ)), hμeq⟩
+
 theorem IsDenominator.den_eq_one_of_exists_isStrongIndep {M : QPolymatroid F E} {μ : ℚ}
     (hμ : M.IsDenominator μ)
     (hex : ∃ x : Submodule F E, Module.finrank F x = 1 ∧ M.IsStrongIndep x) : μ.den = 1 := by
@@ -288,30 +323,41 @@ theorem IsDenominator.den_eq_one_of_exists_isStrongIndep {M : QPolymatroid F E} 
 /-- Fractional `μ`-independence: every `J ≤ I` satisfies `(finrank F J) / μ ≤ M.rk J`. -/
 def IsMuIndep (M : QPolymatroid F E) (μ : ℚ) (I : Submodule F E) : Prop :=
   ∀ J ≤ I, (Module.finrank F J : ℝ) / (μ : ℝ) ≤ M.rk J
+
 theorem isMuIndep_def (M : QPolymatroid F E) (μ : ℚ) (I : Submodule F E) :
     M.IsMuIndep μ I ↔ ∀ J ≤ I, (Module.finrank F J : ℝ) / (μ : ℝ) ≤ M.rk J := Iff.rfl
+
 /-- Fractional `μ`-dependence: negation of `IsMuIndep μ`. -/
 def IsMuDep (M : QPolymatroid F E) (μ : ℚ) (I : Submodule F E) : Prop := ¬ M.IsMuIndep μ I
+
 theorem isMuDep_def (M : QPolymatroid F E) (μ : ℚ) (I : Submodule F E) :
     M.IsMuDep μ I ↔ ¬ M.IsMuIndep μ I := Iff.rfl
+
 /-- A `μ`-circuit of `M` is an inclusion-minimal `μ`-dependent subspace. -/
 def IsMuCircuit (M : QPolymatroid F E) (μ : ℚ) (C : Submodule F E) : Prop :=
   M.IsMuDep μ C ∧ ∀ J < C, M.IsMuIndep μ J
+
 theorem isMuCircuit_def (M : QPolymatroid F E) (μ : ℚ) (C : Submodule F E) :
     M.IsMuCircuit μ C ↔ M.IsMuDep μ C ∧ ∀ J < C, M.IsMuIndep μ J := Iff.rfl
+
 /-- A `μ`-loop of `M` is a `1`-dimensional `μ`-dependent subspace. -/
 def IsMuLoop (M : QPolymatroid F E) (μ : ℚ) (x : Submodule F E) : Prop :=
   Module.finrank F x = 1 ∧ M.IsMuDep μ x
+
 theorem isMuLoop_def (M : QPolymatroid F E) (μ : ℚ) (x : Submodule F E) :
     M.IsMuLoop μ x ↔ Module.finrank F x = 1 ∧ M.IsMuDep μ x := Iff.rfl
+
 @[simp] theorem isMuIndep_bot (M : QPolymatroid F E) (μ : ℚ) : M.IsMuIndep μ ⊥ := fun J hJ ↦ by
   rw [le_bot_iff.mp hJ, finrank_bot, Nat.cast_zero, zero_div, M.rk_bot]
+
 theorem IsMuIndep.mono {M : QPolymatroid F E} {μ : ℚ} {I J : Submodule F E}
     (hI : M.IsMuIndep μ I) (hJI : J ≤ I) : M.IsMuIndep μ J := fun K hKJ ↦ hI K (hKJ.trans hJI)
+
 theorem IsStrongIndep.isMuIndep {M : QPolymatroid F E} {I : Submodule F E}
     (hI : M.IsStrongIndep I) {μ : ℚ} (hμ : 1 ≤ μ) : M.IsMuIndep μ I := fun J hJI ↦ by
   rw [(hI.mono hJI : M.rk J = Module.finrank F J)]
   exact div_le_self (Nat.cast_nonneg _) (by exact_mod_cast hμ)
+
 theorem isMuIndep_one_iff (M : QPolymatroid F E) (I : Submodule F E) :
     M.IsMuIndep 1 I ↔ M.IsStrongIndep I :=
   ⟨fun h ↦ le_antisymm (M.rk_le_finrank I) (by simpa using h I le_rfl), fun h ↦ h.isMuIndep le_rfl⟩
@@ -326,9 +372,11 @@ private lemma exists_isMuCircuit_le_aux (M : QPolymatroid F E) (μ : ℚ) :
     · push Not at hmin; obtain ⟨J, hJV, hJ⟩ := hmin
       obtain ⟨C, hCJ, hC⟩ := ih _ (hn ▸ Submodule.finrank_lt_finrank_of_lt hJV) J rfl hJ
       exact ⟨C, hCJ.trans hJV.le, hC⟩
+
 theorem IsMuDep.exists_isMuCircuit_le {M : QPolymatroid F E} {μ : ℚ} {V : Submodule F E}
     (hV : M.IsMuDep μ V) : ∃ C ≤ V, M.IsMuCircuit μ C :=
   exists_isMuCircuit_le_aux M μ (Module.finrank F V) V rfl hV
+
 theorem IsMuLoop.isMuCircuit {M : QPolymatroid F E} {μ : ℚ} {x : Submodule F E}
     (hx : M.IsMuLoop μ x) : M.IsMuCircuit μ x :=
   ⟨hx.2, fun J hJx ↦ by
@@ -342,9 +390,11 @@ theorem IsMuLoop.isMuCircuit {M : QPolymatroid F E} {μ : ℚ} {x : Submodule F 
 increases rank. -/
 def IsFlat (M : QPolymatroid F E) (X : Submodule F E) : Prop :=
   ∀ v : Submodule F E, Module.finrank F v = 1 → ¬ v ≤ X → M.rk X < M.rk (X ⊔ v)
+
 theorem isFlat_def (M : QPolymatroid F E) (X : Submodule F E) :
     M.IsFlat X ↔
       ∀ v : Submodule F E, Module.finrank F v = 1 → ¬ v ≤ X → M.rk X < M.rk (X ⊔ v) := Iff.rfl
+
 theorem isFlat_iff_forall_gt (M : QPolymatroid F E) (X : Submodule F E) :
     M.IsFlat X ↔ ∀ Y : Submodule F E, X < Y → M.rk X < M.rk Y := by
   refine ⟨fun h Y hXY ↦ ?_, fun h v _ hvX ↦
@@ -353,6 +403,7 @@ theorem isFlat_iff_forall_gt (M : QPolymatroid F E) (X : Submodule F E) :
   exact (h (F ∙ y) (finrank_span_singleton fun h0 ↦ hyX (h0 ▸ X.zero_mem))
     fun hle ↦ hyX (hle (mem_span_singleton_self y))).trans_le
     (M.rk_mono (sup_le hXY.le (span_le.mpr (Set.singleton_subset_iff.mpr hyY))))
+
 theorem isFlat_iff_forall_notMem (M : QPolymatroid F E) (X : Submodule F E) :
     M.IsFlat X ↔ ∀ x : E, x ∉ X → M.rk X < M.rk (X ⊔ F ∙ x) := by
   rw [isFlat_iff_forall_gt]
@@ -361,23 +412,30 @@ theorem isFlat_iff_forall_notMem (M : QPolymatroid F E) (X : Submodule F E) :
   obtain ⟨x, hxY, hxX⟩ := IsConcreteLE.not_le_iff_exists.mp hXY.not_ge
   exact (h x hxX).trans_le
     (M.rk_mono (sup_le hXY.le (span_le.mpr (Set.singleton_subset_iff.mpr hxY))))
+
 @[simp] theorem isFlat_top (M : QPolymatroid F E) : M.IsFlat ⊤ := fun _ _ hv ↦ absurd le_top hv
 
 /-- The set of `1`-dimensional subspaces whose join with `A` preserves `M.rk A`. -/
 def clLines (M : QPolymatroid F E) (A : Submodule F E) : Set (Submodule F E) :=
   {x : Submodule F E | Module.finrank F x = 1 ∧ M.rk (A ⊔ x) = M.rk A}
+
 theorem clLines_def (M : QPolymatroid F E) (A : Submodule F E) :
     M.clLines A = {x : Submodule F E | Module.finrank F x = 1 ∧ M.rk (A ⊔ x) = M.rk A} := by rfl
+
 @[simp] theorem mem_clLines_iff (M : QPolymatroid F E) (A x : Submodule F E) :
     x ∈ M.clLines A ↔ Module.finrank F x = 1 ∧ M.rk (A ⊔ x) = M.rk A := Iff.rfl
+
 theorem lines_le_subset_clLines (M : QPolymatroid F E) (A : Submodule F E) :
     {x : Submodule F E | Module.finrank F x = 1 ∧ x ≤ A} ⊆ M.clLines A :=
   fun _ ⟨h1, hxA⟩ ↦ ⟨h1, by rw [sup_eq_left.mpr hxA]⟩
+
 /-- The closure `M.closure A` of `A` in `M`, defined as `sSup (M.clLines A)`. -/
 noncomputable def closure (M : QPolymatroid F E) (A : Submodule F E) : Submodule F E :=
   sSup (M.clLines A)
+
 theorem closure_def (M : QPolymatroid F E) (A : Submodule F E) :
     M.closure A = sSup (M.clLines A) := by rfl
+
 private noncomputable def rankClosureSubmodule (M : QPolymatroid F E) (A : Submodule F E) :
     Submodule F E where
   carrier := {a : E | M.rk (A ⊔ F ∙ a) = M.rk A}
@@ -410,23 +468,29 @@ private lemma closure_eq_rankClosureSubmodule (M : QPolymatroid F E) (A : Submod
     · have hle : F ∙ a ≤ M.closure A :=
         le_sSup (⟨finrank_span_singleton ha0, ha⟩ : (F ∙ a) ∈ M.clLines A)
       exact hle (mem_span_singleton_self a)
+
 @[simp] theorem mem_closure_iff (M : QPolymatroid F E) (A : Submodule F E) (a : E) :
     a ∈ M.closure A ↔ M.rk (A ⊔ F ∙ a) = M.rk A := by rw [closure_eq_rankClosureSubmodule]; rfl
+
 theorem le_closure (M : QPolymatroid F E) (A : Submodule F E) : A ≤ M.closure A := fun a ha ↦ by
   rw [mem_closure_iff, sup_eq_left.mpr (span_le.mpr (Set.singleton_subset_iff.mpr ha))]
+
 theorem closure_mono (M : QPolymatroid F E) : Monotone M.closure := fun A B hAB a ha ↦ by
   rw [mem_closure_iff] at ha ⊢; exact M.rk_sup_of_le hAB ha
+
 @[simp] theorem rk_closure (M : QPolymatroid F E) (A : Submodule F E) :
     M.rk (M.closure A) = M.rk A := by
   have h := M.rk_sup_eq_of_forall_mem (V := A) (W := M.closure A)
     fun a ha ↦ (M.mem_closure_iff A a).mp ha
   rwa [sup_eq_right.mpr (M.le_closure A)] at h
+
 @[simp] theorem closure_idem (M : QPolymatroid F E) (A : Submodule F E) :
     M.closure (M.closure A) = M.closure A := by
   refine le_antisymm (fun a ha ↦ ?_) (M.le_closure _)
   rw [mem_closure_iff, M.rk_closure] at ha; rw [mem_closure_iff]
   linarith [M.rk_mono (sup_le_sup_right (M.le_closure A) (F ∙ a)),
     M.rk_mono (le_sup_left : A ≤ A ⊔ F ∙ a)]
+
 theorem isFlat_iff_clLines_eq (M : QPolymatroid F E) (U : Submodule F E) :
     M.IsFlat U ↔ M.clLines U = {x : Submodule F E | Module.finrank F x = 1 ∧ x ≤ U} := by
   refine ⟨fun h ↦ Set.Subset.antisymm (fun x ⟨hx1, hrx⟩ ↦ ⟨hx1, ?_⟩)
@@ -434,6 +498,7 @@ theorem isFlat_iff_clLines_eq (M : QPolymatroid F E) (U : Submodule F E) :
   · by_contra hxU; linarith [h x hx1 hxU]
   · refine lt_of_le_of_ne (M.rk_mono le_sup_left) fun hrev ↦ hvU ?_
     have hvmem : v ∈ M.clLines U := ⟨hv1, hrev.symm⟩; rw [heq] at hvmem; exact hvmem.2
+
 theorem isFlat_iff_closure_eq (M : QPolymatroid F E) (U : Submodule F E) :
     M.IsFlat U ↔ M.closure U = U := by
   rw [isFlat_iff_forall_notMem]
@@ -441,11 +506,14 @@ theorem isFlat_iff_closure_eq (M : QPolymatroid F E) (U : Submodule F E) :
   · by_contra haU; rw [mem_closure_iff] at ha; linarith [h a haU]
   · refine lt_of_le_of_ne (M.rk_mono le_sup_left) fun hrev ↦ ha ?_
     rw [← h, mem_closure_iff]; exact hrev.symm
+
 @[simp] theorem isFlat_closure (M : QPolymatroid F E) (A : Submodule F E) :
     M.IsFlat (M.closure A) := (M.isFlat_iff_closure_eq _).mpr (M.closure_idem A)
+
 /-- Bundled `ClosureOperator` on `Submodule F E` induced by `M.closure`. -/
 noncomputable def closureOperator (M : QPolymatroid F E) : ClosureOperator (Submodule F E) :=
   ClosureOperator.mk' M.closure M.closure_mono M.le_closure fun A ↦ (M.closure_idem A).le
+
 @[simp] theorem closureOperator_apply (M : QPolymatroid F E) (A : Submodule F E) :
     M.closureOperator A = M.closure A := by rfl
 
@@ -454,19 +522,25 @@ def IsCyclic (M : QPolymatroid F E) (X : Submodule F E) : Prop :=
   ∀ H ≤ X, Module.finrank F H + 1 = Module.finrank F X →
     M.rk X = M.rk H ∨ (0 < M.rk X - M.rk H ∧
       ∃ a : Submodule F E, Module.finrank F a = 1 ∧ a ≤ X ∧ ¬ a ≤ H ∧ M.rk X - M.rk H < M.rk a)
+
 theorem isCyclic_def (M : QPolymatroid F E) (X : Submodule F E) :
     M.IsCyclic X ↔ ∀ H ≤ X, Module.finrank F H + 1 = Module.finrank F X →
       M.rk X = M.rk H ∨ (0 < M.rk X - M.rk H ∧
         ∃ a : Submodule F E,
           Module.finrank F a = 1 ∧ a ≤ X ∧ ¬ a ≤ H ∧ M.rk X - M.rk H < M.rk a) := Iff.rfl
+
 @[simp] theorem isCyclic_bot (M : QPolymatroid F E) : M.IsCyclic ⊥ := by
   intro H _ hdim; rw [finrank_bot] at hdim; omega
+
 /-- A subspace `X` is a cyclic flat of `M` if it is both a flat and cyclic in `M`. -/
 def IsCyclicFlat (M : QPolymatroid F E) (X : Submodule F E) : Prop := M.IsFlat X ∧ M.IsCyclic X
+
 theorem isCyclicFlat_def (M : QPolymatroid F E) (X : Submodule F E) :
     M.IsCyclicFlat X ↔ M.IsFlat X ∧ M.IsCyclic X := Iff.rfl
+
 /-- A $q$-polymatroid `M` is full if `⊥` is a flat and `⊤` is cyclic. -/
 def IsFull (M : QPolymatroid F E) : Prop := M.IsFlat ⊥ ∧ M.IsCyclic ⊤
+
 theorem isFull_def (M : QPolymatroid F E) : M.IsFull ↔ M.IsFlat ⊥ ∧ M.IsCyclic ⊤ := Iff.rfl
 end CoreTheory
 
@@ -491,16 +565,20 @@ namespace Equiv
 omit [FiniteDimensional F E₁] [FiniteDimensional F E₂] in
 private lemma map_map_symm (e : E₁ ≃ₗ[F] E₂) (W : Submodule F E₂) :
     (W.map e.symm.toLinearMap).map e.toLinearMap = W := by rw [← Submodule.map_comp]; ext x; simp
+
 @[simp] theorem map_rk {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂}
     (e : M₁.Equiv M₂) (V : Submodule F E₁) :
     M₂.rk (V.map e.toLinearEquiv.toLinearMap) = M₁.rk V := e.map_rk' V
+
 /-- Reflexive $q$-polymatroid equivalence on `M`. -/
 def refl (M : QPolymatroid F E) : M.Equiv M := ⟨LinearEquiv.refl F E, fun V ↦ by simp⟩
+
 /-- Symmetric $q$-polymatroid equivalence. -/
 def symm {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂} (e : M₁.Equiv M₂) : M₂.Equiv M₁ :=
   ⟨e.toLinearEquiv.symm, fun W ↦ by
     have h := e.map_rk (W.map e.toLinearEquiv.symm.toLinearMap)
     rw [map_map_symm] at h; exact h.symm⟩
+
 /-- Transitive composition of $q$-polymatroid equivalences. -/
 def trans {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂} {M₃ : QPolymatroid F E₃}
     (e₁ : M₁.Equiv M₂) (e₂ : M₂.Equiv M₃) : M₁.Equiv M₃ :=
@@ -521,12 +599,15 @@ namespace LatticeEquiv
 @[simp] theorem map_rk {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂}
     (φ : M₁.LatticeEquiv M₂) (V : Submodule F E₁) :
     M₂.rk (φ.toOrderIso V) = M₁.rk V := φ.map_rk' V
+
 /-- Reflexive lattice equivalence on `M`. -/
 def refl (M : QPolymatroid F E) : M.LatticeEquiv M := ⟨OrderIso.refl _, fun _ ↦ rfl⟩
+
 /-- Symmetric lattice equivalence. -/
 def symm {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂} (φ : M₁.LatticeEquiv M₂) :
     M₂.LatticeEquiv M₁ :=
   ⟨φ.toOrderIso.symm, fun W ↦ by have h := φ.map_rk (φ.toOrderIso.symm W); simpa using h.symm⟩
+
 /-- Transitive composition of lattice equivalences. -/
 def trans {M₁ : QPolymatroid F E₁} {M₂ : QPolymatroid F E₂} {M₃ : QPolymatroid F E₃}
     (φ₁ : M₁.LatticeEquiv M₂) (φ₂ : M₂.LatticeEquiv M₃) : M₁.LatticeEquiv M₃ :=
@@ -563,28 +644,37 @@ noncomputable def toQPolymatroid (M : QMatroid F E) : Combinatorics.QPolymatroid
   rk_submodular V W := by
     have h := M.rk_submodular V W
     exact_mod_cast (by omega : M.rk (V ⊓ W) + M.rk (V ⊔ W) ≤ M.rk V + M.rk W)
+
 @[simp] theorem toQPolymatroid_rk (M : QMatroid F E) (V : Submodule F E) :
     M.toQPolymatroid.rk V = (M.rk V : ℝ) := by rfl
+
 @[simp] theorem toQPolymatroid_rank (M : QMatroid F E) :
     M.toQPolymatroid.rank = (M.rank : ℝ) := by rfl
+
 theorem toQPolymatroid_injective : Function.Injective (toQPolymatroid (F := F) (E := E)) :=
   fun _ _ h ↦ ext_rk fun V ↦ by simpa using congrArg (fun P ↦ P.rk V) h
+
 theorem toQPolymatroid_isDenominator_one (M : QMatroid F E) :
     M.toQPolymatroid.IsDenominator 1 := ⟨one_pos, fun X ↦ ⟨M.rk X, by simp⟩⟩
+
 @[simp] theorem toQPolymatroid_isStrongIndep_iff (M : QMatroid F E) (I : Submodule F E) :
     M.toQPolymatroid.IsStrongIndep I ↔ M.IsIndep I := by
   rw [Combinatorics.QPolymatroid.isStrongIndep_def, isIndep_def, toQPolymatroid_rk, Nat.cast_inj]
+
 @[simp] theorem toQPolymatroid_isMuIndep_one_iff (M : QMatroid F E) (I : Submodule F E) :
     M.toQPolymatroid.IsMuIndep 1 I ↔ M.IsIndep I := by
   rw [Combinatorics.QPolymatroid.isMuIndep_one_iff, toQPolymatroid_isStrongIndep_iff]
+
 @[simp] theorem toQPolymatroid_isFlat_iff (M : QMatroid F E) (X : Submodule F E) :
     M.toQPolymatroid.IsFlat X ↔ M.IsFlat X := by
   simp only [Combinatorics.QPolymatroid.isFlat_iff_forall_notMem, isFlat_def, toQPolymatroid_rk,
     Nat.cast_lt]
+
 @[simp] theorem toQPolymatroid_closure (M : QMatroid F E) (X : Submodule F E) :
     M.toQPolymatroid.closure X = M.closure X := by
   ext a; simp only [Combinatorics.QPolymatroid.mem_closure_iff, mem_closure_iff, toQPolymatroid_rk,
     Nat.cast_inj]
+
 @[simp] theorem toQPolymatroid_isCyclic_iff (M : QMatroid F E) (X : Submodule F E) :
     M.toQPolymatroid.IsCyclic X ↔ M.IsCyclic X := by
   rw [Combinatorics.QPolymatroid.isCyclic_def, isCyclic_iff_forall_codim_one]
@@ -646,10 +736,12 @@ private lemma isOpen_iff_isCyclic_divRing (M : QMatroid F E) (V : Submodule F E)
       (by rwa [sup_eq_right.mpr hBH] : x ∉ B ⊔ H)
     rw [inf_eq_left.mpr hBH] at hinfDH
     exact hC.1 (hBind.mono (hinfDH ▸ le_inf hCD hCH))
+
 @[simp] theorem toQPolymatroid_isCyclicFlat_iff (M : QMatroid F E) (X : Submodule F E) :
     M.toQPolymatroid.IsCyclicFlat X ↔ M.IsCyclicFlat X := by
   rw [Combinatorics.QPolymatroid.isCyclicFlat_def, isCyclicFlat_def, toQPolymatroid_isFlat_iff,
     toQPolymatroid_isCyclic_iff, isOpen_iff_isCyclic_divRing]
+
 theorem existsUnique_toQPolymatroid_eq {P : Combinatorics.QPolymatroid F E}
     (hP : ∀ X : Submodule F E, ∃ k : ℕ, P.rk X = k) :
     ∃! M : QMatroid F E, M.toQPolymatroid = P := by
@@ -661,6 +753,7 @@ theorem existsUnique_toQPolymatroid_eq {P : Combinatorics.QPolymatroid F E}
   have h := P.rk_submodular V W; rw [hr (V ⊓ W), hr (V ⊔ W), hr V, hr W] at h
   have hnat : r (V ⊓ W) + r (V ⊔ W) ≤ r V + r W := by exact_mod_cast h
   omega
+
 theorem existsUnique_of_isDenominator_one {P : Combinatorics.QPolymatroid F E}
     (hP : P.IsDenominator 1) : ∃! M : QMatroid F E, M.toQPolymatroid = P :=
   existsUnique_toQPolymatroid_eq (P.isDenominator_one_iff.mp hP)
@@ -672,22 +765,28 @@ noncomputable def halfUniformFreeZMod2 :
     Combinatorics.QPolymatroid (ZMod 2) (Fin 2 → ZMod 2) :=
   ((uniform (ZMod 2) (Fin 2 → ZMod 2) 1).toQPolymatroid).convComb
     ((free (ZMod 2) (Fin 2 → ZMod 2)).toQPolymatroid) (1 / 2) (by norm_num) (by norm_num)
+
 private lemma zmod2_e0_ne_zero : (![1, 0] : Fin 2 → ZMod 2) ≠ 0 :=
   fun h ↦ by have h0 := congrFun h 0; simp at h0
+
 private lemma zmod2_e1_ne_zero : (![0, 1] : Fin 2 → ZMod 2) ≠ 0 :=
   fun h ↦ by have h1 := congrFun h 1; simp at h1
+
 private lemma zmod2_e1_notMem_span_e0 :
     (![0, 1] : Fin 2 → ZMod 2) ∉ (ZMod 2) ∙ (![1, 0] : Fin 2 → ZMod 2) := by
   intro h; rcases Submodule.mem_span_singleton.mp h with ⟨c, hc⟩
   have h1 := congrFun hc 1; simp at h1
+
 private lemma halfUniformFreeZMod2_rk_of_finrank_one
     {V : Submodule (ZMod 2) (Fin 2 → ZMod 2)} (hV : Module.finrank (ZMod 2) V = 1) :
     halfUniformFreeZMod2.rk V = 1 := by
   simp only [halfUniformFreeZMod2, Combinatorics.QPolymatroid.convComb_rk_apply,
     toQPolymatroid_rk, uniform_rk_apply, free_def, hV, Module.finrank_fin_fun]; norm_num
+
 theorem halfUniformFreeZMod2_rank : halfUniformFreeZMod2.rank = 3 / 2 := by
   simp only [halfUniformFreeZMod2, Combinatorics.QPolymatroid.convComb_rank, toQPolymatroid_rank,
     uniform_rank, free_def, Module.finrank_fin_fun]; norm_num
+
 private lemma halfUniformFreeZMod2_cases (X : Submodule (ZMod 2) (Fin 2 → ZMod 2)) :
     (Module.finrank (ZMod 2) X = 0 ∧ halfUniformFreeZMod2.rk X = 0) ∨
       (Module.finrank (ZMod 2) X = 1 ∧ halfUniformFreeZMod2.rk X = 1) ∨
@@ -700,15 +799,18 @@ private lemma halfUniformFreeZMod2_cases (X : Submodule (ZMod 2) (Fin 2 → ZMod
   · right; right
     have htop : X = ⊤ := Submodule.eq_top_of_finrank_eq (by rw [hdim, Module.finrank_fin_fun])
     exact ⟨rfl, by rw [htop, Combinatorics.QPolymatroid.rk_top, halfUniformFreeZMod2_rank]⟩
+
 theorem halfUniformFreeZMod2_not_isDenominator_one :
     ¬ halfUniformFreeZMod2.IsDenominator 1 := by
   rw [Combinatorics.QPolymatroid.isDenominator_one_iff]; rintro h; obtain ⟨k, hk⟩ := h ⊤
   rw [Combinatorics.QPolymatroid.rk_top, halfUniformFreeZMod2_rank] at hk
   have hnat : 2 * k = 3 := by exact_mod_cast (by linarith : (2 : ℝ) * (k : ℝ) = 3)
   omega
+
 theorem not_exists_toQPolymatroid_eq_halfUniformFreeZMod2 :
     ¬ ∃ M : QMatroid (ZMod 2) (Fin 2 → ZMod 2), M.toQPolymatroid = halfUniformFreeZMod2 :=
   fun ⟨M, hM⟩ ↦ halfUniformFreeZMod2_not_isDenominator_one (hM ▸ M.toQPolymatroid_isDenominator_one)
+
 theorem halfUniformFreeZMod2_isPrincipalDenominator_two :
     halfUniformFreeZMod2.IsPrincipalDenominator 2 := by
   refine ⟨⟨by norm_num, fun X ↦ ?_⟩, fun μ hμ ↦ ?_⟩
@@ -725,6 +827,7 @@ theorem halfUniformFreeZMod2_isPrincipalDenominator_two :
     have hmne1 : m ≠ 1 := fun h1 ↦
       halfUniformFreeZMod2_not_isDenominator_one (by subst h1; simpa using hμ)
     exact_mod_cast (by omega : 2 ≤ m)
+
 theorem halfUniformFreeZMod2_isFull : halfUniformFreeZMod2.IsFull := by
   refine ⟨fun v hv1 _ ↦ ?_, fun H _ hdim ↦ ?_⟩
   · rw [bot_sup_eq, Combinatorics.QPolymatroid.rk_bot,
@@ -744,6 +847,7 @@ theorem halfUniformFreeZMod2_isFull : halfUniformFreeZMod2.IsFull := by
       have hle := Submodule.finrank_mono (sup_le hle0 hle1)
       rw [Submodule.finrank_sup_span_singleton zmod2_e1_notMem_span_e0, h0] at hle; omega
     · exact ⟨L₀, h0, le_top, hle0, by rw [halfUniformFreeZMod2_rk_of_finrank_one h0]; norm_num⟩
+
 theorem halfUniformFreeZMod2_isMuCircuit_one_top :
     halfUniformFreeZMod2.IsMuCircuit 1 ⊤ := by
   refine ⟨fun h ↦ ?_, fun J hJ ↦ ?_⟩
@@ -757,6 +861,7 @@ theorem halfUniformFreeZMod2_isMuCircuit_one_top :
     · rw [hr, hd, Nat.cast_zero]
     · rw [hr, hd, Nat.cast_one]
     · omega
+
 theorem halfUniformFreeZMod2_isMuIndep_two_top :
     halfUniformFreeZMod2.IsMuIndep 2 ⊤ := fun J _ ↦ by
   rcases halfUniformFreeZMod2_cases J with ⟨hd, hr⟩ | ⟨hd, hr⟩ | ⟨hd, hr⟩ <;>

@@ -641,21 +641,27 @@ private structure AlgMatrixCarrier {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ
 
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : Zero (AlgMatrixCarrier φ) := ⟨⟨0⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : Add (AlgMatrixCarrier φ) :=
   ⟨fun v w ↦ ⟨v.toVec + w.toVec⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : Neg (AlgMatrixCarrier φ) :=
   ⟨fun v ↦ ⟨-v.toVec⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : Sub (AlgMatrixCarrier φ) :=
   ⟨fun v w ↦ ⟨v.toVec - w.toVec⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : SMul ℕ (AlgMatrixCarrier φ) :=
   ⟨fun n v ↦ ⟨n • v.toVec⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : SMul ℤ (AlgMatrixCarrier φ) :=
   ⟨fun z v ↦ ⟨z • v.toVec⟩⟩
+
 private instance {K : Type*} [Ring K] [Algebra ℝ K] {d : ℕ}
     {φ : K →ₐ[ℝ] Matrix (Fin d) (Fin d) ℝ} : SMul ℝ (AlgMatrixCarrier φ) :=
   ⟨fun r v ↦ ⟨r • v.toVec⟩⟩

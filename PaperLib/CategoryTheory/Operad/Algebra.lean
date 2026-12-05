@@ -67,13 +67,16 @@ variable {C : Type u} [SymmetricMulticategory.{v, u} C] (X : C)
 /-- Unfolding of the operation types of `ofMulticategoryEnd X`. -/
 lemma ofMulticategoryEnd_op (I : Type) [Finite I] :
     (ofMulticategoryEnd X).Op I = SymmetricMulticategory.Multihom (fun _ : I ↦ X) X := rfl
+
 /-- The unit operation of `ofMulticategoryEnd X` is `SymmetricMulticategory.id X`. -/
 @[simp, grind =] lemma ofMulticategoryEnd_unit :
     (ofMulticategoryEnd X).unit = SymmetricMulticategory.id X := rfl
+
 /-- Reindexing in `ofMulticategoryEnd X` is `SymmetricMulticategory.reindex`. -/
 @[simp, grind =] lemma ofMulticategoryEnd_reindex {I I' : Type} [Finite I] [Finite I']
     (e : I' ≃ I) (θ : (ofMulticategoryEnd X).Op I) :
     (ofMulticategoryEnd X).reindex e θ = SymmetricMulticategory.reindex e θ := rfl
+
 /-- Simultaneous composition in `ofMulticategoryEnd X` is `SymmetricMulticategory.comp`. -/
 @[simp, grind =] lemma ofMulticategoryEnd_comp {I : Type} [Finite I]
     {J : I → Type} [∀ i, Finite (J i)]
@@ -97,6 +100,7 @@ private lemma operad_ext {O₁ O₂ : Operad.{v}}
   obtain rfl : @c₁ = @c₂ := funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ funext fun _ ↦
     funext fun θ ↦ funext fun φ ↦ eq_of_heq (hcomp θ θ φ φ HEq.rfl fun _ ↦ HEq.rfl)
   rfl
+
 /-- On `C = Type v`, the multicategorical endomorphism operad `ofMulticategoryEnd X` coincides
 literally with the set-theoretic endomorphism operad `typeEnd X`. -/
 theorem ofMulticategoryEnd_type_eq (X : Type v) : ofMulticategoryEnd X = typeEnd X :=
@@ -112,6 +116,7 @@ theorem ofMulticategoryEnd_type_eq (X : Type v) : ofMulticategoryEnd X = typeEnd
       cases hθ
       obtain rfl : φ₁ = φ₂ := funext fun i ↦ eq_of_heq (hφ i)
       exact HEq.rfl)
+
 /-- Canonical operad isomorphism `ofMulticategoryEnd X ≅ typeEnd X` for any `X : Type v`, acting as
 the identity on every `I`-ary operation space `(I → X) → X`. -/
 def ofMulticategoryEndTypeIso (X : Type v) : ofMulticategoryEnd X ≅ typeEnd X :=
@@ -119,6 +124,7 @@ def ofMulticategoryEndTypeIso (X : Type v) : ofMulticategoryEnd X ≅ typeEnd X 
     (fun e θ ↦ funext fun x ↦ congrArg θ <| funext fun i ↦ by
       obtain ⟨i', rfl⟩ := e.surjective i; simp)
     (fun _ _ ↦ rfl)
+
 /-- Forward component evaluation of `ofMulticategoryEndTypeIso X`. -/
 @[simp, grind =] lemma ofMulticategoryEndTypeIso_hom_app (X : Type v) {I : Type} [Finite I]
     (θ : (ofMulticategoryEnd X).Op I) : (ofMulticategoryEndTypeIso X).hom.app θ = θ := rfl

@@ -155,42 +155,55 @@ theorem ext {D₁ D₂ : BimoduleDerivation ι M} (h : ∀ a : A, D₁ a = D₂ 
   DFunLike.ext D₁ D₂ h
 
 protected theorem map_zero (D : BimoduleDerivation ι M) : D 0 = 0 := _root_.map_zero D
+
 protected theorem map_add (D : BimoduleDerivation ι M) (x y : A) : D (x + y) = D x + D y :=
   _root_.map_add D x y
+
 protected theorem map_neg (D : BimoduleDerivation ι M) (x : A) : D (-x) = -D x := _root_.map_neg D x
+
 protected theorem map_sub (D : BimoduleDerivation ι M) (x y : A) : D (x - y) = D x - D y :=
   _root_.map_sub D x y
+
 @[simp] theorem map_mul (D : BimoduleDerivation ι M) (x y : A) :
     D (x * y) = op y • D x + x • D y := D.map_mul' x y
+
 @[simp] theorem map_base (D : BimoduleDerivation ι M) (b : B) : D (ι b) = 0 := D.map_base' b
+
 @[simp] theorem map_one (D : BimoduleDerivation ι M) : D 1 = 0 := by simpa using D.map_base 1
+
 /-- Left `B`-linearity of a `B`-relative bimodule derivation. -/
 theorem map_base_mul (D : BimoduleDerivation ι M) (b : B) (x : A) : D (ι b * x) = ι b • D x := by
   simp
+
 /-- Right `B`-linearity of a `B`-relative bimodule derivation. -/
 theorem map_mul_base (D : BimoduleDerivation ι M) (x : A) (b : B) :
     D (x * ι b) = op (ι b) • D x := by simp
 
 instance : Zero (BimoduleDerivation ι M) := ⟨⟨0, fun _ _ ↦ by simp, fun _ ↦ rfl⟩⟩
+
 instance : Add (BimoduleDerivation ι M) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toAddMonoidHom + D₂.toAddMonoidHom, fun x y ↦ by
     change D₁ (x * y) + D₂ (x * y) = op y • (D₁ x + D₂ x) + x • (D₁ y + D₂ y)
     rw [D₁.map_mul, D₂.map_mul, smul_add, smul_add]; abel,
     fun b ↦ by change D₁ (ι b) + D₂ (ι b) = 0; rw [D₁.map_base, D₂.map_base, add_zero]⟩⟩
+
 instance : Neg (BimoduleDerivation ι M) :=
   ⟨fun D ↦ ⟨-D.toAddMonoidHom, fun x y ↦ by
     change -(D (x * y)) = op y • (-D x) + x • (-D y); rw [D.map_mul, smul_neg, smul_neg, neg_add],
     fun b ↦ by change -(D (ι b)) = 0; rw [D.map_base, neg_zero]⟩⟩
+
 instance : Sub (BimoduleDerivation ι M) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toAddMonoidHom - D₂.toAddMonoidHom, fun x y ↦ by
     change D₁ (x * y) - D₂ (x * y) = op y • (D₁ x - D₂ x) + x • (D₁ y - D₂ y)
     rw [D₁.map_mul, D₂.map_mul, smul_sub, smul_sub]; abel,
     fun b ↦ by change D₁ (ι b) - D₂ (ι b) = 0; rw [D₁.map_base, D₂.map_base, sub_self]⟩⟩
+
 instance : SMul ℕ (BimoduleDerivation ι M) :=
   ⟨fun n D ↦ ⟨n • D.toAddMonoidHom, fun x y ↦ by
     change n • D (x * y) = op y • (n • D x) + x • (n • D y)
     rw [D.map_mul, smul_add, smul_comm n (op y), smul_comm n x],
     fun b ↦ by change n • D (ι b) = 0; rw [D.map_base, smul_zero]⟩⟩
+
 instance : SMul ℤ (BimoduleDerivation ι M) :=
   ⟨fun z D ↦ ⟨z • D.toAddMonoidHom, fun x y ↦ by
     change z • D (x * y) = op y • (z • D x) + x • (z • D y)
@@ -198,9 +211,12 @@ instance : SMul ℤ (BimoduleDerivation ι M) :=
     fun b ↦ by change z • D (ι b) = 0; rw [D.map_base, smul_zero]⟩⟩
 
 @[simp] theorem zero_apply (a : A) : (0 : BimoduleDerivation ι M) a = 0 := by rfl
+
 @[simp] theorem add_apply (D₁ D₂ : BimoduleDerivation ι M) (a : A) :
     (D₁ + D₂) a = D₁ a + D₂ a := by rfl
+
 @[simp] theorem neg_apply (D : BimoduleDerivation ι M) (a : A) : (-D) a = -D a := by rfl
+
 @[simp] theorem sub_apply (D₁ D₂ : BimoduleDerivation ι M) (a : A) :
     (D₁ - D₂) a = D₁ a - D₂ a := by rfl
 
@@ -283,21 +299,31 @@ theorem ext {D₁ D₂ : BDerivation ι} (h : ∀ a : A, D₁ a = D₂ a) : D₁
   DFunLike.ext D₁ D₂ h
 
 protected theorem map_zero (D : BDerivation ι) : D 0 = 0 := _root_.map_zero D
+
 protected theorem map_add (D : BDerivation ι) (x y : A) : D (x + y) = D x + D y :=
   _root_.map_add D x y
+
 protected theorem map_neg (D : BDerivation ι) (x : A) : D (-x) = -D x := _root_.map_neg D x
+
 protected theorem map_sub (D : BDerivation ι) (x y : A) : D (x - y) = D x - D y :=
   _root_.map_sub D x y
+
 @[simp] theorem map_mul (D : BDerivation ι) (x y : A) : D (x * y) = D x * y + x * D y :=
   D.map_mul' x y
+
 @[simp] theorem map_base (D : BDerivation ι) (b : B) : D (ι b) = 0 := D.map_base' b
+
 @[simp] theorem map_one (D : BDerivation ι) : D 1 = 0 := by simpa using D.map_base 1
+
 @[simp] theorem map_natCast (D : BDerivation ι) (n : ℕ) : D (n : A) = 0 := by
   simpa using D.map_base (n : B)
+
 @[simp] theorem map_intCast (D : BDerivation ι) (z : ℤ) : D (z : A) = 0 := by
   simpa using D.map_base (z : B)
+
 /-- Left `B`-linearity of a `B`-relative derivation `A → A`. -/
 theorem map_base_mul (D : BDerivation ι) (b : B) (x : A) : D (ι b * x) = ι b * D x := by simp
+
 /-- Right `B`-linearity of a `B`-relative derivation `A → A`. -/
 theorem map_mul_base (D : BDerivation ι) (x : A) (b : B) : D (x * ι b) = D x * ι b := by simp
 
@@ -315,25 +341,30 @@ theorem map_pow (D : BDerivation ι) (a : A) (n : ℕ) :
     · simp
 
 instance : Zero (BDerivation ι) := ⟨⟨0, fun _ _ ↦ by simp, fun _ ↦ rfl⟩⟩
+
 instance : Add (BDerivation ι) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toAddMonoidHom + D₂.toAddMonoidHom, fun x y ↦ by
     change D₁ (x * y) + D₂ (x * y) = (D₁ x + D₂ x) * y + x * (D₁ y + D₂ y)
     rw [D₁.map_mul, D₂.map_mul, add_mul, mul_add]; abel,
     fun b ↦ by change D₁ (ι b) + D₂ (ι b) = 0; rw [D₁.map_base, D₂.map_base, add_zero]⟩⟩
+
 instance : Neg (BDerivation ι) :=
   ⟨fun D ↦ ⟨-D.toAddMonoidHom, fun x y ↦ by
     change -(D (x * y)) = (-D x) * y + x * (-D y); rw [D.map_mul, neg_mul, mul_neg, neg_add],
     fun b ↦ by change -(D (ι b)) = 0; rw [D.map_base, neg_zero]⟩⟩
+
 instance : Sub (BDerivation ι) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toAddMonoidHom - D₂.toAddMonoidHom, fun x y ↦ by
     change D₁ (x * y) - D₂ (x * y) = (D₁ x - D₂ x) * y + x * (D₁ y - D₂ y)
     rw [D₁.map_mul, D₂.map_mul, sub_mul, mul_sub]; abel,
     fun b ↦ by change D₁ (ι b) - D₂ (ι b) = 0; rw [D₁.map_base, D₂.map_base, sub_self]⟩⟩
+
 instance : SMul ℕ (BDerivation ι) :=
   ⟨fun n D ↦ ⟨n • D.toAddMonoidHom, fun x y ↦ by
     change n • D (x * y) = (n • D x) * y + x * (n • D y)
     rw [D.map_mul, nsmul_add, smul_mul_assoc, mul_smul_comm],
     fun b ↦ by change n • D (ι b) = 0; rw [D.map_base, smul_zero]⟩⟩
+
 instance : SMul ℤ (BDerivation ι) :=
   ⟨fun z D ↦ ⟨z • D.toAddMonoidHom, fun x y ↦ by
     change z • D (x * y) = (z • D x) * y + x * (z • D y)
@@ -341,8 +372,11 @@ instance : SMul ℤ (BDerivation ι) :=
     fun b ↦ by change z • D (ι b) = 0; rw [D.map_base, smul_zero]⟩⟩
 
 @[simp] theorem zero_apply (a : A) : (0 : BDerivation ι) a = 0 := by rfl
+
 @[simp] theorem add_apply (D₁ D₂ : BDerivation ι) (a : A) : (D₁ + D₂) a = D₁ a + D₂ a := by rfl
+
 @[simp] theorem neg_apply (D : BDerivation ι) (a : A) : (-D) a = -D a := by rfl
+
 @[simp] theorem sub_apply (D₁ D₂ : BDerivation ι) (a : A) : (D₁ - D₂) a = D₁ a - D₂ a := by rfl
 
 instance : AddCommGroup (BDerivation ι) :=
@@ -401,6 +435,7 @@ def bDerivationEquivBimodule (ι : B →+* A) : BDerivation ι ≃+ BimoduleDeri
 
 @[simp] theorem bDerivationEquivBimodule_apply (ι : B →+* A) (D : BDerivation ι) (a : A) :
     bDerivationEquivBimodule ι D a = D a := by rfl
+
 @[simp] theorem bDerivationEquivBimodule_symm_apply (ι : B →+* A) (D : BimoduleDerivation ι A)
     (a : A) : (bDerivationEquivBimodule ι).symm D a = D a := by rfl
 
@@ -434,10 +469,15 @@ namespace LeftScalar
 variable (ι : B →+* A)
 
 instance : Zero (LeftScalar ι) := ⟨⟨0⟩⟩
+
 instance : Add (LeftScalar ι) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (LeftScalar ι) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (LeftScalar ι) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (LeftScalar ι) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (LeftScalar ι) := ⟨fun z x ↦ ⟨z • x.val⟩⟩
 
 instance : AddCommGroup (LeftScalar ι) :=
@@ -855,6 +895,7 @@ def bDerivationEquivDerivation : BDerivation (algebraMap B A) ≃+ Derivation B 
 
 @[simp] theorem bDerivationEquivDerivation_apply (D : BDerivation (algebraMap B A)) (a : A) :
     bDerivationEquivDerivation D a = D a := by rfl
+
 @[simp] theorem bDerivationEquivDerivation_symm_apply (D : Derivation B A A) (a : A) :
     bDerivationEquivDerivation.symm D a = D a := by rfl
 
@@ -1225,6 +1266,7 @@ theorem isWeaklySeparable_monoidAlgebra_int_zmodTwo :
   rw [hcard]; exact mem_nonZeroDivisors_of_ne_zero (by norm_num)
 
 private def ZModTwoAugMod : Type := ZMod 2
+
 private instance : AddCommGroup ZModTwoAugMod := inferInstanceAs (AddCommGroup (ZMod 2))
 
 private noncomputable def zmodTwoAugHom : MonoidAlgebra ℤ (Multiplicative (ZMod 2)) →+* ZMod 2 :=

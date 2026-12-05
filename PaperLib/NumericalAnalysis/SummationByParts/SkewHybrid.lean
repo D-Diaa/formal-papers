@@ -184,8 +184,10 @@ theorem quadProj_mulVec_vandermonde {nv np : ℕ} {Vv : Matrix (Fin nv) (Fin np)
 quadrature values to surface quadrature values. -/
 def faceExtrapolate {nf np nv : ℕ} (Vf : Matrix (Fin nf) (Fin np) ℝ)
     (Pv : Matrix (Fin np) (Fin nv) ℝ) : Matrix (Fin nf) (Fin nv) ℝ := Vf * Pv
+
 theorem faceExtrapolate_def {nf np nv : ℕ} (Vf : Matrix (Fin nf) (Fin np) ℝ)
     (Pv : Matrix (Fin np) (Fin nv) ℝ) : faceExtrapolate Vf Pv = Vf * Pv := rfl
+
 @[simp, grind =] theorem faceExtrapolate_apply {nf np nv : ℕ} (Vf : Matrix (Fin nf) (Fin np) ℝ)
     (Pv : Matrix (Fin np) (Fin nv) ℝ) (i : Fin nf) (j : Fin nv) :
     faceExtrapolate Vf Pv i j = ∑ k : Fin np, Vf i k * Pv k j := by
@@ -225,15 +227,19 @@ surface quadrature points. -/
 def combinedVandermonde {nv nf np : ℕ} (Vv : Matrix (Fin nv) (Fin np) ℝ)
     (Vf : Matrix (Fin nf) (Fin np) ℝ) : Matrix (Fin nv ⊕ Fin nf) (Fin np) ℝ :=
   Matrix.fromRows Vv Vf
+
 theorem combinedVandermonde_def {nv nf np : ℕ} (Vv : Matrix (Fin nv) (Fin np) ℝ)
     (Vf : Matrix (Fin nf) (Fin np) ℝ) :
     combinedVandermonde Vv Vf = Matrix.fromRows Vv Vf := rfl
+
 @[simp, grind =] theorem combinedVandermonde_apply_inl {nv nf np : ℕ}
     (Vv : Matrix (Fin nv) (Fin np) ℝ) (Vf : Matrix (Fin nf) (Fin np) ℝ) (i : Fin nv) (j : Fin np) :
     combinedVandermonde Vv Vf (Sum.inl i) j = Vv i j := rfl
+
 @[simp, grind =] theorem combinedVandermonde_apply_inr {nv nf np : ℕ}
     (Vv : Matrix (Fin nv) (Fin np) ℝ) (Vf : Matrix (Fin nf) (Fin np) ℝ) (i : Fin nf) (j : Fin np) :
     combinedVandermonde Vv Vf (Sum.inr i) j = Vf i j := rfl
+
 @[simp, grind =] theorem combinedVandermonde_mulVec {nv nf np : ℕ}
     (Vv : Matrix (Fin nv) (Fin np) ℝ) (Vf : Matrix (Fin nf) (Fin np) ℝ) (p : Fin np → ℝ) :
     combinedVandermonde Vv Vf *ᵥ p = Sum.elim (Vv *ᵥ p) (Vf *ᵥ p) :=
@@ -243,6 +249,7 @@ theorem combinedVandermonde_def {nv nf np : ℕ} (Vv : Matrix (Fin nv) (Fin np) 
 $B^f = W^f \hat{N}^f \hat{J}^f \in \mathbb{R}^{N_q^f \times N_q^f}$. -/
 def surfaceNormalQuad {nf : ℕ} (wf nRef jfRef : Fin nf → ℝ) : Matrix (Fin nf) (Fin nf) ℝ :=
   Matrix.diagonal wf * Matrix.diagonal nRef * Matrix.diagonal jfRef
+
 theorem surfaceNormalQuad_def {nf : ℕ} (wf nRef jfRef : Fin nf → ℝ) :
     surfaceNormalQuad wf nRef jfRef =
       Matrix.diagonal wf * Matrix.diagonal nRef * Matrix.diagonal jfRef := rfl
@@ -426,8 +433,10 @@ section ExactnessAndGCL
 vectors: $Q \vec{1} = \vec{0}$. -/
 def IsExactForConstants {n : Type*} [Fintype n] (Q : Matrix n n ℝ) : Prop :=
   Q *ᵥ (fun _ ↦ 1) = 0
+
 theorem isExactForConstants_def {n : Type*} [Fintype n] (Q : Matrix n n ℝ) :
     IsExactForConstants Q = (Q *ᵥ (fun _ ↦ 1) = 0) := rfl
+
 @[simp, grind =] theorem isExactForConstants_iff {n : Type*} [Fintype n] (Q : Matrix n n ℝ) :
     IsExactForConstants Q ↔ Q *ᵥ (fun _ ↦ 1) = 0 := Iff.rfl
 
@@ -478,6 +487,7 @@ $G_{jk} = \mathrm{diag}(G^v_{jk}, G^f_{jk}) \in
 def metricBlockDiag {nv nf : ℕ} (Gv : Fin nv → ℝ) (Gf : Fin nf → ℝ) :
     Matrix (Fin nv ⊕ Fin nf) (Fin nv ⊕ Fin nf) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal Gv) 0 0 (Matrix.diagonal Gf)
+
 theorem metricBlockDiag_def {nv nf : ℕ} (Gv : Fin nv → ℝ) (Gf : Fin nf → ℝ) :
     metricBlockDiag Gv Gf =
       Matrix.fromBlocks (Matrix.diagonal Gv) 0 0 (Matrix.diagonal Gf) := rfl
@@ -507,9 +517,11 @@ every physical coordinate $j$. -/
 def IsDiscreteGCL {d : ℕ} {n : Type*} [Fintype n]
     (Q : Fin d → Matrix n n ℝ) (G : Fin d → Fin d → n → ℝ) : Prop :=
   ∀ j : Fin d, ∑ k : Fin d, Q k *ᵥ (G j k) = 0
+
 theorem isDiscreteGCL_def {d : ℕ} {n : Type*} [Fintype n]
     (Q : Fin d → Matrix n n ℝ) (G : Fin d → Fin d → n → ℝ) :
     IsDiscreteGCL Q G = (∀ j : Fin d, ∑ k : Fin d, Q k *ᵥ (G j k) = 0) := rfl
+
 @[simp, grind =] theorem isDiscreteGCL_iff {d : ℕ} {n : Type*} [Fintype n]
     (Q : Fin d → Matrix n n ℝ) (G : Fin d → Fin d → n → ℝ) :
     IsDiscreteGCL Q G ↔ ∀ j : Fin d, ∑ k : Fin d, Q k *ᵥ (G j k) = 0 := Iff.rfl
@@ -563,60 +575,78 @@ section Witnesses
 
 /-- Midpoint-like under-integrated two-point volume nodes $[-1/2, 1/2]$ on $[-1, 1]$. -/
 noncomputable def midpointVolNodes : Fin 2 → ℝ := ![-2⁻¹, 2⁻¹]
+
 theorem midpointVolNodes_def : midpointVolNodes = ![-2⁻¹, 2⁻¹] := rfl
+
 @[simp, grind =] theorem midpointVolNodes_apply (i : Fin 2) :
     midpointVolNodes i = if i = 0 then -2⁻¹ else 2⁻¹ := by fin_cases i <;> rfl
 
 /-- Unit volume quadrature weights $[1, 1]$ on $[-1, 1]$ matching total length $2$. -/
 def midpointVolWeights : Fin 2 → ℝ := fun _ ↦ 1
+
 theorem midpointVolWeights_def : midpointVolWeights = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem midpointVolWeights_apply (i : Fin 2) : midpointVolWeights i = 1 := rfl
 
 /-- Unit volume Jacobian $[1, 1]$ on the reference interval $[-1, 1]$. -/
 def midpointVolJacobian : Fin 2 → ℝ := fun _ ↦ 1
+
 theorem midpointVolJacobian_def : midpointVolJacobian = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem midpointVolJacobian_apply (i : Fin 2) : midpointVolJacobian i = 1 := rfl
 
 /-- Outward reference unit normals $[-1, 1]$ at the endpoints $\{-1, 1\}$ of $[-1, 1]$. -/
 def refIntervalFaceNormals : Fin 2 → ℝ := ![-1, 1]
+
 theorem refIntervalFaceNormals_def : refIntervalFaceNormals = ![-1, 1] := rfl
+
 @[simp, grind =] theorem refIntervalFaceNormals_apply (i : Fin 2) :
     refIntervalFaceNormals i = if i = 0 then -1 else 1 := by fin_cases i <;> rfl
 
 /-- Unit surface quadrature weights $[1, 1]$ at the endpoints $\{-1, 1\}$. -/
 def refIntervalFaceWeights : Fin 2 → ℝ := fun _ ↦ 1
+
 theorem refIntervalFaceWeights_def : refIntervalFaceWeights = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem refIntervalFaceWeights_apply (i : Fin 2) :
     refIntervalFaceWeights i = 1 := rfl
 
 /-- Unit reference face Jacobian $[1, 1]$ at the endpoints $\{-1, 1\}$. -/
 def refIntervalFaceJacobian : Fin 2 → ℝ := fun _ ↦ 1
+
 theorem refIntervalFaceJacobian_def : refIntervalFaceJacobian = fun _ ↦ 1 := rfl
+
 @[simp, grind =] theorem refIntervalFaceJacobian_apply (i : Fin 2) :
     refIntervalFaceJacobian i = 1 := rfl
 
 /-- Volume Vandermonde matrix in basis $\{1, \xi\}$ at `midpointVolNodes`. -/
 noncomputable def midpointVolVandermonde : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun n m ↦ if m = 0 then 1 else midpointVolNodes n
+
 theorem midpointVolVandermonde_def :
     midpointVolVandermonde = Matrix.of fun n m ↦ if m = 0 then 1 else midpointVolNodes n := rfl
+
 @[simp, grind =] theorem midpointVolVandermonde_apply (n m : Fin 2) :
     midpointVolVandermonde n m = if m = 0 then 1 else midpointVolNodes n := rfl
 
 /-- Surface Vandermonde matrix in basis $\{1, \xi\}$ at the endpoints $\{-1, 1\}$. -/
 def refIntervalFaceVandermonde : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun n m ↦ if m = 0 then 1 else if n = 0 then -1 else 1
+
 theorem refIntervalFaceVandermonde_def :
     refIntervalFaceVandermonde =
       Matrix.of fun n m ↦ if m = 0 then 1 else if n = 0 then -1 else 1 := rfl
+
 @[simp, grind =] theorem refIntervalFaceVandermonde_apply (n m : Fin 2) :
     refIntervalFaceVandermonde n m = if m = 0 then 1 else if n = 0 then -1 else 1 := rfl
 
 /-- Modal differentiation matrix in basis $\{1, \xi\}$ mapping $c_0 + c_1 \xi \mapsto c_1$. -/
 def linearPolyDiffMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
+
 theorem linearPolyDiffMatrix_def :
     linearPolyDiffMatrix = Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem linearPolyDiffMatrix_apply (i j : Fin 2) :
     linearPolyDiffMatrix i j = if i = 0 ∧ j = 1 then 1 else 0 := rfl
 
@@ -625,11 +655,13 @@ noncomputable def midpointSkewHybridOp : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin
   skewHybridSBPOp midpointVolVandermonde refIntervalFaceVandermonde
     midpointVolWeights refIntervalFaceWeights midpointVolJacobian
     linearPolyDiffMatrix refIntervalFaceNormals refIntervalFaceJacobian
+
 theorem midpointSkewHybridOp_def :
     midpointSkewHybridOp =
       skewHybridSBPOp midpointVolVandermonde refIntervalFaceVandermonde
         midpointVolWeights refIntervalFaceWeights midpointVolJacobian
         linearPolyDiffMatrix refIntervalFaceNormals refIntervalFaceJacobian := rfl
+
 @[simp, grind =] theorem midpointSkewHybridOp_apply (i j : Fin 2 ⊕ Fin 2) :
     midpointSkewHybridOp i j =
       skewHybridSBPOp midpointVolVandermonde refIntervalFaceVandermonde

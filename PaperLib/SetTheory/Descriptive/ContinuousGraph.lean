@@ -47,41 +47,52 @@ variable {X : Type*}
 
 /-- The union of neighborhoods `G.neighborSetUnion U = {y : X | ∃ x ∈ U, G.Adj x y}` of `U`. -/
 def neighborSetUnion (G : SimpleGraph X) (U : Set X) : Set X := {y : X | ∃ x ∈ U, G.Adj x y}
+
 lemma neighborSetUnion_def (G : SimpleGraph X) (U : Set X) :
     G.neighborSetUnion U = {y : X | ∃ x ∈ U, G.Adj x y} := rfl
+
 @[simp, grind =] lemma mem_neighborSetUnion {G : SimpleGraph X} {U : Set X} {y : X} :
     y ∈ G.neighborSetUnion U ↔ ∃ x ∈ U, G.Adj x y := Iff.rfl
+
 lemma neighborSetUnion_eq_biUnion (G : SimpleGraph X) (U : Set X) :
     G.neighborSetUnion U = ⋃ x ∈ U, G.neighborSet x := by ext y; simp [mem_neighborSetUnion]
+
 /-- Monotonicity of `SimpleGraph.neighborSetUnion` in `U`. -/
 @[gcongr] lemma neighborSetUnion_mono {G : SimpleGraph X} {U V : Set X} (h : U ⊆ V) :
     G.neighborSetUnion U ⊆ G.neighborSetUnion V := fun _ ⟨x, hx, hadj⟩ ↦ ⟨x, h hx, hadj⟩
+
 @[simp] lemma neighborSetUnion_empty (G : SimpleGraph X) : G.neighborSetUnion ∅ = ∅ := by
   ext y; simp
+
 @[simp] lemma neighborSetUnion_singleton (G : SimpleGraph X) (x : X) :
     G.neighborSetUnion {x} = G.neighborSet x := by ext y; simp
+
 lemma neighborSetUnion_union (G : SimpleGraph X) (U V : Set X) :
     G.neighborSetUnion (U ∪ V) = G.neighborSetUnion U ∪ G.neighborSetUnion V := by
   ext y; simp only [mem_neighborSetUnion, mem_union]
   exact ⟨fun ⟨x, hx, h⟩ ↦ hx.elim (fun hu ↦ Or.inl ⟨x, hu, h⟩) fun hv ↦ Or.inr ⟨x, hv, h⟩,
     fun h ↦ h.elim (fun ⟨x, hx, ha⟩ ↦ ⟨x, Or.inl hx, ha⟩) fun ⟨x, hx, ha⟩ ↦ ⟨x, Or.inr hx, ha⟩⟩
+
 /-- Compatibility of `SimpleGraph.neighborSetUnion` with arbitrary indexed unions. -/
 lemma neighborSetUnion_iUnion {ι : Sort*} (G : SimpleGraph X) (U : ι → Set X) :
     G.neighborSetUnion (⋃ i, U i) = ⋃ i, G.neighborSetUnion (U i) := by
   ext y; simp only [mem_neighborSetUnion, mem_iUnion]
   exact ⟨fun ⟨x, ⟨i, hx⟩, h⟩ ↦ ⟨i, x, hx, h⟩, fun ⟨i, x, hx, h⟩ ↦ ⟨x, ⟨i, hx⟩, h⟩⟩
+
 /-- Adjacency symmetry: `Disjoint U (G.neighborSetUnion V) ↔ Disjoint (G.neighborSetUnion U) V`. -/
 theorem disjoint_neighborSetUnion_right {G : SimpleGraph X} {U V : Set X} :
     Disjoint U (G.neighborSetUnion V) ↔ Disjoint (G.neighborSetUnion U) V := by
   simp only [Set.disjoint_left, mem_neighborSetUnion]
   exact ⟨fun h y ⟨x, hxU, hxy⟩ hyV ↦ h hxU ⟨y, hyV, hxy.symm⟩,
     fun h x hxU ⟨y, hyV, hyx⟩ ↦ h ⟨x, hxU, hyx.symm⟩ hyV⟩
+
 /-- Subset-of-neighbors duality `{x : X | G.neighborSet x ⊆ V} = (G.neighborSetUnion Vᶜ)ᶜ`. -/
 theorem setOf_neighborSet_subset (G : SimpleGraph X) (V : Set X) :
     {x : X | G.neighborSet x ⊆ V} = (G.neighborSetUnion Vᶜ)ᶜ := by
   ext x; simp only [mem_ofPred_eq, mem_compl_iff, mem_neighborSetUnion]
   exact ⟨fun h ⟨y, hyV, hyx⟩ ↦ hyV (h hyx.symm),
     fun h y hxy ↦ by_contra fun hyV ↦ h ⟨y, hyV, hxy.symm⟩⟩
+
 lemma isIndepSet_iff_disjoint_neighborSetUnion {G : SimpleGraph X} {U : Set X} :
     G.IsIndepSet U ↔ Disjoint U (G.neighborSetUnion U) := by
   rw [Set.disjoint_left]
@@ -91,24 +102,30 @@ lemma isIndepSet_iff_disjoint_neighborSetUnion {G : SimpleGraph X} {U : Set X} :
 /-- `G` is **clopen-neighbor-preserving** if `IsClopen U → IsClopen (G.neighborSetUnion U)`. -/
 def IsClopenNeighborPreserving [TopologicalSpace X] (G : SimpleGraph X) : Prop :=
   ∀ ⦃U : Set X⦄, IsClopen U → IsClopen (G.neighborSetUnion U)
+
 lemma isClopenNeighborPreserving_def [TopologicalSpace X] (G : SimpleGraph X) :
     G.IsClopenNeighborPreserving = ∀ ⦃U : Set X⦄, IsClopen U → IsClopen (G.neighborSetUnion U) :=
   rfl
+
 lemma isClopenNeighborPreserving_iff [TopologicalSpace X] {G : SimpleGraph X} :
     G.IsClopenNeighborPreserving ↔ ∀ ⦃U : Set X⦄, IsClopen U → IsClopen (G.neighborSetUnion U) :=
   Iff.rfl
+
 lemma IsClopenNeighborPreserving.isClopen_neighborSetUnion [TopologicalSpace X]
     {G : SimpleGraph X} (hG : G.IsClopenNeighborPreserving) {U : Set X} (hU : IsClopen U) :
     IsClopen (G.neighborSetUnion U) := hG hU
+
 /-- If `G.IsClopenNeighborPreserving` and `IsClopen V`, then `{x | G.neighborSet x ⊆ V}` is
 clopen. -/
 theorem IsClopenNeighborPreserving.isClopen_setOf_neighborSet_subset [TopologicalSpace X]
     {G : SimpleGraph X} (hG : G.IsClopenNeighborPreserving) {V : Set X} (hV : IsClopen V) :
     IsClopen {x : X | G.neighborSet x ⊆ V} :=
   G.setOf_neighborSet_subset V ▸ (hG hV.compl).compl
+
 lemma isClopenNeighborPreserving_bot [TopologicalSpace X] :
     (⊥ : SimpleGraph X).IsClopenNeighborPreserving := fun U _ ↦
   (show (⊥ : SimpleGraph X).neighborSetUnion U = ∅ by ext y; simp) ▸ isClopen_empty
+
 lemma isClopenNeighborPreserving_of_discreteTopology [TopologicalSpace X] [DiscreteTopology X]
     (G : SimpleGraph X) : G.IsClopenNeighborPreserving := fun _ _ ↦ isClopen_discrete _
 
@@ -116,22 +133,30 @@ lemma isClopenNeighborPreserving_of_discreteTopology [TopologicalSpace X] [Discr
 zero-dimensional and `G` preserves clopen neighborhoods. -/
 def IsContinuousGraph [TopologicalSpace X] (G : SimpleGraph X) : Prop :=
   ZeroDimensionalSpace X ∧ G.IsClopenNeighborPreserving
+
 lemma isContinuousGraph_def [TopologicalSpace X] (G : SimpleGraph X) :
     G.IsContinuousGraph = (ZeroDimensionalSpace X ∧ G.IsClopenNeighborPreserving) := rfl
+
 lemma isContinuousGraph_iff [TopologicalSpace X] {G : SimpleGraph X} :
     G.IsContinuousGraph ↔ ZeroDimensionalSpace X ∧ G.IsClopenNeighborPreserving := Iff.rfl
+
 lemma IsContinuousGraph.zeroDimensionalSpace [TopologicalSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) : ZeroDimensionalSpace X := hG.1
+
 lemma IsContinuousGraph.isClopenNeighborPreserving [TopologicalSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) : G.IsClopenNeighborPreserving := hG.2
+
 lemma IsContinuousGraph.isClopen_neighborSetUnion [TopologicalSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) {U : Set X} (hU : IsClopen U) :
     IsClopen (G.neighborSetUnion U) := hG.2 hU
+
 lemma IsContinuousGraph.isClopen_setOf_neighborSet_subset [TopologicalSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) {V : Set X} (hV : IsClopen V) :
     IsClopen {x : X | G.neighborSet x ⊆ V} := hG.2.isClopen_setOf_neighborSet_subset hV
+
 lemma isContinuousGraph_bot [TopologicalSpace X] [ZeroDimensionalSpace X] :
     (⊥ : SimpleGraph X).IsContinuousGraph := ⟨‹_›, isClopenNeighborPreserving_bot⟩
+
 lemma isContinuousGraph_of_discreteTopology [TopologicalSpace X] [DiscreteTopology X]
     (G : SimpleGraph X) : G.IsContinuousGraph :=
   ⟨inferInstance, isClopenNeighborPreserving_of_discreteTopology G⟩
@@ -147,25 +172,30 @@ theorem IsClopenNeighborPreserving.isClosed_adjSet [TopologicalSpace X] [T2Space
   exact ⟨(G.neighborSetUnion V)ᶜ, V, (hG hVc).compl.isOpen, hVc.isOpen,
     fun ⟨z, hzV, hzx⟩ ↦ hVsub hzV hzx.symm, hyV,
     fun ⟨_, y'⟩ ⟨hx'U, hy'V⟩ hadj ↦ hx'U ⟨y', hy'V, (mem_adjSet.mp hadj).symm⟩⟩
+
 /-- Every locally finite continuous graph on a Hausdorff space has closed `G.adjSet`. -/
 theorem IsContinuousGraph.isClosed_adjSet [TopologicalSpace X] [T2Space X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) (hfin : ∀ x : X, (G.neighborSet x).Finite) : IsClosed G.adjSet := by
   have := hG.zeroDimensionalSpace; exact hG.isClopenNeighborPreserving.isClosed_adjSet hfin
+
 /-- Bounded-degree specialization of `SimpleGraph.IsContinuousGraph.isClosed_adjSet`. -/
 theorem IsContinuousGraph.isClosed_adjSet_of_hasBoundedDegree [TopologicalSpace X] [T2Space X]
     {G : SimpleGraph X} (hG : G.IsContinuousGraph) {Δ : ℕ} (hΔ : G.HasBoundedDegree Δ) :
     IsClosed G.adjSet := hG.isClosed_adjSet hΔ.finite_neighborSet
+
 /-- Every locally finite continuous graph on a second-countable Hausdorff `OpensMeasurableSpace`
 is a Borel graph (`G.IsBorelGraph`). -/
 theorem IsContinuousGraph.isBorelGraph [TopologicalSpace X] [T2Space X]
     [SecondCountableTopology X] [MeasurableSpace X] [OpensMeasurableSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) (hfin : ∀ x : X, (G.neighborSet x).Finite) : G.IsBorelGraph :=
   isBorelGraph_iff.mpr (hG.isClosed_adjSet hfin).measurableSet
+
 /-- Bounded-degree specialization of `SimpleGraph.IsContinuousGraph.isBorelGraph`. -/
 theorem IsContinuousGraph.isBorelGraph_of_hasBoundedDegree [TopologicalSpace X] [T2Space X]
     [SecondCountableTopology X] [MeasurableSpace X] [OpensMeasurableSpace X] {G : SimpleGraph X}
     (hG : G.IsContinuousGraph) {Δ : ℕ} (hΔ : G.HasBoundedDegree Δ) : G.IsBorelGraph :=
   hG.isBorelGraph hΔ.finite_neighborSet
+
 /-- Every locally finite continuous graph on a second-countable Hausdorff `OpensMeasurableSpace`
 is a locally finite Borel graph. -/
 theorem IsContinuousGraph.isLocallyFiniteBorelGraph [TopologicalSpace X] [T2Space X]
@@ -183,12 +213,16 @@ variable {X : Type*}
 /-- Open lexicographic strict order `Descriptive.ClopenLexLT B x y` induced by `B : ℕ → Set X`. -/
 def ClopenLexLT (B : ℕ → Set X) (x y : X) : Prop :=
   ∃ n : ℕ, (∀ m < n, (x ∈ B m ↔ y ∈ B m)) ∧ x ∉ B n ∧ y ∈ B n
+
 lemma clopenLexLT_def (B : ℕ → Set X) (x y : X) :
     ClopenLexLT B x y = (∃ n : ℕ, (∀ m < n, (x ∈ B m ↔ y ∈ B m)) ∧ x ∉ B n ∧ y ∈ B n) := rfl
+
 lemma clopenLexLT_iff {B : ℕ → Set X} {x y : X} :
     ClopenLexLT B x y ↔ ∃ n : ℕ, (∀ m < n, (x ∈ B m ↔ y ∈ B m)) ∧ x ∉ B n ∧ y ∈ B n := Iff.rfl
+
 lemma clopenLexLT_irrefl (B : ℕ → Set X) (x : X) : ¬ ClopenLexLT B x x :=
   fun ⟨_, _, hx₁, hx₂⟩ ↦ hx₁ hx₂
+
 lemma clopenLexLT_trans {B : ℕ → Set X} {x y z : X} (hxy : ClopenLexLT B x y)
     (hyz : ClopenLexLT B y z) : ClopenLexLT B x z := by
   rcases hxy with ⟨n₁, h₁, hx₁, hy₁⟩; rcases hyz with ⟨n₂, h₂, hy₂, hz₂⟩
@@ -266,6 +300,7 @@ theorem IsClopenNeighborPreserving.exists_isClopen_mem_isIndepSet [TopologicalSp
     ⟨fun z hz ↦ mem_iUnion.mpr ⟨⟨z, hz⟩, hyW ⟨z, hz⟩⟩,
       fun hx ↦ let ⟨y, hxy⟩ := mem_iUnion.mp hx; hWx y hxy rfl⟩,
     fun _ hu _ hv _ hadj ↦ hv.2 (hu.1 hadj)⟩
+
 /-- Continuous-graph wrapper for `exists_isClopen_mem_isIndepSet`. -/
 theorem IsContinuousGraph.exists_isClopen_mem_isIndepSet [TopologicalSpace X] [T2Space X]
     {G : SimpleGraph X} (hG : G.IsContinuousGraph) {x : X} (hfin : (G.neighborSet x).Finite) :
@@ -311,6 +346,7 @@ theorem IsContinuousGraph.exists_locallyConstant_coloring_nat_of_hasBoundedDegre
     (hG : G.IsContinuousGraph) {Δ : ℕ} (hΔ : G.HasBoundedDegree Δ) :
     ∃ d : X → ℕ, IsLocallyConstant d ∧ ∀ ⦃x y : X⦄, G.Adj x y → d x ≠ d y :=
   hG.exists_locallyConstant_coloring_nat hΔ.finite_neighborSet
+
 /-- **Bernshteyn's continuous `ℕ`-coloring theorem**: every locally finite continuous graph on a
 second-countable Hausdorff space admits a continuous proper `ℕ`-coloring. -/
 theorem IsContinuousGraph.exists_continuous_coloring_nat [TopologicalSpace X] [T2Space X]
@@ -319,6 +355,7 @@ theorem IsContinuousGraph.exists_continuous_coloring_nat [TopologicalSpace X] [T
     ∃ d : X → ℕ, Continuous d ∧ ∀ ⦃x y : X⦄, G.Adj x y → d x ≠ d y :=
   let ⟨d, hd_lc, hd_prop⟩ := hG.exists_locallyConstant_coloring_nat hfin
   ⟨d, hd_lc.continuous, hd_prop⟩
+
 /-- Bounded-degree specialization of `exists_continuous_coloring_nat`. -/
 theorem IsContinuousGraph.exists_continuous_coloring_nat_of_hasBoundedDegree [TopologicalSpace X]
     [T2Space X] [SecondCountableTopology X] {G : SimpleGraph X} (hG : G.IsContinuousGraph)
@@ -329,14 +366,17 @@ theorem IsContinuousGraph.exists_continuous_coloring_nat_of_hasBoundedDegree [To
 private def clopenMISStage (G : SimpleGraph X) (C : ℕ → Set X) : ℕ → Set X
   | 0 => ∅
   | n + 1 => clopenMISStage G C n ∪ (C n \ G.neighborSetUnion (clopenMISStage G C n))
+
 private lemma clopenMISStage_mono (G : SimpleGraph X) (C : ℕ → Set X) :
     Monotone (clopenMISStage G C) := monotone_nat_of_le_succ fun _ ↦ subset_union_left
+
 private lemma isClopen_clopenMISStage [TopologicalSpace X] {G : SimpleGraph X}
     (hG : G.IsClopenNeighborPreserving) {C : ℕ → Set X} (hC : ∀ n : ℕ, IsClopen (C n)) :
     ∀ n : ℕ, IsClopen (clopenMISStage G C n)
   | 0 => isClopen_empty
   | n + 1 =>
     let ih := isClopen_clopenMISStage hG hC n; ih.union ((hC n).diff (hG ih))
+
 private lemma isIndepSet_clopenMISStage {G : SimpleGraph X} {C : ℕ → Set X}
     (hC_indep : ∀ n : ℕ, G.IsIndepSet (C n)) : ∀ n : ℕ, G.IsIndepSet (clopenMISStage G C n)
   | 0 => fun _ hx ↦ hx.elim
@@ -344,6 +384,7 @@ private lemma isIndepSet_clopenMISStage {G : SimpleGraph X} {C : ℕ → Set X}
     rcases hu with huS | ⟨huC, huN⟩ <;> rcases hv with hvS | ⟨hvC, hvN⟩
     exacts [isIndepSet_clopenMISStage hC_indep n huS hvS hne hadj, hvN ⟨u, huS, hadj⟩,
       huN ⟨v, hvS, hadj.symm⟩, hC_indep n huC hvC hne hadj]
+
 private lemma clopenMISStage_subset_biUnion (G : SimpleGraph X) (C : ℕ → Set X) :
     ∀ n : ℕ, clopenMISStage G C n ⊆ ⋃ k < n, C k
   | 0 => by simp [clopenMISStage]
@@ -424,25 +465,32 @@ variable {X : Type*}
 finite degree and `x ↦ (G.neighborSet x).ncard` is locally constant on `X`. -/
 def HasContinuousDegree [TopologicalSpace X] (G : SimpleGraph X) : Prop :=
   (∀ x : X, (G.neighborSet x).Finite) ∧ IsLocallyConstant (fun x : X ↦ (G.neighborSet x).ncard)
+
 lemma hasContinuousDegree_def [TopologicalSpace X] (G : SimpleGraph X) :
     G.HasContinuousDegree = ((∀ x : X, (G.neighborSet x).Finite) ∧
       IsLocallyConstant (fun x : X ↦ (G.neighborSet x).ncard)) := rfl
+
 lemma hasContinuousDegree_iff [TopologicalSpace X] {G : SimpleGraph X} :
     G.HasContinuousDegree ↔ (∀ x : X, (G.neighborSet x).Finite) ∧
       IsLocallyConstant (fun x : X ↦ (G.neighborSet x).ncard) := Iff.rfl
+
 lemma HasContinuousDegree.finite_neighborSet [TopologicalSpace X] {G : SimpleGraph X}
     (hdeg : G.HasContinuousDegree) (x : X) : (G.neighborSet x).Finite := hdeg.1 x
+
 lemma HasContinuousDegree.isLocallyConstant_ncard [TopologicalSpace X] {G : SimpleGraph X}
     (hdeg : G.HasContinuousDegree) :
     IsLocallyConstant (fun x : X ↦ (G.neighborSet x).ncard) := hdeg.2
+
 /-- Every `Δ`-regular locally finite graph has continuous degree. -/
 theorem hasContinuousDegree_of_ncard_eq [TopologicalSpace X] {G : SimpleGraph X} {Δ : ℕ}
     (hreg : ∀ x : X, (G.neighborSet x).Finite ∧ (G.neighborSet x).ncard = Δ) :
     G.HasContinuousDegree :=
   ⟨fun x ↦ (hreg x).1,
     IsLocallyConstant.of_constant _ fun x y ↦ ((hreg x).2).trans ((hreg y).2).symm⟩
+
 lemma hasContinuousDegree_bot [TopologicalSpace X] : (⊥ : SimpleGraph X).HasContinuousDegree :=
   hasContinuousDegree_of_ncard_eq (Δ := 0) fun _ ↦ ⟨by simp, by simp⟩
+
 lemma hasContinuousDegree_of_discreteTopology [TopologicalSpace X] [DiscreteTopology X]
     {G : SimpleGraph X} (hfin : ∀ x : X, (G.neighborSet x).Finite) : G.HasContinuousDegree :=
   ⟨hfin, IsLocallyConstant.of_discrete _⟩
@@ -1093,10 +1141,12 @@ open OnePoint SimpleGraph
 /-- Positive witness: `Descriptive.intStepGraph` on discrete `ℤ` is a continuous graph. -/
 theorem isContinuousGraph_intStepGraph : intStepGraph.IsContinuousGraph :=
   SimpleGraph.isContinuousGraph_of_discreteTopology intStepGraph
+
 /-- Positive witness: `Descriptive.intStepGraph` on discrete `ℤ` has continuous degree. -/
 theorem hasContinuousDegree_intStepGraph : intStepGraph.HasContinuousDegree :=
   SimpleGraph.hasContinuousDegree_of_discreteTopology
     hasBoundedDegree_intStepGraph.finite_neighborSet
+
 /-- Positive witness: `Descriptive.intStepGraph` on `ℤ` is acyclic. -/
 theorem isAcyclic_intStepGraph : intStepGraph.IsAcyclic := by
   classical
@@ -1129,7 +1179,9 @@ theorem exists_isClopen_maximal_rDiscrete_intStepGraph (r : ℕ) :
 def OnePointHalfEdge : OnePoint ℕ → OnePoint ℕ → Prop
   | ∞, y => y = ∞
   | (n : ℕ), y => y = ((2 * n : ℕ) : OnePoint ℕ) ∨ y = ((2 * n + 1 : ℕ) : OnePoint ℕ)
+
 @[simp] lemma onePointHalfEdge_infty {y : OnePoint ℕ} : OnePointHalfEdge ∞ y ↔ y = ∞ := Iff.rfl
+
 @[simp] lemma onePointHalfEdge_coe {n : ℕ} {y : OnePoint ℕ} : OnePointHalfEdge (n : OnePoint ℕ) y ↔
     y = ((2 * n : ℕ) : OnePoint ℕ) ∨ y = ((2 * n + 1 : ℕ) : OnePoint ℕ) := Iff.rfl
 
@@ -1139,17 +1191,23 @@ def onePointDoubleTreeGraph : SimpleGraph (OnePoint ℕ ⊕ OnePoint ℕ) where
   Adj | Sum.inl x, Sum.inr y | Sum.inr y, Sum.inl x => OnePointHalfEdge x y | _, _ => False
   symm := ⟨by rintro (x | y) (x' | y') h <;> exact h⟩
   loopless := ⟨by rintro (x | y) h <;> exact h⟩
+
 lemma onePointDoubleTreeGraph_def (u v : OnePoint ℕ ⊕ OnePoint ℕ) :
     onePointDoubleTreeGraph.Adj u v = match u, v with
       | Sum.inl x, Sum.inr y | Sum.inr y, Sum.inl x => OnePointHalfEdge x y | _, _ => False := rfl
+
 @[simp] lemma onePointDoubleTreeGraph_adj_inl_inr {x y : OnePoint ℕ} :
     onePointDoubleTreeGraph.Adj (Sum.inl x) (Sum.inr y) ↔ OnePointHalfEdge x y := Iff.rfl
+
 @[simp] lemma onePointDoubleTreeGraph_adj_inr_inl {x y : OnePoint ℕ} :
     onePointDoubleTreeGraph.Adj (Sum.inr y) (Sum.inl x) ↔ OnePointHalfEdge x y := Iff.rfl
+
 @[simp] lemma onePointDoubleTreeGraph_adj_inl_inl {x₁ x₂ : OnePoint ℕ} :
     ¬ onePointDoubleTreeGraph.Adj (Sum.inl x₁) (Sum.inl x₂) := id
+
 @[simp] lemma onePointDoubleTreeGraph_adj_inr_inr {y₁ y₂ : OnePoint ℕ} :
     ¬ onePointDoubleTreeGraph.Adj (Sum.inr y₁) (Sum.inr y₂) := id
+
 private lemma onePointHalfEdge_unique_left {x₁ x₂ y : OnePoint ℕ}
     (h₁ : OnePointHalfEdge x₁ y) (h₂ : OnePointHalfEdge x₂ y) : x₁ = x₂ := by
   induction x₁ using OnePoint.rec <;> induction x₂ using OnePoint.rec
@@ -1188,6 +1246,7 @@ theorem isAcyclic_onePointDoubleTreeGraph : onePointDoubleTreeGraph.IsAcyclic :=
 
 private lemma neighborSet_onePointDoubleTreeGraph_inl_infty :
     onePointDoubleTreeGraph.neighborSet (Sum.inl ∞) = {Sum.inr ∞} := by ext z; cases z <;> simp
+
 private lemma neighborSet_onePointDoubleTreeGraph_inl_coe (n : ℕ) :
     onePointDoubleTreeGraph.neighborSet (Sum.inl (n : OnePoint ℕ)) =
       {Sum.inr ((2 * n : ℕ) : OnePoint ℕ), Sum.inr ((2 * n + 1 : ℕ) : OnePoint ℕ)} := by

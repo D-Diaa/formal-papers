@@ -148,11 +148,14 @@ def xorProdComm (G : SimpleGraph V) (H : SimpleGraph W) : G.xorProd H ≃g H.xor
     intro x y
     change Xor (H.Adj x.2 y.2) (G.Adj x.1 y.1) ↔ Xor (G.Adj x.1 y.1) (H.Adj x.2 y.2)
     exact (xor_comm _ _).to_iff
+
 /-- Definitional formula for `SimpleGraph.xorProdComm`. -/
 theorem xorProdComm_def (G : SimpleGraph V) (H : SimpleGraph W) :
     (G.xorProdComm H : V × W → W × V) = Prod.swap := rfl
+
 @[simp, grind =] theorem xorProdComm_apply (G : SimpleGraph V) (H : SimpleGraph W) (x : V × W) :
     G.xorProdComm H x = (x.2, x.1) := rfl
+
 @[simp, grind =] theorem xorProdComm_symm_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (y : W × V) : (G.xorProdComm H).symm y = (y.2, y.1) := rfl
 
@@ -165,12 +168,15 @@ def xorProdAssoc (G : SimpleGraph V) (H : SimpleGraph W) (K : SimpleGraph X) :
     change Xor (G.Adj x.1.1 y.1.1) (Xor (H.Adj x.1.2 y.1.2) (K.Adj x.2 y.2)) ↔
       Xor (Xor (G.Adj x.1.1 y.1.1) (H.Adj x.1.2 y.1.2)) (K.Adj x.2 y.2)
     grind [Xor]
+
 /-- Definitional formula for `SimpleGraph.xorProdAssoc`. -/
 theorem xorProdAssoc_def (G : SimpleGraph V) (H : SimpleGraph W) (K : SimpleGraph X) :
     (G.xorProdAssoc H K).toEquiv = Equiv.prodAssoc V W X := rfl
+
 @[simp, grind =] theorem xorProdAssoc_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (K : SimpleGraph X) (x : (V × W) × X) :
     G.xorProdAssoc H K x = (x.1.1, (x.1.2, x.2)) := rfl
+
 @[simp, grind =] theorem xorProdAssoc_symm_apply (G : SimpleGraph V) (H : SimpleGraph W)
     (K : SimpleGraph X) (y : V × W × X) :
     (G.xorProdAssoc H K).symm y = ((y.1, y.2.1), y.2.2) := rfl
@@ -184,6 +190,7 @@ def xorProdLeft (G : SimpleGraph V) (H : SimpleGraph W) (b : W) : G ↪g G.xorPr
 /-- Definitional formula for `SimpleGraph.xorProdLeft`. -/
 theorem xorProdLeft_def (G : SimpleGraph V) (H : SimpleGraph W) (b : W) :
     (G.xorProdLeft H b : V → V × W) = fun a ↦ (a, b) := rfl
+
 @[simp, grind =] theorem xorProdLeft_apply (G : SimpleGraph V) (H : SimpleGraph W) (b : W)
     (a : V) : G.xorProdLeft H b a = (a, b) := rfl
 
@@ -192,9 +199,11 @@ def xorProdRight (G : SimpleGraph V) (H : SimpleGraph W) (a : V) : H ↪g G.xorP
   toFun b := (a, b)
   inj' _ _ h := (Prod.mk.inj h).2
   map_rel_iff' := xorProd_adj_right
+
 /-- Definitional formula for `SimpleGraph.xorProdRight`. -/
 theorem xorProdRight_def (G : SimpleGraph V) (H : SimpleGraph W) (a : V) :
     (G.xorProdRight H a : W → V × W) = Prod.mk a := rfl
+
 @[simp, grind =] theorem xorProdRight_apply (G : SimpleGraph V) (H : SimpleGraph W) (a : V)
     (b : W) : G.xorProdRight H a b = (a, b) := rfl
 
@@ -205,17 +214,21 @@ def Embedding.xorProdMap {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} {H�
     {H₂ : SimpleGraph W₂} (f : G₁ ↪g G₂) (g : H₁ ↪g H₂) : G₁.xorProd H₁ ↪g G₂.xorProd H₂ where
   toEmbedding := f.toEmbedding.prodMap g.toEmbedding
   map_rel_iff' := fun {x y} ↦ by simp [xorProd_adj, f.map_adj_iff, g.map_adj_iff]
+
 /-- Definitional formula for `SimpleGraph.Embedding.xorProdMap`. -/
 theorem Embedding.xorProdMap_def {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (f : G₁ ↪g G₂) (g : H₁ ↪g H₂) :
     (f.xorProdMap g : V₁ × W₁ → V₂ × W₂) = Prod.map f g := rfl
+
 @[simp, grind =] theorem Embedding.xorProdMap_apply {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (f : G₁ ↪g G₂) (g : H₁ ↪g H₂)
     (x : V₁ × W₁) : f.xorProdMap g x = (f x.1, g x.2) := rfl
+
 /-- The XOR product of identity embeddings is the identity embedding. -/
 @[simp] theorem Embedding.xorProdMap_id {G : SimpleGraph V} {H : SimpleGraph W} :
     (Embedding.refl : G ↪g G).xorProdMap (Embedding.refl : H ↪g H) = Embedding.refl := by
   ext x <;> rfl
+
 /-- The XOR product of graph embeddings respects composition. -/
 theorem Embedding.xorProdMap_comp {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {G₃ : SimpleGraph X} {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} {H₃ : SimpleGraph V}
@@ -230,13 +243,16 @@ def Iso.xorProdCongr {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} {H₁ :
     G₁.xorProd H₁ ≃g G₂.xorProd H₂ where
   toEquiv := e₁.toEquiv.prodCongr e₂.toEquiv
   map_rel_iff' := fun {x y} ↦ by simp [xorProd_adj, e₁.map_adj_iff, e₂.map_adj_iff]
+
 /-- Definitional formula for `SimpleGraph.Iso.xorProdCongr`. -/
 theorem Iso.xorProdCongr_def {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (e₁ : G₁ ≃g G₂) (e₂ : H₁ ≃g H₂) :
     (e₁.xorProdCongr e₂ : V₁ × W₁ → V₂ × W₂) = Prod.map e₁ e₂ := rfl
+
 @[simp, grind =] theorem Iso.xorProdCongr_apply {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (e₁ : G₁ ≃g G₂) (e₂ : H₁ ≃g H₂)
     (x : V₁ × W₁) : e₁.xorProdCongr e₂ x = (e₁ x.1, e₂ x.2) := rfl
+
 @[simp, grind =] theorem Iso.xorProdCongr_symm_apply {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     {H₁ : SimpleGraph W₁} {H₂ : SimpleGraph W₂} (e₁ : G₁ ≃g G₂) (e₂ : H₁ ≃g H₂)
     (y : V₂ × W₂) : (e₁.xorProdCongr e₂).symm y = (e₁.symm y.1, e₂.symm y.2) := rfl
@@ -246,11 +262,13 @@ and nonempty `W`. -/
 theorem le_cliqueNum_xorProd_left [Finite V] [Finite W] [Nonempty W]
     (G : SimpleGraph V) (H : SimpleGraph W) : G.cliqueNum ≤ (G.xorProd H).cliqueNum :=
   cliqueNum_le_of_embedding (G.xorProdLeft H (Classical.arbitrary W))
+
 /-- Right clique-number lower bound: `H.cliqueNum ≤ (G.xorProd H).cliqueNum` for finite `V`, `W`
 and nonempty `V`. -/
 theorem le_cliqueNum_xorProd_right [Finite V] [Finite W] [Nonempty V]
     (G : SimpleGraph V) (H : SimpleGraph W) : H.cliqueNum ≤ (G.xorProd H).cliqueNum :=
   cliqueNum_le_of_embedding (G.xorProdRight H (Classical.arbitrary V))
+
 /-- Maximum clique-number lower bound for finite nonempty XOR products:
 `max G.cliqueNum H.cliqueNum ≤ (G.xorProd H).cliqueNum`. -/
 theorem max_cliqueNum_le_cliqueNum_xorProd [Finite V] [Finite W] [Nonempty V] [Nonempty W]
@@ -342,11 +360,13 @@ def piXorProdCongr [Finite ι] [Finite ι'] {G : ∀ i, SimpleGraph (U i)}
 theorem piXorProdCongr_def [Finite ι] [Finite ι'] {G : ∀ i, SimpleGraph (U i)}
     {G' : ∀ i', SimpleGraph (U' i')} (eι : ι ≃ ι') (e : ∀ i, G i ≃g G' (eι i)) :
     (piXorProdCongr eι e).toEquiv = Equiv.piCongr eι fun i ↦ (e i).toEquiv := rfl
+
 @[simp, grind =] theorem piXorProdCongr_apply_apply [Finite ι] [Finite ι']
     {G : ∀ i, SimpleGraph (U i)} {G' : ∀ i', SimpleGraph (U' i')} (eι : ι ≃ ι')
     (e : ∀ i, G i ≃g G' (eι i)) (x : ∀ i, U i) (i : ι) :
     piXorProdCongr eι e x (eι i) = e i (x i) :=
   Equiv.piCongr_apply_apply eι (fun i ↦ (e i).toEquiv) x i
+
 @[simp, grind =] theorem piXorProdCongr_symm_apply [Finite ι] [Finite ι']
     {G : ∀ i, SimpleGraph (U i)} {G' : ∀ i', SimpleGraph (U' i')} (eι : ι ≃ ι')
     (e : ∀ i, G i ≃g G' (eι i)) (y : ∀ i', U' i') (i : ι) :
@@ -361,13 +381,16 @@ def Iso.piXorProdCongr [Finite ι] {U₁ U₂ : ι → Type*} {G : ∀ i, Simple
   left_inv x := funext fun i ↦ (e i).symm_apply_apply (x i)
   right_inv y := funext fun i ↦ (e i).apply_symm_apply (y i)
   map_rel_iff' := fun {x y} ↦ by simp only [Equiv.coe_fn_mk, piXorProd_adj, (e _).map_adj_iff]
+
 /-- Definitional formula for `SimpleGraph.Iso.piXorProdCongr`. -/
 theorem Iso.piXorProdCongr_def [Finite ι] {U₁ U₂ : ι → Type*} {G : ∀ i, SimpleGraph (U₁ i)}
     {G' : ∀ i, SimpleGraph (U₂ i)} (e : ∀ i, G i ≃g G' i) :
     (Iso.piXorProdCongr e : (∀ i, U₁ i) → (∀ i, U₂ i)) = fun x i ↦ e i (x i) := rfl
+
 @[simp, grind =] theorem Iso.piXorProdCongr_apply [Finite ι] {U₁ U₂ : ι → Type*}
     {G : ∀ i, SimpleGraph (U₁ i)} {G' : ∀ i, SimpleGraph (U₂ i)} (e : ∀ i, G i ≃g G' i)
     (x : ∀ i, U₁ i) (i : ι) : Iso.piXorProdCongr e x i = e i (x i) := rfl
+
 @[simp, grind =] theorem Iso.piXorProdCongr_symm_apply [Finite ι] {U₁ U₂ : ι → Type*}
     {G : ∀ i, SimpleGraph (U₁ i)} {G' : ∀ i, SimpleGraph (U₂ i)} (e : ∀ i, G i ≃g G' i)
     (y : ∀ i, U₂ i) (i : ι) : (Iso.piXorProdCongr e).symm y i = (e i).symm (y i) := rfl
@@ -385,17 +408,21 @@ def Embedding.piXorProdMap [Finite ι] {U₁ U₂ : ι → Type*} {G : ∀ i, Si
     change Odd {i : ι | (G' i).Adj (f i (x i)) (f i (y i))}.ncard ↔
       Odd {i : ι | (G i).Adj (x i) (y i)}.ncard
     simp only [(f _).map_adj_iff]
+
 /-- Definitional formula for `SimpleGraph.Embedding.piXorProdMap`. -/
 theorem Embedding.piXorProdMap_def [Finite ι] {U₁ U₂ : ι → Type*} {G : ∀ i, SimpleGraph (U₁ i)}
     {G' : ∀ i, SimpleGraph (U₂ i)} (f : ∀ i, G i ↪g G' i) :
     (Embedding.piXorProdMap f : (∀ i, U₁ i) → (∀ i, U₂ i)) = fun x i ↦ f i (x i) := rfl
+
 @[simp, grind =] theorem Embedding.piXorProdMap_apply [Finite ι] {U₁ U₂ : ι → Type*}
     {G : ∀ i, SimpleGraph (U₁ i)} {G' : ∀ i, SimpleGraph (U₂ i)} (f : ∀ i, G i ↪g G' i)
     (x : ∀ i, U₁ i) (i : ι) : Embedding.piXorProdMap f x i = f i (x i) := rfl
+
 /-- The indexed XOR product of identity embeddings is the identity embedding. -/
 @[simp] theorem Embedding.piXorProdMap_id [Finite ι] {G : ∀ i, SimpleGraph (U i)} :
     Embedding.piXorProdMap (fun i ↦ (Embedding.refl : G i ↪g G i)) = Embedding.refl := by
   ext x i; rfl
+
 /-- The indexed XOR product of graph embeddings respects composition. -/
 theorem Embedding.piXorProdMap_comp [Finite ι] {U₁ U₂ U₃ : ι → Type*}
     {G₁ : ∀ i, SimpleGraph (U₁ i)} {G₂ : ∀ i, SimpleGraph (U₂ i)}
@@ -532,12 +559,15 @@ def xorPowSuccIso (G : SimpleGraph V) (n : ℕ) :
           (fun j ↦ by simp [S, T, Fin.tail]) i
       rw [hS, Set.ncard_image_of_injective T (Fin.succ_injective n)]
       simp [Xor, h0]
+
 /-- Definitional formula for `SimpleGraph.xorPowSuccIso`. -/
 theorem xorPowSuccIso_def (G : SimpleGraph V) (n : ℕ) :
     (G.xorPowSuccIso n : (Fin (n + 1) → V) → V × (Fin n → V)) =
       fun x ↦ (x 0, Fin.tail x) := rfl
+
 @[simp, grind =] theorem xorPowSuccIso_apply (G : SimpleGraph V) (n : ℕ) (x : Fin (n + 1) → V) :
     G.xorPowSuccIso n x = (x 0, Fin.tail x) := rfl
+
 @[simp, grind =] theorem xorPowSuccIso_symm_apply (G : SimpleGraph V) (n : ℕ)
     (p : V × (Fin n → V)) : (G.xorPowSuccIso n).symm p = Fin.cons p.1 p.2 := rfl
 

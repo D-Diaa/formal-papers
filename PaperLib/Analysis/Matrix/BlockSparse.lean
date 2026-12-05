@@ -67,19 +67,26 @@ theorem sigmaBlock_def (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (k 
 
 @[simp, grind =] theorem sigmaBlock_apply (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜)
     (k : α) (l : β) (i : ι k) (j : κ l) : sigmaBlock A k l i j = A ⟨k, i⟩ ⟨l, j⟩ := rfl
+
 @[simp, grind =] theorem sigmaBlock_zero [Zero 𝕜] (k : α) (l : β) :
     sigmaBlock (0 : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) k l = 0 := rfl
+
 @[simp, grind =] theorem sigmaBlock_add [Add 𝕜] (A B : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜)
     (k : α) (l : β) : sigmaBlock (A + B) k l = sigmaBlock A k l + sigmaBlock B k l := rfl
+
 @[simp, grind =] theorem sigmaBlock_neg [Neg 𝕜] (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜)
     (k : α) (l : β) : sigmaBlock (-A) k l = -sigmaBlock A k l := rfl
+
 @[simp, grind =] theorem sigmaBlock_sub [Sub 𝕜] (A B : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜)
     (k : α) (l : β) : sigmaBlock (A - B) k l = sigmaBlock A k l - sigmaBlock B k l := rfl
+
 @[simp, grind =] theorem sigmaBlock_smul {R : Type*} [SMul R 𝕜] (c : R)
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (k : α) (l : β) :
     sigmaBlock (c • A) k l = c • sigmaBlock A k l := rfl
+
 @[simp, grind =] theorem sigmaBlock_transpose (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜)
     (l : β) (k : α) : sigmaBlock Aᵀ l k = (sigmaBlock A k l)ᵀ := rfl
+
 @[simp, grind =] theorem sigmaBlock_conjTranspose [Star 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (l : β) (k : α) :
     sigmaBlock Aᴴ l k = (sigmaBlock A k l)ᴴ := rfl
@@ -122,19 +129,26 @@ theorem prodBlock_def (A : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β) :
 
 @[simp, grind =] theorem prodBlock_apply (A : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β)
     (i : m) (j : n) : prodBlock A k l i j = A (k, i) (l, j) := rfl
+
 @[simp, grind =] theorem prodBlock_zero [Zero 𝕜] (k : α) (l : β) :
     prodBlock (0 : Matrix (α × m) (β × n) 𝕜) k l = 0 := rfl
+
 @[simp, grind =] theorem prodBlock_add [Add 𝕜] (A B : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β) :
     prodBlock (A + B) k l = prodBlock A k l + prodBlock B k l := rfl
+
 @[simp, grind =] theorem prodBlock_neg [Neg 𝕜] (A : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β) :
     prodBlock (-A) k l = -prodBlock A k l := rfl
+
 @[simp, grind =] theorem prodBlock_sub [Sub 𝕜] (A B : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β) :
     prodBlock (A - B) k l = prodBlock A k l - prodBlock B k l := rfl
+
 @[simp, grind =] theorem prodBlock_smul {R : Type*} [SMul R 𝕜] (c : R)
     (A : Matrix (α × m) (β × n) 𝕜) (k : α) (l : β) :
     prodBlock (c • A) k l = c • prodBlock A k l := rfl
+
 @[simp, grind =] theorem prodBlock_transpose (A : Matrix (α × m) (β × n) 𝕜) (l : β) (k : α) :
     prodBlock Aᵀ l k = (prodBlock A k l)ᵀ := rfl
+
 @[simp, grind =] theorem prodBlock_conjTranspose [Star 𝕜] (A : Matrix (α × m) (β × n) 𝕜)
     (l : β) (k : α) : prodBlock Aᴴ l k = (prodBlock A k l)ᴴ := rfl
 
@@ -191,22 +205,29 @@ theorem nonzeroBlockRowFinset_def [Fintype α] [Zero 𝕜]
 @[simp, grind =] theorem mem_nonzeroBlockColFinset_iff [Fintype β] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (k : α) (l : β) :
     l ∈ nonzeroBlockColFinset A k ↔ sigmaBlock A k l ≠ 0 := by simp [nonzeroBlockColFinset_def]
+
 @[simp, grind =] theorem mem_nonzeroBlockRowFinset_iff [Fintype α] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (l : β) (k : α) :
     k ∈ nonzeroBlockRowFinset A l ↔ sigmaBlock A k l ≠ 0 := by simp [nonzeroBlockRowFinset_def]
+
 @[simp, grind =] theorem nonzeroBlockColFinset_zero [Fintype β] [Zero 𝕜] (k : α) :
     nonzeroBlockColFinset (0 : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) k = ∅ := by ext l; simp
+
 @[simp, grind =] theorem nonzeroBlockRowFinset_zero [Fintype α] [Zero 𝕜] (l : β) :
     nonzeroBlockRowFinset (0 : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) l = ∅ := by ext k; simp
+
 @[simp, grind =] theorem nonzeroBlockColFinset_transpose [Fintype α] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (l : β) :
     nonzeroBlockColFinset Aᵀ l = nonzeroBlockRowFinset A l := by ext k; simp [transpose_eq_zero]
+
 @[simp, grind =] theorem nonzeroBlockRowFinset_transpose [Fintype β] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (k : α) :
     nonzeroBlockRowFinset Aᵀ k = nonzeroBlockColFinset A k := by ext l; simp [transpose_eq_zero]
+
 @[simp, grind =] theorem nonzeroBlockColFinset_conjTranspose [Fintype α] [AddMonoid 𝕜]
     [StarAddMonoid 𝕜] (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (l : β) :
     nonzeroBlockColFinset Aᴴ l = nonzeroBlockRowFinset A l := by ext k; simp
+
 @[simp, grind =] theorem nonzeroBlockRowFinset_conjTranspose [Fintype β] [AddMonoid 𝕜]
     [StarAddMonoid 𝕜] (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) (k : α) :
     nonzeroBlockRowFinset Aᴴ k = nonzeroBlockColFinset A k := by ext l; simp
@@ -243,6 +264,7 @@ theorem maxBlockColNNZ_def [Fintype α] [Fintype β] [Zero 𝕜]
 
 @[simp, grind =] theorem maxBlockRowNNZ_zero [Fintype α] [Fintype β] [Zero 𝕜] :
     maxBlockRowNNZ (0 : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) = 0 := by simp [maxBlockRowNNZ_def]
+
 @[simp, grind =] theorem maxBlockColNNZ_zero [Fintype α] [Fintype β] [Zero 𝕜] :
     maxBlockColNNZ (0 : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) = 0 := by simp [maxBlockColNNZ_def]
 
@@ -283,12 +305,15 @@ theorem maxBlockColNNZ_le_card [Fintype α] [Fintype β] [Zero 𝕜]
 @[simp, grind =] theorem maxBlockRowNNZ_transpose [Fintype α] [Fintype β] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) : maxBlockRowNNZ Aᵀ = maxBlockColNNZ A := by
   simp [maxBlockRowNNZ_def, maxBlockColNNZ_def]
+
 @[simp, grind =] theorem maxBlockColNNZ_transpose [Fintype α] [Fintype β] [Zero 𝕜]
     (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) : maxBlockColNNZ Aᵀ = maxBlockRowNNZ A := by
   simp [maxBlockRowNNZ_def, maxBlockColNNZ_def]
+
 @[simp, grind =] theorem maxBlockRowNNZ_conjTranspose [Fintype α] [Fintype β] [AddMonoid 𝕜]
     [StarAddMonoid 𝕜] (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) :
     maxBlockRowNNZ Aᴴ = maxBlockColNNZ A := by simp [maxBlockRowNNZ_def, maxBlockColNNZ_def]
+
 @[simp, grind =] theorem maxBlockColNNZ_conjTranspose [Fintype α] [Fintype β] [AddMonoid 𝕜]
     [StarAddMonoid 𝕜] (A : Matrix (Σ k : α, ι k) (Σ l : β, κ l) 𝕜) :
     maxBlockColNNZ Aᴴ = maxBlockRowNNZ A := by simp [maxBlockRowNNZ_def, maxBlockColNNZ_def]

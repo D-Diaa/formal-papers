@@ -79,11 +79,16 @@ variable {X : Type*}
 /-- A function $m : X \to \mathbb{R}$ is a positive vertex measure if $m(x) > 0$ at every vertex
 $x \in X$. -/
 def IsVertexMeasure (m : X → ℝ) : Prop := ∀ x, 0 < m x
+
 lemma isVertexMeasure_def (m : X → ℝ) : IsVertexMeasure m = ∀ x, 0 < m x := rfl
+
 @[simp, grind =] lemma isVertexMeasure_iff (m : X → ℝ) : IsVertexMeasure m ↔ ∀ x, 0 < m x :=
   Iff.rfl
+
 lemma IsVertexMeasure.pos {m : X → ℝ} (hm : IsVertexMeasure m) (x : X) : 0 < m x := hm x
+
 lemma IsVertexMeasure.nonneg {m : X → ℝ} (hm : IsVertexMeasure m) (x : X) : 0 ≤ m x := (hm x).le
+
 lemma IsVertexMeasure.ne_zero {m : X → ℝ} (hm : IsVertexMeasure m) (x : X) : m x ≠ 0 := (hm x).ne'
 
 /-- Any strictly positive constant defines a positive vertex measure on $X$. -/
@@ -91,6 +96,7 @@ theorem isVertexMeasure_const {c : ℝ} (hc : 0 < c) : IsVertexMeasure (fun _ : 
 
 /-- The vertex measure $m(U) = \sum_{x \in U} m(x)$ of a subset $U \subseteq X$. -/
 noncomputable def subsetMeasure (m : X → ℝ) (U : Set X) : ℝ := ∑' x : U, m x
+
 lemma subsetMeasure_def (m : X → ℝ) (U : Set X) : subsetMeasure m U = ∑' x : U, m x := rfl
 
 /-- On `s : Finset X`, `subsetMeasure` coincides with the finite sum $\sum_{x \in s} m(x)$. -/
@@ -128,8 +134,10 @@ theorem subsetMeasure_mono_of_finite {m : X → ℝ} (hm : ∀ x, 0 ≤ m x) {U 
 /-- The normalized weighted vertex degree $\deg_{b, m}(x) = \deg_b(x) / m(x)$. -/
 noncomputable def normWeightedDegree (b : X → X → ℝ) (m : X → ℝ) (x : X) : ℝ :=
   weightedDegree b x / m x
+
 lemma normWeightedDegree_def (b : X → X → ℝ) (m : X → ℝ) :
     normWeightedDegree b m = fun x ↦ weightedDegree b x / m x := rfl
+
 @[simp, grind =] lemma normWeightedDegree_apply (b : X → X → ℝ) (m : X → ℝ) (x : X) :
     normWeightedDegree b m x = weightedDegree b x / m x := rfl
 
@@ -148,12 +156,16 @@ theorem normWeightedDegree_self_eq_one {b : X → X → ℝ} {x : X} (hx : 0 < w
 $(\mathcal{L}_{b, m} f)(x) = m(x)^{-1} \sum_{y \in X} b(x, y)(f(x) - f(y))$. -/
 noncomputable def weightedFormalLaplacian (b : X → X → ℝ) (m : X → ℝ) (f : X → ℝ) (x : X) : ℝ :=
   (m x)⁻¹ * formalLaplacian b f x
+
 lemma weightedFormalLaplacian_def (b : X → X → ℝ) (m : X → ℝ) :
     weightedFormalLaplacian b m = fun f x ↦ (m x)⁻¹ * formalLaplacian b f x := rfl
+
 lemma weightedFormalLaplacian_apply (b : X → X → ℝ) (m : X → ℝ) (f : X → ℝ) (x : X) :
     weightedFormalLaplacian b m f x = (m x)⁻¹ * formalLaplacian b f x := rfl
+
 @[simp, grind =] lemma weightedFormalLaplacian_zero (b : X → X → ℝ) (m : X → ℝ) (x : X) :
     weightedFormalLaplacian b m 0 x = 0 := by simp [weightedFormalLaplacian_apply]
+
 @[simp] lemma weightedFormalLaplacian_const (b : X → X → ℝ) (m : X → ℝ) (c : ℝ) (x : X) :
     weightedFormalLaplacian b m (fun _ ↦ c) x = 0 := by simp [weightedFormalLaplacian_apply]
 
@@ -269,8 +281,10 @@ theorem weighted_green_formula_finset_sum {b : X → X → ℝ} (hb : IsGraphWei
 $|\nabla_{b, m} f|^2(x) = m(x)^{-1} \sum_{y \in X} b(x, y)(f(x) - f(y))^2$. -/
 noncomputable def pointwiseGradSq (b : X → X → ℝ) (m : X → ℝ) (f : X → ℝ) (x : X) : ℝ :=
   (m x)⁻¹ * ∑' y, b x y * (f x - f y) ^ 2
+
 lemma pointwiseGradSq_def (b : X → X → ℝ) (m : X → ℝ) :
     pointwiseGradSq b m = fun f x ↦ (m x)⁻¹ * ∑' y, b x y * (f x - f y) ^ 2 := rfl
+
 lemma pointwiseGradSq_apply (b : X → X → ℝ) (m : X → ℝ) (f : X → ℝ) (x : X) :
     pointwiseGradSq b m f x = (m x)⁻¹ * ∑' y, b x y * (f x - f y) ^ 2 := rfl
 
@@ -282,6 +296,7 @@ theorem pointwiseGradSq_nonneg {b : X → X → ℝ} (hb : IsGraphWeight b) {m :
 
 @[simp, grind =] lemma pointwiseGradSq_zero (b : X → X → ℝ) (m : X → ℝ) (x : X) :
     pointwiseGradSq b m 0 x = 0 := by simp [pointwiseGradSq_apply]
+
 @[simp] lemma pointwiseGradSq_const (b : X → X → ℝ) (m : X → ℝ) (c : ℝ) (x : X) :
     pointwiseGradSq b m (fun _ ↦ c) x = 0 := by simp [pointwiseGradSq_apply]
 
@@ -367,17 +382,23 @@ vanishes on the diagonal, is symmetric, and satisfies the triangle inequality. -
 def IsPseudometric (ρ : X → X → ℝ) : Prop :=
   (∀ x y, 0 ≤ ρ x y) ∧ (∀ x, ρ x x = 0) ∧ (∀ x y, ρ x y = ρ y x) ∧
     ∀ x y z, ρ x z ≤ ρ x y + ρ y z
+
 lemma isPseudometric_def (ρ : X → X → ℝ) :
     IsPseudometric ρ = ((∀ x y, 0 ≤ ρ x y) ∧ (∀ x, ρ x x = 0) ∧ (∀ x y, ρ x y = ρ y x) ∧
       ∀ x y z, ρ x z ≤ ρ x y + ρ y z) := rfl
+
 @[simp, grind =] lemma isPseudometric_iff (ρ : X → X → ℝ) :
     IsPseudometric ρ ↔ (∀ x y, 0 ≤ ρ x y) ∧ (∀ x, ρ x x = 0) ∧ (∀ x y, ρ x y = ρ y x) ∧
       ∀ x y z, ρ x z ≤ ρ x y + ρ y z := Iff.rfl
+
 lemma IsPseudometric.nonneg {ρ : X → X → ℝ} (hρ : IsPseudometric ρ) (x y : X) : 0 ≤ ρ x y :=
   hρ.1 x y
+
 lemma IsPseudometric.self {ρ : X → X → ℝ} (hρ : IsPseudometric ρ) (x : X) : ρ x x = 0 := hρ.2.1 x
+
 lemma IsPseudometric.symm {ρ : X → X → ℝ} (hρ : IsPseudometric ρ) (x y : X) : ρ x y = ρ y x :=
   hρ.2.2.1 x y
+
 lemma IsPseudometric.triangle {ρ : X → X → ℝ} (hρ : IsPseudometric ρ) (x y z : X) :
     ρ x z ≤ ρ x y + ρ y z := hρ.2.2.2 x y z
 
@@ -399,17 +420,22 @@ theorem isPseudometric_zero : IsPseudometric (fun _ _ : X ↦ (0 : ℝ)) :=
 $x \in X$ the series $y \mapsto b(x, y) \rho(x, y)^2$ is summable and bounded above by $m(x)$. -/
 def IsIntrinsicPseudometric (b : X → X → ℝ) (m : X → ℝ) (ρ : X → X → ℝ) : Prop :=
   IsPseudometric ρ ∧ ∀ x, Summable (fun y ↦ b x y * (ρ x y) ^ 2) ∧ ∑' y, b x y * (ρ x y) ^ 2 ≤ m x
+
 lemma isIntrinsicPseudometric_def (b : X → X → ℝ) (m : X → ℝ) (ρ : X → X → ℝ) :
     IsIntrinsicPseudometric b m ρ = (IsPseudometric ρ ∧
       ∀ x, Summable (fun y ↦ b x y * (ρ x y) ^ 2) ∧ ∑' y, b x y * (ρ x y) ^ 2 ≤ m x) := rfl
+
 @[simp, grind =] lemma isIntrinsicPseudometric_iff (b : X → X → ℝ) (m : X → ℝ) (ρ : X → X → ℝ) :
     IsIntrinsicPseudometric b m ρ ↔ IsPseudometric ρ ∧
       ∀ x, Summable (fun y ↦ b x y * (ρ x y) ^ 2) ∧ ∑' y, b x y * (ρ x y) ^ 2 ≤ m x := Iff.rfl
+
 lemma IsIntrinsicPseudometric.isPseudometric {b : X → X → ℝ} {m : X → ℝ} {ρ : X → X → ℝ}
     (hρ : IsIntrinsicPseudometric b m ρ) : IsPseudometric ρ := hρ.1
+
 lemma IsIntrinsicPseudometric.summable {b : X → X → ℝ} {m : X → ℝ} {ρ : X → X → ℝ}
     (hρ : IsIntrinsicPseudometric b m ρ) (x : X) :
     Summable (fun y ↦ b x y * (ρ x y) ^ 2) := (hρ.2 x).1
+
 lemma IsIntrinsicPseudometric.sum_le {b : X → X → ℝ} {m : X → ℝ} {ρ : X → X → ℝ}
     (hρ : IsIntrinsicPseudometric b m ρ) (x : X) :
     ∑' y, b x y * (ρ x y) ^ 2 ≤ m x := (hρ.2 x).2
@@ -422,14 +448,17 @@ theorem isIntrinsicPseudometric_zero (b : X → X → ℝ) {m : X → ℝ} (hm :
 /-- Predicate that $\rho$ has uniformly bounded jump length across edges with $b(x, y) > 0$. -/
 def HasFiniteJumpSize (b : X → X → ℝ) (ρ : X → X → ℝ) : Prop :=
   BddAbove {r : ℝ | ∃ x y, 0 < b x y ∧ ρ x y = r}
+
 lemma hasFiniteJumpSize_def (b : X → X → ℝ) (ρ : X → X → ℝ) :
     HasFiniteJumpSize b ρ = BddAbove {r : ℝ | ∃ x y, 0 < b x y ∧ ρ x y = r} := rfl
+
 @[simp, grind =] lemma hasFiniteJumpSize_iff (b : X → X → ℝ) (ρ : X → X → ℝ) :
     HasFiniteJumpSize b ρ ↔ BddAbove {r : ℝ | ∃ x y, 0 < b x y ∧ ρ x y = r} := Iff.rfl
 
 /-- The jump size $s(b, \rho) = \sup (\{0\} \cup \{\rho(x, y) \mid b(x, y) > 0\})$. -/
 noncomputable def jumpSize (b : X → X → ℝ) (ρ : X → X → ℝ) : ℝ :=
   sSup ({0} ∪ {r : ℝ | ∃ x y, 0 < b x y ∧ ρ x y = r})
+
 lemma jumpSize_def (b : X → X → ℝ) (ρ : X → X → ℝ) :
     jumpSize b ρ = sSup ({0} ∪ {r : ℝ | ∃ x y, 0 < b x y ∧ ρ x y = r}) := rfl
 
@@ -462,8 +491,10 @@ theorem jumpSize_le_iff {b : X → X → ℝ} {ρ : X → X → ℝ} (h : HasFin
 
 /-- The closed intrinsic ball $B_\rho(x, r) = \{y \in X \mid \rho(x, y) \le r\}$. -/
 def intrinsicBall (ρ : X → X → ℝ) (x : X) (r : ℝ) : Set X := {y | ρ x y ≤ r}
+
 lemma intrinsicBall_def (ρ : X → X → ℝ) (x : X) (r : ℝ) :
     intrinsicBall ρ x r = {y | ρ x y ≤ r} := rfl
+
 @[simp, grind =] lemma mem_intrinsicBall {ρ : X → X → ℝ} {x y : X} {r : ℝ} :
     y ∈ intrinsicBall ρ x r ↔ ρ x y ≤ r := Iff.rfl
 
@@ -483,6 +514,7 @@ theorem intrinsicBall_subset_of_le {ρ : X → X → ℝ} (hρ : IsPseudometric 
 
 /-- The infimum distance $\rho(x, A) = \inf \{\rho(x, a) \mid a \in A\}$ from $x$ to $A$. -/
 noncomputable def infDistToSet (ρ : X → X → ℝ) (x : X) (A : Set X) : ℝ := sInf (ρ x '' A)
+
 lemma infDistToSet_def (ρ : X → X → ℝ) (x : X) (A : Set X) :
     infDistToSet ρ x A = sInf (ρ x '' A) := rfl
 
@@ -522,8 +554,10 @@ theorem abs_infDistToSet_sub_le {ρ : X → X → ℝ} (hρ : IsPseudometric ρ)
 /-- The closed $R$-neighborhood $\mathcal{N}_\rho(A, R) = \{x \in X \mid \rho(x, A) \le R\}$. -/
 def intrinsicNeighborhood (ρ : X → X → ℝ) (A : Set X) (R : ℝ) : Set X :=
   {x | infDistToSet ρ x A ≤ R}
+
 lemma intrinsicNeighborhood_def (ρ : X → X → ℝ) (A : Set X) (R : ℝ) :
     intrinsicNeighborhood ρ A R = {x | infDistToSet ρ x A ≤ R} := rfl
+
 @[simp, grind =] lemma mem_intrinsicNeighborhood {ρ : X → X → ℝ} {A : Set X} {R : ℝ} {x : X} :
     x ∈ intrinsicNeighborhood ρ A R ↔ infDistToSet ρ x A ≤ R := Iff.rfl
 
@@ -541,6 +575,7 @@ theorem intrinsicNeighborhood_singleton {ρ : X → X → ℝ} (hρ : IsPseudome
 $\mathrm{diam}(\rho) = \sup_{x, y \in X} \mathrm{ofReal}(\rho(x, y)) \in [0, \infty]$. -/
 noncomputable def intrinsicDiam (ρ : X → X → ℝ) : ℝ≥0∞ :=
   ⨆ (x : X) (y : X), ENNReal.ofReal (ρ x y)
+
 lemma intrinsicDiam_def (ρ : X → X → ℝ) :
     intrinsicDiam ρ = ⨆ (x : X) (y : X), ENNReal.ofReal (ρ x y) := rfl
 
@@ -651,15 +686,19 @@ $w_{b, m}(x, y) = \bigl(\max(\deg_{b, m}(x), \deg_{b, m}(y))\bigr)^{-1/2}$ induc
 walk metric on arbitrary connected weighted graphs with positive vertex measure. -/
 noncomputable def degreePathWeight (b : X → X → ℝ) (m : X → ℝ) (x y : X) : ℝ :=
   (max (normWeightedDegree b m x) (normWeightedDegree b m y)) ^ (-(1 / 2 : ℝ))
+
 lemma degreePathWeight_def (b : X → X → ℝ) (m : X → ℝ) :
     degreePathWeight b m = fun x y ↦
       (max (normWeightedDegree b m x) (normWeightedDegree b m y)) ^ (-(1 / 2 : ℝ)) := rfl
+
 @[simp, grind =] lemma degreePathWeight_apply (b : X → X → ℝ) (m : X → ℝ) (x y : X) :
     degreePathWeight b m x y =
       (max (normWeightedDegree b m x) (normWeightedDegree b m y)) ^ (-(1 / 2 : ℝ)) := rfl
+
 lemma degreePathWeight_symm (b : X → X → ℝ) (m : X → ℝ) (x y : X) :
     degreePathWeight b m x y = degreePathWeight b m y x := by
   rw [degreePathWeight_apply, degreePathWeight_apply, max_comm]
+
 theorem degreePathWeight_nonneg {b : X → X → ℝ} (hb : IsGraphWeight b) {m : X → ℝ}
     (hm : ∀ x, 0 ≤ m x) (x y : X) : 0 ≤ degreePathWeight b m x y :=
   Real.rpow_nonneg (le_trans (normWeightedDegree_nonneg hb hm x) (le_max_left _ _)) _
@@ -722,8 +761,10 @@ $\eta_{A, R}(x) = \max\bigl(1 - \rho(x, A) / R,\, 0\bigr)$ for a subset $A \subs
 $R \in \mathbb{R}$. -/
 noncomputable def intrinsicCutoff (ρ : X → X → ℝ) (A : Set X) (R : ℝ) (x : X) : ℝ :=
   max (1 - infDistToSet ρ x A / R) 0
+
 lemma intrinsicCutoff_def (ρ : X → X → ℝ) (A : Set X) (R : ℝ) :
     intrinsicCutoff ρ A R = fun x ↦ max (1 - infDistToSet ρ x A / R) 0 := rfl
+
 lemma intrinsicCutoff_apply (ρ : X → X → ℝ) (A : Set X) (R : ℝ) (x : X) :
     intrinsicCutoff ρ A R x = max (1 - infDistToSet ρ x A / R) 0 := rfl
 

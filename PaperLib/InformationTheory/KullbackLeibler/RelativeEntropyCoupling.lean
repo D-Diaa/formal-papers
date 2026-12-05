@@ -732,6 +732,7 @@ private lemma exists_coupling_kl_le {α β : Type*} [Fintype α] [Fintype β]
         (mul_le_mul_of_nonneg_right hr_ge1 hkl1_nn) (mul_le_mul_of_nonneg_right hr_ge_far hkl2_nn))
 
 private def fstTuple {n : ℕ} {α β : Type*} (xy : Fin n → α × β) : Fin n → α := fun i ↦ (xy i).1
+
 private def sndTuple {n : ℕ} {α β : Type*} (xy : Fin n → α × β) : Fin n → β := fun i ↦ (xy i).2
 
 private lemma pmf_unique_eq {γ : Type*} [Unique γ] (q₁ q₂ : PMF γ) : q₁ = q₂ := by

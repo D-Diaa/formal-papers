@@ -54,6 +54,7 @@ variable {R : Type*} [CommRing R]
 
 /-- The Artin–Schreier polynomial `X ^ p - X - C a` over a commutative ring `R`. -/
 noncomputable def artinSchreier (p : ℕ) (a : R) : R[X] := X ^ p - X - C a
+
 /-- Definitional unfolding of `Polynomial.artinSchreier p a`. -/
 theorem artinSchreier_def (p : ℕ) (a : R) : artinSchreier p a = X ^ p - X - C a := rfl
 
@@ -528,6 +529,7 @@ variable (k : Type*) [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
 
 /-- The **Artin–Schreier cokernel** `k ⧸ (ExpChar.artinSchreierHom k p).range` in char `p`. -/
 def ArtinSchreierCoker : Type _ := k ⧸ (ExpChar.artinSchreierHom k p).range
+
 /-- Definitional unfolding of `Field.ArtinSchreierCoker k p`. -/
 theorem artinSchreierCoker_def :
     ArtinSchreierCoker k p = (k ⧸ (ExpChar.artinSchreierHom k p).range) := rfl

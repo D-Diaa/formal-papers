@@ -567,48 +567,68 @@ public noncomputable instance instNormedAddCommGroup :
     rfl
 
 @[simp] public lemma zero_amp0 : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).amp0 = 0 := rfl
+
 @[simp] public lemma zero_ampW : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).ampW = 0 := rfl
+
 @[simp] public lemma zero_fluxP0 : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).fluxP0 = 0 := rfl
+
 @[simp] public lemma zero_fluxPW : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).fluxPW = 0 := rfl
+
 @[simp] public lemma zero_fluxX0 : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).fluxX0 = 0 := rfl
+
 @[simp] public lemma zero_fluxXW : (0 : WeightedCoupledState E₁ E₂ m₁ m₂).fluxXW = 0 := rfl
 
 @[simp] public lemma add_amp0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).amp0 = x.amp0 + y.amp0 := rfl
+
 @[simp] public lemma add_ampW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).ampW = x.ampW + y.ampW := rfl
+
 @[simp] public lemma add_fluxP0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).fluxP0 = x.fluxP0 + y.fluxP0 := rfl
+
 @[simp] public lemma add_fluxPW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).fluxPW = x.fluxPW + y.fluxPW := rfl
+
 @[simp] public lemma add_fluxX0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).fluxX0 = x.fluxX0 + y.fluxX0 := rfl
+
 @[simp] public lemma add_fluxXW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x + y).fluxXW = x.fluxXW + y.fluxXW := rfl
 
 @[simp] public lemma neg_amp0 (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).amp0 = -x.amp0 := rfl
+
 @[simp] public lemma neg_ampW (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).ampW = -x.ampW := rfl
+
 @[simp] public lemma neg_fluxP0 (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).fluxP0 = -x.fluxP0 := rfl
+
 @[simp] public lemma neg_fluxPW (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).fluxPW = -x.fluxPW := rfl
+
 @[simp] public lemma neg_fluxX0 (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).fluxX0 = -x.fluxX0 := rfl
+
 @[simp] public lemma neg_fluxXW (x : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (-x).fluxXW = -x.fluxXW := rfl
 
 @[simp] public lemma sub_amp0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).amp0 = x.amp0 - y.amp0 := rfl
+
 @[simp] public lemma sub_ampW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).ampW = x.ampW - y.ampW := rfl
+
 @[simp] public lemma sub_fluxP0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).fluxP0 = x.fluxP0 - y.fluxP0 := rfl
+
 @[simp] public lemma sub_fluxPW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).fluxPW = x.fluxPW - y.fluxPW := rfl
+
 @[simp] public lemma sub_fluxX0 (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).fluxX0 = x.fluxX0 - y.fluxX0 := rfl
+
 @[simp] public lemma sub_fluxXW (x y : WeightedCoupledState E₁ E₂ m₁ m₂) :
     (x - y).fluxXW = x.fluxXW - y.fluxXW := rfl
 

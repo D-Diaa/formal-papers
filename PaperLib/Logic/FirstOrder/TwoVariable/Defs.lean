@@ -511,28 +511,37 @@ lemma sigSet_def (φ : Formula P) :
 
 /-- Atomic formula `sigSet`. -/
 @[simp, grind =] theorem sigSet_atom (a : Atom P) : (Formula.atom a).sigSet = a.sigSet := rfl
+
 /-- Verum has empty `sigSet`. -/
 @[simp, grind =] theorem sigSet_top : (Formula.top : Formula P).sigSet = ∅ := rfl
+
 /-- Negation preserves `sigSet`. -/
 @[simp, grind =] theorem sigSet_neg (φ : Formula P) : (Formula.neg φ).sigSet = φ.sigSet := rfl
+
 /-- Conjunction takes the union of `sigSet`. -/
 @[simp, grind =] theorem sigSet_and (φ ψ : Formula P) :
     (Formula.and φ ψ).sigSet = φ.sigSet ∪ ψ.sigSet := rfl
+
 /-- Existential quantification preserves `sigSet`. -/
 @[simp, grind =] theorem sigSet_ex (v : TwoVar) (φ : Formula P) :
     (Formula.ex v φ).sigSet = φ.sigSet := rfl
+
 /-- Falsum has empty `sigSet`. -/
 @[simp, grind =] theorem sigSet_bot : (bot : Formula P).sigSet = ∅ := rfl
+
 /-- Disjunction takes the union of `sigSet`. -/
 @[simp, grind =] theorem sigSet_or (φ ψ : Formula P) :
     (φ.or ψ).sigSet = φ.sigSet ∪ ψ.sigSet := rfl
+
 /-- Implication takes the union of `sigSet`. -/
 @[simp, grind =] theorem sigSet_imp (φ ψ : Formula P) :
     (φ.imp ψ).sigSet = φ.sigSet ∪ ψ.sigSet := rfl
+
 /-- Biconditional takes the union of `sigSet`. -/
 @[simp, grind =] theorem sigSet_iff (φ ψ : Formula P) :
     (φ.iff ψ).sigSet = φ.sigSet ∪ ψ.sigSet := by
   simp only [iff_def, sigSet_and, sigSet_imp]; ext p; simp [Set.mem_union]
+
 /-- Universal quantification preserves `sigSet`. -/
 @[simp, grind =] theorem sigSet_all (v : TwoVar) (φ : Formula P) :
     (all v φ).sigSet = φ.sigSet := rfl
@@ -554,29 +563,38 @@ lemma sig_def [DecidableEq P] (φ : Formula P) :
 /-- Atomic formula `sig`. -/
 @[simp, grind =] theorem sig_atom [DecidableEq P] (a : Atom P) :
     (Formula.atom a).sig = a.sig := rfl
+
 /-- Verum has empty `sig`. -/
 @[simp, grind =] theorem sig_top [DecidableEq P] : (Formula.top : Formula P).sig = ∅ := rfl
+
 /-- Negation preserves `sig`. -/
 @[simp, grind =] theorem sig_neg [DecidableEq P] (φ : Formula P) :
     (Formula.neg φ).sig = φ.sig := rfl
+
 /-- Conjunction takes the union of `sig`. -/
 @[simp, grind =] theorem sig_and [DecidableEq P] (φ ψ : Formula P) :
     (Formula.and φ ψ).sig = φ.sig ∪ ψ.sig := rfl
+
 /-- Existential quantification preserves `sig`. -/
 @[simp, grind =] theorem sig_ex [DecidableEq P] (v : TwoVar) (φ : Formula P) :
     (Formula.ex v φ).sig = φ.sig := rfl
+
 /-- Falsum has empty `sig`. -/
 @[simp, grind =] theorem sig_bot [DecidableEq P] : (bot : Formula P).sig = ∅ := rfl
+
 /-- Disjunction takes the union of `sig`. -/
 @[simp, grind =] theorem sig_or [DecidableEq P] (φ ψ : Formula P) :
     (φ.or ψ).sig = φ.sig ∪ ψ.sig := rfl
+
 /-- Implication takes the union of `sig`. -/
 @[simp, grind =] theorem sig_imp [DecidableEq P] (φ ψ : Formula P) :
     (φ.imp ψ).sig = φ.sig ∪ ψ.sig := rfl
+
 /-- Biconditional takes the union of `sig`. -/
 @[simp, grind =] theorem sig_iff [DecidableEq P] (φ ψ : Formula P) :
     (φ.iff ψ).sig = φ.sig ∪ ψ.sig := by
   simp only [iff_def, sig_and, sig_imp]; ext p; simp only [Finset.mem_union]; tauto
+
 /-- Universal quantification preserves `sig`. -/
 @[simp, grind =] theorem sig_all [DecidableEq P] (v : TwoVar) (φ : Formula P) :
     (all v φ).sig = φ.sig := rfl
@@ -610,29 +628,38 @@ lemma mapAtoms_def (f : P → Q) (φ : Formula P) :
 /-- `mapAtoms` on atomic formulas. -/
 @[simp, grind =] theorem mapAtoms_atom (f : P → Q) (a : Atom P) :
     (Formula.atom a).mapAtoms f = .atom (a.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `.top`. -/
 @[simp, grind =] theorem mapAtoms_top (f : P → Q) :
     (Formula.top : Formula P).mapAtoms f = .top := rfl
+
 /-- `mapAtoms` on `.neg`. -/
 @[simp, grind =] theorem mapAtoms_neg (f : P → Q) (φ : Formula P) :
     (Formula.neg φ).mapAtoms f = .neg (φ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `.and`. -/
 @[simp, grind =] theorem mapAtoms_and (f : P → Q) (φ ψ : Formula P) :
     (Formula.and φ ψ).mapAtoms f = .and (φ.mapAtoms f) (ψ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `.ex`. -/
 @[simp, grind =] theorem mapAtoms_ex (f : P → Q) (v : TwoVar) (φ : Formula P) :
     (Formula.ex v φ).mapAtoms f = .ex v (φ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `bot`. -/
 @[simp, grind =] theorem mapAtoms_bot (f : P → Q) : (bot : Formula P).mapAtoms f = bot := rfl
+
 /-- `mapAtoms` on `or`. -/
 @[simp, grind =] theorem mapAtoms_or (f : P → Q) (φ ψ : Formula P) :
     (φ.or ψ).mapAtoms f = (φ.mapAtoms f).or (ψ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `imp`. -/
 @[simp, grind =] theorem mapAtoms_imp (f : P → Q) (φ ψ : Formula P) :
     (φ.imp ψ).mapAtoms f = (φ.mapAtoms f).imp (ψ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `iff`. -/
 @[simp, grind =] theorem mapAtoms_iff (f : P → Q) (φ ψ : Formula P) :
     (φ.iff ψ).mapAtoms f = (φ.mapAtoms f).iff (ψ.mapAtoms f) := rfl
+
 /-- `mapAtoms` on `all`. -/
 @[simp, grind =] theorem mapAtoms_all (f : P → Q) (v : TwoVar) (φ : Formula P) :
     (all v φ).mapAtoms f = all v (φ.mapAtoms f) := rfl

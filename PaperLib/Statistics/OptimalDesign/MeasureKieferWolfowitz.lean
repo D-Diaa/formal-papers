@@ -556,7 +556,9 @@ end MeasureKieferWolfowitz
 section Witnesses
 
 private def finTwoId : Fin 2 → Fin 2 → ℝ := fun i j ↦ if i = j then 1 else 0
+
 private noncomputable def finTwoOpt := DiscreteDesign.empiricalFin (by norm_num : 0 < 2) id
+
 private noncomputable def finTwoBad := DiscreteDesign.mix (DiscreteDesign.dirac (0 : Fin 2))
   (DiscreteDesign.dirac (1 : Fin 2)) (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num)
 

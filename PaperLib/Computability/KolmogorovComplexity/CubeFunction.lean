@@ -136,12 +136,15 @@ private lemma computable_decodeD (α : Type*) [Primcodable α] [Inhabited α] :
 
 private def encodeRatRaw (q : ℚ) : ℕ :=
   Nat.pair (@Encodable.encode ℤ Int.encodable q.num) q.den
+
 private lemma encodeRatRaw_eq_encode (q : ℚ) :
     encodeRatRaw q = @Encodable.encode ℚ Rat.instEncodable q := rfl
+
 private lemma computable_encodeRatRaw : Computable encodeRatRaw :=
   Primrec₂.natPair.to_comp.comp (Computable.encode.comp computable_rat_num) computable_rat_den
 
 private def decodeRatRaw (n : ℕ) : ℚ := Rat.divInt (decodeD ℤ n.unpair.1) (n.unpair.2 : ℤ)
+
 private lemma computable_decodeRatRaw : Computable decodeRatRaw :=
   computable_divInt.comp ((computable_decodeD ℤ).comp (Computable.fst.comp Computable.unpair))
     (primrec_int_ofNat.to_comp.comp (Computable.snd.comp Computable.unpair))
@@ -164,6 +167,7 @@ private lemma encodeRatListRaw_eq_encode (qs : List ℚ) :
     rw [ih]
 
 private def decodeRatListRaw (n : ℕ) : List ℚ := (decodeD (List ℕ) n).map decodeRatRaw
+
 private lemma computable_decodeRatListRaw : Computable decodeRatListRaw :=
   Computable.list_map (computable_decodeD (List ℕ))
     (computable_decodeRatRaw.comp Computable.snd).to₂
@@ -259,6 +263,7 @@ def unitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
 
 lemma unitCube_def (d : ℕ) :
     unitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ i : Fin d, x i ∈ Set.Icc (0 : ℝ) 1} := rfl
+
 @[simp, grind =] lemma mem_unitCube {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCube d ↔ ∀ i : Fin d, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
 
@@ -296,6 +301,7 @@ def toEuclideanRat (d : ℕ) (q : Fin d → ℚ) : EuclideanSpace ℝ (Fin d) :=
 
 lemma toEuclideanRat_def (d : ℕ) (q : Fin d → ℚ) :
     toEuclideanRat d q = WithLp.toLp 2 (fun i ↦ (q i : ℝ)) := rfl
+
 @[simp, grind =] lemma toEuclideanRat_apply (d : ℕ) (q : Fin d → ℚ) (i : Fin d) :
     toEuclideanRat d q i = (q i : ℝ) := rfl
 
@@ -305,6 +311,7 @@ def IsCubeRatOracle (d : ℕ) (φ : ℕ → (Fin d → ℚ)) (x : EuclideanSpace
 
 lemma isCubeRatOracle_def (d : ℕ) (φ : ℕ → (Fin d → ℚ)) (x : EuclideanSpace ℝ (Fin d)) :
     IsCubeRatOracle d φ x = (∀ n : ℕ, ‖x - toEuclideanRat d (φ n)‖ < (2 : ℝ) ^ (-(n : ℤ))) := rfl
+
 @[simp, grind =]
 lemma isCubeRatOracle_iff {d : ℕ} {φ : ℕ → (Fin d → ℚ)} {x : EuclideanSpace ℝ (Fin d)} :
     IsCubeRatOracle d φ x ↔ ∀ n : ℕ, ‖x - toEuclideanRat d (φ n)‖ < (2 : ℝ) ^ (-(n : ℤ)) :=
@@ -370,6 +377,7 @@ def encodeCubeOracle (d : ℕ) (φ : ℕ → (Fin d → ℚ)) : ℕ → ℕ :=
 
 lemma encodeCubeOracle_def (d : ℕ) (φ : ℕ → (Fin d → ℚ)) :
     encodeCubeOracle d φ = fun n ↦ Encodable.encode (List.ofFn (φ n)) := rfl
+
 @[simp, grind =] lemma encodeCubeOracle_apply (d : ℕ) (φ : ℕ → (Fin d → ℚ)) (n : ℕ) :
     encodeCubeOracle d φ n = Encodable.encode (List.ofFn (φ n)) := rfl
 
@@ -438,6 +446,7 @@ lemma computesCubeWithCode_def (d : ℕ) (c : TauCeti.Oracle.Single.Code) (f : u
       (∀ (x : unitCube d) (φ : ℕ → (Fin d → ℚ)), IsCubeRatOracle d φ x.1 → ∀ k : ℕ,
         ∃ q : ℚ, Encodable.encode q ∈ c.eval (encodeCubeOracle d φ) k ∧
           |(q : ℝ) - f x| < (2 : ℝ) ^ (-(k : ℤ))) := rfl
+
 @[simp, grind =]
 lemma computesCubeWithCode_iff {d : ℕ} {c : TauCeti.Oracle.Single.Code} {f : unitCube d → ℝ} :
     ComputesCubeWithCode d c f ↔
@@ -457,6 +466,7 @@ def IsType2CubeComputable (d : ℕ) (f : unitCube d → ℝ) : Prop :=
 lemma isType2CubeComputable_def (d : ℕ) (f : unitCube d → ℝ) :
     IsType2CubeComputable d f =
       (∃ c : TauCeti.Oracle.Single.Code, ComputesCubeWithCode d c f) := rfl
+
 @[simp, grind =] lemma isType2CubeComputable_iff {d : ℕ} {f : unitCube d → ℝ} :
     IsType2CubeComputable d f ↔ ∃ c : TauCeti.Oracle.Single.Code, ComputesCubeWithCode d c f :=
   Iff.rfl
@@ -584,24 +594,30 @@ lemma type2CubeComplexityWRT_def (U : List Bool → List Bool →. List Bool)
     (d : ℕ) (f : unitCube d → ℝ) :
     type2CubeComplexityWRT U d f =
       ⨅ (p : List Bool) (_ : Type2ComputesCubeOn U d p f), (p.length : ℕ∞) := rfl
+
 lemma type2CubeComplexity_def (d : ℕ) (f : unitCube d → ℝ) :
     type2CubeComplexity d f = type2CubeComplexityWRT univPrefixMachine d f := rfl
+
 lemma type2CubeComplexityWRT_le_of_type2ComputesCubeOn
     {U : List Bool → List Bool →. List Bool} {d : ℕ} {p : List Bool} {f : unitCube d → ℝ}
     (hp : Type2ComputesCubeOn U d p f) : type2CubeComplexityWRT U d f ≤ p.length :=
   progComplexityOf_le hp
+
 lemma type2CubeComplexity_le_of_type2ComputesCubeOn
     {d : ℕ} {p : List Bool} {f : unitCube d → ℝ}
     (hp : Type2ComputesCubeOn univPrefixMachine d p f) : type2CubeComplexity d f ≤ p.length :=
   progComplexityOf_le hp
+
 lemma type2CubeComplexityWRT_le_iff {U : List Bool → List Bool →. List Bool}
     {d : ℕ} {f : unitCube d → ℝ} {k : ℕ} :
     type2CubeComplexityWRT U d f ≤ k ↔
       ∃ p : List Bool, p.length ≤ k ∧ Type2ComputesCubeOn U d p f := progComplexityOf_le_iff
+
 lemma type2CubeComplexity_le_iff {d : ℕ} {f : unitCube d → ℝ} {k : ℕ} :
     type2CubeComplexity d f ≤ k ↔
       ∃ p : List Bool, p.length ≤ k ∧ Type2ComputesCubeOn univPrefixMachine d p f :=
   progComplexityOf_le_iff
+
 lemma exists_prog_type2CubeComplexity_lt_top {d : ℕ} {f : unitCube d → ℝ}
     (h : type2CubeComplexity d f < ⊤) :
     ∃ p : List Bool, (p.length : ℕ∞) = type2CubeComplexity d f ∧

@@ -71,10 +71,13 @@ section HalfDiscSets
 
 /-- The **open upper half-disc** `{z : ℂ | 0 < z.im ∧ ‖z - (c : ℂ)‖ < R}`. -/
 def openUpperHalfDisc (c R : ℝ) : Set ℂ := {z : ℂ | 0 < z.im ∧ ‖z - (c : ℂ)‖ < R}
+
 theorem openUpperHalfDisc_def (c R : ℝ) :
     openUpperHalfDisc c R = {z : ℂ | 0 < z.im ∧ ‖z - (c : ℂ)‖ < R} := by rfl
+
 @[simp, grind =] theorem mem_openUpperHalfDisc {c R : ℝ} {z : ℂ} :
     z ∈ openUpperHalfDisc c R ↔ 0 < z.im ∧ ‖z - (c : ℂ)‖ < R := by rfl
+
 /-- `openUpperHalfDisc c R` is open in `ℂ`. -/
 theorem isOpen_openUpperHalfDisc (c R : ℝ) : IsOpen (openUpperHalfDisc c R) :=
   (isOpen_lt continuous_const Complex.continuous_im).inter
@@ -82,35 +85,45 @@ theorem isOpen_openUpperHalfDisc (c R : ℝ) : IsOpen (openUpperHalfDisc c R) :=
 
 /-- The **closed upper half-disc** `{z : ℂ | 0 ≤ z.im ∧ ‖z - (c : ℂ)‖ ≤ R}`. -/
 def closedUpperHalfDisc (c R : ℝ) : Set ℂ := {z : ℂ | 0 ≤ z.im ∧ ‖z - (c : ℂ)‖ ≤ R}
+
 theorem closedUpperHalfDisc_def (c R : ℝ) :
     closedUpperHalfDisc c R = {z : ℂ | 0 ≤ z.im ∧ ‖z - (c : ℂ)‖ ≤ R} := by rfl
+
 @[simp, grind =] theorem mem_closedUpperHalfDisc {c R : ℝ} {z : ℂ} :
     z ∈ closedUpperHalfDisc c R ↔ 0 ≤ z.im ∧ ‖z - (c : ℂ)‖ ≤ R := by rfl
+
 theorem notMem_closedUpperHalfDisc_iff {c R : ℝ} {z : ℂ} :
     z ∉ closedUpperHalfDisc c R ↔ z.im < 0 ∨ R < ‖z - (c : ℂ)‖ := by
   simp only [mem_closedUpperHalfDisc, not_and_or, not_le]
+
 /-- `closedUpperHalfDisc c R` is closed in `ℂ`. -/
 theorem isClosed_closedUpperHalfDisc (c R : ℝ) : IsClosed (closedUpperHalfDisc c R) :=
   (isClosed_le continuous_const Complex.continuous_im).inter
     (isClosed_le (continuous_id.sub continuous_const).norm continuous_const)
+
 /-- `closedUpperHalfDisc c R` is contained in `Metric.closedBall (c : ℂ) R`. -/
 theorem closedUpperHalfDisc_subset_closedBall (c R : ℝ) :
     closedUpperHalfDisc c R ⊆ closedBall (c : ℂ) R :=
   fun _ hz ↦ by simpa [mem_closedBall, dist_eq_norm] using hz.2
+
 /-- `closedUpperHalfDisc c R` is compact in `ℂ`. -/
 theorem isCompact_closedUpperHalfDisc (c R : ℝ) : IsCompact (closedUpperHalfDisc c R) :=
   (isCompact_closedBall (c : ℂ) R).of_isClosed_subset
     (isClosed_closedUpperHalfDisc c R) (closedUpperHalfDisc_subset_closedBall c R)
+
 /-- `openUpperHalfDisc c R` is contained in `closedUpperHalfDisc c R`. -/
 theorem openUpperHalfDisc_subset_closedUpperHalfDisc (c R : ℝ) :
     openUpperHalfDisc c R ⊆ closedUpperHalfDisc c R := fun _ ⟨h₁, h₂⟩ ↦ ⟨h₁.le, h₂.le⟩
 
 /-- The **open lower half-disc** `{z : ℂ | z.im < 0 ∧ ‖z - (c : ℂ)‖ < R}`. -/
 def openLowerHalfDisc (c R : ℝ) : Set ℂ := {z : ℂ | z.im < 0 ∧ ‖z - (c : ℂ)‖ < R}
+
 theorem openLowerHalfDisc_def (c R : ℝ) :
     openLowerHalfDisc c R = {z : ℂ | z.im < 0 ∧ ‖z - (c : ℂ)‖ < R} := by rfl
+
 @[simp, grind =] theorem mem_openLowerHalfDisc {c R : ℝ} {z : ℂ} :
     z ∈ openLowerHalfDisc c R ↔ z.im < 0 ∧ ‖z - (c : ℂ)‖ < R := by rfl
+
 /-- `openLowerHalfDisc c R` is open in `ℂ`. -/
 theorem isOpen_openLowerHalfDisc (c R : ℝ) : IsOpen (openLowerHalfDisc c R) :=
   (isOpen_lt Complex.continuous_im continuous_const).inter
@@ -118,25 +131,32 @@ theorem isOpen_openLowerHalfDisc (c R : ℝ) : IsOpen (openLowerHalfDisc c R) :=
 
 /-- The **closed lower half-disc** `{z : ℂ | z.im ≤ 0 ∧ ‖z - (c : ℂ)‖ ≤ R}`. -/
 def closedLowerHalfDisc (c R : ℝ) : Set ℂ := {z : ℂ | z.im ≤ 0 ∧ ‖z - (c : ℂ)‖ ≤ R}
+
 theorem closedLowerHalfDisc_def (c R : ℝ) :
     closedLowerHalfDisc c R = {z : ℂ | z.im ≤ 0 ∧ ‖z - (c : ℂ)‖ ≤ R} := by rfl
+
 @[simp, grind =] theorem mem_closedLowerHalfDisc {c R : ℝ} {z : ℂ} :
     z ∈ closedLowerHalfDisc c R ↔ z.im ≤ 0 ∧ ‖z - (c : ℂ)‖ ≤ R := by rfl
+
 theorem notMem_closedLowerHalfDisc_iff {c R : ℝ} {z : ℂ} :
     z ∉ closedLowerHalfDisc c R ↔ 0 < z.im ∨ R < ‖z - (c : ℂ)‖ := by
   simp only [mem_closedLowerHalfDisc, not_and_or, not_le]
+
 /-- `closedLowerHalfDisc c R` is closed in `ℂ`. -/
 theorem isClosed_closedLowerHalfDisc (c R : ℝ) : IsClosed (closedLowerHalfDisc c R) :=
   (isClosed_le Complex.continuous_im continuous_const).inter
     (isClosed_le (continuous_id.sub continuous_const).norm continuous_const)
+
 /-- `closedLowerHalfDisc c R` is contained in `Metric.closedBall (c : ℂ) R`. -/
 theorem closedLowerHalfDisc_subset_closedBall (c R : ℝ) :
     closedLowerHalfDisc c R ⊆ closedBall (c : ℂ) R :=
   fun _ hz ↦ by simpa [mem_closedBall, dist_eq_norm] using hz.2
+
 /-- `closedLowerHalfDisc c R` is compact in `ℂ`. -/
 theorem isCompact_closedLowerHalfDisc (c R : ℝ) : IsCompact (closedLowerHalfDisc c R) :=
   (isCompact_closedBall (c : ℂ) R).of_isClosed_subset
     (isClosed_closedLowerHalfDisc c R) (closedLowerHalfDisc_subset_closedBall c R)
+
 /-- `openLowerHalfDisc c R` is contained in `closedLowerHalfDisc c R`. -/
 theorem openLowerHalfDisc_subset_closedLowerHalfDisc (c R : ℝ) :
     openLowerHalfDisc c R ⊆ closedLowerHalfDisc c R := fun _ ⟨h₁, h₂⟩ ↦ ⟨h₁.le, h₂.le⟩
@@ -148,9 +168,11 @@ theorem add_half_radius_mul_I_mem_openUpperHalfDisc {c R : ℝ} (hR : 0 < R) :
   rw [add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I, mul_one,
     abs_of_pos (half_pos hR)]
   linarith
+
 /-- For `0 < R`, `openUpperHalfDisc c R` is nonempty. -/
 theorem nonempty_openUpperHalfDisc {c R : ℝ} (hR : 0 < R) : (openUpperHalfDisc c R).Nonempty :=
   ⟨(c : ℂ) + ((R / 2 : ℝ) : ℂ) * Complex.I, add_half_radius_mul_I_mem_openUpperHalfDisc hR⟩
+
 /-- For `0 < R`, `c - (R / 2) * i` lies outside `closedUpperHalfDisc c R`. -/
 theorem sub_half_radius_mul_I_notMem_closedUpperHalfDisc {c R : ℝ} (hR : 0 < R) :
     (c : ℂ) - ((R / 2 : ℝ) : ℂ) * Complex.I ∉ closedUpperHalfDisc c R := by
@@ -163,9 +185,11 @@ theorem sub_half_radius_mul_I_mem_openLowerHalfDisc {c R : ℝ} (hR : 0 < R) :
   rw [sub_sub_cancel_left, norm_neg, norm_mul, Complex.norm_real, Real.norm_eq_abs,
     Complex.norm_I, mul_one, abs_of_pos (half_pos hR)]
   linarith
+
 /-- For `0 < R`, `openLowerHalfDisc c R` is nonempty. -/
 theorem nonempty_openLowerHalfDisc {c R : ℝ} (hR : 0 < R) : (openLowerHalfDisc c R).Nonempty :=
   ⟨(c : ℂ) - ((R / 2 : ℝ) : ℂ) * Complex.I, sub_half_radius_mul_I_mem_openLowerHalfDisc hR⟩
+
 /-- For `0 < R`, `c + (R / 2) * i` lies outside `closedLowerHalfDisc c R`. -/
 theorem add_half_radius_mul_I_notMem_closedLowerHalfDisc {c R : ℝ} (hR : 0 < R) :
     (c : ℂ) + ((R / 2 : ℝ) : ℂ) * Complex.I ∉ closedLowerHalfDisc c R := by
@@ -455,18 +479,24 @@ section PieceIntegrals
 /-- The **left-to-right horizontal segment integral** of `f : ℂ → ℂ` along `t ↦ c + t` on
 `[-R, R]`. -/
 def horizSegmentIntegral (c R : ℝ) (f : ℂ → ℂ) : ℂ := ∫ t in (-R)..R, f ((c : ℂ) + (t : ℂ))
+
 theorem horizSegmentIntegral_def (c R : ℝ) :
     horizSegmentIntegral c R = fun f ↦ ∫ t in (-R)..R, f ((c : ℂ) + (t : ℂ)) := by rfl
+
 @[grind =] theorem horizSegmentIntegral_apply (c R : ℝ) (f : ℂ → ℂ) :
     horizSegmentIntegral c R f = ∫ t in (-R)..R, f ((c : ℂ) + (t : ℂ)) := by rfl
+
 @[simp] theorem horizSegmentIntegral_zero (c R : ℝ) :
     horizSegmentIntegral c R (fun _ ↦ 0) = 0 := by simp [horizSegmentIntegral_apply]
+
 @[simp] theorem horizSegmentIntegral_radius_zero (c : ℝ) (f : ℂ → ℂ) :
     horizSegmentIntegral c 0 f = 0 := by simp [horizSegmentIntegral_apply]
+
 /-- Scalar homogeneity of `horizSegmentIntegral`. -/
 theorem horizSegmentIntegral_const_mul (c R : ℝ) (a : ℂ) (f : ℂ → ℂ) :
     horizSegmentIntegral c R (fun z ↦ a * f z) = a * horizSegmentIntegral c R f := by
   rw [horizSegmentIntegral_apply, horizSegmentIntegral_apply, ← intervalIntegral.integral_const_mul]
+
 /-- Pointwise congruence for `horizSegmentIntegral` on `Set.uIcc (-R) R`. -/
 theorem horizSegmentIntegral_congr {c R : ℝ} {f g : ℂ → ℂ}
     (h : ∀ t ∈ Set.uIcc (-R) R, f ((c : ℂ) + (t : ℂ)) = g ((c : ℂ) + (t : ℂ))) :
@@ -479,24 +509,30 @@ theorem horizSegmentIntegral_congr {c R : ℝ} {f g : ℂ → ℂ}
 def upperSemicircleIntegral (c R : ℝ) (f : ℂ → ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..Real.pi, f ((c : ℂ) + (R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) *
     ((R : ℂ) * Complex.I * Complex.exp ((θ : ℂ) * Complex.I))
+
 theorem upperSemicircleIntegral_def (c R : ℝ) :
     upperSemicircleIntegral c R = fun f ↦ ∫ θ in (0 : ℝ)..Real.pi,
       f ((c : ℂ) + (R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) *
         ((R : ℂ) * Complex.I * Complex.exp ((θ : ℂ) * Complex.I)) := by rfl
+
 @[grind =] theorem upperSemicircleIntegral_apply (c R : ℝ) (f : ℂ → ℂ) :
     upperSemicircleIntegral c R f = ∫ θ in (0 : ℝ)..Real.pi,
       f ((c : ℂ) + (R : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) *
         ((R : ℂ) * Complex.I * Complex.exp ((θ : ℂ) * Complex.I)) := by rfl
+
 @[simp] theorem upperSemicircleIntegral_zero (c R : ℝ) :
     upperSemicircleIntegral c R (fun _ ↦ 0) = 0 := by simp [upperSemicircleIntegral_apply]
+
 @[simp] theorem upperSemicircleIntegral_radius_zero (c : ℝ) (f : ℂ → ℂ) :
     upperSemicircleIntegral c 0 f = 0 := by simp [upperSemicircleIntegral_apply]
+
 /-- Scalar homogeneity of `upperSemicircleIntegral`. -/
 theorem upperSemicircleIntegral_const_mul (c R : ℝ) (a : ℂ) (f : ℂ → ℂ) :
     upperSemicircleIntegral c R (fun z ↦ a * f z) = a * upperSemicircleIntegral c R f := by
   rw [upperSemicircleIntegral_apply, upperSemicircleIntegral_apply,
     ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun _ _ ↦ by ring
+
 /-- Pointwise congruence for `upperSemicircleIntegral` on `Set.uIcc 0 Real.pi`. -/
 theorem upperSemicircleIntegral_congr {c R : ℝ} {f g : ℂ → ℂ}
     (h : ∀ θ ∈ Set.uIcc (0 : ℝ) Real.pi,
@@ -511,24 +547,30 @@ theorem upperSemicircleIntegral_congr {c R : ℝ} {f g : ℂ → ℂ}
 def lowerSemicircleIntegral (c R : ℝ) (f : ℂ → ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..Real.pi, f ((c : ℂ) + (R : ℂ) * Complex.exp (-(θ : ℂ) * Complex.I)) *
     (-(R : ℂ) * Complex.I * Complex.exp (-(θ : ℂ) * Complex.I))
+
 theorem lowerSemicircleIntegral_def (c R : ℝ) :
     lowerSemicircleIntegral c R = fun f ↦ ∫ θ in (0 : ℝ)..Real.pi,
       f ((c : ℂ) + (R : ℂ) * Complex.exp (-(θ : ℂ) * Complex.I)) *
         (-(R : ℂ) * Complex.I * Complex.exp (-(θ : ℂ) * Complex.I)) := by rfl
+
 @[grind =] theorem lowerSemicircleIntegral_apply (c R : ℝ) (f : ℂ → ℂ) :
     lowerSemicircleIntegral c R f = ∫ θ in (0 : ℝ)..Real.pi,
       f ((c : ℂ) + (R : ℂ) * Complex.exp (-(θ : ℂ) * Complex.I)) *
         (-(R : ℂ) * Complex.I * Complex.exp (-(θ : ℂ) * Complex.I)) := by rfl
+
 @[simp] theorem lowerSemicircleIntegral_zero (c R : ℝ) :
     lowerSemicircleIntegral c R (fun _ ↦ 0) = 0 := by simp [lowerSemicircleIntegral_apply]
+
 @[simp] theorem lowerSemicircleIntegral_radius_zero (c : ℝ) (f : ℂ → ℂ) :
     lowerSemicircleIntegral c 0 f = 0 := by simp [lowerSemicircleIntegral_apply]
+
 /-- Scalar homogeneity of `lowerSemicircleIntegral`. -/
 theorem lowerSemicircleIntegral_const_mul (c R : ℝ) (a : ℂ) (f : ℂ → ℂ) :
     lowerSemicircleIntegral c R (fun z ↦ a * f z) = a * lowerSemicircleIntegral c R f := by
   rw [lowerSemicircleIntegral_apply, lowerSemicircleIntegral_apply,
     ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun _ _ ↦ by ring
+
 /-- Pointwise congruence for `lowerSemicircleIntegral` on `Set.uIcc 0 Real.pi`. -/
 theorem lowerSemicircleIntegral_congr {c R : ℝ} {f g : ℂ → ℂ}
     (h : ∀ θ ∈ Set.uIcc (0 : ℝ) Real.pi,

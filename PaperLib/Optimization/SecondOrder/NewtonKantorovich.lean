@@ -56,18 +56,23 @@ variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The *Newton step map* $N_f(x) = x - Df(x)^{\dagger} f(x)$ via `ContinuousLinearMap.inverse`. -/
 @[expose] noncomputable def newtonStep (f : E → F) (x : E) : E :=
   x - (fderiv ℝ f x).inverse (f x)
+
 /-- Defining formula of `newtonStep`. -/
 theorem newtonStep_def (f : E → F) (x : E) :
     newtonStep f x = x - (fderiv ℝ f x).inverse (f x) := rfl
+
 @[simp, grind =] theorem newtonStep_zero (x : E) : newtonStep (0 : E → F) x = x := by
   simp [newtonStep_def]
+
 @[simp, grind =] theorem newtonStep_continuousLinearEquiv (L : E ≃L[ℝ] F) (x : E) :
     newtonStep (fun z ↦ L z) x = 0 := by
   rw [newtonStep_def, show fderiv ℝ (fun z ↦ L z) x = (L : E →L[ℝ] F) from
     (L : E →L[ℝ] F).hasFDerivAt.fderiv, ContinuousLinearMap.inverse_equiv]; simp
+
 /-- Every zero of `f` is a fixed point of `newtonStep f`. -/
 theorem newtonStep_of_eq_zero {f : E → F} {x : E} (hx : f x = 0) : newtonStep f x = x := by
   simp [newtonStep_def, hx]
+
 private lemma newtonStep_continuousLinearEquiv_comp (L : F ≃L[ℝ] G) (f : E → F) (x : E) :
     newtonStep (fun z ↦ L (f z)) x = newtonStep f x := by
   by_cases hf : DifferentiableAt ℝ f x
@@ -84,27 +89,33 @@ private lemma newtonStep_continuousLinearEquiv_comp (L : F ≃L[ℝ] G) (f : E �
 @[expose] noncomputable def newtonIter (f : E → F) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => newtonStep f (newtonIter f x₀ k)
+
 /-- Defining formula of `newtonIter` as iterated `newtonStep`. -/
 theorem newtonIter_def (f : E → F) (x₀ : E) (k : ℕ) :
     newtonIter f x₀ k = (newtonStep f)^[k] x₀ := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply']; exact congrArg (newtonStep f) ih
+
 @[simp, grind =] theorem newtonIter_zero (f : E → F) (x₀ : E) : newtonIter f x₀ 0 = x₀ := rfl
+
 @[simp, grind =] theorem newtonIter_succ (f : E → F) (x₀ : E) (k : ℕ) :
     newtonIter f x₀ (k + 1) = newtonStep f (newtonIter f x₀ k) := rfl
+
 /-- Newton's iteration on the zero map remains fixed at `x₀`. -/
 @[simp, grind =] theorem newtonIter_zero_fun (x₀ : E) (k : ℕ) :
     newtonIter (0 : E → F) x₀ k = x₀ := by
   induction k with
   | zero => rfl
   | succ k ih => simp [ih]
+
 /-- Starting Newton's iteration at a zero `x₀` of `f` yields the constant sequence `x₀`. -/
 theorem newtonIter_of_eq_zero {f : E → F} {x₀ : E} (hx₀ : f x₀ = 0) (k : ℕ) :
     newtonIter f x₀ k = x₀ := by
   induction k with
   | zero => rfl
   | succ k ih => rw [newtonIter_succ, ih, newtonStep_of_eq_zero hx₀]
+
 private lemma newtonIter_continuousLinearEquiv_comp (L : F ≃L[ℝ] G) (f : E → F) (x₀ : E) (k : ℕ) :
     newtonIter (fun z ↦ L (f z)) x₀ k = newtonIter f x₀ k := by
   induction k with
@@ -118,6 +129,7 @@ theorem HasFDerivAt.newtonStep_eq {E F : Type*} [NormedAddCommGroup E] [NormedSp
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {L : E ≃L[ℝ] F} {x : E}
     (hf : HasFDerivAt f (L : E →L[ℝ] F) x) : newtonStep f x = x - L.symm (f x) := by
   rw [newtonStep_def, hf.fderiv, ContinuousLinearMap.inverse_equiv]; rfl
+
 /-- For `f : ℝ → ℝ` with derivative `f'` at `x`, `newtonStep f x = x - f x / f'`. -/
 theorem HasDerivAt.newtonStep_eq {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt f f' x) :
     newtonStep f x = x - f x / f' := by
@@ -128,11 +140,14 @@ theorem HasDerivAt.newtonStep_eq {f : ℝ → ℝ} {f' x : ℝ} (hf : HasDerivAt
 section MajorantDefs
 /-- The *Kantorovich scalar majorant* $\psi_{\eta, K}(t) = \frac{K}{2} t^2 - t + \eta$. -/
 @[expose] noncomputable def kantorovichMajorant (η K t : ℝ) : ℝ := K / 2 * t ^ 2 - t + η
+
 /-- Defining formula of `kantorovichMajorant`. -/
 theorem kantorovichMajorant_def (η K t : ℝ) :
     kantorovichMajorant η K t = K / 2 * t ^ 2 - t + η := rfl
+
 @[simp, grind =] theorem kantorovichMajorant_zero (η K : ℝ) : kantorovichMajorant η K 0 = η := by
   simp [kantorovichMajorant_def]
+
 /-- The scalar derivative of `kantorovichMajorant η K` at `t` is `K * t - 1`. -/
 theorem hasDerivAt_kantorovichMajorant (η K t : ℝ) :
     HasDerivAt (kantorovichMajorant η K) (K * t - 1) t := by
@@ -140,27 +155,35 @@ theorem hasDerivAt_kantorovichMajorant (η K t : ℝ) :
   have hquad : HasDerivAt (fun s : ℝ ↦ K / 2 * s ^ 2) (K * t) t := by
     convert ht2.const_mul (K / 2) using 1; ring
   exact (hquad.sub (hasDerivAt_id t)).add_const η
+
 /-- The *smaller Kantorovich root* $t_\star(\eta, K) = \frac{1 - \sqrt{1 - 2 K \eta}}{K}$. -/
 @[expose] noncomputable def kantorovichSmallerRoot (η K : ℝ) : ℝ :=
   (1 - Real.sqrt (1 - 2 * K * η)) / K
+
 /-- Defining formula of `kantorovichSmallerRoot`. -/
 theorem kantorovichSmallerRoot_def (η K : ℝ) :
     kantorovichSmallerRoot η K = (1 - Real.sqrt (1 - 2 * K * η)) / K := rfl
+
 @[simp, grind =] theorem kantorovichSmallerRoot_zero_left (K : ℝ) :
     kantorovichSmallerRoot 0 K = 0 := by simp [kantorovichSmallerRoot_def]
+
 /-- The *larger Kantorovich root* $t_{\star\star}(\eta, K) = \frac{1 + \sqrt{1 - 2 K \eta}}{K}$. -/
 @[expose] noncomputable def kantorovichLargerRoot (η K : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - 2 * K * η)) / K
+
 /-- Defining formula of `kantorovichLargerRoot`. -/
 theorem kantorovichLargerRoot_def (η K : ℝ) :
     kantorovichLargerRoot η K = (1 + Real.sqrt (1 - 2 * K * η)) / K := rfl
+
 @[simp, grind =] theorem kantorovichLargerRoot_zero_left (K : ℝ) :
     kantorovichLargerRoot 0 K = 2 / K := by rw [kantorovichLargerRoot_def]; norm_num
+
 /-- The *scalar Kantorovich majorant sequence* $(t_k)_{k \ge 0}$ defined by $t_0 = 0$ and
 $t_{k+1} = t_k + \frac{\psi_{\eta, K}(t_k)}{1 - K t_k}$. -/
 @[expose] noncomputable def kantorovichSeq (η K : ℝ) : ℕ → ℝ
   | 0 => 0
   | k + 1 => let t := kantorovichSeq η K k; t + kantorovichMajorant η K t / (1 - K * t)
+
 /-- Defining formula of `kantorovichSeq` as an iterated scalar map from `0`. -/
 theorem kantorovichSeq_def (η K : ℝ) (k : ℕ) :
     kantorovichSeq η K k = (fun t ↦ t + kantorovichMajorant η K t / (1 - K * t))^[k] 0 := by
@@ -169,10 +192,13 @@ theorem kantorovichSeq_def (η K : ℝ) (k : ℕ) :
   | succ k ih =>
     rw [Function.iterate_succ_apply']
     exact congrArg (fun t ↦ t + kantorovichMajorant η K t / (1 - K * t)) ih
+
 @[simp, grind =] theorem kantorovichSeq_zero (η K : ℝ) : kantorovichSeq η K 0 = 0 := rfl
+
 /-- One-step recursion identity for `kantorovichSeq`. -/
 theorem kantorovichSeq_succ (η K : ℝ) (k : ℕ) : kantorovichSeq η K (k + 1) = kantorovichSeq η K k +
     kantorovichMajorant η K (kantorovichSeq η K k) / (1 - K * kantorovichSeq η K k) := rfl
+
 /-- The scalar majorant sequence vanishes identically when `η = 0`. -/
 @[simp, grind =] theorem kantorovichSeq_zero_left (K : ℝ) (k : ℕ) :
     kantorovichSeq 0 K k = 0 := by
@@ -195,6 +221,7 @@ $\|L_0^{-1}(Df(y) - Df(x))\| \le K \|y - x\|$ for all $x, y \in D$. -/
     Metric.closedBall x₀ (kantorovichSmallerRoot η K) ⊆ D ∧
     (∀ x ∈ D, DifferentiableAt ℝ f x) ∧ fderiv ℝ f x₀ = (L₀ : E →L[ℝ] F) ∧ ‖L₀.symm (f x₀)‖ ≤ η ∧
     ∀ x ∈ D, ∀ y ∈ D, ‖(L₀.symm : F →L[ℝ] E).comp (fderiv ℝ f y - fderiv ℝ f x)‖ ≤ K * ‖y - x‖
+
 /-- Defining equality for `HasKantorovichConditionOn`. -/
 theorem hasKantorovichConditionOn_def (D : Set E) (x₀ : E) (L₀ : E ≃L[ℝ] F) (η K : ℝ)
     (f : E → F) : HasKantorovichConditionOn D x₀ L₀ η K f =
@@ -203,6 +230,7 @@ theorem hasKantorovichConditionOn_def (D : Set E) (x₀ : E) (L₀ : E ≃L[ℝ]
         (∀ x ∈ D, DifferentiableAt ℝ f x) ∧ fderiv ℝ f x₀ = (L₀ : E →L[ℝ] F) ∧
         ‖L₀.symm (f x₀)‖ ≤ η ∧ ∀ x ∈ D, ∀ y ∈ D,
           ‖(L₀.symm : F →L[ℝ] E).comp (fderiv ℝ f y - fderiv ℝ f x)‖ ≤ K * ‖y - x‖) := rfl
+
 @[grind =] theorem hasKantorovichConditionOn_iff {D : Set E} {x₀ : E} {L₀ : E ≃L[ℝ] F}
     {η K : ℝ} {f : E → F} : HasKantorovichConditionOn D x₀ L₀ η K f ↔
       Convex ℝ D ∧ x₀ ∈ D ∧ 0 ≤ η ∧ 0 < K ∧ K * η ≤ 1 / 2 ∧
@@ -216,35 +244,45 @@ variable {D : Set E} {x₀ : E} {L₀ : E ≃L[ℝ] F} {η K : ℝ} {f : E → F
 /-- Convexity of `D` under `HasKantorovichConditionOn`. -/
 theorem HasKantorovichConditionOn.convex (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     Convex ℝ D := hf.1
+
 /-- Membership `x₀ ∈ D` under `HasKantorovichConditionOn`. -/
 theorem HasKantorovichConditionOn.init_mem (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     x₀ ∈ D := hf.2.1
+
 /-- Nonnegativity `0 ≤ η` under `HasKantorovichConditionOn`. -/
 theorem HasKantorovichConditionOn.eta_nonneg (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     0 ≤ η := hf.2.2.1
+
 /-- Positivity `0 < K` under `HasKantorovichConditionOn`. -/
 theorem HasKantorovichConditionOn.lip_pos (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     0 < K := hf.2.2.2.1
+
 /-- Kantorovich bound `K * η ≤ 1 / 2` under `HasKantorovichConditionOn`. -/
 theorem HasKantorovichConditionOn.mul_le_half (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     K * η ≤ 1 / 2 := hf.2.2.2.2.1
+
 /-- Closed-ball inclusion `Metric.closedBall x₀ (kantorovichSmallerRoot η K) ⊆ D`. -/
 theorem HasKantorovichConditionOn.closedBall_subset (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     Metric.closedBall x₀ (kantorovichSmallerRoot η K) ⊆ D := hf.2.2.2.2.2.1
+
 /-- Fréchet differentiability of `f` at every `x ∈ D`. -/
 theorem HasKantorovichConditionOn.differentiableAt (hf : HasKantorovichConditionOn D x₀ L₀ η K f)
     {x : E} (hx : x ∈ D) : DifferentiableAt ℝ f x := hf.2.2.2.2.2.2.1 x hx
+
 /-- Initial derivative identification `fderiv ℝ f x₀ = L₀`. -/
 theorem HasKantorovichConditionOn.fderiv_init (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     fderiv ℝ f x₀ = (L₀ : E →L[ℝ] F) := hf.2.2.2.2.2.2.2.1
+
 /-- Initial Newton step bound `‖L₀.symm (f x₀)‖ ≤ η`. -/
 theorem HasKantorovichConditionOn.norm_symm_apply_init_le
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) : ‖L₀.symm (f x₀)‖ ≤ η := hf.2.2.2.2.2.2.2.2.1
+
 /-- Affine-covariant Lipschitz bound on `fderiv ℝ f` over `D`. -/
 theorem HasKantorovichConditionOn.norm_comp_fderiv_sub_le
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) {x y : E} (hx : x ∈ D) (hy : y ∈ D) :
     ‖(L₀.symm : F →L[ℝ] E).comp (fderiv ℝ f y - fderiv ℝ f x)‖ ≤ K * ‖y - x‖ :=
   hf.2.2.2.2.2.2.2.2.2 x hx y hy
+
 /-- **Affine covariance of `HasKantorovichConditionOn`**: post-composing `f` with a continuous
 linear equivalence `L : F ≃L[ℝ] G` preserves the Kantorovich condition with identical constants
 `η` and `K`, replacing `L₀` by `L₀.trans L`. -/
@@ -265,6 +303,7 @@ theorem HasKantorovichConditionOn.comp_continuousLinearEquiv {G : Type*} [Normed
       ext v; simp
     rw [hcomp]
     exact hf.norm_comp_fderiv_sub_le hx hy
+
 /-- Affine-covariance equivalence for `HasKantorovichConditionOn` under post-composition by a
 continuous linear equivalence `L : F ≃L[ℝ] G`. -/
 theorem hasKantorovichConditionOn_continuousLinearEquiv_comp_iff {G : Type*} [NormedAddCommGroup G]
@@ -276,6 +315,7 @@ theorem hasKantorovichConditionOn_continuousLinearEquiv_comp_iff {G : Type*} [No
   have hL : (L₀.trans L).trans L.symm = L₀ := by ext v; simp
   have hf : (fun x ↦ L.symm (L (f x))) = f := by ext x; simp
   rwa [hL, hf] at hback
+
 private lemma HasKantorovichConditionOn.normalized (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     HasKantorovichConditionOn D x₀ (ContinuousLinearEquiv.refl ℝ E) η K
       (fun x ↦ L₀.symm (f x)) := by
@@ -294,14 +334,17 @@ theorem kantorovichMajorant_eq_mul_sub_roots {η K : ℝ} (hK : 0 < K) (hh : K *
   rw [kantorovichMajorant_def, kantorovichSmallerRoot_def, kantorovichLargerRoot_def]
   change K / 2 * t ^ 2 - t + η = K / 2 * (t - (1 - d) / K) * (t - (1 + d) / K)
   field_simp [hK.ne']; linear_combination hd
+
 /-- The smaller root $t_\star(\eta, K)$ is a zero of $\psi_{\eta, K}$. -/
 theorem kantorovichMajorant_smallerRoot {η K : ℝ} (hK : 0 < K) (hh : K * η ≤ 1 / 2) :
     kantorovichMajorant η K (kantorovichSmallerRoot η K) = 0 := by
   rw [kantorovichMajorant_eq_mul_sub_roots hK hh]; simp
+
 /-- The larger root $t_{\star\star}(\eta, K)$ is a zero of $\psi_{\eta, K}$. -/
 theorem kantorovichMajorant_largerRoot {η K : ℝ} (hK : 0 < K) (hh : K * η ≤ 1 / 2) :
     kantorovichMajorant η K (kantorovichLargerRoot η K) = 0 := by
   rw [kantorovichMajorant_eq_mul_sub_roots hK hh]; simp
+
 private lemma kantorovichSmallerRoot_eq_two_mul_eta_div {η K : ℝ} (hK : 0 < K)
     (hh : K * η ≤ 1 / 2) :
     kantorovichSmallerRoot η K = 2 * η / (1 + Real.sqrt (1 - 2 * K * η)) := by
@@ -310,26 +353,31 @@ private lemma kantorovichSmallerRoot_eq_two_mul_eta_div {η K : ℝ} (hK : 0 < K
   have hpos : 0 < 1 + d := by dsimp [d]; positivity
   rw [kantorovichSmallerRoot_def]; change (1 - d) / K = 2 * η / (1 + d)
   rw [div_eq_div_iff hK.ne' hpos.ne']; linear_combination -hd
+
 /-- Lower bound $\eta \le t_\star(\eta, K)$ when $\eta \ge 0$, $K > 0$, and $K \eta \le 1/2$. -/
 theorem eta_le_kantorovichSmallerRoot {η K : ℝ} (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) :
     η ≤ kantorovichSmallerRoot η K := by
   rw [kantorovichSmallerRoot_eq_two_mul_eta_div hK hh, le_div_iff₀ (by positivity)]
   nlinarith [Real.sqrt_le_one.mpr (show 1 - 2 * K * η ≤ 1 by nlinarith)]
+
 /-- Upper bound $t_\star(\eta, K) \le 2 \eta$ when $\eta \ge 0$, $K > 0$, and $K \eta \le 1/2$. -/
 theorem kantorovichSmallerRoot_le_two_mul_eta {η K : ℝ} (hη : 0 ≤ η) (hK : 0 < K)
     (hh : K * η ≤ 1 / 2) : kantorovichSmallerRoot η K ≤ 2 * η := by
   rw [kantorovichSmallerRoot_eq_two_mul_eta_div hK hh, div_le_iff₀ (by positivity)]
   nlinarith [Real.sqrt_nonneg (1 - 2 * K * η)]
+
 /-- Upper bound $t_\star(\eta, K) \le K^{-1}$ for $K > 0$. -/
 theorem kantorovichSmallerRoot_le_inv {η K : ℝ} (hK : 0 < K) :
     kantorovichSmallerRoot η K ≤ K⁻¹ := by
   rw [kantorovichSmallerRoot_def, ← one_div]
   exact div_le_div_of_nonneg_right (by linarith [Real.sqrt_nonneg (1 - 2 * K * η)]) hK.le
+
 /-- Lower bound $K^{-1} \le t_{\star\star}(\eta, K)$ for $K > 0$. -/
 theorem inv_le_kantorovichLargerRoot {η K : ℝ} (hK : 0 < K) :
     K⁻¹ ≤ kantorovichLargerRoot η K := by
   rw [kantorovichLargerRoot_def, ← one_div]
   exact div_le_div_of_nonneg_right (by linarith [Real.sqrt_nonneg (1 - 2 * K * η)]) hK.le
+
 private lemma root_sub_next_step {η K r t : ℝ} (hr : kantorovichMajorant η K r = 0)
     (ht : 1 - K * t ≠ 0) :
     r - (t + kantorovichMajorant η K t / (1 - K * t)) = K * (r - t) ^ 2 / (2 * (1 - K * t)) := by
@@ -373,16 +421,20 @@ private lemma kantorovichSeq_invariant (hη : 0 ≤ η) (hK : 0 < K) (hh : K * �
 /-- Nonnegativity $0 \le t_k$ of the scalar majorant sequence. -/
 theorem kantorovichSeq_nonneg (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     0 ≤ kantorovichSeq η K k := (kantorovichSeq_invariant hη hK hh k).1
+
 /-- Upper bound $t_k \le t_\star(\eta, K)$ along the scalar majorant sequence. -/
 theorem kantorovichSeq_le_smallerRoot (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     kantorovichSeq η K k ≤ kantorovichSmallerRoot η K := (kantorovichSeq_invariant hη hK hh k).2.1
+
 /-- Dyadic denominator lower bound $1 - K t_k \ge 2^{-k}$, valid even at $K \eta = 1/2$. -/
 theorem one_sub_mul_kantorovichSeq_ge (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     (2 : ℝ)⁻¹ ^ k ≤ 1 - K * kantorovichSeq η K k := (kantorovichSeq_invariant hη hK hh k).2.2
+
 /-- Strict positivity $1 - K t_k > 0$ for all $k \in \mathbb{N}$. -/
 theorem one_sub_mul_kantorovichSeq_pos (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     0 < 1 - K * kantorovichSeq η K k :=
   lt_of_lt_of_le (by positivity) (one_sub_mul_kantorovichSeq_ge hη hK hh k)
+
 /-- Stepwise monotonicity $t_k \le t_{k+1}$ of the scalar majorant sequence. -/
 theorem kantorovichSeq_le_succ (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     kantorovichSeq η K k ≤ kantorovichSeq η K (k + 1) := by
@@ -393,9 +445,11 @@ theorem kantorovichSeq_le_succ (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 
       ((kantorovichSmallerRoot_le_inv hK).trans (inv_le_kantorovichLargerRoot (η := η) hK))))]
   rw [kantorovichSeq_succ]
   linarith [div_nonneg hmaj (one_sub_mul_kantorovichSeq_pos hη hK hh k).le]
+
 /-- Monotonicity of `kantorovichSeq η K` on `ℕ`. -/
 theorem monotone_kantorovichSeq (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) :
     Monotone (kantorovichSeq η K) := monotone_nat_of_le_succ (kantorovichSeq_le_succ hη hK hh)
+
 /-- Exact quadratic identity $\psi_{\eta, K}(t_{k+1}) = \frac{K}{2}(t_{k+1} - t_k)^2$. -/
 theorem kantorovichMajorant_kantorovichSeq_succ (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2)
     (k : ℕ) : kantorovichMajorant η K (kantorovichSeq η K (k + 1)) =
@@ -405,6 +459,7 @@ theorem kantorovichMajorant_kantorovichSeq_succ (hη : 0 ≤ η) (hK : 0 < K) (h
     dsimp [u]; rw [kantorovichSeq_succ, add_sub_cancel_left]
     exact div_mul_cancel₀ _ (one_sub_mul_kantorovichSeq_pos hη hK hh k).ne'
   rw [kantorovichMajorant_def]; rw [kantorovichMajorant_def] at hu; linear_combination -hu
+
 /-- Unconditional linear error bound $t_\star - t_k \le 2^{-k} t_\star$ for $K \eta \le 1/2$. -/
 theorem kantorovichSmallerRoot_sub_kantorovichSeq_le_linear (hη : 0 ≤ η) (hK : 0 < K)
     (hh : K * η ≤ 1 / 2) (k : ℕ) : kantorovichSmallerRoot η K - kantorovichSeq η K k ≤
@@ -426,6 +481,7 @@ theorem kantorovichSmallerRoot_sub_kantorovichSeq_le_linear (hη : 0 ≤ η) (hK
         (show K * d ≤ 1 - K * kantorovichSeq η K k by dsimp [d]; linarith) hd0]
     exact (by linarith : _ ≤ ((2 : ℝ)⁻¹ ^ k * kantorovichSmallerRoot η K) / 2).trans_eq
       (by rw [pow_succ]; ring)
+
 /-- Convergence $\lim_{k \to \infty} t_k = t_\star(\eta, K)$ of the scalar majorant sequence. -/
 theorem tendsto_kantorovichSeq (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) :
     Tendsto (kantorovichSeq η K) atTop (𝓝 (kantorovichSmallerRoot η K)) := by
@@ -435,6 +491,7 @@ theorem tendsto_kantorovichSeq (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 
       (by norm_num : (2 : ℝ)⁻¹ < 1)).mul_const (kantorovichSmallerRoot η K))
   have hsub := (tendsto_const_nhds (x := kantorovichSmallerRoot η K)).sub hzero
   rw [sub_zero] at hsub; exact hsub.congr fun k ↦ by ring
+
 /-- Quadratic step bound $t_{k+1} - t_k \le (2 K \eta)^{2^k - 1} \frac{\eta}{2^k}$. -/
 theorem kantorovichSeq_succ_sub_le (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
     kantorovichSeq η K (k + 1) - kantorovichSeq η K k ≤
@@ -466,6 +523,7 @@ theorem kantorovichSeq_succ_sub_le (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η �
         _ = (2 * (K * η)) ^ (2 ^ (k + 1) - 1) * (η / 2 ^ (k + 1)) := by
               rw [← pow_succ, hexp, ← pow_succ (2 : ℝ) k]
     exact hstep_eq.trans_le (h1.trans (h2.trans_eq h3))
+
 /-- Quadratic tail bound $t_\star - t_k \le (2 K \eta)^{2^k - 1} \frac{2\eta}{2^k}$. -/
 theorem kantorovichSmallerRoot_sub_kantorovichSeq_le (hη : 0 ≤ η) (hK : 0 < K) (hh : K * η ≤ 1 / 2)
     (k : ℕ) : kantorovichSmallerRoot η K - kantorovichSeq η K k ≤
@@ -525,6 +583,7 @@ private lemma norm_sub_fderiv_le_of_fderiv_sub_le {g : E → E} {D : Set E} (hD 
     (fun t ht ↦ (hφ_deriv t ht).continuousAt.continuousWithinAt)
     (fun t ht ↦ (hφ_deriv t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
     (by simp [φ, γ]) hBnd hbound (Set.right_mem_Icc.mpr zero_le_one)
+
 private lemma isInvertible_and_norm_inverse_le_of_norm_sub_id_lt [CompleteSpace E]
     {A : E →L[ℝ] E} {r : ℝ} (hr : ‖A - ContinuousLinearMap.id ℝ E‖ ≤ r) (hr1 : r < 1) :
     A.IsInvertible ∧ ‖A.inverse‖ ≤ 1 / (1 - r) := by
@@ -536,6 +595,7 @@ private lemma isInvertible_and_norm_inverse_le_of_norm_sub_id_lt [CompleteSpace 
   exact ⟨hid_inv.of_mul_norm_sub_lt hid_norm hlt,
     (hid_inv.norm_inverse_le_of_mul_norm_sub_lt hid_norm hlt).trans
       (div_le_div_of_nonneg_left zero_le_one (by linarith) (by linarith))⟩
+
 private lemma normalized_fderiv_inv_bound [CompleteSpace E] {D : Set E} {x₀ : E} {η K : ℝ}
     {g : E → E} (hg : HasKantorovichConditionOn D x₀ (ContinuousLinearEquiv.refl ℝ E) η K g)
     {x : E} {r : ℝ} (hx : x ∈ D) (hdist : ‖x - x₀‖ ≤ r) (hr1 : K * r < 1) :
@@ -545,6 +605,7 @@ private lemma normalized_fderiv_inv_bound [CompleteSpace E] {D : Set E} {x₀ : 
     simpa using hg.norm_comp_fderiv_sub_le hg.init_mem hx
   exact isInvertible_and_norm_inverse_le_of_norm_sub_id_lt
     (by rw [← hinit]; exact hlip.trans (mul_le_mul_of_nonneg_left hdist hg.lip_pos.le)) hr1
+
 private lemma normalized_newtonIter_majorant [CompleteSpace E] {D : Set E} {x₀ : E} {η K : ℝ}
     {g : E → E} (hg : HasKantorovichConditionOn D x₀ (ContinuousLinearEquiv.refl ℝ E) η K g)
     (k : ℕ) : ‖newtonIter g x₀ k - x₀‖ ≤ kantorovichSeq η K k ∧
@@ -606,14 +667,17 @@ private lemma normalized_newtonIter_majorant [CompleteSpace E] {D : Set E} {x₀
 /-- Topological limit `limUnder atTop (newtonIter f x₀)` of Newton's iteration from `x₀`. -/
 @[expose] noncomputable def kantorovichLimit (f : E → F) (x₀ : E) : E :=
   limUnder atTop (newtonIter f x₀)
+
 /-- Defining formula of `kantorovichLimit`. -/
 theorem kantorovichLimit_def (f : E → F) (x₀ : E) :
     kantorovichLimit f x₀ = limUnder atTop (newtonIter f x₀) := rfl
+
 /-- At any zero `x₀` of `f`, `kantorovichLimit f x₀` equals `x₀`. -/
 theorem kantorovichLimit_of_eq_zero {f : E → F} {x₀ : E} (hx₀ : f x₀ = 0) :
     kantorovichLimit f x₀ = x₀ := by
   rw [kantorovichLimit_def, funext (newtonIter_of_eq_zero hx₀)]
   exact tendsto_const_nhds.limUnder_eq
+
 /-- The Newton limit of the zero map started from `x₀` equals `x₀`. -/
 @[simp, grind =] theorem kantorovichLimit_zero (x₀ : E) :
     kantorovichLimit (0 : E → F) x₀ = x₀ :=
@@ -633,17 +697,20 @@ theorem HasKantorovichConditionOn.isInvertible_fderiv_of_lt
   have hlt := (mul_lt_mul_of_pos_left hdist hf.lip_pos).trans_eq (mul_inv_cancel₀ hf.lip_pos.ne')
   have hinv := (isInvertible_and_norm_inverse_le_of_norm_sub_id_lt hnorm hlt).1
   rwa [ContinuousLinearMap.isInvertible_equiv_comp] at hinv
+
 /-- Displacement bound $\|x_k - x_0\| \le t_k$ against the scalar majorant sequence. -/
 theorem HasKantorovichConditionOn.norm_newtonIter_sub_init_le
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
     ‖newtonIter f x₀ k - x₀‖ ≤ kantorovichSeq η K k := by
   rw [← newtonIter_continuousLinearEquiv_comp L₀.symm f x₀ k]
   exact (normalized_newtonIter_majorant hf.normalized k).1
+
 /-- Every Newton iterate $x_k$ lies in the step-$k$ majorant ball $\overline{B}(x_0, t_k)$. -/
 theorem HasKantorovichConditionOn.newtonIter_mem_closedBall_kantorovichSeq
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
     newtonIter f x₀ k ∈ Metric.closedBall x₀ (kantorovichSeq η K k) :=
   Metric.mem_closedBall.mpr ((dist_eq_norm _ _).trans_le (hf.norm_newtonIter_sub_init_le k))
+
 /-- Every Newton iterate $x_k$ lies in $\overline{B}(x_0, t_\star(\eta, K))$. -/
 theorem HasKantorovichConditionOn.newtonIter_mem_closedBall
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -651,6 +718,7 @@ theorem HasKantorovichConditionOn.newtonIter_mem_closedBall
   Metric.closedBall_subset_closedBall
     (kantorovichSeq_le_smallerRoot hf.eta_nonneg hf.lip_pos hf.mul_le_half k)
     (hf.newtonIter_mem_closedBall_kantorovichSeq k)
+
 /-- Invertibility of `fderiv ℝ f (newtonIter f x₀ k)` at every step $k \in \mathbb{N}$. -/
 theorem HasKantorovichConditionOn.isInvertible_fderiv_newtonIter
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -659,6 +727,7 @@ theorem HasKantorovichConditionOn.isInvertible_fderiv_newtonIter
   have hlt : kantorovichSeq η K k < K⁻¹ := by rw [← one_div, lt_div_iff₀ hf.lip_pos]; linarith
   exact hf.isInvertible_fderiv_of_lt (hf.closedBall_subset (hf.newtonIter_mem_closedBall k))
     ((hf.norm_newtonIter_sub_init_le k).trans_lt hlt)
+
 /-- Stepwise majorization $\|x_{k+1} - x_k\| \le t_{k+1} - t_k$. -/
 theorem HasKantorovichConditionOn.norm_newtonIter_succ_sub_le
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -667,6 +736,7 @@ theorem HasKantorovichConditionOn.norm_newtonIter_succ_sub_le
   rw [← newtonIter_continuousLinearEquiv_comp L₀.symm f x₀ (k + 1),
     ← newtonIter_continuousLinearEquiv_comp L₀.symm f x₀ k]
   exact (normalized_newtonIter_majorant hf.normalized k).2.2
+
 private lemma exists_tendsto_and_norm_sub_le (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     ∃ x_star : E, Tendsto (newtonIter f x₀) atTop (𝓝 x_star) ∧ ∀ k : ℕ,
       ‖x_star - newtonIter f x₀ k‖ ≤ kantorovichSmallerRoot η K - kantorovichSeq η K k := by
@@ -701,12 +771,14 @@ private lemma exists_tendsto_and_norm_sub_le (hf : HasKantorovichConditionOn D x
   have ht_shift := (((tendsto_add_atTop_iff_nat k).mpr htend_t).congr fun m ↦
     congrArg (kantorovichSeq η K) (Nat.add_comm m k)).sub_const (kantorovichSeq η K k)
   exact le_of_tendsto_of_tendsto hx_shift ht_shift (Eventually.of_forall (hdist k))
+
 /-- Convergence of `newtonIter f x₀` to `kantorovichLimit f x₀` in a Banach space `E`. -/
 theorem HasKantorovichConditionOn.tendsto_newtonIter
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     Tendsto (newtonIter f x₀) atTop (𝓝 (kantorovichLimit f x₀)) := by
   obtain ⟨x_star, hx_tend, -⟩ := exists_tendsto_and_norm_sub_le hf
   rw [kantorovichLimit_def, hx_tend.limUnder_eq]; exact hx_tend
+
 /-- Sharp majorant error bound $\|x_\star - x_k\| \le t_\star(\eta, K) - t_k$. -/
 theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -714,11 +786,13 @@ theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le
       kantorovichSmallerRoot η K - kantorovichSeq η K k := by
   obtain ⟨x_star, hx_tend, hbound⟩ := exists_tendsto_and_norm_sub_le hf
   rw [kantorovichLimit_def, hx_tend.limUnder_eq]; exact hbound k
+
 /-- The Newton limit `kantorovichLimit f x₀` lies in $\overline{B}(x_0, t_\star(\eta, K))$. -/
 theorem HasKantorovichConditionOn.kantorovichLimit_mem_closedBall
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) :
     kantorovichLimit f x₀ ∈ Metric.closedBall x₀ (kantorovichSmallerRoot η K) := by
   rw [Metric.mem_closedBall, dist_eq_norm]; simpa using hf.norm_kantorovichLimit_sub_newtonIter_le 0
+
 /-- The Newton limit `kantorovichLimit f x₀` is a root of `f`: $f(x_\star) = 0$. -/
 theorem HasKantorovichConditionOn.apply_kantorovichLimit
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) : f (kantorovichLimit f x₀) = 0 := by
@@ -738,6 +812,7 @@ theorem HasKantorovichConditionOn.apply_kantorovichLimit
   have hnorm_zero := squeeze_zero (fun _ ↦ norm_nonneg _) hres htend_maj
   exact L₀.symm.map_eq_zero_iff.mp
     (norm_eq_zero.mp (tendsto_nhds_unique htend_symm.norm hnorm_zero))
+
 /-- Quadratic error bound $\|x_\star - x_k\| \le (2 K \eta)^{2^k - 1} \frac{2\eta}{2^k}$. -/
 theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le_quadratic
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -745,6 +820,7 @@ theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le_quadra
       (2 * (K * η)) ^ (2 ^ k - 1) * (2 * η / 2 ^ k) :=
   (hf.norm_kantorovichLimit_sub_newtonIter_le k).trans
     (kantorovichSmallerRoot_sub_kantorovichSeq_le hf.eta_nonneg hf.lip_pos hf.mul_le_half k)
+
 /-- Unconditional linear error bound $\|x_\star - x_k\| \le 2^{-k} t_\star(\eta, K)$. -/
 theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le_linear
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) (k : ℕ) :
@@ -752,6 +828,7 @@ theorem HasKantorovichConditionOn.norm_kantorovichLimit_sub_newtonIter_le_linear
       (2 : ℝ)⁻¹ ^ k * kantorovichSmallerRoot η K :=
   (hf.norm_kantorovichLimit_sub_newtonIter_le k).trans
     (kantorovichSmallerRoot_sub_kantorovichSeq_le_linear hf.eta_nonneg hf.lip_pos hf.mul_le_half k)
+
 /-- **Affine-Covariant Banach-Space Newton–Kantorovich Theorem**: under
 `HasKantorovichConditionOn D x₀ L₀ η K f` on a Banach space `E`, there exists a root
 $x_\star \in \overline{B}(x_0, t_\star(\eta, K))$ of $f$ to which `newtonIter f x₀` converges with
@@ -813,12 +890,14 @@ private lemma norm_zero_sub_newtonIter_le_pow_mul_largerRoot_sub {g : E → E}
             (by positivity))
       _ = θ ^ (2 ^ (k + 1)) * (kantorovichLargerRoot η K - kantorovichSeq η K (k + 1)) := by
           rw [hroot_id, mul_pow, ← pow_mul, pow_succ (2 : ℕ) k]; ring
+
 private lemma eq_kantorovichLimit_of_norm_sub_newtonIter_tendsto_zero {z : E}
     (hf : HasKantorovichConditionOn D x₀ L₀ η K f) {b : ℕ → ℝ}
     (hb : ∀ k : ℕ, ‖z - newtonIter f x₀ k‖ ≤ b k) (hb0 : Tendsto b atTop (𝓝 0)) :
     z = kantorovichLimit f x₀ :=
   tendsto_nhds_unique (tendsto_iff_dist_tendsto_zero.mpr <| squeeze_zero (fun _ ↦ dist_nonneg)
     (fun k ↦ by rw [dist_comm, dist_eq_norm]; exact hb k) hb0) hf.tendsto_newtonIter
+
 /-- **Outer-ball root uniqueness**: under `HasKantorovichConditionOn D x₀ L₀ η K f`, every zero
 $z \in D$ of $f$ in $\|z - x_0\| < t_{\star\star}(\eta, K)$ equals `kantorovichLimit f x₀`. -/
 theorem HasKantorovichConditionOn.eq_kantorovichLimit_of_apply_eq_zero
@@ -843,6 +922,7 @@ theorem HasKantorovichConditionOn.eq_kantorovichLimit_of_apply_eq_zero
     (kantorovichSeq_nonneg hf.eta_nonneg hf.lip_pos hf.mul_le_half k)
   exact hk.trans ((mul_le_mul_of_nonneg_left hsub_le (pow_nonneg hθ0 _)).trans
     (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hθ0 hθ1.le (hk_le k)) hr_pos.le))
+
 /-- Existence and uniqueness of the root of `f` inside $D \cap B(x_0, t_{\star\star}(\eta, K))$
 when $K \eta < 1 / 2$. -/
 theorem HasKantorovichConditionOn.existsUnique_root_in_openBall_largerRoot
@@ -857,6 +937,7 @@ theorem HasKantorovichConditionOn.existsUnique_root_in_openBall_largerRoot
   exact hle.trans_lt (by
     rw [kantorovichSmallerRoot_def, kantorovichLargerRoot_def]
     exact div_lt_div_of_pos_right (by linarith) hf.lip_pos)
+
 /-- **Critical closed-ball uniqueness**: at $K \eta = \frac{1}{2}$, every zero
 $z \in \overline{B}(x_0, t_\star(\eta, K))$ of $f$ coincides with `kantorovichLimit f x₀`. -/
 theorem HasKantorovichConditionOn.eq_kantorovichLimit_of_mem_closedBall_of_mul_eq_half
@@ -900,6 +981,7 @@ theorem hasKantorovichConditionOn_kantorovichMajorant {η K : ℝ} (hη : 0 ≤ 
     ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, Real.norm_eq_abs]
   exact (calc |-(v * (K * y - 1) - v * (K * x - 1))| = |-(K * (y - x) * v)| := by congr 1; ring
     _ = K * |y - x| * |v| := by rw [abs_neg, abs_mul, abs_mul, abs_of_pos hK]).le
+
 /-- **Exactness on the scalar quadratic model**: Newton's method on `kantorovichMajorant η K`
 started from `0` produces `kantorovichSeq η K k` at every step. -/
 theorem newtonIter_kantorovichMajorant (η K : ℝ) (k : ℕ) :
@@ -912,6 +994,7 @@ theorem newtonIter_kantorovichMajorant (η K : ℝ) (k : ℕ) :
       kantorovichSeq_succ,
       show K * kantorovichSeq η K k - 1 = -(1 - K * kantorovichSeq η K k) by ring, div_neg,
       sub_neg_eq_add]
+
 /-- On `kantorovichMajorant η K` started at `0`,
 `kantorovichLimit (kantorovichMajorant η K) 0 = kantorovichSmallerRoot η K`. -/
 theorem kantorovichLimit_kantorovichMajorant {η K : ℝ} (hη : 0 ≤ η) (hK : 0 < K)
@@ -920,6 +1003,7 @@ theorem kantorovichLimit_kantorovichMajorant {η K : ℝ} (hη : 0 ≤ η) (hK :
   have htend1 := (hasKantorovichConditionOn_kantorovichMajorant hη hK hh).tendsto_newtonIter
   rw [funext (newtonIter_kantorovichMajorant η K)] at htend1
   exact tendsto_nhds_unique htend1 (tendsto_kantorovichSeq hη hK hh)
+
 /-- Sharp attainment $\|x_\star - x_k\| = t_\star(\eta, K) - t_k$ on the scalar quadratic model. -/
 theorem norm_kantorovichLimit_sub_newtonIter_kantorovichMajorant {η K : ℝ} (hη : 0 ≤ η)
     (hK : 0 < K) (hh : K * η ≤ 1 / 2) (k : ℕ) :
@@ -928,6 +1012,7 @@ theorem norm_kantorovichLimit_sub_newtonIter_kantorovichMajorant {η K : ℝ} (h
       kantorovichSmallerRoot η K - kantorovichSeq η K k := by
   rw [kantorovichLimit_kantorovichMajorant hη hK hh, newtonIter_kantorovichMajorant η K,
     Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (kantorovichSeq_le_smallerRoot hη hK hh k))]
+
 /-- Vertex lower bound $\psi_{\eta, K}(t) \ge \eta - \frac{1}{2 K}$ for every $K > 0$ and
 $t \in \mathbb{R}$. -/
 theorem sub_one_div_two_mul_le_kantorovichMajorant (η : ℝ) {K : ℝ} (hK : 0 < K) (t : ℝ) :
@@ -935,16 +1020,19 @@ theorem sub_one_div_two_mul_le_kantorovichMajorant (η : ℝ) {K : ℝ} (hK : 0 
   have hsq : kantorovichMajorant η K t - (η - 1 / (2 * K)) = K / 2 * (t - 1 / K) ^ 2 := by
     rw [kantorovichMajorant_def]; field_simp [hK.ne']; ring
   linarith [show 0 ≤ K / 2 * (t - 1 / K) ^ 2 by positivity]
+
 /-- **Failure above $K \eta = 1/2$**: whenever $K > 0$ and $K \eta > \frac{1}{2}$,
 $\psi_{\eta, K}(t) \ge \eta - \frac{1}{2K} > 0$ for every $t \in \mathbb{R}$. -/
 theorem kantorovichMajorant_pos_of_half_lt_mul {η K : ℝ} (hK : 0 < K) (hh : 1 / 2 < K * η)
     (t : ℝ) : 0 < kantorovichMajorant η K t := by
   have hpos : 0 < η - 1 / (2 * K) := by rw [sub_pos, div_lt_iff₀ (by positivity)]; linarith
   exact hpos.trans_le (sub_one_div_two_mul_le_kantorovichMajorant η hK t)
+
 /-- Whenever $K > 0$ and $K \eta > \frac{1}{2}$, `kantorovichMajorant η K` has no real root. -/
 theorem not_exists_root_kantorovichMajorant_of_half_lt_mul {η K : ℝ} (hK : 0 < K)
     (hh : 1 / 2 < K * η) : ¬ ∃ t : ℝ, kantorovichMajorant η K t = 0 := by
   rintro ⟨t, ht⟩; exact (kantorovichMajorant_pos_of_half_lt_mul hK hh t).ne' ht
+
 /-- Positive `[Nontrivial E]` witness for `HasKantorovichConditionOn` on any nontrivial real normed
 space `E` with nonzero root displacement `x_star ≠ 0` and strictly positive `η`. -/
 private theorem exists_hasKantorovichConditionOn {E : Type*} [NormedAddCommGroup E]
@@ -965,6 +1053,7 @@ private theorem exists_hasKantorovichConditionOn {E : Type*} [NormedAddCommGroup
     Set.subset_univ _, fun x _ ↦ differentiableAt_id.sub (differentiableAt_const x_star),
     hfderiv 0, by simp [hx_norm], fun x _ y _ ↦ ?_⟩
   rw [hfderiv x, hfderiv y, sub_self, ContinuousLinearMap.comp_zero, norm_zero]; positivity
+
 /-- Negative `[Nontrivial E]` witness for `HasKantorovichConditionOn` on any nontrivial real normed
 space `E`. -/
 private theorem exists_not_hasKantorovichConditionOn {E : Type*} [NormedAddCommGroup E]

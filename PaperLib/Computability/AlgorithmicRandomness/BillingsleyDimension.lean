@@ -98,8 +98,10 @@ private lemma exists_code_eval_dom_iff {γ : Type*} [Primcodable γ] {W : Set γ
 `v ∈ T` imply `u ∈ T`. -/
 @[expose] def IsPrefixWordTree {α : Type*} (T : Set (List α)) : Prop :=
   ∀ ⦃u v : List α⦄, u <+: v → v ∈ T → u ∈ T
+
 lemma isPrefixWordTree_def {α : Type*} (T : Set (List α)) :
     IsPrefixWordTree T = ∀ ⦃u v : List α⦄, u <+: v → v ∈ T → u ∈ T := rfl
+
 @[grind =] lemma isPrefixWordTree_iff {α : Type*} {T : Set (List α)} :
     IsPrefixWordTree T ↔ ∀ ⦃u v : List α⦄, u <+: v → v ∈ T → u ∈ T := Iff.rfl
 
@@ -107,8 +109,10 @@ lemma isPrefixWordTree_def {α : Type*} (T : Set (List α)) :
 all sequences `x : ℕ → α` with `prefixWord x n ∈ T` for all `n : ℕ`. -/
 @[expose] def treePaths {α : Type*} (T : Set (List α)) : Set (ℕ → α) :=
   {x : ℕ → α | ∀ n : ℕ, prefixWord x n ∈ T}
+
 lemma treePaths_def {α : Type*} (T : Set (List α)) :
     treePaths T = {x : ℕ → α | ∀ n : ℕ, prefixWord x n ∈ T} := rfl
+
 @[grind =] lemma mem_treePaths_iff {α : Type*} {T : Set (List α)} {x : ℕ → α} :
     x ∈ treePaths T ↔ ∀ n : ℕ, prefixWord x n ∈ T := Iff.rfl
 
@@ -177,9 +181,11 @@ theorem IsPrefixWordTree.nonempty_treePaths_iff_forall_length {α : Type*} [Fini
 cylinders over a c.e. set `W : Set (List α)`. -/
 @[expose] def IsEffectivelyOpenSeqSet {α : Type*} [Primcodable α] (S : Set (ℕ → α)) : Prop :=
   ∃ W : Set (List α), REPred (· ∈ W) ∧ S = ⋃ σ ∈ W, PiNat.wordCylinder σ
+
 lemma isEffectivelyOpenSeqSet_def {α : Type*} [Primcodable α] (S : Set (ℕ → α)) :
     IsEffectivelyOpenSeqSet S =
       (∃ W : Set (List α), REPred (· ∈ W) ∧ S = ⋃ σ ∈ W, PiNat.wordCylinder σ) := rfl
+
 @[grind =] lemma isEffectivelyOpenSeqSet_iff {α : Type*} [Primcodable α] {S : Set (ℕ → α)} :
     IsEffectivelyOpenSeqSet S ↔
       ∃ W : Set (List α), REPred (· ∈ W) ∧ S = ⋃ σ ∈ W, PiNat.wordCylinder σ := Iff.rfl
@@ -243,8 +249,10 @@ theorem isEffectivelyOpenSeqSet_iff_exists_computable {α : Type*} [Primcodable 
 open. -/
 @[expose] def IsEffectivelyClosedSeqSet {α : Type*} [Primcodable α] (P : Set (ℕ → α)) : Prop :=
   IsEffectivelyOpenSeqSet Pᶜ
+
 lemma isEffectivelyClosedSeqSet_def {α : Type*} [Primcodable α] (P : Set (ℕ → α)) :
     IsEffectivelyClosedSeqSet P = IsEffectivelyOpenSeqSet Pᶜ := rfl
+
 @[simp, grind =] lemma isEffectivelyClosedSeqSet_iff {α : Type*} [Primcodable α]
     {P : Set (ℕ → α)} : IsEffectivelyClosedSeqSet P ↔ IsEffectivelyOpenSeqSet Pᶜ := Iff.rfl
 
@@ -346,12 +354,14 @@ word machine `φ : List α → List β` computes `Φ` everywhere via `evalWordMa
     (Φ : (ℕ → α) → (ℕ → β)) : Prop :=
   ∃ φ : List α → List β,
     Computable φ ∧ IsPrefixMonotone φ ∧ ∀ x : ℕ → α, evalWordMachine φ x = Part.some (Φ x)
+
 lemma isTotalTuringFunctional_def {α β : Type*} [Primcodable α] [Primcodable β]
     (Φ : (ℕ → α) → (ℕ → β)) :
     IsTotalTuringFunctional Φ =
       (∃ φ : List α → List β,
         Computable φ ∧ IsPrefixMonotone φ ∧
           ∀ x : ℕ → α, evalWordMachine φ x = Part.some (Φ x)) := rfl
+
 @[grind =] lemma isTotalTuringFunctional_iff {α β : Type*} [Primcodable α] [Primcodable β]
     {Φ : (ℕ → α) → (ℕ → β)} :
     IsTotalTuringFunctional Φ ↔
@@ -500,12 +510,14 @@ section BernoulliAndComputableMeasures
     ∀ (σ : List α) (a : α),
       μ (PiNat.wordCylinder (σ ++ [a])) =
         μ (PiNat.wordCylinder σ) * μ (PiNat.wordCylinder [a])
+
 lemma isBernoulliSeqMeasure_def {α : Type*} [MeasurableSpace α] (μ : Measure (ℕ → α)) :
     IsBernoulliSeqMeasure μ =
       (IsProbabilityMeasure μ ∧
         ∀ (σ : List α) (a : α),
           μ (PiNat.wordCylinder (σ ++ [a])) =
             μ (PiNat.wordCylinder σ) * μ (PiNat.wordCylinder [a])) := rfl
+
 @[grind =] lemma isBernoulliSeqMeasure_iff {α : Type*} [MeasurableSpace α]
     {μ : Measure (ℕ → α)} :
     IsBernoulliSeqMeasure μ ↔
@@ -528,6 +540,7 @@ theorem IsBernoulliSeqMeasure.wordCylinder_eq_prod {α : Type*} [MeasurableSpace
 noncomputable def bernoulliSeqMeasure {α : Type*} [MeasurableSpace α] (p : PMF α) :
     Measure (ℕ → α) :=
   Measure.infinitePi fun _ : ℕ ↦ p.toMeasure
+
 lemma bernoulliSeqMeasure_def {α : Type*} [MeasurableSpace α] (p : PMF α) :
     bernoulliSeqMeasure p = Measure.infinitePi fun _ : ℕ ↦ p.toMeasure := by
   unfold bernoulliSeqMeasure; rfl
@@ -705,6 +718,7 @@ and there exists a computable rational approximation `q : List α × ℕ → ℚ
       Computable q ∧
         ∀ (σ : List α) (r : ℕ),
           |(q (σ, r) : ℝ) - μ.real (PiNat.wordCylinder σ)| ≤ (2 : ℝ) ^ (-(r : ℤ))
+
 lemma isComputableSeqMeasure_def {α : Type*} [Primcodable α] [MeasurableSpace α]
     (μ : Measure (ℕ → α)) :
     IsComputableSeqMeasure μ =
@@ -713,6 +727,7 @@ lemma isComputableSeqMeasure_def {α : Type*} [Primcodable α] [MeasurableSpace 
           Computable q ∧
             ∀ (σ : List α) (r : ℕ),
               |(q (σ, r) : ℝ) - μ.real (PiNat.wordCylinder σ)| ≤ (2 : ℝ) ^ (-(r : ℤ))) := rfl
+
 @[grind =] lemma isComputableSeqMeasure_iff {α : Type*} [Primcodable α] [MeasurableSpace α]
     {μ : Measure (ℕ → α)} :
     IsComputableSeqMeasure μ ↔
@@ -728,6 +743,7 @@ noncomputable def uniformFinSeqMeasure (m : ℕ) [NeZero m] : Measure (ℕ → F
     (PMF.ofFintype (fun _ : Fin m ↦ (m : ℝ≥0∞)⁻¹)
       (by simp [ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr (NeZero.ne m))
         (ENNReal.natCast_ne_top m)]))
+
 lemma uniformFinSeqMeasure_def (m : ℕ) [NeZero m] :
     uniformFinSeqMeasure m =
       bernoulliSeqMeasure
@@ -884,6 +900,7 @@ theorem limsup_div_eq_of_abs_sub_le {u v d : ℕ → ℝ} {C : ℝ}
 noncomputable def effectiveDim {m : ℕ} (x : ℕ → Fin m) : ℝ :=
   liminf (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
     ((n : ℝ) * Real.logb 2 (m : ℝ))) atTop
+
 lemma effectiveDim_def {m : ℕ} (x : ℕ → Fin m) :
     effectiveDim x = liminf (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
       ((n : ℝ) * Real.logb 2 (m : ℝ))) atTop := by
@@ -893,6 +910,7 @@ lemma effectiveDim_def {m : ℕ} (x : ℕ → Fin m) :
 noncomputable def effectiveStrongDim {m : ℕ} (x : ℕ → Fin m) : ℝ :=
   limsup (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
     ((n : ℝ) * Real.logb 2 (m : ℝ))) atTop
+
 lemma effectiveStrongDim_def {m : ℕ} (x : ℕ → Fin m) :
     effectiveStrongDim x = limsup (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
       ((n : ℝ) * Real.logb 2 (m : ℝ))) atTop := by
@@ -902,6 +920,7 @@ lemma effectiveStrongDim_def {m : ℕ} (x : ℕ → Fin m) :
 noncomputable def effectiveDimENNReal {m : ℕ} (x : ℕ → Fin m) : ℝ≥0∞ :=
   liminf (fun n : ℕ ↦ ENNReal.ofReal ((typedPrefixComplexity (prefixWord x n) : ℝ) /
     ((n : ℝ) * Real.logb 2 (m : ℝ)))) atTop
+
 lemma effectiveDimENNReal_def {m : ℕ} (x : ℕ → Fin m) :
     effectiveDimENNReal x = liminf (fun n : ℕ ↦ ENNReal.ofReal
       ((typedPrefixComplexity (prefixWord x n) : ℝ) / ((n : ℝ) * Real.logb 2 (m : ℝ)))) atTop := by
@@ -911,6 +930,7 @@ lemma effectiveDimENNReal_def {m : ℕ} (x : ℕ → Fin m) :
 noncomputable def effectiveStrongDimENNReal {m : ℕ} (x : ℕ → Fin m) : ℝ≥0∞ :=
   limsup (fun n : ℕ ↦ ENNReal.ofReal ((typedPrefixComplexity (prefixWord x n) : ℝ) /
     ((n : ℝ) * Real.logb 2 (m : ℝ)))) atTop
+
 lemma effectiveStrongDimENNReal_def {m : ℕ} (x : ℕ → Fin m) :
     effectiveStrongDimENNReal x = limsup (fun n : ℕ ↦ ENNReal.ofReal
       ((typedPrefixComplexity (prefixWord x n) : ℝ) / ((n : ℝ) * Real.logb 2 (m : ℝ)))) atTop := by
@@ -921,6 +941,7 @@ noncomputable def billingsleyDim {α : Type*} [Primcodable α] [MeasurableSpace 
     (μ : Measure (ℕ → α)) (x : ℕ → α) : ℝ :=
   liminf (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
     (-Real.logb 2 (μ.real (PiNat.wordCylinder (prefixWord x n))))) atTop
+
 lemma billingsleyDim_def {α : Type*} [Primcodable α] [MeasurableSpace α]
     (μ : Measure (ℕ → α)) (x : ℕ → α) :
     billingsleyDim μ x = liminf (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
@@ -932,6 +953,7 @@ noncomputable def billingsleyStrongDim {α : Type*} [Primcodable α] [Measurable
     (μ : Measure (ℕ → α)) (x : ℕ → α) : ℝ :=
   limsup (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
     (-Real.logb 2 (μ.real (PiNat.wordCylinder (prefixWord x n))))) atTop
+
 lemma billingsleyStrongDim_def {α : Type*} [Primcodable α] [MeasurableSpace α]
     (μ : Measure (ℕ → α)) (x : ℕ → α) :
     billingsleyStrongDim μ x = limsup (fun n : ℕ ↦ (typedPrefixComplexity (prefixWord x n) : ℝ) /
@@ -943,6 +965,7 @@ noncomputable def billingsleyDimENNReal {α : Type*} [Primcodable α] [Measurabl
     (μ : Measure (ℕ → α)) (x : ℕ → α) : ℝ≥0∞ :=
   liminf (fun n : ℕ ↦ ENNReal.ofReal ((typedPrefixComplexity (prefixWord x n) : ℝ) /
     (-Real.logb 2 (μ.real (PiNat.wordCylinder (prefixWord x n)))))) atTop
+
 lemma billingsleyDimENNReal_def {α : Type*} [Primcodable α] [MeasurableSpace α]
     (μ : Measure (ℕ → α)) (x : ℕ → α) :
     billingsleyDimENNReal μ x = liminf (fun n : ℕ ↦ ENNReal.ofReal
@@ -955,6 +978,7 @@ noncomputable def billingsleyStrongDimENNReal {α : Type*} [Primcodable α] [Mea
     (μ : Measure (ℕ → α)) (x : ℕ → α) : ℝ≥0∞ :=
   limsup (fun n : ℕ ↦ ENNReal.ofReal ((typedPrefixComplexity (prefixWord x n) : ℝ) /
     (-Real.logb 2 (μ.real (PiNat.wordCylinder (prefixWord x n)))))) atTop
+
 lemma billingsleyStrongDimENNReal_def {α : Type*} [Primcodable α] [MeasurableSpace α]
     (μ : Measure (ℕ → α)) (x : ℕ → α) :
     billingsleyStrongDimENNReal μ x = limsup (fun n : ℕ ↦ ENNReal.ofReal

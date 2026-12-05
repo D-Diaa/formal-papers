@@ -15,10 +15,8 @@ semi-small orthogonal decomposition of the Chow ring `A^*(Σ_M)` over `A^*(Σ_N)
   `Matroid.isNef_bhmpwPull` and `Matroid.balancedDeg_bhmpwPull`.
 - `Matroid.BhmpwIdx`: the index set `S_e` of proper nonempty flats `G` of `M` not containing `e`
   such that `G ∪ {e}` is a proper flat of `M`.
-- `Matroid.bhmpwSigma`, `Matroid.bhmpwRho`, `Matroid.bhmpwIota`, `Matroid.bhmpwPsi`:
-  the contraction restriction, star-factor pullback (preserving ampleness), star inclusion, and
-  Gysin pushforward maps, together with their intertwining identities
-  `starPull G⁺ (θ a) = ι_G (ρ_G a)` and `θ a * ψ_G y = ψ_G (ρ_G a * y)`.
+- `Matroid.bhmpwSigma`, `Matroid.bhmpwRho`, `Matroid.bhmpwIota`: the contraction restriction,
+  star-factor pullback (with `Matroid.isAmple_bhmpwRho`), and star inclusion maps.
 -/
 
 @[expose] public section

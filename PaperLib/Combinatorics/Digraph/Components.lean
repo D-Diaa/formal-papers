@@ -74,53 +74,70 @@ variable {V : Type*}
 
 /-- Strongly connected components of `D`, reusing `TauCeti`'s reachability-ordered quotient. -/
 abbrev SCC (D : Digraph V) := @Quiver.StronglyConnectedComponent V ⟨D.AdjHom⟩
+
 /-- Quotient map sending `v : V` to its strongly connected component in `D.SCC`. -/
 def toSCC (D : Digraph V) (v : V) : D.SCC :=
   @Quiver.StronglyConnectedComponent.mk V ⟨D.AdjHom⟩ v
+
 lemma toSCC_def (D : Digraph V) (v : V) :
     D.toSCC v = @Quiver.StronglyConnectedComponent.mk V ⟨D.AdjHom⟩ v := rfl
+
 /-- Every strongly connected component contains a vertex. -/
 theorem toSCC_surjective (D : Digraph V) : Surjective D.toSCC :=
   @Quiver.StronglyConnectedComponent.mk_surjective V ⟨D.AdjHom⟩
+
 /-- `D.toSCC u ≤ D.toSCC v` iff `u` reaches `v` along `Relation.ReflTransGen D.Adj`. -/
 @[grind =] theorem toSCC_le_iff {D : Digraph V} {u v : V} :
     D.toSCC u ≤ D.toSCC v ↔ ReflTransGen D.Adj u v := stronglyConnectedComponent_mk_le_mk_iff
+
 /-- `D.toSCC u = D.toSCC v` iff `u` and `v` are mutually reachable along `D.Adj`. -/
 @[grind =] theorem toSCC_eq_iff {D : Digraph V} {u v : V} :
     D.toSCC u = D.toSCC v ↔ ReflTransGen D.Adj u v ∧ ReflTransGen D.Adj v u :=
   stronglyConnectedComponent_mk_eq_mk_iff
+
 /-- Every directed arc `(u, v)` induces `D.toSCC u ≤ D.toSCC v`. -/
 theorem toSCC_le_of_adj {D : Digraph V} {u v : V} (h : D.Adj u v) : D.toSCC u ≤ D.toSCC v :=
   toSCC_le_iff.mpr (.single h)
 
 /-- The vertex set (carrier) of a strongly connected component `C : D.SCC`. -/
 def SCC.carrier {D : Digraph V} (C : D.SCC) : Set V := {v | D.toSCC v = C}
+
 lemma SCC.carrier_def {D : Digraph V} (C : D.SCC) : C.carrier = {v | D.toSCC v = C} := rfl
+
 @[simp, grind =] theorem SCC.mem_carrier {D : Digraph V} {C : D.SCC} {v : V} :
     v ∈ C.carrier ↔ D.toSCC v = C := .rfl
+
 theorem SCC.mem_carrier_self (D : Digraph V) (v : V) : v ∈ (D.toSCC v).carrier := rfl
+
 /-- Every strongly connected component has a nonempty carrier. -/
 theorem SCC.carrier_nonempty {D : Digraph V} (C : D.SCC) : C.carrier.Nonempty :=
   D.toSCC_surjective C
+
 /-- Distinct strongly connected components have distinct carriers. -/
 theorem SCC.carrier_injective (D : Digraph V) : Injective (SCC.carrier (D := D)) := by
   intro C₁ C₂ h; obtain ⟨v, hv⟩ := C₁.carrier_nonempty
   have hv₂ : v ∈ C₂.carrier := h ▸ hv; exact hv.symm.trans hv₂
+
 @[simp] theorem SCC.carrier_eq_iff {D : Digraph V} {C₁ C₂ : D.SCC} :
     C₁.carrier = C₂.carrier ↔ C₁ = C₂ := (SCC.carrier_injective D).eq_iff
+
 theorem SCC.disjoint_carrier_of_ne {D : Digraph V} {C₁ C₂ : D.SCC} (hne : C₁ ≠ C₂) :
     Disjoint C₁.carrier C₂.carrier :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂)
+
 /-- The carriers of strongly connected components are pairwise disjoint. -/
 theorem SCC.pairwise_disjoint_carrier (D : Digraph V) :
     Pairwise (fun C₁ C₂ : D.SCC ↦ Disjoint C₁.carrier C₂.carrier) :=
   fun _ _ hne ↦ SCC.disjoint_carrier_of_ne hne
+
 /-- The carriers of all strongly connected components cover `Set.univ`. -/
 theorem SCC.iUnion_carrier (D : Digraph V) : (⋃ C : D.SCC, C.carrier) = Set.univ := by
   ext v; simp only [Set.mem_iUnion, SCC.mem_carrier, Set.mem_univ, iff_true]; exact ⟨D.toSCC v, rfl⟩
+
 theorem SCC.reflTransGen_of_mem_carrier {D : Digraph V} {C : D.SCC} {u v : V}
     (hu : u ∈ C.carrier) (hv : v ∈ C.carrier) : ReflTransGen D.Adj u v :=
   (toSCC_eq_iff.mp (hu.trans hv.symm)).1
+
 /-- Order-convexity of SCCs: every vertex on a directed walk between two vertices of `C` lies in
 `C`. -/
 theorem SCC.mem_carrier_of_reflTransGen_between {D : Digraph V} {C : D.SCC} {u v w : V}
@@ -146,32 +163,42 @@ theorem isStronglyConnected_induce_scc {D : Digraph V} (C : D.SCC) :
 /-- The finite vertex set of a strongly connected component `C : D.SCC`. -/
 noncomputable def SCC.finset [Fintype V] {D : Digraph V} (C : D.SCC) : Finset V := by
   classical exact Finset.univ.filter fun v ↦ D.toSCC v = C
+
 lemma SCC.finset_def [Fintype V] {D : Digraph V} (C : D.SCC) :
     (C.finset : Set V) = C.carrier := by classical ext v; simp [SCC.finset]
+
 @[simp, grind =] theorem SCC.mem_finset [Fintype V] {D : Digraph V} {C : D.SCC} {v : V} :
     v ∈ C.finset ↔ D.toSCC v = C := by classical simp [SCC.finset]
+
 @[simp] theorem SCC.coe_finset [Fintype V] {D : Digraph V} (C : D.SCC) :
     (C.finset : Set V) = C.carrier := SCC.finset_def C
+
 /-- Every strongly connected component has a nonempty finite vertex set. -/
 theorem SCC.finset_nonempty [Fintype V] {D : Digraph V} (C : D.SCC) : C.finset.Nonempty :=
   let ⟨v, hv⟩ := C.carrier_nonempty; ⟨v, SCC.mem_finset.mpr hv⟩
+
 theorem SCC.card_finset_pos [Fintype V] {D : Digraph V} (C : D.SCC) : 0 < C.finset.card :=
   C.finset_nonempty.card_pos
+
 theorem SCC.card_finset_eq_ncard [Fintype V] {D : Digraph V} (C : D.SCC) :
     C.finset.card = C.carrier.ncard := by rw [← C.coe_finset, Set.ncard_coe_finset]
+
 theorem SCC.disjoint_finset_of_ne [Fintype V] {D : Digraph V} {C₁ C₂ : D.SCC} (hne : C₁ ≠ C₂) :
     Disjoint C₁.finset C₂.finset :=
   Finset.disjoint_left.mpr fun _ h₁ h₂ ↦
     hne ((SCC.mem_finset.mp h₁).symm.trans (SCC.mem_finset.mp h₂))
+
 /-- The finite vertex sets of strongly connected components are pairwise disjoint. -/
 theorem SCC.pairwise_disjoint_finset [Fintype V] (D : Digraph V) :
     Pairwise (fun C₁ C₂ : D.SCC ↦ Disjoint C₁.finset C₂.finset) :=
   fun _ _ hne ↦ SCC.disjoint_finset_of_ne hne
+
 /-- The disjoint union of `C.finset` over all `C : D.SCC` equals `Finset.univ`. -/
 theorem SCC.biUnion_finset [Fintype V] [DecidableEq V] {D : Digraph V} [Fintype D.SCC] :
     (Finset.univ : Finset D.SCC).biUnion SCC.finset = Finset.univ := by
   ext v; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, SCC.mem_finset, iff_true]
   exact ⟨D.toSCC v, rfl⟩
+
 /-- The sum of the cardinalities of all strongly connected components equals `Fintype.card V`. -/
 theorem SCC.sum_card_finset [Fintype V] {D : Digraph V} [Fintype D.SCC] :
     ∑ C : D.SCC, C.finset.card = Fintype.card V := by
@@ -186,66 +213,87 @@ variable {V : Type*}
 
 /-- Weakly connected components of `D`, as connected components of `D.toSimpleGraphInclusive`. -/
 abbrev WCC (D : Digraph V) := D.toSimpleGraphInclusive.ConnectedComponent
+
 /-- Quotient map sending `v : V` to its weakly connected component in `D.WCC`. -/
 def toWCC (D : Digraph V) (v : V) : D.WCC := D.toSimpleGraphInclusive.connectedComponentMk v
+
 lemma toWCC_def (D : Digraph V) (v : V) :
     D.toWCC v = D.toSimpleGraphInclusive.connectedComponentMk v := rfl
+
 /-- Every weakly connected component contains a vertex. -/
 theorem toWCC_surjective (D : Digraph V) : Surjective D.toWCC := fun W ↦ W.ind fun v ↦ ⟨v, rfl⟩
+
 theorem toWCC_eq_iff_reachable {D : Digraph V} {u v : V} :
     D.toWCC u = D.toWCC v ↔ D.toSimpleGraphInclusive.Reachable u v :=
   SimpleGraph.ConnectedComponent.eq
+
 /-- Bridge between `Digraph.toWCC` and `TauCeti`'s quiver weakly connected components. -/
 theorem toWCC_eq_iff_weaklyConnectedComponent {D : Digraph V} {u v : V} :
     D.toWCC u = D.toWCC v ↔
       @Quiver.WeaklyConnectedComponent.mk V ⟨D.AdjHom⟩ u =
         @Quiver.WeaklyConnectedComponent.mk V ⟨D.AdjHom⟩ v :=
   toWCC_eq_iff_reachable.trans weaklyConnectedComponent_mk_eq_mk_iff.symm
+
 /-- Adjacent vertices lie in the same weakly connected component. -/
 theorem toWCC_eq_of_adj {D : Digraph V} {u v : V} (h : D.Adj u v) : D.toWCC u = D.toWCC v := by
   by_cases huv : u = v
   · exact congrArg D.toWCC huv
   · exact SimpleGraph.ConnectedComponent.sound (SimpleGraph.Adj.reachable ⟨huv, .inl h⟩)
+
 /-- Directed reachability implies equality of weakly connected components. -/
 theorem toWCC_eq_of_reflTransGen {D : Digraph V} {u v : V} (h : ReflTransGen D.Adj u v) :
     D.toWCC u = D.toWCC v := by
   induction h with
   | refl => rfl
   | tail _ hxy ih => exact ih.trans (toWCC_eq_of_adj hxy)
+
 theorem toWCC_eq_of_toSCC_le {D : Digraph V} {u v : V} (h : D.toSCC u ≤ D.toSCC v) :
     D.toWCC u = D.toWCC v := toWCC_eq_of_reflTransGen (toSCC_le_iff.mp h)
+
 theorem toWCC_eq_of_toSCC_eq {D : Digraph V} {u v : V} (h : D.toSCC u = D.toSCC v) :
     D.toWCC u = D.toWCC v := toWCC_eq_of_toSCC_le h.le
 
 /-- The vertex set (carrier) of a weakly connected component `W : D.WCC`. -/
 def WCC.carrier {D : Digraph V} (W : D.WCC) : Set V := {v | D.toWCC v = W}
+
 lemma WCC.carrier_def {D : Digraph V} (W : D.WCC) : W.carrier = {v | D.toWCC v = W} := rfl
+
 @[simp, grind =] theorem WCC.mem_carrier {D : Digraph V} {W : D.WCC} {v : V} :
     v ∈ W.carrier ↔ D.toWCC v = W := .rfl
+
 theorem WCC.mem_carrier_self (D : Digraph V) (v : V) : v ∈ (D.toWCC v).carrier := rfl
+
 /-- Every weakly connected component has a nonempty carrier. -/
 theorem WCC.carrier_nonempty {D : Digraph V} (W : D.WCC) : W.carrier.Nonempty :=
   D.toWCC_surjective W
+
 theorem WCC.carrier_injective (D : Digraph V) : Injective (WCC.carrier (D := D)) :=
   SimpleGraph.ConnectedComponent.supp_injective
+
 @[simp] theorem WCC.carrier_eq_iff {D : Digraph V} {W₁ W₂ : D.WCC} :
     W₁.carrier = W₂.carrier ↔ W₁ = W₂ := (WCC.carrier_injective D).eq_iff
+
 theorem WCC.disjoint_carrier_of_ne {D : Digraph V} {W₁ W₂ : D.WCC} (hne : W₁ ≠ W₂) :
     Disjoint W₁.carrier W₂.carrier :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂)
+
 /-- The carriers of weakly connected components are pairwise disjoint. -/
 theorem WCC.pairwise_disjoint_carrier (D : Digraph V) :
     Pairwise (fun W₁ W₂ : D.WCC ↦ Disjoint W₁.carrier W₂.carrier) :=
   fun _ _ hne ↦ WCC.disjoint_carrier_of_ne hne
+
 /-- The carriers of all weakly connected components cover `Set.univ`. -/
 theorem WCC.iUnion_carrier (D : Digraph V) : (⋃ W : D.WCC, W.carrier) = Set.univ := by
   ext v; simp only [Set.mem_iUnion, WCC.mem_carrier, Set.mem_univ, iff_true]; exact ⟨D.toWCC v, rfl⟩
+
 /-- Weakly connected component carriers are closed under forward adjacency `D.Adj`. -/
 theorem WCC.mem_carrier_of_adj_left {D : Digraph V} {W : D.WCC} {u v : V}
     (hu : u ∈ W.carrier) (huv : D.Adj u v) : v ∈ W.carrier := (toWCC_eq_of_adj huv).symm.trans hu
+
 /-- Weakly connected component carriers are closed under backward adjacency `D.Adj`. -/
 theorem WCC.mem_carrier_of_adj_right {D : Digraph V} {W : D.WCC} {u v : V}
     (hv : v ∈ W.carrier) (huv : D.Adj u v) : u ∈ W.carrier := (toWCC_eq_of_adj huv).trans hv
+
 theorem WCC.mem_carrier_iff_of_adj {D : Digraph V} {W : D.WCC} {u v : V} (huv : D.Adj u v) :
     u ∈ W.carrier ↔ v ∈ W.carrier :=
   ⟨fun hu ↦ WCC.mem_carrier_of_adj_left hu huv, fun hv ↦ WCC.mem_carrier_of_adj_right hv huv⟩
@@ -253,35 +301,46 @@ theorem WCC.mem_carrier_iff_of_adj {D : Digraph V} {W : D.WCC} {u v : V} (huv : 
 /-- The finite vertex set of a weakly connected component `W : D.WCC`. -/
 noncomputable def WCC.finset [Fintype V] {D : Digraph V} (W : D.WCC) : Finset V := by
   classical exact Finset.univ.filter fun v ↦ D.toWCC v = W
+
 lemma WCC.finset_def [Fintype V] {D : Digraph V} (W : D.WCC) :
     (W.finset : Set V) = W.carrier := by classical ext v; simp [WCC.finset]
+
 @[simp, grind =] theorem WCC.mem_finset [Fintype V] {D : Digraph V} {W : D.WCC} {v : V} :
     v ∈ W.finset ↔ D.toWCC v = W := by classical simp [WCC.finset]
+
 @[simp] theorem WCC.coe_finset [Fintype V] {D : Digraph V} (W : D.WCC) :
     (W.finset : Set V) = W.carrier := WCC.finset_def W
+
 /-- Every weakly connected component has a nonempty finite vertex set. -/
 theorem WCC.finset_nonempty [Fintype V] {D : Digraph V} (W : D.WCC) : W.finset.Nonempty :=
   let ⟨v, hv⟩ := W.carrier_nonempty; ⟨v, WCC.mem_finset.mpr hv⟩
+
 theorem WCC.card_finset_pos [Fintype V] {D : Digraph V} (W : D.WCC) : 0 < W.finset.card :=
   W.finset_nonempty.card_pos
+
 theorem WCC.card_finset_eq_ncard [Fintype V] {D : Digraph V} (W : D.WCC) :
     W.finset.card = W.carrier.ncard := by rw [← W.coe_finset, Set.ncard_coe_finset]
+
 theorem WCC.disjoint_finset_of_ne [Fintype V] {D : Digraph V} {W₁ W₂ : D.WCC} (hne : W₁ ≠ W₂) :
     Disjoint W₁.finset W₂.finset :=
   Finset.disjoint_left.mpr fun _ h₁ h₂ ↦
     hne ((WCC.mem_finset.mp h₁).symm.trans (WCC.mem_finset.mp h₂))
+
 /-- The finite vertex sets of weakly connected components are pairwise disjoint. -/
 theorem WCC.pairwise_disjoint_finset [Fintype V] (D : Digraph V) :
     Pairwise (fun W₁ W₂ : D.WCC ↦ Disjoint W₁.finset W₂.finset) :=
   fun _ _ hne ↦ WCC.disjoint_finset_of_ne hne
+
 /-- The disjoint union of `W.finset` over all `W : D.WCC` equals `Finset.univ`. -/
 theorem WCC.biUnion_finset [Fintype V] [DecidableEq V] {D : Digraph V} [Fintype D.WCC] :
     (Finset.univ : Finset D.WCC).biUnion WCC.finset = Finset.univ := by
   ext v; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, WCC.mem_finset, iff_true]
   exact ⟨D.toWCC v, rfl⟩
+
 theorem WCC.mem_finset_of_adj_left [Fintype V] {D : Digraph V} {W : D.WCC} {u v : V}
     (hu : u ∈ W.finset) (huv : D.Adj u v) : v ∈ W.finset :=
   WCC.mem_finset.mpr (WCC.mem_carrier_of_adj_left (WCC.mem_finset.mp hu) huv)
+
 theorem WCC.mem_finset_of_adj_right [Fintype V] {D : Digraph V} {W : D.WCC} {u v : V}
     (hv : v ∈ W.finset) (huv : D.Adj u v) : u ∈ W.finset :=
   WCC.mem_finset.mpr (WCC.mem_carrier_of_adj_right (WCC.mem_finset.mp hv) huv)
@@ -290,22 +349,28 @@ theorem WCC.mem_finset_of_adj_right [Fintype V] {D : Digraph V} {W : D.WCC} {u v
 def SCC.toWCC {D : Digraph V} (C : D.SCC) : D.WCC :=
   Quotient.liftOn C D.toWCC fun _ _ h ↦
     toWCC_eq_of_reflTransGen (nonempty_arrowWalk_iff_reflTransGen.mp h.1)
+
 lemma SCC.toWCC_def (D : Digraph V) (v : V) : (D.toSCC v).toWCC = D.toWCC v := rfl
+
 @[simp, grind =] theorem SCC.toWCC_toSCC (D : Digraph V) (v : V) :
     (D.toSCC v).toWCC = D.toWCC v := rfl
+
 /-- The map `SCC.toWCC : D.SCC → D.WCC` is surjective. -/
 theorem SCC.toWCC_surjective (D : Digraph V) : Surjective (SCC.toWCC (D := D)) := fun W ↦
   let ⟨v, hv⟩ := D.toWCC_surjective W; ⟨D.toSCC v, hv⟩
+
 /-- Order-related strongly connected components project to the same weakly connected component. -/
 theorem SCC.toWCC_eq_of_le {D : Digraph V} {C₁ C₂ : D.SCC} (h : C₁ ≤ C₂) :
     C₁.toWCC = C₂.toWCC := by
   obtain ⟨u, rfl⟩ := D.toSCC_surjective C₁
   obtain ⟨v, rfl⟩ := D.toSCC_surjective C₂
   exact toWCC_eq_of_toSCC_le h
+
 /-- Every strongly connected component carrier is contained in its enclosing weak component. -/
 theorem SCC.carrier_subset_toWCC_carrier {D : Digraph V} (C : D.SCC) :
     C.carrier ⊆ C.toWCC.carrier := fun v hv ↦ by
   have hv' : D.toSCC v = C := hv; rw [WCC.mem_carrier, ← hv', SCC.toWCC_toSCC]
+
 theorem SCC.finset_subset_toWCC_finset [Fintype V] {D : Digraph V} (C : D.SCC) :
     C.finset ⊆ C.toWCC.finset := fun _ hv ↦
   WCC.mem_finset.mpr (C.carrier_subset_toWCC_carrier (SCC.mem_finset.mp hv))
@@ -319,10 +384,12 @@ variable {V : Type*}
 theorem toWCC_reverse_eq_iff {D : Digraph V} {u v : V} :
     D.reverse.toWCC u = D.reverse.toWCC v ↔ D.toWCC u = D.toWCC v := by
   rw [toWCC_eq_iff_reachable, toWCC_eq_iff_reachable, toSimpleGraphInclusive_reverse]
+
 /-- Arc reversal reverses the reachability partial order on strongly connected components. -/
 theorem toSCC_reverse_le_iff {D : Digraph V} {u v : V} :
     D.reverse.toSCC u ≤ D.reverse.toSCC v ↔ D.toSCC v ≤ D.toSCC u := by
   rw [toSCC_le_iff, toSCC_le_iff, reflTransGen_reverse_iff]
+
 /-- Strongly connected equivalence is invariant under arc reversal `D ↦ D.reverse`. -/
 theorem toSCC_reverse_eq_iff {D : Digraph V} {u v : V} :
     D.reverse.toSCC u = D.reverse.toSCC v ↔ D.toSCC u = D.toSCC v := by
@@ -336,10 +403,13 @@ def wccReverseEquiv (D : Digraph V) : D.reverse.WCC ≃ D.WCC where
     toWCC_reverse_eq_iff.mpr (SimpleGraph.ConnectedComponent.sound p.reachable)
   left_inv W := W.ind fun _ ↦ rfl
   right_inv W := W.ind fun _ ↦ rfl
+
 @[simp] theorem wccReverseEquiv_toWCC (D : Digraph V) (v : V) :
     D.wccReverseEquiv (D.reverse.toWCC v) = D.toWCC v := rfl
+
 @[simp] theorem wccReverseEquiv_symm_toWCC (D : Digraph V) (v : V) :
     D.wccReverseEquiv.symm (D.toWCC v) = D.reverse.toWCC v := rfl
+
 /-- `wccReverseEquiv` preserves vertex carriers identically. -/
 theorem carrier_wccReverseEquiv (D : Digraph V) (W : D.reverse.WCC) :
     (D.wccReverseEquiv W).carrier = W.carrier := by
@@ -356,16 +426,20 @@ def sccReverseEquiv (D : Digraph V) : D.reverse.SCC ≃ D.SCC where
       ⟨nonempty_arrowWalk_iff_reflTransGen.mp h.1, nonempty_arrowWalk_iff_reflTransGen.mp h.2⟩)
   left_inv C := by obtain ⟨v, rfl⟩ := D.reverse.toSCC_surjective C; rfl
   right_inv C := by obtain ⟨v, rfl⟩ := D.toSCC_surjective C; rfl
+
 @[simp] theorem sccReverseEquiv_toSCC (D : Digraph V) (v : V) :
     D.sccReverseEquiv (D.reverse.toSCC v) = D.toSCC v := rfl
+
 @[simp] theorem sccReverseEquiv_symm_toSCC (D : Digraph V) (v : V) :
     D.sccReverseEquiv.symm (D.toSCC v) = D.reverse.toSCC v := rfl
+
 /-- `sccReverseEquiv` reverses the component reachability partial order. -/
 theorem sccReverseEquiv_le_iff {D : Digraph V} {C₁ C₂ : D.reverse.SCC} :
     D.sccReverseEquiv C₁ ≤ D.sccReverseEquiv C₂ ↔ C₂ ≤ C₁ := by
   obtain ⟨u, rfl⟩ := D.reverse.toSCC_surjective C₁
   obtain ⟨v, rfl⟩ := D.reverse.toSCC_surjective C₂
   simp only [sccReverseEquiv_toSCC]; exact toSCC_reverse_le_iff.symm
+
 /-- `sccReverseEquiv` preserves vertex carriers identically. -/
 theorem carrier_sccReverseEquiv (D : Digraph V) (C : D.reverse.SCC) :
     (D.sccReverseEquiv C).carrier = C.carrier := by
@@ -380,7 +454,9 @@ variable {V : Type*}
 /-- A strongly connected component `C : D.SCC` is a sink component if no condensation arc leaves
 `C`. -/
 def SCC.IsSink {D : Digraph V} (C : D.SCC) : Prop := D.condensation.IsSink C
+
 lemma SCC.isSink_def {D : Digraph V} (C : D.SCC) : C.IsSink = D.condensation.IsSink C := rfl
+
 /-- A strongly connected component `C` is a sink iff its carrier is closed under outgoing arcs. -/
 theorem SCC.isSink_iff_forall_adj {D : Digraph V} {C : D.SCC} :
     C.IsSink ↔ ∀ u ∈ C.carrier, ∀ v : V, D.Adj u v → v ∈ C.carrier := by
@@ -388,6 +464,7 @@ theorem SCC.isSink_iff_forall_adj {D : Digraph V} {C : D.SCC} :
   · intro h u hu v huv; by_contra hnot
     exact h (D.toSCC v) ⟨fun heq ↦ hnot heq.symm, u, v, hu, rfl, huv⟩
   · rintro h C' ⟨hne, u, v, hu, hv, huv⟩; exact hne ((h u hu v huv).symm.trans hv)
+
 /-- A strongly connected component `C` is a sink iff its carrier is closed under reachability. -/
 theorem SCC.isSink_iff_forall_reflTransGen {D : Digraph V} {C : D.SCC} :
     C.IsSink ↔ ∀ u ∈ C.carrier, ∀ v : V, ReflTransGen D.Adj u v → v ∈ C.carrier := by
@@ -396,20 +473,25 @@ theorem SCC.isSink_iff_forall_reflTransGen {D : Digraph V} {C : D.SCC} :
   induction huv with
   | refl => exact hu
   | tail _ hxy ih => exact h _ ih _ hxy
+
 /-- A strongly connected component `C` is a sink iff it is maximal in the reachability order. -/
 theorem SCC.isSink_iff_maximal {D : Digraph V} {C : D.SCC} :
     C.IsSink ↔ ∀ C' : D.SCC, C ≤ C' → C' = C :=
   ⟨fun h _ hle ↦ h.eq_of_reflTransGen (reflTransGen_condensation_iff_le.mpr hle),
     fun h C' hadj ↦ hadj.1 (h C' (reflTransGen_condensation_iff_le.mp (.single hadj))).symm⟩
+
 theorem SCC.isSink_iff_isMax {D : Digraph V} {C : D.SCC} : C.IsSink ↔ IsMax C := by
   rw [SCC.isSink_iff_maximal]
   exact ⟨fun h C' hle ↦ (h C' hle).le, fun h C' hle ↦ le_antisymm (h hle) hle⟩
+
 theorem SCC.IsSink.mem_carrier_of_adj {D : Digraph V} {C : D.SCC} (h : C.IsSink) {u v : V}
     (hu : u ∈ C.carrier) (huv : D.Adj u v) : v ∈ C.carrier :=
   SCC.isSink_iff_forall_adj.mp h u hu v huv
+
 theorem SCC.IsSink.mem_carrier_of_reflTransGen {D : Digraph V} {C : D.SCC} (h : C.IsSink)
     {u v : V} (hu : u ∈ C.carrier) (huv : ReflTransGen D.Adj u v) : v ∈ C.carrier :=
   SCC.isSink_iff_forall_reflTransGen.mp h u hu v huv
+
 theorem SCC.IsSink.eq_of_le {D : Digraph V} {C C' : D.SCC} (h : C.IsSink) (hle : C ≤ C') :
     C' = C := SCC.isSink_iff_maximal.mp h C' hle
 
@@ -432,26 +514,35 @@ theorem isSink_of_closed_adj {D : Digraph V} {S : Set V}
 /-- `D` is complete on `S` if every pair of distinct vertices in `S` is joined by an arc. -/
 def IsCompleteOn (D : Digraph V) (S : Set V) : Prop :=
   ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → u ≠ v → D.Adj u v
+
 lemma isCompleteOn_def (D : Digraph V) (S : Set V) :
     D.IsCompleteOn S = ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → u ≠ v → D.Adj u v := rfl
+
 @[grind =] theorem isCompleteOn_iff {D : Digraph V} {S : Set V} :
     D.IsCompleteOn S ↔ ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → u ≠ v → D.Adj u v := .rfl
+
 theorem IsCompleteOn.mono_set {D : Digraph V} {S T : Set V} (hsub : T ⊆ S)
     (h : D.IsCompleteOn S) : D.IsCompleteOn T := fun _ hu _ hv hne ↦ h (hsub hu) (hsub hv) hne
+
 theorem IsCompleteOn.mono {D₁ D₂ : Digraph V} {S : Set V} (hle : D₁ ≤ D₂)
     (h : D₁.IsCompleteOn S) : D₂.IsCompleteOn S := fun _ hu _ hv hne ↦ hle (h hu hv hne)
+
 theorem isCompleteOn_subsingleton (D : Digraph V) {S : Set V} (hS : S.Subsingleton) :
     D.IsCompleteOn S := fun _ hu _ hv hne ↦ (hne (hS hu hv)).elim
 
 /-- `D` is reflexively complete on `S` if every ordered pair `(u, v)` in `S` is an arc. -/
 def IsReflexiveCompleteOn (D : Digraph V) (S : Set V) : Prop :=
   ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → D.Adj u v
+
 lemma isReflexiveCompleteOn_def (D : Digraph V) (S : Set V) :
     D.IsReflexiveCompleteOn S = ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → D.Adj u v := rfl
+
 @[grind =] theorem isReflexiveCompleteOn_iff {D : Digraph V} {S : Set V} :
     D.IsReflexiveCompleteOn S ↔ ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → D.Adj u v := .rfl
+
 theorem IsReflexiveCompleteOn.isCompleteOn {D : Digraph V} {S : Set V}
     (h : D.IsReflexiveCompleteOn S) : D.IsCompleteOn S := fun _ hu _ hv _ ↦ h hu hv
+
 /-- On a vertex subset where every vertex has a self-loop, reflexive and loopless completeness
 coincide. -/
 theorem isReflexiveCompleteOn_iff_isCompleteOn_of_reflexive {D : Digraph V} {S : Set V}
@@ -487,18 +578,22 @@ theorem three_le_ncard_of_not_isCompleteOn {D : Digraph V} {C : D.SCC} (hfin : C
     · simp [hwv.symm]
     · simp [huv, hwu.symm]
   exact hcard ▸ Set.ncard_le_ncard hsub hfin
+
 /-- Every finite non-complete SCC contains at least `2` vertices. -/
 theorem two_le_ncard_of_not_isCompleteOn {D : Digraph V} {C : D.SCC} (hfin : C.carrier.Finite)
     (hnc : ¬ D.IsCompleteOn C.carrier) : 2 ≤ C.carrier.ncard :=
   Nat.le_of_succ_le (three_le_ncard_of_not_isCompleteOn hfin hnc)
+
 /-- On a finite vertex type, every non-complete SCC has cardinality at least `3`. -/
 theorem three_le_card_finset_of_not_isCompleteOn [Fintype V] {D : Digraph V} {C : D.SCC}
     (hnc : ¬ D.IsCompleteOn C.carrier) : 3 ≤ C.finset.card := by
   rw [SCC.card_finset_eq_ncard]; exact three_le_ncard_of_not_isCompleteOn (Set.toFinite _) hnc
+
 /-- On a finite vertex type, every non-complete SCC has cardinality at least `2`. -/
 theorem two_le_card_finset_of_not_isCompleteOn [Fintype V] {D : Digraph V} {C : D.SCC}
     (hnc : ¬ D.IsCompleteOn C.carrier) : 2 ≤ C.finset.card :=
   Nat.le_of_succ_le (three_le_card_finset_of_not_isCompleteOn hnc)
+
 /-- Every strongly connected component of cardinality at most `2` is complete on its carrier. -/
 theorem isCompleteOn_of_card_finset_le_two [Fintype V] {D : Digraph V} {C : D.SCC}
     (h : C.finset.card ≤ 2) : D.IsCompleteOn C.carrier := by
@@ -507,18 +602,25 @@ theorem isCompleteOn_of_card_finset_le_two [Fintype V] {D : Digraph V} {C : D.SC
 /-- A vertex `v` is essential in `D` if every vertex reachable from `v` can reach `v` back. -/
 def IsEssential (D : Digraph V) (v : V) : Prop :=
   ∀ w : V, ReflTransGen D.Adj v w → ReflTransGen D.Adj w v
+
 lemma isEssential_def (D : Digraph V) (v : V) :
     D.IsEssential v = ∀ w : V, ReflTransGen D.Adj v w → ReflTransGen D.Adj w v := rfl
+
 @[grind =] theorem isEssential_iff {D : Digraph V} {v : V} :
     D.IsEssential v ↔ ∀ w : V, ReflTransGen D.Adj v w → ReflTransGen D.Adj w v := .rfl
+
 /-- A vertex `v` is inessential in `D` if it is not essential. -/
 def IsInessential (D : Digraph V) (v : V) : Prop := ¬ D.IsEssential v
+
 lemma isInessential_def (D : Digraph V) (v : V) : D.IsInessential v = ¬ D.IsEssential v := rfl
+
 @[grind =] theorem isInessential_iff {D : Digraph V} {v : V} :
     D.IsInessential v ↔ ¬ D.IsEssential v := .rfl
+
 theorem isInessential_iff_exists_not_reflTransGen {D : Digraph V} {v : V} :
     D.IsInessential v ↔ ∃ w : V, ReflTransGen D.Adj v w ∧ ¬ ReflTransGen D.Adj w v := by
   rw [isInessential_iff, isEssential_iff]; push Not; rfl
+
 /-- A vertex `v` is essential iff its strongly connected component `D.toSCC v` is a sink. -/
 theorem isEssential_iff_isSink_toSCC (D : Digraph V) (v : V) :
     D.IsEssential v ↔ (D.toSCC v).IsSink := by
@@ -526,6 +628,7 @@ theorem isEssential_iff_isSink_toSCC (D : Digraph V) (v : V) :
   refine ⟨fun h u hu w huw ↦ ?_, fun h w hvw ↦ (toSCC_eq_iff.mp (h v rfl w hvw)).1⟩
   have hvw : ReflTransGen D.Adj v w := (toSCC_eq_iff.mp hu).2.trans huw
   exact toSCC_eq_iff.mpr ⟨h w hvw, hvw⟩
+
 /-- A vertex `v` is inessential iff its strongly connected component is not a sink. -/
 theorem isInessential_iff_not_isSink_toSCC (D : Digraph V) (v : V) :
     D.IsInessential v ↔ ¬ (D.toSCC v).IsSink := by
@@ -533,36 +636,48 @@ theorem isInessential_iff_not_isSink_toSCC (D : Digraph V) (v : V) :
 
 /-- The set of all essential vertices of `D`. -/
 def essentialSet (D : Digraph V) : Set V := {v | D.IsEssential v}
+
 lemma essentialSet_def (D : Digraph V) : D.essentialSet = {v | D.IsEssential v} := rfl
+
 @[simp, grind =] theorem mem_essentialSet_iff {D : Digraph V} {v : V} :
     v ∈ D.essentialSet ↔ D.IsEssential v := .rfl
+
 /-- The set of all inessential vertices of `D`. -/
 def inessentialSet (D : Digraph V) : Set V := {v | D.IsInessential v}
+
 lemma inessentialSet_def (D : Digraph V) : D.inessentialSet = {v | D.IsInessential v} := rfl
+
 @[simp, grind =] theorem mem_inessentialSet_iff {D : Digraph V} {v : V} :
     v ∈ D.inessentialSet ↔ D.IsInessential v := .rfl
+
 theorem inessentialSet_eq_compl_essentialSet (D : Digraph V) :
     D.inessentialSet = D.essentialSetᶜ := rfl
+
 theorem disjoint_essentialSet_inessentialSet (D : Digraph V) :
     Disjoint D.essentialSet D.inessentialSet := disjoint_compl_right
+
 theorem essentialSet_union_inessentialSet (D : Digraph V) :
     D.essentialSet ∪ D.inessentialSet = Set.univ := Set.union_compl_self D.essentialSet
+
 /-- The essential set is closed under outgoing directed arcs. -/
 theorem mem_essentialSet_of_adj {D : Digraph V} {u v : V} (hu : u ∈ D.essentialSet)
     (huv : D.Adj u v) : v ∈ D.essentialSet := by
   rw [mem_essentialSet_iff, isEssential_iff_isSink_toSCC] at hu ⊢
   exact (hu.mem_carrier_of_adj rfl huv) ▸ hu
+
 /-- The essential set is closed under directed reachability. -/
 theorem mem_essentialSet_of_reflTransGen {D : Digraph V} {u v : V} (hu : u ∈ D.essentialSet)
     (huv : ReflTransGen D.Adj u v) : v ∈ D.essentialSet := by
   induction huv with
   | refl => exact hu
   | tail _ hxy ih => exact mem_essentialSet_of_adj ih hxy
+
 /-- Every vertex in a sink component belongs to `D.essentialSet`. -/
 theorem SCC.carrier_subset_essentialSet_of_isSink {D : Digraph V} {C : D.SCC} (h : C.IsSink) :
     C.carrier ⊆ D.essentialSet := fun v hv ↦ by
   rw [mem_essentialSet_iff, isEssential_iff_isSink_toSCC]
   have hv' : D.toSCC v = C := hv; exact hv' ▸ h
+
 /-- Every vertex in a non-sink component belongs to `D.inessentialSet`. -/
 theorem SCC.carrier_subset_inessentialSet_of_not_isSink {D : Digraph V} {C : D.SCC}
     (h : ¬ C.IsSink) : C.carrier ⊆ D.inessentialSet := fun v hv ↦ by
@@ -578,12 +693,15 @@ variable {V : Type*}
 theorem isSink_of_isSymmetric {D : Digraph V} (h : D.IsSymmetric) (C : D.SCC) : C.IsSink := by
   rw [SCC.isSink_iff_forall_adj]
   exact fun _ hu _ huv ↦ (toSCC_eq_iff.mpr ⟨.single (h huv), .single huv⟩).trans hu
+
 /-- In a symmetric digraph, every vertex is essential. -/
 theorem isEssential_of_isSymmetric {D : Digraph V} (h : D.IsSymmetric) (v : V) : D.IsEssential v :=
   (isEssential_iff_isSink_toSCC D v).mpr (isSink_of_isSymmetric h (D.toSCC v))
+
 /-- In a symmetric digraph, every vertex lies in `D.essentialSet`. -/
 theorem essentialSet_eq_univ_of_isSymmetric {D : Digraph V} (h : D.IsSymmetric) :
     D.essentialSet = Set.univ := Set.eq_univ_of_forall (isEssential_of_isSymmetric h)
+
 /-- In a symmetric digraph, `D.inessentialSet` is empty. -/
 theorem inessentialSet_eq_empty_of_isSymmetric {D : Digraph V} (h : D.IsSymmetric) :
     D.inessentialSet = ∅ := by
@@ -746,7 +864,9 @@ section Witnesses
 
 /-- The directed 3-cycle `0 → 1 → 2 → 0` on `Fin 3`. -/
 def cycleFinThree : Digraph (Fin 3) := ofArcSet {(0, 1), (1, 2), (2, 0)}
+
 lemma cycleFinThree_def : cycleFinThree = ofArcSet {(0, 1), (1, 2), (2, 0)} := rfl
+
 @[simp, grind =] theorem cycleFinThree_adj (u v : Fin 3) :
     cycleFinThree.Adj u v ↔ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) := by
   simp [cycleFinThree_def, ofArcSet_adj, Prod.mk.injEq]
@@ -781,8 +901,10 @@ theorem exists_fin_three_noncomplete_sink_scc :
 
 /-- The 3-vertex digraph with a bidirected 2-cycle `{0, 1}` and an incoming tail `2 → 0`. -/
 def twoCycleWithTailFinThree : Digraph (Fin 3) := ofArcSet {(0, 1), (1, 0), (2, 0)}
+
 lemma twoCycleWithTailFinThree_def :
     twoCycleWithTailFinThree = ofArcSet {(0, 1), (1, 0), (2, 0)} := rfl
+
 @[simp, grind =] theorem twoCycleWithTailFinThree_adj (u v : Fin 3) :
     twoCycleWithTailFinThree.Adj u v ↔
       (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 2 ∧ v = 0) := by

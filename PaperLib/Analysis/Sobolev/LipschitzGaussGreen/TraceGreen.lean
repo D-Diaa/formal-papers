@@ -58,19 +58,24 @@ variable {d : ℕ}
 def euclideanOuterNormal (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
   TauCeti.outerNormalBorel volume (⊤ : Opens (EuclideanSpace ℝ (Fin d))) Ω
+
 /-- Definitional formula for `euclideanOuterNormal`. -/
 theorem euclideanOuterNormal_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     euclideanOuterNormal Ω = TauCeti.outerNormalBorel volume ⊤ Ω := by rfl
+
 @[simp, grind =] theorem euclideanOuterNormal_of_mem {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ TauCeti.reducedBoundary volume ⊤ Ω) :
     euclideanOuterNormal Ω x = TauCeti.outerNormal volume ⊤ Ω x := by
   exact TauCeti.outerNormalBorel_of_mem hx
+
 @[simp, grind =] theorem euclideanOuterNormal_of_notMem {Ω : Set (EuclideanSpace ℝ (Fin d))}
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∉ TauCeti.reducedBoundary volume ⊤ Ω) :
     euclideanOuterNormal Ω x = 0 := by exact TauCeti.outerNormalBorel_of_notMem hx
+
 /-- `euclideanOuterNormal Ω` is Borel measurable on `ℝ^d`. -/
 @[fun_prop] theorem measurable_euclideanOuterNormal (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     Measurable (euclideanOuterNormal Ω) := by exact TauCeti.measurable_outerNormalBorel
+
 /-- Everywhere norm dichotomy `‖euclideanOuterNormal Ω x‖ = 1 ∨ euclideanOuterNormal Ω x = 0`. -/
 theorem norm_euclideanOuterNormal_eq_one_or_eq_zero (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) :
@@ -79,39 +84,53 @@ theorem norm_euclideanOuterNormal_eq_one_or_eq_zero (Ω : Set (EuclideanSpace �
   · exact Or.inl ((congrArg norm (euclideanOuterNormal_of_mem hx)).trans
       (TauCeti.norm_outerNormal hx))
   · exact Or.inr (euclideanOuterNormal_of_notMem hx)
+
 /-- Pointwise norm bound `‖euclideanOuterNormal Ω x‖ ≤ 1` everywhere on `ℝ^d`. -/
 theorem norm_euclideanOuterNormal_le_one (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : ‖euclideanOuterNormal Ω x‖ ≤ 1 := by
   rcases norm_euclideanOuterNormal_eq_one_or_eq_zero Ω x with h1 | h0
   · exact h1.le
   · rw [h0, norm_zero]; exact zero_le_one
+
 /-- Scalar normal component `⟪w, ν⟫_ℝ` of `w : ℝ^d` along `ν : ℝ^d`. -/
 def normalComp (ν w : EuclideanSpace ℝ (Fin d)) : ℝ := ⟪w, ν⟫_ℝ
+
 /-- Definitional formula for `normalComp`. -/
 theorem normalComp_def (ν w : EuclideanSpace ℝ (Fin d)) : normalComp ν w = ⟪w, ν⟫_ℝ := by rfl
+
 /-- Vector tangential component `w - ⟪w, ν⟫_ℝ • ν` of `w : ℝ^d` orthogonal to `ν : ℝ^d`. -/
 def tangentialComp (ν w : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) := w - ⟪w, ν⟫_ℝ • ν
+
 /-- Definitional formula for `tangentialComp`. -/
 theorem tangentialComp_def (ν w : EuclideanSpace ℝ (Fin d)) :
     tangentialComp ν w = w - ⟪w, ν⟫_ℝ • ν := by rfl
+
 @[simp, grind =] theorem normalComp_zero_left (w : EuclideanSpace ℝ (Fin d)) :
     normalComp (0 : EuclideanSpace ℝ (Fin d)) w = 0 := by exact inner_zero_right w
+
 @[simp, grind =] theorem normalComp_zero_right (ν : EuclideanSpace ℝ (Fin d)) :
     normalComp ν 0 = 0 := by exact inner_zero_left ν
+
 @[simp, grind =] theorem normalComp_add (ν w z : EuclideanSpace ℝ (Fin d)) :
     normalComp ν (w + z) = normalComp ν w + normalComp ν z := by exact inner_add_left w z ν
+
 @[simp, grind =] theorem normalComp_smul (c : ℝ) (ν w : EuclideanSpace ℝ (Fin d)) :
     normalComp ν (c • w) = c * normalComp ν w := by exact real_inner_smul_left w ν c
+
 @[simp, grind =] theorem tangentialComp_zero_left (w : EuclideanSpace ℝ (Fin d)) :
     tangentialComp (0 : EuclideanSpace ℝ (Fin d)) w = w := by simp [tangentialComp_def]
+
 @[simp, grind =] theorem tangentialComp_zero_right (ν : EuclideanSpace ℝ (Fin d)) :
     tangentialComp ν 0 = 0 := by simp [tangentialComp_def]
+
 @[simp, grind =] theorem tangentialComp_add (ν w z : EuclideanSpace ℝ (Fin d)) :
     tangentialComp ν (w + z) = tangentialComp ν w + tangentialComp ν z := by
   rw [tangentialComp_def, tangentialComp_def, tangentialComp_def, inner_add_left, add_smul]; abel
+
 @[simp, grind =] theorem tangentialComp_smul (c : ℝ) (ν w : EuclideanSpace ℝ (Fin d)) :
     tangentialComp ν (c • w) = c • tangentialComp ν w := by
   rw [tangentialComp_def, tangentialComp_def, real_inner_smul_left, smul_sub, mul_smul]
+
 /-- Algebraic reconstruction `normalComp ν w • ν + tangentialComp ν w = w`. -/
 @[simp, grind =] theorem smul_normalComp_add_tangentialComp (ν w : EuclideanSpace ℝ (Fin d)) :
     normalComp ν w • ν + tangentialComp ν w = w := by exact add_sub_cancel _ _
@@ -123,11 +142,13 @@ theorem normalComp_tangentialComp {ν : EuclideanSpace ℝ (Fin d)} (hν : ‖ν
   · rw [normalComp_def, tangentialComp_def, inner_sub_left, real_inner_smul_left,
       real_inner_self_eq_norm_sq, h1, one_pow, mul_one, sub_self]
   · simp
+
 /-- Whenever `‖ν‖ = 1 ∨ ν = 0`, tangential projection is idempotent. -/
 theorem tangentialComp_tangentialComp {ν : EuclideanSpace ℝ (Fin d)} (hν : ‖ν‖ = 1 ∨ ν = 0)
     (w : EuclideanSpace ℝ (Fin d)) :
     tangentialComp ν (tangentialComp ν w) = tangentialComp ν w := by
   rw [tangentialComp_def, ← normalComp_def, normalComp_tangentialComp hν w, zero_smul, sub_zero]
+
 /-- **Orthogonal normal–tangential inner-product splitting** whenever `‖ν‖ = 1 ∨ ν = 0`. -/
 theorem inner_eq_normalComp_mul_add_inner_tangentialComp {ν : EuclideanSpace ℝ (Fin d)}
     (hν : ‖ν‖ = 1 ∨ ν = 0) (w z : EuclideanSpace ℝ (Fin d)) :
@@ -138,21 +159,25 @@ theorem inner_eq_normalComp_mul_add_inner_tangentialComp {ν : EuclideanSpace �
       real_inner_smul_left, real_inner_smul_right, real_inner_self_eq_norm_sq, h1,
       real_inner_comm ν z]; ring
   · simp
+
 /-- Orthogonal Pythagorean identity whenever `‖ν‖ = 1 ∨ ν = 0`. -/
 theorem norm_sq_eq_normalComp_sq_add_norm_tangentialComp_sq {ν : EuclideanSpace ℝ (Fin d)}
     (hν : ‖ν‖ = 1 ∨ ν = 0) (w : EuclideanSpace ℝ (Fin d)) :
     ‖w‖ ^ 2 = normalComp ν w ^ 2 + ‖tangentialComp ν w‖ ^ 2 := by
   simpa only [real_inner_self_eq_norm_sq, sq] using
     inner_eq_normalComp_mul_add_inner_tangentialComp hν w w
+
 @[simp, grind =] theorem normalComp_tangentialComp_euclideanOuterNormal
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (x w : EuclideanSpace ℝ (Fin d)) :
     normalComp (euclideanOuterNormal Ω x) (tangentialComp (euclideanOuterNormal Ω x) w) = 0 :=
   normalComp_tangentialComp (norm_euclideanOuterNormal_eq_one_or_eq_zero Ω x) w
+
 @[simp, grind =] theorem tangentialComp_tangentialComp_euclideanOuterNormal
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (x w : EuclideanSpace ℝ (Fin d)) :
     tangentialComp (euclideanOuterNormal Ω x) (tangentialComp (euclideanOuterNormal Ω x) w) =
       tangentialComp (euclideanOuterNormal Ω x) w :=
   tangentialComp_tangentialComp (norm_euclideanOuterNormal_eq_one_or_eq_zero Ω x) w
+
 /-- **Unconditional boundary normal–tangential inner-product splitting** at every `x ∈ ℝ^d`. -/
 theorem inner_eq_normalComp_mul_add_inner_tangentialComp_euclideanOuterNormal
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (x w z : EuclideanSpace ℝ (Fin d)) :
@@ -161,6 +186,7 @@ theorem inner_eq_normalComp_mul_add_inner_tangentialComp_euclideanOuterNormal
         tangentialComp (euclideanOuterNormal Ω x) z⟫_ℝ :=
   inner_eq_normalComp_mul_add_inner_tangentialComp
     (norm_euclideanOuterNormal_eq_one_or_eq_zero Ω x) w z
+
 /-- Unconditional Pythagorean norm splitting along `euclideanOuterNormal Ω x` at every `x ∈ ℝ^d`. -/
 theorem norm_sq_eq_normalComp_sq_add_norm_tangentialComp_sq_euclideanOuterNormal
     (Ω : Set (EuclideanSpace ℝ (Fin d))) (x w : EuclideanSpace ℝ (Fin d)) :
@@ -234,15 +260,18 @@ theorem frontierTraceEuclidL_eq_euclideanFrontierTraceL {d : ℕ} (hd : 0 < d)
     (W1p.value_restrictL_ofTestFunctionₗ_ae le_top φ)).trans
     (euclideanFrontierTraceL_ae_eq_of_continuousOn hΩ φ.continuous.continuousOn
       (W1p.value_restrictL_ofTestFunctionₗ_ae le_top φ)).symm
+
 private lemma memLp_top_outerNormalCoord {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (j : Fin d) :
     MemLp (fun y ↦ euclideanOuterNormal Ω y j) ∞ (euclideanSurfaceMeasure Ω) :=
   memLp_top_of_bound (((PiLp.continuous_apply 2 _ j).measurable.comp
     (measurable_euclideanOuterNormal Ω)).aestronglyMeasurable) 1 <| Eventually.of_forall fun y ↦
       (PiLp.norm_apply_le (euclideanOuterNormal Ω y) j).trans (norm_euclideanOuterNormal_le_one Ω y)
+
 private def surfaceNormalMulL {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (j : Fin d) :
     Lp ℝ 2 (euclideanSurfaceMeasure Ω) →L[ℝ] Lp ℝ 2 (euclideanSurfaceMeasure Ω) :=
   (ContinuousLinearMap.lsmul ℝ ℝ).holderL (euclideanSurfaceMeasure Ω) ∞ 2 2
     ((memLp_top_outerNormalCoord Ω j).toLp _)
+
 private lemma coeFn_surfaceNormalMulL {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d))) (j : Fin d)
     (f : Lp ℝ 2 (euclideanSurfaceMeasure Ω)) :
     surfaceNormalMulL Ω j f =ᵐ[euclideanSurfaceMeasure Ω]
@@ -252,6 +281,7 @@ private lemma coeFn_surfaceNormalMulL {d : ℕ} (Ω : Set (EuclideanSpace ℝ (F
     (memLp_top_outerNormalCoord Ω j).coeFn_toLp] with y hy hνy
   simpa only [surfaceNormalMulL, ContinuousLinearMap.holderL_apply_apply, hνy,
     ContinuousLinearMap.lsmul_apply, smul_eq_mul] using hy
+
 private lemma inner_surfaceNormalMulL_eq_integral {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (j : Fin d) (f g : Lp ℝ 2 (euclideanSurfaceMeasure Ω)) :
     ⟪f, surfaceNormalMulL Ω j g⟫_ℝ =
@@ -259,6 +289,7 @@ private lemma inner_surfaceNormalMulL_eq_integral {d : ℕ} (Ω : Set (Euclidean
   rw [L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [coeFn_surfaceNormalMulL Ω j g] with y hy
   rw [hy, RCLike.inner_apply, conj_trivial]; ring
+
 private def realL2InnerBilinL {α : Type*} [MeasurableSpace α] (μ : Measure α) :
     Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
@@ -277,6 +308,7 @@ theorem integrable_euclideanFrontierTraceL_mul_outerNormal (j : Fin d) (u v : W1
     (surfaceNormalMulL (Ω : Set _) j (euclideanFrontierTraceL hΩ v))).congr ?_
   filter_upwards [coeFn_surfaceNormalMulL (Ω : Set _) j (euclideanFrontierTraceL hΩ v)] with y hy
   rw [RCLike.inner_apply, conj_trivial, hy]; ring
+
 private lemma ibp_restrict_ofTestFunction (j : Fin d)
     (φ ψ : 𝓓((⊤ : Opens (EuclideanSpace ℝ (Fin d))), ℝ)) :
     let u₀ := W1p.restrictL (le_top : Ω ≤ ⊤) (W1p.ofTestFunctionₗ volume ⊤ 2 φ)
@@ -330,6 +362,7 @@ private lemma ibp_restrict_ofTestFunction (j : Fin d)
       (W1p.value_restrictL_ofTestFunctionₗ_ae (p := 2) (le_top : Ω ≤ ⊤) ψ)] with y hyφ hyψ
   rw [hyφ, hyψ]
   simp only [Φ, ej, real_inner_smul_left, EuclideanSpace.inner_single_left, conj_trivial, one_mul]
+
 /-- **Scalar `W^{1,2}` integration by parts on bounded Lipschitz domains.** -/
 theorem integral_w1pPartialDerivL_mul_add_eq_surface (j : Fin d) (u v : W1p volume Ω 2) :
     ⟪w1pPartialDerivL j u, W1p.value v⟫_ℝ + ⟪W1p.value u, w1pPartialDerivL j v⟫_ℝ =
@@ -354,6 +387,7 @@ theorem integral_w1pPartialDerivL_mul_add_eq_surface (j : Fin d) (u v : W1p volu
     ContinuousLinearMap.comp_apply, realL2InnerBilinL, LinearMap.mkContinuous₂_apply,
     LinearMap.coe_mk, AddHom.coe_mk, W1p.valueL_apply, inner_surfaceNormalMulL_eq_integral]
     using huv
+
 /-- **Vector divergence Green's formula on bounded Lipschitz domains.** -/
 theorem inner_sobolevGrad_add_sobolevDiv_eq_surface (q : W1p volume Ω 2) (u : SobolevH1Vec Ω) :
     (∑ j : Fin d, ⟪w1pPartialDerivL j q, sobolevH1VecValueL u j⟫_ℝ) +
@@ -390,6 +424,7 @@ theorem integral_sobolevDivL_eq_surface (u : SobolevH1Vec Ω) :
     rw [hx, RCLike.inner_apply, conj_trivial, mul_one]
   refine hLHS.symm.trans (hgreen.trans (integral_congr_ae ?_))
   filter_upwards [euclideanFrontierTraceL_constOneW1p_ae hΩ] with y hy; rw [hy, mul_one]
+
 /-- **Symmetric-tensor Green's formula on bounded Lipschitz domains.** -/
 theorem green_formula_symmTensor_H1 (σ : Fin d → Fin d → W1p volume Ω 2)
     (hσ : ∀ i j : Fin d, σ i j = σ j i) (v : SobolevH1Vec Ω) :
@@ -491,6 +526,7 @@ variable {d : ℕ} (hd : 0 < d) {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 theorem isCompactOperator_frontierTraceEuclidL : IsCompactOperator (frontierTraceEuclidL hd hΩ) :=
   frontierTraceEuclidL_eq_euclideanFrontierTraceL hd hΩ ▸
     isCompactOperator_euclideanFrontierTraceL hΩ
+
 /-- **Compactness** of the scalar partial boundary trace `partialBoundaryTraceL`. -/
 theorem isCompactOperator_partialBoundaryTraceL (Γ : Set (EuclideanSpace ℝ (Fin d))) :
     IsCompactOperator (partialBoundaryTraceL hd hΩ Γ) := by
@@ -502,32 +538,38 @@ theorem isCompactOperator_partialBoundaryTraceL (Γ : Set (EuclideanSpace ℝ (F
     ext1 u; refine Lp.ext <| (partialBoundaryTraceL_ae_eq hd hΩ Γ u).trans
       (Lp.coeFn_LpToLpOfMeasureLeSMul ENNReal.one_ne_top hle (frontierTraceEuclidL hd hΩ u)).symm
   rw [heq]; exact (isCompactOperator_frontierTraceEuclidL hd hΩ).clm_comp RΓ
+
 /-- **Compactness** of the vector-valued frontier trace `vecFrontierTraceEuclidL`. -/
 theorem isCompactOperator_vecFrontierTraceEuclidL :
     IsCompactOperator (vecFrontierTraceEuclidL hd hΩ) :=
   isCompactOperator_of_piLp_apply (isCompactOperator_frontierTraceEuclidL hd hΩ)
     (vecFrontierTraceEuclidL hd hΩ) (vecFrontierTraceEuclidL_apply hd hΩ)
+
 /-- **Compactness** of the vector-valued partial boundary trace `vecPartialBoundaryTraceL`. -/
 theorem isCompactOperator_vecPartialBoundaryTraceL (Γ : Set (EuclideanSpace ℝ (Fin d))) :
     IsCompactOperator (vecPartialBoundaryTraceL hd hΩ Γ) :=
   isCompactOperator_of_piLp_apply (isCompactOperator_partialBoundaryTraceL hd hΩ Γ)
     (vecPartialBoundaryTraceL hd hΩ Γ) (vecPartialBoundaryTraceL_apply hd hΩ Γ)
+
 /-- **Compactness** of `vecFrontierTraceEuclidL` on any `Submodule` of `SobolevH1Vec Ω`. -/
 theorem isCompactOperator_vecFrontierTraceEuclidL_comp_subtypeL
     (S : Submodule ℝ (SobolevH1Vec Ω)) :
     IsCompactOperator ((vecFrontierTraceEuclidL hd hΩ).comp S.subtypeL) :=
   (isCompactOperator_vecFrontierTraceEuclidL hd hΩ).comp_clm S.subtypeL
+
 /-- **Compactness** of `vecPartialBoundaryTraceL` on any `Submodule` of `SobolevH1Vec Ω`. -/
 theorem isCompactOperator_vecPartialBoundaryTraceL_comp_subtypeL
     (Γ : Set (EuclideanSpace ℝ (Fin d))) (S : Submodule ℝ (SobolevH1Vec Ω)) :
     IsCompactOperator ((vecPartialBoundaryTraceL hd hΩ Γ).comp S.subtypeL) :=
   (isCompactOperator_vecPartialBoundaryTraceL hd hΩ Γ).comp_clm S.subtypeL
+
 /-- **Compactness** of `vecFrontierTraceEuclidL` on `MixedDirichletH1Vec hd hΩ Γ₁`. -/
 theorem isCompactOperator_vecFrontierTraceEuclidL_mixedDirichlet
     (Γ₁ : Set (EuclideanSpace ℝ (Fin d))) :
     IsCompactOperator ((vecFrontierTraceEuclidL hd hΩ).comp
       (MixedDirichletH1Vec hd hΩ Γ₁).subtypeL) :=
   isCompactOperator_vecFrontierTraceEuclidL_comp_subtypeL hd hΩ (MixedDirichletH1Vec hd hΩ Γ₁)
+
 /-- **Compactness** of `vecPartialBoundaryTraceL` on `MixedDirichletH1Vec hd hΩ Γ₁`. -/
 theorem isCompactOperator_vecPartialBoundaryTraceL_mixedDirichlet
     (Γ₁ Γ₂ : Set (EuclideanSpace ℝ (Fin d))) :
@@ -543,6 +585,7 @@ theorem nontrivial_w1p_unitBall_fin_two :
     Nontrivial (W1p volume (⟨ball (0 : EuclideanSpace ℝ (Fin 2)) 1, isOpen_ball⟩ : Opens _) 2) :=
   ⟨⟨constOneW1p ⟨ball 0 1, isOpen_ball⟩ isBounded_ball, 0,
     constOneW1p_ne_zero isBounded_ball ⟨0, mem_ball_self one_pos⟩⟩⟩
+
 /-- `SobolevH1Vec (B(0, 1))` on the open planar unit disk is `[Nontrivial]`. -/
 theorem nontrivial_sobolevH1Vec_unitBall_fin_two :
     Nontrivial (SobolevH1Vec (⟨ball (0 : EuclideanSpace ℝ (Fin 2)) 1, isOpen_ball⟩ : Opens _)) :=
@@ -551,10 +594,14 @@ theorem nontrivial_sobolevH1Vec_unitBall_fin_two :
       have hi : coordW1pBall (d := 2) 1 0 = 0 := by
         simpa using congrArg (fun v : SobolevH1Vec _ ↦ v 0) h0
       rw [hi, map_zero]⟩⟩
+
 private abbrev unitDiskOpens : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨ball 0 1, isOpen_ball⟩
+
 private abbrev unitDiskSet : Set (EuclideanSpace ℝ (Fin 2)) := (unitDiskOpens : Set _)
+
 private lemma unitDiskLip : IsBoundedLipschitzDomain unitDiskSet :=
   MeasureTheory.isBoundedLipschitzDomain_ball_fin_two
+
 private lemma unitDisk_coord_flux_eq_vol (i : Fin 2) :
     (∫ y, y i * euclideanOuterNormal unitDiskSet y i ∂euclideanSurfaceMeasure unitDiskSet) =
       (volume (ball (0 : EuclideanSpace ℝ (Fin 2)) 1)).toReal := by
@@ -570,6 +617,7 @@ private lemma unitDisk_coord_flux_eq_vol (i : Fin 2) :
     simp_rw [htr]; rw [setIntegral_const, smul_eq_mul, mul_one]; rfl
   refine (integral_congr_ae (Eventually.of_forall fun y ↦ ?_)).symm.trans (hGG.symm.trans hlhs)
   dsimp only [L]; simp [real_inner_smul_left, EuclideanSpace.inner_single_left]
+
 private lemma inner_coord_unitDisk_diag (i : Fin 2) :
     ⟪w1pPartialDerivL i (coordW1pBall (d := 2) 1 i),
       W1p.value
@@ -585,6 +633,7 @@ private lemma inner_coord_unitDisk_diag (i : Fin 2) :
   filter_upwards [euclideanFrontierTraceL_ae_eq_of_continuousOn unitDiskLip
       (PiLp.continuous_apply 2 _ i).continuousOn (value_coordW1pBall_ae 1 i),
     euclideanFrontierTraceL_constOneW1p_ae unitDiskLip] with y hyi hy1; rw [hyi, hy1, mul_one]
+
 private lemma unitDisk_traction_symmId :
     let uConst := constOneW1p unitDiskOpens (isBounded_of_isBoundedLipschitzDomain unitDiskLip)
     let xVec : SobolevH1Vec unitDiskOpens := WithLp.toLp 2 (fun i : Fin 2 ↦ coordW1pBall 1 i)

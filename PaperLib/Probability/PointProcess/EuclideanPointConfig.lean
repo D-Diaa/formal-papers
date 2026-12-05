@@ -71,47 +71,59 @@ section EuclideanCubes
 /-- Centered closed integer cube `[-n, n]^d` in `EuclideanSpace ℝ (Fin d)`. -/
 def closedCube (d n : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, -(n : ℝ) ≤ x i ∧ x i ≤ n}
+
 theorem closedCube_def (d n : ℕ) :
     closedCube d n = {x : EuclideanSpace ℝ (Fin d) | ∀ i, -(n : ℝ) ≤ x i ∧ x i ≤ n} := (rfl)
+
 @[simp, grind =] theorem mem_closedCube {d n : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ closedCube d n ↔ ∀ i, -(n : ℝ) ≤ x i ∧ x i ≤ n := (Iff.rfl)
 
 /-- Centered half-open integer cube `[-n, n)^d` in `EuclideanSpace ℝ (Fin d)`. -/
 def halfOpenCube (d n : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, -(n : ℝ) ≤ x i ∧ x i < n}
+
 theorem halfOpenCube_def (d n : ℕ) :
     halfOpenCube d n = {x : EuclideanSpace ℝ (Fin d) | ∀ i, -(n : ℝ) ≤ x i ∧ x i < n} := (rfl)
+
 @[simp, grind =] theorem mem_halfOpenCube {d n : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ halfOpenCube d n ↔ ∀ i, -(n : ℝ) ≤ x i ∧ x i < n := (Iff.rfl)
 
 /-- Closed unit cube `[0, 1]^d` in `EuclideanSpace ℝ (Fin d)`. -/
 def unitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, 0 ≤ x i ∧ x i ≤ 1}
+
 theorem unitCube_def (d : ℕ) :
     unitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ i, 0 ≤ x i ∧ x i ≤ 1} := (rfl)
+
 @[simp, grind =] theorem mem_unitCube {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCube d ↔ ∀ i, 0 ≤ x i ∧ x i ≤ 1 := (Iff.rfl)
 
 /-- Half-open unit cube `[0, 1)^d` in `EuclideanSpace ℝ (Fin d)`. -/
 def halfOpenUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, 0 ≤ x i ∧ x i < 1}
+
 theorem halfOpenUnitCube_def (d : ℕ) :
     halfOpenUnitCube d = {x : EuclideanSpace ℝ (Fin d) | ∀ i, 0 ≤ x i ∧ x i < 1} := (rfl)
+
 @[simp, grind =] theorem mem_halfOpenUnitCube {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ halfOpenUnitCube d ↔ ∀ i, 0 ≤ x i ∧ x i < 1 := (Iff.rfl)
 
 /-- Unit lattice cell `∏ i, [k i, k i + 1)` anchored at `k : Fin d → ℤ`. -/
 def latticeCube (d : ℕ) (k : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i, (k i : ℝ) ≤ x i ∧ x i < (k i : ℝ) + 1}
+
 theorem latticeCube_def (d : ℕ) (k : Fin d → ℤ) :
     latticeCube d k =
       {x : EuclideanSpace ℝ (Fin d) | ∀ i, (k i : ℝ) ≤ x i ∧ x i < (k i : ℝ) + 1} := (rfl)
+
 @[simp, grind =] theorem mem_latticeCube {d : ℕ} {k : Fin d → ℤ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ latticeCube d k ↔ ∀ i, (k i : ℝ) ≤ x i ∧ x i < (k i : ℝ) + 1 := (Iff.rfl)
 
 /-- Finite index set `{-n, ..., n - 1}^d` of unit lattice cells partitioning `halfOpenCube d n`. -/
 def latticeIndexFinset (d n : ℕ) : Finset (Fin d → ℤ) :=
   Fintype.piFinset fun _ : Fin d ↦ Finset.Ico (-(n : ℤ)) (n : ℤ)
+
 theorem latticeIndexFinset_def (d n : ℕ) :
     latticeIndexFinset d n = Fintype.piFinset fun _ : Fin d ↦ Finset.Ico (-(n : ℤ)) (n : ℤ) := (rfl)
+
 @[simp, grind =] theorem mem_latticeIndexFinset {d n : ℕ} {k : Fin d → ℤ} :
     k ∈ latticeIndexFinset d n ↔ ∀ i, -(n : ℤ) ≤ k i ∧ k i < (n : ℤ) := by
   simp [latticeIndexFinset_def, Fintype.mem_piFinset, Finset.mem_Ico]
@@ -119,9 +131,11 @@ theorem latticeIndexFinset_def (d n : ℕ) :
 /-- Inclusion `[-n, n)^d ⊆ [-n, n]^d`. -/
 theorem halfOpenCube_subset_closedCube (d n : ℕ) : halfOpenCube d n ⊆ closedCube d n :=
   fun _ hx i ↦ ⟨(hx i).1, (hx i).2.le⟩
+
 /-- Inclusion `[0, 1)^d ⊆ [0, 1]^d`. -/
 theorem halfOpenUnitCube_subset_unitCube (d : ℕ) : halfOpenUnitCube d ⊆ unitCube d :=
   fun _ hx i ↦ ⟨(hx i).1, (hx i).2.le⟩
+
 @[simp, grind =] theorem latticeCube_zero (d : ℕ) : latticeCube d 0 = halfOpenUnitCube d := by
   ext x; simp
 
@@ -138,10 +152,12 @@ theorem latticeCube_eq_vadd_halfOpenUnitCube (d : ℕ) (k : Fin d → ℤ) :
 theorem monotone_closedCube (d : ℕ) : Monotone (closedCube d) := fun _ _ hmn _ hx i ↦
   ⟨by linarith [(hx i).1, (Nat.cast_le.mpr hmn : (_ : ℝ) ≤ _)],
    (hx i).2.trans (Nat.cast_le.mpr hmn)⟩
+
 /-- Monotonicity of `halfOpenCube d` in `n`. -/
 theorem monotone_halfOpenCube (d : ℕ) : Monotone (halfOpenCube d) := fun _ _ hmn _ hx i ↦
   ⟨by linarith [(hx i).1, (Nat.cast_le.mpr hmn : (_ : ℝ) ≤ _)],
    (hx i).2.trans_le (Nat.cast_le.mpr hmn)⟩
+
 /-- `0` belongs to `closedCube d n` for every `d, n : ℕ`. -/
 theorem zero_mem_closedCube (d n : ℕ) : (0 : EuclideanSpace ℝ (Fin d)) ∈ closedCube d n :=
   fun _ ↦ ⟨neg_nonpos.mpr (Nat.cast_nonneg n), Nat.cast_nonneg n⟩
@@ -150,24 +166,29 @@ private lemma preimage_ofLp_pi_Icc {d : ℕ} (a b : Fin d → ℝ) :
     (ofLp : EuclideanSpace ℝ (Fin d) → Fin d → ℝ) ⁻¹' (univ.pi fun i ↦ Icc (a i) (b i)) =
       {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i ≤ b i} := by
   ext x; simp only [mem_preimage, mem_univ_pi, mem_Icc, mem_ofPred_eq]
+
 private lemma preimage_ofLp_pi_Ico {d : ℕ} (a b : Fin d → ℝ) :
     (ofLp : EuclideanSpace ℝ (Fin d) → Fin d → ℝ) ⁻¹' (univ.pi fun i ↦ Ico (a i) (b i)) =
       {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i < b i} := by
   ext x; simp only [mem_preimage, mem_univ_pi, mem_Ico, mem_ofPred_eq]
+
 private lemma isCompact_box_Icc {d : ℕ} (a b : Fin d → ℝ) :
     IsCompact {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i ≤ b i} :=
   preimage_ofLp_pi_Icc a b ▸ (PiLp.homeomorph 2 (fun _ : Fin d ↦ ℝ)).isCompact_preimage.mpr
     (isCompact_univ_pi fun _ ↦ isCompact_Icc)
+
 private lemma measurableSet_box_Ico {d : ℕ} (a b : Fin d → ℝ) :
     MeasurableSet {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i < b i} :=
   preimage_ofLp_pi_Ico a b ▸ (MeasurableEquiv.toLp 2 (Fin d → ℝ)).symm.measurable
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico)
+
 private lemma volume_box_Icc {d : ℕ} (a b : Fin d → ℝ) :
     volume {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i ≤ b i} =
       ∏ i : Fin d, ENNReal.ofReal (b i - a i) := by
   rw [← preimage_ofLp_pi_Icc, (PiLp.volume_preserving_ofLp (Fin d)).measure_preimage
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc).nullMeasurableSet, volume_pi_pi]
   exact Finset.prod_congr rfl fun _ _ ↦ Real.volume_Icc
+
 private lemma volume_box_Ico {d : ℕ} (a b : Fin d → ℝ) :
     volume {x : EuclideanSpace ℝ (Fin d) | ∀ i, a i ≤ x i ∧ x i < b i} =
       ∏ i : Fin d, ENNReal.ofReal (b i - a i) := by
@@ -177,25 +198,36 @@ private lemma volume_box_Ico {d : ℕ} (a b : Fin d → ℝ) :
 
 theorem isCompact_closedCube (d n : ℕ) : IsCompact (closedCube d n) :=
   closedCube_def d n ▸ isCompact_box_Icc (fun _ ↦ -(n : ℝ)) (fun _ ↦ n)
+
 theorem isClosed_closedCube (d n : ℕ) : IsClosed (closedCube d n) :=
   (isCompact_closedCube d n).isClosed
+
 theorem isBounded_closedCube (d n : ℕ) : IsBounded (closedCube d n) :=
   (isCompact_closedCube d n).isBounded
+
 theorem measurableSet_closedCube (d n : ℕ) : MeasurableSet (closedCube d n) :=
   (isClosed_closedCube d n).measurableSet
+
 theorem isBounded_halfOpenCube (d n : ℕ) : IsBounded (halfOpenCube d n) :=
   (isBounded_closedCube d n).subset (halfOpenCube_subset_closedCube d n)
+
 theorem measurableSet_halfOpenCube (d n : ℕ) : MeasurableSet (halfOpenCube d n) :=
   halfOpenCube_def d n ▸ measurableSet_box_Ico (fun _ ↦ -(n : ℝ)) (fun _ ↦ n)
+
 theorem isCompact_unitCube (d : ℕ) : IsCompact (unitCube d) :=
   unitCube_def d ▸ isCompact_box_Icc (fun _ ↦ 0) (fun _ ↦ 1)
+
 theorem isBounded_unitCube (d : ℕ) : IsBounded (unitCube d) := (isCompact_unitCube d).isBounded
+
 theorem measurableSet_unitCube (d : ℕ) : MeasurableSet (unitCube d) :=
   (isCompact_unitCube d).isClosed.measurableSet
+
 theorem isBounded_halfOpenUnitCube (d : ℕ) : IsBounded (halfOpenUnitCube d) :=
   (isBounded_unitCube d).subset (halfOpenUnitCube_subset_unitCube d)
+
 theorem measurableSet_halfOpenUnitCube (d : ℕ) : MeasurableSet (halfOpenUnitCube d) :=
   halfOpenUnitCube_def d ▸ measurableSet_box_Ico (fun _ ↦ 0) (fun _ ↦ 1)
+
 theorem measurableSet_latticeCube (d : ℕ) (k : Fin d → ℤ) : MeasurableSet (latticeCube d k) :=
   latticeCube_def d k ▸ measurableSet_box_Ico (fun i ↦ (k i : ℝ)) (fun i ↦ (k i : ℝ) + 1)
 
@@ -211,15 +243,19 @@ private lemma prod_ofReal_cubeVol (d n : ℕ) :
     volume (closedCube d n) = ENNReal.ofReal (Subadditive.cubeVol d n) :=
   (closedCube_def d n ▸ volume_box_Icc (fun _ ↦ -(n : ℝ)) (fun _ ↦ n)).trans
     (prod_ofReal_cubeVol d n)
+
 /-- Exact Lebesgue volume of `halfOpenCube d n`: `volume (halfOpenCube d n) = ofReal ((2n)^d)`. -/
 @[simp, grind =] theorem volume_halfOpenCube (d n : ℕ) :
     volume (halfOpenCube d n) = ENNReal.ofReal (Subadditive.cubeVol d n) :=
   (halfOpenCube_def d n ▸ volume_box_Ico (fun _ ↦ -(n : ℝ)) (fun _ ↦ n)).trans
     (prod_ofReal_cubeVol d n)
+
 @[simp, grind =] theorem volume_unitCube (d : ℕ) : volume (unitCube d) = 1 := by
   rw [unitCube_def, volume_box_Icc]; simp
+
 @[simp, grind =] theorem volume_halfOpenUnitCube (d : ℕ) : volume (halfOpenUnitCube d) = 1 := by
   rw [halfOpenUnitCube_def, volume_box_Ico]; simp
+
 @[simp, grind =] theorem volume_latticeCube (d : ℕ) (k : Fin d → ℤ) :
     volume (latticeCube d k) = 1 := by rw [latticeCube_def, volume_box_Ico]; simp
 
@@ -284,22 +320,29 @@ variable {E : Type*} [PseudoMetricSpace E]
 
 /-- Closed `R`-neighborhood (Minkowski halo) `{x | ∃ y ∈ Λ, dist x y ≤ R}` of `Λ`. -/
 def minkowskiHalo (Λ : Set E) (R : ℝ) : Set E := {x | ∃ y ∈ Λ, dist x y ≤ R}
+
 theorem minkowskiHalo_def (Λ : Set E) (R : ℝ) :
     minkowskiHalo Λ R = {x | ∃ y ∈ Λ, dist x y ≤ R} := (rfl)
+
 @[simp, grind =] theorem mem_minkowskiHalo {Λ : Set E} {R : ℝ} {x : E} :
     x ∈ minkowskiHalo Λ R ↔ ∃ y ∈ Λ, dist x y ≤ R := (Iff.rfl)
+
 /-- Every set is contained in its Minkowski halo of nonnegative radius `R ≥ 0`. -/
 theorem subset_minkowskiHalo (Λ : Set E) {R : ℝ} (hR : 0 ≤ R) : Λ ⊆ minkowskiHalo Λ R :=
   fun x hx ↦ ⟨x, hx, by simpa using hR⟩
+
 @[simp, grind =] theorem minkowskiHalo_empty (R : ℝ) : minkowskiHalo (∅ : Set E) R = ∅ := by
   ext x; simp
+
 /-- Monotonicity of `minkowskiHalo` in both the set and the radius. -/
 theorem minkowskiHalo_mono {Λ₁ Λ₂ : Set E} {R₁ R₂ : ℝ} (hΛ : Λ₁ ⊆ Λ₂) (hR : R₁ ≤ R₂) :
     minkowskiHalo Λ₁ R₁ ⊆ minkowskiHalo Λ₂ R₂ := fun _ ⟨y, hy, hxy⟩ ↦ ⟨y, hΛ hy, hxy.trans hR⟩
+
 /-- Distributivity of `minkowskiHalo` over binary unions. -/
 @[simp] theorem minkowskiHalo_union (Λ₁ Λ₂ : Set E) (R : ℝ) :
     minkowskiHalo (Λ₁ ∪ Λ₂) R = minkowskiHalo Λ₁ R ∪ minkowskiHalo Λ₂ R := by
   ext x; simp [or_and_right, exists_or]
+
 /-- Boundedness of `minkowskiHalo Λ R` for bounded `Λ` and any `R : ℝ`. -/
 theorem isBounded_minkowskiHalo {Λ : Set E} (hΛ : IsBounded Λ) (R : ℝ) :
     IsBounded (minkowskiHalo Λ R) := by
@@ -318,6 +361,7 @@ variable {E : Type*} [MetricSpace E]
 /-- On a metric space, the radius-`0` Minkowski halo of `Λ` is `Λ` itself. -/
 @[simp, grind =] theorem minkowskiHalo_zero (Λ : Set E) : minkowskiHalo Λ 0 = Λ := by
   ext x; simp [dist_le_zero]
+
 /-- On a metric space, the Minkowski halo of a compact set is closed. -/
 theorem isClosed_minkowskiHalo {Λ : Set E} (hΛ : IsCompact Λ) (R : ℝ) :
     IsClosed (minkowskiHalo Λ R) := by
@@ -326,11 +370,13 @@ theorem isClosed_minkowskiHalo {Λ : Set E} (hΛ : IsCompact Λ) (R : ℝ) :
   obtain ⟨y₀, hy₀, φ, hφ, hy_lim⟩ := hΛ.tendsto_subseq hy
   exact ⟨y₀, hy₀, le_of_tendsto ((hlim.comp hφ.tendsto_atTop).dist hy_lim)
     (Eventually.of_forall fun n ↦ hdist (φ n))⟩
+
 /-- On a proper metric space, the Minkowski halo of a compact set is compact. -/
 theorem isCompact_minkowskiHalo [ProperSpace E] {Λ : Set E} (hΛ : IsCompact Λ) (R : ℝ) :
     IsCompact (minkowskiHalo Λ R) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_minkowskiHalo hΛ R)
     (isBounded_minkowskiHalo hΛ.isBounded R)
+
 /-- On a metric space with measurable open sets, the halo of a compact set is measurable. -/
 theorem measurableSet_minkowskiHalo [MeasurableSpace E] [OpensMeasurableSpace E] {Λ : Set E}
     (hΛ : IsCompact Λ) (R : ℝ) : MeasurableSet (minkowskiHalo Λ R) :=
@@ -364,9 +410,11 @@ section ErodedSubcubePacking
 `[-n, n]^d`, with `i`-th coordinate `-n + (2 * j i + 1) * m`. -/
 def subcubeCenter (d m n : ℕ) (j : Fin d → Fin (n / m)) : EuclideanSpace ℝ (Fin d) :=
   toLp 2 fun i ↦ -(n : ℝ) + (2 * ((j i : ℕ) : ℝ) + 1) * (m : ℝ)
+
 theorem subcubeCenter_def (d m n : ℕ) (j : Fin d → Fin (n / m)) :
     subcubeCenter d m n j =
       toLp 2 fun i ↦ -(n : ℝ) + (2 * ((j i : ℕ) : ℝ) + 1) * (m : ℝ) := (rfl)
+
 @[simp, grind =] theorem subcubeCenter_apply (d m n : ℕ) (j : Fin d → Fin (n / m)) (i : Fin d) :
     subcubeCenter d m n j i = -(n : ℝ) + (2 * ((j i : ℕ) : ℝ) + 1) * (m : ℝ) := (rfl)
 
@@ -515,29 +563,39 @@ variable {G : Type*} [SeminormedAddCommGroup G]
 `MeasureTheory.Measure.shift`). -/
 def shift (v : G) (ω : PointConfig G) : PointConfig G :=
   ⟨(fun y ↦ y - v) '' ω.pts, ω.isLocallyFinite.shift v⟩
+
 theorem shift_def (v : G) (ω : PointConfig G) :
     ω.shift v = ⟨(fun y ↦ y - v) '' ω.pts, ω.isLocallyFinite.shift v⟩ := (rfl)
+
 /-- Underlying point set of `ω.shift v`. -/
 theorem pts_shift (v : G) (ω : PointConfig G) : (ω.shift v).pts = (fun y ↦ y - v) '' ω.pts := (rfl)
+
 @[simp, grind =] theorem mem_pts_shift {v : G} {ω : PointConfig G} {x : G} :
     x ∈ (ω.shift v).pts ↔ x + v ∈ ω.pts := by
   rw [pts_shift, mem_image]
   exact ⟨fun ⟨_, hy, hyx⟩ ↦ by rwa [← hyx, sub_add_cancel],
     fun hx ↦ ⟨x + v, hx, add_sub_cancel_right x v⟩⟩
+
 @[simp, grind =] theorem shift_zero (ω : PointConfig G) : ω.shift 0 = ω := by ext x; simp
+
 @[simp, grind =] theorem shift_empty (v : G) : (empty : PointConfig G).shift v = empty := by
   ext x; simp
+
 @[simp, grind =] theorem shift_singleton (v x : G) : (singleton x).shift v = singleton (x - v) := by
   ext y; simp only [mem_pts_shift, pts_singleton, mem_singleton_iff]
   exact ⟨fun h ↦ eq_sub_of_add_eq h, fun h ↦ by rw [h, sub_add_cancel]⟩
+
 @[simp, grind =] theorem shift_shift (u v : G) (ω : PointConfig G) :
     (ω.shift u).shift v = ω.shift (u + v) := by
   ext x; simp only [mem_pts_shift]; rw [add_assoc, add_comm v u]
+
 /-- Splitting a shift by `u + v` into sequential shifts by `u` and `v`. -/
 theorem shift_add (u v : G) (ω : PointConfig G) : ω.shift (u + v) = (ω.shift u).shift v :=
   (shift_shift u v ω).symm
+
 /-- Shifting by `v` and then `-v` recovers `ω`. -/
 theorem shift_shift_neg (v : G) (ω : PointConfig G) : (ω.shift v).shift (-v) = ω := by simp
+
 /-- Shifting by `-v` and then `v` recovers `ω`. -/
 theorem shift_neg_shift (v : G) (ω : PointConfig G) : (ω.shift (-v)).shift v = ω := by simp
 
@@ -547,6 +605,7 @@ theorem window_shift (v : G) (Λ : Set G) (ω : PointConfig G) :
   ext x; simp only [pts_window, mem_inter_iff, mem_pts_shift, Set.mem_vadd_set, vadd_eq_add]
   exact ⟨fun ⟨hxω, hxΛ⟩ ↦ ⟨hxω, x, hxΛ, add_comm v x⟩,
     fun ⟨hxω, _, hyΛ, hyx⟩ ↦ ⟨hxω, add_left_cancel (hyx.trans (add_comm x v)) ▸ hyΛ⟩⟩
+
 /-- Translating a windowed configuration shifts the window by `-v`. -/
 theorem shift_window (v : G) (Λ : Set G) (ω : PointConfig G) :
     (ω.window Λ).shift v = (ω.shift v).window ((-v) +ᵥ Λ) := by
@@ -561,6 +620,7 @@ theorem concat_shift (v : G) (Λ : Set G) (ω γ : PointConfig G) :
     exact ⟨fun ⟨_, hy, hyx⟩ ↦ add_left_cancel (hyx.trans (add_comm x v)) ▸ hy,
       fun hx ↦ ⟨x, hx, add_comm v x⟩⟩
   simp only [pts_concat, mem_union, mem_inter_iff, mem_compl_iff, mem_pts_shift, hvadd]
+
 /-- Shifting a concatenated configuration translates the splitting window by `-v`. -/
 theorem shift_concat (v : G) (Λ : Set G) (ω γ : PointConfig G) :
     (concat Λ ω γ).shift v = concat ((-v) +ᵥ Λ) (ω.shift v) (γ.shift v) := by
@@ -612,13 +672,17 @@ variable {G : Type*} [SeminormedAddCommGroup G] [MeasurableSpace G]
 every spatial shift `PointConfig.shift v`. -/
 def IsStationaryConfigLaw (P : Measure (PointConfig G)) : Prop :=
   ∀ v : G, P.map (PointConfig.shift v) = P
+
 theorem isStationaryConfigLaw_def (P : Measure (PointConfig G)) :
     IsStationaryConfigLaw P = ∀ v : G, P.map (PointConfig.shift v) = P := (rfl)
+
 @[simp, grind =] theorem isStationaryConfigLaw_iff {P : Measure (PointConfig G)} :
     IsStationaryConfigLaw P ↔ ∀ v : G, P.map (PointConfig.shift v) = P := (Iff.rfl)
+
 /-- The zero measure on `PointConfig G` is vacuously stationary. -/
 theorem isStationaryConfigLaw_zero : IsStationaryConfigLaw (0 : Measure (PointConfig G)) :=
   isStationaryConfigLaw_iff.mpr fun _ ↦ Measure.map_zero _
+
 /-- The Dirac mass at `PointConfig.empty` is stationary. -/
 theorem isStationaryConfigLaw_dirac_empty [MeasurableAdd G] :
     IsStationaryConfigLaw (Measure.dirac (PointConfig.empty : PointConfig G)) :=
@@ -779,16 +843,23 @@ variable {S : Type*} [Bornology S]
 /-- Finite point configuration built from a `Finset S`. -/
 def ofFinset (s : Finset S) : PointConfig S :=
   ⟨(s : Set S), IsLocallyFiniteSet.of_finite s.finite_toSet⟩
+
 theorem ofFinset_def (s : Finset S) :
     ofFinset s = ⟨(s : Set S), IsLocallyFiniteSet.of_finite s.finite_toSet⟩ := (rfl)
+
 @[simp, grind =] theorem pts_ofFinset (s : Finset S) : (ofFinset s).pts = (s : Set S) := (rfl)
+
 @[simp, grind =] theorem ofFinset_empty : ofFinset (∅ : Finset S) = empty := by ext x; simp
+
 @[simp, grind =] theorem ofFinset_singleton (x : S) : ofFinset ({x} : Finset S) = singleton x := by
   ext y; simp
+
 @[simp, grind =] theorem ofFinset_insert [DecidableEq S] (x : S) (s : Finset S) :
     ofFinset (insert x s) = insertPt x (ofFinset s) := by ext y; simp
+
 @[simp, grind =] theorem ofFinset_union [DecidableEq S] (s t : Finset S) :
     ofFinset (s ∪ t) = (ofFinset s).union (ofFinset t) := by ext y; simp
+
 /-- Injectivity of `PointConfig.ofFinset`. -/
 theorem ofFinset_injective : Function.Injective (ofFinset (S := S)) := fun _ _ h ↦
   Finset.coe_injective (congrArg PointConfig.pts h)
@@ -796,21 +867,28 @@ theorem ofFinset_injective : Function.Injective (ofFinset (S := S)) := fun _ _ h
 /-- The `Finset` of points of `ω` lying in a bounded window `Λ`. -/
 def windowFinset (ω : PointConfig S) {Λ : Set S} (hΛ : IsBounded Λ) : Finset S :=
   (ω.finite_inter hΛ).toFinset
+
 theorem windowFinset_def (ω : PointConfig S) {Λ : Set S} (hΛ : IsBounded Λ) :
     ω.windowFinset hΛ = (ω.finite_inter hΛ).toFinset := (rfl)
+
 @[simp, grind =] theorem mem_windowFinset (ω : PointConfig S) {Λ : Set S} (hΛ : IsBounded Λ)
     {x : S} : x ∈ ω.windowFinset hΛ ↔ x ∈ ω.pts ∧ x ∈ Λ := (ω.finite_inter hΛ).mem_toFinset
+
 @[simp, grind =] theorem coe_windowFinset (ω : PointConfig S) {Λ : Set S} (hΛ : IsBounded Λ) :
     (ω.windowFinset hΛ : Set S) = ω.pts ∩ Λ := (ω.finite_inter hΛ).coe_toFinset
+
 @[simp, grind =] theorem ofFinset_windowFinset (ω : PointConfig S) {Λ : Set S}
     (hΛ : IsBounded Λ) : ofFinset (ω.windowFinset hΛ) = ω.window Λ := by ext x; simp
+
 @[simp] theorem windowFinset_ofFinset (s : Finset S) {Λ : Set S} (hΛ : IsBounded Λ)
     (hs : (s : Set S) ⊆ Λ) : (ofFinset s).windowFinset hΛ = s := by
   ext x; simp only [mem_windowFinset, pts_ofFinset, Finset.mem_coe, and_iff_left_iff_imp]
   exact fun hx ↦ hs hx
+
 @[simp, grind =] theorem card_windowFinset_eq_ncard (ω : PointConfig S) {Λ : Set S}
     (hΛ : IsBounded Λ) : (ω.windowFinset hΛ).card = (ω.pts ∩ Λ).ncard := by
   rw [← coe_windowFinset, Set.ncard_coe_finset]
+
 @[simp, grind =] theorem windowFinset_empty {Λ : Set S} (hΛ : IsBounded Λ) :
     (empty : PointConfig S).windowFinset hΛ = ∅ := by ext x; simp
 
@@ -818,11 +896,14 @@ theorem windowFinset_def (ω : PointConfig S) {Λ : Set S} (hΛ : IsBounded Λ) 
 def spliceFin {ι : Type*} [Finite ι] (W : ι → Set S) (f : ι → PointConfig S) : PointConfig S :=
   ⟨⋃ i, (f i).pts ∩ W i,
     IsLocallyFiniteSet.iUnion_finite fun i ↦ (f i).isLocallyFinite.inter_left (W i)⟩
+
 theorem spliceFin_def {ι : Type*} [Finite ι] (W : ι → Set S) (f : ι → PointConfig S) :
     spliceFin W f = ⟨⋃ i, (f i).pts ∩ W i,
       IsLocallyFiniteSet.iUnion_finite fun i ↦ (f i).isLocallyFinite.inter_left (W i)⟩ := (rfl)
+
 @[simp, grind =] theorem pts_spliceFin {ι : Type*} [Finite ι] (W : ι → Set S)
     (f : ι → PointConfig S) : (spliceFin W f).pts = ⋃ i, (f i).pts ∩ W i := (rfl)
+
 @[simp] theorem spliceFin_window {ι : Type*} [Finite ι] (W : ι → Set S) (ω : PointConfig S) :
     spliceFin W (fun i ↦ ω.window (W i)) = ω.window (⋃ i, W i) := by
   ext x; simp only [pts_spliceFin, pts_window, mem_iUnion, mem_inter_iff]
@@ -849,15 +930,19 @@ variable {S : Type*} [Bornology S]
 
 /-- Finite point count `windowCount Λ ω = (ω.pts ∩ Λ).ncard` in window `Λ`. -/
 def windowCount (Λ : Set S) (ω : PointConfig S) : ℕ := (ω.pts ∩ Λ).ncard
+
 theorem windowCount_def (Λ : Set S) :
     windowCount (S := S) Λ = fun ω ↦ (ω.pts ∩ Λ).ncard := (rfl)
+
 @[simp, grind =] theorem windowCount_apply (Λ : Set S) (ω : PointConfig S) :
     windowCount Λ ω = (ω.pts ∩ Λ).ncard := (rfl)
 
 /-- Extended point count `windowCountENN Λ ω = ((ω.pts ∩ Λ).encard : ℝ≥0∞)` in window `Λ`. -/
 def windowCountENN (Λ : Set S) (ω : PointConfig S) : ℝ≥0∞ := ((ω.pts ∩ Λ).encard : ℝ≥0∞)
+
 theorem windowCountENN_def (Λ : Set S) :
     windowCountENN (S := S) Λ = fun ω ↦ ((ω.pts ∩ Λ).encard : ℝ≥0∞) := (rfl)
+
 @[simp, grind =] theorem windowCountENN_apply (Λ : Set S) (ω : PointConfig S) :
     windowCountENN Λ ω = ((ω.pts ∩ Λ).encard : ℝ≥0∞) := (rfl)
 
@@ -866,13 +951,16 @@ theorem windowCountENN_eq_coe_windowCount_of_isBounded {Λ : Set S} (hΛ : IsBou
     (ω : PointConfig S) : windowCountENN Λ ω = (windowCount Λ ω : ℝ≥0∞) := by
   rw [windowCountENN_apply, windowCount_apply, ← (ω.finite_inter hΛ).cast_ncard_eq,
     ENat.toENNReal_coe]
+
 /-- On measurable windows, `windowCountENN Λ ω` agrees with `ω.toMeasure Λ`. -/
 theorem windowCountENN_eq_toMeasure [MeasurableSpace S] {Λ : Set S} (hΛ : MeasurableSet Λ)
     (ω : PointConfig S) : windowCountENN Λ ω = ω.toMeasure Λ := (ω.toMeasure_apply hΛ).symm
+
 /-- Measurability of `windowCount Λ` on bounded measurable windows. -/
 @[fun_prop] theorem measurable_windowCount_of_isBounded [MeasurableSpace S] {Λ : Set S}
     (hΛb : IsBounded Λ) (hΛm : MeasurableSet Λ) :
     Measurable (windowCount Λ : PointConfig S → ℕ) := measurable_ncard_inter_of_isBounded hΛb hΛm
+
 /-- Measurability of `windowCountENN Λ` on bounded measurable windows. -/
 @[fun_prop] theorem measurable_windowCountENN_of_isBounded [MeasurableSpace S] {Λ : Set S}
     (hΛb : IsBounded Λ) (hΛm : MeasurableSet Λ) :
@@ -918,6 +1006,7 @@ end WindowCount
 @[fun_prop] theorem measurable_windowCount {S : Type*} [PseudoMetricSpace S] [MeasurableSpace S]
     [OpensMeasurableSpace S] {Λ : Set S} (hΛm : MeasurableSet Λ) :
     Measurable (windowCount Λ : PointConfig S → ℕ) := measurable_ncard_inter_pointConfig hΛm
+
 /-- Measurability of `windowCountENN Λ` on any measurable set. -/
 @[fun_prop] theorem measurable_windowCountENN {S : Type*} [PseudoMetricSpace S] [MeasurableSpace S]
     [OpensMeasurableSpace S] {Λ : Set S} (hΛm : MeasurableSet Λ) :

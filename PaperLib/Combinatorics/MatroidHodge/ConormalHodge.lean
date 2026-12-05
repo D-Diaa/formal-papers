@@ -81,6 +81,7 @@ def HasConormalKahlerAlgebra (M : Matroid α) : Prop :=
       GradedAlgebra.mixedIntersection 𝒜 (M.E.ncard - 2) deg hδ hγ k hk =
         ((MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff
           (M.E.ncard - 1 - k) : ℝ)
+
 /-- Definitional unfolding of `Matroid.HasConormalKahlerAlgebra`. -/
 lemma hasConormalKahlerAlgebra_def (M : Matroid α) :
     M.HasConormalKahlerAlgebra =
@@ -98,6 +99,7 @@ lemma hasConormalKahlerAlgebra_def (M : Matroid α) :
           GradedAlgebra.mixedIntersection 𝒜 (M.E.ncard - 2) deg hδ hγ k hk =
             ((MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff
               (M.E.ncard - 1 - k) : ℝ)) := rfl
+
 /-- Unfolding equivalence for `Matroid.HasConormalKahlerAlgebra`. -/
 @[simp, grind =]
 lemma hasConormalKahlerAlgebra_iff {M : Matroid α} :
@@ -116,6 +118,7 @@ lemma hasConormalKahlerAlgebra_iff {M : Matroid α} :
           GradedAlgebra.mixedIntersection 𝒜 (M.E.ncard - 2) deg hδ hγ k hk =
             ((MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff
               (M.E.ncard - 1 - k) : ℝ) := Iff.rfl
+
 private lemma one_le_rank_of_nonempty_loopless (M : Matroid α) [M.Finite] [M.Nonempty]
     [M.Loopless] : 1 ≤ M.rank := by
   obtain ⟨e, he⟩ := M.ground_nonempty
@@ -123,6 +126,7 @@ private lemma one_le_rank_of_nonempty_loopless (M : Matroid α) [M.Finite] [M.No
     isNonloop_of_not_isLoop he (loopless_iff_forall_not_isLoop.mp ‹M.Loopless› e he)
   have hle := M.rk_le_rank {e}
   rwa [hnl.indep.rk_eq_ncard, ncard_singleton] at hle
+
 /-- Under standard Lean axioms, window extraction: if a finite nonempty loopless coloopless
 matroid `M` satisfies
 `M.HasConormalKahlerAlgebra`, then its reduced Whitney counts `(w'_0(M), …, w'_{r(M) - 1}(M))` on
@@ -169,11 +173,13 @@ private lemma nontrivial_truncPoly (d : ℕ) : Nontrivial (GradedAlgebra.TruncPo
     rwa [map_zero, show (1 : GradedAlgebra.TruncPoly ℝ d) =
       Ideal.Quotient.mk (GradedAlgebra.truncPolyIdeal ℝ d) 1 from rfl,
       GradedAlgebra.truncPolyCoeff_mk, AddMonoidAlgebra.coeff_one_zero (M := ℕ)] at hc⟩
+
 private lemma finiteDimensional_truncPolyPiece (d k : ℕ) :
     FiniteDimensional ℝ (GradedAlgebra.truncPolyPiece ℝ d k) := by
   by_cases hk : k ≤ d
   · exact (GradedAlgebra.truncPolyPieceEquiv ℝ d k hk).finiteDimensional
   · rw [GradedAlgebra.truncPolyPiece_eq_bot_of_gt ℝ d (by omega)]; infer_instance
+
 private lemma mixedIntersection_truncPoly (d k : ℕ) (hk : k ≤ d) :
     GradedAlgebra.mixedIntersection (GradedAlgebra.truncPolyPiece ℝ d) d
       (GradedAlgebra.truncPolyDeg ℝ d) (GradedAlgebra.truncPolyClass_mem_one ℝ d)
@@ -190,6 +196,7 @@ private lemma mixedIntersection_truncPoly (d k : ℕ) (hk : k ≤ d) :
         GradedAlgebra.truncPolyClass ℝ d ^ k = GradedAlgebra.truncPolyClass ℝ d ^ d
       rw [← pow_add, Nat.sub_add_cancel hk],
     GradedAlgebra.truncPolyDeg_pow]
+
 private lemma hasConormalKahlerAlgebra_of_coeff_eq_one {M : Matroid α}
     (hcard : 2 ≤ M.E.ncard)
     (hcoeff : ∀ k ≤ M.E.ncard - 2,
@@ -206,10 +213,12 @@ private lemma hasConormalKahlerAlgebra_of_coeff_eq_one {M : Matroid α}
     GradedAlgebra.satisfiesKahlerPackage_truncPoly ℝ d,
     GradedAlgebra.isLorentzianNefPair_truncPoly d, fun k hk ↦ ?_⟩
   rw [mixedIntersection_truncPoly d k hk, hcoeff k hk, Int.cast_one]
+
 private lemma unif_not_isLoop_local {k n : ℕ} (hk : 1 ≤ k) (x : Fin (n + 1)) :
     ¬ (unif k (n + 1)).IsLoop x := by
   rw [not_isLoop_iff (by simp), ← indep_singleton, unif_indep_iff, encard_singleton]
   exact Nat.cast_le.mpr hk
+
 private lemma unif_not_isColoop_local {k n : ℕ} (hkn : k ≤ n) (x : Fin (n + 1)) :
     ¬ (unif k (n + 1)).IsColoop x := by
   rw [isColoop_iff_forall_mem_isBase]; push Not
@@ -221,6 +230,7 @@ private lemma unif_not_isColoop_local {k n : ℕ} (hkn : k ≤ n) (x : Fin (n + 
   obtain ⟨B, hBsub, hBcard⟩ := exists_subset_encard_eq (s := univ \ {x})
     (hsub_card ▸ Nat.cast_le.mpr hkn)
   exact ⟨B, (unif_isBase_iff (Nat.le_succ_of_le hkn)).mpr hBcard, fun hxB ↦ (hBsub hxB).2 rfl⟩
+
 private lemma tuttePoly_unif_one_two :
     (unif 1 2).tuttePoly = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [tuttePoly_eq_add_of_not_isLoop_of_not_isColoop (Set.mem_univ (0 : Fin 2))
@@ -236,6 +246,7 @@ private lemma tuttePoly_unif_one_two :
       rw [delete_ground, unif_ground]; ext x; simp [Fin.eq_zero x]
     rw [hL.tuttePoly_eq, ground_eq_empty_iff.mp hdel, emptyOn_tuttePoly, mul_one]
   rw [h11, h01]
+
 private lemma tuttePoly_unif_two_three :
     (unif 2 3).tuttePoly = MvPolynomial.X 0 ^ 2 + MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [tuttePoly_eq_add_of_not_isLoop_of_not_isColoop (Set.mem_univ (0 : Fin 3))
@@ -244,6 +255,7 @@ private lemma tuttePoly_unif_two_three :
     (unifContractElemIso 1 2 (0 : Fin 3)).tuttePoly_eq, tuttePoly_unif_one_two,
     unif_def, unifOn_eq_freeOn (by simp), tuttePoly_freeOn Set.finite_univ]
   simp [add_assoc]
+
 /-- **Base Case (under standard Lean axioms) 1 (`U_{1,2}`, `d = 0`)**: the uniform matroid `unif 1
   2`
 satisfies
@@ -255,6 +267,7 @@ theorem hasConormalKahlerAlgebra_unif_one_two : (unif 1 2).HasConormalKahlerAlge
   rw [tuttePoly_unif_one_two, map_add, MvPolynomial.aeval_X, MvPolynomial.aeval_X,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, add_zero]
   simp
+
 /-- **Base Case (under standard Lean axioms) 2 (`U_{2,3}`, `d = 1`)**: the uniform matroid `unif 2
   3`
 satisfies
@@ -267,6 +280,7 @@ theorem hasConormalKahlerAlgebra_unif_two_three : (unif 2 3).HasConormalKahlerAl
     MvPolynomial.aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     add_zero]
   rcases show k = 0 ∨ k = 1 by omega with rfl | rfl <;> simp [coeff_X_pow, coeff_X]
+
 /-- **Base Case (under standard Lean axioms) 3 (Boolean Boundary `freeOn E`)**: for every finite set
 `E`, the reduced
 Whitney counts of `freeOn E` on `Fin (freeOn E).rank` are nonnegative, log-concave, and free of
@@ -289,6 +303,7 @@ theorem reducedWhitneyCount_freeOn_props {E : Set α} (hE : E.Finite) :
     have hj0 : j.1 = 0 := by
       have h1 : i.1 ≤ j.1 := hij; have h2 : j.1 ≤ k.1 := hjk; omega
     rw [ite_eq_left hj0]; exact zero_lt_one
+
 private lemma not_hasConormalKahlerAlgebra_of_ncard_two_coeff_zero {M : Matroid α}
     (hcard : M.E.ncard = 2)
     (hcoeff : (MvPolynomial.aeval ![Polynomial.X, (0 : Polynomial ℤ)] M.tuttePoly).coeff 1 = 0) :
@@ -304,9 +319,11 @@ private lemma not_hasConormalKahlerAlgebra_of_ncard_two_coeff_zero {M : Matroid 
         GradedAlgebra.mixed_pow_mul_mem_top 𝒜 (M.E.ncard - 2) hδ hγ (Nat.zero_le _)⟩ by
       ext; simp [hcard], h0] at hpos
   exact lt_irrefl 0 hpos
+
 private lemma loopless_freeOn (E : Set α) : (freeOn E).Loopless :=
   loopless_iff_forall_not_isLoop.mpr fun _ hx hL ↦
     (indep_singleton.mp (freeOn_indep (singleton_subset_iff.mpr hx))).not_isLoop hL
+
 /-- **Sharpness Counterexample 1 (Loopless Hypothesis)**: `loopyOn Set.univ` on `Fin 2` is finite,
 nonempty, and coloopless (`M✶.Loopless`), yet fails both `M.Loopless` and
 `M.HasConormalKahlerAlgebra`. -/
@@ -327,6 +344,7 @@ theorem not_hasConormalKahlerAlgebra_loop_pair :
       Matrix.cons_val_fin_one, zero_mul, coeff_zero]
   exact ⟨⟨⟨0, Set.mem_univ 0⟩⟩, hdualL, hnotL,
     not_hasConormalKahlerAlgebra_of_ncard_two_coeff_zero (by simp) hcoeff⟩
+
 /-- **Sharpness Counterexample 2 (Coloopless Hypothesis)**: `freeOn Set.univ` on `Fin 2` is finite,
 nonempty, and loopless, yet fails both `M✶.Loopless` and `M.HasConormalKahlerAlgebra`. -/
 theorem not_hasConormalKahlerAlgebra_freeOn_two :
@@ -345,6 +363,7 @@ theorem not_hasConormalKahlerAlgebra_freeOn_two :
     simp [coeff_X_pow]
   exact ⟨⟨⟨0, Set.mem_univ 0⟩⟩, loopless_freeOn _, hnotDualL,
     not_hasConormalKahlerAlgebra_of_ncard_two_coeff_zero (by simp) hcoeff⟩
+
 /-- **Sharpness Counterexample 3 (Nonempty Hypothesis)**: `emptyOn Empty` is finite, loopless, and
 coloopless, yet fails both `Nonempty` and `HasConormalKahlerAlgebra` (since `|E| = 0 < 2`). -/
 theorem not_hasConormalKahlerAlgebra_emptyOn :
@@ -356,6 +375,7 @@ theorem not_hasConormalKahlerAlgebra_emptyOn :
     loopless_iff_forall_not_isLoop.mpr fun _ h ↦ h.elim,
     fun h ↦ h.ground_nonempty.elim fun _ hx ↦ hx,
     fun h ↦ by have hcard := h.1; simp at hcard⟩
+
 /-- Under standard Lean axioms, internal zero-freeness of independent-set counts `(I_0(M), …,
 I_{r(M)}(M))` for every
 finite matroid `M`. -/
@@ -459,6 +479,7 @@ private lemma reducedWhitneyCount_props_of_loopless (M : Matroid α) [M.Finite] 
             rw [hsnoc ⟨k.1, by have := k.2; omega⟩] at hak
             rw [hsnoc ⟨j.1, by have := j.2; omega⟩]
             exact hnozS (Fin.mk_le_mk.mpr hij) (Fin.mk_le_mk.mpr hjk) hai hak
+
 /-- **Brylawski Nonnegativity of Reduced Whitney Counts**: for every finite matroid `M` and every
 `i : ℕ`, `0 ≤ M.reducedWhitneyCount i`. -/
 theorem reducedWhitneyCount_nonneg (M : Matroid α) [M.Finite] (i : ℕ) :
@@ -474,6 +495,7 @@ theorem reducedWhitneyCount_nonneg (M : Matroid α) [M.Finite] (i : ℕ) :
       · rw [loopless_iff_forall_not_isLoop] at hL; push Not at hL
         obtain ⟨_, _, he⟩ := hL; rw [reducedWhitneyCount_eq_zero_of_isLoop he]
     · rw [reducedWhitneyCount_eq_zero_of_rank_le (by omega)]
+
 /-- **Brylawski Log-Concavity of Reduced Whitney Counts** (Ardila–Denham–Huh 2023): for every
 finite matroid `M`, `(w'_0(M), …, w'_{r(M) - 1}(M))` on `Fin M.rank → ℤ` is log-concave. -/
 theorem isLogConcaveFin_reducedWhitneyCount (M : Matroid α) [M.Finite] :
@@ -482,6 +504,7 @@ theorem isLogConcaveFin_reducedWhitneyCount (M : Matroid α) [M.Finite] :
   · exact (reducedWhitneyCount_props_of_loopless M).2.1
   · rw [loopless_iff_forall_not_isLoop] at hL; push Not at hL
     obtain ⟨_, _, he⟩ := hL; intro k hk; simp [reducedWhitneyCount_eq_zero_of_isLoop he]
+
 /-- **Brylawski Internal Zero-Freeness of Reduced Whitney Counts** (Ardila–Denham–Huh 2023):
 for every finite matroid `M`, `(w'_0(M), …, w'_{r(M) - 1}(M))` on `Fin M.rank → ℤ` has no
 internal zeros. -/
@@ -493,34 +516,40 @@ theorem hasNoInternalZerosFin_reducedWhitneyCount (M : Matroid α) [M.Finite] :
     obtain ⟨_, _, he⟩ := hL; intro _ _ _ _ _ hai _
     dsimp only at hai; rw [reducedWhitneyCount_eq_zero_of_isLoop he] at hai
     exact absurd hai (lt_irrefl 0)
+
 /-- **Brylawski Unimodality of Reduced Whitney Counts** (Ardila–Denham–Huh 2023): for every finite
 matroid `M` with `1 ≤ M.rank`, `(w'_0(M), …, w'_{r(M) - 1}(M))` on `Fin M.rank → ℤ` is unimodal. -/
 theorem isUnimodalFin_reducedWhitneyCount (M : Matroid α) [M.Finite] (hr : 1 ≤ M.rank) :
     IsUnimodalFin (fun i : Fin M.rank ↦ M.reducedWhitneyCount i.1) :=
   (isLogConcaveFin_reducedWhitneyCount M).isUnimodalFin hr
     (fun i ↦ reducedWhitneyCount_nonneg M i.1) (hasNoInternalZerosFin_reducedWhitneyCount M)
+
 private lemma unsignedWhitneyFirst_eq_binomialShiftSeq (M : Matroid α) [M.Finite] [M.Loopless] :
     (fun i : Fin (M.rank + 1) ↦ M.unsignedWhitneyFirst i.1) =
       binomialShiftSeq (fun i : Fin (M.rank + 1) ↦ M.reducedWhitneyCount i.1) := by
   funext k; rw [unsignedWhitneyFirst_eq_sum_reducedWhitneyCount (Nat.lt_succ_iff.mp k.2),
     binomialShiftSeq_apply, ← Fin.sum_univ_eq_sum_range]
+
 /-- **Top-Heaviness of Unsigned Whitney Numbers** (Ardila–Denham–Huh 2023): for every finite
 loopless matroid `M`, `(w_0^+(M), …, w_{r(M)}^+(M))` on `Fin (M.rank + 1) → ℤ` is top-heavy. -/
 theorem isTopHeavyFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
     IsTopHeavyFin (fun i : Fin (M.rank + 1) ↦ M.unsignedWhitneyFirst i.1) := by
   rw [unsignedWhitneyFirst_eq_binomialShiftSeq M]
   exact binomialShiftSeq_isTopHeavyFin fun i ↦ reducedWhitneyCount_nonneg M i.1
+
 /-- **Flawlessness of Unsigned Whitney Numbers** (Ardila–Denham–Huh 2023): for every finite
 loopless matroid `M`, `(w_0^+(M), …, w_{r(M)}^+(M))` on `Fin (M.rank + 1) → ℤ` is flawless. -/
 theorem isFlawlessFin_unsignedWhitneyFirst (M : Matroid α) [M.Finite] [M.Loopless] :
     IsFlawlessFin (fun i : Fin (M.rank + 1) ↦ M.unsignedWhitneyFirst i.1) :=
   (isTopHeavyFin_unsignedWhitneyFirst M).isFlawlessFin
+
 /-- **Dawson Nonnegativity of Independent-Set `h`-Vectors**: for every finite matroid `M` and
 `i ≤ M.rank`, `0 ≤ M.indepHVector i`. -/
 theorem indepHVector_nonneg (M : Matroid α) [M.Finite] {i : ℕ} (hi : i ≤ M.rank) :
     0 ≤ M.indepHVector i := by
   rw [← reducedWhitneyCount_freeCoextend_eq_indepHVector M hi]
   exact reducedWhitneyCount_nonneg M.freeCoextend i
+
 /-- **Dawson Log-Concavity of Independent-Set `h`-Vectors** (Ardila–Denham–Huh 2023): for every
 finite matroid `M`, `(h_0(M), …, h_{r(M)}(M))` on `Fin (M.rank + 1) → ℤ` is log-concave. -/
 theorem isLogConcaveFin_indepHVector (M : Matroid α) [M.Finite] :
@@ -532,6 +561,7 @@ theorem isLogConcaveFin_indepHVector (M : Matroid α) [M.Finite] :
     ← reducedWhitneyCount_freeCoextend_eq_indepHVector M (by omega),
     ← reducedWhitneyCount_freeCoextend_eq_indepHVector M (by omega)]
   exact hlc k (by omega)
+
 /-- **Dawson Internal Zero-Freeness of Independent-Set `h`-Vectors** (Ardila–Denham–Huh 2023):
 for every finite matroid `M`, `(h_0(M), …, h_{r(M)}(M))` on `Fin (M.rank + 1) → ℤ` has no
 internal zeros. -/
@@ -545,6 +575,7 @@ theorem hasNoInternalZerosFin_indepHVector (M : Matroid α) [M.Finite] :
   rw [← reducedWhitneyCount_freeCoextend_eq_indepHVector M (Nat.lt_succ_iff.mp j.2)]
   exact hnoz (i := ⟨i.1, by omega⟩) (j := ⟨j.1, by omega⟩) (k := ⟨k.1, by omega⟩)
     (Fin.mk_le_mk.mpr hij) (Fin.mk_le_mk.mpr hjk) hai hak
+
 /-- **Dawson Unimodality of Independent-Set `h`-Vectors** (Ardila–Denham–Huh 2023): for every
 finite matroid `M`, `(h_0(M), …, h_{r(M)}(M))` on `Fin (M.rank + 1) → ℤ` is unimodal. -/
 theorem isUnimodalFin_indepHVector (M : Matroid α) [M.Finite] :
@@ -552,11 +583,13 @@ theorem isUnimodalFin_indepHVector (M : Matroid α) [M.Finite] :
   (isLogConcaveFin_indepHVector M).isUnimodalFin (Nat.succ_pos M.rank)
     (fun i ↦ indepHVector_nonneg M (Nat.lt_succ_iff.mp i.2))
     (hasNoInternalZerosFin_indepHVector M)
+
 private lemma indepCount_int_eq_binomialShiftSeq (M : Matroid α) [M.Finite] :
     (fun i : Fin (M.rank + 1) ↦ (M.indepCount i.1 : ℤ)) =
       binomialShiftSeq (fun i : Fin (M.rank + 1) ↦ M.indepHVector i.1) := by
   funext k; rw [indepCount_eq_sum_indepHVector (Nat.lt_succ_iff.mp k.2),
     binomialShiftSeq_apply, ← Fin.sum_univ_eq_sum_range]
+
 /-- **Welsh–Mason Log-Concavity of Independent-Set Counts** (Adiprasito–Huh–Katz 2018;
 Ardila–Denham–Huh 2023): for every finite matroid `M`, `(I_0(M), …, I_{r(M)}(M))` on
 `Fin (M.rank + 1) → ℕ` is log-concave. -/
@@ -568,6 +601,7 @@ theorem isLogConcaveFin_indepCount (M : Matroid α) [M.Finite] :
       (fun i ↦ indepHVector_nonneg M (Nat.lt_succ_iff.mp i.2))
       (hasNoInternalZerosFin_indepHVector M) (isLogConcaveFin_indepHVector M)
   intro k hk; have hstep := hlcZ k hk; dsimp only at hstep ⊢; exact_mod_cast hstep
+
 /-- **Welsh–Mason Unimodality of Independent-Set Counts**: for every finite matroid `M`,
 `(I_0(M), …, I_{r(M)}(M))` on `Fin (M.rank + 1) → ℕ` is unimodal. -/
 theorem isUnimodalFin_indepCount (M : Matroid α) [M.Finite] :
@@ -580,6 +614,7 @@ theorem isUnimodalFin_indepCount (M : Matroid α) [M.Finite] :
   obtain ⟨m, hm⟩ := huniZ
   exact ⟨m, fun i j hij hjm ↦ Nat.cast_le (α := ℤ).mp (hm.1 i j hij hjm),
     fun i j hmi hij ↦ Nat.cast_le (α := ℤ).mp (hm.2 i j hmi hij)⟩
+
 /-- **Welsh–Mason Top-Heaviness of Independent-Set Counts**: for every finite matroid `M`,
 `(I_0(M), …, I_{r(M)}(M))` on `Fin (M.rank + 1) → ℕ` is top-heavy. -/
 theorem isTopHeavyFin_indepCount (M : Matroid α) [M.Finite] :
@@ -588,6 +623,7 @@ theorem isTopHeavyFin_indepCount (M : Matroid α) [M.Finite] :
     rw [indepCount_int_eq_binomialShiftSeq M]
     exact binomialShiftSeq_isTopHeavyFin fun i ↦ indepHVector_nonneg M (Nat.lt_succ_iff.mp i.2)
   intro i j hij hjn; exact Nat.cast_le (α := ℤ).mp (hthZ i j hij hjn)
+
 /-- **Welsh–Mason Flawlessness of Independent-Set Counts**: for every finite matroid `M`,
 `(I_0(M), …, I_{r(M)}(M))` on `Fin (M.rank + 1) → ℕ` is flawless. -/
 theorem isFlawlessFin_indepCount (M : Matroid α) [M.Finite] :

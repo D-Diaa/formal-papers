@@ -52,19 +52,23 @@ namespace NumberTheory.BracketingCover
 private lemma split_insert {ι : Type*} [DecidableEq ι] {i : ι} {s : Finset ι} {P : ι → Prop}
     (h : ∀ j ∈ insert i s, P j) : P i ∧ ∀ j ∈ s, P j :=
   ⟨h i (Finset.mem_insert_self i s), fun j hj ↦ h j (Finset.mem_insert_of_mem hj)⟩
+
 private lemma rpow_inv_pow {d : ℕ} (hd : 1 ≤ d) {a : ℝ} (ha : 0 ≤ a) :
     (a ^ ((d : ℝ)⁻¹)) ^ d = a := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ha,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one]
+
 private lemma pow_rpow_inv {d : ℕ} (hd : 1 ≤ d) {a : ℝ} (ha : 0 ≤ a) :
     (a ^ d) ^ ((d : ℝ)⁻¹) = a := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ha,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (by omega)), Real.rpow_one]
+
 private lemma cornerVolume_smul {d : ℕ} (c : ℝ) (x : Fin d → ℝ) :
     cornerVolume (c • x) = c ^ d * cornerVolume x := by
   rw [cornerVolume_def]; simp_rw [Pi.smul_apply, smul_eq_mul]
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ← cornerVolume_def]
+
 private lemma boxVolume_smul_left {d : ℕ} {c : ℝ} {x : Fin d → ℝ} (hx : c • x ≤ x) :
     boxVolume (c • x) x = (1 - c) ^ d * cornerVolume x := by
   rw [boxVolume_of_le hx, ← cornerVolume_smul (1 - c) x, cornerVolume_def]
@@ -77,10 +81,13 @@ section OptBox
 volume-maximizing $\delta$-bracket containing $z$. -/
 noncomputable def optLowerCorner {d : ℕ} (z : Fin d → ℝ) (δ : ℝ) : Fin d → ℝ :=
   (1 - δ / cornerVolume z) ^ ((d : ℝ)⁻¹) • z
+
 theorem optLowerCorner_def {d : ℕ} (z : Fin d → ℝ) (δ : ℝ) :
     optLowerCorner z δ = (1 - δ / cornerVolume z) ^ ((d : ℝ)⁻¹) • z := rfl
+
 @[simp, grind =] theorem optLowerCorner_apply {d : ℕ} (z : Fin d → ℝ) (δ : ℝ) (i : Fin d) :
     optLowerCorner z δ i = (1 - δ / cornerVolume z) ^ ((d : ℝ)⁻¹) * z i := rfl
+
 theorem optLowerCorner_zero_right {d : ℕ} (z : Fin d → ℝ) : optLowerCorner z 0 = z := by
   ext i; simp
 
@@ -91,20 +98,25 @@ theorem one_sub_div_cornerVolume_nonneg (hz : 0 ≤ z) (hδ : δ ≤ cornerVolum
   rcases (cornerVolume_nonneg hz).eq_or_lt with h0 | hpos
   · rw [← h0, div_zero, sub_zero]; exact zero_le_one
   · rw [sub_nonneg, div_le_one hpos]; exact hδ
+
 theorem one_sub_div_cornerVolume_le_one (hz : 0 ≤ z) (hδ0 : 0 ≤ δ) :
     1 - δ / cornerVolume z ≤ 1 := sub_le_self _ (div_nonneg hδ0 (cornerVolume_nonneg hz))
+
 theorem optLowerCorner_nonneg (hz : 0 ≤ z) (hδ : δ ≤ cornerVolume z) :
     0 ≤ optLowerCorner z δ := fun i ↦
   mul_nonneg (Real.rpow_nonneg (one_sub_div_cornerVolume_nonneg hz hδ) _) (hz i)
+
 theorem optLowerCorner_le_self (hz : 0 ≤ z) (hδ0 : 0 ≤ δ) (hδ : δ ≤ cornerVolume z) :
     optLowerCorner z δ ≤ z := fun i ↦
   mul_le_of_le_one_left (hz i) (Real.rpow_le_one (one_sub_div_cornerVolume_nonneg hz hδ)
     (one_sub_div_cornerVolume_le_one hz hδ0) (by positivity))
+
 theorem optLowerCorner_mem_closedUnitCube (hz : z ∈ closedUnitCube d) (hδ0 : 0 ≤ δ)
     (hδ : δ ≤ cornerVolume z) : optLowerCorner z δ ∈ closedUnitCube d :=
   mem_closedUnitCube_iff_le.mpr ⟨optLowerCorner_nonneg (mem_closedUnitCube_iff_le.mp hz).1 hδ,
     (optLowerCorner_le_self (mem_closedUnitCube_iff_le.mp hz).1 hδ0 hδ).trans
       (mem_closedUnitCube_iff_le.mp hz).2⟩
+
 /-- For `d ≥ 1` and `0 ≤ δ ≤ V_z` (`0 ≤ z`), `cornerVolume (optLowerCorner z δ) = V_z - δ`. -/
 theorem cornerVolume_optLowerCorner (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ δ)
     (hδ : δ ≤ cornerVolume z) : cornerVolume (optLowerCorner z δ) = cornerVolume z - δ := by
@@ -113,10 +125,12 @@ theorem cornerVolume_optLowerCorner (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ 
   · rw [optLowerCorner_def, cornerVolume_smul,
       rpow_inv_pow hd (one_sub_div_cornerVolume_nonneg hz hδ), sub_mul, one_mul,
       div_mul_cancel₀ _ hpos.ne']
+
 /-- For `d ≥ 1` and `0 ≤ δ ≤ V_z` (`0 ≤ z`), `bracketWeight (optLowerCorner z δ) z = δ`. -/
 theorem bracketWeight_optLowerCorner (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ δ)
     (hδ : δ ≤ cornerVolume z) : bracketWeight (optLowerCorner z δ) z = δ := by
   rw [bracketWeight_def, cornerVolume_optLowerCorner hd hz hδ0 hδ]; ring
+
 /-- For `d ≥ 1`, `z ∈ [0, 1]^d`, and `0 ≤ δ ≤ V_z`, `(optLowerCorner z δ, z)` is a
 corner-space `δ`-bracket. -/
 theorem isDeltaBracket_optLowerCorner (hd : 1 ≤ d) (hz : z ∈ closedUnitCube d) (hδ0 : 0 ≤ δ)
@@ -124,11 +138,13 @@ theorem isDeltaBracket_optLowerCorner (hd : 1 ≤ d) (hz : z ∈ closedUnitCube 
   isDeltaBracket_iff.mpr ⟨optLowerCorner_mem_closedUnitCube hz hδ0 hδ, hz,
     optLowerCorner_le_self (mem_closedUnitCube_iff_le.mp hz).1 hδ0 hδ,
     (bracketWeight_optLowerCorner hd (mem_closedUnitCube_iff_le.mp hz).1 hδ0 hδ).le⟩
+
 /-- Exact volume formula $V_{x(z, \delta), z} = (1 - (1 - \delta / V_z)^{1/d})^d V_z$. -/
 theorem boxVolume_optLowerCorner (hz : 0 ≤ z) (hδ0 : 0 ≤ δ) (hδ : δ ≤ cornerVolume z) :
     boxVolume (optLowerCorner z δ) z =
       (1 - (1 - δ / cornerVolume z) ^ ((d : ℝ)⁻¹)) ^ d * cornerVolume z :=
   boxVolume_smul_left (optLowerCorner_le_self hz hδ0 hδ)
+
 /-- Difference-of-roots volume formula $V_{x(z, \delta), z} = (V_z^{1/d} - (V_z - \delta)^{1/d})^d$
 for `d ≥ 1`. -/
 theorem boxVolume_optLowerCorner_eq_rpow_sub (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ δ)
@@ -148,6 +164,7 @@ theorem boxVolume_optLowerCorner_eq_rpow_sub (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0
             (cornerVolume z ^ ((d : ℝ)⁻¹)) ^ d := by rw [rpow_inv_pow hd hpos.le]
       _ = (cornerVolume z ^ ((d : ℝ)⁻¹) - (cornerVolume z - δ) ^ ((d : ℝ)⁻¹)) ^ d := by
           rw [← mul_pow, sub_mul, one_mul, hsub]
+
 /-- Sharp power-product bound $V_{x(z, \delta), z} \cdot V_z^{d - 1} \le \delta^d$ for `d ≥ 1`
 and `0 ≤ δ ≤ V_z`. -/
 theorem boxVolume_optLowerCorner_mul_le (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ δ)
@@ -202,6 +219,7 @@ private lemma amgm_box_bounds {d : ℕ} {x y : Fin d → ℝ} (hd : 1 ≤ d) (hx
     Real.geom_mean_le_arith_mean_weighted Finset.univ _ (fun i ↦ 1 - r i)
       (fun _ _ ↦ by positivity) hwsum (fun i _ ↦ sub_nonneg.mpr (hr i).2),
     by rw [← Finset.sum_add_distrib]; exact (Finset.sum_congr rfl fun _ _ ↦ by ring).trans hwsum⟩
+
 /-- Brunn--Minkowski / weighted AM--GM inequality for axis-aligned boxes:
 $V_{x, y}^{1/d} + V_x^{1/d} \le V_y^{1/d}$ for `d ≥ 1` and `0 ≤ x ≤ y`. -/
 theorem boxVolume_rpow_inv_add_cornerVolume_rpow_inv_le {d : ℕ} {x y : Fin d → ℝ}
@@ -226,6 +244,7 @@ theorem boxVolume_rpow_inv_add_cornerVolume_rpow_inv_le {d : ℕ} {x y : Fin d �
     rwa [Real.div_rpow (boxVolume_nonneg x y) hy_pos.le,
       Real.div_rpow (cornerVolume_nonneg hx) hy_pos.le, ← add_div,
       div_le_one (Real.rpow_pos_of_pos hy_pos _)] at hcomb
+
 /-- Exact equality characterization in the box Brunn--Minkowski inequality for `d ≥ 1` and
 `0 < V_y`: equality holds iff `x = r • y` for some `r ∈ [0, 1]`. -/
 theorem boxVolume_rpow_inv_add_cornerVolume_rpow_inv_eq_iff {d : ℕ} {x y : Fin d → ℝ}
@@ -253,6 +272,7 @@ theorem boxVolume_rpow_inv_add_cornerVolume_rpow_inv_eq_iff {d : ℕ} {x y : Fin
       Real.mul_rpow (pow_nonneg (sub_nonneg.mpr hc.2) d) hy_pos.le,
       Real.mul_rpow (pow_nonneg hc.1 d) hy_pos.le,
       pow_rpow_inv hd (sub_nonneg.mpr hc.2), pow_rpow_inv hd hc.1]; ring
+
 /-- For `d ≥ 1` and `0 ≤ u ≤ v`, the box volume is bounded above by the bracket weight:
 $V_{u, v} \le V_v - V_u$. -/
 theorem boxVolume_le_bracketWeight {d : ℕ} {u v : Fin d → ℝ}
@@ -273,6 +293,7 @@ where
     have ih := add_pow_le_pow_add ha hb (n := n + 1) (by omega)
     have := pow_nonneg ha (n + 1); have := pow_nonneg hb (n + 1)
     nlinarith [pow_succ (a + b) (n + 1), pow_succ a (n + 1), pow_succ b (n + 1)]
+
 private lemma strictAntiOn_rpow_inv_sub {d : ℕ} {δ : ℝ} (hd : 2 ≤ d) (hδ : 0 < δ) :
     StrictAntiOn (fun t : ℝ ↦ t ^ ((d : ℝ)⁻¹) - (t - δ) ^ ((d : ℝ)⁻¹)) (Set.Ici δ) := by
   have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
@@ -294,6 +315,7 @@ private lemma strictAntiOn_rpow_inv_sub {d : ℕ} {δ : ℝ} (hd : 2 ≤ d) (hδ
   rw [hsub.deriv, ← mul_sub]
   exact mul_neg_of_pos_of_neg (inv_pos.mpr hd_pos) (sub_neg.mpr <|
     Real.strictAntiOn_rpow_Ioi_of_exponent_neg hexp_neg hsub_pos ht_pos (by linarith))
+
 private lemma rpow_inv_sub_anti {d : ℕ} {δ s t : ℝ} (hd : 1 ≤ d) (hδ0 : 0 ≤ δ)
     (hs : δ ≤ s) (hst : s ≤ t) :
     t ^ ((d : ℝ)⁻¹) - (t - δ) ^ ((d : ℝ)⁻¹) ≤ s ^ ((d : ℝ)⁻¹) - (s - δ) ^ ((d : ℝ)⁻¹) := by
@@ -302,6 +324,7 @@ private lemma rpow_inv_sub_anti {d : ℕ} {δ s t : ℝ} (hd : 1 ≤ d) (hδ0 : 
   · by_cases hd1 : d = 1
     · subst hd1; simp
     · exact (strictAntiOn_rpow_inv_sub (by omega) hδ_pos).antitoneOn hs (hs.trans hst) hst
+
 private lemma eq_of_le_of_cornerVolume_eq {d : ℕ} {x y : Fin d → ℝ}
     (hx_pos : 0 < cornerVolume x) (hx : 0 ≤ x) (hxy : x ≤ y)
     (heq : cornerVolume x = cornerVolume y) : x = y := by
@@ -316,6 +339,7 @@ private lemma eq_of_le_of_cornerVolume_eq {d : ℕ} {x y : Fin d → ℝ}
       (mul_le_mul_of_nonneg_left
         (Finset.prod_le_prod₀ (fun j _ ↦ hx j) (fun j _ ↦ hxy j)) ((hx i).trans hlt.le))
   exact hprod_lt.ne heq
+
 private lemma rpow_inv_chain {d : ℕ} {z u v : Fin d → ℝ} {δ : ℝ} (hd : 1 ≤ d)
     (hδ : δ ≤ cornerVolume z) (huv : IsDeltaBracket δ u v) (hz : z ∈ closedBox u v) :
     cornerVolume z ≤ cornerVolume v ∧
@@ -345,6 +369,7 @@ theorem eq_of_isDeltaBracket_zero_of_mem_closedBox {d : ℕ} {z u v : Fin d → 
   have hu_eq : cornerVolume u = cornerVolume z := by linarith
   exact ⟨eq_of_le_of_cornerVolume_eq (hu_eq ▸ hz_pos) hu0 huz hu_eq,
     (eq_of_le_of_cornerVolume_eq hz_pos hz0 hzv hvu.symm).symm⟩
+
 private lemma boxVolume_optLowerCorner_rpow_inv {d : ℕ} {z : Fin d → ℝ} {δ : ℝ}
     (hd : 1 ≤ d) (hz : 0 ≤ z) (hδ0 : 0 ≤ δ) (hδ : δ ≤ cornerVolume z) :
     boxVolume (optLowerCorner z δ) z ^ ((d : ℝ)⁻¹) =
@@ -352,6 +377,7 @@ private lemma boxVolume_optLowerCorner_rpow_inv {d : ℕ} {z : Fin d → ℝ} {�
   rw [boxVolume_optLowerCorner_eq_rpow_sub hd hz hδ0 hδ,
     pow_rpow_inv hd (sub_nonneg.mpr (Real.rpow_le_rpow (sub_nonneg.mpr hδ)
       (by linarith) (by positivity)))]
+
 /-- Volume maximality of `[optLowerCorner z δ, z]` among all corner `δ`-brackets containing `z`,
 for arbitrary dimension `d : ℕ` and `δ ≤ V_z`. -/
 theorem boxVolume_le_optLowerCorner_of_mem_closedBox {d : ℕ} {z u v : Fin d → ℝ} {δ : ℝ}
@@ -368,6 +394,7 @@ theorem boxVolume_le_optLowerCorner_of_mem_closedBox {d : ℕ} {z u v : Fin d �
       cornerVolume z ^ ((d : ℝ)⁻¹) - (cornerVolume z - δ) ^ ((d : ℝ)⁻¹) by linarith) d
   rw [rpow_inv_pow hd (boxVolume_nonneg u v)] at hpow
   rwa [boxVolume_optLowerCorner_eq_rpow_sub hd hz0 huv.delta_nonneg hδ]
+
 /-- If `V_z = 0`, any corner `0`-bracket containing `z` has volume `0`. -/
 theorem boxVolume_eq_zero_of_cornerVolume_zero {d : ℕ} {z u v : Fin d → ℝ}
     (hz0 : cornerVolume z = 0) (huv : IsDeltaBracket 0 u v) (hz : z ∈ closedBox u v) :
@@ -380,12 +407,14 @@ theorem boxVolume_eq_zero_of_cornerVolume_zero {d : ℕ} {z u v : Fin d → ℝ}
     ((mem_closedUnitCube_iff_le.mp huv.left_mem_closedUnitCube).1.trans (mem_closedBox_iff.mp hz).1)
     le_rfl (le_of_eq hz0.symm), hz0, sub_zero, sub_self, zero_pow (by omega)] at hle
   exact le_antisymm hle (boxVolume_nonneg u v)
+
 /-- Volume maximality of `[optLowerCorner z δ, z]` among all corner `δ`-brackets with fixed upper
 corner `z`. -/
 theorem boxVolume_le_boxVolume_optLowerCorner {d : ℕ} {z u : Fin d → ℝ} {δ : ℝ}
     (hδ : δ ≤ cornerVolume z) (hu : IsDeltaBracket δ u z) :
     boxVolume u z ≤ boxVolume (optLowerCorner z δ) z :=
   boxVolume_le_optLowerCorner_of_mem_closedBox hδ hu (mem_closedBox_iff.mpr ⟨hu.le, le_rfl⟩)
+
 /-- Exact uniqueness of `optLowerCorner z δ` at fixed upper corner `z` for all `d : ℕ`,
 `0 < V_z`, and `δ ≤ V_z`. -/
 theorem boxVolume_eq_boxVolume_optLowerCorner_iff {d : ℕ} {z u : Fin d → ℝ} {δ : ℝ}
@@ -409,6 +438,7 @@ theorem boxVolume_eq_boxVolume_optLowerCorner_iff {d : ℕ} {z u : Fin d → ℝ
     rw [← cornerVolume_smul, ← hru, hu_vol]
   have hr_pow : r ^ d = 1 - δ / cornerVolume z := by field_simp [hz_pos.ne'] at hcvr ⊢; linarith
   rw [hru, optLowerCorner_def, ← pow_rpow_inv hd hr.1, hr_pow]
+
 /-- Sharp uniqueness of `[optLowerCorner z δ, z]` among all corner `δ`-brackets containing `z`,
 for `d ≥ 2`, `0 < V_z`, and `0 ≤ δ ≤ V_z` (including the boundaries `δ = 0` and `δ = V_z`). -/
 theorem boxVolume_eq_optLowerCorner_of_mem_closedBox_iff {d : ℕ} {z u v : Fin d → ℝ} {δ : ℝ}
@@ -432,6 +462,7 @@ theorem boxVolume_eq_optLowerCorner_of_mem_closedBox_iff {d : ℕ} {z u v : Fin 
     have hv_eq : v = z :=
       (eq_of_le_of_cornerVolume_eq hz_pos hz0 (mem_closedBox_iff.mp hz).2 hcv_eq.symm).symm
     subst hv_eq; exact ⟨(boxVolume_eq_boxVolume_optLowerCorner_iff hz_pos hδ huv).mp heq, rfl⟩
+
 /-- Non-uniqueness counterexample in dimension `d = 1`: when `0 < δ < z < 1`, there exists a
 `δ`-bracket `[u, v]` containing `z` with `v ≠ z` achieving the same maximal volume as
 `[optLowerCorner z δ, z]`. -/
@@ -452,6 +483,7 @@ theorem exists_nonunique_optBox_dim_one :
   rw [boxVolume_optLowerCorner (fun i ↦ by fin_cases i; norm_num) (by norm_num)
       (by rw [hcv]; norm_num), boxVolume_of_le (fun i ↦ by fin_cases i; norm_num),
     Fin.prod_univ_one, hcv]; norm_num
+
 /-- Boundary regime $V_z \le \delta \le 1$: for any `z ∈ [0, 1]^d` and `V_z ≤ δ ≤ 1`, there
 exists `ζ ∈ [0, 1]^d` such that `z ∈ [0, ζ]`, `(0, ζ)` is a corner `δ`-bracket, and
 `V_ζ = δ`. -/
@@ -481,35 +513,47 @@ end OptBox
 section Scaling
 /-- Diagonal coordinatewise scaling map $\Phi(\lambda)(x)_i = \lambda_i x_i$. -/
 def coordScale {d : ℕ} (lam x : Fin d → ℝ) : Fin d → ℝ := fun i ↦ lam i * x i
+
 theorem coordScale_def {d : ℕ} (lam x : Fin d → ℝ) :
     coordScale lam x = fun i ↦ lam i * x i := rfl
+
 @[simp, grind =] theorem coordScale_apply {d : ℕ} (lam x : Fin d → ℝ) (i : Fin d) :
     coordScale lam x i = lam i * x i := rfl
+
 /-- Determinant (volume scaling factor) $\Lambda = \prod_{i=1}^d \lambda_i$ of `coordScale`. -/
 def scaleFactor {d : ℕ} (lam : Fin d → ℝ) : ℝ := ∏ i : Fin d, lam i
+
 theorem scaleFactor_def {d : ℕ} (lam : Fin d → ℝ) : scaleFactor lam = ∏ i : Fin d, lam i := rfl
 
 section ScalingAPI
 variable {d : ℕ}
 theorem scaleFactor_nonneg {lam : Fin d → ℝ} (h : ∀ i, 0 ≤ lam i) : 0 ≤ scaleFactor lam :=
   Finset.prod_nonneg fun i _ ↦ h i
+
 theorem scaleFactor_pos {lam : Fin d → ℝ} (h : ∀ i, 0 < lam i) : 0 < scaleFactor lam :=
   Finset.prod_pos fun i _ ↦ h i
+
 theorem scaleFactor_inv (lam : Fin d → ℝ) :
     scaleFactor (fun i ↦ (lam i)⁻¹) = (scaleFactor lam)⁻¹ := by
   rw [scaleFactor_def, scaleFactor_def, Finset.prod_inv_distrib]
+
 theorem coordScale_one (x : Fin d → ℝ) : coordScale 1 x = x := by ext i; simp [coordScale_apply]
+
 theorem coordScale_coordScale (lam μ x : Fin d → ℝ) :
     coordScale lam (coordScale μ x) = coordScale (fun i ↦ lam i * μ i) x := by
   ext i; simp [coordScale_apply, mul_assoc]
+
 theorem coordScale_inv_coordScale {lam : Fin d → ℝ} (h : ∀ i, lam i ≠ 0) (x : Fin d → ℝ) :
     coordScale (fun i ↦ (lam i)⁻¹) (coordScale lam x) = x := by
   ext i; simp [coordScale_apply, inv_mul_cancel_left₀ (h i)]
+
 theorem coordScale_coordScale_inv {lam : Fin d → ℝ} (h : ∀ i, lam i ≠ 0) (x : Fin d → ℝ) :
     coordScale lam (coordScale (fun i ↦ (lam i)⁻¹) x) = x := by
   ext i; simp [coordScale_apply, mul_inv_cancel_left₀ (h i)]
+
 theorem coordScale_mono {lam x y : Fin d → ℝ} (h : ∀ i, 0 ≤ lam i) (hxy : x ≤ y) :
     coordScale lam x ≤ coordScale lam y := fun i ↦ mul_le_mul_of_nonneg_left (hxy i) (h i)
+
 theorem coordScale_closedBox {lam : Fin d → ℝ} (h : ∀ i, 0 < lam i) (x y : Fin d → ℝ) :
     coordScale lam '' closedBox x y = closedBox (coordScale lam x) (coordScale lam y) := by
   ext w; constructor
@@ -525,13 +569,16 @@ theorem coordScale_closedBox {lam : Fin d → ℝ} (h : ∀ i, 0 < lam i) (x y :
         mul_le_mul_of_nonneg_left hi.1 (inv_nonneg.mpr (h i).le),
       (inv_mul_cancel_left₀ (h i).ne' (y i)) ▸
         mul_le_mul_of_nonneg_left hi.2 (inv_nonneg.mpr (h i).le)⟩
+
 theorem cornerVolume_coordScale (lam x : Fin d → ℝ) :
     cornerVolume (coordScale lam x) = scaleFactor lam * cornerVolume x := by
   rw [cornerVolume_def, scaleFactor_def, cornerVolume_def, ← Finset.prod_mul_distrib]; rfl
+
 theorem bracketWeight_coordScale (lam x y : Fin d → ℝ) :
     bracketWeight (coordScale lam x) (coordScale lam y) = scaleFactor lam * bracketWeight x y := by
   rw [bracketWeight_def, bracketWeight_def, cornerVolume_coordScale, cornerVolume_coordScale,
     mul_sub]
+
 theorem boxVolume_coordScale {lam : Fin d → ℝ} (h : ∀ i, 0 ≤ lam i) (x y : Fin d → ℝ) :
     boxVolume (coordScale lam x) (coordScale lam y) = scaleFactor lam * boxVolume x y := by
   rw [boxVolume_def, scaleFactor_def, boxVolume_def, ← Finset.prod_mul_distrib]
@@ -568,6 +615,7 @@ theorem prod_min_sub_prod_min_le {ι : Type*} (s : Finset ι) {a b c : ι → �
     have h2 := mul_le_mul hmin_le (by linarith : A - A' ≤ B - B') (sub_nonneg.mpr hA'le)
       ((le_min ha_i hc_i).trans hmin_le)
     linarith
+
 /-- Clamping both corners of a bracket coordinatewise by any `c ≥ 0` does not increase its
 weight: `bracketWeight (x ⊓ c) (y ⊓ c) ≤ bracketWeight x y`. -/
 theorem bracketWeight_inf_le {d : ℕ} {x y c : Fin d → ℝ}
@@ -576,6 +624,7 @@ theorem bracketWeight_inf_le {d : ℕ} {x y c : Fin d → ℝ}
   rw [bracketWeight_def, bracketWeight_def, cornerVolume_def, cornerVolume_def,
     cornerVolume_def, cornerVolume_def]
   exact prod_min_sub_prod_min_le Finset.univ (fun i _ ↦ hx i) (fun i _ ↦ hxy i) (fun i _ ↦ hc i)
+
 /-- Every finite corner `δ`-bracketing cover of `S` transfers via clamped diagonal scaling to a
 `(scaleFactor lam * δ)`-bracketing cover of `coordScale lam '' S` of size at most `ℬ.card`. -/
 theorem exists_isBracketingCoverOn_coordScale {d : ℕ} {S : Set (Fin d → ℝ)}
@@ -609,6 +658,7 @@ theorem exists_isBracketingCoverOn_coordScale {d : ℕ} {S : Set (Fin d → ℝ)
       ⟨inf_le_left.trans (coordScale_mono hlam (mem_closedBox_iff.mp hsp).1),
        le_inf (coordScale_mono hlam (mem_closedBox_iff.mp hsp).2)
          (mem_closedUnitCube_iff_le.mp (himg ⟨s, hs, rfl⟩)).2⟩⟩
+
 /-- One-sided scaling inequality on `bracketingNumberOn` for nonnegative diagonal factors
 `lam` and arbitrary `δ : ℝ`. -/
 theorem bracketingNumberOn_coordScale_le {d : ℕ} {S : Set (Fin d → ℝ)}
@@ -620,6 +670,7 @@ theorem bracketingNumberOn_coordScale_le {d : ℕ} {S : Set (Fin d → ℝ)}
   refine le_sInf fun n ⟨_, hm, ℬ, hℬ, hcard⟩ ↦ ?_
   obtain ⟨ℬ', hℬ', hle⟩ := exists_isBracketingCoverOn_coordScale hlam himg hℬ
   exact (bracketingNumberOn_le_card hℬ').trans (hm ▸ hcard ▸ Nat.cast_le.mpr hle)
+
 /-- Exact coordinate scaling invariance of `bracketingNumberOn` in `ℕ∞`: for `S ⊆ [0, 1]^d`,
 strictly positive `lam`, `coordScale lam '' S ⊆ [0, 1]^d`, and arbitrary `δ : ℝ`,
 `bracketingNumberOn (coordScale lam '' S) (scaleFactor lam * δ) = bracketingNumberOn S δ`. -/
@@ -683,6 +734,7 @@ theorem prod_sub_prod_le_prod_sub_prod_add {ι : Type*} (s : Finset ι) {a b x y
       mul_le_mul_of_nonneg_right (max_le (by linarith) (by linarith) :
         max (x i - b i) 0 ≤ 1 - b i) hUV,
       mul_le_mul_of_nonneg_right (max_le (by linarith) hx_i : max (x i - b i) 0 ≤ x i) hXY]
+
 /-- Splitting an unanchored box volume difference into two anchored bracket weights:
 `boxVolume a y - boxVolume b x ≤ bracketWeight (1 - b) (1 - a) + bracketWeight x y`. -/
 theorem boxVolume_sub_boxVolume_le_bracketWeight_add {d : ℕ} {a b x y : Fin d → ℝ}
@@ -696,24 +748,29 @@ theorem boxVolume_sub_boxVolume_le_bracketWeight_add {d : ℕ} {a b x y : Fin d 
     (fun i _ ↦ (mem_closedUnitCube_iff.mp ha i).1) (fun i _ ↦ hab i)
     (fun i _ ↦ (mem_closedUnitCube_iff.mp hb i).2) (fun i _ ↦ (mem_closedUnitCube_iff.mp hx i).1)
     (fun i _ ↦ hxy i) (fun i _ ↦ (mem_closedUnitCube_iff.mp hy i).2)
+
 private lemma one_sub_mem_closedUnitCube {d : ℕ} {x : Fin d → ℝ} (hx : x ∈ closedUnitCube d) :
     1 - x ∈ closedUnitCube d := mem_closedUnitCube_iff.mpr fun i ↦ by
   have hi := mem_closedUnitCube_iff.mp hx i; simp only [Pi.sub_apply, Pi.one_apply]
   exact ⟨sub_nonneg.mpr hi.2, sub_le_self _ hi.1⟩
+
 private lemma pos_of_not_nonempty_axisBox {d : ℕ} {a a' : Fin d → ℝ}
     (hemp : ¬ (Discrepancy.axisBox a a').Nonempty) : 0 < d := by
   by_contra h0; obtain rfl : d = 0 := Nat.eq_zero_of_not_pos h0
   exact hemp (axisBox_nonempty_iff.mpr fun i ↦ Fin.elim0 i)
+
 private noncomputable def anchorLeft {d : ℕ} (A : Set (Fin d → ℝ)) : Set (Fin d → ℝ) := by
   classical
   exact if h : ∃ a ∈ closedUnitCube d, ∃ a' ∈ closedUnitCube d,
       A = Discrepancy.axisBox a a' ∧ A.Nonempty
     then anchoredBox (Classical.choose (Classical.choose_spec h).2) else anchoredBox 0
+
 private lemma anchorLeft_mem {d : ℕ} (A : Set (Fin d → ℝ)) : anchorLeft A ∈ anchoredBoxes d := by
   classical
   rw [anchorLeft]; split_ifs with h
   · exact mem_anchoredBoxes_iff.mpr ⟨_, (Classical.choose_spec (Classical.choose_spec h).2).1, rfl⟩
   · exact mem_anchoredBoxes_iff.mpr ⟨0, zero_mem_closedUnitCube d, rfl⟩
+
 private lemma subset_anchorLeft {d : ℕ} {A : Set (Fin d → ℝ)} (hA : A ∈ unanchoredBoxes d) :
     A ⊆ anchorLeft A := by
   classical
@@ -726,6 +783,7 @@ private lemma subset_anchorLeft {d : ℕ} {A : Set (Fin d → ℝ)} (hA : A ∈ 
   · rcases mem_unanchoredBoxes_iff.mp hA with ⟨a, ha, a', ha', rfl⟩
     rw [Set.not_nonempty_iff_eq_empty.mp (fun hne ↦ h ⟨a, ha, a', ha', rfl, hne⟩)]
     exact Set.empty_subset _
+
 private lemma anchorLeft_subset_anchoredBox {d : ℕ} {A : Set (Fin d → ℝ)} {w : Fin d → ℝ}
     (hA : A ∈ unanchoredBoxes d) (hsub : A ⊆ anchoredBox w) : anchorLeft A ⊆ anchoredBox w := by
   classical
@@ -789,6 +847,7 @@ theorem exists_isSetBracketingCover_anchoredBoxes_of_unanchoredBoxes {d : ℕ} {
           (mem_setSystemBracket_iff.mp hCp).2.2⟩
       exact ⟨by rw [anchoredBox_zero (pos_of_not_nonempty_axisBox hemp)]; exact Set.empty_subset _,
         by rw [Set.not_nonempty_iff_eq_empty.mp hemp]; exact Set.empty_subset _⟩
+
 /-- Every finite $\delta$-bracketing cover of unanchored boxes $\mathcal{R}_d$ yields a finite
 corner-space $\delta$-bracketing cover of $[0, 1]^d$ of cardinality at most `ℬ.card`. -/
 theorem exists_isBracketingCover_of_isSetBracketingCover_unanchoredBoxes {d : ℕ} {δ : ℝ}
@@ -799,6 +858,7 @@ theorem exists_isBracketingCover_of_isSetBracketingCover_unanchoredBoxes {d : �
   obtain ⟨ℬ₁, hℬ₁, hle₁⟩ := exists_isSetBracketingCover_anchoredBoxes_of_unanchoredBoxes hℬ
   obtain ⟨ℬ₂, hℬ₂, hle₂⟩ := exists_isBracketingCover_of_isSetBracketingCover_anchoredBoxes hℬ₁
   exact ⟨ℬ₂, hℬ₂, hle₂.trans hle₁⟩
+
 /-- Given a finite corner-space $(\delta / 2)$-bracketing cover `ℬ` of $[0, 1]^d$, reflection
 $x \mapsto \mathbf{1} - x$ produces a finite $\delta$-bracketing cover of unanchored boxes
 $\mathcal{R}_d$ of cardinality at most `ℬ.card ^ 2`. -/
@@ -848,6 +908,7 @@ theorem setBracketingNumber_anchoredBoxes_le_unanchoredBoxes (d : ℕ) (δ : ℝ
   refine le_sInf fun n ⟨_, hm, ℬ, hℬ, hcard⟩ ↦ ?_
   obtain ⟨ℬ', hℬ', hle⟩ := exists_isSetBracketingCover_anchoredBoxes_of_unanchoredBoxes hℬ
   exact (setBracketingNumber_le_card hℬ').trans (hm ▸ hcard ▸ Nat.cast_le.mpr hle)
+
 /-- Upper bound $N_{[\,]}(\mathcal{R}_d, \delta) \le (N_{[\,]}([0, 1]^d, \delta / 2))^2$ in `ℕ∞`,
 unconditionally for all $d \in \mathbb{N}$ and $\delta \in \mathbb{R}$. -/
 theorem setBracketingNumber_unanchoredBoxes_le_bracketingNumber_sq (d : ℕ) (δ : ℝ) :
@@ -861,6 +922,7 @@ theorem setBracketingNumber_unanchoredBoxes_le_bracketingNumber_sq (d : ℕ) (δ
       _ ≤ ((ℬ.card ^ 2 : ℕ) : ℕ∞) := Nat.cast_le.mpr hle
       _ = (ℬ.card : ℕ∞) ^ 2 := by push_cast; rfl
       _ = (bracketingNumber d (δ / 2)) ^ 2 := by rw [hcard]
+
 /-- Upper bound $N_{[\,]}(\mathcal{R}_d, \delta) \le (N_{[\,]}(\mathcal{C}_d, \delta / 2))^2$ in
 `ℕ∞`, unconditionally for all $d \in \mathbb{N}$ and $\delta \in \mathbb{R}$. -/
 theorem setBracketingNumber_unanchoredBoxes_le_sq (d : ℕ) (δ : ℝ) :
@@ -868,6 +930,7 @@ theorem setBracketingNumber_unanchoredBoxes_le_sq (d : ℕ) (δ : ℝ) :
       (setBracketingNumber (anchoredBoxes d) (δ / 2)) ^ 2 := by
   rw [← bracketingNumber_eq_setBracketingNumber_anchoredBoxes]
   exact setBracketingNumber_unanchoredBoxes_le_bracketingNumber_sq d δ
+
 /-- For every `d : ℕ` and `δ > 0`, `setBracketingNumber (unanchoredBoxes d) δ` is finite. -/
 theorem setBracketingNumber_unanchoredBoxes_ne_top_of_pos (d : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     setBracketingNumber (unanchoredBoxes d) δ ≠ ⊤ :=

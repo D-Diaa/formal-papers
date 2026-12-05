@@ -56,11 +56,13 @@ def minOrdinate (y₀ : ℤ) : List SkewMotzkinStep → ℤ
   | s :: w => min y₀ (minOrdinate (y₀ + s.dy) w)
 
 @[simp, grind =] theorem maxOrdinate_nil (y₀ : ℤ) : maxOrdinate y₀ [] = y₀ := rfl
+
 @[simp, grind =] theorem maxOrdinate_cons (y₀ : ℤ) (s : SkewMotzkinStep)
     (w : List SkewMotzkinStep) :
     maxOrdinate y₀ (s :: w) = max y₀ (maxOrdinate (y₀ + s.dy) w) := rfl
 
 @[simp, grind =] theorem minOrdinate_nil (y₀ : ℤ) : minOrdinate y₀ [] = y₀ := rfl
+
 @[simp, grind =] theorem minOrdinate_cons (y₀ : ℤ) (s : SkewMotzkinStep)
     (w : List SkewMotzkinStep) :
     minOrdinate y₀ (s :: w) = min y₀ (minOrdinate (y₀ + s.dy) w) := rfl
@@ -905,8 +907,11 @@ def complement : SkewMotzkinStep → SkewMotzkinStep
   | .left => .left
 
 @[simp, grind =] theorem complement_up : complement .up = .down := rfl
+
 @[simp, grind =] theorem complement_down : complement .down = .up := rfl
+
 @[simp, grind =] theorem complement_flat : complement .flat = .flat := rfl
+
 @[simp, grind =] theorem complement_left : complement .left = .left := rfl
 
 @[simp, grind =] theorem complement_complement (s : SkewMotzkinStep) :

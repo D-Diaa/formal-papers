@@ -86,20 +86,25 @@ namespace PaperLib.UltrafilterSemigroup
 
 /-- Scoped Stone--Čech addition on `Ultrafilter S`. -/
 scoped instance instAdd {S : Type*} [Add S] : Add (Ultrafilter S) := Ultrafilter.add
+
 /-- Scoped Stone--Čech multiplication on `Ultrafilter S`. -/
 @[to_additive existing]
 scoped instance instMul {S : Type*} [Mul S] : Mul (Ultrafilter S) := Ultrafilter.mul
+
 /-- Scoped Stone--Čech additive semigroup structure on `Ultrafilter S`. -/
 scoped instance instAddSemigroup {S : Type*} [AddSemigroup S] :
     AddSemigroup (Ultrafilter S) :=
   Ultrafilter.addSemigroup
+
 /-- Scoped Stone--Čech semigroup structure on `Ultrafilter S`. -/
 @[to_additive existing]
 scoped instance instSemigroup {S : Type*} [Semigroup S] : Semigroup (Ultrafilter S) :=
   Ultrafilter.semigroup
+
 /-- Scoped right topological semigroup structure on `Ultrafilter S`. -/
 @[expose] scoped instance instIsRightTopologicalSemigroup {S : Type*} [Semigroup S] :
     IsRightTopologicalSemigroup (Ultrafilter S) := ⟨Ultrafilter.continuous_mul_left⟩
+
 /-- Scoped right topological semigroup structure on `Multiplicative (Ultrafilter S)` for an
 additive semigroup `S`. -/
 @[expose] scoped instance instIsRightTopologicalSemigroupMultiplicative {S : Type*}
@@ -157,10 +162,12 @@ theorem pure_mul_pure {S : Type*} [Mul S] (x y : S) :
 def pureMulHom (S : Type*) [Mul S] : S →ₙ* Ultrafilter S where
   toFun := pure
   map_mul' := pure_mul_pure
+
 /-- Definitional formula for `Ultrafilter.pureMulHom`. -/
 @[to_additive /-- Definitional formula for `Ultrafilter.pureAddHom`. -/]
 theorem pureMulHom_def (S : Type*) [Mul S] :
     (pureMulHom S : S → Ultrafilter S) = pure := by rfl
+
 @[to_additive (attr := simp, grind =)]
 theorem pureMulHom_apply {S : Type*} [Mul S] (s : S) : pureMulHom S s = pure s := by rfl
 
@@ -219,9 +226,11 @@ open scoped PaperLib.UltrafilterSemigroup
 @[simp, grind =]
 theorem multiplicativeHomeomorph_apply {S : Type*} (p : Ultrafilter S) :
     multiplicativeHomeomorph S p = p.map Multiplicative.ofAdd := rfl
+
 @[simp, grind =]
 theorem multiplicativeHomeomorph_symm_apply {S : Type*} (p : Ultrafilter (Multiplicative S)) :
     (multiplicativeHomeomorph S).symm p = p.map Multiplicative.toAdd := rfl
+
 /-- On principal ultrafilters, `multiplicativeHomeomorph S` acts by `Multiplicative.ofAdd`. -/
 theorem multiplicativeHomeomorph_pure {S : Type*} (s : S) :
     multiplicativeHomeomorph S (pure s) = pure (Multiplicative.ofAdd s) := rfl
@@ -252,9 +261,11 @@ private lemma mem_preimage_multiplicativeHomeomorph_symm {S : Type*}
     {I : Set (Ultrafilter (Multiplicative S))} {x : Ultrafilter (Multiplicative S)} :
     (multiplicativeHomeomorph S).symm x ∈ multiplicativeHomeomorph S ⁻¹' I ↔ x ∈ I := by
   simp [Set.mem_preimage, Function.comp_def]
+
 private lemma preimage_multiplicativeHomeomorph_symm {S : Type*} (L : Set (Ultrafilter S)) :
     (multiplicativeHomeomorph S ⁻¹' ((multiplicativeHomeomorph S).symm ⁻¹' L) :
       Set (Ultrafilter S)) = L := by ext p; simp [Function.comp_def]
+
 private lemma preimage_multiplicativeHomeomorph_self {S : Type*}
     (L : Set (Ultrafilter (Multiplicative S))) :
     ((multiplicativeHomeomorph S).symm ⁻¹' (multiplicativeHomeomorph S ⁻¹' L) :
@@ -434,16 +445,20 @@ def betaStar {S : Type*} [Mul S] (p : Ultrafilter S) (A : Set S) : Set S :=
 @[to_additive betaAddStar_def]
 theorem betaStar_def {S : Type*} [Mul S] (p : Ultrafilter S) (A : Set S) :
     betaStar p A = {x ∈ A | {y : S | x * y ∈ A} ∈ p} := by rfl
+
 @[to_additive betaAddStar_eq_leftAddPreimageSet]
 theorem betaStar_eq_leftPreimageSet {S : Type*} [Semigroup S] (p : Ultrafilter S) (A : Set S) :
     betaStar p A = {x ∈ A | Set.leftPreimageSet x A ∈ p} := by rfl
+
 @[to_additive (attr := simp, grind =) mem_betaAddStar_iff]
 theorem mem_betaStar_iff {S : Type*} [Mul S] {p : Ultrafilter S} {A : Set S} {x : S} :
     x ∈ betaStar p A ↔ x ∈ A ∧ {y : S | x * y ∈ A} ∈ p := by rfl
+
 @[to_additive mem_betaAddStar_iff_leftAddPreimageSet]
 theorem mem_betaStar_iff_leftPreimageSet {S : Type*} [Semigroup S] {p : Ultrafilter S}
     {A : Set S} {x : S} :
     x ∈ betaStar p A ↔ x ∈ A ∧ Set.leftPreimageSet x A ∈ p := by rfl
+
 /-- The star subset `betaStar p A` is contained in `A`. -/
 @[to_additive betaAddStar_subset
   /-- The additive star subset `betaAddStar p A` is contained in `A`. -/]
@@ -489,8 +504,10 @@ open scoped PaperLib.UltrafilterSemigroup
 
 /-- The *Stone--Čech remainder* `β S* = (Set.range pure)ᶜ` of nonprincipal ultrafilters on `S`. -/
 def remainderSet (S : Type*) : Set (Ultrafilter S) := (Set.range (pure : S → Ultrafilter S))ᶜ
+
 theorem remainderSet_def (S : Type*) :
     remainderSet S = (Set.range (pure : S → Ultrafilter S))ᶜ := by rfl
+
 @[grind =]
 theorem mem_remainderSet_iff {S : Type*} {p : Ultrafilter S} :
     p ∈ remainderSet S ↔ ∀ s : S, p ≠ pure s := by
@@ -518,9 +535,11 @@ theorem isClosed_remainderSet (S : Type*) : IsClosed (remainderSet S) := by
 theorem hyperfilter_mem_remainderSet (S : Type*) [Infinite S] :
     Filter.hyperfilter S ∈ remainderSet S :=
   mem_remainderSet_iff_not_mem_of_finite.mpr fun _ hA ↦ hA.notMem_hyperfilter
+
 /-- For any infinite type `S`, `remainderSet S` is nonempty. -/
 theorem remainderSet_nonempty (S : Type*) [Infinite S] : (remainderSet S).Nonempty :=
   ⟨Filter.hyperfilter S, hyperfilter_mem_remainderSet S⟩
+
 /-- On any finite type `S`, `remainderSet S` is empty. -/
 theorem remainderSet_eq_empty_of_finite (S : Type*) [Finite S] : remainderSet S = ∅ := by
   ext p; simp only [mem_remainderSet_iff, Set.mem_empty_iff_false, iff_false, not_forall, not_not]

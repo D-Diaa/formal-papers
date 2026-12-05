@@ -59,33 +59,52 @@ namespace GraphClass
 
 /-- Inclusion of graph classes: every graph in `X` belongs to `Y`. -/
 def Subset (X Y : GraphClass) : Prop := ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Y G
+
 lemma subset_def (X Y : GraphClass) :
     X.Subset Y ↔ ∀ ⦃V : Type⦄ (G : SimpleGraph V), X G → Y G := Iff.rfl
+
 lemma Subset.refl (X : GraphClass) : X.Subset X := fun _ _ h ↦ h
+
 lemma Subset.trans {X Y Z : GraphClass} (hXY : X.Subset Y) (hYZ : Y.Subset Z) : X.Subset Z :=
   fun _ G hG ↦ hYZ G (hXY G hG)
+
 /-- The union of two graph classes. -/
 def union (X Y : GraphClass) : GraphClass := fun ⦃_⦄ G ↦ X G ∨ Y G
+
 lemma union_def (X Y : GraphClass) : X.union Y = fun ⦃_⦄ G ↦ X G ∨ Y G := rfl
+
 @[simp, grind =] lemma union_apply (X Y : GraphClass) {V : Type} (G : SimpleGraph V) :
     (X.union Y) G ↔ X G ∨ Y G := Iff.rfl
+
 lemma subset_union_left (X Y : GraphClass) : X.Subset (X.union Y) := fun _ _ h ↦ Or.inl h
+
 lemma subset_union_right (X Y : GraphClass) : Y.Subset (X.union Y) := fun _ _ h ↦ Or.inr h
+
 /-- The intersection of two graph classes. -/
 def inter (X Y : GraphClass) : GraphClass := fun ⦃_⦄ G ↦ X G ∧ Y G
+
 lemma inter_def (X Y : GraphClass) : X.inter Y = fun ⦃_⦄ G ↦ X G ∧ Y G := rfl
+
 @[simp, grind =] lemma inter_apply (X Y : GraphClass) {V : Type} (G : SimpleGraph V) :
     (X.inter Y) G ↔ X G ∧ Y G := Iff.rfl
+
 lemma inter_subset_left (X Y : GraphClass) : (X.inter Y).Subset X := fun _ _ h ↦ h.1
+
 lemma inter_subset_right (X Y : GraphClass) : (X.inter Y).Subset Y := fun _ _ h ↦ h.2
+
 /-- The complement of a graph class (all graphs not belonging to `X`). -/
 def compl (X : GraphClass) : GraphClass := fun ⦃_⦄ G ↦ ¬ X G
+
 lemma compl_def (X : GraphClass) : X.compl = fun ⦃_⦄ G ↦ ¬ X G := rfl
+
 @[simp, grind =] lemma compl_apply (X : GraphClass) {V : Type} (G : SimpleGraph V) :
     X.compl G ↔ ¬ X G := Iff.rfl
+
 /-- The class of complete graphs (cliques) and empty graphs (independent sets). -/
 def cliqueOrIndepClass : GraphClass := fun ⦃_⦄ G ↦ G = ⊤ ∨ G = ⊥
+
 lemma cliqueOrIndepClass_def : cliqueOrIndepClass = fun ⦃_⦄ G ↦ G = ⊤ ∨ G = ⊥ := rfl
+
 @[simp, grind =] lemma cliqueOrIndepClass_apply {V : Type} (G : SimpleGraph V) :
     cliqueOrIndepClass G ↔ G = ⊤ ∨ G = ⊥ := Iff.rfl
 
@@ -94,21 +113,27 @@ end GraphClass
 /-- A graph predicate `X` is a **graph class** if it is closed under graph isomorphism. -/
 def IsGraphClass (X : GraphClass) : Prop :=
   ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {H : SimpleGraph W}, G ≃g H → X G → X H
+
 lemma isGraphClass_def (X : GraphClass) :
     IsGraphClass X ↔
       ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {H : SimpleGraph W}, G ≃g H → X G → X H := Iff.rfl
+
 lemma IsGraphClass.of_iso {X : GraphClass} (hX : IsGraphClass X) {V W : Type}
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (hG : X G) : X H := hX e hG
+
 /-- An isomorphism-closed graph class assigns the same membership to isomorphic graphs. -/
 lemma IsGraphClass.of_iso_iff {X : GraphClass} (hX : IsGraphClass X) {V W : Type}
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) : X G ↔ X H := ⟨hX e, hX e.symm⟩
+
 /-- The union of two isomorphism-closed graph classes is a graph class. -/
 lemma IsGraphClass.union {X Y : GraphClass} (hX : IsGraphClass X) (hY : IsGraphClass Y) :
     IsGraphClass (X.union Y) := fun _ _ _ _ e h ↦
   h.elim (fun hG ↦ Or.inl (hX e hG)) (fun hG ↦ Or.inr (hY e hG))
+
 /-- The intersection of two isomorphism-closed graph classes is a graph class. -/
 lemma IsGraphClass.inter {X Y : GraphClass} (hX : IsGraphClass X) (hY : IsGraphClass Y) :
     IsGraphClass (X.inter Y) := fun _ _ _ _ e h ↦ ⟨hX e h.1, hY e h.2⟩
+
 /-- The complement of an isomorphism-closed graph class is a graph class. -/
 lemma IsGraphClass.compl {X : GraphClass} (hX : IsGraphClass X) : IsGraphClass X.compl :=
   fun _ _ _ _ e hG hH ↦ hG (hX e.symm hH)
@@ -117,28 +142,35 @@ lemma IsGraphClass.compl {X : GraphClass} (hX : IsGraphClass X) : IsGraphClass X
 induced subgraphs. -/
 def IsHereditaryGraphClass (X : GraphClass) : Prop :=
   IsGraphClass X ∧ ∀ ⦃V : Type⦄ (G : SimpleGraph V) (s : Set V), X G → X (G.induce s)
+
 lemma isHereditaryGraphClass_def (X : GraphClass) :
     IsHereditaryGraphClass X ↔
       IsGraphClass X ∧ ∀ ⦃V : Type⦄ (G : SimpleGraph V) (s : Set V), X G → X (G.induce s) :=
   Iff.rfl
+
 lemma IsHereditaryGraphClass.isGraphClass {X : GraphClass} (hX : IsHereditaryGraphClass X) :
     IsGraphClass X := hX.1
+
 lemma IsHereditaryGraphClass.induce {X : GraphClass} (hX : IsHereditaryGraphClass X)
     {V : Type} (G : SimpleGraph V) (s : Set V) (hG : X G) : X (G.induce s) := hX.2 G s hG
+
 /-- A hereditary graph class is closed downward under induced embeddings. -/
 lemma IsHereditaryGraphClass.of_embedding {X : GraphClass} (hX : IsHereditaryGraphClass X)
     {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (f : H ↪g G) (hG : X G) : X H :=
   hX.1 (⟨Equiv.ofInjective f f.injective, fun {_ _} ↦ f.map_rel_iff'⟩ :
     H ≃g G.induce (Set.range f)).symm (hX.2 G (Set.range f) hG)
+
 /-- A hereditary graph class is closed downward under induced-subgraph containment `⊴`. -/
 lemma IsHereditaryGraphClass.of_isIndContained {X : GraphClass} (hX : IsHereditaryGraphClass X)
     {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (h : H ⊴ G) (hG : X G) : X H :=
   let ⟨f⟩ := h; hX.of_embedding f hG
+
 /-- The union of two hereditary graph classes is hereditary. -/
 lemma IsHereditaryGraphClass.union {X Y : GraphClass} (hX : IsHereditaryGraphClass X)
     (hY : IsHereditaryGraphClass Y) : IsHereditaryGraphClass (X.union Y) :=
   ⟨hX.1.union hY.1, fun _ G s h ↦ h.elim (fun hG ↦ Or.inl (hX.2 G s hG))
     (fun hG ↦ Or.inr (hY.2 G s hG))⟩
+
 /-- The intersection of two hereditary graph classes is hereditary. -/
 lemma IsHereditaryGraphClass.inter {X Y : GraphClass} (hX : IsHereditaryGraphClass X)
     (hY : IsHereditaryGraphClass Y) : IsHereditaryGraphClass (X.inter Y) :=
@@ -148,9 +180,11 @@ lemma IsHereditaryGraphClass.inter {X Y : GraphClass} (hX : IsHereditaryGraphCla
 subgraph. -/
 def FreeGraphClass (F : GraphClass) : GraphClass :=
   fun ⦃_⦄ G ↦ ∀ ⦃W : Type⦄ (H : SimpleGraph W), F H → G.IsInducedSubgraphFree H
+
 lemma freeGraphClass_def (F : GraphClass) :
     FreeGraphClass F =
       fun ⦃_⦄ G ↦ ∀ ⦃W : Type⦄ (H : SimpleGraph W), F H → G.IsInducedSubgraphFree H := rfl
+
 @[simp, grind =] lemma freeGraphClass_apply (F : GraphClass) {V : Type} (G : SimpleGraph V) :
     FreeGraphClass F G ↔ ∀ ⦃W : Type⦄ (H : SimpleGraph W), F H → G.IsInducedSubgraphFree H :=
   Iff.rfl
@@ -223,52 +257,67 @@ private lemma finite_simpleGraph {V : Type*} [Finite V] : Finite (SimpleGraph V)
 
 /-- The set $\mathcal{X}_n$ of labeled simple graphs on `Fin n` belonging to a graph class `X`. -/
 def labeledGraphsInClass (X : GraphClass) (n : ℕ) : Set (SimpleGraph (Fin n)) := {G | X G}
+
 lemma labeledGraphsInClass_def (X : GraphClass) (n : ℕ) :
     labeledGraphsInClass X n = {G | X G} := rfl
+
 @[simp, grind =] lemma mem_labeledGraphsInClass {X : GraphClass} {n : ℕ}
     {G : SimpleGraph (Fin n)} : G ∈ labeledGraphsInClass X n ↔ X G := Iff.rfl
+
 lemma finite_labeledGraphsInClass (X : GraphClass) (n : ℕ) :
     (labeledGraphsInClass X n).Finite :=
   have : Finite (SimpleGraph (Fin n)) := finite_simpleGraph; Set.toFinite _
+
 lemma labeledGraphsInClass_mono {X Y : GraphClass} (hXY : X.Subset Y) (n : ℕ) :
     labeledGraphsInClass X n ⊆ labeledGraphsInClass Y n := fun G hG ↦ hXY G hG
+
 lemma labeledGraphsInClass_union (X Y : GraphClass) (n : ℕ) :
     labeledGraphsInClass (X.union Y) n =
       labeledGraphsInClass X n ∪ labeledGraphsInClass Y n := rfl
+
 /-- The **labeled speed** $|\mathcal{X}_n|$ of a graph class `X`: the number of labeled simple
 graphs on `Fin n` belonging to `X`. -/
 noncomputable def classSpeed (X : GraphClass) (n : ℕ) : ℕ := (labeledGraphsInClass X n).ncard
+
 lemma classSpeed_def (X : GraphClass) (n : ℕ) :
     classSpeed X n = (labeledGraphsInClass X n).ncard := rfl
+
 lemma classSpeed_eq_natCard (X : GraphClass) (n : ℕ) :
     classSpeed X n = Nat.card (labeledGraphsInClass X n) := by
   rw [classSpeed_def, Nat.card_coe_set_eq]
+
 lemma classSpeed_mono {X Y : GraphClass} (hXY : X.Subset Y) (n : ℕ) :
     classSpeed X n ≤ classSpeed Y n :=
   Set.ncard_le_ncard (labeledGraphsInClass_mono hXY n) (finite_labeledGraphsInClass Y n)
+
 lemma classSpeed_union_le (X Y : GraphClass) (n : ℕ) :
     classSpeed (X.union Y) n ≤ classSpeed X n + classSpeed Y n := by
   rw [classSpeed_def, labeledGraphsInClass_union]; exact Set.ncard_union_le _ _
+
 lemma classSpeed_le_of_injective {X : GraphClass} {n : ℕ} {α : Type*} [Finite α]
     (f : labeledGraphsInClass X n → α) (hf : Function.Injective f) :
     classSpeed X n ≤ Nat.card α :=
   classSpeed_eq_natCard X n ▸ Nat.card_le_card_of_injective f hf
+
 lemma classSpeed_one_le_one (X : GraphClass) : classSpeed X 1 ≤ 1 := by
   have : Subsingleton (SimpleGraph (Fin 1)) :=
     ⟨fun G H ↦ by ext u v; cases Subsingleton.elim u v; simp⟩
   exact (classSpeed_le_of_injective (fun _ : labeledGraphsInClass X 1 ↦ ())
     fun _ _ _ ↦ Subtype.ext (Subsingleton.elim _ _)).trans_eq Nat.card_unique
+
 /-- On `Fin n`, there are at most two graphs in the class of cliques and independent sets. -/
 theorem classSpeed_cliqueOrIndepClass_le_two (n : ℕ) :
     classSpeed GraphClass.cliqueOrIndepClass n ≤ 2 :=
   (Set.ncard_le_ncard (t := {(⊤ : SimpleGraph (Fin n)), ⊥}) (fun _ hG ↦ hG) (Set.toFinite _)).trans
     ((Set.ncard_insert_le _ _).trans_eq (by simp))
+
 /-- A graph class `X` has **at most factorial speed** ($\log |\mathcal{X}_n| = O(n \log n)$) if
 there exists $C \ge 0$ such that for all $n \ge 1$,
 $\log |\mathcal{X}_n| \le C \, n \log n + C$. -/
 def HasAtMostFactorialSpeed (X : GraphClass) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
     Real.log (classSpeed X n : ℝ) ≤ C * (n : ℝ) * Real.log (n : ℝ) + C
+
 lemma hasAtMostFactorialSpeed_def (X : GraphClass) :
     HasAtMostFactorialSpeed X ↔
       ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 1 ≤ n →
@@ -374,11 +423,13 @@ theorem hasAtMostFactorialSpeed_of_injective_encoding.{u} {X : GraphClass} (A B 
   obtain ⟨α, _, f, hf, hcard⟩ := henc n hn
   exact (classSpeed_le_of_injective f hf).trans
     (hcard.trans (Nat.pow_le_pow_left (Nat.mul_le_mul_right n (le_max_left A 1)) _))
+
 /-- At-most-factorial speed is downward closed under inclusion of graph classes. -/
 theorem HasAtMostFactorialSpeed.mono {X Y : GraphClass} (hY : HasAtMostFactorialSpeed Y)
     (hXY : X.Subset Y) : HasAtMostFactorialSpeed X := by
   rw [hasAtMostFactorialSpeed_iff_exists_nat_pow_bound] at hY ⊢
   obtain ⟨C, hC, h⟩ := hY; exact ⟨C, hC, fun n hn ↦ (classSpeed_mono hXY n).trans (h n hn)⟩
+
 /-- The union of two graph classes of at most factorial speed has at most factorial speed. -/
 theorem HasAtMostFactorialSpeed.union {X Y : GraphClass} (hX : HasAtMostFactorialSpeed X)
     (hY : HasAtMostFactorialSpeed Y) : HasAtMostFactorialSpeed (X.union Y) := by
@@ -399,6 +450,7 @@ theorem HasAtMostFactorialSpeed.union {X Y : GraphClass} (hX : HasAtMostFactoria
     _ ≤ 2 ^ (C * n) * (C * n) ^ (C * n) := Nat.mul_le_mul_right _
         ((Nat.pow_one 2).symm.trans_le (Nat.pow_le_pow_right (by omega) hCn1))
     _ = (2 * C * n) ^ (C * n) := by rw [← Nat.mul_pow, Nat.mul_assoc]
+
 /-- The class of cliques and independent sets has at most factorial speed. -/
 theorem hasAtMostFactorialSpeed_cliqueOrIndepClass :
     HasAtMostFactorialSpeed GraphClass.cliqueOrIndepClass := by
@@ -406,6 +458,7 @@ theorem hasAtMostFactorialSpeed_cliqueOrIndepClass :
   refine ⟨2, 1, by omega, fun n hn ↦ (classSpeed_cliqueOrIndepClass_le_two n).trans <|
     (Nat.le_mul_of_pos_right 2 hn).trans <|
       (Nat.pow_one _).symm.trans_le (Nat.pow_le_pow_right (by omega) (by omega))⟩
+
 private lemma sq_lt_two_pow_of_five_le : ∀ t : ℕ, 5 ≤ t → t * t < 2 ^ t := fun t ht ↦ by
   induction t, ht using Nat.le_induction with
   | base => decide
@@ -413,12 +466,14 @@ private lemma sq_lt_two_pow_of_five_le : ∀ t : ℕ, 5 ≤ t → t * t < 2 ^ t 
     calc (k + 1) * (k + 1) < 2 * (k * k) := by nlinarith
       _ < 2 * 2 ^ k := Nat.mul_lt_mul_of_pos_left ih (by omega)
       _ = 2 ^ (k + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
+
 private def bipMatrixGraph {k : ℕ} (M : Fin k → Fin k → Bool) : SimpleGraph (Fin (2 * k)) where
   Adj u v :=
     (∃ (hu : u.1 < k) (hv : k ≤ v.1), M ⟨u.1, hu⟩ ⟨v.1 - k, by omega⟩ = true) ∨
     (∃ (hv : v.1 < k) (hu : k ≤ u.1), M ⟨v.1, hv⟩ ⟨u.1 - k, by omega⟩ = true)
   symm := ⟨fun _ _ h ↦ h.elim Or.inr Or.inl⟩
   loopless := ⟨fun _ h ↦ by rcases h with ⟨h1, h2, _⟩ | ⟨h1, h2, _⟩ <;> omega⟩
+
 private lemma bipMatrixGraph_adj_iff {k : ℕ} (M : Fin k → Fin k → Bool) (i j : Fin k) :
     (bipMatrixGraph M).Adj ⟨i.1, by omega⟩ ⟨k + j.1, by omega⟩ ↔ M i j = true := by
   simp only [bipMatrixGraph]
@@ -427,6 +482,7 @@ private lemma bipMatrixGraph_adj_iff {k : ℕ} (M : Fin k → Fin k → Bool) (i
   rintro (⟨_, _, h⟩ | ⟨hlt, _, _⟩)
   · simpa [Nat.add_sub_cancel_left] using h
   · omega
+
 /-- The class of all simple graphs does not have at most factorial speed. -/
 theorem not_hasAtMostFactorialSpeed_univ : ¬ HasAtMostFactorialSpeed (fun ⦃_⦄ _ ↦ True) := by
   rw [hasAtMostFactorialSpeed_iff_exists_nat_pow_bound]
@@ -476,48 +532,60 @@ def IsGraphCovering (G : SimpleGraph V) (V_i : ι → Set V)
   (⋃ i, V_i i) = Set.univ ∧
     ∀ u v : V, G.Adj u v ↔
       ∃ (i : ι) (hu : u ∈ V_i i) (hv : v ∈ V_i i), (H_i i).Adj ⟨u, hu⟩ ⟨v, hv⟩
+
 lemma isGraphCovering_def (G : SimpleGraph V) (V_i : ι → Set V) (H_i : ∀ i, SimpleGraph (V_i i)) :
     IsGraphCovering G V_i H_i ↔
       (⋃ i, V_i i) = Set.univ ∧
         ∀ u v : V, G.Adj u v ↔
           ∃ (i : ι) (hu : u ∈ V_i i) (hv : v ∈ V_i i), (H_i i).Adj ⟨u, hu⟩ ⟨v, hv⟩ := Iff.rfl
+
 lemma IsGraphCovering.iUnion_eq_univ {G : SimpleGraph V} {V_i : ι → Set V}
     {H_i : ∀ i, SimpleGraph (V_i i)} (h : IsGraphCovering G V_i H_i) :
     (⋃ i, V_i i) = Set.univ := h.1
+
 lemma IsGraphCovering.adj_iff {G : SimpleGraph V} {V_i : ι → Set V}
     {H_i : ∀ i, SimpleGraph (V_i i)} (h : IsGraphCovering G V_i H_i) (u v : V) :
     G.Adj u v ↔ ∃ (i : ι) (hu : u ∈ V_i i) (hv : v ∈ V_i i), (H_i i).Adj ⟨u, hu⟩ ⟨v, hv⟩ := h.2 u v
+
 lemma IsGraphCovering.exists_mem {G : SimpleGraph V} {V_i : ι → Set V}
     {H_i : ∀ i, SimpleGraph (V_i i)} (h : IsGraphCovering G V_i H_i) (v : V) :
     ∃ i : ι, v ∈ V_i i := Set.mem_iUnion.mp (h.1.symm ▸ Set.mem_univ v)
+
 /-- A set family `V_i : ι → Set V` is **`c`-vertex-bounded** if every vertex `v : V` belongs to
 finitely many members of the family and to at most `c` members in total. -/
 def IsVertexBoundedFamily (V_i : ι → Set V) (c : ℕ) : Prop :=
   ∀ v : V, {i : ι | v ∈ V_i i}.Finite ∧ {i : ι | v ∈ V_i i}.ncard ≤ c
+
 lemma isVertexBoundedFamily_def (V_i : ι → Set V) (c : ℕ) :
     IsVertexBoundedFamily V_i c ↔
       ∀ v : V, {i : ι | v ∈ V_i i}.Finite ∧ {i : ι | v ∈ V_i i}.ncard ≤ c := Iff.rfl
+
 /-- Over a finite index type `ι`, `IsVertexBoundedFamily V_i c` simplifies to the `ncard` bound
 alone. -/
 lemma isVertexBoundedFamily_iff_of_finite [Finite ι] (V_i : ι → Set V) (c : ℕ) :
     IsVertexBoundedFamily V_i c ↔ ∀ v : V, {i : ι | v ∈ V_i i}.ncard ≤ c :=
   ⟨fun h v ↦ (h v).2, fun h v ↦ ⟨Set.toFinite _, h v⟩⟩
+
 lemma IsVertexBoundedFamily.mono {V_i : ι → Set V} {c₁ c₂ : ℕ}
     (h : IsVertexBoundedFamily V_i c₁) (hle : c₁ ≤ c₂) : IsVertexBoundedFamily V_i c₂ :=
   fun v ↦ ⟨(h v).1, (h v).2.trans hle⟩
+
 /-- A covering `(V_i, H_i)` of `G` is **locally `c`-bounded** if it is a graph covering and every
 vertex belongs to at most `c` pieces. -/
 def IsLocallyBoundedCovering (G : SimpleGraph V) (V_i : ι → Set V)
     (H_i : ∀ i, SimpleGraph (V_i i)) (c : ℕ) : Prop :=
   IsGraphCovering G V_i H_i ∧ IsVertexBoundedFamily V_i c
+
 lemma isLocallyBoundedCovering_def (G : SimpleGraph V) (V_i : ι → Set V)
     (H_i : ∀ i, SimpleGraph (V_i i)) (c : ℕ) :
     IsLocallyBoundedCovering G V_i H_i c ↔
       IsGraphCovering G V_i H_i ∧ IsVertexBoundedFamily V_i c := Iff.rfl
+
 lemma IsLocallyBoundedCovering.mono {G : SimpleGraph V} {V_i : ι → Set V}
     {H_i : ∀ i, SimpleGraph (V_i i)} {c₁ c₂ : ℕ}
     (h : IsLocallyBoundedCovering G V_i H_i c₁) (hle : c₁ ≤ c₂) :
     IsLocallyBoundedCovering G V_i H_i c₂ := ⟨h.1, h.2.mono hle⟩
+
 /-- The **induced bipartite subgraph** $G[A, B]$ on vertex set $A \cup B$, keeping precisely the
 edges of `G` with one endpoint in `A` and the other in `B`. -/
 def inducedBipartite (G : SimpleGraph V) (A B : Set V) : SimpleGraph (A ∪ B : Set V) where
@@ -525,10 +593,12 @@ def inducedBipartite (G : SimpleGraph V) (A B : Set V) : SimpleGraph (A ∪ B : 
   symm := ⟨fun _ _ h ↦
     ⟨h.1.symm, h.2.elim (fun ⟨ha, hb⟩ ↦ Or.inr ⟨hb, ha⟩) (fun ⟨hb, ha⟩ ↦ Or.inl ⟨ha, hb⟩)⟩⟩
   loopless := ⟨fun _ h ↦ G.loopless.irrefl _ h.1⟩
+
 @[simp, grind =] lemma inducedBipartite_adj (G : SimpleGraph V) (A B : Set V)
     (x y : (A ∪ B : Set V)) :
     (G.inducedBipartite A B).Adj x y ↔
       G.Adj x.1 y.1 ∧ ((x.1 ∈ A ∧ y.1 ∈ B) ∨ (x.1 ∈ B ∧ y.1 ∈ A)) := Iff.rfl
+
 /-- Symmetry isomorphism $G[A, B] \cong G[B, A]$ for induced bipartite subgraphs. -/
 def inducedBipartiteCommIso (G : SimpleGraph V) (A B : Set V) :
     G.inducedBipartite A B ≃g G.inducedBipartite B A where
@@ -537,30 +607,39 @@ def inducedBipartiteCommIso (G : SimpleGraph V) (A B : Set V) :
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := fun {x y} ↦ by simp only [Equiv.coe_fn_mk, inducedBipartite_adj, or_comm]
+
 @[simp] lemma inducedBipartiteCommIso_apply (G : SimpleGraph V) (A B : Set V)
     (x : (A ∪ B : Set V)) : (G.inducedBipartiteCommIso A B x).1 = x.1 := rfl
+
 @[simp] lemma inducedBipartiteCommIso_symm_apply (G : SimpleGraph V) (A B : Set V)
     (x : (B ∪ A : Set V)) : ((G.inducedBipartiteCommIso A B).symm x).1 = x.1 := rfl
+
 /-- The index type for the canonical covering associated with a `T`-part vertex partition: the
 `T` diagonal parts `Sum.inl i` and the $\binom{T}{2}$ ordered pairs `Sum.inr ⟨(i, j), hij⟩`. -/
 abbrev PartitionCoverIdx (T : ℕ) : Type := Fin T ⊕ {p : Fin T × Fin T // p.1 < p.2}
+
 /-- The vertex-set family associated with a `T`-part vertex partition `P`. -/
 def partitionCoverSets {T : ℕ} (P : Fin T → Set V) : PartitionCoverIdx T → Set V
   | Sum.inl i => P i
   | Sum.inr p => P p.1.1 ∪ P p.1.2
+
 @[simp, grind =] lemma partitionCoverSets_inl {T : ℕ} (P : Fin T → Set V) (i : Fin T) :
     partitionCoverSets P (Sum.inl i) = P i := rfl
+
 @[simp, grind =] lemma partitionCoverSets_inr {T : ℕ} (P : Fin T → Set V)
     (p : {p : Fin T × Fin T // p.1 < p.2}) :
     partitionCoverSets P (Sum.inr p) = P p.1.1 ∪ P p.1.2 := rfl
+
 /-- The covering graphs associated with a `T`-part vertex partition `P`: `G.induce (P i)` on
 each part and `G.inducedBipartite (P i) (P j)` between each pair `i < j`. -/
 def partitionCoverGraphs {T : ℕ} (G : SimpleGraph V) (P : Fin T → Set V) :
     ∀ idx : PartitionCoverIdx T, SimpleGraph (partitionCoverSets P idx)
   | Sum.inl i => G.induce (P i)
   | Sum.inr p => G.inducedBipartite (P p.1.1) (P p.1.2)
+
 @[simp] lemma partitionCoverGraphs_inl {T : ℕ} (G : SimpleGraph V) (P : Fin T → Set V) (i : Fin T) :
     partitionCoverGraphs G P (Sum.inl i) = G.induce (P i) := rfl
+
 @[simp] lemma partitionCoverGraphs_inr {T : ℕ} (G : SimpleGraph V) (P : Fin T → Set V)
     (p : {p : Fin T × Fin T // p.1 < p.2}) :
     partitionCoverGraphs G P (Sum.inr p) = G.inducedBipartite (P p.1.1) (P p.1.2) := rfl
@@ -627,6 +706,7 @@ section LocallyBoundedCoveringTheorem
 
 private def decodeCoverSet {n c : ℕ} (assign : Fin n × Fin c → Option (Fin (c * n)))
     (k : Fin (c * n)) : Set (Fin n) := {v : Fin n | ∃ j : Fin c, assign (v, j) = some k}
+
 private lemma sum_ncard_decodeCoverSet_le {n c : ℕ}
     (assign : Fin n × Fin c → Option (Fin (c * n))) :
     ∑ k : Fin (c * n), (decodeCoverSet assign k).ncard ≤ c * n := by
@@ -643,9 +723,11 @@ private lemma sum_ncard_decodeCoverSet_le {n c : ℕ}
     exact Finset.mem_image.mpr ⟨j, Finset.mem_univ j, hj⟩
   exact (Finset.card_image_of_injective S (Option.some_injective _)).symm.trans_le <|
     (Finset.card_le_card himg).trans (Finset.card_image_le.trans_eq (Finset.card_fin c))
+
 private noncomputable def canonSetEquivFin {n : ℕ} (s : Set (Fin n)) : s ≃ Fin s.ncard := by
   classical
   exact Fintype.equivFinOfCardEq (by rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq])
+
 private noncomputable def transportCoverGraph {Y : GraphClass} (hY : IsGraphClass Y) {n : ℕ}
     {s t : Set (Fin n)} (hst : s = t) (H : SimpleGraph t) (hH : Y H) :
     labeledGraphsInClass Y s.ncard :=
@@ -653,6 +735,7 @@ private noncomputable def transportCoverGraph {Y : GraphClass} (hY : IsGraphClas
     (⟨fun x ↦ ⟨x.1, hst.symm ▸ x.2⟩, fun x ↦ ⟨x.1, hst ▸ x.2⟩,
       fun _ ↦ rfl, fun _ ↦ rfl⟩ : t ≃ s).trans (canonSetEquivFin s)
   ⟨H.comap eSet.symm, hY (Iso.comap eSet.symm H).symm hH⟩
+
 private lemma transportCoverGraph_adj {Y : GraphClass} (hY : IsGraphClass Y) {n : ℕ}
     {s t : Set (Fin n)} (hst : s = t) (H : SimpleGraph t) (hH : Y H) {u v : Fin n}
     (hu : u ∈ s) (hv : v ∈ s) :
@@ -660,23 +743,29 @@ private lemma transportCoverGraph_adj {Y : GraphClass} (hY : IsGraphClass Y) {n 
         (canonSetEquivFin s ⟨v, hv⟩) ↔ H.Adj ⟨u, hst ▸ hu⟩ ⟨v, hst ▸ hv⟩ := by
   simp only [transportCoverGraph, comap_adj, Equiv.symm_trans_apply, Equiv.symm_apply_apply,
     Equiv.coe_fn_symm_mk]
+
 private abbrev CoverPieceCode (Y : GraphClass) (m : ℕ) : Type :=
   {g : Option (labeledGraphsInClass Y m) // m = 0 ↔ g = none}
+
 private abbrev CoverCode (Y : GraphClass) (n c : ℕ) : Type :=
   Σ assign : (Fin n × Fin c → Option (Fin (c * n))),
     ∀ k : Fin (c * n), CoverPieceCode Y (decodeCoverSet assign k).ncard
+
 private lemma finite_coverPieceCode (Y : GraphClass) (m : ℕ) : Finite (CoverPieceCode Y m) :=
   have : Finite (labeledGraphsInClass Y m) := (finite_labeledGraphsInClass Y m).to_subtype
   inferInstance
+
 private lemma finite_coverCode (Y : GraphClass) (n c : ℕ) : Finite (CoverCode Y n c) := by
   have : ∀ assign : Fin n × Fin c → Option (Fin (c * n)),
       Finite (∀ k : Fin (c * n), CoverPieceCode Y (decodeCoverSet assign k).ncard) := fun _ ↦ by
     have : ∀ m, Finite (CoverPieceCode Y m) := finite_coverPieceCode Y; infer_instance
   infer_instance
+
 private lemma natCard_coverPieceCode_zero (Y : GraphClass) : Nat.card (CoverPieceCode Y 0) = 1 :=
   have : Unique (CoverPieceCode Y 0) :=
     { default := ⟨none, by simp⟩, uniq := fun ⟨_, hg⟩ ↦ Subtype.ext (hg.mp rfl) }
   Nat.card_unique
+
 private lemma natCard_coverPieceCode_le_of_ne_zero (Y : GraphClass) {m : ℕ} (hm : m ≠ 0) :
     Nat.card (CoverPieceCode Y m) ≤ classSpeed Y m := by
   have : Finite (labeledGraphsInClass Y m) := (finite_labeledGraphsInClass Y m).to_subtype
@@ -689,6 +778,7 @@ private lemma natCard_coverPieceCode_le_of_ne_zero (Y : GraphClass) {m : ℕ} (h
       | none => exact False.elim (hm (hg₂.mpr rfl))
       | some _ => exact Subtype.ext (congrArg some heq)
   exact classSpeed_eq_natCard Y m ▸ Nat.card_le_card_of_injective f hf
+
 private noncomputable def decodeCoverAdj {Y : GraphClass} {n c : ℕ}
     (code : CoverCode Y n c) (u v : Fin n) : Prop :=
   ∃ (k : Fin (c * n)) (hu : u ∈ decodeCoverSet code.1 k) (hv : v ∈ decodeCoverSet code.1 k)
@@ -696,6 +786,7 @@ private noncomputable def decodeCoverAdj {Y : GraphClass} {n c : ℕ}
       (code.2 k).1 = some H ∧
         H.1.Adj (canonSetEquivFin (decodeCoverSet code.1 k) ⟨u, hu⟩)
           (canonSetEquivFin (decodeCoverSet code.1 k) ⟨v, hv⟩)
+
 private lemma natCard_coverCode_le {Y : GraphClass} {C c n : ℕ} (hC : 1 ≤ C) (hc : 1 ≤ c)
     (hn : 1 ≤ n) (hY_bound : ∀ m : ℕ, 1 ≤ m → classSpeed Y m ≤ (C * m) ^ (C * m)) :
     Nat.card (CoverCode Y n c) ≤ (((c + 1) * C) * n) ^ ((c + C * c) * n) := by
@@ -743,6 +834,7 @@ private lemma natCard_coverCode_le {Y : GraphClass} {C c n : ℕ} (hC : 1 ≤ C)
     _ ≤ ((c + 1) * C * n) ^ (c * n) * ((c + 1) * C * n) ^ (C * (c * n)) :=
         Nat.mul_le_mul (Nat.pow_le_pow_left h1 _) (Nat.pow_le_pow_left h2 _)
     _ = ((c + 1) * C * n) ^ ((c + C * c) * n) := by rw [← Nat.pow_add]; congr 1; ring
+
 private lemma exists_fin_covering {Y : GraphClass} (hY : IsGraphClass Y) {n c : ℕ}
     {G : SimpleGraph (Fin n)} {ι : Type} [Finite ι]
     (V_i : ι → Set (Fin n)) (H_i : ∀ i, SimpleGraph (V_i i))
@@ -816,6 +908,7 @@ private lemma exists_fin_covering {Y : GraphClass} (hY : IsGraphClass Y) {n c : 
       exact hAdjEq hch.symm hadj
     · rintro ⟨k, hu, hv, hadj⟩; have hex := hex_of_mem hu
       simp only [K, hex, dite_true, comap_adj] at hadj; exact ⟨(Classical.choose hex).1, _, _, hadj⟩
+
 private lemma exists_coverCode_of_fin_covering {Y : GraphClass} (hY : IsGraphClass Y) {n c : ℕ}
     {G : SimpleGraph (Fin n)} (W : Fin (c * n) → Set (Fin n)) (K : ∀ k, SimpleGraph (W k))
     (hWv : ∀ v : Fin n, {k : Fin (c * n) | v ∈ W k}.ncard ≤ c)
@@ -943,12 +1036,14 @@ theorem isLocallyBoundedCovering_self {V : Type*} (G : SimpleGraph V) :
   rw [isVertexBoundedFamily_iff_of_finite]; intro v
   have hset : {i : Unit | v ∈ (Set.univ : Set V)} = Set.univ := by ext; simp
   rw [hset, Set.ncard_univ, Nat.card_unique]
+
 /-- Concrete nontrivial witness: the complete graph on `Fin 2` admits a locally `1`-bounded
 covering. -/
 theorem isLocallyBoundedCovering_top_fin_two :
     IsLocallyBoundedCovering (⊤ : SimpleGraph (Fin 2)) (fun _ : Unit ↦ Set.univ)
       (fun _ ↦ (⊤ : SimpleGraph (Fin 2)).induce Set.univ) 1 :=
   isLocallyBoundedCovering_self (⊤ : SimpleGraph (Fin 2))
+
 /-- Non-tautology witness: covering the complete graph on `Fin 2` by two full copies is a valid
 graph covering that fails to be locally `1`-bounded. -/
 theorem not_isLocallyBoundedCovering_top_fin_two_two_univ_one :

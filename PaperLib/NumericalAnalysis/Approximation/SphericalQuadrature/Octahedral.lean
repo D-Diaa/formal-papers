@@ -99,7 +99,9 @@ theorem card_signedPerm_three : Fintype.card (SignedPerm 3) = 48 := by
   rw [card_signedPerm]; norm_num
 
 private lemma perm_symm_one : (1 : Equiv.Perm (Fin n)).symm = 1 := rfl
+
 private lemma perm_symm_mul (a b : Equiv.Perm (Fin n)) : (a * b).symm = b.symm * a.symm := rfl
+
 private lemma perm_symm_inv (a : Equiv.Perm (Fin n)) : a⁻¹.symm = a := rfl
 
 /-- Group structure on `SignedPerm n` realizing
@@ -123,13 +125,20 @@ instance instGroup (n : ℕ) : Group (SignedPerm n) where
     rw [perm_symm_inv, Bool.xor_self])
 
 @[simp] theorem one_perm : (1 : SignedPerm n).perm = 1 := rfl
+
 @[simp] theorem one_signs (i : Fin n) : (1 : SignedPerm n).signs i = false := rfl
+
 @[simp] theorem mul_perm (g h : SignedPerm n) : (g * h).perm = g.perm * h.perm := rfl
+
 @[simp] theorem mul_signs (g h : SignedPerm n) (i : Fin n) :
     (g * h).signs i = Bool.xor (g.signs i) (h.signs (g.perm.symm i)) := rfl
+
 @[simp] theorem inv_perm (g : SignedPerm n) : g⁻¹.perm = g.perm⁻¹ := rfl
+
 @[simp] theorem inv_signs (g : SignedPerm n) (i : Fin n) : g⁻¹.signs i = g.signs (g.perm i) := rfl
+
 @[simp] theorem sign_one (i : Fin n) : (1 : SignedPerm n).sign i = 1 := by simp [sign_def]
+
 @[simp] theorem sign_inv (g : SignedPerm n) (i : Fin n) : g⁻¹.sign i = g.sign (g.perm i) := rfl
 
 /-- Multiplicative cocycle law for coordinate signs under composition of signed permutations. -/
@@ -143,8 +152,10 @@ theorem sign_mul (g h : SignedPerm n) (i : Fin n) :
 def ofPerm (σ : Equiv.Perm (Fin n)) : SignedPerm n := ⟨σ, fun _ ↦ false⟩
 
 @[simp] theorem ofPerm_perm (σ : Equiv.Perm (Fin n)) : (ofPerm σ).perm = σ := rfl
+
 @[simp] theorem ofPerm_signs (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     (ofPerm σ).signs i = false := rfl
+
 @[simp] theorem ofPerm_sign (σ : Equiv.Perm (Fin n)) (i : Fin n) : (ofPerm σ).sign i = 1 := by
   simp [sign_def]
 
@@ -158,7 +169,9 @@ def ofPermHom (n : ℕ) : Equiv.Perm (Fin n) →* SignedPerm n where
 def coordFlip (i : Fin n) : SignedPerm n := ⟨1, fun j ↦ decide (j = i)⟩
 
 @[simp] theorem coordFlip_perm (i : Fin n) : (coordFlip i).perm = 1 := rfl
+
 @[simp] theorem coordFlip_signs (i j : Fin n) : (coordFlip i).signs j = decide (j = i) := rfl
+
 @[simp] theorem coordFlip_mul_self (i : Fin n) : coordFlip i * coordFlip i = 1 := by
   ext j <;> simp [perm_symm_one]
 
@@ -192,15 +205,18 @@ noncomputable def toLinearIsometryEquiv (g : SignedPerm n) :
 @[simp] theorem toLinearIsometryEquiv_apply_apply (g : SignedPerm n)
     (v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     g.toLinearIsometryEquiv v i = g.sign i * v (g.perm.symm i) := rfl
+
 @[simp] theorem toLinearIsometryEquiv_one :
     (1 : SignedPerm n).toLinearIsometryEquiv = LinearIsometryEquiv.refl ℝ _ := by
   ext v i; simp [perm_symm_one]
+
 @[simp] theorem toLinearIsometryEquiv_mul (g h : SignedPerm n) :
     (g * h).toLinearIsometryEquiv = g.toLinearIsometryEquiv * h.toLinearIsometryEquiv := by
   ext v i
   rw [LinearIsometryEquiv.coe_mul, Function.comp_apply, toLinearIsometryEquiv_apply_apply,
     toLinearIsometryEquiv_apply_apply, toLinearIsometryEquiv_apply_apply, mul_perm, sign_mul,
     perm_symm_mul, Equiv.Perm.mul_apply, mul_assoc]
+
 @[simp] theorem toLinearIsometryEquiv_inv (g : SignedPerm n) :
     g⁻¹.toLinearIsometryEquiv = g.toLinearIsometryEquiv.symm := by
   ext v i; change g⁻¹.sign i * v (g⁻¹.perm.symm i) = g.sign (g.perm i) * v (g.perm i)
@@ -269,10 +285,12 @@ noncomputable def toSphereEquiv (g : SignedPerm n) (r : ℝ) :
 @[simp] theorem coe_toSphereEquiv_apply (g : SignedPerm n) (r : ℝ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) r) :
     (g.toSphereEquiv r x : EuclideanSpace ℝ (Fin n)) = g.toLinearIsometryEquiv x := rfl
+
 @[simp] theorem toSphereEquiv_symm (g : SignedPerm n) (r : ℝ) :
     (g.toSphereEquiv r).symm = g⁻¹.toSphereEquiv r := by
   ext x i; change (g.toLinearIsometryEquiv.symm x.1) i = (g⁻¹.toLinearIsometryEquiv x.1) i
   rw [toLinearIsometryEquiv_inv]
+
 @[simp] theorem toSphereEquiv_one (r : ℝ) :
     (1 : SignedPerm n).toSphereEquiv r = Equiv.refl _ := by ext x i; simp
 
@@ -327,6 +345,7 @@ theorem toMatrix_mulVec (g : SignedPerm n) (x : Fin n → ℝ) :
 @[simp] theorem toMatrix_one : (1 : SignedPerm n).toMatrix = 1 := by
   rw [toMatrix, one_perm, map_one, Matrix.mul_one]
   ext i j; simp [Matrix.diagonal_apply, Matrix.one_apply]
+
 @[simp] theorem toMatrix_mul (g h : SignedPerm n) :
     (g * h).toMatrix = g.toMatrix * h.toMatrix := by
   ext i j
@@ -335,6 +354,7 @@ theorem toMatrix_mulVec (g : SignedPerm n) (x : Fin n → ℝ) :
     rw [← Matrix.mulVec_mulVec, toMatrix_mulVec, toMatrix_mulVec, toMatrix_mulVec]
     simp only [sign_mul, mul_perm, perm_symm_mul, Equiv.Perm.mul_apply, mul_assoc]
   simpa [Matrix.mulVec_single_one] using hvec
+
 @[simp] theorem toMatrix_transpose (g : SignedPerm n) : g.toMatrixᵀ = g⁻¹.toMatrix := by
   ext i j
   rw [Matrix.transpose_apply, toMatrix_apply, toMatrix_apply, inv_perm, perm_symm_inv, sign_inv]

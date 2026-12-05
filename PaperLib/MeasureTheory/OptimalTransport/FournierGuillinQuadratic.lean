@@ -188,9 +188,13 @@ end IntegrabilityAndDirac
 section PlanarDyadicShell
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev ann (k : ℕ) : Set R2 := fournierGuillinAnnulus 2 k
+
 private abbrev cube (k : ℕ) : Set R2 := fournierGuillinCube 2 k
+
 private abbrev cell (k ℓ : ℕ) (F : Fin 2 → Fin (2 ^ ℓ)) : Set R2 := fournierGuillinCell 2 k ℓ F
+
 private abbrev emp {ι : Type*} [Fintype ι] [Nonempty ι] (x : ι → R2) : Measure R2 :=
   (TauCeti.Probability.empiricalMeasureOfFintype x : Measure R2)
 

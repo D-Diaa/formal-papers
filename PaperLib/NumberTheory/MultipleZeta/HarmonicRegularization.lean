@@ -496,6 +496,7 @@ lemma hoffmanStufflePowY_def (j : ℕ) :
       | k + 1 => hoffmanStuffle (hoffmanStufflePowY k) hoffmanY := by cases j <;> rfl
 
 @[simp, grind =] theorem hoffmanStufflePowY_zero : hoffmanStufflePowY 0 = 1 := rfl
+
 @[simp, grind =] theorem hoffmanStufflePowY_succ (j : ℕ) :
     hoffmanStufflePowY (j + 1) = hoffmanStuffle (hoffmanStufflePowY j) hoffmanY := rfl
 

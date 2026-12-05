@@ -721,6 +721,7 @@ structure WithJSDist (X : Type*) where
 
 @[simp] theorem WithJSDist.toPMF_ofPMF {X : Type*} (p : PMF X) :
     (WithJSDist.ofPMF p).toPMF = p := rfl
+
 @[simp] theorem WithJSDist.ofPMF_toPMF {X : Type*} (p : WithJSDist X) :
     WithJSDist.ofPMF p.toPMF = p := rfl
 
@@ -730,6 +731,7 @@ structure WithJSDist (X : Type*) where
 
 @[simp] theorem WithJSDist.equiv_apply {X : Type*} (p : WithJSDist X) :
     WithJSDist.equiv X p = p.toPMF := rfl
+
 @[simp] theorem WithJSDist.equiv_symm_apply {X : Type*} (p : PMF X) :
     (WithJSDist.equiv X).symm p = WithJSDist.ofPMF p := rfl
 

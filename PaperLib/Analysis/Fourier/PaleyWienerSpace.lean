@@ -70,6 +70,7 @@ theorem hasExponentialTypeLE_def (σ : ℝ) (f : ℂ → ℂ) :
     HasExponentialTypeLE σ f =
       (∀ ε : ℝ, 0 < ε → ∃ A : ℝ, 0 < A ∧ ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp ((σ + ε) * ‖z‖)) := by
   unfold HasExponentialTypeLE; rfl
+
 @[simp, grind =] theorem hasExponentialTypeLE_iff {σ : ℝ} {f : ℂ → ℂ} :
     HasExponentialTypeLE σ f ↔
       ∀ ε : ℝ, 0 < ε → ∃ A : ℝ, 0 < A ∧ ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp ((σ + ε) * ‖z‖) := by
@@ -78,9 +79,11 @@ theorem hasExponentialTypeLE_def (σ : ℝ) (f : ℂ → ℂ) :
 /-- `f : ℂ → ℂ` is *of exponential type* if `∃ A > 0, B > 0, ∀ z, ‖f z‖ ≤ A * exp (B * ‖z‖)`. -/
 def HasExponentialType (f : ℂ → ℂ) : Prop :=
   ∃ A B : ℝ, 0 < A ∧ 0 < B ∧ ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp (B * ‖z‖)
+
 theorem hasExponentialType_def (f : ℂ → ℂ) :
     HasExponentialType f = (∃ A B : ℝ, 0 < A ∧ 0 < B ∧ ∀ z, ‖f z‖ ≤ A * Real.exp (B * ‖z‖)) := by
   unfold HasExponentialType; rfl
+
 @[simp, grind =] theorem hasExponentialType_iff {f : ℂ → ℂ} :
     HasExponentialType f ↔ ∃ A B : ℝ, 0 < A ∧ 0 < B ∧ ∀ z, ‖f z‖ ≤ A * Real.exp (B * ‖z‖) := by
   unfold HasExponentialType; rfl
@@ -88,6 +91,7 @@ theorem hasExponentialType_def (f : ℂ → ℂ) :
 /-- The *exponential type* of `f : ℂ → ℂ`, `sInf {B > 0 | ∃ A > 0, ∀ z, ‖f z‖ ≤ A exp(B ‖z‖)}`. -/
 def expGrowthType (f : ℂ → ℂ) : ℝ :=
   sInf {B : ℝ | 0 < B ∧ ∃ A : ℝ, 0 < A ∧ ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp (B * ‖z‖)}
+
 theorem expGrowthType_def (f : ℂ → ℂ) :
     expGrowthType f =
       sInf {B : ℝ | 0 < B ∧ ∃ A : ℝ, 0 < A ∧ ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp (B * ‖z‖)} := by
@@ -105,31 +109,37 @@ theorem expGrowthType_nonneg (f : ℂ → ℂ) : 0 ≤ expGrowthType f := by
 theorem HasExponentialTypeLE.mono {σ₁ σ₂ : ℝ} (h : σ₁ ≤ σ₂) {f : ℂ → ℂ}
     (hf : HasExponentialTypeLE σ₁ f) : HasExponentialTypeLE σ₂ f := fun ε hε ↦
   let ⟨A, hA, hb⟩ := hf ε hε; ⟨A, hA, fun z ↦ (hb z).trans (by gcongr)⟩
+
 /-- Every function satisfying `HasExponentialTypeLE σ` for some `σ : ℝ` has exponential type. -/
 theorem HasExponentialTypeLE.hasExponentialType {σ : ℝ} {f : ℂ → ℂ}
     (hf : HasExponentialTypeLE σ f) : HasExponentialType f :=
   let ⟨A, hA, hb⟩ := hf (|σ| + 1) (by positivity)
   ⟨A, σ + (|σ| + 1), hA, by linarith [neg_abs_le σ], hb⟩
+
 /-- A global bound `‖f z‖ ≤ A * exp (σ * ‖z‖)` implies `HasExponentialTypeLE σ f`. -/
 theorem HasExponentialTypeLE.of_norm_le_exp {σ A : ℝ} {f : ℂ → ℂ}
     (h : ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp (σ * ‖z‖)) : HasExponentialTypeLE σ f := fun ε hε ↦
   ⟨max A 1, lt_of_lt_of_le zero_lt_one (le_max_right A 1), fun z ↦ (h z).trans
     ((mul_le_mul_of_nonneg_right (le_max_left A 1) (Real.exp_nonneg _)).trans
       (by gcongr; linarith))⟩
+
 /-- For `0 ≤ σ`, `‖f z‖ ≤ A * exp (σ * |z.im|)` implies `HasExponentialTypeLE σ f`. -/
 theorem HasExponentialTypeLE.of_norm_le_exp_mul_abs_im {σ A : ℝ} (hσ : 0 ≤ σ) {f : ℂ → ℂ}
     (h : ∀ z : ℂ, ‖f z‖ ≤ A * Real.exp (σ * |z.im|)) : HasExponentialTypeLE σ f := by
   have hA : 0 ≤ A := by simpa using (norm_nonneg (f 0)).trans (h 0)
   exact HasExponentialTypeLE.of_norm_le_exp fun z ↦ (h z).trans (by gcongr; exact abs_im_le_norm z)
+
 /-- The zero function has exponential type at most `σ` for every `σ : ℝ`. -/
 theorem hasExponentialTypeLE_zero (σ : ℝ) : HasExponentialTypeLE σ 0 := fun _ _ ↦
   ⟨1, zero_lt_one, fun _ ↦ by simp [Real.exp_nonneg]⟩
+
 /-- Any constant function has exponential type at most `σ` whenever `0 ≤ σ`. -/
 theorem hasExponentialTypeLE_const (c : ℂ) {σ : ℝ} (hσ : 0 ≤ σ) :
     HasExponentialTypeLE σ (fun _ ↦ c) :=
   HasExponentialTypeLE.of_norm_le_exp (A := ‖c‖) fun z ↦ by
     simpa using mul_le_mul_of_nonneg_left (Real.one_le_exp (by positivity : 0 ≤ σ * ‖z‖))
       (norm_nonneg c)
+
 /-- Closure of `HasExponentialTypeLE σ` under addition. -/
 theorem HasExponentialTypeLE.add {σ : ℝ} {f g : ℂ → ℂ}
     (hf : HasExponentialTypeLE σ f) (hg : HasExponentialTypeLE σ g) :
@@ -137,14 +147,17 @@ theorem HasExponentialTypeLE.add {σ : ℝ} {f g : ℂ → ℂ}
   let ⟨Af, hAf, hbf⟩ := hf ε hε; let ⟨Ag, hAg, hbg⟩ := hg ε hε
   ⟨Af + Ag, add_pos hAf hAg, fun z ↦
     (norm_add_le (f z) (g z)).trans ((add_le_add (hbf z) (hbg z)).trans_eq (add_mul _ _ _).symm)⟩
+
 /-- Closure of `HasExponentialTypeLE σ` under negation. -/
 theorem HasExponentialTypeLE.neg {σ : ℝ} {f : ℂ → ℂ} (hf : HasExponentialTypeLE σ f) :
     HasExponentialTypeLE σ (-f) := fun ε hε ↦
   let ⟨A, hA, hb⟩ := hf ε hε; ⟨A, hA, fun z ↦ by simpa using hb z⟩
+
 /-- Closure of `HasExponentialTypeLE σ` under subtraction. -/
 theorem HasExponentialTypeLE.sub {σ : ℝ} {f g : ℂ → ℂ}
     (hf : HasExponentialTypeLE σ f) (hg : HasExponentialTypeLE σ g) :
     HasExponentialTypeLE σ (f - g) := by rw [sub_eq_add_neg]; exact hf.add hg.neg
+
 /-- Closure of `HasExponentialTypeLE σ` under complex scalar multiplication. -/
 theorem HasExponentialTypeLE.smul {σ : ℝ} (c : ℂ) {f : ℂ → ℂ} (hf : HasExponentialTypeLE σ f) :
     HasExponentialTypeLE σ (c • f) := fun ε hε ↦
@@ -152,6 +165,7 @@ theorem HasExponentialTypeLE.smul {σ : ℝ} (c : ℂ) {f : ℂ → ℂ} (hf : H
   ⟨(‖c‖ + 1) * A, mul_pos (by positivity) hA, fun z ↦ (norm_smul c (f z)).le.trans
     ((mul_le_mul (by linarith) (hb z) (norm_nonneg _) (by positivity)).trans_eq
       (mul_assoc _ _ _).symm)⟩
+
 /-- Pointwise multiplication adds exponential types. -/
 theorem HasExponentialTypeLE.mul {σ₁ σ₂ : ℝ} {f g : ℂ → ℂ}
     (hf : HasExponentialTypeLE σ₁ f) (hg : HasExponentialTypeLE σ₂ g) :
@@ -160,10 +174,12 @@ theorem HasExponentialTypeLE.mul {σ₁ σ₂ : ℝ} {f g : ℂ → ℂ}
   ⟨Af * Ag, mul_pos hAf hAg, fun z ↦ (norm_mul (f z) (g z)).le.trans
     ((mul_le_mul (hbf z) (hbg z) (norm_nonneg _) (by positivity)).trans_eq
       (by rw [mul_mul_mul_comm, ← Real.exp_add]; congr 2; ring))⟩
+
 /-- Closure of `HasExponentialTypeLE σ` under Schwarz reflection `z ↦ star (f (star z))`. -/
 theorem HasExponentialTypeLE.conj_comp_conj {σ : ℝ} {f : ℂ → ℂ} (hf : HasExponentialTypeLE σ f) :
     HasExponentialTypeLE σ (fun z ↦ star (f (star z))) := fun ε hε ↦
   let ⟨A, hA, hb⟩ := hf ε hε; ⟨A, hA, fun z ↦ by simpa using hb (star z)⟩
+
 /-- Affine composition law: if `0 ≤ σ` and `f` has type `≤ σ`, then `z ↦ f (a * z + b)` has
 exponential type `≤ ‖a‖ * σ`. -/
 theorem HasExponentialTypeLE.comp_affine {σ : ℝ} (hσ : 0 ≤ σ) {f : ℂ → ℂ}
@@ -181,6 +197,7 @@ theorem HasExponentialTypeLE.comp_affine {σ : ℝ} (hσ : 0 ≤ σ) {f : ℂ �
         (by gcongr))
   exact (hb (a * z + b)).trans ((mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp)
     hA₀.le).trans_eq (by rw [Real.exp_add]; ring))
+
 /-- Equivalence between `HasExponentialTypeLE σ f` and
 `HasExponentialType f ∧ expGrowthType f ≤ σ` for `0 ≤ σ`. -/
 theorem hasExponentialTypeLE_iff_expGrowthType_le {σ : ℝ} (hσ : 0 ≤ σ) {f : ℂ → ℂ} :
@@ -192,6 +209,7 @@ theorem hasExponentialTypeLE_iff_expGrowthType_le {σ : ℝ} (hσ : 0 ≤ σ) {f
     obtain ⟨B, ⟨_, A, hA, hb⟩, hB_lt⟩ := (csInf_lt_iff (bddBelow_expGrowthTypeSet f)
       ⟨B₀, hB₀, A₀, hA₀, hb₀⟩).mp (lt_of_le_of_lt hle (lt_add_of_pos_right σ hε))
     exact ⟨A, hA, fun z ↦ (hb z).trans (by gcongr)⟩
+
 /-- Any entire function satisfying `HasExponentialTypeLE σ` with `σ < 0` vanishes identically. -/
 theorem eq_zero_of_differentiable_of_hasExponentialTypeLE_of_neg {σ : ℝ} (hσ : σ < 0)
     {f : ℂ → ℂ} (hf : Differentiable ℂ f) (htype : HasExponentialTypeLE σ f) : f = 0 := by
@@ -430,6 +448,7 @@ private lemma norm_sq_one_sub_I_mul (δ : ℝ) (z : ℂ) :
   have him : ((1 : ℂ) - Complex.I * (δ : ℂ) * z).im = -(δ * z.re) := by
     simp [Complex.mul_re, Complex.mul_im]
   rw [hre, him]; ring
+
 private lemma one_sub_I_mul_ne_zero {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : -δ⁻¹ < z.im) :
     (1 : ℂ) - Complex.I * (δ : ℂ) * z ≠ 0 := fun h0 ↦ by
   have hsq := norm_sq_one_sub_I_mul δ z
@@ -437,6 +456,7 @@ private lemma one_sub_I_mul_ne_zero {δ : ℝ} (hδ : 0 < δ) {z : ℂ} (hz : -�
   have h1 : -(δ * δ⁻¹) < δ * z.im := by simpa [mul_neg] using mul_lt_mul_of_pos_left hz hδ
   rw [mul_inv_cancel₀ hδ.ne'] at h1
   nlinarith [sq_pos_of_pos (by linarith : 0 < 1 + δ * z.im), sq_nonneg (δ * z.re)]
+
 private lemma fourier_damped_eq_zero_of_lt {σ C δ ξ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ)
     {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hbound : ∀ z : ℂ, ‖f z‖ ≤ C * Real.exp (σ * |z.im|))
@@ -695,6 +715,7 @@ theorem isPaleyWiener_iff_exists_entire_hasExponentialTypeLE {σ : ℝ} (hσ : 0
     have h := Lp.hasExponentialTypeLE_paleyWienerExt (σ / (2 * Real.pi)) u
     rwa [mul_div_cancel₀ σ (by positivity : (2 * Real.pi : ℝ) ≠ 0)] at h
   exact ⟨F, Lp.differentiable_paleyWienerExt _ u, htype, hg.memLp_two.ae_eq hae, hae⟩
+
 /-- Continuous-function form of the **Paley–Wiener Characterization** (`0 ≤ σ`). -/
 theorem isPaleyWiener_iff_exists_entire_eq_of_continuous {σ : ℝ} (hσ : 0 ≤ σ)
     {g : ℝ → ℂ} (hg_cont : Continuous g) :
@@ -733,23 +754,31 @@ variable {σ : ℝ}
 instance instFunLike : FunLike (PaleyWienerSpace σ) ℂ ℂ where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[simp] theorem toFun_eq_coe (f : PaleyWienerSpace σ) : f.toFun = ⇑f := rfl
+
 @[simp, grind =] theorem mk_apply (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (ht : Complex.HasExponentialTypeLE σ f) (hl2 : MemLp (fun x : ℝ ↦ f x) 2 volume) (z : ℂ) :
     (⟨f, hf, ht, hl2⟩ : PaleyWienerSpace σ) z = f z := rfl
+
 /-- Extensionality for `PaleyWienerSpace σ`. -/
 @[ext] theorem ext {f g : PaleyWienerSpace σ} (h : ∀ z : ℂ, f z = g z) : f = g := DFunLike.ext f g h
+
 /-- Every element of `PaleyWienerSpace σ` is an entire function on `ℂ`. -/
 @[fun_prop] theorem differentiable (f : PaleyWienerSpace σ) : Differentiable ℂ f :=
   f.differentiable'
+
 /-- Every element of `PaleyWienerSpace σ` is continuous on `ℂ`. -/
 @[fun_prop] theorem continuous (f : PaleyWienerSpace σ) : Continuous f :=
   f.differentiable.continuous
+
 /-- Every element of `PaleyWienerSpace σ` has exponential type at most `σ`. -/
 theorem hasExponentialTypeLE (f : PaleyWienerSpace σ) : Complex.HasExponentialTypeLE σ f :=
   f.hasExponentialTypeLE'
+
 /-- The real restriction of every element of `PaleyWienerSpace σ` lies in `L²(ℝ, ℂ)`. -/
 theorem memLp (f : PaleyWienerSpace σ) : MemLp (fun x : ℝ ↦ f x) 2 volume := f.memLp'
+
 /-- The real restriction of every `f : PaleyWienerSpace σ` satisfies
 `MeasureTheory.IsPaleyWiener (σ / (2 * π))`. -/
 theorem isPaleyWiener (f : PaleyWienerSpace σ) :
@@ -761,44 +790,59 @@ theorem isPaleyWiener (f : PaleyWienerSpace σ) :
       (lt_of_not_ge hσ) f.differentiable f.hasExponentialTypeLE
     have hfun : (fun x : ℝ ↦ f x) = 0 := by ext x; simp [hzero]
     rw [hfun]; exact isPaleyWiener_zero (σ / (2 * Real.pi))
+
 /-- Zero element of `PaleyWienerSpace σ`. -/
 instance instZero : Zero (PaleyWienerSpace σ) :=
   ⟨⟨0, differentiable_const 0, Complex.hasExponentialTypeLE_zero σ, MemLp.zero⟩⟩
+
 /-- Pointwise addition on `PaleyWienerSpace σ`. -/
 instance instAdd : Add (PaleyWienerSpace σ) :=
   ⟨fun f g ↦ ⟨f + g, f.differentiable.add g.differentiable,
     f.hasExponentialTypeLE.add g.hasExponentialTypeLE, f.memLp.add g.memLp⟩⟩
+
 /-- Pointwise negation on `PaleyWienerSpace σ`. -/
 instance instNeg : Neg (PaleyWienerSpace σ) :=
   ⟨fun f ↦ ⟨-f, f.differentiable.neg, f.hasExponentialTypeLE.neg, f.memLp.neg⟩⟩
+
 /-- Pointwise subtraction on `PaleyWienerSpace σ`. -/
 instance instSub : Sub (PaleyWienerSpace σ) :=
   ⟨fun f g ↦ ⟨f - g, f.differentiable.sub g.differentiable,
     f.hasExponentialTypeLE.sub g.hasExponentialTypeLE, f.memLp.sub g.memLp⟩⟩
+
 /-- Pointwise complex scalar multiplication on `PaleyWienerSpace σ`. -/
 instance instSMulComplex : SMul ℂ (PaleyWienerSpace σ) :=
   ⟨fun c f ↦ ⟨c • ⇑f, f.differentiable.const_smul c, f.hasExponentialTypeLE.smul c,
     f.memLp.const_smul c⟩⟩
+
 /-- Natural-number scalar multiplication on `PaleyWienerSpace σ`. -/
 instance instNSMul : SMul ℕ (PaleyWienerSpace σ) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 /-- Integer scalar multiplication on `PaleyWienerSpace σ`. -/
 instance instZSMul : SMul ℤ (PaleyWienerSpace σ) := ⟨fun n f ↦ (n : ℂ) • f⟩
+
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : PaleyWienerSpace σ) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : PaleyWienerSpace σ) (z : ℂ) : (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : PaleyWienerSpace σ) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : PaleyWienerSpace σ) (z : ℂ) : (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : PaleyWienerSpace σ) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 /-- Additive abelian group structure on `PaleyWienerSpace σ`. -/
 instance instAddCommGroup : AddCommGroup (PaleyWienerSpace σ) :=
   Function.Injective.addCommGroup DFunLike.coe DFunLike.coe_injective
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun f n ↦ funext fun z ↦ by change (n : ℂ) * f z = n • f z; rw [nsmul_eq_mul])
     (fun f n ↦ funext fun z ↦ by change (n : ℂ) * f z = n • f z; rw [zsmul_eq_mul])
+
 /-- Complex vector-space structure on `PaleyWienerSpace σ`. -/
 instance instModuleComplex : Module ℂ (PaleyWienerSpace σ) :=
   Function.Injective.module ℂ { toFun := DFunLike.coe, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     DFunLike.coe_injective (fun _ _ ↦ rfl)
+
 /-- When `σ < 0`, `PaleyWienerSpace σ` is trivial (`Subsingleton`). -/
 theorem subsingleton_of_lt_zero (hσ : σ < 0) : Subsingleton (PaleyWienerSpace σ) :=
   ⟨fun f g ↦ ext fun z ↦ by
@@ -840,11 +884,14 @@ def toLp : PaleyWienerSpace σ →ₗ[ℂ] Lp ℂ 2 (volume : Measure ℝ) where
 
 theorem toLp_def (f : PaleyWienerSpace σ) :
     f.toLp = f.memLp.toLp (fun x : ℝ ↦ f x) := by unfold toLp; rfl
+
 theorem coeFn_toLp (f : PaleyWienerSpace σ) :
     (f.toLp : ℝ → ℂ) =ᵐ[volume] fun x : ℝ ↦ f x := f.memLp.coeFn_toLp
+
 /-- For every `f : PaleyWienerSpace σ`, `f.toLp` belongs to `Lp.IsPaleyWiener (σ / (2 * π))`. -/
 theorem lp_isPaleyWiener (f : PaleyWienerSpace σ) :
     Lp.IsPaleyWiener (σ / (2 * Real.pi)) f.toLp := (isPaleyWiener_iff_lp f.memLp).mp f.isPaleyWiener
+
 /-- Every `f : PaleyWienerSpace σ` coincides on all of `ℂ` with `Lp.paleyWienerExt` of `f.toLp`. -/
 theorem eq_paleyWienerExt (f : PaleyWienerSpace σ) (z : ℂ) :
     f z = Lp.paleyWienerExt (σ / (2 * Real.pi)) f.toLp z := by
@@ -857,52 +904,67 @@ theorem eq_paleyWienerExt (f : PaleyWienerSpace σ) (z : ℂ) :
     rw [hto] at heq; exact sub_eq_zero.mpr heq
   exact sub_eq_zero.mp (eq_zero_of_eq_zero_on_real
     (f.differentiable.sub (Lp.differentiable_paleyWienerExt _ _)) hreal z)
+
 /-- The `L²(ℝ)` restriction map `toLp` is injective. -/
 theorem toLp_injective : Function.Injective (toLp (σ := σ)) := fun f g hfg ↦
   ext fun z ↦ by rw [f.eq_paleyWienerExt z, g.eq_paleyWienerExt z, hfg]
+
 /-- Normed additive abelian group structure on `PaleyWienerSpace σ` induced by `L²(ℝ)`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (PaleyWienerSpace σ) :=
   NormedAddCommGroup.induced (PaleyWienerSpace σ) (Lp ℂ 2 (volume : Measure ℝ)) toLp toLp_injective
+
 /-- Complex normed-space structure on `PaleyWienerSpace σ`. -/
 instance instNormedSpaceComplex : NormedSpace ℂ (PaleyWienerSpace σ) :=
   NormedSpace.induced ℂ (PaleyWienerSpace σ) (Lp ℂ 2 (volume : Measure ℝ)) toLp
+
 /-- Real normed-space structure on `PaleyWienerSpace σ`. -/
 instance instNormedSpaceReal : NormedSpace ℝ (PaleyWienerSpace σ) := NormedSpace.complexToReal
+
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : PaleyWienerSpace σ) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := rfl
+
 /-- Inner product on `PaleyWienerSpace σ` induced by `L²(ℝ, ℂ)`. -/
 instance instInner : Inner ℂ (PaleyWienerSpace σ) := ⟨fun f g ↦ ⟪f.toLp, g.toLp⟫_ℂ⟩
+
 private lemma inner_eq_toLp (f g : PaleyWienerSpace σ) : ⟪f, g⟫_ℂ = ⟪f.toLp, g.toLp⟫_ℂ := rfl
+
 /-- Complex inner-product-space structure on `PaleyWienerSpace σ`. -/
 instance instInnerProductSpace : InnerProductSpace ℂ (PaleyWienerSpace σ) where
   norm_sq_eq_re_inner f := norm_sq_eq_re_inner f.toLp
   conj_inner_symm f g := inner_conj_symm f.toLp g.toLp
   add_left f g h := by simp only [inner_eq_toLp, map_add, inner_add_left]
   smul_left f g c := by simp only [inner_eq_toLp, map_smul, inner_smul_left]
+
 @[simp, grind =] theorem norm_toLp (f : PaleyWienerSpace σ) : ‖f.toLp‖ = ‖f‖ := rfl
+
 @[simp, grind =] theorem inner_toLp (f g : PaleyWienerSpace σ) : ⟪f.toLp, g.toLp⟫_ℂ = ⟪f, g⟫_ℂ :=
   rfl
+
 /-- Squared `PaleyWienerSpace` norm as the `L²(ℝ)` integral `∫ x : ℝ, ‖f x‖ ^ 2`. -/
 theorem norm_sq_eq_integral (f : PaleyWienerSpace σ) : ‖f‖ ^ 2 = ∫ x : ℝ, ‖f x‖ ^ 2 := by
   rw [← norm_toLp, (inner_self_eq_norm_sq (𝕜 := ℂ) f.toLp).symm, L2.inner_def,
     ← integral_re (L2.integrable_inner f.toLp f.toLp)]
   exact integral_congr_ae (f.coeFn_toLp.mono fun x hx ↦ by
     dsimp only; rw [hx]; exact inner_self_eq_norm_sq (𝕜 := ℂ) (f x))
+
 /-- `PaleyWienerSpace` inner product as the `L²(ℝ)` integral `∫ x : ℝ, star (f x) * g x`. -/
 theorem inner_eq_integral (f g : PaleyWienerSpace σ) :
     ⟪f, g⟫_ℂ = ∫ x : ℝ, star (f x) * g x := by
   rw [inner_eq_toLp, L2.inner_def]; refine integral_congr_ae ?_
   filter_upwards [f.coeFn_toLp, g.coeFn_toLp] with x hfx hgx
   rw [hfx, hgx, RCLike.inner_apply, Complex.star_def, mul_comm]
+
 /-- `toLp` bundled as a complex linear isometry `PaleyWienerSpace σ →ₗᵢ[ℂ] Lp ℂ 2 volume`. -/
 def toLpLinearIsometry : PaleyWienerSpace σ →ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) where
   toLinearMap := toLp
   norm_map' _ := rfl
+
 /-- Second-countability of `PaleyWienerSpace σ` inherited via `toLpLinearIsometry`. -/
 instance instSecondCountableTopology : SecondCountableTopology (PaleyWienerSpace σ) := by
   have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨one_le_two⟩
   have : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.ofNat_ne_top⟩
   exact toLpLinearIsometry.isometry.isUniformInducing.isInducing.secondCountableTopology
+
 /-- Separability of `PaleyWienerSpace σ` for every `σ : ℝ`. -/
 instance instSeparableSpace : TopologicalSpace.SeparableSpace (PaleyWienerSpace σ) := inferInstance
 
@@ -965,10 +1027,12 @@ private lemma hasDerivAt_integral_Icc_exp {σ : ℝ} (hσ : 0 ≤ σ)
 private lemma memLp_indicator_restrict {σ : ℝ} (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) :
     MemLp ((Icc (-σ) σ).indicator ⇑F) 2 (volume : Measure ℝ) :=
   (memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet).mpr (Lp.memLp F)
+
 private lemma integrable_indicator_restrict {σ : ℝ} (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) :
     Integrable ((Icc (-σ) σ).indicator ⇑F) (volume : Measure ℝ) := by
   have : Fact (volume (Icc (-σ) σ) < ⊤) := ⟨isCompact_Icc.measure_lt_top⟩
   exact IntegrableOn.integrable_indicator ((Lp.memLp F).integrable one_le_two) measurableSet_Icc
+
 private lemma bochnerFourierInv_indicator_eq {σ : ℝ}
     (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) (x : ℝ) :
     bochnerFourierInv ((Icc (-σ) σ).indicator ⇑F) x =
@@ -984,6 +1048,7 @@ private lemma bochnerFourierInv_indicator_eq {σ : ℝ}
   · simp only [indicator_of_mem ht, RCLike.inner_apply, conj_trivial, smul_eq_mul]
     rw [mul_comm]; congr 2; push_cast; ring
   · simp [indicator_of_notMem ht]
+
 /-- Angular-frequency Paley–Wiener synthesis map `F ↦ (2π)^{-1/2} ∫_{-σ}^σ F(t) e^{izt} dt` from
 `L²([-σ, σ], ℂ)` into `PaleyWienerSpace σ` (`0 ≤ σ`). -/
 def paleyWienerFourierInv {σ : ℝ} (hσ : 0 ≤ σ)
@@ -1010,16 +1075,19 @@ def paleyWienerFourierInv {σ : ℝ} (hσ : 0 ≤ σ)
     (Lp.memLp ((Lp.bochnerPlancherelEquiv ℝ ℂ).symm ((memLp_indicator_restrict F).toLp _))).ae_eq
       (((integrable_indicator_restrict F).coeFn_bochnerPlancherelEquiv_symm_toLp
         (memLp_indicator_restrict F)).mono fun x hx ↦ hx.trans (bochnerFourierInv_indicator_eq F x))
+
 theorem paleyWienerFourierInv_def {σ : ℝ} (hσ : 0 ≤ σ)
     (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) (z : ℂ) :
     paleyWienerFourierInv hσ F z = ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ *
       ∫ t in Icc (-σ) σ, F t * Complex.exp (Complex.I * z * (t : ℂ)) := by
   unfold paleyWienerFourierInv; rfl
+
 @[simp, grind =] theorem paleyWienerFourierInv_apply {σ : ℝ} (hσ : 0 ≤ σ)
     (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) (z : ℂ) :
     paleyWienerFourierInv hσ F z = ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ *
       ∫ t in Icc (-σ) σ, F t * Complex.exp (Complex.I * z * (t : ℂ)) := by
   unfold paleyWienerFourierInv; rfl
+
 private lemma toLp_paleyWienerFourierInv {σ : ℝ} (hσ : 0 ≤ σ)
     (F : Lp ℂ 2 (volume.restrict (Icc (-σ) σ))) :
     (paleyWienerFourierInv hσ F).toLp = (Lp.bochnerPlancherelEquiv ℝ ℂ).symm
@@ -1108,11 +1176,13 @@ def paleyWienerFourier {σ : ℝ} (hσ : 0 ≤ σ) :
     (paleyWienerFourier hσ).symm F z = ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ *
       ∫ t in Icc (-σ) σ, F t * Complex.exp (Complex.I * z * (t : ℂ)) := by
   unfold paleyWienerFourier; exact paleyWienerFourierInv_apply hσ F z
+
 theorem coeFn_paleyWienerFourier {σ : ℝ} (hσ : 0 ≤ σ) (f : PaleyWienerSpace σ) :
     (paleyWienerFourier hσ f : ℝ → ℂ) =ᵐ[volume.restrict (Icc (-σ) σ)]
       (Lp.bochnerPlancherelEquiv ℝ ℂ f.toLp : ℝ → ℂ) := by
   unfold paleyWienerFourier
   exact ((Lp.memLp (Lp.bochnerPlancherelEquiv ℝ ℂ f.toLp)).restrict (Icc (-σ) σ)).coeFn_toLp
+
 /-- **Paley–Wiener Fourier Inversion Formula** (`0 ≤ σ`). -/
 theorem apply_eq_integral_paleyWienerFourier {σ : ℝ} (hσ : 0 ≤ σ)
     (f : PaleyWienerSpace σ) (z : ℂ) :
@@ -1120,6 +1190,7 @@ theorem apply_eq_integral_paleyWienerFourier {σ : ℝ} (hσ : 0 ≤ σ)
       ∫ t in Icc (-σ) σ, paleyWienerFourier hσ f t * Complex.exp (Complex.I * z * (t : ℂ)) := by
   conv_lhs => rw [← (paleyWienerFourier hσ).symm_apply_apply f]
   exact paleyWienerFourier_symm_apply hσ (paleyWienerFourier hσ f) z
+
 /-- Hilbert-space completeness of `PaleyWienerSpace σ` for every `σ : ℝ`. -/
 instance instCompleteSpace {σ : ℝ} : CompleteSpace (PaleyWienerSpace σ) := by
   by_cases hσ : 0 ≤ σ
@@ -1127,6 +1198,7 @@ instance instCompleteSpace {σ : ℝ} : CompleteSpace (PaleyWienerSpace σ) := b
       (paleyWienerFourier hσ).isometry.isUniformEmbedding).mpr inferInstance
   · have : Subsingleton (PaleyWienerSpace σ) := subsingleton_of_lt_zero (lt_of_not_ge hσ)
     infer_instance
+
 private lemma memLp_reproducingKernelSpectrum {σ : ℝ} (w : ℂ) :
     MemLp (fun t : ℝ ↦
       ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ * Complex.exp (-Complex.I * star w * (t : ℂ)))
@@ -1139,10 +1211,12 @@ private lemma memLp_reproducingKernelSpectrum {σ : ℝ} (w : ℂ) :
     show -Complex.I * star w * (t : ℂ) = Complex.I * (-star w) * (t : ℂ) by ring]
   exact mul_le_mul_of_nonneg_left (by simpa using norm_exp_I_mul_le_of_mem_Icc (-star w) ht)
     (inv_nonneg.mpr (Real.sqrt_nonneg _))
+
 /-- The **Paley–Wiener Reproducing Kernel** `k_w ∈ B²_σ` (`0 ≤ σ`) centered at `w ∈ ℂ`. -/
 def reproducingKernel {σ : ℝ} (hσ : 0 ≤ σ) (w : ℂ) : PaleyWienerSpace σ :=
   (paleyWienerFourier hσ).symm ((memLp_reproducingKernelSpectrum w).toLp fun t : ℝ ↦
     ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ * Complex.exp (-Complex.I * star w * (t : ℂ)))
+
 /-- Spectral formula for `reproducingKernel hσ w`: `(2π)^{-1/2} exp (-i w̄ t)` a.e. on `[-σ, σ]`. -/
 theorem coeFn_paleyWienerFourier_reproducingKernel {σ : ℝ} (hσ : 0 ≤ σ) (w : ℂ) :
     (paleyWienerFourier hσ (reproducingKernel hσ w) : ℝ → ℂ) =ᵐ[volume.restrict (Icc (-σ) σ)]
@@ -1150,6 +1224,7 @@ theorem coeFn_paleyWienerFourier_reproducingKernel {σ : ℝ} (hσ : 0 ≤ σ) (
         ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)⁻¹ * Complex.exp (-Complex.I * star w * (t : ℂ)) := by
   unfold reproducingKernel; rw [LinearIsometryEquiv.apply_symm_apply]
   exact (memLp_reproducingKernelSpectrum w).coeFn_toLp
+
 private lemma integral_Icc_exp_I_mul {σ : ℝ} (hσ : 0 ≤ σ) (u : ℂ) :
     (∫ t in Icc (-σ) σ, Complex.exp (Complex.I * u * (t : ℂ))) =
       2 * (σ : ℂ) * PaperLib.Complex.sinc ((σ : ℂ) * u) := by
@@ -1184,6 +1259,7 @@ private lemma integral_Icc_exp_I_mul {σ : ℝ} (hσ : 0 ≤ σ) (u : ℂ) :
         show Complex.I * u * -(σ : ℂ) = -(Complex.I * u * (σ : ℂ)) by ring]
       ring_nf; simp [Complex.I_sq]; ring
     rw [← sub_div, hsin]; field_simp [hu, hsu, hσC, Complex.I_ne_zero]
+
 /-- Closed-form sinc formula for `reproducingKernel`:
 `reproducingKernel hσ w z = (σ / π) * PaperLib.Complex.sinc (σ * (z - star w))`. -/
 @[simp, grind =] theorem reproducingKernel_apply {σ : ℝ} (hσ : 0 ≤ σ) (w z : ℂ) :
@@ -1203,6 +1279,7 @@ private lemma integral_Icc_exp_I_mul {σ : ℝ} (hσ : 0 ≤ σ) (u : ℂ) :
       2 * (Real.pi : ℂ) := by norm_cast; exact Real.mul_self_sqrt (by positivity)
   have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   push_cast; rw [← mul_inv, hsq]; field_simp [hpi]
+
 /-- Quotient sine formula for `reproducingKernel` away from `star w`. -/
 theorem reproducingKernel_apply_of_ne {σ : ℝ} (hσ : 0 ≤ σ) {w z : ℂ} (h : z ≠ star w) :
     reproducingKernel hσ w z =
@@ -1215,6 +1292,7 @@ theorem reproducingKernel_apply_of_ne {σ : ℝ} (hσ : 0 ≤ σ) {w z : ℂ} (h
   · have hσC : (σ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hσ0
     rw [PaperLib.Complex.sinc_of_ne_zero (mul_ne_zero hσC hsub)]
     push_cast; field_simp [hpi, hσC, hsub]
+
 /-- **Reproducing Property (left)**: `⟪reproducingKernel hσ w, f⟫_ℂ = f w`. -/
 @[simp, grind =] theorem inner_reproducingKernel_left {σ : ℝ} (hσ : 0 ≤ σ) (w : ℂ)
     (f : PaleyWienerSpace σ) : ⟪reproducingKernel hσ w, f⟫_ℂ = f w := by
@@ -1231,6 +1309,7 @@ theorem reproducingKernel_apply_of_ne {σ : ℝ} (hσ : 0 ≤ σ) {w z : ℂ} (h
 @[simp, grind =] theorem inner_reproducingKernel_right {σ : ℝ} (hσ : 0 ≤ σ) (w : ℂ)
     (f : PaleyWienerSpace σ) : ⟪f, reproducingKernel hσ w⟫_ℂ = star (f w) := by
   rw [← inner_conj_symm, inner_reproducingKernel_left, Complex.star_def]
+
 /-- For every `0 < σ` and `w : ℂ`, `reproducingKernel hσ.le w` is nonzero in
 `PaleyWienerSpace σ`. -/
 theorem reproducingKernel_ne_zero {σ : ℝ} (hσ : 0 < σ) (w : ℂ) :
@@ -1239,10 +1318,12 @@ theorem reproducingKernel_ne_zero {σ : ℝ} (hσ : 0 < σ) (w : ℂ) :
   rw [reproducingKernel_apply, sub_self, mul_zero, PaperLib.Complex.sinc_zero, mul_one,
     Complex.ofReal_eq_zero] at heval
   linarith [div_pos hσ Real.pi_pos]
+
 /-- **Point-Evaluation Cauchy–Schwarz Bound**: `‖f w‖ ≤ ‖reproducingKernel hσ w‖ * ‖f‖`. -/
 theorem norm_eval_le {σ : ℝ} (hσ : 0 ≤ σ) (w : ℂ) (f : PaleyWienerSpace σ) :
     ‖f w‖ ≤ ‖reproducingKernel hσ w‖ * ‖f‖ := by
   rw [← inner_reproducingKernel_left hσ w f]; exact norm_inner_le_norm _ _
+
 /-- Squared norm of `reproducingKernel hσ w` for real evaluation points (`w.im = 0`). -/
 theorem norm_reproducingKernel_sq_of_im_eq_zero {σ : ℝ} (hσ : 0 ≤ σ) {w : ℂ} (hw : w.im = 0) :
     ‖reproducingKernel hσ w‖ ^ 2 = σ / Real.pi := by
@@ -1250,6 +1331,7 @@ theorem norm_reproducingKernel_sq_of_im_eq_zero {σ : ℝ} (hσ : 0 ≤ σ) {w :
     inner_reproducingKernel_left, reproducingKernel_apply, Complex.star_def,
     Complex.conj_eq_iff_im.mpr hw, sub_self, mul_zero, PaperLib.Complex.sinc_zero, mul_one,
     RCLike.re_eq_complex_re, Complex.ofReal_re]
+
 /-- **Shannon Orthonormal Family** in `PaleyWienerSpace σ` (`0 < σ`). -/
 theorem orthonormal_shannonKernel {σ : ℝ} (hσ : 0 < σ) :
     Orthonormal ℂ (fun n : ℤ ↦ ((Real.sqrt (Real.pi / σ) : ℝ) : ℂ) •
@@ -1271,13 +1353,16 @@ theorem orthonormal_shannonKernel {σ : ℝ} (hσ : 0 < σ) :
   · simp only [hmn, ↓reduceIte]
     have hne := mul_ne_zero (Int.cast_ne_zero.mpr (sub_ne_zero.mpr hmn)) Real.pi_ne_zero
     rw [Real.sinc_of_ne_zero hne, Real.sin_int_mul_pi, zero_div, Complex.ofReal_zero]
+
 /-- For every `0 < σ`, `PaleyWienerSpace σ` contains two orthonormal vectors. -/
 theorem exists_two_orthonormal_paleyWienerSpace {σ : ℝ} (hσ : 0 < σ) :
     ∃ u v : PaleyWienerSpace σ, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ⟪u, v⟫_ℂ = 0 :=
   have h := orthonormal_shannonKernel hσ; ⟨_, _, h.1 0, h.1 1, h.2 (by decide : (0 : ℤ) ≠ 1)⟩
+
 /-- For every `0 < σ`, `PaleyWienerSpace σ` is nontrivial. -/
 theorem nontrivial_of_pos {σ : ℝ} (hσ : 0 < σ) : Nontrivial (PaleyWienerSpace σ) :=
   ⟨⟨reproducingKernel hσ.le 0, 0, reproducingKernel_ne_zero hσ 0⟩⟩
+
 /-- For every `0 < σ`, `PaleyWienerSpace σ` is infinite-dimensional over `ℂ`. -/
 theorem not_finiteDimensional_of_pos {σ : ℝ} (hσ : 0 < σ) :
     ¬ FiniteDimensional ℂ (PaleyWienerSpace σ) := fun _ ↦
@@ -1328,15 +1413,18 @@ theorem expGrowthType_exp_mul (c : ℂ) :
     rw [div_mul_cancel₀ _ hd.ne', Real.exp_add,
       Real.exp_log (lt_of_lt_of_le zero_lt_one hM1)] at hdiv
     nlinarith [le_max_left A 1, Real.one_lt_exp_iff.mpr zero_lt_one]
+
 /-- Witness: `z ↦ exp (2 i z)` has exact exponential type `2`. -/
 theorem expGrowthType_exp_two_I :
     expGrowthType (fun z : ℂ ↦ Complex.exp (2 * Complex.I * z)) = 2 := by
   simpa using expGrowthType_exp_mul (2 * Complex.I)
+
 /-- Negative witness: `z ↦ exp (2 i z)` fails `HasExponentialTypeLE 1`. -/
 theorem not_hasExponentialTypeLE_one_exp_two_I :
     ¬ HasExponentialTypeLE 1 (fun z : ℂ ↦ Complex.exp (2 * Complex.I * z)) := fun h ↦ by
   have hle := ((hasExponentialTypeLE_iff_expGrowthType_le zero_le_one).mp h).2
   rw [expGrowthType_exp_two_I] at hle; norm_num at hle
+
 /-- The entire complex Gaussian `z ↦ exp (-z ^ 2)` restricts to an `L²(ℝ)` function. -/
 theorem memLp_two_exp_neg_sq : MemLp (fun x : ℝ ↦ Complex.exp (-(x : ℂ) ^ 2)) 2 volume := by
   refine (memLp_two_iff_integrable_sq_norm
@@ -1345,6 +1433,7 @@ theorem memLp_two_exp_neg_sq : MemLp (fun x : ℝ ↦ Complex.exp (-(x : ℂ) ^ 
   dsimp only; rw [Complex.norm_exp, ← Real.exp_nat_mul]; congr 1
   rw [show -(x : ℂ) ^ 2 = ((-(x ^ 2) : ℝ) : ℂ) by push_cast; ring, Complex.ofReal_re]
   push_cast; ring
+
 /-- Sharpness witness: `z ↦ exp (-z ^ 2)` is entire and in `L²(ℝ)`, yet `¬ HasExponentialType`. -/
 theorem not_hasExponentialType_exp_neg_sq :
     ¬ HasExponentialType (fun z : ℂ ↦ Complex.exp (-z ^ 2)) := by

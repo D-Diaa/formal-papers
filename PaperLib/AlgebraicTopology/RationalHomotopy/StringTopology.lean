@@ -67,6 +67,7 @@ variable {X : Type u} [TopologicalSpace X] {Y : Type v} [TopologicalSpace Y]
 
 @[simp] theorem freeLoopRotate_apply (z : Circle) (γ : C(Circle, X)) (w : Circle) :
     freeLoopRotate (z, γ) w = γ (z * w) := rfl
+
 @[simp] theorem freeLoopRotate_one (γ : C(Circle, X)) : freeLoopRotate (1, γ) = γ := by ext w; simp
 
 /-- Associativity of the $S^1$-rotation action on `C(Circle, X)`. -/
@@ -89,17 +90,21 @@ theorem freeLoopRotate_mul (z₁ z₂ : Circle) (γ : C(Circle, X)) :
 
 @[simp] theorem freeLoopRotateHomeomorph_apply (z : Circle) (γ : C(Circle, X)) :
     freeLoopRotateHomeomorph z γ = freeLoopRotate (z, γ) := rfl
+
 @[simp] theorem freeLoopRotateHomeomorph_symm_apply (z : Circle) (γ : C(Circle, X)) :
     (freeLoopRotateHomeomorph z).symm γ = freeLoopRotate (z⁻¹, γ) := rfl
 
 /-- Evaluation at `1 : Circle` on the free loop space `C(Circle, X)`. -/
 @[expose] def freeLoopEval : C(C(Circle, X), X) := TauCeti.mappingSpaceEval (1 : Circle)
+
 @[simp] theorem freeLoopEval_apply (γ : C(Circle, X)) : freeLoopEval γ = γ 1 :=
   TauCeti.mappingSpaceEval_apply 1 γ
 
 /-- Constant-loop inclusion `X → C(Circle, X)`. -/
 @[expose] def freeLoopConst : C(X, C(Circle, X)) := ContinuousMap.const'
+
 @[simp] theorem freeLoopConst_apply (x : X) (w : Circle) : freeLoopConst x w = x := rfl
+
 @[simp] theorem freeLoopEval_comp_freeLoopConst :
     (freeLoopEval (X := X)).comp freeLoopConst = ContinuousMap.id X :=
   TauCeti.mappingSpaceEval_comp_const' (1 : Circle)
@@ -117,6 +122,7 @@ theorem isFixed_freeLoopRotate_iff (γ : C(Circle, X)) :
 
 @[simp] theorem freeLoopMap_apply (f : C(X, Y)) (γ : C(Circle, X)) (w : Circle) :
     freeLoopMap f γ w = f (γ w) := rfl
+
 @[simp] theorem freeLoopMap_id :
     freeLoopMap (ContinuousMap.id X) = ContinuousMap.id C(Circle, X) := by ext γ w; rfl
 
@@ -143,14 +149,19 @@ abbrev FigureEightSpace : Type u := { p : C(Circle, X) × C(Circle, X) // p.1 1 
 /-- Inclusion `FigureEightSpace X → C(Circle, X) × C(Circle, X)`. -/
 @[expose] def figureEightIncl : C(FigureEightSpace X, C(Circle, X) × C(Circle, X)) :=
   ⟨Subtype.val, continuous_subtype_val⟩
+
 /-- First loop projection `LX ×_X LX → LX`. -/
 @[expose] def figureEightFst : C(FigureEightSpace X, C(Circle, X)) :=
   ContinuousMap.fst.comp figureEightIncl
+
 /-- Second loop projection `LX ×_X LX → LX`. -/
 @[expose] def figureEightSnd : C(FigureEightSpace X, C(Circle, X)) :=
   ContinuousMap.snd.comp figureEightIncl
+
 @[simp] theorem figureEightIncl_apply (p : FigureEightSpace X) : figureEightIncl p = p.1 := rfl
+
 @[simp] theorem figureEightFst_apply (p : FigureEightSpace X) : figureEightFst p = p.1.1 := rfl
+
 @[simp] theorem figureEightSnd_apply (p : FigureEightSpace X) : figureEightSnd p = p.1.2 := rfl
 
 /-- The two projections from `FigureEightSpace X` agree after evaluation at `1 : Circle`. -/
@@ -164,6 +175,7 @@ theorem freeLoopEval_comp_figureEightFst_eq_snd :
     Continuous.subtype_mk
       (((freeLoopMap f).continuous.comp figureEightFst.continuous).prodMk
         ((freeLoopMap f).continuous.comp figureEightSnd.continuous)) _⟩
+
 @[simp] theorem figureEightMap_apply (f : C(X, Y)) (p : FigureEightSpace X) :
     (figureEightMap f p).1 = (freeLoopMap f p.1.1, freeLoopMap f p.1.2) := rfl
 
@@ -423,6 +435,7 @@ def liftOddDerivation {H : TauCeti.InternalGrading K W ℤ} {k : ℤ} (hk : Odd 
   toFun a := oddDerivMatrixLift hk δ hδ a 0 1
   map_add' _ _ := by simp
   map_smul' _ _ := by simp
+
 @[simp] theorem liftOddDerivation_generator {H : TauCeti.InternalGrading K W ℤ} {k : ℤ} (hk : Odd k)
     (δ : W →ₗ[K] TauCeti.SignedSym H)
     (hδ : TauCeti.LinearMap.IsHomogeneous δ H.piece (TauCeti.signedSymPiece H) k) (x : W) :
@@ -442,6 +455,7 @@ theorem liftOddDerivation_mul {H : TauCeti.InternalGrading K W ℤ} {k : ℤ} (h
   rw [map_mul, Matrix.mul_apply, Fin.sum_univ_two, hd.1, hdb.2.2,
     TauCeti.InternalGrading.koszulTwistAlgEquiv_apply_of_mem _ 1 ha, one_mul, smul_mul_assoc,
     add_comm]; rfl
+
 @[simp] theorem liftOddDerivation_one {H : TauCeti.InternalGrading K W ℤ} {k : ℤ} (hk : Odd k)
     (δ : W →ₗ[K] TauCeti.SignedSym H)
     (hδ : TauCeti.LinearMap.IsHomogeneous δ H.piece (TauCeti.signedSymPiece H) k) :
@@ -505,6 +519,7 @@ variable {K : Type u} [CommRing K] {V : Type u} [AddCommGroup V] [Module K V]
 /-- Doubled generator grading $V \oplus \overline{V}$ placing $(0, v)$ in degree $|v| - 1$. -/
 abbrev vpsGrading (G : TauCeti.InternalGrading K V ℤ) : TauCeti.InternalGrading K (V × V) ℤ :=
   G.prod (G.shift 1)
+
 /-- Grading pieces of `vpsGrading`. -/
 theorem vpsGrading_piece (G : TauCeti.InternalGrading K V ℤ) (p : ℤ) :
     (vpsGrading G).piece p = (G.piece p).prod (G.piece (p + 1)) := by
@@ -515,8 +530,10 @@ theorem vpsGrading_piece (G : TauCeti.InternalGrading K V ℤ) (p : ℤ) :
     V × V →ₗ[K] TauCeti.SignedSym (vpsGrading G) :=
   (TauCeti.SignedSym.generator (vpsGrading G)).comp
     ((LinearMap.inr K V V).comp (LinearMap.fst K V V))
+
 @[simp] theorem vpsShiftGen_apply (G : TauCeti.InternalGrading K V ℤ) (z : V × V) :
     vpsShiftGen G z = TauCeti.SignedSym.generator (vpsGrading G) (0, z.1) := rfl
+
 /-- Homogeneity of degree `-1` for `vpsShiftGen`. -/
 theorem isHomogeneous_vpsShiftGen (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.LinearMap.IsHomogeneous (vpsShiftGen G)
@@ -530,21 +547,25 @@ $(v, 0) \mapsto (0, v)$ and $(0, v) \mapsto 0$. -/
 def vpsShiftDeriv (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.SignedSym (vpsGrading G) →ₗ[K] TauCeti.SignedSym (vpsGrading G) :=
   liftOddDerivation (by decide : Odd (-1 : ℤ)) (vpsShiftGen G) (isHomogeneous_vpsShiftGen G)
+
 @[simp] theorem vpsShiftDeriv_generator (G : TauCeti.InternalGrading K V ℤ) (z : V × V) :
     vpsShiftDeriv G (TauCeti.SignedSym.generator (vpsGrading G) z) =
       TauCeti.SignedSym.generator (vpsGrading G) (0, z.1) :=
   liftOddDerivation_generator _ _ _ z
+
 /-- Graded Leibniz rule for `vpsShiftDeriv`. -/
 theorem vpsShiftDeriv_mul (G : TauCeti.InternalGrading K V ℤ) {p : ℤ}
     {a : TauCeti.SignedSym (vpsGrading G)} (ha : a ∈ TauCeti.signedSymPiece (vpsGrading G) p)
     (b : TauCeti.SignedSym (vpsGrading G)) :
     vpsShiftDeriv G (a * b) = vpsShiftDeriv G a * b + p.negOnePow • (a * vpsShiftDeriv G b) :=
   liftOddDerivation_mul _ _ _ ha b
+
 /-- Homogeneity of degree `-1` for `vpsShiftDeriv`. -/
 theorem isHomogeneous_vpsShiftDeriv (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.LinearMap.IsHomogeneous (vpsShiftDeriv G)
       (TauCeti.signedSymPiece (vpsGrading G)) (TauCeti.signedSymPiece (vpsGrading G)) (-1) :=
   isHomogeneous_liftOddDerivation _ _ _
+
 /-- `vpsShiftDeriv` is a degree-`-1` graded derivation. -/
 theorem isGradedDerivation_vpsShiftDeriv (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.IsGradedDerivation (TauCeti.signedSymPiece (vpsGrading G)) (-1) (vpsShiftDeriv G) :=
@@ -575,19 +596,23 @@ def vpsGenDiff (G : TauCeti.InternalGrading K V ℤ) (δ : V →ₗ[K] TauCeti.S
     V × V →ₗ[K] TauCeti.SignedSym (vpsGrading G) :=
   LinearMap.coprod ((TauCeti.SignedSym.inl G (G.shift 1)).toAlgHom.toLinearMap.comp δ)
     (-(vpsShiftDeriv G).comp ((TauCeti.SignedSym.inl G (G.shift 1)).toAlgHom.toLinearMap.comp δ))
+
 @[simp] theorem vpsGenDiff_apply (G : TauCeti.InternalGrading K V ℤ)
     (δ : V →ₗ[K] TauCeti.SignedSym G) (z : V × V) :
     vpsGenDiff G δ z = TauCeti.SignedSym.inl G (G.shift 1) (δ z.1) -
       vpsShiftDeriv G (TauCeti.SignedSym.inl G (G.shift 1) (δ z.2)) := by
   simp [vpsGenDiff, sub_eq_add_neg]
+
 /-- Action of `vpsGenDiff` on base generators `(v, 0)`. -/
 theorem vpsGenDiff_inl (G : TauCeti.InternalGrading K V ℤ) (δ : V →ₗ[K] TauCeti.SignedSym G)
     (v : V) : vpsGenDiff G δ (v, 0) = TauCeti.SignedSym.inl G (G.shift 1) (δ v) := by simp
+
 /-- Action of `vpsGenDiff` on shifted generators `(0, v)`. -/
 theorem vpsGenDiff_inr (G : TauCeti.InternalGrading K V ℤ) (δ : V →ₗ[K] TauCeti.SignedSym G)
     (v : V) : vpsGenDiff G δ (0, v) =
       -vpsShiftDeriv G (TauCeti.SignedSym.inl G (G.shift 1) (δ v)) :=
   by simp
+
 /-- Homogeneity of degree `+1` for `vpsGenDiff`. -/
 theorem isHomogeneous_vpsGenDiff (G : TauCeti.InternalGrading K V ℤ)
     {δ : V →ₗ[K] TauCeti.SignedSym G}
@@ -607,6 +632,7 @@ theorem isHomogeneous_vpsGenDiff (G : TauCeti.InternalGrading K V ℤ)
     (hδ : TauCeti.LinearMap.IsHomogeneous δ G.piece (TauCeti.signedSymPiece G) 1) :
     TauCeti.SignedSym (vpsGrading G) →ₗ[K] TauCeti.SignedSym (vpsGrading G) :=
   TauCeti.SignedSym.liftDerivation (vpsGenDiff G δ) (isHomogeneous_vpsGenDiff G hδ) (uzpow_one (-1))
+
 /-- Homogeneity of degree `+1` for `vpsDifferential`. -/
 theorem isHomogeneous_vpsDifferential (G : TauCeti.InternalGrading K V ℤ)
     (δ : V →ₗ[K] TauCeti.SignedSym G)
@@ -614,6 +640,7 @@ theorem isHomogeneous_vpsDifferential (G : TauCeti.InternalGrading K V ℤ)
     TauCeti.LinearMap.IsHomogeneous (vpsDifferential G δ hδ)
       (TauCeti.signedSymPiece (vpsGrading G)) (TauCeti.signedSymPiece (vpsGrading G)) 1 :=
   TauCeti.SignedSym.isHomogeneous_liftDerivation _ (uzpow_one (-1))
+
 /-- `vpsDifferential` is a degree-`+1` graded derivation. -/
 theorem isGradedDerivation_vpsDifferential (G : TauCeti.InternalGrading K V ℤ)
     (δ : V →ₗ[K] TauCeti.SignedSym G)
@@ -968,6 +995,7 @@ $\mathrm{ev}_1 : LX \to X$. -/
   map_d' a := by
     change vpsDifferential M.grading M.δ M.isHomogeneous_δ _ = _
     exact vpsDifferential_inl M.grading M.isHomogeneous_δ a
+
 @[simp] theorem vpsIncl_apply (M : MinimalSullivanAlgebra K) (a : TauCeti.SignedSym M.grading) :
     vpsIncl M a = TauCeti.SignedSym.inl M.grading (M.grading.shift 1) a := rfl
 
@@ -975,9 +1003,11 @@ private theorem isHomogeneous_fst_vps (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.LinearMap.IsHomogeneous (LinearMap.fst K V V) (vpsGrading G).piece G.piece 0 := by
   rw [TauCeti.LinearMap.isHomogeneous_def]; intro p z hz
   rw [vpsGrading_piece] at hz; simpa using hz.1
+
 private def vpsProjAlgHom (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.SignedSym (vpsGrading G) →ₐ[K] TauCeti.SignedSym G :=
   TauCeti.SignedSym.map (vpsGrading G) G (LinearMap.fst K V V) (isHomogeneous_fst_vps G)
+
 private theorem vpsProjAlgHom_inl (G : TauCeti.InternalGrading K V ℤ) (a : TauCeti.SignedSym G) :
     vpsProjAlgHom G (TauCeti.SignedSym.inl G (G.shift 1) a) = a := by
   have h : (vpsProjAlgHom G).comp (TauCeti.SignedSym.inl G (G.shift 1)).toAlgHom =
@@ -987,6 +1017,7 @@ private theorem vpsProjAlgHom_inl (G : TauCeti.InternalGrading K V ℤ) (a : Tau
         (TauCeti.SignedSym.generator G v)) = _
       rw [TauCeti.SignedSym.inl_generator, vpsProjAlgHom, TauCeti.SignedSym.map_generator]; rfl
   exact AlgHom.congr_fun h a
+
 private theorem vpsProjAlgHom_vpsShiftDeriv (G : TauCeti.InternalGrading K V ℤ)
     (a : TauCeti.SignedSym (vpsGrading G)) : vpsProjAlgHom G (vpsShiftDeriv G a) = 0 :=
   signedSym_hom_ind (fun c ↦ vpsProjAlgHom G (vpsShiftDeriv G c) = 0)
@@ -996,6 +1027,7 @@ private theorem vpsProjAlgHom_vpsShiftDeriv (G : TauCeti.InternalGrading K V ℤ
       rw [vpsShiftDeriv_mul G hu, map_add, map_mul, hpu, zero_mul, zero_add,
         Units.smul_def, map_zsmul, map_mul, hpv, mul_zero, smul_zero])
     (fun hpu hpv ↦ by simp [hpu, hpv]) (fun r _ hpu ↦ by simp [hpu]) a
+
 private def vpsProjGradedHom (G : TauCeti.InternalGrading K V ℤ) :
     TauCeti.signedSymPiece (vpsGrading G) →ₐᵍ[K] TauCeti.signedSymPiece G where
   toAlgHom := vpsProjAlgHom G
@@ -1024,15 +1056,18 @@ def vpsProj (M : MinimalSullivanAlgebra K) : (vpsModelCdga M).Hom M.toCDGA where
         TauCeti.SignedSym.liftDerivation_generator]
       change M.δ z.1 = vpsProjAlgHom M.grading (vpsGenDiff M.grading M.δ z)
       rw [vpsGenDiff_apply, map_sub, vpsProjAlgHom_inl, vpsProjAlgHom_vpsShiftDeriv, sub_zero]
+
 @[simp] theorem vpsProj_generator (M : MinimalSullivanAlgebra K) (z : M.Gen × M.Gen) :
     vpsProj M (TauCeti.SignedSym.generator (vpsGrading M.grading) z) =
       TauCeti.SignedSym.generator M.grading z.1 := by
   change vpsProjAlgHom M.grading (TauCeti.SignedSym.generator (vpsGrading M.grading) z) = _
   rw [vpsProjAlgHom, TauCeti.SignedSym.map_generator]; rfl
+
 /-- The VPS projection vanishes on the image of `vpsShiftDeriv`. -/
 theorem vpsProj_vpsShiftDeriv (M : MinimalSullivanAlgebra K)
     (a : TauCeti.SignedSym (vpsGrading M.grading)) : vpsProj M (vpsShiftDeriv M.grading a) = 0 :=
   vpsProjAlgHom_vpsShiftDeriv M.grading a
+
 @[simp] theorem vpsProj_comp_vpsIncl (M : MinimalSullivanAlgebra K) :
     (vpsProj M).comp (vpsIncl M) = TauCeti.DGAlgHom.id M.toCDGA.isDG := by
   ext a; rw [TauCeti.DGAlgHom.comp_apply, TauCeti.DGAlgHom.id_apply, vpsIncl_apply]
@@ -1059,33 +1094,39 @@ theorem gerstenhaberBracket_apply_of_mem {Δ : A →ₗ[R] A} {p : ℤ} {a : A} 
       p.negOnePow • (Δ (a * b) - Δ a * b - p.negOnePow • (a * Δ b)) := by
   rw [gerstenhaberBracket, TauCeti.tianTodorovBracket_apply_of_mem ha b]
   simp only [smul_sub, smul_smul, Int.units_mul_self, one_smul]
+
 /-- Every degree-`-1` graded derivation has identically vanishing Gerstenhaber bracket. -/
 theorem gerstenhaberBracket_eq_zero_of_isGradedDerivation {s : A →ₗ[R] A}
     (hs : TauCeti.IsGradedDerivation 𝒜 (-1) s) (a b : A) : gerstenhaberBracket 𝒜 s a b = 0 :=
   TauCeti.tianTodorovBracket_eq_zero_of_isGradedDerivation hs a b
+
 /-- Every square-zero degree-`-1` graded derivation is a (degenerate) BV operator. -/
 theorem isBVOperator_of_isGradedDerivation_sq_zero {s : A →ₗ[R] A}
     (hs : TauCeti.IsGradedDerivation 𝒜 (-1) s) (hsq : s ∘ₗ s = 0) : TauCeti.IsBVOperator 𝒜 s := by
   rw [TauCeti.isBVOperator_iff]
   refine ⟨fun i x hx ↦ by simpa [sub_eq_add_neg] using hs.map_mem hx, ⟨hs.map_one, hsq⟩,
     fun _ _ _ _ _ _ _ ↦ by simp [TauCeti.tianTodorovBracket_eq_zero_of_isGradedDerivation hs]⟩
+
 /-- Graded Poisson/Leibniz identity for the Gerstenhaber bracket of a BV operator. -/
 theorem gerstenhaberBracket_leibniz {Δ : A →ₗ[R] A} (hΔ : TauCeti.IsBVOperator 𝒜 Δ)
     {p q : ℤ} {a b : A} (ha : a ∈ 𝒜 p) (hb : b ∈ 𝒜 q) (c : A) :
     gerstenhaberBracket 𝒜 Δ a (b * c) = gerstenhaberBracket 𝒜 Δ a b * c +
       ((p - 1) * q).negOnePow • (b * gerstenhaberBracket 𝒜 Δ a c) :=
   hΔ.tianTodorovBracket_mul ha hb c
+
 /-- Derivation property of a BV operator `Δ` with respect to its Gerstenhaber bracket. -/
 theorem bv_map_gerstenhaberBracket {Δ : A →ₗ[R] A} (hΔ : TauCeti.IsBVOperator 𝒜 Δ)
     {p : ℤ} {a : A} (ha : a ∈ 𝒜 p) (b : A) :
     Δ (gerstenhaberBracket 𝒜 Δ a b) = gerstenhaberBracket 𝒜 Δ (Δ a) b +
       (p - 1).negOnePow • gerstenhaberBracket 𝒜 Δ a (Δ b) :=
   hΔ.map_tianTodorovBracket ha b
+
 /-- Graded skew-symmetry of the Gerstenhaber bracket of a BV operator. -/
 theorem gerstenhaberBracket_skew [TauCeti.IsGradedCommutative 𝒜] {Δ : A →ₗ[R] A}
     (hΔ : TauCeti.IsBVOperator 𝒜 Δ) {p q : ℤ} {a b : A} (ha : a ∈ 𝒜 p) (hb : b ∈ 𝒜 q) :
     gerstenhaberBracket 𝒜 Δ a b = -(((p - 1) * (q - 1)).negOnePow • gerstenhaberBracket 𝒜 Δ b a) :=
   hΔ.tianTodorovBracket_skew ha hb
+
 /-- Graded Jacobi identity for the Gerstenhaber bracket of a BV operator. -/
 theorem gerstenhaberBracket_jacobi {Δ : A →ₗ[R] A}
     (hΔ : TauCeti.IsBVOperator 𝒜 Δ) {p q : ℤ} {a b : A} (ha : a ∈ 𝒜 p) (hb : b ∈ 𝒜 q) (c : A) :
@@ -1098,6 +1139,7 @@ theorem gerstenhaberBracket_jacobi {Δ : A →ₗ[R] A}
 theorem diffBV_map_mem_cycles {d Δ : A →ₗ[R] A} (h : TauCeti.IsDiffBVAlgebra 𝒜 d Δ)
     {z : A} (hz : z ∈ h.isDGAlgebra.cycles) : Δ z ∈ h.isDGAlgebra.cycles := by
   rw [h.isDGAlgebra.mem_cycles] at hz ⊢; rw [h.map_d_map_bv, hz, map_zero, neg_zero]
+
 /-- In any differential BV algebra `(𝒜, d, Δ)`, `Δ` maps `d`-boundaries into `d`-boundaries. -/
 theorem diffBV_map_mem_boundaries {d Δ : A →ₗ[R] A} (h : TauCeti.IsDiffBVAlgebra 𝒜 d Δ)
     {z : h.isDGAlgebra.cycles} (hz : z ∈ h.isDGAlgebra.boundaries) :
@@ -1115,11 +1157,13 @@ theorem diffBV_map_mem_boundaries {d Δ : A →ₗ[R] A} (h : TauCeti.IsDiffBVAl
       fun z ↦ diffBV_map_mem_cycles h z.2)
     (fun _ hz ↦ TwoSidedIdeal.mem_asIdeal.mpr
       (diffBV_map_mem_boundaries h (TwoSidedIdeal.mem_asIdeal.mp hz)))
+
 @[simp] theorem cohomologyBVOperator_mk {d Δ : A →ₗ[R] A} (h : TauCeti.IsDiffBVAlgebra 𝒜 d Δ)
     (z : h.isDGAlgebra.cycles) :
     cohomologyBVOperator h (Ideal.Quotient.mk h.isDGAlgebra.boundaries.asIdeal z) =
       Ideal.Quotient.mk h.isDGAlgebra.boundaries.asIdeal
         ⟨Δ (z : A), diffBV_map_mem_cycles h z.2⟩ := rfl
+
 /-- The descended cohomology BV operator `cohomologyBVOperator h` squares to zero. -/
 theorem cohomologyBVOperator_comp_self {d Δ : A →ₗ[R] A} (h : TauCeti.IsDiffBVAlgebra 𝒜 d Δ) :
     cohomologyBVOperator h ∘ₗ cohomologyBVOperator h = 0 := by
@@ -1198,6 +1242,7 @@ theorem isBVOperator_vpsShiftDeriv {V : Type u} [AddCommGroup V] [Module K V]
     TauCeti.IsBVOperator (TauCeti.signedSymPiece (vpsGrading G)) (vpsShiftDeriv G) :=
   isBVOperator_of_isGradedDerivation_sq_zero
     (isGradedDerivation_vpsShiftDeriv G) (vpsShiftDeriv_comp_self G)
+
 /-- `(vpsModelCdga M, D, s)` forms a differential BV algebra. -/
 theorem isDiffBVAlgebra_vpsModel (M : MinimalSullivanAlgebra K) :
     TauCeti.IsDiffBVAlgebra (vpsModelCdga M).piece (vpsModelCdga M).d (vpsShiftDeriv M.grading) :=
@@ -1208,16 +1253,19 @@ theorem isDiffBVAlgebra_vpsModel (M : MinimalSullivanAlgebra K) :
 @[expose] def vpsCohomologyB (M : MinimalSullivanAlgebra K) :
     (vpsModelCdga M).isDG.Cohomology →ₗ[K] (vpsModelCdga M).isDG.Cohomology :=
   cohomologyBVOperator (isDiffBVAlgebra_vpsModel M)
+
 @[simp] theorem vpsCohomologyB_mk (M : MinimalSullivanAlgebra K)
     (z : (vpsModelCdga M).isDG.cycles) :
     vpsCohomologyB M (Ideal.Quotient.mk (vpsModelCdga M).isDG.boundaries.asIdeal z) =
       Ideal.Quotient.mk (vpsModelCdga M).isDG.boundaries.asIdeal
         ⟨vpsShiftDeriv M.grading (z : (vpsModelCdga M).Carrier),
           diffBV_map_mem_cycles (isDiffBVAlgebra_vpsModel M) z.2⟩ := rfl
+
 /-- The rational $S^1$-rotation operator `vpsCohomologyB M` squares to zero. -/
 theorem vpsCohomologyB_comp_self (M : MinimalSullivanAlgebra K) :
     vpsCohomologyB M ∘ₗ vpsCohomologyB M = 0 :=
   cohomologyBVOperator_comp_self (isDiffBVAlgebra_vpsModel M)
+
 /-- `vpsCohomologyB M` is a degree-`-1` graded derivation on VPS cohomology. -/
 theorem isGradedDerivation_vpsCohomologyB (M : MinimalSullivanAlgebra K) :
     TauCeti.IsGradedDerivation (vpsModelCdga M).isDG.cohomologyGrading (-1) (vpsCohomologyB M) := by
@@ -1229,15 +1277,18 @@ theorem isGradedDerivation_vpsCohomologyB (M : MinimalSullivanAlgebra K) :
   rw [heq]
   exact (isDGDerivation_vpsShiftDeriv M.grading
     M.isHomogeneous_δ).isGradedDerivation_cohomologyDerivation (vpsModelCdga M).isDG
+
 /-- `vpsCohomologyB M` is a BV operator on VPS cohomology. -/
 theorem isBVOperator_vpsCohomologyB (M : MinimalSullivanAlgebra K) :
     TauCeti.IsBVOperator (vpsModelCdga M).isDG.cohomologyGrading (vpsCohomologyB M) :=
   isBVOperator_cohomologyBVOperator (isDiffBVAlgebra_vpsModel M)
+
 /-- The Gerstenhaber bracket induced by `vpsShiftDeriv` vanishes identically on cochains. -/
 theorem gerstenhaberBracket_vpsShiftDeriv_eq_zero (M : MinimalSullivanAlgebra K)
     (a b : (vpsModelCdga M).Carrier) :
     gerstenhaberBracket (vpsModelCdga M).piece (vpsShiftDeriv M.grading) a b = 0 :=
   gerstenhaberBracket_eq_zero_of_isGradedDerivation (isGradedDerivation_vpsShiftDeriv M.grading) a b
+
 /-- The Gerstenhaber bracket induced by `vpsCohomologyB M` vanishes identically on cohomology. -/
 theorem gerstenhaberBracket_vpsCohomologyB_eq_zero (M : MinimalSullivanAlgebra K)
     (a b : (vpsModelCdga M).isDG.Cohomology) :

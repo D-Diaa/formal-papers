@@ -63,8 +63,10 @@ section SlabAndCalculusHelpers
 $\{(x, t) \in \mathbb{R}^2 \mid t \in [t_1, t_2],\; x \in [0, s(t)]\}$. -/
 def stefanSlab (s : ℝ → ℝ) (t₁ t₂ : ℝ) : Set (ℝ × ℝ) :=
   {p | p.2 ∈ Set.Icc t₁ t₂ ∧ p.1 ∈ Set.Icc 0 (s p.2)}
+
 lemma stefanSlab_def (s : ℝ → ℝ) (t₁ t₂ : ℝ) :
     stefanSlab s t₁ t₂ = {p | p.2 ∈ Set.Icc t₁ t₂ ∧ p.1 ∈ Set.Icc 0 (s p.2)} := rfl
+
 @[simp, grind =] lemma mem_stefanSlab_iff {s : ℝ → ℝ} {t₁ t₂ : ℝ} {p : ℝ × ℝ} :
     p ∈ stefanSlab s t₁ t₂ ↔ p.2 ∈ Set.Icc t₁ t₂ ∧ p.1 ∈ Set.Icc 0 (s p.2) := Iff.rfl
 

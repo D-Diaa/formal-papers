@@ -85,19 +85,23 @@ of length `m`, the diagram with `i`-th row length `(m - 1 - i) + [w[i] = true]` 
 def ofBinaryWord (w : List Bool) : YoungDiagram :=
   ofRowLens (List.ofFn fun i : Fin w.length ↦ (w.length - 1 - i.1) + if w[i.1] then 1 else 0)
     (ofBinaryWord_sortedGE_aux w)
+
 /-- Unfolded characterization of `PaperLib.YoungDiagram.ofBinaryWord` via `ofRowLens`. -/
 theorem ofBinaryWord_def (w : List Bool) :
     ofBinaryWord w =
       ofRowLens (List.ofFn fun i : Fin w.length ↦ (w.length - 1 - i.1) + if w[i.1] then 1 else 0)
         (ofBinaryWord_sortedGE_aux w) := by rfl
+
 /-- The empty binary word `[]` encodes the empty Young diagram `⊥`. -/
 @[simp, grind =] theorem ofBinaryWord_nil : ofBinaryWord [] = ⊥ := by
   ext ⟨i, j⟩; simp [ofBinaryWord, mem_ofRowLens]
+
 /-- Cell membership in `PaperLib.YoungDiagram.ofBinaryWord w` by row index and row length. -/
 @[grind =] theorem mem_ofBinaryWord_iff {w : List Bool} {i j : ℕ} :
     (i, j) ∈ ofBinaryWord w ↔
       ∃ hi : i < w.length, j < (w.length - 1 - i) + if w[i] then 1 else 0 := by
   simp [ofBinaryWord, mem_ofRowLens]
+
 /-- Row-length formula for `PaperLib.YoungDiagram.ofBinaryWord w` at every row index `i : ℕ`. -/
 @[simp, grind =] theorem rowLen_ofBinaryWord (w : List Bool) (i : ℕ) :
     (ofBinaryWord w).rowLen i =
@@ -109,6 +113,7 @@ theorem ofBinaryWord_def (w : List Bool) :
   · simp only [hi, ↓reduceDIte]; by_contra hne
     rcases mem_ofBinaryWord_iff.mp (mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hne)) with ⟨hi', _⟩
     exact hi hi'
+
 /-- Height of column `0` (number of positive rows) of `ofBinaryWord w` for `w ≠ []`. -/
 theorem colLen_zero_ofBinaryWord {w : List Bool} (hw : w ≠ []) :
     (ofBinaryWord w).colLen 0 =
@@ -169,6 +174,7 @@ private lemma sum_fin_ite_eq_countTrue :
 /-- Every cell `(i, j)` with `i + j + 1 < w.length` belongs to `ofBinaryWord w`. -/
 theorem mem_ofBinaryWord_of_add_succ_lt {w : List Bool} {i j : ℕ} (h : i + j + 1 < w.length) :
     (i, j) ∈ ofBinaryWord w := mem_ofBinaryWord_iff.mpr ⟨by omega, by omega⟩
+
 /-- Boundary anti-diagonal membership `(i, w.length - 1 - i) ∈ ofBinaryWord w ↔ w[i] = true`. -/
 @[grind =] theorem mem_ofBinaryWord_sub_one_iff {w : List Bool} {i : ℕ}
     (hi : i < w.length) : (i, w.length - 1 - i) ∈ ofBinaryWord w ↔ w[i] = true := by
@@ -176,10 +182,12 @@ theorem mem_ofBinaryWord_of_add_succ_lt {w : List Bool} {i j : ℕ} (h : i + j +
   refine ⟨fun ⟨_, hj⟩ ↦ ?_, fun htrue ↦ ⟨hi, by simp [htrue]⟩⟩
   by_cases hb : w[i] = true; · exact hb
   · simp [hb] at hj
+
 /-- Every cell `(i, j)` on an anti-diagonal `i + j ≥ w.length` lies outside `ofBinaryWord w`. -/
 theorem notMem_ofBinaryWord_of_length_le_add {w : List Bool} {i j : ℕ} (h : w.length ≤ i + j) :
     (i, j) ∉ ofBinaryWord w := by
   rw [mem_ofBinaryWord_iff]; rintro ⟨_, hj⟩; split_ifs at hj <;> omega
+
 /-- Complete anti-diagonal characterization of cell membership in `ofBinaryWord w`. -/
 theorem mem_ofBinaryWord_iff_antidiag {w : List Bool} {i j : ℕ} :
     (i, j) ∈ ofBinaryWord w ↔
@@ -192,11 +200,13 @@ theorem mem_ofBinaryWord_iff_antidiag {w : List Bool} {i j : ℕ} :
     exact ⟨fun ht ↦ Or.inr ⟨hi, heq, ht⟩, fun h ↦ h.elim (fun h' ↦ by omega) (fun ⟨_, _, ht⟩ ↦ ht)⟩
   · exact iff_of_false (notMem_ofBinaryWord_of_length_le_add (by omega))
       (by rintro (h | ⟨_, h, _⟩) <;> omega)
+
 /-- Binary words of the same length are uniquely determined by their `ofBinaryWord` diagrams. -/
 theorem ofBinaryWord_injective_of_length_eq {w₁ w₂ : List Bool} (hlen : w₁.length = w₂.length)
     (h : ofBinaryWord w₁ = ofBinaryWord w₂) : w₁ = w₂ := by
   refine List.ext_getElem hlen fun i h₁ h₂ ↦ Bool.eq_iff_iff.mpr ?_
   rw [← mem_ofBinaryWord_sub_one_iff h₁, h, ← mem_ofBinaryWord_sub_one_iff h₂, hlen]
+
 /-- Adding a full anti-diagonal of `m` `true` beads coincides with `m + 1` `false` beads. -/
 theorem ofBinaryWord_replicate_true_eq_replicate_succ_false (m : ℕ) :
     ofBinaryWord (List.replicate m true) = ofBinaryWord (List.replicate (m + 1) false) := by
@@ -251,6 +261,7 @@ def staircasePartition (n : ℕ) (w : List Bool) (hw : w.length.choose 2 + w.cou
     n.Partition :=
   (PaperLib.YoungDiagram.ofBinaryWord w).toPartition
     (by rw [PaperLib.YoungDiagram.card_ofBinaryWord, hw])
+
 /-- Unfolded characterization of `PaperLib.List.staircasePartition` via
 `YoungDiagram.toPartition`. -/
 theorem staircasePartition_def (n : ℕ) (w : List Bool)
@@ -258,15 +269,18 @@ theorem staircasePartition_def (n : ℕ) (w : List Bool)
     staircasePartition n w hw =
       (PaperLib.YoungDiagram.ofBinaryWord w).toPartition
         (by rw [PaperLib.YoungDiagram.card_ofBinaryWord, hw]) := by rfl
+
 /-- `YoungDiagram.ofPartition` sends `staircasePartition n w hw` back to `ofBinaryWord w`. -/
 @[simp, grind =] theorem ofPartition_staircasePartition (n : ℕ) (w : List Bool)
     (hw : w.length.choose 2 + w.countTrue = n) :
     _root_.YoungDiagram.ofPartition (staircasePartition n w hw) =
       PaperLib.YoungDiagram.ofBinaryWord w :=
   _root_.YoungDiagram.ofPartition_toPartition _
+
 private lemma staircasePartition_congr {n : ℕ} {w₁ w₂ : List Bool}
     {hw₁ : w₁.length.choose 2 + w₁.countTrue = n} {hw₂ : w₂.length.choose 2 + w₂.countTrue = n}
     (h : w₁ = w₂) : staircasePartition n w₁ hw₁ = staircasePartition n w₂ hw₂ := by subst h; rfl
+
 /-- Binary words of equal length having the same `staircasePartition` are equal. -/
 theorem staircasePartition_injective_of_length_eq {n : ℕ} {w₁ w₂ : List Bool}
     {hw₁ : w₁.length.choose 2 + w₁.countTrue = n} {hw₂ : w₂.length.choose 2 + w₂.countTrue = n}
@@ -275,6 +289,7 @@ theorem staircasePartition_injective_of_length_eq {n : ℕ} {w₁ w₂ : List Bo
   have hdiag := congrArg _root_.YoungDiagram.ofPartition h
   rw [ofPartition_staircasePartition, ofPartition_staircasePartition] at hdiag
   exact PaperLib.YoungDiagram.ofBinaryWord_injective_of_length_eq hlen hdiag
+
 /-- The sorted parts of `staircasePartition n w hw` coincide with `(ofBinaryWord w).rowLens`. -/
 @[simp, grind =] theorem sortedParts_staircasePartition_eq_rowLens (n : ℕ) (w : List Bool)
     (hw : w.length.choose 2 + w.countTrue = n) :
@@ -282,6 +297,7 @@ theorem staircasePartition_injective_of_length_eq {n : ℕ} {w₁ w₂ : List Bo
       (PaperLib.YoungDiagram.ofBinaryWord w).rowLens := by
   rw [PaperLib.Nat.Partition.sortedParts_def,
     ← _root_.YoungDiagram.rowLens_ofPartition_eq_sort_parts, ofPartition_staircasePartition]
+
 /-- Number of positive parts of `staircasePartition n w hw` when `w ≠ []`. -/
 theorem length_sortedParts_staircasePartition {n : ℕ} {w : List Bool}
     (hw : w.length.choose 2 + w.countTrue = n) (hne : w ≠ []) :
@@ -290,12 +306,14 @@ theorem length_sortedParts_staircasePartition {n : ℕ} {w : List Bool}
         if w[w.length - 1]'(Nat.sub_one_lt (List.length_pos_of_ne_nil hne).ne') then 1 else 0 := by
   rw [sortedParts_staircasePartition_eq_rowLens, _root_.YoungDiagram.length_rowLens,
     PaperLib.YoungDiagram.colLen_zero_ofBinaryWord hne]
+
 /-- Upper bound on the number of positive parts of `staircasePartition n w hw` (`w ≠ []`). -/
 theorem length_sortedParts_staircasePartition_le {n : ℕ} {w : List Bool}
     (hw : w.length.choose 2 + w.countTrue = n) (hne : w ≠ []) :
     (PaperLib.Nat.Partition.sortedParts (staircasePartition n w hw)).length ≤ w.length := by
   have h := length_sortedParts_staircasePartition hw hne
   have := List.length_pos_of_ne_nil hne; split_ifs at h <;> omega
+
 /-- Exact formula for length and `j`-th sorted part of `staircasePartition n w hw` (`w ≠ []`). -/
 theorem sortedParts_staircasePartition {n : ℕ} {w : List Bool}
     (hw : w.length.choose 2 + w.countTrue = n) (hne : w ≠ []) :
@@ -377,18 +395,23 @@ namespace PaperLib.Nat
 /-- Canonical binary-word length $m \ge 1$ in $n = \binom{m}{2} + b$ with $0 \le b < m$. -/
 def bsTriangularLen (n : ℕ) : ℕ :=
   (((fun p : ℕ × ℕ ↦ if p.2 + 1 < p.1 then (p.1, p.2 + 1) else (p.1 + 1, 0))^[n] (1, 0)).1)
+
 /-- Canonical remainder $b = n - \binom{m}{2} < m$ (`m = PaperLib.Nat.bsTriangularLen n`). -/
 def bsTriangularRem (n : ℕ) : ℕ := n - (bsTriangularLen n).choose 2
+
 /-- Unfolded characterization of `PaperLib.Nat.bsTriangularLen`. -/
 theorem bsTriangularLen_def (n : ℕ) :
     bsTriangularLen n =
       (((fun p : ℕ × ℕ ↦ if p.2 + 1 < p.1 then (p.1, p.2 + 1) else (p.1 + 1, 0))^[n] (1, 0)).1) :=
   by rfl
+
 /-- Unfolded definition of `PaperLib.Nat.bsTriangularRem`. -/
 theorem bsTriangularRem_def (n : ℕ) :
     bsTriangularRem n = n - (bsTriangularLen n).choose 2 := by rfl
+
 /-- For `n = 0`, `PaperLib.Nat.bsTriangularLen 0 = 1`. -/
 @[simp, grind =] theorem bsTriangularLen_zero : bsTriangularLen 0 = 1 := by rfl
+
 /-- For `n = 0`, `PaperLib.Nat.bsTriangularRem 0 = 0`. -/
 @[simp, grind =] theorem bsTriangularRem_zero : bsTriangularRem 0 = 0 := by rfl
 
@@ -410,16 +433,19 @@ private lemma bsTriangular_iter_spec :
 
 /-- `PaperLib.Nat.bsTriangularLen n` is always at least `1`. -/
 theorem one_le_bsTriangularLen (n : ℕ) : 1 ≤ bsTriangularLen n := (bsTriangular_iter_spec n).1
+
 /-- The canonical remainder `bsTriangularRem n` is strictly less than `bsTriangularLen n`. -/
 theorem bsTriangularRem_lt (n : ℕ) : bsTriangularRem n < bsTriangularLen n := by
   obtain ⟨_, hlt, hsum⟩ := bsTriangular_iter_spec n
   rw [bsTriangularRem_def, bsTriangularLen_def]
   omega
+
 /-- Exact triangular decomposition `(bsTriangularLen n).choose 2 + bsTriangularRem n = n`. -/
 @[simp, grind =] theorem choose_two_bsTriangularLen_add_rem (n : ℕ) :
     (bsTriangularLen n).choose 2 + bsTriangularRem n = n := by
   obtain ⟨_, _, hsum⟩ := bsTriangular_iter_spec n
   rw [bsTriangularRem_def, bsTriangularLen_def]; omega
+
 /-- For `0 < n`, `PaperLib.Nat.bsTriangularLen n` is at least `2`. -/
 theorem two_le_bsTriangularLen_of_pos {n : ℕ} (hn : 0 < n) : 2 ≤ bsTriangularLen n := by
   have h1 := one_le_bsTriangularLen n; have hlt := bsTriangularRem_lt n
@@ -451,9 +477,11 @@ theorem eq_bsTriangularLen_and_rem_iff {n m b : ℕ} (hm : 1 ≤ m) (hb : b < m)
 /-- Recovering `PaperLib.Nat.bsTriangularLen` on `m.choose 2 + b` when `1 ≤ m` and `b < m`. -/
 @[simp, grind =] theorem bsTriangularLen_choose_two_add {m b : ℕ} (hm : 1 ≤ m) (hb : b < m) :
     bsTriangularLen (m.choose 2 + b) = m := ((eq_bsTriangularLen_and_rem_iff hm hb).mp rfl).1.symm
+
 /-- Recovering `PaperLib.Nat.bsTriangularRem` on `m.choose 2 + b` when `1 ≤ m` and `b < m`. -/
 @[simp, grind =] theorem bsTriangularRem_choose_two_add {m b : ℕ} (hm : 1 ≤ m) (hb : b < m) :
     bsTriangularRem (m.choose 2 + b) = b := ((eq_bsTriangularLen_and_rem_iff hm hb).mp rfl).2.symm
+
 /-- For every `0 < n`, there exists a unique pair `(m, b)` with `2 ≤ m`, `b < m`, and
 `m.choose 2 + b = n`. -/
 theorem existsUnique_choose_two_add_of_pos {n : ℕ} (hn : 0 < n) :
@@ -473,18 +501,23 @@ def congr {m n : ℕ} (h : m = n) : m.Partition ≃ n.Partition where
   invFun q := ⟨q.parts, q.parts_pos, q.parts_sum.trans h.symm⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Unfolded characterization of `PaperLib.Nat.Partition.congr`. -/
 theorem congr_def {m n : ℕ} (h : m = n) (p : m.Partition) :
     congr h p = ⟨p.parts, p.parts_pos, p.parts_sum.trans h⟩ := by rfl
+
 /-- `PaperLib.Nat.Partition.congr rfl` is the identity equivalence. -/
 @[simp, grind =] theorem congr_rfl {n : ℕ} :
     congr (rfl : n = n) = Equiv.refl n.Partition := by rfl
+
 /-- Composition law for `PaperLib.Nat.Partition.congr`. -/
 @[simp, grind =] theorem congr_congr {k m n : ℕ} (h₁ : k = m) (h₂ : m = n) (p : k.Partition) :
     congr h₂ (congr h₁ p) = congr (h₁.trans h₂) p := by rfl
+
 /-- `YoungDiagram.ofPartition` is invariant under `PaperLib.Nat.Partition.congr`. -/
 @[simp, grind =] theorem ofPartition_congr {m n : ℕ} (h : m = n) (p : m.Partition) :
     YoungDiagram.ofPartition (congr h p) = YoungDiagram.ofPartition p := by rfl
+
 /-- `PaperLib.Nat.Partition.congr` commutes with forward iteration of `bulgarianSolitaire`. -/
 @[simp, grind =] theorem iterate_bulgarianSolitaire_congr {m n : ℕ} (h : m = n) (t : ℕ)
     (p : m.Partition) :
@@ -494,6 +527,7 @@ theorem congr_def {m n : ℕ} (h : m = n) (p : m.Partition) :
   | succ t ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
     ext1; simp [bulgarianSolitaire_def]; rfl
+
 /-- `PaperLib.Nat.Partition.congr` transports `staircasePartition` by size equality. -/
 @[simp, grind =] theorem congr_staircasePartition {m n : ℕ} (h : m = n) (w : List Bool)
     (hw : w.length.choose 2 + w.countTrue = m) :
@@ -731,6 +765,7 @@ def brandtCycle (N : Cycle Bool) : Finset (necklacePartitionSize N).Partition :=
       PaperLib.List.staircasePartition (necklacePartitionSize N) w
         (by rw [← hw, necklacePartitionSize_coe]))
     (fun _ hw ↦ mem_lists_iff_coe_eq.mp hw)).toFinset
+
 /-- Unfolded characterization of `PaperLib.Cycle.brandtCycle` via `Cycle.lists`. -/
 theorem brandtCycle_def (N : Cycle Bool) :
     brandtCycle N = (N.lists.pmap
@@ -738,6 +773,7 @@ theorem brandtCycle_def (N : Cycle Bool) :
         PaperLib.List.staircasePartition (necklacePartitionSize N) w
           (by rw [← hw, necklacePartitionSize_coe]))
       (fun _ hw ↦ mem_lists_iff_coe_eq.mp hw)).toFinset := by rfl
+
 /-- Membership in `brandtCycle N` holds iff `p` is the staircase partition of a word in `N`. -/
 @[grind =] theorem mem_brandtCycle_iff {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} :
@@ -757,18 +793,22 @@ private lemma partition_eq_of_eq_zero {m : ℕ} (hm : m = 0) (p q : m.Partition)
   ext p; rw [mem_brandtCycle_iff, Finset.mem_singleton]
   exact ⟨fun _ ↦ partition_eq_of_eq_zero necklacePartitionSize_nil p default,
     fun _ ↦ ⟨[], rfl, partition_eq_of_eq_zero necklacePartitionSize_nil _ _⟩⟩
+
 /-- Every representative word `w` of `N` defines a member of `brandtCycle N`. -/
 theorem staircasePartition_mem_brandtCycle {N : Cycle Bool} (w : List Bool)
     (hw : (w : Cycle Bool) = N) :
     PaperLib.List.staircasePartition (necklacePartitionSize N) w
         (by rw [← hw, necklacePartitionSize_coe]) ∈ brandtCycle N :=
   mem_brandtCycle_iff.mpr ⟨w, hw, rfl⟩
+
 /-- `brandtCycle N` is nonempty for every binary necklace `N : Cycle Bool`. -/
 theorem brandtCycle_nonempty (N : Cycle Bool) : (brandtCycle N).Nonempty :=
   Quot.inductionOn N fun w ↦ ⟨_, staircasePartition_mem_brandtCycle w rfl⟩
+
 /-- `brandtCycle N` has strictly positive cardinality for every `N : Cycle Bool`. -/
 theorem card_brandtCycle_pos (N : Cycle Bool) : 0 < (brandtCycle N).card :=
   (brandtCycle_nonempty N).card_pos
+
 /-- `brandtCycle N` is forward-invariant under `PaperLib.Nat.Partition.bulgarianSolitaire`. -/
 theorem bulgarianSolitaire_mem_brandtCycle {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} (hp : p ∈ brandtCycle N) :
@@ -778,6 +818,7 @@ theorem bulgarianSolitaire_mem_brandtCycle {N : Cycle Bool}
     rw [← hw, coe_eq_coe]; exact List.IsRotated.symm ⟨w.length - 1, rfl⟩
   rw [PaperLib.List.bulgarianSolitaire_staircasePartition]
   exact staircasePartition_mem_brandtCycle (w.rotate (w.length - 1)) hrot
+
 /-- Every forward iterate of `p ∈ brandtCycle N` remains in `brandtCycle N`. -/
 theorem iterate_bulgarianSolitaire_mem_brandtCycle {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} (hp : p ∈ brandtCycle N) :
@@ -921,12 +962,14 @@ noncomputable def brandtOrbit (N : Cycle Bool) : Finset (necklacePartitionSize N
   classical
   exact Finset.univ.filter fun p ↦
     ∃ t : ℕ, PaperLib.Nat.Partition.bulgarianSolitaire^[t] p ∈ brandtCycle N
+
 /-- Unfolded characterization of `PaperLib.Cycle.brandtOrbit`. -/
 theorem brandtOrbit_def (N : Cycle Bool) :
     brandtOrbit N = by
       classical
       exact Finset.univ.filter fun p ↦
         ∃ t : ℕ, PaperLib.Nat.Partition.bulgarianSolitaire^[t] p ∈ brandtCycle N := by rfl
+
 /-- Membership in `brandtOrbit N` holds iff some forward iterate of `p` enters `brandtCycle N`. -/
 @[grind =] theorem mem_brandtOrbit_iff {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} :
@@ -934,23 +977,29 @@ theorem brandtOrbit_def (N : Cycle Bool) :
       ∃ t : ℕ, PaperLib.Nat.Partition.bulgarianSolitaire^[t] p ∈ brandtCycle N := by
   classical
   simp [brandtOrbit]
+
 /-- The recurrent cycle `brandtCycle N` is contained in its attracting basin `brandtOrbit N`. -/
 theorem brandtCycle_subset_brandtOrbit (N : Cycle Bool) : brandtCycle N ⊆ brandtOrbit N :=
   fun _ hp ↦ mem_brandtOrbit_iff.mpr ⟨0, hp⟩
+
 /-- `brandtOrbit N` is nonempty for every binary necklace `N : Cycle Bool`. -/
 theorem brandtOrbit_nonempty (N : Cycle Bool) : (brandtOrbit N).Nonempty :=
   (brandtCycle_nonempty N).mono (brandtCycle_subset_brandtOrbit N)
+
 /-- `brandtOrbit N` has strictly positive cardinality for every `N : Cycle Bool`. -/
 theorem card_brandtOrbit_pos (N : Cycle Bool) : 0 < (brandtOrbit N).card :=
   (brandtOrbit_nonempty N).card_pos
+
 /-- `(brandtCycle N).card` is bounded above by `(brandtOrbit N).card`. -/
 theorem card_brandtCycle_le_card_brandtOrbit (N : Cycle Bool) :
     (brandtCycle N).card ≤ (brandtOrbit N).card :=
   Finset.card_le_card (brandtCycle_subset_brandtOrbit N)
+
 /-- For every primitive binary necklace `P`, `P.length ≤ (brandtOrbit P).card`. -/
 theorem length_le_card_brandtOrbit_of_isPrimitive {P : Cycle Bool} (hP : IsPrimitive P) :
     P.length ≤ (brandtOrbit P).card := by
   rw [← card_brandtCycle_of_isPrimitive hP]; exact card_brandtCycle_le_card_brandtOrbit P
+
 /-- Complete forward/backward invariance of `brandtOrbit N` under one Bulgarian solitaire step. -/
 @[grind =] theorem bulgarianSolitaire_mem_brandtOrbit_iff {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} :
@@ -960,6 +1009,7 @@ theorem length_le_card_brandtOrbit_of_isPrimitive {P : Cycle Bool} (hP : IsPrimi
   rcases t with _ | m
   · exact ⟨0, bulgarianSolitaire_mem_brandtCycle ht⟩
   · exact ⟨m, by rwa [Function.iterate_succ_apply] at ht⟩
+
 /-- Invariance of `brandtOrbit N` under arbitrary forward iteration of Bulgarian solitaire. -/
 @[grind =] theorem iterate_bulgarianSolitaire_mem_brandtOrbit_iff {N : Cycle Bool} (t : ℕ)
     {p : (necklacePartitionSize N).Partition} :
@@ -973,15 +1023,18 @@ theorem length_le_card_brandtOrbit_of_isPrimitive {P : Cycle Bool} (hP : IsPrimi
 noncomputable def brandtOrbitOf (N : Cycle Bool) {n : ℕ}
     (hN : necklacePartitionSize N = n) : Finset n.Partition :=
   (brandtOrbit N).map (PaperLib.Nat.Partition.congr hN).toEmbedding
+
 /-- Unfolded definition of `PaperLib.Cycle.brandtOrbitOf`. -/
 theorem brandtOrbitOf_def (N : Cycle Bool) {n : ℕ} (hN : necklacePartitionSize N = n) :
     brandtOrbitOf N hN = (brandtOrbit N).map (PaperLib.Nat.Partition.congr hN).toEmbedding := by rfl
+
 /-- Membership in `brandtOrbitOf N hN` via `PaperLib.Nat.Partition.congr hN.symm`. -/
 @[simp, grind =] theorem mem_brandtOrbitOf_iff {N : Cycle Bool} {n : ℕ}
     {hN : necklacePartitionSize N = n} {p : n.Partition} :
     p ∈ brandtOrbitOf N hN ↔ PaperLib.Nat.Partition.congr hN.symm p ∈ brandtOrbit N := by
   rw [brandtOrbitOf_def, Finset.mem_map]
   exact ⟨fun ⟨q, hq, heq⟩ ↦ by simpa [← heq] using hq, fun hp ↦ ⟨_, hp, by simp⟩⟩
+
 /-- Cardinality of `brandtOrbitOf N hN` equals `(brandtOrbit N).card`. -/
 @[simp, grind =] theorem card_brandtOrbitOf (N : Cycle Bool) {n : ℕ}
     (hN : necklacePartitionSize N = n) : (brandtOrbitOf N hN).card = (brandtOrbit N).card :=
@@ -1002,11 +1055,13 @@ private lemma mem_iterate_binaryWords_iff :
 def necklacesOf (m b : ℕ) : Finset (Cycle Bool) :=
   ((((fun S : Finset (List Bool) ↦ S.image (false :: ·) ∪ S.image (true :: ·))^[m] {[]}).image
     _root_.Cycle.ofList).filter fun N ↦ countTrue N = b)
+
 /-- Unfolded characterization of `PaperLib.Cycle.necklacesOf`. -/
 theorem necklacesOf_def (m b : ℕ) :
     necklacesOf m b =
       ((((fun S : Finset (List Bool) ↦ S.image (false :: ·) ∪ S.image (true :: ·))^[m] {[]}).image
         _root_.Cycle.ofList).filter fun N ↦ countTrue N = b) := by rfl
+
 /-- Membership in `PaperLib.Cycle.necklacesOf m b` holds iff `N.length = m` and
 `countTrue N = b`. -/
 @[simp, grind =] theorem mem_necklacesOf_iff {m b : ℕ} {N : Cycle Bool} :
@@ -1014,6 +1069,7 @@ theorem necklacesOf_def (m b : ℕ) :
   simp only [necklacesOf, Finset.mem_filter, Finset.mem_image, mem_iterate_binaryWords_iff]
   refine ⟨fun ⟨⟨w, hw_len, hwN⟩, hb⟩ ↦ ⟨by rw [← hwN, length_coe, hw_len], hb⟩, ?_⟩
   induction N using Quot.inductionOn with | _ w => exact fun ⟨hm, hb⟩ ↦ ⟨⟨w, hm, rfl⟩, hb⟩
+
 /-- Every necklace `N ∈ necklacesOf (bsTriangularLen n) (bsTriangularRem n)` has
 `necklacePartitionSize N = n`. -/
 theorem necklacePartitionSize_eq_of_mem_necklacesOf {n : ℕ} {N : Cycle Bool}
@@ -1102,6 +1158,7 @@ theorem sum_card_brandtOrbit_eq_card_partition (n : ℕ) :
 private lemma countTrue_replicate_false : ∀ m : ℕ, (List.replicate m false).countTrue = 0
   | 0 => rfl
   | m + 1 => by simp [List.replicate_succ, countTrue_replicate_false m]
+
 private lemma flatten_replicate_singleton_false :
     ∀ m : ℕ, (List.replicate m [false]).flatten = List.replicate m false
   | 0 => rfl
@@ -1114,10 +1171,12 @@ private lemma flatten_replicate_singleton_false :
     necklacePartitionSize (repeatPow ([false] : Cycle Bool) (k + 1)) = (k + 1).choose 2 := by
   rw [necklacePartitionSize_repeatPow, length_coe, countTrue_coe]
   have h0 : ([false] : List Bool).countTrue = 0 := countTrue_replicate_false 1; simp [h0]
+
 /-- The Brandt cycle of `repeatPow ([false] : Cycle Bool) (k + 1)` has cardinality `1`. -/
 @[grind =] theorem card_brandtCycle_repeatPow_singleton_false (k : ℕ) :
     (brandtCycle (repeatPow ([false] : Cycle Bool) (k + 1))).card = 1 :=
   card_brandtCycle_repeatPow_of_isPrimitive isPrimitive_singleton_false (Nat.succ_pos k)
+
 /-- **Triangular-number collapse**: at every triangular number `(k + 1).choose 2`, the all-`false`
 necklace `repeatPow ([false] : Cycle Bool) (k + 1)` attracts the entire space `Finset.univ`. -/
 @[grind =] theorem brandtOrbit_repeatPow_singleton_false (k : ℕ) :
@@ -1149,16 +1208,19 @@ of `p`, equal to `0` when `p ∉ brandtOrbit N`. -/
 noncomputable def bsLevel (N : Cycle Bool) (p : (necklacePartitionSize N).Partition) : ℕ := by
   classical
   exact if hp : p ∈ brandtOrbit N then Nat.find (mem_brandtOrbit_iff.mp hp) else 0
+
 /-- Unfolded characterization of `PaperLib.Cycle.bsLevel`. -/
 theorem bsLevel_def (N : Cycle Bool) (p : (necklacePartitionSize N).Partition) :
     bsLevel N p = by
       classical
       exact if hp : p ∈ brandtOrbit N then Nat.find (mem_brandtOrbit_iff.mp hp) else 0 := by rfl
+
 /-- Outside `brandtOrbit N`, `bsLevel N p` defaults to `0`. -/
 theorem bsLevel_of_notMem_brandtOrbit {N : Cycle Bool} {p : (necklacePartitionSize N).Partition}
     (hp : p ∉ brandtOrbit N) : bsLevel N p = 0 := by
   classical
   simp [bsLevel, hp]
+
 /-- Iterating Bulgarian solitaire `bsLevel N p` times on `p ∈ brandtOrbit N` lands in
 `brandtCycle N`. -/
 theorem iterate_bulgarianSolitaire_bsLevel_mem {N : Cycle Bool}
@@ -1166,6 +1228,7 @@ theorem iterate_bulgarianSolitaire_bsLevel_mem {N : Cycle Bool}
     PaperLib.Nat.Partition.bulgarianSolitaire^[bsLevel N p] p ∈ brandtCycle N := by
   classical
   simp only [bsLevel, hp, ↓reduceDIte]; exact Nat.find_spec (mem_brandtOrbit_iff.mp hp)
+
 /-- Minimality of `bsLevel N p`: if the `m`-th iterate hits `brandtCycle N`, `bsLevel N p ≤ m`. -/
 theorem bsLevel_le_of_iterate_mem {N : Cycle Bool} {p : (necklacePartitionSize N).Partition}
     {m : ℕ} (hm : PaperLib.Nat.Partition.bulgarianSolitaire^[m] p ∈ brandtCycle N) :
@@ -1173,11 +1236,13 @@ theorem bsLevel_le_of_iterate_mem {N : Cycle Bool} {p : (necklacePartitionSize N
   classical
   have hp : p ∈ brandtOrbit N := mem_brandtOrbit_iff.mpr ⟨m, hm⟩
   simp only [bsLevel, hp, ↓reduceDIte]; exact Nat.find_min' (mem_brandtOrbit_iff.mp hp) hm
+
 /-- No iterate strictly before `bsLevel N p` lies in `brandtCycle N`. -/
 theorem notMem_brandtCycle_iterate_of_lt_bsLevel {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} {m : ℕ} (hm : m < bsLevel N p) :
     PaperLib.Nat.Partition.bulgarianSolitaire^[m] p ∉ brandtCycle N :=
   fun hmem ↦ Nat.not_le_of_lt hm (bsLevel_le_of_iterate_mem hmem)
+
 /-- Exact characterization of `bsLevel N p = d` for `p ∈ brandtOrbit N`. -/
 theorem bsLevel_eq_iff {N : Cycle Bool} {p : (necklacePartitionSize N).Partition}
     (hp : p ∈ brandtOrbit N) {d : ℕ} :
@@ -1186,10 +1251,12 @@ theorem bsLevel_eq_iff {N : Cycle Bool} {p : (necklacePartitionSize N).Partition
         ∀ m < d, PaperLib.Nat.Partition.bulgarianSolitaire^[m] p ∉ brandtCycle N := by
   classical
   simp only [bsLevel, hp, ↓reduceDIte]; exact Nat.find_eq_iff (mem_brandtOrbit_iff.mp hp)
+
 /-- For `p ∈ brandtOrbit N`, `bsLevel N p = 0` if and only if `p ∈ brandtCycle N`. -/
 theorem bsLevel_eq_zero_iff {N : Cycle Bool} {p : (necklacePartitionSize N).Partition}
     (hp : p ∈ brandtOrbit N) : bsLevel N p = 0 ↔ p ∈ brandtCycle N := by
   rw [bsLevel_eq_iff hp]; simp
+
 /-- The level-`0` subset of `brandtOrbit N` is `brandtCycle N`. -/
 @[simp, grind =] theorem filter_bsLevel_eq_zero (N : Cycle Bool) :
     {p ∈ brandtOrbit N | bsLevel N p = 0} = brandtCycle N := by
@@ -1197,6 +1264,7 @@ theorem bsLevel_eq_zero_iff {N : Cycle Bool} {p : (necklacePartitionSize N).Part
   exact ⟨fun ⟨hp, h0⟩ ↦ (bsLevel_eq_zero_iff hp).mp h0,
     fun hc ↦ ⟨brandtCycle_subset_brandtOrbit N hc,
       (bsLevel_eq_zero_iff (brandtCycle_subset_brandtOrbit N hc)).mpr hc⟩⟩
+
 /-- One forward solitaire step from `p ∈ brandtOrbit N \ brandtCycle N` decrements `bsLevel`. -/
 theorem bsLevel_eq_succ_of_notMem_brandtCycle {N : Cycle Bool}
     {p : (necklacePartitionSize N).Partition} (hp : p ∈ brandtOrbit N) (hc : p ∉ brandtCycle N) :
@@ -1210,6 +1278,7 @@ theorem bsLevel_eq_succ_of_notMem_brandtCycle {N : Cycle Bool}
   · exact hc
   · rw [Function.iterate_succ_apply]
     exact notMem_brandtCycle_iterate_of_lt_bsLevel (Nat.lt_of_succ_lt_succ hm)
+
 /-- Characterization of level `d + 1` states in `brandtOrbit N` as non-cycle preimages of level `d`
 states in `brandtOrbit N`. -/
 theorem mem_brandtOrbit_and_bsLevel_eq_succ_iff {N : Cycle Bool}
@@ -1228,9 +1297,11 @@ theorem mem_brandtOrbit_and_bsLevel_eq_succ_iff {N : Cycle Bool}
 $\mathcal{D}_N(X) = \sum_{p \in \mathcal{O}_N} X^{\mathrm{bsLevel}_N(p)} \in \mathbb{Z}[X]$. -/
 noncomputable def bsLevelGenPoly (N : Cycle Bool) : Polynomial ℤ :=
   ∑ p ∈ brandtOrbit N, Polynomial.X ^ bsLevel N p
+
 /-- Unfolded formula for `PaperLib.Cycle.bsLevelGenPoly`. -/
 theorem bsLevelGenPoly_def (N : Cycle Bool) :
     bsLevelGenPoly N = ∑ p ∈ brandtOrbit N, Polynomial.X ^ bsLevel N p := by rfl
+
 /-- The `d`-th coefficient of `bsLevelGenPoly N` counts states in `brandtOrbit N` at level `d`. -/
 @[simp, grind =] theorem coeff_bsLevelGenPoly (N : Cycle Bool) (d : ℕ) :
     (bsLevelGenPoly N).coeff d = (#{p ∈ brandtOrbit N | bsLevel N p = d} : ℤ) := by
@@ -1240,9 +1311,11 @@ theorem bsLevelGenPoly_def (N : Cycle Bool) :
       (if d = bsLevel N p then (1 : ℤ) else 0) = if bsLevel N p = d then 1 else 0 :=
     fun _ ↦ by simp [eq_comm]
   simp [hswap]
+
 /-- The constant term `(bsLevelGenPoly N).coeff 0` equals `((brandtCycle N).card : ℤ)`. -/
 theorem coeff_zero_bsLevelGenPoly (N : Cycle Bool) :
     (bsLevelGenPoly N).coeff 0 = ((brandtCycle N).card : ℤ) := by simp
+
 /-- Evaluating `bsLevelGenPoly N` at `1` recovers `((brandtOrbit N).card : ℤ)`. -/
 @[simp, grind =] theorem eval_one_bsLevelGenPoly (N : Cycle Bool) :
     (bsLevelGenPoly N).eval 1 = ((brandtOrbit N).card : ℤ) := by
@@ -1262,6 +1335,7 @@ def BulgarianSolitaireOrbitGrowthConjecture : Prop :=
         (((brandtOrbit (repeatPow P k)).card : ℤ) =
           c P ^ (k - 1) * ((brandtOrbit P).card : ℤ))) ∧
     (∀ P : Cycle Bool, IsPrimitive P → 3 ≤ P.length → c (beadComplement P) = c P)
+
 /-- Unfolded definition of `PaperLib.Cycle.BulgarianSolitaireOrbitGrowthConjecture`. -/
 theorem bulgarianSolitaireOrbitGrowthConjecture_def :
     BulgarianSolitaireOrbitGrowthConjecture =
@@ -1270,6 +1344,7 @@ theorem bulgarianSolitaireOrbitGrowthConjecture_def :
           (((brandtOrbit (repeatPow P k)).card : ℤ) =
             c P ^ (k - 1) * ((brandtOrbit P).card : ℤ))) ∧
         (∀ P : Cycle Bool, IsPrimitive P → 3 ≤ P.length → c (beadComplement P) = c P) := by rfl
+
 /-- Existential characterization of `PaperLib.Cycle.BulgarianSolitaireOrbitGrowthConjecture`. -/
 @[grind =] theorem bulgarianSolitaireOrbitGrowthConjecture_iff :
     BulgarianSolitaireOrbitGrowthConjecture ↔

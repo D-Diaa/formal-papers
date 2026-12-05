@@ -255,25 +255,33 @@ digraph `G_φ(H)`. -/
 @[simp, grind =] lemma resAdj_inl_inr_false (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (v : V) (e : E) : H.ResAdj φ (Sum.inl v) (Sum.inr (e, false)) ↔ e ∈ H.edges ∧ v ∈ H.inc e :=
   Iff.rfl
+
 @[simp, grind =] lemma resAdj_inr_true_inl (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e : E) (v : V) : H.ResAdj φ (Sum.inr (e, true)) (Sum.inl v) ↔ e ∈ H.edges ∧ v ∈ H.inc e :=
   Iff.rfl
+
 @[simp, grind =] lemma resAdj_inr_false_inr_true (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e₁ e₂ : E) : H.ResAdj φ (Sum.inr (e₁, false)) (Sum.inr (e₂, true)) ↔
       e₁ = e₂ ∧ e₁ ∈ H.edges ∧ (H.inc e₁).Nonempty ∧ φ e₁ = none := Iff.rfl
+
 @[simp, grind =] lemma resAdj_inr_true_inr_false (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e₁ e₂ : E) : H.ResAdj φ (Sum.inr (e₁, true)) (Sum.inr (e₂, false)) ↔
       e₁ = e₂ ∧ e₁ ∈ H.edges ∧ (H.inc e₁).Nonempty ∧ φ e₁ ≠ none := Iff.rfl
+
 @[simp, grind =] lemma resAdj_inr_false_inl (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e : E) (u : V) : H.ResAdj φ (Sum.inr (e, false)) (Sum.inl u) ↔ ∃ w, φ e = some (u, w) :=
   Iff.rfl
+
 @[simp, grind =] lemma resAdj_inl_inr_true (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (w : V) (e : E) : H.ResAdj φ (Sum.inl w) (Sum.inr (e, true)) ↔ ∃ u, φ e = some (u, w) :=
   Iff.rfl
+
 @[simp] lemma not_resAdj_inl_inl (H : MultiHypergraph V E) (φ : E → Option (V × V)) (u v : V) :
     ¬ H.ResAdj φ (Sum.inl u) (Sum.inl v) := id
+
 @[simp] lemma not_resAdj_inr_false_inr_false (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e₁ e₂ : E) : ¬ H.ResAdj φ (Sum.inr (e₁, false)) (Sum.inr (e₂, false)) := id
+
 @[simp] lemma not_resAdj_inr_true_inr_true (H : MultiHypergraph V E) (φ : E → Option (V × V))
     (e₁ e₂ : E) : ¬ H.ResAdj φ (Sum.inr (e₁, true)) (Sum.inr (e₂, true)) := id
 

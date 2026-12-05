@@ -95,11 +95,14 @@ variable {k : ℕ} {E : Type*}
 /-- Decidable equality on `KSubpartition k E` induced by its component tuple. -/
 instance instDecidableEq [DecidableEq E] : DecidableEq (KSubpartition k E) :=
   fun S T ↦ decidable_of_iff (S.parts = T.parts) KSubpartition.ext_iff.symm
+
 /-- The empty `k`-subpartition assigning `∅` to every coordinate. -/
 instance instEmptyCollection : EmptyCollection (KSubpartition k E) :=
   ⟨⟨fun _ ↦ ∅, fun _ _ _ ↦ Finset.disjoint_empty_left _⟩⟩
+
 /-- Default inhabitant `∅` of `KSubpartition k E`. -/
 instance instInhabited : Inhabited (KSubpartition k E) := ⟨∅⟩
+
 /-- Componentwise inclusion partial order `S ≤ T ↔ ∀ i, S.parts i ⊆ T.parts i`. -/
 instance instPartialOrder : PartialOrder (KSubpartition k E) where
   le S T := ∀ i, S.parts i ⊆ T.parts i
@@ -107,13 +110,16 @@ instance instPartialOrder : PartialOrder (KSubpartition k E) where
   le_trans _ _ _ hST hTU i := (hST i).trans (hTU i)
   le_antisymm _ _ hST hTS :=
     KSubpartition.ext (funext fun i ↦ Finset.Subset.antisymm (hST i) (hTS i))
+
 /-- Decidable componentwise order on `KSubpartition k E`. -/
 instance instDecidableLE [DecidableEq E] : DecidableLE (KSubpartition k E) :=
   fun _ _ ↦ Fintype.decidableForallFintype
+
 /-- Bottom element `⊥ = ∅` of `KSubpartition k E`. -/
 instance instOrderBot : OrderBot (KSubpartition k E) where
   bot := ∅
   bot_le _ _ := Finset.empty_subset _
+
 /-- Componentwise meet `(S ⊓ T).parts i = S.parts i ∩ T.parts i`. -/
 instance instSemilatticeInf [DecidableEq E] : SemilatticeInf (KSubpartition k E) where
   inf S T := ⟨fun i ↦ S.parts i ∩ T.parts i, fun _ _ hij ↦
@@ -124,17 +130,23 @@ instance instSemilatticeInf [DecidableEq E] : SemilatticeInf (KSubpartition k E)
 
 /-- Componentwise characterization of `S ≤ T`. -/
 theorem le_def {S T : KSubpartition k E} : S ≤ T ↔ ∀ i, S.parts i ⊆ T.parts i := Iff.rfl
+
 @[simp, grind =] theorem empty_eq_bot : (∅ : KSubpartition k E) = ⊥ := rfl
+
 @[simp, grind =] theorem bot_parts (i : Fin k) : (⊥ : KSubpartition k E).parts i = ∅ := rfl
+
 @[simp, grind =] theorem inf_parts [DecidableEq E] (S T : KSubpartition k E) (i : Fin k) :
     (S ⊓ T).parts i = S.parts i ∩ T.parts i := rfl
+
 /-- Distinct component subsets of a `k`-subpartition are disjoint. -/
 theorem disjoint_parts_of_ne (S : KSubpartition k E) {i j : Fin k} (hij : i ≠ j) :
     Disjoint (S.parts i) (S.parts j) := S.pairwise_disjoint hij
+
 /-- An element in `S.parts i` cannot belong to `S.parts j` for `j ≠ i`. -/
 theorem notMem_parts_of_mem_of_ne {S : KSubpartition k E} {i j : Fin k} {e : E}
     (hij : i ≠ j) (he : e ∈ S.parts i) : e ∉ S.parts j :=
   Finset.disjoint_left.mp (S.disjoint_parts_of_ne hij) he
+
 /-- At most one coordinate of `S` can contain a given element `e`. -/
 theorem eq_of_mem_parts {S : KSubpartition k E} {i j : Fin k} {e : E}
     (hi : e ∈ S.parts i) (hj : e ∈ S.parts j) : i = j := by
@@ -146,20 +158,27 @@ variable {k : ℕ} {E : Type*} [DecidableEq E]
 
 /-- The **support** `⋃ᵢ S.parts i` of a `k`-subpartition `S`. -/
 def supp (S : KSubpartition k E) : Finset E := Finset.univ.biUnion S.parts
+
 theorem supp_def (S : KSubpartition k E) : S.supp = Finset.univ.biUnion S.parts := rfl
+
 /-- Membership characterization for `KSubpartition.supp`. -/
 @[simp, grind =] theorem mem_supp_iff {S : KSubpartition k E} {e : E} :
     e ∈ S.supp ↔ ∃ i, e ∈ S.parts i := by simp [supp]
+
 @[simp, grind =] theorem supp_bot : (⊥ : KSubpartition k E).supp = ∅ := by ext e; simp
+
 /-- Every coordinate subset `S.parts i` is contained in `S.supp`. -/
 theorem subset_supp (S : KSubpartition k E) (i : Fin k) : S.parts i ⊆ S.supp :=
   fun _ he ↦ mem_supp_iff.mpr ⟨i, he⟩
+
 /-- Support is monotone with respect to `≤`. -/
 theorem supp_mono {S T : KSubpartition k E} (hST : S ≤ T) : S.supp ⊆ T.supp :=
   fun _ he ↦ let ⟨i, hi⟩ := mem_supp_iff.mp he; mem_supp_iff.mpr ⟨i, hST i hi⟩
+
 /-- `S.supp.card` equals `∑ i, (S.parts i).card` by pairwise disjointness of the parts. -/
 theorem card_supp (S : KSubpartition k E) : S.supp.card = ∑ i : Fin k, (S.parts i).card :=
   Finset.card_biUnion fun _ _ _ _ hij ↦ S.disjoint_parts_of_ne hij
+
 /-- If `S ≤ T` and `T.supp.card ≤ S.supp.card`, then `S = T`. -/
 theorem eq_of_le_of_card_supp_le {S T : KSubpartition k E} (hST : S ≤ T)
     (hcard : T.supp.card ≤ S.supp.card) : S = T := by
@@ -169,6 +188,7 @@ theorem eq_of_le_of_card_supp_le {S T : KSubpartition k E} (hST : S ≤ T)
       (le_antisymm (Finset.sum_le_sum fun i _ ↦ Finset.card_le_card (hST i)) hcard)
   exact KSubpartition.ext (funext fun i ↦
     Finset.eq_of_subset_of_card_le (hST i) (heq i (Finset.mem_univ i)).ge)
+
 /-- If `S ≤ V` and `e ∈ V.parts i \ S.parts i`, then `e ∉ S.supp`. -/
 theorem notMem_supp_of_le_of_mem_sdiff {S V : KSubpartition k E} (hSV : S ≤ V) {i : Fin k}
     {e : E} (he : e ∈ V.parts i \ S.parts i) : e ∉ S.supp := by
@@ -185,26 +205,33 @@ def sqcup (S T : KSubpartition k E) : KSubpartition k E where
     change Disjoint _ _; rw [Finset.disjoint_left]; intro e hi hj_mem
     rw [Finset.mem_sdiff, Finset.mem_biUnion] at hi; rw [Finset.mem_sdiff] at hj_mem
     exact hi.2 ⟨j, Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩, hj_mem.1⟩
+
 theorem sqcup_parts (S T : KSubpartition k E) (i : Fin k) :
     (S.sqcup T).parts i = (S.parts i ∪ T.parts i) \
       (Finset.univ.erase i).biUnion (fun j ↦ S.parts j ∪ T.parts j) := rfl
+
 theorem mem_sqcup_parts_iff {S T : KSubpartition k E} {i : Fin k} {e : E} :
     e ∈ (S.sqcup T).parts i ↔
       (e ∈ S.parts i ∨ e ∈ T.parts i) ∧ ∀ j, j ≠ i → e ∉ S.parts j ∧ e ∉ T.parts j := by
   simp [sqcup_parts, not_or]
+
 /-- `KSubpartition.sqcup` is commutative. -/
 theorem sqcup_comm (S T : KSubpartition k E) : S.sqcup T = T.sqcup S := by
   ext i e; simp [mem_sqcup_parts_iff, or_comm, and_comm]
+
 @[simp, grind =] theorem sqcup_self (S : KSubpartition k E) : S.sqcup S = S := by
   ext i e; simp only [mem_sqcup_parts_iff, or_self, and_self]
   exact ⟨fun h ↦ h.1, fun hi ↦ ⟨hi, fun j hji ↦ S.notMem_parts_of_mem_of_ne hji.symm hi⟩⟩
+
 @[simp, grind =] theorem bot_sqcup (S : KSubpartition k E) :
     (⊥ : KSubpartition k E).sqcup S = S := by
   ext i e; simp only [mem_sqcup_parts_iff, bot_parts, Finset.notMem_empty, false_or,
     not_false_eq_true, true_and]
   exact ⟨fun h ↦ h.1, fun hi ↦ ⟨hi, fun j hji ↦ S.notMem_parts_of_mem_of_ne hji.symm hi⟩⟩
+
 @[simp, grind =] theorem sqcup_bot (S : KSubpartition k E) : S.sqcup ⊥ = S := by
   rw [sqcup_comm, bot_sqcup]
+
 /-- Without cross-coordinate conflicts, `(S.sqcup T).parts i = S.parts i ∪ T.parts i`. -/
 theorem sqcup_parts_of_disjoint {S T : KSubpartition k E}
     (hdisj : ∀ ⦃i j : Fin k⦄, i ≠ j → Disjoint (S.parts i) (T.parts j)) (i : Fin k) :
@@ -214,14 +241,17 @@ theorem sqcup_parts_of_disjoint {S T : KSubpartition k E}
   rcases h with hS | hT
   · exact ⟨S.notMem_parts_of_mem_of_ne hji.symm hS, Finset.disjoint_left.mp (hdisj hji.symm) hS⟩
   · exact ⟨Finset.disjoint_right.mp (hdisj hji) hT, T.notMem_parts_of_mem_of_ne hji.symm hT⟩
+
 /-- When `S, T ≤ V`, `(S.sqcup T).parts i = S.parts i ∪ T.parts i`. -/
 theorem sqcup_parts_of_le {S T V : KSubpartition k E} (hS : S ≤ V) (hT : T ≤ V) (i : Fin k) :
     (S.sqcup T).parts i = S.parts i ∪ T.parts i :=
   sqcup_parts_of_disjoint (fun _ _ hij ↦ (V.disjoint_parts_of_ne hij).mono (hS _) (hT _)) i
+
 /-- When `S, T ≤ V`, `S.sqcup T ≤ V`. -/
 theorem sqcup_le_of_le {S T V : KSubpartition k E} (hS : S ≤ V) (hT : T ≤ V) :
     S.sqcup T ≤ V := fun i ↦ by
   rw [sqcup_parts_of_le hS hT i]; exact Finset.union_subset (hS i) (hT i)
+
 /-- Support of `S.sqcup T` is contained in `S.supp ∪ T.supp`. -/
 theorem supp_sqcup_subset (S T : KSubpartition k E) : (S.sqcup T).supp ⊆ S.supp ∪ T.supp := by
   intro e he; rcases mem_supp_iff.mp he with ⟨i, hi⟩
@@ -234,11 +264,14 @@ def eraseElem (S : KSubpartition k E) (e : E) : KSubpartition k E where
   parts i := (S.parts i).erase e
   pairwise_disjoint _ _ hij :=
     (S.disjoint_parts_of_ne hij).mono (Finset.erase_subset _ _) (Finset.erase_subset _ _)
+
 @[simp, grind =] theorem eraseElem_parts (S : KSubpartition k E) (e : E) (i : Fin k) :
     (S.eraseElem e).parts i = (S.parts i).erase e := rfl
+
 /-- Erasing `e` from every coordinate produces a smaller `k`-subpartition. -/
 theorem eraseElem_le (S : KSubpartition k E) (e : E) : S.eraseElem e ≤ S :=
   fun _ ↦ Finset.erase_subset _ _
+
 @[simp, grind =] theorem supp_eraseElem (S : KSubpartition k E) (e : E) :
     (S.eraseElem e).supp = S.supp.erase e := by ext x; simp
 
@@ -248,15 +281,20 @@ def eraseAt (S : KSubpartition k E) (i : Fin k) (e : E) : KSubpartition k E wher
   pairwise_disjoint _ _ hj := by
     refine (S.disjoint_parts_of_ne hj).mono ?_ ?_ <;>
       (dsimp only; split_ifs <;> [exact Finset.erase_subset _ _; exact Finset.Subset.refl _])
+
 theorem eraseAt_parts (S : KSubpartition k E) (i : Fin k) (e : E) (j : Fin k) :
     (S.eraseAt i e).parts j = if j = i then (S.parts j).erase e else S.parts j := rfl
+
 @[simp, grind =] theorem eraseAt_parts_self (S : KSubpartition k E) (i : Fin k) (e : E) :
     (S.eraseAt i e).parts i = (S.parts i).erase e := by simp [eraseAt]
+
 @[simp, grind =] theorem eraseAt_parts_ne (S : KSubpartition k E) {i j : Fin k} (e : E)
     (hj : j ≠ i) : (S.eraseAt i e).parts j = S.parts j := by simp [eraseAt, hj]
+
 /-- Erasing `e` at coordinate `i` produces a smaller `k`-subpartition. -/
 theorem eraseAt_le (S : KSubpartition k E) (i : Fin k) (e : E) : S.eraseAt i e ≤ S := fun j ↦ by
   rw [eraseAt_parts]; split_ifs <;> [exact Finset.erase_subset _ _; exact Finset.Subset.refl _]
+
 /-- If `e ∈ S.parts i`, then `e ∉ (S.eraseAt i e).supp`. -/
 theorem notMem_supp_eraseAt_of_mem {S : KSubpartition k E} {i : Fin k} {e : E}
     (he : e ∈ S.parts i) : e ∉ (S.eraseAt i e).supp := by
@@ -278,40 +316,49 @@ def assign (S : KSubpartition k E) (i : Fin k) (e : E) : KSubpartition k E where
     · exact Finset.disjoint_insert_right.mpr ⟨Finset.notMem_erase e _,
         (S.disjoint_parts_of_ne hj).mono_left (Finset.erase_subset _ _)⟩
     · exact (S.disjoint_parts_of_ne hj).mono (Finset.erase_subset _ _) (Finset.erase_subset _ _)
+
 theorem assign_parts (S : KSubpartition k E) (i : Fin k) (e : E) (j : Fin k) :
     (S.assign i e).parts j = if j = i then insert e (S.parts j) else (S.parts j).erase e := rfl
+
 @[simp, grind =] theorem assign_parts_self (S : KSubpartition k E) (i : Fin k) (e : E) :
     (S.assign i e).parts i = insert e (S.parts i) := by simp [assign]
+
 @[simp, grind =] theorem assign_parts_ne (S : KSubpartition k E) {i j : Fin k} (e : E)
     (hj : j ≠ i) : (S.assign i e).parts j = (S.parts j).erase e := by simp [assign, hj]
+
 /-- When `e ∉ S.supp`, `S.assign i e` inserts `e` into `S.parts i` and leaves other parts intact. -/
 theorem assign_parts_of_notMem_supp {S : KSubpartition k E} (i : Fin k) {e : E}
     (he : e ∉ S.supp) (j : Fin k) :
     (S.assign i e).parts j = if j = i then insert e (S.parts j) else S.parts j := by
   by_cases hj : j = i <;>
     simp [hj, Finset.erase_eq_of_notMem (fun h ↦ he (S.subset_supp j h))]
+
 @[simp, grind =] theorem assign_eq_of_mem {S : KSubpartition k E} {i : Fin k} {e : E}
     (he : e ∈ S.parts i) : S.assign i e = S := by
   ext j x; by_cases hj : j = i
   · rw [hj, assign_parts_self, Finset.insert_eq_of_mem he]
   · simp [hj, Finset.erase_eq_of_notMem (S.notMem_parts_of_mem_of_ne (Ne.symm hj) he)]
+
 /-- Re-assigning `e` to coordinate `i` after `S.eraseAt i e` recovers `S` when `e ∈ S.parts i`. -/
 theorem assign_eraseAt_of_mem {S : KSubpartition k E} {i : Fin k} {e : E} (he : e ∈ S.parts i) :
     (S.eraseAt i e).assign i e = S := by
   ext j x; by_cases hj : j = i
   · rw [hj, assign_parts_self, eraseAt_parts_self, Finset.insert_erase he]
   · simp [hj, Finset.erase_eq_of_notMem (S.notMem_parts_of_mem_of_ne (Ne.symm hj) he)]
+
 /-- When `e ∉ S.supp`, `S ≤ S.assign i e`. -/
 theorem le_assign_of_notMem_supp {S : KSubpartition k E} (i : Fin k) {e : E}
     (he : e ∉ S.supp) : S ≤ S.assign i e := fun j ↦ by
   rw [assign_parts_of_notMem_supp i he j]
   split_ifs <;> [exact Finset.subset_insert _ _; exact Finset.Subset.refl _]
+
 /-- If `S ≤ V` and `e ∈ V.parts i`, then `S.assign i e ≤ V`. -/
 theorem assign_le_of_le_of_mem {S V : KSubpartition k E} (hSV : S ≤ V) {i : Fin k} {e : E}
     (he : e ∈ V.parts i) : S.assign i e ≤ V := fun j ↦ by
   by_cases hj : j = i
   · rw [hj, assign_parts_self]; exact Finset.insert_subset he (hSV i)
   · rw [assign_parts_ne _ _ hj]; exact (Finset.erase_subset _ _).trans (hSV j)
+
 @[simp, grind =] theorem supp_assign (S : KSubpartition k E) (i : Fin k) (e : E) :
     (S.assign i e).supp = insert e S.supp := by
   ext x; simp only [mem_supp_iff, Finset.mem_insert]
@@ -319,6 +366,7 @@ theorem assign_le_of_le_of_mem {S V : KSubpartition k E} (hSV : S ≤ V) {i : Fi
   · subst hxe; simp only [true_or, iff_true]; exact ⟨i, by simp⟩
   · simp only [hxe, false_or]
     exact exists_congr fun j ↦ by by_cases hji : j = i <;> [rw [hji]; skip] <;> simp [hji, hxe]
+
 /-- Support cardinality increases by `1` when assigning `e ∉ S.supp` to coordinate `i`. -/
 theorem card_supp_assign_of_notMem_supp {S : KSubpartition k E} (i : Fin k) {e : E}
     (he : e ∉ S.supp) : (S.assign i e).supp.card = S.supp.card + 1 := by
@@ -336,29 +384,36 @@ def unionAt (S : KSubpartition k E) (j : Fin k) (A : Finset E) (hA : Disjoint A 
     · exact Finset.disjoint_union_right.mpr
         ⟨S.disjoint_parts_of_ne hl, hA.symm.mono_left (S.subset_supp l₁)⟩
     · exact S.disjoint_parts_of_ne hl
+
 theorem unionAt_parts (S : KSubpartition k E) (j : Fin k) (A : Finset E) (hA : Disjoint A S.supp)
     (l : Fin k) :
     (S.unionAt j A hA).parts l = if l = j then S.parts l ∪ A else S.parts l := rfl
+
 @[simp, grind =] theorem unionAt_parts_self (S : KSubpartition k E) (j : Fin k) (A : Finset E)
     (hA : Disjoint A S.supp) : (S.unionAt j A hA).parts j = S.parts j ∪ A := by simp [unionAt]
+
 @[simp, grind =] theorem unionAt_parts_ne (S : KSubpartition k E) {j l : Fin k} (A : Finset E)
     (hA : Disjoint A S.supp) (hl : l ≠ j) : (S.unionAt j A hA).parts l = S.parts l := by
   simp [unionAt, hl]
+
 @[simp, grind =] theorem unionAt_empty (S : KSubpartition k E) (j : Fin k) :
     S.unionAt j ∅ (Finset.disjoint_empty_left _) = S := by
   ext l e; by_cases hl : l = j <;> simp [hl]
+
 /-- Adjoining a disjoint subset `A` at coordinate `j` enlarges `S`. -/
 theorem le_unionAt (S : KSubpartition k E) (j : Fin k) (A : Finset E) (hA : Disjoint A S.supp) :
     S ≤ S.unionAt j A hA := fun l ↦ by
   by_cases hl : l = j
   · rw [hl, unionAt_parts_self]; exact Finset.subset_union_left
   · rw [unionAt_parts_ne _ _ _ hl]
+
 /-- If `S ≤ V` and `A ⊆ V.parts j` is disjoint from `S.supp`, then `S.unionAt j A hA ≤ V`. -/
 theorem unionAt_le_of_le {S V : KSubpartition k E} (hSV : S ≤ V) {j : Fin k} {A : Finset E}
     (hA : Disjoint A S.supp) (hAV : A ⊆ V.parts j) : S.unionAt j A hA ≤ V := fun l ↦ by
   by_cases hl : l = j
   · rw [hl, unionAt_parts_self]; exact Finset.union_subset (hSV j) hAV
   · rw [unionAt_parts_ne _ _ _ hl]; exact hSV l
+
 @[simp, grind =] theorem supp_unionAt (S : KSubpartition k E) (j : Fin k) (A : Finset E)
     (hA : Disjoint A S.supp) : (S.unionAt j A hA).supp = S.supp ∪ A := by
   ext e; simp only [mem_supp_iff, Finset.mem_union]
@@ -370,6 +425,7 @@ theorem unionAt_le_of_le {S V : KSubpartition k E} (hSV : S ≤ V) {j : Fin k} {
   · rintro (⟨l, hl⟩ | hAm)
     · by_cases hlj : l = j <;> [exact ⟨j, by simp [hlj ▸ hl]⟩; exact ⟨l, by simp [hlj, hl]⟩]
     · exact ⟨j, by simp [hAm]⟩
+
 /-- Inserting a single new element in `unionAt` agrees with `assign` on `unionAt`. -/
 theorem unionAt_insert (S : KSubpartition k E) (j : Fin k) {e : E} {A : Finset E}
     (heA : e ∉ A) (hins : Disjoint (insert e A) S.supp) :
@@ -387,15 +443,21 @@ def complIn (V S : KSubpartition k E) : KSubpartition k E where
   parts i := V.parts i \ S.parts i
   pairwise_disjoint _ _ hij :=
     (V.disjoint_parts_of_ne hij).mono Finset.sdiff_subset Finset.sdiff_subset
+
 @[simp, grind =] theorem complIn_parts (V S : KSubpartition k E) (i : Fin k) :
     (V.complIn S).parts i = V.parts i \ S.parts i := rfl
+
 /-- The relative complement `V.complIn S` lies below `V`. -/
 theorem complIn_le (V S : KSubpartition k E) : V.complIn S ≤ V := fun _ ↦ Finset.sdiff_subset
+
 @[simp, grind =] theorem complIn_bot (V : KSubpartition k E) : V.complIn ⊥ = V := by ext i e; simp
+
 @[simp, grind =] theorem complIn_self (V : KSubpartition k E) : V.complIn V = ⊥ := by ext i e; simp
+
 /-- Double relative complement inside `V` recovers `S` whenever `S ≤ V`. -/
 theorem complIn_complIn_of_le {V S : KSubpartition k E} (hSV : S ≤ V) :
     V.complIn (V.complIn S) = S := by ext i e; simp [sdiff_sdiff_eq_self (hSV i)]
+
 /-- `V.complIn` is antitone with respect to `≤`. -/
 theorem complIn_anti (V : KSubpartition k E) : Antitone V.complIn :=
   fun _ _ hST i ↦ Finset.sdiff_subset_sdiff Finset.Subset.rfl (hST i)
@@ -431,14 +493,18 @@ def equivOptionFun [Fintype E] [DecidableEq E] : KSubpartition k E ≃ (E → Op
         have hmem := find?_finRange_eq_some_iff.mp hi; simp [inv, hf] at hmem
       | some i => exact find?_finRange_eq_some_iff.mpr (by simp [inv, hf])
   }
+
 theorem equivOptionFun_apply [Fintype E] [DecidableEq E] (S : KSubpartition k E) (e : E) :
     equivOptionFun S e = (List.finRange k).find? (fun i ↦ decide (e ∈ S.parts i)) := rfl
+
 @[simp, grind =] theorem equivOptionFun_symm_parts [Fintype E] [DecidableEq E]
     (f : E → Option (Fin k)) (i : Fin k) :
     (equivOptionFun.symm f).parts i = Finset.univ.filter (fun e ↦ f e = some i) := rfl
+
 @[simp, grind =] theorem equivOptionFun_apply_eq_some_iff [Fintype E] [DecidableEq E]
     {S : KSubpartition k E} {e : E} {i : Fin k} :
     equivOptionFun S e = some i ↔ e ∈ S.parts i := find?_finRange_eq_some_iff
+
 @[simp, grind =] theorem equivOptionFun_apply_eq_none_iff [Fintype E] [DecidableEq E]
     {S : KSubpartition k E} {e : E} : equivOptionFun S e = none ↔ e ∉ S.supp := by
   rw [Option.eq_none_iff_forall_ne_some, mem_supp_iff, not_exists]; simp
@@ -446,6 +512,7 @@ theorem equivOptionFun_apply [Fintype E] [DecidableEq E] (S : KSubpartition k E)
 /-- Finite enumeration of `KSubpartition k E` when `[Fintype E] [DecidableEq E]`. -/
 instance instFintype [Fintype E] [DecidableEq E] : Fintype (KSubpartition k E) :=
   Fintype.ofEquiv (E → Option (Fin k)) KSubpartition.equivOptionFun.symm
+
 /-- On a finite ground set `E`, there are `(k + 1) ^ |E|` `k`-subpartitions. -/
 theorem card_eq [Fintype E] [DecidableEq E] :
     Fintype.card (KSubpartition k E) = (k + 1) ^ Fintype.card E := by
@@ -459,11 +526,13 @@ def belowFinset (V : KSubpartition k E) : Finset (KSubpartition k E) :=
       (Finset.mem_powerset.mp (Fintype.mem_piFinset.mp p.2 i))
       (Finset.mem_powerset.mp (Fintype.mem_piFinset.mp p.2 j))⟩,
      fun _ _ h ↦ Subtype.ext (congrArg KSubpartition.parts h)⟩
+
 @[simp, grind =] theorem mem_belowFinset_iff {V S : KSubpartition k E} :
     S ∈ V.belowFinset ↔ S ≤ V := by
   simp only [belowFinset, Finset.mem_map, Finset.mem_attach, true_and, Subtype.exists,
     Fintype.mem_piFinset, Finset.mem_powerset]
   exact ⟨fun ⟨_, hp, hS⟩ ↦ hS ▸ hp, fun hSV ↦ ⟨S.parts, hSV, rfl⟩⟩
+
 /-- The cardinality of `V.belowFinset` is `∏ i, 2 ^ (V.parts i).card`. -/
 theorem card_belowFinset (V : KSubpartition k E) :
     V.belowFinset.card = ∏ i : Fin k, 2 ^ (V.parts i).card := by
@@ -476,31 +545,42 @@ def finOneOrderIso : KSubpartition 1 E ≃o Finset E where
   left_inv S := by ext i e; rw [Subsingleton.elim i 0]
   right_inv _ := rfl
   map_rel_iff' := ⟨fun h i ↦ by rw [Subsingleton.elim i 0]; exact h, fun h ↦ h 0⟩
+
 theorem finOneOrderIso_apply (S : KSubpartition 1 E) : finOneOrderIso S = S.parts 0 := rfl
+
 @[simp, grind =] theorem finOneOrderIso_symm_parts (A : Finset E) (i : Fin 1) :
     (finOneOrderIso.symm A).parts i = A := rfl
+
 @[simp, grind =] theorem finOneOrderIso_bot : finOneOrderIso (⊥ : KSubpartition 1 E) = ∅ := rfl
+
 @[simp, grind =] theorem finOneOrderIso_symm_empty : finOneOrderIso.symm (∅ : Finset E) = ⊥ := by
   ext i e; simp
+
 @[simp, grind =] theorem finOneOrderIso_inf [DecidableEq E] (S T : KSubpartition 1 E) :
     finOneOrderIso (S ⊓ T) = finOneOrderIso S ∩ finOneOrderIso T := rfl
+
 @[simp, grind =] theorem finOneOrderIso_sqcup [DecidableEq E] (S T : KSubpartition 1 E) :
     finOneOrderIso (S.sqcup T) = finOneOrderIso S ∪ finOneOrderIso T := by
   ext e; simp only [finOneOrderIso_apply, mem_sqcup_parts_iff, Finset.mem_union,
     and_iff_left_iff_imp]
   exact fun _ j hj ↦ absurd (Subsingleton.elim j 0) hj
+
 @[grind =] theorem finOneOrderIso_symm_inter [DecidableEq E] (A B : Finset E) :
     finOneOrderIso.symm (A ∩ B) = finOneOrderIso.symm A ⊓ finOneOrderIso.symm B := by
   ext i e; simp
+
 @[simp, grind =] theorem finOneOrderIso_symm_union [DecidableEq E] (A B : Finset E) :
     finOneOrderIso.symm (A ∪ B) = (finOneOrderIso.symm A).sqcup (finOneOrderIso.symm B) := by
   apply finOneOrderIso.injective; simp
+
 @[simp, grind =] theorem finOneOrderIso_symm_assign [DecidableEq E] (A : Finset E) (i : Fin 1)
     (e : E) : (finOneOrderIso.symm A).assign i e = finOneOrderIso.symm (insert e A) := by
   ext j x; rw [Subsingleton.elim j i, assign_parts_self, finOneOrderIso_symm_parts,
     finOneOrderIso_symm_parts]
+
 @[simp, grind =] theorem supp_eq_finOneOrderIso [DecidableEq E] (S : KSubpartition 1 E) :
     S.supp = finOneOrderIso S := by ext e; simp [finOneOrderIso_apply, Fin.exists_fin_one]
+
 /-- The support of `finOneOrderIso.symm A` is `A`. -/
 @[grind =] theorem supp_finOneOrderIso_symm [DecidableEq E] (A : Finset E) :
     (finOneOrderIso.symm A).supp = A := by simp
@@ -508,14 +588,18 @@ theorem finOneOrderIso_apply (S : KSubpartition 1 E) : finOneOrderIso S = S.part
 /-- The **indexed graph** `{(e, i) : E × Fin k | e ∈ S.parts i}` of a `k`-subpartition `S`. -/
 def indexedGraph [DecidableEq E] (S : KSubpartition k E) : Finset (E × Fin k) :=
   Finset.univ.biUnion fun i ↦ (S.parts i).image (fun e ↦ (e, i))
+
 theorem indexedGraph_def [DecidableEq E] (S : KSubpartition k E) :
     S.indexedGraph = Finset.univ.biUnion fun i ↦ (S.parts i).image (fun e ↦ (e, i)) := rfl
+
 @[simp, grind =] theorem mem_indexedGraph_iff [DecidableEq E] {S : KSubpartition k E}
     {p : E × Fin k} : p ∈ S.indexedGraph ↔ p.1 ∈ S.parts p.2 := by
   rcases p with ⟨e, i⟩; simp [indexedGraph]
+
 /-- The indexed graph of `⊥` is empty. -/
 @[simp, grind =] theorem indexedGraph_bot [DecidableEq E] :
     (⊥ : KSubpartition k E).indexedGraph = ∅ := by ext p; simp
+
 /-- Cardinality of `S.indexedGraph` equals the support cardinality `S.supp.card`. -/
 theorem card_indexedGraph [DecidableEq E] (S : KSubpartition k E) :
     S.indexedGraph.card = S.supp.card := by
@@ -526,12 +610,15 @@ theorem card_indexedGraph [DecidableEq E] (S : KSubpartition k E) :
     rintro ⟨_, _⟩ hi hj; simp only [Finset.mem_image] at hi hj
     rcases hi with ⟨_, _, h1⟩; rcases hj with ⟨_, _, h2⟩
     exact hij ((Prod.mk.inj h1).2.trans (Prod.mk.inj h2).2.symm)
+
 /-- `KSubpartition.indexedGraph` is monotone with respect to `≤`. -/
 theorem indexedGraph_mono [DecidableEq E] {S T : KSubpartition k E} (hST : S ≤ T) :
     S.indexedGraph ⊆ T.indexedGraph :=
   fun _ hp ↦ mem_indexedGraph_iff.mpr (hST _ (mem_indexedGraph_iff.mp hp))
+
 @[simp, grind =] theorem indexedGraph_inf [DecidableEq E] (S T : KSubpartition k E) :
     (S ⊓ T).indexedGraph = S.indexedGraph ∩ T.indexedGraph := by ext p; simp
+
 /-- `indexedGraph` maps conflict-free joins into set unions. -/
 theorem indexedGraph_sqcup_subset [DecidableEq E] (S T : KSubpartition k E) :
     (S.sqcup T).indexedGraph ⊆ S.indexedGraph ∪ T.indexedGraph := by
@@ -549,29 +636,37 @@ variable {k : ℕ} {E K : Type*} [DecidableEq E]
 /-- Coordinate marginal gain `Δ_{e, i} f(S) = f (S.assign i e) - f S`. -/
 def kMarginalGain [Sub K] (f : KSubpartition k E → K) (i : Fin k) (e : E)
     (S : KSubpartition k E) : K := f (S.assign i e) - f S
+
 theorem kMarginalGain_def [Sub K] (f : KSubpartition k E → K) (i : Fin k) (e : E)
     (S : KSubpartition k E) : kMarginalGain f i e S = f (S.assign i e) - f S := rfl
+
 @[simp, grind =] theorem kMarginalGain_of_mem [AddCommGroup K] (f : KSubpartition k E → K)
     {i : Fin k} {e : E} {S : KSubpartition k E} (he : e ∈ S.parts i) :
     kMarginalGain f i e S = 0 := by rw [kMarginalGain_def, S.assign_eq_of_mem he, sub_self]
+
 @[simp] theorem kMarginalGain_add [AddCommGroup K] (f g : KSubpartition k E → K) (i : Fin k)
     (e : E) (S : KSubpartition k E) :
     kMarginalGain (fun T ↦ f T + g T) i e S = kMarginalGain f i e S + kMarginalGain g i e S :=
   add_sub_add_comm _ _ _ _
+
 @[simp] theorem kMarginalGain_neg [AddCommGroup K] (f : KSubpartition k E → K) (i : Fin k)
     (e : E) (S : KSubpartition k E) :
     kMarginalGain (fun T ↦ -f T) i e S = -kMarginalGain f i e S := by
   rw [kMarginalGain_def, kMarginalGain_def]; abel
+
 @[simp] theorem kMarginalGain_sub [AddCommGroup K] (f g : KSubpartition k E → K) (i : Fin k)
     (e : E) (S : KSubpartition k E) :
     kMarginalGain (fun T ↦ f T - g T) i e S = kMarginalGain f i e S - kMarginalGain g i e S :=
   sub_sub_sub_comm _ _ _ _
+
 @[simp] theorem kMarginalGain_smul {R : Type*} [AddCommGroup K] [DistribSMul R K] (c : R)
     (f : KSubpartition k E → K) (i : Fin k) (e : E) (S : KSubpartition k E) :
     kMarginalGain (fun T ↦ c • f T) i e S = c • kMarginalGain f i e S := (smul_sub c _ _).symm
+
 @[simp] theorem kMarginalGain_const [AddCommGroup K] (c : K) (i : Fin k) (e : E)
     (S : KSubpartition k E) : kMarginalGain (fun _ : KSubpartition k E ↦ c) i e S = 0 :=
   sub_self c
+
 /-- For a coordinate modular functional `T ↦ ∑ j, ∑ x ∈ T.parts j, w j x`, the marginal gain of
 assigning `e ∉ S.supp` to coordinate `i` equals `w i e`. -/
 @[simp] theorem kMarginalGain_coordSum_of_notMem_supp [AddCommGroup K] (w : Fin k → E → K)
@@ -587,14 +682,18 @@ assigning `e ∉ S.supp` to coordinate `i` equals `w i e`. -/
 `f (S ⊓ T) + f (S.sqcup T) ≤ f S + f T` for all `S` and `T`. -/
 def IsKSubmodular [Add K] [LE K] (f : KSubpartition k E → K) : Prop :=
   ∀ S T, f (S ⊓ T) + f (S.sqcup T) ≤ f S + f T
+
 theorem isKSubmodular_def [Add K] [LE K] (f : KSubpartition k E → K) :
     IsKSubmodular f ↔ ∀ S T, f (S ⊓ T) + f (S.sqcup T) ≤ f S + f T := Iff.rfl
+
 protected theorem IsKSubmodular.apply [Add K] [LE K] {f : KSubpartition k E → K}
     (hf : IsKSubmodular f) (S T : KSubpartition k E) :
     f (S ⊓ T) + f (S.sqcup T) ≤ f S + f T := hf S T
+
 /-- Every constant function on `KSubpartition k E` is `k`-submodular. -/
 theorem isKSubmodular_const [Add K] [Preorder K] (c : K) :
     IsKSubmodular (fun _ : KSubpartition k E ↦ c) := fun _ _ ↦ le_rfl
+
 /-- Pointwise sum of `k`-submodular functions is `k`-submodular. -/
 theorem IsKSubmodular.add [AddCommMonoid K] [Preorder K] [IsOrderedAddMonoid K]
     {f g : KSubpartition k E → K} (hf : IsKSubmodular f) (hg : IsKSubmodular g) :
@@ -604,6 +703,7 @@ theorem IsKSubmodular.add [AddCommMonoid K] [Preorder K] [IsOrderedAddMonoid K]
         (f (S ⊓ T) + f (S.sqcup T)) + (g (S ⊓ T) + g (S.sqcup T)) := by ac_rfl
     _ ≤ (f S + f T) + (g S + g T) := add_le_add (hf S T) (hg S T)
     _ = (f S + g S) + (f T + g T) := by ac_rfl
+
 /-- Nonnegative scalar multiples of `k`-submodular functions are `k`-submodular. -/
 theorem IsKSubmodular.smul {R : Type*} [Zero R] [Preorder R] [AddCommMonoid K] [Preorder K]
     [DistribSMul R K] [PosSMulMono R K] {f : KSubpartition k E → K} (hf : IsKSubmodular f)
@@ -613,6 +713,7 @@ theorem IsKSubmodular.smul {R : Type*} [Zero R] [Preorder R] [AddCommMonoid K] [
 /-- A function `f : KSubpartition k E → K` is **$k$-supermodular** if `-f` is `k`-submodular. -/
 def IsKSupermodular [Neg K] [Add K] [LE K] (f : KSubpartition k E → K) : Prop :=
   IsKSubmodular (fun S ↦ -f S)
+
 theorem isKSupermodular_def [Neg K] [Add K] [LE K] (f : KSubpartition k E → K) :
     IsKSupermodular f ↔ IsKSubmodular (fun S ↦ -f S) := Iff.rfl
 
@@ -621,6 +722,7 @@ diminish along `S ≤ T` for elements `e ∉ T.supp`. -/
 def IsOrthantSubmodular [Sub K] [LE K] (f : KSubpartition k E → K) : Prop :=
   ∀ ⦃S T : KSubpartition k E⦄, S ≤ T → ∀ (i : Fin k) ⦃e : E⦄, e ∉ T.supp →
     kMarginalGain f i e T ≤ kMarginalGain f i e S
+
 theorem isOrthantSubmodular_def [Sub K] [LE K] (f : KSubpartition k E → K) :
     IsOrthantSubmodular f ↔ ∀ ⦃S T : KSubpartition k E⦄, S ≤ T → ∀ (i : Fin k) ⦃e : E⦄,
       e ∉ T.supp → kMarginalGain f i e T ≤ kMarginalGain f i e S := Iff.rfl
@@ -630,6 +732,7 @@ increase along `S ≤ T` for elements `e ∉ T.supp`. -/
 def IsOrthantSupermodular [Sub K] [LE K] (f : KSubpartition k E → K) : Prop :=
   ∀ ⦃S T : KSubpartition k E⦄, S ≤ T → ∀ (i : Fin k) ⦃e : E⦄, e ∉ T.supp →
     kMarginalGain f i e S ≤ kMarginalGain f i e T
+
 theorem isOrthantSupermodular_def [Sub K] [LE K] (f : KSubpartition k E → K) :
     IsOrthantSupermodular f ↔ ∀ ⦃S T : KSubpartition k E⦄, S ≤ T → ∀ (i : Fin k) ⦃e : E⦄,
       e ∉ T.supp → kMarginalGain f i e S ≤ kMarginalGain f i e T := Iff.rfl
@@ -639,6 +742,7 @@ adding any `e ∉ S.supp` to two distinct coordinates `i ≠ j` is nonnegative. 
 def IsPairwiseMonotone [Zero K] [Add K] [Sub K] [LE K] (f : KSubpartition k E → K) : Prop :=
   ∀ (S : KSubpartition k E) ⦃i j : Fin k⦄, i ≠ j → ∀ ⦃e : E⦄, e ∉ S.supp →
     0 ≤ kMarginalGain f i e S + kMarginalGain f j e S
+
 theorem isPairwiseMonotone_def [Zero K] [Add K] [Sub K] [LE K]
     (f : KSubpartition k E → K) :
     IsPairwiseMonotone f ↔ ∀ (S : KSubpartition k E) ⦃i j : Fin k⦄, i ≠ j → ∀ ⦃e : E⦄,
@@ -649,6 +753,7 @@ adding any `e ∉ S.supp` to two distinct coordinates `i ≠ j` is nonpositive. 
 def IsPairwiseAntitone [Zero K] [Add K] [Sub K] [LE K] (f : KSubpartition k E → K) : Prop :=
   ∀ (S : KSubpartition k E) ⦃i j : Fin k⦄, i ≠ j → ∀ ⦃e : E⦄, e ∉ S.supp →
     kMarginalGain f i e S + kMarginalGain f j e S ≤ 0
+
 theorem isPairwiseAntitone_def [Zero K] [Add K] [Sub K] [LE K]
     (f : KSubpartition k E → K) :
     IsPairwiseAntitone f ↔ ∀ (S : KSubpartition k E) ⦃i j : Fin k⦄, i ≠ j → ∀ ⦃e : E⦄,

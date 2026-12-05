@@ -68,7 +68,9 @@ open scoped BigOperators ZeroObject ModuleCat
 universe u
 
 private abbrev krQ : Type := Kronecker (Fin 2)
+
 private abbrev krAlg (k : Type u) [Field k] : Type u := pathAlgebra k krQ
+
 private abbrev krFM (k : Type u) [Field k] : Type (u + 1) :=
   (ModuleCat.finDimProp k (krAlg k)).FullSubcategory
 

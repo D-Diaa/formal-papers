@@ -49,16 +49,22 @@ section PrivateHelpers
 
 private lemma alg_one {R S : Type*} [Semiring R] [Algebra ℂ R] [Semiring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) : φ 1 = 1 := _root_.map_one φ
+
 private lemma alg_add {R S : Type*} [Semiring R] [Algebra ℂ R] [Semiring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (x y : R) : φ (x + y) = φ x + φ y := _root_.map_add φ x y
+
 private lemma alg_mul {R S : Type*} [Semiring R] [Algebra ℂ R] [Semiring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (x y : R) : φ (x * y) = φ x * φ y := _root_.map_mul φ x y
+
 private lemma alg_smul {R S : Type*} [Semiring R] [Algebra ℂ R] [Semiring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (c : ℂ) (x : R) : φ (c • x) = c • φ x := _root_.map_smul φ c x
+
 private lemma alg_pow {R S : Type*} [Semiring R] [Algebra ℂ R] [Semiring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (x : R) (n : ℕ) : φ (x ^ n) = φ x ^ n := _root_.map_pow φ x n
+
 private lemma alg_neg {R S : Type*} [Ring R] [Algebra ℂ R] [Ring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (x : R) : φ (-x) = -φ x := _root_.map_neg φ x
+
 private lemma alg_sub {R S : Type*} [Ring R] [Algebra ℂ R] [Ring S] [Algebra ℂ S]
     (φ : R →ₐ[ℂ] S) (x y : R) : φ (x - y) = φ x - φ y := _root_.map_sub φ x y
 

@@ -71,9 +71,11 @@ structure ControlAffineODE (n k m : ℕ) where
 /-- A control signal `u : ℝ → Fin k → ℝ` is Borel measurable and uniformly bounded on `[0, T]`. -/
 @[expose] def IsBoundedMeasurableInputOn {k : ℕ} (u : ℝ → Fin k → ℝ) (T : ℝ) : Prop :=
   Measurable u ∧ ∃ B : ℝ, ∀ t ∈ Set.Icc 0 T, ‖u t‖ ≤ B
+
 theorem isBoundedMeasurableInputOn_def {k : ℕ} (u : ℝ → Fin k → ℝ) (T : ℝ) :
     IsBoundedMeasurableInputOn u T =
       (Measurable u ∧ ∃ B : ℝ, ∀ t ∈ Set.Icc 0 T, ‖u t‖ ≤ B) := rfl
+
 @[simp] theorem isBoundedMeasurableInputOn_const {k : ℕ} (u₀ : Fin k → ℝ) (T : ℝ) :
     IsBoundedMeasurableInputOn (fun _ : ℝ ↦ u₀) T := ⟨measurable_const, ‖u₀‖, fun _ _ ↦ le_rfl⟩
 
@@ -103,10 +105,13 @@ variable {n k m : ℕ}
 /-- Control-affine right-hand side $h_0(x) + \sum_{i=1}^k u_i h_i(x)$. -/
 @[expose] noncomputable def rhs (sys : ControlAffineODE n k m) (x : Fin n → ℝ) (u : Fin k → ℝ) :
     Fin n → ℝ := sys.drift x + ∑ i : Fin k, u i • sys.control i x
+
 theorem rhs_def (sys : ControlAffineODE n k m) :
     sys.rhs = fun x u ↦ sys.drift x + ∑ i : Fin k, u i • sys.control i x := rfl
+
 @[simp, grind =] theorem rhs_apply (sys : ControlAffineODE n k m) (x : Fin n → ℝ)
     (u : Fin k → ℝ) : sys.rhs x u = sys.drift x + ∑ i : Fin k, u i • sys.control i x := rfl
+
 /-- At zero control input, `sys.rhs x 0` reduces to the drift `sys.drift x`. -/
 theorem rhs_zero (sys : ControlAffineODE n k m) (x : Fin n → ℝ) :
     sys.rhs x 0 = sys.drift x := by simp
@@ -123,12 +128,16 @@ theorem rhs_single (sys : ControlAffineODE n k m) (x : Fin n → ℝ) (i : Fin k
 with `k = 0` control inputs. -/
 @[expose] def autonomous (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     ControlAffineODE n 0 m := ⟨f, Fin.elim0, g⟩
+
 theorem autonomous_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     autonomous f g = ⟨f, Fin.elim0, g⟩ := rfl
+
 @[simp, grind =] theorem drift_autonomous (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) : (autonomous f g).drift = f := rfl
+
 @[simp, grind =] theorem output_autonomous (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) : (autonomous f g).output = g := rfl
+
 /-- The right-hand side of an autonomous system `autonomous f g` evaluates to `f x`. -/
 @[grind =] theorem rhs_autonomous (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) (u : Fin 0 → ℝ) :
@@ -139,12 +148,15 @@ every control vector field, and the output map are real-analytic on a neighborho
 @[expose] def IsAnalyticOn (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ)) : Prop :=
   AnalyticOnNhd ℝ sys.drift M ∧ (∀ i : Fin k, AnalyticOnNhd ℝ (sys.control i) M) ∧
     AnalyticOnNhd ℝ sys.output M
+
 theorem isAnalyticOn_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ)) :
     sys.IsAnalyticOn M = (AnalyticOnNhd ℝ sys.drift M ∧
       (∀ i : Fin k, AnalyticOnNhd ℝ (sys.control i) M) ∧ AnalyticOnNhd ℝ sys.output M) := rfl
+
 @[grind =] theorem isAnalyticOn_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} : sys.IsAnalyticOn M ↔ AnalyticOnNhd ℝ sys.drift M ∧
       (∀ i : Fin k, AnalyticOnNhd ℝ (sys.control i) M) ∧ AnalyticOnNhd ℝ sys.output M := Iff.rfl
+
 /-- An autonomous system `autonomous f g` is real-analytic on `M` iff both `f` and `g` are. -/
 @[grind =] theorem isAnalyticOn_autonomous_iff {f : (Fin n → ℝ) → (Fin n → ℝ)}
     {g : (Fin n → ℝ) → (Fin m → ℝ)} {M : Set (Fin n → ℝ)} :
@@ -164,10 +176,12 @@ theorem IsAnalyticOn.rhs_const {sys : ControlAffineODE n k m} {M : Set (Fin n �
 /-- Continuity of `sys.drift` on `M` from `sys.IsAnalyticOn M`. -/
 theorem IsAnalyticOn.continuousOn_drift {sys : ControlAffineODE n k m} {M : Set (Fin n → ℝ)}
     (hsys : sys.IsAnalyticOn M) : ContinuousOn sys.drift M := hsys.1.continuousOn
+
 /-- Continuity of `sys.control i` on `M` from `sys.IsAnalyticOn M`. -/
 theorem IsAnalyticOn.continuousOn_control {sys : ControlAffineODE n k m} {M : Set (Fin n → ℝ)}
     (hsys : sys.IsAnalyticOn M) (i : Fin k) : ContinuousOn (sys.control i) M :=
   (hsys.2.1 i).continuousOn
+
 /-- Continuity of `sys.output` on `M` from `sys.IsAnalyticOn M`. -/
 theorem IsAnalyticOn.continuousOn_output {sys : ControlAffineODE n k m} {M : Set (Fin n → ℝ)}
     (hsys : sys.IsAnalyticOn M) : ContinuousOn sys.output M := hsys.2.2.continuousOn
@@ -182,11 +196,13 @@ automatically whenever `sys.drift` and `sys.control` are continuous on `U` and `
     (γ : ℝ → Fin n → ℝ) (x₀ : Fin n → ℝ) (U : Set (Fin n → ℝ)) (T : ℝ) : Prop :=
   0 ≤ T ∧ ContinuousOn γ (Set.Icc 0 T) ∧ γ 0 = x₀ ∧ (∀ t ∈ Set.Icc 0 T, γ t ∈ U) ∧
     ∀ t ∈ Set.Icc 0 T, γ t = x₀ + ∫ s in (0 : ℝ)..t, sys.rhs (γ s) (u s)
+
 theorem isTrajectoryOn_def (sys : ControlAffineODE n k m) (u : ℝ → Fin k → ℝ)
     (γ : ℝ → Fin n → ℝ) (x₀ : Fin n → ℝ) (U : Set (Fin n → ℝ)) (T : ℝ) :
     sys.IsTrajectoryOn u γ x₀ U T =
       (0 ≤ T ∧ ContinuousOn γ (Set.Icc 0 T) ∧ γ 0 = x₀ ∧ (∀ t ∈ Set.Icc 0 T, γ t ∈ U) ∧
         ∀ t ∈ Set.Icc 0 T, γ t = x₀ + ∫ s in (0 : ℝ)..t, sys.rhs (γ s) (u s)) := rfl
+
 @[simp, grind =] theorem isTrajectoryOn_zero (sys : ControlAffineODE n k m) (u : ℝ → Fin k → ℝ)
     (x₀ : Fin n → ℝ) (U : Set (Fin n → ℝ)) :
     sys.IsTrajectoryOn u (fun _ ↦ x₀) x₀ U 0 ↔ x₀ ∈ U := by simp [IsTrajectoryOn]
@@ -395,6 +411,7 @@ automatically whenever `sys.drift` and `sys.control` are continuous on `M`. -/
   ∀ u : ℝ → Fin k → ℝ, Measurable u → (∃ B : ℝ, ∀ t : ℝ, ‖u t‖ ≤ B) →
     ∀ x₀ ∈ M, ∃ γ : ℝ → Fin n → ℝ, Continuous γ ∧ γ 0 = x₀ ∧ (∀ t : ℝ, γ t ∈ M) ∧
       ∀ t : ℝ, γ t = x₀ + ∫ s in (0 : ℝ)..t, sys.rhs (γ s) (u s)
+
 theorem isCompleteOn_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ)) :
     sys.IsCompleteOn M =
       (∀ u : ℝ → Fin k → ℝ, Measurable u → (∃ B : ℝ, ∀ t : ℝ, ‖u t‖ ≤ B) →
@@ -411,6 +428,7 @@ some time `t ∈ [0, T]`. -/
   ∃ (T : ℝ) (u : ℝ → Fin k → ℝ) (γ₀ γ₁ : ℝ → Fin n → ℝ),
     IsBoundedMeasurableInputOn u T ∧ sys.IsTrajectoryOn u γ₀ x₀ U T ∧
       sys.IsTrajectoryOn u γ₁ x₁ U T ∧ ∃ t ∈ Set.Icc 0 T, sys.output (γ₀ t) ≠ sys.output (γ₁ t)
+
 theorem distinguishableOn_def (sys : ControlAffineODE n k m) (U : Set (Fin n → ℝ))
     (x₀ x₁ : Fin n → ℝ) : sys.DistinguishableOn U x₀ x₁ =
       ∃ (T : ℝ) (u : ℝ → Fin k → ℝ) (γ₀ γ₁ : ℝ → Fin n → ℝ),
@@ -512,9 +530,11 @@ theorem distinguishableOn_iff_pos_horizon {sys : ControlAffineODE n k m}
 from `x₀`. -/
 @[expose] def indistinguishableSet (sys : ControlAffineODE n k m) (x₀ : Fin n → ℝ)
     (U : Set (Fin n → ℝ)) : Set (Fin n → ℝ) := {x₁ ∈ U | ¬ sys.DistinguishableOn U x₀ x₁}
+
 theorem indistinguishableSet_def (sys : ControlAffineODE n k m) (x₀ : Fin n → ℝ)
     (U : Set (Fin n → ℝ)) :
     sys.indistinguishableSet x₀ U = {x₁ ∈ U | ¬ sys.DistinguishableOn U x₀ x₁} := rfl
+
 @[simp, grind =] theorem mem_indistinguishableSet_iff {sys : ControlAffineODE n k m}
     {x₀ x₁ : Fin n → ℝ} {U : Set (Fin n → ℝ)} :
     x₁ ∈ sys.indistinguishableSet x₀ U ↔ x₁ ∈ U ∧ ¬ sys.DistinguishableOn U x₀ x₁ := Iff.rfl
@@ -557,9 +577,11 @@ theorem mem_indistinguishableSet_of_isTrajectoryOn {sys : ControlAffineODE n k m
 /-- Global observability of `sys` at `x₀` on `M`: `x₀ ∈ M` and $I(x_0, M) = \{x_0\}$. -/
 @[expose] def IsObservableAt (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ))
     (x₀ : Fin n → ℝ) : Prop := x₀ ∈ M ∧ sys.indistinguishableSet x₀ M = {x₀}
+
 theorem isObservableAt_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ))
     (x₀ : Fin n → ℝ) :
     sys.IsObservableAt M x₀ = (x₀ ∈ M ∧ sys.indistinguishableSet x₀ M = {x₀}) := rfl
+
 @[simp, grind =] theorem isObservableAt_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} {x₀ : Fin n → ℝ} :
     sys.IsObservableAt M x₀ ↔ x₀ ∈ M ∧ sys.indistinguishableSet x₀ M = {x₀} := Iff.rfl
@@ -570,10 +592,12 @@ $I(x_0, U) = \{x_0\}$. -/
     (x₀ : Fin n → ℝ) : Prop :=
   x₀ ∈ M ∧ ∀ U : Set (Fin n → ℝ), IsOpen U → U ⊆ M → x₀ ∈ U →
     sys.indistinguishableSet x₀ U = {x₀}
+
 theorem isLocallyObservableAt_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ))
     (x₀ : Fin n → ℝ) : sys.IsLocallyObservableAt M x₀ =
       (x₀ ∈ M ∧ ∀ U : Set (Fin n → ℝ), IsOpen U → U ⊆ M → x₀ ∈ U →
         sys.indistinguishableSet x₀ U = {x₀}) := rfl
+
 @[grind =] theorem isLocallyObservableAt_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} {x₀ : Fin n → ℝ} : sys.IsLocallyObservableAt M x₀ ↔
       x₀ ∈ M ∧ ∀ U : Set (Fin n → ℝ), IsOpen U → U ⊆ M → x₀ ∈ U →
@@ -585,10 +609,12 @@ such that $I(x_0, M) \cap U = \{x_0\}$. -/
     (x₀ : Fin n → ℝ) : Prop :=
   x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
     sys.indistinguishableSet x₀ M ∩ U = {x₀}
+
 theorem isWeaklyObservableAt_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ))
     (x₀ : Fin n → ℝ) : sys.IsWeaklyObservableAt M x₀ =
       (x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
         sys.indistinguishableSet x₀ M ∩ U = {x₀}) := rfl
+
 @[grind =] theorem isWeaklyObservableAt_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} {x₀ : Fin n → ℝ} : sys.IsWeaklyObservableAt M x₀ ↔
       x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
@@ -600,11 +626,13 @@ of `x₀` such that $I(x_0, V) = \{x_0\}$ for every open neighborhood `V ⊆ U` 
     (x₀ : Fin n → ℝ) : Prop :=
   x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
     ∀ V : Set (Fin n → ℝ), IsOpen V → V ⊆ U → x₀ ∈ V → sys.indistinguishableSet x₀ V = {x₀}
+
 theorem isLocallyWeaklyObservableAt_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ))
     (x₀ : Fin n → ℝ) : sys.IsLocallyWeaklyObservableAt M x₀ =
       (x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
         ∀ V : Set (Fin n → ℝ), IsOpen V → V ⊆ U → x₀ ∈ V →
           sys.indistinguishableSet x₀ V = {x₀}) := rfl
+
 @[grind =] theorem isLocallyWeaklyObservableAt_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} {x₀ : Fin n → ℝ} : sys.IsLocallyWeaklyObservableAt M x₀ ↔
       x₀ ∈ M ∧ ∃ U : Set (Fin n → ℝ), IsOpen U ∧ U ⊆ M ∧ x₀ ∈ U ∧
@@ -617,10 +645,12 @@ theorem isLocallyWeaklyObservableAt_def (sys : ControlAffineODE n k m) (M : Set 
     (M : Set (Fin n → ℝ)) : Prop :=
   ∃ W : Set (Fin n → ℝ), IsOpen W ∧ W ⊆ M ∧ M ⊆ closure W ∧
     ∀ x ∈ W, sys.IsLocallyWeaklyObservableAt M x
+
 theorem isGenericallyLocallyWeaklyObservable_def (sys : ControlAffineODE n k m)
     (M : Set (Fin n → ℝ)) : sys.IsGenericallyLocallyWeaklyObservable M =
       ∃ W : Set (Fin n → ℝ), IsOpen W ∧ W ⊆ M ∧ M ⊆ closure W ∧
         ∀ x ∈ W, sys.IsLocallyWeaklyObservableAt M x := rfl
+
 @[grind =] theorem isGenericallyLocallyWeaklyObservable_iff {sys : ControlAffineODE n k m}
     {M : Set (Fin n → ℝ)} : sys.IsGenericallyLocallyWeaklyObservable M ↔
       ∃ W : Set (Fin n → ℝ), IsOpen W ∧ W ⊆ M ∧ M ⊆ closure W ∧
@@ -664,6 +694,7 @@ end ControlAffineODE
 weak and local weak observability from global and local observability at `![1]`. -/
 @[expose] def quadReadoutSystem : ControlAffineODE 1 0 1 :=
   ControlAffineODE.autonomous 0 fun x ↦ ![(x 0) ^ 2]
+
 theorem quadReadoutSystem_def :
     quadReadoutSystem = ControlAffineODE.autonomous 0 fun x ↦ ![(x 0) ^ 2] := rfl
 
@@ -736,10 +767,13 @@ variable {n m : ℕ}
 $\varphi : \mathbb{R}^n \to \mathbb{R}$ along a vector field $f : \mathbb{R}^n \to \mathbb{R}^n$. -/
 @[expose] noncomputable def lieDerivVec (f : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : ℝ := fderiv ℝ φ x (f x)
+
 theorem lieDerivVec_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n → ℝ) → ℝ) :
     lieDerivVec f φ = fun x ↦ fderiv ℝ φ x (f x) := rfl
+
 @[simp, grind =] theorem lieDerivVec_apply (f : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : lieDerivVec f φ x = fderiv ℝ φ x (f x) := rfl
+
 @[simp] theorem lieDerivVec_zero_left (φ : (Fin n → ℝ) → ℝ) :
     lieDerivVec (0 : (Fin n → ℝ) → (Fin n → ℝ)) φ = 0 := by ext x; simp
 
@@ -747,9 +781,11 @@ theorem lieDerivVec_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n �
 theorem lieDerivVec_add_left (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) :
     lieDerivVec (f₁ + f₂) φ x = lieDerivVec f₁ φ x + lieDerivVec f₂ φ x := by simp [map_add]
+
 /-- Scalar-multiplication linearity of `PaperLib.Dynamics.lieDerivVec` in the vector field. -/
 theorem lieDerivVec_smul_left (c : ℝ) (f : (Fin n → ℝ) → (Fin n → ℝ)) (φ : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : lieDerivVec (c • f) φ x = c * lieDerivVec f φ x := by simp [map_smul]
+
 /-- Finite-sum linearity of `PaperLib.Dynamics.lieDerivVec` in the vector field argument. -/
 theorem lieDerivVec_sum_left {ι : Type*} (s : Finset ι) (F : ι → (Fin n → ℝ) → (Fin n → ℝ))
     (φ : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
@@ -760,6 +796,7 @@ theorem lieDerivVec_add_right (f : (Fin n → ℝ) → (Fin n → ℝ)) {φ₁ �
     {x : Fin n → ℝ} (h₁ : DifferentiableAt ℝ φ₁ x) (h₂ : DifferentiableAt ℝ φ₂ x) :
     lieDerivVec f (φ₁ + φ₂) x = lieDerivVec f φ₁ x + lieDerivVec f φ₂ x := by
   simp [fderiv_add h₁ h₂]
+
 /-- Scalar homogeneity of `PaperLib.Dynamics.lieDerivVec` in a differentiable function at `x`. -/
 theorem lieDerivVec_smul_right (f : (Fin n → ℝ) → (Fin n → ℝ)) (c : ℝ) {φ : (Fin n → ℝ) → ℝ}
     {x : Fin n → ℝ} (h : DifferentiableAt ℝ φ x) :
@@ -777,10 +814,13 @@ $g : \mathbb{R}^n \to \mathbb{R}^m$ along a vector field $f : \mathbb{R}^n \to \
 @[expose]
 noncomputable def lieDerivMap (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (x : Fin n → ℝ) : Fin m → ℝ := fderiv ℝ g x (f x)
+
 theorem lieDerivMap_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     lieDerivMap f g = fun x ↦ fderiv ℝ g x (f x) := rfl
+
 @[simp, grind =] theorem lieDerivMap_apply (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) : lieDerivMap f g x = fderiv ℝ g x (f x) := rfl
+
 @[simp] theorem lieDerivMap_zero_left (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     lieDerivMap (0 : (Fin n → ℝ) → (Fin n → ℝ)) g = 0 := by ext x ℓ; simp
 
@@ -798,14 +838,17 @@ theorem lieDerivMap_apply_eq_lieDerivVec (f : (Fin n → ℝ) → (Fin n → ℝ
 theorem lieDerivMap_add_left (f₁ f₂ : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) :
     lieDerivMap (f₁ + f₂) g x = lieDerivMap f₁ g x + lieDerivMap f₂ g x := by simp [map_add]
+
 /-- Scalar-multiplication linearity of `PaperLib.Dynamics.lieDerivMap` in the vector field. -/
 theorem lieDerivMap_smul_left (c : ℝ) (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) :
     lieDerivMap (c • f) g x = c • lieDerivMap f g x := by simp [map_smul]
+
 /-- Finite-sum linearity of `PaperLib.Dynamics.lieDerivMap` in the vector field argument. -/
 theorem lieDerivMap_sum_left {ι : Type*} (s : Finset ι) (F : ι → (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (x : Fin n → ℝ) :
     lieDerivMap (fun y ↦ ∑ a ∈ s, F a y) g x = ∑ a ∈ s, lieDerivMap (F a) g x := by simp [map_sum]
+
 /-- Finite-sum linearity of `PaperLib.Dynamics.lieDerivMap` in differentiable maps `G a` at `x`. -/
 theorem lieDerivMap_sum_right {ι : Type*} (f : (Fin n → ℝ) → (Fin n → ℝ)) (s : Finset ι)
     {G : ι → (Fin n → ℝ) → (Fin m → ℝ)} {x : Fin n → ℝ}
@@ -827,11 +870,14 @@ $L_f^0 \varphi = \varphi$ and $L_f^{r+1} \varphi = L_f(L_f^r \varphi)$. -/
     ℕ → ((Fin n → ℝ) → ℝ) → (Fin n → ℝ) → ℝ
   | 0, φ => φ
   | r + 1, φ => lieDerivVec f (iterLieDerivVec f r φ)
+
 theorem iterLieDerivVec_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (r : ℕ) (φ : (Fin n → ℝ) → ℝ) :
     iterLieDerivVec f r φ = Nat.rec φ (fun _ ψ ↦ lieDerivVec f ψ) r := by
   induction r with | zero => rfl | succ r ih => simp only [iterLieDerivVec, ih]
+
 @[simp, grind =] theorem iterLieDerivVec_zero (f : (Fin n → ℝ) → (Fin n → ℝ))
     (φ : (Fin n → ℝ) → ℝ) : iterLieDerivVec f 0 φ = φ := rfl
+
 @[simp, grind =] theorem iterLieDerivVec_succ (f : (Fin n → ℝ) → (Fin n → ℝ)) (r : ℕ)
     (φ : (Fin n → ℝ) → ℝ) :
     iterLieDerivVec f (r + 1) φ = lieDerivVec f (iterLieDerivVec f r φ) := rfl
@@ -850,12 +896,15 @@ and $L_f^{r+1} g = L_f(L_f^r g)$. -/
     ℕ → ((Fin n → ℝ) → (Fin m → ℝ)) → (Fin n → ℝ) → (Fin m → ℝ)
   | 0, g => g
   | r + 1, g => lieDerivMap f (iterLieDerivMap f r g)
+
 theorem iterLieDerivMap_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (r : ℕ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     iterLieDerivMap f r g = Nat.rec g (fun _ h ↦ lieDerivMap f h) r := by
   induction r with | zero => rfl | succ r ih => simp only [iterLieDerivMap, ih]
+
 @[simp, grind =] theorem iterLieDerivMap_zero (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) : iterLieDerivMap f 0 g = g := rfl
+
 @[simp, grind =] theorem iterLieDerivMap_succ (f : (Fin n → ℝ) → (Fin n → ℝ)) (r : ℕ)
     (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     iterLieDerivMap f (r + 1) g = lieDerivMap f (iterLieDerivMap f r g) := rfl
@@ -892,8 +941,10 @@ tuple `α : Fin r → ι`. -/
     ∀ {r : ℕ}, (Fin r → ι) → ((Fin n → ℝ) → (Fin m → ℝ)) → (Fin n → ℝ) → (Fin m → ℝ)
   | 0, _, g => g
   | r + 1, α, g => lieDerivMap (F (α (Fin.last r))) (multiLieDerivMap F (Fin.init α) g)
+
 @[simp, grind =] theorem multiLieDerivMap_zero {ι : Type*} (F : ι → (Fin n → ℝ) → (Fin n → ℝ))
     (α : Fin 0 → ι) (g : (Fin n → ℝ) → (Fin m → ℝ)) : multiLieDerivMap F α g = g := rfl
+
 @[simp, grind =] theorem multiLieDerivMap_succ {ι : Type*} (F : ι → (Fin n → ℝ) → (Fin n → ℝ))
     {r : ℕ} (α : Fin (r + 1) → ι) (g : (Fin n → ℝ) → (Fin m → ℝ)) :
     multiLieDerivMap F α g =
@@ -968,10 +1019,13 @@ variable {n k m : ℕ}
 /-- Generating vector fields of `sys`: index `0` is `sys.drift` and `i.succ` is `sys.control i`. -/
 @[expose] def vecField (sys : ControlAffineODE n k m) : Fin (k + 1) → (Fin n → ℝ) → (Fin n → ℝ) :=
   Fin.cases sys.drift sys.control
+
 theorem vecField_def (sys : ControlAffineODE n k m) :
     sys.vecField = Fin.cases sys.drift sys.control := rfl
+
 @[simp, grind =] theorem vecField_zero (sys : ControlAffineODE n k m) :
     sys.vecField 0 = sys.drift := rfl
+
 @[simp, grind =] theorem vecField_succ (sys : ControlAffineODE n k m) (i : Fin k) :
     sys.vecField i.succ = sys.control i := rfl
 
@@ -986,12 +1040,15 @@ theorem IsAnalyticOn.vecField {sys : ControlAffineODE n k m} {M : Set (Fin n →
     List (Fin (k + 1)) → Fin m → (Fin n → ℝ) → ℝ
   | [], ℓ => fun x ↦ sys.output x ℓ
   | a :: w, ℓ => lieDerivVec (sys.vecField a) (sys.wordLieDeriv w ℓ)
+
 theorem wordLieDeriv_def (sys : ControlAffineODE n k m) (w : List (Fin (k + 1))) (ℓ : Fin m) :
     sys.wordLieDeriv w ℓ = List.rec (fun ℓ x ↦ sys.output x ℓ)
       (fun a _ ih ℓ ↦ lieDerivVec (sys.vecField a) (ih ℓ)) w ℓ := by
   induction w with | nil => rfl | cons _ _ ih => simp only [wordLieDeriv, ih]
+
 @[simp, grind =] theorem wordLieDeriv_nil (sys : ControlAffineODE n k m) (ℓ : Fin m) :
     sys.wordLieDeriv [] ℓ = fun x ↦ sys.output x ℓ := rfl
+
 @[simp, grind =] theorem wordLieDeriv_cons (sys : ControlAffineODE n k m) (a : Fin (k + 1))
     (w : List (Fin (k + 1))) (ℓ : Fin m) :
     sys.wordLieDeriv (a :: w) ℓ = lieDerivVec (sys.vecField a) (sys.wordLieDeriv w ℓ) := rfl
@@ -1000,8 +1057,10 @@ theorem wordLieDeriv_def (sys : ControlAffineODE n k m) (w : List (Fin (k + 1)))
 derivatives of the output coordinate functions along `sys.vecField`. -/
 @[expose] def obsSpace (sys : ControlAffineODE n k m) : Set ((Fin n → ℝ) → ℝ) :=
   {φ | ∃ (w : List (Fin (k + 1))) (ℓ : Fin m), φ = sys.wordLieDeriv w ℓ}
+
 theorem obsSpace_def (sys : ControlAffineODE n k m) :
     sys.obsSpace = {φ | ∃ (w : List (Fin (k + 1))) (ℓ : Fin m), φ = sys.wordLieDeriv w ℓ} := rfl
+
 @[grind =] theorem mem_obsSpace_iff {sys : ControlAffineODE n k m}
     {φ : (Fin n → ℝ) → ℝ} :
     φ ∈ sys.obsSpace ↔ ∃ (w : List (Fin (k + 1))) (ℓ : Fin m), φ = sys.wordLieDeriv w ℓ := Iff.rfl
@@ -1009,6 +1068,7 @@ theorem obsSpace_def (sys : ControlAffineODE n k m) :
 /-- Every output coordinate function `x ↦ sys.output x ℓ` belongs to `sys.obsSpace`. -/
 theorem output_coord_mem_obsSpace (sys : ControlAffineODE n k m) (ℓ : Fin m) :
     (fun x ↦ sys.output x ℓ) ∈ sys.obsSpace := ⟨[], ℓ, rfl⟩
+
 /-- The observation space `sys.obsSpace` is closed under Lie derivatives along `sys.vecField a`. -/
 theorem lieDerivVec_vecField_mem_obsSpace {sys : ControlAffineODE n k m}
     {φ : (Fin n → ℝ) → ℝ} (hφ : φ ∈ sys.obsSpace) (a : Fin (k + 1)) :
@@ -1107,8 +1167,10 @@ the Fréchet derivatives at `x` of all functions in `sys.obsSpace`. -/
 @[expose] noncomputable def obsCodist (sys : ControlAffineODE n k m) (x : Fin n → ℝ) :
     Submodule ℝ ((Fin n → ℝ) →L[ℝ] ℝ) :=
   Submodule.span ℝ ((fun φ ↦ fderiv ℝ φ x) '' sys.obsSpace)
+
 theorem obsCodist_def (sys : ControlAffineODE n k m) (x : Fin n → ℝ) :
     sys.obsCodist x = Submodule.span ℝ ((fun φ ↦ fderiv ℝ φ x) '' sys.obsSpace) := rfl
+
 /-- The Fréchet derivative at `x` of any `φ ∈ sys.obsSpace` belongs to `sys.obsCodist x`. -/
 theorem fderiv_mem_obsCodist {sys : ControlAffineODE n k m} {φ : (Fin n → ℝ) → ℝ}
     (hφ : φ ∈ sys.obsSpace) (x : Fin n → ℝ) : fderiv ℝ φ x ∈ sys.obsCodist x :=
@@ -1153,6 +1215,7 @@ on `M`. -/
 @[expose]
 noncomputable def genericObsRank (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ)) : ℕ :=
   sSup ((fun x ↦ Module.finrank ℝ (sys.obsCodist x)) '' M)
+
 theorem genericObsRank_def (sys : ControlAffineODE n k m) (M : Set (Fin n → ℝ)) :
     sys.genericObsRank M = sSup ((fun x ↦ Module.finrank ℝ (sys.obsCodist x)) '' M) := rfl
 
@@ -1192,10 +1255,12 @@ M_{((r+1)m) \times n}(\mathbb{R})$, whose row `finProdFinEquiv (q, ℓ)` is the 
     Matrix (Fin ((r + 1) * m)) (Fin n) ℝ :=
   Matrix.of fun row j ↦ fderiv ℝ (fun y ↦ iterLieDerivMap f (finProdFinEquiv.symm row).1.1 g y
     (finProdFinEquiv.symm row).2) x (Pi.single j 1)
+
 theorem iterLieObsMatrix_def (f : (Fin n → ℝ) → (Fin n → ℝ)) (g : (Fin n → ℝ) → (Fin m → ℝ))
     (r : ℕ) (x : Fin n → ℝ) : iterLieObsMatrix f g r x = Matrix.of fun row j ↦
       fderiv ℝ (fun y ↦ iterLieDerivMap f (finProdFinEquiv.symm row).1.1 g y
         (finProdFinEquiv.symm row).2) x (Pi.single j 1) := rfl
+
 @[simp, grind =] theorem iterLieObsMatrix_finProdFinEquiv_apply (f : (Fin n → ℝ) → (Fin n → ℝ))
     (g : (Fin n → ℝ) → (Fin m → ℝ)) (r : ℕ) (x : Fin n → ℝ) (q : Fin (r + 1)) (ℓ : Fin m)
     (j : Fin n) : iterLieObsMatrix f g r x (finProdFinEquiv (q, ℓ)) j =

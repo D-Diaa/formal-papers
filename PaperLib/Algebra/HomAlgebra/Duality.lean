@@ -58,8 +58,10 @@ def coadjDualMulAction (Δ : A →ₗ[R] A ⊗[R] A) : Module.Dual R A →ₗ[R]
   map_smul' _ _ := by
     ext x; simp only [LinearMap.comp_apply, LinearMap.rTensor_smul, map_smul, RingHom.id_apply,
       LinearMap.smul_apply]
+
 theorem coadjDualMulAction_def (Δ : A →ₗ[R] A ⊗[R] A) (a : Module.Dual R A) :
     coadjDualMulAction Δ a = (TensorProduct.lid R A).toLinearMap ∘ₗ a.rTensor A ∘ₗ Δ := rfl
+
 @[simp, grind =] theorem apply_coadjDualMulAction (Δ : A →ₗ[R] A ⊗[R] A)
     (a b : Module.Dual R A) (x : A) :
     b (coadjDualMulAction Δ a x) = dualComulMul Δ a b x := by
@@ -77,8 +79,10 @@ theorem coadjDualMulAction_def (Δ : A →ₗ[R] A ⊗[R] A) (a : Module.Dual R 
 by `b (coadjDualLieAction δ a x) = -dualComulMul δ a b x`. -/
 def coadjDualLieAction (δ : A →ₗ[R] A ⊗[R] A) : Module.Dual R A →ₗ[R] Module.End R A :=
   -coadjDualMulAction δ
+
 theorem coadjDualLieAction_def (δ : A →ₗ[R] A ⊗[R] A) :
     coadjDualLieAction δ = -coadjDualMulAction δ := rfl
+
 @[simp, grind =] theorem apply_coadjDualLieAction (δ : A →ₗ[R] A ⊗[R] A)
     (a b : Module.Dual R A) (x : A) :
     b (coadjDualLieAction δ a x) = -dualComulMul δ a b x := by

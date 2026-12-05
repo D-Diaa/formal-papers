@@ -79,8 +79,10 @@ open SmoothForm (wedge funSMulₗ ofFunction mpullback)
 /-! ### 1. Nonsingular Integrable `1`-Forms and the Frobenius Theorem -/
 private theorem fin1_eq {α : Type*} (v : Fin 1 → α) : v = ![v 0] :=
   funext fun i ↦ by fin_cases i; rfl
+
 private theorem fin2_eq {α : Type*} (v : Fin 2 → α) : v = ![v 0, v 1] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private theorem fin3_eq {α : Type*} (v : Fin 3 → α) : v = ![v 0, v 1, v 2] :=
   funext fun i ↦ by fin_cases i <;> rfl
 section IntegrableOneForms
@@ -90,39 +92,48 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 satisfies `ω ∧ dω = 0`. -/
 def IsIntegrableOneForm (θ : SmoothForm I M ℝ 1) : Prop :=
   (∀ x : M, θ.1 x ≠ 0) ∧ wedge θ (mextDerivₗ I 1 θ) = 0
+
 /-- Definitional unfolding of `IsIntegrableOneForm`. -/
 theorem isIntegrableOneForm_def (θ : SmoothForm I M ℝ 1) :
     IsIntegrableOneForm θ = ((∀ x : M, θ.1 x ≠ 0) ∧ wedge θ (mextDerivₗ I 1 θ) = 0) := by
   rw [IsIntegrableOneForm]
+
 /-- Characterization of `IsIntegrableOneForm`. -/
 @[simp] theorem isIntegrableOneForm_iff (θ : SmoothForm I M ℝ 1) :
     IsIntegrableOneForm θ ↔ (∀ x : M, θ.1 x ≠ 0) ∧ wedge θ (mextDerivₗ I 1 θ) = 0 := Iff.rfl
+
 private theorem cast_smoothForm_apply {a b : ℕ} (h : a = b) (γ : SmoothForm I M ℝ a)
     (x : M) (v : Fin b → TangentSpace I x) :
     (LinearEquiv.cast (R := ℝ) (M := fun q : ℕ ↦ SmoothForm I M ℝ q) h γ).1 x v =
       γ.1 x (v ∘ Fin.cast h) := by subst h; rfl
+
 private theorem cast_smoothForm_self {k : ℕ} (h : k = k) (γ : SmoothForm I M ℝ k) :
     LinearEquiv.cast (R := ℝ) (M := fun q : ℕ ↦ SmoothForm I M ℝ q) h γ = γ :=
   Subtype.ext (by ext x v; rfl)
+
 private theorem smoothForm_wedge_self_one (φ : SmoothForm I M ℝ 1) : wedge φ φ = 0 :=
   SmoothBundleForm.ext_eval₂ fun x v w ↦ by
     rw [SmoothForm.eval₂_wedge_one_one]; simp [SmoothBundleForm.eval₂_apply]; ring
+
 private theorem smoothForm_wedge_one_comm (α β : SmoothForm I M ℝ 1) : wedge α β = -wedge β α :=
   SmoothBundleForm.ext_eval₂ fun x v w ↦ by
     rw [SmoothForm.eval₂_wedge_one_one, SmoothBundleForm.eval₂_neg,
       SmoothForm.eval₂_wedge_one_one]; ring
+
 private theorem smoothForm_wedge_funSMul_left {k l : ℕ} (f : C^∞⟮I, M; ℝ⟯)
     (γ : SmoothForm I M ℝ k) (δ : SmoothForm I M ℝ l) :
     wedge (funSMulₗ f γ) δ = funSMulₗ f (wedge γ δ) := Subtype.ext <| by
   ext x v; simp only [SmoothForm.wedge_apply, SmoothForm.coe_funSMulₗ,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ ↦ by simp only [Units.smul_def, zsmul_eq_mul]; ring
+
 private theorem smoothForm_wedge_funSMul_right {k l : ℕ} (f : C^∞⟮I, M; ℝ⟯)
     (γ : SmoothForm I M ℝ k) (δ : SmoothForm I M ℝ l) :
     wedge γ (funSMulₗ f δ) = funSMulₗ f (wedge γ δ) := Subtype.ext <| by
   ext x v; simp only [SmoothForm.wedge_apply, SmoothForm.coe_funSMulₗ,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ ↦ by simp only [Units.smul_def, zsmul_eq_mul]; ring
+
 private theorem mextDerivₗ_funSMul_one {l : ℕ} (f : C^∞⟮I, M; ℝ⟯) (θ : SmoothForm I M ℝ l) :
     mextDerivₗ I l (funSMulₗ f θ) =
       LinearEquiv.cast (R := ℝ) (M := fun q : ℕ ↦ SmoothForm I M ℝ q)
@@ -134,10 +145,12 @@ private theorem mextDerivₗ_funSMul_one {l : ℕ} (f : C^∞⟮I, M; ℝ⟯) (�
     SmoothForm.coe_ofFunction, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
   exact mextDeriv_fun_smul (f := f) (φ := θ.1)
     (f.contMDiff.mdifferentiable (by simp) x) (θ.mdifferentiableAt x) v
+
 private theorem mextDerivₗ_funSMul_one' (f : C^∞⟮I, M; ℝ⟯) (θ : SmoothForm I M ℝ 1) :
     mextDerivₗ I 1 (funSMulₗ f θ) = wedge (mextDerivₗ I 0 (ofFunction f)) θ +
       funSMulₗ f (mextDerivₗ I 1 θ) := by
   simpa only [cast_smoothForm_self] using mextDerivₗ_funSMul_one f θ
+
 private theorem wedge_one_two_apply {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
     [IsManifold J 1 N] (θ : SmoothForm J N ℝ 1) (β : SmoothForm J N ℝ 2) (x : N)
@@ -158,19 +171,23 @@ private theorem wedge_one_two_apply {E' H' N : Type*} [NormedAddCommGroup E'] [N
       β.1 x ((![u₁, u₂] ∘ Fin.cast h1) ∘ Fin.cast h2) = β.1 x ![u₁, u₂] := fun h1 _ ↦ by
     subst h1; rfl
   rw [ha0, hβ, curryLeftTopological_apply_apply, curryLeftTopological_apply_apply]; ring
+
 private theorem smoothForm_wedge_self_mid_one (θ η : SmoothForm I M ℝ 1) :
     wedge θ (wedge θ η) = 0 := Subtype.ext <| by
   ext x v; rw [fin3_eq v, wedge_one_two_apply]
   simp only [SmoothForm.wedge_apply_one_one, ZeroMemClass.coe_zero, Pi.zero_apply,
     ContinuousAlternatingMap.coe_zero]; ring
+
 private theorem smoothForm_wedge_self_left_one (df θ : SmoothForm I M ℝ 1) :
     wedge θ (wedge df θ) = 0 := by
   rw [smoothForm_wedge_one_comm df θ, map_neg, smoothForm_wedge_self_mid_one, neg_zero]
+
 private theorem smoothForm_wedge_self_right_one (θ η : SmoothForm I M ℝ 1) :
     wedge (wedge θ η) η = 0 := Subtype.ext <| by
   ext x v; have ha := SmoothForm.wedge_assoc_apply θ η η x v
   rw [smoothForm_wedge_self_one, map_zero] at ha
   simpa only [ZeroMemClass.coe_zero, Pi.zero_apply, ContinuousAlternatingMap.coe_zero] using ha
+
 /-- Frobenius integrability is invariant under multiplication by a nowhere-vanishing smooth scalar
 function `f : C^∞⟮I, M; ℝ⟯`. -/
 theorem isIntegrableOneForm_funSMul_iff (f : C^∞⟮I, M; ℝ⟯) (hf : ∀ x : M, f x ≠ 0)
@@ -191,6 +208,7 @@ theorem isIntegrableOneForm_funSMul_iff (f : C^∞⟮I, M; ℝ⟯) (hf : ∀ x :
       ContinuousAlternatingMap.coe_zero] at hx
     exact (mul_eq_zero.mp hx).resolve_left (mul_ne_zero (hf x) (hf x)),
     fun h0 ↦ by rw [hw, h0, map_zero]⟩
+
 /-- Smooth pullback preserves `IsIntegrableOneForm` whenever the pullback remains nowhere zero. -/
 theorem isIntegrableOneForm_mpullback {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M']
@@ -198,6 +216,7 @@ theorem isIntegrableOneForm_mpullback {E' H' M' : Type*} [NormedAddCommGroup E']
     (hθ : IsIntegrableOneForm θ) (hne : ∀ x : M, (mpullback f hf θ).1 x ≠ 0) :
     IsIntegrableOneForm (mpullback f hf θ) :=
   ⟨hne, by rw [SmoothForm.mextDerivₗ_mpullback, ← SmoothForm.mpullback_wedge, hθ.2, map_zero]⟩
+
 private theorem contMDiffWithinAt_eval_one {θ : SmoothForm I M ℝ 1} {Z : Π y : M, TangentSpace I y}
     {s : Set M} {x : M} {n : ℕ∞ω} (hn : n ≤ ∞) (hZ : ContMDiffWithinAt I I.tangent n (T% Z) s x) :
     ContMDiffWithinAt I 𝓘(ℝ) n (fun z ↦ θ.1 z ![Z z]) s x := by
@@ -206,6 +225,7 @@ private theorem contMDiffWithinAt_eval_one {θ : SmoothForm I M ℝ 1} {Z : Π y
   rw [contMDiffWithinAt_section_iff] at h
   simpa only [Trivial.eq_trivialization M ℝ, Trivial.trivialization_apply,
     SmoothForm.degreeOneEquiv_apply_apply_vec] using h
+
 private theorem exists_smooth_transverse_of_riemannian [FiniteDimensional ℝ E]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
@@ -236,6 +256,7 @@ private theorem exists_smooth_transverse_of_riemannian [FiniteDimensional ℝ E]
   exact ⟨fun x ↦ (‖SmoothForm.degreeOneEquiv θ x‖ ^ 2)⁻¹ • V x, hinvN.smul_section hV_s, fun x ↦ by
     rw [← SmoothForm.degreeOneEquiv_apply_apply_vec, map_smul, smul_eq_mul,
       SmoothForm.degreeOneEquiv_apply_apply_vec, hV_ev, inv_mul_cancel₀ (hV_pos x).ne']⟩
+
 /-- **Frobenius Integrability Equivalence (1-Form Version)**: if `ω` admits a smooth transverse
 vector field `ξ` (`ω(ξ) = 1`), then `ω` is nonsingular integrable iff `dω = ω ∧ η` for some smooth
 `1`-form `η`. -/
@@ -256,6 +277,7 @@ theorem isIntegrableOneForm_iff_exists_wedge {θ : SmoothForm I M ℝ 1}
   change _ = θ.1 x ![u] * RoughForm.interior ξ dω.1 x ![v] -
     θ.1 x ![v] * RoughForm.interior ξ dω.1 x ![u]
   rw [RoughForm.interior_apply, RoughForm.interior_apply]; linarith
+
 /-- **Frobenius Integrability Equivalence (Riemannian Version)**: on a finite-dimensional smooth
 Riemannian manifold `M`, `ω` is nonsingular integrable iff `ω ≠ 0` everywhere and `dω = ω ∧ η`. -/
 theorem isIntegrableOneForm_iff_exists_wedge_of_riemannian [FiniteDimensional ℝ E]
@@ -267,6 +289,7 @@ theorem isIntegrableOneForm_iff_exists_wedge_of_riemannian [FiniteDimensional �
   · obtain ⟨ξ, hξ, hθξ⟩ := exists_smooth_transverse_of_riemannian hne
     exact isIntegrableOneForm_iff_exists_wedge ξ hξ hθξ
   · exact ⟨fun h ↦ False.elim (hne h.1), fun h ↦ False.elim (hne h.1)⟩
+
 /-- **Frobenius Integrability Theorem (Distribution Equivalence)**: a nowhere-vanishing smooth
 `1`-form `ω` satisfies `ω ∧ dω = 0` iff its kernel distribution `ω.kerDistribution` is
 involutive. -/
@@ -355,6 +378,7 @@ theorem isIntegrableOneForm_iff_isInvolutiveDistribution (θ : SmoothForm I M �
       rw [hd_split (v 1) (v 2), hd_split (v 0) (v 2), hd_split (v 0) (v 1)]
       simp only [c]; field_simp [hξ]; ring
   exact ⟨fun h ↦ ⟨h.1, (hne_imp h.1).mp h.2⟩, fun h ↦ ⟨h.1, (hne_imp h.1).mpr h.2⟩⟩
+
 /-- **Negative Frobenius witness**: `TauCeti.standardContactForm` fails `IsIntegrableOneForm`. -/
 theorem not_isIntegrableOneForm_standardContactForm :
     ¬ IsIntegrableOneForm TauCeti.standardContactForm := fun hint ↦
@@ -373,15 +397,18 @@ private theorem mextDerivₗ_twice_zero {k : ℕ} (φ : SmoothForm I M ℝ k) :
     mextDerivₗ I (k + 1) (mextDerivₗ I k φ) = 0 := by
   simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using
     LinearMap.congr_fun (mextDerivₗ_comp_mextDerivₗ (I := I) (M := M) (F := ℝ) k) φ
+
 private theorem mextDerivₗ_wedge_eq_zero_of_frob {θ η : SmoothForm I M ℝ 1}
     (hFrob : mextDerivₗ I 1 θ = wedge θ η) : wedge θ (mextDerivₗ I 1 η) = 0 := by
   have hd2 : mextDerivₗ I (1 + 1) (wedge θ η) = 0 := hFrob ▸ mextDerivₗ_twice_zero θ
   rw [SmoothForm.mextDerivₗ_wedge, hFrob, smoothForm_wedge_self_right_one, map_zero, zero_add,
     pow_one, cast_smoothForm_self] at hd2; simpa using hd2
+
 private theorem wedge_three_cyclic (α β γ : SmoothForm I M ℝ 1) :
     wedge α (wedge β γ) = wedge β (wedge γ α) := Subtype.ext <| by
   ext x v; rw [fin3_eq v, wedge_one_two_apply, wedge_one_two_apply]
   simp only [SmoothForm.wedge_apply_one_one]; ring
+
 private theorem godbillonVey_mem_closedForms {θ η : SmoothForm I M ℝ 1}
     (ξ : Π x : M, TangentSpace I x) (hθξ : ∀ x : M, θ.1 x ![ξ x] = 1)
     (hFrob : mextDerivₗ I 1 θ = wedge θ η) : wedge η (mextDerivₗ I 1 η) ∈ closedForms I M 3 := by
@@ -410,6 +437,7 @@ private theorem godbillonVey_mem_closedForms {θ η : SmoothForm I M ℝ 1}
     rw [h1, Pi.smul_apply, ContinuousAlternatingMap.smul_apply, RoughForm.wedge_assoc, h0,
       RoughForm.wedge_zero_right]; simp
   rw [hdη2, map_zero]
+
 private theorem godbillonVey_gauge_exact {θ η : SmoothForm I M ℝ 1}
     (hFrob : mextDerivₗ I 1 θ = wedge θ η) (g : C^∞⟮I, M; ℝ⟯) :
     let η₁ := η + funSMulₗ g θ; mextDerivₗ I 1 θ = wedge θ η₁ ∧
@@ -433,6 +461,7 @@ private theorem godbillonVey_gauge_exact {θ η : SmoothForm I M ℝ 1}
       zero_add]; rw [smoothForm_wedge_self_left_one, map_zero]
   rw [hlhs, show η₁ = η + funSMulₗ g θ from rfl, map_add, LinearMap.add_apply, hηt, hgθ, add_zero,
     add_sub_cancel_left, wedge_three_cyclic dg θ η, wedge_three_cyclic θ η dg]
+
 private theorem godbillonVey_conformal_exact {θ η : SmoothForm I M ℝ 1}
     (hFrob : mextDerivₗ I 1 θ = wedge θ η) (u : C^∞⟮I, M; ℝ⟯) :
     let expU : C^∞⟮I, M; ℝ⟯ :=
@@ -462,6 +491,7 @@ private theorem godbillonVey_conformal_exact {θ η : SmoothForm I M ℝ 1}
   rw [map_neg]; change -mextDerivₗ I (1 + 1) (wedge η du) = _
   rw [hleib, hcomm, show η' = η - du from rfl, map_sub (mextDerivₗ I 1), hd_du, sub_zero,
     map_sub, LinearMap.sub_apply, sub_sub_cancel_left]
+
 /-- **Godbillon–Vey Closedness, Gauge Exactness, and Conformal Exactness Theorem**:
 for `dω = ω ∧ η` with transverse field `ξ` (`ω(ξ) = 1`): (1) `η ∧ dη` is closed; (2) shifting
 `η ↦ η + g • ω` changes `η ∧ dη` by an exact `3`-form; (3) rescaling `ω ↦ e^u • ω` with
@@ -497,6 +527,7 @@ theorem godbillonVeyCohomologyClass_def {θ η : SmoothForm I M ℝ 1}
     godbillonVeyCohomologyClass I M ξ hθξ hFrob = deRhamCohomology.mk I 3
       ⟨wedge η (mextDerivₗ I 1 η), (godbillonVeyThreeForm_closed_gaugeExact ξ hθξ hFrob).1⟩ := by
   rw [godbillonVeyCohomologyClass]
+
 /-- Independence of `godbillonVeyCohomologyClass` from the choice of auxiliary `1`-form `η`. -/
 theorem godbillonVeyCohomologyClass_eq_of_eq_wedge {θ η η' : SmoothForm I M ℝ 1}
     (ξ : Π x : M, TangentSpace I x) (hθξ : ∀ x : M, θ.1 x ![ξ x] = 1)
@@ -519,6 +550,7 @@ theorem godbillonVeyCohomologyClass_eq_of_eq_wedge {θ η η' : SmoothForm I M �
     deRhamCohomology.mk_eq_zero_iff]
   change wedge η' (mextDerivₗ I 1 η') - wedge η (mextDerivₗ I 1 η) ∈ exactForms I M 3
   simpa only [← hη'_eq] using (godbillonVeyThreeForm_closed_gaugeExact ξ hθξ hFrob).2.1 gC |>.2
+
 /-- **Naturality of the Godbillon–Vey cohomology class** under smooth maps `f : N → M`. -/
 theorem godbillonVeyCohomologyClass_map {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
@@ -574,6 +606,7 @@ theorem SL2MaurerCartanCoframe.isIntegrableOneForm_thetaE (c : SL2MaurerCartanCo
   refine ⟨⟨hne, by rw [hdE, map_smul, map_smul, smoothForm_wedge_self_mid_one, smul_zero]⟩, hdE, ?_⟩
   rw [map_smul, LinearMap.smul_apply, map_smul, c.d_thetaH, smul_neg, map_neg, map_smul,
     smul_neg, smul_smul, show (2 : ℝ) * 2 = 4 by norm_num, ← neg_smul]
+
 /-- On any compact, nonempty, boundaryless, Hausdorff smooth 3-manifold `M` carrying an
 `SL2MaurerCartanCoframe`, the Godbillon–Vey cohomology class `[GV(θ_E)]` is nonzero in
 `deRhamCohomology I M 3`. -/
@@ -616,9 +649,11 @@ theorem godbillonVeyCohomologyClass_ne_zero_of_coframe
 end CoframeTheorems
 /-! #### Explicit Iwasawa Coframe on `TauCeti.SL2Tilde` -/
 private abbrev sl2I := 𝓘(ℝ, ℝ × ℝ × ℝ)
+
 private def sl2Fn (f : ℝ × ℝ × ℝ → ℝ) (hf : ContDiff ℝ ∞ f) : C^∞⟮sl2I, SL2Tilde; ℝ⟯ :=
   ⟨f ∘ SL2Tilde.toProd,
     hf.contMDiff.comp (SL2Tilde.coe_toProdDiffeomorph ▸ SL2Tilde.toProdDiffeomorph.contMDiff)⟩
+
 private theorem mextDeriv_sl2Fn_apply (f : ℝ × ℝ × ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (p : SL2Tilde) (u : TangentSpace sl2I p) :
     (mextDerivₗ sl2I 0 (ofFunction (sl2Fn f hf))).1 p ![u] =
@@ -629,6 +664,7 @@ private theorem mextDeriv_sl2Fn_apply (f : ℝ × ℝ × ℝ → ℝ) (hf : Cont
       (by simp) p)
   change mfderiv sl2I 𝓘(ℝ) (f ∘ SL2Tilde.toProd) p u = _
   rw [h, ContinuousLinearMap.comp_apply, SL2Tilde.mfderiv_toProd_apply, mfderiv_eq_fderiv]; rfl
+
 private def sl2Form (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
     (hf1 : ContDiff ℝ ∞ f1) (hf2 : ContDiff ℝ ∞ f2) (hf3 : ContDiff ℝ ∞ f3) :
     SmoothForm sl2I SL2Tilde ℝ 1 :=
@@ -637,6 +673,7 @@ private def sl2Form (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
       (mextDerivₗ sl2I 0 (ofFunction (sl2Fn (·.2.1) (contDiff_fst.comp contDiff_snd)))) +
     funSMulₗ (sl2Fn f3 hf3)
       (mextDerivₗ sl2I 0 (ofFunction (sl2Fn (·.2.2) (contDiff_snd.comp contDiff_snd))))
+
 private theorem fderiv_coord_proj (r v : ℝ × ℝ × ℝ) :
     fderiv ℝ (fun q : ℝ × ℝ × ℝ ↦ q.1) r v = v.1 ∧
     fderiv ℝ (fun q : ℝ × ℝ × ℝ ↦ q.2.1) r v = v.2.1 ∧
@@ -647,6 +684,7 @@ private theorem fderiv_coord_proj (r v : ℝ × ℝ × ℝ) :
   have h2 : HasFDerivAt (fun q : ℝ × ℝ × ℝ ↦ q.2.1) _ r := hasFDerivAt_fst.comp r hs
   have h3 : HasFDerivAt (fun q : ℝ × ℝ × ℝ ↦ q.2.2) _ r := hasFDerivAt_snd.comp r hs
   exact ⟨by rw [h1.fderiv]; rfl, by rw [h2.fderiv]; rfl, by rw [h3.fderiv]; rfl⟩
+
 private theorem sl2Form_apply (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
     (hf1 : ContDiff ℝ ∞ f1) (hf2 : ContDiff ℝ ∞ f2) (hf3 : ContDiff ℝ ∞ f3)
     (p : SL2Tilde) (u : TangentSpace sl2I p) :
@@ -658,6 +696,7 @@ private theorem sl2Form_apply (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
   rw [sl2Form]; simp only [Submodule.coe_add, Pi.add_apply, ContinuousAlternatingMap.add_apply,
     SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
     mextDeriv_sl2Fn_apply, hp.1, hp.2.1, hp.2.2]; rfl
+
 private theorem eval₂_mextDeriv_sl2Form (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
     (hf1 : ContDiff ℝ ∞ f1) (hf2 : ContDiff ℝ ∞ f2) (hf3 : ContDiff ℝ ∞ f3)
     (p : SL2Tilde) (u w : TangentSpace sl2I p) :
@@ -676,24 +715,33 @@ private theorem eval₂_mextDeriv_sl2Form (f1 f2 f3 : ℝ × ℝ × ℝ → ℝ)
     SmoothForm.eval₂_wedge_one_one]
   simp only [mextDeriv_sl2Fn_apply]; dsimp only [u₀, w₀] at hu hw ⊢
   rw [hu.1, hw.1, hu.2.1, hw.2.1, hu.2.2, hw.2.2]
+
 private abbrev sl2FH1 (r : ℝ × ℝ × ℝ) := -(1 / 2 : ℝ) * Real.sin (2 * r.2.2) * Real.exp (-r.2.1)
+
 private abbrev sl2FH2 (r : ℝ × ℝ × ℝ) := (1 / 2 : ℝ) * Real.cos (2 * r.2.2)
+
 private abbrev sl2FE1 (r : ℝ × ℝ × ℝ) := (Real.cos r.2.2) ^ 2 * Real.exp (-r.2.1)
+
 private abbrev sl2FE2 (r : ℝ × ℝ × ℝ) := (1 / 2 : ℝ) * Real.sin (2 * r.2.2)
+
 private abbrev sl2FF1 (r : ℝ × ℝ × ℝ) := -((Real.sin r.2.2) ^ 2) * Real.exp (-r.2.1)
+
 private def sl2ThetaH : SmoothForm sl2I SL2Tilde ℝ 1 :=
   sl2Form sl2FH1 sl2FH2 (fun _ ↦ 0)
     ((contDiff_const.mul (contDiff_const.mul (contDiff_snd.comp contDiff_snd)).sin).mul
       (contDiff_fst.comp contDiff_snd).neg.exp)
     (contDiff_const.mul (contDiff_const.mul (contDiff_snd.comp contDiff_snd)).cos) contDiff_const
+
 private def sl2ThetaE : SmoothForm sl2I SL2Tilde ℝ 1 :=
   sl2Form sl2FE1 sl2FE2 (fun _ ↦ 1)
     (((contDiff_snd.comp contDiff_snd).cos.pow 2).mul (contDiff_fst.comp contDiff_snd).neg.exp)
     (contDiff_const.mul (contDiff_const.mul (contDiff_snd.comp contDiff_snd)).sin) contDiff_const
+
 private def sl2ThetaF : SmoothForm sl2I SL2Tilde ℝ 1 :=
   sl2Form sl2FF1 sl2FE2 (fun _ ↦ -1)
     (((contDiff_snd.comp contDiff_snd).sin.pow 2).neg.mul (contDiff_fst.comp contDiff_snd).neg.exp)
     (contDiff_const.mul (contDiff_const.mul (contDiff_snd.comp contDiff_snd)).sin) contDiff_const
+
 private theorem fderiv_sl2_coeffs (r v : ℝ × ℝ × ℝ) :
     fderiv ℝ sl2FH1 r v = -(1 / 2 : ℝ) * (2 * Real.cos (2 * r.2.2) * v.2.2 * Real.exp (-r.2.1) -
       Real.sin (2 * r.2.2) * Real.exp (-r.2.1) * v.2.1) ∧
@@ -714,6 +762,7 @@ private theorem fderiv_sl2_coeffs (r v : ℝ × ℝ × ℝ) :
   have h5 : HasFDerivAt sl2FF1 _ r := (hdz.sin.pow 2).neg.mul hdy.neg.exp
   exact ⟨by rw [h1.fderiv]; simp; ring, by rw [h2.fderiv]; simp; ring,
     by rw [h3.fderiv]; simp; ring, by rw [h4.fderiv]; simp; ring, by rw [h5.fderiv]; simp; ring⟩
+
 /-- **Roussarie's Explicit `SL(2, ℝ)` Anosov Coframe on `TauCeti.SL2Tilde`**:
 `θ_H = -(1/2) sin(2z) e^{-y} dx + (1/2) cos(2z) dy`,
 `θ_E = cos²(z) e^{-y} dx + (1/2) sin(2z) dy + dz`,
@@ -762,6 +811,7 @@ def roussarieSL2TildeCoframe : SL2MaurerCartanCoframe 𝓘(ℝ, ℝ × ℝ × �
       mul_ne_zero (by norm_num) (Real.exp_pos (-r.2.1)).ne') (by
       linear_combination hval - (1 / 2 : ℝ) * Real.exp (-r.2.1) *
         (Real.cos r.2.2 ^ 2 + Real.sin r.2.2 ^ 2 + 1) * Real.cos_sq_add_sin_sq r.2.2)
+
 /-- **Roussarie `SL(2, ℝ)` Godbillon–Vey Nontriviality Witness**:
 Roussarie's coframe defines an integrable `1`-form `θ_E` with `dθ_E = θ_E ∧ (2 θ_H)` whose
 Godbillon–Vey `3`-form `(2 θ_H) ∧ d(2 θ_H)` vanishes nowhere on `TauCeti.SL2Tilde`. -/
@@ -783,54 +833,70 @@ end RoussarieSL2Witness
 section GerminalHolonomyAndStability
 /-- Predicate expressing that `f : ℝ → ℝ` is a `C¹` local diffeomorphism fixing `0`. -/
 def IsLocalDiffAtZero (f : ℝ → ℝ) : Prop := f 0 = 0 ∧ ContDiffAt ℝ 1 f 0 ∧ deriv f 0 ≠ 0
+
 /-- Definitional unfolding of `IsLocalDiffAtZero`. -/
 theorem isLocalDiffAtZero_def (f : ℝ → ℝ) :
     IsLocalDiffAtZero f = (f 0 = 0 ∧ ContDiffAt ℝ 1 f 0 ∧ deriv f 0 ≠ 0) := by
   rw [IsLocalDiffAtZero]
+
 /-- Characterization of `IsLocalDiffAtZero`. -/
 @[simp] theorem isLocalDiffAtZero_iff (f : ℝ → ℝ) :
     IsLocalDiffAtZero f ↔ f 0 = 0 ∧ ContDiffAt ℝ 1 f 0 ∧ deriv f 0 ≠ 0 := Iff.rfl
+
 private theorem isLocalDiffAtZero_id : IsLocalDiffAtZero id := ⟨rfl, contDiffAt_id, by simp⟩
+
 private theorem isLocalDiffAtZero_comp {f g : ℝ → ℝ}
     (hf : IsLocalDiffAtZero f) (hg : IsLocalDiffAtZero g) : IsLocalDiffAtZero (f ∘ g) := by
   have hfcd : ContDiffAt ℝ 1 f (g 0) := by rw [hg.1]; exact hf.2.1
   refine ⟨by simp [hf.1, hg.1], hfcd.comp 0 hg.2.1, ?_⟩
   rw [deriv_comp 0 (hfcd.differentiableAt one_ne_zero) (hg.2.1.differentiableAt one_ne_zero), hg.1]
   exact mul_ne_zero hf.2.2 hg.2.2
+
 /-- **Group of `C¹` local diffeomorphism germs `(ℝ, 0) → (ℝ, 0)`**. -/
 structure DiffGermAtZero where
   /-- Underlying filter germ at `0 : ℝ`. -/
   germ : Filter.Germ (𝓝 (0 : ℝ)) ℝ
   /-- Existence of a `C¹` local diffeomorphism representative fixing `0`. -/
   isLocalDiff : ∃ f : ℝ → ℝ, (f : Filter.Germ (𝓝 (0 : ℝ)) ℝ) = germ ∧ IsLocalDiffAtZero f
+
 @[ext] theorem DiffGermAtZero.ext {x y : DiffGermAtZero} (h : x.germ = y.germ) : x = y := by
   cases x; cases y; simp only [mk.injEq]; exact h
+
 /-- Smart constructor for `DiffGermAtZero` from a representative `f : ℝ → ℝ`. -/
 def DiffGermAtZero.ofFun (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) : DiffGermAtZero :=
   ⟨(f : Filter.Germ (𝓝 (0 : ℝ)) ℝ), ⟨f, rfl, hf⟩⟩
+
 @[simp] theorem DiffGermAtZero.germ_ofFun (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) :
     (DiffGermAtZero.ofFun f hf).germ = (f : Filter.Germ (𝓝 (0 : ℝ)) ℝ) := by rw [ofFun]
+
 private theorem germ_tendsto_zero {f : ℝ → ℝ} (hf : IsLocalDiffAtZero f) :
     Tendsto f (𝓝 (0 : ℝ)) (𝓝 (0 : ℝ)) := by simpa [ContinuousAt, hf.1] using hf.2.1.continuousAt
+
 private theorem diffGermAtZero_exists_rep (g : DiffGermAtZero) :
     ∃ f : ℝ → ℝ, ∃ hf : IsLocalDiffAtZero f, g = DiffGermAtZero.ofFun f hf :=
   let ⟨f, hfg, hf⟩ := g.isLocalDiff; ⟨f, hf, DiffGermAtZero.ext hfg.symm⟩
+
 private theorem diffGermAtZero_ofFun_eq_iff (f g : ℝ → ℝ) (hf : IsLocalDiffAtZero f)
     (hg : IsLocalDiffAtZero g) :
     DiffGermAtZero.ofFun f hf = DiffGermAtZero.ofFun g hg ↔ f =ᶠ[𝓝 (0 : ℝ)] g := by
   rw [DiffGermAtZero.ext_iff, DiffGermAtZero.germ_ofFun, DiffGermAtZero.germ_ofFun, Germ.coe_eq]
+
 private theorem germ_choose_eq (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) :
     (DiffGermAtZero.ofFun f hf).isLocalDiff.choose =ᶠ[𝓝 (0 : ℝ)] f := Germ.coe_eq.mp <| by
   simpa only [DiffGermAtZero.germ_ofFun] using
     (DiffGermAtZero.ofFun f hf).isLocalDiff.choose_spec.1
+
 /-- Composition of `C¹` local diffeomorphism germs at `0`. -/
 def DiffGermAtZero.mul (x y : DiffGermAtZero) : DiffGermAtZero :=
   DiffGermAtZero.ofFun (x.isLocalDiff.choose ∘ y.isLocalDiff.choose)
     (isLocalDiffAtZero_comp x.isLocalDiff.choose_spec.2 y.isLocalDiff.choose_spec.2)
+
 /-- Identity `C¹` local diffeomorphism germ at `0`. -/
 def DiffGermAtZero.one : DiffGermAtZero := DiffGermAtZero.ofFun id isLocalDiffAtZero_id
+
 private def localDiffInv {f : ℝ → ℝ} (hf : IsLocalDiffAtZero f) : ℝ → ℝ :=
   HasStrictDerivAt.localInverse f (deriv f 0) 0 (hf.2.1.hasStrictDerivAt_deriv one_ne_zero) hf.2.2
+
 private theorem isLocalDiffAtZero_localDiffInv {f : ℝ → ℝ} (hf : IsLocalDiffAtZero f) :
     IsLocalDiffAtZero (localDiffInv hf) := by
   have hs := hf.2.1.hasStrictDerivAt_deriv one_ne_zero
@@ -840,10 +906,12 @@ private theorem isLocalDiffAtZero_localDiffInv {f : ℝ → ℝ} (hf : IsLocalDi
   have hder : HasDerivAt (localDiffInv hf) (deriv f 0)⁻¹ (f 0) :=
     (hs.to_localInverse hf.2.2).hasDerivAt
   rw [hf.1] at h0 hcd hder; exact ⟨h0, hcd, by rw [hder.deriv]; exact inv_ne_zero hf.2.2⟩
+
 /-- Inverse of a `C¹` local diffeomorphism germ at `0`. -/
 def DiffGermAtZero.inv (x : DiffGermAtZero) : DiffGermAtZero :=
   DiffGermAtZero.ofFun (localDiffInv x.isLocalDiff.choose_spec.2)
     (isLocalDiffAtZero_localDiffInv x.isLocalDiff.choose_spec.2)
+
 private theorem diffGerm_mul_ofFun (f g : ℝ → ℝ) (hf : IsLocalDiffAtZero f)
     (hg : IsLocalDiffAtZero g) (hfg : IsLocalDiffAtZero (f ∘ g)) :
     DiffGermAtZero.mul (DiffGermAtZero.ofFun f hf) (DiffGermAtZero.ofFun g hg) =
@@ -852,6 +920,7 @@ private theorem diffGerm_mul_ofFun (f g : ℝ → ℝ) (hf : IsLocalDiffAtZero f
     ((germ_tendsto_zero (DiffGermAtZero.ofFun g hg).isLocalDiff.choose_spec.2).eventually
       (germ_choose_eq f hf)).mp ((germ_choose_eq g hg).mono fun _ hgt hft ↦ by
         dsimp only [Function.comp_apply]; rw [hft, hgt])
+
 private theorem localDiffInv_left_inv {f : ℝ → ℝ} (hf : IsLocalDiffAtZero f) :
     DiffGermAtZero.mul (DiffGermAtZero.ofFun (localDiffInv hf) (isLocalDiffAtZero_localDiffInv hf))
       (DiffGermAtZero.ofFun f hf) = DiffGermAtZero.one := by
@@ -859,6 +928,7 @@ private theorem localDiffInv_left_inv {f : ℝ → ℝ} (hf : IsLocalDiffAtZero 
     (isLocalDiffAtZero_comp (isLocalDiffAtZero_localDiffInv hf) hf)]
   exact (diffGermAtZero_ofFun_eq_iff _ _ _ _).mpr <|
     (hf.2.1.hasStrictDerivAt_deriv one_ne_zero).eventually_left_inverse hf.2.2
+
 instance : Group DiffGermAtZero where
   mul := DiffGermAtZero.mul; one := DiffGermAtZero.one; inv := DiffGermAtZero.inv
   mul_assoc a b c := by
@@ -885,16 +955,20 @@ instance : Group DiffGermAtZero where
       (isLocalDiffAtZero_localDiffInv a.isLocalDiff.choose_spec.2)) a = DiffGermAtZero.one
     conv_lhs => arg 2; rw [ha]
     exact localDiffInv_left_inv a.isLocalDiff.choose_spec.2
+
 @[simp] theorem DiffGermAtZero.one_germ :
     (1 : DiffGermAtZero).germ = ((id : ℝ → ℝ) : Filter.Germ (𝓝 (0 : ℝ)) ℝ) := by
   change DiffGermAtZero.one.germ = _; rw [DiffGermAtZero.one, DiffGermAtZero.germ_ofFun]
+
 theorem DiffGermAtZero.ofFun_mul (f g : ℝ → ℝ) (hf : IsLocalDiffAtZero f)
     (hg : IsLocalDiffAtZero g) (hfg : IsLocalDiffAtZero (f ∘ g)) :
     DiffGermAtZero.ofFun f hf * DiffGermAtZero.ofFun g hg = DiffGermAtZero.ofFun (f ∘ g) hfg :=
   diffGerm_mul_ofFun f g hf hg hfg
+
 private theorem diffGerm_ofFun_eq_one_iff (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) :
     DiffGermAtZero.ofFun f hf = 1 ↔ f =ᶠ[𝓝 (0 : ℝ)] id := by
   rw [DiffGermAtZero.ext_iff, DiffGermAtZero.germ_ofFun, DiffGermAtZero.one_germ, Germ.coe_eq]
+
 private theorem diffGermAtZero_pow_ofFun (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) (n : ℕ) :
     (DiffGermAtZero.ofFun f hf) ^ n = DiffGermAtZero.ofFun (f^[n]) (Nat.rec isLocalDiffAtZero_id
       (fun _ ih ↦ by rw [Function.iterate_succ']; exact isLocalDiffAtZero_comp hf ih) n) := by
@@ -908,6 +982,7 @@ private theorem diffGermAtZero_pow_ofFun (f : ℝ → ℝ) (hf : IsLocalDiffAtZe
     rw [pow_succ', ih, DiffGermAtZero.ofFun_mul f (f^[k]) hf (h_it k)
       (isLocalDiffAtZero_comp hf (h_it k))]
     exact DiffGermAtZero.ext (by simp only [DiffGermAtZero.germ_ofFun, Function.iterate_succ'])
+
 /-- **Linear holonomy derivative homomorphism** `DiffGermAtZero →* ℝˣ`, `[f] ↦ (f'(0))ˣ`. -/
 def linearDerivativeHom : DiffGermAtZero →* ℝˣ where
   toFun x := Units.mk0 (deriv x.isLocalDiff.choose 0) x.isLocalDiff.choose_spec.2.2.2
@@ -927,9 +1002,11 @@ def linearDerivativeHom : DiffGermAtZero →* ℝˣ where
     change deriv _ 0 = deriv _ 0 * deriv _ 0
     rw [hmul.deriv_eq, (germ_choose_eq f hf).deriv_eq, (germ_choose_eq g hg).deriv_eq,
       deriv_comp 0 hfd (hg.2.1.differentiableAt one_ne_zero), hg.1]
+
 @[simp] theorem linearDerivativeHom_ofFun (f : ℝ → ℝ) (hf : IsLocalDiffAtZero f) :
     (linearDerivativeHom (DiffGermAtZero.ofFun f hf) : ℝ) = deriv f 0 :=
   (germ_choose_eq f hf).deriv_eq
+
 /-- **Subgroup of orientation-preserving `C¹` local diffeomorphism germs** (`f'(0) > 0`). -/
 def DiffGermAtZeroPos : Subgroup DiffGermAtZero where
   carrier := {g : DiffGermAtZero | 0 < (linearDerivativeHom g : ℝ)}
@@ -939,8 +1016,10 @@ def DiffGermAtZeroPos : Subgroup DiffGermAtZero where
   inv_mem' ha := by
     change 0 < (linearDerivativeHom _⁻¹ : ℝ); rw [map_inv, Units.val_inv_eq_inv_val]
     exact inv_pos.mpr ha
+
 @[simp] theorem mem_diffGermAtZeroPos_iff (g : DiffGermAtZero) :
     g ∈ DiffGermAtZeroPos ↔ 0 < (linearDerivativeHom g : ℝ) := Iff.rfl
+
 private theorem exists_Ioo_hasDerivAt_mem {f : ℝ → ℝ} (hf : ContDiffAt ℝ 1 f 0)
     {s : Set ℝ} (hs : s ∈ 𝓝 (deriv f 0)) :
     ∃ δ > 0, ∀ x ∈ Ioo (-δ) δ, HasDerivAt f (deriv f x) x ∧ deriv f x ∈ s := by
@@ -953,6 +1032,7 @@ private theorem exists_Ioo_hasDerivAt_mem {f : ℝ → ℝ} (hf : ContDiffAt ℝ
   rw [Real.ball_eq_Ioo, zero_sub, zero_add] at hsub
   exact ⟨δ, hδ, fun x hx ↦ let h := (hd x (hsub hx).1).hasDerivAt
     ⟨h.deriv ▸ h, h.deriv ▸ (hsub hx).2⟩⟩
+
 /-- **Finite-Order Orientation-Preserving Germ Theorem**: every torsion element in
 `DiffGermAtZeroPos` is the identity germ `1`. -/
 theorem torsion_diffGermAtZeroPos_eq_one {g : DiffGermAtZero} (hg_pos : g ∈ DiffGermAtZeroPos)
@@ -988,6 +1068,7 @@ theorem torsion_diffGermAtZeroPos_eq_one {g : DiffGermAtZero} (hg_pos : g ∈ Di
   · exact horbit (· > ·) (fun _ ha _ hb h ↦ hmono hb ha h) (fun _ _ _ h1 h2 ↦ lt_trans h2 h1)
       lt_irrefl hlt
   · exact horbit (· < ·) (fun _ ha _ hb h ↦ hmono ha hb h) (fun _ _ _ ↦ lt_trans) lt_irrefl hlt
+
 /-- Every finite subgroup `H : Subgroup DiffGermAtZero` has cardinality at most `2`. -/
 theorem card_le_two_of_finite_subgroup_diffGermAtZero
     (H : Subgroup DiffGermAtZero) [Finite H] : Nat.card H ≤ 2 := by
@@ -1007,6 +1088,7 @@ theorem card_le_two_of_finite_subgroup_diffGermAtZero
     exact mul_inv_eq_one.mp <| Subtype.ext <| torsion_diffGermAtZeroPos_eq_one hpos
       (orderOf_pos (h₁ * h₂⁻¹)) (by rw [← Subgroup.coe_pow, pow_orderOf_eq_one]; rfl)
   simpa using Nat.card_le_card_of_injective signMap hinj
+
 /-- **Reeb Stability Theorem (Finite Transverse Holonomy)**:
 1. Every homomorphism `ρ : G →* DiffGermAtZeroPos` from a finite group `G` is trivial.
 2. Every finite subgroup `H ≤ DiffGermAtZero` satisfies `Nat.card H ≤ 2` and admits arbitrarily
@@ -1058,6 +1140,7 @@ theorem reebStability_finiteHolonomy :
   have hinv (z : ℝ) (hz : z ∈ U) : rep h⁻¹ (rep h z) = z := by
     have hrel := hη₀_sub (hJ_η₀ (hU_J hz)); rw [← hrel.1 h⁻¹ h, inv_mul_cancel, hrel.2.1]; rfl
   rw [← hinv x hx, ← hinv y hy, hxy]
+
 private theorem norm_sub_self_le_of_deriv_eq_one {f : ℝ → ℝ}
     (hf : ContDiffAt ℝ 1 f 0) (hf1 : deriv f 0 = 1) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ a ∈ Ioo (-δ) δ, ∀ b ∈ Ioo (-δ) δ, |(f a - a) - (f b - b)| ≤ ε * |a - b| := by
@@ -1072,6 +1155,7 @@ private theorem norm_sub_self_le_of_deriv_eq_one {f : ℝ → ℝ}
       (fun x hx ↦ (hsub x hx).1.differentiableAt)
       (fun x hx ↦ by rw [Real.norm_eq_abs, abs_le]; exact ⟨(hsub x hx).2.1.le, (hsub x hx).2.2.le⟩)
       (convex_Ioo (-δ) δ) hb ha
+
 /-- **Thurston's `C¹` Stability Theorem**: if `G` is finitely generated and admits no nontrivial
 homomorphism `G →* Multiplicative ℝ`, then every `ρ : G →* DiffGermAtZeroPos` is trivial. -/
 theorem thurstonStability_trivial_of_fg_hom_trivial (G : Type*) [Group G] [Group.FG G]
@@ -1208,6 +1292,7 @@ theorem thurstonStability_trivial_of_fg_hom_trivial (G : Type*) [Group G] [Group
   exact MonoidHom.ext fun g ↦
     ((Subgroup.closure_le ρ.ker).mpr fun s hs ↦ Subtype.ext (h_all_one s hs))
       (hS.symm ▸ Subgroup.mem_top g)
+
 private theorem mpullback_apply_one {E H M E' H' N : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [NormedAddCommGroup E']
@@ -1216,6 +1301,7 @@ private theorem mpullback_apply_one {E H M E' H' N : Type*}
     (α : SmoothForm I M ℝ 1) (y : N) (v : TangentSpace J y) :
     (mpullback f hf α).1 y ![v] = α.1 (f y) ![mfderiv J I f y v] := by
   rw [SmoothForm.coe_mpullback, mpullback_apply]; congr 1; exact fin1_eq _
+
 /-- **Thurston's First-Cohomology Linear-Holonomy Criterion**:
 for `dω = ω ∧ η` (`ω ≠ 0`) and leaf `i : N → M` (`i^* ω = 0`), `i^* η` is closed; any smooth loop
 `γ` with nonzero period `∫_γ i^* η ≠ 0` yields `[i^* η] ≠ 0 ∈ H¹_dR(N)` and an infinite-order
@@ -1265,6 +1351,7 @@ theorem firstCohomology_nontrivial_linearHolonomy
   have := congrArg (fun x : DiffGermAtZero ↦ (linearDerivativeHom x : ℝ))
     (torsion_diffGermAtZeroPos_eq_one g.2 hn (by rw [← Subgroup.coe_pow, hgn]; rfl))
   simpa only [g, linearDerivativeHom_ofFun, hf_d, map_one, Units.val_one] using this
+
 /-- **Suspension Foliation Nontrivial Linear-Holonomy Witness**:
 on `ℝ × AddCircle p` (`p > 0`, `c ≠ 0`), `ω = dx + c x dθ` satisfies `dω = ω ∧ (c dθ)` with leaf
 `{0} × AddCircle p`, period `c p ≠ 0`, `[i^* (c dθ)] ≠ 0`, and holonomy `exp(-c p) ≠ 1`. -/

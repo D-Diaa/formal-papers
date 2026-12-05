@@ -96,36 +96,49 @@ open scoped Matrix
 
 /-- First cubic Hermite cardinal value basis function $H_0(x) = (1 - x)^2 (1 + 2x)$ on $[0, 1]$. -/
 @[expose] def hermiteH0 (x : ℝ) : ℝ := (1 - x) ^ 2 * (1 + 2 * x)
+
 /-- Second cubic Hermite cardinal value basis function $H_1(x) = x^2 (3 - 2x)$ on $[0, 1]$. -/
 @[expose] def hermiteH1 (x : ℝ) : ℝ := x ^ 2 * (3 - 2 * x)
+
 /-- First cubic Hermite cardinal slope basis function $G_0(x) = (1 - x)^2 x$ on $[0, 1]$. -/
 @[expose] def hermiteG0 (x : ℝ) : ℝ := (1 - x) ^ 2 * x
+
 /-- Second cubic Hermite cardinal slope basis function $G_1(x) = x^2 (x - 1)$ on $[0, 1]$. -/
 @[expose] def hermiteG1 (x : ℝ) : ℝ := x ^ 2 * (x - 1)
 
 /-- Definitional expansion of `hermiteH0`. -/
 theorem hermiteH0_def (x : ℝ) : hermiteH0 x = (1 - x) ^ 2 * (1 + 2 * x) := rfl
+
 /-- Definitional expansion of `hermiteH1`. -/
 theorem hermiteH1_def (x : ℝ) : hermiteH1 x = x ^ 2 * (3 - 2 * x) := rfl
+
 /-- Definitional expansion of `hermiteG0`. -/
 theorem hermiteG0_def (x : ℝ) : hermiteG0 x = (1 - x) ^ 2 * x := rfl
+
 /-- Definitional expansion of `hermiteG1`. -/
 theorem hermiteG1_def (x : ℝ) : hermiteG1 x = x ^ 2 * (x - 1) := rfl
 
 /-- Cardinal value `hermiteH0 0 = 1`. -/
 @[simp, grind =] theorem hermiteH0_zero : hermiteH0 0 = 1 := by norm_num [hermiteH0]
+
 /-- Cardinal value `hermiteH0 1 = 0`. -/
 @[simp, grind =] theorem hermiteH0_one : hermiteH0 1 = 0 := by norm_num [hermiteH0]
+
 /-- Cardinal value `hermiteH1 0 = 0`. -/
 @[simp, grind =] theorem hermiteH1_zero : hermiteH1 0 = 0 := by norm_num [hermiteH1]
+
 /-- Cardinal value `hermiteH1 1 = 1`. -/
 @[simp, grind =] theorem hermiteH1_one : hermiteH1 1 = 1 := by norm_num [hermiteH1]
+
 /-- Cardinal value `hermiteG0 0 = 0`. -/
 @[simp, grind =] theorem hermiteG0_zero : hermiteG0 0 = 0 := by norm_num [hermiteG0]
+
 /-- Cardinal value `hermiteG0 1 = 0`. -/
 @[simp, grind =] theorem hermiteG0_one : hermiteG0 1 = 0 := by norm_num [hermiteG0]
+
 /-- Cardinal value `hermiteG1 0 = 0`. -/
 @[simp, grind =] theorem hermiteG1_zero : hermiteG1 0 = 0 := by norm_num [hermiteG1]
+
 /-- Cardinal value `hermiteG1 1 = 0`. -/
 @[simp, grind =] theorem hermiteG1_one : hermiteG1 1 = 0 := by norm_num [hermiteG1]
 
@@ -166,12 +179,15 @@ theorem hasDerivAt_hermiteG1 (x : ℝ) : HasDerivAt hermiteG1 (x * (3 * x - 2)) 
 /-- Explicit `deriv` formula for `hermiteH0`. -/
 theorem deriv_hermiteH0 (x : ℝ) : deriv hermiteH0 x = -6 * x * (1 - x) :=
   (hasDerivAt_hermiteH0 x).deriv
+
 /-- Explicit `deriv` formula for `hermiteH1`. -/
 theorem deriv_hermiteH1 (x : ℝ) : deriv hermiteH1 x = 6 * x * (1 - x) :=
   (hasDerivAt_hermiteH1 x).deriv
+
 /-- Explicit `deriv` formula for `hermiteG0`. -/
 theorem deriv_hermiteG0 (x : ℝ) : deriv hermiteG0 x = (1 - x) * (1 - 3 * x) :=
   (hasDerivAt_hermiteG0 x).deriv
+
 /-- Explicit `deriv` formula for `hermiteG1`. -/
 theorem deriv_hermiteG1 (x : ℝ) : deriv hermiteG1 x = x * (3 * x - 2) :=
   (hasDerivAt_hermiteG1 x).deriv
@@ -179,24 +195,31 @@ theorem deriv_hermiteG1 (x : ℝ) : deriv hermiteG1 x = x * (3 * x - 2) :=
 /-- Cardinal endpoint derivative `deriv hermiteH0 0 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteH0_zero : deriv hermiteH0 0 = 0 := by
   rw [deriv_hermiteH0]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteH0 1 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteH0_one : deriv hermiteH0 1 = 0 := by
   rw [deriv_hermiteH0]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteH1 0 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteH1_zero : deriv hermiteH1 0 = 0 := by
   rw [deriv_hermiteH1]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteH1 1 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteH1_one : deriv hermiteH1 1 = 0 := by
   rw [deriv_hermiteH1]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteG0 0 = 1`. -/
 @[simp, grind =] theorem deriv_hermiteG0_zero : deriv hermiteG0 0 = 1 := by
   rw [deriv_hermiteG0]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteG0 1 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteG0_one : deriv hermiteG0 1 = 0 := by
   rw [deriv_hermiteG0]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteG1 0 = 0`. -/
 @[simp, grind =] theorem deriv_hermiteG1_zero : deriv hermiteG1 0 = 0 := by
   rw [deriv_hermiteG1]; norm_num
+
 /-- Cardinal endpoint derivative `deriv hermiteG1 1 = 1`. -/
 @[simp, grind =] theorem deriv_hermiteG1_one : deriv hermiteG1 1 = 1 := by
   rw [deriv_hermiteG1]; norm_num
@@ -204,12 +227,15 @@ theorem deriv_hermiteG1 (x : ℝ) : deriv hermiteG1 x = x * (3 * x - 2) :=
 /-- `C^k` smoothness of `hermiteH0` for all `k : WithTop ℕ∞`. -/
 theorem contDiff_hermiteH0 (k : WithTop ℕ∞) : ContDiff ℝ k hermiteH0 := by
   unfold hermiteH0; fun_prop
+
 /-- `C^k` smoothness of `hermiteH1` for all `k : WithTop ℕ∞`. -/
 theorem contDiff_hermiteH1 (k : WithTop ℕ∞) : ContDiff ℝ k hermiteH1 := by
   unfold hermiteH1; fun_prop
+
 /-- `C^k` smoothness of `hermiteG0` for all `k : WithTop ℕ∞`. -/
 theorem contDiff_hermiteG0 (k : WithTop ℕ∞) : ContDiff ℝ k hermiteG0 := by
   unfold hermiteG0; fun_prop
+
 /-- `C^k` smoothness of `hermiteG1` for all `k : WithTop ℕ∞`. -/
 theorem contDiff_hermiteG1 (k : WithTop ℕ∞) : ContDiff ℝ k hermiteG1 := by
   unfold hermiteG1; fun_prop
@@ -227,6 +253,7 @@ theorem hermiteInterp_def (v0 v1 d0 d1 : ℝ) (x : ℝ) :
 /-- Left endpoint value interpolation `hermiteInterp v0 v1 d0 d1 0 = v0`. -/
 @[simp, grind =] theorem hermiteInterp_zero (v0 v1 d0 d1 : ℝ) :
     hermiteInterp v0 v1 d0 d1 0 = v0 := by simp [hermiteInterp]
+
 /-- Right endpoint value interpolation `hermiteInterp v0 v1 d0 d1 1 = v1`. -/
 @[simp, grind =] theorem hermiteInterp_one (v0 v1 d0 d1 : ℝ) :
     hermiteInterp v0 v1 d0 d1 1 = v1 := by simp [hermiteInterp]
@@ -268,6 +295,7 @@ theorem hasDerivAt_hermiteInterp_one (v0 v1 d0 d1 : ℝ) :
 /-- Left endpoint derivative interpolation `deriv (hermiteInterp v0 v1 d0 d1) 0 = d0`. -/
 @[simp, grind =] theorem deriv_hermiteInterp_zero (v0 v1 d0 d1 : ℝ) :
     deriv (hermiteInterp v0 v1 d0 d1) 0 = d0 := (hasDerivAt_hermiteInterp_zero v0 v1 d0 d1).deriv
+
 /-- Right endpoint derivative interpolation `deriv (hermiteInterp v0 v1 d0 d1) 1 = d1`. -/
 @[simp, grind =] theorem deriv_hermiteInterp_one (v0 v1 d0 d1 : ℝ) :
     deriv (hermiteInterp v0 v1 d0 d1) 1 = d1 := (hasDerivAt_hermiteInterp_one v0 v1 d0 d1).deriv
@@ -387,12 +415,16 @@ theorem hermiteInterp_polynomial_deriv_eq {p : Polynomial ℝ} (hp : p.natDegree
 /-- Definitional expansion of `hermiteBasis`. -/
 theorem hermiteBasis_def (x : ℝ) :
     hermiteBasis x = ![hermiteH0 x, hermiteH1 x, hermiteG0 x, hermiteG1 x] := rfl
+
 /-- Entry `0` of `hermiteBasis x` is `hermiteH0 x`. -/
 @[simp, grind =] theorem hermiteBasis_apply_zero (x : ℝ) : hermiteBasis x 0 = hermiteH0 x := rfl
+
 /-- Entry `1` of `hermiteBasis x` is `hermiteH1 x`. -/
 @[simp, grind =] theorem hermiteBasis_apply_one (x : ℝ) : hermiteBasis x 1 = hermiteH1 x := rfl
+
 /-- Entry `2` of `hermiteBasis x` is `hermiteG0 x`. -/
 @[simp, grind =] theorem hermiteBasis_apply_two (x : ℝ) : hermiteBasis x 2 = hermiteG0 x := rfl
+
 /-- Entry `3` of `hermiteBasis x` is `hermiteG1 x`. -/
 @[simp, grind =] theorem hermiteBasis_apply_three (x : ℝ) : hermiteBasis x 3 = hermiteG1 x := rfl
 
@@ -404,15 +436,19 @@ theorem hermiteBasis_def (x : ℝ) :
 theorem hermiteBasisDeriv_def (x : ℝ) :
     hermiteBasisDeriv x =
       ![deriv hermiteH0 x, deriv hermiteH1 x, deriv hermiteG0 x, deriv hermiteG1 x] := rfl
+
 /-- Entry `0` of `hermiteBasisDeriv x` is `deriv hermiteH0 x`. -/
 @[simp, grind =] theorem hermiteBasisDeriv_apply_zero (x : ℝ) :
     hermiteBasisDeriv x 0 = deriv hermiteH0 x := rfl
+
 /-- Entry `1` of `hermiteBasisDeriv x` is `deriv hermiteH1 x`. -/
 @[simp, grind =] theorem hermiteBasisDeriv_apply_one (x : ℝ) :
     hermiteBasisDeriv x 1 = deriv hermiteH1 x := rfl
+
 /-- Entry `2` of `hermiteBasisDeriv x` is `deriv hermiteG0 x`. -/
 @[simp, grind =] theorem hermiteBasisDeriv_apply_two (x : ℝ) :
     hermiteBasisDeriv x 2 = deriv hermiteG0 x := rfl
+
 /-- Entry `3` of `hermiteBasisDeriv x` is `deriv hermiteG1 x`. -/
 @[simp, grind =] theorem hermiteBasisDeriv_apply_three (x : ℝ) :
     hermiteBasisDeriv x 3 = deriv hermiteG1 x := rfl
@@ -546,14 +582,17 @@ theorem deriv_deriv_bicubic_right_left (M : Matrix (Fin 4) (Fin 4) ℝ) (x y : �
 @[simp, grind =] theorem bicubic_zero_left (M : Matrix (Fin 4) (Fin 4) ℝ) (y : ℝ) :
     bicubic M 0 y = hermiteInterp (M 0 0) (M 0 1) (M 0 2) (M 0 3) y := by
   rw [bicubic_eq, hermiteInterp_zero]
+
 /-- Trace of `bicubic M` along the right edge `x = 1`. -/
 @[simp, grind =] theorem bicubic_one_left (M : Matrix (Fin 4) (Fin 4) ℝ) (y : ℝ) :
     bicubic M 1 y = hermiteInterp (M 1 0) (M 1 1) (M 1 2) (M 1 3) y := by
   rw [bicubic_eq, hermiteInterp_one]
+
 /-- Trace of `bicubic M` along the bottom edge `y = 0`. -/
 @[simp, grind =] theorem bicubic_zero_right (M : Matrix (Fin 4) (Fin 4) ℝ) (x : ℝ) :
     bicubic M x 0 = hermiteInterp (M 0 0) (M 1 0) (M 2 0) (M 3 0) x := by
   rw [← bicubic_transpose, bicubic_zero_left]; rfl
+
 /-- Trace of `bicubic M` along the top edge `y = 1`. -/
 @[simp, grind =] theorem bicubic_one_right (M : Matrix (Fin 4) (Fin 4) ℝ) (x : ℝ) :
     bicubic M x 1 = hermiteInterp (M 0 1) (M 1 1) (M 2 1) (M 3 1) x := by
@@ -564,15 +603,18 @@ theorem deriv_deriv_bicubic_right_left (M : Matrix (Fin 4) (Fin 4) ℝ) (x y : �
     deriv (fun t ↦ bicubic M t y) 0 = hermiteInterp (M 2 0) (M 2 1) (M 2 2) (M 2 3) y := by
   simp [deriv_bicubic_left, dotProduct, Fin.sum_univ_four, hermiteBasisDeriv, Matrix.mulVec,
     hermiteInterp, mul_comm]
+
 /-- Normal derivative trace `∂_x` of `bicubic M` along the right edge `x = 1`. -/
 @[simp] theorem deriv_bicubic_one_left (M : Matrix (Fin 4) (Fin 4) ℝ) (y : ℝ) :
     deriv (fun t ↦ bicubic M t y) 1 = hermiteInterp (M 3 0) (M 3 1) (M 3 2) (M 3 3) y := by
   simp [deriv_bicubic_left, dotProduct, Fin.sum_univ_four, hermiteBasisDeriv, Matrix.mulVec,
     hermiteInterp, mul_comm]
+
 /-- Normal derivative trace `∂_y` of `bicubic M` along the bottom edge `y = 0`. -/
 @[simp] theorem deriv_bicubic_zero_right (M : Matrix (Fin 4) (Fin 4) ℝ) (x : ℝ) :
     deriv (fun t ↦ bicubic M x t) 0 = hermiteInterp (M 0 2) (M 1 2) (M 2 2) (M 3 2) x := by
   have h := deriv_bicubic_zero_left Mᵀ x; simpa [bicubic_transpose] using h
+
 /-- Normal derivative trace `∂_y` of `bicubic M` along the top edge `y = 1`. -/
 @[simp] theorem deriv_bicubic_one_right (M : Matrix (Fin 4) (Fin 4) ℝ) (x : ℝ) :
     deriv (fun t ↦ bicubic M x t) 1 = hermiteInterp (M 0 3) (M 1 3) (M 2 3) (M 3 3) x := by
@@ -580,22 +622,28 @@ theorem deriv_deriv_bicubic_right_left (M : Matrix (Fin 4) (Fin 4) ℝ) (x y : �
 
 /-- Corner value interpolation `bicubic M 0 0 = M 0 0`. -/
 theorem bicubic_zero_zero (M : Matrix (Fin 4) (Fin 4) ℝ) : bicubic M 0 0 = M 0 0 := by simp
+
 /-- Corner value interpolation `bicubic M 0 1 = M 0 1`. -/
 theorem bicubic_zero_one (M : Matrix (Fin 4) (Fin 4) ℝ) : bicubic M 0 1 = M 0 1 := by simp
+
 /-- Corner value interpolation `bicubic M 1 0 = M 1 0`. -/
 theorem bicubic_one_zero (M : Matrix (Fin 4) (Fin 4) ℝ) : bicubic M 1 0 = M 1 0 := by simp
+
 /-- Corner value interpolation `bicubic M 1 1 = M 1 1`. -/
 theorem bicubic_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) : bicubic M 1 1 = M 1 1 := by simp
 
 /-- Corner `∂_x` derivative interpolation at `(0, 0)`. -/
 theorem deriv_bicubic_left_zero_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M t 0) 0 = M 2 0 := by simp
+
 /-- Corner `∂_x` derivative interpolation at `(0, 1)`. -/
 theorem deriv_bicubic_left_zero_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M t 1) 0 = M 2 1 := by simp
+
 /-- Corner `∂_x` derivative interpolation at `(1, 0)`. -/
 theorem deriv_bicubic_left_one_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M t 0) 1 = M 3 0 := by simp
+
 /-- Corner `∂_x` derivative interpolation at `(1, 1)`. -/
 theorem deriv_bicubic_left_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M t 1) 1 = M 3 1 := by simp
@@ -603,12 +651,15 @@ theorem deriv_bicubic_left_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
 /-- Corner `∂_y` derivative interpolation at `(0, 0)`. -/
 theorem deriv_bicubic_right_zero_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M 0 t) 0 = M 0 2 := by simp
+
 /-- Corner `∂_y` derivative interpolation at `(0, 1)`. -/
 theorem deriv_bicubic_right_zero_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M 0 t) 1 = M 0 3 := by simp
+
 /-- Corner `∂_y` derivative interpolation at `(1, 0)`. -/
 theorem deriv_bicubic_right_one_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M 1 t) 0 = M 1 2 := by simp
+
 /-- Corner `∂_y` derivative interpolation at `(1, 1)`. -/
 theorem deriv_bicubic_right_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ bicubic M 1 t) 1 = M 1 3 := by simp
@@ -616,12 +667,15 @@ theorem deriv_bicubic_right_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
 /-- Corner twist `∂_x ∂_y` interpolation at `(0, 0)`. -/
 theorem deriv_deriv_bicubic_left_right_zero_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ bicubic M s t) 0) 0 = M 2 2 := by simp
+
 /-- Corner twist `∂_x ∂_y` interpolation at `(0, 1)`. -/
 theorem deriv_deriv_bicubic_left_right_zero_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ bicubic M s t) 1) 0 = M 2 3 := by simp
+
 /-- Corner twist `∂_x ∂_y` interpolation at `(1, 0)`. -/
 theorem deriv_deriv_bicubic_left_right_one_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ bicubic M s t) 0) 1 = M 3 2 := by simp
+
 /-- Corner twist `∂_x ∂_y` interpolation at `(1, 1)`. -/
 theorem deriv_deriv_bicubic_left_right_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun s ↦ deriv (fun t ↦ bicubic M s t) 1) 1 = M 3 3 := by simp
@@ -629,12 +683,15 @@ theorem deriv_deriv_bicubic_left_right_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) 
 /-- Corner twist `∂_y ∂_x` interpolation at `(0, 0)`. -/
 theorem deriv_deriv_bicubic_right_left_zero_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ deriv (fun s ↦ bicubic M s t) 0) 0 = M 2 2 := by simp
+
 /-- Corner twist `∂_y ∂_x` interpolation at `(0, 1)`. -/
 theorem deriv_deriv_bicubic_right_left_zero_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ deriv (fun s ↦ bicubic M s t) 0) 1 = M 2 3 := by simp
+
 /-- Corner twist `∂_y ∂_x` interpolation at `(1, 0)`. -/
 theorem deriv_deriv_bicubic_right_left_one_zero (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ deriv (fun s ↦ bicubic M s t) 1) 0 = M 3 2 := by simp
+
 /-- Corner twist `∂_y ∂_x` interpolation at `(1, 1)`. -/
 theorem deriv_deriv_bicubic_right_left_one_one (M : Matrix (Fin 4) (Fin 4) ℝ) :
     deriv (fun t ↦ deriv (fun s ↦ bicubic M s t) 1) 1 = M 3 3 := by simp
@@ -663,16 +720,20 @@ theorem bicubic_vecMulVec (a b : Fin 4 → ℝ) (x y : ℝ) :
 theorem loftX_def (t1 t2 h1 h2 : ℝ → ℝ) (x y : ℝ) :
     loftX t1 t2 h1 h2 x y =
       hermiteH0 x * t1 y + hermiteH1 x * t2 y + hermiteG0 x * h1 y + hermiteG1 x * h2 y := rfl
+
 /-- Definitional expansion of `loftY`. -/
 theorem loftY_def (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
     loftY t3 t4 h3 h4 x y =
       hermiteH0 y * t3 x + hermiteH1 y * t4 x + hermiteG0 y * h3 x + hermiteG1 y * h4 x := rfl
+
 /-- Expresses `loftX` at `(x, y)` as a univariate `hermiteInterp` in `x`. -/
 theorem loftX_eq_hermiteInterp (t1 t2 h1 h2 : ℝ → ℝ) (x y : ℝ) :
     loftX t1 t2 h1 h2 x y = hermiteInterp (t1 y) (t2 y) (h1 y) (h2 y) x := rfl
+
 /-- Expresses `loftY` at `(x, y)` as a univariate `hermiteInterp` in `y`. -/
 theorem loftY_eq_hermiteInterp (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
     loftY t3 t4 h3 h4 x y = hermiteInterp (t3 x) (t4 x) (h3 x) (h4 x) y := rfl
+
 /-- Expresses `loftY` in terms of `loftX` with swapped coordinates. -/
 theorem loftY_eq_loftX_swap (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
     loftY t3 t4 h3 h4 x y = loftX t3 t4 h3 h4 y x := rfl
@@ -680,12 +741,15 @@ theorem loftY_eq_loftX_swap (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
 /-- Left edge evaluation `loftX t1 t2 h1 h2 0 y = t1 y`. -/
 @[simp, grind =] theorem loftX_zero_left (t1 t2 h1 h2 : ℝ → ℝ) (y : ℝ) :
     loftX t1 t2 h1 h2 0 y = t1 y := by simp [loftX]
+
 /-- Right edge evaluation `loftX t1 t2 h1 h2 1 y = t2 y`. -/
 @[simp, grind =] theorem loftX_one_left (t1 t2 h1 h2 : ℝ → ℝ) (y : ℝ) :
     loftX t1 t2 h1 h2 1 y = t2 y := by simp [loftX]
+
 /-- Bottom edge evaluation `loftY t3 t4 h3 h4 x 0 = t3 x`. -/
 @[simp, grind =] theorem loftY_zero_right (t3 t4 h3 h4 : ℝ → ℝ) (x : ℝ) :
     loftY t3 t4 h3 h4 x 0 = t3 x := by simp [loftY]
+
 /-- Top edge evaluation `loftY t3 t4 h3 h4 x 1 = t4 x`. -/
 @[simp, grind =] theorem loftY_one_right (t3 t4 h3 h4 : ℝ → ℝ) (x : ℝ) :
     loftY t3 t4 h3 h4 x 1 = t4 x := by simp [loftY]
@@ -693,24 +757,31 @@ theorem loftY_eq_loftX_swap (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
 /-- Residual value trace at `x = 0` relative to `bicubic M`. -/
 @[expose] def t1Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (t1 : ℝ → ℝ) (y : ℝ) : ℝ :=
   t1 y - bicubic M 0 y
+
 /-- Residual value trace at `x = 1` relative to `bicubic M`. -/
 @[expose] def t2Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (t2 : ℝ → ℝ) (y : ℝ) : ℝ :=
   t2 y - bicubic M 1 y
+
 /-- Residual value trace at `y = 0` relative to `bicubic M`. -/
 @[expose] def t3Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (t3 : ℝ → ℝ) (x : ℝ) : ℝ :=
   t3 x - bicubic M x 0
+
 /-- Residual value trace at `y = 1` relative to `bicubic M`. -/
 @[expose] def t4Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (t4 : ℝ → ℝ) (x : ℝ) : ℝ :=
   t4 x - bicubic M x 1
+
 /-- Residual `∂_x` normal-derivative trace at `x = 0` relative to `bicubic M`. -/
 @[expose] noncomputable def h1Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (h1 : ℝ → ℝ) (y : ℝ) : ℝ :=
   h1 y - deriv (fun t ↦ bicubic M t y) 0
+
 /-- Residual `∂_x` normal-derivative trace at `x = 1` relative to `bicubic M`. -/
 @[expose] noncomputable def h2Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (h2 : ℝ → ℝ) (y : ℝ) : ℝ :=
   h2 y - deriv (fun t ↦ bicubic M t y) 1
+
 /-- Residual `∂_y` normal-derivative trace at `y = 0` relative to `bicubic M`. -/
 @[expose] noncomputable def h3Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (h3 : ℝ → ℝ) (x : ℝ) : ℝ :=
   h3 x - deriv (fun t ↦ bicubic M x t) 0
+
 /-- Residual `∂_y` normal-derivative trace at `y = 1` relative to `bicubic M`. -/
 @[expose] noncomputable def h4Tilde (M : Matrix (Fin 4) (Fin 4) ℝ) (h4 : ℝ → ℝ) (x : ℝ) : ℝ :=
   h4 x - deriv (fun t ↦ bicubic M x t) 1
@@ -718,24 +789,31 @@ theorem loftY_eq_loftX_swap (t3 t4 h3 h4 : ℝ → ℝ) (x y : ℝ) :
 /-- Definitional expansion of `t1Tilde`. -/
 theorem t1Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (t1 : ℝ → ℝ) (y : ℝ) :
     t1Tilde M t1 y = t1 y - bicubic M 0 y := rfl
+
 /-- Definitional expansion of `t2Tilde`. -/
 theorem t2Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (t2 : ℝ → ℝ) (y : ℝ) :
     t2Tilde M t2 y = t2 y - bicubic M 1 y := rfl
+
 /-- Definitional expansion of `t3Tilde`. -/
 theorem t3Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (t3 : ℝ → ℝ) (x : ℝ) :
     t3Tilde M t3 x = t3 x - bicubic M x 0 := rfl
+
 /-- Definitional expansion of `t4Tilde`. -/
 theorem t4Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (t4 : ℝ → ℝ) (x : ℝ) :
     t4Tilde M t4 x = t4 x - bicubic M x 1 := rfl
+
 /-- Definitional expansion of `h1Tilde`. -/
 theorem h1Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (h1 : ℝ → ℝ) (y : ℝ) :
     h1Tilde M h1 y = h1 y - deriv (fun t ↦ bicubic M t y) 0 := rfl
+
 /-- Definitional expansion of `h2Tilde`. -/
 theorem h2Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (h2 : ℝ → ℝ) (y : ℝ) :
     h2Tilde M h2 y = h2 y - deriv (fun t ↦ bicubic M t y) 1 := rfl
+
 /-- Definitional expansion of `h3Tilde`. -/
 theorem h3Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (h3 : ℝ → ℝ) (x : ℝ) :
     h3Tilde M h3 x = h3 x - deriv (fun t ↦ bicubic M x t) 0 := rfl
+
 /-- Definitional expansion of `h4Tilde`. -/
 theorem h4Tilde_def (M : Matrix (Fin 4) (Fin 4) ℝ) (h4 : ℝ → ℝ) (x : ℝ) :
     h4Tilde M h4 x = h4 x - deriv (fun t ↦ bicubic M x t) 1 := rfl

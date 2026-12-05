@@ -103,17 +103,21 @@ theorem eq_toIntervalL2_iff_ae {a b : ℝ} {u : intervalL2 a b} {f : ℝ → ℂ
     toIntervalL2 0 (TauCeti.isInL2Interval_zero a b) = 0 :=
   Lp.ext <| (coeFn_toIntervalL2_ae (TauCeti.isInL2Interval_zero a b)).trans
     (Lp.coeFn_zero ℂ 2 (volume.restrict (Ioo a b))).symm
+
 theorem toIntervalL2_add {a b : ℝ} {f g : ℝ → ℂ} (hf : TauCeti.IsInL2Interval a b f)
     (hg : TauCeti.IsInL2Interval a b g) :
     toIntervalL2 (f + g) (hf.add hg) = toIntervalL2 f hf + toIntervalL2 g hg :=
   MemLp.toLp_add (TauCeti.isInL2Interval_iff.1 hf) (TauCeti.isInL2Interval_iff.1 hg)
+
 theorem toIntervalL2_neg {a b : ℝ} {f : ℝ → ℂ} (hf : TauCeti.IsInL2Interval a b f) :
     toIntervalL2 (-f) hf.neg = -toIntervalL2 f hf :=
   MemLp.toLp_neg (TauCeti.isInL2Interval_iff.1 hf)
+
 theorem toIntervalL2_sub {a b : ℝ} {f g : ℝ → ℂ} (hf : TauCeti.IsInL2Interval a b f)
     (hg : TauCeti.IsInL2Interval a b g) :
     toIntervalL2 (f - g) (hf.sub hg) = toIntervalL2 f hf - toIntervalL2 g hg :=
   MemLp.toLp_sub (TauCeti.isInL2Interval_iff.1 hf) (TauCeti.isInL2Interval_iff.1 hg)
+
 theorem toIntervalL2_const_smul {a b : ℝ} {f : ℝ → ℂ}
     (hf : TauCeti.IsInL2Interval a b f) (c : ℂ) :
     toIntervalL2 (c • f) (hf.const_smul c) = c • toIntervalL2 f hf := by
@@ -125,6 +129,7 @@ theorem toIntervalL2_const_smul {a b : ℝ} {f : ℝ → ℂ}
 /-- Every element of `intervalL2 a b` satisfies `TauCeti.IsInL2Interval a b`. -/
 theorem intervalL2_isInL2Interval {a b : ℝ} (u : intervalL2 a b) : TauCeti.IsInL2Interval a b u :=
   TauCeti.isInL2Interval_iff.2 (Lp.memLp u)
+
 /-- For `a ≤ b`, every element of `intervalL2 a b` is interval integrable on `a..b`. -/
 theorem intervalL2_intervalIntegrable {a b : ℝ} (hab : a ≤ b) (u : intervalL2 a b) :
     IntervalIntegrable u volume a b := (intervalL2_isInL2Interval u).intervalIntegrable hab
@@ -142,6 +147,7 @@ theorem intervalL2_inner_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (u v : 
   rw [L2.inner_def, intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
   exact integral_congr_ae (Eventually.of_forall fun t ↦ by
     dsimp only; rw [RCLike.inner_apply', Complex.star_def])
+
 /-- Inner product of two `toIntervalL2` embeddings as an interval integral (`a ≤ b`). -/
 theorem toIntervalL2_inner {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℂ}
     (hf : TauCeti.IsInL2Interval a b f) (hg : TauCeti.IsInL2Interval a b g) :
@@ -149,6 +155,7 @@ theorem toIntervalL2_inner {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℂ}
   rw [intervalL2_inner_eq_intervalIntegral hab]
   exact intervalIntegral_congr_ae_Ioo hab (by
     filter_upwards [coeFn_toIntervalL2_ae hf, coeFn_toIntervalL2_ae hg] with t h1 h2; rw [h1, h2])
+
 /-- Squared norm on `intervalL2 a b` as an interval integral (`a ≤ b`). -/
 theorem intervalL2_norm_sq_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (u : intervalL2 a b) :
     ‖u‖ ^ 2 = ∫ t in a..b, ‖u t‖ ^ 2 := by
@@ -156,6 +163,7 @@ theorem intervalL2_norm_sq_eq_intervalIntegral {a b : ℝ} (hab : a ≤ b) (u : 
   have heq : (fun t ↦ star (u t) * u t) = fun t ↦ ((‖u t‖ ^ 2 : ℝ) : ℂ) := funext fun t ↦ by
     rw [Complex.star_def, Complex.conj_mul', Complex.ofReal_pow]
   rw [heq, intervalIntegral.integral_ofReal, RCLike.re_to_complex, Complex.ofReal_re]
+
 /-- Squared norm of `toIntervalL2 f hf` as an interval integral (`a ≤ b`). -/
 theorem toIntervalL2_norm_sq {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℂ}
     (hf : TauCeti.IsInL2Interval a b f) : ‖toIntervalL2 f hf‖ ^ 2 = ∫ t in a..b, ‖f t‖ ^ 2 := by
@@ -186,6 +194,7 @@ def intervalZeroMeanL2 (a b : ℝ) (hab : a < b) : Submodule ℂ (intervalL2 a b
 theorem intervalZeroMeanL2_def (a b : ℝ) (hab : a < b) :
     (intervalZeroMeanL2 a b hab : Set (intervalL2 a b)) =
       {u : intervalL2 a b | ∫ t in a..b, u t = 0} := rfl
+
 @[simp, grind =] theorem mem_intervalZeroMeanL2_iff {a b : ℝ} (hab : a < b) {u : intervalL2 a b} :
     u ∈ intervalZeroMeanL2 a b hab ↔ ∫ t in a..b, u t = 0 := Iff.rfl
 
@@ -232,6 +241,7 @@ theorem toIntervalZeroMeanL2_def {a b : ℝ} (hab : a < b) (f : ℝ → ℂ)
     (hf : TauCeti.IsInZeroMeanL2Interval a b f) : toIntervalZeroMeanL2 hab f hf =
     ⟨toIntervalL2 f hf.isInL2Interval,
       (toIntervalL2_mem_intervalZeroMeanL2_iff hab hf.isInL2Interval).2 hf.integral_eq_zero⟩ := rfl
+
 @[simp, grind =] theorem coe_toIntervalZeroMeanL2 {a b : ℝ} (hab : a < b) (f : ℝ → ℂ)
     (hf : TauCeti.IsInZeroMeanL2Interval a b f) :
     ((toIntervalZeroMeanL2 hab f hf : intervalZeroMeanL2 a b hab) : intervalL2 a b) =
@@ -327,15 +337,19 @@ def IsInH2IntervalOn (a b : ℝ) (u : ℝ → ℂ) : Prop :=
 theorem isInH2IntervalOn_def (a b : ℝ) (u : ℝ → ℂ) :
     IsInH2IntervalOn a b u =
       (TauCeti.IsInH1Interval a b u ∧ TauCeti.IsInH1Interval a b (derivWithin u (Icc a b))) := rfl
+
 @[grind =] theorem isInH2IntervalOn_iff : IsInH2IntervalOn a b u ↔
     TauCeti.IsInH1Interval a b u ∧ TauCeti.IsInH1Interval a b (derivWithin u (Icc a b)) := Iff.rfl
 
 theorem IsInH2IntervalOn.isInH1Interval (hu : IsInH2IntervalOn a b u) :
     TauCeti.IsInH1Interval a b u := hu.1
+
 theorem IsInH2IntervalOn.isInH1Interval_derivWithin (hu : IsInH2IntervalOn a b u) :
     TauCeti.IsInH1Interval a b (derivWithin u (Icc a b)) := hu.2
+
 theorem IsInH2IntervalOn.continuousOn (hu : IsInH2IntervalOn a b u) : ContinuousOn u (Icc a b) :=
   hu.1.continuousOn
+
 theorem IsInH2IntervalOn.continuousOn_derivWithin (hu : IsInH2IntervalOn a b u) :
     ContinuousOn (derivWithin u (Icc a b)) (Icc a b) := hu.2.continuousOn
 
@@ -442,6 +456,7 @@ def h2IntervalOnSubmodule (a b : ℝ) (hab : a < b) : Submodule ℂ (ℝ → ℂ
 
 theorem h2IntervalOnSubmodule_def (a b : ℝ) (hab : a < b) :
     (h2IntervalOnSubmodule a b hab : Set (ℝ → ℂ)) = {u | IsInH2IntervalOn a b u} := rfl
+
 @[simp, grind =] theorem mem_h2IntervalOnSubmodule_iff (hab : a < b) :
     u ∈ h2IntervalOnSubmodule a b hab ↔ IsInH2IntervalOn a b u := Iff.rfl
 
@@ -466,29 +481,39 @@ def IsInH2DirichletOn (a b : ℝ) (u : ℝ → ℂ) : Prop :=
 
 theorem isInH2DirichletOn_def (a b : ℝ) (u : ℝ → ℂ) :
     IsInH2DirichletOn a b u = (IsInH2IntervalOn a b u ∧ u a = 0 ∧ u b = 0) := rfl
+
 @[grind =] theorem isInH2DirichletOn_iff :
     IsInH2DirichletOn a b u ↔ IsInH2IntervalOn a b u ∧ u a = 0 ∧ u b = 0 := Iff.rfl
 
 theorem IsInH2DirichletOn.isInH2IntervalOn (hu : IsInH2DirichletOn a b u) :
     IsInH2IntervalOn a b u := hu.1
+
 theorem IsInH2DirichletOn.left_eq_zero (hu : IsInH2DirichletOn a b u) : u a = 0 := hu.2.1
+
 theorem IsInH2DirichletOn.right_eq_zero (hu : IsInH2DirichletOn a b u) : u b = 0 := hu.2.2
+
 theorem IsInH2DirichletOn.isInH1ZeroInterval (hu : IsInH2DirichletOn a b u) :
     TauCeti.IsInH1ZeroInterval a b u := TauCeti.isInH1ZeroInterval_iff.2 ⟨hu.1.1, hu.2.1, hu.2.2⟩
+
 theorem IsInH2DirichletOn.congr_on_Icc (hab : a ≤ b) (hu : IsInH2DirichletOn a b u)
     (huv : EqOn u v (Icc a b)) : IsInH2DirichletOn a b v :=
   ⟨hu.1.congr_on_Icc huv, (huv ⟨le_rfl, hab⟩).symm.trans hu.2.1,
     (huv ⟨hab, le_rfl⟩).symm.trans hu.2.2⟩
+
 theorem isInH2DirichletOn_zero (a b : ℝ) : IsInH2DirichletOn a b 0 :=
   ⟨isInH2IntervalOn_zero a b, rfl, rfl⟩
+
 theorem IsInH2DirichletOn.add (hab : a < b) (hu : IsInH2DirichletOn a b u)
     (hv : IsInH2DirichletOn a b v) : IsInH2DirichletOn a b (u + v) :=
   ⟨hu.1.add hab hv.1, by simp [hu.2.1, hv.2.1], by simp [hu.2.2, hv.2.2]⟩
+
 theorem IsInH2DirichletOn.neg (hab : a < b) (hu : IsInH2DirichletOn a b u) :
     IsInH2DirichletOn a b (-u) := ⟨hu.1.neg hab, by simp [hu.2.1], by simp [hu.2.2]⟩
+
 theorem IsInH2DirichletOn.sub (hab : a < b) (hu : IsInH2DirichletOn a b u)
     (hv : IsInH2DirichletOn a b v) : IsInH2DirichletOn a b (u - v) :=
   ⟨hu.1.sub hab hv.1, by simp [hu.2.1, hv.2.1], by simp [hu.2.2, hv.2.2]⟩
+
 theorem IsInH2DirichletOn.const_smul (hab : a < b) (hu : IsInH2DirichletOn a b u) (c : ℂ) :
     IsInH2DirichletOn a b (c • u) := ⟨hu.1.const_smul hab c, by simp [hu.2.1], by simp [hu.2.2]⟩
 
@@ -501,6 +526,7 @@ def h2DirichletOnSubmodule (a b : ℝ) (hab : a < b) : Submodule ℂ (ℝ → �
 
 theorem h2DirichletOnSubmodule_def (a b : ℝ) (hab : a < b) :
     (h2DirichletOnSubmodule a b hab : Set (ℝ → ℂ)) = {u | IsInH2DirichletOn a b u} := rfl
+
 @[simp, grind =] theorem mem_h2DirichletOnSubmodule_iff (hab : a < b) :
     u ∈ h2DirichletOnSubmodule a b hab ↔ IsInH2DirichletOn a b u := Iff.rfl
 
@@ -524,19 +550,24 @@ def IsInH2ZeroMeanNeumannOn (a b : ℝ) (u : ℝ → ℂ) : Prop :=
 theorem isInH2ZeroMeanNeumannOn_def (a b : ℝ) (u : ℝ → ℂ) :
     IsInH2ZeroMeanNeumannOn a b u = (IsInH2IntervalOn a b u ∧ ∫ t in a..b, u t = 0 ∧
       derivWithin u (Icc a b) a = 0 ∧ derivWithin u (Icc a b) b = 0) := rfl
+
 @[grind =] theorem isInH2ZeroMeanNeumannOn_iff :
     IsInH2ZeroMeanNeumannOn a b u ↔ IsInH2IntervalOn a b u ∧ ∫ t in a..b, u t = 0 ∧
       derivWithin u (Icc a b) a = 0 ∧ derivWithin u (Icc a b) b = 0 := Iff.rfl
 
 theorem IsInH2ZeroMeanNeumannOn.isInH2IntervalOn (hu : IsInH2ZeroMeanNeumannOn a b u) :
     IsInH2IntervalOn a b u := hu.1
+
 theorem IsInH2ZeroMeanNeumannOn.integral_eq_zero (hu : IsInH2ZeroMeanNeumannOn a b u) :
     ∫ t in a..b, u t = 0 := hu.2.1
+
 theorem IsInH2ZeroMeanNeumannOn.isInZeroMeanL2Interval (hu : IsInH2ZeroMeanNeumannOn a b u) :
     TauCeti.IsInZeroMeanL2Interval a b u :=
   TauCeti.isInZeroMeanL2Interval_iff.2 ⟨hu.1.1.isInL2Interval, hu.2.1⟩
+
 theorem IsInH2ZeroMeanNeumannOn.derivWithin_left_eq_zero (hu : IsInH2ZeroMeanNeumannOn a b u) :
     derivWithin u (Icc a b) a = 0 := hu.2.2.1
+
 theorem IsInH2ZeroMeanNeumannOn.derivWithin_right_eq_zero (hu : IsInH2ZeroMeanNeumannOn a b u) :
     derivWithin u (Icc a b) b = 0 := hu.2.2.2
 
@@ -595,6 +626,7 @@ def h2ZeroMeanNeumannOnSubmodule (a b : ℝ) (hab : a < b) : Submodule ℂ (ℝ 
 theorem h2ZeroMeanNeumannOnSubmodule_def (a b : ℝ) (hab : a < b) :
     (h2ZeroMeanNeumannOnSubmodule a b hab : Set (ℝ → ℂ)) =
       {u | IsInH2ZeroMeanNeumannOn a b u} := rfl
+
 @[simp, grind =] theorem mem_h2ZeroMeanNeumannOnSubmodule_iff (hab : a < b) :
     u ∈ h2ZeroMeanNeumannOnSubmodule a b hab ↔ IsInH2ZeroMeanNeumannOn a b u := Iff.rfl
 
@@ -814,6 +846,7 @@ theorem dirichletRep_isInH2DirichletOn {a b : ℝ} (hab : a < b)
 
 theorem dirichletLaplacian1D_domain (a b : ℝ) (hab : a < b) :
     (dirichletLaplacian1D a b hab).domain = dirichletLaplacian1DDomain a b hab := rfl
+
 @[simp, grind =] theorem mem_dirichletLaplacian1D_domain_iff {a b : ℝ} (hab : a < b)
     {u : intervalL2 a b} : u ∈ (dirichletLaplacian1D a b hab).domain ↔
       ∃ rep : ℝ → ℂ, IsInH2DirichletOn a b rep ∧
@@ -963,6 +996,7 @@ theorem neumannZeroMeanRep_isInH2ZeroMeanNeumannOn {a b : ℝ} (hab : a < b)
 
 theorem neumannZeroMeanLaplacian1D_domain (a b : ℝ) (hab : a < b) :
     (neumannZeroMeanLaplacian1D a b hab).domain = neumannZeroMeanLaplacian1DDomain a b hab := rfl
+
 @[simp, grind =] theorem mem_neumannZeroMeanLaplacian1D_domain_iff {a b : ℝ} (hab : a < b)
     {v : intervalZeroMeanL2 a b hab} : v ∈ (neumannZeroMeanLaplacian1D a b hab).domain ↔
       ∃ rep : ℝ → ℂ, IsInH2ZeroMeanNeumannOn a b rep ∧

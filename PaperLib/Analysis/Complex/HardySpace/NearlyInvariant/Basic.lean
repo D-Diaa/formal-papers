@@ -378,6 +378,7 @@ namespace Hardy
 section HardyNearInvariance
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
 
 /-- A subspace $M \subseteq H^2(\mathbb{T})$ is *nearly $S^\dagger$-invariant* if every $f \in M$

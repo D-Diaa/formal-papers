@@ -51,23 +51,28 @@ section GodunovFlux
 flux `f : ℝ → ℝ` across an interface separating left state `uL` and right state `uR`. -/
 noncomputable def godunovFlux (f : ℝ → ℝ) (uL uR : ℝ) : ℝ :=
   if uL ≤ uR then sInf (f '' Set.Icc uL uR) else sSup (f '' Set.Icc uR uL)
+
 /-- Definitional unfolding of `godunovFlux`. -/
 theorem godunovFlux_def (f : ℝ → ℝ) (uL uR : ℝ) :
     godunovFlux f uL uR =
       if uL ≤ uR then sInf (f '' Set.Icc uL uR) else sSup (f '' Set.Icc uR uL) := rfl
+
 /-- Ordered branch of `godunovFlux`: for `uL ≤ uR`, equals `sInf (f '' Set.Icc uL uR)`. -/
 theorem godunovFlux_of_le (f : ℝ → ℝ) {uL uR : ℝ} (h : uL ≤ uR) :
     godunovFlux f uL uR = sInf (f '' Set.Icc uL uR) := by
   simp only [godunovFlux_def, h, ↓reduceIte]
+
 /-- Reverse-ordered strict branch of `godunovFlux`: when `uR < uL`, `godunovFlux` is
 `sSup (f '' Set.Icc uR uL)`. -/
 theorem godunovFlux_of_lt (f : ℝ → ℝ) {uL uR : ℝ} (h : uR < uL) :
     godunovFlux f uL uR = sSup (f '' Set.Icc uR uL) := by
   simp only [godunovFlux_def, not_le.mpr h, ↓reduceIte]
+
 /-- Diagonal consistency of `godunovFlux`: `godunovFlux f u u = f u` for every `f` and `u`. -/
 @[simp, grind =]
 theorem godunovFlux_self (f : ℝ → ℝ) (u : ℝ) : godunovFlux f u u = f u := by
   rw [godunovFlux_of_le f le_rfl, Set.Icc_self, Set.image_singleton, csInf_singleton]
+
 /-- Non-strict reverse-ordered branch of `godunovFlux`: whenever `uR ≤ uL`,
 `godunovFlux f uL uR = sSup (f '' Set.Icc uR uL)`. -/
 theorem godunovFlux_of_ge (f : ℝ → ℝ) {uL uR : ℝ} (h : uR ≤ uL) :
@@ -78,11 +83,14 @@ theorem godunovFlux_of_ge (f : ℝ → ℝ) {uL uR : ℝ} (h : uR ≤ uL) :
 
 private lemma bddBelow_image_Icc {f : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Set.Icc a b)) :
     BddBelow (f '' Set.Icc a b) := (isCompact_Icc.image_of_continuousOn hf).bddBelow
+
 private lemma bddAbove_image_Icc {f : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOn f (Set.Icc a b)) :
     BddAbove (f '' Set.Icc a b) := (isCompact_Icc.image_of_continuousOn hf).bddAbove
+
 private lemma exists_mem_Icc_eq_sInf {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Set.Icc a b)) : ∃ x ∈ Set.Icc a b, f x = sInf (f '' Set.Icc a b) :=
   (isCompact_Icc.image_of_continuousOn hf).sInf_mem ((Set.nonempty_Icc.mpr hab).image f)
+
 private lemma exists_mem_Icc_eq_sSup {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Set.Icc a b)) : ∃ x ∈ Set.Icc a b, f x = sSup (f '' Set.Icc a b) :=
   (isCompact_Icc.image_of_continuousOn hf).sSup_mem ((Set.nonempty_Icc.mpr hab).image f)
@@ -125,16 +133,19 @@ theorem godunovFlux_neg {f : ℝ → ℝ} {uL uR : ℝ} (hf : ContinuousOn f (Se
     obtain ⟨x₀, hx₀, hfx₀⟩ := exists_mem_Icc_eq_sInf hgt.le hf
     refine IsGreatest.csSup_eq ⟨⟨x₀, hx₀, by dsimp only; rw [hfx₀]⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩; exact neg_le_neg (csInf_le (bddBelow_image_Icc hf) ⟨x, hx, rfl⟩)
+
 /-- Nonnegative scalar homogeneity of `godunovFlux` for `f` continuous on `Set.uIcc uL uR`. -/
 theorem godunovFlux_const_mul {f : ℝ → ℝ} {c uL uR : ℝ} (hc : 0 ≤ c)
     (hf : ContinuousOn f (Set.uIcc uL uR)) :
     godunovFlux (fun u ↦ c * f u) uL uR = c * godunovFlux f uL uR :=
   godunovFlux_comp_monotone (fun _ _ hxy ↦ mul_le_mul_of_nonneg_left hxy hc) hf
+
 /-- Constant-shift equivariance of `godunovFlux` for `f` continuous on `Set.uIcc uL uR`. -/
 theorem godunovFlux_add_const {f : ℝ → ℝ} (c : ℝ) {uL uR : ℝ}
     (hf : ContinuousOn f (Set.uIcc uL uR)) :
     godunovFlux (fun u ↦ f u + c) uL uR = godunovFlux f uL uR + c :=
   godunovFlux_comp_monotone (φ := fun y ↦ y + c) (fun _ _ hxy ↦ by linarith) hf
+
 /-- Upwind right-going reduction: if `f` is monotone nondecreasing on `Set.uIcc uL uR`, then
 `godunovFlux f uL uR = f uL`. -/
 theorem godunovFlux_of_monotoneOn {f : ℝ → ℝ} {uL uR : ℝ}
@@ -147,6 +158,7 @@ theorem godunovFlux_of_monotoneOn {f : ℝ → ℝ} {uL uR : ℝ}
     rw [Set.uIcc_of_ge hlt.le] at hf; rw [godunovFlux_of_lt f hlt]
     refine IsGreatest.csSup_eq ⟨⟨uL, Set.right_mem_Icc.mpr hlt.le, rfl⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩; exact hf hx (Set.right_mem_Icc.mpr hlt.le) hx.2
+
 /-- Upwind left-going reduction: if `f` is antitone nonincreasing on `Set.uIcc uL uR`, then
 `godunovFlux f uL uR = f uR`. -/
 theorem godunovFlux_of_antitoneOn {f : ℝ → ℝ} {uL uR : ℝ}
@@ -159,6 +171,7 @@ theorem godunovFlux_of_antitoneOn {f : ℝ → ℝ} {uL uR : ℝ}
     rw [Set.uIcc_of_ge hlt.le] at hf; rw [godunovFlux_of_lt f hlt]
     refine IsGreatest.csSup_eq ⟨⟨uR, Set.left_mem_Icc.mpr hlt.le, rfl⟩, ?_⟩
     rintro _ ⟨x, hx, rfl⟩; exact hf (Set.left_mem_Icc.mpr hlt.le) hx hx.1
+
 /-- Linear advection reduction: for `f(u) = a * u`, `godunovFlux` coincides with the standard
 first-order upwind flux `max a 0 * uL + min a 0 * uR`. -/
 theorem godunovFlux_mul_left (a uL uR : ℝ) :
@@ -400,15 +413,18 @@ section ConservativeSteps
 mesh spacing `dx`, and physical flux `f`. -/
 noncomputable def godunovFVStep (f : ℝ → ℝ) (dt dx : ℝ) (u : ℤ → ℝ) : ℤ → ℝ :=
   conservativeFVStep (dt / dx) (godunovFlux f) u
+
 /-- Definitional unfolding of `godunovFVStep` in terms of `conservativeFVStep`. -/
 theorem godunovFVStep_def (f : ℝ → ℝ) (dt dx : ℝ) (u : ℤ → ℝ) :
     godunovFVStep f dt dx u = conservativeFVStep (dt / dx) (godunovFlux f) u := rfl
+
 /-- Pointwise evaluation of `godunovFVStep` at cell `j : ℤ`. -/
 @[simp, grind =]
 theorem godunovFVStep_apply (f : ℝ → ℝ) (dt dx : ℝ) (u : ℤ → ℝ) (j : ℤ) :
     godunovFVStep f dt dx u j =
       u j - (dt / dx) * (godunovFlux f (u j) (u (j + 1)) - godunovFlux f (u (j - 1)) (u j)) := by
   rw [godunovFVStep_def, conservativeFVStep_apply]
+
 /-- Constant-state preservation for `godunovFVStep` on `ℤ → ℝ`. -/
 @[simp]
 theorem godunovFVStep_const (f : ℝ → ℝ) (dt dx c : ℝ) :
@@ -419,17 +435,20 @@ with time step `dt`, mesh spacing `dx`, and physical flux `f`. -/
 noncomputable def godunovPeriodicStep {N : ℕ} (f : ℝ → ℝ) (dt dx : ℝ)
     (u : ZMod N → ℝ) (k : ZMod N) : ℝ :=
   u k - (dt / dx) * (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k))
+
 /-- Definitional unfolding of `godunovPeriodicStep`. -/
 theorem godunovPeriodicStep_def {N : ℕ} (f : ℝ → ℝ) (dt dx : ℝ) (u : ZMod N → ℝ) :
     godunovPeriodicStep f dt dx u =
       fun k ↦ u k - (dt / dx) *
         (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := rfl
+
 /-- Pointwise evaluation of `godunovPeriodicStep` at cell `k : ZMod N`. -/
 @[simp, grind =]
 theorem godunovPeriodicStep_apply {N : ℕ} (f : ℝ → ℝ) (dt dx : ℝ)
     (u : ZMod N → ℝ) (k : ZMod N) :
     godunovPeriodicStep f dt dx u k =
       u k - (dt / dx) * (godunovFlux f (u k) (u (k + 1)) - godunovFlux f (u (k - 1)) (u k)) := rfl
+
 /-- Constant-state preservation for `godunovPeriodicStep` on `ZMod N → ℝ`. -/
 @[simp]
 theorem godunovPeriodicStep_const {N : ℕ} (f : ℝ → ℝ) (dt dx c : ℝ) :
@@ -470,6 +489,7 @@ private lemma godunovFlux_right_jump_le_of_le_wR {f : ℝ → ℝ} {a b x y wR p
   rcases le_total (f p) (sInf (f '' Set.Icc y wR)) with hmin | hmin
   · rw [min_eq_left hmin] at hx_lb; linarith
   · rw [min_eq_right hmin] at hx_lb; linarith
+
 private lemma godunovFlux_right_jump_le_of_wR_le {f : ℝ → ℝ} {a b x y wR q : ℝ}
     (hcont : ContinuousOn f (Set.Icc a b)) (hx : x ∈ Set.Icc a b) (hwR : wR ∈ Set.Icc a b)
     (hxy : x ≤ y) (hRx : wR ≤ x) (hq_max : ∀ z ∈ Set.Icc x y, f z ≤ f q) :
@@ -489,6 +509,7 @@ private lemma godunovFlux_right_jump_le_of_wR_le {f : ℝ → ℝ} {a b x y wR q
   rcases le_total (sSup (f '' Set.Icc wR x)) (f q) with hmax | hmax
   · rw [max_eq_right hmax] at hy_ub; linarith
   · rw [max_eq_left hmax] at hy_ub; linarith
+
 private lemma godunovFlux_left_jump_le_of_wL_le {f : ℝ → ℝ} {a b x y wL p : ℝ}
     (hcont : ContinuousOn f (Set.Icc a b)) (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b)
     (hwL : wL ∈ Set.Icc a b) (hxy : x ≤ y) (hLx : wL ≤ x)
@@ -499,6 +520,7 @@ private lemma godunovFlux_left_jump_le_of_wL_le {f : ℝ → ℝ} {a b x y wL p 
   rw [godunovFlux_neg (hcont.mono (Set.uIcc_subset_Icc hy hwL)),
     godunovFlux_neg (hcont.mono (Set.uIcc_subset_Icc hx hwL))] at h1
   linarith
+
 private lemma godunovFlux_left_jump_le_of_le_wL {f : ℝ → ℝ} {a b x y wL q : ℝ}
     (hcont : ContinuousOn f (Set.Icc a b)) (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b)
     (hwL : wL ∈ Set.Icc a b) (hxy : x ≤ y) (hyL : y ≤ wL)
@@ -509,6 +531,7 @@ private lemma godunovFlux_left_jump_le_of_le_wL {f : ℝ → ℝ} {a b x y wL q 
   rw [godunovFlux_neg (hcont.mono (Set.uIcc_subset_Icc hy hwL)),
     godunovFlux_neg (hcont.mono (Set.uIcc_subset_Icc hx hwL))] at h1
   linarith
+
 private lemma godunovFlux_mid_diff_le_pure {f : ℝ → ℝ} {K : ℝ≥0} {a b wL wR x y : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hwL : wL ∈ Set.Icc a b) (hwR : wR ∈ Set.Icc a b)
     (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b) (hxy : x ≤ y)
@@ -550,6 +573,7 @@ private lemma godunovFlux_mid_diff_le_pure {f : ℝ → ℝ} {K : ℝ≥0} {a b 
       (le_abs_self _).trans ((real_lipschitzOnWith_le hf (hsub hq) hy).trans_eq
         (by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hq.2)]))
     linarith [show (K : ℝ) * (q - x) + (K : ℝ) * (y - q) = (K : ℝ) * (y - x) by ring]
+
 private lemma godunovFlux_mid_diff_le_of_wR {f : ℝ → ℝ} {K : ℝ≥0} {a b wL wR x y : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hwL : wL ∈ Set.Icc a b) (hwR : wR ∈ Set.Icc a b)
     (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b) (hxy : x ≤ y) (hR : y ≤ wR ∨ wR ≤ x) :
@@ -570,6 +594,7 @@ private lemma godunovFlux_mid_diff_le_of_wR {f : ℝ → ℝ} {K : ℝ≥0} {a b
   linarith [godunovFlux_mid_diff_le_pure hf hwL hwR hx hz hxz (hR.imp_left hzy.trans) hL₁,
     godunovFlux_mid_diff_le_pure hf hwL hwR hz hy hzy (hR.imp_right fun h ↦ h.trans hxz) hL₂,
     show (K : ℝ) * (z - x) + (K : ℝ) * (y - z) = (K : ℝ) * (y - x) by ring]
+
 private lemma godunovFlux_mid_diff_le {f : ℝ → ℝ} {K : ℝ≥0} {a b wL wR x y : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hwL : wL ∈ Set.Icc a b) (hwR : wR ∈ Set.Icc a b)
     (hx : x ∈ Set.Icc a b) (hy : y ∈ Set.Icc a b) (hxy : x ≤ y) :
@@ -590,6 +615,7 @@ private lemma godunovFlux_mid_diff_le {f : ℝ → ℝ} {K : ℝ≥0} {a b wL wR
   linarith [godunovFlux_mid_diff_le_of_wR hf hwL hwR hx hz hxz hR₁,
     godunovFlux_mid_diff_le_of_wR hf hwL hwR hz hy hzy hR₂,
     show (K : ℝ) * (z - x) + (K : ℝ) * (y - z) = (K : ℝ) * (y - x) by ring]
+
 private lemma godunovCellUpdate_mono {f : ℝ → ℝ} {K : ℝ≥0} {a b lam : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hlam : 0 ≤ lam) (hcfl : lam * (K : ℝ) ≤ 1)
     {uL₁ uM₁ uR₁ uL₂ uM₂ uR₂ : ℝ}
@@ -607,6 +633,7 @@ private lemma godunovCellUpdate_mono {f : ℝ → ℝ} {K : ℝ≥0} {a b lam : 
   have hrem : 0 ≤ (1 - lam * (K : ℝ)) * (uM₂ - uM₁) :=
     mul_nonneg (sub_nonneg.mpr hcfl) (sub_nonneg.mpr hM)
   linarith [mul_le_mul_of_nonneg_left hstepL hlam, mul_le_mul_of_nonneg_left hstepR hlam]
+
 private lemma div_mul_le_one_of_cfl {K : ℝ≥0} {dt dx : ℝ} (hdx : 0 < dx)
     (hcfl : (K : ℝ) * dt ≤ dx) : (dt / dx) * (K : ℝ) ≤ 1 := by
   rw [div_mul_eq_mul_div, div_le_iff₀ hdx]; linarith
@@ -622,6 +649,7 @@ theorem godunovFVStep_mono {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
   exact godunovCellUpdate_mono hf (div_nonneg hdt hdx.le) (div_mul_le_one_of_cfl hdx hcfl)
     (hu (j - 1)) (hu j) (hu (j + 1)) (hv (j - 1)) (hv j) (hv (j + 1))
     (huv (j - 1)) (huv j) (huv (j + 1))
+
 /-- **CFL Monotonicity of `godunovPeriodicStep`** on `ZMod N → ℝ` under `(K : ℝ) * dt ≤ dx`. -/
 theorem godunovPeriodicStep_mono {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hdt : 0 ≤ dt) (hdx : 0 < dx)
@@ -633,6 +661,7 @@ theorem godunovPeriodicStep_mono {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {a b 
   exact godunovCellUpdate_mono hf (div_nonneg hdt hdx.le) (div_mul_le_one_of_cfl hdx hcfl)
     (hu (k - 1)) (hu k) (hu (k + 1)) (hv (k - 1)) (hv k) (hv (k + 1))
     (huv (k - 1)) (huv k) (huv (k + 1))
+
 /-- **Discrete Maximum Principle / Invariant Interval** for `godunovFVStep` on `ℤ → ℝ` under the
 CFL condition `(K : ℝ) * dt ≤ dx`. -/
 theorem godunovFVStep_mem_Icc {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
@@ -643,6 +672,7 @@ theorem godunovFVStep_mem_Icc {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
   have hlo := godunovFVStep_mono hf hdt hdx hcfl (fun _ ↦ ⟨le_rfl, hab⟩) hu (fun i ↦ (hu i).1) j
   have hhi := godunovFVStep_mono hf hdt hdx hcfl hu (fun _ ↦ ⟨hab, le_rfl⟩) (fun i ↦ (hu i).2) j
   exact ⟨by simpa using hlo, by simpa using hhi⟩
+
 /-- **Discrete Maximum Principle / Invariant Interval** for `godunovPeriodicStep` on `ZMod N → ℝ`
 under the CFL condition `(K : ℝ) * dt ≤ dx`. -/
 theorem godunovPeriodicStep_mem_Icc {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
@@ -656,6 +686,7 @@ theorem godunovPeriodicStep_mem_Icc {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {a
   have hhi := godunovPeriodicStep_mono hf hdt hdx hcfl hu (fun _ ↦ ⟨hab, le_rfl⟩)
     (fun i ↦ (hu i).2) k
   exact ⟨by simpa using hlo, by simpa using hhi⟩
+
 /-- Symmetric `L^∞` bound for `godunovPeriodicStep` on `ZMod N → ℝ` under `(K : ℝ) * dt ≤ dx`. -/
 theorem abs_godunovPeriodicStep_le {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {M dt dx : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc (-M) M)) (hdt : 0 ≤ dt) (hdx : 0 < dx)
@@ -665,8 +696,10 @@ theorem abs_godunovPeriodicStep_le {N : ℕ} {f : ℝ → ℝ} {K : ℝ≥0} {M 
 
 private noncomputable def godunovHartenC (f : ℝ → ℝ) (lam wL wR : ℝ) : ℝ :=
   if wR = wL then 0 else lam * (f wL - godunovFlux f wL wR) / (wR - wL)
+
 private noncomputable def godunovHartenD (f : ℝ → ℝ) (lam wL wR : ℝ) : ℝ :=
   if wR = wL then 0 else lam * (f wR - godunovFlux f wL wR) / (wR - wL)
+
 private lemma godunov_interface_harten_bounds {f : ℝ → ℝ} {K : ℝ≥0} {a b lam wL wR : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hlam : 0 ≤ lam) (hcfl : lam * (K : ℝ) ≤ 1)
     (hwL : wL ∈ Set.Icc a b) (hwR : wR ∈ Set.Icc a b) :
@@ -738,6 +771,7 @@ private lemma godunov_interface_harten_bounds {f : ℝ → ℝ} {K : ℝ≥0} {a
         exact (mul_le_mul_of_nonneg_left (by linarith : (f wL - f p) + (f wR - f p) ≤
             (K : ℝ) * (wR - wL)) hlam).trans
           (by rw [← mul_assoc]; exact mul_le_of_le_one_left hpos.le hcfl)
+
 private lemma godunov_harten_coeffs_int {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hdt : 0 ≤ dt) (hdx : 0 < dx)
     (hcfl : (K : ℝ) * dt ≤ dx) {u : ℤ → ℝ} (hu : ∀ j : ℤ, u j ∈ Set.Icc a b) :
@@ -762,6 +796,7 @@ theorem hasBoundedDiscreteTV_godunovFVStep {f : ℝ → ℝ} {K : ℝ≥0} {a b 
     HasBoundedDiscreteTV (godunovFVStep f dt dx u) := by
   obtain ⟨C, D, h_inc, hC, hD, hCD⟩ := godunov_harten_coeffs_int hf hdt hdx hcfl hu_mem
   exact hasBoundedDiscreteTV_of_hartenIncremental hu_tv h_inc hC hD hCD
+
 /-- **TVD Stability of `godunovFVStep`** on `ℤ → ℝ` under `(K : ℝ) * dt ≤ dx`. -/
 theorem discreteTotalVariation_godunovFVStep_le {f : ℝ → ℝ} {K : ℝ≥0} {a b dt dx : ℝ}
     (hf : LipschitzOnWith K f (Set.Icc a b)) (hdt : 0 ≤ dt) (hdx : 0 < dx)
@@ -770,6 +805,7 @@ theorem discreteTotalVariation_godunovFVStep_le {f : ℝ → ℝ} {K : ℝ≥0} 
     discreteTotalVariation (godunovFVStep f dt dx u) ≤ discreteTotalVariation u := by
   obtain ⟨C, D, h_inc, hC, hD, hCD⟩ := godunov_harten_coeffs_int hf hdt hdx hcfl hu_mem
   exact discreteTotalVariation_le_of_hartenIncremental hu_tv h_inc hC hD hCD
+
 /-- **Periodic TVD Stability of `godunovPeriodicStep`** on `ZMod N → ℝ` under `(K : ℝ) * dt ≤ dx`.
 -/
 theorem sum_abs_sub_godunovPeriodicStep_le {N : ℕ} [NeZero N] {f : ℝ → ℝ} {K : ℝ≥0}
@@ -823,6 +859,7 @@ theorem sum_abs_sub_godunovPeriodicStep_le {N : ℕ} [NeZero N] {f : ℝ → ℝ
 private lemma coe_toNNReal_cfl {B M dt dx : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M)
     (hcfl : B * M * dt ≤ dx) : ((B * M).toNNReal : ℝ) * dt ≤ dx := by
   rwa [Real.coe_toNNReal (B * M) (mul_nonneg hB hM)]
+
 /-- Pointwise `L^∞` stability for `godunovFVStep` on `ℤ → ℝ` with concave Burgers flux
 `u ↦ -(B / 2) * u ^ 2` (`0 ≤ B`, `0 ≤ M`) under the CFL condition `B * M * dt ≤ dx`. -/
 theorem abs_godunovFVStep_concaveBurgers_le {B M dt dx : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M)
@@ -831,6 +868,7 @@ theorem abs_godunovFVStep_concaveBurgers_le {B M dt dx : ℝ} (hB : 0 ≤ B) (hM
     |godunovFVStep (fun w ↦ -(B / 2) * w ^ 2) dt dx u j| ≤ M :=
   abs_le.mpr (godunovFVStep_mem_Icc (lipschitzOnWith_concaveBurgers hB hM) hdt hdx
     (coe_toNNReal_cfl hB hM hcfl) (fun i ↦ abs_le.mp (hu i)) j)
+
 /-- Pointwise `L^∞` stability for `godunovPeriodicStep` on `ZMod N → ℝ` with concave Burgers flux
 `u ↦ -(B / 2) * u ^ 2` (`0 ≤ B`, `0 ≤ M`) under the CFL condition `B * M * dt ≤ dx`. -/
 theorem abs_godunovPeriodicStep_concaveBurgers_le {N : ℕ} {B M dt dx : ℝ}
@@ -839,6 +877,7 @@ theorem abs_godunovPeriodicStep_concaveBurgers_le {N : ℕ} {B M dt dx : ℝ}
     |godunovPeriodicStep (fun w ↦ -(B / 2) * w ^ 2) dt dx u k| ≤ M :=
   abs_godunovPeriodicStep_le (lipschitzOnWith_concaveBurgers hB hM) hdt hdx
     (coe_toNNReal_cfl hB hM hcfl) hu k
+
 /-- Bounded discrete total variation preservation for `godunovFVStep` with concave Burgers flux
 `u ↦ -(B / 2) * u ^ 2` (`0 ≤ B`, `0 ≤ M`) under `B * M * dt ≤ dx`. -/
 theorem hasBoundedDiscreteTV_godunovFVStep_concaveBurgers {B M dt dx : ℝ}
@@ -847,6 +886,7 @@ theorem hasBoundedDiscreteTV_godunovFVStep_concaveBurgers {B M dt dx : ℝ}
     HasBoundedDiscreteTV (godunovFVStep (fun w ↦ -(B / 2) * w ^ 2) dt dx u) :=
   hasBoundedDiscreteTV_godunovFVStep (lipschitzOnWith_concaveBurgers hB hM) hdt hdx
     (coe_toNNReal_cfl hB hM hcfl) (fun j ↦ abs_le.mp (hu j)) hu_tv
+
 /-- TVD stability for `godunovFVStep` on `ℤ → ℝ` with concave Burgers flux
 `u ↦ -(B / 2) * u ^ 2` (`0 ≤ B`, `0 ≤ M`) under the CFL condition `B * M * dt ≤ dx`. -/
 theorem discreteTotalVariation_godunovFVStep_concaveBurgers_le {B M dt dx : ℝ}
@@ -856,6 +896,7 @@ theorem discreteTotalVariation_godunovFVStep_concaveBurgers_le {B M dt dx : ℝ}
       discreteTotalVariation u :=
   discreteTotalVariation_godunovFVStep_le (lipschitzOnWith_concaveBurgers hB hM) hdt hdx
     (coe_toNNReal_cfl hB hM hcfl) (fun j ↦ abs_le.mp (hu j)) hu_tv
+
 /-- Periodic TVD stability for `godunovPeriodicStep` on `ZMod N → ℝ` with concave Burgers flux
 `u ↦ -(B / 2) * u ^ 2` (`0 ≤ B`, `0 ≤ M`) under the CFL condition `B * M * dt ≤ dx`. -/
 theorem sum_abs_sub_godunovPeriodicStep_concaveBurgers_le {N : ℕ} [NeZero N] {B M dt dx : ℝ}
@@ -880,12 +921,14 @@ selects the interior sonic-point value `f(0) = 0`. -/
 theorem godunovFlux_concaveBurgers_transonic :
     godunovFlux (fun u ↦ -(1 / 2) * u ^ 2) 1 (-1) = 0 := by
   rw [godunovFlux_concaveBurgers_eq zero_le_one]; norm_num
+
 /-- Strict separation of the transonic rarefaction Godunov flux `0` from the common left/right
 endpoint flux value `-(1 / 2) ≠ 0` at `(uL, uR) = (1, -1)`. -/
 theorem godunovFlux_concaveBurgers_transonic_ne_endpoint :
     godunovFlux (fun u ↦ -(1 / 2) * u ^ 2) 1 (-1) ≠ -(1 / 2 : ℝ) * (1 : ℝ) ^ 2 ∧
       godunovFlux (fun u ↦ -(1 / 2) * u ^ 2) 1 (-1) ≠ -(1 / 2 : ℝ) * (-1 : ℝ) ^ 2 := by
   rw [godunovFlux_concaveBurgers_transonic]; norm_num
+
 /-- **CFL-Violation Counterexample on `ZMod 3` (Linear Advection)**: for the `1`-Lipschitz flux
 `f(w) = w` with `dt = 2, dx = 1` violating `1 * dt ≤ dx`, there exists a `[0, 1]`-valued profile
 `u : ZMod 3 → ℝ` whose `godunovPeriodicStep` leaves `[0, 1]`. -/
@@ -906,6 +949,7 @@ theorem godunovPeriodicStep_cfl_counterexample :
   refine ⟨LipschitzWith.id.lipschitzOnWith, u,
     fun k ↦ by dsimp only [u]; split_ifs <;> norm_num, hval, ?_⟩
   rw [hval, Set.mem_Icc]; norm_num
+
 /-- **CFL-Violation Counterexample on `ZMod 3` (Concave Burgers)**: for `f(w) = -(2 / 2) * w ^ 2`
 (`B = 2`) with `dt = 2, dx = 1` violating `B * 1 * dt ≤ dx`, the `[0, 1]`-valued pulse on `ZMod 3`
 steps outside `[0, 1]`. -/

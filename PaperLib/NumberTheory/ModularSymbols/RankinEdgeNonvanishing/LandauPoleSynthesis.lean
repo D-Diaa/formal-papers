@@ -36,11 +36,12 @@ Ch. 5 & 13):
 3. **Local Cauchy Newton--Girard Algebra & Exact Dirichlet Exponentials**:
    Unconditional identities `dirichletExp (rankinSelfLogCoeff f) = rankinSelfCoeff f` and
    `dirichletExp (symmOneLogCoeff f) = f.symmPowerCoeff 1`.
-4. **Level-One Petersson Definiteness & 2D Lattice-Theta `WeakFEPair`**:
+4. **Level-One Petersson Definiteness & 2D Lattice-Theta Inversion**:
    Integrating `|f(τ)|² y^k θ(t, τ)` over `ModularGroup.fd` for `f ∈ S_k(Γ_1(1))` establishes strict
-   Petersson self-pairing positivity (`0 < levelOnePeterssonSelf f ↔ f ≠ 0`), modular inversion
-   `Φ_f(t⁻¹) = t Φ_f(t)`, uniform `O(e^{-c√t})` cusp-theta decay, and the weight-`1` Mellin package
-   `levelOneThetaWeakFEPair f : WeakFEPair ℂ`.
+   Petersson self-pairing positivity (`0 < levelOnePeterssonSelf f ↔ f ≠ 0`), continuity of
+   `levelOneThetaIntegral f` on `Ioi 0`, modular inversion `Φ_f(1 / t) = t • Φ_f(t)`
+   (`levelOneThetaIntegral_inv`), and supporting cusp-decay and sub-exponential comparison bounds
+   (`exists_petersson_self_exp_decay_levelOne`, `exp_neg_mul_sqrt_isBigO_rpow`).
 
 ## References
 

@@ -73,6 +73,7 @@ variable (C₁ : Type u₁) [Category.{v₁} C₁] [HasZeroObject C₁] [Preaddi
 /-- Thick triangulated subcategory `{(X₁, X₂) | IsZero X₁}` of `C₁ × C₂`. -/
 abbrev prodFstZeroIdeal : ObjectProperty (C₁ × C₂) :=
   ObjectProperty.inverseImage (IsZero (C := C₁)) (CategoryTheory.Prod.fst C₁ C₂)
+
 /-- Coordinate-projection Bousfield localization on `C₁ × C₂` killing `prodFstZeroIdeal C₁ C₂`. -/
 noncomputable def prodFstLocalization : BousfieldLocalization (prodFstZeroIdeal C₁ C₂) where
   coloc := { obj := fun X ↦ ((0 : C₁), X.2), map := fun f ↦ ((0 : (0 : C₁) ⟶ (0 : C₁)), f.2) }
@@ -87,12 +88,15 @@ noncomputable def prodFstLocalization : BousfieldLocalization (prodFstZeroIdeal 
     prod_triangle_distinguished (contractible_distinguished₁ X.1) (contractible_distinguished X.2)
   coloc_mem _ := isZero_zero C₁
   loc_mem _ _ _ hY := Prod.hom_ext (hY.eq_of_src _ _) ((isZero_zero C₂).eq_of_tgt _ _)
+
 /-- The colocalization of `X` under `prodFstLocalization C₁ C₂` is `(0, X.2)`. -/
 @[simp, grind =] lemma prodFstLocalization_coloc_obj (X : C₁ × C₂) :
     (prodFstLocalization C₁ C₂).coloc.obj X = ((0 : C₁), X.2) := rfl
+
 /-- The localization of `X` under `prodFstLocalization C₁ C₂` is `(X.1, 0)`. -/
 @[simp, grind =] lemma prodFstLocalization_loc_obj (X : C₁ × C₂) :
     (prodFstLocalization C₁ C₂).loc.obj X = (X.1, (0 : C₂)) := rfl
+
 /-- Positive smashing witness: in a product of monoidal pretriangulated categories with preadditive
 tensoring, `prodFstLocalization C₁ C₂` is smashing. -/
 instance instIsSmashingProdFstLocalization
@@ -100,6 +104,7 @@ instance instIsSmashingProdFstLocalization
     (prodFstLocalization C₁ C₂).IsSmashing where
   rightOrthogonal_tensor_loc_unit X _ _ hY :=
     Prod.hom_ext (hY.eq_of_src _ _) ((isZero_tensorRight (isZero_zero C₂) X.2).eq_of_tgt _ _)
+
 /-- Negative smashing witness on `[Nontrivial]` `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ`:
 under the cocartesian monoidal structure `monoidalOfHasFiniteCoproducts`, `prodFstLocalization` is
 not smashing because `prodFstZeroIdeal` is not closed under coproducts with `(0, 𝟙_)`. -/
@@ -146,22 +151,27 @@ variable (K₁ : Type u₁) [Category.{v₁} K₁]
 $K_1 \times K_2 \times K_3$. -/
 abbrev tripleZeroIdealZero : ObjectProperty (K₁ × K₂ × K₃) :=
   ObjectProperty.inverseImage (IsZero (C := K₁)) (CategoryTheory.Prod.fst K₁ (K₂ × K₃))
+
 /-- $\mathcal{K}_1' = \{(Y_1, 0, Y_3) \mid Y_1 \in K_1, Y_3 \in K_3\}$ on
 $K_1 \times K_2 \times K_3$. -/
 abbrev tripleZeroIdealAux : ObjectProperty (K₁ × K₂ × K₃) :=
   ObjectProperty.inverseImage
     (ObjectProperty.inverseImage (IsZero (C := K₂)) (CategoryTheory.Prod.fst K₂ K₃))
     (CategoryTheory.Prod.snd K₁ (K₂ × K₃))
+
 /-- $\mathcal{P}_1 = \{(0, 0, Y_3) \mid Y_3 \in K_3\}$ on $K_1 \times K_2 \times K_3$. -/
 abbrev tripleZeroIdealOne : ObjectProperty (K₁ × K₂ × K₃) :=
   tripleZeroIdealZero K₁ K₂ K₃ ⊓ tripleZeroIdealAux K₁ K₂ K₃
+
 /-- Exact intersection identity $\mathcal{P}_1 = \mathcal{P}_0 \cap \mathcal{K}_1'$. -/
 theorem tripleZeroIdealOne_eq_inf :
     tripleZeroIdealOne K₁ K₂ K₃ =
       tripleZeroIdealZero K₁ K₂ K₃ ⊓ tripleZeroIdealAux K₁ K₂ K₃ := rfl
+
 /-- Inclusion $\mathcal{P}_1 \subseteq \mathcal{P}_0$ on $K_1 \times K_2 \times K_3$. -/
 theorem tripleZeroIdealOne_le_zero :
     tripleZeroIdealOne K₁ K₂ K₃ ≤ tripleZeroIdealZero K₁ K₂ K₃ := inf_le_left
+
 /-- Chromatic fracture orthogonality hypothesis $\mathcal{P}_0^{\perp} \subseteq \mathcal{K}_1'$. -/
 theorem tripleZeroIdealZero_rightOrthogonal_le_aux
     [HasZeroMorphisms K₁] [HasZeroMorphisms K₂] [HasZeroMorphisms K₃]
@@ -198,6 +208,7 @@ noncomputable def tripleLocalizationZero :
   coloc_mem _ := isZero_zero K₁
   loc_mem _ _ _ hY := Prod.hom_ext (hY.eq_of_src _ _)
     (Prod.hom_ext ((isZero_zero K₂).eq_of_tgt _ _) ((isZero_zero K₃).eq_of_tgt _ _))
+
 /-- Coordinate-projection Bousfield localization $L_1(X_1, X_2, X_3) = (X_1, X_2, 0)$. -/
 @[simps coloc_obj loc_obj]
 noncomputable def tripleLocalizationOne :
@@ -216,6 +227,7 @@ noncomputable def tripleLocalizationOne :
   coloc_mem _ := ⟨isZero_zero K₁, isZero_zero K₂⟩
   loc_mem _ _ _ hY := Prod.hom_ext (hY.1.eq_of_src _ _)
     (Prod.hom_ext (hY.2.eq_of_src _ _) ((isZero_zero K₃).eq_of_tgt _ _))
+
 /-- Coordinate-projection localization $L_{\mathcal{K}_1'}(X_1, X_2, X_3) = (0, X_2, 0)$. -/
 @[simps coloc_obj loc_obj]
 noncomputable def tripleLocalizationAux :
@@ -234,6 +246,7 @@ noncomputable def tripleLocalizationAux :
   coloc_mem _ := isZero_zero K₂
   loc_mem _ _ _ hY := Prod.hom_ext ((isZero_zero K₁).eq_of_tgt _ _)
     (Prod.hom_ext (hY.eq_of_src _ _) ((isZero_zero K₃).eq_of_tgt _ _))
+
 /-- Vanishing $L_{\mathcal{K}_1'}(L_0 X) \simeq 0$ on $K_1 \times K_2 \times K_3$. -/
 theorem isZero_tripleAux_tripleZero (X : K₁ × K₂ × K₃) :
     IsZero ((tripleLocalizationAux K₁ K₂ K₃).loc.obj
@@ -241,6 +254,7 @@ theorem isZero_tripleAux_tripleZero (X : K₁ × K₂ × K₃) :
   rw [IsZero.iff_id_eq_zero]
   exact Prod.hom_ext ((isZero_zero K₁).eq_of_src _ _)
     (Prod.hom_ext ((isZero_zero K₂).eq_of_src _ _) ((isZero_zero K₃).eq_of_src _ _))
+
 /-- Vanishing $L_0(L_{\mathcal{K}_1'} X) \simeq 0$ on $K_1 \times K_2 \times K_3$. -/
 theorem isZero_tripleZero_tripleAux (X : K₁ × K₂ × K₃) :
     IsZero ((tripleLocalizationZero K₁ K₂ K₃).loc.obj
@@ -248,11 +262,13 @@ theorem isZero_tripleZero_tripleAux (X : K₁ × K₂ × K₃) :
   rw [IsZero.iff_id_eq_zero]
   exact Prod.hom_ext ((isZero_zero K₁).eq_of_src _ _)
     (Prod.hom_ext ((isZero_zero K₂).eq_of_src _ _) ((isZero_zero K₃).eq_of_src _ _))
+
 /-- Explicit computation $M_1(X_1, X_2, X_3) = C_0(L_1(X_1, X_2, X_3)) = (0, X_2, 0)$. -/
 theorem tripleMonochromatic_obj (X : K₁ × K₂ × K₃) :
     (BousfieldLocalization.monochromaticFunctor
       (tripleLocalizationOne K₁ K₂ K₃) (tripleLocalizationZero K₁ K₂ K₃)).obj X =
       ((0 : K₁), X.2.1, (0 : K₃)) := rfl
+
 /-- Whenever `¬ IsZero X.2.1`, $M_1(X_1, X_2, X_3) = (0, X_2, 0)$ is nonzero. -/
 theorem not_isZero_tripleMonochromatic_of_not_isZero {X : K₁ × K₂ × K₃} (hX₂ : ¬ IsZero X.2.1) :
     ¬ IsZero ((BousfieldLocalization.monochromaticFunctor
@@ -273,6 +289,7 @@ theorem periodicTripleMonochromatic_not_isZero :
         (PeriodicVectorCat ℚ))).obj
       ((0 : PeriodicVectorCat ℚ), 𝟙_ (PeriodicVectorCat ℚ), (0 : PeriodicVectorCat ℚ))) :=
   not_isZero_tripleMonochromatic_of_not_isZero _ _ _ (PeriodicVectorCat.not_isZero_unit ℚ)
+
 /-- Concrete `[Nontrivial]` negative/vanishing witness on `PeriodicVectorCat ℚ × PeriodicVectorCat ℚ
 × PeriodicVectorCat ℚ`: `(𝟙_, 0, 𝟙_)` is nonzero while its monochromatic layer is zero. -/
 theorem periodicTripleMonochromatic_isZero :

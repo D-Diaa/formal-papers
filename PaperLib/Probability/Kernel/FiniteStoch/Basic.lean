@@ -63,10 +63,13 @@ namespace FinStoch
 @[coe] abbrev toType (X : FinStoch.{u}) : Type u := X.toMatNNRealObj.carrier
 
 instance instCoeSort : CoeSort FinStoch.{u} (Type u) where coe := toType
+
 @[instance_reducible] instance instFintype (X : FinStoch.{u}) : Fintype X :=
   X.toMatNNRealObj.fintype
+
 @[instance_reducible] instance instDecidableEq (X : FinStoch.{u}) : DecidableEq X :=
   X.toMatNNRealObj.decidableEq
+
 instance instNonempty (X : FinStoch.{u}) : Nonempty X := X.toMatNNRealObj.nonempty
 
 /-- Construct an object of `FinStoch` from a finite nonempty type with decidable equality. -/
@@ -108,6 +111,7 @@ instance instCategory : Category.{u} FinStoch.{u} where
   assoc f g h := toMat_injective (Category.assoc f.toMat g.toMat h.toMat)
 
 @[simp] lemma id_toMat (X : FinStoch.{u}) : (𝟙 X : X ⟶ X).toMat = 𝟙 X.toMatNNRealObj := rfl
+
 @[simp] lemma comp_toMat {X Y Z : FinStoch.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toMat = f.toMat ≫ g.toMat := rfl
 
@@ -127,6 +131,7 @@ lemma comp_val {X Y Z : FinStoch.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (z : Z) (x : X
   map_comp _ _ := rfl
 
 @[simp] lemma toMatNNReal_obj (X : FinStoch.{u}) : toMatNNReal.obj X = X.toMatNNRealObj := rfl
+
 @[simp] lemma toMatNNReal_map {X Y : FinStoch.{u}} (f : X ⟶ Y) :
     toMatNNReal.map f = f.toMat := rfl
 
@@ -177,9 +182,12 @@ theorem mem_colStochastic {X : FinStoch.{u}} (f : X ⟶ X) :
 
 @[simp] lemma endEquivColStochastic_apply (X : FinStoch.{u}) (f : X ⟶ X) :
     (endEquivColStochastic X f).1 = f.toMat.val := rfl
+
 @[simp] lemma endEquivColStochastic_symm_toMat (X : FinStoch.{u})
     (M : Matrix.colStochastic ℝ≥0 X) : ((endEquivColStochastic X).symm M).toMat.val = M.1 := rfl
+
 lemma endEquivColStochastic_id (X : FinStoch.{u}) : endEquivColStochastic X (𝟙 X) = 1 := rfl
+
 lemma endEquivColStochastic_comp {X : FinStoch.{u}} (f g : X ⟶ X) :
     (endEquivColStochastic X (f ≫ g)).1 =
       (endEquivColStochastic X g * endEquivColStochastic X f).1 := rfl
@@ -188,6 +196,7 @@ section KernelBridge
 
 /-- Discrete measurable space on objects of `FinStoch`. -/
 local instance instDiscreteMeasurableFinStoch (X : FinStoch.{u}) : MeasurableSpace X := ⊤
+
 /-- Discrete measurable space instance on objects of `FinStoch`. -/
 local instance instDiscreteMeasurableSpaceFinStoch (X : FinStoch.{u}) :
     DiscreteMeasurableSpace X := ⟨fun _ ↦ trivial⟩
@@ -257,6 +266,7 @@ noncomputable def equivMarkovKernel (X Y : FinStoch.{u}) :
 
 @[simp] lemma equivMarkovKernel_apply {X Y : FinStoch.{u}} (f : X ⟶ Y) :
     (equivMarkovKernel X Y f).1 = f.toKernel := by simp [equivMarkovKernel]
+
 @[simp] lemma equivMarkovKernel_symm_apply {X Y : FinStoch.{u}}
     (κ : {κ : @ProbabilityTheory.Kernel X Y ⊤ ⊤ // @IsMarkovKernel X Y ⊤ ⊤ κ}) :
     (equivMarkovKernel X Y).symm κ = @ofKernel X Y κ.1 κ.2 := by simp [equivMarkovKernel]
@@ -286,6 +296,7 @@ open MonoidalCategory BraidedCategory CopyDiscardCategory
 
 @[simp] lemma isoOfEquiv_hom_toMat {X Y : FinStoch.{u}} (e : X ≃ Y) :
     (isoOfEquiv e).hom.toMat = MatNNReal.ofEquiv e := rfl
+
 @[simp] lemma isoOfEquiv_inv_toMat {X Y : FinStoch.{u}} (e : X ≃ Y) :
     (isoOfEquiv e).inv.toMat = MatNNReal.ofEquiv e.symm := rfl
 
@@ -323,23 +334,33 @@ instance instUniqueUnit : Unique (𝟙_ FinStoch.{u}) := inferInstanceAs (Unique
 
 @[simp] lemma tensorObj_toMat (X Y : FinStoch.{u}) :
     (X ⊗ Y).toMatNNRealObj = X.toMatNNRealObj ⊗ Y.toMatNNRealObj := rfl
+
 @[simp] lemma tensorUnit_toMat : (𝟙_ FinStoch.{u}).toMatNNRealObj = 𝟙_ MatNNReal.{u} := rfl
+
 @[simp] lemma tensorHom_toMat {X₁ Y₁ X₂ Y₂ : FinStoch.{u}} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).toMat = f.toMat ⊗ₘ g.toMat := rfl
+
 @[simp] lemma whiskerLeft_toMat (X : FinStoch.{u}) {Y₁ Y₂ : FinStoch.{u}} (g : Y₁ ⟶ Y₂) :
     (X ◁ g).toMat = X.toMatNNRealObj ◁ g.toMat := rfl
+
 @[simp] lemma whiskerRight_toMat {X₁ X₂ : FinStoch.{u}} (f : X₁ ⟶ X₂) (Y : FinStoch.{u}) :
     (f ▷ Y).toMat = f.toMat ▷ Y.toMatNNRealObj := rfl
+
 @[simp] lemma associator_hom_toMat (X Y Z : FinStoch.{u}) :
     (α_ X Y Z).hom.toMat = (α_ X.toMatNNRealObj Y.toMatNNRealObj Z.toMatNNRealObj).hom := rfl
+
 @[simp] lemma associator_inv_toMat (X Y Z : FinStoch.{u}) :
     (α_ X Y Z).inv.toMat = (α_ X.toMatNNRealObj Y.toMatNNRealObj Z.toMatNNRealObj).inv := rfl
+
 @[simp] lemma leftUnitor_hom_toMat (X : FinStoch.{u}) :
     (λ_ X).hom.toMat = (λ_ X.toMatNNRealObj).hom := rfl
+
 @[simp] lemma leftUnitor_inv_toMat (X : FinStoch.{u}) :
     (λ_ X).inv.toMat = (λ_ X.toMatNNRealObj).inv := rfl
+
 @[simp] lemma rightUnitor_hom_toMat (X : FinStoch.{u}) :
     (ρ_ X).hom.toMat = (ρ_ X.toMatNNRealObj).hom := rfl
+
 @[simp] lemma rightUnitor_inv_toMat (X : FinStoch.{u}) :
     (ρ_ X).inv.toMat = (ρ_ X.toMatNNRealObj).inv := rfl
 
@@ -375,6 +396,7 @@ instance instBraidedCategory : BraidedCategory FinStoch.{u} where
 
 @[simp] lemma braiding_hom_toMat (X Y : FinStoch.{u}) :
     (β_ X Y).hom.toMat = (β_ X.toMatNNRealObj Y.toMatNNRealObj).hom := rfl
+
 @[simp] lemma braiding_inv_toMat (X Y : FinStoch.{u}) :
     (β_ X Y).inv.toMat = (β_ X.toMatNNRealObj Y.toMatNNRealObj).inv := rfl
 
@@ -467,9 +489,11 @@ lemma toCopyDiscardCategory_eq :
 open ComonObj in
 @[simp] lemma comul_toMat (X : FinStoch.{u}) :
     (Δ[X] : X ⟶ X ⊗ X).toMat = Δ[X.toMatNNRealObj] := rfl
+
 open ComonObj in
 @[simp] lemma counit_toMat (X : FinStoch.{u}) :
     (ε[X] : X ⟶ 𝟙_ FinStoch.{u}).toMat = ε[X.toMatNNRealObj] := rfl
+
 @[simp] lemma uniform_toMat (X : FinStoch.{u}) :
     (CDUCategory.uniform X : 𝟙_ FinStoch.{u} ⟶ X).toMat =
       CDUCategory.uniform X.toMatNNRealObj := rfl
@@ -478,9 +502,12 @@ instance instMonoidalToMatNNReal : toMatNNReal.{u}.Monoidal where
   ε := 𝟙 (𝟙_ MatNNReal.{u}); η := 𝟙 (𝟙_ MatNNReal.{u}); μ _ _ := 𝟙 _; δ _ _ := 𝟙 _
 
 @[simp] lemma toMatNNReal_ε : Functor.LaxMonoidal.ε toMatNNReal.{u} = 𝟙 _ := rfl
+
 @[simp] lemma toMatNNReal_η : Functor.OplaxMonoidal.η toMatNNReal.{u} = 𝟙 _ := rfl
+
 @[simp] lemma toMatNNReal_μ (X Y : FinStoch.{u}) :
     Functor.LaxMonoidal.μ toMatNNReal.{u} X Y = 𝟙 _ := rfl
+
 @[simp] lemma toMatNNReal_δ (X Y : FinStoch.{u}) :
     Functor.OplaxMonoidal.δ toMatNNReal.{u} X Y = 𝟙 _ := rfl
 
@@ -508,6 +535,7 @@ noncomputable def stateEquivPMF (X : FinStoch.{u}) : (𝟙_ FinStoch.{u} ⟶ X) 
 @[simp] lemma stateEquivPMF_apply (X : FinStoch.{u}) (ω : 𝟙_ FinStoch.{u} ⟶ X) (x : X) :
     stateEquivPMF X ω x = (ω.toMat.val x PUnit.unit : ℝ≥0∞) := by
   simp [stateEquivPMF, PMF.ofFintype_apply]
+
 @[simp] lemma stateEquivPMF_symm_val (X : FinStoch.{u}) (p : PMF X) (x : X)
     (u : ↥(𝟙_ FinStoch.{u})) :
     ((stateEquivPMF X).symm p).toMat.val x u = (p x).toNNReal := by

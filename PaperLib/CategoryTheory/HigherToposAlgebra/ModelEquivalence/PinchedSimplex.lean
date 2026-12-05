@@ -7,15 +7,15 @@ public import TauCeti.AlgebraicTopology.Quasicategory.RightMappingSpace
 public import TauCeti.AlgebraicTopology.SimplicialSet.PrismRealization
 
 /-!
-# The Pinched-Simplex Adjunction `pinchedLeft ⊣ pinchedRight`
+# The Pinched Simplex and Right Mapping Space Functor
 
 This file constructs the cosimplicial pinched simplex
-`pinchedSimplex : SimplexCategory ⥤ SSet.{u}`,
-the natural projection `pinchedSimplexProj : pinchedSimplex ⟶ SSet.stdSimplex` (showing each
-component is a Kan–Quillen weak equivalence), the functor
-`pinchedRight.obj K := Hom^R_{N_Δ(twoObjCat K)}(src, tgt)`, the natural isomorphism
-`pinchedRightIsoRestrictedULiftYoneda`, the left adjoint `pinchedLeft ⊣ pinchedRight`, and the
-induced natural transformation `pinchedLeftToId : pinchedLeft ⟶ 𝟭 SSet.{u}`.
+`pinchedSimplex : SimplexCategory ⥤ SSet.{u}`, the natural projection
+`pinchedSimplexProj : pinchedSimplex ⟶ SSet.stdSimplex` (showing each component is a
+Kan–Quillen weak equivalence in `weakEquivalence_pinchedSimplexProj`), the functor
+`pinchedRight : SSet.{u} ⥤ SSet.{u}` sending `K` to `Hom^R_{N_Δ(twoObjCat K)}(src, tgt)`,
+and the natural isomorphism `pinchedRightIsoRestrictedULiftYoneda` identifying
+`Presheaf.restrictedULiftYoneda pinchedSimplex` with `pinchedRight`.
 -/
 
 public section

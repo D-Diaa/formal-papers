@@ -75,41 +75,51 @@ theorem isSubsolutionOn_def (Ω : Set E) (F : E → ℝ → E → (E →L[ℝ] E
     IsSubsolutionOn Ω F u = (∀ x ∈ Ω, ∀ φ : E → ℝ, ContDiffAt ℝ 2 φ x →
       TauCeti.PDE.TouchesFromAboveOn Ω u φ x →
         F x (u x) (∇ φ x) (TauCeti.hessianOperator φ x) ≤ 0) := rfl
+
 /-- Definitional unfolding of `Viscosity.IsSupersolutionOn`. -/
 theorem isSupersolutionOn_def (Ω : Set E) (F : E → ℝ → E → (E →L[ℝ] E) → ℝ) (u : E → ℝ) :
     IsSupersolutionOn Ω F u = (∀ x ∈ Ω, ∀ φ : E → ℝ, ContDiffAt ℝ 2 φ x →
       TauCeti.PDE.TouchesFromBelowOn Ω u φ x →
         0 ≤ F x (u x) (∇ φ x) (TauCeti.hessianOperator φ x)) := rfl
+
 /-- Definitional unfolding of `Viscosity.IsSolutionOn`. -/
 theorem isSolutionOn_def (Ω : Set E) (F : E → ℝ → E → (E →L[ℝ] E) → ℝ) (u : E → ℝ) :
     IsSolutionOn Ω F u = (IsSubsolutionOn Ω F u ∧ IsSupersolutionOn Ω F u) := rfl
+
 @[simp, grind =]
 theorem isSubsolutionOn_iff {Ω : Set E} {F : E → ℝ → E → (E →L[ℝ] E) → ℝ} {u : E → ℝ} :
     IsSubsolutionOn Ω F u ↔ ∀ x ∈ Ω, ∀ φ : E → ℝ, ContDiffAt ℝ 2 φ x →
       TauCeti.PDE.TouchesFromAboveOn Ω u φ x →
         F x (u x) (∇ φ x) (TauCeti.hessianOperator φ x) ≤ 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isSupersolutionOn_iff {Ω : Set E} {F : E → ℝ → E → (E →L[ℝ] E) → ℝ} {u : E → ℝ} :
     IsSupersolutionOn Ω F u ↔ ∀ x ∈ Ω, ∀ φ : E → ℝ, ContDiffAt ℝ 2 φ x →
       TauCeti.PDE.TouchesFromBelowOn Ω u φ x →
         0 ≤ F x (u x) (∇ φ x) (TauCeti.hessianOperator φ x) := Iff.rfl
+
 @[simp, grind =]
 theorem isSolutionOn_iff {Ω : Set E} {F : E → ℝ → E → (E →L[ℝ] E) → ℝ} {u : E → ℝ} :
     IsSolutionOn Ω F u ↔ IsSubsolutionOn Ω F u ∧ IsSupersolutionOn Ω F u := Iff.rfl
+
 private lemma hessianOperator_neg (f : E → ℝ) (x : E) :
     TauCeti.hessianOperator (-f) x = -TauCeti.hessianOperator f x := by
   rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient,
     show ∇ (-f) = -∇ f from funext fun _ ↦ TauCeti.gradient_neg, fderiv_neg]
+
 private lemma gradient_const_mul (c : ℝ) (f : E → ℝ) (x : E) :
     ∇ (fun y ↦ c * f y) x = c • ∇ f x := by
   rw [show (fun y ↦ c * f y) = c • f from rfl, TauCeti.gradient_const_smul, conj_trivial]
+
 private lemma hessianOperator_const_mul (c : ℝ) (f : E → ℝ) (x : E) :
     TauCeti.hessianOperator (fun y ↦ c * f y) x = c • TauCeti.hessianOperator f x := by
   rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient,
     show ∇ (fun y ↦ c * f y) = c • ∇ f from funext fun y ↦ gradient_const_mul c f y,
     fderiv_const_smul_field]; rfl
+
 private lemma gradient_add_const (f : E → ℝ) (c : ℝ) (x : E) :
     ∇ (fun y ↦ f y + c) x = ∇ f x := by simp only [gradient, fderiv_add_const]
+
 private lemma hessianOperator_add_const (f : E → ℝ) (c : ℝ) (x : E) :
     TauCeti.hessianOperator (fun y ↦ f y + c) x = TauCeti.hessianOperator f x := by
   rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient,

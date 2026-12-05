@@ -64,6 +64,7 @@ $\chi^\mu(\sigma^{-1}) = \chi^\mu(\sigma)$. -/
 theorem spechtChar_inv {n : ℕ} (μ : n.Partition) (σ : Equiv.Perm (Fin n)) :
     spechtChar μ σ⁻¹ = spechtChar μ σ :=
   spechtChar_eq_of_partition_eq μ (Nat.Partition.ext (Equiv.Perm.parts_partition_inv σ))
+
 /-- Unnormalized row orthogonality of the integer Specht characters summed over $\mathfrak{S}_n$:
 $\sum_{\sigma \in \mathfrak{S}_n} \chi^\mu(\sigma) \chi^\nu(\sigma) = n!\, \delta_{\mu, \nu}$. -/
 theorem sum_mul_spechtChar {n : ℕ} (μ ν : n.Partition) :
@@ -88,40 +89,49 @@ variable {ι R : Type*} [Fintype ι] [CommSemiring R]
 \prod_{i \in \iota} A_{\sigma(i), i}$ over a commutative semiring $R$. -/
 noncomputable def immanant (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) : R :=
   ∑ᶠ σ : Equiv.Perm ι, χ σ * ∏ i : ι, A (σ i) i
+
 /-- Definitional unfolding of `Matrix.immanant` as a finite sum over `Equiv.Perm ι`. -/
 theorem immanant_def (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant χ A = ∑ᶠ σ : Equiv.Perm ι, χ σ * ∏ i : ι, A (σ i) i := (rfl)
+
 /-- `Finset.univ` sum formula for `Matrix.immanant` when `[DecidableEq ι]` is available. -/
 theorem immanant_eq_sum [DecidableEq ι] (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant χ A = ∑ σ : Equiv.Perm ι, χ σ * ∏ i : ι, A (σ i) i := by
   rw [immanant_def, finsum_eq_sum_of_fintype]
+
 /-- The $\chi$-immanant of the constant-one weight $\sigma \mapsto 1$ equals $\mathrm{perm}(A)$. -/
 @[simp, grind =]
 theorem immanant_const_one_eq_permanent [DecidableEq ι] (A : Matrix ι ι R) :
     Matrix.immanant (fun _ ↦ (1 : R)) A = A.permanent := by
   simp [immanant_eq_sum, Matrix.permanent]
+
 /-- The $\chi$-immanant of the zero weight function vanishes. -/
 @[simp]
 theorem immanant_zero_left (A : Matrix ι ι R) :
     Matrix.immanant (0 : Equiv.Perm ι → R) A = 0 := by classical simp [immanant_eq_sum]
+
 /-- Additivity of `Matrix.immanant` in the weight function $\chi$. -/
 theorem immanant_add_left (χ₁ χ₂ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant (χ₁ + χ₂) A = Matrix.immanant χ₁ A + Matrix.immanant χ₂ A := by
   classical simp only [immanant_eq_sum, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `Matrix.immanant` in the weight function $\chi$. -/
 theorem immanant_smul_left (c : R) (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant (c • χ) A = c * Matrix.immanant χ A := by
   classical simp only [immanant_eq_sum, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+
 /-- Bundled $R$-linear functional sending $\chi : \mathrm{Perm}(\iota) \to R$ to
 $\mathrm{Imm}_\chi(A)$. -/
 noncomputable def immanantLinear (A : Matrix ι ι R) : (Equiv.Perm ι → R) →ₗ[R] R where
   toFun χ := Matrix.immanant χ A
   map_add' χ₁ χ₂ := immanant_add_left χ₁ χ₂ A
   map_smul' c χ := by rw [immanant_smul_left, RingHom.id_apply, smul_eq_mul]
+
 /-- Applying `Matrix.immanantLinear A` to $\chi$ evaluates `Matrix.immanant χ A`. -/
 @[simp, grind =]
 theorem immanantLinear_apply (A : Matrix ι ι R) (χ : Equiv.Perm ι → R) :
     Matrix.immanantLinear A χ = Matrix.immanant χ A := (rfl)
+
 /-- Homogeneous scaling: $\mathrm{Imm}_\chi(c A) = c^{\lvert\iota\rvert} \mathrm{Imm}_\chi(A)$. -/
 @[simp, grind =]
 theorem immanant_smul_right (χ : Equiv.Perm ι → R) (c : R) (A : Matrix ι ι R) :
@@ -130,11 +140,13 @@ theorem immanant_smul_right (χ : Equiv.Perm ι → R) (c : R) (A : Matrix ι ι
   simp only [immanant_eq_sum, Matrix.smul_apply, smul_eq_mul, Finset.prod_mul_distrib,
     Finset.prod_const, Finset.card_univ, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ ↦ by ring
+
 /-- On an empty index type $\iota$, $\mathrm{Imm}_\chi(A) = \chi(1)$. -/
 @[simp]
 theorem immanant_isEmpty [IsEmpty ι] (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant χ A = χ 1 := by
   classical rw [immanant_eq_sum, Fintype.sum_subsingleton _ 1]; simp
+
 /-- On a nonempty index type $\iota$, the $\chi$-immanant of the zero matrix vanishes. -/
 @[simp, grind =]
 theorem immanant_zero_right [Nonempty ι] (χ : Equiv.Perm ι → R) :
@@ -144,6 +156,7 @@ theorem immanant_zero_right [Nonempty ι] (χ : Equiv.Perm ι → R) :
   rw [immanant_eq_sum]
   exact Finset.sum_eq_zero fun σ _ ↦ by
     rw [Finset.prod_eq_zero (Finset.mem_univ i₀) rfl, mul_zero]
+
 /-- Transpose identity: $\mathrm{Imm}_\chi(A^{\mathsf{T}}) =
 \mathrm{Imm}_{\sigma \mapsto \chi(\sigma^{-1})}(A)$. -/
 theorem immanant_transpose (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
@@ -156,6 +169,7 @@ theorem immanant_transpose (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
   congr 1
   exact (Equiv.prod_comp σ (fun i ↦ Aᵀ (σ⁻¹ i) i)).symm.trans
     (Finset.prod_congr rfl fun i _ ↦ by simp)
+
 /-- Diagonal evaluation: $\mathrm{Imm}_\chi(\mathrm{diag}(d)) = \chi(1) \prod_{i \in \iota} d_i$. -/
 @[simp, grind =]
 theorem immanant_diagonal [DecidableEq ι] (χ : Equiv.Perm ι → R) (d : ι → R) :
@@ -171,11 +185,13 @@ theorem immanant_diagonal [DecidableEq ι] (χ : Equiv.Perm ι → R) (d : ι �
         (Matrix.diagonal_apply_ne d hi₀)
     rw [hzero, mul_zero]
   · exact fun h1 ↦ False.elim (h1 (Finset.mem_univ 1))
+
 /-- Identity-matrix evaluation: $\mathrm{Imm}_\chi(I) = \chi(1)$. -/
 @[simp, grind =]
 theorem immanant_one [DecidableEq ι] (χ : Equiv.Perm ι → R) :
     Matrix.immanant χ (1 : Matrix ι ι R) = χ 1 := by
   rw [← Matrix.diagonal_one, immanant_diagonal, Finset.prod_const_one, mul_one]
+
 /-- Simultaneous row-and-column permutation invariance under $\forall \sigma,\;
 \chi(\tau \sigma \tau^{-1}) = \chi(\sigma)$. -/
 theorem immanant_submatrix_same {χ : Equiv.Perm ι → R} {τ : Equiv.Perm ι}
@@ -201,10 +217,12 @@ variable {ι R : Type*} [Fintype ι] [CommRing R]
 theorem immanant_sign_eq_det [DecidableEq ι] (A : Matrix ι ι R) :
     Matrix.immanant (fun σ ↦ (Equiv.Perm.sign σ : R)) A = A.det := by
   rw [immanant_eq_sum, Matrix.det_apply']
+
 /-- Negation linearity of `Matrix.immanant` in the weight function $\chi$. -/
 theorem immanant_neg_left (χ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant (-χ) A = -Matrix.immanant χ A := by
   rw [← immanantLinear_apply, map_neg, immanantLinear_apply]
+
 /-- Subtraction linearity of `Matrix.immanant` in the weight function $\chi$. -/
 theorem immanant_sub_left (χ₁ χ₂ : Equiv.Perm ι → R) (A : Matrix ι ι R) :
     Matrix.immanant (χ₁ - χ₂) A = Matrix.immanant χ₁ A - Matrix.immanant χ₂ A := by
@@ -217,15 +235,18 @@ variable {n : ℕ} {R : Type*} [CommRing R]
 a partition $\mu \vdash n$ over a commutative ring $R$. -/
 noncomputable def spechtImmanant (μ : n.Partition) (A : Matrix (Fin n) (Fin n) R) : R :=
   Matrix.immanant (fun σ ↦ (TauCeti.spechtChar μ σ : R)) A
+
 /-- Definitional unfolding of `Matrix.spechtImmanant` in terms of `Matrix.immanant`. -/
 theorem spechtImmanant_def (μ : n.Partition) (A : Matrix (Fin n) (Fin n) R) :
     Matrix.spechtImmanant μ A =
       Matrix.immanant (fun σ ↦ (TauCeti.spechtChar μ σ : R)) A := (rfl)
+
 /-- Explicit sum expansion of `Matrix.spechtImmanant` over $\mathfrak{S}_n$. -/
 theorem spechtImmanant_eq_sum (μ : n.Partition) (A : Matrix (Fin n) (Fin n) R) :
     Matrix.spechtImmanant μ A =
       ∑ σ : Equiv.Perm (Fin n), (TauCeti.spechtChar μ σ : R) * ∏ i : Fin n, A (σ i) i := by
   rw [spechtImmanant_def, immanant_eq_sum]
+
 /-- At the one-row partition $(n)$, the Specht immanant equals the permanent. -/
 @[simp, grind =]
 theorem spechtImmanant_indiscrete (A : Matrix (Fin n) (Fin n) R) :
@@ -237,6 +258,7 @@ theorem spechtImmanant_indiscrete (A : Matrix (Fin n) (Fin n) R) :
 theorem spechtImmanant_ones (A : Matrix (Fin n) (Fin n) R) :
     Matrix.spechtImmanant (TauCeti.Nat.Partition.ones n) A = A.det := by
   simp [spechtImmanant_def, TauCeti.spechtChar_ones]
+
 /-- Homogeneous scaling of `Matrix.spechtImmanant`:
 $\mathrm{Imm}^\mu(c A) = c^n \mathrm{Imm}^\mu(A)$. -/
 @[simp, grind =]
@@ -304,6 +326,7 @@ noncomputable def blockOnes (R : Type*) [Zero R] [One R] {ι κ : Type*} (b : ι
 theorem blockOnes_def (R : Type*) [Zero R] [One R] {ι κ : Type*} (b : ι → κ) :
     Matrix.blockOnes R b =
       Matrix.of fun i j ↦ by classical exact if b i = b j then 1 else 0 := (rfl)
+
 /-- Entry evaluation of `Matrix.blockOnes`: `1` if `b i = b j` and `0` otherwise. -/
 @[simp, grind =]
 theorem blockOnes_apply {R : Type*} [Zero R] [One R] {ι κ : Type*} (b : ι → κ) (i j : ι)
@@ -320,6 +343,7 @@ theorem blockOnes_apply_of_eq {R : Type*} [Zero R] [One R] {ι κ : Type*}
 theorem blockOnes_apply_of_ne {R : Type*} [Zero R] [One R] {ι κ : Type*}
     {b : ι → κ} {i j : ι} (h : b i ≠ b j) : Matrix.blockOnes R b i j = 0 := by
   classical simp [h]
+
 /-- Every block-indicator matrix `Matrix.blockOnes R b` is symmetric. -/
 @[simp, grind =]
 theorem transpose_blockOnes (R : Type*) [Zero R] [One R] {ι κ : Type*} (b : ι → κ) :
@@ -718,6 +742,7 @@ theorem spechtColGeIdempotent_def (K : Type*) [CommRing K] [Algebra ℚ K] (r c 
       ∑ μ ∈ Finset.univ.filter (fun μ : ((r - 1) * (c - 1) + 1).Partition ↦
           r ≤ (YoungDiagram.ofPartition μ).colLen 0),
         spechtCentralIdempotent K μ := (rfl)
+
 /-- Any $\mathbb{Q}$-algebra homomorphism $f : K \to_{\mathbb{Q}} L$ transports
 `spechtColGeIdempotent K r c` to `spechtColGeIdempotent L r c`. -/
 @[simp, grind =]
@@ -744,6 +769,7 @@ theorem spechtRowGeCompIdempotent_def (K : Type*) [CommRing K] [Algebra ℚ K] (
           (YoungDiagram.ofPartition μ).colLen 0 < r ∧
             c ≤ (YoungDiagram.ofPartition μ).rowLen 0),
         spechtCentralIdempotent K μ := (rfl)
+
 /-- Any $\mathbb{Q}$-algebra homomorphism $f : K \to_{\mathbb{Q}} L$ transports
 `spechtRowGeCompIdempotent K r c` to `spechtRowGeCompIdempotent L r c`. -/
 @[simp, grind =]

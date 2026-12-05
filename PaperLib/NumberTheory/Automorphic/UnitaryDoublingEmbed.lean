@@ -47,20 +47,25 @@ section HermitianForms
 
 /-- Predicate asserting that a ring endomorphism $\sigma : E \to E$ is involutive. -/
 def IsInvolutiveAuto {E : Type*} [CommRing E] (σ : E →+* E) : Prop := ∀ x : E, σ (σ x) = x
+
 /-- The identity ring endomorphism and complex conjugation are involutive automorphisms. -/
 theorem isInvolutiveAuto_examples (E : Type*) [CommRing E] :
     IsInvolutiveAuto (RingHom.id E) ∧ IsInvolutiveAuto (starRingEnd ℂ) :=
   ⟨fun _ => rfl, fun z => star_star z⟩
+
 /-- The $\sigma$-conjugate transpose $X^\dagger$ of an $n \times k$ matrix $X$ over $E$. -/
 def udeDagger {n k E : Type*} [CommRing E] (σ : E →+* E) (X : Matrix n k E) : Matrix k n E :=
   X.transpose.map σ
+
 /-- Entrywise evaluation of `udeDagger`. -/
 @[scoped simp]
 theorem udeDagger_apply {n k E : Type*} [CommRing E] (σ : E →+* E) (X : Matrix n k E) (i : k)
     (j : n) : udeDagger σ X i j = σ (X j i) := rfl
+
 /-- `udeDagger` maps the zero matrix to zero. -/
 @[scoped simp] theorem udeDagger_zero {n k E : Type*} [CommRing E] (σ : E →+* E) :
     udeDagger σ (0 : Matrix n k E) = 0 := Matrix.ext fun _ _ => map_zero σ
+
 /-- `udeDagger` fixes the identity matrix. -/
 @[scoped simp] theorem udeDagger_one {n E : Type*} [DecidableEq n] [CommRing E] (σ : E →+* E) :
     udeDagger σ (1 : Matrix n n E) = 1 := Matrix.ext fun i j => by
@@ -68,10 +73,12 @@ theorem udeDagger_apply {n k E : Type*} [CommRing E] (σ : E →+* E) (X : Matri
   · subst hij
     simp [udeDagger]
   · simp [udeDagger, Matrix.one_apply_ne hij]
+
 /-- Compatibility of `udeDagger` with matrix negation. -/
 @[scoped simp]
 theorem udeDagger_neg {n k E : Type*} [CommRing E] (σ : E →+* E) (X : Matrix n k E) :
     udeDagger σ (-X) = -udeDagger σ X := Matrix.ext fun i j => map_neg σ (X j i)
+
 /-- Additivity, subtraction compatibility, and $\sigma$-semilinearity of `udeDagger`. -/
 theorem udeDagger_linear {n k E : Type*} [CommRing E] (σ : E →+* E) (c : E) (X Y : Matrix n k E) :
     udeDagger σ (X + Y) = udeDagger σ X + udeDagger σ Y ∧
@@ -79,20 +86,24 @@ theorem udeDagger_linear {n k E : Type*} [CommRing E] (σ : E →+* E) (c : E) (
       udeDagger σ (c • X) = σ c • udeDagger σ X :=
   ⟨Matrix.ext fun i j => map_add σ (X j i) (Y j i), Matrix.ext fun i j => map_sub σ (X j i) (Y j i),
     Matrix.ext fun i j => map_mul σ c (X j i)⟩
+
 /-- Anti-multiplicativity of `udeDagger`: $(X Y)^\dagger = Y^\dagger X^\dagger$. -/
 theorem udeDagger_mul {n k l E : Type*} [Fintype k] [CommRing E] (σ : E →+* E)
     (X : Matrix n k E) (Y : Matrix k l E) :
     udeDagger σ (X * Y) = udeDagger σ Y * udeDagger σ X := Matrix.ext fun i j => by
   simp only [udeDagger_apply, Matrix.mul_apply, map_sum, map_mul]
   exact Finset.sum_congr rfl fun a _ => mul_comm (σ (X j a)) (σ (Y a i))
+
 /-- Involutive property $(X^\dagger)^\dagger = X$ when $\sigma$ is involutive. -/
 theorem udeDagger_udeDagger {n k E : Type*} [CommRing E] {σ : E →+* E}
     (hσ : IsInvolutiveAuto σ) (X : Matrix n k E) : udeDagger σ (udeDagger σ X) = X :=
   Matrix.ext fun i j => hσ (X i j)
+
 /-- Determinant identity $\det(A^\dagger) = \sigma(\det A)$. -/
 theorem det_udeDagger {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
     (σ : E →+* E) (A : Matrix n n E) : (udeDagger σ A).det = σ A.det :=
   (σ.map_det A.transpose).symm.trans (congr_arg σ A.det_transpose)
+
 /-- Block transpose formula for `udeDagger` on $2 \times 2$ block matrices. -/
 theorem udeDagger_fromBlocks {n₁ n₂ k₁ k₂ E : Type*} [CommRing E] (σ : E →+* E)
     (A : Matrix n₁ k₁ E) (B : Matrix n₁ k₂ E) (C : Matrix n₂ k₁ E) (D : Matrix n₂ k₂ E) :
@@ -100,17 +111,21 @@ theorem udeDagger_fromBlocks {n₁ n₂ k₁ k₂ E : Type*} [CommRing E] (σ : 
       Matrix.fromBlocks (udeDagger σ A) (udeDagger σ C) (udeDagger σ B) (udeDagger σ D) := by
   rw [udeDagger, Matrix.fromBlocks_transpose, Matrix.fromBlocks_map]
   rfl
+
 /-- Predicate asserting that a square matrix $H$ is $\sigma$-Hermitian ($H^\dagger = H$). -/
 def IsUdeHermitian {n E : Type*} [CommRing E] (σ : E →+* E) (H : Matrix n n E) : Prop :=
   udeDagger σ H = H
+
 /-- Predicate asserting that $X$ is $\sigma$-skew-Hermitian ($X^\dagger = -X$). -/
 def IsUdeSkewHermitian {n E : Type*} [CommRing E] (σ : E →+* E) (X : Matrix n n E) : Prop :=
   udeDagger σ X = -X
+
 /-- Negating a matrix preserves `IsUdeHermitian`. -/
 @[scoped simp]
 theorem isUdeHermitian_neg_iff {n E : Type*} [CommRing E] (σ : E →+* E) (H : Matrix n n E) :
     IsUdeHermitian σ (-H) ↔ IsUdeHermitian σ H := by
   simp only [IsUdeHermitian, udeDagger_neg, neg_inj]
+
 /-- Canonical $\sigma$-Hermitian and skew-Hermitian matrices: $I_n$, $0$, and $X - X^\dagger$. -/
 theorem udeHermitian_basic {n E : Type*} [DecidableEq n] [CommRing E] {σ : E →+* E}
     (hσ : IsInvolutiveAuto σ) (X : Matrix n n E) :
@@ -119,9 +134,11 @@ theorem udeHermitian_basic {n E : Type*} [DecidableEq n] [CommRing E] {σ : E �
   ⟨udeDagger_one σ, by rw [IsUdeSkewHermitian, udeDagger_zero, neg_zero], by
     rw [IsUdeSkewHermitian, (udeDagger_linear σ 0 X (udeDagger σ X)).2.1,
       udeDagger_udeDagger hσ, neg_sub]⟩
+
 /-- The $\sigma$-sesquilinear pairing $\langle v, w \rangle_H = \sum_i \sigma(v_i) (H w)_i$. -/
 def udeHermPairing {n E : Type*} [Fintype n] [CommRing E] (σ : E →+* E)
     (H : Matrix n n E) (v w : n → E) : E := dotProduct (σ ∘ v) (H.mulVec w)
+
 /-- Conjugate symmetry $\sigma(\langle v, w \rangle_H) = \langle w, v \rangle_H$. -/
 theorem udeHermPairing_symm {n E : Type*} [Fintype n] [CommRing E] {σ : E →+* E}
     (hσ : IsInvolutiveAuto σ) {H : Matrix n n E} (hH : IsUdeHermitian σ H) (v w : n → E) :
@@ -138,21 +155,26 @@ theorem udeHermPairing_symm {n E : Type*} [Fintype n] [CommRing E] {σ : E →+*
     _ = ∑ j : n, σ (w j) * ∑ i : n, H j i * v i := Finset.sum_congr rfl fun j _ => by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun i _ => by ring
+
 /-- Predicate asserting that $g$ lies in the unitary group $U(H)$ ($g^\dagger H g = H$). -/
 def IsInUnitaryGroup {n E : Type*} [Fintype n] [CommRing E] (σ : E →+* E)
     (H g : Matrix n n E) : Prop := udeDagger σ g * H * g = H
+
 /-- Predicate asserting that $g$ preserves the opposite $\sigma$-Hermitian form $-H$. -/
 def IsInOppUnitaryGroup {n E : Type*} [Fintype n] [CommRing E] (σ : E →+* E)
     (H g : Matrix n n E) : Prop := IsInUnitaryGroup σ (-H) g
+
 /-- Equality of unitary groups for $-H$ and $H$. -/
 @[scoped simp]
 theorem isInOppUnitaryGroup_iff {n E : Type*} [Fintype n] [CommRing E] (σ : E →+* E)
     (H g : Matrix n n E) : IsInOppUnitaryGroup σ H g ↔ IsInUnitaryGroup σ H g := by
   simp only [IsInOppUnitaryGroup, IsInUnitaryGroup, Matrix.mul_neg, Matrix.neg_mul, neg_inj]
+
 /-- The identity matrix preserves any form $H$. -/
 theorem isInUnitaryGroup_one {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
     (σ : E →+* E) (H : Matrix n n E) : IsInUnitaryGroup σ H 1 := by
   rw [IsInUnitaryGroup, udeDagger_one, Matrix.one_mul, Matrix.mul_one]
+
 /-- Multiplication closure of `IsInUnitaryGroup`. -/
 theorem isInUnitaryGroup_mul {n E : Type*} [Fintype n] [CommRing E] {σ : E →+* E}
     {H g₁ g₂ : Matrix n n E} (hg₁ : IsInUnitaryGroup σ H g₁) (hg₂ : IsInUnitaryGroup σ H g₂) :
@@ -164,6 +186,7 @@ theorem isInUnitaryGroup_mul {n E : Type*} [Fintype n] [CommRing E] {σ : E →+
           rw [udeDagger_mul]
           simp only [Matrix.mul_assoc]
     _ = H := by rw [hg₁, hg₂]
+
 /-- Unitary matrices act isometrically with respect to `udeHermPairing`. -/
 theorem udeHermPairing_unitary {n E : Type*} [Fintype n] [CommRing E] {σ : E →+* E}
     {H g : Matrix n n E} (hg : IsInUnitaryGroup σ H g) (v w : n → E) :
@@ -174,6 +197,7 @@ theorem udeHermPairing_unitary {n E : Type*} [Fintype n] [CommRing E] {σ : E �
     exact Finset.sum_congr rfl fun i _ => mul_comm (σ (g j i)) (σ (v i))
   rw [udeHermPairing, hcomp, Matrix.mulVec_mulVec, ← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hg, udeHermPairing]
+
 /-- Norm-one determinant identity and invertibility of $\det g$ for $g \in U(H)$. -/
 theorem det_norm_of_isInUnitaryGroup {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
     {σ : E →+* E} {H g : Matrix n n E} (hH : IsUnit H.det) (hg : IsInUnitaryGroup σ H g) :
@@ -187,9 +211,11 @@ theorem det_norm_of_isInUnitaryGroup {n E : Type*} [Fintype n] [DecidableEq n] [
   rw [← hu] at hmul
   have hnorm : σ g.det * g.det = 1 := by simpa [mul_assoc] using congr_arg (· * (↑u⁻¹ : E)) hmul
   exact ⟨hnorm, ⟨⟨g.det, σ g.det, mul_comm (σ g.det) g.det ▸ hnorm, hnorm⟩, rfl⟩⟩
+
 /-- Explicit unitary inverse $H^{-1} g^\dagger H$ associated to a nonsingular form $H$. -/
 def udeInv {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E] (σ : E →+* E)
     (H g : Matrix n n E) : Matrix n n E := H⁻¹ * udeDagger σ g * H
+
 /-- Left/right inverse laws and equality `udeInv σ H g = g⁻¹` for $g \in U(H)$. -/
 theorem udeInv_mul_cancel {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
     {σ : E →+* E} {H g : Matrix n n E} (hH : IsUnit H.det) (hg : IsInUnitaryGroup σ H g) :
@@ -199,6 +225,7 @@ theorem udeInv_mul_cancel {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
       Matrix.nonsing_inv_mul H hH]
   have heq : udeInv σ H g = g⁻¹ := (Matrix.inv_eq_left_inv hL).symm
   exact ⟨hL, heq, heq ▸ Matrix.mul_nonsing_inv g (det_norm_of_isInUnitaryGroup hH hg).2⟩
+
 /-- Inverse closure of $U(H)$ under `udeInv` when $\sigma$ is involutive and $H$ is nonsingular. -/
 theorem isInUnitaryGroup_udeInv {n E : Type*} [Fintype n] [DecidableEq n] [CommRing E]
     {σ : E →+* E} (hσ : IsInvolutiveAuto σ) {H g : Matrix n n E}
@@ -225,6 +252,7 @@ section BlockDoubling
 def doubledHermitianForm {m : ℕ} {E : Type*} [CommRing E]
     (H : Matrix (Fin m) (Fin m) E) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   Matrix.fromBlocks H 0 0 (-H)
+
 /-- Hermitian equivalence, determinant, and nonsingularity of `doubledHermitianForm H`. -/
 theorem doubledHermitianForm_props {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
     (H : Matrix (Fin m) (Fin m) E) :
@@ -242,13 +270,16 @@ theorem doubledHermitianForm_props {m : ℕ} {E : Type*} [CommRing E] (σ : E �
   · rw [hdet, IsUnit.mul_iff]
     exact ⟨fun ⟨_, hsq⟩ => (IsUnit.mul_iff.mp hsq).1,
       fun hH => ⟨IsUnit.pow m isUnit_neg_one, IsUnit.mul hH hH⟩⟩
+
 /-- Block-diagonal doubling map $\iota_{\mathrm{diag}}(g_1, g_2) = \mathrm{diag}(g_1, g_2)$. -/
 def doublingBlockEmbed {m : ℕ} {E : Type*} [CommRing E]
     (g₁ g₂ : Matrix (Fin m) (Fin m) E) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   Matrix.fromBlocks g₁ 0 0 g₂
+
 /-- `doublingBlockEmbed` maps $(1, 1)$ to $I_{2 m}$. -/
 @[scoped simp] theorem doublingBlockEmbed_one {m : ℕ} {E : Type*} [CommRing E] :
     doublingBlockEmbed (1 : Matrix (Fin m) (Fin m) E) 1 = 1 := Matrix.fromBlocks_one
+
 /-- Multiplicativity, injectivity, and determinant factorization of `doublingBlockEmbed`. -/
 theorem doublingBlockEmbed_algebraic {m : ℕ} {E : Type*} [CommRing E]
     (g₁ g₂ h₁ h₂ : Matrix (Fin m) (Fin m) E) : doublingBlockEmbed (g₁ * h₁) (g₂ * h₂) =
@@ -259,6 +290,7 @@ theorem doublingBlockEmbed_algebraic {m : ℕ} {E : Type*} [CommRing E]
     ⟨fun h => ⟨Matrix.ext fun i j => congr_fun (congr_fun h (Sum.inl i)) (Sum.inl j),
       Matrix.ext fun i j => congr_fun (congr_fun h (Sum.inr i)) (Sum.inr j)⟩,
       fun ⟨e₁, e₂⟩ => by rw [e₁, e₂]⟩, Matrix.det_fromBlocks_zero₂₁ g₁ 0 g₂⟩
+
 /-- Unitary characterization: $\iota_{\mathrm{diag}}(g_1, g_2)$ preserves $\mathrm{diag}(H, -H)$
 iff $g_1 \in U(H)$ and $g_2 \in U(-H)$. -/
 theorem doublingBlockEmbed_unitary_iff {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
@@ -286,28 +318,36 @@ section PolarizationAndSiegel
 /-- Upper-left $m \times m$ block of a $2 m \times 2 m$ matrix on `Fin m ⊕ Fin m`. -/
 def udeUpperLeft {m : ℕ} {E : Type*}
     (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Matrix (Fin m) (Fin m) E := M.toBlocks₁₁
+
 /-- Upper-right $m \times m$ block of a $2 m \times 2 m$ matrix on `Fin m ⊕ Fin m`. -/
 def udeUpperRight {m : ℕ} {E : Type*}
     (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Matrix (Fin m) (Fin m) E := M.toBlocks₁₂
+
 /-- Lower-left $m \times m$ block of a $2 m \times 2 m$ matrix on `Fin m ⊕ Fin m`. -/
 def udeLowerLeft {m : ℕ} {E : Type*}
     (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Matrix (Fin m) (Fin m) E := M.toBlocks₂₁
+
 /-- Lower-right $m \times m$ block of a $2 m \times 2 m$ matrix on `Fin m ⊕ Fin m`. -/
 def udeLowerRight {m : ℕ} {E : Type*}
     (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Matrix (Fin m) (Fin m) E := M.toBlocks₂₂
+
 /-- `udeLowerLeft` extracts the $(2, 1)$-block of `Matrix.fromBlocks`. -/
 @[scoped simp]
 theorem udeLowerLeft_fromBlocks {m : ℕ} {E : Type*} (A B C D : Matrix (Fin m) (Fin m) E) :
     udeLowerLeft (Matrix.fromBlocks A B C D) = C := rfl
+
 /-- Reassembling a $2 m \times 2 m$ matrix from its four $m \times m$ blocks. -/
 theorem fromBlocks_udeBlocks {m : ℕ} {E : Type*} (M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) :
     Matrix.fromBlocks (udeUpperLeft M) (udeUpperRight M) (udeLowerLeft M) (udeLowerRight M) = M :=
   Matrix.fromBlocks_toBlocks M
+
 /-- Diagonal vector $v^\triangle = (v, v) \in E^m \oplus E^m$. -/
 def udeDiagVec {m : ℕ} {E : Type*} (v : Fin m → E) : Fin m ⊕ Fin m → E := Sum.elim v v
+
 /-- Anti-diagonal vector $v^\nabla = (v, -v) \in E^m \oplus E^m$. -/
 def udeAntiDiagVec {m : ℕ} {E : Type*} [Neg E] (v : Fin m → E) : Fin m ⊕ Fin m → E :=
   Sum.elim v (-v)
+
 private lemma pairing_sum_elim {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
     (H : Matrix (Fin m) (Fin m) E) (v₁ v₂ w₁ w₂ : Fin m → E) :
     udeHermPairing σ (doubledHermitianForm H) (Sum.elim v₁ v₂) (Sum.elim w₁ w₂) =
@@ -318,6 +358,7 @@ private lemma pairing_sum_elim {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* 
     Matrix.zero_apply, Matrix.neg_apply, zero_mul, neg_mul, Finset.sum_const_zero, add_zero,
     zero_add, Finset.sum_neg_distrib, mul_neg]
   ring
+
 /-- Isotropy of $V^\triangle$ and $V^\nabla$ under $\mathrm{diag}(H, -H)$ and cross-pairing
 $2 \langle v, w \rangle_H$. -/
 theorem udeDiag_isotropic_pairing {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
@@ -337,12 +378,15 @@ theorem udeDiag_isotropic_pairing {m : ℕ} {E : Type*} [CommRing E] (σ : E →
       simp [udeHermPairing, Matrix.mulVec_neg]
     rw [hneg]
     ring
+
 /-- Cayley polarization matrix $C_{\mathrm{pol}} = \mathrm{fromBlocks}\,1\,1\,1\,(-1)$. -/
 def udeCayleyPol (E : Type*) [CommRing E] (m : ℕ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E := Matrix.fromBlocks 1 1 1 (-1)
+
 /-- Explicit inverse $C_{\mathrm{pol}}^{-1} = 2^{-1} C_{\mathrm{pol}}$ over a field. -/
 def udeCayleyPolInv (E : Type*) [Field E] (m : ℕ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E := (2 : E)⁻¹ • Matrix.fromBlocks 1 1 1 (-1)
+
 private lemma cayley_sq {E : Type*} [CommRing E] (m : ℕ) : udeCayleyPol E m * udeCayleyPol E m =
       (2 : E) • (1 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) := by
   rw [udeCayleyPol, Matrix.fromBlocks_multiply]
@@ -351,6 +395,7 @@ private lemma cayley_sq {E : Type*} [CommRing E] (m : ℕ) : udeCayleyPol E m * 
   have htwo : (1 : Matrix (Fin m) (Fin m) E) + 1 = (2 : E) • 1 :=
     Matrix.ext fun _ _ => by simp [two_mul]
   rw [htwo]
+
 /-- Inverse laws for `udeCayleyPol` and basis action $(v, w) \mapsto v^\triangle + w^\nabla$. -/
 theorem udeCayleyPol_inv_and_action (E : Type*) [Field E] [CharZero E] (m : ℕ) (v w : Fin m → E) :
     udeCayleyPol E m * udeCayleyPolInv E m = 1 ∧ udeCayleyPolInv E m * udeCayleyPol E m = 1 ∧
@@ -365,18 +410,22 @@ theorem udeCayleyPol_inv_and_action (E : Type*) [Field E] [CharZero E] (m : ℕ)
     cases x with
     | inl _ => simp [udeDiagVec, udeAntiDiagVec]
     | inr _ => simp [udeDiagVec, udeAntiDiagVec, Matrix.neg_mulVec]
+
 private lemma mul_cayley_cancel {E : Type*} [Field E] [CharZero E] {m : ℕ}
     (A : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) :
     A * udeCayleyPol E m * udeCayleyPolInv E m = A := by
   rw [Matrix.mul_assoc, (udeCayleyPol_inv_and_action E m 0 0).1, Matrix.mul_one]
+
 private lemma mul_cayley_inv {E : Type*} [Field E] [CharZero E] {m : ℕ}
     (A : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) :
     A * udeCayleyPolInv E m * udeCayleyPol E m = A := by
   rw [Matrix.mul_assoc, (udeCayleyPol_inv_and_action E m 0 0).2.1, Matrix.mul_one]
+
 /-- The split hyperbolic form $\mathrm{fromBlocks}\,0\,H\,H\,0$ on $E^m \oplus E^m$. -/
 def splitHyperbolicForm {m : ℕ} {E : Type*} [CommRing E]
     (H : Matrix (Fin m) (Fin m) E) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   Matrix.fromBlocks 0 H H 0
+
 /-- Hermitian criterion for `splitHyperbolicForm H` and Cayley pullback identity. -/
 theorem udeCayleyPol_pullback_form {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
     (H : Matrix (Fin m) (Fin m) E) :
@@ -393,10 +442,12 @@ theorem udeCayleyPol_pullback_form {m : ℕ} {E : Type*} [CommRing E] (σ : E �
     rw [hdagg, udeCayleyPol, doubledHermitianForm, splitHyperbolicForm, Matrix.fromBlocks_smul,
       smul_zero]
     simp [Matrix.fromBlocks_multiply, htwo]
+
 /-- Polarized doubling embedding $\iota_{\mathrm{pol}}(g_1, g_2)$ into $2 m \times 2 m$ matrices. -/
 def doublingPolEmbed {m : ℕ} {E : Type*} [Field E]
     (g₁ g₂ : Matrix (Fin m) (Fin m) E) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   (2 : E)⁻¹ • Matrix.fromBlocks (g₁ + g₂) (g₁ - g₂) (g₁ - g₂) (g₁ + g₂)
+
 /-- Conjugation formula expressing `doublingPolEmbed` via `udeCayleyPolInv` and `udeCayleyPol`. -/
 theorem doublingPolEmbed_eq_conj {m : ℕ} {E : Type*} [Field E]
     (g₁ g₂ : Matrix (Fin m) (Fin m) E) :
@@ -404,16 +455,19 @@ theorem doublingPolEmbed_eq_conj {m : ℕ} {E : Type*} [Field E]
   rw [doublingPolEmbed, udeCayleyPolInv, doublingBlockEmbed, udeCayleyPol,
     Matrix.smul_mul, Matrix.smul_mul, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
   simp [sub_eq_add_neg]
+
 /-- Polarized doubling maps $(1, 1)$ to $I_{2 m}$. -/
 @[scoped simp] theorem doublingPolEmbed_one {m : ℕ} {E : Type*} [Field E] [CharZero E] :
     doublingPolEmbed (1 : Matrix (Fin m) (Fin m) E) 1 = 1 := by
   rw [doublingPolEmbed_eq_conj, doublingBlockEmbed_one, Matrix.mul_one,
     (udeCayleyPol_inv_and_action E m 0 0).2.1]
+
 /-- Diagonal pairs $(g, g)$ remain block-diagonal $\mathrm{diag}(g, g)$ in polarized coordinates. -/
 theorem doublingPolEmbed_diag {m : ℕ} {E : Type*} [Field E] [CharZero E]
     (g : Matrix (Fin m) (Fin m) E) : doublingPolEmbed g g = doublingBlockEmbed g g := by
   rw [doublingPolEmbed, sub_self, Matrix.fromBlocks_smul, smul_zero, doublingBlockEmbed,
     ← two_smul E g, smul_smul, inv_mul_cancel₀ (two_ne_zero : (2 : E) ≠ 0), one_smul]
+
 /-- Multiplicativity of `doublingPolEmbed` in characteristic zero. -/
 theorem doublingPolEmbed_mul {m : ℕ} {E : Type*} [Field E] [CharZero E]
     (g₁ g₂ h₁ h₂ : Matrix (Fin m) (Fin m) E) :
@@ -421,6 +475,7 @@ theorem doublingPolEmbed_mul {m : ℕ} {E : Type*} [Field E] [CharZero E]
   rw [doublingPolEmbed_eq_conj, doublingPolEmbed_eq_conj, doublingPolEmbed_eq_conj,
     (doublingBlockEmbed_algebraic g₁ g₂ h₁ h₂).1]
   simp only [← Matrix.mul_assoc, mul_cayley_cancel]
+
 /-- Bilateral injectivity and determinant factorization of `doublingPolEmbed`. -/
 theorem doublingPolEmbed_inj_and_det {m : ℕ} {E : Type*} [Field E] [CharZero E]
     (g₁ g₂ h₁ h₂ : Matrix (Fin m) (Fin m) E) :
@@ -474,9 +529,11 @@ theorem doublingPolEmbed_unitary_iff {m : ℕ} {E : Type*} [Field E] [CharZero E
   have hconj := congr_arg (fun X => udeCayleyPolInv E m * X * udeCayleyPolInv E m) hsmul
   simpa only [← Matrix.mul_assoc, (udeCayleyPol_inv_and_action E m 0 0).2.1, Matrix.one_mul,
     mul_cayley_cancel] using hconj
+
 /-- Membership in the Siegel parabolic stabilizing $E^m \oplus 0$: vanishing of `udeLowerLeft`. -/
 def IsInSiegelParabolic {m : ℕ} {E : Type*} [Zero E]
     (p : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Prop := udeLowerLeft p = 0
+
 /-- Membership in the hyperbolic Siegel parabolic subgroup $P(V^\triangle) \le U(W)$. -/
 def IsInHyperbolicSiegel {m : ℕ} {E : Type*} [CommRing E] (σ : E →+* E)
     (H : Matrix (Fin m) (Fin m) E) (p : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : Prop :=
@@ -519,6 +576,7 @@ theorem doublingPolEmbed_diag_levi {m : ℕ} {E : Type*} [Field E] [CharZero E]
   exact ⟨by rw [doublingPolEmbed_diag, doublingBlockEmbed, ← hg_levi],
     by simp [doublingBlockEmbed, udeDiagVec, Matrix.fromBlocks_mulVec],
     by simp [doublingBlockEmbed, udeAntiDiagVec, Matrix.fromBlocks_mulVec, Matrix.mulVec_neg]⟩
+
 /-- The diagonal subgroup $\Delta(G) = \{(g, g) : g \in G\} \le G \times G$ of any group $G$. -/
 def udeGroupDiag (G : Type*) [Group G] : Subgroup (G × G) where
   carrier := {p | p.1 = p.2}
@@ -584,6 +642,7 @@ theorem isUnit_blocks_of_siegel {m : ℕ} {E : Type*} [CommRing E] {σ : E →+*
   rw [det_udeDagger] at hAdag
   have hA : IsUnit (udeUpperLeft p).det := hσ (udeUpperLeft p).det ▸ RingHom.isUnit_map σ hAdag
   exact ⟨hA, hD, (Matrix.isUnit_iff_isUnit_det _).mpr hA, (Matrix.isUnit_iff_isUnit_det _).mpr hD⟩
+
 /-- Siegel Bruhat rank invariant `doublingCosetRank k = (udeLowerLeft k).rank`. -/
 def doublingCosetRank {m : ℕ} {E : Type*} [CommRing E]
     (k : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) : ℕ := (udeLowerLeft k).rank
@@ -631,9 +690,11 @@ theorem doublingCosetRank_double_coset {m : ℕ} {E : Type*} [Field E] [CharZero
     (doublingPolEmbed_mem_siegel_iff σ H g g).2.mpr ⟨rfl, hg⟩
   rw [(doublingCosetRank_siegel_inv hσ hH hp hdiag (p * k)).2,
     (doublingCosetRank_siegel_inv hσ hH hp hdiag k).1]
+
 /-- Rank-$r$ coordinate diagonal projector $D_r = \mathrm{diag}(1, \dots, 1, 0, \dots, 0)$. -/
 def udeProjDiag (E : Type*) [CommRing E] (m r : ℕ) : Matrix (Fin m) (Fin m) E :=
   Matrix.diagonal fun i : Fin m => if (i : ℕ) < r then 1 else 0
+
 private lemma proj_sq {E : Type*} [CommRing E] (m r : ℕ) :
     udeProjDiag E m r * udeProjDiag E m r = udeProjDiag E m r := by
   rw [udeProjDiag, Matrix.diagonal_mul_diagonal]
@@ -642,21 +703,26 @@ private lemma proj_sq {E : Type*} [CommRing E] (m r : ℕ) :
   by_cases hi : (i : ℕ) < r
   · simp [hi]
   · simp [hi]
+
 private lemma proj_compl_left {E : Type*} [CommRing E] (m r : ℕ) :
     (1 - udeProjDiag E m r) * udeProjDiag E m r = 0 := by
   rw [sub_mul, Matrix.one_mul, proj_sq, sub_self]
+
 private lemma proj_compl_right {E : Type*} [CommRing E] (m r : ℕ) :
     udeProjDiag E m r * (1 - udeProjDiag E m r) = 0 := by
   rw [mul_sub, Matrix.mul_one, proj_sq, sub_self]
+
 private lemma proj_compl_sq {E : Type*} [CommRing E] (m r : ℕ) :
     (1 - udeProjDiag E m r) * (1 - udeProjDiag E m r) = 1 - udeProjDiag E m r := by
   rw [sub_mul, Matrix.one_mul, proj_compl_right, sub_zero]
+
 private lemma proj_diag_max {E : Type*} [CommRing E] (m : ℕ) : udeProjDiag E m m = 1 :=
   Matrix.ext fun i j => by
     by_cases hij : i = j
     · subst hij
       simp [udeProjDiag]
     · simp [udeProjDiag, Matrix.diagonal_apply_ne _ hij, Matrix.one_apply_ne hij]
+
 private lemma dagger_proj {E : Type*} [CommRing E] (σ : E →+* E) (m r : ℕ) :
     udeDagger σ (udeProjDiag E m r) = udeProjDiag E m r := Matrix.ext fun i j => by
   by_cases hij : i = j
@@ -667,16 +733,19 @@ private lemma dagger_proj {E : Type*} [CommRing E] (σ : E →+* E) (m r : ℕ) 
   · have hji : j ≠ i := fun h => hij h.symm
     simp [udeProjDiag, udeDagger_apply, Matrix.diagonal_apply_ne _ hij,
       Matrix.diagonal_apply_ne _ hji]
+
 /-- Partial-Weyl orbit representative built from `udeProjDiag E m r` and its complement. -/
 def doublingOrbitRep (E : Type*) [CommRing E] (m r : ℕ) :
     Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
   Matrix.fromBlocks (1 - udeProjDiag E m r) (udeProjDiag E m r)
     (udeProjDiag E m r) (1 - udeProjDiag E m r)
+
 /-- At $r = 0$, `doublingOrbitRep E m 0` is $I_{2 m}$. -/
 @[scoped simp] theorem doublingOrbitRep_zero (E : Type*) [CommRing E] (m : ℕ) :
     doublingOrbitRep E m 0 = 1 := by
   have hzero : udeProjDiag E m 0 = 0 := Matrix.ext fun _ _ => by simp [udeProjDiag]
   rw [doublingOrbitRep, hzero, sub_zero, Matrix.fromBlocks_one]
+
 /-- Involutive property $w_r^2 = I_{2 m}$ of every orbit representative `doublingOrbitRep`. -/
 @[scoped simp] theorem doublingOrbitRep_mul_self (E : Type*) [CommRing E] (m r : ℕ) :
     doublingOrbitRep E m r * doublingOrbitRep E m r = 1 := by
@@ -757,6 +826,7 @@ theorem doublingOrbitRep_double_ne {E : Type*} [Field E] [CharZero E] {σ : E �
     rwa [(doublingCosetRank_siegel_inv hσ h1 hp hq _).2,
       (doublingCosetRank_siegel_inv hσ h1 hp hq _).1,
       doublingCosetRank_orbitRep hr₁, doublingCosetRank_orbitRep hr₂] at hrank
+
 private lemma rank_zero_iff {m : ℕ} {E : Type*} [Field E] (M : Matrix (Fin m) (Fin m) E) :
     M.rank = 0 ↔ M = 0 := by
   refine ⟨fun hr => Matrix.ext fun i j => ?_, fun h => h ▸ Matrix.rank_zero⟩
@@ -765,6 +835,7 @@ private lemma rank_zero_iff {m : ℕ} {E : Type*} [Field E] (M : Matrix (Fin m) 
     LinearMap.mem_range_self M.mulVecLin _
   rw [hbot, Submodule.mem_bot] at hmem
   simpa [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct] using congr_fun hmem i
+
 private lemma rank_max_iff {m : ℕ} {E : Type*} [Field E] (M : Matrix (Fin m) (Fin m) E) :
     M.rank = m ↔ IsUnit M.det := by
   refine ⟨fun hr => ?_, fun hdet => ?_⟩
@@ -792,6 +863,7 @@ theorem doublingCosetRank_pol_cells {m : ℕ} {E : Type*} [Field E] [CharZero E]
       Matrix.rank_smul_of_mem_nonZeroDivisors _ hmem, rank_zero_iff, sub_eq_zero],
     by rw [doublingCosetRank, doublingPolEmbed, Matrix.fromBlocks_smul, udeLowerLeft_fromBlocks,
       Matrix.rank_smul_of_mem_nonZeroDivisors _ hmem, rank_max_iff]⟩
+
 /-- Upper-triangular Siegel unipotent matrix $n(S) = \mathrm{fromBlocks}\,1\,S\,0\,1$. -/
 def udeSiegelUnipotent {m : ℕ} {E : Type*} [CommRing E]
     (S : Matrix (Fin m) (Fin m) E) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E :=
@@ -860,6 +932,7 @@ private lemma dagger_quad_smul {F : Type*} [CommRing F] {d : F} {n k : Type*}
       c • udeDagger (starRingEnd (QuadraticAlgebra F d 0)) X :=
   Matrix.ext fun i j =>
     (QuadraticAlgebra.starAlgEquiv (R := F) (a := d) (b := 0)).toLinearEquiv.map_smul c (X j i)
+
 /-- Flattening $F$-linear isomorphism $M_k(F) \simeq_F F^{k^2}$. -/
 def udeMatVecEquiv (F : Type*) [CommRing F] (k : ℕ) :
     Matrix (Fin k) (Fin k) F ≃ₗ[F] (Fin (k ^ 2) → F) where
@@ -867,6 +940,7 @@ def udeMatVecEquiv (F : Type*) [CommRing F] (k : ℕ) :
     (Equiv.arrowCongr (finProdFinEquiv.trans (finCongr (sq k).symm)) (Equiv.refl F))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Direct-sum concatenation $F$-linear isomorphism $(F^a \times F^b) \simeq_F F^c$. -/
 def udeFinAddEquiv (F : Type*) [CommRing F] {a b c : ℕ} (h : a + b = c) :
     ((Fin a → F) × (Fin b → F)) ≃ₗ[F] (Fin c → F) :=
@@ -948,6 +1022,7 @@ def udeQuadMatEquiv (F : Type*) [CommRing F] (d : F) (m : ℕ) :
       (Matrix (Fin m) (Fin m) F × Matrix (Fin m) (Fin m) F)).trans
     (LinearEquiv.prodCongr (udeMatVecEquiv F m) (udeMatVecEquiv F m))).trans
     (udeFinAddEquiv F (two_mul (m ^ 2)).symm)
+
 /-- The Lie algebra $F$-submodule $\mathfrak{u}(W)$ defined by $X^\dagger J + J X = 0$. -/
 def udeLieAlgebraU (F : Type*) [CommRing F] (d : F) (m : ℕ) :
     Submodule F (Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) (QuadraticAlgebra F d 0)) where
@@ -990,6 +1065,7 @@ theorem mem_udeLieAlgebraU_iff {F : Type*} [CommRing F] {d : F} {m : ℕ}
   have hA0 : udeDagger (starRingEnd _) (udeLowerRight X) + udeUpperLeft X = 0 := by
     rw [hD, udeDagger_neg, udeDagger_udeDagger hinv, neg_add_cancel]
   rw [hC, hA0, hD, hB, neg_add_cancel, add_neg_cancel, neg_add_cancel, Matrix.fromBlocks_zero]
+
 /-- The Siegel parabolic Lie $F$-subalgebra $\mathfrak{p}(V^\triangle) \le \mathfrak{u}(W)$. -/
 def udeLieSiegel (F : Type*) [CommRing F] (d : F) (m : ℕ) :
     Submodule F (Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) (QuadraticAlgebra F d 0)) where
@@ -1001,6 +1077,7 @@ def udeLieSiegel (F : Type*) [CommRing F] (d : F) (m : ℕ) :
   smul_mem' c {X} hX := ⟨(udeLieAlgebraU F d m).smul_mem c hX.1, by
     change c • udeLowerLeft X = 0
     rw [hX.2, smul_zero]⟩
+
 /-- Constructive $F$-linear isomorphism $\mathfrak{u}(W) \simeq_F F^{4 m^2}$. -/
 def udeLieAlgebraUEquiv (F : Type*) [Field F] [CharZero F] (d : F) (m : ℕ) :
     udeLieAlgebraU F d m ≃ₗ[F] (Fin (4 * m ^ 2) → F) :=
@@ -1022,6 +1099,7 @@ def udeLieAlgebraUEquiv (F : Type*) [Field F] [CharZero F] (d : F) (m : ℕ) :
         (LinearEquiv.prodCongr (udeSkewHermEquiv F d m) (udeSkewHermEquiv F d m)))).trans
     (LinearEquiv.prodCongr (LinearEquiv.refl F _) (udeFinAddEquiv F (two_mul (m ^ 2)).symm))).trans
     (udeFinAddEquiv F (by ring))
+
 /-- Constructive $F$-linear isomorphism $\mathfrak{p}(V^\triangle) \simeq_F F^{3 m^2}$. -/
 def udeLieSiegelEquiv (F : Type*) [Field F] [CharZero F] (d : F) (m : ℕ) :
     udeLieSiegel F d m ≃ₗ[F] (Fin (3 * m ^ 2) → F) :=
@@ -1069,6 +1147,7 @@ def udeGrassmannTangentEquiv (F : Type*) [Field F] [CharZero F] (d : F) (m : ℕ
       exact ⟨X.2, h⟩
   exact (Submodule.quotEquivOfEq _ _ hker).trans
     ((proj.quotKerEquivOfSurjective hsurj).trans (udeSkewHermEquiv F d m))
+
 /-- The $F$-submodule of unipotent stabilizer matrices at orbit rank $r$. -/
 def udeUnipStabSubmodule (F : Type*) [CommRing F] (d : F) (m r : ℕ) :
     Submodule F (Matrix (Fin m) (Fin m) (QuadraticAlgebra F d 0)) where
@@ -1081,6 +1160,7 @@ def udeUnipStabSubmodule (F : Type*) [CommRing F] (d : F) (m r : ℕ) :
     by rw [mul_add, hS.2.1, hT.2.1, add_zero], by rw [add_mul, hS.2.2, hT.2.2, add_zero]⟩
   smul_mem' c {S} hS := ⟨(udeSkewHermSubmodule F d m).smul_mem c hS.1,
     by rw [Matrix.mul_smul, hS.2.1, smul_zero], by rw [Matrix.smul_mul, hS.2.2, smul_zero]⟩
+
 private lemma unip_vanish_iff {F : Type*} [CommRing F] {d : F} {m r : ℕ}
     (S : Matrix (Fin m) (Fin m) (QuadraticAlgebra F d 0)) :
     (udeProjDiag (QuadraticAlgebra F d 0) m r * S = 0 ∧
@@ -1187,6 +1267,7 @@ theorem udeUnipStab_pos_and_zero (F : Type*) [Field F] [CharZero F] (d : F)
     intro S hS
     have hL := hS.2.1
     rwa [proj_diag_max, Matrix.one_mul] at hL
+
 /-- Cayley norm-one torus parameterization in `QuadraticAlgebra F d 0`. -/
 def udeCayleyTorus {F : Type*} [Field F] (d t : F) : QuadraticAlgebra F d 0 :=
   ⟨(1 + d * t ^ 2) / (1 - d * t ^ 2), (2 * t) / (1 - d * t ^ 2)⟩
@@ -1238,15 +1319,18 @@ private lemma forall_fin2 {P : Fin 2 → Prop} (h0 : P 0) (h1 : P 1) : ∀ i : F
   fin_cases i
   · exact h0
   · exact h1
+
 private lemma forall_fin3 {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) :
     ∀ i : Fin 3, P i := fun i => by
   fin_cases i
   · exact h0
   · exact h1
   · exact h2
+
 private lemma mat_ext_fin2 {M N : Matrix (Fin 2) (Fin 2) ℂ}
     (h : (M 0 0 = N 0 0 ∧ M 0 1 = N 0 1) ∧ (M 1 0 = N 1 0 ∧ M 1 1 = N 1 1)) : M = N :=
   Matrix.ext (forall_fin2 (forall_fin2 h.1.1 h.1.2) (forall_fin2 h.2.1 h.2.2))
+
 private lemma mat_ext_fin3 {M N : Matrix (Fin 3) (Fin 3) ℂ}
     (h : ((M 0 0, M 0 1, M 0 2), (M 1 0, M 1 1, M 1 2), (M 2 0, M 2 1, M 2 2)) =
          ((N 0 0, N 0 1, N 0 2), (N 1 0, N 1 1, N 1 2), (N 2 0, N 2 1, N 2 2))) : M = N := by
@@ -1260,10 +1344,13 @@ private lemma mat_ext_fin3 {M N : Matrix (Fin 3) (Fin 3) ℂ}
   injection h212 with h21 h22
   exact Matrix.ext (forall_fin3 (forall_fin3 h00 h01 h02)
     (forall_fin3 h10 h11 h12') (forall_fin3 h20 h21 h22))
+
 /-- Non-diagonal anisotropic $2 \times 2$ Hermitian matrix $H_2$ ($\det H_2 = 3$). -/
 def udeForm2 : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(2 : ℂ), Complex.I], ![-Complex.I, 2]]
+
 /-- Non-diagonal unitary matrix $u_2 \in U(H_2)$ landing in the open dense cell ($r = 2$). -/
 def udeUnitary2 : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(0 : ℂ), 1], ![-1, 0]]
+
 /-- Non-diagonal unitary reflection $b_2 \in U(H_2)$ landing in the rank-$1$ boundary cell. -/
 def udeBoundary2 : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![(-1 : ℂ), -Complex.I], ![0, 1]]
 
@@ -1329,12 +1416,15 @@ theorem udeBoundary2_intermediate_rank : IsInUnitaryGroup (starRingEnd ℂ) udeF
   have hle2 : doublingCosetRank (doublingPolEmbed 1 udeBoundary2) ≤ 2 :=
     (doublingCosetRank_le _).1
   exact ⟨hb2, hnot_sieg, by omega⟩
+
 /-- Non-diagonal anisotropic $3 \times 3$ Hermitian matrix $H_3$ ($\det H_3 = 9$). -/
 def udeForm3 : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of ![![(2 : ℂ), Complex.I, 0], ![-Complex.I, 2, 0], ![0, 0, 3]]
+
 /-- Non-diagonal unitary matrix $u_3 \in U(H_3)$ landing in the open dense cell ($r = 3$). -/
 def udeUnitary3 : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of ![![(0 : ℂ), 1, 0], ![-1, 0, 0], ![0, 0, -1]]
+
 /-- Non-diagonal unitary matrix $b_3 \in U(H_3)$ landing in the rank-$2$ boundary cell. -/
 def udeBoundary3 : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of ![![(0 : ℂ), 1, 0], ![-1, 0, 0], ![0, 0, 1]]

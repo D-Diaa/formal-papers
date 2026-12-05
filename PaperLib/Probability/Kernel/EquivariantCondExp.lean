@@ -802,9 +802,11 @@ theorem not_exists_comp_condExpProba_ae_eq_id_bool_bot :
 
 /-- Discrete measurable space on `Equiv.Perm Bool` for finite-group equivariance witnesses. -/
 local instance instMeasurableSpacePermBool : MeasurableSpace (Equiv.Perm Bool) := ⊤
+
 /-- Discrete measurable space property on `Equiv.Perm Bool`. -/
 local instance instDiscreteMeasurableSpacePermBool :
     DiscreteMeasurableSpace (Equiv.Perm Bool) := ⟨fun _ ↦ trivial⟩
+
 /-- Measurable constant-permutation action of `Equiv.Perm Bool` on `Bool`. -/
 local instance instMeasurableConstSMulPermBool :
     MeasurableConstSMul (Equiv.Perm Bool) Bool := ⟨fun _ ↦ measurable_of_countable _⟩

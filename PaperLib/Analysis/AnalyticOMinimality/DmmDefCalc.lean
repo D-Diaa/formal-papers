@@ -409,8 +409,10 @@ noncomputable def subst1 {m k : ℕ} (ψ : (realExpansion anStarFamily).BoundedF
 
 private lemma fin_snoc_pair_0 {α : Type*} (t y z : α) :
     @Fin.snoc 2 (fun _ ↦ α) ![t, y] z 0 = t := rfl
+
 private lemma fin_snoc_pair_1 {α : Type*} (t y z : α) :
     @Fin.snoc 2 (fun _ ↦ α) ![t, y] z 1 = y := rfl
+
 private lemma fin_snoc_pair_2 {α : Type*} (t y z : α) :
     @Fin.snoc 2 (fun _ ↦ α) ![t, y] z 2 = z := rfl
 

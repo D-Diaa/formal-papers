@@ -1122,6 +1122,7 @@ def squareSphere (z : OnePoint ℂ) : OnePoint ℂ := z.elim ∞ fun c ↦ ((c ^
 
 @[simp] theorem squareSphere_coe (c : ℂ) :
     squareSphere (c : OnePoint ℂ) = ((c ^ 2 : ℂ) : OnePoint ℂ) := rfl
+
 @[simp] theorem squareSphere_infty : squareSphere ∞ = ∞ := rfl
 
 private lemma invChart_squareSphere (w : OnePoint ℂ) :
@@ -1237,6 +1238,7 @@ noncomputable def expSphere (z : OnePoint ℂ) : OnePoint ℂ :=
 
 @[simp] theorem expSphere_coe (c : ℂ) :
     expSphere (c : OnePoint ℂ) = ((Complex.exp c : ℂ) : OnePoint ℂ) := rfl
+
 @[simp] theorem expSphere_infty : expSphere ∞ = ∞ := rfl
 
 private lemma tendsto_coe_infty_of_tendsto_norm {α : Type*} {l : Filter α} {u : α → ℂ}

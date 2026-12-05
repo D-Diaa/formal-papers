@@ -344,7 +344,9 @@ private theorem rat_sq_ne_two (q : ℚ) : q * q ≠ 2 := by
   rw [q.reduced] at h2dvd1; omega
 
 private def CutPred (x : ℚ) : Prop := x ≤ 0 ∨ x * x < 2
+
 private abbrev LowerCut := {x : ℚ // CutPred x}
+
 private abbrev UpperCut := {x : ℚ // ¬CutPred x}
 
 private theorem not_cutPred_iff (x : ℚ) : ¬CutPred x ↔ 0 < x ∧ 2 < x * x := by

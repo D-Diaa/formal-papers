@@ -51,28 +51,33 @@ theorem isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade (K : AbstractSimplic
   rw [K.stanleyReisnerIdeal_def k]
   exact TauCeti.isHomogeneous_ideal_of_isMonomialIdeal V k
     (MvPolynomial.isMonomialIdeal_stanleyReisnerIdeal k K.faceIdeal)
+
 /-- The Stanley–Reisner face ring `MvPolynomial V k ⧸ K.stanleyReisnerIdeal k` packaged as an
 internally `ℤ`-graded `MvPolynomial V k`-module in `GradedModuleCat`. -/
 noncomputable abbrev stanleyReisnerQuotientObj (K : AbstractSimplicialComplex V) :
     GradedModuleCat.{u} (TauCeti.mvPolynomialGrade V k) :=
   TauCeti.quotientIdealObj V k (K.stanleyReisnerIdeal k)
     (K.isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade V k)
+
 /-- Definitional equation for `AbstractSimplicialComplex.stanleyReisnerQuotientObj`. -/
 theorem stanleyReisnerQuotientObj_def (K : AbstractSimplicialComplex V) :
     K.stanleyReisnerQuotientObj V k =
       TauCeti.quotientIdealObj V k (K.stanleyReisnerIdeal k)
         (K.isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade V k) := rfl
+
 /-- The Stanley–Reisner ideal `K.stanleyReisnerIdeal k` packaged as an internally `ℤ`-graded
 `MvPolynomial V k`-module in `GradedModuleCat`. -/
 noncomputable abbrev stanleyReisnerIdealObj (K : AbstractSimplicialComplex V) :
     GradedModuleCat.{u} (TauCeti.mvPolynomialGrade V k) :=
   TauCeti.ofIdealObj V k (K.stanleyReisnerIdeal k)
     (K.isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade V k)
+
 /-- Definitional equation for `AbstractSimplicialComplex.stanleyReisnerIdealObj`. -/
 theorem stanleyReisnerIdealObj_def (K : AbstractSimplicialComplex V) :
     K.stanleyReisnerIdealObj V k =
       TauCeti.ofIdealObj V k (K.stanleyReisnerIdeal k)
         (K.isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade V k) := rfl
+
 /-- For any nontrivial ring `k`, `K.stanleyReisnerIdeal k` is a proper ideal (`≠ ⊤`). -/
 theorem stanleyReisnerIdeal_ne_top [Nontrivial k] (K : AbstractSimplicialComplex V) :
     K.stanleyReisnerIdeal k ≠ ⊤ := by
@@ -112,26 +117,31 @@ theorem isHomogeneous_edgeIdeal_mvPolynomialGrade (G : SimpleGraph V) :
     (G.edgeIdeal k).IsHomogeneous (TauCeti.mvPolynomialGrade V k) := by
   rw [G.edgeIdeal_eq_stanleyReisnerIdeal_indepComplex k]
   exact G.indepComplex.isHomogeneous_stanleyReisnerIdeal_mvPolynomialGrade V k
+
 /-- The graph edge ring `MvPolynomial V k ⧸ G.edgeIdeal k` packaged as an internally `ℤ`-graded
 `MvPolynomial V k`-module in `GradedModuleCat`. -/
 noncomputable abbrev edgeRingObj (G : SimpleGraph V) :
     GradedModuleCat.{u} (TauCeti.mvPolynomialGrade V k) :=
   TauCeti.quotientIdealObj V k (G.edgeIdeal k) (G.isHomogeneous_edgeIdeal_mvPolynomialGrade V k)
+
 /-- Definitional equation for `SimpleGraph.edgeRingObj`. -/
 theorem edgeRingObj_def (G : SimpleGraph V) :
     G.edgeRingObj V k =
       TauCeti.quotientIdealObj V k (G.edgeIdeal k)
         (G.isHomogeneous_edgeIdeal_mvPolynomialGrade V k) := rfl
+
 /-- The graph edge ideal `G.edgeIdeal k` packaged as an internally `ℤ`-graded
 `MvPolynomial V k`-module in `GradedModuleCat`. -/
 noncomputable abbrev edgeIdealObj (G : SimpleGraph V) :
     GradedModuleCat.{u} (TauCeti.mvPolynomialGrade V k) :=
   TauCeti.ofIdealObj V k (G.edgeIdeal k) (G.isHomogeneous_edgeIdeal_mvPolynomialGrade V k)
+
 /-- Definitional equation for `SimpleGraph.edgeIdealObj`. -/
 theorem edgeIdealObj_def (G : SimpleGraph V) :
     G.edgeIdealObj V k =
       TauCeti.ofIdealObj V k (G.edgeIdeal k)
         (G.isHomogeneous_edgeIdeal_mvPolynomialGrade V k) := rfl
+
 /-- Canonical `GradedModuleCat` isomorphism identifying `G.edgeRingObj V k` with
 `G.indepComplex.stanleyReisnerQuotientObj V k`. -/
 noncomputable def edgeRingObjIsoStanleyReisner (G : SimpleGraph V) :
@@ -155,6 +165,7 @@ noncomputable def edgeRingObjIsoStanleyReisner (G : SimpleGraph V) :
         obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y; rfl
       inv_hom_id := GradedModuleCat.hom_ext <| LinearMap.ext fun y ↦ by
         obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y; rfl }
+
 /-- Canonical `GradedModuleCat` isomorphism identifying `G.edgeIdealObj V k` with
 `G.indepComplex.stanleyReisnerIdealObj V k`. -/
 noncomputable def edgeIdealObjIsoStanleyReisner (G : SimpleGraph V) :
@@ -249,11 +260,13 @@ private theorem finrank_homology_eq_of_dual {k : Type u} [Field k]
   have hdualC : Module.finrank k (Module.Dual k C₁) = Module.finrank k C₁ :=
     Subspace.dual_finrank_eq
   omega
+
 /-- Multidegree Koszul subset predicate: `s` belongs to `srSubsetPred K α` when the support of
 `α - 1_s` is a face-ideal element of `K`. -/
 def srSubsetPred {V : Type u} (K : AbstractSimplicialComplex V) (α : V →₀ ℕ)
     (s : Finset V) : Prop :=
   ((α - MvPolynomial.koszulMultidegreeIndicator s).support : Set V) ∈ K.faceIdeal
+
 /-- Upward closure of `srSubsetPred K α` under subset inclusion. -/
 theorem srSubsetPred_upward {V : Type u} (K : AbstractSimplicialComplex V) (α : V →₀ ℕ) :
     ∀ ⦃s t : Finset V⦄, s ⊆ t → t ⊆ α.support → srSubsetPred K α s → srSubsetPred K α t := by
@@ -295,6 +308,7 @@ private theorem srCoord_eq_zero_of_not_mem_piece {K : AbstractSimplicialComplex 
       intro hw; apply hdeg
       have hw' : β.1.degree = q := by simpa [Finsupp.weight_apply] using hw
       exact congrArg Nat.cast hw')
+
 /-- Negative graded pieces of `K.stanleyReisnerQuotientObj V k` are trivial. -/
 theorem polyBetti_sr_neg_piece_eq_bot (K : AbstractSimplicialComplex V)
     {q : ℤ} (hq : q < 0) :
@@ -443,6 +457,7 @@ private noncomputable def srMultidegreeChainEquiv (K : AbstractSimplicialComplex
           exact (srCoord_eq_zero_of_not_mem_piece (c t).2 (by omega)).symm
       · rw [dite_eq_right him, Submodule.coe_zero, map_zero, map_zero, Finsupp.zero_apply]
         exact (srCoord_eq_zero_of_not_mem_piece (c t).2 (by omega)).symm)
+
 private theorem srMultidegreeChainEquiv_boundary (K : AbstractSimplicialComplex V) (m i : ℕ)
     (c : MvPolynomial.koszulDegreeChain (K.stanleyReisnerQuotientObj V k) (m : ℤ) (i + 1))
     (α : {α : V →₀ ℕ // α.degree = m}) :
@@ -557,6 +572,7 @@ private theorem srMultidegreeChainEquiv_boundary (K : AbstractSimplicialComplex 
       (fun w _ ↦ ⟨⟨⟨w.1, hsub w.2⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _,
         (Finset.mem_filter.mp w.2).1⟩⟩, Finset.mem_attach _ _, rfl⟩)
       fun _ _ ↦ by congr 1
+
 /-- Multidegree product decomposition of internal-degree Koszul homology of
 `K.stanleyReisnerQuotientObj V k`. -/
 theorem nonempty_srMultidegreeHomologyEquiv (K : AbstractSimplicialComplex V) (m i : ℕ) :
@@ -610,6 +626,7 @@ private theorem subsingleton_koszulSubsetHomology_of_not_squarefree
         MvPolynomial.koszulMultidegreeIndicator s w := by
       simp [MvPolynomial.koszulMultidegreeIndicator_apply, hwv]
     omega
+
 private theorem exists_two_le_or_eq_indicator {m : ℕ}
     (α : {α : V →₀ ℕ // α.degree = m}) :
     (∃ v₀, 2 ≤ α.1 v₀) ∨
@@ -643,11 +660,13 @@ private theorem sdiff_support_indicator {W s : Finset V}
   · simp [hW, hvs]
   · exact absurd (hs hvs) hW
   · simp [hW, hvs]
+
 private theorem srSubsetPred_indicator_iff
     (K : AbstractSimplicialComplex V) {W s : Finset V} (hs : s ⊆ W) :
     srSubsetPred K (MvPolynomial.koszulMultidegreeIndicator W) s ↔
       ((W \ s : Finset V) : Set V) ∈ K.faceIdeal := by
   rw [srSubsetPred, sdiff_support_indicator hs]
+
 private theorem koszulFinsetSign_sdiff_mul
     {W σ : Finset V} {v : V} (hσW : σ ⊆ W) (_hvσ : v ∈ σ) :
     MvPolynomial.koszulFinsetSign k (W \ σ) v * MvPolynomial.koszulFinsetSign k σ v =
@@ -664,6 +683,7 @@ private theorem koszulFinsetSign_sdiff_mul
     · exact Or.inl ⟨⟨hxW, hxσ⟩, hxv⟩
   rw [MvPolynomial.koszulFinsetSign_def, MvPolynomial.koszulFinsetSign_def,
     MvPolynomial.koszulFinsetSign_def, ← pow_add, ← Finset.card_union_of_disjoint hdisj, hunion]
+
 private theorem card_lt_vertexEmbedding {U : Type*} [LinearOrder U]
     {K' : AbstractSimplicialComplex U} {n : ℕ}
     (c : K'.RealizationCell n) (r : Fin (n + 1)) :
@@ -680,6 +700,7 @@ private theorem card_lt_vertexEmbedding {U : Type*} [LinearOrder U]
   have hcard : (Finset.univ.filter (· < r)).card = (Finset.Iio r).card := by
     congr 1; ext q; simp
   rw [hcard, Fin.card_Iio]
+
 private noncomputable def srComplementCellEquiv
     (K : AbstractSimplicialComplex V) {j : ℕ} (W : Set.powersetCard V j) (r m : ℕ)
     (_hm : r + m = j) :
@@ -753,6 +774,7 @@ private noncomputable def srComplementCellEquiv
         simp only [toSub, Finset.mem_subtype, Finset.sdiff_sdiff_eq_self hsub,
           Finset.mem_image, Subtype.exists]
         exact ⟨fun ⟨x, _, hxc, hxv⟩ ↦ hxv ▸ hxc, fun hc ↦ ⟨v, hvW, hc, rfl⟩⟩ }
+
 private theorem finrank_koszulSubsetHomology_indicator
     (K : AbstractSimplicialComplex V) {j : ℕ} (hj : 2 ≤ j) (W : Set.powersetCard V j)
     (i : ℕ) :
@@ -1191,6 +1213,7 @@ theorem finrank_koszulDegreeHomology_sr_of_two_le (K : AbstractSimplicialComplex
     obtain ⟨eW⟩ := hEq
     exact eW.finrank_eq.trans (finrank_koszulSubsetHomology_indicator (k := k) K hj W i)
   simp_rw [hterm]; split_ifs with hij <;> simp
+
 /-- Vanishing of internal-degree-`1` Koszul homology of `K.stanleyReisnerQuotientObj V k`. -/
 theorem finrank_koszulDegreeHomology_sr_one (K : AbstractSimplicialComplex V) (i : ℕ) :
     Module.finrank k

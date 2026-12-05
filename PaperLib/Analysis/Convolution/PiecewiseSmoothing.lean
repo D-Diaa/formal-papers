@@ -45,21 +45,27 @@ open scoped Convolution NNReal
 section Definitions
 /-- Interval clamped extension $F_{[a, b]}(x) = F(\min(\max(x, a), b))$ on $\mathbb{R}$. -/
 def intervalClamp (a b : ℝ) (F : ℝ → ℝ) (x : ℝ) : ℝ := F (min (max x a) b)
+
 /-- Definitional formula for `MeasureTheory.intervalClamp`. -/
 theorem intervalClamp_def (a b : ℝ) (F : ℝ → ℝ) :
     intervalClamp a b F = fun x ↦ F (min (max x a) b) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.intervalClamp`. -/
 @[simp, grind =] theorem intervalClamp_apply (a b : ℝ) (F : ℝ → ℝ) (x : ℝ) :
     intervalClamp a b F x = F (min (max x a) b) := by rfl
+
 /-- Inside $[a, b]$, `intervalClamp a b F` agrees with `F`. -/
 theorem intervalClamp_of_mem_Icc {a b x : ℝ} (F : ℝ → ℝ) (hx : x ∈ Icc a b) :
     intervalClamp a b F x = F x := by rw [intervalClamp_apply, max_eq_left hx.1, min_eq_left hx.2]
+
 /-- Below $a$ (when $a \le b$), `intervalClamp a b F` takes the constant value `F a`. -/
 theorem intervalClamp_of_le {a b x : ℝ} (F : ℝ → ℝ) (hab : a ≤ b) (hx : x ≤ a) :
     intervalClamp a b F x = F a := by rw [intervalClamp_apply, max_eq_right hx, min_eq_left hab]
+
 /-- Above $b$, `intervalClamp a b F` takes the constant value `F b`. -/
 theorem intervalClamp_of_ge {a b x : ℝ} (F : ℝ → ℝ) (hx : b ≤ x) : intervalClamp a b F x = F b := by
   rw [intervalClamp_apply, min_eq_right (hx.trans (le_max_left x a))]
+
 /-- Clamping a $K$-Lipschitz function on $[a, b]$ ($a \le b$) gives a globally $K$-Lipschitz map. -/
 theorem _root_.LipschitzOnWith.intervalClamp {a b : ℝ} {K : ℝ≥0} {F : ℝ → ℝ} (hab : a ≤ b)
     (hF : LipschitzOnWith K F (Icc a b)) : LipschitzWith K (intervalClamp a b F) := fun x y ↦ by
@@ -80,6 +86,7 @@ def IsPiecewiseLipDerivDecomp (m : ℕ) (a b M : ℝ) (z : Fin (m + 1) → ℝ)
         HasDerivWithinAt (Fp i) (Fp' i x) (Icc (z i.castSucc) (z i.succ)) x) ∧
       (∀ x ∈ Icc (z i.castSucc) (z i.succ), |Fp' i x| ≤ M) ∧
       ∃ K : ℝ≥0, LipschitzOnWith K (Fp' i) (Icc (z i.castSucc) (z i.succ))
+
 /-- Definitional characterization of `MeasureTheory.IsPiecewiseLipDerivDecomp`. -/
 @[simp, grind =] theorem isPiecewiseLipDerivDecomp_iff {m : ℕ} {a b M : ℝ}
     {z : Fin (m + 1) → ℝ} {Fp Fp' : Fin m → ℝ → ℝ} {F : ℝ → ℝ} :
@@ -90,6 +97,7 @@ def IsPiecewiseLipDerivDecomp (m : ℕ) (a b M : ℝ) (z : Fin (m + 1) → ℝ)
             HasDerivWithinAt (Fp i) (Fp' i x) (Icc (z i.castSucc) (z i.succ)) x) ∧
           (∀ x ∈ Icc (z i.castSucc) (z i.succ), |Fp' i x| ≤ M) ∧
           ∃ K : ℝ≥0, LipschitzOnWith K (Fp' i) (Icc (z i.castSucc) (z i.succ)) := by rfl
+
 /-- Convenience constructor for `IsPiecewiseLipDerivDecomp` from global `LipschitzWith` piece
 derivatives. -/
 theorem IsPiecewiseLipDerivDecomp.of_lipschitzWith {m : ℕ} {a b M : ℝ} {z : Fin (m + 1) → ℝ}
@@ -106,13 +114,17 @@ theorem IsPiecewiseLipDerivDecomp.of_lipschitzWith {m : ℕ} {a b M : ℝ} {z : 
 
 private def knotSeq {m : ℕ} (z : Fin (m + 1) → ℝ) (b : ℝ) (k : ℕ) : ℝ :=
   if hk : k < m + 1 then z ⟨k, hk⟩ else b
+
 private lemma knotSeq_zero {m : ℕ} {a b : ℝ} {z : Fin (m + 1) → ℝ} (h0 : z 0 = a) :
     knotSeq z b 0 = a := by simp [knotSeq, h0]
+
 private lemma knotSeq_last {m : ℕ} {b : ℝ} {z : Fin (m + 1) → ℝ} (hm : z (Fin.last m) = b) :
     knotSeq z b m = b := by simp only [knotSeq, Nat.lt_succ_self m, ↓reduceDIte]; exact hm
+
 private lemma knotSeq_castSucc {m : ℕ} (z : Fin (m + 1) → ℝ) (b : ℝ) {k : ℕ} (hk : k < m) :
     knotSeq z b k = z (⟨k, hk⟩ : Fin m).castSucc := by
   simp only [knotSeq, Nat.lt_succ_of_lt hk, ↓reduceDIte, Fin.castSucc_mk]
+
 private lemma knotSeq_succ {m : ℕ} (z : Fin (m + 1) → ℝ) (b : ℝ) {k : ℕ} (hk : k < m) :
     knotSeq z b (k + 1) = z (⟨k, hk⟩ : Fin m).succ := by
   simp only [knotSeq, Nat.succ_lt_succ hk, ↓reduceDIte, Fin.succ_mk]
@@ -121,12 +133,15 @@ namespace IsPiecewiseLipDerivDecomp
 variable {m : ℕ} {a b M : ℝ} {z : Fin (m + 1) → ℝ} {Fp Fp' : Fin m → ℝ → ℝ} {F : ℝ → ℝ}
 /-- Derivative bound $M$ in `IsPiecewiseLipDerivDecomp` is nonnegative. -/
 theorem nonneg (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) : 0 ≤ M := h.2.2.2.1
+
 /-- Interval endpoints satisfy $a \le b$ under `IsPiecewiseLipDerivDecomp`. -/
 theorem le (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) : a ≤ b := by
   rw [← h.1, ← h.2.1]; exact h.2.2.1.monotone (Fin.zero_le _)
+
 private lemma knot_mem_Icc (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) (j : Fin (m + 1)) :
     z j ∈ Icc a b := by
   rw [← h.1, ← h.2.1]; exact ⟨h.2.2.1.monotone (Fin.zero_le j), h.2.2.1.monotone (Fin.le_last j)⟩
+
 private lemma contDiffOn_piece (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) (i : Fin m) :
     ContDiffOn ℝ 1 F (Icc (z i.castSucc) (z i.succ)) := by
   obtain ⟨heq, hd, _, K, hK⟩ := h.2.2.2.2 i
@@ -136,6 +151,7 @@ private lemma contDiffOn_piece (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F
   · interval_cases j; · exact fun x hx ↦ (hd x hx).continuousWithinAt
     · exact hK.continuousOn
   · interval_cases j; exact (hd x (Ioo_subset_Icc_self hx)).hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+
 /-- Every quantitative `IsPiecewiseLipDerivDecomp` induces qualitative `TauCeti.IsPiecewiseC1On`. -/
 theorem isPiecewiseC1On (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) :
     TauCeti.IsPiecewiseC1On F a b := by
@@ -152,16 +168,20 @@ derivatives bounded in absolute value by $M$. -/
 def HasPiecewiseLipDerivOn (a b M : ℝ) (F : ℝ → ℝ) : Prop :=
   ∃ (m : ℕ) (z : Fin (m + 1) → ℝ) (Fp Fp' : Fin m → ℝ → ℝ),
     IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F
+
 /-- Definitional characterization of `MeasureTheory.HasPiecewiseLipDerivOn`. -/
 @[simp, grind =] theorem hasPiecewiseLipDerivOn_iff {a b M : ℝ} {F : ℝ → ℝ} :
     HasPiecewiseLipDerivOn a b M F ↔ ∃ (m : ℕ) (z : Fin (m + 1) → ℝ) (Fp Fp' : Fin m → ℝ → ℝ),
       IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F := by rfl
+
 /-- Derivative bound $M$ in `HasPiecewiseLipDerivOn` is nonnegative. -/
 theorem HasPiecewiseLipDerivOn.nonneg {a b M : ℝ} {F : ℝ → ℝ} (h : HasPiecewiseLipDerivOn a b M F) :
     0 ≤ M := let ⟨_, _, _, _, hd⟩ := h; hd.nonneg
+
 /-- Interval endpoints satisfy $a \le b$ under `HasPiecewiseLipDerivOn`. -/
 theorem HasPiecewiseLipDerivOn.le {a b M : ℝ} {F : ℝ → ℝ} (h : HasPiecewiseLipDerivOn a b M F) :
     a ≤ b := let ⟨_, _, _, _, hd⟩ := h; hd.le
+
 /-- Quantitative `HasPiecewiseLipDerivOn` implies qualitative `TauCeti.IsPiecewiseC1On`. -/
 theorem HasPiecewiseLipDerivOn.isPiecewiseC1On {a b M : ℝ} {F : ℝ → ℝ}
     (h : HasPiecewiseLipDerivOn a b M F) : TauCeti.IsPiecewiseC1On F a b :=
@@ -170,46 +190,60 @@ theorem HasPiecewiseLipDerivOn.isPiecewiseC1On {a b M : ℝ} {F : ℝ → ℝ}
 /-- Clamped piecewise derivative $D_{z, F'}(u) = \sum_i \mathbf{1}_{(z_i, z_{i+1}]}(u)\,F'_i(u)$. -/
 def piecewiseClampDeriv (m : ℕ) (z : Fin (m + 1) → ℝ) (Fp' : Fin m → ℝ → ℝ) (u : ℝ) : ℝ :=
   ∑ i : Fin m, (Ioc (z i.castSucc) (z i.succ)).indicator (Fp' i) u
+
 /-- Definitional formula for `MeasureTheory.piecewiseClampDeriv`. -/
 theorem piecewiseClampDeriv_def (m : ℕ) (z : Fin (m + 1) → ℝ) (Fp' : Fin m → ℝ → ℝ) :
     piecewiseClampDeriv m z Fp' =
       fun u ↦ ∑ i : Fin m, (Ioc (z i.castSucc) (z i.succ)).indicator (Fp' i) u := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.piecewiseClampDeriv`. -/
 @[simp, grind =]
 theorem piecewiseClampDeriv_apply (m : ℕ) (z : Fin (m + 1) → ℝ) (Fp' : Fin m → ℝ → ℝ) (u : ℝ) :
     piecewiseClampDeriv m z Fp' u =
       ∑ i : Fin m, (Ioc (z i.castSucc) (z i.succ)).indicator (Fp' i) u := by rfl
+
 /-- Positive-part expectation $\mathcal{E}_+(F, \rho)(z) = \int F(\max(z - w, 0))\,\rho(w)$. -/
 def posPartExpectation (F ρ : ℝ → ℝ) (z : ℝ) : ℝ := ∫ w : ℝ, F (max (z - w) 0) * ρ w
+
 /-- Definitional formula for `MeasureTheory.posPartExpectation`. -/
 theorem posPartExpectation_def (F ρ : ℝ → ℝ) :
     posPartExpectation F ρ = fun z ↦ ∫ w : ℝ, F (max (z - w) 0) * ρ w := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.posPartExpectation`. -/
 @[simp, grind =] theorem posPartExpectation_apply (F ρ : ℝ → ℝ) (z : ℝ) :
     posPartExpectation F ρ z = ∫ w : ℝ, F (max (z - w) 0) * ρ w := by rfl
+
 /-- Upper truncated linear integral $U_\rho(z) = \int_{[z, \infty)} (z - w)\,\rho(w)$. -/
 def upperTruncLinearIntegral (ρ : ℝ → ℝ) (z : ℝ) : ℝ := ∫ w in Ici z, (z - w) * ρ w
+
 /-- Definitional formula for `MeasureTheory.upperTruncLinearIntegral`. -/
 theorem upperTruncLinearIntegral_def (ρ : ℝ → ℝ) :
     upperTruncLinearIntegral ρ = fun z ↦ ∫ w in Ici z, (z - w) * ρ w := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.upperTruncLinearIntegral`. -/
 @[simp, grind =] theorem upperTruncLinearIntegral_apply (ρ : ℝ → ℝ) (z : ℝ) :
     upperTruncLinearIntegral ρ z = ∫ w in Ici z, (z - w) * ρ w := by rfl
+
 /-- Lower truncated linear integral $L_\rho(z) = \int_{(-\infty, z]} (z - w)\,\rho(w)$. -/
 def lowerTruncLinearIntegral (ρ : ℝ → ℝ) (z : ℝ) : ℝ := ∫ w in Iic z, (z - w) * ρ w
+
 /-- Definitional formula for `MeasureTheory.lowerTruncLinearIntegral`. -/
 theorem lowerTruncLinearIntegral_def (ρ : ℝ → ℝ) :
     lowerTruncLinearIntegral ρ = fun z ↦ ∫ w in Iic z, (z - w) * ρ w := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.lowerTruncLinearIntegral`. -/
 @[simp, grind =] theorem lowerTruncLinearIntegral_apply (ρ : ℝ → ℝ) (z : ℝ) :
     lowerTruncLinearIntegral ρ z = ∫ w in Iic z, (z - w) * ρ w := by rfl
+
 /-- Two-sided truncated linear combination $\mathcal{N}_{p, q, \rho} = -p U_\rho + q L_\rho$. -/
 def twoSidedTruncLinear (p q : ℝ) (ρ : ℝ → ℝ) (z : ℝ) : ℝ :=
   -p * upperTruncLinearIntegral ρ z + q * lowerTruncLinearIntegral ρ z
+
 /-- Definitional formula for `MeasureTheory.twoSidedTruncLinear`. -/
 theorem twoSidedTruncLinear_def (p q : ℝ) (ρ : ℝ → ℝ) :
     twoSidedTruncLinear p q ρ =
       fun z ↦ -p * upperTruncLinearIntegral ρ z + q * lowerTruncLinearIntegral ρ z := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.twoSidedTruncLinear`. -/
 @[simp, grind =] theorem twoSidedTruncLinear_apply (p q : ℝ) (ρ : ℝ → ℝ) (z : ℝ) :
     twoSidedTruncLinear p q ρ z =
@@ -221,6 +255,7 @@ section HalfLineSmoothing
 private lemma nonneg_of_halfLine_lip {f : ℝ → ℝ} {L : ℝ}
     (h : ∀ u ≥ 0, ∀ v ≥ 0, |f u - f v| ≤ L * |u - v|) : 0 ≤ L := by
   have h01 := h 0 le_rfl 1 zero_le_one; norm_num at h01; linarith [abs_nonneg (f 0 - f 1)]
+
 private lemma aestronglyMeasurable_of_halfLine_lip {f : ℝ → ℝ} {L : ℝ} (hf_neg : ∀ u < 0, f u = 0)
     (hf_lip : ∀ u ≥ 0, ∀ v ≥ 0, |f u - f v| ≤ L * |u - v|) : AEStronglyMeasurable f volume := by
   have hlip : LipschitzOnWith L.toNNReal f (Ici 0) := LipschitzOnWith.of_dist_le_mul fun u hu v hv ↦
@@ -231,6 +266,7 @@ private lemma aestronglyMeasurable_of_halfLine_lip {f : ℝ → ℝ} {L : ℝ} (
     · simp [hu, hf_neg u (not_le.mp hu)]
   rw [heq]; exact (aestronglyMeasurable_indicator_iff measurableSet_Ici).mpr
     (hlip.continuousOn.aestronglyMeasurable measurableSet_Ici)
+
 private lemma convolution_mul_eq_integral_sub (f g : ℝ → ℝ) (x : ℝ) :
     (f ⋆[mul ℝ ℝ, volume] g) x = ∫ z : ℝ, f (x - z) * g z := by
   rw [convolution_eq_swap]; rfl
@@ -295,6 +331,7 @@ theorem abs_convolution_sub_le_of_halfLine_lipschitz {f g : ℝ → ℝ} {L M P 
         (integrableOn_const measure_Ioc_lt_top.ne) (ae_restrict_of_forall_mem measurableSet_Ioc hle)
     exact hstep.trans_eq (by rw [setIntegral_const, Real.volume_real_Ioc_of_le huv]; ring)
   rw [hdiff, hsplit]; exact (abs_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
+
 /-- `LipschitzWith` formulation of `abs_convolution_sub_le_of_halfLine_lipschitz`. -/
 theorem lipschitzWith_convolution_of_halfLine_lipschitz {f g : ℝ → ℝ} {L M P : ℝ}
     (hg_int : Integrable g volume) (hf_neg : ∀ u < 0, f u = 0) (hf_bdd : ∀ u, |f u| ≤ M)
@@ -334,6 +371,7 @@ theorem abs_convolution_sub_le_of_halfLine_lipschitz_Icc {f g : ℝ → ℝ} {L 
     ((mul_le_mul_of_nonneg_right (add_le_add_left
       (mul_le_mul_of_nonneg_left hg_l1 (nonneg_of_halfLine_lip hf_lip)) (M * M'))
       (abs_nonneg _)).trans_eq (by ring))
+
 /-- `LipschitzWith` formulation of `abs_convolution_sub_le_of_halfLine_lipschitz_Icc`. -/
 theorem lipschitzWith_convolution_of_halfLine_lipschitz_Icc {f g : ℝ → ℝ} {L M c M' : ℝ}
     (hf_neg : ∀ u < 0, f u = 0) (hf_bdd : ∀ u, |f u| ≤ M)
@@ -364,6 +402,7 @@ private lemma lipschitzOnWith_Icc_trans {u v w : ℝ} {K : ℝ≥0} {F : ℝ →
     ⟨huv, le_rfl⟩) (h2.dist_le_mul v ⟨le_rfl, hvw⟩ q ⟨hqv.le, hq.2⟩)).trans_eq ?_)
   rw [Real.dist_eq p v, Real.dist_eq v q, Real.dist_eq p q, abs_of_nonpos (sub_nonpos.mpr hvp.le),
     abs_of_nonpos (sub_nonpos.mpr hqv.le), abs_of_nonpos (sub_nonpos.mpr hpq)]; ring
+
 private lemma lipschitzOnWith_Icc_chain {K : ℝ≥0} {F : ℝ → ℝ} {t : ℕ → ℝ} :
     ∀ {n : ℕ}, (∀ k < n, t k ≤ t (k + 1)) →
       (∀ k < n, LipschitzOnWith K F (Icc (t k) (t (k + 1)))) →
@@ -375,6 +414,7 @@ private lemma lipschitzOnWith_Icc_chain {K : ℝ≥0} {F : ℝ → ℝ} {t : ℕ
         (fun k hk ↦ hle k (Nat.lt_succ_of_lt hk)) (fun k hk ↦ hlip k (Nat.lt_succ_of_lt hk))
       have hnn1 := hle n (Nat.lt_succ_self n)
       exact ⟨h0n.trans hnn1, lipschitzOnWith_Icc_trans h0n hnn1 hln (hlip n (Nat.lt_succ_self n))⟩
+
 private lemma exists_mem_Ioo_of_notMem_range :
     ∀ {m : ℕ} (z : Fin (m + 1) → ℝ), StrictMono z → ∀ {u : ℝ},
       z 0 < u → u < z (Fin.last m) → u ∉ Set.range z →
@@ -388,14 +428,17 @@ private lemma exists_mem_Ioo_of_notMem_range :
           (fun ⟨j, hj⟩ ↦ hnot ⟨j.castSucc, hj⟩)
         exact ⟨i.castSucc, hi⟩
       · exact ⟨Fin.last m, hgt, hm⟩
+
 private lemma piecewiseClampDeriv_of_le {m : ℕ} {z : Fin (m + 1) → ℝ} {Fp' : Fin m → ℝ → ℝ}
     (hz : StrictMono z) {u : ℝ} (hu : u ≤ z 0) : piecewiseClampDeriv m z Fp' u = 0 := by
   rw [piecewiseClampDeriv_apply]; refine Finset.sum_eq_zero fun _ _ ↦ indicator_of_notMem ?_ _
   exact fun hm ↦ absurd (hu.trans_lt ((hz.monotone (Fin.zero_le _)).trans_lt hm.1)) (lt_irrefl u)
+
 private lemma piecewiseClampDeriv_of_gt {m : ℕ} {z : Fin (m + 1) → ℝ} {Fp' : Fin m → ℝ → ℝ}
     (hz : StrictMono z) {u : ℝ} (hu : z (Fin.last m) < u) : piecewiseClampDeriv m z Fp' u = 0 := by
   rw [piecewiseClampDeriv_apply]; refine Finset.sum_eq_zero fun _ _ ↦ indicator_of_notMem ?_ _
   exact fun hm ↦ absurd ((hm.2.trans (hz.monotone (Fin.le_last _))).trans_lt hu) (lt_irrefl u)
+
 private lemma piecewiseClampDeriv_of_mem_Ioc {m : ℕ} {z : Fin (m + 1) → ℝ} {Fp' : Fin m → ℝ → ℝ}
     (hz : StrictMono z) {i : Fin m} {u : ℝ} (hu : u ∈ Ioc (z i.castSucc) (z i.succ)) :
     piecewiseClampDeriv m z Fp' u = Fp' i u := by
@@ -425,14 +468,17 @@ private lemma lipschitzOnWith_Icc (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp
       rw [knotSeq_castSucc z b hk, knotSeq_succ z b hk]; exact (h.2.2.1 Fin.castSucc_lt_succ).le)
     (fun k hk ↦ by rw [knotSeq_castSucc z b hk, knotSeq_succ z b hk]; exact hpiece ⟨k, hk⟩)).2
   rwa [knotSeq_zero h.1, knotSeq_last h.2.1] at hchain
+
 /-- Clamped extension `intervalClamp a b F` is globally $M$-Lipschitz on $\mathbb{R}$. -/
 theorem lipschitzWith_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) :
     LipschitzWith M.toNNReal (intervalClamp a b F) := h.lipschitzOnWith_Icc.intervalClamp h.le
+
 /-- Pointwise global Lipschitz bound $|F_{[a, b]}(x) - F_{[a, b]}(y)| \le M\,|x - y|$. -/
 theorem abs_intervalClamp_sub_le (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) (x y : ℝ) :
     |intervalClamp a b F x - intervalClamp a b F y| ≤ M * |x - y| := by
   simpa [Real.dist_eq, Real.coe_toNNReal M h.nonneg] using
     h.lipschitzWith_intervalClamp.dist_le_mul x y
+
 /-- Off `Set.range z`, `intervalClamp a b F` has derivative `piecewiseClampDeriv m z Fp' u`. -/
 theorem hasDerivAt_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) {u : ℝ}
     (hu : u ∉ Set.range z) :
@@ -455,16 +501,19 @@ theorem hasDerivAt_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp'
       have hx_p : x ∈ Icc (z i.castSucc) (z i.succ) := Ioo_subset_Icc_self hx
       rw [intervalClamp_of_mem_Icc F ⟨(h.knot_mem_Icc i.castSucc).1.trans hx_p.1,
         hx_p.2.trans (h.knot_mem_Icc i.succ).2⟩, heq hx_p]
+
 /-- Off `Set.range z`, `deriv (intervalClamp a b F) u = piecewiseClampDeriv m z Fp' u`. -/
 theorem deriv_intervalClamp_eq (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) {u : ℝ}
     (hu : u ∉ Set.range z) : deriv (intervalClamp a b F) u = piecewiseClampDeriv m z Fp' u :=
   (h.hasDerivAt_intervalClamp hu).deriv
+
 /-- `deriv (intervalClamp a b F)` agrees almost everywhere with `piecewiseClampDeriv m z Fp'`. -/
 theorem deriv_intervalClamp_ae_eq (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) :
     deriv (intervalClamp a b F) =ᵐ[volume] piecewiseClampDeriv m z Fp' := by
   have hnull : (Set.range z)ᶜ ∈ ae volume :=
     mem_ae_iff.mpr (by simpa using (Set.finite_range z).measure_zero volume)
   filter_upwards [hnull] with u hu using h.deriv_intervalClamp_eq hu
+
 private lemma deriv_intervalClamp_eq_zero_of_notMem_Icc
     (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) {u : ℝ} (hu : u ∉ Icc a b) :
     deriv (intervalClamp a b F) u = 0 := by
@@ -472,10 +521,12 @@ private lemma deriv_intervalClamp_eq_zero_of_notMem_Icc
   rcases not_and_or.mp hu with ha | hb
   · exact piecewiseClampDeriv_of_le h.2.2.1 (h.1 ▸ (not_le.mp ha).le)
   · exact piecewiseClampDeriv_of_gt h.2.2.1 (h.2.1 ▸ not_le.mp hb)
+
 private lemma abs_deriv_intervalClamp_le (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F)
     (u : ℝ) : |deriv (intervalClamp a b F) u| ≤ M := by
   simpa [Real.norm_eq_abs, Real.coe_toNNReal M h.nonneg] using
     norm_deriv_le_of_lipschitz (x₀ := u) h.lipschitzWith_intervalClamp
+
 /-- `deriv (intervalClamp a b F)` is Lebesgue integrable on $\mathbb{R}$. -/
 theorem integrable_deriv_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) :
     Integrable (deriv (intervalClamp a b F)) volume := by
@@ -489,10 +540,12 @@ theorem integrable_deriv_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z 
     (hmeas_p.congr h.deriv_intervalClamp_ae_eq.symm)
     (fun _ hu ↦ h.deriv_intervalClamp_eq_zero_of_notMem_Icc hu)
     h.le h.abs_deriv_intervalClamp_le).1
+
 /-- `piecewiseClampDeriv m z Fp'` is Lebesgue integrable on $\mathbb{R}$. -/
 theorem integrable_piecewiseClampDeriv (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F) :
     Integrable (piecewiseClampDeriv m z Fp') volume :=
   h.integrable_deriv_intervalClamp.congr h.deriv_intervalClamp_ae_eq
+
 private lemma convolutionExists_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F)
     {ρ : ℝ → ℝ} (hρ : Integrable ρ volume) :
     ConvolutionExists (intervalClamp a b F) ρ (mul ℝ ℝ) volume := by
@@ -506,6 +559,7 @@ private lemma convolutionExists_intervalClamp (h : IsPiecewiseLipDerivDecomp m a
   rw [Real.norm_eq_abs, intervalClamp_apply]
   linarith [mul_le_mul_of_nonneg_left (sub_le_sub_right hmem.2 a) h.nonneg,
     abs_sub_abs_le_abs_sub (F (min (max u a) b)) (F a)]
+
 /-- Dominated Leibniz differentiation of `intervalClamp a b F ⋆[mul ℝ ℝ, volume] ρ`. -/
 theorem hasDerivAt_convolution_intervalClamp (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F)
     {ρ : ℝ → ℝ} (hρ : Integrable ρ volume) (x : ℝ) :
@@ -545,6 +599,7 @@ theorem hasDerivAt_convolution_intervalClamp (h : IsPiecewiseLipDerivDecomp m a 
       hsub_mp).mul hρ.aestronglyMeasurable) h_lip (hρ.abs.const_mul M) h_diff).2
   simpa only [G, funext (convolution_mul_eq_integral_sub G ρ),
     convolution_mul_eq_integral_sub (deriv G) ρ] using hparam
+
 /-- Convolving `deriv (intervalClamp a b F)` with $\rho$ agrees with convolving
 `piecewiseClampDeriv m z Fp'` with $\rho$. -/
 theorem convolution_deriv_intervalClamp_eq (h : IsPiecewiseLipDerivDecomp m a b M z Fp Fp' F)
@@ -575,6 +630,7 @@ theorem hasDerivWithinAt_posPartExpectation_Icc (h : IsPiecewiseLipDerivDecomp m
   ((h.hasDerivAt_convolution_intervalClamp hρ x).hasDerivWithinAt (s := Icc 0 c)).congr
     (fun _ hy ↦ posPartExpectation_eq_convolution_intervalClamp F h.le hρ_neg hy.2)
     (posPartExpectation_eq_convolution_intervalClamp F h.le hρ_neg hx.2)
+
 /-- For causal $\rho$, `(deriv (intervalClamp 0 c F) ⋆ ρ) x` is a set integral over $[0, x]$. -/
 theorem convolution_deriv_intervalClamp_eq_setIntegral_Icc
     (h : IsPiecewiseLipDerivDecomp m 0 c M z Fp Fp' F) (hρ_neg : ∀ w < 0, ρ w = 0) (x : ℝ) :
@@ -586,6 +642,7 @@ theorem convolution_deriv_intervalClamp_eq_setIntegral_Icc
   · have hxw : x - w < 0 := sub_lt_zero.mpr (not_le.mp hwx)
     simp [h.deriv_intervalClamp_eq_zero_of_notMem_Icc
       (fun hm ↦ absurd (hxw.trans_le hm.1) (lt_irrefl _))]
+
 /-- Jump-discontinuous Lipschitz smoothing of `(deriv (intervalClamp 0 c F)) ⋆ ρ`. -/
 theorem abs_convolution_deriv_intervalClamp_sub_le
     (h : IsPiecewiseLipDerivDecomp m 0 c M z Fp Fp' F) {L P : ℝ} (hρ_neg : ∀ w < 0, ρ w = 0)
@@ -597,6 +654,7 @@ theorem abs_convolution_deriv_intervalClamp_sub_le
     h.integrable_deriv_intervalClamp.aestronglyMeasurable
     (fun _ hu ↦ h.deriv_intervalClamp_eq_zero_of_notMem_Icc hu)
     h.le h.abs_deriv_intervalClamp_le x y
+
 /-- `LipschitzWith` formulation of `abs_convolution_deriv_intervalClamp_sub_le`. -/
 theorem lipschitzWith_convolution_deriv_intervalClamp
     (h : IsPiecewiseLipDerivDecomp m 0 c M z Fp Fp' F) {L P : ℝ} (hρ_neg : ∀ w < 0, ρ w = 0)
@@ -626,12 +684,14 @@ private lemma integrable_sub_mul_of_moment {ρ : ℝ → ℝ} (hρ : Integrable 
     Integrable (fun w ↦ (z - w) * ρ w) volume := by
   rw [show (fun w ↦ (z - w) * ρ w) = fun w ↦ z * ρ w - w * ρ w by ext w; ring]
   exact (hρ.const_mul z).sub hwρ
+
 private lemma lowerTruncLinearIntegral_eq_integral_max (ρ : ℝ → ℝ) (z : ℝ) :
     lowerTruncLinearIntegral ρ z = ∫ w : ℝ, max (z - w) 0 * ρ w := by
   rw [lowerTruncLinearIntegral_apply, ← integral_indicator measurableSet_Iic]; congr 1 with w
   by_cases hw : w ∈ Iic z
   · rw [indicator_of_mem hw, max_eq_left (sub_nonneg.mpr hw)]
   · rw [indicator_of_notMem hw, max_eq_right (sub_nonpos.mpr (not_le.mp hw).le), zero_mul]
+
 private lemma upperTruncLinearIntegral_add_lowerTruncLinearIntegral {ρ : ℝ → ℝ}
     (hρ : Integrable ρ volume) (hwρ : Integrable (fun w ↦ w * ρ w) volume) (z : ℝ) :
     upperTruncLinearIntegral ρ z + lowerTruncLinearIntegral ρ z =
@@ -641,6 +701,7 @@ private lemma upperTruncLinearIntegral_add_lowerTruncLinearIntegral {ρ : ℝ �
     add_comm, intervalIntegral.integral_Iic_add_Ioi hint.integrableOn hint.integrableOn,
     show (fun w ↦ (z - w) * ρ w) = fun w ↦ z * ρ w - w * ρ w by ext w; ring,
     integral_sub (hρ.const_mul z) hwρ, integral_const_mul]
+
 /-- Leibniz rule for `lowerTruncLinearIntegral`: if $\rho, w\rho \in L^1(\mathbb{R})$, then
 $L'_\rho(z_0) = \int_{(-\infty, z_0]} \rho(w)\,\mathrm{d}w$. -/
 theorem hasDerivAt_lowerTruncLinearIntegral {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
@@ -680,6 +741,7 @@ theorem hasDerivAt_lowerTruncLinearIntegral {ρ : ℝ → ℝ} (hρ : Integrable
     (hρ.aestronglyMeasurable.indicator measurableSet_Iic) h_lip hρ.abs h_diff).2
   rw [integral_indicator measurableSet_Iic] at hparam
   simpa only [funext (lowerTruncLinearIntegral_eq_integral_max ρ)] using hparam
+
 /-- Leibniz rule for `upperTruncLinearIntegral`: if $\rho, w\rho \in L^1(\mathbb{R})$, then
 $U'_\rho(z_0) = \int_{[z_0, \infty)} \rho(w)\,\mathrm{d}w$. -/
 theorem hasDerivAt_upperTruncLinearIntegral {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
@@ -695,6 +757,7 @@ theorem hasDerivAt_upperTruncLinearIntegral {ρ : ℝ → ℝ} (hρ : Integrable
     at hsub
   exact hsub.congr_of_eventuallyEq (Eventually.of_forall fun z ↦ by
     dsimp only; linarith [upperTruncLinearIntegral_add_lowerTruncLinearIntegral hρ hwρ z])
+
 /-- First derivative of `twoSidedTruncLinear p q ρ`. -/
 theorem hasDerivAt_twoSidedTruncLinear (p q : ℝ) {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
     (hwρ : Integrable (fun w ↦ w * ρ w) volume) (z₀ : ℝ) :
@@ -703,6 +766,7 @@ theorem hasDerivAt_twoSidedTruncLinear (p q : ℝ) {ρ : ℝ → ℝ} (hρ : Int
   rw [twoSidedTruncLinear_def]
   exact ((hasDerivAt_upperTruncLinearIntegral hρ hwρ z₀).const_mul (-p)).fun_add
     ((hasDerivAt_lowerTruncLinearIntegral hρ hwρ z₀).const_mul q)
+
 private lemma hasDerivAt_setIntegral_Iic_of_continuousAt {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
     {z₀ : ℝ} (hcont : ContinuousAt ρ z₀) : HasDerivAt (fun z ↦ ∫ w in Iic z, ρ w) (ρ z₀) z₀ := by
   have hftc : HasDerivAt (fun z ↦ (∫ w in Iic z₀, ρ w) + ∫ w in z₀..z, ρ w) (ρ z₀) z₀ := by
@@ -712,6 +776,7 @@ private lemma hasDerivAt_setIntegral_Iic_of_continuousAt {ρ : ℝ → ℝ} (hρ
   exact hftc.congr_of_eventuallyEq (Eventually.of_forall fun z ↦ by
     dsimp only; linarith [intervalIntegral.integral_Iic_sub_Iic (f := ρ) (μ := volume)
       (a := z₀) (b := z) hρ.integrableOn hρ.integrableOn])
+
 private lemma hasDerivAt_setIntegral_Ici_of_continuousAt {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
     {z₀ : ℝ} (hcont : ContinuousAt ρ z₀) : HasDerivAt (fun z ↦ ∫ w in Ici z, ρ w) (-ρ z₀) z₀ := by
   have hftc : HasDerivAt (fun z ↦ (∫ w in Ici z₀, ρ w) - ∫ w in z₀..z, ρ w) (-ρ z₀) z₀ := by
@@ -721,6 +786,7 @@ private lemma hasDerivAt_setIntegral_Ici_of_continuousAt {ρ : ℝ → ℝ} (hρ
   exact hftc.congr_of_eventuallyEq (Eventually.of_forall fun z ↦ by
     dsimp only; linarith [intervalIntegral.integral_Ici_sub_Ici' (f := ρ) (μ := volume)
       (a := z₀) (b := z) hρ.integrableOn hρ.integrableOn])
+
 /-- At a continuity point $z_0$ of $\rho \in L^1(\mathbb{R})$,
 $z \mapsto -p \int_{[z, \infty)} \rho + q \int_{(-\infty, z]} \rho$ has derivative
 $(p + q)\,\rho(z_0)$. -/
@@ -730,6 +796,7 @@ theorem hasDerivAt_twoSidedTruncLinear_deriv_expr (p q : ℝ) {ρ : ℝ → ℝ}
       ((p + q) * ρ z₀) z₀ := by
   convert ((hasDerivAt_setIntegral_Ici_of_continuousAt hρ hcont).const_mul (-p)).fun_add
     ((hasDerivAt_setIntegral_Iic_of_continuousAt hρ hcont).const_mul q) using 1; ring
+
 /-- Second derivative of `twoSidedTruncLinear p q ρ` at a continuity point $z_0$ of $\rho$. -/
 theorem hasDerivAt_deriv_twoSidedTruncLinear (p q : ℝ) {ρ : ℝ → ℝ} (hρ : Integrable ρ volume)
     (hwρ : Integrable (fun w ↦ w * ρ w) volume) {z₀ : ℝ} (hcont : ContinuousAt ρ z₀) :
@@ -751,6 +818,7 @@ theorem convexOn_sub_quad_of_deriv2_ge {a b m : ℝ} {H H' H'' : ℝ → ℝ}
     exact ((hH'' x hx).fun_sub (by
       simpa only [mul_one] using (hasDerivAt_id' x).const_mul m)).hasDerivWithinAt
   · intro x hx; rw [interior_Icc] at hx; exact sub_nonneg.mpr (hm x hx)
+
 /-- Second-derivative criterion for `StrongConvexOn` on $[a, b]$. -/
 theorem strongConvexOn_Icc_of_deriv2_ge {a b m : ℝ} {H H' H'' : ℝ → ℝ}
     (hH_cont : ContinuousOn H (Icc a b)) (hH' : ∀ x ∈ Ioo a b, HasDerivAt H (H' x) x)
@@ -758,6 +826,7 @@ theorem strongConvexOn_Icc_of_deriv2_ge {a b m : ℝ} {H H' H'' : ℝ → ℝ}
     StrongConvexOn (Icc a b) m H := by
   rw [strongConvexOn_iff_convex]
   simpa only [Real.norm_eq_abs, sq_abs] using convexOn_sub_quad_of_deriv2_ge hH_cont hH' hH'' hm
+
 /-- Strong convexity of `twoSidedTruncLinear p q ρ` on $[a, b]$ when $\rho, w\rho \in L^1$,
 $\rho$ is continuous on $[a, b]$ with $\rho \ge \rho_{\min}$, and $p + q \ge 0$. -/
 theorem strongConvexOn_twoSidedTruncLinear {a b p q ρ_min : ℝ} {ρ : ℝ → ℝ}
@@ -770,6 +839,7 @@ theorem strongConvexOn_twoSidedTruncLinear {a b p q ρ_min : ℝ} {ρ : ℝ → 
     (fun x hx ↦ hasDerivAt_twoSidedTruncLinear_deriv_expr p q hρ
       ((hρ_cont x (Ioo_subset_Icc_self hx)).continuousAt (Icc_mem_nhds hx.1 hx.2)))
     fun x hx ↦ mul_le_mul_of_nonneg_left (hρ_min x (Ioo_subset_Icc_self hx)) hpq
+
 /-- Perturbed strong convexity on $[0, c]$: if $H'' \ge m$ on $(0, c)$, $J$ satisfies
 `HasPiecewiseLipDerivOn 0 c M J`, $\rho \in L^1(\mathbb{R})$ vanishes on $(-\infty, 0)$ with
 $|\rho| \le P$ and $L$-Lipschitz regularity on $[0, \infty)$, and $\gamma \ge 0$, then
@@ -822,6 +892,7 @@ theorem strongConvexOn_perturbed_posPartExpectation {c m M L P γ : ℝ} (c₀ :
   refine hΨ_conv.congr fun z hz ↦ ?_
   simp only [Ψ, G, μ, K, Real.norm_eq_abs, sq_abs,
     posPartExpectation_eq_convolution_intervalClamp J hdJ.le hρ_neg hz.2]; ring
+
 /-- Perturbed continuity and convexity on $[0, c]$ when $0 \le \gamma$ and
 $\gamma (L c + P) M \le m$. -/
 theorem convexOn_perturbed_posPartExpectation {c m M L P γ : ℝ} (c₀ : ℝ)
@@ -873,6 +944,7 @@ theorem hasPiecewiseLipDerivOn_abs_sub_half :
       simp only [show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte]
       exact ((hasDerivAt_id' x).sub_const (1 / 2 : ℝ)).hasDerivWithinAt
   · fin_cases i <;> simp [Fp']
+
 /-- The corner function $x \mapsto |x - 1/2|$ is not differentiable at $1/2$. -/
 theorem not_differentiableAt_abs_sub_half :
     ¬ DifferentiableAt ℝ (fun x : ℝ ↦ |x - 1 / 2|) (1 / 2) := by
@@ -886,10 +958,12 @@ theorem not_differentiableAt_abs_sub_half :
       (fun _ hx ↦ (abs_of_nonpos (sub_nonpos.mpr hx)).trans (by ring)) (by norm_num)
   linarith [(uniqueDiffWithinAt_Ici (1 / 2 : ℝ)).eq_deriv _ hd.hasDerivAt.hasDerivWithinAt h1,
     (uniqueDiffWithinAt_Iic (1 / 2 : ℝ)).eq_deriv _ hd.hasDerivAt.hasDerivWithinAt h2]
+
 /-- Non-`C^1` witness satisfying `HasPiecewiseLipDerivOn 0 1 1` and non-differentiable at $1/2$. -/
 theorem exists_hasPiecewiseLipDerivOn_not_differentiableAt :
     ∃ F : ℝ → ℝ, HasPiecewiseLipDerivOn 0 1 1 F ∧ ¬ DifferentiableAt ℝ F (1 / 2) :=
   ⟨fun x ↦ |x - 1 / 2|, hasPiecewiseLipDerivOn_abs_sub_half, not_differentiableAt_abs_sub_half⟩
+
 /-- Negative witness: the discontinuous step function fails `HasPiecewiseLipDerivOn 0 1 M`. -/
 theorem not_hasPiecewiseLipDerivOn_step_half (M : ℝ) :
     ¬ HasPiecewiseLipDerivOn 0 1 M (fun x : ℝ ↦ if x ≤ 1 / 2 then (0 : ℝ) else 1) := by
@@ -909,18 +983,23 @@ theorem not_hasPiecewiseLipDerivOn_step_half (M : ℝ) :
 
 /-- Causal unit-rate exponential density $\rho(w) = e^{-w}\,\mathbf{1}_{[0, \infty)}(w)$. -/
 def causalExpDensity (w : ℝ) : ℝ := if 0 ≤ w then Real.exp (-w) else 0
+
 /-- Definitional formula for `MeasureTheory.causalExpDensity`. -/
 theorem causalExpDensity_def :
     causalExpDensity = fun w ↦ if 0 ≤ w then Real.exp (-w) else 0 := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.causalExpDensity`. -/
 @[simp, grind =] theorem causalExpDensity_apply (w : ℝ) :
     causalExpDensity w = if 0 ≤ w then Real.exp (-w) else 0 := by rfl
+
 private lemma causalExpDensity_of_neg {w : ℝ} (hw : w < 0) : causalExpDensity w = 0 := by
   simp [not_le.mpr hw]
+
 private lemma abs_causalExpDensity_le_one (w : ℝ) : |causalExpDensity w| ≤ 1 := by
   rw [causalExpDensity_apply]; split_ifs with hw
   · rw [abs_of_pos (Real.exp_pos (-w))]; exact Real.exp_le_one_iff.mpr (by linarith)
   · norm_num
+
 private lemma abs_causalExpDensity_sub_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) :
     |causalExpDensity u - causalExpDensity v| ≤ 1 * |u - v| := by
   have hlip : LipschitzOnWith 1 (fun t : ℝ ↦ Real.exp (-t)) (Ici 0) :=
@@ -934,6 +1013,7 @@ private lemma abs_causalExpDensity_sub_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤
         exact Real.exp_le_one_iff.mpr (by linarith [mem_Ici.mp ht])
   simpa only [Real.dist_eq, NNReal.coe_one, causalExpDensity_apply, hu, hv, ↓reduceIte] using
     hlip.dist_le_mul u hu v hv
+
 private lemma integrable_causalExpDensity : Integrable causalExpDensity volume := by
   have heq : causalExpDensity =ᵐ[volume] (Ioi (0 : ℝ)).indicator (fun w ↦ Real.exp (-w)) := by
     filter_upwards [mem_ae_iff.mpr (by simp : volume ({(0 : ℝ)}ᶜ)ᶜ = 0)] with w hw

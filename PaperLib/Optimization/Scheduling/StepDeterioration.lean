@@ -62,12 +62,16 @@ def stepProcTime [Add R] [LinearOrder R] (a b h : J → R) (j : J) (s : R) : R :
 
 lemma stepProcTime_def [Add R] [LinearOrder R] (a b h : J → R) (j : J) (s : R) :
     stepProcTime a b h j s = if s ≤ h j then a j else a j + b j := rfl
+
 @[simp, grind =] lemma stepProcTime_apply [Add R] [LinearOrder R] (a b h : J → R) (j : J) (s : R) :
     stepProcTime a b h j s = if s ≤ h j then a j else a j + b j := rfl
+
 theorem stepProcTime_of_le [Add R] [LinearOrder R] {a b h : J → R} {j : J} {s : R} (hs : s ≤ h j) :
     stepProcTime a b h j s = a j := by simp [stepProcTime_apply, hs]
+
 theorem stepProcTime_of_gt [Add R] [LinearOrder R] {a b h : J → R} {j : J} {s : R} (hs : h j < s) :
     stepProcTime a b h j s = a j + b j := by simp [stepProcTime_apply, not_le.mpr hs]
+
 theorem stepProcTime_zero_penalty [AddCommMonoid R] [LinearOrder R] (a h : J → R) (j : J) (s : R) :
     stepProcTime a (fun _ ↦ 0) h j s = a j := by rw [stepProcTime_apply, add_zero, ite_self]
 
@@ -87,16 +91,19 @@ theorem le_stepProcTime [AddCommMonoid R] [LinearOrder R] [IsOrderedAddMonoid R]
   rw [stepProcTime_apply]; split_ifs
   · exact le_rfl
   · exact le_add_of_nonneg_right hb
+
 /-- Under `0 ≤ b j`, actual processing time is at most `a j + b j`. -/
 theorem stepProcTime_le_add [AddCommMonoid R] [LinearOrder R] [IsOrderedAddMonoid R]
     {a b h : J → R} {j : J} (hb : 0 ≤ b j) (s : R) : stepProcTime a b h j s ≤ a j + b j := by
   rw [stepProcTime_apply]; split_ifs
   · exact le_add_of_nonneg_right hb
   · exact le_rfl
+
 /-- Under `0 ≤ a j` and `0 ≤ b j`, `stepProcTime a b h j s` is nonnegative. -/
 theorem stepProcTime_nonneg [AddCommMonoid R] [LinearOrder R] [IsOrderedAddMonoid R]
     {a b h : J → R} {j : J} (ha : 0 ≤ a j) (hb : 0 ≤ b j) (s : R) :
     0 ≤ stepProcTime a b h j s := ha.trans (le_stepProcTime hb s)
+
 /-- Under `0 < a j` and `0 ≤ b j`, `stepProcTime a b h j s` is strictly positive. -/
 theorem stepProcTime_pos [AddCommMonoid R] [LinearOrder R] [IsOrderedAddMonoid R]
     {a b h : J → R} {j : J} (ha : 0 < a j) (hb : 0 ≤ b j) (s : R) :
@@ -134,16 +141,22 @@ def stepStartTimesAux (t : R) : List J → List R
 def stepStartTimes (π : List J) : List R := stepStartTimesAux a b h 0 π
 
 @[simp, grind =] lemma stepStartTimesAux_nil (t : R) : stepStartTimesAux a b h t [] = [] := rfl
+
 @[simp, grind =] lemma stepStartTimesAux_cons (t : R) (j : J) (js : List J) :
     stepStartTimesAux a b h t (j :: js) =
       t :: stepStartTimesAux a b h (t + stepProcTime a b h j t) js := rfl
+
 lemma stepStartTimes_def (π : List J) : stepStartTimes a b h π = stepStartTimesAux a b h 0 π := rfl
+
 @[simp, grind =] lemma stepStartTimes_nil : stepStartTimes a b h [] = [] := rfl
+
 @[simp, grind =] lemma stepStartTimes_cons (j : J) (js : List J) :
     stepStartTimes a b h (j :: js) = 0 :: stepStartTimesAux a b h (stepProcTime a b h j 0) js := by
   rw [stepStartTimes_def, stepStartTimesAux_cons, zero_add]
+
 @[simp, grind =] theorem length_stepStartTimesAux (t : R) (π : List J) :
     (stepStartTimesAux a b h t π).length = π.length := by induction π generalizing t <;> simp [*]
+
 @[simp, grind =] theorem length_stepStartTimes (π : List J) :
     (stepStartTimes a b h π).length = π.length := length_stepStartTimesAux a b h 0 π
 
@@ -158,20 +171,26 @@ def stepCompletionTimes (π : List J) : List R := stepCompletionTimesAux a b h 0
 
 @[simp, grind =] lemma stepCompletionTimesAux_nil (t : R) :
     stepCompletionTimesAux a b h t [] = [] := rfl
+
 @[simp, grind =] lemma stepCompletionTimesAux_cons (t : R) (j : J) (js : List J) :
     stepCompletionTimesAux a b h t (j :: js) =
       (t + stepProcTime a b h j t) ::
         stepCompletionTimesAux a b h (t + stepProcTime a b h j t) js := rfl
+
 lemma stepCompletionTimes_def (π : List J) :
     stepCompletionTimes a b h π = stepCompletionTimesAux a b h 0 π := rfl
+
 @[simp, grind =] lemma stepCompletionTimes_nil : stepCompletionTimes a b h [] = [] := rfl
+
 @[simp, grind =] lemma stepCompletionTimes_cons (j : J) (js : List J) :
     stepCompletionTimes a b h (j :: js) =
       stepProcTime a b h j 0 :: stepCompletionTimesAux a b h (stepProcTime a b h j 0) js := by
   rw [stepCompletionTimes_def, stepCompletionTimesAux_cons, zero_add]
+
 @[simp, grind =] theorem length_stepCompletionTimesAux (t : R) (π : List J) :
     (stepCompletionTimesAux a b h t π).length = π.length := by
   induction π generalizing t <;> simp [*]
+
 @[simp, grind =] theorem length_stepCompletionTimes (π : List J) :
     (stepCompletionTimes a b h π).length = π.length := length_stepCompletionTimesAux a b h 0 π
 
@@ -184,10 +203,14 @@ def stepMakespanAux (t : R) : List J → R
 def stepMakespan (π : List J) : R := stepMakespanAux a b h 0 π
 
 @[simp, grind =] lemma stepMakespanAux_nil (t : R) : stepMakespanAux a b h t [] = t := rfl
+
 @[simp, grind =] lemma stepMakespanAux_cons (t : R) (j : J) (js : List J) :
     stepMakespanAux a b h t (j :: js) = stepMakespanAux a b h (t + stepProcTime a b h j t) js := rfl
+
 lemma stepMakespan_def (π : List J) : stepMakespan a b h π = stepMakespanAux a b h 0 π := rfl
+
 @[simp, grind =] lemma stepMakespan_nil : stepMakespan a b h [] = 0 := rfl
+
 @[simp, grind =] lemma stepMakespan_cons (j : J) (js : List J) :
     stepMakespan a b h (j :: js) = stepMakespanAux a b h (stepProcTime a b h j 0) js := by
   rw [stepMakespan_def, stepMakespanAux_cons, zero_add]
@@ -203,13 +226,17 @@ def stepTotalCompletionTime (π : List J) : R := stepTotalCompletionTimeAux a b 
 
 @[simp, grind =] lemma stepTotalCompletionTimeAux_nil (t : R) :
     stepTotalCompletionTimeAux a b h t [] = 0 := rfl
+
 @[simp, grind =] lemma stepTotalCompletionTimeAux_cons (t : R) (j : J) (js : List J) :
     stepTotalCompletionTimeAux a b h t (j :: js) =
       (t + stepProcTime a b h j t) +
         stepTotalCompletionTimeAux a b h (t + stepProcTime a b h j t) js := rfl
+
 lemma stepTotalCompletionTime_def (π : List J) :
     stepTotalCompletionTime a b h π = stepTotalCompletionTimeAux a b h 0 π := rfl
+
 @[simp, grind =] lemma stepTotalCompletionTime_nil : stepTotalCompletionTime a b h [] = 0 := rfl
+
 @[simp, grind =] lemma stepTotalCompletionTime_cons (j : J) (js : List J) :
     stepTotalCompletionTime a b h (j :: js) =
       stepProcTime a b h j 0 + stepTotalCompletionTimeAux a b h (stepProcTime a b h j 0) js := by
@@ -220,23 +247,27 @@ theorem stepMakespanAux_append (t : R) (π₁ π₂ : List J) :
     stepMakespanAux a b h t (π₁ ++ π₂) =
       stepMakespanAux a b h (stepMakespanAux a b h t π₁) π₂ := by
   induction π₁ generalizing t <;> simp [*]
+
 /-- Concatenating two schedules threads the intermediate makespan into `stepStartTimesAux`. -/
 theorem stepStartTimesAux_append (t : R) (π₁ π₂ : List J) :
     stepStartTimesAux a b h t (π₁ ++ π₂) =
       stepStartTimesAux a b h t π₁ ++ stepStartTimesAux a b h (stepMakespanAux a b h t π₁) π₂ := by
   induction π₁ generalizing t <;> simp [*]
+
 /-- Concatenating two schedules threads the intermediate makespan into `stepCompletionTimesAux`. -/
 theorem stepCompletionTimesAux_append (t : R) (π₁ π₂ : List J) :
     stepCompletionTimesAux a b h t (π₁ ++ π₂) =
       stepCompletionTimesAux a b h t π₁ ++
         stepCompletionTimesAux a b h (stepMakespanAux a b h t π₁) π₂ := by
   induction π₁ generalizing t <;> simp [*]
+
 /-- Total completion time decomposes additively across list concatenation. -/
 theorem stepTotalCompletionTimeAux_append (t : R) (π₁ π₂ : List J) :
     stepTotalCompletionTimeAux a b h t (π₁ ++ π₂) =
       stepTotalCompletionTimeAux a b h t π₁ +
         stepTotalCompletionTimeAux a b h (stepMakespanAux a b h t π₁) π₂ := by
   induction π₁ generalizing t <;> simp [add_assoc, *]
+
 /-- Zero-start total completion time decomposes additively across list concatenation. -/
 theorem stepTotalCompletionTime_append (π₁ π₂ : List J) :
     stepTotalCompletionTime a b h (π₁ ++ π₂) =
@@ -249,15 +280,18 @@ theorem stepCompletionTimesAux_eq_zipWith_stepStartTimesAux (t : R) (π : List J
     stepCompletionTimesAux a b h t π =
       List.zipWith (fun j s ↦ s + stepProcTime a b h j s) π (stepStartTimesAux a b h t π) := by
   induction π generalizing t <;> simp [*]
+
 /-- Zero-start `stepCompletionTimes` is obtained via `List.zipWith` from `stepStartTimes`. -/
 theorem stepCompletionTimes_eq_zipWith_stepStartTimes (π : List J) :
     stepCompletionTimes a b h π =
       List.zipWith (fun j s ↦ s + stepProcTime a b h j s) π (stepStartTimes a b h π) :=
   stepCompletionTimesAux_eq_zipWith_stepStartTimesAux a b h 0 π
+
 /-- `stepTotalCompletionTimeAux` equals the sum of `stepCompletionTimesAux`. -/
 theorem stepTotalCompletionTimeAux_eq_sum_stepCompletionTimesAux (t : R) (π : List J) :
     stepTotalCompletionTimeAux a b h t π = (stepCompletionTimesAux a b h t π).sum := by
   induction π generalizing t <;> simp [*]
+
 /-- Zero-start `stepTotalCompletionTime` equals the sum of `stepCompletionTimes`. -/
 theorem stepTotalCompletionTime_eq_sum_stepCompletionTimes (π : List J) :
     stepTotalCompletionTime a b h π = (stepCompletionTimes a b h π).sum :=
@@ -406,23 +440,30 @@ def stepTardinesses (π : List J) : List R := stepTardinessesAux a b h d 0 π
 
 @[simp, grind =] lemma stepTardinessesAux_nil (t : R) :
     stepTardinessesAux a b h d t [] = [] := rfl
+
 @[simp, grind =] lemma stepTardinessesAux_cons (t : R) (j : J) (js : List J) :
     stepTardinessesAux a b h d t (j :: js) =
       tardiness (d j) (t + stepProcTime a b h j t) ::
         stepTardinessesAux a b h d (t + stepProcTime a b h j t) js := rfl
+
 lemma stepTardinesses_def (π : List J) :
     stepTardinesses a b h d π = stepTardinessesAux a b h d 0 π := rfl
+
 @[simp, grind =] lemma stepTardinesses_nil : stepTardinesses a b h d [] = [] := rfl
+
 @[simp, grind =] lemma stepTardinesses_cons (j : J) (js : List J) :
     stepTardinesses a b h d (j :: js) =
       tardiness (d j) (stepProcTime a b h j 0) ::
         stepTardinessesAux a b h d (stepProcTime a b h j 0) js := by
   rw [stepTardinesses_def, stepTardinessesAux_cons, zero_add]
+
 @[simp, grind =] theorem length_stepTardinessesAux (t : R) (π : List J) :
     (stepTardinessesAux a b h d t π).length = π.length := by
   induction π generalizing t <;> simp [*]
+
 @[simp, grind =] theorem length_stepTardinesses (π : List J) :
     (stepTardinesses a b h d π).length = π.length := length_stepTardinessesAux a b h d 0 π
+
 theorem stepTardinessesAux_append (t : R) (π₁ π₂ : List J) :
     stepTardinessesAux a b h d t (π₁ ++ π₂) =
       stepTardinessesAux a b h d t π₁ ++
@@ -441,34 +482,42 @@ def stepTotalTardiness (π : List J) : R := stepTotalTardinessAux a b h d 0 π
 
 @[simp, grind =] lemma stepTotalTardinessAux_nil (t : R) :
     stepTotalTardinessAux a b h d t [] = 0 := rfl
+
 @[simp, grind =] lemma stepTotalTardinessAux_cons (t : R) (j : J) (js : List J) :
     stepTotalTardinessAux a b h d t (j :: js) =
       tardiness (d j) (t + stepProcTime a b h j t) +
         stepTotalTardinessAux a b h d (t + stepProcTime a b h j t) js := rfl
+
 lemma stepTotalTardiness_def (π : List J) :
     stepTotalTardiness a b h d π = stepTotalTardinessAux a b h d 0 π := rfl
+
 @[simp, grind =] lemma stepTotalTardiness_nil : stepTotalTardiness a b h d [] = 0 := rfl
+
 @[simp, grind =] lemma stepTotalTardiness_cons (j : J) (js : List J) :
     stepTotalTardiness a b h d (j :: js) =
       tardiness (d j) (stepProcTime a b h j 0) +
         stepTotalTardinessAux a b h d (stepProcTime a b h j 0) js := by
   rw [stepTotalTardiness_def, stepTotalTardinessAux_cons, zero_add]
+
 /-- Total tardiness decomposes additively across list concatenation. -/
 theorem stepTotalTardinessAux_append (t : R) (π₁ π₂ : List J) :
     stepTotalTardinessAux a b h d t (π₁ ++ π₂) =
       stepTotalTardinessAux a b h d t π₁ +
         stepTotalTardinessAux a b h d (stepMakespanAux a b h t π₁) π₂ := by
   induction π₁ generalizing t <;> simp [add_assoc, *]
+
 /-- Zero-start total tardiness decomposes additively across list concatenation. -/
 theorem stepTotalTardiness_append (π₁ π₂ : List J) :
     stepTotalTardiness a b h d (π₁ ++ π₂) =
       stepTotalTardiness a b h d π₁ +
         stepTotalTardinessAux a b h d (stepMakespan a b h π₁) π₂ :=
   stepTotalTardinessAux_append a b h d 0 π₁ π₂
+
 /-- `stepTotalTardinessAux` equals the sum of `stepTardinessesAux`. -/
 theorem stepTotalTardinessAux_eq_sum_stepTardinessesAux (t : R) (π : List J) :
     stepTotalTardinessAux a b h d t π = (stepTardinessesAux a b h d t π).sum := by
   induction π generalizing t <;> simp [*]
+
 /-- Zero-start `stepTotalTardiness` equals the sum of `stepTardinesses`. -/
 theorem stepTotalTardiness_eq_sum_stepTardinesses (π : List J) :
     stepTotalTardiness a b h d π = (stepTardinesses a b h d π).sum :=
@@ -634,9 +683,11 @@ def IsMinStepTotalTardiness (a b h d : J → R) (jobs π : List J) : Prop :=
 lemma isMinStepTotalTardiness_def (a b h d : J → R) (jobs π : List J) :
     IsMinStepTotalTardiness a b h d jobs π = (π.Perm jobs ∧ ∀ σ : List J, σ.Perm jobs →
       stepTotalTardiness a b h d π ≤ stepTotalTardiness a b h d σ) := rfl
+
 @[simp, grind =] lemma isMinStepTotalTardiness_iff {a b h d : J → R} {jobs π : List J} :
     IsMinStepTotalTardiness a b h d jobs π ↔ (π.Perm jobs ∧ ∀ σ : List J, σ.Perm jobs →
       stepTotalTardiness a b h d π ≤ stepTotalTardiness a b h d σ) := Iff.rfl
+
 theorem IsMinStepTotalTardiness.of_perm_of_le {a b h d : J → R} {jobs π π' : List J}
     (hmin : IsMinStepTotalTardiness a b h d jobs π) (hperm : π'.Perm jobs)
     (hle : stepTotalTardiness a b h d π' ≤ stepTotalTardiness a b h d π) :
@@ -681,6 +732,7 @@ def encodeNatBin (n : ℕ) : List StepDetSymbol :=
 
 lemma encodeNatBin_def (n : ℕ) : encodeNatBin n = if n = 0 then [.bit0]
     else (Nat.digits 2 n).map (fun d ↦ if d = 0 then .bit0 else .bit1) := rfl
+
 @[simp, grind =] lemma encodeNatBin_zero : encodeNatBin 0 = [.bit0] := rfl
 
 theorem mem_encodeNatBin_eq_bit {n : ℕ} {c : StepDetSymbol} (hc : c ∈ encodeNatBin n) :
@@ -691,10 +743,13 @@ theorem mem_encodeNatBin_eq_bit {n : ℕ} {c : StepDetSymbol} (hc : c ∈ encode
 
 theorem negSign_notMem_encodeNatBin (n : ℕ) : StepDetSymbol.negSign ∉ encodeNatBin n :=
   fun h ↦ by rcases mem_encodeNatBin_eq_bit h with h' | h' <;> cases h'
+
 theorem fieldSep_notMem_encodeNatBin (n : ℕ) : StepDetSymbol.fieldSep ∉ encodeNatBin n :=
   fun h ↦ by rcases mem_encodeNatBin_eq_bit h with h' | h' <;> cases h'
+
 theorem jobSep_notMem_encodeNatBin (n : ℕ) : StepDetSymbol.jobSep ∉ encodeNatBin n :=
   fun h ↦ by rcases mem_encodeNatBin_eq_bit h with h' | h' <;> cases h'
+
 theorem threshSep_notMem_encodeNatBin (n : ℕ) : StepDetSymbol.threshSep ∉ encodeNatBin n :=
   fun h ↦ by rcases mem_encodeNatBin_eq_bit h with h' | h' <;> cases h'
 
@@ -741,7 +796,9 @@ def encodeIntBin : ℤ → List StepDetSymbol
   | Int.negSucc n => .negSign :: encodeNatBin (n + 1)
 
 @[simp, grind =] lemma encodeIntBin_zero : encodeIntBin 0 = [.bit0] := rfl
+
 @[simp, grind =] lemma encodeIntBin_natCast (n : ℕ) : encodeIntBin (n : ℤ) = encodeNatBin n := rfl
+
 @[simp, grind =] lemma encodeIntBin_negSucc (n : ℕ) :
     encodeIntBin (Int.negSucc n) = .negSign :: encodeNatBin (n + 1) := rfl
 
@@ -753,8 +810,10 @@ private theorem notMem_encodeIntBin_of_sep {c : StepDetSymbol} (hneg : c ≠ .ne
 
 theorem fieldSep_notMem_encodeIntBin (z : ℤ) : StepDetSymbol.fieldSep ∉ encodeIntBin z :=
   notMem_encodeIntBin_of_sep (by decide) fieldSep_notMem_encodeNatBin z
+
 theorem jobSep_notMem_encodeIntBin (z : ℤ) : StepDetSymbol.jobSep ∉ encodeIntBin z :=
   notMem_encodeIntBin_of_sep (by decide) jobSep_notMem_encodeNatBin z
+
 theorem threshSep_notMem_encodeIntBin (z : ℤ) : StepDetSymbol.threshSep ∉ encodeIntBin z :=
   notMem_encodeIntBin_of_sep (by decide) threshSep_notMem_encodeNatBin z
 
@@ -802,6 +861,7 @@ lemma stepDetCompletionLanguage_def : stepDetCompletionLanguage =
       π.Perm (List.finRange inst.jobs.length) ∧
       stepTotalCompletionTime (fun j ↦ (inst.jobs[j]).1) (fun j ↦ (inst.jobs[j]).2.1)
         (fun j ↦ (inst.jobs[j]).2.2) π ≤ inst.threshold} := rfl
+
 @[simp, grind =] lemma mem_stepDetCompletionLanguage_iff {inst : StepDetCompletionDecision} :
     inst ∈ stepDetCompletionLanguage ↔ ∃ π : List (Fin inst.jobs.length),
       π.Perm (List.finRange inst.jobs.length) ∧
@@ -819,6 +879,7 @@ lemma stepDetTardinessLanguage_def : stepDetTardinessLanguage =
       π.Perm (List.finRange inst.jobs.length) ∧
       stepTotalTardiness (fun j ↦ (inst.jobs[j]).1) (fun j ↦ (inst.jobs[j]).2.1)
         (fun j ↦ (inst.jobs[j]).2.2.1) (fun j ↦ (inst.jobs[j]).2.2.2) π ≤ inst.threshold} := rfl
+
 @[simp, grind =] lemma mem_stepDetTardinessLanguage_iff {inst : StepDetTardinessDecision} :
     inst ∈ stepDetTardinessLanguage ↔ ∃ π : List (Fin inst.jobs.length),
       π.Perm (List.finRange inst.jobs.length) ∧
@@ -954,13 +1015,16 @@ private lemma perm_fin2_cases {σ : List (Fin 2)} (h : σ.Perm [0, 1]) :
 theorem mem_stepDetCompletionLanguage_two_eight :
     (⟨[(2, 4, 1), (3, 1, 1)], 8⟩ : StepDetCompletionDecision) ∈ stepDetCompletionLanguage :=
   ⟨[0, 1], List.Perm.refl _, by decide⟩
+
 /-- Concrete 2-job no-instance of `stepDetCompletionLanguage` at threshold `7`. -/
 theorem not_mem_stepDetCompletionLanguage_two_seven :
     (⟨[(2, 4, 1), (3, 1, 1)], 7⟩ : StepDetCompletionDecision) ∉ stepDetCompletionLanguage := by
   rintro ⟨π, hperm, hle⟩; rcases perm_fin2_cases hperm with rfl | rfl <;> simp at hle
+
 /-- The step-deteriorating total-completion-time decision language is nonempty. -/
 theorem stepDetCompletionLanguage_ne_empty : stepDetCompletionLanguage ≠ ∅ := fun h ↦ by
   have hm := mem_stepDetCompletionLanguage_two_eight; rw [h] at hm; exact hm
+
 /-- The step-deteriorating total-completion-time decision language is not universal. -/
 theorem stepDetCompletionLanguage_ne_univ : stepDetCompletionLanguage ≠ Set.univ := fun h ↦
   not_mem_stepDetCompletionLanguage_two_seven (by rw [h]; trivial)
@@ -969,13 +1033,16 @@ theorem stepDetCompletionLanguage_ne_univ : stepDetCompletionLanguage ≠ Set.un
 theorem mem_stepDetTardinessLanguage_two_one :
     (⟨[(2, 4, 1, 3), (3, 1, 1, 5)], 1⟩ : StepDetTardinessDecision) ∈ stepDetTardinessLanguage :=
   ⟨[0, 1], List.Perm.refl _, by decide⟩
+
 /-- Concrete 2-job no-instance of `stepDetTardinessLanguage` at threshold `0`. -/
 theorem not_mem_stepDetTardinessLanguage_two_zero :
     (⟨[(2, 4, 1, 3), (3, 1, 1, 5)], 0⟩ : StepDetTardinessDecision) ∉ stepDetTardinessLanguage := by
   rintro ⟨π, hperm, hle⟩; rcases perm_fin2_cases hperm with rfl | rfl <;> simp at hle
+
 /-- The step-deteriorating total-tardiness decision language is nonempty. -/
 theorem stepDetTardinessLanguage_ne_empty : stepDetTardinessLanguage ≠ ∅ := fun h ↦ by
   have hm := mem_stepDetTardinessLanguage_two_one; rw [h] at hm; exact hm
+
 /-- The step-deteriorating total-tardiness decision language is not universal. -/
 theorem stepDetTardinessLanguage_ne_univ : stepDetTardinessLanguage ≠ Set.univ := fun h ↦
   not_mem_stepDetTardinessLanguage_two_zero (by rw [h]; trivial)

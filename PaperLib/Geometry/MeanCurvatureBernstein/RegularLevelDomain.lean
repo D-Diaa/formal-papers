@@ -53,6 +53,7 @@ def cHamField (v : ℂ → ℝ) (z : ℂ) : ℂ :=
   Complex.I * cGradF v z
 
 @[simp] theorem cGradF_re (v : ℂ → ℝ) (z : ℂ) : (cGradF v z).re = cDerivX (cSqDist v) z := by rfl
+
 @[simp] theorem cGradF_im (v : ℂ → ℝ) (z : ℂ) : (cGradF v z).im = cDerivY (cSqDist v) z := by rfl
 
 theorem cHamField_apply (v : ℂ → ℝ) (z : ℂ) : cHamField v z = Complex.I * cGradF v z := by rfl

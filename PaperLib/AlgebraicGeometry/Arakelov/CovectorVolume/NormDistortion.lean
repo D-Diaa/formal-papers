@@ -351,6 +351,7 @@ theorem l1LatticeNorm_def (w : ι → ℝ) (c : ι → ℤ) :
 
 @[scoped simp] theorem l1LatticeNorm_zero (w : ι → ℝ) : l1LatticeNorm w 0 = 0 := by
   simp [l1LatticeNorm]
+
 @[scoped simp] theorem l1LatticeNorm_neg (w : ι → ℝ) (c : ι → ℤ) :
     l1LatticeNorm w (-c) = l1LatticeNorm w c := by simp [l1LatticeNorm]
 

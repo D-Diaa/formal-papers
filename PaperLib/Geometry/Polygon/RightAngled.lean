@@ -76,40 +76,51 @@ open Set Metric MeasureTheory
 open scoped Pointwise
 
 private abbrev P2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev P2Iso := EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)
+
 private lemma vec2_0 (a b : ℝ) : (![a, b] : Fin 2 → ℝ) 0 = a := rfl
+
 private lemma vec2_1 (a b : ℝ) : (![a, b] : Fin 2 → ℝ) 1 = b := rfl
+
 private lemma ball_abs {y : P2} {R : ℝ} (hy : y ∈ ball 0 R) : |y 0| < R ∧ |y 1| < R :=
   let hn : ‖y‖ < R := by simpa only [mem_ball, dist_zero_right] using hy
   ⟨lt_of_le_of_lt (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 0) hn,
    lt_of_le_of_lt (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y 1) hn⟩
+
 private lemma norm_sq_eq (y : P2) : ‖y‖ ^ 2 = y 0 ^ 2 + y 1 ^ 2 := by
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
     Fin.sum_univ_two]; simp only [Real.norm_eq_abs, sq_abs]
+
 private lemma norm_vec2_lt {a b R : ℝ} (hR : 0 < R) (h : a ^ 2 + b ^ 2 < R ^ 2) :
     ‖(!₂[a, b] : P2)‖ < R := by
   have hsq := norm_sq_eq (!₂[a, b] : P2)
   change ‖(!₂[a, b] : P2)‖ ^ 2 = (![a, b] : Fin 2 → ℝ) 0 ^ 2 + (![a, b] : Fin 2 → ℝ) 1 ^ 2 at hsq
   rw [vec2_0, vec2_1] at hsq
   nlinarith [norm_nonneg (!₂[a, b] : P2)]
+
 private lemma norm_axis0 {a : ℝ} (ha : 0 ≤ a) : ‖(!₂[a, 0] : P2)‖ = a := by
   have hsq := norm_sq_eq (!₂[a, 0] : P2)
   change ‖(!₂[a, 0] : P2)‖ ^ 2 = (![a, 0] : Fin 2 → ℝ) 0 ^ 2 + (![a, 0] : Fin 2 → ℝ) 1 ^ 2 at hsq
   rw [vec2_0, vec2_1] at hsq
   nlinarith [norm_nonneg (!₂[a, 0] : P2)]
+
 private lemma norm_axis1 {b : ℝ} (hb : 0 ≤ b) : ‖(!₂[0, b] : P2)‖ = b := by
   have hsq := norm_sq_eq (!₂[0, b] : P2)
   change ‖(!₂[0, b] : P2)‖ ^ 2 = (![0, b] : Fin 2 → ℝ) 0 ^ 2 + (![0, b] : Fin 2 → ℝ) 1 ^ 2 at hsq
   rw [vec2_0, vec2_1] at hsq
   nlinarith [norm_nonneg (!₂[0, b] : P2)]
+
 private lemma plane_ext_iff {x y : P2} : x = y ↔ x 0 = y 0 ∧ x 1 = y 1 :=
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun ⟨h0, h1⟩ ↦ by ext i; fin_cases i <;> assumption⟩
+
 private lemma chart_img_ball (p : P2) (V : P2Iso) (R : ℝ) :
     (fun y ↦ p + V y) '' ball 0 R = ball p R := by
   ext z; simp only [mem_image, mem_ball, dist_eq_norm, sub_zero]
   exact ⟨fun ⟨y, hy, h⟩ ↦ h ▸ by simpa only [add_sub_cancel_left, LinearIsometryEquiv.norm_map]
     using hy, fun hz ↦ ⟨V.symm (z - p), by simpa only [LinearIsometryEquiv.norm_map] using hz, by
     simp⟩⟩
+
 private lemma chart_cl_iff {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
     (heq : ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ y ∈ M)) {y : P2} (hy : y ∈ ball 0 R) :
     p + V y ∈ closure D ↔ y ∈ closure M := by
@@ -124,15 +135,18 @@ private lemma chart_cl_iff {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
       simpa only [mem_ball, dist_comm] using lt_of_lt_of_le hzd (min_le_right _ _))
   · exact ⟨z, (heq z hzB).1 hz, lt_of_lt_of_le hzd (min_le_left _ _)⟩
   · exact ⟨z, (heq z hzB).2 hz, lt_of_lt_of_le hzd (min_le_left _ _)⟩
+
 private lemma chart_int_iff {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
     (heq : ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ y ∈ M)) {y : P2} (hy : y ∈ ball 0 R) :
     p + V y ∈ interior D ↔ y ∈ interior M := by
   rw [← compl_compl D, ← compl_compl M]; simp only [interior_compl, mem_compl_iff]
   exact not_congr (chart_cl_iff (fun z hz ↦ not_congr (heq z hz)) hy)
+
 private lemma chart_fr_iff {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
     (heq : ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ y ∈ M)) {y : P2} (hy : y ∈ ball 0 R) :
     p + V y ∈ frontier D ↔ y ∈ frontier M := by
   simp only [frontier, mem_sdiff, chart_cl_iff heq hy, chart_int_iff heq hy]
+
 private lemma chart_fr_ball {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
     (heq : ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ y ∈ M)) :
     frontier D ∩ ball p R = (fun y ↦ p + V y) '' (frontier M ∩ ball 0 R) := by
@@ -140,6 +154,7 @@ private lemma chart_fr_ball {D M : Set P2} {p : P2} {V : P2Iso} {R : ℝ}
     rw [← chart_img_ball p V R] at hb; rcases hb with ⟨y, hy, rfl⟩
     exact ⟨y, ⟨(chart_fr_iff heq hy).1 hf, hy⟩, rfl⟩, fun ⟨y, ⟨hf, hb⟩, h⟩ ↦ h ▸
     ⟨(chart_fr_iff heq hb).2 hf, (chart_img_ball p V R) ▸ ⟨y, hb, rfl⟩⟩⟩
+
 private lemma volume_affineLine_zero (p : P2) (V : P2Iso) (i : Fin 2) :
     volume ((fun y : P2 ↦ p + V y) '' {y | y i = 0}) = 0 := by
   let L : Submodule ℝ P2 :=
@@ -158,36 +173,50 @@ private lemma volume_affineLine_zero (p : P2) (V : P2Iso) (i : Fin 2) :
 
 /-- The open first quadrant `{y | 0 < y 0 ∧ 0 < y 1}` in `ℝ²`. -/
 def firstQuadrant : Set (EuclideanSpace ℝ (Fin 2)) := {y | 0 < y 0 ∧ 0 < y 1}
+
 /-- The open upper half-plane `{y | 0 < y 1}` in `ℝ²`. -/
 def upperHalfPlane : Set (EuclideanSpace ℝ (Fin 2)) := {y | 0 < y 1}
+
 /-- The open reflex (three-quarter) quadrant `{y | y 0 < 0 ∨ y 1 < 0}` in `ℝ²`. -/
 def reflexQuadrant : Set (EuclideanSpace ℝ (Fin 2)) := {y | y 0 < 0 ∨ y 1 < 0}
+
 /-- The nonnegative vertical corner ray `{y | y 0 = 0 ∧ 0 ≤ y 1 ∧ y 1 < R}` of length `R`. -/
 def cornerRayPlus (R : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := {y | y 0 = 0 ∧ 0 ≤ y 1 ∧ y 1 < R}
+
 /-- The nonnegative horizontal corner ray `{y | y 1 = 0 ∧ 0 ≤ y 0 ∧ y 0 < R}` of length `R`. -/
 def cornerRayMinus (R : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := {y | y 1 = 0 ∧ 0 ≤ y 0 ∧ y 0 < R}
+
 /-- Definitional equality for `firstQuadrant`. -/
 theorem firstQuadrant_def : firstQuadrant = {y | 0 < y 0 ∧ 0 < y 1} := rfl
+
 /-- Definitional equality for `upperHalfPlane`. -/
 theorem upperHalfPlane_def : upperHalfPlane = {y | 0 < y 1} := rfl
+
 /-- Definitional equality for `reflexQuadrant`. -/
 theorem reflexQuadrant_def : reflexQuadrant = {y | y 0 < 0 ∨ y 1 < 0} := rfl
+
 /-- Definitional equality for `cornerRayPlus`. -/
 theorem cornerRayPlus_def (R : ℝ) : cornerRayPlus R = {y | y 0 = 0 ∧ 0 ≤ y 1 ∧ y 1 < R} := rfl
+
 /-- Definitional equality for `cornerRayMinus`. -/
 theorem cornerRayMinus_def (R : ℝ) : cornerRayMinus R = {y | y 1 = 0 ∧ 0 ≤ y 0 ∧ y 0 < R} := rfl
+
 /-- Membership characterization for `firstQuadrant`. -/
 @[simp, grind =] theorem mem_firstQuadrant_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ firstQuadrant ↔ 0 < y 0 ∧ 0 < y 1 := Iff.rfl
+
 /-- Membership characterization for `upperHalfPlane`. -/
 @[simp, grind =] theorem mem_upperHalfPlane_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ upperHalfPlane ↔ 0 < y 1 := Iff.rfl
+
 /-- Membership characterization for `reflexQuadrant`. -/
 @[simp, grind =] theorem mem_reflexQuadrant_iff {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ reflexQuadrant ↔ y 0 < 0 ∨ y 1 < 0 := Iff.rfl
+
 /-- Membership characterization for `cornerRayPlus`. -/
 @[simp, grind =] theorem mem_cornerRayPlus_iff {R : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ cornerRayPlus R ↔ y 0 = 0 ∧ 0 ≤ y 1 ∧ y 1 < R := Iff.rfl
+
 /-- Membership characterization for `cornerRayMinus`. -/
 @[simp, grind =] theorem mem_cornerRayMinus_iff {R : ℝ} {y : EuclideanSpace ℝ (Fin 2)} :
     y ∈ cornerRayMinus R ↔ y 1 = 0 ∧ 0 ≤ y 0 ∧ y 0 < R := Iff.rfl
@@ -199,6 +228,7 @@ theorem closure_upperHalfPlane : closure upperHalfPlane = {y | 0 ≤ y 1} :=
     Metric.mem_closure_iff.2 fun ε hε ↦ ⟨y + !₂[0, ε / 2], by
       have : 0 ≤ y 1 := hy; simp only [mem_upperHalfPlane_iff, PiLp.add_apply, vec2_1]; linarith,
       by rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_axis1 (by linarith)]; linarith⟩
+
 /-- Exact closure of the open first quadrant. -/
 theorem closure_firstQuadrant : closure firstQuadrant = {y | 0 ≤ y 0 ∧ 0 ≤ y 1} :=
   Subset.antisymm (closure_minimal (fun _ h ↦ ⟨h.1.le, h.2.le⟩)
@@ -208,6 +238,7 @@ theorem closure_firstQuadrant : closure firstQuadrant = {y | 0 ≤ y 0 ∧ 0 ≤
       simp only [mem_firstQuadrant_iff, PiLp.add_apply, vec2_0, vec2_1]
       exact ⟨by linarith, by linarith⟩,
       by rw [dist_eq_norm, sub_add_cancel_left, norm_neg]; exact norm_vec2_lt hε (by nlinarith)⟩
+
 /-- Exact closure of the open reflex quadrant. -/
 theorem closure_reflexQuadrant : closure reflexQuadrant = {y | y 0 ≤ 0 ∨ y 1 ≤ 0} :=
   Subset.antisymm (closure_minimal (fun _ h ↦ h.imp le_of_lt le_of_lt)
@@ -218,6 +249,7 @@ theorem closure_reflexQuadrant : closure reflexQuadrant = {y | y 0 ≤ 0 ∨ y 1
         by rw [dist_eq_norm, sub_sub_cancel, norm_axis0 (by linarith)]; linarith⟩)
       (fun h1 ↦ ⟨y - !₂[0, ε / 2], Or.inr (by simp only [PiLp.sub_apply, vec2_1]; linarith),
         by rw [dist_eq_norm, sub_sub_cancel, norm_axis1 (by linarith)]; linarith⟩)
+
 /-- Regular-open property of the open upper half-plane. -/
 theorem interior_closure_upperHalfPlane : interior (closure upperHalfPlane) = upperHalfPlane := by
   refine Subset.antisymm (fun y hy ↦ ?_) (interior_maximal subset_closure
@@ -228,6 +260,7 @@ theorem interior_closure_upperHalfPlane : interior (closure upperHalfPlane) = up
     rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_axis1 (by linarith)]; linarith)
   rw [closure_upperHalfPlane, mem_ofPred_eq] at hm; simp only [PiLp.sub_apply, vec2_1] at hm
   linarith
+
 /-- Regular-open property of the open first quadrant. -/
 theorem interior_closure_firstQuadrant : interior (closure firstQuadrant) = firstQuadrant := by
   have hc : (closure firstQuadrant)ᶜ = reflexQuadrant := by
@@ -235,6 +268,7 @@ theorem interior_closure_firstQuadrant : interior (closure firstQuadrant) = firs
       mem_reflexQuadrant_iff]
   rw [← compl_compl (interior _), ← closure_compl, hc, closure_reflexQuadrant]
   ext y; simp only [mem_compl_iff, mem_ofPred_eq, not_or, not_le, mem_firstQuadrant_iff]
+
 /-- Regular-open property of the open reflex quadrant. -/
 theorem interior_closure_reflexQuadrant : interior (closure reflexQuadrant) = reflexQuadrant := by
   have hc : (closure reflexQuadrant)ᶜ = firstQuadrant := by
@@ -242,12 +276,14 @@ theorem interior_closure_reflexQuadrant : interior (closure reflexQuadrant) = re
       mem_firstQuadrant_iff]
   rw [← compl_compl (interior _), ← closure_compl, hc, closure_firstQuadrant]
   ext y; simp only [mem_compl_iff, mem_ofPred_eq, not_and_or, not_le, mem_reflexQuadrant_iff]
+
 /-- Frontier of `upperHalfPlane`. -/
 theorem frontier_upperHalfPlane : frontier upperHalfPlane = {y | y 1 = 0} := by
   have hO : IsOpen upperHalfPlane := isOpen_lt continuous_const (EuclideanSpace.proj 1).continuous
   ext y; rw [frontier, mem_sdiff, closure_upperHalfPlane, hO.interior_eq]
   simp only [mem_ofPred_eq, mem_upperHalfPlane_iff, not_lt]
   exact ⟨fun h ↦ le_antisymm h.2 h.1, fun h ↦ ⟨h.symm.le, h.le⟩⟩
+
 /-- Frontier of `firstQuadrant`. -/
 theorem frontier_firstQuadrant :
     frontier firstQuadrant = {y | (y 0 = 0 ∧ 0 ≤ y 1) ∨ (y 1 = 0 ∧ 0 ≤ y 0)} := by
@@ -260,6 +296,7 @@ theorem frontier_firstQuadrant :
       (fun h ↦ Or.inr ⟨le_antisymm (hn h) h1, h0⟩) (fun h ↦ Or.inl ⟨le_antisymm h h0, h1⟩),
     fun h ↦ h.elim (fun ⟨h0, h1⟩ ↦ ⟨⟨h0.symm.le, h1⟩, fun _ ↦ by linarith⟩)
       (fun ⟨h1, h0⟩ ↦ ⟨⟨h0, h1.symm.le⟩, fun _ ↦ h1.le⟩)⟩
+
 /-- Frontier of `reflexQuadrant` coincides with that of `firstQuadrant`. -/
 theorem frontier_reflexQuadrant : frontier reflexQuadrant = frontier firstQuadrant := by
   have hO : IsOpen reflexQuadrant :=
@@ -270,6 +307,7 @@ theorem frontier_reflexQuadrant : frontier reflexQuadrant = frontier firstQuadra
   exact ⟨fun ⟨h, h0', h1'⟩ ↦ h.imp (fun h0 ↦ ⟨le_antisymm h0 h0', h1'⟩)
       (fun h1 ↦ ⟨le_antisymm h1 h1', h0'⟩), fun h ↦ h.elim
     (fun ⟨h0, h1⟩ ↦ ⟨Or.inl h0.le, h0.symm.le, h1⟩) (fun ⟨h1, h0⟩ ↦ ⟨Or.inr h1.le, h0, h1.symm.le⟩)⟩
+
 /-- Intersection of `frontier firstQuadrant` with `ball 0 R` equals the two corner rays. -/
 theorem frontier_firstQuadrant_inter_ball (R : ℝ) :
     frontier firstQuadrant ∩ ball 0 R = cornerRayPlus R ∪ cornerRayMinus R := by
@@ -287,21 +325,26 @@ theorem frontier_firstQuadrant_inter_ball (R : ℝ) :
 def IsFlatBoundaryAt (D : Set (EuclideanSpace ℝ (Fin 2))) (p : EuclideanSpace ℝ (Fin 2))
     (V : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (R : ℝ) : Prop :=
   0 < R ∧ ∀ y ∈ Metric.ball 0 R, (p + V y ∈ D ↔ 0 < y 1)
+
 /-- `D` has a convex right-angled (`π/2`) corner at `p` in orthonormal frame `V` on `ball p R`. -/
 def IsConvexRightCornerAt (D : Set (EuclideanSpace ℝ (Fin 2))) (p : EuclideanSpace ℝ (Fin 2))
     (V : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (R : ℝ) : Prop :=
   0 < R ∧ ∀ y ∈ Metric.ball 0 R, (p + V y ∈ D ↔ 0 < y 0 ∧ 0 < y 1)
+
 /-- `D` has a reflex right-angled (`3π/2`) corner at `p` in orthonormal frame `V` on `ball p R`. -/
 def IsReflexRightCornerAt (D : Set (EuclideanSpace ℝ (Fin 2))) (p : EuclideanSpace ℝ (Fin 2))
     (V : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (R : ℝ) : Prop :=
   0 < R ∧ ∀ y ∈ Metric.ball 0 R, (p + V y ∈ D ↔ y 0 < 0 ∨ y 1 < 0)
+
 /-- `D` has either a convex or reflex right-angled corner at `p` in frame `V` on `ball p R`. -/
 def IsRightAngledCornerAt (D : Set (EuclideanSpace ℝ (Fin 2))) (p : EuclideanSpace ℝ (Fin 2))
     (V : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2)) (R : ℝ) : Prop :=
   IsConvexRightCornerAt D p V R ∨ IsReflexRightCornerAt D p V R
+
 /-- `D` admits a local flat boundary chart at `p`. -/
 def HasFlatBoundaryAt (D : Set (EuclideanSpace ℝ (Fin 2))) (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ V R, IsFlatBoundaryAt D p V R
+
 /-- `D` admits a local right-angled corner chart (convex or reflex) at `p`. -/
 def HasRightAngledCornerAt (D : Set (EuclideanSpace ℝ (Fin 2)))
     (p : EuclideanSpace ℝ (Fin 2)) : Prop :=
@@ -314,30 +357,39 @@ variable {D D₁ D₂ : Set (EuclideanSpace ℝ (Fin 2))} {p y : EuclideanSpace 
 /-- Unfolding characterization of `IsFlatBoundaryAt`. -/
 @[grind =] theorem isFlatBoundaryAt_iff :
     IsFlatBoundaryAt D p V R ↔ 0 < R ∧ ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ 0 < y 1) := Iff.rfl
+
 /-- Unfolding characterization of `IsConvexRightCornerAt`. -/
 @[grind =] theorem isConvexRightCornerAt_iff : IsConvexRightCornerAt D p V R ↔
     0 < R ∧ ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ 0 < y 0 ∧ 0 < y 1) := Iff.rfl
+
 /-- Unfolding characterization of `IsReflexRightCornerAt`. -/
 @[grind =] theorem isReflexRightCornerAt_iff : IsReflexRightCornerAt D p V R ↔
     0 < R ∧ ∀ y ∈ ball 0 R, (p + V y ∈ D ↔ y 0 < 0 ∨ y 1 < 0) := Iff.rfl
+
 /-- Unfolding characterization of `IsRightAngledCornerAt`. -/
 @[grind =] theorem isRightAngledCornerAt_iff : IsRightAngledCornerAt D p V R ↔
     IsConvexRightCornerAt D p V R ∨ IsReflexRightCornerAt D p V R := Iff.rfl
+
 /-- Unfolding characterization of `HasFlatBoundaryAt`. -/
 @[grind =] theorem hasFlatBoundaryAt_iff :
     HasFlatBoundaryAt D p ↔ ∃ V R, IsFlatBoundaryAt D p V R := Iff.rfl
+
 /-- Unfolding characterization of `HasRightAngledCornerAt`. -/
 @[grind =] theorem hasRightAngledCornerAt_iff :
     HasRightAngledCornerAt D p ↔ ∃ V R, IsRightAngledCornerAt D p V R := Iff.rfl
+
 /-- Shrinking the chart radius preserves `IsFlatBoundaryAt`. -/
 theorem IsFlatBoundaryAt.mono (h : IsFlatBoundaryAt D p V R) (hr : 0 < r) (hrR : r ≤ R) :
     IsFlatBoundaryAt D p V r := ⟨hr, fun y hy ↦ h.2 y (ball_subset_ball hrR hy)⟩
+
 /-- Shrinking the chart radius preserves `IsConvexRightCornerAt`. -/
 theorem IsConvexRightCornerAt.mono (h : IsConvexRightCornerAt D p V R) (hr : 0 < r) (hrR : r ≤ R) :
     IsConvexRightCornerAt D p V r := ⟨hr, fun y hy ↦ h.2 y (ball_subset_ball hrR hy)⟩
+
 /-- Shrinking the chart radius preserves `IsReflexRightCornerAt`. -/
 theorem IsReflexRightCornerAt.mono (h : IsReflexRightCornerAt D p V R) (hr : 0 < r) (hrR : r ≤ R) :
     IsReflexRightCornerAt D p V r := ⟨hr, fun y hy ↦ h.2 y (ball_subset_ball hrR hy)⟩
+
 /-- Shrinking the chart radius preserves `IsRightAngledCornerAt`. -/
 theorem IsRightAngledCornerAt.mono (h : IsRightAngledCornerAt D p V R) (hr : 0 < r) (hrR : r ≤ R) :
     IsRightAngledCornerAt D p V r := h.imp (fun hc ↦ hc.mono hr hrR) (fun href ↦ href.mono hr hrR)
@@ -352,83 +404,101 @@ private lemma volume_rays_zero (p : P2) (V : P2Iso) (R : ℝ) :
 theorem IsFlatBoundaryAt.mem_closure_iff (h : IsFlatBoundaryAt D p V R) (hy : y ∈ ball 0 R) :
     p + V y ∈ closure D ↔ 0 ≤ y 1 := by
   rw [chart_cl_iff (M := upperHalfPlane) h.2 hy, closure_upperHalfPlane]; rfl
+
 /-- Local exterior membership inside a flat boundary chart. -/
 theorem IsFlatBoundaryAt.mem_compl_closure_iff (h : IsFlatBoundaryAt D p V R) (hy : y ∈ ball 0 R) :
     p + V y ∈ (closure D)ᶜ ↔ y 1 < 0 := by rw [mem_compl_iff, h.mem_closure_iff hy, not_le]
+
 /-- Local regular-openness inside a flat boundary chart. -/
 theorem IsFlatBoundaryAt.mem_interior_closure_iff (h : IsFlatBoundaryAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ interior (closure D) ↔ 0 < y 1 := by
   rw [chart_int_iff (fun _ hz ↦ chart_cl_iff (M := upperHalfPlane) h.2 hz) hy,
     interior_closure_upperHalfPlane]; rfl
+
 /-- Local frontier membership inside a flat boundary chart. -/
 theorem IsFlatBoundaryAt.mem_frontier_iff (h : IsFlatBoundaryAt D p V R) (hy : y ∈ ball 0 R) :
     p + V y ∈ frontier D ↔ y 1 = 0 := by
   rw [chart_fr_iff (M := upperHalfPlane) h.2 hy, frontier_upperHalfPlane]; rfl
+
 /-- Local frontier description on `ball p R` for a flat boundary chart. -/
 theorem IsFlatBoundaryAt.frontier_inter_ball (h : IsFlatBoundaryAt D p V R) :
     frontier D ∩ ball p R =
       (fun y ↦ p + V y) '' ({y : EuclideanSpace ℝ (Fin 2) | y 1 = 0} ∩ ball 0 R) := by
   rw [chart_fr_ball (M := upperHalfPlane) h.2, frontier_upperHalfPlane]
+
 /-- Local nullity of the frontier inside a flat boundary chart. -/
 theorem IsFlatBoundaryAt.volume_frontier_inter_ball (h : IsFlatBoundaryAt D p V R) :
     volume (frontier D ∩ ball p R) = 0 :=
   h.frontier_inter_ball ▸ measure_mono_null (image_mono inter_subset_left)
     (volume_affineLine_zero p V 1)
+
 /-- Local closure membership inside a convex right-angled corner chart. -/
 theorem IsConvexRightCornerAt.mem_closure_iff (h : IsConvexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ closure D ↔ 0 ≤ y 0 ∧ 0 ≤ y 1 := by
   rw [chart_cl_iff (M := firstQuadrant) h.2 hy, closure_firstQuadrant]; rfl
+
 /-- Local exterior membership inside a convex right-angled corner chart. -/
 theorem IsConvexRightCornerAt.mem_compl_closure_iff (h : IsConvexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ (closure D)ᶜ ↔ y 0 < 0 ∨ y 1 < 0 := by
   rw [mem_compl_iff, h.mem_closure_iff hy, not_and_or, not_le, not_le]
+
 /-- Local regular-openness inside a convex right-angled corner chart. -/
 theorem IsConvexRightCornerAt.mem_interior_closure_iff (h : IsConvexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ interior (closure D) ↔ 0 < y 0 ∧ 0 < y 1 := by
   rw [chart_int_iff (fun _ hz ↦ chart_cl_iff (M := firstQuadrant) h.2 hz) hy,
     interior_closure_firstQuadrant]; rfl
+
 /-- Local frontier membership inside a convex right-angled corner chart. -/
 theorem IsConvexRightCornerAt.mem_frontier_iff (h : IsConvexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) :
     p + V y ∈ frontier D ↔ (y 0 = 0 ∧ 0 ≤ y 1) ∨ (y 1 = 0 ∧ 0 ≤ y 0) := by
   rw [chart_fr_iff (M := firstQuadrant) h.2 hy, frontier_firstQuadrant]; rfl
+
 /-- Local frontier description on `ball p R` as two corner rays for a convex corner chart. -/
 theorem IsConvexRightCornerAt.frontier_inter_ball (h : IsConvexRightCornerAt D p V R) :
     frontier D ∩ ball p R = (fun y ↦ p + V y) '' (cornerRayPlus R ∪ cornerRayMinus R) := by
   rw [chart_fr_ball (M := firstQuadrant) h.2, frontier_firstQuadrant_inter_ball]
+
 /-- Local nullity of the frontier inside a convex right-angled corner chart. -/
 theorem IsConvexRightCornerAt.volume_frontier_inter_ball (h : IsConvexRightCornerAt D p V R) :
     volume (frontier D ∩ ball p R) = 0 := h.frontier_inter_ball ▸ volume_rays_zero p V R
+
 /-- Local closure membership inside a reflex right-angled corner chart. -/
 theorem IsReflexRightCornerAt.mem_closure_iff (h : IsReflexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ closure D ↔ y 0 ≤ 0 ∨ y 1 ≤ 0 := by
   rw [chart_cl_iff (M := reflexQuadrant) h.2 hy, closure_reflexQuadrant]; rfl
+
 /-- Local exterior membership inside a reflex right-angled corner chart. -/
 theorem IsReflexRightCornerAt.mem_compl_closure_iff (h : IsReflexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ (closure D)ᶜ ↔ 0 < y 0 ∧ 0 < y 1 := by
   rw [mem_compl_iff, h.mem_closure_iff hy, not_or, not_le, not_le]
+
 /-- Local regular-openness inside a reflex right-angled corner chart. -/
 theorem IsReflexRightCornerAt.mem_interior_closure_iff (h : IsReflexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) : p + V y ∈ interior (closure D) ↔ y 0 < 0 ∨ y 1 < 0 := by
   rw [chart_int_iff (fun _ hz ↦ chart_cl_iff (M := reflexQuadrant) h.2 hz) hy,
     interior_closure_reflexQuadrant]; rfl
+
 /-- Local frontier membership inside a reflex right-angled corner chart. -/
 theorem IsReflexRightCornerAt.mem_frontier_iff (h : IsReflexRightCornerAt D p V R)
     (hy : y ∈ ball 0 R) :
     p + V y ∈ frontier D ↔ (y 0 = 0 ∧ 0 ≤ y 1) ∨ (y 1 = 0 ∧ 0 ≤ y 0) := by
   rw [chart_fr_iff (M := reflexQuadrant) h.2 hy, frontier_reflexQuadrant, frontier_firstQuadrant]
   rfl
+
 /-- Local frontier description on `ball p R` as two corner rays for a reflex corner chart. -/
 theorem IsReflexRightCornerAt.frontier_inter_ball (h : IsReflexRightCornerAt D p V R) :
     frontier D ∩ ball p R = (fun y ↦ p + V y) '' (cornerRayPlus R ∪ cornerRayMinus R) := by
   rw [chart_fr_ball (M := reflexQuadrant) h.2, frontier_reflexQuadrant,
     frontier_firstQuadrant_inter_ball]
+
 /-- Local nullity of the frontier inside a reflex right-angled corner chart. -/
 theorem IsReflexRightCornerAt.volume_frontier_inter_ball (h : IsReflexRightCornerAt D p V R) :
     volume (frontier D ∩ ball p R) = 0 := h.frontier_inter_ball ▸ volume_rays_zero p V R
 
 private lemma diag_mem_ball (hr : 0 < r) : (!₂[r / 4, -(r / 4)] : P2) ∈ ball 0 r := by
   rw [mem_ball, dist_zero_right]; exact norm_vec2_lt hr (by nlinarith)
+
 private lemma antipodal_of_flat (h : IsFlatBoundaryAt D p V R) :
     ∃ w : P2, w ≠ 0 ∧ p + w ∈ closure D ∧ p - w ∈ closure D := by
   have hyB : (!₂[R / 2, 0] : P2) ∈ ball 0 R := by
@@ -438,6 +508,7 @@ private lemma antipodal_of_flat (h : IsFlatBoundaryAt D p V R) :
       (h.mem_closure_iff (by simpa [mem_ball] using hyB)).2 (by simp)⟩
   have := congrArg (fun q : P2 ↦ q 0) (V.injective (h0.trans (map_zero V).symm))
   simp only [vec2_0, PiLp.zero_apply] at this; linarith [h.1]
+
 private lemma antipodal_of_reflex (h : IsReflexRightCornerAt D p V R) :
     ∃ w : P2, w ≠ 0 ∧ p + w ∈ D ∧ p - w ∈ D := by
   refine ⟨V !₂[R / 4, -(R / 4)], fun h0 ↦ ?_,
@@ -456,6 +527,7 @@ theorem not_isReflexRightCornerAt_of_convex (hconv : Convex ℝ D)
   have heq : (1 / 2 : ℝ) • (p + w) + (1 / 2 : ℝ) • (p - w) = p + V 0 := by
     simp only [map_zero, add_zero, smul_add, smul_sub]; module
   have h0 := (href.2 0 (mem_ball_self href.1)).1 (heq ▸ hm); simp at h0
+
 /-- A convex set's right-angled corners are automatically convex right-angled corners. -/
 theorem isConvexRightCornerAt_of_convex (hconv : Convex ℝ D)
     (h : IsRightAngledCornerAt D p V R) : IsConvexRightCornerAt D p V R :=
@@ -484,6 +556,7 @@ theorem not_isFlatBoundaryAt_and_isConvexRightCornerAt
     ((hc'.mem_compl_closure_iff (by simpa [mem_ball] using diag_mem_ball hr)).2
       (Or.inl (by simp only [PiLp.neg_apply, vec2_0]; linarith)))
     (Or.inl fun z hz hm ↦ ((hf.mono hr (min_le_left _ _)).mem_compl_closure_iff hz).1 hm)
+
 /-- A boundary point cannot simultaneously be flat and a reflex right-angled corner. -/
 theorem not_isFlatBoundaryAt_and_isReflexRightCornerAt
     (hf : IsFlatBoundaryAt D p V₁ R₁) (href : IsReflexRightCornerAt D p V₂ R₂) : False :=
@@ -494,6 +567,7 @@ theorem not_isFlatBoundaryAt_and_isReflexRightCornerAt
     ((href'.2 _ (by simpa [mem_ball] using diag_mem_ball hr)).2
       (Or.inl (by simp only [PiLp.neg_apply, vec2_0]; linarith)))
     (Or.inr fun z hz hm ↦ ((hf.mono hr (min_le_left _ _)).2 z hz).1 hm)
+
 /-- A boundary point cannot simultaneously be a convex and a reflex right-angled corner. -/
 theorem not_isConvexRightCornerAt_and_isReflexRightCornerAt
     (hc : IsConvexRightCornerAt D p V₁ R₁) (href : IsReflexRightCornerAt D p V₂ R₂) : False := by
@@ -513,6 +587,7 @@ theorem not_isConvexRightCornerAt_and_isReflexRightCornerAt
   exact not_isReflexRightCornerAt_of_convex hconv (V := V₂) (p := p) (R := r) ⟨hr, fun y hy ↦ by
     have hyB : p + V₂ y ∈ ball p r := (chart_img_ball p V₂ r) ▸ ⟨y, hy, rfl⟩
     simp only [mem_inter_iff, hyB, and_true]; exact href'.2 y hy⟩
+
 /-- Mutual exclusion between flat boundary points and right-angled corners. -/
 theorem not_hasFlatBoundaryAt_and_hasRightAngledCornerAt :
     ¬ (HasFlatBoundaryAt D p ∧ HasRightAngledCornerAt D p) := fun ⟨⟨_, _, hf⟩, ⟨_, _, h⟩⟩ ↦
@@ -534,6 +609,7 @@ variable {D D₁ D₂ K₁ K₂ : Set (EuclideanSpace ℝ (Fin 2))} {x : Euclide
 /-- Definitional equality for `unboundedExterior`. -/
 theorem unboundedExterior_def (D : Set (EuclideanSpace ℝ (Fin 2))) :
     unboundedExterior D = {x | ¬ Bornology.IsBounded (connectedComponentIn (closure D)ᶜ x)} := rfl
+
 /-- Membership characterization for `unboundedExterior`. -/
 @[simp, grind =] theorem mem_unboundedExterior_iff :
     x ∈ unboundedExterior D ↔ ¬ Bornology.IsBounded (connectedComponentIn (closure D)ᶜ x) := Iff.rfl
@@ -977,6 +1053,7 @@ def unitOpenSquare : Set (EuclideanSpace ℝ (Fin 2)) :=
 /-- Definitional equality for `unitOpenSquare`. -/
 theorem unitOpenSquare_def : unitOpenSquare =
     {x : EuclideanSpace ℝ (Fin 2) | 0 < x 0 ∧ x 0 < 1 ∧ 0 < x 1 ∧ x 1 < 1} := rfl
+
 /-- Membership characterization for `unitOpenSquare`. -/
 @[simp, grind =] theorem mem_unitOpenSquare_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ unitOpenSquare ↔ 0 < x 0 ∧ x 0 < 1 ∧ 0 < x 1 ∧ x 1 < 1 := Iff.rfl
@@ -1005,6 +1082,7 @@ def lShapedOpenPolygon : Set (EuclideanSpace ℝ (Fin 2)) :=
 /-- Definitional equality for `lShapedOpenPolygon`. -/
 theorem lShapedOpenPolygon_def : lShapedOpenPolygon = {x : EuclideanSpace ℝ (Fin 2) |
     0 < x 0 ∧ x 0 < 2 ∧ 0 < x 1 ∧ x 1 < 2 ∧ (x 0 < 1 ∨ x 1 < 1)} := rfl
+
 /-- Membership characterization for `lShapedOpenPolygon`. -/
 @[simp, grind =] theorem mem_lShapedOpenPolygon_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ lShapedOpenPolygon ↔

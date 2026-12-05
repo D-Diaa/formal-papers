@@ -52,8 +52,10 @@ noncomputable def altGeomSum (m : ℕ) : Polynomial ℤ := ∑ j ∈ Finset.rang
 
 /-- Unfolded definition of `PaperLib.KnotTheory.altGeomSum`. -/
 theorem altGeomSum_def (m : ℕ) : altGeomSum m = ∑ j ∈ Finset.range m, (-Polynomial.X) ^ j := by rfl
+
 /-- Base case `altGeomSum 0 = 0`. -/
 @[simp, grind =] theorem altGeomSum_zero : altGeomSum 0 = 0 := by simp [altGeomSum]
+
 /-- Step recurrence `altGeomSum (m + 1) = altGeomSum m + (-X) ^ m`. -/
 @[simp, grind =] theorem altGeomSum_succ (m : ℕ) :
     altGeomSum (m + 1) = altGeomSum m + (-Polynomial.X) ^ m := by

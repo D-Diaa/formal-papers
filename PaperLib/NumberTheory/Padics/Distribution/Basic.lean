@@ -448,11 +448,14 @@ theorem natCosetMass_eq_cosetMass (μ : Distribution p K E) (a N : ℕ) :
 
 @[simp, grind =]
 theorem cosetMass_zero (a : ℤ_[p]) (N : ℕ) : cosetMass (0 : Distribution p K E) a N = 0 := (rfl)
+
 @[simp, grind =]
 theorem natCosetMass_zero (a N : ℕ) : natCosetMass (0 : Distribution p K E) a N = 0 := (rfl)
+
 @[simp, grind =]
 theorem cosetMass_add (μ ν : Distribution p K E) (a : ℤ_[p]) (N : ℕ) :
     cosetMass (μ + ν) a N = cosetMass μ a N + cosetMass ν a N := (rfl)
+
 @[simp, grind =]
 theorem natCosetMass_add (μ ν : Distribution p K E) (a N : ℕ) :
     natCosetMass (μ + ν) a N = natCosetMass μ a N + natCosetMass ν a N := (rfl)
@@ -645,15 +648,18 @@ theorem Distribution.restrictBall_def (μ : Distribution p K E) (a : ℤ_[p]) (N
 theorem Distribution.restrictBall_apply (μ : Distribution p K E) (a : ℤ_[p]) (N : ℕ)
     (φ : LocallyConstant ℤ_[p] K) :
     Distribution.restrictBall μ a N φ = μ (ballCharFn p K a N * φ) := (rfl)
+
 @[simp]
 theorem Distribution.restrictBall_zero (μ : Distribution p K E) (a : ℤ_[p]) :
     Distribution.restrictBall μ a 0 = μ := by ext φ; simp
+
 @[simp, grind =]
 theorem cosetMass_restrictBall (μ : Distribution p K E) (a b : ℤ_[p]) (N : ℕ) :
     cosetMass (Distribution.restrictBall μ a N) b N =
       if toZModPow N a = toZModPow N b then cosetMass μ a N else 0 := by
   rw [cosetMass_def, Distribution.restrictBall_apply, ballCharFn_mul]
   split_ifs <;> simp [cosetMass_def]
+
 /-- A distribution is the sum of its restrictions to all cosets at level `N`. -/
 theorem Distribution.sum_range_restrictBall (μ : Distribution p K E) (N : ℕ) :
     ∑ r ∈ Finset.range (p ^ N), Distribution.restrictBall μ (r : ℤ_[p]) N = μ := by
@@ -675,15 +681,19 @@ def Distribution.dirac (x : ℤ_[p]) : Distribution p K K where
   toFun φ := φ x
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Definitional unfolding of `PaperLib.PadicInt.Distribution.dirac`. -/
 theorem Distribution.dirac_def (x : ℤ_[p]) :
     (Distribution.dirac K x : LocallyConstant ℤ_[p] K → K) = fun φ ↦ φ x := (rfl)
+
 @[simp, grind =]
 theorem Distribution.dirac_apply (x : ℤ_[p]) (φ : LocallyConstant ℤ_[p] K) :
     Distribution.dirac K x φ = φ x := (rfl)
+
 @[simp, grind =]
 theorem cosetMass_dirac (x a : ℤ_[p]) (N : ℕ) :
     cosetMass (Distribution.dirac K x) a N = if toZModPow N x = toZModPow N a then 1 else 0 := (rfl)
+
 @[simp, grind =]
 theorem natCosetMass_dirac (x : ℤ_[p]) (a N : ℕ) :
     natCosetMass (Distribution.dirac K x) a N =
@@ -695,6 +705,7 @@ variable {p : ℕ} [Fact p.Prime] {K E : Type*} [CommSemiring K] [AddCommMonoid 
 @[simp, grind =]
 theorem cosetMass_smul (c : K) (μ : Distribution p K E) (a : ℤ_[p]) (N : ℕ) :
     cosetMass (c • μ) a N = c • cosetMass μ a N := (rfl)
+
 @[simp, grind =]
 theorem natCosetMass_smul (c : K) (μ : Distribution p K E) (a N : ℕ) :
     natCosetMass (c • μ) a N = c • natCosetMass μ a N := (rfl)
@@ -708,16 +719,20 @@ variable {p : ℕ} [Fact p.Prime] {K E : Type*} [Semiring K] [AddCommMonoid E] [
 `∑ i ∈ Finset.range (p ^ N), g (i : ℤ_[p]) • natCosetMass μ i N`. -/
 noncomputable def distributionSum (μ : Distribution p K E) (g : ℤ_[p] → K) (N : ℕ) : E :=
   ∑ i ∈ Finset.range (p ^ N), g (i : ℤ_[p]) • natCosetMass μ i N
+
 /-- Definitional unfolding of `PaperLib.PadicInt.distributionSum`. -/
 theorem distributionSum_def (μ : Distribution p K E) (g : ℤ_[p] → K) (N : ℕ) :
     distributionSum μ g N = ∑ i ∈ Finset.range (p ^ N), g (i : ℤ_[p]) • natCosetMass μ i N := (rfl)
+
 @[simp, grind =]
 theorem distributionSum_zero (μ : Distribution p K E) (g : ℤ_[p] → K) :
     distributionSum μ g 0 = g 0 • natCosetMass μ 0 0 := by simp [distributionSum_def]
+
 @[simp]
 theorem distributionSum_add (μ : Distribution p K E) (g h : ℤ_[p] → K) (N : ℕ) :
     distributionSum μ (fun x ↦ g x + h x) N = distributionSum μ g N + distributionSum μ h N := by
   simp [distributionSum_def, add_smul, Finset.sum_add_distrib]
+
 /-- For a locally constant function `φ` factoring modulo `p ^ N`, `distributionSum μ φ N` equals
 `μ φ`. -/
 theorem distributionSum_locallyConstant_eq (μ : Distribution p K E) (φ : LocallyConstant ℤ_[p] K)
@@ -731,21 +746,27 @@ variable [TopologicalSpace E]
 `distributionSum μ g N` converge to `I` as `N → ∞`. -/
 def HasDistributionIntegral (μ : Distribution p K E) (g : ℤ_[p] → K) (I : E) : Prop :=
   Tendsto (distributionSum μ g) atTop (𝓝 I)
+
 @[simp, grind =]
 theorem hasDistributionIntegral_iff (μ : Distribution p K E) (g : ℤ_[p] → K) (I : E) :
     HasDistributionIntegral μ g I ↔ Tendsto (distributionSum μ g) atTop (𝓝 I) := Iff.rfl
+
 /-- A function `g : ℤ_[p] → K` is integrable against `μ` if its Riemann sums converge. -/
 def DistributionIntegrable (μ : Distribution p K E) (g : ℤ_[p] → K) : Prop :=
   ∃ I : E, HasDistributionIntegral μ g I
+
 @[grind =]
 theorem distributionIntegrable_iff (μ : Distribution p K E) (g : ℤ_[p] → K) :
     DistributionIntegrable μ g ↔ ∃ I : E, HasDistributionIntegral μ g I := Iff.rfl
+
 /-- The Riemann-sum distribution integral of `g` against `μ`. -/
 noncomputable def distributionIntegral (μ : Distribution p K E) (g : ℤ_[p] → K) : E :=
   limUnder atTop (distributionSum μ g)
+
 /-- Definitional unfolding of `PaperLib.PadicInt.distributionIntegral`. -/
 theorem distributionIntegral_def (μ : Distribution p K E) (g : ℤ_[p] → K) :
     distributionIntegral μ g = limUnder atTop (distributionSum μ g) := (rfl)
+
 /-- Every locally constant test function `φ` has distribution integral `μ φ` against `μ`. -/
 theorem HasDistributionIntegral.locallyConstant (μ : Distribution p K E)
     (φ : LocallyConstant ℤ_[p] K) : HasDistributionIntegral μ φ (μ φ) := by
@@ -754,8 +775,10 @@ theorem HasDistributionIntegral.locallyConstant (μ : Distribution p K E)
   filter_upwards [eventually_ge_atTop N₀] with N hN
   symm; refine distributionSum_locallyConstant_eq μ φ fun x y hxy ↦ hN₀ x y ?_
   rw [← cast_toZModPow N₀ N hN, hxy, cast_toZModPow N₀ N hN]
+
 theorem HasDistributionIntegral.distributionIntegrable {μ : Distribution p K E} {g : ℤ_[p] → K}
     {I : E} (h : HasDistributionIntegral μ g I) : DistributionIntegrable μ g := ⟨I, h⟩
+
 theorem HasDistributionIntegral.add [ContinuousAdd E] {μ : Distribution p K E}
     {g₁ g₂ : ℤ_[p] → K} {I₁ I₂ : E} (h₁ : HasDistributionIntegral μ g₁ I₁)
     (h₂ : HasDistributionIntegral μ g₂ I₂) :
@@ -766,11 +789,14 @@ variable [T2Space E]
 theorem HasDistributionIntegral.unique {μ : Distribution p K E} {g : ℤ_[p] → K} {I₁ I₂ : E}
     (h₁ : HasDistributionIntegral μ g I₁) (h₂ : HasDistributionIntegral μ g I₂) : I₁ = I₂ :=
   tendsto_nhds_unique h₁ h₂
+
 theorem HasDistributionIntegral.distributionIntegral_eq {μ : Distribution p K E} {g : ℤ_[p] → K}
     {I : E} (h : HasDistributionIntegral μ g I) : distributionIntegral μ g = I := h.limUnder_eq
+
 theorem DistributionIntegrable.hasDistributionIntegral {μ : Distribution p K E} {g : ℤ_[p] → K}
     (h : DistributionIntegrable μ g) : HasDistributionIntegral μ g (distributionIntegral μ g) := by
   obtain ⟨_, hI⟩ := h; rwa [hI.distributionIntegral_eq]
+
 @[simp]
 theorem distributionIntegral_locallyConstant (μ : Distribution p K E)
     (φ : LocallyConstant ℤ_[p] K) : distributionIntegral μ φ = μ φ :=
@@ -784,6 +810,7 @@ variable {p : ℕ} [Fact p.Prime] {K E : Type*} [CommSemiring K] [AddCommMonoid 
 theorem distributionSum_smul (μ : Distribution p K E) (c : K) (g : ℤ_[p] → K) (N : ℕ) :
     distributionSum μ (fun x ↦ c * g x) N = c • distributionSum μ g N := by
   simp only [distributionSum_def, Finset.smul_sum, ← smul_eq_mul, smul_assoc]
+
 theorem HasDistributionIntegral.smul [TopologicalSpace E] [ContinuousConstSMul K E]
     {μ : Distribution p K E} {g : ℤ_[p] → K} {I : E} (c : K)
     (h : HasDistributionIntegral μ g I) : HasDistributionIntegral μ (fun x ↦ c • g x) (c • I) :=
@@ -801,14 +828,17 @@ variable [Semiring K] [NormedAddCommGroup E] [Module K E]
 are uniformly bounded in norm across all centers `a : ℕ` and levels `N : ℕ`. -/
 def IsBoundedDistribution (μ : Distribution p K E) : Prop :=
   ∃ M : ℝ, 0 ≤ M ∧ ∀ a N : ℕ, ‖cosetMass μ (a : ℤ_[p]) N‖ ≤ M
+
 /-- Definitional unfolding of `PaperLib.PadicInt.IsBoundedDistribution`. -/
 theorem isBoundedDistribution_def (μ : Distribution p K E) :
     IsBoundedDistribution μ ↔ ∃ M : ℝ, 0 ≤ M ∧ ∀ a N : ℕ, ‖cosetMass μ (a : ℤ_[p]) N‖ ≤ M :=
   Iff.rfl
+
 @[grind =]
 theorem isBoundedDistribution_iff (μ : Distribution p K E) :
     IsBoundedDistribution μ ↔ ∃ M : ℝ, 0 ≤ M ∧ ∀ a N : ℕ, ‖cosetMass μ (a : ℤ_[p]) N‖ ≤ M :=
   Iff.rfl
+
 /-- Boundedness of a distribution is equivalent to uniform boundedness of `cosetMass μ a N` over
 all `a : ℤ_[p]` and `N : ℕ`. -/
 theorem isBoundedDistribution_iff_forall_padicInt (μ : Distribution p K E) :
@@ -837,6 +867,7 @@ theorem IsBoundedDistribution.norm_apply_le {μ : Distribution p K E} {M : ℝ} 
       ≤ ‖(φ : C(ℤ_[p], K))‖ * M := mul_le_mul
         ((φ : C(ℤ_[p], K)).norm_coe_le_norm (r : ℤ_[p])) (hM r N) (norm_nonneg _) (norm_nonneg _)
     _ = M * ‖(φ : C(ℤ_[p], K))‖ := mul_comm _ _
+
 /-- Existential norm-bound form of `IsBoundedDistribution.norm_apply_le`. -/
 theorem IsBoundedDistribution.exists_norm_apply_le {μ : Distribution p K E}
     (hμ : IsBoundedDistribution μ) :
@@ -852,11 +883,13 @@ via `LinearMap.extendOfNorm` and `LocallyConstant.denseRange_toContinuousMap`. -
 noncomputable def IsBoundedDistribution.toContinuousLinearMap {μ : Distribution p K E}
     (_hμ : IsBoundedDistribution μ) : C(ℤ_[p], K) →L[K] E :=
   μ.extendOfNorm (LocallyConstant.toContinuousMapLinearMap K)
+
 @[simp, grind =]
 theorem IsBoundedDistribution.toContinuousLinearMap_locallyConstant {μ : Distribution p K E}
     (hμ : IsBoundedDistribution μ) (φ : LocallyConstant ℤ_[p] K) :
     hμ.toContinuousLinearMap (φ : C(ℤ_[p], K)) = μ φ :=
   LinearMap.extendOfNorm_eq LocallyConstant.denseRange_toContinuousMap hμ.exists_norm_apply_le φ
+
 /-- The operator norm of `hμ.toContinuousLinearMap` is bounded by any uniform coset-mass bound
 `M`. -/
 theorem IsBoundedDistribution.opNorm_toContinuousLinearMap_le {μ : Distribution p K E}
@@ -864,20 +897,24 @@ theorem IsBoundedDistribution.opNorm_toContinuousLinearMap_le {μ : Distribution
     (hM : ∀ a N : ℕ, ‖cosetMass μ (a : ℤ_[p]) N‖ ≤ M) : ‖hμ.toContinuousLinearMap‖ ≤ M :=
   LinearMap.opNorm_extendOfNorm_le LocallyConstant.denseRange_toContinuousMap hM0
     (IsBoundedDistribution.norm_apply_le hM0 hM)
+
 /-- The `AbstractMeasure` associated with a bounded distribution on `ℤ_[p]`. -/
 noncomputable def IsBoundedDistribution.toAbstractMeasure {μ : Distribution p K E}
     (hμ : IsBoundedDistribution μ) : AbstractMeasure ℤ_[p] K E :=
   AbstractMeasure.toCLMEquiv.symm hμ.toContinuousLinearMap
+
 @[simp, grind =]
 theorem IsBoundedDistribution.toAbstractMeasure_apply {μ : Distribution p K E}
     (hμ : IsBoundedDistribution μ) (f : C(ℤ_[p], K)) :
     hμ.toAbstractMeasure f = hμ.toContinuousLinearMap f :=
   AbstractMeasure.coe_symm_toCLMEquiv hμ.toContinuousLinearMap f
+
 /-- `hμ.toAbstractMeasure` agrees with `μ` on locally constant test functions. -/
 theorem IsBoundedDistribution.toAbstractMeasure_locallyConstant {μ : Distribution p K E}
     (hμ : IsBoundedDistribution μ) (φ : LocallyConstant ℤ_[p] K) :
     hμ.toAbstractMeasure (φ : C(ℤ_[p], K)) = μ φ := by
   rw [hμ.toAbstractMeasure_apply, hμ.toContinuousLinearMap_locallyConstant]
+
 /-- For a bounded distribution `μ`, the Riemann sums of any continuous function `g : C(ℤ_[p], K)`
 converge to `hμ.toContinuousLinearMap g`. -/
 theorem IsBoundedDistribution.hasDistributionIntegral_continuous {μ : Distribution p K E}
@@ -901,6 +938,7 @@ theorem IsBoundedDistribution.hasDistributionIntegral_continuous {μ : Distribut
       rw [dist_comm, dist_eq_norm]; exact (norm_sub_appr_le_of_le x hN).trans_lt hN₀
     exact (huc hdist).le
   exact (hμ.toContinuousLinearMap.continuous.continuousAt.tendsto.comp htend).congr hsum
+
 /-- For a bounded distribution `μ`, `distributionIntegral μ g = hμ.toContinuousLinearMap g` for
 every `g : C(ℤ_[p], K)`. -/
 theorem IsBoundedDistribution.distributionIntegral_continuous {μ : Distribution p K E}

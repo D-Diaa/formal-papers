@@ -88,9 +88,12 @@ theorem erealExp_def (x : EReal) :
   unfold erealExp; rfl
 
 @[simp] theorem erealExp_bot : erealExp ⊥ = 0 := by unfold erealExp; rfl
+
 @[simp] theorem erealExp_top : erealExp ⊤ = ⊤ := by unfold erealExp; rfl
+
 @[simp] theorem erealExp_coe (r : ℝ) : erealExp (r : EReal) = (Real.exp r : EReal) := by
   unfold erealExp; rfl
+
 @[simp] theorem erealExp_zero : erealExp 0 = 1 := by
   rw [← EReal.coe_zero, erealExp_coe, Real.exp_zero, EReal.coe_one]
 
@@ -103,11 +106,15 @@ theorem erealExp_strictMono : StrictMono erealExp := fun x y hxy ↦ by
     simp_all [erealExp_coe, Real.exp_pos, EReal.coe_pos, Real.exp_lt_exp, EReal.coe_lt_coe_iff]
 
 theorem erealExp_mono : Monotone erealExp := erealExp_strictMono.monotone
+
 @[simp] theorem erealExp_le_erealExp {x y : EReal} : erealExp x ≤ erealExp y ↔ x ≤ y :=
   erealExp_strictMono.le_iff_le
+
 @[simp] theorem erealExp_lt_erealExp {x y : EReal} : erealExp x < erealExp y ↔ x < y :=
   erealExp_strictMono.lt_iff_lt
+
 @[simp] theorem erealExp_eq_top_iff {x : EReal} : erealExp x = ⊤ ↔ x = ⊤ := by cases x <;> simp
+
 @[simp] theorem erealExp_eq_zero_iff {x : EReal} : erealExp x = 0 ↔ x = ⊥ := by
   cases x with | bot => simp | coe r => simp [(Real.exp_pos r).ne'] | top => simp
 end ERealExp
@@ -1423,13 +1430,16 @@ private lemma bzLocal_rat_ram_inertia_eq_one {p : ℕ} (hp : p.Prime) :
 /-- Over `ℚ`, `e_p = 1` for every prime `p`. -/
 @[simp] theorem bzLocalRamificationIdx_rat {p : ℕ} (hp : p.Prime) :
     bzLocalRamificationIdx ℚ p = 1 := (bzLocal_rat_ram_inertia_eq_one hp).1
+
 /-- Over `ℚ`, `f_p = 1` for every prime `p`. -/
 @[simp] theorem bzLocalInertiaDeg_rat {p : ℕ} (hp : p.Prime) :
     bzLocalInertiaDeg ℚ p = 1 := (bzLocal_rat_ram_inertia_eq_one hp).2
+
 /-- Over `ℚ`, the Bombieri–Zannier local term at a prime `p` is `Real.log p / (p + 1)`. -/
 @[simp] theorem bzLocalTerm_rat {p : ℕ} (hp : p.Prime) :
     bzLocalTerm ℚ p = Real.log p / (p + 1) := by
   rw [bzLocalTerm_def, bzLocalRamificationIdx_rat hp, bzLocalInertiaDeg_rat hp]; simp
+
 /-- Divergence witness over `ℚ`: the Bombieri–Zannier local series over `S(ℚ)` diverges. -/
 theorem not_summable_bzLocalTerm_rat :
     ¬ Summable (fun p : bombieriZannierLocalPrimes ℚ ↦ bzLocalTerm ℚ p.1) := by
@@ -1446,15 +1456,18 @@ theorem not_summable_bzLocalTerm_rat :
   exact Nat.Primes.not_summable_one_div (by
     simpa only [← mul_assoc, inv_mul_cancel₀ (by positivity : Real.log 2 / 2 ≠ 0), one_mul] using
       (Summable.of_nonneg_of_le (fun _ ↦ by positivity) hle hsumP).mul_left (Real.log 2 / 2)⁻¹)
+
 /-- Concrete Northcott witness over `ℚ` derived from the Bombieri–Zannier local criterion. -/
 theorem finite_setOfPred_absMulHeight₁_le_rat (X : ℝ) :
     {q : ℚ | NumberField.absMulHeight₁ q ≤ X}.Finite :=
   finite_setOfPred_absMulHeight₁_le_of_not_summable not_summable_bzLocalTerm_rat X
+
 /-- Concrete `Filter.Tendsto` witness over `ℚ`: `absMulHeight₁ q → ∞` as `q` ranges over
 cofinite subsets of `ℚ`. -/
 theorem tendsto_absMulHeight₁_rat_cofinite_atTop :
     Filter.Tendsto (fun q : ℚ ↦ NumberField.absMulHeight₁ q) Filter.cofinite Filter.atTop :=
   tendsto_absMulHeight₁_cofinite_atTop_of_not_summable not_summable_bzLocalTerm_rat
+
 /-- Concrete `liminf = ⊤` witness over `ℚ`. -/
 theorem liminf_absMulHeight₁_rat_eq_top :
     Filter.liminf (fun q : ℚ ↦ (NumberField.absMulHeight₁ q : EReal)) Filter.cofinite = ⊤ :=

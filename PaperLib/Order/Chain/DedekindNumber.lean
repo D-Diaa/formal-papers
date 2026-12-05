@@ -462,7 +462,9 @@ private def liftMonotonePairIso {A B : Type*} [Preorder A] [Preorder B] (e : A �
     rw [e.le_iff_le, e.le_iff_le]
 
 private abbrev DedekindCarrier1 := {p : Bool × Bool // p.1 ≤ p.2}
+
 private abbrev DedekindCarrier2 := {p : DedekindCarrier1 × DedekindCarrier1 // p.1 ≤ p.2}
+
 private abbrev DedekindCarrier3 := {p : DedekindCarrier2 × DedekindCarrier2 // p.1 ≤ p.2}
 
 private def finsetOneOrderHomIso : (Finset (Fin 1) →o Bool) ≃o DedekindCarrier1 :=

@@ -53,38 +53,48 @@ noncomputable def supNorm (h : E → ℝ) : ℝ := sSup (Set.range fun x : E ↦
 
 /-- Definitional unfolding of `supNorm` as the supremum of the range of $|h(x)|$. -/
 lemma supNorm_def (h : E → ℝ) : supNorm h = sSup (Set.range fun x : E ↦ |h x|) := rfl
+
 /-- Indexed-supremum form $\|h\|_\infty = \bigsqcup_{x \in E} |h(x)|$ of `supNorm`. -/
 lemma supNorm_eq_iSup (h : E → ℝ) : supNorm h = ⨆ x : E, |h x| := sSup_range
+
 /-- Nonnegativity of `supNorm h` for any real-valued function $h : E \to \mathbb{R}$. -/
 lemma supNorm_nonneg (h : E → ℝ) : 0 ≤ supNorm h :=
   Real.sSup_nonneg fun _ ⟨_, hx⟩ ↦ hx ▸ abs_nonneg _
+
 /-- On an empty domain `E`, `supNorm h` equals $0$. -/
 @[simp] lemma supNorm_of_isEmpty [IsEmpty E] (h : E → ℝ) : supNorm h = 0 := by
   rw [supNorm_def, Set.range_eq_empty, Real.sSup_empty]
+
 /-- On a nonempty domain `E`, the supremum norm of the constant function $c$ equals $|c|$. -/
 @[simp] lemma supNorm_const [Nonempty E] (c : ℝ) : supNorm (fun _ : E ↦ c) = |c| := by
   obtain ⟨x₀⟩ := ‹Nonempty E›
   rw [supNorm_def, show (Set.range fun _ : E ↦ |c|) = {|c|} by
     ext r; exact ⟨fun ⟨_, hr⟩ ↦ hr.symm, fun hr ↦ ⟨x₀, hr.symm⟩⟩, csSup_singleton]
+
 /-- The supremum norm of the zero function equals $0$. -/
 @[simp, grind =] lemma supNorm_zero : supNorm (0 : E → ℝ) = 0 := by
   by_cases hE : Nonempty E
   · exact (supNorm_const 0).trans abs_zero
   · have : IsEmpty E := not_nonempty_iff.mp hE; exact supNorm_of_isEmpty 0
+
 /-- Invariance of `supNorm` under pointwise negation. -/
 @[simp] lemma supNorm_neg (h : E → ℝ) : supNorm (fun x ↦ -h x) = supNorm h := by
   simp only [supNorm_def, abs_neg]
+
 /-- Homogeneous scaling of `supNorm`: $\|c h\|_\infty = |c|\,\|h\|_\infty$. -/
 lemma supNorm_const_mul (c : ℝ) (h : E → ℝ) : supNorm (fun x ↦ c * h x) = |c| * supNorm h := by
   have himg : (Set.range fun x : E ↦ |c * h x|) = |c| • (Set.range fun x : E ↦ |h x|) := by
     ext r; simp only [mem_range, mem_smul_set, smul_eq_mul, exists_exists_eq_and, abs_mul]
   rw [supNorm_def, supNorm_def, himg, Real.sSup_smul_of_nonneg (abs_nonneg c), smul_eq_mul]
+
 /-- Pointwise upper bound $|h(x)| \le \|h\|_\infty$ whenever the range of $|h|$ is bounded above. -/
 lemma abs_le_supNorm {h : E → ℝ} (hbdd : BddAbove (Set.range fun x : E ↦ |h x|)) (x : E) :
     |h x| ≤ supNorm h := le_csSup hbdd ⟨x, rfl⟩
+
 /-- On a nonempty domain `E`, a uniform bound $|h(x)| \le C$ implies $\|h\|_\infty \le C$. -/
 lemma supNorm_le_of_forall_abs_le [Nonempty E] {h : E → ℝ} {C : ℝ} (hle : ∀ x : E, |h x| ≤ C) :
     supNorm h ≤ C := csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact hle x)
+
 /-- A nonnegative uniform bound $|h(x)| \le C$ implies $\|h\|_\infty \le C$ on any domain `E`. -/
 lemma supNorm_le_of_nonneg {h : E → ℝ} {C : ℝ} (hC : 0 ≤ C) (hle : ∀ x : E, |h x| ≤ C) :
     supNorm h ≤ C := by
@@ -94,16 +104,19 @@ lemma supNorm_le_of_nonneg {h : E → ℝ} {C : ℝ} (hC : 0 ≤ C) (hle : ∀ x
 
 /-- The oscillation seminorm $\mathrm{osc}(h) = \sup_{x, y \in E} |h(x) - h(y)|$. -/
 noncomputable def osc (h : E → ℝ) : ℝ := sSup (Set.range fun p : E × E ↦ |h p.1 - h p.2|)
+
 /-- Definitional unfolding of `osc` as the supremum of pairwise differences $|h(x) - h(y)|$. -/
 lemma osc_def (h : E → ℝ) : osc h = sSup (Set.range fun p : E × E ↦ |h p.1 - h p.2|) := rfl
 
 /-- The combined oscillation norm $\|h\|_{\mathrm{osc}} = \|h\|_\infty + \mathrm{osc}(h)$. -/
 noncomputable def oscNorm (h : E → ℝ) : ℝ := supNorm h + osc h
+
 /-- Evaluation of `oscNorm h` as `supNorm h + osc h`. -/
 @[simp, grind =] lemma oscNorm_apply (h : E → ℝ) : oscNorm h = supNorm h + osc h := rfl
 
 /-- For any function $h : E \to \mathbb{R}$, $\mathrm{osc}(h) \ge 0$. -/
 lemma osc_nonneg (h : E → ℝ) : 0 ≤ osc h := Real.sSup_nonneg fun _ ⟨_, hp⟩ ↦ hp ▸ abs_nonneg _
+
 /-- Nonnegativity of `oscNorm h` for any real-valued function $h : E \to \mathbb{R}$. -/
 lemma oscNorm_nonneg (h : E → ℝ) : 0 ≤ oscNorm h :=
   add_nonneg (supNorm_nonneg h) (osc_nonneg h)
@@ -117,8 +130,10 @@ lemma oscNorm_nonneg (h : E → ℝ) : 0 ≤ oscNorm h :=
       exact ⟨fun ⟨_, hr⟩ ↦ hr.symm, fun hr ↦ ⟨(x₀, x₀), hr.symm⟩⟩, csSup_singleton]
   · have : IsEmpty (E × E) := ⟨fun p ↦ hE ⟨p.1⟩⟩
     rw [osc_def, Set.range_eq_empty, Real.sSup_empty]
+
 /-- The oscillation of the zero function equals $0$. -/
 @[simp, grind =] lemma osc_zero : osc (0 : E → ℝ) = 0 := osc_const 0
+
 /-- The combined oscillation norm of the zero function equals $0$. -/
 @[grind =] lemma oscNorm_zero : oscNorm (0 : E → ℝ) = 0 := by simp
 
@@ -143,15 +158,18 @@ lemma bddAbove_osc_of_bddAbove_abs {h : E → ℝ} (hbdd : BddAbove (Set.range f
   rcases hbdd with ⟨M, hM⟩
   refine ⟨2 * M, ?_⟩; rintro _ ⟨p, rfl⟩
   linarith [hM (mem_range_self p.1), hM (mem_range_self p.2), abs_sub (h p.1) (h p.2)]
+
 /-- Pairwise difference bound $|h(x) - h(y)| \le \mathrm{osc}(h)$ when pairwise differences are
 bounded above. -/
 lemma abs_sub_le_osc {h : E → ℝ}
     (hbdd : BddAbove (Set.range fun p : E × E ↦ |h p.1 - h p.2|)) (x y : E) :
     |h x - h y| ≤ osc h := le_csSup hbdd ⟨(x, y), rfl⟩
+
 /-- Pairwise difference bound $|h(x) - h(y)| \le \mathrm{osc}(h)$ when $|h|$ is bounded above. -/
 lemma abs_sub_le_osc_of_bddAbove_abs {h : E → ℝ}
     (hbdd : BddAbove (Set.range fun x : E ↦ |h x|)) (x y : E) :
     |h x - h y| ≤ osc h := abs_sub_le_osc (bddAbove_osc_of_bddAbove_abs hbdd) x y
+
 /-- On a nonempty domain `E` with upper-bounded pairwise differences, $\mathrm{osc}(h) \le C$ iff
 $|h(x) - h(y)| \le C$ for all $x, y \in E$. -/
 lemma osc_le_iff [Nonempty E] {h : E → ℝ}
@@ -160,6 +178,7 @@ lemma osc_le_iff [Nonempty E] {h : E → ℝ}
   obtain ⟨x₀⟩ := ‹Nonempty E›; have : Nonempty (E × E) := ⟨(x₀, x₀)⟩
   rw [osc_def, csSup_le_iff hbdd (Set.range_nonempty _)]
   refine ⟨fun H x y ↦ H _ ⟨(x, y), rfl⟩, ?_⟩; rintro H _ ⟨⟨x, y⟩, rfl⟩; exact H x y
+
 /-- A nonnegative uniform pairwise bound $|h(x) - h(y)| \le C$ implies $\mathrm{osc}(h) \le C$ on
 any domain `E`. -/
 lemma osc_le_of_forall_abs_sub_le {h : E → ℝ} {C : ℝ} (hC : 0 ≤ C)
@@ -283,6 +302,7 @@ variable {E : Type*} [MeasurableSpace E]
 
 /-- Membership in $\mathrm{Osc}_1(E)$: $h$ is bounded measurable and $\mathrm{osc}(h) \le 1$. -/
 def MemOscOne (h : E → ℝ) : Prop := IsBoundedMeasurable h ∧ osc h ≤ 1
+
 /-- Characterization of `MemOscOne h`: bounded measurable with $\mathrm{osc}(h) \le 1$. -/
 @[simp, grind =]
 lemma memOscOne_iff (h : E → ℝ) : MemOscOne h ↔ IsBoundedMeasurable h ∧ osc h ≤ 1 := Iff.rfl
@@ -304,13 +324,17 @@ theorem memOscOne_iff_measurable_and_forall_abs_sub_le (h : E → ℝ) :
 
 /-- The unit-oscillation set $\mathrm{Osc}_1(X)$ on a measurable space $X$. -/
 def oscOneSet (X : Type*) [MeasurableSpace X] : Set (X → ℝ) := {h : X → ℝ | MemOscOne h}
+
 /-- Definitional unfolding of `oscOneSet X` as `{h : X → ℝ | MemOscOne h}`. -/
 lemma oscOneSet_def (X : Type*) [MeasurableSpace X] : oscOneSet X = {h : X → ℝ | MemOscOne h} := rfl
+
 /-- Membership in `oscOneSet E` is equivalent to `MemOscOne`. -/
 @[simp, grind =] lemma mem_oscOneSet_iff (h : E → ℝ) : h ∈ oscOneSet E ↔ MemOscOne h := Iff.rfl
+
 /-- Every constant function $x \mapsto c$ satisfies `MemOscOne`. -/
 lemma memOscOne_const (c : ℝ) : MemOscOne (fun _ : E ↦ c) :=
   ⟨isBoundedMeasurable_const c, by rw [osc_const]; exact zero_le_one⟩
+
 /-- The indicator function of a measurable set satisfies `MemOscOne`. -/
 lemma memOscOne_indicator {s : Set E} (hs : MeasurableSet s) :
     MemOscOne (s.indicator fun _ ↦ (1 : ℝ)) :=
@@ -364,33 +388,43 @@ variable {E F : Type*} [MeasurableSpace E] [MeasurableSpace F]
 
 /-- The measure-observable pairing $\mu(h) = \int_E h(x)\,\mu(\mathrm{d}x)$. -/
 noncomputable def measureEval (μ : Measure E) (h : E → ℝ) : ℝ := ∫ x, h x ∂μ
+
 /-- Evaluation of `measureEval μ h` as the Bochner integral $\int_E h(x)\,\mu(\mathrm{d}x)$. -/
 @[simp, grind =]
 lemma measureEval_apply (μ : Measure E) (h : E → ℝ) : measureEval μ h = ∫ x, h x ∂μ := rfl
+
 /-- Pairing any measure with the zero observable yields $0$. -/
 lemma measureEval_zero_right (μ : Measure E) : measureEval μ (0 : E → ℝ) = 0 := by simp
+
 /-- Pairing the zero measure with any observable yields $0$. -/
 lemma measureEval_zero_left (h : E → ℝ) : measureEval (0 : Measure E) h = 0 := by simp
+
 /-- Pairing a probability measure with the constant observable $c$ yields $c$. -/
 lemma measureEval_const (μ : Measure E) [IsProbabilityMeasure μ] (c : ℝ) :
     measureEval μ (fun _ ↦ c) = c := by simp
+
 /-- Additivity of `measureEval` on $\mu$-integrable observables. -/
 lemma measureEval_add {μ : Measure E} {f g : E → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) :
     measureEval μ (fun x ↦ f x + g x) = measureEval μ f + measureEval μ g := integral_add hf hg
+
 /-- Linearity of `measureEval` under subtraction of $\mu$-integrable observables. -/
 lemma measureEval_sub {μ : Measure E} {f g : E → ℝ} (hf : Integrable f μ) (hg : Integrable g μ) :
     measureEval μ (fun x ↦ f x - g x) = measureEval μ f - measureEval μ g := integral_sub hf hg
+
 /-- Scalar homogeneity of `measureEval` in the observable argument. -/
 lemma measureEval_const_mul (μ : Measure E) (c : ℝ) (h : E → ℝ) :
     measureEval μ (fun x ↦ c * h x) = c * measureEval μ h := integral_const_mul c h
+
 /-- Shift property $\mu(h + c) = \mu(h) + c$ for a probability measure $\mu$ and integrable $h$. -/
 lemma measureEval_add_const (μ : Measure E) [IsProbabilityMeasure μ] {h : E → ℝ}
     (hh : Integrable h μ) (c : ℝ) : measureEval μ (fun x ↦ h x + c) = measureEval μ h + c := by
   rw [measureEval_add hh (integrable_const c), measureEval_const]
+
 /-- Shift property $\mu(h - c) = \mu(h) - c$ for a probability measure $\mu$ and integrable $h$. -/
 lemma measureEval_sub_const (μ : Measure E) [IsProbabilityMeasure μ] {h : E → ℝ}
     (hh : Integrable h μ) (c : ℝ) : measureEval μ (fun x ↦ h x - c) = measureEval μ h - c := by
   rw [measureEval_sub hh (integrable_const c), measureEval_const]
+
 /-- Monotonicity of `measureEval` for pointwise ordered $\mu$-integrable observables. -/
 lemma measureEval_mono {μ : Measure E} {f g : E → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) (hle : ∀ x, f x ≤ g x) :
@@ -418,6 +452,7 @@ lemma abs_measureEval_le_mul_supNorm (μ : Measure E) [IsFiniteMeasure μ] {h : 
   rw [measureEval_apply, ← Real.norm_eq_abs, mul_comm]
   exact norm_integral_le_of_norm_le_const (Filter.Eventually.of_forall fun x ↦ by
     rw [Real.norm_eq_abs]; exact abs_le_supNorm hbdd x)
+
 /-- Supremum-norm bound $|\mu(h)| \le \|h\|_\infty$ for a probability measure $\mu$ and
 upper-bounded $|h|$. -/
 lemma abs_measureEval_le_supNorm (μ : Measure E) [IsProbabilityMeasure μ] {h : E → ℝ}
@@ -429,10 +464,12 @@ $\frac{1}{2}\,\mathrm{tvDist}(\mu, \nu)$. -/
 @[grind =]
 lemma probTvDist_apply (μ ν : Measure E) : probTvDist μ ν = (1 / 2 : ℝ) * tvDist μ ν :=
   probTvDist_def μ ν
+
 /-- Relation $\mathrm{tvDist}(\mu, \nu) = 2\,d_{\mathrm{TV}}(\mu, \nu)$ between Mathlib's `tvDist`
 and `probTvDist`. -/
 lemma tvDist_eq_two_mul_probTvDist (μ ν : Measure E) : tvDist μ ν = 2 * probTvDist μ ν := by
   rw [probTvDist_def]; ring
+
 /-- For finite measures $\mu, \nu$, `probTvDist μ ν = 0` iff $\mu = \nu$. -/
 lemma probTvDist_eq_zero_iff {μ ν : Measure E} [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     probTvDist μ ν = 0 ↔ μ = ν := by simp [probTvDist_def]
@@ -524,12 +561,15 @@ theorem abs_measureEval_sub_le_half_tvDist_mul_osc (μ ν : Measure E)
 /-- Heterogeneous kernel transition expectation operator $(\mathcal{P}_P h)(x) =
 \int_F h(y)\,P(x, \mathrm{d}y)$ (specializing on $E = F$ to `ProbabilityTheory.markovStepOp`). -/
 noncomputable def kernelMarkovOp (P : Kernel E F) (h : F → ℝ) (x : E) : ℝ := ∫ y, h y ∂(P x)
+
 /-- Definitional unfolding of `kernelMarkovOp P h` as $x \mapsto \int_F h(y)\,P(x, \mathrm{d}y)$. -/
 lemma kernelMarkovOp_def (P : Kernel E F) (h : F → ℝ) :
     kernelMarkovOp P h = fun x ↦ ∫ y, h y ∂(P x) := rfl
+
 /-- Pointwise evaluation $(\mathcal{P}_P h)(x) = \int_F h(y)\,P(x, \mathrm{d}y)$. -/
 @[simp, grind =] lemma kernelMarkovOp_apply (P : Kernel E F) (h : F → ℝ) (x : E) :
     kernelMarkovOp P h x = ∫ y, h y ∂(P x) := rfl
+
 /-- On an endokernel $P : \mathrm{Kernel}\,E\,E$, `kernelMarkovOp P h` coincides with
 `markovStepOp P h`. -/
 @[simp] lemma kernelMarkovOp_eq_markovStepOp (P : Kernel E E) (h : E → ℝ) :
@@ -543,11 +583,13 @@ lemma measureEval_bind {μ : Measure E} {κ : Kernel E F} {h : F → ℝ} (hh : 
   have hh' : Integrable h ((κ ∘ₖ Kernel.const Unit μ) ()) := hcomp ▸ hh
   simpa only [measureEval_apply, kernelMarkovOp_apply, ← hcomp, Kernel.const_apply] using
     Kernel.integral_comp hh'
+
 /-- Adjoint identity $(\kappa \circ_m \mu)(h) = \mu(\mathrm{markovStepOp}\,\kappa\,h)$ for
 endokernel $\kappa$ and $(\kappa \circ_m \mu)$-integrable $h$. -/
 lemma measureEval_bind_markovStepOp {μ : Measure E} {κ : Kernel E E} {h : E → ℝ}
     (hh : Integrable h (κ ∘ₘ μ)) :
     measureEval (κ ∘ₘ μ) h = measureEval μ (markovStepOp κ h) := measureEval_bind hh
+
 /-- A Markov kernel `P` preserves `IsBoundedMeasurable` under `kernelMarkovOp`. -/
 lemma isBoundedMeasurable_kernelMarkovOp (P : Kernel E F) [IsMarkovKernel P]
     {h : F → ℝ} (hh : IsBoundedMeasurable h) : IsBoundedMeasurable (kernelMarkovOp P h) :=
@@ -629,26 +671,32 @@ noncomputable def boltzmannGibbs (G : E → ℝ) (ν : Measure E) : Measure E :=
   if 0 < measureEval ν G then
     (ENNReal.ofReal (measureEval ν G))⁻¹ • ν.withDensity (fun x ↦ ENNReal.ofReal (G x))
   else 0
+
 /-- Definitional unfolding of `boltzmannGibbs G ν`. -/
 lemma boltzmannGibbs_def (G : E → ℝ) (ν : Measure E) :
     boltzmannGibbs G ν =
       if 0 < measureEval ν G then
         (ENNReal.ofReal (measureEval ν G))⁻¹ • ν.withDensity (fun x ↦ ENNReal.ofReal (G x))
       else 0 := rfl
+
 /-- Explicit formula for `boltzmannGibbs G ν` when $\nu(G) > 0$. -/
 lemma boltzmannGibbs_of_pos {G : E → ℝ} {ν : Measure E} (hpos : 0 < measureEval ν G) :
     boltzmannGibbs G ν =
       (ENNReal.ofReal (measureEval ν G))⁻¹ • ν.withDensity (fun x ↦ ENNReal.ofReal (G x)) := by
   rw [boltzmannGibbs_def, ite_eq_left hpos]
+
 /-- Totalized guard: `boltzmannGibbs G ν = 0` whenever $\nu(G) \le 0$. -/
 lemma boltzmannGibbs_of_nonpos {G : E → ℝ} {ν : Measure E} (h : measureEval ν G ≤ 0) :
     boltzmannGibbs G ν = 0 := by rw [boltzmannGibbs_def, ite_eq_right (not_lt.mpr h)]
+
 /-- Tilting the zero measure yields the zero measure. -/
 @[simp] lemma boltzmannGibbs_zero_measure (G : E → ℝ) : boltzmannGibbs G (0 : Measure E) = 0 :=
   boltzmannGibbs_of_nonpos (by simp)
+
 /-- Tilting by the zero potential yields the zero measure. -/
 @[simp] lemma boltzmannGibbs_zero_potential (ν : Measure E) : boltzmannGibbs (0 : E → ℝ) ν = 0 :=
   boltzmannGibbs_of_nonpos (by simp)
+
 /-- Tilting a probability measure `ν` by a positive constant potential $c > 0$ preserves `ν`. -/
 lemma boltzmannGibbs_const {c : ℝ} (hc : 0 < c) (ν : Measure E) [IsProbabilityMeasure ν] :
     boltzmannGibbs (fun _ ↦ c) ν = ν := by

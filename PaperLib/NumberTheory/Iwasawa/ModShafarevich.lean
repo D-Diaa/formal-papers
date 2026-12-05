@@ -75,6 +75,7 @@ def unramifiedOutsideModTateShafarevich (ℓ : ℕ) [Fact ℓ.Prime] (F : Type u
     (j : ℤ) : AddSubgroup (H1 (unramifiedOutsideGaloisGroup F S)
       (ModPadicTateTwist (unramifiedOutsideCyclotomicChar ℓ F S hSℓ) n j)) :=
   (unramifiedOutsideModTateShafarevichStructure ℓ F S hSℓ n j).selmerGroup
+
 /-- Membership characterization for `unramifiedOutsideModTateShafarevich`. -/
 theorem mem_unramifiedOutsideModTateShafarevich_iff (ℓ : ℕ) [Fact ℓ.Prime]
     (F : Type u) [Field F] [NumberField F] (S : Set (HeightOneSpectrum (𝓞 F)))
@@ -304,22 +305,26 @@ private theorem eq_of_forall_sRamifiedMuToBr_sum_eq_zero {ℓ : ℕ} [hℓ : Fac
   have hzmod := (ZMod.intCast_eq_intCast_iff_dvd_sub ((valZMod (coeff_TL u₂)).val : ℤ)
     ((valZMod (coeff_TL u₁)).val : ℤ) (ℓ ^ n)).mpr hdvd_int
   simpa [ZMod.natCast_zmod_val] using hzmod.symm
+
 private lemma map_sum_nsmul_three {ι A B C D : Type*} [AddCommMonoid A] [AddCommMonoid B]
     [AddCommMonoid C] [AddCommMonoid D] (f : A →+ B) (g : B ≃+ C) (h : C ≃+ D)
     (s : Finset ι) (c : ι → ℕ) (t : ι → A) :
     h (g (f (∑ d ∈ s, c d • t d))) = ∑ d ∈ s, c d • h (g (f (t d))) := by
   rw [map_sum, map_sum, map_sum]
   exact Finset.sum_congr rfl fun d _ ↦ by rw [map_nsmul, map_nsmul, map_nsmul]
+
 private lemma sum_sigma_eq_sum {ι : Type*} [Fintype ι] {P : ι → Type*} [∀ i, Fintype (P i)]
     {β : Type*} [AddCommMonoid β] (f : (i : ι) → P i → β) (φ : ι → β)
     (hφ : ∀ i : ι, φ i = ∑ d : P i, f i d) :
     (∑ p : (Σ i, P i), f p.1 p.2) = ∑ i : ι, φ i :=
   (Fintype.sum_sigma (fun p : (Σ i, P i) ↦ f p.1 p.2)).trans
     (Finset.sum_congr rfl fun i _ ↦ (hφ i).symm)
+
 private lemma sum_setCoe_eq_sum_finset {α β : Type*} [AddCommMonoid β] (s : Finset α)
     [inst : Fintype (s : Set α)] (φ : α → β) : (∑ v : (s : Set α), φ v.1) = ∑ v ∈ s, φ v := by
   rw [Subsingleton.elim inst (Finset.Subtype.fintype s)]
   exact Finset.sum_attach s φ
+
 private lemma invMap_unitsRepH2Equiv_explicitMap2_eq_sum {K R M : Type}
     [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchimedeanLocalField K]
     [Group R] [TopologicalSpace R] [IsTopologicalGroup R]
@@ -338,6 +343,7 @@ private lemma invMap_unitsRepH2Equiv_explicitMap2_eq_sum {K R M : Type}
     (explicitMap2 R M (AbsoluteGaloisGroup K) (UnitsCoeff K) φ f continuous_of_discreteTopology
       hsmul)
     (unitsRepH2Equiv K) (invMap K) Finset.univ c t
+
 private theorem brBaseChange_sRamifiedMuToBr_eq_explicitMap2_res {F K : Type}
     [Field F] [NumberField F] [Field K] [Algebra F K]
     (S : Set (HeightOneSpectrum (𝓞 F))) {m : ℕ} (hm : 0 < m)
@@ -403,6 +409,7 @@ private theorem finiteInvAt_sRamifiedMuToBr_eq_sum {F : Type} [Field F] [NumberF
     (congrArg (invMap (v.adicCompletion F))
       (brBaseChange_sRamifiedMuToBr_eq_explicitMap2_res S hm τ_std w_glob))).trans
     (invMap_unitsRepH2Equiv_explicitMap2_eq_sum _ _ _ c t hres)
+
 private theorem exists_w_glob_of_nsmul_h2 {G : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
     {W : Subgroup G} [W.FiniteIndex] (hW_open : IsOpen (W : Set G))
@@ -487,6 +494,7 @@ private theorem exists_w_glob_of_nsmul_h2 {G : Type} [Group G] [TopologicalSpace
         (u : G) φ f₀) (explicitRes2 G _ R z_ξ)).map_nsmul]
   exact cup20_shapiro_eq_weighted_mackey hW_open R valNat hval_zero hval_add hN_tors hW_actA
     r_rep hr_rep ξ (e • b_loc)
+
 private def sigmaDoubleCosetEquivPullback {F L : Type} [Field F]
     [Field L] [Algebra F L] {S : Set (HeightOneSpectrum (𝓞 F))}
     (hSL_fin : (primesAbovePullback (E := L) S).Finite)
@@ -512,12 +520,14 @@ private def sigmaDoubleCosetEquivPullback {F L : Type} [Field F]
       refine ⟨⟨v_u, (ePlace v_u).symm ⟨u, ⟨rfl⟩⟩⟩, Subtype.ext ?_⟩
       dsimp only
       exact congrArg Subtype.val ((ePlace v_u).apply_symm_apply ⟨u, ⟨rfl⟩⟩)⟩
+
 private lemma sigmaDoubleCosetEquivPullback_coe {F L : Type} [Field F]
     [Field L] [Algebra F L] {S : Set (HeightOneSpectrum (𝓞 F))}
     (hSL_fin : (primesAbovePullback (E := L) S).Finite) {P : S → Type*}
     (ePlace : ∀ v : S, P v ≃ {u : HeightOneSpectrum (𝓞 L) // u.asIdeal.LiesOver v.1.asIdeal})
     (p : Σ v : S, P v) :
     (sigmaDoubleCosetEquivPullback hSL_fin ePlace p).1 = (ePlace p.1 p.2).1 := rfl
+
 private theorem eq_constCoind_of_doubleCoset_const {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {W R : Subgroup G} {A : Type*} [AddCommGroup A]
     [DistribMulAction G A]
@@ -542,6 +552,7 @@ private theorem eq_constCoind_of_doubleCoset_const {G : Type*} [Group G] [Topolo
       hW_actA]
     exact DFunLike.congr_fun hhr_fix (r_rep D_y)⁻¹
   rw [hval1, hconst D_y, constCoind_apply]
+
 private theorem eq_of_forall_sigma_sRamifiedMuToBr_sum_eq_zero {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     {F L : Type} [Field F] [Field L] [NumberField L] [Algebra F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} [Fintype S] (hSfin : S.Finite)
@@ -585,6 +596,7 @@ private theorem eq_of_forall_sigma_sRamifiedMuToBr_sum_eq_zero {ℓ : ℕ} [hℓ
     coeff_TL hsum_rel (sigmaEquivTL ⟨v₀, D₁⟩) (sigmaEquivTL ⟨v₀, D₂⟩)
   exact ((congrArg (fun q ↦ f_eval q.1 q.2) (sigmaEquivTL.symm_apply_apply ⟨v₀, D₁⟩)).symm.trans
     hconst).trans (congrArg (fun q ↦ f_eval q.1 q.2) (sigmaEquivTL.symm_apply_apply ⟨v₀, D₂⟩))
+
 private theorem nsmul_eq_zero_of_coindQuotient_lift {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] {W : Subgroup G}
     {A : Type*} [AddCommGroup A] [TopologicalSpace A] [DiscreteTopology A]
@@ -604,6 +616,7 @@ private theorem nsmul_eq_zero_of_coindQuotient_lift {G : Type*} [Group G] [Topol
   have hmem_range : explicitCoeff0 G _ ses.projDistribMulActionHom β_glob ∈
       (explicitCoeff0 G _ ses.projDistribMulActionHom).range := ⟨β_glob, rfl⟩
   rwa [ses.explicitLongExact_H0C] at hmem_range
+
 private lemma val_add_modPadicTateTwist_div {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*} [Group G]
     [TopologicalSpace G] {χ : G →ₜ* ℤ_[ℓ]ˣ} {n : ℕ} {k : ℤ}
     (a₁ a₂ : ModPadicTateTwist χ n k) :
@@ -611,6 +624,7 @@ private lemma val_add_modPadicTateTwist_div {ℓ : ℕ} [Fact ℓ.Prime] {G : Ty
   ⟨(a₁.val.val + a₂.val.val) / ℓ ^ n, by
     rw [ModPadicTateTwist.val_add, ZMod.val_add]
     exact (Nat.mod_add_div (a₁.val.val + a₂.val.val) (ℓ ^ n)).symm⟩
+
 private lemma smul_modPadicTateTwist_eq_self_of_toZModPow {ℓ : ℕ} [Fact ℓ.Prime] {G : Type*}
     [Group G] [TopologicalSpace G] (χ : G →ₜ* ℤ_[ℓ]ˣ) {W : Subgroup G} {n : ℕ} (k : ℤ)
     (hW : ∀ w : W, (((χ w : ℤ_[ℓ]ˣ) : ℤ_[ℓ]).toZModPow n) = 1) (w : W)
@@ -621,6 +635,7 @@ private lemma smul_modPadicTateTwist_eq_self_of_toZModPow {ℓ : ℕ} [Fact ℓ.
       change (Units.map (PadicInt.toZModPow n).toMonoidHom (χ w ^ k) : ZMod (ℓ ^ n)) = 1
       rw [map_zpow, hu, one_zpow, Units.val_one]
     rw [ModPadicTateTwist.val_smul, hz, one_mul]
+
 private lemma sum_sigma_eq_zero_of_finiteInvAt_sRamifiedMuToBr {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ2 : ℓ ≠ 2) {F : Type} [Field F] [NumberField F]
     {S : Set (HeightOneSpectrum (𝓞 F))} [Fintype S] (hSfin : S.Finite) (n : ℕ)
@@ -640,6 +655,7 @@ private lemma sum_sigma_eq_zero_of_finiteInvAt_sRamifiedMuToBr {ℓ : ℕ} [hℓ
   exact (sum_setCoe_eq_sum_finset S_fin fun v ↦
     finiteInvAt F v (sRamifiedMuToBr F ↑S_fin (pow_pos hℓ.out.pos n) w_glob)).trans
     (sum_finiteInvAt_sRamifiedMuToBr_eq_zero hℓ2 S_fin n w_glob)
+
 private theorem exists_doubleCoset_local_inv_sum {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     (S : Set (HeightOneSpectrum (𝓞 F))) (n : ℕ)
@@ -713,6 +729,7 @@ private theorem exists_doubleCoset_local_inv_sum {ℓ : ℕ} [hℓ : Fact ℓ.Pr
   exact (finiteInvAt_sRamifiedMuToBr_eq_sum S hln_pos v.1 (τ_std v) w_glob c _ hw_res).trans
     (Finset.sum_congr rfl fun D _ ↦ congrArg (c D • ·)
       (hePlace_inv v (Quotient.out D) D (DoubleCoset.out_eq' D) (ℓ ^ n) hln_pos ξ_L))
+
 private theorem eq_of_forall_mackey_res_exists {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
     {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L] [Algebra F L] [IsGalois F L]
     {S : Set (HeightOneSpectrum (𝓞 F))} (hSfin : S.Finite)
@@ -771,6 +788,7 @@ private theorem eq_of_forall_mackey_res_exists {ℓ : ℕ} [hℓ : Fact ℓ.Prim
       hloc_inv_sum v (fun D ↦ (valZMod (f_eval v D)).val) w_glob ξ_L (hw_glob v)
   exact eq_of_forall_sigma_sRamifiedMuToBr_sum_eq_zero hSfin hSℓ rfl n valZMod hval_inj ePlace
     f_eval hsigma_zero v₀ D₁ D₂
+
 private theorem poitouTate_annihilation_of_galoisSubfield {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     (hℓ2 : ℓ ≠ 2) {F L : Type} [Field F] [NumberField F] [Field L] [NumberField L]
     [Algebra F L] [IsGalois F L] {S : Set (HeightOneSpectrum (𝓞 F))} (hSfin : S.Finite)
@@ -831,6 +849,7 @@ private theorem poitouTate_annihilation_of_galoisSubfield {ℓ : ℕ} [hℓ : Fa
         (fun v d ↦ (e • b_v v).1 (Quotient.out d)⁻¹) hmackey v₀ D (DoubleCoset.mk (R_v v₀) W 1)
   exact nsmul_eq_zero_of_coindQuotient_lift hdelta_c (hb_proj v₀)
     ⟨constCoind G a₀, constCoind_mem_H0 a₀⟩ hβ_const
+
 private theorem nsmul_sha1_modPadicTateTwist_typeZero {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (hℓ2 : ℓ ≠ 2)
     {F : Type} [Field F] [NumberField F] {S : Set (HeightOneSpectrum (𝓞 F))}
     (hSfin : S.Finite) (hSℓ : primesAboveSet F ℓ ⊆ S) (n : ℕ) (i : ℤ) (e : ℕ)
@@ -886,6 +905,7 @@ private theorem nsmul_sha1_modPadicTateTwist_typeZero {ℓ : ℕ} [hℓ : Fact �
       rwa [ModPadicTateTwist.val_smul, zpow_one, mul_one] at hw)
     c_x (fun w ↦ hE₁_sub (IntermediateField.fixingSubgroup_antitone hE₁_le w.2))
     (hc_x_class.symm ▸ hx)
+
 private theorem exists_shrink_adicCompletion_algClosure_equiv {F₀ : Type} [Field F₀]
     [NumberField F₀] {F : Type u} [Field F] [NumberField F] (eF : F₀ ≃+* F)
     (v₀ : HeightOneSpectrum (𝓞 F₀)) :
@@ -946,6 +966,7 @@ private theorem exists_shrink_adicCompletion_algClosure_equiv {F₀ : Type} [Fie
   let eBarComp := (IsAlgClosure.equiv (v₀.adicCompletion F₀)
     (AlgebraicClosure (v₀.adicCompletion F₀)) (AlgebraicClosure (v.adicCompletion F)))
   exact ⟨eComp, eBarComp.toRingEquiv, fun a₀ ↦ by simp [eComp, v], fun z ↦ eBarComp.commutes z⟩
+
 private theorem exists_shrink_local_conj_map {F₀ : Type} [Field F₀] [NumberField F₀]
     {F : Type u} [Field F] [NumberField F] (eF : F₀ ≃+* F)
     (eBar : AlgebraicClosure F₀ ≃+* AlgebraicClosure F)
@@ -1026,6 +1047,7 @@ private theorem exists_shrink_local_conj_map {F₀ : Type} [Field F₀] [NumberF
   refine eq_inv_mul_of_mul_eq ?_
   dsimp only [g_conj]
   rw [← map_mul, ← map_mul, ← hσ_lhs_mk, hσ_eq, map_mul, hσ_γ_mk]
+
 private theorem mem_modSha_shrink_pullback {ℓ : ℕ} [Fact ℓ.Prime] {F₀ : Type} [Field F₀]
     [NumberField F₀] {F : Type u} [Field F] [NumberField F] (eF : F₀ ≃+* F)
     (eBar : AlgebraicClosure F₀ ≃+* AlgebraicClosure F)
@@ -1126,6 +1148,7 @@ private theorem mem_modSha_shrink_pullback {ℓ : ℕ} [Fact ℓ.Prime] {F₀ : 
     dsimp only [ψ₀_h₀, σ₀, b_loc, χ]
     rw [hχ_eq, unramifiedOutsideCyclotomicChar_mk,
       localCyclotomicCharacter_map, continuousLocalCyclotomicCharacter_apply]
+
 /-- **Finite-level Poitou–Tate Shafarevich exponent transfer**: any $e \in \mathbb{N}$ annihilating
 $H^2_{\mathrm{cont}}(G_{F, S}, (\mathbb{Z} / \ell^n \mathbb{Z})(i))$ annihilates
 $\Sha^1(\mathcal{O}_{F, S}, (\mathbb{Z} / \ell^n \mathbb{Z})(1 - i))$ for odd $\ell \ne 2$. -/

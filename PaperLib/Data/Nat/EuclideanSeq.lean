@@ -93,6 +93,7 @@ section RemainderQuotient
 @[expose] def euclidQuot (k a₀ n : ℕ) : ℕ := euclidSeq k a₀ n / euclidSeq k a₀ (n + 1)
 
 @[simp, grind =] theorem euclidSeq_zero (k a₀ : ℕ) : euclidSeq k a₀ 0 = k := rfl
+
 @[simp, grind =] theorem euclidSeq_one (k a₀ : ℕ) : euclidSeq k a₀ 1 = a₀ := rfl
 
 theorem euclidSeq_add_two (k a₀ n : ℕ) :
@@ -528,6 +529,7 @@ section RationalSum
       euclidRhsSeq k a₀ b₀ (n + 1) % (euclidSeq k a₀ (n + 1) : ℤ)
 
 @[simp, grind =] theorem euclidRhsSeq_zero (k a₀ : ℕ) (b₀ : ℤ) : euclidRhsSeq k a₀ b₀ 0 = 0 := rfl
+
 @[simp, grind =] theorem euclidRhsSeq_one (k a₀ : ℕ) (b₀ : ℤ) : euclidRhsSeq k a₀ b₀ 1 = b₀ := rfl
 
 @[simp, grind =]

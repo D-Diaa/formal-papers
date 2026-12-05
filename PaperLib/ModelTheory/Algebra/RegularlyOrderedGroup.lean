@@ -814,8 +814,10 @@ private lemma primrec₂_list2 : Primrec₂ fun a b : ℕ ↦ Encodable.encode [
 
 private abbrev ogOneC : ℕ :=
   ComputableLanguage.encodeFunc (L := orderedGroupLanguage) (Sum.inl TauCeti.Group.oneFunc)
+
 private abbrev ogInvC : ℕ :=
   ComputableLanguage.encodeFunc (L := orderedGroupLanguage) (Sum.inl TauCeti.Group.invFunc)
+
 private abbrev ogMulC : ℕ :=
   ComputableLanguage.encodeFunc (L := orderedGroupLanguage) (Sum.inl TauCeti.Group.mulFunc)
 

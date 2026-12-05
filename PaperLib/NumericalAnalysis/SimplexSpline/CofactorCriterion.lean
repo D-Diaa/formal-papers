@@ -53,11 +53,13 @@ def IsHereditary (Δ : Geometry.SimplicialComplex ℝ E) (k : ℕ) : Prop :=
     ∃ l : List (Finset E), l.head? = some σ ∧ l.getLast? = some σ' ∧
       (∀ τ ∈ l, τ ∈ Δ.facets ∧ η ⊆ τ) ∧
       l.IsChain fun τ₁ τ₂ : Finset E ↦ ((τ₁ : Set E) ∩ (τ₂ : Set E)).ncard = k
+
 theorem isHereditary_def (Δ : Geometry.SimplicialComplex ℝ E) (k : ℕ) :
     Δ.IsHereditary k = (∀ η ∈ Δ.faces, ∀ σ ∈ Δ.facets, ∀ σ' ∈ Δ.facets, η ⊆ σ → η ⊆ σ' →
       ∃ l : List (Finset E), l.head? = some σ ∧ l.getLast? = some σ' ∧
         (∀ τ ∈ l, τ ∈ Δ.facets ∧ η ⊆ τ) ∧
         l.IsChain fun τ₁ τ₂ : Finset E ↦ ((τ₁ : Set E) ∩ (τ₂ : Set E)).ncard = k) := by rfl
+
 @[simp, grind =]
 theorem isHereditary_iff {Δ : Geometry.SimplicialComplex ℝ E} {k : ℕ} :
     Δ.IsHereditary k ↔ ∀ η ∈ Δ.faces, ∀ σ ∈ Δ.facets, ∀ σ' ∈ Δ.facets, η ⊆ σ → η ⊆ σ' →
@@ -81,6 +83,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 omit [FiniteDimensional ℝ E] in
 private lemma affineMap_sub_eq_linear (ℓ : E →ᵃ[ℝ] ℝ) (a b : E) : ℓ a - ℓ b = ℓ.linear (a - b) := by
   have h := ℓ.map_vadd b (a - b); simp only [vadd_eq_add, sub_add_cancel] at h; linarith
+
 omit [FiniteDimensional ℝ E] in
 private lemma affineMap_eq_zero_of_mem_affineSpan {s : Set E} {ℓ : E →ᵃ[ℝ] ℝ}
     (h0 : ∀ v ∈ s, ℓ v = 0) {x : E} (hx : x ∈ affineSpan ℝ s) : ℓ x = 0 := by
@@ -88,6 +91,7 @@ private lemma affineMap_eq_zero_of_mem_affineSpan {s : Set E} {ℓ : E →ᵃ[�
   have hsub : s ⊆ (H : Set E) := fun v hv ↦ by
     change ℓ v ∈ (⊥ : Submodule ℝ ℝ).toAffineSubspace; simp [h0 v hv]
   simpa [H, AffineSubspace.mem_comap] using affineSpan_le.mpr hsub hx
+
 private lemma contDiff_affineMap_local (ℓ : E →ᵃ[ℝ] ℝ) : ContDiff ℝ ⊤ ℓ := by
   have heq : (ℓ : E → ℝ) = fun x ↦ (ℓ.linear.toContinuousLinearMap : E →L[ℝ] ℝ) x + ℓ 0 := by
     ext x; have h := affineMap_sub_eq_linear ℓ x 0
@@ -509,16 +513,21 @@ section BowTieCounterexample
 local notation "E₂" => EuclideanSpace ℝ (Fin 2)
 
 private def bt10 : E₂ := WithLp.toLp 2 ![1, 0]
+
 private def bt01 : E₂ := WithLp.toLp 2 ![0, 1]
+
 private def btPts : Fin 3 → E₂ := ![0, bt10, bt01]
+
 private lemma bt10_ne_zero : bt10 ≠ 0 := fun h ↦ by
   have := congrArg (fun x : E₂ ↦ x 0) h; simp [bt10] at this
+
 private lemma btPts_injective : Function.Injective btPts := fun i j h ↦ by
   have h0 := congrArg (fun x : E₂ ↦ x 0) h; have h1 := congrArg (fun x : E₂ ↦ x 1) h
   fin_cases i <;> fin_cases j <;> simp [btPts, bt10, bt01] at h0 h1 ⊢
 
 /-- Positive-quadrant triangle $\{(0, 0), (1, 0), (0, 1)\}$ of the planar bow-tie complex. -/
 def bowTieFacetPos : Finset E₂ := Finset.univ.map ⟨btPts, btPts_injective⟩
+
 theorem bowTieFacetPos_def :
     (bowTieFacetPos : Set E₂) = {0, WithLp.toLp 2 ![1, 0], WithLp.toLp 2 ![0, 1]} := by
   ext x; simp only [bowTieFacetPos, Finset.coe_map, Finset.coe_univ, Set.image_univ,
@@ -528,6 +537,7 @@ theorem bowTieFacetPos_def :
 
 /-- Negative-quadrant triangle $\{(0, 0), (-1, 0), (0, -1)\}$ of the planar bow-tie complex. -/
 def bowTieFacetNeg : Finset E₂ := bowTieFacetPos.map ⟨Neg.neg, neg_injective⟩
+
 theorem bowTieFacetNeg_def :
     (bowTieFacetNeg : Set E₂) = {0, -WithLp.toLp 2 ![1, 0], -WithLp.toLp 2 ![0, 1]} := by
   ext x; simp only [bowTieFacetNeg, Finset.coe_map, Function.Embedding.coeFn_mk,
@@ -535,9 +545,12 @@ theorem bowTieFacetNeg_def :
   refine ⟨by rintro ⟨_, rfl | rfl | rfl, rfl⟩ <;> simp, ?_⟩
   rintro (rfl | rfl | rfl)
   exacts [⟨0, Or.inl rfl, neg_zero⟩, ⟨_, Or.inr (Or.inl rfl), rfl⟩, ⟨_, Or.inr (Or.inr rfl), rfl⟩]
+
 private lemma card_bowTieFacetPos : bowTieFacetPos.card = 3 := by simp [bowTieFacetPos]
+
 private lemma card_bowTieFacetNeg : bowTieFacetNeg.card = 3 := by
   simp [bowTieFacetNeg, bowTieFacetPos]
+
 private lemma affineIndependent_btPts : AffineIndependent ℝ btPts := by
   rw [affineIndependent_iff_linearIndependent_vsub ℝ btPts (Fin.last 2)]
   have heq : (fun i : {x : Fin 3 // x ≠ Fin.last 2} ↦ btPts i -ᵥ btPts (Fin.last 2)) ∘
@@ -549,8 +562,10 @@ private lemma affineIndependent_btPts : AffineIndependent ℝ btPts := by
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, PiLp.add_apply,
     PiLp.smul_apply, PiLp.neg_apply, PiLp.sub_apply, PiLp.zero_apply, smul_eq_mul, bt10, bt01]
     at hc0 hc1; fin_cases j <;> dsimp at hc0 hc1 ⊢ <;> linarith
+
 private lemma affineIndependent_bowTieFacetPos : AffineIndependent ℝ ((↑) : bowTieFacetPos → E₂) :=
   affineIndependent_btPts.range.mono (by simp [bowTieFacetPos])
+
 private lemma affineIndependent_bowTieFacetNeg :
     AffineIndependent ℝ ((↑) : bowTieFacetNeg → E₂) := by
   let negEquiv : E₂ ≃ᵃ[ℝ] E₂ := (LinearEquiv.neg ℝ).toAffineEquiv
@@ -558,23 +573,27 @@ private lemma affineIndependent_bowTieFacetNeg :
     affineIndependent_btPts).range.mono fun x hx ↦ ?_
   obtain ⟨y, hy, hyx⟩ := Finset.mem_map.mp (Finset.mem_coe.mp hx)
   obtain ⟨i, _, hi⟩ := Finset.mem_map.mp hy; exact ⟨i, by simpa [negEquiv, ← hi] using hyx⟩
+
 private lemma bowTie_pos_nonneg {x : E₂} (hx : x ∈ convexHull ℝ (bowTieFacetPos : Set E₂)) :
     0 ≤ x 0 ∧ 0 ≤ x 1 :=
   convexHull_min (t := {y : E₂ | 0 ≤ y 0 ∧ 0 ≤ y 1})
     (fun y hy ↦ by rw [bowTieFacetPos_def] at hy; rcases hy with rfl | rfl | rfl <;> simp)
     (fun _ ha _ hb _ _ _ _ _ ↦ ⟨by simp [PiLp.add_apply, PiLp.smul_apply]; nlinarith [ha.1, hb.1],
       by simp [PiLp.add_apply, PiLp.smul_apply]; nlinarith [ha.2, hb.2]⟩) hx
+
 private lemma bowTie_neg_nonpos {x : E₂} (hx : x ∈ convexHull ℝ (bowTieFacetNeg : Set E₂)) :
     x 0 ≤ 0 ∧ x 1 ≤ 0 :=
   convexHull_min (t := {y : E₂ | y 0 ≤ 0 ∧ y 1 ≤ 0})
     (fun y hy ↦ by rw [bowTieFacetNeg_def] at hy; rcases hy with rfl | rfl | rfl <;> simp)
     (fun _ ha _ hb _ _ _ _ _ ↦ ⟨by simp [PiLp.add_apply, PiLp.smul_apply]; nlinarith [ha.1, hb.1],
       by simp [PiLp.add_apply, PiLp.smul_apply]; nlinarith [ha.2, hb.2]⟩) hx
+
 private lemma eq_zero_of_mem_convexHull_bowTie {x : E₂}
     (hp : x ∈ convexHull ℝ (bowTieFacetPos : Set E₂))
     (hn : x ∈ convexHull ℝ (bowTieFacetNeg : Set E₂)) : x = 0 := by
   have hp' := bowTie_pos_nonneg hp; have hn' := bowTie_neg_nonpos hn
   ext i; fin_cases i <;> simp <;> linarith
+
 private lemma zero_mem_of_zero_mem_convexHull_sub_pos {s : Finset E₂} (hs : s ⊆ bowTieFacetPos)
     (h0 : (0 : E₂) ∈ convexHull ℝ (s : Set E₂)) : (0 : E₂) ∈ s := by
   by_contra hnot; have hconv : Convex ℝ {y : E₂ | 1 ≤ y 0 + y 1} := fun _ ha _ hb _ _ _ _ _ ↦ by
@@ -584,6 +603,7 @@ private lemma zero_mem_of_zero_mem_convexHull_sub_pos {s : Finset E₂} (hs : s 
     rcases hyP with rfl | rfl | rfl
     exacts [absurd hy hnot, by change 1 ≤ _; simp, by change 1 ≤ _; simp]
   have h1 : 1 ≤ (0 : E₂) 0 + (0 : E₂) 1 := convexHull_min hsub hconv h0; simp at h1; linarith
+
 private lemma zero_mem_of_zero_mem_convexHull_sub_neg {s : Finset E₂} (hs : s ⊆ bowTieFacetNeg)
     (h0 : (0 : E₂) ∈ convexHull ℝ (s : Set E₂)) : (0 : E₂) ∈ s := by
   by_contra hnot; have hconv : Convex ℝ {y : E₂ | y 0 + y 1 ≤ -1} := fun _ ha _ hb _ _ _ _ _ ↦ by
@@ -593,6 +613,7 @@ private lemma zero_mem_of_zero_mem_convexHull_sub_neg {s : Finset E₂} (hs : s 
     rcases hyN with rfl | rfl | rfl
     exacts [absurd hy hnot, by change _ ≤ -1; simp, by change _ ≤ -1; simp]
   have h1 : (0 : E₂) 0 + (0 : E₂) 1 ≤ -1 := convexHull_min hsub hconv h0; simp at h1; linarith
+
 private lemma bowTie_inter_pos_neg {s t : Finset E₂}
     (hs : s ⊆ bowTieFacetPos) (ht : t ⊆ bowTieFacetNeg) :
     convexHull ℝ (s : Set E₂) ∩ convexHull ℝ (t : Set E₂) ⊆
@@ -600,6 +621,7 @@ private lemma bowTie_inter_pos_neg {s t : Finset E₂}
   have hx0 := eq_zero_of_mem_convexHull_bowTie (convexHull_mono hs hxs) (convexHull_mono ht hxt)
   exact hx0 ▸ subset_convexHull ℝ _ ⟨zero_mem_of_zero_mem_convexHull_sub_pos hs (hx0 ▸ hxs),
     zero_mem_of_zero_mem_convexHull_sub_neg ht (hx0 ▸ hxt)⟩
+
 private lemma bowTie_inter_subset {s t : Finset E₂}
     (hs : s ⊆ bowTieFacetPos ∨ s ⊆ bowTieFacetNeg)
     (ht : t ⊆ bowTieFacetPos ∨ t ⊆ bowTieFacetNeg) :
@@ -618,11 +640,14 @@ def bowTieComplex : Geometry.SimplicialComplex ℝ E₂ where
   indep := fun hs ↦ hs.2.elim (fun h ↦ affineIndependent_bowTieFacetPos.mono h)
     (fun h ↦ affineIndependent_bowTieFacetNeg.mono h)
   inter_subset_convexHull := fun hs ht ↦ bowTie_inter_subset hs.2 ht.2
+
 theorem bowTieComplex_def {s : Finset E₂} :
     s ∈ bowTieComplex.faces ↔ s.Nonempty ∧ (s ⊆ bowTieFacetPos ∨ s ⊆ bowTieFacetNeg) := by rfl
+
 private lemma bowTieFacetPos_mem_faces : bowTieFacetPos ∈ bowTieComplex.faces :=
   bowTieComplex_def.mpr ⟨⟨0, by simp [← Finset.mem_coe, bowTieFacetPos_def]⟩,
     Or.inl Finset.Subset.rfl⟩
+
 private lemma bowTieFacetNeg_mem_faces : bowTieFacetNeg ∈ bowTieComplex.faces :=
   bowTieComplex_def.mpr ⟨⟨0, by simp [← Finset.mem_coe, bowTieFacetNeg_def]⟩,
     Or.inr Finset.Subset.rfl⟩
@@ -633,12 +658,14 @@ theorem finite_faces_bowTieComplex : bowTieComplex.faces.Finite := by
   exact ((bowTieFacetPos.powerset.finite_toSet).union
     (bowTieFacetNeg.powerset.finite_toSet)).subset fun _ hs ↦
       (bowTieComplex_def.mp hs).2.imp Finset.mem_powerset.mpr Finset.mem_powerset.mpr
+
 private lemma bowTie_inter_eq_singleton_zero :
     (bowTieFacetPos : Set E₂) ∩ (bowTieFacetNeg : Set E₂) = {0} := by
   ext x; simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
   exact ⟨fun ⟨hp, hn⟩ ↦
       eq_zero_of_mem_convexHull_bowTie (subset_convexHull ℝ _ hp) (subset_convexHull ℝ _ hn),
     fun hx ↦ by subst hx; exact ⟨by simp [bowTieFacetPos_def], by simp [bowTieFacetNeg_def]⟩⟩
+
 private lemma bowTieFacetPos_ne_bowTieFacetNeg : bowTieFacetPos ≠ bowTieFacetNeg := fun heq ↦ by
   have hmem : bt10 ∈ (bowTieFacetPos : Set E₂) := by simp [bowTieFacetPos_def, bt10]
   have hmem' : bt10 ∈ (bowTieFacetPos : Set E₂) ∩ (bowTieFacetNeg : Set E₂) := ⟨hmem, heq ▸ hmem⟩

@@ -98,6 +98,7 @@ theorem toLinearMap_def (φ : A →ₙₐ[R] B) :
         map_smul' := map_smul φ } := rfl
 
 @[simp] theorem coe_toLinearMap (φ : A →ₙₐ[R] B) : ⇑(toLinearMap φ) = φ := rfl
+
 theorem toLinearMap_apply (φ : A →ₙₐ[R] B) (a : A) : toLinearMap φ a = φ a := rfl
 
 /-- Two non-unital $R$-algebra homomorphisms with equal underlying $R$-linear maps are equal. -/
@@ -106,8 +107,10 @@ theorem toLinearMap_injective :
   _root_.NonUnitalAlgHom.ext <| LinearMap.congr_fun h
 
 @[simp] theorem toLinearMap_zero : toLinearMap (0 : A →ₙₐ[R] B) = 0 := rfl
+
 @[simp] theorem toLinearMap_id :
     toLinearMap (_root_.NonUnitalAlgHom.id R A) = LinearMap.id := rfl
+
 @[simp] theorem toLinearMap_one : toLinearMap (1 : A →ₙₐ[R] A) = 1 := rfl
 
 @[simp]
@@ -207,10 +210,15 @@ protected def id : EDerivation R A where
   map_mul' a b := by simp only [LinearMap.id_apply]; abel
 
 @[simp] theorem coe_zero : ⇑(0 : EDerivation R A) = 0 := rfl
+
 @[simp] theorem toLinearMap_zero : ((0 : EDerivation R A) : Module.End R A) = 0 := rfl
+
 theorem zero_apply (a : A) : (0 : EDerivation R A) a = 0 := rfl
+
 @[simp] theorem coe_id : ⇑(EDerivation.id R A) = _root_.id := rfl
+
 @[simp] theorem toLinearMap_id : ((EDerivation.id R A) : Module.End R A) = LinearMap.id := rfl
+
 theorem id_apply (a : A) : EDerivation.id R A a = a := rfl
 
 /-- The non-unital $R$-algebra endomorphism $a \mapsto a - \delta(a)$ associated to an

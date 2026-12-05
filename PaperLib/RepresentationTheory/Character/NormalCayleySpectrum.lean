@@ -1023,6 +1023,7 @@ theorem isUnitary_permFinThreeStdRep (σ : Equiv.Perm (Fin 3))
   exact Equiv.sum_comp σ⁻¹ fun i ↦ ⟪u.1.ofLp i, v.1.ofLp i⟫_ℂ
 
 private def stdRepVec0 : permFinThreeZeroSumSubmodule := ⟨WithLp.toLp 2 ![1, -1, 0], by simp⟩
+
 private def stdRepVec1 : permFinThreeZeroSumSubmodule := ⟨WithLp.toLp 2 ![0, 1, -1], by simp⟩
 
 private noncomputable def permFinThreeStdBasis :

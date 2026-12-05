@@ -57,8 +57,11 @@ def cyclicNext (i : Fin f) : Fin f := ⟨(i.1 + 1) % f, Nat.mod_lt _ i.pos⟩
 def cyclicPrev (i : Fin f) : Fin f := ⟨(i.1 + f - 1) % f, Nat.mod_lt _ i.pos⟩
 
 theorem cyclicNext_def (i : Fin f) : cyclicNext i = ⟨(i.1 + 1) % f, Nat.mod_lt _ i.pos⟩ := rfl
+
 theorem cyclicPrev_def (i : Fin f) : cyclicPrev i = ⟨(i.1 + f - 1) % f, Nat.mod_lt _ i.pos⟩ := rfl
+
 @[simp, grind =] theorem cyclicNext_val (i : Fin f) : (cyclicNext i).1 = (i.1 + 1) % f := rfl
+
 @[simp, grind =] theorem cyclicPrev_val (i : Fin f) : (cyclicPrev i).1 = (i.1 + f - 1) % f := rfl
 
 @[simp, grind =]
@@ -95,9 +98,12 @@ def cyclicPerm (f : ℕ) : Equiv.Perm (Fin f) :=
 
 theorem cyclicPerm_def (f : ℕ) :
     cyclicPerm f = ⟨cyclicNext, cyclicPrev, cyclicPrev_cyclicNext, cyclicNext_cyclicPrev⟩ := rfl
+
 @[simp, grind =] theorem cyclicPerm_apply (i : Fin f) : cyclicPerm f i = cyclicNext i := rfl
+
 @[simp, grind =] theorem cyclicPerm_symm_apply (i : Fin f) :
     (cyclicPerm f).symm i = cyclicPrev i := rfl
+
 @[simp, grind =] theorem cyclicPerm_pow_apply (k : ℕ) (i : Fin f) :
     (cyclicPerm f ^ k) i = ⟨(i.1 + k) % f, Nat.mod_lt _ i.pos⟩ := by
   apply Fin.ext; rw [Equiv.Perm.coe_pow]; exact cyclicNext_iterate_val k i
@@ -111,6 +117,7 @@ theorem cyclicPerm_def (f : ℕ) :
 def frobShift (v : Fin f → E) : Fin f → E := fun i ↦ v (cyclicNext i)
 
 theorem frobShift_def (v : Fin f → E) : frobShift v = fun i ↦ v (cyclicNext i) := rfl
+
 @[simp, grind =] theorem frobShift_apply (v : Fin f → E) (i : Fin f) :
     frobShift v i = v (cyclicNext i) := rfl
 
@@ -118,7 +125,9 @@ theorem frobShift_def (v : Fin f → E) : frobShift v = fun i ↦ v (cyclicNext 
 def constVec (f : ℕ) (a : E) : Fin f → E := fun _ ↦ a
 
 theorem constVec_def (a : E) : constVec f a = fun _ ↦ a := rfl
+
 @[simp, grind =] theorem constVec_apply (a : E) (i : Fin f) : constVec f a i = a := rfl
+
 @[simp, grind =] theorem frobShift_constVec (a : E) : frobShift (constVec f a) = constVec f a := rfl
 
 /-- `constVec f` is injective whenever `0 < f`. -/
@@ -155,6 +164,7 @@ theorem frobShift_iterate_apply (k : ℕ) (v : Fin f → E) (i : Fin f) :
 
 @[simp, grind =] theorem frobShift_iterate_constVec (k : ℕ) (a : E) :
     frobShift^[k] (constVec f a) = constVec f a := by ext i; simp
+
 @[simp, grind =] theorem frobShift_iterate_f (v : Fin f → E) : frobShift^[f] v = v := by
   ext i; rw [frobShift_iterate_apply]
   exact congrArg v (Fin.ext ((Nat.add_mod_right i.1 f).trans (Nat.mod_eq_of_lt i.isLt)))
@@ -164,34 +174,50 @@ theorem frobShift_injective : Function.Injective (frobShift (f := f) (E := E)) :
   funext fun i ↦ by simpa [frobShift_apply, cyclicNext_cyclicPrev] using congr_fun h (cyclicPrev i)
 
 @[simp, grind =] theorem frobShift_zero [Zero E] : frobShift (0 : Fin f → E) = 0 := rfl
+
 @[simp, grind =] theorem frobShift_one [One E] : frobShift (1 : Fin f → E) = 1 := rfl
+
 @[simp, grind =] theorem frobShift_add [Add E] (u v : Fin f → E) :
     frobShift (u + v) = frobShift u + frobShift v := rfl
+
 @[simp, grind =] theorem frobShift_mul [Mul E] (u v : Fin f → E) :
     frobShift (u * v) = frobShift u * frobShift v := rfl
+
 @[simp, grind =] theorem frobShift_neg [Neg E] (v : Fin f → E) :
     frobShift (-v) = -frobShift v := rfl
+
 @[simp, grind =] theorem frobShift_sub [Sub E] (u v : Fin f → E) :
     frobShift (u - v) = frobShift u - frobShift v := rfl
+
 @[simp, grind =] theorem frobShift_smul {R : Type*} [SMul R E] (c : R) (v : Fin f → E) :
     frobShift (c • v) = c • frobShift v := rfl
+
 @[simp, grind =] theorem frobShift_iterate_zero [Zero E] (k : ℕ) :
     frobShift^[k] (0 : Fin f → E) = 0 := by ext i; simp
+
 @[simp, grind =] theorem frobShift_iterate_one [One E] (k : ℕ) :
     frobShift^[k] (1 : Fin f → E) = 1 := by ext i; simp
+
 @[simp, grind =] theorem frobShift_iterate_add [Add E] (k : ℕ) (u v : Fin f → E) :
     frobShift^[k] (u + v) = frobShift^[k] u + frobShift^[k] v := by ext i; simp
+
 @[simp, grind =] theorem frobShift_iterate_mul [Mul E] (k : ℕ) (u v : Fin f → E) :
     frobShift^[k] (u * v) = frobShift^[k] u * frobShift^[k] v := by ext i; simp
+
 theorem frobShift_iterate_const_mul [Mul E] (k : ℕ) (c : E) (v : Fin f → E) :
     frobShift^[k] (constVec f c * v) = constVec f c * frobShift^[k] v := by
   rw [frobShift_iterate_mul, frobShift_iterate_constVec]
+
 @[simp, grind =] theorem constVec_zero [Zero E] : constVec f (0 : E) = 0 := rfl
+
 @[simp, grind =] theorem constVec_one [One E] : constVec f (1 : E) = 1 := rfl
+
 @[simp, grind =] theorem constVec_add [Add E] (a b : E) :
     constVec f (a + b) = constVec f a + constVec f b := rfl
+
 @[simp, grind =] theorem constVec_mul [Mul E] (a b : E) :
     constVec f (a * b) = constVec f a * constVec f b := rfl
+
 theorem constVec_mul_eq_smul [Mul E] (a : E) (v : Fin f → E) : constVec f a * v = a • v := rfl
 
 /-- `frobShift` bundled as a ring automorphism of `Fin f → E`. -/
@@ -206,11 +232,15 @@ def constVecRingHom (f : ℕ) (E : Type*) [Semiring E] : E →+* (Fin f → E) :
     map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
 
 theorem frobShiftRingEquiv_def [Semiring E] : ⇑(frobShiftRingEquiv f E) = frobShift := rfl
+
 @[simp, grind =] theorem frobShiftRingEquiv_apply [Semiring E] (v : Fin f → E) :
     frobShiftRingEquiv f E v = frobShift v := rfl
+
 @[simp, grind =] theorem frobShiftRingEquiv_symm_apply [Semiring E] (v : Fin f → E) (i : Fin f) :
     (frobShiftRingEquiv f E).symm v i = v (cyclicPrev i) := rfl
+
 theorem constVecRingHom_def [Semiring E] : ⇑(constVecRingHom f E) = constVec f := rfl
+
 @[simp, grind =] theorem constVecRingHom_apply [Semiring E] (a : E) :
     constVecRingHom f E a = constVec f a := rfl
 end CyclicShift
@@ -228,6 +258,7 @@ def basisIdemp (j : Fin m) : Fin m → E := fun i ↦ if i = j then 1 else 0
 
 theorem basisIdemp_def (j : Fin m) :
     (basisIdemp j : Fin m → E) = fun i ↦ if i = j then 1 else 0 := rfl
+
 @[simp, grind =] theorem basisIdemp_apply (j i : Fin m) :
     (basisIdemp j : Fin m → E) i = if i = j then 1 else 0 := rfl
 
@@ -236,10 +267,13 @@ def subsetIdemp (J : Finset (Fin m)) : Fin m → E := fun i ↦ if i ∈ J then 
 
 theorem subsetIdemp_def (J : Finset (Fin m)) :
     (subsetIdemp J : Fin m → E) = fun i ↦ if i ∈ J then 1 else 0 := rfl
+
 @[simp, grind =] theorem subsetIdemp_apply (J : Finset (Fin m)) (i : Fin m) :
     (subsetIdemp J : Fin m → E) i = if i ∈ J then 1 else 0 := rfl
+
 @[simp, grind =] theorem subsetIdemp_empty :
     (subsetIdemp (∅ : Finset (Fin m)) : Fin m → E) = 0 := by ext i; simp
+
 @[simp, grind =] theorem subsetIdemp_univ :
     (subsetIdemp (Finset.univ : Finset (Fin m)) : Fin m → E) = 1 := by ext i; simp
 end ZeroOne
@@ -265,9 +299,12 @@ variable [Zero E] [DecidableEq E]
 def suppFinset (v : Fin m → E) : Finset (Fin m) := Finset.univ.filter fun i ↦ v i ≠ 0
 
 theorem suppFinset_def (v : Fin m → E) : suppFinset v = Finset.univ.filter fun i ↦ v i ≠ 0 := rfl
+
 @[simp, grind =] theorem mem_suppFinset {v : Fin m → E} {i : Fin m} :
     i ∈ suppFinset v ↔ v i ≠ 0 := by simp [suppFinset_def]
+
 @[simp, grind =] theorem suppFinset_zero : suppFinset (0 : Fin m → E) = ∅ := by ext i; simp
+
 theorem suppFinset_eq_empty_iff {v : Fin m → E} : suppFinset v = ∅ ↔ v = 0 :=
   ⟨fun h ↦ funext fun i ↦ by_contra fun hi ↦ by have := mem_suppFinset.mpr hi; simp [h] at this,
     fun h ↦ by simp [h]⟩
@@ -288,11 +325,15 @@ def permActVec (π : Equiv.Perm (Fin m)) (v : Fin m → E) : Fin m → E := fun 
 
 theorem permActVec_def (π : Equiv.Perm (Fin m)) (v : Fin m → E) :
     permActVec π v = fun i ↦ v (π i) := rfl
+
 @[simp, grind =] theorem permActVec_apply (π : Equiv.Perm (Fin m)) (v : Fin m → E) (i : Fin m) :
     permActVec π v i = v (π i) := rfl
+
 @[simp, grind =] theorem permActVec_one (v : Fin m → E) : permActVec 1 v = v := rfl
+
 @[simp, grind =] theorem permActVec_mul (π₁ π₂ : Equiv.Perm (Fin m)) (v : Fin m → E) :
     permActVec (π₁ * π₂) v = permActVec π₂ (permActVec π₁ v) := rfl
+
 theorem permActVec_cyclicPerm (v : Fin m → E) : permActVec (cyclicPerm m) v = frobShift v := rfl
 
 /-- Bundled ring automorphism induced by the permutation pullback `permActVec π`. -/
@@ -305,8 +346,10 @@ def permActRingEquiv (π : Equiv.Perm (Fin m)) (E : Type*) [Semiring E] :
 
 theorem permActRingEquiv_def (π : Equiv.Perm (Fin m)) (E : Type*) [Semiring E] :
     ⇑(permActRingEquiv π E) = permActVec π := rfl
+
 @[simp, grind =] theorem permActRingEquiv_apply [Semiring E] (π : Equiv.Perm (Fin m))
     (v : Fin m → E) : permActRingEquiv π E v = permActVec π v := rfl
+
 @[simp, grind =] theorem permActRingEquiv_symm_apply [Semiring E] (π : Equiv.Perm (Fin m))
     (v : Fin m → E) : (permActRingEquiv π E).symm v = permActVec π⁻¹ v := rfl
 
@@ -317,10 +360,13 @@ def permActFinset (π : Equiv.Perm (Fin m)) (J : Finset (Fin m)) : Finset (Fin m
 
 theorem permActFinset_def (π : Equiv.Perm (Fin m)) (J : Finset (Fin m)) :
     permActFinset π J = Finset.univ.filter fun i ↦ π i ∈ J := rfl
+
 @[simp, grind =] theorem mem_permActFinset (π : Equiv.Perm (Fin m)) (J : Finset (Fin m))
     (i : Fin m) : i ∈ permActFinset π J ↔ π i ∈ J := by simp [permActFinset_def]
+
 @[simp, grind =] theorem permActFinset_one (J : Finset (Fin m)) :
     permActFinset 1 J = J := by ext i; simp
+
 @[simp, grind =] theorem permActFinset_mul (π₁ π₂ : Equiv.Perm (Fin m)) (J : Finset (Fin m)) :
     permActFinset (π₁ * π₂) J = permActFinset π₂ (permActFinset π₁ J) := by
   ext i; simp [Equiv.Perm.mul_apply]
@@ -335,15 +381,18 @@ theorem permActFinset_eq_image_symm (π : Equiv.Perm (Fin m)) (J : Finset (Fin m
 @[simp, grind =] theorem permActVec_subsetIdemp [Zero E] [One E]
     (π : Equiv.Perm (Fin m)) (J : Finset (Fin m)) :
     permActVec π (subsetIdemp J : Fin m → E) = subsetIdemp (permActFinset π J) := by ext i; simp
+
 /-- Product of a permuted subset idempotent with another subset idempotent. -/
 theorem permActVec_subsetIdemp_mul [MulZeroOneClass E]
     (π : Equiv.Perm (Fin m)) (J₁ J₂ : Finset (Fin m)) :
     permActVec π (subsetIdemp J₁ : Fin m → E) * subsetIdemp J₂ =
       subsetIdemp (permActFinset π J₁ ∩ J₂) := by rw [permActVec_subsetIdemp, subsetIdemp_inter]
+
 /-- Support finsets commute with the permutation pullback action. -/
 @[simp, grind =] theorem suppFinset_permActVec [Zero E] [DecidableEq E]
     (π : Equiv.Perm (Fin m)) (v : Fin m → E) :
     suppFinset (permActVec π v) = permActFinset π (suppFinset v) := by ext i; simp
+
 /-- `permActFinset` distributes over finite set intersection. -/
 @[simp, grind =] theorem permActFinset_inter (π : Equiv.Perm (Fin m)) (J₁ J₂ : Finset (Fin m)) :
     permActFinset π (J₁ ∩ J₂) = permActFinset π J₁ ∩ permActFinset π J₂ := by ext i; simp
@@ -360,6 +409,7 @@ def repeatIndex (s : Fin (e * f)) : Fin f :=
 
 theorem repeatIndex_def (s : Fin (e * f)) :
     repeatIndex s = ⟨s.1 % f, Nat.mod_lt _ (Nat.pos_of_mul_pos_left s.pos)⟩ := rfl
+
 @[simp, grind =] theorem repeatIndex_val (s : Fin (e * f)) : (repeatIndex s).1 = s.1 % f := rfl
 
 /-- Repeat `v : Fin f → E` cyclically `e` times to obtain a vector in `Fin (e * f) → E`. -/
@@ -367,14 +417,20 @@ def repeatVec (e : ℕ) {f : ℕ} {E : Type*} (v : Fin f → E) : Fin (e * f) �
   fun s ↦ v (repeatIndex s)
 
 theorem repeatVec_def (v : Fin f → E) : repeatVec e v = fun s ↦ v (repeatIndex s) := rfl
+
 @[simp, grind =] theorem repeatVec_apply (v : Fin f → E) (s : Fin (e * f)) :
     repeatVec e v s = v (repeatIndex s) := rfl
+
 @[simp, grind =] theorem repeatVec_constVec (a : E) :
     repeatVec e (constVec f a) = constVec (e * f) a := rfl
+
 @[simp, grind =] theorem repeatVec_zero [Zero E] : repeatVec e (0 : Fin f → E) = 0 := rfl
+
 @[simp, grind =] theorem repeatVec_one [One E] : repeatVec e (1 : Fin f → E) = 1 := rfl
+
 @[simp, grind =] theorem repeatVec_add [Add E] (u v : Fin f → E) :
     repeatVec e (u + v) = repeatVec e u + repeatVec e v := rfl
+
 @[simp, grind =] theorem repeatVec_mul [Mul E] (u v : Fin f → E) :
     repeatVec e (u * v) = repeatVec e u * repeatVec e v := rfl
 
@@ -387,6 +443,7 @@ theorem repeatVec_injective (he : 0 < e) :
 
 theorem repeatVec_eq_zero_iff [Zero E] (he : 0 < e) {v : Fin f → E} : repeatVec e v = 0 ↔ v = 0 :=
   ⟨fun h ↦ repeatVec_injective he (by simpa using h), fun h ↦ by simp [h]⟩
+
 theorem repeatVec_ne_zero_iff [Zero E] (he : 0 < e) {v : Fin f → E} : repeatVec e v ≠ 0 ↔ v ≠ 0 :=
   not_congr (repeatVec_eq_zero_iff he)
 
@@ -404,6 +461,7 @@ def repeatVecRingHom (e f : ℕ) (E : Type*) [Semiring E] : (Fin f → E) →+* 
 
 theorem repeatVecRingHom_def (e f : ℕ) (E : Type*) [Semiring E] :
     ⇑(repeatVecRingHom e f E) = repeatVec e := rfl
+
 @[simp, grind =] theorem repeatVecRingHom_apply [Semiring E] (v : Fin f → E) :
     repeatVecRingHom e f E v = repeatVec e v := rfl
 end BlockRepetition
@@ -431,19 +489,27 @@ def phiNormHom (f : ℕ) (E : Type*) [CommMonoid E] : (Fin f → E) →* E :=
 section Norm
 variable [CommMonoid E]
 theorem phiNormHom_def : ⇑(phiNormHom f E) = phiNorm := rfl
+
 @[simp, grind =] theorem phiNormHom_apply (v : Fin f → E) : phiNormHom f E v = phiNorm v := rfl
+
 @[simp, grind =] theorem phiNorm_one : phiNorm (1 : Fin f → E) = 1 := (phiNormHom f E).map_one
+
 @[simp, grind =] theorem phiNorm_mul (u v : Fin f → E) :
     phiNorm (u * v) = phiNorm u * phiNorm v := (phiNormHom f E).map_mul u v
+
 @[simp, grind =] theorem phiNorm_pow (v : Fin f → E) (n : ℕ) :
     phiNorm (v ^ n) = phiNorm v ^ n := (phiNormHom f E).map_pow v n
+
 @[simp, grind =] theorem phiNorm_constVec (a : E) :
     phiNorm (constVec f a) = a ^ f := by simp [phiNorm_def]
+
 @[simp, grind =] theorem phiNorm_frobShift (v : Fin f → E) :
     phiNorm (frobShift v) = phiNorm v := Equiv.prod_comp (cyclicPerm f) v
+
 @[simp, grind =] theorem phiNorm_frobShift_iterate (k : ℕ) (v : Fin f → E) :
     phiNorm (frobShift^[k] v) = phiNorm v :=
   Nat.rec rfl (fun _ ih ↦ by rw [Function.iterate_succ_apply', phiNorm_frobShift, ih]) k
+
 /-- The product of all cyclic shifts of `v` is the constant vector `constVec f (phiNorm v)`. -/
 theorem prod_frobShift_iterate_eq_constVec_phiNorm (v : Fin f → E) :
     (∏ k : Fin f, frobShift^[k.1] v) = constVec f (phiNorm v) := by
@@ -470,20 +536,28 @@ def phiTraceHom (f : ℕ) (E : Type*) [AddCommMonoid E] : (Fin f → E) →+ E :
 section Trace
 variable [AddCommMonoid E]
 theorem phiTraceHom_def : ⇑(phiTraceHom f E) = phiTrace := rfl
+
 @[simp, grind =] theorem phiTraceHom_apply (v : Fin f → E) : phiTraceHom f E v = phiTrace v := rfl
+
 @[simp, grind =] theorem phiTrace_zero : phiTrace (0 : Fin f → E) = 0 := (phiTraceHom f E).map_zero
+
 @[simp, grind =] theorem phiTrace_add (u v : Fin f → E) :
     phiTrace (u + v) = phiTrace u + phiTrace v := (phiTraceHom f E).map_add u v
+
 @[simp, grind =] theorem phiTrace_constVec (a : E) :
     phiTrace (constVec f a) = f • a := by simp [phiTrace_def]
+
 @[simp, grind =] theorem phiTrace_frobShift (v : Fin f → E) :
     phiTrace (frobShift v) = phiTrace v := Equiv.sum_comp (cyclicPerm f) v
+
 @[simp, grind =] theorem phiTrace_frobShift_iterate (k : ℕ) (v : Fin f → E) :
     phiTrace (frobShift^[k] v) = phiTrace v :=
   Nat.rec rfl (fun _ ih ↦ by rw [Function.iterate_succ_apply', phiTrace_frobShift, ih]) k
+
 /-- Sum of shifted coordinates equals sum of original coordinates. -/
 theorem sum_frobShift_eq_sum (v : Fin f → E) :
     ∑ i : Fin f, frobShift v i = ∑ i : Fin f, v i := phiTrace_frobShift v
+
 /-- The sum of all cyclic shifts of `v` is the constant vector `constVec f (phiTrace v)`. -/
 theorem sum_frobShift_iterate_eq_constVec_phiTrace (v : Fin f → E) :
     (∑ k : Fin f, frobShift^[k.1] v) = constVec f (phiTrace v) := by
@@ -493,8 +567,10 @@ end Trace
 
 theorem phiTrace_constVec_eq_natCast_mul [Semiring E] (a : E) :
     phiTrace (constVec f a) = (f : E) * a := by rw [phiTrace_constVec, nsmul_eq_mul]
+
 @[simp, grind =] theorem phiTrace_neg [AddCommGroup E] (v : Fin f → E) :
     phiTrace (-v) = -phiTrace v := by simp [phiTrace_def]
+
 @[simp, grind =] theorem phiTrace_sub [AddCommGroup E] (u v : Fin f → E) :
     phiTrace (u - v) = phiTrace u - phiTrace v := by simp [phiTrace_def]
 
@@ -505,8 +581,11 @@ variable [Monoid E]
 def geomVec (f : ℕ) (μ : E) : Fin f → E := fun i ↦ μ ^ i.1
 
 theorem geomVec_def (μ : E) : geomVec f μ = fun i ↦ μ ^ i.1 := rfl
+
 @[simp, grind =] theorem geomVec_apply (μ : E) (i : Fin f) : geomVec f μ i = μ ^ i.1 := rfl
+
 theorem geomVec_zero_idx (hf : 0 < f) (μ : E) : geomVec f μ ⟨0, hf⟩ = 1 := by simp
+
 @[simp, grind =] theorem geomVec_one : geomVec f (1 : E) = 1 := by ext i; simp
 
 /-- If `μ ^ f = 1`, then `geomVec f μ` is a `μ`-eigenvector of `frobShift`. -/
@@ -530,6 +609,7 @@ end Geom
 
 theorem geomVec_ne_zero_of_ne_zero [MonoidWithZero E] [NoZeroDivisors E]
     {μ : E} (hμ : μ ≠ 0) (i : Fin f) : geomVec f μ i ≠ 0 := pow_ne_zero i.1 hμ
+
 theorem geomVec_mul [CommMonoid E] (μ₁ μ₂ : E) :
     geomVec f (μ₁ * μ₂) = geomVec f μ₁ * geomVec f μ₂ := by ext i; simp [mul_pow]
 
@@ -566,6 +646,7 @@ def partialRatioProd (α β : Fin f → E) (i : Fin f) : E :=
 theorem partialRatioProd_def (α β : Fin f → E) (i : Fin f) :
     partialRatioProd α β i = ∏ j ∈ Finset.univ.filter (fun j : Fin f ↦ j.1 < i.1), (α j / β j) :=
   rfl
+
 @[simp, grind =] theorem partialRatioProd_zero (hf : 0 < f) (α β : Fin f → E) :
     partialRatioProd α β ⟨0, hf⟩ = 1 := by simp [partialRatioProd_def]
 
@@ -593,12 +674,16 @@ def normSolVec (α β : Fin f → E) (c : E) : Fin f → E := fun i ↦ c * part
 
 theorem normSolVec_def (α β : Fin f → E) (c : E) :
     normSolVec α β c = fun i ↦ c * partialRatioProd α β i := rfl
+
 @[simp, grind =] theorem normSolVec_apply (α β : Fin f → E) (c : E) (i : Fin f) :
     normSolVec α β c i = c * partialRatioProd α β i := rfl
+
 @[simp, grind =] theorem normSolVec_zero_scalar (α β : Fin f → E) :
     normSolVec α β 0 = 0 := by ext i; simp
+
 theorem normSolVec_zero_idx (hf : 0 < f) (α β : Fin f → E) (c : E) :
     normSolVec α β c ⟨0, hf⟩ = c := by simp
+
 theorem normSolVec_eq_zero_iff (hf : 0 < f) (α β : Fin f → E) (c : E) :
     normSolVec α β c = 0 ↔ c = 0 :=
   ⟨fun h ↦ by simpa using congr_fun h ⟨0, hf⟩, fun h ↦ by simp [h]⟩

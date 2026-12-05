@@ -240,7 +240,9 @@ private def toLp3CLM : (Fin 3 → ℝ) →L[ℝ] ℝ³ :=
   (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearEquiv.toContinuousLinearMap
 
 private lemma ofLp3CLM_apply (x : ℝ³) : ofLp3CLM x = x.ofLp := rfl
+
 private lemma toLp2CLM_apply (r : Fin 2 → ℝ) : toLp2CLM r = toLp 2 r := rfl
+
 private lemma toLp3CLM_apply (v : Fin 3 → ℝ) : toLp3CLM v = toLp 2 v := rfl
 
 private lemma toLp2CLM_single (α : Fin 2) :
@@ -1236,10 +1238,13 @@ theorem boxSideParam_def (a b : Fin 2 → ℝ) (s : Fin 4) (t : ℝ) :
 
 @[simp] theorem boxSideParam_zero (a b : Fin 2 → ℝ) (t : ℝ) :
     boxSideParam a b 0 t = toLp 2 ![b 0, t] := rfl
+
 @[simp] theorem boxSideParam_one (a b : Fin 2 → ℝ) (t : ℝ) :
     boxSideParam a b 1 t = toLp 2 ![a 0, t] := rfl
+
 @[simp] theorem boxSideParam_two (a b : Fin 2 → ℝ) (t : ℝ) :
     boxSideParam a b 2 t = toLp 2 ![t, b 1] := rfl
+
 @[simp] theorem boxSideParam_three (a b : Fin 2 → ℝ) (t : ℝ) :
     boxSideParam a b 3 t = toLp 2 ![t, a 1] := rfl
 
@@ -1251,8 +1256,11 @@ theorem boxSideLower_def (a : Fin 2 → ℝ) (s : Fin 4) :
     boxSideLower a s = match s with | 0 => a 1 | 1 => a 1 | 2 => a 0 | 3 => a 0 := rfl
 
 @[simp] theorem boxSideLower_zero (a : Fin 2 → ℝ) : boxSideLower a 0 = a 1 := rfl
+
 @[simp] theorem boxSideLower_one (a : Fin 2 → ℝ) : boxSideLower a 1 = a 1 := rfl
+
 @[simp] theorem boxSideLower_two (a : Fin 2 → ℝ) : boxSideLower a 2 = a 0 := rfl
+
 @[simp] theorem boxSideLower_three (a : Fin 2 → ℝ) : boxSideLower a 3 = a 0 := rfl
 
 /-- Upper endpoint of parameter interval for side `s : Fin 4`. -/
@@ -1263,8 +1271,11 @@ theorem boxSideUpper_def (b : Fin 2 → ℝ) (s : Fin 4) :
     boxSideUpper b s = match s with | 0 => b 1 | 1 => b 1 | 2 => b 0 | 3 => b 0 := rfl
 
 @[simp] theorem boxSideUpper_zero (b : Fin 2 → ℝ) : boxSideUpper b 0 = b 1 := rfl
+
 @[simp] theorem boxSideUpper_one (b : Fin 2 → ℝ) : boxSideUpper b 1 = b 1 := rfl
+
 @[simp] theorem boxSideUpper_two (b : Fin 2 → ℝ) : boxSideUpper b 2 = b 0 := rfl
+
 @[simp] theorem boxSideUpper_three (b : Fin 2 → ℝ) : boxSideUpper b 3 = b 0 := rfl
 
 /-- Every point on closed side `s` belongs to `closedParamBox a b` when `a ≤ b`. -/

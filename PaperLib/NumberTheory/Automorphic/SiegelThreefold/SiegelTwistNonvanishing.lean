@@ -437,18 +437,26 @@ section AddCommGroupInst
 variable [CommRing R]
 
 instance instZero : Zero (HalfIntWeightQExp R) := ⟨⟨fun _ ↦ 0⟩⟩
+
 instance instAdd : Add (HalfIntWeightQExp R) := ⟨fun f g ↦ ⟨fun n ↦ f.coeff n + g.coeff n⟩⟩
+
 instance instNeg : Neg (HalfIntWeightQExp R) := ⟨fun f ↦ ⟨fun n ↦ -f.coeff n⟩⟩
+
 instance instSub : Sub (HalfIntWeightQExp R) := ⟨fun f g ↦ ⟨fun n ↦ f.coeff n - g.coeff n⟩⟩
+
 instance instSMul {A : Type*} [SMul A R] : SMul A (HalfIntWeightQExp R) :=
   ⟨fun c f ↦ ⟨fun n ↦ c • f.coeff n⟩⟩
 
 @[simp] theorem coeff_zero (n : ℕ) : (0 : HalfIntWeightQExp R).coeff n = 0 := rfl
+
 @[simp] theorem coeff_add (f g : HalfIntWeightQExp R) (n : ℕ) :
     (f + g).coeff n = f.coeff n + g.coeff n := rfl
+
 @[simp] theorem coeff_neg (f : HalfIntWeightQExp R) (n : ℕ) : (-f).coeff n = -f.coeff n := rfl
+
 @[simp] theorem coeff_sub (f g : HalfIntWeightQExp R) (n : ℕ) :
     (f - g).coeff n = f.coeff n - g.coeff n := rfl
+
 @[simp] theorem coeff_smul (c : R) (f : HalfIntWeightQExp R) (n : ℕ) :
     (c • f).coeff n = c * f.coeff n := rfl
 

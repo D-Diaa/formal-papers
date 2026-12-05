@@ -91,10 +91,13 @@ theorem mkVec_def (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) : mkVec u v = ⟨u,
 
 @[simp, grind =] theorem re_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     (mkVec u v).re = u := by rfl
+
 @[simp, grind =] theorem imI_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     (mkVec u v).imI = v 0 := by rfl
+
 @[simp, grind =] theorem imJ_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     (mkVec u v).imJ = v 1 := by rfl
+
 @[simp, grind =] theorem imK_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     (mkVec u v).imK = v 2 := by rfl
 
@@ -110,10 +113,13 @@ theorem mkVec_inj {u₁ u₂ : ℝ} {v₁ v₂ : EuclideanSpace ℝ (Fin 3)} :
 
 @[simp, grind =] theorem mkVec_zero : mkVec 0 (0 : EuclideanSpace ℝ (Fin 3)) = 0 := by
   ext <;> simp [mkVec_def]
+
 @[simp, grind =] theorem mkVec_add (u₁ u₂ : ℝ) (v₁ v₂ : EuclideanSpace ℝ (Fin 3)) :
     mkVec u₁ v₁ + mkVec u₂ v₂ = mkVec (u₁ + u₂) (v₁ + v₂) := by ext <;> simp [mkVec_def]
+
 @[simp, grind =] theorem mkVec_smul (c u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     c • mkVec u v = mkVec (c * u) (c • v) := by ext <;> simp [mkVec_def]
+
 @[simp, grind =] theorem star_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     star (mkVec u v) = mkVec u (-v) := by ext <;> simp [mkVec_def]
 
@@ -133,18 +139,25 @@ theorem vecPart_def (q : ℍ[ℝ]) : vecPart q = WithLp.toLp 2 ![q.imI, q.imJ, q
 
 @[simp, grind =] theorem vecPart_mkVec (u : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     (mkVec u v).vecPart = v := by ext i; fin_cases i <;> simp [vecPart_def, mkVec_def]
+
 @[simp, grind =] theorem mkVec_re_vecPart (q : ℍ[ℝ]) : mkVec q.re q.vecPart = q := by
   ext <;> simp [mkVec_def, vecPart_def]
+
 @[simp, grind =] theorem vecPart_add (q₁ q₂ : ℍ[ℝ]) :
     (q₁ + q₂).vecPart = q₁.vecPart + q₂.vecPart := by ext i; fin_cases i <;> simp [vecPart_def]
+
 @[simp, grind =] theorem vecPart_smul (c : ℝ) (q : ℍ[ℝ]) :
     (c • q).vecPart = c • q.vecPart := by ext i; fin_cases i <;> simp [vecPart_def]
+
 @[simp, grind =] theorem vecPart_star (q : ℍ[ℝ]) : (star q).vecPart = -q.vecPart := by
   ext i; fin_cases i <;> simp [vecPart_def]
+
 @[simp, grind =] theorem vecPart_zero : (0 : ℍ[ℝ]).vecPart = 0 := by
   ext i; fin_cases i <;> simp [vecPart_def]
+
 @[simp, grind =] theorem vecPart_one : (1 : ℍ[ℝ]).vecPart = 0 := by
   ext i; fin_cases i <;> simp [vecPart_def]
+
 @[simp, grind =] theorem vecPart_neg (q : ℍ[ℝ]) : (-q).vecPart = -q.vecPart := by
   ext i; fin_cases i <;> simp [vecPart_def]
 
@@ -187,16 +200,22 @@ noncomputable def ofVec (v : EuclideanSpace ℝ (Fin 3)) : ℍ[ℝ] := mkVec 0 v
 theorem ofVec_def (v : EuclideanSpace ℝ (Fin 3)) : ofVec v = mkVec 0 v := by rfl
 
 @[simp, grind =] theorem re_ofVec (v : EuclideanSpace ℝ (Fin 3)) : (ofVec v).re = 0 := by rfl
+
 @[simp, grind =] theorem vecPart_ofVec (v : EuclideanSpace ℝ (Fin 3)) : (ofVec v).vecPart = v :=
   vecPart_mkVec 0 v
+
 theorem ofVec_inj {v₁ v₂ : EuclideanSpace ℝ (Fin 3)} : ofVec v₁ = ofVec v₂ ↔ v₁ = v₂ := by
   simp [ofVec_def, mkVec_inj]
+
 @[simp, grind =] theorem ofVec_zero : ofVec (0 : EuclideanSpace ℝ (Fin 3)) = 0 := mkVec_zero
+
 @[simp, grind =] theorem ofVec_add (v₁ v₂ : EuclideanSpace ℝ (Fin 3)) :
     ofVec (v₁ + v₂) = ofVec v₁ + ofVec v₂ := by
   rw [ofVec_def, ofVec_def, ofVec_def, mkVec_add, zero_add]
+
 @[simp, grind =] theorem ofVec_smul (c : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     ofVec (c • v) = c • ofVec v := by rw [ofVec_def, ofVec_def, mkVec_smul, mul_zero]
+
 @[simp, grind =] theorem star_ofVec (v : EuclideanSpace ℝ (Fin 3)) : star (ofVec v) = -ofVec v := by
   ext <;> simp [ofVec_def, mkVec_def]
 
@@ -268,9 +287,11 @@ theorem rotateVec_mul (q₁ q₂ : ℍ[ℝ]) (v : EuclideanSpace ℝ (Fin 3)) :
 
 @[simp, grind =] theorem rotateVec_neg (q : ℍ[ℝ]) (v : EuclideanSpace ℝ (Fin 3)) :
     rotateVec (-q) v = rotateVec q v := by simp [rotateVec_def]
+
 @[simp, grind =] theorem rotateVec_add (q : ℍ[ℝ]) (u v : EuclideanSpace ℝ (Fin 3)) :
     rotateVec q (u + v) = rotateVec q u + rotateVec q v := by
   simp [rotateVec_def, mul_add, add_mul]
+
 @[simp, grind =] theorem rotateVec_smul (q : ℍ[ℝ]) (c : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
     rotateVec q (c • v) = c • rotateVec q v := by simp [rotateVec_def]
 
@@ -339,6 +360,7 @@ theorem axisAngleQuat_def (N : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
 
 @[simp, grind =] theorem re_axisAngleQuat (N : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     (axisAngleQuat N θ).re = Real.cos θ := by rfl
+
 @[simp, grind =] theorem vecPart_axisAngleQuat (N : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     (axisAngleQuat N θ).vecPart = Real.sin θ • N := vecPart_mkVec _ _
 
@@ -351,6 +373,7 @@ theorem normSq_axisAngleQuat {N : EuclideanSpace ℝ (Fin 3)} (hN : ‖N‖ = 1)
 @[simp, grind =] theorem star_axisAngleQuat (N : EuclideanSpace ℝ (Fin 3)) (θ : ℝ) :
     star (axisAngleQuat N θ) = axisAngleQuat N (-θ) := by
   rw [axisAngleQuat_def, axisAngleQuat_def, star_mkVec, Real.cos_neg, Real.sin_neg, neg_smul]
+
 @[simp, grind =] theorem axisAngleQuat_zero (N : EuclideanSpace ℝ (Fin 3)) :
     axisAngleQuat N 0 = 1 := by ext <;> simp [axisAngleQuat_def, mkVec_def]
 

@@ -119,33 +119,45 @@ section Essential
 variable {L : Type*} [Lattice L] [OrderBot L]
 /-- An element `e : L` is *essential* in `L` if `e ⊓ b = ⊥ → b = ⊥` for all `b : L`. -/
 @[expose] def IsEssential (e : L) : Prop := ∀ b : L, e ⊓ b = ⊥ → b = ⊥
+
 theorem isEssential_def (e : L) : IsEssential e = ∀ b : L, e ⊓ b = ⊥ → b = ⊥ := rfl
+
 @[grind =] theorem isEssential_iff (e : L) :
     IsEssential e ↔ ∀ b : L, e ⊓ b = ⊥ → b = ⊥ := Iff.rfl
+
 theorem IsEssential.mono {e₁ e₂ : L} (he : IsEssential e₁) (h : e₁ ≤ e₂) : IsEssential e₂ :=
   fun b hb ↦ he b (bot_unique (hb ▸ inf_le_inf_right b h))
+
 theorem IsEssential.inf {e₁ e₂ : L} (h₁ : IsEssential e₁) (h₂ : IsEssential e₂) :
     IsEssential (e₁ ⊓ e₂) := fun b hb ↦ h₂ b (h₁ (e₂ ⊓ b) (by rwa [← inf_assoc]))
+
 theorem isEssential_inf_iff {e₁ e₂ : L} :
     IsEssential (e₁ ⊓ e₂) ↔ IsEssential e₁ ∧ IsEssential e₂ :=
   ⟨fun h ↦ ⟨h.mono inf_le_left, h.mono inf_le_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.inf h₂⟩
+
 theorem isEssential_bot_iff : IsEssential (⊥ : L) ↔ Subsingleton L := by
   rw [isEssential_iff, subsingleton_iff_forall_eq (⊥ : L)]; simp
 
 /-- An element `a : L` is *essential in `[⊥, c]`* if `a ≤ c` and `a ⊓ b = ⊥ → b = ⊥` for `b ≤ c`. -/
 @[expose] def IsEssentialIn (a c : L) : Prop := a ≤ c ∧ ∀ b : L, b ≤ c → a ⊓ b = ⊥ → b = ⊥
+
 theorem isEssentialIn_def (a c : L) :
     IsEssentialIn a c = (a ≤ c ∧ ∀ b : L, b ≤ c → a ⊓ b = ⊥ → b = ⊥) := rfl
+
 @[grind =] theorem isEssentialIn_iff (a c : L) :
     IsEssentialIn a c ↔ a ≤ c ∧ ∀ b : L, b ≤ c → a ⊓ b = ⊥ → b = ⊥ := Iff.rfl
+
 theorem isEssentialIn_iff_isEssential_Iic {a c : L} (hac : a ≤ c) :
     IsEssentialIn a c ↔ IsEssential (⟨a, hac⟩ : Set.Iic c) :=
   ⟨fun h ⟨b, hbc⟩ hb ↦ Subtype.ext (h.2 b hbc (congrArg Subtype.val hb)),
    fun h ↦ ⟨hac, fun b hbc hb ↦ congrArg Subtype.val (h ⟨b, hbc⟩ (Subtype.ext hb))⟩⟩
+
 theorem IsEssentialIn.mono {a₁ a₂ c : L} (h : IsEssentialIn a₁ c) (ha : a₁ ≤ a₂) (hac : a₂ ≤ c) :
     IsEssentialIn a₂ c := ⟨hac, fun b hbc hb ↦ h.2 b hbc (bot_unique (hb ▸ inf_le_inf_right b ha))⟩
+
 theorem IsEssentialIn.mono_right {a c₁ c₂ : L} (h : IsEssentialIn a c₂) (ha : a ≤ c₁)
     (hc : c₁ ≤ c₂) : IsEssentialIn a c₁ := ⟨ha, fun b hbc hb ↦ h.2 b (hbc.trans hc) hb⟩
+
 theorem IsEssentialIn.of_isEssential {a c : L} (ha : IsEssential a) (hac : a ≤ c) :
     IsEssentialIn a c := ⟨hac, fun b _ hb ↦ ha b hb⟩
 end Essential
@@ -158,18 +170,25 @@ variable {L : Type*} [Lattice L] [OrderTop L]
 
 /-- An element `s : L` is *superfluous* in `L` if `s ⊔ b = ⊤ → b = ⊤` for all `b : L`. -/
 @[expose] def IsSuperfluous (s : L) : Prop := ∀ b : L, s ⊔ b = ⊤ → b = ⊤
+
 theorem isSuperfluous_def (s : L) : IsSuperfluous s = ∀ b : L, s ⊔ b = ⊤ → b = ⊤ := rfl
+
 @[grind =] theorem isSuperfluous_iff (s : L) :
     IsSuperfluous s ↔ ∀ b : L, s ⊔ b = ⊤ → b = ⊤ := Iff.rfl
+
 private theorem isSuperfluous_iff_isEssential_toDual (s : L) :
     IsSuperfluous s ↔ IsEssential (OrderDual.toDual s) := Iff.rfl
+
 theorem IsSuperfluous.mono {s₁ s₂ : L} (hs : IsSuperfluous s₂) (h : s₁ ≤ s₂) : IsSuperfluous s₁ :=
   IsEssential.mono (L := Lᵒᵈ) hs (OrderDual.toDual_le_toDual.mpr h)
+
 theorem IsSuperfluous.sup {s₁ s₂ : L} (h₁ : IsSuperfluous s₁) (h₂ : IsSuperfluous s₂) :
     IsSuperfluous (s₁ ⊔ s₂) := IsEssential.inf (L := Lᵒᵈ) h₁ h₂
+
 theorem isSuperfluous_sup_iff {s₁ s₂ : L} :
     IsSuperfluous (s₁ ⊔ s₂) ↔ IsSuperfluous s₁ ∧ IsSuperfluous s₂ :=
   ⟨fun h ↦ ⟨h.mono le_sup_left, h.mono le_sup_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.sup h₂⟩
+
 theorem isSuperfluous_top_iff : IsSuperfluous (⊤ : L) ↔ Subsingleton L := by
   rw [isSuperfluous_iff_isEssential_toDual]
   exact isEssential_bot_iff.trans OrderDual.toDual.subsingleton_congr
@@ -184,9 +203,12 @@ section SocleAndRadical
 
 /-- The *socle* of a complete lattice `L` is the supremum of all atoms of `L`. -/
 @[expose] def socle (L : Type*) [CompleteLattice L] : L := sSup {a : L | IsAtom a}
+
 theorem socle_def (L : Type*) [CompleteLattice L] : socle L = sSup {a : L | IsAtom a} := rfl
+
 theorem le_socle_of_isAtom {L : Type*} [CompleteLattice L] {a : L} (ha : IsAtom a) :
     a ≤ socle L := le_sSup ha
+
 theorem socle_le_iff {L : Type*} [CompleteLattice L] {x : L} :
     socle L ≤ x ↔ ∀ a : L, IsAtom a → a ≤ x := sSup_le_iff
 
@@ -210,6 +232,7 @@ theorem OrderIso.map_socle {L L' : Type*} [CompleteLattice L] [CompleteLattice L
 
 theorem radical_def (L : Type*) [Preorder L] [OrderTop L] [InfSet L] :
     _root_.Order.radical L = ⨅ c ∈ {H : L | IsCoatom H}, c := rfl
+
 theorem le_radical_iff {L : Type*} [CompleteLattice L] {x : L} :
     x ≤ _root_.Order.radical L ↔ ∀ c : L, IsCoatom c → x ≤ c := by
   simp [radical_def]
@@ -231,12 +254,17 @@ section Bounded
 variable {L : Type*} [Lattice L] [BoundedOrder L]
 /-- An element `x : L` is *fully invariant* if `φ x ≤ x` for every linear endomorphism `φ`. -/
 @[expose] def IsFullyInvariant (x : L) : Prop := ∀ φ : LinearMorphism L L, φ x ≤ x
+
 theorem isFullyInvariant_def (x : L) :
     IsFullyInvariant x = ∀ φ : LinearMorphism L L, φ x ≤ x := rfl
+
 @[grind =] theorem isFullyInvariant_iff (x : L) :
     IsFullyInvariant x ↔ ∀ φ : LinearMorphism L L, φ x ≤ x := Iff.rfl
+
 theorem isFullyInvariant_bot : IsFullyInvariant (⊥ : L) := fun φ ↦ by rw [φ.map_bot]
+
 theorem isFullyInvariant_top : IsFullyInvariant (⊤ : L) := fun _ ↦ le_top
+
 theorem IsFullyInvariant.inf {x y : L} (hx : IsFullyInvariant x) (hy : IsFullyInvariant y) :
     IsFullyInvariant (x ⊓ y) :=
   fun φ ↦ le_inf ((φ.monotone inf_le_left).trans (hx φ)) ((φ.monotone inf_le_right).trans (hy φ))
@@ -245,12 +273,15 @@ section Complete
 variable {L : Type*} [CompleteLattice L]
 theorem isFullyInvariant_iSup {ι : Sort*} {f : ι → L} (hf : ∀ i, IsFullyInvariant (f i)) :
     IsFullyInvariant (⨆ i, f i) := fun φ ↦ by rw [φ.map_iSup]; exact iSup_mono fun i ↦ hf i φ
+
 theorem isFullyInvariant_sSup {s : Set L} (hs : ∀ x ∈ s, IsFullyInvariant x) :
     IsFullyInvariant (sSup s) := fun φ ↦ by
   rw [φ.map_sSup]; exact sSup_le fun _ ⟨x, hx, hfx⟩ ↦ hfx ▸ (hs x hx φ).trans (le_sSup hx)
+
 theorem isFullyInvariant_iInf {ι : Sort*} {f : ι → L} (hf : ∀ i, IsFullyInvariant (f i)) :
     IsFullyInvariant (⨅ i, f i) :=
   fun φ ↦ le_iInf fun i ↦ (φ.monotone (iInf_le f i)).trans (hf i φ)
+
 theorem isFullyInvariant_sInf {s : Set L} (hs : ∀ x ∈ s, IsFullyInvariant x) :
     IsFullyInvariant (sInf s) :=
   fun φ ↦ le_sInf fun x hx ↦ (φ.monotone (sInf_le hx)).trans (hs x hx φ)
@@ -282,6 +313,7 @@ complementary pair `(a, b)` satisfies `a = ⊥ ∨ b = ⊥`. -/
 theorem isComplementIndecomposable_def (L : Type*) [Lattice L] [BoundedOrder L] :
     IsComplementIndecomposable L =
       (Nontrivial L ∧ ∀ a b : L, IsCompl a b → a = ⊥ ∨ b = ⊥) := rfl
+
 theorem isComplementIndecomposable_iff (L : Type*) [Lattice L] [BoundedOrder L] :
     IsComplementIndecomposable L ↔ Nontrivial L ∧ ∀ a b : L, IsCompl a b → a = ⊥ ∨ b = ⊥ := Iff.rfl
 
@@ -511,11 +543,13 @@ variable {ι : Type*} {L : ι → Type*} [∀ i, Lattice (L i)] [∀ i, BoundedO
     exact (isLinearMorphism_iff _).mpr ⟨k, ⊤, fun f ↦ by simp [k], e, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem piProj_apply (j : ι) (f : ∀ i, L i) : piProj j f = f j := rfl
+
 @[simp, grind =] theorem ker_piProj [DecidableEq ι] (j : ι) :
     (piProj (L := L) j).ker = Function.update (⊤ : ∀ i, L i) j ⊥ := by
   refine (eq_ker_of_iff (piProj j) fun f ↦ ?_).symm; rw [piProj_apply]
   exact ⟨fun hf i ↦ if hi : i = j then by subst hi; simp [hf] else by simp [hi],
     fun h ↦ by simpa using h j⟩
+
 @[grind =] theorem piProj_apply_top (j : ι) : piProj (L := L) j ⊤ = ⊤ := rfl
 
 section PiIncl
@@ -537,9 +571,12 @@ variable [DecidableEq ι]
 
 @[simp, grind =] theorem piIncl_apply (j : ι) (x : L j) :
     piIncl j x = Function.update (⊥ : ∀ i, L i) j x := rfl
+
 @[simp, grind =] theorem ker_piIncl (j : ι) : (piIncl (L := L) j).ker = ⊥ := ker_mk' _ _ _ _ _ _
+
 @[grind =] theorem piIncl_apply_top (j : ι) :
     piIncl (L := L) j ⊤ = Function.update (⊥ : ∀ i, L i) j ⊤ := rfl
+
 @[grind =] theorem piProj_piIncl_self (j : ι) (x : L j) :
     piProj j (piIncl j x) = x := by simp
 
@@ -629,15 +666,19 @@ namespace Pentagon
 
 /-- Canonical index in `Fin 5`. -/
 @[expose] def toFin : Pentagon → Fin 5 | .bot => 0 | .x => 1 | .y => 2 | .z => 3 | .top => 4
+
 instance instDecidableEq : DecidableEq Pentagon := fun a b ↦
   decidable_of_iff (a.toFin = b.toFin) (by cases a <;> cases b <;> simp [toFin])
+
 /-- Order table on `PaperLib.Order.Pentagon`. -/
 @[expose] def leBool : Pentagon → Pentagon → Bool
   | .bot, _ | _, .top | .x, .x | .x, .y | .y, .y | .z, .z => true | _, _ => false
+
 /-- Join on `PaperLib.Order.Pentagon`. -/
 @[expose] def sup : Pentagon → Pentagon → Pentagon
   | .bot, b => b | a, .bot => a | .top, _ => .top | _, .top => .top
   | .x, .x => .x | .x, .y => .y | .y, .x => .y | .y, .y => .y | .z, .z => .z | _, _ => .top
+
 /-- Meet on `PaperLib.Order.Pentagon`. -/
 @[expose] def inf : Pentagon → Pentagon → Pentagon
   | .top, b => b | a, .top => a | .bot, _ => .bot | _, .bot => .bot
@@ -653,8 +694,10 @@ instance instLattice : Lattice Pentagon where
   inf := inf; inf_le_left a b := by cases a <;> cases b <;> decide
   inf_le_right a b := by cases a <;> cases b <;> decide
   le_inf a b c := by cases a <;> cases b <;> cases c <;> decide
+
 instance instDecidableLE : DecidableRel (· ≤ · : Pentagon → Pentagon → Prop) :=
   fun a b ↦ inferInstanceAs (Decidable (leBool a b = true))
+
 instance instBoundedOrder : BoundedOrder Pentagon where
   top := .top
   bot := .bot
@@ -669,6 +712,7 @@ theorem not_isModularLattice : ¬ IsModularLattice Pentagon := fun h ↦ by
 
 /-- Underlying map of `PaperLib.Order.Pentagon.phi`. -/
 @[expose] def phiFun : Pentagon → Pentagon | .bot | .x => .bot | .y => .x | .z | .top => .y
+
 /-- Inverse map of `PaperLib.Order.Pentagon.phi`. -/
 @[expose] def phiInv : Pentagon → Pentagon | .bot => .x | .x => .y | _ => .top
 
@@ -686,6 +730,7 @@ theorem not_isModularLattice : ¬ IsModularLattice Pentagon := fun h ↦ by
 
 /-- Underlying map of `PaperLib.Order.Pentagon.psi`. -/
 @[expose] def psiFun : Pentagon → Pentagon | .bot | .z => .bot | .x | .y | .top => .z
+
 /-- Inverse map of `PaperLib.Order.Pentagon.psi`. -/
 @[expose] def psiInv : Pentagon → Pentagon | .bot => .z | _ => .top
 
@@ -739,16 +784,21 @@ namespace Diamond
 
 /-- Canonical index in `Fin 5`. -/
 @[expose] def toFin : Diamond → Fin 5 | .bot => 0 | .p => 1 | .q => 2 | .r => 3 | .top => 4
+
 instance instDecidableEq : DecidableEq Diamond := fun a b ↦
   decidable_of_iff (a.toFin = b.toFin) (by cases a <;> cases b <;> simp [toFin])
+
 /-- Order relation on `PaperLib.Order.Diamond`. -/
 @[expose] def leRel (a b : Diamond) : Prop := a = .bot ∨ b = .top ∨ a = b
+
 /-- Join on `PaperLib.Order.Diamond`. -/
 @[expose] def sup : Diamond → Diamond → Diamond
   | .bot, b => b | a, .bot => a | a, b => if a = b then a else .top
+
 /-- Meet on `PaperLib.Order.Diamond`. -/
 @[expose] def inf : Diamond → Diamond → Diamond
   | .top, b => b | a, .top => a | a, b => if a = b then a else .bot
+
 instance instFintype : Fintype Diamond where
   elems := {.bot, .p, .q, .r, .top}; complete a := by cases a <;> decide
 
@@ -828,9 +878,12 @@ private theorem strict_proj_bound_witness :
 end Diamond
 
 private def K11Mem (S : Finset (Fin 4)) : Prop := S = ∅ ∨ S = {1} ∨ S = {2} ∨ (0 : Fin 4) ∈ S
+
 private instance instDecidableK11Mem (S : Finset (Fin 4)) : Decidable (K11Mem S) :=
   inferInstanceAs (Decidable (S = ∅ ∨ S = {1} ∨ S = {2} ∨ (0 : Fin 4) ∈ S))
+
 private abbrev K11 : Type := {S : Finset (Fin 4) // K11Mem S}
+
 private def k11Sup (A B : Finset (Fin 4)) : Finset (Fin 4) :=
   if A ∪ B = {1, 2} then {0, 1, 2} else A ∪ B
 

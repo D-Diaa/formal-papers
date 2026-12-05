@@ -3,11 +3,31 @@ module
 public import PaperLib.Probability.SingularSPDE.PamParacontrol
 
 /-!
-# Local Paracontrolled Fixed-Point Theory for 2D PAM
+# Paracontrolled Picard Operators and Contraction Estimate for 2D PAM
 
-Contraction estimates, $\mathcal{C}^{2\alpha}$ remainder regularity bootstrap, automatic
-$\mathcal{C}^{\alpha/2}_t L^\infty$ regularity of mild solutions, and local existence, a priori
-linear growth, and uniqueness for the 2D Parabolic Anderson Model on $\mathbb{T}^2$.
+Solution-pair regularity and boundedness predicates, Duhamel-integral continuity helpers,
+paracontrolled Picard operators, free heat-semigroup bounds, and the universal contraction
+estimate for the linear Picard operator of the 2D Parabolic Anderson Model on $\mathbb{T}^2$.
+
+## Main definitions
+
+- `ProbabilityTheory.IsPamBoundedPair`: quantitative $\mathcal{C}^\alpha$, time-Hölder, and
+  weighted $\mathcal{C}^{2\alpha}$ remainder bounds for a paracontrolled pair $(u, u^\sharp)$.
+- `ProbabilityTheory.IsPamRegPair`: continuity regularity predicate on $(0, T_0]$ for
+  paracontrolled pairs.
+- `ProbabilityTheory.pamPicardLin`, `ProbabilityTheory.pamPicardLinSharp`: linear Duhamel and
+  remainder parts of the PAM Picard map.
+- `ProbabilityTheory.pamPicardMap`, `ProbabilityTheory.pamPicardSharp`: full paracontrolled
+  PAM Picard map on the solution and remainder components.
+
+## Main results
+
+- `ProbabilityTheory.pamPieces_cont_and_hasDuhamel`: continuity, Duhamel integrability, and
+  splitting for the components of the renormalized product.
+- `ProbabilityTheory.exists_heat_boundedPair_const`: quantitative `IsPamBoundedPair` and
+  `IsPamRegPair` bounds for the free heat evolution $(e^{t\Delta} u_0, e^{t\Delta} u_0)$.
+- `ProbabilityTheory.exists_pamPicardLin_contraction_const`: universal contraction bound for
+  the linear Picard operator $(\mathcal{L}, \mathcal{L}^\sharp)$ on short time intervals.
 -/
 
 @[expose] public section

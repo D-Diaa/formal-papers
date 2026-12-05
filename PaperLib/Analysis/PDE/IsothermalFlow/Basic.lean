@@ -104,53 +104,75 @@ section GeometryAndSignedSq
 def pipeArea (D : ℝ) : ℝ := Real.pi * D ^ 2 / 4
 
 theorem pipeArea_def (D : ℝ) : pipeArea D = Real.pi * D ^ 2 / 4 := by rfl
+
 @[simp, grind =] theorem pipeArea_zero : pipeArea 0 = 0 := by simp [pipeArea_def]
+
 @[simp, grind =] theorem pipeArea_neg (D : ℝ) : pipeArea (-D) = pipeArea D := by simp [pipeArea_def]
+
 theorem pipeArea_nonneg (D : ℝ) : 0 ≤ pipeArea D := by
   rw [pipeArea_def]; have := Real.pi_pos.le; positivity
+
 theorem pipeArea_pos {D : ℝ} (hD : D ≠ 0) : 0 < pipeArea D := by
   rw [pipeArea_def]; have := Real.pi_pos; have := sq_pos_of_ne_zero hD; positivity
+
 @[simp, grind =] theorem pipeArea_pos_iff (D : ℝ) : 0 < pipeArea D ↔ D ≠ 0 :=
   ⟨fun h h0 ↦ by simp [h0] at h, pipeArea_pos⟩
+
 theorem pipeArea_smul (c D : ℝ) : pipeArea (c * D) = c ^ 2 * pipeArea D := by
   simp only [pipeArea_def]; ring
 
 /-- Mass flow rate $\rho v A(D)$ through a circular pipe of diameter `D`. -/
 def massFlowRate (ρ v D : ℝ) : ℝ := ρ * v * pipeArea D
+
 theorem massFlowRate_def (ρ v D : ℝ) : massFlowRate ρ v D = ρ * v * pipeArea D := by rfl
+
 @[simp, grind =] theorem massFlowRate_zero_density (v D : ℝ) : massFlowRate 0 v D = 0 := by
   simp [massFlowRate_def]
+
 @[simp, grind =] theorem massFlowRate_zero_vel (ρ D : ℝ) : massFlowRate ρ 0 D = 0 := by
   simp [massFlowRate_def]
+
 @[simp, grind =] theorem massFlowRate_zero_diam (ρ v : ℝ) : massFlowRate ρ v 0 = 0 := by
   simp [massFlowRate_def]
+
 theorem massFlowRate_div_pipeArea (ρ v : ℝ) {D : ℝ} (hD : D ≠ 0) :
     massFlowRate ρ v D / pipeArea D = ρ * v :=
   mul_div_cancel_right₀ _ (pipeArea_pos hD).ne'
 
 /-- Signed quadratic map $x \mapsto x |x|$ appearing in Darcy–Weisbach friction. -/
 def signedSq (x : ℝ) : ℝ := x * |x|
+
 theorem signedSq_def (x : ℝ) : signedSq x = x * |x| := by rfl
+
 @[simp, grind =] theorem signedSq_zero : signedSq 0 = 0 := by simp [signedSq_def]
+
 @[simp, grind =] theorem signedSq_neg (x : ℝ) : signedSq (-x) = -signedSq x := by
   simp [signedSq_def]
+
 theorem signedSq_of_nonneg {x : ℝ} (hx : 0 ≤ x) : signedSq x = x ^ 2 := by
   rw [signedSq_def, abs_of_nonneg hx, sq]
+
 theorem signedSq_of_nonpos {x : ℝ} (hx : x ≤ 0) : signedSq x = -(x ^ 2) := by
   rw [signedSq_def, abs_of_nonpos hx]; ring
+
 @[simp, grind =] theorem abs_signedSq (x : ℝ) : |signedSq x| = x ^ 2 := by
   rw [signedSq_def, abs_mul, abs_abs, ← sq, sq_abs]
+
 @[simp, grind =] theorem signedSq_nonneg_iff (x : ℝ) : 0 ≤ signedSq x ↔ 0 ≤ x := by
   rcases le_or_gt 0 x with hx | hx
   · rw [signedSq_of_nonneg hx]; exact ⟨fun _ ↦ hx, fun _ ↦ sq_nonneg x⟩
   · rw [signedSq_of_nonpos hx.le]; have := sq_pos_of_neg hx; constructor <;> intro <;> linarith
+
 @[simp, grind =] theorem signedSq_nonpos_iff (x : ℝ) : signedSq x ≤ 0 ↔ x ≤ 0 := by
   have h := signedSq_nonneg_iff (-x); rw [signedSq_neg] at h
   exact ⟨fun hx ↦ by linarith [h.mp (by linarith)], fun hx ↦ by linarith [h.mpr (by linarith)]⟩
+
 @[simp, grind =] theorem signedSq_pos_iff (x : ℝ) : 0 < signedSq x ↔ 0 < x := by
   rw [← not_le, signedSq_nonpos_iff, not_le]
+
 @[simp, grind =] theorem signedSq_neg_iff (x : ℝ) : signedSq x < 0 ↔ x < 0 := by
   rw [← not_le, signedSq_nonneg_iff, not_le]
+
 @[simp, grind =] theorem signedSq_eq_zero_iff (x : ℝ) : signedSq x = 0 ↔ x = 0 := by
   simp [signedSq_def]
 
@@ -164,54 +186,70 @@ theorem strictMono_signedSq : StrictMono signedSq := by
     · rw [signedSq_of_nonpos hx.le, signedSq_of_nonpos hy.le]; nlinarith
 
 theorem signedSq_injective : Function.Injective signedSq := strictMono_signedSq.injective
+
 @[simp, grind =] theorem signedSq_eq_iff {x y : ℝ} : signedSq x = signedSq y ↔ x = y :=
   signedSq_injective.eq_iff
+
 @[simp, grind =] theorem signedSq_le_iff {x y : ℝ} : signedSq x ≤ signedSq y ↔ x ≤ y :=
   strictMono_signedSq.le_iff_le
+
 @[simp, grind =] theorem signedSq_lt_iff {x y : ℝ} : signedSq x < signedSq y ↔ x < y :=
   strictMono_signedSq.lt_iff_lt
+
 theorem signedSq_smul (c x : ℝ) : signedSq (c * x) = signedSq c * signedSq x := by
   rw [signedSq_def, signedSq_def, signedSq_def, abs_mul]; ring
+
 theorem signedSq_mul_nonneg {c : ℝ} (hc : 0 ≤ c) (x : ℝ) :
     signedSq (c * x) = c ^ 2 * signedSq x := by rw [signedSq_smul, signedSq_of_nonneg hc]
+
 theorem signedSq_div_pos {c : ℝ} (hc : 0 < c) (x : ℝ) :
     signedSq (x / c) = signedSq x / c ^ 2 := by
   have hc0 : c ≠ 0 := hc.ne'
   rw [div_eq_mul_inv, mul_comm, signedSq_smul, signedSq_of_nonneg (inv_nonneg.mpr hc.le)]
   field_simp [hc0]
+
 theorem continuous_signedSq : Continuous signedSq :=
   show Continuous (fun x : ℝ ↦ x * |x|) from continuous_id.mul continuous_abs
 
 /-- Odd inverse of `signedSq`: $\sqrt{y}$ for $y \ge 0$ and $-\sqrt{-y}$ for $y < 0$. -/
 def signedSqrt (y : ℝ) : ℝ := if 0 ≤ y then Real.sqrt y else -Real.sqrt (-y)
+
 theorem signedSqrt_def (y : ℝ) :
     signedSqrt y = if 0 ≤ y then Real.sqrt y else -Real.sqrt (-y) := by rfl
+
 @[simp, grind =] theorem signedSqrt_zero : signedSqrt 0 = 0 := by simp [signedSqrt_def]
+
 theorem signedSqrt_of_nonneg {y : ℝ} (hy : 0 ≤ y) : signedSqrt y = Real.sqrt y := by
   rw [signedSqrt_def, ite_eq_left_iff]; exact fun h ↦ absurd hy h
+
 theorem signedSqrt_of_nonpos {y : ℝ} (hy : y ≤ 0) : signedSqrt y = -Real.sqrt (-y) := by
   rcases eq_or_lt_of_le hy with rfl | hlt
   · simp
   · rw [signedSqrt_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_le.mpr hlt)
+
 @[simp, grind =] theorem signedSqrt_neg (y : ℝ) : signedSqrt (-y) = -signedSqrt y := by
   rcases lt_trichotomy y 0 with hy | rfl | hy
   · rw [signedSqrt_of_nonpos hy.le, signedSqrt_of_nonneg (by linarith : 0 ≤ -y), neg_neg]
   · simp
   · rw [signedSqrt_of_nonneg hy.le, signedSqrt_of_nonpos (by linarith : -y ≤ 0), neg_neg]
+
 @[simp, grind =] theorem signedSq_signedSqrt (y : ℝ) : signedSq (signedSqrt y) = y := by
   rcases le_or_gt 0 y with hy | hy
   · rw [signedSqrt_of_nonneg hy, signedSq_of_nonneg (Real.sqrt_nonneg y), Real.sq_sqrt hy]
   · rw [signedSqrt_of_nonpos hy.le, signedSq_neg,
       signedSq_of_nonneg (Real.sqrt_nonneg (-y)), Real.sq_sqrt (by linarith)]; ring
+
 @[simp, grind =] theorem signedSqrt_signedSq (x : ℝ) : signedSqrt (signedSq x) = x := by
   rcases le_or_gt 0 x with hx | hx
   · rw [signedSq_of_nonneg hx, signedSqrt_of_nonneg (sq_nonneg x), Real.sqrt_sq hx]
   · rw [signedSq_of_nonpos hx.le, signedSqrt_neg,
       signedSqrt_of_nonneg (sq_nonneg x), Real.sqrt_sq_eq_abs, abs_of_neg hx, neg_neg]
+
 theorem strictMono_signedSqrt : StrictMono signedSqrt := by
   intro x y hxy; by_contra h
   have hsq := strictMono_signedSq.monotone (not_lt.mp h)
   rw [signedSq_signedSqrt, signedSq_signedSqrt] at hsq; exact not_lt_of_ge hsq hxy
+
 theorem continuous_signedSqrt : Continuous signedSqrt :=
   Continuous.if_le Real.continuous_sqrt (Real.continuous_sqrt.comp continuous_neg).neg
     continuous_const continuous_id fun _ hy ↦ by simp [hy.symm]
@@ -225,6 +263,7 @@ def signedSqOrderIso : ℝ ≃o ℝ where
   map_rel_iff' := strictMono_signedSq.le_iff_le
 
 @[simp, grind =] theorem signedSqOrderIso_apply (x : ℝ) : signedSqOrderIso x = signedSq x := by rfl
+
 @[simp, grind =] theorem signedSqOrderIso_symm_apply (y : ℝ) :
     signedSqOrderIso.symm y = signedSqrt y := by rfl
 
@@ -236,24 +275,32 @@ section EquationOfState
 
 /-- Isothermal ideal-gas pressure $p = a^2 \rho$ for sound speed `a` and density `ρ`. -/
 def isothermalPressure (a ρ : ℝ) : ℝ := a ^ 2 * ρ
+
 theorem isothermalPressure_def (a ρ : ℝ) : isothermalPressure a ρ = a ^ 2 * ρ := by rfl
+
 @[simp, grind =] theorem isothermalPressure_zero (a : ℝ) : isothermalPressure a 0 = 0 := by
   simp [isothermalPressure_def]
+
 theorem isothermalPressure_add (a ρ₁ ρ₂ : ℝ) :
     isothermalPressure a (ρ₁ + ρ₂) = isothermalPressure a ρ₁ + isothermalPressure a ρ₂ := by
   simp only [isothermalPressure_def]; ring
+
 theorem isothermalPressure_smul (a c ρ : ℝ) :
     isothermalPressure a (c * ρ) = c * isothermalPressure a ρ := by
   simp only [isothermalPressure_def]; ring
 
 /-- Isothermal density $\rho = p / a^2$ recovered from pressure `p` and sound speed `a`. -/
 def isothermalDensity (a p : ℝ) : ℝ := p / a ^ 2
+
 theorem isothermalDensity_def (a p : ℝ) : isothermalDensity a p = p / a ^ 2 := by rfl
+
 @[simp, grind =] theorem isothermalDensity_zero (a : ℝ) : isothermalDensity a 0 = 0 := by
   simp [isothermalDensity_def]
+
 @[simp] theorem isothermalDensity_isothermalPressure {a : ℝ} (ha : a ≠ 0) (ρ : ℝ) :
     isothermalDensity a (isothermalPressure a ρ) = ρ := by
   rw [isothermalDensity_def, isothermalPressure_def, mul_div_cancel_left₀ _ (pow_ne_zero 2 ha)]
+
 @[simp] theorem isothermalPressure_isothermalDensity {a : ℝ} (ha : a ≠ 0) (p : ℝ) :
     isothermalPressure a (isothermalDensity a p) = p := by
   rw [isothermalPressure_def, isothermalDensity_def, mul_div_cancel₀ _ (pow_ne_zero 2 ha)]
@@ -266,38 +313,56 @@ def isothermalPressureLinearEquiv {a : ℝ} (ha : a ≠ 0) : ℝ ≃ₗ[ℝ] ℝ
   map_smul' c ρ := by simp only [smul_eq_mul, RingHom.id_apply, isothermalPressure_smul]
   left_inv := isothermalDensity_isothermalPressure ha
   right_inv := isothermalPressure_isothermalDensity ha
+
 @[simp, grind =] theorem isothermalPressureLinearEquiv_apply {a : ℝ} (ha : a ≠ 0) (ρ : ℝ) :
     isothermalPressureLinearEquiv ha ρ = isothermalPressure a ρ := by rfl
+
 @[simp, grind =] theorem isothermalPressureLinearEquiv_symm_apply {a : ℝ} (ha : a ≠ 0) (p : ℝ) :
     (isothermalPressureLinearEquiv ha).symm p = isothermalDensity a p := by rfl
 
 /-- Acoustic reference density $\rho_0 = p_0 / a^2$. -/
 def refDensity (p₀ a : ℝ) : ℝ := p₀ / a ^ 2
+
 /-- Acoustic reference mass flux $\varphi_0 = p_0 / a$. -/
 def refMassFlux (p₀ a : ℝ) : ℝ := p₀ / a
+
 /-- Acoustic reference time $t_0 = \ell / a$. -/
 def refTime (ℓ a : ℝ) : ℝ := ℓ / a
+
 theorem refDensity_def (p₀ a : ℝ) : refDensity p₀ a = p₀ / a ^ 2 := by rfl
+
 theorem refDensity_pos {p₀ a : ℝ} (hp₀ : 0 < p₀) (ha : a ≠ 0) : 0 < refDensity p₀ a :=
   div_pos hp₀ (sq_pos_of_ne_zero ha)
+
 theorem refDensity_ne_zero {p₀ a : ℝ} (hp₀ : p₀ ≠ 0) (ha : a ≠ 0) : refDensity p₀ a ≠ 0 :=
   div_ne_zero hp₀ (pow_ne_zero 2 ha)
+
 theorem refMassFlux_def (p₀ a : ℝ) : refMassFlux p₀ a = p₀ / a := by rfl
+
 theorem refMassFlux_pos {p₀ a : ℝ} (hp₀ : 0 < p₀) (ha : 0 < a) : 0 < refMassFlux p₀ a :=
   div_pos hp₀ ha
+
 theorem refTime_def (ℓ a : ℝ) : refTime ℓ a = ℓ / a := by rfl
+
 theorem refTime_pos {ℓ a : ℝ} (hℓ : 0 < ℓ) (ha : 0 < a) : 0 < refTime ℓ a := div_pos hℓ ha
 
 /-- Non-dimensionalization map `x ↦ x / s` relative to a reference scale `s`. -/
 def nondimScale (s x : ℝ) : ℝ := x / s
+
 theorem nondimScale_def (s x : ℝ) : nondimScale s x = x / s := by rfl
+
 @[simp, grind =] theorem nondimScale_zero (s : ℝ) : nondimScale s 0 = 0 := by simp [nondimScale_def]
+
 @[simp, grind =] theorem nondimScale_one (x : ℝ) : nondimScale 1 x = x := by simp [nondimScale_def]
+
 theorem nondimScale_self {s : ℝ} (hs : s ≠ 0) : nondimScale s s = 1 := div_self hs
+
 theorem nondimScale_add (s x y : ℝ) : nondimScale s (x + y) = nondimScale s x + nondimScale s y :=
   add_div x y s
+
 theorem nondimScale_smul (s c x : ℝ) : nondimScale s (c * x) = c * nondimScale s x := by
   simp only [nondimScale_def]; ring
+
 theorem mul_nondimScale {s : ℝ} (hs : s ≠ 0) (x : ℝ) : s * nondimScale s x = x :=
   mul_div_cancel₀ x hs
 
@@ -309,8 +374,10 @@ def nondimLinearEquiv {s : ℝ} (hs : s ≠ 0) : ℝ ≃ₗ[ℝ] ℝ where
   map_smul' c x := by simp only [smul_eq_mul, RingHom.id_apply, nondimScale_smul]
   left_inv x := mul_nondimScale hs x
   right_inv y := by rw [nondimScale_def, mul_div_cancel_left₀ y hs]
+
 @[simp, grind =] theorem nondimLinearEquiv_apply {s : ℝ} (hs : s ≠ 0) (x : ℝ) :
     nondimLinearEquiv hs x = nondimScale s x := by rfl
+
 @[simp, grind =] theorem nondimLinearEquiv_symm_apply {s : ℝ} (hs : s ≠ 0) (y : ℝ) :
     (nondimLinearEquiv hs).symm y = s * y := by rfl
 
@@ -329,33 +396,48 @@ section FluxAvgDiff
 
 /-- Midpoint average flux $(\varphi_{\mathrm{out}} + \varphi_{\mathrm{in}}) / 2$. -/
 def avgFlux (φ_in φ_out : ℝ) : ℝ := (φ_out + φ_in) / 2
+
 /-- Half-difference flux $(\varphi_{\mathrm{out}} - \varphi_{\mathrm{in}}) / 2$. -/
 def diffFlux (φ_in φ_out : ℝ) : ℝ := (φ_out - φ_in) / 2
+
 /-- Reconstructed inlet flux $\varphi_+ - \varphi_-$ from average and half-difference fluxes. -/
 def inletOfAvgDiff (φ_p φ_m : ℝ) : ℝ := φ_p - φ_m
+
 /-- Reconstructed outlet flux $\varphi_+ + \varphi_-$ from average and half-difference fluxes. -/
 def outletOfAvgDiff (φ_p φ_m : ℝ) : ℝ := φ_p + φ_m
+
 theorem avgFlux_def (φ_in φ_out : ℝ) : avgFlux φ_in φ_out = (φ_out + φ_in) / 2 := by rfl
+
 theorem diffFlux_def (φ_in φ_out : ℝ) : diffFlux φ_in φ_out = (φ_out - φ_in) / 2 := by rfl
+
 theorem inletOfAvgDiff_def (φ_p φ_m : ℝ) : inletOfAvgDiff φ_p φ_m = φ_p - φ_m := by rfl
+
 theorem outletOfAvgDiff_def (φ_p φ_m : ℝ) : outletOfAvgDiff φ_p φ_m = φ_p + φ_m := by rfl
+
 @[simp, grind =] theorem avgFlux_self (φ : ℝ) : avgFlux φ φ = φ := by rw [avgFlux_def]; ring
+
 @[simp, grind =] theorem diffFlux_self (φ : ℝ) : diffFlux φ φ = 0 := by rw [diffFlux_def]; ring
+
 @[simp, grind =] theorem avgFlux_inletOfAvgDiff_outletOfAvgDiff (φ_p φ_m : ℝ) :
     avgFlux (inletOfAvgDiff φ_p φ_m) (outletOfAvgDiff φ_p φ_m) = φ_p := by
   rw [avgFlux_def, inletOfAvgDiff_def, outletOfAvgDiff_def]; ring
+
 @[simp, grind =] theorem diffFlux_inletOfAvgDiff_outletOfAvgDiff (φ_p φ_m : ℝ) :
     diffFlux (inletOfAvgDiff φ_p φ_m) (outletOfAvgDiff φ_p φ_m) = φ_m := by
   rw [diffFlux_def, inletOfAvgDiff_def, outletOfAvgDiff_def]; ring
+
 @[simp, grind =] theorem inletOfAvgDiff_avgFlux_diffFlux (φ_in φ_out : ℝ) :
     inletOfAvgDiff (avgFlux φ_in φ_out) (diffFlux φ_in φ_out) = φ_in := by
   rw [inletOfAvgDiff_def, avgFlux_def, diffFlux_def]; ring
+
 @[simp, grind =] theorem outletOfAvgDiff_avgFlux_diffFlux (φ_in φ_out : ℝ) :
     outletOfAvgDiff (avgFlux φ_in φ_out) (diffFlux φ_in φ_out) = φ_out := by
   rw [outletOfAvgDiff_def, avgFlux_def, diffFlux_def]; ring
+
 theorem outletOfAvgDiff_sub_inletOfAvgDiff (φ_p φ_m : ℝ) :
     outletOfAvgDiff φ_p φ_m - inletOfAvgDiff φ_p φ_m = 2 * φ_m := by
   rw [outletOfAvgDiff_def, inletOfAvgDiff_def]; ring
+
 theorem outletOfAvgDiff_add_inletOfAvgDiff (φ_p φ_m : ℝ) :
     outletOfAvgDiff φ_p φ_m + inletOfAvgDiff φ_p φ_m = 2 * φ_p := by
   rw [outletOfAvgDiff_def, inletOfAvgDiff_def]; ring
@@ -378,6 +460,7 @@ def fluxAvgDiffLinearEquiv : (ℝ × ℝ) ≃ₗ[ℝ] (ℝ × ℝ) where
 
 @[simp, grind =] theorem fluxAvgDiffLinearEquiv_apply (p : ℝ × ℝ) :
     fluxAvgDiffLinearEquiv p = (avgFlux p.1 p.2, diffFlux p.1 p.2) := by rfl
+
 @[simp, grind =] theorem fluxAvgDiffLinearEquiv_symm_apply (q : ℝ × ℝ) :
     fluxAvgDiffLinearEquiv.symm q = (inletOfAvgDiff q.1 q.2, outletOfAvgDiff q.1 q.2) := by rfl
 
@@ -393,6 +476,7 @@ def expRelSlope (β : ℝ) : ℝ := if β = 0 then 1 else (Real.exp β - 1) / β
 
 theorem expRelSlope_def (β : ℝ) :
     expRelSlope β = if β = 0 then 1 else (Real.exp β - 1) / β := by rfl
+
 @[simp, grind =] theorem expRelSlope_zero : expRelSlope 0 = 1 := by simp [expRelSlope_def]
 
 theorem expRelSlope_of_ne {β : ℝ} (hβ : β ≠ 0) : expRelSlope β = (Real.exp β - 1) / β := by
@@ -494,17 +578,22 @@ def inclinationBeta (ℓ g_par L a : ℝ) : ℝ := -(2 * ℓ * g_par * L / a ^ 2
 
 theorem inclinationBeta_def (ℓ g_par L a : ℝ) :
     inclinationBeta ℓ g_par L a = -(2 * ℓ * g_par * L / a ^ 2) := by rfl
+
 @[simp, grind =] theorem inclinationBeta_zero_gravity (ℓ L a : ℝ) :
     inclinationBeta ℓ 0 L a = 0 := by simp [inclinationBeta_def]
+
 @[simp, grind =] theorem inclinationBeta_zero_length (ℓ g_par a : ℝ) :
     inclinationBeta ℓ g_par 0 a = 0 := by simp [inclinationBeta_def]
+
 theorem inclinationBeta_neg_gravity (ℓ g_par L a : ℝ) :
     inclinationBeta ℓ (-g_par) L a = -inclinationBeta ℓ g_par L a := by
   simp only [inclinationBeta_def]; ring
+
 theorem inclinationBeta_add_length (ℓ g_par L₁ L₂ a : ℝ) :
     inclinationBeta ℓ g_par (L₁ + L₂) a =
       inclinationBeta ℓ g_par L₁ a + inclinationBeta ℓ g_par L₂ a := by
   simp only [inclinationBeta_def]; ring
+
 theorem inclinationBeta_div_length (ℓ g_par a : ℝ) {L : ℝ} (hL : L ≠ 0) :
     inclinationBeta ℓ g_par L a / L = -(2 * ℓ * g_par / a ^ 2) := by
   rw [inclinationBeta_def]; by_cases ha : a = 0
@@ -537,11 +626,13 @@ def IsNondimSqDensityEulerAt (ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx :
     IsDimIsothermalEulerAt a lam D g_par ρ φ p dρdt dφdx dpdx ↔
       dρdt + dφdx = 0 ∧ dpdx = ρ * g_par - (lam / (2 * D)) * (signedSq φ / ρ) ∧
         p = isothermalPressure a ρ := by rfl
+
 @[grind =] theorem isNondimHatEulerAt_iff
     (ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx : ℝ) :
     IsNondimHatEulerAt ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx ↔
       dφhdx + dρhdt = 0 ∧ dphdx = (ℓ / a ^ 2) * ρh * g_par - (lam * ℓ / (2 * D)) *
         (signedSq φh / ρh) ∧ ph = ρh := by rfl
+
 @[grind =] theorem isNondimSqDensityEulerAt_iff
     (ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx : ℝ) :
     IsNondimSqDensityEulerAt ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx ↔
@@ -624,6 +715,7 @@ theorem hasDerivAt_nondim_time {ρt : ℝ → ℝ} {ℓ a p₀ dρdt tHat : ℝ}
       (ℓ * a / p₀ * dρdt) tHat := by
   refine ((hρt.comp tHat (hasDerivAt_const_mul_id _ tHat)).div_const (refDensity p₀ a)).congr_deriv
     ?_; rw [refTime_def, refDensity_def]; field_simp [ha, hp₀]
+
 /-- Chain-rule derivative of the rescaled mass-flux profile in non-dimensional space. -/
 theorem hasDerivAt_nondim_flux {φx : ℝ → ℝ} {ℓ a p₀ dφdx xHat : ℝ} (ha : a ≠ 0) (hp₀ : p₀ ≠ 0)
     (hφx : HasDerivAt φx dφdx (ℓ * xHat)) :
@@ -631,11 +723,13 @@ theorem hasDerivAt_nondim_flux {φx : ℝ → ℝ} {ℓ a p₀ dφdx xHat : ℝ}
       (ℓ * a / p₀ * dφdx) xHat := by
   refine ((hφx.comp xHat (hasDerivAt_const_mul_id _ xHat)).div_const
     (refMassFlux p₀ a)).congr_deriv ?_; rw [refMassFlux_def]; field_simp [ha, hp₀]
+
 /-- Chain-rule derivative of the rescaled pressure profile in non-dimensional space. -/
 theorem hasDerivAt_nondim_pressure {px : ℝ → ℝ} {ℓ p₀ dpdx xHat : ℝ}
     (hpx : HasDerivAt px dpdx (ℓ * xHat)) :
     HasDerivAt (fun s ↦ nondimScale p₀ (px (ℓ * s))) (ℓ / p₀ * dpdx) xHat := by
   refine ((hpx.comp xHat (hasDerivAt_const_mul_id _ xHat)).div_const p₀).congr_deriv ?_; ring
+
 /-- Chain-rule derivative of the rescaled squared-density profile in non-dimensional space. -/
 theorem hasDerivAt_nondim_sqDensity {ρx : ℝ → ℝ} {ℓ a p₀ dρdx xHat : ℝ} (ha : a ≠ 0) (hp₀ : p₀ ≠ 0)
     (hρx : HasDerivAt ρx dρdx (ℓ * xHat)) :
@@ -887,26 +981,31 @@ theorem exists_isDimIsothermalEulerAt : ∃ a lam D g_par ρ φ p dρdt dφdx dp
       IsDimIsothermalEulerAt a lam D g_par ρ φ p dρdt dφdx dpdx :=
   ⟨2, 1, 1, 2, 1, 2, 4, 1, -1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
     by rw [isDimIsothermalEulerAt_iff, signedSq_def, isothermalPressure_def]; norm_num⟩
+
 /-- Negative non-tautology witness on `ℝ` for `IsDimIsothermalEulerAt`. -/
 theorem exists_not_isDimIsothermalEulerAt : ∃ a lam D g_par ρ φ p dρdt dφdx dpdx : ℝ,
     ¬ IsDimIsothermalEulerAt a lam D g_par ρ φ p dρdt dφdx dpdx :=
   ⟨2, 1, 1, 2, 1, 2, 4, 1, 1, 0, by rw [isDimIsothermalEulerAt_iff]; norm_num⟩
+
 /-- Positive witness on `ℝ` for `IsNondimHatEulerAt` with nontrivial nonzero data. -/
 theorem exists_isNondimHatEulerAt : ∃ ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx : ℝ,
     ℓ ≠ 0 ∧ a ≠ 0 ∧ D ≠ 0 ∧ ρh ≠ 0 ∧ φh ≠ 0 ∧
       IsNondimHatEulerAt ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx :=
   ⟨1, 2, 1, 1, 2, 1, 1, 1, 1, -1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by rw [isNondimHatEulerAt_iff, signedSq_def]; norm_num⟩
+
 /-- Negative non-tautology witness on `ℝ` for `IsNondimHatEulerAt`. -/
 theorem exists_not_isNondimHatEulerAt : ∃ ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx : ℝ,
     ¬ IsNondimHatEulerAt ℓ a lam D g_par ρh φh ph dρhdt dφhdx dphdx :=
   ⟨1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 0, by rw [isNondimHatEulerAt_iff]; norm_num⟩
+
 /-- Positive witness on `ℝ` for `IsNondimSqDensityEulerAt` with nontrivial nonzero data. -/
 theorem exists_isNondimSqDensityEulerAt : ∃ ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx : ℝ,
     ℓ ≠ 0 ∧ a ≠ 0 ∧ D ≠ 0 ∧ ρh ≠ 0 ∧ φh ≠ 0 ∧
       IsNondimSqDensityEulerAt ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx :=
   ⟨1, 2, 1, 1, 2, 1, 1, 1, -1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by rw [isNondimSqDensityEulerAt_iff, signedSq_def]; norm_num⟩
+
 /-- Negative non-tautology witness on `ℝ` for `IsNondimSqDensityEulerAt`. -/
 theorem exists_not_isNondimSqDensityEulerAt : ∃ ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx : ℝ,
     ¬ IsNondimSqDensityEulerAt ℓ a lam D g_par ρh φh dρhdt dφhdx dρhSqdx :=

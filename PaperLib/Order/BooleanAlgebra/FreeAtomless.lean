@@ -127,16 +127,23 @@ def eval (σ : κ → Bool) : Term κ → Bool
   | .var i => σ i | .bot => false | .top => true
   | .inf t₁ t₂ => eval σ t₁ && eval σ t₂ | .sup t₁ t₂ => eval σ t₁ || eval σ t₂
   | .compl t => !(eval σ t)
+
 lemma eval_def (σ : κ → Bool) (t : Term κ) :
     t.eval σ = Term.casesOn t σ false true (fun a b ↦ a.eval σ && b.eval σ)
       (fun a b ↦ a.eval σ || b.eval σ) (fun a ↦ !(a.eval σ)) := by cases t <;> rfl
+
 @[simp, grind =] theorem eval_var (σ : κ → Bool) (i : κ) : (Term.var i).eval σ = σ i := rfl
+
 @[simp, grind =] theorem eval_bot (σ : κ → Bool) : (Term.bot : Term κ).eval σ = false := rfl
+
 @[simp, grind =] theorem eval_top (σ : κ → Bool) : (Term.top : Term κ).eval σ = true := rfl
+
 @[simp, grind =] theorem eval_inf (σ : κ → Bool) (t₁ t₂ : Term κ) :
     (Term.inf t₁ t₂).eval σ = (t₁.eval σ && t₂.eval σ) := rfl
+
 @[simp, grind =] theorem eval_sup (σ : κ → Bool) (t₁ t₂ : Term κ) :
     (Term.sup t₁ t₂).eval σ = (t₁.eval σ || t₂.eval σ) := rfl
+
 @[simp, grind =] theorem eval_compl (σ : κ → Bool) (t : Term κ) :
     (Term.compl t).eval σ = !(t.eval σ) := rfl
 
@@ -145,19 +152,26 @@ def evalBA {B : Type*} [BooleanAlgebra B] (v : κ → B) : Term κ → B
   | .var i => v i | .bot => ⊥ | .top => ⊤
   | .inf t₁ t₂ => evalBA v t₁ ⊓ evalBA v t₂ | .sup t₁ t₂ => evalBA v t₁ ⊔ evalBA v t₂
   | .compl t => (evalBA v t)ᶜ
+
 lemma evalBA_def {B : Type*} [BooleanAlgebra B] (v : κ → B) (t : Term κ) :
     t.evalBA v = Term.casesOn t v ⊥ ⊤ (fun a b ↦ a.evalBA v ⊓ b.evalBA v)
       (fun a b ↦ a.evalBA v ⊔ b.evalBA v) (fun a ↦ (a.evalBA v)ᶜ) := by cases t <;> rfl
+
 @[simp, grind =] theorem evalBA_var {B : Type*} [BooleanAlgebra B] (v : κ → B) (i : κ) :
     (Term.var i).evalBA v = v i := rfl
+
 @[simp, grind =] theorem evalBA_bot {B : Type*} [BooleanAlgebra B] (v : κ → B) :
     (Term.bot : Term κ).evalBA v = ⊥ := rfl
+
 @[simp, grind =] theorem evalBA_top {B : Type*} [BooleanAlgebra B] (v : κ → B) :
     (Term.top : Term κ).evalBA v = ⊤ := rfl
+
 @[simp, grind =] theorem evalBA_inf {B : Type*} [BooleanAlgebra B] (v : κ → B) (t₁ t₂ : Term κ) :
     (Term.inf t₁ t₂).evalBA v = t₁.evalBA v ⊓ t₂.evalBA v := rfl
+
 @[simp, grind =] theorem evalBA_sup {B : Type*} [BooleanAlgebra B] (v : κ → B) (t₁ t₂ : Term κ) :
     (Term.sup t₁ t₂).evalBA v = t₁.evalBA v ⊔ t₂.evalBA v := rfl
+
 @[simp, grind =] theorem evalBA_compl {B : Type*} [BooleanAlgebra B] (v : κ → B) (t : Term κ) :
     (Term.compl t).evalBA v = (t.evalBA v)ᶜ := rfl
 
@@ -175,10 +189,15 @@ noncomputable def vars : Term κ → Finset κ
   | .var i => {i} | .bot | .top => ∅
   | .inf t₁ t₂ | .sup t₁ t₂ => by classical exact vars t₁ ∪ vars t₂
   | .compl t => vars t
+
 @[simp, grind =] theorem vars_var (i : κ) : (Term.var i).vars = {i} := rfl
+
 @[simp, grind =] theorem vars_bot : (Term.bot : Term κ).vars = ∅ := rfl
+
 @[simp, grind =] theorem vars_top : (Term.top : Term κ).vars = ∅ := rfl
+
 @[simp, grind =] theorem vars_compl (t : Term κ) : (Term.compl t).vars = t.vars := rfl
+
 /-- A variable occurs in `Term.inf t₁ t₂` if and only if it occurs in `t₁` or `t₂`. -/
 lemma mem_vars_inf {t₁ t₂ : Term κ} {i : κ} :
     i ∈ (Term.inf t₁ t₂).vars ↔ i ∈ t₁.vars ∨ i ∈ t₂.vars := by
@@ -209,6 +228,7 @@ private def encodeList {κ : Type*} : Term κ → List (κ ⊕ Fin 5)
   | .inf t₁ t₂ => .inr 2 :: (encodeList t₁ ++ encodeList t₂)
   | .sup t₁ t₂ => .inr 3 :: (encodeList t₁ ++ encodeList t₂)
   | .compl t => .inr 4 :: encodeList t
+
 private lemma encodeList_append_inj {κ : Type*} (t₁ : Term κ) :
     ∀ (t₂ : Term κ) (r₁ r₂ : List (κ ⊕ Fin 5)),
       encodeList t₁ ++ r₁ = encodeList t₂ ++ r₂ → t₁ = t₂ ∧ r₁ = r₂ := by
@@ -242,9 +262,11 @@ end Term
 def termSetoid (κ : Type*) : Setoid (Term κ) where
   r t₁ t₂ := ∀ σ : κ → Bool, t₁.eval σ = t₂.eval σ
   iseqv := ⟨fun _ _ ↦ rfl, fun h σ ↦ (h σ).symm, fun h₁ h₂ σ ↦ (h₁ σ).trans (h₂ σ)⟩
+
 lemma termSetoid_def (κ : Type*) :
     termSetoid κ = ⟨fun t₁ t₂ ↦ ∀ σ : κ → Bool, t₁.eval σ = t₂.eval σ,
       ⟨fun _ _ ↦ rfl, fun h σ ↦ (h σ).symm, fun h₁ h₂ σ ↦ (h₁ σ).trans (h₂ σ)⟩⟩ := rfl
+
 @[simp, grind =] theorem termSetoid_rel {κ : Type*} {t₁ t₂ : Term κ} :
     (termSetoid κ).r t₁ t₂ ↔ ∀ σ : κ → Bool, t₁.eval σ = t₂.eval σ := Iff.rfl
 end FreeBooleanAlgebra
@@ -260,9 +282,12 @@ variable {κ : Type*}
 
 /-- Projection of a Boolean term `t : Term κ` to its equivalence class in `FreeBooleanAlgebra κ`. -/
 def mk (t : Term κ) : FreeBooleanAlgebra κ := Quotient.mk (termSetoid κ) t
+
 lemma mk_def (t : Term κ) : mk t = Quotient.mk (termSetoid κ) t := rfl
+
 /-- The quotient projection `FreeBooleanAlgebra.mk` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk (κ := κ)) := Quotient.mk_surjective
+
 /-- Two Boolean terms represent the same element of `FreeBooleanAlgebra κ` iff they have equal
 truth tables. -/
 theorem mk_eq_mk {t₁ t₂ : Term κ} : mk t₁ = mk t₂ ↔ ∀ σ : κ → Bool, t₁.eval σ = t₂.eval σ :=
@@ -270,15 +295,19 @@ theorem mk_eq_mk {t₁ t₂ : Term κ} : mk t₁ = mk t₂ ↔ ∀ σ : κ → B
 
 /-- Canonical generator map `of : κ → FreeBooleanAlgebra κ` sending `i ↦ [var i]`. -/
 def of (i : κ) : FreeBooleanAlgebra κ := mk (.var i)
+
 lemma of_def (i : κ) : of i = mk (.var i) := rfl
 
 /-- Truth-table evaluation of an element of `FreeBooleanAlgebra κ` at `σ : κ → Bool`. -/
 def eval (σ : κ → Bool) : FreeBooleanAlgebra κ → Bool :=
   Quotient.lift (s := termSetoid κ) (fun t : Term κ ↦ t.eval σ) (fun _ _ h ↦ h σ)
+
 lemma eval_def (σ : κ → Bool) (x : FreeBooleanAlgebra κ) :
     eval σ x = Quotient.lift (s := termSetoid κ) (fun t : Term κ ↦ t.eval σ) (fun _ _ h ↦ h σ) x :=
   rfl
+
 @[simp, grind =] theorem eval_mk (σ : κ → Bool) (t : Term κ) : eval σ (mk t) = t.eval σ := rfl
+
 @[simp, grind =] theorem eval_of (σ : κ → Bool) (i : κ) : eval σ (of i) = σ i := rfl
 
 /-- Truth-table extensionality for elements of `FreeBooleanAlgebra κ`. -/
@@ -289,34 +318,47 @@ lemma eval_def (σ : κ → Bool) (x : FreeBooleanAlgebra κ) :
 /-- Pointwise partial order on `FreeBooleanAlgebra κ` induced by truth-table evaluation. -/
 instance instPartialOrder : PartialOrder (FreeBooleanAlgebra κ) :=
   PartialOrder.lift (fun x (σ : κ → Bool) ↦ eval σ x) (fun _ _ h ↦ ext (congrFun h))
+
 @[simp, grind =] theorem le_iff_forall_eval {x y : FreeBooleanAlgebra κ} :
     x ≤ y ↔ ∀ σ : κ → Bool, eval σ x ≤ eval σ y := Iff.rfl
 
 /-- Bottom element `[bot]` of `FreeBooleanAlgebra κ`. -/
 instance instBot : Bot (FreeBooleanAlgebra κ) where bot := mk .bot
+
 /-- Top element `[top]` of `FreeBooleanAlgebra κ`. -/
 instance instTop : Top (FreeBooleanAlgebra κ) where top := mk .top
+
 /-- Binary join on `FreeBooleanAlgebra κ`. -/
 instance instSup : Max (FreeBooleanAlgebra κ) where
   max := Quotient.map₂ (sa := termSetoid κ) (sb := termSetoid κ) (sc := termSetoid κ) Term.sup
     fun _ _ h₁ _ _ h₂ σ ↦ by simp [h₁ σ, h₂ σ]
+
 /-- Binary meet on `FreeBooleanAlgebra κ`. -/
 instance instInf : Min (FreeBooleanAlgebra κ) where
   min := Quotient.map₂ (sa := termSetoid κ) (sb := termSetoid κ) (sc := termSetoid κ) Term.inf
     fun _ _ h₁ _ _ h₂ σ ↦ by simp [h₁ σ, h₂ σ]
+
 /-- Unary complement on `FreeBooleanAlgebra κ`. -/
 instance instCompl : Compl (FreeBooleanAlgebra κ) where
   compl := Quotient.map (sa := termSetoid κ) (sb := termSetoid κ) Term.compl
     fun _ _ h σ ↦ by simp [h σ]
+
 /-- Relative difference `x ⊓ yᶜ` on `FreeBooleanAlgebra κ`. -/
 instance instSDiff : SDiff (FreeBooleanAlgebra κ) where sdiff x y := x ⊓ yᶜ
+
 /-- Heyting implication `y ⊔ xᶜ` on `FreeBooleanAlgebra κ`. -/
 instance instHImp : HImp (FreeBooleanAlgebra κ) where himp x y := y ⊔ xᶜ
+
 @[simp, grind =] theorem mk_bot : mk (Term.bot : Term κ) = ⊥ := rfl
+
 @[simp, grind =] theorem mk_top : mk (Term.top : Term κ) = ⊤ := rfl
+
 @[simp, grind =] theorem mk_sup (t₁ t₂ : Term κ) : mk (.sup t₁ t₂) = mk t₁ ⊔ mk t₂ := rfl
+
 @[simp, grind =] theorem mk_inf (t₁ t₂ : Term κ) : mk (.inf t₁ t₂) = mk t₁ ⊓ mk t₂ := rfl
+
 @[simp, grind =] theorem mk_compl (t : Term κ) : mk (.compl t) = (mk t)ᶜ := rfl
+
 /-- Canonical `BooleanAlgebra` structure on `FreeBooleanAlgebra κ`, transferred along injective
 pointwise truth-table evaluation into `κ → Bool`. -/
 instance instBooleanAlgebra : BooleanAlgebra (FreeBooleanAlgebra κ) :=
@@ -344,11 +386,15 @@ instance instBooleanAlgebra : BooleanAlgebra (FreeBooleanAlgebra κ) :=
       cases t₁.eval σ <;> cases t₂.eval σ <;> rfl)
 
 @[simp, grind =] theorem eval_bot (σ : κ → Bool) : eval σ (⊥ : FreeBooleanAlgebra κ) = false := rfl
+
 @[simp, grind =] theorem eval_top (σ : κ → Bool) : eval σ (⊤ : FreeBooleanAlgebra κ) = true := rfl
+
 @[simp, grind =] theorem eval_sup (σ : κ → Bool) (x y : FreeBooleanAlgebra κ) :
     eval σ (x ⊔ y) = (eval σ x || eval σ y) := by induction x, y using Quotient.ind₂; rfl
+
 @[simp, grind =] theorem eval_inf (σ : κ → Bool) (x y : FreeBooleanAlgebra κ) :
     eval σ (x ⊓ y) = (eval σ x && eval σ y) := by induction x, y using Quotient.ind₂; rfl
+
 @[simp, grind =] theorem eval_compl (σ : κ → Bool) (x : FreeBooleanAlgebra κ) :
     eval σ xᶜ = !(eval σ x) := by obtain ⟨t, rfl⟩ := mk_surjective x; rfl
 
@@ -356,10 +402,13 @@ instance instBooleanAlgebra : BooleanAlgebra (FreeBooleanAlgebra κ) :=
 constant-`false` assignment. -/
 instance instNontrivial : Nontrivial (FreeBooleanAlgebra κ) :=
   ⟨⟨⊥, ⊤, fun h ↦ Bool.false_ne_true (congrArg (eval fun _ ↦ false) h)⟩⟩
+
 /-- Inhabited instance on `FreeBooleanAlgebra κ` via `⊥`. -/
 instance instInhabited : Inhabited (FreeBooleanAlgebra κ) := ⟨⊥⟩
+
 /-- Over a countable generator type `κ`, `FreeBooleanAlgebra κ` is countable. -/
 instance instCountable [Countable κ] : Countable (FreeBooleanAlgebra κ) := mk_surjective.countable
+
 @[simp, grind =] theorem evalBA_of_eq_mk (t : Term κ) : t.evalBA of = mk t := by
   induction t with
   | var _ => rfl | bot => exact mk_bot.symm | top => exact mk_top.symm
@@ -385,6 +434,7 @@ private lemma mem_prime_evalBA_iff (v : κ → B) (P : Order.PFilter B) [P.IsPri
   | compl _ ih =>
     rw [Term.evalBA_compl, Order.PFilter.compl_mem_iff_notMem, ih, Term.eval_compl,
       Bool.not_eq_true', Bool.not_eq_true]
+
 private lemma evalBA_congr_of_termSetoid (v : κ → B) {t₁ t₂ : Term κ}
     (h : ∀ σ : κ → Bool, t₁.eval σ = t₂.eval σ) : t₁.evalBA v = t₂.evalBA v :=
   le_antisymm
@@ -415,12 +465,16 @@ def lift : (κ → B) ≃ BoundedLatticeHom (FreeBooleanAlgebra κ) B where
   invFun := (· ∘ of)
   left_inv _ := rfl
   right_inv _ := hom_ext fun _ ↦ rfl
+
 @[simp, grind =] theorem lift_mk (v : κ → B) (t : Term κ) : lift v (mk t) = t.evalBA v := rfl
+
 /-- Universal evaluation law: `lift v` sends each generator `of i` to `v i`. -/
 @[simp, grind =] theorem lift_of (v : κ → B) (i : κ) : lift v (of i) = v i := rfl
+
 /-- Inverse of `FreeBooleanAlgebra.lift` precomposes with `FreeBooleanAlgebra.of`. -/
 @[simp, grind =] theorem lift_symm_apply (f : BoundedLatticeHom (FreeBooleanAlgebra κ) B) (i : κ) :
     lift.symm f i = f (of i) := rfl
+
 /-- Every bounded lattice homomorphism out of `FreeBooleanAlgebra κ` equals the lift of its
 restriction to `of`. -/
 @[simp, grind =] theorem lift_comp_of (f : BoundedLatticeHom (FreeBooleanAlgebra κ) B) :
@@ -444,16 +498,21 @@ theorem lift_bool_apply (σ : κ → Bool) (x : FreeBooleanAlgebra κ) : lift σ
 /-- Covariant functorial action of `FreeBooleanAlgebra` on index maps `u : κ → κ'`. -/
 def map (u : κ → κ') : BoundedLatticeHom (FreeBooleanAlgebra κ) (FreeBooleanAlgebra κ') :=
   lift (of ∘ u)
+
 lemma map_def (u : κ → κ') : map u = lift (of ∘ u) := rfl
+
 /-- `FreeBooleanAlgebra.map u` sends each generator `of i` to `of (u i)`. -/
 @[simp, grind =] theorem map_of (u : κ → κ') (i : κ) : map u (of i) = of (u i) := rfl
+
 @[simp, grind =] theorem eval_map (u : κ → κ') (σ : κ' → Bool) (x : FreeBooleanAlgebra κ) :
     eval σ (map u x) = eval (σ ∘ u) x := by
   rw [← lift_bool_apply, ← lift_bool_apply]
   change (lift σ).comp (map u) x = lift (σ ∘ u) x; congr 1; exact hom_ext fun i ↦ by simp
+
 /-- Identity functoriality of `FreeBooleanAlgebra.map`. -/
 @[simp, grind =] theorem map_id :
     map (id : κ → κ) = BoundedLatticeHom.id (FreeBooleanAlgebra κ) := hom_ext fun _ ↦ rfl
+
 /-- Composition functoriality of `FreeBooleanAlgebra.map`. -/
 @[simp, grind =] theorem map_comp (u₂ : κ' → κ'') (u₁ : κ → κ') :
     map (u₂ ∘ u₁) = (map u₂).comp (map u₁) := hom_ext fun _ ↦ rfl
@@ -474,10 +533,13 @@ def truthSetHom : BoundedLatticeHom (FreeBooleanAlgebra κ) (Set (κ → Bool)) 
     change eval σ (x ⊓ y) = true ↔ _; rw [eval_inf, Bool.and_eq_true]; rfl
   map_top' := Set.ext fun _ ↦ ⟨fun _ ↦ trivial, fun _ ↦ rfl⟩
   map_bot' := Set.ext fun _ ↦ ⟨Bool.false_ne_true, False.elim⟩
+
 lemma truthSetHom_def (x : FreeBooleanAlgebra κ) :
     truthSetHom κ x = {σ : κ → Bool | eval σ x = true} := rfl
+
 @[simp, grind =] theorem mem_truthSetHom_iff {x : FreeBooleanAlgebra κ} {σ : κ → Bool} :
     σ ∈ truthSetHom κ x ↔ eval σ x = true := Iff.rfl
+
 @[simp, grind =] theorem truthSetHom_le_iff {x y : FreeBooleanAlgebra κ} :
     truthSetHom κ x ≤ truthSetHom κ y ↔ x ≤ y := by
   refine ⟨fun h ↦ le_iff_forall_eval.mpr fun σ ↦ ?_, fun h σ hσ ↦ ?_⟩
@@ -507,6 +569,7 @@ theorem isClopen_truthSetHom (x : FreeBooleanAlgebra κ) : IsClopen (truthSetHom
       ext σ; simp) ▸ ih₁.union ih₂
   | compl t ih =>
     exact (show truthSetHom κ (mk (.compl t)) = (truthSetHom κ (mk t))ᶜ by ext σ; simp) ▸ ih.compl
+
 private lemma mem_range_truthSetHom_cylinder (F : Finset κ) (U : κ → Set Bool)
     (hU : ∀ i ∈ F, U i ∈ ({s : Set Bool | ∃ b : Bool, s = {b}})) :
     (F : Set κ).pi U ∈ Set.range (truthSetHom κ) := by
@@ -523,6 +586,7 @@ private lemma mem_range_truthSetHom_cylinder (F : Finset κ) (U : κ → Set Boo
   · change lift σ (BooleanAlgebra.polarize (of i.1) (b i)) = true; rw [lift_bool_apply]
     have hi' : σ i.1 = b i := Set.mem_singleton_iff.mp (hb_eq i ▸ h i.1 i.2)
     cases hbi : b i <;> simp [hi', hbi]
+
 private lemma surjective_toClopens :
     Function.Surjective (fun x : FreeBooleanAlgebra κ ↦
       (⟨truthSetHom κ x, isClopen_truthSetHom x⟩ : TopologicalSpace.Clopens (κ → Bool))) := by
@@ -554,11 +618,14 @@ noncomputable def clopensOrderIso :
   toEquiv := Equiv.ofBijective (fun x ↦ ⟨truthSetHom κ x, isClopen_truthSetHom x⟩)
     (by exact ⟨fun _ _ h ↦ truthSetHom_injective κ (congrArg SetLike.coe h), surjective_toClopens⟩)
   map_rel_iff' := truthSetHom_le_iff
+
 @[simp, grind =] theorem coe_clopensOrderIso_apply (x : FreeBooleanAlgebra κ) :
     (clopensOrderIso κ x : Set (κ → Bool)) = truthSetHom κ x := rfl
+
 /-- Membership in the clopen truth set `clopensOrderIso κ x` iff `eval σ x = true`. -/
 @[simp, grind =] theorem mem_clopensOrderIso_iff {x : FreeBooleanAlgebra κ} {σ : κ → Bool} :
     σ ∈ clopensOrderIso κ x ↔ eval σ x = true := Iff.rfl
+
 @[simp, grind =] theorem eval_clopensOrderIso_symm (K : TopologicalSpace.Clopens (κ → Bool))
     (σ : κ → Bool) : eval σ ((clopensOrderIso κ).symm K) = true ↔ σ ∈ K := by
   rw [← mem_clopensOrderIso_iff, OrderIso.apply_symm_apply]
@@ -587,11 +654,14 @@ noncomputable def setOrderIso [Finite κ] : FreeBooleanAlgebra κ ≃o Set (κ �
   (clopensOrderIso κ).trans
     ⟨⟨fun K ↦ (K : Set (κ → Bool)), fun S ↦ ⟨S, isClopen_discrete S⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
       Iff.rfl⟩
+
 /-- Forward evaluation of `FreeBooleanAlgebra.setOrderIso` recovers `truthSetHom`. -/
 lemma setOrderIso_apply [Finite κ] (x : FreeBooleanAlgebra κ) :
     setOrderIso κ x = truthSetHom κ x := rfl
+
 @[simp, grind =] theorem mem_setOrderIso_iff [Finite κ] {x : FreeBooleanAlgebra κ}
     {σ : κ → Bool} : σ ∈ setOrderIso κ x ↔ eval σ x = true := Iff.rfl
+
 @[simp, grind =] theorem eval_setOrderIso_symm [Finite κ] (S : Set (κ → Bool)) (σ : κ → Bool) :
     eval σ ((setOrderIso κ).symm S) = true ↔ σ ∈ S := by
   rw [← mem_setOrderIso_iff, OrderIso.apply_symm_apply]
@@ -602,6 +672,7 @@ instance instFinite [Finite κ] : Finite (FreeBooleanAlgebra κ) :=
 
 /-- When `κ` is finite, `FreeBooleanAlgebra κ` is atomic. -/
 instance instIsAtomic [Finite κ] : IsAtomic (FreeBooleanAlgebra κ) := Finite.to_isAtomic
+
 variable (κ) in
 /-- When `κ` is finite, `Nat.card (FreeBooleanAlgebra κ) = 2 ^ (2 ^ Nat.card κ)`. -/
 theorem natCard_eq [Finite κ] : Nat.card (FreeBooleanAlgebra κ) = 2 ^ (2 ^ Nat.card κ) := by
@@ -762,6 +833,7 @@ section CantorHuntington
 private structure BackAndForthStep (A B : Type*) [BooleanAlgebra A] [BooleanAlgebra B] where
   (subA : BooleanSubalgebra A) (subB : BooleanSubalgebra B)
   (finA : Finite subA) (finB : Finite subB) (iso : subA ≃o subB)
+
 private noncomputable def botOrderIsoBool (A : Type*) [BooleanAlgebra A] [Nontrivial A] :
     (⊥ : BooleanSubalgebra A) ≃o Bool :=
   have := Classical.decEq (⊥ : BooleanSubalgebra A)
@@ -769,6 +841,7 @@ private noncomputable def botOrderIsoBool (A : Type*) [BooleanAlgebra A] [Nontri
     { exists_pair_ne := ⟨⊥, ⊤, fun h ↦ bot_ne_top (congrArg Subtype.val h)⟩
       eq_bot_or_eq_top := fun x ↦ (BooleanSubalgebra.mem_bot.mp x.2).imp Subtype.ext Subtype.ext }
   IsSimpleOrder.orderIsoBool
+
 private noncomputable def bfForth {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     [IsAtomless B] (prev : BackAndForthStep A B) (x : A) : BackAndForthStep A B :=
   let _ : Finite prev.subA := prev.finA; let _ : Finite prev.subB := prev.finB
@@ -776,6 +849,7 @@ private noncomputable def bfForth {A B : Type*} [BooleanAlgebra A] [BooleanAlgeb
   let y := Classical.choose step
   ⟨prev.subA.adjoin x, prev.subB.adjoin y, finite_adjoin prev.subA x, finite_adjoin prev.subB y,
     Classical.choose (Classical.choose_spec step)⟩
+
 private noncomputable def bfBack {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     [IsAtomless A] (prev : BackAndForthStep A B) (y : B) : BackAndForthStep A B :=
   let _ : Finite prev.subA := prev.finA; let _ : Finite prev.subB := prev.finB
@@ -783,10 +857,12 @@ private noncomputable def bfBack {A B : Type*} [BooleanAlgebra A] [BooleanAlgebr
   let x := Classical.choose step
   ⟨prev.subA.adjoin x, prev.subB.adjoin y, finite_adjoin prev.subA x, finite_adjoin prev.subB y,
     (Classical.choose (Classical.choose_spec step)).symm⟩
+
 private noncomputable def bfNext {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     [IsAtomless A] [IsAtomless B] (enumA : ℕ → A) (enumB : ℕ → B) (n : ℕ)
     (prev : BackAndForthStep A B) : BackAndForthStep A B :=
   if n % 2 = 0 then bfForth prev (enumA (n / 2)) else bfBack prev (enumB (n / 2))
+
 private lemma bfNext_spec {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     [IsAtomless A] [IsAtomless B] (enumA : ℕ → A) (enumB : ℕ → B) (n : ℕ)
     (prev : BackAndForthStep A B) :
@@ -812,6 +888,7 @@ private lemma bfNext_spec {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     apply ψ'.injective; change ψ' (ψ'.symm (BooleanSubalgebra.inclusion _ a)) = _
     rw [OrderIso.apply_symm_apply]
     have hb := hψ'.1 (prev.iso a); rw [OrderIso.symm_apply_apply] at hb; exact hb.symm
+
 private noncomputable def bfChain (A B : Type*) [BooleanAlgebra A] [BooleanAlgebra B]
     [Nontrivial A] [Nontrivial B] [IsAtomless A] [IsAtomless B]
     (enumA : ℕ → A) (enumB : ℕ → B) : ℕ → BackAndForthStep A B
@@ -819,6 +896,7 @@ private noncomputable def bfChain (A B : Type*) [BooleanAlgebra A] [BooleanAlgeb
       Finite.of_equiv Bool (botOrderIsoBool B).symm.toEquiv,
       (botOrderIsoBool A).trans (botOrderIsoBool B).symm⟩
   | n + 1 => bfNext enumA enumB n (bfChain A B enumA enumB n)
+
 private lemma bfChain_le_and_comm {A B : Type*} [BooleanAlgebra A] [BooleanAlgebra B]
     [Nontrivial A] [Nontrivial B] [IsAtomless A] [IsAtomless B]
     (enumA : ℕ → A) (enumB : ℕ → B) {m n : ℕ} (hmn : m ≤ n) :
@@ -902,6 +980,7 @@ countable nontrivial atomless Boolean algebras `A` and `B`. -/
 noncomputable def cantorHuntingtonOrderIso (A B : Type*) [BooleanAlgebra A] [Countable A]
     [Nontrivial A] [IsAtomless A] [BooleanAlgebra B] [Countable B] [Nontrivial B] [IsAtomless B] :
     A ≃o B := Classical.choice (nonempty_orderIso_of_countable_isAtomless A B)
+
 lemma cantorHuntingtonOrderIso_def (A B : Type*) [BooleanAlgebra A] [Countable A]
     [Nontrivial A] [IsAtomless A] [BooleanAlgebra B] [Countable B] [Nontrivial B] [IsAtomless B] :
     cantorHuntingtonOrderIso A B =
@@ -911,6 +990,7 @@ lemma cantorHuntingtonOrderIso_def (A B : Type*) [BooleanAlgebra A] [Countable A
 `FreeBooleanAlgebra ℕ` (equivalently, to `TopologicalSpace.Clopens (ℕ → Bool)`). -/
 noncomputable def orderIsoFreeNat (A : Type*) [BooleanAlgebra A] [Countable A] [Nontrivial A]
     [IsAtomless A] : A ≃o FreeBooleanAlgebra ℕ := cantorHuntingtonOrderIso A (FreeBooleanAlgebra ℕ)
+
 lemma orderIsoFreeNat_def (A : Type*) [BooleanAlgebra A] [Countable A] [Nontrivial A]
     [IsAtomless A] : orderIsoFreeNat A = cantorHuntingtonOrderIso A (FreeBooleanAlgebra ℕ) := rfl
 end CantorHuntington
@@ -924,6 +1004,7 @@ atomless Boolean algebra. -/
 theorem exists_nontrivial_isAtomless :
     ∃ (B : Type) (_ : BooleanAlgebra B), Nontrivial B ∧ Countable B ∧ IsAtomless B :=
   ⟨FreeBooleanAlgebra ℕ, inferInstance, inferInstance, inferInstance, inferInstance⟩
+
 /-- Negative non-tautology witness on a nontrivial domain-authentic carrier: `Set ℕ` is an infinite
 nontrivial Boolean algebra that is atomic (`{0}` is an atom) and therefore not atomless. -/
 theorem not_isAtomless_set_nat : ¬ IsAtomless (Set ℕ) :=

@@ -68,13 +68,16 @@ def equitableLadderZ (q : 𝕜) (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) �
 
 @[simp] theorem equitableLadderX_apply (q : 𝕜) (m : ℕ) (i j : Fin (m + 1)) :
     equitableLadderX q m i j = if i = j then q ^ ((m : ℤ) - 2 * (i : ℤ)) else 0 := (rfl)
+
 @[simp] theorem equitableLadderXInv_apply (q : 𝕜) (m : ℕ) (i j : Fin (m + 1)) :
     equitableLadderXInv q m i j = if i = j then q ^ (2 * (i : ℤ) - (m : ℤ)) else 0 := (rfl)
+
 @[simp] theorem equitableLadderY_apply (q : 𝕜) (m : ℕ) (i j : Fin (m + 1)) :
     equitableLadderY q m i j =
       if i = j then q ^ (2 * (i : ℤ) - (m : ℤ))
       else if (i : ℕ) = (j : ℕ) + 1 then q ^ (m : ℤ) - q ^ (2 * (j : ℤ) - (m : ℤ))
       else 0 := (rfl)
+
 @[simp] theorem equitableLadderZ_apply (q : 𝕜) (m : ℕ) (i j : Fin (m + 1)) :
     equitableLadderZ q m i j =
       if i = j then q ^ (2 * (i : ℤ) - (m : ℤ))
@@ -282,22 +285,28 @@ def equitableLadderRep {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) (m : �
 
 @[simp] theorem equitableLadderRep_x {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) (m : ℕ) :
     equitableLadderRep hq hqd m (eqX q) = equitableLadderX q m := eqLift_x ..
+
 @[simp] theorem equitableLadderRep_xInv {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) (m : ℕ) :
     equitableLadderRep hq hqd m (eqXInv q) = equitableLadderXInv q m := eqLift_xInv ..
+
 @[simp] theorem equitableLadderRep_y {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) (m : ℕ) :
     equitableLadderRep hq hqd m (eqY q) = equitableLadderY q m := eqLift_y ..
+
 @[simp] theorem equitableLadderRep_z {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) (m : ℕ) :
     equitableLadderRep hq hqd m (eqZ q) = equitableLadderZ q m := eqLift_z ..
 
 /-- In dimension `m = 0`, `equitableLadderRep` maps `X` to the $1 \times 1$ identity matrix. -/
 theorem equitableLadderRep_zero_x {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableLadderRep hq hqd 0 (eqX q) = 1 := by ext i j; fin_cases i; fin_cases j; simp
+
 /-- In dimension `m = 0`, `equitableLadderRep` maps `X⁻¹` to the $1 \times 1$ identity matrix. -/
 theorem equitableLadderRep_zero_xInv {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableLadderRep hq hqd 0 (eqXInv q) = 1 := by ext i j; fin_cases i; fin_cases j; simp
+
 /-- In dimension `m = 0`, `equitableLadderRep` maps `Y` to the $1 \times 1$ identity matrix. -/
 theorem equitableLadderRep_zero_y {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableLadderRep hq hqd 0 (eqY q) = 1 := by ext i j; fin_cases i; fin_cases j; simp
+
 /-- In dimension `m = 0`, `equitableLadderRep` maps `Z` to the $1 \times 1$ identity matrix. -/
 theorem equitableLadderRep_zero_z {q : 𝕜} (hq : q ≠ 0) (hqd : q - q⁻¹ ≠ 0) :
     equitableLadderRep hq hqd 0 (eqZ q) = 1 := by ext i j; fin_cases i; fin_cases j; simp

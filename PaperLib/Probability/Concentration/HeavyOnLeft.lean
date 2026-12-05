@@ -63,7 +63,9 @@ noncomputable def signTrunc (a x : ℝ) : ℝ := min |x| a * Real.sign x
 theorem signTrunc_def (a x : ℝ) : signTrunc a x = min |x| a * Real.sign x := rfl
 
 @[simp, grind =] theorem signTrunc_zero_right (a : ℝ) : signTrunc a 0 = 0 := by simp [signTrunc_def]
+
 @[simp, grind =] theorem signTrunc_zero_left (x : ℝ) : signTrunc 0 x = 0 := by simp [signTrunc_def]
+
 @[simp, grind =] theorem signTrunc_neg (a x : ℝ) : signTrunc a (-x) = -signTrunc a x := by
   simp [signTrunc_def, Real.sign_neg]
 

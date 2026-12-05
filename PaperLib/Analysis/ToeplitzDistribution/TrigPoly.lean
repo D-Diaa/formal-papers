@@ -62,8 +62,11 @@ open PaperLib.Matrix
 section DFTBlockCirculant
 
 private lemma neg_pi_lt_pi : -Real.pi < Real.pi := neg_lt_self Real.pi_pos
+
 private lemma neg_pi_le_pi : -Real.pi ≤ Real.pi := neg_pi_lt_pi.le
+
 private lemma two_pi_pos : (0 : ℝ) < 2 * Real.pi := mul_pos two_pos Real.pi_pos
+
 private lemma two_pi_I_ne_zero : (2 : ℂ) * (Real.pi : ℂ) * Complex.I ≠ 0 :=
   mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
     Complex.I_ne_zero
@@ -1102,8 +1105,10 @@ private lemma tendsto_weylEigenvalueAvg_sub_of_isHermitian_rank_le {s : ℕ} (hs
 
 private lemma volume_Ioc_neg_pi_pi_pos : (0 : ENNReal) < volume (Set.Ioc (-Real.pi) Real.pi) := by
   rw [Real.volume_Ioc, ENNReal.ofReal_pos]; linarith [Real.pi_pos]
+
 private lemma volume_Ioc_neg_pi_pi_lt_top : volume (Set.Ioc (-Real.pi) Real.pi) < ⊤ :=
   Real.volume_Ioc ▸ ENNReal.ofReal_lt_top
+
 private lemma volume_real_Ioc_neg_pi_pi :
     volume.real (Set.Ioc (-Real.pi) Real.pi) = 2 * Real.pi := by
   rw [Measure.real, Real.volume_Ioc, show Real.pi - -Real.pi = 2 * Real.pi by ring,

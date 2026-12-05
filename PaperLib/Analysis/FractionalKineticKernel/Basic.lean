@@ -73,23 +73,29 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- The kinetic Fourier symbol
 $\Phi_{t,\alpha}(\xi, \eta) = \int_0^t \|s \xi - \eta\|^{\alpha}\,ds$ on $V \times V$. -/
 def kineticFourierSymbol (α t : ℝ) (ξ η : V) : ℝ := ∫ s in (0 : ℝ)..t, ‖s • ξ - η‖ ^ α
+
 theorem kineticFourierSymbol_def (α t : ℝ) (ξ η : V) :
     kineticFourierSymbol α t ξ η = ∫ s in (0 : ℝ)..t, ‖s • ξ - η‖ ^ α := by rfl
+
 @[simp, grind =] theorem kineticFourierSymbol_zero_time (α : ℝ) (ξ η : V) :
     kineticFourierSymbol α 0 ξ η = 0 := by simp [kineticFourierSymbol]
+
 @[simp, grind =] theorem kineticFourierSymbol_zero_freq {α : ℝ} (hα : 0 < α) (t : ℝ) :
     kineticFourierSymbol α t (0 : V) (0 : V) = 0 := by
   simp [kineticFourierSymbol, Real.zero_rpow hα.ne']
+
 /-- Evenness $\Phi_{t,\alpha}(-\xi, -\eta) = \Phi_{t,\alpha}(\xi, \eta)$. -/
 @[simp, grind =] theorem kineticFourierSymbol_neg (α t : ℝ) (ξ η : V) :
     kineticFourierSymbol α t (-ξ) (-η) = kineticFourierSymbol α t ξ η := by
   rw [kineticFourierSymbol_def, kineticFourierSymbol_def]
   exact intervalIntegral.integral_congr fun s _ ↦ by
     rw [show s • -ξ - -η = -(s • ξ - η) by module, norm_neg]
+
 /-- Nonnegativity $\Phi_{t,\alpha}(\xi, \eta) \ge 0$ for $t \ge 0$. -/
 theorem kineticFourierSymbol_nonneg (α : ℝ) {t : ℝ} (ht : 0 ≤ t) (ξ η : V) :
     0 ≤ kineticFourierSymbol α t ξ η :=
   intervalIntegral.integral_nonneg ht fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _
+
 /-- Homogeneity $\Phi_{1,\alpha}(r \xi, r \eta) = r^{\alpha} \Phi_{1,\alpha}(\xi, \eta)$ for
 $\alpha > 0$ and $r \ge 0$. -/
 theorem kineticFourierSymbol_one_smul {α r : ℝ} (hα : 0 < α) (hr : 0 ≤ r) (ξ η : V) :
@@ -100,6 +106,7 @@ theorem kineticFourierSymbol_one_smul {α r : ℝ} (hα : 0 < α) (hr : 0 ≤ r)
     exact intervalIntegral.integral_congr fun s _ ↦ by
       rw [show s • (r • ξ) - r • η = r • (s • ξ - η) by module, norm_smul,
         Real.norm_of_nonneg hr_pos.le, Real.mul_rpow hr_pos.le (norm_nonneg _)]
+
 /-- Time-rescaling $\Phi_{t,\alpha}(\xi, \eta) = t \Phi_{1,\alpha}(t \xi, \eta)$ for $t > 0$. -/
 theorem kineticFourierSymbol_scaling (α : ℝ) {t : ℝ} (ht : 0 < t) (ξ η : V) :
     kineticFourierSymbol α t ξ η = t * kineticFourierSymbol α 1 (t • ξ) η := by
@@ -113,6 +120,7 @@ theorem kineticFourierSymbol_scaling (α : ℝ) {t : ℝ} (ht : 0 < t) (ξ η : 
     _ = t * ∫ s in (0 : ℝ)..1, ‖(t * s) • ξ - η‖ ^ α := by rw [← hchg]
     _ = t * ∫ s in (0 : ℝ)..1, ‖s • (t • ξ) - η‖ ^ α := by
           congr 1; exact intervalIntegral.integral_congr fun s _ ↦ by rw [mul_comm t s, mul_smul]
+
 /-- Unit-time scaling invariance of `kineticFourierSymbol`. -/
 theorem kineticFourierSymbol_scaling_unit {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (ξ η : V) :
     kineticFourierSymbol α t (t ^ (-1 - 1 / α) • ξ) (t ^ (-(1 / α)) • η) =
@@ -302,32 +310,40 @@ theorem kineticFourierSymbol_two_eq (t : ℝ) (ξ η : V) :
 $m_{t,\alpha}(\xi, \eta) = \exp(-\Phi_{t,\alpha}(2\pi \xi, 2\pi \eta))$. -/
 def kineticHeatSymbol (α t : ℝ) (ξ η : V) : ℝ :=
   Real.exp (-kineticFourierSymbol α t ((2 * Real.pi) • ξ) ((2 * Real.pi) • η))
+
 theorem kineticHeatSymbol_def (α t : ℝ) (ξ η : V) :
     kineticHeatSymbol α t ξ η =
       Real.exp (-kineticFourierSymbol α t ((2 * Real.pi) • ξ) ((2 * Real.pi) • η)) := by rfl
+
 /-- Strict positivity of `kineticHeatSymbol`. -/
 theorem kineticHeatSymbol_pos (α t : ℝ) (ξ η : V) : 0 < kineticHeatSymbol α t ξ η :=
   Real.exp_pos _
+
 @[simp, grind =] theorem kineticHeatSymbol_zero_time (α : ℝ) (ξ η : V) :
     kineticHeatSymbol α 0 ξ η = 1 := by simp [kineticHeatSymbol]
+
 /-- Evenness $m_{t,\alpha}(-\xi, -\eta) = m_{t,\alpha}(\xi, \eta)$. -/
 @[simp, grind =] theorem kineticHeatSymbol_neg (α t : ℝ) (ξ η : V) :
     kineticHeatSymbol α t (-ξ) (-η) = kineticHeatSymbol α t ξ η := by
   rw [kineticHeatSymbol_def, kineticHeatSymbol_def, smul_neg, smul_neg, kineticFourierSymbol_neg]
+
 /-- Boundedness $m_{t,\alpha}(\xi, \eta) \le 1$ for $t \ge 0$. -/
 theorem kineticHeatSymbol_le_one (α : ℝ) {t : ℝ} (ht : 0 ≤ t) (ξ η : V) :
     kineticHeatSymbol α t ξ η ≤ 1 := by
   rw [kineticHeatSymbol_def, Real.exp_le_one_iff]
   linarith [kineticFourierSymbol_nonneg α ht ((2 * Real.pi) • ξ) ((2 * Real.pi) • η)]
+
 /-- Unit-time scaling invariance of `kineticHeatSymbol`. -/
 theorem kineticHeatSymbol_scaling_unit {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (ξ η : V) :
     kineticHeatSymbol α t (t ^ (-1 - 1 / α) • ξ) (t ^ (-(1 / α)) • η) =
       kineticHeatSymbol α 1 ξ η := by
   rw [kineticHeatSymbol_def, kineticHeatSymbol_def, smul_comm (2 * Real.pi),
     smul_comm (2 * Real.pi), kineticFourierSymbol_scaling_unit hα ht]
+
 @[simp, grind =] theorem kineticHeatSymbol_zero_freq {α : ℝ} (hα : 0 < α) (t : ℝ) :
     kineticHeatSymbol α t (0 : V) (0 : V) = 1 := by
   simp [kineticHeatSymbol, kineticFourierSymbol_zero_freq hα]
+
 /-- Joint continuity of $(\xi, \eta) \mapsto m_{t,\alpha}(\xi, \eta)$ for $\alpha \ge 0$. -/
 theorem continuous_kineticHeatSymbol {α : ℝ} (hα : 0 ≤ α) (t : ℝ) :
     Continuous (fun p : V × V ↦ kineticHeatSymbol α t p.1 p.2) :=
@@ -355,6 +371,7 @@ private theorem integrable_norm_pow_exp_neg_rpow (j : ℕ) {α c : ℝ} (hα : 0
     simp only [smul_eq_mul, m]
     rw [Nat.cast_add, Real.rpow_add (show 0 < y from hy), Real.rpow_natCast, Real.rpow_natCast]
     ring
+
 private theorem integrable_one_add_norm_pow_exp_neg_rpow (k : ℕ) {α c : ℝ}
     (hα : 0 < α) (hc : 0 < c) :
     Integrable (fun x : V ↦ (1 + ‖x‖) ^ k * Real.exp (-c * ‖x‖ ^ α)) volume := by
@@ -377,6 +394,7 @@ private theorem integrable_one_add_norm_pow_exp_neg_rpow (k : ℕ) {α c : ℝ}
       ≤ ((2 : ℝ) ^ k * (1 + ‖x‖ ^ k)) * Real.exp (-c * ‖x‖ ^ α) :=
         mul_le_mul_of_nonneg_right hpow (Real.exp_nonneg _)
     _ = _ := by ring
+
 /-- **Polynomial-moment integrability of `kineticHeatSymbol`** on $V \times V$
 for $\alpha, t > 0$. -/
 theorem integrable_one_add_norm_pow_mul_kineticHeatSymbol
@@ -421,6 +439,7 @@ theorem integrable_one_add_norm_pow_mul_kineticHeatSymbol
           (Real.exp (-c₁ * ‖p.1‖ ^ α) * Real.exp (-c₂ * ‖p.2‖ ^ α)) :=
         mul_le_mul hpoly hexp hsym_pos (by positivity)
     _ = _ := by ring
+
 /-- Moment integrability of `‖p‖ ^ k * kineticHeatSymbol α t p.1 p.2` on $V \times V$. -/
 theorem integrable_norm_pow_mul_kineticHeatSymbol
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (k : ℕ) :
@@ -431,10 +450,12 @@ theorem integrable_norm_pow_mul_kineticHeatSymbol
   have hsym := (kineticHeatSymbol_pos α t p.1 p.2).le
   rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg (norm_nonneg p) k) hsym)]; gcongr
   rw [Prod.norm_def]; exact max_le (by linarith [norm_nonneg p.2]) (by linarith [norm_nonneg p.1])
+
 /-- Integrability of `kineticHeatSymbol` on $V \times V$ for $\alpha > 0$ and $t > 0$. -/
 theorem integrable_kineticHeatSymbol {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     Integrable (fun p : V × V ↦ kineticHeatSymbol α t p.1 p.2) volume := by
   simpa using integrable_one_add_norm_pow_mul_kineticHeatSymbol (V := V) hα ht 0
+
 /-- Degeneracy at $t = 0$: when $\dim_{\mathbb{R}} V \ge 1$, $m_{0,\alpha}(\xi, \eta) \equiv 1$ is
 not integrable on $V \times V$. -/
 theorem not_integrable_kineticHeatSymbol_zero [Nontrivial V] (α : ℝ) :
@@ -475,6 +496,7 @@ def negProdInnerCLM : (V × V) →L[ℝ] (V × V) →L[ℝ] ℝ :=
               (mul_le_mul (norm_fst_le q) (norm_fst_le p) (norm_nonneg _) (norm_nonneg _))
               (mul_le_mul (norm_snd_le q) (norm_snd_le p) (norm_nonneg _) (norm_nonneg _))
         _ = 2 * ‖p‖ * ‖q‖ := by ring
+
 @[simp, grind =] theorem negProdInnerCLM_apply (p q : V × V) :
     negProdInnerCLM p q = -(⟪q.1, p.1⟫_ℝ + ⟪q.2, p.2⟫_ℝ) := by rfl
 end HeatKernelAux
@@ -486,15 +508,19 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 def kineticHeatKernelComplex (α t : ℝ) (x v : V) : ℂ :=
   ∫ p : V × V, Complex.exp (2 * Real.pi * Complex.I * ((⟪x, p.1⟫_ℝ + ⟪v, p.2⟫_ℝ : ℝ) : ℂ)) *
     (kineticHeatSymbol α t p.1 p.2 : ℂ)
+
 theorem kineticHeatKernelComplex_def (α t : ℝ) (x v : V) :
     kineticHeatKernelComplex α t x v =
       ∫ p : V × V, Complex.exp (2 * Real.pi * Complex.I * ((⟪x, p.1⟫_ℝ + ⟪v, p.2⟫_ℝ : ℝ) : ℂ)) *
         (kineticHeatSymbol α t p.1 p.2 : ℂ) := by rfl
+
 /-- Fractional kinetic heat kernel $H_{\alpha}(t, x, v) =
 \mathrm{Re}\,\widetilde{H}_{\alpha}(t, x, v)$. -/
 def kineticHeatKernel (α t : ℝ) (x v : V) : ℝ := (kineticHeatKernelComplex α t x v).re
+
 theorem kineticHeatKernel_def (α t : ℝ) (x v : V) :
     kineticHeatKernel α t x v = (kineticHeatKernelComplex α t x v).re := by rfl
+
 /-- Reflection symmetry $\widetilde{H}_{\alpha}(t, -x, -v) = \widetilde{H}_{\alpha}(t, x, v)$. -/
 @[simp, grind =] theorem kineticHeatKernelComplex_neg (α t : ℝ) (x v : V) :
     kineticHeatKernelComplex α t (-x) (-v) = kineticHeatKernelComplex α t x v := by
@@ -504,6 +530,7 @@ theorem kineticHeatKernel_def (α t : ℝ) (x v : V) :
     (e.toMeasurableEquiv.prodCongr e.toMeasurableEquiv).measurableEmbedding]
   exact integral_congr_ae (Filter.Eventually.of_forall fun p ↦ by
     simp [e, inner_neg_left, inner_neg_right, kineticHeatSymbol_neg])
+
 /-- Reality of `kineticHeatKernelComplex`: conjugation fixes $\widetilde{H}_{\alpha}(t, x, v)$. -/
 theorem conj_kineticHeatKernelComplex (α t : ℝ) (x v : V) :
     starRingEnd ℂ (kineticHeatKernelComplex α t x v) = kineticHeatKernelComplex α t x v := by
@@ -517,18 +544,22 @@ theorem conj_kineticHeatKernelComplex (α t : ℝ) (x v : V) :
     simp only [map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_I, inner_neg_left]
     push_cast; ring
   rw [hcongr, kineticHeatKernelComplex_neg]
+
 /-- The imaginary part of `kineticHeatKernelComplex` vanishes identically. -/
 @[simp, grind =] theorem im_kineticHeatKernelComplex_eq_zero (α t : ℝ) (x v : V) :
     (kineticHeatKernelComplex α t x v).im = 0 :=
   Complex.conj_eq_iff_im.mp (conj_kineticHeatKernelComplex α t x v)
+
 /-- Coercion identity `(kineticHeatKernel α t x v : ℂ) = kineticHeatKernelComplex α t x v`. -/
 @[simp, grind =] theorem ofReal_kineticHeatKernel (α t : ℝ) (x v : V) :
     (kineticHeatKernel α t x v : ℂ) = kineticHeatKernelComplex α t x v :=
   Complex.ext rfl (by simp)
+
 /-- Evenness $H_{\alpha}(t, -x, -v) = H_{\alpha}(t, x, v)$. -/
 @[simp, grind =] theorem kineticHeatKernel_neg (α t : ℝ) (x v : V) :
     kineticHeatKernel α t (-x) (-v) = kineticHeatKernel α t x v := by
   rw [kineticHeatKernel_def, kineticHeatKernel_def, kineticHeatKernelComplex_neg]
+
 /-- Origin formula
 $H_{\alpha}(t, 0, 0) = \int_{V \times V} m_{t,\alpha}(\xi, \eta)\,d(\xi, \eta)$. -/
 theorem kineticHeatKernel_zero (α t : ℝ) :
@@ -539,6 +570,7 @@ theorem kineticHeatKernel_zero (α t : ℝ) :
       ((∫ p : V × V, kineticHeatSymbol α t p.1 p.2 : ℝ) : ℂ) :=
     Complex.ofRealLI.integral_comp_comm _
   rw [heq, Complex.ofReal_re]
+
 private theorem integrable_oscillatory_kineticHeatSymbol
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (x v : V) :
     Integrable (fun p : V × V ↦
@@ -616,6 +648,7 @@ theorem kineticHeatKernel_scaling {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (x v 
     _ = ((t ^ (-(d : ℝ) - 2 * (d : ℝ) / α) : ℝ) : ℂ) * ∫ ξ' : V, G (r₁ • ξ') := by
           rw [hjac, Complex.real_smul]
     _ = _ := by simp_rw [hG_smul]
+
 /-- Representation of `kineticHeatKernelComplex` via `VectorFourier.fourierIntegral`. -/
 theorem kineticHeatKernelComplex_eq_fourierIntegral (α t : ℝ) :
     (fun q : V × V ↦ kineticHeatKernelComplex α t q.1 q.2) =
@@ -628,6 +661,7 @@ theorem kineticHeatKernelComplex_eq_fourierIntegral (α t : ℝ) :
       2 * Real.pi * (⟪q.1, p.1⟫_ℝ + ⟪q.2, p.2⟫_ℝ) := by
     change -2 * Real.pi * negProdInnerCLM p q = _; rw [negProdInnerCLM_apply]; ring
   rw [harg, smul_eq_mul]; congr 1; push_cast; ring_nf
+
 /-- $C^{\infty}$ smoothness of `kineticHeatKernelComplex` for $\alpha, t > 0$. -/
 theorem contDiff_kineticHeatKernelComplex {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : V × V ↦ kineticHeatKernelComplex α t p.1 p.2) := by
@@ -636,10 +670,12 @@ theorem contDiff_kineticHeatKernelComplex {α t : ℝ} (hα : 0 < α) (ht : 0 < 
   refine (integrable_norm_pow_mul_kineticHeatSymbol (V := V) hα ht n).congr
     (Filter.Eventually.of_forall fun p ↦ ?_)
   dsimp only; rw [Complex.norm_real, Real.norm_of_nonneg (kineticHeatSymbol_pos α t p.1 p.2).le]
+
 /-- **$C^{\infty}$ smoothness of `kineticHeatKernel`** on $V \times V$ for $\alpha, t > 0$. -/
 theorem contDiff_kineticHeatKernel {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : V × V ↦ kineticHeatKernel α t p.1 p.2) :=
   Complex.reCLM.contDiff.comp (contDiff_kineticHeatKernelComplex hα ht)
+
 /-- **Fourier-monomial representation of iterated derivatives of `kineticHeatKernel`.** -/
 theorem iteratedFDeriv_kineticHeatKernel_eq
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (k : ℕ) (p : V × V) :
@@ -666,6 +702,7 @@ theorem iteratedFDeriv_kineticHeatKernel_eq
   have hiter :=
     congrFun (VectorFourier.iteratedFDeriv_fourierIntegral L hf_mom hf_meas (n := k) le_top) p
   rw [← kineticHeatKernelComplex_eq_fourierIntegral] at hiter; exact hiter
+
 /-- **Uniform boundedness of all spatial-velocity derivatives of `kineticHeatKernel`.** -/
 theorem exists_norm_iteratedFDeriv_kineticHeatKernel_le
     {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (k : ℕ) :
@@ -680,6 +717,7 @@ theorem exists_norm_iteratedFDeriv_kineticHeatKernel_le
   exact (Complex.reCLM.norm_compContinuousMultilinearMap_le _).trans
     (mul_le_mul_of_nonneg_left (VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _)
       (norm_nonneg _))
+
 /-- **Strict origin positivity of `kineticHeatKernel`** for $\alpha > 0$ and $t > 0$. -/
 theorem kineticHeatKernel_zero_pos {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     0 < kineticHeatKernel α t (0 : V) (0 : V) := by
@@ -691,6 +729,7 @@ theorem kineticHeatKernel_zero_pos {α t : ℝ} (hα : 0 < α) (ht : 0 < t) :
     MeasureTheory.integral_pos_iff_support_of_nonneg_ae hnn (integrable_kineticHeatSymbol hα ht),
     hsupp]
   exact isOpen_univ.measure_pos volume Set.univ_nonempty
+
 /-- **Global pointwise upper bound and sharp origin decay of `kineticHeatKernel`.** -/
 theorem abs_kineticHeatKernel_le_zero {α t : ℝ} (hα : 0 < α) (ht : 0 < t) (x v : V) :
     |kineticHeatKernel α t x v| ≤ kineticHeatKernel α t (0 : V) (0 : V) ∧
@@ -791,13 +830,16 @@ theorem kineticHeatKernel_two_eq {t : ℝ} (ht : 0 < t) (x v : V) :
       = ((3 / (Real.pi * t ^ 3)) ^ ((d : ℝ) / 2) * (1 / (4 * Real.pi * t)) ^ ((d : ℝ) / 2)) *
           (Real.exp (-(3 / t ^ 3) * ‖w‖ ^ 2) * Real.exp (-(‖v‖ ^ 2 / (4 * t)))) := by ring
     _ = _ := by rw [hpref, ← Real.exp_add]; ring_nf
+
 /-- Strict global positivity $H_2(t, x, v) > 0$ for $t > 0$ and all $(x, v) \in V \times V$. -/
 theorem kineticHeatKernel_two_pos {t : ℝ} (ht : 0 < t) (x v : V) :
     0 < kineticHeatKernel 2 t x v := by rw [kineticHeatKernel_two_eq ht]; positivity
+
 private theorem integrable_rexp_neg_mul_norm_sq {b : ℝ} (hb : 0 < b) :
     Integrable (fun x : V ↦ Real.exp (-b * ‖x‖ ^ 2)) volume :=
   (integrable_norm_pow_exp_neg_rpow (V := V) 0 zero_lt_two hb).congr
     (Filter.Eventually.of_forall fun _ ↦ by simp)
+
 private theorem integral_slice_kineticHeatKernel_two {t : ℝ} (ht : 0 < t) (v : V) :
     (∫ x : V, kineticHeatKernel 2 t x v) =
       (Real.sqrt 3 / (2 * Real.pi * t ^ 2)) ^ (Module.finrank ℝ V) *
@@ -815,6 +857,7 @@ private theorem integral_slice_kineticHeatKernel_two {t : ℝ} (ht : 0 < t) (v :
         Real.exp_add]; ring_nf)
   rw [hcongr, integral_const_mul,
     GaussianFourier.integral_rexp_neg_mul_sq_norm (V := V) (by positivity)]; ring
+
 /-- Integrability of $(x, v) \mapsto H_2(t, x, v)$ on $V \times V$ for $t > 0$. -/
 theorem integrable_kineticHeatKernel_two {t : ℝ} (ht : 0 < t) :
     Integrable (fun p : V × V ↦ kineticHeatKernel 2 t p.1 p.2) volume := by
@@ -839,6 +882,7 @@ theorem integrable_kineticHeatKernel_two {t : ℝ} (ht : 0 < t) :
     rw [integral_congr_ae (Filter.Eventually.of_forall fun x ↦
       Real.norm_of_nonneg (kineticHeatKernel_two_pos ht x v).le),
       integral_slice_kineticHeatKernel_two ht v]
+
 /-- **Unit total mass of the $\alpha = 2$ Kolmogorov Gaussian kernel** on $V \times V$. -/
 theorem integral_kineticHeatKernel_two {t : ℝ} (ht : 0 < t) :
     (∫ p : V × V, kineticHeatKernel 2 t p.1 p.2) = 1 := by
@@ -868,9 +912,11 @@ $\Lambda^{\gamma}$ in dimension $d$. -/
 def fracLaplacianConst (d : ℕ) (γ : ℝ) : ℝ :=
   γ * (2 : ℝ) ^ (γ - 1) * Real.Gamma (((d : ℝ) + γ) / 2) /
     (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (1 - γ / 2))
+
 theorem fracLaplacianConst_def (d : ℕ) (γ : ℝ) :
     fracLaplacianConst d γ = γ * (2 : ℝ) ^ (γ - 1) * Real.Gamma (((d : ℝ) + γ) / 2) /
       (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (1 - γ / 2)) := by rfl
+
 /-- Strict positivity $c_{d,\gamma} > 0$ for $\gamma \in (0, 2)$. -/
 theorem fracLaplacianConst_pos (d : ℕ) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₂ : γ < 2) :
     0 < fracLaplacianConst d γ := by
@@ -879,19 +925,24 @@ theorem fracLaplacianConst_pos (d : ℕ) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₂ : 
     0 < ((d : ℝ) + γ) / 2)
   have hg₂ : 0 < Real.Gamma (1 - γ / 2) := Real.Gamma_pos_of_pos (by linarith)
   positivity
+
 /-- Explicit constant $C_{d,\gamma}$ in the $L^1$ fractional Gagliardo--Nirenberg interpolation
 inequality. -/
 def fracLaplacianInterpConst (d : ℕ) (γ : ℝ) : ℝ :=
   fracLaplacianConst d γ * (2 * Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2)) *
     ((1 - γ)⁻¹ + 2 * γ⁻¹)
+
 theorem fracLaplacianInterpConst_def (d : ℕ) (γ : ℝ) :
     fracLaplacianInterpConst d γ =
       fracLaplacianConst d γ * (2 * Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2)) *
         ((1 - γ)⁻¹ + 2 * γ⁻¹) := by rfl
+
 private def sphereArea (d : ℕ) : ℝ := 2 * Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2)
+
 private theorem sphereArea_pos {d : ℕ} (hd : 0 < d) : 0 < sphereArea d := by
   have hgd := Real.Gamma_pos_of_pos (div_pos (Nat.cast_pos.mpr hd) zero_lt_two)
   dsimp [sphereArea]; positivity
+
 /-- Strict positivity $C_{d,\gamma} > 0$ for $d \ge 1$ and $\gamma \in (0, 1)$. -/
 theorem fracLaplacianInterpConst_pos {d : ℕ} (hd : 0 < d) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
     0 < fracLaplacianInterpConst d γ := by
@@ -901,6 +952,7 @@ theorem fracLaplacianInterpConst_pos {d : ℕ} (hd : 0 < d) {γ : ℝ} (hγ₀ :
   have hsum : 0 < (1 - γ)⁻¹ + 2 * γ⁻¹ :=
     add_pos (inv_pos.mpr (sub_pos.mpr hγ₁)) (mul_pos zero_lt_two (inv_pos.mpr hγ₀))
   positivity
+
 /-- Nonnegativity $C_{d,\gamma} \ge 0$ for all $d \in \mathbb{N}$ and $\gamma \in (0, 1)$. -/
 theorem fracLaplacianInterpConst_nonneg (d : ℕ) {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
     0 ≤ fracLaplacianInterpConst d γ := by
@@ -914,9 +966,11 @@ c_{d,\gamma} \int_V \frac{u(x) - u(x - b)}{\|b\|^{d + \gamma}}\,db$ on $V$. -/
 def singularFracLaplacian (γ : ℝ) (u : V → ℝ) (x : V) : ℝ :=
   fracLaplacianConst (Module.finrank ℝ V) γ *
     ∫ b : V, (u x - u (x - b)) / ‖b‖ ^ ((Module.finrank ℝ V : ℝ) + γ)
+
 theorem singularFracLaplacian_def (γ : ℝ) (u : V → ℝ) (x : V) :
     singularFracLaplacian γ u x = fracLaplacianConst (Module.finrank ℝ V) γ *
       ∫ b : V, (u x - u (x - b)) / ‖b‖ ^ ((Module.finrank ℝ V : ℝ) + γ) := by rfl
+
 @[simp, grind =] theorem singularFracLaplacian_zero (γ : ℝ) (x : V) :
     singularFracLaplacian γ (0 : V → ℝ) x = 0 := by simp [singularFracLaplacian]
 
@@ -926,6 +980,7 @@ private theorem finrank_mul_volume_unitBall_eq [Nontrivial V] :
   rw [← MeasureTheory.Measure.toSphere_real_apply_univ, Measure.real_def,
     TauCeti.toSphere_volume_apply_univ]
   exact ENNReal.toReal_ofReal (sphereArea_pos Module.finrank_pos).le
+
 private theorem lintegral_norm_rpow_ball_eq [Nontrivial V] {γ r : ℝ} (hγ₁ : γ < 1) (hr : 0 < r) :
     (∫⁻ b : V in ball (0 : V) r, ENNReal.ofReal (‖b‖ ^ (1 - (Module.finrank ℝ V : ℝ) - γ))) =
       ENNReal.ofReal (sphereArea (Module.finrank ℝ V) * (r ^ (1 - γ) / (1 - γ))) := by
@@ -937,6 +992,7 @@ private theorem lintegral_norm_rpow_ball_eq [Nontrivial V] {γ r : ℝ} (hγ₁ 
     TauCeti.integral_norm_rpow_ball (E := V) (mu := volume) hs hr.le,
     finrank_mul_volume_unitBall_eq]
   congr 2; rw [show (d : ℝ) + (1 - (d : ℝ) - γ) = 1 - γ by ring]
+
 private theorem lintegral_norm_rpow_compl_ball_eq [Nontrivial V] {γ r : ℝ}
     (hγ₀ : 0 < γ) (hr : 0 < r) :
     (∫⁻ b : V in (ball (0 : V) r)ᶜ, ENNReal.ofReal (‖b‖ ^ (-(Module.finrank ℝ V : ℝ) - γ))) =
@@ -979,6 +1035,7 @@ private theorem lintegral_norm_rpow_compl_ball_eq [Nontrivial V] {γ r : ℝ}
       setIntegral_congr_set hIci_ae, setIntegral_congr_fun measurableSet_Ioi hpow_eq,
       integral_Ioi_rpow_of_lt (by linarith : -1 - γ < -1) hr, show -1 - γ + 1 = -γ by ring]; ring
   rw [h1d_val, nsmul_eq_mul, smul_eq_mul, ← mul_assoc, finrank_mul_volume_unitBall_eq]
+
 private theorem quasiMeasurePreserving_sub_volume :
     MeasureTheory.QuasiMeasurePreserving (fun p : V × V ↦ p.1 - p.2)
       (volume.prod volume) volume :=
@@ -987,6 +1044,7 @@ private theorem quasiMeasurePreserving_sub_volume :
       (measurable_snd.sub measurable_fst)
       (Filter.Eventually.of_forall fun b ↦ MeasureTheory.map_sub_right_eq_self volume b)).comp
       MeasureTheory.Measure.measurePreserving_swap).quasiMeasurePreserving
+
 private theorem integrable_and_norm_singularFracLaplacian_of_diff_bound
     {γ : ℝ} (hγ₀ : 0 < γ) (hγ₁ : γ < 1) {u : V → ℝ} (hu_int : Integrable u volume)
     {G : ℝ} (hG₀ : 0 ≤ G)
@@ -1155,6 +1213,7 @@ private theorem integrable_and_norm_singularFracLaplacian_of_diff_bound
                 ((1 - γ)⁻¹ * ((A / G) ^ (1 - γ) * G) + 2 * γ⁻¹ * ((A / G) ^ (-γ) * A)) := by ring
           _ = fracLaplacianInterpConst d γ * A ^ (1 - γ) * G ^ γ := by
                 rw [hr1, hr2, fracLaplacianInterpConst_def]; dsimp [sphereArea, d]; ring
+
 private theorem lintegral_sub_le_of_w1p_ae
     (U : TauCeti.W1p (volume : Measure V) ⊤ 1) {u : V → ℝ}
     (hU_val : (TauCeti.W1p.value U : V → ℝ) =ᵐ[volume] u) (b : V) :
@@ -1226,6 +1285,7 @@ theorem integrable_and_norm_singularFracLaplacian_le
   exact integrable_and_norm_singularFracLaplacian_of_diff_bound hγ₀ hγ₁ hu_int
     (integral_nonneg fun _ ↦ norm_nonneg _) fun b ↦
       hnorm_grad ▸ lintegral_sub_le_of_w1p_ae U hU_val b
+
 private theorem aestronglyMeasurable_singularFracLaplacian_slice_fst
     {γ : ℝ} (hγ₀ : 0 < γ) {w : V × V → ℝ} (hw : AEStronglyMeasurable w (volume.prod volume)) :
     AEStronglyMeasurable (fun p : V × V ↦ singularFracLaplacian γ (fun x : V ↦ w (x, p.2)) p.1)

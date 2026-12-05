@@ -71,17 +71,23 @@ theorem smulEnd_def (a : A) :
 variable {R A M}
 
 @[simp, grind =] theorem smulEnd_apply (a : A) (m : M) : smulEnd R A M a m = a • m := by rfl
+
 @[simp, grind =] theorem smulEnd_zero : smulEnd R A M (0 : A) = 0 := by ext m; simp
+
 @[simp, grind =] theorem smulEnd_one : smulEnd R A M (1 : A) = 1 := by ext m; simp
+
 @[simp, grind =] theorem smulEnd_add (a b : A) :
     smulEnd R A M (a + b) = smulEnd R A M a + smulEnd R A M b := by ext m; simp [add_smul]
+
 @[simp, grind =] theorem smulEnd_mul (a b : A) :
     smulEnd R A M (a * b) = smulEnd R A M a * smulEnd R A M b := by ext m; simp [mul_smul]
+
 @[simp, grind =] theorem smulEnd_pow (a : A) (k : ℕ) :
     smulEnd R A M (a ^ k) = smulEnd R A M a ^ k := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, pow_succ, smulEnd_mul, ih]
+
 @[simp] theorem smulEnd_smul_ring (r : R) (a : A) :
     smulEnd R A M (r • a) = r • smulEnd R A M a := by ext m; simp [smul_assoc]
 

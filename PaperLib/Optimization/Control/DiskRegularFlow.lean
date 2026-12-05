@@ -45,6 +45,7 @@ namespace Dynamics
 section OffSingularFlow
 
 private abbrev E4 := EuclideanSpace ℝ (Fin 4)
+
 private abbrev Z4 := E4 × StrongDual ℝ E4
 
 /-- Mean-value Lipschitz bound on `[a, b]` for a continuous curve with derivative bounded by `M`

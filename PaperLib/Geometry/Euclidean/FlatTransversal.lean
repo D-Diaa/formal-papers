@@ -179,47 +179,59 @@ theorem hyperplanes_eq_kFlats_pred [FiniteDimensional ℝ E] (hd : 0 < Module.fi
 
 /-- A $k$-transversal of a set family `ℱ` in `E` is a `kFlats E k`-transversal. -/
 def IsKTransversal (k : ℕ) (ℱ 𝒮 : Set (Set E)) : Prop := Set.IsTransversal ℱ (kFlats E k) 𝒮
+
 lemma isKTransversal_def {k : ℕ} {ℱ 𝒮 : Set (Set E)} :
     IsKTransversal k ℱ 𝒮 = Set.IsTransversal ℱ (kFlats E k) 𝒮 := by rfl
+
 lemma isKTransversal_iff {k : ℕ} {ℱ 𝒮 : Set (Set E)} :
     IsKTransversal k ℱ 𝒮 ↔ Set.IsTransversal ℱ (kFlats E k) 𝒮 := Iff.rfl
 
 /-- `ℱ` admits a finite $k$-transversal. -/
 def HasFiniteKTransversal (k : ℕ) (ℱ : Set (Set E)) : Prop :=
   Set.HasFiniteTransversal ℱ (kFlats E k)
+
 lemma hasFiniteKTransversal_def {k : ℕ} {ℱ : Set (Set E)} :
     HasFiniteKTransversal k ℱ = Set.HasFiniteTransversal ℱ (kFlats E k) := by rfl
+
 lemma hasFiniteKTransversal_iff {k : ℕ} {ℱ : Set (Set E)} :
     HasFiniteKTransversal k ℱ ↔ Set.HasFiniteTransversal ℱ (kFlats E k) := Iff.rfl
 
 /-- A hyperplane transversal of a set family `ℱ` in `E`. -/
 def IsHyperplaneTransversal (ℱ 𝒮 : Set (Set E)) : Prop := Set.IsTransversal ℱ (hyperplanes E) 𝒮
+
 lemma isHyperplaneTransversal_def {ℱ 𝒮 : Set (Set E)} :
     IsHyperplaneTransversal ℱ 𝒮 = Set.IsTransversal ℱ (hyperplanes E) 𝒮 := by rfl
+
 lemma isHyperplaneTransversal_iff {ℱ 𝒮 : Set (Set E)} :
     IsHyperplaneTransversal ℱ 𝒮 ↔ Set.IsTransversal ℱ (hyperplanes E) 𝒮 := Iff.rfl
 
 /-- `ℱ` admits a finite hyperplane transversal. -/
 def HasFiniteHyperplaneTransversal (ℱ : Set (Set E)) : Prop :=
   Set.HasFiniteTransversal ℱ (hyperplanes E)
+
 lemma hasFiniteHyperplaneTransversal_def {ℱ : Set (Set E)} :
     HasFiniteHyperplaneTransversal ℱ = Set.HasFiniteTransversal ℱ (hyperplanes E) := by rfl
+
 lemma hasFiniteHyperplaneTransversal_iff {ℱ : Set (Set E)} :
     HasFiniteHyperplaneTransversal ℱ ↔ Set.HasFiniteTransversal ℱ (hyperplanes E) := Iff.rfl
 
 /-- A family `ℱ` of sets in `E` is a $k$-collection if it does not admit a finite
 $k$-transversal. -/
 def IsKCollection (k : ℕ) (ℱ : Set (Set E)) : Prop := ¬ HasFiniteKTransversal k ℱ
+
 lemma isKCollection_def {k : ℕ} {ℱ : Set (Set E)} :
     IsKCollection k ℱ = ¬ HasFiniteKTransversal k ℱ := by rfl
+
 lemma isKCollection_iff {k : ℕ} {ℱ : Set (Set E)} :
     IsKCollection k ℱ ↔ ¬ HasFiniteKTransversal k ℱ := Iff.rfl
 
 /-- A family `ℱ` of sets in `E` is a hyperplane collection if it does not admit a finite
 hyperplane transversal. -/
 def IsHyperplaneCollection (ℱ : Set (Set E)) : Prop := ¬ HasFiniteHyperplaneTransversal ℱ
+
 lemma isHyperplaneCollection_def {ℱ : Set (Set E)} :
     IsHyperplaneCollection ℱ = ¬ HasFiniteHyperplaneTransversal ℱ := by rfl
+
 lemma isHyperplaneCollection_iff {ℱ : Set (Set E)} :
     IsHyperplaneCollection ℱ ↔ ¬ HasFiniteHyperplaneTransversal ℱ := Iff.rfl
 

@@ -82,7 +82,7 @@ open PaperLib.GaloisLatticeReduction PaperLib.PolarizedAdjointInvolution
 
 universe u
 
-/-! ### Section 1: Cohomological Parity Splitting & Restriction Compatibility -/
+/-! ### Section 1: Polarized Adjoint Inclusion and Projection Morphisms -/
 
 section CohomologyParitySplitting
 
@@ -650,7 +650,7 @@ theorem det_polarizedDeformation_eq {K : Type u} [Field K] (h2 : (2 : K) ≠ 0)
 
 end FirstOrderDeformations
 
-/-! ### Section 3: Unramified Cohomology, Sah's Lemma & Eigenvalue-Separated Local Vanishing -/
+/-! ### Section 3: Invariant Subrepresentations, Sah's Lemma & Spectral Eigenvalue Disjointness -/
 
 section LocalUnramifiedVanishing
 

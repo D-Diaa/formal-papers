@@ -50,8 +50,10 @@ private lemma mapEquiv_trans_eq {α β γ : Type*} (M : Matroid α) (f : α ≃ 
     M.mapEquiv (f.trans g) = (M.mapEquiv f).mapEquiv g :=
   ext_indep (by simp [Equiv.coe_trans, Set.image_comp]) fun _ _ ↦ by
     rw [mapEquiv_indep_iff, mapEquiv_indep_iff, mapEquiv_indep_iff, ← Set.image_comp]; rfl
+
 private lemma mapEquiv_dual_eq {α β : Type*} (M : Matroid α) (f : α ≃ β) :
     (M.mapEquiv f)✶ = M✶.mapEquiv f := by rw [mapEquiv_eq_map, mapEquiv_eq_map, map_dual]
+
 private lemma mapEquiv_restrict_eq {α β : Type*} (M : Matroid α) (R : Set α) (f : α ≃ β) :
     (M ↾ R).mapEquiv f = (M.mapEquiv f) ↾ (f '' R) :=
   ext_indep (by simp) fun I _ ↦ by
@@ -59,6 +61,7 @@ private lemma mapEquiv_restrict_eq {α β : Type*} (M : Matroid α) (R : Set α)
     refine and_congr_right fun _ ↦
       ⟨fun h y hy ↦ ⟨f.symm y, h (mem_image_of_mem f.symm hy), f.apply_symm_apply y⟩, fun h ↦ by
         rintro _ ⟨y, hy, rfl⟩; obtain ⟨x, hxR, hfx⟩ := h hy; rwa [← hfx, f.symm_apply_apply]⟩
+
 private lemma mapEquiv_isMinor {α β : Type*} {M N : Matroid α} (h : N ≤m M) (f : α ≃ β) :
     N.mapEquiv f ≤m M.mapEquiv f := by
   obtain ⟨C, D, rfl⟩ := h
@@ -69,6 +72,7 @@ private lemma mapEquiv_isMinor {α β : Type*} {M N : Matroid α} (h : N ≤m M)
     fun K X ↦ by rw [← dual_delete_dual, ← dual_delete_dual, mapEquiv_dual_eq, ← mapEquiv_dual_eq,
       hdel]
   rw [hdel, hcon]; exact contract_delete_isMinor _ _ _
+
 private lemma mapEquiv_eRk_image {α β : Type*} (M : Matroid α) (f : α ≃ β) (X : Set α) :
     (M.mapEquiv f).eRk (f '' X) = M.eRk X := by
   obtain ⟨I, hI⟩ := M.exists_isBasis' X
@@ -77,6 +81,7 @@ private lemma mapEquiv_eRk_image {α β : Type*} (M : Matroid α) (f : α ≃ β
       mapEquiv_isBasis_iff, Equiv.symm_image_image, Equiv.symm_image_image]
     exact hI.isBasis_inter_ground
   rw [← hI'.encard_eq_eRk, ← hI.encard_eq_eRk, f.injective.encard_image]
+
 private lemma isRestriction_isMinor {α : Type*} {M N : Matroid α} (h : N ≤r M) : N ≤m M := by
   obtain ⟨D, -, rfl⟩ := h.exists_eq_delete; simpa using contract_delete_isMinor M ∅ D
 
@@ -93,15 +98,19 @@ private noncomputable def swapDisjointEquiv {α : Type*} {A B : Set α} (hAB : D
       · simp [hx, hy, (e.symm ⟨x, hy⟩).2]
       · simp [hx, hy]
   exact ⟨g, g, hinv, hinv⟩
+
 private lemma swapDisjointEquiv_apply_left {α : Type*} {A B : Set α} (hAB : Disjoint A B)
     (e : A ≃ B) {x : α} (hx : x ∈ A) : swapDisjointEquiv hAB e x = (e ⟨x, hx⟩).1 := by
   classical simp [swapDisjointEquiv, hx]
+
 private lemma swapDisjointEquiv_apply_right {α : Type*} {A B : Set α} (hAB : Disjoint A B)
     (e : A ≃ B) {y : α} (hy : y ∈ B) : swapDisjointEquiv hAB e y = (e.symm ⟨y, hy⟩).1 := by
   classical simp [swapDisjointEquiv, hAB.notMem_of_mem_right hy, hy]
+
 private lemma swapDisjointEquiv_apply_of_notMem {α : Type*} {A B : Set α} (hAB : Disjoint A B)
     (e : A ≃ B) {x : α} (hxA : x ∉ A) (hxB : x ∉ B) : swapDisjointEquiv hAB e x = x := by
   classical simp [swapDisjointEquiv, hxA, hxB]
+
 private lemma Iso.image_singleton_eq {α β : Type*} {M : Matroid α} {N : Matroid β} (e : M.Iso N)
     {x : α} (hx : x ∈ M.E) : e.image {x} = {(e.toEquiv ⟨x, hx⟩ : β)} := by
   ext y; simp only [Iso.image_def, mem_image, mem_preimage, mem_singleton_iff, Subtype.exists]
@@ -120,24 +129,37 @@ variable {α β : Type*} {M : Matroid α} {N : Matroid β} {e f g : α} {R : Set
 singleton closure (`M.closure {e} = M.closure {f}`). -/
 def Parallel (M : Matroid α) (e f : α) : Prop :=
   M.IsNonloop e ∧ M.IsNonloop f ∧ M.closure {e} = M.closure {f}
+
 lemma parallel_def (M : Matroid α) (e f : α) :
     M.Parallel e f ↔ M.IsNonloop e ∧ M.IsNonloop f ∧ M.closure {e} = M.closure {f} := Iff.rfl
+
 lemma Parallel.isNonloop_left (h : M.Parallel e f) : M.IsNonloop e := h.1
+
 lemma Parallel.isNonloop_right (h : M.Parallel e f) : M.IsNonloop f := h.2.1
+
 lemma Parallel.closure_eq (h : M.Parallel e f) : M.closure {e} = M.closure {f} := h.2.2
+
 lemma Parallel.mem_ground_left (h : M.Parallel e f) : e ∈ M.E := h.1.mem_ground
+
 lemma Parallel.mem_ground_right (h : M.Parallel e f) : f ∈ M.E := h.2.1.mem_ground
+
 lemma IsNonloop.parallel_refl (he : M.IsNonloop e) : M.Parallel e e := ⟨he, he, rfl⟩
+
 @[simp, grind =] lemma parallel_self_iff : M.Parallel e e ↔ M.IsNonloop e :=
   ⟨Parallel.isNonloop_left, IsNonloop.parallel_refl⟩
+
 @[symm] lemma Parallel.symm (h : M.Parallel e f) : M.Parallel f e := ⟨h.2.1, h.1, h.2.2.symm⟩
+
 lemma parallel_comm : M.Parallel e f ↔ M.Parallel f e := ⟨Parallel.symm, Parallel.symm⟩
+
 @[trans] lemma Parallel.trans (h₁ : M.Parallel e f) (h₂ : M.Parallel f g) : M.Parallel e g :=
   ⟨h₁.1, h₂.2.1, h₁.2.2.trans h₂.2.2⟩
+
 lemma parallel_iff_mem_closure :
     M.Parallel e f ↔ M.IsNonloop e ∧ M.IsNonloop f ∧ f ∈ M.closure {e} :=
   ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2 ▸ M.mem_closure_self f h.2.1.mem_ground⟩,
    fun ⟨he, hf, hm⟩ ↦ ⟨he, hf, (hf.closure_eq_of_mem_closure hm).symm⟩⟩
+
 lemma parallel_iff_isCircuit_of_ne (hne : e ≠ f) : M.Parallel e f ↔ M.IsCircuit {e, f} := by
   refine ⟨fun h ↦ (h.1.closure_eq_closure_iff_isCircuit_of_ne hne).mp h.2.2, fun hC ↦ ?_⟩
   have hnt : ({e, f} : Set α).Nontrivial := ⟨e, mem_insert e _, f, mem_insert_of_mem e rfl, hne⟩
@@ -163,6 +185,7 @@ theorem parallel_iff_rk : M.Parallel e f ↔ M.rk {e} = 1 ∧ M.rk {f} = 1 ∧ M
   have h2 := cast_rk_eq (M.isRkFinite_of_finite (finite_singleton f))
   have h3 := cast_rk_eq (M.isRkFinite_of_finite ((finite_singleton f).insert e))
   rw [heRk, ← h1, ← h2, ← h3, ← Nat.cast_one (R := ℕ∞)]; simp only [Nat.cast_inj]
+
 lemma Parallel.eq_of_simple [M.Simple] (h : M.Parallel e f) : e = f :=
   by_contra fun hne ↦ ((parallel_iff_isCircuit_of_ne hne).mp h).not_indep
     (pair_indep h.mem_ground_left h.mem_ground_right)
@@ -179,6 +202,7 @@ theorem simple_iff_loopless_and_forall_parallel_eq :
   · exact by_contra fun hnot ↦ heq (hpar ⟨M.isNonloop_of_loopless he, M.isNonloop_of_loopless hf,
       ((M.isNonloop_of_loopless he).closure_eq_closure_iff_eq_or_dep
         (M.isNonloop_of_loopless hf)).mpr (Or.inr hnot)⟩)
+
 lemma restrict_parallel_iff (hR : R ⊆ M.E) :
     (M ↾ R).Parallel e f ↔ e ∈ R ∧ f ∈ R ∧ M.Parallel e f := by
   rw [parallel_iff_mem_closure, parallel_iff_mem_closure, restrict_isNonloop_iff,
@@ -204,14 +228,20 @@ theorem Iso.parallel_iff (e : M.Iso N) {x y : α} (hx : x ∈ M.E) (hy : y ∈ M
 
 /-- The parallel class of an element `e` in `M`: `{f | M.Parallel e f}`. -/
 def parallelClass (M : Matroid α) (e : α) : Set α := {f | M.Parallel e f}
+
 lemma parallelClass_def (M : Matroid α) (e : α) : M.parallelClass e = {f | M.Parallel e f} := rfl
+
 @[simp, grind =] lemma mem_parallelClass_iff : f ∈ M.parallelClass e ↔ M.Parallel e f := Iff.rfl
+
 lemma parallelClass_subset_ground (M : Matroid α) (e : α) : M.parallelClass e ⊆ M.E :=
   fun _ hf ↦ hf.mem_ground_right
+
 lemma parallelClass_eq_empty_of_not_isNonloop (he : ¬ M.IsNonloop e) : M.parallelClass e = ∅ :=
   eq_empty_of_forall_notMem fun _ hf ↦ he hf.isNonloop_left
+
 lemma Parallel.parallelClass_eq (h : M.Parallel e f) : M.parallelClass e = M.parallelClass f :=
   Set.ext fun _ ↦ ⟨h.symm.trans, h.trans⟩
+
 @[simp] lemma parallelClass_eq_singleton_of_simple [M.Simple] (he : e ∈ M.E) :
     M.parallelClass e = {e} := Set.ext fun _ ↦
   ⟨fun h ↦ h.eq_of_simple.symm, fun h ↦ h ▸ (M.isNonloop_of_loopless he).parallel_refl⟩
@@ -243,6 +273,7 @@ private lemma Indep.of_parallel {I J : Set α} (hI : M.Indep I)
     obtain ⟨_, y, hyB, hxy⟩ := h ▸ hxK
     exact hy₀B (hJsimple (hB.subset hyB) hy₀J (hxy.symm.trans hx₀y₀) ▸ hyB)⟩
   exact hI.notMem_closure_sdiff_of_mem hx₀I (M.closure_mono hKsub hx₀_cl)
+
 private lemma mapEquiv_eq_self_of_parallel {σ : Equiv.Perm α}
     (hσ : ∀ a : α, σ a = a ∨ M.Parallel a (σ a)) : M.mapEquiv σ = M := by
   have hσ_symm : ∀ a : α, σ.symm a = a ∨ M.Parallel a (σ.symm a) := fun a ↦
@@ -269,12 +300,16 @@ private lemma mapEquiv_eq_self_of_parallel {σ : Equiv.Perm α}
 point flat `M.closure {e}` (`M.IsNonloop e`). -/
 noncomputable def simplifyGround (M : Matroid α) : Set α :=
   {x | ∃ (F : Set α) (h : ∃ e, M.IsNonloop e ∧ M.closure {e} = F), x = Classical.choose h}
+
 lemma simplifyGround_def (M : Matroid α) : M.simplifyGround =
     {x | ∃ (F : Set α) (h : ∃ e, M.IsNonloop e ∧ M.closure {e} = F), x = Classical.choose h} := rfl
+
 lemma isNonloop_of_mem_simplifyGround {x : α} (hx : x ∈ M.simplifyGround) : M.IsNonloop x := by
   obtain ⟨_, h, rfl⟩ := hx; exact (Classical.choose_spec h).1
+
 lemma simplifyGround_subset (M : Matroid α) : M.simplifyGround ⊆ M.E :=
   fun _ hx ↦ (isNonloop_of_mem_simplifyGround hx).mem_ground
+
 lemma eq_of_mem_simplifyGround_of_parallel {x y : α} (hx : x ∈ M.simplifyGround)
     (hy : y ∈ M.simplifyGround) (hxy : M.Parallel x y) : x = y := by
   obtain ⟨Fx, hFx, rfl⟩ := hx; obtain ⟨Fy, hFy, rfl⟩ := hy
@@ -286,12 +321,15 @@ private noncomputable def simplifyRep (M : Matroid α) (e : α) : α := by
   classical
   exact if h : M.IsNonloop e then Classical.choose
     (show ∃ a, M.IsNonloop a ∧ M.closure {a} = M.closure {e} from ⟨e, h, rfl⟩) else e
+
 private lemma simplifyRep_eq {e : α} (he : M.IsNonloop e) :
     M.simplifyRep e = Classical.choose
       (show ∃ a, M.IsNonloop a ∧ M.closure {a} = M.closure {e} from ⟨e, he, rfl⟩) := by
   classical simp only [simplifyRep, he, ↓reduceDIte]
+
 private lemma simplifyRep_mem {e : α} (he : M.IsNonloop e) :
     M.simplifyRep e ∈ M.simplifyGround := ⟨M.closure {e}, ⟨e, he, rfl⟩, M.simplifyRep_eq he⟩
+
 private lemma simplifyRep_parallel {e : α} (he : M.IsNonloop e) :
     M.Parallel e (M.simplifyRep e) :=
   let hspec := Classical.choose_spec
@@ -300,11 +338,16 @@ private lemma simplifyRep_parallel {e : α} (he : M.IsNonloop e) :
 
 /-- The *simplification* of a matroid `M`, obtained by restricting `M` to `M.simplifyGround`. -/
 noncomputable def simplify (M : Matroid α) : Matroid α := M ↾ M.simplifyGround
+
 lemma simplify_def (M : Matroid α) : M.simplify = M ↾ M.simplifyGround := rfl
+
 @[simp] lemma simplify_ground (M : Matroid α) : M.simplify.E = M.simplifyGround := rfl
+
 lemma simplify_ground_subset (M : Matroid α) : M.simplify.E ⊆ M.E := M.simplifyGround_subset
+
 lemma simplify_isRestriction (M : Matroid α) : M.simplify ≤r M :=
   restrict_isRestriction M M.simplifyGround M.simplifyGround_subset
+
 lemma simplify_isMinor (M : Matroid α) : M.simplify ≤m M :=
   isRestriction_isMinor M.simplify_isRestriction
 
@@ -318,10 +361,13 @@ theorem simplify_simple (M : Matroid α) : M.simplify.Simple := by
 
 /-- Instance form of `Matroid.simplify_simple`. -/
 instance instSimpleSimplify (M : Matroid α) : M.simplify.Simple := M.simplify_simple
+
 lemma simplify_finite (M : Matroid α) [M.Finite] : M.simplify.Finite :=
   M.simplify_isRestriction.finite
+
 /-- Instance form of `Matroid.simplify_finite`. -/
 instance instFiniteSimplify (M : Matroid α) [M.Finite] : M.simplify.Finite := M.simplify_finite
+
 /-- Instance form of finite-rank preservation under simplification. -/
 instance instRankFiniteSimplify (M : Matroid α) [RankFinite M] : RankFinite M.simplify :=
   M.simplify_isRestriction.rankFinite
@@ -377,12 +423,14 @@ theorem simplify_isIso_of_simple_subset {T : Set α} (hTE : T ⊆ M.E) (hTsimple
           exact ⟨(f x).1, ⟨f x, mem_image_of_mem f hxI, rfl⟩,
             (M.simplifyRep_parallel (hTnl x.1 x.2)).symm⟩)
       (fun _ _ h₁ h₂ hp ↦ hTuniq (hIT h₁) (hIT h₂) hp)⟩
+
 private lemma Iso.simple_of_iso {γ δ : Type*} {K : Matroid γ} {L : Matroid δ}
     (g : K.Iso L) [K.Simple] : L.Simple :=
   ⟨fun I hIE hI ↦ by
     rw [← g.image_symm_image hIE, g.indep_image_iff (g.symm.image_subset_ground I)]
     exact K.indep_of_encard_le_two (g.symm.image_subset_ground I)
       (by rwa [g.symm.encard_image hIE])⟩
+
 private lemma Iso.simple_iff (e : M.Iso N) : M.Simple ↔ N.Simple :=
   ⟨fun _ ↦ e.simple_of_iso, fun _ ↦ e.symm.simple_of_iso⟩
 
@@ -501,8 +549,10 @@ theorem hasIsoMinor_simplify_iff_of_simple [N.Simple] :
 /-- Every canonical uniform matroid `unif r n` with `2 ≤ r` is simple. -/
 theorem unif_simple_of_two_le {r n : ℕ} (hr : 2 ≤ r) : (unif r n).Simple :=
   ⟨fun _ hIE hI ↦ unifOn_indep_iff.mpr ⟨hIE, hI.trans (by exact_mod_cast hr)⟩⟩
+
 /-- Instance form of simplicity of `unif 2 4`. -/
 instance instSimpleUnifTwoFour : (unif 2 4).Simple := unif_simple_of_two_le le_rfl
+
 /-- The four-point line `unif 2 4` ($U_{2,4}$) is simple. -/
 theorem unif_two_four_simple : (unif 2 4).Simple := inferInstance
 
@@ -524,6 +574,7 @@ theorem isBinary_disjointSum_iff {M₁ M₂ : Matroid α} (h : Disjoint M₁.E M
     disjointSum_restrict_right M₁ M₂ h ▸
       hsum.restrict (disjointSum_ground_eq.symm ▸ subset_union_right)⟩,
    fun ⟨h₁, h₂⟩ ↦ h₁.disjointSum h h₂⟩
+
 private lemma disjointSum_delete (M₁ M₂ : Matroid α) (h : Disjoint M₁.E M₂.E) (D : Set α) :
     (M₁.disjointSum M₂ h) ＼ D =
       (M₁ ＼ D).disjointSum (M₂ ＼ D) (h.mono sdiff_subset sdiff_subset) := by
@@ -542,6 +593,7 @@ private lemma disjointSum_delete (M₁ M₂ : Matroid α) (h : Disjoint M₁.E M
     rw [h1, sdiff_eq_left.mpr (hID.mono_left inter_subset_left)] at hM₁
     rw [h2, sdiff_eq_left.mpr (hID.mono_left inter_subset_left)] at hM₂
     exact ⟨⟨hM₁, hM₂, hsub.trans sdiff_subset⟩, hID⟩
+
 private lemma disjointSum_eq_left_of_right_empty (M₁ M₂ : Matroid α) (h : Disjoint M₁.E M₂.E)
     (hE : M₂.E = ∅) : M₁.disjointSum M₂ h = M₁ :=
   ext_indep (by simp [hE]) fun I hI ↦ by
@@ -613,21 +665,29 @@ variable {α β : Type*} {M : Matroid α} {N : Matroid β} {x y z : α} {S T X A
 automorphism of `M`. -/
 def IsClone (M : Matroid α) (x y : α) : Prop :=
   x ∈ M.E ∧ y ∈ M.E ∧ @Matroid.mapEquiv _ _ M (@Equiv.swap α (Classical.decEq α) x y) = M
+
 lemma isClone_def [DecidableEq α] (M : Matroid α) (x y : α) :
     M.IsClone x y ↔ x ∈ M.E ∧ y ∈ M.E ∧ M.mapEquiv (Equiv.swap x y) = M := by
   have hdec : Classical.decEq α = ‹DecidableEq α› := Subsingleton.elim _ _
   dsimp only [IsClone]; rw [hdec]
+
 lemma IsClone.mem_ground_left (h : M.IsClone x y) : x ∈ M.E := h.1
+
 lemma IsClone.mem_ground_right (h : M.IsClone x y) : y ∈ M.E := h.2.1
+
 lemma IsClone.mapEquiv_swap [DecidableEq α] (h : M.IsClone x y) :
     M.mapEquiv (Equiv.swap x y) = M := ((isClone_def M x y).mp h).2.2
+
 lemma isClone_refl (hx : x ∈ M.E) : M.IsClone x x := by
   classical rw [isClone_def, Equiv.swap_self]
   exact ⟨hx, hx, ext_indep (by simp) fun _ _ ↦ by simp⟩
+
 @[simp, grind =] lemma isClone_self_iff : M.IsClone x x ↔ x ∈ M.E :=
   ⟨IsClone.mem_ground_left, isClone_refl⟩
+
 @[symm] lemma IsClone.symm (h : M.IsClone x y) : M.IsClone y x := by
   classical rw [isClone_def, Equiv.swap_comm]; exact ⟨h.2.1, h.1, h.mapEquiv_swap⟩
+
 lemma isClone_comm : M.IsClone x y ↔ M.IsClone y x := ⟨IsClone.symm, IsClone.symm⟩
 
 /-- Transitivity of `Matroid.IsClone`. -/
@@ -645,26 +705,32 @@ lemma isClone_comm : M.IsClone x y ↔ M.IsClone y x := ⟨IsClone.symm, IsClone
     ext a; simp only [Equiv.trans_apply, Equiv.swap_apply_def]; split_ifs <;> simp_all
   rw [hcomp, mapEquiv_trans_eq, mapEquiv_trans_eq, h₁.mapEquiv_swap, h₂.mapEquiv_swap,
     h₁.mapEquiv_swap]
+
 lemma IsClone.rk_swap [DecidableEq α] (h : M.IsClone x y) (X : Set α) :
     M.rk (Equiv.swap x y '' X) = M.rk X := by
   have h1 := mapEquiv_eRk_image M (Equiv.swap x y) X; rw [h.mapEquiv_swap] at h1
   rw [rk_def, rk_def, h1]
+
 lemma IsClone.dual (h : M.IsClone x y) : M✶.IsClone x y := by
   classical
   rw [isClone_def, dual_ground, ← mapEquiv_dual_eq, h.mapEquiv_swap]; exact ⟨h.1, h.2.1, rfl⟩
+
 @[simp] lemma dual_isClone_iff : M✶.IsClone x y ↔ M.IsClone x y :=
   ⟨fun h ↦ by simpa using h.dual, IsClone.dual⟩
+
 private lemma swap_image_eq_self_of_mem [DecidableEq α] {x y : α} {R : Set α}
     (hx : x ∈ R) (hy : y ∈ R) : Equiv.swap x y '' R = R := by
   have hmem : ∀ a ∈ R, Equiv.swap x y a ∈ R := fun a ha ↦ by
     rw [Equiv.swap_apply_def]; split_ifs <;> assumption
   exact Set.ext fun a ↦ ⟨fun ⟨b, hb, hab⟩ ↦ hab ▸ hmem b hb,
     fun ha ↦ ⟨Equiv.swap x y a, hmem a ha, Equiv.swap_apply_self _ _ _⟩⟩
+
 lemma IsClone.restrict (h : M.IsClone x y) (hx : x ∈ R) (hy : y ∈ R) : (M ↾ R).IsClone x y := by
   classical
   rw [isClone_def, restrict_ground_eq, mapEquiv_restrict_eq, h.mapEquiv_swap,
     swap_image_eq_self_of_mem hx hy]
   exact ⟨hx, hy, rfl⟩
+
 private lemma Iso.isClone_of_iso {γ δ : Type*} {K : Matroid γ} {L : Matroid δ}
     (g : K.Iso L) {a b : γ} (ha : a ∈ K.E) (hb : b ∈ K.E) (hcl : K.IsClone a b) :
     L.IsClone (g.toEquiv ⟨a, ha⟩ : δ) (g.toEquiv ⟨b, hb⟩ : δ) := by
@@ -708,24 +774,34 @@ theorem Iso.isClone_iff (e : M.Iso N) (hx : x ∈ M.E) (hy : y ∈ M.E) :
 /-- A subset `S ⊆ M.E` is a *clone set* of `M` if every pair in `S` are clones in `M`. -/
 def IsCloneSet (M : Matroid α) (S : Set α) : Prop :=
   S ⊆ M.E ∧ ∀ ⦃x y⦄, x ∈ S → y ∈ S → M.IsClone x y
+
 lemma isCloneSet_def (M : Matroid α) (S : Set α) :
     M.IsCloneSet S ↔ S ⊆ M.E ∧ ∀ ⦃x y⦄, x ∈ S → y ∈ S → M.IsClone x y := Iff.rfl
+
 lemma IsCloneSet.subset_ground (hS : M.IsCloneSet S) : S ⊆ M.E := hS.1
+
 lemma IsCloneSet.subset (hS : M.IsCloneSet S) (hTS : T ⊆ S) : M.IsCloneSet T :=
   ⟨hTS.trans hS.1, fun _ _ hx hy ↦ hS.2 (hTS hx) (hTS hy)⟩
+
 @[simp] lemma isCloneSet_empty (M : Matroid α) : M.IsCloneSet ∅ :=
   ⟨empty_subset _, fun _ _ hx ↦ False.elim hx⟩
+
 @[simp] lemma isCloneSet_singleton_iff : M.IsCloneSet {x} ↔ x ∈ M.E :=
   ⟨fun h ↦ h.1 rfl, fun hx ↦ ⟨singleton_subset_iff.mpr hx, fun _ _ ha hb ↦ by
     rw [mem_singleton_iff.mp ha, mem_singleton_iff.mp hb]; exact isClone_refl hx⟩⟩
+
 lemma IsCloneSet.dual (hS : M.IsCloneSet S) : M✶.IsCloneSet S :=
   ⟨hS.1, fun _ _ hx hy ↦ (hS.2 hx hy).dual⟩
+
 @[simp] lemma dual_isCloneSet_iff : M✶.IsCloneSet S ↔ M.IsCloneSet S :=
   ⟨fun h ↦ by simpa using h.dual, IsCloneSet.dual⟩
+
 lemma IsCloneSet.restrict (hS : M.IsCloneSet S) (hSR : S ⊆ R) : (M ↾ R).IsCloneSet S :=
   ⟨hSR, fun _ _ hx hy ↦ (hS.2 hx hy).restrict (hSR hx) (hSR hy)⟩
+
 lemma IsCloneSet.delete (hS : M.IsCloneSet S) (hdisj : Disjoint S D) : (M ＼ D).IsCloneSet S := by
   rw [delete_eq_restrict]; exact hS.restrict (subset_sdiff.mpr ⟨hS.1, hdisj⟩)
+
 lemma IsCloneSet.contract (hS : M.IsCloneSet S) (hdisj : Disjoint S C) : (M ／ C).IsCloneSet S := by
   rw [← dual_delete_dual]; exact (hS.dual.delete hdisj).dual
 
@@ -817,6 +893,7 @@ universe u
 -/
 def IsMinorClosedClass (C : ∀ {γ : Type u}, Matroid γ → Prop) : Prop :=
   ∀ {γ δ : Type u} {M : Matroid γ} {N : Matroid δ}, M.HasIsoMinor N → C M → C N
+
 lemma isMinorClosedClass_def (C : ∀ {γ : Type u}, Matroid γ → Prop) :
     IsMinorClosedClass C ↔
       ∀ {γ δ : Type u} {M : Matroid γ} {N : Matroid δ}, M.HasIsoMinor N → C M → C N := Iff.rfl
@@ -825,6 +902,7 @@ lemma isMinorClosedClass_def (C : ∀ {γ : Type u}, Matroid γ → Prop) :
 every finite matroid `M`. -/
 def IsDualClosedClass (C : ∀ {γ : Type u}, Matroid γ → Prop) : Prop :=
   ∀ {γ : Type u} {M : Matroid γ}, M.Finite → C M → C M✶
+
 lemma isDualClosedClass_def (C : ∀ {γ : Type u}, Matroid γ → Prop) :
     IsDualClosedClass C ↔ ∀ {γ : Type u} {M : Matroid γ}, M.Finite → C M → C M✶ := Iff.rfl
 
@@ -832,11 +910,14 @@ lemma isDualClosedClass_def (C : ∀ {γ : Type u}, Matroid γ → Prop) :
 `M' ≤m N` (`M' ≠ N`) belongs to `C`. -/
 def IsExcludedMinorOf (C : ∀ {γ : Type u}, Matroid γ → Prop) {γ : Type u} (N : Matroid γ) : Prop :=
   ¬ C N ∧ ∀ ⦃M' : Matroid γ⦄, M' ≤m N → M' ≠ N → C M'
+
 lemma isExcludedMinorOf_def (C : ∀ {γ : Type u}, Matroid γ → Prop) {γ : Type u} (N : Matroid γ) :
     IsExcludedMinorOf C N ↔ ¬ C N ∧ ∀ ⦃M' : Matroid γ⦄, M' ≤m N → M' ≠ N → C M' := Iff.rfl
+
 lemma IsMinorClosedClass.iff_of_isIso {C : ∀ {γ : Type u}, Matroid γ → Prop}
     (hC : IsMinorClosedClass C) {γ δ : Type u} {M : Matroid γ} {N : Matroid δ} (h : M.IsIso N) :
     C M ↔ C N := ⟨hC h.hasIsoMinor, hC h.symm.hasIsoMinor⟩
+
 lemma IsMinorClosedClass.of_isMinor {C : ∀ {γ : Type u}, Matroid γ → Prop}
     (hC : IsMinorClosedClass C) {γ : Type u} {M N : Matroid γ} (hNM : N ≤m M) (hM : C M) : C N :=
   hC hNM.hasIsoMinor hM

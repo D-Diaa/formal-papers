@@ -294,11 +294,13 @@ theorem mul_neg_equiv (x y : PGame.{u}) : (x * (-y)).Equiv (-(x * y)) :=
 private theorem tripleOptionRel_wf :
     WellFounded (Prod.Lex (IsOption : PGame.{u} → _ → Prop) (Prod.Lex IsOption IsOption)) :=
   WellFounded.prod_lex isOption_wf (WellFounded.prod_lex isOption_wf isOption_wf)
+
 private def prodSumLeftEquiv (α β γ : Type u) : α × (β ⊕ γ) ≃ (α × β) ⊕ (α × γ) where
   toFun | (a, .inl b) => .inl (a, b) | (a, .inr c) => .inr (a, c)
   invFun | .inl (a, b) => (a, .inl b) | .inr (a, c) => (a, .inr c)
   left_inv := by rintro ⟨_, _ | _⟩ <;> rfl
   right_inv := by rintro (_ | _) <;> rfl
+
 private def sumFourSwapEquiv (α β γ δ : Type u) : (α ⊕ β) ⊕ (γ ⊕ δ) ≃ (α ⊕ γ) ⊕ (β ⊕ δ) where
   toFun
     | .inl (.inl a) => .inl (.inl a) | .inl (.inr b) => .inr (.inl b)
@@ -308,16 +310,19 @@ private def sumFourSwapEquiv (α β γ δ : Type u) : (α ⊕ β) ⊕ (γ ⊕ δ
     | .inr (.inl b) => .inl (.inr b) | .inr (.inr d) => .inr (.inr d)
   left_inv := by rintro ((_ | _) | (_ | _)) <;> rfl
   right_inv := by rintro ((_ | _) | (_ | _)) <;> rfl
+
 private def prodSumRightEquiv (α β γ : Type u) : (α ⊕ β) × γ ≃ (α × γ) ⊕ (β × γ) where
   toFun | (.inl a, c) => .inl (a, c) | (.inr b, c) => .inr (b, c)
   invFun | .inl (a, c) => (.inl a, c) | .inr (b, c) => (.inr b, c)
   left_inv := by rintro ⟨_ | _, _⟩ <;> rfl
   right_inv := by rintro (_ | _) <;> rfl
+
 private theorem distrib_game_cancel {a b d a' b' c₁ c₂ d' : PGame.{u}}
     (ha : a.Equiv (a' + c₁)) (hb : b.Equiv (b' + c₂)) (hd : d.Equiv (d' + c₁)) :
     (a + b - d).Equiv ((a' + b' - d') + c₂) := by
   rw [← Game.mk_eq_mk] at ha hb hd ⊢; simp only [Game.mk_add, Game.mk_sub] at ha hb hd ⊢
   rw [ha, hb, hd]; abel
+
 private theorem distrib_game_cancel_left {a b d a' b' c₁ c₂ d' : PGame.{u}}
     (ha : a.Equiv (c₁ + a')) (hb : b.Equiv (c₂ + b')) (hd : d.Equiv (c₁ + d')) :
     (a + b - d).Equiv (c₂ + (a' + b' - d')) := by
@@ -400,6 +405,7 @@ private theorem assoc_move_step {x₁ x₂ y₁ y₂ z₁ z₂ : PGame.{u}}
   have eR1 := hR x₁ (y₁ * z₂) (y₂ * z₁) (y₁ * z₁); have eR2 := hR x₂ (y₁ * z₂) (y₂ * z₁) (y₁ * z₁)
   rw [← Game.mk_eq_mk] at eL eR1 eR2 ⊢; simp only [Game.mk_add, Game.mk_sub] at eL eR1 eR2 ⊢
   rw [eL, eR1, eR2]; abel
+
 private noncomputable def assocCoreEquiv (A B C D E F : Type u) :
     ((A × C ⊕ B × D) × E) ⊕ ((A × D ⊕ B × C) × F) ≃
       (A × (C × E ⊕ D × F)) ⊕ (B × (C × F ⊕ D × E)) :=
@@ -411,6 +417,7 @@ private noncomputable def assocCoreEquiv (A B C D E F : Type u) :
       (_root_.Equiv.sumCongr (prodSumLeftEquiv A (C × E) (D × F)).symm
         ((prodSumLeftEquiv B (D × E) (C × F)).symm.trans
           ((_root_.Equiv.refl B).prodCongr (_root_.Equiv.sumComm (D × E) (C × F))))))
+
 private noncomputable def assocLeftEquiv (x y z : PGame.{u}) :
     ((x * y) * z).LeftMoves ≃ (x * (y * z)).LeftMoves :=
   toLeftMovesMul.trans ((_root_.Equiv.sumCongr
@@ -421,6 +428,7 @@ private noncomputable def assocLeftEquiv (x y z : PGame.{u}) :
       ((_root_.Equiv.refl x.LeftMoves).prodCongr (@toLeftMovesMul y z).symm)
       ((_root_.Equiv.refl x.RightMoves).prodCongr (@toRightMovesMul y z).symm)).trans
       toLeftMovesMul.symm)))
+
 private noncomputable def assocRightEquiv (x y z : PGame.{u}) :
     ((x * y) * z).RightMoves ≃ (x * (y * z)).RightMoves :=
   toRightMovesMul.trans ((_root_.Equiv.sumCongr
@@ -491,56 +499,71 @@ private theorem toType_mk_toOrd {o : Ordinal.{u}} (x : o.ToType) :
   obtain ⟨⟨α₀, _⟩, hEq⟩ := Ordinal.ToType.mk.surjective x
   have hα : x.toOrd.1 = α₀ := by rw [← hEq]; simp
   subst hα; exact hEq
+
 private theorem signSeq_moveLeft_eq {s : SignSeq.{u}} (i : s.toPGame.LeftMoves) :
     ∃ (α : Ordinal.{u}) (h : α < s.len),
       s.seq (Ordinal.ToType.mk ⟨α, h⟩) = .plus ∧ s.toPGame.moveLeft i = (s.prefix α).toPGame :=
   let i' := _root_.Equiv.cast (SignSeq.leftMoves_toPGame s) i
   ⟨i'.1.toOrd.1, i'.1.toOrd.2, (toType_mk_toOrd i'.1).symm ▸ i'.2,
     moveLeft_of_eq_mk (SignSeq.toPGame_def s) (SignSeq.leftMoves_toPGame s) i⟩
+
 private theorem signSeq_moveRight_eq {s : SignSeq.{u}} (j : s.toPGame.RightMoves) :
     ∃ (α : Ordinal.{u}) (h : α < s.len),
       s.seq (Ordinal.ToType.mk ⟨α, h⟩) = .minus ∧ s.toPGame.moveRight j = (s.prefix α).toPGame :=
   let j' := _root_.Equiv.cast (SignSeq.rightMoves_toPGame s) j
   ⟨j'.1.toOrd.1, j'.1.toOrd.2, (toType_mk_toOrd j'.1).symm ▸ j'.2,
     moveRight_of_eq_mk (SignSeq.toPGame_def s) (SignSeq.rightMoves_toPGame s) j⟩
+
 private theorem add_lt_add_of_pgame {a b c d : PGame.{u}} (hab : a < b) (hcd : c < d) :
     a + c < b + d :=
   ((add_lt_add_iff_right c).mpr hab).trans ((add_lt_add_iff_left b).mpr hcd)
+
 private theorem pgame_lt_of_cross {a b a' b' : PGame.{u}} (h : a' < b')
     (hab : Game.mk (a + b') = Game.mk (b + a')) : a < b :=
   (add_lt_add_iff_right a').mp (((Equiv.refl (a + a')).lt_congr (Game.mk_eq_mk.mp hab).symm).mpr
     ((add_lt_add_iff_left a).mpr h))
+
 private theorem pgame_le_of_cross {a b a' b' : PGame.{u}} (h : a' ≤ b')
     (hab : Game.mk (a + b') = Game.mk (b + a')) : a ≤ b :=
   (add_le_add_iff_right a').mp (((Equiv.refl (a + a')).le_congr (Game.mk_eq_mk.mp hab).symm).mpr
     ((add_le_add_iff_left a).mpr h))
+
 private def MulAddMulLt (x₁ x₂ y₁ y₂ : PGame.{u}) : Prop := x₁ * y₂ + x₂ * y₁ < x₁ * y₁ + x₂ * y₂
+
 private theorem mulAddMulLt_swap {x₁ x₂ y₁ y₂ : PGame.{u}} (h : MulAddMulLt x₁ x₂ y₁ y₂) :
     MulAddMulLt x₂ x₁ y₂ y₁ :=
   ((add_comm_equiv (x₂ * y₁) (x₁ * y₂)).lt_congr (add_comm_equiv (x₂ * y₂) (x₁ * y₁))).mpr h
+
 private theorem option_lt_first {x₁ x₂ y₁ y₂ y : PGame.{u}} (h : MulAddMulLt x₁ x₂ y₁ y₂) :
     x₁ * y₂ + y * y₁ - x₁ * y₁ < x₂ * y₂ + y * y₁ - x₂ * y₁ :=
   pgame_lt_of_cross h (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem option_lt_second {x₁ x y₁ y₂ y : PGame.{u}} (h : MulAddMulLt x₁ x y₁ y₂) :
     x₁ * y + x * y₁ - x₁ * y₁ < x₁ * y + x * y₂ - x₁ * y₂ :=
   pgame_lt_of_cross h (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem pgame_lt_iff_of_cross {a b a' b' : PGame.{u}}
     (hab : Game.mk (a + b') = Game.mk (b + a')) : a < b ↔ a' < b' :=
   ⟨fun h ↦ pgame_lt_of_cross h (by
     simp only [Game.mk_add] at hab ⊢; rw [add_comm (Game.mk a'), ← hab, add_comm (Game.mk a)]),
    fun h ↦ pgame_lt_of_cross h hab⟩
+
 private theorem sub_lt_ll_iff {a₁ a₂ b₁ b₂ : PGame.{u}} :
     MulAddMulLt a₁ a₂ b₁ b₂ ↔ a₁ * b₂ + a₂ * b₁ - a₁ * b₁ < a₂ * b₂ :=
   pgame_lt_iff_of_cross (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem sub_lt_rr_iff {a₁ a₂ b₁ b₂ : PGame.{u}} :
     MulAddMulLt a₁ a₂ b₁ b₂ ↔ a₂ * b₁ + a₁ * b₂ - a₂ * b₂ < a₁ * b₁ :=
   pgame_lt_iff_of_cross (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem sub_gt_lr_iff {a₁ a₂ b₁ b₂ : PGame.{u}} :
     MulAddMulLt a₁ a₂ b₁ b₂ ↔ a₂ * b₁ < a₁ * b₁ + a₂ * b₂ - a₁ * b₂ :=
   pgame_lt_iff_of_cross (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem sub_gt_rl_iff {a₁ a₂ b₁ b₂ : PGame.{u}} :
     MulAddMulLt a₁ a₂ b₁ b₂ ↔ a₁ * b₂ < a₂ * b₂ + a₁ * b₁ - a₂ * b₁ :=
   pgame_lt_iff_of_cross (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem opt_tri_first_lt {α : Type*} [LinearOrder α] {f : α → PGame.{u}}
     {i₁ i₂ : α} {x y b₁ b₂ : PGame.{u}} (hm₂ : MulAddMulLt (f i₂) x b₁ b₂)
     (hm₁ : MulAddMulLt (f i₁) x b₁ b₂) (h12 : i₁ < i₂ → MulAddMulLt (f i₁) (f i₂) b₁ y)
@@ -550,6 +573,7 @@ private theorem opt_tri_first_lt {α : Type*} [LinearOrder α] {f : α → PGame
   · exact (option_lt_first (h12 h)).trans (option_lt_second (y := y) hm₂)
   · exact option_lt_second (y := y) hm₂
   · exact (option_lt_second (y := y) hm₁).trans (option_lt_first (mulAddMulLt_swap (h21 h)))
+
 private theorem opt_tri_second_lt {α : Type*} [LinearOrder α] {g : α → PGame.{u}}
     {j₁ j₂ : α} {a₁ a₂ x y : PGame.{u}} (hm₁ : MulAddMulLt a₁ a₂ (g j₁) y)
     (hm₂ : MulAddMulLt a₁ a₂ (g j₂) y) (h12 : j₁ < j₂ → MulAddMulLt a₁ x (g j₁) (g j₂))
@@ -559,6 +583,7 @@ private theorem opt_tri_second_lt {α : Type*} [LinearOrder α] {g : α → PGam
   · exact (option_lt_second (h12 h)).trans (option_lt_first hm₂)
   · exact option_lt_first hm₂
   · exact (option_lt_first hm₁).trans (option_lt_second (mulAddMulLt_swap (h21 h)))
+
 private theorem signSeq_prefixLT_lt_cases {s₁ s₂ : SignSeq.{u}} (h : s₁ < s₂) :
     (s₁.PrefixLT s₂) ∨ (s₂.PrefixLT s₁) ∨
       ∃ u : SignSeq.{u}, u.PrefixLT s₁ ∧ u.PrefixLT s₂ ∧ s₁ < u ∧ u < s₂ := by
@@ -585,6 +610,7 @@ private theorem signSeq_prefixLT_lt_cases {s₁ s₂ : SignSeq.{u}} (h : s₁ < 
       SignSeq.prefixLT_iff_exists_prefix.mpr ⟨α, hα₂, hu_eq.symm⟩,
       SignSeq.lt_prefix_of_eq_minus hα₁ (Option.some.inj (SignSeq.at_of_lt hα₁ ▸ hs₁)),
       hu_eq ▸ SignSeq.prefix_lt_of_eq_plus hα₂ (Option.some.inj (SignSeq.at_of_lt hα₂ ▸ hs₂))⟩)
+
 private theorem signSeq_prefixLT_plus {s₁ s₂ : SignSeq.{u}} (hp : s₁.PrefixLT s₂) (hlt : s₁ < s₂) :
     ∃ i : s₂.toPGame.LeftMoves, s₂.toPGame.moveLeft i = s₁.toPGame := by
   obtain ⟨α, hα, rfl⟩ := SignSeq.prefixLT_iff_exists_prefix.mp hp
@@ -596,6 +622,7 @@ private theorem signSeq_prefixLT_plus {s₁ s₂ : SignSeq.{u}} (hp : s₁.Prefi
     have hm := moveLeft_of_eq_mk (SignSeq.toPGame_def s₂) (SignSeq.leftMoves_toPGame s₂) (e.symm x)
     rw [show e (e.symm x) = x from e.apply_symm_apply x] at hm; simpa [x] using hm
   | minus => exact absurd (SignSeq.lt_prefix_of_eq_minus hα hc) (lt_asymm hlt)
+
 private theorem signSeq_prefixLT_minus {s₁ s₂ : SignSeq.{u}} (hp : s₁.PrefixLT s₂) (hlt : s₂ < s₁) :
     ∃ j : s₂.toPGame.RightMoves, s₂.toPGame.moveRight j = s₁.toPGame := by
   obtain ⟨α, hα, rfl⟩ := SignSeq.prefixLT_iff_exists_prefix.mp hp
@@ -608,6 +635,7 @@ private theorem signSeq_prefixLT_minus {s₁ s₂ : SignSeq.{u}} (hp : s₁.Pref
       (SignSeq.rightMoves_toPGame s₂) (e.symm x)
     rw [show e (e.symm x) = x from e.apply_symm_apply x] at hm; simpa [x] using hm
   | plus => exact absurd (SignSeq.prefix_lt_of_eq_plus hα hc) (lt_asymm hlt)
+
 private theorem seq_at_prefix_lt {s : SignSeq.{u}} {α₁ α₂ : Ordinal.{u}}
     (h12 : α₁ < α₂) (h₂ : α₂ < s.len) :
     (s.prefix α₂).seq (Ordinal.ToType.mk ⟨α₁, by rw [SignSeq.len_prefix_of_le h₂.le]; exact h12⟩) =
@@ -617,18 +645,21 @@ private theorem seq_at_prefix_lt {s : SignSeq.{u}} {α₁ α₂ : Ordinal.{u}}
     SignSeq.at_of_lt (by rw [SignSeq.len_prefix_of_le h₂.le]; exact h12),
     SignSeq.at_of_lt (h12.trans h₂)] at ha
   exact Option.some.inj ha
+
 private theorem prefix_lt_prefix_of_plus {s : SignSeq.{u}} {α₁ α₂ : Ordinal.{u}}
     (h12 : α₁ < α₂) (h₂ : α₂ < s.len)
     (hp : s.seq (Ordinal.ToType.mk ⟨α₁, h12.trans h₂⟩) = .plus) : s.prefix α₁ < s.prefix α₂ := by
   have hlt := SignSeq.prefix_lt_of_eq_plus (by rw [SignSeq.len_prefix_of_le h₂.le]; exact h12)
     ((seq_at_prefix_lt h12 h₂).trans hp)
   rwa [SignSeq.prefix_prefix, min_eq_right h12.le] at hlt
+
 private theorem prefix_lt_prefix_of_minus {s : SignSeq.{u}} {α₁ α₂ : Ordinal.{u}}
     (h12 : α₁ < α₂) (h₂ : α₂ < s.len)
     (hm : s.seq (Ordinal.ToType.mk ⟨α₁, h12.trans h₂⟩) = .minus) : s.prefix α₂ < s.prefix α₁ := by
   have hlt := SignSeq.lt_prefix_of_eq_minus (by rw [SignSeq.len_prefix_of_le h₂.le]; exact h12)
     ((seq_at_prefix_lt h12 h₂).trans hm)
   rwa [SignSeq.prefix_prefix, min_eq_right h12.le] at hlt
+
 private theorem signSeq_mul_pair_aux (p : Ordinal.{u} × Ordinal.{u}) :
     (∀ s t : SignSeq.{u}, s.len ≤ p.1 → t.len ≤ p.2 → IsNumeric (s.toPGame * t.toPGame)) ∧
       (∀ s₁ s₂ t₁ t₂ : SignSeq.{u}, s₁.len ≤ p.1 → s₂.len ≤ p.1 → t₁.len ≤ p.2 →
@@ -791,12 +822,15 @@ private theorem signSeq_mul_pair_aux (p : Ordinal.{u} × Ordinal.{u}) :
       (hprefix_left hs₁ hu_len ht₁ ht₂ (Or.inr hu₁) hsu₁ ht₁₂)
       (hprefix_left hu_len hs₂ ht₁ ht₂ (Or.inl hu₂) hsu₂ ht₁₂))
       (by simp only [Game.mk_add]; abel)]
+
 private theorem signSeq_isNumeric_mul (s t : SignSeq.{u}) : IsNumeric (s.toPGame * t.toPGame) :=
   (signSeq_mul_pair_aux (s.len, t.len)).1 s t le_rfl le_rfl
+
 private theorem signSeq_mulAddMulLt {s₁ s₂ t₁ t₂ : SignSeq.{u}} (hs : s₁ < s₂) (ht : t₁ < t₂) :
     MulAddMulLt s₁.toPGame s₂.toPGame t₁.toPGame t₂.toPGame :=
   (signSeq_mul_pair_aux (max s₁.len s₂.len, max t₁.len t₂.len)).2 s₁ s₂ t₁ t₂
     (le_max_left _ _) (le_max_right _ _) (le_max_left _ _) (le_max_right _ _) hs ht
+
 private theorem signSeq_mulAddMulLe {s₁ s₂ t₁ t₂ : SignSeq.{u}} (hs : s₁ ≤ s₂) (ht : t₁ ≤ t₂) :
     s₁.toPGame * t₂.toPGame + s₂.toPGame * t₁.toPGame ≤
       s₁.toPGame * t₁.toPGame + s₂.toPGame * t₂.toPGame := by
@@ -804,15 +838,20 @@ private theorem signSeq_mulAddMulLe {s₁ s₂ t₁ t₂ : SignSeq.{u}} (hs : s�
   · rcases lt_or_eq_of_le ht with ht_lt | rfl
     exacts [(signSeq_mulAddMulLt hs_lt ht_lt).le, (Equiv.refl _).le]
   · exact (add_comm_equiv _ _).le
+
 private noncomputable def canon (x : PGame.{u}) [IsNumeric x] : SignSeq.{u} :=
   SignSeq.toSurrealOrderIso.symm (Surreal.mk x)
+
 private theorem canon_equiv (x : PGame.{u}) [IsNumeric x] : x.Equiv (canon x).toPGame := by
   refine Surreal.mk_eq_mk.mp ?_
   rw [← SignSeq.toSurreal_def, canon, ← SignSeq.toSurrealOrderIso_apply, OrderIso.apply_symm_apply]
+
 private theorem canon_lt_iff {x y : PGame.{u}} [IsNumeric x] [IsNumeric y] :
     canon x < canon y ↔ x < y := by simp only [canon, OrderIso.lt_iff_lt, Surreal.mk_lt_mk]
+
 private theorem canon_le_iff {x y : PGame.{u}} [IsNumeric x] [IsNumeric y] :
     canon x ≤ canon y ↔ x ≤ y := by simp only [canon, OrderIso.le_iff_le, Surreal.mk_le_mk]
+
 private theorem canon_len_le_birthday (x : PGame.{u}) [IsNumeric x] :
     (canon x).len ≤ x.birthday := by
   suffices ∀ (a : PGame.{u}) [IsNumeric a], (canon a).len ≤ a.birthday from this x
@@ -875,6 +914,7 @@ private theorem canon_len_le_birthday (x : PGame.{u}) [IsNumeric x] :
       exact ((Equiv.refl _).lt_congr (canon_equiv _)).mpr (SignSeq.toPGame_lt_of_lt
         (SignSeq.lt_iff.mpr ⟨α, fun β hβ ↦ (hpre' β hβ).symm, by
           rwa [SignSeq.at_prefix, ite_eq_left_iff.mpr fun h ↦ absurd hαx h]⟩))
+
 private theorem not_fits_canon_option {x opt : PGame.{u}} [IsNumeric x] [IsNumeric opt]
     (hb : opt.birthday < (canon x).len) : ¬ opt.Fits x := fun hfits ↦ by
   obtain ⟨w, _, _, hw_min, hw_eq⟩ := IsNumeric.exists_minimal_birthday_fits x
@@ -882,6 +922,7 @@ private theorem not_fits_canon_option {x opt : PGame.{u}} [IsNumeric x] [IsNumer
     change (SignSeq.toSurrealOrderIso.symm (Surreal.mk x)).len ≤ w.birthday
     rw [← Surreal.mk_eq_mk.mpr hw_eq]; exact canon_len_le_birthday w
   exact hb.not_ge (hlen.trans (hw_min _ hfits))
+
 private theorem exists_le_moveLeft_of_canon (x : PGame.{u}) [IsNumeric x]
     (i : (canon x).toPGame.LeftMoves) :
     ∃ i₀ : x.LeftMoves, (canon x).toPGame.moveLeft i ≤ x.moveLeft i₀ := by
@@ -894,6 +935,7 @@ private theorem exists_le_moveLeft_of_canon (x : PGame.{u}) [IsNumeric x]
     exact ⟨i₀, by by_contra h; exact hi₀ (IsNumeric.not_le_iff_lt.mp h)⟩
   · exact absurd (fun j ↦ (IsNumeric.moveLeft_lt _ i).trans
       (((canon_equiv x).symm.lt_congr (Equiv.refl _)).mpr (IsNumeric.lt_moveRight x j))) hR
+
 private theorem exists_moveRight_le_of_canon (x : PGame.{u}) [IsNumeric x]
     (j : (canon x).toPGame.RightMoves) :
     ∃ j₀ : x.RightMoves, x.moveRight j₀ ≤ (canon x).toPGame.moveRight j := by
@@ -906,19 +948,23 @@ private theorem exists_moveRight_le_of_canon (x : PGame.{u}) [IsNumeric x]
       (IsNumeric.moveLeft_lt x i)).trans (IsNumeric.lt_moveRight _ j)) hL
   · push Not at hR; obtain ⟨j₀, hj₀⟩ := hR
     exact ⟨j₀, by by_contra h; exact hj₀ (IsNumeric.not_le_iff_lt.mp h)⟩
+
 private theorem canon_prefix_toPGame {s : SignSeq.{u}} {α : Ordinal.{u}} {z : PGame.{u}}
     [IsNumeric z] (hz : z = (s.prefix α).toPGame) : (canon z).toPGame = z := by
   have h : canon z = s.prefix α := SignSeq.strictMono_toSurreal.injective (by
     rw [canon, ← SignSeq.toSurrealOrderIso_apply, OrderIso.apply_symm_apply, SignSeq.toSurreal_def]
     exact Surreal.mk_eq_mk.mpr (hz ▸ Equiv.refl _))
   rw [h, hz]
+
 private theorem mulAddMulLe_swap {a₁ a₂ b₁ b₂ : PGame.{u}}
     (h : a₁ * b₂ + a₂ * b₁ ≤ a₁ * b₁ + a₂ * b₂) : a₂ * b₁ + a₁ * b₂ ≤ a₂ * b₂ + a₁ * b₁ :=
   ((add_comm_equiv _ _).le_congr (add_comm_equiv _ _)).mpr h
+
 private theorem step_le_of_mulAddMulLe {A₁ A₂ A₀ B₁ B₂ B₀ : PGame.{u}}
     (h1 : A₁ * B₀ + A₂ * B₁ ≤ A₁ * B₁ + A₂ * B₀) (h2 : A₂ * B₂ + A₀ * B₁ ≤ A₂ * B₁ + A₀ * B₂) :
     A₁ * B₀ + A₀ * B₁ - A₁ * B₁ ≤ A₂ * B₀ + A₀ * B₂ - A₂ * B₂ :=
   pgame_le_of_cross (add_le_add h1 h2) (by simp only [Game.mk_add, Game.mk_sub]; abel)
+
 private theorem isNumeric_and_equiv_canon_mul (x y : PGame.{u}) [IsNumeric x] [IsNumeric y] :
     IsNumeric (x * y) ∧ (x * y).Equiv ((canon x).toPGame * (canon y).toPGame) := by
   suffices ∀ p : Ordinal.{u} × Ordinal.{u}, ∀ (x y : PGame.{u}) [IsNumeric x] [IsNumeric y],
@@ -1179,15 +1225,18 @@ private inductive InvIdx (LPos R : Type u) : Bool → Type u
   | lr : LPos → InvIdx LPos R true → InvIdx LPos R false
   | ll : LPos → InvIdx LPos R false → InvIdx LPos R true
   | rr : R → InvIdx LPos R true → InvIdx LPos R true
+
 private def InvIdx.size {LPos R : Type u} : {b : Bool} → InvIdx LPos R b → ℕ
   | _, .zero => 0 | _, .rl _ k => k.size + 1 | _, .lr _ k => k.size + 1
   | _, .ll _ k => k.size + 1 | _, .rr _ k => k.size + 1
+
 private theorem surreal_inv_opt_eq {x₀ sx v w y : Surreal.{u}} (h : x₀ * v = 1) :
     x₀ * y + sx * w - x₀ * w = 1 + x₀ * (y - (1 + (x₀ - sx) * w) * v) := by
   rw [← sub_eq_zero]
   calc x₀ * y + sx * w - x₀ * w - (1 + x₀ * (y - (1 + (x₀ - sx) * w) * v))
       = (x₀ * v - 1) * (1 + (x₀ - sx) * w) := by ring
     _ = 0 := by rw [h, sub_self, zero_mul]
+
 private theorem surreal_inv_step_signs {x x₀ v y : Surreal.{u}} (h : x₀ * v = 1) (hv : 0 < v) :
     (x₀ < x → 1 < x * y → x * ((1 + (x₀ - x) * y) * v) < 1) ∧
     (x < x₀ → x * y < 1 → x * ((1 + (x₀ - x) * y) * v) < 1) ∧
@@ -1204,6 +1253,7 @@ private theorem surreal_inv_step_signs {x x₀ v y : Surreal.{u}} (h : x₀ * v 
   · rw [← sub_pos, hstep]; exact mul_pos (sub_pos.mpr hy) (sub_pos.mpr (h ▸ hL hx))
   · rw [← sub_neg, hstep]; exact mul_neg_of_pos_of_neg (sub_pos.mpr hy) (sub_neg.mpr (h ▸ hL hx))
   · rw [← sub_neg, hstep]; exact mul_neg_of_neg_of_pos (sub_neg.mpr hy) (sub_pos.mpr (h ▸ hL hx))
+
 private noncomputable def invStep {LPos R : Type u} (sx : Surreal.{u})
     (xL : LPos → Surreal.{u}) (xR : R → Surreal.{u})
     (invL : LPos → Surreal.{u}) (invR : R → Surreal.{u}) :
@@ -1213,6 +1263,7 @@ private noncomputable def invStep {LPos R : Type u} (sx : Surreal.{u})
   | _, .lr i yR => (1 + (xL i - sx) * invStep sx xL xR invL invR yR) * invL i
   | _, .ll i yL => (1 + (xL i - sx) * invStep sx xL xR invL invR yL) * invL i
   | _, .rr j yR => (1 + (xR j - sx) * invStep sx xL xR invL invR yR) * invR j
+
 private noncomputable def posInvAux :
     ∀ s : SignSeq.{u}, 0 < s.toSurreal → {y : Surreal.{u} // 0 < y ∧ s.toSurreal * y = 1} :=
   (InvImage.wf SignSeq.len wellFounded_lt).fix fun s ih hs ↦ by
@@ -1340,11 +1391,14 @@ private noncomputable def posInvAux :
         exact (hpos_lf (hs'.trans (PGame.IsNumeric.lt_moveRight x j)) (hR j).2.2
           (mk_optP false k)).2 (hyL_lt (InvIdx.rl j k))
     exact hsx ▸ le_antisymm hle1 hge1
+
 private theorem symm_toSurreal_eq (a : Surreal.{u}) :
     (SignSeq.toSurrealOrderIso.symm a).toSurreal = a :=
   (SignSeq.toSurrealOrderIso_apply _).symm.trans (SignSeq.toSurrealOrderIso.apply_symm_apply a)
+
 private noncomputable def posInv (a : Surreal.{u}) (ha : 0 < a) : Surreal.{u} :=
   (posInvAux (SignSeq.toSurrealOrderIso.symm a) (by rwa [symm_toSurreal_eq])).1
+
 private theorem mul_posInv {a : Surreal.{u}} (ha : 0 < a) : a * posInv a ha = 1 := by
   have ha' : 0 < (SignSeq.toSurrealOrderIso.symm a).toSurreal := by rwa [symm_toSurreal_eq]
   exact (congrArg (· * posInv a ha) (symm_toSurreal_eq a)).symm.trans (posInvAux _ ha').2.2

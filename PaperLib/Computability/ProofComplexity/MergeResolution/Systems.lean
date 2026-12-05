@@ -91,14 +91,19 @@ def regMResWU : QBFProofSystem := regMResProofSystem .univWeak
 
 /-- `mResProofSystem .base` is `mRes`. -/
 @[simp] theorem mResProofSystem_base : mResProofSystem .base = mRes := rfl
+
 /-- `mResProofSystem .existWeak` is `mResWE`. -/
 @[simp] theorem mResProofSystem_existWeak : mResProofSystem .existWeak = mResWE := rfl
+
 /-- `mResProofSystem .univWeak` is `mResWU`. -/
 @[simp] theorem mResProofSystem_univWeak : mResProofSystem .univWeak = mResWU := rfl
+
 /-- `mResProofSystem .bothWeak` is `mResWEU`. -/
 @[simp] theorem mResProofSystem_bothWeak : mResProofSystem .bothWeak = mResWEU := rfl
+
 /-- `regMResProofSystem .base` is `regMRes`. -/
 @[simp] theorem regMResProofSystem_base : regMResProofSystem .base = regMRes := rfl
+
 /-- `regMResProofSystem .univWeak` is `regMResWU`. -/
 @[simp] theorem regMResProofSystem_univWeak : regMResProofSystem .univWeak = regMResWU := rfl
 

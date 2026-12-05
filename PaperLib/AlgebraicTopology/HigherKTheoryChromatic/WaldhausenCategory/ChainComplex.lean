@@ -84,6 +84,7 @@ def IsBoundedProjectiveComplex (R : Type u) [Ring R]
     (P : ChainComplex (ModuleCat.{u} Rᵐᵒᵖ) ℤ) : Prop :=
   (∃ a b : ℤ, ∀ i : ℤ, (i < a ∨ b < i) → IsZero (P.X i)) ∧
     (∀ i : ℤ, Module.Projective Rᵐᵒᵖ (P.X i)) ∧ (∀ i : ℤ, Module.Finite Rᵐᵒᵖ (P.X i))
+
 /-- Definitional characterization of `IsBoundedProjectiveComplex` via boundedness, degreewise
 projectivity, and degreewise finiteness. -/
 @[grind =] lemma isBoundedProjectiveComplex_iff (R : Type u) [Ring R]
@@ -105,6 +106,7 @@ instance instCategory : Category.{u} (BoundedProjectiveChainCat R) :=
 /-- Constructs an object of $\mathcal{P}^{\mathrm{ch}}(R)$. -/
 @[expose] def mk (C : ChainComplex (ModuleCat.{u} Rᵐᵒᵖ) ℤ) (hC : IsBoundedProjectiveComplex R C) :
     BoundedProjectiveChainCat R := ⟨C, hC⟩
+
 /-- Underlying chain complex of an object in $\mathcal{P}^{\mathrm{ch}}(R)$. -/
 @[expose] def obj (P : BoundedProjectiveChainCat R) : ChainComplex (ModuleCat.{u} Rᵐᵒᵖ) ℤ :=
   ObjectProperty.FullSubcategory.obj P
@@ -126,13 +128,16 @@ lemma property (P : BoundedProjectiveChainCat R) : IsBoundedProjectiveComplex R 
 morphisms coincide. -/
 lemma hom_ext {P Q : BoundedProjectiveChainCat R} {f g : P ⟶ Q} (h : hom f = hom g) : f = g :=
   ObjectProperty.hom_ext (IsBoundedProjectiveComplex R) h
+
 /-- The underlying chain-complex morphism of an identity in $\mathcal{P}^{\mathrm{ch}}(R)$ is the
 identity. -/
 @[simp, grind =] lemma hom_id (P : BoundedProjectiveChainCat R) : hom (𝟙 P) = 𝟙 P.obj := rfl
+
 /-- The underlying chain-complex morphism of a composite in $\mathcal{P}^{\mathrm{ch}}(R)$ is the
 composite of underlying morphisms. -/
 @[simp, grind =] lemma hom_comp {P Q M : BoundedProjectiveChainCat R} (f : P ⟶ Q) (g : Q ⟶ M) :
     hom (f ≫ g) = hom f ≫ hom g := rfl
+
 /-- The underlying chain-complex morphism of `homMk f` is `f`. -/
 @[simp, grind =] lemma hom_homMk {P Q : BoundedProjectiveChainCat R} (f : P.obj ⟶ Q.obj) :
     hom (homMk f : P ⟶ Q) = f := rfl
@@ -146,6 +151,7 @@ variable (R) in
 /-- Degreewise split monomorphism predicate in $\mathcal{P}^{\mathrm{ch}}(R)$. -/
 @[expose] def IsDegreewiseSplitMono {P Q : BoundedProjectiveChainCat R} (f : P ⟶ Q) : Prop :=
   ∀ i : ℤ, IsSplitMono ((hom f).f i)
+
 /-- Definitional characterization of `IsDegreewiseSplitMono` as degreewise split monomorphisms on
 underlying chain-complex components. -/
 @[grind =] lemma isDegreewiseSplitMono_iff {P Q : BoundedProjectiveChainCat R} (f : P ⟶ Q) :
@@ -181,6 +187,7 @@ noncomputable instance instHasZeroObject : HasZeroObject (BoundedProjectiveChain
 /-- Canonical zero morphisms on $\mathcal{P}^{\mathrm{ch}}(R)$. -/
 noncomputable instance instHasZeroMorphisms : HasZeroMorphisms (BoundedProjectiveChainCat R) :=
   HasZeroObject.zeroMorphismsOfZeroObject
+
 /-- The underlying chain-complex morphism of a zero morphism in $\mathcal{P}^{\mathrm{ch}}(R)$ is
 zero. -/
 @[simp, grind =] lemma hom_zero (P Q : BoundedProjectiveChainCat R) : hom (0 : P ⟶ Q) = 0 := by
@@ -365,6 +372,7 @@ noncomputable instance instCategoryWithCofibrations :
   isStableUnderCobaseChange_cofibrations := ⟨fun {A A' B _ f _ _ _} sq hf ↦
     (isBoundedProjectiveComplex_of_isPushout A'.property B.property hf
       (isPushout_ambient hf sq.flip)).2⟩
+
 /-- A morphism in $\mathcal{P}^{\mathrm{ch}}(R)$ is a cofibration if and only if it is a degreewise
 split monomorphism. -/
 @[simp] lemma cofibration_iff_isDegreewiseSplitMono {P Q : BoundedProjectiveChainCat R}
@@ -568,6 +576,7 @@ $k \ge 1$ such that every product of $k$ elements of $\ker(f)$ vanishes. -/
 def HasNilpotentKernel {R S : Type*} [Ring R] [Ring S] (f : R →+* S) : Prop :=
   ∃ k : ℕ, 1 ≤ k ∧ ∀ x : Fin k → R, (∀ i : Fin k, x i ∈ TwoSidedIdeal.ker f) →
     (List.ofFn x).prod = 0
+
 /-- Definitional characterization of `RingHom.HasNilpotentKernel` via vanishing of $k$-fold
 products in `TwoSidedIdeal.ker f`. -/
 @[grind =] lemma hasNilpotentKernel_iff {R S : Type*} [Ring R] [Ring S] (f : R →+* S) :
@@ -697,6 +706,7 @@ noncomputable def augmentation (R : Type*) [Ring R] (m : ℕ) (hm : 1 ≤ m) :
     rcases m with _ | n
     · omega
     · rw [map_pow, pow_succ, (constantCoeff_apply _).trans coeff_X_zero, mul_zero]
+
 /-- The augmentation $\varepsilon : R[X]/(X^m) \to R$ sends the class of a polynomial to its
 constant term. -/
 @[simp] lemma augmentation_mk {R : Type*} [Ring R] {m : ℕ} (hm : 1 ≤ m) (p : Polynomial R) :
@@ -750,9 +760,11 @@ noncomputable def quotientSpanXPowRingEquiv (R : Type*) [CommRing R] (m : ℕ) :
       (Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span (Set.mem_singleton _))))
     (RingCon.Quotient.hom_ext (RingHom.ext fun _ ↦ rfl))
     (Ideal.Quotient.ringHom_ext (RingHom.ext fun _ ↦ rfl))
+
 /-- Evaluation of `quotientSpanXPowRingEquiv R m` on a coset in $R[X]/(X^m)$. -/
 @[simp] lemma quotientSpanXPowRingEquiv_mk (R : Type*) [CommRing R] (m : ℕ) (p : Polynomial R) :
     quotientSpanXPowRingEquiv R m (Ideal.Quotient.mk _ p) = mk R m p := by rfl
+
 /-- Evaluation of `(quotientSpanXPowRingEquiv R m).symm` on an element `mk R m p`. -/
 @[simp] lemma quotientSpanXPowRingEquiv_symm_mk (R : Type*) [CommRing R] (m : ℕ)
     (p : Polynomial R) :

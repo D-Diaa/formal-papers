@@ -85,39 +85,54 @@ section SimplerSimp
 variable (B : BaseInterp L.withTypePreds M.toWithTypePreds W G) (S : FiniteType L.Ground → Prop)
 variable {Δ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground}
 @[simp] lemma iPosTypesSimpler_bot : B.iPosTypesSimpler S (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma iPosTypesSimpler_eq (t u : SrcTerm L Δ σ) :
     B.iPosTypesSimpler S (.eq t u) = [] := rfl
+
 @[simp] lemma iPosTypesSimpler_rel (r : L.Rel) (a : SrcTermTuple L Δ (L.relArity r)) :
     B.iPosTypesSimpler S (.rel r a) = B.posTypes (.inl r) := rfl
+
 @[simp] lemma iPosTypesSimpler_and (φ ψ : SrcFormula L Δ) :
     B.iPosTypesSimpler S (φ.and ψ) = B.iPosTypesSimpler S φ ++ B.iPosTypesSimpler S ψ := rfl
+
 @[simp] lemma iPosTypesSimpler_imp (φ ψ : SrcFormula L Δ) :
     B.iPosTypesSimpler S (φ.imp ψ) = funTuple (B.iPosTypesSimpler S φ) (B.iPosTypesSimpler S ψ) ++
       funTuple (B.iPosTypesSimpler S φ ++ B.iNegTypesSimpler S ψ)
         (starTuple (B.iNegTypesSimpler S φ)) := rfl
+
 @[simp] lemma iPosTypesSimpler_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iPosTypesSimpler S (.all σ φ) = funTuple (B.typePosTypes σ) (B.iPosTypesSimpler S φ) ++
       funTuple (B.typePosTypes σ ++ B.iNegTypesSimpler S φ) (starTuple (B.typeNegTypes σ)) := rfl
+
 @[simp] lemma iPosTypesSimpler_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iPosTypesSimpler S (.ex σ φ) = B.typePosTypes σ ++ B.iPosTypesSimpler S φ := rfl
+
 @[simp] lemma iNegTypesSimpler_bot : B.iNegTypesSimpler S (.bot : SrcFormula L Δ) = [] := rfl
+
 @[simp] lemma iNegTypesSimpler_eq (t u : SrcTerm L Δ σ) :
     B.iNegTypesSimpler S (.eq t u) = [] := rfl
+
 @[simp] lemma iNegTypesSimpler_rel (r : L.Rel) (a : SrcTermTuple L Δ (L.relArity r)) :
     B.iNegTypesSimpler S (.rel r a) = B.negTypes (.inl r) := rfl
+
 @[simp] lemma iNegTypesSimpler_and (φ ψ : SrcFormula L Δ) :
     B.iNegTypesSimpler S (φ.and ψ) = B.iNegTypesSimpler S φ ++ B.iNegTypesSimpler S ψ := rfl
+
 @[simp] lemma iNegTypesSimpler_imp (φ ψ : SrcFormula L Δ) :
     B.iNegTypesSimpler S (φ.imp ψ) = B.iPosTypesSimpler S φ ++ B.iNegTypesSimpler S ψ := rfl
+
 @[simp] lemma iNegTypesSimpler_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypesSimpler S (.all σ φ) = B.typePosTypes σ ++ B.iNegTypesSimpler S φ := rfl
+
 @[simp] lemma iNegTypesSimpler_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypesSimpler S (.ex σ φ) = @ite _ (S σ) (Classical.propDecidable (S σ))
       (B.typeNegTypes σ ++ B.iNegTypesSimpler S φ)
       (starTuple (B.typeNegTypes σ ++ B.iNegTypesSimpler S φ)) := rfl
+
 lemma iNegTypesSimpler_ex_pos (hS : S σ) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypesSimpler S (.ex σ φ) = B.typeNegTypes σ ++ B.iNegTypesSimpler S φ := by
   classical rw [iNegTypesSimpler_ex]; exact ite_eq_left_iff.mpr (fun h ↦ (h hS).elim)
+
 lemma iNegTypesSimpler_ex_neg (hS : ¬ S σ) (φ : SrcFormula L (σ :: Δ)) :
     B.iNegTypesSimpler S (.ex σ φ) = starTuple (B.typeNegTypes σ ++ B.iNegTypesSimpler S φ) := by
   classical rw [iNegTypesSimpler_ex]; exact ite_eq_right_iff.mpr (fun h ↦ (hS h).elim)
@@ -156,24 +171,29 @@ variable (B : BaseInterp L.withTypePreds M.toWithTypePreds W G) (S : FiniteType 
 variable {Δ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground}
 @[simp] lemma iInterpSimpler_bot (env : SrcEnv M Δ) (p q : TupleVal G []) :
     B.iInterpSimpler S (.bot : SrcFormula L Δ) env p q = False := rfl
+
 @[simp] lemma iInterpSimpler_eq (t u : SrcTerm L Δ σ) (env : SrcEnv M Δ) (p q : TupleVal G []) :
     B.iInterpSimpler S (.eq t u) env p q = (t.eval M env = u.eval M env) := rfl
+
 @[simp] lemma iInterpSimpler_rel (r : L.Rel) (a : SrcTermTuple L Δ (L.relArity r))
     (env : SrcEnv M Δ) (p : TupleVal G (B.posTypes (.inl r)))
     (q : TupleVal G (B.negTypes (.inl r))) :
     B.iInterpSimpler S (.rel r a) env p q = B.relInterp (.inl r) (a.eval M env) p q := rfl
+
 @[simp] lemma iInterpSimpler_and (φ ψ : SrcFormula L Δ) (env : SrcEnv M Δ)
     (p : TupleVal G (B.iPosTypesSimpler S φ ++ B.iPosTypesSimpler S ψ))
     (q : TupleVal G (B.iNegTypesSimpler S φ ++ B.iNegTypesSimpler S ψ)) :
     B.iInterpSimpler S (φ.and ψ) env p q =
       (B.iInterpSimpler S φ env p.splitLeft q.splitLeft ∧
         B.iInterpSimpler S ψ env p.splitRight q.splitRight) := rfl
+
 @[simp] lemma iInterpSimpler_imp (φ ψ : SrcFormula L Δ) (env : SrcEnv M Δ)
     (fg : TupleVal G (B.iPosTypesSimpler S (φ.imp ψ)))
     (ad : TupleVal G (B.iNegTypesSimpler S (φ.imp ψ))) :
     B.iInterpSimpler S (φ.imp ψ) env fg ad =
       ((∀ pb, pb.mem (fg.splitRight.applyTuple ad) → B.iInterpSimpler S φ env ad.splitLeft pb) →
         B.iInterpSimpler S ψ env (fg.splitLeft.applyTuple ad.splitLeft) ad.splitRight) := rfl
+
 @[simp] lemma iInterpSimpler_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Δ))
     (env : SrcEnv M Δ) (fg : TupleVal G (B.iPosTypesSimpler S (.all σ φ)))
     (ud : TupleVal G (B.iNegTypesSimpler S (.all σ φ))) :
@@ -181,6 +201,7 @@ variable {Δ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground}
       (∀ x : M.carrier σ, (∀ pv, pv.mem (fg.splitRight.applyTuple ud) →
         B.typeRel σ x ud.splitLeft pv) →
         B.iInterpSimpler S φ (x, env) (fg.splitLeft.applyTuple ud.splitLeft) ud.splitRight) := rfl
+
 lemma iInterpSimpler_ex_pos (hS : S σ) (φ : SrcFormula L (σ :: Δ)) (env : SrcEnv M Δ)
     (ua : TupleVal G (B.iPosTypesSimpler S (.ex σ φ)))
     (q : TupleVal G (B.iNegTypesSimpler S (.ex σ φ))) :
@@ -191,6 +212,7 @@ lemma iInterpSimpler_ex_pos (hS : S σ) (φ : SrcFormula L (σ :: Δ)) (env : Sr
           (cast (congrArg (TupleVal G) (B.iNegTypesSimpler_ex_pos S hS φ)) q).splitRight := by
   change (@dite _ (S σ) (Classical.propDecidable (S σ)) _ _) ↔ _
   rw [dite_eq_left_of_eq_true (eq_true hS)]
+
 lemma iInterpSimpler_ex_neg (hS : ¬ S σ) (φ : SrcFormula L (σ :: Δ)) (env : SrcEnv M Δ)
     (ua : TupleVal G (B.iPosTypesSimpler S (.ex σ φ)))
     (q : TupleVal G (B.iNegTypesSimpler S (.ex σ φ))) :
@@ -250,13 +272,16 @@ private theorem iTypesSimpler_rename (S : FiniteType L.Ground → Prop)
 @[simp] theorem iPosTypesSimpler_rename (S : FiniteType L.Ground → Prop)
     {Γ Δ : List (FiniteType L.Ground)} (ρ : SrcRen Γ Δ) (φ : SrcFormula L Γ) :
     B.iPosTypesSimpler S (φ.rename ρ) = B.iPosTypesSimpler S φ := (B.iTypesSimpler_rename S ρ φ).1
+
 @[simp] theorem iNegTypesSimpler_rename (S : FiniteType L.Ground → Prop)
     {Γ Δ : List (FiniteType L.Ground)} (ρ : SrcRen Γ Δ) (φ : SrcFormula L Γ) :
     B.iNegTypesSimpler S (φ.rename ρ) = B.iNegTypesSimpler S φ := (B.iTypesSimpler_rename S ρ φ).2
+
 @[simp] theorem iPosTypesSimpler_weaken (S : FiniteType L.Ground → Prop)
     {Γ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground} (φ : SrcFormula L Γ) :
     B.iPosTypesSimpler S (φ.weaken (σ := σ)) = B.iPosTypesSimpler S φ :=
   B.iPosTypesSimpler_rename S SrcRen.shift φ
+
 @[simp] theorem iNegTypesSimpler_weaken (S : FiniteType L.Ground → Prop)
     {Γ : List (FiniteType L.Ground)} {σ : FiniteType L.Ground} (φ : SrcFormula L Γ) :
     B.iNegTypesSimpler S (φ.weaken (σ := σ)) = B.iNegTypesSimpler S φ :=
@@ -445,6 +470,7 @@ variable {C : StarType W → Type c}
 
 private abbrev CST (C : StarType W → Type c) (α β : List (StarType W)) :=
   ClosedStarTermTuple C (funTuple α β)
+
 private abbrev TV (G : W → Type b) (α : List (StarType W)) := TupleVal G α
 
 private lemma mem_split_of_starTuple_append {αs βs : List (StarType W)}

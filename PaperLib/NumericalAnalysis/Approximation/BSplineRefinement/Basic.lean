@@ -56,11 +56,13 @@ theorem isSimpleOpenKnot_iff (k : ℕ → ℝ) (p m : ℕ) (a b : ℝ) :
 /-- Number `m - p - 1` of univariate B-spline basis functions for degree `p` and last knot index
   `m`. -/
 def numBasis (p m : ℕ) : ℕ := m - p - 1
+
 theorem numBasis_def (p m : ℕ) : numBasis p m = m - p - 1 := rfl
 
 /-- Number `m - 2 * p - 1` of active knot spans for a simple open knot sequence of degree `p`
   and last index `m`. -/
 def numSpans (p m : ℕ) : ℕ := m - 2 * p - 1
+
 theorem numSpans_def (p m : ℕ) : numSpans p m = m - 2 * p - 1 := rfl
 
 section SimpleOpenKnotAPI
@@ -68,22 +70,31 @@ section SimpleOpenKnotAPI
 variable {k : ℕ → ℝ} {p m : ℕ} {a b : ℝ}
 
 theorem IsSimpleOpenKnot.two_mul_le (hk : IsSimpleOpenKnot k p m a b) : 2 * (p + 1) ≤ m := hk.1
+
 theorem IsSimpleOpenKnot.lt_endpoints (hk : IsSimpleOpenKnot k p m a b) : a < b := hk.2.1
+
 theorem IsSimpleOpenKnot.monotone (hk : IsSimpleOpenKnot k p m a b) : Monotone k := hk.2.2.1
+
 theorem IsSimpleOpenKnot.left_clamped (hk : IsSimpleOpenKnot k p m a b) {j : ℕ} (hj : j ≤ p) :
     k j = a := hk.2.2.2.1 j hj
+
 theorem IsSimpleOpenKnot.strictMonoOn (hk : IsSimpleOpenKnot k p m a b) :
     StrictMonoOn k (Set.Icc p (m - p - 1)) := hk.2.2.2.2.1
+
 theorem IsSimpleOpenKnot.right_clamped (hk : IsSimpleOpenKnot k p m a b) {j : ℕ}
     (hj : m - p - 1 ≤ j) : k j = b := hk.2.2.2.2.2 j hj
+
 theorem IsSimpleOpenKnot.numBasis_pos (hk : IsSimpleOpenKnot k p m a b) : 0 < numBasis p m := by
   have := hk.two_mul_le; rw [numBasis_def]; omega
+
 theorem IsSimpleOpenKnot.numSpans_pos (hk : IsSimpleOpenKnot k p m a b) : 0 < numSpans p m := by
   have := hk.two_mul_le; rw [numSpans_def]; omega
+
 theorem IsSimpleOpenKnot.strictMono_span (hk : IsSimpleOpenKnot k p m a b) {c : ℕ}
     (hc : c < numSpans p m) : k (p + c) < k (p + c + 1) := by
   have := hk.two_mul_le; rw [numSpans_def] at hc
   exact hk.strictMonoOn ⟨by omega, by omega⟩ ⟨by omega, by omega⟩ (by omega)
+
 theorem IsSimpleOpenKnot.knot_lt_add_succ (hk : IsSimpleOpenKnot k p m a b) {j : ℕ}
     (hj : j < m - p - 1) : k j < k (j + p + 1) := by
   have := hk.two_mul_le
@@ -92,6 +103,7 @@ theorem IsSimpleOpenKnot.knot_lt_add_succ (hk : IsSimpleOpenKnot k p m a b) {j :
     ⟨le_min (by omega) (by omega), min_le_right _ _⟩
   linarith [hk.monotone (le_max_right p j), hk.monotone (min_le_left (j + p + 1) (m - p - 1)),
     hk.strictMonoOn h1 h2 (by omega)]
+
 theorem IsSimpleOpenKnot.mem_Icc (hk : IsSimpleOpenKnot k p m a b) (j : ℕ) :
     k j ∈ Set.Icc a b := by
   have := hk.two_mul_le
@@ -274,9 +286,11 @@ theorem basis_eq_const_mul_right_sub_pow_on_Ioo (hk : Monotone k) {p q : ℕ} (h
   `k`. -/
 def insertKnotNat (k : ℕ → ℝ) (idx : ℕ) (z : ℝ) (j : ℕ) : ℝ :=
   if j ≤ idx then k j else if j = idx + 1 then z else k (j - 1)
+
 theorem insertKnotNat_def (k : ℕ → ℝ) (idx : ℕ) (z : ℝ) :
     insertKnotNat k idx z = fun j ↦
       if j ≤ idx then k j else if j = idx + 1 then z else k (j - 1) := rfl
+
 @[simp, grind =]
 theorem insertKnotNat_apply (k : ℕ → ℝ) (idx : ℕ) (z : ℝ) (j : ℕ) :
     insertKnotNat k idx z j =
@@ -285,9 +299,11 @@ theorem insertKnotNat_apply (k : ℕ → ℝ) (idx : ℕ) (z : ℝ) (j : ℕ) :
 /-- Boehm knot-insertion combination weight for inserting `z` after index `idx` at degree `p`. -/
 noncomputable def boehmWeightNat (k : ℕ → ℝ) (p idx : ℕ) (z : ℝ) (j : ℕ) : ℝ :=
   if j + p ≤ idx then 1 else if j ≤ idx then (z - k j) / (k (j + p) - k j) else 0
+
 theorem boehmWeightNat_def (k : ℕ → ℝ) (p idx : ℕ) (z : ℝ) :
     boehmWeightNat k p idx z = fun j ↦
       if j + p ≤ idx then 1 else if j ≤ idx then (z - k j) / (k (j + p) - k j) else 0 := rfl
+
 @[simp, grind =]
 theorem boehmWeightNat_apply (k : ℕ → ℝ) (p idx : ℕ) (z : ℝ) (j : ℕ) :
     boehmWeightNat k p idx z j =
@@ -372,6 +388,7 @@ theorem isSimpleOpenKnot_insertKnotNat (hk : IsSimpleOpenKnot k p m a b) {idx : 
 noncomputable def singleStepCoeff (k : ℕ → ℝ) (p idx : ℕ) (z : ℝ) (j q : ℕ) : ℝ :=
   if q = j then boehmWeightNat k p idx z j
   else if q = j + 1 then 1 - boehmWeightNat k p idx z (j + 1) else 0
+
 theorem singleStepCoeff_def (k : ℕ → ℝ) (p idx : ℕ) (z : ℝ) (j q : ℕ) :
     singleStepCoeff k p idx z j q =
       if q = j then boehmWeightNat k p idx z j
@@ -477,6 +494,7 @@ noncomputable def bisectKnot (k : ℕ → ℝ) (p m : ℕ) (j : ℕ) : ℝ :=
     if (j - p) % 2 = 0 then k (p + (j - p) / 2)
     else (k (p + (j - p) / 2) + k (p + (j - p) / 2 + 1)) / 2
   else k (m - p - 1)
+
 theorem bisectKnot_def (k : ℕ → ℝ) (p m : ℕ) :
     bisectKnot k p m = fun j ↦
       if j ≤ p then k j
@@ -578,6 +596,7 @@ noncomputable def bisectStepCoeff (k : ℕ → ℝ) (p m : ℕ) : ℕ → ℕ �
   `bisectKnot k p m` basis. -/
 noncomputable def refineCoeff (k : ℕ → ℝ) (p m j q : ℕ) : ℝ :=
   bisectStepCoeff k p m (numSpans p m) j q
+
 theorem refineCoeff_def (k : ℕ → ℝ) (p m j q : ℕ) :
     refineCoeff k p m j q = bisectStepCoeff k p m (numSpans p m) j q := rfl
 

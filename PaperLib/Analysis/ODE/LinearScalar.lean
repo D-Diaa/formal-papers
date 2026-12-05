@@ -73,8 +73,10 @@ section LinearOperators
 `L_n(y)(t) = ∑ k : Fin (n + 1), a k t * y^{(k)}(t)`. -/
 noncomputable def nthOrderLinearOp (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin (n + 1), a k t * iteratedDeriv (k : ℕ) y t
+
 theorem nthOrderLinearOp_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (y : ℝ → ℝ) :
     nthOrderLinearOp n a y = fun t ↦ ∑ k : Fin (n + 1), a k t * iteratedDeriv (k : ℕ) y t := rfl
+
 @[simp, grind =] theorem nthOrderLinearOp_apply (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (y : ℝ → ℝ)
     (t : ℝ) : nthOrderLinearOp n a y t = ∑ k : Fin (n + 1), a k t * iteratedDeriv (k : ℕ) y t := rfl
 
@@ -82,9 +84,11 @@ theorem nthOrderLinearOp_def (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (y : �
 `L_2(y)(t) = f₂(t) y''(t) + f₁(t) y'(t) + f₀(t) y(t)`. -/
 noncomputable def secondOrderLinearOp (f₂ f₁ f₀ : ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   f₂ t * iteratedDeriv 2 y t + f₁ t * deriv y t + f₀ t * y t
+
 theorem secondOrderLinearOp_def (f₂ f₁ f₀ : ℝ → ℝ) (y : ℝ → ℝ) :
     secondOrderLinearOp f₂ f₁ f₀ y =
       fun t ↦ f₂ t * iteratedDeriv 2 y t + f₁ t * deriv y t + f₀ t * y t := rfl
+
 @[simp, grind =] theorem secondOrderLinearOp_apply (f₂ f₁ f₀ : ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) :
     secondOrderLinearOp f₂ f₁ f₀ y t =
       f₂ t * iteratedDeriv 2 y t + f₁ t * deriv y t + f₀ t * y t := rfl
@@ -97,9 +101,11 @@ theorem secondOrderLinearOp_eq_nthOrderLinearOp (f₂ f₁ f₀ y : ℝ → ℝ)
   simp only [Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
     iteratedDeriv_zero, iteratedDeriv_one]; ring
+
 /-- Zeroth-order specialization of `ODE.nthOrderLinearOp`. -/
 theorem nthOrderLinearOp_zero (a : Fin 1 → ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) :
     nthOrderLinearOp 0 a y t = a 0 t * y t := by simp [nthOrderLinearOp_apply]
+
 /-- First-order specialization of `ODE.nthOrderLinearOp`. -/
 theorem nthOrderLinearOp_one (a : Fin 2 → ℝ → ℝ) (y : ℝ → ℝ) (t : ℝ) :
     nthOrderLinearOp 1 a y t = a 0 t * y t + a 1 t * deriv y t := by
@@ -110,6 +116,7 @@ variable {n : ℕ} (a : Fin (n + 1) → ℝ → ℝ)
 /-- `ODE.nthOrderLinearOp` maps the zero function to `0`. -/
 theorem nthOrderLinearOp_zero_fun (t : ℝ) : nthOrderLinearOp n a 0 t = 0 := by
   simp [nthOrderLinearOp_apply]
+
 /-- Pointwise additivity of `ODE.nthOrderLinearOp` for `Cⁿ` functions at `t`. -/
 theorem nthOrderLinearOp_add {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDiffAt ℝ n y₁ t)
     (hy₂ : ContDiffAt ℝ n y₂ t) :
@@ -119,11 +126,13 @@ theorem nthOrderLinearOp_add {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDi
   have hk : ((k : ℕ) : WithTop ℕ∞) ≤ (n : WithTop ℕ∞) := by
     exact_mod_cast Nat.le_of_lt_succ k.isLt
   rw [iteratedDeriv_add (hy₁.of_le hk) (hy₂.of_le hk), mul_add]
+
 /-- Pointwise real-scalar homogeneity of `ODE.nthOrderLinearOp`. -/
 theorem nthOrderLinearOp_smul (c : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     nthOrderLinearOp n a (c • y) t = c * nthOrderLinearOp n a y t := by
   simp only [nthOrderLinearOp_apply, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [iteratedDeriv_const_smul_field, smul_eq_mul]; ring
+
 /-- Pointwise subtractivity of `ODE.nthOrderLinearOp` for `Cⁿ` functions at `t`. -/
 theorem nthOrderLinearOp_sub {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDiffAt ℝ n y₁ t)
     (hy₂ : ContDiffAt ℝ n y₂ t) :
@@ -132,6 +141,7 @@ theorem nthOrderLinearOp_sub {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDi
   have hsmul : nthOrderLinearOp n a (-y₂) t = -nthOrderLinearOp n a y₂ t := by
     simpa only [neg_one_smul, neg_one_mul] using nthOrderLinearOp_smul a (-1) y₂ t
   rw [sub_eq_add_neg, nthOrderLinearOp_add a hy₁ hneg, hsmul, sub_eq_add_neg]
+
 /-- Pointwise finite-sum additivity of `ODE.nthOrderLinearOp` for `Cⁿ` functions at `t`. -/
 theorem nthOrderLinearOp_sum {ι : Type*} (s : Finset ι) {y : ι → ℝ → ℝ} {t : ℝ}
     (hy : ∀ i ∈ s, ContDiffAt ℝ n (y i) t) :
@@ -153,6 +163,7 @@ variable (f₂ f₁ f₀ : ℝ → ℝ)
 /-- `ODE.secondOrderLinearOp` maps the zero function to `0`. -/
 theorem secondOrderLinearOp_zero_fun (t : ℝ) : secondOrderLinearOp f₂ f₁ f₀ 0 t = 0 := by
   rw [secondOrderLinearOp_eq_nthOrderLinearOp, nthOrderLinearOp_zero_fun]
+
 /-- Pointwise additivity of `ODE.secondOrderLinearOp` for `C²` functions at `t`. -/
 theorem secondOrderLinearOp_add {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDiffAt ℝ 2 y₁ t)
     (hy₂ : ContDiffAt ℝ 2 y₂ t) :
@@ -160,11 +171,13 @@ theorem secondOrderLinearOp_add {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : Con
       secondOrderLinearOp f₂ f₁ f₀ y₁ t + secondOrderLinearOp f₂ f₁ f₀ y₂ t := by
   simpa only [secondOrderLinearOp_eq_nthOrderLinearOp] using
     nthOrderLinearOp_add ![f₀, f₁, f₂] hy₁ hy₂
+
 /-- Pointwise real-scalar homogeneity of `ODE.secondOrderLinearOp`. -/
 theorem secondOrderLinearOp_smul (c : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     secondOrderLinearOp f₂ f₁ f₀ (c • y) t = c * secondOrderLinearOp f₂ f₁ f₀ y t := by
   simpa only [secondOrderLinearOp_eq_nthOrderLinearOp] using
     nthOrderLinearOp_smul ![f₀, f₁, f₂] c y t
+
 /-- Pointwise subtractivity of `ODE.secondOrderLinearOp` for `C²` functions at `t`. -/
 theorem secondOrderLinearOp_sub {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : ContDiffAt ℝ 2 y₁ t)
     (hy₂ : ContDiffAt ℝ 2 y₂ t) :
@@ -172,6 +185,7 @@ theorem secondOrderLinearOp_sub {y₁ y₂ : ℝ → ℝ} {t : ℝ} (hy₁ : Con
       secondOrderLinearOp f₂ f₁ f₀ y₁ t - secondOrderLinearOp f₂ f₁ f₀ y₂ t := by
   simpa only [secondOrderLinearOp_eq_nthOrderLinearOp] using
     nthOrderLinearOp_sub ![f₀, f₁, f₂] hy₁ hy₂
+
 /-- Pointwise finite-sum additivity of `ODE.secondOrderLinearOp` for `C²` functions at `t`. -/
 theorem secondOrderLinearOp_sum {ι : Type*} (s : Finset ι) {y : ι → ℝ → ℝ} {t : ℝ}
     (hy : ∀ i ∈ s, ContDiffAt ℝ 2 (y i) t) :
@@ -179,6 +193,7 @@ theorem secondOrderLinearOp_sum {ι : Type*} (s : Finset ι) {y : ι → ℝ →
       ∑ i ∈ s, secondOrderLinearOp f₂ f₁ f₀ (y i) t := by
   simpa only [secondOrderLinearOp_eq_nthOrderLinearOp] using
     nthOrderLinearOp_sum ![f₀, f₁, f₂] s hy
+
 private lemma secondOrderLinearOp_congr_nhds {y₁ y₂ : ℝ → ℝ} {t : ℝ} (h : y₁ =ᶠ[𝓝 t] y₂) :
     secondOrderLinearOp f₂ f₁ f₀ y₁ t = secondOrderLinearOp f₂ f₁ f₀ y₂ t := by
   have h2 : iteratedDeriv 2 y₁ t = iteratedDeriv 2 y₂ t := by
@@ -198,18 +213,23 @@ variable (n : ℕ) (a : Fin (n + 1) → ℝ → ℝ) (f₂ f₁ f₀ f : ℝ →
 /-- `y` is a **`Cⁿ` solution on `s ⊆ ℝ`** of `nthOrderLinearOp n a y t = f t`. -/
 def IsNthOrderLinearSolOn : Prop :=
   (∀ t ∈ s, ContDiffAt ℝ n y t) ∧ ∀ t ∈ s, nthOrderLinearOp n a y t = f t
+
 theorem isNthOrderLinearSolOn_def : IsNthOrderLinearSolOn n a f s y =
     ((∀ t ∈ s, ContDiffAt ℝ n y t) ∧ ∀ t ∈ s, nthOrderLinearOp n a y t = f t) := rfl
+
 @[simp, grind =] theorem isNthOrderLinearSolOn_iff : IsNthOrderLinearSolOn n a f s y ↔
     (∀ t ∈ s, ContDiffAt ℝ n y t) ∧ ∀ t ∈ s, nthOrderLinearOp n a y t = f t := Iff.rfl
 
 /-- `y` is a **global `Cⁿ` solution on `ℝ`** of `nthOrderLinearOp n a y t = f t`. -/
 def IsNthOrderLinearSol : Prop := ContDiff ℝ n y ∧ ∀ t : ℝ, nthOrderLinearOp n a y t = f t
+
 theorem isNthOrderLinearSol_def :
     IsNthOrderLinearSol n a f y = (ContDiff ℝ n y ∧ ∀ t : ℝ, nthOrderLinearOp n a y t = f t) := rfl
+
 @[simp, grind =] theorem isNthOrderLinearSol_iff :
     IsNthOrderLinearSol n a f y ↔ ContDiff ℝ n y ∧ ∀ t : ℝ, nthOrderLinearOp n a y t = f t :=
   Iff.rfl
+
 /-- Global `Cⁿ` solutions on `ℝ` coincide with `Cⁿ` solutions on `Set.univ`. -/
 theorem isNthOrderLinearSol_iff_on_univ :
     IsNthOrderLinearSol n a f y ↔ IsNthOrderLinearSolOn n a f Set.univ y := by
@@ -218,28 +238,35 @@ theorem isNthOrderLinearSol_iff_on_univ :
 /-- `y` is a **`C²` solution on `s ⊆ ℝ`** of `secondOrderLinearOp f₂ f₁ f₀ y t = f t`. -/
 def IsSecondOrderLinearSolOn : Prop :=
   (∀ t ∈ s, ContDiffAt ℝ 2 y t) ∧ ∀ t ∈ s, secondOrderLinearOp f₂ f₁ f₀ y t = f t
+
 theorem isSecondOrderLinearSolOn_def : IsSecondOrderLinearSolOn f₂ f₁ f₀ f s y =
     ((∀ t ∈ s, ContDiffAt ℝ 2 y t) ∧ ∀ t ∈ s, secondOrderLinearOp f₂ f₁ f₀ y t = f t) := rfl
+
 @[simp, grind =] theorem isSecondOrderLinearSolOn_iff : IsSecondOrderLinearSolOn f₂ f₁ f₀ f s y ↔
     (∀ t ∈ s, ContDiffAt ℝ 2 y t) ∧ ∀ t ∈ s, secondOrderLinearOp f₂ f₁ f₀ y t = f t := Iff.rfl
 
 /-- `y` is a **global `C²` solution on `ℝ`** of `secondOrderLinearOp f₂ f₁ f₀ y t = f t`. -/
 def IsSecondOrderLinearSol : Prop :=
   ContDiff ℝ 2 y ∧ ∀ t : ℝ, secondOrderLinearOp f₂ f₁ f₀ y t = f t
+
 theorem isSecondOrderLinearSol_def : IsSecondOrderLinearSol f₂ f₁ f₀ f y =
     (ContDiff ℝ 2 y ∧ ∀ t : ℝ, secondOrderLinearOp f₂ f₁ f₀ y t = f t) := rfl
+
 @[simp, grind =] theorem isSecondOrderLinearSol_iff : IsSecondOrderLinearSol f₂ f₁ f₀ f y ↔
     ContDiff ℝ 2 y ∧ ∀ t : ℝ, secondOrderLinearOp f₂ f₁ f₀ y t = f t := Iff.rfl
+
 /-- Bridge between second-order and `n = 2` linear ODE solutions on `s`. -/
 theorem isSecondOrderLinearSolOn_iff_nthOrder :
     IsSecondOrderLinearSolOn f₂ f₁ f₀ f s y ↔ IsNthOrderLinearSolOn 2 ![f₀, f₁, f₂] f s y := by
   simp only [isSecondOrderLinearSolOn_iff, isNthOrderLinearSolOn_iff,
     secondOrderLinearOp_eq_nthOrderLinearOp, Nat.cast_ofNat]
+
 /-- Bridge between global second-order and `n = 2` linear ODE solutions on `ℝ`. -/
 theorem isSecondOrderLinearSol_iff_nthOrder :
     IsSecondOrderLinearSol f₂ f₁ f₀ f y ↔ IsNthOrderLinearSol 2 ![f₀, f₁, f₂] f y := by
   simp only [isSecondOrderLinearSol_iff, isNthOrderLinearSol_iff,
     secondOrderLinearOp_eq_nthOrderLinearOp, Nat.cast_ofNat]
+
 /-- Global second-order `C²` solutions on `ℝ` coincide with solutions on `Set.univ`. -/
 theorem isSecondOrderLinearSol_iff_on_univ :
     IsSecondOrderLinearSol f₂ f₁ f₀ f y ↔ IsSecondOrderLinearSolOn f₂ f₁ f₀ f Set.univ y := by
@@ -253,14 +280,17 @@ variable {n : ℕ} {a : Fin (n + 1) → ℝ → ℝ} {f₂ f₁ f₀ f f₁' f�
 /-- Restrict an `n`-th order solution from `s₂` to `s₁ ⊆ s₂`. -/
 theorem IsNthOrderLinearSolOn.mono (h : IsNthOrderLinearSolOn n a f s₂ y) (hs : s₁ ⊆ s₂) :
     IsNthOrderLinearSolOn n a f s₁ y := ⟨fun t ht ↦ h.1 t (hs ht), fun t ht ↦ h.2 t (hs ht)⟩
+
 /-- Restrict a global `n`-th order solution to any subset `s ⊆ ℝ`. -/
 theorem IsNthOrderLinearSol.on (h : IsNthOrderLinearSol n a f y) (s : Set ℝ) :
     IsNthOrderLinearSolOn n a f s y :=
   ((isNthOrderLinearSol_iff_on_univ n a f y).mp h).mono (subset_univ s)
+
 /-- Restrict a second-order solution from `s₂` to `s₁ ⊆ s₂`. -/
 theorem IsSecondOrderLinearSolOn.mono (h : IsSecondOrderLinearSolOn f₂ f₁ f₀ f s₂ y)
     (hs : s₁ ⊆ s₂) : IsSecondOrderLinearSolOn f₂ f₁ f₀ f s₁ y :=
   ⟨fun t ht ↦ h.1 t (hs ht), fun t ht ↦ h.2 t (hs ht)⟩
+
 /-- Restrict a global second-order solution to any subset `s ⊆ ℝ`. -/
 theorem IsSecondOrderLinearSol.on (h : IsSecondOrderLinearSol f₂ f₁ f₀ f y) (s : Set ℝ) :
     IsSecondOrderLinearSolOn f₂ f₁ f₀ f s y :=
@@ -307,11 +337,13 @@ theorem isNthOrderLinearSolOn_iff_sub_homogeneous (hyₚ : IsNthOrderLinearSolOn
     IsNthOrderLinearSolOn n a f s y ↔ IsNthOrderLinearSolOn n a 0 s (y - yₚ) :=
   ⟨fun hy ↦ by simpa only [sub_self] using hy.sub hyₚ,
     fun hhom ↦ by simpa only [sub_add_cancel, zero_add] using hhom.add hyₚ⟩
+
 /-- Global affine solution-space characterization for `L_n(y) = f` on `ℝ`. -/
 theorem isNthOrderLinearSol_iff_sub_homogeneous (hyₚ : IsNthOrderLinearSol n a f yₚ) :
     IsNthOrderLinearSol n a f y ↔ IsNthOrderLinearSol n a 0 (y - yₚ) := by
   rw [isNthOrderLinearSol_iff_on_univ, isNthOrderLinearSol_iff_on_univ]
   exact isNthOrderLinearSolOn_iff_sub_homogeneous ((isNthOrderLinearSol_iff_on_univ ..).mp hyₚ)
+
 /-- Second-order affine solution-space characterization on `s`. -/
 theorem isSecondOrderLinearSolOn_iff_sub_homogeneous
     (hyₚ : IsSecondOrderLinearSolOn f₂ f₁ f₀ f s yₚ) :
@@ -319,6 +351,7 @@ theorem isSecondOrderLinearSolOn_iff_sub_homogeneous
   rw [isSecondOrderLinearSolOn_iff_nthOrder, isSecondOrderLinearSolOn_iff_nthOrder]
   exact isNthOrderLinearSolOn_iff_sub_homogeneous
     ((isSecondOrderLinearSolOn_iff_nthOrder ..).mp hyₚ)
+
 /-- Global second-order affine solution-space characterization on `ℝ`. -/
 theorem isSecondOrderLinearSol_iff_sub_homogeneous (hyₚ : IsSecondOrderLinearSol f₂ f₁ f₀ f yₚ) :
     IsSecondOrderLinearSol f₂ f₁ f₀ f y ↔ IsSecondOrderLinearSol f₂ f₁ f₀ 0 (y - yₚ) := by
@@ -338,26 +371,33 @@ def nthOrderHomSolSubmoduleOn : Submodule ℝ (ℝ → ℝ) where
   smul_mem' c {y} h := by
     change IsNthOrderLinearSolOn n a 0 s (c • y)
     simpa only [smul_zero] using IsNthOrderLinearSolOn.smul h c
+
 @[simp, grind =] theorem mem_nthOrderHomSolSubmoduleOn_iff :
     y ∈ nthOrderHomSolSubmoduleOn n a s ↔ IsNthOrderLinearSolOn n a 0 s y := Iff.rfl
+
 /-- The `ℝ`-submodule of global `Cⁿ` homogeneous solutions of `L_n(y) = 0` on `ℝ`. -/
 def nthOrderHomSolSubmodule : Submodule ℝ (ℝ → ℝ) :=
   (nthOrderHomSolSubmoduleOn n a Set.univ).copy {y | IsNthOrderLinearSol n a 0 y} <|
     Set.ext fun y ↦ isNthOrderLinearSol_iff_on_univ n a 0 y
+
 @[simp, grind =] theorem mem_nthOrderHomSolSubmodule_iff :
     y ∈ nthOrderHomSolSubmodule n a ↔ IsNthOrderLinearSol n a 0 y := Iff.rfl
+
 /-- The `ℝ`-submodule of `C²` homogeneous solutions of `L_2(y) = 0` on `s ⊆ ℝ`. -/
 def secondOrderHomSolSubmoduleOn : Submodule ℝ (ℝ → ℝ) :=
   (nthOrderHomSolSubmoduleOn 2 ![f₀, f₁, f₂] s).copy
     {y | IsSecondOrderLinearSolOn f₂ f₁ f₀ 0 s y} <|
     Set.ext fun y ↦ isSecondOrderLinearSolOn_iff_nthOrder f₂ f₁ f₀ 0 s y
+
 @[simp, grind =] theorem mem_secondOrderHomSolSubmoduleOn_iff :
     y ∈ secondOrderHomSolSubmoduleOn f₂ f₁ f₀ s ↔ IsSecondOrderLinearSolOn f₂ f₁ f₀ 0 s y := Iff.rfl
+
 /-- The `ℝ`-submodule of global `C²` homogeneous solutions of `L_2(y) = 0` on `ℝ`. -/
 def secondOrderHomSolSubmodule : Submodule ℝ (ℝ → ℝ) :=
   (secondOrderHomSolSubmoduleOn f₂ f₁ f₀ Set.univ).copy
     {y | IsSecondOrderLinearSol f₂ f₁ f₀ 0 y} <|
     Set.ext fun y ↦ isSecondOrderLinearSol_iff_on_univ f₂ f₁ f₀ 0 y
+
 @[simp, grind =] theorem mem_secondOrderHomSolSubmodule_iff :
     y ∈ secondOrderHomSolSubmodule f₂ f₁ f₀ ↔ IsSecondOrderLinearSol f₂ f₁ f₀ 0 y := Iff.rfl
 end HomSubmodules
@@ -375,6 +415,7 @@ theorem exists_isNthOrderLinearSol_witnesses (n : ℕ) :
     fun t ↦ by simp [nthOrderLinearOp_apply, iteratedDeriv_real_exp]⟩, ⟨0, fun h ↦ ?_⟩⟩
   have h0 := h.2 0; rw [nthOrderLinearOp_zero_fun] at h0
   linarith [show (0 : ℝ) < (n + 1 : ℝ) * Real.exp 0 by positivity]
+
 /-- Positive and negative witnesses for `ODE.IsSecondOrderLinearSol`. -/
 theorem exists_isSecondOrderLinearSol_witnesses :
     (∃ y : ℝ → ℝ, y ≠ 0 ∧ IsSecondOrderLinearSol (fun _ ↦ 1) 0 (fun _ ↦ -1) 0 y) ∧
@@ -392,6 +433,7 @@ private lemma contDiffAt_deriv_of_succ {n : ℕ} {y : ℝ → ℝ} {t : ℝ}
   obtain ⟨f', ⟨u, hu, hff'⟩, hf'⟩ := contDiffAt_succ_iff_hasFDerivAt.mp hy
   exact (((ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.contDiffAt).comp t hf'
     ).congr_of_eventuallyEq (eventually_of_mem hu fun τ hτ ↦ (hff' τ hτ).hasDerivAt.deriv)
+
 private lemma contDiffAt_succ_of_hasDerivAt {n : ℕ} {v v' : ℝ → ℝ} {t : ℝ}
     (hv : ∀ᶠ τ in 𝓝 t, HasDerivAt v (v' τ) τ) (hv' : ContDiffAt ℝ n v' t) :
     ContDiffAt ℝ (n + 1 : ℕ) v t := by
@@ -400,13 +442,16 @@ private lemma contDiffAt_succ_of_hasDerivAt {n : ℕ} {v v' : ℝ → ℝ} {t : 
     ⟨fun τ ↦ ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (v' τ),
       ⟨u, hu, fun τ hτ ↦ (hvu τ hτ).hasFDerivAt⟩,
       ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (1 : ℝ →L[ℝ] ℝ)).contDiff.contDiffAt).comp t hv'⟩
+
 private lemma hasDerivAt_deriv_of_contDiffAt_two {y : ℝ → ℝ} {t : ℝ} (hy : ContDiffAt ℝ 2 y t) :
     HasDerivAt (deriv y) (iteratedDeriv 2 y t) t := by
   rw [iteratedDeriv_succ, iteratedDeriv_one]
   exact ((contDiffAt_deriv_of_succ (n := 1) hy).differentiableAt (by decide)).hasDerivAt
+
 private lemma eventually_hasDerivAt_of_contDiffAt_two {y : ℝ → ℝ} {t : ℝ}
     (hy : ContDiffAt ℝ 2 y t) : ∀ᶠ τ in 𝓝 t, HasDerivAt y (deriv y τ) τ :=
   (hy.eventually (by decide)).mono fun _ hτ ↦ (hτ.differentiableAt (by decide)).hasDerivAt
+
 private lemma variation_deriv_eventuallyEq {y₁ y₂ v₁ v₂ v₁' v₂' : ℝ → ℝ} {t : ℝ}
     (hy₁ : ContDiffAt ℝ 2 y₁ t) (hy₂ : ContDiffAt ℝ 2 y₂ t)
     (hv₁ : ∀ᶠ τ in 𝓝 t, HasDerivAt v₁ (v₁' τ) τ) (hv₂ : ∀ᶠ τ in 𝓝 t, HasDerivAt v₂ (v₂' τ) τ)
@@ -420,11 +465,14 @@ private lemma variation_deriv_eventuallyEq {y₁ y₂ v₁ v₂ v₁' v₂' : �
 /-- First Cramer parameter derivative `-y₂(t) (f(t) / f₂(t)) / W(y₁, y₂)(t)`. -/
 noncomputable def variationParamDeriv₁ (f₂ f y₁ y₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   -y₂ t * (f t / f₂ t) / TauCeti.scalarWronskian y₁ (deriv y₁) y₂ (deriv y₂) t
+
 theorem variationParamDeriv₁_def (f₂ f y₁ y₂ : ℝ → ℝ) : variationParamDeriv₁ f₂ f y₁ y₂ =
     fun t ↦ -y₂ t * (f t / f₂ t) / TauCeti.scalarWronskian y₁ (deriv y₁) y₂ (deriv y₂) t := rfl
+
 /-- Second Cramer parameter derivative `y₁(t) (f(t) / f₂(t)) / W(y₁, y₂)(t)`. -/
 noncomputable def variationParamDeriv₂ (f₂ f y₁ y₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   y₁ t * (f t / f₂ t) / TauCeti.scalarWronskian y₁ (deriv y₁) y₂ (deriv y₂) t
+
 theorem variationParamDeriv₂_def (f₂ f y₁ y₂ : ℝ → ℝ) : variationParamDeriv₂ f₂ f y₁ y₂ =
     fun t ↦ y₁ t * (f t / f₂ t) / TauCeti.scalarWronskian y₁ (deriv y₁) y₂ (deriv y₂) t := rfl
 
@@ -477,6 +525,7 @@ theorem isSecondOrderLinearSolOn_variationOfParameters {s : Set ℝ} (hs : IsOpe
 theorem variationParamDeriv_orthogonality (f₂ f y₁ y₂ : ℝ → ℝ) (t : ℝ) :
     variationParamDeriv₁ f₂ f y₁ y₂ t * y₁ t + variationParamDeriv₂ f₂ f y₁ y₂ t * y₂ t = 0 := by
   rw [variationParamDeriv₁_def, variationParamDeriv₂_def]; dsimp only; ring
+
 /-- Whenever `f₂(t) ≠ 0` and `TauCeti.scalarWronskian y₁ (deriv y₁) y₂ (deriv y₂) t ≠ 0`, the
 Cramer derivatives satisfy `f₂(t) (v₁'(t) y₁'(t) + v₂'(t) y₂'(t)) = f(t)`. -/
 theorem variationParamDeriv_forcing {t : ℝ} (hf₂ : f₂ t ≠ 0)
@@ -520,32 +569,41 @@ section AffineRescaling
 
 /-- Affine rescaling `[t₁, t₂] → [-1, 1]` defined by `t ↦ 2 * (t - t₁) / (t₂ - t₁) - 1`. -/
 noncomputable def affineToUnit (t₁ t₂ t : ℝ) : ℝ := 2 * (t - t₁) / (t₂ - t₁) - 1
+
 /-- Inverse affine rescaling `[-1, 1] → [t₁, t₂]` defined by `x ↦ t₁ + (t₂ - t₁) / 2 * (x + 1)`. -/
 noncomputable def unitToAffine (t₁ t₂ x : ℝ) : ℝ := t₁ + (t₂ - t₁) / 2 * (x + 1)
 
 section AffineBasic
 variable (t₁ t₂ : ℝ)
 theorem affineToUnit_def (t : ℝ) : affineToUnit t₁ t₂ t = 2 * (t - t₁) / (t₂ - t₁) - 1 := rfl
+
 theorem unitToAffine_def (x : ℝ) : unitToAffine t₁ t₂ x = t₁ + (t₂ - t₁) / 2 * (x + 1) := rfl
+
 @[simp, grind =] theorem affineToUnit_left : affineToUnit t₁ t₂ t₁ = -1 := by
   rw [affineToUnit_def]; simp
+
 @[simp, grind =] theorem unitToAffine_neg_one : unitToAffine t₁ t₂ (-1) = t₁ := by
   rw [unitToAffine_def]; ring
+
 @[simp, grind =] theorem unitToAffine_one : unitToAffine t₁ t₂ 1 = t₂ := by
   rw [unitToAffine_def]; ring
+
 /-- Derivative of `ODE.affineToUnit t₁ t₂`. -/
 theorem hasDerivAt_affineToUnit (t : ℝ) : HasDerivAt (affineToUnit t₁ t₂) (2 / (t₂ - t₁)) t := by
   change HasDerivAt (fun τ ↦ 2 * (τ - t₁) / (t₂ - t₁) - 1) (2 / (t₂ - t₁)) t
   simpa only [mul_one] using
     ((((hasDerivAt_id' t).sub_const t₁).const_mul 2).div_const (t₂ - t₁)).sub_const 1
+
 /-- Derivative of `ODE.unitToAffine t₁ t₂`. -/
 theorem hasDerivAt_unitToAffine (x : ℝ) : HasDerivAt (unitToAffine t₁ t₂) ((t₂ - t₁) / 2) x := by
   change HasDerivAt (fun u ↦ t₁ + (t₂ - t₁) / 2 * (u + 1)) ((t₂ - t₁) / 2) x
   simpa only [mul_one] using
     (((hasDerivAt_id' x).add_const 1).const_mul ((t₂ - t₁) / 2)).const_add t₁
+
 /-- Smoothness of `ODE.affineToUnit t₁ t₂`. -/
 theorem contDiff_affineToUnit {n : WithTop ℕ∞} : ContDiff ℝ n (affineToUnit t₁ t₂) :=
   ((contDiff_const.mul (contDiff_id.sub contDiff_const)).div_const (t₂ - t₁)).sub contDiff_const
+
 /-- Smoothness of `ODE.unitToAffine t₁ t₂`. -/
 theorem contDiff_unitToAffine {n : WithTop ℕ∞} : ContDiff ℝ n (unitToAffine t₁ t₂) :=
   contDiff_const.add (contDiff_const.mul (contDiff_id.add contDiff_const))
@@ -554,11 +612,13 @@ end AffineBasic
 /-- `ODE.affineToUnit` sends `t₂` to `1` whenever `t₁ ≠ t₂`. -/
 theorem affineToUnit_right {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) : affineToUnit t₁ t₂ t₂ = 1 := by
   rw [affineToUnit_def]; have hd : t₂ - t₁ ≠ 0 := sub_ne_zero.mpr h.symm; field_simp [hd]; ring
+
 /-- Left-inverse identity `affineToUnit t₁ t₂ (unitToAffine t₁ t₂ x) = x` for `t₁ ≠ t₂`. -/
 theorem affineToUnit_unitToAffine {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (x : ℝ) :
     affineToUnit t₁ t₂ (unitToAffine t₁ t₂ x) = x := by
   rw [affineToUnit_def, unitToAffine_def]
   have hd : t₂ - t₁ ≠ 0 := sub_ne_zero.mpr h.symm; field_simp [hd]; ring
+
 /-- Right-inverse identity `unitToAffine t₁ t₂ (affineToUnit t₁ t₂ t) = t` for `t₁ ≠ t₂`. -/
 theorem unitToAffine_affineToUnit {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (t : ℝ) :
     unitToAffine t₁ t₂ (affineToUnit t₁ t₂ t) = t := by
@@ -574,6 +634,7 @@ theorem affineToUnit_mem_Icc_iff {t₁ t₂ t : ℝ} (h : t₁ < t₂) :
       by linarith [(div_le_iff₀ hd).mp (show 2 * (t - t₁) / (t₂ - t₁) ≤ 2 by linarith)]⟩
   · exact ⟨by linarith [div_nonneg (show 0 ≤ 2 * (t - t₁) by linarith) hd.le],
       by linarith [(div_le_iff₀ hd).mpr (show 2 * (t - t₁) ≤ 2 * (t₂ - t₁) by linarith)]⟩
+
 /-- Interval membership equivalence for `ODE.unitToAffine` when `t₁ < t₂`. -/
 theorem unitToAffine_mem_Icc_iff {t₁ t₂ x : ℝ} (h : t₁ < t₂) :
     unitToAffine t₁ t₂ x ∈ Set.Icc t₁ t₂ ↔ x ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -582,8 +643,10 @@ theorem unitToAffine_mem_Icc_iff {t₁ t₂ x : ℝ} (h : t₁ < t₂) :
 /-- Explicit coordinate bijection `ℝ ≃ ℝ` mapping `[t₁, t₂]` to `[-1, 1]` for `t₁ ≠ t₂`. -/
 noncomputable def affineToUnitEquiv {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) : ℝ ≃ ℝ :=
   ⟨affineToUnit t₁ t₂, unitToAffine t₁ t₂, unitToAffine_affineToUnit h, affineToUnit_unitToAffine h⟩
+
 @[simp, grind =] theorem affineToUnitEquiv_apply {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (t : ℝ) :
     affineToUnitEquiv h t = affineToUnit t₁ t₂ t := rfl
+
 @[simp, grind =] theorem affineToUnitEquiv_symm_apply {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (x : ℝ) :
     (affineToUnitEquiv h).symm x = unitToAffine t₁ t₂ x := rfl
 
@@ -592,15 +655,18 @@ private lemma deriv_comp_affine_line (a b : ℝ) (g : ℝ → ℝ) (t : ℝ) :
   change deriv ((fun u ↦ g (u + b)) ∘ (a * ·)) t = _
   simpa only [Function.comp_def, deriv_comp_add_const, smul_eq_mul] using
     deriv_comp_mul_left a (f := fun u ↦ g (u + b)) (x := t)
+
 private lemma iteratedDeriv_two_comp_affine_line (a b : ℝ) (g : ℝ → ℝ) (t : ℝ) :
     iteratedDeriv 2 (fun τ ↦ g (a * τ + b)) t = a ^ 2 * iteratedDeriv 2 g (a * t + b) := by
   rw [iteratedDeriv_succ, iteratedDeriv_one,
     show deriv (fun τ ↦ g (a * τ + b)) = fun τ ↦ a * deriv g (a * τ + b) from
       funext fun τ ↦ deriv_comp_affine_line a b g τ, deriv_const_mul_field']
   dsimp only; rw [deriv_comp_affine_line, iteratedDeriv_succ, iteratedDeriv_one]; ring
+
 private lemma affineToUnit_eq_linear (t₁ t₂ τ : ℝ) :
     affineToUnit t₁ t₂ τ = (2 / (t₂ - t₁)) * τ + (-2 * t₁ / (t₂ - t₁) - 1) := by
   rw [affineToUnit_def]; ring
+
 private lemma unitToAffine_eq_linear (t₁ t₂ u : ℝ) :
     unitToAffine t₁ t₂ u = ((t₂ - t₁) / 2) * u + (t₁ + (t₂ - t₁) / 2) := by
   rw [unitToAffine_def]; ring
@@ -610,16 +676,19 @@ theorem deriv_comp_affineToUnit (t₁ t₂ : ℝ) (Y : ℝ → ℝ) (t : ℝ) :
     deriv (fun τ ↦ Y (affineToUnit t₁ t₂ τ)) t =
       (2 / (t₂ - t₁)) * deriv Y (affineToUnit t₁ t₂ t) := by
   simp_rw [affineToUnit_eq_linear]; exact deriv_comp_affine_line _ _ Y t
+
 /-- Second-derivative chain rule for `Y ∘ ODE.affineToUnit t₁ t₂`. -/
 theorem iteratedDeriv_two_comp_affineToUnit (t₁ t₂ : ℝ) (Y : ℝ → ℝ) (t : ℝ) :
     iteratedDeriv 2 (fun τ ↦ Y (affineToUnit t₁ t₂ τ)) t =
       (4 / (t₂ - t₁) ^ 2) * iteratedDeriv 2 Y (affineToUnit t₁ t₂ t) := by
   simp_rw [affineToUnit_eq_linear]; rw [iteratedDeriv_two_comp_affine_line, div_pow]; norm_num
+
 /-- First-derivative chain rule for `y ∘ ODE.unitToAffine t₁ t₂`. -/
 theorem deriv_comp_unitToAffine (t₁ t₂ : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     deriv (fun u ↦ y (unitToAffine t₁ t₂ u)) x =
       ((t₂ - t₁) / 2) * deriv y (unitToAffine t₁ t₂ x) := by
   simp_rw [unitToAffine_eq_linear]; exact deriv_comp_affine_line _ _ y x
+
 /-- Second-derivative chain rule for `y ∘ ODE.unitToAffine t₁ t₂`. -/
 theorem iteratedDeriv_two_comp_unitToAffine (t₁ t₂ : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     iteratedDeriv 2 (fun u ↦ y (unitToAffine t₁ t₂ u)) x =
@@ -631,28 +700,33 @@ theorem iteratedDeriv_two_comp_unitToAffine (t₁ t₂ : ℝ) (y : ℝ → ℝ) 
 noncomputable def rescaledSecondOrderOp (t₁ t₂ : ℝ) (f₂ f₁ f₀ : ℝ → ℝ) (Y : ℝ → ℝ) (x : ℝ) : ℝ :=
   (4 / (t₂ - t₁) ^ 2) * f₂ (unitToAffine t₁ t₂ x) * iteratedDeriv 2 Y x +
     (2 / (t₂ - t₁)) * f₁ (unitToAffine t₁ t₂ x) * deriv Y x + f₀ (unitToAffine t₁ t₂ x) * Y x
+
 theorem rescaledSecondOrderOp_def (t₁ t₂ : ℝ) (f₂ f₁ f₀ Y : ℝ → ℝ) :
     rescaledSecondOrderOp t₁ t₂ f₂ f₁ f₀ Y =
       fun x ↦ (4 / (t₂ - t₁) ^ 2) * f₂ (unitToAffine t₁ t₂ x) * iteratedDeriv 2 Y x +
         (2 / (t₂ - t₁)) * f₁ (unitToAffine t₁ t₂ x) * deriv Y x +
         f₀ (unitToAffine t₁ t₂ x) * Y x := rfl
+
 @[simp, grind =] theorem rescaledSecondOrderOp_apply (t₁ t₂ : ℝ) (f₂ f₁ f₀ Y : ℝ → ℝ) (x : ℝ) :
     rescaledSecondOrderOp t₁ t₂ f₂ f₁ f₀ Y x =
       (4 / (t₂ - t₁) ^ 2) * f₂ (unitToAffine t₁ t₂ x) * iteratedDeriv 2 Y x +
         (2 / (t₂ - t₁)) * f₁ (unitToAffine t₁ t₂ x) * deriv Y x +
         f₀ (unitToAffine t₁ t₂ x) * Y x := rfl
+
 /-- Bridge expressing `ODE.rescaledSecondOrderOp` as an instance of `ODE.secondOrderLinearOp`. -/
 theorem rescaledSecondOrderOp_eq_secondOrderLinearOp (t₁ t₂ : ℝ) (f₂ f₁ f₀ Y : ℝ → ℝ) (x : ℝ) :
     rescaledSecondOrderOp t₁ t₂ f₂ f₁ f₀ Y x =
       secondOrderLinearOp (fun u ↦ (4 / (t₂ - t₁) ^ 2) * f₂ (unitToAffine t₁ t₂ u))
         (fun u ↦ (2 / (t₂ - t₁)) * f₁ (unitToAffine t₁ t₂ u))
         (fun u ↦ f₀ (unitToAffine t₁ t₂ u)) Y x := rfl
+
 /-- Pointwise pullback identity for `ODE.secondOrderLinearOp` under `ODE.affineToUnit`. -/
 theorem secondOrderLinearOp_comp_affineToUnit {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (f₂ f₁ f₀ Y : ℝ → ℝ)
     (t : ℝ) : secondOrderLinearOp f₂ f₁ f₀ (fun τ ↦ Y (affineToUnit t₁ t₂ τ)) t =
       rescaledSecondOrderOp t₁ t₂ f₂ f₁ f₀ Y (affineToUnit t₁ t₂ t) := by
   simp only [secondOrderLinearOp_apply, rescaledSecondOrderOp_apply,
     iteratedDeriv_two_comp_affineToUnit, deriv_comp_affineToUnit, unitToAffine_affineToUnit h]; ring
+
 /-- Pointwise pushforward identity for `ODE.rescaledSecondOrderOp` under `ODE.unitToAffine`. -/
 theorem rescaledSecondOrderOp_comp_unitToAffine {t₁ t₂ : ℝ} (h : t₁ ≠ t₂) (f₂ f₁ f₀ y : ℝ → ℝ)
     (x : ℝ) : rescaledSecondOrderOp t₁ t₂ f₂ f₁ f₀ (fun u ↦ y (unitToAffine t₁ t₂ u)) x =

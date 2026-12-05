@@ -655,15 +655,19 @@ instance : FunLike (GammaRadonifying H X) H X where
 
 instance : Zero (GammaRadonifying H X) :=
   ⟨⟨0, (finiteRankGammaSubmodule H X).topologicalClosure.zero_mem⟩⟩
+
 instance : Add (GammaRadonifying H X) :=
   ⟨fun S T ↦ ⟨S.toCarrier + T.toCarrier,
     (finiteRankGammaSubmodule H X).topologicalClosure.add_mem S.mem_closure T.mem_closure⟩⟩
+
 instance : Neg (GammaRadonifying H X) :=
   ⟨fun T ↦ ⟨-T.toCarrier,
     (finiteRankGammaSubmodule H X).topologicalClosure.neg_mem T.mem_closure⟩⟩
+
 instance : Sub (GammaRadonifying H X) :=
   ⟨fun S T ↦ ⟨S.toCarrier - T.toCarrier,
     (finiteRankGammaSubmodule H X).topologicalClosure.sub_mem S.mem_closure T.mem_closure⟩⟩
+
 instance {R : Type*} [SMul R ℂ] [SMul R (H →L[ℂ] X)]
     [IsScalarTower R ℂ (H →L[ℂ] X)] : SMul R (GammaRadonifying H X) :=
   ⟨fun c T ↦ ⟨c • T.toCarrier, by
@@ -672,27 +676,41 @@ instance {R : Type*} [SMul R ℂ] [SMul R (H →L[ℂ] X)]
     exact (finiteRankGammaSubmodule H X).topologicalClosure.smul_mem _ T.mem_closure⟩⟩
 
 @[simp] theorem toCarrier_zero : (0 : GammaRadonifying H X).toCarrier = 0 := (rfl)
+
 @[simp] theorem toCarrier_add (S T : GammaRadonifying H X) :
     (S + T).toCarrier = S.toCarrier + T.toCarrier := (rfl)
+
 @[simp] theorem toCarrier_neg (T : GammaRadonifying H X) : (-T).toCarrier = -T.toCarrier := (rfl)
+
 @[simp] theorem toCarrier_sub (S T : GammaRadonifying H X) :
     (S - T).toCarrier = S.toCarrier - T.toCarrier := (rfl)
+
 @[simp] theorem toCarrier_smul (c : ℂ) (T : GammaRadonifying H X) :
     (c • T).toCarrier = c • T.toCarrier := (rfl)
+
 @[simp] theorem toContinuousLinearMap_zero :
     (0 : GammaRadonifying H X).toContinuousLinearMap = 0 := (rfl)
+
 @[simp] theorem toContinuousLinearMap_add (S T : GammaRadonifying H X) :
     (S + T).toContinuousLinearMap = S.toContinuousLinearMap + T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_neg (T : GammaRadonifying H X) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_sub (S T : GammaRadonifying H X) :
     (S - T).toContinuousLinearMap = S.toContinuousLinearMap - T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem toContinuousLinearMap_smul (c : ℂ) (T : GammaRadonifying H X) :
     (c • T).toContinuousLinearMap = c • T.toContinuousLinearMap := (rfl)
+
 @[simp] theorem zero_apply (u : H) : (0 : GammaRadonifying H X) u = 0 := (rfl)
+
 @[simp] theorem add_apply (S T : GammaRadonifying H X) (u : H) : (S + T) u = S u + T u := (rfl)
+
 @[simp] theorem neg_apply (T : GammaRadonifying H X) (u : H) : (-T) u = -T u := (rfl)
+
 @[simp] theorem sub_apply (S T : GammaRadonifying H X) (u : H) : (S - T) u = S u - T u := (rfl)
+
 @[simp] theorem smul_apply (c : ℂ) (T : GammaRadonifying H X) (u : H) : (c • T) u = c • T u := (rfl)
 
 instance : AddCommGroup (GammaRadonifying H X) :=
@@ -783,6 +801,7 @@ def rankOne (h : H) (v : X) : GammaRadonifying H X :=
 
 @[simp] theorem rankOne_toContinuousLinearMap (h : H) (v : X) :
     (rankOne h v).toContinuousLinearMap = (innerSL ℂ h).smulRight v := (rfl)
+
 @[simp] theorem rankOne_apply (h : H) (v : X) (u : H) : rankOne h v u = ⟪h, u⟫_ℂ • v := (rfl)
 
 /-- The `γ`-norm of a rank-one operator is the product of the norms of its factors. -/
@@ -793,6 +812,7 @@ def rankOne (h : H) (v : X) : GammaRadonifying H X :=
     ENNReal.toReal_mul, toReal_eNorm, toReal_eNorm]
 
 @[simp] theorem rankOne_zero_left (v : X) : rankOne (0 : H) v = 0 := by ext u; simp
+
 @[simp] theorem rankOne_zero_right (h : H) : rankOne h (0 : X) = 0 := by ext u; simp
 
 /-- Continuity of the rank-one map `(h, v) ↦ rankOne h v`. -/

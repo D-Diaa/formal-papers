@@ -31,11 +31,13 @@ distinct vertices has `q` common out-neighbors. -/
 @[expose] def IsDoublyRegularTournament (T : Digraph V) (q : ℕ) : Prop :=
   Nonempty V ∧ T.IsTournament ∧ T.IsRegularOfDegree (2 * q + 1) ∧
     ∀ x y : V, x ≠ y → (T.outNeighborSet x ∩ T.outNeighborSet y).ncard = q
+
 /-- Definitional unfolding of `Digraph.IsDoublyRegularTournament`. -/
 lemma isDoublyRegularTournament_def (T : Digraph V) (q : ℕ) :
     T.IsDoublyRegularTournament q =
       (Nonempty V ∧ T.IsTournament ∧ T.IsRegularOfDegree (2 * q + 1) ∧
         ∀ x y : V, x ≠ y → (T.outNeighborSet x ∩ T.outNeighborSet y).ncard = q) := rfl
+
 /-- Characterization of `Digraph.IsDoublyRegularTournament`. -/
 @[simp, grind =] theorem isDoublyRegularTournament_iff {T : Digraph V} {q : ℕ} :
     T.IsDoublyRegularTournament q ↔
@@ -47,21 +49,28 @@ variable {T : Digraph V} {q : ℕ}
 
 /-- The vertex type of a doubly regular tournament is nonempty. -/
 theorem nonempty (h : T.IsDoublyRegularTournament q) : Nonempty V := h.1
+
 /-- Every doubly regular tournament is a tournament. -/
 theorem isTournament (h : T.IsDoublyRegularTournament q) : T.IsTournament := h.2.1
+
 /-- Every doubly regular tournament is loopless. -/
 theorem isLoopless (h : T.IsDoublyRegularTournament q) : T.IsLoopless := h.isTournament.isLoopless
+
 /-- Every doubly regular tournament is oriented (asymmetric). -/
 theorem isOriented (h : T.IsDoublyRegularTournament q) : T.IsOriented := h.isTournament.isOriented
+
 /-- A doubly regular tournament with parameter `q` is `(2 * q + 1)`-regular. -/
 theorem isRegularOfDegree (h : T.IsDoublyRegularTournament q) :
     T.IsRegularOfDegree (2 * q + 1) := h.2.2.1
+
 /-- Every vertex in a doubly regular tournament with parameter `q` has outdegree `2 * q + 1`. -/
 theorem outDegree_eq (h : T.IsDoublyRegularTournament q) (x : V) :
     T.outDegree x = 2 * q + 1 := h.isRegularOfDegree.outDegree_eq x
+
 /-- Every vertex in a doubly regular tournament with parameter `q` has indegree `2 * q + 1`. -/
 theorem inDegree_eq (h : T.IsDoublyRegularTournament q) (x : V) :
     T.inDegree x = 2 * q + 1 := h.isRegularOfDegree.inDegree_eq x
+
 /-- Any two distinct vertices in a doubly regular tournament have `q` common out-neighbors. -/
 theorem ncard_inter_outNeighborSet (h : T.IsDoublyRegularTournament q) {x y : V} (hne : x ≠ y) :
     (T.outNeighborSet x ∩ T.outNeighborSet y).ncard = q := h.2.2.2 x y hne
@@ -369,6 +378,7 @@ section TwoLayerBlock
   Matrix.of fun p q ↦
     if p.2 = 0 then (if q.2 = 0 then M₀₀ p.1 q.1 else M₀₁ p.1 q.1)
     else (if q.2 = 0 then M₁₀ p.1 q.1 else M₁₁ p.1 q.1)
+
 /-- Definitional unfolding of `Digraph.twoLayerBlock`. -/
 lemma twoLayerBlock_def {V R : Type*} (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ = Matrix.of fun p q ↦
@@ -381,15 +391,19 @@ variable {V R : Type*}
 /-- Entry `(u, 0), (v, 0)` of `twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁` equals `M₀₀ u v`. -/
 @[simp] theorem twoLayerBlock_apply_zero_zero (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) (u v : V) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ (u, 0) (v, 0) = M₀₀ u v := rfl
+
 /-- Entry `(u, 0), (v, 1)` of `twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁` equals `M₀₁ u v`. -/
 @[simp] theorem twoLayerBlock_apply_zero_one (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) (u v : V) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ (u, 0) (v, 1) = M₀₁ u v := rfl
+
 /-- Entry `(u, 1), (v, 0)` of `twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁` equals `M₁₀ u v`. -/
 @[simp] theorem twoLayerBlock_apply_one_zero (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) (u v : V) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ (u, 1) (v, 0) = M₁₀ u v := rfl
+
 /-- Entry `(u, 1), (v, 1)` of `twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁` equals `M₁₁ u v`. -/
 @[simp] theorem twoLayerBlock_apply_one_one (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) (u v : V) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ (u, 1) (v, 1) = M₁₁ u v := rfl
+
 /-- Blockwise extensionality for matrices indexed by `V × Fin 2`. -/
 theorem twoLayerBlock_ext {M N : Matrix (V × Fin 2) (V × Fin 2) R}
     (h₀₀ : ∀ u v, M (u, 0) (v, 0) = N (u, 0) (v, 0))
@@ -397,45 +411,54 @@ theorem twoLayerBlock_ext {M N : Matrix (V × Fin 2) (V × Fin 2) R}
     (h₁₀ : ∀ u v, M (u, 1) (v, 0) = N (u, 1) (v, 0))
     (h₁₁ : ∀ u v, M (u, 1) (v, 1) = N (u, 1) (v, 1)) : M = N := by
   ext ⟨u, i⟩ ⟨v, j⟩; fin_cases i <;> fin_cases j <;> simp [h₀₀, h₀₁, h₁₀, h₁₁]
+
 /-- Zero block matrix identity for `twoLayerBlock`. -/
 @[simp] theorem twoLayerBlock_zero [Zero R] :
     twoLayerBlock (0 : Matrix V V R) 0 0 0 = 0 := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Identity block matrix identity for `twoLayerBlock`. -/
 @[simp] theorem twoLayerBlock_one [DecidableEq V] [Zero R] [One R] :
     twoLayerBlock (1 : Matrix V V R) 0 0 1 = 1 := by
   apply twoLayerBlock_ext <;> intro u v <;> simp [Matrix.one_apply]
+
 /-- All-ones block matrix identity for `twoLayerBlock`. -/
 @[simp] theorem twoLayerBlock_allOnes [One R] :
     twoLayerBlock (AssociationScheme.allOnes V R) (AssociationScheme.allOnes V R)
       (AssociationScheme.allOnes V R) (AssociationScheme.allOnes V R) =
       AssociationScheme.allOnes (V × Fin 2) R := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Blockwise addition for `twoLayerBlock`. -/
 theorem twoLayerBlock_add [Add R] (M₀₀ M₀₁ M₁₀ M₁₁ N₀₀ N₀₁ N₁₀ N₁₁ : Matrix V V R) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ + twoLayerBlock N₀₀ N₀₁ N₁₀ N₁₁ =
       twoLayerBlock (M₀₀ + N₀₀) (M₀₁ + N₀₁) (M₁₀ + N₁₀) (M₁₁ + N₁₁) := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Blockwise subtraction for `twoLayerBlock`. -/
 theorem twoLayerBlock_sub [Sub R] (M₀₀ M₀₁ M₁₀ M₁₁ N₀₀ N₀₁ N₁₀ N₁₁ : Matrix V V R) :
     twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ - twoLayerBlock N₀₀ N₀₁ N₁₀ N₁₁ =
       twoLayerBlock (M₀₀ - N₀₀) (M₀₁ - N₀₁) (M₁₀ - N₁₀) (M₁₁ - N₁₁) := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Scalar multiplication for `twoLayerBlock`. -/
 theorem twoLayerBlock_smul {S : Type*} [SMul S R] (c : S) (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) :
     c • twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁ =
       twoLayerBlock (c • M₀₀) (c • M₀₁) (c • M₁₀) (c • M₁₁) := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Transpose of a two-layer block matrix. -/
 theorem twoLayerBlock_transpose (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) :
     (twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁)ᵀ = twoLayerBlock M₀₀ᵀ M₁₀ᵀ M₀₁ᵀ M₁₁ᵀ := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Entrywise Hadamard product of two-layer block matrices. -/
 theorem twoLayerBlock_hadamard [Mul R] (M₀₀ M₀₁ M₁₀ M₁₁ N₀₀ N₀₁ N₁₀ N₁₁ : Matrix V V R) :
     Matrix.hadamard (twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁) (twoLayerBlock N₀₀ N₀₁ N₁₀ N₁₁) =
       twoLayerBlock (Matrix.hadamard M₀₀ N₀₀) (Matrix.hadamard M₀₁ N₀₁)
         (Matrix.hadamard M₁₀ N₁₀) (Matrix.hadamard M₁₁ N₁₁) := by
   apply twoLayerBlock_ext <;> intro u v <;> simp
+
 /-- Block matrix multiplication for `twoLayerBlock`. -/
 theorem twoLayerBlock_mul [Fintype V] [NonUnitalNonAssocSemiring R]
     (A₀₀ A₀₁ A₁₀ A₁₁ B₀₀ B₀₁ B₁₀ B₁₁ : Matrix V V R) :
@@ -444,6 +467,7 @@ theorem twoLayerBlock_mul [Fintype V] [NonUnitalNonAssocSemiring R]
         (A₁₀ * B₀₀ + A₁₁ * B₁₀) (A₁₀ * B₀₁ + A₁₁ * B₁₁) := by
   apply twoLayerBlock_ext <;> intro u v <;>
     simp [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, Finset.sum_add_distrib]
+
 /-- A two-layer block matrix is a `{0, 1}`-matrix iff all four blocks are `{0, 1}`-matrices. -/
 theorem isZeroOneMatrix_twoLayerBlock [Zero R] [One R] (M₀₀ M₀₁ M₁₀ M₁₁ : Matrix V V R) :
     AssociationScheme.IsZeroOneMatrix (twoLayerBlock M₀₀ M₀₁ M₁₀ M₁₁) ↔
@@ -467,23 +491,29 @@ arcs along `T` to both layers, while vertices `(u, 1)` send arcs along `T.revers
 layers. -/
 @[expose] def doublingDigraph {V : Type*} (T : Digraph V) : Digraph (V × Fin 2) where
   Adj p q := (p.2 = 0 ∧ T.Adj p.1 q.1) ∨ (p.2 = 1 ∧ T.Adj q.1 p.1)
+
 /-- Definitional unfolding of `Digraph.doublingDigraph`. -/
 lemma doublingDigraph_def {V : Type*} (T : Digraph V) :
     doublingDigraph T =
       ⟨fun p q ↦ (p.2 = 0 ∧ T.Adj p.1 q.1) ∨ (p.2 = 1 ∧ T.Adj q.1 p.1)⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.doublingDigraph`. -/
 @[simp, grind =] theorem doublingDigraph_adj {V : Type*} (T : Digraph V) (p q : V × Fin 2) :
     (doublingDigraph T).Adj p q ↔ (p.2 = 0 ∧ T.Adj p.1 q.1) ∨ (p.2 = 1 ∧ T.Adj q.1 p.1) := .rfl
+
 /-- Adjacency out of layer `0` in `doublingDigraph T` matches `T`. -/
 theorem doublingDigraph_adj_zero {V : Type*} (T : Digraph V) (u v : V) (j : Fin 2) :
     (doublingDigraph T).Adj (u, 0) (v, j) ↔ T.Adj u v := by simp
+
 /-- Adjacency out of layer `1` in `doublingDigraph T` matches `T.reverse`. -/
 theorem doublingDigraph_adj_one {V : Type*} (T : Digraph V) (u v : V) (j : Fin 2) :
     (doublingDigraph T).Adj (u, 1) (v, j) ↔ T.Adj v u := by simp
+
 /-- The doubling of a loopless digraph is loopless. -/
 theorem isLoopless_doublingDigraph {V : Type*} {T : Digraph V} (h : T.IsLoopless) :
     (doublingDigraph T).IsLoopless := by
   rintro ⟨u, i⟩ (⟨_, huu⟩ | ⟨_, huu⟩) <;> exact h u huu
+
 /-- The adjacency matrix of `doublingDigraph T` is `twoLayerBlock A A Aᵀ Aᵀ`. -/
 theorem adjMatrix_doublingDigraph {V : Type*} (T : Digraph V) (R : Type*) [Zero R] [One R] :
     (doublingDigraph T).adjMatrix R =

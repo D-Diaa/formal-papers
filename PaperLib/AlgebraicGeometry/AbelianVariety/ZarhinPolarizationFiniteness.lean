@@ -57,18 +57,22 @@ section ZarhinQuaternionMatrices
 satisfying `Mᵀ * M = M * Mᵀ = (a^2 + b^2 + c^2 + d^2) • 1`. -/
 def zarhinQuatMatrix (a b c d : ℤ) : Matrix (Fin 4) (Fin 4) ℤ :=
   !![a, -b, -c, -d; b, a, -d, c; c, d, a, -b; d, -c, b, a]
+
 theorem zarhinQuatMatrix_def (a b c d : ℤ) :
     zarhinQuatMatrix a b c d = !![a, -b, -c, -d; b, a, -d, c; c, d, a, -b; d, -c, b, a] := by rfl
+
 @[simp] theorem zarhinQuatMatrix_transpose_mul (a b c d : ℤ) :
     (zarhinQuatMatrix a b c d)ᵀ * zarhinQuatMatrix a b c d =
       (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) • (1 : Matrix (Fin 4) (Fin 4) ℤ) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [zarhinQuatMatrix, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
+
 @[simp] theorem zarhinQuatMatrix_mul_transpose (a b c d : ℤ) :
     zarhinQuatMatrix a b c d * (zarhinQuatMatrix a b c d)ᵀ =
       (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) • (1 : Matrix (Fin 4) (Fin 4) ℤ) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [zarhinQuatMatrix, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
+
 /-- Determinant of the Hamilton quaternion matrix: `det M = (a^2 + b^2 + c^2 + d^2)^2`. -/
 @[simp] theorem zarhinQuatMatrix_det (a b c d : ℤ) :
     (zarhinQuatMatrix a b c d).det = (a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) ^ 2 := by
@@ -77,6 +81,7 @@ theorem zarhinQuatMatrix_def (a b c d : ℤ) :
     Fin.val_zero, Fin.val_one, Fin.val_two, Matrix.of_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   norm_num [Fin.lt_def]; ring
+
 /-- **Lagrange four-square matrix realization**: for every integer `m ≥ 1`, there exists an integer
 `4 × 4` matrix `M` with `Mᵀ * M = M * Mᵀ = (m - 1) • 1`. -/
 theorem exists_zarhinQuatMatrix_of_pos {m : ℕ} (_hm : 1 ≤ m) :
@@ -88,16 +93,21 @@ theorem exists_zarhinQuatMatrix_of_pos {m : ℕ} (_hm : 1 ≤ m) :
     exact_mod_cast (by omega : a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = m - 1)
   exact ⟨zarhinQuatMatrix a b c d, by rw [zarhinQuatMatrix_transpose_mul, hcast],
     by rw [zarhinQuatMatrix_mul_transpose, hcast]⟩
+
 /-- The `8 × 8` Zarhin block matrix `[[l I_4, M], [Mᵀ, u I_4]]`. -/
 def zarhinBlockMatrix (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) ℤ := Matrix.fromBlocks (l • 1) M Mᵀ (u • 1)
+
 /-- The explicit inverse block matrix `[[u I_4, -M], [-Mᵀ, l I_4]]` of `zarhinBlockMatrix l u M`. -/
 def zarhinBlockInvMatrix (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) ℤ := Matrix.fromBlocks (u • 1) (-M) (-Mᵀ) (l • 1)
+
 theorem zarhinBlockMatrix_def (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     zarhinBlockMatrix l u M = Matrix.fromBlocks (l • 1) M Mᵀ (u • 1) := by rfl
+
 theorem zarhinBlockInvMatrix_def (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     zarhinBlockInvMatrix l u M = Matrix.fromBlocks (u • 1) (-M) (-Mᵀ) (l • 1) := by rfl
+
 /-- Right inverse identity `zarhinBlockMatrix l u M * zarhinBlockInvMatrix l u M = 1`. -/
 theorem zarhinBlockMatrix_mul_inv (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ)
     (hMMT : M * Mᵀ = (l * u - 1) • (1 : Matrix (Fin 4) (Fin 4) ℤ))
@@ -111,6 +121,7 @@ theorem zarhinBlockMatrix_mul_inv (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ)
   · rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, smul_neg, add_neg_cancel]
   · rw [Matrix.mul_neg, hMTM, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
       mul_comm u l, add_comm, ← sub_eq_add_neg, ← sub_smul]; ring_nf; simp
+
 /-- Left inverse identity `zarhinBlockInvMatrix l u M * zarhinBlockMatrix l u M = 1`. -/
 theorem zarhinBlockInvMatrix_mul (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ)
     (hMMT : M * Mᵀ = (l * u - 1) • (1 : Matrix (Fin 4) (Fin 4) ℤ))
@@ -125,12 +136,14 @@ theorem zarhinBlockInvMatrix_mul (l u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ)
       neg_add_cancel]
   · rw [Matrix.neg_mul, hMTM, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
       add_comm, ← sub_eq_add_neg, ← sub_smul]; ring_nf; simp
+
 /-- When `l = 1` and `Mᵀ * M = (u - 1) • 1`, `zarhinBlockMatrix 1 u M` is unimodular (`det = 1`).
 -/
 theorem zarhinBlockMatrix_one_det (u : ℤ) (M : Matrix (Fin 4) (Fin 4) ℤ)
     (hMTM : Mᵀ * M = (u - 1) • (1 : Matrix (Fin 4) (Fin 4) ℤ)) :
     (zarhinBlockMatrix 1 u M).det = 1 := by
   rw [zarhinBlockMatrix_def, one_smul, Matrix.det_fromBlocks_one₁₁, hMTM, ← sub_smul]; simp
+
 /-- **Sharpness of exponent `4` in Zarhin's trick**: `7` is not a sum of three integer squares,
 showing that `m = 8` requires four squares (`(A × A^∨)^4`) rather than three. -/
 theorem not_exists_three_squares_eq_seven : ¬ ∃ a b c : ℤ, a ^ 2 + b ^ 2 + c ^ 2 = 7 := by
@@ -152,8 +165,10 @@ open scoped TauCeti.AlgebraicGeometry.AbelianVariety.Hom
 variable {K : Type u} [Field K]
 private def postCompMonoidHom {X A B : AbelianVariety K} (g : A ⟶ B) : (X ⟶ A) →* (X ⟶ B) :=
   ⟨⟨fun f ↦ f ≫ g, Hom.one_comp g⟩, fun f₁ f₂ ↦ Hom.mul_comp f₁ f₂ g⟩
+
 private def preCompMonoidHom {X Y A : AbelianVariety K} (f : X ⟶ Y) : (Y ⟶ A) →* (X ⟶ A) :=
   ⟨⟨fun g ↦ f ≫ g, Hom.comp_one f⟩, fun g₁ g₂ ↦ Hom.comp_mul f g₁ g₂⟩
+
 private lemma finset_prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (s : Finset ι)
     (a : G) (f : ι → ℤ) : (∏ i ∈ s, a ^ f i) = a ^ (∑ i ∈ s, f i) := by
   classical
@@ -163,20 +178,25 @@ private lemma finset_prod_zpow_eq_zpow_sum {G ι : Type*} [CommGroup G] (s : Fin
 
 /-- Balanced fourfold product `(A × A) × (A × A)` of an abelian variety `A` over `K`. -/
 @[expose] def fourProd (A : AbelianVariety K) : AbelianVariety K := (A.prod A).prod (A.prod A)
+
 theorem fourProd_def (A : AbelianVariety K) : fourProd A = (A.prod A).prod (A.prod A) := by rfl
+
 /-- The `i`-th projection `fourProd A ⟶ A` (`i : Fin 4`). -/
 @[expose] def fourProdProj (A : AbelianVariety K) : Fin 4 → (fourProd A ⟶ A)
   | 0 => prod.fst _ _ ≫ prod.fst _ _ | 1 => prod.fst _ _ ≫ prod.snd _ _
   | 2 => prod.snd _ _ ≫ prod.fst _ _ | 3 => prod.snd _ _ ≫ prod.snd _ _
+
 /-- Universal pairing `X ⟶ fourProd A` from four morphisms `Fin 4 → (X ⟶ A)`. -/
 def fourProdLift {X A : AbelianVariety K} (f : Fin 4 → (X ⟶ A)) : X ⟶ fourProd A :=
   prod.lift (prod.lift (f 0) (f 1)) (prod.lift (f 2) (f 3))
+
 @[simp] theorem fourProdLift_proj {X A : AbelianVariety K} (f : Fin 4 → (X ⟶ A)) (i : Fin 4) :
     fourProdLift f ≫ fourProdProj A i = f i := by
   fin_cases i <;>
     (dsimp only [fourProd, fourProdLift, fourProdProj]; rw [← Category.assoc]
      first | (rw [prod.lift_fst, prod.lift_fst]; rfl) | (rw [prod.lift_fst, prod.lift_snd]; rfl)
            | (rw [prod.lift_snd, prod.lift_fst]; rfl) | (rw [prod.lift_snd, prod.lift_snd]; rfl))
+
 theorem fourProd_hom_ext {X A : AbelianVariety K} {f g : X ⟶ fourProd A}
     (h : ∀ i : Fin 4, f ≫ fourProdProj A i = g ≫ fourProdProj A i) : f = g := by
   dsimp only [fourProd] at f g h ⊢
@@ -187,6 +207,7 @@ theorem fourProd_hom_ext {X A : AbelianVariety K} {f g : X ⟶ fourProd A}
 theorem pow_four_eq (A : AbelianVariety K) :
     pow A 4 = ((((AbelianVariety.trivial K).prod A).prod A).prod A).prod A := by
   simp only [pow_succ, pow_zero]
+
 /-- Canonical isomorphism `pow A 4 ≅ fourProd A`. -/
 def powFourIsoFourProd (A : AbelianVariety K) : pow A 4 ≅ fourProd A :=
   eqToIso (pow_four_eq A) ≪≫
@@ -218,6 +239,7 @@ theorem powFourIsoFourProd_hom (A : AbelianVariety K) :
       | 0 => prod.fst _ _ ≫ prod.fst _ _ ≫ prod.fst _ _ ≫ prod.snd _ _
       | 1 => prod.fst _ _ ≫ prod.fst _ _ ≫ prod.snd _ _
       | 2 => prod.fst _ _ ≫ prod.snd _ _ | 3 => prod.snd _ _ := by rfl
+
 /-- Explicit inverse morphism of `powFourIsoFourProd`. -/
 theorem powFourIsoFourProd_inv (A : AbelianVariety K) :
     (powFourIsoFourProd A).inv = prod.lift (prod.lift (prod.lift
@@ -228,8 +250,10 @@ theorem powFourIsoFourProd_inv (A : AbelianVariety K) :
 /-- Componentwise fourfold map `fourProd A ⟶ fourProd B` induced by `f : A ⟶ B`. -/
 def fourProdMap {A B : AbelianVariety K} (f : A ⟶ B) : fourProd A ⟶ fourProd B :=
   fourProdLift fun i ↦ fourProdProj A i ≫ f
+
 @[simp] theorem fourProdMap_proj {A B : AbelianVariety K} (f : A ⟶ B) (i : Fin 4) :
     fourProdMap f ≫ fourProdProj B i = fourProdProj A i ≫ f := fourProdLift_proj _ i
+
 theorem fourProdMap_comp {A B C : AbelianVariety K} (f : A ⟶ B) (g : B ⟶ C) :
     fourProdMap f ≫ fourProdMap g = fourProdMap (f ≫ g) := fourProd_hom_ext fun i ↦ by
   rw [Category.assoc, fourProdMap_proj, fourProdMap_proj, ← Category.assoc, fourProdMap_proj,
@@ -238,29 +262,36 @@ theorem fourProdMap_comp {A B C : AbelianVariety K} (f : A ⟶ B) (g : B ⟶ C) 
 /-- Action of a `4 × 4` integer matrix `M` on `fourProd A`: `(M · x)_i = ∏_j x_j ^ (M i j)`. -/
 def fourProdMatrixHom (A : AbelianVariety K) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     fourProd A ⟶ fourProd A := fourProdLift fun i ↦ ∏ j : Fin 4, (fourProdProj A j) ^ (M i j)
+
 @[simp] theorem fourProdMatrixHom_proj (A : AbelianVariety K) (M : Matrix (Fin 4) (Fin 4) ℤ)
     (i : Fin 4) : fourProdMatrixHom A M ≫ fourProdProj A i =
       ∏ j : Fin 4, (fourProdProj A j) ^ (M i j) := fourProdLift_proj _ i
+
 private lemma fourProdMatrixHom_zero (A : AbelianVariety K) : fourProdMatrixHom A 0 = 1 :=
   fourProd_hom_ext fun i ↦ by simp [fourProdMatrixHom_proj, Hom.one_comp]
+
 @[simp] theorem fourProdMatrixHom_one (A : AbelianVariety K) :
     fourProdMatrixHom A 1 = 𝟙 (fourProd A) := fourProd_hom_ext fun i ↦ by
   rw [fourProdMatrixHom_proj, Category.id_comp, Finset.prod_eq_single i (fun j _ hji ↦ by
     simp [Matrix.one_apply_ne (Ne.symm hji)]) (by simp)]; simp
+
 theorem fourProdMatrixHom_smul_one (A : AbelianVariety K) (n : ℤ) :
     fourProdMatrixHom A (n • 1) = mulBy (fourProd A) n := fourProd_hom_ext fun i ↦ by
   rw [fourProdMatrixHom_proj, mulBy_eq_zpow, Hom.zpow_comp, Category.id_comp,
     Finset.prod_eq_single i (fun j _ hji ↦ by simp [Matrix.one_apply_ne (Ne.symm hji)]) (by simp)]
   simp
+
 theorem fourProdMatrixHom_add (A : AbelianVariety K) (M₁ M₂ : Matrix (Fin 4) (Fin 4) ℤ) :
     fourProdMatrixHom A (M₁ + M₂) = fourProdMatrixHom A M₁ * fourProdMatrixHom A M₂ :=
   fourProd_hom_ext fun i ↦ by
     rw [fourProdMatrixHom_proj, Hom.mul_comp, fourProdMatrixHom_proj, fourProdMatrixHom_proj,
       ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun j _ ↦ by rw [Matrix.add_apply, zpow_add]
+
 theorem fourProdMatrixHom_neg (A : AbelianVariety K) (M : Matrix (Fin 4) (Fin 4) ℤ) :
     fourProdMatrixHom A (-M) = (fourProdMatrixHom A M)⁻¹ := eq_inv_of_mul_eq_one_left <| by
   rw [← fourProdMatrixHom_add, neg_add_cancel, fourProdMatrixHom_zero]
+
 theorem fourProdMatrixHom_mul (A : AbelianVariety K) (M₁ M₂ : Matrix (Fin 4) (Fin 4) ℤ) :
     fourProdMatrixHom A M₂ ≫ fourProdMatrixHom A M₁ = fourProdMatrixHom A (M₁ * M₂) :=
   fourProd_hom_ext fun i ↦ by
@@ -275,6 +306,7 @@ theorem fourProdMatrixHom_mul (A : AbelianVariety K) (M₁ M₂ : Matrix (Fin 4)
       exact Finset.prod_congr rfl fun j _ ↦ by rw [← zpow_mul, mul_comm (M₂ k j) (M₁ i k)],
       Finset.prod_comm]
     exact Finset.prod_congr rfl fun j _ ↦ by rw [Matrix.mul_apply, finset_prod_zpow_eq_zpow_sum]
+
 theorem fourProdMatrixHom_comp_fourProdMap {A B : AbelianVariety K} (f : A ⟶ B)
     (M : Matrix (Fin 4) (Fin 4) ℤ) :
     fourProdMatrixHom A M ≫ fourProdMap f = fourProdMap f ≫ fourProdMatrixHom B M :=
@@ -288,10 +320,12 @@ theorem fourProdMatrixHom_comp_fourProdMap {A B : AbelianVariety K} (f : A ⟶ B
       rw [map_prod]; exact Finset.prod_congr rfl fun j _ ↦ by
         change fourProdMap f ≫ (fourProdProj B j) ^ (M i j) = _
         rw [Hom.comp_zpow, fourProdMap_proj]
+
 theorem fourProdMap_mulBy (A : AbelianVariety K) (n : ℤ) :
     fourProdMap (mulBy A n) = mulBy (fourProd A) n := fourProd_hom_ext fun i ↦ by
   rw [fourProdMap_proj, mulBy_eq_zpow, mulBy_eq_zpow, Hom.comp_zpow, Hom.zpow_comp,
     Category.comp_id, Category.id_comp]
+
 private lemma prod_block_comp {X Y Z W U V : AbelianVariety K}
     (f₁ : X ⟶ Z) (g₁ : Y ⟶ Z) (f₂ : X ⟶ W) (g₂ : Y ⟶ W)
     (h₁ : Z ⟶ U) (k₁ : W ⟶ U) (h₂ : Z ⟶ V) (k₂ : W ⟶ V) :
@@ -366,6 +400,7 @@ theorem zarhinAbelianBlockIso_hom {A B : AbelianVariety K} {f : A ⟶ B} (hf : I
       ((prod.fst _ _ ≫ fourProdMap f) * (prod.snd _ _ ≫ fourProdMatrixHom B M))
       ((prod.fst _ _ ≫ fourProdMatrixHom A Mᵀ) *
         (prod.snd _ _ ≫ fourProdMap (IsIsogeny.dual hf))) := by rfl
+
 /-- Explicit inverse block morphism of `zarhinAbelianBlockIso`. -/
 theorem zarhinAbelianBlockIso_inv {A B : AbelianVariety K} {f : A ⟶ B} (hf : IsIsogeny f)
     (M : Matrix (Fin 4) (Fin 4) ℤ)
@@ -394,11 +429,13 @@ def fourProdProdIso (A B : AbelianVariety K) :
     (fourProd_hom_ext fun i ↦ by
       rw [Category.assoc _ _ (prod.snd _ _), prod.lift_snd, Category.assoc, fourProdLift_proj,
         ← Category.assoc, fourProdLift_proj, prod.lift_snd, Category.id_comp])
+
 /-- Explicit forward morphism of `fourProdProdIso`. -/
 theorem fourProdProdIso_hom (A B : AbelianVariety K) :
     (fourProdProdIso A B).hom = prod.lift
       (fourProdLift fun i ↦ fourProdProj (A.prod B) i ≫ prod.fst A B)
       (fourProdLift fun i ↦ fourProdProj (A.prod B) i ≫ prod.snd A B) := by rfl
+
 /-- Explicit inverse morphism of `fourProdProdIso`. -/
 theorem fourProdProdIso_inv (A B : AbelianVariety K) :
     (fourProdProdIso A B).inv = fourProdLift fun i ↦
@@ -546,9 +583,11 @@ def zarhinProdLattice (Γ : Submodule ℤ V) : Submodule ℤ (Fin 4 → (V × (V
   zero_mem' _ := ⟨Γ.zero_mem, (dualTorusLattice Γ).zero_mem⟩
   add_mem' hp hq i := ⟨Γ.add_mem (hp i).1 (hq i).1, (dualTorusLattice Γ).add_mem (hp i).2 (hq i).2⟩
   smul_mem' k _ hp i := ⟨Γ.smul_mem k (hp i).1, (dualTorusLattice Γ).smul_mem k (hp i).2⟩
+
 theorem zarhinProdLattice_def (Γ : Submodule ℤ V) :
     (zarhinProdLattice Γ : Set (Fin 4 → (V × (V →L⋆[ℂ] ℂ)))) =
       {p | ∀ i : Fin 4, (p i).1 ∈ Γ ∧ (p i).2 ∈ dualTorusLattice Γ} := by rfl
+
 @[grind =] theorem mem_zarhinProdLattice_iff (Γ : Submodule ℤ V)
     (p : Fin 4 → (V × (V →L⋆[ℂ] ℂ))) :
     p ∈ zarhinProdLattice Γ ↔ ∀ i : Fin 4, (p i).1 ∈ Γ ∧ (p i).2 ∈ dualTorusLattice Γ := Iff.rfl
@@ -582,6 +621,7 @@ private lemma zarhinProdLattice_eq_span_basis (Γ : Submodule ℤ V) [DiscreteTo
 instance instDiscreteTopologyZarhinProdLattice (Γ : Submodule ℤ V) [DiscreteTopology Γ]
     [IsZLattice ℝ Γ] : DiscreteTopology (zarhinProdLattice Γ) := by
   obtain ⟨_, _, _, hB⟩ := zarhinProdLattice_eq_span_basis Γ; rw [hB]; infer_instance
+
 instance instIsZLatticeZarhinProdLattice (Γ : Submodule ℤ V) [DiscreteTopology Γ]
     [IsZLattice ℝ Γ] : IsZLattice ℝ (zarhinProdLattice Γ) :=
   ⟨by obtain ⟨_, _, B, hB⟩ := zarhinProdLattice_eq_span_basis Γ; rw [hB]; exact ZSpan.span_top B⟩
@@ -611,6 +651,7 @@ def zarhinHermitianForm (H : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ) (hH : IsHermiti
       simp only [LinearMap.coe_mk, AddHom.coe_mk, RingHom.id_apply, LinearMap.smul_apply,
         Pi.smul_apply, Prod.smul_fst, Prod.smul_snd, map_smul, smul_eq_mul, ← Finset.mul_sum]
       simp_rw [← mul_left_comm c, ← Finset.mul_sum]; ring }
+
 /-- Explicit evaluation formula for `zarhinHermitianForm`. -/
 theorem zarhinHermitianForm_apply (H : V →ₗ[ℂ] V →ₗ⋆[ℂ] ℂ) (hH : IsHermitianMetric H) (m : ℕ)
     (M : Matrix (Fin 4) (Fin 4) ℤ) (p q : Fin 4 → (V × (V →L⋆[ℂ] ℂ))) :

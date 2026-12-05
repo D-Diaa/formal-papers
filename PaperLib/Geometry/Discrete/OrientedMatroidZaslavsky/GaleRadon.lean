@@ -52,10 +52,13 @@ section AffineRadonGale
 def affineLiftMatrix {K : Type*} [One K] {d m : ℕ}
     (v : Fin m → (Fin d → K)) : Matrix (Fin (d + 1)) (Fin m) K :=
   Matrix.of fun k i ↦ Fin.cases (1 : K) (fun j ↦ v i j) k
+
 theorem affineLiftMatrix_def {K : Type*} [One K] {d m : ℕ} (v : Fin m → (Fin d → K)) :
     affineLiftMatrix v = Matrix.of fun k i ↦ Fin.cases (1 : K) (fun j ↦ v i j) k := by rfl
+
 @[simp] theorem affineLiftMatrix_zero {K : Type*} [One K] {d m : ℕ}
     (v : Fin m → (Fin d → K)) (i : Fin m) : affineLiftMatrix v 0 i = 1 := by rfl
+
 @[simp] theorem affineLiftMatrix_succ {K : Type*} [One K] {d m : ℕ}
     (v : Fin m → (Fin d → K)) (j : Fin d) (i : Fin m) :
     affineLiftMatrix v j.succ i = v i j := by rfl
@@ -87,12 +90,14 @@ def IsStrictRadonPartition {K E : Type*} [Semiring K] [PartialOrder K]
   Disjoint P N ∧ P.Nonempty ∧ N.Nonempty ∧
     ∃ wP wN : Fin m → K, (∀ i ∈ P, 0 < wP i) ∧ ∑ i ∈ P, wP i = 1 ∧
       (∀ i ∈ N, 0 < wN i) ∧ ∑ i ∈ N, wN i = 1 ∧ ∑ i ∈ P, wP i • v i = ∑ i ∈ N, wN i • v i
+
 theorem isStrictRadonPartition_def {K E : Type*} [Semiring K] [PartialOrder K]
     [AddCommGroup E] [Module K E] {m : ℕ} (v : Fin m → E) (P N : Finset (Fin m)) :
     IsStrictRadonPartition (K := K) v P N = (Disjoint P N ∧ P.Nonempty ∧ N.Nonempty ∧
       ∃ wP wN : Fin m → K, (∀ i ∈ P, 0 < wP i) ∧ ∑ i ∈ P, wP i = 1 ∧
         (∀ i ∈ N, 0 < wN i) ∧ ∑ i ∈ N, wN i = 1 ∧
         ∑ i ∈ P, wP i • v i = ∑ i ∈ N, wN i • v i) := by rfl
+
 theorem isStrictRadonPartition_iff {K E : Type*} [Semiring K] [PartialOrder K]
     [AddCommGroup E] [Module K E] {m : ℕ} (v : Fin m → E) (P N : Finset (Fin m)) :
     IsStrictRadonPartition (K := K) v P N ↔ Disjoint P N ∧ P.Nonempty ∧ N.Nonempty ∧

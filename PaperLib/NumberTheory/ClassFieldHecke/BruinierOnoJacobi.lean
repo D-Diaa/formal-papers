@@ -92,16 +92,20 @@ noncomputable def rademacherSubZeroTerm (d n c : ℕ) : ℂ :=
   ((2 * Real.pi * Real.sqrt ((d : ℝ) / (n : ℝ)) : ℝ) : ℂ) *
     (Int.kloostermanSum (-(d : ℤ)) (n : ℤ) (c + 1) / ((c + 1 : ℕ) : ℂ)) *
     (Real.besselI 1 (4 * Real.pi * Real.sqrt ((d * n : ℕ) : ℝ) / ((c + 1 : ℕ) : ℝ)) : ℂ)
+
 /-- Explicit formula for `TauCeti.rademacherSubZeroTerm`. -/
 theorem rademacherSubZeroTerm_def (d n c : ℕ) :
     rademacherSubZeroTerm d n c = ((2 * Real.pi * Real.sqrt ((d : ℝ) / (n : ℝ)) : ℝ) : ℂ) *
       (Int.kloostermanSum (-(d : ℤ)) (n : ℤ) (c + 1) / ((c + 1 : ℕ) : ℂ)) *
       (Real.besselI 1 (4 * Real.pi * Real.sqrt ((d * n : ℕ) : ℝ) / ((c + 1 : ℕ) : ℝ)) : ℂ) := by
   rfl
+
 @[simp, grind =] theorem rademacherSubZeroTerm_zero_left (n c : ℕ) :
     rademacherSubZeroTerm 0 n c = 0 := by simp [rademacherSubZeroTerm_def]
+
 @[simp, grind =] theorem rademacherSubZeroTerm_zero_middle (d c : ℕ) :
     rademacherSubZeroTerm d 0 c = 0 := by simp [rademacherSubZeroTerm_def]
+
 /-- Positive witness (under standard Lean axioms): `rademacherSubZeroTerm 1 1 0 = 2π I₁(4π) ≠ 0`.
 -/
 theorem rademacherSubZeroTerm_one_one_zero_ne_zero : rademacherSubZeroTerm 1 1 0 ≠ 0 := by
@@ -112,6 +116,7 @@ theorem rademacherSubZeroTerm_one_one_zero_ne_zero : rademacherSubZeroTerm 1 1 0
   simp only [Nat.cast_one, div_one, Real.sqrt_one, mul_one, Nat.zero_add, hk,
     show (4 * Real.pi * 1 : ℝ) = 4 * Real.pi by ring]
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hpi) (Complex.ofReal_ne_zero.mpr hb.ne')
+
 /-- Sharpness at $d = 0$ (under standard Lean axioms): $[q^0]\,\Phi_d(j(\tau))$ equals $1$ at $d =
 0$ and $0$ for
 $d \ge 1$. -/
@@ -127,13 +132,16 @@ noncomputable def extremalPolarPart (k : ℕ) (τ : ℍ) : ℂ :=
   𝕢 (1 : ℝ) (τ : ℂ) ^ (-(k : ℤ)) + ∑ m ∈ Finset.Icc 1 k,
     ((Nat.card (Nat.Partition m) : ℂ) - (Nat.card (Nat.Partition (m - 1)) : ℂ)) *
       𝕢 (1 : ℝ) (τ : ℂ) ^ (-((k - m : ℕ) : ℤ))
+
 /-- Explicit definition of `TauCeti.extremalPolarPart`. -/
 theorem extremalPolarPart_def (k : ℕ) (τ : ℍ) :
     extremalPolarPart k τ = 𝕢 (1 : ℝ) (τ : ℂ) ^ (-(k : ℤ)) + ∑ m ∈ Finset.Icc 1 k,
       ((Nat.card (Nat.Partition m) : ℂ) - (Nat.card (Nat.Partition (m - 1)) : ℂ)) *
         𝕢 (1 : ℝ) (τ : ℂ) ^ (-((k - m : ℕ) : ℤ)) := by rfl
+
 @[simp, grind =] theorem extremalPolarPart_zero (τ : ℍ) : extremalPolarPart 0 τ = 1 := by
   simp [extremalPolarPart_def]
+
 @[simp, grind =] theorem extremalPolarPart_one (τ : ℍ) :
     extremalPolarPart 1 τ = (𝕢 (1 : ℝ) (τ : ℂ))⁻¹ := by simp [extremalPolarPart_def]
 
@@ -142,13 +150,16 @@ noncomputable def extremalPartitionPoly (k : ℕ) : ℤ[X] :=
   ModularForm.jFaberPoly k + ∑ m ∈ Finset.Icc 1 k,
     Polynomial.C ((Nat.card (Nat.Partition m) : ℤ) - (Nat.card (Nat.Partition (m - 1)) : ℤ)) *
       ModularForm.jFaberPoly (k - m)
+
 /-- Explicit definition of `TauCeti.extremalPartitionPoly`. -/
 theorem extremalPartitionPoly_def (k : ℕ) :
     extremalPartitionPoly k = ModularForm.jFaberPoly k + ∑ m ∈ Finset.Icc 1 k,
       Polynomial.C ((Nat.card (Nat.Partition m) : ℤ) - (Nat.card (Nat.Partition (m - 1)) : ℤ)) *
         ModularForm.jFaberPoly (k - m) := by rfl
+
 @[simp, grind =] theorem extremalPartitionPoly_zero : extremalPartitionPoly 0 = 1 := by
   simp [extremalPartitionPoly_def]
+
 @[simp, grind =] theorem extremalPartitionPoly_one : extremalPartitionPoly 1 = X - 744 := by
   simp [extremalPartitionPoly_def]
 
@@ -156,10 +167,12 @@ theorem extremalPartitionPoly_def (k : ℕ) :
 `extremalPartitionPoly k` at `TauCeti.ModularForm.j τ`. -/
 noncomputable def extremalPartitionFn (k : ℕ) (τ : ℍ) : ℂ :=
   Polynomial.aeval (TauCeti.ModularForm.j τ) (extremalPartitionPoly k)
+
 /-- Explicit definition of `TauCeti.extremalPartitionFn`. -/
 theorem extremalPartitionFn_def (k : ℕ) (τ : ℍ) :
     extremalPartitionFn k τ =
       Polynomial.aeval (TauCeti.ModularForm.j τ) (extremalPartitionPoly k) := by rfl
+
 /-- Expansion of `extremalPartitionFn k τ` in the modular Faber polynomial basis. -/
 theorem extremalPartitionFn_eq_sum (k : ℕ) (τ : ℍ) :
     extremalPartitionFn k τ =
@@ -168,14 +181,18 @@ theorem extremalPartitionFn_eq_sum (k : ℕ) (τ : ℍ) :
           ((Nat.card (Nat.Partition m) : ℂ) - (Nat.card (Nat.Partition (m - 1)) : ℂ)) *
             Polynomial.aeval (TauCeti.ModularForm.j τ) (ModularForm.jFaberPoly (k - m)) := by
   simp [extremalPartitionFn_def, extremalPartitionPoly_def, map_add, map_sum, map_mul]
+
 @[simp, grind =] theorem extremalPartitionFn_zero (τ : ℍ) : extremalPartitionFn 0 τ = 1 := by
   simp [extremalPartitionFn_def]
+
 @[simp, grind =] theorem extremalPartitionFn_one (τ : ℍ) :
     extremalPartitionFn 1 τ = TauCeti.ModularForm.j τ - 744 := by
   simp [extremalPartitionFn_def, map_ofNat]
+
 /-- Under standard Lean axioms, holomorphicity of `extremalPartitionFn k` on $\mathbb{H}$. -/
 theorem mdifferentiable_extremalPartitionFn (k : ℕ) : MDiff (extremalPartitionFn k) :=
   Polynomial.mdifferentiable_aeval_j (extremalPartitionPoly k)
+
 /-- standard Lean axioms $\mathrm{SL}_2(\mathbb{Z})$-invariance of `extremalPartitionFn k`. -/
 theorem extremalPartitionFn_smul (k : ℕ) (γ : SL(2, ℤ)) (τ : ℍ) :
     extremalPartitionFn k (γ • τ) = extremalPartitionFn k τ := by simp [extremalPartitionFn_def]

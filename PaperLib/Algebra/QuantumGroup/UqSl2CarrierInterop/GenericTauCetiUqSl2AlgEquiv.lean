@@ -166,22 +166,29 @@ def generatorEquiv : TauCeti.UqSl2.Generator ≃ QuantumGroup.UqSl2.Generator wh
 
 /-- `generatorEquiv` sends `.e` to `.e`. -/
 @[simp] theorem generatorEquiv_e : generatorEquiv .e = QuantumGroup.UqSl2.Generator.e := (rfl)
+
 /-- `generatorEquiv` sends `.f` to `.f`. -/
 @[simp] theorem generatorEquiv_f : generatorEquiv .f = QuantumGroup.UqSl2.Generator.f := (rfl)
+
 /-- `generatorEquiv` sends `.k` to `.k`. -/
 @[simp] theorem generatorEquiv_k : generatorEquiv .k = QuantumGroup.UqSl2.Generator.k := (rfl)
+
 /-- `generatorEquiv` sends `.kInv` to `.kInv`. -/
 @[simp] theorem generatorEquiv_kInv :
     generatorEquiv .kInv = QuantumGroup.UqSl2.Generator.kInv := (rfl)
+
 /-- `generatorEquiv.symm` sends `.e` to `.e`. -/
 @[simp] theorem generatorEquiv_symm_e :
     generatorEquiv.symm .e = TauCeti.UqSl2.Generator.e := (rfl)
+
 /-- `generatorEquiv.symm` sends `.f` to `.f`. -/
 @[simp] theorem generatorEquiv_symm_f :
     generatorEquiv.symm .f = TauCeti.UqSl2.Generator.f := (rfl)
+
 /-- `generatorEquiv.symm` sends `.k` to `.k`. -/
 @[simp] theorem generatorEquiv_symm_k :
     generatorEquiv.symm .k = TauCeti.UqSl2.Generator.k := (rfl)
+
 /-- `generatorEquiv.symm` sends `.kInv` to `.kInv`. -/
 @[simp] theorem generatorEquiv_symm_kInv :
     generatorEquiv.symm .kInv = TauCeti.UqSl2.Generator.kInv := (rfl)

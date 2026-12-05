@@ -61,19 +61,32 @@ namespace PaperLib.RepresentationTheory.Compact
 open scoped Matrix ComplexOrder
 
 private abbrev Idx (N : ℕ) (w : List Bool) := Fin w.length → Fin N
+
 private abbrev Mat (N : ℕ) (k l : List Bool) :=
   Matrix (Fin l.length → Fin N) (Fin k.length → Fin N) ℂ
+
 private abbrev EndM (N : ℕ) (w : List Bool) := Mat N w w
+
 private abbrev CatData := @TannakaStarCategory
+
 private abbrev joinIdx := @tannakaJoinIdx
+
 private abbrev splitEquiv := @tannakaSplitEquiv
+
 private abbrev tensorPower := @tannakaTensorPower
+
 private abbrev capMat := @tannakaCapMat
+
 private abbrev flipWord := @tannakaFlipWord
+
 private abbrev idxFlip := @tannakaIdxFlip
+
 private abbrev vecMat := @tannakaVecMat
+
 private abbrev unvecMat := @tannakaUnvecMat
+
 private abbrev vecMatL := @tannakaVecMatL
+
 private abbrev unvecMatL := @tannakaUnvecMatL
 
 private lemma tannakaEqMat_rfl {N : ℕ} {k l : List Bool} (T : Mat N k l) :

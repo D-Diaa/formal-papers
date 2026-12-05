@@ -140,10 +140,15 @@ theorem coeffAddEquiv_apply (a : PartialMagmaAlgebra K M) : coeffAddEquiv K M a 
 theorem coeffAddEquiv_symm_apply (f : M →₀ K) : (coeffAddEquiv K M).symm f = ofCoeff f := rfl
 
 @[simp] theorem coeff_zero : (0 : PartialMagmaAlgebra K M).coeff = 0 := rfl
+
 @[simp] theorem ofCoeff_zero : ofCoeff (K := K) (M := M) 0 = 0 := rfl
+
 @[simp] theorem coeff_eq_zero {a : PartialMagmaAlgebra K M} : a.coeff = 0 ↔ a = 0 := coeff_inj
+
 @[simp] theorem coeff_add (a b : PartialMagmaAlgebra K M) : (a + b).coeff = a.coeff + b.coeff := rfl
+
 @[simp] theorem coeff_neg (a : PartialMagmaAlgebra K M) : (-a).coeff = -a.coeff := rfl
+
 @[simp] theorem coeff_sub (a b : PartialMagmaAlgebra K M) : (a - b).coeff = a.coeff - b.coeff := rfl
 
 @[simp]

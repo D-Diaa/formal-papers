@@ -74,6 +74,7 @@ theorem bestResponseSet_def {E₁ E₂ : Type*} (X : Set E₁) (Y : Set E₂) (J
     bestResponseSet X Y J z =
       {u ∈ X | ∀ x' ∈ X, J u z.2 ≤ J x' z.2} ×ˢ {v ∈ Y | ∀ y' ∈ Y, J z.1 y' ≤ J z.1 v} :=
   rfl
+
 /-- Membership characterization for `GameTheory.bestResponseSet`. -/
 @[simp, grind =]
 theorem mem_bestResponseSet_iff {E₁ E₂ : Type*} {X : Set E₁} {Y : Set E₂}
@@ -82,11 +83,13 @@ theorem mem_bestResponseSet_iff {E₁ E₂ : Type*} {X : Set E₁} {Y : Set E₂
       (w.1 ∈ X ∧ ∀ x' ∈ X, J w.1 z.2 ≤ J x' z.2) ∧
       (w.2 ∈ Y ∧ ∀ y' ∈ Y, J z.1 y' ≤ J z.1 w.2) :=
   Iff.rfl
+
 /-- Every best-response pair belongs to `X ×ˢ Y`. -/
 theorem bestResponseSet_subset {E₁ E₂ : Type*} {X : Set E₁} {Y : Set E₂}
     {J : E₁ → E₂ → ℝ} {z : E₁ × E₂} :
     bestResponseSet X Y J z ⊆ X ×ˢ Y :=
   fun _ hw ↦ ⟨hw.1.1, hw.2.1⟩
+
 /-- A point `z` is a fixed point of `bestResponseSet X Y J` if and only if `z ∈ X ×ˢ Y` and
 `(z.1, z.2)` is a saddle point of `J` on `X × Y`. -/
 theorem mem_bestResponseSet_self_iff {E₁ E₂ : Type*} {X : Set E₁} {Y : Set E₂}
@@ -95,6 +98,7 @@ theorem mem_bestResponseSet_self_iff {E₁ E₂ : Type*} {X : Set E₁} {Y : Set
   simp only [mem_bestResponseSet_iff, Set.mem_prod]
   refine ⟨fun ⟨⟨hx, h1⟩, ⟨hy, h2⟩⟩ ↦ ⟨⟨hx, hy⟩, fun x' hx' y' hy' ↦ (h2 y' hy').trans (h1 x' hx')⟩,
     fun ⟨⟨hx, hy⟩, hs⟩ ↦ ⟨⟨hx, fun x' hx' ↦ hs x' hx' z.2 hy⟩, ⟨hy, fun y' hy' ↦ hs z.1 hx y' hy'⟩⟩⟩
+
 /-- Nonemptiness of `bestResponseSet X Y J z` under compactness and slice continuity. -/
 theorem nonempty_bestResponseSet {E₁ E₂ : Type*} [TopologicalSpace E₁] [TopologicalSpace E₂]
     {X : Set E₁} {Y : Set E₂} {J : E₁ → E₂ → ℝ} {z : E₁ × E₂}
@@ -105,6 +109,7 @@ theorem nonempty_bestResponseSet {E₁ E₂ : Type*} [TopologicalSpace E₁] [To
   obtain ⟨u, huX, hu_min⟩ := hX_comp.exists_isMinOn hX_ne hJ₁
   obtain ⟨v, hvY, hv_max⟩ := hY_comp.exists_isMaxOn hY_ne hJ₂
   exact ⟨(u, v), ⟨huX, isMinOn_iff.mp hu_min⟩, ⟨hvY, isMaxOn_iff.mp hv_max⟩⟩
+
 /-- Compactness of `bestResponseSet X Y J z` under compactness and slice continuity. -/
 theorem isCompact_bestResponseSet {E₁ E₂ : Type*} [TopologicalSpace E₁] [TopologicalSpace E₂]
     {X : Set E₁} {Y : Set E₂} {J : E₁ → E₂ → ℝ} {z : E₁ × E₂}
@@ -130,6 +135,7 @@ theorem isCompact_bestResponseSet {E₁ E₂ : Type*} [TopologicalSpace E₁] [T
   rw [bestResponseSet_def, ← h1_eq, ← h2_eq]
   exact (h1_closed.isCompact.image continuous_subtype_val).prod
     (h2_closed.isCompact.image continuous_subtype_val)
+
 /-- Convexity of `bestResponseSet X Y J z` when `J · z.2` is quasiconvex on `X` and `J z.1 ·` is
 quasiconcave on `Y`. -/
 theorem convex_bestResponseSet {E₁ E₂ : Type*}
@@ -159,17 +165,20 @@ solutions of $\dot{\gamma} \in -H(\gamma)$ satisfy $\dot{\gamma}(t) \in \mathrm{
 def bestResponseDiffMap {E₁ E₂ : Type*} [Sub E₁] [Sub E₂]
     (X : Set E₁) (Y : Set E₂) (J : E₁ → E₂ → ℝ) (z : E₁ × E₂) : Set (E₁ × E₂) :=
   {z} - bestResponseSet X Y J z
+
 /-- Definitional equality for `GameTheory.bestResponseDiffMap`. -/
 theorem bestResponseDiffMap_def {E₁ E₂ : Type*} [Sub E₁] [Sub E₂]
     (X : Set E₁) (Y : Set E₂) (J : E₁ → E₂ → ℝ) (z : E₁ × E₂) :
     bestResponseDiffMap X Y J z = {z} - bestResponseSet X Y J z :=
   rfl
+
 /-- Existential membership characterization for `GameTheory.bestResponseDiffMap`. -/
 theorem mem_bestResponseDiffMap_iff_exists {E₁ E₂ : Type*} [Sub E₁] [Sub E₂]
     {X : Set E₁} {Y : Set E₂} {J : E₁ → E₂ → ℝ} {z v : E₁ × E₂} :
     v ∈ bestResponseDiffMap X Y J z ↔ ∃ w ∈ bestResponseSet X Y J z, z - w = v := by
   rw [bestResponseDiffMap_def, Set.mem_sub]
   simp only [Set.mem_singleton_iff, exists_eq_left]
+
 /-- Membership characterization for `GameTheory.bestResponseDiffMap` in additive commutative
 groups. -/
 @[simp, grind =]
@@ -179,11 +188,13 @@ theorem mem_bestResponseDiffMap_iff {E₁ E₂ : Type*} [AddCommGroup E₁] [Add
   rw [mem_bestResponseDiffMap_iff_exists]
   exact ⟨fun ⟨w, hw, hzw⟩ ↦ by rwa [← hzw, sub_sub_cancel],
     fun h ↦ ⟨z - v, h, sub_sub_cancel z v⟩⟩
+
 /-- Negated-velocity membership characterization for `GameTheory.bestResponseDiffMap`. -/
 theorem neg_mem_bestResponseDiffMap_iff {E₁ E₂ : Type*} [AddCommGroup E₁] [AddCommGroup E₂]
     {X : Set E₁} {Y : Set E₂} {J : E₁ → E₂ → ℝ} {z v : E₁ × E₂} :
     -v ∈ bestResponseDiffMap X Y J z ↔ z + v ∈ bestResponseSet X Y J z := by
   rw [mem_bestResponseDiffMap_iff, sub_neg_eq_add]
+
 /-- Zero belongs to `bestResponseDiffMap X Y J z` if and only if `z ∈ X ×ˢ Y` and `(z.1, z.2)` is
 a saddle point of `J` on `X × Y`. -/
 theorem zero_mem_bestResponseDiffMap_iff {E₁ E₂ : Type*} [AddCommGroup E₁] [AddCommGroup E₂]

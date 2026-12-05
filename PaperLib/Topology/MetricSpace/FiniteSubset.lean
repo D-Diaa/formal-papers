@@ -71,31 +71,42 @@ variable {X Y Z : Type*} {k m n : ℕ}
 
 /-- The underlying set of points of a `FiniteSubset`. -/
 def toSet (A : FiniteSubset X n) : Set X := (A.val : Set X)
+
 /-- Definitional unfolding of `FiniteSubset.toSet`. -/
 theorem toSet_def (A : FiniteSubset X n) : A.toSet = (A.val : Set X) := rfl
+
 @[simp, grind =] theorem mem_toSet {A : FiniteSubset X n} {x : X} : x ∈ A.toSet ↔ x ∈ A.val :=
   Iff.rfl
+
 /-- The underlying set of a `FiniteSubset` is nonempty. -/
 theorem toSet_nonempty (A : FiniteSubset X n) : A.toSet.Nonempty := A.nonempty
+
 /-- The underlying set of a `FiniteSubset` is finite. -/
 theorem toSet_finite (A : FiniteSubset X n) : A.toSet.Finite := A.val.finite_toSet
+
 /-- `FiniteSubset.toSet` is injective. -/
 theorem toSet_injective : Function.Injective (toSet (X := X) (n := n)) := fun _ _ h ↦
   FiniteSubset.ext (Finset.coe_inj.mp h)
 
 /-- The cardinality of a `FiniteSubset`. -/
 def card (A : FiniteSubset X n) : ℕ := A.val.card
+
 /-- Definitional unfolding of `FiniteSubset.card`. -/
 theorem card_def (A : FiniteSubset X n) : A.card = A.val.card := rfl
+
 /-- Every `FiniteSubset` has positive cardinality. -/
 theorem card_pos (A : FiniteSubset X n) : 0 < A.card := A.nonempty.card_pos
+
 /-- Every `FiniteSubset` has cardinality at least `1`. -/
 theorem one_le_card (A : FiniteSubset X n) : 1 ≤ A.card := A.card_pos
+
 /-- Every `FiniteSubset X n` has cardinality at most `n`. -/
 theorem card_le_bound (A : FiniteSubset X n) : A.card ≤ n := A.card_le
+
 /-- There are no nonempty finite subsets of cardinality at most `0`. -/
 instance instIsEmptyZero : IsEmpty (FiniteSubset X 0) :=
   ⟨fun A ↦ by linarith [A.one_le_card, A.card_le_bound]⟩
+
 /-- If `X` is empty, then `FiniteSubset X n` is empty for every `n`. -/
 theorem isEmpty_of_isEmpty [IsEmpty X] : IsEmpty (FiniteSubset X n) :=
   ⟨fun A ↦ IsEmpty.false A.nonempty.choose⟩
@@ -107,13 +118,17 @@ def ofSingleton (hn : 1 ≤ n) (x : X) : FiniteSubset X n where
   card_le := by simpa using hn
 
 @[simp, grind =] theorem ofSingleton_val (hn : 1 ≤ n) (x : X) : (ofSingleton hn x).val = {x} := rfl
+
 @[simp, grind =] theorem ofSingleton_toSet (hn : 1 ≤ n) (x : X) :
     (ofSingleton hn x).toSet = {x} := by simp [toSet]
+
 @[simp, grind =] theorem ofSingleton_card (hn : 1 ≤ n) (x : X) :
     (ofSingleton hn x).card = 1 := by simp [card]
+
 /-- `ofSingleton hn` is injective. -/
 theorem ofSingleton_injective (hn : 1 ≤ n) : Function.Injective (ofSingleton (X := X) hn) :=
   fun _ _ h ↦ Finset.singleton_injective (congrArg (fun A : FiniteSubset X n ↦ A.val) h)
+
 /-- If `X` is nonempty and `1 ≤ n`, then `FiniteSubset X n` is nonempty. -/
 theorem nonempty_of_one_le [Nonempty X] (hn : 1 ≤ n) : Nonempty (FiniteSubset X n) :=
   ⟨ofSingleton hn (Classical.arbitrary X)⟩
@@ -124,14 +139,18 @@ noncomputable def ofPair (hn : 2 ≤ n) (x y : X) : FiniteSubset X n := by
 
 @[simp, grind =] theorem mem_ofPair (hn : 2 ≤ n) (x y z : X) :
     z ∈ (ofPair hn x y).val ↔ z = x ∨ z = y := by classical simp [ofPair]
+
 @[simp, grind =] theorem toSet_ofPair (hn : 2 ≤ n) (x y : X) :
     (ofPair hn x y).toSet = {x, y} := by ext z; simp
+
 /-- Under any `[DecidableEq X]`, the underlying `Finset` of `ofPair hn x y` is `{x, y}`. -/
 theorem ofPair_val [DecidableEq X] (hn : 2 ≤ n) (x y : X) : (ofPair hn x y).val = {x, y} := by
   ext z; simp
+
 /-- `ofPair` is symmetric in its two points. -/
 theorem ofPair_comm (hn : 2 ≤ n) (x y : X) : ofPair hn x y = ofPair hn y x := by
   ext z; simp [or_comm]
+
 @[simp] theorem ofPair_self (hn : 2 ≤ n) (x : X) :
     ofPair hn x x = ofSingleton (le_trans (by decide : 1 ≤ 2) hn) x := by ext z; simp
 
@@ -144,20 +163,28 @@ def castLE (h : k ≤ n) (A : FiniteSubset X k) : FiniteSubset X n where
 /-- Definitional unfolding of `FiniteSubset.castLE`. -/
 theorem castLE_def (h : k ≤ n) (A : FiniteSubset X k) :
     A.castLE h = ⟨A.val, A.nonempty, A.card_le.trans h⟩ := rfl
+
 @[simp, grind =] theorem castLE_val (h : k ≤ n) (A : FiniteSubset X k) :
     (A.castLE h).val = A.val := rfl
+
 @[simp, grind =] theorem castLE_toSet (h : k ≤ n) (A : FiniteSubset X k) :
     (A.castLE h).toSet = A.toSet := rfl
+
 @[simp, grind =] theorem castLE_card (h : k ≤ n) (A : FiniteSubset X k) :
     (A.castLE h).card = A.card := rfl
+
 @[simp, grind =] theorem castLE_rfl (A : FiniteSubset X n) : A.castLE le_rfl = A := rfl
+
 @[simp, grind =] theorem castLE_castLE (h₁ : k ≤ m) (h₂ : m ≤ n) (A : FiniteSubset X k) :
     (A.castLE h₁).castLE h₂ = A.castLE (h₁.trans h₂) := rfl
+
 /-- `castLE h` is injective. -/
 theorem castLE_injective (h : k ≤ n) : Function.Injective (castLE (X := X) h) :=
   fun _ _ hab ↦ FiniteSubset.ext (congrArg (fun A : FiniteSubset X n ↦ A.val) hab)
+
 @[simp] theorem castLE_ofSingleton (hk : 1 ≤ k) (hkn : k ≤ n) (x : X) :
     (ofSingleton hk x).castLE hkn = ofSingleton (hk.trans hkn) x := rfl
+
 @[simp] theorem castLE_ofPair (hk : 2 ≤ k) (hkn : k ≤ n) (x y : X) :
     (ofPair hk x y).castLE hkn = ofPair (hk.trans hkn) x y := by ext z; simp
 
@@ -167,27 +194,35 @@ noncomputable def map (f : X → Y) (A : FiniteSubset X n) : FiniteSubset Y n :=
 
 @[simp, grind =] theorem mem_map (f : X → Y) (A : FiniteSubset X n) (y : Y) :
     y ∈ (A.map f).val ↔ ∃ x ∈ A.val, f x = y := by classical simp [map]
+
 @[simp, grind =] theorem toSet_map (f : X → Y) (A : FiniteSubset X n) :
     (A.map f).toSet = f '' A.toSet := by ext y; simp
+
 /-- Under any `[DecidableEq Y]`, the underlying `Finset` of `A.map f` is `A.val.image f`. -/
 theorem map_val [DecidableEq Y] (f : X → Y) (A : FiniteSubset X n) :
     (A.map f).val = A.val.image f := by ext y; simp
+
 /-- Pushing forward a finite subset does not increase its cardinality. -/
 theorem card_map_le (f : X → Y) (A : FiniteSubset X n) : (A.map f).val.card ≤ A.val.card := by
   classical simpa [map_val] using Finset.card_image_le (s := A.val) (f := f)
+
 @[simp, grind =] theorem map_id (A : FiniteSubset X n) : A.map id = A := by ext x; simp
+
 /-- Functoriality of `FiniteSubset.map` with respect to function composition. -/
 theorem map_comp (g : Y → Z) (f : X → Y) (A : FiniteSubset X n) :
     (A.map f).map g = A.map (g ∘ f) := by
   ext z; simp only [mem_map, Function.comp_apply]
   exact ⟨fun ⟨_, ⟨x, hx, rfl⟩, hy⟩ ↦ ⟨x, hx, hy⟩, fun ⟨x, hx, hx'⟩ ↦ ⟨f x, ⟨x, hx, rfl⟩, hx'⟩⟩
+
 @[simp] theorem map_ofSingleton (f : X → Y) (hn : 1 ≤ n) (x : X) :
     (ofSingleton hn x).map f = ofSingleton hn (f x) := by ext y; simp [eq_comm]
+
 @[simp] theorem map_ofPair (f : X → Y) (hn : 2 ≤ n) (x y : X) :
     (ofPair hn x y).map f = ofPair hn (f x) (f y) := by
   ext z; simp only [mem_map, mem_ofPair]
   exact ⟨fun ⟨_, hw, hz⟩ ↦ hw.elim (fun h ↦ Or.inl (h ▸ hz.symm)) (fun h ↦ Or.inr (h ▸ hz.symm)),
     fun hz ↦ hz.elim (fun h ↦ ⟨x, Or.inl rfl, h.symm⟩) (fun h ↦ ⟨y, Or.inr rfl, h.symm⟩)⟩
+
 @[simp] theorem map_castLE (f : X → Y) (h : k ≤ n) (A : FiniteSubset X k) :
     (A.castLE h).map f = (A.map f).castLE h := by ext y; simp
 end Basic
@@ -198,6 +233,7 @@ section Topological
 variable {X : Type*} [TopologicalSpace X] {n : ℕ}
 /-- Every `FiniteSubset` has compact underlying set. -/
 theorem toSet_isCompact (A : FiniteSubset X n) : IsCompact A.toSet := A.toSet_finite.isCompact
+
 /-- In a $T_1$ space, every `FiniteSubset` has closed underlying set. -/
 theorem toSet_isClosed [T1Space X] (A : FiniteSubset X n) : IsClosed A.toSet :=
   A.toSet_finite.isClosed
@@ -209,6 +245,7 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {k n : ℕ}
 /-- Every `FiniteSubset` is bounded. -/
 theorem toSet_isBounded (A : FiniteSubset X n) : Bornology.IsBounded A.toSet :=
   A.toSet_finite.isBounded
+
 /-- Any two elements of `FiniteSubset X n` have finite Hausdorff edistance. -/
 theorem hausdorffEDist_ne_top (A B : FiniteSubset X n) :
     Metric.hausdorffEDist (A.val : Set X) (B.val : Set X) ≠ ⊤ :=
@@ -255,11 +292,14 @@ theorem dist_le_iff {A B : FiniteSubset X n} {r : ℝ} (hr : 0 ≤ r) :
 
 @[simp, grind =] theorem dist_ofSingleton (hn : 1 ≤ n) (x y : X) :
     dist (ofSingleton hn x) (ofSingleton hn y) = dist x y := by simp [dist_def]
+
 /-- Embedding points as singletons is an isometry `X → FiniteSubset X n`. -/
 theorem isometry_ofSingleton (hn : 1 ≤ n) : Isometry (ofSingleton (X := X) hn) :=
   Isometry.of_dist_eq fun x y ↦ dist_ofSingleton hn x y
+
 @[simp, grind =] theorem dist_castLE (h : k ≤ n) (A B : FiniteSubset X k) :
     dist (A.castLE h) (B.castLE h) = dist A B := rfl
+
 /-- The canonical inclusion `castLE h : FiniteSubset X k → FiniteSubset X n` is an isometry. -/
 theorem isometry_castLE (h : k ≤ n) : Isometry (castLE (X := X) h) :=
   Isometry.of_dist_eq fun _ _ ↦ rfl
@@ -332,9 +372,11 @@ namespace IsFiniteSubsetRetraction
 /-- The identity map on `FiniteSubset X n` is a finite-subset retraction. -/
 theorem id (X : Type*) (n : ℕ) :
     IsFiniteSubsetRetraction (fun A : FiniteSubset X n ↦ A) := fun _ _ ↦ rfl
+
 /-- The inclusion `castLE hnk` (for `n ≤ k`) is a finite-subset retraction. -/
 theorem castLE {X : Type*} {n k : ℕ} (hnk : n ≤ k) :
     IsFiniteSubsetRetraction (FiniteSubset.castLE (X := X) hnk) := fun _ _ ↦ rfl
+
 /-- Restricting a finite-subset retraction along `castLE hmn` yields a finite-subset retraction. -/
 theorem comp_castLE {X : Type*} {m n k : ℕ} (hmn : m ≤ n)
     {R : FiniteSubset X n → FiniteSubset X k} (hR : IsFiniteSubsetRetraction R) :
@@ -577,6 +619,7 @@ noncomputable def kuratowskiLpInftyEmbedding (X : Type u) [PseudoMetricSpace X] 
 
 @[simp, grind =] theorem kuratowskiLpInftyEmbedding_apply (X : Type u) [PseudoMetricSpace X]
     (x₀ x z : X) : kuratowskiLpInftyEmbedding X x₀ x z = dist x z - dist x₀ z := rfl
+
 @[simp] theorem kuratowskiLpInftyEmbedding_basepoint (X : Type u) [PseudoMetricSpace X] (x₀ : X) :
     kuratowskiLpInftyEmbedding X x₀ x₀ = 0 := by ext z; simp
 

@@ -354,15 +354,20 @@ noncomputable def trQuadOpModel (H : E →L[ℝ] E) (g d : E) : ℝ :=
 
 lemma trQuadOpModel_def (H : E →L[ℝ] E) (g d : E) :
     trQuadOpModel H g d = ⟪g, d⟫_ℝ + (1 / 2 : ℝ) * ⟪d, H d⟫_ℝ := rfl
+
 @[simp, grind =] lemma trQuadOpModel_zero (H : E →L[ℝ] E) (g : E) :
     trQuadOpModel H g 0 = 0 := by simp [trQuadOpModel]
+
 @[simp, grind =] lemma trQuadOpModel_zero_op (g d : E) :
     trQuadOpModel (0 : E →L[ℝ] E) g d = ⟪g, d⟫_ℝ := by simp [trQuadOpModel]
+
 @[simp, grind =] lemma trQuadOpModel_zero_grad (H : E →L[ℝ] E) (d : E) :
     trQuadOpModel H 0 d = (1 / 2 : ℝ) * ⟪d, H d⟫_ℝ := by simp [trQuadOpModel]
+
 lemma trQuadOpModel_smul (H : E →L[ℝ] E) (g d : E) (t : ℝ) :
     trQuadOpModel H g (t • d) = t * ⟪g, d⟫_ℝ + (1 / 2 : ℝ) * t ^ 2 * ⟪d, H d⟫_ℝ := by
   simp only [trQuadOpModel, inner_smul_right, map_smul, inner_smul_left, conj_trivial]; ring
+
 lemma trQuadOpModel_eq_quadraticModel (H : E →L[ℝ] E) (g d : E) :
     trQuadOpModel H g d = quadraticModel 0 g H 0 d := by
   rw [trQuadOpModel_def, quadraticModel_def, sub_zero, zero_add]
@@ -396,12 +401,16 @@ lemma isTrBallOpKKT_def (H : E →L[ℝ] E) (g : E) (r : ℝ) (d : E) (lam : ℝ
 
 lemma IsTrBallOpKKT.lam_nonneg {H : E →L[ℝ] E} {g : E} {r : ℝ} {d : E} {lam : ℝ}
     (h : IsTrBallOpKKT H g r d lam) : 0 ≤ lam := h.1
+
 lemma IsTrBallOpKKT.norm_le {H : E →L[ℝ] E} {g : E} {r : ℝ} {d : E} {lam : ℝ}
     (h : IsTrBallOpKKT H g r d lam) : ‖d‖ ≤ r := h.2.1
+
 lemma IsTrBallOpKKT.compl {H : E →L[ℝ] E} {g : E} {r : ℝ} {d : E} {lam : ℝ}
     (h : IsTrBallOpKKT H g r d lam) : lam * (‖d‖ - r) = 0 := h.2.2.1
+
 lemma IsTrBallOpKKT.stationarity {H : E →L[ℝ] E} {g : E} {r : ℝ} {d : E} {lam : ℝ}
     (h : IsTrBallOpKKT H g r d lam) : (H + lam • ContinuousLinearMap.id ℝ E) d = -g := h.2.2.2.1
+
 lemma IsTrBallOpKKT.shifted_inner_nonneg {H : E →L[ℝ] E} {g : E} {r : ℝ} {d : E} {lam : ℝ}
     (h : IsTrBallOpKKT H g r d lam) (v : E) :
     0 ≤ ⟪v, (H + lam • ContinuousLinearMap.id ℝ E) v⟫_ℝ := h.2.2.2.2 v
@@ -624,8 +633,10 @@ noncomputable def resolventStepNorm (H : E →L[ℝ] E) (g : E) (μ : ℝ) : ℝ
 
 lemma resolventStepNorm_def (H : E →L[ℝ] E) (g : E) (μ : ℝ) :
     resolventStepNorm H g μ = ‖resolventCLM H μ g‖ := rfl
+
 @[simp, grind =] lemma resolventStepNorm_zero_grad (H : E →L[ℝ] E) (μ : ℝ) :
     resolventStepNorm H 0 μ = 0 := by simp [resolventStepNorm]
+
 lemma resolventStepNorm_nonneg (H : E →L[ℝ] E) (g : E) (μ : ℝ) :
     0 ≤ resolventStepNorm H g μ := norm_nonneg _
 
@@ -636,8 +647,10 @@ noncomputable def resolventRatio (H : E →L[ℝ] E) (g : E) (μ : ℝ) : ℝ :=
 
 lemma resolventRatio_def (H : E →L[ℝ] E) (g : E) (μ : ℝ) :
     resolventRatio H g μ = μ / resolventStepNorm H g μ := rfl
+
 @[simp, grind =] lemma resolventRatio_zero_grad (H : E →L[ℝ] E) (μ : ℝ) :
     resolventRatio H 0 μ = 0 := by simp [resolventRatio]
+
 @[simp, grind =] lemma resolventRatio_zero_param (H : E →L[ℝ] E) (g : E) :
     resolventRatio H g 0 = 0 := by simp [resolventRatio]
 
@@ -647,10 +660,13 @@ noncomputable def resolventScaledNorm (H : E →L[ℝ] E) (g : E) (σ : ℝ) : �
 
 lemma resolventScaledNorm_def (H : E →L[ℝ] E) (g : E) (σ : ℝ) :
     resolventScaledNorm H g σ = (1 / σ) * ‖resolventCLM H σ g‖ := rfl
+
 @[simp, grind =] lemma resolventScaledNorm_zero_grad (H : E →L[ℝ] E) (σ : ℝ) :
     resolventScaledNorm H 0 σ = 0 := by simp [resolventScaledNorm]
+
 @[simp, grind =] lemma resolventScaledNorm_zero_param (H : E →L[ℝ] E) (g : E) :
     resolventScaledNorm H g 0 = 0 := by simp [resolventScaledNorm]
+
 lemma resolventScaledNorm_eq_div_stepNorm (H : E →L[ℝ] E) (g : E) (σ : ℝ) :
     resolventScaledNorm H g σ = resolventStepNorm H g σ / σ := by
   rw [resolventScaledNorm_def, resolventStepNorm_def, one_div, inv_mul_eq_div]

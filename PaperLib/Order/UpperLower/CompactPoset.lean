@@ -51,24 +51,30 @@ variable {P : Type*} [PartialOrder P]
 
 /-- The set of maximal elements of a subset `s` of a partially ordered set `P`. -/
 def maximalElements (s : Set P) : Set P := {q ∈ s | ∀ q' ∈ s, q ≤ q' → q' = q}
+
 theorem maximalElements_def (s : Set P) :
     maximalElements s = {q ∈ s | ∀ q' ∈ s, q ≤ q' → q' = q} := rfl
+
 @[simp, grind =] lemma mem_maximalElements_iff {s : Set P} {q : P} :
     q ∈ maximalElements s ↔ q ∈ s ∧ ∀ q' ∈ s, q ≤ q' → q' = q := Iff.rfl
+
 /-- The maximal elements of any subset of a partial order form an antichain. -/
 theorem isAntichain_maximalElements (s : Set P) : IsAntichain (· ≤ ·) (maximalElements s) :=
   fun _ hq _ hr hne hqr ↦ hne (hq.2 _ hr.1 hqr).symm
+
 /-- Bridge to Mathlib's `Maximal`: `q ∈ maximalElements s ↔ Maximal (· ∈ s) q`. -/
 theorem mem_maximalElements_iff_maximal {s : Set P} {q : P} :
     q ∈ maximalElements s ↔ Maximal (· ∈ s) q :=
   ⟨fun ⟨hqs, hmax⟩ ↦ ⟨hqs, fun _ hy hqy ↦ (hmax _ hy hqy).le⟩,
     fun ⟨hqs, hmax⟩ ↦ ⟨hqs, fun _ hy hqy ↦ le_antisymm (hmax hy hqy) hqy⟩⟩
+
 /-- Under `[WellFoundedGT P]`, every `x ∈ s` lies below a maximal element of `s`. -/
 theorem exists_le_mem_maximalElements_of_wellFoundedGT [WellFoundedGT P] {s : Set P} {x : P}
     (hx : x ∈ s) : ∃ m ∈ maximalElements s, x ≤ m := by
   obtain ⟨m, hmax⟩ := exists_maximal_of_wellFoundedGT (fun y : P ↦ y ∈ s ∧ x ≤ y) ⟨x, hx, le_rfl⟩
   exact ⟨m, ⟨hmax.1.1, fun _ hqs hmq ↦
     le_antisymm (hmax.2 ⟨hqs, hmax.1.2.trans hmq⟩ hmq) hmq⟩, hmax.1.2⟩
+
 /-- Every element of a finite subset `s` of a partial order lies below a maximal element of `s`. -/
 theorem exists_le_mem_maximalElements_of_finite {s : Set P} (hs : s.Finite) {x : P} (hx : x ∈ s) :
     ∃ m ∈ maximalElements s, x ≤ m := by
@@ -78,6 +84,7 @@ theorem exists_le_mem_maximalElements_of_finite {s : Set P} (hs : s.Finite) {x :
     (fun _ : {y : P // y ∈ s ∧ x ≤ y} ↦ True) ⟨⟨x, hx, le_rfl⟩, trivial⟩
   exact ⟨m, ⟨hms, fun q hqs hmq ↦
     le_antisymm (hmax.2 (y := ⟨q, hqs, hxm.trans hmq⟩) trivial hmq) hmq⟩, hxm⟩
+
 /-- Every finite nonempty subset of a partial order has a maximal element. -/
 theorem maximalElements_nonempty_of_finite {s : Set P} (hs : s.Finite) (hne : s.Nonempty) :
     (maximalElements s).Nonempty :=
@@ -86,23 +93,29 @@ theorem maximalElements_nonempty_of_finite {s : Set P} (hs : s.Finite) (hne : s.
 variable (P) in
 /-- The set of globally maximal elements of a partially ordered set `P`. -/
 def maxElements : Set P := {x : P | IsMax x}
+
 variable (P) in
 theorem maxElements_def : maxElements P = {x : P | IsMax x} := rfl
+
 @[simp, grind =] lemma mem_maxElements_iff {x : P} : x ∈ maxElements P ↔ IsMax x := Iff.rfl
+
 variable (P) in
 /-- `Order.maxElements P` equals `Order.maximalElements Set.univ`. -/
 theorem maxElements_eq_maximalElements_univ : maxElements P = maximalElements Set.univ := by
   ext x; simp only [mem_maxElements_iff, mem_maximalElements_iff, mem_univ, true_and, forall_const]
   exact ⟨fun hx _ hxq ↦ le_antisymm (hx hxq) hxq, fun hx q hxq ↦ (hx q hxq).le⟩
+
 variable (P) in
 /-- The set of globally maximal elements of a partial order is an antichain. -/
 theorem isAntichain_maxElements : IsAntichain (· ≤ ·) (maxElements P) :=
   maxElements_eq_maximalElements_univ P ▸ isAntichain_maximalElements Set.univ
+
 /-- On an upper set `s`, `q ∈ maximalElements s` iff `q ∈ s` and `IsMax q`. -/
 theorem mem_maximalElements_iff_isMax_of_isUpperSet {s : Set P} (hs : IsUpperSet s) {q : P} :
     q ∈ maximalElements s ↔ q ∈ s ∧ IsMax q :=
   ⟨fun ⟨hqs, hmax⟩ ↦ ⟨hqs, fun r hqr ↦ (hmax r (hs hqr hqs) hqr).le⟩,
     fun ⟨hqs, hmax⟩ ↦ ⟨hqs, fun _ _ hqr ↦ le_antisymm (hmax hqr) hqr⟩⟩
+
 /-- For an upper set `s`, `maximalElements s = s ∩ maxElements P`. -/
 theorem maximalElements_eq_inter_maxElements_of_isUpperSet {s : Set P} (hs : IsUpperSet s) :
     maximalElements s = s ∩ maxElements P := by
@@ -110,16 +123,21 @@ theorem maximalElements_eq_inter_maxElements_of_isUpperSet {s : Set P} (hs : IsU
 
 /-- The cone of maximal elements lying above `x` in a partial order `P`. -/
 def maximalAbove (x : P) : Set P := {m : P | x ≤ m ∧ IsMax m}
+
 theorem maximalAbove_def (x : P) : maximalAbove x = {m : P | x ≤ m ∧ IsMax m} := rfl
+
 @[simp, grind =] lemma mem_maximalAbove_iff {x m : P} : m ∈ maximalAbove x ↔ x ≤ m ∧ IsMax m :=
   Iff.rfl
+
 /-- `Order.maximalAbove x` equals the maximal elements of `Set.Ici x`. -/
 theorem maximalAbove_eq_maximalElements_Ici (x : P) :
     maximalAbove x = maximalElements (Set.Ici x) :=
   (maximalElements_eq_inter_maxElements_of_isUpperSet (IsUpperSet.Ici x)).symm
+
 /-- `Order.maximalAbove` is antitone: `x ≤ y` implies `maximalAbove y ⊆ maximalAbove x`. -/
 theorem maximalAbove_anti {x y : P} (hxy : x ≤ y) : maximalAbove y ⊆ maximalAbove x :=
   fun _ ⟨hym, hmax⟩ ↦ ⟨hxy.trans hym, hmax⟩
+
 /-- If `x` is maximal, `Order.maximalAbove x = {x}`. -/
 theorem maximalAbove_eq_singleton_of_isMax {x : P} (hx : IsMax x) : maximalAbove x = {x} := by
   ext m; simp only [mem_maximalAbove_iff, mem_singleton_iff]
@@ -139,6 +157,7 @@ variable {P Q : Type*} [PartialOrder P] [PartialOrder Q]
 variable (P) in
 theorem isCompactPoset_def : IsCompactPoset P ↔ ∀ x : P, ∃ m : P, x ≤ m ∧ IsMax m :=
   ⟨fun h x ↦ h.exists_maximalAbove x, fun h ↦ ⟨h⟩⟩
+
 variable (P) in
 @[simp, grind =] lemma isCompactPoset_iff :
     IsCompactPoset P ↔ ∀ x : P, (maximalAbove x).Nonempty :=
@@ -184,10 +203,12 @@ variable {P Q : Type*} [PartialOrder P] [PartialOrder Q]
 /-- Every pseudo-epimorphism maps `Order.maxElements P` into `Order.maxElements Q`. -/
 theorem image_maxElements_subset (f : PseudoEpimorphism P Q) :
     f '' maxElements P ⊆ maxElements Q := by rintro _ ⟨_, hx, rfl⟩; exact f.map_isMax hx
+
 /-- Every pseudo-epimorphism maps `Order.maximalAbove x` into `Order.maximalAbove (f x)`. -/
 theorem image_maximalAbove_subset (f : PseudoEpimorphism P Q) (x : P) :
     f '' maximalAbove x ⊆ maximalAbove (f x) := by
   rintro _ ⟨_, ⟨hxm, hmax⟩, rfl⟩; exact ⟨f.monotone hxm, f.map_isMax hmax⟩
+
 /-- Out of a compact poset, `f '' maximalAbove x = maximalAbove (f x)`. -/
 theorem image_maximalAbove [IsCompactPoset P] (f : PseudoEpimorphism P Q) (x : P) :
     f '' maximalAbove x = maximalAbove (f x) := by
@@ -195,6 +216,7 @@ theorem image_maximalAbove [IsCompactPoset P] (f : PseudoEpimorphism P Q) (x : P
   obtain ⟨y, hxy, rfl⟩ := exists_map_eq_of_map_le f hfxq
   obtain ⟨m, hym, hmmax⟩ := IsCompactPoset.exists_maximalAbove y
   exact ⟨m, ⟨hxy.trans hym, hmmax⟩, le_antisymm (hqmax (f.monotone hym)) (f.monotone hym)⟩
+
 /-- A surjective pseudo-epimorphism out of a compact poset maps `maxElements P` onto
 `maxElements Q`. -/
 theorem image_maxElements [IsCompactPoset P] (f : PseudoEpimorphism P Q)
@@ -202,6 +224,7 @@ theorem image_maxElements [IsCompactPoset P] (f : PseudoEpimorphism P Q)
   refine Subset.antisymm f.image_maxElements_subset fun q hqmax ↦ ?_
   obtain ⟨x, rfl⟩ := hf q; have hmem : f x ∈ maximalAbove (f x) := ⟨le_rfl, hqmax⟩
   rw [← f.image_maximalAbove x] at hmem; obtain ⟨m, hm, hfm⟩ := hmem; exact ⟨m, hm.2, hfm⟩
+
 /-- Compactness of posets transfers along surjective pseudo-epimorphisms. -/
 theorem isCompactPoset_of_surjective [IsCompactPoset P] (f : PseudoEpimorphism P Q)
     (hf : Function.Surjective f) : IsCompactPoset Q where
@@ -223,12 +246,15 @@ variable {P Q : Type*} [PartialOrder P] [Fintype P] [PartialOrder Q] [Fintype Q]
 ascending chain in `Set.Ioi p`. -/
 noncomputable def strictPointDepth (p : P) : ℕ :=
   sSup {m : ℕ | m ≤ Fintype.card P ∧ ∃ f : Fin m → P, (∀ i, p < f i) ∧ StrictMono f}
+
 theorem strictPointDepth_def (p : P) :
     strictPointDepth p =
       sSup {m : ℕ | m ≤ Fintype.card P ∧ ∃ f : Fin m → P, (∀ i, p < f i) ∧ StrictMono f} := rfl
+
 private lemma strictPointDepth_set_nonempty (p : P) :
     {m : ℕ | m ≤ Fintype.card P ∧ ∃ f : Fin m → P, (∀ i, p < f i) ∧ StrictMono f}.Nonempty :=
   ⟨0, Nat.zero_le _, Fin.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
+
 private lemma strictPointDepth_set_bddAbove (p : P) :
     BddAbove {m : ℕ | m ≤ Fintype.card P ∧ ∃ f : Fin m → P, (∀ i, p < f i) ∧ StrictMono f} :=
   ⟨Fintype.card P, fun _ hm ↦ hm.1⟩
@@ -283,6 +309,7 @@ theorem strictPointDepth_antitone {p q : P} (hpq : p ≤ q) :
     strictPointDepth q ≤ strictPointDepth p := by
   have := posetPointDepth_antitone hpq
   have := strictPointDepth_add_one p; have := strictPointDepth_add_one q; omega
+
 theorem strictPointDepth_strict_anti {p q : P} (hpq : p < q) :
     strictPointDepth q + 1 ≤ strictPointDepth p := by
   have := posetPointDepth_strict_anti hpq
@@ -312,13 +339,16 @@ variable (P) in
 noncomputable def antichainWidth : ℕ :=
   sSup {m : ℕ | m ≤ Fintype.card P ∧
     ∃ A : Finset P, IsAntichain (· ≤ ·) (A : Set P) ∧ A.card = m}
+
 variable (P) in
 theorem antichainWidth_def : antichainWidth P = sSup {m : ℕ | m ≤ Fintype.card P ∧
     ∃ A : Finset P, IsAntichain (· ≤ ·) (A : Set P) ∧ A.card = m} := rfl
+
 variable (P) in
 private lemma antichainWidth_set_nonempty : {m : ℕ | m ≤ Fintype.card P ∧
     ∃ A : Finset P, IsAntichain (· ≤ ·) (A : Set P) ∧ A.card = m}.Nonempty :=
   ⟨0, Nat.zero_le _, ∅, by simp, rfl⟩
+
 variable (P) in
 private lemma antichainWidth_set_bddAbove : BddAbove {m : ℕ | m ≤ Fintype.card P ∧
     ∃ A : Finset P, IsAntichain (· ≤ ·) (A : Set P) ∧ A.card = m} :=
@@ -328,10 +358,12 @@ private lemma antichainWidth_set_bddAbove : BddAbove {m : ℕ | m ≤ Fintype.ca
 theorem card_le_antichainWidth {A : Finset P} (hA : IsAntichain (· ≤ ·) (A : Set P)) :
     A.card ≤ antichainWidth P :=
   le_csSup (antichainWidth_set_bddAbove P) ⟨A.card_le_univ, A, hA, rfl⟩
+
 variable (P) in
 /-- `Order.antichainWidth P` is bounded above by `Fintype.card P`. -/
 theorem antichainWidth_le_card : antichainWidth P ≤ Fintype.card P :=
   csSup_le (antichainWidth_set_nonempty P) fun _ hm ↦ hm.1
+
 variable (P) in
 /-- Every finite partial order admits an antichain achieving `Order.antichainWidth P`. -/
 theorem exists_isAntichain_card_eq_antichainWidth :
@@ -340,6 +372,7 @@ theorem exists_isAntichain_card_eq_antichainWidth :
       ∃ A : Finset P, IsAntichain (· ≤ ·) (A : Set P) ∧ A.card = m} :=
     Nat.sSup_mem (antichainWidth_set_nonempty P) (antichainWidth_set_bddAbove P)
   obtain ⟨_, A, hA, hcard⟩ := hmem; exact ⟨A, hA, hcard⟩
+
 /-- `antichainWidth P ≤ w` if and only if `Order.HasBoundedAntichainWidth P w`. -/
 @[simp, grind =] theorem antichainWidth_le_iff (w : ℕ) :
     antichainWidth P ≤ w ↔ HasBoundedAntichainWidth P w := by
@@ -347,6 +380,7 @@ theorem exists_isAntichain_card_eq_antichainWidth :
   refine ⟨fun hw A hA ↦ (card_le_antichainWidth hA).trans hw,
     fun hw ↦ csSup_le (antichainWidth_set_nonempty P) ?_⟩
   rintro _ ⟨_, A, hA, rfl⟩; exact hw A hA
+
 variable (P) in
 /-- Every nonempty finite partial order has positive antichain width. -/
 theorem antichainWidth_pos_of_nonempty [Nonempty P] : 0 < antichainWidth P := by
@@ -362,6 +396,7 @@ private lemma antichainWidth_le_of_orderIso (e : P ≃o Q) : antichainWidth P �
     rw [Finset.coe_image]; rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ hne hrel
     exact hA ha hb (fun h ↦ hne (congrArg e h)) (e.le_iff_le.mp hrel)
   rw [← hcard, ← Finset.card_image_of_injective A e.injective]; exact card_le_antichainWidth hA'
+
 /-- `Order.antichainWidth` is invariant under order isomorphism. -/
 theorem _root_.OrderIso.antichainWidth_eq (e : P ≃o Q) : antichainWidth P = antichainWidth Q :=
   le_antisymm (antichainWidth_le_of_orderIso e) (antichainWidth_le_of_orderIso e.symm)
@@ -375,21 +410,27 @@ variable {P : Type*} [PartialOrder P]
 
 /-- The set of immediate successors (covers) of `x` in a partial order `P`. -/
 def immediateSucc (x : P) : Set P := {y : P | x < y ∧ ∀ z : P, x < z → z ≤ y → z = y}
+
 theorem immediateSucc_def (x : P) :
     immediateSucc x = {y : P | x < y ∧ ∀ z : P, x < z → z ≤ y → z = y} := rfl
+
 @[simp, grind =] lemma mem_immediateSucc_iff {x y : P} :
     y ∈ immediateSucc x ↔ x < y ∧ ∀ z : P, x < z → z ≤ y → z = y := Iff.rfl
+
 /-- Bridge to Mathlib's covering relation `CovBy`: `y ∈ immediateSucc x ↔ x ⋖ y`. -/
 theorem mem_immediateSucc_iff_covBy {x y : P} : y ∈ immediateSucc x ↔ x ⋖ y :=
   ⟨fun ⟨hxy, hcov⟩ ↦ ⟨hxy, fun _ hxz hzy ↦ (ne_of_lt hzy) (hcov _ hxz hzy.le)⟩,
     fun h ↦ ⟨h.lt, fun _ hxz hzy ↦ (eq_or_lt_of_le hzy).elim id fun hlt ↦ (h.2 hxz hlt).elim⟩⟩
+
 /-- The immediate successors of any element form an antichain. -/
 theorem isAntichain_immediateSucc (x : P) : IsAntichain (· ≤ ·) (immediateSucc x) :=
   fun _ hy₁ _ hy₂ hne hle ↦ hne (hy₂.2 _ hy₁.1 hle)
+
 /-- A maximal element has no immediate successors. -/
 theorem immediateSucc_eq_empty_of_isMax {x : P} (hx : IsMax x) : immediateSucc x = ∅ := by
   ext y; simp only [mem_immediateSucc_iff, mem_empty_iff_false, iff_false]
   exact fun hy ↦ not_lt_of_ge (hx hy.1.le) hy.1
+
 /-- Equal strict upper cones imply equal immediate-successor sets unconditionally. -/
 theorem immediateSucc_eq_of_Ioi_eq {x y : P} (h : Set.Ioi x = Set.Ioi y) :
     immediateSucc x = immediateSucc y := by
@@ -406,6 +447,7 @@ theorem exists_mem_immediateSucc_le_of_lt {x z : P} (hxz : x < z) :
   obtain ⟨y, hmin⟩ := exists_minimal_of_wellFoundedLT (fun w : P ↦ x < w ∧ w ≤ z) ⟨z, hxz, le_rfl⟩
   exact ⟨y, ⟨hmin.1.1, fun _ hxw hwy ↦
     le_antisymm hwy (hmin.2 ⟨hxw, hwy.trans hmin.1.2⟩ hwy)⟩, hmin.1.2⟩
+
 /-- Under `[WellFoundedLT P]`, `x` has an immediate successor iff `x` is not maximal. -/
 theorem nonempty_immediateSucc_iff_not_isMax {x : P} : (immediateSucc x).Nonempty ↔ ¬ IsMax x := by
   refine ⟨fun ⟨_, hy⟩ hmax ↦ not_lt_of_ge (hmax hy.1.le) hy.1, fun hnm ↦ ?_⟩
@@ -413,16 +455,19 @@ theorem nonempty_immediateSucc_iff_not_isMax {x : P} : (immediateSucc x).Nonempt
     by_contra! hle
     exact hnm fun z hxz ↦ (eq_or_lt_of_le hxz).elim (fun h ↦ h.symm.le) fun h ↦ (hle z h).elim
   obtain ⟨z, hxz⟩ := hex; obtain ⟨y, hy, _⟩ := exists_mem_immediateSucc_le_of_lt hxz; exact ⟨y, hy⟩
+
 /-- Under `[WellFoundedLT P]`, `upperClosure (immediateSucc x) = Set.Ioi x`. -/
 theorem immediateSucc_upperClosure_eq_Ioi (x : P) :
     (upperClosure (immediateSucc x) : Set P) = Set.Ioi x := by
   ext z; simp only [SetLike.mem_coe, mem_upperClosure, mem_Ioi]
   exact ⟨fun ⟨_, hy, hyz⟩ ↦ lt_of_lt_of_le hy.1 hyz, exists_mem_immediateSucc_le_of_lt⟩
+
 /-- Under `[WellFoundedLT P]`, `immediateSucc x = immediateSucc y ↔ Set.Ioi x = Set.Ioi y`. -/
 theorem immediateSucc_eq_iff_Ioi_eq {x y : P} :
     immediateSucc x = immediateSucc y ↔ Set.Ioi x = Set.Ioi y :=
   ⟨fun h ↦ by rw [← immediateSucc_upperClosure_eq_Ioi x, ← immediateSucc_upperClosure_eq_Ioi y, h],
     immediateSucc_eq_of_Ioi_eq⟩
+
 /-- Under `[WellFoundedLT P]`, `immediateSucc x = {y} ↔ x < y ∧ ∀ z, x < z → y ≤ z`. -/
 theorem immediateSucc_eq_singleton_iff {x y : P} :
     immediateSucc x = {y} ↔ x < y ∧ ∀ z : P, x < z → y ≤ z := by
@@ -446,8 +491,10 @@ variable {P : Type*} [PartialOrder P]
 /-- An ordered pair `(x, y)` is an *$\alpha$-pair* if `x ≠ y` and
 `Set.Ici x = insert x (Set.Ici y)`. -/
 def IsAlphaPair (x y : P) : Prop := x ≠ y ∧ Set.Ici x = insert x (Set.Ici y)
+
 theorem isAlphaPair_def (x y : P) :
     IsAlphaPair x y ↔ x ≠ y ∧ Set.Ici x = insert x (Set.Ici y) := Iff.rfl
+
 @[simp, grind =] lemma isAlphaPair_iff (x y : P) :
     IsAlphaPair x y ↔ x ≠ y ∧ Set.Ici x = insert x (Set.Ici y) := Iff.rfl
 
@@ -461,6 +508,7 @@ theorem isAlphaPair_iff_lt_and_forall_lt_le {x y : P} :
   · ext z; simp only [mem_Ici, mem_insert_iff]
     exact ⟨fun hxz ↦ (eq_or_lt_of_le hxz).imp Eq.symm (hleast z),
       fun h ↦ h.elim (fun h ↦ h ▸ le_rfl) (fun hyz ↦ hxy.le.trans hyz)⟩
+
 /-- `IsAlphaPair x y` holds iff `Set.Ioi x = Set.Ici y`. -/
 theorem isAlphaPair_iff_Ioi_eq_Ici {x y : P} : IsAlphaPair x y ↔ Set.Ioi x = Set.Ici y := by
   rw [isAlphaPair_iff_lt_and_forall_lt_le]
@@ -469,19 +517,24 @@ theorem isAlphaPair_iff_Ioi_eq_Ici {x y : P} : IsAlphaPair x y ↔ Set.Ioi x = S
     fun z hxz ↦ by change z ∈ Set.Ici y; rw [← h]; exact hxz⟩
 
 lemma IsAlphaPair.ne {x y : P} (h : IsAlphaPair x y) : x ≠ y := h.1
+
 lemma IsAlphaPair.lt {x y : P} (h : IsAlphaPair x y) : x < y :=
   (isAlphaPair_iff_lt_and_forall_lt_le.mp h).1
+
 lemma IsAlphaPair.le_of_lt {x y : P} (h : IsAlphaPair x y) {z : P} (hz : x < z) : y ≤ z :=
   (isAlphaPair_iff_lt_and_forall_lt_le.mp h).2 z hz
+
 /-- The lower element of an $\alpha$-pair is never maximal. -/
 theorem IsAlphaPair.not_isMax {x y : P} (h : IsAlphaPair x y) : ¬ IsMax x :=
   fun hx ↦ not_lt_of_ge (hx h.lt.le) h.lt
+
 /-- The upper element of an $\alpha$-pair is the unique immediate successor of the lower element. -/
 theorem IsAlphaPair.immediateSucc_eq_singleton {x y : P} (h : IsAlphaPair x y) :
     immediateSucc x = {y} := by
   ext w; simp only [mem_immediateSucc_iff, mem_singleton_iff]
   exact ⟨fun ⟨hxw, hcov⟩ ↦ (hcov y h.lt (h.le_of_lt hxw)).symm,
     fun hw ↦ hw ▸ ⟨h.lt, fun z hxz hzy ↦ le_antisymm hzy (h.le_of_lt hxz)⟩⟩
+
 /-- Under `[WellFoundedLT P]`, `IsAlphaPair x y ↔ immediateSucc x = {y}`. -/
 theorem isAlphaPair_iff_immediateSucc_eq_singleton [WellFoundedLT P] {x y : P} :
     IsAlphaPair x y ↔ immediateSucc x = {y} :=
@@ -489,22 +542,31 @@ theorem isAlphaPair_iff_immediateSucc_eq_singleton [WellFoundedLT P] {x y : P} :
 
 /-- An unordered pair `(x, y)` is a *$\beta$-pair* if `x ≠ y` and `Set.Ioi x = Set.Ioi y`. -/
 def IsBetaPair (x y : P) : Prop := x ≠ y ∧ Set.Ioi x = Set.Ioi y
+
 theorem isBetaPair_def (x y : P) : IsBetaPair x y ↔ x ≠ y ∧ Set.Ioi x = Set.Ioi y := Iff.rfl
+
 @[simp, grind =] lemma isBetaPair_iff (x y : P) :
     IsBetaPair x y ↔ x ≠ y ∧ Set.Ioi x = Set.Ioi y := Iff.rfl
 
 lemma IsBetaPair.ne {x y : P} (h : IsBetaPair x y) : x ≠ y := h.1
+
 theorem IsBetaPair.symm {x y : P} (h : IsBetaPair x y) : IsBetaPair y x := ⟨h.1.symm, h.2.symm⟩
+
 theorem IsBetaPair.lt_iff {x y : P} (h : IsBetaPair x y) {z : P} : x < z ↔ y < z :=
   Set.ext_iff.mp h.2 z
+
 /-- Elements of a $\beta$-pair are incomparable. -/
 theorem IsBetaPair.not_le {x y : P} (h : IsBetaPair x y) : ¬ x ≤ y := fun hle ↦
   (lt_irrefl y) (h.lt_iff.mp (lt_of_le_of_ne hle h.ne))
+
 theorem IsBetaPair.not_ge {x y : P} (h : IsBetaPair x y) : ¬ y ≤ x := h.symm.not_le
+
 theorem IsBetaPair.immediateSucc_eq {x y : P} (h : IsBetaPair x y) :
     immediateSucc x = immediateSucc y := immediateSucc_eq_of_Ioi_eq h.2
+
 theorem IsAlphaPair.not_isBetaPair {x y : P} (h : IsAlphaPair x y) : ¬ IsBetaPair x y :=
   fun hβ ↦ hβ.not_le h.lt.le
+
 /-- One element of a $\beta$-pair is maximal iff the other is maximal. -/
 theorem IsBetaPair.isMax_iff {x y : P} (h : IsBetaPair x y) : IsMax x ↔ IsMax y := by
   have aux : ∀ {a b : P}, IsBetaPair a b → IsMax a → IsMax b := fun {a _} hab ha _ hbz ↦ by
@@ -512,6 +574,7 @@ theorem IsBetaPair.isMax_iff {x y : P} (h : IsBetaPair x y) : IsMax x ↔ IsMax 
     have haz : a < _ := hab.lt_iff.mpr (lt_of_le_of_ne hbz fun heq ↦ hnb heq.ge)
     exact not_lt_of_ge (ha haz.le) haz
   exact ⟨aux h, aux h.symm⟩
+
 /-- Under `[WellFoundedLT P]`, `IsBetaPair x y ↔ x ≠ y ∧ immediateSucc x = immediateSucc y`. -/
 theorem isBetaPair_iff_immediateSucc_eq [WellFoundedLT P] {x y : P} :
     IsBetaPair x y ↔ x ≠ y ∧ immediateSucc x = immediateSucc y := by
@@ -544,10 +607,13 @@ noncomputable def alphaRetract {x y : P} (h : IsAlphaPair x y) :
 theorem alphaRetract_def {x y : P} (h : IsAlphaPair x y) (z : P) :
     alphaRetract h z =
       (by classical exact if hz : z = x then ⟨y, h.ne.symm⟩ else ⟨z, hz⟩) := rfl
+
 @[simp, grind =] lemma alphaRetract_apply_of_eq {x y : P} (h : IsAlphaPair x y) :
     alphaRetract h x = ⟨y, h.ne.symm⟩ := by classical simp [alphaRetract_def]
+
 @[simp, grind =] lemma alphaRetract_apply_of_ne {x y : P} (h : IsAlphaPair x y) {z : P}
     (hz : z ≠ x) : alphaRetract h z = ⟨z, hz⟩ := by classical simp [alphaRetract_def, hz]
+
 @[simp, grind =] lemma alphaRetract_retract {x y : P} (h : IsAlphaPair x y)
     (z : {z : P // z ≠ x}) : alphaRetract h z.1 = z := alphaRetract_apply_of_ne h z.2
 
@@ -567,9 +633,11 @@ theorem alphaRetract_eq_iff {x y : P} (h : IsAlphaPair x y) {a b : P} :
 
 theorem alphaRetract_surjective {x y : P} (h : IsAlphaPair x y) :
     Function.Surjective (alphaRetract h) := fun z ↦ ⟨z.1, alphaRetract_retract h z⟩
+
 theorem alphaRetract_not_injective {x y : P} (h : IsAlphaPair x y) :
     ¬ Function.Injective (alphaRetract h) := fun hinj ↦
   h.ne (hinj (by rw [alphaRetract_apply_of_eq, alphaRetract_apply_of_ne h h.ne.symm]))
+
 /-- `Order.alphaRetract h` is always injective on `Order.maxElements P`. -/
 theorem alphaRetract_injOn_maxElements {x y : P} (h : IsAlphaPair x y) :
     Set.InjOn (alphaRetract h) (maxElements P) := fun _ ha _ hb heq ↦ by
@@ -593,6 +661,7 @@ def IsAlphaPair.factor {x y : P} (h : IsAlphaPair x y) (f : PseudoEpimorphism P 
 @[simp, grind =] lemma IsAlphaPair.factor_apply {x y : P} (h : IsAlphaPair x y)
     (f : PseudoEpimorphism P Q) (hf : f x = f y) (z : {z : P // z ≠ x}) :
     h.factor f hf z = f z.1 := rfl
+
 theorem IsAlphaPair.factor_comp_alphaRetract {x y : P} (h : IsAlphaPair x y)
     (f : PseudoEpimorphism P Q) (hf : f x = f y) :
     (h.factor f hf).comp (alphaRetract h) = f := by
@@ -644,13 +713,16 @@ def equivSubtype {x y : P} (h : IsBetaPair x y) : BetaQuot h ≃ {z : P // z ≠
   invFun z := ⟨z.1, z.2⟩
   left_inv := fun ⟨_, _⟩ ↦ rfl
   right_inv := fun ⟨_, _⟩ ↦ rfl
+
 @[simp, grind =] lemma equivSubtype_apply {x y : P} (h : IsBetaPair x y) (u : BetaQuot h) :
     equivSubtype h u = ⟨u.val, u.ne_right⟩ := rfl
+
 @[simp, grind =] lemma equivSubtype_symm_apply {x y : P} (h : IsBetaPair x y)
     (z : {z : P // z ≠ y}) : (equivSubtype h).symm z = ⟨z.1, z.2⟩ := rfl
 
 instance instFinite {x y : P} (h : IsBetaPair x y) [Finite P] : Finite (BetaQuot h) :=
   Finite.of_equiv {z : P // z ≠ y} (equivSubtype h).symm
+
 noncomputable instance instFintype {x y : P} (h : IsBetaPair x y) [Fintype P] :
     Fintype (BetaQuot h) := by
   classical exact Fintype.ofEquiv {z : P // z ≠ y} (equivSubtype h).symm
@@ -658,6 +730,7 @@ noncomputable instance instFintype {x y : P} (h : IsBetaPair x y) [Fintype P] :
 /-- The quotient partial order relation on `Order.BetaQuot h`. -/
 def le {x y : P} {h : IsBetaPair x y} (u v : BetaQuot h) : Prop :=
   u.val ≤ v.val ∨ (u.val ≤ y ∧ v.val = x)
+
 theorem le_def {x y : P} {h : IsBetaPair x y} (u v : BetaQuot h) :
     BetaQuot.le u v ↔ u.val ≤ v.val ∨ (u.val ≤ y ∧ v.val = x) := Iff.rfl
 
@@ -683,6 +756,7 @@ instance instPartialOrder {x y : P} (h : IsBetaPair x y) : PartialOrder (BetaQuo
 
 @[simp, grind =] lemma le_iff {x y : P} {h : IsBetaPair x y} {u v : BetaQuot h} :
     u ≤ v ↔ u.val ≤ v.val ∨ (u.val ≤ y ∧ v.val = x) := Iff.rfl
+
 /-- Equivalent transitive-closure form: `u ≤ v ↔ u.val ≤ v.val ∨ (u.val ≤ y ∧ x ≤ v.val)`. -/
 theorem le_iff_or_le_left_and_right {x y : P} {h : IsBetaPair x y} {u v : BetaQuot h} :
     u ≤ v ↔ u.val ≤ v.val ∨ (u.val ≤ y ∧ x ≤ v.val) := by
@@ -724,10 +798,13 @@ noncomputable def betaQuotMap {x y : P} (h : IsBetaPair x y) :
 
 theorem betaQuotMap_def {x y : P} (h : IsBetaPair x y) (z : P) :
     betaQuotMap h z = (by classical exact if hz : z = y then ⟨x, h.ne⟩ else ⟨z, hz⟩) := rfl
+
 @[simp, grind =] lemma betaQuotMap_apply_of_eq {x y : P} (h : IsBetaPair x y) :
     betaQuotMap h y = ⟨x, h.ne⟩ := by classical simp [betaQuotMap_def]
+
 @[simp, grind =] lemma betaQuotMap_apply_of_ne {x y : P} (h : IsBetaPair x y) {z : P}
     (hz : z ≠ y) : betaQuotMap h z = ⟨z, hz⟩ := by classical simp [betaQuotMap_def, hz]
+
 @[simp, grind =] lemma betaQuotMap_retract {x y : P} (h : IsBetaPair x y) (u : BetaQuot h) :
     betaQuotMap h u.val = u := betaQuotMap_apply_of_ne h u.ne_right
 
@@ -747,9 +824,11 @@ theorem betaQuotMap_eq_iff {x y : P} (h : IsBetaPair x y) {a b : P} :
 
 theorem betaQuotMap_surjective {x y : P} (h : IsBetaPair x y) :
     Function.Surjective (betaQuotMap h) := fun u ↦ ⟨u.val, betaQuotMap_retract h u⟩
+
 theorem betaQuotMap_not_injective {x y : P} (h : IsBetaPair x y) :
     ¬ Function.Injective (betaQuotMap h) := fun hinj ↦
   h.ne (hinj (by rw [betaQuotMap_apply_of_ne h h.ne, betaQuotMap_apply_of_eq]))
+
 /-- `Order.betaQuotMap h` is injective on `Order.maxElements P` iff `¬ IsMax x`. -/
 theorem betaQuotMap_injOn_maxElements_iff {x y : P} (h : IsBetaPair x y) :
     Set.InjOn (betaQuotMap h) (maxElements P) ↔ ¬ IsMax x := by
@@ -759,6 +838,7 @@ theorem betaQuotMap_injOn_maxElements_iff {x y : P} (h : IsBetaPair x y) :
   · rfl
   · exact (hnx ha).elim
   · exact (hnx hb).elim
+
 /-- Symmetric form: `betaQuotMap h` is injective on `maxElements P` iff `¬ IsMax x ∧ ¬ IsMax y`. -/
 theorem betaQuotMap_injOn_maxElements_iff_both {x y : P} (h : IsBetaPair x y) :
     Set.InjOn (betaQuotMap h) (maxElements P) ↔ ¬ IsMax x ∧ ¬ IsMax y := by
@@ -783,6 +863,7 @@ def IsBetaPair.factor {x y : P} (h : IsBetaPair x y) (f : PseudoEpimorphism P Q)
 @[simp, grind =] lemma IsBetaPair.factor_apply {x y : P} (h : IsBetaPair x y)
     (f : PseudoEpimorphism P Q) (hf : f x = f y) (u : BetaQuot h) :
     h.factor f hf u = f u.val := rfl
+
 theorem IsBetaPair.factor_comp_betaQuotMap {x y : P} (h : IsBetaPair x y)
     (f : PseudoEpimorphism P Q) (hf : f x = f y) :
     (h.factor f hf).comp (betaQuotMap h) = f := by
@@ -822,9 +903,11 @@ precisely a single $\alpha$-pair `{x, y}`. -/
 def IsAlphaReduction (f : PseudoEpimorphism P Q) : Prop :=
   Function.Surjective f ∧ ∃ x y : P, IsAlphaPair x y ∧
     ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x)
+
 theorem isAlphaReduction_def (f : PseudoEpimorphism P Q) :
     IsAlphaReduction f ↔ Function.Surjective f ∧ ∃ x y : P, IsAlphaPair x y ∧
       ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := Iff.rfl
+
 @[simp, grind =] lemma isAlphaReduction_iff (f : PseudoEpimorphism P Q) :
     IsAlphaReduction f ↔ Function.Surjective f ∧ ∃ x y : P, IsAlphaPair x y ∧
       ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := Iff.rfl
@@ -834,9 +917,11 @@ precisely a single $\beta$-pair `{x, y}`. -/
 def IsBetaReduction (f : PseudoEpimorphism P Q) : Prop :=
   Function.Surjective f ∧ ∃ x y : P, IsBetaPair x y ∧
     ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x)
+
 theorem isBetaReduction_def (f : PseudoEpimorphism P Q) :
     IsBetaReduction f ↔ Function.Surjective f ∧ ∃ x y : P, IsBetaPair x y ∧
       ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := Iff.rfl
+
 @[simp, grind =] lemma isBetaReduction_iff (f : PseudoEpimorphism P Q) :
     IsBetaReduction f ↔ Function.Surjective f ∧ ∃ x y : P, IsBetaPair x y ∧
       ∀ a b : P, f a = f b ↔ a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) := Iff.rfl
@@ -844,17 +929,21 @@ theorem isBetaReduction_def (f : PseudoEpimorphism P Q) :
 theorem IsAlphaPair.isAlphaReduction_alphaRetract {x y : P} (h : IsAlphaPair x y) :
     IsAlphaReduction (alphaRetract h) :=
   ⟨alphaRetract_surjective h, x, y, h, fun _ _ ↦ alphaRetract_eq_iff h⟩
+
 theorem IsBetaPair.isBetaReduction_betaQuotMap {x y : P} (h : IsBetaPair x y) :
     IsBetaReduction (betaQuotMap h) :=
   ⟨betaQuotMap_surjective h, x, y, h, fun _ _ ↦ betaQuotMap_eq_iff h⟩
+
 theorem IsAlphaReduction.not_injective {f : PseudoEpimorphism P Q} (hf : IsAlphaReduction f) :
     ¬ Function.Injective f := by
   obtain ⟨_, x, y, hα, hker⟩ := hf
   exact fun hinj ↦ hα.ne (hinj ((hker x y).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
+
 theorem IsBetaReduction.not_injective {f : PseudoEpimorphism P Q} (hf : IsBetaReduction f) :
     ¬ Function.Injective f := by
   obtain ⟨_, x, y, hβ, hker⟩ := hf
   exact fun hinj ↦ hβ.ne (hinj ((hker x y).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
+
 /-- Every $\alpha$-reduction is injective on `Order.maxElements P`. -/
 theorem IsAlphaReduction.injOn_maxElements {f : PseudoEpimorphism P Q} (hf : IsAlphaReduction f) :
     Set.InjOn f (maxElements P) := by
@@ -863,6 +952,7 @@ theorem IsAlphaReduction.injOn_maxElements {f : PseudoEpimorphism P Q} (hf : IsA
   · rfl
   · exact (hα.not_isMax ha).elim
   · exact (hα.not_isMax hb).elim
+
 /-- A $\beta$-reduction identifying `{x, y}` is injective on `maxElements P` iff `¬ IsMax x`. -/
 theorem IsBetaReduction.injOn_maxElements_iff {f : PseudoEpimorphism P Q} {x y : P}
     (hβ : IsBetaPair x y)
@@ -874,6 +964,7 @@ theorem IsBetaReduction.injOn_maxElements_iff {f : PseudoEpimorphism P Q} {x y :
   · rfl
   · exact (hnx ha).elim
   · exact (hnx hb).elim
+
 /-- No pseudo-epimorphism is simultaneously an $\alpha$-reduction and a $\beta$-reduction. -/
 theorem IsAlphaReduction.not_isBetaReduction {f : PseudoEpimorphism P Q}
     (hα : IsAlphaReduction f) : ¬ IsBetaReduction f := by
@@ -883,6 +974,7 @@ theorem IsAlphaReduction.not_isBetaReduction {f : PseudoEpimorphism P Q}
   · exact hα₁.ne h
   · exact hα₁.not_isBetaPair hβ
   · exact hα₁.not_isBetaPair hβ.symm
+
 /-- Every $\alpha$-reduction between finite posets reduces cardinality by `1`. -/
 theorem IsAlphaReduction.card_add_one [Fintype P] [Fintype Q] {f : PseudoEpimorphism P Q}
     (hf : IsAlphaReduction f) : Fintype.card Q + 1 = Fintype.card P := by
@@ -892,6 +984,7 @@ theorem IsAlphaReduction.card_add_one [Fintype P] [Fintype Q] {f : PseudoEpimorp
   have hc : Fintype.card {z : P // z = x} = 1 := Fintype.card_unique
   have hpos : 1 ≤ Fintype.card P := Fintype.card_pos_iff.mpr ⟨x⟩
   rw [← Fintype.card_congr e.toEquiv, Fintype.card_subtype_compl, hc]; omega
+
 /-- Every $\beta$-reduction between finite posets reduces cardinality by `1`. -/
 theorem IsBetaReduction.card_add_one [Fintype P] [Fintype Q] {f : PseudoEpimorphism P Q}
     (hf : IsBetaReduction f) : Fintype.card Q + 1 = Fintype.card P := by
@@ -1041,6 +1134,7 @@ section NonVacuityWitnesses
 
 /-- Positive and negative nontrivial witnesses for `Order.IsCompactPoset`. -/
 theorem isCompactPoset_fin_two : IsCompactPoset (Fin 2) := isCompactPoset_of_finite
+
 theorem not_isCompactPoset_nat : ¬ IsCompactPoset ℕ := fun h ↦ by
   obtain ⟨m, _, hmax⟩ := h.exists_maximalAbove 0; have := hmax (Nat.le_succ m); omega
 
@@ -1049,8 +1143,10 @@ def _root_.PseudoEpimorphism.constTopNatFinTwo : PseudoEpimorphism ℕ (Fin 2) w
   toFun _ := 1
   monotone' _ _ _ := le_rfl
   exists_map_eq_of_map_le' n _ hq := ⟨n, le_rfl, (le_antisymm (by omega) hq).symm⟩
+
 @[simp, grind =] lemma _root_.PseudoEpimorphism.constTopNatFinTwo_apply (n : ℕ) :
     PseudoEpimorphism.constTopNatFinTwo n = 1 := rfl
+
 /-- Sharpness witness for `PseudoEpimorphism.image_maximalAbove` without `[IsCompactPoset P]`. -/
 theorem _root_.PseudoEpimorphism.image_maximalAbove_constTopNatFinTwo_ne :
     PseudoEpimorphism.constTopNatFinTwo '' maximalAbove (0 : ℕ) ≠
@@ -1063,9 +1159,11 @@ theorem _root_.PseudoEpimorphism.image_maximalAbove_constTopNatFinTwo_ne :
 /-- Concrete depth and antichain width witnesses on `Fin 3` and `Bool × Bool`. -/
 theorem strictPointDepth_fin_three_two : strictPointDepth (2 : Fin 3) = 0 :=
   strictPointDepth_eq_zero_iff_isMax.mpr fun _ _ ↦ by omega
+
 theorem antichainWidth_fin_three : antichainWidth (Fin 3) = 1 :=
   le_antisymm ((antichainWidth_le_iff 1).mpr hasBoundedAntichainWidth_fin_three_one)
     (antichainWidth_pos_of_nonempty (Fin 3))
+
 theorem antichainWidth_bool_prod : antichainWidth (Bool × Bool) = 2 := by
   have hgt : ¬ antichainWidth (Bool × Bool) ≤ 1 := by
     rw [antichainWidth_le_iff]; exact not_hasBoundedAntichainWidth_bool_prod_one
@@ -1092,9 +1190,11 @@ theorem immediateSucc_fin_three_zero : immediateSucc (0 : Fin 3) = {1} := by
   by_cases hy1 : y = 1
   · exact hy1
   · exact (hcov 1 (by decide) (by omega)).symm
+
 theorem not_isMax_bot_withBot_dual_nat : ¬ IsMax (⊥ : WithBot ℕᵒᵈ) := fun h ↦
   not_le_of_gt (WithBot.bot_lt_coe (OrderDual.toDual (0 : ℕ)))
     (h (bot_le : (⊥ : WithBot ℕᵒᵈ) ≤ WithBot.some (OrderDual.toDual (0 : ℕ))))
+
 theorem immediateSucc_bot_withBot_dual_nat_eq_empty : immediateSucc (⊥ : WithBot ℕᵒᵈ) = ∅ := by
   ext y; simp only [mem_immediateSucc_iff, mem_empty_iff_false, iff_false]; rintro ⟨hlt, hcov⟩
   cases y with
@@ -1109,9 +1209,11 @@ theorem immediateSucc_bot_withBot_dual_nat_eq_empty : immediateSucc (⊥ : WithB
 /-- Positive and negative witnesses for `Order.IsAlphaPair` and `Order.IsAlphaReduction`. -/
 theorem isAlphaPair_fin_three : IsAlphaPair (0 : Fin 3) 1 :=
   isAlphaPair_iff_immediateSucc_eq_singleton.mpr immediateSucc_fin_three_zero
+
 theorem isAlphaReduction_alphaRetract_fin_three :
     IsAlphaReduction (alphaRetract isAlphaPair_fin_three) :=
   isAlphaPair_fin_three.isAlphaReduction_alphaRetract
+
 theorem not_isAlphaPair_bool_prod_bot :
     ¬ IsAlphaPair ((false, false) : Bool × Bool) (true, false) := fun h ↦
   absurd (h.le_of_lt (lt_of_le_of_ne (b := ((false, true) : Bool × Bool))
@@ -1121,12 +1223,15 @@ theorem not_isAlphaPair_bool_prod_bot :
 theorem isBetaPair_bool_prod : IsBetaPair ((true, false) : Bool × Bool) (false, true) := by
   refine ⟨by decide, ?_⟩
   ext ⟨a, b⟩; simp only [mem_Ioi, lt_iff_le_and_ne]; cases a <;> cases b <;> simp
+
 theorem injOn_maxElements_betaQuotMap_bool_prod :
     Set.InjOn (betaQuotMap isBetaPair_bool_prod) (maxElements (Bool × Bool)) := by
   rw [betaQuotMap_injOn_maxElements_iff]; intro hmax
   exact absurd (hmax (show ((true, false) : Bool × Bool) ≤ (true, true) by decide)).2 (by decide)
+
 theorem not_isBetaPair_fin_three : ¬ IsBetaPair (0 : Fin 3) 1 :=
   isAlphaPair_fin_three.not_isBetaPair
+
 theorem isBetaPair_combPoset_two_teeth :
     IsBetaPair (CombPoset.tooth (0 : Fin 2)) (CombPoset.tooth (1 : Fin 2)) := by
   refine ⟨fun h ↦ absurd (CombPoset.tooth_inj.mp h) (by decide), ?_⟩
@@ -1137,6 +1242,7 @@ theorem isBetaPair_combPoset_two_teeth :
     · have hij : i = j := (CombPoset.tooth_le_tooth_iff i j).mp hle
       subst hij; exact hlt ((CombPoset.tooth_le_tooth_iff i i).mpr rfl)
   rw [hIoi 0, hIoi 1]
+
 theorem not_injOn_maxElements_betaQuotMap_combPoset_two :
     ¬ Set.InjOn (betaQuotMap isBetaPair_combPoset_two_teeth) (maxElements (CombPoset 2)) := by
   rw [betaQuotMap_injOn_maxElements_iff, not_not]; intro x hx; rcases x with ⟨j | j⟩

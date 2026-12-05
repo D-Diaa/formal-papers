@@ -102,80 +102,112 @@ end RectGrid
 section GridPfaffianProof
 
 private def zmod2Sign (x : ZMod 2) : ℤ := if x = 0 then 1 else -1
+
 private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> rfl
+
 private theorem zmod2_eq_iff (a b : ZMod 2) : a = b ↔ a + b = 0 := by revert a b; decide
+
 private theorem zmod2_add_cancel_left (a b : ZMod 2) : a + b + a = b := by
   fin_cases a <;> fin_cases b <;> rfl
+
 private theorem zmod2Sign_add (a b : ZMod 2) :
     zmod2Sign (a + b) = zmod2Sign a * zmod2Sign b := by fin_cases a <;> fin_cases b <;> rfl
+
 private theorem zmod2Sign_sum {α : Type*} (s : Finset α) (f : α → ZMod 2) :
     zmod2Sign (∑ x ∈ s, f x) = ∏ x ∈ s, zmod2Sign (f x) := by
   classical
   induction s using Finset.induction_on with
   | empty => rfl
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, zmod2Sign_add, ih]
+
 private theorem zmod2Sign_natCast (n : ℕ) : zmod2Sign (n : ZMod 2) = (-1 : ℤ) ^ n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [Nat.cast_succ, zmod2Sign_add, ih, show zmod2Sign 1 = -1 from rfl, pow_succ]
+
 private def GridAdj (p q : ℤ × ℤ) : Prop :=
   (p.1 = q.1 ∧ (p.2 + 1 = q.2 ∨ q.2 + 1 = p.2)) ∨ (p.2 = q.2 ∧ (p.1 + 1 = q.1 ∨ q.1 + 1 = p.1))
+
 private theorem gridAdj_symm {p q : ℤ × ℤ} (h : GridAdj p q) : GridAdj q p := by
   rcases h with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩ <;> tauto
+
 private def isHEdgeAt (p q : ℤ × ℤ) (r c : ℤ) : Prop :=
   (p = (r, c) ∧ q = (r, c + 1)) ∨ (p = (r, c + 1) ∧ q = (r, c))
+
 private def isVEdgeAt (p q : ℤ × ℤ) (r c : ℤ) : Prop :=
   (p = (r, c) ∧ q = (r + 1, c)) ∨ (p = (r + 1, c) ∧ q = (r, c))
+
 private instance (p q : ℤ × ℤ) (r c : ℤ) : Decidable (isHEdgeAt p q r c) := by
   unfold isHEdgeAt; infer_instance
+
 private instance (p q : ℤ × ℤ) (r c : ℤ) : Decidable (isVEdgeAt p q r c) := by
   unfold isVEdgeAt; infer_instance
+
 private theorem isHEdgeAt_symm (p q : ℤ × ℤ) (r c : ℤ) :
     isHEdgeAt p q r c ↔ isHEdgeAt q p r c := by unfold isHEdgeAt; tauto
+
 private theorem isHEdgeAt_iff_e (a b r c : ℤ) : isHEdgeAt (a, b) (a, b + 1) r c ↔ a = r ∧ b = c :=
   by unfold isHEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem isHEdgeAt_iff_w (a b r c : ℤ) : isHEdgeAt (a, b + 1) (a, b) r c ↔ a = r ∧ b = c :=
   by unfold isHEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem not_isHEdgeAt_s (a b r c : ℤ) : ¬ isHEdgeAt (a, b) (a + 1, b) r c := by
   unfold isHEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem not_isHEdgeAt_n (a b r c : ℤ) : ¬ isHEdgeAt (a + 1, b) (a, b) r c := by
   unfold isHEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem isVEdgeAt_iff_s (a b r c : ℤ) : isVEdgeAt (a, b) (a + 1, b) r c ↔ a = r ∧ b = c :=
   by unfold isVEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem isVEdgeAt_iff_n (a b r c : ℤ) : isVEdgeAt (a + 1, b) (a, b) r c ↔ a = r ∧ b = c :=
   by unfold isVEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem not_isVEdgeAt_e (a b r c : ℤ) : ¬ isVEdgeAt (a, b) (a, b + 1) r c := by
   unfold isVEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private theorem not_isVEdgeAt_w (a b r c : ℤ) : ¬ isVEdgeAt (a, b + 1) (a, b) r c := by
   unfold isVEdgeAt; simp only [Prod.mk.injEq]; omega
+
 private structure GridCycle (m n d : ℕ) where
   v : Fin (2 * d + 4) → ℤ × ℤ
   inj : Function.Injective v
   adj : ∀ i : Fin (2 * d + 4), GridAdj (v i) (v (i + 1))
   inBounds : ∀ i : Fin (2 * d + 4), 0 ≤ (v i).1 ∧ (v i).1 < m ∧ 0 ≤ (v i).2 ∧ (v i).2 < n
+
 private def GridCycle.verts {m n d : ℕ} (C : GridCycle m n d) : Finset (ℤ × ℤ) :=
   Finset.univ.image C.v
+
 private def hEdge {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) : ZMod 2 :=
   ∑ i : Fin (2 * d + 4), if isHEdgeAt (C.v i) (C.v (i + 1)) r c then (1 : ZMod 2) else 0
+
 private def vEdge {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) : ZMod 2 :=
   ∑ i : Fin (2 * d + 4), if isVEdgeAt (C.v i) (C.v (i + 1)) r c then (1 : ZMod 2) else 0
+
 private def sqIn {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) : ZMod 2 :=
   if r < 0 then 0 else ∑ r' ∈ Finset.range (r.toNat + 1), hEdge C (r' : ℤ) c
+
 private theorem fin_val_one_cyc (d : ℕ) : (1 : Fin (2 * d + 4)).1 = 1 := by
   change 1 % (2 * d + 4) = 1; exact Nat.mod_eq_of_lt (by omega)
+
 private theorem fin_val_two_cyc (d : ℕ) : (2 : Fin (2 * d + 4)).1 = 2 := by
   change 2 % (2 * d + 4) = 2; exact Nat.mod_eq_of_lt (by omega)
+
 private theorem fin_val_neg_one_cyc (d : ℕ) : (-1 : Fin (2 * d + 4)).1 = 2 * d + 3 := by
   rw [Fin.val_neg, fin_val_one_cyc]; simp
+
 private theorem fin_val_neg_two_cyc (d : ℕ) : (-2 : Fin (2 * d + 4)).1 = 2 * d + 2 := by
   rw [Fin.val_neg, ite_eq_right_iff.mpr fun h ↦ by
     have := congrArg Fin.val h; rw [fin_val_two_cyc, Fin.val_zero] at this; omega, fin_val_two_cyc]
   omega
+
 private theorem fin_add_two_ne_self_cyc (d : ℕ) (i : Fin (2 * d + 4)) : i + 1 + 1 ≠ i := fun h ↦ by
   have h2 : (1 : Fin (2 * d + 4)) + 1 = 0 := by
     have := congrArg (· - i) h; simpa [add_assoc] using this
   have hv := congrArg Fin.val h2
   rw [Fin.val_add, fin_val_one_cyc, Nat.mod_eq_of_lt (by omega), Fin.val_zero] at hv; omega
+
 private theorem hEdge_eq_ite_exists {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     hEdge C r c = if ∃ i : Fin (2 * d + 4), isHEdgeAt (C.v i) (C.v (i + 1)) r c then 1 else 0 := by
   classical
@@ -190,20 +222,24 @@ private theorem hEdge_eq_ite_exists {m n d : ℕ} (C : GridCycle m n d) (r c : �
       (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp [hi₀]
   · rw [ite_eq_right_iff.mpr fun h ↦ (hex h).elim]; unfold hEdge
     exact Finset.sum_eq_zero fun i _ ↦ ite_eq_right_iff.mpr fun h ↦ (hex ⟨i, h⟩).elim
+
 private theorem hEdge_eq_zero_of_not_mem {m n d : ℕ} (C : GridCycle m n d) {r c : ℤ}
     (h : (r, c) ∉ C.verts ∨ (r, c + 1) ∉ C.verts) : hEdge C r c = 0 := by
   classical
   rw [hEdge_eq_ite_exists, ite_eq_right_iff]
   rintro ⟨i, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ <;> rcases h with h | h <;>
     exact (h (Finset.mem_image.mpr ⟨_, Finset.mem_univ _, by assumption⟩)).elim
+
 private theorem vEdge_eq_zero_of_not_mem {m n d : ℕ} (C : GridCycle m n d) {r c : ℤ}
     (h : (r, c) ∉ C.verts ∨ (r + 1, c) ∉ C.verts) : vEdge C r c = 0 := by
   unfold vEdge; refine Finset.sum_eq_zero fun i _ ↦ ite_eq_right_iff.mpr ?_
   rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) <;> rcases h with h | h <;>
     exact (h (Finset.mem_image.mpr ⟨_, Finset.mem_univ _, by assumption⟩)).elim
+
 private theorem not_mem_verts_of_bounds {m n d : ℕ} (C : GridCycle m n d) {r c : ℤ}
     (h : r < 0 ∨ (m : ℤ) ≤ r ∨ c < 0 ∨ (n : ℤ) ≤ c) : (r, c) ∉ C.verts := fun hm ↦ by
   obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hm; have hb := C.inBounds i; rw [hi] at hb; omega
+
 private theorem edge_incidence_parity {p q : ℤ × ℤ} (hadj : GridAdj p q) (r c : ℤ) :
     (if isHEdgeAt p q r (c - 1) then (1 : ZMod 2) else 0) + (if isHEdgeAt p q r c then 1 else 0) +
     (if isVEdgeAt p q (r - 1) c then 1 else 0) + (if isVEdgeAt p q r c then 1 else 0) =
@@ -218,6 +254,7 @@ private theorem edge_incidence_parity {p q : ℤ × ℤ} (hadj : GridAdj p q) (r
       show (pr = r - 1 ∧ pc = c) ↔ (pr + 1 = r ∧ pc = c) from by omega]; ring
   · simp only [not_isHEdgeAt_n, isVEdgeAt_iff_n, ↓reduceIte, Prod.mk.injEq,
       show (qr = r - 1 ∧ pc = c) ↔ (qr + 1 = r ∧ pc = c) from by omega]; ring
+
 private theorem deg_parity {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     hEdge C r (c - 1) + hEdge C r c + vEdge C (r - 1) c + vEdge C r c = 0 := by
   unfold hEdge vEdge; simp only [← Finset.sum_add_distrib]
@@ -227,6 +264,7 @@ private theorem deg_parity {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     Equiv.sum_comp (Equiv.addRight (1 : Fin (2 * d + 4)))
       (fun i ↦ if C.v i = (r, c) then (1 : ZMod 2) else 0)
   rw [hrot, zmod2_add_self]
+
 private theorem sqIn_add_prev_row {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     sqIn C r c + sqIn C (r - 1) c = hEdge C r c := by
   by_cases hr : r < 0
@@ -237,12 +275,14 @@ private theorem sqIn_add_prev_row {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ
     · simp only [sqIn, hr, show ¬ r - 1 < 0 by omega, ↓reduceIte,
         show r.toNat = (r - 1).toNat + 1 by omega, Finset.sum_range_succ,
         show (((r - 1).toNat + 1 : ℕ) : ℤ) = r by omega]; exact zmod2_add_cancel_left _ _
+
 private theorem sqIn_eq_zero_of_col_neg {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ)
     (hc : c < 0) : sqIn C r c = 0 := by
   unfold sqIn; split_ifs
   · rfl
   · exact Finset.sum_eq_zero fun _ _ ↦
       hEdge_eq_zero_of_not_mem C (Or.inl (not_mem_verts_of_bounds C (Or.inr (Or.inr (Or.inl hc)))))
+
 private theorem sqIn_add_prev_col {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     sqIn C r c + sqIn C r (c - 1) = vEdge C r c := by
   by_cases hr : r < 0
@@ -262,6 +302,7 @@ private theorem sqIn_add_prev_col {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ
       rw [Finset.sum_range_succ, ih]; have hd := deg_parity C ((t + 1 : ℕ) : ℤ) c
       rw [show ((t + 1 : ℕ) : ℤ) - 1 = (t : ℤ) by push_cast; ring] at hd
       rw [zmod2_eq_iff]; convert hd using 1; ring
+
 private theorem sqIn_eq_zero_of_ge_row {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ)
     (hr : (m : ℤ) - 1 ≤ r) : sqIn C r c = 0 := by
   by_cases hc : c < 0
@@ -278,6 +319,7 @@ private theorem sqIn_eq_zero_of_ge_row {m n d : ℕ} (C : GridCycle m n d) (r c 
     | succ t ih =>
       have hstep := sqIn_add_prev_col C r ((t + 1 : ℕ) : ℤ)
       rwa [show ((t + 1 : ℕ) : ℤ) - 1 = (t : ℤ) by push_cast; ring, ih, add_zero, hv] at hstep
+
 private theorem sqIn_eq_of_gridAdj_not_mem {m n d : ℕ} (C : GridCycle m n d) {p q : ℤ × ℤ}
     (hadj : GridAdj p q) (hp : p ∉ C.verts) (hq : q ∉ C.verts) :
     sqIn C p.1 p.2 = sqIn C q.1 q.2 := by
@@ -295,6 +337,7 @@ private theorem sqIn_eq_of_gridAdj_not_mem {m n d : ℕ} (C : GridCycle m n d) {
   · have h := sqIn_add_prev_row C (qr + 1) pc
     rw [show qr + 1 - 1 = qr by omega, hEdge_eq_zero_of_not_mem C (Or.inl hp)] at h
     exact (zmod2_eq_iff _ _).mpr h
+
 private theorem sqIn_sum_flip {r₀ c₀ : ℤ} (hr₀ : 0 ≤ r₀) (f : ℤ → ℤ → ZMod 2)
     (hf : ∀ r c, f r c = if c = c₀ ∧ (r = r₀ ∨ r = r₀ + 1) then (1 : ZMod 2) else 0) (r c : ℤ) :
     (if r < 0 then 0 else ∑ r' ∈ Finset.range (r.toNat + 1), f (r' : ℤ) c) =
@@ -321,6 +364,7 @@ private theorem sqIn_sum_flip {r₀ c₀ : ℤ} (hr₀ : 0 ≤ r₀) (f : ℤ �
             hf, hf, Int.toNat_of_nonneg hr₀, show ((r₀.toNat + 1 : ℕ) : ℤ) = r₀ + 1 by omega]
           simp [zmod2_add_self]
       · exact Finset.sum_eq_zero fun _ _ ↦ by rw [hf, ite_eq_right_iff.mpr fun h ↦ (hc h.1).elim]
+
 private theorem sqIn_flip {m n d d' : ℕ} {C : GridCycle m n d} {C' : GridCycle m n d'}
     {r₀ c₀ : ℤ} (hr₀ : 0 ≤ r₀)
     (hh : ∀ r c, hEdge C' r c =
@@ -332,6 +376,7 @@ private theorem sqIn_flip {m n d d' : ℕ} {C : GridCycle m n d} {C' : GridCycle
   · simp
   · rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by
       rw [add_comm (hEdge C' _ _), ← add_assoc, zmod2_add_self, zero_add]
+
 private theorem sqIn_split {m n d d₁ d₂ : ℕ} {C : GridCycle m n d} {C₁ : GridCycle m n d₁}
     {C₂ : GridCycle m n d₂} {r₀ c₀ : ℤ} (hr₀ : 0 ≤ r₀)
     (hh : ∀ r c, hEdge C₁ r c + hEdge C₂ r c =
@@ -343,6 +388,7 @@ private theorem sqIn_split {m n d d₁ d₂ : ℕ} {C : GridCycle m n d} {C₁ :
   · simp
   · simp only [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by
       rw [add_comm (hEdge C₁ _ _ + hEdge C₂ _ _), ← add_assoc, zmod2_add_self, zero_add]
+
 private theorem sum_sqIn_eq_sum_row_hEdge {m n d : ℕ} (C : GridCycle m n d) :
     (∑ r ∈ Finset.range m, ∑ c ∈ Finset.range n, sqIn C (r : ℤ) (c : ℤ)) =
       ∑ r ∈ Finset.range m, ∑ c ∈ Finset.range n,
@@ -381,6 +427,7 @@ private theorem sum_sqIn_eq_sum_row_hEdge {m n d : ℕ} (C : GridCycle m n d) :
     _ = _ := by rw [hvan, mul_zero, zero_add]
 
 private def lexVal (n : ℕ) (p : ℤ × ℤ) : ℕ := p.1.toNat * n + p.2.toNat
+
 private theorem lexVal_lt_iff {n : ℕ} {p q : ℤ × ℤ} (hp : 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 < n)
     (hq : 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.2 < n) :
     lexVal n p < lexVal n q ↔ p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2) := by
@@ -395,6 +442,7 @@ private theorem lexVal_lt_iff {n : ℕ} {p q : ℤ × ℤ} (hp : 0 ≤ p.1 ∧ 0
     · have := Nat.mul_le_mul_right n (show p.1.toNat + 1 ≤ q.1.toNat by omega)
       nlinarith [show p.2.toNat < n by omega]
     · rw [h1]; omega
+
 private theorem lexVal_eq_iff {n : ℕ} {p q : ℤ × ℤ} (hp : 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 < n)
     (hq : 0 ≤ q.1 ∧ 0 ≤ q.2 ∧ q.2 < n) : lexVal n p = lexVal n q ↔ p = q := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ rfl⟩
@@ -406,6 +454,7 @@ private theorem lexVal_eq_iff {n : ℕ} {p q : ℤ × ℤ} (hp : 0 ≤ p.1 ∧ 0
     · exact hne (Prod.ext h1 h2)
     · exact absurd (hgt.mpr (Or.inr ⟨h1.symm, h2⟩)) (by omega)
   · exact absurd (hgt.mpr (Or.inl h1)) (by omega)
+
 private def GridCycle.rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 * d + 4)) :
     GridCycle m n d where
   v i := C.v (i + i₀)
@@ -413,19 +462,23 @@ private def GridCycle.rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 
   adj i := by have h1 : i + 1 + i₀ = (i + i₀) + 1 := by abel
               simpa [h1] using C.adj (i + i₀)
   inBounds i := C.inBounds (i + i₀)
+
 private def GridCycle.reverse {m n d : ℕ} (C : GridCycle m n d) : GridCycle m n d where
   v i := C.v (-i)
   inj _ _ h := neg_injective (C.inj h)
   adj i := by have h1 : -(i + 1) + 1 = -i := by abel
               exact gridAdj_symm (h1 ▸ C.adj (-(i + 1)))
   inBounds i := C.inBounds (-i)
+
 private theorem verts_rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 * d + 4)) :
     (C.rotate i₀).verts = C.verts := by
   ext p; simp only [GridCycle.verts, Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨i + i₀, hi⟩, fun ⟨j, hj⟩ ↦ ⟨j - i₀, by simpa [GridCycle.rotate] using hj⟩⟩
+
 private theorem verts_reverse {m n d : ℕ} (C : GridCycle m n d) : C.reverse.verts = C.verts := by
   ext p; simp only [GridCycle.verts, Finset.mem_image, Finset.mem_univ, true_and]
   exact ⟨fun ⟨i, hi⟩ ↦ ⟨-i, hi⟩, fun ⟨j, hj⟩ ↦ ⟨-j, by simpa [GridCycle.reverse] using hj⟩⟩
+
 private theorem hEdge_rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 * d + 4)) (r c : ℤ) :
     hEdge (C.rotate i₀) r c = hEdge C r c := by
   unfold hEdge
@@ -437,6 +490,7 @@ private theorem hEdge_rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 
     Finset.sum_congr rfl fun i _ ↦ by simp only [GridCycle.rotate, h i]
   rw [h2]; exact Equiv.sum_comp (Equiv.addRight i₀)
     (fun i ↦ if isHEdgeAt (C.v i) (C.v (i + 1)) r c then (1 : ZMod 2) else 0)
+
 private theorem hEdge_reverse {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     hEdge C.reverse r c = hEdge C r c := by
   unfold hEdge
@@ -451,21 +505,28 @@ private theorem hEdge_reverse {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
   have hc := Equiv.sum_comp ((Equiv.addRight (1 : Fin (2 * d + 4))).trans (Equiv.neg _))
     (fun i ↦ if isHEdgeAt (C.v i) (C.v (i + 1)) r c then (1 : ZMod 2) else 0)
   simpa only [Equiv.trans_apply, Equiv.coe_addRight, Equiv.neg_apply] using hc
+
 private theorem sqIn_rotate {m n d : ℕ} (C : GridCycle m n d) (i₀ : Fin (2 * d + 4)) (r c : ℤ) :
     sqIn (C.rotate i₀) r c = sqIn C r c := by unfold sqIn; simp only [hEdge_rotate]
+
 private theorem sqIn_reverse {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     sqIn C.reverse r c = sqIn C r c := by unfold sqIn; simp only [hEdge_reverse]
+
 private def finIco (N a b : ℕ) : Finset (Fin N) :=
   Finset.univ.filter (fun i : Fin N ↦ a ≤ i.1 ∧ i.1 < b)
+
 private theorem mem_finIco {N a b : ℕ} {i : Fin N} : i ∈ finIco N a b ↔ a ≤ i.1 ∧ i.1 < b := by
   simp [finIco]
+
 private theorem finIco_congr {N a b a' b' : ℕ} (ha : a = a') (hb : b = b') :
     finIco N a b = finIco N a' b' := by subst ha hb; rfl
+
 private theorem finIco_split {N : ℕ} (a b c : ℕ) (h1 : a ≤ b) (h2 : b ≤ c) (f : Fin N → ZMod 2) :
     (∑ i ∈ finIco N a c, f i) = (∑ i ∈ finIco N a b, f i) + (∑ i ∈ finIco N b c, f i) := by
   unfold finIco; rw [← Finset.sum_union (Finset.disjoint_filter.mpr fun _ _ ha hb ↦ by omega)]
   exact Finset.sum_congr (by ext i; simp only [Finset.mem_union, Finset.mem_filter,
     Finset.mem_univ, true_and]; omega) fun _ _ ↦ rfl
+
 private def GridCycle.sub {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
     (hb : a + (2 * d' + 4) ≤ 2 * d + 4)
     (hclose : GridAdj (C.v ⟨a + (2 * d' + 3), by omega⟩) (C.v ⟨a, by omega⟩)) :
@@ -487,6 +548,7 @@ private def GridCycle.sub {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
           Fin.ext (by dsimp only; omega)]
       exact hclose
   inBounds _ := C.inBounds _
+
 private theorem hEdge_sub_eq {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
     (hb : a + (2 * d' + 4) ≤ 2 * d + 4)
     (hclose : GridAdj (C.v ⟨a + (2 * d' + 3), by omega⟩) (C.v ⟨a, by omega⟩)) (r c : ℤ) :
@@ -520,6 +582,7 @@ private theorem hEdge_sub_eq {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
                       rw [fin_val_one_cyc, Nat.mod_eq_of_lt (by omega), h1]; omega)
         change (if isHEdgeAt (C.v ⟨a + i.1, _⟩) (C.v ⟨a + (i + 1).1, _⟩) r c then _ else _) = _
         rw [← h2])
+
 private theorem zmod2_flip_ite {a b : Prop} [Decidable a] [Decidable b] (hab : ¬ (a ∧ b))
     (S : ZMod 2) :
     ((if b then (1 : ZMod 2) else 0) + S) =
@@ -530,6 +593,7 @@ private theorem zmod2_flip_ite {a b : Prop} [Decidable a] [Decidable b] (hab : �
     rw [add_comm (1 : ZMod 2) S, add_assoc, zmod2_add_self, add_zero]
   · simp only [ha, hb, false_or, ↓reduceIte, zero_add]; ring
   · simp only [ha, hb, or_self, ↓reduceIte, zero_add, add_zero]
+
 private theorem zmod2_drop_ite {a b : Prop} [Decidable a] [Decidable b] (hab : ¬ (a ∧ b))
     (S : ZMod 2) :
     S = ((if a then (1 : ZMod 2) else 0) + (if b then 1 else 0) + S) +
@@ -541,14 +605,17 @@ private theorem zmod2_drop_ite {a b : Prop} [Decidable a] [Decidable b] (hab : �
   · simp only [ha, hb, false_or, ↓reduceIte, zero_add]
     rw [add_comm (1 : ZMod 2) S, add_assoc, zmod2_add_self, add_zero]
   · simp only [ha, hb, or_self, ↓reduceIte, zero_add, add_zero]
+
 private def minLex {m n d : ℕ} (C : GridCycle m n d) : ℕ :=
   C.verts.inf' ⟨C.v 0, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩ (lexVal n)
+
 private theorem minLex_lt_mul {m n d : ℕ} (C : GridCycle m n d) : minLex C < m * n := by
   have h0 : minLex C ≤ lexVal n (C.v 0) :=
     Finset.inf'_le _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
   have hb := C.inBounds 0; unfold lexVal at h0
   have := Nat.mul_le_mul_right n (show (C.v 0).1.toNat + 1 ≤ m by omega)
   nlinarith [show (C.v 0).2.toNat < n by omega]
+
 private theorem exists_normalized {m n d : ℕ} (C : GridCycle m n d) :
     ∃ C' : GridCycle m n d, minLex C' = minLex C ∧
       (∑ i : Fin (2 * d + 4), sqIn C' (C'.v i).1 (C'.v i).2) =
@@ -593,6 +660,7 @@ private theorem exists_normalized {m n d : ℕ} (C : GridCycle m n d) :
     exact (Equiv.sum_comp (Equiv.neg (Fin (2 * d + 4)))
       (fun i ↦ sqIn C₁ (C₁.v i).1 (C₁.v i).2)).trans hsum1
   · exact (hne (hv1.trans hv2.symm)).elim
+
 private theorem bipartite_parity {m n d : ℕ} (C : GridCycle m n d) (t : ℕ) (ht : t < 2 * d + 4) :
     (((C.v ⟨t, ht⟩).1 + (C.v ⟨t, ht⟩).2 : ℤ) : ZMod 2) =
       (((C.v 0).1 + (C.v 0).2 : ℤ) : ZMod 2) + (t : ZMod 2) := by
@@ -607,6 +675,7 @@ private theorem bipartite_parity {m n d : ℕ} (C : GridCycle m n d) (t : ℕ) (
       rcases (hsucc ▸ C.adj ⟨t, ht'⟩) with ⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩ <;>
         (rw [← h1, ← h2]; push_cast; rw [zmod2_eq_iff]; ring_nf; exact zmod2_add_self _)
     rw [hstep, ih ht', Nat.cast_succ, add_assoc]
+
 private theorem sqIn_eq_zero_of_lt_minRow {m n d : ℕ} (C : GridCycle m n d) {r₀ : ℤ}
     (hmin : ∀ i : Fin (2 * d + 4), r₀ ≤ (C.v i).1) {r c : ℤ} (hr : r < r₀) : sqIn C r c = 0 := by
   unfold sqIn; split_ifs
@@ -614,6 +683,7 @@ private theorem sqIn_eq_zero_of_lt_minRow {m n d : ℕ} (C : GridCycle m n d) {r
   · refine Finset.sum_eq_zero fun r' hr' ↦ hEdge_eq_zero_of_not_mem C (Or.inl fun h ↦ ?_)
     obtain ⟨i, _, hi⟩ := Finset.mem_image.mp h
     have := hmin i; rw [hi] at this; rw [Finset.mem_range] at hr'; omega
+
 private theorem hEdge_split_0_L {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) :
     hEdge C r c = (if isHEdgeAt (C.v 0) (C.v 1) r c then (1 : ZMod 2) else 0) +
       (if isHEdgeAt (C.v (-1)) (C.v 0) r c then 1 else 0) +
@@ -632,6 +702,7 @@ private theorem hEdge_split_0_L {m n d : ℕ} (C : GridCycle m n d) (r c : ℤ) 
                             · omega),
     Finset.sum_insert (by simp only [mem_finIco, hL]; omega),
     zero_add, neg_add_cancel, ← add_assoc]
+
 private theorem sum_sub_eq {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
     (hb : a + (2 * d' + 4) ≤ 2 * d + 4)
     (hcl : GridAdj (C.v ⟨a + (2 * d' + 3), by omega⟩) (C.v ⟨a, by omega⟩)) (f : ℤ × ℤ → ZMod 2) :
@@ -643,6 +714,7 @@ private theorem sum_sub_eq {m n d : ℕ} (C : GridCycle m n d) (a d' : ℕ)
       rw [mem_finIco] at hj
       exact ⟨⟨j.1 - a, by omega⟩, Finset.mem_univ _, Fin.ext (by dsimp only; omega)⟩)
     (fun _ _ ↦ rfl)
+
 private theorem sum_sqIn_flip_sub {m n d a d' : ℕ} (C : GridCycle m n d) (ha : 1 ≤ a)
     (hb : a + (2 * d' + 4) ≤ 2 * d + 4)
     (hcl : GridAdj (C.v ⟨a + (2 * d' + 3), by omega⟩) (C.v ⟨a, by omega⟩))
@@ -656,6 +728,7 @@ private theorem sum_sqIn_flip_sub {m n d a d' : ℕ} (C : GridCycle m n d) (ha :
   rw [sqIn_flip (C.inBounds 0).1 hh, ite_eq_right_iff.mpr fun h ↦ by
     have := congrArg Fin.val (C.inj (Prod.ext (Prod.mk.inj h).1 (Prod.mk.inj h).2))
     rw [Fin.val_zero] at this; omega, add_zero]
+
 private theorem sqIn_zero_chain {m n d : ℕ} (C : GridCycle m n d) (L : ℕ) (p : ℕ → ℤ × ℤ)
     (h0 : sqIn C (p 0).1 (p 0).2 = 0) (hadj : ∀ t < L, GridAdj (p t) (p (t + 1)))
     (hnot : ∀ t ≤ L, p t ∉ C.verts) : ∀ t ≤ L, sqIn C (p t).1 (p t).2 = 0 := by
@@ -665,6 +738,7 @@ private theorem sqIn_zero_chain {m n d : ℕ} (C : GridCycle m n d) (L : ℕ) (p
     intro ht
     rw [← sqIn_eq_of_gridAdj_not_mem C (hadj t (by omega)) (hnot t (by omega)) (hnot (t + 1) ht),
       ih (by omega)]
+
 private theorem hEdge_eq_one_of_mem {m n d : ℕ} (C : GridCycle m n d) {r c : ℤ}
     (i : Fin (2 * d + 4)) (hi : isHEdgeAt (C.v i) (C.v (i + 1)) r c) : hEdge C r c = 1 := by
   classical
@@ -692,6 +766,7 @@ private theorem sum_sqIn_case1 {m n : ℕ} (C : GridCycle m n 0)
     exact (zmod2_eq_iff _ _).mpr (by simpa [add_comm] using hstep)
   rw [Fin.sum_univ_four, show (3 : Fin 4) = -1 from rfl, hv1, hv2, hvL, hsq0, hsq_c1, hsq_c1, hsq3]
   decide
+
 private theorem sum_sqIn_case2 {m n d' : ℕ} (C : GridCycle m n (d' + 1))
     (hminRow : ∀ i, (C.v 0).1 ≤ (C.v i).1) (hlt : ∀ i, i ≠ 0 → lexVal n (C.v 0) < lexVal n (C.v i))
     (hv1 : C.v 1 = ((C.v 0).1, (C.v 0).2 + 1)) (hvL : C.v (-1) = ((C.v 0).1 + 1, (C.v 0).2))
@@ -744,6 +819,7 @@ private theorem sum_sqIn_case2 {m n d' : ℕ} (C : GridCycle m n (d' + 1))
       simp only [Finset.mem_insert, mem_finIco, Fin.ext_iff, Fin.val_zero, hval1]; omega),
     Finset.sum_insert (by simp only [mem_finIco, hval1]; omega), ← hsub, hih', hv1, hsq0, hsq1]
   push_cast; ring
+
 private theorem sum_sqIn_case3 {m n d' : ℕ} (C : GridCycle m n (d' + 1))
     (hlt : ∀ i, i ≠ 0 → lexVal n (C.v 0) < lexVal n (C.v i))
     (hv1 : C.v 1 = ((C.v 0).1, (C.v 0).2 + 1)) (hvL : C.v (-1) = ((C.v 0).1 + 1, (C.v 0).2))
@@ -791,6 +867,7 @@ private theorem sum_sqIn_case3 {m n d' : ℕ} (C : GridCycle m n (d' + 1))
       simp only [Finset.mem_insert, mem_finIco, Fin.ext_iff, Fin.val_zero, hvalL]; omega),
     Finset.sum_insert (by simp only [mem_finIco, hvalL]; omega), ← hsub, hih', hvL, hsq0, hsqL]
   push_cast; ring
+
 private theorem sum_sqIn_case4b {m n d : ℕ} (C : GridCycle m n d)
     (hminRow : ∀ i, (C.v 0).1 ≤ (C.v i).1) (hlt : ∀ i, i ≠ 0 → lexVal n (C.v 0) < lexVal n (C.v i))
     (hv1 : C.v 1 = ((C.v 0).1, (C.v 0).2 + 1)) (hvL : C.v (-1) = ((C.v 0).1 + 1, (C.v 0).2))
@@ -963,6 +1040,7 @@ private theorem sum_sqIn_case4b {m n d : ℕ} (C : GridCycle m n d)
   have hre : (1 : ZMod 2) + (s1 + (sqIn C₁ (C.v j).1 (C.v j).2 + sqIn C₂ (C.v j).1 (C.v j).2 +
       s2)) = 1 + (s1 + sqIn C₁ (C.v j).1 (C.v j).2) + (sqIn C₂ (C.v j).1 (C.v j).2 + s2) := by ring
   rw [hre, hih1, hih2, ← hd_sum]; push_cast; rw [zmod2_eq_iff]; ring_nf; exact zmod2_add_self _
+
 private theorem sum_sqIn_case4a {m n d : ℕ} (C : GridCycle m n d)
     (hlt : ∀ i, i ≠ 0 → lexVal n (C.v 0) < lexVal n (C.v i))
     (hv1 : C.v 1 = ((C.v 0).1, (C.v 0).2 + 1)) (hvL : C.v (-1) = ((C.v 0).1 + 1, (C.v 0).2))
@@ -1045,6 +1123,7 @@ private theorem sum_sqIn_case4a {m n d : ℕ} (C : GridCycle m n d)
     rw [show C'.v i = C.v i from by simp [C', hi0], sqIn_flip hr₀_ge hh_flip,
       ite_eq_right_iff.mpr fun h ↦ (hi0
         (C.inj (Prod.ext (Prod.mk.inj h).1 (Prod.mk.inj h).2))).elim, add_zero]
+
 private theorem sum_sqIn_vertices_aux {m n : ℕ} :
     ∀ μ : ℕ, ∀ {d : ℕ} (C : GridCycle m n d), m * n - minLex C ≤ μ →
       (∑ i : Fin (2 * d + 4), sqIn C (C.v i).1 (C.v i).2) = ((d + 3 : ℕ) : ZMod 2) := by
@@ -1094,6 +1173,7 @@ private theorem sum_sqIn_vertices_aux {m n : ℕ} :
         · obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hq
           exact sum_sqIn_case4b C hminRow hlt_lex hv1 hvL hv2 hvL2 hsq0 j hj (fun C' h ↦ hih C' h)
         · exact sum_sqIn_case4a C hlt_lex hv1 hvL hsq0 hq (fun C' h ↦ hih C' h)
+
 private theorem sum_sqIn_vertices {m n d : ℕ} (C : GridCycle m n d) :
     (∑ i : Fin (2 * d + 4), sqIn C (C.v i).1 (C.v i).2) = ((d + 3 : ℕ) : ZMod 2) :=
   sum_sqIn_vertices_aux (m * n - minLex C) C le_rfl
@@ -1106,6 +1186,7 @@ private theorem rectGridGraph_adj_to_gridAdj {m n : ℕ} {a b : Fin m × Fin n}
   · exact Or.inl ⟨congrArg (fun x : Fin m ↦ (x.1 : ℤ)) h1, Or.inr (by omega)⟩
   · exact Or.inr ⟨congrArg (fun x : Fin n ↦ (x.1 : ℤ)) h1, Or.inl (by omega)⟩
   · exact Or.inr ⟨congrArg (fun x : Fin n ↦ (x.1 : ℤ)) h1, Or.inr (by omega)⟩
+
 private theorem sum_row_isHEdgeAt_eq {m n : ℕ} (a b : Fin m × Fin n)
     (h : (Combinatorics.Grid.rectGridGraph m n).Adj a b) :
     (∑ r ∈ Finset.range m, ∑ c ∈ Finset.range n,
@@ -1135,6 +1216,7 @@ private theorem sum_row_isHEdgeAt_eq {m n : ℕ} (a b : Fin m × Fin n)
     have ha : ((a.1.1 : ℤ), (a.2.1 : ℤ)) = ((b.1.1 : ℤ) + 1, (b.2.1 : ℤ)) :=
       Prod.ext (by omega) (congrArg (fun x : Fin n ↦ (x.1 : ℤ)) h1)
     simp [hne, ha, not_isHEdgeAt_n]
+
 private theorem sign_prod_eq {m n d k : ℕ} (hk : 2 ≤ k) (u : Fin (2 * k) → Fin m × Fin n)
     (C : GridCycle m n d) (hCd : 2 * d + 4 = 2 * k)
     (hCv : ∀ i : Fin (2 * k), C.v (finCongr hCd.symm i) = (((u i).1.1 : ℤ), ((u i).2.1 : ℤ)))

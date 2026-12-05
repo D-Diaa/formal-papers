@@ -47,9 +47,11 @@ variable {V W C : Type*}
 /-- Color `α` appears exactly once in the open neighborhood of `v` in `G` under `c`. -/
 def HasUniqueColorAt (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) : Prop := (G.colorClassNeighbors c v α).card = 1
+
 lemma hasUniqueColorAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) (α : C) :
     G.HasUniqueColorAt c v α = ((G.colorClassNeighbors c v α).card = 1) := rfl
+
 @[simp, grind =] lemma hasUniqueColorAt_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} {α : C} :
     G.HasUniqueColorAt c v α ↔ (G.colorClassNeighbors c v α).card = 1 := Iff.rfl
@@ -77,9 +79,11 @@ theorem HasUniqueColorAt.hasOddColorAt {G : SimpleGraph V} [Fintype V] [Decidabl
 (commonly denoted $\mathcal{U}_c(v, G)$). -/
 def uniqueColorSet (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) : Set C := {α : C | G.HasUniqueColorAt c v α}
+
 lemma uniqueColorSet_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) :
     G.uniqueColorSet c v = {α : C | G.HasUniqueColorAt c v α} := rfl
+
 @[simp, grind =] lemma mem_uniqueColorSet_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} {α : C} :
     α ∈ G.uniqueColorSet c v ↔ G.HasUniqueColorAt c v α := Iff.rfl
@@ -88,19 +92,24 @@ lemma uniqueColorSet_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [D
 then some color appears exactly once in its open neighborhood. -/
 def AdmitsUniqueColorAt (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) : Prop := 0 < G.degree v → ∃ α : C, G.HasUniqueColorAt c v α
+
 lemma admitsUniqueColorAt_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] [DecidableEq C]
     (c : V → C) (v : V) :
     G.AdmitsUniqueColorAt c v = (0 < G.degree v → ∃ α : C, G.HasUniqueColorAt c v α) := rfl
+
 @[simp, grind =] lemma admitsUniqueColorAt_iff {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} :
     G.AdmitsUniqueColorAt c v ↔
       (0 < G.degree v → ∃ α : C, G.HasUniqueColorAt c v α) := Iff.rfl
+
 lemma admitsUniqueColorAt_iff_nonempty_uniqueColorSet {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} {v : V} :
     G.AdmitsUniqueColorAt c v ↔ (0 < G.degree v → (G.uniqueColorSet c v).Nonempty) := Iff.rfl
+
 lemma HasUniqueColorAt.admitsUniqueColorAt {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] {c : V → C} {v : V} {α : C} (h : G.HasUniqueColorAt c v α) :
     G.AdmitsUniqueColorAt c v := fun _ ↦ ⟨α, h⟩
+
 lemma admitsUniqueColorAt_of_degree_eq_zero {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (c : V → C) {v : V} (hv : G.degree v = 0) :
     G.AdmitsUniqueColorAt c v := fun hpos ↦ absurd (hv ▸ hpos) (lt_irrefl 0)
@@ -146,20 +155,25 @@ non-isolated vertex admits a color appearing exactly once in its open neighborho
 def IsProperConflictFreeColoring (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (c : V → C) : Prop :=
   G.IsProperColoring c ∧ ∀ v : V, G.AdmitsUniqueColorAt c v
+
 lemma isProperConflictFreeColoring_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (c : V → C) :
     G.IsProperConflictFreeColoring c =
       (G.IsProperColoring c ∧ ∀ v : V, G.AdmitsUniqueColorAt c v) := rfl
+
 @[simp, grind =] lemma isProperConflictFreeColoring_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} :
     G.IsProperConflictFreeColoring c ↔
       G.IsProperColoring c ∧ ∀ v : V, G.AdmitsUniqueColorAt c v := Iff.rfl
+
 lemma IsProperConflictFreeColoring.isProperColoring {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} (hc : G.IsProperConflictFreeColoring c) :
     G.IsProperColoring c := hc.1
+
 lemma IsProperConflictFreeColoring.admitsUniqueColorAt {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} (hc : G.IsProperConflictFreeColoring c)
     (v : V) : G.AdmitsUniqueColorAt c v := hc.2 v
+
 /-- Every proper conflict-free coloring is an odd coloring. -/
 theorem IsProperConflictFreeColoring.isOddColoring {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {c : V → C} (hc : G.IsProperConflictFreeColoring c) :
@@ -170,20 +184,25 @@ theorem IsProperConflictFreeColoring.isOddColoring {G : SimpleGraph V} [Fintype 
 def IsProperConflictFreeListColoring (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (L : V → Finset C) (c : V → C) : Prop :=
   (∀ v : V, c v ∈ L v) ∧ G.IsProperConflictFreeColoring c
+
 lemma isProperConflictFreeListColoring_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (L : V → Finset C) (c : V → C) :
     G.IsProperConflictFreeListColoring L c =
       ((∀ v : V, c v ∈ L v) ∧ G.IsProperConflictFreeColoring c) := rfl
+
 @[simp, grind =] lemma isProperConflictFreeListColoring_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L : V → Finset C} {c : V → C} :
     G.IsProperConflictFreeListColoring L c ↔
       (∀ v : V, c v ∈ L v) ∧ G.IsProperConflictFreeColoring c := Iff.rfl
+
 lemma IsProperConflictFreeListColoring.mem_list {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L : V → Finset C} {c : V → C}
     (hc : G.IsProperConflictFreeListColoring L c) (v : V) : c v ∈ L v := hc.1 v
+
 lemma IsProperConflictFreeListColoring.isProperConflictFreeColoring {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L : V → Finset C} {c : V → C}
     (hc : G.IsProperConflictFreeListColoring L c) : G.IsProperConflictFreeColoring c := hc.2
+
 /-- Enlarging color lists preserves proper conflict-free list colorings. -/
 theorem IsProperConflictFreeListColoring.mono_list {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L₁ L₂ : V → Finset C} {c : V → C}
@@ -195,14 +214,17 @@ theorem IsProperConflictFreeListColoring.mono_list {G : SimpleGraph V} [Fintype 
 def IsProperConflictFreeListColorable (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (L : V → Finset C) : Prop :=
   ∃ c : V → C, G.IsProperConflictFreeListColoring L c
+
 lemma isProperConflictFreeListColorable_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     [DecidableEq C] (L : V → Finset C) :
     G.IsProperConflictFreeListColorable L =
       ∃ c : V → C, G.IsProperConflictFreeListColoring L c := rfl
+
 @[simp, grind =] lemma isProperConflictFreeListColorable_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L : V → Finset C} :
     G.IsProperConflictFreeListColorable L ↔
       ∃ c : V → C, G.IsProperConflictFreeListColoring L c := Iff.rfl
+
 /-- Enlarging color lists preserves proper conflict-free list colorability. -/
 theorem IsProperConflictFreeListColorable.mono_list {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] [DecidableEq C] {L₁ L₂ : V → Finset C}
@@ -214,28 +236,33 @@ theorem hasUniqueColorAt_congr_decidable (G : SimpleGraph V) [Fintype V] [Decida
     (c : V → C) (v : V) (α : C) (d₁ d₂ : DecidableRel G.Adj) :
     @HasUniqueColorAt V C G _ d₁ _ c v α ↔ @HasUniqueColorAt V C G _ d₂ _ c v α := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.uniqueColorSet` is independent of the `DecidableRel G.Adj` instance. -/
 theorem uniqueColorSet_congr_decidable (G : SimpleGraph V) [Fintype V] [DecidableEq C]
     (c : V → C) (v : V) (d₁ d₂ : DecidableRel G.Adj) :
     @uniqueColorSet V C G _ d₁ _ c v = @uniqueColorSet V C G _ d₂ _ c v := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.AdmitsUniqueColorAt` is independent of the `DecidableRel G.Adj` instance. -/
 theorem admitsUniqueColorAt_congr_decidable (G : SimpleGraph V) [Fintype V] [DecidableEq C]
     (c : V → C) (v : V) (d₁ d₂ : DecidableRel G.Adj) :
     @AdmitsUniqueColorAt V C G _ d₁ _ c v ↔ @AdmitsUniqueColorAt V C G _ d₂ _ c v := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.IsProperConflictFreeColoring` is independent of `DecidableRel G.Adj`. -/
 theorem isProperConflictFreeColoring_congr_decidable (G : SimpleGraph V) [Fintype V]
     [DecidableEq C] (c : V → C) (d₁ d₂ : DecidableRel G.Adj) :
     @IsProperConflictFreeColoring V C G _ d₁ _ c ↔
       @IsProperConflictFreeColoring V C G _ d₂ _ c := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.IsProperConflictFreeListColoring` is independent of `DecidableRel G.Adj`. -/
 theorem isProperConflictFreeListColoring_congr_decidable (G : SimpleGraph V) [Fintype V]
     [DecidableEq C] (L : V → Finset C) (c : V → C) (d₁ d₂ : DecidableRel G.Adj) :
     @IsProperConflictFreeListColoring V C G _ d₁ _ L c ↔
       @IsProperConflictFreeListColoring V C G _ d₂ _ L c := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 /-- `SimpleGraph.IsProperConflictFreeListColorable` is independent of `DecidableRel G.Adj`. -/
 theorem isProperConflictFreeListColorable_congr_decidable (G : SimpleGraph V) [Fintype V]
     [DecidableEq C] (L : V → Finset C) (d₁ d₂ : DecidableRel G.Adj) :
@@ -251,6 +278,7 @@ def IsProperConflictFreeDegreePlusChoosable (G : SimpleGraph V) [Finite V] (k : 
   let _ : DecidableRel G.Adj := Classical.decRel G.Adj
   ∀ (L : V → Finset ℕ), (∀ v : V, G.degree v + k ≤ (L v).card) →
     G.IsProperConflictFreeListColorable L
+
 lemma isProperConflictFreeDegreePlusChoosable_def (G : SimpleGraph V) [Finite V] (k : ℕ) :
     G.IsProperConflictFreeDegreePlusChoosable k =
       (let _ : Fintype V := Fintype.ofFinite V
@@ -1235,11 +1263,13 @@ for the universe-polymorphic equivalence over arbitrary finite vertex types). -/
 def ProperConflictFreeDegreePlusTwoConjecture : Prop :=
   ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
     G.Connected → IsEmpty (G ≃g cycleGraph 5) → G.IsProperConflictFreeDegreePlusChoosable 2
+
 lemma properConflictFreeDegreePlusTwoConjecture_def :
     ProperConflictFreeDegreePlusTwoConjecture =
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
         G.Connected → IsEmpty (G ≃g cycleGraph 5) →
           G.IsProperConflictFreeDegreePlusChoosable 2 := rfl
+
 @[simp, grind =] lemma properConflictFreeDegreePlusTwoConjecture_iff_fin :
     ProperConflictFreeDegreePlusTwoConjecture ↔
       ∀ (n : ℕ) (G : SimpleGraph (Fin n)),

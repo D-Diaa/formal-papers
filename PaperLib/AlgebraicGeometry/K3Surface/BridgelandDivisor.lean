@@ -38,36 +38,46 @@ section TempCheckStubs
 variable {K L : Type*} [Field K] [AddCommGroup L] [Module K L]
 /-- Temp. -/
 def mukaiExp (B : LinearMap.BilinForm K L) (γ : L) : K × L × K := (1, γ, B γ γ / 2)
+
 /-- Temp. -/
 theorem mukaiExp_def (B : LinearMap.BilinForm K L) (γ : L) :
     mukaiExp B γ = (1, γ, B γ γ / 2) := rfl
+
 /-- Temp. -/
 def mukaiExpShift (B : LinearMap.BilinForm K L) (γ : L) : (K × L × K) →ₗ[K] (K × L × K) :=
   mukaiExpTwist B γ (B γ γ / 2)
+
 /-- Temp. -/
 @[simp] theorem mukaiExpShift_apply (B : LinearMap.BilinForm K L) (γ : L) (v : K × L × K) :
     mukaiExpShift B γ v =
       (v.1, v.2.1 + v.1 • γ, v.2.2 + B γ v.2.1 + v.1 * (B γ γ / 2)) := rfl
+
 /-- Temp. -/
 def mukaiDelta (γ : L) (v : K × L × K) : L := v.1⁻¹ • v.2.1 - γ
+
 /-- Temp. -/
 theorem mukaiDelta_def (γ : L) (v : K × L × K) : mukaiDelta γ v = v.1⁻¹ • v.2.1 - γ := rfl
+
 /-- Temp. -/
 def mukaiShiftedDegree (B : LinearMap.BilinForm K L) (γ : L) (v : K × L × K) : K :=
   v.2.2 - B v.2.1 γ + v.1 * (B γ γ / 2)
+
 /-- Temp. -/
 theorem mukaiShiftedDegree_def (B : LinearMap.BilinForm K L) (γ : L) (v : K × L × K) :
     mukaiShiftedDegree B γ v = v.2.2 - B v.2.1 γ + v.1 * (B γ γ / 2) := rfl
+
 /-- Temp. -/
 theorem mukaiBilinForm_mukaiExp_eq_neg_shiftedDegree {B : LinearMap.BilinForm K L} (hB : B.IsSymm)
     (γ : L) (v : K × L × K) :
     mukaiBilinForm B (mukaiExp B γ) v = -mukaiShiftedDegree B γ v := by
   simp only [mukaiBilinForm_apply, mukaiExp_def, mukaiShiftedDegree_def, hB.eq γ v.2.1]; ring
+
 /-- Temp. -/
 theorem mukaiBilinForm_mukaiExpShift [CharZero K] {B : LinearMap.BilinForm K L} (hB : B.IsSymm)
     (γ : L) (v w : K × L × K) :
     mukaiBilinForm B (mukaiExpShift B γ v) (mukaiExpShift B γ w) = mukaiBilinForm B v w :=
   mukaiBilinForm_mukaiExpTwist hB (by field_simp) v w
+
 /-- Temp. -/
 theorem mukaiExpShift_decomp [CharZero K] {B : LinearMap.BilinForm K L} (hB : B.IsSymm) (γ : L)
     {v : K × L × K} (hr : v.1 ≠ 0) :

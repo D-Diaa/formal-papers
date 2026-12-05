@@ -66,17 +66,21 @@ section NesterovOmega
 noncomputable def nesterovOmega (t : ℝ) : ℝ := t - Real.log (1 + t)
 
 lemma nesterovOmega_def (t : ℝ) : nesterovOmega t = t - Real.log (1 + t) := rfl
+
 @[simp, grind =] lemma nesterovOmega_zero : nesterovOmega 0 = 0 := by simp [nesterovOmega_def]
 
 /-- Dual Nesterov auxiliary function `ω_*(t) = -t - log(1 - t)` on `(-∞, 1)`. -/
 noncomputable def nesterovOmegaStar (t : ℝ) : ℝ := -t - Real.log (1 - t)
 
 lemma nesterovOmegaStar_def (t : ℝ) : nesterovOmegaStar t = -t - Real.log (1 - t) := rfl
+
 @[simp, grind =] lemma nesterovOmegaStar_zero : nesterovOmegaStar 0 = 0 := by
   simp [nesterovOmegaStar_def]
+
 theorem nesterovOmegaStar_eq_nesterovOmega_neg (t : ℝ) :
     nesterovOmegaStar t = nesterovOmega (-t) := by
   simp [nesterovOmegaStar_def, nesterovOmega_def, sub_eq_add_neg]
+
 theorem nesterovOmega_eq_nesterovOmegaStar_neg (t : ℝ) :
     nesterovOmega t = nesterovOmegaStar (-t) := by
   rw [nesterovOmegaStar_eq_nesterovOmega_neg, neg_neg]
@@ -450,8 +454,10 @@ noncomputable def hessianForm (f : E → ℝ) (x h₁ h₂ : E) : ℝ :=
 
 lemma hessianForm_def (f : E → ℝ) (x h₁ h₂ : E) :
     hessianForm f x h₁ h₂ = fderiv ℝ (fun y ↦ fderiv ℝ f y h₁) x h₂ := rfl
+
 @[simp, grind =] lemma hessianForm_zero_left (f : E → ℝ) (x h₂ : E) :
     hessianForm f x 0 h₂ = 0 := by simp [hessianForm_def]
+
 @[simp, grind =] lemma hessianForm_zero_right (f : E → ℝ) (x h₁ : E) :
     hessianForm f x h₁ 0 = 0 := by simp [hessianForm_def]
 
@@ -469,27 +475,34 @@ theorem hessianForm_comm {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (h�
 theorem hessianForm_add_right (f : E → ℝ) (x h₁ h₂ h₃ : E) :
     hessianForm f x h₁ (h₂ + h₃) = hessianForm f x h₁ h₂ + hessianForm f x h₁ h₃ :=
   (fderiv ℝ (fun y ↦ fderiv ℝ f y h₁) x).map_add h₂ h₃
+
 theorem hessianForm_add_left {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (h₁ h₂ h₃ : E) :
     hessianForm f x (h₁ + h₂) h₃ = hessianForm f x h₁ h₃ + hessianForm f x h₂ h₃ := by
   rw [hessianForm_comm hf, hessianForm_add_right, hessianForm_comm hf h₃ h₁,
     hessianForm_comm hf h₃ h₂]
+
 theorem hessianForm_smul_left (f : E → ℝ) (x : E) (c : ℝ) (h₁ h₂ : E) :
     hessianForm f x (c • h₁) h₂ = c * hessianForm f x h₁ h₂ := by
   have hfun : (fun y ↦ fderiv ℝ f y (c • h₁)) = fun y ↦ c • fderiv ℝ f y h₁ := by
     ext y; exact (fderiv ℝ f y).map_smul c h₁
   rw [hessianForm_def, hfun, fderiv_const_smul_real]; rfl
+
 theorem hessianForm_smul_right (f : E → ℝ) (x : E) (c : ℝ) (h₁ h₂ : E) :
     hessianForm f x h₁ (c • h₂) = c * hessianForm f x h₁ h₂ :=
   (fderiv ℝ (fun y ↦ fderiv ℝ f y h₁) x).map_smul c h₂
+
 theorem hessianForm_neg_left (f : E → ℝ) (x h₁ h₂ : E) :
     hessianForm f x (-h₁) h₂ = -hessianForm f x h₁ h₂ := by
   simpa using hessianForm_smul_left f x (-1 : ℝ) h₁ h₂
+
 theorem hessianForm_neg_right (f : E → ℝ) (x h₁ h₂ : E) :
     hessianForm f x h₁ (-h₂) = -hessianForm f x h₁ h₂ :=
   (fderiv ℝ (fun y ↦ fderiv ℝ f y h₁) x).map_neg h₂
+
 theorem hessianForm_sub_right (f : E → ℝ) (x h₁ h₂ h₃ : E) :
     hessianForm f x h₁ (h₂ - h₃) = hessianForm f x h₁ h₂ - hessianForm f x h₁ h₃ :=
   (fderiv ℝ (fun y ↦ fderiv ℝ f y h₁) x).map_sub h₂ h₃
+
 theorem hessianForm_sub_left {f : E → ℝ} {x : E} (hf : ContDiffAt ℝ 2 f x) (h₁ h₂ h₃ : E) :
     hessianForm f x (h₁ - h₂) h₃ = hessianForm f x h₁ h₃ - hessianForm f x h₂ h₃ := by
   rw [sub_eq_add_neg, hessianForm_add_left hf, hessianForm_neg_left, sub_eq_add_neg]
@@ -559,15 +572,20 @@ noncomputable def localNorm (f : E → ℝ) (x h : E) : ℝ := Real.sqrt (hessia
 
 lemma localNorm_def (f : E → ℝ) (x h : E) :
     localNorm f x h = Real.sqrt (hessianForm f x h h) := rfl
+
 theorem localNorm_nonneg (f : E → ℝ) (x h : E) : 0 ≤ localNorm f x h := Real.sqrt_nonneg _
+
 @[simp, grind =] lemma localNorm_zero (f : E → ℝ) (x : E) : localNorm f x 0 = 0 := by
   simp [localNorm_def]
+
 theorem localNorm_neg (f : E → ℝ) (x h : E) : localNorm f x (-h) = localNorm f x h := by
   rw [localNorm_def, hessianForm_neg_left, hessianForm_neg_right, neg_neg, ← localNorm_def]
+
 theorem localNorm_smul (f : E → ℝ) (x : E) (c : ℝ) (h : E) :
     localNorm f x (c • h) = |c| * localNorm f x h := by
   rw [localNorm_def, hessianForm_smul_left, hessianForm_smul_right, ← mul_assoc, ← sq,
     Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, ← localNorm_def]
+
 theorem localNorm_sq {f : E → ℝ} {x h : E} (hpos : 0 ≤ hessianForm f x h h) :
     localNorm f x h ^ 2 = hessianForm f x h h := Real.sq_sqrt hpos
 
@@ -629,8 +647,10 @@ def dikinBall (f : E → ℝ) (x : E) (r : ℝ) : Set E := {y : E | localNorm f 
 
 lemma dikinBall_def (f : E → ℝ) (x : E) (r : ℝ) :
     dikinBall f x r = {y : E | localNorm f x (y - x) < r} := rfl
+
 @[simp, grind =] lemma mem_dikinBall_iff {f : E → ℝ} {x y : E} {r : ℝ} :
     y ∈ dikinBall f x r ↔ localNorm f x (y - x) < r := Iff.rfl
+
 theorem self_mem_dikinBall (f : E → ℝ) (x : E) {r : ℝ} (hr : 0 < r) :
     x ∈ dikinBall f x r := by simp [hr]
 
@@ -643,25 +663,34 @@ lemma isSelfConcordantOn_def (f : E → ℝ) (Q : Set E) :
     IsSelfConcordantOn f Q = (IsOpen Q ∧ Convex ℝ Q ∧ ConvexOn ℝ Q f ∧ ContDiffOn ℝ 3 f Q ∧
       ∀ x ∈ Q, ∀ h : E, |thirdDerivForm f x h h h| ≤ 2 * (hessianForm f x h h) ^ ((3 : ℝ) / 2)) :=
   rfl
+
 @[simp, grind =] lemma isSelfConcordantOn_iff {f : E → ℝ} {Q : Set E} :
     IsSelfConcordantOn f Q ↔ IsOpen Q ∧ Convex ℝ Q ∧ ConvexOn ℝ Q f ∧ ContDiffOn ℝ 3 f Q ∧
       ∀ x ∈ Q, ∀ h : E, |thirdDerivForm f x h h h| ≤ 2 * (hessianForm f x h h) ^ ((3 : ℝ) / 2) :=
   Iff.rfl
+
 lemma IsSelfConcordantOn.isOpen {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q) :
     IsOpen Q := hf.1
+
 lemma IsSelfConcordantOn.convex {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q) :
     Convex ℝ Q := hf.2.1
+
 lemma IsSelfConcordantOn.convexOn {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q) :
     ConvexOn ℝ Q f := hf.2.2.1
+
 lemma IsSelfConcordantOn.contDiffOn {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q) :
     ContDiffOn ℝ 3 f Q := hf.2.2.2.1
+
 lemma IsSelfConcordantOn.contDiffOn_two {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q) :
     ContDiffOn ℝ 2 f Q := hf.contDiffOn.of_le (by norm_num)
+
 lemma IsSelfConcordantOn.contDiffAt {f : E → ℝ} {Q : Set E} (hf : IsSelfConcordantOn f Q)
     {x : E} (hx : x ∈ Q) : ContDiffAt ℝ 3 f x := hf.contDiffOn.contDiffAt (hf.isOpen.mem_nhds hx)
+
 lemma IsSelfConcordantOn.hessianForm_self_nonneg {f : E → ℝ} {Q : Set E}
     (hf : IsSelfConcordantOn f Q) {x : E} (hx : x ∈ Q) (h : E) : 0 ≤ hessianForm f x h h :=
   InteriorPoint.hessianForm_self_nonneg hf.isOpen hf.convexOn hf.contDiffOn_two hx h
+
 lemma IsSelfConcordantOn.abs_thirdDerivForm_le {f : E → ℝ} {Q : Set E}
     (hf : IsSelfConcordantOn f Q) {x : E} (hx : x ∈ Q) (h : E) :
     |thirdDerivForm f x h h h| ≤ 2 * (hessianForm f x h h) ^ ((3 : ℝ) / 2) := hf.2.2.2.2 x hx h
@@ -683,11 +712,14 @@ def IsClosedSelfConcordantOn (f : E → ℝ) (Q : Set E) : Prop :=
 lemma isClosedSelfConcordantOn_def (f : E → ℝ) (Q : Set E) :
     IsClosedSelfConcordantOn f Q =
       (IsSelfConcordantOn f Q ∧ ∀ x₀ ∈ frontier Q, Tendsto f (𝓝[Q] x₀) atTop) := rfl
+
 @[simp, grind =] lemma isClosedSelfConcordantOn_iff {f : E → ℝ} {Q : Set E} :
     IsClosedSelfConcordantOn f Q ↔
       IsSelfConcordantOn f Q ∧ ∀ x₀ ∈ frontier Q, Tendsto f (𝓝[Q] x₀) atTop := Iff.rfl
+
 lemma IsClosedSelfConcordantOn.isSelfConcordantOn {f : E → ℝ} {Q : Set E}
     (hf : IsClosedSelfConcordantOn f Q) : IsSelfConcordantOn f Q := hf.1
+
 lemma IsClosedSelfConcordantOn.tendsto_frontier {f : E → ℝ} {Q : Set E}
     (hf : IsClosedSelfConcordantOn f Q) {x₀ : E} (hx₀ : x₀ ∈ frontier Q) :
     Tendsto f (𝓝[Q] x₀) atTop := hf.2 x₀ hx₀

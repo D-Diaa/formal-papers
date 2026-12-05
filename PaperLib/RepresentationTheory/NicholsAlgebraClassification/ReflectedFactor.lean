@@ -75,8 +75,10 @@ noncomputable instance instAddCommGroup : AddCommGroup (YDReflectedFactor K G M�
 
 @[simp] theorem toSubmodule_zero :
     (0 : YDReflectedFactor K G M₁ M₂ m).toSubmodule = 0 := rfl
+
 @[simp] theorem toSubmodule_add (x y : YDReflectedFactor K G M₁ M₂ m) :
     (x + y).toSubmodule = x.toSubmodule + y.toSubmodule := rfl
+
 @[simp] theorem toSubmodule_smul (c : K) (x : YDReflectedFactor K G M₁ M₂ m) :
     (c • x).toSubmodule = c • x.toSubmodule := rfl
 

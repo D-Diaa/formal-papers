@@ -59,14 +59,17 @@ noncomputable def wronskianNumeratorMatrix (d : ℕ) [NeZero d] (Y : Fin d → �
     Matrix (Fin d) (Fin d) ℝ :=
   (Real.smoothWronskianMatrix Y ξ).updateRow ⟨d - 1, Nat.sub_lt (NeZero.pos d) one_pos⟩
     (fun j ↦ Y j x)
+
 theorem wronskianNumeratorMatrix_def (d : ℕ) [NeZero d] (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) :
     wronskianNumeratorMatrix d Y x ξ =
       (Real.smoothWronskianMatrix Y ξ).updateRow ⟨d - 1, Nat.sub_lt (NeZero.pos d) one_pos⟩
         (fun j ↦ Y j x) := rfl
+
 @[simp, grind =] theorem wronskianNumeratorMatrix_apply_last (d : ℕ) [NeZero d]
     (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) (j : Fin d) :
     wronskianNumeratorMatrix d Y x ξ ⟨d - 1, Nat.sub_lt (NeZero.pos d) one_pos⟩ j = Y j x := by
   simp [wronskianNumeratorMatrix_def]
+
 /-- Entry evaluation of `ODE.wronskianNumeratorMatrix` off the final row `d - 1`. -/
 theorem wronskianNumeratorMatrix_apply_of_ne {d : ℕ} [NeZero d] (Y : Fin d → ℝ → ℝ)
     (x ξ : ℝ) {i : Fin d} (hi : i ≠ ⟨d - 1, Nat.sub_lt (NeZero.pos d) one_pos⟩) (j : Fin d) :
@@ -76,15 +79,19 @@ theorem wronskianNumeratorMatrix_apply_of_ne {d : ℕ} [NeZero d] (Y : Fin d →
 /-- The **Wronskian numerator determinant** `(wronskianNumeratorMatrix d Y x ξ).det`. -/
 noncomputable def wronskianNumerator (d : ℕ) [NeZero d] (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) : ℝ :=
   (wronskianNumeratorMatrix d Y x ξ).det
+
 theorem wronskianNumerator_def (d : ℕ) [NeZero d] (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) :
     wronskianNumerator d Y x ξ = (wronskianNumeratorMatrix d Y x ξ).det := rfl
+
 @[simp, grind =] theorem wronskianNumerator_one (Y : Fin 1 → ℝ → ℝ) (x ξ : ℝ) :
     wronskianNumerator 1 Y x ξ = Y 0 x := by
   simp [wronskianNumerator_def, wronskianNumeratorMatrix_def]
+
 /-- Explicit `2 × 2` formula for `ODE.wronskianNumerator 2 Y x ξ`. -/
 theorem wronskianNumerator_two (Y : Fin 2 → ℝ → ℝ) (x ξ : ℝ) :
     wronskianNumerator 2 Y x ξ = Y 0 ξ * Y 1 x - Y 1 ξ * Y 0 x := by
   simp [wronskianNumerator_def, wronskianNumeratorMatrix_def, Matrix.det_fin_two]
+
 /-- For `2 ≤ d`, the Wronskian numerator determinant vanishes along the diagonal `x = ξ`. -/
 @[simp, grind =] theorem wronskianNumerator_self_eq_zero_of_two_le {d : ℕ} [NeZero d]
     (hd : 2 ≤ d) (Y : Fin d → ℝ → ℝ) (ξ : ℝ) : wronskianNumerator d Y ξ ξ = 0 := by
@@ -170,10 +177,12 @@ noncomputable def nthOrderCompanionMatrix (d : ℕ) (a : Fin (d + 1) → ℝ →
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ if i.val + 1 < d then (if j.val = i.val + 1 then 1 else 0)
     else -(a j.castSucc x / a (Fin.last d) x)
+
 theorem nthOrderCompanionMatrix_def (d : ℕ) (a : Fin (d + 1) → ℝ → ℝ) (x : ℝ) :
     nthOrderCompanionMatrix d a x = Matrix.of fun i j ↦
       if i.val + 1 < d then (if j.val = i.val + 1 then 1 else 0)
       else -(a j.castSucc x / a (Fin.last d) x) := rfl
+
 @[simp, grind =] theorem nthOrderCompanionMatrix_apply (d : ℕ) (a : Fin (d + 1) → ℝ → ℝ)
     (x : ℝ) (i j : Fin d) : nthOrderCompanionMatrix d a x i j =
       if i.val + 1 < d then (if j.val = i.val + 1 then 1 else 0)
@@ -344,18 +353,22 @@ section GreenFunctions
 noncomputable def retardedGreen (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ)
     (x ξ : ℝ) : ℝ :=
   if x < ξ then 0 else (a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ)
+
 theorem retardedGreen_def (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) :
     retardedGreen d a_d Y x ξ =
       if x < ξ then 0 else
         (a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ) := rfl
+
 @[simp, grind =] theorem retardedGreen_of_lt {d : ℕ} [NeZero d] (a_d : ℝ → ℝ)
     (Y : Fin d → ℝ → ℝ) {x ξ : ℝ} (h : x < ξ) : retardedGreen d a_d Y x ξ = 0 := by
   simp [retardedGreen_def, h]
+
 @[simp, grind =] theorem retardedGreen_of_le {d : ℕ} [NeZero d] (a_d : ℝ → ℝ)
     (Y : Fin d → ℝ → ℝ) {x ξ : ℝ} (h : ξ ≤ x) :
     retardedGreen d a_d Y x ξ =
       (a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ) := by
   simp [retardedGreen_def, not_lt.mpr h]
+
 theorem retardedGreen_self_of_two_le {d : ℕ} [NeZero d] (hd : 2 ≤ d)
     (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ) (ξ : ℝ) : retardedGreen d a_d Y ξ ξ = 0 := by simp [hd]
 
@@ -364,18 +377,22 @@ theorem retardedGreen_self_of_two_le {d : ℕ} [NeZero d] (hd : 2 ≤ d)
 noncomputable def advancedGreen (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ)
     (x ξ : ℝ) : ℝ :=
   if ξ < x then 0 else -((a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ))
+
 theorem advancedGreen_def (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ) (x ξ : ℝ) :
     advancedGreen d a_d Y x ξ =
       if ξ < x then 0 else
         -((a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ)) := rfl
+
 @[simp, grind =] theorem advancedGreen_of_gt {d : ℕ} [NeZero d] (a_d : ℝ → ℝ)
     (Y : Fin d → ℝ → ℝ) {x ξ : ℝ} (h : ξ < x) : advancedGreen d a_d Y x ξ = 0 := by
   simp [advancedGreen_def, h]
+
 @[simp, grind =] theorem advancedGreen_of_le {d : ℕ} [NeZero d] (a_d : ℝ → ℝ)
     (Y : Fin d → ℝ → ℝ) {x ξ : ℝ} (h : x ≤ ξ) :
     advancedGreen d a_d Y x ξ =
       -((a_d ξ)⁻¹ * (wronskianNumerator d Y x ξ / Real.smoothWronskian Y ξ)) := by
   simp [advancedGreen_def, not_lt.mpr h]
+
 theorem advancedGreen_self_of_two_le {d : ℕ} [NeZero d] (hd : 2 ≤ d)
     (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ) (ξ : ℝ) : advancedGreen d a_d Y ξ ξ = 0 := by simp [hd]
 
@@ -722,19 +739,23 @@ noncomputable def greenParticular (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : 
     (ρ : ℝ → ℝ) (x₀ x : ℝ) : ℝ :=
   if x₀ ≤ x then ∫ ξ in x₀..x, retardedGreen d a_d Y x ξ * ρ ξ
   else ∫ ξ in x..x₀, advancedGreen d a_d Y x ξ * ρ ξ
+
 theorem greenParticular_def (d : ℕ) [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ)
     (ρ : ℝ → ℝ) (x₀ x : ℝ) :
     greenParticular d a_d Y ρ x₀ x =
       if x₀ ≤ x then ∫ ξ in x₀..x, retardedGreen d a_d Y x ξ * ρ ξ
       else ∫ ξ in x..x₀, advancedGreen d a_d Y x ξ * ρ ξ := rfl
+
 @[simp, grind =] theorem greenParticular_self (d : ℕ) [NeZero d] (a_d : ℝ → ℝ)
     (Y : Fin d → ℝ → ℝ) (ρ : ℝ → ℝ) (x₀ : ℝ) : greenParticular d a_d Y ρ x₀ x₀ = 0 := by
   simp [greenParticular_def]
+
 /-- Evaluation of `ODE.greenParticular` in the forward regime `x₀ ≤ x`. -/
 theorem greenParticular_of_le {d : ℕ} [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ)
     (ρ : ℝ → ℝ) {x₀ x : ℝ} (h : x₀ ≤ x) :
     greenParticular d a_d Y ρ x₀ x = ∫ ξ in x₀..x, retardedGreen d a_d Y x ξ * ρ ξ := by
   simp [greenParticular_def, h]
+
 /-- Evaluation of `ODE.greenParticular` in the backward regime `x < x₀`. -/
 theorem greenParticular_of_lt {d : ℕ} [NeZero d] (a_d : ℝ → ℝ) (Y : Fin d → ℝ → ℝ)
     (ρ : ℝ → ℝ) {x₀ x : ℝ} (h : x < x₀) :

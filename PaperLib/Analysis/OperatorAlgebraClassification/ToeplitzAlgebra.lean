@@ -74,12 +74,16 @@ def single (i j : ℕ) (a : A) : ToeplitzPoly A α := ⟨Finsupp.single (i, j) a
 
 /-- Zero element of `ToeplitzPoly A α`. -/
 instance instZero : Zero (ToeplitzPoly A α) := ⟨⟨0⟩⟩
+
 /-- Pointwise addition on `ToeplitzPoly A α`. -/
 instance instAdd : Add (ToeplitzPoly A α) := ⟨fun f g ↦ ⟨f.toFinsupp + g.toFinsupp⟩⟩
+
 /-- Pointwise negation on `ToeplitzPoly A α`. -/
 instance instNeg : Neg (ToeplitzPoly A α) := ⟨fun f ↦ ⟨-f.toFinsupp⟩⟩
+
 /-- Pointwise subtraction on `ToeplitzPoly A α`. -/
 instance instSub : Sub (ToeplitzPoly A α) := ⟨fun f g ↦ ⟨f.toFinsupp - g.toFinsupp⟩⟩
+
 /-- Complex scalar multiplication on `ToeplitzPoly A α`. -/
 instance instSMul : SMul ℂ (ToeplitzPoly A α) := ⟨fun c f ↦ ⟨c • f.toFinsupp⟩⟩
 
@@ -104,8 +108,10 @@ instance instModule : Module ℂ (ToeplitzPoly A α) where
   zero_smul _ := ext (zero_smul ℂ _)
 
 lemma single_zero (i j : ℕ) : single (α := α) i j 0 = 0 := ext (Finsupp.single_zero _)
+
 lemma single_add (i j : ℕ) (a b : A) :
     single (α := α) i j (a + b) = single i j a + single i j b := ext (Finsupp.single_add _ _ _)
+
 lemma single_smul (i j : ℕ) (c : ℂ) (a : A) :
     single (α := α) i j (c • a) = c • single i j a := ext (Finsupp.smul_single c (i, j) a).symm
 
@@ -710,6 +716,7 @@ def shiftAdjOp (H : Type u) [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 lemma shiftOp_apply_zero (ξ : SeqHilb H) : shiftOp H ξ 0 = 0 := rfl
+
 lemma shiftOp_apply_succ (ξ : SeqHilb H) (n : ℕ) : shiftOp H ξ (n + 1) = ξ n := rfl
 
 lemma shiftAdjOp_apply (ξ : SeqHilb H) (n : ℕ) : shiftAdjOp H ξ n = ξ (n + 1) := rfl

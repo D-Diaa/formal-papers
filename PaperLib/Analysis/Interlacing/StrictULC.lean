@@ -122,19 +122,25 @@ lemma hasSimpleNegRoots_iff (p : ℝ[X]) :
 /-- Every polynomial with simple negative roots is positive-leading real-rooted. -/
 lemma HasSimpleNegRoots.isPosLeadRealRooted {p : ℝ[X]} (hp : p.HasSimpleNegRoots) :
     p.IsPosLeadRealRooted := hp.1
+
 /-- Every polynomial with simple negative roots has simple roots (`Nodup`). -/
 lemma HasSimpleNegRoots.nodup_roots {p : ℝ[X]} (hp : p.HasSimpleNegRoots) : p.roots.Nodup := hp.2.1
+
 /-- Every root of a polynomial with simple negative roots is strictly negative. -/
 lemma HasSimpleNegRoots.root_lt_zero {p : ℝ[X]} (hp : p.HasSimpleNegRoots) {r : ℝ}
     (hr : r ∈ p.roots) : r < 0 := hp.2.2 r hr
+
 /-- Every polynomial with simple negative roots is nonpositive real-rooted. -/
 lemma HasSimpleNegRoots.isNonposRealRooted {p : ℝ[X]} (hp : p.HasSimpleNegRoots) :
     p.IsNonposRealRooted := ⟨hp.1, fun _ hr ↦ (hp.root_lt_zero hr).le⟩
+
 /-- Every polynomial with simple negative roots splits over `ℝ`. -/
 lemma HasSimpleNegRoots.splits {p : ℝ[X]} (hp : p.HasSimpleNegRoots) : p.Splits := hp.1.splits
+
 /-- Every polynomial with simple negative roots has strictly positive leading coefficient. -/
 lemma HasSimpleNegRoots.leadingCoeff_pos {p : ℝ[X]} (hp : p.HasSimpleNegRoots) :
     0 < p.leadingCoeff := hp.1.leadingCoeff_pos
+
 /-- Every polynomial with simple negative roots is nonzero. -/
 lemma HasSimpleNegRoots.ne_zero {p : ℝ[X]} (hp : p.HasSimpleNegRoots) : p ≠ 0 := hp.1.ne_zero
 

@@ -71,6 +71,7 @@ private lemma inner_sa_comm {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
     [CompleteSpace H] {A : H →L[ℝ] H} (hA : IsSelfAdjoint A) (x y : H) :
     ⟪A x, y⟫_ℝ = ⟪x, A y⟫_ℝ := by
   rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint, hA.star_eq]
+
 private lemma energyInner_post_pre {V : Type u} {Vc : Type v} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [CompleteSpace V] [NormedAddCommGroup Vc] [InnerProductSpace ℝ Vc]
     [CompleteSpace Vc] (TG : TwoGridOperator V Vc) (hadj : TG.fineOp ∘L TG.postSmoother =
@@ -78,6 +79,7 @@ private lemma energyInner_post_pre {V : Type u} {Vc : Type v} [NormedAddCommGrou
     TG.energyInner (TG.postSmoother x) y = TG.energyInner x (TG.preSmoother y) := by
   have hx := DFunLike.congr_fun hadj x; simp only [ContinuousLinearMap.comp_apply] at hx
   rw [TG.energyInner_def, TG.energyInner_def, hx, ContinuousLinearMap.adjoint_inner_left]
+
 private lemma energyInner_post_pow_pre_pow {V : Type u} {Vc : Type v} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [CompleteSpace V] [NormedAddCommGroup Vc] [InnerProductSpace ℝ Vc]
     [CompleteSpace Vc] (TG : TwoGridOperator V Vc) (hadj : TG.fineOp ∘L TG.postSmoother =
@@ -89,6 +91,7 @@ private lemma energyInner_post_pow_pre_pow {V : Type u} {Vc : Type v} [NormedAdd
     rw [pow_succ', pow_succ, ContinuousLinearMap.mul_def, ContinuousLinearMap.mul_def,
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
       energyInner_post_pre TG hadj, ih]
+
 private lemma energyNorm_le_of_energy_symm_quad {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {A B : H →L[ℝ] H} {δ : ℝ} (hA_pos : ∀ x : H, 0 ≤ ⟪A x, x⟫_ℝ)
     (hB_symm : ∀ x y : H, ⟪A (B x), y⟫_ℝ = ⟪A x, B y⟫_ℝ) (hB_nonneg : ∀ x : H, 0 ≤ ⟪A (B x), x⟫_ℝ)
@@ -124,12 +127,15 @@ variable {V : Type u} {Vc : Type v} [NormedAddCommGroup V] [InnerProductSpace �
 /-- The symmetrized two-grid AMG error propagation operator `E(ν) = S_post^ν ∘L K ∘L S_pre^ν`. -/
 noncomputable def twoGridErrorOperator (TG : TwoGridOperator V Vc) (ν : ℕ) : V →L[ℝ] V :=
   TG.symmetrizedErrorOp ν
+
 /-- Definitional unfolding of `twoGridErrorOperator`. -/
 theorem twoGridErrorOperator_def (TG : TwoGridOperator V Vc) (ν : ℕ) :
     twoGridErrorOperator TG ν = TG.symmetrizedErrorOp ν := by rw [twoGridErrorOperator]
+
 /-- Pointwise evaluation of `twoGridErrorOperator`. -/
 @[simp] theorem twoGridErrorOperator_apply (TG : TwoGridOperator V Vc) (ν : ℕ) (u : V) :
     twoGridErrorOperator TG ν u = TG.symmetrizedErrorOp ν u := by rw [twoGridErrorOperator_def]
+
 /-- Energy self-adjointness of `twoGridErrorOperator TG ν` under energy-adjoint smoothers. -/
 theorem twoGridErrorOperator_energy_symm (TG : TwoGridOperator V Vc)
     (hadj : TG.fineOp ∘L TG.postSmoother = TG.preSmoother.adjoint ∘L TG.fineOp)
@@ -140,6 +146,7 @@ theorem twoGridErrorOperator_energy_symm (TG : TwoGridOperator V Vc)
   simp only [ContinuousLinearMap.comp_apply]
   rw [energyInner_post_pow_pre_pow TG hadj ν _ v, TG.coarseGridCorrection_energy_symm,
     TG.energyInner_symm, ← energyInner_post_pow_pre_pow TG hadj ν _ u, TG.energyInner_symm]
+
 private lemma twoGridErrorOperator_energy_quad (TG : TwoGridOperator V Vc)
     (hadj : TG.fineOp ∘L TG.postSmoother = TG.preSmoother.adjoint ∘L TG.fineOp) (ν : ℕ) (u : V) :
     TG.energyInner (twoGridErrorOperator TG ν u) u =
@@ -149,11 +156,13 @@ private lemma twoGridErrorOperator_energy_quad (TG : TwoGridOperator V Vc)
   simp only [ContinuousLinearMap.comp_apply] at hidem ⊢
   rw [energyInner_post_pow_pre_pow TG hadj ν _ u]
   conv_lhs => rw [← hidem, TG.coarseGridCorrection_energy_symm]; exact (TG.energyNormSq_def _).symm
+
 /-- Energy positive-semidefiniteness of `twoGridErrorOperator TG ν`. -/
 theorem twoGridErrorOperator_energy_nonneg (TG : TwoGridOperator V Vc)
     (hadj : TG.fineOp ∘L TG.postSmoother = TG.preSmoother.adjoint ∘L TG.fineOp) (ν : ℕ) (u : V) :
     0 ≤ TG.energyInner (twoGridErrorOperator TG ν u) u :=
   twoGridErrorOperator_energy_quad TG hadj ν u ▸ TG.energyNormSq_nonneg _
+
 /-- **McCormick--Ruge--Stüben / Xu--Zikatanov Exact Two-Grid AMG Energy Contraction**. -/
 theorem mccormickRuge_twoGrid_energyContraction (TG : TwoGridOperator V Vc) {M Minv : V →L[ℝ] V}
     {K : ℝ} (hK : 1 ≤ K) (hadj : TG.fineOp ∘L TG.postSmoother = TG.preSmoother.adjoint ∘L TG.fineOp)
@@ -168,6 +177,7 @@ theorem mccormickRuge_twoGrid_energyContraction (TG : TwoGridOperator V Vc) {M M
   rw [twoGridErrorOperator_apply]
   simpa only [max_eq_right hnn] using symmetrizedTwoGrid_energyNorm_le TG (c_S := 1) hadj
     hM_right hM_sa hM_pos zero_lt_one (fun v ↦ by simpa only [one_mul] using hsmooth v) hwap hν u
+
 /-- Damped-Richardson specialization of `mccormickRuge_twoGrid_energyContraction`. -/
 theorem mccormickRuge_richardson_twoGrid_contraction (TG : TwoGridOperator V Vc) {ω K : ℝ}
     (hpre : TG.preSmoother = richardsonSmoother TG.fineOp ω)
@@ -206,6 +216,7 @@ variable {V : ℕ → Type u}
 private lemma levelOp_nonneg (H : MultigridHierarchy V) (ℓ : ℕ) (x : V ℓ) :
     0 ≤ ⟪H.levelOp ℓ x, x⟫_ℝ := H.levelOp_def ℓ ▸ let ⟨_, hαc, hc⟩ :=
   (H.level ℓ).coercive_coarseOp; (mul_nonneg hαc.le (sq_nonneg _)).trans (hc x)
+
 private lemma levelOp_prolongation_inner (H : MultigridHierarchy V) (ℓ : ℕ) (v : V ℓ)
     (w : V (ℓ + 1)) : ⟪H.levelOp (ℓ + 1) ((H.level ℓ).prolongation v), w⟫_ℝ = ⟪H.levelOp ℓ v,
       (H.level ℓ).coarseInv ((H.level ℓ).restriction ((H.level ℓ).fineOp w))⟫_ℝ := by
@@ -215,6 +226,7 @@ private lemma levelOp_prolongation_inner (H : MultigridHierarchy V) (ℓ : ℕ) 
   rw [H.levelOp_succ_eq_fineOp ℓ, H.levelOp_def ℓ, inner_sa_comm TG.isSelfAdjoint_coarseOp, hAc,
     TG.restriction_def, ContinuousLinearMap.adjoint_inner_right,
     inner_sa_comm TG.isSelfAdjoint_fineOp]
+
 private lemma vCycle_energy_bilinear_recursion (H : MultigridHierarchy V) (ℓ : ℕ)
     (hadj : (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother = (H.level ℓ).preSmoother.adjoint ∘L
       (H.level ℓ).fineOp) (u v : V (ℓ + 1)) : ⟪H.levelOp (ℓ + 1) (H.cycleErrorOp 1 1 1 (ℓ + 1) u),
@@ -235,6 +247,7 @@ private lemma vCycle_energy_bilinear_recursion (H : MultigridHierarchy V) (ℓ :
   · rw [H.levelOp_succ_eq_fineOp ℓ, ← TG.energyInner_def, energyInner_post_pre TG hadj]
     simpa only [TG.energyInner_def, H.levelOp_succ_eq_fineOp ℓ] using
       levelOp_prolongation_inner H ℓ (H.cycleErrorOp 1 1 1 ℓ q) v'
+
 /-- **Quadratic Pythagorean Recursion for the Symmetric V-Cycle**. -/
 theorem vCycle_energy_recursion (H : MultigridHierarchy V) (ℓ : ℕ)
     (hadj : (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother =
@@ -246,6 +259,7 @@ theorem vCycle_energy_recursion (H : MultigridHierarchy V) (ℓ : ℕ)
         (H.level ℓ).coarseInv ((H.level ℓ).restriction
           ((H.level ℓ).fineOp ((H.level ℓ).preSmoother u)))⟫_ℝ := by
   rw [(H.level ℓ).energyNormSq_def]; exact vCycle_energy_bilinear_recursion H ℓ hadj u u
+
 /-- **Energy Self-Adjointness and Positive Semidefiniteness of the Symmetric V-Cycle**. -/
 theorem vCycle_energy_symm_nonneg (H : MultigridHierarchy V)
     (hadj : ∀ ℓ : ℕ, (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother =
@@ -265,6 +279,7 @@ theorem vCycle_energy_symm_nonneg (H : MultigridHierarchy V)
       (H.level k).energyInner_symm]
     congr 1; rw [ih.1, H.levelOp_def k, inner_sa_comm (H.level k).isSelfAdjoint_coarseOp,
       real_inner_comm]
+
 private lemma vCycle_step_quad_le (H : MultigridHierarchy V) (k : ℕ)
     (hadj : (H.level k).fineOp ∘L (H.level k).postSmoother =
       (H.level k).preSmoother.adjoint ∘L (H.level k).fineOp)
@@ -285,6 +300,7 @@ private lemma vCycle_step_quad_le (H : MultigridHierarchy V) (k : ℕ)
       TG.energyNormSq u' - TG.energyNormSq (TG.coarseGridCorrection u') := by
     linarith [TG.coarseGridCorrection_energy_pythagorean u']
   rw [vCycle_energy_recursion H k hadj u]; linarith [(hδ q).trans_eq (by rw [hq_norm, hpy])]
+
 private lemma vCycle_energyNorm_of_quad_bound (H : MultigridHierarchy V)
     (hadj : ∀ ℓ : ℕ, (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother =
       (H.level ℓ).preSmoother.adjoint ∘L (H.level ℓ).fineOp)
@@ -295,6 +311,7 @@ private lemma vCycle_energyNorm_of_quad_bound (H : MultigridHierarchy V)
   rw [H.levelEnergyNorm_def, H.levelEnergyNorm_def]
   exact energyNorm_le_of_energy_symm_quad (levelOp_nonneg H ℓ)
     (vCycle_energy_symm_nonneg H hadj ℓ).1 (vCycle_energy_symm_nonneg H hadj ℓ).2 hδ hquad u
+
 /-- **McCormick Uniform Symmetric V-Cycle Contraction**. -/
 theorem vCycle_uniform_energyContraction (H : MultigridHierarchy V) {C_V : ℝ} (hCV : 0 ≤ C_V)
     (hadj : ∀ ℓ : ℕ, (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother =
@@ -324,6 +341,7 @@ theorem vCycle_uniform_energyContraction (H : MultigridHierarchy V) {C_V : ℝ} 
       linear_combination (TG.energyNormSq u - TG.energyNormSq u') * hcoeff
   exact ⟨hδ_nn, by linarith [div_pos zero_lt_one h1CV],
     fun ℓ u ↦ vCycle_energyNorm_of_quad_bound H hadj hδ_nn ℓ (hquad ℓ) u⟩
+
 /-- **Unconditional Finite-Level Symmetric V-Cycle Contraction**. -/
 theorem vCycle_finiteLevel_contraction (H : MultigridHierarchy V) {ρ_TG : ℝ} (hρ_nonneg : 0 ≤ ρ_TG)
     (hρ_lt_one : ρ_TG < 1) (hadj : ∀ ℓ : ℕ, (H.level ℓ).fineOp ∘L (H.level ℓ).postSmoother =
@@ -373,13 +391,16 @@ components. -/
 noncomputable def schwarzSumMap (W : ι → Submodule ℝ V) :
     (PiLp 2 fun i : ι ↦ ↥(W i)) →L[ℝ] V :=
   ∑ i : ι, (W i).subtypeL.comp (PiLp.proj 2 (fun j : ι ↦ ↥(W j)) i)
+
 /-- Definitional unfolding of `schwarzSumMap`. -/
 theorem schwarzSumMap_def (W : ι → Submodule ℝ V) :
     schwarzSumMap W = ∑ i : ι, (W i).subtypeL.comp (PiLp.proj 2 (fun j : ι ↦ ↥(W j)) i) := by
   rw [schwarzSumMap]
+
 /-- Pointwise evaluation `schwarzSumMap W w = ∑ i, (w.ofLp i : V)`. -/
 @[simp] theorem schwarzSumMap_apply (W : ι → Submodule ℝ V) (w : PiLp 2 fun i : ι ↦ ↥(W i)) :
     schwarzSumMap W w = ∑ i : ι, (w.ofLp i : V) := by simp [schwarzSumMap_def]
+
 private lemma schwarzSumMap_norm_sq_le_of_scs (W : ι → Submodule ℝ V)
     {E : Matrix ι ι ℝ} {Λ : ℝ} (hE_scs : ∀ i j, ∀ u ∈ W i, ∀ v ∈ W j,
       |⟪u, v⟫_ℝ| ≤ E i j * ‖u‖ * ‖v‖)
@@ -397,6 +418,7 @@ private lemma schwarzSumMap_norm_sq_le_of_scs (W : ι → Submodule ℝ V)
           (le_abs_self _).trans (hE_scs i j _ (uD.ofLp i).2 _ (uD.ofLp j).2)
     _ ≤ Λ * ∑ i : ι, ‖(uD.ofLp i : V)‖ ^ 2 := hE_quad (fun i ↦ ‖(uD.ofLp i : V)‖)
     _ = Λ * ∑ i : ι, ‖uD.ofLp i‖ ^ 2 := rfl
+
 private lemma schwarzSumMap_norm_sq_le_of_coloring (W : ι → Submodule ℝ V) {n_c : ℕ}
     (color : ι → Fin n_c)
     (horth : ∀ i j, color i = color j → i ≠ j → ∀ u ∈ W i, ∀ v ∈ W j, ⟪u, v⟫_ℝ = 0)
@@ -435,6 +457,7 @@ private lemma schwarzSumMap_norm_sq_le_of_coloring (W : ι → Submodule ℝ V) 
     · intro hni; exact absurd hi hni
   rw [hpart]; refine hcs.trans_eq ?_; congr 1; simp_rw [horth_c]
   exact Finset.sum_fiberwise_of_maps_to (fun _ _ ↦ Finset.mem_univ _) _
+
 /-- Row-sum quadratic bound for symmetric nonnegative matrices: `∀ i, ∑ j, E i j ≤ Λ` implies
 `∑ i, ∑ j, E i j * x i * x j ≤ Λ * ∑ i, x i ^ 2`. -/
 theorem matrix_quadForm_le_of_rowSum_le {E : Matrix ι ι ℝ} {Λ : ℝ}
@@ -467,6 +490,7 @@ noncomputable def schwarzBlockOp (W : ι → Submodule ℝ V) [∀ i, CompleteSp
   (PiLp.continuousLinearEquiv 2 ℝ (fun i : ι ↦ ↥(W i))).symm.toContinuousLinearMap.comp
     (ContinuousLinearMap.pi fun i ↦ (W i).orthogonalProjectionOnto.comp
       ((B i).comp ((W i).subtypeL.comp (PiLp.proj 2 (fun j : ι ↦ ↥(W j)) i))))
+
 /-- Definitional unfolding of `schwarzBlockOp`. -/
 theorem schwarzBlockOp_def (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) :
@@ -475,6 +499,7 @@ theorem schwarzBlockOp_def (W : ι → Submodule ℝ V) [∀ i, CompleteSpace �
         (ContinuousLinearMap.pi fun i ↦ (W i).orthogonalProjectionOnto.comp
           ((B i).comp ((W i).subtypeL.comp (PiLp.proj 2 (fun j : ι ↦ ↥(W j)) i)))) := by
   rw [schwarzBlockOp]
+
 /-- Componentwise evaluation of `schwarzBlockOp W B`. -/
 @[simp] theorem schwarzBlockOp_apply (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) (w : PiLp 2 fun i : ι ↦ ↥(W i)) (i : ι) :
@@ -506,23 +531,27 @@ private lemma sphere_rayleigh_ratio_le_of_bounds [Nontrivial V] {T : V →L[ℝ]
   have hS_nn : 0 ≤ sSup S := (hc_min.le.trans hmin).trans
     ((csInf_le ⟨c_min, hloS⟩ hne.some_mem).trans (le_csSup ⟨c_max, hhiS⟩ hne.some_mem))
   exact div_le_div₀ (hS_nn.trans hmax) hmax hc_min hmin
+
 /-- Inexact additive Schwarz preconditioned operator `∑ i, P_i ∘L B_i ∘L P_i` on a finite family of
 closed subspaces `W : ι → Submodule ℝ V` (specializing to exact additive Schwarz for `B i = id`). -/
 noncomputable def inexactAdditiveSchwarzOp (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) : V →L[ℝ] V :=
   ∑ i : ι, (W i).starProjection ∘L B i ∘L (W i).starProjection
+
 /-- Definitional unfolding of `inexactAdditiveSchwarzOp`. -/
 theorem inexactAdditiveSchwarzOp_def (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) :
     inexactAdditiveSchwarzOp W B =
       ∑ i : ι, (W i).starProjection ∘L B i ∘L (W i).starProjection := by
   rw [inexactAdditiveSchwarzOp]
+
 /-- Pointwise evaluation of `inexactAdditiveSchwarzOp`. -/
 @[simp] theorem inexactAdditiveSchwarzOp_apply (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) (u : V) :
     inexactAdditiveSchwarzOp W B u =
       ∑ i : ι, (W i).starProjection (B i ((W i).starProjection u)) := by
   simp [inexactAdditiveSchwarzOp_def]
+
 /-- Quadratic-form identity for `inexactAdditiveSchwarzOp W B`. -/
 theorem inexactAdditiveSchwarzOp_inner_self (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
     (B : ι → (V →L[ℝ] V)) (u : V) :
@@ -530,12 +559,14 @@ theorem inexactAdditiveSchwarzOp_inner_self (W : ι → Submodule ℝ V) [∀ i,
       ∑ i : ι, ⟪B i ((W i).starProjection u), (W i).starProjection u⟫_ℝ :=
   (inexactAdditiveSchwarzOp_apply W B u ▸ sum_inner _ _ _).trans
     (Finset.sum_congr rfl fun i _ ↦ (W i).inner_starProjection_left_eq_right _ u)
+
 private lemma exactSchwarz_inner_self (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)] (u : V) :
     ⟪inexactAdditiveSchwarzOp W (fun _ ↦ ContinuousLinearMap.id ℝ V) u, u⟫_ℝ =
       ∑ i : ι, ‖(W i).starProjection u‖ ^ 2 := by
   rw [inexactAdditiveSchwarzOp_inner_self]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [ContinuousLinearMap.id_apply, real_inner_self_eq_norm_sq]
+
 private lemma exactSchwarz_stableSplitting_to_fictitious (W : ι → Submodule ℝ V) {C₀ : ℝ}
     (hC₀ : 0 < C₀) (hS : ∀ u : V, ∃ w : ∀ i, W i,
       u = ∑ i : ι, (w i : V) ∧ ∑ i : ι, ‖(w i : V)‖ ^ 2 ≤ C₀ ^ 2 * ‖u‖ ^ 2) (u : V) :
@@ -565,6 +596,7 @@ theorem inexactAdditiveSchwarzOp_isSelfAdjoint (W : ι → Submodule ℝ V) [∀
     exact Finset.sum_congr rfl fun i _ ↦ by
       rw [(W i).inner_starProjection_left_eq_right, inner_sa_comm (hB i),
         ← (W i).inner_starProjection_left_eq_right]
+
 /-- **Fictitious-Space Representation of Inexact Additive Schwarz**: `inexactAdditiveSchwarzOp W B`
 coincides with `InnerProductSpace.fictitiousSpaceOp id (schwarzBlockOp W B) (schwarzSumMap W)`. -/
 theorem inexactAdditiveSchwarzOp_eq_fictitiousSpaceOp (W : ι → Submodule ℝ V)
@@ -583,6 +615,7 @@ theorem inexactAdditiveSchwarzOp_eq_fictitiousSpaceOp (W : ι → Submodule ℝ 
     ContinuousLinearMap.id_apply, schwarzSumMap_apply]
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [schwarzBlockOp_apply, hadj u, WithLp.ofLp_toLp, (W i).coe_orthogonalProjectionOnto_apply]
+
 private lemma exactSchwarz_eq_fictitiousSpaceOp (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] :
     inexactAdditiveSchwarzOp W (fun _ ↦ ContinuousLinearMap.id ℝ V) =
@@ -593,6 +626,7 @@ private lemma exactSchwarz_eq_fictitiousSpaceOp (W : ι → Submodule ℝ V)
   simp only [schwarzBlockOp_apply, ContinuousLinearMap.id_apply,
     ContinuousLinearEquiv.refl_symm, ContinuousLinearEquiv.coe_refl,
     (W i).starProjection_eq_self_iff.mpr (w.ofLp i).2]
+
 /-- **Lions's Variational Identity and Invertibility of Exact Additive Schwarz**: under a stable
 splitting with constant `C₀ > 0`, `T_AS = ∑ P_i` is a continuous linear equivalence `V ≃L[ℝ] V`,
 satisfies `C₀⁻¹ ^ 2 * ‖u‖ ^ 2 ≤ ⟪T_AS u, u⟫_ℝ`, and `w*_i = P_i (T_AS⁻¹ u)` attains the exact
@@ -659,6 +693,7 @@ theorem lions_variational_identity (W : ι → Submodule ℝ V) [∀ i, Complete
     simp_rw [norm_sub_sq_real, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
     rw [hcross, hopt_val]; ring
   linarith
+
 /-- **Lions's Equivalence**: for `C₀ > 0`, a finite family of closed subspaces `W` admits a stable
 splitting with constant `C₀` iff the exact additive Schwarz operator is `C₀⁻¹ ^ 2`-coercive. -/
 theorem lions_stableSplitting_iff_coercive (W : ι → Submodule ℝ V) [∀ i, CompleteSpace ↥(W i)]
@@ -699,6 +734,7 @@ theorem lions_stableSplitting_iff_coercive (W : ι → Submodule ℝ V) [∀ i, 
     by_cases h0 : ⟪T v, v⟫_ℝ = 0
     · rw [h0]; positivity
     · exact le_of_mul_le_mul_right (by nlinarith [sq_nonneg ‖u‖]) (lt_of_le_of_ne hnn (Ne.symm h0))
+
 private lemma exactSchwarz_spectral_of_cont [Nontrivial V] (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] {C₀ Λ : ℝ} (hC₀ : 0 < C₀) (hΛ : 0 ≤ Λ)
     (hS : ∀ u : V, ∃ w : ∀ i, W i,
@@ -737,6 +773,7 @@ private lemma exactSchwarz_spectral_of_cont [Nontrivial V] (W : ι → Submodule
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (by positivity) hΛ hcont hstab hu heig
   · exact (sphere_rayleigh_ratio_le_of_bounds (by positivity : 0 < C₀⁻¹ ^ 2)
       (fun u ↦ (hbd u).1) (fun u ↦ (hbd u).2)).trans_eq (by field_simp [hC₀.ne'])
+
 /-- **Lions Two-Sided Spectral Equivalence & Condition Number Bound (Strengthened Cauchy--Schwarz)**
 via `fictitiousSpaceOp_spectral_sandwich` and `fictitiousSpaceOp_eigenvalue_mem_Icc`. -/
 theorem additiveSchwarz_conditionNumber_bound [Nontrivial V] (W : ι → Submodule ℝ V)
@@ -752,6 +789,7 @@ theorem additiveSchwarz_conditionNumber_bound [Nontrivial V] (W : ι → Submodu
       sSup ((fun u : V ↦ ⟪T u, u⟫_ℝ) '' Metric.sphere (0 : V) 1) /
         sInf ((fun u : V ↦ ⟪T u, u⟫_ℝ) '' Metric.sphere (0 : V) 1) ≤ C₀ ^ 2 * Λ :=
   exactSchwarz_spectral_of_cont W hC₀ hΛ hS (schwarzSumMap_norm_sq_le_of_scs W hE_scs hE_quad)
+
 /-- **Exact Additive Schwarz Spectral Equivalence & Condition Number Bound (Coloring)**. -/
 theorem additiveSchwarz_coloring_conditionNumber_bound [Nontrivial V] (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] {C₀ : ℝ} {n_c : ℕ} (hC₀ : 0 < C₀)
@@ -767,6 +805,7 @@ theorem additiveSchwarz_coloring_conditionNumber_bound [Nontrivial V] (W : ι �
         sInf ((fun u : V ↦ ⟪T u, u⟫_ℝ) '' Metric.sphere (0 : V) 1) ≤ C₀ ^ 2 * (n_c : ℝ) :=
   exactSchwarz_spectral_of_cont W hC₀ (Nat.cast_nonneg n_c) hS
     (schwarzSumMap_norm_sq_le_of_coloring W color horth)
+
 private lemma inexactAdditiveSchwarz_bounds_of_exact [Nontrivial V] (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] {B : ι → (V →L[ℝ] V)} {C₀ ω₀ ω₁ Λ : ℝ}
     (hC₀ : 0 < C₀) (hω₀ : 0 < ω₀) (hω₀₁ : ω₀ ≤ ω₁) (hB_sa : ∀ i : ι, IsSelfAdjoint (B i))
@@ -801,6 +840,7 @@ private lemma inexactAdditiveSchwarz_bounds_of_exact [Nontrivial V] (W : ι → 
     exact ⟨le_of_mul_le_mul_right hlo hu2, le_of_mul_le_mul_right hhi hu2⟩
   · exact (sphere_rayleigh_ratio_le_of_bounds (by positivity : 0 < ω₀ * C₀⁻¹ ^ 2)
       (fun u ↦ (hbd u).1) (fun u ↦ (hbd u).2)).trans_eq (by field_simp [hω₀.ne', hC₀.ne'])
+
 /-- **Inexact Additive Schwarz Spectral Equivalence & Condition Number Bound (SCS)**. -/
 theorem inexactAdditiveSchwarz_conditionNumber_bound [Nontrivial V] (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] {B : ι → (V →L[ℝ] V)} {C₀ ω₀ ω₁ Λ : ℝ} {E : Matrix ι ι ℝ}
@@ -819,6 +859,7 @@ theorem inexactAdditiveSchwarz_conditionNumber_bound [Nontrivial V] (W : ι → 
         sInf ((fun u : V ↦ ⟪T u, u⟫_ℝ) '' Metric.sphere (0 : V) 1) ≤ (ω₁ / ω₀) * C₀ ^ 2 * Λ :=
   inexactAdditiveSchwarz_bounds_of_exact W hC₀ hω₀ hω₀₁ hB_sa hB_spec
     (additiveSchwarz_conditionNumber_bound W hC₀ hΛ hS hE_scs hE_quad).2.1
+
 /-- **Inexact Additive Schwarz Spectral Equivalence & Condition Number Bound (Coloring)**. -/
 theorem inexactAdditiveSchwarz_coloring_conditionNumber_bound [Nontrivial V] (W : ι → Submodule ℝ V)
     [∀ i, CompleteSpace ↥(W i)] {B : ι → (V →L[ℝ] V)} {C₀ ω₀ ω₁ : ℝ} {n_c : ℕ} (hC₀ : 0 < C₀)
@@ -863,6 +904,7 @@ theorem tikhonovOp_apriori_sqrtRate (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_e
     have hs : 0 < Real.sqrt δ := Real.sqrt_pos.mpr hδ
     field_simp [hs.ne']; exact (Real.sq_sqrt hδ.le).symm
   linarith
+
 /-- **Optimal Higher-Source `O(δ^(2/3))` Convergence Rate** for `ContinuousLinearMap.tikhonovOp`
 under `x_exact = T.adjoint (T v)` with parameter choice `α = δ^(2/3)`. -/
 theorem tikhonovOp_higherSource_rate (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exact v : H₁} {δ : ℝ}
@@ -884,16 +926,20 @@ theorem tikhonovOp_higherSource_rate (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_
   have hmul : δ ^ ((1 : ℝ) / 3) * δ ^ ((2 : ℝ) / 3) = δ := by rw [← Real.rpow_add hδ]; norm_num
   exact htri.trans_eq (by
     rw [hsqrt]; dsimp only [α]; field_simp [(Real.rpow_pos_of_pos hδ _).ne']; linarith)
+
 /-- The Morozov discrepancy (residual norm) function `φ(α) = ‖T (T.tikhonovOp hα yδ) - yδ‖` over
 general `[RCLike 𝕜]`. -/
 noncomputable def morozovResidual (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α : ℝ} (hα : 0 < α) : ℝ :=
   ‖T (T.tikhonovOp hα yδ) - yδ‖
+
 /-- Definitional unfolding of `morozovResidual`. -/
 theorem morozovResidual_def (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α : ℝ} (hα : 0 < α) :
     morozovResidual T yδ hα = ‖T (T.tikhonovOp hα yδ) - yδ‖ := by rw [morozovResidual]
+
 /-- Nonnegativity of `morozovResidual`. -/
 theorem morozovResidual_nonneg (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α : ℝ} (hα : 0 < α) :
     0 ≤ morozovResidual T yδ hα := norm_nonneg _
+
 /-- Resolvent Lipschitz bound for the Morozov residual on `(0, ∞)` over `[RCLike 𝕜]`. -/
 theorem morozovResidual_lipschitz_bound (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α β : ℝ} (hα : 0 < α)
     (hβ : 0 < β) : |morozovResidual T yδ hα - morozovResidual T yδ hβ| ≤
@@ -926,6 +972,7 @@ theorem morozovResidual_lipschitz_bound (T : H₁ →L[𝕜] H₂) (yδ : H₂) 
     (by rw [sub_sub_sub_cancel_right, ← map_sub]; exact T.le_opNorm _)).trans
     ((mul_le_mul_of_nonneg_left (hdiff_bd.trans (mul_le_mul_of_nonneg_left hxβ
       (div_nonneg (abs_nonneg _) hα.le))) (norm_nonneg T)).trans_eq (by ring))
+
 /-- **Monotonicity of the Morozov Discrepancy Function**: `α ↦ ‖T (T.tikhonovOp hα yδ) - yδ‖` is
 nondecreasing on `(0, ∞)`. -/
 theorem morozovResidual_mono (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
@@ -940,6 +987,7 @@ theorem morozovResidual_mono (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α β : �
     linarith [mul_neg_of_pos_of_neg (sub_pos.mpr hlt) (sub_neg.mpr hneg)]
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     (by linarith [mul_le_mul_of_nonneg_left hnorm hα.le])
+
 /-- Small-`α` upper bound on the Morozov discrepancy. -/
 theorem morozovResidual_sq_le_small (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exact : H₁} {α δ : ℝ}
     (hα : 0 < α) (hnoise : ‖yδ - T x_exact‖ ≤ δ) :
@@ -949,6 +997,7 @@ theorem morozovResidual_sq_le_small (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_e
   have hnsq : ‖T x_exact - yδ‖ ^ 2 ≤ δ ^ 2 := norm_sub_rev (T x_exact) yδ ▸
     (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans hnoise)).mpr hnoise
   rw [morozovResidual_def]; linarith [mul_nonneg hα.le (sq_nonneg ‖T.tikhonovOp hα yδ‖)]
+
 /-- Large-`α` lower bound on the Morozov discrepancy. -/
 theorem morozovResidual_ge_large (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α : ℝ} (hα : 0 < α) :
     ‖yδ‖ - ‖T‖ * ‖yδ‖ / (2 * Real.sqrt α) ≤ morozovResidual T yδ hα := by
@@ -958,6 +1007,7 @@ theorem morozovResidual_ge_large (T : H₁ →L[𝕜] H₂) (yδ : H₂) {α : �
     (T.le_opNorm _).trans ((mul_le_mul_of_nonneg_left hx (norm_nonneg T)).trans_eq (by ring))
   have htri := norm_add_le (T (T.tikhonovOp hα yδ)) (yδ - T (T.tikhonovOp hα yδ))
   rw [add_sub_cancel, norm_sub_rev] at htri; rw [morozovResidual_def]; linarith
+
 /-- **Existence of a Morozov Discrepancy Parameter** over general `[RCLike 𝕜]`. -/
 theorem exists_morozov_parameter (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exact : H₁} {δ τ : ℝ}
     (hδ : 0 < δ) (hτ : 1 < τ) (hnoise : ‖yδ - T x_exact‖ ≤ δ) (hdisc : τ * δ < ‖yδ‖) :
@@ -997,6 +1047,7 @@ theorem exists_morozov_parameter (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exac
   obtain ⟨α, hα_mem, hα_eq⟩ := intermediate_value_Icc hα_le hf_cont ⟨hf_lo, hf_hi⟩
   exact ⟨α, lt_of_lt_of_le hα_lo hα_mem.1,
     by simpa only [f, lt_of_lt_of_le hα_lo hα_mem.1, ↓reduceDIte] using hα_eq⟩
+
 /-- **Morozov Discrepancy `O(√δ)` A Posteriori Convergence Rate** over general `[RCLike 𝕜]`. -/
 theorem morozov_error_sqrtRate (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exact : H₁} {w : H₂}
     {α δ τ : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hτ : 1 < τ)
@@ -1024,6 +1075,7 @@ theorem morozov_error_sqrtRate (T : H₁ →L[𝕜] H₂) {yδ : H₂} {x_exact 
   rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_mul (by positivity) δ]
   exact Real.sqrt_le_sqrt
     (by nlinarith [hid, hw, mul_le_mul_of_nonneg_right hdiff_T (norm_nonneg w)])
+
 /-- **Combined Hilbert-Space Tikhonov Regularization & Morozov Discrepancy Theorem** over
 general `[RCLike 𝕜]` (unique global minimizer for every `α > 0`, existence of a Morozov parameter
 `α_* > 0`, and `O(√δ)` convergence rate for every Morozov parameter). -/
@@ -1045,34 +1097,42 @@ end TikhonovMorozov
 section Witnesses
 private lemma inner_fin2 (x y : EuclideanSpace ℝ (Fin 2)) : ⟪x, y⟫_ℝ = x 0 * y 0 + x 1 * y 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, Fin.sum_univ_two, mul_comm]
+
 private lemma norm_sq_fin2 (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]; simp [Fin.sum_univ_two]
+
 private noncomputable def diagOpFin2 (d₀ d₁ : ℝ) : EuclideanSpace ℝ (Fin 2) →L[ℝ]
     EuclideanSpace ℝ (Fin 2) := LinearMap.toContinuousLinearMap
   { toFun := fun x ↦ WithLp.toLp 2 ![d₀ * x 0, d₁ * x 1]
     map_add' := fun x y ↦ by ext i; fin_cases i <;> simp <;> ring
     map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp <;> ring }
+
 private lemma diagOpFin2_isSelfAdjoint (d₀ d₁ : ℝ) : IsSelfAdjoint (diagOpFin2 d₀ d₁) :=
   ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mpr fun x y ↦ by
     rw [ContinuousLinearMap.coe_coe, inner_fin2, inner_fin2]
     change (d₀ * x 0) * y 0 + (d₁ * x 1) * y 1 = x 0 * (d₀ * y 0) + x 1 * (d₁ * y 1); ring
+
 private noncomputable def embedFin1ToFin2 : EuclideanSpace ℝ (Fin 1) →L[ℝ]
     EuclideanSpace ℝ (Fin 2) := LinearMap.toContinuousLinearMap
   { toFun := fun v ↦ WithLp.toLp 2 ![v 0, 0]
     map_add' := fun x y ↦ by ext i; fin_cases i <;> simp
     map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp }
+
 private noncomputable def embedCastSucc (ℓ : ℕ) : EuclideanSpace ℝ (Fin (ℓ + 2)) →L[ℝ]
     EuclideanSpace ℝ (Fin (ℓ + 3)) := LinearMap.toContinuousLinearMap
   { toFun := fun v ↦ WithLp.toLp 2 (Fin.snoc v 0)
     map_add' := fun _ _ ↦ by ext i; refine Fin.lastCases (by simp) (fun _ ↦ by simp) i
     map_smul' := fun _ _ ↦ by ext i; refine Fin.lastCases (by simp) (fun _ ↦ by simp) i }
+
 private lemma inner_embedCastSucc (ℓ : ℕ) (v w : EuclideanSpace ℝ (Fin (ℓ + 2))) :
     ⟪embedCastSucc ℓ v, embedCastSucc ℓ w⟫_ℝ = ⟪v, w⟫_ℝ := by
   simp [EuclideanSpace.inner_eq_star_dotProduct, embedCastSucc, dotProduct, Fin.sum_univ_castSucc]
+
 private lemma span_ne_bot_of_ne_zero {e : EuclideanSpace ℝ (Fin 2)} (he : e ≠ 0) :
     Submodule.span ℝ {e} ≠ ⊥ := fun h0 ↦ he <| by
   have h : e ∈ (⊥ : Submodule ℝ _) := h0 ▸ Submodule.subset_span (Set.mem_singleton e)
   simpa using h
+
 /-- Concrete non-vacuity witness for `mccormickRuge_twoGrid_energyContraction` inhabiting all
 hypotheses (including smoothing dissipation and non-degeneracy). -/
 theorem exists_mccormickRuge_twoGrid_witness :
@@ -1130,6 +1190,7 @@ theorem exists_mccormickRuge_twoGrid_witness :
   exact ⟨TG, M, Minv, 4 / 3, hP_ne, hS_ne, by norm_num, hadj, hM_right, hM_sa, hM_pos, hsmooth,
     hwap, by norm_num, by norm_num, fun ν hν u ↦ (mccormickRuge_twoGrid_energyContraction TG
       (by norm_num) hadj hM_right hM_sa hM_pos hsmooth hwap hν).2.2 u⟩
+
 /-- Concrete non-vacuity witness for `vCycle_uniform_energyContraction` inhabiting all hypotheses
 (including energy-adjointness, V-cycle dissipation, and non-degeneracy). -/
 theorem exists_vCycle_uniform_witness :
@@ -1178,6 +1239,7 @@ theorem exists_vCycle_uniform_witness :
       (H.level ℓ).energyNormSq_nonneg ((H.level ℓ).coarseProjection ((H.level ℓ).preSmoother u))]
   exact ⟨H, 1 / 3, by norm_num, hne, hadj, hdiss, by norm_num, by norm_num,
     (vCycle_uniform_energyContraction H (by norm_num) hadj hdiss).2.2⟩
+
 /-- Concrete non-vacuity witness for Lions's exact additive Schwarz bound on two non-orthogonal
 proper subspaces of `ℝ²`. -/
 theorem exists_additiveSchwarz_witness :
@@ -1257,9 +1319,11 @@ theorem exists_additiveSchwarz_witness :
   exact ⟨W, 2, Λ, E, by norm_num, hΛ, span_ne_bot_of_ne_zero he₀_ne, hW0_ne_top,
     span_ne_bot_of_ne_zero he₁_ne, hW1_ne_top, hnonorth, hS, hE_scs, hE_quad, hm.1, hm.2.1,
     hm.2.2.2⟩
+
 private noncomputable def fin2LocalSolvers :
     Fin 2 → (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) :=
   fun i ↦ if i = 0 then (1 / 2 : ℝ) • .id ℝ _ else (2 : ℝ) • .id ℝ _
+
 private lemma fin2LocalSolvers_props :
     fin2LocalSolvers 0 ≠ fin2LocalSolvers 1 ∧
     (∀ i, IsSelfAdjoint (fin2LocalSolvers i)) ∧
@@ -1276,6 +1340,7 @@ private lemma fin2LocalSolvers_props :
     split_ifs <;> simp only [smul_apply, ContinuousLinearMap.id_apply, real_inner_smul_left,
       real_inner_self_eq_norm_sq] <;>
       exact ⟨by linarith [sq_nonneg ‖w‖], by linarith [sq_nonneg ‖w‖]⟩⟩
+
 /-- Concrete non-vacuity witness for `inexactAdditiveSchwarz_conditionNumber_bound` with distinct
 local solvers on two non-orthogonal subspaces of `ℝ²`. -/
 theorem exists_inexactAdditiveSchwarz_witness :
@@ -1304,6 +1369,7 @@ theorem exists_inexactAdditiveSchwarz_witness :
     (by norm_num) (by norm_num) hB_sa hB_spec
   exact ⟨W, fin2LocalSolvers, C₀, 1 / 2, 2, Λ, E, hC₀, by norm_num, by norm_num, hΛ, hB_ne,
     hnonorth, hS, hE_scs, hE_quad, hB_sa, hB_spec, hm.1, hm.2.1, hm.2.2.2⟩
+
 /-- Concrete non-vacuity witness for `inexactAdditiveSchwarz_coloring_conditionNumber_bound` on
 two orthogonal coordinate subspaces of `ℝ²` with distinct local solvers. -/
 theorem exists_inexactAdditiveSchwarz_coloring_witness :
@@ -1356,6 +1422,7 @@ theorem exists_inexactAdditiveSchwarz_coloring_witness :
     hB_spec, hm.1, ?_, ?_⟩
   · simpa only [Nat.cast_one] using hm.2.1
   · simpa only [Nat.cast_one] using hm.2.2.2
+
 /-- Concrete non-vacuity witness for `tikhonovRegularizer_unique_morozovRate` on `ℝ²` inhabiting
 all hypotheses and all three conclusions (including the universal Morozov rate). -/
 theorem exists_tikhonov_morozov_witness :

@@ -1445,6 +1445,7 @@ theorem modelsMu0_of_modelsExists2 {M : TypeStructure} (hC : M.HasCombinators)
     · exact ⟨0, (hP_iff f 0).mpr fun h0 ↦ absurd h0 hEf⟩
   refine ⟨μ₀, fun f hf ↦ ?_⟩
   exact (hP_iff f (M.evalApp2 μ₀ f)).mp (hμ₀ f) ((hE_zero f).mpr hf)
+
 /-- Over `HasCombinators`, `HasArithOps`, and `ModelsQFIA`, $(\mu_0)$ implies Feferman's $(\mu)$
 via bounded primitive-recursive search below $\mu_0(f)$. -/
 theorem modelsMu_of_modelsMu0 {M : TypeStructure} (hC : M.HasCombinators) (hA : M.HasArithOps)
@@ -1461,20 +1462,24 @@ theorem modelsMu_of_modelsMu0 {M : TypeStructure} (hC : M.HasCombinators) (hA : 
   rw [hev]
   obtain ⟨_, hmin, hiff, _⟩ := opBddMin_spec hC hA hQF f (M.evalApp2 μ₀ f)
   exact ⟨hiff.mpr ⟨M.evalApp2 μ₀ f, le_rfl, hμ₀_zero⟩, hmin⟩
+
 /-- Over `IsRCA0Omega`, $(\exists^2) \leftrightarrow (\mu_0)$. -/
 theorem IsRCA0Omega.modelsExists2_iff_modelsMu0 {M : TypeStructure} (hRCA : M.IsRCA0Omega) :
     M.ModelsExists2 ↔ M.ModelsMu0 := by
   obtain ⟨hC, hA, _, hAC10, _⟩ := M.isRCA0Omega_iff.mp hRCA
   exact ⟨modelsMu0_of_modelsExists2 hC hA hAC10, ModelsMu0.modelsExists2 hC hA⟩
+
 /-- Over `IsRCA0Omega`, $(\mu_0) \leftrightarrow (\mu)$. -/
 theorem IsRCA0Omega.modelsMu0_iff_modelsMu {M : TypeStructure} (hRCA : M.IsRCA0Omega) :
     M.ModelsMu0 ↔ M.ModelsMu := by
   obtain ⟨hC, hA, hQF, _, _⟩ := M.isRCA0Omega_iff.mp hRCA
   exact ⟨modelsMu_of_modelsMu0 hC hA hQF, ModelsMu.modelsMu0⟩
+
 /-- Over `IsRCA0Omega`, $(\exists^2) \leftrightarrow (\mu)$. -/
 theorem IsRCA0Omega.modelsExists2_iff_modelsMu {M : TypeStructure} (hRCA : M.IsRCA0Omega) :
     M.ModelsExists2 ↔ M.ModelsMu :=
   hRCA.modelsExists2_iff_modelsMu0.trans hRCA.modelsMu0_iff_modelsMu
+
 /-- Over `IsRCA0Omega`, $(\exists^2)$, $(\mu_0)$, and $(\mu)$ are pairwise equivalent
 (Kohlenbach Proposition 3.9). -/
 theorem IsRCA0Omega.modelsExists2_tfae_modelsMu {M : TypeStructure} (hRCA : M.IsRCA0Omega) :

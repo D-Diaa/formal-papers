@@ -60,6 +60,7 @@ namespace TauCeti.PDE
 section SmoothBarrier
 
 private abbrev Amb (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Tang (n : ℕ) := EuclideanSpace ℝ (Fin (n - 1))
 
 /-- Smooth 1D bump used to regularize the boundary partition-of-unity denominator away from $0$. -/

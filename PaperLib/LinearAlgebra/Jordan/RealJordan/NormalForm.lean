@@ -50,8 +50,11 @@ namespace PaperLib.Matrix
 section RealJordanExistence
 
 private def ofRealVec {m : ℕ} (v : Fin m → ℝ) : Fin m → ℂ := fun r ↦ (v r : ℂ)
+
 private def reVec {m : ℕ} (u : Fin m → ℂ) : Fin m → ℝ := fun r ↦ (u r).re
+
 private def imVec {m : ℕ} (u : Fin m → ℂ) : Fin m → ℝ := fun r ↦ (u r).im
+
 private def conjVec {m : ℕ} (u : Fin m → ℂ) : Fin m → ℂ := fun r ↦ star (u r)
 
 private abbrev complexEnd {m : ℕ} (M : Matrix (Fin m) (Fin m) ℝ) : Module.End ℂ (Fin m → ℂ) :=
@@ -660,6 +663,7 @@ private lemma ext_realBlockSlice {blocks : Fin s → RealJordanBlockSpec}
 
 private lemma realBlockSlice_zero (k : Fin s) : realBlockSlice blocks 0 k = 0 := by
   ext i; simp [realBlockSlice_apply]
+
 private lemma realBlockSlice_add (x y : Fin (∑ k, (blocks k).dim) → ℝ) (k : Fin s) :
     realBlockSlice blocks (x + y) k = realBlockSlice blocks x k + realBlockSlice blocks y k := by
   ext i; simp [realBlockSlice_apply]
@@ -781,9 +785,11 @@ variable (x : Fin (∑ k, (blocks k).dim) → ℝ)
 @[simp] theorem realBlockExpansiveProj_idem :
     realBlockExpansiveProj blocks (realBlockExpansiveProj blocks x) =
       realBlockExpansiveProj blocks x := realBlockFilterProj_idem blocks _ x
+
 @[simp] theorem realBlockUnimodularProj_idem :
     realBlockUnimodularProj blocks (realBlockUnimodularProj blocks x) =
       realBlockUnimodularProj blocks x := realBlockFilterProj_idem blocks _ x
+
 @[simp] theorem realBlockContractiveProj_idem :
     realBlockContractiveProj blocks (realBlockContractiveProj blocks x) =
       realBlockContractiveProj blocks x := realBlockFilterProj_idem blocks _ x
@@ -791,18 +797,23 @@ variable (x : Fin (∑ k, (blocks k).dim) → ℝ)
 @[simp] theorem realBlockExpansiveProj_unimodularProj :
     realBlockExpansiveProj blocks (realBlockUnimodularProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ h.1.ne' h.2) x
+
 @[simp] theorem realBlockExpansiveProj_contractiveProj :
     realBlockExpansiveProj blocks (realBlockContractiveProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ not_lt.mpr h.1.le h.2) x
+
 @[simp] theorem realBlockUnimodularProj_expansiveProj :
     realBlockUnimodularProj blocks (realBlockExpansiveProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ h.2.ne' h.1) x
+
 @[simp] theorem realBlockUnimodularProj_contractiveProj :
     realBlockUnimodularProj blocks (realBlockContractiveProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ h.2.ne h.1) x
+
 @[simp] theorem realBlockContractiveProj_expansiveProj :
     realBlockContractiveProj blocks (realBlockExpansiveProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ not_lt.mpr h.2.le h.1) x
+
 @[simp] theorem realBlockContractiveProj_unimodularProj :
     realBlockContractiveProj blocks (realBlockUnimodularProj blocks x) = 0 :=
   realBlockFilterProj_comp_eq_zero blocks (fun _ h ↦ h.1.ne h.2) x

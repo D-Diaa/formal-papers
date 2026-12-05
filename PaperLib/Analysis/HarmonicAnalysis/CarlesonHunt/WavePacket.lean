@@ -241,13 +241,20 @@ def freqLeftCenter (P : Tile) : ℝ := dyadicCenter (-P.k - 1) (2 * P.m)
 def weight (N : ℕ) (P : Tile) (x : ℝ) : ℝ := bumpWeight N P.k P.spatialCenter x
 
 @[simp] lemma spatialInt_eq (P : Tile) : P.spatialInt = dyadicInt P.k P.n := by rfl
+
 @[simp] lemma spatialCenter_eq (P : Tile) : P.spatialCenter = dyadicCenter P.k P.n := by rfl
+
 @[simp] lemma spatialLen_eq (P : Tile) : P.spatialLen = (2 : ℝ) ^ P.k := by rfl
+
 @[simp] lemma freqInt_eq (P : Tile) : P.freqInt = dyadicInt (-P.k) P.m := by rfl
+
 @[simp] lemma freqLeft_eq (P : Tile) : P.freqLeft = dyadicInt (-P.k - 1) (2 * P.m) := by rfl
+
 @[simp] lemma freqRight_eq (P : Tile) : P.freqRight = dyadicInt (-P.k - 1) (2 * P.m + 1) := by rfl
+
 @[simp] lemma freqLeftCenter_eq (P : Tile) :
     P.freqLeftCenter = dyadicCenter (-P.k - 1) (2 * P.m) := by rfl
+
 @[simp] lemma weight_eq (N : ℕ) (P : Tile) (x : ℝ) :
     P.weight N x = bumpWeight N P.k P.spatialCenter x := by rfl
 

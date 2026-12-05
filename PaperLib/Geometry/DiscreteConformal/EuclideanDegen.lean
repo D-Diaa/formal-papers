@@ -60,8 +60,11 @@ open scoped Topology ContDiff
 /-! ### `Fin 3` Arithmetic Helpers -/
 
 private lemma fin3_add_one_add_one (k : Fin 3) : k + 1 + 1 = k + 2 := by fin_cases k <;> rfl
+
 private lemma fin3_add_one_add_two (k : Fin 3) : k + 1 + 2 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_one (k : Fin 3) : k + 2 + 1 = k := by fin_cases k <;> rfl
+
 private lemma fin3_add_two_add_two (k : Fin 3) : k + 2 + 2 = k + 1 := by fin_cases k <;> rfl
 
 private lemma fin3_triple_eq {a b c : Fin 3} (h1 : b ≠ a) (h2 : c ≠ a) (h3 : b ≠ c) :

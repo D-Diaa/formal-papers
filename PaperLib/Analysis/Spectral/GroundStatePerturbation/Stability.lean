@@ -46,19 +46,24 @@ section PerturbationStability
 omit [CompleteSpace H] in
 private lemma norm_sq_eq_norm_inner_self (x : H) : ‖x‖ ^ 2 = ‖⟪x, x⟫_ℂ‖ := by
   simp [inner_self_eq_norm_sq_to_K]
+
 omit [CompleteSpace H] in
 private lemma re_inner_le_mul_norm (x y : H) : (⟪x, y⟫_ℂ).re ≤ ‖x‖ * ‖y‖ :=
   (le_abs_self _).trans ((Complex.abs_re_le_norm _).trans (norm_inner_le_norm x y))
+
 omit [CompleteSpace H] in
 private lemma neg_mul_norm_le_re_inner (x y : H) : -(‖x‖ * ‖y‖) ≤ (⟪x, y⟫_ℂ).re := by
   have h := (Complex.abs_re_le_norm _).trans (norm_inner_le_norm x y); linarith [(abs_le.mp h).1]
+
 omit [CompleteSpace H] in
 private lemma re_inner_smul_self (c : ℝ) (x : H) : (⟪x, (c : ℂ) • x⟫_ℂ).re = c * ‖x‖ ^ 2 := by
   rw [inner_smul_right, Complex.re_ofReal_mul, ← RCLike.re_to_complex,
     ← InnerProductSpace.norm_sq_eq_re_inner]
+
 omit [CompleteSpace H] in
 private lemma re_ofReal_mul_inner_self (c : ℝ) (x : H) :
     ((c : ℂ) * ⟪x, x⟫_ℂ).re = c * ‖x‖ ^ 2 := by rw [← inner_smul_right, re_inner_smul_self]
+
 private lemma clm_inner_symm {B : H →L[ℂ] H} (hB : IsSelfAdjoint B) (x y : H) :
     ⟪B x, y⟫_ℂ = ⟪x, B y⟫_ℂ := hB.isSymmetric x y
 

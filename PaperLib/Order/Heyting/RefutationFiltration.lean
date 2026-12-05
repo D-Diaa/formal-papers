@@ -37,9 +37,11 @@ variable {P α : Type*} [Preorder P]
 private lemma ext_ofDual_upperSet_iff {Q : Type*} [LE Q] {U V : OrderDual (UpperSet Q)} :
     U = V ↔ ∀ q : Q, q ∈ (OrderDual.ofDual U : UpperSet Q) ↔
       q ∈ (OrderDual.ofDual V : UpperSet Q) := OrderDual.ofDual_inj.symm.trans SetLike.ext_iff
+
 private lemma mem_ofDual_inf_upperSet_iff {Q : Type*} [LE Q] (U V : OrderDual (UpperSet Q))
     (q : Q) : q ∈ (OrderDual.ofDual (U ⊓ V) : UpperSet Q) ↔
       q ∈ (OrderDual.ofDual U : UpperSet Q) ∧ q ∈ (OrderDual.ofDual V : UpperSet Q) := Iff.rfl
+
 private lemma mem_ofDual_sup_upperSet_iff {Q : Type*} [LE Q] (U V : OrderDual (UpperSet Q))
     (q : Q) : q ∈ (OrderDual.ofDual (U ⊔ V) : UpperSet Q) ↔
       q ∈ (OrderDual.ofDual U : UpperSet Q) ∨ q ∈ (OrderDual.ofDual V : UpperSet Q) := Iff.rfl

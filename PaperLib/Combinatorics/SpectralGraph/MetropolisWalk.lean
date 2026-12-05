@@ -838,6 +838,7 @@ end MetropolisMatrix
 section Witnesses
 
 private lemma degree_pathGraph_three_zero : (pathGraph 3).degree 0 = 1 := by decide
+
 private lemma degree_pathGraph_three_one : (pathGraph 3).degree 1 = 2 := by decide
 
 /-- On `pathGraph 3`, `walkMatrix` is not symmetric (`P₁₀ = 1/2 ≠ 1 = P₀₁`). -/

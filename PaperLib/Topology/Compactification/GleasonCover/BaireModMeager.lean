@@ -122,9 +122,11 @@ instance instFunLike : FunLike (BoundedBorelFun X) X ℝ where
 @[simp] lemma coe_mk (f : X → ℝ) (hm hb) : ((⟨f, hm, hb⟩ : BoundedBorelFun X) : X → ℝ) = f := rfl
 
 lemma measurable (f : BoundedBorelFun X) : Measurable (f : X → ℝ) := f.measurable'
+
 lemma bounded (f : BoundedBorelFun X) : ∃ C : ℝ, ∀ x : X, |f x| ≤ C := f.bounded'
 
 instance instZero : Zero (BoundedBorelFun X) := ⟨⟨0, measurable_const, 0, fun _ ↦ by simp⟩⟩
+
 instance instOne : One (BoundedBorelFun X) := ⟨⟨1, measurable_const, 1, fun _ ↦ by simp⟩⟩
 
 instance instAdd : Add (BoundedBorelFun X) where
@@ -161,12 +163,19 @@ instance instMin : Min (BoundedBorelFun X) where
     ⟨max Cf Cg, fun x ↦ abs_min_le_max_abs_abs.trans (max_le_max (hCf x) (hCg x))⟩⟩
 
 @[simp] lemma zero_apply (x : X) : (0 : BoundedBorelFun X) x = 0 := rfl
+
 @[simp] lemma one_apply (x : X) : (1 : BoundedBorelFun X) x = 1 := rfl
+
 @[simp] lemma add_apply (f g : BoundedBorelFun X) (x : X) : (f + g) x = f x + g x := rfl
+
 @[simp] lemma neg_apply (f : BoundedBorelFun X) (x : X) : (-f) x = -f x := rfl
+
 @[simp] lemma sub_apply (f g : BoundedBorelFun X) (x : X) : (f - g) x = f x - g x := rfl
+
 @[simp] lemma smul_apply (c : ℝ) (f : BoundedBorelFun X) (x : X) : (c • f) x = c * f x := rfl
+
 @[simp] lemma sup_apply (f g : BoundedBorelFun X) (x : X) : (f ⊔ g) x = max (f x) (g x) := rfl
+
 @[simp] lemma inf_apply (f g : BoundedBorelFun X) (x : X) : (f ⊓ g) x = min (f x) (g x) := rfl
 
 instance instAddCommGroup : AddCommGroup (BoundedBorelFun X) where
@@ -260,29 +269,43 @@ theorem mk_eq_mk {f g : BoundedBorelFun X} :
     mk f = mk g ↔ (f : X → ℝ) =ᵇ (g : X → ℝ) := Quotient.eq
 
 instance instZero : Zero (BaireModMeager X) := ⟨mk 0⟩
+
 instance instOne : One (BaireModMeager X) := ⟨mk 1⟩
+
 instance instAdd : Add (BaireModMeager X) :=
   ⟨Quotient.map₂ (· + ·) fun _ _ hf _ _ hg ↦ hf.add hg⟩
+
 instance instNeg : Neg (BaireModMeager X) :=
   ⟨Quotient.map (- ·) fun _ _ hf ↦ hf.neg⟩
+
 instance instSub : Sub (BaireModMeager X) :=
   ⟨Quotient.map₂ (· - ·) fun _ _ hf _ _ hg ↦ hf.sub hg⟩
+
 instance instSMulReal : SMul ℝ (BaireModMeager X) :=
   ⟨fun c ↦ Quotient.map (c • ·) fun _ _ hf ↦ hf.const_smul c⟩
+
 instance instMax : Max (BaireModMeager X) :=
   ⟨Quotient.map₂ (· ⊔ ·) fun _ _ hf _ _ hg ↦ by
     filter_upwards [hf, hg] with _ hx hy; simp [hx, hy]⟩
+
 instance instMin : Min (BaireModMeager X) :=
   ⟨Quotient.map₂ (· ⊓ ·) fun _ _ hf _ _ hg ↦ by
     filter_upwards [hf, hg] with _ hx hy; simp [hx, hy]⟩
 
 @[simp] lemma mk_zero : mk (0 : BoundedBorelFun X) = 0 := rfl
+
 @[simp] lemma mk_one : mk (1 : BoundedBorelFun X) = 1 := rfl
+
 @[simp] lemma mk_add (f g : BoundedBorelFun X) : mk (f + g) = mk f + mk g := rfl
+
 @[simp] lemma mk_neg (f : BoundedBorelFun X) : mk (-f) = -mk f := rfl
+
 @[simp] lemma mk_sub (f g : BoundedBorelFun X) : mk (f - g) = mk f - mk g := rfl
+
 @[simp] lemma mk_smul (c : ℝ) (f : BoundedBorelFun X) : mk (c • f) = c • mk f := rfl
+
 @[simp] lemma mk_sup (f g : BoundedBorelFun X) : mk (f ⊔ g) = mk f ⊔ mk g := rfl
+
 @[simp] lemma mk_inf (f g : BoundedBorelFun X) : mk (f ⊓ g) = mk f ⊓ mk g := rfl
 
 instance instAddCommGroup : AddCommGroup (BaireModMeager X) where
@@ -527,9 +550,12 @@ variable (X : Type*) [TopologicalSpace X] [CompactSpace X] [BaireSpace X]
 
 lemma ofContinuousMap_apply (f : C(X, ℝ)) :
     ofContinuousMap X f = mk f.toBoundedBorelFun := rfl
+
 @[simp] lemma ofContinuousMap_one : ofContinuousMap X 1 = 1 := rfl
+
 @[simp] lemma ofContinuousMap_sup (f g : C(X, ℝ)) :
     ofContinuousMap X (f ⊔ g) = ofContinuousMap X f ⊔ ofContinuousMap X g := rfl
+
 @[simp] lemma ofContinuousMap_inf (f g : C(X, ℝ)) :
     ofContinuousMap X (f ⊓ g) = ofContinuousMap X f ⊓ ofContinuousMap X g := rfl
 end OfContinuousSimp

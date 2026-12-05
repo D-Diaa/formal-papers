@@ -56,14 +56,17 @@ private lemma norm_inv_smul_unit {F : Type*} [NormedAddCommGroup F] [NormedSpace
     {v : F} (hv : v ≠ 0) : ‖‖v‖⁻¹ • v‖ = 1 := by
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg v)),
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)]
+
 private noncomputable def unitOfNeZero {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {v : F} (hv : v ≠ 0) : Metric.sphere (0 : F) 1 :=
   ⟨‖v‖⁻¹ • v, by rw [Metric.mem_sphere, dist_zero_right, norm_inv_smul_unit hv]⟩
+
 private lemma add_half_dir_mem_ball {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {x y : F} {r : ℝ} (hr : 0 < r) (hy : y ≠ 0) : x + (r / (2 * ‖y‖)) • y ∈ Metric.ball x r := by
   rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
     abs_of_pos (div_pos hr (mul_pos two_pos (norm_pos_iff.mpr hy))),
     div_mul_eq_mul_div, mul_div_mul_right _ _ (norm_ne_zero_iff.mpr hy)]; linarith
+
 private lemma nonpos_of_forall_add_mul_le {a b c t₀ : ℝ}
     (h : ∀ t : ℝ, t₀ ≤ t → a + t * b ≤ c) : b ≤ 0 := by
   by_contra hpos; push Not at hpos
@@ -71,24 +74,30 @@ private lemma nonpos_of_forall_add_mul_le {a b c t₀ : ℝ}
   have h2 := mul_le_mul_of_nonneg_right (le_max_right t₀ ((c - a) / b + 1)) hpos.le
   have h3 : ((c - a) / b + 1) * b = c - a + b := by field_simp [hpos.ne']
   linarith
+
 private lemma smul_mem_interior_properCone {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {C : ProperCone ℝ F} {x : F} {c : ℝ} (hc : 0 < c) (hx : x ∈ interior (C : Set F)) :
     c • x ∈ interior (C : Set F) :=
   interior_maximal (by rintro _ ⟨z, hz, rfl⟩; exact C.smul_mem (interior_subset hz) hc.le)
     ((Homeomorph.smulOfNeZero c hc.ne').isOpenMap _ isOpen_interior) ⟨x, hx, rfl⟩
+
 private lemma add_mem_interior_properCone {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {C : ProperCone ℝ F} {x y : F} (hx : x ∈ C) (hy : y ∈ interior (C : Set F)) :
     x + y ∈ interior (C : Set F) :=
   interior_maximal (by rintro _ ⟨z, hz, rfl⟩; exact C.add_mem hx (interior_subset hz))
     (isOpen_interior.vadd x) ⟨y, hy, rfl⟩
+
 private lemma unit_mem_cone_inter_sphere {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {C : ProperCone ℝ F} {y : F} (hy : y ∈ C) (hy0 : y ≠ 0) :
     (unitOfNeZero hy0 : F) ∈ (C : Set F) ∩ Metric.sphere (0 : F) 1 :=
   ⟨C.smul_mem hy (inv_nonneg.mpr (norm_nonneg y)), (unitOfNeZero hy0).2⟩
+
 private lemma continuous_inner_right {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (v : F) : Continuous fun y : F ↦ ⟪y, v⟫ := continuous_id.inner continuous_const
+
 private lemma continuous_inner_left {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (x : F) : Continuous fun y : F ↦ ⟪x, y⟫ := continuous_const.inner continuous_id
+
 private lemma exists_nonzero_mem_interior {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [Nontrivial F] {S : Set F} (hS : (interior S).Nonempty) : ∃ x ∈ interior S, x ≠ 0 := by
   obtain ⟨p, hp⟩ := hS; by_cases hp0 : p = 0
@@ -108,8 +117,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 of a proper cone `C`. -/
 noncomputable def polarCone (C : ProperCone ℝ E) : ProperCone ℝ E :=
   (ProperCone.innerDual (C : Set E)).comap (-ContinuousLinearMap.id ℝ E)
+
 theorem polarCone_def (C : ProperCone ℝ E) :
     polarCone C = (ProperCone.innerDual (C : Set E)).comap (-ContinuousLinearMap.id ℝ E) := rfl
+
 @[simp, grind =] theorem mem_polarCone {C : ProperCone ℝ E} {x : E} :
     x ∈ polarCone C ↔ ∀ y ∈ C, ⟪x, y⟫ ≤ 0 := by
   simp only [polarCone_def, ProperCone.mem_comap, neg_apply, ContinuousLinearMap.id_apply,
@@ -149,12 +160,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The open spherical domain $\Omega_C = \{u \in S_E \mid u \in \mathrm{int}\, C\}$ of `C`. -/
 def omegaCone (C : ProperCone ℝ E) : Set (Metric.sphere (0 : E) 1) :=
   {u | u.1 ∈ interior (C : Set E)}
+
 theorem omegaCone_def (C : ProperCone ℝ E) :
     omegaCone C = {u : Metric.sphere (0 : E) 1 | u.1 ∈ interior (C : Set E)} := rfl
+
 @[simp, grind =] theorem mem_omegaCone {C : ProperCone ℝ E} {u : Metric.sphere (0 : E) 1} :
     u ∈ omegaCone C ↔ u.1 ∈ interior (C : Set E) := Iff.rfl
+
 theorem isOpen_omegaCone (C : ProperCone ℝ E) : IsOpen (omegaCone C) :=
   isOpen_interior.preimage continuous_subtype_val
+
 private lemma unit_mem_omegaCone {C : ProperCone ℝ E} {x : E} (hx : x ∈ interior (C : Set E))
     (hx0 : x ≠ 0) : unitOfNeZero hx0 ∈ omegaCone C :=
   smul_mem_interior_properCone (inv_pos.mpr (norm_pos_iff.mpr hx0)) hx
@@ -190,12 +205,16 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 C^\circ\}$. -/
 def omegaDualCone (C : ProperCone ℝ E) : Set (Metric.sphere (0 : E) 1) :=
   {u | u.1 ∈ interior (polarCone C : Set E)}
+
 theorem omegaDualCone_def (C : ProperCone ℝ E) :
     omegaDualCone C = {u : Metric.sphere (0 : E) 1 | u.1 ∈ interior (polarCone C : Set E)} := rfl
+
 @[simp, grind =] theorem mem_omegaDualCone {C : ProperCone ℝ E} {u : Metric.sphere (0 : E) 1} :
     u ∈ omegaDualCone C ↔ u.1 ∈ interior (polarCone C : Set E) := Iff.rfl
+
 theorem omegaDualCone_eq_omegaCone_polarCone (C : ProperCone ℝ E) :
     omegaDualCone C = omegaCone (polarCone C) := rfl
+
 theorem isOpen_omegaDualCone (C : ProperCone ℝ E) : IsOpen (omegaDualCone C) :=
   isOpen_interior.preimage continuous_subtype_val
 
@@ -357,30 +376,40 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The cone slice $C(t) = \{y \in C \mid \langle y, v \rangle = t\}$ at height `t` along `v`. -/
 def coneSlice (C : ProperCone ℝ E) (v : E) (t : ℝ) : Set E := {y ∈ (C : Set E) | ⟪y, v⟫ = t}
+
 /-- The cone cap $C^-(t) = \{y \in C \mid \langle y, v \rangle \le t\}$ below height `t`. -/
 def coneCap (C : ProperCone ℝ E) (v : E) (t : ℝ) : Set E := {y ∈ (C : Set E) | ⟪y, v⟫ ≤ t}
+
 theorem coneSlice_def (C : ProperCone ℝ E) (v : E) (t : ℝ) :
     coneSlice C v t = {y ∈ (C : Set E) | ⟪y, v⟫ = t} := rfl
+
 theorem coneCap_def (C : ProperCone ℝ E) (v : E) (t : ℝ) :
     coneCap C v t = {y ∈ (C : Set E) | ⟪y, v⟫ ≤ t} := rfl
+
 @[simp, grind =] theorem mem_coneSlice {C : ProperCone ℝ E} {v : E} {t : ℝ} {y : E} :
     y ∈ coneSlice C v t ↔ y ∈ C ∧ ⟪y, v⟫ = t := Iff.rfl
+
 @[simp, grind =] theorem mem_coneCap {C : ProperCone ℝ E} {v : E} {t : ℝ} {y : E} :
     y ∈ coneCap C v t ↔ y ∈ C ∧ ⟪y, v⟫ ≤ t := Iff.rfl
+
 theorem coneSlice_subset_coneCap (C : ProperCone ℝ E) (v : E) (t : ℝ) :
     coneSlice C v t ⊆ coneCap C v t := fun _ hy ↦ ⟨hy.1, hy.2.le⟩
+
 theorem convex_coneSlice (C : ProperCone ℝ E) (v : E) (t : ℝ) : Convex ℝ (coneSlice C v t) :=
   fun _ hx _ hy _ _ ha hb hab ↦ ⟨C.convex hx.1 hy.1 ha hb hab, by
     rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, hx.2, hy.2]
     linear_combination t * hab⟩
+
 theorem convex_coneCap (C : ProperCone ℝ E) (v : E) (t : ℝ) : Convex ℝ (coneCap C v t) :=
   fun x hx y hy a b ha hb hab ↦ ⟨C.convex hx.1 hy.1 ha hb hab, by
     rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
     calc a * ⟪x, v⟫ + b * ⟪y, v⟫ ≤ a * t + b * t :=
           add_le_add (mul_le_mul_of_nonneg_left hx.2 ha) (mul_le_mul_of_nonneg_left hy.2 hb)
       _ = t := by rw [← add_mul, hab, one_mul]⟩
+
 theorem isClosed_coneSlice (C : ProperCone ℝ E) (v : E) (t : ℝ) : IsClosed (coneSlice C v t) :=
   C.isClosed.inter (isClosed_eq (continuous_inner_right v) continuous_const)
+
 theorem isClosed_coneCap (C : ProperCone ℝ E) (v : E) (t : ℝ) : IsClosed (coneCap C v t) :=
   C.isClosed.inter (isClosed_le (continuous_inner_right v) continuous_const)
 
@@ -431,9 +460,11 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
 closed under scalar multiplication by every `r ≥ 1`. -/
 def IsPseudoCone (K : Set E) : Prop :=
   K.Nonempty ∧ IsClosed K ∧ Convex ℝ K ∧ (0 : E) ∉ K ∧ ∀ y ∈ K, ∀ r : ℝ, 1 ≤ r → r • y ∈ K
+
 theorem isPseudoCone_def (K : Set E) :
     IsPseudoCone K = (K.Nonempty ∧ IsClosed K ∧ Convex ℝ K ∧ (0 : E) ∉ K ∧
       ∀ y ∈ K, ∀ r : ℝ, 1 ≤ r → r • y ∈ K) := rfl
+
 theorem isPseudoCone_iff {K : Set E} :
     IsPseudoCone K ↔ K.Nonempty ∧ IsClosed K ∧ Convex ℝ K ∧ (0 : E) ∉ K ∧
       ∀ y ∈ K, ∀ r : ℝ, 1 ≤ r → r • y ∈ K := Iff.rfl
@@ -442,26 +473,39 @@ theorem isPseudoCone_iff {K : Set E} :
 `C`. -/
 def IsCPseudoCone (C : ProperCone ℝ E) (K : Set E) : Prop :=
   IsPseudoCone K ∧ Set.recessionCone ℝ K = (C : PointedCone ℝ E)
+
 theorem isCPseudoCone_def (C : ProperCone ℝ E) (K : Set E) :
     IsCPseudoCone C K = (IsPseudoCone K ∧ Set.recessionCone ℝ K = (C : PointedCone ℝ E)) := rfl
+
 theorem isCPseudoCone_iff {C : ProperCone ℝ E} {K : Set E} :
     IsCPseudoCone C K ↔ IsPseudoCone K ∧ Set.recessionCone ℝ K = (C : PointedCone ℝ E) := Iff.rfl
+
 theorem IsPseudoCone.nonempty {K : Set E} (hK : IsPseudoCone K) : K.Nonempty := hK.1
+
 theorem IsPseudoCone.isClosed {K : Set E} (hK : IsPseudoCone K) : IsClosed K := hK.2.1
+
 theorem IsPseudoCone.convex {K : Set E} (hK : IsPseudoCone K) : Convex ℝ K := hK.2.2.1
+
 theorem IsPseudoCone.zero_notMem {K : Set E} (hK : IsPseudoCone K) : (0 : E) ∉ K := hK.2.2.2.1
+
 theorem IsPseudoCone.smul_mem_of_one_le {K : Set E} (hK : IsPseudoCone K) {y : E} (hy : y ∈ K)
     {r : ℝ} (hr : 1 ≤ r) : r • y ∈ K := hK.2.2.2.2 y hy r hr
+
 theorem IsCPseudoCone.isPseudoCone {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     IsPseudoCone K := hK.1
+
 theorem IsCPseudoCone.recessionCone_eq {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     Set.recessionCone ℝ K = (C : PointedCone ℝ E) := hK.2
+
 theorem IsCPseudoCone.nonempty {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     K.Nonempty := hK.1.1
+
 theorem IsCPseudoCone.isClosed {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     IsClosed K := hK.1.2.1
+
 theorem IsCPseudoCone.convex {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     Convex ℝ K := hK.1.2.2.1
+
 theorem IsCPseudoCone.zero_notMem {C : ProperCone ℝ E} {K : Set E} (hK : IsCPseudoCone C K) :
     (0 : E) ∉ K := hK.1.2.2.2.1
 
@@ -479,9 +523,12 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The distance from the origin to `K`: $b(K) = \inf_{y \in K} \|y\|$. -/
 noncomputable def pseudoConeDist (K : Set E) : ℝ := sInf (norm '' K)
+
 theorem pseudoConeDist_def (K : Set E) : pseudoConeDist K = sInf (norm '' K) := rfl
+
 theorem pseudoConeDist_le_norm {K : Set E} {y : E} (hy : y ∈ K) : pseudoConeDist K ≤ ‖y‖ :=
   csInf_le ⟨0, fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _⟩ ⟨y, hy, rfl⟩
+
 theorem pseudoConeDist_nonneg (K : Set E) : 0 ≤ pseudoConeDist K :=
   Real.sInf_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _
 
@@ -590,12 +637,16 @@ theorem IsCPseudoCone.exists_coneCap_nonempty [FiniteDimensional ℝ E] {C : Pro
 /-- The **copolar** $K^\circ = \{x \in E \mid \forall y \in K,\, \langle x, y \rangle \le -1\}$ of
 a set `K`. -/
 def copolar (K : Set E) : Set E := {x : E | ∀ y ∈ K, ⟪x, y⟫ ≤ -1}
+
 theorem copolar_def (K : Set E) : copolar K = {x : E | ∀ y ∈ K, ⟪x, y⟫ ≤ -1} := rfl
+
 @[simp, grind =] theorem mem_copolar {K : Set E} {x : E} : x ∈ copolar K ↔ ∀ y ∈ K, ⟪x, y⟫ ≤ -1 :=
   Iff.rfl
+
 theorem isClosed_copolar (K : Set E) : IsClosed (copolar K) := by
   rw [show copolar K = ⋂ y ∈ K, {x : E | ⟪x, y⟫ ≤ -1} by ext; simp]
   exact isClosed_biInter fun y _ ↦ isClosed_le (continuous_inner_right y) continuous_const
+
 theorem convex_copolar (K : Set E) : Convex ℝ (copolar K) := fun _ hx _ hz _ _ ha hb hab y hy ↦ by
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]; nlinarith [hx y hy, hz y hy]
 
@@ -669,22 +720,31 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The **support function** $h_K(x) = \sup_{y \in K} \langle x, y \rangle$ of `K`. -/
 noncomputable def pseudoSupportFun (K : Set E) (x : E) : ℝ := sSup ((fun y ↦ ⟪x, y⟫) '' K)
+
 /-- The **unsigned support function** $\overline{h}_K(x) = -h_K(x)$ of `K`. -/
 noncomputable def absPseudoSupportFun (K : Set E) (x : E) : ℝ := -pseudoSupportFun K x
+
 /-- The **supporting hyperplane** $H(K, u) = \{y \in E \mid \langle y, u \rangle = h_K(u)\}$. -/
 def pseudoSupportHyperplane (K : Set E) (u : E) : Set E := {y : E | ⟪y, u⟫ = pseudoSupportFun K u}
+
 /-- The **supporting halfspace** $H^-(K, u) = \{y \in E \mid \langle y, u \rangle \le h_K(u)\}$. -/
 def pseudoSupportHalfspace (K : Set E) (u : E) : Set E := {y : E | ⟪y, u⟫ ≤ pseudoSupportFun K u}
+
 theorem pseudoSupportFun_def (K : Set E) (x : E) :
     pseudoSupportFun K x = sSup ((fun y ↦ ⟪x, y⟫) '' K) := rfl
+
 theorem absPseudoSupportFun_def (K : Set E) (x : E) :
     absPseudoSupportFun K x = -pseudoSupportFun K x := rfl
+
 theorem pseudoSupportHyperplane_def (K : Set E) (u : E) :
     pseudoSupportHyperplane K u = {y : E | ⟪y, u⟫ = pseudoSupportFun K u} := rfl
+
 theorem pseudoSupportHalfspace_def (K : Set E) (u : E) :
     pseudoSupportHalfspace K u = {y : E | ⟪y, u⟫ ≤ pseudoSupportFun K u} := rfl
+
 @[simp, grind =] theorem mem_pseudoSupportHyperplane {K : Set E} {u y : E} :
     y ∈ pseudoSupportHyperplane K u ↔ ⟪y, u⟫ = pseudoSupportFun K u := Iff.rfl
+
 @[simp, grind =] theorem mem_pseudoSupportHalfspace {K : Set E} {u y : E} :
     y ∈ pseudoSupportHalfspace K u ↔ ⟪y, u⟫ ≤ pseudoSupportFun K u := Iff.rfl
 
@@ -713,6 +773,7 @@ theorem pseudoSupportFun_set_smul (K : Set E) {c : ℝ} (hc : 0 < c) (x : E) :
 theorem absPseudoSupportFun_smul_right (K : Set E) {c : ℝ} (hc : 0 < c) (x : E) :
     absPseudoSupportFun K (c • x) = c * absPseudoSupportFun K x := by
   rw [absPseudoSupportFun_def, absPseudoSupportFun_def, pseudoSupportFun_smul_right K hc x, mul_neg]
+
 theorem absPseudoSupportFun_set_smul (K : Set E) {c : ℝ} (hc : 0 < c) (x : E) :
     absPseudoSupportFun (c • K) x = c * absPseudoSupportFun K x := by
   rw [absPseudoSupportFun_def, absPseudoSupportFun_def, pseudoSupportFun_set_smul K hc x, mul_neg]
@@ -727,20 +788,24 @@ theorem bddAbove_inner_image_of_mem_polarCone {C : ProperCone ℝ E} {K : Set E}
     (hKC : K ⊆ (C : Set E)) {x : E} (hx : x ∈ polarCone C) :
     BddAbove ((fun y ↦ ⟪x, y⟫) '' K) :=
   ⟨0, by rintro _ ⟨y, hy, rfl⟩; exact mem_polarCone.mp hx y (hKC hy)⟩
+
 theorem inner_le_pseudoSupportFun {C : ProperCone ℝ E} {K : Set E}
     (hKC : K ⊆ (C : Set E)) {x : E} (hx : x ∈ polarCone C) {y : E} (hy : y ∈ K) :
     ⟪x, y⟫ ≤ pseudoSupportFun K x :=
   le_csSup (bddAbove_inner_image_of_mem_polarCone hKC hx) ⟨y, hy, rfl⟩
+
 theorem pseudoSupportFun_le_iff {C : ProperCone ℝ E} {K : Set E} (hne : K.Nonempty)
     (hKC : K ⊆ (C : Set E)) {x : E} (hx : x ∈ polarCone C) {a : ℝ} :
     pseudoSupportFun K x ≤ a ↔ ∀ y ∈ K, ⟪x, y⟫ ≤ a :=
   ⟨fun h y hy ↦ (inner_le_pseudoSupportFun hKC hx hy).trans h,
     fun h ↦ csSup_le (hne.image _) (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)⟩
+
 theorem pseudoSupportFun_nonpos {C : ProperCone ℝ E} {K : Set E} (hKC : K ⊆ (C : Set E))
     {x : E} (hx : x ∈ polarCone C) : pseudoSupportFun K x ≤ 0 := by
   rcases K.eq_empty_or_nonempty with rfl | hne
   · simp [pseudoSupportFun_def]
   · exact (pseudoSupportFun_le_iff hne hKC hx).mpr fun y hy ↦ mem_polarCone.mp hx y (hKC hy)
+
 theorem absPseudoSupportFun_nonneg {C : ProperCone ℝ E} {K : Set E} (hKC : K ⊆ (C : Set E))
     {x : E} (hx : x ∈ polarCone C) : 0 ≤ absPseudoSupportFun K x :=
   neg_nonneg.mpr (pseudoSupportFun_nonpos hKC hx)
@@ -857,8 +922,10 @@ def nonnegQuadrantFinTwo : ProperCone ℝ (EuclideanSpace ℝ (Fin 2)) where
   smul_mem' := fun c _ hx ↦ ⟨mul_nonneg c.2 hx.1, mul_nonneg c.2 hx.2⟩
   isClosed' := (isClosed_le continuous_const (EuclideanSpace.proj (0 : Fin 2)).continuous).inter
     (isClosed_le continuous_const (EuclideanSpace.proj (1 : Fin 2)).continuous)
+
 theorem nonnegQuadrantFinTwo_def :
     (nonnegQuadrantFinTwo : Set (EuclideanSpace ℝ (Fin 2))) = {x | 0 ≤ x 0 ∧ 0 ≤ x 1} := rfl
+
 @[simp, grind =] theorem mem_nonnegQuadrantFinTwo {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ nonnegQuadrantFinTwo ↔ 0 ≤ x 0 ∧ 0 ≤ x 1 := Iff.rfl
 
@@ -884,8 +951,10 @@ theorem interior_nonnegQuadrantFinTwo_nonempty :
 
 /-- The shifted quadrant $\{x \in \mathbb{R}^2 \mid x_0 \ge 1,\; x_1 \ge 1\}$. -/
 def shiftedQuadrantFinTwo : Set (EuclideanSpace ℝ (Fin 2)) := {x | 1 ≤ x 0 ∧ 1 ≤ x 1}
+
 theorem shiftedQuadrantFinTwo_def :
     shiftedQuadrantFinTwo = {x : EuclideanSpace ℝ (Fin 2) | 1 ≤ x 0 ∧ 1 ≤ x 1} := rfl
+
 @[simp, grind =] theorem mem_shiftedQuadrantFinTwo {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ shiftedQuadrantFinTwo ↔ 1 ≤ x 0 ∧ 1 ≤ x 1 := Iff.rfl
 
@@ -914,18 +983,23 @@ theorem isCPseudoCone_shiftedQuadrantFinTwo :
     have h1 : 1 ≤ p 1 + (-1 / v 1) * v 1 :=
       (hv p hp (-1 / v 1) (div_nonneg_of_nonpos (by norm_num) hneg.le)).2
     rw [show p 1 = 1 from rfl, div_mul_cancel₀ _ hneg.ne] at h1; linarith
+
 /-- Negative witness failing `0 ∉ K`: `nonnegQuadrantFinTwo` is not a pseudo-cone. -/
 theorem not_isPseudoCone_nonnegQuadrantFinTwo :
     ¬ IsPseudoCone (nonnegQuadrantFinTwo : Set (EuclideanSpace ℝ (Fin 2))) :=
   fun h ↦ h.zero_notMem nonnegQuadrantFinTwo.zero_mem
+
 /-- The compact box $[1, 2]^2$ in `EuclideanSpace ℝ (Fin 2)`. -/
 def shiftedUnitBoxFinTwo : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | 1 ≤ x 0 ∧ x 0 ≤ 2 ∧ 1 ≤ x 1 ∧ x 1 ≤ 2}
+
 theorem shiftedUnitBoxFinTwo_def :
     shiftedUnitBoxFinTwo =
       {x : EuclideanSpace ℝ (Fin 2) | 1 ≤ x 0 ∧ x 0 ≤ 2 ∧ 1 ≤ x 1 ∧ x 1 ≤ 2} := rfl
+
 @[simp, grind =] theorem mem_shiftedUnitBoxFinTwo {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ shiftedUnitBoxFinTwo ↔ 1 ≤ x 0 ∧ x 0 ≤ 2 ∧ 1 ≤ x 1 ∧ x 1 ≤ 2 := Iff.rfl
+
 /-- Negative witness failing `∀ y ∈ K, ∀ r ≥ 1, r • y ∈ K`: `[1, 2]^2` is not a pseudo-cone. -/
 theorem not_isPseudoCone_shiftedUnitBoxFinTwo : ¬ IsPseudoCone shiftedUnitBoxFinTwo := fun h ↦ by
   let p : EuclideanSpace ℝ (Fin 2) := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1, 1]

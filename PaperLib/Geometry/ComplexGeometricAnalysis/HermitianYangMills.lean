@@ -52,14 +52,17 @@ variable {ι T W : Type*} [Fintype ι] [AddCommMonoid T] [Module ℝ T]
 /-- Hermitian Kähler contraction `i Λ_{J_T, e} Ω = ∑ α, i • Ω (e α) (J_T (e α))`. -/
 def kahlerContraction (J_T : T →ₗ[ℝ] T) (e : ι → T) (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) :
     W →ₗ[ℂ] W := ∑ α : ι, Complex.I • Ω (e α) (J_T (e α))
+
 /-- Definitional formula for `LinearMap.kahlerContraction`. -/
 theorem kahlerContraction_def (J_T : T →ₗ[ℝ] T) (e : ι → T) (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) :
     kahlerContraction J_T e Ω = ∑ α : ι, Complex.I • Ω (e α) (J_T (e α)) := rfl
+
 /-- Pointwise evaluation of `LinearMap.kahlerContraction` on a vector `w : W`. -/
 @[simp, grind =] theorem kahlerContraction_apply (J_T : T →ₗ[ℝ] T) (e : ι → T)
     (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) (w : W) :
     kahlerContraction J_T e Ω w = ∑ α : ι, Complex.I • Ω (e α) (J_T (e α)) w := by
   simp [kahlerContraction_def, LinearMap.sum_apply]
+
 /-- The Hermitian Kähler contraction of the zero curvature operator vanishes. -/
 @[simp] theorem kahlerContraction_zero (J_T : T →ₗ[ℝ] T) (e : ι → T) :
     kahlerContraction J_T e (0 : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) = 0 := by simp [kahlerContraction_def]
@@ -85,6 +88,7 @@ def kahlerContractionLinearMap (J_T : T →ₗ[ℝ] T) (e : ι → T) :
     (T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) →ₗ[ℝ] (W →ₗ[ℂ] W) :=
   { toFun := kahlerContraction J_T e, map_add' := kahlerContraction_add J_T e,
     map_smul' := kahlerContraction_smul J_T e }
+
 /-- Pointwise evaluation of `LinearMap.kahlerContractionLinearMap`. -/
 @[simp, grind =] theorem kahlerContractionLinearMap_apply (J_T : T →ₗ[ℝ] T) (e : ι → T)
     (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) :
@@ -95,10 +99,12 @@ def kahlerContractionLinearMap (J_T : T →ₗ[ℝ] T) (e : ι → T) :
 def IsHermitianEinsteinOp (J_T : T →ₗ[ℝ] T) (e : ι → T)
     (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) (γ : ℝ) : Prop :=
   kahlerContraction J_T e Ω = (γ : ℂ) • LinearMap.id
+
 /-- Definitional equality for `LinearMap.IsHermitianEinsteinOp`. -/
 theorem isHermitianEinsteinOp_def (J_T : T →ₗ[ℝ] T) (e : ι → T)
     (Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)) (γ : ℝ) :
     IsHermitianEinsteinOp J_T e Ω γ = (kahlerContraction J_T e Ω = (γ : ℂ) • LinearMap.id) := rfl
+
 /-- Unpacked equivalence for `LinearMap.IsHermitianEinsteinOp`. -/
 @[simp, grind =] theorem isHermitianEinsteinOp_iff {J_T : T →ₗ[ℝ] T} {e : ι → T}
     {Ω : T →ₗ[ℝ] T →ₗ[ℝ] (W →ₗ[ℂ] W)} {γ : ℝ} :
@@ -244,11 +250,13 @@ def tensorCurvatureOp (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W�
     (fun _ _ _ ↦ by
       simp only [map_add, TensorProduct.map_add_left, TensorProduct.map_add_right]; abel)
     (fun r u v ↦ by simp only [map_smul]; exact tensorMap_smul_id_add r _ _)
+
 /-- Pointwise formula for `LinearMap.tensorCurvatureOp`. -/
 @[simp, grind =] theorem tensorCurvatureOp_apply (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W₁))
     (Ω₂ : T →ₗ[ℝ] T →ₗ[ℝ] (W₂ →ₗ[ℂ] W₂)) (u v : T) :
     tensorCurvatureOp Ω₁ Ω₂ u v =
       TensorProduct.map (Ω₁ u v) LinearMap.id + TensorProduct.map LinearMap.id (Ω₂ u v) := rfl
+
 /-- Action of `LinearMap.tensorCurvatureOp` on a pure tensor `w₁ ⊗ₜ[ℂ] w₂`. -/
 theorem tensorCurvatureOp_tmul (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W₁))
     (Ω₂ : T →ₗ[ℝ] T →ₗ[ℝ] (W₂ →ₗ[ℂ] W₂)) (u v : T) (w₁ : W₁) (w₂ : W₂) :
@@ -278,9 +286,11 @@ theorem IsHermitianEinsteinOp.tensorCurvatureOp {J_T : T →ₗ[ℝ] T} {e : ι 
 def dualCurvatureOp (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W₁)) :
     T →ₗ[ℝ] T →ₗ[ℝ] (Module.Dual ℂ W₁ →ₗ[ℂ] Module.Dual ℂ W₁) :=
   Ω₁.compr₂ (-(Module.Dual.transpose (R := ℂ)).restrictScalars ℝ)
+
 /-- Definitional formula for `LinearMap.dualCurvatureOp`. -/
 theorem dualCurvatureOp_def (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W₁)) (u v : T) :
     dualCurvatureOp Ω₁ u v = -Module.Dual.transpose (Ω₁ u v) := rfl
+
 /-- Pointwise action of `LinearMap.dualCurvatureOp` on a dual functional `φ : Module.Dual ℂ W₁`. -/
 @[simp, grind =] theorem dualCurvatureOp_apply (Ω₁ : T →ₗ[ℝ] T →ₗ[ℝ] (W₁ →ₗ[ℂ] W₁)) (u v : T)
     (φ : Module.Dual ℂ W₁) : dualCurvatureOp Ω₁ u v φ = -(φ ∘ₗ Ω₁ u v) := rfl
@@ -320,11 +330,13 @@ def kahlerCurvatureContraction (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (cov : CovariantDerivative I F V)
     (σ : Π x : M, V x) (x : M) : V x :=
   ∑ α : ι, Complex.I • cov.curvatureOperator (e α) (fun y ↦ j y (e α y)) σ x
+
 /-- Definitional formula for `CovariantDerivative.kahlerCurvatureContraction`. -/
 theorem kahlerCurvatureContraction_def (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (cov : CovariantDerivative I F V) (σ : Π x : M, V x) :
     cov.kahlerCurvatureContraction j e σ =
       fun x ↦ ∑ α : ι, Complex.I • cov.curvatureOperator (e α) (fun y ↦ j y (e α y)) σ x := rfl
+
 /-- Pointwise evaluation of `CovariantDerivative.kahlerCurvatureContraction` at `x : M`. -/
 @[simp, grind =] theorem kahlerCurvatureContraction_apply (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (cov : CovariantDerivative I F V)
@@ -337,12 +349,14 @@ def kahlerSubbundleCurvatureContraction (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (P : Π x : M, V x →L[ℂ] V x)
     (cov : CovariantDerivative I F V) (σ : Π x : M, V x) (x : M) : V x :=
   ∑ α : ι, Complex.I • subbundleCurvature P cov (e α) (fun y ↦ j y (e α y)) σ x
+
 /-- Definitional formula for `CovariantDerivative.kahlerSubbundleCurvatureContraction`. -/
 theorem kahlerSubbundleCurvatureContraction_def (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (P : Π x : M, V x →L[ℂ] V x)
     (cov : CovariantDerivative I F V) (σ : Π x : M, V x) :
     kahlerSubbundleCurvatureContraction j e P cov σ =
       fun x ↦ ∑ α : ι, Complex.I • subbundleCurvature P cov (e α) (fun y ↦ j y (e α y)) σ x := rfl
+
 /-- Pointwise evaluation of `CovariantDerivative.kahlerSubbundleCurvatureContraction` at `x : M`. -/
 @[simp, grind =] theorem kahlerSubbundleCurvatureContraction_apply
     (j : SmoothAlmostComplexStructure I M) (e : ι → Π x : M, TangentSpace I x)
@@ -355,12 +369,14 @@ if `cov.kahlerCurvatureContraction j e σ x = (γ : ℂ) • σ x` for every smo
 def IsHermitianEinsteinAt (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (cov : CovariantDerivative I F V) (γ : ℝ) (x : M) : Prop :=
   ∀ ⦃σ : Π y : M, V y⦄, CMDiff ∞ (T% σ) → cov.kahlerCurvatureContraction j e σ x = (γ : ℂ) • σ x
+
 /-- Definitional equality for `CovariantDerivative.IsHermitianEinsteinAt`. -/
 theorem isHermitianEinsteinAt_def (j : SmoothAlmostComplexStructure I M)
     (e : ι → Π x : M, TangentSpace I x) (cov : CovariantDerivative I F V) (γ : ℝ) (x : M) :
     cov.IsHermitianEinsteinAt j e γ x =
       (∀ ⦃σ : Π y : M, V y⦄, CMDiff ∞ (T% σ) →
         cov.kahlerCurvatureContraction j e σ x = (γ : ℂ) • σ x) := rfl
+
 /-- Unpacked equivalence for `CovariantDerivative.IsHermitianEinsteinAt`. -/
 @[simp, grind =] theorem isHermitianEinsteinAt_iff {j : SmoothAlmostComplexStructure I M}
     {e : ι → Π x : M, TangentSpace I x} {cov : CovariantDerivative I F V} {γ : ℝ} {x : M} :
@@ -507,8 +523,11 @@ namespace TauCeti
 open CovariantDerivative SmoothAlmostComplexStructure _root_.LinearMap
 open scoped TauCeti.ComplexManifold
 private abbrev E₂ := EuclideanSpace ℂ (Fin 2)
+
 private noncomputable abbrev trivCov₂ := CovariantDerivative.trivial (I := 𝓘(ℝ, ℂ)) (M := ℂ) E₂
+
 private noncomputable def complexStdJ : ℂ →ₗ[ℝ] ℂ := DistribSMul.toLinearMap ℝ ℂ Complex.I
+
 private noncomputable def mkSkewBilin (A : E₂ →ₗ[ℂ] E₂) : ℂ →ₗ[ℝ] ℂ →ₗ[ℝ] (E₂ →ₗ[ℂ] E₂) :=
   let reL := Complex.reCLM.toLinearMap; let imL := Complex.imCLM.toLinearMap
   reL.smulRight (imL.smulRight (-Complex.I • A)) - imL.smulRight (reL.smulRight (-Complex.I • A))
@@ -580,14 +599,17 @@ theorem exists_nontrivial_hermitianEinsteinOp_witnesses :
   simp only [LinearMap.smul_apply, LinearMap.id_apply, hp0, hp1, smul_zero] at h0 h1
   have hγ0 : (γ : ℂ) = 0 := (smul_eq_zero.mp h1.symm).resolve_right he₁_ne
   rw [hγ0, zero_smul] at h0; exact (smul_eq_zero.mp h0).elim (by norm_num) he₀_ne
+
 private noncomputable def selfAdjointOneForm (L : E₂ →L[ℂ] E₂) (z : ℂ) :
     Bundle.Trivial ℂ E₂ z →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] Bundle.Trivial ℂ E₂ z :=
   z.re • ((ContinuousLinearMap.smulRightL ℝ ℂ E₂ Complex.imCLM).comp
     (((-Complex.I) • L).restrictScalars ℝ))
+
 private theorem selfAdjointOneForm_apply (L : E₂ →L[ℂ] E₂) (z : ℂ) (u : E₂)
     (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     selfAdjointOneForm L z u v = (z.re * (v : ℂ).im) • ((-Complex.I) • L u) := by
   change z.re • ((v : ℂ).im • ((-Complex.I) • L u)) = _; rw [mul_smul]
+
 private instance instContMDiffSelfAdjointOneForm (L : E₂ →L[ℂ] E₂) :
     ContMDiffCovariantDerivative (trivCov₂.addOneForm (selfAdjointOneForm L)) ∞ where
   contMDiff.contMDiff {σ} hσ := by
@@ -613,6 +635,7 @@ private instance instContMDiffSelfAdjointOneForm (L : E₂ →L[ℂ] E₂) :
         simp only [ContinuousLinearMap.inCoordinates, Trivial.fiberBundle_trivializationAt',
           Trivial.continuousLinearMapAt_trivialization, ContinuousLinearMap.id_comp,
           TangentBundle.symmL_model_space]; rfl⟩
+
 private theorem isChern_and_contraction_selfAdjointOneForm (L : E₂ →L[ℂ] E₂)
     (hL : ∀ u w : E₂, inner ℂ (L u) w = inner ℂ u (L w)) :
     let cov := trivCov₂.addOneForm (selfAdjointOneForm L)
@@ -708,6 +731,7 @@ private theorem isChern_and_contraction_selfAdjointOneForm (L : E₂ →L[ℂ] E
       hAXz (trivCov₂ σ z (j z (X z))), hAXz (selfAdjointOneForm L z (σ z) (j z (X z))),
       hAXz (σ z), ContinuousLinearMap.map_zero, zero_apply, sub_self, add_zero,
       hAYz (trivCov₂ σ z (X z)), zero_sub, add_neg_cancel_right, ← mul_smul]; norm_num
+
 private theorem starProj_smooth {s : ℂ → E₂} (hs : ContDiff ℝ ∞ s) (hne : ∀ z, s z ≠ 0) :
     ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, E₂ →L[ℝ] E₂)) ∞
       (fun z ↦ TotalSpace.mk' (E₂ →L[ℝ] E₂)

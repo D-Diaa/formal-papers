@@ -66,6 +66,7 @@ never a forest. -/
 theorem not_isForest_restrict_insert_of_isLoopAt (hl : G.IsLoopAt e x) :
     ¬ (G.restrict (insert e B)).IsForest := fun hF ↦
   hF.loopless.not_isLoopAt e x (restrict_isLoopAt.mpr ⟨hl, mem_insert e B⟩)
+
 /-- Unconditional reachability rejection: if `e ∉ B` links `u` and `w` in `G` and `u, w` are
 already reachable in `G.restrict B`, then `G.restrict (insert e B)` is not a forest. -/
 theorem not_isForest_restrict_insert_of_reachable (he : G.IsLink e u w) (heB : e ∉ B)
@@ -79,6 +80,7 @@ theorem not_isForest_restrict_insert_of_reachable (he : G.IsLink e u w) (heB : e
     have he' : (G.restrict (insert e B)).IsLink e u w := ⟨mem_insert e B, he⟩
     exact isForest_def.mp hF (Walk.cons e he' (p.mapLe hle))
       ((Walk.cons_isCycle_iff e he' (p.mapLe hle)).mpr ⟨hp.mapLe hle, he_not⟩)
+
 /-- Unconditional parallel-edge rejection: if `e ≠ f` both link `u` and `w` in `G` with `f ∈ B`,
 then `G.restrict (insert e B)` is not a forest. -/
 theorem not_isForest_restrict_insert_of_parallel (he : G.IsLink e u w) (hf : G.IsLink f u w)
@@ -96,6 +98,7 @@ theorem IsForest.isForest_restrict_insert_iff (hBF : (G.restrict B).IsForest)
       fun hr ↦ not_isForest_restrict_insert_of_reachable he heB hr hF⟩,
     fun ⟨_, hnr⟩ ↦ by_contra fun hnotF ↦
       hnr (hBF.reachable_restrict_of_not_isForest_insert he heB hnotF)⟩
+
 /-- Simplified reachability form of `Graph.IsForest.isForest_restrict_insert_iff`. -/
 theorem IsForest.isForest_restrict_insert_iff_not_reachable (hBF : (G.restrict B).IsForest)
     (he : G.IsLink e u w) (heB : e ∉ B) :
@@ -111,21 +114,25 @@ noncomputable def scanSafeEdges (G : Graph α β) (I : Set β) : List β → Set
     classical
     exact G.scanSafeEdges
       (if e ∈ E(G) ∧ (G.restrict (insert e I)).IsForest then insert e I else I) L
+
 /-- Scanning the empty candidate list returns `I`. -/
 @[simp, grind =] theorem scanSafeEdges_nil (G : Graph α β) (I : Set β) :
     G.scanSafeEdges I [] = I := by rw [scanSafeEdges]
+
 /-- Head recursion formula for `Graph.scanSafeEdges`. -/
 @[simp] theorem scanSafeEdges_cons (G : Graph α β) (I : Set β) (e : β) (L : List β)
     [Decidable (e ∈ E(G) ∧ (G.restrict (insert e I)).IsForest)] :
     G.scanSafeEdges I (e :: L) = G.scanSafeEdges
       (if e ∈ E(G) ∧ (G.restrict (insert e I)).IsForest then insert e I else I) L := by
   rw [scanSafeEdges]; congr 2
+
 /-- Concatenation associativity for `Graph.scanSafeEdges`. -/
 @[simp, grind =] theorem scanSafeEdges_append (G : Graph α β) (I : Set β) (L₁ L₂ : List β) :
     G.scanSafeEdges I (L₁ ++ L₂) = G.scanSafeEdges (G.scanSafeEdges I L₁) L₂ := by
   induction L₁ generalizing I with
   | nil => simp
   | cons _ _ ih => classical simp only [List.cons_append, scanSafeEdges_cons, ih]
+
 /-- `Graph.scanSafeEdges` always contains the initial edge set `I`. -/
 theorem subset_scanSafeEdges (G : Graph α β) (I : Set β) (L : List β) :
     I ⊆ G.scanSafeEdges I L := by
@@ -136,6 +143,7 @@ theorem subset_scanSafeEdges (G : Graph α β) (I : Set β) (L : List β) :
     by_cases h : a ∈ E(G) ∧ (G.restrict (insert a I)).IsForest
     · rw [ite_eq_left h]; exact (subset_insert a I).trans (ih _)
     · rw [ite_eq_right h]; exact ih I
+
 /-- Every edge in `G.scanSafeEdges I L` belongs either to `I` or to `{e ∈ E(G) | e ∈ L}`. -/
 theorem scanSafeEdges_subset (G : Graph α β) (I : Set β) (L : List β) :
     G.scanSafeEdges I L ⊆ I ∪ {e ∈ E(G) | e ∈ L} := by
@@ -151,6 +159,7 @@ theorem scanSafeEdges_subset (G : Graph α β) (I : Set β) (L : List β) :
       · exact Or.inr ⟨hyE, List.mem_cons_of_mem a hyL⟩
     · rw [ite_eq_right h]
       exact (ih I).trans (union_subset_union_right I fun _ hx ↦ ⟨hx.1, List.mem_cons_of_mem a hx.2⟩)
+
 /-- If `G.restrict I` is a forest, then `G.restrict (G.scanSafeEdges I L)` is a forest. -/
 theorem isForest_restrict_scanSafeEdges (hI : (G.restrict I).IsForest) (L : List β) :
     (G.restrict (G.scanSafeEdges I L)).IsForest := by
@@ -179,6 +188,7 @@ private theorem mem_scanSafeEdges_of_isForest_insert (hI : (G.restrict I).IsFore
       by_cases h : a ∈ E(G) ∧ (G.restrict (insert a I)).IsForest
       · rw [ite_eq_left h] at hyF ⊢; exact ih h.2 hyL' hyF
       · rw [ite_eq_right h] at hyF ⊢; exact ih hI hyL' hyF
+
 /-- **Inclusion-Maximality of `scanSafeEdges`**: when `G.restrict I` is a forest,
 `G.scanSafeEdges I L` is maximal among forest edge subsets in `I ∪ {e ∈ E(G) | e ∈ L}`. -/
 theorem maximal_scanSafeEdges (hI : (G.restrict I).IsForest) (L : List β) :
@@ -197,22 +207,28 @@ namespace Compatible
 /-- The compatible union `G ∪ (H ↾ S)` of `G` with `H.restrict S` for `hGH : G.Compatible H`. -/
 def unionRestrict (hGH : G.Compatible H) (S : Set β) : Graph α β :=
   (hGH.anti_right (H.restrict_le (E₀ := S))).union
+
 /-- Unfolding characterization of `Graph.Compatible.unionRestrict`. -/
 theorem unionRestrict_def (hGH : G.Compatible H) (S : Set β) :
     hGH.unionRestrict S = (hGH.anti_right (H.restrict_le (E₀ := S))).union := by rw [unionRestrict]
+
 /-- Vertex set of `hGH.unionRestrict S`. -/
 @[simp, grind =] theorem vertexSet_unionRestrict (hGH : G.Compatible H) (S : Set β) :
     V(hGH.unionRestrict S) = V(G) ∪ V(H) := by simp [unionRestrict]
+
 /-- Edge set of `hGH.unionRestrict S`. -/
 @[simp, grind =] theorem edgeSet_unionRestrict (hGH : G.Compatible H) (S : Set β) :
     E(hGH.unionRestrict S) = E(G) ∪ (E(H) ∩ S) := by simp [unionRestrict]
+
 private theorem edgeSet_unionRestrict_of_subset (hGH : G.Compatible H) {S : Set β} (hS : S ⊆ E(H)) :
     E(hGH.unionRestrict S) = E(G) ∪ S := by rw [edgeSet_unionRestrict, inter_eq_right.mpr hS]
+
 /-- Link relation of `hGH.unionRestrict S`. -/
 @[simp, grind =] theorem unionRestrict_isLink (hGH : G.Compatible H) (S : Set β) {e : β}
     {x y : α} :
     (hGH.unionRestrict S).IsLink e x y ↔ G.IsLink e x y ∨ (e ∈ S ∧ H.IsLink e x y) := by
   simp [unionRestrict]
+
 /-- Exact commutation identity: `G ∪ (H ↾ S)` equals `(G ∪ H) ↾ (E(G) ∪ S)` for all `S : Set β`. -/
 theorem unionRestrict_eq_union_restrict (hGH : G.Compatible H) (S : Set β) :
     hGH.unionRestrict S = hGH.union.restrict (E(G) ∪ S) := by
@@ -225,20 +241,25 @@ theorem unionRestrict_eq_union_restrict (hGH : G.Compatible H) (S : Set β) :
   · exact Or.inl (hH.of_compatible hGH.symm heG)
   · exact Or.inl hG
   · exact Or.inr ⟨heS, hH⟩
+
 /-- Restricting the right batch to `∅` yields `hGH.union.restrict E(G)`. -/
 @[simp, grind =] theorem unionRestrict_empty (hGH : G.Compatible H) :
     hGH.unionRestrict ∅ = hGH.union.restrict E(G) := by
   rw [hGH.unionRestrict_eq_union_restrict, union_empty]
+
 /-- Restricting the right batch to `E(H)` recovers the full compatible union `hGH.union`. -/
 @[simp, grind =] theorem unionRestrict_self (hGH : G.Compatible H) :
     hGH.unionRestrict E(H) = hGH.union := by
   rw [hGH.unionRestrict_eq_union_restrict, ← hGH.edgeSet_union, restrict_self]
+
 /-- `G` is always a subgraph of `hGH.unionRestrict S`. -/
 @[simp] theorem le_unionRestrict_left (hGH : G.Compatible H) (S : Set β) :
     G ≤ hGH.unionRestrict S := (hGH.anti_right (H.restrict_le (E₀ := S))).left_le_union
+
 private theorem unionRestrict_isSpanningSubgraph_union (hGH : G.Compatible H) (S : Set β) :
     hGH.unionRestrict S ≤s hGH.union :=
   hGH.unionRestrict_eq_union_restrict S ▸ hGH.union.restrict_isSpanningSubgraph (E(G) ∪ S)
+
 /-- `hGH.unionRestrict S` is monotone with respect to `S`. -/
 @[gcongr] theorem unionRestrict_mono (hGH : G.Compatible H) {S₁ S₂ : Set β} (hS : S₁ ⊆ S₂) :
     hGH.unionRestrict S₁ ≤ hGH.unionRestrict S₂ := by
@@ -251,10 +272,12 @@ private theorem isForest_unionRestrict_empty (hGH : G.Compatible H) (hGF : G.IsF
   have hcG : ∀ e, e ∈ c.edges → e ∈ E(G) := fun e he ↦ by simpa using c.edges_subset_edgeSet he
   exact isForest_def.mp hGF (c.transfer (hGH.le_unionRestrict_left ∅) hcG)
     ((Walk.isCycle_transfer (hGH.le_unionRestrict_left ∅) c hcG).mpr hc)
+
 private theorem indep_edgeSet_left_cycleMatroid_union (hGH : G.Compatible H) (hGF : G.IsForest) :
     hGH.union.cycleMatroid.Indep E(G) := by
   rw [cycleMatroid_indep_iff, hGH.edgeSet_union, ← hGH.unionRestrict_empty]
   exact ⟨subset_union_left, hGH.isForest_unionRestrict_empty hGF⟩
+
 private theorem contract_cycleMatroid_indep_iff (hGH : G.Compatible H) (hGF : G.IsForest)
     (hdisj : Disjoint E(G) E(H)) {S : Set β} :
     (hGH.union.cycleMatroid ／ E(G)).Indep S ↔ S ⊆ E(H) ∧ (hGH.unionRestrict S).IsForest := by
@@ -263,6 +286,7 @@ private theorem contract_cycleMatroid_indep_iff (hGH : G.Compatible H) (hGF : G.
   exact ⟨fun ⟨hdj, hsub, hF⟩ ↦
       ⟨fun e heS ↦ (hsub (Or.inr heS)).resolve_left (disjoint_left.mp hdj heS), hF⟩,
     fun ⟨hSH, hF⟩ ↦ ⟨hdisj.symm.mono_left hSH, union_subset_union_right E(G) hSH, hF⟩⟩
+
 private theorem contract_cycleMatroid_isBase_iff (hGH : G.Compatible H) (hGF : G.IsForest)
     (hdisj : Disjoint E(G) E(H)) {ΔE : Set β} :
     (hGH.union.cycleMatroid ／ E(G)).IsBase ΔE ↔
@@ -290,6 +314,7 @@ theorem maximal_isForest_unionRestrict_iff_reachable_eq (hGH : G.Compatible H) (
     fun ⟨hsub, hF, hreach⟩ ↦
       ⟨⟨union_subset_union_right E(G) hsub, hGH.unionRestrict_isSpanningSubgraph_union ΔE,
         hF, fun x y ↦ by rw [hreach]⟩, hdisj.symm.mono_left hsub⟩⟩
+
 /-- **Rank Formula for Maximal Safe Batch Extensions**: any maximal forest extension `ΔE ⊆ E(H)`
 of `G` has `ncard` equal to the rank of the contracted cycle matroid
 `hGH.union.cycleMatroid ／ E(G)`. -/
@@ -298,6 +323,7 @@ theorem ncard_eq_rank_contract_of_maximal_isForest_unionRestrict (hGH : G.Compat
     (hmax : Maximal (fun S ↦ S ⊆ E(H) ∧ (hGH.unionRestrict S).IsForest) ΔE) :
     ΔE.ncard = (hGH.union.cycleMatroid ／ E(G)).rank :=
   ((hGH.contract_cycleMatroid_isBase_iff hGF hdisj).mpr hmax).ncard_eq_rank
+
 /-- **Equicardinality of Maximal Safe Batch Extensions**: under `E(H).Finite` (even for infinite
 `G`), any two maximal forest extensions `ΔE₁, ΔE₂` of `G` inside `E(H)` have equal `ncard`. -/
 theorem ncard_eq_of_maximal_isForest_unionRestrict (hGH : G.Compatible H) (hGF : G.IsForest)
@@ -308,6 +334,7 @@ theorem ncard_eq_of_maximal_isForest_unionRestrict (hGH : G.Compatible H) (hGF :
   have _ : ΔE₁.Finite := hHfin.subset h₁.prop.1
   exact (hGH.ncard_eq_rank_contract_of_maximal_isForest_unionRestrict hGF hdisj h₁).trans
     (hGH.ncard_eq_rank_contract_of_maximal_isForest_unionRestrict hGF hdisj h₂).symm
+
 /-- **Batched Safe Extension (Maximum-Cardinality Characterization)**: under `E(H).Finite`,
 inclusion-maximality of `ΔE ⊆ E(H)` is equivalent to achieving maximum `ncard`. -/
 theorem maximal_isForest_unionRestrict_iff_maxCard (hGH : G.Compatible H) (hGF : G.IsForest)
@@ -329,6 +356,7 @@ theorem maximal_isForest_unionRestrict_iff_maxCard (hGH : G.Compatible H) (hGF :
       ((hGH.contract_cycleMatroid_indep_iff hGF hdisj).mpr ⟨hΔEH, hF⟩).exists_isBase_superset
     obtain ⟨hBH, hBF⟩ := (hGH.contract_cycleMatroid_indep_iff hGF hdisj).mp hB.indep
     exact eq_of_subset_of_ncard_le hΔEB (hmaxCard B hBH hBF) (hHfin.subset hBH) ▸ hB
+
 /-- **Existence of Maximum-Cardinality Batched Safe Extension** under `E(H).Finite`. -/
 theorem exists_maxCard_isForest_unionRestrict (hGH : G.Compatible H) (hGF : G.IsForest)
     (hdisj : Disjoint E(G) E(H)) (hHfin : E(H).Finite) :
@@ -341,6 +369,7 @@ theorem exists_maxCard_isForest_unionRestrict (hGH : G.Compatible H) (hGF : G.Is
     (hGH.maximal_isForest_unionRestrict_iff_reachable_eq hGF hdisj).mp hmax
   exact ⟨ΔE, hΔEH, hF, hreach,
     ((hGH.maximal_isForest_unionRestrict_iff_maxCard hGF hdisj hHfin).mp hmax).2.2⟩
+
 /-- Component-merging identity for maximal batch extensions when `V(G)` and `V(H)` are finite. -/
 theorem ncard_add_componentCount_union [Finite V(G)] [Finite V(H)] (hGH : G.Compatible H)
     (hGF : G.IsForest) (hdisj : Disjoint E(G) E(H)) {ΔE : Set β}
@@ -375,6 +404,7 @@ noncomputable def kruskalChain (G : Graph α β) (σ : Fin n ≃ E(G)) : Fin (n 
   exact Fin.induction ∅ fun i F ↦
     if (G.restrict (insert (σ i).1 (Subtype.val '' (F : Set E(G))))).IsForest then
       insert (σ i) F else F
+
 /-- Definitional recursion formula for `Graph.kruskalChain`. -/
 theorem kruskalChain_def (G : Graph α β) [DecidableEq E(G)]
     [DecidablePred fun s : Set β ↦ (G.restrict s).IsForest]
@@ -384,9 +414,11 @@ theorem kruskalChain_def (G : Graph α β) [DecidableEq E(G)]
         insert (σ i) F else F) k := by
   rw [kruskalChain]; congr 1; funext i F
   exact ite_congr rfl (fun _ ↦ by ext x; simp) fun _ ↦ rfl
+
 /-- At step `0`, Kruskal's chain starts at `∅`. -/
 @[simp, grind =] theorem kruskalChain_zero (G : Graph α β) (σ : Fin n ≃ E(G)) :
     G.kruskalChain σ 0 = ∅ := by classical rw [G.kruskalChain_def]; exact Fin.induction_zero _ _
+
 /-- Stepwise `ite` recursion for `Graph.kruskalChain`. -/
 theorem kruskalChain_succ (G : Graph α β) [DecidableEq E(G)]
     [DecidablePred fun s : Set β ↦ (G.restrict s).IsForest] (σ : Fin n ≃ E(G)) (i : Fin n) :
@@ -395,21 +427,25 @@ theorem kruskalChain_succ (G : Graph α β) [DecidableEq E(G)]
           (Subtype.val '' (G.kruskalChain σ i.castSucc : Set E(G))))).IsForest then
         insert (σ i) (G.kruskalChain σ i.castSucc) else G.kruskalChain σ i.castSucc := by
   rw [G.kruskalChain_def, Fin.induction_succ, ← G.kruskalChain_def]
+
 /-- When inserting `(σ i).1` preserves `IsForest`, `kruskalChain` inserts `σ i`. -/
 theorem kruskalChain_succ_of_isForest [DecidableEq E(G)] {σ : Fin n ≃ E(G)} {i : Fin n}
     (h : (G.restrict (insert (σ i).1
       (Subtype.val '' (G.kruskalChain σ i.castSucc : Set E(G))))).IsForest) :
     G.kruskalChain σ i.succ = insert (σ i) (G.kruskalChain σ i.castSucc) := by
   classical rw [G.kruskalChain_succ, ite_eq_left h]
+
 /-- When inserting `(σ i).1` creates a cycle or loop, `kruskalChain` skips `σ i`. -/
 theorem kruskalChain_succ_of_not_isForest {σ : Fin n ≃ E(G)} {i : Fin n}
     (h : ¬ (G.restrict (insert (σ i).1
       (Subtype.val '' (G.kruskalChain σ i.castSucc : Set E(G))))).IsForest) :
     G.kruskalChain σ i.succ = G.kruskalChain σ i.castSucc := by
   classical rw [G.kruskalChain_succ, ite_eq_right h]
+
 /-- Kruskal's greedy forest edge set `F^σ = F_n^σ` on `G` along `σ : Fin n ≃ E(G)`. -/
 noncomputable def kruskalFinset (G : Graph α β) (σ : Fin n ≃ E(G)) : Finset E(G) :=
   G.kruskalChain σ (Fin.last n)
+
 /-- Definitional formula for `Graph.kruskalFinset`. -/
 theorem kruskalFinset_def (G : Graph α β) (σ : Fin n ≃ E(G)) :
     G.kruskalFinset σ = G.kruskalChain σ (Fin.last n) := by rw [kruskalFinset]
@@ -438,6 +474,7 @@ theorem kruskalChain_eq_greedyChain (G : Graph α β) (σ : Fin n ≃ E(G)) (k :
     · rw [G.kruskalChain_succ_of_isForest hF, greedyChain_succ_of_mem (hmem_iff.mpr hF), ih]
     · rw [G.kruskalChain_succ_of_not_isForest hF,
         greedyChain_succ_of_notMem (mt hmem_iff.mp hF), ih]
+
 /-- Identification of `G.kruskalFinset σ` with `greedyFinset` on
 `G.cycleMatroid.restrictSubtype E(G)`. -/
 theorem kruskalFinset_eq_greedyFinset (G : Graph α β) (σ : Fin n ≃ E(G)) :
@@ -485,15 +522,18 @@ theorem isForest_restrict_kruskalChain (G : Graph α β) (σ : Fin n ≃ E(G)) (
   rw [kruskalChain_eq_greedyChain]
   exact (cycleMatroid_indep_iff.mp (restrictSubtype_indep_iff.mp
     ((G.cycleMatroid.restrictSubtype E(G)).indep_greedyChain σ k))).2
+
 /-- `σ i` does not belong to `G.kruskalChain σ i.castSucc`. -/
 theorem notMem_kruskalChain_castSucc (G : Graph α β) (σ : Fin n ≃ E(G)) (i : Fin n) :
     σ i ∉ G.kruskalChain σ i.castSucc := by
   rw [kruskalChain_eq_greedyChain]
   exact fun h ↦ notMem_chainPrefix_castSucc σ i (greedyChain_subset_chainPrefix _ σ i.castSucc h)
+
 private theorem coe_notMem_image_kruskalChain_castSucc (G : Graph α β) (σ : Fin n ≃ E(G))
     (i : Fin n) : (σ i).1 ∉ Subtype.val '' (G.kruskalChain σ i.castSucc : Set E(G)) := by
   rintro ⟨x, hx, hval⟩
   exact G.notMem_kruskalChain_castSucc σ i (Subtype.ext hval ▸ Finset.mem_coe.mp hx)
+
 /-- `σ i` belongs to `G.kruskalChain σ i.succ` iff inserting `(σ i).1` preserves `IsForest`. -/
 @[simp] theorem mem_kruskalChain_succ_iff_isForest (G : Graph α β) (σ : Fin n ≃ E(G))
     (i : Fin n) : σ i ∈ G.kruskalChain σ i.succ ↔
@@ -505,6 +545,7 @@ private theorem coe_notMem_image_kruskalChain_castSucc (G : Graph α β) (σ : F
   · rw [G.kruskalChain_succ_of_isForest hF]; exact ⟨fun _ ↦ hF, fun _ ↦ Finset.mem_insert_self _ _⟩
   · rw [G.kruskalChain_succ_of_not_isForest hF]
     exact ⟨fun hm ↦ (G.notMem_kruskalChain_castSucc σ i hm).elim, fun h ↦ (hF h).elim⟩
+
 /-- **Kruskal Safe-Edge Step Criterion**: for `(σ i).1` linking `u` and `w` in `G`, `σ i` belongs
 to `G.kruskalChain σ i.succ` iff `u` and `w` are not mutually reachable in stage `i`. -/
 theorem mem_kruskalChain_succ_iff_not_reachable (G : Graph α β) (σ : Fin n ≃ E(G)) (i : Fin n)
@@ -514,6 +555,7 @@ theorem mem_kruskalChain_succ_iff_not_reachable (G : Graph α β) (σ : Fin n �
   rw [mem_kruskalChain_succ_iff_isForest,
     (G.isForest_restrict_kruskalChain σ i.castSucc).isForest_restrict_insert_iff_not_reachable
       he (G.coe_notMem_image_kruskalChain_castSucc σ i)]
+
 /-- When `u` and `w` linked by `(σ i).1` are not reachable in stage `i`, Kruskal inserts `σ i`. -/
 theorem kruskalChain_succ_of_not_reachable [DecidableEq E(G)] {σ : Fin n ≃ E(G)} {i : Fin n}
     {u w : α} (he : G.IsLink (σ i).1 u w)
@@ -522,6 +564,7 @@ theorem kruskalChain_succ_of_not_reachable [DecidableEq E(G)] {σ : Fin n ≃ E(
   G.kruskalChain_succ_of_isForest
     (((G.isForest_restrict_kruskalChain σ i.castSucc).isForest_restrict_insert_iff_not_reachable
       he (G.coe_notMem_image_kruskalChain_castSucc σ i)).mpr hnr)
+
 /-- When `u` and `w` linked by `(σ i).1` are reachable in stage `i`, Kruskal skips `σ i`. -/
 theorem kruskalChain_succ_of_reachable {σ : Fin n ≃ E(G)} {i : Fin n} {u w : α}
     (he : G.IsLink (σ i).1 u w)
@@ -530,10 +573,12 @@ theorem kruskalChain_succ_of_reachable {σ : Fin n ≃ E(G)} {i : Fin n} {u w : 
   G.kruskalChain_succ_of_not_isForest
     (not_isForest_restrict_insert_of_reachable he
       (G.coe_notMem_image_kruskalChain_castSucc σ i) hr)
+
 /-- Kruskal unconditionally rejects any self-loop `(σ i).1`. -/
 theorem kruskalChain_succ_of_isLoopAt {σ : Fin n ≃ E(G)} {i : Fin n} {x : α}
     (hl : G.IsLoopAt (σ i).1 x) : G.kruskalChain σ i.succ = G.kruskalChain σ i.castSucc :=
   G.kruskalChain_succ_of_not_isForest (not_isForest_restrict_insert_of_isLoopAt hl)
+
 /-- The edge set selected by `G.kruskalFinset σ` is a base of `G.cycleMatroid`. -/
 theorem isBase_cycleMatroid_kruskalFinset (G : Graph α β) (σ : Fin n ≃ E(G)) :
     G.cycleMatroid.IsBase (Subtype.val '' (G.kruskalFinset σ : Set E(G))) := by
@@ -544,10 +589,12 @@ theorem isBase_cycleMatroid_kruskalFinset (G : Graph α β) (σ : Fin n ≃ E(G)
     ((G.cycleMatroid.restrictSubtype E(G)).isBase_greedyFinset σ)
   rwa [isBasis'_iff_isBasis_inter_ground, ← G.cycleMatroid_ground, inter_self,
     isBasis_ground_iff] at hB
+
 /-- Restricting `G` to `G.kruskalFinset σ` produces a spanning forest of `G`. -/
 theorem isSpanningForest_restrict_kruskalFinset (G : Graph α β) (σ : Fin n ≃ E(G)) :
     (G.restrict (Subtype.val '' (G.kruskalFinset σ : Set E(G)))).IsSpanningForest G :=
   (G.cycleMatroid_isBase_iff.mp (G.isBase_cycleMatroid_kruskalFinset σ)).2
+
 /-- On a connected multigraph `G`, `G.kruskalFinset σ` produces a spanning tree of `G`. -/
 theorem Connected.isSpanningTree_restrict_kruskalFinset (hG : G.Connected) (σ : Fin n ≃ E(G)) :
     (G.restrict (Subtype.val '' (G.kruskalFinset σ : Set E(G)))).IsSpanningTree G :=
@@ -563,6 +610,7 @@ private theorem isBase_restrictSubtype_of_isSpanningForest {B : Finset E(G)}
     G.cycleMatroid_isBase_iff.mpr ⟨Subtype.coe_image_subset E(G) _, hB⟩
   rw [restrictSubtype_isBase_iff]; change G.cycleMatroid.IsBasis' S E(G)
   rwa [isBasis'_iff_isBasis_inter_ground, ← G.cycleMatroid_ground, inter_self, isBasis_ground_iff]
+
 /-- **Kruskal's Minimum-Weight Spanning Forest Theorem**: nondecreasing `w ∘ σ` minimizes
 `∑ e ∈ B, w e.1` over all spanning-forest edge sets `B : Finset E(G)`. -/
 theorem sum_kruskalFinset_le_sum_of_isSpanningForest {w : β → K} {σ : Fin n ≃ E(G)}
@@ -572,12 +620,14 @@ theorem sum_kruskalFinset_le_sum_of_isSpanningForest {w : β → K} {σ : Fin n 
   G.kruskalFinset_eq_greedyFinset σ ▸
     (G.cycleMatroid.restrictSubtype E(G)).sum_greedyFinset_le_sum_of_isBase
       (c := fun e : E(G) ↦ w e.1) hwσ (isBase_restrictSubtype_of_isSpanningForest hB)
+
 /-- **Kruskal's Minimum-Weight Spanning Tree Theorem** on a connected multigraph `G`. -/
 theorem Connected.sum_kruskalFinset_le_sum_of_isSpanningTree (_hG : G.Connected) {w : β → K}
     {σ : Fin n ≃ E(G)} (hwσ : Monotone (fun i : Fin n ↦ w (σ i).1)) {T : Finset E(G)}
     (hT : (G.restrict (Subtype.val '' (T : Set E(G)))).IsSpanningTree G) :
     ∑ e ∈ G.kruskalFinset σ, w e.1 ≤ ∑ e ∈ T, w e.1 :=
   G.sum_kruskalFinset_le_sum_of_isSpanningForest hwσ hT.isSpanningForest
+
 /-- **Kruskal's Maximum-Weight Spanning Forest Theorem** for nonincreasing `w ∘ σ`. -/
 theorem sum_le_sum_kruskalFinset_of_isSpanningForest {w : β → K} {σ : Fin n ≃ E(G)}
     (hwσ : Antitone (fun i : Fin n ↦ w (σ i).1)) {B : Finset E(G)}
@@ -586,6 +636,7 @@ theorem sum_le_sum_kruskalFinset_of_isSpanningForest {w : β → K} {σ : Fin n 
   G.kruskalFinset_eq_greedyFinset σ ▸
     (G.cycleMatroid.restrictSubtype E(G)).sum_le_sum_greedyFinset_of_isBase
       (w := fun e : E(G) ↦ w e.1) hwσ (isBase_restrictSubtype_of_isSpanningForest hB)
+
 /-- **Kruskal's Nonnegative-Weight Forest Optimality** for `0 ≤ w` on `E(G)` and nonincreasing
 `w ∘ σ`. -/
 theorem sum_le_sum_kruskalFinset_of_isForest {w : β → K} (hw : ∀ e ∈ E(G), 0 ≤ w e)
@@ -621,6 +672,7 @@ theorem scanSafeEdges_empty_take_ofFn_eq_image_kruskalChain (G : Graph α β) (�
     · rw [ite_eq_left ⟨(σ i).2, hF⟩, G.kruskalChain_succ_of_isForest hF, Finset.coe_insert,
         image_insert_eq]
     · rw [ite_eq_right (fun h ↦ hF h.2), G.kruskalChain_succ_of_not_isForest hF]
+
 /-- **Sequential Safe-Edge Scan Equivalence**: scanning `List.ofFn (fun i : Fin n ↦ (σ i).1)` from
 `∅` produces `Subtype.val '' ↑(G.kruskalFinset σ)`. -/
 theorem scanSafeEdges_empty_ofFn_eq_image_kruskalFinset (G : Graph α β) (σ : Fin n ≃ E(G)) :
@@ -643,13 +695,16 @@ private theorem not_reachable_restrict_of_cut {α β : Type*} {G : Graph α β} 
     | nil => exact ha
     | cons e he _ ih => exact ih (hcut e he.1 _ ha _ he.2)
   exact hv (hmem p hu)
+
 private theorem isConnectedComponentOf_of_connected_of_isClosedSubgraph {α β : Type*}
     {K F : Graph α β} (hK : K.Connected) (hcl : K ≤c F) : K.IsConnectedComponentOf F :=
   isConnectedComponentOf_iff.mpr ⟨hcl, hK.nonempty,
     fun _ hLF hLne hLK ↦ hK.ext_of_isClosedSubgraph (hLF.anti_right hLK hcl.le) hLne⟩
+
 /-- Canonical order-preserving enumeration `Fin m ≃ E(G)` when `E(G) = Set.univ`. -/
 @[expose] def finUnivEdgeEquiv {α : Type*} {m : ℕ} (G : Graph α (Fin m)) (hE : E(G) = Set.univ) :
     Fin m ≃ E(G) := ⟨fun i ↦ ⟨i, hE ▸ mem_univ i⟩, fun e ↦ e.1, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Concrete `4`-edge multigraph on `Fin 3` with edge labels `Fin 4`: edge `0` is a self-loop at
 `0`, edges `1` and `2` are parallel edges between `0` and `1`, and edge `3` links `1` and `2`. -/
 @[expose, simps] def kruskalLoopParallelGraph : Graph (Fin 3) (Fin 4) where
@@ -662,6 +717,7 @@ private theorem isConnectedComponentOf_of_connected_of_isClosedSubgraph {α β :
   eq_or_eq_of_isLink_of_isLink e := by fin_cases e <;> decide
   edge_mem_iff_exists_isLink e := by fin_cases e <;> decide
   left_mem_of_isLink _ _ _ _ := mem_univ _
+
 /-- Monotone edge weights `(0, 2, 3, 4)` on `kruskalLoopParallelGraph`. -/
 @[expose] def kruskalLoopParallelWeight : Fin 4 → ℝ | 0 => 0 | 1 => 2 | 2 => 3 | 3 => 4
 
@@ -743,6 +799,7 @@ theorem kruskalLoopParallelGraph_kruskal_mst :
   exact ⟨hST_sub.connected, hloop0, hlink1, hlink2, hmono, hc1, hc2, hc3, hfin,
     hST_sub.connected.isSpanningTree_restrict_kruskalFinset σ, hST_sub, hsum_opt, hsum_sub,
     fun _ hT ↦ hST_sub.connected.sum_kruskalFinset_le_sum_of_isSpanningTree hmono hT⟩
+
 /-- Concrete `4`-cycle multigraph on `Fin 4`: edges `0, 1, 2, 3` link `0-1`, `2-3`, `1-2`, `0-3`. -/
 @[expose, simps] def kruskalFourCycleGraph : Graph (Fin 4) (Fin 4) where
   vertexSet := Set.univ
@@ -754,8 +811,10 @@ theorem kruskalLoopParallelGraph_kruskal_mst :
   eq_or_eq_of_isLink_of_isLink e := by fin_cases e <;> decide
   edge_mem_iff_exists_isLink e := by fin_cases e <;> decide
   left_mem_of_isLink _ _ _ _ := mem_univ _
+
 /-- Monotone edge weights `(1, 2, 3, 4)` on `kruskalFourCycleGraph`. -/
 @[expose] def kruskalFourCycleWeight (e : Fin 4) : ℝ := (e.val + 1 : ℝ)
+
 private theorem banana_isConnectedComponentOf_restrict {G : Graph (Fin 4) (Fin 4)} {B : Set (Fin 4)}
     (hV : V(G) = Set.univ) {u v e₀ : Fin 4} (huv : u ≠ v) (he₀ : e₀ ∈ B) (hlink : G.IsLink e₀ u v)
     (hcl : ∀ f ∈ B, f ≠ e₀ → ∀ y, ¬ G.IsLink f u y ∧ ¬ G.IsLink f v y) :

@@ -55,10 +55,12 @@ section BinadeUlp
 
 /-- Unit roundoff `u = 2 ^ (-p)` for radix-2 precision-`p` floating-point arithmetic. -/
 noncomputable def unitRoundoff (p : ℕ) : ℝ := (2 : ℝ) ^ (-(p : ℤ))
+
 theorem unitRoundoff_def (p : ℕ) : unitRoundoff p = (2 : ℝ) ^ (-(p : ℤ)) := by rfl
 
 /-- Machine epsilon `ε_mach = 2 ^ (1 - p)` (the ULP spacing at `1`) for radix-2 precision `p`. -/
 noncomputable def machineEps (p : ℕ) : ℝ := (2 : ℝ) ^ (1 - (p : ℤ))
+
 theorem machineEps_def (p : ℕ) : machineEps p = (2 : ℝ) ^ (1 - (p : ℤ)) := by rfl
 
 /-- Machine epsilon is twice the unit roundoff: `machineEps p = 2 * unitRoundoff p`. -/
@@ -103,12 +105,16 @@ private lemma int_two_pow_pred_mul_machineEps {p : ℕ} (hp : 1 ≤ p) :
 
 /-- Dyadic binade exponent `⌊log₂ |x|⌋` of a real number `x` (returning `0` at `x = 0`). -/
 noncomputable def binadeExponent (x : ℝ) : ℤ := Int.floor (Real.logb 2 |x|)
+
 theorem binadeExponent_def (x : ℝ) : binadeExponent x = Int.floor (Real.logb 2 |x|) := by rfl
 
 @[simp, grind =] theorem binadeExponent_zero : binadeExponent 0 = 0 := by simp [binadeExponent_def]
+
 @[simp, grind =] theorem binadeExponent_one : binadeExponent 1 = 0 := by simp [binadeExponent_def]
+
 @[simp, grind =] theorem binadeExponent_neg (x : ℝ) : binadeExponent (-x) = binadeExponent x := by
   simp [binadeExponent_def]
+
 @[simp, grind =] theorem binadeExponent_abs (x : ℝ) : binadeExponent |x| = binadeExponent x := by
   simp [binadeExponent_def]
 
@@ -152,6 +158,7 @@ theorem binadeExponent_mul_zpow_two {x : ℝ} (hx : x ≠ 0) (k : ℤ) :
 and `2 ^ (binadeExponent x + 1 - p)` for `x ≠ 0`. -/
 noncomputable def binadeUlp (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (2 : ℝ) ^ (binadeExponent x + 1 - (p : ℤ))
+
 theorem binadeUlp_def (p : ℕ) (x : ℝ) :
     binadeUlp p x = if x = 0 then 0 else (2 : ℝ) ^ (binadeExponent x + 1 - (p : ℤ)) := by rfl
 
@@ -217,6 +224,7 @@ noncomputable def roundEven (t : ℝ) : ℤ :=
   if Int.fract t < 1 / 2 then ⌊t⌋
   else if 1 / 2 < Int.fract t then ⌊t⌋ + 1
   else if ⌊t⌋ % 2 = 0 then ⌊t⌋ else ⌊t⌋ + 1
+
 theorem roundEven_def (t : ℝ) :
     roundEven t =
       if Int.fract t < 1 / 2 then ⌊t⌋
@@ -225,9 +233,12 @@ theorem roundEven_def (t : ℝ) :
 
 @[simp, grind =] theorem roundEven_intCast (n : ℤ) : roundEven (n : ℝ) = n := by
   rw [roundEven_def, Int.fract_intCast]; simp
+
 @[simp, grind =] theorem roundEven_natCast (n : ℕ) : roundEven (n : ℝ) = (n : ℤ) := by
   simpa using roundEven_intCast (n : ℤ)
+
 @[simp, grind =] theorem roundEven_zero : roundEven 0 = 0 := by simpa using roundEven_intCast 0
+
 @[simp, grind =] theorem roundEven_one : roundEven 1 = 1 := by simpa using roundEven_intCast 1
 
 private lemma floor_le_roundEven_and_le_floor_add_one (t : ℝ) :
@@ -329,10 +340,12 @@ section RoundToNearest
 def IsBinaryFloat (p : ℕ) (x : ℝ) : Prop :=
   x = 0 ∨ ∃ (e m : ℤ), 2 ^ (p - 1) ≤ m.natAbs ∧ m.natAbs < 2 ^ p ∧
     x = (m : ℝ) * (2 : ℝ) ^ (e + 1 - (p : ℤ))
+
 theorem isBinaryFloat_def (p : ℕ) (x : ℝ) :
     IsBinaryFloat p x =
       (x = 0 ∨ ∃ (e m : ℤ), 2 ^ (p - 1) ≤ m.natAbs ∧ m.natAbs < 2 ^ p ∧
         x = (m : ℝ) * (2 : ℝ) ^ (e + 1 - (p : ℤ))) := by rfl
+
 theorem isBinaryFloat_iff (p : ℕ) (x : ℝ) :
     IsBinaryFloat p x ↔
       x = 0 ∨ ∃ (e m : ℤ), 2 ^ (p - 1) ≤ m.natAbs ∧ m.natAbs < 2 ^ p ∧
@@ -383,9 +396,11 @@ theorem isBinaryFloat_one_add_machineEps {p : ℕ} (hp : 1 ≤ p) :
 floating-point grid (ignoring overflow/underflow exponent bounds). -/
 noncomputable def rnBinade (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (roundEven (x / binadeUlp p x) : ℝ) * binadeUlp p x
+
 theorem rnBinade_def (p : ℕ) (x : ℝ) :
     rnBinade p x = if x = 0 then 0 else (roundEven (x / binadeUlp p x) : ℝ) * binadeUlp p x := by
   rfl
+
 @[simp, grind =] theorem rnBinade_zero (p : ℕ) : rnBinade p 0 = 0 := by simp [rnBinade_def]
 
 /-- Evaluation of `rnBinade` on nonzero inputs in terms of `binadeUlp`. -/
@@ -754,14 +769,17 @@ section Binary64
 
 /-- Significand precision `p = 53` of IEEE-754 binary64 (double precision). -/
 def binary64Precision : ℕ := 53
+
 theorem binary64Precision_def : binary64Precision = 53 := by rfl
 
 /-- Unit roundoff `u = 2 ^ (-53)` of IEEE-754 binary64. -/
 noncomputable def binary64UnitRoundoff : ℝ := unitRoundoff binary64Precision
+
 theorem binary64UnitRoundoff_def : binary64UnitRoundoff = unitRoundoff 53 := by rfl
 
 /-- Machine epsilon `ε_mach = 2 ^ (-52)` of IEEE-754 binary64. -/
 noncomputable def binary64MachineEps : ℝ := machineEps binary64Precision
+
 theorem binary64MachineEps_def : binary64MachineEps = machineEps 53 := by rfl
 
 /-- Exact value `binary64UnitRoundoff = 2 ^ (-53)`. -/

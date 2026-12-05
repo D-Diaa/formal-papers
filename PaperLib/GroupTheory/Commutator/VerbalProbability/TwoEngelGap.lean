@@ -306,52 +306,69 @@ variable {G : Type*} [Group G] (q p : G × G × G × G)
 
 @[simp, grind =] theorem twoEngelQuadEquiv_zero_apply :
     twoEngelQuadEquiv G 0 q = (q.2.1 * q.1, q.2.2.2, q.1, q.2.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_zero_symm_apply :
     (twoEngelQuadEquiv G 0).symm p = (p.2.2.1, p.1 * p.2.2.1⁻¹, p.2.2.2, p.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_one_apply :
     twoEngelQuadEquiv G 1 q =
       (q.2.1 * q.1, q.2.1⁻¹ * q.1⁻¹ * q.2.2.1 * q.1 * q.2.1, q.1, q.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_one_symm_apply :
     (twoEngelQuadEquiv G 1).symm p = (p.2.2.1, p.1 * p.2.2.1⁻¹,
       (p.2.2.1 * p.1 * p.2.2.1⁻¹) * p.2.1 * (p.2.2.1 * p.1 * p.2.2.1⁻¹)⁻¹, p.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_two_apply :
     twoEngelQuadEquiv G 2 q =
       (q.2.1 * q.1, q.2.2.2⁻¹ * (q.2.1⁻¹ * q.1⁻¹ * q.2.2.1 * q.1 * q.2.1), q.1, q.2.2.2) := by
   rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_two_symm_apply :
     (twoEngelQuadEquiv G 2).symm p = (p.2.2.1, p.1 * p.2.2.1⁻¹,
       (p.2.2.1 * p.1 * p.2.2.1⁻¹) * p.2.2.2 * p.2.1 * (p.2.2.1 * p.1 * p.2.2.1⁻¹)⁻¹,
       p.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_three_apply :
     twoEngelQuadEquiv G 3 q = (q.2.1, q.1 * q.2.2.2 * q.1⁻¹, q.1, q.2.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_three_symm_apply :
     (twoEngelQuadEquiv G 3).symm p =
       (p.2.2.1, p.1, p.2.2.2, p.2.2.1⁻¹ * p.2.1 * p.2.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_four_apply :
     twoEngelQuadEquiv G 4 q =
       (q.2.1, q.2.1⁻¹ * q.1⁻¹ * q.2.2.1 * q.1 * q.2.1, q.1, q.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_four_symm_apply :
     (twoEngelQuadEquiv G 4).symm p =
       (p.2.2.1, p.1, (p.2.2.1 * p.1) * p.2.1 * (p.2.2.1 * p.1)⁻¹, p.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_five_apply :
     twoEngelQuadEquiv G 5 q = (q.2.1,
       q.1 * q.2.2.2⁻¹ * q.1⁻¹ * (q.2.1⁻¹ * q.1⁻¹ * q.2.2.1 * q.1 * q.2.1), q.1, q.2.2.2) := by
   rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_five_symm_apply :
     (twoEngelQuadEquiv G 5).symm p = (p.2.2.1, p.1,
       (p.2.2.1 * p.1) * p.2.2.1 * p.2.2.2 * p.2.2.1⁻¹ * p.2.1 * (p.2.2.1 * p.1)⁻¹,
       p.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_six_apply :
     twoEngelQuadEquiv G 6 q = (q.1, q.2.2.2, q.2.1, q.2.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_six_symm_apply :
     (twoEngelQuadEquiv G 6).symm p = (p.1, p.2.2.1, p.2.2.2, p.2.1) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_seven_apply :
     twoEngelQuadEquiv G 7 q = (q.1, q.1⁻¹ * q.2.2.1 * q.1, q.2.1, q.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_seven_symm_apply :
     (twoEngelQuadEquiv G 7).symm p = (p.1, p.2.2.1, p.1 * p.2.1 * p.1⁻¹, p.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_eight_apply :
     twoEngelQuadEquiv G 8 q =
       (q.1, q.2.2.2⁻¹ * (q.1⁻¹ * q.2.2.1 * q.1), q.2.1, q.2.2.2) := by rfl
+
 @[simp, grind =] theorem twoEngelQuadEquiv_eight_symm_apply :
     (twoEngelQuadEquiv G 8).symm p =
       (p.1, p.2.2.1, p.1 * p.2.2.2 * p.2.1 * p.1⁻¹, p.2.2.2) := by rfl

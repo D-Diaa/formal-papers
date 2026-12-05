@@ -102,8 +102,10 @@ private def semidirectHomeo : Semidirect M ≃ₜ M × zHat.{u} where
 
 private instance instCompactSpaceSemidirect [Finite M] : CompactSpace (Semidirect M) :=
   (semidirectHomeo M).symm.compactSpace
+
 private instance instT2SpaceSemidirect [T2Space M] : T2Space (Semidirect M) :=
   (semidirectHomeo M).symm.t2Space
+
 private instance instTotallyDisconnectedSpaceSemidirect [TotallyDisconnectedSpace M] :
     TotallyDisconnectedSpace (Semidirect M) :=
   (semidirectHomeo M).symm.totallyDisconnectedSpace
@@ -704,6 +706,7 @@ section DyadicSharpness
 open ContCohomology IsNonarchimedeanLocalField
 
 local instance instFactPrimeTwoGaloisDuality : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactOneLtTwoGaloisDuality : Fact (1 < 2) := ⟨one_lt_two⟩
 
 /-- **Dyadic sharpness of `n ∈ 𝒪[F]ˣ` in Tate–Milne unramified duality.** Over `F = ℚ_[2]` with

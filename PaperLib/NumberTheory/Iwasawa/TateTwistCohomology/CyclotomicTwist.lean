@@ -233,8 +233,11 @@ theorem toZModAddEquiv_symm_apply (a : ZMod (p ^ n)) :
   (rfl)
 
 @[simp] theorem val_zero : (0 : ModPowTateTwist χ r n).val = 0 := (rfl)
+
 @[simp] theorem val_add (x y : ModPowTateTwist χ r n) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp] theorem val_neg (x : ModPowTateTwist χ r n) : (-x).val = -x.val := (rfl)
+
 @[simp] theorem val_sub (x y : ModPowTateTwist χ r n) : (x - y).val = x.val - y.val := (rfl)
 
 @[simp]
@@ -418,8 +421,11 @@ noncomputable def toQuotientAddEquiv :
   map_add' _ _ := rfl
 
 @[simp] theorem val_zero : (0 : DivisibleTateTwist χ r).val = 0 := (rfl)
+
 @[simp] theorem val_add (x y : DivisibleTateTwist χ r) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp] theorem val_neg (x : DivisibleTateTwist χ r) : (-x).val = -x.val := (rfl)
+
 @[simp] theorem val_sub (x y : DivisibleTateTwist χ r) : (x - y).val = x.val - y.val := (rfl)
 
 @[simp]
@@ -616,8 +622,11 @@ noncomputable def instSMulPadicInt : SMul ℤ_[p] (PadicTateLine χ r) where
 attribute [local instance] instSMulPadicInt
 
 @[simp] theorem val_zero : (0 : PadicTateLine χ r).val = 0 := (rfl)
+
 @[simp] theorem val_add (x y : PadicTateLine χ r) : (x + y).val = x.val + y.val := (rfl)
+
 @[simp] theorem val_neg (x : PadicTateLine χ r) : (-x).val = -x.val := (rfl)
+
 @[simp] theorem val_sub (x y : PadicTateLine χ r) : (x - y).val = x.val - y.val := (rfl)
 
 @[simp]

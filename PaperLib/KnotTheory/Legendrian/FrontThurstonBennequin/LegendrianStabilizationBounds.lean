@@ -677,14 +677,20 @@ private theorem not_iso_rot {D₁ D₂ : LegendrianFrontDiagram}
   fun hiso => h (tb_rot_legendrianFrontIsotopic_inv hiso).2
 
 private theorem tb_u : thurstonBennequinNumber standardUnknotFront = -1 := rfl
+
 private theorem tb_p : thurstonBennequinNumber posStabilizedUnknotFront = -2 :=
   stabilizedUnknotFront_invariants.1
+
 private theorem tb_n : thurstonBennequinNumber negStabilizedUnknotFront = -2 :=
   stabilizedUnknotFront_invariants.2.2.2.1
+
 private theorem tb_t : thurstonBennequinNumber maxTbRightTrefoilFront = 1 := rfl
+
 private theorem tb_f : thurstonBennequinNumber maxTbFigureEightFront = -3 := rfl
+
 private theorem rot_p : rotationNumber posStabilizedUnknotFront = 1 :=
   stabilizedUnknotFront_invariants.2.1
+
 private theorem rot_n : rotationNumber negStabilizedUnknotFront = -1 :=
   stabilizedUnknotFront_invariants.2.2.2.2.1
 

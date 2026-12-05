@@ -54,6 +54,7 @@ namespace ODE
 /-! ### 1. Interval `H¹` Scalar and Vector Carriers and Continuous Representatives -/
 /-- Scalar Sobolev Hilbert space $H^1(a, b) = W^{1, 2}((a, b))$ on an open interval $(a, b)$. -/
 abbrev IntervalH1 (a b : ℝ) : Type := TauCeti.W1p volume ⟨Ioo a b, isOpen_Ioo⟩ 2
+
 /-- Finite-dimensional vector Sobolev Hilbert space
 $H^1(a, b; \mathbb{R}^\iota) = \bigoplus_{i \in \iota}^{\ell^2} H^1(a, b)$. -/
 abbrev IntervalH1Vec (ι : Type*) (a b : ℝ) := PiLp 2 (fun _ : ι ↦ IntervalH1 a b)

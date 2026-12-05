@@ -45,39 +45,49 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The **harmonic Bloch seminorm** `‖u‖_{HB} = sup_{x, t > 0} t |∇_{x, t} u(x, t)|`. -/
 def harmonicBlochSeminorm (u : E → ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (x : E) (t : ℝ) (_ : 0 < t), ENNReal.ofReal (t * Real.sqrt (totalGradNormSq u x t))
+
 theorem harmonicBlochSeminorm_def (u : E → ℝ → ℝ) :
     harmonicBlochSeminorm u =
       ⨆ (x : E) (t : ℝ) (_ : 0 < t), ENNReal.ofReal (t * Real.sqrt (totalGradNormSq u x t)) := rfl
+
 theorem le_harmonicBlochSeminorm {u : E → ℝ → ℝ} (x : E) {t : ℝ} (ht : 0 < t) :
     ENNReal.ofReal (t * Real.sqrt (totalGradNormSq u x t)) ≤ harmonicBlochSeminorm u :=
   le_iSup₂_of_le x t (le_iSup_of_le ht le_rfl)
+
 theorem harmonicBlochSeminorm_le_iff {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     harmonicBlochSeminorm u ≤ C ↔
       ∀ (x : E) (t : ℝ), 0 < t → ENNReal.ofReal (t * Real.sqrt (totalGradNormSq u x t)) ≤ C := by
   simp only [harmonicBlochSeminorm_def, iSup_le_iff]
+
 @[simp] theorem harmonicBlochSeminorm_zero : harmonicBlochSeminorm (0 : E → ℝ → ℝ) = 0 := by
   simp [harmonicBlochSeminorm_def]
+
 @[simp] theorem harmonicBlochSeminorm_const (c : ℝ) :
     harmonicBlochSeminorm (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by simp [harmonicBlochSeminorm_def]
 
 /-- The **caloric Bloch seminorm** `‖u‖_{CB} = sup_{x, t > 0} √t |∇_x u(x, t)|`. -/
 def caloricBlochSeminorm (u : E → ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (x : E) (t : ℝ) (_ : 0 < t), ENNReal.ofReal (Real.sqrt t * Real.sqrt (spatialGradNormSq u x t))
+
 theorem caloricBlochSeminorm_def (u : E → ℝ → ℝ) :
     caloricBlochSeminorm u =
       ⨆ (x : E) (t : ℝ) (_ : 0 < t),
         ENNReal.ofReal (Real.sqrt t * Real.sqrt (spatialGradNormSq u x t)) := rfl
+
 theorem le_caloricBlochSeminorm {u : E → ℝ → ℝ} (x : E) {t : ℝ} (ht : 0 < t) :
     ENNReal.ofReal (Real.sqrt t * Real.sqrt (spatialGradNormSq u x t)) ≤
       caloricBlochSeminorm u :=
   le_iSup₂_of_le x t (le_iSup_of_le ht le_rfl)
+
 theorem caloricBlochSeminorm_le_iff {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     caloricBlochSeminorm u ≤ C ↔
       ∀ (x : E) (t : ℝ), 0 < t →
         ENNReal.ofReal (Real.sqrt t * Real.sqrt (spatialGradNormSq u x t)) ≤ C := by
   simp only [caloricBlochSeminorm_def, iSup_le_iff]
+
 @[simp] theorem caloricBlochSeminorm_zero : caloricBlochSeminorm (0 : E → ℝ → ℝ) = 0 := by
   simp [caloricBlochSeminorm_def]
+
 @[simp] theorem caloricBlochSeminorm_const (c : ℝ) :
     caloricBlochSeminorm (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by simp [caloricBlochSeminorm_def]
 
@@ -86,24 +96,32 @@ variable [FiniteDimensional ℝ E]
 /-- Membership in the harmonic Bloch space `HB(E × (0, ∞))`. -/
 def MemHarmonicBloch (u : E → ℝ → ℝ) : Prop :=
   IsHarmonicOnUpperHalfSpace u ∧ harmonicBlochSeminorm u < ⊤
+
 theorem memHarmonicBloch_def (u : E → ℝ → ℝ) :
     MemHarmonicBloch u = (IsHarmonicOnUpperHalfSpace u ∧ harmonicBlochSeminorm u < ⊤) := rfl
+
 @[simp, grind =] theorem memHarmonicBloch_iff {u : E → ℝ → ℝ} :
     MemHarmonicBloch u ↔ IsHarmonicOnUpperHalfSpace u ∧ harmonicBlochSeminorm u < ⊤ := Iff.rfl
+
 theorem memHarmonicBloch_zero : MemHarmonicBloch (0 : E → ℝ → ℝ) :=
   ⟨isHarmonicOnUpperHalfSpace_zero, by simp⟩
+
 theorem memHarmonicBloch_const (c : ℝ) : MemHarmonicBloch (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isHarmonicOnUpperHalfSpace_const c, by simp⟩
 
 /-- Membership in the caloric Bloch space `CB(E × (0, ∞))`. -/
 def MemCaloricBloch (u : E → ℝ → ℝ) : Prop :=
   IsCaloricOnUpperHalfSpace u ∧ caloricBlochSeminorm u < ⊤
+
 theorem memCaloricBloch_def (u : E → ℝ → ℝ) :
     MemCaloricBloch u = (IsCaloricOnUpperHalfSpace u ∧ caloricBlochSeminorm u < ⊤) := rfl
+
 @[simp, grind =] theorem memCaloricBloch_iff {u : E → ℝ → ℝ} :
     MemCaloricBloch u ↔ IsCaloricOnUpperHalfSpace u ∧ caloricBlochSeminorm u < ⊤ := Iff.rfl
+
 theorem memCaloricBloch_zero : MemCaloricBloch (0 : E → ℝ → ℝ) :=
   ⟨isCaloricOnUpperHalfSpace_zero, by simp⟩
+
 theorem memCaloricBloch_const (c : ℝ) : MemCaloricBloch (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isCaloricOnUpperHalfSpace_const c, by simp⟩
 
@@ -126,23 +144,28 @@ theorem harmonicCarlesonSeminorm_def (α : ℝ) (u : E → ℝ → ℝ) :
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r, ENNReal.ofReal (totalGradNormSq u x t * t)) ^
         (1 / 2 : ℝ) := rfl
+
 theorem harmonicCarlesonSeminorm_sq (α : ℝ) (u : E → ℝ → ℝ) :
     harmonicCarlesonSeminorm α u ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r, ENNReal.ofReal (totalGradNormSq u x t * t) :=
   ennrpow_half_sq _
+
 theorem le_harmonicCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} (x₀ : E) {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
       ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r, ENNReal.ofReal (totalGradNormSq u x t * t) ≤
       harmonicCarlesonSeminorm α u ^ 2 := by
   rw [harmonicCarlesonSeminorm_sq]; exact le_iSup₂_of_le x₀ r (le_iSup_of_le hr le_rfl)
+
 theorem harmonicCarlesonSeminorm_sq_le_iff {α : ℝ} {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     harmonicCarlesonSeminorm α u ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r, ENNReal.ofReal (totalGradNormSq u x t * t) ≤ C :=
   by simp only [harmonicCarlesonSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem harmonicCarlesonSeminorm_zero (α : ℝ) :
     harmonicCarlesonSeminorm α (0 : E → ℝ → ℝ) = 0 := by simp [harmonicCarlesonSeminorm_def]
+
 @[simp] theorem harmonicCarlesonSeminorm_const (α c : ℝ) :
     harmonicCarlesonSeminorm α (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by
   simp [harmonicCarlesonSeminorm_def]
@@ -150,14 +173,18 @@ theorem harmonicCarlesonSeminorm_sq_le_iff {α : ℝ} {u : E → ℝ → ℝ} {C
 /-- Membership in the harmonic Carleson space `H^{α, 2}(E × (0, ∞))`. -/
 def MemHarmonicCarleson (α : ℝ) (u : E → ℝ → ℝ) : Prop :=
   IsHarmonicOnUpperHalfSpace u ∧ harmonicCarlesonSeminorm α u < ⊤
+
 theorem memHarmonicCarleson_def (α : ℝ) (u : E → ℝ → ℝ) :
     MemHarmonicCarleson α u = (IsHarmonicOnUpperHalfSpace u ∧ harmonicCarlesonSeminorm α u < ⊤) :=
   rfl
+
 @[simp, grind =] theorem memHarmonicCarleson_iff {α : ℝ} {u : E → ℝ → ℝ} :
     MemHarmonicCarleson α u ↔ IsHarmonicOnUpperHalfSpace u ∧ harmonicCarlesonSeminorm α u < ⊤ :=
   Iff.rfl
+
 theorem memHarmonicCarleson_zero (α : ℝ) : MemHarmonicCarleson α (0 : E → ℝ → ℝ) :=
   ⟨isHarmonicOnUpperHalfSpace_zero, by simp⟩
+
 theorem memHarmonicCarleson_const (α c : ℝ) : MemHarmonicCarleson α (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isHarmonicOnUpperHalfSpace_const c, by simp⟩
 
@@ -167,16 +194,19 @@ def scaledHarmonicCarlesonSeminorm (α : ℝ) (u : E → ℝ → ℝ) : ℝ≥0�
   (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
     ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r,
       ENNReal.ofReal (totalGradNormSq u x t * t ^ (1 + 2 * α))) ^ (1 / 2 : ℝ)
+
 theorem scaledHarmonicCarlesonSeminorm_def (α : ℝ) (u : E → ℝ → ℝ) :
     scaledHarmonicCarlesonSeminorm α u =
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r,
           ENNReal.ofReal (totalGradNormSq u x t * t ^ (1 + 2 * α))) ^ (1 / 2 : ℝ) := rfl
+
 theorem scaledHarmonicCarlesonSeminorm_sq (α : ℝ) (u : E → ℝ → ℝ) :
     scaledHarmonicCarlesonSeminorm α u ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r,
           ENNReal.ofReal (totalGradNormSq u x t * t ^ (1 + 2 * α)) := ennrpow_half_sq _
+
 theorem le_scaledHarmonicCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} (x₀ : E) {r : ℝ}
     (hr : 0 < r) :
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
@@ -184,18 +214,22 @@ theorem le_scaledHarmonicCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} 
         ENNReal.ofReal (totalGradNormSq u x t * t ^ (1 + 2 * α)) ≤
       scaledHarmonicCarlesonSeminorm α u ^ 2 := by
   rw [scaledHarmonicCarlesonSeminorm_sq]; exact le_iSup₂_of_le x₀ r (le_iSup_of_le hr le_rfl)
+
 theorem scaledHarmonicCarlesonSeminorm_sq_le_iff {α : ℝ} {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     scaledHarmonicCarlesonSeminorm α u ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) r,
           ENNReal.ofReal (totalGradNormSq u x t * t ^ (1 + 2 * α)) ≤ C := by
   simp only [scaledHarmonicCarlesonSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem scaledHarmonicCarlesonSeminorm_zero (α : ℝ) :
     scaledHarmonicCarlesonSeminorm α (0 : E → ℝ → ℝ) = 0 := by
   simp [scaledHarmonicCarlesonSeminorm_def]
+
 @[simp] theorem scaledHarmonicCarlesonSeminorm_const (α c : ℝ) :
     scaledHarmonicCarlesonSeminorm α (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by
   simp [scaledHarmonicCarlesonSeminorm_def]
+
 /-- At `α = 0`, `scaledHarmonicCarlesonSeminorm` coincides with `harmonicCarlesonSeminorm`. -/
 theorem scaledHarmonicCarlesonSeminorm_zero_param (u : E → ℝ → ℝ) :
     scaledHarmonicCarlesonSeminorm 0 u = harmonicCarlesonSeminorm 0 u := by
@@ -204,14 +238,18 @@ theorem scaledHarmonicCarlesonSeminorm_zero_param (u : E → ℝ → ℝ) :
 /-- Membership in the scaling-invariant harmonic Carleson space `ℋ^{α, 2}(E × (0, ∞))`. -/
 def MemScaledHarmonicCarleson (α : ℝ) (u : E → ℝ → ℝ) : Prop :=
   IsHarmonicOnUpperHalfSpace u ∧ scaledHarmonicCarlesonSeminorm α u < ⊤
+
 theorem memScaledHarmonicCarleson_def (α : ℝ) (u : E → ℝ → ℝ) :
     MemScaledHarmonicCarleson α u =
       (IsHarmonicOnUpperHalfSpace u ∧ scaledHarmonicCarlesonSeminorm α u < ⊤) := rfl
+
 @[simp, grind =] theorem memScaledHarmonicCarleson_iff {α : ℝ} {u : E → ℝ → ℝ} :
     MemScaledHarmonicCarleson α u ↔
       IsHarmonicOnUpperHalfSpace u ∧ scaledHarmonicCarlesonSeminorm α u < ⊤ := Iff.rfl
+
 theorem memScaledHarmonicCarleson_zero (α : ℝ) : MemScaledHarmonicCarleson α (0 : E → ℝ → ℝ) :=
   ⟨isHarmonicOnUpperHalfSpace_zero, by simp⟩
+
 theorem memScaledHarmonicCarleson_const (α c : ℝ) :
     MemScaledHarmonicCarleson α (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isHarmonicOnUpperHalfSpace_const c, by simp⟩
@@ -222,42 +260,52 @@ def caloricCarlesonSeminorm (α : ℝ) (u : E → ℝ → ℝ) : ℝ≥0∞ :=
   (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
     ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ENNReal.ofReal (spatialGradNormSq u x t)) ^
     (1 / 2 : ℝ)
+
 theorem caloricCarlesonSeminorm_def (α : ℝ) (u : E → ℝ → ℝ) :
     caloricCarlesonSeminorm α u =
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ENNReal.ofReal (spatialGradNormSq u x t)) ^
         (1 / 2 : ℝ) := rfl
+
 theorem caloricCarlesonSeminorm_sq (α : ℝ) (u : E → ℝ → ℝ) :
     caloricCarlesonSeminorm α u ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ENNReal.ofReal (spatialGradNormSq u x t) :=
   ennrpow_half_sq _
+
 theorem le_caloricCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} (x₀ : E) {r : ℝ} (hr : 0 < r) :
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
       ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ENNReal.ofReal (spatialGradNormSq u x t) ≤
       caloricCarlesonSeminorm α u ^ 2 := by
   rw [caloricCarlesonSeminorm_sq]; exact le_iSup₂_of_le x₀ r (le_iSup_of_le hr le_rfl)
+
 theorem caloricCarlesonSeminorm_sq_le_iff {α : ℝ} {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     caloricCarlesonSeminorm α u ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2),
           ENNReal.ofReal (spatialGradNormSq u x t) ≤ C := by
   simp only [caloricCarlesonSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem caloricCarlesonSeminorm_zero (α : ℝ) :
     caloricCarlesonSeminorm α (0 : E → ℝ → ℝ) = 0 := by simp [caloricCarlesonSeminorm_def]
+
 @[simp] theorem caloricCarlesonSeminorm_const (α c : ℝ) :
     caloricCarlesonSeminorm α (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by simp [caloricCarlesonSeminorm_def]
 
 /-- Membership in the caloric Carleson space `T^{α, 2}(E × (0, ∞))`. -/
 def MemCaloricCarleson (α : ℝ) (u : E → ℝ → ℝ) : Prop :=
   IsCaloricOnUpperHalfSpace u ∧ caloricCarlesonSeminorm α u < ⊤
+
 theorem memCaloricCarleson_def (α : ℝ) (u : E → ℝ → ℝ) :
     MemCaloricCarleson α u = (IsCaloricOnUpperHalfSpace u ∧ caloricCarlesonSeminorm α u < ⊤) := rfl
+
 @[simp, grind =] theorem memCaloricCarleson_iff {α : ℝ} {u : E → ℝ → ℝ} :
     MemCaloricCarleson α u ↔ IsCaloricOnUpperHalfSpace u ∧ caloricCarlesonSeminorm α u < ⊤ :=
   Iff.rfl
+
 theorem memCaloricCarleson_zero (α : ℝ) : MemCaloricCarleson α (0 : E → ℝ → ℝ) :=
   ⟨isCaloricOnUpperHalfSpace_zero, by simp⟩
+
 theorem memCaloricCarleson_const (α c : ℝ) : MemCaloricCarleson α (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isCaloricOnUpperHalfSpace_const c, by simp⟩
 
@@ -267,16 +315,19 @@ def scaledCaloricCarlesonSeminorm (α : ℝ) (u : E → ℝ → ℝ) : ℝ≥0�
   (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
     ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2),
       ENNReal.ofReal (spatialGradNormSq u x t * t ^ α)) ^ (1 / 2 : ℝ)
+
 theorem scaledCaloricCarlesonSeminorm_def (α : ℝ) (u : E → ℝ → ℝ) :
     scaledCaloricCarlesonSeminorm α u =
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2),
           ENNReal.ofReal (spatialGradNormSq u x t * t ^ α)) ^ (1 / 2 : ℝ) := rfl
+
 theorem scaledCaloricCarlesonSeminorm_sq (α : ℝ) (u : E → ℝ → ℝ) :
     scaledCaloricCarlesonSeminorm α u ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r), ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2),
           ENNReal.ofReal (spatialGradNormSq u x t * t ^ α) := ennrpow_half_sq _
+
 theorem le_scaledCaloricCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} (x₀ : E) {r : ℝ}
     (hr : 0 < r) :
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
@@ -284,18 +335,22 @@ theorem le_scaledCaloricCarlesonSeminorm_sq {α : ℝ} {u : E → ℝ → ℝ} (
         ENNReal.ofReal (spatialGradNormSq u x t * t ^ α) ≤
       scaledCaloricCarlesonSeminorm α u ^ 2 := by
   rw [scaledCaloricCarlesonSeminorm_sq]; exact le_iSup₂_of_le x₀ r (le_iSup_of_le hr le_rfl)
+
 theorem scaledCaloricCarlesonSeminorm_sq_le_iff {α : ℝ} {u : E → ℝ → ℝ} {C : ℝ≥0∞} :
     scaledCaloricCarlesonSeminorm α u ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ x in ball x₀ r, ∫⁻ t in Ioo (0 : ℝ) (r ^ 2),
           ENNReal.ofReal (spatialGradNormSq u x t * t ^ α) ≤ C := by
   simp only [scaledCaloricCarlesonSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem scaledCaloricCarlesonSeminorm_zero (α : ℝ) :
     scaledCaloricCarlesonSeminorm α (0 : E → ℝ → ℝ) = 0 := by
   simp [scaledCaloricCarlesonSeminorm_def]
+
 @[simp] theorem scaledCaloricCarlesonSeminorm_const (α c : ℝ) :
     scaledCaloricCarlesonSeminorm α (fun (_ : E) (_ : ℝ) ↦ c) = 0 := by
   simp [scaledCaloricCarlesonSeminorm_def]
+
 /-- At `α = 0`, `scaledCaloricCarlesonSeminorm` coincides with `caloricCarlesonSeminorm`. -/
 theorem scaledCaloricCarlesonSeminorm_zero_param (u : E → ℝ → ℝ) :
     scaledCaloricCarlesonSeminorm 0 u = caloricCarlesonSeminorm 0 u := by
@@ -304,14 +359,18 @@ theorem scaledCaloricCarlesonSeminorm_zero_param (u : E → ℝ → ℝ) :
 /-- Membership in the scaling-invariant caloric Carleson space `𝒯^{α, 2}(E × (0, ∞))`. -/
 def MemScaledCaloricCarleson (α : ℝ) (u : E → ℝ → ℝ) : Prop :=
   IsCaloricOnUpperHalfSpace u ∧ scaledCaloricCarlesonSeminorm α u < ⊤
+
 theorem memScaledCaloricCarleson_def (α : ℝ) (u : E → ℝ → ℝ) :
     MemScaledCaloricCarleson α u =
       (IsCaloricOnUpperHalfSpace u ∧ scaledCaloricCarlesonSeminorm α u < ⊤) := rfl
+
 @[simp, grind =] theorem memScaledCaloricCarleson_iff {α : ℝ} {u : E → ℝ → ℝ} :
     MemScaledCaloricCarleson α u ↔
       IsCaloricOnUpperHalfSpace u ∧ scaledCaloricCarlesonSeminorm α u < ⊤ := Iff.rfl
+
 theorem memScaledCaloricCarleson_zero (α : ℝ) : MemScaledCaloricCarleson α (0 : E → ℝ → ℝ) :=
   ⟨isCaloricOnUpperHalfSpace_zero, by simp⟩
+
 theorem memScaledCaloricCarleson_const (α c : ℝ) :
     MemScaledCaloricCarleson α (fun (_ : E) (_ : ℝ) ↦ c) :=
   ⟨isCaloricOnUpperHalfSpace_const c, by simp⟩
@@ -319,28 +378,35 @@ theorem memScaledCaloricCarleson_const (α c : ℝ) :
 /-- The **homogeneous Besov seminorm** `‖f‖_{Ḃ^{-1, ∞}_∞} = sup_{x, t > 0} √t |e^{tΔ} f(x)|`. -/
 def homBesovNegOneInftySeminorm (f : E → ℝ) : ℝ≥0∞ :=
   ⨆ (x : E) (t : ℝ) (_ : 0 < t), ENNReal.ofReal (Real.sqrt t * |heatExtension f x t|)
+
 theorem homBesovNegOneInftySeminorm_def (f : E → ℝ) :
     homBesovNegOneInftySeminorm f =
       ⨆ (x : E) (t : ℝ) (_ : 0 < t), ENNReal.ofReal (Real.sqrt t * |heatExtension f x t|) := rfl
+
 theorem le_homBesovNegOneInftySeminorm {f : E → ℝ} (x : E) {t : ℝ} (ht : 0 < t) :
     ENNReal.ofReal (Real.sqrt t * |heatExtension f x t|) ≤ homBesovNegOneInftySeminorm f :=
   le_iSup₂_of_le x t (le_iSup_of_le ht le_rfl)
+
 theorem homBesovNegOneInftySeminorm_le_iff {f : E → ℝ} {C : ℝ≥0∞} :
     homBesovNegOneInftySeminorm f ≤ C ↔
       ∀ (x : E) (t : ℝ), 0 < t → ENNReal.ofReal (Real.sqrt t * |heatExtension f x t|) ≤ C := by
   simp only [homBesovNegOneInftySeminorm_def, iSup_le_iff]
+
 @[simp] theorem homBesovNegOneInftySeminorm_zero :
     homBesovNegOneInftySeminorm (0 : E → ℝ) = 0 := by simp [homBesovNegOneInftySeminorm_def]
 
 /-- Membership in the thermic homogeneous Besov space `Ḃ^{-1, ∞}_∞(E)`. -/
 def MemHomBesovNegOneInfty (f : E → ℝ) : Prop :=
   AEStronglyMeasurable f volume ∧ homBesovNegOneInftySeminorm f < ⊤
+
 theorem memHomBesovNegOneInfty_def (f : E → ℝ) :
     MemHomBesovNegOneInfty f =
       (AEStronglyMeasurable f volume ∧ homBesovNegOneInftySeminorm f < ⊤) := rfl
+
 @[simp, grind =] theorem memHomBesovNegOneInfty_iff {f : E → ℝ} :
     MemHomBesovNegOneInfty f ↔
       AEStronglyMeasurable f volume ∧ homBesovNegOneInftySeminorm f < ⊤ := Iff.rfl
+
 theorem memHomBesovNegOneInfty_zero : MemHomBesovNegOneInfty (0 : E → ℝ) :=
   ⟨aestronglyMeasurable_zero, by simp⟩
 
@@ -351,18 +417,21 @@ def heatCarlesonInitialSeminorm (α : ℝ) (T : ℝ≥0∞) (f : E → ℝ) : �
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
       ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
         ENNReal.ofReal (|heatExtension f y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ)
+
 theorem heatCarlesonInitialSeminorm_def (α : ℝ) (T : ℝ≥0∞) (f : E → ℝ) :
     heatCarlesonInitialSeminorm α T f =
       (⨆ (x₀ : E) (r : ℝ) (_ : 0 < r) (_ : ENNReal.ofReal (r ^ 2) < T),
         ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
           ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
             ENNReal.ofReal (|heatExtension f y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ) := rfl
+
 theorem heatCarlesonInitialSeminorm_sq (α : ℝ) (T : ℝ≥0∞) (f : E → ℝ) :
     heatCarlesonInitialSeminorm α T f ^ 2 =
       ⨆ (x₀ : E) (r : ℝ) (_ : 0 < r) (_ : ENNReal.ofReal (r ^ 2) < T),
         ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
           ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
             ENNReal.ofReal (|heatExtension f y t| ^ 2 * t ^ α) := ennrpow_half_sq _
+
 theorem le_heatCarlesonInitialSeminorm_sq {α : ℝ} {T : ℝ≥0∞} {f : E → ℝ} (x₀ : E) {r : ℝ}
     (hr : 0 < r) (hrT : ENNReal.ofReal (r ^ 2) < T) :
     ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
@@ -371,6 +440,7 @@ theorem le_heatCarlesonInitialSeminorm_sq {α : ℝ} {T : ℝ≥0∞} {f : E →
       heatCarlesonInitialSeminorm α T f ^ 2 := by
   rw [heatCarlesonInitialSeminorm_sq]
   exact le_iSup₂_of_le x₀ r (le_iSup₂_of_le hr hrT le_rfl)
+
 theorem heatCarlesonInitialSeminorm_sq_le_iff {α : ℝ} {T : ℝ≥0∞} {f : E → ℝ} {C : ℝ≥0∞} :
     heatCarlesonInitialSeminorm α T f ^ 2 ≤ C ↔
       ∀ (x₀ : E) (r : ℝ), 0 < r → ENNReal.ofReal (r ^ 2) < T →
@@ -378,18 +448,22 @@ theorem heatCarlesonInitialSeminorm_sq_le_iff {α : ℝ} {T : ℝ≥0∞} {f : E
           ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
             ENNReal.ofReal (|heatExtension f y t| ^ 2 * t ^ α) ≤ C := by
   simp only [heatCarlesonInitialSeminorm_sq, iSup_le_iff]
+
 @[simp] theorem heatCarlesonInitialSeminorm_zero (α : ℝ) (T : ℝ≥0∞) :
     heatCarlesonInitialSeminorm α T (0 : E → ℝ) = 0 := by simp [heatCarlesonInitialSeminorm_def]
 
 /-- Membership in the heat-Carleson initial-data space `((−Δ)^{α/2} ℒ_{2, n + 2α})_T^{-1}`. -/
 def MemHeatCarlesonInitial (α : ℝ) (T : ℝ≥0∞) (f : E → ℝ) : Prop :=
   AEStronglyMeasurable f volume ∧ heatCarlesonInitialSeminorm α T f < ⊤
+
 theorem memHeatCarlesonInitial_def (α : ℝ) (T : ℝ≥0∞) (f : E → ℝ) :
     MemHeatCarlesonInitial α T f =
       (AEStronglyMeasurable f volume ∧ heatCarlesonInitialSeminorm α T f < ⊤) := rfl
+
 @[simp, grind =] theorem memHeatCarlesonInitial_iff {α : ℝ} {T : ℝ≥0∞} {f : E → ℝ} :
     MemHeatCarlesonInitial α T f ↔
       AEStronglyMeasurable f volume ∧ heatCarlesonInitialSeminorm α T f < ⊤ := Iff.rfl
+
 theorem memHeatCarlesonInitial_zero (α : ℝ) (T : ℝ≥0∞) :
     MemHeatCarlesonInitial α T (0 : E → ℝ) := ⟨aestronglyMeasurable_zero, by simp⟩
 
@@ -403,6 +477,7 @@ def katoSolutionSeminorm (α : ℝ) (T : ℝ≥0∞) (u : E → ℝ → ℝ) : �
       ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
         ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
           ENNReal.ofReal (|u y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ)
+
 theorem katoSolutionSeminorm_def (α : ℝ) (T : ℝ≥0∞) (u : E → ℝ → ℝ) :
     katoSolutionSeminorm α T u =
       (⨆ (x : E) (t : ℝ) (_ : 0 < t) (_ : ENNReal.ofReal t < T),
@@ -411,11 +486,13 @@ theorem katoSolutionSeminorm_def (α : ℝ) (T : ℝ≥0∞) (u : E → ℝ → 
           ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
             ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
               ENNReal.ofReal (|u y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ) := rfl
+
 theorem le_katoSolutionSeminorm_sup {α : ℝ} {T : ℝ≥0∞} {u : E → ℝ → ℝ} (x : E) {t : ℝ}
     (ht : 0 < t) (htT : ENNReal.ofReal t < T) :
     ENNReal.ofReal (Real.sqrt t * |u x t|) ≤ katoSolutionSeminorm α T u := by
   refine le_trans ?_ le_self_add
   exact le_iSup₂_of_le x t (le_iSup₂_of_le ht htT le_rfl)
+
 theorem le_katoSolutionSeminorm_carleson {α : ℝ} {T : ℝ≥0∞} {u : E → ℝ → ℝ} (x₀ : E) {r : ℝ}
     (hr : 0 < r) (hrT : ENNReal.ofReal (r ^ 2) < T) :
     (ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
@@ -423,6 +500,7 @@ theorem le_katoSolutionSeminorm_carleson {α : ℝ} {T : ℝ≥0∞} {u : E → 
         ENNReal.ofReal (|u y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ) ≤ katoSolutionSeminorm α T u := by
   refine (ENNReal.rpow_le_rpow ?_ (by positivity)).trans le_add_self
   exact le_iSup₂_of_le x₀ r (le_iSup₂_of_le hr hrT le_rfl)
+
 theorem katoSolutionSeminorm_le_add {α : ℝ} {T C₁ C₂ : ℝ≥0∞} {u : E → ℝ → ℝ}
     (h₁ : ∀ (x : E) (t : ℝ), 0 < t → ENNReal.ofReal t < T →
       ENNReal.ofReal (Real.sqrt t * |u x t|) ≤ C₁)
@@ -435,6 +513,7 @@ theorem katoSolutionSeminorm_le_add {α : ℝ} {T C₁ C₂ : ℝ≥0∞} {u : E
   calc _ ≤ (C₂ ^ 2) ^ (1 / 2 : ℝ) :=
         ENNReal.rpow_le_rpow (by simpa only [iSup_le_iff] using h₂) (by positivity)
     _ = C₂ := by rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; norm_num
+
 theorem katoSolutionSeminorm_le_iff {α : ℝ} {T C : ℝ≥0∞} {u : E → ℝ → ℝ} :
     katoSolutionSeminorm α T u ≤ C ↔
       (⨆ (x : E) (t : ℝ) (_ : 0 < t) (_ : ENNReal.ofReal t < T),
@@ -443,13 +522,16 @@ theorem katoSolutionSeminorm_le_iff {α : ℝ} {T C : ℝ≥0∞} {u : E → ℝ
           ENNReal.ofReal (r ^ (-(2 * α + (finrank ℝ E : ℝ)))) *
             ∫⁻ t in Ioo (0 : ℝ) (r ^ 2), ∫⁻ y in ball x₀ r,
               ENNReal.ofReal (|u y t| ^ 2 * t ^ α)) ^ (1 / 2 : ℝ) ≤ C := Iff.rfl
+
 @[simp] theorem katoSolutionSeminorm_zero (α : ℝ) (T : ℝ≥0∞) :
     katoSolutionSeminorm α T (0 : E → ℝ → ℝ) = 0 := by simp [katoSolutionSeminorm_def]
+
 @[simp] theorem katoSolutionSeminorm_zero_horizon (α : ℝ) (u : E → ℝ → ℝ) :
     katoSolutionSeminorm α 0 u = 0 := by
   have h := katoSolutionSeminorm_le_add (α := α) (T := 0) (C₁ := 0) (C₂ := 0) (u := u)
     (fun _ _ _ ht0 ↦ (not_lt_zero ht0).elim) (fun _ _ _ hr0 ↦ (not_lt_zero hr0).elim)
   exact le_antisymm (by simpa using h) zero_le
+
 @[simp] theorem heatCarlesonInitialSeminorm_zero_horizon (α : ℝ) (f : E → ℝ) :
     heatCarlesonInitialSeminorm α 0 f = 0 := by
   have h : heatCarlesonInitialSeminorm α 0 f ^ 2 ≤ 0 :=
@@ -458,10 +540,13 @@ theorem katoSolutionSeminorm_le_iff {α : ℝ} {T C : ℝ≥0∞} {u : E → ℝ
 
 /-- Membership in the Kato solution space `X_{n + 2α, T}(E × (0, ∞))`. -/
 def MemKatoSolution (α : ℝ) (T : ℝ≥0∞) (u : E → ℝ → ℝ) : Prop := katoSolutionSeminorm α T u < ⊤
+
 theorem memKatoSolution_def (α : ℝ) (T : ℝ≥0∞) (u : E → ℝ → ℝ) :
     MemKatoSolution α T u = (katoSolutionSeminorm α T u < ⊤) := rfl
+
 @[simp, grind =] theorem memKatoSolution_iff {α : ℝ} {T : ℝ≥0∞} {u : E → ℝ → ℝ} :
     MemKatoSolution α T u ↔ katoSolutionSeminorm α T u < ⊤ := Iff.rfl
+
 theorem memKatoSolution_zero (α : ℝ) (T : ℝ≥0∞) : MemKatoSolution α T (0 : E → ℝ → ℝ) := by simp
 
 end CarlesonAndKato

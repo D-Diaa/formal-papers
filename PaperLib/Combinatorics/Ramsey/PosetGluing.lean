@@ -38,9 +38,11 @@ section OffDiagonalDefs
 /-- Every two-coloring `χ : H → Bool` yields a `false`-copy of `P` or a `true`-copy of `Q`. -/
 def IsPosetRamsey₂On (H P Q : Type*) [LE H] [LE P] [LE Q] : Prop :=
   ∀ χ : H → Bool, HasMonoPosetCopy P χ false ∨ HasMonoPosetCopy Q χ true
+
 lemma isPosetRamsey₂On_def (H P Q : Type*) [LE H] [LE P] [LE Q] :
     IsPosetRamsey₂On H P Q =
       (∀ χ : H → Bool, HasMonoPosetCopy P χ false ∨ HasMonoPosetCopy Q χ true) := rfl
+
 @[simp, grind =] lemma isPosetRamsey₂On_iff {H P Q : Type*} [LE H] [LE P] [LE Q] :
     IsPosetRamsey₂On H P Q ↔
       ∀ χ : H → Bool, HasMonoPosetCopy P χ false ∨ HasMonoPosetCopy Q χ true := Iff.rfl
@@ -48,8 +50,10 @@ lemma isPosetRamsey₂On_def (H P Q : Type*) [LE H] [LE P] [LE Q] :
 /-- `Finset (Fin N)` is two-color off-diagonal poset-Ramsey for `(P, Q)`. -/
 def IsPosetRamsey₂ (N : ℕ) (P Q : Type*) [LE P] [LE Q] : Prop :=
   IsPosetRamsey₂On (Finset (Fin N)) P Q
+
 lemma isPosetRamsey₂_def (N : ℕ) (P Q : Type*) [LE P] [LE Q] :
     IsPosetRamsey₂ N P Q = IsPosetRamsey₂On (Finset (Fin N)) P Q := rfl
+
 @[grind =] lemma isPosetRamsey₂_iff {N : ℕ} {P Q : Type*} [LE P] [LE Q] :
     IsPosetRamsey₂ N P Q ↔
       ∀ χ : Finset (Fin N) → Bool, HasMonoPosetCopy P χ false ∨ HasMonoPosetCopy Q χ true := Iff.rfl
@@ -57,6 +61,7 @@ lemma isPosetRamsey₂_def (N : ℕ) (P Q : Type*) [LE P] [LE Q] :
 /-- Least `N : ℕ` such that `Finset (Fin N)` is off-diagonal poset-Ramsey for `(P, Q)`. -/
 noncomputable def posetRamsey₂ (P Q : Type*) [LE P] [LE Q] : ℕ :=
   sInf {N : ℕ | IsPosetRamsey₂ N P Q}
+
 lemma posetRamsey₂_def (P Q : Type*) [LE P] [LE Q] :
     posetRamsey₂ P Q = sInf {N : ℕ | IsPosetRamsey₂ N P Q} := rfl
 
@@ -182,17 +187,21 @@ end MulticolorBridges
 section FinitenessAndThresholds
 
 private structure PosetULift.{w, u'} (α : Type u') : Type (max u' w) where of :: val : α
+
 private instance instLEPosetULift.{w, u'} {α : Type u'} [LE α] : LE (PosetULift.{w, u'} α) :=
   ⟨fun x y ↦ x.val ≤ y.val⟩
+
 private instance instPartialOrderPosetULift.{w, u'} {α : Type u'} [PartialOrder α] :
     PartialOrder (PosetULift.{w, u'} α) where
   le x y := x.val ≤ y.val
   le_refl x := le_refl x.val
   le_trans _ _ _ := le_trans
   le_antisymm := fun ⟨_⟩ ⟨_⟩ h₁ h₂ ↦ congrArg PosetULift.of (le_antisymm h₁ h₂)
+
 private instance instFinitePosetULift.{w, u'} {α : Type u'} [Finite α] :
     Finite (PosetULift.{w, u'} α) :=
   Finite.of_equiv α ⟨PosetULift.of, PosetULift.val, fun _ ↦ rfl, fun ⟨_⟩ ↦ rfl⟩
+
 private def posetULiftOrderIso.{w, u'} (α : Type u') [LE α] : α ≃o PosetULift.{w, u'} α :=
   { toFun := PosetULift.of, invFun := PosetULift.val,
     left_inv := fun _ ↦ rfl, right_inv := fun ⟨_⟩ ↦ rfl, map_rel_iff' := Iff.rfl }
@@ -357,8 +366,10 @@ def glueOrderEmbedding {Q : Type*} [PartialOrder Q] (f₁ : L ↪o Q) (f₂ : M 
 lemma glueOrderEmbedding_def {Q : Type*} [PartialOrder Q] (f₁ : L ↪o Q) (f₂ : M ↪o Q)
     (h : f₁ ⊤ = f₂ ⊥) : (∀ a : L, glueOrderEmbedding f₁ f₂ h (inl a) = f₁ a) ∧
       ∀ b : M, glueOrderEmbedding f₁ f₂ h (inr b) = f₂ b := ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] lemma glueOrderEmbedding_inl {Q : Type*} [PartialOrder Q] (f₁ : L ↪o Q)
     (f₂ : M ↪o Q) (h : f₁ ⊤ = f₂ ⊥) (a : L) : glueOrderEmbedding f₁ f₂ h (inl a) = f₁ a := rfl
+
 @[simp, grind =] lemma glueOrderEmbedding_inr {Q : Type*} [PartialOrder Q] (f₁ : L ↪o Q)
     (f₂ : M ↪o Q) (h : f₁ ⊤ = f₂ ⊥) (b : M) : glueOrderEmbedding f₁ f₂ h (inr b) = f₂ b := rfl
 
@@ -492,10 +503,12 @@ lemma finsetIicProdOrderIso_def {α : Type*} [DecidableEq α] {X Y : Finset α} 
     (Z : Set.Iic (X ∪ Y)) : finsetIicProdOrderIso hXY Z =
       (⟨Z.1 ∩ X, Set.mem_Iic.mpr Finset.inter_subset_right⟩,
        ⟨Z.1 ∩ Y, Set.mem_Iic.mpr Finset.inter_subset_right⟩) := rfl
+
 @[simp, grind =] lemma finsetIicProdOrderIso_apply {α : Type*} [DecidableEq α] {X Y : Finset α}
     (hXY : Disjoint X Y) (Z : Set.Iic (X ∪ Y)) : finsetIicProdOrderIso hXY Z =
       (⟨Z.1 ∩ X, Set.mem_Iic.mpr Finset.inter_subset_right⟩,
        ⟨Z.1 ∩ Y, Set.mem_Iic.mpr Finset.inter_subset_right⟩) := rfl
+
 @[simp, grind =] lemma finsetIicProdOrderIso_symm_apply {α : Type*} [DecidableEq α]
     {X Y : Finset α} (hXY : Disjoint X Y) (p : Set.Iic X × Set.Iic Y) :
     (finsetIicProdOrderIso hXY).symm p =
@@ -507,12 +520,15 @@ lemma finsetIicProdOrderIso_def {α : Type*} [DecidableEq α] {X Y : Finset α} 
 def prefixFinset {α : Type*} [DecidableEq α] {Y : Finset α} {k : ℕ}
     (π : Fin k ≃ {y : α // y ∈ Y}) (i : Fin (k + 1)) : Finset α :=
   (Finset.univ.filter (fun j : Fin k ↦ j.val < i.val)).image (fun j ↦ (π j).1)
+
 lemma prefixFinset_def {α : Type*} [DecidableEq α] {Y : Finset α} {k : ℕ}
     (π : Fin k ≃ {y : α // y ∈ Y}) (i : Fin (k + 1)) :
     prefixFinset π i =
       (Finset.univ.filter (fun j : Fin k ↦ j.val < i.val)).image (fun j ↦ (π j).1) := rfl
+
 @[simp, grind =] lemma prefixFinset_zero {α : Type*} [DecidableEq α] {Y : Finset α} {k : ℕ}
     (π : Fin k ≃ {y : α // y ∈ Y}) : prefixFinset π 0 = ∅ := by simp [prefixFinset_def]
+
 @[simp, grind =] lemma prefixFinset_last {α : Type*} [DecidableEq α] {Y : Finset α} {k : ℕ}
     (π : Fin k ≃ {y : α // y ∈ Y}) : prefixFinset π (Fin.last k) = Y := by
   ext y; simp only [prefixFinset_def, Fin.val_last, Finset.mem_image, Finset.mem_filter,
@@ -693,13 +709,16 @@ private def standardChainEmbedding (n : ℕ) : Fin (n + 1) ↪o Finset (Fin n) :
 
 private lemma standardChainEmbedding_zero (n : ℕ) : standardChainEmbedding n 0 = ∅ := by
   ext j; change j ∈ Finset.univ.filter _ ↔ _; simp
+
 private lemma standardChainEmbedding_last (n : ℕ) :
     standardChainEmbedding n (Fin.last n) = Finset.univ := by
   ext j; change j ∈ Finset.univ.filter _ ↔ _; simp
+
 private lemma card_bot_add_le_card_top_of_finset_embedding {n M : ℕ}
     (g : Finset (Fin n) ↪o Finset (Fin M)) : (g ∅).card + n ≤ (g Finset.univ).card := by
   have h := card_add_le_of_orderEmbedding_fin ((standardChainEmbedding n).trans g) (Fin.last n)
   simpa [standardChainEmbedding_zero, standardChainEmbedding_last] using h
+
 private lemma finDisjointCastAddNatAdd (n m : ℕ) :
     Disjoint (Finset.univ.map (Fin.castAddEmb m) : Finset (Fin (n + m)))
       (Finset.univ.map (Fin.natAddEmb n)) := by

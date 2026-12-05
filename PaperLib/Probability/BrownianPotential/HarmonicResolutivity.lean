@@ -131,6 +131,7 @@ theorem eqOn_brownianHarmonicOp_of_harmonicOnNhd_continuousOn_closure {d : ℕ} 
   rw [← hu₀_eq_ux]; refine brownianHarmonicOp_congr_frontier hD hxD fun y hy ↦ ?_
   dsimp only [u₀]; rw [Set.piecewise_eq_of_mem _ _ _ (frontier_subset_closure hy)]
   exact (huf hy).symm
+
 /-- **Port–Stone harmonicity for continuous boundary data** on bounded regular open sets. -/
 theorem harmonicOnNhd_brownianHarmonicOp_of_continuousOn {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
@@ -142,6 +143,7 @@ theorem harmonicOnNhd_brownianHarmonicOp_of_continuousOn {d : ℕ} (hd : 1 ≤ d
   have heq := eqOn_brownianHarmonicOp_of_harmonicOnNhd_continuousOn_closure hd hD hbdd hu huc huf
   exact fun x hxD ↦ (harmonicAt_congr_nhds
     (Filter.mem_of_superset (hD.mem_nhds hxD) fun _ hy ↦ heq hy)).mpr (hu x hxD)
+
 /-- **Classical Dirichlet boundary attainment for continuous boundary data** on bounded regular
 open sets. -/
 theorem tendsto_brownianHarmonicOp_nhdsWithin_of_continuousOn {d : ℕ} (hd : 1 ≤ d)
@@ -158,6 +160,7 @@ theorem tendsto_brownianHarmonicOp_nhdsWithin_of_continuousOn {d : ℕ} (hd : 1 
     exact ((huc y (frontier_subset_closure hy)).tendsto).mono_left
       (nhdsWithin_mono y subset_closure)
   exact hulim.congr' (Filter.mem_of_superset self_mem_nhdsWithin fun _ hx ↦ (heq hx).symm)
+
 /-- **Harnack equicontinuity convergence for uniformly bounded harmonic sequences**: if $(u_n)$ is
 harmonic and uniformly bounded by $M$ on an open set $D \subseteq \mathbb{R}^d$, and $u_n \to u$
 pointwise on $D$, then $u$ is harmonic on $D$. -/
@@ -219,18 +222,22 @@ theorem harmonicOnNhd_of_tendsto_atTop_of_bdd {d : ℕ}
   have ht1 := abs_sub_le (u y) (u c) (u_seq n y)
   have ht2 := abs_sub_le (u c) (u_seq n c) (u_seq n y)
   rw [abs_sub_comm (u c) (u_seq n c), abs_sub_comm (u_seq n c) (u_seq n y)] at ht2; linarith
+
 private lemma posPart_sub_negPart {α : Type*} (f : α → ℝ) (z : α) :
     max (f z) 0 - max (-f z) 0 = f z := by
   rcases le_total 0 (f z) with h | h
   · rw [max_eq_left h, max_eq_right (neg_nonpos.mpr h), sub_zero]
   · rw [max_eq_right h, max_eq_left (neg_nonneg.mpr h), zero_sub, neg_neg]
+
 private lemma integrable_posPart {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ}
     (hf : Measurable f) (hint : Integrable f μ) : Integrable (fun z ↦ max (f z) 0) μ :=
   hint.norm.mono' (hf.max measurable_const).aestronglyMeasurable (Eventually.of_forall fun z ↦ by
     rw [Real.norm_of_nonneg (le_max_right _ _), Real.norm_eq_abs]
     exact max_le (le_abs_self _) (abs_nonneg _))
+
 private def eapproxReal {α : Type*} [MeasurableSpace α] (q : α → ℝ) (n : ℕ) : SimpleFunc α ℝ :=
   (SimpleFunc.eapprox (fun z ↦ ENNReal.ofReal (q z)) n).map ENNReal.toReal
+
 private lemma eapproxReal_spec {α : Type*} [MeasurableSpace α] {q : α → ℝ}
     (hqm : Measurable q) (hq0 : ∀ z, 0 ≤ q z) :
     (∀ n z, 0 ≤ eapproxReal q n z) ∧ (∀ n z, eapproxReal q n z ≤ q z) ∧
@@ -247,6 +254,7 @@ private lemma eapproxReal_spec {α : Type*} [MeasurableSpace α] {q : α → ℝ
   · simpa [eapproxReal, ENNReal.toReal_ofReal (hq0 z), Function.comp_def] using
       (ENNReal.continuousAt_toReal (x := ENNReal.ofReal (q z)) ENNReal.ofReal_ne_top).tendsto.comp
         (SimpleFunc.tendsto_eapprox hqm.ennreal_ofReal z)
+
 private lemma borel_simpleFunc_induction {d : ℕ} {P : (EuclideanSpace ℝ (Fin d) → ℝ) → Prop}
     (hcont : ∀ g : EuclideanSpace ℝ (Fin d) → ℝ, Continuous g → P g)
     (hlin : ∀ (α : ℝ) (f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ) (B : ℝ),
@@ -348,6 +356,7 @@ private lemma borel_simpleFunc_induction {d : ℕ} {P : (EuclideanSpace ℝ (Fin
         (by dsimp [B]; linarith))
       (fun z ↦ (Finset.single_le_sum (fun _ _ ↦ abs_nonneg _) (g.mem_range_self z)).trans
         (by dsimp [B]; linarith)) hf hg
+
 private lemma harmonicOnNhd_brownianHarmonicOp_simpleFunc {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
     (hreg : ∀ ξ ∈ frontier D, ∃ w, TauCeti.IsBarrier D ξ w) :
@@ -375,6 +384,7 @@ private lemma harmonicOnNhd_brownianHarmonicOp_simpleFunc {d : ℕ} (hd : 1 ≤ 
           (fun n ↦ (hφm n).aestronglyMeasurable) (integrable_const 1)
           (fun n ↦ Eventually.of_forall fun z ↦ by
             rw [Real.norm_of_nonneg (hφ0 n z)]; exact hφ1 n z) (Eventually.of_forall hlim)))
+
 /-- Harmonicity of $H_D(\mathbf{1}_s)$ for every Borel measurable set $s \subseteq \mathbb{R}^d$ on
 a bounded regular open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$). -/
 theorem harmonicOnNhd_brownianHarmonicOp_indicator {d : ℕ} (hd : 1 ≤ d)
@@ -383,6 +393,7 @@ theorem harmonicOnNhd_brownianHarmonicOp_indicator {d : ℕ} (hd : 1 ≤ d)
     {s : Set (EuclideanSpace ℝ (Fin d))} (hs : MeasurableSet s) :
     HarmonicOnNhd (brownianHarmonicOp d D (s.indicator 1)) D :=
   (harmonicOnNhd_brownianHarmonicOp_simpleFunc hd hD hbdd hreg).1 hs
+
 /-- **Port–Stone harmonicity for bounded Borel boundary data**: on a bounded regular open set $D
 \subseteq \mathbb{R}^d$ ($d \ge 1$), for every Borel measurable $f$ bounded on $\partial D$,
 `brownianHarmonicOp d D f` is harmonic on $D$. -/
@@ -425,6 +436,7 @@ theorem harmonicOnNhd_brownianHarmonicOp_of_bdd {d : ℕ} (hd : 1 ≤ d)
   rw [← brownianHarmonicOp_const_of_isBounded hd hD hbdd M' y,
     ← brownianHarmonicOp_sub hq_int (integrable_const M')]
   exact brownianHarmonicOp_congr_frontier hD hyD fun z hz ↦ by simp [q, Set.indicator_of_mem hz]
+
 private lemma ennreal_brownianHarmonicOp_of_lintegral_lt_top {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
     (hconn : IsPreconnected D) (hreg : ∀ ξ ∈ frontier D, ∃ w, TauCeti.IsBarrier D ξ w)
@@ -518,6 +530,7 @@ private lemma ennreal_brownianHarmonicOp_of_lintegral_lt_top {d : ℕ} (hd : 1 �
       (Filter.mem_of_superset (hD.mem_nhds hxD) fun y hyD ↦ (hmain y hyD).2.2)).mpr
       (hsup_harm x hxD),
     fun x hx ↦ by rw [(hmain x hx).2.2, (hmain x hx).1]⟩
+
 /-- **Harnack propagation of $\omega_D^x$-integrability** on preconnected bounded regular open sets
 $D \subseteq \mathbb{R}^d$ ($d \ge 1$). -/
 theorem integrable_brownianHarmonicMeasure_of_isPreconnected {d : ℕ} (hd : 1 ≤ d)
@@ -536,6 +549,7 @@ theorem integrable_brownianHarmonicMeasure_of_isPreconnected {d : ℕ} (hd : 1 �
   rw [show (fun z ↦ (F z).toReal) = fun z ↦ ‖f z‖ by
     ext z; exact ENNReal.toReal_ofReal (norm_nonneg _)] at hint_norm
   exact hint_norm.mono' hf.aestronglyMeasurable (Eventually.of_forall fun _ ↦ le_rfl)
+
 /-- Connected-domain specialization of `integrable_brownianHarmonicMeasure_of_isPreconnected`. -/
 theorem integrable_brownianHarmonicMeasure_of_isConnected {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
@@ -547,6 +561,7 @@ theorem integrable_brownianHarmonicMeasure_of_isConnected {d : ℕ} (hd : 1 ≤ 
     Integrable f (brownianHarmonicMeasure d D x) :=
   integrable_brownianHarmonicMeasure_of_isPreconnected hd hD hbdd hconn.isPreconnected hreg hf hx₀
     hf₀ hx
+
 /-- **Harmonicity of $H_D f$ for $\omega_D^{x_0}$-integrable Borel boundary data** on preconnected
 bounded regular open sets $D \subseteq \mathbb{R}^d$ ($d \ge 1$). -/
 theorem harmonicOnNhd_brownianHarmonicOp_of_integrable {d : ℕ} (hd : 1 ≤ d)
@@ -578,6 +593,7 @@ theorem harmonicOnNhd_brownianHarmonicOp_of_integrable {d : ℕ} (hd : 1 ≤ d)
     (integrable_brownianHarmonicMeasure_of_isPreconnected hd hD hbdd hconn hreg
       (hf.neg.max measurable_const) hx₀ hfm0 hyD)]
   exact brownianHarmonicOp_congr_frontier hD hyD fun z _ ↦ (posPart_sub_negPart f z).symm
+
 private def HasBorelHarmonicControl (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin d)))
     (f : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ g : EuclideanSpace ℝ (Fin d) → ℝ,
@@ -585,6 +601,7 @@ private def HasBorelHarmonicControl (d : ℕ) (D : Set (EuclideanSpace ℝ (Fin 
     HarmonicOnNhd (brownianHarmonicOp d D g) D ∧ (∀ x ∈ D, 0 ≤ brownianHarmonicOp d D g x) ∧
     Filter.TendstoControlled D (brownianHarmonicOp d D f) (brownianHarmonicOp d D g)
       (fun y ↦ (f y : EReal))
+
 private lemma hasBorelHarmonicControl_of_continuousOn {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
     (hreg : ∀ ξ ∈ frontier D, ∃ w, TauCeti.IsBarrier D ξ w)
@@ -594,6 +611,7 @@ private lemma hasBorelHarmonicControl_of_continuousOn {d : ℕ} (hd : 1 ≤ d)
     by simp [brownianHarmonicOp_def, harmonicOnNhd_const], fun _ _ ↦ by simp,
     Filter.tendstoControlled_of_tendsto_nhdsWithin (fun _ _ ↦ by simp) fun _ hy ↦
       tendsto_brownianHarmonicOp_nhdsWithin_of_continuousOn hd hD hbdd hreg hf hy⟩
+
 private lemma hasBorelHarmonicControl_linear_combination {d : ℕ}
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (α : ℝ)
     {f₁ f₂ : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -615,13 +633,17 @@ private lemma hasBorelHarmonicControl_linear_combination {d : ℕ}
   change _ = brownianHarmonicOp d D (f₁ + fun z ↦ α * f₂ z) x
   rw [brownianHarmonicOp_add (hf₁_int x hx) ((hf₂_int x hx).const_mul α),
     brownianHarmonicOp_const_mul]
+
 private def strictSubseq (N : ℕ → ℕ) : ℕ → ℕ
   | 0 => N 0
   | j + 1 => max (strictSubseq N j + 1) (N (j + 1))
+
 private lemma strictSubseq_strictMono (N : ℕ → ℕ) : StrictMono (strictSubseq N) :=
   strictMono_nat_of_lt_succ fun _ ↦ Nat.lt_of_succ_le (le_max_left _ _)
+
 private lemma strictSubseq_ge (N : ℕ → ℕ) (j : ℕ) : N j ≤ strictSubseq N j := by
   cases j with | zero => exact le_rfl | succ j => exact le_max_right _ _
+
 private lemma hasBorelHarmonicControl_of_monotone {d : ℕ} (hd : 1 ≤ d)
     {D : Set (EuclideanSpace ℝ (Fin d))} (hD : IsOpen D) (hbdd : IsBounded D)
     (hconn : IsPreconnected D) (hreg : ∀ ξ ∈ frontier D, ∃ w, TauCeti.IsBarrier D ξ w)
@@ -770,6 +792,7 @@ private lemma hasBorelHarmonicControl_of_monotone {d : ℕ} (hd : 1 ≤ d)
       exact add_nonneg (hk₀_nn x) (hl_nn x),
     htc_sum.congr (fun _ _ ↦ rfl)
       (fun x hx ↦ (brownianHarmonicOp_add (hg₀_int x hx) (hg₁_int x hx)).symm) fun _ _ ↦ rfl⟩
+
 /-- **Controlled resolutivity of $H_D f$ for nonnegative $\omega_D^{x_0}$-integrable Borel data**
 on preconnected bounded regular open sets $D \subseteq \mathbb{R}^d$ ($d \ge 1$). -/
 theorem exists_harmonicOnNhd_tendstoControlled_brownianHarmonicOp_of_nonneg {d : ℕ} (hd : 1 ≤ d)
@@ -817,6 +840,7 @@ theorem exists_harmonicOnNhd_tendstoControlled_brownianHarmonicOp_of_nonneg {d :
     g, hgm, hg0, hgi, hgh, hgnn,
     hgc.congr (fun _ hx ↦ brownianHarmonicOp_congr_frontier hD hx hf'_eq) (fun _ _ ↦ rfl)
       fun _ hy ↦ by simp [hf'_eq hy]⟩
+
 /-- **Controlled resolutivity of $H_D f$ for signed $\omega_D^{x_0}$-integrable Borel data** on
 connected bounded regular open sets $D \subseteq \mathbb{R}^d$ ($d \ge 1$). -/
 theorem exists_harmonicOnNhd_tendstoControlled_brownianHarmonicOp {d : ℕ} (hd : 1 ≤ d)
@@ -850,6 +874,7 @@ theorem exists_harmonicOnNhd_tendstoControlled_brownianHarmonicOp {d : ℕ} (hd 
     hf₀ hx,
     harmonicOnNhd_brownianHarmonicOp_of_integrable hd hD hbdd hconn.isPreconnected hreg hf hx₀ hf₀,
     hctrl⟩
+
 /-- Every $\omega_D^{x_0}$-integrable Borel boundary function on a connected bounded regular open
 set $D \subseteq \mathbb{R}^d$ ($d \ge 1$) satisfies `InnerProductSpace.IsResolutiveControlled`. -/
 theorem isResolutiveControlled_of_integrable_brownianHarmonicMeasure {d : ℕ} (hd : 1 ≤ d)
@@ -864,6 +889,7 @@ theorem isResolutiveControlled_of_integrable_brownianHarmonicMeasure {d : ℕ} (
   exact InnerProductSpace.isResolutiveControlled_iff.mpr
     ⟨brownianHarmonicOp d D f, brownianHarmonicOp d D g, hf_harm,
       hg_harm.isSuperharmonicOn hD, htc⟩
+
 /-- **Uniqueness of harmonic Dirichlet solutions under superharmonic-controlled convergence**: on a
 connected bounded regular open set $D \subseteq \mathbb{R}^d$ ($d \ge 1$), if $f$ is Borel
 measurable and $\omega_D^{x_0}$-integrable for some $x_0 \in D$, $h$ is harmonic on $D$, $k$ is

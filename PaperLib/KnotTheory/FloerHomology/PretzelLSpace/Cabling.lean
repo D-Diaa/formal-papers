@@ -69,11 +69,14 @@ open _root_.LaurentPolynomial PaperLib.LaurentPolynomial
 
 /-- Unfolded definition of `PaperLib.KnotTheory.cableGenus`. -/
 theorem cableGenus_def (g p q : ℕ) : cableGenus g p q = p * g + (p - 1) * (q - 1) / 2 := rfl
+
 /-- Cabling genus of a genus-`0` companion equals the `(p, q)`-torus genus. -/
 @[simp, grind =] theorem cableGenus_zero_left (p q : ℕ) :
     cableGenus 0 p q = (p - 1) * (q - 1) / 2 := by simp [cableGenus]
+
 /-- Winding-`1` cabling preserves companion genus `g`. -/
 @[simp, grind =] theorem cableGenus_one_mid (g q : ℕ) : cableGenus g 1 q = g := by simp [cableGenus]
+
 /-- Slope-`1` cabling multiplies companion genus `g` by `p`. -/
 @[simp, grind =] theorem cableGenus_one_right (g p : ℕ) : cableGenus g p 1 = p * g := by
   simp [cableGenus]
@@ -86,6 +89,7 @@ and `p * (2 * g - 1) ≤ q`. -/
 /-- Unfolded definition of `PaperLib.KnotTheory.IsHeddenLSpaceCable`. -/
 theorem isHeddenLSpaceCable_def (g p q : ℕ) :
     IsHeddenLSpaceCable g p q = (1 < p ∧ 1 < q ∧ Nat.Coprime p q ∧ p * (2 * g - 1) ≤ q) := rfl
+
 /-- Equivalence unfolding `PaperLib.KnotTheory.IsHeddenLSpaceCable`. -/
 @[grind =] theorem isHeddenLSpaceCable_iff (g p q : ℕ) :
     IsHeddenLSpaceCable g p q ↔ 1 < p ∧ 1 < q ∧ Nat.Coprime p q ∧ p * (2 * g - 1) ≤ q := Iff.rfl
@@ -96,8 +100,10 @@ instance instDecidableIsHeddenLSpaceCable (g p q : ℕ) :
 
 /-- Positive Hedden cabling witness: `(1, 2, 3)` lies in Hedden's regime. -/
 theorem isHeddenLSpaceCable_one_two_three : IsHeddenLSpaceCable 1 2 3 := by decide
+
 /-- Negative non-coprime witness: `(1, 2, 4)` fails `IsHeddenLSpaceCable`. -/
 theorem not_isHeddenLSpaceCable_one_two_four : ¬ IsHeddenLSpaceCable 1 2 4 := by decide
+
 /-- Negative slope-`1` witness: `(0, 2, 1)` fails `IsHeddenLSpaceCable`. -/
 theorem not_isHeddenLSpaceCable_zero_two_one : ¬ IsHeddenLSpaceCable 0 2 1 := by decide
 

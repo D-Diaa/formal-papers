@@ -48,10 +48,13 @@ noncomputable def finsuppShift : (ℕ →₀ ℕ) →+ (ℕ →₀ ℕ) := Finsu
 
 /-- Definitional unfolding of `Combinatorics.finsuppShift`. -/
 theorem finsuppShift_def : finsuppShift = Finsupp.mapDomain.addMonoidHom Nat.succ := by rfl
+
 @[simp] theorem finsuppShift_single (m a : ℕ) :
     finsuppShift (Finsupp.single m a) = Finsupp.single (m + 1) a := Finsupp.mapDomain_single
+
 @[simp, grind =] theorem finsuppShift_zero (w : ℕ →₀ ℕ) : finsuppShift w 0 = 0 :=
   Finsupp.mapDomain_of_notMem_range w 0 fun ⟨k, hk⟩ ↦ Nat.succ_ne_zero k hk
+
 @[simp, grind =] theorem finsuppShift_succ (w : ℕ →₀ ℕ) (m : ℕ) : finsuppShift w (m + 1) = w m :=
   Finsupp.mapDomain_apply_of_injective Nat.succ_injective w m
 
@@ -211,6 +214,7 @@ private lemma exists_orderEmb_of_filter_eq (xs ys : List ℕ) (hys : xs.filter (
       rw [Fin.prod_univ_succ, Fin.prod_univ_succ]; exact congrArg (f 0 ^ a * ·) hι₀
 
 private abbrev ExpProfile (L_max E : ℕ) : Type := Σ ℓ : Fin L_max, (Fin (ℓ.1 + 1) → Fin (E + 1))
+
 private def listToProfile {L_max E : ℕ} (xs : List ℕ) (h1 : 1 ≤ xs.length)
     (h2 : xs.length ≤ L_max) (hE : ∀ a ∈ xs, a ≤ E) : ExpProfile L_max E :=
   ⟨⟨xs.length - 1, by omega⟩, fun t ↦ ⟨xs[t.1]'(by have := t.2; dsimp at this; omega),
@@ -259,11 +263,13 @@ private lemma color_prod_of_filter_eq {κ : Type*} {L_max E N : ℕ} {c : ℚ �
 
 private def expList (n : ℕ) (w : ℕ →₀ ℕ) : ℕ → List ℕ
   | 0 => [] | m + 1 => List.replicate (w m) (n ^ m) ++ expList n w m
+
 private lemma length_expList (n : ℕ) (w : ℕ →₀ ℕ) :
     ∀ K : ℕ, (expList n w K).length = ∑ m ∈ Finset.range K, w m
   | 0 => by simp [expList]
   | m + 1 => by rw [expList, List.length_append, List.length_replicate, length_expList n w m,
       Finset.sum_range_succ, add_comm]
+
 private lemma le_of_mem_expList {n : ℕ} (hn : 1 ≤ n) (w : ℕ →₀ ℕ) :
     ∀ {K a : ℕ}, a ∈ expList n w K → a ≤ n ^ K
   | 0, _, ha => nomatch ha
@@ -280,13 +286,16 @@ private def buildWord (n : ℕ) (u₀ v₀ : ℕ →₀ ℕ) : ℕ → List (ℕ
 private lemma filter_replicate_pos {k a : ℕ} (ha : a ≠ 0) :
     (List.replicate k a).filter (· ≠ 0) = List.replicate k a := by
   rw [List.filter_replicate]; simp [ha]
+
 private lemma filter_replicate_zero (k : ℕ) : (List.replicate k 0).filter (· ≠ 0) = [] := by
   rw [List.filter_replicate]; simp
+
 private lemma filter_expList {n : ℕ} (hn : 1 ≤ n) (w : ℕ →₀ ℕ) :
     ∀ K : ℕ, (expList n w K).filter (· ≠ 0) = expList n w K
   | 0 => rfl
   | m + 1 => by rw [expList, List.filter_append,
       filter_replicate_pos (Nat.pos_iff_ne_zero.mp (Nat.pow_pos hn)), filter_expList hn w m]
+
 private lemma filter_fst_buildWord {n : ℕ} (hn : 1 ≤ n) (u₀ v₀ : ℕ →₀ ℕ) :
     ∀ K : ℕ, ((buildWord n u₀ v₀ (K + 1)).map Prod.fst).filter (· ≠ 0) = expList n u₀ K
   | 0 => by rw [buildWord, expList, List.map_replicate, filter_replicate_zero]
@@ -295,6 +304,7 @@ private lemma filter_fst_buildWord {n : ℕ} (hn : 1 ≤ n) (u₀ v₀ : ℕ →
       List.filter_append, List.map_replicate, List.map_replicate,
       filter_replicate_pos (Nat.pos_iff_ne_zero.mp (Nat.pow_pos hn)), filter_replicate_zero,
       List.append_nil, filter_fst_buildWord hn u₀ v₀ m]
+
 private lemma filter_snd_buildWord {n : ℕ} (hn : 1 ≤ n) (u₀ v₀ : ℕ →₀ ℕ) :
     ∀ K : ℕ, ((buildWord n u₀ v₀ K).map Prod.snd).filter (· ≠ 0) = expList n v₀ K
   | 0 => rfl
@@ -305,6 +315,7 @@ private lemma filter_snd_buildWord {n : ℕ} (hn : 1 ≤ n) (u₀ v₀ : ℕ →
       List.filter_append, List.map_replicate, List.map_replicate, filter_replicate_zero,
       List.nil_append, filter_replicate_pos (Nat.pos_iff_ne_zero.mp (Nat.pow_pos hn)),
       filter_snd_buildWord hn u₀ v₀ (m + 1)]
+
 private lemma map_combo_buildWord (n : ℕ) (u₀ v₀ : ℕ →₀ ℕ) : ∀ K : ℕ,
     (buildWord n u₀ v₀ K).map (fun p ↦ p.1 * n + p.2) = expList n (finsuppShift u₀ + v₀) K
   | 0 => rfl | 1 => by simp [buildWord, expList]
@@ -313,6 +324,7 @@ private lemma map_combo_buildWord (n : ℕ) (u₀ v₀ : ℕ →₀ ℕ) : ∀ K
       List.map_replicate, map_combo_buildWord n u₀ v₀ (m + 1)]
     simp only [add_zero, zero_mul, zero_add, ← pow_succ, Finsupp.add_apply, finsuppShift_succ]
     rw [← List.replicate_add]
+
 private lemma exists_snoc_buildWord (n : ℕ) (u₀ v₀ : ℕ →₀ ℕ) (hv₀ : 1 ≤ v₀ 0) :
     ∀ K : ℕ, ∃ initWord : List (ℕ × ℕ), buildWord n u₀ v₀ (K + 1) = initWord ++ [(0, 1)]
   | 0 => ⟨List.replicate (v₀ 0 - 1) (0, 1), by
@@ -321,6 +333,7 @@ private lemma exists_snoc_buildWord (n : ℕ) (u₀ v₀ : ℕ →₀ ℕ) (hv�
     obtain ⟨initWord, hinit⟩ := exists_snoc_buildWord n u₀ v₀ hv₀ m
     exact ⟨List.replicate (u₀ m) (n ^ m, 0) ++ List.replicate (v₀ (m + 1)) (0, n ^ (m + 1)) ++
       initWord, by rw [buildWord, hinit]; simp [List.append_assoc]⟩
+
 private lemma mem_buildWord_bounds {n : ℕ} (hn : 1 ≤ n) (u₀ v₀ : ℕ →₀ ℕ) :
     ∀ {K : ℕ} {p : ℕ × ℕ}, p ∈ buildWord n u₀ v₀ K →
       p.1 ≤ n ^ K ∧ p.2 ≤ n ^ K ∧ p.1 * n + p.2 ≤ n ^ K
@@ -388,8 +401,10 @@ private lemma rat_prod_le_prod {ι : Type*} (s : Finset ι) {f g : ι → ℚ}
         fun i hi ↦ hfg i (Finset.mem_insert_of_mem hi))
       (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
       ((hf a (Finset.mem_insert_self a s)).trans (hfg a (Finset.mem_insert_self a s)))
+
 private lemma rat_one_le_prod {ι : Type*} (s : Finset ι) {f : ι → ℚ} (hf : ∀ i ∈ s, 1 ≤ f i) :
     1 ≤ ∏ i ∈ s, f i := by simpa using rat_prod_le_prod s (fun _ _ ↦ zero_le_one) hf
+
 private lemma rat_single_le_prod {ι : Type*} [Fintype ι] {f : ι → ℚ} (hf : ∀ i : ι, 1 ≤ f i)
     (i₀ : ι) : f i₀ ≤ ∏ i : ι, f i := by
   classical
@@ -602,6 +617,7 @@ theorem exists_mono_rat_inv_pow_and_poly_sum {κ : Type*} [Finite κ] (n : ℕ)
 
 private noncomputable def linPolySet (k : ℕ) : Finset (Polynomial ℚ) :=
   (Finset.Icc 1 k).image fun j : ℕ ↦ Polynomial.C (j : ℚ) * Polynomial.X
+
 private lemma eval_zero_of_mem_linPolySet {k : ℕ} {p : Polynomial ℚ} (hp : p ∈ linPolySet k) :
     p.eval 0 = 0 := by obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hp; simp
 

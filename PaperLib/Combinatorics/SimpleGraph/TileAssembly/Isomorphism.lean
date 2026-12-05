@@ -92,17 +92,24 @@ section PointwiseMaps
 theorem mapTile_def (f : ℤ → ℤ) (t : Tile) : mapTile f t = t.map f := rfl
 
 @[simp, grind =] theorem mapTile_zero (f : ℤ → ℤ) : mapTile f 0 = 0 := rfl
+
 @[simp, grind =] theorem mapTile_cons (f : ℤ → ℤ) (z : ℤ) (t : Tile) :
     mapTile f (z ::ₘ t) = f z ::ₘ mapTile f t := Multiset.map_cons f z t
+
 @[simp, grind =] theorem mapTile_singleton (f : ℤ → ℤ) (z : ℤ) :
     mapTile f ({z} : Tile) = ({f z} : Tile) := rfl
+
 @[simp, grind =] theorem mapTile_add (f : ℤ → ℤ) (s t : Tile) :
     mapTile f (s + t) = mapTile f s + mapTile f t := Multiset.map_add f s t
+
 @[simp, grind =] theorem card_mapTile (f : ℤ → ℤ) (t : Tile) : (mapTile f t).card = t.card :=
   Multiset.card_map f t
+
 @[simp, grind =] theorem mem_mapTile {f : ℤ → ℤ} {t : Tile} {w : ℤ} :
     w ∈ mapTile f t ↔ ∃ z ∈ t, f z = w := Multiset.mem_map
+
 @[simp, grind =] theorem mapTile_id (t : Tile) : mapTile id t = t := Multiset.map_id t
+
 @[simp, grind =] theorem mapTile_comp (g f : ℤ → ℤ) (t : Tile) :
     mapTile (g ∘ f) t = mapTile g (mapTile f t) := (Multiset.map_map g f t).symm
 
@@ -114,11 +121,15 @@ theorem mapPot_def (f : ℤ → ℤ) (P : Pot) : mapPot f P = P.image (mapTile f
 
 @[simp, grind =] theorem mem_mapPot {f : ℤ → ℤ} {P : Pot} {t : Tile} :
     t ∈ mapPot f P ↔ ∃ s ∈ P, mapTile f s = t := Finset.mem_image
+
 @[simp, grind =] theorem mapPot_empty (f : ℤ → ℤ) : mapPot f ∅ = ∅ := rfl
+
 @[simp, grind =] theorem mapPot_singleton (f : ℤ → ℤ) (t : Tile) :
     mapPot f {t} = {mapTile f t} := rfl
+
 @[simp, grind =] theorem mapPot_insert (f : ℤ → ℤ) (t : Tile) (P : Pot) :
     mapPot f (insert t P) = insert (mapTile f t) (mapPot f P) := Finset.image_insert _ t P
+
 @[simp, grind =] theorem mapPot_union (f : ℤ → ℤ) (P Q : Pot) :
     mapPot f (P ∪ Q) = mapPot f P ∪ mapPot f Q := Finset.image_union _ _
 
@@ -437,8 +448,10 @@ end PotIso
 theorem Pot.isIso_def (P P' : Pot) : P.IsIso P' ↔ Nonempty (PotIso P P') := Iff.rfl
 
 @[refl] theorem Pot.isIso_refl (P : Pot) : P.IsIso P := ⟨PotIso.refl P⟩
+
 @[symm] theorem Pot.isIso_symm {P P' : Pot} (h : P.IsIso P') : P'.IsIso P :=
   h.elim fun f ↦ ⟨f.symm⟩
+
 @[trans] theorem Pot.isIso_trans {P P' P'' : Pot} (h₁ : P.IsIso P') (h₂ : P'.IsIso P'') :
     P.IsIso P'' := h₁.elim fun f ↦ h₂.elim fun g ↦ ⟨f.trans g⟩
 

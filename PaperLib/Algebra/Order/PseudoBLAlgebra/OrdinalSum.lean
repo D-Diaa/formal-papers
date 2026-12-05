@@ -131,8 +131,11 @@ variable {H : Type*} [PrelinearPseudoHoop H]
   ⟨fun h ↦ le_antisymm (le_one a) h, fun h ↦ h ▸ le_rfl⟩
 
 lemma impL_mul_le (a b : H) : impL a b * a ≤ b := (le_impL_iff a b (impL a b)).mp le_rfl
+
 lemma mul_impR_le (a b : H) : a * impR a b ≤ b := (le_impR_iff a b (impR a b)).mp le_rfl
+
 lemma le_impL_mul (a b : H) : a ≤ impL b (a * b) := (le_impL_iff b (a * b) a).mpr le_rfl
+
 lemma le_impR_mul (a b : H) : a ≤ impR b (b * a) := (le_impR_iff b (b * a) a).mpr le_rfl
 
 lemma le_iff_impL_eq_one {a b : H} : a ≤ b ↔ impL a b = 1 := by
@@ -152,6 +155,7 @@ lemma mul_le_mul_left {a b : H} (h : a ≤ b) (c : H) : c * a ≤ c * b :=
   (le_impR_iff c (c * b) a).mp (h.trans (le_impR_mul b c))
 
 lemma mul_le_left (a b : H) : a * b ≤ a := (mul_le_mul_left (le_one b) a).trans_eq (mul_one a)
+
 lemma mul_le_right (a b : H) : a * b ≤ b := (mul_le_mul_right (le_one a) b).trans_eq (one_mul b)
 
 @[simp, grind =] lemma one_impL (a : H) : impL 1 a = a :=
@@ -163,6 +167,7 @@ lemma mul_le_right (a b : H) : a * b ≤ b := (mul_le_mul_right (le_one a) b).tr
     ((le_impR_iff 1 a a).mpr (one_mul a).le)
 
 @[simp, grind =] lemma impL_one (a : H) : impL a 1 = 1 := impL_eq_one_iff.mpr (le_one a)
+
 @[simp, grind =] lemma impR_one (a : H) : impR a 1 = 1 := impR_eq_one_iff.mpr (le_one a)
 
 end PrelinearPseudoHoop

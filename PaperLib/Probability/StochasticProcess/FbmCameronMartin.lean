@@ -765,25 +765,33 @@ instance instSMulInt : SMul ℤ (FbmIntrinsicCM H hH0 hH1) where
       rw [fbmCMPath_smul, fbmCMPath_preimage, Int.cast_smul_eq_zsmul]⟩⟩
 
 @[simp] theorem toFun_zero : (0 : FbmIntrinsicCM H hH0 hH1).toFun = 0 := by rfl
+
 @[simp] theorem toFun_add (h₁ h₂ : FbmIntrinsicCM H hH0 hH1) :
     (h₁ + h₂).toFun = h₁.toFun + h₂.toFun := by rfl
+
 @[simp] theorem toFun_neg (h : FbmIntrinsicCM H hH0 hH1) : (-h).toFun = -h.toFun := by rfl
+
 @[simp] theorem toFun_sub (h₁ h₂ : FbmIntrinsicCM H hH0 hH1) :
     (h₁ - h₂).toFun = h₁.toFun - h₂.toFun := by rfl
+
 @[simp] theorem toFun_smul (c : ℝ) (h : FbmIntrinsicCM H hH0 hH1) :
     (c • h).toFun = c • h.toFun := by rfl
 
 @[simp] theorem preimage_zero : (0 : FbmIntrinsicCM H hH0 hH1).preimage = 0 :=
   fbmCMPath_injective (by simp)
+
 @[simp] theorem preimage_add (h₁ h₂ : FbmIntrinsicCM H hH0 hH1) :
     (h₁ + h₂).preimage = h₁.preimage + h₂.preimage :=
   fbmCMPath_injective (by simp)
+
 @[simp] theorem preimage_neg (h : FbmIntrinsicCM H hH0 hH1) :
     (-h).preimage = -h.preimage :=
   fbmCMPath_injective (by simp)
+
 @[simp] theorem preimage_sub (h₁ h₂ : FbmIntrinsicCM H hH0 hH1) :
     (h₁ - h₂).preimage = h₁.preimage - h₂.preimage :=
   fbmCMPath_injective (by simp)
+
 @[simp] theorem preimage_smul (c : ℝ) (h : FbmIntrinsicCM H hH0 hH1) :
     (c • h).preimage = c • h.preimage :=
   fbmCMPath_injective (by simp)

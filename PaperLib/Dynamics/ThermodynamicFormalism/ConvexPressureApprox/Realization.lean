@@ -38,12 +38,19 @@ namespace Dynamics
 section MarkerBlockCoding
 
 private abbrev FullSpace (M : ℕ) := OneSidedMarkovSpace (FullRel (Fin M))
+
 private abbrev fullShift (M : ℕ) := oneSidedMarkovShift (FullRel (Fin M))
+
 private abbrev blockLen (k r m : ℕ) : ℕ := r + (2 * k + 1) + m * r
+
 private lemma blockLen_eq (k r m : ℕ) : blockLen k r m = r + (2 * k + 1) + m * r := rfl
+
 private lemma blockLen_pos (k r m : ℕ) : 0 < blockLen k r m := by dsimp [blockLen]; omega
+
 private def sym0 {M : ℕ} (hM : 2 ≤ M) : Fin M := ⟨0, by omega⟩
+
 private def sym1 {M : ℕ} (hM : 2 ≤ M) : Fin M := ⟨1, by omega⟩
+
 private lemma sym0_ne_sym1 {M : ℕ} (hM : 2 ≤ M) : sym0 hM ≠ sym1 hM := fun h ↦ by
   simpa [sym0, sym1] using congrArg Fin.val h
 
@@ -349,8 +356,10 @@ private lemma le_sftTopologicalPressure_blockPot {M k r m : ℕ} (hM : 2 ≤ M) 
 
 private def takeWord {A : Type*} {L : ℕ} (d : ℕ) (hd : d ≤ L) (w : Fin L → A) : Fin d → A :=
   fun i ↦ w ⟨i.1, lt_of_lt_of_le i.2 hd⟩
+
 private def dropWord {A : Type*} {L : ℕ} (d : ℕ) (w : Fin L → A) : Fin (L - d) → A :=
   fun i ↦ w ⟨d + i.1, by omega⟩
+
 private def appendWord {A : Type*} {d L : ℕ} (hd : d ≤ L) (u : Fin d → A)
     (v : Fin (L - d) → A) : Fin L → A :=
   fun i ↦ if h : i.1 < d then u ⟨i.1, h⟩ else v ⟨i.1 - d, by omega⟩

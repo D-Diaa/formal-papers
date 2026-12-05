@@ -12,14 +12,13 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoVelBound
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
-# Uniform Velocity-Moment Propagation and Time-Uniform `L^2` Envelopes
+# Uniform Velocity-Moment Propagation
 
-1. Integral Gronwall inequality `gronwall_integral_exp_le` and fixed-`v` torus transport
-   cancellation `integral_torus_transportOp_mul_self_eq_zero`.
-2. Uniform-in-`K` weighted `velTruncPhaseNormSq` energy propagation and monotone convergence to
-   fourth-order velocity moments `(1 + ‖v‖) ^ 4 * (∂^{α,β} h) ^ 2`.
-3. Time-uniform `L^2(ℝ^d)` dominating envelopes `M(v)` via FTC on `(1 + ‖v‖) ^ 2 ∫_x φ ^ 2`
-   and assembly of `IsGuoApproxPdeSolOn`.
+1. Integral Gronwall inequality `gronwall_integral_exp_le` and Duhamel forcing regularity
+   `isDuhamelForcing_guoPdeRhs`.
+2. Uniform-in-`K` weighted `velTruncPhaseNormSq` energy and collision-frequency dissipation
+   propagation `velTruncPhaseNormSq_uniform_gronwall` via radial velocity cutoffs and Gronwall's
+   inequality.
 -/
 
 @[expose] public section

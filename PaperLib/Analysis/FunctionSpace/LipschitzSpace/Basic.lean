@@ -169,13 +169,21 @@ theorem const_def (c : ℝ) :
 theorem const_apply (c : ℝ) (x : X) : (const c : LipschitzFun X) x = c := rfl
 
 instance instZero : Zero (LipschitzFun X) := ⟨const 0⟩
+
 instance instIsZeroApply : IsZeroApply (LipschitzFun X) where
+
 instance instInhabited : Inhabited (LipschitzFun X) := ⟨0⟩
+
 instance instAdd : Add (LipschitzFun X) := ⟨fun f g ↦ ⟨f + g, f.isLipschitz.add g.isLipschitz⟩⟩
+
 instance instIsAddApply : IsAddApply (LipschitzFun X) where
+
 instance instNeg : Neg (LipschitzFun X) := ⟨fun f ↦ ⟨-f, f.isLipschitz.neg⟩⟩
+
 instance instIsNegApply : IsNegApply (LipschitzFun X) where
+
 instance instSub : Sub (LipschitzFun X) := ⟨fun f g ↦ ⟨f - g, f.isLipschitz.sub g.isLipschitz⟩⟩
+
 instance instIsSubApply : IsSubApply (LipschitzFun X) where
 
 instance instSMulNat : SMul ℕ (LipschitzFun X) where
@@ -191,9 +199,13 @@ instance instSMulInt : SMul ℤ (LipschitzFun X) where
     rw [h]; exact f.isLipschitz.smul (z : ℝ)⟩
 
 instance instIsSMulApplyInt : IsSMulApply ℤ (LipschitzFun X) where
+
 instance instSMulReal : SMul ℝ (LipschitzFun X) := ⟨fun c f ↦ ⟨c • ⇑f, f.isLipschitz.smul c⟩⟩
+
 instance instIsSMulApplyReal : IsSMulApply ℝ (LipschitzFun X) where
+
 instance instAddCommGroup : AddCommGroup (LipschitzFun X) := fast_instance% FunLike.addCommGroup
+
 instance instModule : Module ℝ (LipschitzFun X) := fast_instance% FunLike.module
 
 /-- Pointwise partial order on `LipschitzFun X`. -/
@@ -331,14 +343,18 @@ theorem toLipschitzFun_apply (f : PointedLipschitzFun X x₀) (x : X) :
     f.toLipschitzFun x = f x := by rfl
 
 instance instZero : Zero (PointedLipschitzFun X x₀) := ⟨⟨0, Metric.isLipschitz_zero, rfl⟩⟩
+
 instance instIsZeroApply : IsZeroApply (PointedLipschitzFun X x₀) where
+
 instance instInhabited : Inhabited (PointedLipschitzFun X x₀) := ⟨0⟩
 
 instance instAdd : Add (PointedLipschitzFun X x₀) :=
   ⟨fun f g ↦ ⟨f + g, f.isLipschitz.add g.isLipschitz, by simp⟩⟩
 
 instance instIsAddApply : IsAddApply (PointedLipschitzFun X x₀) where
+
 instance instNeg : Neg (PointedLipschitzFun X x₀) := ⟨fun f ↦ ⟨-f, f.isLipschitz.neg, by simp⟩⟩
+
 instance instIsNegApply : IsNegApply (PointedLipschitzFun X x₀) where
 
 instance instSub : Sub (PointedLipschitzFun X x₀) :=
@@ -602,13 +618,21 @@ theorem const_def (x₀ : X) (c : ℝ) :
 theorem const_apply (x₀ : X) (c : ℝ) (x : X) : (const x₀ c : LipschitzFunAt X x₀) x = c := rfl
 
 instance instZero : Zero (LipschitzFunAt X x₀) := ⟨const x₀ 0⟩
+
 instance instIsZeroApply : IsZeroApply (LipschitzFunAt X x₀) where
+
 instance instInhabited : Inhabited (LipschitzFunAt X x₀) := ⟨0⟩
+
 instance instAdd : Add (LipschitzFunAt X x₀) := ⟨fun f g ↦ ⟨f + g, f.isLipschitz.add g.isLipschitz⟩⟩
+
 instance instIsAddApply : IsAddApply (LipschitzFunAt X x₀) where
+
 instance instNeg : Neg (LipschitzFunAt X x₀) := ⟨fun f ↦ ⟨-f, f.isLipschitz.neg⟩⟩
+
 instance instIsNegApply : IsNegApply (LipschitzFunAt X x₀) where
+
 instance instSub : Sub (LipschitzFunAt X x₀) := ⟨fun f g ↦ ⟨f - g, f.isLipschitz.sub g.isLipschitz⟩⟩
+
 instance instIsSubApply : IsSubApply (LipschitzFunAt X x₀) where
 
 instance instSMulNat : SMul ℕ (LipschitzFunAt X x₀) where
@@ -624,7 +648,9 @@ instance instSMulInt : SMul ℤ (LipschitzFunAt X x₀) where
     rw [h]; exact f.isLipschitz.smul (z : ℝ)⟩
 
 instance instIsSMulApplyInt : IsSMulApply ℤ (LipschitzFunAt X x₀) where
+
 instance instSMulReal : SMul ℝ (LipschitzFunAt X x₀) := ⟨fun c f ↦ ⟨c • ⇑f, f.isLipschitz.smul c⟩⟩
+
 instance instIsSMulApplyReal : IsSMulApply ℝ (LipschitzFunAt X x₀) where
 
 instance instAddCommGroup : AddCommGroup (LipschitzFunAt X x₀) :=

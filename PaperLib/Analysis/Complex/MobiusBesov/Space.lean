@@ -517,13 +517,18 @@ instance instSMulReal : SMul ℝ (DiskBesovSpace p) where
       exact f.satisfiesBesovBound.smul (c : ℂ) f.differentiableOn⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskBesovSpace p) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : DiskBesovSpace p) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] theorem neg_apply (f : DiskBesovSpace p) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskBesovSpace p) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskBesovSpace p) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (f : DiskBesovSpace p) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by change c • f z = _; rw [_root_.Complex.real_smul]
 
@@ -619,6 +624,7 @@ section NormedStructure
 variable (p : ℝ) [Fact (1 < p)]
 
 private lemma one_lt_p : 1 < p := Fact.out
+
 private lemma p_pos : 0 < p := by linarith [one_lt_p (p := p)]
 
 /-- `NormedAddCommGroup` structure on `DiskBesovSpace p` induced by the canonical map

@@ -89,20 +89,28 @@ def spaceTime3EquivEuclid4 :
 
 theorem spaceTime3EquivEuclid4_def (p : EuclideanSpace ℝ (Fin 3) × ℝ) :
     spaceTime3EquivEuclid4 p = WithLp.toLp 2 ![p.1 0, p.1 1, p.1 2, p.2] := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_apply_zero (p : EuclideanSpace ℝ (Fin 3) × ℝ) :
     spaceTime3EquivEuclid4 p 0 = p.1 0 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_apply_one (p : EuclideanSpace ℝ (Fin 3) × ℝ) :
     spaceTime3EquivEuclid4 p 1 = p.1 1 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_apply_two (p : EuclideanSpace ℝ (Fin 3) × ℝ) :
     spaceTime3EquivEuclid4 p 2 = p.1 2 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_apply_three (p : EuclideanSpace ℝ (Fin 3) × ℝ) :
     spaceTime3EquivEuclid4 p 3 = p.2 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_symm_apply_fst_zero (y : EuclideanSpace ℝ (Fin 4)) :
     (spaceTime3EquivEuclid4.symm y).1 0 = y 0 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_symm_apply_fst_one (y : EuclideanSpace ℝ (Fin 4)) :
     (spaceTime3EquivEuclid4.symm y).1 1 = y 1 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_symm_apply_fst_two (y : EuclideanSpace ℝ (Fin 4)) :
     (spaceTime3EquivEuclid4.symm y).1 2 = y 2 := by rfl
+
 @[simp, grind =] theorem spaceTime3EquivEuclid4_symm_apply_snd (y : EuclideanSpace ℝ (Fin 4)) :
     (spaceTime3EquivEuclid4.symm y).2 = y 3 := by rfl
 

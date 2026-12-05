@@ -184,6 +184,7 @@ instance instDistribLattice : DistribLattice EventuallyMonotoneZ where
   le_sup_inf _ _ _ _ := le_sup_inf
 
 @[simp, grind =] lemma sup_apply (f g : EventuallyMonotoneZ) (n : ℤ) : (f ⊔ g) n = f n ⊔ g n := rfl
+
 @[simp, grind =] lemma inf_apply (f g : EventuallyMonotoneZ) (n : ℤ) : (f ⊓ g) n = f n ⊓ g n := rfl
 
 /-- The base step function $g_0 = \mathbf{1}_{[0, \infty)} \in \mathrm{Mon}(\mathbb{Z})$. -/
@@ -210,6 +211,7 @@ def step (r : ℤ) : EventuallyMonotoneZ :=
 theorem step_def (r : ℤ) : (step r : ℤ → Fin 2) = fun n ↦ if -r ≤ n then 1 else 0 := rfl
 
 @[simp, grind =] lemma step_apply (r n : ℤ) : step r n = if -r ≤ n then 1 else 0 := rfl
+
 @[simp] lemma step_zero : step 0 = baseStep := by ext n; simp
 
 /-- Strict monotonicity of $r \mapsto g_r = \mathbf{1}_{[-r, \infty)}$. -/

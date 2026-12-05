@@ -57,56 +57,75 @@ open scoped Topology Real
 
 /-- Unit-interval Takahasi–Mori map $\psi(t) = \tanh(\frac{\pi}{2} \sinh t)$. -/
 def deUnitMap (t : ℝ) : ℝ := Real.tanh (Real.pi / 2 * Real.sinh t)
+
 /-- Derivative $\psi'(t) = \frac{\frac{\pi}{2} \cosh t}{\cosh^2(\frac{\pi}{2} \sinh t)}$. -/
 def deUnitDeriv (t : ℝ) : ℝ :=
   (Real.pi / 2 * Real.cosh t) / (Real.cosh (Real.pi / 2 * Real.sinh t)) ^ 2
+
 /-- Cancellation-free endpoint distance
 $\delta(t) = \frac{2}{1 + \exp(2 |\frac{\pi}{2}\sinh t|)}$. -/
 def deUnitDist (t : ℝ) : ℝ := 2 / (1 + Real.exp (2 * |Real.pi / 2 * Real.sinh t|))
+
 /-- Double-exponential abscissa $x_{a, b}(t) = \frac{a + b}{2} + \frac{b - a}{2}\psi(t)$. -/
 def deAbscissa (a b t : ℝ) : ℝ := (a + b) / 2 + (b - a) / 2 * deUnitMap t
+
 /-- Double-exponential quadrature weight $w_{a, b}(t) = \frac{b - a}{2}\psi'(t)$. -/
 def deWeight (a b t : ℝ) : ℝ := (b - a) / 2 * deUnitDeriv t
 
 theorem deUnitMap_def (t : ℝ) : deUnitMap t = Real.tanh (Real.pi / 2 * Real.sinh t) := rfl
+
 theorem deUnitDeriv_def (t : ℝ) : deUnitDeriv t =
     (Real.pi / 2 * Real.cosh t) / (Real.cosh (Real.pi / 2 * Real.sinh t)) ^ 2 := rfl
+
 theorem deUnitDist_def (t : ℝ) :
     deUnitDist t = 2 / (1 + Real.exp (2 * |Real.pi / 2 * Real.sinh t|)) := rfl
+
 theorem deAbscissa_def (a b t : ℝ) :
     deAbscissa a b t = (a + b) / 2 + (b - a) / 2 * deUnitMap t := rfl
+
 theorem deWeight_def (a b t : ℝ) : deWeight a b t = (b - a) / 2 * deUnitDeriv t := rfl
 
 @[simp, grind =] theorem deUnitMap_zero : deUnitMap 0 = 0 := by simp [deUnitMap]
+
 @[simp, grind =] theorem deUnitMap_neg (t : ℝ) : deUnitMap (-t) = -deUnitMap t := by
   simp [deUnitMap]
+
 @[simp, grind =] theorem deUnitDeriv_neg (t : ℝ) : deUnitDeriv (-t) = deUnitDeriv t := by
   simp [deUnitDeriv]
+
 @[simp, grind =] theorem deUnitDist_zero : deUnitDist 0 = 1 := by norm_num [deUnitDist]
+
 @[simp, grind =] theorem deUnitDist_neg (t : ℝ) : deUnitDist (-t) = deUnitDist t := by
   simp [deUnitDist]
+
 @[simp, grind =] theorem deAbscissa_zero (a b : ℝ) : deAbscissa a b 0 = (a + b) / 2 := by
   simp [deAbscissa]
+
 @[simp, grind =] theorem deWeight_neg (a b t : ℝ) : deWeight a b (-t) = deWeight a b t := by
   simp [deWeight]
 
 /-- `deUnitMap t` lies strictly inside $(-1, 1)$ for every $t \in \mathbb{R}$. -/
 theorem deUnitMap_mem_Ioo (t : ℝ) : deUnitMap t ∈ Ioo (-1 : ℝ) 1 :=
   ⟨Real.neg_one_lt_tanh _, Real.tanh_lt_one _⟩
+
 /-- `deUnitDeriv t` is strictly positive for every $t \in \mathbb{R}$. -/
 theorem deUnitDeriv_pos (t : ℝ) : 0 < deUnitDeriv t :=
   div_pos (mul_pos (div_pos Real.pi_pos zero_lt_two) (Real.cosh_pos t))
     (pow_pos (Real.cosh_pos _) 2)
+
 /-- `deUnitDist t` is strictly positive for every $t \in \mathbb{R}$. -/
 theorem deUnitDist_pos (t : ℝ) : 0 < deUnitDist t := by rw [deUnitDist_def]; positivity
+
 /-- `deUnitDist t` is at most $1$ for every $t \in \mathbb{R}$. -/
 theorem deUnitDist_le_one (t : ℝ) : deUnitDist t ≤ 1 := by
   rw [deUnitDist_def, div_le_one (by positivity)]
   linarith [Real.one_le_exp (show 0 ≤ 2 * |Real.pi / 2 * Real.sinh t| by positivity)]
+
 /-- For $a < b$, `deAbscissa a b t` lies strictly in $(a, b)$ for all $t \in \mathbb{R}$. -/
 theorem deAbscissa_mem_Ioo {a b : ℝ} (hab : a < b) (t : ℝ) : deAbscissa a b t ∈ Ioo a b := by
   have h := deUnitMap_mem_Ioo t
   rw [deAbscissa_def, mem_Ioo] at *; exact ⟨by nlinarith [h.1], by nlinarith [h.2]⟩
+
 /-- For $a < b$, `deWeight a b t` is strictly positive for all $t \in \mathbb{R}$. -/
 theorem deWeight_pos {a b : ℝ} (hab : a < b) (t : ℝ) : 0 < deWeight a b t :=
   mul_pos (div_pos (sub_pos.mpr hab) zero_lt_two) (deUnitDeriv_pos t)
@@ -115,35 +134,43 @@ theorem deWeight_pos {a b : ℝ} (hab : a < b) (t : ℝ) : 0 < deWeight a b t :=
 theorem strictMono_deUnitMap : StrictMono deUnitMap :=
   Real.tanh_strictMono.comp
     ((strictMono_mul_left_of_pos (div_pos Real.pi_pos zero_lt_two)).comp Real.sinh_strictMono)
+
 /-- For $a < b$, `deAbscissa a b` is strictly monotone on $\mathbb{R}$. -/
 theorem strictMono_deAbscissa {a b : ℝ} (hab : a < b) : StrictMono (deAbscissa a b) :=
   fun _ _ h ↦ by
     rw [deAbscissa_def, deAbscissa_def]
     linarith [mul_lt_mul_of_pos_left (strictMono_deUnitMap h)
       (div_pos (sub_pos.mpr hab) zero_lt_two)]
+
 /-- `deUnitMap t` tends to $1$ as $t \to +\infty$. -/
 theorem tendsto_deUnitMap_atTop : Tendsto deUnitMap atTop (𝓝 1) :=
   Real.tendsto_tanh_atTop.comp
     (Real.sinhOrderIso.tendsto_atTop.const_mul_atTop' (div_pos Real.pi_pos zero_lt_two))
+
 /-- `deUnitMap t` tends to $-1$ as $t \to -\infty$. -/
 theorem tendsto_deUnitMap_atBot : Tendsto deUnitMap atBot (𝓝 (-1)) := by
   simpa [deUnitMap_neg, Function.comp_def] using
     (tendsto_deUnitMap_atTop.comp tendsto_neg_atBot_atTop).neg
+
 /-- `deUnitMap` has derivative `deUnitDeriv t` at every $t \in \mathbb{R}$. -/
 theorem hasDerivAt_deUnitMap (t : ℝ) : HasDerivAt deUnitMap (deUnitDeriv t) t :=
   ((Real.hasDerivAt_tanh (Real.pi / 2 * Real.sinh t)).comp t
     ((Real.hasDerivAt_sinh t).const_mul (Real.pi / 2))).congr_deriv (by rw [deUnitDeriv_def]; ring)
+
 /-- `deAbscissa a b` has derivative `deWeight a b t` at every $t \in \mathbb{R}$. -/
 theorem hasDerivAt_deAbscissa (a b t : ℝ) : HasDerivAt (deAbscissa a b) (deWeight a b t) t := by
   rw [funext (deAbscissa_def a b), deWeight_def]
   exact ((hasDerivAt_deUnitMap t).const_mul ((b - a) / 2)).const_add ((a + b) / 2)
+
 /-- `deUnitMap` is smooth ($C^\infty$) on $\mathbb{R}$. -/
 @[fun_prop] theorem contDiff_deUnitMap {n : WithTop ℕ∞} : ContDiff ℝ n deUnitMap :=
   Real.contDiff_tanh.comp (contDiff_const.mul Real.contDiff_sinh)
+
 /-- `deAbscissa a b` is smooth ($C^\infty$) on $\mathbb{R}$. -/
 @[fun_prop] theorem contDiff_deAbscissa {n : WithTop ℕ∞} (a b : ℝ) :
     ContDiff ℝ n (deAbscissa a b) :=
   contDiff_const.add (contDiff_const.mul contDiff_deUnitMap)
+
 /-- `deWeight a b` is smooth ($C^\infty$) on $\mathbb{R}$. -/
 @[fun_prop] theorem contDiff_deWeight {n : WithTop ℕ∞} (a b : ℝ) :
     ContDiff ℝ n (deWeight a b) := by
@@ -179,7 +206,9 @@ def deUnitOrderIso : ℝ ≃o Ioo (-1 : ℝ) 1 where
 
 @[simp, grind =] theorem coe_deUnitOrderIso_apply (t : ℝ) :
     (deUnitOrderIso t : ℝ) = deUnitMap t := rfl
+
 theorem deUnitOrderIso_apply (t : ℝ) : deUnitOrderIso t = ⟨deUnitMap t, deUnitMap_mem_Ioo t⟩ := rfl
+
 @[simp, grind =] theorem deUnitOrderIso_symm_apply (y : Ioo (-1 : ℝ) 1) :
     deUnitOrderIso.symm y =
       Real.arsinh (2 / Real.pi * (Real.log ((1 + (y : ℝ)) / (1 - (y : ℝ))) / 2)) := rfl
@@ -249,6 +278,7 @@ theorem inv_cosh_sq_eq_deUnitDist_mul (t : ℝ) :
 theorem deUnitDeriv_eq_mul_deUnitDist (t : ℝ) :
     deUnitDeriv t = Real.pi / 2 * Real.cosh t * (deUnitDist t * (2 - deUnitDist t)) := by
   rw [deUnitDeriv_def, div_eq_mul_one_div, inv_cosh_sq_eq_deUnitDist_mul]
+
 /-- Overflow-free formula for `deWeight` in terms of `deUnitDist`. -/
 theorem deWeight_eq_mul_deUnitDist (a b t : ℝ) : deWeight a b t =
     (b - a) / 2 * (Real.pi / 2 * Real.cosh t * (deUnitDist t * (2 - deUnitDist t))) := by
@@ -282,10 +312,12 @@ theorem integral_dePullback_eq_intervalIntegral {a b : ℝ} (hab : a < b) (f : �
 theorem integrable_deUnitDeriv : Integrable deUnitDeriv := by
   simpa [deWeight_def] using (integrable_dePullback_iff (by norm_num : (-1 : ℝ) < 1)
     (fun _ ↦ (1 : ℝ))).mpr (integrableOn_const (hs := by simp) (C := (1 : ℝ)))
+
 /-- Total mass of `deUnitDeriv` over $\mathbb{R}$ equals $2$. -/
 @[simp] theorem integral_deUnitDeriv : (∫ t : ℝ, deUnitDeriv t) = 2 := by
   have h := integral_dePullback_eq_intervalIntegral (by norm_num : (-1 : ℝ) < 1) (fun _ ↦ (1 : ℝ))
   simpa [deWeight_def] using h.trans (by norm_num)
+
 /-- Total mass of `deWeight a b` over $\mathbb{R}$ equals $b - a$. -/
 @[simp] theorem integral_deWeight (a b : ℝ) : (∫ t : ℝ, deWeight a b t) = b - a := by
   simp_rw [deWeight_def, MeasureTheory.integral_const_mul, integral_deUnitDeriv]; ring
@@ -295,6 +327,7 @@ theorem integrable_deUnitDeriv : Integrable deUnitDeriv := by
 /-- Truncated $(2N + 1)$-node Takahasi–Mori double-exponential quadrature rule on $[a, b]$. -/
 def deQuadTrunc (f : ℝ → ℝ) (a b h : ℝ) (N : ℕ) : ℝ :=
   h * ∑ k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ), f (deAbscissa a b (k * h)) * deWeight a b (k * h)
+
 /-- Infinite Takahasi–Mori double-exponential quadrature rule on $[a, b]$. -/
 def deQuadInf (f : ℝ → ℝ) (a b h : ℝ) : ℝ :=
   ∑' k : ℤ, h * (f (deAbscissa a b (k * h)) * deWeight a b (k * h))
@@ -302,15 +335,19 @@ def deQuadInf (f : ℝ → ℝ) (a b h : ℝ) : ℝ :=
 theorem deQuadTrunc_def (f : ℝ → ℝ) (a b h : ℝ) (N : ℕ) : deQuadTrunc f a b h N =
     h * ∑ k ∈ Finset.Icc (-(N : ℤ)) (N : ℤ),
       f (deAbscissa a b (k * h)) * deWeight a b (k * h) := rfl
+
 theorem deQuadInf_def (f : ℝ → ℝ) (a b h : ℝ) :
     deQuadInf f a b h = ∑' k : ℤ, h * (f (deAbscissa a b (k * h)) * deWeight a b (k * h)) := rfl
 
 @[simp, grind =] theorem deQuadTrunc_zero_left (a b h : ℝ) (N : ℕ) :
     deQuadTrunc (fun _ ↦ 0) a b h N = 0 := by simp [deQuadTrunc]
+
 @[simp, grind =] theorem deQuadTrunc_zero_step (f : ℝ → ℝ) (a b : ℝ) (N : ℕ) :
     deQuadTrunc f a b 0 N = 0 := by simp [deQuadTrunc]
+
 @[simp, grind =] theorem deQuadInf_zero_left (a b h : ℝ) :
     deQuadInf (fun _ ↦ 0) a b h = 0 := by simp [deQuadInf]
+
 @[simp, grind =] theorem deQuadInf_zero_step (f : ℝ → ℝ) (a b : ℝ) :
     deQuadInf f a b 0 = 0 := by simp [deQuadInf]
 
@@ -318,6 +355,7 @@ theorem deQuadInf_def (f : ℝ → ℝ) (a b h : ℝ) :
 theorem deQuadTrunc_eq_sincQuadTrunc (f : ℝ → ℝ) (a b h : ℝ) (N : ℕ) : deQuadTrunc f a b h N =
     sincQuadTrunc (fun t ↦ f (deAbscissa a b t) * deWeight a b t) h N N := by
   rw [deQuadTrunc_def, sincQuadTrunc_def]
+
 /-- Bridge expressing `deQuadInf` as `sincQuadInf` of the pullback. -/
 theorem deQuadInf_eq_sincQuadInf (f : ℝ → ℝ) (a b h : ℝ) :
     deQuadInf f a b h = sincQuadInf (fun t ↦ f (deAbscissa a b t) * deWeight a b t) h := by
@@ -587,9 +625,11 @@ theorem abs_deQuadInf_sub_deQuadTrunc_le_of_algSingularity {f : ℝ → ℝ} {a 
 
 /-- Complex double-exponential unit map $\psi_{\mathbb{C}}(z) = \tanh(\frac{\pi}{2} \sinh z)$. -/
 def deComplexUnitMap (z : ℂ) : ℂ := Complex.tanh ((Real.pi / 2 : ℂ) * Complex.sinh z)
+
 /-- Complex double-exponential abscissa on $[a, b]$. -/
 def deComplexAbscissa (a b : ℝ) (z : ℂ) : ℂ :=
   (((a + b) / 2 : ℝ) : ℂ) + (((b - a) / 2 : ℝ) : ℂ) * deComplexUnitMap z
+
 /-- Complex double-exponential weight on $[a, b]$. -/
 def deComplexWeight (a b : ℝ) (z : ℂ) : ℂ :=
   (((b - a) / 2 : ℝ) : ℂ) *
@@ -597,8 +637,10 @@ def deComplexWeight (a b : ℝ) (z : ℂ) : ℂ :=
 
 theorem deComplexUnitMap_def (z : ℂ) :
     deComplexUnitMap z = Complex.tanh ((Real.pi / 2 : ℂ) * Complex.sinh z) := rfl
+
 theorem deComplexAbscissa_def (a b : ℝ) (z : ℂ) : deComplexAbscissa a b z =
     (((a + b) / 2 : ℝ) : ℂ) + (((b - a) / 2 : ℝ) : ℂ) * deComplexUnitMap z := rfl
+
 theorem deComplexWeight_def (a b : ℝ) (z : ℂ) : deComplexWeight a b z =
     (((b - a) / 2 : ℝ) : ℂ) * (((Real.pi / 2 : ℂ) * Complex.cosh z) /
       (Complex.cosh ((Real.pi / 2 : ℂ) * Complex.sinh z)) ^ 2) := rfl
@@ -606,9 +648,11 @@ theorem deComplexWeight_def (a b : ℝ) (z : ℂ) : deComplexWeight a b z =
 @[simp, grind =] theorem deComplexUnitMap_ofReal (t : ℝ) :
     deComplexUnitMap t = (deUnitMap t : ℂ) := by
   rw [deComplexUnitMap_def, deUnitMap_def]; push_cast; rfl
+
 @[simp, grind =] theorem deComplexAbscissa_ofReal (a b t : ℝ) :
     deComplexAbscissa a b t = (deAbscissa a b t : ℂ) := by
   rw [deComplexAbscissa_def, deAbscissa_def, deComplexUnitMap_ofReal]; push_cast; rfl
+
 @[simp, grind =] theorem deComplexWeight_ofReal (a b t : ℝ) :
     deComplexWeight a b t = (deWeight a b t : ℂ) := by
   rw [deComplexWeight_def, deWeight_def, deUnitDeriv_def]; push_cast; rfl

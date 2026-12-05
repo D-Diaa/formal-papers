@@ -66,15 +66,20 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right topological-group uniform space on a local field `K`. -/
 local instance instUniformSpaceLocalField : UniformSpace K :=
   IsTopologicalAddGroup.rightUniformSpace K
+
 local instance instIsUniformAddGroupLocalField : IsUniformAddGroup K :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Right topological-group uniform space on the valuation ring `𝒪[K]`. -/
 local instance instUniformSpaceValuationRing : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValuationRing : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 local instance instIsLinearTopologyValuationRing : IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdeal : Fact (IsAdic 𝓂[K]) :=
   ⟨TauCeti.isAdic_maximalIdeal K⟩
 
@@ -634,15 +639,20 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right topological-group uniform space on a characteristic-zero local field `K`. -/
 local instance instUniformSpaceLocalFieldBridge : UniformSpace K :=
   IsTopologicalAddGroup.rightUniformSpace K
+
 local instance instIsUniformAddGroupLocalFieldBridge : IsUniformAddGroup K :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Right topological-group uniform space on `𝒪[K]` in Part 2. -/
 local instance instUniformSpaceValuationRingBridge : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValuationRingBridge : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 local instance instIsLinearTopologyValuationRingBridge : IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdealBridge : Fact (IsAdic 𝓂[K]) :=
   ⟨TauCeti.isAdic_maximalIdeal K⟩
 

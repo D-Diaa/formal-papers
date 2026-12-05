@@ -42,20 +42,25 @@ variable {L : Language.{u, v}} {P : Type w} {Q : Type*}
 theorem instSubtermClosure_def (Θ : Set (L.Term Q)) (Γ₀ : Set (L.Term P)) :
     instSubtermClosure Θ Γ₀ = {φ | ∃ ψ ∈ Θ, ∃ σ : Q → L.Term P,
       (∀ q, σ q ∈ setSubtermClosure Γ₀) ∧ φ = ψ.subst σ} := rfl
+
 @[simp] theorem mem_instSubtermClosure_iff {Θ : Set (L.Term Q)} {Γ₀ : Set (L.Term P)}
     {φ : L.Term P} : φ ∈ instSubtermClosure Θ Γ₀ ↔
       ∃ ψ ∈ Θ, ∃ σ : Q → L.Term P, (∀ q, σ q ∈ setSubtermClosure Γ₀) ∧ φ = ψ.subst σ := Iff.rfl
+
 theorem instSubtermClosure_mono {Θ₁ Θ₂ : Set (L.Term Q)} {Γ₁ Γ₂ : Set (L.Term P)}
     (hΘ : Θ₁ ⊆ Θ₂) (hΓ : Γ₁ ⊆ Γ₂) : instSubtermClosure Θ₁ Γ₁ ⊆ instSubtermClosure Θ₂ Γ₂ := by
   rintro φ ⟨ψ, hψ, σ, hσ, rfl⟩
   exact ⟨ψ, hΘ hψ, σ, fun q ↦ setSubtermClosure_mono hΓ (hσ q), rfl⟩
+
 theorem setSubtermClosure_subset_instSubtermClosure {Θ : Set (L.Term Q)} {Γ₀ : Set (L.Term P)}
     {q₀ : Q} (hq₀ : (var q₀ : L.Term Q) ∈ Θ) :
     setSubtermClosure Γ₀ ⊆ instSubtermClosure Θ Γ₀ :=
   fun φ hφ ↦ ⟨var q₀, hq₀, fun _ ↦ φ, fun _ ↦ hφ, rfl⟩
+
 theorem subset_instSubtermClosure {Θ : Set (L.Term Q)} {Γ₀ : Set (L.Term P)} {q₀ : Q}
     (hq₀ : (var q₀ : L.Term Q) ∈ Θ) : Γ₀ ⊆ instSubtermClosure Θ Γ₀ :=
   (subset_setSubtermClosure Γ₀).trans (setSubtermClosure_subset_instSubtermClosure hq₀)
+
 theorem finite_instSubtermClosure [Finite Q] {Θ : Set (L.Term Q)} {Γ₀ : Set (L.Term P)}
     (hΘ : Θ.Finite) (hΓ : Γ₀.Finite) : (instSubtermClosure Θ Γ₀).Finite := by
   have : Finite (setSubtermClosure Γ₀) := (finite_setSubtermClosure hΓ).to_subtype
@@ -75,10 +80,12 @@ namespace MatrixLogic
     (R : SetSetCalculus L P) (Θ : Set (L.Term Q)) : Prop :=
   ∀ Γ Δ : Set (L.Term P), SetSetProvable R Γ Δ →
     SetSetProvableIn R (Term.instSubtermClosure Θ (Γ ∪ Δ)) Γ Δ
+
 theorem SetSetCalculus.isMultiThetaAnalytic_def {L : Language.{u, v}} {P : Type w} {Q : Type*}
     (R : SetSetCalculus L P) (Θ : Set (L.Term Q)) : R.IsMultiThetaAnalytic Θ =
       (∀ Γ Δ : Set (L.Term P), SetSetProvable R Γ Δ →
         SetSetProvableIn R (Term.instSubtermClosure Θ (Γ ∪ Δ)) Γ Δ) := rfl
+
 theorem SetSetCalculus.isMultiThetaAnalytic_iff {L : Language.{u, v}} {P : Type w} {Q : Type*}
     (R : SetSetCalculus L P) (Θ : Set (L.Term Q)) : R.IsMultiThetaAnalytic Θ ↔
       ∀ Γ Δ : Set (L.Term P), SetSetProvable R Γ Δ →
@@ -89,9 +96,11 @@ theorem SetSetCalculus.isMultiThetaAnalytic_iff {L : Language.{u, v}} {P : Type 
 @[expose] def resTheta : Set (ppImpLang.Term (Fin 2)) :=
   {Term.var 0, ppImpCons (Term.var 0), ppImpCons (ppImpImp (Term.var 0) (Term.var 1)),
     ppImpUp (Term.var 0), ppImpDown (Term.var 0)}
+
 theorem resTheta_def : resTheta = {Term.var 0, ppImpCons (Term.var 0),
     ppImpCons (ppImpImp (Term.var 0) (Term.var 1)),
     ppImpUp (Term.var 0), ppImpDown (Term.var 0)} := rfl
+
 @[simp] theorem mem_resTheta_iff {ψ : ppImpLang.Term (Fin 2)} :
     ψ ∈ resTheta ↔ ψ = Term.var 0 ∨ ψ = ppImpCons (Term.var 0) ∨
       ψ = ppImpCons (ppImpImp (Term.var 0) (Term.var 1)) ∨
@@ -101,8 +110,10 @@ theorem resTheta_def : resTheta = {Term.var 0, ppImpCons (Term.var 0),
 /-- The finite $\Theta$-closure of `Γ ∪ Δ` under `resTheta`. -/
 @[expose] def resThetaClosure {P : Type*} (Γ Δ : Set (ppImpLang.Term P)) :
     Set (ppImpLang.Term P) := Term.instSubtermClosure resTheta (Γ ∪ Δ)
+
 theorem resThetaClosure_def {P : Type*} (Γ Δ : Set (ppImpLang.Term P)) :
     resThetaClosure Γ Δ = Term.instSubtermClosure resTheta (Γ ∪ Δ) := rfl
+
 theorem mem_resThetaClosure_iff {P : Type*} {Γ Δ : Set (ppImpLang.Term P)}
     {φ : ppImpLang.Term P} : φ ∈ resThetaClosure Γ Δ ↔
       ∃ ψ ∈ resTheta, ∃ σ : Fin 2 → ppImpLang.Term P,
@@ -114,22 +125,29 @@ theorem setSubtermClosure_subset_resThetaClosure :
     Term.setSubtermClosure (Γ ∪ Δ) ⊆ resThetaClosure Γ Δ := by
   rw [resThetaClosure_def]
   exact Term.setSubtermClosure_subset_instSubtermClosure (q₀ := 0) (by simp)
+
 theorem subset_resThetaClosure_left : Γ ⊆ resThetaClosure Γ Δ := Set.subset_union_left.trans
   ((Term.subset_setSubtermClosure (Γ ∪ Δ)).trans setSubtermClosure_subset_resThetaClosure)
+
 theorem subset_resThetaClosure_right : Δ ⊆ resThetaClosure Γ Δ := Set.subset_union_right.trans
   ((Term.subset_setSubtermClosure (Γ ∪ Δ)).trans setSubtermClosure_subset_resThetaClosure)
+
 theorem mem_resThetaClosure_of_mem_setSubtermClosure {φ : ppImpLang.Term P}
     (hφ : φ ∈ Term.setSubtermClosure (Γ ∪ Δ)) : φ ∈ resThetaClosure Γ Δ :=
   setSubtermClosure_subset_resThetaClosure hφ
+
 theorem ppImpCons_mem_resThetaClosure {φ : ppImpLang.Term P}
     (hφ : φ ∈ Term.setSubtermClosure (Γ ∪ Δ)) : ppImpCons φ ∈ resThetaClosure Γ Δ :=
   ⟨ppImpCons (Term.var 0), by simp, fun _ ↦ φ, fun _ ↦ hφ, by rw [ppImpCons_subst]; rfl⟩
+
 theorem ppImpUp_mem_resThetaClosure {φ : ppImpLang.Term P}
     (hφ : φ ∈ Term.setSubtermClosure (Γ ∪ Δ)) : ppImpUp φ ∈ resThetaClosure Γ Δ :=
   ⟨ppImpUp (Term.var 0), by simp, fun _ ↦ φ, fun _ ↦ hφ, by rw [ppImpUp_subst]; rfl⟩
+
 theorem ppImpDown_mem_resThetaClosure {φ : ppImpLang.Term P}
     (hφ : φ ∈ Term.setSubtermClosure (Γ ∪ Δ)) : ppImpDown φ ∈ resThetaClosure Γ Δ :=
   ⟨ppImpDown (Term.var 0), by simp, fun _ ↦ φ, fun _ ↦ hφ, by rw [ppImpDown_subst]; rfl⟩
+
 theorem ppImpCons_ppImpImp_mem_resThetaClosure {φ ψ : ppImpLang.Term P}
     (hφ : φ ∈ Term.setSubtermClosure (Γ ∪ Δ)) (hψ : ψ ∈ Term.setSubtermClosure (Γ ∪ Δ)) :
     ppImpCons (ppImpImp φ ψ) ∈ resThetaClosure Γ Δ :=
@@ -141,14 +159,17 @@ end ResThetaMembership
 @[expose] def IsResThetaClosed {P : Type*} (Λ S : Set (ppImpLang.Term P)) : Prop :=
   (∀ φ ∈ Λ, φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpCons φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpUp φ ∈ S) ∧
   (∀ φ ∈ Λ, ppImpDown φ ∈ S) ∧ (∀ φ ∈ Λ, ∀ ψ ∈ Λ, ppImpCons (ppImpImp φ ψ) ∈ S)
+
 theorem isResThetaClosed_def {P : Type*} (Λ S : Set (ppImpLang.Term P)) :
     IsResThetaClosed Λ S = ((∀ φ ∈ Λ, φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpCons φ ∈ S) ∧
       (∀ φ ∈ Λ, ppImpUp φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpDown φ ∈ S) ∧
       (∀ φ ∈ Λ, ∀ ψ ∈ Λ, ppImpCons (ppImpImp φ ψ) ∈ S)) := rfl
+
 theorem isResThetaClosed_iff {P : Type*} (Λ S : Set (ppImpLang.Term P)) :
     IsResThetaClosed Λ S ↔ (∀ φ ∈ Λ, φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpCons φ ∈ S) ∧
       (∀ φ ∈ Λ, ppImpUp φ ∈ S) ∧ (∀ φ ∈ Λ, ppImpDown φ ∈ S) ∧
       (∀ φ ∈ Λ, ∀ ψ ∈ Λ, ppImpCons (ppImpImp φ ψ) ∈ S) := Iff.rfl
+
 theorem isResThetaClosed_resThetaClosure {P : Type*} (Γ Δ : Set (ppImpLang.Term P)) :
     IsResThetaClosed (Term.setSubtermClosure (Γ ∪ Δ)) (resThetaClosure Γ Δ) :=
   ⟨fun _ ↦ mem_resThetaClosure_of_mem_setSubtermClosure, fun _ ↦ ppImpCons_mem_resThetaClosure,
@@ -157,13 +178,18 @@ theorem isResThetaClosed_resThetaClosure {P : Type*} (Γ Δ : Set (ppImpLang.Ter
 namespace IsResThetaClosed
 variable {P : Type*} {Λ S : Set (ppImpLang.Term P)}
 theorem subset (h : IsResThetaClosed Λ S) : Λ ⊆ S := fun _ hφ ↦ h.1 _ hφ
+
 theorem mem (h : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) : φ ∈ S := h.1 φ hφ
+
 theorem cons_mem (h : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) :
     ppImpCons φ ∈ S := h.2.1 φ hφ
+
 theorem up_mem (h : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) :
     ppImpUp φ ∈ S := h.2.2.1 φ hφ
+
 theorem down_mem (h : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) :
     ppImpDown φ ∈ S := h.2.2.2.1 φ hφ
+
 theorem cons_imp_mem (h : IsResThetaClosed Λ S) {φ ψ : ppImpLang.Term P}
     (hφ : φ ∈ Λ) (hψ : ψ ∈ Λ) : ppImpCons (ppImpImp φ ψ) ∈ S := h.2.2.2.2 φ hφ ψ hψ
 end IsResThetaClosed
@@ -174,14 +200,18 @@ namespace BoundedPartition
 variable {L : Language.{u, v}} {P : Type w} {R : SetSetCalculus L P} {S : Set (L.Term P)}
 theorem not_mem_T_of_mem_F (bp : BoundedPartition R S) {φ : L.Term P} (hF : φ ∈ bp.F) :
     φ ∉ bp.T := fun hT ↦ bp.hdisj φ ⟨hT, hF⟩
+
 theorem mem_F_of_not_mem_T (bp : BoundedPartition R S) {φ : L.Term P} (hS : φ ∈ S)
     (hnT : φ ∉ bp.T) : φ ∈ bp.F := (bp.hcomp φ hS).resolve_left hnT
+
 theorem mem_F_iff_not_mem_T (bp : BoundedPartition R S) {φ : L.Term P} (hS : φ ∈ S) :
     φ ∈ bp.F ↔ φ ∉ bp.T := ⟨bp.not_mem_T_of_mem_F, bp.mem_F_of_not_mem_T hS⟩
+
 theorem rule_apply (bp : BoundedPartition R S) {r : SetSetRule L P} (hr : r ∈ R.schemas)
     (σ : P → L.Term P) (hpre : ∀ γ ∈ r.premises, γ.subst σ ∈ bp.T)
     (hS : ∀ δ ∈ r.conclusions, δ.subst σ ∈ S) :
     ∃ δ ∈ r.conclusions, δ.subst σ ∈ bp.T := bp.hrule r hr σ hpre hS
+
 theorem rule_triple (bp : BoundedPartition R S) {r : SetSetRule L P} (hr : r ∈ R.schemas)
     (σ : P → L.Term P) (hpre : ∀ γ ∈ r.premises, γ.subst σ ∈ bp.T)
     {δ₁ δ₂ δ₃ : L.Term P} (hconc : r.conclusions = {δ₁, δ₂, δ₃})
@@ -191,6 +221,7 @@ theorem rule_triple (bp : BoundedPartition R S) {r : SetSetRule L P} (hr : r ∈
     rw [hconc] at hδ; rcases hδ with rfl | rfl | rfl <;> assumption
   rw [hconc] at hδ; rcases hδ with rfl | rfl | rfl
   exacts [Or.inl hδT, Or.inr (Or.inl hδT), Or.inr (Or.inr hδT)]
+
 theorem rule_quad (bp : BoundedPartition R S) {r : SetSetRule L P} (hr : r ∈ R.schemas)
     (σ : P → L.Term P) (hpre : ∀ γ ∈ r.premises, γ.subst σ ∈ bp.T)
     {δ₁ δ₂ δ₃ δ₄ : L.Term P} (hconc : r.conclusions = {δ₁, δ₂, δ₃, δ₄}) (hS₁ : δ₁.subst σ ∈ S)
@@ -211,46 +242,64 @@ variable {P : Type*} {R : SetSetCalculus ppImpLang P}
 
 /-- Formulas in `Λ` falsified in `bp` whose consistency is true (`f(φ) = ef`). -/
 @[expose] def lamEf : Set (ppImpLang.Term P) := {φ ∈ Λ | φ ∈ bp.F ∧ ppImpCons φ ∈ bp.T}
+
 /-- Formulas in `Λ` both true and consistent in `bp` (`f(φ) = et`). -/
 @[expose] def lamEt : Set (ppImpLang.Term P) := {φ ∈ Λ | φ ∈ bp.T ∧ ppImpCons φ ∈ bp.T}
+
 /-- Non-consistent (diamond) formulas in `Λ` (`ppImpCons φ ∈ bp.F`). -/
 @[expose] def lamDiamond : Set (ppImpLang.Term P) := {φ ∈ Λ | ppImpCons φ ∈ bp.F}
+
 /-- Diamond formulas in `Λ` evaluating to `t` (`ppImpDown φ ∈ bp.F`). -/
 @[expose] def lamT : Set (ppImpLang.Term P) := {φ ∈ lamDiamond Λ bp | ppImpDown φ ∈ bp.F}
+
 /-- Diamond formulas in `Λ` evaluating to `f` (`ppImpUp φ ∈ bp.F`). -/
 @[expose] def lamF : Set (ppImpLang.Term P) := {φ ∈ lamDiamond Λ bp | ppImpUp φ ∈ bp.F}
+
 /-- Intermediate diamond formulas in `Λ` (`ppImpUp φ ∈ bp.T ∧ ppImpDown φ ∈ bp.T`). -/
 @[expose] def lamMid : Set (ppImpLang.Term P) :=
   {φ ∈ lamDiamond Λ bp | ppImpUp φ ∈ bp.T ∧ ppImpDown φ ∈ bp.T}
+
 /-- Consistency-mutual-implication equivalence relation `≡_◇` on `lamDiamond`. -/
 @[expose] def equivDiamond (φ ψ : ppImpLang.Term P) : Prop := φ ∈ lamDiamond Λ bp ∧
   ψ ∈ lamDiamond Λ bp ∧ ppImpCons (ppImpImp φ ψ) ∈ bp.T ∧ ppImpCons (ppImpImp ψ φ) ∈ bp.T
+
 /-- Canonical first `≡_◇`-class inside `lamMid`, representing `b`. -/
 @[expose] noncomputable def lamB : Set (ppImpLang.Term P) := by
   classical
   exact if h : (lamMid Λ bp).Nonempty then
     {φ ∈ lamMid Λ bp | equivDiamond Λ bp (Classical.choose h) φ} else ∅
+
 /-- Canonical complementary `≡_◇`-class inside `lamMid`, representing `n`. -/
 @[expose] noncomputable def lamN : Set (ppImpLang.Term P) := lamMid Λ bp \ lamB Λ bp
+
 /-- Partition piece of `Λ` corresponding to each truth value of `ParadefiniteSix`. -/
 @[expose] noncomputable def lamOf : ParadefiniteSix → Set (ppImpLang.Term P)
   | .ef => lamEf Λ bp | .f => lamF Λ bp | .n => lamN Λ bp
   | .b => lamB Λ bp | .t => lamT Λ bp | .et => lamEt Λ bp
 
 theorem lamEf_def : lamEf Λ bp = {φ ∈ Λ | φ ∈ bp.F ∧ ppImpCons φ ∈ bp.T} := rfl
+
 theorem lamEt_def : lamEt Λ bp = {φ ∈ Λ | φ ∈ bp.T ∧ ppImpCons φ ∈ bp.T} := rfl
+
 theorem lamDiamond_def : lamDiamond Λ bp = {φ ∈ Λ | ppImpCons φ ∈ bp.F} := rfl
+
 theorem lamT_def : lamT Λ bp = {φ ∈ lamDiamond Λ bp | ppImpDown φ ∈ bp.F} := rfl
+
 theorem lamF_def : lamF Λ bp = {φ ∈ lamDiamond Λ bp | ppImpUp φ ∈ bp.F} := rfl
+
 theorem lamMid_def :
     lamMid Λ bp = {φ ∈ lamDiamond Λ bp | ppImpUp φ ∈ bp.T ∧ ppImpDown φ ∈ bp.T} := rfl
+
 theorem equivDiamond_def (φ ψ : ppImpLang.Term P) :
     equivDiamond Λ bp φ ψ = (φ ∈ lamDiamond Λ bp ∧ ψ ∈ lamDiamond Λ bp ∧
       ppImpCons (ppImpImp φ ψ) ∈ bp.T ∧ ppImpCons (ppImpImp ψ φ) ∈ bp.T) := rfl
+
 theorem lamB_def : lamB Λ bp = @dite _ ((lamMid Λ bp).Nonempty)
     (Classical.propDecidable _)
     (fun h ↦ {φ ∈ lamMid Λ bp | equivDiamond Λ bp (Classical.choose h) φ}) (fun _ ↦ ∅) := rfl
+
 theorem lamN_def : lamN Λ bp = lamMid Λ bp \ lamB Λ bp := rfl
+
 theorem lamOf_def : lamOf Λ bp = fun
     | .ef => lamEf Λ bp | .f => lamF Λ bp | .n => lamN Λ bp
     | .b => lamB Λ bp | .t => lamT Λ bp | .et => lamEt Λ bp := rfl
@@ -258,37 +307,56 @@ section
 variable {Λ bp}
 @[simp] theorem mem_lamEf_iff {φ : ppImpLang.Term P} :
     φ ∈ lamEf Λ bp ↔ φ ∈ Λ ∧ φ ∈ bp.F ∧ ppImpCons φ ∈ bp.T := Iff.rfl
+
 @[simp] theorem mem_lamEt_iff {φ : ppImpLang.Term P} :
     φ ∈ lamEt Λ bp ↔ φ ∈ Λ ∧ φ ∈ bp.T ∧ ppImpCons φ ∈ bp.T := Iff.rfl
+
 @[simp] theorem mem_lamDiamond_iff {φ : ppImpLang.Term P} :
     φ ∈ lamDiamond Λ bp ↔ φ ∈ Λ ∧ ppImpCons φ ∈ bp.F := Iff.rfl
+
 @[simp] theorem mem_lamT_iff {φ : ppImpLang.Term P} :
     φ ∈ lamT Λ bp ↔ φ ∈ lamDiamond Λ bp ∧ ppImpDown φ ∈ bp.F := Iff.rfl
+
 @[simp] theorem mem_lamF_iff {φ : ppImpLang.Term P} :
     φ ∈ lamF Λ bp ↔ φ ∈ lamDiamond Λ bp ∧ ppImpUp φ ∈ bp.F := Iff.rfl
+
 @[simp] theorem mem_lamMid_iff {φ : ppImpLang.Term P} :
     φ ∈ lamMid Λ bp ↔ φ ∈ lamDiamond Λ bp ∧ ppImpUp φ ∈ bp.T ∧ ppImpDown φ ∈ bp.T := Iff.rfl
+
 theorem equivDiamond_iff {φ ψ : ppImpLang.Term P} :
     equivDiamond Λ bp φ ψ ↔ φ ∈ lamDiamond Λ bp ∧ ψ ∈ lamDiamond Λ bp ∧
       ppImpCons (ppImpImp φ ψ) ∈ bp.T ∧ ppImpCons (ppImpImp ψ φ) ∈ bp.T := Iff.rfl
+
 @[simp] theorem mem_lamN_iff {φ : ppImpLang.Term P} :
     φ ∈ lamN Λ bp ↔ φ ∈ lamMid Λ bp ∧ φ ∉ lamB Λ bp := Iff.rfl
 end
 @[simp] theorem lamOf_ef : lamOf Λ bp .ef = lamEf Λ bp := rfl
+
 @[simp] theorem lamOf_f : lamOf Λ bp .f = lamF Λ bp := rfl
+
 @[simp] theorem lamOf_n : lamOf Λ bp .n = lamN Λ bp := rfl
+
 @[simp] theorem lamOf_b : lamOf Λ bp .b = lamB Λ bp := rfl
+
 @[simp] theorem lamOf_t : lamOf Λ bp .t = lamT Λ bp := rfl
+
 @[simp] theorem lamOf_et : lamOf Λ bp .et = lamEt Λ bp := rfl
+
 theorem lamB_subset_lamMid : lamB Λ bp ⊆ lamMid Λ bp := by
   classical intro φ hφ; rw [lamB_def] at hφ; split_ifs at hφ; exacts [hφ.1, False.elim hφ]
+
 theorem lamN_subset_lamMid : lamN Λ bp ⊆ lamMid Λ bp := Set.sdiff_subset
+
 theorem lamT_subset_lamDiamond : lamT Λ bp ⊆ lamDiamond Λ bp := fun _ h ↦ h.1
+
 theorem lamF_subset_lamDiamond : lamF Λ bp ⊆ lamDiamond Λ bp := fun _ h ↦ h.1
+
 theorem lamMid_subset_lamDiamond : lamMid Λ bp ⊆ lamDiamond Λ bp := fun _ h ↦ h.1
+
 theorem lamOf_subset (a : ParadefiniteSix) : lamOf Λ bp a ⊆ Λ := by
   cases a; exacts [fun _ h ↦ h.1, fun _ h ↦ h.1.1, fun _ h ↦ h.1.1.1,
     fun _ h ↦ (lamB_subset_lamMid Λ bp h).1.1, fun _ h ↦ h.1.1, fun _ h ↦ h.1]
+
 theorem lamMid_eq_union : lamMid Λ bp = lamB Λ bp ∪ lamN Λ bp :=
   (Set.union_sdiff_cancel (lamB_subset_lamMid Λ bp)).symm
 end DiamondPartitionDefs
@@ -301,16 +369,22 @@ variable {P : Type*} {R : SetSetCalculus ppImpLang P}
 
 private noncomputable def subst2 (p : P) (φ ψ : ppImpLang.Term P) : P → ppImpLang.Term P :=
   fun x ↦ by classical exact if x = p then φ else ψ
+
 private theorem subst2_left (p : P) (φ ψ : ppImpLang.Term P) : subst2 p φ ψ p = φ := by
   classical simp [subst2]
+
 private theorem subst2_right {p q : P} (hpq : p ≠ q) (φ ψ : ppImpLang.Term P) :
     subst2 p φ ψ q = ψ := by classical simp [subst2, hpq.symm]
+
 private noncomputable def subst3 (p q : P) (φ ψ χ : ppImpLang.Term P) : P → ppImpLang.Term P :=
   fun x ↦ by classical exact if x = p then φ else if x = q then ψ else χ
+
 private theorem subst3_left (p q : P) (φ ψ χ : ppImpLang.Term P) :
     subst3 p q φ ψ χ p = φ := by classical simp [subst3]
+
 private theorem subst3_mid {p q : P} (hpq : p ≠ q) (φ ψ χ : ppImpLang.Term P) :
     subst3 p q φ ψ χ q = ψ := by classical simp [subst3, hpq.symm]
+
 private theorem subst3_right {p q r : P} (hpr : p ≠ r) (hqr : q ≠ r)
     (φ ψ χ : ppImpLang.Term P) : subst3 p q φ ψ χ r = χ := by
   classical simp [subst3, hpr.symm, hqr.symm]
@@ -652,6 +726,7 @@ variable {P : Type*} {R : SetSetCalculus ppImpLang P}
   exact if φ ∈ lamEt Λ bp then .et else if φ ∈ lamT Λ bp then .t
     else if φ ∈ lamB Λ bp then .b else if φ ∈ lamN Λ bp then .n
     else if φ ∈ lamF Λ bp then .f else .ef
+
 theorem bpResVal_def (Λ : Set (ppImpLang.Term P)) (bp : BoundedPartition R S)
     (φ : ppImpLang.Term P) :
     bpResVal Λ bp φ = @ite _ (φ ∈ lamEt Λ bp) (Classical.propDecidable _) .et
@@ -659,6 +734,7 @@ theorem bpResVal_def (Λ : Set (ppImpLang.Term P)) (bp : BoundedPartition R S)
         (@ite _ (φ ∈ lamB Λ bp) (Classical.propDecidable _) .b
           (@ite _ (φ ∈ lamN Λ bp) (Classical.propDecidable _) .n
             (@ite _ (φ ∈ lamF Λ bp) (Classical.propDecidable _) .f .ef)))) := rfl
+
 private theorem bpResVal_eq_of_mem_lamOf {p q r : P}
     (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas) (hΛS : IsResThetaClosed Λ S)
     {a : ParadefiniteSix} {φ : ppImpLang.Term P} (hφ : φ ∈ lamOf Λ bp a) :
@@ -671,6 +747,7 @@ private theorem bpResVal_eq_of_mem_lamOf {p q r : P}
     | exact absurd h3 (hnot .b (by decide)) | exact absurd h4 (hnot .n (by decide))
     | exact absurd h5 (hnot .f (by decide)) | exact absurd hφ h1 | exact absurd hφ h2
     | exact absurd hφ h3 | exact absurd hφ h4 | exact absurd hφ h5
+
 private theorem bpResVal_eq_ef_of_notMem_et_dia {φ : ppImpLang.Term P}
     (h1 : φ ∉ lamEt Λ bp) (h2 : φ ∉ lamDiamond Λ bp) : bpResVal Λ bp φ = .ef := by
   classical rw [bpResVal_def]
@@ -678,30 +755,37 @@ private theorem bpResVal_eq_ef_of_notMem_et_dia {φ : ppImpLang.Term P}
   have hB : φ ∉ lamB Λ bp := fun h ↦ h2 (lamB_subset_lamMid Λ bp h).1
   have hN : φ ∉ lamN Λ bp := fun h ↦ h2 h.1.1; have hF : φ ∉ lamF Λ bp := fun h ↦ h2 h.1
   simp only [h1, hT, hB, hN, hF, ite_false]
+
 theorem bpResVal_eq_iff {p q r : P} (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas)
     (hΛS : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) (a : ParadefiniteSix) :
     bpResVal Λ bp φ = a ↔ φ ∈ lamOf Λ bp a := by
   refine ⟨fun h ↦ ?_, fun h ↦ bpResVal_eq_of_mem_lamOf hD hΛS h⟩
   obtain ⟨c, hc⟩ := exists_mem_lamOf (bp := bp) hΛS hφ
   rwa [← (bpResVal_eq_of_mem_lamOf hD hΛS hc).symm.trans h]
+
 theorem bpResVal_eq_of_notMem {φ : ppImpLang.Term P} (hφ : φ ∉ Λ) : bpResVal Λ bp φ = .ef :=
   bpResVal_eq_ef_of_notMem_et_dia (fun h ↦ hφ h.1) (fun h ↦ hφ h.1)
+
 theorem bpResVal_eq_ef_iff {p q r : P} (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas)
     (hΛS : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) :
     bpResVal Λ bp φ = .ef ↔ φ ∈ lamEf Λ bp := bpResVal_eq_iff hD hΛS hφ .ef
+
 theorem bpResVal_eq_et_iff {φ : ppImpLang.Term P} : bpResVal Λ bp φ = .et ↔ φ ∈ lamEt Λ bp := by
   classical rw [bpResVal_def]; split_ifs <;> simp_all
+
 theorem bpResVal_eq_t_iff {φ : ppImpLang.Term P} : bpResVal Λ bp φ = .t ↔ φ ∈ lamT Λ bp := by
   classical rw [bpResVal_def]; split_ifs with h1 h2
   · exact iff_of_false (by decide) fun h ↦ bp.hdisj _ ⟨h1.2.2, h.1.2⟩
   · exact iff_of_true rfl h2
   all_goals exact iff_of_false (by decide) h2
+
 theorem bpResVal_eq_b_iff {φ : ppImpLang.Term P} : bpResVal Λ bp φ = .b ↔ φ ∈ lamB Λ bp := by
   classical rw [bpResVal_def]; split_ifs with h1 h2 h3
   · exact iff_of_false (by decide) fun h ↦ bp.hdisj _ ⟨h1.2.2, (lamB_subset_lamMid Λ bp h).1.2⟩
   · exact iff_of_false (by decide) fun h ↦ bp.hdisj _ ⟨(lamB_subset_lamMid Λ bp h).2.2, h2.2⟩
   · exact iff_of_true rfl h3
   all_goals exact iff_of_false (by decide) h3
+
 theorem bpResVal_eq_n_iff {φ : ppImpLang.Term P} : bpResVal Λ bp φ = .n ↔ φ ∈ lamN Λ bp := by
   classical rw [bpResVal_def]; split_ifs with h1 h2 h3 h4
   · exact iff_of_false (by decide) fun h ↦ bp.hdisj _ ⟨h1.2.2, h.1.1.2⟩
@@ -709,11 +793,13 @@ theorem bpResVal_eq_n_iff {φ : ppImpLang.Term P} : bpResVal Λ bp φ = .n ↔ �
   · exact iff_of_false (by decide) fun h ↦ h.2 h3
   · exact iff_of_true rfl h4
   all_goals exact iff_of_false (by decide) h4
+
 theorem bpResVal_eq_f_iff {p q r : P} (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas)
     (hΛS : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} :
     bpResVal Λ bp φ = .f ↔ φ ∈ lamF Λ bp := by
   classical refine ⟨fun h ↦ ?_, fun h ↦ bpResVal_eq_of_mem_lamOf hD hΛS (a := .f) h⟩
   rw [bpResVal_def] at h; split_ifs at h with h1 h2 h3 h4 h5; exact h5
+
 theorem bpResVal_mem_diamond_iff {p q r : P} (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas)
     (hΛS : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} :
     (bpResVal Λ bp φ ≠ .ef ∧ bpResVal Λ bp φ ≠ .et) ↔ φ ∈ lamDiamond Λ bp := by
@@ -731,6 +817,7 @@ theorem bpResVal_mem_diamond_iff {p q r : P} (hD : (resDiamondCalc p q r).schema
     · rw [lamMid_eq_union] at hM; rcases hM with hB | hN
       · rw [bpResVal_eq_b_iff.mpr hB]; decide
       · rw [bpResVal_eq_n_iff.mpr hN]; decide
+
 theorem bpResVal_le_iff_of_diamond {p q r : P} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
     (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas) (hΛS : IsResThetaClosed Λ S)
     {φ ψ : ppImpLang.Term P} (hφ : φ ∈ lamDiamond Λ bp) (hψ : ψ ∈ lamDiamond Λ bp) :
@@ -739,16 +826,19 @@ theorem bpResVal_le_iff_of_diamond {p q r : P} (hpq : p ≠ q) (hpr : p ≠ r) (
   have hψne := (bpResVal_mem_diamond_iff hD hΛS).mpr hψ
   exact le_iff_ppImpCons_ppImpImp_mem_T hpq hpr hqr hD hΛS hφne.1 hφne.2 hψne.1 hψne.2
     ((bpResVal_eq_iff hD hΛS hφ.1 _).mp rfl) ((bpResVal_eq_iff hD hΛS hψ.1 _).mp rfl)
+
 private theorem negRule_single {r : SetSetRule ppImpLang P} (hr : r ∈ R.schemas)
     {a c : ppImpLang.Term P} (heq : r = ⟨{a}, {c}⟩) {φ : ppImpLang.Term P}
     (haT : a.subst (fun _ ↦ φ) ∈ bp.T) (hcS : c.subst (fun _ ↦ φ) ∈ S) :
     c.subst (fun _ ↦ φ) ∈ bp.T := by
   subst heq; exact bp.rule_single hr (fun _ ↦ φ)
     (fun γ hγ ↦ by rw [Set.mem_singleton_iff] at hγ; subst hγ; exact haT) rfl hcS
+
 private theorem nullRule_single {r : SetSetRule ppImpLang P} (hr : r ∈ R.schemas)
     {c : ppImpLang.Term P} (heq : r = ⟨∅, {c}⟩) (φ : ppImpLang.Term P)
     (hcS : c.subst (fun _ ↦ φ) ∈ S) : c.subst (fun _ ↦ φ) ∈ bp.T := by
   subst heq; exact bp.rule_single hr (fun _ ↦ φ) (fun _ hγ ↦ False.elim hγ) rfl hcS
+
 /-- Homomorphism property of `bpResVal` for De Morgan negation (`lem:neg`). -/
 theorem bpResVal_realize_neg {p q r : P} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
     (hN : (resNegCalc p).schemas ⊆ R.schemas) (hD : (resDiamondCalc p q r).schemas ⊆ R.schemas)
@@ -829,6 +919,7 @@ theorem bpResVal_realize_neg {p q r : P} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : 
         simpa using (by first | exact ha.2.2 | exact ha.2.1 | exact hnegT)) rfl
     exact (bpResVal_eq_ef_iff hD hΛS hneg).mpr
       ⟨hneg, bp.mem_F_of_not_mem_T (hΛS.mem hneg) hnegF, hc3 ha.2.2⟩
+
 /-- Homomorphism property of `bpResVal` for the consistency connective `∘` (`lem:cons`). -/
 theorem bpResVal_realize_cons {p : P} (hC : (resConsCalc p).schemas ⊆ R.schemas)
     (hΛS : IsResThetaClosed Λ S) {φ : ppImpLang.Term P} (hφ : φ ∈ Λ) (hcons : ppImpCons φ ∈ Λ) :
@@ -858,6 +949,7 @@ theorem bpResVal_realize_cons {p : P} (hC : (resConsCalc p).schemas ⊆ R.schema
         by_contra fun h ↦ h5 ⟨⟨hφ, hcF⟩, bp.mem_F_of_not_mem_T (hΛS.up_mem hφ) h⟩,
         by_contra fun h ↦ h2 ⟨⟨hφ, hcF⟩, bp.mem_F_of_not_mem_T (hΛS.down_mem hφ) h⟩⟩
       rw [lamMid_eq_union] at hM; rcases hM with h | h <;> first | exact h3 h | exact h4 h
+
 /-- Homomorphism property of `bpResVal` for `⊤` (`lem:topbot`). -/
 theorem bpResVal_realize_top
     (hTB : (resTopBotCalc : SetSetCalculus ppImpLang P).schemas ⊆ R.schemas)

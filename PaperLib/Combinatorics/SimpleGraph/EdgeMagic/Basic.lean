@@ -78,18 +78,25 @@ variable [Fintype V] {f : V ⊕ G.edgeSet → ℕ} {k k₁ k₂ : ℕ}
 
 lemma IsEdgeMagicLabeling.bijOn (hf : G.IsEdgeMagicLabeling f k) :
     Set.BijOn f Set.univ (Set.Icc 1 (Fintype.card V + G.edgeSet.ncard)) := hf.1
+
 lemma IsEdgeMagicLabeling.one_le (hf : G.IsEdgeMagicLabeling f k) (x : V ⊕ G.edgeSet) :
     1 ≤ f x := (hf.1.mapsTo (Set.mem_univ x)).1
+
 lemma IsEdgeMagicLabeling.pos (hf : G.IsEdgeMagicLabeling f k) (x : V ⊕ G.edgeSet) :
     0 < f x := Nat.lt_of_lt_of_le Nat.zero_lt_one (hf.one_le x)
+
 lemma IsEdgeMagicLabeling.le_card_add_ncard (hf : G.IsEdgeMagicLabeling f k) (x : V ⊕ G.edgeSet) :
     f x ≤ Fintype.card V + G.edgeSet.ncard := (hf.1.mapsTo (Set.mem_univ x)).2
+
 lemma IsEdgeMagicLabeling.injective (hf : G.IsEdgeMagicLabeling f k) : Function.Injective f :=
     Set.injOn_univ.mp hf.1.injOn
+
 lemma IsEdgeMagicLabeling.surjOn (hf : G.IsEdgeMagicLabeling f k) :
     Set.SurjOn f Set.univ (Set.Icc 1 (Fintype.card V + G.edgeSet.ncard)) := hf.1.2.2
+
 lemma IsEdgeMagicLabeling.edge_sum (hf : G.IsEdgeMagicLabeling f k) {u v : V} (h : G.Adj u v) :
     f (.inl u) + f (.inl v) + f (.inr ⟨s(u, v), h⟩) = k := hf.2 u v h
+
 lemma IsEdgeMagicLabeling.valence_eq_of_adj (hf : G.IsEdgeMagicLabeling f k) {u v : V}
     (h : G.Adj u v) : k = f (.inl u) + f (.inl v) + f (.inr ⟨s(u, v), h⟩) := (hf.edge_sum h).symm
 
@@ -178,8 +185,10 @@ variable [Fintype V] {f : V ⊕ G.edgeSet → ℕ} {k : ℕ}
 
 lemma IsSuperEdgeMagicLabeling.toIsEdgeMagicLabeling (hf : G.IsSuperEdgeMagicLabeling f k) :
     G.IsEdgeMagicLabeling f k := hf.1
+
 lemma IsSuperEdgeMagicLabeling.vertex_le_card (hf : G.IsSuperEdgeMagicLabeling f k) (v : V) :
     f (.inl v) ≤ Fintype.card V := hf.2 v
+
 lemma IsSuperEdgeMagicLabeling.one_le_vertex (hf : G.IsSuperEdgeMagicLabeling f k) (v : V) :
     1 ≤ f (.inl v) := hf.1.one_le (.inl v)
 
@@ -450,14 +459,17 @@ def inducedEdgeSums (G : SimpleGraph V) (f : V → ℕ) : Set ℕ :=
 lemma inducedEdgeSums_def (G : SimpleGraph V) (f : V → ℕ) :
     G.inducedEdgeSums f = {s | ∃ u v, G.Adj u v ∧ f u + f v = s} := by
   rfl
+
 @[simp, grind =]
 lemma mem_inducedEdgeSums_iff (f : V → ℕ) (s : ℕ) :
     s ∈ G.inducedEdgeSums f ↔ ∃ u v, G.Adj u v ∧ f u + f v = s := by
   rfl
+
 lemma inducedEdgeSums_nonempty (hne : G.edgeSet.Nonempty) (f : V → ℕ) :
     (G.inducedEdgeSums f).Nonempty := by
   obtain ⟨e, he⟩ := hne
   induction e using Sym2.ind with | _ u v => exact ⟨f u + f v, u, v, he, rfl⟩
+
 lemma inducedEdgeSums_finite [Finite V] (f : V → ℕ) : (G.inducedEdgeSums f).Finite :=
   (Set.finite_range fun p : V × V ↦ f p.1 + f p.2).subset fun _ ⟨u, v, _, h⟩ ↦ ⟨(u, v), h⟩
 
@@ -500,24 +512,32 @@ noncomputable def highCharacteristic (G : SimpleGraph V) (f : V → ℕ) : ℕ :
 lemma lowCharacteristic_def (G : SimpleGraph V) (f : V → ℕ) :
     G.lowCharacteristic f = sInf (G.inducedEdgeSums f) := by
   rfl
+
 lemma highCharacteristic_def (G : SimpleGraph V) (f : V → ℕ) :
     G.highCharacteristic f = sSup (G.inducedEdgeSums f) := by
   rfl
+
 lemma lowCharacteristic_mem (hne : G.edgeSet.Nonempty) (f : V → ℕ) :
     G.lowCharacteristic f ∈ G.inducedEdgeSums f := Nat.sInf_mem (G.inducedEdgeSums_nonempty hne f)
+
 lemma lowCharacteristic_le {f : V → ℕ} {s : ℕ} (hs : s ∈ G.inducedEdgeSums f) :
     G.lowCharacteristic f ≤ s := Nat.sInf_le hs
+
 lemma highCharacteristic_mem [Finite V] (hne : G.edgeSet.Nonempty) (f : V → ℕ) :
     G.highCharacteristic f ∈ G.inducedEdgeSums f :=
   Nat.sSup_mem (G.inducedEdgeSums_nonempty hne f) (G.inducedEdgeSums_finite f).bddAbove
+
 lemma le_highCharacteristic [Finite V] {f : V → ℕ} {s : ℕ} (hs : s ∈ G.inducedEdgeSums f) :
     s ≤ G.highCharacteristic f := le_csSup (G.inducedEdgeSums_finite f).bddAbove hs
+
 lemma lowCharacteristic_le_highCharacteristic [Finite V] (hne : G.edgeSet.Nonempty) (f : V → ℕ) :
     G.lowCharacteristic f ≤ G.highCharacteristic f :=
   G.lowCharacteristic_le (G.highCharacteristic_mem hne f)
+
 lemma three_le_lowCharacteristic [Fintype V] (hne : G.edgeSet.Nonempty) {f : V → ℕ}
     (hf : Set.BijOn f Set.univ (Set.Icc 1 (Fintype.card V))) : 3 ≤ G.lowCharacteristic f :=
   (G.inducedEdgeSums_subset_Icc hf (G.lowCharacteristic_mem hne f)).1
+
 lemma highCharacteristic_le_two_mul_sub_one [Fintype V] (hne : G.edgeSet.Nonempty) {f : V → ℕ}
     (hf : Set.BijOn f Set.univ (Set.Icc 1 (Fintype.card V))) :
     G.highCharacteristic f ≤ 2 * Fintype.card V - 1 :=

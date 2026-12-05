@@ -59,17 +59,23 @@ def swapMatrix : Matrix (Fin 2) (Fin 2) R :=
 theorem swapMatrix_def :
     (swapMatrix : Matrix (Fin 2) (Fin 2) R) =
       Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => 0 := by rfl
+
 @[simp, grind =] theorem swapMatrix_zero_zero : (swapMatrix : Matrix (Fin 2) (Fin 2) R) 0 0 = 0 :=
   by rfl
+
 @[simp, grind =] theorem swapMatrix_zero_one : (swapMatrix : Matrix (Fin 2) (Fin 2) R) 0 1 = 1 :=
   by rfl
+
 @[simp, grind =] theorem swapMatrix_one_zero : (swapMatrix : Matrix (Fin 2) (Fin 2) R) 1 0 = 1 :=
   by rfl
+
 @[simp, grind =] theorem swapMatrix_one_one : (swapMatrix : Matrix (Fin 2) (Fin 2) R) 1 1 = 0 :=
   by rfl
+
 @[simp] theorem swapMatrix_mul_swapMatrix :
     (swapMatrix : Matrix (Fin 2) (Fin 2) R) * swapMatrix = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 @[simp] theorem swapMatrix_transpose : (swapMatrix : Matrix (Fin 2) (Fin 2) R)ᵀ = swapMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
@@ -80,9 +86,13 @@ def cfStepMatrix (a : R) : Matrix (Fin 2) (Fin 2) R :=
 theorem cfStepMatrix_def (a : R) :
     cfStepMatrix a =
       Matrix.of fun i j ↦ match i, j with | 0, 0 => 0 | 0, 1 => 1 | 1, 0 => 1 | 1, 1 => a := by rfl
+
 @[simp, grind =] theorem cfStepMatrix_zero_zero (a : R) : cfStepMatrix a 0 0 = 0 := by rfl
+
 @[simp, grind =] theorem cfStepMatrix_zero_one (a : R) : cfStepMatrix a 0 1 = 1 := by rfl
+
 @[simp, grind =] theorem cfStepMatrix_one_zero (a : R) : cfStepMatrix a 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem cfStepMatrix_one_one (a : R) : cfStepMatrix a 1 1 = a := by rfl
 
 /-- Conjugating `simpStepMatrix a` by `swapMatrix` yields `cfStepMatrix a`. -/
@@ -94,11 +104,15 @@ theorem cfStepMatrix_eq_conj_simpStepMatrix (a : R) :
 def cfMatrixProd (l : List R) : Matrix (Fin 2) (Fin 2) R := (l.map cfStepMatrix).prod
 
 theorem cfMatrixProd_def (l : List R) : cfMatrixProd l = (l.map cfStepMatrix).prod := by rfl
+
 @[simp, grind =] theorem cfMatrixProd_nil : cfMatrixProd ([] : List R) = 1 := by rfl
+
 @[simp, grind =] theorem cfMatrixProd_cons (a : R) (l : List R) :
     cfMatrixProd (a :: l) = cfStepMatrix a * cfMatrixProd l := by simp [cfMatrixProd]
+
 @[grind =] theorem cfMatrixProd_singleton (a : R) : cfMatrixProd [a] = cfStepMatrix a := by
   simp [cfMatrixProd]
+
 @[simp, grind =] theorem cfMatrixProd_append (l₁ l₂ : List R) :
     cfMatrixProd (l₁ ++ l₂) = cfMatrixProd l₁ * cfMatrixProd l₂ := by
   simp [cfMatrixProd, List.prod_append]
@@ -187,12 +201,16 @@ def cfStepMatrixGL (a : R) : GL (Fin 2) R where
 def cfMatrixProdGL (l : List R) : GL (Fin 2) R := (l.map cfStepMatrixGL).prod
 
 theorem cfMatrixProdGL_def (l : List R) : cfMatrixProdGL l = (l.map cfStepMatrixGL).prod := by rfl
+
 @[simp, grind =] theorem cfMatrixProdGL_nil : cfMatrixProdGL ([] : List R) = 1 := by rfl
+
 @[simp, grind =] theorem cfMatrixProdGL_cons (a : R) (l : List R) :
     cfMatrixProdGL (a :: l) = cfStepMatrixGL a * cfMatrixProdGL l := by simp [cfMatrixProdGL]
+
 @[simp, grind =] theorem cfMatrixProdGL_append (l₁ l₂ : List R) :
     cfMatrixProdGL (l₁ ++ l₂) = cfMatrixProdGL l₁ * cfMatrixProdGL l₂ := by
   simp [cfMatrixProdGL, List.prod_append]
+
 @[simp, grind =] theorem coe_cfMatrixProdGL (l : List R) :
     (cfMatrixProdGL l : Matrix (Fin 2) (Fin 2) R) = cfMatrixProd l := by
   induction l with | nil => rfl | cons _ _ ih => simp [cfMatrixProdGL_cons, cfMatrixProd_cons, ih]
@@ -205,6 +223,7 @@ variable {R : Type*} [CommRing R]
 
 @[simp] theorem det_swapMatrix : (swapMatrix : Matrix (Fin 2) (Fin 2) R).det = -1 := by
   rw [Matrix.det_fin_two]; simp
+
 @[simp] theorem det_cfStepMatrix (a : R) : (cfStepMatrix a).det = -1 := by
   rw [Matrix.det_fin_two]; simp
 
@@ -236,8 +255,11 @@ theorem evalCF_def (l : List K) :
     evalCF l = match l with
       | [] => 0 | [a] => a | a :: b :: rest => a + (evalCF (b :: rest))⁻¹ := by
   cases l with | nil => rfl | cons _ rest => cases rest <;> rfl
+
 @[simp, grind =] theorem evalCF_nil : evalCF ([] : List K) = 0 := by rfl
+
 @[simp, grind =] theorem evalCF_singleton (a : K) : evalCF [a] = a := by rfl
+
 @[simp, grind =] theorem evalCF_cons_cons (a b : K) (rest : List K) :
     evalCF (a :: b :: rest) = a + (evalCF (b :: rest))⁻¹ := by rfl
 
@@ -281,6 +303,7 @@ def IsOddRegularCF (l : List ℤ) : Prop :=
 
 theorem isOddRegularCF_def (l : List ℤ) :
     IsOddRegularCF l ↔ Odd l.length ∧ ∀ i (hi : i < l.length), 0 < i → 0 < l[i] := Iff.rfl
+
 @[simp] theorem isOddRegularCF_singleton (a : ℤ) : IsOddRegularCF [a] :=
   ⟨⟨0, by simp⟩, fun _ hi _ ↦ by simp at hi; omega⟩
 
@@ -401,6 +424,7 @@ decreasing_by exact rat_inv_sub_floor_den_lt ‹_›
 theorem regularCF_def (q : ℚ) :
     regularCF q = if q - (⌊q⌋ : ℚ) = 0 then [⌊q⌋] else ⌊q⌋ :: regularCF (q - (⌊q⌋ : ℚ))⁻¹ := by
   rw [regularCF]
+
 theorem regularCF_ne_nil (q : ℚ) : regularCF q ≠ [] := by rw [regularCF_def]; split_ifs <;> simp
 
 private lemma regularCF_spec (q : ℚ) :
@@ -634,18 +658,24 @@ def IsPosNonemptyList (l : List ℤ) : Prop := l ≠ [] ∧ ∀ a ∈ l, 0 < a
 
 theorem isPosNonemptyList_def (l : List ℤ) :
     IsPosNonemptyList l ↔ l ≠ [] ∧ ∀ a ∈ l, 0 < a := Iff.rfl
+
 @[simp] theorem isPosNonemptyList_singleton_iff (a : ℤ) : IsPosNonemptyList [a] ↔ 0 < a := by
   simp [IsPosNonemptyList]
+
 theorem isPosNonemptyList_cons_iff {a : ℤ} {l : List ℤ} :
     IsPosNonemptyList (a :: l) ↔ 0 < a ∧ ∀ x ∈ l, 0 < x := by simp [IsPosNonemptyList]
+
 theorem IsPosNonemptyList.one_le {l : List ℤ} (h : IsPosNonemptyList l) :
     ∀ a ∈ l, (1 : ℤ) ≤ a := fun a ha ↦ h.2 a ha
+
 theorem IsPosNonemptyList.append {l₁ l₂ : List ℤ}
     (h₁ : IsPosNonemptyList l₁) (h₂ : IsPosNonemptyList l₂) : IsPosNonemptyList (l₁ ++ l₂) :=
   ⟨List.append_ne_nil_of_left_ne_nil h₁.1 l₂,
     fun a ha ↦ (List.mem_append.mp ha).elim (h₁.2 a) (h₂.2 a)⟩
+
 @[simp] theorem isPosNonemptyList_reverse_iff {l : List ℤ} :
     IsPosNonemptyList l.reverse ↔ IsPosNonemptyList l := by simp [IsPosNonemptyList]
+
 @[simp] theorem isPosNonemptyList_rotate_iff {l : List ℤ} (k : ℕ) :
     IsPosNonemptyList (l.rotate k) ↔ IsPosNonemptyList l := by
   simp [IsPosNonemptyList, List.mem_rotate]

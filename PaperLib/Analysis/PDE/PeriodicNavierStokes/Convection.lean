@@ -48,7 +48,9 @@ section ScalarProducts
 /-- Subcritical `Hˢ × Hˢ → L²` (`s > 3/4`) Sobolev product constant
 `C_prod(s) = ((2π)³)⁻¹/² (∑' k, (1 + |k|²) ^ (-2s))^(1/2)`. -/
 def prodConst (s : ℝ) : ℝ := embeddingConst torusSides (2 * s)
+
 theorem prodConst_def (s : ℝ) : prodConst s = embeddingConst torusSides (2 * s) := by rfl
+
 theorem prodConst_nonneg (s : ℝ) : 0 ≤ prodConst s := embeddingConst_nonneg torusSides (2 * s)
 
 /-- For `s > 3/4`, `prodConst s` is strictly positive. -/
@@ -240,6 +242,7 @@ def scalarMul {s : ℝ} (hs : 3 / 4 < s) (a b : PeriodicBoxSobolev torusSides s)
 
 theorem scalarMul_def {s : ℝ} (hs : 3 / 4 < s) (a b : PeriodicBoxSobolev torusSides s) :
     (scalarMul hs a b).coeff = fun k ↦ ∑' m : Fin 3 → ℤ, a.coeff m * b.coeff (k - m) := by rfl
+
 @[simp, grind =] theorem scalarMul_coeff {s : ℝ} (hs : 3 / 4 < s)
     (a b : PeriodicBoxSobolev torusSides s) (k : Fin 3 → ℤ) :
     (scalarMul hs a b).coeff k = ∑' m : Fin 3 → ℤ, a.coeff m * b.coeff (k - m) := by rfl
@@ -253,19 +256,23 @@ theorem scalarMul_comm {s : ℝ} (hs : 3 / 4 < s) (a b : PeriodicBoxSobolev toru
     scalarMul hs a b = scalarMul hs b a := by
   ext k; simp only [scalarMul_coeff]
   rw [← (Equiv.subLeft k).tsum_eq]; exact tsum_congr fun m ↦ by simp [_root_.mul_comm]
+
 theorem scalarMul_add {s : ℝ} (hs : 3 / 4 < s) (a b c : PeriodicBoxSobolev torusSides s) :
     scalarMul hs a (b + c) = scalarMul hs a b + scalarMul hs a c := by
   ext k; simp only [scalarMul_coeff, add_coeff, mul_add]
   exact (summable_coeff_mul_sub (by linarith) (by linarith) a b k).tsum_add
     (summable_coeff_mul_sub (by linarith) (by linarith) a c k)
+
 theorem add_scalarMul {s : ℝ} (hs : 3 / 4 < s) (a b c : PeriodicBoxSobolev torusSides s) :
     scalarMul hs (a + b) c = scalarMul hs a c + scalarMul hs b c := by
   ext k; simp only [scalarMul_coeff, add_coeff, add_mul]
   exact (summable_coeff_mul_sub (by linarith) (by linarith) a c k).tsum_add
     (summable_coeff_mul_sub (by linarith) (by linarith) b c k)
+
 theorem scalarMul_smul {s : ℝ} (hs : 3 / 4 < s) (c : ℂ)
     (a b : PeriodicBoxSobolev torusSides s) : scalarMul hs a (c • b) = c • scalarMul hs a b := by
   ext k; simp only [scalarMul_coeff, smul_coeff, mul_left_comm, tsum_mul_left]
+
 theorem smul_scalarMul {s : ℝ} (hs : 3 / 4 < s) (c : ℂ)
     (a b : PeriodicBoxSobolev torusSides s) : scalarMul hs (c • a) b = c • scalarMul hs a b := by
   ext k; simp only [scalarMul_coeff, smul_coeff, mul_assoc, tsum_mul_left]
@@ -330,6 +337,7 @@ def scalarLInfMul {s : ℝ} (hs : 3 / 2 < s) (a : PeriodicBoxSobolev torusSides 
 theorem scalarLInfMul_def {s : ℝ} (hs : 3 / 2 < s) (a : PeriodicBoxSobolev torusSides s)
     (b : PeriodicBoxSobolev torusSides 0) :
     (scalarLInfMul hs a b).coeff = fun k ↦ ∑' m : Fin 3 → ℤ, a.coeff m * b.coeff (k - m) := by rfl
+
 @[simp, grind =] theorem scalarLInfMul_coeff {s : ℝ} (hs : 3 / 2 < s)
     (a : PeriodicBoxSobolev torusSides s) (b : PeriodicBoxSobolev torusSides 0) (k : Fin 3 → ℤ) :
     (scalarLInfMul hs a b).coeff k = ∑' m : Fin 3 → ℤ, a.coeff m * b.coeff (k - m) := by rfl
@@ -455,26 +463,33 @@ theorem vecConvect_add_left {s : ℝ} (hs : 3 / 4 < s) (u₁ u₂ : VecSobolev s
     vecConvect hs (u₁ + u₂) v = vecConvect hs u₁ v + vecConvect hs u₂ v :=
   vecSobolev_ext fun k i ↦ by
     simp [vecConvect_def, add_scalarMul, Finset.sum_add_distrib]
+
 theorem vecConvect_add_right {s : ℝ} (hs : 3 / 4 < s) (u : VecSobolev s)
     (v₁ v₂ : VecSobolev (s + 1)) :
     vecConvect hs u (v₁ + v₂) = vecConvect hs u v₁ + vecConvect hs u v₂ :=
   vecSobolev_ext fun k i ↦ by
     simp [vecConvect_def, scalarMul_add, Finset.sum_add_distrib]
+
 theorem vecConvect_smul_left {s : ℝ} (hs : 3 / 4 < s) (c : ℂ) (u : VecSobolev s)
     (v : VecSobolev (s + 1)) : vecConvect hs (c • u) v = c • vecConvect hs u v :=
   vecSobolev_ext fun k i ↦ by simp [vecConvect_def, smul_scalarMul, Finset.mul_sum]
+
 theorem vecConvect_smul_right {s : ℝ} (hs : 3 / 4 < s) (c : ℂ) (u : VecSobolev s)
     (v : VecSobolev (s + 1)) : vecConvect hs u (c • v) = c • vecConvect hs u v :=
   vecSobolev_ext fun k i ↦ by simp [vecConvect_def, scalarMul_smul, Finset.mul_sum]
+
 @[simp] theorem vecConvect_zero_left {s : ℝ} (hs : 3 / 4 < s) (v : VecSobolev (s + 1)) :
     vecConvect hs 0 v = 0 := by simpa using vecConvect_smul_left hs 0 0 v
+
 @[simp] theorem vecConvect_zero_right {s : ℝ} (hs : 3 / 4 < s) (u : VecSobolev s) :
     vecConvect hs u 0 = 0 := by simpa using vecConvect_smul_right hs 0 u 0
+
 theorem vecConvect_sub_left {s : ℝ} (hs : 3 / 4 < s) (u₁ u₂ : VecSobolev s)
     (v : VecSobolev (s + 1)) :
     vecConvect hs (u₁ - u₂) v = vecConvect hs u₁ v - vecConvect hs u₂ v := by
   rw [sub_eq_add_neg, vecConvect_add_left, show -u₂ = (-1 : ℂ) • u₂ by simp,
     vecConvect_smul_left, neg_one_smul, sub_eq_add_neg]
+
 theorem vecConvect_sub_right {s : ℝ} (hs : 3 / 4 < s) (u : VecSobolev s)
     (v₁ v₂ : VecSobolev (s + 1)) :
     vecConvect hs u (v₁ - v₂) = vecConvect hs u v₁ - vecConvect hs u v₂ := by

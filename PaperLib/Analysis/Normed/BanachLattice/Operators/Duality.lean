@@ -71,14 +71,18 @@ private noncomputable def evalOrderedBidual (x : Z) : OrderedDual (OrderedDual Z
 
 private lemma evalOrderedBidual_apply (x : Z) (φ : OrderedDual Z) :
     OrderedDual.ofOrderedDual (evalOrderedBidual x) φ = OrderedDual.ofOrderedDual φ x := rfl
+
 private lemma evalOrderedBidual_add (x y : Z) :
     evalOrderedBidual (x + y) = evalOrderedBidual x + evalOrderedBidual y := by
   ext φ; exact map_add (OrderedDual.ofOrderedDual φ) x y
+
 private lemma evalOrderedBidual_neg (x : Z) : evalOrderedBidual (-x) = -evalOrderedBidual x := by
   ext φ; exact map_neg (OrderedDual.ofOrderedDual φ) x
+
 private lemma evalOrderedBidual_sub (x y : Z) :
     evalOrderedBidual (x - y) = evalOrderedBidual x - evalOrderedBidual y := by
   ext φ; exact map_sub (OrderedDual.ofOrderedDual φ) x y
+
 private lemma norm_evalOrderedBidual_le (x : Z) : ‖evalOrderedBidual x‖ ≤ ‖x‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg x) fun φ ↦ by
     change ‖OrderedDual.ofOrderedDual φ x‖ ≤ ‖x‖ * ‖φ‖
@@ -189,10 +193,12 @@ private lemma evalOrderedBidual_abs (x : Z) : evalOrderedBidual |x| = |evalOrder
     rw [← posPart_neg, evalOrderedBidual_posPart, evalOrderedBidual_neg, posPart_neg]
   rw [← posPart_add_negPart x, evalOrderedBidual_add, evalOrderedBidual_posPart, hneg,
     posPart_add_negPart]
+
 private lemma evalOrderedBidual_inf (x y : Z) :
     evalOrderedBidual (x ⊓ y) = evalOrderedBidual x ⊓ evalOrderedBidual y := by
   rw [← sub_posPart_sub_eq_inf x y, ← sub_posPart_sub_eq_inf (evalOrderedBidual x),
     evalOrderedBidual_sub, evalOrderedBidual_posPart, evalOrderedBidual_sub]
+
 omit [PosSMulMono ℝ Z] [HasSolidNorm Z] in
 private lemma evalOrderedBidual_mono {x y : Z} (hxy : x ≤ y) :
     evalOrderedBidual x ≤ evalOrderedBidual y :=
@@ -713,6 +719,7 @@ private lemma tendsto_apply_zero_of_mem_orderContinuousPart [CompleteSpace E]
     Tendsto (fun n ↦ OrderedDual.ofOrderedDual (f n) x) atTop (𝓝 0) :=
   tendsto_apply_zero_of_disjoint_Icc_norm_zero hdisj hbdd
     (mem_orderContinuousPart_iff_disjoint_tendsto_zero.mp hx)
+
 private lemma norm_le_of_forall_closedBall_orderedDual {Z : Type*} [SeminormedAddCommGroup Z]
     [NormedSpace ℝ Z] {z : Z} {ε : ℝ} (hε : 0 ≤ ε)
     (h : ∀ g ∈ Metric.closedBall (0 : OrderedDual Z) 1, |OrderedDual.ofOrderedDual g z| ≤ ε) :
@@ -722,6 +729,7 @@ private lemma norm_le_of_forall_closedBall_orderedDual {Z : Type*} [SeminormedAd
   · obtain ⟨f, hf_norm, hf_eval⟩ := exists_dual_vector ℝ z hz0
     simpa [hf_eval, abs_of_nonneg (norm_nonneg z)] using h (OrderedDual.toOrderedDual f)
       (mem_closedBall_zero_iff.mpr (by simp [hf_norm]))
+
 private lemma exists_scaled_closedBall_of_isDisjointSeq {Z : Type*} [NormedAddCommGroup Z]
     [NormedSpace ℝ Z] [Lattice Z] [IsOrderedAddMonoid Z] [PosSMulMono ℝ Z] {f : ℕ → Z}
     (hf_disj : IsDisjointSeq f) (hf_bdd : Bornology.IsBounded (range f)) :
@@ -890,22 +898,27 @@ theorem isLWeaklyCompactOperator_iff_isMWeaklyCompactOperator_dualMap {T : X →
 theorem IsLWeaklyCompactOperator.isMWeaklyCompactOperator_dualMap {T : X →L[ℝ] F}
     (hT : T.IsLWeaklyCompactOperator) : (dualMap T).IsMWeaklyCompactOperator :=
   isLWeaklyCompactOperator_iff_isMWeaklyCompactOperator_dualMap.mp hT
+
 /-- Every L-weakly compact operator into a complete Banach lattice is weakly compact. -/
 theorem IsLWeaklyCompactOperator.isWeaklyCompact {T : X →L[ℝ] F}
     (hT : T.IsLWeaklyCompactOperator) : T.IsWeaklyCompact :=
   isWeaklyCompact_def.mpr hT.isCompact_closure_toWeakSpace
+
 /-- Every L-weakly compact operator into a complete Banach lattice is semi-compact. -/
 theorem IsLWeaklyCompactOperator.isSemiCompactOperator {T : X →L[ℝ] F}
     (hT : T.IsLWeaklyCompactOperator) : T.IsSemiCompactOperator := hT.isAlmostOrderBoundedSet
+
 /-- Every L-weakly compact operator into a complete Banach lattice is almost limited. -/
 theorem IsLWeaklyCompactOperator.isAlmostLimitedOperator {T : X →L[ℝ] F}
     (hT : T.IsLWeaklyCompactOperator) : T.IsAlmostLimitedOperator :=
   isAlmostLimitedSet_of_isLWeaklyCompactSet hT
+
 /-- When `F` has order-continuous norm, `T : X →L[ℝ] F` is semi-compact iff it is L-weakly
 compact. -/
 theorem isSemiCompactOperator_iff_isLWeaklyCompactOperator [HasOrderContinuousNorm F]
     {T : X →L[ℝ] F} : T.IsSemiCompactOperator ↔ T.IsLWeaklyCompactOperator :=
   isLWeaklyCompactSet_iff_isAlmostOrderBoundedSet.symm
+
 /-- When `F` has order-continuous norm, `T : X →L[ℝ] F` is almost limited iff it is L-weakly
 compact (`thm:blo-du-lwc-mwc`(ii)). -/
 theorem isAlmostLimitedOperator_iff_isLWeaklyCompactOperator [HasOrderContinuousNorm F]
@@ -914,6 +927,7 @@ theorem isAlmostLimitedOperator_iff_isLWeaklyCompactOperator [HasOrderContinuous
       fun f hf_disj hf_bdd ε hε ↦ hAL.2 f hf_disj
         (isWeakStarNullSeq_of_isDisjointSeq_of_hasOrderContinuousNorm hf_disj hf_bdd) ε hε,
     IsLWeaklyCompactOperator.isAlmostLimitedOperator⟩
+
 /-- Threefold equivalence `Lwc = SemiCompact = AlmostLimited` for operators into a real Banach
 lattice `F` with order-continuous norm (`thm:blo-du-lwc-mwc`(ii)). -/
 theorem tfae_isLWeaklyCompactOperator_of_hasOrderContinuousNorm [HasOrderContinuousNorm F]
@@ -1335,6 +1349,7 @@ theorem HasOrderContinuousOpNorm.of_nonneg_le [CompleteSpace E] [HasOrderContinu
   rw [modulusOfRegular_eq_of_isOperatorModulus _ hMod] at hML hMM
   exact (hasOrderContinuousOpNorm_iff_of_nonneg hS0).mpr
     ⟨hML.of_nonneg_le hS0 hSM, hMM.of_nonneg_le hS0 hSM⟩
+
 omit [IsOrderedAddMonoid E] [PosSMulMono ℝ E] [HasSolidNorm E]
   [IsOrderedAddMonoid F] [PosSMulMono ℝ F] [HasSolidNorm F] in
 /-- The adjoint `OrderedDual.dualMap T` of any regular operator `T : E →L[ℝ] F` is regular. -/
@@ -1343,6 +1358,7 @@ theorem IsRegularOperator.isRegularOperator_dualMap {T : E →L[ℝ] F} (hT : T.
   obtain ⟨T₁, T₂, hT₁, hT₂, rfl⟩ := hT
   exact ⟨dualMap T₁, dualMap T₂, fun _ hψ ↦ isPositiveLinearMap_dualMap_of_isPositive hT₁ hψ,
     fun _ hψ ↦ isPositiveLinearMap_dualMap_of_isPositive hT₂ hψ, by ext ψ x; simp⟩
+
 /-- Modulus domination in the ordered dual: `|dualMap T ψ| ≤ dualMap M |ψ|` whenever
 `IsOperatorModulus T M`. -/
 theorem IsOperatorModulus.abs_dualMap_le {T M : E →L[ℝ] F} (hMod : IsOperatorModulus T M)
@@ -1387,6 +1403,7 @@ AL-norm. -/
 theorem hasALNorm_of_hasAMNorm [HasAMNorm E] : HasALNorm (OrderedDual E) where
   norm_add_eq_add φ ψ hφ hψ := StrongDual.norm_add_eq_add_of_hasAMNorm (ofOrderedDual φ)
     (ofOrderedDual ψ) (fun _ hx ↦ nonneg_iff.mp hφ _ hx) (fun _ hx ↦ nonneg_iff.mp hψ _ hx)
+
 /-- Kakutani AL-to-AM duality on `OrderedDual E`: the ordered dual of an AL-space carries an
 AM-norm. -/
 theorem hasAMNorm_of_hasALNorm [HasALNorm E] : HasAMNorm (OrderedDual E) where
@@ -1394,10 +1411,12 @@ theorem hasAMNorm_of_hasALNorm [HasALNorm E] : HasAMNorm (OrderedDual E) where
     rw [sup_eq_rieszKantorovichSup hφ hψ, norm_toOrderedDual]
     exact StrongDual.norm_rieszKantorovichSup_eq_max_of_hasALNorm (ofOrderedDual φ)
       (ofOrderedDual ψ) (fun _ hx ↦ nonneg_iff.mp hφ _ hx) (fun _ hx ↦ nonneg_iff.mp hψ _ hx)
+
 /-- The ordered dual of any AM-space is a KB-space. -/
 theorem isKBSpace_of_hasAMNorm [HasAMNorm E] : IsKBSpace (OrderedDual E) := by
   have : HasALNorm (OrderedDual E) := hasALNorm_of_hasAMNorm
   exact BanachLattice.isKBSpace_of_hasALNorm
+
 /-- The ordered dual of any AM-space has order-continuous norm. -/
 theorem hasOrderContinuousNorm_of_hasAMNorm [HasAMNorm E] :
     HasOrderContinuousNorm (OrderedDual E) :=
@@ -1437,6 +1456,7 @@ theorem IsMWeaklyCompactOperator.exists_modulus_dualMap_of_hasAMNorm [HasAMNorm 
   obtain ⟨hreg, M, hMod, hnorm, hMlwc⟩ :=
     exists_modulus_norm_eq_isLWeaklyCompactOperator_of_hasALNorm hS.isLWeaklyCompactOperator_dualMap
   exact ⟨hreg, M, hMod, hnorm.trans (OrderedDual.norm_dualMap S), hMlwc⟩
+
 theorem IsMWeaklyCompactOperator.isRegularOperator_dualMap_of_hasAMNorm [HasAMNorm F]
     {S : E →L[ℝ] F} (hS : S.IsMWeaklyCompactOperator) : (dualMap S).IsRegularOperator :=
   (hS.exists_modulus_dualMap_of_hasAMNorm).1
@@ -1457,6 +1477,7 @@ theorem isMWeaklyCompactOperator_of_hasOrderContinuousNorm_dual
     {T : E →L[ℝ] Y} (hT : IsCompactOperator T) : T.IsMWeaklyCompactOperator :=
   isMWeaklyCompactOperator_iff_isLWeaklyCompactOperator_dualMap.mpr
     ((isCompactOperator_dualMap_iff.mpr hT).isLWeaklyCompactOperator_of_hasOrderContinuousNorm)
+
 /-- Any positive operator `S` dominated by a compact operator `T` between Banach lattices with
 `HasOrderContinuousNorm (OrderedDual E)` and `HasOrderContinuousNorm F` has order-continuous
 operator norm (`HasOrderContinuousOpNorm S`). -/

@@ -54,10 +54,13 @@ section SuffixNormAndScalarNorm
 variable {n f : ℕ} {E : Type*}
 /-- Vector `(α, 1, ..., 1) : Fin f → E` equal to `α` at coordinate `0` and `1` elsewhere. -/
 def firstCoordScalarVec [One E] (f : ℕ) (α : E) : Fin f → E := fun i ↦ if i.1 = 0 then α else 1
+
 theorem firstCoordScalarVec_def [One E] (α : E) :
     firstCoordScalarVec f α = fun i ↦ if i.1 = 0 then α else 1 := rfl
+
 @[simp, grind =] theorem firstCoordScalarVec_apply [One E] (α : E) (i : Fin f) :
     firstCoordScalarVec f α i = if i.1 = 0 then α else 1 := rfl
+
 /-- For `0 < f`, the scalar Frobenius norm of `firstCoordScalarVec f α` is `α`. -/
 @[simp, grind =] theorem phiNorm_firstCoordScalarVec [CommMonoid E] (hf : 0 < f) (α : E) :
     phiNorm (firstCoordScalarVec f α) = α := by
@@ -69,15 +72,19 @@ variable [Semiring E]
 /-- Suffix product matrix: `1` at `i = 0`, `matrixPhiNormAux (f - i.1) P` at `i > 0`. -/
 def suffixNormMat (P : MatN) : MatN := fun r c i ↦
   if i.1 = 0 then (1 : MatE) r c else evalCoordMatrix (matrixPhiNormAux (f - i.1) P) i r c
+
 /-- Matrix concentrating `N` at coordinate `0` and `1` at all `i > 0`. -/
 def firstCoordMat (N : MatN) : MatN := fun r c i ↦
   if i.1 = 0 then evalCoordMatrix N i r c else (1 : MatE) r c
+
 theorem evalCoordMatrix_suffixNormMat (P : MatN) (i : Fin f) : evalCoordMatrix (suffixNormMat P) i =
     if i.1 = 0 then 1 else evalCoordMatrix (matrixPhiNormAux (f - i.1) P) i := by
   ext r c; by_cases hi : i.1 = 0 <;> simp [suffixNormMat, hi]
+
 theorem evalCoordMatrix_firstCoordMat (N : MatN) (i : Fin f) : evalCoordMatrix (firstCoordMat N) i =
     if i.1 = 0 then evalCoordMatrix N i else 1 := by
   ext r c; by_cases hi : i.1 = 0 <;> simp [firstCoordMat, hi]
+
 /-- Intertwining identity `P * φ(suffixNormMat P) = suffixNormMat P * firstCoordMat (Nm_φ P)`. -/
 theorem mul_mapMatrixFrobShift_suffixNormMat (P : MatN) :
     P * mapMatrixFrobShift (suffixNormMat P) = suffixNormMat P * firstCoordMat (matrixPhiNorm P) :=
@@ -99,20 +106,25 @@ theorem mul_mapMatrixFrobShift_suffixNormMat (P : MatN) :
       by_cases hi0 : i.1 = 0
       · simp [hi0, matrixPhiNorm_def, show f = 1 by have := i.2; omega]
       · simp [hi0, show f - i.1 = 1 by have := i.2; omega]
+
 theorem isUnit_suffixNormMat (P : MatNˣ) : IsUnit (suffixNormMat P.1) :=
   (isUnit_matrix_iff_forall_evalCoordMatrix _).mpr fun i ↦ by
     rw [evalCoordMatrix_suffixNormMat]; split_ifs
     · exact isUnit_one
     · exact (isUnit_matrix_iff_forall_evalCoordMatrix _).mp (isUnit_matrixPhiNormAux P.isUnit _) i
+
 /-- `suffixNormMat P.1` bundled as a matrix unit. -/
 noncomputable def suffixNormMatUnit (P : MatNˣ) : MatNˣ := (isUnit_suffixNormMat P).unit
+
 @[simp, grind =] theorem suffixNormMatUnit_val (P : MatNˣ) :
     (suffixNormMatUnit P).1 = suffixNormMat P.1 := (isUnit_suffixNormMat P).unit_spec
+
 /-- Semilinear conjugation by `(suffixNormMatUnit P)⁻¹` concentrates `matrixPhiNorm P` at `0`. -/
 theorem semilinearConj_inv_suffixNormMat (P : MatNˣ) :
     semilinearConj (suffixNormMatUnit P)⁻¹ P.1 = firstCoordMat (matrixPhiNorm P.1) :=
   semilinearConj_inv_of_mul_mapMatrixFrobShift <| by
     rw [suffixNormMatUnit_val]; exact mul_mapMatrixFrobShift_suffixNormMat P.1
+
 private lemma matrixPhiNormAux_firstCoordMat (hf : 0 < f) (N : MatN) (k : ℕ) (hk : k ≤ f)
     (i : Fin f) : evalCoordMatrix (matrixPhiNormAux k (firstCoordMat N)) i =
       if 0 < k ∧ (i.1 = 0 ∨ f < i.1 + k) then evalCoordMatrix N ⟨0, hf⟩ else 1 := by
@@ -136,23 +148,27 @@ private lemma matrixPhiNormAux_firstCoordMat (hf : 0 < f) (N : MatN) (k : ℕ) (
       · rw [show (cyclicNext i).1 = 0 by
           rw [cyclicNext_val, show i.1 + 1 = f by have := i.2; omega, Nat.mod_self]]
         exact if_congr (by have := i.2; omega) rfl rfl
+
 /-- `matrixPhiNorm (firstCoordMat N)` is the constant matrix `constMat f (evalCoordMatrix N 0)`. -/
 theorem matrixPhiNorm_firstCoordMat (hf : 0 < f) (N : MatN) :
     matrixPhiNorm (firstCoordMat N) = constMat f (evalCoordMatrix N ⟨0, hf⟩) :=
   matrix_ext_evalCoordMatrix fun i ↦ by
     rw [matrixPhiNorm_def, matrixPhiNormAux_firstCoordMat hf N f le_rfl i,
       evalCoordMatrix_constMat, ite_eq_left (by omega : 0 < f ∧ (i.1 = 0 ∨ f < i.1 + f))]
+
 /-- Conjugating `P` by `(suffixNormMatUnit P)⁻¹` makes `matrixPhiNorm` constant across `Fin f`. -/
 theorem matrixPhiNorm_semilinearConj_inv_suffixNormMat (hf : 0 < f) (P : MatNˣ) :
     matrixPhiNorm (semilinearConj (suffixNormMatUnit P)⁻¹ P.1) =
       constMat f (evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩) := by
   rw [semilinearConj_inv_suffixNormMat, matrixPhiNorm_firstCoordMat hf]
+
 theorem firstCoordMat_diagMat2_constVec (α δ : E) :
     firstCoordMat (diagMat2 (constVec f α) (constVec f δ)) =
       diagMat2 (firstCoordScalarVec f α) (firstCoordScalarVec f δ) :=
   matrix_ext_evalCoordMatrix fun i ↦ by
     rw [evalCoordMatrix_firstCoordMat, evalCoordMatrix_diagMat2, evalCoordMatrix_diagMat2]
     by_cases hi : i.1 = 0 <;> ext r c <;> fin_cases r <;> fin_cases c <;> simp [hi]
+
 theorem firstCoordMat_lowerTriMat2_constVec_one (hf : 0 < f) (α : E) :
     firstCoordMat (lowerTriMat2 (constVec f α) (constVec f 1) (constVec f α)) =
       lowerTriMat2 (firstCoordScalarVec f α) (basisIdemp ⟨0, hf⟩) (firstCoordScalarVec f α) :=
@@ -162,6 +178,7 @@ theorem firstCoordMat_lowerTriMat2_constVec_one (hf : 0 < f) (α : E) :
     · obtain rfl : i = ⟨0, hf⟩ := Fin.ext hi; m2ext
     · have hine : i ≠ ⟨0, hf⟩ := fun h ↦ hi (congr_arg Fin.val h)
       ext r c; fin_cases r <;> fin_cases c <;> simp [hi, hine]
+
 /-- Every invertible $2 \times 2$ Frobenius matrix whose Frobenius norm is scalar $\alpha I_2$ is
 semilinearly conjugate to $\mathrm{diag}((\alpha, 1, \dots, 1), (\alpha, 1, \dots, 1))$. -/
 theorem scalar_phiNorm_normalization {P : Mat2ˣ} {α : E}
@@ -179,12 +196,14 @@ private lemma conj_diagMat2_scalar {R : Type*} [CommSemiring R] (Q : Mat2Rˣ) (�
   have hc : Q.1 * diagMat2 α α = diagMat2 α α * Q.1 := by
     ext r c; fin_cases r <;> fin_cases c <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
   rw [hc, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+
 private lemma eq_scalar_of_conj_eq_scalar {R : Type*} [CommSemiring R] {Q : Mat2Rˣ} {A : Mat2R}
     {α : R} (h : Q.1 * A * Q⁻¹.1 = diagMat2 α α) : A = diagMat2 α α := by
   calc A = (Q⁻¹.1 * Q.1) * A * (Q⁻¹.1 * Q.1) := by
           rw [Units.inv_mul, Matrix.one_mul, Matrix.mul_one]
     _ = Q⁻¹.1 * (Q.1 * A * Q⁻¹.1) * Q⁻¹⁻¹.1 := by simp only [inv_inv, Matrix.mul_assoc]
     _ = diagMat2 α α := by rw [h]; exact conj_diagMat2_scalar Q⁻¹ α
+
 /-- Any $2 \times 2$ matrix over a field with a characteristic root is lower-triangularizable. -/
 theorem exists_conj_lowerTriMat2 [Field E] (A : Mat2E) {μ : E}
     (hμ : μ ^ 2 - (A 0 0 + A 1 1) * μ + A.det = 0) :
@@ -215,6 +234,7 @@ theorem exists_conj_lowerTriMat2 [Field E] (A : Mat2E) {μ : E}
       · change 1 * b + 0 * d = 1 * b + μ * 0; ring
     rw [← Matrix.mul_one (lowerTriMat2 (a + d - μ) 1 μ), ← Units.mul_inv R, ← Matrix.mul_assoc,
       ← hinter]
+
 /-- Jordan normal form for any $2 \times 2$ matrix over a field `E` with a characteristic root. -/
 theorem exists_conj_jordan2 [Field E] (A : Mat2E) {μ : E}
     (hμ : μ ^ 2 - (A 0 0 + A 1 1) * μ + A.det = 0) :
@@ -247,6 +267,7 @@ theorem exists_conj_jordan2 [Field E] (A : Mat2E) {μ : E}
     calc (U * R₁).1 * A * (U * R₁)⁻¹.1 = U.1 * (R₁.1 * A * R₁⁻¹.1) * U⁻¹.1 := by
           simp [Matrix.mul_assoc]
       _ = diagMat2 a d := by rw [hR₁, hinter, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one]
+
 /-- Over an algebraically closed field `E`, every $2 \times 2$ matrix has a characteristic root. -/
 theorem exists_charRoot2_of_isAlgClosed [Field E] [IsAlgClosed E] (A : Mat2E) :
     ∃ μ : E, μ ^ 2 - (A 0 0 + A 1 1) * μ + A.det = 0 := by
@@ -267,14 +288,17 @@ theorem exists_charRoot2_of_isAlgClosed [Field E] [IsAlgClosed E] (A : Mat2E) :
       Polynomial.degree_X_pow]; decide
   obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_root p hdeg
   exact ⟨μ, by simpa [p, Polynomial.IsRoot] using hμ⟩
+
 /-- Over an algebraically closed field `E`, every $2 \times 2$ matrix has a Jordan normal form. -/
 theorem exists_conj_jordan2_isAlgClosed [Field E] [IsAlgClosed E] (A : Mat2E) :
     ∃ R : Mat2Eˣ, (∃ α δ : E, α ≠ δ ∧ R.1 * A * R⁻¹.1 = diagMat2 α δ) ∨
       (∃ α : E, R.1 * A * R⁻¹.1 = diagMat2 α α) ∨ (∃ α : E, R.1 * A * R⁻¹.1 = lowerTriMat2 α 1 α) :=
   let ⟨_, hμ⟩ := exists_charRoot2_of_isAlgClosed A; exists_conj_jordan2 A hμ
+
 /-- Coordinatewise swap matrix acting as `1` where `αVec i = α` and `antiDiagMat2 1 1` else. -/
 def coordSwapMat [Zero E] [One E] [DecidableEq E] (α : E) (αVec : Fin f → E) : Mat2 :=
   fun r c i ↦ if αVec i = α then (1 : Mat2E) r c else antiDiagMat2 (1 : E) 1 r c
+
 /-- `coordSwapMat` bundled as a self-inverse matrix unit. -/
 def coordSwapMatUnit [Semiring E] [DecidableEq E] (α : E) (αVec : Fin f → E) : Mat2ˣ :=
   have hsq : coordSwapMat α αVec * coordSwapMat α αVec = 1 :=
@@ -283,10 +307,13 @@ def coordSwapMatUnit [Semiring E] [DecidableEq E] (α : E) (αVec : Fin f → E)
       by_cases h : αVec i = α <;> ext r c <;> fin_cases r <;> fin_cases c <;>
         simp [coordSwapMat, Matrix.mul_apply, Fin.sum_univ_two, h]
   ⟨coordSwapMat α αVec, coordSwapMat α αVec, hsq, hsq⟩
+
 @[simp, grind =] theorem coordSwapMatUnit_val [Semiring E] [DecidableEq E]
     (α : E) (αVec : Fin f → E) : (coordSwapMatUnit α αVec).1 = coordSwapMat α αVec := rfl
+
 @[simp, grind =] theorem coordSwapMatUnit_inv [Semiring E] [DecidableEq E]
     (α : E) (αVec : Fin f → E) : (coordSwapMatUnit α αVec)⁻¹ = coordSwapMatUnit α αVec := rfl
+
 /-- Conjugating `diagMat2 αVec δVec` by `coordSwapMatUnit α αVec` aligns permuted pairs `(α, δ)`. -/
 theorem coordSwapMat_conj_diag [Semiring E] [DecidableEq E] {α δ : E} {αVec δVec : Fin f → E}
     (h_pair : ∀ i, (αVec i = α ∧ δVec i = δ) ∨ (αVec i = δ ∧ δVec i = α)) :
@@ -303,6 +330,7 @@ theorem coordSwapMat_conj_diag [Semiring E] [DecidableEq E] {α δ : E} {αVec �
       · have hδα : δ ≠ α := by rwa [ha] at hα
         ext r c; fin_cases r <;> fin_cases c <;>
           simp [coordSwapMat, Matrix.mul_apply, Fin.sum_univ_two, ha, hd, hδα]
+
 /-- If `P` commutes with `diagMat2 (constVec f α) (constVec f δ)` (`α ≠ δ`), `P` is diagonal. -/
 theorem comm_diagMat2_distinct_eq_diagMat2 [CommRing E] [IsDomain E] {α δ : E} (hne : α ≠ δ)
     (P : Mat2) (hcomm : P * diagMat2 (constVec f α) (constVec f δ) =
@@ -322,6 +350,7 @@ theorem comm_diagMat2_distinct_eq_diagMat2 [CommRing E] [IsDomain E] {α δ : E}
     exact (mul_eq_zero.mp (by linear_combination h : (α - δ) * P 1 0 i = 0)).resolve_left
       (sub_ne_zero.mpr hne)
   ext r c; fin_cases r <;> fin_cases c <;> simp [h01, h10]
+
 /-- Commuting with `lowerTriMat2 (constVec f α) (constVec f 1) _` forces lower-triangular. -/
 theorem comm_lowerTriMat2_one_eq_lowerTriMat2 [CommRing E] (α : E) (P : Mat2)
     (hcomm : P * lowerTriMat2 (constVec f α) (constVec f 1) (constVec f α) =
@@ -339,6 +368,7 @@ theorem comm_lowerTriMat2_one_eq_lowerTriMat2 [CommRing E] (α : E) (P : Mat2)
       lowerTriMat2_apply_11, Pi.add_apply, Pi.mul_apply, constVec_apply, mul_one, one_mul] at h
     linear_combination h
   ext r c; fin_cases r <;> fin_cases c <;> simp [h01, hdiag]
+
 /-- Intermediate Frobenius shapes from constant Jordan `matrixPhiNorm`. -/
 theorem shape_of_phi [CommRing E] [IsDomain E] (hf : 0 < f) (P : Mat2ˣ) (α δ : E) :
     (α ≠ δ → matrixPhiNorm P.1 = diagMat2 (constVec f α) (constVec f δ) →
@@ -360,6 +390,7 @@ theorem shape_of_phi [CommRing E] [IsDomain E] (hf : 0 < f) (P : Mat2ˣ) (α δ 
   · have hc := mul_mapMatrixFrobShift_matrixPhiNorm P.1
     rw [hnorm, mapMatrixFrobShift_lowerTriMat2, frobShift_constVec, frobShift_constVec] at hc
     exact ⟨comm_lowerTriMat2_one_eq_lowerTriMat2 α P.1 hc, by rw [hnorm]; rfl⟩
+
 /-- Intermediate Frobenius shape predicate for `P` after basis change `Q`. -/
 def IsIntermediateFrobShape [Field E] (P : Mat2) (Q : Mat2ˣ) : Prop :=
   (∃ α δ : E, α ≠ δ ∧ α ≠ 0 ∧ δ ≠ 0 ∧
@@ -372,6 +403,7 @@ def IsIntermediateFrobShape [Field E] (P : Mat2) (Q : Mat2ˣ) : Prop :=
   (∃ α : E, α ≠ 0 ∧ matrixPhiNorm (semilinearConj Q P) =
       lowerTriMat2 (constVec f α) (constVec f 1) (constVec f α) ∧ semilinearConj Q P =
       lowerTriMat2 (semilinearConj Q P 0 0) (semilinearConj Q P 1 0) (semilinearConj Q P 0 0))
+
 theorem isIntermediateFrobShape_iff [Field E] (P : Mat2) (Q : Mat2ˣ) :
     IsIntermediateFrobShape P Q ↔ (∃ α δ : E, α ≠ δ ∧ α ≠ 0 ∧ δ ≠ 0 ∧
       matrixPhiNorm (semilinearConj Q P) = diagMat2 (constVec f α) (constVec f δ) ∧
@@ -384,6 +416,7 @@ theorem isIntermediateFrobShape_iff [Field E] (P : Mat2) (Q : Mat2ˣ) :
       lowerTriMat2 (constVec f α) (constVec f 1) (constVec f α) ∧ semilinearConj Q P =
       lowerTriMat2 (semilinearConj Q P 0 0) (semilinearConj Q P 1 0) (semilinearConj Q P 0 0)) :=
   Iff.rfl
+
 private lemma matrixPhiNorm_constMat_suffix [Semiring E] (hf : 0 < f) (P : Mat2ˣ) (R : Mat2Eˣ) :
     matrixPhiNorm (semilinearConj (Units.map (constMatRingHom 2 f E).toMonoidHom R *
         (suffixNormMatUnit P)⁻¹) P.1) =
@@ -392,6 +425,7 @@ private lemma matrixPhiNorm_constMat_suffix [Semiring E] (hf : 0 < f) (P : Mat2�
     matrixPhiNorm_semilinearConj_inv_suffixNormMat hf]
   change constMat f R.1 * constMat f (evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩) *
     constMat f R⁻¹.1 = _; rw [← constMat_mul, ← constMat_mul]
+
 /-- Intermediate Frobenius shapes from any characteristic root of `matrixPhiNorm P.1` at `0`. -/
 theorem exists_shape_of_phi [Field E] (hf : 0 < f) (P : Mat2ˣ) {μ : E}
     (hμ : let A := evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩
@@ -427,6 +461,7 @@ theorem exists_shape_of_phi [Field E] (hf : 0 < f) (P : Mat2ˣ) {μ : E}
       ((isUnit_lowerTriMat2_iff α 1 α).mp (hR ▸ (R.isUnit.mul hA₀).mul R⁻¹.isUnit)).1.ne_zero
     exact ⟨Q, Or.inr (Or.inr ⟨α, hα, hnormQ,
       ((shape_of_phi hf (semilinearConjUnit Q P) α α).2.1 hnormQ).1⟩)⟩
+
 /-- Over an algebraically closed field `E`, every invertible `P` has an intermediate shape. -/
 theorem exists_shape_of_phi_isAlgClosed [Field E] [IsAlgClosed E] (hf : 0 < f) (P : Mat2ˣ) :
     ∃ Q : Mat2ˣ, IsIntermediateFrobShape P.1 Q :=
@@ -440,8 +475,10 @@ variable {f : ℕ} {E : Type*}
 /-- Lower-left vector `z_i = i * phiTrace γ - f * ∑_{j < i} γ j` for trace normalization. -/
 def traceNormVec [CommRing E] (γ : Fin f → E) (i : Fin f) : E :=
   (i.1 : E) * phiTrace γ - (f : E) * ∑ j ∈ Finset.Iio i, γ j
+
 theorem traceNormVec_def [CommRing E] (γ : Fin f → E) (i : Fin f) :
     traceNormVec γ i = (i.1 : E) * phiTrace γ - (f : E) * ∑ j ∈ Finset.Iio i, γ j := rfl
+
 /-- `(f : E) * γ + frobShift (traceNormVec γ) = traceNormVec γ + constVec f (phiTrace γ)`. -/
 theorem constVec_mul_add_frobShift_traceNormVec [CommRing E] (γ : Fin f → E) :
     constVec f (f : E) * γ + frobShift (traceNormVec γ) =
@@ -463,6 +500,7 @@ theorem constVec_mul_add_frobShift_traceNormVec [CommRing E] (γ : Fin f → E) 
       show Finset.Iio (⟨0, hf⟩ : Fin f) = ∅ by ext j; simp [Fin.lt_def], Finset.sum_empty]
     simp only [Nat.cast_zero, zero_mul, mul_zero, sub_zero, add_zero]
     linear_combination -(phiTrace γ) * hcast - (f : E) * hsum
+
 /-- Corrected trace-normalization intertwining identity (fixing `α₁` factor & leading `0`). -/
 theorem unipotent_trace_normalization_eq [CommRing E] (α₁ : E) (γ : Fin f → E) :
     lowerTriMat2 (constVec f α₁) γ (constVec f α₁) * mapMatrixFrobShift
@@ -476,11 +514,13 @@ theorem unipotent_trace_normalization_eq [CommRing E] (α₁ : E) (γ : Fin f �
   · ext i; have hi := congr_fun hd i
     simp only [Pi.add_apply, Pi.mul_apply, constVec_apply] at hi ⊢; linear_combination α₁ * hi
   · ext i; simp [mul_comm]
+
 /-- Standard Frobenius form parameterized by the non-F-semisimple lower-left entry `u₀`. -/
 def IsStandardFrobWith [Semiring E] (u₀ : Fin f → E) (P : Mat2) : Prop :=
   (∃ α δ : E, α ≠ 0 ∧ δ ≠ 0 ∧ α ^ f ≠ δ ^ f ∧ P = diagMat2 (constVec f α) (constVec f δ)) ∨
   (∃ α : E, α ≠ 0 ∧ P = diagMat2 (constVec f α) (constVec f α)) ∨
   (∃ α : E, α ≠ 0 ∧ P = lowerTriMat2 (constVec f α) u₀ (constVec f α))
+
 theorem isStandardFrobWith_iff [Semiring E] (u₀ : Fin f → E) (P : Mat2) : IsStandardFrobWith u₀ P ↔
     (∃ α δ : E, α ≠ 0 ∧ δ ≠ 0 ∧ α ^ f ≠ δ ^ f ∧ P = diagMat2 (constVec f α) (constVec f δ)) ∨
     (∃ α : E, α ≠ 0 ∧ P = diagMat2 (constVec f α) (constVec f α)) ∨
@@ -489,8 +529,10 @@ section
 variable [Field E]
 private def mkVecUnit (v : Fin f → E) (hv : ∀ i, v i ≠ 0) : (Fin f → E)ˣ :=
   ⟨v, fun i ↦ (v i)⁻¹, funext fun i ↦ mul_inv_cancel₀ (hv i), funext fun i ↦ inv_mul_cancel₀ (hv i)⟩
+
 private lemma ne_zero_of_pow_eq (hf : 0 < f) {r u : E} (hu : u ≠ 0) (hr : r ^ f = u) : r ≠ 0 :=
   fun h ↦ hu (by rw [← hr, h, zero_pow hf.ne'])
+
 private lemma normSolVec_data (hf : 0 < f) {a : Fin f → E} {α₁ : E} (hα₁ : α₁ ≠ 0)
     (ha : phiNorm a = α₁ ^ f) :
     (∀ i, normSolVec (constVec f α₁) a 1 i ≠ 0) ∧
@@ -500,6 +542,7 @@ private lemma normSolVec_data (hf : 0 < f) {a : Fin f → E} {α₁ : E} (hα₁
   exact ⟨fun i ↦ by
       rw [normSolVec_apply, one_mul]; exact partialRatioProd_ne_zero (fun _ ↦ hα₁) ha_ne i,
     (mul_normSolVec_eq_mul_frobShift_iff hf ha_ne one_ne_zero).mpr (by rw [phiNorm_constVec, ha])⟩
+
 /-- Normalize `diagMat2 a d` to `diagMat2 (constVec f α₁) (constVec f δ₁)`. -/
 theorem exists_semilinearConj_diagMat2_constVec (hf : 0 < f) {a d : Fin f → E} {α₁ δ₁ : E}
     (hα₁ : α₁ ≠ 0) (hδ₁ : δ₁ ≠ 0) (ha : phiNorm a = α₁ ^ f) (hd : phiNorm d = δ₁ ^ f) :
@@ -513,6 +556,7 @@ theorem exists_semilinearConj_diagMat2_constVec (hf : 0 < f) {a d : Fin f → E}
   change diagMat2 (a * frobShift x) (d * frobShift y) =
     diagMat2 (x * constVec f α₁) (y * constVec f δ₁)
   rw [← hx_eq, ← hy_eq, mul_comm (constVec f α₁), mul_comm (constVec f δ₁)]
+
 /-- Normalize `lowerTriMat2 (firstCoordScalarVec f (α₁ ^ f)) (basisIdemp 0) _` in all chars. -/
 theorem exists_semilinearConj_lowerTriMat2_basisIdemp (hf : 0 < f) {α₁ : E} (hα₁ : α₁ ≠ 0) :
     ∃ Q : Mat2ˣ,
@@ -541,6 +585,7 @@ theorem exists_semilinearConj_lowerTriMat2_basisIdemp (hf : 0 < f) {α₁ : E} (
       rw [hx0]; simp [basisIdemp_apply, c₀, hc]
     · simp [basisIdemp_apply, hi]
   · change a * frobShift x = x * constVec f α₁; rw [← hx_eq, mul_comm]
+
 /-- When `(f : E) ≠ 0`, normalize `lowerTriMat2 (constVec f α₁) γ (constVec f α₁)`. -/
 theorem exists_semilinearConj_lowerTriMat2_constVec_one (hfE : (f : E) ≠ 0) {α₁ : E}
     (hα₁ : α₁ ≠ 0) {γ : Fin f → E} (hγ : phiTrace γ ≠ 0) :
@@ -551,6 +596,7 @@ theorem exists_semilinearConj_lowerTriMat2_constVec_one (hfE : (f : E) ≠ 0) {�
     (mkVecUnit (constVec f (α₁ * phiTrace γ)) fun _ ↦ mul_ne_zero hα₁ hγ) (traceNormVec γ)
   ⟨M⁻¹, semilinearConj_inv_of_mul_mapMatrixFrobShift (M := M)
     (unipotent_trace_normalization_eq α₁ γ)⟩
+
 /-- From constant diagonal `matrixPhiNorm`, reduce `P` to `diagMat2 (constVec f α₁) _`. -/
 theorem exists_semilinearConj_of_matrixPhiNorm_diag (hf : 0 < f) (P : Mat2ˣ) {α₁ δ₁ : E}
     (hα₁ : α₁ ≠ 0) (hδ₁ : δ₁ ≠ 0)
@@ -561,6 +607,7 @@ theorem exists_semilinearConj_of_matrixPhiNorm_diag (hf : 0 < f) (P : Mat2ˣ) {�
   ⟨M * (suffixNormMatUnit P)⁻¹, by
     rw [semilinearConj_mul, semilinearConj_inv_suffixNormMat, hnorm,
       firstCoordMat_diagMat2_constVec, hM]⟩
+
 /-- From constant Jordan `matrixPhiNorm`, reduce `P` to `basisIdemp ⟨0, hf⟩` form. -/
 theorem exists_semilinearConj_of_matrixPhiNorm_jordan_basisIdemp (hf : 0 < f) (P : Mat2ˣ) {α₁ : E}
     (hα₁ : α₁ ≠ 0) (hnorm : matrixPhiNorm P.1 =
@@ -571,6 +618,7 @@ theorem exists_semilinearConj_of_matrixPhiNorm_jordan_basisIdemp (hf : 0 < f) (P
   ⟨M * (suffixNormMatUnit P)⁻¹, by
     rw [semilinearConj_mul, semilinearConj_inv_suffixNormMat, hnorm,
       firstCoordMat_lowerTriMat2_constVec_one hf, hM]⟩
+
 /-- Standard Frobenius canonical forms in arbitrary characteristic. -/
 theorem exists_standard_frob_form_basisIdemp (hf : 0 < f) (P : Mat2ˣ) {μ : E}
     (hμ : let A := evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩
@@ -591,6 +639,7 @@ theorem exists_standard_frob_form_basisIdemp (hf : 0 < f) (P : Mat2ˣ) {μ : E}
     obtain ⟨Q₁, hQ₁⟩ := exists_semilinearConj_of_matrixPhiNorm_jordan_basisIdemp hf
       (semilinearConjUnit Q₀ P) hα₁ hnorm
     exact ⟨Q₁ * Q₀, Or.inr (Or.inr ⟨α₁, hα₁, by rw [semilinearConj_mul]; exact hQ₁⟩)⟩
+
 /-- Standard Frobenius canonical forms when `(f : E) ≠ 0`. -/
 theorem exists_standard_frob_form (hf : 0 < f) (hfE : (f : E) ≠ 0) (P : Mat2ˣ) {μ : E}
     (hμ : let A := evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩
@@ -604,11 +653,13 @@ theorem exists_standard_frob_form (hf : 0 < f) (hfE : (f : E) ≠ 0) (P : Mat2ˣ
   · obtain ⟨Q₂, hQ₂⟩ := exists_semilinearConj_lowerTriMat2_constVec_one hfE hα
       (γ := basisIdemp ⟨0, hf⟩) (by rw [phiTrace_basisIdemp]; exact one_ne_zero)
     exact ⟨Q₂ * Q, Or.inr (Or.inr ⟨α, hα, by rw [semilinearConj_mul, h3, hQ₂]⟩)⟩
+
 /-- Algebraically closed standard Frobenius form (arbitrary characteristic). -/
 theorem exists_standard_frob_form_isAlgClosed [IsAlgClosed E] (hf : 0 < f) (P : Mat2ˣ) :
     ∃ Q : Mat2ˣ, IsStandardFrobWith (basisIdemp ⟨0, hf⟩) (semilinearConj Q P.1) :=
   let ⟨_, hμ⟩ := exists_charRoot2_of_isAlgClosed (evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩)
   exists_standard_frob_form_basisIdemp hf P hμ fun u _ ↦ IsAlgClosed.exists_pow_nat_eq u hf
+
 /-- Algebraically closed constant-entry standard Frobenius form when `(f : E) ≠ 0`. -/
 theorem exists_standard_frob_form_isAlgClosed_of_natCast_ne_zero [IsAlgClosed E] (hf : 0 < f)
     (hfE : (f : E) ≠ 0) (P : Mat2ˣ) :
@@ -626,43 +677,57 @@ variable [Semiring E]
 /-- `P` is **F-semisimple** if `matrixPhiNorm P` is conjugate to a constant invertible diagonal. -/
 def IsFSemisimple (P : Mat2) : Prop := ∃ Q : Mat2ˣ, ∃ α δ : Eˣ,
   Q.1 * matrixPhiNorm P * Q⁻¹.1 = diagMat2 (constVec f α.1) (constVec f δ.1)
+
 /-- `P` is **F-scalar** if `matrixPhiNorm P` is a constant invertible scalar matrix. -/
 def IsFScalar (P : Mat2) : Prop :=
   ∃ α : Eˣ, matrixPhiNorm P = diagMat2 (constVec f α.1) (constVec f α.1)
+
 /-- `P` is **non-F-semisimple** if it is invertible and not F-semisimple. -/
 def IsNonFSemisimple (P : Mat2) : Prop := IsUnit P ∧ ¬ IsFSemisimple P
+
 theorem isFSemisimple_iff (P : Mat2) : IsFSemisimple P ↔ ∃ Q : Mat2ˣ, ∃ α δ : Eˣ,
     Q.1 * matrixPhiNorm P * Q⁻¹.1 = diagMat2 (constVec f α.1) (constVec f δ.1) := Iff.rfl
+
 theorem isFScalar_iff (P : Mat2) : IsFScalar P ↔
     ∃ α : Eˣ, matrixPhiNorm P = diagMat2 (constVec f α.1) (constVec f α.1) := Iff.rfl
+
 theorem isNonFSemisimple_iff (P : Mat2) :
     IsNonFSemisimple P ↔ IsUnit P ∧ ¬ IsFSemisimple P := Iff.rfl
+
 /-- Standard Frobenius matrix in the F-semisimple non-F-scalar case. -/
 def IsStandardFrobCase1 (P : Mat2) (α δ : Eˣ) : Prop :=
   α.1 ^ f ≠ δ.1 ^ f ∧ P = diagMat2 (constVec f α.1) (constVec f δ.1)
+
 /-- Standard Frobenius matrix in the F-scalar case. -/
 def IsStandardFrobCase2 (P : Mat2) (α : Eˣ) : Prop :=
   P = diagMat2 (constVec f α.1) (constVec f α.1)
+
 /-- Standard Frobenius matrix in the non-F-semisimple case (`constVec f 1` or `basisIdemp 0`). -/
 def IsStandardFrobCase3 (P : Mat2) (α : Eˣ) (u₀ : Fin f → E) : Prop :=
   (u₀ = constVec f 1 ∨ ∃ hf : 0 < f, u₀ = basisIdemp ⟨0, hf⟩) ∧
     P = lowerTriMat2 (constVec f α.1) u₀ (constVec f α.1)
+
 /-- `P` is a **standard Frobenius matrix** if it belongs to one of the three standard shapes. -/
 def IsStandardFrobMatrix (P : Mat2) : Prop :=
   (∃ α δ : Eˣ, IsStandardFrobCase1 P α δ) ∨ (∃ α : Eˣ, IsStandardFrobCase2 P α) ∨
     (∃ (α : Eˣ) (u₀ : Fin f → E), IsStandardFrobCase3 P α u₀)
+
 theorem IsFScalar.isFSemisimple {P : Mat2} (h : IsFScalar P) : IsFSemisimple P :=
   let ⟨α, hα⟩ := h; ⟨1, α, α, by simp [hα]⟩
+
 theorem IsNonFSemisimple.not_isFSemisimple {P : Mat2} (h : IsNonFSemisimple P) :
     ¬ IsFSemisimple P := h.2
+
 theorem IsNonFSemisimple.not_isFScalar {P : Mat2} (h : IsNonFSemisimple P) : ¬ IsFScalar P :=
   fun hs ↦ h.2 hs.isFSemisimple
+
 /-- Exhaustive three-way partition of invertible matrices. -/
 theorem classification_trichotomy {P : Mat2} (hP : IsUnit P) :
     IsFScalar P ∨ (IsFSemisimple P ∧ ¬ IsFScalar P) ∨ IsNonFSemisimple P :=
   (em (IsFSemisimple P)).elim
     (fun hss ↦ (em (IsFScalar P)).elim Or.inl fun hsc ↦ Or.inr (Or.inl ⟨hss, hsc⟩))
     fun hnss ↦ Or.inr (Or.inr ⟨hP, hnss⟩)
+
 /-- Basis-change invariance of `IsFSemisimple`. -/
 @[simp, grind =] theorem isFSemisimple_semilinearConj_iff (Q : Mat2ˣ) (P : Mat2) :
     IsFSemisimple (semilinearConj Q P) ↔ IsFSemisimple P :=
@@ -675,6 +740,7 @@ theorem classification_trichotomy {P : Mat2} (hP : IsUnit P) :
            simp [Matrix.mul_assoc]
        _ = diagMat2 (constVec f α.1) (constVec f δ.1) := by
            rw [Units.inv_mul, Matrix.mul_one, Matrix.mul_one, h]⟩⟩
+
 /-- Basis-change invariance of `IsNonFSemisimple`. -/
 @[simp, grind =] theorem isNonFSemisimple_semilinearConj_iff (Q : Mat2ˣ) (P : Mat2) :
     IsNonFSemisimple (semilinearConj Q P) ↔ IsNonFSemisimple P := by
@@ -688,9 +754,11 @@ variable [CommSemiring E]
     IsFScalar (semilinearConj Q P) ↔ IsFScalar P :=
   ⟨fun ⟨α, h⟩ ↦ ⟨α, eq_scalar_of_conj_eq_scalar (matrixPhiNorm_semilinearConj Q P ▸ h)⟩,
    fun ⟨α, h⟩ ↦ ⟨α, by rw [matrixPhiNorm_semilinearConj, h, conj_diagMat2_scalar]⟩⟩
+
 theorem isFSemisimple_diagMat2_constVec (α δ : Eˣ) :
     IsFSemisimple (diagMat2 (constVec f α.1) (constVec f δ.1)) :=
   ⟨1, α ^ f, δ ^ f, by simp [phiNorm_constVec]⟩
+
 theorem isFScalar_diagMat2_constVec (α : Eˣ) :
     IsFScalar (diagMat2 (constVec f α.1) (constVec f α.1)) := ⟨α ^ f, by simp [phiNorm_constVec]⟩
 end
@@ -728,6 +796,7 @@ theorem isNonFSemisimple_lowerTriMat2_const (hf : 0 < f) {α : E} (hα : α ≠ 
   have hNS : N = S := eq_scalar_of_conj_eq_scalar (by simpa [hβ, hδ] using hQ)
   have h10 := congr_fun (congr_fun (congr_fun (hN.symm.trans hNS) 1) 0) ⟨0, hf⟩
   exact mul_ne_zero (pow_ne_zero (f - 1) hα) hγ (by simpa [S] using h10)
+
 /-- `IsFScalar P` iff `P` is semilinearly conjugate to an F-scalar standard form. -/
 theorem isFScalar_iff_exists_standard_case2 (hf : 0 < f) (P : Mat2ˣ)
     (h_roots : ∀ u : E, u ≠ 0 → ∃ r : E, r ^ f = u) :
@@ -738,6 +807,7 @@ theorem isFScalar_iff_exists_standard_case2 (hf : 0 < f) (P : Mat2ˣ)
     obtain ⟨Q, hQ⟩ := exists_semilinearConj_of_matrixPhiNorm_diag hf P hα₁ hα₁ (hpow ▸ hnorm)
     exact ⟨Q, Units.mk0 α₁ hα₁, hQ⟩,
    fun ⟨Q, α, hQ⟩ ↦ (isFScalar_semilinearConj_iff Q P.1).mp (hQ ▸ isFScalar_diagMat2_constVec α)⟩
+
 /-- `IsFSemisimple P` iff `P` is semilinearly conjugate to a diagonal standard form. -/
 theorem isFSemisimple_iff_exists_standard_diag (hf : 0 < f) (P : Mat2ˣ)
     (h_roots : ∀ u : E, u ≠ 0 → ∃ r : E, r ^ f = u) :
@@ -761,6 +831,7 @@ theorem isFSemisimple_iff_exists_standard_diag (hf : 0 < f) (P : Mat2ˣ)
   · rcases h with ⟨α, δ, _, h⟩ | ⟨α, h⟩
     · exact (isFSemisimple_semilinearConj_iff Q P.1).mp (h ▸ isFSemisimple_diagMat2_constVec α δ)
     · exact (isFSemisimple_semilinearConj_iff Q P.1).mp (h ▸ isFSemisimple_diagMat2_constVec α α)
+
 /-- `IsFSemisimple P ∧ ¬ IsFScalar P` iff `P` is semilinearly conjugate to a diagonal standard form
 with distinct Frobenius norms (`IsStandardFrobCase1`). -/
 theorem isFSemisimple_not_isFScalar_iff_exists_standard_case1 (hf : 0 < f) (P : Mat2ˣ)
@@ -778,6 +849,7 @@ theorem isFSemisimple_not_isFScalar_iff_exists_standard_case1 (hf : 0 < f) (P : 
     rw [h, matrixPhiNorm_diagMat2, phiNorm_constVec, phiNorm_constVec] at hβ
     rcases diagMat2_injective hβ with ⟨h0, h1⟩
     exact hne (constVec_injective hf (h0.trans h1.symm))
+
 /-- `IsNonFSemisimple P` iff `P` is semilinearly conjugate to `basisIdemp 0` form. -/
 theorem isNonFSemisimple_iff_exists_standard_lowerTri_basisIdemp (hf : 0 < f) (P : Mat2ˣ) {μ : E}
     (hμ : let A := evalCoordMatrix (matrixPhiNorm P.1) ⟨0, hf⟩
@@ -806,6 +878,7 @@ theorem witness_isFScalar_rat :
     IsFScalar P ∧ IsFSemisimple P ∧ ¬ IsNonFSemisimple P := by
   intro P; have h := isFScalar_diagMat2_constVec (f := 2) (Units.mk0 (2 : ℚ) (by norm_num))
   exact ⟨h, h.isFSemisimple, fun hn ↦ hn.not_isFScalar h⟩
+
 /-- Positive witness for `IsFSemisimple ∧ ¬ IsFScalar` on `Fin 2 → ℚ`. -/
 theorem witness_isFSemisimple_nonScalar_rat :
     let P : Matrix (Fin 2) (Fin 2) (Fin 2 → ℚ) := diagMat2 (constVec 2 2) (constVec 2 3)
@@ -819,6 +892,7 @@ theorem witness_isFSemisimple_nonScalar_rat :
   rcases diagMat2_injective hβ with ⟨h0, h1⟩
   have h49 : (4 : ℚ) = 9 := constVec_injective (by decide : 0 < 2) (h0.trans h1.symm)
   norm_num at h49
+
 /-- Positive witness for `IsNonFSemisimple` on `Fin 2 → ℚ`. -/
 theorem witness_isNonFSemisimple_rat :
     let P : Matrix (Fin 2) (Fin 2) (Fin 2 → ℚ) :=
@@ -827,6 +901,7 @@ theorem witness_isNonFSemisimple_rat :
   intro P; have h : IsNonFSemisimple P := isNonFSemisimple_lowerTriMat2_const (by decide : 0 < 2)
     (one_ne_zero (α := ℚ)) (by rw [phiTrace_constVec_eq_natCast_mul]; norm_num)
   exact ⟨h, h.not_isFSemisimple, h.not_isFScalar⟩
+
 /-- Sharpness witness for `(f : E) ≠ 0`: over `Fin 2 → ZMod 2`, `constVec 2 1` is `IsFScalar`. -/
 theorem witness_char_two_constVec_one_isFScalar :
     let P : Matrix (Fin 2) (Fin 2) (Fin 2 → ZMod 2) :=
@@ -836,6 +911,7 @@ theorem witness_char_two_constVec_one_isFScalar :
     rw [matrixPhiNorm_lowerTriMat2_const_one (by decide : 0 < 2) (1 : ZMod 2)]
     simp [show (2 : ZMod 2) = 0 by decide, diagMat2_eq_lowerTriMat2]⟩
   exact ⟨h, fun hn ↦ hn.not_isFScalar h⟩
+
 /-- Over `Fin 2 → ZMod 2`, `basisIdemp 0` remains `IsNonFSemisimple`. -/
 theorem witness_char_two_basisIdemp_isNonFSemisimple :
     let P : Matrix (Fin 2) (Fin 2) (Fin 2 → ZMod 2) :=

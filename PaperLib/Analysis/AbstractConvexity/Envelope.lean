@@ -245,8 +245,10 @@ noncomputable def closureDualEval (C : ClosureSpace Y) (y : Y)
 
 theorem closureDualEval_def (C : ClosureSpace Y) (y : Y) (B : {B : Set Y // B ∈ C.sets}) :
     closureDualEval C y B = @ite ℝ (y ∈ B.1) (Classical.propDecidable _) 0 1 := rfl
+
 @[simp] theorem closureDualEval_of_mem {C : ClosureSpace Y} {y : Y} {B : {B : Set Y // B ∈ C.sets}}
     (hy : y ∈ B.1) : closureDualEval C y B = 0 := by rw [closureDualEval_def]; exact ite_eq_left hy
+
 @[simp] theorem closureDualEval_of_notMem {C : ClosureSpace Y} {y : Y}
     {B : {B : Set Y // B ∈ C.sets}} (hy : y ∉ B.1) : closureDualEval C y B = 1 := by
   rw [closureDualEval_def]; exact ite_eq_right hy
@@ -395,13 +397,18 @@ noncomputable def erealIndicator (A : Set Y) (y : Y) : EReal := by
 
 theorem erealIndicator_def (A : Set Y) (y : Y) :
     erealIndicator A y = @ite EReal (y ∈ A) (Classical.propDecidable _) 0 ⊤ := rfl
+
 @[simp] theorem erealIndicator_of_mem {A : Set Y} {y : Y} (hy : y ∈ A) :
     erealIndicator A y = 0 := by rw [erealIndicator_def]; exact ite_eq_left hy
+
 @[simp] theorem erealIndicator_of_notMem {A : Set Y} {y : Y} (hy : y ∉ A) :
     erealIndicator A y = ⊤ := by rw [erealIndicator_def]; exact ite_eq_right hy
+
 @[simp] theorem erealIndicator_eq_top_iff {A : Set Y} {y : Y} :
     erealIndicator A y = ⊤ ↔ y ∉ A := by by_cases hy : y ∈ A <;> simp [hy]
+
 @[simp] theorem erealIndicator_univ : (erealIndicator (Set.univ : Set Y)) = 0 := by ext y; simp
+
 @[simp] theorem erealIndicator_empty : (erealIndicator (∅ : Set Y)) = ⊤ := by ext y; simp
 
 /-- `Convex.erealIndicator` reverses subset inclusion. -/
@@ -483,6 +490,7 @@ section LinearCounterexample
 def linearForms1D : Set (ℝ → ℝ) := {l : ℝ → ℝ | ∃ β : ℝ, l = fun x ↦ β * x}
 
 theorem linearForms1D_def : linearForms1D = {l : ℝ → ℝ | ∃ β : ℝ, l = fun x ↦ β * x} := rfl
+
 @[simp, grind =] theorem mem_linearForms1D_iff {l : ℝ → ℝ} :
     l ∈ linearForms1D ↔ ∃ β : ℝ, l = fun x ↦ β * x := Iff.rfl
 
@@ -663,9 +671,11 @@ between `erealRealStrictSupp L f` and `erealRealSupp L f` for an extended-real
 def convexityExtension (L : Set (X → ℝ)) : Set (Set (X → ℝ)) :=
   {A : Set (X → ℝ) | ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
     erealRealStrictSupp L f ⊆ A ∧ A ⊆ erealRealSupp L f}
+
 theorem convexityExtension_def (L : Set (X → ℝ)) : convexityExtension L =
     {A : Set (X → ℝ) | ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
       erealRealStrictSupp L f ⊆ A ∧ A ⊆ erealRealSupp L f} := rfl
+
 theorem mem_convexityExtension_iff {L : Set (X → ℝ)} {A : Set (X → ℝ)} :
     A ∈ convexityExtension L ↔ ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
       erealRealStrictSupp L f ⊆ A ∧ A ⊆ erealRealSupp L f := Iff.rfl
@@ -674,10 +684,12 @@ theorem mem_convexityExtension_iff {L : Set (X → ℝ)} {A : Set (X → ℝ)} :
 def convexityExtensionOn (L : Set (X → ℝ)) : Set (Set L) :=
   {S : Set L | ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
     {l : L | ∀ x : X, (l.1 x : EReal) < f x} ⊆ S ∧ S ⊆ {l : L | ∀ x : X, (l.1 x : EReal) ≤ f x}}
+
 theorem convexityExtensionOn_def (L : Set (X → ℝ)) : convexityExtensionOn L =
     {S : Set L | ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
       {l : L | ∀ x : X, (l.1 x : EReal) < f x} ⊆ S ∧
       S ⊆ {l : L | ∀ x : X, (l.1 x : EReal) ≤ f x}} := rfl
+
 theorem mem_convexityExtensionOn_iff {L : Set (X → ℝ)} {S : Set L} :
     S ∈ convexityExtensionOn L ↔ ∃ f : X → EReal, IsERealAbstractConvex (realCoeSet L) f ∧
       {l : L | ∀ x : X, (l.1 x : EReal) < f x} ⊆ S ∧
@@ -814,14 +826,17 @@ def noncompactTentFn (n : ℕ) (x : ℝ) : ℝ := 1 - 2 * max 0 (min 1 (x - (n :
 
 theorem noncompactTentFn_def (n : ℕ) (x : ℝ) :
     noncompactTentFn n x = 1 - 2 * max 0 (min 1 (x - (n : ℝ))) := rfl
+
 /-- Continuity of `Convex.noncompactTentFn`. -/
 theorem continuous_noncompactTentFn (n : ℕ) : Continuous (noncompactTentFn n) := by
   unfold noncompactTentFn; fun_prop
+
 /-- Every `Convex.noncompactTentFn n` is bounded in `[-1, 1]`. -/
 theorem abs_noncompactTentFn_le_one (n : ℕ) (x : ℝ) : |noncompactTentFn n x| ≤ 1 := by
   have h0 : 0 ≤ max 0 (min 1 (x - (n : ℝ))) := le_max_left _ _
   have h1 : max 0 (min 1 (x - (n : ℝ))) ≤ 1 := max_le zero_le_one (min_le_left _ _)
   unfold noncompactTentFn; exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 /-- Monotonicity of `Convex.noncompactTentFn` in `n : ℕ`. -/
 theorem noncompactTentFn_mono {k N : ℕ} (hkN : k ≤ N) (x : ℝ) :
     noncompactTentFn k x ≤ noncompactTentFn N x := by
@@ -830,10 +845,12 @@ theorem noncompactTentFn_mono {k N : ℕ} (hkN : k ≤ N) (x : ℝ) :
   have hmax : max 0 (min 1 (x - (N : ℝ))) ≤ max 0 (min 1 (x - (k : ℝ))) :=
     max_le_max_left 0 (min_le_min_left 1 hsub)
   unfold noncompactTentFn; linarith
+
 theorem noncompactTentFn_eq_one_of_le {n : ℕ} {x : ℝ} (hx : x ≤ (n : ℝ)) :
     noncompactTentFn n x = 1 := by
   have hmin : min 1 (x - (n : ℝ)) ≤ 0 := min_le_of_right_le (by linarith)
   simp [noncompactTentFn, max_eq_left hmin]
+
 theorem noncompactTentFn_eq_neg_one_of_succ_le {n : ℕ} {x : ℝ} (hx : (n : ℝ) + 1 ≤ x) :
     noncompactTentFn n x = -1 := by
   have hmin : min 1 (x - (n : ℝ)) = 1 := min_eq_left (by linarith)
@@ -845,6 +862,7 @@ def noncompactLipFamily : Set (ℝ → ℝ) := {fun _ ↦ 0} ∪ Set.range nonco
 /-- Every member of `Convex.noncompactLipFamily` is continuous on `ℝ`. -/
 theorem continuous_noncompactLipFamily : ∀ l ∈ noncompactLipFamily, Continuous l := by
   rintro l (rfl | ⟨n, rfl⟩) <;> [exact continuous_const; exact continuous_noncompactTentFn n]
+
 /-- Every member of `Convex.noncompactLipFamily` is uniformly bounded by `1` on `ℝ`. -/
 theorem abs_noncompactLipFamily_le_one : ∀ l ∈ noncompactLipFamily, ∀ x : ℝ, |l x| ≤ 1 := by
   rintro l (rfl | ⟨n, rfl⟩) x <;> [norm_num; exact abs_noncompactTentFn_le_one n x]

@@ -113,28 +113,34 @@ section PointwisePartition
 
 private lemma image_neg_fun (A : Finset ℝ) (f : ℝ → ℝ) : A.image (-f) = -(A.image f) := by
   ext y; simp [mem_image, neg_eq_iff_eq_neg]
+
 private lemma neg_image_comp_neg (A : Finset ℝ) (f : ℝ → ℝ) :
     (-A).image (fun x ↦ f (-x)) = A.image f := by
   ext y; simp only [mem_image, mem_neg']
   exact ⟨fun ⟨x, hx, h⟩ ↦ ⟨-x, hx, h⟩, fun ⟨a, ha, h⟩ ↦ ⟨-a, by simpa using ha, by simpa using h⟩⟩
+
 private lemma nsmul_neg_finset (k : ℕ) (S : Finset ℝ) : k • (-S) = -(k • S) := by
   induction k with
   | zero => rw [zero_nsmul, zero_nsmul]; ext x; simp
   | succ m ih => rw [succ_nsmul, succ_nsmul, ih, ← neg_add]
+
 private lemma nsmul_sub_nsmul_neg (p q : ℕ) (S : Finset ℝ) :
     p • (-S) - q • (-S) = -(p • S - q • S) := by
   rw [nsmul_neg_finset, nsmul_neg_finset, sub_eq_add_neg (-(p • S)), neg_neg,
     sub_eq_add_neg (p • S), neg_add, neg_neg]
+
 private lemma subset_nsmul_sub_pred (S : Finset ℝ) (k : ℕ) : S ⊆ (k + 1) • S - k • S :=
     fun y hy ↦ by
   have hmem := sub_mem_sub (nsmul_mem_nsmul (n := k + 1) hy) (nsmul_mem_nsmul (n := k) hy)
   rwa [succ_nsmul y k, add_sub_cancel_left] at hmem
+
 private lemma nsmul_sub_nsmul_subset {S : Finset ℝ} (hS : S.Nonempty) (p q k : ℕ) :
     p • S - q • S ⊆ (p + k) • S - (q + k) • S := by
   rcases hS with ⟨s₀, hs₀⟩; intro x hx; rcases mem_sub.mp hx with ⟨u, hu, v, hv, rfl⟩
   have hmem := sub_mem_sub (add_nsmul S p k ▸ add_mem_add hu (nsmul_mem_nsmul (n := k) hs₀))
     (add_nsmul S q k ▸ add_mem_add hv (nsmul_mem_nsmul (n := k) hs₀))
   rwa [show (u + k • s₀) - (v + k • s₀) = u - v by ring] at hmem
+
 private lemma add_mem_five_sub_four {G : Finset ℝ} {g₀ z : ℝ}
     (hg₀ : g₀ ∈ G) (hz : z ∈ (4 : ℕ) • G - (4 : ℕ) • G) : g₀ + z ∈ (5 : ℕ) • G - (4 : ℕ) • G := by
   rcases mem_sub.mp hz with ⟨u, hu, v, hv, rfl⟩
@@ -231,6 +237,7 @@ private lemma eqOn_iteratedDeriv_of_isOpen {U : Set ℝ} (hU : IsOpen U) {g₁ g
     (heq : Set.EqOn g₁ g₂ U) (k : ℕ) : Set.EqOn (iteratedDeriv k g₁) (iteratedDeriv k g₂) U :=
   fun _ hy ↦ (Filter.EventuallyEq.iteratedDeriv
     (eventually_of_mem (hU.mem_nhds hy) fun _ hz ↦ heq hz) k).eq_of_nhds
+
 private lemma isOpen_and_ordConnected_shiftDiff_image {I : Set ℝ} (hI_open : IsOpen I)
     (hI_ord : I.OrdConnected) {f : ℝ → ℝ} (hf : StrictConvexOn ℝ I f ∨ StrictConcaveOn ℝ I f)
     {d : ℝ} (hd : 0 < d) : IsOpen (Real.shiftDiff f d '' I.shiftDomain d) ∧
@@ -239,6 +246,7 @@ private lemma isOpen_and_ordConnected_shiftDiff_image {I : Set ℝ} (hI_open : I
     (Real.continuousOn_shiftDiff (hf.elim (fun hc ↦ hc.convexOn.continuousOn hI_open)
       (fun hc ↦ hc.concaveOn.continuousOn hI_open)) d)
     (hf.imp (fun hc ↦ hc.strictMonoOn_shiftDiff hd) (fun hc ↦ hc.strictAntiOn_shiftDiff hd))
+
 private lemma strictConvexOn_comp_neg {I : Set ℝ} {f : ℝ → ℝ} (hf : StrictConvexOn ℝ I f) :
     StrictConvexOn ℝ (-I) (fun x ↦ f (-x)) := by
   refine ⟨fun x hx y hy a b ha hb hab ↦ ?_, fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
@@ -246,6 +254,7 @@ private lemma strictConvexOn_comp_neg {I : Set ℝ} {f : ℝ → ℝ} (hf : Stri
     exact hf.1 (Set.mem_neg.mp hx) (Set.mem_neg.mp hy) ha hb hab
   · dsimp only; rw [show -(a • x + b • y) = a • (-x) + b • (-y) by simp [smul_eq_mul]; ring]
     exact hf.2 (Set.mem_neg.mp hx) (Set.mem_neg.mp hy) (mt neg_inj.mp hxy) ha hb hab
+
 private lemma invShiftZeroBound_mono {M : ℕ} {I I' : Set ℝ} {f : ℝ → ℝ}
     (hI'_open : IsOpen I') (hI'_ord : I'.OrdConnected) (hI'sub : I' ⊆ I)
     (hf : StrictConvexOn ℝ I f) (hinv : InvShiftZeroBound M I f) : InvShiftZeroBound M I' f := by
@@ -266,6 +275,7 @@ private lemma invShiftZeroBound_mono {M : ℕ} {I I' : Set ℝ} {f : ℝ → ℝ
   · obtain ⟨hU'_open, hU'_sub, heq⟩ := haux hd
     refine (sum_le_sum fun k _ ↦ Set.encard_le_encard fun y hy ↦ ?_).trans (hinv.2 hd)
     exact ⟨hU'_sub hy.1, (eqOn_iteratedDeriv_of_isOpen hU'_open heq k hy.1).symm.trans hy.2⟩
+
 private lemma invShiftZeroBound_of_affine_comp_neg {M : ℕ} {I J : Set ℝ} {f h : ℝ → ℝ}
     (hI_open : IsOpen I) (hI_ord : I.OrdConnected)
     (hf : StrictConvexOn ℝ I f ∨ StrictConcaveOn ℝ I f)
@@ -303,6 +313,7 @@ private lemma invShiftZeroBound_of_affine_comp_neg {M : ℕ} {I J : Set ℝ} {f 
     rw [eqOn_iteratedDeriv_of_isOpen hU'_open (heq hd) k hyU', hiter d _ hk_pos] at hy0
     exact hy ▸ ((mul_eq_zero.mp ((mul_eq_zero.mp hy0).resolve_left (hs d))).resolve_left
       (pow_ne_zero k (by norm_num)))
+
 private lemma invShiftZeroBound_neg {M : ℕ} {I : Set ℝ} {f : ℝ → ℝ}
     (hI_open : IsOpen I) (hI_ord : I.OrdConnected)
     (hf : StrictConcaveOn ℝ I f) (hinv : InvShiftZeroBound M I f) : InvShiftZeroBound M I (-f) :=
@@ -313,6 +324,7 @@ private lemma invShiftZeroBound_neg {M : ℕ} {I : Set ℝ} {f : ℝ → ℝ}
     (fun hd _ ⟨x, hx, hy⟩ ↦ by
       dsimp only; rw [← hy, (hf.neg.injOn_shiftDiff hd).leftInvOn_invFunOn hx, Real.shiftDiff_neg,
         Pi.neg_apply, neg_neg, (hf.injOn_shiftDiff hd).leftInvOn_invFunOn hx]; ring) hinv
+
 private lemma invShiftZeroBound_comp_neg {M : ℕ} {I : Set ℝ} {f : ℝ → ℝ}
     (hI_open : IsOpen I) (hI_ord : I.OrdConnected)
     (hf : StrictConvexOn ℝ I f) (hinv : InvShiftZeroBound M I f) :
@@ -342,15 +354,20 @@ section GapAndLargeShell
 
 private noncomputable def gapFun (A : Finset ℝ) (i : Fin (#A - 1)) : ℝ :=
   A.orderEmbOfFin rfl ⟨i.1 + 1, by omega⟩ - A.orderEmbOfFin rfl ⟨i.1, by omega⟩
+
 private noncomputable def distinctGaps (A : Finset ℝ) : Finset ℝ :=
   (Finset.univ : Finset (Fin (#A - 1))).image (gapFun A)
+
 private noncomputable def gapIndices (A : Finset ℝ) (r : Fin #(distinctGaps A)) :
     Finset (Fin (#A - 1)) :=
   Finset.univ.filter fun i ↦ gapFun A i = (distinctGaps A).orderEmbOfFin rfl r
+
 private noncomputable def gapMult (A : Finset ℝ) (r : Fin #(distinctGaps A)) : ℕ :=
   #(gapIndices A r)
+
 private noncomputable def gapElemIdx (A : Finset ℝ) (r : Fin #(distinctGaps A))
     (u : Fin (gapMult A r)) : Fin (#A - 1) := (gapIndices A r).orderEmbOfFin rfl u
+
 private noncomputable def firstHalfSet (A : Finset ℝ) (r : Fin #(distinctGaps A)) : Finset ℝ :=
   (Finset.univ.filter fun u : Fin (gapMult A r) ↦ u.1 < gapMult A r / 2).image
     fun u ↦ A.orderEmbOfFin rfl ⟨(gapElemIdx A r u).1, by omega⟩
@@ -359,34 +376,41 @@ private lemma distinctGap_pos (A : Finset ℝ) (r : Fin #(distinctGaps A)) :
     0 < (distinctGaps A).orderEmbOfFin rfl r := by
   rcases mem_image.mp (orderEmbOfFin_mem (distinctGaps A) rfl r) with ⟨i, _, hi⟩
   exact hi ▸ sub_pos.mpr ((A.orderEmbOfFin rfl).strictMono (Fin.mk_lt_mk.mpr (by omega)))
+
 private lemma gapElemIdx_gap (A : Finset ℝ) (r : Fin #(distinctGaps A)) (u : Fin (gapMult A r)) :
     gapFun A (gapElemIdx A r u) = (distinctGaps A).orderEmbOfFin rfl r :=
   (mem_filter.mp (orderEmbOfFin_mem (gapIndices A r) rfl u)).2
+
 private lemma gapElemIdx_step_eq (A : Finset ℝ) (r : Fin #(distinctGaps A))
     (u : Fin (gapMult A r)) : A.orderEmbOfFin rfl ⟨(gapElemIdx A r u).1 + 1, by omega⟩ =
       A.orderEmbOfFin rfl ⟨(gapElemIdx A r u).1, by omega⟩ +
         (distinctGaps A).orderEmbOfFin rfl r := by
   have h := gapElemIdx_gap A r u; dsimp [gapFun] at h; linarith
+
 private lemma firstHalfSet_subset (A : Finset ℝ) (r : Fin #(distinctGaps A)) :
     firstHalfSet A r ⊆ A := fun _ hx ↦ by
   rcases mem_image.mp hx with ⟨_, _, rfl⟩; exact orderEmbOfFin_mem A rfl _
+
 private lemma card_filter_val_lt {K k : ℕ} (hk : k ≤ K) :
     #(Finset.univ.filter fun u : Fin K ↦ u.1 < k) = k :=
   (card_bij (fun u _ ↦ u.1) (fun _ hu ↦ mem_range.mpr (mem_filter.mp hu).2)
     (fun _ _ _ _ h ↦ Fin.ext h) fun m hm ↦ ⟨⟨m, (mem_range.mp hm).trans_le hk⟩,
       mem_filter.mpr ⟨mem_univ _, mem_range.mp hm⟩, rfl⟩).trans (card_range k)
+
 private lemma card_firstHalfSet (A : Finset ℝ) (r : Fin #(distinctGaps A)) :
     #(firstHalfSet A r) = gapMult A r / 2 := by
   dsimp [firstHalfSet]; rw [card_image_of_injective]
   · exact card_filter_val_lt (Nat.div_le_self _ 2)
   · exact fun _ _ heq ↦ ((gapIndices A r).orderEmbOfFin rfl).injective
       (Fin.ext (Fin.mk.inj ((A.orderEmbOfFin rfl).injective heq)))
+
 private lemma firstHalfSet_subset_shiftDomain {I : Set ℝ} {A : Finset ℝ}
     (hAI : (↑A : Set ℝ) ⊆ I) (r : Fin #(distinctGaps A)) :
     (↑(firstHalfSet A r) : Set ℝ) ⊆ I.shiftDomain ((distinctGaps A).orderEmbOfFin rfl r) := by
   intro x hx; rcases mem_image.mp (mem_coe.mp hx) with ⟨u, _, rfl⟩
   exact Set.mem_shiftDomain_iff.mpr ⟨hAI (orderEmbOfFin_mem A rfl _),
     (gapElemIdx_step_eq A r u) ▸ hAI (orderEmbOfFin_mem A rfl _)⟩
+
 private lemma sum_gapMult_eq (A : Finset ℝ) :
     ∑ r : Fin #(distinctGaps A), gapMult A r = #A - 1 := by
   dsimp [gapMult]; rw [← card_biUnion]
@@ -398,6 +422,7 @@ private lemma sum_gapMult_eq (A : Finset ℝ) :
   · intro r₁ _ r₂ _ hr
     exact disjoint_left.mpr fun _ hi₁ hi₂ ↦ hr (((distinctGaps A).orderEmbOfFin rfl).injective
       (((mem_filter.mp hi₁).2).symm.trans (mem_filter.mp hi₂).2))
+
 private lemma sum_gapMult_mul_rank_le_card_two_sub_one (A : Finset ℝ) :
     ∑ r : Fin #(distinctGaps A), gapMult A r * (r.1 + 1) ≤ #((2 : ℕ) • A - A) := by
   let a := A.orderEmbOfFin rfl; let d := (distinctGaps A).orderEmbOfFin rfl
@@ -755,11 +780,13 @@ private lemma pad_and_scale {T_pow K₀ C' D_log W : ℝ} {m n : ℕ} (hge : (2 
       (K₀ * ((3 : ℝ) / 2) ^ (n - m)) * D_log ^ n * W by ring]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC
           (pow_nonneg (by linarith) n)) hW)
+
 private lemma log_two_mul_card_ge {A : Finset ℝ} (hA_ne : A.Nonempty) :
     (2 / 3 : ℝ) ≤ Real.log (2 * (#A : ℝ)) := by
   have : (1 : ℝ) ≤ (#A : ℝ) := by exact_mod_cast hA_ne.card_pos
   exact (by linarith [Real.log_two_gt_d9] : (2 / 3 : ℝ) ≤ Real.log 2).trans
     (Real.log_le_log zero_lt_two (by linarith))
+
 private lemma card_pow_41_le_of_card_le {A : Finset ℝ} {f : ℝ → ℝ} {K D₄ : ℕ} {C : ℝ}
     (hA_ne : A.Nonempty) (hAK : #A ≤ K) (hC : (K : ℝ) ^ 41 * ((3 : ℝ) / 2) ^ D₄ ≤ C) :
     RocheNewtonBound C D₄ f A := by
@@ -778,6 +805,7 @@ private lemma card_pow_41_le_of_card_le {A : Finset ℝ} {f : ℝ → ℝ} {K D�
   exact (pow_le_pow_left₀ (Nat.cast_nonneg #A) (Nat.cast_le.mpr hAK) 41).trans
     ((mul_one ((K : ℝ) ^ 41)).symm.trans_le
       (mul_le_mul_of_nonneg_left hXZ1 (pow_nonneg (Nat.cast_nonneg K) 41)))
+
 private lemma rocheNewtonBound_mono_subset {C' C : ℝ} {D : ℕ} {f : ℝ → ℝ} {A' A : Finset ℝ}
     {k : ℕ} (hC' : 0 ≤ C') (hsub : A' ⊆ A) (hA'_ne : A'.Nonempty) (hcard : #A ≤ k * #A')
     (hC : (k : ℝ) ^ 41 * C' ≤ C) (hb : RocheNewtonBound C' D f A') :

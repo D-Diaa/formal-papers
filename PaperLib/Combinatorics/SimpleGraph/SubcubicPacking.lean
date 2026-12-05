@@ -32,12 +32,11 @@ Building on `PaperLib.Combinatorics.SimpleGraph.PackingColoring` and
    equivalence of `[1, 1]`-packing colorability with bipartiteness
    (`SimpleGraph.isBipartite_iff_isPackingColorable_one_one`), characterization of bipartite $k$-th
    distance powers via $k$-distance-independent bipartitions
-   (`SimpleGraph.graphPower_isBipartite_iff_exists_partition_isDistIndepSet`), characterization of
-   `[1, 1, 2, 2]`-packing colorability via complementary bipartite decompositions of $G[S]$ and
-   $G^{(2)}[S^{\mathrm{c}}]$
-   (`SimpleGraph.isPackingColorable_of_isBipartite_induce_and_graphPower_two`,
-   `SimpleGraph.isPackingColorable_one_one_two_two_iff_exists_isBipartite`),
-   and Gastineau--Togni's `1`-subdivision bound $\chi_\rho(S(G)) \le 5$
+   (`SimpleGraph.graphPower_isBipartite_iff_exists_partition_isDistIndepSet`), a sufficient
+   condition for `[1, 1, 2, 2]`-packing colorability via complementary bipartite decompositions of
+   $G[S]$ and $G^{(2)}[S^{\mathrm{c}}]$
+   (`SimpleGraph.isPackingColorable_of_isBipartite_induce_and_graphPower_two`), and
+   Gastineau--Togni's `1`-subdivision bound $\chi_\rho(S(G)) \le 5$
    (`SimpleGraph.packingChromaticNumber_barycentricSubdivision_le_five_of_isPackingColorable`).
 4. **Sharpness witnesses and the Petersen obstruction**: `[1, 1, 2]`-packing colorability and
    non-`[1, 1]`-packing colorability of the $5$-cycle $C_5$, and non-`[1, 1, 2, 2]`-packing
@@ -58,7 +57,6 @@ Building on `PaperLib.Combinatorics.SimpleGraph.PackingColoring` and
   `SimpleGraph.isBipartite_iff_isPackingColorable_one_one`,
   `SimpleGraph.graphPower_isBipartite_iff_exists_partition_isDistIndepSet`,
   `SimpleGraph.isPackingColorable_of_isBipartite_induce_and_graphPower_two`,
-  `SimpleGraph.isPackingColorable_one_one_two_two_iff_exists_isBipartite`,
   `SimpleGraph.packingChromaticNumber_barycentricSubdivision_le_five_of_isPackingColorable`.
 * **Concrete witnesses and Petersen obstruction**:
   `SimpleGraph.isPackingColorable_cycleGraph_five_one_one_two`,

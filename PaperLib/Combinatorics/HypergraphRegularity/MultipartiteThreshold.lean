@@ -38,6 +38,7 @@ section CanonicalParts
 /-- The `i`-th canonical vertex class `{i} × Fin n` of `Fin r × Fin n`. -/
 def multipartitePart (r n : ℕ) (i : Fin r) : Finset (Fin r × Fin n) :=
   Finset.univ.image (fun u : Fin n ↦ (i, u))
+
 /-- Definitional equality unfolding `multipartitePart r n i`. -/
 lemma multipartitePart_def (r n : ℕ) (i : Fin r) :
     multipartitePart r n i = Finset.univ.image (fun u : Fin n ↦ (i, u)) := rfl

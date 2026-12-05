@@ -119,6 +119,7 @@ theorem hasApproxMaxInfo_approxMaxInfo {β : ℝ}
     isClosed_le continuous_const (by fun_prop)
   exact closure_minimal (s := {k | 0 ≤ k ∧ HasApproxMaxInfo μ κ β k}) (fun _ hk ↦ hk.2 hE) hcl
     (csInf_mem_closure hne ⟨0, fun _ hk ↦ hk.1⟩)
+
 private lemma hasApproxMaxInfo_of_measureReal_univ_le [IsFiniteMeasure (μ ⊗ₘ κ)] {β : ℝ}
     (hβ : (μ ⊗ₘ κ).real Set.univ ≤ β) : HasApproxMaxInfo μ κ β 0 := by
   intro E _; linarith [(measureReal_mono (Set.subset_univ E)).trans hβ,
@@ -129,6 +130,7 @@ $(\mu \otimes_{\mathrm{m}} \kappa)(\mathrm{univ}) \le \beta$. -/
 theorem nonempty_hasApproxMaxInfo_of_measureReal_univ_le [IsFiniteMeasure (μ ⊗ₘ κ)] {β : ℝ}
     (hβ : (μ ⊗ₘ κ).real Set.univ ≤ β) : {k : ℝ | 0 ≤ k ∧ HasApproxMaxInfo μ κ β k}.Nonempty := by
   exact ⟨0, le_rfl, hasApproxMaxInfo_of_measureReal_univ_le hβ⟩
+
 private lemma hasApproxMaxInfo_of_le_smul [IsFiniteMeasure μ] [IsFiniteKernel κ] {β k : ℝ}
     (hβ : 0 ≤ β) (hdom : μ ⊗ₘ κ ≤ ENNReal.ofReal (Real.exp k) • μ.prod (κ ∘ₘ μ)) :
     HasApproxMaxInfo μ κ β k := by
@@ -264,6 +266,7 @@ private lemma tilted_hoeffding_one_coord {μ₀ : Measure α} [IsProbabilityMeas
     simpa [X, smul_eq_mul] using
       integral_withDensity_eq_integral_toReal_smul hu hu_lt_top (fun z ↦ Real.exp (t * X z))
   exact hwd_eq ▸ hint_le.trans (Real.exp_le_exp.mpr (by nlinarith))
+
 private lemma isApproxIndistinguishable_zero_of_forall_le {μ₁ μ₂ : Measure Ω} [IsFiniteMeasure μ₁]
     [IsFiniteMeasure μ₂] {r : ℝ}
     (h₁ : ∀ ⦃B : Set Ω⦄, MeasurableSet B → μ₁ B ≤ ENNReal.ofReal (Real.exp r) * μ₂ B)
@@ -273,6 +276,7 @@ private lemma isApproxIndistinguishable_zero_of_forall_le {μ₁ μ₂ : Measure
   rw [approxIndistinguishableReal_iff, add_zero, add_zero]
   exact ⟨measureReal_le_mul_of_le (Real.exp_pos r).le (h₁ hB),
     measureReal_le_mul_of_le (Real.exp_pos r).le (h₂ hB)⟩
+
 private lemma isApproxIndistinguishable_compProd_of_forall (μ : Measure α) [IsProbabilityMeasure μ]
     {κ₁ κ₂ : Kernel α Ω} [IsMarkovKernel κ₁] [IsMarkovKernel κ₂] {r : ℝ}
     (h : ∀ x : α, IsApproxIndistinguishable r 0 (κ₁ x) (κ₂ x)) :
@@ -285,6 +289,7 @@ private lemma isApproxIndistinguishable_compProd_of_forall (μ : Measure α) [Is
     exact lintegral_mono fun x ↦ by
       simpa [smul_apply, smul_eq_mul] using (hη x).le_smul (Prod.mk x ⁻¹' E)
   exact isApproxIndistinguishable_zero_of_forall_le (hside h) (hside fun x ↦ (h x).symm)
+
 private lemma isApproxIndistinguishable_comp_of_forall {μ : Measure α} [IsProbabilityMeasure μ]
     {κ : Kernel α Ω} [IsMarkovKernel κ] {r : ℝ}
     (h : ∀ x x' : α, IsApproxIndistinguishable r 0 (κ x) (κ x')) (x : α) :
@@ -296,6 +301,7 @@ private lemma isApproxIndistinguishable_comp_of_forall {μ : Measure α} [IsProb
     (fun B hB ↦ (Measure.bind_apply hB κ.aemeasurable).trans_le <|
       (lintegral_mono fun x' ↦ by simpa [smul_apply, smul_eq_mul] using (h x' x).le_smul B).trans_eq
         (by simp))
+
 private lemma integrable_exp_mul_llr_of_isApproxIndistinguishable {P Q : Measure Ω}
     [IsProbabilityMeasure P] {r : ℝ}
     (h : IsApproxIndistinguishable r 0 P Q) (t : ℝ) :
@@ -305,11 +311,13 @@ private lemma integrable_exp_mul_llr_of_isApproxIndistinguishable {P Q : Measure
   filter_upwards [h.ae_abs_llr_le] with ω hω; rw [Real.norm_of_nonneg (Real.exp_pos _).le]
   exact Real.exp_le_exp.mpr ((le_abs_self _).trans
     ((abs_mul t _).le.trans (mul_le_mul_of_nonneg_left (hω.trans (le_abs_self r)) (abs_nonneg t))))
+
 private lemma absolutelyContinuous_prod_right (μ₀ : Measure α) {P Q : Measure Ω}
     [SFinite P] [SFinite Q] (hPQ : P ≪ Q) : μ₀.prod P ≪ μ₀.prod Q :=
   Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ by
     rw [Measure.prod_apply hS, lintegral_eq_zero_iff (measurable_measure_prodMk_left hS)] at h0 ⊢
     exact h0.mono fun _ hz ↦ hPQ hz
+
 private lemma rnDeriv_prod_right (μ₀ : Measure α) [IsFiniteMeasure μ₀] {P Q : Measure Ω}
     [IsFiniteMeasure P] [IsFiniteMeasure Q] (hPQ : P ≪ Q) :
     (μ₀.prod P).rnDeriv (μ₀.prod Q) =ᵐ[μ₀.prod Q] fun p ↦ P.rnDeriv Q p.2 := by
@@ -324,6 +332,7 @@ private lemma rnDeriv_prod_right (μ₀ : Measure α) [IsFiniteMeasure μ₀] {P
   have hind : (fun w ↦ g (z, w)) = (Prod.mk z ⁻¹' S).indicator (P.rnDeriv Q) := by
     ext w; by_cases hw : (z, w) ∈ S <;> simp [g, hw]
   rw [hind, lintegral_indicator (measurable_prodMk_left hS), Measure.setLIntegral_rnDeriv hPQ]
+
 private lemma compProd_llr_mgf_step (μ₀ : Measure α) [IsProbabilityMeasure μ₀] (η : Kernel α Ω)
     [IsMarkovKernel η] (Q₀ : Measure Ω) [IsProbabilityMeasure Q₀] {ε α₀ t : ℝ} (hε : 0 ≤ ε)
     (ht : 0 ≤ t) (hη : ∀ (z₁ z₂ : α) ⦃B : Set Ω⦄, MeasurableSet B →
@@ -437,6 +446,7 @@ private lemma adjacentDatasets_cons_left {Z : Type*} {n : ℕ} (z₁ z₂ : Z) (
     AdjacentDatasets (Fin.cons z₁ s) (Fin.cons z₂ s) :=
   (adjacentDatasets_iff _ _).mpr ⟨0, fun j hj ↦ by
     cases j using Fin.cases with | zero => exact (hj rfl).elim | succ i => simp⟩
+
 private lemma adjacentDatasets_cons_right {Z : Type*} {n : ℕ} (z : Z) {s₁ s₂ : Fin n → Z}
     (hAdj : AdjacentDatasets s₁ s₂) : AdjacentDatasets (Fin.cons z s₁) (Fin.cons z s₂) := by
   obtain ⟨i₀, hEq⟩ := (adjacentDatasets_iff _ _).mp hAdj
@@ -448,21 +458,27 @@ variable {Z Y : Type*} [MeasurableSpace Z] [MeasurableSpace Y] {n : ℕ}
 private noncomputable def consKernel (κ : Kernel (Fin (n + 1) → Z) Y) :
     Kernel (Z × (Fin n → Z)) Y :=
   κ.comap (fun p ↦ Fin.cons p.1 p.2) measurable_id.comp_finCons
+
 private instance instIsMarkovKernelConsKernel (κ : Kernel (Fin (n + 1) → Z) Y) [IsMarkovKernel κ] :
     IsMarkovKernel (consKernel κ) := by unfold consKernel; infer_instance
+
 private noncomputable def headAvgKernel (μ₀ : Measure Z) (κ : Kernel (Fin (n + 1) → Z) Y) :
     Kernel (Fin n → Z) Y := consKernel κ ∘ₖ (Kernel.const (Fin n → Z) μ₀ ×ₖ Kernel.id)
+
 private instance instIsMarkovKernelHeadAvgKernel (μ₀ : Measure Z) [IsProbabilityMeasure μ₀]
     (κ : Kernel (Fin (n + 1) → Z) Y) [IsMarkovKernel κ] :
     IsMarkovKernel (headAvgKernel μ₀ κ) := by unfold headAvgKernel; infer_instance
+
 private lemma headAvgKernel_apply (μ₀ : Measure Z) [IsProbabilityMeasure μ₀]
     (κ : Kernel (Fin (n + 1) → Z) Y) (s : Fin n → Z) {B : Set Y}
     (hB : MeasurableSet B) : headAvgKernel μ₀ κ s B = ∫⁻ z, κ (Fin.cons z s) B ∂μ₀ := by
   rw [headAvgKernel, Kernel.comp_apply' _ _ _ hB,
     Kernel.lintegral_prod_id ((consKernel κ).measurable_coe hB) (Kernel.const _ μ₀) s]; rfl
+
 private noncomputable def headSliceKernel (μ' : Fin n → Measure Z)
     (κ : Kernel (Fin (n + 1) → Z) Y) : Kernel Z ((Fin n → Z) × Y) :=
   Kernel.const Z (Measure.pi μ') ⊗ₖ consKernel κ
+
 private instance instIsMarkovKernelHeadSliceKernel (μ' : Fin n → Measure Z)
     [∀ i, IsProbabilityMeasure (μ' i)] (κ : Kernel (Fin (n + 1) → Z) Y) [IsMarkovKernel κ] :
     IsMarkovKernel (headSliceKernel μ' κ) := by unfold headSliceKernel; infer_instance

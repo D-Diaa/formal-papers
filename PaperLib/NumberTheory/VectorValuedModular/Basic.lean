@@ -93,6 +93,7 @@ instance instFunLike : FunLike (VectorValuedModularForm ρ k) ℍ V where
   coe_injective F G h := by cases F; cases G; congr
 
 @[simp, grind =] theorem toFun_eq_coe (F : VectorValuedModularForm ρ k) : F.toFun = ⇑F := by rfl
+
 @[simp, grind =] theorem coe_mk (f : ℍ → V)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ ℓ : Module.Dual ℂ V, MDiff (fun τ ↦ ℓ (f τ)))
@@ -107,12 +108,15 @@ instance instFunLike : FunLike (VectorValuedModularForm ρ k) ℍ V where
 @[simp, grind =] theorem apply_mapGL_smul (F : VectorValuedModularForm ρ k) (M : SL(2, ℤ))
     (τ : ℍ) : F ((mapGL ℝ M) • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (F τ) :=
   F.slash_action_eq' M τ
+
 /-- Equivariance of a vector-valued modular form under the Möbius action of `SL(2, ℤ)`. -/
 @[grind =] theorem apply_smul (F : VectorValuedModularForm ρ k) (M : SL(2, ℤ)) (τ : ℍ) :
     F (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (F τ) := F.slash_action_eq' M τ
+
 /-- Every dual pairing `τ ↦ ℓ (F τ)` is holomorphic on `ℍ`. -/
 theorem holo (F : VectorValuedModularForm ρ k) (ℓ : Module.Dual ℂ V) : MDiff (fun τ ↦ ℓ (F τ)) :=
   F.holo' ℓ
+
 /-- Every dual pairing `τ ↦ ℓ (F τ)` is bounded at `i∞`. -/
 theorem bdd_at_infty (F : VectorValuedModularForm ρ k) (ℓ : Module.Dual ℂ V) :
     UpperHalfPlane.IsBoundedAtImInfty (fun τ ↦ ℓ (F τ)) := F.bdd_at_infty' ℓ
@@ -123,6 +127,7 @@ theorem bdd_at_infty (F : VectorValuedModularForm ρ k) (ℓ : Module.Dual ℂ V
   ext τ
   rw [SL_slash_apply, F.apply_smul, map_smul, smul_eq_mul, LinearMap.comp_apply, mul_right_comm,
     ← zpow_add₀ (UpperHalfPlane.denom_ne_zero M τ), add_neg_cancel, zpow_zero, one_mul]
+
 /-- Slashing a dual component `τ ↦ ℓ (F τ)` by `mapGL ℝ M` pulls `ℓ` back along `ρ M`. -/
 @[simp] theorem slash_mapGL_comp_dual (F : VectorValuedModularForm ρ k) (ℓ : Module.Dual ℂ V)
     (M : SL(2, ℤ)) : ((fun τ ↦ ℓ (F τ)) ∣[k] mapGL ℝ M) = fun τ ↦ (ℓ.comp (ρ M)) (F τ) :=
@@ -133,8 +138,10 @@ instance instZero : Zero (VectorValuedModularForm ρ k) where
   zero := ⟨0, fun _ _ ↦ by simp,
     fun ℓ ↦ (funext fun _ : ℍ ↦ (map_zero ℓ).symm) ▸ mdifferentiable_const,
     fun ℓ ↦ (funext fun _ : ℍ ↦ (map_zero ℓ).symm) ▸ UpperHalfPlane.zero_form_isBoundedAtImInfty⟩
+
 /-- Default inhabited instance via `0`. -/
 instance instInhabited : Inhabited (VectorValuedModularForm ρ k) := ⟨0⟩
+
 /-- Pointwise addition of vector-valued modular forms. -/
 instance instAdd : Add (VectorValuedModularForm ρ k) where
   add F G := ⟨⇑F + ⇑G,
@@ -142,11 +149,13 @@ instance instAdd : Add (VectorValuedModularForm ρ k) where
     fun ℓ ↦ (funext fun τ ↦ (map_add ℓ (F τ) (G τ)).symm) ▸ (F.holo ℓ).add (G.holo ℓ),
     fun ℓ ↦ (funext fun τ ↦ (map_add ℓ (F τ) (G τ)).symm) ▸
       (F.bdd_at_infty ℓ).add (G.bdd_at_infty ℓ)⟩
+
 /-- Pointwise negation of vector-valued modular forms. -/
 instance instNeg : Neg (VectorValuedModularForm ρ k) where
   neg F := ⟨-⇑F, fun M τ ↦ by simp only [Pi.neg_apply, F.apply_smul, map_neg, smul_neg],
     fun ℓ ↦ (funext fun τ ↦ (map_neg ℓ (F τ)).symm) ▸ (F.holo ℓ).neg,
     fun ℓ ↦ (funext fun τ ↦ (map_neg ℓ (F τ)).symm) ▸ (F.bdd_at_infty ℓ).neg⟩
+
 /-- Pointwise subtraction of vector-valued modular forms. -/
 instance instSub : Sub (VectorValuedModularForm ρ k) where
   sub F G := ⟨⇑F - ⇑G,
@@ -155,6 +164,7 @@ instance instSub : Sub (VectorValuedModularForm ρ k) where
     fun ℓ ↦ (show (fun τ ↦ ℓ (F τ) + -ℓ (G τ)) = fun τ ↦ ℓ ((⇑F - ⇑G) τ) from
       funext fun τ ↦ by simp [Pi.sub_apply, sub_eq_add_neg]) ▸
       (F.bdd_at_infty ℓ).add (G.bdd_at_infty ℓ).neg⟩
+
 /-- Pointwise scalar multiplication of vector-valued modular forms. -/
 instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V] :
     SMul α (VectorValuedModularForm ρ k) where
@@ -170,12 +180,16 @@ instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V
       (F.bdd_at_infty ℓ).smul (c • (1 : ℂ))⟩
 
 @[simp, grind =] theorem zero_apply (τ : ℍ) : (0 : VectorValuedModularForm ρ k) τ = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (F G : VectorValuedModularForm ρ k) (τ : ℍ) :
     (F + G) τ = F τ + G τ := by rfl
+
 @[simp, grind =] theorem neg_apply (F : VectorValuedModularForm ρ k) (τ : ℍ) :
     (-F) τ = -F τ := by rfl
+
 @[simp, grind =] theorem sub_apply (F G : VectorValuedModularForm ρ k) (τ : ℍ) :
     (F - G) τ = F τ - G τ := by rfl
+
 @[simp, grind =] theorem smul_apply {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V]
     (c : α) (F : VectorValuedModularForm ρ k) (τ : ℍ) : (c • F) τ = c • F τ := by rfl
 
@@ -183,10 +197,12 @@ instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V
 instance instAddCommGroup : AddCommGroup (VectorValuedModularForm ρ k) :=
   DFunLike.coe_injective.addCommGroup _ (by rfl) (fun _ _ ↦ by rfl) (fun _ ↦ by rfl)
     (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 /-- Complex vector space structure on `VectorValuedModularForm ρ k`. -/
 instance instModule : Module ℂ (VectorValuedModularForm ρ k) :=
   DFunLike.coe_injective.module ℂ
     { toFun := DFunLike.coe, map_zero' := by rfl, map_add' := fun _ _ ↦ by rfl } fun _ _ ↦ by rfl
+
 @[simp, grind =] theorem sum_apply {ι : Type*} (s : Finset ι)
     (F : ι → VectorValuedModularForm ρ k) (τ : ℍ) : (∑ i ∈ s, F i) τ = ∑ i ∈ s, F i τ := by
   classical
@@ -203,6 +219,7 @@ instance instFunLike : FunLike (VectorValuedCuspForm ρ k) ℍ V where
   coe_injective F G h := by cases F; cases G; congr
 
 @[simp, grind =] theorem toFun_eq_coe (F : VectorValuedCuspForm ρ k) : F.toFun = ⇑F := by rfl
+
 @[simp, grind =] theorem coe_mk (f : ℍ → V)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ ℓ : Module.Dual ℂ V, MDiff (fun τ ↦ ℓ (f τ)))
@@ -216,12 +233,15 @@ instance instFunLike : FunLike (VectorValuedCuspForm ρ k) ℍ V where
 /-- Equivariance of a vector-valued cusp form under `mapGL ℝ M` on `ℍ`. -/
 @[simp, grind =] theorem apply_mapGL_smul (F : VectorValuedCuspForm ρ k) (M : SL(2, ℤ)) (τ : ℍ) :
     F ((mapGL ℝ M) • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (F τ) := F.slash_action_eq' M τ
+
 /-- Equivariance of a vector-valued cusp form under the Möbius action of `SL(2, ℤ)`. -/
 @[grind =] theorem apply_smul (F : VectorValuedCuspForm ρ k) (M : SL(2, ℤ)) (τ : ℍ) :
     F (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (F τ) := F.slash_action_eq' M τ
+
 /-- Every dual pairing `τ ↦ ℓ (F τ)` is holomorphic on `ℍ`. -/
 theorem holo (F : VectorValuedCuspForm ρ k) (ℓ : Module.Dual ℂ V) : MDiff (fun τ ↦ ℓ (F τ)) :=
   F.holo' ℓ
+
 /-- Every dual pairing `τ ↦ ℓ (F τ)` vanishes at `i∞`. -/
 theorem zero_at_infty (F : VectorValuedCuspForm ρ k) (ℓ : Module.Dual ℂ V) :
     UpperHalfPlane.IsZeroAtImInfty (fun τ ↦ ℓ (F τ)) := F.zero_at_infty' ℓ
@@ -229,11 +249,14 @@ theorem zero_at_infty (F : VectorValuedCuspForm ρ k) (ℓ : Module.Dual ℂ V) 
 /-- Forgetful coercion of a vector-valued cusp form to a vector-valued modular form. -/
 def toModularForm (F : VectorValuedCuspForm ρ k) : VectorValuedModularForm ρ k :=
   ⟨F, F.slash_action_eq', F.holo', fun ℓ ↦ (F.zero_at_infty ℓ).isBoundedAtImInfty⟩
+
 theorem toModularForm_def (F : VectorValuedCuspForm ρ k) :
     F.toModularForm =
       ⟨F, F.slash_action_eq', F.holo', fun ℓ ↦ (F.zero_at_infty ℓ).isBoundedAtImInfty⟩ := by rfl
+
 @[simp, grind =] theorem toModularForm_apply (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     F.toModularForm τ = F τ := by rfl
+
 /-- The forgetful inclusion `VectorValuedCuspForm.toModularForm` is injective. -/
 theorem toModularForm_injective :
     Function.Injective (toModularForm (V := V) (ρ := ρ) (k := k)) :=
@@ -244,6 +267,7 @@ theorem toModularForm_injective :
 @[simp] theorem slash_comp_dual (F : VectorValuedCuspForm ρ k) (ℓ : Module.Dual ℂ V)
     (M : SL(2, ℤ)) : ((fun τ ↦ ℓ (F τ)) ∣[k] M) = fun τ ↦ (ℓ.comp (ρ M)) (F τ) :=
   F.toModularForm.slash_comp_dual ℓ M
+
 /-- Slashing a dual component `τ ↦ ℓ (F τ)` of a cusp form by `mapGL ℝ M` pulls `ℓ` back along
 `ρ M`. -/
 @[simp] theorem slash_mapGL_comp_dual (F : VectorValuedCuspForm ρ k) (ℓ : Module.Dual ℂ V)
@@ -255,8 +279,10 @@ instance instZero : Zero (VectorValuedCuspForm ρ k) where
   zero := ⟨0, fun _ _ ↦ by simp,
     fun ℓ ↦ (funext fun _ : ℍ ↦ (map_zero ℓ).symm) ▸ mdifferentiable_const,
     fun ℓ ↦ (funext fun _ : ℍ ↦ (map_zero ℓ).symm) ▸ Filter.zero_zeroAtFilter _⟩
+
 /-- Default inhabited instance via `0`. -/
 instance instInhabited : Inhabited (VectorValuedCuspForm ρ k) := ⟨0⟩
+
 /-- Pointwise addition of vector-valued cusp forms. -/
 instance instAdd : Add (VectorValuedCuspForm ρ k) where
   add F G := ⟨⇑F + ⇑G,
@@ -264,11 +290,13 @@ instance instAdd : Add (VectorValuedCuspForm ρ k) where
     fun ℓ ↦ (funext fun τ ↦ (map_add ℓ (F τ) (G τ)).symm) ▸ (F.holo ℓ).add (G.holo ℓ),
     fun ℓ ↦ (funext fun τ ↦ (map_add ℓ (F τ) (G τ)).symm) ▸
       (F.zero_at_infty ℓ).add (G.zero_at_infty ℓ)⟩
+
 /-- Pointwise negation of vector-valued cusp forms. -/
 instance instNeg : Neg (VectorValuedCuspForm ρ k) where
   neg F := ⟨-⇑F, fun M τ ↦ by simp only [Pi.neg_apply, F.apply_smul, map_neg, smul_neg],
     fun ℓ ↦ (funext fun τ ↦ (map_neg ℓ (F τ)).symm) ▸ (F.holo ℓ).neg,
     fun ℓ ↦ (funext fun τ ↦ (map_neg ℓ (F τ)).symm) ▸ (F.zero_at_infty ℓ).neg⟩
+
 /-- Pointwise subtraction of vector-valued cusp forms. -/
 instance instSub : Sub (VectorValuedCuspForm ρ k) where
   sub F G := ⟨⇑F - ⇑G,
@@ -277,6 +305,7 @@ instance instSub : Sub (VectorValuedCuspForm ρ k) where
     fun ℓ ↦ (show (fun τ ↦ ℓ (F τ) + -ℓ (G τ)) = fun τ ↦ ℓ ((⇑F - ⇑G) τ) from
       funext fun τ ↦ by simp [Pi.sub_apply, sub_eq_add_neg]) ▸
       (F.zero_at_infty ℓ).add (G.zero_at_infty ℓ).neg⟩
+
 /-- Pointwise scalar multiplication of vector-valued cusp forms. -/
 instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V] :
     SMul α (VectorValuedCuspForm ρ k) where
@@ -292,12 +321,16 @@ instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V
       (F.zero_at_infty ℓ).smul (c • (1 : ℂ))⟩
 
 @[simp, grind =] theorem zero_apply (τ : ℍ) : (0 : VectorValuedCuspForm ρ k) τ = 0 := by rfl
+
 @[simp, grind =] theorem add_apply (F G : VectorValuedCuspForm ρ k) (τ : ℍ) :
     (F + G) τ = F τ + G τ := by rfl
+
 @[simp, grind =] theorem neg_apply (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     (-F) τ = -F τ := by rfl
+
 @[simp, grind =] theorem sub_apply (F G : VectorValuedCuspForm ρ k) (τ : ℍ) :
     (F - G) τ = F τ - G τ := by rfl
+
 @[simp, grind =] theorem smul_apply {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V]
     (c : α) (F : VectorValuedCuspForm ρ k) (τ : ℍ) : (c • F) τ = c • F τ := by rfl
 
@@ -305,10 +338,12 @@ instance instSMul {α : Type*} [SMul α ℂ] [SMul α V] [IsScalarTower α ℂ V
 instance instAddCommGroup : AddCommGroup (VectorValuedCuspForm ρ k) :=
   DFunLike.coe_injective.addCommGroup _ (by rfl) (fun _ _ ↦ by rfl) (fun _ ↦ by rfl)
     (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 /-- Complex vector space structure on `VectorValuedCuspForm ρ k`. -/
 instance instModule : Module ℂ (VectorValuedCuspForm ρ k) :=
   DFunLike.coe_injective.module ℂ
     { toFun := DFunLike.coe, map_zero' := by rfl, map_add' := fun _ _ ↦ by rfl } fun _ _ ↦ by rfl
+
 @[simp, grind =] theorem sum_apply {ι : Type*} (s : Finset ι)
     (F : ι → VectorValuedCuspForm ρ k) (τ : ℍ) : (∑ i ∈ s, F i) τ = ∑ i ∈ s, F i τ := by
   classical
@@ -319,10 +354,13 @@ def toModularFormₗ : VectorValuedCuspForm ρ k →ₗ[ℂ] VectorValuedModular
   toFun := toModularForm
   map_add' _ _ := by ext τ; rfl
   map_smul' _ _ := by ext τ; rfl
+
 theorem toModularFormₗ_def :
     (toModularFormₗ (V := V) (ρ := ρ) (k := k)).toFun = toModularForm := by rfl
+
 @[simp, grind =] theorem toModularFormₗ_apply (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     toModularFormₗ F τ = F τ := by rfl
+
 /-- The `ℂ`-linear inclusion `VectorValuedCuspForm.toModularFormₗ` is injective. -/
 theorem toModularFormₗ_injective :
     Function.Injective (toModularFormₗ (V := V) (ρ := ρ) (k := k)) := toModularForm_injective
@@ -379,11 +417,13 @@ def VectorValuedModularForm.ofPi (f : ℍ → ι → ℂ)
     (hb : ∀ i : ι, UpperHalfPlane.IsBoundedAtImInfty (fun τ ↦ f τ i)) :
     VectorValuedModularForm ρ k :=
   ⟨f, hs, forall_dual_mdiff_iff.mpr hh, forall_dual_isBoundedAtImInfty_iff.mpr hb⟩
+
 theorem VectorValuedModularForm.ofPi_def (f : ℍ → ι → ℂ)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ i : ι, MDiff (fun τ ↦ f τ i))
     (hb : ∀ i : ι, UpperHalfPlane.IsBoundedAtImInfty (fun τ ↦ f τ i)) :
     ⇑(VectorValuedModularForm.ofPi f hs hh hb) = f := by rfl
+
 @[simp, grind =] theorem VectorValuedModularForm.ofPi_apply (f : ℍ → ι → ℂ)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ i : ι, MDiff (fun τ ↦ f τ i))
@@ -397,11 +437,13 @@ def VectorValuedCuspForm.ofPi (f : ℍ → ι → ℂ)
     (hz : ∀ i : ι, UpperHalfPlane.IsZeroAtImInfty (fun τ ↦ f τ i)) :
     VectorValuedCuspForm ρ k :=
   ⟨f, hs, forall_dual_mdiff_iff.mpr hh, forall_dual_isZeroAtImInfty_iff.mpr hz⟩
+
 theorem VectorValuedCuspForm.ofPi_def (f : ℍ → ι → ℂ)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ i : ι, MDiff (fun τ ↦ f τ i))
     (hz : ∀ i : ι, UpperHalfPlane.IsZeroAtImInfty (fun τ ↦ f τ i)) :
     ⇑(VectorValuedCuspForm.ofPi f hs hh hz) = f := by rfl
+
 @[simp, grind =] theorem VectorValuedCuspForm.ofPi_apply (f : ℍ → ι → ℂ)
     (hs : ∀ (M : SL(2, ℤ)) (τ : ℍ), f (M • τ) = (UpperHalfPlane.denom M τ ^ k) • ρ M (f τ))
     (hh : ∀ i : ι, MDiff (fun τ ↦ f τ i))
@@ -419,6 +461,7 @@ private lemma symm_intertwining (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap) (M : SL(2, ℤ)) :
     e.symm.toLinearMap ∘ₗ ρ' M = ρ M ∘ₗ e.symm.toLinearMap := by
   ext w; exact e.injective (by simpa using (LinearMap.congr_fun (he M) (e.symm w)).symm)
+
 /-- Equivariant `ℂ`-linear map `f : V →ₗ[ℂ] W` induced on `VectorValuedModularForm`. -/
 def VectorValuedModularForm.mapₗ (f : V →ₗ[ℂ] W)
     (hf : ∀ M : SL(2, ℤ), f ∘ₗ ρ M = ρ' M ∘ₗ f) :
@@ -428,9 +471,11 @@ def VectorValuedModularForm.mapₗ (f : V →ₗ[ℂ] W)
     fun ℓ ↦ F.holo (ℓ.comp f), fun ℓ ↦ F.bdd_at_infty (ℓ.comp f)⟩
   map_add' F G := by ext τ; exact map_add f (F τ) (G τ)
   map_smul' c F := by ext τ; exact map_smul f c (F τ)
+
 theorem VectorValuedModularForm.mapₗ_def (f : V →ₗ[ℂ] W)
     (hf : ∀ M : SL(2, ℤ), f ∘ₗ ρ M = ρ' M ∘ₗ f) (F : VectorValuedModularForm ρ k) :
     ⇑(VectorValuedModularForm.mapₗ f hf F) = fun τ ↦ f (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedModularForm.mapₗ_apply (f : V →ₗ[ℂ] W)
     (hf : ∀ M : SL(2, ℤ), f ∘ₗ ρ M = ρ' M ∘ₗ f) (F : VectorValuedModularForm ρ k) (τ : ℍ) :
     VectorValuedModularForm.mapₗ f hf F τ = f (F τ) := by rfl
@@ -443,14 +488,17 @@ def VectorValuedModularForm.mapLinearEquiv (e : V ≃ₗ[ℂ] W)
   invFun := VectorValuedModularForm.mapₗ e.symm.toLinearMap (symm_intertwining e he)
   left_inv _ := by ext τ; exact e.symm_apply_apply _
   right_inv _ := by ext τ; exact e.apply_symm_apply _
+
 theorem VectorValuedModularForm.mapLinearEquiv_def (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedModularForm ρ k) :
     ⇑(VectorValuedModularForm.mapLinearEquiv e he F) = fun τ ↦ e (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedModularForm.mapLinearEquiv_apply (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedModularForm ρ k) (τ : ℍ) :
     VectorValuedModularForm.mapLinearEquiv e he F τ = e (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedModularForm.mapLinearEquiv_symm_apply (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedModularForm ρ' k) (τ : ℍ) :
@@ -465,9 +513,11 @@ def VectorValuedCuspForm.mapₗ (f : V →ₗ[ℂ] W)
     fun ℓ ↦ F.holo (ℓ.comp f), fun ℓ ↦ F.zero_at_infty (ℓ.comp f)⟩
   map_add' F G := by ext τ; exact map_add f (F τ) (G τ)
   map_smul' c F := by ext τ; exact map_smul f c (F τ)
+
 theorem VectorValuedCuspForm.mapₗ_def (f : V →ₗ[ℂ] W)
     (hf : ∀ M : SL(2, ℤ), f ∘ₗ ρ M = ρ' M ∘ₗ f) (F : VectorValuedCuspForm ρ k) :
     ⇑(VectorValuedCuspForm.mapₗ f hf F) = fun τ ↦ f (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedCuspForm.mapₗ_apply (f : V →ₗ[ℂ] W)
     (hf : ∀ M : SL(2, ℤ), f ∘ₗ ρ M = ρ' M ∘ₗ f) (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     VectorValuedCuspForm.mapₗ f hf F τ = f (F τ) := by rfl
@@ -480,14 +530,17 @@ def VectorValuedCuspForm.mapLinearEquiv (e : V ≃ₗ[ℂ] W)
   invFun := VectorValuedCuspForm.mapₗ e.symm.toLinearMap (symm_intertwining e he)
   left_inv _ := by ext τ; exact e.symm_apply_apply _
   right_inv _ := by ext τ; exact e.apply_symm_apply _
+
 theorem VectorValuedCuspForm.mapLinearEquiv_def (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedCuspForm ρ k) :
     ⇑(VectorValuedCuspForm.mapLinearEquiv e he F) = fun τ ↦ e (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedCuspForm.mapLinearEquiv_apply (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     VectorValuedCuspForm.mapLinearEquiv e he F τ = e (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedCuspForm.mapLinearEquiv_symm_apply (e : V ≃ₗ[ℂ] W)
     (he : ∀ M : SL(2, ℤ), e.toLinearMap ∘ₗ ρ M = ρ' M ∘ₗ e.toLinearMap)
     (F : VectorValuedCuspForm ρ' k) (τ : ℍ) :
@@ -498,6 +551,7 @@ section ScalarLevelOne
 variable {k : ℤ}
 private lemma dual_complex_eq_mul (ℓ : Module.Dual ℂ ℂ) (z : ℂ) : ℓ z = ℓ 1 * z := by
   simpa [mul_comm] using ℓ.map_smul z 1
+
 /-- Canonical `ℂ`-linear equivalence `VectorValuedModularForm 1 k ≃ₗ[ℂ] ModularForm 𝒮ℒ k`. -/
 def vectorValuedModularFormOneEquiv :
     VectorValuedModularForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k ≃ₗ[ℂ] ModularForm 𝒮ℒ k where
@@ -517,14 +571,18 @@ def vectorValuedModularFormOneEquiv :
   right_inv _ := by ext τ; rfl
   map_add' _ _ := by ext τ; rfl
   map_smul' _ _ := by ext τ; rfl
+
 theorem vectorValuedModularFormOneEquiv_def
     (F : VectorValuedModularForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k) :
     ⇑(vectorValuedModularFormOneEquiv F) = ⇑F := by rfl
+
 @[simp, grind =] theorem vectorValuedModularFormOneEquiv_apply
     (F : VectorValuedModularForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k) (τ : ℍ) :
     vectorValuedModularFormOneEquiv F τ = F τ := by rfl
+
 @[simp, grind =] theorem vectorValuedModularFormOneEquiv_symm_apply (f : ModularForm 𝒮ℒ k) (τ : ℍ) :
     vectorValuedModularFormOneEquiv.symm f τ = f τ := by rfl
+
 /-- Canonical `ℂ`-linear equivalence `VectorValuedCuspForm 1 k ≃ₗ[ℂ] CuspForm 𝒮ℒ k`. -/
 def vectorValuedCuspFormOneEquiv :
     VectorValuedCuspForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k ≃ₗ[ℂ] CuspForm 𝒮ℒ k where
@@ -544,12 +602,15 @@ def vectorValuedCuspFormOneEquiv :
   right_inv _ := by ext τ; rfl
   map_add' _ _ := by ext τ; rfl
   map_smul' _ _ := by ext τ; rfl
+
 theorem vectorValuedCuspFormOneEquiv_def
     (F : VectorValuedCuspForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k) :
     ⇑(vectorValuedCuspFormOneEquiv F) = ⇑F := by rfl
+
 @[simp, grind =] theorem vectorValuedCuspFormOneEquiv_apply
     (F : VectorValuedCuspForm (1 : SL(2, ℤ) →* Module.End ℂ ℂ) k) (τ : ℍ) :
     vectorValuedCuspFormOneEquiv F τ = F τ := by rfl
+
 @[simp, grind =] theorem vectorValuedCuspFormOneEquiv_symm_apply (f : CuspForm 𝒮ℒ k) (τ : ℍ) :
     vectorValuedCuspFormOneEquiv.symm f τ = f τ := by rfl
 end ScalarLevelOne
@@ -565,6 +626,7 @@ private def quotientKerToRange (ρ : SL(2, ℤ) →* Module.End ℂ V) :
       ρ a = ρ a * 1 := (mul_one _).symm
       _ = ρ a * ρ (a⁻¹ * b) := by rw [MonoidHom.mem_ker.mp hker]
       _ = ρ b := by rw [← map_mul, mul_inv_cancel_left]
+
 private lemma quotientKerToRange_bijective (ρ : SL(2, ℤ) →* Module.End ℂ V) :
     Function.Bijective (quotientKerToRange ρ) := by
   refine ⟨?_, fun ⟨y, g, hg⟩ ↦ ⟨⟦g⟧, Subtype.ext hg⟩⟩
@@ -578,6 +640,7 @@ theorem finiteIndex_ker_of_finite_range (hfin : (Set.range ρ).Finite) : ρ.ker.
   have : Finite (SL(2, ℤ) ⧸ ρ.ker) :=
     Finite.of_injective (quotientKerToRange ρ) (quotientKerToRange_bijective ρ).1
   exact Subgroup.finiteIndex_of_finite_quotient
+
 /-- The kernel `ρ.ker` has finite index in `SL(2, ℤ)` if and only if `ρ` has finite image. -/
 theorem ker_finiteIndex_iff_finite_range : ρ.ker.FiniteIndex ↔ (Set.range ρ).Finite := by
   refine ⟨fun _ ↦ ?_, finiteIndex_ker_of_finite_range⟩
@@ -585,6 +648,7 @@ theorem ker_finiteIndex_iff_finite_range : ρ.ker.FiniteIndex ↔ (Set.range ρ)
   have : Finite (Set.range ρ) :=
     Finite.of_surjective (quotientKerToRange ρ) (quotientKerToRange_bijective ρ).2
   exact Set.toFinite (Set.range ρ)
+
 /-- Typeclass instance witnessing `ρ.ker.FiniteIndex` whenever `Set.range ρ` is `Finite`. -/
 instance instFiniteIndexKer [Finite (Set.range ρ)] : ρ.ker.FiniteIndex :=
   finiteIndex_ker_of_finite_range (Set.toFinite (Set.range ρ))
@@ -599,8 +663,10 @@ def VectorValuedModularForm.dualComponent (ℓ : Module.Dual ℂ V)
   bdd_at_cusps' hc :=
     (OnePoint.isBoundedAt_iff_forall_SL2Z (hc.mono (Subgroup.map_le_range (mapGL ℝ) ρ.ker))).mpr
       fun M _ ↦ F.slash_comp_dual ℓ M ▸ F.bdd_at_infty (ℓ.comp (ρ M))
+
 theorem VectorValuedModularForm.dualComponent_def (ℓ : Module.Dual ℂ V)
     (F : VectorValuedModularForm ρ k) : ⇑(F.dualComponent ℓ) = fun τ ↦ ℓ (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedModularForm.dualComponent_apply (ℓ : Module.Dual ℂ V)
     (F : VectorValuedModularForm ρ k) (τ : ℍ) : F.dualComponent ℓ τ = ℓ (F τ) := by rfl
 
@@ -614,8 +680,10 @@ def VectorValuedCuspForm.dualComponent (ℓ : Module.Dual ℂ V)
   zero_at_cusps' hc :=
     (OnePoint.isZeroAt_iff_forall_SL2Z (hc.mono (Subgroup.map_le_range (mapGL ℝ) ρ.ker))).mpr
       fun M _ ↦ F.slash_comp_dual ℓ M ▸ F.zero_at_infty (ℓ.comp (ρ M))
+
 theorem VectorValuedCuspForm.dualComponent_def (ℓ : Module.Dual ℂ V)
     (F : VectorValuedCuspForm ρ k) : ⇑(F.dualComponent ℓ) = fun τ ↦ ℓ (F τ) := by rfl
+
 @[simp, grind =] theorem VectorValuedCuspForm.dualComponent_apply (ℓ : Module.Dual ℂ V)
     (F : VectorValuedCuspForm ρ k) (τ : ℍ) : F.dualComponent ℓ τ = ℓ (F τ) := by rfl
 
@@ -634,6 +702,7 @@ theorem finiteDimensional_vectorValuedModularForm [FiniteDimensional ℂ V]
   refine FiniteDimensional.of_injective Φ fun F G hFG ↦ ?_
   ext τ; exact b.ext_elem fun i ↦ by
     simpa [Φ, Module.Basis.coord_apply] using DFunLike.congr_fun (congr_fun hFG i) τ
+
 /-- Finite-dimensionality of `VectorValuedCuspForm ρ k` for finite-image `ρ` and
 finite-dimensional `V`. -/
 theorem finiteDimensional_vectorValuedCuspForm [FiniteDimensional ℂ V]
@@ -641,10 +710,12 @@ theorem finiteDimensional_vectorValuedCuspForm [FiniteDimensional ℂ V]
   have := finiteDimensional_vectorValuedModularForm (k := k) hfin
   exact FiniteDimensional.of_injective VectorValuedCuspForm.toModularFormₗ
     VectorValuedCuspForm.toModularFormₗ_injective
+
 /-- Finite-dimensionality instance for `VectorValuedModularForm ρ k`. -/
 instance instFiniteDimensionalVectorValuedModularForm [FiniteDimensional ℂ V]
     [Finite (Set.range ρ)] : FiniteDimensional ℂ (VectorValuedModularForm ρ k) :=
   finiteDimensional_vectorValuedModularForm (Set.toFinite (Set.range ρ))
+
 /-- Finite-dimensionality instance for `VectorValuedCuspForm ρ k`. -/
 instance instFiniteDimensionalVectorValuedCuspForm [FiniteDimensional ℂ V]
     [Finite (Set.range ρ)] : FiniteDimensional ℂ (VectorValuedCuspForm ρ k) :=
@@ -661,11 +732,13 @@ variable {ρ : SL(2, ℤ) →* Module.End ℂ V} {k : ℤ}
 theorem eq_zero_of_forall_dual_eq_zero {v : V} (h : ∀ ℓ : Module.Dual ℂ V, ℓ v = 0) : v = 0 := by
   let b := Module.Basis.ofVectorSpace ℂ V
   exact b.ext_elem fun i ↦ by simpa [Module.Basis.coord_apply] using h (b.coord i)
+
 /-- Two vector-valued modular forms coincide if all of their dual pairings agree pointwise. -/
 theorem VectorValuedModularForm.ext_dual {F G : VectorValuedModularForm ρ k}
     (h : ∀ (ℓ : Module.Dual ℂ V) (τ : ℍ), ℓ (F τ) = ℓ (G τ)) : F = G :=
   VectorValuedModularForm.ext fun τ ↦ sub_eq_zero.mp <| eq_zero_of_forall_dual_eq_zero fun ℓ ↦ by
     rw [map_sub, sub_eq_zero]; exact h ℓ τ
+
 /-- Two vector-valued cusp forms coincide if all of their dual pairings agree pointwise. -/
 theorem VectorValuedCuspForm.ext_dual {F G : VectorValuedCuspForm ρ k}
     (h : ∀ (ℓ : Module.Dual ℂ V) (τ : ℍ), ℓ (F τ) = ℓ (G τ)) : F = G :=
@@ -678,14 +751,17 @@ theorem VectorValuedModularForm.eq_zero_of_neg_weight (hfin : (Set.range ρ).Fin
   refine VectorValuedModularForm.ext_dual fun ℓ τ ↦ ?_
   have hzero : F.dualComponent ℓ = 0 := ModularForm.isZero_of_neg_weight hk (F.dualComponent ℓ)
   simpa using DFunLike.congr_fun hzero τ
+
 /-- For finite-image `ρ` and `k < 0`, `VectorValuedModularForm ρ k` is a subsingleton. -/
 theorem subsingleton_vectorValuedModularForm_of_neg (hfin : (Set.range ρ).Finite) (hk : k < 0) :
     Subsingleton (VectorValuedModularForm ρ k) :=
   ⟨fun F G ↦ by rw [F.eq_zero_of_neg_weight hfin hk, G.eq_zero_of_neg_weight hfin hk]⟩
+
 /-- Every negative-weight vector-valued cusp form for a finite-image representation vanishes. -/
 theorem VectorValuedCuspForm.eq_zero_of_neg_weight (hfin : (Set.range ρ).Finite) (hk : k < 0)
     (F : VectorValuedCuspForm ρ k) : F = 0 :=
   VectorValuedCuspForm.toModularForm_injective (F.toModularForm.eq_zero_of_neg_weight hfin hk)
+
 /-- For finite-image `ρ` and `k < 0`, `VectorValuedCuspForm ρ k` is a subsingleton. -/
 theorem subsingleton_vectorValuedCuspForm_of_neg (hfin : (Set.range ρ).Finite) (hk : k < 0) :
     Subsingleton (VectorValuedCuspForm ρ k) :=
@@ -699,6 +775,7 @@ theorem VectorValuedModularForm.apply_eq_of_weight_zero (hfin : (Set.range ρ).F
   obtain ⟨c, hc⟩ := ModularForm.eq_const_of_weight_zero (F.dualComponent ℓ)
   rw [map_sub, show ℓ (F τ₁) = c from congr_fun hc τ₁, show ℓ (F τ₂) = c from congr_fun hc τ₂,
     sub_self]
+
 /-- Values of weight-`0` vector-valued modular forms for finite-image `ρ` lie in
 `Representation.invariants ρ`. -/
 theorem VectorValuedModularForm.apply_mem_invariants_of_weight_zero (hfin : (Set.range ρ).Finite)
@@ -706,6 +783,7 @@ theorem VectorValuedModularForm.apply_mem_invariants_of_weight_zero (hfin : (Set
   Representation.mem_invariants _ _ |>.mpr fun M ↦ by
     have hsmul := F.apply_smul M τ
     rw [zpow_zero, one_smul, F.apply_eq_of_weight_zero hfin (M • τ) τ] at hsmul; exact hsmul.symm
+
 private def constWeightZero (v : Representation.invariants ρ) : VectorValuedModularForm ρ 0 :=
   ⟨fun _ ↦ (v : V), fun M _ ↦ by have hv : ρ M (v : V) = (v : V) := v.2 M; simp [hv],
     fun _ ↦ mdifferentiable_const,
@@ -721,17 +799,21 @@ def vectorValuedModularFormZeroEquiv (hfin : (Set.range ρ).Finite) :
   right_inv _ := by ext1; rfl
   map_add' _ _ := by ext1; rfl
   map_smul' _ _ := by ext1; rfl
+
 theorem vectorValuedModularFormZeroEquiv_def (hfin : (Set.range ρ).Finite)
     (F : VectorValuedModularForm ρ 0) :
     (vectorValuedModularFormZeroEquiv hfin F : V) = F UpperHalfPlane.I := by rfl
+
 @[simp, grind =] theorem coe_vectorValuedModularFormZeroEquiv_apply (hfin : (Set.range ρ).Finite)
     (F : VectorValuedModularForm ρ 0) :
     (vectorValuedModularFormZeroEquiv hfin F : V) = F UpperHalfPlane.I := by rfl
+
 /-- For any `τ : ℍ`, `vectorValuedModularFormZeroEquiv hfin F` agrees in `V` with `F τ`. -/
 theorem coe_vectorValuedModularFormZeroEquiv_eq_apply (hfin : (Set.range ρ).Finite)
     (F : VectorValuedModularForm ρ 0) (τ : ℍ) :
     (vectorValuedModularFormZeroEquiv hfin F : V) = F τ :=
   F.apply_eq_of_weight_zero hfin UpperHalfPlane.I τ
+
 @[simp, grind =] theorem vectorValuedModularFormZeroEquiv_symm_apply (hfin : (Set.range ρ).Finite)
     (v : Representation.invariants ρ) (τ : ℍ) :
     (vectorValuedModularFormZeroEquiv hfin).symm v τ = (v : V) := by rfl
@@ -745,10 +827,12 @@ theorem VectorValuedCuspForm.eq_zero_of_weight_zero (hfin : (Set.range ρ).Finit
   have hconst : (fun z : ℍ ↦ ℓ (F z)) = fun _ ↦ ℓ (F UpperHalfPlane.I) :=
     funext fun z ↦ congr_arg ℓ (F.toModularForm.apply_eq_of_weight_zero hfin z UpperHalfPlane.I)
   exact tendsto_nhds_unique tendsto_const_nhds (hconst ▸ F.zero_at_infty ℓ)
+
 /-- For a finite-image representation `ρ`, `VectorValuedCuspForm ρ 0` is a subsingleton. -/
 theorem subsingleton_vectorValuedCuspForm_zero (hfin : (Set.range ρ).Finite) :
     Subsingleton (VectorValuedCuspForm ρ 0) :=
   ⟨fun F G ↦ by rw [F.eq_zero_of_weight_zero hfin, G.eq_zero_of_weight_zero hfin]⟩
+
 /-- Typeclass instance witnessing `Subsingleton (VectorValuedCuspForm ρ 0)`. -/
 instance instSubsingletonVectorValuedCuspFormZero [Finite (Set.range ρ)] :
     Subsingleton (VectorValuedCuspForm ρ 0) :=
@@ -760,11 +844,13 @@ variable {V : Type u} [AddCommGroup V] [Module ℂ V]
 variable {ρ : SL(2, ℤ) →* Module.End ℂ V} {k : ℤ}
 private lemma neg_one_zpow_mul_self (k : ℤ) : ((-1 : ℂ) ^ k) * ((-1 : ℂ) ^ k) = 1 := by
   rw [← mul_zpow]; norm_num
+
 private lemma denom_neg_one_SL2Z (τ : ℍ) : UpperHalfPlane.denom (-1 : SL(2, ℤ)) τ = -1 := by
   have hneg : ((-1 : SL(2, ℤ)) : GL (Fin 2) ℝ) = -1 := by ext i j; simp [toGL]
   rw [show UpperHalfPlane.denom (-1 : SL(2, ℤ)) τ =
       UpperHalfPlane.denom ((-1 : SL(2, ℤ)) : GL (Fin 2) ℝ) τ from rfl,
     hneg, denom_neg, denom_one]
+
 /-- Central parity identity for vector-valued modular forms: `-1` acts on `F τ` as `(-1)^k`. -/
 theorem VectorValuedModularForm.central_parity (F : VectorValuedModularForm ρ k) (τ : ℍ) :
     ρ (-1 : SL(2, ℤ)) (F τ) = ((-1 : ℂ) ^ k) • F τ := by
@@ -776,23 +862,29 @@ theorem VectorValuedModularForm.central_parity (F : VectorValuedModularForm ρ k
         rw [neg_one_zpow_mul_self]
     _ = ((-1 : ℂ) ^ k) • (((-1 : ℂ) ^ k) • ρ (-1 : SL(2, ℤ)) (F τ)) := mul_smul _ _ _
     _ = ((-1 : ℂ) ^ k) • F τ := by rw [← h]
+
 /-- Central parity identity for vector-valued cusp forms. -/
 theorem VectorValuedCuspForm.central_parity (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     ρ (-1 : SL(2, ℤ)) (F τ) = ((-1 : ℂ) ^ k) • F τ := F.toModularForm.central_parity τ
+
 /-- The central parity eigenspace `ker (ρ (-1) - (-1)^k • 1) ≤ V`. -/
 def centralParitySubmodule (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) : Submodule ℂ V :=
   LinearMap.ker (ρ (-1 : SL(2, ℤ)) - ((-1 : ℂ) ^ k) • (1 : Module.End ℂ V))
+
 theorem centralParitySubmodule_def (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) :
     centralParitySubmodule ρ k =
       LinearMap.ker (ρ (-1 : SL(2, ℤ)) - ((-1 : ℂ) ^ k) • (1 : Module.End ℂ V)) := by rfl
+
 @[simp, grind =] theorem mem_centralParitySubmodule_iff {v : V} :
     v ∈ centralParitySubmodule ρ k ↔ ρ (-1 : SL(2, ℤ)) v = ((-1 : ℂ) ^ k) • v := by
   rw [centralParitySubmodule_def, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
     one_apply_eq_self, sub_eq_zero]
+
 /-- Values of any vector-valued modular form of weight `k` lie in `centralParitySubmodule ρ k`. -/
 theorem VectorValuedModularForm.apply_mem_centralParitySubmodule
     (F : VectorValuedModularForm ρ k) (τ : ℍ) : F τ ∈ centralParitySubmodule ρ k :=
   mem_centralParitySubmodule_iff.mpr (F.central_parity τ)
+
 /-- Values of any vector-valued cusp form of weight `k` lie in `centralParitySubmodule ρ k`. -/
 theorem VectorValuedCuspForm.apply_mem_centralParitySubmodule
     (F : VectorValuedCuspForm ρ k) (τ : ℍ) : F τ ∈ centralParitySubmodule ρ k :=
@@ -811,12 +903,15 @@ def centralParityRep (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) :
   toFun M := LinearMap.restrict (ρ M) (mem_centralParitySubmodule_map ρ k M)
   map_one' := by ext v; simp
   map_mul' _ _ := by ext v; simp
+
 theorem centralParityRep_def (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) (M : SL(2, ℤ)) :
     centralParityRep ρ k M =
       LinearMap.restrict (ρ M) (mem_centralParitySubmodule_map ρ k M) := by rfl
+
 @[simp, grind =] theorem coe_centralParityRep_apply (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ)
     (M : SL(2, ℤ)) (v : centralParitySubmodule ρ k) :
     (centralParityRep ρ k M v : V) = ρ M (v : V) := by rfl
+
 /-- On `centralParitySubmodule ρ k`, `-1 : SL(2, ℤ)` acts as `((-1 : ℂ) ^ k) • 1`. -/
 @[simp, grind =] theorem centralParityRep_neg_one (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) :
     centralParityRep ρ k (-1 : SL(2, ℤ)) =
@@ -831,6 +926,7 @@ theorem finite_range_centralParityRep (k : ℤ) (hfin : (Set.range ρ).Finite) :
   have : ρ.ker.FiniteIndex := finiteIndex_ker_of_finite_range hfin
   have : (centralParityRep ρ k).ker.FiniteIndex := Subgroup.finiteIndex_of_le hker
   exact ker_finiteIndex_iff_finite_range.mp inferInstance
+
 /-- Typeclass instance witnessing `Finite (Set.range (centralParityRep ρ k))`. -/
 instance instFiniteRangeCentralParityRep [Finite (Set.range ρ)] :
     Finite (Set.range (centralParityRep ρ k)) :=
@@ -847,6 +943,7 @@ private def centralParityProj (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ) 
       rw [LinearMap.smul_apply, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
         map_smul, map_add, map_smul, hinv, smul_comm ((-1 : ℂ) ^ k) (2⁻¹ : ℂ)]
       congr 1; rw [smul_add, smul_smul, neg_one_zpow_mul_self, one_smul, add_comm]
+
 private lemma centralParityProj_apply_coe (ρ : SL(2, ℤ) →* Module.End ℂ V) (k : ℤ)
     (v : centralParitySubmodule ρ k) : centralParityProj ρ k (v : V) = v := by
   ext1
@@ -872,10 +969,13 @@ def centralParityModularFormEquiv :
   right_inv _ := by ext τ; rfl
   map_add' _ _ := by ext τ; rfl
   map_smul' _ _ := by ext τ; rfl
+
 theorem centralParityModularFormEquiv_def (F : VectorValuedModularForm ρ k) (τ : ℍ) :
     (centralParityModularFormEquiv F τ : V) = F τ := by rfl
+
 @[simp, grind =] theorem coe_centralParityModularFormEquiv_apply (F : VectorValuedModularForm ρ k)
     (τ : ℍ) : (centralParityModularFormEquiv F τ : V) = F τ := by rfl
+
 @[simp, grind =] theorem centralParityModularFormEquiv_symm_apply
     (G : VectorValuedModularForm (centralParityRep ρ k) k) (τ : ℍ) :
     centralParityModularFormEquiv.symm G τ = (G τ : V) := by rfl
@@ -897,10 +997,13 @@ def centralParityCuspFormEquiv :
   right_inv _ := by ext τ; rfl
   map_add' _ _ := by ext τ; rfl
   map_smul' _ _ := by ext τ; rfl
+
 theorem centralParityCuspFormEquiv_def (F : VectorValuedCuspForm ρ k) (τ : ℍ) :
     (centralParityCuspFormEquiv F τ : V) = F τ := by rfl
+
 @[simp, grind =] theorem coe_centralParityCuspFormEquiv_apply (F : VectorValuedCuspForm ρ k)
     (τ : ℍ) : (centralParityCuspFormEquiv F τ : V) = F τ := by rfl
+
 @[simp, grind =] theorem centralParityCuspFormEquiv_symm_apply
     (G : VectorValuedCuspForm (centralParityRep ρ k) k) (τ : ℍ) :
     centralParityCuspFormEquiv.symm G τ = (G τ : V) := by rfl
@@ -926,6 +1029,7 @@ theorem subsingleton_vectorValuedModularForm_of_neg_central
   have hF : F τ ∈ (⊥ : Submodule ℂ V) := hbot ▸ F.apply_mem_centralParitySubmodule τ
   have hG : G τ ∈ (⊥ : Submodule ℂ V) := hbot ▸ G.apply_mem_centralParitySubmodule τ
   rw [Submodule.mem_bot] at hF hG; rw [hF, hG]
+
 /-- If `ρ (-1) = -((-1 : ℂ) ^ k) • 1`, then `VectorValuedCuspForm ρ k` is a subsingleton. -/
 theorem subsingleton_vectorValuedCuspForm_of_neg_central
     (h : ρ (-1 : SL(2, ℤ)) = -(((-1 : ℂ) ^ k) • (1 : Module.End ℂ V))) :

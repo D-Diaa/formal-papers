@@ -75,16 +75,20 @@ private lemma innerSL_inj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   simp only [innerSL_apply_apply] at h1
   have h0 : ⟪x - y, x - y⟫_ℝ = 0 := by rw [inner_sub_left, h1, sub_self]
   exact sub_eq_zero.1 (inner_self_eq_zero.1 h0)
+
 private lemma toDual_eq_innerSL' {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (g : H) : InnerProductSpace.toDual ℝ H g = innerSL ℝ g := by ext v; rfl
+
 private lemma innerSL_toDual_symm' {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (ξ : H →L[ℝ] ℝ) :
     innerSL ℝ ((InnerProductSpace.toDual ℝ H).symm ξ) = ξ := by
   rw [← toDual_eq_innerSL', LinearIsometryEquiv.apply_symm_apply]
+
 private lemma tendsto_toWeakSpace_of_norm {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {u : ℕ → E} {x : E} (hu : Tendsto u atTop (𝓝 x)) :
     Tendsto (fun n ↦ toWeakSpace ℝ E (u n)) atTop (𝓝 (toWeakSpace ℝ E x)) :=
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.2 fun φ ↦ (φ.continuous.tendsto x).comp hu
+
 private lemma tendsto_toWeakSpace_add {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {u v : ℕ → E} {x y : E}
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ E (u n)) atTop (𝓝 (toWeakSpace ℝ E x)))
@@ -93,6 +97,7 @@ private lemma tendsto_toWeakSpace_add {E : Type*} [SeminormedAddCommGroup E] [No
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.2 fun φ ↦ by
     simpa only [map_add] using (TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.1 hu φ).add
       (TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.1 hv φ)
+
 private lemma tendsto_toWeakSpace_smul {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {c : ℕ → ℝ} {c₀ : ℝ} {u : ℕ → E} {x : E} (hc : Tendsto c atTop (𝓝 c₀))
     (hu : Tendsto (fun n ↦ toWeakSpace ℝ E (u n)) atTop (𝓝 (toWeakSpace ℝ E x))) :
@@ -100,11 +105,13 @@ private lemma tendsto_toWeakSpace_smul {E : Type*} [SeminormedAddCommGroup E] [N
   TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.2 fun φ ↦ by
     simpa only [map_smul, smul_eq_mul] using
       hc.mul (TauCeti.tendsto_toWeakSpace_iff_forall_eval_tendsto.1 hu φ)
+
 private lemma tendsto_weakDual_iff_forall_eval {X : Type*} [SeminormedAddCommGroup X]
     [NormedSpace ℝ X] {η : ℕ → StrongDual ℝ X} {ξ : StrongDual ℝ X} :
     Tendsto (fun n ↦ WeakDual.toStrongDual.symm (η n)) atTop (𝓝 (WeakDual.toStrongDual.symm ξ)) ↔
       ∀ z : X, Tendsto (fun n ↦ η n z) atTop (𝓝 (ξ z)) :=
   (Topology.IsInducing.induced _).tendsto_nhds_iff.trans tendsto_pi_nhds
+
 private lemma tendsto_toWeakSpace_iff_weakDual_toDual {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {v : ℕ → H} {w : H} :
     Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w)) ↔
@@ -118,6 +125,7 @@ private lemma tendsto_toWeakSpace_iff_weakDual_toDual {H : Type*} [NormedAddComm
     rw [← innerSL_toDual_symm' φ, toDual_eq_innerSL', innerSL_apply_apply, innerSL_apply_apply]
     exact real_inner_comm y z
   simpa [hz] using h z
+
 private lemma tendsto_of_dist_lt_inv_succ {α : Type*} [PseudoMetricSpace α] {a b : ℕ → α} {c : α}
     (hab : ∀ k, dist (a k) (b k) < (1 : ℝ) / (k + 1)) (hbc : Tendsto b atTop (𝓝 c)) :
     Tendsto a atTop (𝓝 c) := by
@@ -129,6 +137,7 @@ private lemma tendsto_of_dist_lt_inv_succ {α : Type*} [PseudoMetricSpace α] {a
     ((by have : K₁ ≤ k := (le_max_left _ _).trans hk; gcongr : (1 : ℝ) / (k + 1) ≤ _).trans hK₁.le)
   exact (dist_triangle _ _ _).trans_lt
     ((add_lt_add h1 (hK₂ k ((le_max_right _ _).trans hk))).trans_eq (add_halves ε))
+
 private lemma inner_sub_nonpos_of_tendsto_norm_weak {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {u v : ℕ → H} {x w y : H} (hu : Tendsto u atTop (𝓝 x))
     (hweak : Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w)))
@@ -163,19 +172,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Primal Fréchet subdifferential `{v : H | innerSL ℝ v ∈ frechetSubdiff f x}`. -/
 def hilbertFrechetSubdiff (f : H → EReal) (x : H) : Set H :=
   {v : H | innerSL ℝ v ∈ frechetSubdiff f x}
+
 theorem hilbertFrechetSubdiff_def (f : H → EReal) (x : H) :
     hilbertFrechetSubdiff f x = {v : H | innerSL ℝ v ∈ frechetSubdiff f x} := rfl
+
 @[simp, grind =] theorem mem_hilbertFrechetSubdiff_iff {f : H → EReal} {x v : H} :
     v ∈ hilbertFrechetSubdiff f x ↔ innerSL ℝ v ∈ frechetSubdiff f x := Iff.rfl
+
 /-- Inner-product neighborhood characterization of `VariationalAnalysis.hilbertFrechetSubdiff`. -/
 theorem mem_hilbertFrechetSubdiff_iff_eventually {f : H → EReal} {x v : H} :
     v ∈ hilbertFrechetSubdiff f x ↔ f x ≠ ⊥ ∧ f x ≠ ⊤ ∧ ∀ ε > (0 : ℝ), ∀ᶠ y in 𝓝 x,
       (((f x).toReal + ⟪v, y - x⟫_ℝ - ε * ‖y - x‖ : ℝ) : EReal) ≤ f y := by
   rw [mem_hilbertFrechetSubdiff_iff, mem_frechetSubdiff_iff]; rfl
+
 /-- Where `f x = ⊥`, `hilbertFrechetSubdiff f x` is empty. -/
 theorem hilbertFrechetSubdiff_of_eq_bot {f : H → EReal} {x : H} (hx : f x = ⊥) :
     hilbertFrechetSubdiff f x = ∅ := by
   simp [hilbertFrechetSubdiff_def, frechetSubdiff_of_eq_bot hx]
+
 /-- Where `f x = ⊤`, `hilbertFrechetSubdiff f x` is empty. -/
 theorem hilbertFrechetSubdiff_of_eq_top {f : H → EReal} {x : H} (hx : f x = ⊤) :
     hilbertFrechetSubdiff f x = ∅ := by
@@ -184,11 +198,14 @@ theorem hilbertFrechetSubdiff_of_eq_top {f : H → EReal} {x : H} (hx : f x = �
 /-- Primal Fréchet subdifferential of a real-valued function `f : H → ℝ` at `x : H`. -/
 def hilbertFrechetSubdiffReal (f : H → ℝ) (x : H) : Set H :=
   hilbertFrechetSubdiff (fun z ↦ (f z : EReal)) x
+
 theorem hilbertFrechetSubdiffReal_def (f : H → ℝ) (x : H) :
     hilbertFrechetSubdiffReal f x = hilbertFrechetSubdiff (fun z ↦ (f z : EReal)) x := rfl
+
 @[simp, grind =] theorem mem_hilbertFrechetSubdiffReal_iff {f : H → ℝ} {x v : H} :
     v ∈ hilbertFrechetSubdiffReal f x ↔ innerSL ℝ v ∈ frechetSubdiff (fun z ↦ (f z : EReal)) x :=
   Iff.rfl
+
 /-- Inner-product neighborhood characterization of `hilbertFrechetSubdiffReal`. -/
 theorem mem_hilbertFrechetSubdiffReal_iff_eventually {f : H → ℝ} {x v : H} :
     v ∈ hilbertFrechetSubdiffReal f x ↔
@@ -202,21 +219,25 @@ def hilbertMordukhovichSubdiff (f : H → EReal) (x : H) : Set H :=
     (∀ n, v n ∈ hilbertFrechetSubdiff f (u n)) ∧ Tendsto u atTop (𝓝 x) ∧
       Tendsto (fun n ↦ f (u n)) atTop (𝓝 (f x)) ∧
       Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w))}
+
 theorem hilbertMordukhovichSubdiff_def (f : H → EReal) (x : H) :
     hilbertMordukhovichSubdiff f x =
       {w : H | f x ≠ ⊥ ∧ f x ≠ ⊤ ∧ ∃ (u : ℕ → H) (v : ℕ → H),
         (∀ n, v n ∈ hilbertFrechetSubdiff f (u n)) ∧ Tendsto u atTop (𝓝 x) ∧
           Tendsto (fun n ↦ f (u n)) atTop (𝓝 (f x)) ∧
           Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w))} := rfl
+
 @[simp, grind =] theorem mem_hilbertMordukhovichSubdiff_iff {f : H → EReal} {x w : H} :
     w ∈ hilbertMordukhovichSubdiff f x ↔
       f x ≠ ⊥ ∧ f x ≠ ⊤ ∧ ∃ (u : ℕ → H) (v : ℕ → H),
         (∀ n, v n ∈ hilbertFrechetSubdiff f (u n)) ∧ Tendsto u atTop (𝓝 x) ∧
           Tendsto (fun n ↦ f (u n)) atTop (𝓝 (f x)) ∧
           Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w)) := Iff.rfl
+
 /-- Where `f x = ⊥`, `hilbertMordukhovichSubdiff f x` is empty. -/
 theorem hilbertMordukhovichSubdiff_of_eq_bot {f : H → EReal} {x : H} (hx : f x = ⊥) :
     hilbertMordukhovichSubdiff f x = ∅ := eq_empty_of_forall_notMem fun _ hw ↦ hw.1 hx
+
 /-- Where `f x = ⊤`, `hilbertMordukhovichSubdiff f x` is empty. -/
 theorem hilbertMordukhovichSubdiff_of_eq_top {f : H → EReal} {x : H} (hx : f x = ⊤) :
     hilbertMordukhovichSubdiff f x = ∅ := eq_empty_of_forall_notMem fun _ hw ↦ hw.2.1 hx
@@ -224,9 +245,11 @@ theorem hilbertMordukhovichSubdiff_of_eq_top {f : H → EReal} {x : H} (hx : f x
 /-- Primal Mordukhovich subdifferential of a real-valued function `f : H → ℝ` at `x : H`. -/
 def hilbertMordukhovichSubdiffReal (f : H → ℝ) (x : H) : Set H :=
   hilbertMordukhovichSubdiff (fun z ↦ (f z : EReal)) x
+
 theorem hilbertMordukhovichSubdiffReal_def (f : H → ℝ) (x : H) :
     hilbertMordukhovichSubdiffReal f x = hilbertMordukhovichSubdiff (fun z ↦ (f z : EReal)) x :=
   rfl
+
 @[simp, grind =] theorem mem_hilbertMordukhovichSubdiffReal_iff {f : H → ℝ} {x w : H} :
     w ∈ hilbertMordukhovichSubdiffReal f x ↔
       ∃ (u : ℕ → H) (v : ℕ → H),
@@ -240,15 +263,19 @@ theorem hilbertMordukhovichSubdiffReal_def (f : H → ℝ) (x : H) :
 /-- Primal Fréchet normal cone `{v : H | innerSL ℝ v ∈ frechetNormalCone S x}`. -/
 def hilbertFrechetNormalCone (S : Set H) (x : H) : Set H :=
   {v : H | innerSL ℝ v ∈ frechetNormalCone S x}
+
 theorem hilbertFrechetNormalCone_def (S : Set H) (x : H) :
     hilbertFrechetNormalCone S x = {v : H | innerSL ℝ v ∈ frechetNormalCone S x} := rfl
+
 @[simp, grind =] theorem mem_hilbertFrechetNormalCone_iff {S : Set H} {x v : H} :
     v ∈ hilbertFrechetNormalCone S x ↔ innerSL ℝ v ∈ frechetNormalCone S x := Iff.rfl
+
 /-- Inner-product neighborhood characterization of `hilbertFrechetNormalCone`. -/
 theorem mem_hilbertFrechetNormalCone_iff_eventually {S : Set H} {x v : H} :
     v ∈ hilbertFrechetNormalCone S x ↔
       x ∈ S ∧ ∀ ε > (0 : ℝ), ∀ᶠ y in 𝓝[S] x, ⟪v, y - x⟫_ℝ ≤ ε * ‖y - x‖ := by
   rw [mem_hilbertFrechetNormalCone_iff, mem_frechetNormalCone_iff]; rfl
+
 /-- Outside `S`, `hilbertFrechetNormalCone S x` is empty. -/
 theorem hilbertFrechetNormalCone_of_notMem {S : Set H} {x : H} (hx : x ∉ S) :
     hilbertFrechetNormalCone S x = ∅ := by
@@ -261,18 +288,21 @@ def hilbertMordukhovichNormalCone (S : Set H) (x : H) : Set H :=
     (∀ n, u n ∈ S) ∧ Tendsto u atTop (𝓝 x) ∧
       (∀ n, v n ∈ hilbertFrechetNormalCone S (u n)) ∧
       Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w))}
+
 theorem hilbertMordukhovichNormalCone_def (S : Set H) (x : H) :
     hilbertMordukhovichNormalCone S x =
       {w : H | x ∈ S ∧ ∃ (u : ℕ → H) (v : ℕ → H),
         (∀ n, u n ∈ S) ∧ Tendsto u atTop (𝓝 x) ∧
           (∀ n, v n ∈ hilbertFrechetNormalCone S (u n)) ∧
           Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w))} := rfl
+
 @[simp, grind =] theorem mem_hilbertMordukhovichNormalCone_iff {S : Set H} {x w : H} :
     w ∈ hilbertMordukhovichNormalCone S x ↔
       x ∈ S ∧ ∃ (u : ℕ → H) (v : ℕ → H),
         (∀ n, u n ∈ S) ∧ Tendsto u atTop (𝓝 x) ∧
           (∀ n, v n ∈ hilbertFrechetNormalCone S (u n)) ∧
           Tendsto (fun n ↦ toWeakSpace ℝ H (v n)) atTop (𝓝 (toWeakSpace ℝ H w)) := Iff.rfl
+
 /-- Outside `S`, `hilbertMordukhovichNormalCone S x` is empty. -/
 theorem hilbertMordukhovichNormalCone_of_notMem {S : Set H} {x : H} (hx : x ∉ S) :
     hilbertMordukhovichNormalCone S x = ∅ := eq_empty_of_forall_notMem fun _ hw ↦ hx hw.1
@@ -283,78 +313,94 @@ theorem hilbertMordukhovichNormalCone_of_notMem {S : Set H} {x : H} (hx : x ∉ 
 theorem convex_hilbertFrechetSubdiff (f : H → EReal) (x : H) :
     Convex ℝ (hilbertFrechetSubdiff f x) :=
   (convex_frechetSubdiff f x).linear_preimage (innerSL ℝ).toLinearMap
+
 /-- At every point `x : H`, `hilbertFrechetSubdiff f x` is norm-closed in `H`. -/
 theorem isClosed_hilbertFrechetSubdiff (f : H → EReal) (x : H) :
     IsClosed (hilbertFrechetSubdiff f x) :=
   (isClosed_frechetSubdiff f x).preimage (innerSL ℝ).continuous
+
 /-- At every point `x : H`, `hilbertFrechetNormalCone S x` is convex. -/
 theorem convex_hilbertFrechetNormalCone (S : Set H) (x : H) :
     Convex ℝ (hilbertFrechetNormalCone S x) :=
   (convex_frechetNormalCone S x).linear_preimage (innerSL ℝ).toLinearMap
+
 /-- At every point `x : H`, `hilbertFrechetNormalCone S x` is norm-closed in `H`. -/
 theorem isClosed_hilbertFrechetNormalCone (S : Set H) (x : H) :
     IsClosed (hilbertFrechetNormalCone S x) :=
   (isClosed_frechetNormalCone S x).preimage (innerSL ℝ).continuous
+
 /-- `0 ∈ hilbertFrechetNormalCone S x` if and only if `x ∈ S`. -/
 @[grind =] theorem zero_mem_hilbertFrechetNormalCone_iff {S : Set H} {x : H} :
     (0 : H) ∈ hilbertFrechetNormalCone S x ↔ x ∈ S := by
   rw [mem_hilbertFrechetNormalCone_iff, map_zero, zero_mem_frechetNormalCone_iff]
+
 /-- `hilbertFrechetNormalCone S x` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_hilbertFrechetNormalCone {S : Set H} {x v : H} {c : ℝ} (hc : 0 ≤ c)
     (hv : v ∈ hilbertFrechetNormalCone S x) : c • v ∈ hilbertFrechetNormalCone S x := by
   rw [mem_hilbertFrechetNormalCone_iff, map_smul]; exact smul_mem_frechetNormalCone hc hv
+
 /-- Every primal Fréchet subgradient belongs to `hilbertMordukhovichSubdiff f x`. -/
 theorem hilbertFrechetSubdiff_subset_hilbertMordukhovichSubdiff (f : H → EReal) (x : H) :
     hilbertFrechetSubdiff f x ⊆ hilbertMordukhovichSubdiff f x := fun v hv ↦
   ⟨hv.1, hv.2.1, fun _ ↦ x, fun _ ↦ v, fun _ ↦ hv, tendsto_const_nhds, tendsto_const_nhds,
     tendsto_const_nhds⟩
+
 /-- Every primal Fréchet subgradient of `f : H → ℝ` belongs to
 `hilbertMordukhovichSubdiffReal f x`. -/
 theorem hilbertFrechetSubdiffReal_subset_hilbertMordukhovichSubdiffReal (f : H → ℝ) (x : H) :
     hilbertFrechetSubdiffReal f x ⊆ hilbertMordukhovichSubdiffReal f x :=
   hilbertFrechetSubdiff_subset_hilbertMordukhovichSubdiff (fun z ↦ (f z : EReal)) x
+
 /-- Every primal Fréchet normal belongs to `hilbertMordukhovichNormalCone S x`. -/
 theorem hilbertFrechetNormalCone_subset_hilbertMordukhovichNormalCone (S : Set H) (x : H) :
     hilbertFrechetNormalCone S x ⊆ hilbertMordukhovichNormalCone S x := fun v hv ↦
   ⟨hv.1, fun _ ↦ x, fun _ ↦ v, fun _ ↦ hv.1, tendsto_const_nhds, fun _ ↦ hv, tendsto_const_nhds⟩
+
 /-- Local Fermat rule for `hilbertFrechetSubdiff` at finite local minimizers. -/
 theorem zero_mem_hilbertFrechetSubdiff_of_isLocalMin {f : H → EReal} {x : H}
     (hbot : f x ≠ ⊥) (htop : f x ≠ ⊤) (hmin : IsLocalMin f x) :
     (0 : H) ∈ hilbertFrechetSubdiff f x := by
   rw [mem_hilbertFrechetSubdiff_iff, map_zero]
   exact zero_mem_frechetSubdiff_of_isLocalMin hbot htop hmin
+
 /-- Local Fermat rule for `hilbertMordukhovichSubdiff` at finite local minimizers. -/
 theorem zero_mem_hilbertMordukhovichSubdiff_of_isLocalMin {f : H → EReal} {x : H}
     (hbot : f x ≠ ⊥) (htop : f x ≠ ⊤) (hmin : IsLocalMin f x) :
     (0 : H) ∈ hilbertMordukhovichSubdiff f x :=
   hilbertFrechetSubdiff_subset_hilbertMordukhovichSubdiff f x
     (zero_mem_hilbertFrechetSubdiff_of_isLocalMin hbot htop hmin)
+
 /-- Local Fermat rule for `hilbertFrechetSubdiffReal` at local minimizers. -/
 theorem zero_mem_hilbertFrechetSubdiffReal_of_isLocalMin {f : H → ℝ} {x : H}
     (hmin : IsLocalMin f x) : (0 : H) ∈ hilbertFrechetSubdiffReal f x :=
   zero_mem_hilbertFrechetSubdiff_of_isLocalMin (EReal.coe_ne_bot _) (EReal.coe_ne_top _)
     (Filter.Eventually.mono hmin fun _ h ↦ EReal.coe_le_coe_iff.2 h)
+
 /-- Local Fermat rule for `hilbertMordukhovichSubdiffReal` at local minimizers. -/
 theorem zero_mem_hilbertMordukhovichSubdiffReal_of_isLocalMin {f : H → ℝ} {x : H}
     (hmin : IsLocalMin f x) : (0 : H) ∈ hilbertMordukhovichSubdiffReal f x :=
   hilbertFrechetSubdiffReal_subset_hilbertMordukhovichSubdiffReal f x
     (zero_mem_hilbertFrechetSubdiffReal_of_isLocalMin hmin)
+
 /-- `0 ∈ hilbertMordukhovichNormalCone S x` if and only if `x ∈ S`. -/
 @[grind =] theorem zero_mem_hilbertMordukhovichNormalCone_iff {S : Set H} {x : H} :
     (0 : H) ∈ hilbertMordukhovichNormalCone S x ↔ x ∈ S :=
   ⟨fun h ↦ h.1, fun hx ↦ hilbertFrechetNormalCone_subset_hilbertMordukhovichNormalCone S x
     (zero_mem_hilbertFrechetNormalCone_iff.2 hx)⟩
+
 /-- `hilbertMordukhovichNormalCone S x` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_hilbertMordukhovichNormalCone {S : Set H} {x w : H} {c : ℝ} (hc : 0 ≤ c)
     (hw : w ∈ hilbertMordukhovichNormalCone S x) : c • w ∈ hilbertMordukhovichNormalCone S x := by
   rcases hw with ⟨hx, u, v, huS, hu, hv, hweak⟩
   exact ⟨hx, u, fun n ↦ c • v n, huS, hu, fun n ↦ smul_mem_hilbertFrechetNormalCone hc (hv n),
     tendsto_toWeakSpace_smul tendsto_const_nhds hweak⟩
+
 /-- Exact identification of `hilbertFrechetSubdiff (charIndicator S) x` with
 `hilbertFrechetNormalCone S x`. -/
 theorem hilbertFrechetSubdiff_charIndicator_eq_hilbertFrechetNormalCone (S : Set H) (x : H) :
     hilbertFrechetSubdiff (charIndicator S) x = hilbertFrechetNormalCone S x := by
   ext v; exact mem_frechetSubdiff_charIndicator_iff_mem_frechetNormalCone
+
 /-- **Indicator normal-cone equality**:
 `hilbertMordukhovichSubdiff (charIndicator S) x = hilbertMordukhovichNormalCone S x`. -/
 theorem hilbertMordukhovichSubdiff_charIndicator_eq_hilbertMordukhovichNormalCone
@@ -369,17 +415,20 @@ theorem hilbertMordukhovichSubdiff_charIndicator_eq_hilbertMordukhovichNormalCon
         tendsto_const_nhds.congr fun n ↦ (charIndicator_of_mem (huS n)).symm, hw⟩⟩
   · rw [hilbertMordukhovichSubdiff_of_eq_top (charIndicator_of_notMem hx),
       hilbertMordukhovichNormalCone_of_notMem hx]
+
 /-- For convex `S : Set H` and `x ∈ S`, `v ∈ hilbertFrechetNormalCone S x` iff
 `∀ y ∈ S, ⟪v, y - x⟫_ℝ ≤ 0`. -/
 theorem mem_hilbertFrechetNormalCone_iff_of_convex {S : Set H} {x v : H} (hS : Convex ℝ S)
     (hx : x ∈ S) : v ∈ hilbertFrechetNormalCone S x ↔ ∀ y ∈ S, ⟪v, y - x⟫_ℝ ≤ 0 :=
   mem_frechetNormalCone_iff_of_convex hS hx
+
 /-- For convex `S : Set H`, `hilbertFrechetNormalCone S x = convexNormalCone S x`. -/
 theorem hilbertFrechetNormalCone_eq_convexNormalCone {S : Set H} (hS : Convex ℝ S) (x : H) :
     hilbertFrechetNormalCone S x = convexNormalCone S x := by
   by_cases hx : x ∈ S
   · ext v; simp [mem_hilbertFrechetNormalCone_iff_of_convex hS hx, hx]
   · rw [hilbertFrechetNormalCone_of_notMem hx, convexNormalCone_of_notMem hx]
+
 /-- **Convex normal-cone agreement**: for any convex set `S : Set H`,
 `hilbertMordukhovichNormalCone S x = hilbertFrechetNormalCone S x`. -/
 theorem hilbertMordukhovichNormalCone_eq_hilbertFrechetNormalCone_of_convex {S : Set H}
@@ -392,11 +441,13 @@ theorem hilbertMordukhovichNormalCone_eq_hilbertFrechetNormalCone_of_convex {S :
       inner_sub_nonpos_of_tendsto_norm_weak hu hweak fun n ↦
         (mem_hilbertFrechetNormalCone_iff_of_convex hS (huS n)).1 (hv n) y hy
   · simp [hilbertMordukhovichNormalCone_of_notMem hx, hilbertFrechetNormalCone_of_notMem hx]
+
 /-- For convex `S : Set H`, `hilbertMordukhovichNormalCone S x = convexNormalCone S x`. -/
 theorem hilbertMordukhovichNormalCone_eq_convexNormalCone {S : Set H} (hS : Convex ℝ S) (x : H) :
     hilbertMordukhovichNormalCone S x = convexNormalCone S x := by
   rw [hilbertMordukhovichNormalCone_eq_hilbertFrechetNormalCone_of_convex hS x,
     hilbertFrechetNormalCone_eq_convexNormalCone hS x]
+
 /-- For convex `S : Set H` and `x ∈ S`, `w ∈ hilbertMordukhovichNormalCone S x` iff
 `∀ y ∈ S, ⟪w, y - x⟫_ℝ ≤ 0`. -/
 theorem mem_hilbertMordukhovichNormalCone_iff_of_convex {S : Set H} {x w : H} (hS : Convex ℝ S)
@@ -677,6 +728,7 @@ theorem mem_hilbertMordukhovichSubdiffReal_iff_toDual {f : H → ℝ} {x w : H}
   | bot => exact Eventually.of_forall fun _ ↦ EReal.bot_lt_coe _
   | top => exact False.elim (not_top_lt ha)
   | coe a₀ => exact (hz a₀ (EReal.coe_lt_coe_iff.1 ha)).mono fun _ hy ↦ EReal.coe_lt_coe_iff.2 hy
+
 /-- Riesz equivalence for `hilbertMordukhovichSubdiffReal` when `f` is continuous near `x`. -/
 theorem mem_hilbertMordukhovichSubdiffReal_iff_toDual_of_continuousAt {f : H → ℝ} {x w : H}
     (hf : ∀ᶠ z in 𝓝 x, ContinuousAt f z) :
@@ -702,6 +754,7 @@ theorem mem_hilbertMordukhovichNormalCone_iff_toDual {S : Set H} {x w : H}
       Metric.isOpen_ball.mem_nhds hz] with y hy_compl hy_ball
     rw [charIndicator_of_notMem hzS] at ha
     rwa [charIndicator_of_notMem (fun hy ↦ hy_compl ⟨hy, Metric.ball_subset_closedBall hy_ball⟩)]
+
 /-- **Riesz equivalence for `hilbertMordukhovichNormalCone`** on closed sets `S : Set H`. -/
 theorem mem_hilbertMordukhovichNormalCone_iff_toDual_of_isClosed {S : Set H} {x w : H}
     (hS : IsClosed S) :
@@ -723,6 +776,7 @@ theorem _root_.HasFDerivAt.hilbertFrechetSubdiffReal_eq_singleton {f : H → ℝ
     (hf : HasFDerivAt f (innerSL ℝ g) x) : hilbertFrechetSubdiffReal f x = {g} := by
   ext v; rw [mem_hilbertFrechetSubdiffReal_iff, hf.frechetSubdiff_coe_eq_singleton,
     mem_singleton_iff, mem_singleton_iff]; exact innerSL_inj.eq_iff
+
 /-- If `HasFDerivAt f (innerSL ℝ g) x`, then `g ∈ hilbertMordukhovichSubdiffReal f x`. -/
 theorem _root_.HasFDerivAt.mem_hilbertMordukhovichSubdiffReal {f : H → ℝ} {g x : H}
     (hf : HasFDerivAt f (innerSL ℝ g) x) : g ∈ hilbertMordukhovichSubdiffReal f x :=
@@ -866,6 +920,7 @@ theorem hilbertMordukhovichSubdiffReal_add_eq_of_hasFDerivAt_nhds (f : H → ℝ
       hilbertMordukhovichSubdiffReal f x + {g} := by
   simpa only [hilbertMordukhovichSubdiffReal_def, EReal.coe_add] using
     hilbertMordukhovichSubdiff_add_coe_eq_of_hasFDerivAt_nhds (fun z ↦ (f z : EReal)) hφ hcont hg
+
 /-- **`C¹` smooth perturbation rule** for `hilbertMordukhovichSubdiffReal` (image form). -/
 theorem hilbertMordukhovichSubdiffReal_add_eq_image_of_hasFDerivAt_nhds (f : H → ℝ)
     {φ : H → ℝ} {gradφ : H → H} {g x : H}
@@ -874,6 +929,7 @@ theorem hilbertMordukhovichSubdiffReal_add_eq_image_of_hasFDerivAt_nhds (f : H �
     hilbertMordukhovichSubdiffReal (fun z ↦ f z + φ z) x =
       (· + g) '' hilbertMordukhovichSubdiffReal f x := by
   rw [hilbertMordukhovichSubdiffReal_add_eq_of_hasFDerivAt_nhds f hφ hcont hg, add_singleton]
+
 /-- **Quadratic proximal perturbation rule**:
 `hilbertMordukhovichSubdiffReal (fun z ↦ f z + (c / 2) * ‖z - x₀‖ ^ 2) x =
   hilbertMordukhovichSubdiffReal f x + {c • (x - x₀)}`. -/
@@ -888,6 +944,7 @@ theorem hilbertMordukhovichSubdiffReal_add_half_mul_norm_sub_sq (f : H → ℝ) 
     ext d; simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
       FunLike.coe_smul, Pi.smul_apply, innerSL_apply_apply, real_inner_smul_left,
       nsmul_eq_mul, smul_eq_mul, Nat.cast_ofNat]; ring
+
 /-- **Constant subtraction invariance**:
 `hilbertMordukhovichSubdiffReal (fun z ↦ f z - c) x = hilbertMordukhovichSubdiffReal f x`. -/
 @[simp] theorem hilbertMordukhovichSubdiffReal_sub_const (f : H → ℝ) (c : ℝ) (x : H) :
@@ -1172,6 +1229,7 @@ theorem isCompact_toWeakSpace_closedBall_hilbert {H : Type*} [NormedAddCommGroup
     [InnerProductSpace ℝ H] [CompleteSpace H] (x : H) (r : ℝ) :
     IsCompact (toWeakSpace ℝ H '' Metric.closedBall x r) :=
   TauCeti.isCompact_toWeakSpace_closedBall surjective_inclusionInDoubleDual_hilbert x r
+
 /-- In a complete real Hilbert space `H`, `toWeakSpace ℝ H '' (Metric.closedBall x r ∩ Y)` is
 metrizable for any norm-closed, convex, norm-separable set `Y`. -/
 theorem metrizableSpace_toWeakSpace_closedBall_inter_of_isSeparable {H : Type*}

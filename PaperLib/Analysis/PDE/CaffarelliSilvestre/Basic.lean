@@ -106,98 +106,137 @@ variable {N : ℕ}
 
 theorem horizontalProj_def (x : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj x = (WithLp.equiv 2 (Fin N → ℝ)).symm fun i ↦ x i.castSucc := rfl
+
 theorem verticalCoord_def (x : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord x = x (Fin.last N) := rfl
+
 theorem splitVec_def (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     splitVec x' t = (WithLp.equiv 2 (Fin (N + 1) → ℝ)).symm (Fin.lastCases t fun i ↦ x' i) := rfl
+
 theorem thinEmbed_def (x' : EuclideanSpace ℝ (Fin N)) : thinEmbed x' = splitVec x' 0 := rfl
+
 theorem reflectVertical_def (x : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVertical x = splitVec (horizontalProj x) (-verticalCoord x) := rfl
+
 theorem thinHyperplane_def :
     thinHyperplane N = {x : EuclideanSpace ℝ (Fin (N + 1)) | verticalCoord x = 0} := rfl
 
 theorem isVerticallyEven_iff (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
     IsVerticallyEven u ↔ ∀ x, u (reflectVertical x) = u x := Iff.rfl
+
 @[simp, grind =] theorem horizontalProj_apply (x : EuclideanSpace ℝ (Fin (N + 1))) (i : Fin N) :
     horizontalProj x i = x i.castSucc := rfl
+
 @[simp, grind =] theorem splitVec_castSucc (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) (i : Fin N) :
     splitVec x' t i.castSucc = x' i := by simp [splitVec_def]
+
 @[simp, grind =] theorem splitVec_last (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     splitVec x' t (Fin.last N) = t := by simp [splitVec_def]
+
 @[simp, grind =] theorem horizontalProj_splitVec (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     horizontalProj (splitVec x' t) = x' := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_splitVec (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     verticalCoord (splitVec x' t) = t := by simp [verticalCoord_def]
+
 @[simp, grind =] theorem splitVec_horizontalProj_verticalCoord
     (x : EuclideanSpace ℝ (Fin (N + 1))) : splitVec (horizontalProj x) (verticalCoord x) = x := by
   ext j; exact Fin.lastCases (by simp [verticalCoord_def]) (fun _i ↦ by simp) j
+
 @[simp, grind =] theorem horizontalProj_thinEmbed (x' : EuclideanSpace ℝ (Fin N)) :
     horizontalProj (thinEmbed x') = x' := by simp [thinEmbed_def]
+
 @[simp, grind =] theorem verticalCoord_thinEmbed (x' : EuclideanSpace ℝ (Fin N)) :
     verticalCoord (thinEmbed x') = 0 := by simp [thinEmbed_def]
+
 @[simp, grind =] theorem horizontalProj_reflectVertical (x : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj (reflectVertical x) = horizontalProj x := by simp [reflectVertical_def]
+
 @[simp, grind =] theorem verticalCoord_reflectVertical (x : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord (reflectVertical x) = -verticalCoord x := by simp [reflectVertical_def]
+
 @[simp, grind =] theorem reflectVertical_splitVec (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     reflectVertical (splitVec x' t) = splitVec x' (-t) := by simp [reflectVertical_def]
+
 @[simp, grind =] theorem reflectVertical_thinEmbed (x' : EuclideanSpace ℝ (Fin N)) :
     reflectVertical (thinEmbed x') = thinEmbed x' := by simp [thinEmbed_def]
+
 @[simp, grind =] theorem reflectVertical_reflectVertical (x : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVertical (reflectVertical x) = x := by simp [reflectVertical_def]
+
 theorem reflectVertical_involutive : Function.Involutive (@reflectVertical N) :=
   reflectVertical_reflectVertical
 
 @[simp, grind =] theorem horizontalProj_zero :
     horizontalProj (0 : EuclideanSpace ℝ (Fin (N + 1))) = 0 := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_zero :
     verticalCoord (0 : EuclideanSpace ℝ (Fin (N + 1))) = 0 := rfl
+
 @[simp, grind =] theorem splitVec_zero : splitVec (0 : EuclideanSpace ℝ (Fin N)) 0 = 0 := by
   rw [← horizontalProj_zero, ← verticalCoord_zero, splitVec_horizontalProj_verticalCoord]
+
 @[simp, grind =] theorem thinEmbed_zero : thinEmbed (0 : EuclideanSpace ℝ (Fin N)) = 0 := by
   simp [thinEmbed_def]
+
 @[simp, grind =] theorem horizontalProj_add (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj (x + y) = horizontalProj x + horizontalProj y := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_add (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord (x + y) = verticalCoord x + verticalCoord y := rfl
+
 @[simp, grind =] theorem splitVec_add (x' y' : EuclideanSpace ℝ (Fin N)) (s t : ℝ) :
     splitVec (x' + y') (s + t) = splitVec x' s + splitVec y' t := by
   ext j; exact Fin.lastCases (by simp) (fun _i ↦ by simp) j
+
 @[simp, grind =] theorem thinEmbed_add (x' y' : EuclideanSpace ℝ (Fin N)) :
     thinEmbed (x' + y') = thinEmbed x' + thinEmbed y' := by
   simpa [thinEmbed_def] using splitVec_add x' y' 0 0
+
 @[simp, grind =] theorem reflectVertical_add (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVertical (x + y) = reflectVertical x + reflectVertical y := by
   ext j; exact Fin.lastCases (by simp [reflectVertical_def]; ring)
     (fun _i ↦ by simp [reflectVertical_def]) j
+
 @[simp, grind =] theorem horizontalProj_sub (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj (x - y) = horizontalProj x - horizontalProj y := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_sub (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord (x - y) = verticalCoord x - verticalCoord y := rfl
+
 @[simp, grind =] theorem splitVec_sub (x' y' : EuclideanSpace ℝ (Fin N)) (s t : ℝ) :
     splitVec (x' - y') (s - t) = splitVec x' s - splitVec y' t := by
   ext j; exact Fin.lastCases (by simp) (fun _i ↦ by simp) j
+
 @[simp, grind =] theorem thinEmbed_sub (x' y' : EuclideanSpace ℝ (Fin N)) :
     thinEmbed (x' - y') = thinEmbed x' - thinEmbed y' := by
   simpa [thinEmbed_def] using splitVec_sub x' y' 0 0
+
 @[simp, grind =] theorem reflectVertical_sub (x y : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVertical (x - y) = reflectVertical x - reflectVertical y := by
   ext j; exact Fin.lastCases (by simp [reflectVertical_def]; ring)
     (fun _i ↦ by simp [reflectVertical_def]) j
+
 @[simp, grind =] theorem horizontalProj_neg (x : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj (-x) = -horizontalProj x := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_neg (x : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord (-x) = -verticalCoord x := rfl
+
 @[simp, grind =] theorem horizontalProj_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (N + 1))) :
     horizontalProj (c • x) = c • horizontalProj x := by ext _i; simp
+
 @[simp, grind =] theorem verticalCoord_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (N + 1))) :
     verticalCoord (c • x) = c * verticalCoord x := rfl
+
 @[simp, grind =] theorem splitVec_smul (c : ℝ) (x' : EuclideanSpace ℝ (Fin N)) (t : ℝ) :
     splitVec (c • x') (c * t) = c • splitVec x' t := by
   ext j; exact Fin.lastCases (by simp) (fun _i ↦ by simp) j
+
 @[simp, grind =] theorem thinEmbed_smul (c : ℝ) (x' : EuclideanSpace ℝ (Fin N)) :
     thinEmbed (c • x') = c • thinEmbed x' := by
   simpa [thinEmbed_def] using splitVec_smul c x' 0
+
 @[simp, grind =] theorem reflectVertical_smul (c : ℝ) (x : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVertical (c • x) = c • reflectVertical x := by
   simp [reflectVertical_def, ← splitVec_smul]
@@ -231,16 +270,20 @@ theorem norm_horizontalProj_le (x : EuclideanSpace ℝ (Fin (N + 1))) :
 theorem continuous_horizontalProj : Continuous (@horizontalProj N) :=
   (PiLp.continuous_toLp 2 (fun _ : Fin N ↦ ℝ)).comp
     (continuous_pi fun i ↦ (EuclideanSpace.proj (𝕜 := ℝ) i.castSucc).continuous)
+
 theorem continuous_verticalCoord : Continuous (@verticalCoord N) :=
   (EuclideanSpace.proj (𝕜 := ℝ) (Fin.last N)).continuous
+
 theorem continuous_splitVec :
     Continuous (fun p : EuclideanSpace ℝ (Fin N) × ℝ ↦ splitVec p.1 p.2) := by
   refine (PiLp.continuous_toLp 2 (fun _ : Fin (N + 1) ↦ ℝ)).comp (continuous_pi fun j ↦ ?_)
   refine Fin.lastCases (by simpa using continuous_snd) (fun i ↦ ?_) j
   simp only [Fin.lastCases_castSucc]
   exact (EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp continuous_fst
+
 theorem continuous_thinEmbed : Continuous (@thinEmbed N) :=
   continuous_splitVec.comp (continuous_id.prodMk continuous_const)
+
 theorem continuous_reflectVertical : Continuous (@reflectVertical N) :=
   continuous_splitVec.comp (continuous_horizontalProj.prodMk continuous_verticalCoord.neg)
 
@@ -258,6 +301,7 @@ theorem continuous_reflectVertical : Continuous (@reflectVertical N) :=
 
 @[simp, grind =] theorem splitVecCLE_apply (p : EuclideanSpace ℝ (Fin N) × ℝ) :
     splitVecCLE p = splitVec p.1 p.2 := rfl
+
 @[simp, grind =] theorem splitVecCLE_symm_apply (x : EuclideanSpace ℝ (Fin (N + 1))) :
     splitVecCLE.symm x = (horizontalProj x, verticalCoord x) := rfl
 
@@ -274,6 +318,7 @@ theorem continuous_reflectVertical : Continuous (@reflectVertical N) :=
 
 @[simp, grind =] theorem reflectVerticalLIE_apply (x : EuclideanSpace ℝ (Fin (N + 1))) :
     reflectVerticalLIE x = reflectVertical x := rfl
+
 @[simp, grind =] theorem reflectVerticalLIE_symm :
     (@reflectVerticalLIE N).symm = reflectVerticalLIE := rfl
 
@@ -299,10 +344,13 @@ theorem measurePreserving_splitVec :
 
 @[simp, grind =] theorem mem_thinHyperplane_iff {x : EuclideanSpace ℝ (Fin (N + 1))} :
     x ∈ thinHyperplane N ↔ verticalCoord x = 0 := Iff.rfl
+
 theorem isClosed_thinHyperplane : IsClosed (thinHyperplane N) :=
   isClosed_eq continuous_verticalCoord continuous_const
+
 theorem thinEmbed_mem_thinHyperplane (x' : EuclideanSpace ℝ (Fin N)) :
     thinEmbed x' ∈ thinHyperplane N := verticalCoord_thinEmbed x'
+
 theorem thinEmbed_horizontalProj_of_mem_thinHyperplane {x : EuclideanSpace ℝ (Fin (N + 1))}
     (hx : x ∈ thinHyperplane N) : thinEmbed (horizontalProj x) = x := by
   rw [thinEmbed_def, ← mem_thinHyperplane_iff.mp hx, splitVec_horizontalProj_verticalCoord]
@@ -311,22 +359,29 @@ section EvenAPI
 variable {u v : EuclideanSpace ℝ (Fin (N + 1)) → ℝ}
 theorem isVerticallyEven_zero : IsVerticallyEven (0 : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :=
   fun _ ↦ rfl
+
 theorem isVerticallyEven_const (c : ℝ) :
     IsVerticallyEven (fun _ : EuclideanSpace ℝ (Fin (N + 1)) ↦ c) := fun _ ↦ rfl
+
 theorem IsVerticallyEven.add (hu : IsVerticallyEven u) (hv : IsVerticallyEven v) :
     IsVerticallyEven (u + v) := fun x ↦ by simp [hu x, hv x]
+
 theorem IsVerticallyEven.sub (hu : IsVerticallyEven u) (hv : IsVerticallyEven v) :
     IsVerticallyEven (u - v) := fun x ↦ by simp [hu x, hv x]
+
 theorem IsVerticallyEven.neg (hu : IsVerticallyEven u) : IsVerticallyEven (-u) :=
   fun x ↦ by simp [hu x]
+
 theorem IsVerticallyEven.smul (c : ℝ) (hu : IsVerticallyEven u) : IsVerticallyEven (c • u) :=
   fun x ↦ by simp [hu x]
+
 theorem isVerticallyEven_sInf (S : Set (EuclideanSpace ℝ (Fin (N + 1)) → ℝ))
     (hS : ∀ u ∈ S, IsVerticallyEven u) :
     IsVerticallyEven (fun x ↦ sInf ((fun u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ ↦ u x) '' S)) := by
   intro x; dsimp only; congr 1; ext r
   exact ⟨fun ⟨w, hw, h⟩ ↦ ⟨w, hw, (hS w hw x).symm.trans h⟩,
     fun ⟨w, hw, h⟩ ↦ ⟨w, hw, (hS w hw x).trans h⟩⟩
+
 theorem isVerticallyEven_iInf {ι : Type*} (w : ι → EuclideanSpace ℝ (Fin (N + 1)) → ℝ)
     (hw : ∀ i, IsVerticallyEven (w i)) : IsVerticallyEven (fun x ↦ ⨅ i, w i x) :=
   fun x ↦ by simp_rw [fun i ↦ hw i x]
@@ -355,15 +410,19 @@ variable {N : ℕ} {U : Set (EuclideanSpace ℝ (Fin (N + 1)))}
 
 theorem thinCoincidenceSet_def (φ u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
     thinCoincidenceSet φ u = {x | u x = φ x ∧ verticalCoord x = 0} := rfl
+
 theorem zeroCoincidenceSet_def (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
     zeroCoincidenceSet u = thinCoincidenceSet 0 u := rfl
+
 theorem horizontalCoincidenceSet_def (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
     horizontalCoincidenceSet u = {x' | u (thinEmbed x') = 0} := rfl
 
 @[simp, grind =] theorem mem_thinCoincidenceSet_iff {x : EuclideanSpace ℝ (Fin (N + 1))} :
     x ∈ thinCoincidenceSet φ u ↔ u x = φ x ∧ verticalCoord x = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_zeroCoincidenceSet_iff {x : EuclideanSpace ℝ (Fin (N + 1))} :
     x ∈ zeroCoincidenceSet u ↔ u x = 0 ∧ verticalCoord x = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_horizontalCoincidenceSet_iff {x' : EuclideanSpace ℝ (Fin N)} :
     x' ∈ horizontalCoincidenceSet u ↔ u (thinEmbed x') = 0 := Iff.rfl
 
@@ -381,11 +440,14 @@ theorem image_thinEmbed_horizontalCoincidenceSet (u : EuclideanSpace ℝ (Fin (N
 
 theorem isClosed_thinCoincidenceSet (hφ : Continuous φ) (hu : Continuous u) :
     IsClosed (thinCoincidenceSet φ u) := (isClosed_eq hu hφ).inter isClosed_thinHyperplane
+
 theorem isClosed_zeroCoincidenceSet (hu : Continuous u) : IsClosed (zeroCoincidenceSet u) :=
   isClosed_thinCoincidenceSet continuous_const hu
+
 theorem isCompact_zeroCoincidenceSet_iff_isBounded (hu : Continuous u) :
     IsCompact (zeroCoincidenceSet u) ↔ Bornology.IsBounded (zeroCoincidenceSet u) := by
   rw [Metric.isCompact_iff_isClosed_bounded]; exact and_iff_right (isClosed_zeroCoincidenceSet hu)
+
 theorem isCompact_horizontalCoincidenceSet_iff (u : EuclideanSpace ℝ (Fin (N + 1)) → ℝ) :
     IsCompact (horizontalCoincidenceSet u) ↔ IsCompact (zeroCoincidenceSet u) := by
   refine ⟨fun h ↦ image_thinEmbed_horizontalCoincidenceSet u ▸ h.image continuous_thinEmbed,
@@ -438,20 +500,28 @@ section AddCommGroupAPI
 variable [AddCommGroup E]
 theorem secondDiff_def (h : E) (u : E → ℝ) (x : E) :
     secondDiff h u x = u (x + h) - 2 * u x + u (x - h) := rfl
+
 @[simp, grind =] theorem secondDiff_zero_dir (u : E → ℝ) (x : E) :
     secondDiff (0 : E) u x = 0 := by simp [secondDiff_def]; ring
+
 @[simp, grind =] theorem secondDiff_zero (h : E) (x : E) :
     secondDiff h (0 : E → ℝ) x = 0 := by simp [secondDiff_def]
+
 @[simp] theorem secondDiff_const (h : E) (c : ℝ) (x : E) :
     secondDiff h (fun _ : E ↦ c) x = 0 := by simp [secondDiff_def]; ring
+
 @[simp, grind =] theorem secondDiff_neg_dir (h : E) (u : E → ℝ) (x : E) :
     secondDiff (-h) u x = secondDiff h u x := by simp [secondDiff_def, sub_eq_add_neg]; ring
+
 @[simp, grind =] theorem secondDiff_add (h : E) (u v : E → ℝ) (x : E) :
     secondDiff h (u + v) x = secondDiff h u x + secondDiff h v x := by simp [secondDiff_def]; ring
+
 @[simp, grind =] theorem secondDiff_sub (h : E) (u v : E → ℝ) (x : E) :
     secondDiff h (u - v) x = secondDiff h u x - secondDiff h v x := by simp [secondDiff_def]; ring
+
 @[simp, grind =] theorem secondDiff_neg (h : E) (u : E → ℝ) (x : E) :
     secondDiff h (-u) x = -secondDiff h u x := by simp [secondDiff_def]; ring
+
 @[simp, grind =] theorem secondDiff_smul (h : E) (c : ℝ) (u : E → ℝ) (x : E) :
     secondDiff h (c • u) x = c * secondDiff h u x := by simp [secondDiff_def]; ring
 end AddCommGroupAPI
@@ -460,20 +530,27 @@ section SeminormedAPI
 variable [SeminormedAddCommGroup E]
 theorem secondDiffQuot_def (h : E) (u : E → ℝ) (x : E) :
     secondDiffQuot h u x = (‖h‖ ^ 2)⁻¹ * secondDiff h u x := rfl
+
 @[simp, grind =] theorem secondDiffQuot_zero_dir (u : E → ℝ) (x : E) :
     secondDiffQuot (0 : E) u x = 0 := by simp [secondDiffQuot_def]
+
 @[simp, grind =] theorem secondDiffQuot_zero (h : E) (x : E) :
     secondDiffQuot h (0 : E → ℝ) x = 0 := by simp [secondDiffQuot_def]
+
 @[simp] theorem secondDiffQuot_const (h : E) (c : ℝ) (x : E) :
     secondDiffQuot h (fun _ : E ↦ c) x = 0 := by simp [secondDiffQuot_def]
+
 @[simp, grind =] theorem secondDiffQuot_neg_dir (h : E) (u : E → ℝ) (x : E) :
     secondDiffQuot (-h) u x = secondDiffQuot h u x := by simp [secondDiffQuot_def]
+
 @[simp, grind =] theorem secondDiffQuot_add (h : E) (u v : E → ℝ) (x : E) :
     secondDiffQuot h (u + v) x = secondDiffQuot h u x + secondDiffQuot h v x := by
   simp [secondDiffQuot_def, mul_add]
+
 @[simp, grind =] theorem secondDiffQuot_sub (h : E) (u v : E → ℝ) (x : E) :
     secondDiffQuot h (u - v) x = secondDiffQuot h u x - secondDiffQuot h v x := by
   simp [secondDiffQuot_def, mul_sub]
+
 @[simp, grind =] theorem secondDiffQuot_smul (h : E) (c : ℝ) (u : E → ℝ) (x : E) :
     secondDiffQuot h (c • u) x = c * secondDiffQuot h u x := by simp [secondDiffQuot_def]; ring
 

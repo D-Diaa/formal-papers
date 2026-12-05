@@ -31,39 +31,47 @@ namespace DescentAlgebra
 /-- The `i`-th block `{x : Fin n | α.sizeUpTo i ≤ x.val ∧ x.val < α.sizeUpTo (i.val + 1)}`. -/
 def compBlock {n : ℕ} (α : Composition n) (i : Fin α.length) : Finset (Fin n) :=
   Finset.univ.filter fun x : Fin n ↦ α.sizeUpTo i ≤ x.val ∧ x.val < α.sizeUpTo (i.val + 1)
+
 /-- Definitional expansion of `DescentAlgebra.compBlock`. -/
 theorem compBlock_def {n : ℕ} (α : Composition n) (i : Fin α.length) :
     compBlock α i = Finset.univ.filter
       fun x : Fin n ↦ α.sizeUpTo i ≤ x.val ∧ x.val < α.sizeUpTo (i.val + 1) := by rfl
+
 @[simp, grind =] theorem mem_compBlock_iff {n : ℕ} {α : Composition n} {i : Fin α.length}
     {x : Fin n} : x ∈ compBlock α i ↔ α.sizeUpTo i ≤ x.val ∧ x.val < α.sizeUpTo (i.val + 1) := by
   simp [compBlock_def]
+
 /-- `compBlock α i` coincides with the image of `Finset.univ` under `α.embedding i`. -/
 theorem compBlock_eq_image_embedding {n : ℕ} (α : Composition n) (i : Fin α.length) :
     compBlock α i = Finset.univ.image (α.embedding i) := by
   ext x; rw [mem_compBlock_iff, Finset.mem_image]
   exact ⟨fun hx ↦ let ⟨t, ht⟩ := α.mem_range_embedding_iff.mpr hx; ⟨t, Finset.mem_univ _, ht⟩,
     fun ⟨t, _, ht⟩ ↦ α.mem_range_embedding_iff.mp ⟨t, ht⟩⟩
+
 /-- The cardinality of `compBlock α i` equals `α.blocksFun i`. -/
 @[simp, grind =] theorem card_compBlock {n : ℕ} (α : Composition n) (i : Fin α.length) :
     (compBlock α i).card = α.blocksFun i := by
   rw [compBlock_eq_image_embedding, Finset.card_image_of_injective _ (α.embedding i).injective,
     Finset.card_univ, Fintype.card_fin]
+
 /-- Every block `compBlock α i` of a composition is nonempty. -/
 theorem compBlock_nonempty {n : ℕ} (α : Composition n) (i : Fin α.length) :
     (compBlock α i).Nonempty := Finset.card_pos.mp (card_compBlock α i ▸ α.one_le_blocksFun i)
+
 /-- Elements of `compBlock α i` are strictly less than elements of `compBlock α j` for `i < j`. -/
 theorem compBlock_lt_of_lt {n : ℕ} {α : Composition n} {i j : Fin α.length} (hij : i < j)
     {x y : Fin n} (hx : x ∈ compBlock α i) (hy : y ∈ compBlock α j) : x < y := by
   rw [mem_compBlock_iff] at hx hy
   exact Fin.lt_def.mpr (lt_of_lt_of_le hx.2
     ((α.monotone_sizeUpTo (Nat.succ_le_of_lt hij)).trans hy.1))
+
 /-- Distinct blocks of `α` are pairwise disjoint. -/
 theorem pairwiseDisjoint_compBlock {n : ℕ} (α : Composition n) :
     (Set.univ : Set (Fin α.length)).PairwiseDisjoint (compBlock α) := fun i _ j _ hij ↦ by
   change Disjoint _ _; rw [Finset.disjoint_left]; intro x hxi hxj
   exact (lt_or_gt_of_ne hij).elim (fun h ↦ (compBlock_lt_of_lt h hxi hxj).ne rfl)
     (fun h ↦ (compBlock_lt_of_lt h hxj hxi).ne rfl)
+
 /-- The disjoint union of all `compBlock α i` covers `Finset.univ : Finset (Fin n)`. -/
 @[simp] theorem biUnion_compBlock {n : ℕ} (α : Composition n) :
     Finset.univ.biUnion (compBlock α) = Finset.univ := by
@@ -74,14 +82,17 @@ theorem pairwiseDisjoint_compBlock {n : ℕ} (α : Composition n) :
 def compSet {n : ℕ} (α : Composition n) : Finset (Fin n) :=
   Finset.univ.filter fun x : Fin n ↦
     ∃ h : x.val + 1 < n, (⟨x.val + 1, by omega⟩ : Fin (n + 1)) ∈ α.boundaries
+
 /-- Definitional expansion of `DescentAlgebra.compSet`. -/
 theorem compSet_def {n : ℕ} (α : Composition n) :
     compSet α = Finset.univ.filter fun x : Fin n ↦
       ∃ h : x.val + 1 < n, (⟨x.val + 1, by omega⟩ : Fin (n + 1)) ∈ α.boundaries := by rfl
+
 @[simp, grind =] theorem mem_compSet_iff {n : ℕ} {α : Composition n} {x : Fin n} :
     x ∈ compSet α ↔
       ∃ h : x.val + 1 < n, (⟨x.val + 1, by omega⟩ : Fin (n + 1)) ∈ α.boundaries := by
   simp [compSet_def]
+
 /-- `compSet` is injective on `Composition n`. -/
 theorem compSet_injective (n : ℕ) : Function.Injective (compSet (n := n)) := fun α β h ↦ by
   apply Composition.boundaries_injective n; ext b
@@ -110,6 +121,7 @@ private lemma strictMono_of_step {n : ℕ} {w : Equiv.Perm (Fin n)} {lo hi : ℕ
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt (Fin.lt_def.mp hxy)
   have hy_b : x.val + d + 1 < hi := by omega
   exact (Fin.ext (by omega) : y = ⟨x.val + d + 1, lt_of_lt_of_le hy_b hhi⟩) ▸ haux d hy_b
+
 private lemma eq_one_of_strictMono {n : ℕ} {w : Equiv.Perm (Fin n)}
     (hw : StrictMono (w : Fin n → Fin n)) : w = 1 := by
   have huniq := Finset.orderEmbOfFin_unique (s := (Finset.univ : Finset (Fin n))) (by simp)
@@ -148,6 +160,7 @@ theorem descentSet_subset_compSet_iff_blocks {n : ℕ} {α : Composition n}
       exact Finset.mem_map.mpr ⟨i.succ, Finset.mem_univ _, Fin.ext (le_antisymm
         (not_lt.mp (hx1i ((α.sizeUpTo_index_le x).trans (Nat.le_succ _))))
         (α.lt_sizeUpTo_index_succ x))⟩
+
 /-- `w.descentSet ⊆ compSet α` iff `t ↦ w (α.embedding i t)` is strictly monotone for all `i`. -/
 theorem descentSet_subset_compSet_iff {n : ℕ} {α : Composition n} {w : Equiv.Perm (Fin n)} :
     w.descentSet ⊆ compSet α ↔
@@ -183,6 +196,7 @@ noncomputable def permOfBlockPartition {n : ℕ} (α : Composition n)
     · exact False.elim (Finset.disjoint_left.mp (hdisj (Set.mem_univ _) (Set.mem_univ _) hij)
         (h ▸ Finset.orderEmbOfFin_mem (C i) (hcard i) tx)
         (Finset.orderEmbOfFin_mem (C j) (hcard j) ty))
+
 /-- Evaluation of `permOfBlockPartition` on `α.embedding i t` via `(C i).orderEmbOfFin`. -/
 theorem permOfBlockPartition_apply_embedding {n : ℕ} (α : Composition n)
     (C : Fin α.length → Finset (Fin n)) (hcard : ∀ i, (C i).card = α.blocksFun i)
@@ -193,6 +207,7 @@ theorem permOfBlockPartition_apply_embedding {n : ℕ} (α : Composition n)
   change ((C (α.blocksFinEquiv.symm (α.blocksFinEquiv ⟨i, t⟩)).1).orderEmbOfFin (hcard _))
     (α.blocksFinEquiv.symm (α.blocksFinEquiv ⟨i, t⟩)).2 = _
   rw [α.blocksFinEquiv.symm_apply_apply]
+
 /-- `permOfBlockPartition α C hcard hdisj` maps `compBlock α i` onto `C i` for every `i`. -/
 theorem permOfBlockPartition_image_compBlock {n : ℕ} (α : Composition n)
     (C : Fin α.length → Finset (Fin n)) (hcard : ∀ i, (C i).card = α.blocksFun i)
@@ -203,6 +218,7 @@ theorem permOfBlockPartition_image_compBlock {n : ℕ} (α : Composition n)
     funext (permOfBlockPartition_apply_embedding α C hcard hdisj i)
   rw [compBlock_eq_image_embedding, Finset.image_image, hcomp, ← Finset.coe_inj,
     Finset.coe_image, Finset.coe_univ, Set.image_univ, Finset.range_orderEmbOfFin]
+
 /-- The descent set of `permOfBlockPartition α C hcard hdisj` is contained in `compSet α`. -/
 theorem permOfBlockPartition_descentSet_subset {n : ℕ} (α : Composition n)
     (C : Fin α.length → Finset (Fin n)) (hcard : ∀ i, (C i).card = α.blocksFun i)
@@ -211,6 +227,7 @@ theorem permOfBlockPartition_descentSet_subset {n : ℕ} (α : Composition n)
   rw [descentSet_subset_compSet_iff]; intro i t₁ t₂ ht; dsimp only
   rw [permOfBlockPartition_apply_embedding, permOfBlockPartition_apply_embedding]
   exact ((C i).orderEmbOfFin (hcard i)).strictMono ht
+
 /-- Any `u` with `u.descentSet ⊆ compSet α` mapping each `compBlock α i` onto `C i` equals
 `permOfBlockPartition α C hcard hdisj`. -/
 theorem perm_eq_permOfBlockPartition {n : ℕ} (α : Composition n) {u : Equiv.Perm (Fin n)}
@@ -224,6 +241,7 @@ theorem perm_eq_permOfBlockPartition {n : ℕ} (α : Composition n) {u : Equiv.P
     exact Finset.mem_image_of_mem _ (Finset.mem_univ t)
   exact congrFun (Finset.orderEmbOfFin_unique (hcard _) hmem
     (descentSet_subset_compSet_iff.mp hu _)) (α.invEmbedding x)
+
 /-- Two permutations with descent sets in `compSet α` and identical `α`-block images are equal. -/
 theorem perm_eq_of_image_compBlock {n : ℕ} (α : Composition n) {u₁ u₂ : Equiv.Perm (Fin n)}
     (hu₁ : u₁.descentSet ⊆ compSet α) (hu₂ : u₂.descentSet ⊆ compSet α)
@@ -242,10 +260,12 @@ noncomputable def bElemSet (R : Type*) [Semiring R] {n : ℕ} (I : Finset (Fin n
     MonoidAlgebra R (Equiv.Perm (Fin n)) :=
   ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ w.descentSet ⊆ I),
     MonoidAlgebra.single w 1
+
 /-- Definitional expansion of `DescentAlgebra.bElemSet`. -/
 theorem bElemSet_def (R : Type*) [Semiring R] {n : ℕ} (I : Finset (Fin n)) :
     bElemSet R I = ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ w.descentSet ⊆ I),
       MonoidAlgebra.single w 1 := by rfl
+
 /-- `bElemSet R ∅` equals `1` in `MonoidAlgebra R (Equiv.Perm (Fin n))`. -/
 @[simp] theorem bElemSet_empty (R : Type*) [Semiring R] (n : ℕ) :
     bElemSet R (∅ : Finset (Fin n)) = 1 := by
@@ -263,17 +283,21 @@ theorem bElemSet_def (R : Type*) [Semiring R] {n : ℕ} (I : Finset (Fin n)) :
       have hinj := Fin.ext_iff.mp (w.injective heq); dsimp at hinj; omega
     exact Finset.notMem_empty _ (hw ▸ hmem)
   rw [hfilter, Finset.sum_singleton, MonoidAlgebra.one_def]
+
 /-- Solomon's $\mathbf{B}$-basis element $\mathbf{B}_\alpha$ indexed by `α : Composition n`. -/
 noncomputable def bElem (R : Type*) [Semiring R] {n : ℕ} (α : Composition n) :
     MonoidAlgebra R (Equiv.Perm (Fin n)) := bElemSet R (compSet α)
+
 /-- Definitional expansion of `DescentAlgebra.bElem`. -/
 theorem bElem_def (R : Type*) [Semiring R] {n : ℕ} (α : Composition n) :
     bElem R α = bElemSet R (compSet α) := by rfl
+
 /-- The coarse composition `⊤ : Composition n` has empty internal right-endpoint set. -/
 @[simp] theorem compSet_top (n : ℕ) : compSet (⊤ : Composition n) = ∅ := by
   ext x; simp only [mem_compSet_iff, Composition.boundaries_top, Finset.mem_insert,
     Finset.mem_singleton, Fin.ext_iff, Fin.val_zero, Fin.val_last, Finset.notMem_empty,
     iff_false, not_exists]; omega
+
 /-- `bElem R (⊤ : Composition n)` equals `1` in `MonoidAlgebra R (Equiv.Perm (Fin n))`. -/
 @[simp] theorem bElem_top (R : Type*) [Semiring R] (n : ℕ) : bElem R (⊤ : Composition n) = 1 := by
   rw [bElem_def, compSet_top, bElemSet_empty]
@@ -281,6 +305,7 @@ theorem bElem_def (R : Type*) [Semiring R] {n : ℕ} (α : Composition n) :
 private lemma list_sum_flatMap {α : Type*} (l : List α) (g : α → List ℕ) :
     (l.flatMap g).sum = (l.map fun a ↦ (g a).sum).sum := by
   induction l with | nil => simp | cons a l ih => simp [List.flatMap_cons, ih]
+
 private lemma list_sum_filter_ne_zero (l : List ℕ) : (l.filter (· ≠ 0)).sum = l.sum := by
   induction l with
   | nil => rfl
@@ -288,6 +313,7 @@ private lemma list_sum_filter_ne_zero (l : List ℕ) : (l.filter (· ≠ 0)).sum
     rcases eq_or_ne a 0 with rfl | ha
     · rw [List.filter_cons_of_neg (by simp), List.sum_cons, zero_add, ih]
     · rw [List.filter_cons_of_pos (by simp [ha]), List.sum_cons, List.sum_cons, ih]
+
 private lemma eq_of_ordered_biUnion {m n : ℕ} {A B : Fin m → Finset (Fin n)}
     (hcov : Finset.univ.biUnion A = Finset.univ.biUnion B) (hcard : ∀ k, (A k).card = (B k).card)
     (hA : ∀ {k₁ k₂}, k₁ < k₂ → ∀ {x y}, x ∈ A k₁ → y ∈ A k₂ → x < y)
@@ -321,6 +347,7 @@ private lemma eq_of_ordered_biUnion {m n : ℕ} {A B : Fin m → Finset (Fin n)}
   /-- Each row `j` sums to `β.blocksFun j`. -/
   row_sum : ∀ j, ∑ i, toMatrix j i = β.blocksFun j
   deriving DecidableEq
+
 /-- `Fintype` instance on `NonnegCompMatrix α β` via bounded tables over `Fin (n + 1)`. -/
 instance instFintypeNonnegCompMatrix {n : ℕ} (α β : Composition n) :
     Fintype (NonnegCompMatrix α β) :=
@@ -352,10 +379,12 @@ def NonnegCompMatrix.readComp {n : ℕ} {α β : Composition n} (M : NonnegCompM
   blocks_sum := by
     rw [list_sum_flatMap, List.map_congr_left (g := β.blocksFun)
       (fun j _ ↦ sum_row_filter_ne_zero M j), ← List.ofFn_eq_map, List.sum_ofFn, β.sum_blocksFun]
+
 /-- Explicit block-list formula for `M.readComp`. -/
 theorem NonnegCompMatrix.readComp_blocks {n : ℕ} {α β : Composition n}
     (M : NonnegCompMatrix α β) : M.readComp.blocks = (List.finRange β.length).flatMap fun j ↦
       ((List.finRange α.length).map fun i ↦ M.toMatrix j i).filter (· ≠ 0) := by rfl
+
 /-- For every `M : NonnegCompMatrix α β`, `M.readComp` refines `β`. -/
 theorem readComp_le {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β) :
     M.readComp ≤ β := by
@@ -381,10 +410,12 @@ private lemma sum_col_lt {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix
   refine Nat.add_le_add_left ?_ _
   rw [add_comm, ← Finset.sum_insert (f := fun i' ↦ M.toMatrix j i') (by simp)]
   exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
+
 private def cellInterval {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     (j : Fin β.length) (i : Fin α.length) : Finset (Fin n) :=
   let start := β.sizeUpTo j + ∑ i' ∈ Finset.univ.filter (· < i), M.toMatrix j i'
   Finset.univ.filter fun x : Fin n ↦ start ≤ x.val ∧ x.val < start + M.toMatrix j i
+
 private lemma card_cellInterval {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     (j : Fin β.length) (i : Fin α.length) : (cellInterval M j i).card = M.toMatrix j i := by
   let start := β.sizeUpTo j + ∑ i' ∈ Finset.univ.filter (· < i), M.toMatrix j i'
@@ -398,6 +429,7 @@ private lemma card_cellInterval {n : ℕ} {α β : Composition n} (M : NonnegCom
     exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨x.val - start, by omega⟩, Nat.add_sub_of_le h1⟩,
       fun ⟨t, ht⟩ ↦ by have : start + t.val = x.val := ht; omega⟩
   rw [heq, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+
 private lemma cellInterval_lt_of_col_lt {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     (j : Fin β.length) {i₁ i₂ : Fin α.length} (hi : i₁ < i₂)
     {x y : Fin n} (hx : x ∈ cellInterval M j i₁) (hy : y ∈ cellInterval M j i₂) : x < y := by
@@ -409,6 +441,7 @@ private lemma cellInterval_lt_of_col_lt {n : ℕ} {α β : Composition n} (M : N
     simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
     exact hk.elim (· ▸ hi) (·.trans hi)
   exact Fin.lt_def.mpr (by omega)
+
 private lemma biUnion_col_cellInterval {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     (j : Fin β.length) : Finset.univ.biUnion (cellInterval M j) = compBlock β j := by
   refine Finset.eq_of_subset_of_card_le (Finset.biUnion_subset.mpr fun i _ x hx ↦ ?_) ?_
@@ -419,6 +452,7 @@ private lemma biUnion_col_cellInterval {n : ℕ} {α β : Composition n} (M : No
       exact (lt_or_gt_of_ne hne).elim (fun h ↦ (cellInterval_lt_of_col_lt M j h hx₁ hx₂).ne rfl)
         (fun h ↦ (cellInterval_lt_of_col_lt M j h hx₂ hx₁).ne rfl))]
     simp_rw [card_cellInterval]; rw [M.row_sum j, card_compBlock]
+
 private lemma pairwiseDisjoint_all_cellInterval {n : ℕ} {α β : Composition n}
     (M : NonnegCompMatrix α β) : (Set.univ : Set (Fin β.length × Fin α.length)).PairwiseDisjoint
       (fun p ↦ cellInterval M p.1 p.2) := by
@@ -432,15 +466,18 @@ private lemma pairwiseDisjoint_all_cellInterval {n : ℕ} {α β : Composition n
       (Finset.subset_biUnion_of_mem (cellInterval M j₂) (Finset.mem_univ i₂)) ?_
     rw [biUnion_col_cellInterval, biUnion_col_cellInterval]
     exact pairwiseDisjoint_compBlock β (Set.mem_univ _) (Set.mem_univ _) hj
+
 private def posSupportList {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β) :
     List (Fin β.length × Fin α.length) :=
   (List.finRange β.length).flatMap fun j ↦
     ((List.finRange α.length).filter fun i ↦ M.toMatrix j i != 0).map (j, ·)
+
 private lemma map_posSupportList_eq_readComp_blocks {n : ℕ} {α β : Composition n}
     (M : NonnegCompMatrix α β) :
     (posSupportList M).map (fun p ↦ M.toMatrix p.1 p.2) = M.readComp.blocks := by
   rw [M.readComp_blocks, posSupportList, List.map_flatMap]
   congr 1; ext j; rw [List.map_map, List.filter_map]; rfl
+
 private lemma pairwise_posSupportList {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β) :
     List.Pairwise (fun p q ↦ p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2)) (posSupportList M) := by
   let rp := fun j : Fin β.length ↦
@@ -456,10 +493,12 @@ private lemma pairwise_posSupportList {n : ℕ} {α β : Composition n} (M : Non
       Or.inr ⟨rfl, h⟩), ih hls, fun p hp q hq ↦ ?_⟩
     simp only [rp, List.mem_map, List.mem_flatMap] at hp hq
     obtain ⟨_, _, rfl⟩ := hp; obtain ⟨j', hj', _, _, rfl⟩ := hq; exact Or.inl (hj_lt j' hj')
+
 private lemma nodup_posSupportList {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β) :
     (posSupportList M).Nodup :=
   (pairwise_posSupportList M).imp fun h heq ↦
     h.elim (fun h1 ↦ h1.ne (congrArg Prod.fst heq)) (fun h2 ↦ h2.2.ne (congrArg Prod.snd heq))
+
 private lemma mem_posSupportList_iff {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     (p : Fin β.length × Fin α.length) : p ∈ posSupportList M ↔ 0 < M.toMatrix p.1 p.2 := by
   rcases p with ⟨j, i⟩; simp only [posSupportList, List.mem_flatMap, List.mem_finRange, true_and,
@@ -498,6 +537,7 @@ theorem ofComposition_readComp_refines {n : ℕ} {α β : Composition n} (M : No
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢; exact ⟨hj, trivial⟩
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
     exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hp.2 ▸ hp.1⟩, Prod.ext rfl hp.2.symm⟩
+
 /-- If `M.toMatrix j i₀ = β.blocksFun j`, then every other entry in row `j` is zero. -/
 theorem NonnegCompMatrix.eq_zero_of_row_entry_eq_blocksFun {n : ℕ} {α β : Composition n}
     (M : NonnegCompMatrix α β) {j : Fin β.length} {i₀ i : Fin α.length}
@@ -505,6 +545,7 @@ theorem NonnegCompMatrix.eq_zero_of_row_entry_eq_blocksFun {n : ℕ} {α β : Co
   have hsum := M.row_sum j; rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i₀), hi₀] at hsum
   exact Finset.sum_eq_zero_iff.mp (by omega : ∑ x ∈ Finset.univ.erase i₀, M.toMatrix j x = 0)
     i (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ i⟩)
+
 /-- `M.readComp = β` iff each row `j` of `M` contains an entry equal to `β.blocksFun j`. -/
 theorem NonnegCompMatrix.readComp_eq_right_iff {n : ℕ} {α β : Composition n}
     (M : NonnegCompMatrix α β) :
@@ -586,6 +627,7 @@ private lemma descentSet_subset_compSet_readComp_iff {n : ℕ} {α β : Composit
       rw [hblock_eq k]; dsimp only [B, p]; rw [List.getElem_idxOf hlt]
     exact h k x (hb ▸ hx) y (hb ▸ hy) hxy
   · rw [hblock_eq k] at hx hy; exact h (p k).1 (p k).2 x hx y hy hxy
+
 private def mackeyMatrix {n : ℕ} (α β : Composition n) (v : Equiv.Perm (Fin n)) :
     NonnegCompMatrix α β where
   toMatrix := Matrix.of fun j i ↦ ((compBlock β j).filter fun x ↦ v x ∈ compBlock α i).card
@@ -614,6 +656,7 @@ private def mackeyMatrix {n : ℕ} (α β : Composition n) (v : Equiv.Perm (Fin 
         let ⟨i, _, hvi⟩ := Finset.mem_biUnion.mp (biUnion_compBlock α ▸ Finset.mem_univ (v x))
         ⟨i, hx, hvi⟩⟩
     rw [hbi, card_compBlock]
+
 private lemma cellInterval_mackeyMatrix_eq {n : ℕ} {α β : Composition n} {v : Equiv.Perm (Fin n)}
     (hv : v.descentSet ⊆ compSet β) (j : Fin β.length) (i : Fin α.length) :
     cellInterval (mackeyMatrix α β v) j i =
@@ -630,6 +673,7 @@ private lemma cellInterval_mackeyMatrix_eq {n : ℕ} {α β : Composition n} {v 
     by_contra! hyx; rcases eq_or_lt_of_le hyx with rfl | hlt; · exact hvlt.ne rfl
     · exact absurd (hvlt.trans ((descentSet_subset_compSet_iff_blocks.mp hv) j y hy.1 x hx.1 hlt))
         (lt_irrefl _)
+
 private lemma mackey_left_inv {n : ℕ} {α β : Composition n} {u₁ v₁ u₂ v₂ : Equiv.Perm (Fin n)}
     (hu₁ : u₁.descentSet ⊆ compSet α) (hv₁ : v₁.descentSet ⊆ compSet β)
     (hu₂ : u₂.descentSet ⊆ compSet α) (hv₂ : v₂.descentSet ⊆ compSet β)
@@ -648,6 +692,7 @@ private lemma mackey_left_inv {n : ℕ} {α β : Composition n} {u₁ v₁ u₂ 
   have hu : u₁ = u₂ := perm_eq_of_image_compBlock α hu₁ hu₂ fun i ↦ by
     rw [him u₁ v₁ hv₁ i, him u₂ v₂ hv₂ i, hM, hw]
   subst hu; exact Prod.ext rfl (mul_left_cancel hw)
+
 private lemma mackey_surj {n : ℕ} {α β : Composition n} (M : NonnegCompMatrix α β)
     {w : Equiv.Perm (Fin n)} (hMw : w.descentSet ⊆ compSet M.readComp) :
     ∃ u v : Equiv.Perm (Fin n), u.descentSet ⊆ compSet α ∧ v.descentSet ⊆ compSet β ∧
@@ -746,10 +791,12 @@ noncomputable def descentSubalgebra (R : Type*) [CommSemiring R] (n : ℕ) :
   algebraMap_mem' r := by
     rw [Algebra.algebraMap_eq_smul_one, ← bElem_top R n]
     exact Submodule.smul_mem _ r (Submodule.subset_span ⟨⊤, rfl⟩)
+
 /-- Membership in `descentSubalgebra R n` iff in `Submodule.span R (Set.range (bElem R))`. -/
 @[grind =] theorem mem_descentSubalgebra_iff {R : Type*} [CommSemiring R] {n : ℕ}
     {a : MonoidAlgebra R (Equiv.Perm (Fin n))} :
     a ∈ descentSubalgebra R n ↔ a ∈ Submodule.span R (Set.range (bElem R (n := n))) := by rfl
+
 /-- Every $\mathbf{B}$-basis element `bElem R α` belongs to `descentSubalgebra R n`. -/
 @[simp] theorem bElem_mem_descentSubalgebra (R : Type*) [CommSemiring R] {n : ℕ}
     (α : Composition n) : bElem R α ∈ descentSubalgebra R n :=

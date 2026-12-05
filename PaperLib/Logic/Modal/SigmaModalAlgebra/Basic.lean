@@ -308,9 +308,12 @@ instance instSetLike : SetLike (ModalSigmaField R) (Set W) where
   SetLike.ext h
 
 @[simp] theorem univ_mem (F : ModalSigmaField R) : Set.univ ∈ F := F.univ_mem'
+
 theorem compl_mem (F : ModalSigmaField R) {s : Set W} (hs : s ∈ F) : sᶜ ∈ F := F.compl_mem' s hs
+
 theorem iUnion_mem (F : ModalSigmaField R) (s : ℕ → Set W) (hs : ∀ n : ℕ, s n ∈ F) :
     (⋃ n : ℕ, s n) ∈ F := F.iUnion_mem' s hs
+
 theorem diamondRel_mem (F : ModalSigmaField R) {s : Set W} (hs : s ∈ F) :
     KripkeFrame.diamondRel R s ∈ F := F.diamondRel_mem' s hs
 
@@ -425,24 +428,34 @@ instance instSigmaModalAlgebra (F : ModalSigmaField R) : SigmaModalAlgebra F whe
     simp only [KripkeFrame.compl_boxRel_compl, KripkeFrame.diamondRel_iUnion]
 
 @[simp] theorem coe_top (F : ModalSigmaField R) : ((⊤ : F) : Set W) = Set.univ := rfl
+
 @[simp] theorem coe_bot (F : ModalSigmaField R) : ((⊥ : F) : Set W) = ∅ := rfl
+
 @[simp] theorem coe_sup (F : ModalSigmaField R) (s t : F) :
     ((s ⊔ t : F) : Set W) = (s : Set W) ∪ t := rfl
+
 @[simp] theorem coe_inf (F : ModalSigmaField R) (s t : F) :
     ((s ⊓ t : F) : Set W) = (s : Set W) ∩ t := rfl
+
 @[simp] theorem coe_compl (F : ModalSigmaField R) (s : F) :
     ((sᶜ : F) : Set W) = (s : Set W)ᶜ := rfl
+
 @[simp] theorem coe_sdiff (F : ModalSigmaField R) (s t : F) :
     ((s \ t : F) : Set W) = (s : Set W) \ t := rfl
+
 @[simp] theorem coe_symmDiff (F : ModalSigmaField R) (s t : F) :
     ((s ∆ t : F) : Set W) = (s : Set W) ∆ t := rfl
+
 @[simp] theorem coe_csup (F : ModalSigmaField R) (s : ℕ → F) :
     ((SigmaBooleanAlgebra.csup s : F) : Set W) = ⋃ n : ℕ, (s n : Set W) := rfl
+
 @[simp] theorem coe_cinf (F : ModalSigmaField R) (s : ℕ → F) :
     ((SigmaBooleanAlgebra.cinf s : F) : Set W) = ⋂ n : ℕ, (s n : Set W) := by
   simp only [SigmaBooleanAlgebra.cinf_def, coe_compl, coe_csup, Set.compl_iUnion, compl_compl]
+
 @[simp] theorem coe_box (F : ModalSigmaField R) (s : F) :
     ((ModalAlgebra.box s : F) : Set W) = KripkeFrame.boxRel R s := rfl
+
 @[simp] theorem coe_diamond (F : ModalSigmaField R) (s : F) :
     ((ModalAlgebra.diamond s : F) : Set W) = KripkeFrame.diamondRel R s := by
   rw [ModalAlgebra.diamond_def, coe_compl, coe_box]

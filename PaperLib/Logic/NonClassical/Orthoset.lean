@@ -37,10 +37,13 @@ variable {P : Type*} [OrthoPoset P]
 
 /-- Orthocomplementation is involutive on an `OrthoPoset`. -/
 @[simp] lemma compl_compl_eq (x : P) : xᶜᶜ = x := OrthoPoset.compl_compl x
+
 @[simp] theorem compl_le_compl_iff {x y : P} : xᶜ ≤ yᶜ ↔ y ≤ x :=
   ⟨fun h ↦ by simpa only [compl_compl_eq] using OrthoPoset.compl_anti h, OrthoPoset.compl_anti⟩
+
 theorem le_compl_iff_le_compl {x y : P} : x ≤ yᶜ ↔ y ≤ xᶜ := by
   rw [← compl_le_compl_iff, compl_compl_eq]
+
 theorem compl_le_iff_compl_le {x y : P} : xᶜ ≤ y ↔ yᶜ ≤ x :=
   ⟨fun h ↦ by simpa only [compl_compl_eq] using OrthoPoset.compl_anti h,
    fun h ↦ by simpa only [compl_compl_eq] using OrthoPoset.compl_anti h⟩
@@ -160,34 +163,49 @@ section Operations
 variable {P Q R : Type*} [OrthoPoset P] [OrthoPoset Q] [OrthoPoset R]
 lemma toRelIso_injective : Function.Injective (toRelIso : (P ≃ₒ⊥ Q) → (P ≃o Q))
   | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 instance instEquivLike : EquivLike (P ≃ₒ⊥ Q) P Q where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' _ _ h _ := toRelIso_injective (DFunLike.coe_injective h)
+
 instance instOrderIsoClass : OrderIsoClass (P ≃ₒ⊥ Q) P Q where map_le_map_iff e := e.map_rel_iff'
+
 @[ext] theorem ext {e₁ e₂ : P ≃ₒ⊥ Q} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] theorem map_compl (e : P ≃ₒ⊥ Q) (x : P) : e xᶜ = (e x)ᶜ := e.map_compl' x
+
 @[simp] lemma coe_toRelIso (e : P ≃ₒ⊥ Q) : (e.toRelIso : P → Q) = e := rfl
+
 /-- The inverse of an ortholattice isomorphism. -/
 def symm (e : P ≃ₒ⊥ Q) : Q ≃ₒ⊥ P where
   toRelIso := e.toRelIso.symm
   map_compl' y := EquivLike.injective e <| by
     rw [e.map_compl]; change e.toRelIso (e.toRelIso.symm yᶜ) = (e.toRelIso (e.toRelIso.symm y))ᶜ
     rw [e.toRelIso.apply_symm_apply, e.toRelIso.apply_symm_apply]
+
 @[simp] lemma symm_apply_apply (e : P ≃ₒ⊥ Q) (x : P) : e.symm (e x) = x := e.left_inv x
+
 @[simp] lemma apply_symm_apply (e : P ≃ₒ⊥ Q) (y : Q) : e (e.symm y) = y := e.right_inv y
+
 /-- Composition of ortholattice isomorphisms. -/
 def trans (e₁ : P ≃ₒ⊥ Q) (e₂ : Q ≃ₒ⊥ R) : P ≃ₒ⊥ R where
   toRelIso := e₁.toRelIso.trans e₂.toRelIso
   map_compl' x := by change e₂ (e₁ xᶜ) = (e₂ (e₁ x))ᶜ; rw [e₁.map_compl, e₂.map_compl]
+
 @[simp] lemma trans_apply (e₁ : P ≃ₒ⊥ Q) (e₂ : Q ≃ₒ⊥ R) (x : P) :
     (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 theorem map_le_map_iff (e : P ≃ₒ⊥ Q) {x y : P} : e x ≤ e y ↔ x ≤ y := e.map_rel_iff'
+
 @[simp] theorem map_lt_map_iff (e : P ≃ₒ⊥ Q) {x y : P} :
     e x < e y ↔ x < y := _root_.map_lt_map_iff e
+
 theorem map_bot (e : P ≃ₒ⊥ Q) : e ⊥ = ⊥ :=
   eq_bot_iff.mpr <| by rw [← e.apply_symm_apply ⊥, e.map_le_map_iff]; exact bot_le
+
 theorem map_top (e : P ≃ₒ⊥ Q) : e ⊤ = ⊤ :=
   eq_top_iff.mpr <| by rw [← e.apply_symm_apply ⊤, e.map_le_map_iff]; exact le_top
+
 /-- Order isomorphisms preserve the atom predicate. -/
 theorem map_isAtom_iff (e : P ≃ₒ⊥ Q) {a : P} : IsAtom (e a) ↔ IsAtom a :=
   ⟨fun ⟨hne, hlt⟩ ↦ ⟨fun ha ↦ hne (by rw [ha, e.map_bot]), fun b hba ↦
@@ -201,15 +219,19 @@ section LatticeTransfer
 variable {L₁ L₂ : Type*} [Ortholattice L₁] [Ortholattice L₂]
 theorem map_inf (e : L₁ ≃ₒ⊥ L₂) (x y : L₁) : e (x ⊓ y) = e x ⊓ e y :=
   OrderIso.map_inf (OrderIso.ofClass e) x y
+
 theorem map_sup (e : L₁ ≃ₒ⊥ L₂) (x y : L₁) : e (x ⊔ y) = e x ⊔ e y :=
   OrderIso.map_sup (OrderIso.ofClass e) x y
+
 @[simp] theorem map_sasakiProj (e : L₁ ≃ₒ⊥ L₂) (a x : L₁) :
     e (Ortholattice.sasakiProj a x) = Ortholattice.sasakiProj (e a) (e x) := by
   simp [Ortholattice.sasakiProj_def]
+
 theorem complOrthomodular_of_orthoLatticeIso {L : Type*} [ComplOrthomodularLattice L]
     {K : Type*} [Ortholattice K] (e : K ≃ₒ⊥ L) {x y : K} (h : x ≤ y) : y = x ⊔ (y ⊓ xᶜ) :=
   e.toRelIso.injective <| by
     simpa using ComplOrthomodularLattice.orthomodular (e.map_le_map_iff.mpr h)
+
 theorem hasCoveringProperty_of_orthoLatticeIso (e : L₁ ≃ₒ⊥ L₂) [HasCoveringProperty L₂] :
     HasCoveringProperty L₁ where
   covBy_sup_of_isAtom_not_le x a ha hax := by
@@ -218,6 +240,7 @@ theorem hasCoveringProperty_of_orthoLatticeIso (e : L₁ ≃ₒ⊥ L₂) [HasCov
     rw [← e.map_sup] at hcov
     exact ⟨e.map_lt_map_iff.mp hcov.lt,
       fun _ hxc hca ↦ hcov.2 (e.map_lt_map_iff.mpr hxc) (e.map_lt_map_iff.mpr hca)⟩
+
 theorem isAtomistic_of_orthoLatticeIso (e : L₁ ≃ₒ⊥ L₂) [IsAtomistic L₂] : IsAtomistic L₁ where
   isLUB_atoms b := by
     obtain ⟨s, hs, hsa⟩ := IsAtomistic.isLUB_atoms (e b)
@@ -226,6 +249,7 @@ theorem isAtomistic_of_orthoLatticeIso (e : L₁ ≃ₒ⊥ L₂) [IsAtomistic L�
       fun _ hc ↦ e.map_le_map_iff.mp <| hs.2 fun y hy ↦ by
         rw [← apply_symm_apply e y, e.map_le_map_iff]; exact hc ⟨y, hy, rfl⟩⟩,
       by rintro _ ⟨y, hy, rfl⟩; rw [← map_isAtom_iff e, apply_symm_apply]; exact hsa y hy⟩
+
 theorem isACLattice_of_orthoLatticeIso (e : L₁ ≃ₒ⊥ L₂) [IsACLattice L₂] : IsACLattice L₁ :=
   @IsACLattice.mk L₁ _ _
     (isAtomistic_of_orthoLatticeIso e) (hasCoveringProperty_of_orthoLatticeIso e)
@@ -254,8 +278,11 @@ open scoped Order.Orthoset
 section PerpAPI
 variable {X : Type*} [Orthoset X]
 theorem perp_comm {x y : X} : x ⊥ₒ y ↔ y ⊥ₒ x := ⟨Orthoset.perp_symm, Orthoset.perp_symm⟩
+
 @[simp] theorem not_perp_self (x : X) : ¬ x ⊥ₒ x := Orthoset.perp_irrefl x
+
 theorem ne_of_perp {x y : X} (h : x ⊥ₒ y) : x ≠ y := fun heq ↦ not_perp_self x (heq ▸ h)
+
 instance instSymmPerp : Std.Symm (Orthoset.perp (X := X)) := ⟨fun _ _ ↦ Orthoset.perp_symm⟩
 end PerpAPI
 
@@ -273,13 +300,18 @@ def refl (X : Type*) [Orthoset X] : X ≃⊥ₒ X := ⟨Equiv.refl X, Iff.rfl⟩
 variable {X Y Z : Type*} [Orthoset X] [Orthoset Y] [Orthoset Z]
 lemma toEquiv_injective : Function.Injective (toEquiv : (X ≃⊥ₒ Y) → (X ≃ Y))
   | ⟨_, _⟩, ⟨_, _⟩, rfl => rfl
+
 instance instEquivLike : EquivLike (X ≃⊥ₒ Y) X Y where
   coe e := e.toFun; inv e := e.invFun; left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' _ _ h _ := toEquiv_injective (DFunLike.coe_injective h)
+
 @[ext] theorem ext {e₁ e₂ : X ≃⊥ₒ Y} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] lemma refl_apply (x : X) : refl X x = x := rfl
+
 @[simp, grind =] theorem map_perp_iff (e : X ≃⊥ₒ Y) {x₁ x₂ : X} :
     e x₁ ⊥ₒ e x₂ ↔ x₁ ⊥ₒ x₂ := e.map_perp_iff'
+
 /-- Inverse orthoset isomorphism. -/
 def symm (e : X ≃⊥ₒ Y) : Y ≃⊥ₒ X where
   toEquiv := e.toEquiv.symm
@@ -287,12 +319,16 @@ def symm (e : X ≃⊥ₒ Y) : Y ≃⊥ₒ X where
     change e.toEquiv.symm y₁ ⊥ₒ e.toEquiv.symm y₂ ↔ y₁ ⊥ₒ y₂; rw [← e.map_perp_iff]
     exact iff_of_eq (congrArg₂ Orthoset.perp
       (e.toEquiv.apply_symm_apply y₁) (e.toEquiv.apply_symm_apply y₂))
+
 @[simp] lemma symm_apply_apply (e : X ≃⊥ₒ Y) (x : X) : e.symm (e x) = x := e.left_inv x
+
 @[simp] lemma apply_symm_apply (e : X ≃⊥ₒ Y) (y : Y) : e (e.symm y) = y := e.right_inv y
+
 /-- Composition of orthoset isomorphisms. -/
 def trans (e₁ : X ≃⊥ₒ Y) (e₂ : Y ≃⊥ₒ Z) : X ≃⊥ₒ Z where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv
   map_perp_iff' := by change ∀ {x₁ x₂}, e₂ (e₁ x₁) ⊥ₒ e₂ (e₁ x₂) ↔ x₁ ⊥ₒ x₂; simp
+
 @[simp] lemma trans_apply (e₁ : X ≃⊥ₒ Y) (e₂ : Y ≃⊥ₒ Z) (x : X) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
 end OrthoEquiv
 
@@ -316,28 +352,43 @@ section PerpSet
 variable {X : Type*} [Orthoset X]
 /-- The orthogonal set `A^⊥ := {x ∈ X | ∀ a ∈ A, x ⊥ₒ a}` of `A ⊆ X`. -/
 def perpSet (A : Set X) : Set X := {x : X | ∀ a ∈ A, x ⊥ₒ a}
+
 lemma perpSet_def (A : Set X) : perpSet A = {x : X | ∀ a ∈ A, x ⊥ₒ a} := rfl
+
 @[simp, grind =] theorem mem_perpSet_iff {A : Set X} {x : X} :
     x ∈ perpSet A ↔ ∀ a ∈ A, x ⊥ₒ a := Iff.rfl
+
 @[simp] theorem perpSet_empty : perpSet (∅ : Set X) = Set.univ := by ext; simp
+
 @[simp] theorem perpSet_univ : perpSet (Set.univ : Set X) = ∅ := by
   ext x; exact ⟨fun h ↦ not_perp_self x (h x trivial), False.elim⟩
+
 theorem perpSet_anti {A B : Set X} (h : A ⊆ B) : perpSet B ⊆ perpSet A :=
   fun _ hx a ha ↦ hx a (h ha)
+
 theorem subset_perpSet_perpSet (A : Set X) : A ⊆ perpSet (perpSet A) :=
   fun _ ha _ hx ↦ Orthoset.perp_symm (hx _ ha)
+
 theorem perpSet_perpSet_perpSet (A : Set X) : perpSet (perpSet (perpSet A)) = perpSet A :=
   Set.Subset.antisymm (perpSet_anti (subset_perpSet_perpSet A)) (subset_perpSet_perpSet _)
+
 theorem perpSet_union (A B : Set X) : perpSet (A ∪ B) = perpSet A ∩ perpSet B := by
   ext; simp [or_imp, forall_and]
+
 /-- Predicate asserting that `A ⊆ X` is orthoclosed (`A^⊥⊥ = A`). -/
 def IsOrthoClosed (A : Set X) : Prop := perpSet (perpSet A) = A
+
 lemma isOrthoClosed_def (A : Set X) : IsOrthoClosed A = (perpSet (perpSet A) = A) := rfl
+
 @[simp, grind =] theorem isOrthoClosed_iff {A : Set X} :
     IsOrthoClosed A ↔ perpSet (perpSet A) = A := Iff.rfl
+
 theorem isOrthoClosed_perpSet (A : Set X) : IsOrthoClosed (perpSet A) := perpSet_perpSet_perpSet A
+
 theorem isOrthoClosed_empty : IsOrthoClosed (∅ : Set X) := by simp [isOrthoClosed_iff]
+
 theorem isOrthoClosed_univ : IsOrthoClosed (Set.univ : Set X) := by simp [isOrthoClosed_iff]
+
 theorem isOrthoClosed_inter {A B : Set X} (hA : IsOrthoClosed A) (hB : IsOrthoClosed B) :
     IsOrthoClosed (A ∩ B) :=
   Set.Subset.antisymm (fun _ hx ↦ ⟨hA ▸ perpSet_anti (perpSet_anti Set.inter_subset_left) hx,
@@ -353,37 +404,53 @@ section OrthoClosedOps
 variable {X : Type*} [Orthoset X]
 instance OrthoClosed.instSetLike : SetLike (OrthoClosed X) X where
   coe A := A.carrier; coe_injective A B h := by obtain ⟨_, _⟩ := A; obtain ⟨_, _⟩ := B; congr
+
 @[ext] theorem OrthoClosed.ext {A B : OrthoClosed X} (h : ∀ x, x ∈ A ↔ x ∈ B) : A = B :=
   SetLike.ext h
+
 @[simp] theorem OrthoClosed.coe_mk (A : Set X) (h : IsOrthoClosed A) :
     ((⟨A, h⟩ : OrthoClosed X) : Set X) = A := rfl
+
 @[simp] theorem OrthoClosed.perpSet_perpSet (A : OrthoClosed X) :
     perpSet (perpSet (A : Set X)) = A := A.isOrthoClosed'
+
 /-- `perpSet` of an `OrthoClosed` subset as an `OrthoClosed` subset. -/
 def OrthoClosed.complOp (A : OrthoClosed X) : OrthoClosed X :=
   ⟨perpSet (A : Set X), isOrthoClosed_perpSet (A : Set X)⟩
+
 instance OrthoClosed.instCompl : Compl (OrthoClosed X) := ⟨OrthoClosed.complOp⟩
+
 @[simp] theorem OrthoClosed.coe_compl (A : OrthoClosed X) :
     ((Aᶜ : OrthoClosed X) : Set X) = perpSet (A : Set X) := rfl
+
 @[simp, grind =] theorem OrthoClosed.mem_compl_iff {A : OrthoClosed X} {x : X} :
     x ∈ Aᶜ ↔ ∀ a ∈ A, x ⊥ₒ a := Iff.rfl
+
 /-- Orthoclosure `S ↦ S^⊥⊥` sending any subset of `X` into `OrthoClosed X`. -/
 def closure (S : Set X) : OrthoClosed X := ⟨perpSet (perpSet S), isOrthoClosed_perpSet (perpSet S)⟩
+
 lemma closure_def (S : Set X) :
     closure S = ⟨perpSet (perpSet S), isOrthoClosed_perpSet (perpSet S)⟩ := rfl
+
 @[simp] theorem coe_closure (S : Set X) :
     ((closure S : OrthoClosed X) : Set X) = perpSet (perpSet S) := rfl
+
 @[simp] theorem closure_coe (A : OrthoClosed X) : closure (A : Set X) = A :=
   SetLike.coe_injective A.perpSet_perpSet
+
 theorem subset_closure (S : Set X) : S ⊆ (closure S : Set X) := subset_perpSet_perpSet S
+
 @[simp] theorem closure_empty : closure (∅ : Set X) = ⟨∅, isOrthoClosed_empty⟩ := by
   ext x; change x ∈ perpSet (perpSet (∅ : Set X)) ↔ x ∈ (∅ : Set X); simp
+
 @[simp] theorem closure_univ : closure (Set.univ : Set X) = ⟨Set.univ, isOrthoClosed_univ⟩ := by
   ext x; change x ∈ perpSet (perpSet (Set.univ : Set X)) ↔ x ∈ (Set.univ : Set X); simp
+
 theorem coe_closure_subset_iff {S : Set X} {A : OrthoClosed X} :
     (closure S : Set X) ⊆ (A : Set X) ↔ S ⊆ (A : Set X) :=
   ⟨fun h ↦ (subset_closure S).trans h, fun h ↦ by
     rw [coe_closure, ← A.perpSet_perpSet]; exact perpSet_anti (perpSet_anti h)⟩
+
 instance OrthoClosed.instCompleteLattice : CompleteLattice (OrthoClosed X) where
   le A B := ∀ ⦃x : X⦄, x ∈ A → x ∈ B; le_refl _ _ h := h; le_trans _ _ _ h₁ h₂ _ hx := h₂ (h₁ hx)
   le_antisymm _ _ h₁ h₂ := SetLike.ext fun _ ↦ ⟨@h₁ _, @h₂ _⟩
@@ -404,28 +471,40 @@ instance OrthoClosed.instCompleteLattice : CompleteLattice (OrthoClosed X) where
     coe_closure_subset_iff.mpr (Set.iUnion₂_subset fun A hA ↦ hB hA)⟩
   isGLB_sInf S := ⟨fun _ hA _ hx ↦ (Set.mem_iInter₂.mp hx) _ hA, fun _ hB _ hx ↦
     Set.mem_iInter₂.mpr fun A hA ↦ hB hA hx⟩
+
 instance OrthoClosed.instIsConcreteLE : IsConcreteLE (OrthoClosed X) X := ⟨Iff.rfl⟩
+
 theorem closure_le_iff {S : Set X} {A : OrthoClosed X} : closure S ≤ A ↔ S ⊆ (A : Set X) :=
   coe_closure_subset_iff
+
 theorem closure_mono {S T : Set X} (h : S ⊆ T) : closure S ≤ closure T :=
   closure_le_iff.mpr (h.trans (subset_closure T))
+
 @[simp] theorem OrthoClosed.coe_bot : ((⊥ : OrthoClosed X) : Set X) = ∅ := rfl
+
 @[simp] theorem OrthoClosed.coe_top : ((⊤ : OrthoClosed X) : Set X) = Set.univ := rfl
+
 @[simp] theorem OrthoClosed.coe_inf (A B : OrthoClosed X) :
     ((A ⊓ B : OrthoClosed X) : Set X) = (A : Set X) ∩ B := rfl
+
 @[simp] theorem OrthoClosed.coe_sup (A B : OrthoClosed X) :
     ((A ⊔ B : OrthoClosed X) : Set X) = perpSet (perpSet ((A : Set X) ∪ B)) := rfl
+
 @[simp, grind =] theorem OrthoClosed.mem_bot_iff {x : X} :
     x ∈ (⊥ : OrthoClosed X) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem OrthoClosed.mem_top_iff {x : X} : x ∈ (⊤ : OrthoClosed X) ↔ True := by
   change x ∈ (Set.univ : Set X) ↔ True; simp
+
 @[simp, grind =] theorem OrthoClosed.mem_inf_iff {A B : OrthoClosed X} {x : X} :
     x ∈ A ⊓ B ↔ x ∈ A ∧ x ∈ B := Iff.rfl
+
 theorem closure_union (S T : Set X) : closure (S ∪ T) = closure S ⊔ closure T :=
   le_antisymm (closure_le_iff.mpr (Set.union_subset
       (closure_le_iff.mp (le_sup_left : closure S ≤ closure S ⊔ closure T))
       (closure_le_iff.mp (le_sup_right : closure T ≤ closure S ⊔ closure T))))
     (sup_le (closure_mono Set.subset_union_left) (closure_mono Set.subset_union_right))
+
 instance OrthoClosed.instCompleteOrtholattice : CompleteOrtholattice (OrthoClosed X) where
   toCompleteLattice := OrthoClosed.instCompleteLattice; toCompl := OrthoClosed.instCompl
   compl_compl A := SetLike.coe_injective A.perpSet_perpSet
@@ -469,24 +548,34 @@ section PerpSetsAndRank
 variable {X : Type*} [Orthoset X]
 /-- A subset `D ⊆ X` is a `⊥`-set if its distinct elements are pairwise orthogonal. -/
 def IsPerpSet (D : Set X) : Prop := D.Pairwise Orthoset.perp
+
 lemma isPerpSet_def (D : Set X) : IsPerpSet D = D.Pairwise Orthoset.perp := rfl
+
 @[simp, grind =] theorem isPerpSet_iff {D : Set X} :
     IsPerpSet D ↔ D.Pairwise Orthoset.perp := Iff.rfl
+
 theorem IsPerpSet.mono {D₁ D₂ : Set X} (hsub : D₁ ⊆ D₂) (h : IsPerpSet D₂) : IsPerpSet D₁ :=
   Set.Pairwise.mono hsub h
+
 theorem isPerpSet_empty : IsPerpSet (∅ : Set X) := Set.pairwise_empty _
+
 theorem isPerpSet_singleton (x : X) : IsPerpSet ({x} : Set X) := Set.pairwise_singleton _ _
+
 theorem isPerpSet_insert_iff {x : X} {D : Set X} :
     IsPerpSet (insert x D) ↔ IsPerpSet D ∧ ∀ y ∈ D, x ≠ y → x ⊥ₒ y :=
   ⟨fun h ↦ ⟨Set.Pairwise.mono (Set.subset_insert _ _) h, fun _ hy hne ↦
       h (Set.mem_insert _ _) (Set.mem_insert_of_mem _ hy) hne⟩,
     fun ⟨hD, hx⟩ ↦ hD.insert fun y hy hne ↦ ⟨hx y hy hne, Orthoset.perp_symm (hx y hy hne)⟩⟩
+
 variable (X) in
 /-- The rank of an orthoset `X` as the supremum in `ℕ∞` of cardinalities of finite `⊥`-sets. -/
 noncomputable def rank : ℕ∞ := ⨆ (s : Finset X) (_ : IsPerpSet (s : Set X)), (s.card : ℕ∞)
+
 lemma rank_def : rank X = ⨆ (s : Finset X) (_ : IsPerpSet (s : Set X)), (s.card : ℕ∞) := rfl
+
 theorem card_le_rank {s : Finset X} (hs : IsPerpSet (s : Set X)) : (s.card : ℕ∞) ≤ rank X :=
   le_iSup₂ (f := fun (t : Finset X) (_ : IsPerpSet (t : Set X)) ↦ (t.card : ℕ∞)) s hs
+
 theorem coe_nat_le_rank_iff {n : ℕ} :
     (n : ℕ∞) ≤ rank X ↔ ∃ s : Finset X, s.card = n ∧ IsPerpSet (s : Set X) := by
   refine ⟨fun hn ↦ ?_, fun ⟨s, hcard, hs⟩ ↦ hcard ▸ card_le_rank hs⟩
@@ -500,6 +589,7 @@ theorem coe_nat_le_rank_iff {n : ℕ} :
       exact hno t htcard (hs.mono (Finset.coe_subset.mpr hts))
     exact (hn.trans (iSup₂_le fun s hs ↦ Nat.cast_le.mpr (hle s hs))).not_gt
       (Nat.cast_lt.mpr (Nat.lt_succ_self m))
+
 private lemma rank_le_of_orthoEquiv {A B : Type*} [Orthoset A] [Orthoset B] (φ : A ≃⊥ₒ B) :
     rank A ≤ rank B := iSup₂_le fun s hs ↦ by
   have hs' : IsPerpSet (((s.map φ.toEquiv.toEmbedding : Finset B) : Set B)) := by
@@ -508,6 +598,7 @@ private lemma rank_le_of_orthoEquiv {A B : Type*} [Orthoset A] [Orthoset B] (φ 
     obtain ⟨_, hx₁, rfl⟩ := hx; obtain ⟨_, hx₂, rfl⟩ := hy
     exact φ.map_perp_iff.mpr (hs hx₁ hx₂ fun h ↦ hne (congrArg φ.toEquiv h))
   simpa only [Finset.card_map] using card_le_rank hs'
+
 /-- An orthoset equivalence preserves rank. -/
 theorem OrthoEquiv.rank_eq {Y : Type*} [Orthoset Y] (e : X ≃⊥ₒ Y) : rank X = rank Y :=
   le_antisymm (rank_le_of_orthoEquiv e) (rank_le_of_orthoEquiv e.symm)
@@ -520,8 +611,10 @@ section PointClosed
 def IsPointClosed (X : Type*) [Orthoset X] : Prop := ∀ x : X, IsOrthoClosed ({x} : Set X)
 variable {X : Type*} [Orthoset X]
 lemma isPointClosed_def : IsPointClosed X = (∀ x : X, IsOrthoClosed ({x} : Set X)) := rfl
+
 @[grind =] theorem isPointClosed_iff :
     IsPointClosed X ↔ ∀ x : X, perpSet (perpSet ({x} : Set X)) = {x} := Iff.rfl
+
 theorem IsPointClosed.of_orthoEquiv {Y : Type*} [Orthoset Y] (e : X ≃⊥ₒ Y)
     (hX : IsPointClosed X) : IsPointClosed Y := fun y ↦ by
   rw [isOrthoClosed_iff]; ext z; simp only [Set.mem_singleton_iff]
@@ -532,28 +625,38 @@ theorem IsPointClosed.of_orthoEquiv {Y : Type*} [Orthoset Y] (e : X ≃⊥ₒ Y)
       rw [Set.mem_singleton_iff.mp hu, ← e.apply_symm_apply y, e.map_perp_iff]
       exact hx (e.symm y) (Set.mem_singleton _)
   rw [hX (e.symm y)] at hmem; exact e.symm.injective hmem
+
 theorem OrthoEquiv.isPointClosed_iff {Y : Type*} [Orthoset Y] (e : X ≃⊥ₒ Y) :
     IsPointClosed X ↔ IsPointClosed Y :=
   ⟨IsPointClosed.of_orthoEquiv e, IsPointClosed.of_orthoEquiv e.symm⟩
+
 /-- In a point-closed orthoset, each element `x` yields the singleton orthoclosed subset `{x}`. -/
 def singletonClosed (h : IsPointClosed X) (x : X) : OrthoClosed X := ⟨{x}, h x⟩
+
 lemma singletonClosed_def (h : IsPointClosed X) (x : X) : singletonClosed h x = ⟨{x}, h x⟩ := rfl
+
 @[simp] theorem coe_singletonClosed (h : IsPointClosed X) (x : X) :
     ((singletonClosed h x : OrthoClosed X) : Set X) = {x} := rfl
+
 @[simp, grind =] theorem mem_singletonClosed_iff (h : IsPointClosed X) (x y : X) :
     y ∈ singletonClosed h x ↔ y = x := Iff.rfl
+
 theorem singletonClosed_injective (h : IsPointClosed X) : Function.Injective (singletonClosed h) :=
   fun _ _ heq ↦ Set.singleton_eq_singleton_iff.mp (congrArg SetLike.coe heq)
+
 theorem singletonClosed_eq_closure (h : IsPointClosed X) (x : X) :
     singletonClosed h x = closure ({x} : Set X) := SetLike.coe_injective (h x).symm
+
 theorem singletonClosed_le_iff (h : IsPointClosed X) {x : X} {A : OrthoClosed X} :
     singletonClosed h x ≤ A ↔ x ∈ A := Set.singleton_subset_iff
+
 theorem isAtom_singletonClosed (h : IsPointClosed X) (x : X) : IsAtom (singletonClosed h x) :=
   ⟨fun hbot ↦ OrthoClosed.mem_bot_iff.mp (hbot ▸ (mem_singletonClosed_iff h x x).mpr rfl),
    fun _ hB ↦ by
      ext y; simp only [OrthoClosed.mem_bot_iff, iff_false]; intro hyB
      obtain rfl : y = x := hB.le hyB
      exact hB.ne (le_antisymm hB.le ((singletonClosed_le_iff h).mpr hyB))⟩
+
 theorem isAtom_orthoClosed_iff (h : IsPointClosed X) {A : OrthoClosed X} :
     IsAtom A ↔ ∃ x : X, A = singletonClosed h x :=
   ⟨fun hA ↦ by
@@ -561,12 +664,14 @@ theorem isAtom_orthoClosed_iff (h : IsPointClosed X) {A : OrthoClosed X} :
      exact ⟨x, ((hA.le_iff_eq (isAtom_singletonClosed h x).1).mp
        ((singletonClosed_le_iff h).mpr hxA)).symm⟩,
    fun ⟨x, hx⟩ ↦ hx ▸ isAtom_singletonClosed h x⟩
+
 /-- The ortholattice `OrthoClosed X` of a point-closed orthoset is atomistic. -/
 theorem isAtomistic_orthoClosed (h : IsPointClosed X) : IsAtomistic (OrthoClosed X) where
   isLUB_atoms A := ⟨{B : OrthoClosed X | ∃ x ∈ A, B = singletonClosed h x},
     ⟨by rintro _ ⟨_, hxA, rfl⟩; exact (singletonClosed_le_iff h).mpr hxA,
      fun _ hC _ hxA ↦ (singletonClosed_le_iff h).mp (hC ⟨_, hxA, rfl⟩)⟩,
     by rintro _ ⟨x, _, rfl⟩; exact isAtom_singletonClosed h x⟩
+
 /-- First part of Vetterlein's correspondence: `X ≃⊥ₒ AtomOrthoset (OrthoClosed X)`. -/
 noncomputable def orthoEquivAtomOrthoset (h : IsPointClosed X) :
     X ≃⊥ₒ AtomOrthoset (OrthoClosed X) where
@@ -579,6 +684,7 @@ noncomputable def orthoEquivAtomOrthoset (h : IsPointClosed X) :
     change singletonClosed h x ≤ (singletonClosed h y)ᶜ ↔ x ⊥ₒ y
     rw [singletonClosed_le_iff h, OrthoClosed.mem_compl_iff]
     exact ⟨fun hxy ↦ hxy y rfl, fun hxy z hzy ↦ (mem_singletonClosed_iff h y z).mp hzy ▸ hxy⟩
+
 @[simp] theorem orthoEquivAtomOrthoset_apply (h : IsPointClosed X) (x : X) :
     (orthoEquivAtomOrthoset h x).val = singletonClosed h x := rfl
 end PointClosed
@@ -670,10 +776,13 @@ def IsTransitive (X : Type*) [Orthoset X] : Prop :=
 variable {X : Type*} [Orthoset X]
 lemma isIrreducible_def : IsIrreducible X = (¬ ∃ A B : Set X,
     A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ Disjoint A B ∧ ∀ a ∈ A, ∀ b ∈ B, a ⊥ₒ b) := rfl
+
 lemma isIrreducible_iff : IsIrreducible X ↔ ¬ ∃ A B : Set X,
     A.Nonempty ∧ B.Nonempty ∧ A ∪ B = Set.univ ∧ Disjoint A B ∧ ∀ a ∈ A, ∀ b ∈ B, a ⊥ₒ b := Iff.rfl
+
 lemma isTransitive_def : IsTransitive X =
     (∀ e f : X, ∃ τ : X ≃⊥ₒ X, τ e = f ∧ ∀ x : X, x ⊥ₒ e → x ⊥ₒ f → τ x = x) := rfl
+
 lemma isTransitive_iff : IsTransitive X ↔
     ∀ e f : X, ∃ τ : X ≃⊥ₒ X, τ e = f ∧ ∀ x : X, x ⊥ₒ e → x ⊥ₒ f → τ x = x := Iff.rfl
 

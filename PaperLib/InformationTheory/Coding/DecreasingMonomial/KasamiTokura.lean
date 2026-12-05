@@ -49,81 +49,112 @@ local notation "rk" => Module.finrank (ZMod 2)
 section BinaryAffineFlats
 
 private abbrev F2Vec (m : ℕ) := Fin m → ZMod 2
+
 private abbrev F2Word (m : ℕ) := F2Vec m → ZMod 2
+
 private abbrev F2Set (m : ℕ) := Set (F2Vec m)
+
 private abbrev AffineF2 (m : ℕ) := AffineSubspace (ZMod 2) (F2Vec m)
+
 private abbrev indF {m : ℕ} (L : AffineF2 m) : F2Word m := flatIndicator (ZMod 2) (L : F2Set m)
+
 private abbrev sp {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (v : V) :
     Submodule (ZMod 2) V := Submodule.span (ZMod 2) {v}
+
 private lemma zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
   fin_cases a <;> [exact Or.inl rfl; exact Or.inr rfl]
+
 private lemma zmod_two_add_self (a : ZMod 2) : a + a = 0 := by fin_cases a <;> decide
+
 private lemma zmod2_two : (2 : ZMod 2) = 0 := by decide
+
 private lemma zmod_two_add_eq_zero_iff (a b : ZMod 2) : a + b = 0 ↔ b = a := by
   rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
     rcases zmod_two_eq_zero_or_one b with rfl | rfl <;> decide
+
 private lemma pi_zmod_two_add_self {n : ℕ} (v : F2Vec n) : v + v = 0 :=
   funext fun i ↦ zmod_two_add_self (v i)
+
 private lemma zmod2_add_cancel_eq {ι : Type*} (f g : ι → ZMod 2) : f + (f + g) = g :=
   funext fun y ↦ by simp only [Pi.add_apply]; rw [← add_assoc, zmod_two_add_self, zero_add]
+
 private lemma zmod2_char2_finish {ι : Type*} {f g : ι → ZMod 2} (h : ∀ y, f y + g y = 0) : f = g :=
   funext fun y ↦ ((zmod_two_add_eq_zero_iff (f y) (g y)).mp (h y)).symm
+
 private lemma eq_of_split_eq {m : ℕ} {f g : F2Word (m + 1)}
     (h0 : rmSplit₀ f = rmSplit₀ g) (h1 : rmSplit₁ f = rmSplit₁ g) : f = g := by
   ext x; have hx := Fin.cons_self_tail x
   rcases zmod_two_eq_zero_or_one (x 0) with hx0 | hx1 <;> [rw [← hx, hx0]; rw [← hx, hx1]]
   · simpa [← rmSplit₀_apply] using congrFun h0 (Fin.tail x)
   · simpa [← rmSplit₁_apply] using congrFun h1 (Fin.tail x)
+
 private lemma mem_inf_subspace {m : ℕ} {L₁ L₂ : AffineF2 m} {x : F2Vec m} :
     x ∈ L₁ ⊓ L₂ ↔ x ∈ L₁ ∧ x ∈ L₂ := Iff.rfl
+
 private lemma coe_inf_subset_left {m : ℕ} (A B : AffineF2 m) :
     ((A ⊓ B : AffineF2 m) : F2Set m) ⊆ A := fun _ h ↦ h.1
+
 private lemma coe_inf_subset_right {m : ℕ} (A B : AffineF2 m) :
     ((A ⊓ B : AffineF2 m) : F2Set m) ⊆ B := fun _ h ↦ h.2
+
 private lemma vsub_mem_dir {m : ℕ} {L : AffineF2 m} {x y : F2Vec m} (hx : x ∈ L) (hy : y ∈ L) :
     x - y ∈ L.direction := by simpa [vsub_eq_sub] using AffineSubspace.vsub_mem_direction hx hy
+
 private lemma vadd_mem_of_dir {m : ℕ} {L : AffineF2 m} {v p : F2Vec m} (hv : v ∈ L.direction)
     (hp : p ∈ L) : v + p ∈ L := by simpa using AffineSubspace.vadd_mem_of_mem_direction hv hp
+
 private lemma vsub_vadd_mem_of_dir {m : ℕ} {L : AffineF2 m} {x p : F2Vec m}
     (h : x - p ∈ L.direction) (hp : p ∈ L) : x ∈ L := by
   simpa using AffineSubspace.vadd_mem_of_mem_direction h hp
+
 private lemma indF_of_mem {m : ℕ} {L : AffineF2 m} {x : F2Vec m} (hx : x ∈ L) : indF L x = 1 :=
   flatIndicator_of_mem hx
+
 private lemma indF_of_notMem {m : ℕ} {L : AffineF2 m} {x : F2Vec m} (hx : x ∉ L) : indF L x = 0 :=
   flatIndicator_of_notMem hx
+
 private lemma indF_vadd_dir {m : ℕ} {L : AffineF2 m} {y t : F2Vec m} (ht : t ∈ L.direction) :
     indF L (y + t) = indF L y := by
   have hiff : y + t ∈ L ↔ y ∈ L :=
     ⟨fun h ↦ by simpa [add_comm, add_assoc] using vadd_mem_of_dir (neg_mem ht) h,
      fun h ↦ by simpa [add_comm] using vadd_mem_of_dir ht h⟩
   classical simp [indF, hiff]
+
 private lemma ncard_eq_pow {m : ℕ} {L : AffineF2 m} (hL : (L : F2Set m).Nonempty) :
     (L : F2Set m).ncard = 2 ^ rk L.direction := ncard_affineSubspace_eq_pow_finrank_direction hL
+
 private lemma finrank_eq_of_ncard_eq_pow {m k : ℕ} {L : AffineF2 m}
     (hL : (L : F2Set m).Nonempty) (hc : (L : F2Set m).ncard = 2 ^ k) : rk L.direction = k :=
   Nat.pow_right_injective (by decide) ((ncard_eq_pow hL).symm.trans hc)
+
 private lemma two_pow_add_one {a b : ℕ} (h : a = b + 1) : 2 ^ a = 2 * 2 ^ b := by rw [h, pow_succ']
+
 private lemma two_pow_add_two {a b : ℕ} (h : a = b + 2) : 2 ^ a = 4 * 2 ^ b := by
   rw [h, pow_add]; ring
+
 private lemma card_support_inter_indF {m : ℕ} (L₁ L₂ : AffineF2 m) :
     (univ.filter fun i ↦ indF L₁ i ≠ 0 ∧ indF L₂ i ≠ 0).card =
       ((L₁ ⊓ L₂ : AffineF2 m) : F2Set m).ncard := by
   classical rw [AffineSubspace.coe_inf, ← Set.ncard_coe_finset]; congr 1; ext i; simp
+
 private lemma dir_inf_of_mem_inf {m : ℕ} {A B : AffineF2 m} {p : F2Vec m} (hp : p ∈ A ⊓ B) :
     (A ⊓ B).direction = A.direction ⊓ B.direction := by
   ext v; simp only [Submodule.mem_inf, ← AffineSubspace.vadd_mem_iff_mem_direction _ hp,
     ← AffineSubspace.vadd_mem_iff_mem_direction _ hp.1,
     ← AffineSubspace.vadd_mem_iff_mem_direction _ hp.2]; exact mem_inf_subspace
+
 private lemma affineSubspace_eq_mk' {m : ℕ} {M : AffineF2 m} {p : F2Vec m} (hp : p ∈ M)
     {W : Submodule (ZMod 2) (F2Vec m)} (hW : M.direction = W) : M = AffineSubspace.mk' p W := by
   ext y; rw [← AffineSubspace.vsub_right_mem_direction_iff_mem hp, vsub_eq_sub, hW,
     AffineSubspace.mem_mk', vsub_eq_sub]
+
 private lemma mem_sup_span_singleton_iff {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {W : Submodule (ZMod 2) V} {v z : V} :
     z ∈ W ⊔ sp v ↔ ∃ w ∈ W, ∃ c : ZMod 2, w + c • v = z := by
   simp only [Submodule.mem_sup, Submodule.mem_span_singleton]
   exact ⟨fun ⟨w, hw, _, ⟨c, rfl⟩, h⟩ ↦ ⟨w, hw, c, h⟩,
     fun ⟨w, hw, c, h⟩ ↦ ⟨w, hw, c • v, ⟨c, rfl⟩, h⟩⟩
+
 private lemma finrank_sup_span_singleton_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] (W : Submodule (ZMod 2) V) {v : V} (hv : v ∉ W) :
     rk ↥(W ⊔ sp v) = rk W + 1 := by
@@ -131,18 +162,22 @@ private lemma finrank_sup_span_singleton_eq {V : Type*} [AddCommGroup V] [Module
     hv (h ▸ mem_sup_right (mem_span_singleton_self v)))
   have := finrank_sup_add_finrank_inf_eq W (sp v)
   have : rk (sp v) ≤ 1 := (finrank_span_le_card ({v} : Set V)).trans (by simp); omega
+
 private lemma eq_sup_span_singleton_of_finrank_succ {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {U W : Submodule (ZMod 2) V} {v : V}
     (hWU : W ≤ U) (hvU : v ∈ U) (hvW : v ∉ W) (hdim : rk U = rk W + 1) : U = W ⊔ sp v :=
   (Submodule.eq_of_le_of_finrank_eq (sup_le hWU (span_le.mpr (Set.singleton_subset_iff.mpr hvU)))
     (by rw [finrank_sup_span_singleton_eq W hvW, hdim])).symm
+
 private lemma exists_mem_notMem_of_finrank_lt {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V] {U W : Submodule (ZMod 2) V}
     (hlt : rk W < rk U) : ∃ v ∈ U, v ∉ W := by
   by_contra h; push Not at h; have := finrank_mono (h : U ≤ W); omega
+
 private lemma exists_mem_notMem_of_ncard_lt {ι : Type*} [Finite ι] {A B : Set ι}
     (hlt : A.ncard < B.ncard) : ∃ p ∈ B, p ∉ A := by
   by_contra h; push Not at h; have := Set.ncard_le_ncard h (Set.toFinite _); omega
+
 private lemma ncard_inter_lt_pow_le {m k : ℕ} {A B : AffineF2 m}
     (hlt : ((A ⊓ B : AffineF2 m) : F2Set m).ncard < 2 ^ (k + 1)) :
     ((A ⊓ B : AffineF2 m) : F2Set m).ncard ≤ 2 ^ k := by
@@ -151,6 +186,7 @@ private lemma ncard_inter_lt_pow_le {m k : ℕ} {A B : AffineF2 m}
   · rw [← AffineSubspace.coe_inf] at hd; rw [hd] at hlt ⊢
     exact Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ
       ((Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hlt))
+
 private lemma inter_disjoint_union_of_subset_symmDiff {m : ℕ} {X M₁ M₂ : AffineF2 m}
     (hsub : (X : F2Set m) ⊆ ((M₁ : F2Set m) \ M₂) ∪ ((M₂ : F2Set m) \ M₁)) :
     Disjoint ((X ⊓ M₁ : AffineF2 m) : F2Set m) ((X ⊓ M₂ : AffineF2 m) : F2Set m) ∧
@@ -158,12 +194,14 @@ private lemma inter_disjoint_union_of_subset_symmDiff {m : ℕ} {X M₁ M₂ : A
   ⟨Set.disjoint_left.mpr fun _ h1 h2 ↦ (hsub h1.1).elim (fun h ↦ h.2 h2.2) (fun h ↦ h.2 h1.2), by
     ext y; exact ⟨fun h ↦ h.elim And.left And.left, fun hy ↦ (hsub hy).elim
       (fun h1 ↦ Or.inl ⟨hy, h1.1⟩) (fun h2 ↦ Or.inr ⟨hy, h2.1⟩)⟩⟩
+
 private lemma indF_disjoint_union {m : ℕ} {A B M : AffineF2 m}
     (hd : Disjoint (A : F2Set m) B) (hu : (A : F2Set m) ∪ B = M) : indF M = indF A + indF B := by
   rw [indF, flatIndicator_add_zmod_two, ← hu]; congr 1; ext x
   exact ⟨fun h ↦ h.elim (fun h1 ↦ Or.inl ⟨h1, Set.disjoint_left.mp hd h1⟩)
       (fun h2 ↦ Or.inr ⟨h2, fun h1 ↦ Set.disjoint_left.mp hd h1 h2⟩),
     fun h ↦ h.elim (Or.inl ∘ And.left) (Or.inr ∘ And.left)⟩
+
 private lemma direction_eq_of_disjoint_union_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {L₀ L₁ L₂ : AffineSubspace (ZMod 2) V} (hL₀ : (L₀ : Set V).Nonempty)
     (hL₁ : (L₁ : Set V).Nonempty) (hdisj : (L₀ : Set V) ∩ L₁ = ∅)
@@ -183,6 +221,7 @@ private lemma direction_eq_of_disjoint_union_eq {V : Type*} [AddCommGroup V] [Mo
   rcases hL₀ with ⟨p₀, hp₀⟩; rcases hL₁ with ⟨p₁, hp₁⟩
   exact le_antisymm (sub hp₀ hp₁ hdisj hunion) (sub hp₁ hp₀ (Set.inter_comm _ _ ▸ hdisj)
     (Set.union_comm _ _ ▸ hunion))
+
 private lemma indF_mk'_sup_singleton {m : ℕ} (p v : F2Vec m) (W : Submodule (ZMod 2) (F2Vec m))
     (hv : v ∉ W) : indF (AffineSubspace.mk' p (W ⊔ sp v)) =
       indF (AffineSubspace.mk' p W) + indF (AffineSubspace.mk' (p + v) W) := by
@@ -201,6 +240,7 @@ private lemma indF_mk'_sup_singleton {m : ℕ} (p v : F2Vec m) (W : Submodule (Z
   refine indF_disjoint_union (Set.disjoint_left.mpr fun y h0 h1 ↦ ?_) hU
   simp only [SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub] at h0 h1
   exact hv ((show v = (y - p) - (y - (p + v)) by abel) ▸ Submodule.sub_mem _ h0 h1)
+
 private lemma indF_mk'_sup_pair {m : ℕ} (p v₁ v₂ : F2Vec m) (W : Submodule (ZMod 2) (F2Vec m))
     (hv₁ : v₁ ∉ W) (hv₂ : v₂ ∉ W ⊔ sp v₁) :
     indF (AffineSubspace.mk' p ((W ⊔ sp v₁) ⊔ sp v₂)) = indF (AffineSubspace.mk' p W) +
@@ -208,19 +248,24 @@ private lemma indF_mk'_sup_pair {m : ℕ} (p v₁ v₂ : F2Vec m) (W : Submodule
       indF (AffineSubspace.mk' (p + v₁ + v₂) W) := by
   rw [indF_mk'_sup_singleton p v₂ _ hv₂, indF_mk'_sup_singleton p v₁ W hv₁,
     indF_mk'_sup_singleton (p + v₂) v₁ W hv₁, show p + v₂ + v₁ = p + v₁ + v₂ by abel]; abel
+
 private abbrev vAddMap (m : ℕ) (s : F2Vec m) : F2Vec m →ᵃ[ZMod 2] F2Vec m :=
   (AffineEquiv.constVAdd (ZMod 2) (F2Vec m) s).toAffineMap
+
 private lemma map_vAddMap_mk' {m : ℕ} (p s : F2Vec m) (W : Submodule (ZMod 2) (F2Vec m)) :
     (AffineSubspace.mk' p W).map (vAddMap m s) = AffineSubspace.mk' (p + s) W := by
   ext y; simp only [vAddMap, AffineSubspace.mem_map, AffineSubspace.mem_mk',
     AffineEquiv.coe_toAffineMap, AffineEquiv.constVAdd_apply, vadd_eq_add, vsub_eq_sub]
   exact ⟨fun ⟨z, hz, hzy⟩ ↦ (show y - (p + s) = z - p by rw [← hzy]; abel) ▸ hz,
     fun hy ↦ ⟨y - s, (show y - s - p = y - (p + s) by abel) ▸ hy, add_sub_cancel s y⟩⟩
+
 private lemma map_vAddMap_zero {m : ℕ} (L : AffineF2 m) : L.map (vAddMap m 0) = L := by ext y; simp
+
 private lemma map_vAddMap_disjoint {m : ℕ} (L : AffineF2 m) {s : F2Vec m} (hs : s ∉ L.direction) :
     Disjoint (L : F2Set m) (L.map (vAddMap m s)) := by
   rw [Set.disjoint_left]; intro y hy1 hy2; rcases AffineSubspace.mem_map.mp hy2 with ⟨z, hz, rfl⟩
   exact hs ((show (s + z) - z = s by abel) ▸ vsub_mem_dir hy1 hz)
+
 private lemma flatIndicator_map_vAddMap {m : ℕ} (L : AffineF2 m) (s y : F2Vec m) :
     indF (L.map (vAddMap m s)) y = indF L (y + s) := by
   classical simp only [vAddMap, flatIndicator_apply, SetLike.mem_coe, AffineSubspace.mem_map,
@@ -228,46 +273,59 @@ private lemma flatIndicator_map_vAddMap {m : ℕ} (L : AffineF2 m) (s y : F2Vec 
   congr 1; exact propext ⟨fun ⟨z, hz, hzy⟩ ↦ (show y + s = z by
       rw [← hzy, add_comm s z, add_assoc, pi_zmod_two_add_self, add_zero]) ▸ hz,
     fun hy ↦ ⟨y + s, hy, by rw [add_comm s (y + s), add_assoc, pi_zmod_two_add_self, add_zero]⟩⟩
+
 private def consZeroLinear (m : ℕ) : F2Vec m →ₗ[ZMod 2] F2Vec (m + 1) :=
   { toFun := Fin.cons (α := fun _ ↦ ZMod 2) 0
     map_add' := fun _ _ ↦ by ext j; refine Fin.cases (by simp) (fun _ ↦ by simp) j
     map_smul' := fun _ _ ↦ by ext j; refine Fin.cases (by simp) (fun _ ↦ by simp) j }
+
 private def sliceFlat {m : ℕ} (b : ZMod 2) (M : AffineF2 m) : AffineF2 (m + 1) :=
   M.map (AffineMap.mk (Fin.cons (α := fun _ ↦ ZMod 2) b) (consZeroLinear m) fun _ _ ↦ by
     ext j; refine Fin.cases (by simp [consZeroLinear]) (fun _ ↦ by simp [consZeroLinear]) j)
+
 private lemma mem_sliceFlat_iff {m : ℕ} (b : ZMod 2) (M : AffineF2 m) (x : F2Vec (m + 1)) :
     x ∈ sliceFlat b M ↔ x 0 = b ∧ Fin.tail x ∈ M := by
   rw [sliceFlat, AffineSubspace.mem_map]
   exact ⟨fun ⟨y, hy, hx⟩ ↦ by subst hx; simp [hy], fun ⟨hx0, hxt⟩ ↦
     ⟨Fin.tail x, hxt, by ext j; refine Fin.cases (by simp [hx0]) (fun _ ↦ rfl) j⟩⟩
+
 private lemma sliceFlat_nonempty {m : ℕ} (b : ZMod 2) {M : AffineF2 m}
     (hM : (M : F2Set m).Nonempty) : (sliceFlat b M : F2Set (m + 1)).Nonempty :=
   let ⟨p, hp⟩ := hM; ⟨Fin.cons b p, (mem_sliceFlat_iff b M _).mpr ⟨rfl, by simpa using hp⟩⟩
+
 private lemma finrank_direction_sliceFlat {m : ℕ} (b : ZMod 2) (M : AffineF2 m) :
     rk (sliceFlat b M).direction = rk M.direction := by
   rw [sliceFlat, AffineSubspace.map_direction]
   exact (Submodule.equivMapOfInjective (consZeroLinear m) (fun _ _ h ↦ by
     ext k; simpa [consZeroLinear] using congrFun h k.succ) M.direction).symm.finrank_eq
+
 private lemma rmSplit₀_flatIndicator_sliceFlat_one {m : ℕ} (M : AffineF2 m) :
     rmSplit₀ (indF (sliceFlat 1 M)) = 0 := by
   classical ext y; simp [rmSplit₀_apply, mem_sliceFlat_iff]
+
 private lemma rmSplit₁_flatIndicator_sliceFlat_one {m : ℕ} (M : AffineF2 m) :
     rmSplit₁ (indF (sliceFlat 1 M)) = indF M := by
   classical ext y; simp [rmSplit₁_apply, mem_sliceFlat_iff]
+
 private lemma sliceFlat_inf_sliceFlat {m : ℕ} (b : ZMod 2) (M₁ M₂ : AffineF2 m) :
     sliceFlat b M₁ ⊓ sliceFlat b M₂ = sliceFlat b (M₁ ⊓ M₂) := by
   ext x; simp only [AffineSubspace.mem_inf_iff, mem_sliceFlat_iff]; tauto
+
 private def shearTailLinear (m : ℕ) (s : F2Vec m) : F2Vec (m + 1) →ₗ[ZMod 2] F2Vec m :=
   { toFun := fun x ↦ Fin.tail x - x 0 • s
     map_add' := fun _ _ ↦ by ext j; simp [Fin.tail]; ring
     map_smul' := fun _ _ ↦ by ext j; simp [Fin.tail]; ring }
+
 private def twistedPrism {m : ℕ} (M : AffineF2 m) (s : F2Vec m) : AffineF2 (m + 1) :=
   M.comap (shearTailLinear m s).toAffineMap
+
 private lemma mem_twistedPrism_iff {m : ℕ} (M : AffineF2 m) (s : F2Vec m) (x : F2Vec (m + 1)) :
     x ∈ twistedPrism M s ↔ Fin.tail x - x 0 • s ∈ M := Iff.rfl
+
 private lemma twistedPrism_nonempty {m : ℕ} {M : AffineF2 m} (s : F2Vec m)
     (hM : (M : F2Set m).Nonempty) : (twistedPrism M s : F2Set (m + 1)).Nonempty :=
   let ⟨p, hp⟩ := hM; ⟨Fin.cons 0 p, by rw [SetLike.mem_coe, mem_twistedPrism_iff]; simpa using hp⟩
+
 private lemma finrank_direction_twistedPrism {m : ℕ} {M : AffineF2 m} (s : F2Vec m)
     (hM : (M : F2Set m).Nonempty) : rk (twistedPrism M s).direction = rk M.direction + 1 := by
   rw [twistedPrism, AffineSubspace.direction_comap
@@ -281,9 +339,11 @@ private lemma finrank_direction_twistedPrism {m : ℕ} {M : AffineF2 m} (s : F2V
       right_inv := fun p ↦ by ext <;> simp [shearTailLinear] }
   change rk (M.direction.comap (shearTailLinear m s)) = _
   rw [LinearEquiv.finrank_eq e, Module.finrank_prod, Module.finrank_self, add_comm]
+
 private lemma rmSplit₀_flatIndicator_twistedPrism {m : ℕ} (M : AffineF2 m) (s : F2Vec m) :
     rmSplit₀ (indF (twistedPrism M s)) = indF M := by
   classical ext y; simp [rmSplit₀_apply, mem_twistedPrism_iff]
+
 private lemma rmSplit₁_flatIndicator_twistedPrism {m : ℕ} (M : AffineF2 m) (s : F2Vec m) :
     rmSplit₁ (indF (twistedPrism M s)) = indF (M.map (vAddMap m s)) := by
   classical ext y; simp only [rmSplit₁_apply, flatIndicator_apply, SetLike.mem_coe,
@@ -291,9 +351,11 @@ private lemma rmSplit₁_flatIndicator_twistedPrism {m : ℕ} (M : AffineF2 m) (
     AffineEquiv.coe_toAffineMap, AffineEquiv.constVAdd_apply, vadd_eq_add]
   congr 1; exact propext ⟨fun hy ↦ ⟨y - s, hy, add_sub_cancel s y⟩,
     fun ⟨_, hz, h⟩ ↦ by subst h; simpa using hz⟩
+
 private lemma twistedPrism_inf_twistedPrism {m : ℕ} (M₁ M₂ : AffineF2 m) (s : F2Vec m) :
     twistedPrism M₁ s ⊓ twistedPrism M₂ s = twistedPrism (M₁ ⊓ M₂) s :=
   (AffineSubspace.comap_inf M₁ M₂ (shearTailLinear m s).toAffineMap).symm
+
 private lemma twistedPrism_inf_twistedPrism_zero {m : ℕ} {B₁ B₂ : AffineF2 m} {s : F2Vec m}
     (hs : s ∈ B₂.direction) : twistedPrism B₁ s ⊓ twistedPrism B₂ 0 = twistedPrism (B₁ ⊓ B₂) s := by
   have hB₂ : twistedPrism B₂ 0 = twistedPrism B₂ s := by
@@ -303,6 +365,7 @@ private lemma twistedPrism_inf_twistedPrism_zero {m : ℕ} {B₁ B₂ : AffineF2
     rw [sub_eq_add_neg, add_comm]; exact AffineSubspace.vadd_mem_of_mem_direction
       (neg_mem (smul_mem _ (x 0) hs)) (by simpa using h)
   rw [hB₂, twistedPrism_inf_twistedPrism]
+
 private lemma sliceFlat_one_inf_twistedPrism {m : ℕ} (M₁ M₂ : AffineF2 m) (s : F2Vec m) :
     sliceFlat 1 M₁ ⊓ twistedPrism M₂ s = sliceFlat 1 (M₁ ⊓ M₂.map (vAddMap m s)) := by
   ext x; simp only [vAddMap, AffineSubspace.mem_inf_iff, mem_sliceFlat_iff, mem_twistedPrism_iff,
@@ -310,6 +373,7 @@ private lemma sliceFlat_one_inf_twistedPrism {m : ℕ} (M₁ M₂ : AffineF2 m) 
   exact ⟨fun ⟨⟨hx0, hx1⟩, hx2⟩ ↦ ⟨hx0, hx1, Fin.tail x - s,
       by rwa [hx0, one_smul] at hx2, add_sub_cancel s (Fin.tail x)⟩,
     fun ⟨hx0, hx1, z, hz, hzx⟩ ↦ ⟨⟨hx0, hx1⟩, by rw [hx0, one_smul, ← hzx]; simpa using hz⟩⟩
+
 private lemma exists_parallel_compl_flat {m : ℕ} {M₁ M₂ : AffineF2 m} (hsub : M₁ ≤ M₂)
     (hM₁ : (M₁ : F2Set m).Nonempty) (hdim : rk M₂.direction = rk M₁.direction + 1) :
     ∃ s : F2Vec m, let M'₁ := M₁.map (vAddMap m s)
@@ -341,6 +405,7 @@ private def HasFlatPairDecomp (r m : ℕ) (c : F2Word m) : Prop :=
     (L₁ : F2Set m).Nonempty ∧ rk L₁.direction = m - r ∧ (L₂ : F2Set m).Nonempty ∧
     rk L₂.direction = m - r ∧ ((L₁ ⊓ L₂ : AffineF2 m) : F2Set m).Nonempty ∧
     rk (L₁ ⊓ L₂).direction = m - r - 2 ∧ c = indF L₁ + indF L₂
+
 private lemma flatPairDecomp_mem_and_weight {r m : ℕ} {c : F2Word m}
     (hc : HasFlatPairDecomp r m c) :
     c ∈ reedMullerCode (ZMod 2) (r : ℤ) m ∧ 2 * hammingNorm c = 3 * 2 ^ (m - r) := by
@@ -355,6 +420,7 @@ private lemma flatPairDecomp_mem_and_weight {r m : ℕ} {c : F2Word m}
     rw [indF, hammingNorm_flatIndicator, ncard_eq_pow hL₂, hdim₂]
   have hpow : 2 ^ (m - r) = 4 * 2 ^ (m - r - 2) := two_pow_add_two (by omega)
   rw [hpow] at hw₁ hw₂ ⊢; omega
+
 private lemma hasFlatPairDecomp_slice_twistedPrism {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 ≤ m)
     {c : F2Word (m + 1)} {M₁ M₂ : AffineF2 m} (s : F2Vec m)
     (hM₁ : (M₁ : F2Set m).Nonempty) (hdim₁ : rk M₁.direction = m + 1 - r)
@@ -370,6 +436,7 @@ private lemma hasFlatPairDecomp_slice_twistedPrism {r m : ℕ} (hr2 : 2 ≤ r) (
     by rw [hinf, finrank_direction_sliceFlat, hdimK]; omega, eq_of_split_eq
       (by simp [rmSplit₀_flatIndicator_sliceFlat_one, rmSplit₀_flatIndicator_twistedPrism, h0])
       (by simp [rmSplit₁_flatIndicator_sliceFlat_one, rmSplit₁_flatIndicator_twistedPrism, h1])⟩
+
 private lemma hasFlatPairDecomp_twistedPrism_pair {r m : ℕ} (hr2 : 2 ≤ r) (hrm2 : r + 2 ≤ m)
     {c : F2Word (m + 1)} {A₁ A₂ K : AffineF2 m} (s₁ s₂ sK : F2Vec m)
     (hA₁ : (A₁ : F2Set m).Nonempty) (hdim₁ : rk A₁.direction = m - r)
@@ -386,6 +453,7 @@ private lemma hasFlatPairDecomp_twistedPrism_pair {r m : ℕ} (hr2 : 2 ≤ r) (h
     by rw [hinf, finrank_direction_twistedPrism sK hK, hdimK]; omega,
     eq_of_split_eq (by simp [rmSplit₀_flatIndicator_twistedPrism, h0])
       (by simp [rmSplit₁_flatIndicator_twistedPrism, h1])⟩
+
 private lemma kasamiTokura_boundary {r m : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m)
     (hb : r = 1 ∨ r = m ∨ r + 1 = m) {c : F2Word m} (hc : c ∈ reedMullerCode (ZMod 2) (r : ℤ) m) :
     (2 ^ (m - r) < hammingNorm c → 3 * 2 ^ (m - r) ≤ 2 * hammingNorm c) ∧
@@ -421,18 +489,23 @@ private lemma kasamiTokura_boundary {r m : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m)
       rw [hammingNorm_flatIndicator, ncard_eq_pow hL, hdim, show m - (m - 1) = 1 by omega, pow_one]
       exact even_iff_two_dvd.mpr dvd_rfl
     rcases hev with ⟨k, hk⟩; rw [show m - (m - 1) = 1 by omega, pow_one]; omega
+
 private def flipZeroVec {m : ℕ} : F2Vec (m + 1) := Pi.single 0 1
+
 private def flipZeroWord {m : ℕ} (c : F2Word (m + 1)) : F2Word (m + 1) :=
   aglFuncRep (ZMod 2) (m + 1) (aglPureTranslation flipZeroVec) c
+
 private lemma hammingNorm_flipZeroWord {m : ℕ} (c : F2Word (m + 1)) :
     hammingNorm (flipZeroWord c) = hammingNorm c := by
   rw [show flipZeroWord c = c ∘ Equiv.addRight flipZeroVec by
     ext x; simp [flipZeroWord, aglFuncRep_apply], Equiv.hammingNorm_comp]
+
 private lemma rmSplit₀_flipZeroWord {m : ℕ} (c : F2Word (m + 1)) :
     rmSplit₀ (flipZeroWord c) = rmSplit₁ c := by
   ext y; rw [rmSplit₀_apply, flipZeroWord, aglFuncRep_apply, aglActVec_pureTranslation,
     rmSplit₁_apply]
   congr 1; ext j; refine Fin.cases (by simp [flipZeroVec]) (fun _ ↦ by simp [flipZeroVec]) j
+
 private lemma rmSplit₁_flipZeroWord {m : ℕ} (c : F2Word (m + 1)) :
     rmSplit₁ (flipZeroWord c) = rmSplit₀ c := by
   ext y; rw [rmSplit₁_apply, flipZeroWord, aglFuncRep_apply, aglActVec_pureTranslation,
@@ -441,6 +514,7 @@ private lemma rmSplit₁_flipZeroWord {m : ℕ} (c : F2Word (m + 1)) :
   refine Fin.cases (by
     simp only [Pi.add_apply, Fin.cons_zero, flipZeroVec, Pi.single_eq_same]; decide)
     (fun _ ↦ by simp [flipZeroVec]) j
+
 private lemma exists_flatPairDecomp_of_flipZeroWord {r m : ℕ} {c : F2Word (m + 1)}
     (h : HasFlatPairDecomp r (m + 1) (flipZeroWord c)) : HasFlatPairDecomp r (m + 1) c := by
   rcases h with ⟨hr2, hrm2, L₁, L₂, hL₁, hdim₁, hL₂, hdim₂, hL₁₂, hdim₁₂, hceq⟩
@@ -464,6 +538,7 @@ private lemma exists_flatPairDecomp_of_flipZeroWord {r m : ℕ} {c : F2Word (m +
     rw [flipZeroWord, aglFuncRep_apply, aglActVec_pureTranslation, add_comm (e x)]
     change c x = c (e (e x)); rw [he_inv]
   rw [hx, hceq]; rfl
+
 private lemma exists_flatPairDecomp_of_parallelSub {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 ≤ m)
     {c : F2Word (m + 1)} {M₁ M₂ M_u : AffineF2 m} (hdim₁ : rk M₁.direction = m + 1 - r)
     (hM₂ : (M₂ : F2Set m).Nonempty) (hdim₂ : rk M₂.direction = m + 1 - r)
@@ -489,6 +564,7 @@ private lemma exists_flatPairDecomp_of_parallelSub {r m : ℕ} (hr2 : 2 ≤ r) (
     (hinf_eq ▸ hK) (hinf_eq ▸ hdimK) hu_eq ?_
   rw [(zmod2_add_cancel_eq (rmSplit₀ c) (rmSplit₁ c)).symm, hv_eq, hu_eq, hsplit₁]
   exact zmod2_char2_finish fun y ↦ by simp only [Pi.add_apply]; ring_nf; simp [zmod2_two]
+
 private lemma finrank_two_subspaces_union_half {m k : ℕ} {M_u A₁ A₂ : AffineF2 m}
     (hMu : (M_u : F2Set m).Nonempty) (hdimMu : rk M_u.direction = k + 1)
     (hA₁ : (A₁ : F2Set m).Nonempty) (hA₂ : (A₂ : F2Set m).Nonempty)
@@ -504,6 +580,7 @@ private lemma finrank_two_subspaces_union_half {m k : ℕ} {M_u A₁ A₂ : Affi
   have h2 := hle (rk A₂.direction) (by have : 0 < 2 ^ rk A₁.direction := (by positivity); linarith)
   exact ⟨Nat.pow_right_injective (by decide : 1 < 2) (by linarith),
     Nat.pow_right_injective (by decide : 1 < 2) (by linarith)⟩
+
 private lemma lin_indep_four_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {K : Submodule (ZMod 2) V} {v₁ v₂ u₁ u₂ : V} (hK₁ : v₁ ∉ K) (hK₂ : v₂ ∉ K ⊔ sp v₁)
     (hK₃ : u₁ ∉ K ⊔ sp v₁ ⊔ sp v₂) (hK₄ : u₂ ∉ K ⊔ sp v₁ ⊔ sp v₂ ⊔ sp u₁) {k : V} (hk : k ∈ K)
@@ -522,6 +599,7 @@ private lemma lin_indep_four_zmod2 {V : Type*} [AddCommGroup V] [Module (ZMod 2)
   have hc₂ := kill c₂ hK₂ (add_mem (mem_sup_left hk) (sm _ c₁ v₁)) (by simpa using h0); subst hc₂
   have hc₁ := kill c₁ hK₁ hk (by simpa using h0); subst hc₁
   exact ⟨by simpa using h0, rfl, rfl, rfl, rfl⟩
+
 private lemma exists_flatPairDecomp_of_crossingHyperplane {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 ≤ m)
     {c : F2Word (m + 1)} {M₁ M₂ M_u : AffineF2 m}
     (hdim₁ : rk M₁.direction = m + 1 - r) (hdim₂ : rk M₂.direction = m + 1 - r)
@@ -655,6 +733,7 @@ private lemma exists_flatPairDecomp_of_crossingHyperplane {r m : ℕ} (hr2 : 2 �
       rw [show p + u₁ + w₂ + (u₁ + w₁) = p + w₁ + w₂ + (u₁ + u₁) by abel,
         pi_zmod_two_add_self, add_zero]]
   exact zmod2_char2_finish fun y ↦ by simp only [Pi.add_apply]; ring_nf; simp [zmod2_two]
+
 private lemma exists_flatPairDecomp_of_bothThreeHalves_subset {r m : ℕ}
     (hr2 : 2 ≤ r) (hrm2 : r + 2 ≤ m) {c : F2Word (m + 1)}
     {M B₁ B₂ : AffineF2 m} (hM : (M : F2Set m).Nonempty) (hdimM : rk M.direction = m + 1 - r)
@@ -682,6 +761,7 @@ private lemma exists_flatPairDecomp_of_bothThreeHalves_subset {r m : ℕ}
     hdimB₁₂ (twistedPrism_inf_twistedPrism_zero (B₁ := B₁) (vsub_mem_dir hq_BM.1 hp.2)) hu_B ?_
   rw [map_vAddMap_zero, hw_eq, hu_B, indF_disjoint_union hdisj_B₁ hunion_M]; dsimp only [B'₁, s]
   exact zmod2_char2_finish fun y ↦ by simp only [Pi.add_apply]; ring_nf; simp [zmod2_two]
+
 private lemma exists_flatPairDecomp_of_bothThreeHalves_disjoint {r m : ℕ}
     (hr2 : 2 ≤ r) (hrm2 : r + 2 ≤ m) {c : F2Word (m + 1)}
     {M A₁ A₂ : AffineF2 m} (hdimM : rk M.direction = m + 1 - r)
@@ -812,6 +892,7 @@ private lemma exists_flatPairDecomp_of_bothThreeHalves_disjoint {r m : ℕ}
     show p + v₂ + u_b = p + u_b + v₂ by abel, show p + u_a + v₂ = p + v₂ + u_a by abel,
     show p + v₂ + u_a + v₁ = p + v₁ + v₂ + u_a by abel, show p + v₁ + u_b = p + u_b + v₁ by abel]
   exact zmod2_char2_finish fun y ↦ by simp only [Pi.add_apply]; ring_nf; simp [zmod2_two]
+
 private lemma exists_flatPairDecomp_of_bothThreeHalves {r m : ℕ} (hr2 : 2 ≤ r) (hrm2 : r + 2 ≤ m)
     {c : F2Word (m + 1)} {M : AffineF2 m} (hM : (M : F2Set m).Nonempty)
     (hdimM : rk M.direction = m + 1 - r) (hu_pair : HasFlatPairDecomp r m (rmSplit₀ c))
@@ -876,14 +957,17 @@ private lemma exists_flatPairDecomp_of_bothThreeHalves {r m : ℕ} (hr2 : 2 ≤ 
       exact exists_flatPairDecomp_of_bothThreeHalves_disjoint hr2 hrm2 hdimM hdimA₁ hdimA₂ hA₁₂
         hdimA₁₂ (by omega) (by omega) ((Set.ncard_eq_zero (s := (N : F2Set m))).mp hN0) hu_eq
         hw_eq_uv
+
 private lemma zmod_two_eq_of_ne_zero_iff {a b : ZMod 2} (h : a ≠ 0 ↔ b ≠ 0) : a = b := by
   rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
     rcases zmod_two_eq_zero_or_one b with rfl | rfl <;> simp_all
+
 private lemma prod_eq_monomialFun_ite {m : ℕ} (T : Finset (Fin m)) :
     (fun y : F2Vec m ↦ ∏ j ∈ T, y j) = monomialFun (ZMod 2) (fun j ↦ if j ∈ T then 1 else 0) := by
   ext y; rw [monomialFun_apply]
   simp_rw [show ∀ j : Fin m, y j ^ (if j ∈ T then 1 else 0) = if j ∈ T then y j else 1 from
     fun j ↦ by split_ifs <;> simp, ← prod_filter]; congr 1; ext j; simp
+
 private lemma shift_add_mem_reedMullerCode_pred {m k : ℕ} (s : F2Vec m)
     {f : F2Word m} (hf : f ∈ reedMullerCode (ZMod 2) (k : ℤ) m) :
     (fun y ↦ f (y + s) + f y) ∈ reedMullerCode (ZMod 2) ((k - 1 : ℕ) : ℤ) m := by
@@ -923,6 +1007,7 @@ private lemma shift_add_mem_reedMullerCode_pred {m k : ℕ} (s : F2Vec m)
       (fun y ↦ f₂ (y + s) + f₂ y) by ext y; simp only [Pi.add_apply]; ring) ▸ add_mem h₁ h₂
   · rw [show (fun y ↦ (a • g) (y + s) + (a • g) y) = a • (fun y ↦ g (y + s) + g y) by
       ext y; simp only [Pi.smul_apply, smul_eq_mul]; ring]; exact smul_mem _ a hg
+
 private lemma not_inv_mem_dir_left {r m : ℕ} (hrm2 : r + 2 ≤ m) {B₁ B₂ : AffineF2 m}
     {s : F2Vec m} {u : F2Word m} (hB₁ : (B₁ : F2Set m).Nonempty) (hdimB₁ : rk B₁.direction = m - r)
     (hB₂ : (B₂ : F2Set m).Nonempty) (hdimB₂ : rk B₂.direction = m - r)
@@ -963,6 +1048,7 @@ private lemma not_inv_mem_dir_left {r m : ℕ} (hrm2 : r + 2 ≤ m) {B₁ B₂ :
     have hB₁'₂_eq : B₁' ⊓ B₂ = B₂ := SetLike.coe_injective <| Set.eq_of_subset_of_ncard_le
       inf_le_right (by rw [ncard_eq_pow hB₂, hdimB₂, ← hd_eq, hd]) (Set.toFinite _)
     rcases hB₁₂ with ⟨q₀, hq₀⟩; exact Set.disjoint_left.mp hdisj hq₀.1 (hB₁'₂_eq ▸ hq₀.2).1
+
 private lemma not_inv_mem_inf_dir {r m : ℕ} (hrm2 : r + 2 ≤ m) {A₁ A₂ : AffineF2 m}
     {s : F2Vec m} {u : F2Word m} (hA₁ : (A₁ : F2Set m).Nonempty) (hdimA₁ : rk A₁.direction = m - r)
     (hA₂ : (A₂ : F2Set m).Nonempty) (hdimA₂ : rk A₂.direction = m - r)
@@ -973,6 +1059,7 @@ private lemma not_inv_mem_inf_dir {r m : ℕ} (hrm2 : r + 2 ≤ m) {A₁ A₂ : 
     ⟨not_inv_mem_dir_left hrm2 hA₁ hdimA₁ hA₂ hdimA₂ ⟨pN, hpN⟩ hdimA₁₂ hu_eq hs_inv,
      not_inv_mem_dir_left hrm2 hA₂ hdimA₂ hA₁ hdimA₁ (inf_comm A₂ A₁ ▸ ⟨pN, hpN⟩)
        (inf_comm A₂ A₁ ▸ hdimA₁₂) (add_comm (indF A₁) _ ▸ hu_eq) hs_inv⟩
+
 private lemma neq_min_weight_of_supp_v {r m : ℕ} (hr3 : 3 ≤ r) (hrm2 : r + 2 ≤ m)
     {M₁ M₂ : AffineF2 m} (hM₁ : (M₁ : F2Set m).Nonempty) (hdim₁ : rk M₁.direction = m + 1 - r)
     (hM₂ : (M₂ : F2Set m).Nonempty) (hdim₂ : rk M₂.direction = m + 1 - r)
@@ -1029,6 +1116,7 @@ private lemma neq_min_weight_of_supp_v {r m : ℕ} (hr3 : 3 ≤ r) (hrm2 : r + 2
     (hdir_H ▸ AffineSubspace.direction_le inf_le_right) : H₁.direction ≤ K.direction)
   change rk H₁.direction ≤ rk K.direction at hfin
   rw [finrank_eq_of_ncard_eq_pow hH₁_ne hH₁_eq, hdimK] at hfin; omega
+
 private lemma exists_flatPairDecomp_of_equalThreeHalves_v_gt {r m : ℕ} (hr3 : 3 ≤ r)
     (hrm2 : r + 2 ≤ m) {c : F2Word (m + 1)} {M₁ M₂ : AffineF2 m}
     (hM₁ : (M₁ : F2Set m).Nonempty) (hdim₁ : rk M₁.direction = m + 1 - r)
@@ -1103,6 +1191,7 @@ private lemma exists_flatPairDecomp_of_equalThreeHalves_v_gt {r m : ℕ} (hr3 : 
     hdimA₁₂ (twistedPrism_inf_twistedPrism A₁ A₂ s) hu_eq ?_
   ext y; rw [hw_shift y]; dsimp only [u]
   rw [hu_eq, Pi.add_apply, Pi.add_apply, flatIndicator_map_vAddMap, flatIndicator_map_vAddMap]
+
 private lemma kasamiTokura_v_eq_oneMin_ordered {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 ≤ m)
     {d : F2Word (m + 1)} (hd : d ∈ reedMullerCode (ZMod 2) (r : ℤ) (m + 1))
     (hv_d : hammingNorm (rmSplit₀ d + rmSplit₁ d) = 2 ^ (m - (r - 1)))
@@ -1167,6 +1256,7 @@ private lemma kasamiTokura_v_eq_oneMin_ordered {r m : ℕ} (hr2 : 2 ≤ r) (hrm 
               exact finrank_eq_of_ncard_eq_pow hne_inter hinter_eq') hu_flat ?_
         rw [map_vAddMap_zero]; dsimp only [indF]; rw [← hv_flat, ← hu_flat, add_comm]
         exact (zmod2_add_cancel_eq u w).symm
+
 private lemma kasamiTokura_v_eq_oneMin {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 ≤ m)
     {c : F2Word (m + 1)} (hc : c ∈ reedMullerCode (ZMod 2) (r : ℤ) (m + 1))
     (hv_eq_min : hammingNorm (rmSplit₀ c + rmSplit₁ c) = 2 ^ (m - (r - 1)))
@@ -1183,6 +1273,7 @@ private lemma kasamiTokura_v_eq_oneMin {r m : ℕ} (hr2 : 2 ≤ r) (hrm : r + 1 
       (by rw [rmSplit₀_flipZeroWord, rmSplit₁_flipZeroWord]; omega) ih_r
     rw [hammingNorm_flipZeroWord] at hres
     exact ⟨hres.1, fun heq ↦ exists_flatPairDecomp_of_flipZeroWord (hres.2 heq)⟩
+
 private lemma kasamiTokura_v_gt_branch {r m : ℕ} (hr3 : 3 ≤ r) (hrm1 : r + 1 ≤ m)
     {M₁ M₂ : AffineF2 m} (hM₁ : (M₁ : F2Set m).Nonempty) (hdim₁' : rk M₁.direction = m + 1 - r)
     (hM₂ : (M₂ : F2Set m).Nonempty) (hdim₂' : rk M₂.direction = m + 1 - r)
@@ -1227,6 +1318,7 @@ private lemma kasamiTokura_v_gt_branch {r m : ℕ} (hr3 : 3 ≤ r) (hrm1 : r + 1
             hu_flat (add_comm (indF M₁) (indF M₂) ▸ hv_flat_d)
         · exact exists_flatPairDecomp_of_crossingHyperplane (by omega) hrm1 hdim₁' hdim₂' hK
             hdimK' hMu hdimMu hdisj_d hu_flat hv_flat_d hsub1 hsub2
+
 private lemma kasamiTokura_step : ∀ m r : ℕ, 1 ≤ r → r ≤ m →
     ∀ c ∈ reedMullerCode (ZMod 2) (r : ℤ) m,
       (2 ^ (m - r) < hammingNorm c → 3 * 2 ^ (m - r) ≤ 2 * hammingNorm c) ∧
@@ -1293,6 +1385,7 @@ theorem kasamiTokura_weight_gap {r m : ℕ} (hr : 1 ≤ r) (hrm : r ≤ m)
     {c : (Fin m → ZMod 2) → ZMod 2} (hc : c ∈ reedMullerCode (ZMod 2) (r : ℤ) m)
     (hgt : 2 ^ (m - r) < hammingNorm c) : 3 * 2 ^ (m - r) ≤ 2 * hammingNorm c :=
   (kasamiTokura_step m r hr hrm c hc).1 hgt
+
 /-- **Kasami–Tokura flat-pair characterization at weight $1.5 \cdot w_{\min}$**: for `1 ≤ r ≤ m`,
 a binary word `c : (Fin m → ZMod 2) → ZMod 2` belongs to `reedMullerCode (ZMod 2) (r : ℤ) m` and
 satisfies `2 * hammingNorm c = 3 * 2 ^ (m - r)` if and only if `2 ≤ r`, `r + 2 ≤ m`, and `c` is the
@@ -1337,6 +1430,7 @@ theorem flatPair_weight_six_mem_reedMullerCode_two_four :
       by rw [hinf, finrank_direction_coordOneFlat]; decide, rfl⟩
   exact ⟨hres.1, Nat.mul_left_cancel (by decide : 0 < 2)
     (by dsimp only [L₁, L₂] at hres; exact hres.2)⟩
+
 /-- Negative weight-gap sharpness witness on $\mathcal{R}_2(2, 4)$: no codeword has Hamming weight
 `5`, strictly between $w_{\min} = 4$ and $1.5\,w_{\min} = 6$. -/
 theorem not_exists_mem_reedMullerCode_two_four_hammingNorm_five :

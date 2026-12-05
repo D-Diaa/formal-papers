@@ -385,10 +385,13 @@ noncomputable def embeddedHitProb (d : ℕ) (i : Fin (d - 1)) :
 
 @[simp] theorem embeddedHitProb_zero_zero (d : ℕ) (i : Fin (d - 1)) (y : Fin (d - 1) → ℤ) :
     embeddedHitProb d i 0 0 y = if y = 0 then 1 else 0 := (rfl)
+
 @[simp] theorem embeddedHitProb_zero_succ (d : ℕ) (i : Fin (d - 1)) (z : ℕ)
     (y : Fin (d - 1) → ℤ) : embeddedHitProb d i 0 (z + 1) y = 0 := (rfl)
+
 @[simp] theorem embeddedHitProb_succ_zero (d : ℕ) (i : Fin (d - 1)) (m : ℕ)
     (y : Fin (d - 1) → ℤ) : embeddedHitProb d i (m + 1) 0 y = 0 := (rfl)
+
 @[simp] theorem embeddedHitProb_succ_succ (d : ℕ) (i : Fin (d - 1)) (m z : ℕ)
     (y : Fin (d - 1) → ℤ) :
     embeddedHitProb d i (m + 1) (z + 1) y =

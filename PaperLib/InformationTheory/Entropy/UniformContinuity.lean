@@ -52,31 +52,38 @@ section EntropyModulus
 $\ell_1$ perturbation radius $t$, obeying $\phi_M(0) = 0$ under real division and logarithm
 conventions. -/
 def entropyModulus (M t : ℝ) : ℝ := t * Real.log (M / t)
+
 /-- Definitional unfolding of `entropyModulus`. -/
 lemma entropyModulus_def (M t : ℝ) : entropyModulus M t = t * Real.log (M / t) := by rfl
+
 /-- At perturbation radius $t = 0$, the entropy modulus vanishes: $\phi_M(0) = 0$. -/
 @[simp, grind =] theorem entropyModulus_zero (M : ℝ) : entropyModulus M 0 = 0 := by
   simp [entropyModulus_def]
+
 /-- For $M > 0$ and $t \ge 0$, $\phi_M(t) = t \log M + \eta(t)$ where $\eta(t) = -t \log t$. -/
 theorem entropyModulus_eq_mul_log_add_negMulLog {M t : ℝ} (hM : 0 < M) (ht : 0 ≤ t) :
     entropyModulus M t = t * Real.log M + Real.negMulLog t := by
   rcases eq_or_lt_of_le ht with rfl | ht_pos
   · simp
   · rw [entropyModulus_def, Real.log_div hM.ne' ht_pos.ne', Real.negMulLog_def]; ring
+
 /-- For $0 \le t \le M$, the entropy modulus is nonnegative: $0 \le \phi_M(t)$. -/
 theorem entropyModulus_nonneg {M t : ℝ} (ht0 : 0 ≤ t) (htM : t ≤ M) : 0 ≤ entropyModulus M t := by
   rcases eq_or_lt_of_le ht0 with rfl | ht_pos
   · simp
   · rw [entropyModulus_def]
     exact mul_nonneg ht_pos.le (Real.log_nonneg ((one_le_div ht_pos).mpr htM))
+
 /-- For $0 < t < M$, the entropy modulus is strictly positive: $0 < \phi_M(t)$. -/
 theorem entropyModulus_pos {M t : ℝ} (ht0 : 0 < t) (htM : t < M) : 0 < entropyModulus M t := by
   rw [entropyModulus_def]; exact mul_pos ht0 (Real.log_pos ((one_lt_div ht0).mpr htM))
+
 /-- For $M > 0$, `entropyModulus M` is continuous on $[0, \infty)$. -/
 theorem continuousOn_entropyModulus {M : ℝ} (hM : 0 < M) :
     ContinuousOn (entropyModulus M) (Set.Ici 0) :=
   (show Continuous fun t : ℝ ↦ t * Real.log M + Real.negMulLog t by fun_prop).continuousOn.congr
     fun _ ht ↦ entropyModulus_eq_mul_log_add_negMulLog hM ht
+
 /-- For $M > 0$, `entropyModulus M` is strictly increasing on $[0, M / e]$. -/
 theorem strictMonoOn_entropyModulus_Icc_div_exp {M : ℝ} (hM : 0 < M) :
     StrictMonoOn (entropyModulus M) (Set.Icc 0 (M / Real.exp 1)) := by
@@ -93,18 +100,21 @@ theorem strictMonoOn_entropyModulus_Icc_div_exp {M : ℝ} (hM : 0 < M) :
   have hlog_gt : 1 < Real.log (M / t) := by
     have h1 := Real.log_lt_log (Real.exp_pos 1) hexp_lt; rwa [Real.log_exp] at h1
   rw [Real.log_div hM.ne' ht.1.ne'] at hlog_gt; linarith
+
 /-- For $M \ge 2$, `entropyModulus M` is strictly increasing on $[0, 1/2]$. -/
 theorem strictMonoOn_entropyModulus_Icc_half {M : ℝ} (hM : 2 ≤ M) :
     StrictMonoOn (entropyModulus M) (Set.Icc 0 (1 / 2)) := by
   have hexp : Real.exp 1 < 3 := Real.exp_one_lt_three
   exact (strictMonoOn_entropyModulus_Icc_div_exp (by linarith)).mono
     (Set.Icc_subset_Icc_right ((le_div_iff₀ (Real.exp_pos 1)).mpr (by linarith)))
+
 /-- For $M \ge 1$, `entropyModulus M` is strictly increasing on $[0, 1/4]$. -/
 theorem strictMonoOn_entropyModulus_Icc_quarter {M : ℝ} (hM : 1 ≤ M) :
     StrictMonoOn (entropyModulus M) (Set.Icc 0 (1 / 4)) := by
   have hexp : Real.exp 1 < 3 := Real.exp_one_lt_three
   exact (strictMonoOn_entropyModulus_Icc_div_exp (by linarith)).mono
     (Set.Icc_subset_Icc_right ((le_div_iff₀ (Real.exp_pos 1)).mpr (by linarith)))
+
 /-- Monotonicity of `entropyModulus M t` in the alphabet scale $M > 0$ for fixed $t \ge 0$. -/
 theorem entropyModulus_mono_left {M₁ M₂ t : ℝ} (hM₁ : 0 < M₁) (hM : M₁ ≤ M₂) (ht : 0 ≤ t) :
     entropyModulus M₁ t ≤ entropyModulus M₂ t := by
@@ -113,11 +123,14 @@ theorem entropyModulus_mono_left {M₁ M₂ t : ℝ} (hM₁ : 0 < M₁) (hM : M�
   · rw [entropyModulus_def, entropyModulus_def]
     exact mul_le_mul_of_nonneg_left
       (Real.log_le_log (div_pos hM₁ ht_pos) (div_le_div_of_nonneg_right hM ht_pos.le)) ht_pos.le
+
 /-- Inverse modulus $\phi_M^{-1}(y) = \inf\{t \in [0, 1/2] : y \le \phi_M(t)\}$ for $M \ge 2$. -/
 def entropyModulusInv (M y : ℝ) : ℝ := sInf {t ∈ Set.Icc (0 : ℝ) (1 / 2) | y ≤ entropyModulus M t}
+
 /-- Definitional unfolding of `entropyModulusInv`. -/
 lemma entropyModulusInv_def (M y : ℝ) :
     entropyModulusInv M y = sInf {t ∈ Set.Icc (0 : ℝ) (1 / 2) | y ≤ entropyModulus M t} := by rfl
+
 /-- Left-inverse identity $\phi_M^{-1}(\phi_M(t)) = t$ for $M \ge 2$ and $t \in [0, 1/2]$. -/
 theorem entropyModulusInv_entropyModulus {M t : ℝ} (hM : 2 ≤ M) (ht : t ∈ Set.Icc 0 (1 / 2)) :
     entropyModulusInv M (entropyModulus M t) = t := by
@@ -130,32 +143,38 @@ theorem entropyModulusInv_entropyModulus {M t : ℝ} (hM : 2 ≤ M) (ht : t ∈ 
     have hu_mem : u ∈ Set.Icc (0 : ℝ) (1 / 2) := ⟨ht.1.trans htu, hu2⟩
     exact ⟨hu_mem, (strictMonoOn_entropyModulus_Icc_half hM).monotoneOn ht hu_mem htu⟩
   rw [hset, csInf_Icc ht.2]
+
 private lemma exists_mem_Icc_entropyModulus_eq {M y : ℝ} (hM : 2 ≤ M) (hy0 : 0 ≤ y)
     (hy1 : y ≤ entropyModulus M (1 / 2)) : ∃ t ∈ Icc (0 : ℝ) (1 / 2), entropyModulus M t = y :=
   intermediate_value_Icc (by norm_num)
     ((continuousOn_entropyModulus (by linarith)).mono Set.Icc_subset_Ici_self)
     (by rw [entropyModulus_zero, Set.mem_Icc]; exact ⟨hy0, hy1⟩)
+
 /-- At $y = 0$, the inverse modulus vanishes: $\phi_M^{-1}(0) = 0$ for $M \ge 2$. -/
 @[simp, grind =] theorem entropyModulusInv_zero {M : ℝ} (hM : 2 ≤ M) :
     entropyModulusInv M 0 = 0 := by
   simpa using entropyModulusInv_entropyModulus hM (t := 0) ⟨le_rfl, by norm_num⟩
+
 /-- For $M \ge 2$ and $y \in [0, \phi_M(1/2)]$, `entropyModulusInv M y` lies in $[0, 1/2]$. -/
 theorem entropyModulusInv_mem_Icc {M y : ℝ} (hM : 2 ≤ M) (hy0 : 0 ≤ y)
     (hy1 : y ≤ entropyModulus M (1 / 2)) : entropyModulusInv M y ∈ Set.Icc 0 (1 / 2) := by
   obtain ⟨t, ht, rfl⟩ := exists_mem_Icc_entropyModulus_eq hM hy0 hy1
   rwa [entropyModulusInv_entropyModulus hM ht]
+
 /-- Right-inverse identity $\phi_M(\phi_M^{-1}(y)) = y$ for $M \ge 2$ and
 $y \in [0, \phi_M(1/2)]$. -/
 theorem entropyModulus_entropyModulusInv {M y : ℝ} (hM : 2 ≤ M) (hy0 : 0 ≤ y)
     (hy1 : y ≤ entropyModulus M (1 / 2)) : entropyModulus M (entropyModulusInv M y) = y := by
   obtain ⟨t, ht, rfl⟩ := exists_mem_Icc_entropyModulus_eq hM hy0 hy1
   rw [entropyModulusInv_entropyModulus hM ht]
+
 /-- Strict positivity $\phi_M^{-1}(y) > 0$ for $M \ge 2$ and $0 < y \le \phi_M(1/2)$. -/
 theorem entropyModulusInv_pos {M y : ℝ} (hM : 2 ≤ M) (hy0 : 0 < y)
     (hy1 : y ≤ entropyModulus M (1 / 2)) : 0 < entropyModulusInv M y := by
   refine lt_of_le_of_ne (entropyModulusInv_mem_Icc hM hy0.le hy1).1 fun h0 ↦ ?_
   have heq := entropyModulus_entropyModulusInv hM hy0.le hy1
   rw [← h0, entropyModulus_zero] at heq; linarith
+
 /-- For $M \ge 2$, `entropyModulusInv M` is strictly increasing on $[0, \phi_M(1/2)]$. -/
 theorem strictMonoOn_entropyModulusInv {M : ℝ} (hM : 2 ≤ M) :
     StrictMonoOn (entropyModulusInv M) (Set.Icc 0 (entropyModulus M (1 / 2))) := by
@@ -164,6 +183,7 @@ theorem strictMonoOn_entropyModulusInv {M : ℝ} (hM : 2 ≤ M) :
     (entropyModulusInv_mem_Icc hM hy₂.1 hy₂.2) (entropyModulusInv_mem_Icc hM hy₁.1 hy₁.2) hle
   rw [entropyModulus_entropyModulusInv hM hy₂.1 hy₂.2,
     entropyModulus_entropyModulusInv hM hy₁.1 hy₁.2] at hmono; linarith
+
 /-- Order-inversion equivalence $y \le \phi_M(t) \iff \phi_M^{-1}(y) \le t$ for $M \ge 2$,
 $t \in [0, 1/2]$, and $y \in [0, \phi_M(1/2)]$. -/
 theorem le_entropyModulusInv_iff {M t y : ℝ} (hM : 2 ≤ M) (ht : t ∈ Set.Icc 0 (1 / 2))
@@ -195,6 +215,7 @@ private lemma negMulLog_add_sub_anti {x y r : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y
   have hsum : (u + v) * Real.negMulLog x + (v + u) * Real.negMulLog (y + r) ≤
       Real.negMulLog (x + r) + Real.negMulLog y := by linarith
   rw [huv, add_comm v u, huv, one_mul, one_mul] at hsum; linarith
+
 private lemma negMulLog_one_sub_le_negMulLog {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1 / 2) :
     Real.negMulLog (1 - r) ≤ Real.negMulLog r := by
   have h1r : 0 < 1 - r := by linarith
@@ -212,6 +233,7 @@ private lemma negMulLog_one_sub_le_negMulLog {r : ℝ} (hr0 : 0 < r) (hr1 : r �
     have hlhs : (1 - r) * (u * Real.log r) = r * Real.log r := by dsimp [u]; field_simp
     linarith
   simp only [Real.negMulLog_def]; linarith
+
 private lemma abs_negMulLog_add_sub_le {a r : ℝ} (ha0 : 0 ≤ a) (har1 : a + r ≤ 1) (hr0 : 0 ≤ r)
     (hr1 : r ≤ 1 / 2) : |Real.negMulLog (a + r) - Real.negMulLog a| ≤ Real.negMulLog r := by
   rcases eq_or_lt_of_le hr0 with rfl | hr_pos
@@ -235,6 +257,7 @@ theorem abs_negMulLog_sub_le {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 
     have hab_eq : |a - b| = a - b := abs_of_nonneg hr0
     have h := abs_negMulLog_add_sub_le hb0 (r := a - b) (by linarith) hr0 (hab_eq ▸ hab)
     rwa [add_sub_cancel, ← hab_eq] at h
+
 /-- **Data-processing $\ell_1$ contraction under deterministic pushforward**: for any finite types
 `X` and `Y`, probability mass functions `p, q : PMF X`, and map `f : X → Y`,
 `pmfL1Dist (p.map f) (q.map f) ≤ pmfL1Dist p q`. -/
@@ -314,6 +337,7 @@ theorem abs_pmfShannonEntropyReal_sub_le [Fintype X] (p q : PMF X) (h : pmfL1Dis
               (mul_le_mul_of_nonneg_left (pmfShannonEntropyReal_le_log_card w) hpos.le) _
       _ = entropyModulus (Fintype.card X) Δ := by
             rw [entropyModulus_eq_mul_log_add_negMulLog hcard_pos hpos.le, add_comm]
+
 /-- Explicit $t \log(|X| / t)$ form of the Cover–Thomas $\ell_1$ uniform continuity bound on
 `PMF X` for $d_1(p, q) \le 1/2$. -/
 theorem abs_pmfShannonEntropyReal_sub_le_mul_log [Fintype X] (p q : PMF X)
@@ -322,6 +346,7 @@ theorem abs_pmfShannonEntropyReal_sub_le_mul_log [Fintype X] (p q : PMF X)
       pmfL1Dist p q * Real.log ((Fintype.card X : ℝ) / pmfL1Dist p q) :=
   entropyModulus_def (Fintype.card X : ℝ) (pmfL1Dist p q) ▸
     abs_pmfShannonEntropyReal_sub_le p q h
+
 /-- Monotone-radius $\ell_1$ entropy bound when $|X| \ge 2$: if $d_1(p, q) \le \delta \le 1/2$,
 then $|H_{\mathbb{R}}(p) - H_{\mathbb{R}}(q)| \le \phi_{|X|}(\delta)$. -/
 theorem abs_pmfShannonEntropyReal_sub_le_of_le_half [Fintype X] (hcard : 2 ≤ Fintype.card X)
@@ -332,6 +357,7 @@ theorem abs_pmfShannonEntropyReal_sub_le_of_le_half [Fintype X] (hcard : 2 ≤ F
   exact (abs_pmfShannonEntropyReal_sub_le p q (hδ.trans hδ_half)).trans <|
     (strictMonoOn_entropyModulus_Icc_half hM).monotoneOn ⟨h0, hδ.trans hδ_half⟩
       ⟨h0.trans hδ, hδ_half⟩ hδ
+
 /-- Unconditional monotone-radius $\ell_1$ entropy bound on any finite alphabet `X`: if
 $d_1(p, q) \le \delta \le 1/4$, then
 $|H_{\mathbb{R}}(p) - H_{\mathbb{R}}(q)| \le \phi_{|X|}(\delta)$. -/
@@ -344,6 +370,7 @@ theorem abs_pmfShannonEntropyReal_sub_le_of_le_quarter [Fintype X] (p q : PMF X)
   exact (abs_pmfShannonEntropyReal_sub_le p q (hδ.trans (by linarith))).trans <|
     (strictMonoOn_entropyModulus_Icc_quarter hM).monotoneOn ⟨h0, hδ.trans hδ_quarter⟩
       ⟨h0.trans hδ, hδ_quarter⟩ hδ
+
 /-- **Cover–Thomas $\ell_1$ uniform continuity bound for `shannonEntropyReal`** on probability
 measures over a finite measurable singleton space `X` when
 $\sum_{x \in X} |\mu(\{x\}) - \nu(\{x\})| \le 1/2$. -/
@@ -359,6 +386,7 @@ theorem abs_shannonEntropyReal_sub_le [Fintype X] [MeasurableSpace X] [Measurabl
   rw [← μ.toPMF_toMeasure, ← ν.toPMF_toMeasure, shannonEntropyReal_toMeasure,
     shannonEntropyReal_toMeasure, μ.toPMF_toMeasure, ν.toPMF_toMeasure, ← hdist]
   exact abs_pmfShannonEntropyReal_sub_le_mul_log μ.toPMF ν.toPMF (hdist.trans_le h)
+
 /-- **$\varepsilon$-$\delta$ uniform continuity of `pmfShannonEntropyReal`** with respect to
 `pmfL1Dist` on any finite type `X`, constructed via `entropyModulusInv` when $|X| \ge 2$. -/
 theorem exists_pos_forall_abs_pmfShannonEntropyReal_sub_lt [Fintype X] {ε : ℝ} (hε : 0 < ε) :
@@ -382,6 +410,7 @@ theorem exists_pos_forall_abs_pmfShannonEntropyReal_sub_lt [Fintype X] {ε : ℝ
       ext x; rw [Subsingleton.elim x x₀, PMF.pure_apply_self]
       have h1 := r.tsum_coe; rwa [tsum_fintype, Fintype.sum_subsingleton _ x₀] at h1
     rw [heq_pure p, heq_pure q, sub_self, abs_zero]; exact hε
+
 /-- Diagonal equality benchmark: at $p = q$, both $|H_{\mathbb{R}}(p) - H_{\mathbb{R}}(p)|$ and
 $\phi_{|X|}(d_1(p, p))$ vanish identically. -/
 theorem abs_pmfShannonEntropyReal_sub_self_eq_entropyModulus [Fintype X] (p : PMF X) :
@@ -392,6 +421,7 @@ private def bernoulliQuarterBool (wTrue wFalse : ℝ≥0) (hsum : wTrue + wFalse
   PMF.ofFintype (fun b ↦ if b then (wTrue : ℝ≥0∞) else (wFalse : ℝ≥0∞)) (by
     simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true]
     rw [← ENNReal.coe_add, hsum, ENNReal.coe_one])
+
 /-- Non-vacuous strict-positivity witness on `Bool` inside $0 < d_1(p, q) \le 1/2$ with
 $0 < |H_{\mathbb{R}}(p) - H_{\mathbb{R}}(q)|$. -/
 theorem exists_pmf_bool_abs_entropy_sub_pos :
@@ -414,6 +444,7 @@ theorem exists_pmf_bool_abs_entropy_sub_pos :
       exact (by norm_num : (3 / 4 : ℝ≥0) ≠ 0) (ENNReal.coe_eq_zero.mp h1)
   refine ⟨p, q, by linarith, by linarith, ?_⟩
   rw [pmfShannonEntropyReal_pure, zero_sub, abs_neg]; exact abs_pos.mpr hq_pos.ne'
+
 /-- **Sharpness of the small-$\ell_1$-distance hypothesis**: on `Bool`, there exist $p, q$ with
 $d_1(p, q) = 3/2 > 1/2$ and $\phi_{|X|}(d_1(p, q)) < |H_{\mathbb{R}}(p) - H_{\mathbb{R}}(q)|$. -/
 theorem exists_pmf_bool_entropyModulus_lt_abs_sub :

@@ -608,6 +608,7 @@ end SpectralRemainder
 section BVCones
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 /-- Integration against a probability measure `ν` on `s : Set ℝ` as a continuous linear

@@ -50,18 +50,28 @@ representing $\begin{pmatrix} 1 & a & b \\ 0 & 1 & c \\ 0 & 0 & 1 \end{pmatrix}$
   deriving DecidableEq
 
 instance (n : ℕ) : One (Heisenberg3 n) := ⟨⟨0, 0, 0⟩⟩
+
 instance (n : ℕ) : Mul (Heisenberg3 n) := ⟨fun x y ↦ ⟨x.a + y.a, x.b + y.b + x.a * y.c, x.c + y.c⟩⟩
+
 instance (n : ℕ) : Inv (Heisenberg3 n) := ⟨fun x ↦ ⟨-x.a, -x.b + x.a * x.c, -x.c⟩⟩
 
 @[simp] lemma heisenberg3_one_a (n : ℕ) : (1 : Heisenberg3 n).a = 0 := rfl
+
 @[simp] lemma heisenberg3_one_b (n : ℕ) : (1 : Heisenberg3 n).b = 0 := rfl
+
 @[simp] lemma heisenberg3_one_c (n : ℕ) : (1 : Heisenberg3 n).c = 0 := rfl
+
 @[simp] lemma heisenberg3_mul_a {n : ℕ} (x y : Heisenberg3 n) : (x * y).a = x.a + y.a := rfl
+
 @[simp] lemma heisenberg3_mul_b {n : ℕ} (x y : Heisenberg3 n) :
     (x * y).b = x.b + y.b + x.a * y.c := rfl
+
 @[simp] lemma heisenberg3_mul_c {n : ℕ} (x y : Heisenberg3 n) : (x * y).c = x.c + y.c := rfl
+
 @[simp] lemma heisenberg3_inv_a {n : ℕ} (x : Heisenberg3 n) : x⁻¹.a = -x.a := rfl
+
 @[simp] lemma heisenberg3_inv_b {n : ℕ} (x : Heisenberg3 n) : x⁻¹.b = -x.b + x.a * x.c := rfl
+
 @[simp] lemma heisenberg3_inv_c {n : ℕ} (x : Heisenberg3 n) : x⁻¹.c = -x.c := rfl
 
 instance (n : ℕ) : Group (Heisenberg3 n) where
@@ -87,6 +97,7 @@ theorem card_heisenberg3 (n : ℕ) [NeZero n] : Fintype.card (Heisenberg3 n) = n
 
 /-- First canonical generator $x = (1, 0, 0)$ of $H_3(n)$. -/
 def heisenbergX (n : ℕ) : Heisenberg3 n := ⟨1, 0, 0⟩
+
 /-- Second canonical generator $y = (0, 0, 1)$ of $H_3(n)$. -/
 def heisenbergY (n : ℕ) : Heisenberg3 n := ⟨0, 0, 1⟩
 
@@ -106,8 +117,10 @@ def heisenbergGen (n : ℕ) : Finset (Heisenberg3 n) :=
 
 lemma one_mem_heisenbergGen (n : ℕ) : (1 : Heisenberg3 n) ∈ heisenbergGen n := by
   simp [heisenbergGen]
+
 lemma heisenbergX_mem_heisenbergGen (n : ℕ) : heisenbergX n ∈ heisenbergGen n := by
   simp [heisenbergGen]
+
 lemma heisenbergY_mem_heisenbergGen (n : ℕ) : heisenbergY n ∈ heisenbergGen n := by
   simp [heisenbergGen]
 

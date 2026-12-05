@@ -82,11 +82,13 @@ namespace PaperLib.SymbolicDynamics.FullShift
   shape : Fin d → ℕ
   /-- Entry at coordinate `p : ∀ i : Fin d, Fin (shape i)`. -/
   entry : (∀ i : Fin d, Fin (shape i)) → α
+
 /-- Extensionality for `WordND` avoiding `HEq` by casting coordinates along `u.shape = v.shape`. -/
 theorem WordND.ext_of_shape {d : ℕ} {α : Type*} {u v : WordND d α} (hs : u.shape = v.shape)
     (he : ∀ p : (∀ i : Fin d, Fin (u.shape i)),
       u.entry p = v.entry fun i ↦ (p i).cast (congrFun hs i)) : u = v := by
   cases u; cases v; simp only at hs; subst hs; congr; funext p; exact he p
+
 /-- A `2`-dimensional rectangular word over `α`. -/
 abbrev Word2D (α : Type*) := WordND 2 α
 
@@ -94,28 +96,40 @@ namespace Word2D
 variable {α : Type*}
 /-- Width (columns, direction `0`) of a `2`-dimensional word. -/
 @[expose] def width (w : Word2D α) : ℕ := w.shape 0
+
 theorem width_def (w : Word2D α) : w.width = w.shape 0 := rfl
+
 /-- Height (rows, direction `1`) of a `2`-dimensional word. -/
 @[expose] def height (w : Word2D α) : ℕ := w.shape 1
+
 theorem height_def (w : Word2D α) : w.height = w.shape 1 := rfl
+
 /-- Construct a `2`-dimensional word of shape `(m, n)` using Cartesian indexing. -/
 @[expose] def mk2D (m n : ℕ) (f : Fin m → Fin n → α) : Word2D α := ⟨![m, n], fun p ↦ f (p 0) (p 1)⟩
+
 theorem mk2D_def (m n : ℕ) (f : Fin m → Fin n → α) :
     mk2D m n f = ⟨![m, n], fun p ↦ f (p 0) (p 1)⟩ := rfl
+
 @[simp, grind =] theorem width_mk2D (m n : ℕ) (f : Fin m → Fin n → α) :
     (mk2D m n f).width = m := rfl
+
 @[simp, grind =] theorem height_mk2D (m n : ℕ) (f : Fin m → Fin n → α) :
     (mk2D m n f).height = n := rfl
+
 /-- Entry of `w : Word2D α` at horizontal index `i : Fin w.width` and vertical index `j`. -/
 @[expose] def entry2D (w : Word2D α) (i : Fin w.width) (j : Fin w.height) : α :=
   w.entry fun k ↦ match k with | ⟨0, _⟩ => i | ⟨1, _⟩ => j | ⟨_ + 2, h⟩ => absurd h (by omega)
+
 theorem entry2D_def (w : Word2D α) (i : Fin w.width) (j : Fin w.height) :
     w.entry2D i j = w.entry fun k ↦ match k with
       | ⟨0, _⟩ => i | ⟨1, _⟩ => j | ⟨_ + 2, h⟩ => absurd h (by omega) := rfl
+
 @[simp, grind =] theorem entry2D_mk2D (m n : ℕ) (f : Fin m → Fin n → α) (i : Fin m) (j : Fin n) :
     (mk2D m n f).entry2D i j = f i j := rfl
+
 @[simp] theorem entry2D_eq_entry (w : Word2D α) (p : ∀ k : Fin 2, Fin (w.shape k)) :
     w.entry2D (p 0) (p 1) = w.entry p := congrArg w.entry (funext fun k ↦ by fin_cases k <;> rfl)
+
 /-- Extensionality for `Word2D` via width, height, and `entry2D`. -/
 theorem ext_of_shape {u v : Word2D α} (hw : u.width = v.width) (hh : u.height = v.height)
     (he : ∀ (i : Fin u.width) (j : Fin u.height),
@@ -123,20 +137,30 @@ theorem ext_of_shape {u v : Word2D α} (hw : u.width = v.width) (hh : u.height =
   refine WordND.ext_of_shape (funext fun k ↦ by fin_cases k <;> assumption) fun p ↦ ?_
   rw [← entry2D_eq_entry u p, he (p 0) (p 1)]
   exact congrArg v.entry (funext fun k ↦ by fin_cases k <;> rfl)
+
 /-- The `1 × 1` singleton `2`-dimensional word containing `a`. -/
 @[expose] def singleton (a : α) : Word2D α := mk2D 1 1 fun _ _ ↦ a
+
 theorem singleton_def (a : α) : singleton a = mk2D 1 1 fun _ _ ↦ a := rfl
+
 @[simp, grind =] theorem width_singleton (a : α) : (singleton a).width = 1 := rfl
+
 @[simp, grind =] theorem height_singleton (a : α) : (singleton a).height = 1 := rfl
+
 @[simp, grind =] theorem entry2D_singleton (a : α) (i j : Fin 1) :
     (singleton a).entry2D i j = a := rfl
+
 /-- The empty `0 × 0` `2`-dimensional word. -/
 @[expose] def empty : Word2D α := mk2D 0 0 fun i _ ↦ Fin.elim0 i
+
 @[simp] theorem width_empty : (empty : Word2D α).width = 0 := rfl
+
 @[simp] theorem height_empty : (empty : Word2D α).height = 0 := rfl
+
 /-- Minimum column length of a list of columns (`0` when empty). -/
 @[expose] def listColsHeight : List (List α) → ℕ
   | [] => 0 | c :: cs => cs.foldl (fun m d ↦ min m d.length) c.length
+
 /-- `listColsHeight cols` is bounded above by the length of every column in `cols`. -/
 theorem listColsHeight_le_length {cols : List (List α)} {c : List α} (hc : c ∈ cols) :
     listColsHeight cols ≤ c.length := by
@@ -153,18 +177,23 @@ theorem listColsHeight_le_length {cols : List (List α)} {c : List α} (hc : c �
     rcases List.mem_cons.mp hc with rfl | hc'
     · exact hinit cs c.length
     · exact hmem cs d.length hc'
+
 /-- Construct a `2`-dimensional word from columns `cols` (`cols[i][j]` is column `i`, row `j`
 bottom-to-top). -/
 @[expose] def ofListCols (cols : List (List α)) : Word2D α :=
   mk2D cols.length (listColsHeight cols) fun i j ↦
     (cols[i.1]'i.2)[j.1]'(Nat.lt_of_lt_of_le j.2 (listColsHeight_le_length (List.getElem_mem i.2)))
+
 theorem ofListCols_def (cols : List (List α)) :
     ofListCols cols = mk2D cols.length (listColsHeight cols) fun i j ↦
       (cols[i.1]'i.2)[j.1]'(Nat.lt_of_lt_of_le j.2
         (listColsHeight_le_length (List.getElem_mem i.2))) := rfl
+
 @[simp, grind =] theorem width_ofListCols (cols : List (List α)) :
     (ofListCols cols).width = cols.length := rfl
+
 @[simp] theorem height_ofListCols_nil : (ofListCols ([] : List (List α))).height = 0 := rfl
+
 /-- For a nonempty rectangular column list of uniform height `h`, `(ofListCols cols).height = h`. -/
 theorem height_ofListCols_eq {cols : List (List α)} {h : ℕ}
     (hne : cols ≠ []) (hlen : ∀ c ∈ cols, c.length = h) : (ofListCols cols).height = h := by
@@ -176,12 +205,14 @@ theorem height_ofListCols_eq {cols : List (List α)} {h : ℕ}
   cases cols with | nil => exact absurd rfl hne | cons d cs =>
     change listColsHeight (d :: cs) = h; simp only [listColsHeight, hlen d List.mem_cons_self]
     exact heq cs fun c hc ↦ hlen c (List.mem_cons_of_mem d hc)
+
 /-- Entry formula for `Word2D.ofListCols cols`. -/
 theorem entry2D_ofListCols (cols : List (List α))
     (i : Fin (ofListCols cols).width) (j : Fin (ofListCols cols).height) :
     (ofListCols cols).entry2D i j =
       (cols[i.1]'i.2)[j.1]'(Nat.lt_of_lt_of_le j.2
         (listColsHeight_le_length (List.getElem_mem i.2))) := rfl
+
 @[simp] theorem ofListCols_singleton_singleton (a : α) : ofListCols [[a]] = singleton a :=
   ext_of_shape rfl rfl fun i j ↦ by fin_cases i; fin_cases j; rfl
 end Word2D
@@ -201,12 +232,15 @@ def concat (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shape j = v.shape
         omega⟩
       else ⟨(p j).1, by have hpj : (p j).1 < u.shape j := by simpa [hj] using (p j).2
                         rwa [← h j hj]⟩
+
 @[simp, grind =] theorem shape_concat_self (i : Fin d) {u v : WordND d α}
     (h : ∀ j ≠ i, u.shape j = v.shape j) : (u.concat i h).shape i = u.shape i + v.shape i :=
   by simp [concat]
+
 @[simp, grind =] theorem shape_concat_ne {i j : Fin d} (hj : j ≠ i) {u v : WordND d α}
     (h : ∀ k ≠ i, u.shape k = v.shape k) : (u.concat i h).shape j = u.shape j :=
   by simp [concat, hj]
+
 /-- Entry evaluation of `u.concat i h` in the left/bottom piece `(p i).1 < u.shape i`. -/
 theorem entry_concat_lt (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shape j = v.shape j)
     (p : ∀ j : Fin d, Fin ((u.concat i h).shape j)) (hp : (p i).1 < u.shape i) :
@@ -214,6 +248,7 @@ theorem entry_concat_lt (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shap
       by_cases hj : j = i; · subst hj; exact hp
       · simpa only [shape_concat_ne hj h] using (p j).2⟩ := by
   dsimp only [concat]; simp only [hp, ↓reduceDIte]
+
 /-- Entry evaluation of `u.concat i h` in the right/top piece `u.shape i ≤ (p i).1`. -/
 theorem entry_concat_ge (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shape j = v.shape j)
     (p : ∀ j : Fin d, Fin ((u.concat i h).shape j)) (hp : u.shape i ≤ (p i).1) :
@@ -227,24 +262,29 @@ theorem entry_concat_ge (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shap
         rwa [← h j hj]⟩ := by
   have hnot : ¬ (p i).1 < u.shape i := Nat.not_lt.mpr hp
   dsimp only [concat]; simp only [hnot, ↓reduceDIte]
+
 /-- A `d`-dimensional word `v` is a **subword** of `u` if some nonnegative integer offset
 `offset : Fin d → ℕ` embeds `v` into `u`. -/
 @[expose] def IsSubword (v u : WordND d α) : Prop :=
   ∃ (offset : Fin d → ℕ) (h : ∀ i : Fin d, offset i + v.shape i ≤ u.shape i),
     ∀ p : (∀ i : Fin d, Fin (v.shape i)), v.entry p = u.entry fun i ↦
       ⟨offset i + (p i).1, (Nat.add_lt_add_left (p i).2 (offset i)).trans_le (h i)⟩
+
 theorem isSubword_def (v u : WordND d α) :
     v.IsSubword u = (∃ (offset : Fin d → ℕ) (h : ∀ i : Fin d, offset i + v.shape i ≤ u.shape i),
       ∀ p : (∀ i : Fin d, Fin (v.shape i)), v.entry p = u.entry fun i ↦
         ⟨offset i + (p i).1, (Nat.add_lt_add_left (p i).2 (offset i)).trans_le (h i)⟩) := rfl
+
 @[grind =] theorem isSubword_iff {v u : WordND d α} :
     v.IsSubword u ↔ ∃ (offset : Fin d → ℕ) (h : ∀ i : Fin d, offset i + v.shape i ≤ u.shape i),
       ∀ p : (∀ i : Fin d, Fin (v.shape i)), v.entry p = u.entry fun i ↦
         ⟨offset i + (p i).1, (Nat.add_lt_add_left (p i).2 (offset i)).trans_le (h i)⟩ := Iff.rfl
+
 /-- Subword relation is reflexive. -/
 theorem IsSubword.refl (u : WordND d α) : u.IsSubword u :=
   ⟨0, fun _ ↦ (Nat.zero_add _).le,
     fun p ↦ congrArg u.entry (funext fun i ↦ Fin.ext (zero_add (p i).1).symm)⟩
+
 /-- Subword relation is transitive. -/
 theorem IsSubword.trans {w v u : WordND d α} (hwv : w.IsSubword v) (hvu : v.IsSubword u) :
     w.IsSubword u := by
@@ -252,12 +292,14 @@ theorem IsSubword.trans {w v u : WordND d α} (hwv : w.IsSubword v) (hvu : v.IsS
   refine ⟨fun i ↦ off₂ i + off₁ i,
     fun i ↦ by dsimp only; have := hle₁ i; have := hle₂ i; omega, fun p ↦ ?_⟩
   rw [he₁ p, he₂]; exact congrArg u.entry (funext fun i ↦ Fin.ext (by simp [Nat.add_assoc]))
+
 /-- The left factor `u` is a subword of `u.concat i h`. -/
 theorem isSubword_concat_left (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shape j = v.shape j) :
     u.IsSubword (u.concat i h) := by
   refine ⟨0, fun j ↦ by by_cases hj : j = i <;> simp [hj], fun p ↦ ?_⟩
   rw [entry_concat_lt i h _ (by simp)]
   exact congrArg u.entry (funext fun j ↦ Fin.ext (zero_add (p j).1).symm)
+
 /-- The right factor `v` is a subword of `u.concat i h`. -/
 theorem isSubword_concat_right (i : Fin d) {u v : WordND d α} (h : ∀ j ≠ i, u.shape j = v.shape j) :
     v.IsSubword (u.concat i h) := by
@@ -275,18 +317,24 @@ variable {α : Type*}
 @[expose] def hConcat {u v : Word2D α} (h : u.height = v.height) : Word2D α :=
   WordND.concat (u := u) (v := v) 0 fun j hj ↦ by fin_cases j; · exact absurd rfl hj
                                                   · exact h
+
 /-- Vertical concatenation `u ⊙² v` (placing `v` above `u`) when widths match. -/
 @[expose] def vConcat {u v : Word2D α} (h : u.width = v.width) : Word2D α :=
   WordND.concat (u := u) (v := v) 1 fun j hj ↦ by fin_cases j; · exact h
                                                   · exact absurd rfl hj
+
 @[simp, grind =] theorem width_hConcat {u v : Word2D α} (h : u.height = v.height) :
     (u.hConcat h).width = u.width + v.width := WordND.shape_concat_self 0 _
+
 @[simp, grind =] theorem height_hConcat {u v : Word2D α} (h : u.height = v.height) :
     (u.hConcat h).height = u.height := WordND.shape_concat_ne (j := 1) (by decide) _
+
 @[simp, grind =] theorem width_vConcat {u v : Word2D α} (h : u.width = v.width) :
     (u.vConcat h).width = u.width := WordND.shape_concat_ne (j := 0) (by decide) _
+
 @[simp, grind =] theorem height_vConcat {u v : Word2D α} (h : u.width = v.width) :
     (u.vConcat h).height = u.height + v.height := WordND.shape_concat_self 1 _
+
 /-- Entry of `u.hConcat h` when `i.1 < u.width`. -/
 theorem entry2D_hConcat_lt {u v : Word2D α} (h : u.height = v.height)
     (i : Fin (u.hConcat h).width) (j : Fin (u.hConcat h).height) (hi : i.1 < u.width) :
@@ -294,6 +342,7 @@ theorem entry2D_hConcat_lt {u v : Word2D α} (h : u.height = v.height)
       u.entry2D ⟨i.1, hi⟩ ⟨j.1, by simpa [height_hConcat] using j.2⟩ := by
   dsimp only [hConcat, Word2D.entry2D]; rw [WordND.entry_concat_lt 0 _ _ hi]
   exact congrArg u.entry (funext fun k ↦ Fin.ext (by fin_cases k <;> rfl))
+
 /-- Entry of `u.hConcat h` when `u.width ≤ i.1`. -/
 theorem entry2D_hConcat_ge {u v : Word2D α} (h : u.height = v.height)
     (i : Fin (u.hConcat h).width) (j : Fin (u.hConcat h).height) (hi : u.width ≤ i.1) :
@@ -302,6 +351,7 @@ theorem entry2D_hConcat_ge {u v : Word2D α} (h : u.height = v.height)
         omega⟩ ⟨j.1, by rw [← h]; simpa [height_hConcat] using j.2⟩ := by
   dsimp only [hConcat, Word2D.entry2D]; rw [WordND.entry_concat_ge 0 _ _ hi]
   exact congrArg v.entry (funext fun k ↦ Fin.ext (by fin_cases k <;> rfl))
+
 /-- Entry of `u.vConcat h` when `j.1 < u.height`. -/
 theorem entry2D_vConcat_lt {u v : Word2D α} (h : u.width = v.width)
     (i : Fin (u.vConcat h).width) (j : Fin (u.vConcat h).height) (hj : j.1 < u.height) :
@@ -309,6 +359,7 @@ theorem entry2D_vConcat_lt {u v : Word2D α} (h : u.width = v.width)
       u.entry2D ⟨i.1, by simpa [width_vConcat] using i.2⟩ ⟨j.1, hj⟩ := by
   dsimp only [vConcat, Word2D.entry2D]; rw [WordND.entry_concat_lt 1 _ _ hj]
   exact congrArg u.entry (funext fun k ↦ Fin.ext (by fin_cases k <;> rfl))
+
 /-- Entry of `u.vConcat h` when `u.height ≤ j.1`. -/
 theorem entry2D_vConcat_ge {u v : Word2D α} (h : u.width = v.width)
     (i : Fin (u.vConcat h).width) (j : Fin (u.vConcat h).height) (hj : u.height ≤ j.1) :
@@ -324,22 +375,28 @@ variable {d : ℕ} {α β : Type*}
 /-- A language `L : Set (WordND d α)` is **factorial** if it is closed under taking subwords. -/
 @[expose] def IsFactorialND (L : Set (WordND d α)) : Prop :=
   ∀ u ∈ L, ∀ v : WordND d α, v.IsSubword u → v ∈ L
+
 theorem isFactorialND_def (L : Set (WordND d α)) :
     IsFactorialND L = (∀ u ∈ L, ∀ v : WordND d α, v.IsSubword u → v ∈ L) := rfl
+
 @[grind =] theorem isFactorialND_iff {L : Set (WordND d α)} :
     IsFactorialND L ↔ ∀ u ∈ L, ∀ v : WordND d α, v.IsSubword u → v ∈ L := Iff.rfl
+
 /-- A `2`-dimensional factorial language. -/
 abbrev IsFactorial2D (L : Set (Word2D α)) : Prop := IsFactorialND L
+
 /-- A map `ω : WordND d α → WordND d β` is a **`d`-dimensional morphism** on `L` if it
 preserves concatenation along every axis `i` whenever `u, v, u.concat i huv ∈ L`. -/
 @[expose] def IsMorphismOn (L : Set (WordND d α)) (ω : WordND d α → WordND d β) : Prop :=
   ∀ (i : Fin d) {u v : WordND d α} (huv : ∀ j ≠ i, u.shape j = v.shape j),
     u ∈ L → v ∈ L → u.concat i huv ∈ L →
       ∃ hω : (∀ j ≠ i, (ω u).shape j = (ω v).shape j), ω (u.concat i huv) = (ω u).concat i hω
+
 theorem isMorphismOn_def (L : Set (WordND d α)) (ω : WordND d α → WordND d β) :
     IsMorphismOn L ω = (∀ (i : Fin d) {u v : WordND d α} (huv : ∀ j ≠ i, u.shape j = v.shape j),
       u ∈ L → v ∈ L → u.concat i huv ∈ L → ∃ hω : (∀ j ≠ i, (ω u).shape j = (ω v).shape j),
         ω (u.concat i huv) = (ω u).concat i hω) := rfl
+
 @[grind =] theorem isMorphismOn_iff {L : Set (WordND d α)} {ω : WordND d α → WordND d β} :
     IsMorphismOn L ω ↔ ∀ (i : Fin d) {u v : WordND d α} (huv : ∀ j ≠ i, u.shape j = v.shape j),
       u ∈ L → v ∈ L → u.concat i huv ∈ L → ∃ hω : (∀ j ≠ i, (ω u).shape j = (ω v).shape j),
@@ -350,6 +407,7 @@ end FactorialAndMorphism
 
 /-- A `d`-dimensional substitution rule mapping letters of `α` to `d`-dimensional words over `β`. -/
 abbrev WordRule (d : ℕ) (α β : Type*) := α → WordND d β
+
 /-- A `2`-dimensional substitution rule mapping letters of `α` to `2`-dimensional words over `β`. -/
 abbrev WordRule2D (α β : Type*) := α → Word2D β
 
@@ -358,25 +416,32 @@ variable {d : ℕ} {α β : Type*}
 /-- A rule `rule : WordRule d α β` is **positive** if every image has positive side lengths. -/
 @[expose]
 def IsPosRule (rule : WordRule d α β) : Prop := ∀ (a : α) (i : Fin d), 0 < (rule a).shape i
+
 theorem isPosRule_def (rule : WordRule d α β) :
     IsPosRule rule = (∀ (a : α) (i : Fin d), 0 < (rule a).shape i) := rfl
+
 @[grind =] theorem isPosRule_iff {rule : WordRule d α β} :
     IsPosRule rule ↔ ∀ (a : α) (i : Fin d), 0 < (rule a).shape i := Iff.rfl
+
 /-- A configuration `x : (Fin d → ℤ) → α` is **compatible** with `rule` if adjacent cells along
 any axis `i` have equal side lengths in all perpendicular directions `j ≠ i`. -/
 @[expose] def IsRuleCompatible (rule : WordRule d α β) (x : (Fin d → ℤ) → α) : Prop :=
   ∀ (n : Fin d → ℤ) (i j : Fin d), j ≠ i →
     (rule (x n)).shape j = (rule (x (n + Pi.single i 1))).shape j
+
 theorem isRuleCompatible_def (rule : WordRule d α β) (x : (Fin d → ℤ) → α) :
     IsRuleCompatible rule x = (∀ (n : Fin d → ℤ) (i j : Fin d), j ≠ i →
       (rule (x n)).shape j = (rule (x (n + Pi.single i 1))).shape j) := rfl
+
 @[grind =] theorem isRuleCompatible_iff {rule : WordRule d α β} {x : (Fin d → ℤ) → α} :
     IsRuleCompatible rule x ↔ ∀ (n : Fin d → ℤ) (i j : Fin d), j ≠ i →
       (rule (x n)).shape j = (rule (x (n + Pi.single i 1))).shape j := Iff.rfl
+
 /-- Compatibility with `rule` is invariant under shifting the configuration. -/
 theorem IsRuleCompatible.shift {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hx : IsRuleCompatible rule x) (v : Fin d → ℤ) : IsRuleCompatible rule (shift v x) :=
   fun n i j hji ↦ by simpa only [shift_apply, add_assoc] using hx (v + n) i j hji
+
 private lemma isRuleCompatible_shape_add_single {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hx : IsRuleCompatible rule x) (n : Fin d → ℤ) {i j : Fin d} (hji : i ≠ j) (c : ℤ) :
     (rule (x (n + Pi.single j c))).shape i = (rule (x n)).shape i := by
@@ -390,6 +455,7 @@ private lemma isRuleCompatible_shape_add_single {rule : WordRule d α β} {x : (
     rw [← ih, show n + Pi.single j (-(k : ℤ)) = (n + Pi.single j (-(k : ℤ) - 1)) + Pi.single j 1 by
       ext l; by_cases hl : l = j <;> simp [hl]; omega]
     exact hx _ j i hji
+
 /-- Under `IsRuleCompatible rule x`, `(rule (x n)).shape i` depends only on `n i`. -/
 theorem IsRuleCompatible.shape_eq_of_coord_eq {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hx : IsRuleCompatible rule x) {m n : Fin d → ℤ} {i : Fin d} (hmn : m i = n i) :
@@ -408,19 +474,23 @@ theorem IsRuleCompatible.shape_eq_of_coord_eq {rule : WordRule d α β} {x : (Fi
       · rw [← hij, hmn, sub_self, Pi.single_zero, add_zero, ih (by omega)]
       · rw [isRuleCompatible_shape_add_single hx (blend k) hij, ih (by omega)]
   rw [← hstep d le_rfl, show blend d = n from funext fun l ↦ by simp [blend, l.2]]
+
 /-- Under `IsRuleCompatible rule x`, `(rule (x n)).shape i` equals
 `(rule (x (Pi.single i (n i)))).shape i`. -/
 theorem IsRuleCompatible.shape_eq_single {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hx : IsRuleCompatible rule x) (n : Fin d → ℤ) (i : Fin d) :
     (rule (x n)).shape i = (rule (x (Pi.single i (n i)))).shape i :=
   hx.shape_eq_of_coord_eq (by simp)
+
 /-- Exact partition points along axis `i` induced by `rule` on `x`, anchored at `0 ↦ 0`. -/
 @[expose] def axisPartition (rule : WordRule d α β) (x : (Fin d → ℤ) → α) (i : Fin d) (k : ℤ) : ℤ :=
   if 0 ≤ k then ∑ t ∈ Finset.range k.toNat, ((rule (x (Pi.single i (t : ℤ)))).shape i : ℤ)
   else -∑ t ∈ Finset.range (-k).toNat,
     ((rule (x (Pi.single i (-((t + 1 : ℕ) : ℤ))))).shape i : ℤ)
+
 @[simp] theorem axisPartition_zero (rule : WordRule d α β) (x : (Fin d → ℤ) → α) (i : Fin d) :
     axisPartition rule x i 0 = 0 := by simp [axisPartition]
+
 /-- Recurrence step for `axisPartition` across all `k : ℤ`. -/
 theorem axisPartition_add_one (rule : WordRule d α β) (x : (Fin d → ℤ) → α) (i : Fin d) (k : ℤ) :
     axisPartition rule x i (k + 1) =
@@ -435,11 +505,13 @@ theorem axisPartition_add_one (rule : WordRule d α β) (x : (Fin d → ℤ) →
     · have hto : (-k).toNat = (-(k + 1)).toNat + 1 := by omega
       have hcast : -(((-(k + 1)).toNat + 1 : ℕ) : ℤ) = k := by omega
       simp only [axisPartition, hk0, hk1, ↓reduceIte, hto, Finset.sum_range_succ, hcast]; omega
+
 /-- When all shapes on `x` are positive, `axisPartition rule x i` is strictly increasing. -/
 theorem axisPartition_strictMono {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (i : Fin d) : StrictMono (axisPartition rule x i) := by
   refine strictMono_int_of_lt_succ fun k ↦ ?_; rw [axisPartition_add_one]
   have hp := Int.natCast_pos.mpr (hpos (Pi.single i k) i); omega
+
 /-- Under `IsRuleCompatible`, shifting `x` by `q` translates `axisPartition` by `q i`. -/
 theorem axisPartition_shift {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hcomp : IsRuleCompatible rule x) (q : Fin d → ℤ) (i : Fin d) (t : ℤ) :
@@ -459,6 +531,7 @@ theorem axisPartition_shift {rule : WordRule d α β} {x : (Fin d → ℤ) → �
     rw [show -(k : ℤ) - 1 + 1 = -(k : ℤ) by ring] at h1
     rw [show q i + (-(k : ℤ) - 1) + 1 = q i + -(k : ℤ) by ring] at h2
     rw [hsh] at h1; omega
+
 /-- Existence of the unique `axisPartition` cell containing `z : ℤ`. -/
 theorem exists_axisPartition_cell (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (i : Fin d) (z : ℤ) :
@@ -478,11 +551,13 @@ theorem exists_axisPartition_cell (rule : WordRule d α β) (x : (Fin d → ℤ)
     · exact ⟨k, hle, by omega⟩
     · have hprev := hstep (k - 1); rw [show k - 1 + 1 = k by ring] at hprev
       exact ⟨k - 1, by omega, by rw [show k - 1 + 1 = k by ring]; omega⟩
+
 /-- The unique cell index `k : ℤ` locating `z : ℤ` inside
 `[axisPartition k, axisPartition (k + 1))`. -/
 @[expose] noncomputable def partitionCell (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (i : Fin d) (z : ℤ) : ℤ :=
   Classical.choose (exists_axisPartition_cell rule x hpos i z)
+
 /-- Specification of `partitionCell`:
 `axisPartition rule x i k ≤ z < axisPartition rule x i (k + 1)`. -/
 theorem partitionCell_spec (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
@@ -490,6 +565,7 @@ theorem partitionCell_spec (rule : WordRule d α β) (x : (Fin d → ℤ) → α
     axisPartition rule x i (partitionCell rule x hpos i z) ≤ z ∧
       z < axisPartition rule x i (partitionCell rule x hpos i z + 1) :=
   Classical.choose_spec (exists_axisPartition_cell rule x hpos i z)
+
 /-- Uniqueness of the `axisPartition` cell containing `z`. -/
 theorem axisPartition_cell_unique {rule : WordRule d α β} {x : (Fin d → ℤ) → α}
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) {i : Fin d} {z k₁ k₂ : ℤ}
@@ -500,12 +576,14 @@ theorem axisPartition_cell_unique {rule : WordRule d α β} {x : (Fin d → ℤ)
   · have := hmono (show k₁ + 1 ≤ k₂ by omega); omega
   · rfl
   · have := hmono (show k₂ + 1 ≤ k₁ by omega); omega
+
 @[simp] theorem partitionCell_zero (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (i : Fin d) : partitionCell rule x hpos i 0 = 0 := by
   refine axisPartition_cell_unique hpos (partitionCell_spec rule x hpos i 0) ?_
   simp only [axisPartition_zero, le_refl, zero_add, true_and]
   rw [show (1 : ℤ) = 0 + 1 by rfl, axisPartition_add_one, axisPartition_zero, zero_add]
   exact Int.natCast_pos.mpr (hpos (Pi.single i 0) i)
+
 /-- Bound on `(z i - axisPartition rule x i (partitionCell rule x hpos i (z i))).toNat`. -/
 theorem partitionCell_sub_lt (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x)
@@ -516,18 +594,21 @@ theorem partitionCell_sub_lt (rule : WordRule d α β) (x : (Fin d → ℤ) → 
   have hadd := axisPartition_add_one rule x i (partitionCell rule x hpos i (z i))
   rw [hcomp.shape_eq_single (fun j ↦ partitionCell rule x hpos j (z j)) i]
   have := hspec.1; have h2 := hspec.2; rw [hadd] at h2; omega
+
 /-- Expand a positive, compatible configuration `x` under `rule`, placing origin `0` at `0`. -/
 @[expose] noncomputable def WordRule.applyConfig (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x) : (Fin d → ℤ) → β :=
   fun z ↦ (rule (x fun j ↦ partitionCell rule x hpos j (z j))).entry fun i ↦
     ⟨(z i - axisPartition rule x i (partitionCell rule x hpos i (z i))).toNat,
       partitionCell_sub_lt rule x hpos hcomp z i⟩
+
 theorem WordRule.applyConfig_def (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x) :
     rule.applyConfig x hpos hcomp = fun z ↦
       (rule (x fun j ↦ partitionCell rule x hpos j (z j))).entry fun i ↦
         ⟨(z i - axisPartition rule x i (partitionCell rule x hpos i (z i))).toNat,
           partitionCell_sub_lt rule x hpos hcomp z i⟩ := rfl
+
 /-- Evaluation of `rule.applyConfig x hpos hcomp z` at cell `k` and offset `p`. -/
 theorem WordRule.applyConfig_eq_entry (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x) (k : Fin d → ℤ)
@@ -544,20 +625,24 @@ theorem WordRule.applyConfig_eq_entry (rule : WordRule d α β) (x : (Fin d → 
   refine hcast (fun i ↦ partitionCell rule x hpos i (z i)) (funext hk) _ fun i ↦ ?_
   change (z i - axisPartition rule x i (partitionCell rule x hpos i (z i))).toNat = (p i).1
   rw [hk i, hz i]; omega
+
 @[simp] theorem WordRule.applyConfig_zero (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x) :
     rule.applyConfig x hpos hcomp 0 = (rule (x 0)).entry fun i ↦ ⟨0, hpos 0 i⟩ :=
   rule.applyConfig_eq_entry x hpos hcomp 0 (fun i ↦ ⟨0, hpos 0 i⟩) fun i ↦ by simp
+
 /-- Origin formula using `0` when `[∀ i, NeZero ((rule (x 0)).shape i)]` is available. -/
 theorem WordRule.applyConfig_zero_eq (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x)
     [∀ i : Fin d, NeZero ((rule (x 0)).shape i)] :
     rule.applyConfig x hpos hcomp 0 = (rule (x 0)).entry 0 :=
   rule.applyConfig_zero x hpos hcomp
+
 private lemma applyConfig_congr_eq (rule : WordRule d α β) {x₁ x₂ : (Fin d → ℤ) → α} (h : x₁ = x₂)
     (hp₁ : ∀ n i, 0 < (rule (x₁ n)).shape i) (hc₁ : IsRuleCompatible rule x₁)
     (hp₂ : ∀ n i, 0 < (rule (x₂ n)).shape i) (hc₂ : IsRuleCompatible rule x₂) :
     rule.applyConfig x₁ hp₁ hc₁ = rule.applyConfig x₂ hp₂ hc₂ := by subst h; rfl
+
 /-- Shifting `rule.applyConfig x` by `w` shifts `x` by `q` and the output by `r`. -/
 theorem WordRule.shift_applyConfig (rule : WordRule d α β) (x : (Fin d → ℤ) → α)
     (hpos : ∀ n i, 0 < (rule (x n)).shape i) (hcomp : IsRuleCompatible rule x) (w : Fin d → ℤ) :
@@ -605,26 +690,31 @@ equal widths and entries in the same row have equal heights. -/
     (rule (w.entry2D i j)).width = (rule (w.entry2D i j')).width) ∧
   (∀ (j : Fin w.height) (i i' : Fin w.width),
     (rule (w.entry2D i j)).height = (rule (w.entry2D i' j)).height)
+
 theorem isWordCompatible2D_def (rule : WordRule2D α β) (w : Word2D α) :
     IsWordCompatible2D rule w =
       ((∀ (i : Fin w.width) (j j' : Fin w.height),
         (rule (w.entry2D i j)).width = (rule (w.entry2D i j')).width) ∧
       (∀ (j : Fin w.height) (i i' : Fin w.width),
         (rule (w.entry2D i j)).height = (rule (w.entry2D i' j)).height)) := rfl
+
 @[grind =] theorem isWordCompatible2D_iff {rule : WordRule2D α β} {w : Word2D α} :
     IsWordCompatible2D rule w ↔
       (∀ (i : Fin w.width) (j j' : Fin w.height),
         (rule (w.entry2D i j)).width = (rule (w.entry2D i j')).width) ∧
       (∀ (j : Fin w.height) (i i' : Fin w.width),
         (rule (w.entry2D i j)).height = (rule (w.entry2D i' j)).height) := Iff.rfl
+
 instance instDecidableIsWordCompatible2D (rule : WordRule2D α β) (w : Word2D α) :
     Decidable (IsWordCompatible2D rule w) := by
   rw [isWordCompatible2D_def]; infer_instance
+
 /-- Every rule is compatible on any `1 × 1` singleton word. -/
 theorem isWordCompatible2D_singleton (rule : WordRule2D α β) (a : α) :
     IsWordCompatible2D rule (Word2D.singleton a) :=
   ⟨fun i j j' ↦ by fin_cases i; fin_cases j; fin_cases j'; rfl,
     fun j i i' ↦ by fin_cases j; fin_cases i; fin_cases i'; rfl⟩
+
 /-- Decompose an index `x < ∑ i : Fin n, f i` into `(i, dx)` with `dx : Fin (f i)`. -/
 @[expose]
 def splitBlock : ∀ (n : ℕ) (f : Fin n → ℕ) (x : ℕ), x < ∑ i : Fin n, f i → Σ i : Fin n, Fin (f i)
@@ -633,10 +723,12 @@ def splitBlock : ∀ (n : ℕ) (f : Fin n → ℕ) (x : ℕ), x < ∑ i : Fin n,
     else let res := splitBlock n (fun i ↦ f i.succ) (x - f 0)
            (by rw [Fin.sum_univ_succ] at hx; omega)
          ⟨res.1.succ, res.2⟩
+
 private lemma splitBlock_fin1_val (m x : ℕ) (hx : x < ∑ _ : Fin 1, m) :
     (splitBlock 1 (fun _ ↦ m) x hx).2.1 = x := by
   have hx0 : x < m := by rwa [Fin.sum_univ_one] at hx
   simp only [splitBlock, hx0, ↓reduceDIte]
+
 /-- Expand a rectangular `2`-dimensional word `w` under `rule : WordRule2D α β`. -/
 @[expose] def WordRule.applyWord2D (rule : WordRule2D α β) (w : Word2D α) : Word2D β :=
   if h : IsWordCompatible2D rule w ∧ 0 < w.width ∧ 0 < w.height then
@@ -649,6 +741,7 @@ private lemma splitBlock_fin1_val (m x : ℕ) (hx : x < ∑ _ : Fin 1, m) :
         ⟨bx.2.1, by rw [← h.1.1 bx.1 ⟨0, h.2.2⟩ by_.1]; exact bx.2.2⟩
         ⟨by_.2.1, by rw [← h.1.2 by_.1 ⟨0, h.2.1⟩ bx.1]; exact by_.2.2⟩
   else Word2D.empty
+
 /-- Canonical `Word2D.mk2D` representation of `WordRule.applyWord2D rule w` under compatibility. -/
 theorem WordRule.applyWord2D_eq_mk2D {rule : WordRule2D α β} {w : Word2D α}
     (hc : IsWordCompatible2D rule w) (hw : 0 < w.width) (hh : 0 < w.height) :
@@ -662,18 +755,21 @@ theorem WordRule.applyWord2D_eq_mk2D {rule : WordRule2D α β} {w : Word2D α}
           ⟨by_.2.1, by rw [← hc.2 by_.1 ⟨0, hw⟩ bx.1]; exact by_.2.2⟩ := by
   dsimp only [WordRule.applyWord2D]; split_ifs with h_if; · rfl
   · exact absurd ⟨hc, hw, hh⟩ h_if
+
 /-- Width of `WordRule.applyWord2D rule w` when `w` is nonempty and rule-compatible. -/
 theorem WordRule.width_applyWord2D {rule : WordRule2D α β} {w : Word2D α}
     (hc : IsWordCompatible2D rule w) (hw : 0 < w.width) (hh : 0 < w.height) :
     (WordRule.applyWord2D rule w).width =
       ∑ i : Fin w.width, (rule (w.entry2D i ⟨0, hh⟩)).width := by
   rw [WordRule.applyWord2D_eq_mk2D hc hw hh, Word2D.width_mk2D]
+
 /-- Height of `WordRule.applyWord2D rule w` when `w` is nonempty and rule-compatible. -/
 theorem WordRule.height_applyWord2D {rule : WordRule2D α β} {w : Word2D α}
     (hc : IsWordCompatible2D rule w) (hw : 0 < w.width) (hh : 0 < w.height) :
     (WordRule.applyWord2D rule w).height =
       ∑ j : Fin w.height, (rule (w.entry2D ⟨0, hw⟩ j)).height := by
   rw [WordRule.applyWord2D_eq_mk2D hc hw hh, Word2D.height_mk2D]
+
 @[simp] theorem WordRule.applyWord2D_singleton (rule : WordRule2D α β) (a : α) :
     WordRule.applyWord2D rule (Word2D.singleton a) = rule a := by
   rw [WordRule.applyWord2D_eq_mk2D (isWordCompatible2D_singleton rule a) Nat.zero_lt_one
@@ -689,14 +785,18 @@ theorem WordRule.height_applyWord2D {rule : WordRule2D α β} {w : Word2D α}
         (fun j ↦ (rule ((Word2D.singleton a).entry2D ⟨0, Nat.zero_lt_one⟩ j)).height) y.1 y.2).2.1 =
         y.1 := splitBlock_fin1_val (rule a).height y.1 _
     exact congrArg₂ (rule a).entry2D (Fin.ext h1) (Fin.ext h2)
+
 /-- Iterate a `2`-dimensional endomorphism rule `k` times starting from `Word2D.singleton a`. -/
 @[expose] def WordRule.iterWord2D (rule : WordRule2D α α) (a : α) : ℕ → Word2D α
   | 0 => Word2D.singleton a | k + 1 => WordRule.applyWord2D rule (WordRule.iterWord2D rule a k)
+
 @[simp] theorem WordRule.iterWord2D_zero (rule : WordRule2D α α) (a : α) :
     WordRule.iterWord2D rule a 0 = Word2D.singleton a := rfl
+
 @[simp] theorem WordRule.iterWord2D_succ (rule : WordRule2D α α) (a : α) (k : ℕ) :
     WordRule.iterWord2D rule a (k + 1) =
       WordRule.applyWord2D rule (WordRule.iterWord2D rule a k) := rfl
+
 /-- Iterating a 2D rule once on a letter recovers the letter image. -/
 theorem WordRule.iterWord2D_one (rule : WordRule2D α α) (a : α) :
     WordRule.iterWord2D rule a 1 = rule a := by simp
@@ -713,51 +813,62 @@ variable {d : ℕ} {α β : Type*}
   {z | ∃ (y : (Fin d → ℤ) → α) (_ : y ∈ X)
       (hpos : ∀ n i, 0 < (rule (y n)).shape i) (hcomp : IsRuleCompatible rule y)
       (k : Fin d → ℤ), z = shift k (rule.applyConfig y hpos hcomp)}
+
 theorem WordRule.shiftClosure_def (rule : WordRule d α β) (X : Set ((Fin d → ℤ) → α)) :
     rule.shiftClosure X = {z | ∃ (y : (Fin d → ℤ) → α) (_ : y ∈ X)
       (hpos : ∀ n i, 0 < (rule (y n)).shape i) (hcomp : IsRuleCompatible rule y)
       (k : Fin d → ℤ), z = shift k (rule.applyConfig y hpos hcomp)} := rfl
+
 @[grind =] theorem WordRule.mem_shiftClosure_iff {rule : WordRule d α β}
     {X : Set ((Fin d → ℤ) → α)} {z : (Fin d → ℤ) → β} :
     z ∈ rule.shiftClosure X ↔ ∃ (y : (Fin d → ℤ) → α) (_ : y ∈ X)
       (hpos : ∀ n i, 0 < (rule (y n)).shape i) (hcomp : IsRuleCompatible rule y)
       (k : Fin d → ℤ), z = shift k (rule.applyConfig y hpos hcomp) := Iff.rfl
+
 /-- `WordRule.shiftClosure` is invariant under every lattice shift. -/
 theorem WordRule.mapsTo_shift_shiftClosure (rule : WordRule d α β) (X : Set ((Fin d → ℤ) → α))
     (g : Fin d → ℤ) : MapsTo (shift g) (rule.shiftClosure X) (rule.shiftClosure X) := by
   rintro _ ⟨y, hy, hpos, hcomp, k, rfl⟩; exact ⟨y, hy, hpos, hcomp, k + g, (shift_add k g _).symm⟩
+
 /-- Every valid expansion `rule.applyConfig y hpos hcomp` for `y ∈ X` lies in `shiftClosure`. -/
 theorem WordRule.applyConfig_mem_shiftClosure (rule : WordRule d α β) {X : Set ((Fin d → ℤ) → α)}
     {y : (Fin d → ℤ) → α} (hy : y ∈ X) (hpos : ∀ n i, 0 < (rule (y n)).shape i)
     (hcomp : IsRuleCompatible rule y) : rule.applyConfig y hpos hcomp ∈ rule.shiftClosure X :=
   ⟨y, hy, hpos, hcomp, 0, (shift_zero _).symm⟩
+
 /-- A `2`-dimensional rule `rule` is **expansive** if both width and height of `iterWord2D rule a k`
 diverge to `∞` for every letter `a : α`. -/
 @[expose] def IsExpansive2D (rule : WordRule2D α α) : Prop :=
   ∀ a : α, Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).width)
       Filter.atTop Filter.atTop ∧
     Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).height) Filter.atTop Filter.atTop
+
 theorem isExpansive2D_def (rule : WordRule2D α α) :
     IsExpansive2D rule = (∀ a : α,
       Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).width) Filter.atTop Filter.atTop ∧
       Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).height)
         Filter.atTop Filter.atTop) := rfl
+
 @[grind =] theorem isExpansive2D_iff {rule : WordRule2D α α} :
     IsExpansive2D rule ↔ ∀ a : α,
       Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).width) Filter.atTop Filter.atTop ∧
       Filter.Tendsto (fun k : ℕ ↦ (WordRule.iterWord2D rule a k).height)
         Filter.atTop Filter.atTop := Iff.rfl
+
 /-- A set of `2`-dimensional configurations `X` is **self-similar** if there exists a positive,
 expansive `2`-dimensional rule compatible on `X` with `rule.shiftClosure X = X`. -/
 @[expose] def IsSelfSimilar (X : Set ((Fin 2 → ℤ) → α)) : Prop :=
   ∃ rule : WordRule2D α α, IsPosRule rule ∧ IsExpansive2D rule ∧
     (∀ y ∈ X, IsRuleCompatible rule y) ∧ WordRule.shiftClosure rule X = X
+
 theorem isSelfSimilar_def (X : Set ((Fin 2 → ℤ) → α)) :
     IsSelfSimilar X = (∃ rule : WordRule2D α α, IsPosRule rule ∧ IsExpansive2D rule ∧
       (∀ y ∈ X, IsRuleCompatible rule y) ∧ WordRule.shiftClosure rule X = X) := rfl
+
 @[grind =] theorem isSelfSimilar_iff {X : Set ((Fin 2 → ℤ) → α)} :
     IsSelfSimilar X ↔ ∃ rule : WordRule2D α α, IsPosRule rule ∧ IsExpansive2D rule ∧
       (∀ y ∈ X, IsRuleCompatible rule y) ∧ WordRule.shiftClosure rule X = X := Iff.rfl
+
 /-- `(y, k)` is a **centered preimage** of `x` under `rule` if `rule` is positive and compatible on
 `y`, `0 ≤ k i < (rule (y 0)).shape i` for all `i`, and `x = shift k (rule.applyConfig y ...)`. -/
 abbrev IsCenteredPreimage (rule : WordRule d α β) (x : (Fin d → ℤ) → β)
@@ -765,22 +876,26 @@ abbrev IsCenteredPreimage (rule : WordRule d α β) (x : (Fin d → ℤ) → β)
   ∃ (hpos : ∀ n i, 0 < (rule (y n)).shape i) (hcomp : IsRuleCompatible rule y),
     (∀ i : Fin d, 0 ≤ k i ∧ k i < ((rule (y 0)).shape i : ℤ)) ∧
     x = shift k (rule.applyConfig y hpos hcomp)
+
 /-- `rule` is **recognizable** on `(Y, X)` if every `x ∈ X` has a unique centered preimage
 `(y, k)` with `y ∈ Y`. -/
 @[expose] def IsRecognizableOn (rule : WordRule d α β) (Y : Set ((Fin d → ℤ) → α))
     (X : Set ((Fin d → ℤ) → β)) : Prop :=
   ∀ x ∈ X, ∃ (y : (Fin d → ℤ) → α) (k : Fin d → ℤ), y ∈ Y ∧ IsCenteredPreimage rule x y k ∧
     ∀ y' k', y' ∈ Y → IsCenteredPreimage rule x y' k' → y' = y ∧ k' = k
+
 theorem isRecognizableOn_def (rule : WordRule d α β) (Y : Set ((Fin d → ℤ) → α))
     (X : Set ((Fin d → ℤ) → β)) :
     IsRecognizableOn rule Y X = (∀ x ∈ X, ∃ (y : (Fin d → ℤ) → α) (k : Fin d → ℤ), y ∈ Y ∧
       IsCenteredPreimage rule x y k ∧
       ∀ y' k', y' ∈ Y → IsCenteredPreimage rule x y' k' → y' = y ∧ k' = k) := rfl
+
 @[grind =] theorem isRecognizableOn_iff {rule : WordRule d α β} {Y : Set ((Fin d → ℤ) → α)}
     {X : Set ((Fin d → ℤ) → β)} :
     IsRecognizableOn rule Y X ↔ ∀ x ∈ X, ∃ (y : (Fin d → ℤ) → α) (k : Fin d → ℤ), y ∈ Y ∧
       IsCenteredPreimage rule x y k ∧
       ∀ y' k', y' ∈ Y → IsCenteredPreimage rule x y' k' → y' = y ∧ k' = k := Iff.rfl
+
 /-- Uniqueness of centered representation under `IsRecognizableOn`. -/
 theorem IsRecognizableOn.unique {rule : WordRule d α β} {Y : Set ((Fin d → ℤ) → α)}
     {X : Set ((Fin d → ℤ) → β)} (hrec : IsRecognizableOn rule Y X) {x : (Fin d → ℤ) → β}
@@ -790,15 +905,18 @@ theorem IsRecognizableOn.unique {rule : WordRule d α β} {Y : Set ((Fin d → �
   obtain ⟨_, _, _, _, huniq⟩ := hrec x hx
   have h₁ := huniq y₁ k₁ hy₁ hp₁; have h₂ := huniq y₂ k₂ hy₂ hp₂
   exact ⟨h₁.1.trans h₂.1.symm, h₁.2.trans h₂.2.symm⟩
+
 /-- Side length of the `2`-step expansion of letter `a` along axis `i` (along the `0`-fiber). -/
 @[expose]
 def WordRule.twoStepSide (rule : WordRule d α α) (hpos : IsPosRule rule) (a : α) (i : Fin d) : ℕ :=
   ∑ m : Fin ((rule a).shape i),
     (rule ((rule a).entry fun j ↦ if hj : j = i then hj ▸ m else ⟨0, hpos a j⟩)).shape i
+
 theorem WordRule.twoStepSide_def (rule : WordRule d α α) (hpos : IsPosRule rule) (a : α)
     (i : Fin d) :
     rule.twoStepSide hpos a i = ∑ m : Fin ((rule a).shape i),
       (rule ((rule a).entry fun j ↦ if hj : j = i then hj ▸ m else ⟨0, hpos a j⟩)).shape i := rfl
+
 private lemma sum_range_periodic_shift {f : ℤ → ℕ} {p : ℕ}
     (hp : ∀ u : ℤ, f (u + (p : ℤ)) = f u) (a : ℤ) :
     ∑ t ∈ Finset.range p, f (a + (t : ℤ)) = ∑ u ∈ Finset.range p, f (u : ℤ) := by
@@ -820,6 +938,7 @@ private lemma sum_range_periodic_shift {f : ℤ → ℕ} {p : ℕ}
   | pred k ih =>
     have := h1 (-(k : ℤ) - 1); rw [show -(k : ℤ) - 1 + 1 = -(k : ℤ) by ring] at this
     exact this.symm.trans ih
+
 private lemma sum_range_axisPartition_decomp (rule : WordRule d α α) (z : (Fin d → ℤ) → α)
     (i₀ : Fin d) (f : ℤ → ℕ) (n : ℕ) :
     ∑ u ∈ Finset.range (axisPartition rule z i₀ (n : ℤ)).toNat, f (u : ℤ) =
@@ -836,6 +955,7 @@ private lemma sum_range_axisPartition_decomp (rule : WordRule d α α) (z : (Fin
       have := hnn n; rw [Nat.cast_succ, axisPartition_add_one]; omega
     rw [hto, Finset.sum_range_add, ih, Finset.sum_range_succ]
     congr 1; exact Finset.sum_congr rfl fun m _ ↦ by have := hnn n; congr 1; push_cast; omega
+
 private lemma recognizable_period_step (rule : WordRule d α α) (X : Set ((Fin d → ℤ) → α))
     (hpos : IsPosRule rule) (hcomp : ∀ y ∈ X, IsRuleCompatible rule y)
     (hrec : IsRecognizableOn rule X X) (hinv : rule.shiftClosure X = X)
@@ -864,6 +984,7 @@ private lemma recognizable_period_step (rule : WordRule d α α) (X : Set ((Fin 
     ⟨hpos_y, hcomp_y, hk, hxk⟩
   refine ⟨y, k, q, hy, hyeq, hk, hxk, fun i ↦ ?_⟩
   have hri : r i = k i := congrFun hkeq i; dsimp only [r] at hri; omega
+
 /-- **Aperiodicity from recognizability and two-step expansion**: if `rule` is positive,
 compatible on `X`, recognizable on `X`, satisfies `rule.shiftClosure X = X`, and every `2`-step
 block has side length `≥ 2` in every direction, then `X` is strongly aperiodic. -/
@@ -967,14 +1088,19 @@ end DynamicsAndAperiodicity
 @[expose] def z2EquivFin2 : (ℤ × ℤ) ≃ (Fin 2 → ℤ) where
   toFun p := ![p.1, p.2]; invFun f := (f 0, f 1)
   left_inv _ := rfl; right_inv f := funext fun i ↦ by fin_cases i <;> rfl
+
 @[simp] theorem z2EquivFin2_apply (p : ℤ × ℤ) : z2EquivFin2 p = ![p.1, p.2] := rfl
+
 @[simp] theorem z2EquivFin2_symm_apply (f : Fin 2 → ℤ) : z2EquivFin2.symm f = (f 0, f 1) := rfl
+
 /-- `z2EquivFin2` sends `0 : ℤ × ℤ` to `0 : Fin 2 → ℤ`. -/
 theorem z2EquivFin2_zero : z2EquivFin2 (0 : ℤ × ℤ) = 0 :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 /-- `z2EquivFin2` preserves addition. -/
 theorem z2EquivFin2_add (p q : ℤ × ℤ) :
     z2EquivFin2 (p + q) = z2EquivFin2 p + z2EquivFin2 q := funext fun i ↦ by fin_cases i <;> rfl
+
 @[simp] theorem z2EquivFin2_symm_add (f g : Fin 2 → ℤ) :
     z2EquivFin2.symm (f + g) = z2EquivFin2.symm f + z2EquivFin2.symm g := rfl
 
@@ -984,25 +1110,31 @@ variable {α β : Type*}
 @[expose] def configZ2EquivFin2 (α : Type*) : ((ℤ × ℤ) → α) ≃ ((Fin 2 → ℤ) → α) where
   toFun x f := x (z2EquivFin2.symm f); invFun y p := y (z2EquivFin2 p)
   left_inv _ := rfl; right_inv y := funext fun f ↦ congrArg y (z2EquivFin2.apply_symm_apply f)
+
 @[simp] theorem configZ2EquivFin2_apply (x : (ℤ × ℤ) → α) (f : Fin 2 → ℤ) :
     configZ2EquivFin2 α x f = x (f 0, f 1) := rfl
+
 @[simp] theorem configZ2EquivFin2_symm_apply (y : (Fin 2 → ℤ) → α) (p : ℤ × ℤ) :
     (configZ2EquivFin2 α).symm y p = y ![p.1, p.2] := rfl
+
 /-- Homeomorphism between `((ℤ × ℤ) → α)` and `((Fin 2 → ℤ) → α)`. -/
 @[expose] def configZ2HomeomorphFin2 (α : Type*) [TopologicalSpace α] :
     ((ℤ × ℤ) → α) ≃ₜ ((Fin 2 → ℤ) → α) where
   toEquiv := configZ2EquivFin2 α
   continuous_toFun := continuous_pi fun f ↦ continuous_apply (z2EquivFin2.symm f)
   continuous_invFun := continuous_pi fun p ↦ continuous_apply (z2EquivFin2 p)
+
 /-- Shift commutation for `configZ2EquivFin2`. -/
 theorem configZ2EquivFin2_shift (v : ℤ × ℤ) (x : (ℤ × ℤ) → α) :
     configZ2EquivFin2 α (shift v x) = shift (z2EquivFin2 v) (configZ2EquivFin2 α x) := rfl
+
 /-- Shift commutation for `(configZ2EquivFin2 α).symm`. -/
 theorem configZ2EquivFin2_symm_shift (v : Fin 2 → ℤ) (y : (Fin 2 → ℤ) → α) :
     (configZ2EquivFin2 α).symm (shift v y) =
       shift (z2EquivFin2.symm v) ((configZ2EquivFin2 α).symm y) := by
   ext p; simp only [configZ2EquivFin2_symm_apply, shift_apply]
   congr 1; funext i; fin_cases i <;> rfl
+
 /-- Transfer a subshift `X : Subshift α (ℤ × ℤ)` to `Subshift α (Fin 2 → ℤ)`. -/
 @[expose]
 def subshiftZ2ToFin2 [TopologicalSpace α] (X : Subshift α (ℤ × ℤ)) : Subshift α (Fin 2 → ℤ) where
@@ -1011,8 +1143,10 @@ def subshiftZ2ToFin2 [TopologicalSpace α] (X : Subshift α (ℤ × ℤ)) : Subs
   mapsTo g y hy := by
     change (configZ2EquivFin2 α).symm (shift g y) ∈ X
     rw [configZ2EquivFin2_symm_shift]; exact X.mapsTo (z2EquivFin2.symm g) hy
+
 @[simp, grind =] theorem mem_subshiftZ2ToFin2_iff [TopologicalSpace α] {X : Subshift α (ℤ × ℤ)}
     {y : (Fin 2 → ℤ) → α} : y ∈ subshiftZ2ToFin2 X ↔ (configZ2EquivFin2 α).symm y ∈ X := Iff.rfl
+
 /-- Transfer a subshift `Y : Subshift α (Fin 2 → ℤ)` to `Subshift α (ℤ × ℤ)`. -/
 @[expose]
 def subshiftFin2ToZ2 [TopologicalSpace α] (Y : Subshift α (Fin 2 → ℤ)) : Subshift α (ℤ × ℤ) where
@@ -1021,8 +1155,10 @@ def subshiftFin2ToZ2 [TopologicalSpace α] (Y : Subshift α (Fin 2 → ℤ)) : S
   mapsTo g x hx := by
     change configZ2EquivFin2 α (shift g x) ∈ Y
     rw [configZ2EquivFin2_shift]; exact Y.mapsTo (z2EquivFin2 g) hx
+
 @[simp, grind =] theorem mem_subshiftFin2ToZ2_iff [TopologicalSpace α] {Y : Subshift α (Fin 2 → ℤ)}
     {x : (ℤ × ℤ) → α} : x ∈ subshiftFin2ToZ2 Y ↔ configZ2EquivFin2 α x ∈ Y := Iff.rfl
+
 /-- Order isomorphism between `Subshift α (ℤ × ℤ)` and `Subshift α (Fin 2 → ℤ)`. -/
 @[expose] def subshiftZ2OrderIsoFin2 (α : Type*) [TopologicalSpace α] :
     Subshift α (ℤ × ℤ) ≃o Subshift α (Fin 2 → ℤ) where
@@ -1033,18 +1169,22 @@ def subshiftFin2ToZ2 [TopologicalSpace α] (Y : Subshift α (Fin 2 → ℤ)) : S
     ⟨fun h x hx ↦ by
       simpa using h (show configZ2EquivFin2 α x ∈ subshiftZ2ToFin2 a by simpa using hx),
       fun h y hy ↦ h hy⟩
+
 /-- `2`-dimensional rule compatibility formulated directly on `x : (ℤ × ℤ) → α`. -/
 @[expose] def IsRuleCompatible2D (rule : WordRule2D α β) (x : (ℤ × ℤ) → α) : Prop :=
   ∀ m n : ℤ, (rule (x (m, n))).height = (rule (x (m + 1, n))).height ∧
     (rule (x (m, n))).width = (rule (x (m, n + 1))).width
+
 theorem isRuleCompatible2D_def (rule : WordRule2D α β) (x : (ℤ × ℤ) → α) :
     IsRuleCompatible2D rule x = (∀ m n : ℤ,
       (rule (x (m, n))).height = (rule (x (m + 1, n))).height ∧
       (rule (x (m, n))).width = (rule (x (m, n + 1))).width) := rfl
+
 @[grind =] theorem isRuleCompatible2D_iff {rule : WordRule2D α β} {x : (ℤ × ℤ) → α} :
     IsRuleCompatible2D rule x ↔ ∀ m n : ℤ,
       (rule (x (m, n))).height = (rule (x (m + 1, n))).height ∧
       (rule (x (m, n))).width = (rule (x (m, n + 1))).width := Iff.rfl
+
 /-- Compatibility on `(ℤ × ℤ) → α` equals `IsRuleCompatible` on `configZ2EquivFin2 α x`. -/
 theorem isRuleCompatible2D_iff_fin2 (rule : WordRule2D α β) (x : (ℤ × ℤ) → α) :
     IsRuleCompatible2D rule x ↔ IsRuleCompatible rule (configZ2EquivFin2 α x) := by
@@ -1056,11 +1196,13 @@ theorem isRuleCompatible2D_iff_fin2 (rule : WordRule2D α β) (x : (ℤ × ℤ) 
   · simpa [Pi.single_apply, Word2D.height_def] using (h (p 0) (p 1)).1
   · simpa [Pi.single_apply, Word2D.width_def] using (h (p 0) (p 1)).2
   · exact absurd rfl hji
+
 /-- Apply a `2`-dimensional rule to a compatible configuration `x : (ℤ × ℤ) → α`. -/
 @[expose] noncomputable def WordRule.applyConfig2D (rule : WordRule2D α β) (x : (ℤ × ℤ) → α)
     (hpos : ∀ p i, 0 < (rule (x p)).shape i) (hcomp : IsRuleCompatible2D rule x) : (ℤ × ℤ) → β :=
   (configZ2EquivFin2 β).symm <| WordRule.applyConfig rule (configZ2EquivFin2 α x)
     (fun p i ↦ hpos (p 0, p 1) i) ((isRuleCompatible2D_iff_fin2 rule x).mp hcomp)
+
 @[simp] theorem WordRule.applyConfig2D_zero (rule : WordRule2D α β) (x : (ℤ × ℤ) → α)
     (hpos : ∀ p i, 0 < (rule (x p)).shape i) (hcomp : IsRuleCompatible2D rule x) :
     WordRule.applyConfig2D rule x hpos hcomp (0, 0) =
@@ -1078,6 +1220,7 @@ section Witnesses
 private lemma tendsto_two_pow : Filter.Tendsto (fun k : ℕ ↦ 2 ^ k) Filter.atTop Filter.atTop :=
   Filter.tendsto_atTop_atTop.mpr fun b ↦ ⟨b, fun k hk ↦ by
     have := Nat.lt_pow_self Nat.one_lt_two (n := k); omega⟩
+
 private lemma iterWord2D_2x2_expansive {α : Type*} {rule : WordRule2D α α}
     (hm : ∀ a, (rule a).width = 2) (hn : ∀ a, (rule a).height = 2) : IsExpansive2D rule := by
   have hdim : ∀ (a : α) (k : ℕ), (WordRule.iterWord2D rule a k).width = 2 ^ k ∧
@@ -1092,19 +1235,24 @@ private lemma iterWord2D_2x2_expansive {α : Type*} {rule : WordRule2D α α}
       · rw [WordRule.iterWord2D_succ, WordRule.height_applyWord2D hc hw hh]; simp [hn, ih.2]; ring
   intro a; simp_rw [fun k ↦ (hdim a k).1, fun k ↦ (hdim a k).2]
   exact ⟨tendsto_two_pow, tendsto_two_pow⟩
+
 /-- Negative non-expansive witness: the `1 × 1` identity rule is positive but not expansive. -/
 @[expose] def constIdRule : WordRule2D Bool Bool := fun b ↦ Word2D.singleton b
+
 theorem constIdRule_isPosRule : IsPosRule constIdRule :=
   fun _ i ↦ by fin_cases i <;> simp [constIdRule, Word2D.singleton, Word2D.mk2D]
+
 theorem not_constIdRule_isExpansive2D : ¬ IsExpansive2D constIdRule := by
   have h1 : ∀ k : ℕ, WordRule.iterWord2D constIdRule false k = Word2D.singleton false := fun k ↦ by
     induction k with | zero => rfl | succ _ ih => simp [ih, constIdRule]
   intro hexp; have hw := (hexp false).1; simp_rw [h1, Word2D.width_singleton] at hw
   obtain ⟨k, hk⟩ := Filter.eventually_atTop.mp (hw.eventually (Filter.eventually_ge_atTop 2))
   have := hk k le_rfl; omega
+
 /-- Negative sharpness witness: `constZeroRule2x2` on `{const false}` is self-similar yet fails
 `IsRecognizableOn` and admits nonzero periods. -/
 @[expose] def constZeroRule2x2 : WordRule2D Bool Bool := fun _ ↦ Word2D.mk2D 2 2 fun _ _ ↦ false
+
 theorem constZeroRule2x2_not_recognizable_and_periodic :
     let X : Set ((Fin 2 → ℤ) → Bool) := {fun _ ↦ false}
     IsSelfSimilar X ∧ ¬ IsRecognizableOn constZeroRule2x2 X X ∧
@@ -1124,12 +1272,15 @@ theorem constZeroRule2x2_not_recognizable_and_periodic :
     rfl rfl rfl ⟨fun _ i ↦ hpos _ i, hcomp _ rfl, fun i ↦ ⟨le_rfl, by fin_cases i <;> decide⟩, rfl⟩
     ⟨fun _ i ↦ hpos _ i, hcomp _ rfl, fun i ↦ by fin_cases i <;> decide, rfl⟩
   have h01 := congrFun huniq.2 0; simp at h01
+
 /-- Positive non-vacuity witness: `2`-dimensional period-doubling rule on `Bool × Bool`. -/
 @[expose] def pd2DRule : WordRule2D (Bool × Bool) (Bool × Bool) :=
   fun p ↦ Word2D.mk2D 2 2 fun i j ↦ (if i = 0 then false else !p.1, if j = 0 then false else !p.2)
+
 private def pd2DMap (y : (Fin 2 → ℤ) → Bool × Bool) (z : Fin 2 → ℤ) : Bool × Bool :=
   (if z 0 % 2 = 0 then false else !(y fun i ↦ z i / 2).1,
    if z 1 % 2 = 0 then false else !(y fun i ↦ z i / 2).2)
+
 private lemma pd2DMap_applyConfig (y : (Fin 2 → ℤ) → Bool × Bool)
     (hpos : ∀ n i, 0 < (pd2DRule (y n)).shape i) (hcomp : IsRuleCompatible pd2DRule y) :
     WordRule.applyConfig pd2DRule y hpos hcomp = pd2DMap y := by
@@ -1159,6 +1310,7 @@ private lemma pd2DMap_applyConfig (y : (Fin 2 → ℤ) → Bool × Bool)
     if_congr (Fin.ext_iff.trans h) rfl rfl
   exact Prod.ext (hf (p 0) _ (z 0) (by have := hbd (z 0); rw [hp_val 0]; omega))
     (hf (p 1) _ (z 1) (by have := hbd (z 1); rw [hp_val 1]; omega))
+
 private lemma pd2DMap_inj {y₁ y₂ : (Fin 2 → ℤ) → Bool × Bool} (h : pd2DMap y₁ = pd2DMap y₂) :
     y₁ = y₂ := by
   funext m; have hm := congrFun h fun i ↦ 2 * m i + 1
@@ -1166,13 +1318,17 @@ private lemma pd2DMap_inj {y₁ y₂ : (Fin 2 → ℤ) → Bool × Bool} (h : pd
       funext fun i ↦ by fin_cases i <;> omega, show (2 * m 0 + 1) % 2 ≠ 0 by omega,
     show (2 * m 1 + 1) % 2 ≠ 0 by omega, ↓reduceIte, Prod.mk.injEq, Bool.not_inj_iff] at hm
   exact Prod.ext hm.1 hm.2
+
 /-- One step of the `2`-dimensional period-doubling shift closure. -/
 @[expose] def pd2DStep (S : Set ((Fin 2 → ℤ) → Bool × Bool)) : Set ((Fin 2 → ℤ) → Bool × Bool) :=
   WordRule.shiftClosure pd2DRule S
+
 private lemma pd2DRule_isPos : IsPosRule pd2DRule :=
   fun _ i ↦ by fin_cases i <;> simp [pd2DRule, Word2D.mk2D]
+
 private lemma pd2DRule_compat (y : (Fin 2 → ℤ) → Bool × Bool) : IsRuleCompatible pd2DRule y :=
   fun _ i j hji ↦ by fin_cases i <;> fin_cases j <;> simp_all [pd2DRule, Word2D.mk2D]
+
 private lemma pd2DStep_eq_iUnion {S : Set ((Fin 2 → ℤ) → Bool × Bool)}
     (hS : ∀ g, MapsTo (shift g) S S) :
     pd2DStep S = ⋃ k : Fin 2 → Fin 2, (fun y ↦ shift (fun i ↦ (k i : ℤ)) (pd2DMap y)) '' S := by
@@ -1194,10 +1350,12 @@ private lemma pd2DStep_eq_iUnion {S : Set ((Fin 2 → ℤ) → Bool × Bool)}
   · rintro ⟨_, ⟨k, rfl⟩, y, hy, rfl⟩
     exact ⟨y, hy, fun _ i ↦ pd2DRule_isPos _ i, pd2DRule_compat y, fun i ↦ (k i : ℤ),
       by rw [pd2DMap_applyConfig]⟩
+
 private lemma pd2DStep_iter_anti (n : ℕ) : pd2DStep^[n + 1] Set.univ ⊆ pd2DStep^[n] Set.univ := by
   have hmono : Monotone pd2DStep := fun _ _ hS _ ⟨y, hy, hp, hc, k, hk⟩ ↦ ⟨y, hS hy, hp, hc, k, hk⟩
   induction n with | zero => exact subset_univ _ | succ n ih =>
     nth_rw 1 [Function.iterate_succ_apply']; nth_rw 2 [Function.iterate_succ_apply']; exact hmono ih
+
 private lemma pd2DStep_iter_props (n : ℕ) :
     (pd2DStep^[n] Set.univ).Nonempty ∧ IsClosed (pd2DStep^[n] Set.univ) ∧
       ∀ g, MapsTo (shift g) (pd2DStep^[n] Set.univ) (pd2DStep^[n] Set.univ) := by
@@ -1213,12 +1371,15 @@ private lemma pd2DStep_iter_props (n : ℕ) :
     · obtain ⟨y, hy⟩ := hne; rw [pd2DStep_eq_iUnion hinv]; exact ⟨_, mem_iUnion.mpr ⟨0, y, hy, rfl⟩⟩
     · rw [pd2DStep_eq_iUnion hinv]; exact isClosed_iUnion_of_finite fun k ↦
         (hcl.isCompact.image ((continuous_shift _).comp hmc)).isClosed
+
 /-- Positive non-vacuity witness: the `2`-dimensional period-doubling subshift on `Bool × Bool`. -/
 @[expose] def pd2DSubshift : Set ((Fin 2 → ℤ) → Bool × Bool) := ⋂ n : ℕ, pd2DStep^[n] Set.univ
+
 theorem pd2DSubshift_nonempty : pd2DSubshift.Nonempty :=
   IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed (fun n ↦ pd2DStep^[n] Set.univ)
     pd2DStep_iter_anti (fun n ↦ (pd2DStep_iter_props n).1) (pd2DStep_iter_props 0).2.1.isCompact
     (fun n ↦ (pd2DStep_iter_props n).2.1)
+
 theorem pd2DSubshift_shiftClosure : WordRule.shiftClosure pd2DRule pd2DSubshift = pd2DSubshift := by
   refine Subset.antisymm ?_ ?_
   · intro z hz; rw [pd2DSubshift, mem_iInter]; intro n
@@ -1248,9 +1409,11 @@ theorem pd2DSubshift_shiftClosure : WordRule.shiftClosure pd2DRule pd2DSubshift 
       exact hsub m n hn_ge (hys_mem n)
     exact ⟨ys n₀, hy₀, fun _ i ↦ pd2DRule_isPos _ i, pd2DRule_compat (ys n₀), fun i ↦ (k₀ i : ℤ),
       (hys_eq n₀).trans (by rw [hn₀, pd2DMap_applyConfig])⟩
+
 theorem pd2DSubshift_isSelfSimilar : IsSelfSimilar pd2DSubshift :=
   ⟨pd2DRule, pd2DRule_isPos, iterWord2D_2x2_expansive (fun _ ↦ rfl) (fun _ ↦ rfl),
     fun y _ ↦ pd2DRule_compat y, pd2DSubshift_shiftClosure⟩
+
 theorem pd2DSubshift_isRecognizableOn : IsRecognizableOn pd2DRule pd2DSubshift pd2DSubshift := by
   intro x hx
   have hx_sc : x ∈ pd2DStep pd2DSubshift := by
@@ -1301,6 +1464,7 @@ theorem pd2DSubshift_isRecognizableOn : IsRecognizableOn pd2DRule pd2DSubshift p
       dsimp [z₀] at hne; omega
   refine ⟨?_, hkeq⟩; rw [hkeq] at hxeq
   exact pd2DMap_inj (by simpa [← shift_add] using (congrArg (shift (-fun i ↦ (k i : ℤ))) hxeq).symm)
+
 /-- Positive non-vacuity witness applying `stronglyAperiodic_of_recognizable_of_two_step_ge_two` to
 `pd2DSubshift` and `pd2DRule`. -/
 theorem pd2DSubshift_stronglyAperiodic :

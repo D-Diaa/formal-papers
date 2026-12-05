@@ -49,9 +49,12 @@ section DeterministicSchur
 variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
 
 private abbrev MIdx (n : Type*) (i : n) : Type _ := {a : n // a ≠ i}
+
 private abbrev MIdx2 (n : Type*) (i j : n) : Type _ := {a : n // a ≠ i ∧ a ≠ j}
+
 private abbrev pMin (A : Matrix n n ℂ) (i : n) : Matrix (MIdx n i) (MIdx n i) ℂ :=
   A.submatrix (↑) (↑)
+
 private abbrev pMin2 (A : Matrix n n ℂ) (i j : n) : Matrix (MIdx2 n i j) (MIdx2 n i j) ℂ :=
   A.submatrix (↑) (↑)
 

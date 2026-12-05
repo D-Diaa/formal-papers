@@ -61,30 +61,39 @@ def equivFun : KokorisCharTwo ≃ (Fin 3 → ZMod 2) where
 
 /-- Applying `equivFun` extracts the coordinate tuple `u.val`. -/
 @[simp, grind =] theorem equivFun_apply (u : KokorisCharTwo) : equivFun u = u.val := (rfl)
+
 /-- Applying `equivFun.symm` restores a coordinate tuple `f : Fin 3 → ZMod 2`. -/
 @[simp, grind =] theorem equivFun_symm_apply (f : Fin 3 → ZMod 2) :
     (equivFun.symm f).val = f := (rfl)
 
 /-- Zero vector of `KokorisCharTwo`. -/
 instance instZero : Zero KokorisCharTwo := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `KokorisCharTwo`. -/
 instance instAdd : Add KokorisCharTwo := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Coordinatewise negation on `KokorisCharTwo`. -/
 instance instNeg : Neg KokorisCharTwo := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Coordinatewise subtraction on `KokorisCharTwo`. -/
 instance instSub : Sub KokorisCharTwo := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Coordinatewise scalar action on `KokorisCharTwo`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 2)] : SMul S KokorisCharTwo :=
   ⟨fun s u ↦ ⟨s • u.val⟩⟩
 
 /-- Coordinate tuple of `0 : KokorisCharTwo`. -/
 @[simp, grind =] theorem zero_val : (0 : KokorisCharTwo).val = 0 := (rfl)
+
 /-- Coordinate tuple of `u + v` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem add_val (u v : KokorisCharTwo) : (u + v).val = u.val + v.val := (rfl)
+
 /-- Coordinate tuple of `-u` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem neg_val (u : KokorisCharTwo) : (-u).val = -u.val := (rfl)
+
 /-- Coordinate tuple of `u - v` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem sub_val (u v : KokorisCharTwo) : (u - v).val = u.val - v.val := (rfl)
+
 /-- Coordinate tuple of `s • u` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S (ZMod 2)] (s : S) (u : KokorisCharTwo) :
     (s • u).val = s • u.val := (rfl)
@@ -124,8 +133,10 @@ instance instMul : Mul KokorisCharTwo where
 @[simp, grind =] theorem mul_val_0 (u v : KokorisCharTwo) :
     (u * v).val 0 =
       u.val 0 * v.val 0 + u.val 1 * v.val 1 + u.val 1 * v.val 2 + u.val 2 * v.val 1 := (rfl)
+
 /-- Coordinate `1` of the product `u * v` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem mul_val_1 (u v : KokorisCharTwo) : (u * v).val 1 = 0 := (rfl)
+
 /-- Coordinate `2` of the product `u * v` in `KokorisCharTwo`. -/
 @[simp, grind =] theorem mul_val_2 (u v : KokorisCharTwo) :
     (u * v).val 2 = u.val 0 * v.val 1 + u.val 1 * v.val 0 := (rfl)
@@ -212,30 +223,39 @@ def equivFun : KokorisCharThree ≃ (Fin 5 → ZMod 3) where
 
 /-- Applying `equivFun` extracts the coordinate tuple `u.val`. -/
 @[simp, grind =] theorem equivFun_apply (u : KokorisCharThree) : equivFun u = u.val := (rfl)
+
 /-- Applying `equivFun.symm` restores a coordinate tuple `f : Fin 5 → ZMod 3`. -/
 @[simp, grind =] theorem equivFun_symm_apply (f : Fin 5 → ZMod 3) :
     (equivFun.symm f).val = f := (rfl)
 
 /-- Zero vector of `KokorisCharThree`. -/
 instance instZero : Zero KokorisCharThree := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `KokorisCharThree`. -/
 instance instAdd : Add KokorisCharThree := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Coordinatewise negation on `KokorisCharThree`. -/
 instance instNeg : Neg KokorisCharThree := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Coordinatewise subtraction on `KokorisCharThree`. -/
 instance instSub : Sub KokorisCharThree := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Coordinatewise scalar action on `KokorisCharThree`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 3)] : SMul S KokorisCharThree :=
   ⟨fun s u ↦ ⟨s • u.val⟩⟩
 
 /-- Coordinate tuple of `0 : KokorisCharThree`. -/
 @[simp, grind =] theorem zero_val : (0 : KokorisCharThree).val = 0 := (rfl)
+
 /-- Coordinate tuple of `u + v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem add_val (u v : KokorisCharThree) : (u + v).val = u.val + v.val := (rfl)
+
 /-- Coordinate tuple of `-u` in `KokorisCharThree`. -/
 @[simp, grind =] theorem neg_val (u : KokorisCharThree) : (-u).val = -u.val := (rfl)
+
 /-- Coordinate tuple of `u - v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem sub_val (u v : KokorisCharThree) : (u - v).val = u.val - v.val := (rfl)
+
 /-- Coordinate tuple of `s • u` in `KokorisCharThree`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S (ZMod 3)] (s : S) (u : KokorisCharThree) :
     (s • u).val = s • u.val := (rfl)
@@ -275,15 +295,19 @@ instance instMul : Mul KokorisCharThree where
 
 /-- Coordinate `0` of the product `u * v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem mul_val_0 (u v : KokorisCharThree) : (u * v).val 0 = 0 := (rfl)
+
 /-- Coordinate `1` of the product `u * v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem mul_val_1 (u v : KokorisCharThree) :
     (u * v).val 1 = u.val 0 * v.val 0 := (rfl)
+
 /-- Coordinate `2` of the product `u * v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem mul_val_2 (u v : KokorisCharThree) :
     (u * v).val 2 = u.val 0 * v.val 1 + u.val 1 * v.val 0 := (rfl)
+
 /-- Coordinate `3` of the product `u * v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem mul_val_3 (u v : KokorisCharThree) :
     (u * v).val 3 = u.val 0 * v.val 2 + u.val 1 * v.val 1 + u.val 2 * v.val 0 := (rfl)
+
 /-- Coordinate `4` of the product `u * v` in `KokorisCharThree`. -/
 @[simp, grind =] theorem mul_val_4 (u v : KokorisCharThree) :
     (u * v).val 4 = u.val 0 * v.val 3 + u.val 3 * v.val 0 := (rfl)
@@ -375,30 +399,39 @@ def equivFun : KokorisCharFive ≃ (Fin 6 → ZMod 5) where
 
 /-- Applying `equivFun` extracts the coordinate tuple `u.val`. -/
 @[simp, grind =] theorem equivFun_apply (u : KokorisCharFive) : equivFun u = u.val := (rfl)
+
 /-- Applying `equivFun.symm` restores a coordinate tuple `f : Fin 6 → ZMod 5`. -/
 @[simp, grind =] theorem equivFun_symm_apply (f : Fin 6 → ZMod 5) :
     (equivFun.symm f).val = f := (rfl)
 
 /-- Zero vector of `KokorisCharFive`. -/
 instance instZero : Zero KokorisCharFive := ⟨⟨0⟩⟩
+
 /-- Coordinatewise addition on `KokorisCharFive`. -/
 instance instAdd : Add KokorisCharFive := ⟨fun u v ↦ ⟨u.val + v.val⟩⟩
+
 /-- Coordinatewise negation on `KokorisCharFive`. -/
 instance instNeg : Neg KokorisCharFive := ⟨fun u ↦ ⟨-u.val⟩⟩
+
 /-- Coordinatewise subtraction on `KokorisCharFive`. -/
 instance instSub : Sub KokorisCharFive := ⟨fun u v ↦ ⟨u.val - v.val⟩⟩
+
 /-- Coordinatewise scalar action on `KokorisCharFive`. -/
 instance instSMul {S : Type*} [SMul S (ZMod 5)] : SMul S KokorisCharFive :=
   ⟨fun s u ↦ ⟨s • u.val⟩⟩
 
 /-- Coordinate tuple of `0 : KokorisCharFive`. -/
 @[simp, grind =] theorem zero_val : (0 : KokorisCharFive).val = 0 := (rfl)
+
 /-- Coordinate tuple of `u + v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem add_val (u v : KokorisCharFive) : (u + v).val = u.val + v.val := (rfl)
+
 /-- Coordinate tuple of `-u` in `KokorisCharFive`. -/
 @[simp, grind =] theorem neg_val (u : KokorisCharFive) : (-u).val = -u.val := (rfl)
+
 /-- Coordinate tuple of `u - v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem sub_val (u v : KokorisCharFive) : (u - v).val = u.val - v.val := (rfl)
+
 /-- Coordinate tuple of `s • u` in `KokorisCharFive`. -/
 @[simp, grind =] theorem smul_val {S : Type*} [SMul S (ZMod 5)] (s : S) (u : KokorisCharFive) :
     (s • u).val = s • u.val := (rfl)
@@ -440,19 +473,24 @@ instance instMul : Mul KokorisCharFive where
 
 /-- Coordinate `0` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_0 (u v : KokorisCharFive) : (u * v).val 0 = 0 := (rfl)
+
 /-- Coordinate `1` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_1 (u v : KokorisCharFive) :
     (u * v).val 1 = u.val 0 * v.val 0 := (rfl)
+
 /-- Coordinate `2` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_2 (u v : KokorisCharFive) :
     (u * v).val 2 = u.val 0 * v.val 1 + u.val 1 * v.val 0 := (rfl)
+
 /-- Coordinate `3` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_3 (u v : KokorisCharFive) :
     (u * v).val 3 = u.val 0 * v.val 2 + u.val 1 * v.val 1 + u.val 2 * v.val 0 := (rfl)
+
 /-- Coordinate `4` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_4 (u v : KokorisCharFive) :
     (u * v).val 4 =
       u.val 0 * v.val 3 + u.val 1 * v.val 2 + u.val 2 * v.val 1 + u.val 3 * v.val 0 := (rfl)
+
 /-- Coordinate `5` of the product `u * v` in `KokorisCharFive`. -/
 @[simp, grind =] theorem mul_val_5 (u v : KokorisCharFive) :
     (u * v).val 5 = u.val 0 * v.val 4 + u.val 4 * v.val 0 + 2 * (u.val 2 * v.val 2) := (rfl)

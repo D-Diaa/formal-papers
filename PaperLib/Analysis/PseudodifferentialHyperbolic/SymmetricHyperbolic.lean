@@ -145,6 +145,7 @@ private lemma fourier_besselCoordDerivToL2_ae_eq {s : ℝ} (hs : 1 ≤ s) (j : F
         ((𝓕 (besselToL2CLM (zero_le_one.trans hs) u) : Lp ℂ 2 volume) : _ → ℂ) ξ := by
   simpa only [besselCoordDerivToL2CLM_apply, besselToL2CLM_apply, smul_eq_mul] using
     BesselPotentialSpace.fourier_inclusion_besselLineDerivCLM_ae_eq hs (single j (1 : ℝ)) u
+
 private lemma coeFn_sum_smul_lp {ι : Type*} (s : Finset ι) (c : ι → ℂ)
     (f : ι → Lp ℂ 2 (volume : Measure (CoordinateSpace d))) :
     ((∑ i ∈ s, c i • f i : Lp ℂ 2 (volume : Measure (CoordinateSpace d))) : _ → ℂ) =ᵐ[volume]
@@ -157,6 +158,7 @@ private lemma coeFn_sum_smul_lp {ι : Type*} (s : Finset ι) (c : ι → ℂ)
     filter_upwards [Lp.coeFn_add (c a • f a) (∑ i ∈ s, c i • f i),
       Lp.coeFn_smul (c a) (f a), ih] with x hadd hsmul hih
     rw [hadd, Pi.add_apply, hsmul, Pi.smul_apply, smul_eq_mul, hih, Finset.sum_insert ha]
+
 private lemma constCoeff_ae_pde_iff_lp {s : ℝ} (hs1 : 1 ≤ s) (A₀_c : Matrix (Fin M) (Fin M) ℂ)
     (A_c : Fin d → Matrix (Fin M) (Fin M) ℂ) (B_t : Matrix (Fin M) (Fin M) ℂ)
     {U_t F_t : Fin M → H^{s}(CoordinateSpace d, ℂ)}
@@ -190,6 +192,7 @@ private lemma constCoeff_ae_pde_iff_lp {s : ℝ} (hs1 : 1 ≤ s) (A₀_c : Matri
     congr 2
     exact Finset.sum_congr rfl fun j _ ↦ by rw [h2j j]; simp_rw [besselCoordDerivToL2CLM_apply]
   rw [Lp.ext_iff, besselToL2CLM_apply]; exact ⟨fun h ↦ hLHS.trans h, fun h ↦ hLHS.symm.trans h⟩
+
 private lemma exists_bump_bessel_ne_zero (d : ℕ) (s : ℝ) :
     ∃ (φ : 𝓢(CoordinateSpace d, ℂ)), φ 0 = 1 ∧
       SchwartzMap.toBesselPotentialSpaceCLM s 2 φ ≠ 0 := by
@@ -267,9 +270,11 @@ def IsSmoothQuasilinearSymmetricHyperbolic {d M : ℕ} (𝒪 : Set (Fin M → �
 
 /-- Half-open lifespan `[0, T^*) := {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T^*}`. -/
 def quasilinearTimeDom (Tstar : WithTop ℝ) : Set ℝ := {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < Tstar}
+
 /-- Set-level unfolding of `TauCeti.quasilinearTimeDom`. -/
 theorem quasilinearTimeDom_def (Tstar : WithTop ℝ) :
     quasilinearTimeDom Tstar = {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < Tstar} := by rfl
+
 /-- Membership characterization for `TauCeti.quasilinearTimeDom`. -/
 @[simp, grind =]
 theorem mem_quasilinearTimeDom_iff {Tstar : WithTop ℝ} {t : ℝ} :
@@ -279,6 +284,7 @@ theorem mem_quasilinearTimeDom_iff {Tstar : WithTop ℝ} {t : ℝ} :
 def sobolevVectorRep {d M : ℕ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (U : Fin M → H^{s}(CoordinateSpace d, ℂ)) (x : CoordinateSpace d) (α : Fin M) : ℂ :=
   toZeroAtInftyCLM (by rw [finrank_euclideanSpace_fin]; linarith) (U α) x
+
 /-- Function-level unfolding of `TauCeti.sobolevVectorRep`. -/
 theorem sobolevVectorRep_def {d M : ℕ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (U : Fin M → H^{s}(CoordinateSpace d, ℂ)) : sobolevVectorRep hs U = fun x α ↦
@@ -1077,6 +1083,7 @@ private lemma riccati_ode_blowup {y₀ : ℝ} (hy₀ : 0 < y₀) {z : ℝ → �
       (left_mem_Icc.mpr hT₀.le) hne_icc T₀ (right_mem_Icc.mpr hT₀.le)
     exact inv_ne_zero (hne_icc T₀ (right_mem_Icc.mpr hT₀.le))
       (by dsimp only [T₀] at hc; linear_combination hc)
+
 /-- Non-vacuity witness for Riccati blow-up: for every `d` and `s > d / 2 + 1`, there exists
 `U₀ : Fin 1 → H^s(ℝ^d, ℂ)` with `sobolevVectorRep U₀ 0 0 = 1`. -/
 theorem exists_riccati_blowup_datum (d : ℕ) {s : ℝ} (hs : (d : ℝ) / 2 + 1 < s) :
@@ -1207,6 +1214,7 @@ theorem linearSymmetricHyperbolic_existsUnique
         IsLinearSymmetricHyperbolicSolution T s A₀ A B U₀ F V → ∀ t ∈ Icc 0 T, V t = U t := by
   obtain ⟨_, _, _, _, hAll⟩ := friedrichsKato_linear_symmetricHyperbolic hSys hs
   obtain ⟨U, hSol, hUniq, _⟩ := hAll U₀ F hF; exact ⟨U, hSol, hUniq⟩
+
 /-- Uniform exponential `H^s` energy bound for all classical `H^s` solutions of a uniformly coercive
 smooth linear symmetric hyperbolic system (`s ≥ 1`), with constants independent of `(U₀, F)`. -/
 theorem linearSymmetricHyperbolic_energy_bound
@@ -1222,6 +1230,7 @@ theorem linearSymmetricHyperbolic_energy_bound
   obtain ⟨C_E, γ, hC, hγ, hAll⟩ := friedrichsKato_linear_symmetricHyperbolic hSys hs
   refine ⟨C_E, γ, hC, hγ, fun U₀ F hF U hSol t ht ↦ ?_⟩
   obtain ⟨_, _, hUniq, hBound⟩ := hAll U₀ F hF; rw [hUniq U hSol t ht]; exact hBound t ht
+
 /-- Zero-data uniqueness: every classical `H^s` solution of a homogeneous uniformly coercive smooth
 linear symmetric hyperbolic system with zero initial datum vanishes identically on `[0, T]`. -/
 theorem linearSymmetricHyperbolic_eq_zero_of_zero_data
@@ -1258,6 +1267,7 @@ theorem quasilinear_global_or_compact_escape_or_grad_unbounded
   rcases eq_or_lt_of_le (le_top : Tstar ≤ ⊤) with rfl | hlt
   · exact Or.inl rfl
   · exact Or.inr ⟨hlt, hCont.resolve_left hlt.ne⟩
+
 /-- **Global existence from a priori compact-range and gradient bounds**: if every classical `H^s`
 solution stays within a fixed compact subset `K ⊆ 𝒪` with uniformly bounded spatial Fréchet
 derivative, then a global solution exists on `[0, ∞)`. -/

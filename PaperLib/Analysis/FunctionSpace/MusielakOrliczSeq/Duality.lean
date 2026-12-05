@@ -91,12 +91,15 @@ family of nice Orlicz functions `Φ : ι → OrliczFun`. -/
 @[expose]
 def conjugateFamily (Φ : ι → OrliczFun) (hΦ : ∀ m, (Φ m).IsNice) : ι → OrliczFun :=
   fun m ↦ (Φ m).conjugate (hΦ m)
+
 /-- Definitional unfolding of `PaperLib.MusielakOrliczSeq.conjugateFamily`. -/
 theorem conjugateFamily_def (Φ : ι → OrliczFun) (hΦ : ∀ m, (Φ m).IsNice) :
     conjugateFamily Φ hΦ = fun m ↦ (Φ m).conjugate (hΦ m) := rfl
+
 @[simp, grind =]
 theorem conjugateFamily_apply (Φ : ι → OrliczFun) (hΦ : ∀ m, (Φ m).IsNice) (m : ι) :
     conjugateFamily Φ hΦ m = (Φ m).conjugate (hΦ m) := rfl
+
 /-- Every member of `conjugateFamily Φ hΦ` is again a nice Orlicz function. -/
 theorem isNice_conjugateFamily (Φ : ι → OrliczFun) (hΦ : ∀ m, (Φ m).IsNice) (m : ι) :
     (conjugateFamily Φ hΦ m).IsNice := (Φ m).isNice_conjugate (hΦ m)

@@ -71,11 +71,17 @@ theorem deriv_injective : Function.Injective CameronMartinSpace.deriv :=
   fun _ _ h ↦ CameronMartinSpace.ext h
 
 noncomputable instance : Zero CameronMartinSpace := ⟨⟨0⟩⟩
+
 noncomputable instance : Add CameronMartinSpace := ⟨fun x y ↦ ⟨x.deriv + y.deriv⟩⟩
+
 noncomputable instance : Neg CameronMartinSpace := ⟨fun x ↦ ⟨-x.deriv⟩⟩
+
 noncomputable instance : Sub CameronMartinSpace := ⟨fun x y ↦ ⟨x.deriv - y.deriv⟩⟩
+
 noncomputable instance : SMul ℕ CameronMartinSpace := ⟨fun n x ↦ ⟨n • x.deriv⟩⟩
+
 noncomputable instance : SMul ℤ CameronMartinSpace := ⟨fun n x ↦ ⟨n • x.deriv⟩⟩
+
 noncomputable instance : SMul ℝ CameronMartinSpace := ⟨fun c x ↦ ⟨c • x.deriv⟩⟩
 
 /-- The derivative of `0` is `0`. -/

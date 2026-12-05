@@ -141,10 +141,15 @@ section AddCommGroup
 variable {E : Type*} [AddCommGroup E]
 
 instance : Zero (ComplexVec E) := ⟨⟨0⟩⟩
+
 instance : Add (ComplexVec E) := ⟨fun u v ↦ ⟨u.toPair + v.toPair⟩⟩
+
 instance : Neg (ComplexVec E) := ⟨fun u ↦ ⟨-u.toPair⟩⟩
+
 instance : Sub (ComplexVec E) := ⟨fun u v ↦ ⟨u.toPair - v.toPair⟩⟩
+
 instance : SMul ℕ (ComplexVec E) := ⟨fun n u ↦ ⟨n • u.toPair⟩⟩
+
 instance : SMul ℤ (ComplexVec E) := ⟨fun n u ↦ ⟨n • u.toPair⟩⟩
 
 instance : AddCommGroup (ComplexVec E) :=
@@ -152,19 +157,29 @@ instance : AddCommGroup (ComplexVec E) :=
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp] theorem toPair_zero : (0 : ComplexVec E).toPair = 0 := (rfl)
+
 @[simp] theorem toPair_add (u v : ComplexVec E) :
     (u + v).toPair = u.toPair + v.toPair := (rfl)
+
 @[simp] theorem toPair_neg (u : ComplexVec E) : (-u).toPair = -u.toPair := (rfl)
+
 @[simp] theorem toPair_sub (u v : ComplexVec E) :
     (u - v).toPair = u.toPair - v.toPair := (rfl)
 
 @[simp] theorem re_zero : (0 : ComplexVec E).re = 0 := (rfl)
+
 @[simp] theorem im_zero : (0 : ComplexVec E).im = 0 := (rfl)
+
 @[simp] theorem re_add (u v : ComplexVec E) : (u + v).re = u.re + v.re := (rfl)
+
 @[simp] theorem im_add (u v : ComplexVec E) : (u + v).im = u.im + v.im := (rfl)
+
 @[simp] theorem re_neg (u : ComplexVec E) : (-u).re = -u.re := (rfl)
+
 @[simp] theorem im_neg (u : ComplexVec E) : (-u).im = -u.im := (rfl)
+
 @[simp] theorem re_sub (u v : ComplexVec E) : (u - v).re = u.re - v.re := (rfl)
+
 @[simp] theorem im_sub (u v : ComplexVec E) : (u - v).im = u.im - v.im := (rfl)
 
 end AddCommGroup
@@ -174,7 +189,9 @@ section NormedAddCommGroup
 variable {E : Type*} [NormedAddCommGroup E]
 
 instance : Norm (ComplexVec E) := ⟨fun v ↦ ‖v.toPair‖⟩
+
 instance : Dist (ComplexVec E) := ⟨fun u v ↦ dist u.toPair v.toPair⟩
+
 instance : EDist (ComplexVec E) := ⟨fun u v ↦ edist u.toPair v.toPair⟩
 
 instance : NormedAddCommGroup (ComplexVec E) where
@@ -572,10 +589,15 @@ theorem magGrad_def (J : MagneticJetLp μ Ω p) : J.magGrad = WithLp.snd J.toPai
   rw [← ofPair_value_magGrad J, ← ofPair_value_magGrad K, hv, hg]
 
 instance : Zero (MagneticJetLp μ Ω p) := ⟨⟨0⟩⟩
+
 instance : Add (MagneticJetLp μ Ω p) := ⟨fun J K ↦ ⟨J.toPair + K.toPair⟩⟩
+
 instance : Neg (MagneticJetLp μ Ω p) := ⟨fun J ↦ ⟨-J.toPair⟩⟩
+
 instance : Sub (MagneticJetLp μ Ω p) := ⟨fun J K ↦ ⟨J.toPair - K.toPair⟩⟩
+
 instance : SMul ℕ (MagneticJetLp μ Ω p) := ⟨fun n J ↦ ⟨n • J.toPair⟩⟩
+
 instance : SMul ℤ (MagneticJetLp μ Ω p) := ⟨fun n J ↦ ⟨n • J.toPair⟩⟩
 
 instance : AddCommGroup (MagneticJetLp μ Ω p) :=
@@ -583,7 +605,9 @@ instance : AddCommGroup (MagneticJetLp μ Ω p) :=
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 instance : Norm (MagneticJetLp μ Ω p) := ⟨fun J ↦ ‖J.toPair‖⟩
+
 instance : Dist (MagneticJetLp μ Ω p) := ⟨fun J K ↦ dist J.toPair K.toPair⟩
+
 instance : EDist (MagneticJetLp μ Ω p) := ⟨fun J K ↦ edist J.toPair K.toPair⟩
 
 instance : NormedAddCommGroup (MagneticJetLp μ Ω p) where
@@ -595,22 +619,32 @@ instance : NormedAddCommGroup (MagneticJetLp μ Ω p) where
   dist_eq J K := (dist_eq_norm_neg_add J.toPair K.toPair).trans rfl
 
 @[simp] theorem toPair_zero : (0 : MagneticJetLp μ Ω p).toPair = 0 := (rfl)
+
 @[simp] theorem toPair_add (J K : MagneticJetLp μ Ω p) :
     (J + K).toPair = J.toPair + K.toPair := (rfl)
+
 @[simp] theorem toPair_neg (J : MagneticJetLp μ Ω p) : (-J).toPair = -J.toPair := (rfl)
+
 @[simp] theorem toPair_sub (J K : MagneticJetLp μ Ω p) :
     (J - K).toPair = J.toPair - K.toPair := (rfl)
 
 @[simp] theorem value_zero : (0 : MagneticJetLp μ Ω p).value = 0 := (rfl)
+
 @[simp] theorem magGrad_zero : (0 : MagneticJetLp μ Ω p).magGrad = 0 := (rfl)
+
 @[simp] theorem value_add (J K : MagneticJetLp μ Ω p) :
     (J + K).value = J.value + K.value := (rfl)
+
 @[simp] theorem magGrad_add (J K : MagneticJetLp μ Ω p) :
     (J + K).magGrad = J.magGrad + K.magGrad := (rfl)
+
 @[simp] theorem value_neg (J : MagneticJetLp μ Ω p) : (-J).value = -J.value := (rfl)
+
 @[simp] theorem magGrad_neg (J : MagneticJetLp μ Ω p) : (-J).magGrad = -J.magGrad := (rfl)
+
 @[simp] theorem value_sub (J K : MagneticJetLp μ Ω p) :
     (J - K).value = J.value - K.value := (rfl)
+
 @[simp] theorem magGrad_sub (J K : MagneticJetLp μ Ω p) :
     (J - K).magGrad = J.magGrad - K.magGrad := (rfl)
 
@@ -645,8 +679,10 @@ instance : NormedSpace ℂ (MagneticJetLp μ Ω p) where
 
 @[simp] theorem toPair_smul (c : ℂ) (J : MagneticJetLp μ Ω p) :
     (c • J).toPair = c • J.toPair := (rfl)
+
 @[simp] theorem value_smul (c : ℂ) (J : MagneticJetLp μ Ω p) :
     (c • J).value = c • J.value := (rfl)
+
 @[simp] theorem magGrad_smul (c : ℂ) (J : MagneticJetLp μ Ω p) :
     (c • J).magGrad = c • J.magGrad := (rfl)
 
@@ -807,8 +843,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 namespace MagneticW1p0
 
 instance instNormedAddCommGroup : NormedAddCommGroup (MagneticW1p0 μ Ω A p) := inferInstance
+
 instance instNormedSpace : NormedSpace ℂ (MagneticW1p0 μ Ω A p) := inferInstance
+
 instance : Nonempty (MagneticW1p0 μ Ω A p) := ⟨0⟩
+
 instance : CompleteSpace (MagneticW1p0 μ Ω A p) :=
   (magneticW1p0Submodule μ Ω A p).isClosed.completeSpace_coe
 
@@ -843,19 +882,28 @@ theorem magGrad_def (u : MagneticW1p0 μ Ω A p) :
   Subtype.ext (MagneticJetLp.ext_value_magGrad hv hg)
 
 @[simp] theorem value_zero : value (0 : MagneticW1p0 μ Ω A p) = 0 := (rfl)
+
 @[simp] theorem magGrad_zero : magGrad (0 : MagneticW1p0 μ Ω A p) = 0 := (rfl)
+
 @[simp] theorem value_add (u v : MagneticW1p0 μ Ω A p) :
     value (u + v) = value u + value v := (rfl)
+
 @[simp] theorem magGrad_add (u v : MagneticW1p0 μ Ω A p) :
     magGrad (u + v) = magGrad u + magGrad v := (rfl)
+
 @[simp] theorem value_neg (u : MagneticW1p0 μ Ω A p) : value (-u) = -value u := (rfl)
+
 @[simp] theorem magGrad_neg (u : MagneticW1p0 μ Ω A p) : magGrad (-u) = -magGrad u := (rfl)
+
 @[simp] theorem value_sub (u v : MagneticW1p0 μ Ω A p) :
     value (u - v) = value u - value v := (rfl)
+
 @[simp] theorem magGrad_sub (u v : MagneticW1p0 μ Ω A p) :
     magGrad (u - v) = magGrad u - magGrad v := (rfl)
+
 @[simp] theorem value_smul (c : ℂ) (u : MagneticW1p0 μ Ω A p) :
     value (c • u) = c • value u := (rfl)
+
 @[simp] theorem magGrad_smul (c : ℂ) (u : MagneticW1p0 μ Ω A p) :
     magGrad (c • u) = c • magGrad u := (rfl)
 

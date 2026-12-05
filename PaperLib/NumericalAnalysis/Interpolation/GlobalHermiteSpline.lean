@@ -143,6 +143,7 @@ def hermiteCubicSpline {m : ℕ} (s : Fin (m + 1) → ℝ) (x dx : Fin (m + 1) �
   if t ≤ s 0 then x 0 + (t - s 0) • dx 0
   else if s (Fin.last m) < t then x (Fin.last m) + (t - s (Fin.last m)) • dx (Fin.last m)
   else hermiteCubicSplineAux s x dx t
+
 /-- **Global analytic derivative profile** of `hermiteCubicSpline`. -/
 def hermiteCubicSplineDeriv {m : ℕ} (s : Fin (m + 1) → ℝ) (x dx : Fin (m + 1) → E) (t : ℝ) : E :=
   if t ≤ s 0 then dx 0
@@ -323,22 +324,26 @@ variable {m : ℕ}
 theorem hermiteCubicSpline_of_le_first (s : Fin (m + 1) → ℝ) (x dx : Fin (m + 1) → E) {t : ℝ}
     (ht : t ≤ s 0) : hermiteCubicSpline s x dx t = x 0 + (t - s 0) • dx 0 := by
   rw [hermiteCubicSpline, ite_eq_left ht]
+
 /-- On `t ≤ s 0`, `hermiteCubicSplineDeriv s x dx t = dx 0`. -/
 theorem hermiteCubicSplineDeriv_of_le_first (s : Fin (m + 1) → ℝ) (x dx : Fin (m + 1) → E)
     {t : ℝ} (ht : t ≤ s 0) : hermiteCubicSplineDeriv s x dx t = dx 0 := by
   rw [hermiteCubicSplineDeriv, ite_eq_left ht]
+
 /-- On `s (Fin.last m) < t` (`Monotone s`), `hermiteCubicSpline` equals the right tangent line. -/
 theorem hermiteCubicSpline_of_last_lt {s : Fin (m + 1) → ℝ} (hs : Monotone s)
     (x dx : Fin (m + 1) → E) {t : ℝ} (ht : s (Fin.last m) < t) :
     hermiteCubicSpline s x dx t = x (Fin.last m) + (t - s (Fin.last m)) • dx (Fin.last m) := by
   rw [hermiteCubicSpline, ite_eq_right (not_le.mpr ((hs (Fin.zero_le _)).trans_lt ht)),
     ite_eq_left ht]
+
 /-- On `s (Fin.last m) < t` (`Monotone s`), `hermiteCubicSplineDeriv s x dx t = dx (Fin.last m)`. -/
 theorem hermiteCubicSplineDeriv_of_last_lt {s : Fin (m + 1) → ℝ} (hs : Monotone s)
     (x dx : Fin (m + 1) → E) {t : ℝ} (ht : s (Fin.last m) < t) :
     hermiteCubicSplineDeriv s x dx t = dx (Fin.last m) := by
   rw [hermiteCubicSplineDeriv, ite_eq_right (not_le.mpr ((hs (Fin.zero_le _)).trans_lt ht)),
     ite_eq_left ht]
+
 /-- **Cellwise coincidence**: on `Set.Icc (s i.castSucc) (s i.succ)` (`StrictMono s`),
 `hermiteCubicSpline s x dx` coincides with `hermiteCubicPiece`. -/
 theorem hermiteCubicSpline_eq_piece {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
@@ -347,6 +352,7 @@ theorem hermiteCubicSpline_eq_piece {s : Fin (m + 1) → ℝ} (hs : StrictMono s
       (x i.castSucc) (dx i.castSucc) (x i.succ) (dx i.succ) t := by
   rw [(hermiteCubicSpline_eq_aux hs.monotone x dx t).1]
   exact (hermiteCubicSplineAux_eq_piece_and_deriv hs x dx i ht).1
+
 /-- **Cellwise derivative profile coincidence**: on `Set.Icc (s i.castSucc) (s i.succ)`
 (`StrictMono s`), `hermiteCubicSplineDeriv s x dx` coincides with `hermiteCubicPieceDeriv`. -/
 theorem hermiteCubicSplineDeriv_eq_pieceDeriv {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
@@ -355,21 +361,25 @@ theorem hermiteCubicSplineDeriv_eq_pieceDeriv {s : Fin (m + 1) → ℝ} (hs : St
       (x i.castSucc) (dx i.castSucc) (x i.succ) (dx i.succ) t := by
   rw [(hermiteCubicSpline_eq_aux hs.monotone x dx t).2]
   exact (hermiteCubicSplineAux_eq_piece_and_deriv hs x dx i ht).2
+
 /-- **Global `C¹` regularity**: for `StrictMono s`, `hermiteCubicSpline s x dx` is `C¹` on `ℝ`. -/
 theorem contDiff_hermiteCubicSpline {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) : ContDiff ℝ 1 (hermiteCubicSpline s x dx) := by
   rw [show hermiteCubicSpline s x dx = hermiteCubicSplineAux s x dx from
     funext fun t ↦ (hermiteCubicSpline_eq_aux hs.monotone x dx t).1]
   exact (hermiteCubicSplineAux_contDiff_and_deriv hs x dx).1
+
 /-- Relative `C¹` regularity (`ContDiffOn ℝ 1`) of `hermiteCubicSpline s x dx` on `Set.Icc a b`. -/
 theorem contDiffOn_hermiteCubicSpline_Icc {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) (a b : ℝ) :
     ContDiffOn ℝ 1 (hermiteCubicSpline s x dx) (Set.Icc a b) :=
   (contDiff_hermiteCubicSpline hs x dx).contDiffOn
+
 /-- Global differentiability of `hermiteCubicSpline s x dx` on `ℝ`. -/
 theorem differentiable_hermiteCubicSpline {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) : Differentiable ℝ (hermiteCubicSpline s x dx) :=
   (contDiff_hermiteCubicSpline hs x dx).differentiable (by simp)
+
 /-- Global continuity of `hermiteCubicSpline s x dx` on `ℝ`. -/
 theorem continuous_hermiteCubicSpline {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) : Continuous (hermiteCubicSpline s x dx) :=
@@ -386,11 +396,13 @@ theorem hasDerivAt_hermiteCubicSpline {s : Fin (m + 1) → ℝ} (hs : StrictMono
     exact (hermiteCubicSplineAux_contDiff_and_deriv hs x dx).2 t
   rw [heq, ← hd]
   exact ((hermiteCubicSplineAux_contDiff_and_deriv hs x dx).1.differentiable (by simp) t).hasDerivAt
+
 /-- Exact global derivative `deriv (hermiteCubicSpline s x dx) t = hermiteCubicSplineDeriv ...`. -/
 theorem deriv_hermiteCubicSpline {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) (t : ℝ) :
     deriv (hermiteCubicSpline s x dx) t = hermiteCubicSplineDeriv s x dx t :=
   (hasDerivAt_hermiteCubicSpline hs x dx t).deriv
+
 /-- Global continuity of `hermiteCubicSplineDeriv s x dx` on `ℝ`. -/
 theorem continuous_hermiteCubicSplineDeriv {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) : Continuous (hermiteCubicSplineDeriv s x dx) := by
@@ -425,6 +437,7 @@ theorem hermiteCubicSpline_knot {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
   refine Fin.lastCases (hermiteCubicSplineAux_last hs x dx).1 (fun i ↦ ?_) j
   rw [(hermiteCubicSplineAux_eq_piece_and_deriv hs x dx i
     ⟨le_rfl, (hs i.castSucc_lt_succ).le⟩).1, hermiteCubicPiece_left]
+
 /-- **Nodal derivative profile interpolation**: `hermiteCubicSplineDeriv s x dx (s j) = dx j`. -/
 theorem hermiteCubicSplineDeriv_knot {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) (j : Fin (m + 1)) : hermiteCubicSplineDeriv s x dx (s j) = dx j := by
@@ -432,11 +445,13 @@ theorem hermiteCubicSplineDeriv_knot {s : Fin (m + 1) → ℝ} (hs : StrictMono 
   refine Fin.lastCases (hermiteCubicSplineAux_last hs x dx).2 (fun i ↦ ?_) j
   rw [(hermiteCubicSplineAux_eq_piece_and_deriv hs x dx i
     ⟨le_rfl, (hs i.castSucc_lt_succ).le⟩).2, hermiteCubicPieceDeriv_left]
+
 /-- **Nodal derivative interpolation**: `deriv (hermiteCubicSpline s x dx) (s j) = dx j`. -/
 theorem deriv_hermiteCubicSpline_knot {s : Fin (m + 1) → ℝ} (hs : StrictMono s)
     (x dx : Fin (m + 1) → E) (j : Fin (m + 1)) :
     deriv (hermiteCubicSpline s x dx) (s j) = dx j := by
   rw [deriv_hermiteCubicSpline hs, hermiteCubicSplineDeriv_knot hs]
+
 /-- **Nodal relative derivative interpolation on `[a, b]`** (`0 < m`). -/
 theorem derivWithin_hermiteCubicSpline_Icc_knot {s : Fin (m + 1) → ℝ} {a b : ℝ}
     (hs : Order.IsStrictIntervalSubdivision s a b) (hm : 0 < m)
@@ -452,9 +467,11 @@ theorem derivWithin_hermiteCubicSpline_Icc_knot {s : Fin (m + 1) → ℝ} {a b :
 theorem hermiteCubicSpline_const (s : Fin (m + 1) → ℝ) (v : E) (t : ℝ) :
     hermiteCubicSpline s (fun _ ↦ v) 0 t = v := by
   rw [hermiteCubicSpline]; split_ifs <;> simp [hermiteCubicSplineAux_const]
+
 /-- Zero nodal data `(0, 0)` maps to `0` under `hermiteCubicSpline`. -/
 @[simp, grind =] theorem hermiteCubicSpline_zero (s : Fin (m + 1) → ℝ) (t : ℝ) :
     hermiteCubicSpline s (0 : Fin (m + 1) → E) 0 t = 0 := hermiteCubicSpline_const s 0 t
+
 /-- Additivity of `hermiteCubicSpline` in the nodal data `(x, dx)`. -/
 theorem hermiteCubicSpline_add (s : Fin (m + 1) → ℝ) (x₁ dx₁ x₂ dx₂ : Fin (m + 1) → E) (t : ℝ) :
     hermiteCubicSpline s (x₁ + x₂) (dx₁ + dx₂) t =
@@ -463,6 +480,7 @@ theorem hermiteCubicSpline_add (s : Fin (m + 1) → ℝ) (x₁ dx₁ x₂ dx₂ 
   · simp only [Pi.add_apply]; module
   · simp only [Pi.add_apply]; module
   · exact hermiteCubicSplineAux_add s x₁ dx₁ x₂ dx₂ t
+
 /-- Real scalar homogeneity of `hermiteCubicSpline` in the nodal data `(x, dx)`. -/
 theorem hermiteCubicSpline_smul (s : Fin (m + 1) → ℝ) (c : ℝ) (x dx : Fin (m + 1) → E) (t : ℝ) :
     hermiteCubicSpline s (c • x) (c • dx) t = c • hermiteCubicSpline s x dx t := by
@@ -470,10 +488,12 @@ theorem hermiteCubicSpline_smul (s : Fin (m + 1) → ℝ) (c : ℝ) (x dx : Fin 
   · simp only [Pi.smul_apply]; module
   · simp only [Pi.smul_apply]; module
   · exact hermiteCubicSplineAux_smul s c x dx t
+
 /-- Negation preservation of `hermiteCubicSpline` in the nodal data `(x, dx)`. -/
 theorem hermiteCubicSpline_neg (s : Fin (m + 1) → ℝ) (x dx : Fin (m + 1) → E) (t : ℝ) :
     hermiteCubicSpline s (-x) (-dx) t = -hermiteCubicSpline s x dx t := by
   simpa only [neg_one_smul] using hermiteCubicSpline_smul s (-1) x dx t
+
 /-- Subtraction preservation of `hermiteCubicSpline` in the nodal data `(x, dx)`. -/
 theorem hermiteCubicSpline_sub (s : Fin (m + 1) → ℝ) (x₁ dx₁ x₂ dx₂ : Fin (m + 1) → E) (t : ℝ) :
     hermiteCubicSpline s (x₁ - x₂) (dx₁ - dx₂) t =
@@ -514,6 +534,7 @@ theorem isPiecewiseCubicSplineOn_def (s : Fin (m + 1) → ℝ) (a b : ℝ) (f : 
     IsPiecewiseCubicSplineOn s a b f = (ContDiffOn ℝ 1 f (Set.Icc a b) ∧
       ∀ i : Fin m, ∃ p : ℝ → E,
         IsCubicVecPoly p ∧ Set.EqOn f p (Set.Icc (s i.castSucc) (s i.succ))) := by rfl
+
 /-- Characterization of `IsPiecewiseCubicSplineOn`. -/
 @[simp, grind =]
 theorem isPiecewiseCubicSplineOn_iff {s : Fin (m + 1) → ℝ} {a b : ℝ} {f : ℝ → E} :
@@ -525,6 +546,7 @@ theorem isPiecewiseCubicSplineOn_iff {s : Fin (m + 1) → ℝ} {a b : ℝ} {f : 
 theorem IsPiecewiseCubicSplineOn.zero (s : Fin (m + 1) → ℝ) (a b : ℝ) :
     IsPiecewiseCubicSplineOn s a b (0 : ℝ → E) :=
   ⟨contDiffOn_const, fun _ ↦ ⟨0, IsCubicVecPoly.zero, fun _ _ ↦ rfl⟩⟩
+
 /-- Pointwise sum preserves `IsPiecewiseCubicSplineOn s a b`. -/
 theorem IsPiecewiseCubicSplineOn.add {s : Fin (m + 1) → ℝ} {a b : ℝ} {f g : ℝ → E}
     (hf : IsPiecewiseCubicSplineOn s a b f) (hg : IsPiecewiseCubicSplineOn s a b g) :
@@ -532,6 +554,7 @@ theorem IsPiecewiseCubicSplineOn.add {s : Fin (m + 1) → ℝ} {a b : ℝ} {f g 
   refine ⟨hf.1.add hg.1, fun i ↦ ?_⟩
   obtain ⟨p, hp, hfp⟩ := hf.2 i; obtain ⟨q, hq, hgq⟩ := hg.2 i
   exact ⟨fun t ↦ p t + q t, hp.add hq, fun t ht ↦ by simp [hfp ht, hgq ht]⟩
+
 /-- Real scalar multiplication preserves `IsPiecewiseCubicSplineOn s a b`. -/
 theorem IsPiecewiseCubicSplineOn.smul {s : Fin (m + 1) → ℝ} {a b : ℝ} {f : ℝ → E}
     (hf : IsPiecewiseCubicSplineOn s a b f) (c : ℝ) :
@@ -539,10 +562,12 @@ theorem IsPiecewiseCubicSplineOn.smul {s : Fin (m + 1) → ℝ} {a b : ℝ} {f :
   refine ⟨hf.1.const_smul c, fun i ↦ ?_⟩
   obtain ⟨p, hp, hfp⟩ := hf.2 i
   exact ⟨fun t ↦ c • p t, hp.smul c, fun t ht ↦ by simp [hfp ht]⟩
+
 /-- Pointwise negation preserves `IsPiecewiseCubicSplineOn s a b`. -/
 theorem IsPiecewiseCubicSplineOn.neg {s : Fin (m + 1) → ℝ} {a b : ℝ} {f : ℝ → E}
     (hf : IsPiecewiseCubicSplineOn s a b f) : IsPiecewiseCubicSplineOn s a b (-f) := by
   simpa only [neg_one_smul] using hf.smul (-1)
+
 /-- Pointwise difference preserves `IsPiecewiseCubicSplineOn s a b`. -/
 theorem IsPiecewiseCubicSplineOn.sub {s : Fin (m + 1) → ℝ} {a b : ℝ} {f g : ℝ → E}
     (hf : IsPiecewiseCubicSplineOn s a b f) (hg : IsPiecewiseCubicSplineOn s a b g) :
@@ -610,6 +635,7 @@ def piecewiseCubicSplineSubmodule (s : Fin (m + 1) → ℝ) (a b : ℝ) :
     rintro u v ⟨f, hf, hfu⟩ ⟨g, hg, hgu⟩; exact ⟨f + g, hf.add hg, fun t ↦ by simp [hfu t, hgu t]⟩
   smul_mem' := by
     rintro c u ⟨f, hf, hfu⟩; exact ⟨c • f, hf.smul c, fun t ↦ by simp [hfu t]⟩
+
 /-- Definitional characterization of membership in `piecewiseCubicSplineSubmodule s a b`. -/
 @[simp, grind =] theorem mem_piecewiseCubicSplineSubmodule_iff {s : Fin (m + 1) → ℝ} {a b : ℝ}
     {u : Set.Icc a b → E} : u ∈ piecewiseCubicSplineSubmodule s a b ↔
@@ -704,12 +730,14 @@ theorem isStrictIntervalSubdivision_zero_one_two :
 /-- Scalar Hermite cubic spline witness on `![0, 1, 2]` with nodal values `![0, 0, 1]` and zero
 nodal slopes `![0, 0, 0]`. -/
 def sharpnessSpline : ℝ → ℝ := hermiteCubicSpline ![(0 : ℝ), 1, 2] ![0, 0, 1] ![0, 0, 0]
+
 theorem sharpnessSpline_def :
     sharpnessSpline = hermiteCubicSpline ![(0 : ℝ), 1, 2] ![0, 0, 1] ![0, 0, 0] := by rfl
 
 /-- `sharpnessSpline` is globally `C¹` (`ContDiff ℝ 1`). -/
 theorem contDiff_sharpnessSpline : ContDiff ℝ 1 sharpnessSpline :=
   contDiff_hermiteCubicSpline isStrictIntervalSubdivision_zero_one_two.strictMono _ _
+
 /-- `sharpnessSpline` belongs to `IsPiecewiseCubicSplineOn ![0, 1, 2] 0 2`. -/
 theorem isPiecewiseCubicSplineOn_sharpnessSpline :
     IsPiecewiseCubicSplineOn ![(0 : ℝ), 1, 2] 0 2 sharpnessSpline :=
@@ -721,6 +749,7 @@ private lemma deriv_sharpnessSpline_eq_zero_on_Icc :
     deriv_hermiteCubicSpline_eq_pieceDeriv isStrictIntervalSubdivision_zero_one_two.strictMono
       ![(0 : ℝ), 0, 1] ![0, 0, 0] (0 : Fin 2) ht]
   simp [hermiteCubicPieceDeriv_def]
+
 private lemma deriv_sharpnessSpline_eq_quad_on_Icc :
     ∀ t ∈ Set.Icc (1 : ℝ) 2,
       deriv sharpnessSpline t = -6 * (t - 1) ^ 2 + 6 * (t - 1) := fun t ht ↦ by
@@ -735,6 +764,7 @@ theorem derivWithin_deriv_sharpnessSpline_left :
   rw [derivWithin_congr deriv_sharpnessSpline_eq_zero_on_Icc
       (deriv_sharpnessSpline_eq_zero_on_Icc (Set.right_mem_Icc.mpr zero_le_one)),
     derivWithin_zero, Pi.zero_apply]
+
 /-- Right-hand second derivative of `sharpnessSpline` at the interior knot `1` equals `6`. -/
 theorem derivWithin_deriv_sharpnessSpline_right :
     derivWithin (deriv sharpnessSpline) (Set.Icc (1 : ℝ) 2) 1 = 6 := by
@@ -746,6 +776,7 @@ theorem derivWithin_deriv_sharpnessSpline_right :
       (deriv_sharpnessSpline_eq_quad_on_Icc 1 (Set.left_mem_Icc.mpr (by norm_num))),
     hq.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc (by norm_num) 1
       (Set.left_mem_Icc.mpr (by norm_num)))]
+
 /-- `deriv sharpnessSpline` is not differentiable at the interior knot `1`. -/
 theorem not_differentiableAt_deriv_sharpnessSpline_one :
     ¬ DifferentiableAt ℝ (deriv sharpnessSpline) 1 := by
@@ -758,6 +789,7 @@ theorem not_differentiableAt_deriv_sharpnessSpline_one :
     rw [← derivWithin_deriv_sharpnessSpline_left, hL, ← hR,
       derivWithin_deriv_sharpnessSpline_right]
   norm_num at h06
+
 /-- `sharpnessSpline` is not `C²` (`ContDiffOn ℝ 2`) on `Set.Icc 0 2`. -/
 theorem not_contDiffOn_two_sharpnessSpline_Icc :
     ¬ ContDiffOn ℝ 2 sharpnessSpline (Set.Icc (0 : ℝ) 2) := by
@@ -767,6 +799,7 @@ theorem not_contDiffOn_two_sharpnessSpline_Icc :
   exact not_differentiableAt_deriv_sharpnessSpline_one
     ((h1.differentiableOn (by simp)).differentiableAt
       (isOpen_Ioo.mem_nhds ⟨zero_lt_one, by norm_num⟩))
+
 /-- `sharpnessSpline` is not globally `C²` (`ContDiff ℝ 2`) on `ℝ`. -/
 theorem not_contDiff_two_sharpnessSpline : ¬ ContDiff ℝ 2 sharpnessSpline :=
   fun h ↦ not_contDiffOn_two_sharpnessSpline_Icc h.contDiffOn

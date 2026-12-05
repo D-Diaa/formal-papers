@@ -57,13 +57,17 @@ namespace ModularForm
 /-! ### 1. Real Fréchet Bridge, Smoothness Preservation, and Maass Operators on `ℍ` -/
 
 private abbrev upperSet : Set ℂ := {w : ℂ | 0 < w.im}
+
 private lemma upperSet_mem_nhds (τ : ℍ) : upperSet ∈ 𝓝 (τ : ℂ) :=
   UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos
+
 private lemma coe_re_add_im_mul_I (τ : ℍ) : (τ.re : ℂ) + (τ.im : ℂ) * I = (τ : ℂ) :=
   Complex.re_add_im (τ : ℂ)
+
 private lemma hasDerivAt_horiz (y t : ℝ) :
     HasDerivAt (fun x : ℝ ↦ (x : ℂ) + (y : ℂ) * I) (1 : ℂ) t := by
   simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).add_const ((y : ℂ) * I)
+
 private lemma hasDerivAt_vert (x t : ℝ) :
     HasDerivAt (fun y : ℝ ↦ (x : ℂ) + (y : ℂ) * I) I t := by
   simpa using ((Complex.ofRealCLM.hasDerivAt (x := t)).mul_const I).const_add (x : ℂ)
@@ -116,16 +120,20 @@ theorem IsC1OnUpperHalfPlane.add {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane 
     (hg : IsC1OnUpperHalfPlane g) : IsC1OnUpperHalfPlane (f + g) :=
   (isC1OnUpperHalfPlane_iff _).mpr (((isC1OnUpperHalfPlane_iff f).mp hf).add
     ((isC1OnUpperHalfPlane_iff g).mp hg))
+
 theorem IsC1OnUpperHalfPlane.smul (c : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) :
     IsC1OnUpperHalfPlane (c • f) :=
   (isC1OnUpperHalfPlane_iff _).mpr (contDiffOn_const.mul ((isC1OnUpperHalfPlane_iff f).mp hf))
+
 theorem IsC1OnUpperHalfPlane.neg {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) :
     IsC1OnUpperHalfPlane (-f) :=
   (isC1OnUpperHalfPlane_iff _).mpr (((isC1OnUpperHalfPlane_iff f).mp hf).neg)
+
 theorem IsC1OnUpperHalfPlane.sub {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     (hg : IsC1OnUpperHalfPlane g) : IsC1OnUpperHalfPlane (f - g) :=
   (isC1OnUpperHalfPlane_iff _).mpr (((isC1OnUpperHalfPlane_iff f).mp hf).sub
     ((isC1OnUpperHalfPlane_iff g).mp hg))
+
 theorem IsC1OnUpperHalfPlane.mul {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     (hg : IsC1OnUpperHalfPlane g) : IsC1OnUpperHalfPlane (f * g) :=
   (isC1OnUpperHalfPlane_iff _).mpr (((isC1OnUpperHalfPlane_iff f).mp hf).mul
@@ -170,23 +178,29 @@ theorem dUpperHalfPlane_im_zpow (n : ℤ) (τ : ℍ) :
 
 theorem isSmoothOnUpperHalfPlane_const (c : ℂ) : IsSmoothOnUpperHalfPlane (fun _ ↦ c) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr contDiffOn_const
+
 theorem isSmoothOnUpperHalfPlane_zero : IsSmoothOnUpperHalfPlane 0 :=
   isSmoothOnUpperHalfPlane_const 0
+
 theorem IsSmoothOnUpperHalfPlane.add {f g : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f)
     (hg : IsSmoothOnUpperHalfPlane g) : IsSmoothOnUpperHalfPlane (f + g) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr (((isSmoothOnUpperHalfPlane_iff f).mp hf).add
     ((isSmoothOnUpperHalfPlane_iff g).mp hg))
+
 theorem IsSmoothOnUpperHalfPlane.smul (c : ℂ) {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnUpperHalfPlane (c • f) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr
     (contDiffOn_const.mul ((isSmoothOnUpperHalfPlane_iff f).mp hf))
+
 theorem IsSmoothOnUpperHalfPlane.neg {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnUpperHalfPlane (-f) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr (((isSmoothOnUpperHalfPlane_iff f).mp hf).neg)
+
 theorem IsSmoothOnUpperHalfPlane.sub {f g : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f)
     (hg : IsSmoothOnUpperHalfPlane g) : IsSmoothOnUpperHalfPlane (f - g) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr (((isSmoothOnUpperHalfPlane_iff f).mp hf).sub
     ((isSmoothOnUpperHalfPlane_iff g).mp hg))
+
 theorem IsSmoothOnUpperHalfPlane.mul {f g : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f)
     (hg : IsSmoothOnUpperHalfPlane g) : IsSmoothOnUpperHalfPlane (f * g) :=
   (isSmoothOnUpperHalfPlane_iff _).mpr (((isSmoothOnUpperHalfPlane_iff f).mp hf).mul
@@ -251,6 +265,7 @@ private lemma contDiffOn_dbarUpperHalfPlane {k : WithTop ℕ∞} {f : ℍ → �
 theorem IsC2OnUpperHalfPlane.isC1_dUpperHalfPlane {f : ℍ → ℂ} (hf : IsC2OnUpperHalfPlane f) :
     IsC1OnUpperHalfPlane (dUpperHalfPlane f) :=
   (isC1OnUpperHalfPlane_iff _).mpr (contDiffOn_dUpperHalfPlane ((isC2OnUpperHalfPlane_iff f).mp hf))
+
 theorem IsC2OnUpperHalfPlane.isC1_dbarUpperHalfPlane {f : ℍ → ℂ} (hf : IsC2OnUpperHalfPlane f) :
     IsC1OnUpperHalfPlane (dbarUpperHalfPlane f) :=
   (isC1OnUpperHalfPlane_iff _).mpr
@@ -299,8 +314,10 @@ def maassLowering (f : ℍ → ℂ) (τ : ℍ) : ℂ :=
 
 theorem maassRaising_def (k : ℂ) (f : ℍ → ℂ) (τ : ℍ) :
     maassRaising k f τ = 2 * I * dUpperHalfPlane f τ + k / (τ.im : ℂ) * f τ := by rfl
+
 theorem normMaassRaising_def (k : ℂ) (f : ℍ → ℂ) (τ : ℍ) :
     normMaassRaising k f τ = (4 * Real.pi : ℂ)⁻¹ * maassRaising k f τ := by rfl
+
 theorem maassLowering_def (f : ℍ → ℂ) (τ : ℍ) :
     maassLowering f τ = -2 * I * (τ.im : ℂ) ^ 2 * dbarUpperHalfPlane f τ := by rfl
 
@@ -317,27 +334,36 @@ theorem normMaassRaising_eq_neg_two_pi_I_inv (k : ℂ) (f : ℍ → ℂ) (τ : �
 
 @[simp, grind =] theorem iterNormMaassRaising_zero (k : ℂ) (f : ℍ → ℂ) :
     iterNormMaassRaising k 0 f = f := by rfl
+
 @[simp, grind =] theorem iterNormMaassRaising_succ (k : ℂ) (r : ℕ) (f : ℍ → ℂ) :
     iterNormMaassRaising k (r + 1) f =
       normMaassRaising (k + 2 * (r : ℂ)) (iterNormMaassRaising k r f) := by rfl
+
 theorem iterNormMaassRaising_one (k : ℂ) (f : ℍ → ℂ) :
     iterNormMaassRaising k 1 f = normMaassRaising k f := by simp
+
 @[simp, grind =] theorem maassRaising_zero (k : ℂ) (τ : ℍ) : maassRaising k 0 τ = 0 := by
   simp [maassRaising_def]
+
 @[simp] theorem maassRaising_const (k c : ℂ) (τ : ℍ) :
     maassRaising k (fun _ ↦ c) τ = k / (τ.im : ℂ) * c := by simp [maassRaising_def]
+
 @[simp, grind =] theorem normMaassRaising_zero (k : ℂ) (τ : ℍ) : normMaassRaising k 0 τ = 0 := by
   simp [normMaassRaising_def]
+
 @[simp] theorem normMaassRaising_const (k c : ℂ) (τ : ℍ) :
     normMaassRaising k (fun _ ↦ c) τ = (4 * Real.pi : ℂ)⁻¹ * (k / (τ.im : ℂ) * c) := by
   simp [normMaassRaising_def]
+
 @[simp, grind =] theorem iterNormMaassRaising_zero_right (k : ℂ) (r : ℕ) (τ : ℍ) :
     iterNormMaassRaising k r 0 τ = 0 := by
   induction r generalizing τ with
   | zero => rfl
   | succ r ih => simp [iterNormMaassRaising_succ, funext ih]
+
 @[simp] theorem maassLowering_const (c : ℂ) (τ : ℍ) : maassLowering (fun _ ↦ c) τ = 0 := by
   simp [maassLowering_def]
+
 @[simp, grind =] theorem maassLowering_zero (τ : ℍ) : maassLowering 0 τ = 0 :=
   maassLowering_const 0 τ
 
@@ -346,13 +372,16 @@ theorem maassRaising_add (k : ℂ) {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlan
     maassRaising k (f + g) τ = maassRaising k f τ + maassRaising k g τ := by
   rw [maassRaising_def, maassRaising_def, maassRaising_def, dUpperHalfPlane_add hf hg τ,
     Pi.add_apply]; ring
+
 theorem maassRaising_smul (k c : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     maassRaising k (c • f) τ = c * maassRaising k f τ := by
   rw [maassRaising_def, maassRaising_def, dUpperHalfPlane_smul c hf τ, Pi.smul_apply, smul_eq_mul]
   ring
+
 theorem maassRaising_neg (k : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     maassRaising k (-f) τ = -maassRaising k f τ := by
   simpa using maassRaising_smul k (-1 : ℂ) hf τ
+
 theorem maassRaising_sub (k : ℂ) {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     (hg : IsC1OnUpperHalfPlane g) (τ : ℍ) :
     maassRaising k (f - g) τ = maassRaising k f τ - maassRaising k g τ := by
@@ -363,12 +392,15 @@ theorem normMaassRaising_add (k : ℂ) {f g : ℍ → ℂ} (hf : IsC1OnUpperHalf
     normMaassRaising k (f + g) τ = normMaassRaising k f τ + normMaassRaising k g τ := by
   rw [normMaassRaising_def, normMaassRaising_def, normMaassRaising_def,
     maassRaising_add k hf hg τ, mul_add]
+
 theorem normMaassRaising_smul (k c : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     normMaassRaising k (c • f) τ = c * normMaassRaising k f τ := by
   rw [normMaassRaising_def, normMaassRaising_def, maassRaising_smul k c hf τ]; ring
+
 theorem normMaassRaising_neg (k : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     normMaassRaising k (-f) τ = -normMaassRaising k f τ := by
   simpa using normMaassRaising_smul k (-1 : ℂ) hf τ
+
 theorem normMaassRaising_sub (k : ℂ) {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     (hg : IsC1OnUpperHalfPlane g) (τ : ℍ) :
     normMaassRaising k (f - g) τ = normMaassRaising k f τ - normMaassRaising k g τ := by
@@ -380,12 +412,15 @@ theorem maassLowering_add {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     maassLowering (f + g) τ = maassLowering f τ + maassLowering g τ := by
   rw [maassLowering_def, maassLowering_def, maassLowering_def, dbarUpperHalfPlane_add hf hg τ,
     mul_add]
+
 theorem maassLowering_smul (c : ℂ) {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     maassLowering (c • f) τ = c * maassLowering f τ := by
   rw [maassLowering_def, maassLowering_def, dbarUpperHalfPlane_smul c hf τ]; ring
+
 theorem maassLowering_neg {f : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f) (τ : ℍ) :
     maassLowering (-f) τ = -maassLowering f τ := by
   simpa using maassLowering_smul (-1 : ℂ) hf τ
+
 theorem maassLowering_sub {f g : ℍ → ℂ} (hf : IsC1OnUpperHalfPlane f)
     (hg : IsC1OnUpperHalfPlane g) (τ : ℍ) :
     maassLowering (f - g) τ = maassLowering f τ - maassLowering g τ := by
@@ -398,6 +433,7 @@ theorem IsC2OnUpperHalfPlane.isC1_maassRaising (k : ℂ) {f : ℍ → ℂ} (hf :
     ext τ; simp [maassRaising_def, div_eq_mul_inv, mul_assoc]
   exact heq ▸ (hf.isC1_dUpperHalfPlane.smul _).add
     (((isC1OnUpperHalfPlane_im_zpow (-1)).smul k).mul hf.isC1)
+
 theorem IsC2OnUpperHalfPlane.isC1_maassLowering {f : ℍ → ℂ} (hf : IsC2OnUpperHalfPlane f) :
     IsC1OnUpperHalfPlane (maassLowering f) := by
   have heq : maassLowering f =
@@ -413,16 +449,19 @@ theorem IsSmoothOnUpperHalfPlane.maassRaising (k : ℂ) {f : ℍ → ℂ}
     ext τ; simp [maassRaising_def, div_eq_mul_inv, mul_assoc]
   exact heq ▸ (hf.dUpperHalfPlane.smul (2 * I)).add
     (((isSmoothOnUpperHalfPlane_im_zpow (-1)).smul k).mul hf)
+
 theorem IsSmoothOnUpperHalfPlane.normMaassRaising (k : ℂ) {f : ℍ → ℂ}
     (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnUpperHalfPlane (ModularForm.normMaassRaising k f) :=
   (hf.maassRaising k).smul (4 * Real.pi : ℂ)⁻¹
+
 theorem IsSmoothOnUpperHalfPlane.iterNormMaassRaising (k : ℂ) (r : ℕ) {f : ℍ → ℂ}
     (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnUpperHalfPlane (ModularForm.iterNormMaassRaising k r f) := by
   induction r with
   | zero => exact hf
   | succ r ih => exact ih.normMaassRaising (k + 2 * (r : ℂ))
+
 theorem IsSmoothOnUpperHalfPlane.maassLowering {f : ℍ → ℂ} (hf : IsSmoothOnUpperHalfPlane f) :
     IsSmoothOnUpperHalfPlane (ModularForm.maassLowering f) := by
   have heq : ModularForm.maassLowering f =
@@ -441,6 +480,7 @@ theorem iterNormMaassRaising_add (k : ℂ) (r : ℕ) {f g : ℍ → ℂ}
         iterNormMaassRaising k r f + iterNormMaassRaising k r g from funext ih,
       normMaassRaising_add _ (hf.iterNormMaassRaising k r).isC1
         (hg.iterNormMaassRaising k r).isC1 τ]; rfl
+
 theorem iterNormMaassRaising_smul (k c : ℂ) (r : ℕ) {f : ℍ → ℂ}
     (hf : IsSmoothOnUpperHalfPlane f) (τ : ℍ) :
     iterNormMaassRaising k r (c • f) τ = c * iterNormMaassRaising k r f τ := by
@@ -450,10 +490,12 @@ theorem iterNormMaassRaising_smul (k c : ℂ) (r : ℕ) {f : ℍ → ℂ}
     rw [iterNormMaassRaising_succ, show iterNormMaassRaising k r (c • f) =
         c • iterNormMaassRaising k r f from funext ih,
       normMaassRaising_smul _ c (hf.iterNormMaassRaising k r).isC1 τ]; rfl
+
 theorem iterNormMaassRaising_neg (k : ℂ) (r : ℕ) {f : ℍ → ℂ}
     (hf : IsSmoothOnUpperHalfPlane f) (τ : ℍ) :
     iterNormMaassRaising k r (-f) τ = -iterNormMaassRaising k r f τ := by
   simpa using iterNormMaassRaising_smul k (-1 : ℂ) r hf τ
+
 theorem iterNormMaassRaising_sub (k : ℂ) (r : ℕ) {f g : ℍ → ℂ}
     (hf : IsSmoothOnUpperHalfPlane f) (hg : IsSmoothOnUpperHalfPlane g) (τ : ℍ) :
     iterNormMaassRaising k r (f - g) τ =
@@ -995,6 +1037,7 @@ private lemma hasDerivAt_num (g : GL (Fin 2) ℝ) (w : ℂ) :
     HasDerivAt (UpperHalfPlane.num g) (g 0 0 : ℂ) w := by
   change HasDerivAt (fun z : ℂ ↦ (g 0 0 : ℂ) * z + (g 0 1 : ℂ)) (g 0 0 : ℂ) w
   simpa only [mul_one, id_eq] using ((hasDerivAt_id w).const_mul (g 0 0 : ℂ)).add_const (g 0 1 : ℂ)
+
 private lemma hasDerivAt_denom (g : GL (Fin 2) ℝ) (w : ℂ) :
     HasDerivAt (UpperHalfPlane.denom g) (g 1 0 : ℂ) w := by
   change HasDerivAt (fun z : ℂ ↦ (g 1 0 : ℂ) * z + (g 1 1 : ℂ)) (g 1 0 : ℂ) w
@@ -1047,10 +1090,12 @@ private lemma slash_apply_pos (k : ℤ) (f : ℍ → ℂ) {g : GL (Fin 2) ℝ} (
       (g.det.val : ℂ) ^ (k - 1) * UpperHalfPlane.denom g τ ^ (-k) * f (g • τ) := by
   rw [ModularForm.slash_apply, UpperHalfPlane.σ, ite_eq_left hg, ContinuousAlgEquiv.refl_apply,
     abs_of_pos hg]; ring
+
 private lemma slash_eq_smul_denom_mul (k : ℤ) (f : ℍ → ℂ) {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) :
     f ∣[k] g = ((g.det.val : ℂ) ^ (k - 1)) •
       ((fun z : ℍ ↦ UpperHalfPlane.denom g z ^ (-k)) * fun z : ℍ ↦ f (g • z)) := by
   ext z; simp [slash_apply_pos k f hg z, mul_assoc]
+
 private lemma ofComplex_moebius_of_im_pos {g : GL (Fin 2) ℝ} (hg : 0 < g.det.val) {w : ℂ}
     (hw : 0 < w.im) :
     UpperHalfPlane.ofComplex (UpperHalfPlane.num g w / UpperHalfPlane.denom g w) =
@@ -1241,6 +1286,7 @@ theorem iterNormMaassRaising_slash (k : ℤ) (r : ℕ) {f : ℍ → ℂ} (hf : I
 
 private lemma det_pos_toGL (γ : SL(2, ℝ)) : 0 < (γ : GL (Fin 2) ℝ).det.val := by
   rw [Matrix.GeneralLinearGroup.val_det_apply]; simp
+
 private lemma det_toGL_eq_one (γ : SL(2, ℝ)) : ((γ : GL (Fin 2) ℝ).det.val : ℂ) = 1 := by
   rw [Matrix.GeneralLinearGroup.val_det_apply]; simp
 

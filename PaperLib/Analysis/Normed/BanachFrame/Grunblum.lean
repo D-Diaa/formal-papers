@@ -454,16 +454,22 @@ instance : SMul 𝕜 (CoordSeqSpace B) :=
   ⟨fun r c ↦ ⟨r • c.toSeq, ⟨r • c.toVec, by simp [map_smul]⟩⟩⟩
 
 @[simp] theorem coe_zero : ((0 : CoordSeqSpace B) : ℕ → 𝕜) = 0 := (rfl)
+
 @[simp] theorem coe_add (c d : CoordSeqSpace B) :
     ((c + d : CoordSeqSpace B) : ℕ → 𝕜) = (c : ℕ → 𝕜) + (d : ℕ → 𝕜) := (rfl)
+
 @[simp] theorem coe_neg (c : CoordSeqSpace B) :
     ((-c : CoordSeqSpace B) : ℕ → 𝕜) = -(c : ℕ → 𝕜) := (rfl)
+
 @[simp] theorem coe_sub (c d : CoordSeqSpace B) :
     ((c - d : CoordSeqSpace B) : ℕ → 𝕜) = (c : ℕ → 𝕜) - (d : ℕ → 𝕜) := (rfl)
+
 @[simp] theorem coe_nsmul (n : ℕ) (c : CoordSeqSpace B) :
     ((n • c : CoordSeqSpace B) : ℕ → 𝕜) = n • (c : ℕ → 𝕜) := (rfl)
+
 @[simp] theorem coe_zsmul (n : ℤ) (c : CoordSeqSpace B) :
     ((n • c : CoordSeqSpace B) : ℕ → 𝕜) = n • (c : ℕ → 𝕜) := (rfl)
+
 @[simp] theorem coe_smul (r : 𝕜) (c : CoordSeqSpace B) :
     ((r • c : CoordSeqSpace B) : ℕ → 𝕜) = r • (c : ℕ → 𝕜) := (rfl)
 

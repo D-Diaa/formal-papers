@@ -288,8 +288,11 @@ structure LinearizedPoly (K L : Type*) [Field K] [Field L] [Algebra K L] (σ : L
 variable {K L : Type*} [Field K] [Field L] [Algebra K L] {σ : L ≃ₐ[K] L}
 
 instance : Zero (LinearizedPoly K L σ) where zero := ⟨fun _ ↦ 0⟩
+
 instance : Add (LinearizedPoly K L σ) where add f g := ⟨fun k ↦ f.coeff k + g.coeff k⟩
+
 instance : Neg (LinearizedPoly K L σ) where neg f := ⟨fun k ↦ -f.coeff k⟩
+
 instance : Sub (LinearizedPoly K L σ) where sub f g := ⟨fun k ↦ f.coeff k - g.coeff k⟩
 
 /-- Coefficient of the zero $\sigma$-polynomial. -/
@@ -1266,6 +1269,7 @@ private lemma irreducible_gf4Poly : Irreducible gf4Poly := by
 
 private lemma gf4_char_two {F : Type*} [Field F] [Algebra (ZMod 2) F] : (1 : F) + 1 = 0 := by
   rw [← map_one (algebraMap (ZMod 2) F), ← map_add, show (1 : ZMod 2) + 1 = 0 from rfl, map_zero]
+
 private lemma gf4_self_add {F : Type*} [Field F] [Algebra (ZMod 2) F] (x : F) : x + x = 0 := by
   calc x + x = (1 + 1) * x := by ring
     _ = 0 := by rw [gf4_char_two, zero_mul]

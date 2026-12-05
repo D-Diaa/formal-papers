@@ -39,7 +39,9 @@ namespace Hardy
 /-! ### Private circle and Hardy helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
 
 private lemma diskFunction_sub_apply (x y : HardySpace) {w : ℂ} (hw : ‖w‖ < 1) :

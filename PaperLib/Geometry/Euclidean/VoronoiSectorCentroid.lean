@@ -89,6 +89,7 @@ private noncomputable def weightedCentroid (w : EuclideanSpace ℝ (Fin 2) → �
     EuclideanSpace ℝ (Fin 2) :=
   if ∫ q in A, w q ∂volume = 0 then s₀
   else (∫ q in A, w q ∂volume)⁻¹ • ∫ q in A, w q • q ∂volume
+
 private lemma weightedCentroid_def (w : EuclideanSpace ℝ (Fin 2) → ℝ)
     (A : Set (EuclideanSpace ℝ (Fin 2))) (s₀ : EuclideanSpace ℝ (Fin 2)) :
     weightedCentroid w A s₀ =
@@ -135,8 +136,10 @@ private noncomputable def affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ
   right_inv q := by simp [smul_smul, hρ.ne']
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
 private lemma affineHomothety_apply (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ) (w : E₂) :
     affineHomothety x₀ hρ w = x₀ + ρ • w := rfl
+
 private lemma volume_eq_smul_map_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ) :
     (volume : Measure E₂) =
       ENNReal.ofReal (ρ ^ 2) • Measure.map (affineHomothety x₀ hρ) volume := by
@@ -149,6 +152,7 @@ private lemma volume_eq_smul_map_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ :
     (measurePreserving_add_left volume x₀).measure_preimage hU.nullMeasurableSet, ← mul_assoc,
     ← ENNReal.ofReal_mul (sq_nonneg ρ), show ρ ^ 2 * (ρ⁻¹) ^ 2 = 1 by field_simp [hρ.ne'],
     ENNReal.ofReal_one, one_mul]
+
 private lemma annularSector_eq_image_affineHomothety (x₀ : E₂) {r_u ρ o θ : ℝ} (hρ : 0 < ρ) :
     annularSector x₀ 0 (r_u * ρ) o θ =
       (affineHomothety x₀ hρ) '' annularSector 0 0 r_u o θ := by
@@ -167,6 +171,7 @@ private lemma annularSector_eq_image_affineHomothety (x₀ : E₂) {r_u ρ o θ 
       nlinarith [hρ.le]
     · rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hρ.le, inner_smul_right, mul_assoc]
       exact mul_le_mul_of_nonneg_left hang hρ.le
+
 private lemma closedBall_eq_image_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ) :
     Metric.closedBall x₀ ρ = (affineHomothety x₀ hρ) '' Metric.closedBall 0 1 := by
   ext q
@@ -177,6 +182,7 @@ private lemma closedBall_eq_image_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ 
   · rw [smul_smul, mul_inv_cancel₀ hρ.ne', one_smul, add_sub_cancel]
   · subst h; rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hρ.le]
     nlinarith [hρ.le]
+
 private lemma setIntegral_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ) (A : Set E₂)
     (φ : E₂ → ℝ) :
     ∫ q in (affineHomothety x₀ hρ) '' A, ρ⁻¹ ^ 2 * φ (ρ⁻¹ • (q - x₀)) ∂volume =
@@ -189,6 +195,7 @@ private lemma setIntegral_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ
       fun w ↦ ρ⁻¹ ^ 2 * φ w := by ext w; simp [affineHomothety_apply, smul_smul, hρ.ne']
   rw [hcomp, integral_const_mul, ← mul_assoc,
     show ρ ^ 2 * ρ⁻¹ ^ 2 = 1 by field_simp [hρ.ne'], one_mul]
+
 private lemma integrableOn_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < ρ) {A : Set E₂}
     {φ : E₂ → ℝ} (hφ : IntegrableOn φ A volume) :
     IntegrableOn (fun q ↦ ρ⁻¹ ^ 2 * φ (ρ⁻¹ • (q - x₀)))
@@ -201,6 +208,7 @@ private lemma integrableOn_affineHomothety (x₀ : E₂) {ρ : ℝ} (hρ : 0 < �
       fun w ↦ ρ⁻¹ ^ 2 * φ w := by
     ext w; simp [Function.comp_apply, affineHomothety_apply, smul_smul, hρ.ne']
   exact hcomp ▸ hφ.const_mul (ρ⁻¹ ^ 2)
+
 private lemma integrableOn_closedBall_of_sector {φ : E₂ → ℝ} {α : ℝ} (hα : 0 < α)
     (hφ_sector : ∀ o θ : ℝ, 0 ≤ θ → θ ≤ Real.pi →
       α * θ ≤ ∫ w in annularSector 0 0 1 o θ, φ w ∂volume) :
@@ -217,12 +225,14 @@ private lemma integrableOn_closedBall_of_sector {φ : E₂ → ℝ} {α : ℝ} (
   · exact Or.inl (mem_annularSector_iff.mpr ⟨dist_nonneg, hdist1, by simpa using hinn⟩)
   · refine Or.inr (mem_annularSector_iff.mpr ⟨dist_nonneg, hdist1, ?_⟩)
     rw [Real.cos_pi_div_two, mul_zero, hunit_pi, inner_neg_left]; linarith
+
 private lemma setIntegral_subset_add_sdiff {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {A B : Set E₂} (hAB : A ⊆ B) (hA : MeasurableSet A) (hB : MeasurableSet B) {F : E₂ → E'}
     (hF : IntegrableOn F B volume) :
     ∫ q in B, F q ∂volume = (∫ q in A, F q ∂volume) + (∫ q in B \ A, F q ∂volume) := by
   rw [← setIntegral_union disjoint_sdiff_self_right (hB.diff hA) (hF.mono_set hAB)
     (hF.mono_set Set.sdiff_subset), Set.union_sdiff_cancel hAB]
+
 private lemma setIntegral_inter_add_sdiff {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {C : Set E₂} (hC : MeasurableSet C) (B : Set E₂) (hB : MeasurableSet B) {F : E₂ → E'}
     (hF : IntegrableOn F C volume) :
@@ -230,6 +240,7 @@ private lemma setIntegral_inter_add_sdiff {E' : Type*} [NormedAddCommGroup E'] [
   rw [Set.inter_comm B C, ← setIntegral_union
     (disjoint_sdiff_self_right.mono_left Set.inter_subset_right) (hC.diff hB)
     (hF.mono_set Set.inter_subset_left) (hF.mono_set Set.sdiff_subset), Set.inter_union_sdiff]
+
 private lemma unitSector_inner_integral_ge {φ : E₂ → ℝ} (hφ_nn : ∀ w, 0 ≤ φ w) {α : ℝ}
     (hα : 0 < α) (hφ_sector : ∀ o θ : ℝ, 0 ≤ θ → θ ≤ Real.pi →
       α * θ ≤ ∫ w in annularSector 0 0 1 o θ, φ w ∂volume)
@@ -268,6 +279,7 @@ private lemma unitSector_inner_integral_ge {φ : E₂ → ℝ} (hφ_nn : ∀ w, 
         (mul_le_mul_of_nonneg_right (min_le_right (1 / 2) (α / (4 * M_φ))) hθ0) hM_φ.le]
     exact h1.trans (h2.trans harea)
   linarith [hφ_sector o θ hθ0 hθπ]
+
 private lemma norm_setIntegral_smul_sub_le {S : Set E₂} (hS : MeasurableSet S) {w : E₂ → ℝ}
     (hw_int : IntegrableOn w S volume) (hw_nn : ∀ q ∈ S, 0 ≤ w q) {x₀ : E₂} {D : ℝ}
     (hdist : ∀ q ∈ S, ‖q - x₀‖ ≤ D) :
@@ -286,6 +298,7 @@ private lemma norm_setIntegral_smul_sub_le {S : Set E₂} (hS : MeasurableSet S)
   refine setIntegral_mono_on hint.norm (hw_int.const_mul D) hS fun q hq ↦ ?_
   rw [norm_smul, Real.norm_of_nonneg (hw_nn q hq), mul_comm]
   exact mul_le_mul_of_nonneg_right (hdist q hq) (hw_nn q hq)
+
 private lemma norm_weightedCentroid_sub_le_of_moment {C : Set E₂} (hC_meas : MeasurableSet C)
     {w : E₂ → ℝ} (hw_int : IntegrableOn w C volume) (hw_nn : ∀ q ∈ C, 0 ≤ w q)
     (hMC_pos : 0 < ∫ q in C, w q ∂volume) {x x_star : E₂} {R L : ℝ}
@@ -304,6 +317,7 @@ private lemma norm_weightedCentroid_sub_le_of_moment {C : Set E₂} (hC_meas : M
       inv_mul_cancel₀ hMC_pos.ne', one_smul]
   rwa [hsub, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hMC_pos.le), ← div_eq_inv_mul,
     div_le_iff₀ hMC_pos]
+
 private lemma bump_dominated_setIntegral_ge {S : Set E₂} (hS : MeasurableSet S) {ρ : ℝ}
     {x_star : E₂} {φ w : E₂ → ℝ} (hφ_meas : Measurable φ) (hφ_nn : ∀ z, 0 ≤ φ z)
     (hw_int : IntegrableOn w S volume)
@@ -734,6 +748,7 @@ end VoronoiCentroidBounds
 private lemma dist_planarPoint_sq_c (a b c d : ℝ) :
     dist (planarPoint a b) (planarPoint c d) ^ 2 = (a - c) ^ 2 + (b - d) ^ 2 := by
   simp [dist_sq_eq]
+
 private lemma diskWitness_dist_one : dist (planarPoint 0 0) (planarPoint 1 0) = 1 := by
   rw [← Real.sqrt_sq dist_nonneg, dist_planarPoint_sq_c]; norm_num
 

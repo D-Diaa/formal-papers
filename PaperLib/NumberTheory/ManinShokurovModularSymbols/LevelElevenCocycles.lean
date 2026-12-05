@@ -355,12 +355,16 @@ private def cocEval (φ : Gamma0 11 →* Multiplicative ℤ) (γ : Gamma0 11) : 
   Multiplicative.toAdd (φ γ)
 
 private lemma cocEval_one (φ : Gamma0 11 →* Multiplicative ℤ) : cocEval φ 1 = 0 := by simp [cocEval]
+
 private lemma cocEval_mul (φ : Gamma0 11 →* Multiplicative ℤ) (γ₁ γ₂ : Gamma0 11) :
     cocEval φ (γ₁ * γ₂) = cocEval φ γ₁ + cocEval φ γ₂ := by simp [cocEval]
+
 private lemma cocEval_inv (φ : Gamma0 11 →* Multiplicative ℤ) (γ : Gamma0 11) :
     cocEval φ γ⁻¹ = -cocEval φ γ := by simp [cocEval]
+
 private lemma cocEval_zpow (φ : Gamma0 11 →* Multiplicative ℤ) (γ : Gamma0 11) (n : ℤ) :
     cocEval φ (γ ^ n) = n * cocEval φ γ := by simp [cocEval]
+
 private lemma cocEval_pow (φ : Gamma0 11 →* Multiplicative ℤ) (γ : Gamma0 11) (n : ℕ) :
     cocEval φ (γ ^ n) = n * cocEval φ γ := by simp [cocEval]
 
@@ -569,12 +573,17 @@ private lemma fcVec_S (x : RightCosetSpace (Gamma0 11)) :
   pLineToFin12_S_act_add_eq_zero fcVec fcVec_S_aux x
 
 private def gamma0ElevenT0 : SL(2, ℤ) := ⟨!![1, 0; 11, 1], by decide⟩
+
 private def gamma0ElevenG2 : SL(2, ℤ) := ⟨!![-5, -1; 11, 2], by decide⟩
+
 private def gamma0ElevenG3 : SL(2, ℤ) := ⟨!![4, -1; -11, 3], by decide⟩
 
 private lemma gamma0ElevenT0_mem : gamma0ElevenT0 ∈ Gamma0 11 := by rw [mem_Gamma0_iff_dvd]; decide
+
 private lemma gamma0ElevenG2_mem : gamma0ElevenG2 ∈ Gamma0 11 := by rw [mem_Gamma0_iff_dvd]; decide
+
 private lemma gamma0ElevenG3_mem : gamma0ElevenG3 ∈ Gamma0 11 := by rw [mem_Gamma0_iff_dvd]; decide
+
 private lemma gamma0ElevenT_mem : (T : SL(2, ℤ)) ∈ Gamma0 11 := by
   rw [mem_Gamma0_iff_dvd]; simp [ModularGroup.T]
 

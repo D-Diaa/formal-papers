@@ -574,10 +574,13 @@ theorem IsStronglySignedAmphichiral.isSignedAmphichiral {L : SmoothLinkEmbedding
 
 /-- `f` realizes negative amphichirality on `L` (reverses every component). -/
 @[expose] def IsNegativeAmphichiralMap : Prop := IsSignedAmphichiralMap L (fun _ ↦ -1) f
+
 /-- `L` is negatively amphichiral. -/
 @[expose] def IsNegativeAmphichiral : Prop := IsSignedAmphichiral L (fun _ ↦ -1)
+
 /-- `L` is strongly negatively amphichiral. -/
 @[expose] def IsStronglyNegativeAmphichiral : Prop := IsStronglySignedAmphichiral L (fun _ ↦ -1)
+
 /-- `L` is weakly negatively amphichiral. -/
 @[expose] def IsWeaklyNegativeAmphichiral : Prop := IsWeaklySignedAmphichiral L (fun _ ↦ -1)
 
@@ -591,10 +594,13 @@ theorem IsStronglySignedAmphichiral.isSignedAmphichiral {L : SmoothLinkEmbedding
 
 /-- `f` realizes positive amphichirality on `L` (preserves every component). -/
 @[expose] def IsPositiveAmphichiralMap : Prop := IsSignedAmphichiralMap L (fun _ ↦ 1) f
+
 /-- `L` is positively amphichiral. -/
 @[expose] def IsPositiveAmphichiral : Prop := IsSignedAmphichiral L (fun _ ↦ 1)
+
 /-- `L` is strongly positively amphichiral. -/
 @[expose] def IsStronglyPositiveAmphichiral : Prop := IsStronglySignedAmphichiral L (fun _ ↦ 1)
+
 /-- `L` is weakly positively amphichiral. -/
 @[expose] def IsWeaklyPositiveAmphichiral : Prop := IsWeaklySignedAmphichiral L (fun _ ↦ 1)
 
@@ -624,10 +630,13 @@ variable (p q : ℕ) (L : SmoothLinkEmbedding (𝓡 3) S³ (p + q)) (f : DiffS³
 
 /-- `f` realizes `(p, q)`-amphichirality on `L`. -/
 @[expose] def IsPQAmphichiralMap : Prop := IsSignedAmphichiralMap L (pqSign p q) f
+
 /-- `L` is `(p, q)`-amphichiral. -/
 @[expose] def IsPQAmphichiral : Prop := IsSignedAmphichiral L (pqSign p q)
+
 /-- `L` is strongly `(p, q)`-amphichiral. -/
 @[expose] def IsStronglyPQAmphichiral : Prop := IsStronglySignedAmphichiral L (pqSign p q)
+
 /-- `L` is weakly `(p, q)`-amphichiral. -/
 @[expose] def IsWeaklyPQAmphichiral : Prop := IsWeaklySignedAmphichiral L (pqSign p q)
 
@@ -686,9 +695,11 @@ variable (K : _root_.TauCeti.SmoothCircleEmbedding (𝓡 3) S³) (f : DiffS³)
 /-- Smooth knot `K` is negatively amphichiral. -/
 @[expose] def IsNegativeAmphichiral : Prop :=
   PaperLib.KnotTheory.IsNegativeAmphichiral (SmoothLinkEmbedding.singleton K)
+
 /-- Smooth knot `K` is strongly negatively amphichiral. -/
 @[expose] def IsStronglyNegativeAmphichiral : Prop :=
   PaperLib.KnotTheory.IsStronglyNegativeAmphichiral (SmoothLinkEmbedding.singleton K)
+
 /-- Smooth knot `K` is weakly negatively amphichiral. -/
 @[expose] def IsWeaklyNegativeAmphichiral : Prop :=
   PaperLib.KnotTheory.IsWeaklyNegativeAmphichiral (SmoothLinkEmbedding.singleton K)
@@ -706,9 +717,11 @@ variable (K : _root_.TauCeti.SmoothCircleEmbedding (𝓡 3) S³) (f : DiffS³)
 /-- Smooth knot `K` is positively amphichiral. -/
 @[expose] def IsPositiveAmphichiral : Prop :=
   PaperLib.KnotTheory.IsPositiveAmphichiral (SmoothLinkEmbedding.singleton K)
+
 /-- Smooth knot `K` is strongly positively amphichiral. -/
 @[expose] def IsStronglyPositiveAmphichiral : Prop :=
   PaperLib.KnotTheory.IsStronglyPositiveAmphichiral (SmoothLinkEmbedding.singleton K)
+
 /-- Smooth knot `K` is weakly positively amphichiral. -/
 @[expose] def IsWeaklyPositiveAmphichiral : Prop :=
   PaperLib.KnotTheory.IsWeaklyPositiveAmphichiral (SmoothLinkEmbedding.singleton K)
@@ -881,11 +894,13 @@ section SeifertFiberedAndKeyChain
 
 /-- First coordinate circle `{(z₁, 0) ∈ S³}` in `S³ ⊂ ℂ × ℂ`. -/
 @[expose] def firstAxisCircleSet : Set S³ := {x | (complexProdToEuclideanFour.symm x).snd = 0}
+
 @[simp] theorem mem_firstAxisCircleSet_iff (x : S³) :
     x ∈ firstAxisCircleSet ↔ (complexProdToEuclideanFour.symm x).snd = 0 := Iff.rfl
 
 /-- Second coordinate circle `{(0, z₂) ∈ S³}` in `S³ ⊂ ℂ × ℂ`. -/
 @[expose] def secondAxisCircleSet : Set S³ := {x | (complexProdToEuclideanFour.symm x).fst = 0}
+
 @[simp] theorem mem_secondAxisCircleSet_iff (x : S³) :
     x ∈ secondAxisCircleSet ↔ (complexProdToEuclideanFour.symm x).fst = 0 := Iff.rfl
 
@@ -1159,6 +1174,7 @@ private theorem circleExp_two_pi_div_injective (n : ℕ) :
         exact hab (congrArg Fin.succ (circleExp_two_pi_div_injective n (Subtype.ext hc)))
 
 @[simp] theorem keyChainLink_zero (n : ℕ) : keyChainLink n 0 = unknot := rfl
+
 @[simp] theorem keyChainLink_succ (n : ℕ) (k : Fin n) :
     keyChainLink n k.succ = keyChainMeridianCircle (Circle.exp (2 * Real.pi * (k : ℝ) / n)) := rfl
 
@@ -1222,6 +1238,7 @@ open LaurentPolynomial
 
 /-- Symmetrized Alexander Laurent polynomial `T - 1 + T⁻¹` of the trefoil knot. -/
 @[expose] def trefoilAlexanderLaurent : LaurentPolynomial ℤ := T 1 - 1 + T (-1)
+
 /-- Symmetrized Alexander Laurent polynomial `-T + 3 - T⁻¹` of the figure-eight knot. -/
 @[expose] def figureEightAlexanderLaurent : LaurentPolynomial ℤ := -T 1 + 3 - T (-1)
 

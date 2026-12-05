@@ -46,6 +46,7 @@ private lemma cmd_mdiffAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [ChartedSpace H M] [IsManifold I ∞ M] {U : Set M} (hU : IsOpen U)
     {s : Π y : M, TangentSpace I y} (hs : CMDiff[U] ∞ (T% s)) {y : M} (hy : y ∈ U) :
     MDiffAt (T% s) y := ((hs y hy).contMDiffAt (hU.mem_nhds hy)).mdifferentiableAt (by simp)
+
 private lemma cmd_inner {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*}
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -65,71 +66,92 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The **shape operator** of `Φ : M → F` at `x : M` with respect to `N : M → F`. -/
 def surfaceShapeOp (Φ N : M → F) (x : M) : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
   immersionShapeOperator I 𝓘(ℝ, F) Φ x (N x)
+
 /-- The **mean curvature** $H(x) = \mathrm{tr}(S_x)$ of `Φ` with respect to `N`. -/
 def surfaceMeanCurvature (Φ N : M → F) (x : M) : ℝ :=
   LinearMap.trace ℝ (TangentSpace I x) (surfaceShapeOp I Φ N x)
+
 /-- The **Gauss curvature** $K(x) = \det(S_x)$ of `Φ` with respect to `N`. -/
 def surfaceGaussCurvature (Φ N : M → F) (x : M) : ℝ := (surfaceShapeOp I Φ N x).det
+
 /-- `x : M` is an **umbilic point** of `Φ` with respect to `N` if `S_x = κ • id`. -/
 def IsSurfaceUmbilicAt (Φ N : M → F) (x : M) : Prop :=
   ∃ κ : ℝ, surfaceShapeOp I Φ N x = κ • LinearMap.id
 variable {I}
 theorem surfaceShapeOp_def (Φ N : M → F) (x : M) :
     surfaceShapeOp I Φ N x = immersionShapeOperator I 𝓘(ℝ, F) Φ x (N x) := by rfl
+
 theorem surfaceMeanCurvature_def (Φ N : M → F) (x : M) : surfaceMeanCurvature I Φ N x =
     LinearMap.trace ℝ (TangentSpace I x) (surfaceShapeOp I Φ N x) := by rfl
+
 theorem surfaceGaussCurvature_def (Φ N : M → F) (x : M) :
     surfaceGaussCurvature I Φ N x = (surfaceShapeOp I Φ N x).det := by rfl
+
 @[simp, grind =] theorem isSurfaceUmbilicAt_iff {Φ N : M → F} {x : M} : IsSurfaceUmbilicAt
     I Φ N x ↔ ∃ κ : ℝ, surfaceShapeOp I Φ N x = κ • LinearMap.id := by rfl
+
 private lemma surfaceShapeOp_eq_symm (Φ N : M → F) (x : M) : surfaceShapeOp I Φ N x =
     immersionShapeOperator I 𝓘(ℝ, F) Φ x ((NormedSpace.fromTangentSpace (Φ x)).symm (N x)) := rfl
+
 @[simp] theorem surfaceShapeOp_zero (Φ : M → F) (x : M) : surfaceShapeOp I Φ 0 x = 0 := by
   rw [surfaceShapeOp_eq_symm, Pi.zero_apply, map_zero, immersionShapeOperator_zero]
+
 @[simp] theorem surfaceShapeOp_neg (Φ N : M → F) (x : M) :
     surfaceShapeOp I Φ (-N) x = -surfaceShapeOp I Φ N x := by
   simp only [surfaceShapeOp_eq_symm, Pi.neg_apply, map_neg, immersionShapeOperator_neg]
+
 theorem surfaceShapeOp_add (Φ N₁ N₂ : M → F) (x : M) : surfaceShapeOp I Φ (N₁ + N₂) x =
     surfaceShapeOp I Φ N₁ x + surfaceShapeOp I Φ N₂ x := by
   simp only [surfaceShapeOp_eq_symm, Pi.add_apply, map_add, immersionShapeOperator_add]
+
 theorem surfaceShapeOp_smul (Φ : M → F) (c : ℝ) (N : M → F) (x : M) :
     surfaceShapeOp I Φ (c • N) x = c • surfaceShapeOp I Φ N x := by
   simp only [surfaceShapeOp_eq_symm, Pi.smul_apply, map_smul, immersionShapeOperator_smul]
+
 @[simp] theorem surfaceMeanCurvature_zero (Φ : M → F) (x : M) :
     surfaceMeanCurvature I Φ 0 x = 0 := by simp [surfaceMeanCurvature_def]
+
 @[simp] theorem surfaceMeanCurvature_neg (Φ N : M → F) (x : M) :
     surfaceMeanCurvature I Φ (-N) x = -surfaceMeanCurvature I Φ N x := by
   simp [surfaceMeanCurvature_def]
+
 theorem surfaceMeanCurvature_smul (Φ : M → F) (c : ℝ) (N : M → F) (x : M) :
     surfaceMeanCurvature I Φ (c • N) x = c * surfaceMeanCurvature I Φ N x := by
   simp [surfaceMeanCurvature_def, surfaceShapeOp_smul, smul_eq_mul]
+
 @[simp] theorem surfaceGaussCurvature_neg (hdim : Module.finrank ℝ E = 2) (Φ N : M → F) (x : M) :
     surfaceGaussCurvature I Φ (-N) x = surfaceGaussCurvature I Φ N x := by
   rw [surfaceGaussCurvature_def, surfaceShapeOp_neg, ← neg_one_smul ℝ, LinearMap.det_smul,
     TauCeti.finrank_tangentSpace, hdim]; simp [surfaceGaussCurvature_def]
+
 theorem IsSurfaceUmbilicAt.neg {Φ N : M → F} {x : M} (h : IsSurfaceUmbilicAt I Φ N x) :
     IsSurfaceUmbilicAt I Φ (-N) x :=
   let ⟨κ, hκ⟩ := h; ⟨-κ, by rw [surfaceShapeOp_neg, hκ, neg_smul]⟩
+
 /-- The surface shape operator `surfaceShapeOp I Φ N x` is symmetric on `T_x M`. -/
 theorem isSymmetric_surfaceShapeOp (Φ N : M → F) (x : M) :
     (surfaceShapeOp I Φ N x).IsSymmetric := fun u w ↦ by
   by_cases hΦ : ContMDiffAt I 𝓘(ℝ, F) 2 Φ x
   · exact inner_immersionShapeOperator_comm hΦ _ u w
   · rw [surfaceShapeOp_eq_symm, immersionShapeOperator_of_not_contMDiffAt hΦ]; simp
+
 /-- Riesz-duality formula for `surfaceShapeOp` when `Φ` is `C²` at `x`. -/
 theorem inner_surfaceShapeOp_apply {Φ : M → F} {x : M} (hΦ : ContMDiffAt I 𝓘(ℝ, F) 2 Φ x)
     (N : M → F) (u w : TangentSpace I x) : inner ℝ (surfaceShapeOp I Φ N x u) w =
     inner ℝ (manifoldSecondFundamentalForm I 𝓘(ℝ, F) Φ x u w) (N x) :=
   inner_immersionShapeOperator_apply hΦ (N x) u w
+
 private lemma orthonormal_two_of_ne {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     {a b : V} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (hab : inner ℝ a b = 0) : Orthonormal ℝ ![a, b] :=
   ⟨fun i ↦ by fin_cases i <;> assumption, fun i j hij ↦ by fin_cases i <;> fin_cases j <;>
     first | exact absurd rfl hij | exact hab | exact (real_inner_comm a b).trans hab⟩
+
 private noncomputable def orthonormalBasisOfPair {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] (hdim : Module.finrank ℝ V = 2)
     {u v : V} (huv : Orthonormal ℝ ![u, v]) : OrthonormalBasis (Fin 2) ℝ V :=
   (basisOfOrthonormalOfCardEqFinrank huv (by rw [Fintype.card_fin, hdim])).toOrthonormalBasis
     (by rw [coe_basisOfOrthonormalOfCardEqFinrank]; exact huv)
+
 private lemma repr_of_orthonormal_two {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] (hdim : Module.finrank ℝ V = 2)
     {u v : V} (huv : Orthonormal ℝ ![u, v]) (w : V) : w = inner ℝ w u • u + inner ℝ w v • v := by
@@ -137,11 +159,13 @@ private lemma repr_of_orthonormal_two {V : Type*} [NormedAddCommGroup V]
   have h01 : b 0 = u ∧ b 1 = v := by simp [b, orthonormalBasisOfPair]
   conv_lhs => rw [← b.sum_repr' w, Fin.sum_univ_two]
   rw [h01.1, h01.2, real_inner_comm w u, real_inner_comm w v]
+
 private lemma stdOrthonormalPairOfFinrankTwo (V : Type*) [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (hdim : Module.finrank ℝ V = 2) :
     ∃ u v : V, Orthonormal ℝ ![u, v] := let b := (stdOrthonormalBasis ℝ V).reindex (finCongr hdim)
   ⟨b 0, b 1, orthonormal_two_of_ne (b.orthonormal.1 0) (b.orthonormal.1 1)
     (b.orthonormal.2 (by decide))⟩
+
 /-- In dimension `2`, `H(x) = ⟪S_x u, u⟫ + ⟪S_x v, v⟫` for any orthonormal pair `u, v`. -/
 theorem surfaceMeanCurvature_eq_add_of_orthonormal (hdim : Module.finrank ℝ E = 2) (Φ N : M → F)
     (x : M) {u v : TangentSpace I x} (huv : Orthonormal ℝ ![u, v]) :
@@ -151,6 +175,7 @@ theorem surfaceMeanCurvature_eq_add_of_orthonormal (hdim : Module.finrank ℝ E 
   have h01 : b 0 = u ∧ b 1 = v := by simp [b, orthonormalBasisOfPair]
   rw [surfaceMeanCurvature_def, (surfaceShapeOp I Φ N x).trace_eq_sum_inner b, Fin.sum_univ_two,
     h01.1, h01.2, real_inner_comm _ u, real_inner_comm _ v]
+
 /-- In dimension `2`, `K(x) = ⟪S_x u, u⟫ * ⟪S_x v, v⟫ - ⟪S_x u, v⟫ ^ 2` for orthonormal `u, v`. -/
 theorem surfaceGaussCurvature_eq_of_orthonormal (hdim : Module.finrank ℝ E = 2) (Φ N : M → F)
     (x : M) {u v : TangentSpace I x} (huv : Orthonormal ℝ ![u, v]) :
@@ -163,6 +188,7 @@ theorem surfaceGaussCurvature_eq_of_orthonormal (hdim : Module.finrank ℝ E = 2
     OrthonormalBasis.repr_apply_apply, h01.1, h01.2]
   rw [real_inner_comm _ u, real_inner_comm _ v, ← isSymmetric_surfaceShapeOp Φ N x u v,
     real_inner_comm (surfaceShapeOp I Φ N x u) v, sq]
+
 /-- **Umbilic discriminant inequality**: on a `2`-dimensional surface, `4 * K(x) ≤ H(x) ^ 2`. -/
 theorem four_mul_surfaceGaussCurvature_le_sq_surfaceMeanCurvature (hdim : Module.finrank ℝ E = 2)
     (Φ N : M → F) (x : M) : 4 * surfaceGaussCurvature I Φ N x ≤
@@ -173,6 +199,7 @@ theorem four_mul_surfaceGaussCurvature_le_sq_surfaceMeanCurvature (hdim : Module
     surfaceMeanCurvature_eq_add_of_orthonormal hdim Φ N x huv]
   nlinarith [sq_nonneg (inner ℝ (surfaceShapeOp I Φ N x u) u -
     inner ℝ (surfaceShapeOp I Φ N x v) v), sq_nonneg (inner ℝ (surfaceShapeOp I Φ N x u) v)]
+
 /-- **Umbilic characterization via discriminant**: `x` is umbilic iff `4 * K(x) = H(x) ^ 2`. -/
 theorem isSurfaceUmbilicAt_iff_discriminant_eq_zero (hdim : Module.finrank ℝ E = 2)
     (Φ N : M → F) (x : M) : IsSurfaceUmbilicAt I Φ N x ↔
@@ -212,6 +239,7 @@ theorem IsUnitNormalField.contMDiff_ambient {Φ N : M → F}
     F → Type _)) (s := N) x).mp (hN.contMDiff (φ := Φc) x)).congr_of_eventuallyEq
     (Eventually.of_forall fun y ↦ by simp [trivializationAt,
       FiberBundle.pullback_trivializationAt', Trivialization.pullback_apply])
+
 /-- Differentiating `‖N‖ = 1` gives `⟪mvfderiv I N x u, N x⟫ = 0`. -/
 theorem inner_mvfderiv_unitNormal_self_eq_zero {Φ N : M → F}
     (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) (x : M) (u : TangentSpace I x) :
@@ -224,6 +252,7 @@ theorem inner_mvfderiv_unitNormal_self_eq_zero {Φ N : M → F}
     rw [mvfderiv_const, zero_apply, TauCeti.mvfderiv_inner_apply hNd hNd u,
       real_inner_comm _ (N x)] at h0; linarith
   · rw [mvfderiv, mfderiv_zero_of_not_mdifferentiableAt hNd]; simp
+
 /-- Orthogonality of a unit normal field gives `⟪N x, mvfderiv I Φ x u⟫ = 0`. -/
 theorem inner_unitNormal_mvfderiv_eq_zero {Φ N : M → F} (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N)
     (x : M) (u : TangentSpace I x) : inner ℝ (N x) (mvfderiv I Φ x u) = 0 := by
@@ -233,6 +262,7 @@ theorem inner_unitNormal_mvfderiv_eq_zero {Φ N : M → F} (hN : IsUnitNormalFie
   rw [inner_tangentSpace_vectorSpace, NormedSpace.fromTangentSpace_apply,
     ContinuousLinearEquiv.apply_symm_apply, ← mvfderiv_apply_eq_mfderiv_apply] at h0
   exact (real_inner_comm _ _).trans h0
+
 private lemma mdifferentiableAt_pullback_vectorSpace_iff {K : Type*} [FunLike K M F]
     [ContinuousMapClass K M F] (Φ : K) {x : M} (s : Π y : M, TangentSpace 𝓘(ℝ, F) (Φ y)) :
     MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F (E := (Φ : M → F) *ᵖ
@@ -243,6 +273,7 @@ private lemma mdifferentiableAt_pullback_vectorSpace_iff {K : Type*} [FunLike K 
   refine ⟨fun h ↦ h.congr_of_eventuallyEq ?_, fun h ↦ h.congr_of_eventuallyEq ?_⟩ <;>
     exact Eventually.of_forall fun y ↦ by simp [trivializationAt,
       FiberBundle.pullback_trivializationAt', Trivialization.pullback_apply]; rfl
+
 private lemma fromTangentSpace_pullbackCovDeriv_model_space [FiniteDimensional ℝ F] {K : Type*}
     [FunLike K M F] [ContinuousMapClass K M F] (Φ : K) {x : M}
     (hΦd : MDifferentiableAt I 𝓘(ℝ, F) Φ x) (s : Π y : M, TangentSpace 𝓘(ℝ, F) (Φ y))
@@ -259,6 +290,7 @@ private lemma fromTangentSpace_pullbackCovDeriv_model_space [FiniteDimensional �
     simp only [e, TangentBundle.continuousLinearMapAt_model_space]; rfl
   simp only [h_eq] at hclm; rw [christoffelMap_leviCivita_model_space (Φ x), zero_apply,
     zero_apply, add_zero] at hclm; rwa [← h_eq x _, pullbackCovDeriv_def]
+
 private lemma orthogonal_eq_inner_smul_unitNormal
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [FiniteDimensional ℝ F] {Φ N : M → F}
     (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ) (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N)
@@ -309,6 +341,7 @@ theorem mvfderiv_unitNormal_eq_neg_surfaceShapeOp {Φ N : M → F}
   change mvfderiv I N x u = -NormedSpace.fromTangentSpace (Φ x)
     (mfderiv I 𝓘(ℝ, F) Φ x (surfaceShapeOp I Φ N x u)) at hwein
   rwa [← mvfderiv_apply_eq_mfderiv_apply] at hwein
+
 /-- Scalar **Euclidean Weingarten formula**: `⟪dN_x u, dΦ_x v⟫ = -⟪S_x u, v⟫`. -/
 theorem inner_mvfderiv_unitNormal_mvfderiv {Φ N : M → F}
     (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ) (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N)
@@ -319,6 +352,7 @@ theorem inner_mvfderiv_unitNormal_mvfderiv {Φ N : M → F}
     ← NormedSpace.fromTangentSpace_apply (Φ x) (mfderiv I 𝓘(ℝ, F) Φ x (surfaceShapeOp I Φ N x u)),
     ← NormedSpace.fromTangentSpace_apply (Φ x) (mfderiv I 𝓘(ℝ, F) Φ x v),
     ← inner_tangentSpace_vectorSpace, hΦ.isIsometricImmersion.inner_mfderiv]
+
 /-- **Euclidean Gauss formula**: `d(dΦ(W))_x u = dΦ_x(∇_u W) + ⟪S_x u, W x⟫ • N x`. -/
 theorem euclidean_gauss_formula {Φ N : M → F} (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ)
     (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) {W : Π y : M, TangentSpace I y} {x : M}
@@ -352,6 +386,7 @@ private lemma contMDiffOn_surfaceShapeOp_apply (Φm : C^∞⟮I, M; 𝓘(ℝ, F)
     CMDiff[U] ∞ (T% (fun y ↦ surfaceShapeOp I Φm N y (X y))) :=
   contMDiffOn_immersionShapeOperator_apply hΦ.isIsometricImmersion hU
     (hN.contMDiff (φ := Φm)).contMDiffOn hX
+
 private lemma inner_covDerivSecondFundamentalForm_unitNormal (Φm : C^∞⟮I, M; 𝓘(ℝ, F), F⟯)
     {N : M → F} (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φm)
     (hN : IsUnitNormalField I 𝓘(ℝ, F) Φm N) {U : Set M} (hU : IsOpen U) {x : M} (hx : x ∈ U)
@@ -408,6 +443,7 @@ private lemma inner_covDerivSecondFundamentalForm_unitNormal (Φm : C^∞⟮I, M
     show (NormedSpace.fromTangentSpace (Φm x)).symm (N x) = Nx from rfl,
     hpb_sII, hshape, hshape, inner_sub_left]
   ring
+
 /-- **Euclidean Codazzi equation**: `(∇_X (S Y) - S(∇_X Y))_x = (∇_Y (S X) - S(∇_Y X))_x`. -/
 theorem euclidean_codazzi_equation {Φ N : M → F} (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ)
     (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) {U : Set M} (hU : IsOpen U) {x : M} (hx : x ∈ U)
@@ -431,6 +467,7 @@ theorem euclidean_codazzi_equation {Φ N : M → F} (hΦ : IsHypersurfaceImmersi
     hSY ((hZ_cmd x).mdifferentiableAt (by simp))).symm.trans (hcod.trans
       (inner_covDerivSecondFundamentalForm_unitNormal Φm hΦ hN hU hx Y hX hZ_cmd.contMDiffOn hSX
         ((hZ_cmd x).mdifferentiableAt (by simp))))
+
 /-- **Two-dimensional Theorema Egregium**: for orthonormal `u, v`, `⟪R_x(u, v) v, u⟫ = K(x)`. -/
 theorem surfaceGaussCurvature_eq_inner_curvatureTensor (hdim : Module.finrank ℝ E = 2)
     {Φ N : M → F} (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ)
@@ -453,6 +490,7 @@ theorem surfaceGaussCurvature_eq_inner_curvatureTensor (hdim : Module.finrank �
     show ‖Nx‖ = 1 from hN.norm_eq_one x, one_pow, mul_one,
     surfaceGaussCurvature_eq_of_orthonormal hdim Φ N x huv]
   rw [← (isSymmetric_surfaceShapeOp Φ N x u v).trans (real_inner_comm _ _)]; ring
+
 /-- Sectional curvature equals Gauss curvature on a `2`-dimensional surface in Euclidean space. -/
 theorem sectionalCurvature_eq_surfaceGaussCurvature (hdim : Module.finrank ℝ E = 2) {Φ N : M → F}
     (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ) (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) (x : M)
@@ -485,18 +523,21 @@ private lemma contMDiffOn_surfaceCurvatures_local (hdim : Module.finrank ℝ E =
     surfaceMeanCurvature_eq_add_of_orthonormal hdim Φ N y (hp y hy),
     (((hs 0 0).mul (hs 1 1)).sub ((hs 0 1).pow 2)).congr fun y hy ↦
       surfaceGaussCurvature_eq_of_orthonormal hdim Φ N y (hp y hy)⟩
+
 /-- On a `2`-dimensional surface immersed in Euclidean space, the mean curvature `H` is `C^∞`. -/
 theorem contMDiff_surfaceMeanCurvature (hdim : Module.finrank ℝ E = 2) {Φ N : M → F}
     (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ) (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) :
     ContMDiff I 𝓘(ℝ) ∞ (surfaceMeanCurvature I Φ N) := fun x₀ ↦
   let ⟨_, hU, hx₀, hH, _⟩ := contMDiffOn_surfaceCurvatures_local hdim hΦ hN x₀
   (hH x₀ hx₀).contMDiffAt (hU.mem_nhds hx₀)
+
 /-- On a `2`-dimensional surface immersed in Euclidean space, the Gauss curvature `K` is `C^∞`. -/
 theorem contMDiff_surfaceGaussCurvature (hdim : Module.finrank ℝ E = 2) {Φ N : M → F}
     (hΦ : IsHypersurfaceImmersion I 𝓘(ℝ, F) Φ) (hN : IsUnitNormalField I 𝓘(ℝ, F) Φ N) :
     ContMDiff I 𝓘(ℝ) ∞ (surfaceGaussCurvature I Φ N) := fun x₀ ↦
   let ⟨_, hU, hx₀, _, hK⟩ := contMDiffOn_surfaceCurvatures_local hdim hΦ hN x₀
   (hK x₀ hx₀).contMDiffAt (hU.mem_nhds hx₀)
+
 private lemma surfaceShapeOp_comp_sub_eig (hdim : Module.finrank ℝ E = 2) (Φ N : M → F) (x : M)
     {κ₁ κ₂ : ℝ} (hsum : κ₁ + κ₂ = surfaceMeanCurvature I Φ N x)
     (hprod : κ₁ * κ₂ = surfaceGaussCurvature I Φ N x) (w : TangentSpace I x) :
@@ -519,6 +560,7 @@ private lemma surfaceShapeOp_comp_sub_eig (hdim : Module.finrank ℝ E = 2) (Φ 
   have hquad : S (S w) + (κ₁ * κ₂) • w = (κ₁ + κ₂) • S w := by
     rw [hSw, map_add, map_smul, map_smul, hSu, hSv, hw, ← hH, ← hK]; module
   rw [map_sub, map_smul, eq_sub_of_add_eq hquad]; module
+
 /-- **Local smooth orthonormal principal frame**: away from any umbilic `x₀`, there exist an
 open neighborhood `U`, `C^∞` principal curvatures `κ₁ < κ₂`, and a `C^∞` orthonormal frame
 `(e₁, e₂)` on `U` diagonalizing `surfaceShapeOp`. -/
@@ -633,6 +675,7 @@ private lemma inner_leviCivitaConnection_frame_eq_zero {U : Set M} (hU : IsOpen 
     (FiberBundle.extend E v) (cmd_mdiffAt hU hs hy) (cmd_mdiffAt hU hs hy); dsimp only at hm
   rw [h1.mvfderiv_eq, mvfderiv_const, zero_apply, FiberBundle.extend_apply_self,
     real_inner_comm (s y) _] at hm; linarith
+
 /-- **Frame connection equation (first vector)**: `∇_v e₁ = ⟪∇_v e₁, e₂⟫ • e₂`. -/
 theorem leviCivitaConnection_orthonormal_frame_fst (hdim : Module.finrank ℝ E = 2) {U : Set M}
     (hU : IsOpen U) {e₁ e₂ : Π y : M, TangentSpace I y} (he₁ : CMDiff[U] ∞ (T% e₁))
@@ -643,6 +686,7 @@ theorem leviCivitaConnection_orthonormal_frame_fst (hdim : Module.finrank ℝ E 
     (horth y hy) (leviCivitaConnection I M e₁ y v)]
   rw [real_inner_comm (e₁ y) _, inner_leviCivitaConnection_frame_eq_zero hU he₁
     (fun z hz ↦ by simpa using (horth z hz).1 0) hy v, zero_smul, zero_add]
+
 /-- **Frame connection equation (second vector)**: `∇_v e₂ = -⟪∇_v e₁, e₂⟫ • e₁`. -/
 theorem leviCivitaConnection_orthonormal_frame_snd (hdim : Module.finrank ℝ E = 2) {U : Set M}
     (hU : IsOpen U) {e₁ e₂ : Π y : M, TangentSpace I y} (he₁ : CMDiff[U] ∞ (T% e₁))
@@ -661,6 +705,7 @@ theorem leviCivitaConnection_orthonormal_frame_snd (hdim : Module.finrank ℝ E 
       (fun z hz ↦ by simpa using (horth z hz).1 1) hy v, zero_smul, add_zero,
     real_inner_comm (e₁ y) _, show inner ℝ (e₁ y) (leviCivitaConnection I M e₂ y v) =
       -inner ℝ (leviCivitaConnection I M e₁ y v) (e₂ y) by linarith]
+
 /-- **Frame Lie-bracket identity**: `[e₁, e₂]_y = -⟪∇_{e₁} e₁, e₂⟫ e₁ - ⟪∇_{e₂} e₁, e₂⟫ e₂`. -/
 theorem mlieBracket_orthonormal_frame (hdim : Module.finrank ℝ E = 2) {U : Set M} (hU : IsOpen U)
     {e₁ e₂ : Π y : M, TangentSpace I y} (he₁ : CMDiff[U] ∞ (T% e₁)) (he₂ : CMDiff[U] ∞ (T% e₂))
@@ -680,6 +725,7 @@ local notation "Euc[" d "]" => EuclideanSpace ℝ (Fin d)
 local notation "sphereCoe" => ((↑) : Metric.sphere (0 : Euc[3]) 1 → Euc[3])
 local instance instFactFinrankSphereThree : Fact (Module.finrank ℝ Euc[3] = 2 + 1) :=
   ⟨finrank_euclideanSpace_fin⟩
+
 private lemma isUnitNormalField_of_euc {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] {Φ N : M → Euc[3]} (hΦc : ContMDiff I 𝓘(ℝ, Euc[3]) ∞ Φ)
@@ -701,6 +747,7 @@ private lemma isUnitNormalField_of_euc {E : Type*} [NormedAddCommGroup E] [Norme
       ((NormedSpace.fromTangentSpace (Φm x)).symm (N x)) = 0
     rw [inner_tangentSpace_vectorSpace, NormedSpace.fromTangentSpace_apply,
       ContinuousLinearEquiv.apply_symm_apply, ← mvfderiv_apply_eq_mfderiv_apply]; exact horth x u
+
 /-- The coordinate plane `Euc[2] → Euc[3]` is a hypersurface immersion. -/
 theorem isHypersurfaceImmersion_plane : IsHypersurfaceImmersion 𝓘(ℝ, Euc[2]) 𝓘(ℝ, Euc[3])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) := by
@@ -709,6 +756,7 @@ theorem isHypersurfaceImmersion_plane : IsHypersurfaceImmersion 𝓘(ℝ, Euc[2]
   exact isHypersurfaceImmersion_iff.mpr ⟨by simpa only [← heq] using
     (isIsometricEmbedding_euclideanSpaceIncl (by decide : 2 ≤ 3)).isIsometricImmersion,
     by simp⟩
+
 /-- The upward normal `u ↦ !₂[0, 0, 1]` is a smooth unit normal field along `Euc[2] → Euc[3]`. -/
 theorem isUnitNormalField_plane : IsUnitNormalField 𝓘(ℝ, Euc[2]) 𝓘(ℝ, Euc[3])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) (fun _ ↦ !₂[0, 0, 1]) := by
@@ -721,6 +769,7 @@ theorem isUnitNormalField_plane : IsUnitNormalField 𝓘(ℝ, Euc[2]) 𝓘(ℝ, 
   change inner ℝ (mvfderiv 𝓘(ℝ, Euc[2]) Φ x u) (!₂[0, 0, 1] : Euc[3]) = 0
   rw [mvfderiv_eq_fderiv_apply, show Φ = L from rfl, L.hasFDerivAt.fderiv,
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_three]; simp [L, Φ]
+
 /-- The shape operator of `Euc[2] → Euc[3]` is identically zero. -/
 theorem surfaceShapeOp_plane (x : Euc[2]) : surfaceShapeOp 𝓘(ℝ, Euc[2])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) (fun _ ↦ !₂[0, 0, 1]) x = 0 := by
@@ -730,26 +779,32 @@ theorem surfaceShapeOp_plane (x : Euc[2]) : surfaceShapeOp 𝓘(ℝ, Euc[2])
   rw [mvfderiv_const, zero_apply, zero_eq_neg] at hw
   refine isHypersurfaceImmersion_plane.isIsometricImmersion.mfderiv_injective x ?_
   rw [LinearMap.zero_apply, map_zero, ← mvfderiv_apply_eq_mfderiv_apply]; exact hw
+
 theorem surfaceMeanCurvature_plane (x : Euc[2]) : surfaceMeanCurvature 𝓘(ℝ, Euc[2])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) (fun _ ↦ !₂[0, 0, 1]) x = 0 := by
   simp [surfaceMeanCurvature_def, surfaceShapeOp_plane x]
+
 theorem surfaceGaussCurvature_plane (x : Euc[2]) : surfaceGaussCurvature 𝓘(ℝ, Euc[2])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) (fun _ ↦ !₂[0, 0, 1]) x = 0 := by
   simp [surfaceGaussCurvature_def, surfaceShapeOp_plane x, TauCeti.finrank_tangentSpace]
+
 theorem isSurfaceUmbilicAt_plane (x : Euc[2]) : IsSurfaceUmbilicAt 𝓘(ℝ, Euc[2])
     (fun u : Euc[2] ↦ (!₂[u 0, u 1, 0] : Euc[3])) (fun _ ↦ !₂[0, 0, 1]) x :=
   ⟨0, by simp [surfaceShapeOp_plane x]⟩
+
 /-- The unit `2`-sphere inclusion `Metric.sphere (0 : Euc[3]) 1 → Euc[3]` is an immersion. -/
 theorem isHypersurfaceImmersion_sphere_two :
     IsHypersurfaceImmersion (𝓡 2) 𝓘(ℝ, Euc[3]) sphereCoe := isHypersurfaceImmersion_iff.mpr
   ⟨(isIsometricEmbedding_coe_sphere_euclideanSpace 2).isIsometricImmersion.of_le le_top,
     by simp⟩
+
 /-- Outward radial `Subtype.val` is a smooth unit normal field on the unit `2`-sphere. -/
 theorem isUnitNormalField_sphere_two :
     IsUnitNormalField (𝓡 2) 𝓘(ℝ, Euc[3]) sphereCoe sphereCoe :=
   isUnitNormalField_of_euc (contMDiff_coe_sphere.of_le le_top) contDiff_id (fun _ ↦ rfl)
     (fun x ↦ mem_sphere_zero_iff_norm.mp x.2)
     fun x u ↦ (real_inner_comm _ _).trans (TauCeti.inner_coe_mvfderiv_subtypeVal_sphere x u)
+
 /-- The shape operator of the unit `2`-sphere with outward normal is `-LinearMap.id`. -/
 theorem surfaceShapeOp_sphere_two (x : Metric.sphere (0 : Euc[3]) 1) :
     surfaceShapeOp (𝓡 2) sphereCoe sphereCoe x = -LinearMap.id := by
@@ -758,15 +813,18 @@ theorem surfaceShapeOp_sphere_two (x : Metric.sphere (0 : Euc[3]) 1) :
     isHypersurfaceImmersion_sphere_two isUnitNormalField_sphere_two x u
   rw [← map_neg (mvfderiv (𝓡 2) sphereCoe x)] at hw
   exact neg_eq_iff_eq_neg.mp (_root_.injective_mvfderiv_subtypeVal_sphere x hw).symm
+
 theorem surfaceMeanCurvature_sphere_two (x : Metric.sphere (0 : Euc[3]) 1) :
     surfaceMeanCurvature (𝓡 2) sphereCoe sphereCoe x = -2 := by
   rw [surfaceMeanCurvature_def, surfaceShapeOp_sphere_two x, map_neg, LinearMap.trace_id]
   simp [TauCeti.finrank_tangentSpace]
+
 theorem surfaceGaussCurvature_sphere_two (x : Metric.sphere (0 : Euc[3]) 1) :
     surfaceGaussCurvature (𝓡 2) sphereCoe sphereCoe x = 1 := by
   rw [surfaceGaussCurvature_def, surfaceShapeOp_sphere_two x, ← neg_one_smul ℝ,
     LinearMap.det_smul, LinearMap.det_id, TauCeti.finrank_tangentSpace,
     finrank_euclideanSpace_fin]; norm_num
+
 theorem isSurfaceUmbilicAt_sphere_two (x : Metric.sphere (0 : Euc[3]) 1) :
     IsSurfaceUmbilicAt (𝓡 2) sphereCoe sphereCoe x := ⟨-1, by simp [surfaceShapeOp_sphere_two x]⟩
 end Witnesses

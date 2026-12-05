@@ -49,24 +49,30 @@ variable {V : Type u}
 def traceRel (Γ : SimpleGraph V) (u v : FreeMonoid V) : Prop :=
   ∃ x y : V, Γ.Adj x y ∧ u = FreeMonoid.of x * FreeMonoid.of y ∧
     v = FreeMonoid.of y * FreeMonoid.of x
+
 theorem traceRel_def (Γ : SimpleGraph V) (u v : FreeMonoid V) :
     traceRel Γ u v = (∃ x y : V, Γ.Adj x y ∧ u = FreeMonoid.of x * FreeMonoid.of y ∧
       v = FreeMonoid.of y * FreeMonoid.of x) := rfl
+
 @[simp, grind =] theorem traceRel_iff {Γ : SimpleGraph V} {u v : FreeMonoid V} :
     traceRel Γ u v ↔ ∃ x y : V, Γ.Adj x y ∧ u = FreeMonoid.of x * FreeMonoid.of y ∧
       v = FreeMonoid.of y * FreeMonoid.of x := Iff.rfl
+
 /-- Symmetry of `SimpleGraph.traceRel`. -/
 theorem traceRel_symm {Γ : SimpleGraph V} {u v : FreeMonoid V} (h : traceRel Γ u v) :
     traceRel Γ v u := let ⟨x, y, hadj, hu, hv⟩ := h; ⟨y, x, hadj.symm, hv, hu⟩
+
 /-- On the edgeless graph `⊥`, `traceRel ⊥` is empty. -/
 theorem traceRel_bot (u v : FreeMonoid V) : ¬ traceRel (⊥ : SimpleGraph V) u v :=
   fun ⟨_, _, h, _, _⟩ ↦ h
+
 /-- Symmetry of one-step rewriting under `SimpleGraph.traceRel`. -/
 theorem rewriteStep_traceRel_symm {Γ : SimpleGraph V} {u v : FreeMonoid V}
     (h : PaperLib.FreeMonoid.RewriteStep (traceRel Γ) u v) :
     PaperLib.FreeMonoid.RewriteStep (traceRel Γ) v u := by
   rcases PaperLib.FreeMonoid.rewriteStep_iff.mp h with ⟨p, q, l, r, hlr, hu, hv⟩
   exact PaperLib.FreeMonoid.rewriteStep_iff.mpr ⟨p, q, r, l, traceRel_symm hlr, hv, hu⟩
+
 private lemma rewritesTo_traceRel_symm {Γ : SimpleGraph V} {u v : FreeMonoid V}
     (h : PaperLib.FreeMonoid.RewritesTo (traceRel Γ) u v) :
     PaperLib.FreeMonoid.RewritesTo (traceRel Γ) v u := by
@@ -75,6 +81,7 @@ private lemma rewritesTo_traceRel_symm {Γ : SimpleGraph V} {u v : FreeMonoid V}
   | refl => exact .refl
   | tail _ hstep ih =>
     exact (Relation.ReflTransGen.single (rewriteStep_traceRel_symm hstep)).trans ih
+
 /-- Because `traceRel Γ` is symmetric, Thue equivalence coincides with multi-step rewriting. -/
 theorem thueEquiv_traceRel_iff_rewritesTo {Γ : SimpleGraph V} {u v : FreeMonoid V} :
     PaperLib.FreeMonoid.ThueEquiv (traceRel Γ) u v ↔
@@ -99,20 +106,28 @@ section Basic
 variable {V : Type u} (Γ : SimpleGraph V)
 
 theorem def_eq : TraceMonoid Γ = PresentedMonoid (traceRel Γ) := rfl
+
 /-- Monoid structure on `SimpleGraph.TraceMonoid Γ`. -/
 instance instMonoid : Monoid (TraceMonoid Γ) :=
   inferInstanceAs <| Monoid (PresentedMonoid (traceRel Γ))
+
 /-- The canonical quotient monoid homomorphism `FreeMonoid V →* TraceMonoid Γ`. -/
 def mk : FreeMonoid V →* TraceMonoid Γ := PresentedMonoid.mk (traceRel Γ)
+
 theorem mk_def : mk Γ = PresentedMonoid.mk (traceRel Γ) := rfl
+
 /-- The canonical generator map `V → TraceMonoid Γ`. -/
 def of (x : V) : TraceMonoid Γ := mk Γ (FreeMonoid.of x)
+
 theorem of_def (x : V) : of Γ x = mk Γ (FreeMonoid.of x) := rfl
+
 @[simp, grind =] theorem mk_of (x : V) : mk Γ (FreeMonoid.of x) = of Γ x := rfl
+
 /-- Induction principle for `SimpleGraph.TraceMonoid Γ` along `TraceMonoid.mk Γ`. -/
 @[elab_as_elim, induction_eliminator]
 protected theorem inductionOn {C : TraceMonoid Γ → Prop} (m : TraceMonoid Γ)
     (h : ∀ w : FreeMonoid V, C (mk Γ w)) : C m := PresentedMonoid.inductionOn m h
+
 /-- The canonical quotient map `TraceMonoid.mk Γ` is surjective. -/
 theorem surjective_mk : Function.Surjective (mk Γ) := PresentedMonoid.surjective_mk
 
@@ -121,11 +136,13 @@ variable {Γ}
 /-- Two monoid homomorphisms out of `TraceMonoid Γ` agree if they agree on all generators. -/
 @[ext] theorem ext {M : Type v} [Monoid M] {φ ψ : TraceMonoid Γ →* M}
     (h : ∀ x : V, φ (of Γ x) = ψ (of Γ x)) : φ = ψ := PresentedMonoid.ext (traceRel Γ) h
+
 /-- Adjacent vertices in `Γ` map to commuting generators in `TraceMonoid Γ`. -/
 theorem commute_of_adj {x y : V} (h : Γ.Adj x y) : Commute (of Γ x) (of Γ y) := by
   change of Γ x * of Γ y = of Γ y * of Γ x
   rw [← mk_of, ← mk_of, ← map_mul, ← map_mul]
   exact PresentedMonoid.mk_eq_mk_of_rel ⟨x, y, h, rfl, rfl⟩
+
 /-- **Word-problem equivalence**:
 `mk Γ u = mk Γ v ↔ PaperLib.FreeMonoid.ThueEquiv (traceRel Γ) u v`. -/
 theorem mk_eq_mk_iff_thueEquiv {u v : FreeMonoid V} :
@@ -138,13 +155,17 @@ def lift {M : Type v} [Monoid M] (f : V → M) (hf : ∀ x y, Γ.Adj x y → Com
   PresentedMonoid.lift f fun _ _ ⟨x, y, hadj, hu, hv⟩ ↦ by
     rw [hu, hv, map_mul, map_mul, FreeMonoid.lift_eval_of, FreeMonoid.lift_eval_of]
     exact (hf x y hadj).eq
+
 theorem lift_mk {M : Type v} [Monoid M] (f : V → M) (hf : ∀ x y, Γ.Adj x y → Commute (f x) (f y))
     (w : FreeMonoid V) : lift f hf (mk Γ w) = FreeMonoid.lift f w := rfl
+
 @[simp, grind =] theorem lift_of {M : Type v} [Monoid M] (f : V → M)
     (hf : ∀ x y, Γ.Adj x y → Commute (f x) (f y)) (x : V) : lift f hf (of Γ x) = f x := rfl
+
 @[simp] theorem lift_comp_mk {M : Type v} [Monoid M] (f : V → M)
     (hf : ∀ x y, Γ.Adj x y → Commute (f x) (f y)) :
     (lift f hf).comp (mk Γ) = FreeMonoid.lift f := FreeMonoid.hom_eq fun _ ↦ rfl
+
 /-- Universal bijection between `TraceMonoid Γ →* M` and maps `V → M` respecting `Γ.Adj`. -/
 def liftEquiv {M : Type v} [Monoid M] :
     (TraceMonoid Γ →* M) ≃ {f : V → M // ∀ x y, Γ.Adj x y → Commute (f x) (f y)} where
@@ -152,8 +173,10 @@ def liftEquiv {M : Type v} [Monoid M] :
   invFun f := lift f.1 f.2
   left_inv _ := TraceMonoid.ext fun _ ↦ rfl
   right_inv _ := Subtype.ext rfl
+
 @[simp, grind =] theorem liftEquiv_apply {M : Type v} [Monoid M] (φ : TraceMonoid Γ →* M)
     (x : V) : (liftEquiv φ).1 x = φ (of Γ x) := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_apply_of {M : Type v} [Monoid M]
     (f : {f : V → M // ∀ x y, Γ.Adj x y → Commute (f x) (f y)}) (x : V) :
     liftEquiv.symm f (of Γ x) = f.1 x := rfl
@@ -166,19 +189,26 @@ variable {V : Type u} (Γ : SimpleGraph V)
 /-- Bundled word-length monoid homomorphism `TraceMonoid Γ →* Multiplicative ℕ`. -/
 def lengthHom : TraceMonoid Γ →* Multiplicative ℕ :=
   lift (fun _ ↦ Multiplicative.ofAdd 1) fun _ _ _ ↦ Commute.all _ _
+
 /-- The word length of a trace `m : TraceMonoid Γ`, invariant under all defining commutations. -/
 def length (m : TraceMonoid Γ) : ℕ := Multiplicative.toAdd (lengthHom Γ m)
+
 theorem length_def (m : TraceMonoid Γ) : length Γ m = Multiplicative.toAdd (lengthHom Γ m) := rfl
+
 @[simp, grind =] theorem length_one : length Γ 1 = 0 := by simp [length_def]
+
 @[simp, grind =] theorem length_mul (m₁ m₂ : TraceMonoid Γ) :
     length Γ (m₁ * m₂) = length Γ m₁ + length Γ m₂ := by simp [length_def]
+
 @[simp, grind =] theorem length_of (x : V) : length Γ (of Γ x) = 1 := rfl
+
 @[simp, grind =] theorem length_mk (w : FreeMonoid V) : length Γ (mk Γ w) = w.toList.length := by
   induction w using FreeMonoid.inductionOn' with
   | one => simp
   | of_mul x u ih =>
     rw [map_mul, mk_of, length_mul, length_of, ih, FreeMonoid.toList_of_mul, List.length_cons]
     omega
+
 /-- A trace has word length zero if and only if it is the identity element `1`. -/
 theorem length_eq_zero_iff {Γ : SimpleGraph V} {m : TraceMonoid Γ} : length Γ m = 0 ↔ m = 1 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, length_one]⟩
@@ -186,12 +216,15 @@ theorem length_eq_zero_iff {Γ : SimpleGraph V} {m : TraceMonoid Γ} : length Γ
   | h w =>
     rw [length_mk, List.length_eq_zero_iff] at h
     rw [show w = 1 from FreeMonoid.ext h, map_one]
+
 theorem mk_eq_one_iff {Γ : SimpleGraph V} {w : FreeMonoid V} : mk Γ w = 1 ↔ w = 1 := by
   rw [← length_eq_zero_iff, length_mk, List.length_eq_zero_iff, FreeMonoid.ext_iff,
     FreeMonoid.toList_one]
+
 theorem mul_eq_one_iff {Γ : SimpleGraph V} {a b : TraceMonoid Γ} : a * b = 1 ↔ a = 1 ∧ b = 1 := by
   rw [← length_eq_zero_iff, ← length_eq_zero_iff, ← length_eq_zero_iff, length_mul,
     Nat.add_eq_zero_iff]
+
 @[simp, grind .] theorem of_ne_one (x : V) : of Γ x ≠ 1 := fun h ↦ by
   have h0 := length_eq_zero_iff.mpr h; rw [length_of] at h0; exact Nat.one_ne_zero h0
 
@@ -199,19 +232,26 @@ theorem mul_eq_one_iff {Γ : SimpleGraph V} {a b : TraceMonoid Γ} : a * b = 1 �
 noncomputable def countHom (x : V) : TraceMonoid Γ →* Multiplicative ℕ := by
   classical
   exact lift (fun y ↦ Multiplicative.ofAdd (if y = x then 1 else 0)) fun _ _ _ ↦ Commute.all _ _
+
 /-- The multiplicity of a generator `x : V` in a trace `m : TraceMonoid Γ`. -/
 noncomputable def count (x : V) (m : TraceMonoid Γ) : ℕ := Multiplicative.toAdd (countHom Γ x m)
+
 theorem count_def (x : V) (m : TraceMonoid Γ) :
     count Γ x m = Multiplicative.toAdd (countHom Γ x m) := rfl
+
 @[simp, grind =] theorem count_one (x : V) : count Γ x 1 = 0 := by simp [count_def]
+
 @[simp, grind =] theorem count_mul (x : V) (m₁ m₂ : TraceMonoid Γ) :
     count Γ x (m₁ * m₂) = count Γ x m₁ + count Γ x m₂ := by simp [count_def]
+
 @[simp, grind =] theorem count_of_self (x : V) : count Γ x (of Γ x) = 1 := by
   classical
   change Multiplicative.toAdd (Multiplicative.ofAdd (if x = x then 1 else 0)) = 1; simp
+
 theorem count_of_ne {x y : V} (h : x ≠ y) : count Γ x (of Γ y) = 0 := by
   classical
   change Multiplicative.toAdd (Multiplicative.ofAdd (if y = x then 1 else 0)) = 0; simp [h.symm]
+
 @[simp, grind =] theorem count_mk [DecidableEq V] (x : V) (w : FreeMonoid V) :
     count Γ x (mk Γ w) = w.toList.count x := by
   induction w using FreeMonoid.inductionOn' with
@@ -221,6 +261,7 @@ theorem count_of_ne {x y : V} (h : x ≠ y) : count Γ x (of Γ y) = 0 := by
     by_cases h : x = y
     · subst h; simp only [count_of_self, beq_self_eq_true, ↓reduceIte, Nat.add_comm]
     · rw [count_of_ne Γ h, beq_false_of_ne (Ne.symm h)]; simp
+
 /-- The generator map `TraceMonoid.of Γ : V → TraceMonoid Γ` is injective. -/
 theorem of_injective : Function.Injective (of Γ) := fun x y h ↦ by
   by_contra hne
@@ -235,6 +276,7 @@ private lemma lift_op_eq_op_mk_reverse (w : FreeMonoid V) :
   | of_mul x u ih =>
     rw [map_mul, FreeMonoid.lift_eval_of, ih, FreeMonoid.toList_of_mul, List.reverse_cons,
       FreeMonoid.ofList_append, FreeMonoid.ofList_singleton, map_mul, mk_of, MulOpposite.op_mul]
+
 /-- Canonical monoid isomorphism `(TraceMonoid Γ)ᵐᵒᵖ ≃* TraceMonoid Γ` sending
 `MulOpposite.op (of Γ x)` to `of Γ x`, reflecting palindromicity of commutation relations. -/
 def mulOppositeEquiv : (TraceMonoid Γ)ᵐᵒᵖ ≃* TraceMonoid Γ :=
@@ -248,14 +290,18 @@ def mulOppositeEquiv : (TraceMonoid Γ)ᵐᵒᵖ ≃* TraceMonoid Γ :=
   MonoidHom.toMulEquiv fwd bwd (by
     ext q; induction q using MulOpposite.rec' with | h m =>
     exact MulOpposite.unop_injective (by simpa [fwd, bwd] using DFunLike.congr_fun hfb m)) hfb
+
 @[simp, grind =] theorem mulOppositeEquiv_apply_op_of (x : V) :
     mulOppositeEquiv Γ (MulOpposite.op (of Γ x)) = of Γ x := rfl
+
 @[simp, grind =] theorem mulOppositeEquiv_symm_apply_of (x : V) :
     (mulOppositeEquiv Γ).symm (of Γ x) = MulOpposite.op (of Γ x) := rfl
+
 @[simp, grind =] theorem mulOppositeEquiv_apply_op_mk (w : FreeMonoid V) :
     mulOppositeEquiv Γ (MulOpposite.op (mk Γ w)) = mk Γ (FreeMonoid.ofList w.toList.reverse) := by
   change MulOpposite.unop (FreeMonoid.lift (fun x ↦ MulOpposite.op (of Γ x)) w) = _
   rw [lift_op_eq_op_mk_reverse, MulOpposite.unop_op]
+
 @[simp, grind =] theorem mulOppositeEquiv_symm_apply_mk (w : FreeMonoid V) :
     (mulOppositeEquiv Γ).symm (mk Γ w) =
       MulOpposite.op (mk Γ (FreeMonoid.ofList w.toList.reverse)) := lift_op_eq_op_mk_reverse Γ w
@@ -272,25 +318,34 @@ variable {V : Type u}
 /-- A word `w : List V` is **trace-rigid** with respect to `Γ` if no two consecutive letters of
 `w` are adjacent in `Γ`. -/
 def IsTraceRigidWord (Γ : SimpleGraph V) (w : List V) : Prop := w.IsChain (fun x y ↦ ¬ Γ.Adj x y)
+
 theorem isTraceRigidWord_def (Γ : SimpleGraph V) (w : List V) :
     IsTraceRigidWord Γ w = w.IsChain (fun x y ↦ ¬ Γ.Adj x y) := rfl
+
 @[simp, grind =] theorem isTraceRigidWord_iff {Γ : SimpleGraph V} {w : List V} :
     IsTraceRigidWord Γ w ↔ w.IsChain (fun x y ↦ ¬ Γ.Adj x y) := Iff.rfl
+
 theorem isTraceRigidWord_nil (Γ : SimpleGraph V) : IsTraceRigidWord Γ [] := List.IsChain.nil
+
 theorem isTraceRigidWord_singleton (Γ : SimpleGraph V) (x : V) : IsTraceRigidWord Γ [x] :=
   List.IsChain.singleton x
+
 theorem isTraceRigidWord_cons_cons {Γ : SimpleGraph V} {x y : V} {w : List V} :
     IsTraceRigidWord Γ (x :: y :: w) ↔ ¬ Γ.Adj x y ∧ IsTraceRigidWord Γ (y :: w) :=
   List.isChain_cons_cons
+
 /-- Trace-rigidity is inherited by contiguous subwords (infixes). -/
 theorem IsTraceRigidWord.of_infix {Γ : SimpleGraph V} {u w : List V}
     (hw : IsTraceRigidWord Γ w) (h : u <:+: w) : IsTraceRigidWord Γ u := List.IsChain.infix hw h
+
 /-- Trace-rigidity is inherited by tails. -/
 theorem IsTraceRigidWord.tail {Γ : SimpleGraph V} {w : List V} (hw : IsTraceRigidWord Γ w) :
     IsTraceRigidWord Γ w.tail := List.IsChain.tail hw
+
 /-- Trace-rigidity is inherited by `dropLast`. -/
 theorem IsTraceRigidWord.dropLast {Γ : SimpleGraph V} {w : List V} (hw : IsTraceRigidWord Γ w) :
     IsTraceRigidWord Γ w.dropLast := List.IsChain.dropLast hw
+
 /-- Trace-rigidity is invariant under word reversal. -/
 theorem IsTraceRigidWord.reverse {Γ : SimpleGraph V} {w : List V} (hw : IsTraceRigidWord Γ w) :
     IsTraceRigidWord Γ w.reverse := by
@@ -307,11 +362,13 @@ theorem not_rewriteStep_of_isTraceRigidWord {Γ : SimpleGraph V} {w : List V}
     simpa only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.append_assoc,
       List.singleton_append] using (congrArg FreeMonoid.toList hu).symm⟩
   exact (isTraceRigidWord_cons_cons.mp (hw.of_infix hinf)).1 hadj
+
 /-- A trace-rigid word admits no incoming one-step commutation rewrite. -/
 theorem not_rewriteStep_to_of_isTraceRigidWord {Γ : SimpleGraph V} {w : List V}
     (hw : IsTraceRigidWord Γ w) (v : FreeMonoid V) :
     ¬ PaperLib.FreeMonoid.RewriteStep (traceRel Γ) v (FreeMonoid.ofList w) :=
   fun hstep ↦ not_rewriteStep_of_isTraceRigidWord hw v (rewriteStep_traceRel_symm hstep)
+
 /-- A word is trace-rigid iff `FreeMonoid.ofList w` is irreducible under `traceRel Γ`. -/
 theorem isTraceRigidWord_iff_isRewriteIrreducible {Γ : SimpleGraph V} {w : List V} :
     IsTraceRigidWord Γ w ↔
@@ -330,6 +387,7 @@ theorem isTraceRigidWord_iff_isRewriteIrreducible {Γ : SimpleGraph V} {w : List
     simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.append_assoc,
       List.cons_append, List.nil_append]
   exact (PaperLib.FreeMonoid.isRewriteIrreducible_iff.mp hirr) _ hstep
+
 /-- **Rigidity uniqueness**: a trace-rigid word is the unique word in `FreeMonoid V` representing
 its image in `TraceMonoid Γ`. -/
 theorem eq_of_mk_eq_of_isTraceRigidWord {Γ : SimpleGraph V} {u : FreeMonoid V} {w : List V}
@@ -358,6 +416,7 @@ theorem commute_of_iff {x y : V} : Commute (of Γ x) (of Γ y) ↔ x = y ∨ Γ.
   simp only [FreeMonoid.toList_mul, FreeMonoid.toList_of, List.singleton_append,
     List.cons.injEq] at hEq
   exact hnot.1 hEq.1.symm
+
 private lemma boolWordEval_of_eq_mk (x y : V) (w : List Bool) :
     Monoid.boolWordEval (of Γ x) (of Γ y) w =
       mk Γ (FreeMonoid.ofList (w.map fun b ↦ cond b x y)) := by
@@ -366,6 +425,7 @@ private lemma boolWordEval_of_eq_mk (x y : V) (w : List Bool) :
   | cons b tl ih =>
     rw [Monoid.boolWordEval_cons, ih, List.map_cons, FreeMonoid.ofList_cons, map_mul, mk_of]
     cases b <;> rfl
+
 /-- Distinct non-adjacent vertices `x` and `y` in `Γ` generate a free subsemigroup pair
 `(of Γ x, of Γ y)` in `TraceMonoid Γ`. -/
 theorem isFreeSubsemigroupPair_of_not_adj {x y : V} (hxy : x ≠ y) (hnadj : ¬ Γ.Adj x y) :
@@ -386,12 +446,16 @@ theorem isFreeSubsemigroupPair_of_not_adj {x y : V} (hxy : x ≠ y) (hnadj : ¬ 
 def mulEquivFreeMonoidBot : TraceMonoid (⊥ : SimpleGraph V) ≃* FreeMonoid V :=
   MonoidHom.toMulEquiv (lift FreeMonoid.of fun _ _ h ↦ h.elim) (mk (⊥ : SimpleGraph V))
     (TraceMonoid.ext fun _ ↦ rfl) (FreeMonoid.hom_eq fun _ ↦ rfl)
+
 @[simp, grind =] theorem mulEquivFreeMonoidBot_of (x : V) :
     mulEquivFreeMonoidBot (of (⊥ : SimpleGraph V) x) = FreeMonoid.of x := rfl
+
 @[simp, grind =] theorem mulEquivFreeMonoidBot_mk (w : FreeMonoid V) :
     mulEquivFreeMonoidBot (mk (⊥ : SimpleGraph V) w) = w := mulEquivFreeMonoidBot.apply_symm_apply w
+
 @[simp, grind =] theorem mulEquivFreeMonoidBot_symm_apply (w : FreeMonoid V) :
     mulEquivFreeMonoidBot.symm w = mk (⊥ : SimpleGraph V) w := rfl
+
 /-- On the complete graph `⊤`, multiplication in `TraceMonoid (⊤ : SimpleGraph V)` is
 commutative. -/
 theorem mul_comm_of_top (a b : TraceMonoid (⊤ : SimpleGraph V)) : a * b = b * a := by
@@ -406,18 +470,23 @@ theorem mul_comm_of_top (a b : TraceMonoid (⊤ : SimpleGraph V)) : a * b = b * 
   induction u using FreeMonoid.inductionOn' with
   | one => rw [map_one]; exact Commute.one_left b
   | of_mul x u ihu => rw [map_mul, mk_of]; exact Commute.mul_left (hof x) ihu
+
 /-- On the complete graph `⊤`, `TraceMonoid (⊤ : SimpleGraph V)` is a commutative monoid. -/
 @[instance_reducible] def commMonoidTop : CommMonoid (TraceMonoid (⊤ : SimpleGraph V)) :=
   { instMonoid (⊤ : SimpleGraph V) with mul_comm := mul_comm_of_top }
+
 /-- Multiplication on `TraceMonoid (⊤ : SimpleGraph V)` is commutative. -/
 instance instIsMulCommutativeTop : IsMulCommutative (TraceMonoid (⊤ : SimpleGraph V)) :=
   ⟨⟨mul_comm_of_top⟩⟩
+
 /-- The subsemigroup of non-identity elements `{m : TraceMonoid Γ | m ≠ 1}`. -/
 def nonemptySubsemigroup (Γ : SimpleGraph V) : Subsemigroup (TraceMonoid Γ) where
   carrier := {m | m ≠ 1}
   mul_mem' := fun ha _ hab ↦ ha (mul_eq_one_iff.mp hab).1
+
 theorem nonemptySubsemigroup_def (Γ : SimpleGraph V) :
     (nonemptySubsemigroup Γ : Set (TraceMonoid Γ)) = {m | m ≠ 1} := rfl
+
 @[simp, grind =] theorem mem_nonemptySubsemigroup_iff {m : TraceMonoid Γ} :
     m ∈ nonemptySubsemigroup Γ ↔ m ≠ 1 := Iff.rfl
 
@@ -434,9 +503,11 @@ variable {V : Type u}
 def traceSemigroupRel (Γ : SimpleGraph V) : Set (FreeSemigroup V × FreeSemigroup V) :=
   {p | ∃ x y : V, Γ.Adj x y ∧
     p = (FreeSemigroup.of x * FreeSemigroup.of y, FreeSemigroup.of y * FreeSemigroup.of x)}
+
 theorem traceSemigroupRel_def (Γ : SimpleGraph V) :
     traceSemigroupRel Γ = {p | ∃ x y : V, Γ.Adj x y ∧
       p = (FreeSemigroup.of x * FreeSemigroup.of y, FreeSemigroup.of y * FreeSemigroup.of x)} := rfl
+
 @[simp, grind =] theorem mem_traceSemigroupRel_iff {Γ : SimpleGraph V}
     {p : FreeSemigroup V × FreeSemigroup V} : p ∈ traceSemigroupRel Γ ↔ ∃ x y : V, Γ.Adj x y ∧
       p = (FreeSemigroup.of x * FreeSemigroup.of y, FreeSemigroup.of y * FreeSemigroup.of x) :=
@@ -455,21 +526,29 @@ section Basic
 variable {V : Type u} (Γ : SimpleGraph V)
 
 theorem def_eq : TraceSemigroup Γ = PresentedSemigroup (traceSemigroupRel Γ) := rfl
+
 /-- Semigroup structure on `SimpleGraph.TraceSemigroup Γ`. -/
 instance instSemigroup : Semigroup (TraceSemigroup Γ) :=
   inferInstanceAs <| Semigroup (PresentedSemigroup (traceSemigroupRel Γ))
+
 /-- The canonical quotient semigroup homomorphism `FreeSemigroup V →ₙ* TraceSemigroup Γ`. -/
 def mk : FreeSemigroup V →ₙ* TraceSemigroup Γ := PresentedSemigroup.mk (traceSemigroupRel Γ)
+
 theorem mk_def : mk Γ = PresentedSemigroup.mk (traceSemigroupRel Γ) := rfl
+
 /-- The canonical generator map `V → TraceSemigroup Γ`. -/
 def of (x : V) : TraceSemigroup Γ := mk Γ (FreeSemigroup.of x)
+
 theorem of_def (x : V) : of Γ x = mk Γ (FreeSemigroup.of x) := rfl
+
 @[simp, grind =] theorem mk_of (x : V) : mk Γ (FreeSemigroup.of x) = of Γ x := rfl
+
 /-- Induction principle for `SimpleGraph.TraceSemigroup Γ` along `TraceSemigroup.mk Γ`. -/
 @[elab_as_elim, induction_eliminator]
 protected theorem inductionOn {C : TraceSemigroup Γ → Prop} (s : TraceSemigroup Γ)
     (h : ∀ w : FreeSemigroup V, C (mk Γ w)) : C s :=
   PresentedSemigroup.inductionOn (traceSemigroupRel Γ) s h
+
 /-- The canonical quotient map `TraceSemigroup.mk Γ` is surjective. -/
 theorem surjective_mk : Function.Surjective (mk Γ) := PresentedSemigroup.surjective_mk _
 
@@ -478,18 +557,22 @@ variable {Γ}
 /-- Two semigroup homomorphisms out of `TraceSemigroup Γ` agree if they agree on generators. -/
 @[ext] theorem ext {S : Type v} [Semigroup S] {φ ψ : TraceSemigroup Γ →ₙ* S}
     (h : ∀ x : V, φ (of Γ x) = ψ (of Γ x)) : φ = ψ := PresentedSemigroup.ext h
+
 /-- Adjacent vertices in `Γ` map to commuting generators in `TraceSemigroup Γ`. -/
 theorem commute_of_adj {x y : V} (h : Γ.Adj x y) : Commute (of Γ x) (of Γ y) := by
   change of Γ x * of Γ y = of Γ y * of Γ x
   rw [← mk_of, ← mk_of, ← map_mul, ← map_mul]
   exact PresentedSemigroup.mk_eq_mk_of_mem ⟨x, y, h, rfl⟩
+
 /-- Universal lift of `f : V → S` sending adjacent vertices to commuting elements. -/
 def lift {S : Type v} [Semigroup S] (f : V → S)
     (hf : ∀ x y, Γ.Adj x y → Commute (f x) (f y)) : TraceSemigroup Γ →ₙ* S :=
   PresentedSemigroup.lift f fun _ _ ⟨x, y, hadj, hEq⟩ ↦ by
     cases hEq; simp only [map_mul, FreeSemigroup.lift_of]; exact (hf x y hadj).eq
+
 @[simp, grind =] theorem lift_of {S : Type v} [Semigroup S] (f : V → S)
     (hf : ∀ x y, Γ.Adj x y → Commute (f x) (f y)) (x : V) : lift f hf (of Γ x) = f x := rfl
+
 /-- Universal bijection between `TraceSemigroup Γ →ₙ* S` and maps `V → S` respecting `Γ.Adj`. -/
 def liftEquiv {S : Type v} [Semigroup S] :
     (TraceSemigroup Γ →ₙ* S) ≃ {f : V → S // ∀ x y, Γ.Adj x y → Commute (f x) (f y)} where
@@ -497,8 +580,10 @@ def liftEquiv {S : Type v} [Semigroup S] :
   invFun f := lift f.1 f.2
   left_inv _ := TraceSemigroup.ext fun _ ↦ rfl
   right_inv _ := Subtype.ext rfl
+
 @[simp, grind =] theorem liftEquiv_apply {S : Type v} [Semigroup S] (φ : TraceSemigroup Γ →ₙ* S)
     (x : V) : (liftEquiv φ).1 x = φ (of Γ x) := rfl
+
 @[simp, grind =] theorem liftEquiv_symm_apply_of {S : Type v} [Semigroup S]
     (f : {f : V → S // ∀ x y, Γ.Adj x y → Commute (f x) (f y)}) (x : V) :
     liftEquiv.symm f (of Γ x) = f.1 x := rfl
@@ -551,9 +636,11 @@ def mulEquivNonemptySubsemigroup (Γ : SimpleGraph V) :
     · exact (m.2 (hw.symm.trans (map_one _))).elim
     · have hm : m = fwd (mk Γ s) := Subtype.ext (hw.symm.trans (hcoe_fwd s).symm)
       rw [hm, MulHom.comp_apply, MulHom.id_apply, hleft])
+
 @[simp, grind =] theorem mulEquivNonemptySubsemigroup_apply_of (Γ : SimpleGraph V) (x : V) :
     mulEquivNonemptySubsemigroup Γ (of Γ x) =
       ⟨TraceMonoid.of Γ x, TraceMonoid.of_ne_one Γ x⟩ := rfl
+
 @[simp, grind =] theorem coe_mulEquivNonemptySubsemigroup_apply_mk (Γ : SimpleGraph V)
     (w : FreeSemigroup V) : (mulEquivNonemptySubsemigroup Γ (mk Γ w) : TraceMonoid Γ) =
       TraceMonoid.mk Γ (FreeSemigroup.toFreeMonoid w) := by
@@ -562,6 +649,7 @@ def mulEquivNonemptySubsemigroup (Γ : SimpleGraph V) :
   | ih2 _ _ _ ih =>
     simp only [map_mul, mk_of, FreeSemigroup.toFreeMonoid_of, TraceMonoid.mk_of,
       MulMemClass.coe_mul, mulEquivNonemptySubsemigroup_apply_of, ih]
+
 @[simp, grind =] theorem mulEquivNonemptySubsemigroup_symm_apply_of (Γ : SimpleGraph V) (x : V) :
     (mulEquivNonemptySubsemigroup Γ).symm ⟨TraceMonoid.of Γ x, TraceMonoid.of_ne_one Γ x⟩ =
       of Γ x := (mulEquivNonemptySubsemigroup Γ).symm_apply_apply (of Γ x)
@@ -578,37 +666,45 @@ section Witnesses
 theorem nontrivial_traceMonoid_bot_fin3 : Nontrivial (TraceMonoid (⊥ : SimpleGraph (Fin 3))) :=
   ⟨⟨TraceMonoid.of ⊥ 0, TraceMonoid.of ⊥ 1, fun h ↦
     (by decide : (0 : Fin 3) ≠ 1) (TraceMonoid.of_injective _ h)⟩⟩
+
 /-- `[Nontrivial]` witness: `TraceMonoid (⊤ : SimpleGraph (Fin 3))` is nontrivial. -/
 theorem nontrivial_traceMonoid_top_fin3 : Nontrivial (TraceMonoid (⊤ : SimpleGraph (Fin 3))) :=
   ⟨⟨TraceMonoid.of ⊤ 0, TraceMonoid.of ⊤ 1, fun h ↦
     (by decide : (0 : Fin 3) ≠ 1) (TraceMonoid.of_injective _ h)⟩⟩
+
 /-- `[Nontrivial]` witness: `TraceSemigroup (⊥ : SimpleGraph (Fin 3))` is nontrivial. -/
 theorem nontrivial_traceSemigroup_bot_fin3 :
     Nontrivial (TraceSemigroup (⊥ : SimpleGraph (Fin 3))) := by
   refine ⟨⟨TraceSemigroup.of ⊥ 0, TraceSemigroup.of ⊥ 1, fun h ↦ ?_⟩⟩
   have hcoe := congrArg (fun s ↦ (TraceSemigroup.mulEquivNonemptySubsemigroup ⊥ s).1) h
   exact (by decide : (0 : Fin 3) ≠ 1) (TraceMonoid.of_injective _ hcoe)
+
 /-- Positive commutation witness on `⊤ : SimpleGraph (Fin 3)`: generators `0` and `1` commute. -/
 theorem commute_of_top_fin3 :
     Commute (TraceMonoid.of (⊤ : SimpleGraph (Fin 3)) 0)
       (TraceMonoid.of (⊤ : SimpleGraph (Fin 3)) 1) := TraceMonoid.commute_of_adj (by decide)
+
 /-- Negative commutation witness on `⊥ : SimpleGraph (Fin 3)`: `0` and `1` do not commute. -/
 theorem not_commute_of_bot_fin3 :
     ¬ Commute (TraceMonoid.of (⊥ : SimpleGraph (Fin 3)) 0)
       (TraceMonoid.of (⊥ : SimpleGraph (Fin 3)) 1) := by
   rw [TraceMonoid.commute_of_iff]; rintro (h | h); exacts [(by decide : (0 : Fin 3) ≠ 1) h, h]
+
 /-- Positive `IsTraceRigidWord` witness on `⊥ : SimpleGraph (Fin 3)`: `[0, 1, 2]` is rigid. -/
 theorem isTraceRigidWord_bot_fin3 : IsTraceRigidWord (⊥ : SimpleGraph (Fin 3)) [0, 1, 2] :=
   isTraceRigidWord_cons_cons.mpr ⟨id, isTraceRigidWord_cons_cons.mpr
     ⟨id, isTraceRigidWord_singleton _ 2⟩⟩
+
 /-- Negative `IsTraceRigidWord` witness on `⊤ : SimpleGraph (Fin 3)`: `[0, 1, 2]` is not rigid. -/
 theorem not_isTraceRigidWord_top_fin3 : ¬ IsTraceRigidWord (⊤ : SimpleGraph (Fin 3)) [0, 1, 2] :=
   fun h ↦ (isTraceRigidWord_cons_cons.mp h).1 (by decide)
+
 /-- Positive `Monoid.IsFreeSubsemigroupPair` witness on `⊥ : SimpleGraph (Fin 3)`. -/
 theorem isFreeSubsemigroupPair_bot_fin3 :
     Monoid.IsFreeSubsemigroupPair (TraceMonoid.of (⊥ : SimpleGraph (Fin 3)) 0)
       (TraceMonoid.of (⊥ : SimpleGraph (Fin 3)) 1) :=
   TraceMonoid.isFreeSubsemigroupPair_of_not_adj (by decide) id
+
 /-- Negative `Monoid.IsFreeSubsemigroupPair` witness on `⊤ : SimpleGraph (Fin 3)`. -/
 theorem not_isFreeSubsemigroupPair_top_fin3 :
     ¬ Monoid.IsFreeSubsemigroupPair (TraceMonoid.of (⊤ : SimpleGraph (Fin 3)) 0)

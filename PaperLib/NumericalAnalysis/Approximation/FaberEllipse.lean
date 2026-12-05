@@ -70,25 +70,32 @@ section EllipseParameters
 
 /-- Logarithmic capacity $\gamma = (a + b) / 2$ of an axis-symmetric ellipse. -/
 noncomputable def faberCapacity (a b : ℝ) : ℝ := (a + b) / 2
+
 /-- Definitional formula for `Complex.faberCapacity`. -/
 theorem faberCapacity_def (a b : ℝ) : faberCapacity a b = (a + b) / 2 := rfl
+
 /-- On a circle $a = b = r$, the logarithmic capacity equals $r$. -/
 @[simp, grind =]
 theorem faberCapacity_self (r : ℝ) : faberCapacity r r = r := by rw [faberCapacity_def]; ring
+
 /-- Symmetry `faberCapacity a b = faberCapacity b a`. -/
 theorem faberCapacity_comm (a b : ℝ) : faberCapacity a b = faberCapacity b a := by
   rw [faberCapacity_def, faberCapacity_def, add_comm]
+
 /-- For positive semi-axes $a, b > 0$, `Complex.faberCapacity a b > 0`. -/
 theorem faberCapacity_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < faberCapacity a b := by
   rw [faberCapacity_def]; linarith
 
 /-- Normalized center shift $c_0 = d / \gamma$ of a centered ellipse. -/
 noncomputable def faberC0 (d a b : ℝ) : ℝ := d / faberCapacity a b
+
 /-- Definitional formula for `Complex.faberC0`. -/
 theorem faberC0_def (d a b : ℝ) : faberC0 d a b = d / faberCapacity a b := rfl
+
 /-- At center $d = 0$, `Complex.faberC0 0 a b = 0`. -/
 @[simp, grind =]
 theorem faberC0_zero (a b : ℝ) : faberC0 0 a b = 0 := by simp [faberC0]
+
 /-- Scaling relation `faberC0 d a b * faberCapacity a b = d` when `a + b ≠ 0`. -/
 theorem faberC0_mul_faberCapacity {d a b : ℝ} (hab : a + b ≠ 0) :
     faberC0 d a b * faberCapacity a b = d := by
@@ -97,40 +104,50 @@ theorem faberC0_mul_faberCapacity {d a b : ℝ} (hab : a + b ≠ 0) :
 
 /-- Signed Faber eccentricity parameter $c_1 = (a^2 - b^2) / (4 \gamma^2)$. -/
 noncomputable def faberC1 (a b : ℝ) : ℝ := (a ^ 2 - b ^ 2) / (4 * faberCapacity a b ^ 2)
+
 /-- Definitional formula for `Complex.faberC1`. -/
 theorem faberC1_def (a b : ℝ) : faberC1 a b = (a ^ 2 - b ^ 2) / (4 * faberCapacity a b ^ 2) := rfl
+
 /-- On a circle $a = b = r$, `Complex.faberC1 r r = 0`. -/
 @[simp, grind =]
 theorem faberC1_self (r : ℝ) : faberC1 r r = 0 := by simp [faberC1]
+
 /-- Rational simplification $c_1 = (a - b) / (a + b)$ whenever $a + b \neq 0$. -/
 theorem faberC1_eq_div {a b : ℝ} (hab : a + b ≠ 0) : faberC1 a b = (a - b) / (a + b) := by
   rw [faberC1_def, faberCapacity_def]; field_simp [hab]; ring
+
 /-- For positive semi-axes $a, b > 0$, $|c_1| < 1$. -/
 theorem abs_faberC1_lt_one {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : |faberC1 a b| < 1 := by
   have hab : 0 < a + b := add_pos ha hb
   rw [faberC1_eq_div hab.ne', abs_div, abs_of_pos hab, div_lt_one hab, abs_lt]
   constructor <;> linarith
+
 /-- When $0 < b \le a$, $0 \le c_1$. -/
 theorem faberC1_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hba : b ≤ a) : 0 ≤ faberC1 a b := by
   have hab : 0 < a + b := add_pos ha hb
   rw [faberC1_eq_div hab.ne']; exact div_nonneg (sub_nonneg.mpr hba) hab.le
+
 /-- When $0 < a \le b$, $c_1 \le 0$. -/
 theorem faberC1_nonpos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a ≤ b) : faberC1 a b ≤ 0 := by
   have hsum : 0 < a + b := add_pos ha hb
   rw [faberC1_eq_div hsum.ne']; exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hab) hsum.le
+
 /-- When $0 < a$, $0 < b$, and $a \neq b$, `Complex.faberC1 a b ≠ 0`. -/
 theorem faberC1_ne_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b) :
     faberC1 a b ≠ 0 := by
   rw [faberC1_eq_div (add_pos ha hb).ne']
   exact div_ne_zero (sub_ne_zero.mpr hne) (add_pos ha hb).ne'
+
 /-- Identity $\gamma + c_1 \gamma = a$ whenever $a + b \neq 0$. -/
 theorem faberCapacity_add_faberC1_mul {a b : ℝ} (hab : a + b ≠ 0) :
     faberCapacity a b + faberC1 a b * faberCapacity a b = a := by
   rw [faberC1_eq_div hab, faberCapacity_def]; field_simp [hab]; ring
+
 /-- Identity $\gamma - c_1 \gamma = b$ whenever $a + b \neq 0$. -/
 theorem faberCapacity_sub_faberC1_mul {a b : ℝ} (hab : a + b ≠ 0) :
     faberCapacity a b - faberC1 a b * faberCapacity a b = b := by
   rw [faberC1_eq_div hab, faberCapacity_def]; field_simp [hab]; ring
+
 /-- For positive semi-axes $a, b > 0$, $\gamma (1 + |c_1|) = \max a b$. -/
 theorem faberCapacity_mul_one_add_abs_faberC1 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     faberCapacity a b * (1 + |faberC1 a b|) = max a b := by
@@ -148,34 +165,44 @@ section EllipseSets
 /-- Closed axis-symmetric ellipse centered at $d \in \mathbb{C}$ with semi-axes $(a, b)$. -/
 def closedFaberEllipse (d : ℂ) (a b : ℝ) : Set ℂ :=
   {z : ℂ | ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 ≤ 1}
+
 /-- Definitional formula for `Complex.closedFaberEllipse`. -/
 theorem closedFaberEllipse_def (d : ℂ) (a b : ℝ) :
     closedFaberEllipse d a b = {z : ℂ | ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 ≤ 1} := rfl
+
 /-- Membership characterization for `Complex.closedFaberEllipse`. -/
 @[simp, grind =]
 theorem mem_closedFaberEllipse_iff {d z : ℂ} {a b : ℝ} :
     z ∈ closedFaberEllipse d a b ↔ ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 ≤ 1 := Iff.rfl
+
 /-- Open axis-symmetric ellipse centered at $d \in \mathbb{C}$ with semi-axes $(a, b)$. -/
 def openFaberEllipse (d : ℂ) (a b : ℝ) : Set ℂ :=
   {z : ℂ | ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 < 1}
+
 /-- Definitional formula for `Complex.openFaberEllipse`. -/
 theorem openFaberEllipse_def (d : ℂ) (a b : ℝ) :
     openFaberEllipse d a b = {z : ℂ | ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 < 1} := rfl
+
 /-- Membership characterization for `Complex.openFaberEllipse`. -/
 @[simp, grind =]
 theorem mem_openFaberEllipse_iff {d z : ℂ} {a b : ℝ} :
     z ∈ openFaberEllipse d a b ↔ ((z - d).re / a) ^ 2 + ((z - d).im / b) ^ 2 < 1 := Iff.rfl
+
 /-- The open Faber ellipse is contained in the closed Faber ellipse. -/
 theorem openFaberEllipse_subset_closedFaberEllipse (d : ℂ) (a b : ℝ) :
     openFaberEllipse d a b ⊆ closedFaberEllipse d a b := fun _ hz ↦
   mem_closedFaberEllipse_iff.mpr (le_of_lt (mem_openFaberEllipse_iff.mp hz))
+
 /-- The center $d$ belongs to `Complex.openFaberEllipse d a b`. -/
 theorem center_mem_openFaberEllipse (d : ℂ) (a b : ℝ) : d ∈ openFaberEllipse d a b := by simp
+
 /-- The center $d$ belongs to `Complex.closedFaberEllipse d a b`. -/
 theorem center_mem_closedFaberEllipse (d : ℂ) (a b : ℝ) : d ∈ closedFaberEllipse d a b := by simp
+
 /-- `Complex.closedFaberEllipse d a b` is closed in $\mathbb{C}$. -/
 theorem isClosed_closedFaberEllipse (d : ℂ) (a b : ℝ) : IsClosed (closedFaberEllipse d a b) := by
   rw [closedFaberEllipse_def]; exact isClosed_le (by fun_prop) continuous_const
+
 /-- `Complex.openFaberEllipse d a b` is open in $\mathbb{C}$. -/
 theorem isOpen_openFaberEllipse (d : ℂ) (a b : ℝ) : IsOpen (openFaberEllipse d a b) := by
   rw [openFaberEllipse_def]; exact isOpen_lt (by fun_prop) continuous_const
@@ -214,15 +241,19 @@ theorem closedFaberEllipse_self (d : ℂ) {r : ℝ} (hr : 0 < r) :
 /-- Right horizontal vertex $d + a \in \mathrm{closedFaberEllipse}(d, a, b)$ for $0 < a$. -/
 theorem add_ofReal_mem_closedFaberEllipse (d : ℂ) {a : ℝ} (ha : 0 < a) (b : ℝ) :
     d + (a : ℂ) ∈ closedFaberEllipse d a b := by simp [ha.ne']
+
 /-- Left horizontal vertex $d - a \in \mathrm{closedFaberEllipse}(d, a, b)$ for $0 < a$. -/
 theorem sub_ofReal_mem_closedFaberEllipse (d : ℂ) {a : ℝ} (ha : 0 < a) (b : ℝ) :
     d - (a : ℂ) ∈ closedFaberEllipse d a b := by simp [ha.ne']
+
 /-- Top vertical vertex $d + i b \in \mathrm{closedFaberEllipse}(d, a, b)$ for $0 < b$. -/
 theorem add_ofReal_mul_I_mem_closedFaberEllipse (d : ℂ) (a : ℝ) {b : ℝ} (hb : 0 < b) :
     d + (b : ℂ) * I ∈ closedFaberEllipse d a b := by simp [hb.ne']
+
 /-- Bottom vertical vertex $d - i b \in \mathrm{closedFaberEllipse}(d, a, b)$ for $0 < b$. -/
 theorem sub_ofReal_mul_I_mem_closedFaberEllipse (d : ℂ) (a : ℝ) {b : ℝ} (hb : 0 < b) :
     d - (b : ℂ) * I ∈ closedFaberEllipse d a b := by simp [hb.ne']
+
 /-- Trigonometric parameterization of the ellipse boundary:
 $d + a\cos\theta + i b\sin\theta \in \mathrm{closedFaberEllipse}(d, a, b)$ for $0 < a, b$. -/
 theorem trig_mem_closedFaberEllipse (d : ℂ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (θ : ℝ) :
@@ -248,15 +279,18 @@ section EllipseExteriorMap
 /-- Exterior conformal map $\psi(w) = d + \gamma w + (c_1 \gamma) w^{-1}$ of an ellipse. -/
 noncomputable def ellipseExteriorMap (d a b : ℝ) (w : ℂ) : ℂ :=
   (d : ℂ) + (faberCapacity a b : ℂ) * w + ((faberC1 a b * faberCapacity a b : ℝ) : ℂ) * w⁻¹
+
 /-- Definitional formula for `Complex.ellipseExteriorMap`. -/
 theorem ellipseExteriorMap_def (d a b : ℝ) (w : ℂ) :
     ellipseExteriorMap d a b w = (d : ℂ) + (faberCapacity a b : ℂ) * w +
       ((faberC1 a b * faberCapacity a b : ℝ) : ℂ) * w⁻¹ := rfl
+
 /-- Evaluation formula for `Complex.ellipseExteriorMap`. -/
 @[simp, grind =]
 theorem ellipseExteriorMap_apply (d a b : ℝ) (w : ℂ) :
     ellipseExteriorMap d a b w = (d : ℂ) + (faberCapacity a b : ℂ) * w +
       ((faberC1 a b * faberCapacity a b : ℝ) : ℂ) * w⁻¹ := rfl
+
 /-- On a circle $a = b = r$, `Complex.ellipseExteriorMap d r r` coincides with
 `Complex.diskExteriorMap (d : ℂ) r`. -/
 theorem ellipseExteriorMap_self (d r : ℝ) (w : ℂ) :
@@ -443,31 +477,38 @@ theorem faberEllipsePoly_def (d γ c₁ : ℝ) (j : ℕ) :
 
 /-- Base case $F_0 = 1$ of `Polynomial.faberEllipsePoly`. -/
 @[simp, grind =] theorem faberEllipsePoly_zero (d γ c₁ : ℝ) : faberEllipsePoly d γ c₁ 0 = 1 := rfl
+
 /-- Degree-1 case $F_1 = \gamma^{-1}(X - d)$ of `Polynomial.faberEllipsePoly`. -/
 @[simp, grind =] theorem faberEllipsePoly_one (d γ c₁ : ℝ) :
     faberEllipsePoly d γ c₁ 1 = (γ⁻¹ : ℝ) • (X - C d) := rfl
+
 /-- Degree-2 case $F_2 = F_1^2 - 2 c_1$ of `Polynomial.faberEllipsePoly`. -/
 @[simp, grind =] theorem faberEllipsePoly_two (d γ c₁ : ℝ) :
     faberEllipsePoly d γ c₁ 2 = ((γ⁻¹ : ℝ) • (X - C d)) ^ 2 - (2 * c₁) • 1 := rfl
+
 /-- Three-term recurrence $F_{n+3} = F_1 F_{n+2} - c_1 F_{n+1}$. -/
 @[simp, grind =] theorem faberEllipsePoly_add_three (d γ c₁ : ℝ) (n : ℕ) :
     faberEllipsePoly d γ c₁ (n + 3) =
       ((γ⁻¹ : ℝ) • (X - C d)) * faberEllipsePoly d γ c₁ (n + 2) -
         c₁ • faberEllipsePoly d γ c₁ (n + 1) := rfl
+
 /-- Degree-0 evaluation `aeval x (faberEllipsePoly d γ c₁ 0) = 1` in any `ℝ`-algebra. -/
 theorem aeval_faberEllipsePoly_zero {A : Type*} [Ring A] [Algebra ℝ A]
     (d γ c₁ : ℝ) (x : A) : aeval x (faberEllipsePoly d γ c₁ 0) = 1 := by simp
+
 /-- Degree-1 evaluation `aeval x (faberEllipsePoly d γ c₁ 1) = γ⁻¹ • (x - algebraMap ℝ A d)`. -/
 theorem aeval_faberEllipsePoly_one {A : Type*} [Ring A] [Algebra ℝ A]
     (d γ c₁ : ℝ) (x : A) :
     aeval x (faberEllipsePoly d γ c₁ 1) = (γ⁻¹ : ℝ) • (x - algebraMap ℝ A d) := by
   simp [Algebra.smul_def]
+
 /-- Degree-2 evaluation `aeval x (faberEllipsePoly d γ c₁ 2) = (aeval x F₁) ^ 2 - (2 * c₁) • 1`. -/
 theorem aeval_faberEllipsePoly_two {A : Type*} [Ring A] [Algebra ℝ A]
     (d γ c₁ : ℝ) (x : A) :
     aeval x (faberEllipsePoly d γ c₁ 2) =
       (aeval x (faberEllipsePoly d γ c₁ 1)) ^ 2 - (2 * c₁) • (1 : A) := by
   simp [Algebra.smul_def]
+
 /-- Three-term recurrence for `aeval x (faberEllipsePoly d γ c₁ (n + 3))` in any `ℝ`-algebra. -/
 theorem aeval_faberEllipsePoly_recurrence {A : Type*} [Ring A] [Algebra ℝ A]
     (d γ c₁ : ℝ) (x : A) (n : ℕ) :
@@ -558,11 +599,13 @@ private theorem natDegree_and_leadingCoeff_faberEllipsePoly (d : ℝ) {γ : ℝ}
 theorem natDegree_faberEllipsePoly (d : ℝ) {γ : ℝ} (hγ : γ ≠ 0) (c₁ : ℝ) (j : ℕ) :
     (faberEllipsePoly d γ c₁ j).natDegree = j :=
   (natDegree_and_leadingCoeff_faberEllipsePoly d hγ c₁ j).1
+
 /-- When $\gamma \neq 0$, `Polynomial.faberEllipsePoly d γ c₁ j` has leading coefficient
 $\gamma^{-j}$. -/
 theorem leadingCoeff_faberEllipsePoly (d : ℝ) {γ : ℝ} (hγ : γ ≠ 0) (c₁ : ℝ) (j : ℕ) :
     (faberEllipsePoly d γ c₁ j).leadingCoeff = (γ⁻¹) ^ j :=
   (natDegree_and_leadingCoeff_faberEllipsePoly d hγ c₁ j).2
+
 /-- When $c_1 = 0$, `Polynomial.faberEllipsePoly d r 0 j` reduces to $(\gamma^{-1}(X - d))^j$. -/
 theorem faberEllipsePoly_zero_c1 (d r : ℝ) (j : ℕ) :
     faberEllipsePoly d r 0 j = ((r⁻¹ : ℝ) • (X - C d)) ^ j := by
@@ -574,6 +617,7 @@ theorem faberEllipsePoly_zero_c1 (d r : ℝ) (j : ℕ) :
     · simp
     · rw [faberEllipsePoly_add_three, zero_smul, sub_zero, ih (n + 2) (by omega)]
       exact (pow_succ' _ (n + 2)).symm
+
 /-- Mapping `Polynomial.faberEllipsePoly d r 0 j` into $\mathbb{C}[X]$ gives
 `Complex.diskFaberPoly (d : ℂ) r j`. -/
 theorem map_faberEllipsePoly_zero_c1 (d r : ℝ) (j : ℕ) :
@@ -1118,6 +1162,7 @@ theorem summable_norm_faberCoeff_exp_closedFaberEllipse (d : ℝ) {a b : ℝ} (h
     Summable (fun j : ℕ ↦ ‖faberCoeff Complex.exp (ellipseExteriorMap d a b) 1 j‖) :=
   summable_norm_faberCoeff_ellipseExteriorMap_of_differentiableOn_ball ha hb
     (lt_add_one (max a b)) Complex.differentiable_exp.differentiableOn
+
 /-- Unconditional uniform Faber series expansion of `Complex.exp` on any closed ellipse
 `Complex.closedFaberEllipse (d : ℂ) a b` ($a, b > 0$). -/
 theorem hasUniformFaberSeries_exp_closedFaberEllipse (d : ℝ) {a b : ℝ} (ha : 0 < a)
@@ -1352,6 +1397,7 @@ section Witnesses
 /-- Negative eccentricity witness for the vertical ellipse $a = 1, b = 2$:
 `faberC1 1 2 = -1 / 3`. -/
 theorem faberC1_one_two : faberC1 1 2 = -1 / 3 := by rw [faberC1_eq_div (by norm_num)]; norm_num
+
 /-- Vertical ellipse witness ($d = 0, a = 1, b = 2$). -/
 theorem exists_vertical_ellipse_witness :
     (1 : ℂ) ∈ closedFaberEllipse 0 1 2 ∧
@@ -1377,6 +1423,7 @@ section Witnesses
 open scoped Matrix.Norms.L2Operator
 private def skewRotTwoFinTwo : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun | 0, 0 => 0 | 0, 1 => -2 | 1, 0 => 2 | 1, 1 => 0
+
 private theorem isStarNormal_skewRotTwoFinTwo : IsStarNormal skewRotTwoFinTwo := by
   refine ⟨?_⟩; ext i j
   fin_cases i <;> fin_cases j <;> simp [skewRotTwoFinTwo, Matrix.mul_apply] <;> ring

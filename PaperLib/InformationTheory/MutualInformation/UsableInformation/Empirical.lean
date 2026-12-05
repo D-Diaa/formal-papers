@@ -71,6 +71,7 @@ of a conditional decoder `d : X × Option Z → C` without access to `Z`. -/
 noncomputable def empUtilityBase {X Y Z C : Type*} {n : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (d : X × Option Z → C) : ℝ :=
   (1 / (n : ℝ)) * ∑ i : Fin n, u (y i, d (x i, none))
+
 /-- Definitional unfolding of `empUtilityBase`. -/
 theorem empUtilityBase_def {X Y Z C : Type*} {n : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (d : X × Option Z → C) :
@@ -87,6 +88,7 @@ of a conditional decoder `d : X × Option Z → C` with access to `Z`. -/
 noncomputable def empUtility {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (d : X × Option Z → C) : ℝ :=
   (1 / ((n : ℝ) * (n_z : ℝ))) * ∑ i : Fin n, ∑ j : Fin n_z, u (y i, d (x i, some (z i j)))
+
 /-- Definitional unfolding of `empUtility`. -/
 theorem empUtility_def {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (d : X × Option Z → C) :
@@ -111,6 +113,7 @@ $\widehat{U}^u_{\mathcal{V}}(Y \mid X)$. -/
 noncomputable def empVUtilityBase {X Y Z C : Type*} {n : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (V : Set (X × Option Z → C)) : ℝ :=
   sSup (empUtilityBase u x y '' V)
+
 /-- Definitional unfolding of `empVUtilityBase`. -/
 theorem empVUtilityBase_def {X Y Z C : Type*} {n : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (V : Set (X × Option Z → C)) :
@@ -121,6 +124,7 @@ $\widehat{U}^{*u}_{\mathcal{V}}(Y \mid X, Z)$. -/
 noncomputable def empVUtilityRaw {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) : ℝ :=
   sSup (empUtility u x y z '' V)
+
 /-- Definitional unfolding of `empVUtilityRaw`. -/
 theorem empVUtilityRaw_def {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) :
@@ -132,6 +136,7 @@ $\widehat{U}^u_{\mathcal{V}}(Y \mid X, Z) =
 noncomputable def empVUtility {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) : ℝ :=
   max (empVUtilityRaw u x y z V) (empVUtilityBase u x y V)
+
 /-- Definitional unfolding of `empVUtility`. -/
 theorem empVUtility_def {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) :
@@ -143,6 +148,7 @@ $\widehat{I}^u_{\mathcal{V}}(Z \to Y \mid X) =
 noncomputable def empGenVInfo {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) : ℝ :=
   empVUtility u x y z V - empVUtilityBase u x y V
+
 /-- Definitional unfolding of `empGenVInfo`. -/
 theorem empGenVInfo_def {X Y Z C : Type*} {n n_z : ℕ} (u : Y × C → ℝ) (x : Fin n → X)
     (y : Fin n → Y) (z : Fin n → Fin n_z → Z) (V : Set (X × Option Z → C)) :
@@ -212,6 +218,7 @@ noncomputable def empSampleMeasure {X Y Z : Type*} [MeasurableSpace X] [Measurab
     Measure (X × (Y × Z)) :=
   ((1 : ℝ≥0∞) / ((n : ℝ≥0∞) * (n_z : ℝ≥0∞))) •
     ∑ i : Fin n, ∑ j : Fin n_z, Measure.dirac (x i, (y i, z i j))
+
 /-- Definitional unfolding of `empSampleMeasure`. -/
 theorem empSampleMeasure_def {X Y Z : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     [MeasurableSpace Z] {n n_z : ℕ} (x : Fin n → X) (y : Fin n → Y) (z : Fin n → Fin n_z → Z) :

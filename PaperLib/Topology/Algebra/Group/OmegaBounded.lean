@@ -66,12 +66,14 @@ cardinality strictly less than $\kappa$ whose left translates cover $G$. -/
   translates cover $G$. -/]
 def IsBoundedBelow (κ : Cardinal.{u}) (G : Type u) [Group G] [TopologicalSpace G] : Prop :=
   ∀ U : Set G, IsOpen U → (1 : G) ∈ U → ∃ F : Set G, #F < κ ∧ ⋃ g ∈ F, g • U = Set.univ
+
 @[to_additive TopologicalAddGroup.isBoundedBelow_def
   /-- Definitional expansion of `TopologicalAddGroup.IsBoundedBelow`. -/]
 lemma isBoundedBelow_def (κ : Cardinal.{u}) (G : Type u) [Group G] [TopologicalSpace G] :
     IsBoundedBelow κ G =
       (∀ U : Set G, IsOpen U → (1 : G) ∈ U → ∃ F : Set G, #F < κ ∧ ⋃ g ∈ F, g • U = Set.univ) :=
   rfl
+
 @[to_additive (attr := grind =) TopologicalAddGroup.isBoundedBelow_iff
   /-- Equivalence characterization of `TopologicalAddGroup.IsBoundedBelow`. -/]
 theorem isBoundedBelow_iff {κ : Cardinal.{u}} {G : Type u} [Group G] [TopologicalSpace G] :
@@ -92,6 +94,7 @@ admits a countable subset $S \subseteq G$ with $\bigcup_{g \in S} g U = G$. -/
   $U$ of $0$ admits a countable subset $S \subseteq G$ with $\bigcup_{g \in S} (g + U) = G$. -/]
 def IsOmegaBounded (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   ∀ U : Set G, IsOpen U → (1 : G) ∈ U → ∃ S : Set G, S.Countable ∧ ⋃ g ∈ S, g • U = Set.univ
+
 @[to_additive TopologicalAddGroup.isOmegaBounded_def
   /-- Definitional expansion of `TopologicalAddGroup.IsOmegaBounded`. -/]
 lemma isOmegaBounded_def (G : Type*) [Group G] [TopologicalSpace G] :
@@ -99,6 +102,7 @@ lemma isOmegaBounded_def (G : Type*) [Group G] [TopologicalSpace G] :
       (∀ U : Set G, IsOpen U → (1 : G) ∈ U →
         ∃ S : Set G, S.Countable ∧ ⋃ g ∈ S, g • U = Set.univ) :=
   rfl
+
 @[to_additive (attr := grind =) TopologicalAddGroup.isOmegaBounded_iff
   /-- Equivalence characterization of `TopologicalAddGroup.IsOmegaBounded`. -/]
 theorem isOmegaBounded_iff {G : Type*} [Group G] [TopologicalSpace G] :

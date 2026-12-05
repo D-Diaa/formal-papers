@@ -38,11 +38,13 @@ private lemma measureReal_eq_sum_singleton [Fintype X] [MeasurableSpace X]
   rw [Measure.real, ← sum_measure_singleton, ENNReal.toReal_sum fun _ _ ↦ measure_ne_top μ _,
     Finset.sum_filter]
   exact Finset.sum_congr rfl fun x _ ↦ by by_cases hx : x ∈ S <;> simp [hx, Measure.real]
+
 private lemma sum_measureReal_singleton_eq_one [Fintype X] [MeasurableSpace X]
     [MeasurableSingletonClass X] (μ : Measure X) [IsProbabilityMeasure μ] :
     ∑ x : X, μ.real {x} = 1 := by
   simpa only [Set.indicator_univ, probReal_univ] using
     (measureReal_eq_sum_singleton μ Set.univ).symm
+
 private lemma snd_apply_singleton_eq_sum [Fintype X] [MeasurableSpace X]
     [MeasurableSingletonClass X] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     (ρ : Measure (X × Y)) (y : Y) : ρ.snd {y} = ∑ x : X, ρ {(x, y)} := by
@@ -50,11 +52,13 @@ private lemma snd_apply_singleton_eq_sum [Fintype X] [MeasurableSpace X]
       ((Finset.univ ×ˢ ({y} : Finset Y) : Finset (X × Y)) : Set (X × Y)) by
     ext ⟨x', y'⟩; simp [eq_comm], ← sum_measure_singleton, Finset.sum_product_right,
     Finset.sum_singleton]
+
 private lemma snd_real_singleton_eq_sum [Fintype X] [MeasurableSpace X]
     [MeasurableSingletonClass X] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     (ρ : Measure (X × Y)) [IsFiniteMeasure ρ] (y : Y) : ρ.snd.real {y} = ∑ x : X, ρ.real {(x, y)} :=
   by rw [Measure.real, snd_apply_singleton_eq_sum,
        ENNReal.toReal_sum fun _ _ ↦ measure_ne_top ρ _]; rfl
+
 private lemma fst_real_singleton_eq_sum [MeasurableSpace X] [MeasurableSingletonClass X] [Fintype Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (ρ : Measure (X × Y)) [IsFiniteMeasure ρ]
     (x : X) : ρ.fst.real {x} = ∑ y : Y, ρ.real {(x, y)} := by
@@ -63,27 +67,32 @@ private lemma fst_real_singleton_eq_sum [MeasurableSpace X] [MeasurableSingleton
     rw [Measure.real, Measure.map_apply measurable_swap (measurableSet_singleton _),
       show Prod.swap ⁻¹' ({(y, x)} : Set (Y × X)) = {(x, y)} by ext ⟨a, b⟩; simp [and_comm],
       Measure.real]
+
 private lemma singleton_le_snd_real [Finite X] [MeasurableSpace X] [MeasurableSingletonClass X]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (ρ : Measure (X × Y)) [IsFiniteMeasure ρ]
     (x : X) (y : Y) : ρ.real {(x, y)} ≤ ρ.snd.real {y} := by
   let _ : Fintype X := Fintype.ofFinite X
   rw [snd_real_singleton_eq_sum ρ y]; exact Finset.single_le_sum
     (f := fun x' ↦ ρ.real {(x', y)}) (fun _ _ ↦ measureReal_nonneg) (Finset.mem_univ x)
+
 private lemma singleton_eq_zero_of_snd_real [Finite X] [MeasurableSpace X]
     [MeasurableSingletonClass X] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     {ρ : Measure (X × Y)} [IsFiniteMeasure ρ] {y : Y} (hy : ρ.snd.real {y} = 0) (x : X) :
     ρ.real {(x, y)} = 0 :=
   le_antisymm ((singleton_le_snd_real ρ x y).trans_eq hy) measureReal_nonneg
+
 private lemma prod_real_singleton [MeasurableSpace X] [MeasurableSpace Y] (μ : Measure X)
     (ν : Measure Y) [SFinite ν] (x : X) (y : Y) :
     (μ.prod ν).real {(x, y)} = μ.real {x} * ν.real {y} := by
   rw [Measure.real, ← Set.singleton_prod_singleton, Measure.prod_prod, ENNReal.toReal_mul,
     Measure.real, Measure.real]
+
 private lemma pmf_eq_pure_of_apply_eq_one {p : PMF X} {x₀ : X} (h1 : p x₀ = 1) :
     p = PMF.pure x₀ := by
   have hsupp := (p.apply_eq_one_iff x₀).1 h1; ext x; by_cases hx : x = x₀
   · subst hx; simp [h1]
   · simp [(p.apply_eq_zero_iff x).2 (by simp [hsupp, hx]), PMF.pure_apply, hx]
+
 private lemma qaryEntropy_eq (q : ℕ) (p : ℝ) :
     Real.qaryEntropy q p = p * Real.log ((q : ℝ) - 1) + Real.binEntropy p := by
   let g : ℝ → ℝ := fun x ↦ Real.qaryEntropy q x - (x * Real.log ((q : ℝ) - 1) + Real.binEntropy x)
@@ -121,12 +130,15 @@ variable {Ω X Y Z X' Y' : Type*} [MeasurableSpace Ω]
 /-- Conditional Shannon entropy $H_{\mathrm{cond}}(\rho)$ of a joint measure on $X \times Y$. -/
 def condEntropyReal (ρ : Measure (X × Y)) : ℝ :=
   ∑ y : Y, ∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)})
+
 /-- Definitional unfolding of `condEntropyReal`. -/
 lemma condEntropyReal_def (ρ : Measure (X × Y)) : condEntropyReal ρ =
     ∑ y : Y, ∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)}) := rfl
+
 /-- Conditional Shannon entropy of the zero measure vanishes. -/
 @[simp, grind =] theorem condEntropyReal_zero : condEntropyReal (0 : Measure (X × Y)) = 0 := by
   simp [condEntropyReal_def]
+
 /-- Conditional Shannon entropy of a Dirac measure on `X × Y` vanishes. -/
 @[simp, grind =] theorem condEntropyReal_dirac [MeasurableSingletonClass X]
     [MeasurableSingletonClass Y] (z : X × Y) : condEntropyReal (Measure.dirac z) = 0 := by
@@ -137,6 +149,7 @@ lemma condEntropyReal_def (ρ : Measure (X × Y)) : condEntropyReal ρ =
   · subst hxy; simp [Measure.real, Measure.dirac_apply' _ (measurableSet_singleton _)]
   · simp [Measure.real, Measure.dirac_apply' z (measurableSet_singleton (x, y)),
       show z ∉ ({(x, y)} : Set (X × Y)) by simp [Ne.symm hxy]]
+
 /-- Conditional Shannon entropy of a product probability measure `μ.prod ν` equals `H_ℝ(μ)`. -/
 @[simp, grind =] theorem condEntropyReal_prod [MeasurableSingletonClass Y] (μ : Measure X)
     (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
@@ -152,12 +165,15 @@ lemma condEntropyReal_def (ρ : Measure (X × Y)) : condEntropyReal ρ =
       · simp [hx]
       · rw [Real.log_div hy (mul_ne_zero hx hy), Real.log_mul hx hy, Real.negMulLog]; ring
   simp_rw [hterm, ← Finset.mul_sum, ← Finset.sum_mul, sum_measureReal_singleton_eq_one ν, one_mul]
+
 /-- Conditional Shannon entropy $H_{P,\mathbb{R}}(U \mid V) = H_{\mathrm{cond}}((U, V)_\# P)$. -/
 def condEntropyRVReal (U : Ω → X) (V : Ω → Y) (P : Measure Ω) : ℝ :=
   condEntropyReal (P.map fun ω ↦ (U ω, V ω))
+
 /-- Definitional unfolding of `condEntropyRVReal`. -/
 lemma condEntropyRVReal_def (U : Ω → X) (V : Ω → Y) (P : Measure Ω) :
     condEntropyRVReal U V P = condEntropyReal (P.map fun ω ↦ (U ω, V ω)) := rfl
+
 private lemma condEntropyReal_map_prodCongr [MeasurableSingletonClass X']
     [MeasurableSingletonClass Y'] (eX : X ≃ᵐ X') (eY : Y ≃ᵐ Y') (ρ : Measure (X × Y)) :
     condEntropyReal (ρ.map (eX.prodCongr eY)) = condEntropyReal ρ := by
@@ -180,6 +196,7 @@ private lemma condEntropyReal_map_prodCongr [MeasurableSingletonClass X']
     ρ.real {(x, eY.symm y')} * Real.log (ρ.snd.real {eY.symm y'} / ρ.real {(x, eY.symm y')})).trans
     (eY.toEquiv.symm.sum_comp fun y ↦
       ∑ x : X, ρ.real {(x, y)} * Real.log (ρ.snd.real {y} / ρ.real {(x, y)}))
+
 /-- Conditional Shannon entropy is invariant under measurable equivalences on the first variable. -/
 theorem condEntropyRVReal_comp_equiv_left [MeasurableSingletonClass X']
     [MeasurableSingletonClass Y] (e : X ≃ᵐ X') {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
@@ -190,6 +207,7 @@ theorem condEntropyRVReal_comp_equiv_left [MeasurableSingletonClass X']
       (P.map fun ω ↦ (U ω, V ω)).map e' by
     rw [AEMeasurable.map_map_of_aemeasurable e'.measurable.aemeasurable (hU.prodMk hV)]; rfl,
     condEntropyReal_map_prodCongr]
+
 /-- Invariance of `condEntropyRVReal` under measurable equivalences on the second variable. -/
 theorem condEntropyRVReal_comp_equiv_right [MeasurableSingletonClass X]
     [MeasurableSingletonClass Y'] (e : Y ≃ᵐ Y') {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
@@ -200,13 +218,16 @@ theorem condEntropyRVReal_comp_equiv_right [MeasurableSingletonClass X]
       (P.map fun ω ↦ (U ω, V ω)).map e' by
     rw [AEMeasurable.map_map_of_aemeasurable e'.measurable.aemeasurable (hU.prodMk hV)]; rfl,
     condEntropyReal_map_prodCongr]
+
 /-- Conditional mutual information $I_{P,\mathbb{R}}(U; V \mid W)$ of $U$ and $V$ given $W$. -/
 def condMutualInfoRVReal (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) : ℝ :=
   condEntropyRVReal U W P + condEntropyRVReal V W P - condEntropyRVReal (fun ω ↦ (U ω, V ω)) W P
+
 /-- Definitional unfolding of `condMutualInfoRVReal`. -/
 lemma condMutualInfoRVReal_def (U : Ω → X) (V : Ω → Y) (W : Ω → Z) (P : Measure Ω) :
     condMutualInfoRVReal U V W P = condEntropyRVReal U W P + condEntropyRVReal V W P -
       condEntropyRVReal (fun ω ↦ (U ω, V ω)) W P := rfl
+
 /-- Conditional mutual information is symmetric in its first two random-variable arguments. -/
 theorem condMutualInfoRVReal_comm [MeasurableSingletonClass X] [MeasurableSingletonClass Y]
     [MeasurableSingletonClass Z] {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
@@ -238,6 +259,7 @@ theorem shannonEntropyReal_eq_snd_add_condEntropyReal (ρ : Measure (X × Y)) [I
     by_cases hxy : ρ.real {(x, y)} = 0
     · simp [hxy]
     · rw [Real.negMulLog, Real.log_div hy hxy]; ring
+
 /-- Swapped measure chain rule for discrete Shannon entropy on $X \times Y$. -/
 theorem shannonEntropyReal_eq_fst_add_condEntropyReal_swap (ρ : Measure (X × Y))
     [IsFiniteMeasure ρ] :
@@ -245,6 +267,7 @@ theorem shannonEntropyReal_eq_fst_add_condEntropyReal_swap (ρ : Measure (X × Y
   rw [← shannonEntropyReal_map_equiv MeasurableEquiv.prodComm ρ,
     show ρ.map MeasurableEquiv.prodComm = ρ.map Prod.swap from rfl,
     shannonEntropyReal_eq_snd_add_condEntropyReal, Measure.snd_map_swap]
+
 private lemma toPMF_map_snd_apply {α β : Type*} [Finite α] [Finite β] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] [MeasurableSingletonClass β]
     (ρ : Measure (α × β)) [IsProbabilityMeasure ρ] (y : β) :
@@ -252,6 +275,7 @@ private lemma toPMF_map_snd_apply {α β : Type*} [Finite α] [Finite β] [Measu
   rw [show ρ.toPMF.map Prod.snd = ρ.snd.toPMF by
     rw [← PMF.toMeasure_inj, ← PMF.toMeasure_map _ _ measurable_snd, ρ.toPMF_toMeasure,
       ρ.snd.toPMF_toMeasure]; rfl, Measure.toPMF_apply]
+
 private lemma condEntropyReal_eq_sum_fiberCond (ρ : Measure (X × Y)) [IsProbabilityMeasure ρ] :
     condEntropyReal ρ = ∑ y : Y, if hy : ρ.toPMF.map Prod.snd y ≠ 0 then
       (ρ.toPMF.map Prod.snd y).toReal * pmfShannonEntropyReal (ρ.toPMF.fiberCond Prod.snd y hy)
@@ -263,15 +287,18 @@ private lemma condEntropyReal_eq_sum_fiberCond (ρ : Measure (X × Y)) [IsProbab
       ← shannonEntropyReal_toMeasure, ρ.snd.toPMF_toMeasure]
   linarith [pmfShannonEntropyReal_grouping ρ.toPMF Prod.snd,
     shannonEntropyReal_eq_snd_add_condEntropyReal ρ]
+
 /-- Conditional Shannon entropy of a probability measure on $X \times Y$ is nonnegative. -/
 theorem condEntropyReal_nonneg (ρ : Measure (X × Y)) [IsProbabilityMeasure ρ] :
     0 ≤ condEntropyReal ρ := by
   rw [condEntropyReal_eq_sum_fiberCond]; refine Finset.sum_nonneg fun y _ ↦ ?_
   split_ifs with hy <;>
     [exact mul_nonneg ENNReal.toReal_nonneg (pmfShannonEntropyReal_nonneg _); exact le_rfl]
+
 /-- Conditional Shannon entropy $H_{P,\mathbb{R}}(U \mid V)$ is nonnegative. -/
 theorem condEntropyRVReal_nonneg (U : Ω → X) (V : Ω → Y) (P : Measure Ω) [IsProbabilityMeasure P] :
     0 ≤ condEntropyRVReal U V P := condEntropyReal_nonneg _
+
 /-- **Deterministic vanishing of `condEntropyReal`** on $X \times Y$. -/
 theorem condEntropyReal_eq_zero_iff (ρ : Measure (X × Y)) [IsProbabilityMeasure ρ] :
     condEntropyReal ρ = 0 ↔ ∀ y : Y, ρ.snd {y} ≠ 0 → ∃ x : X, ρ {(x, y)} = ρ.snd {y} := by
@@ -300,12 +327,14 @@ theorem condEntropyReal_eq_zero_iff (ρ : Measure (X × Y)) [IsProbabilityMeasur
               Measure.toPMF_apply, hx]; exact ENNReal.mul_inv_cancel hy (measure_ne_top _ _)),
         pmfShannonEntropyReal_pure, mul_zero]
     · rfl
+
 /-- **Deterministic vanishing of conditional Shannon entropy** of random variables. -/
 theorem condEntropyRVReal_eq_zero_iff {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
     condEntropyRVReal U V P = 0 ↔ ∀ y : Y, P.map V {y} ≠ 0 →
       ∃ x : X, P.map (fun ω ↦ (U ω, V ω)) {(x, y)} = P.map V {y} := by
   rw [condEntropyRVReal_def, condEntropyReal_eq_zero_iff, Measure.snd_map_prodMk₀ hU hV]
+
 /-- Event-probability formulation of deterministic vanishing of conditional Shannon entropy. -/
 theorem condEntropyRVReal_eq_zero_iff_measureReal {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -320,6 +349,7 @@ theorem condEntropyRVReal_eq_zero_iff_measureReal {U : Ω → X} {V : Ω → Y} 
   rw [Measure.map_apply_of_aemeasurable (hU.prodMk hV) (measurableSet_singleton (x, y)),
     ← Set.singleton_prod_singleton, Set.mk_preimage_prod, hVy, Measure.real, Measure.real,
     ENNReal.toReal_eq_toReal_iff' (measure_ne_top P _) (measure_ne_top P _)]
+
 /-- Deterministic function of the conditioning variable has zero conditional entropy. -/
 @[simp] theorem condEntropyRVReal_comp_self {g : Y → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hg : Measurable g) (hV : AEMeasurable V P) :
@@ -329,6 +359,7 @@ theorem condEntropyRVReal_eq_zero_iff_measureReal {U : Ω → X} {V : Ω → Y} 
     (measurableSet_singleton _), Measure.map_apply_of_aemeasurable hV (measurableSet_singleton y)]
   congr 1; ext ω; simp only [Set.mem_preimage, Function.comp_apply, Set.mem_singleton_iff,
     Prod.mk.injEq]; exact ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ rfl, h⟩⟩
+
 /-- **Binary chain rule** conditioning on the second variable. -/
 theorem shannonEntropyRVReal_prod_eq_right {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -336,6 +367,7 @@ theorem shannonEntropyRVReal_prod_eq_right {U : Ω → X} {V : Ω → Y} {P : Me
       shannonEntropyRVReal V P + condEntropyRVReal U V P := by
   rw [shannonEntropyRVReal_def, shannonEntropyReal_eq_snd_add_condEntropyReal,
     Measure.snd_map_prodMk₀ hU hV, ← shannonEntropyRVReal_def, ← condEntropyRVReal_def]
+
 /-- **Binary chain rule** conditioning on the first variable. -/
 theorem shannonEntropyRVReal_prod_eq_left {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -344,11 +376,13 @@ theorem shannonEntropyRVReal_prod_eq_left {U : Ω → X} {V : Ω → Y} {P : Mea
   rw [← shannonEntropyRVReal_comp_equiv MeasurableEquiv.prodComm (hU.prodMk hV),
     show (⇑MeasurableEquiv.prodComm ∘ fun ω ↦ (U ω, V ω)) = fun ω ↦ (V ω, U ω) from rfl,
     shannonEntropyRVReal_prod_eq_right hV hU]
+
 /-- Conditional Shannon entropy of a constant random variable given `V` vanishes. -/
 @[simp] theorem condEntropyRVReal_const_left (c : X) {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hV : AEMeasurable V P) :
     condEntropyRVReal (fun _ : Ω ↦ c) V P = 0 :=
   condEntropyRVReal_comp_self (g := fun _ : Y ↦ c) measurable_const hV
+
 /-- Conditioning a random variable `U` on a constant leaves its Shannon entropy unchanged. -/
 @[simp] theorem condEntropyRVReal_const_right {U : Ω → X} (c : Y) {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) :
@@ -356,6 +390,7 @@ theorem shannonEntropyRVReal_prod_eq_left {U : Ω → X} {V : Ω → Y} {P : Mea
   linarith [shannonEntropyRVReal_prod_eq_right hU (aemeasurable_const (b := c)),
     shannonEntropyRVReal_prod_eq_left hU (aemeasurable_const (b := c)),
     shannonEntropyRVReal_const c P, condEntropyRVReal_const_left c hU]
+
 /-- **Conditional chain rule** for a pair conditioned on $W$. -/
 theorem condEntropyRVReal_prod_left {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (hW : AEMeasurable W P) :
@@ -366,6 +401,7 @@ theorem condEntropyRVReal_prod_left {U : Ω → X} {V : Ω → Y} {W : Ω → Z}
     (shannonEntropyRVReal_comp_equiv MeasurableEquiv.prodAssoc ((hU.prodMk hV).prodMk hW)).symm
   linarith [shannonEntropyRVReal_prod_eq_right (hU.prodMk hV) hW,
     shannonEntropyRVReal_prod_eq_right hU (hV.prodMk hW), shannonEntropyRVReal_prod_eq_right hV hW]
+
 /-- **$n$-variable additive chain rule** for discrete Shannon entropy. -/
 theorem shannonEntropyRVReal_pi_fin {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (α k)]
     [∀ k, MeasurableSpace (α k)] [∀ k, MeasurableSingletonClass (α k)] {P : Measure Ω}
@@ -399,12 +435,14 @@ private def fiberJointPMF [Fintype X] [Fintype Y] (μ : Measure ((X × Y) × Z))
   PMF.ofFintype (fun z ↦ μ {(z, w)} * (μ.snd {w})⁻¹) (by
     rw [← Finset.sum_mul, ← snd_apply_singleton_eq_sum μ w,
       ENNReal.mul_inv_cancel hw (measure_ne_top _ _)])
+
 private lemma fiberJointPMF_real_apply [Fintype X] [Fintype Y] (μ : Measure ((X × Y) × Z))
     [IsProbabilityMeasure μ] (w : Z) (hw : μ.snd {w} ≠ 0) (z : X × Y) :
     (fiberJointPMF μ w hw).toMeasure.real {z} = μ.real {(z, w)} / μ.snd.real {w} := by
   rw [Measure.real, (fiberJointPMF μ w hw).toMeasure_apply_singleton _ (measurableSet_singleton _),
     fiberJointPMF, PMF.ofFintype_apply, ENNReal.toReal_mul, ENNReal.toReal_inv, Measure.real,
     Measure.real, div_eq_mul_inv]
+
 private lemma sum_mul_log_div_eq_mul_sum_negMulLog {ι : Type*} [Fintype ι] {c : ℝ} (hc : 0 < c)
     (f : ι → ℝ) : (∑ i : ι, f i * Real.log (c / f i)) = c * ∑ i : ι, Real.negMulLog (f i / c) := by
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -412,6 +450,7 @@ private lemma sum_mul_log_div_eq_mul_sum_negMulLog {ι : Type*} [Fintype ι] {c 
   · simp [hfi]
   · rw [Real.negMulLog, Real.log_div hfi hc.ne', Real.log_div hc.ne' hfi]
     have := hc.ne'; field_simp; ring
+
 private lemma map_prod_marginal [Fintype Y] {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (x : X) :
     (P.map U).real {x} = ∑ y : Y, P.real {ω | U ω = x ∧ V ω = y} := by
@@ -419,6 +458,7 @@ private lemma map_prod_marginal [Fintype Y] {U : Ω → X} {V : Ω → Y} {P : M
     snd_real_singleton_eq_sum]; refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [Measure.real, Measure.map_apply_of_aemeasurable (hV.prodMk hU) (measurableSet_singleton _),
     Measure.real]; congr 2; ext ω; simp [and_comm]
+
 private lemma triple_marginal_fst [Fintype Y] {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (hW : AEMeasurable W P)
     (x : X) (w : Z) : (P.map fun ω ↦ (U ω, W ω)).real {(x, w)} =
@@ -426,6 +466,7 @@ private lemma triple_marginal_fst [Fintype Y] {U : Ω → X} {V : Ω → Y} {W :
   rw [map_prod_marginal (hU.prodMk hW) hV (x, w)]; refine Finset.sum_congr rfl fun y _ ↦ ?_
   symm; rw [Measure.real, Measure.map_apply_of_aemeasurable ((hU.prodMk hV).prodMk hW)
     (measurableSet_singleton _), Measure.real]; congr 2; ext ω; simp [Prod.ext_iff, and_right_comm]
+
 private lemma triple_marginal_snd [Fintype X] {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (hW : AEMeasurable W P)
     (y : Y) (w : Z) : (P.map fun ω ↦ (V ω, W ω)).real {(y, w)} =
@@ -454,6 +495,7 @@ theorem mutualInfo_ne_top_of_fintype {α β : Type*} [Finite α] [Finite β] [Me
     · exact measure_mono_null (Set.singleton_subset_iff.2 rfl)
         ((Measure.snd_apply (measurableSet_singleton y)).symm.trans hs)
   rw [mutualInfo_def]; exact klDiv_ne_top hac Integrable.of_finite
+
 /-- Measure mutual-information decomposition $(I(\rho))_{\mathbb{R}} =
 H_{\mathbb{R}}(\rho_X) + H_{\mathbb{R}}(\rho_Y) - H_{\mathbb{R}}(\rho)$. -/
 theorem toReal_mutualInfo_eq (ρ : Measure (X × Y)) [IsProbabilityMeasure ρ] :
@@ -492,11 +534,13 @@ theorem toReal_mutualInfo_eq (ρ : Measure (X × Y)) [IsProbabilityMeasure ρ] :
       rw [← Finset.sum_mul, ← snd_real_singleton_eq_sum ρ y, Real.negMulLog]; ring,
     show (∑ x : X, ∑ y : Y, Real.negMulLog (ρ.real {(x, y)})) = shannonEntropyReal ρ by
       rw [shannonEntropyReal_def, Fintype.sum_prod_type]]
+
 /-- Mutual information $I_P(U; V)$ of random variables into finite singleton spaces is finite. -/
 theorem mutualInfoRV_ne_top_of_fintype {α β : Type*} [Finite α] [Finite β] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] [MeasurableSingletonClass β]
     (U : Ω → α) (V : Ω → β) (P : Measure Ω) [IsFiniteMeasure P] : mutualInfoRV U V P ≠ ∞ := by
   rw [mutualInfoRV_def]; exact mutualInfo_ne_top_of_fintype _
+
 /-- **Joint-entropy mutual information identity** for random variables. -/
 theorem toReal_mutualInfoRV_eq_add_sub_joint {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -505,17 +549,20 @@ theorem toReal_mutualInfoRV_eq_add_sub_joint {U : Ω → X} {V : Ω → Y} {P : 
   rw [mutualInfoRV_def, toReal_mutualInfo_eq, Measure.fst_map_prodMk₀ hU hV,
     Measure.snd_map_prodMk₀ hU hV, ← shannonEntropyRVReal_def, ← shannonEntropyRVReal_def,
     ← shannonEntropyRVReal_def]
+
 /-- **Entropy-reduction mutual information identity** for random variables. -/
 theorem toReal_mutualInfoRV_eq_sub_condEntropyRVReal {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
     (mutualInfoRV U V P).toReal = shannonEntropyRVReal U P - condEntropyRVReal U V P := by
   rw [toReal_mutualInfoRV_eq_add_sub_joint hU hV, shannonEntropyRVReal_prod_eq_right hU hV]; ring
+
 /-- **Conditioning reduces entropy**: $H_{P,\mathbb{R}}(U \mid V) \le H_{P,\mathbb{R}}(U)$. -/
 theorem condEntropyRVReal_le_shannonEntropyRVReal {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
     condEntropyRVReal U V P ≤ shannonEntropyRVReal U P := by
   linarith [toReal_mutualInfoRV_eq_sub_condEntropyRVReal hU hV,
     ENNReal.toReal_nonneg (a := mutualInfoRV U V P)]
+
 /-- Equality $H_{P,\mathbb{R}}(U \mid V) = H_{P,\mathbb{R}}(U)$ holds iff $U \perp_P V$. -/
 theorem condEntropyRVReal_eq_shannonEntropyRVReal_iff {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -523,6 +570,7 @@ theorem condEntropyRVReal_eq_shannonEntropyRVReal_iff {U : Ω → X} {V : Ω →
   rw [eq_comm, ← sub_eq_zero, ← toReal_mutualInfoRV_eq_sub_condEntropyRVReal hU hV,
     ENNReal.toReal_eq_zero_iff, or_iff_left (mutualInfoRV_ne_top_of_fintype U V P),
     mutualInfoRV_eq_zero_iff_indepFun hU hV]
+
 /-- **Subadditivity of joint Shannon entropy** of two random variables. -/
 theorem shannonEntropyRVReal_prod_le_add {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -530,6 +578,7 @@ theorem shannonEntropyRVReal_prod_le_add {U : Ω → X} {V : Ω → Y} {P : Meas
       shannonEntropyRVReal U P + shannonEntropyRVReal V P := by
   linarith [toReal_mutualInfoRV_eq_add_sub_joint hU hV,
     ENNReal.toReal_nonneg (a := mutualInfoRV U V P)]
+
 /-- Equality in subadditivity of joint Shannon entropy holds iff $U \perp_P V$. -/
 theorem shannonEntropyRVReal_prod_eq_add_iff {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) :
@@ -537,6 +586,7 @@ theorem shannonEntropyRVReal_prod_eq_add_iff {U : Ω → X} {V : Ω → Y} {P : 
       shannonEntropyRVReal U P + shannonEntropyRVReal V P ↔ U ⟂ᵢ[P] V := by
   rw [shannonEntropyRVReal_prod_eq_right hU hV, add_comm (shannonEntropyRVReal U P),
     add_right_inj, condEntropyRVReal_eq_shannonEntropyRVReal_iff hU hV]
+
 /-- **Four-entropy identity** for conditional mutual information. -/
 theorem condMutualInfoRVReal_eq_joint {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (hW : AEMeasurable W P) :
@@ -546,12 +596,14 @@ theorem condMutualInfoRVReal_eq_joint {U : Ω → X} {V : Ω → Y} {W : Ω → 
   rw [condMutualInfoRVReal_def]
   linarith [shannonEntropyRVReal_prod_eq_right hU hW, shannonEntropyRVReal_prod_eq_right hV hW,
     shannonEntropyRVReal_prod_eq_right (hU.prodMk hV) hW]
+
 /-- **Entropy-drop identity** for conditional mutual information. -/
 theorem condMutualInfoRVReal_eq_cond_sub {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsFiniteMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P) (hW : AEMeasurable W P) :
     condMutualInfoRVReal U V W P =
       condEntropyRVReal U W P - condEntropyRVReal U (fun ω ↦ (V ω, W ω)) P := by
   rw [condMutualInfoRVReal_def, condEntropyRVReal_prod_left hU hV hW]; ring
+
 private lemma condMutualInfoRVReal_eq_sum_fiber {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
     (hW : AEMeasurable W P) :
@@ -583,18 +635,21 @@ private lemma condMutualInfoRVReal_eq_sum_fiber {U : Ω → X} {V : Ω → Y} {W
     rw [sum_mul_log_div_eq_mul_sum_negMulLog hw_pos (fun x : X ↦ ∑ y : Y, μ.real {((x, y), w)}),
       sum_mul_log_div_eq_mul_sum_negMulLog hw_pos (fun y : Y ↦ ∑ x : X, μ.real {((x, y), w)}),
       sum_mul_log_div_eq_mul_sum_negMulLog hw_pos (fun z : X × Y ↦ μ.real {(z, w)})]; ring
+
 /-- **Strong subadditivity of discrete Shannon entropy**: $0 \le I_{P,\mathbb{R}}(U; V \mid W)$. -/
 theorem condMutualInfoRVReal_nonneg {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
     (hW : AEMeasurable W P) : 0 ≤ condMutualInfoRVReal U V W P := by
   rw [condMutualInfoRVReal_eq_sum_fiber hU hV hW]; refine Finset.sum_nonneg fun w _ ↦ ?_
   split_ifs with hw <;> [exact mul_nonneg measureReal_nonneg ENNReal.toReal_nonneg; exact le_rfl]
+
 /-- Adding an observation cannot increase conditional entropy. -/
 theorem condEntropyRVReal_prod_right_le {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
     (hW : AEMeasurable W P) :
     condEntropyRVReal U (fun ω ↦ (V ω, W ω)) P ≤ condEntropyRVReal U W P := by
   linarith [condMutualInfoRVReal_eq_cond_sub hU hV hW, condMutualInfoRVReal_nonneg hU hV hW]
+
 /-- **Characterization of conditional independence** via vanishing conditional mutual info. -/
 theorem condMutualInfoRVReal_eq_zero_iff {U : Ω → X} {V : Ω → Y} {W : Ω → Z} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
@@ -650,6 +705,7 @@ theorem condMutualInfoRVReal_eq_zero_iff {U : Ω → X} {V : Ω → Y} {W : Ω �
       have hq_eq : q = qp := by rw [← q.toPMF_toMeasure, hp_eq, qp.toPMF_toMeasure]
       rw [mutualInfo_eq_zero_iff.2 hq_eq, ENNReal.toReal_zero, mul_zero]
     · rfl
+
 /-- **Conditional data-processing inequality** along any measurable map $h : Y \to Z$. -/
 theorem condEntropyRVReal_le_comp_right {U : Ω → X} {V : Ω → Y} {P : Measure Ω}
     [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
@@ -689,6 +745,7 @@ private lemma pmfShannonEntropyReal_le_log_of_support_subset (p : PMF X) (s : Fi
     exact (Finset.sum_subset (Finset.subset_univ s) fun x _ hxs ↦ by
       simp [(p.apply_eq_zero_iff x).2 fun hxp ↦ hxs (hsub hxp)]).symm
   rw [hent_eq]; simpa [Fintype.card_coe] using pmfShannonEntropyReal_le_log_card q
+
 private lemma pmfShannonEntropyReal_le_qaryEntropy (hcard : 2 ≤ Fintype.card X) (p : PMF X)
     (x₀ : X) :
     pmfShannonEntropyReal p ≤ Real.qaryEntropy (Fintype.card X) (1 - (p x₀).toReal) := by
@@ -794,6 +851,7 @@ private lemma condEntropyReal_le_qaryEntropy_ne_diag (hcard : 2 ≤ Fintype.card
     (t := Finset.univ) (w := fun y : X ↦ ρ.snd.real {y}) (p := ε)
     (fun y _ ↦ measureReal_nonneg) (sum_measureReal_singleton_eq_one ρ.snd) (fun y _ ↦ hε_mem y)
   simp only [smul_eq_mul, havg] at hjensen; exact hstep1.trans hjensen
+
 /-- **Post-processed $q$-ary Fano inequality** for estimator $\hat{g} : Y \to X$. -/
 theorem condEntropyRVReal_comp_le_qaryEntropy (hcard : 2 ≤ Fintype.card X) {U : Ω → X}
     {V : Ω → Y} {P : Measure Ω} [IsProbabilityMeasure P] (hU : AEMeasurable U P)
@@ -816,6 +874,7 @@ theorem condEntropyRVReal_le_qaryEntropy (hcard : 2 ≤ Fintype.card X) {U : Ω 
       Real.qaryEntropy (Fintype.card X) (P.real {ω | gHat (V ω) ≠ U ω}) :=
   (condEntropyRVReal_le_comp_right hU hV hg).trans
     (condEntropyRVReal_comp_le_qaryEntropy hcard hU hV hg)
+
 /-- Expanded form of Fano's inequality in terms of `Real.binEntropy` and $\log(|X| - 1)$. -/
 theorem condEntropyRVReal_le_binEntropy_add_mul_log (hcard : 2 ≤ Fintype.card X) {U : Ω → X}
     {V : Ω → Y} {P : Measure Ω} [IsProbabilityMeasure P] (hU : AEMeasurable U P)
@@ -824,12 +883,14 @@ theorem condEntropyRVReal_le_binEntropy_add_mul_log (hcard : 2 ≤ Fintype.card 
       P.real {ω | gHat (V ω) ≠ U ω} * Real.log ((Fintype.card X : ℝ) - 1) := by
   refine (condEntropyRVReal_le_qaryEntropy hcard hU hV hg).trans_eq ?_
   rw [qaryEntropy_eq, add_comm]
+
 /-- Binary Fano inequality ($|X| = 2$): $H_{P,\mathbb{R}}(U \mid V) \le h_{\mathrm{bin}}(p_e)$. -/
 theorem condEntropyRVReal_le_binEntropy_of_card_two (hcard : Fintype.card X = 2) {U : Ω → X}
     {V : Ω → Y} {P : Measure Ω} [IsProbabilityMeasure P] (hU : AEMeasurable U P)
     (hV : AEMeasurable V P) {gHat : Y → X} (hg : Measurable gHat) :
     condEntropyRVReal U V P ≤ Real.binEntropy (P.real {ω | gHat (V ω) ≠ U ω}) := by
   simpa [hcard] using condEntropyRVReal_le_qaryEntropy (by omega) hU hV hg
+
 /-- **Affine Fano error bound**: $H_{P,\mathbb{R}}(U \mid V) - \log 2 \le p_e \log(|X| - 1)$. -/
 theorem condEntropyRVReal_sub_log_two_le_mul_error (hcard : 2 ≤ Fintype.card X) {U : Ω → X}
     {V : Ω → Y} {P : Measure Ω} [IsProbabilityMeasure P] (hU : AEMeasurable U P)
@@ -838,6 +899,7 @@ theorem condEntropyRVReal_sub_log_two_le_mul_error (hcard : 2 ≤ Fintype.card X
       P.real {ω | gHat (V ω) ≠ U ω} * Real.log ((Fintype.card X : ℝ) - 1) := by
   linarith [condEntropyRVReal_le_binEntropy_add_mul_log hcard hU hV hg,
     Real.binEntropy_le_log_two (p := P.real {ω | gHat (V ω) ≠ U ω})]
+
 /-- **Explicit probability-of-error lower bound** for $|X| \ge 3$. -/
 theorem div_log_card_sub_one_le_error (hcard : 3 ≤ Fintype.card X) {U : Ω → X} {V : Ω → Y}
     {P : Measure Ω} [IsProbabilityMeasure P] (hU : AEMeasurable U P) (hV : AEMeasurable V P)
@@ -847,6 +909,7 @@ theorem div_log_card_sub_one_le_error (hcard : 3 ≤ Fintype.card X) {U : Ω →
   have hc : (3 : ℝ) ≤ Fintype.card X := by exact_mod_cast hcard
   rw [div_le_iff₀ (Real.log_pos (by linarith))]
   exact condEntropyRVReal_sub_log_two_le_mul_error (by omega) hU hV hg
+
 /-- **Uniform-prior mutual-information Fano bound** for $U$ uniformly distributed on $X$. -/
 theorem log_card_sub_toReal_mutualInfoRV_le_qaryEntropy {β : Type*} [Finite β] [MeasurableSpace β]
     [MeasurableSingletonClass β] (hcard : 2 ≤ Fintype.card X) {U : Ω → X}
@@ -898,6 +961,7 @@ theorem exists_bool_condMutualInfoRVReal_zero_and_pos :
     rw [measureReal_eq_sum_singleton, measureReal_eq_sum_singleton,
       measureReal_eq_sum_singleton, measureReal_eq_sum_singleton] at hspec
     simp [Fintype.sum_prod_type, hsing, W₂] at hspec
+
 /-- Sharp attainment witness for Fano's $3$-ary inequality on `Fin 3` at $p_e = 1/2 \in (0, 1)$. -/
 theorem exists_fin_three_fano_eq :
     ∃ (P : Measure (Fin 3 × Fin 3)) (U V : Fin 3 × Fin 3 → Fin 3) (gHat : Fin 3 → Fin 3),

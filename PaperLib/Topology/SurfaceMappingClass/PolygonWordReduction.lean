@@ -100,40 +100,49 @@ theorem vertexEquiv_rotatePerm {n : ℕ} [NeZero n] (p : Equiv.Perm (Fin n)) (r 
 private lemma tau_val_1 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : j.val < k - 1) : (cutReglueIdx n k b hk hkn hkb hbn j).val = j.val + 1 := by
   rw [cutReglueIdx_apply, cutReglueIdxFun_eq, dite_eq_left h]
+
 private lemma tau_val_2 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : j.val = k - 1) : (cutReglueIdx n k b hk hkn hkb hbn j).val = 0 := by
   rw [cutReglueIdx_apply, cutReglueIdxFun_eq, dite_eq_right (by omega), dite_eq_left h]
+
 private lemma tau_val_3 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h1 : k ≤ j.val) (h2 : j.val < k + n - 1 - b) :
     (cutReglueIdx n k b hk hkn hkb hbn j).val = b + 1 + (j.val - k) := by
   rw [cutReglueIdx_apply, cutReglueIdxFun_eq, dite_eq_right (by omega), dite_eq_right (by omega),
     dite_eq_left h2]
+
 private lemma tau_val_4 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : j.val = k + n - 1 - b) : (cutReglueIdx n k b hk hkn hkb hbn j).val = b := by
   rw [cutReglueIdx_apply, cutReglueIdxFun_eq, dite_eq_right (by omega), dite_eq_right (by omega),
     dite_eq_right (by omega), ite_eq_left h]
+
 private lemma tau_val_5 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : k + n - b ≤ j.val) :
     (cutReglueIdx n k b hk hkn hkb hbn j).val = k + (j.val - (k + n - b)) := by
   rw [cutReglueIdx_apply, cutReglueIdxFun_eq, dite_eq_right (by omega), dite_eq_right (by omega),
     dite_eq_right (by omega), ite_eq_right (by omega)]
+
 private lemma tauInv_val_1 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {e : Fin n} (h : e.val = 0) : ((cutReglueIdx n k b hk hkn hkb hbn).symm e).val = k - 1 := by
   rw [cutReglueIdx_symm_apply, cutReglueIdxInvFun_eq, ite_eq_left h]
+
 private lemma tauInv_val_2 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {e : Fin n} (h1 : 0 < e.val) (h2 : e.val < k) :
     ((cutReglueIdx n k b hk hkn hkb hbn).symm e).val = e.val - 1 := by
   rw [cutReglueIdx_symm_apply, cutReglueIdxInvFun_eq, ite_eq_right (by omega), dite_eq_left h2]
+
 private lemma tauInv_val_3 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {e : Fin n} (h1 : k ≤ e.val) (h2 : e.val < b) :
     ((cutReglueIdx n k b hk hkn hkb hbn).symm e).val = n - b + e.val := by
   rw [cutReglueIdx_symm_apply, cutReglueIdxInvFun_eq, ite_eq_right (by omega),
     dite_eq_right (by omega), dite_eq_left h2]
+
 private lemma tauInv_val_4 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {e : Fin n} (h : e.val = b) :
     ((cutReglueIdx n k b hk hkn hkb hbn).symm e).val = k + n - 1 - b := by
   rw [cutReglueIdx_symm_apply, cutReglueIdxInvFun_eq, ite_eq_right (by omega),
     dite_eq_right (by omega), dite_eq_right (by omega), dite_eq_left h]
+
 private lemma tauInv_val_5 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {e : Fin n} (h : b < e.val) :
     ((cutReglueIdx n k b hk hkn hkb hbn).symm e).val = k + (e.val - (b + 1)) := by
@@ -158,23 +167,29 @@ private def cutPsi (n k b : ℕ) (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤
 private lemma cutPhi_c2 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : j.val = k - 1) : (cutPhi n k b hk hkn hkb hbn j).val = k := by
   dsimp only [cutPhi]; rw [ite_eq_left h]
+
 private lemma cutPhi_c1 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h : j.val = k + n - 1 - b) : (cutPhi n k b hk hkn hkb hbn j).val = 0 := by
   dsimp only [cutPhi]; rw [ite_eq_right (by omega), ite_eq_left h]
+
 private lemma cutPhi_other {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {j : Fin n} (h1 : j.val ≠ k - 1) (h2 : j.val ≠ k + n - 1 - b) :
     cutPhi n k b hk hkn hkb hbn j = cutReglueIdx n k b hk hkn hkb hbn j := by
   dsimp only [cutPhi]; rw [ite_eq_right h1, ite_eq_right h2]
+
 private lemma cutPsi_b {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {x : Fin n} (h : x.val = b) : (cutPsi n k b hk hkn hkb hbn x).val = 0 := by
   dsimp only [cutPsi]; rw [ite_eq_left h]
+
 private lemma cutPsi_0 {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {x : Fin n} (h : x.val = 0) : (cutPsi n k b hk hkn hkb hbn x).val = k + n - 1 - b := by
   dsimp only [cutPsi]; rw [ite_eq_right (by omega), ite_eq_left h]
+
 private lemma cutPsi_k {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {x : Fin n} (h1 : x.val ≠ b) (h2 : x.val = k) :
     (cutPsi n k b hk hkn hkb hbn x).val = k - 1 := by
   dsimp only [cutPsi]; rw [ite_eq_right h1, ite_eq_right (by omega), ite_eq_left h2]
+
 private lemma cutPsi_other {n k b : ℕ} (hk : 2 ≤ k) (hkn : k + 2 ≤ n) (hkb : k ≤ b) (hbn : b < n)
     {x : Fin n} (h1 : x.val ≠ b) (h2 : x.val ≠ 0) (h3 : x.val ≠ k) :
     cutPsi n k b hk hkn hkb hbn x = (cutReglueIdx n k b hk hkn hkb hbn).symm x := by
@@ -926,22 +941,26 @@ private def blockMoveIdx (n v w : ℕ) (hv : v + w + 3 ≤ n) : Equiv.Perm (Fin 
 private lemma blk_val_1 {n v w : ℕ} (hv : v + w + 3 ≤ n) {j : Fin n} (h : j.val < v) :
     (blockMoveIdx n v w hv j).val = j.val := by
   change (blockMoveIdxFun n v w hv j).val = j.val; dsimp only [blockMoveIdxFun]; rw [dite_eq_left h]
+
 private lemma blk_val_2 {n v w : ℕ} (hv : v + w + 3 ≤ n) {j : Fin n}
     (h1 : v ≤ j.val) (h2 : j.val < v + (n - (v + w + 2))) :
     (blockMoveIdx n v w hv j).val = v + w + 2 + (j.val - v) := by
   change (blockMoveIdxFun n v w hv j).val = _
   dsimp only [blockMoveIdxFun]; rw [dite_eq_right (by omega), dite_eq_left h2]
+
 private lemma blk_val_3 {n v w : ℕ} (hv : v + w + 3 ≤ n) {j : Fin n}
     (h : j.val = v + (n - (v + w + 2))) : (blockMoveIdx n v w hv j).val = v + w + 1 := by
   change (blockMoveIdxFun n v w hv j).val = _
   dsimp only [blockMoveIdxFun]
   rw [dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_left h]
+
 private lemma blk_val_4 {n v w : ℕ} (hv : v + w + 3 ≤ n) {j : Fin n}
     (h1 : v + (n - (v + w + 2)) < j.val) (h2 : j.val < n - 1) :
     (blockMoveIdx n v w hv j).val = v + 1 + (j.val - (v + (n - (v + w + 2)) + 1)) := by
   change (blockMoveIdxFun n v w hv j).val = _
   dsimp only [blockMoveIdxFun]
   rw [dite_eq_right (by omega), dite_eq_right (by omega), ite_eq_right (by omega), dite_eq_left h2]
+
 private lemma blk_val_5 {n v w : ℕ} (hv : v + w + 3 ≤ n) {j : Fin n} (h : j.val = n - 1) :
     (blockMoveIdx n v w hv j).val = v := by
   change (blockMoveIdxFun n v w hv j).val = _

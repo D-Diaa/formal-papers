@@ -169,6 +169,7 @@ theorem isBiIdeal_def (B : Set A) :
     IsBiIdeal B ↔ B.Nonempty ∧ IsLowerSet B ∧ B * B ⊆ B ∧ B * Set.univ * B ⊆ B := Iff.rfl
 
 theorem IsBiIdeal.nonempty {B : Set A} (hB : IsBiIdeal B) : B.Nonempty := hB.1
+
 theorem IsBiIdeal.isLowerSet {B : Set A} (hB : IsBiIdeal B) : IsLowerSet B := hB.2.1
 
 /-- Every bi-ideal equals its downward closure. -/
@@ -194,6 +195,7 @@ theorem isQuasiIdeal_def (Q : Set A) :
       downClosure (Q * Set.univ) ∩ downClosure (Set.univ * Q) ⊆ Q := Iff.rfl
 
 theorem IsQuasiIdeal.nonempty {Q : Set A} (hQ : IsQuasiIdeal Q) : Q.Nonempty := hQ.1
+
 theorem IsQuasiIdeal.isLowerSet {Q : Set A} (hQ : IsQuasiIdeal Q) : IsLowerSet Q := hQ.2.1
 
 /-- Every quasi-ideal equals its downward closure. -/
@@ -528,6 +530,7 @@ instance : LinearOrder (MinSemigroup α) :=
 @[simp] theorem mk_le_mk {x y : α} : (⟨x⟩ : MinSemigroup α) ≤ ⟨y⟩ ↔ x ≤ y := Iff.rfl
 
 instance : MulLeftMono (MinSemigroup α) where elim z _ _ h := inf_le_inf_left z.val h
+
 instance : MulRightMono (MinSemigroup α) where elim z _ _ h := inf_le_inf_right z.val h
 
 /-- Every meet-chain `MinSemigroup α` is a plain regular semigroup (`Semigroup.IsRegular`). -/

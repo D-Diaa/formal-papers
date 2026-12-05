@@ -68,9 +68,11 @@ namespace PaperLib
 
 /-- Left-bracket endpoint $\ell_i(w) := i - w_i$ of a tuple `w : Fin n → ℕ` at index `i`. -/
 @[expose] def palloLeftBracket {n : ℕ} (w : Fin n → ℕ) (i : Fin n) : ℕ := i.1 - w i
+
 /-- Definitional expansion of `palloLeftBracket`. -/
 theorem palloLeftBracket_def {n : ℕ} (w : Fin n → ℕ) :
     palloLeftBracket w = fun i ↦ i.1 - w i := rfl
+
 /-- Evaluation of `palloLeftBracket w i` as `i.1 - w i`. -/
 @[simp, grind =] theorem palloLeftBracket_apply {n : ℕ} (w : Fin n → ℕ) (i : Fin n) :
     palloLeftBracket w i = i.1 - w i := rfl
@@ -84,6 +86,7 @@ and `j ≤ i` with `i - w i ≤ j` implies `i - w i ≤ j - w j`. -/
 theorem isPalloVec_def {n : ℕ} (w : Fin n → ℕ) :
     IsPalloVec w = ((∀ i : Fin n, w i ≤ i.1) ∧
       ∀ i j : Fin n, j ≤ i → i.1 - w i ≤ j.1 → i.1 - w i ≤ j.1 - w j) := rfl
+
 /-- Equivalence characterization of `IsPalloVec`. -/
 @[grind =] theorem isPalloVec_iff {n : ℕ} {w : Fin n → ℕ} :
     IsPalloVec w ↔ (∀ i : Fin n, w i ≤ i.1) ∧
@@ -107,6 +110,7 @@ namespace IsPalloVec
 
 /-- Coordinate upper bound `w i ≤ i` for `IsPalloVec w`. -/
 theorem le_index {n : ℕ} {w : Fin n → ℕ} (hw : IsPalloVec w) (i : Fin n) : w i ≤ i.1 := hw.1 i
+
 /-- Left-bracket nesting inequality `i - w i ≤ j - w j` for `IsPalloVec w`. -/
 theorem bracket_le {n : ℕ} {w : Fin n → ℕ} (hw : IsPalloVec w) {i j : Fin n}
     (hji : j ≤ i) (hlj : i.1 - w i ≤ j.1) : i.1 - w i ≤ j.1 - w j := hw.2 i j hji hlj
@@ -137,19 +141,25 @@ namespace PalloVec
 
 /-- Construct an element of `PalloVec n` from a function and a proof of `IsPalloVec`. -/
 @[expose] def mk {n : ℕ} (w : Fin n → ℕ) (hw : IsPalloVec w) : PalloVec n := ⟨w, hw⟩
+
 @[simp, grind =] theorem val_mk {n : ℕ} (w : Fin n → ℕ) (hw : IsPalloVec w) : (mk w hw).1 = w := rfl
+
 @[simp] theorem mk_val {n : ℕ} (w : PalloVec n) : mk w.1 w.2 = w := rfl
 
 /-- Two Pallo bracket vectors are equal if and only if all of their coordinates agree. -/
 @[ext] theorem ext {n : ℕ} {u v : PalloVec n} (h : ∀ i : Fin n, u.1 i = v.1 i) : u = v :=
   Subtype.ext (funext h)
+
 /-- Underlying `IsPalloVec` predicate of `w : PalloVec n`. -/
 theorem isPalloVec {n : ℕ} (w : PalloVec n) : IsPalloVec w.1 := w.2
+
 /-- Coordinate upper bound `w i ≤ i` for `w : PalloVec n`. -/
 theorem le_index {n : ℕ} (w : PalloVec n) (i : Fin n) : w.1 i ≤ i.1 := w.2.le_index i
+
 /-- Left-bracket nesting inequality `i - w i ≤ j - w j` for `w : PalloVec n`. -/
 theorem bracket_le {n : ℕ} (w : PalloVec n) {i j : Fin n} (hji : j ≤ i)
     (hlj : i.1 - w.1 i ≤ j.1) : i.1 - w.1 i ≤ j.1 - w.1 j := w.2.bracket_le hji hlj
+
 @[simp, grind =] theorem val_zero {n : ℕ} (w : PalloVec (n + 1)) : w.1 0 = 0 :=
   Nat.eq_zero_of_le_zero (w.le_index 0)
 
@@ -174,8 +184,10 @@ instance instSemilatticeInf (n : ℕ) : SemilatticeInf (PalloVec n) where
   inf_le_left _ _ _ := min_le_left _ _
   inf_le_right _ _ _ := min_le_right _ _
   le_inf _ _ _ hwu hwv i := le_min (hwu i) (hwv i)
+
 /-- Componentwise inequality characterization on `PalloVec n`. -/
 theorem le_def {n : ℕ} {u v : PalloVec n} : u ≤ v ↔ ∀ i : Fin n, u.1 i ≤ v.1 i := Iff.rfl
+
 /-- Strict componentwise inequality characterization on `PalloVec n`. -/
 theorem lt_iff {n : ℕ} {u v : PalloVec n} :
     u < v ↔ (∀ i : Fin n, u.1 i ≤ v.1 i) ∧ ∃ i : Fin n, u.1 i < v.1 i := by
@@ -194,17 +206,22 @@ instance instBoundedOrder (n : ℕ) : BoundedOrder (PalloVec n) where
   bot_le _ _ := Nat.zero_le _
   top := mk (fun i ↦ i.1) ⟨fun _ ↦ le_rfl, fun i j _ _ ↦ by dsimp only; omega⟩
   le_top w i := w.le_index i
+
 @[simp, grind =] theorem val_inf {n : ℕ} (u v : PalloVec n) (i : Fin n) :
     (u ⊓ v).1 i = min (u.1 i) (v.1 i) := rfl
+
 @[simp, grind =] theorem val_bot {n : ℕ} (i : Fin n) : (⊥ : PalloVec n).1 i = 0 := rfl
+
 @[simp, grind =] theorem val_top {n : ℕ} (i : Fin n) : (⊤ : PalloVec n).1 i = i.1 := rfl
 
 /-- Finite upper-bound finset `{z ∈ PalloVec n | u ≤ z ∧ v ≤ z}` used to form the Tamari join. -/
 def upperBoundsFinset {n : ℕ} (u v : PalloVec n) : Finset (PalloVec n) :=
   {z : PalloVec n | u ≤ z ∧ v ≤ z}
+
 private lemma mem_upperBoundsFinset {n : ℕ} {u v z : PalloVec n} :
     z ∈ upperBoundsFinset u v ↔ u ≤ z ∧ v ≤ z := by
   simp [upperBoundsFinset]
+
 /-- The top element `⊤` belongs to `upperBoundsFinset u v`, witnessing nonemptiness. -/
 theorem top_mem_upperBoundsFinset {n : ℕ} (u v : PalloVec n) : ⊤ ∈ upperBoundsFinset u v :=
   mem_upperBoundsFinset.mpr ⟨le_top, le_top⟩
@@ -250,11 +267,15 @@ def cast {m n : ℕ} (h : m = n) : PalloVec m ≃o PalloVec n where
   map_rel_iff' {u v} :=
     ⟨fun hle i ↦ by have hi := hle (i.cast h); simpa using (hi : u.1 _ ≤ v.1 _),
       fun hle i ↦ hle (i.cast h.symm)⟩
+
 @[simp, grind =] theorem val_cast_apply {m n : ℕ} (h : m = n) (w : PalloVec m) (i : Fin n) :
     (cast h w).1 i = w.1 (i.cast h.symm) := by rfl
+
 @[simp, grind =] theorem cast_symm {m n : ℕ} (h : m = n) :
     (PalloVec.cast h).symm = PalloVec.cast h.symm := by rfl
+
 @[simp] theorem cast_refl (n : ℕ) (w : PalloVec n) : cast rfl w = w := ext fun _ ↦ rfl
+
 @[simp] theorem cast_trans {k m n : ℕ} (h₁ : k = m) (h₂ : m = n) (w : PalloVec k) :
     cast h₂ (cast h₁ w) = cast (h₁.trans h₂) w := ext fun _ ↦ rfl
 
@@ -263,12 +284,15 @@ def igraftFn {k m : ℕ} (u : PalloVec k) (v : PalloVec m) (idx : Fin (k + 1 + m
   if hlt : idx.1 < k then u.1 ⟨idx.1, hlt⟩
   else if heq : idx.1 = k then k
   else v.1 ⟨idx.1 - (k + 1), by omega⟩
+
 private lemma igraftFn_of_lt {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
     {idx : Fin (k + 1 + m)} (hlt : idx.1 < k) :
     igraftFn u v idx = u.1 ⟨idx.1, hlt⟩ := by simp [igraftFn, hlt]
+
 private lemma igraftFn_eq_root {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
     {idx : Fin (k + 1 + m)} (heq : idx.1 = k) :
     igraftFn u v idx = k := by simp [igraftFn, heq]
+
 private lemma igraftFn_of_gt {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
     {idx : Fin (k + 1 + m)} (hgt : k + 1 ≤ idx.1) :
     igraftFn u v idx = v.1 ⟨idx.1 - (k + 1), by omega⟩ := by
@@ -319,20 +343,25 @@ theorem val_igraft_def {k m : ℕ} (u : PalloVec k) (v : PalloVec m) (idx : Fin 
     (igraft u v).1 idx = if hlt : idx.1 < k then u.1 ⟨idx.1, hlt⟩
       else if heq : idx.1 = k then k
       else v.1 ⟨idx.1 - (k + 1), by omega⟩ := by rfl
+
 @[simp, grind =] theorem val_igraft_left {k m : ℕ} (u : PalloVec k) (v : PalloVec m) (i : Fin k) :
     (igraft u v).1 ⟨i.1, by omega⟩ = u.1 i := by
   change igraftFn u v ⟨i.1, by omega⟩ = u.1 i; rw [igraftFn_of_lt u v i.2]
+
 @[simp, grind =] theorem val_igraft_root {k m : ℕ} (u : PalloVec k) (v : PalloVec m) :
     (igraft u v).1 ⟨k, by omega⟩ = k := igraftFn_eq_root u v rfl
+
 @[simp, grind =] theorem val_igraft_right {k m : ℕ} (u : PalloVec k) (v : PalloVec m) (j : Fin m) :
     (igraft u v).1 ⟨k + 1 + j.1, by omega⟩ = v.1 j := by
   change igraftFn u v ⟨k + 1 + j.1, by omega⟩ = v.1 j
   rw [igraftFn_of_gt u v (by dsimp only; omega)]
   exact congrArg v.1 (Fin.ext (by change k + 1 + j.1 - (k + 1) = j.1; omega))
+
 /-- Evaluation of `igraft u v` on the left-subtree range `idx < k`. -/
 theorem val_igraft_of_lt {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
     {idx : Fin (k + 1 + m)} (hlt : idx.1 < k) :
     (igraft u v).1 idx = u.1 ⟨idx.1, hlt⟩ := igraftFn_of_lt u v hlt
+
 /-- Evaluation of `igraft u v` on the right-subtree range `k + 1 ≤ idx`. -/
 theorem val_igraft_of_gt {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
     {idx : Fin (k + 1 + m)} (hgt : k + 1 ≤ idx.1) :
@@ -357,6 +386,7 @@ theorem val_igraft_lt_of_gt {k m : ℕ} (u : PalloVec k) (v : PalloVec m)
       · have hidx : idx = ⟨k, by omega⟩ := Fin.ext heq; simp [hidx]
       · rw [val_igraft_of_gt u v (by omega), val_igraft_of_gt u' v' (by omega)]
         exact hv ⟨idx.1 - (k + 1), by omega⟩
+
 /-- Injectivity of `PalloVec.igraft` at fixed subtree sizes `k, m`. -/
 theorem igraft_inj {k m : ℕ} {u u' : PalloVec k} {v v' : PalloVec m} :
     igraft u v = igraft u' v' ↔ u = u' ∧ v = v' := by
@@ -382,6 +412,7 @@ theorem igraft_lt_igraft_right {k m : ℕ} (u : PalloVec k) {v v' : PalloVec m} 
 containing `0`). -/
 def fixedPoints {n : ℕ} (w : PalloVec (n + 1)) : Finset (Fin (n + 1)) :=
   {idx : Fin (n + 1) | w.1 idx = idx.1}
+
 /-- Every `w : PalloVec (n + 1)` has at least one fixed point `w idx = idx` (namely `0`). -/
 theorem fixedPoints_nonempty {n : ℕ} (w : PalloVec (n + 1)) : (fixedPoints w).Nonempty :=
   ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, val_zero w⟩⟩
@@ -389,9 +420,11 @@ theorem fixedPoints_nonempty {n : ℕ} (w : PalloVec (n + 1)) : (fixedPoints w).
 /-- Root inorder index $k = \max \{idx \mid w_{idx} = idx\}$ of `w : PalloVec (n + 1)`. -/
 def splitRoot {n : ℕ} (w : PalloVec (n + 1)) : Fin (n + 1) :=
   (fixedPoints w).max' (fixedPoints_nonempty w)
+
 @[simp, grind =] theorem val_splitRoot_self {n : ℕ} (w : PalloVec (n + 1)) :
     w.1 (splitRoot w) = (splitRoot w).1 :=
   (Finset.mem_filter.mp (Finset.max'_mem (fixedPoints w) (fixedPoints_nonempty w))).2
+
 /-- Every fixed point `w idx = idx` of `w : PalloVec (n + 1)` is bounded above by `splitRoot w`. -/
 theorem le_splitRoot_of_fixed {n : ℕ} (w : PalloVec (n + 1)) {idx : Fin (n + 1)}
     (h : w.1 idx = idx.1) : idx ≤ splitRoot w :=
@@ -462,11 +495,14 @@ theorem isPalloVec_splitRight {n : ℕ} (w : PalloVec (n + 1)) :
 def splitRight {n : ℕ} (w : PalloVec (n + 1)) : PalloVec (n - (splitRoot w).1) :=
   mk (fun s ↦ w.1 ⟨(splitRoot w).1 + 1 + s.1, by have := s.2; have := (splitRoot w).2; omega⟩)
     (isPalloVec_splitRight w)
+
 @[simp, grind =] theorem val_splitLeft {n : ℕ} (w : PalloVec (n + 1)) (r : Fin (splitRoot w).1) :
     (splitLeft w).1 r = w.1 ⟨r.1, by have := r.2; have := (splitRoot w).2; omega⟩ := by rfl
+
 @[simp, grind =] theorem val_splitRight {n : ℕ} (w : PalloVec (n + 1))
     (s : Fin (n - (splitRoot w).1)) : (splitRight w).1 s =
       w.1 ⟨(splitRoot w).1 + 1 + s.1, by have := s.2; have := (splitRoot w).2; omega⟩ := by rfl
+
 /-- Inorder grafting `splitLeft w` and `splitRight w` reconstructs `w`. -/
 theorem splitRight_inv {n : ℕ} (w : PalloVec (n + 1)) :
     cast (DyckAreaVec.graft_length_eq n (splitRoot w))
@@ -487,6 +523,7 @@ theorem splitRight_inv {n : ℕ} (w : PalloVec (n + 1)) :
       · rw [val_igraft_of_gt (splitLeft w) (splitRight w) (idx := idx') (by omega), val_splitRight]
         exact congrArg w.1 (Fin.ext (by
           change (splitRoot w).1 + 1 + (idx.1 - ((splitRoot w).1 + 1)) = idx.1; omega))
+
 private lemma cast_igraft_inj_fst {n : ℕ} {k₁ k₂ : Fin (n + 1)}
     {u₁ : PalloVec k₁.1} {v₁ : PalloVec (n - k₁.1)}
     {u₂ : PalloVec k₂.1} {v₂ : PalloVec (n - k₂.1)}
@@ -503,6 +540,7 @@ private lemma cast_igraft_inj_fst {n : ℕ} {k₁ k₂ : Fin (n + 1)}
   have hj1 : (igraft u₁ v₁).1 (k₂.cast (DyckAreaVec.graft_length_eq n k₁).symm) < k₂.1 :=
     val_igraft_lt_of_gt u₁ v₁ hlt_val
   omega
+
 /-- Injectivity of casted `igraft` on dependent `(k, u, v)` triples. -/
 theorem cast_igraft_eq_sigma {n : ℕ} {p q : Σ k : Fin (n + 1),
     PalloVec k.1 × PalloVec (n - k.1)}
@@ -519,11 +557,14 @@ def splitEquiv (n : ℕ) :
   invFun w := ⟨splitRoot w, splitLeft w, splitRight w⟩
   left_inv _ := cast_igraft_eq_sigma (splitRight_inv _)
   right_inv := splitRight_inv
+
 @[simp, grind =] theorem splitEquiv_apply {n : ℕ} (k : Fin (n + 1))
     (u : PalloVec k.1) (v : PalloVec (n - k.1)) :
     splitEquiv n ⟨k, u, v⟩ = cast (DyckAreaVec.graft_length_eq n k) (igraft u v) := by rfl
+
 @[simp, grind =] theorem splitEquiv_symm_apply {n : ℕ} (w : PalloVec (n + 1)) :
     (splitEquiv n).symm w = ⟨splitRoot w, splitLeft w, splitRight w⟩ := by rfl
+
 @[simp] theorem splitRoot_cast_igraft {n : ℕ} (k : Fin (n + 1))
     (u : PalloVec k.1) (v : PalloVec (n - k.1)) :
     splitRoot (cast (DyckAreaVec.graft_length_eq n k) (igraft u v)) = k :=
@@ -546,7 +587,9 @@ def toPalloVec : (t : BinaryTree Unit) → PalloVec t.numNodes
   | .nil => ⊥
   | .node _ l r => PalloVec.cast (by simp [BinaryTree.numNodes, Nat.add_right_comm])
       (PalloVec.igraft (toPalloVec l) (toPalloVec r))
+
 @[simp, grind =] theorem toPalloVec_nil : toPalloVec .nil = ⊥ := by rfl
+
 @[simp, grind =] theorem toPalloVec_node (l r : BinaryTree Unit) :
     toPalloVec (l △ r) = PalloVec.cast (by simp [BinaryTree.numNodes, Nat.add_right_comm])
       (PalloVec.igraft (toPalloVec l) (toPalloVec r)) := by rfl
@@ -566,6 +609,7 @@ def treesEquivPalloVec : (n : ℕ) → BinaryTree.treesOfNumNodesEq n ≃ PalloV
         Equiv.prodCongr (treesEquivPalloVec k.1)
           (treesEquivPalloVec (n - k.1))).trans (PalloVec.splitEquiv n)
 termination_by n => n
+
 @[simp, grind =] theorem treesEquivPalloVec_apply {n : ℕ} (t : BinaryTree.treesOfNumNodesEq n) :
     treesEquivPalloVec n t =
       PalloVec.cast (BinaryTree.mem_treesOfNumNodesEq.mp t.2) (toPalloVec t.1) := by
@@ -587,6 +631,7 @@ termination_by n => n
       toPalloVec_node, PalloVec.cast_trans]
     exact (PalloVec.cast_igraft_congr (rfl : l.numNodes = l.numNodes) hr_eq _ _
       (toPalloVec l) (toPalloVec r)).symm
+
 /-- Two rooted binary trees of the same size with equal Pallo bracket vectors are equal. -/
 theorem toPalloVec_injective_of_numNodes_eq {t₁ t₂ : BinaryTree Unit}
     (hn : t₁.numNodes = t₂.numNodes)
@@ -606,9 +651,11 @@ namespace DyckWord
 /-- Explicit bijection between Dyck words of semilength `n` and `PalloVec n`. -/
 def equivPalloVec (n : ℕ) : {p : DyckWord // p.semilength = n} ≃ PalloVec n :=
   (DyckWord.equivTreesOfNumNodesEq n).trans (BinaryTree.treesEquivPalloVec n)
+
 @[simp, grind =] theorem equivPalloVec_apply {n : ℕ} (p : {p : DyckWord // p.semilength = n}) :
     equivPalloVec n p =
       BinaryTree.treesEquivPalloVec n (DyckWord.equivTreesOfNumNodesEq n p) := by rfl
+
 @[simp, grind =] theorem equivPalloVec_symm_apply {n : ℕ} (w : PalloVec n) :
     (equivPalloVec n).symm w =
       (DyckWord.equivTreesOfNumNodesEq n).symm ((BinaryTree.treesEquivPalloVec n).symm w) := by

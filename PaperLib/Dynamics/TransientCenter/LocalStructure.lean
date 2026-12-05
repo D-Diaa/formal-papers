@@ -54,6 +54,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Extended nonnegative first exit time along `localFlow`. -/
 noncomputable def localSlowExitTime (f : E → E) (g : E → ℝ) (s : ℝ) (ξ : E) : ℝ≥0∞ :=
   sInf (ENNReal.ofReal '' {t : ℝ | 0 ≤ t ∧ t ∈ localFlowInterval f ξ ∧ s < |g (localFlow f t ξ)|})
+
 /-- Definitional expansion of `Dynamics.localSlowExitTime`. -/
 theorem localSlowExitTime_def (f : E → E) (g : E → ℝ) (s : ℝ) (ξ : E) :
     localSlowExitTime f g s ξ = sInf (ENNReal.ofReal ''
@@ -63,10 +64,12 @@ theorem localSlowExitTime_def (f : E → E) (g : E → ℝ) (s : ℝ) (ξ : E) :
 def IsLocalTransientPoint (f : E → E) (v : E → ℝ) (s T : ℝ) (ξ : E) : Prop :=
   ENNReal.ofReal T < localSlowExitTime f (orbitalDeriv f v) s ξ ∧
     localSlowExitTime f (orbitalDeriv f v) s ξ < ⊤
+
 /-- Definitional expansion of `Dynamics.IsLocalTransientPoint`. -/
 theorem isLocalTransientPoint_def (f : E → E) (v : E → ℝ) (s T : ℝ) (ξ : E) :
     IsLocalTransientPoint f v s T ξ = (ENNReal.ofReal T < localSlowExitTime f (orbitalDeriv f v) s ξ
       ∧ localSlowExitTime f (orbitalDeriv f v) s ξ < ⊤) := rfl
+
 /-- Characterization of `Dynamics.IsLocalTransientPoint`. -/
 theorem isLocalTransientPoint_iff {f : E → E} {v : E → ℝ} {s T : ℝ} {ξ : E} :
     IsLocalTransientPoint f v s T ξ ↔ ENNReal.ofReal T < localSlowExitTime f (orbitalDeriv f v) s ξ
@@ -75,10 +78,12 @@ theorem isLocalTransientPoint_iff {f : E → E} {v : E → ℝ} {s T : ℝ} {ξ 
 /-- Local `v`-transient center for `f`. -/
 def IsLocalTransientCenter (f : E → E) (v : E → ℝ) (x : E) : Prop :=
   ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x, ∃ ξ ∈ U, IsLocalTransientPoint f v s T ξ
+
 /-- Definitional expansion of `Dynamics.IsLocalTransientCenter`. -/
 theorem isLocalTransientCenter_def (f : E → E) (v : E → ℝ) (x : E) :
     IsLocalTransientCenter f v x = ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x,
       ∃ ξ ∈ U, IsLocalTransientPoint f v s T ξ := rfl
+
 /-- Characterization of `Dynamics.IsLocalTransientCenter`. -/
 theorem isLocalTransientCenter_iff {f : E → E} {v : E → ℝ} {x : E} :
     IsLocalTransientCenter f v x ↔ ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x,
@@ -87,10 +92,12 @@ theorem isLocalTransientCenter_iff {f : E → E} {v : E → ℝ} {x : E} :
 /-- Local candidate set `{x | localFlowInterval f x = univ ∧ ∀ t, orbitalDeriv f v (φ_t x) = 0}`. -/
 def localCandidateSet (f : E → E) (v : E → ℝ) : Set E :=
   {x : E | localFlowInterval f x = univ ∧ ∀ t : ℝ, orbitalDeriv f v (localFlow f t x) = 0}
+
 /-- Definitional expansion of `Dynamics.localCandidateSet`. -/
 theorem localCandidateSet_def (f : E → E) (v : E → ℝ) :
     localCandidateSet f v = {x : E | localFlowInterval f x = univ ∧
       ∀ t : ℝ, orbitalDeriv f v (localFlow f t x) = 0} := rfl
+
 /-- Membership characterization for `Dynamics.localCandidateSet`. -/
 @[simp, grind =]
 theorem mem_localCandidateSet_iff {f : E → E} {v : E → ℝ} {x : E} :
@@ -100,10 +107,12 @@ theorem mem_localCandidateSet_iff {f : E → E} {v : E → ℝ} {x : E} :
 /-- Local reachable `(v, s, T)`-transient point (transient for both `f` and `-f`). -/
 def IsLocalReachableTransientPoint (f : E → E) (v : E → ℝ) (s T : ℝ) (ξ : E) : Prop :=
   IsLocalTransientPoint f v s T ξ ∧ IsLocalTransientPoint (fun y ↦ -f y) v s T ξ
+
 /-- Definitional expansion of `Dynamics.IsLocalReachableTransientPoint`. -/
 theorem isLocalReachableTransientPoint_def (f : E → E) (v : E → ℝ) (s T : ℝ) (ξ : E) :
     IsLocalReachableTransientPoint f v s T ξ =
       (IsLocalTransientPoint f v s T ξ ∧ IsLocalTransientPoint (fun y ↦ -f y) v s T ξ) := rfl
+
 /-- Characterization of `Dynamics.IsLocalReachableTransientPoint`. -/
 theorem isLocalReachableTransientPoint_iff {f : E → E} {v : E → ℝ} {s T : ℝ} {ξ : E} :
     IsLocalReachableTransientPoint f v s T ξ ↔
@@ -113,10 +122,12 @@ theorem isLocalReachableTransientPoint_iff {f : E → E} {v : E → ℝ} {s T : 
 def IsLocalReachableTransientCenter (f : E → E) (v : E → ℝ) (x : E) : Prop :=
   ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x,
     ∃ ξ ∈ U, IsLocalReachableTransientPoint f v s T ξ
+
 /-- Definitional expansion of `Dynamics.IsLocalReachableTransientCenter`. -/
 theorem isLocalReachableTransientCenter_def (f : E → E) (v : E → ℝ) (x : E) :
     IsLocalReachableTransientCenter f v x = ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x,
       ∃ ξ ∈ U, IsLocalReachableTransientPoint f v s T ξ := rfl
+
 /-- Characterization of `Dynamics.IsLocalReachableTransientCenter`. -/
 theorem isLocalReachableTransientCenter_iff {f : E → E} {v : E → ℝ} {x : E} :
     IsLocalReachableTransientCenter f v x ↔ ∃ S > 0, ∀ s, 0 < s → s < S → ∀ T > 0, ∀ U ∈ 𝓝 x,
@@ -125,6 +136,7 @@ theorem isLocalReachableTransientCenter_iff {f : E → E} {v : E → ℝ} {x : E
 /-- Extended nonnegative first level hitting time along `localFlow`. -/
 noncomputable def localLevelHitTime (f : E → E) (ψ : E → ℝ) (κ : ℝ) (z : E) : ℝ≥0∞ :=
   sInf (ENNReal.ofReal '' {t : ℝ | 0 ≤ t ∧ t ∈ localFlowInterval f z ∧ κ ≤ ψ (localFlow f t z)})
+
 /-- Definitional expansion of `Dynamics.localLevelHitTime`. -/
 theorem localLevelHitTime_def (f : E → E) (ψ : E → ℝ) (κ : ℝ) (z : E) :
     localLevelHitTime f ψ κ z = sInf (ENNReal.ofReal ''

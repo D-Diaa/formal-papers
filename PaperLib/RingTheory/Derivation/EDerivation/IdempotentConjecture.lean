@@ -34,11 +34,9 @@ is contained in $\mathrm{im}(\delta)$.
 * `PaperLib.EDerivation.idempotentConjectureDerivFor_of_subsingleton`,
   `PaperLib.EDerivation.idempotentConjectureEDerivFor_of_subsingleton`,
   `PaperLib.EDerivation.span_singleton_zero_subset_range`,
-  `PaperLib.Polynomial.idempotentConjectureDerivFor_polynomial`,
-  `PaperLib.Polynomial.idempotentConjectureEDerivFor_polynomial`,
   `PaperLib.Polynomial.idempotentConjectureDerivFor_rat`,
   `PaperLib.Polynomial.idempotentConjectureEDerivFor_rat`: unconditional base cases and
-  verifications on $K[X]$ (in particular $\mathbb{Q}[X]$) under standard Lean axioms.
+  verifications on $\mathbb{Q}[X]$ under standard Lean axioms.
 
 ## References
 

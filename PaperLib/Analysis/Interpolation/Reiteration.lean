@@ -62,6 +62,7 @@ theorem map_multHaar_rpow {lam : ℝ} (hlam : lam ≠ 0) :
     ← Measure.map_map Real.measurable_exp (measurable_const_mul lam),
     Real.map_volume_mul_left hlam, Measure.map_smul, abs_inv]
   exact Real.measurable_exp.aemeasurable
+
 /-- Power-law change of variables in `lintegral` against `TauCeti.multHaar` (`lam ≠ 0`). -/
 theorem lintegral_rpow_multHaar {lam : ℝ} (hlam : lam ≠ 0) {f : ℝ → ℝ≥0∞}
     (hf : AEMeasurable f multHaar) :
@@ -70,6 +71,7 @@ theorem lintegral_rpow_multHaar {lam : ℝ} (hlam : lam ≠ 0) {f : ℝ → ℝ�
     rw [map_multHaar_rpow hlam]; exact hf.smul_measure _
   rw [← lintegral_map' hfm (measurable_id'.pow_const lam).aemeasurable, map_multHaar_rpow hlam,
     lintegral_smul_measure, smul_eq_mul]
+
 /-- Power-law change of variables in `eLpNorm` against `TauCeti.multHaar` (`lam ≠ 0`, `q ≠ 0`). -/
 theorem eLpNorm_rpow_multHaar {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε] {lam : ℝ}
     (hlam : lam ≠ 0) {q : ℝ≥0∞} (hq : q ≠ 0) {f : ℝ → ε} (hf : AEStronglyMeasurable f multHaar) :
@@ -84,6 +86,7 @@ theorem eLpNorm_rpow_multHaar {ε : Type*} [TopologicalSpace ε] [ContinuousENor
   congr 1; rcases eq_or_ne q ∞ with rfl | _; · simp
   rw [one_div, ENNReal.toReal_inv, ENNReal.ofReal_rpow_of_pos (inv_pos.2 (abs_pos.2 hlam)),
     Real.inv_rpow (abs_nonneg lam), ← Real.rpow_neg (abs_nonneg lam)]
+
 private theorem setLIntegral_Iic_one_rpow_multHaar {α : ℝ} (hα : 0 < α) :
     ∫⁻ s in Iic 1, ENNReal.ofReal (s ^ α) ∂multHaar = ENNReal.ofReal α⁻¹ := by
   have hm : Measurable fun s : ℝ ↦ ENNReal.ofReal (s ^ α) := by fun_prop
@@ -91,8 +94,10 @@ private theorem setLIntegral_Iic_one_rpow_multHaar {α : ℝ} (hα : 0 < α) :
     lintegral_map (hm.indicator measurableSet_Iic) Real.measurable_exp,
     ← lintegral_Iic_ofReal_exp_mul hα, ← lintegral_indicator measurableSet_Iic]
   refine lintegral_congr fun u ↦ ?_; by_cases hu : u ≤ 0 <;> simp [hu, ← Real.exp_mul, mul_comm]
+
 private def hardyKernel₁ (α t s : ℝ) : ℝ≥0∞ :=
   if 0 < t ∧ 0 < s ∧ s ≤ t then ENNReal.ofReal ((s / t) ^ α) else 0
+
 private theorem measurable_hardyKernel₁ (α : ℝ) : Measurable (Function.uncurry (hardyKernel₁ α)) :=
   have hs : {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2 ∧ p.2 ≤ p.1} =
       {p : ℝ × ℝ | 0 < p.1} ∩ ({p : ℝ × ℝ | 0 < p.2} ∩ {p : ℝ × ℝ | p.2 ≤ p.1}) := rfl
@@ -101,6 +106,7 @@ private theorem measurable_hardyKernel₁ (α : ℝ) : Measurable (Function.uncu
       (measurableSet_le measurable_snd measurable_fst)))
     (ENNReal.measurable_ofReal.comp ((measurable_snd.div measurable_fst).pow_const α))
     measurable_const
+
 private theorem lintegral_hardyKernel₁_row {α : ℝ} (hα : 0 < α) :
     ∀ᵐ t ∂multHaar, ∫⁻ s, hardyKernel₁ α t s ∂multHaar ≤ ENNReal.ofReal α⁻¹ := by
   filter_upwards [ae_pos_multHaar] with t ht
@@ -110,6 +116,7 @@ private theorem lintegral_hardyKernel₁_row {α : ℝ} (hα : 0 < α) :
   refine (lintegral_congr_ae ?_).le; filter_upwards [ae_pos_multHaar] with τ hτ
   by_cases hτ1 : τ ≤ 1 <;> simp [hardyKernel₁, ht, mul_pos ht hτ,
     mul_le_of_le_one_right ht.le, hτ1, mul_div_cancel_left₀ τ ht.ne']
+
 private theorem lintegral_hardyKernel₁_col {α : ℝ} (hα : 0 < α) :
     ∀ᵐ s ∂multHaar, ∫⁻ t, hardyKernel₁ α t s ∂multHaar ≤ ENNReal.ofReal α⁻¹ := by
   filter_upwards [ae_pos_multHaar] with s hs
@@ -122,6 +129,7 @@ private theorem lintegral_hardyKernel₁_col {α : ℝ} (hα : 0 < α) :
   have hdiv : s / (s * τ⁻¹) = τ := by rw [div_mul_eq_div_div, div_self hs.ne', one_div, inv_inv]
   have hle : s ≤ s * τ⁻¹ ↔ τ ≤ 1 := by rw [le_mul_iff_one_le_right hs, one_le_inv₀ hτ]
   by_cases hτ1 : τ ≤ 1 <;> simp [hardyKernel₁, mul_pos hs (inv_pos.2 hτ), hs, hle, hτ1, hdiv]
+
 /-- **First multiplicative Hardy inequality (`Iic` form).** -/
 theorem eLpNorm_rpow_neg_mul_setLIntegral_Iic_le {q : ℝ≥0∞} (hq : 1 ≤ q) {α : ℝ} (hα : 0 < α)
     {f : ℝ → ℝ≥0∞} (hf : AEMeasurable f multHaar) :
@@ -145,6 +153,7 @@ theorem eLpNorm_rpow_neg_mul_setLIntegral_Iic_le {q : ℝ≥0∞} (hq : 1 ≤ q)
     (lintegral_hardyKernel₁_col hα)).trans_eq <| by
       rw [← ENNReal.rpow_add _ _ (ENNReal.ofReal_pos.2 (inv_pos.2 hα)).ne' ENNReal.ofReal_ne_top,
         sub_add_cancel, ENNReal.rpow_one]
+
 /-- **First multiplicative Hardy inequality (`Ioc 0 t` form).** -/
 theorem eLpNorm_rpow_neg_mul_setLIntegral_Ioc_le {q : ℝ≥0∞} (hq : 1 ≤ q) {α : ℝ} (hα : 0 < α)
     {f : ℝ → ℝ≥0∞} (hf : AEMeasurable f multHaar) :
@@ -155,6 +164,7 @@ theorem eLpNorm_rpow_neg_mul_setLIntegral_Ioc_le {q : ℝ≥0∞} (hq : 1 ≤ q)
     refine lintegral_congr_ae ?_; filter_upwards [ae_pos_multHaar] with s hs
     by_cases hst : s ≤ t <;> simp [hs, hst]
   simp_rw [heq]; exact eLpNorm_rpow_neg_mul_setLIntegral_Iic_le hq hα hf
+
 /-- **Second multiplicative Hardy inequality (`Ici t` form).** -/
 theorem eLpNorm_rpow_mul_setLIntegral_Ici_le {q : ℝ≥0∞} (hq : 1 ≤ q) {α : ℝ} (hα : 0 < α)
     {f : ℝ → ℝ≥0∞} (hf : AEMeasurable f multHaar) :
@@ -190,10 +200,14 @@ variable {𝕜 X₀ X₁ V : Type*} [NormedField 𝕜] [NormedAddCommGroup X₀]
 /-- Swapped compatible couple `(X₁, X₀)` in `V`. -/
 def symm : CompatibleCouple 𝕜 X₁ X₀ V :=
   ⟨C.embed₁, C.embed₀, C.embed₁_injective, C.embed₀_injective⟩
+
 /-- Definitional unfolding of `TauCeti.CompatibleCouple.symm`. -/
 theorem symm_def : C.symm = ⟨C.embed₁, C.embed₀, C.embed₁_injective, C.embed₀_injective⟩ := (rfl)
+
 @[simp, grind =] theorem symm_embed₀ : C.symm.embed₀ = C.embed₁ := (rfl)
+
 @[simp, grind =] theorem symm_embed₁ : C.symm.embed₁ = C.embed₀ := (rfl)
+
 @[simp, grind =] theorem symm_symm : C.symm.symm = C := (rfl)
 end SymmDef
 section SumSymm
@@ -203,14 +217,17 @@ variable {𝕜 X₀ X₁ V : Type*} [NormedField 𝕜] [NormedAddCommGroup X₀]
 private def sumToSymm (C : CompatibleCouple 𝕜 X₀ X₁ V) : C.SumSpace →L[𝕜] C.symm.SumSpace :=
   C.sumLift C.symm.sndToSum C.symm.fstToSum fun x ↦
     C.symm.sumSpace_ext <| by simpa using C.embed₀_interFst x
+
 private def sumFromSymm (C : CompatibleCouple 𝕜 X₀ X₁ V) : C.symm.SumSpace →L[𝕜] C.SumSpace :=
   C.symm.sumLift C.sndToSum C.fstToSum fun x ↦
     C.sumSpace_ext <| by simpa using C.symm.embed₀_interFst x
+
 private theorem norm_sumToSymm_le (C : CompatibleCouple 𝕜 X₀ X₁ V) (u : C.SumSpace) :
     ‖sumToSymm C u‖ ≤ ‖u‖ := by
   refine le_of_forall_gt fun r hr ↦ ?_; obtain ⟨x₀, x₁, rfl, hxr⟩ := C.norm_sumSpace_lt_iff.1 hr
   rw [map_add, sumToSymm, C.sumLift_fstToSum, C.sumLift_sndToSum, add_comm]
   exact (C.symm.norm_fstToSum_add_sndToSum_le x₁ x₀).trans_lt (by linarith)
+
 /-- Canonical linear isometry equivalence `X₀ + X₁ ≃ₗᵢ[𝕜] X₁ + X₀`. -/
 def sumSpaceSymm (C : CompatibleCouple 𝕜 X₀ X₁ V) : C.SumSpace ≃ₗᵢ[𝕜] C.symm.SumSpace :=
   LinearIsometryEquiv.ofBounds
@@ -223,18 +240,24 @@ def sumSpaceSymm (C : CompatibleCouple 𝕜 X₀ X₁ V) : C.SumSpace ≃ₗᵢ[
 variable (C : CompatibleCouple 𝕜 X₀ X₁ V)
 @[simp, grind =] theorem sumSpaceSymm_fstToSum (x₀ : X₀) :
     C.sumSpaceSymm (C.fstToSum x₀) = C.symm.sndToSum x₀ := C.sumLift_fstToSum _ _ _ x₀
+
 @[simp, grind =] theorem sumSpaceSymm_sndToSum (x₁ : X₁) :
     C.sumSpaceSymm (C.sndToSum x₁) = C.symm.fstToSum x₁ := C.sumLift_sndToSum _ _ _ x₁
+
 @[simp, grind =] theorem sumSpaceSymm_symm_fstToSum (x₁ : X₁) :
     C.sumSpaceSymm.symm (C.symm.fstToSum x₁) = C.sndToSum x₁ := C.symm.sumLift_fstToSum _ _ _ x₁
+
 @[simp, grind =] theorem sumSpaceSymm_symm_sndToSum (x₀ : X₀) :
     C.sumSpaceSymm.symm (C.symm.sndToSum x₀) = C.fstToSum x₀ := C.symm.sumLift_sndToSum _ _ _ x₀
+
 @[simp, grind =] theorem sumSpaceEmbed_sumSpaceSymm (u : C.SumSpace) :
     C.symm.sumSpaceEmbed (C.sumSpaceSymm u) = C.sumSpaceEmbed u := by
   obtain ⟨x₀, x₁, rfl⟩ := C.exists_fstToSum_add_sndToSum_eq u; simp
+
 @[simp, grind =] theorem sumSpaceEmbed_sumSpaceSymm_symm (v : C.symm.SumSpace) :
     C.sumSpaceEmbed (C.sumSpaceSymm.symm v) = C.symm.sumSpaceEmbed v := by
   rw [← C.sumSpaceEmbed_sumSpaceSymm (C.sumSpaceSymm.symm v), C.sumSpaceSymm.apply_symm_apply]
+
 /-- Symmetry identity `K(t, u; X₀, X₁) = t * K(t⁻¹, u^swap; X₁, X₀)` for `t > 0`. -/
 theorem kFunctional_eq_mul_symm {t : ℝ} (ht : 0 < t) (u : C.SumSpace) :
     C.kFunctional t u = t * C.symm.kFunctional t⁻¹ (C.sumSpaceSymm u) := by
@@ -248,6 +271,7 @@ theorem kFunctional_eq_mul_symm {t : ℝ} (ht : 0 < t) (u : C.SumSpace) :
       rw [← h, map_add, sumSpaceSymm_fstToSum, sumSpaceSymm_sndToSum, add_comm]
     exact (mul_le_mul_of_nonneg_left (kFunctional_le (inv_nonneg.2 ht.le) hswap) ht.le).trans_eq
       (by rw [mul_add, ← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, add_comm])
+
 /-- Symmetry identity `‖u^swap‖_{(X₁, X₀)_{1 - θ, q}} = ‖u‖_{(X₀, X₁)_{θ, q}}`. -/
 theorem kMethodENorm_symm (θ : ℝ) (q : ℝ≥0∞) (u : C.SumSpace) :
     C.symm.kMethodENorm (1 - θ) q (C.sumSpaceSymm u) = C.kMethodENorm θ q u := by
@@ -260,9 +284,11 @@ theorem kMethodENorm_symm (θ : ℝ) (q : ℝ≥0∞) (u : C.SumSpace) :
       ← mul_assoc, show -θ = 1 - θ - 1 by ring, Real.rpow_sub_one ht.ne', div_mul_cancel₀ _ ht.ne']
   rw [kMethodENorm_def, kMethodENorm_def, eLpNorm_congr_ae hcongr, eLpNorm_comp_measurePreserving
     (aestronglyMeasurable_rpow_neg_mul_kFunctional (1 - θ) (C.sumSpaceSymm u)) hmp]
+
 @[simp, grind =] theorem kMethodENorm_symm_symm (θ : ℝ) (q : ℝ≥0∞) (v : C.symm.SumSpace) :
     C.kMethodENorm θ q (C.sumSpaceSymm.symm v) = C.symm.kMethodENorm (1 - θ) q v := by
   rw [← C.kMethodENorm_symm θ q (C.sumSpaceSymm.symm v), C.sumSpaceSymm.apply_symm_apply]
+
 @[simp, grind =] theorem mem_kMethod_symm_iff {θ : ℝ} {q : ℝ≥0∞} {u : C.SumSpace} :
     C.sumSpaceSymm u ∈ C.symm.kMethod (1 - θ) q ↔ u ∈ C.kMethod θ q := by
   rw [mem_kMethod_iff, mem_kMethod_iff, kMethodENorm_symm]
@@ -281,13 +307,17 @@ def symmEquiv : C.KMethodSpace θ q ≃ₗᵢ[𝕜] C.symm.KMethodSpace (1 - θ)
       right_inv w := by ext; simp }
     (fun u ↦ by change ‖mk _ _‖ ≤ ‖u‖; rw [norm_mk, norm_def, C.kMethodENorm_symm])
     (fun w ↦ by change ‖mk _ _‖ ≤ ‖w‖; rw [norm_mk, norm_def, C.kMethodENorm_symm_symm])
+
 @[simp, grind =] theorem toSumₗ_symmEquiv (u : C.KMethodSpace θ q) :
     toSumₗ (symmEquiv C u) = C.sumSpaceSymm (toSumₗ u) := toSumₗ_mk _ _
+
 @[simp, grind =] theorem toSumₗ_symmEquiv_symm (w : C.symm.KMethodSpace (1 - θ) q) :
     toSumₗ ((symmEquiv C).symm w) = C.sumSpaceSymm.symm (toSumₗ w) := toSumₗ_mk _ _
+
 /-- `symmEquiv` commutes with `toSum` and `sumSpaceSymm`. -/
 theorem toSum_symmEquiv (u : C.KMethodSpace θ q) :
     toSum (symmEquiv C u) = C.sumSpaceSymm (toSum u) := by simp
+
 /-- `symmEquiv.symm` commutes with `toSum` and `sumSpaceSymm.symm`. -/
 theorem toSum_symmEquiv_symm (w : C.symm.KMethodSpace (1 - θ) q) :
     toSum ((symmEquiv C).symm w) = C.sumSpaceSymm.symm (toSum w) := by simp
@@ -307,6 +337,7 @@ private def KMethodSpace.mkContinuousOfENorm {𝕜 X₀ X₁ V E : Type*} [Norme
     map_smul' a x := KMethodSpace.ext <| by simp [hf_smul] } c fun x ↦ by
     change ‖KMethodSpace.mk (f x) _‖ ≤ c * ‖x‖; rw [KMethodSpace.norm_mk]
     exact ENNReal.toReal_le_of_le_ofReal (mul_nonneg hc (norm_nonneg x)) (hf_le x)
+
 private theorem KMethodSpace.toSumₗ_mkContinuousOfENorm {𝕜 X₀ X₁ V E : Type*} [NormedField 𝕜]
     [NormedAddCommGroup X₀] [NormedSpace 𝕜 X₀] [NormedAddCommGroup X₁] [NormedSpace 𝕜 X₁]
     [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V] [ContinuousAdd V] [T1Space V]
@@ -365,6 +396,7 @@ private theorem kMethodENorm_reiterateCK_le_of_lt {θ₀ θ₁ η : ℝ} (hθlt 
   rw [eLpNorm_const_smul, Real.eNorm_of_nonneg hM0, TauCeti.eLpNorm_rpow_multHaar hlam.ne' hq
     (aestronglyMeasurable_rpow_neg_mul_kFunctional η w), kMethodENorm_def, ← mul_assoc,
     ENNReal.ofReal_mul hM0]
+
 /-- **`C_K`-reiteration extended-norm inequality** (`θ₀ ≠ θ₁`, `q ≠ 0`). -/
 theorem kMethodENorm_reiterateCK_le {θ₀ θ₁ η : ℝ} (hθne : θ₀ ≠ θ₁)
     {M₀ M₁ : ℝ} (h₀ : ∀ t > 0, ∀ y₀ : Y₀, t ^ (-θ₀) * C.kFunctional t (D.embed₀ y₀) ≤ M₀ * ‖y₀‖)
@@ -391,13 +423,16 @@ def reiterateCK : D.KMethodSpace η q →L[𝕜] C.KMethodSpace ((1 - η) * θ�
       (kMethodENorm_reiterateCK_le C D hθne h₀ h₁ (zero_lt_one.trans_le hq.out).ne' _).trans_eq <|
         by rw [ENNReal.ofReal_mul hc, KMethodSpace.norm_def,
           ENNReal.ofReal_toReal (mem_kMethod_iff.1 (KMethodSpace.toSumₗ_mem w)).ne]
+
 @[simp, grind =] theorem toSumₗ_reiterateCK (w : D.KMethodSpace η q) :
     KMethodSpace.toSumₗ (reiterateCK C D hθne h₀ h₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSumₗ w) := KMethodSpace.toSumₗ_mk _ _
+
 /-- `reiterateCK` commutes with `toSum` and `sumSpaceEmbed`. -/
 theorem toSum_reiterateCK (w : D.KMethodSpace η q) :
     KMethodSpace.toSum (reiterateCK C D hθne h₀ h₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSum w) := by simp
+
 /-- Injectivity of `reiterateCK`. -/
 theorem reiterateCK_injective :
     Function.Injective (reiterateCK (η := η) (q := q) C D hθne h₀ h₁) := fun u₁ u₂ h ↦
@@ -416,16 +451,19 @@ def reiterateOfClassCK (hθne : θ₀ ≠ θ₁)
     D.KMethodSpace η q →L[𝕜] C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q :=
   reiterateCK C D hθne (C.isClassCK_iff.1 h₀).2.choose_spec.2
     (C.isClassCK_iff.1 h₁).2.choose_spec.2
+
 @[simp, grind =] theorem toSumₗ_reiterateOfClassCK (hθne : θ₀ ≠ θ₁)
     (h₀ : C.IsClassCK θ₀ D.embed₀) (h₁ : C.IsClassCK θ₁ D.embed₁) (w : D.KMethodSpace η q) :
     KMethodSpace.toSumₗ (reiterateOfClassCK C D hθne h₀ h₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSumₗ w) := by
   rw [reiterateOfClassCK]; exact toSumₗ_reiterateCK C D hθne _ _ w
+
 /-- `reiterateOfClassCK` commutes with `toSum` and `sumSpaceEmbed`. -/
 theorem toSum_reiterateOfClassCK (hθne : θ₀ ≠ θ₁)
     (h₀ : C.IsClassCK θ₀ D.embed₀) (h₁ : C.IsClassCK θ₁ D.embed₁) (w : D.KMethodSpace η q) :
     KMethodSpace.toSum (reiterateOfClassCK C D hθne h₀ h₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSum w) := by simp
+
 /-- Injectivity of `reiterateOfClassCK`. -/
 theorem reiterateOfClassCK_injective (hθne : θ₀ ≠ θ₁)
     (h₀ : C.IsClassCK θ₀ D.embed₀) (h₁ : C.IsClassCK θ₁ D.embed₁) :
@@ -436,14 +474,17 @@ end ReiterateOfClassCK
 def reiterateCJConst (θ₀ θ₁ η : ℝ) (q : ℝ≥0∞) : ℝ :=
   64 * (Real.log 2) ^ q.toReal⁻¹ * (jKernelSum η + jKernelSum (1 - η)) *
     (1 + |θ₁ - θ₀|⁻¹) * (Real.log 2) ^ (-q.toReal⁻¹)
+
 /-- Definitional unfolding of `reiterateCJConst`. -/
 theorem reiterateCJConst_def (θ₀ θ₁ η : ℝ) (q : ℝ≥0∞) : reiterateCJConst θ₀ θ₁ η q =
     64 * (Real.log 2) ^ q.toReal⁻¹ * (jKernelSum η + jKernelSum (1 - η)) *
       (1 + |θ₁ - θ₀|⁻¹) * (Real.log 2) ^ (-q.toReal⁻¹) := (rfl)
+
 private theorem reiterateCJConst_symm (θ₀ θ₁ η : ℝ) (q : ℝ≥0∞) :
     reiterateCJConst θ₁ θ₀ (1 - η) q = reiterateCJConst θ₀ θ₁ η q := by
   rw [reiterateCJConst_def, reiterateCJConst_def, sub_sub_cancel, abs_sub_comm,
     add_comm (jKernelSum (1 - η))]
+
 private theorem reiterateCJConst_nonneg {θ₀ θ₁ η : ℝ} (hη : η ∈ Ioo 0 1) (q : ℝ≥0∞) :
     0 ≤ reiterateCJConst θ₀ θ₁ η q := by
   have := (jKernelSum_pos hη).le; have := (Real.log_pos one_lt_two).le
@@ -470,8 +511,10 @@ private theorem hasSum_fiber_eq {E : Type*} [AddCommGroup E] [TopologicalSpace E
   exact tendsto_nhds_unique ((hg.comp hU).congr fun k ↦ (Finset.sum_biUnion fun n₁ _ n₂ _ hne ↦
     Finset.disjoint_left.2 fun m h₁ h₂ ↦
       hne (((hmem _ _).1 h₁).symm.trans ((hmem _ _).1 h₂))).symm) (hf.comp hS)
+
 private def fiberFinset (lam : ℝ) (n : ℤ) : Finset ℤ :=
   (Finset.Icc ⌈(n : ℝ) / lam⌉ ⌊((n : ℝ) + 1) / lam⌋).filter fun m ↦ ⌊lam * (m : ℝ)⌋ = n
+
 private theorem mem_fiberFinset {lam : ℝ} (hlam : 0 < lam) (n m : ℤ) :
     m ∈ fiberFinset lam n ↔ ⌊lam * (m : ℝ)⌋ = n := by
   simp only [fiberFinset, Finset.mem_filter, Finset.mem_Icc]
@@ -479,6 +522,7 @@ private theorem mem_fiberFinset {lam : ℝ} (hlam : 0 < lam) (n m : ℤ) :
       (by simpa only [h, mul_comm] using Int.floor_le (lam * (m : ℝ)))),
     Int.le_floor.2 ((le_div_iff₀ hlam).2
       (by simpa only [h, mul_comm] using (Int.lt_floor_add_one (lam * (m : ℝ))).le))⟩, h⟩⟩
+
 private theorem eLpNorm_fiber_sum_le {lam c : ℝ} (hlam : 0 < lam) (hc : 0 ≤ c) {q : ℝ≥0∞}
     (hq : 1 ≤ q) {a b : ℤ → ℝ} (ha : ∀ m, 0 ≤ a m) (hb0 : ∀ n, 0 ≤ b n)
     (hpt : ∀ n, b n ≤ ∑ m ∈ fiberFinset lam n, c * a m) :
@@ -527,6 +571,7 @@ private theorem eLpNorm_fiber_sum_le {lam c : ℝ} (hlam : 0 < lam) (hc : 0 ≤ 
     ext m; rw [smul_eq_mul, Real.eNorm_of_nonneg (mul_nonneg hc (ha m))]
   rw [heq_f, eLpNorm_eNorm _ .of_discrete, show (fun x ↦ c • a x) = c • a from rfl,
     eLpNorm_const_smul, Real.eNorm_of_nonneg hc]
+
 private theorem exists_reiterateCJ_lift_of_lt {θ₀ θ₁ η : ℝ} (hθ₀ : θ₀ ∈ Icc 0 1)
     (hθ₁ : θ₁ ∈ Icc 0 1) (hθlt : θ₀ < θ₁) (hη : η ∈ Ioo 0 1)
     {j₀ : C.inter →ₗ[𝕜] Y₀} {j₁ : C.inter →ₗ[𝕜] Y₁}
@@ -693,6 +738,7 @@ def reiterateCJ : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q →L[𝕜] D.
     fun u ↦ (lift u).choose_spec.2.trans_eq <| by
       rw [ENNReal.ofReal_mul hc, KMethodSpace.norm_def,
         ENNReal.ofReal_toReal (mem_kMethod_iff.1 (KMethodSpace.toSumₗ_mem u)).ne]
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_reiterateCJ
     (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) :
     D.sumSpaceEmbed (KMethodSpace.toSumₗ (reiterateCJ C D hθ₀ hθ₁ hθne hη hj₀ hj₁ hb₀ hb₁ u)) =
@@ -700,6 +746,7 @@ def reiterateCJ : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q →L[𝕜] D.
   rw [reiterateCJ, KMethodSpace.toSumₗ_mkContinuousOfENorm]
   exact (exists_reiterateCJ_lift C D hθ₀ hθ₁ hθne hη hj₀ hj₁ hb₀ hb₁ hq.out
     (KMethodSpace.toSumₗ_mem u)).choose_spec.1
+
 /-- `reiterateCJ` lifts `KMethodSpace.toSum` across `D.sumSpaceEmbed`. -/
 theorem sumSpaceEmbed_toSum_reiterateCJ (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) :
     D.sumSpaceEmbed (KMethodSpace.toSum (reiterateCJ C D hθ₀ hθ₁ hθne hη hj₀ hj₁ hb₀ hb₁ u)) =
@@ -721,9 +768,11 @@ def reiterateEquiv : D.KMethodSpace η q ≃L[𝕜] C.KMethodSpace ((1 - η) * �
     (reiterateCK C D hθne hk₀ hk₁) (reiterateCJ C D hθ₀ hθ₁ hθne hη hj₀ hj₁ hb₀ hb₁)
     (fun w ↦ KMethodSpace.ext <| D.sumSpaceEmbed_injective <| by simp)
     (fun u ↦ KMethodSpace.ext <| by simp)
+
 @[simp, grind =] theorem toSumₗ_reiterateEquiv (w : D.KMethodSpace η q) :
     KMethodSpace.toSumₗ (reiterateEquiv C D hθ₀ hθ₁ hθne hη hk₀ hk₁ hj₀ hj₁ hb₀ hb₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSumₗ w) := toSumₗ_reiterateCK C D hθne hk₀ hk₁ w
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_reiterateEquiv_symm
     (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) : D.sumSpaceEmbed (KMethodSpace.toSumₗ
       ((reiterateEquiv C D hθ₀ hθ₁ hθne hη hk₀ hk₁ hj₀ hj₁ hb₀ hb₁).symm u)) =
@@ -748,6 +797,7 @@ def reiterateOfClassCJ (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1)
     (C.isClassCJ_iff.1 h₁).2.choose_spec.choose_spec.1
     (C.isClassCJ_iff.1 h₀).2.choose_spec.choose_spec.2.2
     (C.isClassCJ_iff.1 h₁).2.choose_spec.choose_spec.2.2
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_reiterateOfClassCJ
     (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1)
     (h₀ : C.IsClassCJ θ₀ D.embed₀) (h₁ : C.IsClassCJ θ₁ D.embed₁)
@@ -755,6 +805,7 @@ def reiterateOfClassCJ (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1)
     D.sumSpaceEmbed (KMethodSpace.toSumₗ (reiterateOfClassCJ C D hθ₀ hθ₁ hθne hη h₀ h₁ u)) =
       KMethodSpace.toSumₗ u := by
   rw [reiterateOfClassCJ]; exact sumSpaceEmbed_toSumₗ_reiterateCJ C D hθ₀ hθ₁ hθne hη _ _ _ _ u
+
 /-- `reiterateOfClassCJ` lifts `KMethodSpace.toSum` across `D.sumSpaceEmbed`. -/
 theorem sumSpaceEmbed_toSum_reiterateOfClassCJ
     (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1)
@@ -762,6 +813,7 @@ theorem sumSpaceEmbed_toSum_reiterateOfClassCJ
     (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) :
     D.sumSpaceEmbed (KMethodSpace.toSum (reiterateOfClassCJ C D hθ₀ hθ₁ hθne hη h₀ h₁ u)) =
       KMethodSpace.toSum u := by simp
+
 /-- **Lions–Peetre reiteration isomorphism** for Banach spaces of class `𝒞(θ₀)` and `𝒞(θ₁)`. -/
 def reiterateEquivOfClassC (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1) (hθne : θ₀ ≠ θ₁)
     (hη : η ∈ Ioo 0 1) (h₀ : C.IsClassC θ₀ D.embed₀) (h₁ : C.IsClassC θ₁ D.embed₁) :
@@ -771,12 +823,14 @@ def reiterateEquivOfClassC (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 
     (reiterateOfClassCJ C D hθ₀ hθ₁ hθne hη h₀.isClassCJ h₁.isClassCJ)
     (fun w ↦ KMethodSpace.ext <| D.sumSpaceEmbed_injective <| by simp)
     (fun u ↦ KMethodSpace.ext <| by simp)
+
 @[simp, grind =] theorem toSumₗ_reiterateEquivOfClassC
     (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1)
     (h₀ : C.IsClassC θ₀ D.embed₀) (h₁ : C.IsClassC θ₁ D.embed₁) (w : D.KMethodSpace η q) :
     KMethodSpace.toSumₗ (reiterateEquivOfClassC C D hθ₀ hθ₁ hθne hη h₀ h₁ w) =
       D.sumSpaceEmbed (KMethodSpace.toSumₗ w) :=
   toSumₗ_reiterateOfClassCK C D hθne h₀.isClassCK h₁.isClassCK w
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_reiterateEquivOfClassC_symm
     (hθ₀ : θ₀ ∈ Icc 0 1) (hθ₁ : θ₁ ∈ Icc 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1)
     (h₀ : C.IsClassC θ₀ D.embed₀) (h₁ : C.IsClassC θ₁ D.embed₁)
@@ -801,6 +855,7 @@ def kMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1) (hθ₁ : θ₁ ∈ Ioo 0
     (Ioo_subset_Icc_self hθ₀) (Ioo_subset_Icc_self hθ₁) hθne hη
     ((C.kMethodCouple_embed₀ θ₀ θ₁ q₀ q₁).symm ▸ KMethodSpace.isClassC hθ₀)
     ((C.kMethodCouple_embed₁ θ₀ θ₁ q₀ q₁).symm ▸ KMethodSpace.isClassC hθ₁)
+
 @[simp, grind =] theorem toSumₗ_kMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1) (hθ₁ : θ₁ ∈ Ioo 0 1)
     (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1) (q₀ q₁ q : ℝ≥0∞) [Fact (1 ≤ q₀)] [Fact (1 ≤ q₁)]
     [Fact (1 ≤ q)] (w : (C.kMethodCouple θ₀ θ₁ q₀ q₁).KMethodSpace η q) :
@@ -808,6 +863,7 @@ def kMethodReiterateEquiv (hθ₀ : θ₀ ∈ Ioo 0 1) (hθ₁ : θ₁ ∈ Ioo 0
       (C.kMethodCouple θ₀ θ₁ q₀ q₁).sumSpaceEmbed (KMethodSpace.toSumₗ w) :=
   toSumₗ_reiterateEquivOfClassC C (C.kMethodCouple θ₀ θ₁ q₀ q₁)
     (Ioo_subset_Icc_self hθ₀) (Ioo_subset_Icc_self hθ₁) hθne hη _ _ w
+
 @[simp, grind =] theorem sumSpaceEmbed_toSumₗ_kMethodReiterateEquiv_symm (hθ₀ : θ₀ ∈ Ioo 0 1)
     (hθ₁ : θ₁ ∈ Ioo 0 1) (hθne : θ₀ ≠ θ₁) (hη : η ∈ Ioo 0 1) (q₀ q₁ q : ℝ≥0∞) [Fact (1 ≤ q₀)]
     [Fact (1 ≤ q₁)] [Fact (1 ≤ q)] (u : C.KMethodSpace ((1 - η) * θ₀ + η * θ₁) q) :
@@ -825,23 +881,28 @@ namespace MeasureTheory
 def kFunctionalOneTop {α E : Type*} [MeasurableSpace α] [TopologicalSpace E] [ENorm E] [Add E]
     (f : α → E) (μ : Measure α) (t : ℝ) : ℝ≥0∞ :=
   ⨅ (f₀ : α → E) (f₁ : α → E) (_ : f₀ + f₁ = f), eLpNorm f₀ 1 μ + ENNReal.ofReal t * eLpNorm f₁ ∞ μ
+
 /-- Definitional unfolding of `MeasureTheory.kFunctionalOneTop`. -/
 theorem kFunctionalOneTop_def {α E : Type*} [MeasurableSpace α] [TopologicalSpace E] [ENorm E]
     [Add E] (f : α → E) (μ : Measure α) (t : ℝ) : kFunctionalOneTop f μ t =
       ⨅ (f₀ : α → E) (f₁ : α → E) (_ : f₀ + f₁ = f),
         eLpNorm f₀ 1 μ + ENNReal.ofReal t * eLpNorm f₁ ∞ μ := (rfl)
+
 @[simp, grind =] theorem kFunctionalOneTop_zero {α E : Type*} [MeasurableSpace α]
     [TopologicalSpace E] [ESeminormedAddMonoid E] (μ : Measure α) (t : ℝ) :
     kFunctionalOneTop (0 : α → E) μ t = 0 :=
   le_antisymm (iInf_le_of_le 0 (iInf_le_of_le 0 (iInf_le_of_le (zero_add 0) (by simp)))) bot_le
+
 @[simp, grind =] theorem kFunctionalOneTop_of_nonpos {α E : Type*} [MeasurableSpace α]
     [TopologicalSpace E] [ESeminormedAddMonoid E] (f : α → E) (μ : Measure α) {t : ℝ} (ht : t ≤ 0) :
     kFunctionalOneTop f μ t = 0 := le_antisymm (iInf_le_of_le 0 (iInf_le_of_le f
       (iInf_le_of_le (zero_add f) (by simp [ENNReal.ofReal_of_nonpos ht])))) bot_le
+
 @[simp, grind =] theorem kFunctionalOneTop_zero_measure {α E : Type*} [MeasurableSpace α]
     [TopologicalSpace E] [ESeminormedAddMonoid E] (f : α → E) (t : ℝ) :
     kFunctionalOneTop f (0 : Measure α) t = 0 :=
   le_antisymm (iInf_le_of_le f (iInf_le_of_le 0 (iInf_le_of_le (add_zero f) (by simp)))) bot_le
+
 private theorem essSup_rpow_mul_maximalRearrangement {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (g : α → ℝ≥0∞) {γ : ℝ} (hγ : 0 < γ) :
     essSup (fun t : ℝ ↦ ENNReal.ofReal t ^ γ * μ.maximalRearrangement g t) TauCeti.multHaar =
@@ -884,12 +945,14 @@ theorem kFunctionalOneTop_eq_lintegral_decreasingRearrangement {f : α → E}
     (hf : AEStronglyMeasurable f μ) (t : ℝ) :
     kFunctionalOneTop f μ t = ∫⁻ s in Ioc 0 t, μ.decreasingRearrangement (‖f ·‖ₑ) s :=
   (μ.lintegral_decreasingRearrangement_enorm_eq_iInf_eLpNorm hf t).symm
+
 /-- Maximal-rearrangement identity `K_{1, ∞}(t, f) = t * f**(t)`. -/
 theorem kFunctionalOneTop_eq_ofReal_mul_maximalRearrangement {f : α → E}
     (hf : AEStronglyMeasurable f μ) (t : ℝ) :
     kFunctionalOneTop f μ t = ENNReal.ofReal t * μ.maximalRearrangement (‖f ·‖ₑ) t := by
   rw [kFunctionalOneTop_eq_lintegral_decreasingRearrangement hf t,
     μ.ofReal_mul_maximalRearrangement]
+
 /-- **Exact Calderón–Peetre identity** with `eMaximalLorentzNorm` (`p = (1 - θ)⁻¹`). -/
 theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_eq_eMaximalLorentzNorm {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     {q : ℝ≥0∞} {f : α → E} (hf : AEStronglyMeasurable f μ) :
@@ -920,6 +983,7 @@ theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_eq_eMaximalLorentzNorm {θ : ℝ}
       lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) (by fun_prop)]
     congr 1; refine setLIntegral_congr_fun measurableSet_Ioi fun s (hs : 0 < s) ↦ ?_
     dsimp only [Pi.mul_apply]; rw [eNorm_eq_self, ENNReal.ofReal_inv_of_pos hs, mul_comm]
+
 /-- **Lower Peetre–Lions Lorentz bound** (`p = (1 - θ)⁻¹`). -/
 theorem eLorentzNorm_le_eLpNorm_rpow_neg_mul_kFunctionalOneTop {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     {q : ℝ≥0∞} {f : α → E} (hf : AEStronglyMeasurable f μ) :
@@ -928,6 +992,7 @@ theorem eLorentzNorm_le_eLpNorm_rpow_neg_mul_kFunctionalOneTop {θ : ℝ} (hθ :
         q TauCeti.multHaar := by
   rw [eLpNorm_rpow_neg_mul_kFunctionalOneTop_eq_eMaximalLorentzNorm hθ hf]
   exact eLorentzNorm_le_eMaximalLorentzNorm f _ q μ
+
 /-- **Upper Peetre–Lions Lorentz bound** (`θ ∈ (0, 1)`, `p = (1 - θ)⁻¹`, `1 ≤ q`). -/
 theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_le_eLorentzNorm {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     {q : ℝ≥0∞} (hq : 1 ≤ q) {f : α → E} (hf : AEStronglyMeasurable f μ) :
@@ -942,6 +1007,7 @@ theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_le_eLorentzNorm {θ : ℝ} (hθ :
   rw [eLpNorm_rpow_neg_mul_kFunctionalOneTop_eq_eMaximalLorentzNorm hθ hf]
   refine (eMaximalLorentzNorm_le_const_mul_eLorentzNorm hp1 hq f μ).trans_eq ?_
   rw [ite_eq_right_iff.2 fun h ↦ (ENNReal.ofReal_ne_top h).elim, hratio]
+
 private theorem one_sub_toReal_inv_mem_Ioo {p : ℝ≥0∞} (hp1 : 1 < p) (hptop : p ≠ ∞) :
     1 - p.toReal⁻¹ ∈ Ioo 0 1 ∧ ENNReal.ofReal (1 - (1 - p.toReal⁻¹))⁻¹ = p := by
   have hp_real : 1 < p.toReal :=
@@ -949,6 +1015,7 @@ private theorem one_sub_toReal_inv_mem_Ioo {p : ℝ≥0∞} (hp1 : 1 < p) (hptop
   exact ⟨⟨sub_pos.2 (inv_lt_one_of_one_lt₀ hp_real),
     sub_lt_self 1 (inv_pos.2 (zero_lt_one.trans hp_real))⟩,
     by rw [sub_sub_cancel, inv_inv, ENNReal.ofReal_toReal hptop]⟩
+
 /-- **Diagonal lower `L^p` bound** (`1 < p < ∞`). -/
 theorem eLpNorm_le_eLpNorm_rpow_neg_mul_kFunctionalOneTop {p : ℝ≥0∞} (hp1 : 1 < p) (hptop : p ≠ ∞)
     {f : α → E} (hf : AEStronglyMeasurable f μ) : eLpNorm f p μ ≤
@@ -957,6 +1024,7 @@ theorem eLpNorm_le_eLpNorm_rpow_neg_mul_kFunctionalOneTop {p : ℝ≥0∞} (hp1 
   obtain ⟨hθ, hp_eq⟩ := one_sub_toReal_inv_mem_Ioo hp1 hptop
   rw [← eLorentzNorm_same_eq_eLpNorm hf p]; nth_rw 1 [← hp_eq]
   exact eLorentzNorm_le_eLpNorm_rpow_neg_mul_kFunctionalOneTop hθ hf
+
 /-- **Diagonal upper `L^p` bound** (`1 < p < ∞`). -/
 theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_le_eLpNorm {p : ℝ≥0∞} (hp1 : 1 < p) (hptop : p ≠ ∞)
     {f : α → E} (hf : AEStronglyMeasurable f μ) :
@@ -968,6 +1036,7 @@ theorem eLpNorm_rpow_neg_mul_kFunctionalOneTop_le_eLpNorm {p : ℝ≥0∞} (hp1 
     have := (zero_lt_one.trans hp_real).ne'; have := (sub_pos.2 hp_real).ne'; field_simp
   refine (eLpNorm_rpow_neg_mul_kFunctionalOneTop_le_eLorentzNorm hθ hp1.le hf).trans_eq ?_
   rw [hp_eq, hconst, eLorentzNorm_same_eq_eLpNorm hf p]
+
 /-- **Lorentz-space membership equivalence via `(L^1, L^∞)` real interpolation**. -/
 theorem memLorentz_iff_eLpNorm_rpow_neg_mul_kFunctionalOneTop_lt_top {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     {q : ℝ≥0∞} (hq : 1 ≤ q) {f : α → E} (hf : AEStronglyMeasurable f μ) :

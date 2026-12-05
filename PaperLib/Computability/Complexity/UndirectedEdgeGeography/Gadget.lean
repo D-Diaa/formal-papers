@@ -86,28 +86,42 @@ namespace UndirectedEdgeGeography
 @[expose] def clauseNode (i : ℕ) : ℕ := Nat.pair 11 i
 
 theorem topNode_eq_pair (j : ℕ) : topNode j = Nat.pair 0 j := rfl
+
 theorem botNode_eq_pair (j : ℕ) : botNode j = Nat.pair 1 j := rfl
+
 theorem midNode_eq_pair (j : ℕ) : midNode j = Nat.pair 2 j := rfl
+
 theorem aNode_eq_pair (j : ℕ) (b : Bool) : aNode j b = Nat.pair 3 (Nat.pair j b.toNat) := rfl
+
 theorem wNode_eq_pair (j : ℕ) (b : Bool) : wNode j b = Nat.pair 4 (Nat.pair j b.toNat) := rfl
+
 theorem cNode_eq_pair (j : ℕ) (b : Bool) : cNode j b = Nat.pair 5 (Nat.pair j b.toNat) := rfl
+
 theorem u1Node_eq_pair (j : ℕ) (b : Bool) (k : ℕ) :
     u1Node j b k = Nat.pair 6 (Nat.pair j (Nat.pair b.toNat k)) := rfl
+
 theorem mNode_eq_pair (j : ℕ) (b : Bool) (k : ℕ) :
     mNode j b k = Nat.pair 7 (Nat.pair j (Nat.pair b.toNat k)) := rfl
+
 theorem u2Node_eq_pair (j : ℕ) (b : Bool) (k : ℕ) :
     u2Node j b k = Nat.pair 8 (Nat.pair j (Nat.pair b.toNat k)) := rfl
+
 theorem vNode_eq_pair (j : ℕ) (b : Bool) (k : ℕ) :
     vNode j b k = Nat.pair 9 (Nat.pair j (Nat.pair b.toNat k)) := rfl
+
 theorem chooserNode_eq_pair : chooserNode = Nat.pair 10 0 := rfl
+
 theorem clauseNode_eq_pair (i : ℕ) : clauseNode i = Nat.pair 11 i := rfl
 
 @[simp] theorem topNode_inj {j₁ j₂ : ℕ} : topNode j₁ = topNode j₂ ↔ j₁ = j₂ := by
   simp [topNode]
+
 @[simp] theorem botNode_inj {j₁ j₂ : ℕ} : botNode j₁ = botNode j₂ ↔ j₁ = j₂ := by
   simp [botNode]
+
 @[simp] theorem midNode_inj {j₁ j₂ : ℕ} : midNode j₁ = midNode j₂ ↔ j₁ = j₂ := by
   simp [midNode]
+
 @[simp] theorem clauseNode_inj {i₁ i₂ : ℕ} : clauseNode i₁ = clauseNode i₂ ↔ i₁ = i₂ := by
   simp [clauseNode]
 

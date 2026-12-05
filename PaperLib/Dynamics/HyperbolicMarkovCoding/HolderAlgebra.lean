@@ -207,10 +207,15 @@ noncomputable instance instNormedCommRing : NormedCommRing (OneSidedHolder ρ T)
     (f.isOneSidedHolder Fact.out) (g.isOneSidedHolder Fact.out)
 
 @[simp] lemma coe_zero : ⇑(0 : OneSidedHolder ρ T) = 0 := rfl
+
 @[simp] lemma coe_one : ⇑(1 : OneSidedHolder ρ T) = fun _ ↦ 1 := rfl
+
 @[simp] lemma coe_add (f g : OneSidedHolder ρ T) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] lemma coe_neg (f : OneSidedHolder ρ T) : ⇑(-f) = (-1 : ℝ) • ⇑f := rfl
+
 @[simp] lemma coe_sub (f g : OneSidedHolder ρ T) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] lemma coe_mul (f g : OneSidedHolder ρ T) : ⇑(f * g) = ⇑f * ⇑g := rfl
 
 @[simp, grind =]

@@ -618,11 +618,15 @@ namespace IsUnitJet
 variable {r : ℕ} {F : OrthonormalFrame ι r} {w : ℕ → ι → ℝ}
 
 lemma pos (hw : IsUnitJet F w) : 0 < r := hw.1
+
 lemma dotProduct_self (hw : IsUnitJet F w) (j : ℕ) : dotProduct (w j) (w j) = 1 := hw.2.1 j
+
 lemma eq_sum (hw : IsUnitJet F w) (j : ℕ) :
     w j = ∑ k, frameCoord F (w j) k • F.vec k := hw.2.2.1 j
+
 lemma frameCoord_pos (hw : IsUnitJet F w) (j : ℕ) (k : Fin r) :
     0 < frameCoord F (w j) k := hw.2.2.2.1 j k
+
 lemma tendsto_frameCoord_div_succ (hw : IsUnitJet F w) (k : Fin r) (hk : k.1 + 1 < r) :
     Tendsto (fun j ↦ frameCoord F (w j) ⟨k.1 + 1, hk⟩ / frameCoord F (w j) k) atTop (𝓝 0) :=
   hw.2.2.2.2 k hk
@@ -735,7 +739,9 @@ namespace IsToricJet
 variable {r : ℕ} {F : OrthonormalFrame ι r} {θ : ℕ → ℝ} {w : ℕ → ι → ℝ}
 
 lemma isUnitJet (h : IsToricJet F θ w) : IsUnitJet F w := h.1
+
 lemma one_lt_scale (h : IsToricJet F θ w) (j : ℕ) : 1 < θ j := h.2.1 j
+
 lemma tendsto_scale (h : IsToricJet F θ w) : Tendsto θ atTop atTop := h.2.2
 
 lemma comp_strictMono (h : IsToricJet F θ w) {φ : ℕ → ℕ} (hφ : StrictMono φ) :
@@ -770,9 +776,11 @@ namespace IsAdaptedToricJet
 variable {r : ℕ} {F : OrthonormalFrame ι r} {V : Finset (ι → ℝ)} {θ : ℕ → ℝ} {w : ℕ → ι → ℝ}
 
 lemma isToricJet (h : IsAdaptedToricJet F V θ w) : IsToricJet F θ w := h.1
+
 lemma sign_const (h : IsAdaptedToricJet F V θ w) {v : ι → ℝ} (hv : v ∈ V) :
     (∀ j, 0 < dotProduct (w j) v) ∨ (∀ j, dotProduct (w j) v = 0) ∨
       (∀ j, dotProduct (w j) v < 0) := h.2.1 v hv
+
 lemma exists_limit (h : IsAdaptedToricJet F V θ w) (k : Fin r) :
     ∃ L : ℝ≥0∞, Tendsto (fun j ↦ ENNReal.ofReal ((θ j) ^ frameCoord F (w j) k)) atTop (𝓝 L) :=
   h.2.2 k

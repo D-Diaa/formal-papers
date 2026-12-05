@@ -362,6 +362,7 @@ theorem weightedLogSum_def (N : ℕ) : weightedLogSum N =
     ∑ h ∈ Finset.Icc 1 N, Real.log (1 + 1 / (h : ℝ)) * ((h : ℝ) / (N : ℝ)) ^ 2 := rfl
 
 @[simp] theorem weightedLogSum_zero : weightedLogSum 0 = 0 := by simp [weightedLogSum_def]
+
 @[simp] theorem weightedLogSum_one : weightedLogSum 1 = Real.log 2 := by
   simp [weightedLogSum_def]; norm_num
 

@@ -88,31 +88,38 @@ noncomputable def kDual (P : Polymatroid α) (hP : P.IsKPolymatroid k) : Polymat
 /-- The `k`-dual has the same ground set as `P`. -/
 @[simp] lemma kDual_ground (P : Polymatroid α) (hP : P.IsKPolymatroid k) :
     (P.kDual hP).E = P.E := rfl
+
 /-- Rank formula for the `k`-dual `P.kDual hP`. -/
 lemma kDual_rk (P : Polymatroid α) (hP : P.IsKPolymatroid k) (X : Set α) :
     (P.kDual hP).rk X = k * (X ∩ P.E).ncard + P.rk (P.E \ X) - P.r := rfl
+
 /-- Rank formula for the `k`-dual on subsets of `P.E`. -/
 lemma kDual_rk_of_subset (P : Polymatroid α) (hP : P.IsKPolymatroid k) (hX : X ⊆ P.E) :
     (P.kDual hP).rk X = k * X.ncard + P.rk (P.E \ X) - P.r := by
   rw [kDual_rk, inter_eq_self_of_subset_left hX]
+
 /-- Subtraction-free rank identity for the `k`-dual. -/
 lemma kDual_rk_add_r (P : Polymatroid α) (hP : P.IsKPolymatroid k) (X : Set α) :
     (P.kDual hP).rk X + P.r = k * (X ∩ P.E).ncard + P.rk (P.E \ X) := by
   have := r_le_mul_ncard_add_rk_sdiff hP X; rw [kDual_rk]; omega
+
 /-- Total rank of the `k`-dual: `(P.kDual hP).r = k * P.E.ncard - P.r`. -/
 lemma kDual_r (P : Polymatroid α) (hP : P.IsKPolymatroid k) :
     (P.kDual hP).r = k * P.E.ncard - P.r := by
   rw [r_def, kDual_ground, kDual_rk_of_subset P hP Subset.rfl, sdiff_self, rk_empty, add_zero]
+
 /-- Subtraction-free total-rank identity for the `k`-dual:
 `(P.kDual hP).r + P.r = k * P.E.ncard`. -/
 lemma kDual_r_add_r (P : Polymatroid α) (hP : P.IsKPolymatroid k) :
     (P.kDual hP).r + P.r = k * P.E.ncard := by
   have := hP.r_le_mul_ncard; rw [kDual_r]; omega
+
 /-- Singleton rank identity in the `k`-dual for `e ∈ P.E`. -/
 lemma kDual_rk_singleton (P : Polymatroid α) (hP : P.IsKPolymatroid k) {e : α} (he : e ∈ P.E) :
     (P.kDual hP).rk {e} + P.r = k + P.rk (P.E \ {e}) := by
   rw [kDual_rk_add_r, inter_eq_self_of_subset_left (singleton_subset_iff.mpr he),
     ncard_singleton, mul_one]
+
 /-- The `k`-dual of a `k`-polymatroid is again a `k`-polymatroid. -/
 lemma kDual_isKPolymatroid (hP : P.IsKPolymatroid k) : (P.kDual hP).IsKPolymatroid k := by
   intro e he; have := P.kDual_rk_singleton hP he; have := P.rk_le_r (P.E \ {e}); omega
@@ -319,10 +326,12 @@ def Iso.kDual (e : P.Iso Q) (hP : P.IsKPolymatroid k) :
 /-- The image map of `e.kDual hP` agrees with `e.image`. -/
 @[simp] lemma Iso.kDual_image (e : P.Iso Q) (hP : P.IsKPolymatroid k) (X : Set α) :
     (e.kDual hP).image X = e.image X := rfl
+
 /-- Isomorphic `k`-polymatroids have isomorphic `k`-duals. -/
 lemma IsIso.kDual (h : P.IsIso Q) (hP : P.IsKPolymatroid k) :
     (P.kDual hP).IsIso (Q.kDual ((h.isKPolymatroid_iff k).mp hP)) :=
   h.map fun e ↦ e.kDual hP
+
 /-- Two `k`-polymatroids have isomorphic `k`-duals if and only if they are isomorphic. -/
 lemma isIso_kDual_iff (hP : P.IsKPolymatroid k) (hQ : Q.IsKPolymatroid k) :
     (P.kDual hP).IsIso (Q.kDual hQ) ↔ P.IsIso Q :=
@@ -332,15 +341,19 @@ lemma isIso_kDual_iff (hP : P.IsKPolymatroid k) (hQ : Q.IsKPolymatroid k) :
 /-- A polymatroid `P` is self-`k`-dual if it is a `k`-polymatroid isomorphic to its `k`-dual. -/
 def IsSelfKDual (k : ℕ) (P : Polymatroid α) : Prop :=
   ∃ hP : P.IsKPolymatroid k, P.IsIso (P.kDual hP)
+
 /-- Unfolded definition of `Polymatroid.IsSelfKDual`. -/
 lemma isSelfKDual_def (k : ℕ) (P : Polymatroid α) :
     P.IsSelfKDual k ↔ ∃ hP : P.IsKPolymatroid k, P.IsIso (P.kDual hP) := Iff.rfl
+
 /-- Characterization of `IsSelfKDual k` for a known `k`-polymatroid `P`. -/
 lemma isSelfKDual_iff (hP : P.IsKPolymatroid k) : P.IsSelfKDual k ↔ P.IsIso (P.kDual hP) :=
   ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hP, h⟩⟩
+
 private lemma IsIso.isSelfKDual (h : P.IsIso Q) (hP : P.IsSelfKDual k) : Q.IsSelfKDual k := by
   obtain ⟨hPk, hself⟩ := hP
   exact ⟨(h.isKPolymatroid_iff k).mp hPk, (h.symm.trans hself).trans (h.kDual hPk)⟩
+
 /-- Self-`k`-duality is invariant under polymatroid isomorphism. -/
 lemma IsIso.isSelfKDual_iff (h : P.IsIso Q) (k : ℕ) : P.IsSelfKDual k ↔ Q.IsSelfKDual k :=
   ⟨h.isSelfKDual, h.symm.isSelfKDual⟩
@@ -349,16 +362,20 @@ lemma IsIso.isSelfKDual_iff (h : P.IsIso Q) (k : ℕ) : P.IsSelfKDual k ↔ Q.Is
 `k`-dual. -/
 def IsIdenticallySelfKDual (k : ℕ) (P : Polymatroid α) : Prop :=
   ∃ hP : P.IsKPolymatroid k, P = P.kDual hP
+
 /-- Unfolded definition of `Polymatroid.IsIdenticallySelfKDual`. -/
 lemma isIdenticallySelfKDual_def (k : ℕ) (P : Polymatroid α) :
     P.IsIdenticallySelfKDual k ↔ ∃ hP : P.IsKPolymatroid k, P = P.kDual hP := Iff.rfl
+
 /-- Characterization of `IsIdenticallySelfKDual k` for a known `k`-polymatroid `P`. -/
 lemma isIdenticallySelfKDual_iff (hP : P.IsKPolymatroid k) :
     P.IsIdenticallySelfKDual k ↔ P = P.kDual hP :=
   ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hP, h⟩⟩
+
 /-- Every identically self-`k`-dual polymatroid is self-`k`-dual. -/
 lemma IsIdenticallySelfKDual.isSelfKDual (h : P.IsIdenticallySelfKDual k) : P.IsSelfKDual k := by
   obtain ⟨hP, heq⟩ := h; exact ⟨hP, heq ▸ isIso_refl P⟩
+
 private lemma IsIso.isIdenticallySelfKDual (h : P.IsIso Q) (hP : P.IsIdenticallySelfKDual k) :
     Q.IsIdenticallySelfKDual k := by
   obtain ⟨e⟩ := h; obtain ⟨hPk, heq⟩ := hP
@@ -369,6 +386,7 @@ private lemma IsIso.isIdenticallySelfKDual (h : P.IsIso Q) (hP : P.IsIdentically
   have h2 : (Q.kDual hQk).rk Y = (P.kDual hPk).rk X := by
     rw [← himg, ← e.kDual_image hPk X, (e.kDual hPk).rk_image]
   rw [h1, h2, ← heq]
+
 /-- Identical self-`k`-duality is invariant under polymatroid isomorphism. -/
 lemma IsIso.isIdenticallySelfKDual_iff (h : P.IsIso Q) (k : ℕ) :
     P.IsIdenticallySelfKDual k ↔ Q.IsIdenticallySelfKDual k :=
@@ -429,10 +447,13 @@ private noncomputable def twoElem (x y : α) {m₁ m₂ : ℕ} (hm : m₁ ≤ m�
 
 private lemma twoElem_ground (x y : α) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) :
     (twoElem x y hm).E = {x, y} := rfl
+
 private lemma twoElem_rk_of_mem_right {x y : α} {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) {X : Set α}
     (hy : y ∈ X) : (twoElem x y hm).rk X = m₂ := by classical simp [twoElem, hy]
+
 private lemma twoElem_rk_of_mem_left {x y : α} {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) {X : Set α}
     (hx : x ∈ X) (hy : y ∉ X) : (twoElem x y hm).rk X = m₁ := by classical simp [twoElem, hx, hy]
+
 private lemma twoElem_isKPolymatroid (x y : α) {k m₁ m₂ : ℕ} (hm₁ : m₁ ≤ m₂) (hm₂ : m₂ ≤ k) :
     (twoElem x y hm₁).IsKPolymatroid k := by
   classical intro e _; simp only [twoElem, ofSetRank_rk]; split_ifs <;> omega

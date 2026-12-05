@@ -66,8 +66,10 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasBin
 `E.Ext1 X Y` is a subsingleton (every `E`-conflation `0 ⟶ Y ⟶ M ⟶ X ⟶ 0` splits). -/
 @[expose] def IsExtOneOrthogonal (E : ExactStructure C) (X Y : C) : Prop :=
   Subsingleton (E.Ext1 X Y)
+
 lemma isExtOneOrthogonal_def (E : ExactStructure C) (X Y : C) :
     IsExtOneOrthogonal E X Y = Subsingleton (E.Ext1 X Y) := rfl
+
 @[grind =] lemma isExtOneOrthogonal_iff (E : ExactStructure C) (X Y : C) :
     IsExtOneOrthogonal E X Y ↔ Subsingleton (E.Ext1 X Y) := Iff.rfl
 
@@ -111,15 +113,18 @@ theorem isExtOneOrthogonal_iff_forall_nonempty_splitting (E : ExactStructure C) 
 theorem IsExtOneOrthogonal.isSplitMono_f {E : ExactStructure C} {S : ShortComplex C}
     (hS : E.Conflation S) (h : IsExtOneOrthogonal E S.X₃ S.X₁) : IsSplitMono S.f :=
   (isExtOneOrthogonal_iff_forall_isSplitMono E).mp h S hS rfl rfl
+
 /-- `Ext¹`-orthogonality implies split-epimorphy of the deflation of any `E`-conflation. -/
 theorem IsExtOneOrthogonal.isSplitEpi_g {E : ExactStructure C} {S : ShortComplex C}
     (hS : E.Conflation S) (h : IsExtOneOrthogonal E S.X₃ S.X₁) : IsSplitEpi S.g :=
   (isExtOneOrthogonal_iff_forall_isSplitEpi E).mp h S hS rfl rfl
+
 /-- `Ext¹`-orthogonality yields a section of `S.g` for any `E`-conflation `S`. -/
 theorem IsExtOneOrthogonal.exists_section {E : ExactStructure C} {S : ShortComplex C}
     (hS : E.Conflation S) (h : IsExtOneOrthogonal E S.X₃ S.X₁) :
     ∃ s : S.X₃ ⟶ S.X₂, s ≫ S.g = 𝟙 S.X₃ :=
   have := h.isSplitEpi_g hS; ⟨section_ S.g, IsSplitEpi.id S.g⟩
+
 /-- `Ext¹`-orthogonality yields a retraction of `S.f` for any `E`-conflation `S`. -/
 theorem IsExtOneOrthogonal.exists_retraction {E : ExactStructure C} {S : ShortComplex C}
     (hS : E.Conflation S) (h : IsExtOneOrthogonal E S.X₃ S.X₁) :
@@ -151,6 +156,7 @@ theorem isExtOneOrthogonal_of_iso_left (E : ExactStructure C) {X X' Y : C} (e : 
     IsExtOneOrthogonal E X Y ↔ IsExtOneOrthogonal E X' Y :=
   ⟨isExtOneOrthogonal_of_retract_left E e.symm.retract,
    isExtOneOrthogonal_of_retract_left E e.retract⟩
+
 /-- `Ext¹`-orthogonality is invariant under isomorphisms in the second argument. -/
 theorem isExtOneOrthogonal_of_iso_right (E : ExactStructure C) {X Y Y' : C} (e : Y ≅ Y') :
     IsExtOneOrthogonal E X Y ↔ IsExtOneOrthogonal E X Y' :=
@@ -164,6 +170,7 @@ theorem isExtOneOrthogonal_of_isZero_left (E : ExactStructure C) {X Y : C} (hX :
   calc ξ = ξ.pullback (𝟙 X) := (Ext1.pullback_id ξ).symm
     _ = ξ.pullback (0 : X ⟶ X) := by rw [hX.eq_of_src (𝟙 X) 0]
     _ = 0 := Ext1.pullback_zero ξ
+
 /-- Zero objects are `Ext¹`-orthogonal on the right to every object. -/
 theorem isExtOneOrthogonal_of_isZero_right (E : ExactStructure C) {X Y : C} (hY : IsZero Y) :
     IsExtOneOrthogonal E X Y := by
@@ -181,6 +188,7 @@ theorem isExtOneOrthogonal_X₂_left (E : ExactStructure C) {S : ShortComplex C}
   let e : E.Extension S.X₃ S.X₁ := ⟨S.X₂, S.f, S.g, S.zero, hS⟩
   obtain ⟨η, rfl⟩ := (Ext1.pullback_f_eq_zero_iff e ξ).mp (h₁ (ξ.pullback e.f))
   rw [h₃ η, Ext1.zero_pullback]
+
 /-- Extension closure of `Ext¹`-orthogonality in the second argument along any `E`-conflation. -/
 theorem isExtOneOrthogonal_X₂_right (E : ExactStructure C) {S : ShortComplex C}
     (hS : E.Conflation S) {W : C}
@@ -198,6 +206,7 @@ theorem isExtOneOrthogonal_X₂_right (E : ExactStructure C) {S : ShortComplex C
   ⟨fun h ↦ ⟨isExtOneOrthogonal_of_retract_left E ⟨biprod.inl, biprod.fst, by simp⟩ h,
       isExtOneOrthogonal_of_retract_left E ⟨biprod.inr, biprod.snd, by simp⟩ h⟩,
    fun ⟨h₁, h₂⟩ ↦ isExtOneOrthogonal_X₂_left E (E.conflation_biprodShortComplex X₁ X₂) h₁ h₂⟩
+
 /-- Binary biproduct decomposition of `Ext¹`-orthogonality in the second argument. -/
 @[simp] theorem isExtOneOrthogonal_biprod_right (E : ExactStructure C) {X Y₁ Y₂ : C} :
     IsExtOneOrthogonal E X (Y₁ ⊞ Y₂) ↔
@@ -272,6 +281,7 @@ theorem isExtOneOrthogonal_of_isProjective (E : ExactStructure C) {P Y : C}
     (hP : E.isProjective P) : IsExtOneOrthogonal E P Y := by
   rw [isExtOneOrthogonal_iff_forall_nonempty_splitting]
   intro S hS _ h₃; subst h₃; exact ⟨E.splittingOfProjective hS hP⟩
+
 /-- Relative injectives are right `Ext¹`-orthogonal to every object. -/
 theorem isExtOneOrthogonal_of_isInjective (E : ExactStructure C) {X I : C}
     (hI : E.isInjective I) : IsExtOneOrthogonal E X I := by
@@ -380,8 +390,10 @@ objects `Y` such that `Ext¹_E(X, Y) = 0` for all `X` satisfying `D`. -/
 @[expose] def rightExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     ObjectProperty C :=
   fun Y ↦ ∀ ⦃X : C⦄, D X → IsExtOneOrthogonal E X Y
+
 lemma rightExtOneOrthogonal_def (E : ExactStructure C) (D : ObjectProperty C) :
     rightExtOneOrthogonal E D = fun Y ↦ ∀ ⦃X : C⦄, D X → IsExtOneOrthogonal E X Y := rfl
+
 @[grind =] lemma rightExtOneOrthogonal_iff (E : ExactStructure C) (D : ObjectProperty C) (Y : C) :
     rightExtOneOrthogonal E D Y ↔ ∀ ⦃X : C⦄, D X → IsExtOneOrthogonal E X Y := Iff.rfl
 
@@ -390,8 +402,10 @@ objects `X` such that `Ext¹_E(X, Y) = 0` for all `Y` satisfying `D`. -/
 @[expose] def leftExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     ObjectProperty C :=
   fun X ↦ ∀ ⦃Y : C⦄, D Y → IsExtOneOrthogonal E X Y
+
 lemma leftExtOneOrthogonal_def (E : ExactStructure C) (D : ObjectProperty C) :
     leftExtOneOrthogonal E D = fun X ↦ ∀ ⦃Y : C⦄, D Y → IsExtOneOrthogonal E X Y := rfl
+
 @[grind =] lemma leftExtOneOrthogonal_iff (E : ExactStructure C) (D : ObjectProperty C) (X : C) :
     leftExtOneOrthogonal E D X ↔ ∀ ⦃Y : C⦄, D Y → IsExtOneOrthogonal E X Y := Iff.rfl
 
@@ -402,31 +416,38 @@ theorem gc_rightExtOneOrthogonal_leftExtOneOrthogonal (E : ExactStructure C) :
       (OrderDual.toDual (α := ObjectProperty C) ∘ rightExtOneOrthogonal E)
       (leftExtOneOrthogonal E ∘ OrderDual.ofDual) :=
   fun _ _ ↦ ⟨fun h _ hA _ hB ↦ h _ hB hA, fun h _ hB _ hA ↦ h _ hA hB⟩
+
 /-- Antitone Galois equivalence `A ≤ leftExtOneOrthogonal E B ↔ B ≤ rightExtOneOrthogonal E A`. -/
 theorem le_leftExtOneOrthogonal_iff_le_rightExtOneOrthogonal (E : ExactStructure C)
     (A B : ObjectProperty C) :
     A ≤ leftExtOneOrthogonal E B ↔ B ≤ rightExtOneOrthogonal E A :=
   (gc_rightExtOneOrthogonal_leftExtOneOrthogonal E A (OrderDual.toDual B)).symm
+
 /-- `rightExtOneOrthogonal E` is antitone. -/
 theorem antitone_rightExtOneOrthogonal (E : ExactStructure C) :
     Antitone (rightExtOneOrthogonal E) := fun _ _ h _ hY _ hX ↦ hY (h _ hX)
+
 /-- `leftExtOneOrthogonal E` is antitone. -/
 theorem antitone_leftExtOneOrthogonal (E : ExactStructure C) :
     Antitone (leftExtOneOrthogonal E) := fun _ _ h _ hX _ hY ↦ hX (h _ hY)
+
 /-- Inflationary law `A ≤ leftExtOneOrthogonal E (rightExtOneOrthogonal E A)`. -/
 theorem le_leftExtOneOrthogonal_rightExtOneOrthogonal (E : ExactStructure C)
     (A : ObjectProperty C) : A ≤ leftExtOneOrthogonal E (rightExtOneOrthogonal E A) :=
   (gc_rightExtOneOrthogonal_leftExtOneOrthogonal E).le_u_l A
+
 /-- Inflationary law `B ≤ rightExtOneOrthogonal E (leftExtOneOrthogonal E B)`. -/
 theorem le_rightExtOneOrthogonal_leftExtOneOrthogonal (E : ExactStructure C)
     (B : ObjectProperty C) : B ≤ rightExtOneOrthogonal E (leftExtOneOrthogonal E B) :=
   (gc_rightExtOneOrthogonal_leftExtOneOrthogonal E).dual.le_u_l B
+
 /-- Triple-orthogonal stabilization on the right. -/
 @[simp] theorem rightExtOneOrthogonal_leftExtOneOrthogonal_rightExtOneOrthogonal
     (E : ExactStructure C) (A : ObjectProperty C) :
     rightExtOneOrthogonal E (leftExtOneOrthogonal E (rightExtOneOrthogonal E A)) =
       rightExtOneOrthogonal E A :=
   (gc_rightExtOneOrthogonal_leftExtOneOrthogonal E).l_u_l_eq_l A
+
 /-- Triple-orthogonal stabilization on the left. -/
 @[simp] theorem leftExtOneOrthogonal_rightExtOneOrthogonal_leftExtOneOrthogonal
     (E : ExactStructure C) (B : ObjectProperty C) :
@@ -438,39 +459,48 @@ theorem le_rightExtOneOrthogonal_leftExtOneOrthogonal (E : ExactStructure C)
 instance instIsStableUnderRetractsRightExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (rightExtOneOrthogonal E D).IsStableUnderRetracts where
   of_retract r hY _ hX := isExtOneOrthogonal_of_retract_right E r (hY hX)
+
 /-- `leftExtOneOrthogonal E D` is stable under retracts (hence closed under isomorphisms). -/
 instance instIsStableUnderRetractsLeftExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (leftExtOneOrthogonal E D).IsStableUnderRetracts where
   of_retract r hX _ hY := isExtOneOrthogonal_of_retract_left E r (hX hY)
+
 /-- `rightExtOneOrthogonal E D` contains a zero object. -/
 instance instContainsZeroRightExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     (rightExtOneOrthogonal E D).ContainsZero where
   exists_zero := ⟨0, isZero_zero C, fun _ _ ↦ isExtOneOrthogonal_of_isZero_right E (isZero_zero C)⟩
+
 /-- `leftExtOneOrthogonal E D` contains a zero object. -/
 instance instContainsZeroLeftExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     (leftExtOneOrthogonal E D).ContainsZero where
   exists_zero := ⟨0, isZero_zero C, fun _ _ ↦ isExtOneOrthogonal_of_isZero_left E (isZero_zero C)⟩
+
 /-- `rightExtOneOrthogonal E D` is extension-closed for `E`. -/
 theorem isExtensionClosed_rightExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     E.IsExtensionClosed (rightExtOneOrthogonal E D) where
   prop_X₂ hS h₁ h₃ _ hX := isExtOneOrthogonal_X₂_right E hS (h₁ hX) (h₃ hX)
+
 /-- `leftExtOneOrthogonal E D` is extension-closed for `E`. -/
 theorem isExtensionClosed_leftExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     E.IsExtensionClosed (leftExtOneOrthogonal E D) where
   prop_X₂ hS h₁ h₃ _ hY := isExtOneOrthogonal_X₂_left E hS (h₁ hY) (h₃ hY)
+
 /-- `rightExtOneOrthogonal E D` is closed under binary products (biproducts). -/
 instance instIsClosedUnderBinaryProductsRightExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (rightExtOneOrthogonal E D).IsClosedUnderBinaryProducts :=
   (isExtensionClosed_rightExtOneOrthogonal E D).isClosedUnderBinaryProducts
+
 /-- `leftExtOneOrthogonal E D` is closed under binary products (biproducts). -/
 instance instIsClosedUnderBinaryProductsLeftExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (leftExtOneOrthogonal E D).IsClosedUnderBinaryProducts :=
   (isExtensionClosed_leftExtOneOrthogonal E D).isClosedUnderBinaryProducts
+
 /-- `rightExtOneOrthogonal E D` is closed under finite products (finite biproducts). -/
 instance instIsClosedUnderFiniteProductsRightExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (rightExtOneOrthogonal E D).IsClosedUnderFiniteProducts := by
   let _ : HasFiniteProducts C := hasFiniteProducts_of_has_binary_and_terminal
   exact _root_.CategoryTheory.ObjectProperty.IsClosedUnderFiniteProducts.mk'
+
 /-- `leftExtOneOrthogonal E D` is closed under finite products (finite biproducts). -/
 instance instIsClosedUnderFiniteProductsLeftExtOneOrthogonal (E : ExactStructure C)
     (D : ObjectProperty C) : (leftExtOneOrthogonal E D).IsClosedUnderFiniteProducts := by
@@ -486,6 +516,7 @@ unchanged. -/
   obtain ⟨_, f, hf, ⟨r⟩⟩ := (addClosure_iff D X).mp hX
   exact isExtOneOrthogonal_of_retract_left E r
     ((isExtOneOrthogonal_biproduct_left E f).mpr fun i ↦ hY (hf i))
+
 /-- Replacing `D` by its additive closure `addClosure D` leaves `leftExtOneOrthogonal E D`
 unchanged. -/
 @[simp] theorem leftExtOneOrthogonal_addClosure (E : ExactStructure C) [HasFiniteBiproducts C]
@@ -495,6 +526,7 @@ unchanged. -/
   obtain ⟨_, f, hf, ⟨r⟩⟩ := (addClosure_iff D Y).mp hY
   exact isExtOneOrthogonal_of_retract_right E r
     ((isExtOneOrthogonal_biproduct_right E f).mpr fun i ↦ hX (hf i))
+
 /-- Mutual `Ext¹`-orthogonality between `addClosure T` and `addClosure F` is equivalent to
 mutual `Ext¹`-orthogonality between `T` and `F`. -/
 theorem isExtOneOrthogonal_addClosure_iff (E : ExactStructure C) [HasFiniteBiproducts C]
@@ -511,18 +543,22 @@ theorem isExtOneOrthogonal_addClosure_iff (E : ExactStructure C) [HasFiniteBipro
 theorem isProjective_le_leftExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     E.isProjective ≤ leftExtOneOrthogonal E D :=
   fun _ hP _ _ ↦ isExtOneOrthogonal_of_isProjective E hP
+
 /-- Every `E`-injective object lies in every right `Ext¹`-orthogonal. -/
 theorem isInjective_le_rightExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     E.isInjective ≤ rightExtOneOrthogonal E D :=
   fun _ hI _ _ ↦ isExtOneOrthogonal_of_isInjective E hI
+
 /-- The right `Ext¹`-orthogonal of `E.isProjective` is `⊤`. -/
 @[simp] theorem rightExtOneOrthogonal_isProjective (E : ExactStructure C) :
     rightExtOneOrthogonal E E.isProjective = ⊤ :=
   top_unique fun _ _ _ hP ↦ isExtOneOrthogonal_of_isProjective E hP
+
 /-- The left `Ext¹`-orthogonal of `E.isInjective` is `⊤`. -/
 @[simp] theorem leftExtOneOrthogonal_isInjective (E : ExactStructure C) :
     leftExtOneOrthogonal E E.isInjective = ⊤ :=
   top_unique fun _ _ _ hI ↦ isExtOneOrthogonal_of_isInjective E hI
+
 /-- When `E` has enough projectives, `^{⊥₁}⊤ = E.isProjective`. -/
 @[simp] theorem leftExtOneOrthogonal_top_eq_isProjective (E : ExactStructure C)
     (hE : E.EnoughProjectives) : leftExtOneOrthogonal E ⊤ = E.isProjective := by
@@ -530,6 +566,7 @@ theorem isInjective_le_rightExtOneOrthogonal (E : ExactStructure C) (D : ObjectP
   obtain ⟨P⟩ := hE.presentation X
   obtain ⟨s, hs⟩ := (hX trivial).exists_section P.conflation
   exact E.isProjective.prop_of_retract ⟨s, P.p, hs⟩ P.isProjective
+
 /-- When `E` has enough injectives, `⊤^{⊥₁} = E.isInjective`. -/
 @[simp] theorem rightExtOneOrthogonal_top_eq_isInjective (E : ExactStructure C)
     (hE : E.EnoughInjectives) : rightExtOneOrthogonal E ⊤ = E.isInjective := by
@@ -546,9 +583,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasBin
 for `E` if `T^{⊥₁} = F` and `^{⊥₁}F = T`. -/
 @[expose] def IsWeakCotorsionPair (E : ExactStructure C) (T F : ObjectProperty C) : Prop :=
   rightExtOneOrthogonal E T = F ∧ leftExtOneOrthogonal E F = T
+
 lemma isWeakCotorsionPair_def (E : ExactStructure C) (T F : ObjectProperty C) :
     IsWeakCotorsionPair E T F =
       (rightExtOneOrthogonal E T = F ∧ leftExtOneOrthogonal E F = T) := rfl
+
 @[simp, grind =] lemma isWeakCotorsionPair_iff (E : ExactStructure C) (T F : ObjectProperty C) :
     IsWeakCotorsionPair E T F ↔
       rightExtOneOrthogonal E T = F ∧ leftExtOneOrthogonal E F = T := Iff.rfl
@@ -558,9 +597,11 @@ an `E`-conflation `0 ⟶ S.X₁ ⟶ S.X₂ ⟶ X ⟶ 0` with `F S.X₁` and `T S
 @[expose] def HasSpecialPrecover (E : ExactStructure C) (T F : ObjectProperty C) (X : C) :
     Prop :=
   ∃ S : ShortComplex C, E.Conflation S ∧ S.X₃ = X ∧ F S.X₁ ∧ T S.X₂
+
 lemma hasSpecialPrecover_def (E : ExactStructure C) (T F : ObjectProperty C) (X : C) :
     HasSpecialPrecover E T F X =
       ∃ S : ShortComplex C, E.Conflation S ∧ S.X₃ = X ∧ F S.X₁ ∧ T S.X₂ := rfl
+
 @[grind =] lemma hasSpecialPrecover_iff (E : ExactStructure C) (T F : ObjectProperty C) (X : C) :
     HasSpecialPrecover E T F X ↔
       ∃ S : ShortComplex C, E.Conflation S ∧ S.X₃ = X ∧ F S.X₁ ∧ T S.X₂ := Iff.rfl
@@ -570,9 +611,11 @@ is an `E`-conflation `0 ⟶ X ⟶ S.X₂ ⟶ S.X₃ ⟶ 0` with `F S.X₂` and `
 @[expose] def HasSpecialPreenvelope (E : ExactStructure C) (T F : ObjectProperty C) (X : C) :
     Prop :=
   ∃ S : ShortComplex C, E.Conflation S ∧ S.X₁ = X ∧ F S.X₂ ∧ T S.X₃
+
 lemma hasSpecialPreenvelope_def (E : ExactStructure C) (T F : ObjectProperty C) (X : C) :
     HasSpecialPreenvelope E T F X =
       ∃ S : ShortComplex C, E.Conflation S ∧ S.X₁ = X ∧ F S.X₂ ∧ T S.X₃ := rfl
+
 @[grind =] lemma hasSpecialPreenvelope_iff (E : ExactStructure C) (T F : ObjectProperty C)
     (X : C) :
     HasSpecialPreenvelope E T F X ↔
@@ -585,10 +628,12 @@ and every object admits both a special `T`-precover and a special `F`-preenvelop
   T.IsStableUnderRetracts ∧ F.IsStableUnderRetracts ∧
     (∀ ⦃X Y : C⦄, T X → F Y → IsExtOneOrthogonal E X Y) ∧
     (∀ X : C, HasSpecialPrecover E T F X) ∧ (∀ X : C, HasSpecialPreenvelope E T F X)
+
 lemma isCotorsionPair_def (E : ExactStructure C) (T F : ObjectProperty C) :
     IsCotorsionPair E T F = (T.IsStableUnderRetracts ∧ F.IsStableUnderRetracts ∧
       (∀ ⦃X Y : C⦄, T X → F Y → IsExtOneOrthogonal E X Y) ∧
       (∀ X : C, HasSpecialPrecover E T F X) ∧ (∀ X : C, HasSpecialPreenvelope E T F X)) := rfl
+
 @[grind =] lemma isCotorsionPair_iff (E : ExactStructure C) (T F : ObjectProperty C) :
     IsCotorsionPair E T F ↔ T.IsStableUnderRetracts ∧ F.IsStableUnderRetracts ∧
       (∀ ⦃X Y : C⦄, T X → F Y → IsExtOneOrthogonal E X Y) ∧
@@ -598,8 +643,10 @@ lemma isCotorsionPair_def (E : ExactStructure C) (T F : ObjectProperty C) :
 @[expose] def weakCotorsionPairs (E : ExactStructure C) :
     Set (ObjectProperty C × ObjectProperty C) :=
   {p | IsWeakCotorsionPair E p.1 p.2}
+
 lemma weakCotorsionPairs_def (E : ExactStructure C) :
     weakCotorsionPairs E = {p | IsWeakCotorsionPair E p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_weakCotorsionPairs_iff (E : ExactStructure C)
     (p : ObjectProperty C × ObjectProperty C) :
     p ∈ weakCotorsionPairs E ↔ IsWeakCotorsionPair E p.1 p.2 := Iff.rfl
@@ -608,8 +655,10 @@ lemma weakCotorsionPairs_def (E : ExactStructure C) :
 @[expose] def cotorsionPairs (E : ExactStructure C) :
     Set (ObjectProperty C × ObjectProperty C) :=
   {p | IsCotorsionPair E p.1 p.2}
+
 lemma cotorsionPairs_def (E : ExactStructure C) :
     cotorsionPairs E = {p | IsCotorsionPair E p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_cotorsionPairs_iff (E : ExactStructure C)
     (p : ObjectProperty C × ObjectProperty C) :
     p ∈ cotorsionPairs E ↔ IsCotorsionPair E p.1 p.2 := Iff.rfl
@@ -618,17 +667,23 @@ namespace IsWeakCotorsionPair
 variable {E : ExactStructure C} {T F : ObjectProperty C} (h : IsWeakCotorsionPair E T F)
 include h
 lemma rightExtOneOrthogonal_eq : rightExtOneOrthogonal E T = F := h.1
+
 lemma leftExtOneOrthogonal_eq : leftExtOneOrthogonal E F = T := h.2
+
 /-- Every pair of objects `X ∈ T`, `Y ∈ F` in a weak cotorsion pair is `Ext¹`-orthogonal. -/
 theorem isExtOneOrthogonal {X Y : C} (hX : T X) (hY : F Y) : IsExtOneOrthogonal E X Y :=
   (h.1 ▸ hY) hX
+
 /-- `T` is stable under retracts in a weak cotorsion pair `(T, F)`. -/
 theorem isStableUnderRetracts_left : T.IsStableUnderRetracts := h.2 ▸ inferInstance
+
 /-- `F` is stable under retracts in a weak cotorsion pair `(T, F)`. -/
 theorem isStableUnderRetracts_right : F.IsStableUnderRetracts := h.1 ▸ inferInstance
+
 /-- `T` is extension-closed in a weak cotorsion pair `(T, F)`. -/
 theorem isExtensionClosed_left : E.IsExtensionClosed T :=
   h.2 ▸ isExtensionClosed_leftExtOneOrthogonal E F
+
 /-- `F` is extension-closed in a weak cotorsion pair `(T, F)`. -/
 theorem isExtensionClosed_right : E.IsExtensionClosed F :=
   h.1 ▸ isExtensionClosed_rightExtOneOrthogonal E T
@@ -639,6 +694,7 @@ theorem isWeakCotorsionPair_rightExtOneOrthogonal (E : ExactStructure C) (D : Ob
     IsWeakCotorsionPair E (leftExtOneOrthogonal E (rightExtOneOrthogonal E D))
       (rightExtOneOrthogonal E D) :=
   ⟨rightExtOneOrthogonal_leftExtOneOrthogonal_rightExtOneOrthogonal E D, rfl⟩
+
 /-- Cogenerating a weak cotorsion pair from any `D : ObjectProperty C`. -/
 theorem isWeakCotorsionPair_leftExtOneOrthogonal (E : ExactStructure C) (D : ObjectProperty C) :
     IsWeakCotorsionPair E (leftExtOneOrthogonal E D)
@@ -677,6 +733,7 @@ theorem isCotorsionPair_iff_isWeakCotorsionPair (E : ExactStructure C) (T F : Ob
 theorem hasSpecialPrecover_of_mem_left (E : ExactStructure C) {T F : ObjectProperty C}
     (hF0 : F 0) {X : C} (hX : T X) : HasSpecialPrecover E T F X :=
   ⟨ShortComplex.mk (0 : 0 ⟶ X) (𝟙 X) (by simp), E.conflation_zero_id X, rfl, hF0, hX⟩
+
 /-- Trivial special preenvelope `0 ⟶ X ⟶ X ⟶ 0 ⟶ 0` when `T` contains `0` and `F X`. -/
 theorem hasSpecialPreenvelope_of_mem_right (E : ExactStructure C) {T F : ObjectProperty C}
     (hT0 : T 0) {X : C} (hX : F X) : HasSpecialPreenvelope E T F X :=

@@ -64,19 +64,24 @@ variable {ι : Type*} [Fintype ι]
 /-- Inequality-budget simplex `{f : EuclideanSpace ℝ ι | (∀ i, 0 ≤ f i) ∧ ∑ i, f i ≤ c}`. -/
 def budgetSimplexSet (c : ℝ) : Set (EuclideanSpace ℝ ι) :=
   {f | (∀ i, 0 ≤ f i) ∧ ∑ i, f i ≤ c}
+
 /-- Definitional unfolding of `budgetSimplexSet`. -/
 theorem budgetSimplexSet_def (c : ℝ) :
     budgetSimplexSet (ι := ι) c = {f | (∀ i, 0 ≤ f i) ∧ ∑ i, f i ≤ c} := rfl
+
 @[simp, grind =] theorem mem_budgetSimplexSet_iff {c : ℝ} {f : EuclideanSpace ℝ ι} :
     f ∈ budgetSimplexSet c ↔ (∀ i, 0 ≤ f i) ∧ ∑ i, f i ≤ c := Iff.rfl
+
 /-- Origin membership in `budgetSimplexSet c` holds if and only if `0 ≤ c`. -/
 @[grind =] theorem zero_mem_budgetSimplexSet_iff {c : ℝ} :
     (0 : EuclideanSpace ℝ ι) ∈ budgetSimplexSet c ↔ 0 ≤ c := by simp [mem_budgetSimplexSet_iff]
+
 /-- Nonemptiness characterization of `budgetSimplexSet c`: nonempty if and only if `0 ≤ c`. -/
 theorem budgetSimplexSet_nonempty_iff {c : ℝ} :
     (budgetSimplexSet (ι := ι) c).Nonempty ↔ 0 ≤ c :=
   ⟨fun ⟨_, hf⟩ ↦ (Finset.sum_nonneg fun i _ ↦ hf.1 i).trans hf.2,
     fun hc ↦ ⟨0, zero_mem_budgetSimplexSet_iff.mpr hc⟩⟩
+
 /-- At budget `c = 0`, `budgetSimplexSet 0` collapses to `{0}`. -/
 @[simp] theorem budgetSimplexSet_zero : budgetSimplexSet (ι := ι) 0 = {0} := by
   ext f; simp only [mem_budgetSimplexSet_iff, mem_singleton_iff]
@@ -84,11 +89,13 @@ theorem budgetSimplexSet_nonempty_iff {c : ℝ} :
   ext i
   have hsum : ∑ j, f j = 0 := le_antisymm hle (Finset.sum_nonneg fun j _ ↦ hnn j)
   exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ hnn j).mp hsum i (Finset.mem_univ i)
+
 /-- Negative budgets yield an empty inequality-budget simplex. -/
 theorem budgetSimplexSet_eq_empty_of_lt_zero {c : ℝ} (hc : c < 0) :
     budgetSimplexSet (ι := ι) c = ∅ := by
   rw [Set.eq_empty_iff_forall_notMem]; intro f hf
   linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) ↦ hf.1 i, hf.2]
+
 /-- Convexity of `budgetSimplexSet c` in `EuclideanSpace ℝ ι`. -/
 theorem convex_budgetSimplexSet (c : ℝ) : Convex ℝ (budgetSimplexSet (ι := ι) c) := by
   intro x hx y hy a b ha hb hab
@@ -102,6 +109,7 @@ theorem convex_budgetSimplexSet (c : ℝ) : Convex ℝ (budgetSimplexSet (ι := 
         ≤ a * c + b * c := add_le_add (mul_le_mul_of_nonneg_left hx.2 ha)
             (mul_le_mul_of_nonneg_left hy.2 hb)
       _ = c := by rw [← add_mul, hab, one_mul]
+
 /-- Closedness of `budgetSimplexSet c` in `EuclideanSpace ℝ ι`. -/
 theorem isClosed_budgetSimplexSet (c : ℝ) : IsClosed (budgetSimplexSet (ι := ι) c) := by
   have heq : budgetSimplexSet (ι := ι) c =
@@ -110,6 +118,7 @@ theorem isClosed_budgetSimplexSet (c : ℝ) : IsClosed (budgetSimplexSet (ι := 
   rw [heq]
   exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (PiLp.continuous_apply 2 _ i)).inter
     (isClosed_le (continuous_finsetSum _ fun i _ ↦ PiLp.continuous_apply 2 _ i) continuous_const)
+
 /-- Boundedness of `budgetSimplexSet c` in `EuclideanSpace ℝ ι`. -/
 theorem isBounded_budgetSimplexSet (c : ℝ) :
     Bornology.IsBounded (budgetSimplexSet (ι := ι) c) := by
@@ -126,13 +135,16 @@ theorem isBounded_budgetSimplexSet (c : ℝ) :
     (hf.2.trans (le_max_right 0 c))
   have habs : |f i| ≤ M := by rw [abs_of_nonneg (hf.1 i)]; exact hfi
   simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) habs 2
+
 /-- Compactness of `budgetSimplexSet c` in `EuclideanSpace ℝ ι`. -/
 theorem isCompact_budgetSimplexSet (c : ℝ) : IsCompact (budgetSimplexSet (ι := ι) c) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_budgetSimplexSet c)
     (isBounded_budgetSimplexSet c)
+
 /-- Completeness of `budgetSimplexSet c` in `EuclideanSpace ℝ ι`. -/
 theorem isComplete_budgetSimplexSet (c : ℝ) : IsComplete (budgetSimplexSet (ι := ι) c) :=
   (isCompact_budgetSimplexSet c).isComplete
+
 /-- Membership in `boxSimplexSet 0 (const c) c` is equivalent to `0 ≤ f` and `∑ i, f i = c`. -/
 theorem mem_boxSimplexSet_zero_const_iff {c : ℝ} {f : EuclideanSpace ℝ ι} :
     f ∈ boxSimplexSet (fun _ : ι ↦ (0 : ℝ)) (fun _ ↦ c) c ↔
@@ -141,6 +153,7 @@ theorem mem_boxSimplexSet_zero_const_iff {c : ℝ} {f : EuclideanSpace ℝ ι} :
   refine ⟨fun ⟨hb, hs⟩ ↦ ⟨fun i ↦ (hb i).1, hs⟩, fun ⟨hnn, hs⟩ ↦ ⟨fun i ↦ ⟨hnn i, ?_⟩, hs⟩⟩
   calc f i ≤ ∑ j, f j := Finset.single_le_sum (fun j _ ↦ hnn j) (Finset.mem_univ i)
     _ = c := hs
+
 /-- The equality boundary simplex `boxSimplexSet 0 (const c) c` is contained in
 `budgetSimplexSet c`. -/
 theorem boxSimplexSet_zero_const_subset_budgetSimplexSet (c : ℝ) :
@@ -156,18 +169,23 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Shifted positive-part sum `S⁺_f(μ) = ∑ i, max 0 (f i - μ)`. -/
 def budgetPosSum (f : EuclideanSpace ℝ ι) (μ : ℝ) : ℝ := ∑ i, max 0 (f i - μ)
+
 /-- Definitional unfolding of `budgetPosSum`. -/
 theorem budgetPosSum_def (f : EuclideanSpace ℝ ι) (μ : ℝ) :
     budgetPosSum f μ = ∑ i, max 0 (f i - μ) := rfl
+
 /-- Nonnegativity of `budgetPosSum f μ`. -/
 theorem budgetPosSum_nonneg (f : EuclideanSpace ℝ ι) (μ : ℝ) : 0 ≤ budgetPosSum f μ :=
   Finset.sum_nonneg fun _ _ ↦ le_max_left 0 _
+
 /-- Evaluation of `budgetPosSum` at `μ = 0`. -/
 @[simp, grind =] theorem budgetPosSum_zero_right (f : EuclideanSpace ℝ ι) :
     budgetPosSum f 0 = ∑ i, max 0 (f i) := by simp [budgetPosSum]
+
 /-- Antitonicity of `μ ↦ budgetPosSum f μ`. -/
 theorem budgetPosSum_antitone (f : EuclideanSpace ℝ ι) : Antitone (budgetPosSum f) :=
   fun _ _ hμ ↦ Finset.sum_le_sum fun i _ ↦ max_le_max_left 0 (sub_le_sub_left hμ (f i))
+
 /-- Global `(Fintype.card ι)`-Lipschitz bound for `μ ↦ budgetPosSum f μ`. -/
 theorem abs_budgetPosSum_sub_le (f : EuclideanSpace ℝ ι) (μ₁ μ₂ : ℝ) :
     |budgetPosSum f μ₁ - budgetPosSum f μ₂| ≤ (Fintype.card ι : ℝ) * |μ₁ - μ₂| := by
@@ -180,20 +198,24 @@ theorem abs_budgetPosSum_sub_le (f : EuclideanSpace ℝ ι) (μ₁ μ₂ : ℝ) 
             (by rw [sub_self, abs_zero, max_eq_right (abs_nonneg _)])
           exact h1.trans_eq (by rw [show (f i - μ₁) - (f i - μ₂) = -(μ₁ - μ₂) by ring, abs_neg])
     _ = (Fintype.card ι : ℝ) * |μ₁ - μ₂| := by simp [Finset.sum_const, nsmul_eq_mul]
+
 /-- Continuity of `μ ↦ budgetPosSum f μ`. -/
 theorem continuous_budgetPosSum (f : EuclideanSpace ℝ ι) : Continuous (budgetPosSum f) :=
   continuous_finsetSum _ fun i _ ↦ continuous_const.max ((continuous_const (y := f i)).sub
     continuous_id)
+
 /-- Vanishing characterization: `budgetPosSum f μ = 0` if and only if `∀ i, f i ≤ μ`. -/
 theorem budgetPosSum_eq_zero_iff {f : EuclideanSpace ℝ ι} {μ : ℝ} :
     budgetPosSum f μ = 0 ↔ ∀ i, f i ≤ μ := by
   rw [budgetPosSum, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ le_max_left 0 _]
   refine ⟨fun h i ↦ ?_, fun h i _ ↦ max_eq_left (sub_nonpos.mpr (h i))⟩
   linarith [h i (Finset.mem_univ i), le_max_right 0 (f i - μ)]
+
 /-- Upper saturation threshold: `budgetPosSum f μ = 0` whenever `∀ i, f i ≤ μ`. -/
 theorem budgetPosSum_eq_zero_of_le {f : EuclideanSpace ℝ ι} {μ : ℝ} (hμ : ∀ i, f i ≤ μ) :
     budgetPosSum f μ = 0 :=
   budgetPosSum_eq_zero_iff.mpr hμ
+
 /-- Strict antitonicity of `budgetPosSum f` where positive: if `μ₁ < μ₂` and
 `0 < budgetPosSum f μ₁`, then `budgetPosSum f μ₂ < budgetPosSum f μ₁`. -/
 theorem budgetPosSum_lt_of_lt_of_pos {f : EuclideanSpace ℝ ι} {μ₁ μ₂ : ℝ}
@@ -212,6 +234,7 @@ theorem budgetPosSum_lt_of_lt_of_pos {f : EuclideanSpace ℝ ι} {μ₁ μ₂ : 
   refine Finset.sum_lt_sum (fun j _ ↦ max_le_max_left 0 (sub_le_sub_left hlt.le (f j))) ⟨i, hi, ?_⟩
   rw [max_eq_right hfi.le]
   exact max_lt hfi (sub_lt_sub_left hlt (f i))
+
 /-- Strict uniqueness of any root solving `budgetPosSum f μ = c` for `0 < c`. -/
 theorem eq_of_budgetPosSum_eq_of_pos {f : EuclideanSpace ℝ ι} {c μ₁ μ₂ : ℝ}
     (hc : 0 < c) (h₁ : budgetPosSum f μ₁ = c) (h₂ : budgetPosSum f μ₂ = c) : μ₁ = μ₂ := by
@@ -219,6 +242,7 @@ theorem eq_of_budgetPosSum_eq_of_pos {f : EuclideanSpace ℝ ι} {c μ₁ μ₂ 
   · linarith [budgetPosSum_lt_of_lt_of_pos hlt (h₁.symm ▸ hc)]
   · rfl
   · linarith [budgetPosSum_lt_of_lt_of_pos hgt (h₂.symm ▸ hc)]
+
 /-- Intermediate Value Theorem existence of a nonnegative threshold solving `budgetPosSum f μ = c`
 whenever `0 ≤ c ≤ ∑ i, max 0 (f i)`. -/
 theorem exists_budgetPosSum_eq {f : EuclideanSpace ℝ ι} {c : ℝ}
@@ -240,18 +264,22 @@ or `∑ i, max 0 (f i) ≤ c`, and otherwise the minimal nonnegative threshold w
 noncomputable def budgetSimplexDualMult (c : ℝ) (f : EuclideanSpace ℝ ι) : ℝ :=
   if c < 0 ∨ ∑ i, max 0 (f i) ≤ c then 0
   else sInf {μ : ℝ | 0 ≤ μ ∧ budgetPosSum f μ ≤ c}
+
 /-- Definitional unfolding of `budgetSimplexDualMult`. -/
 theorem budgetSimplexDualMult_def (c : ℝ) (f : EuclideanSpace ℝ ι) :
     budgetSimplexDualMult c f = if c < 0 ∨ ∑ i, max 0 (f i) ≤ c then 0
       else sInf {μ : ℝ | 0 ≤ μ ∧ budgetPosSum f μ ≤ c} := rfl
+
 /-- When `c < 0`, `budgetSimplexDualMult c f = 0`. -/
 theorem budgetSimplexDualMult_of_lt_zero {c : ℝ} (hc : c < 0) (f : EuclideanSpace ℝ ι) :
     budgetSimplexDualMult c f = 0 :=
   ite_eq_left (Or.inl hc)
+
 /-- When `∑ i, max 0 (f i) ≤ c`, `budgetSimplexDualMult c f = 0`. -/
 theorem budgetSimplexDualMult_of_sum_le {c : ℝ} {f : EuclideanSpace ℝ ι}
     (hle : ∑ i, max 0 (f i) ≤ c) : budgetSimplexDualMult c f = 0 :=
   ite_eq_left (Or.inr hle)
+
 /-- `budgetSimplexDualMult c f` is the least element of
 `{μ : ℝ | 0 ≤ μ ∧ ∑ i, max 0 (f i - μ) ≤ c}` whenever `0 ≤ c`. -/
 theorem isLeast_budgetSimplexDualMult {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
@@ -272,14 +300,17 @@ theorem isLeast_budgetSimplexDualMult {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpa
         (Finset.single_le_sum (fun j _ ↦ le_max_left 0 (f j)) (Finset.mem_univ i))]
       exact hc⟩
     exact ⟨hclosed.csInf_mem hne hbdd, fun _ hμ ↦ csInf_le hbdd hμ⟩
+
 /-- Nonnegativity of `budgetSimplexDualMult c f` (`0 ≤ c`). -/
 theorem budgetSimplexDualMult_nonneg {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
     0 ≤ budgetSimplexDualMult c f :=
   (isLeast_budgetSimplexDualMult hc f).1.1
+
 /-- Upper budget bound `budgetPosSum f (budgetSimplexDualMult c f) ≤ c` when `0 ≤ c`. -/
 theorem budgetPosSum_budgetSimplexDualMult_le {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
     budgetPosSum f (budgetSimplexDualMult c f) ≤ c :=
   (isLeast_budgetSimplexDualMult hc f).1.2
+
 /-- Strict positivity of `budgetSimplexDualMult c f` when `0 ≤ c < ∑ i, max 0 (f i)`. -/
 theorem budgetSimplexDualMult_pos_of_sum_lt {c : ℝ} (hc : 0 ≤ c) {f : EuclideanSpace ℝ ι}
     (hlt : c < ∑ i, max 0 (f i)) : 0 < budgetSimplexDualMult c f := by
@@ -287,6 +318,7 @@ theorem budgetSimplexDualMult_pos_of_sum_lt {c : ℝ} (hc : 0 ≤ c) {f : Euclid
   have hle := budgetPosSum_budgetSimplexDualMult_le hc f
   rw [← heq, budgetPosSum_zero_right] at hle
   linarith
+
 /-- In the active regime `0 ≤ c < ∑ i, max 0 (f i)`, `budgetSimplexDualMult c f` solves
 `budgetPosSum f (budgetSimplexDualMult c f) = c`. -/
 theorem budgetPosSum_budgetSimplexDualMult_eq {c : ℝ} (hc : 0 ≤ c) {f : EuclideanSpace ℝ ι}
@@ -314,11 +346,14 @@ theorem budgetPosSum_budgetSimplexDualMult_eq {c : ℝ} (hc : 0 ≤ c) {f : Eucl
 `max 0 (f i - budgetSimplexDualMult c f)`. -/
 noncomputable def budgetSimplexProj (c : ℝ) (f : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ max 0 (f i - budgetSimplexDualMult c f)
+
 /-- Definitional unfolding of `budgetSimplexProj`. -/
 theorem budgetSimplexProj_def (c : ℝ) (f : EuclideanSpace ℝ ι) :
     budgetSimplexProj c f = WithLp.toLp 2 fun i ↦ max 0 (f i - budgetSimplexDualMult c f) := rfl
+
 @[simp, grind =] theorem budgetSimplexProj_apply (c : ℝ) (f : EuclideanSpace ℝ ι) (i : ι) :
     budgetSimplexProj c f i = max 0 (f i - budgetSimplexDualMult c f) := rfl
+
 /-- Complementary slackness for `budgetSimplexDualMult` and `budgetSimplexProj` (`0 ≤ c`). -/
 theorem budgetSimplexDualMult_mul_sum_sub_eq_zero {c : ℝ} (hc : 0 ≤ c)
     (f : EuclideanSpace ℝ ι) :
@@ -328,6 +363,7 @@ theorem budgetSimplexDualMult_mul_sum_sub_eq_zero {c : ℝ} (hc : 0 ≤ c)
   · have hsum : ∑ i, budgetSimplexProj c f i = c :=
       budgetPosSum_budgetSimplexDualMult_eq hc hgt
     rw [hsum, sub_self, mul_zero]
+
 /-- Primal membership `budgetSimplexProj c f ∈ budgetSimplexSet c` (`0 ≤ c`). -/
 theorem budgetSimplexProj_mem {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
     budgetSimplexProj c f ∈ budgetSimplexSet c :=
@@ -361,6 +397,7 @@ theorem inner_sub_budgetSimplexProj_nonpos {c : ℝ} (hc : 0 ≤ c) (f : Euclide
     inner ℝ (f - budgetSimplexProj c f) (y - budgetSimplexProj c f) ≤ 0 :=
   kkt_inner_sub_nonpos (budgetSimplexDualMult_nonneg hc f) (fun _ ↦ rfl)
     (budgetSimplexDualMult_mul_sum_sub_eq_zero hc f) hy
+
 /-- Identification of `budgetSimplexProj c` with `GameTheory.hilbertProjection` (`0 ≤ c`). -/
 theorem budgetSimplexProj_eq_hilbertProjection {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
     budgetSimplexProj c f =
@@ -370,6 +407,7 @@ theorem budgetSimplexProj_eq_hilbertProjection {c : ℝ} (hc : 0 ≤ c) (f : Euc
   (GameTheory.eq_hilbertProjection_iff (budgetSimplexSet_nonempty_iff.mpr hc)
     (isComplete_budgetSimplexSet c) (convex_budgetSimplexSet c)).mpr
       ⟨budgetSimplexProj_mem hc f, fun _ hy ↦ inner_sub_budgetSimplexProj_nonpos hc f hy⟩
+
 /-- Variational uniqueness characterization of `budgetSimplexProj c f` (`0 ≤ c`). -/
 theorem eq_budgetSimplexProj_iff {c : ℝ} (hc : 0 ≤ c) {f p : EuclideanSpace ℝ ι} :
     p = budgetSimplexProj c f ↔
@@ -377,6 +415,7 @@ theorem eq_budgetSimplexProj_iff {c : ℝ} (hc : 0 ≤ c) {f p : EuclideanSpace 
   rw [budgetSimplexProj_eq_hilbertProjection hc f,
     GameTheory.eq_hilbertProjection_iff (budgetSimplexSet_nonempty_iff.mpr hc)
       (isComplete_budgetSimplexSet c) (convex_budgetSimplexSet c)]
+
 /-- One-sided KKT positive-part sufficiency: any vector `p i = max 0 (f i - μ)` with `0 ≤ μ`,
 `∑ i, p i ≤ c`, and `μ * (∑ i, p i - c) = 0` equals `budgetSimplexProj c f`. -/
 theorem eq_budgetSimplexProj_of_eq_max {c μ : ℝ} {f p : EuclideanSpace ℝ ι}
@@ -387,12 +426,14 @@ theorem eq_budgetSimplexProj_of_eq_max {c μ : ℝ} {f p : EuclideanSpace ℝ ι
   have hc : 0 ≤ c := (Finset.sum_nonneg fun i _ ↦ hp_nn i).trans hsum
   exact (eq_budgetSimplexProj_iff hc).mpr ⟨⟨hp_nn, hsum⟩,
     fun _ hy ↦ kkt_inner_sub_nonpos hμ hp hcompl hy⟩
+
 /-- Active-budget KKT positive-part sufficiency: if `0 ≤ μ`, `p i = max 0 (f i - μ)`, and
 `∑ i, p i = c`, then `p = budgetSimplexProj c f`. -/
 theorem eq_budgetSimplexProj_of_eq_max_sum_eq {c μ : ℝ} {f p : EuclideanSpace ℝ ι}
     (hμ : 0 ≤ μ) (hp : ∀ i, p i = max 0 (f i - μ)) (hsum : ∑ i, p i = c) :
     p = budgetSimplexProj c f :=
   eq_budgetSimplexProj_of_eq_max hμ hp hsum.le (by rw [hsum, sub_self, mul_zero])
+
 /-- Points already in `budgetSimplexSet c` are fixed by `budgetSimplexProj c`. -/
 @[simp] theorem budgetSimplexProj_eq_self {c : ℝ} {f : EuclideanSpace ℝ ι}
     (hf : f ∈ budgetSimplexSet c) : budgetSimplexProj c f = f := by
@@ -400,10 +441,12 @@ theorem eq_budgetSimplexProj_of_eq_max_sum_eq {c μ : ℝ} {f p : EuclideanSpace
   rw [budgetSimplexProj_eq_hilbertProjection hc f]
   exact GameTheory.hilbertProjection_eq_self (budgetSimplexSet_nonempty_iff.mpr hc)
     (isComplete_budgetSimplexSet c) (convex_budgetSimplexSet c) hf
+
 /-- Idempotence of `budgetSimplexProj c` (`0 ≤ c`). -/
 @[simp] theorem budgetSimplexProj_idem {c : ℝ} (hc : 0 ≤ c) (f : EuclideanSpace ℝ ι) :
     budgetSimplexProj c (budgetSimplexProj c f) = budgetSimplexProj c f :=
   budgetSimplexProj_eq_self (budgetSimplexProj_mem hc f)
+
 /-- `1`-Lipschitz non-expansiveness of `budgetSimplexProj c` (`0 ≤ c`). -/
 theorem lipschitzWith_one_budgetSimplexProj {c : ℝ} (hc : 0 ≤ c) :
     LipschitzWith 1 (budgetSimplexProj (ι := ι) c) := by
@@ -413,20 +456,24 @@ theorem lipschitzWith_one_budgetSimplexProj {c : ℝ} (hc : 0 ≤ c) :
   exact GameTheory.lipschitzWith_one_hilbertProjection (budgetSimplexSet c)
     (budgetSimplexSet_nonempty_iff.mpr hc) (isComplete_budgetSimplexSet c)
     (convex_budgetSimplexSet c)
+
 /-- Norm contraction inequality for `budgetSimplexProj c` (`0 ≤ c`). -/
 theorem norm_budgetSimplexProj_sub_le {c : ℝ} (hc : 0 ≤ c) (f₁ f₂ : EuclideanSpace ℝ ι) :
     ‖budgetSimplexProj c f₁ - budgetSimplexProj c f₂‖ ≤ ‖f₁ - f₂‖ := by
   simpa [dist_eq_norm] using (lipschitzWith_one_budgetSimplexProj hc).dist_le_mul f₁ f₂
+
 /-- Continuity of `budgetSimplexProj c` (`0 ≤ c`). -/
 theorem continuous_budgetSimplexProj {c : ℝ} (hc : 0 ≤ c) :
     Continuous (budgetSimplexProj (ι := ι) c) :=
   (lipschitzWith_one_budgetSimplexProj hc).continuous
+
 /-- In the inactive regime `∑ i, max 0 (f i) ≤ c`, `budgetSimplexProj c f` clips negative
 coordinates to zero. -/
 theorem budgetSimplexProj_of_sum_le {c : ℝ} {f : EuclideanSpace ℝ ι}
     (hle : ∑ i, max 0 (f i) ≤ c) :
     budgetSimplexProj c f = WithLp.toLp 2 (fun i ↦ max 0 (f i)) := by
   ext i; simp [budgetSimplexProj_apply, budgetSimplexDualMult_of_sum_le hle]
+
 /-- In the active regime `0 ≤ c < ∑ i, max 0 (f i)`, `budgetSimplexProj c f` coincides with the
 equality box-simplex projection `boxSimplexProj 0 (const c) c f`. -/
 theorem budgetSimplexProj_eq_boxSimplexProj {c : ℝ} (hc : 0 ≤ c) {f : EuclideanSpace ℝ ι}
@@ -450,23 +497,29 @@ section HeldWolfeCrowder
 /-- Held–Wolfe–Crowder prefix average `(∑_{i ≤ t} f' i - c) / (t + 1)` on `Fin n`. -/
 noncomputable def hwcPrefixAvg {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) (t : Fin n) : ℝ :=
   (∑ i : Fin n, (if i ≤ t then f' i else 0) - c) / (t.1 + 1 : ℝ)
+
 /-- Definitional unfolding of `hwcPrefixAvg`. -/
 theorem hwcPrefixAvg_def {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) (t : Fin n) :
     hwcPrefixAvg f' c t = (∑ i : Fin n, (if i ≤ t then f' i else 0) - c) / (t.1 + 1 : ℝ) := rfl
+
 /-- Admissible Held–Wolfe–Crowder threshold index set `{t : Fin n | hwcPrefixAvg f' c t < f' t}`. -/
 noncomputable def hwcThresholdSet {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) : Finset (Fin n) :=
   Finset.univ.filter fun t ↦ hwcPrefixAvg f' c t < f' t
+
 /-- Definitional unfolding of `hwcThresholdSet`. -/
 theorem hwcThresholdSet_def {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) :
     hwcThresholdSet f' c = Finset.univ.filter fun t ↦ hwcPrefixAvg f' c t < f' t := rfl
+
 @[simp, grind =] theorem mem_hwcThresholdSet_iff {n : ℕ} {f' : Fin n → ℝ} {c : ℝ} {t : Fin n} :
     t ∈ hwcThresholdSet f' c ↔ hwcPrefixAvg f' c t < f' t := by simp [hwcThresholdSet]
+
 /-- Held–Wolfe–Crowder threshold multiplier: evaluates `hwcPrefixAvg f' c` at the maximum index of
 `hwcThresholdSet f' c`, guarded by `0` when empty. -/
 noncomputable def hwcThresholdMult {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) : ℝ :=
   if h : (hwcThresholdSet f' c).Nonempty then
     hwcPrefixAvg f' c ((hwcThresholdSet f' c).max' h)
   else 0
+
 /-- Definitional unfolding of `hwcThresholdMult`. -/
 theorem hwcThresholdMult_def {n : ℕ} (f' : Fin n → ℝ) (c : ℝ) :
     hwcThresholdMult f' c = if h : (hwcThresholdSet f' c).Nonempty then
@@ -483,14 +536,17 @@ private lemma sum_ite_le_eq_sum_Iic {n : ℕ} (g : Fin n → ℝ) (t : Fin n) :
   have hIic : Finset.Iic (⟨0, hn⟩ : Fin n) = {⟨0, hn⟩} := by
     ext i; simp only [Finset.mem_Iic, Finset.mem_singleton, Fin.le_def, Fin.ext_iff]; omega
   rw [hIic, Finset.sum_singleton]; simp
+
 /-- Zero-index membership: whenever `0 < n` and `0 < c`, `⟨0, hn⟩ ∈ hwcThresholdSet f' c`. -/
 theorem zero_mem_hwcThresholdSet {n : ℕ} (f' : Fin n → ℝ) {c : ℝ} (hn : 0 < n) (hc : 0 < c) :
     ⟨0, hn⟩ ∈ hwcThresholdSet f' c := by
   rw [mem_hwcThresholdSet_iff, hwcPrefixAvg_zero]; linarith
+
 /-- Nonemptiness of `hwcThresholdSet f' c` whenever `0 < n` and `0 < c`. -/
 theorem hwcThresholdSet_nonempty {n : ℕ} (f' : Fin n → ℝ) {c : ℝ} (hn : 0 < n) (hc : 0 < c) :
     (hwcThresholdSet f' c).Nonempty :=
   ⟨⟨0, hn⟩, zero_mem_hwcThresholdSet f' hn hc⟩
+
 /-- For nonpositive budgets `c ≤ 0` and antitone `f'`, `hwcThresholdSet f' c` is empty. -/
 theorem hwcThresholdSet_eq_empty_of_nonpos {n : ℕ} {f' : Fin n → ℝ} (hf' : Antitone f')
     {c : ℝ} (hc : c ≤ 0) : hwcThresholdSet f' c = ∅ := by
@@ -505,6 +561,7 @@ theorem hwcThresholdSet_eq_empty_of_nonpos {n : ℕ} {f' : Fin n → ℝ} (hf' :
       _ ≤ ∑ i ∈ Finset.Iic t, f' i :=
             Finset.sum_le_sum fun i hi ↦ hf' (Finset.mem_Iic.mp hi)
   linarith
+
 /-- For `c ≤ 0` and antitone `f'`, `hwcThresholdMult f' c = 0`. -/
 theorem hwcThresholdMult_eq_zero_of_nonpos {n : ℕ} {f' : Fin n → ℝ} (hf' : Antitone f')
     {c : ℝ} (hc : c ≤ 0) : hwcThresholdMult f' c = 0 := by
@@ -610,15 +667,18 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def budgetSortedTuple (f : EuclideanSpace ℝ ι) : Fin (Fintype.card ι) → ℝ :=
   let g : Fin (Fintype.card ι) → ℝ := fun k ↦ f ((Fintype.equivFin ι).symm k)
   g ∘ Tuple.sortDesc g
+
 /-- Definitional unfolding of `budgetSortedTuple`. -/
 theorem budgetSortedTuple_def (f : EuclideanSpace ℝ ι) :
     budgetSortedTuple f =
       (fun k ↦ f ((Fintype.equivFin ι).symm k)) ∘
         Tuple.sortDesc (fun k ↦ f ((Fintype.equivFin ι).symm k)) := rfl
+
 /-- `budgetSortedTuple f` is antitone. -/
 theorem antitone_budgetSortedTuple (f : EuclideanSpace ℝ ι) :
     Antitone (budgetSortedTuple f) := by
   rw [budgetSortedTuple_def]; exact Tuple.antitone_sortDesc _
+
 /-- Any scalar function summed across `budgetSortedTuple f` equals the sum across `f`. -/
 theorem sum_comp_budgetSortedTuple (f : EuclideanSpace ℝ ι) (φ : ℝ → ℝ) :
     (∑ k : Fin (Fintype.card ι), φ (budgetSortedTuple f k)) = ∑ i : ι, φ (f i) := by
@@ -626,16 +686,20 @@ theorem sum_comp_budgetSortedTuple (f : EuclideanSpace ℝ ι) (φ : ℝ → ℝ
   calc (∑ k, φ (g (Tuple.sortDesc g k)))
       = ∑ k, φ (g k) := Equiv.sum_comp (Tuple.sortDesc g) (φ ∘ g)
     _ = ∑ i, φ (f i) := Equiv.sum_comp (Fintype.equivFin ι).symm (φ ∘ f)
+
 /-- Held–Wolfe–Crowder dual multiplier lifted to `EuclideanSpace ℝ ι` via `budgetSortedTuple`. -/
 noncomputable def budgetSortedDualMult (c : ℝ) (f : EuclideanSpace ℝ ι) : ℝ :=
   hwcThresholdMult (budgetSortedTuple f) c
+
 /-- Definitional unfolding of `budgetSortedDualMult`. -/
 theorem budgetSortedDualMult_def (c : ℝ) (f : EuclideanSpace ℝ ι) :
     budgetSortedDualMult c f = hwcThresholdMult (budgetSortedTuple f) c := rfl
+
 /-- For `c ≤ 0`, `budgetSortedDualMult c f = 0`. -/
 theorem budgetSortedDualMult_eq_zero_of_nonpos {c : ℝ} (hc : c ≤ 0)
     (f : EuclideanSpace ℝ ι) : budgetSortedDualMult c f = 0 :=
   hwcThresholdMult_eq_zero_of_nonpos (antitone_budgetSortedTuple f) hc
+
 /-- Over a nonempty finite index type and for `0 < c`, `budgetSortedDualMult c f` solves the
 exact shifted positive-part sum equation `budgetPosSum f (budgetSortedDualMult c f) = c`. -/
 theorem budgetPosSum_budgetSortedDualMult_eq [Nonempty ι] {c : ℝ} (hc : 0 < c)
@@ -644,11 +708,13 @@ theorem budgetPosSum_budgetSortedDualMult_eq [Nonempty ι] {c : ℝ} (hc : 0 < c
   rw [budgetPosSum_def,
     ← sum_comp_budgetSortedTuple f (fun x ↦ max 0 (x - budgetSortedDualMult c f))]
   exact sum_max_sub_hwcThresholdMult_eq Fintype.card_pos (antitone_budgetSortedTuple f) hc
+
 /-- Strict positivity of `budgetSortedDualMult c f` when `0 < c < ∑ i, max 0 (f i)`. -/
 theorem budgetSortedDualMult_pos {c : ℝ} (hc : 0 < c) {f : EuclideanSpace ℝ ι}
     (hlt : c < ∑ i, max 0 (f i)) : 0 < budgetSortedDualMult c f := by
   apply hwcThresholdMult_pos (antitone_budgetSortedTuple f) hc
   rwa [sum_comp_budgetSortedTuple f (fun x ↦ max 0 x)]
+
 /-- In the active regime `0 < c < ∑ i, max 0 (f i)`, the Held–Wolfe–Crowder sorted multiplier
 coincides with `budgetSimplexDualMult c f`. -/
 theorem budgetSortedDualMult_eq_budgetSimplexDualMult {c : ℝ} (hc : 0 < c)
@@ -660,12 +726,14 @@ theorem budgetSortedDualMult_eq_budgetSimplexDualMult {c : ℝ} (hc : 0 < c)
     simp at hlt; linarith
   exact eq_of_budgetPosSum_eq_of_pos hc (budgetPosSum_budgetSortedDualMult_eq hc f)
     (budgetPosSum_budgetSimplexDualMult_eq hc.le hlt)
+
 /-- Exact Held–Wolfe–Crowder coordinate projection formula in the active regime
 `0 < c < ∑ i, max 0 (f i)`. -/
 theorem budgetSimplexProj_apply_eq_sorted {c : ℝ} (hc : 0 < c) {f : EuclideanSpace ℝ ι}
     (hlt : c < ∑ i, max 0 (f i)) (i : ι) :
     budgetSimplexProj c f i = max 0 (f i - budgetSortedDualMult c f) := by
   rw [budgetSimplexProj_apply, budgetSortedDualMult_eq_budgetSimplexDualMult hc hlt]
+
 /-- Global two-regime formula for `0 < c`: `budgetSimplexDualMult c f` equals
 `max 0 (budgetSortedDualMult c f)` for every `f : EuclideanSpace ℝ ι`. -/
 theorem budgetSimplexDualMult_eq_max_zero_sorted {c : ℝ} (hc : 0 < c)
@@ -691,6 +759,7 @@ theorem budgetSimplexDualMult_eq_max_zero_sorted {c : ℝ} (hc : 0 < c)
       ext t; exact False.elim (Nat.not_lt_zero t.1 (hcard ▸ t.2))
     rw [budgetSimplexDualMult_of_sum_le hle, budgetSortedDualMult, hwcThresholdMult,
       dite_eq_right (by simp [hempty]), max_self]
+
 /-- Global two-regime coordinate projection formula via `max 0 (budgetSortedDualMult c f)` for all
 `0 < c` and all `f : EuclideanSpace ℝ ι`. -/
 theorem budgetSimplexProj_apply_eq_max_zero_sorted {c : ℝ} (hc : 0 < c)

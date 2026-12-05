@@ -52,6 +52,7 @@ private lemma tendsto_sum_finset {α β : Type*} {s : Finset α} {f : α → β 
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add (ih fun x hx ↦ h x (Finset.mem_insert_of_mem hx))
+
 private lemma tendsto_relEntropy_right_of_support {ι κ : Type*} [Fintype ι] [Fintype κ]
     {P Q : Matrix ι κ ℝ} {N_seq : ℕ → Matrix ι κ ℝ} (hsupp : ∀ i j, Q i j = 0 → P i j = 0)
     (htend : Filter.Tendsto N_seq Filter.atTop (𝓝 Q)) :
@@ -63,6 +64,7 @@ private lemma tendsto_relEntropy_right_of_support {ι κ : Type*} [Fintype ι] [
   · exact tendsto_const_nhds.sub (tendsto_const_nhds.mul
       ((Real.continuousAt_log fun h0 ↦ hPij (hsupp i j h0)).tendsto.comp
         (tendsto_pi_nhds.1 (tendsto_pi_nhds.1 htend i) j)))
+
 private lemma support_and_relEntropy_le_of_tendsto {ι κ : Type*} [Fintype ι] [Fintype κ]
     {P Q : Matrix ι κ ℝ} {M_seq N_seq : ℕ → Matrix ι κ ℝ} {L : ℝ}
     (hP0 : ∀ i j, 0 ≤ P i j) (hQ0 : ∀ i j, 0 ≤ Q i j)
@@ -336,6 +338,7 @@ private lemma sum_mul_pos_of_sum_pos {α : Type*} [Fintype α] {f g : α → ℝ
     by_contra! h; exact hf_pos.not_ge (Finset.sum_nonpos fun x _ ↦ h x)
   exact lt_of_lt_of_le (mul_pos hx₀ (hg x₀))
     (Finset.single_le_sum (fun x _ ↦ mul_nonneg (hf x) (hg x).le) (Finset.mem_univ x₀))
+
 private lemma rowMargScale_eq_of_isDiagonalScaling {ι κ : Type*} [Fintype κ]
     {K N : Matrix ι κ ℝ} {a u : ι → ℝ} {v : κ → ℝ}
     (hK : ∀ i j, 0 ≤ K i j) (hK_row : ∀ i, 0 < ∑ j, K i j)
@@ -349,6 +352,7 @@ private lemma rowMargScale_eq_of_isDiagonalScaling {ι κ : Type*} [Fintype κ]
   calc (a i / (u i * ∑ j', K i j' * v j')) * (u i * K i j * v j)
       = ((a i * u i) / ((∑ j', K i j' * v j') * u i)) * K i j * v j := by ring
     _ = (a i / ∑ j', K i j' * v j') * K i j * v j := by rw [mul_div_mul_right _ _ (hu i).ne']
+
 private lemma colMargScale_eq_of_isDiagonalScaling {ι κ : Type*} [Fintype ι]
     {K M : Matrix ι κ ℝ} {b v : κ → ℝ} {u : ι → ℝ}
     (hK : ∀ i j, 0 ≤ K i j) (hK_col : ∀ j, 0 < ∑ i, K i j)
@@ -424,6 +428,7 @@ private lemma sinkhornStep_iterate_one_pos_and_update_pos (hK : ∀ i j, 0 ≤ K
     refine ⟨hu_succ, fun j ↦ ?_⟩
     rw [sinkhornUpdate_apply, mulVec_apply_eq_sum]
     exact div_pos (hb j) (sum_mul_pos_of_sum_pos (fun i ↦ hK i j) (hK_col j) hu_succ)
+
 private lemma isDiagonalScaling_sinkhornPair_snd_iterate (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (k : ℕ) :
@@ -546,6 +551,7 @@ theorem sum_sinkhornPair_snd_col (hK : ∀ i j, 0 ≤ K i j) (hK_row : ∀ i, 0 
     (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i) (hb : ∀ j, 0 < b j) (k : ℕ) (j : κ) :
     ∑ i, (sinkhornPair K a b k).2 i j = b j :=
   (mem_colMarginSlice_iff.1 (sinkhornPair_snd_mem_colMarginSlice hK hK_row hK_col ha hb k)).2 j
+
 private lemma extRelEntropy_sinkhornPair_fst_snd_eq (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (k m : ℕ) :
@@ -553,12 +559,14 @@ private lemma extRelEntropy_sinkhornPair_fst_snd_eq (hK : ∀ i j, 0 ≤ K i j)
       ↑(relEntropy (sinkhornPair K a b k).1 (sinkhornPair K a b m).2) :=
   extRelEntropy_eq_relEntropy fun i j h0 ↦ (sinkhornPair_fst_eq_zero_iff hK hK_row hK_col ha hb k
     i j).2 ((sinkhornPair_snd_eq_zero_iff hK hK_row hK_col ha hb m i j).1 h0)
+
 private lemma extRelEntropy_of_rowMarginSlice_fst_eq (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (hM : M ∈ rowMarginSlice K a) (k : ℕ) :
     extRelEntropy M (sinkhornPair K a b k).1 = ↑(relEntropy M (sinkhornPair K a b k).1) :=
   extRelEntropy_eq_relEntropy fun i j h0 ↦ (mem_supportCone_iff.1 (mem_rowMarginSlice_iff.1 hM).1).2
     i j ((sinkhornPair_fst_eq_zero_iff hK hK_row hK_col ha hb k i j).1 h0)
+
 private lemma extRelEntropy_of_rowMarginSlice_snd_eq (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (hM : M ∈ rowMarginSlice K a) (k : ℕ) :
@@ -655,6 +663,7 @@ theorem isMinOn_extRelEntropy_colMarginSlice_colMargScale (hM : M ∈ supportCon
   rw [extRelEntropy_colMargScale_eq_klDivWithTop hM hb,
     show b = fun j ↦ ∑ i, N i j from funext fun j ↦ (hNb j).symm]
   exact klDivWithTop_colSum_le_extRelEntropy (mem_supportCone_iff.1 hM).1 hN0
+
 private lemma extRelEntropy_rowMargScale_eq_of_row_pos (ha : ∀ i, 0 < a i)
     (hpos : ∀ i, 0 < ∑ j, N i j) :
     extRelEntropy (rowMargScale a N) N = InformationTheory.klDivWithTop a (fun i ↦ ∑ j, N i j) := by

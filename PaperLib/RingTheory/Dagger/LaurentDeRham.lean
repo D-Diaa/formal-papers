@@ -148,12 +148,15 @@ section DerivAndResidue
 private def derivFun {S : Type*} [SeminormedRing S] [IsUltrametricDist S]
     (f : OverconvergentLaurent S) : OverconvergentLaurent S :=
   ⟨fun n ↦ ((n + 1 : ℤ) : S) * f.coeff (n + 1), IsOverconvergentLaurent.deriv f.isOverconvergent⟩
+
 private lemma coeff_derivFun {S : Type*} [SeminormedRing S] [IsUltrametricDist S]
     (f : OverconvergentLaurent S) (n : ℤ) :
     (derivFun f).coeff n = ((n + 1 : ℤ) : S) * f.coeff (n + 1) := coeff_mk _ _ n
+
 private def logDerivFun {S : Type*} [SeminormedRing S] [IsUltrametricDist S]
     (f : OverconvergentLaurent S) : OverconvergentLaurent S :=
   ⟨fun n ↦ (n : S) * f.coeff n, IsOverconvergentLaurent.logDeriv f.isOverconvergent⟩
+
 private lemma coeff_logDerivFun {S : Type*} [SeminormedRing S] [IsUltrametricDist S]
     (f : OverconvergentLaurent S) (n : ℤ) :
     (logDerivFun f).coeff n = (n : S) * f.coeff n := coeff_mk _ _ n
@@ -173,8 +176,10 @@ noncomputable def deriv : OverconvergentLaurent R →ₗ[R] OverconvergentLauren
 /-- Explicit coefficient sequence of `OverconvergentLaurent.deriv`. -/
 theorem deriv_def (f : OverconvergentLaurent R) :
     (deriv f).coeff = fun n : ℤ ↦ ((n + 1 : ℤ) : R) * f.coeff (n + 1) := (rfl)
+
 @[simp, grind =] theorem coeff_deriv (f : OverconvergentLaurent R) (n : ℤ) :
     (deriv f).coeff n = ((n + 1 : ℤ) : R) * f.coeff (n + 1) := (rfl)
+
 /-- Shifted coefficient formula `(deriv f).coeff (n - 1) = (n : R) * f.coeff n`. -/
 theorem coeff_deriv_sub_one (f : OverconvergentLaurent R) (n : ℤ) :
     (deriv f).coeff (n - 1) = (n : R) * f.coeff n := by simp
@@ -193,6 +198,7 @@ noncomputable def logDeriv : OverconvergentLaurent R →ₗ[R] OverconvergentLau
 /-- Explicit coefficient sequence of `OverconvergentLaurent.logDeriv`. -/
 theorem logDeriv_def (f : OverconvergentLaurent R) :
     (logDeriv f).coeff = fun n : ℤ ↦ (n : R) * f.coeff n := (rfl)
+
 @[simp, grind =] theorem coeff_logDeriv (f : OverconvergentLaurent R) (n : ℤ) :
     (logDeriv f).coeff n = (n : R) * f.coeff n := (rfl)
 
@@ -216,12 +222,16 @@ theorem deriv_eq_varTInv_mul_logDeriv (f : OverconvergentLaurent R) :
     logDeriv (monomial k c) = monomial k ((k : R) * c) := by
   ext n; rw [coeff_logDeriv, coeff_monomial, coeff_monomial]
   by_cases h : n = k <;> simp [h]
+
 @[simp, grind =] theorem logDeriv_C (c : R) : logDeriv (C c) = 0 := by
   rw [C_def, logDeriv_monomial, Int.cast_zero, zero_mul, monomial_zero_right]
+
 @[simp, grind =] theorem logDeriv_one : logDeriv (1 : OverconvergentLaurent R) = 0 := by
   rw [← map_one C, logDeriv_C]
+
 @[simp, grind =] theorem logDeriv_varT : logDeriv (varT R) = varT R := by
   rw [varT_def, logDeriv_monomial, Int.cast_one, one_mul]
+
 @[simp, grind =] theorem logDeriv_varTInv : logDeriv (varTInv R) = -varTInv R := by
   rw [varTInv_def, logDeriv_monomial, Int.cast_neg, Int.cast_one, neg_one_mul]
   ext n; simp [Pi.single_neg]
@@ -255,14 +265,18 @@ theorem deriv_mul (f g : OverconvergentLaurent R) :
   by_cases h : n = k - 1
   · subst h; rw [sub_add_cancel, Pi.single_eq_same, Pi.single_eq_same]
   · simp [Pi.single_eq_of_ne h, Pi.single_eq_of_ne (fun heq : n + 1 = k ↦ h (by omega))]
+
 /-- Constants have zero formal Laurent derivative. -/
 @[simp, grind =] theorem deriv_C (c : R) : deriv (C c) = 0 := by
   rw [C_def, deriv_monomial, Int.cast_zero, zero_mul, monomial_zero_right]
+
 @[simp, grind =] theorem deriv_one : deriv (1 : OverconvergentLaurent R) = 0 := by
   rw [← map_one C, deriv_C]
+
 /-- Formal derivative of the coordinate $T$ equals $1$. -/
 @[simp, grind =] theorem deriv_varT : deriv (varT R) = 1 := by
   rw [varT_def, deriv_monomial, sub_self, Int.cast_one, one_mul, monomial_zero_eq_C, map_one]
+
 /-- Formal derivative of the inverse coordinate $T^{-1}$ equals $-T^{-2}$. -/
 @[simp, grind =] theorem deriv_varTInv : deriv (varTInv R) = -(varTInv R ^ 2) := by
   rw [deriv_eq_varTInv_mul_logDeriv, logDeriv_varTInv, mul_neg, ← sq]
@@ -275,7 +289,9 @@ noncomputable def derivation :
   toLinearMap := deriv
   map_one_eq_zero' := deriv_one
   leibniz' f g := by simp only [smul_eq_mul]; rw [deriv_mul]; ring
+
 @[simp] theorem derivation_toLinearMap : (derivation R).toLinearMap = deriv (R := R) := (rfl)
+
 @[simp, grind =] theorem derivation_apply (f : OverconvergentLaurent R) :
     derivation R f = deriv f := (rfl)
 
@@ -287,8 +303,10 @@ noncomputable def logDerivation :
   toLinearMap := logDeriv
   map_one_eq_zero' := logDeriv_one
   leibniz' f g := by simp only [smul_eq_mul]; rw [logDeriv_mul]; ring
+
 @[simp] theorem logDerivation_toLinearMap :
     (logDerivation R).toLinearMap = logDeriv (R := R) := (rfl)
+
 @[simp, grind =] theorem logDerivation_apply (f : OverconvergentLaurent R) :
     logDerivation R f = logDeriv f := (rfl)
 
@@ -301,23 +319,31 @@ noncomputable def residue : OverconvergentLaurent R →ₗ[R] R where
 
 /-- Definitional coefficient formula for `OverconvergentLaurent.residue`. -/
 theorem residue_def (f : OverconvergentLaurent R) : residue f = f.coeff (-1) := (rfl)
+
 /-- The formal residue of every formal Laurent derivative vanishes. -/
 @[simp, grind =] theorem residue_deriv (f : OverconvergentLaurent R) : residue (deriv f) = 0 := by
   rw [residue_def, coeff_deriv]; simp
+
 @[simp] theorem residue_comp_deriv : (residue (R := R)).comp (deriv (R := R)) = 0 :=
   LinearMap.ext residue_deriv
+
 @[simp, grind =] theorem residue_monomial (k : ℤ) (c : R) :
     residue (monomial k c) = if k = -1 then c else 0 := by
   rw [residue_def, coeff_monomial]; by_cases h : k = -1 <;> simp [h]
+
 @[simp, grind =] theorem residue_C (c : R) : residue (C c) = 0 := by
   rw [C_def, residue_monomial]; simp
+
 @[simp, grind =] theorem residue_one : residue (1 : OverconvergentLaurent R) = 0 := by
   rw [← map_one C, residue_C]
+
 @[simp, grind =] theorem residue_varT : residue (varT R) = 0 := by
   rw [varT_def, residue_monomial]; simp
+
 /-- The inverse coordinate $T^{-1}$ has formal residue $1$. -/
 @[simp, grind =] theorem residue_varTInv : residue (varTInv R) = 1 := by
   rw [varTInv_def, residue_monomial]; simp
+
 @[simp, grind =] theorem residue_logDeriv (f : OverconvergentLaurent R) :
     residue (logDeriv f) = -residue f := by rw [residue_def, coeff_logDeriv, residue_def]; simp
 end DerivAndResidue
@@ -441,6 +467,7 @@ noncomputable def kerDerivEquiv : LinearMap.ker (deriv (R := R)) ≃ₗ[R] R whe
 
 @[simp, grind =] theorem kerDerivEquiv_apply (f : LinearMap.ker (deriv (R := R))) :
     kerDerivEquiv f = f.1.coeff 0 := (rfl)
+
 @[simp, grind =] theorem coe_kerDerivEquiv_symm_apply (c : R) :
     ((kerDerivEquiv (R := R)).symm c : OverconvergentLaurent R) = C c := (rfl)
 end TorsionFreeKernel
@@ -450,6 +477,7 @@ private noncomputable def primitiveFun (K : Type*) {S : Type*} [NormedField K]
     [SeminormedRing S] [NormedSpace K S] (g : OverconvergentLaurent S) : OverconvergentLaurent S :=
   ⟨fun m ↦ if m = 0 then 0 else (m : K)⁻¹ • g.coeff (m - 1),
     IsOverconvergentLaurent.primitive K g.isOverconvergent⟩
+
 private lemma coeff_primitiveFun (K : Type*) {S : Type*} [NormedField K]
     [SeminormedRing S] [NormedSpace K S] (g : OverconvergentLaurent S) (m : ℤ) :
     (primitiveFun K g).coeff m = if m = 0 then 0 else (m : K)⁻¹ • g.coeff (m - 1) :=
@@ -481,10 +509,13 @@ variable (K : Type*) {R : Type*} [NormedField K]
 /-- Explicit coefficient sequence of `OverconvergentLaurent.primitive`. -/
 theorem primitive_def (g : OverconvergentLaurent R) :
     (primitive K g).coeff = fun m : ℤ ↦ if m = 0 then 0 else (m : K)⁻¹ • g.coeff (m - 1) := (rfl)
+
 @[grind =] theorem coeff_primitive (g : OverconvergentLaurent R) (m : ℤ) :
     (primitive K g).coeff m = if m = 0 then 0 else (m : K)⁻¹ • g.coeff (m - 1) := (rfl)
+
 @[simp, grind =] theorem coeff_primitive_zero (g : OverconvergentLaurent R) :
     (primitive K g).coeff 0 = 0 := (rfl)
+
 @[simp, grind =] theorem coeff_primitive_of_ne_zero (g : OverconvergentLaurent R) {m : ℤ}
     (hm : m ≠ 0) : (primitive K g).coeff m = (m : K)⁻¹ • g.coeff (m - 1) := ite_eq_right hm
 
@@ -541,6 +572,7 @@ noncomputable def cokerDerivEquiv (K : Type*) [NormedField K] [CharZero K] [Norm
 @[simp, grind =] theorem cokerDerivEquiv_mk (K : Type*) [NormedField K] [CharZero K]
     [NormedAlgebra K R] (g : OverconvergentLaurent R) :
     cokerDerivEquiv K (Submodule.Quotient.mk g) = residue g := (rfl)
+
 @[simp, grind =] theorem cokerDerivEquiv_symm_apply (K : Type*) [NormedField K] [CharZero K]
     [NormedAlgebra K R] (c : R) :
     (cokerDerivEquiv K).symm c = Submodule.Quotient.mk (c • varTInv R) := (rfl)
@@ -630,6 +662,7 @@ theorem laurentDeRhamComplex_d (p : ℕ) :
 
 private noncomputable def laurentCocycles (p : ℕ) : Submodule R (laurentDeRhamModule R p) :=
   LinearMap.ker (laurentDeRhamDiff R p)
+
 private noncomputable def laurentCoboundaries : (p : ℕ) → Submodule R (laurentDeRhamModule R p)
   | 0 => ⊥
   | p + 1 => LinearMap.range (laurentDeRhamDiff R p)
@@ -652,10 +685,12 @@ private noncomputable def laurentCohomologyClass (p : ℕ) :
     laurentCocycles R p →ₗ[R] (laurentDeRhamComplex R).homology p :=
   (laurentDeRhamComplex R).moduleCatCohomologyClassOfIso (laurentDeRhamModule R)
     (laurentCocycles R) (laurentDeRhamComplexXIso R) (laurent_d_inv_eq_zero_iff R) p
+
 private theorem laurentCohomologyClass_surjective (p : ℕ) :
     Function.Surjective (laurentCohomologyClass R p) :=
   (laurentDeRhamComplex R).moduleCatCohomologyClassOfIso_surjective (laurentDeRhamModule R)
     (laurentCocycles R) (laurentDeRhamComplexXIso R) (laurent_d_inv_eq_zero_iff R) p
+
 private theorem laurentCohomologyClass_eq_zero_iff (p : ℕ) (z : laurentCocycles R p) :
     laurentCohomologyClass R p z = 0 ↔ z.1 ∈ laurentCoboundaries R p :=
   (laurentDeRhamComplex R).moduleCatCohomologyClassOfIso_eq_zero_iff (laurentDeRhamModule R)
@@ -849,6 +884,7 @@ noncomputable def omegaEquiv :
 
 @[simp, grind =] theorem omegaEquiv_d (f : OverconvergentLaurent K) :
     omegaEquiv K (Omega.d K (OverconvergentLaurent K) f) = deriv f := Omega.lift_d (derivation K) f
+
 @[simp, grind =] theorem omegaEquiv_symm_apply (g : OverconvergentLaurent K) :
     (omegaEquiv K).symm g = g • Omega.d K (OverconvergentLaurent K) (varT K) := (rfl)
 end FiniteDifferentials

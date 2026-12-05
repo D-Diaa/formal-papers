@@ -889,14 +889,17 @@ def toCounitalGroupCoalgebra (H : CounitalSemiHopfGroupCoalgebra K π C) :
 
 @[simp, grind =] theorem toCounitalGroupCoalgebra_comul (H : CounitalSemiHopfGroupCoalgebra K π C)
     (p q : π) : H.toCounitalGroupCoalgebra.comul p q = (H.comulAlgHom p q).toLinearMap := by rfl
+
 @[simp, grind =] theorem toCounitalGroupCoalgebra_counit
     (H : CounitalSemiHopfGroupCoalgebra K π C) :
     H.toCounitalGroupCoalgebra.counit = H.counitAlgHom.toLinearMap := by rfl
+
 @[simp, grind =] theorem rTensor_counit_comulAlgHom (H : CounitalSemiHopfGroupCoalgebra K π C)
     (p : π) (c : C (1 * p)) :
     H.counitAlgHom.toLinearMap.rTensor (C p) (H.comulAlgHom 1 p c) =
       1 ⊗ₜ[K] gradeCongr (K := K) C (one_mul p) c :=
   H.toCounitalGroupCoalgebra.rTensor_counit_comul p c
+
 @[simp, grind =] theorem lTensor_counit_comulAlgHom (H : CounitalSemiHopfGroupCoalgebra K π C)
     (p : π) (c : C (p * 1)) :
     H.counitAlgHom.toLinearMap.lTensor (C p) (H.comulAlgHom p 1 c) =
@@ -1223,6 +1226,7 @@ noncomputable def constCounitalSemiHopfGroupCoalgebra (K π B : Type*) [CommRing
     [CommRing K] [Monoid π] [Ring B] [Bialgebra K B] (p q : π) :
     (constCounitalSemiHopfGroupCoalgebra K π B).comulAlgHom p q = Bialgebra.comulAlgHom K B := by
   rfl
+
 @[simp, grind =] theorem constCounitalSemiHopfGroupCoalgebra_counitAlgHom (K π B : Type*)
     [CommRing K] [Monoid π] [Ring B] [Bialgebra K B] :
     (constCounitalSemiHopfGroupCoalgebra K π B).counitAlgHom = Bialgebra.counitAlgHom K B := by rfl
@@ -1248,8 +1252,10 @@ variable (K π H : Type*) [CommRing K] [Group π] [Ring H] [HopfAlgebra K H]
 
 @[simp, grind =] theorem constHopfGroupCoalgebra_comulAlgHom (p q : π) :
     (constHopfGroupCoalgebra K π H).comulAlgHom p q = Bialgebra.comulAlgHom K H := by rfl
+
 @[simp, grind =] theorem constHopfGroupCoalgebra_counitAlgHom :
     (constHopfGroupCoalgebra K π H).counitAlgHom = Bialgebra.counitAlgHom K H := by rfl
+
 @[simp, grind =] theorem constHopfGroupCoalgebra_antipode (φ : π) :
     (constHopfGroupCoalgebra K π H).antipode φ = HopfAlgebra.antipode K := by rfl
 

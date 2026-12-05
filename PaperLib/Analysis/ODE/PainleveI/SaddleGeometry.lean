@@ -931,7 +931,7 @@ theorem saddleKernelMajorant_spec {s : ℝ} (hs : 2 ≤ s) :
 
 end SaddleRayGeometry
 
-/-! ### 4. Gaussian Integrals and Elementary Tail Estimates -/
+/-! ### 3. Gaussian Integrals and Elementary Tail Estimates -/
 
 section SaddleIntegrals
 

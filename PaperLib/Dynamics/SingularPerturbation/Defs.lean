@@ -23,12 +23,11 @@ differential equations on real normed vector spaces:
    linear map, matching the classical operator spectrum in finite dimensions) for the transverse
    Fréchet linearization `D_x f(h₀ y, y)`, together with a scalar-fast equivalence and
    nonzero-derivative bridge for `V = ℝ`.
-3. **Local invariance (`Dynamics.IsLocallyInvariantLocal`, `Dynamics.IsLocallyInvariantFor`,
-   `Dynamics.IsLocallyInvariantLocal.isLocallyInvariantFor`,
-   `Dynamics.isLocallyInvariantLocal_of_segments`, `Dynamics.isLocallyInvariantFor_of_global`)**:
+3. **Local invariance (`Dynamics.IsLocallyInvariantFor`,
+   `Dynamics.isLocallyInvariantFor_of_global`)**:
    forward and backward local invariance of a set `M ⊆ E` relative to an open neighborhood `V ⊇ M`,
-   formulated both along local integral-curve segments (`HasDerivWithinAt` on `[0, t]` / `[t, 0]`,
-   which handles finite-time blowup) and along global integral curves (`ℝ → E`).
+   formulated along global integral curves (`γ : ℝ → E` satisfying `HasDerivAt γ (F (γ t)) t`),
+   together with the bridge from global invariance.
 4. **Fast-time, slow-time, layer, and reduced problems (`Dynamics.fastTimeField`,
    `Dynamics.IsFastTimeSol`, `Dynamics.IsSlowTimeSol`, `Dynamics.IsLayerSol`,
    `Dynamics.IsReducedSol`, `Dynamics.isSlowTimeSol_iff_isFastTimeSol`)**: coupled slow-fast ODE
@@ -43,9 +42,7 @@ differential equations on real normed vector spaces:
 * `Dynamics.graphManifold`, `Dynamics.IsCriticalManifold`, `Dynamics.IsNormallyHyperbolicGraph`,
   `Dynamics.isNormallyHyperbolicGraph_of_scalar_ne_zero`,
   `Dynamics.isNormallyHyperbolicGraph_scalar_iff`.
-* `Dynamics.IsLocallyInvariantLocal`, `Dynamics.IsLocallyInvariantFor`,
-  `Dynamics.IsLocallyInvariantLocal.isLocallyInvariantFor`,
-  `Dynamics.isLocallyInvariantLocal_of_segments`, `Dynamics.isLocallyInvariantFor_of_global`.
+* `Dynamics.IsLocallyInvariantFor`, `Dynamics.isLocallyInvariantFor_of_global`.
 * `Dynamics.fastTimeField`, `Dynamics.IsFastTimeSol`, `Dynamics.IsSlowTimeSol`,
   `Dynamics.IsLayerSol`, `Dynamics.IsReducedSol`, `Dynamics.isSlowTimeSol_iff_isFastTimeSol`,
   `Dynamics.isFastTimeSol_iff_isSlowTimeSol`.

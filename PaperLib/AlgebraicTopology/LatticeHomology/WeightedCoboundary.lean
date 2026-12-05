@@ -55,6 +55,7 @@ variable {V : Type*}
 $c \in \mathcal{Q}(V)$ with respect to a cube weight $w : \mathcal{Q}(V) \to \mathbb{Z}$. -/
 noncomputable def cubeWeightTPlus (w : PlumbingCube V → ℤ) (c : PlumbingCube V) : TPlusElem :=
   tPlusIntGen (w c)
+
 /-- Defining formula for `LatticeHomology.cubeWeightTPlus`. -/
 theorem cubeWeightTPlus_def (w : PlumbingCube V → ℤ) (c : PlumbingCube V) :
     cubeWeightTPlus w c = tPlusIntGen (w c) := by rfl
@@ -99,6 +100,7 @@ $c \subseteq D$ to $\tau_w(c) = [U^{-w(c)}]$. -/
 noncomputable def cubeWeightCochain (D : Set (V → ℤ)) (w : PlumbingCube V → ℤ) (q : ℕ) :
     CubeChain D q →ₗ[ℤ] TPlusElem :=
   Finsupp.linearCombination ℤ (fun c ↦ cubeWeightTPlus w c.1)
+
 /-- Defining formula for `LatticeHomology.cubeWeightCochain`. -/
 theorem cubeWeightCochain_def (D : Set (V → ℤ)) (w : PlumbingCube V → ℤ) (q : ℕ) :
     cubeWeightCochain D w q = Finsupp.linearCombination ℤ (fun c ↦ cubeWeightTPlus w c.1) := by rfl
@@ -200,6 +202,7 @@ V}(\mathbb{Z}) \times \mathbb{Z}^V$. -/
 noncomputable def plumbingCubeTPlus (I : Matrix V V ℤ) (k : V → ℤ) (c : PlumbingCube V) :
     TPlusElem :=
   cubeWeightTPlus (plumbingCubeWeight I k) c
+
 /-- Defining formula for `LatticeHomology.plumbingCubeTPlus`. -/
 theorem plumbingCubeTPlus_def (I : Matrix V V ℤ) (k : V → ℤ) (c : PlumbingCube V) :
     plumbingCubeTPlus I k c = cubeWeightTPlus (plumbingCubeWeight I k) c := by rfl
@@ -278,6 +281,7 @@ $q$-cube generator $c \subseteq D$ to $\psi(c) \cdot [U^{-(N - w(c))}]$. -/
 noncomputable def sublevelCochainLift [DecidableEq V] (D : Set (V → ℤ)) (w : PlumbingCube V → ℤ)
     (N : ℤ) (q : ℕ) (ψ : CubeChain D q →ₗ[ℤ] ℤ) : CubeCochain D q :=
   Finsupp.linearCombination ℤ fun c ↦ ψ (Finsupp.single c 1) • tPlusIntGen (N - w c.1)
+
 /-- Defining formula for `LatticeHomology.sublevelCochainLift`. -/
 theorem sublevelCochainLift_def [DecidableEq V] (D : Set (V → ℤ)) (w : PlumbingCube V → ℤ)
     (N : ℤ) (q : ℕ) (ψ : CubeChain D q →ₗ[ℤ] ℤ) :
@@ -517,6 +521,7 @@ $0$-cube $(0, \emptyset)$ on $\{0, 1\}$, sending $(0, \emptyset)$ to $1$ and $(x
 noncomputable def originIndicatorCochainFinTwo :
     CubeChain (Set.Icc (0 : Fin 2 → ℤ) 1) 0 →ₗ[ℤ] ℤ :=
   Finsupp.linearCombination ℤ fun c ↦ if c.1.base = 0 then 1 else 0
+
 /-- Defining formula for `LatticeHomology.originIndicatorCochainFinTwo`. -/
 theorem originIndicatorCochainFinTwo_def :
     originIndicatorCochainFinTwo =

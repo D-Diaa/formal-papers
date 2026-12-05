@@ -643,8 +643,11 @@ def fin2Cost : Fin 2 → Fin 2 → ℚ
   | 1, 1 => 1
 
 @[simp, grind =] lemma fin2Cost_zero_zero : fin2Cost 0 0 = 1 := rfl
+
 @[simp, grind =] lemma fin2Cost_zero_one : fin2Cost 0 1 = 4 := rfl
+
 @[simp, grind =] lemma fin2Cost_one_zero : fin2Cost 1 0 = 3 := rfl
+
 @[simp, grind =] lemma fin2Cost_one_one : fin2Cost 1 1 = 1 := rfl
 
 /-- Positive `[Nontrivial]` witness for `IsPerfectMatching` on `Fin 2`. -/

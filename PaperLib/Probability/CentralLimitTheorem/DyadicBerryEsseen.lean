@@ -131,18 +131,23 @@ theorem dyadicSinSum_Icc_eq_sqrt_two_mul_lacunarySin2 (c : ℕ → ℝ) (N : ℕ
 /-- Every `dyadicTrigSum c φ s` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_dyadicTrigSum (c : ℕ → ℝ) (φ : ℝ) (s : Finset ℕ) :
     Continuous (dyadicTrigSum c φ s) := by rw [dyadicTrigSum_def]; fun_prop
+
 /-- Every `dyadicTrigSum c φ s` is Borel measurable on `ℝ`. -/
 @[fun_prop] theorem measurable_dyadicTrigSum (c : ℕ → ℝ) (φ : ℝ) (s : Finset ℕ) :
     Measurable (dyadicTrigSum c φ s) := (continuous_dyadicTrigSum c φ s).measurable
+
 /-- Every `dyadicCosSum c s` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_dyadicCosSum (c : ℕ → ℝ) (s : Finset ℕ) :
     Continuous (dyadicCosSum c s) := by rw [dyadicCosSum_def]; fun_prop
+
 /-- Every `dyadicCosSum c s` is Borel measurable on `ℝ`. -/
 @[fun_prop] theorem measurable_dyadicCosSum (c : ℕ → ℝ) (s : Finset ℕ) :
     Measurable (dyadicCosSum c s) := (continuous_dyadicCosSum c s).measurable
+
 /-- Every `dyadicSinSum c s` is continuous on `ℝ`. -/
 @[fun_prop] theorem continuous_dyadicSinSum (c : ℕ → ℝ) (s : Finset ℕ) :
     Continuous (dyadicSinSum c s) := by rw [dyadicSinSum_def]; fun_prop
+
 /-- Every `dyadicSinSum c s` is Borel measurable on `ℝ`. -/
 @[fun_prop] theorem measurable_dyadicSinSum (c : ℕ → ℝ) (s : Finset ℕ) :
     Measurable (dyadicSinSum c s) := (continuous_dyadicSinSum c s).measurable

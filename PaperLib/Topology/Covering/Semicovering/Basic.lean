@@ -666,13 +666,19 @@ theorem isSemicoveringMap_iff :
 namespace IsSemicoveringMap
 
 theorem isLocalHomeomorph (h : IsSemicoveringMap p) : IsLocalHomeomorph p := h.1
+
 protected theorem continuous (h : IsSemicoveringMap p) : Continuous p := h.1.continuous
+
 protected theorem isOpenMap (h : IsSemicoveringMap p) : IsOpenMap p := h.1.isOpenMap
+
 theorem hasContinuousPathLifting (h : IsSemicoveringMap p) : HasContinuousPathLifting p := h.2.1
+
 theorem hasContinuousHomotopyLifting (h : IsSemicoveringMap p) : HasContinuousHomotopyLifting p :=
   h.2.2
+
 theorem hasPathLiftingProperty (h : IsSemicoveringMap p) : HasPathLiftingProperty p :=
   h.2.1.hasPathLiftingProperty
+
 theorem hasUniquePathLiftingProperty (h : IsSemicoveringMap p) : HasUniquePathLiftingProperty p :=
   h.2.1.hasUniquePathLiftingProperty
 

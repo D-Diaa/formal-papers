@@ -930,10 +930,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 local instance instManifoldOne_Reg : IsManifold I 1 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instManifoldTwo_Reg : IsManifold I 2 M := IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiem_Reg : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
     (F := E) (V := fun x : M ↦ TangentSpace I x)
+
 local instance instContMDiffRiemOne_Reg :
     IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.of_le (n := (∞ : ℕ∞ω)) (by simp)

@@ -66,6 +66,7 @@ section FisherRaoMetric
 -/
 @[expose] def simplexSphereMap (c : ℕ) (p : OpenSimplex c) : EuclideanSpace ℝ (Fin c) :=
   WithLp.toLp 2 fun j ↦ 2 * Real.sqrt (p j)
+
 @[simp] theorem simplexSphereMap_apply (c : ℕ) (p : OpenSimplex c) (j : Fin c) :
     simplexSphereMap c p j = 2 * Real.sqrt (p j) := rfl
 
@@ -141,19 +142,24 @@ theorem injective_mvfderiv_simplexSphereMap (c : ℕ) [NeZero c] (p : OpenSimple
       (fun p : OpenSimplex c ↦ TangentSpace 𝓘(ℝ, TangentSimplex c) p) :=
   TauCeti.inducedRiemannianMetric (n := ω) (simplexSphereMap c)
     (contMDiff_simplexSphereMap c (ω + 1)) (injective_mvfderiv_simplexSphereMap c)
+
 instance (c : ℕ) [NeZero c] :
     RiemannianBundle (fun p : OpenSimplex c ↦ TangentSpace 𝓘(ℝ, TangentSimplex c) p) :=
   ⟨(fisherRaoMetric c).toRiemannianMetric⟩
+
 instance (c : ℕ) [NeZero c] :
     IsContMDiffRiemannianBundle 𝓘(ℝ, TangentSimplex c) ω (TangentSimplex c)
       (fun p : OpenSimplex c ↦ TangentSpace 𝓘(ℝ, TangentSimplex c) p) :=
   Bundle.instIsContMDiffRiemannianBundle (fisherRaoMetric c)
+
 instance (c : ℕ) [NeZero c] :
     IsContinuousRiemannianBundle (TangentSimplex c)
       (fun p : OpenSimplex c ↦ TangentSpace 𝓘(ℝ, TangentSimplex c) p) :=
   Bundle.instIsContinuousRiemannianBundle (fisherRaoMetric c).toContinuousRiemannianMetric
+
 instance instMetricSpaceOpenSimplex (c : ℕ) [NeZero c] : MetricSpace (OpenSimplex c) :=
   TauCeti.MetricSpace.ofRiemannianMetric 𝓘(ℝ, TangentSimplex c) (OpenSimplex c)
+
 instance (c : ℕ) [NeZero c] :
     IsRiemannianManifold 𝓘(ℝ, TangentSimplex c) (OpenSimplex c) := inferInstance
 
@@ -207,44 +213,59 @@ structure PositiveSphereOrthant (c : ℕ) where
   norm_eq_two' : ‖val‖ = 2
   /-- Every coordinate is strictly positive. -/
   pos' : ∀ j : Fin c, 0 < val j
+
 instance (c : ℕ) : FunLike (PositiveSphereOrthant c) (Fin c) ℝ where
   coe y j := y.val j
   coe_injective _ _ h := PositiveSphereOrthant.ext (PiLp.ext (congrFun h))
+
 @[ext] theorem PositiveSphereOrthant.ext_apply {c : ℕ} {x y : PositiveSphereOrthant c}
     (h : ∀ j : Fin c, x j = y j) : x = y := DFunLike.ext x y h
+
 @[simp] theorem PositiveSphereOrthant.coe_val {c : ℕ} (y : PositiveSphereOrthant c) (j : Fin c) :
     y.val j = y j := rfl
+
 theorem PositiveSphereOrthant.norm_eq_two {c : ℕ} (y : PositiveSphereOrthant c) :
     ‖y.val‖ = 2 := y.norm_eq_two'
+
 theorem PositiveSphereOrthant.pos {c : ℕ} (y : PositiveSphereOrthant c) (j : Fin c) :
     0 < y j := y.pos' j
+
 theorem PositiveSphereOrthant.nonneg {c : ℕ} (y : PositiveSphereOrthant c) (j : Fin c) :
     0 ≤ y j := (y.pos j).le
+
 theorem PositiveSphereOrthant.ne_zero {c : ℕ} (y : PositiveSphereOrthant c) (j : Fin c) :
     y j ≠ 0 := (y.pos j).ne'
+
 theorem PositiveSphereOrthant.sum_sq_eq_four {c : ℕ} (y : PositiveSphereOrthant c) :
     ∑ j : Fin c, y j ^ 2 = 4 := by
   have hsq : ‖y.val‖ ^ 2 = 4 := by rw [y.norm_eq_two]; norm_num
   rw [EuclideanSpace.norm_sq_eq] at hsq
   simpa only [PositiveSphereOrthant.coe_val, Real.norm_eq_abs, sq_abs] using hsq
+
 instance (c : ℕ) : TopologicalSpace (PositiveSphereOrthant c) :=
   TopologicalSpace.induced PositiveSphereOrthant.val inferInstance
+
 theorem PositiveSphereOrthant.isInducing_val (c : ℕ) :
     Topology.IsInducing
       (PositiveSphereOrthant.val : PositiveSphereOrthant c → EuclideanSpace ℝ (Fin c)) := ⟨rfl⟩
+
 theorem PositiveSphereOrthant.val_injective (c : ℕ) :
     Function.Injective
       (PositiveSphereOrthant.val : PositiveSphereOrthant c → EuclideanSpace ℝ (Fin c)) :=
   fun _ _ h ↦ PositiveSphereOrthant.ext h
+
 theorem PositiveSphereOrthant.isEmbedding_val (c : ℕ) :
     Topology.IsEmbedding
       (PositiveSphereOrthant.val : PositiveSphereOrthant c → EuclideanSpace ℝ (Fin c)) :=
   ⟨PositiveSphereOrthant.isInducing_val c, PositiveSphereOrthant.val_injective c⟩
+
 @[continuity, fun_prop] theorem PositiveSphereOrthant.continuous_val (c : ℕ) :
     Continuous (PositiveSphereOrthant.val : PositiveSphereOrthant c → EuclideanSpace ℝ (Fin c)) :=
   continuous_induced_dom
+
 instance (c : ℕ) : T3Space (PositiveSphereOrthant c) :=
   (PositiveSphereOrthant.isEmbedding_val c).t3Space
+
 instance (c : ℕ) : SecondCountableTopology (PositiveSphereOrthant c) :=
   (PositiveSphereOrthant.isEmbedding_val c).secondCountableTopology
 
@@ -365,6 +386,7 @@ theorem contMDiff_positiveSphereOrthant_of_val
   pos' j := by
     change 0 < 2 * Real.sqrt (p j)
     exact mul_pos (by norm_num) (Real.sqrt_pos.2 (p.pos j))
+
 @[simp] theorem simplexSphereMapToOrthant_val (c : ℕ) (p : OpenSimplex c) :
     (simplexSphereMapToOrthant c p).val = simplexSphereMap c p := rfl
 
@@ -378,6 +400,7 @@ theorem contMDiff_positiveSphereOrthant_of_val
   pos' j := by
     change 0 < (1 / 4 : ℝ) * y j ^ 2
     exact mul_pos (by norm_num) (sq_pos_of_pos (y.pos j))
+
 @[simp] theorem positiveSphereOrthantToSimplex_apply (c : ℕ) (y : PositiveSphereOrthant c)
     (j : Fin c) : positiveSphereOrthantToSimplex c y j = (1 / 4 : ℝ) * y j ^ 2 := rfl
 
@@ -414,8 +437,10 @@ inverse `y ↦ (1 / 4) y^2`. -/
     ring
   contMDiff_toFun := contMDiff_simplexSphereMapToOrthant c ∞
   contMDiff_invFun := contMDiff_positiveSphereOrthantToSimplex c ∞
+
 @[simp] theorem simplexSphereDiffeomorph_apply (c : ℕ) [NeZero c] (p : OpenSimplex c) :
     simplexSphereDiffeomorph c p = simplexSphereMapToOrthant c p := rfl
+
 @[simp] theorem simplexSphereDiffeomorph_symm_apply (c : ℕ) [NeZero c]
     (y : PositiveSphereOrthant c) :
     (simplexSphereDiffeomorph c).symm y = positiveSphereOrthantToSimplex c y := rfl
@@ -478,6 +503,7 @@ theorem injective_mvfderiv_positiveSphereOrthant_val (c : ℕ) [NeZero c]
   TauCeti.inducedRiemannianMetric (n := ω) PositiveSphereOrthant.val
     (PositiveSphereOrthant.contMDiff_val c (ω + 1))
     (injective_mvfderiv_positiveSphereOrthant_val c)
+
 instance (c : ℕ) [NeZero c] :
     RiemannianBundle
       (fun y : PositiveSphereOrthant c ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (c - 1))) y) :=
@@ -944,6 +970,7 @@ section ReplicatorOperator
     change ∑ j : Fin c, p j * (x j - ∑ k : Fin c, p k * x k) = 0
     simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, OpenSimplex.sum_eq_one, one_mul,
       sub_self]⟩
+
 @[simp] theorem replicatorOp_apply {c : ℕ} (p : OpenSimplex c) (x : EuclideanSpace ℝ (Fin c))
     (j : Fin c) :
     (replicatorOp p x).1 j = p j * (x j - ∑ k : Fin c, p k * x k) := rfl
@@ -957,9 +984,11 @@ section ReplicatorOperator
     change ∑ j : Fin c, p j * (x j - ∑ k : Fin c, p k * x k) = 0
     simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, ClosedSimplex.sum_eq_one,
       one_mul, sub_self]⟩
+
 @[simp] theorem closedReplicatorOp_apply {c : ℕ} (p : ClosedSimplex c)
     (x : EuclideanSpace ℝ (Fin c)) (j : Fin c) :
     (closedReplicatorOp p x).1 j = p j * (x j - ∑ k : Fin c, p k * x k) := rfl
+
 @[simp] theorem closedReplicatorOp_ofOpen {c : ℕ} (p : OpenSimplex c)
     (x : EuclideanSpace ℝ (Fin c)) :
     closedReplicatorOp (ClosedSimplex.ofOpen p) x = replicatorOp p x := by ext j; simp
@@ -992,6 +1021,7 @@ theorem closedReplicatorOp_add_const {c : ℕ} (p : ClosedSimplex c)
   have hsum : ∑ k : Fin c, p k * (x k + α) = (∑ k : Fin c, p k * x k) + α := by
     simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, p.sum_eq_one, one_mul]
   rw [hsum]; ring
+
 @[simp] theorem closedReplicatorOp_tangentSimplexProjAmbient {c : ℕ} (p : ClosedSimplex c)
     (x : EuclideanSpace ℝ (Fin c)) :
     closedReplicatorOp p (tangentSimplexProjAmbient c x) = closedReplicatorOp p x := by
@@ -999,14 +1029,17 @@ theorem closedReplicatorOp_add_const {c : ℕ} (p : ClosedSimplex c)
       WithLp.toLp 2 (fun _ ↦ (∑ k : Fin c, x k) * (c : ℝ)⁻¹) := by ext j; simp
   conv_rhs => rw [heq]
   exact (closedReplicatorOp_add_const p (tangentSimplexProjAmbient c x) _).symm
+
 theorem closedReplicatorOp_tangentSimplexProj {c : ℕ} [NeZero c] (p : ClosedSimplex c)
     (x : EuclideanSpace ℝ (Fin c)) :
     closedReplicatorOp p (tangentSimplexProj c x).1 = closedReplicatorOp p x :=
   closedReplicatorOp_tangentSimplexProjAmbient p x
+
 theorem replicatorOp_add_const {c : ℕ} (p : OpenSimplex c) (x : EuclideanSpace ℝ (Fin c))
     (α : ℝ) : replicatorOp p (x + WithLp.toLp 2 fun _ ↦ α) = replicatorOp p x := by
   simpa only [closedReplicatorOp_ofOpen] using
     closedReplicatorOp_add_const (ClosedSimplex.ofOpen p) x α
+
 theorem replicatorOp_tangentSimplexProj {c : ℕ} [NeZero c] (p : OpenSimplex c)
     (x : EuclideanSpace ℝ (Fin c)) :
     replicatorOp p (tangentSimplexProj c x).1 = replicatorOp p x := by

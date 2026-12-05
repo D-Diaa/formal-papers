@@ -43,6 +43,7 @@ private lemma one_sub_cos_pos_of_mem_Ioc {δ : ℝ} (h0 : 0 < δ) (hpi : δ ≤ 
     0 < 1 - Real.cos δ := by
   have h := Real.strictAntiOn_cos (left_mem_Icc.mpr Real.pi_pos.le) ⟨h0.le, hpi⟩ h0
   rw [Real.cos_zero] at h; linarith
+
 private lemma two_mul_one_sub_cos_half_le {δ : ℝ} (h0 : 0 ≤ δ) (hpi : δ ≤ Real.pi) :
     2 * (1 - Real.cos (δ / 2)) ≤ 1 - Real.cos δ := by
   have hnn : 0 ≤ Real.cos (δ / 2) :=
@@ -51,12 +52,15 @@ private lemma two_mul_one_sub_cos_half_le {δ : ℝ} (h0 : 0 ≤ δ) (hpi : δ �
   have hd : Real.cos δ = 2 * Real.cos (δ / 2) ^ 2 - 1 := by
     have := Real.cos_two_mul (δ / 2); rwa [show 2 * (δ / 2) = δ by ring] at this
   rw [hd]; nlinarith
+
 private lemma unit_smul_norm {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) :
     ‖‖x‖⁻¹ • x‖ = 1 := by
   rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
+
 private lemma norm_smul_unit {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) :
     ‖x‖ • (‖x‖⁻¹ • x) = x := by
   rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hx), one_smul]
+
 private lemma isCompact_of_isClosed_sub_sphere {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
     (hc : IsClosed s) (hs : ∀ u ∈ s, ‖u‖ = 1) : IsCompact s :=
   (isCompact_sphere 0 1).of_isClosed_subset hc fun u hu ↦ mem_sphere_zero_iff_norm.mpr (hs u hu)
@@ -70,31 +74,41 @@ section Subspheres
 variable (ξ : EuclideanSpace ℝ (Fin n))
 /-- Great subsphere orthogonal to $\xi$: $\{ u \in S^{n-1} \mid \langle u, \xi \rangle = 0 \}$. -/
 def greatSubsphere : Set (EuclideanSpace ℝ (Fin n)) := {u | ‖u‖ = 1 ∧ ⟪u, ξ⟫ = 0}
+
 theorem greatSubsphere_def : greatSubsphere ξ = {u | ‖u‖ = 1 ∧ ⟪u, ξ⟫ = 0} := (rfl)
+
 /-- Parallel subsphere at height $t$: $\{ u \in S^{n-1} \mid \langle u, \xi \rangle = t \}$. -/
 def parallelSubsphere (t : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {u | ‖u‖ = 1 ∧ ⟪u, ξ⟫ = t}
+
 theorem parallelSubsphere_def (t : ℝ) :
     parallelSubsphere ξ t = {u | ‖u‖ = 1 ∧ ⟪u, ξ⟫ = t} := (rfl)
+
 @[simp, grind =] theorem parallelSubsphere_zero_eq_greatSubsphere :
     parallelSubsphere ξ 0 = greatSubsphere ξ := (rfl)
+
 /-- Every parallel subsphere is closed. -/
 theorem isClosed_parallelSubsphere (t : ℝ) : IsClosed (parallelSubsphere ξ t) := by
   rw [show parallelSubsphere ξ t = sphere 0 1 ∩ {u | ⟪u, ξ⟫ = t} by
     ext; simp [parallelSubsphere_def]]
   exact isClosed_sphere.inter (isClosed_eq (continuous_id.inner continuous_const) continuous_const)
+
 /-- Every parallel subsphere is compact. -/
 theorem isCompact_parallelSubsphere (t : ℝ) : IsCompact (parallelSubsphere ξ t) :=
   isCompact_of_isClosed_sub_sphere (isClosed_parallelSubsphere ξ t) fun _ hu ↦ hu.1
+
 /-- Every great subsphere is closed. -/
 theorem isClosed_greatSubsphere : IsClosed (greatSubsphere ξ) := isClosed_parallelSubsphere ξ 0
+
 /-- Every great subsphere is compact. -/
 theorem isCompact_greatSubsphere : IsCompact (greatSubsphere ξ) := isCompact_parallelSubsphere ξ 0
 end Subspheres
 
 @[simp, grind =] theorem mem_greatSubsphere {ξ u : EuclideanSpace ℝ (Fin n)} :
     u ∈ greatSubsphere ξ ↔ ‖u‖ = 1 ∧ ⟪u, ξ⟫ = 0 := Iff.rfl
+
 @[simp, grind =] theorem mem_parallelSubsphere {ξ u : EuclideanSpace ℝ (Fin n)} {t : ℝ} :
     u ∈ parallelSubsphere ξ t ↔ ‖u‖ = 1 ∧ ⟪u, ξ⟫ = t := Iff.rfl
+
 /-- If $\|\xi\| \le 1$ and $|t| > 1$, `parallelSubsphere ξ t` is empty. -/
 theorem parallelSubsphere_eq_empty_of_one_lt_abs {ξ : EuclideanSpace ℝ (Fin n)}
     (hξ : ‖ξ‖ ≤ 1) {t : ℝ} (ht : 1 < |t|) : parallelSubsphere ξ t = ∅ := by
@@ -106,10 +120,14 @@ section SphericalDistAPI
 variable (u v : EuclideanSpace ℝ (Fin n))
 /-- Geodesic angular distance $\arccos \langle u, v \rangle$ on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def sphericalDist : ℝ := Real.arccos ⟪u, v⟫
+
 theorem sphericalDist_def : sphericalDist u v = Real.arccos ⟪u, v⟫ := (rfl)
+
 theorem sphericalDist_comm : sphericalDist u v = sphericalDist v u := by
   rw [sphericalDist_def, sphericalDist_def, real_inner_comm]
+
 theorem sphericalDist_nonneg : 0 ≤ sphericalDist u v := Real.arccos_nonneg _
+
 theorem sphericalDist_le_pi : sphericalDist u v ≤ Real.pi := Real.arccos_le_pi _
 end SphericalDistAPI
 
@@ -122,13 +140,16 @@ section UnitVec
 variable {u v : EuclideanSpace ℝ (Fin n)}
 @[simp, grind =] theorem sphericalDist_self (hu : ‖u‖ = 1) : sphericalDist u u = 0 := by
   rw [sphericalDist_def, real_inner_self_eq_norm_sq, hu, one_pow, Real.arccos_one]
+
 /-- For unit vectors $u, v$, $\cos(\mathrm{sphericalDist}(u, v)) = \langle u, v \rangle$. -/
 theorem cos_sphericalDist (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) : Real.cos (sphericalDist u v) = ⟪u, v⟫ :=
   let hm := abs_le.mp ((abs_real_inner_le_norm u v).trans_eq (by rw [hu, hv, mul_one]))
   Real.cos_arccos hm.1 hm.2
+
 /-- Chord-length identity for unit vectors: $\|u - v\|^2 = 2 (1 - \langle u, v \rangle)$. -/
 theorem norm_sub_sq_eq_two_mul_one_sub_inner (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     ‖u - v‖ ^ 2 = 2 * (1 - ⟪u, v⟫) := by rw [norm_sub_sq_real, hu, hv]; ring
+
 /-- For unit vectors $u, v$, `sphericalDist u v = 0 ↔ u = v`. -/
 theorem sphericalDist_eq_zero_iff (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     sphericalDist u v = 0 ↔ u = v := by
@@ -136,11 +157,13 @@ theorem sphericalDist_eq_zero_iff (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
   have hcos : ⟪u, v⟫ = 1 := by rw [← cos_sphericalDist hu hv, h, Real.cos_zero]
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp
     (by rw [norm_sub_sq_eq_two_mul_one_sub_inner hu hv, hcos]; ring)))
+
 /-- For unit vectors and $\delta \in [0, \pi]$, `sphericalDist u v ≤ δ ↔ Real.cos δ ≤ ⟪u, v⟫`. -/
 theorem sphericalDist_le_iff_cos_le_inner (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδpi : δ ≤ Real.pi) : sphericalDist u v ≤ δ ↔ Real.cos δ ≤ ⟪u, v⟫ :=
   cos_sphericalDist hu hv ▸ (Real.strictAntiOn_cos.le_iff_ge ⟨hδ0, hδpi⟩
     ⟨sphericalDist_nonneg u v, sphericalDist_le_pi u v⟩).symm
+
 /-- For unit vectors and $\delta \in [0, \pi]$, `sphericalDist u v < δ ↔ Real.cos δ < ⟪u, v⟫`. -/
 theorem sphericalDist_lt_iff_cos_lt_inner (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδpi : δ ≤ Real.pi) : sphericalDist u v < δ ↔ Real.cos δ < ⟪u, v⟫ :=
@@ -153,25 +176,32 @@ variable (ξ : EuclideanSpace ℝ (Fin n))
 /-- Closed spherical cap disk centered at $\xi$ of geodesic radius $\delta$. -/
 def sphericalCapDisk (δ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {u | ‖u‖ = 1 ∧ sphericalDist u ξ ≤ δ}
+
 theorem sphericalCapDisk_def (δ : ℝ) :
     sphericalCapDisk ξ δ = {u | ‖u‖ = 1 ∧ sphericalDist u ξ ≤ δ} := (rfl)
+
 /-- Every spherical cap disk is closed. -/
 theorem isClosed_sphericalCapDisk (δ : ℝ) : IsClosed (sphericalCapDisk ξ δ) := by
   rw [show sphericalCapDisk ξ δ = sphere 0 1 ∩ {u | Real.arccos ⟪u, ξ⟫ ≤ δ} by
     ext; simp [sphericalCapDisk_def, sphericalDist_def]]
   exact isClosed_sphere.inter (isClosed_le
     (Real.continuous_arccos.comp (continuous_id.inner continuous_const)) continuous_const)
+
 /-- Every spherical cap disk is compact. -/
 theorem isCompact_sphericalCapDisk (δ : ℝ) : IsCompact (sphericalCapDisk ξ δ) :=
   isCompact_of_isClosed_sub_sphere (isClosed_sphericalCapDisk ξ δ) fun _ hu ↦ hu.1
+
 /-- Monotonicity of spherical cap disks in the radius $\delta$. -/
 theorem sphericalCapDisk_mono {δ₁ δ₂ : ℝ} (h : δ₁ ≤ δ₂) :
     sphericalCapDisk ξ δ₁ ⊆ sphericalCapDisk ξ δ₂ := fun _ hu ↦ ⟨hu.1, hu.2.trans h⟩
+
 /-- Closed spherical layer between heights $t_1$ and $t_2$ relative to $\xi$. -/
 def sphericalLayer (t₁ t₂ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {u | ‖u‖ = 1 ∧ t₁ ≤ ⟪u, ξ⟫ ∧ ⟪u, ξ⟫ ≤ t₂}
+
 theorem sphericalLayer_def (t₁ t₂ : ℝ) :
     sphericalLayer ξ t₁ t₂ = {u | ‖u‖ = 1 ∧ t₁ ≤ ⟪u, ξ⟫ ∧ ⟪u, ξ⟫ ≤ t₂} := (rfl)
+
 /-- Every spherical layer is closed. -/
 theorem isClosed_sphericalLayer (t₁ t₂ : ℝ) : IsClosed (sphericalLayer ξ t₁ t₂) := by
   rw [show sphericalLayer ξ t₁ t₂ = sphere 0 1 ∩ ({u | t₁ ≤ ⟪u, ξ⟫} ∩ {u | ⟪u, ξ⟫ ≤ t₂}) by
@@ -179,6 +209,7 @@ theorem isClosed_sphericalLayer (t₁ t₂ : ℝ) : IsClosed (sphericalLayer ξ 
   exact isClosed_sphere.inter ((isClosed_le continuous_const
     (continuous_id.inner continuous_const)).inter
     (isClosed_le (continuous_id.inner continuous_const) continuous_const))
+
 /-- Every spherical layer is compact. -/
 theorem isCompact_sphericalLayer (t₁ t₂ : ℝ) : IsCompact (sphericalLayer ξ t₁ t₂) :=
   isCompact_of_isClosed_sub_sphere (isClosed_sphericalLayer ξ t₁ t₂) fun _ hu ↦ hu.1
@@ -186,11 +217,13 @@ end CapsAndLayers
 
 @[simp, grind =] theorem mem_sphericalCapDisk {ξ u : EuclideanSpace ℝ (Fin n)} {δ : ℝ} :
     u ∈ sphericalCapDisk ξ δ ↔ ‖u‖ = 1 ∧ sphericalDist u ξ ≤ δ := Iff.rfl
+
 /-- Cosine characterization of `sphericalCapDisk ξ δ` for $\delta \in [0, \pi]$. -/
 theorem mem_sphericalCapDisk_iff_cos_le_inner {ξ u : EuclideanSpace ℝ (Fin n)}
     (hξ : ‖ξ‖ = 1) {δ : ℝ} (hδ0 : 0 ≤ δ) (hδpi : δ ≤ Real.pi) :
     u ∈ sphericalCapDisk ξ δ ↔ ‖u‖ = 1 ∧ Real.cos δ ≤ ⟪u, ξ⟫ :=
   and_congr_right fun hu ↦ sphericalDist_le_iff_cos_le_inner hu hξ hδ0 hδpi
+
 @[simp, grind =] theorem mem_sphericalLayer {ξ u : EuclideanSpace ℝ (Fin n)} {t₁ t₂ : ℝ} :
     u ∈ sphericalLayer ξ t₁ t₂ ↔ ‖u‖ = 1 ∧ t₁ ≤ ⟪u, ξ⟫ ∧ ⟪u, ξ⟫ ≤ t₂ := Iff.rfl
 
@@ -199,12 +232,15 @@ and $(k : \mathbb{R}) / 2^n$ (real subtraction avoids $\mathbb{N}$ truncation at
 noncomputable def dyadicSphericalLayer (n : ℕ) (ξ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   sphericalLayer ξ (((k : ℝ) - 1) / (2 : ℝ) ^ n) ((k : ℝ) / (2 : ℝ) ^ n)
+
 theorem dyadicSphericalLayer_def (n : ℕ) (ξ : EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     dyadicSphericalLayer n ξ k =
       sphericalLayer ξ (((k : ℝ) - 1) / (2 : ℝ) ^ n) ((k : ℝ) / (2 : ℝ) ^ n) := (rfl)
+
 @[simp, grind =] theorem mem_dyadicSphericalLayer {ξ u : EuclideanSpace ℝ (Fin n)} {k : ℕ} :
     u ∈ dyadicSphericalLayer n ξ k ↔
       ‖u‖ = 1 ∧ ((k : ℝ) - 1) / (2 : ℝ) ^ n ≤ ⟪u, ξ⟫ ∧ ⟪u, ξ⟫ ≤ (k : ℝ) / (2 : ℝ) ^ n := Iff.rfl
+
 /-- Distinct even dyadic spherical layers $L_{2 k_1}(\xi)$ and $L_{2 k_2}(\xi)$ ($k_1 \ne k_2$)
 are disjoint because they are separated by an odd layer of width $2^{-n}$. -/
 theorem disjoint_dyadicSphericalLayer_two_mul (ξ : EuclideanSpace ℝ (Fin n))
@@ -227,23 +263,30 @@ section BumpProfile
 $1 - 3 s^2 + 2 s^3$ on $[0, 1]$, and $0$ on $[1, \infty)$. -/
 noncomputable def bumpProfile (s : ℝ) : ℝ :=
   if s ≤ 0 then 1 else if 1 ≤ s then 0 else 1 - 3 * s ^ 2 + 2 * s ^ 3
+
 theorem bumpProfile_def (s : ℝ) : bumpProfile s =
     if s ≤ 0 then 1 else if 1 ≤ s then 0 else 1 - 3 * s ^ 2 + 2 * s ^ 3 := (rfl)
+
 /-- Continuous derivative of `Convex.bumpProfile`: $-6 s (1 - s)$ on $(0, 1)$, $0$ outside. -/
 noncomputable def bumpProfileDeriv (s : ℝ) : ℝ :=
   if s ≤ 0 then 0 else if 1 ≤ s then 0 else -6 * s * (1 - s)
+
 theorem bumpProfileDeriv_def (s : ℝ) :
     bumpProfileDeriv s = if s ≤ 0 then 0 else if 1 ≤ s then 0 else -6 * s * (1 - s) := (rfl)
 
 theorem bumpProfile_of_nonpos {s : ℝ} (hs : s ≤ 0) : bumpProfile s = 1 := by
   rw [bumpProfile_def]; simp [hs]
+
 theorem bumpProfile_of_one_le {s : ℝ} (hs : 1 ≤ s) : bumpProfile s = 0 := by
   rw [bumpProfile_def]; simp [show ¬s ≤ 0 by linarith, hs]
+
 theorem bumpProfile_of_mem_Icc {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1) :
     bumpProfile s = 1 - 3 * s ^ 2 + 2 * s ^ 3 := by
   rw [bumpProfile_def]; split_ifs with h0 h1
   exacts [by rw [le_antisymm h0 hs0]; ring, by rw [le_antisymm hs1 h1]; ring, rfl]
+
 @[simp, grind =] theorem bumpProfile_zero : bumpProfile 0 = 1 := bumpProfile_of_nonpos le_rfl
+
 @[simp, grind =] theorem bumpProfile_one : bumpProfile 1 = 0 := bumpProfile_of_one_le le_rfl
 
 /-- Antisymmetry about $s = 1 / 2$: `bumpProfile (1 - s) = 1 - bumpProfile s`. -/
@@ -254,15 +297,19 @@ theorem bumpProfile_one_sub (s : ℝ) : bumpProfile (1 - s) = 1 - bumpProfile s 
     · rw [bumpProfile_of_one_le h1, bumpProfile_of_nonpos (by linarith)]; ring
     · rw [bumpProfile_of_mem_Icc (by linarith) (by linarith), bumpProfile_of_mem_Icc h0.le h1.le]
       ring
+
 private lemma bumpProfileDeriv_one_sub (s : ℝ) :
     bumpProfileDeriv (1 - s) = bumpProfileDeriv s := by
   rw [bumpProfileDeriv_def, bumpProfileDeriv_def]; split_ifs <;> nlinarith
+
 theorem abs_bumpProfileDeriv_le (s : ℝ) : |bumpProfileDeriv s| ≤ 3 / 2 := by
   rw [bumpProfileDeriv_def]; split_ifs
   exacts [by norm_num, by norm_num, abs_le.mpr ⟨by nlinarith [sq_nonneg (s - 1 / 2)],
     by nlinarith [sq_nonneg (s - 1 / 2)]⟩]
+
 theorem bumpProfile_nonneg (s : ℝ) : 0 ≤ bumpProfile s := by
   rw [bumpProfile_def]; split_ifs; exacts [zero_le_one, le_rfl, by nlinarith [sq_nonneg (1 - s)]]
+
 theorem bumpProfile_le_one (s : ℝ) : bumpProfile s ≤ 1 := by
   linarith [bumpProfile_nonneg (1 - s), bumpProfile_one_sub s]
 
@@ -273,6 +320,7 @@ theorem strictAntiOn_bumpProfile : StrictAntiOn bumpProfile (Icc (0 : ℝ) 1) :=
     have hpos : 0 < t * (3 - 2 * t - s) + s * (3 - 2 * s - t) := by
       nlinarith [hs.1, hs.2, ht.2, lt_of_le_of_lt hs.1 hst]
     nlinarith [mul_pos (sub_pos.mpr hst) hpos]
+
 /-- `bumpProfile` is antitone on $\mathbb{R}$. -/
 theorem antitone_bumpProfile : Antitone bumpProfile := fun s t hst ↦ by
   rcases le_or_gt s 0 with hs0 | hs0
@@ -291,18 +339,23 @@ theorem antitone_bumpProfile : Antitone bumpProfile := fun s t hst ↦ by
   · rw [bumpProfile_of_mem_Icc h0.le hs.le,
       show 1 - 3 * s ^ 2 + 2 * s ^ 3 = (1 - s) ^ 2 * (1 + 2 * s) by ring]
     exact mul_pos (sq_pos_of_pos (sub_pos.mpr hs)) (by linarith)
+
 @[simp, grind =] theorem bumpProfile_eq_zero_iff {s : ℝ} : bumpProfile s = 0 ↔ 1 ≤ s :=
   ⟨fun h ↦ by by_contra hlt; exact (bumpProfile_pos_iff.mpr (not_le.mp hlt)).ne' h,
     bumpProfile_of_one_le⟩
+
 @[simp, grind =] theorem bumpProfile_lt_one_iff {s : ℝ} : bumpProfile s < 1 ↔ 0 < s := by
   have h := bumpProfile_pos_iff (s := 1 - s); rw [bumpProfile_one_sub] at h
   exact ⟨fun _ ↦ by linarith [h.mp (by linarith)], fun _ ↦ by linarith [h.mpr (by linarith)]⟩
+
 @[simp, grind =] theorem bumpProfile_eq_one_iff {s : ℝ} : bumpProfile s = 1 ↔ s ≤ 0 := by
   have h := bumpProfile_eq_zero_iff (s := 1 - s); rw [bumpProfile_one_sub] at h
   exact ⟨fun _ ↦ by linarith [h.mp (by linarith)], fun _ ↦ by linarith [h.mpr (by linarith)]⟩
+
 theorem half_le_bumpProfile {s : ℝ} (hs : s ≤ 1 / 2) : (1 / 2 : ℝ) ≤ bumpProfile s :=
   (by rw [bumpProfile_of_mem_Icc (by norm_num) (by norm_num)]; norm_num :
     (1 / 2 : ℝ) = bumpProfile (1 / 2)).trans_le (antitone_bumpProfile hs)
+
 /-- Explicit lower bound `1 / 1000 ≤ bumpProfile s` for $s \le 1 / 2$. -/
 theorem one_div_thousand_le_bumpProfile {s : ℝ} (hs : s ≤ 1 / 2) : (1 / 1000 : ℝ) ≤ bumpProfile s :=
   (by norm_num : (1 / 1000 : ℝ) ≤ 1 / 2).trans (half_le_bumpProfile hs)
@@ -314,6 +367,7 @@ private lemma bumpProfile_quad_symm {s t : ℝ} (h : |bumpProfile (1 - t) - bump
   rwa [show (1 - bumpProfile t) - (1 - bumpProfile s) - bumpProfileDeriv s * ((1 - t) - (1 - s))
       = -(bumpProfile t - bumpProfile s - bumpProfileDeriv s * (t - s)) by ring,
     abs_neg, show ((1 - t) - (1 - s)) ^ 2 = (t - s) ^ 2 by ring] at h
+
 private lemma bumpProfile_quad_nonpos {s t : ℝ} (hs : s ≤ 0) :
     |bumpProfile t - bumpProfile s - bumpProfileDeriv s * (t - s)| ≤ 3 * (t - s) ^ 2 := by
   rw [bumpProfile_of_nonpos hs, show bumpProfileDeriv s = 0 by rw [bumpProfileDeriv_def]; simp [hs],
@@ -325,6 +379,7 @@ private lemma bumpProfile_quad_nonpos {s t : ℝ} (hs : s ≤ 0) :
     · rw [bumpProfile_of_mem_Icc ht0.le ht1.le,
         show 1 - 3 * t ^ 2 + 2 * t ^ 3 - 1 = -(t ^ 2 * (3 - 2 * t)) by ring,
         abs_neg, abs_of_nonneg (by nlinarith)]; nlinarith
+
 private lemma bumpProfile_quad_Ioo_nonpos {s t : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (ht0 : t ≤ 0) :
     |bumpProfile t - bumpProfile s - bumpProfileDeriv s * (t - s)| ≤ 3 * (t - s) ^ 2 := by
   rw [bumpProfile_of_nonpos ht0, bumpProfile_of_mem_Icc hs0.le hs1.le, show bumpProfileDeriv s =
@@ -363,6 +418,7 @@ theorem hasDerivAt_bumpProfile (s : ℝ) : HasDerivAt bumpProfile (bumpProfileDe
   exact (bumpProfile_sub_le_quad s t).trans <| by
     rw [show 3 * (t - s) ^ 2 = 3 * |t - s| * |t - s| by rw [← sq_abs (t - s)]; ring]
     exact mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
+
 /-- `bumpProfile` is continuous on $\mathbb{R}$. -/
 theorem continuous_bumpProfile : Continuous bumpProfile :=
   continuous_iff_continuousAt.mpr fun s ↦ (hasDerivAt_bumpProfile s).continuousAt
@@ -383,10 +439,13 @@ section SphericalBumpAPI
 variable (ξ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) (u : EuclideanSpace ℝ (Fin n))
 theorem sphericalBump_def : sphericalBump ξ δ u = if δ ≤ 0 then 0 else if Real.pi < δ then 1
     else bumpProfile ((1 - ⟪u, ξ⟫) / (1 - Real.cos δ)) := (rfl)
+
 theorem sphericalBump_nonneg : 0 ≤ sphericalBump ξ δ u := by
   rw [sphericalBump_def]; split_ifs; exacts [le_rfl, zero_le_one, bumpProfile_nonneg _]
+
 theorem sphericalBump_le_one : sphericalBump ξ δ u ≤ 1 := by
   rw [sphericalBump_def]; split_ifs; exacts [zero_le_one, le_rfl, bumpProfile_le_one _]
+
 /-- Continuity of `sphericalBump ξ δ`. -/
 theorem continuous_sphericalBump : Continuous (sphericalBump ξ δ) := by
   change Continuous fun v ↦ if δ ≤ 0 then (0 : ℝ) else if Real.pi < δ then 1
@@ -408,6 +467,7 @@ theorem sphericalBump_self (hξ : ‖ξ‖ = 1) {δ : ℝ} (hδ : 0 < δ) : sphe
   rw [sphericalBump_def]; split_ifs
   exacts [by linarith, rfl, by
     rw [real_inner_self_eq_norm_sq, hξ, one_pow, sub_self, zero_div, bumpProfile_zero]]
+
 /-- For unit vectors $\xi, u$ and any $\delta \in \mathbb{R}$,
 `0 < sphericalBump ξ δ u ↔ sphericalDist u ξ < δ`. -/
 theorem sphericalBump_pos_iff (hξ : ‖ξ‖ = 1) (hu : ‖u‖ = 1) (δ : ℝ) :
@@ -417,11 +477,13 @@ theorem sphericalBump_pos_iff (hξ : ‖ξ‖ = 1) (hu : ‖u‖ = 1) (δ : ℝ)
   · exact ⟨fun _ ↦ (sphericalDist_le_pi u ξ).trans_lt hpi, fun _ ↦ zero_lt_one⟩
   · push Not at h0 hpi; rw [bumpProfile_pos_iff, div_lt_one (one_sub_cos_pos_of_mem_Ioc h0 hpi),
       sub_lt_sub_iff_left, ← sphericalDist_lt_iff_cos_lt_inner hu hξ h0.le hpi]
+
 /-- For unit vectors $\xi, u$, `sphericalBump ξ δ u` vanishes outside `sphericalCapDisk ξ δ`. -/
 theorem sphericalBump_eq_zero_of_not_mem_sphericalCapDisk (hξ : ‖ξ‖ = 1) (hu : ‖u‖ = 1) {δ : ℝ}
     (hnot : u ∉ sphericalCapDisk ξ δ) : sphericalBump ξ δ u = 0 := by
   by_contra hne; exact hnot ⟨hu, ((sphericalBump_pos_iff hξ hu δ).mp
     (lt_of_le_of_ne (sphericalBump_nonneg ξ δ u) (Ne.symm hne))).le⟩
+
 /-- On the half-radius cap `sphericalDist u ξ ≤ δ / 2` ($\delta > 0$), `1 / 2 ≤ sphericalBump`. -/
 theorem half_le_sphericalBump_of_dist_le_half (hξ : ‖ξ‖ = 1) (hu : ‖u‖ = 1) {δ : ℝ} (hδ : 0 < δ)
     (hdist : sphericalDist u ξ ≤ δ / 2) : (1 / 2 : ℝ) ≤ sphericalBump ξ δ u := by
@@ -461,20 +523,25 @@ section EquatorialBeltAPI
 variable (ξ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) (u : EuclideanSpace ℝ (Fin n))
 theorem equatorialBeltBump_def : equatorialBeltBump ξ δ u =
     if δ ≤ 0 then 0 else bumpProfile (⟪u, ξ⟫ ^ 2 / δ ^ 2) := (rfl)
+
 theorem equatorialBeltBump_nonneg : 0 ≤ equatorialBeltBump ξ δ u := by
   rw [equatorialBeltBump_def]; split_ifs; exacts [le_rfl, bumpProfile_nonneg _]
+
 theorem equatorialBeltBump_le_one : equatorialBeltBump ξ δ u ≤ 1 := by
   rw [equatorialBeltBump_def]; split_ifs; exacts [zero_le_one, bumpProfile_le_one _]
+
 /-- Continuity of `equatorialBeltBump ξ δ`. -/
 theorem continuous_equatorialBeltBump : Continuous (equatorialBeltBump ξ δ) := by
   change Continuous fun v ↦ if δ ≤ 0 then (0 : ℝ) else bumpProfile (⟪v, ξ⟫ ^ 2 / δ ^ 2)
   split_ifs; exacts [continuous_const,
     continuous_bumpProfile.comp (((continuous_id.inner continuous_const).pow 2).div_const _)]
+
 theorem equatorialBeltBump_pos_iff : 0 < equatorialBeltBump ξ δ u ↔ |⟪u, ξ⟫| < δ := by
   rw [equatorialBeltBump_def]; split_ifs with h0
   · exact ⟨fun h ↦ h.false.elim, fun h ↦ by linarith [abs_nonneg ⟪u, ξ⟫]⟩
   · push Not at h0; rw [bumpProfile_pos_iff, div_lt_one (sq_pos_of_pos h0), ← sq_abs ⟪u, ξ⟫,
       sq_lt_sq₀ (abs_nonneg _) h0.le]
+
 theorem equatorialBeltBump_eq_zero_iff : equatorialBeltBump ξ δ u = 0 ↔ δ ≤ |⟪u, ξ⟫| :=
   ⟨fun h ↦ by by_contra hlt; exact ((equatorialBeltBump_pos_iff ξ δ u).mpr (not_le.mp hlt)).ne' h,
    fun h ↦ by by_contra hne; exact h.not_gt ((equatorialBeltBump_pos_iff ξ δ u).mp
@@ -492,6 +559,7 @@ theorem equatorialBeltBump_eq_one_of_mem_greatSubsphere {ξ u : EuclideanSpace �
     {δ : ℝ} (hδ : 0 < δ) (hu : u ∈ greatSubsphere ξ) : equatorialBeltBump ξ δ u = 1 := by
   rw [equatorialBeltBump_def]; split_ifs
   exacts [by linarith, by rw [hu.2, zero_pow two_ne_zero, zero_div, bumpProfile_zero]]
+
 /-- On the belt $|⟪u, ξ⟫| \le \delta / 2$ ($\delta > 0$), `1 / 1000 ≤ equatorialBeltBump ξ δ u`. -/
 theorem one_div_thousand_le_equatorialBeltBump {ξ u : EuclideanSpace ℝ (Fin n)} {δ : ℝ}
     (hδ : 0 < δ) (h : |⟪u, ξ⟫| ≤ δ / 2) : (1 / 1000 : ℝ) ≤ equatorialBeltBump ξ δ u := by
@@ -515,17 +583,21 @@ bridged directly to `Convex.starSetOfSphereFun`. -/
 noncomputable def radialPerturbationSet (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   starSetOfSphereFun (fun u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ 1 + f u.1)
+
 theorem radialPerturbationSet_def (f : EuclideanSpace ℝ (Fin n) → ℝ) : radialPerturbationSet f =
     starSetOfSphereFun (fun u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ↦ 1 + f u.1) := (rfl)
+
 @[simp, grind =] theorem mem_radialPerturbationSet {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ radialPerturbationSet f ↔
       ∀ u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, x = ‖x‖ • u.1 → ‖x‖ ≤ 1 + f u.1 := Iff.rfl
+
 /-- Radial function of `radialPerturbationSet f` on unit vectors is $1 + f(u)$ when $-1 \le f$. -/
 theorem radialFun_radialPerturbationSet (hf : ∀ u, ‖u‖ = 1 → -1 ≤ f u)
     {u : EuclideanSpace ℝ (Fin n)} (hu : ‖u‖ = 1) :
     radialFun (radialPerturbationSet f) u = 1 + f u :=
   radialFun_starSetOfSphereFun (fun v ↦ by linarith [hf v.1 (mem_sphere_zero_iff_norm.mp v.2)])
     ⟨u, mem_sphere_zero_iff_norm.mpr hu⟩
+
 @[simp, grind =] theorem radialPerturbationSet_zero :
     radialPerturbationSet (0 : EuclideanSpace ℝ (Fin n) → ℝ) = closedBall 0 1 := by
   ext x; rw [mem_radialPerturbationSet, mem_closedBall_zero_iff]
@@ -533,6 +605,7 @@ theorem radialFun_radialPerturbationSet (hf : ∀ u, ‖u‖ = 1 → -1 ≤ f u)
   by_cases hx0 : x = 0
   · simp [hx0]
   · simpa using hx ⟨_, mem_sphere_zero_iff_norm.mpr (unit_smul_norm hx0)⟩ (norm_smul_unit hx0).symm
+
 /-- If $f$ is continuous on the unit sphere and $-1 < f(u)$ on $S^{n-1}$, then
 `radialPerturbationSet f` is a star body (`Convex.IsStarBody`). -/
 theorem isStarBody_radialPerturbationSet (hcont : ContinuousOn f (sphere 0 1))
@@ -548,22 +621,27 @@ variable {h : EuclideanSpace ℝ (Fin n) → ℝ}
 $W(h) = \{ x \in \mathbb{R}^n \mid \forall u \in S^{n-1},\; \langle x, u \rangle \le h(u) \}$. -/
 def wulffShapeSphere (h : EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ u, ‖u‖ = 1 → ⟪x, u⟫ ≤ h u}
+
 theorem wulffShapeSphere_def (h : EuclideanSpace ℝ (Fin n) → ℝ) :
     wulffShapeSphere h = {x | ∀ u, ‖u‖ = 1 → ⟪x, u⟫ ≤ h u} := (rfl)
+
 @[simp, grind =] theorem mem_wulffShapeSphere {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ wulffShapeSphere h ↔ ∀ u, ‖u‖ = 1 → ⟪x, u⟫ ≤ h u := Iff.rfl
+
 /-- Every spherical Wulff shape is convex. -/
 theorem convex_wulffShapeSphere (h : EuclideanSpace ℝ (Fin n) → ℝ) :
     Convex ℝ (wulffShapeSphere h) := fun x hx y hy a b ha hb hab u hu ↦ by
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
   exact (add_le_add (mul_le_mul_of_nonneg_left (hx u hu) ha)
     (mul_le_mul_of_nonneg_left (hy u hu) hb)).trans_eq (by rw [← add_mul, hab, one_mul])
+
 /-- Every spherical Wulff shape is closed. -/
 theorem isClosed_wulffShapeSphere (h : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsClosed (wulffShapeSphere h) := by
   rw [show wulffShapeSphere h = ⋂ u ∈ sphere 0 1, {x | ⟪x, u⟫ ≤ h u} by ext; simp]
   exact isClosed_biInter fun _ _ ↦
     isClosed_le (continuous_id.inner continuous_const) continuous_const
+
 /-- If $h$ is continuous on the unit sphere, `wulffShapeSphere h` is compact. -/
 theorem isCompact_wulffShapeSphere (hcont : ContinuousOn h (sphere 0 1)) :
     IsCompact (wulffShapeSphere h) := by
@@ -582,6 +660,7 @@ theorem isCompact_wulffShapeSphere (hcont : ContinuousOn h (sphere 0 1)) :
         (hu₀ (mem_sphere_zero_iff_norm.mpr hu)).trans (le_max_right _ _))
   · exact (isCompact_closedBall 0 0).of_isClosed_subset (isClosed_wulffShapeSphere h)
       (hsub le_rfl fun u hu ↦ (hne ⟨u, mem_sphere_zero_iff_norm.mpr hu⟩).elim)
+
 /-- If $h$ is continuous and strictly positive on the unit sphere, then $0$ lies in the interior
 of `wulffShapeSphere h`. -/
 theorem zero_mem_interior_wulffShapeSphere (hcont : ContinuousOn h (sphere 0 1))
@@ -598,6 +677,7 @@ theorem zero_mem_interior_wulffShapeSphere (hcont : ContinuousOn h (sphere 0 1))
   · rw [show wulffShapeSphere h = univ by
       ext; simp only [mem_wulffShapeSphere, mem_univ, iff_true]
       exact fun u hu ↦ (hne ⟨u, mem_sphere_zero_iff_norm.mpr hu⟩).elim, interior_univ]; trivial
+
 /-- Spherical Wulff shape bundled as a `ConvexBody (EuclideanSpace ℝ (Fin n))`. -/
 def wulffShapeSphereBody (hcont : ContinuousOn h (sphere 0 1)) (hpos : ∀ u, ‖u‖ = 1 → 0 < h u) :
     ConvexBody (EuclideanSpace ℝ (Fin n)) where
@@ -605,6 +685,7 @@ def wulffShapeSphereBody (hcont : ContinuousOn h (sphere 0 1)) (hpos : ∀ u, �
   convex' := convex_wulffShapeSphere h
   isCompact' := isCompact_wulffShapeSphere hcont
   nonempty' := ⟨0, fun u hu ↦ by simpa using (hpos u hu).le⟩
+
 @[simp, grind =] theorem coe_wulffShapeSphereBody (hcont : ContinuousOn h (sphere 0 1))
     (hpos : ∀ u, ‖u‖ = 1 → 0 < h u) :
     (wulffShapeSphereBody hcont hpos : Set (EuclideanSpace ℝ (Fin n))) = wulffShapeSphere h := (rfl)
@@ -642,9 +723,11 @@ $|f(v) - f(u) - \langle g, v - u \rangle| \le C \|v - u\|^2$ for all $v \in S^{n
 def IsSphericalQuadBounded (f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ u, ‖u‖ = 1 →
     ∃ g, ‖g‖ ≤ C ∧ ∀ v, ‖v‖ = 1 → |f v - f u - ⟪g, v - u⟫| ≤ C * ‖v - u‖ ^ 2
+
 theorem isSphericalQuadBounded_def (f : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsSphericalQuadBounded f = (∃ C : ℝ, 0 ≤ C ∧ ∀ u, ‖u‖ = 1 →
       ∃ g, ‖g‖ ≤ C ∧ ∀ v, ‖v‖ = 1 → |f v - f u - ⟪g, v - u⟫| ≤ C * ‖v - u‖ ^ 2) := (rfl)
+
 @[simp, grind =] theorem isSphericalQuadBounded_iff {f : EuclideanSpace ℝ (Fin n) → ℝ} :
     IsSphericalQuadBounded f ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ u, ‖u‖ = 1 →
       ∃ g, ‖g‖ ≤ C ∧ ∀ v, ‖v‖ = 1 → |f v - f u - ⟪g, v - u⟫| ≤ C * ‖v - u‖ ^ 2 := Iff.rfl
@@ -676,6 +759,7 @@ theorem IsSphericalQuadBounded.exists_bound (hf : IsSphericalQuadBounded f) :
     have hnorm2 : ‖v - u₀‖ ≤ 2 := (norm_sub_le v u₀).trans (by rw [hv, hu₀1]; norm_num)
     nlinarith [abs_sub_le_of_quad_bound hu₀1 hv hg₀ (hq₀ v hv)]
   · exact ⟨0, le_rfl, fun u hu ↦ (hne ⟨u, mem_sphere_zero_iff_norm.mpr hu⟩).elim⟩
+
 /-- Every spherically quadratically bounded function is continuous on the unit sphere. -/
 theorem IsSphericalQuadBounded.continuousOn_sphere (hf : IsSphericalQuadBounded f) :
     ContinuousOn f (sphere 0 1) := by
@@ -687,13 +771,17 @@ theorem IsSphericalQuadBounded.continuousOn_sphere (hf : IsSphericalQuadBounded 
   rw [mul_div_cancel₀ _ (by linarith)] at hlt
   exact (abs_sub_le_of_quad_bound hu1 hv1 hg (hq v hv1)).trans_lt
     ((by nlinarith [norm_nonneg (v - u)] : 3 * C * ‖v - u‖ ≤ (3 * C + 1) * ‖v - u‖).trans_lt hlt)
+
 theorem isSphericalQuadBounded_const (c : ℝ) :
     IsSphericalQuadBounded (fun _ : EuclideanSpace ℝ (Fin n) ↦ c) :=
   ⟨0, le_rfl, fun _ _ ↦ ⟨0, by simp, fun _ _ ↦ by simp⟩⟩
+
 theorem isSphericalQuadBounded_zero :
     IsSphericalQuadBounded (0 : EuclideanSpace ℝ (Fin n) → ℝ) := isSphericalQuadBounded_const 0
+
 theorem isSphericalQuadBounded_one :
     IsSphericalQuadBounded (1 : EuclideanSpace ℝ (Fin n) → ℝ) := isSphericalQuadBounded_const 1
+
 /-- Scaling by a constant preserves `IsSphericalQuadBounded`. -/
 theorem isSphericalQuadBounded_const_mul (c : ℝ) (hf : IsSphericalQuadBounded f) :
     IsSphericalQuadBounded (fun u ↦ c * f u) := by
@@ -703,6 +791,7 @@ theorem isSphericalQuadBounded_const_mul (c : ℝ) (hf : IsSphericalQuadBounded 
   · rw [real_inner_smul_left, show c * f v - c * f u - c * ⟪g, v - u⟫ =
       c * (f v - f u - ⟪g, v - u⟫) by ring, abs_mul, mul_assoc]
     exact mul_le_mul_of_nonneg_left (hq v hv) (abs_nonneg c)
+
 /-- Pointwise addition preserves `IsSphericalQuadBounded`. -/
 theorem isSphericalQuadBounded_add {f₁ f₂ : EuclideanSpace ℝ (Fin n) → ℝ}
     (h₁ : IsSphericalQuadBounded f₁) (h₂ : IsSphericalQuadBounded f₂) :
@@ -714,6 +803,7 @@ theorem isSphericalQuadBounded_add {f₁ f₂ : EuclideanSpace ℝ (Fin n) → �
   rw [inner_add_left, show f₁ v + f₂ v - (f₁ u + f₂ u) - (⟪g₁, v - u⟫ + ⟪g₂, v - u⟫) =
     (f₁ v - f₁ u - ⟪g₁, v - u⟫) + (f₂ v - f₂ u - ⟪g₂, v - u⟫) by ring]
   exact (abs_add_le _ _).trans ((add_le_add (hq₁ v hv) (hq₂ v hv)).trans_eq (by ring))
+
 /-- Finite sums preserve `IsSphericalQuadBounded`. -/
 theorem isSphericalQuadBounded_finset_sum {ι : Type*} (s : Finset ι)
     (F : ι → EuclideanSpace ℝ (Fin n) → ℝ) (hF : ∀ i ∈ s, IsSphericalQuadBounded (F i)) :
@@ -724,6 +814,7 @@ theorem isSphericalQuadBounded_finset_sum {ι : Type*} (s : Finset ι)
   | @insert a s ha ih =>
     simpa [Finset.sum_insert ha] using isSphericalQuadBounded_add
       (hF a (Finset.mem_insert_self a s)) (ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))
+
 /-- Composition with `Convex.bumpProfile` preserves `IsSphericalQuadBounded`. -/
 theorem isSphericalQuadBounded_comp_bumpProfile {s : EuclideanSpace ℝ (Fin n) → ℝ}
     (hs : IsSphericalQuadBounded s) : IsSphericalQuadBounded (fun u ↦ bumpProfile (s u)) := by
@@ -753,6 +844,7 @@ private lemma isSphericalQuadBounded_inner (ξ : EuclideanSpace ℝ (Fin n)) :
     IsSphericalQuadBounded (fun u ↦ ⟪u, ξ⟫) :=
   ⟨‖ξ‖, norm_nonneg ξ, fun _ _ ↦ ⟨ξ, le_rfl, fun _ _ ↦ by
     rw [real_inner_comm _ ξ, inner_sub_left, sub_self, abs_zero]; positivity⟩⟩
+
 private lemma isSphericalQuadBounded_inner_sq (ξ : EuclideanSpace ℝ (Fin n)) :
     IsSphericalQuadBounded (fun u ↦ ⟪u, ξ⟫ ^ 2) := by
   refine ⟨2 * ‖ξ‖ ^ 2, by positivity, fun u hu ↦ ⟨(2 * ⟪u, ξ⟫) • ξ, ?_, fun v _ ↦ ?_⟩⟩
@@ -777,6 +869,7 @@ theorem isSphericalQuadBounded_sphericalBump (ξ : EuclideanSpace ℝ (Fin n)) (
     isSphericalQuadBounded_comp_bumpProfile (isSphericalQuadBounded_const_mul _
       (isSphericalQuadBounded_add (isSphericalQuadBounded_const 1)
         (isSphericalQuadBounded_const_mul (-1) (isSphericalQuadBounded_inner ξ))))]
+
 /-- Every equatorial belt bump `equatorialBeltBump ξ δ` is spherically quadratically bounded. -/
 theorem isSphericalQuadBounded_equatorialBeltBump (ξ : EuclideanSpace ℝ (Fin n)) (δ : ℝ) :
     IsSphericalQuadBounded (equatorialBeltBump ξ δ) := by

@@ -57,7 +57,9 @@ noncomputable def unitDir (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[Real.co
 
 /-- Definitional unfolding of `Convex.unitDir`. -/
 theorem unitDir_def (t : ℝ) : unitDir t = !₂[Real.cos t, Real.sin t] := by rfl
+
 @[simp, grind =] theorem unitDir_apply_zero (t : ℝ) : unitDir t 0 = Real.cos t := by rfl
+
 @[simp, grind =] theorem unitDir_apply_one (t : ℝ) : unitDir t 1 = Real.sin t := by rfl
 
 /-- Planar counterclockwise unit normal `!₂[-Real.sin t, Real.cos t]` at angle `t`. -/
@@ -65,7 +67,9 @@ noncomputable def unitNormal (t : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[-Rea
 
 /-- Definitional unfolding of `Convex.unitNormal`. -/
 theorem unitNormal_def (t : ℝ) : unitNormal t = !₂[-Real.sin t, Real.cos t] := by rfl
+
 @[simp, grind =] theorem unitNormal_apply_zero (t : ℝ) : unitNormal t 0 = -Real.sin t := by rfl
+
 @[simp, grind =] theorem unitNormal_apply_one (t : ℝ) : unitNormal t 1 = Real.cos t := by rfl
 
 private lemma inner_fin2 (x y : E2) : ⟪x, y⟫ = x 0 * y 0 + x 1 * y 1 := by

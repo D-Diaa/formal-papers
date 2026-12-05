@@ -64,20 +64,25 @@ def IsFeasibleStepCap (S : Set E) (p d : E) (τ : ℝ) : Prop :=
 @[simp, grind =] theorem isFeasibleStepCap_iff {S : Set E} {p d : E} {τ : ℝ} :
     IsFeasibleStepCap S p d τ ↔
       0 ≤ τ ∧ ∀ t ∈ Set.Icc (0 : ℝ) τ, p + t • d ∈ S := Iff.rfl
+
 theorem IsFeasibleStepCap.mem {S : Set E} {p d : E} {τ t : ℝ}
     (h : IsFeasibleStepCap S p d τ) (ht : t ∈ Set.Icc (0 : ℝ) τ) :
     p + t • d ∈ S := h.2 t ht
+
 theorem IsFeasibleStepCap.mono {S : Set E} {p d : E} {τ τ' : ℝ}
     (h : IsFeasibleStepCap S p d τ) (hτ' : 0 ≤ τ') (hle : τ' ≤ τ) :
     IsFeasibleStepCap S p d τ' := ⟨hτ', fun t ht ↦ h.2 t ⟨ht.1, ht.2.trans hle⟩⟩
+
 theorem isFeasibleStepCap_biInter {ι : Type*} {s : Set ι} {C : ι → Set E}
     {p d : E} {τ : ℝ} (hτ : 0 ≤ τ) (h : ∀ i ∈ s, IsFeasibleStepCap (C i) p d τ) :
     IsFeasibleStepCap (⋂ i ∈ s, C i) p d τ :=
   ⟨hτ, fun t ht ↦ Set.mem_iInter₂.mpr fun i hi ↦ (h i hi).2 t ht⟩
+
 theorem isFeasibleStepCap_iInter {ι : Type*} {C : ι → Set E} {p d : E} {τ : ℝ}
     (hτ : 0 ≤ τ) (h : ∀ i, IsFeasibleStepCap (C i) p d τ) :
     IsFeasibleStepCap (⋂ i, C i) p d τ :=
   ⟨hτ, fun t ht ↦ Set.mem_iInter.mpr fun i ↦ (h i).2 t ht⟩
+
 theorem isFeasibleStepCap_inter {S₁ S₂ : Set E} {p d : E} {τ : ℝ}
     (h₁ : IsFeasibleStepCap S₁ p d τ) (h₂ : IsFeasibleStepCap S₂ p d τ) :
     IsFeasibleStepCap (S₁ ∩ S₂) p d τ :=
@@ -92,13 +97,16 @@ noncomputable def rayExitStep (S : Set E) (p d : E) : ℝ :=
 /-- Definitional unfolding of `rayExitStep`. -/
 theorem rayExitStep_def (S : Set E) (p d : E) :
     rayExitStep S p d = sSup {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S} := rfl
+
 /-- `rayExitStep S p d` is unconditionally nonnegative. -/
 theorem rayExitStep_nonneg (S : Set E) (p d : E) : 0 ≤ rayExitStep S p d :=
   Real.sSup_nonneg fun _ hτ ↦ hτ.1
+
 /-- Lower bound on `rayExitStep` from any feasible nonnegative ray parameter `t`. -/
 theorem le_rayExitStep {S : Set E} {p d : E} {t : ℝ}
     (hbdd : BddAbove {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S}) (ht : 0 ≤ t)
     (hmem : p + t • d ∈ S) : t ≤ rayExitStep S p d := le_csSup hbdd ⟨ht, hmem⟩
+
 /-- Upper bound criterion for `rayExitStep` (requiring `0 ≤ M` to guard the default `0`). -/
 theorem rayExitStep_le {S : Set E} {p d : E} {M : ℝ} (hM : 0 ≤ M)
     (h : ∀ τ : ℝ, 0 ≤ τ → p + τ • d ∈ S → τ ≤ M) : rayExitStep S p d ≤ M :=
@@ -111,6 +119,7 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 theorem isFeasibleStepCap_zero {S : Set E} {p : E} (hp : p ∈ S) (d : E) :
     IsFeasibleStepCap S p d 0 :=
   ⟨le_rfl, fun _ ht ↦ by simpa [le_antisymm ht.2 ht.1] using hp⟩
+
 /-- Along `d = 0`, `rayExitStep S p 0 = 0` unconditionally (`Set.Ici 0` is unbounded above and
 `∅` is empty, both having `sSup = 0` in `ℝ`). -/
 @[simp, grind =] theorem rayExitStep_zero_dir (S : Set E) (p : E) :
@@ -122,6 +131,7 @@ theorem isFeasibleStepCap_zero {S : Set E} {p : E} (hp : p ∈ S) (d : E) :
     rw [hset]; exact Real.sSup_of_not_bddAbove (not_bddAbove_Ici (0 : ℝ))
   · have hset : {τ : ℝ | 0 ≤ τ ∧ p + τ • (0 : E) ∈ S} = ∅ := by ext τ; simp [hp]
     rw [hset, Real.sSup_empty]
+
 theorem rayExitStep_mono {S₁ S₂ : Set E} (hsub : S₁ ⊆ S₂) {p d : E} (hp : p ∈ S₁)
     (hbdd : BddAbove {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S₂}) :
     rayExitStep S₁ p d ≤ rayExitStep S₂ p d :=
@@ -135,12 +145,14 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
 private lemma isClosed_rayExitSet {S : Set E} (hclosed : IsClosed S) (p d : E) :
     IsClosed {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S} :=
   isClosed_Ici.inter (hclosed.preimage (continuous_const.add (continuous_id.smul continuous_const)))
+
 /-- When `S` is closed, `p ∈ S`, and the ray set is bounded above, `p + rayExitStep S p d • d`
 lies in `S`. -/
 theorem add_smul_rayExitStep_mem {S : Set E} (hclosed : IsClosed S) {p d : E}
     (hp : p ∈ S) (hbdd : BddAbove {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S}) :
     p + rayExitStep S p d • d ∈ S :=
   ((isClosed_rayExitSet hclosed p d).csSup_mem ⟨0, le_rfl, by simpa using hp⟩ hbdd).2
+
 /-- When `S` is closed and convex, `p ∈ S`, and the ray set is bounded above, every `t` with
 `0 ≤ t ≤ rayExitStep S p d` satisfies `p + t • d ∈ S`. -/
 theorem mem_of_le_rayExitStep {S : Set E} (hclosed : IsClosed S) (hconv : Convex ℝ S)
@@ -156,12 +168,14 @@ theorem mem_of_le_rayExitStep {S : Set E} (hclosed : IsClosed S) (hconv : Convex
     rw [hcomb]
     exact hconv hp hτ_mem (sub_nonneg.mpr ((div_le_one hτ_pos).mpr ht))
       (div_nonneg ht0 hτ_pos.le) (sub_add_cancel _ _)
+
 /-- For closed convex `S` with `p ∈ S` and bounded ray set, `rayExitStep S p d` is feasible. -/
 theorem isFeasibleStepCap_rayExitStep {S : Set E} (hclosed : IsClosed S)
     (hconv : Convex ℝ S) {p d : E} (hp : p ∈ S)
     (hbdd : BddAbove {τ : ℝ | 0 ≤ τ ∧ p + τ • d ∈ S}) :
     IsFeasibleStepCap S p d (rayExitStep S p d) :=
   ⟨rayExitStep_nonneg S p d, fun _ ht ↦ mem_of_le_rayExitStep hclosed hconv hp hbdd ht.1 ht.2⟩
+
 /-- Exact finite-intersection formula for `rayExitStep` over closed convex ray-bounded sets. -/
 theorem rayExitStep_biInter {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     (C : ι → Set E) {p d : E} (hclosed : ∀ i ∈ s, IsClosed (C i))
@@ -180,6 +194,7 @@ theorem rayExitStep_biInter {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
   exact le_rayExitStep hbdd_inter hm_nn (Set.mem_iInter₂.mpr fun i hi ↦
     mem_of_le_rayExitStep (hclosed i hi) (hconv i hi) (hp i hi) (hbdd i hi) hm_nn
       (Finset.inf'_le (fun j ↦ rayExitStep (C j) p d) hi))
+
 /-- Exact `Fintype` intersection formula for `rayExitStep` over closed convex ray-bounded sets. -/
 theorem rayExitStep_iInter {ι : Type*} [Fintype ι] [Nonempty ι] (C : ι → Set E) {p d : E}
     (hclosed : ∀ i, IsClosed (C i)) (hconv : ∀ i, Convex ℝ (C i)) (hp : ∀ i, p ∈ C i)
@@ -189,6 +204,7 @@ theorem rayExitStep_iInter {ι : Type*} [Fintype ι] [Nonempty ι] (C : ι → S
   rw [show (⋂ i, C i) = ⋂ i ∈ (Finset.univ : Finset ι), C i by ext x; simp]
   exact rayExitStep_biInter Finset.univ Finset.univ_nonempty C
     (fun i _ ↦ hclosed i) (fun i _ ↦ hconv i) (fun i _ ↦ hp i) (fun i _ ↦ hbdd i)
+
 /-- Binary intersection formula for `rayExitStep` on closed convex ray-bounded sets. -/
 theorem rayExitStep_inter {S₁ S₂ : Set E} (hclosed₁ : IsClosed S₁)
     (hclosed₂ : IsClosed S₂) (hconv₁ : Convex ℝ S₁) (hconv₂ : Convex ℝ S₂)
@@ -224,6 +240,7 @@ theorem bddAbove_rayExitSet_of_isBounded {S : Set E} (hbdd : Bornology.IsBounded
       _ = ‖(p + τ • d) - p‖ := by rw [add_sub_cancel_left]
       _ ≤ ‖p + τ • d‖ + ‖p‖ := norm_sub_le _ _
   linarith [le_max_left C 0]
+
 /-- For closed bounded `S` with `p ∈ S`, `p + rayExitStep S p d • d ∈ S` for every `d`. -/
 theorem add_smul_rayExitStep_mem_of_isBounded {S : Set E} (hclosed : IsClosed S)
     (hbdd : Bornology.IsBounded S) {p : E} (hp : p ∈ S) (d : E) :
@@ -231,6 +248,7 @@ theorem add_smul_rayExitStep_mem_of_isBounded {S : Set E} (hclosed : IsClosed S)
   by_cases hd : d = 0
   · simpa [hd] using hp
   · exact add_smul_rayExitStep_mem hclosed hp (bddAbove_rayExitSet_of_isBounded hbdd p hd)
+
 /-- For closed convex bounded `S` with `p ∈ S`, `0 ≤ t ≤ rayExitStep S p d` implies
 `p + t • d ∈ S` for every `d`. -/
 theorem mem_of_le_rayExitStep_of_isBounded {S : Set E} (hclosed : IsClosed S)
@@ -240,12 +258,14 @@ theorem mem_of_le_rayExitStep_of_isBounded {S : Set E} (hclosed : IsClosed S)
   · simpa [hd] using hp
   · exact mem_of_le_rayExitStep hclosed hconv hp
       (bddAbove_rayExitSet_of_isBounded hbdd p hd) ht0 ht
+
 /-- For closed convex bounded `S` with `p ∈ S`, `rayExitStep S p d` is a feasible step cap. -/
 theorem isFeasibleStepCap_rayExitStep_of_isBounded {S : Set E} (hclosed : IsClosed S)
     (hconv : Convex ℝ S) (hbdd : Bornology.IsBounded S) {p : E} (hp : p ∈ S) (d : E) :
     IsFeasibleStepCap S p d (rayExitStep S p d) :=
   ⟨rayExitStep_nonneg S p d,
     fun _ ht ↦ mem_of_le_rayExitStep_of_isBounded hclosed hconv hbdd hp d ht.1 ht.2⟩
+
 /-- Exact finite-intersection formula for `rayExitStep` over closed convex bounded sets. -/
 theorem rayExitStep_eq_inf_of_bounded {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     (C : ι → Set E) {p : E} (hclosed : ∀ i ∈ s, IsClosed (C i))
@@ -259,6 +279,7 @@ theorem rayExitStep_eq_inf_of_bounded {ι : Type*} (s : Finset ι) (hs : s.Nonem
       (Finset.le_inf' hs _ fun _ _ ↦ by simp)).symm
   · exact rayExitStep_biInter s hs C hclosed hconv hp
       (fun i hi ↦ bddAbove_rayExitSet_of_isBounded (hbdd i hi) p hd)
+
 /-- Exact `Fintype` intersection formula for `rayExitStep` over closed convex bounded sets. -/
 theorem rayExitStep_iInter_of_isBounded {ι : Type*} [Fintype ι] [Nonempty ι]
     (C : ι → Set E) {p : E} (hclosed : ∀ i, IsClosed (C i))
@@ -269,6 +290,7 @@ theorem rayExitStep_iInter_of_isBounded {ι : Type*} [Fintype ι] [Nonempty ι]
   rw [show (⋂ i, C i) = ⋂ i ∈ (Finset.univ : Finset ι), C i by ext x; simp]
   exact rayExitStep_eq_inf_of_bounded Finset.univ Finset.univ_nonempty C
     (fun i _ ↦ hclosed i) (fun i _ ↦ hconv i) (fun i _ ↦ hbdd i) (fun i _ ↦ hp i) d
+
 /-- From `0`, the ray exit step of `Metric.closedBall 0 Δ` along nonzero `d` is `Δ / ‖d‖`. -/
 theorem rayExitStep_closedBall_zero {Δ : ℝ} (hΔ : 0 ≤ Δ) {d : E} (hd : d ≠ 0) :
     rayExitStep (Metric.closedBall (0 : E) Δ) 0 d = Δ / ‖d‖ := by
@@ -292,11 +314,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Quadratic trust-region model `m(p) = ⟪g, p⟫ + (1 / 2) * ⟪p, H p⟫`. -/
 noncomputable def quadObj (g : E) (H : E →L[ℝ] E) (p : E) : ℝ :=
   ⟪g, p⟫_ℝ + (1 / 2 : ℝ) * ⟪p, H p⟫_ℝ
+
 /-- Definitional unfolding of `quadObj`. -/
 theorem quadObj_def (g : E) (H : E →L[ℝ] E) (p : E) :
     quadObj g H p = ⟪g, p⟫_ℝ + (1 / 2 : ℝ) * ⟪p, H p⟫_ℝ := rfl
+
 @[simp, grind =] theorem quadObj_zero (g : E) (H : E →L[ℝ] E) : quadObj g H 0 = 0 := by
   simp [quadObj_def]
+
 /-- Exact Taylor expansion of `quadObj g H` along `p + t • d` for symmetric `H`. -/
 theorem quadObj_add_smul {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
     (g p d : E) (t : ℝ) :
@@ -327,10 +352,14 @@ structure SteihaugState (E : Type*) where
 
 namespace SteihaugState
 theorem mk_p {E : Type*} (p r d : E) (h t : Bool) : (SteihaugState.mk p r d h t).p = p := rfl
+
 theorem mk_r {E : Type*} (p r d : E) (h t : Bool) : (SteihaugState.mk p r d h t).r = r := rfl
+
 theorem mk_d {E : Type*} (p r d : E) (h t : Bool) : (SteihaugState.mk p r d h t).d = d := rfl
+
 theorem mk_halted {E : Type*} (p r d : E) (h t : Bool) :
     (SteihaugState.mk p r d h t).halted = h := rfl
+
 theorem mk_truncated {E : Type*} (p r d : E) (h t : Bool) :
     (SteihaugState.mk p r d h t).truncated = t := rfl
 end SteihaugState
@@ -342,14 +371,20 @@ variable {E : Type*} [NormedAddCommGroup E]
 halted iff `‖g‖ ≤ tol`. -/
 noncomputable def steihaugInit (g : E) (tol : ℝ) : SteihaugState E :=
   ⟨0, g, -g, if ‖g‖ ≤ tol then true else false, false⟩
+
 /-- Definitional unfolding of `steihaugInit`. -/
 theorem steihaugInit_def (g : E) (tol : ℝ) :
     steihaugInit g tol = ⟨0, g, -g, if ‖g‖ ≤ tol then true else false, false⟩ := rfl
+
 @[simp, grind =] theorem steihaugInit_p (g : E) (tol : ℝ) : (steihaugInit g tol).p = 0 := rfl
+
 @[simp, grind =] theorem steihaugInit_r (g : E) (tol : ℝ) : (steihaugInit g tol).r = g := rfl
+
 @[simp, grind =] theorem steihaugInit_d (g : E) (tol : ℝ) : (steihaugInit g tol).d = -g := rfl
+
 @[simp, grind =] theorem steihaugInit_halted (g : E) (tol : ℝ) :
     (steihaugInit g tol).halted = if ‖g‖ ≤ tol then true else false := rfl
+
 @[simp, grind =] theorem steihaugInit_truncated (g : E) (tol : ℝ) :
     (steihaugInit g tol).truncated = false := rfl
 end SteihaugInit
@@ -362,6 +397,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def IsInteriorStep (H : E →L[ℝ] E) (S : Set E) (st : SteihaugState E) : Prop :=
   st.halted = false ∧ 0 < ⟪st.d, H st.d⟫_ℝ ∧
     ‖st.r‖ ^ 2 / ⟪st.d, H st.d⟫_ℝ < rayExitStep S st.p st.d
+
 @[simp, grind =] theorem isInteriorStep_iff (H : E →L[ℝ] E) (S : Set E)
     (st : SteihaugState E) :
     IsInteriorStep H S st ↔
@@ -386,6 +422,7 @@ noncomputable def steihaugStep (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : �
         let r' := st.r + α • H st.d; let β := ‖r'‖ ^ 2 / ‖st.r‖ ^ 2
         ⟨st.p + α • st.d, r', -r' + β • st.d,
           if ‖r'‖ ≤ tol then true else false, false⟩
+
 /-- Definitional unfolding of `steihaugStep`. -/
 theorem steihaugStep_def (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ)
     (st : SteihaugState E) :
@@ -401,9 +438,11 @@ theorem steihaugStep_def (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ)
             let r' := st.r + α • H st.d; let β := ‖r'‖ ^ 2 / ‖st.r‖ ^ 2
             ⟨st.p + α • st.d, r', -r' + β • st.d,
               if ‖r'‖ ≤ tol then true else false, false⟩ := rfl
+
 @[simp, grind =] theorem steihaugStep_of_halted {g : E} {H : E →L[ℝ] E} {S : Set E}
     {tol : ℝ} {st : SteihaugState E} (h : st.halted = true) :
     steihaugStep g H S tol st = st := by rw [steihaugStep_def]; simp [h]
+
 /-- Explicit transition formula for a nonpositive-curvature truncation step. -/
 theorem steihaugStep_of_nonpos_curv {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {st : SteihaugState E} (hh : st.halted = false) (hκ : ⟪st.d, H st.d⟫_ℝ ≤ 0) :
@@ -411,6 +450,7 @@ theorem steihaugStep_of_nonpos_curv {g : E} {H : E →L[ℝ] E} {S : Set E} {tol
       let τ := rayExitStep S st.p st.d
       ⟨st.p + τ • st.d, g + H (st.p + τ • st.d), st.d, true, true⟩ := by
   rw [steihaugStep_def]; simp [hh, hκ]
+
 /-- Explicit transition formula for a positive-curvature boundary-truncation step. -/
 theorem steihaugStep_of_boundary {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {st : SteihaugState E} (hh : st.halted = false) (hκ : 0 < ⟪st.d, H st.d⟫_ℝ)
@@ -419,6 +459,7 @@ theorem steihaugStep_of_boundary {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : 
       let τ := rayExitStep S st.p st.d
       ⟨st.p + τ • st.d, g + H (st.p + τ • st.d), st.d, true, true⟩ := by
   rw [steihaugStep_def]; simp [hh, not_le.mpr hκ, hb]
+
 /-- Explicit transition formula for an interior conjugate-gradient step. -/
 theorem steihaugStep_of_interior {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {st : SteihaugState E} (hint : IsInteriorStep H S st) :
@@ -429,6 +470,7 @@ theorem steihaugStep_of_interior {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : 
         if ‖r'‖ ≤ tol then true else false, false⟩ := by
   rcases hint with ⟨hh, hκ, hα⟩
   rw [steihaugStep_def]; simp [hh, not_le.mpr hκ, not_le.mpr hα]
+
 /-- On a truncated step with `st.r = g + H st.p`, the residual equals `st.r + τ • H st.d`. -/
 theorem steihaugStep_r_of_truncated {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {st : SteihaugState E} (hres : st.r = g + H st.p) (hh : st.halted = false)
@@ -439,6 +481,7 @@ theorem steihaugStep_r_of_truncated {g : E} {H : E →L[ℝ] E} {S : Set E} {tol
   · rw [steihaugStep_of_nonpos_curv hh hκ]; dsimp only; rw [map_add, map_smul, hres, add_assoc]
   · rw [steihaugStep_of_boundary hh (lt_of_not_ge hκ) (htr.resolve_left hκ)]; dsimp only
     rw [map_add, map_smul, hres, add_assoc]
+
 /-- Exhaustive 4-way branch decomposition for `steihaugStep`. -/
 theorem steihaugStep_cases (H : E →L[ℝ] E) (S : Set E) (st : SteihaugState E) :
     st.halted = true ∨ (st.halted = false ∧ ⟪st.d, H st.d⟫_ℝ ≤ 0) ∨
@@ -460,11 +503,14 @@ noncomputable def steihaugIter (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : �
     ℕ → SteihaugState E
   | 0 => steihaugInit g tol
   | k + 1 => steihaugStep g H S tol (steihaugIter g H S tol k)
+
 @[simp, grind =] theorem steihaugIter_zero (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ) :
     steihaugIter g H S tol 0 = steihaugInit g tol := rfl
+
 @[simp, grind =] theorem steihaugIter_succ (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ)
     (k : ℕ) : steihaugIter g H S tol (k + 1) =
       steihaugStep g H S tol (steihaugIter g H S tol k) := rfl
+
 /-- Once `steihaugIter` halts at step `k`, all subsequent iterates remain identical. -/
 theorem steihaugIter_eq_of_halted {g : E} {H : E →L[ℝ] E} {S : Set E} {tol : ℝ}
     {k m : ℕ} (hh : (steihaugIter g H S tol k).halted = true) (hkm : k ≤ m) :
@@ -492,6 +538,7 @@ theorem steihaugIter_residual (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ
     · rw [steihaugStep_of_nonpos_curv hh hκ]
     · rw [steihaugStep_of_boundary hh hκ hb]
     · rw [steihaugStep_of_interior hint]; simp only [map_add, map_smul, ih]; abel
+
 /-- Any truncated iterate is necessarily halted. -/
 theorem steihaugIter_halted_of_truncated (g : E) (H : E →L[ℝ] E) (S : Set E)
     (tol : ℝ) {k : ℕ} (htr : (steihaugIter g H S tol k).truncated = true) :
@@ -506,6 +553,7 @@ theorem steihaugIter_halted_of_truncated (g : E) (H : E →L[ℝ] E) (S : Set E)
     · rw [steihaugStep_of_nonpos_curv hh hκ]
     · rw [steihaugStep_of_boundary hh hκ hb]
     · rw [steihaugStep_of_interior hint] at htr; simp at htr
+
 /-- Contrapositive form: any non-halted iterate is not truncated. -/
 theorem steihaugIter_truncated_eq_false_of_not_halted (g : E) (H : E →L[ℝ] E)
     (S : Set E) (tol : ℝ) {k : ℕ} (hh : (steihaugIter g H S tol k).halted = false) :
@@ -513,6 +561,7 @@ theorem steihaugIter_truncated_eq_false_of_not_halted (g : E) (H : E →L[ℝ] E
   cases htr : (steihaugIter g H S tol k).truncated
   · rfl
   · exact absurd ((steihaugIter_halted_of_truncated g H S tol htr).symm.trans hh) (by decide)
+
 /-- Exact halting characterization for non-truncated iterates:
 when `truncated = false`, `halted = true ↔ ‖r_k‖ ≤ tol`. -/
 theorem steihaugIter_halted_iff_of_not_truncated (g : E) (H : E →L[ℝ] E) (S : Set E)
@@ -527,6 +576,7 @@ theorem steihaugIter_halted_iff_of_not_truncated (g : E) (H : E →L[ℝ] E) (S 
     · rw [steihaugStep_of_nonpos_curv hh hκ] at htr; simp at htr
     · rw [steihaugStep_of_boundary hh hκ hb] at htr; simp at htr
     · rw [steihaugStep_of_interior hint]; simp
+
 /-- Tolerance guarantee upon interior halting: if `halted = true` and `truncated = false`,
 then `‖g + H p‖ ≤ tol`. -/
 theorem steihaugIter_norm_residual_le_of_halted_not_truncated (g : E) (H : E →L[ℝ] E)
@@ -535,6 +585,7 @@ theorem steihaugIter_norm_residual_le_of_halted_not_truncated (g : E) (H : E →
     ‖g + H (steihaugIter g H S tol k).p‖ ≤ tol := by
   rw [← steihaugIter_residual g H S tol k]
   exact (steihaugIter_halted_iff_of_not_truncated g H S tol htr).mp hh
+
 /-- While the algorithm has not halted, the residual norm strictly exceeds `tol`. -/
 theorem steihaugIter_lt_norm_residual_of_not_halted (g : E) (H : E →L[ℝ] E)
     (S : Set E) (tol : ℝ) {k : ℕ} (hh : (steihaugIter g H S tol k).halted = false) :
@@ -542,12 +593,14 @@ theorem steihaugIter_lt_norm_residual_of_not_halted (g : E) (H : E →L[ℝ] E)
   have htr := steihaugIter_truncated_eq_false_of_not_halted g H S tol hh
   exact lt_of_not_ge fun hle ↦ by
     have h1 := (steihaugIter_halted_iff_of_not_truncated g H S tol htr).mpr hle; simp [hh] at h1
+
 /-- When `0 ≤ tol`, any non-halted iterate has a nonzero residual. -/
 theorem steihaugIter_r_ne_zero_of_not_halted {g : E} {H : E →L[ℝ] E} {S : Set E}
     {tol : ℝ} (htol : 0 ≤ tol) {k : ℕ}
     (hh : (steihaugIter g H S tol k).halted = false) :
     (steihaugIter g H S tol k).r ≠ 0 :=
   norm_pos_iff.mp (htol.trans_lt (steihaugIter_lt_norm_residual_of_not_halted g H S tol hh))
+
 /-- Trust-region feasibility invariant: when `S` is closed, convex, bounded, and contains `0`,
 every iterate `(steihaugIter g H S tol k).p` lies in `S`. -/
 theorem steihaugIter_mem {S : Set E} (hclosed : IsClosed S) (hconv : Convex ℝ S)
@@ -566,6 +619,7 @@ theorem steihaugIter_mem {S : Set E} (hclosed : IsClosed S) (hconv : Convex ℝ 
     · rw [steihaugStep_of_interior hint]
       exact mem_of_le_rayExitStep_of_isBounded hclosed hconv hbdd ih st.d
         (div_nonneg (sq_nonneg _) hint.2.1.le) hint.2.2.le
+
 /-- Descent-direction invariant: whenever `(steihaugIter g H S tol k)` is not truncated,
 `⟪r_k, d_k⟫ = -‖r_k‖ ^ 2`. Does not require symmetry of `H`. -/
 theorem steihaugIter_inner_r_d (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ) {k : ℕ}
@@ -590,6 +644,7 @@ theorem steihaugIter_inner_r_d (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : �
         field_simp [hκ_ne]; ring
       rw [inner_add_right, inner_neg_right, real_inner_self_eq_norm_sq,
         real_inner_smul_right, hperp, mul_zero, add_zero]
+
 /-- When `0 ≤ tol`, every non-halted iterate has a nonzero search direction `d`. -/
 theorem steihaugIter_d_ne_zero_of_not_halted {g : E} {H : E →L[ℝ] E} {S : Set E}
     {tol : ℝ} (htol : 0 ≤ tol) {k : ℕ}
@@ -600,6 +655,7 @@ theorem steihaugIter_d_ne_zero_of_not_halted {g : E} {H : E →L[ℝ] E} {S : Se
     (steihaugIter_truncated_eq_false_of_not_halted g H S tol hh)
   rw [hd, inner_zero_right] at hdesc
   linarith [sq_pos_of_pos (norm_pos_iff.mpr (steihaugIter_r_ne_zero_of_not_halted htol hh))]
+
 /-- One-step residual-direction orthogonality: after an interior step at `k`, `r_{k+1} ⊥ d_k`. -/
 theorem steihaugIter_inner_r_next_d (g : E) (H : E →L[ℝ] E) (S : Set E) (tol : ℝ)
     {k : ℕ} (hint : IsInteriorStep H S (steihaugIter g H S tol k)) :
@@ -646,6 +702,7 @@ private lemma interior_step_conjugacy_identities {H : E →L[ℝ] E}
     have hr'_eq : r' = -d' + β • d := by dsimp only [d']; abel
     rw [hr'_eq, inner_add_left, inner_neg_left, real_inner_smul_left, hd_Hd', mul_zero, add_zero]
   exact ⟨hr'_r, hr'_Hd, hd_Hd', hr'_Hd'⟩
+
 /-- Curvature-residual invariant: for symmetric `H`, whenever `(steihaugIter g H S tol k)` is
 not truncated, `⟪r_k, H d_k⟫ = -⟪d_k, H d_k⟫`. -/
 theorem steihaugIter_inner_r_H_d {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
@@ -665,6 +722,7 @@ theorem steihaugIter_inner_r_H_d {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E)
     · rw [steihaugStep_of_interior hint]
       exact (interior_step_conjugacy_identities hH hint.2.1
         (ih (steihaugIter_truncated_eq_false_of_not_halted g H S tol hint.1))).2.2.2
+
 /-- Adjacent residual orthogonality: for symmetric `H`, after an interior step at `k`,
 `⟪r_{k+1}, r_k⟫ = 0`. -/
 theorem steihaugIter_inner_r_next_r {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
@@ -675,6 +733,7 @@ theorem steihaugIter_inner_r_next_r {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ]
     (steihaugIter_truncated_eq_false_of_not_halted g H S tol hint.1)
   rw [steihaugIter_succ, steihaugStep_of_interior hint]
   exact (interior_step_conjugacy_identities hH hint.2.1 hcurv).1
+
 /-- Adjacent `H`-conjugacy: for symmetric `H`, after an interior step at `k`,
 `⟪d_k, H d_{k+1}⟫ = 0`. -/
 theorem steihaugIter_inner_d_H_d_next {H : E →L[ℝ] E}
@@ -685,6 +744,7 @@ theorem steihaugIter_inner_d_H_d_next {H : E →L[ℝ] E}
     (steihaugIter_truncated_eq_false_of_not_halted g H S tol hint.1)
   rw [steihaugIter_succ, steihaugStep_of_interior hint]
   exact (interior_step_conjugacy_identities hH hint.2.1 hcurv).2.2.1
+
 /-- **D'Azevedo single-synchronization curvature recurrence**: for symmetric `H` and any
 interior step at `k`, `⟪d', H d'⟫ = ⟪r', H r'⟫ - β ^ 2 * ⟪d, H d⟫` where
 `β = ‖r'‖ ^ 2 / ‖r‖ ^ 2`. -/
@@ -725,6 +785,7 @@ theorem quadObj_steihaugStep_eq_of_interior {H : E →L[ℝ] E}
   have hκ_ne : ⟪st.d, H st.d⟫_ℝ ≠ 0 := hint.2.1.ne'
   rw [steihaugStep_of_interior hint]; dsimp only
   rw [quadObj_add_smul hH, ← hres, hdesc]; field_simp [hκ_ne]; ring
+
 /-- Quantitative decrease along a positive-curvature boundary-truncation step. -/
 theorem quadObj_steihaugStep_le_of_boundary {H : E →L[ℝ] E}
     (hH : (H : E →ₗ[ℝ] E).IsSymmetric) {g : E} {S : Set E} {tol : ℝ}
@@ -738,6 +799,7 @@ theorem quadObj_steihaugStep_le_of_boundary {H : E →L[ℝ] E}
     (le_div_iff₀ hκ).mp hb
   rw [steihaugStep_of_boundary hh hκ hb]; dsimp only; rw [quadObj_add_smul hH, ← hres, hdesc]
   linarith [mul_le_mul_of_nonneg_left hτκ (rayExitStep_nonneg S st.p st.d)]
+
 /-- Quantitative decrease along a nonpositive-curvature truncation step. -/
 theorem quadObj_steihaugStep_le_of_nonpos_curv {H : E →L[ℝ] E}
     (hH : (H : E →ₗ[ℝ] E).IsSymmetric) {g : E} {S : Set E} {tol : ℝ}
@@ -749,6 +811,7 @@ theorem quadObj_steihaugStep_le_of_nonpos_curv {H : E →L[ℝ] E}
   rw [steihaugStep_of_nonpos_curv hh hκ]; dsimp only; rw [quadObj_add_smul hH, ← hres, hdesc]
   linarith [mul_nonpos_of_nonneg_of_nonpos
     (by positivity : 0 ≤ (1 / 2 : ℝ) * rayExitStep S st.p st.d ^ 2) hκ]
+
 /-- One-step quadratic decrease for `steihaugStep` from any state satisfying residual
 consistency and the descent identity when not halted. -/
 theorem quadObj_steihaugStep_le {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
@@ -766,6 +829,7 @@ theorem quadObj_steihaugStep_le {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).
   · linarith [quadObj_steihaugStep_eq_of_interior (S := S) (tol := tol) hH hres
       (hdesc hint.1) hint,
       div_nonneg (by positivity : 0 ≤ (1 / 2 : ℝ) * ‖st.r‖ ^ 4) hint.2.1.le]
+
 /-- Successive iterates never increase the quadratic model objective. -/
 theorem quadObj_steihaugIter_succ_le {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
     (g : E) (S : Set E) (tol : ℝ) (k : ℕ) :
@@ -774,11 +838,13 @@ theorem quadObj_steihaugIter_succ_le {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ
   quadObj_steihaugStep_le hH (steihaugIter_residual g H S tol k)
     (fun hh ↦ steihaugIter_inner_r_d g H S tol
       (steihaugIter_truncated_eq_false_of_not_halted g H S tol hh))
+
 /-- The quadratic model values along `steihaugIter` are antitone in `k`. -/
 theorem quadObj_steihaugIter_antitone {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
     (g : E) (S : Set E) (tol : ℝ) :
     Antitone (fun k ↦ quadObj g H (steihaugIter g H S tol k).p) :=
   antitone_nat_of_succ_le (quadObj_steihaugIter_succ_le hH g S tol)
+
 /-- Every Steihaug–Toint iterate achieves `quadObj g H (steihaugIter g H S tol k).p ≤ 0`. -/
 theorem quadObj_steihaugIter_nonpos {H : E →L[ℝ] E} (hH : (H : E →ₗ[ℝ] E).IsSymmetric)
     (g : E) (S : Set E) (tol : ℝ) (k : ℕ) :
@@ -791,11 +857,14 @@ end QuadDecrease
 section Witnesses
 
 private abbrev Vec2 := EuclideanSpace ℝ (Fin 2)
+
 private def mkVec2 (a b : ℝ) : Vec2 :=
   WithLp.toLp 2 (fun i : Fin 2 ↦ if i = 0 then a else b)
+
 private lemma mkVec2_norm_sq (a b : ℝ) : ‖mkVec2 a b‖ ^ 2 = a ^ 2 + b ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
   change a * a + b * b = a ^ 2 + b ^ 2; ring
+
 private lemma mkVec2_norm_axis {a : ℝ} (ha : 0 ≤ a) : ‖mkVec2 a 0‖ = a := by
   have hsq : ‖mkVec2 a 0‖ ^ 2 = a ^ 2 := by rw [mkVec2_norm_sq]; ring
   nlinarith [norm_nonneg (mkVec2 a 0)]
@@ -805,10 +874,12 @@ private noncomputable def diagOp2 : Vec2 →L[ℝ] Vec2 :=
     { toFun := fun v ↦ mkVec2 (2 * v 0) (3 * v 1)
       map_add' := fun u v ↦ by ext i; fin_cases i <;> (simp [mkVec2]; ring)
       map_smul' := fun t v ↦ by ext i; fin_cases i <;> (simp [mkVec2]; ring) }
+
 private lemma diagOp2_isSymmetric : (diagOp2 : Vec2 →ₗ[ℝ] Vec2).IsSymmetric := by
   intro u v
   rw [PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_two, Fin.sum_univ_two]
   change v 0 * (2 * u 0) + v 1 * (3 * u 1) = (2 * v 0) * u 0 + (3 * v 1) * u 1; ring
+
 private lemma diagOp2_coercive (v : Vec2) : 2 * ‖v‖ ^ 2 ≤ ⟪v, diagOp2 v⟫_ℝ := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, PiLp.inner_apply, Fin.sum_univ_two,
     Fin.sum_univ_two]

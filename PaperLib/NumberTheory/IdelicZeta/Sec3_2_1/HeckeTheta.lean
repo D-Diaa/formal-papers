@@ -70,14 +70,17 @@ def ideleClassNormOneVol (F : Type*) [Field F] [NumberField F] : ℝ :=
 theorem ideleClassNormOneVol_def (F : Type*) [Field F] [NumberField F] :
     ideleClassNormOneVol F =
       (2 : ℝ) ^ nrRealPlaces F * regulator F * classNumber F / torsionOrder F := (rfl)
+
 /-- Positivity of `ideleClassNormOneVol F`. -/
 theorem ideleClassNormOneVol_pos (F : Type*) [Field F] [NumberField F] :
     0 < ideleClassNormOneVol F := by
   have := regulator_pos F; have := classNumber_pos F; have := torsionOrder_pos F
   rw [ideleClassNormOneVol]; positivity
+
 /-- Nonvanishing of `ideleClassNormOneVol F`. -/
 theorem ideleClassNormOneVol_ne_zero (F : Type*) [Field F] [NumberField F] :
     ideleClassNormOneVol F ≠ 0 := (ideleClassNormOneVol_pos F).ne'
+
 /-- Comparison between `NumberField.dedekindZeta_residue F` and `ideleClassNormOneVol F`. -/
 theorem dedekindZeta_residue_eq_mul_ideleClassNormOneVol (F : Type*) [Field F] [NumberField F] :
     NumberField.dedekindZeta_residue F = (2 * Real.pi) ^ nrComplexPlaces F /
@@ -107,6 +110,7 @@ private abbrev condIdeal0 (χ : HeckeCharacter F) : (Ideal (𝓞 F))⁰ :=
 @[simp] theorem heckeScaleConst_inv (χ : HeckeCharacter F) (𝔞 : (Ideal (𝓞 F))⁰) :
     heckeScaleConst χ⁻¹ 𝔞 = heckeScaleConst χ 𝔞 := by
   simp [heckeScaleConst, HeckeCharacter.finiteConductor_inv]
+
 /-- Positivity of the radial scaling constant `heckeScaleConst χ 𝔞`. -/
 theorem heckeScaleConst_pos (χ : HeckeCharacter F) (𝔞 : (Ideal (𝓞 F))⁰) :
     0 < heckeScaleConst χ 𝔞 := by
@@ -157,19 +161,24 @@ theorem heckeArchPhase_def (χ : HeckeCharacter F) :
     show (-2 * Complex.I * ∑ w : {w : InfinitePlace F // w.IsComplex},
       (heckeImagExp χ w.1 : ℂ)).re = 0 by rw [← Complex.ofReal_sum]; simp [Complex.mul_re],
     Real.rpow_zero]
+
 /-- Nonvanishing of `heckeArchPhase χ`. -/
 theorem heckeArchPhase_ne_zero (χ : HeckeCharacter F) : heckeArchPhase χ ≠ 0 :=
   norm_ne_zero_iff.mp (by rw [norm_heckeArchPhase]; exact one_ne_zero)
+
 @[simp] theorem heckeArchPhase_one : heckeArchPhase (1 : HeckeCharacter F) = 1 := by
   simp [heckeArchPhase]
+
 @[simp] theorem heckeArchPhase_inv (χ : HeckeCharacter F) :
     heckeArchPhase χ⁻¹ = (heckeArchPhase χ)⁻¹ := by
   rw [heckeArchPhase, heckeArchPhase, ← Complex.cpow_neg]; congr 1
   simp only [heckeImagExp_inv, Pi.neg_apply, Complex.ofReal_neg, Finset.sum_neg_distrib]; ring
+
 /-- Product of `heckeArchPhase χ` and `heckeArchPhase χ⁻¹` is `1`. -/
 theorem heckeArchPhase_mul_inv (χ : HeckeCharacter F) :
     heckeArchPhase χ * heckeArchPhase χ⁻¹ = 1 := by
   rw [heckeArchPhase_inv, mul_inv_cancel₀ (heckeArchPhase_ne_zero χ)]
+
 @[simp] theorem conj_heckeArchPhase (χ : HeckeCharacter F) :
     starRingEnd ℂ (heckeArchPhase χ) = heckeArchPhase χ⁻¹ := by
   rw [heckeArchPhase_inv, (Complex.inv_eq_conj (norm_heckeArchPhase χ)).symm]
@@ -189,6 +198,7 @@ theorem heckeTwoShiftFactor_def (χ : HeckeCharacter F) :
 
 @[simp] theorem heckeTwoShiftFactor_one : heckeTwoShiftFactor (1 : HeckeCharacter F) = 1 := by
   simp [heckeTwoShiftFactor, HeckeCharacter.infinityType_one]
+
 /-- Nonvanishing of `heckeTwoShiftFactor χ`. -/
 theorem heckeTwoShiftFactor_ne_zero (χ : HeckeCharacter F) : heckeTwoShiftFactor χ ≠ 0 :=
   Complex.cpow_ne_zero_iff.mpr (Or.inl two_ne_zero)
@@ -800,16 +810,19 @@ private theorem exists_ideal_coprime_classGroup (𝔣 : Ideal (𝓞 F)) (h𝔣 :
 `c⁻¹` (depending only on the ideal `𝔣`, hence identical for `χ` and `χ⁻¹`). -/
 def heckeClassRep (𝔣 : Ideal (𝓞 F)) (c : ClassGroup (𝓞 F)) : (Ideal (𝓞 F))⁰ :=
   if h𝔣 : 𝔣 ≠ ⊥ then (exists_ideal_coprime_classGroup 𝔣 h𝔣 c).choose else 1
+
 /-- For any nonzero ideal `𝔣`, `heckeClassRep 𝔣 c` is coprime to `𝔣`. -/
 theorem heckeClassRep_sup_eq_top {𝔣 : Ideal (𝓞 F)} (h𝔣 : 𝔣 ≠ ⊥) (c : ClassGroup (𝓞 F)) :
     (heckeClassRep 𝔣 c : Ideal (𝓞 F)) ⊔ 𝔣 = ⊤ := by
   rw [heckeClassRep, dite_eq_left h𝔣]
   exact (exists_ideal_coprime_classGroup 𝔣 h𝔣 c).choose_spec.1
+
 /-- For any nonzero ideal `𝔣`, the ideal class of `heckeClassRep 𝔣 c` is `c⁻¹`. -/
 theorem heckeClassRep_class_of_ne_bot {𝔣 : Ideal (𝓞 F)} (h𝔣 : 𝔣 ≠ ⊥) (c : ClassGroup (𝓞 F)) :
     ClassGroup.mk0 (heckeClassRep 𝔣 c) = c⁻¹ := by
   rw [heckeClassRep, dite_eq_left h𝔣]
   exact (exists_ideal_coprime_classGroup 𝔣 h𝔣 c).choose_spec.2
+
 /-- At the zero ideal `⊥`, `heckeClassRep ⊥ c = 1`. -/
 @[simp] theorem heckeClassRep_bot (c : ClassGroup (𝓞 F)) :
     heckeClassRep (⊥ : Ideal (𝓞 F)) c = 1 := by
@@ -821,11 +834,13 @@ theorem heckeClassRep_isCoprimeTo (χ : HeckeCharacter F) (c : ClassGroup (𝓞 
   rw [heckeClassRep, dite_eq_left χ.finiteConductor_ne_bot]
   exact Modulus.isCoprimeTo_iff_sup_eq_top.mpr ⟨nonZeroDivisors.coe_ne_zero _,
     (exists_ideal_coprime_classGroup χ.finiteConductor χ.finiteConductor_ne_bot c).choose_spec.1⟩
+
 /-- The ideal class of `heckeClassRep χ.finiteConductor c` is `c⁻¹`. -/
 theorem heckeClassRep_class (χ : HeckeCharacter F) (c : ClassGroup (𝓞 F)) :
     ClassGroup.mk0 (heckeClassRep χ.finiteConductor c) = c⁻¹ := by
   rw [heckeClassRep, dite_eq_left χ.finiteConductor_ne_bot]
   exact (exists_ideal_coprime_classGroup χ.finiteConductor χ.finiteConductor_ne_bot c).choose_spec.2
+
 /-- `heckeClassRep` is invariant under character inversion. -/
 theorem heckeClassRep_inv (χ : HeckeCharacter F) (c : ClassGroup (𝓞 F)) :
     heckeClassRep χ⁻¹.finiteConductor c = heckeClassRep χ.finiteConductor c := by
@@ -883,8 +898,10 @@ theorem heckeKernelConst_def (χ : HeckeCharacter F) :
 @[simp] theorem heckeKernelConst_one :
     heckeKernelConst (1 : HeckeCharacter F) = ((ideleClassNormOneVol F / 2 : ℝ) : ℂ) := by
   simp [heckeKernelConst]
+
 @[simp] theorem heckeKernelConst_of_ne_one {χ : HeckeCharacter F} (hχ : χ ≠ 1) :
     heckeKernelConst χ = 0 := by simp [heckeKernelConst, hχ]
+
 @[simp] theorem heckeKernelConst_inv (χ : HeckeCharacter F) :
     heckeKernelConst χ⁻¹ = heckeKernelConst χ := by simp [heckeKernelConst, inv_eq_one]
 
@@ -1364,17 +1381,22 @@ def heckeFEPair (χ : HeckeCharacter F) (hχ : χ.shift = 0)
 @[simp] theorem heckeFEPair_f (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) :
     (heckeFEPair χ hχ havg).f = heckeKernel χ := by rfl
+
 @[simp] theorem heckeFEPair_g (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) :
     (heckeFEPair χ hχ havg).g = heckeKernel χ⁻¹ := by rfl
+
 @[simp] theorem heckeFEPair_k (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) : (heckeFEPair χ hχ havg).k = 1 / 2 := by rfl
+
 @[simp] theorem heckeFEPair_ε (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) :
     (heckeFEPair χ hχ havg).ε = heckeRootNumber χ * heckeArchPhase χ := by rfl
+
 @[simp] theorem heckeFEPair_f₀ (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) :
     (heckeFEPair χ hχ havg).f₀ = heckeKernelConst χ := by rfl
+
 @[simp] theorem heckeFEPair_g₀ (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) :
     (heckeFEPair χ hχ havg).g₀ = heckeKernelConst χ⁻¹ := by rfl
@@ -1408,11 +1430,13 @@ theorem heckeFEPair_symm_Λ₀ (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) (z : ℂ) :
     (heckeFEPair χ hχ havg).symm.Λ₀ z = (heckeFEPair χ⁻¹ (by simp [hχ]) (by simp [havg])).Λ₀ z := by
   rw [heckeFEPair_symm]
+
 /-- Symmetry of the completed Mellin transform `Λ` under character inversion. -/
 theorem heckeFEPair_symm_Λ (χ : HeckeCharacter F) (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) (z : ℂ) :
     (heckeFEPair χ hχ havg).symm.Λ z = (heckeFEPair χ⁻¹ (by simp [hχ]) (by simp [havg])).Λ z := by
   rw [heckeFEPair_symm]
+
 /-- Functional equation for the entire part `Λ₀` of `heckeFEPair`. -/
 theorem heckeFEPair_functional_equation₀ {χ : HeckeCharacter F} (hχ : χ.shift = 0)
     (havg : TauCeti.LFunctions.heckeAvgImShift χ = 0) (s : ℂ) :
@@ -1422,6 +1446,7 @@ theorem heckeFEPair_functional_equation₀ {χ : HeckeCharacter F} (hχ : χ.shi
   rw [show ((heckeFEPair χ⁻¹ (by simp [hχ]) (by simp [havg])).k : ℂ) - s / 2 = (1 - s) / 2 by
       rw [heckeFEPair_k]; push_cast; ring,
     heckeFEPair_ε, smul_eq_mul, heckeFEPair_inv_symm hχ havg] at hfe; exact hfe
+
 /-- **Global functional equation** for `(heckeFEPair χ).Λ`:
 `(heckeFEPair χ⁻¹).Λ ((1 - s) / 2) = (heckeRootNumber χ⁻¹ * heckeArchPhase χ⁻¹) *
 (heckeFEPair χ).Λ (s / 2)`. -/
@@ -1433,6 +1458,7 @@ theorem heckeFEPair_functional_equation {χ : HeckeCharacter F} (hχ : χ.shift 
   rw [show ((heckeFEPair χ⁻¹ (by simp [hχ]) (by simp [havg])).k : ℂ) - s / 2 = (1 - s) / 2 by
       rw [heckeFEPair_k]; push_cast; ring,
     heckeFEPair_ε, smul_eq_mul, heckeFEPair_inv_symm hχ havg] at hfe; exact hfe
+
 /-- Inverted form of the global functional equation:
 `(heckeFEPair χ).Λ (s / 2) = (heckeRootNumber χ * heckeArchPhase χ) *
 (heckeFEPair χ⁻¹).Λ ((1 - s) / 2)`. -/

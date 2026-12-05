@@ -82,6 +82,7 @@ namespace PaperLib
 theorem isKupischSeq_def {n : ℕ} (c : Fin n → ℕ) :
     IsKupischSeq c = ((∀ i : Fin n, 1 ≤ c i ∧ c i ≤ n - i.1) ∧
       ∀ (i : Fin n) (hi : i.1 + 1 < n), c i ≤ c ⟨i.1 + 1, hi⟩ + 1) := rfl
+
 /-- Equivalence characterization of `IsKupischSeq`. -/
 @[grind =] theorem isKupischSeq_iff {n : ℕ} {c : Fin n → ℕ} :
     IsKupischSeq c ↔ (∀ i : Fin n, 1 ≤ c i ∧ c i ≤ n - i.1) ∧
@@ -97,9 +98,11 @@ namespace IsKupischSeq
 
 /-- Every entry of a Kupisch sequence is at least `1`. -/
 theorem one_le {n : ℕ} {c : Fin n → ℕ} (hc : IsKupischSeq c) (i : Fin n) : 1 ≤ c i := (hc.1 i).1
+
 /-- Every entry `c i` of a Kupisch sequence is bounded above by `n - i`. -/
 theorem le_sub {n : ℕ} {c : Fin n → ℕ} (hc : IsKupischSeq c) (i : Fin n) : c i ≤ n - i.1 :=
   (hc.1 i).2
+
 /-- Adjacent step bound `c i ≤ c (i + 1) + 1` of a Kupisch sequence. -/
 theorem step_le {n : ℕ} {c : Fin n → ℕ} (hc : IsKupischSeq c) (i : Fin n) (hi : i.1 + 1 < n) :
     c i ≤ c ⟨i.1 + 1, hi⟩ + 1 := hc.2 i hi
@@ -139,6 +142,7 @@ end IsKupischSeq
 theorem isDyckAreaVec_def {n : ℕ} (a : Fin n → ℕ) :
     IsDyckAreaVec a = ((∀ i : Fin n, a i ≤ i.1) ∧
       ∀ (i : Fin n) (hi : i.1 + 1 < n), a ⟨i.1 + 1, hi⟩ ≤ a i + 1) := rfl
+
 /-- Equivalence characterization of `IsDyckAreaVec`. -/
 @[grind =] theorem isDyckAreaVec_iff {n : ℕ} {a : Fin n → ℕ} :
     IsDyckAreaVec a ↔ (∀ i : Fin n, a i ≤ i.1) ∧
@@ -154,6 +158,7 @@ namespace IsDyckAreaVec
 
 /-- Every entry `a i` of a Dyck area vector is bounded above by `i`. -/
 theorem le_index {n : ℕ} {a : Fin n → ℕ} (ha : IsDyckAreaVec a) (i : Fin n) : a i ≤ i.1 := ha.1 i
+
 /-- Adjacent step bound `a (i + 1) ≤ a i + 1` of a Dyck area vector. -/
 theorem step_le {n : ℕ} {a : Fin n → ℕ} (ha : IsDyckAreaVec a) (i : Fin n) (hi : i.1 + 1 < n) :
     a ⟨i.1 + 1, hi⟩ ≤ a i + 1 := ha.2 i hi
@@ -239,6 +244,7 @@ def nakayamaCartan (R : Type*) [Zero R] [One R] {n : ℕ} (c : Fin n → ℕ) :
 theorem nakayamaCartan_def (R : Type*) [Zero R] [One R] {n : ℕ} (c : Fin n → ℕ) :
     Matrix.nakayamaCartan R c =
       Matrix.of fun i j ↦ if i.1 ≤ j.1 ∧ j.1 < i.1 + c i then 1 else 0 := by rfl
+
 /-- Entrywise formula for `Matrix.nakayamaCartan R c`. -/
 @[simp, grind =]
 theorem nakayamaCartan_apply (R : Type*) [Zero R] [One R] {n : ℕ} (c : Fin n → ℕ) (i j : Fin n) :
@@ -255,20 +261,26 @@ namespace DyckAreaVec
 
 /-- Construct an element of `DyckAreaVec n` from a function and a proof of `IsDyckAreaVec`. -/
 @[expose] def mk {n : ℕ} (a : Fin n → ℕ) (ha : IsDyckAreaVec a) : DyckAreaVec n := ⟨a, ha⟩
+
 @[simp, grind =]
 theorem val_mk {n : ℕ} (a : Fin n → ℕ) (ha : IsDyckAreaVec a) : (mk a ha).1 = a := rfl
+
 @[simp] theorem mk_val {n : ℕ} (a : DyckAreaVec n) : mk a.1 a.2 = a := rfl
 
 /-- Two Dyck area vectors are equal if and only if all of their coordinates agree. -/
 @[ext] theorem ext {n : ℕ} {a b : DyckAreaVec n} (h : ∀ i : Fin n, a.1 i = b.1 i) : a = b :=
   Subtype.ext (funext h)
+
 /-- Underlying `IsDyckAreaVec` predicate of `a : DyckAreaVec n`. -/
 theorem isDyckAreaVec {n : ℕ} (a : DyckAreaVec n) : IsDyckAreaVec a.1 := a.2
+
 /-- Coordinate upper bound `a i ≤ i` for `a : DyckAreaVec n`. -/
 theorem le_index {n : ℕ} (a : DyckAreaVec n) (i : Fin n) : a.1 i ≤ i.1 := a.2.le_index i
+
 /-- One-step growth bound `a (i + 1) ≤ a i + 1` for `a : DyckAreaVec n`. -/
 theorem step_le {n : ℕ} (a : DyckAreaVec n) (i : Fin n) (hi : i.1 + 1 < n) :
     a.1 ⟨i.1 + 1, hi⟩ ≤ a.1 i + 1 := a.2.step_le i hi
+
 /-- Every nonempty Dyck area vector starts with `a 0 = 0`. -/
 @[simp, grind =] theorem val_zero {n : ℕ} (a : DyckAreaVec (n + 1)) : a.1 0 = 0 :=
   (isDyckAreaVec_succ_iff.mp a.2).1
@@ -299,8 +311,10 @@ instance instDistribLattice (n : ℕ) : DistribLattice (DyckAreaVec n) where
   inf_le_right _ _ _ := min_le_right _ _
   le_inf _ _ _ hca hcb i := le_min (hca i) (hcb i)
   le_sup_inf _ _ _ _ := le_sup_inf (α := ℕ)
+
 /-- Componentwise inequality characterization on `DyckAreaVec n`. -/
 theorem le_def {n : ℕ} {a b : DyckAreaVec n} : a ≤ b ↔ ∀ i : Fin n, a.1 i ≤ b.1 i := Iff.rfl
+
 /-- Strict componentwise inequality characterization on `DyckAreaVec n`. -/
 theorem lt_iff {n : ℕ} {a b : DyckAreaVec n} :
     a < b ↔ (∀ i : Fin n, a.1 i ≤ b.1 i) ∧ ∃ i : Fin n, a.1 i < b.1 i := by
@@ -318,11 +332,15 @@ instance instBoundedOrder (n : ℕ) : BoundedOrder (DyckAreaVec n) where
   bot_le _ _ := Nat.zero_le _
   top := mk (fun i ↦ i.1) ⟨fun _ ↦ le_rfl, fun _ _ ↦ le_rfl⟩
   le_top a i := a.le_index i
+
 @[simp, grind =] theorem val_sup {n : ℕ} (a b : DyckAreaVec n) (i : Fin n) :
     (a ⊔ b).1 i = max (a.1 i) (b.1 i) := rfl
+
 @[simp, grind =] theorem val_inf {n : ℕ} (a b : DyckAreaVec n) (i : Fin n) :
     (a ⊓ b).1 i = min (a.1 i) (b.1 i) := rfl
+
 @[simp, grind =] theorem val_bot {n : ℕ} (i : Fin n) : (⊥ : DyckAreaVec n).1 i = 0 := rfl
+
 @[simp, grind =] theorem val_top {n : ℕ} (i : Fin n) : (⊤ : DyckAreaVec n).1 i = i.1 := rfl
 
 /-- `DyckAreaVec 0` has a unique element (the empty vector). -/
@@ -351,22 +369,29 @@ namespace KupischSeq
 
 /-- Construct an element of `KupischSeq n` from a function and a proof of `IsKupischSeq`. -/
 @[expose] def mk {n : ℕ} (c : Fin n → ℕ) (hc : IsKupischSeq c) : KupischSeq n := ⟨c, hc⟩
+
 @[simp, grind =]
 theorem val_mk {n : ℕ} (c : Fin n → ℕ) (hc : IsKupischSeq c) : (mk c hc).1 = c := rfl
+
 @[simp] theorem mk_val {n : ℕ} (c : KupischSeq n) : mk c.1 c.2 = c := rfl
 
 /-- Two Kupisch sequences are equal if and only if all of their coordinates agree. -/
 @[ext] theorem ext {n : ℕ} {c d : KupischSeq n} (h : ∀ i : Fin n, c.1 i = d.1 i) : c = d :=
   Subtype.ext (funext h)
+
 /-- Underlying `IsKupischSeq` predicate of `c : KupischSeq n`. -/
 theorem isKupischSeq {n : ℕ} (c : KupischSeq n) : IsKupischSeq c.1 := c.2
+
 /-- Lower bound `1 ≤ c i` for `c : KupischSeq n`. -/
 theorem one_le {n : ℕ} (c : KupischSeq n) (i : Fin n) : 1 ≤ c.1 i := c.2.one_le i
+
 /-- Upper bound `c i ≤ n - i` for `c : KupischSeq n`. -/
 theorem le_sub {n : ℕ} (c : KupischSeq n) (i : Fin n) : c.1 i ≤ n - i.1 := c.2.le_sub i
+
 /-- One-step bound `c i ≤ c (i + 1) + 1` for `c : KupischSeq n`. -/
 theorem step_le {n : ℕ} (c : KupischSeq n) (i : Fin n) (hi : i.1 + 1 < n) :
     c.1 i ≤ c.1 ⟨i.1 + 1, hi⟩ + 1 := c.2.step_le i hi
+
 @[simp, grind =] theorem val_last {n : ℕ} (c : KupischSeq (n + 1)) : c.1 (Fin.last n) = 1 :=
   (isKupischSeq_succ_iff.mp c.2).1
 
@@ -396,8 +421,10 @@ instance instDistribLattice (n : ℕ) : DistribLattice (KupischSeq n) where
   inf_le_right _ _ _ := min_le_right _ _
   le_inf _ _ _ hec hed i := le_min (hec i) (hed i)
   le_sup_inf _ _ _ _ := le_sup_inf (α := ℕ)
+
 /-- Componentwise inequality characterization on `KupischSeq n`. -/
 theorem le_def {n : ℕ} {c d : KupischSeq n} : c ≤ d ↔ ∀ i : Fin n, c.1 i ≤ d.1 i := Iff.rfl
+
 /-- Strict componentwise inequality characterization on `KupischSeq n`. -/
 theorem lt_iff {n : ℕ} {c d : KupischSeq n} :
     c < d ↔ (∀ i : Fin n, c.1 i ≤ d.1 i) ∧ ∃ i : Fin n, c.1 i < d.1 i := by
@@ -415,11 +442,15 @@ instance instBoundedOrder (n : ℕ) : BoundedOrder (KupischSeq n) where
   bot_le c i := c.one_le i
   top := mk (fun i ↦ n - i.1) (IsKupischSeq.sub_val n)
   le_top c i := c.le_sub i
+
 @[simp, grind =] theorem val_sup {n : ℕ} (c d : KupischSeq n) (i : Fin n) :
     (c ⊔ d).1 i = max (c.1 i) (d.1 i) := rfl
+
 @[simp, grind =] theorem val_inf {n : ℕ} (c d : KupischSeq n) (i : Fin n) :
     (c ⊓ d).1 i = min (c.1 i) (d.1 i) := rfl
+
 @[simp, grind =] theorem val_bot {n : ℕ} (i : Fin n) : (⊥ : KupischSeq n).1 i = 1 := rfl
+
 @[simp, grind =] theorem val_top {n : ℕ} (i : Fin n) : (⊤ : KupischSeq n).1 i = n - i.1 := rfl
 
 /-- `KupischSeq 0` has a unique element (the empty sequence). -/
@@ -446,6 +477,7 @@ def cartanMatrix (R : Type*) [Zero R] [One R] {n : ℕ} (c : KupischSeq n) :
 /-- Definitional expansion of `KupischSeq.cartanMatrix`. -/
 theorem cartanMatrix_def (R : Type*) [Zero R] [One R] {n : ℕ} (c : KupischSeq n) :
     c.cartanMatrix R = Matrix.nakayamaCartan R c.1 := by rfl
+
 /-- Entrywise formula for `KupischSeq.cartanMatrix R c`. -/
 @[simp, grind =]
 theorem cartanMatrix_apply (R : Type*) [Zero R] [One R] {n : ℕ} (c : KupischSeq n) (i j : Fin n) :
@@ -471,6 +503,7 @@ theorem cartanMatrix_mul_one_transpose (R : Type*) [NonAssocSemiring R] {n : ℕ
     (c : KupischSeq n) :
     c.cartanMatrix R * (1 : Matrix (Fin n) (Fin n) R)ᵀ = c.cartanMatrix R := by
   rw [Matrix.transpose_one, Matrix.mul_one]
+
 private lemma card_row_interval {n : ℕ} (c : KupischSeq n) (i : Fin n) :
     #{j : Fin n | i.1 ≤ j.1 ∧ j.1 < i.1 + c.1 i} = c.1 i := by
   set len := c.1 i
@@ -562,8 +595,10 @@ def orderIsoKupischSeq (n : ℕ) : DyckAreaVec n ≃o KupischSeq n where
   map_rel_iff' {a b} :=
     ⟨fun h i ↦ by have hi : a.1 i.rev.rev + 1 ≤ b.1 i.rev.rev + 1 := h i.rev; simpa using hi,
       fun h i ↦ Nat.add_le_add_right (h (Fin.rev i)) 1⟩
+
 @[simp, grind =] theorem val_orderIsoKupischSeq_apply {n : ℕ} (a : DyckAreaVec n) (i : Fin n) :
     (orderIsoKupischSeq n a).1 i = a.1 (Fin.rev i) + 1 := by rfl
+
 @[simp, grind =] theorem val_orderIsoKupischSeq_symm_apply {n : ℕ} (c : KupischSeq n) (i : Fin n) :
     ((orderIsoKupischSeq n).symm c).1 i = c.1 (Fin.rev i) - 1 := by rfl
 
@@ -584,11 +619,15 @@ def cast {m n : ℕ} (h : m = n) : DyckAreaVec m ≃o DyckAreaVec n where
   map_rel_iff' {a b} :=
     ⟨fun hle i ↦ by have hi := hle (i.cast h); simpa using (hi : a.1 _ ≤ b.1 _),
       fun hle i ↦ hle (i.cast h.symm)⟩
+
 @[simp, grind =] theorem val_cast_apply {m n : ℕ} (h : m = n) (a : DyckAreaVec m) (i : Fin n) :
     (cast h a).1 i = a.1 (i.cast h.symm) := by rfl
+
 @[simp, grind =] theorem cast_symm {m n : ℕ} (h : m = n) :
     (DyckAreaVec.cast h).symm = DyckAreaVec.cast h.symm := by rfl
+
 @[simp] theorem cast_refl (n : ℕ) (a : DyckAreaVec n) : cast rfl a = a := ext fun _ ↦ rfl
+
 @[simp] theorem cast_trans {k m n : ℕ} (h₁ : k = m) (h₂ : m = n) (a : DyckAreaVec k) :
     cast h₂ (cast h₁ a) = cast (h₁.trans h₂) a := ext fun _ ↦ rfl
 
@@ -597,11 +636,13 @@ def graftFn {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m) (idx : Fin (k + 
   if h0 : idx.1 = 0 then 0
   else if hk : idx.1 ≤ k then u.1 ⟨idx.1 - 1, by omega⟩ + 1
   else v.1 ⟨idx.1 - (k + 1), by omega⟩
+
 private lemma graftFn_of_le {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     {idx : Fin (k + 1 + m)} (h1 : 1 ≤ idx.1) (hk : idx.1 ≤ k) :
     graftFn u v idx = u.1 ⟨idx.1 - 1, by omega⟩ + 1 := by
   have hne : idx.1 ≠ 0 := by omega
   simp [graftFn, hne, hk]
+
 private lemma graftFn_of_gt {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     {idx : Fin (k + 1 + m)} (hk : k + 1 ≤ idx.1) :
     graftFn u v idx = v.1 ⟨idx.1 - (k + 1), by omega⟩ := by
@@ -659,23 +700,29 @@ theorem val_graft_def {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m) (idx :
     (graft u v).1 idx = if h0 : idx.1 = 0 then 0
       else if hk : idx.1 ≤ k then u.1 ⟨idx.1 - 1, by omega⟩ + 1
       else v.1 ⟨idx.1 - (k + 1), by omega⟩ := by rfl
+
 @[simp, grind =] theorem val_graft_zero {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m) :
     (graft u v).1 0 = 0 := by rfl
+
 @[grind =] theorem val_graft_zero_fin {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     (h0 : 0 < k + 1 + m) : (graft u v).1 ⟨0, h0⟩ = 0 := by rfl
+
 @[simp, grind =] theorem val_graft_left {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     (i : Fin k) : (graft u v).1 ⟨i.1 + 1, by omega⟩ = u.1 i + 1 := by
   change graftFn u v ⟨i.1 + 1, by omega⟩ = u.1 i + 1
   rw [graftFn_of_le u v (by dsimp only; omega) (by dsimp only; omega)]; congr 2
+
 @[simp, grind =] theorem val_graft_right {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     (j : Fin m) : (graft u v).1 ⟨k + 1 + j.1, by omega⟩ = v.1 j := by
   change graftFn u v ⟨k + 1 + j.1, by omega⟩ = v.1 j
   rw [graftFn_of_gt u v (by dsimp only; omega)]
   exact congrArg v.1 (Fin.ext (by change k + 1 + j.1 - (k + 1) = j.1; omega))
+
 /-- Evaluation of `graft u v` on the left-subtree range `1 ≤ idx ≤ k`. -/
 theorem val_graft_of_le {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     {idx : Fin (k + 1 + m)} (h1 : 1 ≤ idx.1) (hk : idx.1 ≤ k) :
     (graft u v).1 idx = u.1 ⟨idx.1 - 1, by omega⟩ + 1 := graftFn_of_le u v h1 hk
+
 /-- Evaluation of `graft u v` on the right-subtree range `k + 1 ≤ idx`. -/
 theorem val_graft_of_gt {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
     {idx : Fin (k + 1 + m)} (hk : k + 1 ≤ idx.1) :
@@ -704,6 +751,7 @@ theorem one_le_graft_of_le {k m : ℕ} (u : DyckAreaVec k) (v : DyckAreaVec m)
       exact Nat.add_le_add_right (hu ⟨idx.1 - 1, by omega⟩) 1
     · rw [val_graft_of_gt u v (by omega), val_graft_of_gt u' v' (by omega)]
       exact hv ⟨idx.1 - (k + 1), by omega⟩
+
 /-- Injectivity of `DyckAreaVec.graft` at fixed subtree sizes `k, m`. -/
 theorem graft_inj {k m : ℕ} {u u' : DyckAreaVec k} {v v' : DyckAreaVec m} :
     graft u v = graft u' v' ↔ u = u' ∧ v = v' := by
@@ -732,6 +780,7 @@ def splitSize {n : ℕ} (a : DyckAreaVec (n + 1)) : Fin (n + 1) :=
   if hS : (posZeros a).Nonempty then
     ⟨((posZeros a).min' hS).1 - 1, by have := ((posZeros a).min' hS).2; omega⟩
   else ⟨n, Nat.lt_succ_self n⟩
+
 /-- Every positive index up to `splitSize a` has entry at least `1`. -/
 theorem one_le_of_le_splitSize {n : ℕ} (a : DyckAreaVec (n + 1)) {j : Fin (n + 1)}
     (h1 : 1 ≤ j.1) (hj : j.1 ≤ (splitSize a).1) : 1 ≤ a.1 j := by
@@ -743,6 +792,7 @@ theorem one_le_of_le_splitSize {n : ℕ} (a : DyckAreaVec (n + 1)) {j : Fin (n +
     (Finset.mem_filter.mp (Finset.min'_mem _ hS)).2.1
   have hsp : (splitSize a).1 = ((posZeros a).min' hS).1 - 1 := by simp [splitSize, hS]
   omega
+
 /-- When `splitSize a < n`, the entry at `splitSize a + 1` vanishes. -/
 theorem val_splitSize_succ_eq_zero {n : ℕ} (a : DyckAreaVec (n + 1))
     (hlt : (splitSize a).1 < n) : a.1 ⟨(splitSize a).1 + 1, by omega⟩ = 0 := by
@@ -801,9 +851,11 @@ theorem isDyckAreaVec_splitRight {n : ℕ} (a : DyckAreaVec (n + 1)) :
 def splitRight {n : ℕ} (a : DyckAreaVec (n + 1)) : DyckAreaVec (n - (splitSize a).1) :=
   mk (fun s ↦ a.1 ⟨(splitSize a).1 + 1 + s.1, by have := s.2; have := (splitSize a).2; omega⟩)
     (isDyckAreaVec_splitRight a)
+
 @[simp, grind =] theorem val_splitLeft {n : ℕ} (a : DyckAreaVec (n + 1))
     (r : Fin (splitSize a).1) :
     (splitLeft a).1 r = a.1 ⟨r.1 + 1, by have := r.2; have := (splitSize a).2; omega⟩ - 1 := by rfl
+
 @[simp, grind =] theorem val_splitRight {n : ℕ} (a : DyckAreaVec (n + 1))
     (s : Fin (n - (splitSize a).1)) : (splitRight a).1 s =
       a.1 ⟨(splitSize a).1 + 1 + s.1, by have := s.2; have := (splitSize a).2; omega⟩ := by rfl
@@ -811,6 +863,7 @@ def splitRight {n : ℕ} (a : DyckAreaVec (n + 1)) : DyckAreaVec (n - (splitSize
 /-- Arithmetic identity `k + 1 + (n - k) = n + 1` for `k : Fin (n + 1)`. -/
 theorem graft_length_eq (n : ℕ) (k : Fin (n + 1)) : k.1 + 1 + (n - k.1) = n + 1 := by
   have := k.2; omega
+
 /-- Grafting `splitLeft a` and `splitRight a` reconstructs `a`. -/
 theorem splitRight_inv {n : ℕ} (a : DyckAreaVec (n + 1)) :
     cast (graft_length_eq n (splitSize a)) (graft (splitLeft a) (splitRight a)) = a :=
@@ -832,6 +885,7 @@ theorem splitRight_inv {n : ℕ} (a : DyckAreaVec (n + 1)) :
       · rw [val_graft_of_gt (splitLeft a) (splitRight a) (idx := idx') (by omega), val_splitRight]
         exact congrArg a.1 (Fin.ext (by
           change (splitSize a).1 + 1 + (idx.1 - ((splitSize a).1 + 1)) = idx.1; omega))
+
 private lemma cast_graft_inj_fst {n : ℕ} {k₁ k₂ : Fin (n + 1)}
     {u₁ : DyckAreaVec k₁.1} {v₁ : DyckAreaVec (n - k₁.1)}
     {u₂ : DyckAreaVec k₂.1} {v₂ : DyckAreaVec (n - k₂.1)}
@@ -847,6 +901,7 @@ private lemma cast_graft_inj_fst {n : ℕ} {k₁ k₂ : Fin (n + 1)}
   have hj2 : 1 ≤ (graft u₂ v₂).1 (j.cast (graft_length_eq n k₂).symm) :=
     one_le_graft_of_le u₂ v₂ (by change 1 ≤ k₁.1 + 1; omega) (by change k₁.1 + 1 ≤ k₂.1; omega)
   change (graft u₁ v₁).1 (j.cast (graft_length_eq n k₁).symm) = 0 at hj1; omega
+
 /-- Injectivity of casted `graft` on dependent `(k, u, v)` triples. -/
 theorem cast_graft_eq_sigma {n : ℕ} {p q : Σ k : Fin (n + 1),
     DyckAreaVec k.1 × DyckAreaVec (n - k.1)}
@@ -863,11 +918,14 @@ def splitEquiv (n : ℕ) :
   invFun a := ⟨splitSize a, splitLeft a, splitRight a⟩
   left_inv _ := cast_graft_eq_sigma (splitRight_inv _)
   right_inv := splitRight_inv
+
 @[simp, grind =] theorem splitEquiv_apply {n : ℕ} (k : Fin (n + 1))
     (u : DyckAreaVec k.1) (v : DyckAreaVec (n - k.1)) :
     splitEquiv n ⟨k, u, v⟩ = cast (graft_length_eq n k) (graft u v) := by rfl
+
 @[simp, grind =] theorem splitEquiv_symm_apply {n : ℕ} (a : DyckAreaVec (n + 1)) :
     (splitEquiv n).symm a = ⟨splitSize a, splitLeft a, splitRight a⟩ := by rfl
+
 @[simp] theorem splitSize_cast_graft {n : ℕ} (k : Fin (n + 1))
     (u : DyckAreaVec k.1) (v : DyckAreaVec (n - k.1)) :
     splitSize (cast (graft_length_eq n k) (graft u v)) = k :=
@@ -889,7 +947,9 @@ def toDyckAreaVec : (t : BinaryTree Unit) → DyckAreaVec t.numNodes
   | .nil => ⊥
   | .node _ l r => DyckAreaVec.cast (by simp [BinaryTree.numNodes, Nat.add_right_comm])
       (DyckAreaVec.graft (toDyckAreaVec l) (toDyckAreaVec r))
+
 @[simp, grind =] theorem toDyckAreaVec_nil : toDyckAreaVec .nil = ⊥ := by rfl
+
 @[simp, grind =] theorem toDyckAreaVec_node (l r : BinaryTree Unit) :
     toDyckAreaVec (l △ r) = DyckAreaVec.cast (by simp [BinaryTree.numNodes, Nat.add_right_comm])
       (DyckAreaVec.graft (toDyckAreaVec l) (toDyckAreaVec r)) := by rfl
@@ -916,6 +976,7 @@ def treesSuccEquiv (n : ℕ) :
     rintro ⟨_ | ⟨⟨⟩, l, r⟩, ht⟩
     · simp at ht
     · rfl
+
 @[simp] theorem treesSuccEquiv_symm_node {n : ℕ} (l r : BinaryTree Unit)
     (ht : l △ r ∈ BinaryTree.treesOfNumNodesEq (n + 1)) :
     (treesSuccEquiv n).symm ⟨l △ r, ht⟩ =
@@ -940,6 +1001,7 @@ def treesEquivDyckAreaVec : (n : ℕ) → BinaryTree.treesOfNumNodesEq n ≃ Dyc
         Equiv.prodCongr (treesEquivDyckAreaVec k.1)
           (treesEquivDyckAreaVec (n - k.1))).trans (DyckAreaVec.splitEquiv n)
 termination_by n => n
+
 @[simp, grind =] theorem treesEquivDyckAreaVec_apply {n : ℕ} (t : BinaryTree.treesOfNumNodesEq n) :
     treesEquivDyckAreaVec n t =
       DyckAreaVec.cast (BinaryTree.mem_treesOfNumNodesEq.mp t.2) (toDyckAreaVec t.1) := by
@@ -965,9 +1027,11 @@ termination_by n => n
 /-- Explicit bijection between `n`-node rooted binary trees and `KupischSeq n`. -/
 def treesEquivKupischSeq (n : ℕ) : BinaryTree.treesOfNumNodesEq n ≃ KupischSeq n :=
   (treesEquivDyckAreaVec n).trans (DyckAreaVec.orderIsoKupischSeq n).toEquiv
+
 @[simp, grind =] theorem treesEquivKupischSeq_apply {n : ℕ} (t : BinaryTree.treesOfNumNodesEq n) :
     treesEquivKupischSeq n t =
       DyckAreaVec.orderIsoKupischSeq n (treesEquivDyckAreaVec n t) := by rfl
+
 @[simp, grind =] theorem treesEquivKupischSeq_symm_apply {n : ℕ} (c : KupischSeq n) :
     (treesEquivKupischSeq n).symm c =
       (treesEquivDyckAreaVec n).symm ((DyckAreaVec.orderIsoKupischSeq n).symm c) := by rfl
@@ -979,9 +1043,11 @@ namespace DyckWord
 /-- Explicit bijection between Dyck words of semilength `n` and `DyckAreaVec n`. -/
 def equivDyckAreaVec (n : ℕ) : {p : DyckWord // p.semilength = n} ≃ DyckAreaVec n :=
   (DyckWord.equivTreesOfNumNodesEq n).trans (BinaryTree.treesEquivDyckAreaVec n)
+
 @[simp, grind =] theorem equivDyckAreaVec_apply {n : ℕ} (p : {p : DyckWord // p.semilength = n}) :
     equivDyckAreaVec n p =
       BinaryTree.treesEquivDyckAreaVec n (DyckWord.equivTreesOfNumNodesEq n p) := by rfl
+
 @[simp, grind =] theorem equivDyckAreaVec_symm_apply {n : ℕ} (a : DyckAreaVec n) :
     (equivDyckAreaVec n).symm a =
       (DyckWord.equivTreesOfNumNodesEq n).symm ((BinaryTree.treesEquivDyckAreaVec n).symm a) := by
@@ -990,8 +1056,10 @@ def equivDyckAreaVec (n : ℕ) : {p : DyckWord // p.semilength = n} ≃ DyckArea
 /-- Explicit bijection between Dyck words of semilength `n` and `KupischSeq n`. -/
 def equivKupischSeq (n : ℕ) : {p : DyckWord // p.semilength = n} ≃ KupischSeq n :=
   (equivDyckAreaVec n).trans (DyckAreaVec.orderIsoKupischSeq n).toEquiv
+
 @[simp, grind =] theorem equivKupischSeq_apply {n : ℕ} (p : {p : DyckWord // p.semilength = n}) :
     equivKupischSeq n p = DyckAreaVec.orderIsoKupischSeq n (equivDyckAreaVec n p) := by rfl
+
 @[simp, grind =] theorem equivKupischSeq_symm_apply {n : ℕ} (c : KupischSeq n) :
     (equivKupischSeq n).symm c =
       (equivDyckAreaVec n).symm ((DyckAreaVec.orderIsoKupischSeq n).symm c) := by rfl

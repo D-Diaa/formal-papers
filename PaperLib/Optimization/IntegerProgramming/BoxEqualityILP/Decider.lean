@@ -202,7 +202,9 @@ private lemma cslib_matrixDet {k r powK : α → ℕ}
 /-! ### Section 1: Stage-1 FPT Parameter Extraction and Bound Expansion -/
 
 private abbrev Stage1a := List ℤ × (ℕ × ℕ)
+
 private abbrev BoundsTuple := (ℕ × ℕ) × (ℕ × ℕ × ℕ)
+
 private abbrev BoxMid := Stage1a × BoundsTuple
 
 private def encStage1a : Stage1a → List (Bool ⊕ (Unit ⊕ Unit)) :=
@@ -470,54 +472,79 @@ private def cslibCand : Cand ↪ List Bool :=
   encPair (encPair (encPair cslibBoxMid encUnary) (encPair encUnary encUnary)) encUnary
 
 private def candW (c : Cand) : BoxMid := c.fst.fst.fst
+
 private def candK (c : Cand) : ℕ := effK (candW c)
+
 private def candD (c : Cand) : ℕ := (candW c).fst.snd.snd
+
 private def candR (c : Cand) : ℕ := min c.fst.fst.snd (min (candK c) (candD c))
+
 private def candB (c : Cand) : ℕ := (candW c).snd.snd.snd.fst
+
 private def candZs (c : Cand) : List ℤ := (candW c).fst.fst
+
 private def candRow (c : Cand) (p : ℕ) : ℕ := tupleDigit (candK c + 1) c.fst.snd.fst p
+
 private def candCol (c : Cand) (q : ℕ) : ℕ := tupleDigit (candD c + 1) c.fst.snd.snd q
+
 private def candEps (c : Cand) (j : ℕ) : Bool := decide (tupleDigit 2 c.snd j = 1)
+
 private def candA (c : Cand) (i j : ℕ) : ℤ := (candZs c).getD (2 + i * (1 + candD c) + 1 + j) 0
+
 private def candBVec (c : Cand) (i : ℕ) : ℤ := (candZs c).getD (2 + i * (1 + candD c)) 0
+
 private def candLb (c : Cand) (j : ℕ) : ℤ := (candZs c).getD (2 + candK c * (1 + candD c) + j) 0
+
 private def candUb (c : Cand) (j : ℕ) : ℤ :=
   (candZs c).getD (2 + candK c * (1 + candD c) + candD c + j) 0
+
 private def candBdry (c : Cand) (j : ℕ) : ℤ := if candEps c j then candUb c j else candLb c j
+
 private def candIsHitCol (c : Cand) (j : ℕ) : Bool :=
   (List.range (candR c)).any fun q ↦ decide (candCol c q = j)
+
 private def candHitIdx (c : Cand) (j : ℕ) : ℕ :=
   ((List.range (candR c)).find? fun q ↦ decide (candCol c q = j)).getD 0
+
 private def candSubMat (c : Cand) : Matrix (Fin (candR c)) (Fin (candR c)) ℤ :=
   Matrix.of fun p q ↦ candA c (candRow c p.val) (candCol c q.val)
+
 private def candRhs (c : Cand) (p : ℕ) : ℤ :=
   candBVec c (candRow c p) -
     ∑ j ∈ Finset.range (candD c),
       if candIsHitCol c j then 0 else candA c (candRow c p) j * candBdry c j
+
 private def candSubMatUpd (c : Cand) (q0 : ℕ) : Matrix (Fin (candR c)) (Fin (candR c)) ℤ :=
   Matrix.of fun p q ↦
     if q.val = q0 then candRhs c p.val else candA c (candRow c p.val) (candCol c q.val)
+
 private def candDenom (c : Cand) : ℤ := (candSubMat c).det
+
 private def candUpdDet (c : Cand) (q0 : ℕ) : ℤ := (candSubMatUpd c q0).det
+
 private def candVCoord (c : Cand) (j : ℕ) : ℤ :=
   let D := candDenom c
   let vRaw := if candIsHitCol c j then candUpdDet c (candHitIdx c j) else D * candBdry c j
   if D < 0 then -vRaw else vRaw
+
 private def candZCoord (c : Cand) (boxIdx j : ℕ) : ℤ :=
   Int.tdiv (candVCoord c j) (candDenom c).natAbs +
     ((tupleDigit (2 * candB c + 1) boxIdx j : ℤ) - (candB c : ℤ))
+
 private def candCheckValidBasis (c : Cand) : Bool :=
   (List.range (candR c)).all (fun p ↦ decide (candRow c p < candK c)) &&
     (List.range (candR c)).all (fun q ↦ decide (candCol c q < candD c)) &&
     (List.range (candR c)).all (fun q₁ ↦ (List.range (candR c)).all (fun q₂ ↦
       decide (q₁ = q₂) || decide (candCol c q₁ ≠ candCol c q₂))) &&
     !decide (candDenom c = 0)
+
 private def candCheckIntSol (c : Cand) (boxIdx : ℕ) : Bool :=
   (List.range (candK c)).all (fun i ↦
     decide (∑ j ∈ Finset.range (candD c), candA c i j * candZCoord c boxIdx j = candBVec c i)) &&
     (List.range (candD c)).all (fun j ↦
       decide (candLb c j ≤ candZCoord c boxIdx j) &&
         decide (candZCoord c boxIdx j ≤ candUb c j))
+
 private def mkCand (w : BoxMid) (r rows cols eps : ℕ) : Cand := (((w, r), (rows, cols)), eps)
 
 private def stage2Decider (w : BoxMid) : Bool :=
@@ -532,68 +559,89 @@ private def stage2Decider (w : BoxMid) : Bool :=
 private lemma mt_effK_base : MT effK cslibBoxMid encUnary := by
   change MT (fun w : BoxMid ↦ effK w) (encPair cslibStage1a cslibBounds) encUnary
   dsimp only [effK]; fun_prop
+
 private lemma mt_effPowK_base : MT effPowK cslibBoxMid encUnary := by
   change MT (fun w : BoxMid ↦ effPowK w) (encPair cslibStage1a cslibBounds) encUnary
   dsimp only [effPowK]; fun_prop
+
 @[local fun_prop] private lemma mt_effK {f : α → BoxMid} (hf : MT f enc cslibBoxMid) :
     MT (fun a ↦ effK (f a)) enc encUnary := mt_effK_base.comp hf
+
 @[local fun_prop] private lemma mt_effPowK {f : α → BoxMid} (hf : MT f enc cslibBoxMid) :
     MT (fun a ↦ effPowK (f a)) enc encUnary := mt_effPowK_base.comp hf
+
 @[local fun_prop] private lemma mt_mkCand {fw : α → BoxMid} {fr frows fcols feps : α → ℕ}
     (hw : MT fw enc cslibBoxMid) (hr : MT fr enc encUnary) (hrows : MT frows enc encUnary)
     (hcols : MT fcols enc encUnary) (heps : MT feps enc encUnary) :
     MT (fun a ↦ mkCand (fw a) (fr a) (frows a) (fcols a) (feps a)) enc cslibCand :=
   ((hw.prod hr).prod (hrows.prod hcols)).prod heps
+
 @[local fun_prop] private lemma mt_candW {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candW (f a)) enc cslibBoxMid := ((fst _ _).fst'.fst').comp hf
+
 @[local fun_prop] private lemma mt_candK {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candK (f a)) enc encUnary := mt_effK (mt_candW hf)
+
 @[local fun_prop] private lemma mt_candD {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candD (f a)) enc encUnary :=
   ((fst cslibStage1a cslibBounds).snd'.snd').comp (mt_candW hf)
+
 @[local fun_prop] private lemma mt_candR {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candR (f a)) enc encUnary :=
   unary_min.comp
     ((((fst _ _).fst'.snd').comp hf).prod (unary_min.comp ((mt_candK hf).prod (mt_candD hf))))
+
 @[local fun_prop] private lemma mt_candB {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candB (f a)) enc encUnary :=
   ((snd cslibStage1a cslibBounds).snd'.snd'.fst').comp (mt_candW hf)
+
 @[local fun_prop] private lemma mt_candZs {f : α → Cand} (hf : MT f enc cslibCand) :
     MT (fun a ↦ candZs (f a)) enc (encList encIntBin) :=
   ((fst cslibStage1a cslibBounds).fst').comp (mt_candW hf)
+
 @[local fun_prop] private lemma mt_candRow {fc : α → Cand} {fp : α → ℕ}
     (hc : MT fc enc cslibCand) (hp : MT fp enc encUnary) :
     MT (fun a ↦ candRow (fc a) (fp a)) enc encUnary :=
   cslib_tupleDigit_comp (by fun_prop) (((fst _ _).snd'.fst').comp hc) hp
+
 @[local fun_prop] private lemma mt_candCol {fc : α → Cand} {fq : α → ℕ}
     (hc : MT fc enc cslibCand) (hq : MT fq enc encUnary) :
     MT (fun a ↦ candCol (fc a) (fq a)) enc encUnary :=
   cslib_tupleDigit_comp (by fun_prop) (((fst _ _).snd'.snd').comp hc) hq
+
 @[local fun_prop] private lemma mt_candEps {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candEps (fc a) (fj a)) enc encBool :=
   cslib_unary_eq (cslib_tupleDigit_comp (.const 2) ((snd _ _).comp hc) hj) (.const 1)
+
 @[local fun_prop] private lemma mt_candA {fc : α → Cand} {fi fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hi : MT fi enc encUnary) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candA (fc a) (fi a) (fj a)) enc encIntBin := by dsimp only [candA]; fun_prop
+
 @[local fun_prop] private lemma mt_candBVec {fc : α → Cand} {fi : α → ℕ}
     (hc : MT fc enc cslibCand) (hi : MT fi enc encUnary) :
     MT (fun a ↦ candBVec (fc a) (fi a)) enc encIntBin := by dsimp only [candBVec]; fun_prop
+
 @[local fun_prop] private lemma mt_candLb {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candLb (fc a) (fj a)) enc encIntBin := by dsimp only [candLb]; fun_prop
+
 @[local fun_prop] private lemma mt_candUb {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candUb (fc a) (fj a)) enc encIntBin := by dsimp only [candUb]; fun_prop
+
 @[local fun_prop] private lemma mt_candBdry {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candBdry (fc a) (fj a)) enc encIntBin := by dsimp only [candBdry]; fun_prop
+
 @[local fun_prop] private lemma mt_candIsHitCol {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candIsHitCol (fc a) (fj a)) enc encBool := by dsimp only [candIsHitCol]; fun_prop
+
 @[local fun_prop] private lemma mt_candHitIdx {fc : α → Cand} {fj : α → ℕ}
     (hc : MT fc enc cslibCand) (hj : MT fj enc encUnary) :
     MT (fun a ↦ candHitIdx (fc a) (fj a)) enc encUnary := by dsimp only [candHitIdx]; fun_prop
+
 @[local fun_prop] private lemma mt_candRhs {fc : α → Cand} {fp : α → ℕ}
     (hc : MT fc enc cslibCand) (hp : MT fp enc encUnary) :
     MT (fun a ↦ candRhs (fc a) (fp a)) enc encIntBin := by dsimp only [candRhs]; fun_prop

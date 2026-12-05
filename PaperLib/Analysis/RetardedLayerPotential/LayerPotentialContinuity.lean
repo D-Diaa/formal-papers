@@ -42,6 +42,7 @@ open scoped ContDiff ENNReal NNReal RealInnerProductSpace
 namespace RetardedLayerPotential
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
 
 /-- Every function continuous on the frontier of a nonempty bounded Lipschitz domain `D ⊂ ℝ³` into

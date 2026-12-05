@@ -285,11 +285,17 @@ instance instAddCommGroup : AddCommGroup (OneParamSubgroup G) where
     rw [zpow_negSucc, zpow_natCast]
 
 @[simp, grind =] theorem zero_apply (t : ℝ) : (0 : OneParamSubgroup G) t = 1 := rfl
+
 @[simp, grind =] theorem add_apply (a b : OneParamSubgroup G) (t : ℝ) : (a + b) t = a t * b t := rfl
+
 @[simp, grind =] theorem neg_apply (a : OneParamSubgroup G) (t : ℝ) : (-a) t = (a t)⁻¹ := rfl
+
 @[simp, grind =] theorem sub_apply (a b : OneParamSubgroup G) (t : ℝ) : (a - b) t = a t / b t := rfl
+
 @[simp] theorem toHom_zero : (0 : OneParamSubgroup G).toHom = 1 := rfl
+
 @[simp] theorem toHom_add (a b : OneParamSubgroup G) : (a + b).toHom = a.toHom * b.toHom := rfl
+
 @[simp] theorem toHom_neg (a : OneParamSubgroup G) : (-a).toHom = a.toHom⁻¹ := rfl
 
 /-- Real vector space structure on `OneParamSubgroup G` for a commutative topological group `G`. -/

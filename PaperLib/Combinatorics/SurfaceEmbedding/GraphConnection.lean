@@ -63,8 +63,10 @@ variable {U : Type*} {D : SimpleGraph U} {H : Type*} [Group H]
 /-- A map `Υ : D.Dart → H` is a *graph connection* if `Υ d.symm = (Υ d)⁻¹` for every dart `d`. -/
 def IsGraphConnection (D : SimpleGraph U) (Υ : D.Dart → H) : Prop :=
   ∀ d : D.Dart, Υ d.symm = (Υ d)⁻¹
+
 theorem isGraphConnection_def (D : SimpleGraph U) (Υ : D.Dart → H) :
     IsGraphConnection D Υ = (∀ d : D.Dart, Υ d.symm = (Υ d)⁻¹) := by rfl
+
 theorem isGraphConnection_iff (D : SimpleGraph U) (Υ : D.Dart → H) :
     IsGraphConnection D Υ ↔ ∀ d : D.Dart, Υ d.symm = (Υ d)⁻¹ := Iff.rfl
 
@@ -72,13 +74,17 @@ theorem isGraphConnection_iff (D : SimpleGraph U) (Υ : D.Dart → H) :
 def walkHolonomy (Υ : D.Dart → H) : ∀ {a b : U}, D.Walk a b → H
   | _, _, .nil => 1
   | _, _, .cons h p => Υ ⟨(_, _), h⟩ * walkHolonomy Υ p
+
 @[simp, grind =] theorem walkHolonomy_nil (Υ : D.Dart → H) (a : U) :
     walkHolonomy Υ (Walk.nil : D.Walk a a) = 1 := by rfl
+
 @[simp, grind =] theorem walkHolonomy_cons (Υ : D.Dart → H) {a b c : U} (h : D.Adj a b)
     (p : D.Walk b c) : walkHolonomy Υ (Walk.cons h p) = Υ ⟨(a, b), h⟩ * walkHolonomy Υ p := by rfl
+
 @[simp] theorem walkHolonomy_copy (Υ : D.Dart → H) {a b a' b' : U} (p : D.Walk a b)
     (ha : a = a') (hb : b = b') : walkHolonomy Υ (p.copy ha hb) = walkHolonomy Υ p := by
   subst ha; subst hb; rfl
+
 @[simp, grind =] theorem walkHolonomy_append (Υ : D.Dart → H) {a b c : U} (p : D.Walk a b)
     (q : D.Walk b c) : walkHolonomy Υ (p.append q) = walkHolonomy Υ p * walkHolonomy Υ q := by
   induction p with | nil => simp | cons _ _ ih => simp [ih, mul_assoc]
@@ -107,8 +113,10 @@ theorem walkHolonomy_reverse {Υ : D.Dart → H} (hΥ : IsGraphConnection D Υ)
 /-- Gauge transformation `gaugeTransform g Υ d = g d.fst * Υ d * (g d.snd)⁻¹`. -/
 def gaugeTransform (g : U → H) (Υ : D.Dart → H) : D.Dart → H :=
   fun d ↦ g d.fst * Υ d * (g d.snd)⁻¹
+
 theorem gaugeTransform_def (g : U → H) (Υ : D.Dart → H) :
     gaugeTransform g Υ = fun d ↦ g d.fst * Υ d * (g d.snd)⁻¹ := by rfl
+
 @[simp, grind =] theorem gaugeTransform_apply (g : U → H) (Υ : D.Dart → H) (d : D.Dart) :
     gaugeTransform g Υ d = g d.fst * Υ d * (g d.snd)⁻¹ := by rfl
 
@@ -136,8 +144,10 @@ theorem walkHolonomy_gaugeTransform_closed_eq_one_iff (g : U → H) (Υ : D.Dart
 /-- A graph connection `Υ : D.Dart → H` is *flat* if every closed walk has trivial holonomy. -/
 def IsFlatConnection (D : SimpleGraph U) (Υ : D.Dart → H) : Prop :=
   IsGraphConnection D Υ ∧ ∀ {a : U} (p : D.Walk a a), walkHolonomy Υ p = 1
+
 theorem isFlatConnection_def (D : SimpleGraph U) (Υ : D.Dart → H) : IsFlatConnection D Υ =
     (IsGraphConnection D Υ ∧ ∀ {a : U} (p : D.Walk a a), walkHolonomy Υ p = 1) := by rfl
+
 theorem isFlatConnection_iff (D : SimpleGraph U) (Υ : D.Dart → H) :
     IsFlatConnection D Υ ↔
       IsGraphConnection D Υ ∧ ∀ {a : U} (p : D.Walk a a), walkHolonomy Υ p = 1 := Iff.rfl

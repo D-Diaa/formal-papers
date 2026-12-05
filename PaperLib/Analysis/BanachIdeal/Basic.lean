@@ -365,14 +365,18 @@ theorem Carrier.toContinuousLinearMap_injective :
   ext T; exact ⟨fun ⟨S, hS⟩ ↦ hS ▸ S.mem_component, fun hT ↦ ⟨⟨T, hT⟩, rfl⟩⟩
 
 instance : Zero (N.Carrier E F) := ⟨⟨0, N.zero_mem⟩⟩
+
 instance : Add (N.Carrier E F) :=
   ⟨fun S T ↦ ⟨S.toContinuousLinearMap + T.toContinuousLinearMap,
     N.add_mem S.mem_component T.mem_component⟩⟩
+
 instance : Neg (N.Carrier E F) :=
   ⟨fun T ↦ ⟨-T.toContinuousLinearMap, N.neg_mem T.mem_component⟩⟩
+
 instance : Sub (N.Carrier E F) :=
   ⟨fun S T ↦ ⟨S.toContinuousLinearMap - T.toContinuousLinearMap,
     N.sub_mem S.mem_component T.mem_component⟩⟩
+
 instance {R : Type*} [SMul R ℂ] [SMul R (E →L[ℂ] F)] [IsScalarTower R ℂ (E →L[ℂ] F)] :
     SMul R (N.Carrier E F) :=
   ⟨fun c T ↦ ⟨c • T.toContinuousLinearMap,
@@ -380,12 +384,16 @@ instance {R : Type*} [SMul R ℂ] [SMul R (E →L[ℂ] F)] [IsScalarTower R ℂ 
 
 @[simp] theorem Carrier.toContinuousLinearMap_zero :
     (0 : N.Carrier E F).toContinuousLinearMap = 0 := rfl
+
 @[simp] theorem Carrier.toContinuousLinearMap_add (S T : N.Carrier E F) :
     (S + T).toContinuousLinearMap = S.toContinuousLinearMap + T.toContinuousLinearMap := rfl
+
 @[simp] theorem Carrier.toContinuousLinearMap_neg (T : N.Carrier E F) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := rfl
+
 @[simp] theorem Carrier.toContinuousLinearMap_sub (S T : N.Carrier E F) :
     (S - T).toContinuousLinearMap = S.toContinuousLinearMap - T.toContinuousLinearMap := rfl
+
 @[simp] theorem Carrier.toContinuousLinearMap_smul {R : Type*} [SMul R ℂ] [SMul R (E →L[ℂ] F)]
     [IsScalarTower R ℂ (E →L[ℂ] F)] (c : R) (T : N.Carrier E F) :
     (c • T).toContinuousLinearMap = c • T.toContinuousLinearMap := rfl
@@ -1012,10 +1020,13 @@ def weaklyCompactBanachIdeal : BanachOperatorIdeal.{u} :=
 
 @[simp] theorem approximableBanachIdeal_toOperatorIdeal :
     approximableBanachIdeal.{u}.toOperatorIdeal = approximableIdeal.{u} := rfl
+
 @[simp] theorem compactBanachIdeal_toOperatorIdeal :
     compactBanachIdeal.{u}.toOperatorIdeal = compactIdeal.{u} := rfl
+
 @[simp] theorem separableBanachIdeal_toOperatorIdeal :
     separableBanachIdeal.{u}.toOperatorIdeal = separableIdeal.{u} := rfl
+
 @[simp] theorem weaklyCompactBanachIdeal_toOperatorIdeal :
     weaklyCompactBanachIdeal.{u}.toOperatorIdeal = weaklyCompactIdeal.{u} := rfl
 

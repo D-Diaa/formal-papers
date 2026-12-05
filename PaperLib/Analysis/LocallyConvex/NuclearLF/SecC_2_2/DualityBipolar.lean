@@ -77,11 +77,15 @@ section DualityTopCopyInstances
 variable {R₁ R₂ R E : Type*} (τ : TopologicalSpace E)
 private instance [AddCommGroup E] : AddCommGroup (DualityTopCopy τ) :=
   inferInstanceAs (AddCommGroup E)
+
 private instance [SMul R E] : SMul R (DualityTopCopy τ) := inferInstanceAs (SMul R E)
+
 private instance [Semiring R] [AddCommGroup E] [Module R E] : Module R (DualityTopCopy τ) :=
   inferInstanceAs (Module R E)
+
 private instance [SMul R₁ R₂] [SMul R₁ E] [SMul R₂ E] [IsScalarTower R₁ R₂ E] :
     IsScalarTower R₁ R₂ (DualityTopCopy τ) := inferInstanceAs (IsScalarTower R₁ R₂ E)
+
 private instance : TopologicalSpace (DualityTopCopy τ) := τ
 end DualityTopCopyInstances
 

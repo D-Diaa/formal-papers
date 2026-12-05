@@ -585,8 +585,11 @@ private def boxNum : Fin 2 → ℝ × ℝ → ℝ := fun i p ↦ if i = 0 then p
 private def boxDen : Fin 2 → ℝ × ℝ → ℝ := fun i p ↦ if i = 0 then p.1 else p.2
 
 private lemma boxNum_zero (p : ℝ × ℝ) : boxNum 0 p = p.2 := rfl
+
 private lemma boxNum_one (p : ℝ × ℝ) : boxNum 1 p = 2 * p.1 := rfl
+
 private lemma boxDen_zero (p : ℝ × ℝ) : boxDen 0 p = p.1 := rfl
+
 private lemma boxDen_one (p : ℝ × ℝ) : boxDen 1 p = p.2 := rfl
 
 private lemma boxDen_bounds {p : ℝ × ℝ} (hp : p ∈ boxSet) (i : Fin 2) :

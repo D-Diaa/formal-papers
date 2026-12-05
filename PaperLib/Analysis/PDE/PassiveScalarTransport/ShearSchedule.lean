@@ -260,19 +260,29 @@ private structure RawSched (d : ℕ) (α : ℝ≥0) (T q₀ D₀ : ℝ) where
 namespace RawSched
 
 private noncomputable def M (n : ℕ) : ℝ := 16 * ((n : ℝ) + 1) ^ 2
+
 private noncomputable def r (n : ℕ) : ℝ := 1 / (8 * M n)
+
 private noncomputable def P (n : ℕ) : ℝ := ∏ j ∈ Finset.range n, (306 * (M j) ^ 2)
+
 private noncomputable def δ (T : ℝ) (n : ℕ) : ℝ := (T / 8) * (1 / 2 : ℝ) ^ (n + 1)
 
 private lemma M_ge (n : ℕ) : 16 ≤ M n := by dsimp only [M]; nlinarith [Nat.cast_nonneg (α := ℝ) n]
+
 private lemma M_pos (n : ℕ) : 0 < M n := by linarith [M_ge n]
+
 private lemma r_pos (n : ℕ) : 0 < r n := by dsimp only [r]; have := M_pos n; positivity
+
 private lemma r_lt (n : ℕ) : r n < 1 / 8 := by
   dsimp only [r]; rw [div_lt_div_iff₀ (by linarith [M_ge n]) (by norm_num)]; linarith [M_ge n]
+
 private lemma P_zero : P 0 = 1 := by simp [P]
+
 private lemma P_pos (n : ℕ) : 0 < P n := Finset.prod_pos fun j _ ↦ by have := M_pos j; positivity
+
 private lemma P_succ (n : ℕ) : P (n + 1) = P n * (306 * (M n) ^ 2) := by
   simp [P, Finset.prod_range_succ]
+
 private lemma P_mono : Monotone P := monotone_nat_of_le_succ fun n ↦ by
   rw [P_succ n]; have hge : 1 ≤ 306 * (M n) ^ 2 := by nlinarith [M_ge n]
   nlinarith [P_pos n]
@@ -299,13 +309,21 @@ variable {d : ℕ} {α : ℝ≥0} {T q₀ D₀ : ℝ} (S : RawSched d α T q₀ 
 
 private noncomputable def τ₀ (_S : RawSched d α T q₀ D₀) : ℝ :=
   min (T / 16) (δ T 0 * q₀ / (1000 * P 1 * D₀))
+
 private noncomputable def K (n : ℕ) : ℝ := if n = 0 then 1 else S.R ^ (S.β ^ n)
+
 private noncomputable def m (n : ℕ) : ℕ := Nat.ceil (2 * S.K (n + 1))
+
 private noncomputable def A (n : ℕ) : ℝ := M n / S.K n
+
 private noncomputable def τ (n : ℕ) : ℝ := if n = 0 then S.τ₀ else S.A n
+
 private noncomputable def T₀ : ℝ := T / 2 - ∑' n : ℕ, (S.τ n + δ T n)
+
 private noncomputable def tEpoch (n : ℕ) : ℝ := S.T₀ + ∑ j ∈ Finset.range n, (S.τ j + δ T j)
+
 private noncomputable def sEpoch (n : ℕ) : ℝ := S.tEpoch n + S.τ n
+
 private noncomputable def κThresh (n : ℕ) : ℝ := 1 / ((S.K n) ^ 2 * δ T (n - 1))
 
 private noncomputable def uStar (t : ℝ) (x : UnitAddTorus (Fin d)) : Fin d → ℝ :=
@@ -316,10 +334,12 @@ private noncomputable def uStar (t : ℝ) (x : UnitAddTorus (Fin d)) : Fin d →
 
 private lemma δ_pos (S : RawSched d α T q₀ D₀) (n : ℕ) : 0 < δ T n := by
   have := S.hT; dsimp only [δ]; positivity
+
 private lemma δ_le (S : RawSched d α T q₀ D₀) (n : ℕ) : δ T n ≤ T / 8 := by
   have := S.hT; dsimp only [δ]
   have hpow : (1 / 2 : ℝ) ^ (n + 1) ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
   nlinarith
+
 private lemma δ_tsum : (∑' n : ℕ, δ T n) = T / 8 := by
   dsimp only [δ]; rw [tsum_mul_left, geom_half_tsum, mul_one]
 
@@ -328,12 +348,16 @@ private lemma τ₀_pos : 0 < S.τ₀ := by
   exact lt_min (by positivity) (by positivity)
 
 private lemma R_pos : 0 < S.R := by linarith [S.hR4]
+
 private lemma R_gt1 : 1 < S.R := by linarith [S.hR4]
+
 private lemma K_zero : S.K 0 = 1 := rfl
+
 private lemma K_pos (n : ℕ) : 0 < S.K n := by
   dsimp only [K]; split_ifs
   · norm_num
   · exact Real.rpow_pos_of_pos S.R_pos _
+
 private lemma K_ge1 (n : ℕ) : 1 ≤ S.K n := by
   dsimp only [K]; split_ifs
   · norm_num
@@ -375,16 +399,20 @@ private lemma K_ratio_sq {n : ℕ} (hn : 1 ≤ n) :
   push_cast; linarith [S.hγ_le_2β]
 
 private lemma two_K_le_m (n : ℕ) : 2 * S.K (n + 1) ≤ (S.m n : ℝ) := Nat.le_ceil _
+
 private lemma m_ge_one (n : ℕ) : 1 ≤ S.m n := by
   have h1 : (1 : ℝ) < (S.m n : ℝ) := by linarith [S.two_K_le_m n, S.K_ge1 (n + 1)]
   exact_mod_cast h1.le
+
 private lemma m_le_3K (n : ℕ) : (S.m n : ℝ) ≤ 3 * S.K (n + 1) := by
   have hlt : (S.m n : ℝ) < 2 * S.K (n + 1) + 1 :=
     Nat.ceil_lt_add_one (by have := S.K_pos (n + 1); positivity)
   linarith [S.K_ge1 (n + 1)]
 
 private lemma A_pos (n : ℕ) : 0 < S.A n := div_pos (M_pos n) (S.K_pos n)
+
 private lemma KA_eq (n : ℕ) : S.K n * S.A n = M n := mul_div_cancel₀ _ (S.K_pos n).ne'
+
 private lemma τ_pos (n : ℕ) : 0 < S.τ n := by
   dsimp only [τ]; split_ifs
   · exact S.τ₀_pos
@@ -424,6 +452,7 @@ private lemma τ_summable : Summable S.τ := by
   exact hdom.of_nonneg_of_le (fun n ↦ (S.τ_pos _).le) (fun n ↦ S.τ_tail (Nat.succ_pos n))
 
 private lemma δ_summable : Summable (δ T) := summable_half_pow.mul_left _
+
 private lemma tot_summable : Summable (fun n : ℕ ↦ S.τ n + δ T n) := S.τ_summable.add δ_summable
 
 private lemma tot_tsum_le : (∑' n : ℕ, (S.τ n + δ T n)) ≤ T / 4 := by
@@ -443,6 +472,7 @@ private lemma tot_tsum_le : (∑' n : ℕ, (S.τ n + δ T n)) ≤ T / 4 := by
   linarith [S.hT]
 
 private lemma T₀_pos : 0 < S.T₀ := by dsimp only [T₀]; linarith [S.tot_tsum_le, S.hT]
+
 private lemma T₀_lt : S.T₀ < T / 2 := by
   dsimp only [T₀]
   have hpos : 0 < ∑' n : ℕ, (S.τ n + δ T n) :=
@@ -451,15 +481,21 @@ private lemma T₀_lt : S.T₀ < T / 2 := by
   linarith
 
 private lemma tEpoch_zero : S.tEpoch 0 = S.T₀ := by simp [tEpoch]
+
 private lemma sEpoch_eq (n : ℕ) : S.sEpoch n = S.tEpoch n + S.τ n := rfl
+
 private lemma tEpoch_succ (n : ℕ) : S.tEpoch (n + 1) = S.sEpoch n + δ T n := by
   simp only [tEpoch, sEpoch, Finset.sum_range_succ]; ring
+
 private lemma tEpoch_lt_sEpoch (n : ℕ) : S.tEpoch n < S.sEpoch n := by
   rw [S.sEpoch_eq n]; linarith [S.τ_pos n]
+
 private lemma sEpoch_lt_tEpoch_succ (n : ℕ) : S.sEpoch n < S.tEpoch (n + 1) := by
   rw [S.tEpoch_succ n]; linarith [S.δ_pos n]
+
 private lemma tEpoch_strictMono : StrictMono S.tEpoch := strictMono_nat_of_lt_succ fun n ↦
   (S.tEpoch_lt_sEpoch n).trans (S.sEpoch_lt_tEpoch_succ n)
+
 private lemma sEpoch_strictMono : StrictMono S.sEpoch := strictMono_nat_of_lt_succ fun n ↦
   (S.sEpoch_lt_tEpoch_succ n).trans (S.tEpoch_lt_sEpoch (n + 1))
 

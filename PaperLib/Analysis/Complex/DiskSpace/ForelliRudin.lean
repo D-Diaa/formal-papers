@@ -697,18 +697,24 @@ theorem norm_rpow_le_inv_mul_setIntegral_ball {f : ℂ → ℂ}
   rw [integral_diskAreaMeasure_eq, smul_eq_mul, hcov]; field_simp [Real.pi_pos.ne', hρ.ne']
 
 private def dyadicLeft (k : ℕ) : ℝ := 1 - (2 : ℝ)⁻¹ ^ k
+
 private def dyadicRight (k : ℕ) : ℝ := 1 - (2 : ℝ)⁻¹ ^ (k + 1)
+
 private def dyadicRadius (k : ℕ) : ℝ := (2 : ℝ)⁻¹ ^ (k + 2)
 
 private lemma dyadicRadius_pos (k : ℕ) : 0 < dyadicRadius k := by
   dsimp [dyadicRadius]; positivity
+
 private lemma dyadicLeft_nonneg (k : ℕ) : 0 ≤ dyadicLeft k := by
   dsimp [dyadicLeft]; linarith [pow_le_one₀ (n := k) (by norm_num : (0 : ℝ) ≤ 2⁻¹) (by norm_num)]
+
 private lemma dyadicLeft_lt_dyadicRight (k : ℕ) : dyadicLeft k < dyadicRight k := by
   dsimp [dyadicLeft, dyadicRight]; rw [pow_succ]
   linarith [show (0 : ℝ) < (2 : ℝ)⁻¹ ^ k by positivity]
+
 private lemma dyadicRight_lt_one (k : ℕ) : dyadicRight k < 1 := by
   dsimp [dyadicRight]; linarith [show (0 : ℝ) < (2 : ℝ)⁻¹ ^ (k + 1) by positivity]
+
 private lemma one_sub_dyadicRight_eq (k : ℕ) : 1 - dyadicRight k = 2 * dyadicRadius k := by
   dsimp [dyadicRight, dyadicRadius]; rw [pow_succ']; ring
 

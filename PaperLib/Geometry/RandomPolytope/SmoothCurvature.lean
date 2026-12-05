@@ -70,8 +70,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 private lemma contDiffOn_norm_two' : ContDiffOn ℝ 2 (fun x : E ↦ ‖x‖) ({0}ᶜ : Set E) :=
   fun _ hx ↦ (contDiffAt_norm (n := 2) ℝ hx).contDiffWithinAt
+
 private lemma contDiffOn_norm_three : ContDiffOn ℝ 3 (fun x : E ↦ ‖x‖) ({0}ᶜ : Set E) :=
   fun _ hx ↦ (contDiffAt_norm (n := 3) ℝ hx).contDiffWithinAt
+
 private lemma differentiableAt_of_contDiffOn_two {h : E → ℝ}
     (hh : ContDiffOn ℝ 2 h ({0}ᶜ : Set E)) {x : E} (hx : x ≠ 0) : DifferentiableAt ℝ h x :=
   (hh.contDiffAt (isClosed_singleton.isOpen_compl.mem_nhds hx)).differentiableAt (by simp)
@@ -107,6 +109,7 @@ private lemma innerSupportFun_add_fun (K L : ConvexBody E) :
     (K + L).innerSupportFun = fun x ↦ K.innerSupportFun x + L.innerSupportFun x := by
   ext x; rw [innerSupportFun_eq_supportFun_toDual, supportFun_add,
     ← innerSupportFun_eq_supportFun_toDual, ← innerSupportFun_eq_supportFun_toDual]
+
 private lemma innerSupportFun_smul_nonneg_fun {c : ℝ} (hc : 0 ≤ c) (K : ConvexBody E) :
     (c • K).innerSupportFun = fun x ↦ c * K.innerSupportFun x := by
   ext x; rw [innerSupportFun_eq_supportFun_toDual, supportFun_smul_eq_mul_of_nonneg hc,
@@ -117,6 +120,7 @@ private lemma gradient_differentiableAt_of_contDiffOn_two {h : E → ℝ}
     DifferentiableAt ℝ (gradient h) x :=
   ((hh.contDiffAt (isClosed_singleton.isOpen_compl.mem_nhds hx)).gradient_right
     (m := 1) le_rfl).differentiableAt one_ne_zero
+
 private lemma gradient_norm_ne_zero {x : E} (hx : x ≠ 0) :
     gradient (fun y : E ↦ ‖y‖) x = ‖x‖⁻¹ • x := by
   refine (hasGradientAt_iff_hasFDerivAt.mpr ?_).gradient

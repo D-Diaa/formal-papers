@@ -68,13 +68,17 @@ namespace NumericalAnalysis
 theorem mem_unitCube {d : ℕ} {x : Fin d → ℝ} :
     x ∈ QMC.unitCube d ↔ ∀ i : Fin d, x i ∈ Set.Icc (0 : ℝ) 1 := by
   simp [QMC.unitCube_def, Pi.le_def, forall_and]
+
 theorem volume_real_unitCube (d : ℕ) :
     (volume : Measure (Fin d → ℝ)).real (QMC.unitCube d) = 1 := by
   rw [MeasureTheory.measureReal_def, QMC.volume_unitCube, ENNReal.toReal_one]
+
 theorem zero_mem_unitCube (d : ℕ) : (0 : Fin d → ℝ) ∈ QMC.unitCube d :=
   mem_unitCube.mpr fun _ ↦ ⟨le_rfl, zero_le_one⟩
+
 theorem one_mem_unitCube (d : ℕ) : (1 : Fin d → ℝ) ∈ QMC.unitCube d :=
   mem_unitCube.mpr fun _ ↦ ⟨zero_le_one, le_rfl⟩
+
 theorem unitCube_nonempty (d : ℕ) : (QMC.unitCube d).Nonempty := ⟨0, zero_mem_unitCube d⟩
 
 /-- Coordinatewise affine bijection $[0, 1]^d \to [-1, 1]^d$ given by $x_i \mapsto 2 x_i - 1$. -/
@@ -82,6 +86,7 @@ theorem unitCube_nonempty (d : ℕ) : (QMC.unitCube d).Nonempty := ⟨0, zero_me
 
 theorem unitToSymmCube_def {d : ℕ} (x : Fin d → ℝ) :
     unitToSymmCube x = fun i ↦ 2 * x i - 1 := rfl
+
 @[simp, grind =] theorem unitToSymmCube_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
     unitToSymmCube x i = 2 * x i - 1 := rfl
 
@@ -92,6 +97,7 @@ $y_i \mapsto (y_i + 1) / 2$. -/
 
 theorem symmToUnitCube_def {d : ℕ} (y : Fin d → ℝ) :
     symmToUnitCube y = fun i ↦ (y i + 1) / 2 := rfl
+
 @[simp, grind =] theorem symmToUnitCube_apply {d : ℕ} (y : Fin d → ℝ) (i : Fin d) :
     symmToUnitCube y i = (y i + 1) / 2 := rfl
 
@@ -161,6 +167,7 @@ $1 / (K + 1)$, with nodes $t_m = m / (K + 1)$ for $0 \le m \le K + 1$. -/
   strictMono_pts _ _ hab := div_lt_div_of_pos_right (by exact_mod_cast hab) (by positivity)
 
 theorem uniformGrid1D_len (K : ℕ) : (uniformGrid1D K).len = K := rfl
+
 @[simp, grind =] theorem uniformGrid1D_pts (K : ℕ) (m : Fin (K + 2)) :
     (uniformGrid1D K).pts m = (m.val : ℝ) / ((K + 1 : ℕ) : ℝ) := rfl
 
@@ -168,12 +175,16 @@ noncomputable instance instInhabitedGrid1D : Inhabited Grid1D := ⟨uniformGrid1
 
 theorem Grid1D.pts_nonneg (g : Grid1D) (m : Fin (g.len + 2)) : 0 ≤ g.pts m :=
   g.pts_zero ▸ g.strictMono_pts.monotone (Fin.zero_le m)
+
 theorem Grid1D.pts_le_one (g : Grid1D) (m : Fin (g.len + 2)) : g.pts m ≤ 1 :=
   g.pts_last ▸ g.strictMono_pts.monotone (Fin.le_last m)
+
 theorem Grid1D.pts_mem_Icc (g : Grid1D) (m : Fin (g.len + 2)) :
     g.pts m ∈ Set.Icc (0 : ℝ) 1 := ⟨g.pts_nonneg m, g.pts_le_one m⟩
+
 theorem Grid1D.pts_castSucc_lt_succ (g : Grid1D) (m : Fin (g.len + 1)) :
     g.pts m.castSucc < g.pts m.succ := g.strictMono_pts Fin.castSucc_lt_succ
+
 theorem Grid1D.pts_castSucc_le_succ (g : Grid1D) (m : Fin (g.len + 1)) :
     g.pts m.castSucc ≤ g.pts m.succ := (g.pts_castSucc_lt_succ m).le
 
@@ -188,6 +199,7 @@ abbrev CubeGrid (d : ℕ) : Type := Fin d → Grid1D
 
 theorem cellLower_def {d : ℕ} (G : CubeGrid d) (idx : ∀ i : Fin d, Fin ((G i).len + 1)) :
     cellLower G idx = fun i ↦ (G i).pts (idx i).castSucc := rfl
+
 @[simp, grind =] theorem cellLower_apply {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) (i : Fin d) :
     cellLower G idx i = (G i).pts (idx i).castSucc := rfl
@@ -199,6 +211,7 @@ theorem cellLower_def {d : ℕ} (G : CubeGrid d) (idx : ∀ i : Fin d, Fin ((G i
 
 theorem cellUpper_def {d : ℕ} (G : CubeGrid d) (idx : ∀ i : Fin d, Fin ((G i).len + 1)) :
     cellUpper G idx = fun i ↦ (G i).pts (idx i).succ := rfl
+
 @[simp, grind =] theorem cellUpper_apply {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) (i : Fin d) :
     cellUpper G idx i = (G i).pts (idx i).succ := rfl
@@ -206,12 +219,15 @@ theorem cellUpper_def {d : ℕ} (G : CubeGrid d) (idx : ∀ i : Fin d, Fin ((G i
 theorem cellLower_mem_unitCube {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) : cellLower G idx ∈ QMC.unitCube d :=
   mem_unitCube.mpr fun i ↦ (G i).pts_mem_Icc (idx i).castSucc
+
 theorem cellUpper_mem_unitCube {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) : cellUpper G idx ∈ QMC.unitCube d :=
   mem_unitCube.mpr fun i ↦ (G i).pts_mem_Icc (idx i).succ
+
 theorem cellLower_lt_cellUpper {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) (i : Fin d) :
     cellLower G idx i < cellUpper G idx i := (G i).pts_castSucc_lt_succ (idx i)
+
 theorem cellLower_le_cellUpper {d : ℕ} (G : CubeGrid d)
     (idx : ∀ i : Fin d, Fin ((G i).len + 1)) (i : Fin d) :
     cellLower G idx i ≤ cellUpper G idx i := (cellLower_lt_cellUpper G idx i).le
@@ -269,9 +285,11 @@ theorem boxAltDiff_add {d : ℕ} (f g : (Fin d → ℝ) → ℝ) (a b : Fin d �
 theorem boxAltDiff_fun_add {d : ℕ} (f g : (Fin d → ℝ) → ℝ) (a b : Fin d → ℝ) :
     boxAltDiff (fun x ↦ f x + g x) a b = boxAltDiff f a b + boxAltDiff g a b :=
   boxAltDiff_add f g a b
+
 theorem boxAltDiff_neg {d : ℕ} (f : (Fin d → ℝ) → ℝ) (a b : Fin d → ℝ) :
     boxAltDiff (-f) a b = -boxAltDiff f a b := by
   simp only [boxAltDiff_def, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
 theorem boxAltDiff_sub {d : ℕ} (f g : (Fin d → ℝ) → ℝ) (a b : Fin d → ℝ) :
     boxAltDiff (f - g) a b = boxAltDiff f a b - boxAltDiff g a b := by
   rw [sub_eq_add_neg, boxAltDiff_add, boxAltDiff_neg, sub_eq_add_neg]
@@ -281,6 +299,7 @@ theorem boxAltDiff_const_mul {d : ℕ} (c : ℝ) (f : (Fin d → ℝ) → ℝ) (
     boxAltDiff (fun x ↦ c * f x) a b = c * boxAltDiff f a b := by
   simp only [boxAltDiff_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem boxAltDiff_smul {d : ℕ} (c : ℝ) (f : (Fin d → ℝ) → ℝ) (a b : Fin d → ℝ) :
     boxAltDiff (c • f) a b = c * boxAltDiff f a b := boxAltDiff_const_mul c f a b
 
@@ -471,6 +490,7 @@ theorem gridVitaliSum_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) (G : CubeGrid 
     gridVitaliSum f G =
       ∑ idx : (∀ i : Fin d, Fin ((G i).len + 1)),
         |boxAltDiff f (cellLower G idx) (cellUpper G idx)| := rfl
+
 theorem gridVitaliSum_nonneg {d : ℕ} (f : (Fin d → ℝ) → ℝ) (G : CubeGrid d) :
     0 ≤ gridVitaliSum f G := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
@@ -487,6 +507,7 @@ theorem eVitaliVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
       ⨆ G : CubeGrid d,
         ∑ idx : (∀ i : Fin d, Fin ((G i).len + 1)),
           ENNReal.ofReal |boxAltDiff f (cellLower G idx) (cellUpper G idx)| := rfl
+
 theorem eVitaliVariationCube_eq_iSup_gridVitaliSum {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     eVitaliVariationCube f = ⨆ G : CubeGrid d, ENNReal.ofReal (gridVitaliSum f G) := by
   rw [eVitaliVariationCube_def]
@@ -496,14 +517,17 @@ theorem eVitaliVariationCube_eq_iSup_gridVitaliSum {d : ℕ} (f : (Fin d → ℝ
 /-- Real-valued Vitali variation $V_{\mathrm{Vitali}}(f) \in [0, \infty)$ on $[0, 1]^d$. -/
 @[expose] noncomputable def vitaliVariationCube {d : ℕ} (f : (Fin d → ℝ) → ℝ) : ℝ :=
   (eVitaliVariationCube f).toReal
+
 theorem vitaliVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     vitaliVariationCube f = (eVitaliVariationCube f).toReal := rfl
 
 /-- Finiteness predicate $\widetilde{V}_{\mathrm{Vitali}}(f) < \infty$ on $[0, 1]^d$. -/
 @[expose] def HasBoundedVitaliVariationCube {d : ℕ} (f : (Fin d → ℝ) → ℝ) : Prop :=
   eVitaliVariationCube f ≠ ⊤
+
 theorem hasBoundedVitaliVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     HasBoundedVitaliVariationCube f = (eVitaliVariationCube f ≠ ⊤) := rfl
+
 @[simp, grind =] theorem hasBoundedVitaliVariationCube_iff {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     HasBoundedVitaliVariationCube f ↔ eVitaliVariationCube f ≠ ⊤ := Iff.rfl
 
@@ -531,6 +555,7 @@ theorem eVitaliVariationCube_le_of_forall_gridVitaliSum_le {d : ℕ} {f : (Fin d
 
 @[simp] theorem eVitaliVariationCube_zero_fun (d : ℕ) :
     eVitaliVariationCube (0 : (Fin d → ℝ) → ℝ) = 0 := by simp [eVitaliVariationCube_def]
+
 @[simp] theorem vitaliVariationCube_zero_fun (d : ℕ) :
     vitaliVariationCube (0 : (Fin d → ℝ) → ℝ) = 0 := by simp [vitaliVariationCube_def]
 
@@ -538,6 +563,7 @@ theorem eVitaliVariationCube_le_of_forall_gridVitaliSum_le {d : ℕ} {f : (Fin d
 theorem eVitaliVariationCube_const {d : ℕ} (hd : 1 ≤ d) (c : ℝ) :
     eVitaliVariationCube (fun _ : Fin d → ℝ ↦ c) = 0 := by
   simp [eVitaliVariationCube_def, boxAltDiff_const hd]
+
 theorem vitaliVariationCube_const {d : ℕ} (hd : 1 ≤ d) (c : ℝ) :
     vitaliVariationCube (fun _ : Fin d → ℝ ↦ c) = 0 := by
   rw [vitaliVariationCube_def, eVitaliVariationCube_const hd, ENNReal.toReal_zero]
@@ -555,10 +581,12 @@ theorem eVitaliVariationCube_neg {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     eVitaliVariationCube (-f) = eVitaliVariationCube f := by
   have h : (-f) = fun x ↦ (-1 : ℝ) * f x := by ext x; simp
   rw [h, eVitaliVariationCube_const_mul]; simp
+
 theorem vitaliVariationCube_const_mul {d : ℕ} (c : ℝ) (f : (Fin d → ℝ) → ℝ) :
     vitaliVariationCube (fun x ↦ c * f x) = |c| * vitaliVariationCube f := by
   rw [vitaliVariationCube_def, eVitaliVariationCube_const_mul, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (abs_nonneg c), vitaliVariationCube_def]
+
 theorem HasBoundedVitaliVariationCube.const_mul {d : ℕ} (c : ℝ) {f : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedVitaliVariationCube f) :
     HasBoundedVitaliVariationCube (fun x ↦ c * f x) := by
@@ -585,11 +613,13 @@ theorem HasBoundedVitaliVariationCube.add {d : ℕ} {f g : (Fin d → ℝ) → �
     (hf : HasBoundedVitaliVariationCube f) (hg : HasBoundedVitaliVariationCube g) :
     HasBoundedVitaliVariationCube (f + g) :=
   ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf, hg⟩) (eVitaliVariationCube_add_le f g)
+
 theorem HasBoundedVitaliVariationCube.sub {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedVitaliVariationCube f) (hg : HasBoundedVitaliVariationCube g) :
     HasBoundedVitaliVariationCube (f - g) := by
   rw [sub_eq_add_neg]
   exact hf.add (by rwa [hasBoundedVitaliVariationCube_iff, eVitaliVariationCube_neg])
+
 theorem vitaliVariationCube_add_le {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedVitaliVariationCube f) (hg : HasBoundedVitaliVariationCube g) :
     vitaliVariationCube (f + g) ≤ vitaliVariationCube f + vitaliVariationCube g := by
@@ -623,6 +653,7 @@ theorem eVitaliVariationCube_prod_id (d : ℕ) :
 @[simp] theorem vitaliVariationCube_prod_id (d : ℕ) :
     vitaliVariationCube (fun x : Fin d → ℝ ↦ ∏ i : Fin d, x i) = 1 := by
   rw [vitaliVariationCube_def, eVitaliVariationCube_prod_id, ENNReal.toReal_one]
+
 theorem hasBoundedVitaliVariationCube_prod_id (d : ℕ) :
     HasBoundedVitaliVariationCube (fun x : Fin d → ℝ ↦ ∏ i : Fin d, x i) := by
   rw [hasBoundedVitaliVariationCube_iff, eVitaliVariationCube_prod_id]; exact ENNReal.one_ne_top
@@ -639,11 +670,13 @@ and setting coordinates outside `u` to `1`. -/
 theorem facePoint_def {d : ℕ} (u : Finset (Fin d)) (y : Fin u.card → ℝ) :
     facePoint u y = fun i ↦ if hi : i ∈ u then y ((u.orderIsoOfFin rfl).symm ⟨i, hi⟩) else 1 :=
   rfl
+
 @[simp, grind =] theorem facePoint_orderEmbOfFin {d : ℕ} (u : Finset (Fin d)) (y : Fin u.card → ℝ)
     (q : Fin u.card) : facePoint u y (u.orderEmbOfFin rfl q) = y q := by
   have hmem : u.orderEmbOfFin rfl q ∈ u := u.orderEmbOfFin_mem rfl q
   simp only [facePoint, hmem, ↓reduceDIte]
   congr 1; exact (u.orderIsoOfFin rfl).symm_apply_apply q
+
 @[simp, grind =] theorem facePoint_of_notMem {d : ℕ} {u : Finset (Fin d)} {i : Fin d} (hi : i ∉ u)
     (y : Fin u.card → ℝ) : facePoint u y i = 1 := by simp [facePoint, hi]
 
@@ -673,6 +706,7 @@ theorem continuous_facePoint {d : ℕ} (u : Finset (Fin d)) :
 
 theorem faceRestriction_def {d : ℕ} (u : Finset (Fin d)) (f : (Fin d → ℝ) → ℝ) :
     faceRestriction u f = fun y ↦ f (facePoint u y) := rfl
+
 @[simp, grind =] theorem faceRestriction_apply {d : ℕ} (u : Finset (Fin d)) (f : (Fin d → ℝ) → ℝ)
     (y : Fin u.card → ℝ) : faceRestriction u f y = f (facePoint u y) := rfl
 
@@ -723,14 +757,17 @@ theorem eHardyKrauseVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
 /-- Real-valued Hardy–Krause variation $V_{\mathrm{HK}}(f) \in [0, \infty)$ on $[0, 1]^d$. -/
 @[expose] noncomputable def hardyKrauseVariationCube {d : ℕ} (f : (Fin d → ℝ) → ℝ) : ℝ :=
   (eHardyKrauseVariationCube f).toReal
+
 theorem hardyKrauseVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     hardyKrauseVariationCube f = (eHardyKrauseVariationCube f).toReal := rfl
 
 /-- Finiteness predicate $\widetilde{V}_{\mathrm{HK}}(f) < \infty$ on $[0, 1]^d$. -/
 @[expose] def HasBoundedHardyKrauseVariationCube {d : ℕ} (f : (Fin d → ℝ) → ℝ) : Prop :=
   eHardyKrauseVariationCube f ≠ ⊤
+
 theorem hasBoundedHardyKrauseVariationCube_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     HasBoundedHardyKrauseVariationCube f = (eHardyKrauseVariationCube f ≠ ⊤) := rfl
+
 @[simp, grind =] theorem hasBoundedHardyKrauseVariationCube_iff {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     HasBoundedHardyKrauseVariationCube f ↔
       ∀ u : Finset (Fin d), u.Nonempty → HasBoundedVitaliVariationCube (faceRestriction u f) := by
@@ -752,26 +789,32 @@ theorem hardyKrauseVariationCube_nonneg {d : ℕ} (f : (Fin d → ℝ) → ℝ) 
 /-- Extended Hardy–Krause variation on $[-1, 1]^d$ via affine pullback along `unitToSymmCube`. -/
 @[expose] noncomputable def eHardyKrauseVariationSymmCube {d : ℕ} (g : (Fin d → ℝ) → ℝ) : ℝ≥0∞ :=
   eHardyKrauseVariationCube (g ∘ unitToSymmCube)
+
 theorem eHardyKrauseVariationSymmCube_def {d : ℕ} (g : (Fin d → ℝ) → ℝ) :
     eHardyKrauseVariationSymmCube g = eHardyKrauseVariationCube (g ∘ unitToSymmCube) := rfl
 
 /-- Real-valued Hardy–Krause variation on $[-1, 1]^d$. -/
 @[expose] noncomputable def hardyKrauseVariationSymmCube {d : ℕ} (g : (Fin d → ℝ) → ℝ) : ℝ :=
   (eHardyKrauseVariationSymmCube g).toReal
+
 theorem hardyKrauseVariationSymmCube_def {d : ℕ} (g : (Fin d → ℝ) → ℝ) :
     hardyKrauseVariationSymmCube g = (eHardyKrauseVariationSymmCube g).toReal := rfl
+
 theorem hardyKrauseVariationSymmCube_eq_cube {d : ℕ} (g : (Fin d → ℝ) → ℝ) :
     hardyKrauseVariationSymmCube g = hardyKrauseVariationCube (g ∘ unitToSymmCube) := rfl
 
 /-- Finiteness predicate for Hardy–Krause variation on $[-1, 1]^d$. -/
 @[expose] def HasBoundedHardyKrauseVariationSymmCube {d : ℕ} (g : (Fin d → ℝ) → ℝ) : Prop :=
   eHardyKrauseVariationSymmCube g ≠ ⊤
+
 theorem hasBoundedHardyKrauseVariationSymmCube_def {d : ℕ} (g : (Fin d → ℝ) → ℝ) :
     HasBoundedHardyKrauseVariationSymmCube g = (eHardyKrauseVariationSymmCube g ≠ ⊤) := rfl
+
 @[simp, grind =] theorem hasBoundedHardyKrauseVariationSymmCube_iff {d : ℕ}
     (g : (Fin d → ℝ) → ℝ) :
     HasBoundedHardyKrauseVariationSymmCube g ↔
       HasBoundedHardyKrauseVariationCube (g ∘ unitToSymmCube) := Iff.rfl
+
 theorem hardyKrauseVariationSymmCube_nonneg {d : ℕ} (g : (Fin d → ℝ) → ℝ) :
     0 ≤ hardyKrauseVariationSymmCube g := ENNReal.toReal_nonneg
 
@@ -788,6 +831,7 @@ dimensions $d \in \mathbb{N}$ (including $d = 0$). -/
 @[simp] theorem hardyKrauseVariationCube_const {d : ℕ} (c : ℝ) :
     hardyKrauseVariationCube (fun _ : Fin d → ℝ ↦ c) = 0 := by
   rw [hardyKrauseVariationCube_def, eHardyKrauseVariationCube_const, ENNReal.toReal_zero]
+
 theorem hasBoundedHardyKrauseVariationCube_const {d : ℕ} (c : ℝ) :
     HasBoundedHardyKrauseVariationCube (fun _ : Fin d → ℝ ↦ c) := by
   rw [HasBoundedHardyKrauseVariationCube, eHardyKrauseVariationCube_const]
@@ -796,9 +840,11 @@ theorem hasBoundedHardyKrauseVariationCube_const {d : ℕ} (c : ℝ) :
 @[simp] theorem eHardyKrauseVariationSymmCube_const {d : ℕ} (c : ℝ) :
     eHardyKrauseVariationSymmCube (fun _ : Fin d → ℝ ↦ c) = 0 :=
   eHardyKrauseVariationCube_const c
+
 @[simp] theorem hardyKrauseVariationSymmCube_const {d : ℕ} (c : ℝ) :
     hardyKrauseVariationSymmCube (fun _ : Fin d → ℝ ↦ c) = 0 :=
   hardyKrauseVariationCube_const c
+
 theorem hasBoundedHardyKrauseVariationSymmCube_const {d : ℕ} (c : ℝ) :
     HasBoundedHardyKrauseVariationSymmCube (fun _ : Fin d → ℝ ↦ c) :=
   hasBoundedHardyKrauseVariationCube_const c
@@ -814,10 +860,12 @@ theorem hardyKrauseVariationCube_const_mul {d : ℕ} (c : ℝ) (f : (Fin d → �
     hardyKrauseVariationCube (fun x ↦ c * f x) = |c| * hardyKrauseVariationCube f := by
   rw [hardyKrauseVariationCube_def, eHardyKrauseVariationCube_const_mul, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (abs_nonneg c), hardyKrauseVariationCube_def]
+
 theorem eHardyKrauseVariationCube_neg {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     eHardyKrauseVariationCube (-f) = eHardyKrauseVariationCube f := by
   have h : (-f) = fun x ↦ (-1 : ℝ) * f x := by ext x; simp
   rw [h, eHardyKrauseVariationCube_const_mul]; simp
+
 theorem HasBoundedHardyKrauseVariationCube.const_mul {d : ℕ} (c : ℝ) {f : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedHardyKrauseVariationCube f) :
     HasBoundedHardyKrauseVariationCube (fun x ↦ c * f x) := by
@@ -837,11 +885,13 @@ theorem HasBoundedHardyKrauseVariationCube.add {d : ℕ} {f g : (Fin d → ℝ) 
     (hf : HasBoundedHardyKrauseVariationCube f) (hg : HasBoundedHardyKrauseVariationCube g) :
     HasBoundedHardyKrauseVariationCube (f + g) :=
   ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf, hg⟩) (eHardyKrauseVariationCube_add_le f g)
+
 theorem HasBoundedHardyKrauseVariationCube.sub {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedHardyKrauseVariationCube f) (hg : HasBoundedHardyKrauseVariationCube g) :
     HasBoundedHardyKrauseVariationCube (f - g) := by
   rw [sub_eq_add_neg]
   exact hf.add (by rwa [HasBoundedHardyKrauseVariationCube, eHardyKrauseVariationCube_neg])
+
 theorem hardyKrauseVariationCube_add_le {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedHardyKrauseVariationCube f) (hg : HasBoundedHardyKrauseVariationCube g) :
     hardyKrauseVariationCube (f + g) ≤
@@ -854,10 +904,12 @@ theorem hardyKrauseVariationCube_add_le {d : ℕ} {f g : (Fin d → ℝ) → ℝ
 theorem hardyKrauseVariationSymmCube_const_mul {d : ℕ} (c : ℝ) (g : (Fin d → ℝ) → ℝ) :
     hardyKrauseVariationSymmCube (fun y ↦ c * g y) = |c| * hardyKrauseVariationSymmCube g :=
   hardyKrauseVariationCube_const_mul c (g ∘ unitToSymmCube)
+
 theorem HasBoundedHardyKrauseVariationSymmCube.add {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedHardyKrauseVariationSymmCube f)
     (hg : HasBoundedHardyKrauseVariationSymmCube g) :
     HasBoundedHardyKrauseVariationSymmCube (f + g) := HasBoundedHardyKrauseVariationCube.add hf hg
+
 theorem hardyKrauseVariationSymmCube_add_le {d : ℕ} {f g : (Fin d → ℝ) → ℝ}
     (hf : HasBoundedHardyKrauseVariationSymmCube f)
     (hg : HasBoundedHardyKrauseVariationSymmCube g) :
@@ -885,6 +937,7 @@ theorem hardyKrauseVariationCube_fin_one (f : (Fin 1 → ℝ) → ℝ) :
 @[simp] theorem hardyKrauseVariationCube_fin_one_id :
     hardyKrauseVariationCube (fun x : Fin 1 → ℝ ↦ x 0) = 1 := by
   rw [hardyKrauseVariationCube_fin_one]; simpa using vitaliVariationCube_prod_id 1
+
 theorem hasBoundedHardyKrauseVariationCube_fin_one_id :
     HasBoundedHardyKrauseVariationCube (fun x : Fin 1 → ℝ ↦ x 0) := by
   rw [HasBoundedHardyKrauseVariationCube, eHardyKrauseVariationCube_fin_one]

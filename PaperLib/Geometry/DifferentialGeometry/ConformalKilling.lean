@@ -137,15 +137,18 @@ def IsConformalKillingField : Prop := ∃ σ : M → ℝ, IsConformalKillingFiel
 theorem isConformalKillingField_def :
     IsConformalKillingField I X = ∃ σ : M → ℝ, IsConformalKillingFieldWith I σ X := by
   rw [IsConformalKillingField]
+
 /-- Existential characterization of `IsConformalKillingField`. -/
 @[simp, grind =]
 theorem isConformalKillingField_iff :
     IsConformalKillingField I X ↔ ∃ σ : M → ℝ, IsConformalKillingFieldWith I σ X := by
   rw [IsConformalKillingField]
+
 /-- Forgetting the explicit conformal factor yields `IsConformalKillingField`. -/
 theorem IsConformalKillingFieldWith.isConformalKillingField
     (h : IsConformalKillingFieldWith I σ X) : IsConformalKillingField I X :=
   isConformalKillingField_iff.2 ⟨σ, h⟩
+
 /-- Every conformal Killing vector field is smooth. -/
 theorem IsConformalKillingField.contMDiff (h : IsConformalKillingField I X) : CMDiff ∞ (T% X) :=
   let ⟨_, hσ⟩ := isConformalKillingField_iff.1 h; hσ.contMDiff
@@ -159,15 +162,18 @@ def IsHomotheticFieldWith : Prop := IsConformalKillingFieldWith I (fun _ ↦ c) 
 theorem isHomotheticFieldWith_def :
     IsHomotheticFieldWith I c X = IsConformalKillingFieldWith I (fun _ ↦ c) X := by
   rw [IsHomotheticFieldWith]
+
 /-- Characterization of `IsHomotheticFieldWith` as `IsConformalKillingFieldWith` for a constant
 conformal factor. -/
 @[grind =]
 theorem isHomotheticFieldWith_iff :
     IsHomotheticFieldWith I c X ↔ IsConformalKillingFieldWith I (fun _ ↦ c) X := by
   rw [IsHomotheticFieldWith]
+
 /-- A homothetic vector field with constant `c` is conformal Killing with constant factor `c`. -/
 theorem IsHomotheticFieldWith.isConformalKillingFieldWith (h : IsHomotheticFieldWith I c X) :
     IsConformalKillingFieldWith I (fun _ ↦ c) X := isHomotheticFieldWith_iff.1 h
+
 /-- Every homothetic vector field with constant `c` is smooth. -/
 theorem IsHomotheticFieldWith.contMDiff (h : IsHomotheticFieldWith I c X) : CMDiff ∞ (T% X) :=
   h.isConformalKillingFieldWith.contMDiff
@@ -180,10 +186,12 @@ def IsHomotheticField : Prop := ∃ c : ℝ, IsHomotheticFieldWith I c X
 /-- Definitional unfolding of `IsHomotheticField`. -/
 theorem isHomotheticField_def :
     IsHomotheticField I X = ∃ c : ℝ, IsHomotheticFieldWith I c X := by rw [IsHomotheticField]
+
 /-- Existential characterization of `IsHomotheticField`. -/
 @[simp, grind =]
 theorem isHomotheticField_iff :
     IsHomotheticField I X ↔ ∃ c : ℝ, IsHomotheticFieldWith I c X := by rw [IsHomotheticField]
+
 /-- Forgetting the explicit homothety constant yields `IsHomotheticField`. -/
 theorem IsHomotheticFieldWith.isHomotheticField (h : IsHomotheticFieldWith I c X) :
     IsHomotheticField I X := isHomotheticField_iff.2 ⟨c, h⟩
@@ -192,6 +200,7 @@ theorem IsHomotheticFieldWith.isHomotheticField (h : IsHomotheticFieldWith I c X
 theorem IsHomotheticField.isConformalKillingField (h : IsHomotheticField I X) :
     IsConformalKillingField I X :=
   let ⟨_, hc⟩ := isHomotheticField_iff.1 h; hc.isConformalKillingFieldWith.isConformalKillingField
+
 /-- Every homothetic vector field is smooth. -/
 theorem IsHomotheticField.contMDiff (h : IsHomotheticField I X) : CMDiff ∞ (T% X) :=
   h.isConformalKillingField.contMDiff
@@ -205,6 +214,7 @@ theorem isConformalKillingFieldWith_zero_iff :
     fun h ↦ ⟨h.contMDiff, fun Y Z hY hZ x ↦ ?_⟩⟩
   · simpa using h.mvfderiv_inner hY hZ x
   · simpa using h.mvfderiv_inner hY hZ x
+
 /-- A conformal Killing field with constant factor `0` is a Killing vector field. -/
 theorem isConformalKillingFieldWith_const_zero_iff :
     IsConformalKillingFieldWith I (fun _ ↦ (0 : ℝ)) X ↔ IsKillingField I X := by
@@ -214,9 +224,11 @@ theorem isConformalKillingFieldWith_const_zero_iff :
 @[simp, grind =]
 theorem isHomotheticFieldWith_zero_iff : IsHomotheticFieldWith I 0 X ↔ IsKillingField I X := by
   rw [isHomotheticFieldWith_iff, isConformalKillingFieldWith_const_zero_iff]
+
 /-- Every Killing vector field is conformal Killing with conformal factor `0`. -/
 theorem IsKillingField.isConformalKillingFieldWith_zero (h : IsKillingField I X) :
     IsConformalKillingFieldWith I 0 X := isConformalKillingFieldWith_zero_iff.2 h
+
 /-- Every Killing vector field is homothetic with homothety constant `0`. -/
 theorem IsKillingField.isHomotheticFieldWith_zero (h : IsKillingField I X) :
     IsHomotheticFieldWith I 0 X := isHomotheticFieldWith_zero_iff.2 h
@@ -224,6 +236,7 @@ theorem IsKillingField.isHomotheticFieldWith_zero (h : IsKillingField I X) :
 /-- Every Killing vector field is a homothetic vector field. -/
 theorem IsKillingField.isHomotheticField (h : IsKillingField I X) :
     IsHomotheticField I X := h.isHomotheticFieldWith_zero.isHomotheticField
+
 /-- Every Killing vector field is a conformal Killing vector field. -/
 theorem IsKillingField.isConformalKillingField (h : IsKillingField I X) :
     IsConformalKillingField I X := h.isHomotheticField.isConformalKillingField
@@ -241,13 +254,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 theorem isConformalKillingFieldWith_zero_right :
     IsConformalKillingFieldWith I 0 (0 : Π x : M, TangentSpace I x) :=
   isKillingField_zero.isConformalKillingFieldWith_zero
+
 /-- The zero vector field is homothetic with homothety constant `0`. -/
 theorem isHomotheticFieldWith_zero_right :
     IsHomotheticFieldWith I 0 (0 : Π x : M, TangentSpace I x) :=
   isKillingField_zero.isHomotheticFieldWith_zero
+
 /-- The zero vector field is a homothetic vector field. -/
 theorem isHomotheticField_zero :
     IsHomotheticField I (0 : Π x : M, TangentSpace I x) := isKillingField_zero.isHomotheticField
+
 /-- The zero vector field is a conformal Killing vector field. -/
 theorem isConformalKillingField_zero : IsConformalKillingField I (0 : Π x : M, TangentSpace I x) :=
   isKillingField_zero.isConformalKillingField
@@ -260,14 +276,17 @@ theorem IsConformalKillingFieldWith.neg (h : IsConformalKillingFieldWith I σ X)
     rw [Pi.neg_apply, map_neg, h.mvfderiv_inner hY hZ x, mlieBracket_neg_left,
       mlieBracket_neg_left, inner_neg_left, inner_neg_right, Pi.neg_apply]
     ring
+
 /-- The negation of a conformal Killing vector field is conformal Killing. -/
 theorem IsConformalKillingField.neg (h : IsConformalKillingField I X) :
     IsConformalKillingField I (-X) :=
   let ⟨_, hσ⟩ := isConformalKillingField_iff.1 h; hσ.neg.isConformalKillingField
+
 /-- Negating a homothetic vector field negates its homothety constant. -/
 theorem IsHomotheticFieldWith.neg (h : IsHomotheticFieldWith I c X) :
     IsHomotheticFieldWith I (-c) (-X) :=
   isHomotheticFieldWith_iff.2 h.isConformalKillingFieldWith.neg
+
 /-- The negation of a homothetic vector field is homothetic. -/
 theorem IsHomotheticField.neg (h : IsHomotheticField I X) : IsHomotheticField I (-X) :=
   let ⟨_, hc⟩ := isHomotheticField_iff.1 h; hc.neg.isHomotheticField
@@ -291,6 +310,7 @@ theorem IsConformalKillingFieldWith.add (h : IsConformalKillingFieldWith I σ X)
       mlieBracket_add_left hX hX', mlieBracket_add_left hX hX', inner_add_left, inner_add_right,
       Pi.add_apply]
     ring
+
 /-- The sum of two conformal Killing vector fields is conformal Killing. -/
 theorem IsConformalKillingField.add (h : IsConformalKillingField I X)
     (h' : IsConformalKillingField I X') : IsConformalKillingField I (X + X') :=
@@ -303,6 +323,7 @@ theorem IsHomotheticFieldWith.add (h : IsHomotheticFieldWith I c X)
     (h' : IsHomotheticFieldWith I c' X') :
     IsHomotheticFieldWith I (c + c') (X + X') :=
   isHomotheticFieldWith_iff.2 (h.isConformalKillingFieldWith.add h'.isConformalKillingFieldWith)
+
 /-- The sum of two homothetic vector fields is homothetic. -/
 theorem IsHomotheticField.add (h : IsHomotheticField I X)
     (h' : IsHomotheticField I X') : IsHomotheticField I (X + X') :=
@@ -315,6 +336,7 @@ theorem IsConformalKillingFieldWith.sub (h : IsConformalKillingFieldWith I σ X)
     (h' : IsConformalKillingFieldWith I σ' X') :
     IsConformalKillingFieldWith I (σ - σ') (X - X') := by
   simpa only [sub_eq_add_neg] using h.add h'.neg
+
 /-- Subtracting two homothetic vector fields subtracts their homothety constants. -/
 theorem IsHomotheticFieldWith.sub (h : IsHomotheticFieldWith I c X)
     (h' : IsHomotheticFieldWith I c' X') :
@@ -331,6 +353,7 @@ theorem IsConformalKillingFieldWith.const_smul (h : IsConformalKillingFieldWith 
       mlieBracket_const_smul_left hX, inner_smul_left, inner_smul_right, Pi.smul_apply,
       smul_eq_mul, RCLike.conj_to_real]
     ring
+
 /-- Scaling a conformal Killing field by a real constant preserves `IsConformalKillingField`. -/
 theorem IsConformalKillingField.const_smul (h : IsConformalKillingField I X) (a : ℝ) :
     IsConformalKillingField I (a • X) :=
@@ -340,6 +363,7 @@ theorem IsConformalKillingField.const_smul (h : IsConformalKillingField I X) (a 
 theorem IsHomotheticFieldWith.const_smul (h : IsHomotheticFieldWith I c X) (a : ℝ) :
     IsHomotheticFieldWith I (a * c) (a • X) :=
   isHomotheticFieldWith_iff.2 (h.isConformalKillingFieldWith.const_smul a)
+
 /-- Scaling a homothetic vector field by a real constant preserves `IsHomotheticField`. -/
 theorem IsHomotheticField.const_smul (h : IsHomotheticField I X) (a : ℝ) :
     IsHomotheticField I (a • X) :=
@@ -507,6 +531,7 @@ theorem IsConformalKillingFieldWith.add_inner_covariantDerivative_eq
     (ht : cov.torsion = 0) (x : M) (u v : TangentSpace I x) :
     inner ℝ (cov X x u) v + inner ℝ u (cov X x v) = 2 * σ x * inner ℝ u v :=
   ((hcov.isConformalKillingFieldWith_iff ht).1 h).2 x u v
+
 /-- Diagonal covariant conformal Killing identity `⟪∇_u X, u⟫ = σ(x) ‖u‖²` for a
 metric-compatible torsion-free connection. -/
 theorem IsConformalKillingFieldWith.inner_covariantDerivative_self
@@ -659,6 +684,7 @@ theorem isHomotheticFieldWith_euclideanRadial :
   simp only [ContinuousLinearEquiv.apply_symm_apply]
   refine ⟨contDiff_id, fun x u ↦ ?_⟩
   simp
+
 /-- The radial dilation vector field `X(x) = x` on `EuclideanSpace ℝ (Fin 2)` is homothetic. -/
 theorem isHomotheticField_euclideanRadial : IsHomotheticField 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
       (fun x : EuclideanSpace ℝ (Fin 2) ↦

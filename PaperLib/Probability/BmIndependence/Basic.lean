@@ -48,30 +48,38 @@ variable {X : Type*} [LE X]
 
 /-- Two elements `x` and `y` in a type equipped with `≤` are *comparable* if `x ≤ y ∨ y ≤ x`. -/
 def PosetComparable (x y : X) : Prop := x ≤ y ∨ y ≤ x
+
 theorem posetComparable_def (x y : X) : PosetComparable x y = (x ≤ y ∨ y ≤ x) := by
   rw [PosetComparable]
+
 @[simp, grind =] theorem posetComparable_iff {x y : X} : PosetComparable x y ↔ x ≤ y ∨ y ≤ x :=
   Iff.rfl
 
 /-- Two elements `x` and `y` in a type with `≤` are *incomparable* if `¬ x ≤ y ∧ ¬ y ≤ x`. -/
 def PosetIncomparable (x y : X) : Prop := ¬ x ≤ y ∧ ¬ y ≤ x
+
 theorem posetIncomparable_def (x y : X) : PosetIncomparable x y = (¬ x ≤ y ∧ ¬ y ≤ x) := by
   rw [PosetIncomparable]
+
 @[simp, grind =] theorem posetIncomparable_iff {x y : X} :
     PosetIncomparable x y ↔ ¬ x ≤ y ∧ ¬ y ≤ x := Iff.rfl
 
 theorem not_posetComparable_iff {x y : X} : ¬ PosetComparable x y ↔ PosetIncomparable x y := by
   simp [PosetComparable, PosetIncomparable]
+
 theorem posetComparable_symm {x y : X} : PosetComparable x y ↔ PosetComparable y x := by
   simp [PosetComparable, or_comm]
+
 theorem posetIncomparable_symm {x y : X} : PosetIncomparable x y ↔ PosetIncomparable y x := by
   simp [PosetIncomparable, and_comm]
 
 variable (X) in
 /-- A type equipped with `≤` is *totally disordered* if `x ≤ y` implies `x = y`. -/
 def IsTotallyDisordered : Prop := ∀ x y : X, x ≤ y → x = y
+
 theorem isTotallyDisordered_def (X : Type*) [LE X] :
     IsTotallyDisordered X = (∀ x y : X, x ≤ y → x = y) := by rw [IsTotallyDisordered]
+
 @[simp, grind =] theorem isTotallyDisordered_iff :
     IsTotallyDisordered X ↔ ∀ x y : X, x ≤ y → x = y := Iff.rfl
 end PosetLE
@@ -80,12 +88,16 @@ section PosetOrders
 variable {X : Type*}
 
 theorem posetComparable_refl [Preorder X] (x : X) : PosetComparable x x := Or.inl le_rfl
+
 theorem posetIncomparable_irrefl [Preorder X] (x : X) : ¬ PosetIncomparable x x := by
   simp [PosetIncomparable]
+
 theorem ne_of_posetIncomparable [Preorder X] {x y : X} (h : PosetIncomparable x y) : x ≠ y := by
   rintro rfl; exact posetIncomparable_irrefl x h
+
 theorem posetComparable_of_linearOrder [LinearOrder X] (x y : X) : PosetComparable x y :=
   le_total x y
+
 theorem not_posetIncomparable_of_linearOrder [LinearOrder X] (x y : X) :
     ¬ PosetIncomparable x y := fun h ↦ not_posetComparable_iff.2 h (le_total x y)
 
@@ -110,6 +122,7 @@ theorem poset_trichotomy_of_ne [PartialOrder X] {x y : X} (hne : x ≠ y) :
 
 theorem IsTotallyDisordered.not_lt [PartialOrder X] (hX : IsTotallyDisordered X) (x y : X) :
     ¬ x < y := fun h ↦ h.ne (hX x y h.le)
+
 theorem IsTotallyDisordered.posetIncomparable_iff_ne [PartialOrder X]
     (hX : IsTotallyDisordered X) {x y : X} : PosetIncomparable x y ↔ x ≠ y :=
   ⟨ne_of_posetIncomparable, fun hne ↦ ⟨fun h ↦ hne (hX x y h), fun h ↦ hne (hX y x h).symm⟩⟩
@@ -125,8 +138,11 @@ structure DiscretePoset (α : Type*) where
 namespace DiscretePoset
 /-- Canonical equivalence between `DiscretePoset α` and `α`. -/
 def equiv (α : Type*) : DiscretePoset α ≃ α := ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem equiv_def (α : Type*) : equiv α = ⟨val, of, fun _ ↦ rfl, fun _ ↦ rfl⟩ := by rfl
+
 @[simp, grind =] theorem equiv_apply {α : Type*} (x : DiscretePoset α) : equiv α x = x.val := by rfl
+
 @[simp, grind =] theorem equiv_symm_apply {α : Type*} (a : α) : (equiv α).symm a = of a := by rfl
 
 /-- The discrete partial order on `DiscretePoset α`, where `x ≤ y ↔ x = y`. -/
@@ -159,9 +175,11 @@ variable {X : Type*} [Preorder X]
 `ξ < ρ ∧ η < ρ`, or `PosetIncomparable ξ ρ ∧ η < ρ`, or `ξ < ρ ∧ PosetIncomparable ρ η`. -/
 def IsBmPeakTriple (ξ ρ η : X) : Prop :=
   (ξ < ρ ∧ η < ρ) ∨ (PosetIncomparable ξ ρ ∧ η < ρ) ∨ (ξ < ρ ∧ PosetIncomparable ρ η)
+
 theorem isBmPeakTriple_def (ξ ρ η : X) : IsBmPeakTriple ξ ρ η =
     ((ξ < ρ ∧ η < ρ) ∨ (PosetIncomparable ξ ρ ∧ η < ρ) ∨ (ξ < ρ ∧ PosetIncomparable ρ η)) := by
   rw [IsBmPeakTriple]
+
 @[simp, grind =] theorem isBmPeakTriple_iff {ξ ρ η : X} : IsBmPeakTriple ξ ρ η ↔
     (ξ < ρ ∧ η < ρ) ∨ (PosetIncomparable ξ ρ ∧ η < ρ) ∨ (ξ < ρ ∧ PosetIncomparable ρ η) := Iff.rfl
 
@@ -180,6 +198,7 @@ def IsBmValleyCutpoints {n : ℕ} (ξ : Fin n → X) (m k : ℕ) : Prop :=
     (∀ j : ℕ, (hj : j + 1 < n) → m ≤ j → j < k →
       PosetIncomparable (ξ ⟨j, Nat.lt_of_succ_lt hj⟩) (ξ ⟨j + 1, hj⟩)) ∧
     (∀ j : ℕ, (hj : j + 1 < n) → k ≤ j → ξ ⟨j, Nat.lt_of_succ_lt hj⟩ < ξ ⟨j + 1, hj⟩)
+
 theorem isBmValleyCutpoints_def {n : ℕ} (ξ : Fin n → X) (m k : ℕ) :
     IsBmValleyCutpoints ξ m k = (m ≤ k ∧ (n = 0 ∧ k = 0 ∨ k < n) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → j < m → ξ ⟨j + 1, hj⟩ < ξ ⟨j, Nat.lt_of_succ_lt hj⟩) ∧
@@ -187,6 +206,7 @@ theorem isBmValleyCutpoints_def {n : ℕ} (ξ : Fin n → X) (m k : ℕ) :
         PosetIncomparable (ξ ⟨j, Nat.lt_of_succ_lt hj⟩) (ξ ⟨j + 1, hj⟩)) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → k ≤ j → ξ ⟨j, Nat.lt_of_succ_lt hj⟩ < ξ ⟨j + 1, hj⟩)) := by
   rw [IsBmValleyCutpoints]
+
 @[simp, grind =] theorem isBmValleyCutpoints_iff {n : ℕ} {ξ : Fin n → X} {m k : ℕ} :
     IsBmValleyCutpoints ξ m k ↔ m ≤ k ∧ (n = 0 ∧ k = 0 ∨ k < n) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → j < m → ξ ⟨j + 1, hj⟩ < ξ ⟨j, Nat.lt_of_succ_lt hj⟩) ∧
@@ -198,8 +218,10 @@ theorem isBmValleyCutpoints_def {n : ℕ} (ξ : Fin n → X) (m k : ℕ) :
 /-- A finite sequence `ξ : Fin n → X` is a *$bm$-valley sequence* if there exist cutpoints
 `m ≤ k` splitting `ξ` into descending, adjacent-incomparable, and ascending segments. -/
 def IsBmValleySeq {n : ℕ} (ξ : Fin n → X) : Prop := ∃ m k : ℕ, IsBmValleyCutpoints ξ m k
+
 theorem isBmValleySeq_def {n : ℕ} (ξ : Fin n → X) :
     IsBmValleySeq ξ = (∃ m k : ℕ, IsBmValleyCutpoints ξ m k) := by rw [IsBmValleySeq]
+
 @[simp, grind =] theorem isBmValleySeq_iff {n : ℕ} {ξ : Fin n → X} :
     IsBmValleySeq ξ ↔ ∃ m k : ℕ, IsBmValleyCutpoints ξ m k := Iff.rfl
 
@@ -237,10 +259,12 @@ variable {R A X : Type*} [CommSemiring R] [Semiring A] [Algebra R A] [Preorder X
 def SatisfiesBm1 (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   ∀ ξ ρ η : X, IsBmPeakTriple ξ ρ η →
     ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃)
+
 theorem satisfiesBm1_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     SatisfiesBm1 φ I = (∀ ξ ρ η : X, IsBmPeakTriple ξ ρ η →
       ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃)) := by
   rw [SatisfiesBm1]
+
 @[simp, grind =] theorem satisfiesBm1_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     SatisfiesBm1 φ I ↔ ∀ ξ ρ η : X, IsBmPeakTriple ξ ρ η →
       ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃) :=
@@ -251,10 +275,12 @@ theorem satisfiesBm1_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A
 def SatisfiesBm2 (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsBmValleySeq ξ →
     ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j)
+
 theorem satisfiesBm2_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     SatisfiesBm2 φ I = (∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsBmValleySeq ξ →
       ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j)) := by
   rw [SatisfiesBm2]
+
 @[simp, grind =] theorem satisfiesBm2_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     SatisfiesBm2 φ I ↔ ∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsBmValleySeq ξ →
       ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j) :=
@@ -264,8 +290,10 @@ theorem satisfiesBm2_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A
 they satisfy both `BM1` and `BM2`. -/
 def IsBmIndependent (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   SatisfiesBm1 φ I ∧ SatisfiesBm2 φ I
+
 theorem isBmIndependent_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     IsBmIndependent φ I = (SatisfiesBm1 φ I ∧ SatisfiesBm2 φ I) := by rw [IsBmIndependent]
+
 @[simp, grind =] theorem isBmIndependent_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     IsBmIndependent φ I ↔ SatisfiesBm1 φ I ∧ SatisfiesBm2 φ I := Iff.rfl
 
@@ -273,8 +301,10 @@ namespace IsBmIndependent
 variable {φ : A →ₗ[R] R} {I J : X → NonUnitalSubalgebra R A}
 /-- Extract axiom `BM1` from $bm$-independence. -/
 theorem bm1 (h : IsBmIndependent φ I) : SatisfiesBm1 φ I := h.1
+
 /-- Extract axiom `BM2` from $bm$-independence. -/
 theorem bm2 (h : IsBmIndependent φ I) : SatisfiesBm2 φ I := h.2
+
 /-- $bm$-independence passes to smaller non-unital subalgebras. -/
 theorem mono (h : IsBmIndependent φ I) (hJI : ∀ x, J x ≤ I x) : IsBmIndependent φ J :=
   ⟨fun ξ ρ η hp a₁ a₂ a₃ h₁ h₂ h₃ ↦ h.1 ξ ρ η hp a₁ a₂ a₃ (hJI ξ h₁) (hJI ρ h₂) (hJI η h₃),
@@ -285,9 +315,11 @@ end IsBmIndependent
 $bm$-independent. -/
 def IsBmIndependentElements (φ : A →ₗ[R] R) (a : X → A) : Prop :=
   IsBmIndependent φ fun x ↦ NonUnitalAlgebra.adjoin R {a x}
+
 theorem isBmIndependentElements_def (φ : A →ₗ[R] R) (a : X → A) :
     IsBmIndependentElements φ a = IsBmIndependent φ fun x ↦ NonUnitalAlgebra.adjoin R {a x} := by
   rw [IsBmIndependentElements]
+
 @[simp, grind =] theorem isBmIndependentElements_iff {φ : A →ₗ[R] R} {a : X → A} :
     IsBmIndependentElements φ a ↔ IsBmIndependent φ fun x ↦ NonUnitalAlgebra.adjoin R {a x} :=
   Iff.rfl
@@ -297,10 +329,12 @@ theorem isBmIndependentElements_def (φ : A →ₗ[R] R) (a : X → A) :
 def IsBmIndependentStarSubalgebras [Star A] (φ : A →ₗ[R] R)
     (I : X → NonUnitalStarSubalgebra R A) : Prop :=
   IsBmIndependent φ fun x ↦ (I x).toNonUnitalSubalgebra
+
 theorem isBmIndependentStarSubalgebras_def [Star A] (φ : A →ₗ[R] R)
     (I : X → NonUnitalStarSubalgebra R A) : IsBmIndependentStarSubalgebras φ I =
       IsBmIndependent φ fun x ↦ (I x).toNonUnitalSubalgebra := by
   rw [IsBmIndependentStarSubalgebras]
+
 @[simp, grind =] theorem isBmIndependentStarSubalgebras_iff [Star A] {φ : A →ₗ[R] R}
     {I : X → NonUnitalStarSubalgebra R A} : IsBmIndependentStarSubalgebras φ I ↔
       IsBmIndependent φ fun x ↦ (I x).toNonUnitalSubalgebra := Iff.rfl
@@ -310,10 +344,12 @@ $*$-subalgebras `NonUnitalStarAlgebra.adjoin R {a x}` they generate are $bm$-ind
 def IsBmIndependentStarElements [StarRing R] [StarRing A] [StarModule R A]
     (φ : A →ₗ[R] R) (a : X → A) : Prop :=
   IsBmIndependentStarSubalgebras φ fun x ↦ NonUnitalStarAlgebra.adjoin R {a x}
+
 theorem isBmIndependentStarElements_def [StarRing R] [StarRing A] [StarModule R A]
     (φ : A →ₗ[R] R) (a : X → A) : IsBmIndependentStarElements φ a =
       IsBmIndependentStarSubalgebras φ fun x ↦ NonUnitalStarAlgebra.adjoin R {a x} := by
   rw [IsBmIndependentStarElements]
+
 @[simp, grind =] theorem isBmIndependentStarElements_iff [StarRing R] [StarRing A] [StarModule R A]
     {φ : A →ₗ[R] R} {a : X → A} : IsBmIndependentStarElements φ a ↔
       IsBmIndependentStarSubalgebras φ fun x ↦ NonUnitalStarAlgebra.adjoin R {a x} := Iff.rfl
@@ -325,8 +361,10 @@ variable {R A X : Type*} [Preorder X]
 /-- A triple `(ξ, ρ, η)` in a preorder is a *monotone peak triple* (Muraki's `M1`) if
 `ξ < ρ ∧ η < ρ`. -/
 def IsMonotonePeakTriple (ξ ρ η : X) : Prop := ξ < ρ ∧ η < ρ
+
 theorem isMonotonePeakTriple_def (ξ ρ η : X) :
     IsMonotonePeakTriple ξ ρ η = (ξ < ρ ∧ η < ρ) := by rw [IsMonotonePeakTriple]
+
 @[simp, grind =] theorem isMonotonePeakTriple_iff {ξ ρ η : X} :
     IsMonotonePeakTriple ξ ρ η ↔ ξ < ρ ∧ η < ρ := Iff.rfl
 
@@ -336,11 +374,13 @@ def IsMonotoneValleySeq {n : ℕ} (ξ : Fin n → X) : Prop :=
   ∃ m : ℕ, (n = 0 ∧ m = 0 ∨ m < n) ∧
     (∀ j : ℕ, (hj : j + 1 < n) → j < m → ξ ⟨j + 1, hj⟩ < ξ ⟨j, Nat.lt_of_succ_lt hj⟩) ∧
     (∀ j : ℕ, (hj : j + 1 < n) → m ≤ j → ξ ⟨j, Nat.lt_of_succ_lt hj⟩ < ξ ⟨j + 1, hj⟩)
+
 theorem isMonotoneValleySeq_def {n : ℕ} (ξ : Fin n → X) :
     IsMonotoneValleySeq ξ = (∃ m : ℕ, (n = 0 ∧ m = 0 ∨ m < n) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → j < m → ξ ⟨j + 1, hj⟩ < ξ ⟨j, Nat.lt_of_succ_lt hj⟩) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → m ≤ j → ξ ⟨j, Nat.lt_of_succ_lt hj⟩ < ξ ⟨j + 1, hj⟩)) := by
   rw [IsMonotoneValleySeq]
+
 @[simp, grind =] theorem isMonotoneValleySeq_iff {n : ℕ} {ξ : Fin n → X} :
     IsMonotoneValleySeq ξ ↔ ∃ m : ℕ, (n = 0 ∧ m = 0 ∨ m < n) ∧
       (∀ j : ℕ, (hj : j + 1 < n) → j < m → ξ ⟨j + 1, hj⟩ < ξ ⟨j, Nat.lt_of_succ_lt hj⟩) ∧
@@ -354,10 +394,12 @@ variable [CommSemiring R] [Semiring A] [Algebra R A]
 def SatisfiesM1 (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   ∀ ξ ρ η : X, IsMonotonePeakTriple ξ ρ η →
     ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃)
+
 theorem satisfiesM1_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     SatisfiesM1 φ I = (∀ ξ ρ η : X, IsMonotonePeakTriple ξ ρ η →
       ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃)) := by
   rw [SatisfiesM1]
+
 @[simp, grind =] theorem satisfiesM1_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     SatisfiesM1 φ I ↔ ∀ ξ ρ η : X, IsMonotonePeakTriple ξ ρ η →
       ∀ a₁ a₂ a₃ : A, a₁ ∈ I ξ → a₂ ∈ I ρ → a₃ ∈ I η → a₁ * a₂ * a₃ = φ a₂ • (a₁ * a₃) :=
@@ -368,10 +410,12 @@ factorize as `φ (List.ofFn a).prod = ∏ j, φ (a j)`. -/
 def SatisfiesM2 (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   ∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsMonotoneValleySeq ξ →
     ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j)
+
 theorem satisfiesM2_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     SatisfiesM2 φ I = (∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsMonotoneValleySeq ξ →
       ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j)) := by
   rw [SatisfiesM2]
+
 @[simp, grind =] theorem satisfiesM2_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     SatisfiesM2 φ I ↔ ∀ (n : ℕ), 0 < n → ∀ (ξ : Fin n → X), IsMonotoneValleySeq ξ →
       ∀ (a : Fin n → A), (∀ j, a j ∈ I (ξ j)) → φ (List.ofFn a).prod = ∏ j, φ (a j) :=
@@ -381,8 +425,10 @@ theorem satisfiesM2_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A)
 `M1` and `M2`) with respect to `φ : A →ₗ[R] R`. -/
 def IsMonotoneIndependent (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) : Prop :=
   SatisfiesM1 φ I ∧ SatisfiesM2 φ I
+
 theorem isMonotoneIndependent_def (φ : A →ₗ[R] R) (I : X → NonUnitalSubalgebra R A) :
     IsMonotoneIndependent φ I = (SatisfiesM1 φ I ∧ SatisfiesM2 φ I) := by rw [IsMonotoneIndependent]
+
 @[simp, grind =]
 theorem isMonotoneIndependent_iff {φ : A →ₗ[R] R} {I : X → NonUnitalSubalgebra R A} :
     IsMonotoneIndependent φ I ↔ SatisfiesM1 φ I ∧ SatisfiesM2 φ I := Iff.rfl
@@ -686,8 +732,10 @@ section NoncommutativeStates
 /-- The `n`-th algebraic moment `φ (a ^ n)` of an element `a` under `φ : A →ₗ[R] R`. -/
 def ncMoment {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (φ : A →ₗ[R] R) (a : A) (n : ℕ) : R := φ (a ^ n)
+
 theorem ncMoment_def {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (φ : A →ₗ[R] R) (a : A) (n : ℕ) : ncMoment φ a n = φ (a ^ n) := by rw [ncMoment]
+
 @[simp, grind =] theorem ncMoment_apply {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
     (φ : A →ₗ[R] R) (a : A) (n : ℕ) : ncMoment φ a n = φ (a ^ n) := by rfl
 
@@ -698,15 +746,18 @@ variable {A : Type*} [Semiring A] [Star A] [Algebra ℂ A]
 state* if `φ 1 = 1` and `φ (star a * a)` is real and nonnegative for every `a : A`. -/
 def IsPosUnitalState (φ : A →ₗ[ℂ] ℂ) : Prop :=
   φ 1 = 1 ∧ ∀ a : A, 0 ≤ (φ (star a * a)).re ∧ (φ (star a * a)).im = 0
+
 theorem isPosUnitalState_def (φ : A →ₗ[ℂ] ℂ) : IsPosUnitalState φ =
     (φ 1 = 1 ∧ ∀ a : A, 0 ≤ (φ (star a * a)).re ∧ (φ (star a * a)).im = 0) := by
   rw [IsPosUnitalState]
+
 @[simp, grind =] theorem isPosUnitalState_iff {φ : A →ₗ[ℂ] ℂ} :
     IsPosUnitalState φ ↔ φ 1 = 1 ∧ ∀ a : A, 0 ≤ (φ (star a * a)).re ∧ (φ (star a * a)).im = 0 :=
   Iff.rfl
 
 /-- A positive unital state maps `1` to `1`. -/
 theorem IsPosUnitalState.map_one {φ : A →ₗ[ℂ] ℂ} (hφ : IsPosUnitalState φ) : φ 1 = 1 := hφ.1
+
 /-- The zeroth moment of any element under a positive unital state is `1`. -/
 theorem IsPosUnitalState.ncMoment_zero {φ : A →ₗ[ℂ] ℂ} (hφ : IsPosUnitalState φ) (a : A) :
     ncMoment φ a 0 = 1 := by simp [ncMoment_apply, hφ.map_one]
@@ -790,10 +841,12 @@ probability measure with finite polynomial moments satisfying `φ (a ^ n) = (∫
 def IsMomentDistribution (φ : A →ₗ[ℂ] ℂ) (a : A) (μ : Measure ℝ) : Prop :=
   IsProbabilityMeasure μ ∧ (∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ) ∧
     ∀ n : ℕ, φ (a ^ n) = ((∫ x, x ^ n ∂μ : ℝ) : ℂ)
+
 theorem isMomentDistribution_def (φ : A →ₗ[ℂ] ℂ) (a : A) (μ : Measure ℝ) :
     IsMomentDistribution φ a μ = (IsProbabilityMeasure μ ∧
       (∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ) ∧
       ∀ n : ℕ, φ (a ^ n) = ((∫ x, x ^ n ∂μ : ℝ) : ℂ)) := by rw [IsMomentDistribution]
+
 @[simp, grind =] theorem isMomentDistribution_iff {φ : A →ₗ[ℂ] ℂ} {a : A} {μ : Measure ℝ} :
     IsMomentDistribution φ a μ ↔ IsProbabilityMeasure μ ∧
       (∀ n : ℕ, Integrable (fun x : ℝ ↦ x ^ n) μ) ∧
@@ -803,14 +856,18 @@ namespace IsMomentDistribution
 variable {φ : A →ₗ[ℂ] ℂ} {a : A} {μ : Measure ℝ}
 /-- A moment distribution is a probability measure. -/
 theorem isProbabilityMeasure (h : IsMomentDistribution φ a μ) : IsProbabilityMeasure μ := h.1
+
 /-- Every power `x ↦ x ^ n` is integrable with respect to a moment distribution. -/
 theorem integrable_pow (h : IsMomentDistribution φ a μ) (n : ℕ) :
     Integrable (fun x : ℝ ↦ x ^ n) μ := h.2.1 n
+
 /-- The algebraic moments of `a` match the real moments of `μ`. -/
 theorem ncMoment_eq (h : IsMomentDistribution φ a μ) (n : ℕ) :
     ncMoment φ a n = ((∫ x, x ^ n ∂μ : ℝ) : ℂ) := h.2.2 n
+
 /-- Any functional admitting a moment distribution for `a` satisfies `φ 1 = 1`. -/
 theorem map_one (h : IsMomentDistribution φ a μ) : φ 1 = 1 := by have := h.1; simpa using h.2.2 0
+
 /-- Every algebraic moment of an element admitting a moment distribution is real. -/
 theorem im_ncMoment_eq_zero (h : IsMomentDistribution φ a μ) (n : ℕ) :
     (ncMoment φ a n).im = 0 := by rw [h.ncMoment_eq n, Complex.ofReal_im]
@@ -820,14 +877,19 @@ end NoncommutativeStates
 
 section Witnesses
 private abbrev Mat2Q := Matrix (Fin 2) (Fin 2) ℚ
+
 private abbrev Mat2C := Matrix (Fin 2) (Fin 2) ℂ
 
 private def stateQ00 : Mat2Q →ₗ[ℚ] ℚ := ⟨⟨fun M ↦ M 0 0, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private lemma stateQ00_apply (M : Mat2Q) : stateQ00 M = M 0 0 := rfl
+
 private def stateC00 : Mat2C →ₗ[ℂ] ℂ := ⟨⟨fun M ↦ M 0 0, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private lemma stateC00_apply (M : Mat2C) : stateC00 M = M 0 0 := rfl
 
 private def proj00Q : Mat2Q := Matrix.single 0 0 1
+
 private def proj11Q : Mat2Q := Matrix.single 1 1 1
 
 private def diagSubalg (p : Mat2Q) (hp : p * p = p) : NonUnitalSubalgebra ℚ Mat2Q where
@@ -841,8 +903,10 @@ private def diagSubalg (p : Mat2Q) (hp : p * p = p) : NonUnitalSubalgebra ℚ Ma
 
 private lemma proj00Q_idem : proj00Q * proj00Q = proj00Q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [proj00Q, Matrix.mul_apply]
+
 private lemma proj11Q_idem : proj11Q * proj11Q = proj11Q := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [proj11Q, Matrix.mul_apply]
+
 private lemma fin2_not_lt_lt {a b c : Fin 2} (h1 : a < b) (h2 : b < c) : False := by
   have : (a : ℕ) < b := h1; have : (b : ℕ) < c := h2; omega
 

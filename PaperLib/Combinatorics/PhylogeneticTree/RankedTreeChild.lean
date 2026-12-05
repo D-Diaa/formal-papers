@@ -169,14 +169,23 @@ instance LineageSlot.instFintype : Fintype LineageSlot where
   | _ => false
 
 @[simp] theorem LineageSlot.isOuter_b0 : LineageSlot.b0.isOuter = false := rfl
+
 @[simp] theorem LineageSlot.isOuter_b1 : LineageSlot.b1.isOuter = false := rfl
+
 @[simp] theorem LineageSlot.isOuter_o0 : LineageSlot.o0.isOuter = true := rfl
+
 @[simp] theorem LineageSlot.isOuter_mid : LineageSlot.mid.isOuter = false := rfl
+
 @[simp] theorem LineageSlot.isOuter_o1 : LineageSlot.o1.isOuter = true := rfl
+
 @[simp] theorem LineageSlot.isMid_b0 : LineageSlot.b0.isMid = false := rfl
+
 @[simp] theorem LineageSlot.isMid_b1 : LineageSlot.b1.isMid = false := rfl
+
 @[simp] theorem LineageSlot.isMid_o0 : LineageSlot.o0.isMid = false := rfl
+
 @[simp] theorem LineageSlot.isMid_mid : LineageSlot.mid.isMid = true := rfl
+
 @[simp] theorem LineageSlot.isMid_o1 : LineageSlot.o1.isMid = false := rfl
 
 /-- A lineage in a forward-constructed evolutionary history, identified by the rank of its
@@ -218,13 +227,18 @@ inductive EventRecord : Type
   | .retic p1 p2 => [p1, p2]
 
 @[simp] theorem EventRecord.isBranch_initBranch : EventRecord.initBranch.isBranch = true := rfl
+
 @[simp] theorem EventRecord.isBranch_branch (p : Lineage) :
     (EventRecord.branch p).isBranch = true := rfl
+
 @[simp] theorem EventRecord.isBranch_retic (p1 p2 : Lineage) :
     (EventRecord.retic p1 p2).isBranch = false := rfl
+
 @[simp] theorem EventRecord.isRetic_initBranch : EventRecord.initBranch.isRetic = false := rfl
+
 @[simp] theorem EventRecord.isRetic_branch (p : Lineage) :
     (EventRecord.branch p).isRetic = false := rfl
+
 @[simp] theorem EventRecord.isRetic_retic (p1 p2 : Lineage) :
     (EventRecord.retic p1 p2).isRetic = true := rfl
 
@@ -269,6 +283,7 @@ def initEquiv : ForwardHistory 2 ≃ Unit where
   right_inv _ := rfl
 
 @[simp] theorem initEquiv_apply (h : ForwardHistory 2) : initEquiv h = () := by rfl
+
 @[simp] theorem initEquiv_symm_apply (u : Unit) : initEquiv.symm u = .init := by rfl
 
 /-- Recursive decomposition of `ForwardHistory (k + 1)` for `2 ≤ k`. -/
@@ -345,6 +360,7 @@ theorem card_forwardHistory (n : ℕ) (hn : 2 ≤ n) :
     else .retic (h.extLineages i) (h.extLineages j)
 
 @[simp] theorem extLineages_init_zero : init.extLineages 0 = (0, .b0) := rfl
+
 @[simp] theorem extLineages_init_one : init.extLineages 1 = (0, .b1) := rfl
 
 @[simp] theorem extLineages_step_last {k : ℕ} (h : ForwardHistory k) (i j : Fin k) :

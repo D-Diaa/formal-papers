@@ -73,19 +73,26 @@ section ShiftConcat
 variable {S : Type*}
 /-- Time-shifted generator control `t ↦ a (h + t)`. -/
 @[expose] def shiftGenerator (a : ℝ → Matrix S S ℝ) (h t : ℝ) : Matrix S S ℝ := a (h + t)
+
 theorem shiftGenerator_def (a : ℝ → Matrix S S ℝ) (h : ℝ) :
     shiftGenerator a h = fun t ↦ a (h + t) := rfl
+
 @[simp, grind =] theorem shiftGenerator_apply (a : ℝ → Matrix S S ℝ) (h t : ℝ) :
     shiftGenerator a h t = a (h + t) := rfl
+
 /-- Concatenated generator control equal to `a t` for `t < h` and `b (t - h)` for `h ≤ t`. -/
 @[expose] noncomputable def concatGenerator (a b : ℝ → Matrix S S ℝ) (h t : ℝ) : Matrix S S ℝ :=
   if t < h then a t else b (t - h)
+
 theorem concatGenerator_def (a b : ℝ → Matrix S S ℝ) (h : ℝ) :
     concatGenerator a b h = fun t ↦ if t < h then a t else b (t - h) := rfl
+
 @[simp, grind =] theorem concatGenerator_apply (a b : ℝ → Matrix S S ℝ) (h t : ℝ) :
     concatGenerator a b h t = if t < h then a t else b (t - h) := rfl
+
 theorem concatGenerator_of_lt (a b : ℝ → Matrix S S ℝ) {h t : ℝ} (ht : t < h) :
     concatGenerator a b h t = a t := ite_eq_left ht
+
 theorem concatGenerator_of_le (a b : ℝ → Matrix S S ℝ) {h t : ℝ} (ht : h ≤ t) :
     concatGenerator a b h t = b (t - h) := ite_eq_right (not_lt.mpr ht)
 end ShiftConcat
@@ -95,20 +102,27 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Total off-diagonal rate `∑ i, ∑ j ≠ i, M i j` of a real square matrix `M`. -/
 @[expose] def totalOffDiagRate (M : Matrix S S ℝ) : ℝ := ∑ i, ∑ j ∈ Finset.univ.erase i, M i j
+
 theorem totalOffDiagRate_def (M : Matrix S S ℝ) :
     totalOffDiagRate M = ∑ i, ∑ j ∈ Finset.univ.erase i, M i j := rfl
+
 theorem totalOffDiagRate_eq_sum_departureRate (M : Matrix S S ℝ) :
     totalOffDiagRate M = ∑ i, departureRate M i := rfl
+
 @[simp, grind =] theorem totalOffDiagRate_zero : totalOffDiagRate (0 : Matrix S S ℝ) = 0 := by
   simp [totalOffDiagRate_def]
+
 theorem totalOffDiagRate_add (M₁ M₂ : Matrix S S ℝ) :
     totalOffDiagRate (M₁ + M₂) = totalOffDiagRate M₁ + totalOffDiagRate M₂ := by
   simp only [totalOffDiagRate_def, Matrix.add_apply, Finset.sum_add_distrib]
+
 theorem totalOffDiagRate_smul (c : ℝ) (M : Matrix S S ℝ) :
     totalOffDiagRate (c • M) = c * totalOffDiagRate M := by
   simp only [totalOffDiagRate_def, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+
 theorem totalOffDiagRate_nonneg {M : Matrix S S ℝ} (hM : M.IsMetzler) :
     0 ≤ totalOffDiagRate M := Finset.sum_nonneg fun i _ ↦ departureRate_nonneg hM i
+
 theorem departureRate_le_totalOffDiagRate {M : Matrix S S ℝ} (hM : M.IsMetzler) (i : S) :
     departureRate M i ≤ totalOffDiagRate M :=
   Finset.single_le_sum (fun k _ ↦ departureRate_nonneg hM k) (Finset.mem_univ i)
@@ -157,20 +171,26 @@ integrable `totalOffDiagRate (a t)` on every compact interval `[0, T]` (`0 ≤ T
 @[expose] def IsLocallyIntegrableGenerator (a : ℝ → Matrix S S ℝ) : Prop :=
   Measurable a ∧ (∀ t, 0 ≤ t → (a t).IsMarkovGenerator) ∧
     ∀ T, 0 ≤ T → IntegrableOn (fun t ↦ totalOffDiagRate (a t)) (Icc 0 T)
+
 theorem isLocallyIntegrableGenerator_def (a : ℝ → Matrix S S ℝ) :
     IsLocallyIntegrableGenerator a = (Measurable a ∧ (∀ t, 0 ≤ t → (a t).IsMarkovGenerator) ∧
       ∀ T, 0 ≤ T → IntegrableOn (fun t ↦ totalOffDiagRate (a t)) (Icc 0 T)) := rfl
+
 @[simp, grind =] theorem isLocallyIntegrableGenerator_iff (a : ℝ → Matrix S S ℝ) :
     IsLocallyIntegrableGenerator a ↔ Measurable a ∧ (∀ t, 0 ≤ t → (a t).IsMarkovGenerator) ∧
       ∀ T, 0 ≤ T → IntegrableOn (fun t ↦ totalOffDiagRate (a t)) (Icc 0 T) := Iff.rfl
+
 theorem IsLocallyIntegrableGenerator.measurable {a : ℝ → Matrix S S ℝ}
     (ha : IsLocallyIntegrableGenerator a) : Measurable a := ha.1
+
 theorem IsLocallyIntegrableGenerator.isMarkovGenerator {a : ℝ → Matrix S S ℝ}
     (ha : IsLocallyIntegrableGenerator a) {t : ℝ} (ht : 0 ≤ t) : (a t).IsMarkovGenerator :=
   ha.2.1 t ht
+
 theorem IsLocallyIntegrableGenerator.integrableOn_totalOffDiagRate {a : ℝ → Matrix S S ℝ}
     (ha : IsLocallyIntegrableGenerator a) {T : ℝ} (hT : 0 ≤ T) :
     IntegrableOn (fun t ↦ totalOffDiagRate (a t)) (Icc 0 T) := ha.2.2 T hT
+
 theorem IsLocallyIntegrableGenerator.integrableOn_totalOffDiagRate_Icc {a : ℝ → Matrix S S ℝ}
     (ha : IsLocallyIntegrableGenerator a) {s T : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T) :
     IntegrableOn (fun t ↦ totalOffDiagRate (a t)) (Icc s T) :=
@@ -788,10 +808,13 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- The **controlled probability flow** `t ↦ η₀ ᵥ* P(0, t)` on `EuclideanSpace ℝ S`. -/
 @[expose] noncomputable def markovFlow (a : ℝ → Matrix S S ℝ) (η₀ : EuclideanSpace ℝ S) (t : ℝ) :
     EuclideanSpace ℝ S := WithLp.toLp 2 (fun j ↦ ∑ i, η₀ i * markovEvolution a 0 t i j)
+
 theorem markovFlow_def (a : ℝ → Matrix S S ℝ) (η₀ : EuclideanSpace ℝ S) (t : ℝ) :
     markovFlow a η₀ t = WithLp.toLp 2 (fun j ↦ ∑ i, η₀ i * markovEvolution a 0 t i j) := rfl
+
 @[simp, grind =] theorem markovFlow_apply (a : ℝ → Matrix S S ℝ) (η₀ : EuclideanSpace ℝ S)
     (t : ℝ) (j : S) : markovFlow a η₀ t j = ∑ i, η₀ i * markovEvolution a 0 t i j := rfl
+
 @[simp, grind =] theorem markovFlow_zero (a : ℝ → Matrix S S ℝ) (η₀ : EuclideanSpace ℝ S) :
     markovFlow a η₀ 0 = η₀ := by
   ext j; simp only [markovFlow_apply, markovEvolution_self, Matrix.one_apply]
@@ -1001,8 +1024,10 @@ variable {S : Type*} [Fintype S]
 /-- The nonlinear Kolmogorov drift `η ↦ η ᵥ* G(η)` on `EuclideanSpace ℝ S`. -/
 @[expose] def kolmogorovDrift (G : EuclideanSpace ℝ S → Matrix S S ℝ) (η : EuclideanSpace ℝ S) :
     EuclideanSpace ℝ S := WithLp.toLp 2 (fun i ↦ ∑ j, η j * G η j i)
+
 theorem kolmogorovDrift_def (G : EuclideanSpace ℝ S → Matrix S S ℝ) (η : EuclideanSpace ℝ S) :
     kolmogorovDrift G η = WithLp.toLp 2 (fun i ↦ ∑ j, η j * G η j i) := rfl
+
 @[simp, grind =] theorem kolmogorovDrift_apply (G : EuclideanSpace ℝ S → Matrix S S ℝ)
     (η : EuclideanSpace ℝ S) (i : S) : kolmogorovDrift G η i = ∑ j, η j * G η j i := rfl
 

@@ -70,7 +70,9 @@ open scoped ContDiff InnerProductSpace Manifold
 namespace PaperLib.LowDimTopology.ComplexHyp2
 
 private abbrev P := ℝ × ℝ × ℝ × ℝ
+
 private abbrev J := 𝓘(ℝ, P)
+
 private abbrev lc := leviCivitaConnection J ComplexHyp2
 
 /-! ### 1. Global Left-Invariant Orthonormal Frame -/

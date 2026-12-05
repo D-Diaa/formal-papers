@@ -98,6 +98,7 @@ def SimplicialFaceVector3.eulerChar (f : SimplicialFaceVector3) : ℤ :=
 
 theorem SimplicialFaceVector3.eulerChar_def (f : SimplicialFaceVector3) :
     f.eulerChar = (f.numVertices : ℤ) - f.numEdges + f.numFaces - f.numTets := rfl
+
 @[simp, grind =] theorem SimplicialFaceVector3.eulerChar_mk (v e fa t : ℕ) :
     (SimplicialFaceVector3.mk v e fa t).eulerChar = (v : ℤ) - e + fa - t := rfl
 
@@ -115,16 +116,20 @@ theorem SimplicialFaceVector3.barycentricSubdivision_def (f : SimplicialFaceVect
       ⟨f.numVertices + f.numEdges + f.numFaces + f.numTets,
         2 * f.numEdges + 6 * f.numFaces + 14 * f.numTets,
         6 * f.numFaces + 36 * f.numTets, 24 * f.numTets⟩ := rfl
+
 @[simp, grind =] theorem SimplicialFaceVector3.barycentricSubdivision_numVertices
     (f : SimplicialFaceVector3) :
     f.barycentricSubdivision.numVertices = f.numVertices + f.numEdges + f.numFaces + f.numTets :=
   rfl
+
 @[simp, grind =] theorem SimplicialFaceVector3.barycentricSubdivision_numEdges
     (f : SimplicialFaceVector3) :
     f.barycentricSubdivision.numEdges = 2 * f.numEdges + 6 * f.numFaces + 14 * f.numTets := rfl
+
 @[simp, grind =] theorem SimplicialFaceVector3.barycentricSubdivision_numFaces
     (f : SimplicialFaceVector3) :
     f.barycentricSubdivision.numFaces = 6 * f.numFaces + 36 * f.numTets := rfl
+
 @[simp, grind =] theorem SimplicialFaceVector3.barycentricSubdivision_numTets
     (f : SimplicialFaceVector3) :
     f.barycentricSubdivision.numTets = 24 * f.numTets := rfl
@@ -157,26 +162,32 @@ theorem cubicalFiveTetFaceVector_def (nx ny nz : ℕ) :
           (nx * ny * (nz + 1) + nx * (ny + 1) * nz + (nx + 1) * ny * nz),
         2 * (nx * ny * (nz + 1) + nx * (ny + 1) * nz + (nx + 1) * ny * nz) + 4 * nx * ny * nz,
         5 * nx * ny * nz⟩ := rfl
+
 @[simp, grind =] theorem cubicalFiveTetFaceVector_numVertices (nx ny nz : ℕ) :
     (cubicalFiveTetFaceVector nx ny nz).numVertices = (nx + 1) * (ny + 1) * (nz + 1) := rfl
+
 @[simp, grind =] theorem cubicalFiveTetFaceVector_numEdges (nx ny nz : ℕ) :
     (cubicalFiveTetFaceVector nx ny nz).numEdges =
       nx * (ny + 1) * (nz + 1) + (nx + 1) * ny * (nz + 1) + (nx + 1) * (ny + 1) * nz +
         (nx * ny * (nz + 1) + nx * (ny + 1) * nz + (nx + 1) * ny * nz) := rfl
+
 @[simp, grind =] theorem cubicalFiveTetFaceVector_numFaces (nx ny nz : ℕ) :
     (cubicalFiveTetFaceVector nx ny nz).numFaces =
       2 * (nx * ny * (nz + 1) + nx * (ny + 1) * nz + (nx + 1) * ny * nz) +
         4 * nx * ny * nz := rfl
+
 @[simp, grind =] theorem cubicalFiveTetFaceVector_numTets (nx ny nz : ℕ) :
     (cubicalFiveTetFaceVector nx ny nz).numTets = 5 * nx * ny * nz := rfl
 
 /-- Number of boundary triangular faces of an `nx × ny × nz` five-tetrahedra cubical mesh. -/
 def cubicalFiveTetBoundaryFaces (nx ny nz : ℕ) : ℕ := 4 * (nx * ny + nx * nz + ny * nz)
+
 theorem cubicalFiveTetBoundaryFaces_def (nx ny nz : ℕ) :
     cubicalFiveTetBoundaryFaces nx ny nz = 4 * (nx * ny + nx * nz + ny * nz) := rfl
 
 /-- Under first barycentric subdivision, each 2D boundary triangle splits into 6 subtriangles. -/
 def barycentricBoundaryFaces (numBoundaryFaces : ℕ) : ℕ := 6 * numBoundaryFaces
+
 theorem barycentricBoundaryFaces_def (n : ℕ) : barycentricBoundaryFaces n = 6 * n := rfl
 
 /-- Every `nx × ny × nz` five-tetrahedra cubical grid is combinatorially contractible (`χ = 1`). -/
@@ -189,12 +200,16 @@ theorem eulerChar_cubicalFiveTet (nx ny nz : ℕ) :
 
 /-- The face vector of a single 3-simplex (tetrahedron): 4 vertices, 6 edges, 4 faces, 1 tet. -/
 def refTetFaceVector : SimplicialFaceVector3 := ⟨4, 6, 4, 1⟩
+
 theorem refTetFaceVector_def : refTetFaceVector = ⟨4, 6, 4, 1⟩ := rfl
+
 /-- A single tetrahedron has Euler characteristic `1`. -/
 theorem eulerChar_refTetFaceVector : refTetFaceVector.eulerChar = 1 := by decide
+
 /-- First barycentric subdivision of a single tetrahedron has face vector `(15, 50, 60, 24)`. -/
 theorem barycentricSubdivision_refTetFaceVector :
     refTetFaceVector.barycentricSubdivision = ⟨15, 50, 60, 24⟩ := by decide
+
 /-- The boundary of a single tetrahedron (`(4, 6, 4, 0)`) is a 2-sphere with `χ = 2 ≠ 1`. -/
 theorem exists_simplicialFaceVector3_eulerChar_ne_one :
     ∃ f : SimplicialFaceVector3, f.eulerChar ≠ 1 := ⟨⟨4, 6, 4, 0⟩, by decide⟩
@@ -214,8 +229,10 @@ def cochainInner {α : Type*} [Fintype α] (c d : Cochain α) : ℝ :=
 
 theorem cochainInner_def {α : Type*} [Fintype α] (c d : Cochain α) :
     cochainInner c d = ∑ a : α, c a * d a := rfl
+
 theorem cochainInner_comm {α : Type*} [Fintype α] (c d : Cochain α) :
     cochainInner c d = cochainInner d c := by simp only [cochainInner_def, mul_comm]
+
 theorem cochainInner_nonneg {α : Type*} [Fintype α] (c : Cochain α) :
     0 ≤ cochainInner c c := Finset.sum_nonneg fun a _ ↦ mul_self_nonneg (c a)
 
@@ -225,10 +242,13 @@ def charCochain {α : Type*} [DecidableEq α] (a : α) : Cochain α :=
 
 theorem charCochain_def {α : Type*} [DecidableEq α] (a : α) :
     charCochain a = fun b ↦ if b = a then 1 else 0 := rfl
+
 @[simp, grind =] theorem charCochain_apply {α : Type*} [DecidableEq α] (a b : α) :
     charCochain a b = if b = a then 1 else 0 := rfl
+
 theorem charCochain_self {α : Type*} [DecidableEq α] (a : α) :
     charCochain a a = 1 := by simp
+
 theorem charCochain_of_ne {α : Type*} [DecidableEq α] {a b : α} (h : b ≠ a) :
     charCochain a b = 0 := by simp [h]
 
@@ -269,6 +289,7 @@ variable {V : Type*} [DecidableEq V]
 `p = v₀` (with `v₀ ≠ v₁`), and `0` otherwise. -/
 def edgeVertexIncidence (p : V) (e : V × V) : ℤ :=
   if p = e.2 then 1 else if p = e.1 then -1 else 0
+
 theorem edgeVertexIncidence_def (p : V) (e : V × V) :
     edgeVertexIncidence p e = if p = e.2 then 1 else if p = e.1 then -1 else 0 := rfl
 
@@ -277,6 +298,7 @@ theorem edgeVertexIncidence_def (p : V) (e : V × V) :
 def faceEdgeIncidence (e : V × V) (f : V × V × V) : ℤ :=
   if e = (f.2.1, f.2.2) then 1 else if e = (f.1, f.2.2) then -1
   else if e = (f.1, f.2.1) then 1 else 0
+
 theorem faceEdgeIncidence_def (e : V × V) (f : V × V × V) :
     faceEdgeIncidence e f =
       if e = (f.2.1, f.2.2) then 1 else if e = (f.1, f.2.2) then -1
@@ -287,6 +309,7 @@ theorem faceEdgeIncidence_def (e : V × V) (f : V × V × V) :
 def tetFaceIncidence (f : V × V × V) (t : V × V × V × V) : ℤ :=
   if f = (t.2.1, t.2.2.1, t.2.2.2) then 1 else if f = (t.1, t.2.2.1, t.2.2.2) then -1
   else if f = (t.1, t.2.1, t.2.2.2) then 1 else if f = (t.1, t.2.1, t.2.2.1) then -1 else 0
+
 theorem tetFaceIncidence_def (f : V × V × V) (t : V × V × V × V) :
     tetFaceIncidence f t =
       if f = (t.2.1, t.2.2.1, t.2.2.2) then 1 else if f = (t.1, t.2.2.1, t.2.2.2) then -1
@@ -371,8 +394,10 @@ def whitneyEdgeField (coord : V → X → ℝ) (grad : V → X → (Fin 3 → �
 
 theorem whitneyEdgeField_def (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p q : V) (x : X) :
     whitneyEdgeField coord grad p q x = coord p x • grad q x - coord q x • grad p x := rfl
+
 @[simp] theorem whitneyEdgeField_self (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p : V)
     (x : X) : whitneyEdgeField coord grad p p x = 0 := by simp [whitneyEdgeField_def]
+
 theorem whitneyEdgeField_swap (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p q : V) (x : X) :
     whitneyEdgeField coord grad q p x = -whitneyEdgeField coord grad p q x := by
   simp [whitneyEdgeField_def, neg_sub]
@@ -389,10 +414,12 @@ theorem whitneyFaceField_def (coord : V → X → ℝ) (grad : V → X → (Fin 
     whitneyFaceField coord grad p q r x =
       (2 : ℝ) • (coord p x • (grad q x ⨯₃ grad r x) + coord q x • (grad r x ⨯₃ grad p x) +
         coord r x • (grad p x ⨯₃ grad q x)) := rfl
+
 theorem whitneyFaceField_cyclic (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p q r : V)
     (x : X) :
     whitneyFaceField coord grad q r p x = whitneyFaceField coord grad p q r x := by
   simp only [whitneyFaceField_def]; congr 1; abel
+
 theorem whitneyFaceField_swap_left (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p q r : V)
     (x : X) :
     whitneyFaceField coord grad q p r x = -whitneyFaceField coord grad p q r x := by
@@ -402,6 +429,7 @@ theorem whitneyFaceField_swap_left (coord : V → X → ℝ) (grad : V → X →
   have h2 : grad r x ⨯₃ grad q x = -(grad q x ⨯₃ grad r x) := by rw [cross_anticomm]
   have h3 : grad q x ⨯₃ grad p x = -(grad p x ⨯₃ grad q x) := by rw [cross_anticomm]
   rw [h1, h2, h3]; simp only [smul_neg]; abel
+
 theorem whitneyFaceField_swap_right (coord : V → X → ℝ) (grad : V → X → (Fin 3 → ℝ)) (p q r : V)
     (x : X) :
     whitneyFaceField coord grad p r q x = -whitneyFaceField coord grad p q r x := by
@@ -414,8 +442,10 @@ def whitneyEdgeCurl (grad : V → X → (Fin 3 → ℝ)) (p q : V) (x : X) : Fin
 
 theorem whitneyEdgeCurl_def (grad : V → X → (Fin 3 → ℝ)) (p q : V) (x : X) :
     whitneyEdgeCurl grad p q x = (2 : ℝ) • (grad p x ⨯₃ grad q x) := rfl
+
 @[simp] theorem whitneyEdgeCurl_self (grad : V → X → (Fin 3 → ℝ)) (p : V) (x : X) :
     whitneyEdgeCurl grad p p x = 0 := by simp [whitneyEdgeCurl_def]
+
 theorem whitneyEdgeCurl_swap (grad : V → X → (Fin 3 → ℝ)) (p q : V) (x : X) :
     whitneyEdgeCurl grad q p x = -whitneyEdgeCurl grad p q x := by
   simp [whitneyEdgeCurl_def, ← smul_neg, cross_anticomm]
@@ -535,6 +565,7 @@ def hodgeStar3ToAlt (v : Fin 3 → ℝ) : (Fin 3 → ℝ) [⋀^Fin 2]→ₗ[ℝ]
 
 theorem hodgeStar3ToAlt_def (v : Fin 3 → ℝ) (u : Fin 2 → Fin 3 → ℝ) :
     hodgeStar3ToAlt v u = v ⬝ᵥ (u 0 ⨯₃ u 1) := rfl
+
 @[simp, grind =] theorem hodgeStar3ToAlt_apply (v : Fin 3 → ℝ) (u : Fin 2 → Fin 3 → ℝ) :
     hodgeStar3ToAlt v u = v ⬝ᵥ (u 0 ⨯₃ u 1) := rfl
 
@@ -605,8 +636,10 @@ def hodgeStar3LinearEquiv : (Fin 3 → ℝ) ≃ₗ[ℝ] ((Fin 3 → ℝ) [⋀^Fi
 
 theorem hodgeStar3LinearEquiv_def (v : Fin 3 → ℝ) :
     hodgeStar3LinearEquiv v = hodgeStar3ToAlt v := rfl
+
 @[simp, grind =] theorem hodgeStar3LinearEquiv_apply (v : Fin 3 → ℝ) (u : Fin 2 → Fin 3 → ℝ) :
     hodgeStar3LinearEquiv v u = v ⬝ᵥ (u 0 ⨯₃ u 1) := rfl
+
 @[simp, grind =] theorem hodgeStar3LinearEquiv_symm_apply (ω : (Fin 3 → ℝ) [⋀^Fin 2]→ₗ[ℝ] ℝ) :
     hodgeStar3LinearEquiv.symm ω = hodgeStar3FromAlt ω := rfl
 
@@ -623,6 +656,7 @@ def discreteDivFreeSubmodule {E F : Type*} [Fintype E] (D1 : Matrix F E ℝ) :
 
 theorem discreteDivFreeSubmodule_def {E F : Type*} [Fintype E] (D1 : Matrix F E ℝ) :
     discreteDivFreeSubmodule D1 = LinearMap.range D1.mulVecLin := rfl
+
 @[simp, grind =] theorem mem_discreteDivFreeSubmodule_iff {E F : Type*} [Fintype E]
     (D1 : Matrix F E ℝ) (y : F → ℝ) :
     y ∈ discreteDivFreeSubmodule D1 ↔ ∃ x : E → ℝ, D1.mulVec x = y := Iff.rfl
@@ -634,6 +668,7 @@ def discreteKerDivSubmodule {F T : Type*} [Fintype F] (D2 : Matrix T F ℝ) :
 
 theorem discreteKerDivSubmodule_def {F T : Type*} [Fintype F] (D2 : Matrix T F ℝ) :
     discreteKerDivSubmodule D2 = LinearMap.ker D2.mulVecLin := rfl
+
 @[simp, grind =] theorem mem_discreteKerDivSubmodule_iff {F T : Type*} [Fintype F]
     (D2 : Matrix T F ℝ) (y : F → ℝ) :
     y ∈ discreteKerDivSubmodule D2 ↔ D2.mulVec y = 0 := Iff.rfl
@@ -774,12 +809,14 @@ section ContinuousL2NonOrthogonality
 /-- Standard barycentric coordinates on the reference triangle `Δ² ⊂ ℝ²`. -/
 def refTriBaryCoord (i : Fin 3) (p : ℝ × ℝ) : ℝ :=
   match i with | 0 => 1 - p.1 - p.2 | 1 => p.1 | 2 => p.2
+
 theorem refTriBaryCoord_def (i : Fin 3) (p : ℝ × ℝ) :
     refTriBaryCoord i p = match i with | 0 => 1 - p.1 - p.2 | 1 => p.1 | 2 => p.2 := rfl
 
 /-- Constant barycentric gradients of `refTriBaryCoord` embedded in `ℝ³`. -/
 def refTriBaryGrad (i : Fin 3) (_p : ℝ × ℝ) : Fin 3 → ℝ :=
   match i with | 0 => ![-1, -1, 0] | 1 => ![1, 0, 0] | 2 => ![0, 1, 0]
+
 theorem refTriBaryGrad_def (i : Fin 3) (p : ℝ × ℝ) :
     refTriBaryGrad i p =
       match i with | 0 => ![-1, -1, 0] | 1 => ![1, 0, 0] | 2 => ![0, 1, 0] := rfl
@@ -787,6 +824,7 @@ theorem refTriBaryGrad_def (i : Fin 3) (p : ℝ × ℝ) :
 /-- Partition of unity for `refTriBaryCoord`. -/
 theorem sum_refTriBaryCoord (p : ℝ × ℝ) : ∑ i : Fin 3, refTriBaryCoord i p = 1 := by
   simp only [Fin.sum_univ_three, refTriBaryCoord_def]; ring
+
 /-- Zero gradient sum for `refTriBaryGrad`. -/
 theorem sum_refTriBaryGrad (p : ℝ × ℝ) : ∑ i : Fin 3, refTriBaryGrad i p = 0 := by
   ext k; fin_cases k <;> simp [Fin.sum_univ_three, refTriBaryGrad_def]
@@ -794,6 +832,7 @@ theorem sum_refTriBaryGrad (p : ℝ × ℝ) : ∑ i : Fin 3, refTriBaryGrad i p 
 /-- Standard barycentric coordinates on the reference tetrahedron `Δ³ ⊂ ℝ³`. -/
 def refTetBaryCoord (i : Fin 4) (p : ℝ × ℝ × ℝ) : ℝ :=
   match i with | 0 => 1 - p.1 - p.2.1 - p.2.2 | 1 => p.1 | 2 => p.2.1 | 3 => p.2.2
+
 theorem refTetBaryCoord_def (i : Fin 4) (p : ℝ × ℝ × ℝ) :
     refTetBaryCoord i p =
       match i with | 0 => 1 - p.1 - p.2.1 - p.2.2 | 1 => p.1 | 2 => p.2.1 | 3 => p.2.2 := rfl
@@ -801,6 +840,7 @@ theorem refTetBaryCoord_def (i : Fin 4) (p : ℝ × ℝ × ℝ) :
 /-- Constant barycentric gradients of `refTetBaryCoord` in `ℝ³`. -/
 def refTetBaryGrad (i : Fin 4) (_p : ℝ × ℝ × ℝ) : Fin 3 → ℝ :=
   match i with | 0 => ![-1, -1, -1] | 1 => ![1, 0, 0] | 2 => ![0, 1, 0] | 3 => ![0, 0, 1]
+
 theorem refTetBaryGrad_def (i : Fin 4) (p : ℝ × ℝ × ℝ) :
     refTetBaryGrad i p =
       match i with
@@ -809,6 +849,7 @@ theorem refTetBaryGrad_def (i : Fin 4) (p : ℝ × ℝ × ℝ) :
 /-- Partition of unity for `refTetBaryCoord`. -/
 theorem sum_refTetBaryCoord (p : ℝ × ℝ × ℝ) : ∑ i : Fin 4, refTetBaryCoord i p = 1 := by
   simp only [Fin.sum_univ_four, refTetBaryCoord_def]; ring
+
 /-- Zero gradient sum for `refTetBaryGrad`. -/
 theorem sum_refTetBaryGrad (p : ℝ × ℝ × ℝ) : ∑ i : Fin 4, refTetBaryGrad i p = 0 := by
   ext k; fin_cases k <;> simp [Fin.sum_univ_four, refTetBaryGrad_def]
@@ -816,6 +857,7 @@ theorem sum_refTetBaryGrad (p : ℝ × ℝ × ℝ) : ∑ i : Fin 4, refTetBaryGr
 /-- Exact continuous $L^2(\Delta^2)$ inner product via iterated interval integration. -/
 noncomputable def l2InnerRefTri (u v : (ℝ × ℝ) → (Fin 3 → ℝ)) : ℝ :=
   ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), u (x, y) ⬝ᵥ v (x, y)
+
 theorem l2InnerRefTri_def (u v : (ℝ × ℝ) → (Fin 3 → ℝ)) :
     l2InnerRefTri u v =
       ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), u (x, y) ⬝ᵥ v (x, y) := rfl
@@ -824,6 +866,7 @@ theorem l2InnerRefTri_def (u v : (ℝ × ℝ) → (Fin 3 → ℝ)) :
 noncomputable def l2InnerRefTet (u v : (ℝ × ℝ × ℝ) → (Fin 3 → ℝ)) : ℝ :=
   ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(1 - x - y),
     u (x, y, z) ⬝ᵥ v (x, y, z)
+
 theorem l2InnerRefTet_def (u v : (ℝ × ℝ × ℝ) → (Fin 3 → ℝ)) :
     l2InnerRefTet u v =
       ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(1 - x - y),

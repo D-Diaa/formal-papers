@@ -150,9 +150,12 @@ lemma lt_of_mem_ofNat_unpair {c m : ℕ} (h0 : c.unpair.1 ≠ 0)
   lt_trans (lt_encode_list hm) (by rw [Denumerable.encode_ofNat]; exact unpair_right_lt h0)
 
 lemma pTag : Primrec (fun c : ℕ ↦ c.unpair.1) := Primrec.fst.comp Primrec.unpair
+
 lemma pPay : Primrec (fun c : ℕ ↦ c.unpair.2) := Primrec.snd.comp Primrec.unpair
+
 lemma pP1 : Primrec (fun c : ℕ ↦ c.unpair.2.unpair.1) :=
   Primrec.fst.comp (Primrec.unpair.comp pPay)
+
 lemma pP2 : Primrec (fun c : ℕ ↦ c.unpair.2.unpair.2) :=
   Primrec.snd.comp (Primrec.unpair.comp pPay)
 

@@ -109,26 +109,33 @@ def series [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K) (N₂ : Impe
 
 @[simp, grind =] theorem series_source [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) : (N₁.series N₂).source = Sum.inl N₁.source := by rfl
+
 @[simp, grind =] theorem series_sink [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) :
     (N₁.series N₂).sink = Sum.inr ⟨N₂.sink, N₂.source_ne_sink.symm⟩ := by rfl
+
 @[simp, grind =] theorem series_imp_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.series N₂).imp (Sum.inl e₁) = N₁.imp e₁ := by rfl
+
 @[simp, grind =] theorem series_imp_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.series N₂).imp (Sum.inr e₂) = N₂.imp e₂ := by rfl
+
 @[simp, grind =] theorem series_src_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.series N₂).src (Sum.inl e₁) = Sum.inl (N₁.src e₁) := by rfl
+
 @[simp, grind =] theorem series_dst_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.series N₂).dst (Sum.inl e₁) = Sum.inl (N₁.dst e₁) := by rfl
+
 @[simp, grind =] theorem series_src_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.series N₂).src (Sum.inr e₂) =
       if h : N₂.src e₂ = N₂.source then Sum.inl N₁.sink else Sum.inr ⟨N₂.src e₂, h⟩ := by
   rfl
+
 @[simp, grind =] theorem series_dst_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.series N₂).dst (Sum.inr e₂) =
@@ -343,26 +350,33 @@ def parallel [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K) (N₂ : Im
 
 @[simp, grind =] theorem parallel_source [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) : (N₁.parallel N₂).source = Sum.inl N₁.source := by rfl
+
 @[simp, grind =] theorem parallel_sink [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) : (N₁.parallel N₂).sink = Sum.inl N₁.sink := by rfl
+
 @[simp, grind =] theorem parallel_imp_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.parallel N₂).imp (Sum.inl e₁) = N₁.imp e₁ := by rfl
+
 @[simp, grind =] theorem parallel_imp_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.parallel N₂).imp (Sum.inr e₂) = N₂.imp e₂ := by rfl
+
 @[simp, grind =] theorem parallel_src_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.parallel N₂).src (Sum.inl e₁) = Sum.inl (N₁.src e₁) := by rfl
+
 @[simp, grind =] theorem parallel_dst_inl [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₁ : E₁) :
     (N₁.parallel N₂).dst (Sum.inl e₁) = Sum.inl (N₁.dst e₁) := by rfl
+
 @[simp, grind =] theorem parallel_src_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.parallel N₂).src (Sum.inr e₂) =
       if hs : N₂.src e₂ = N₂.source then Sum.inl N₁.source
       else if ht : N₂.src e₂ = N₂.sink then Sum.inl N₁.sink
       else Sum.inr ⟨N₂.src e₂, hs, ht⟩ := by rfl
+
 @[simp, grind =] theorem parallel_dst_inr [DecidableEq V₂] (N₁ : ImpedanceNetwork V₁ E₁ K)
     (N₂ : ImpedanceNetwork V₂ E₂ K) (e₂ : E₂) :
     (N₁.parallel N₂).dst (Sum.inr e₂) =
@@ -494,21 +508,26 @@ def substEdge [DecidableEq V_M] (N : ImpedanceNetwork V E K) (e₀ : E)
 @[simp, grind =] theorem substEdge_source [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) : (N.substEdge e₀ hne M).source = Sum.inl N.source := by rfl
+
 @[simp, grind =] theorem substEdge_sink [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) : (N.substEdge e₀ hne M).sink = Sum.inl N.sink := by rfl
+
 @[simp, grind =] theorem substEdge_imp_inl [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) (e : {e : E // e ≠ e₀}) :
     (N.substEdge e₀ hne M).imp (Sum.inl e) = N.imp e.1 := by rfl
+
 @[simp, grind =] theorem substEdge_imp_inr [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) (eM : E_M) :
     (N.substEdge e₀ hne M).imp (Sum.inr eM) = M.imp eM := by rfl
+
 @[simp, grind =] theorem substEdge_src_inl [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) (e : {e : E // e ≠ e₀}) :
     (N.substEdge e₀ hne M).src (Sum.inl e) = Sum.inl (N.src e.1) := by rfl
+
 @[simp, grind =] theorem substEdge_dst_inl [DecidableEq V_M]
     (N : ImpedanceNetwork V E K) (e₀ : E) (hne : N.src e₀ ≠ N.dst e₀)
     (M : ImpedanceNetwork V_M E_M K) (e : {e : E // e ≠ e₀}) :

@@ -98,9 +98,11 @@ variable {I G : Type*} [Group G]
 /-- The word problem of `G` with respect to `gen : I → G`, consisting of words in `FreeGroup I`
 evaluating to `1 : G` under `FreeGroup.lift gen`. -/
 def wordProblem (gen : I → G) : Set (FreeGroup I) := { w | FreeGroup.lift gen w = 1 }
+
 /-- Definitional unfolding of `PaperLib.Group.wordProblem`. -/
 theorem wordProblem_def (gen : I → G) : wordProblem gen = { w | FreeGroup.lift gen w = 1 } := by
   rfl
+
 @[simp, grind =] theorem mem_wordProblem_iff {gen : I → G} {w : FreeGroup I} :
     w ∈ wordProblem gen ↔ FreeGroup.lift gen w = 1 := by rfl
 
@@ -108,9 +110,11 @@ theorem wordProblem_def (gen : I → G) : wordProblem gen = { w | FreeGroup.lift
 when membership in `wordProblem gen` is a computable predicate on `FreeGroup I`. -/
 def HasDecidableWordProblemSeq [Primcodable I] (gen : I → G) : Prop :=
   ComputablePred (· ∈ wordProblem gen)
+
 /-- Definitional unfolding of `PaperLib.Group.HasDecidableWordProblemSeq`. -/
 theorem hasDecidableWordProblemSeq_def [Primcodable I] (gen : I → G) :
     HasDecidableWordProblemSeq gen = ComputablePred (· ∈ wordProblem gen) := by rfl
+
 @[simp, grind =] theorem hasDecidableWordProblemSeq_iff [Primcodable I] {gen : I → G} :
     HasDecidableWordProblemSeq gen ↔ ComputablePred (· ∈ wordProblem gen) := by rfl
 
@@ -120,10 +124,12 @@ variable (G)
 def HasDecidableWordProblem : Prop :=
   ∃ (k : ℕ) (gen : Fin k → G),
     Subgroup.closure (Set.range gen) = ⊤ ∧ HasDecidableWordProblemSeq gen
+
 /-- Definitional unfolding of `PaperLib.Group.HasDecidableWordProblem`. -/
 theorem hasDecidableWordProblem_def : HasDecidableWordProblem G =
     ∃ (k : ℕ) (gen : Fin k → G),
       Subgroup.closure (Set.range gen) = ⊤ ∧ HasDecidableWordProblemSeq gen := by rfl
+
 /-- Existential characterization of `PaperLib.Group.HasDecidableWordProblem`. -/
 theorem hasDecidableWordProblem_iff : HasDecidableWordProblem G ↔
     ∃ (k : ℕ) (gen : Fin k → G),
@@ -321,17 +327,21 @@ continuous and `G`-equivariant. -/
 @[expose] def IsGroupMorphism (G : Type*) [Group G] {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] (f : X → Y) : Prop :=
   Continuous f ∧ ∀ (g : G) (x : X), f (g • x) = g • f x
+
 /-- Definitional unfolding of `PaperLib.Dynamics.IsGroupMorphism`. -/
 theorem isGroupMorphism_def (G : Type*) [Group G] {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] (f : X → Y) :
     IsGroupMorphism G f = (Continuous f ∧ ∀ (g : G) (x : X), f (g • x) = g • f x) := rfl
+
 /-- Equivalence characterization of `PaperLib.Dynamics.IsGroupMorphism`. -/
 @[grind =] theorem isGroupMorphism_iff {G : Type*} [Group G] {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y] {f : X → Y} :
     IsGroupMorphism G f ↔ Continuous f ∧ ∀ (g : G) (x : X), f (g • x) = g • f x := Iff.rfl
+
 /-- The identity map on any topological `G`-space is a group-action morphism. -/
 theorem IsGroupMorphism.id (G : Type*) [Group G] (X : Type*) [TopologicalSpace X] [MulAction G X] :
     IsGroupMorphism G (id : X → X) := ⟨continuous_id, fun _ _ ↦ rfl⟩
+
 /-- Composition of group-action morphisms is a group-action morphism. -/
 theorem IsGroupMorphism.comp {G : Type*} [Group G] {X Y Z : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -345,17 +355,21 @@ surjective group-action morphism. -/
 @[expose] def IsTopologicalFactorMap (G : Type*) [Group G] {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] (f : X → Y) : Prop :=
   IsGroupMorphism G f ∧ Function.Surjective f
+
 /-- Definitional unfolding of `PaperLib.Dynamics.IsTopologicalFactorMap`. -/
 theorem isTopologicalFactorMap_def (G : Type*) [Group G] {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] (f : X → Y) :
     IsTopologicalFactorMap G f = (IsGroupMorphism G f ∧ Function.Surjective f) := rfl
+
 @[simp, grind =] theorem isTopologicalFactorMap_iff {G : Type*} [Group G] {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y] {f : X → Y} :
     IsTopologicalFactorMap G f ↔ IsGroupMorphism G f ∧ Function.Surjective f := Iff.rfl
+
 /-- The identity map on any topological `G`-space is a topological factor map. -/
 theorem IsTopologicalFactorMap.id (G : Type*) [Group G] (X : Type*) [TopologicalSpace X]
     [MulAction G X] : IsTopologicalFactorMap G (id : X → X) :=
   ⟨IsGroupMorphism.id G X, Function.surjective_id⟩
+
 /-- Composition of topological factor maps is a topological factor map. -/
 theorem IsTopologicalFactorMap.comp {G : Type*} [Group G] {X Y Z : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -367,17 +381,21 @@ theorem IsTopologicalFactorMap.comp {G : Type*} [Group G] {X Y Z : Type*}
 def IsTopologicalFactorOf (G : Type*) [Group G] (Y X : Type*) [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] : Prop :=
   ∃ f : X → Y, IsTopologicalFactorMap G f
+
 /-- Definitional unfolding of `PaperLib.Dynamics.IsTopologicalFactorOf`. -/
 theorem isTopologicalFactorOf_def (G : Type*) [Group G] (Y X : Type*) [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] :
     IsTopologicalFactorOf G Y X = ∃ f : X → Y, IsTopologicalFactorMap G f := by rfl
+
 /-- Existential characterization of `PaperLib.Dynamics.IsTopologicalFactorOf`. -/
 theorem isTopologicalFactorOf_iff {G : Type*} [Group G] {Y X : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] :
     IsTopologicalFactorOf G Y X ↔ ∃ f : X → Y, IsTopologicalFactorMap G f := by rfl
+
 /-- Every topological `G`-space is a topological factor of itself. -/
 theorem IsTopologicalFactorOf.refl (G : Type*) [Group G] (X : Type*) [TopologicalSpace X]
     [MulAction G X] : IsTopologicalFactorOf G X X := ⟨id, IsTopologicalFactorMap.id G X⟩
+
 /-- Being a topological factor is transitive. -/
 theorem IsTopologicalFactorOf.trans {G : Type*} [Group G] {Z Y X : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -391,19 +409,23 @@ are topologically conjugate via a `G`-equivariant homeomorphism `e : X ≃ₜ Y`
 def IsTopologicallyConjugateGroup (G : Type*) [Group G] (X Y : Type*) [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] : Prop :=
   ∃ e : X ≃ₜ Y, ∀ (g : G) (x : X), e (g • x) = g • e x
+
 /-- Definitional unfolding of `PaperLib.Dynamics.IsTopologicallyConjugateGroup`. -/
 theorem isTopologicallyConjugateGroup_def (G : Type*) [Group G] (X Y : Type*) [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] :
     IsTopologicallyConjugateGroup G X Y =
       ∃ e : X ≃ₜ Y, ∀ (g : G) (x : X), e (g • x) = g • e x := by rfl
+
 /-- Existential characterization of `PaperLib.Dynamics.IsTopologicallyConjugateGroup`. -/
 theorem isTopologicallyConjugateGroup_iff {G : Type*} [Group G] {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] [MulAction G X] [MulAction G Y] :
     IsTopologicallyConjugateGroup G X Y ↔
       ∃ e : X ≃ₜ Y, ∀ (g : G) (x : X), e (g • x) = g • e x := by rfl
+
 /-- Topological conjugacy of `G`-actions is reflexive. -/
 theorem IsTopologicallyConjugateGroup.refl (G : Type*) [Group G] (X : Type*) [TopologicalSpace X]
     [MulAction G X] : IsTopologicallyConjugateGroup G X X := ⟨Homeomorph.refl X, fun _ _ ↦ rfl⟩
+
 /-- Topological conjugacy of `G`-actions is symmetric. -/
 theorem IsTopologicallyConjugateGroup.symm {G : Type*} [Group G] {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y]
@@ -411,6 +433,7 @@ theorem IsTopologicallyConjugateGroup.symm {G : Type*} [Group G] {X Y : Type*}
   obtain ⟨e, he⟩ := h
   refine ⟨e.symm, fun g y ↦ e.injective ?_⟩
   rw [e.apply_symm_apply, he g (e.symm y), e.apply_symm_apply]
+
 /-- Topological conjugacy of `G`-actions is transitive. -/
 theorem IsTopologicallyConjugateGroup.trans {G : Type*} [Group G] {X Y Z : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -419,11 +442,13 @@ theorem IsTopologicallyConjugateGroup.trans {G : Type*} [Group G] {X Y Z : Type*
     IsTopologicallyConjugateGroup G X Z := by
   obtain ⟨e₁, he₁⟩ := hXY; obtain ⟨e₂, he₂⟩ := hYZ
   exact ⟨e₁.trans e₂, fun g x ↦ by simp only [Homeomorph.trans_apply, he₁, he₂]⟩
+
 /-- Topologically conjugate `G`-actions are topological factors of one another. -/
 theorem IsTopologicallyConjugateGroup.isTopologicalFactorOf {G : Type*} [Group G] {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [MulAction G X] [MulAction G Y]
     (h : IsTopologicallyConjugateGroup G X Y) : IsTopologicalFactorOf G X Y :=
   let ⟨e, he⟩ := h.symm; ⟨e, ⟨e.continuous, he⟩, e.surjective⟩
+
 /-- The topological-factor relation is invariant under topological conjugacy in both arguments. -/
 theorem IsTopologicallyConjugateGroup.isTopologicalFactorOf_congr {G : Type*} [Group G]
     {X₁ X₂ Y₁ Y₂ : Type*}
@@ -497,11 +522,13 @@ theorem isGroupMorphism_iff_isMorphism {X : MulSubshift A G} {Y : MulSubshift B 
   refine and_congr_right fun _ ↦ ⟨fun h g x ↦ ?_, fun h g x ↦ h g⁻¹ x⟩
   have hg : Ψ (X.restrictShift g⁻¹⁻¹ x) = Y.restrictShift g⁻¹⁻¹ (Ψ x) := h g⁻¹ x
   rwa [inv_inv] at hg
+
 /-- `PaperLib.Dynamics.IsTopologicalFactorMap` coincides with `MulSubshift.IsFactorMap` on
 subshifts. -/
 theorem isTopologicalFactorMap_iff_isFactorMap {X : MulSubshift A G} {Y : MulSubshift B G}
     {Ψ : X → Y} : Dynamics.IsTopologicalFactorMap G Ψ ↔ X.IsFactorMap Y Ψ :=
   and_congr_left fun _ ↦ isGroupMorphism_iff_isMorphism
+
 /-- Two subshifts over `G` are topologically conjugate iff `MulSubshiftEquiv X Y` is nonempty. -/
 theorem isTopologicallyConjugateGroup_iff_nonempty_equiv (X : MulSubshift A G)
     (Y : MulSubshift B G) :
@@ -514,6 +541,7 @@ theorem isTopologicallyConjugateGroup_iff_nonempty_equiv (X : MulSubshift A G)
                rwa [inv_inv] at hg }⟩
   · rintro ⟨e⟩
     exact ⟨e.toHomeomorph, fun g x ↦ e.map_restrictShift g⁻¹ x⟩
+
 /-- **Curtis--Hedlund--Lyndon Theorem for Left-Shift Group Subshifts**: every group-action
 morphism `f : X → Y` between subshifts over a finite discrete alphabet `A` and a nonempty discrete
 alphabet `B` arises from a local rule `Φ : (F → A) → B` on a finite window `F : Finset G`. -/
@@ -526,6 +554,7 @@ theorem exists_localRule_of_isGroupMorphism [DiscreteTopology A] [Finite A] [Dis
     (X.isMorphism_iff_exists_mulSlidingBlockCode Y f).mp (isGroupMorphism_iff_isMorphism.mp hf)
   refine ⟨F, Φ, fun x g ↦ ?_⟩
   rw [hΦ x, mulSlidingBlockCode_apply]; congr 1; ext u; simp
+
 /-- Over a countable group `G` and finite discrete alphabets `A`, `B`, there are only countably
 many group-action morphisms from `X : MulSubshift A G` to `Y : MulSubshift B G`. -/
 theorem countable_morphisms [Countable G] [DiscreteTopology A] [Finite A]
@@ -547,6 +576,7 @@ theorem countable_morphisms [Countable G] [DiscreteTopology A] [Finite A]
       exact Finite.to_countable
     exact instCountableSigma
   exact hinj.countable
+
 /-- Over a countable group `G` and finite discrete alphabets `A`, `B`, there are only countably
 many topological factor maps from `X : MulSubshift A G` to `Y : MulSubshift B G`. -/
 theorem countable_factorMaps [Countable G] [DiscreteTopology A] [Finite A]
@@ -587,14 +617,17 @@ def pullback [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G) (φ : H →
     rcases hy with ⟨x, hx, hy⟩
     refine ⟨mulShift (φ h) x, X.mapsTo (φ h) hx, fun w ↦ ?_⟩
     simp only [mulShift_apply, ← map_mul, hy]
+
 /-- Definitional unfolding of `PaperLib.SymbolicDynamics.FullShift.MulSubshift.pullback`. -/
 theorem pullback_def [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G) (φ : H →* G)
     (hφ : Function.Surjective φ) :
     (pullback X φ hφ : Set (H → A)) = { y : H → A | ∃ x ∈ X, ∀ w : H, y w = x (φ w) } := by rfl
+
 /-- Membership characterization of `PaperLib.SymbolicDynamics.FullShift.MulSubshift.pullback`. -/
 @[grind =] theorem mem_pullback_iff [T2Space A] [Monoid H] [Monoid G] {X : MulSubshift A G}
     {φ : H →* G} {hφ : Function.Surjective φ} {y : H → A} :
     y ∈ pullback X φ hφ ↔ ∃ x ∈ X, ∀ w : H, y w = x (φ w) := by rfl
+
 /-- Every configuration in `pullback X φ hφ` is constant on fibers of `φ`. -/
 theorem pullback_eq_of_map_eq [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G)
     (φ : H →* G) (hφ : Function.Surjective φ) {y : H → A} (hy : y ∈ pullback X φ hφ)
@@ -622,29 +655,35 @@ noncomputable def pullbackHomeomorph [T2Space A] [Monoid H] [Monoid G]
   continuous_invFun := by
     refine Continuous.subtype_mk (continuous_pi fun g ↦ ?_) _
     exact (continuous_apply (Function.surjInv hφ g)).comp continuous_subtype_val
+
 /-- Definitional unfolding of `PaperLib.SymbolicDynamics.FullShift.MulSubshift.pullbackHomeomorph`.
 -/
 theorem pullbackHomeomorph_def [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G)
     (φ : H →* G) (hφ : Function.Surjective φ) (x : X) :
     (pullbackHomeomorph X φ hφ x : H → A) = fun w ↦ x.1 (φ w) := by rfl
+
 @[simp, grind =] theorem pullbackHomeomorph_apply [T2Space A] [Monoid H] [Monoid G]
     (X : MulSubshift A G) (φ : H →* G) (hφ : Function.Surjective φ) (x : X) (w : H) :
     ((pullbackHomeomorph X φ hφ x : pullback X φ hφ) : H → A) w = (x : G → A) (φ w) := by rfl
+
 @[simp, grind =] theorem pullbackHomeomorph_symm_apply [T2Space A] [Monoid H] [Monoid G]
     (X : MulSubshift A G) (φ : H →* G) (hφ : Function.Surjective φ) (y : pullback X φ hφ)
     (g : G) : (((pullbackHomeomorph X φ hφ).symm y : X) : G → A) g =
       (y : H → A) (Function.surjInv hφ g) := by rfl
+
 /-- Evaluating `(pullbackHomeomorph X φ hφ).symm y` at `φ w` recovers `y w`. -/
 theorem pullbackHomeomorph_symm_apply_map [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G)
     (φ : H →* G) (hφ : Function.Surjective φ) (y : pullback X φ hφ) (w : H) :
     (((pullbackHomeomorph X φ hφ).symm y : X) : G → A) (φ w) = (y : H → A) w := by
   rw [pullbackHomeomorph_symm_apply]
   exact pullback_eq_of_map_eq X φ hφ y.2 (Function.surjInv_eq hφ (φ w))
+
 /-- Equivariance of `pullbackHomeomorph`: `w` acts on `pullback X φ hφ` via `φ w`. -/
 theorem pullbackHomeomorph_smul [T2Space A] [Group H] [Group G] (X : MulSubshift A G)
     (φ : H →* G) (hφ : Function.Surjective φ) (w : H) (x : X) :
     w • pullbackHomeomorph X φ hφ x = pullbackHomeomorph X φ hφ (φ w • x) := by
   apply Subtype.ext; funext u; simp [map_mul, map_inv]
+
 /-- Every element of `φ.ker` acts trivially on `pullback X φ hφ`. -/
 theorem pullback_ker_trivial [T2Space A] [Group H] [Group G] (X : MulSubshift A G)
     (φ : H →* G) (hφ : Function.Surjective φ) {w : H} (hw : w ∈ φ.ker)
@@ -675,12 +714,14 @@ noncomputable def descend [Monoid H] [Monoid G] (Y : MulSubshift A H) (φ : H �
     simp only [mulShift_apply]
     refine hinv y hy (h * Function.surjInv hφ a) (Function.surjInv hφ (φ h * a)) ?_
     rw [map_mul, Function.surjInv_eq hφ a, Function.surjInv_eq hφ (φ h * a)]
+
 /-- Definitional unfolding of `PaperLib.SymbolicDynamics.FullShift.MulSubshift.descend`. -/
 theorem descend_def [Monoid H] [Monoid G] (Y : MulSubshift A H) (φ : H →* G)
     (hφ : Function.Surjective φ)
     (hinv : ∀ y ∈ Y, ∀ w₁ w₂ : H, φ w₁ = φ w₂ → y w₁ = y w₂) :
     (descend Y φ hφ hinv : Set (G → A)) =
       (fun (y : H → A) (g : G) ↦ y (Function.surjInv hφ g)) '' (Y : Set (H → A)) := by rfl
+
 @[simp, grind =] theorem mem_descend_iff [Monoid H] [Monoid G] {Y : MulSubshift A H} {φ : H →* G}
     {hφ : Function.Surjective φ}
     {hinv : ∀ y ∈ Y, ∀ w₁ w₂ : H, φ w₁ = φ w₂ → y w₁ = y w₂} {x : G → A} :
@@ -693,6 +734,7 @@ theorem descend_def [Monoid H] [Monoid G] (Y : MulSubshift A H) (φ : H →* G)
     rwa [hcomp]
   · intro hx
     refine ⟨fun w ↦ x (φ w), hx, funext fun g ↦ ?_⟩; dsimp only; rw [Function.surjInv_eq hφ g]
+
 /-- Pulling back the descent `descend Y φ hφ hinv` along `φ` recovers `Y`. -/
 theorem pullback_descend [T2Space A] [Monoid H] [Monoid G] (Y : MulSubshift A H) (φ : H →* G)
     (hφ : Function.Surjective φ)
@@ -708,6 +750,7 @@ theorem pullback_descend [T2Space A] [Monoid H] [Monoid G] (Y : MulSubshift A H)
           funext fun w ↦ hinv y hy _ _ (Function.surjInv_eq hφ (φ w))
         rwa [hcomp]
     · exact hinv y hy w (Function.surjInv hφ (φ w)) (Function.surjInv_eq hφ (φ w)).symm
+
 /-- Descending the pullback `pullback X φ hφ` along `φ` recovers `X`. -/
 theorem descend_pullback [T2Space A] [Monoid H] [Monoid G] (X : MulSubshift A G) (φ : H →* G)
     (hφ : Function.Surjective φ) :
@@ -732,18 +775,23 @@ open scoped PaperLib.SymbolicDynamics.FullShift.EffectiveDynamics
 `leftShiftOrbit g y (h, n) = y (g⁻¹ * h, n)`. -/
 def leftShiftOrbit {G : Type*} [Group G] (g : G) (y : G × ℕ → Bool) : G × ℕ → Bool :=
   fun p ↦ y (g⁻¹ * p.1, p.2)
+
 /-- Definitional unfolding of `PaperLib.Dynamics.leftShiftOrbit`. -/
 theorem leftShiftOrbit_def {G : Type*} [Group G] (g : G) (y : G × ℕ → Bool) :
     leftShiftOrbit g y = fun p ↦ y (g⁻¹ * p.1, p.2) := by rfl
+
 @[simp, grind =] theorem leftShiftOrbit_apply {G : Type*} [Group G] (g : G) (y : G × ℕ → Bool)
     (p : G × ℕ) : leftShiftOrbit g y p = y (g⁻¹ * p.1, p.2) := by rfl
+
 /-- Shifting by `1 : G` acts as the identity on `G × ℕ → Bool`. -/
 @[simp] theorem leftShiftOrbit_one {G : Type*} [Group G] (y : G × ℕ → Bool) :
     leftShiftOrbit (1 : G) y = y := by ext ⟨h, n⟩; simp
+
 /-- `leftShiftOrbit` satisfies the left action law. -/
 theorem leftShiftOrbit_mul {G : Type*} [Group G] (g₁ g₂ : G) (y : G × ℕ → Bool) :
     leftShiftOrbit (g₁ * g₂) y = leftShiftOrbit g₁ (leftShiftOrbit g₂ y) := by
   ext ⟨h, n⟩; simp [mul_assoc]
+
 /-- Each left orbit shift `leftShiftOrbit g` is continuous on `G × ℕ → Bool`. -/
 @[fun_prop] theorem continuous_leftShiftOrbit {G : Type*} [Group G] (g : G) :
     Continuous (leftShiftOrbit g) := continuous_pi fun p ↦ continuous_apply (g⁻¹ * p.1, p.2)
@@ -756,6 +804,7 @@ def curryOrbitHomeomorph (G : Type*) : (G × ℕ → Bool) ≃ₜ (G → ℕ →
   right_inv _ := rfl
   continuous_toFun := continuous_pi fun g ↦ continuous_pi fun n ↦ continuous_apply (g, n)
   continuous_invFun := continuous_pi fun p ↦ (continuous_apply p.2).comp (continuous_apply p.1)
+
 /-- Definitional unfolding of `PaperLib.Dynamics.curryOrbitHomeomorph`. -/
 theorem curryOrbitHomeomorph_def (G : Type*) : curryOrbitHomeomorph G =
     { toFun := fun y g n ↦ y (g, n), invFun := fun z p ↦ z p.1 p.2
@@ -763,13 +812,17 @@ theorem curryOrbitHomeomorph_def (G : Type*) : curryOrbitHomeomorph G =
       continuous_toFun := continuous_pi fun g ↦ continuous_pi fun n ↦ continuous_apply (g, n)
       continuous_invFun :=
         continuous_pi fun p ↦ (continuous_apply p.2).comp (continuous_apply p.1) } := by rfl
+
 @[simp, grind =] theorem curryOrbitHomeomorph_apply {G : Type*} (y : G × ℕ → Bool) (g : G)
     (n : ℕ) : curryOrbitHomeomorph G y g n = y (g, n) := by rfl
+
 @[simp, grind =] theorem curryOrbitHomeomorph_symm_apply {G : Type*} (z : G → ℕ → Bool)
     (p : G × ℕ) : (curryOrbitHomeomorph G).symm z p = z p.1 p.2 := by rfl
+
 @[simp, grind =] theorem curryOrbitHomeomorph_leftShiftOrbit {G : Type*} [Group G] (g : G)
     (y : G × ℕ → Bool) : curryOrbitHomeomorph G (leftShiftOrbit g y) =
       _root_.SymbolicDynamics.FullShift.mulShift g⁻¹ (curryOrbitHomeomorph G y) := by rfl
+
 @[simp, grind =] theorem curryOrbitHomeomorph_symm_mulShift {G : Type*} [Group G] (g : G)
     (z : G → ℕ → Bool) :
     (curryOrbitHomeomorph G).symm (_root_.SymbolicDynamics.FullShift.mulShift g z) =
@@ -785,11 +838,13 @@ def orbitMulSubshift {G : Type*} [Group G] (Y : Set (G × ℕ → Bool))
   mapsTo g z hz := by
     change (curryOrbitHomeomorph G).symm (_root_.SymbolicDynamics.FullShift.mulShift g z) ∈ Y
     rw [curryOrbitHomeomorph_symm_mulShift]; exact hinv g⁻¹ hz
+
 /-- Definitional unfolding of `PaperLib.Dynamics.orbitMulSubshift`. -/
 theorem orbitMulSubshift_def {G : Type*} [Group G] (Y : Set (G × ℕ → Bool))
     (hclosed : IsClosed Y) (hinv : ∀ g : G, Set.MapsTo (leftShiftOrbit g) Y Y) :
     (orbitMulSubshift Y hclosed hinv : Set (G → ℕ → Bool)) =
       (curryOrbitHomeomorph G).symm ⁻¹' Y := by rfl
+
 @[simp, grind =] theorem mem_orbitMulSubshift_iff {G : Type*} [Group G] {Y : Set (G × ℕ → Bool)}
     {hclosed : IsClosed Y} {hinv : ∀ g : G, Set.MapsTo (leftShiftOrbit g) Y Y}
     {z : G → ℕ → Bool} :
@@ -807,16 +862,19 @@ def orbitMulSubshiftHomeomorph {G : Type*} [Group G] (Y : Set (G × ℕ → Bool
     ((curryOrbitHomeomorph G).continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun :=
     ((curryOrbitHomeomorph G).symm.continuous.comp continuous_subtype_val).subtype_mk _
+
 @[simp, grind =] theorem orbitMulSubshiftHomeomorph_apply {G : Type*} [Group G]
     (Y : Set (G × ℕ → Bool)) (hclosed : IsClosed Y)
     (hinv : ∀ g : G, Set.MapsTo (leftShiftOrbit g) Y Y) (y : Y) (g : G) (n : ℕ) :
     ((orbitMulSubshiftHomeomorph Y hclosed hinv y : orbitMulSubshift Y hclosed hinv) :
       G → ℕ → Bool) g n = y.1 (g, n) := by rfl
+
 @[simp, grind =] theorem orbitMulSubshiftHomeomorph_symm_apply {G : Type*} [Group G]
     (Y : Set (G × ℕ → Bool)) (hclosed : IsClosed Y)
     (hinv : ∀ g : G, Set.MapsTo (leftShiftOrbit g) Y Y)
     (z : orbitMulSubshift Y hclosed hinv) (p : G × ℕ) :
     ((orbitMulSubshiftHomeomorph Y hclosed hinv).symm z : G × ℕ → Bool) p = z.1 p.1 p.2 := by rfl
+
 /-- `orbitMulSubshiftHomeomorph` intertwines `leftShiftOrbit g` with `(g • ·)`. -/
 theorem orbitMulSubshiftHomeomorph_leftShiftOrbit {G : Type*} [Group G] (Y : Set (G × ℕ → Bool))
     (hclosed : IsClosed Y) (hinv : ∀ g : G, Set.MapsTo (leftShiftOrbit g) Y Y) (g : G) (y : Y) :
@@ -860,6 +918,7 @@ theorem isTopologicalFactorMap_bondingMap (C : GroupInverseSeq.{u, v} G) {n m : 
 /-- The sequential inverse limit of a `GroupInverseSeq`. -/
 @[expose] def Limit (C : GroupInverseSeq.{u, v} G) : Type u :=
   Topology.InverseLimit C.toInverseSeq
+
 /-- Definitional unfolding of `PaperLib.Dynamics.GroupInverseSeq.Limit`. -/
 theorem limit_def (C : GroupInverseSeq.{u, v} G) :
     C.Limit = Topology.InverseLimit C.toInverseSeq := rfl
@@ -870,47 +929,61 @@ namespace Limit
 instance instTopologicalSpace (C : GroupInverseSeq.{u, v} G) :
     TopologicalSpace C.Limit :=
   Topology.InverseLimit.instTopologicalSpace
+
 /-- Hausdorffness of `C.Limit` when every stage `C.obj n` is Hausdorff. -/
 instance instT2Space (C : GroupInverseSeq.{u, v} G) [∀ n, T2Space (C.obj n)] :
     T2Space C.Limit :=
   Topology.InverseLimit.instT2Space
+
 /-- Canonical homeomorphism `C.Limit ≃ₜ Topology.InverseLimit C.toInverseSeq`. -/
 @[expose] def equiv (C : GroupInverseSeq.{u, v} G) :
     C.Limit ≃ₜ Topology.InverseLimit C.toInverseSeq :=
   Homeomorph.refl (Topology.InverseLimit C.toInverseSeq)
+
 /-- Definitional unfolding of `PaperLib.Dynamics.GroupInverseSeq.Limit.equiv`. -/
 theorem equiv_def (C : GroupInverseSeq.{u, v} G) :
     equiv C = Homeomorph.refl (Topology.InverseLimit C.toInverseSeq) := rfl
+
 /-- The `n`-th coordinate projection `C.Limit → C.obj n`. -/
 @[expose] def proj (C : GroupInverseSeq.{u, v} G) (n : ℕ) (x : C.Limit) : C.obj n :=
   Topology.InverseLimit.proj C.toInverseSeq n (equiv C x)
+
 /-- Definitional unfolding of `PaperLib.Dynamics.GroupInverseSeq.Limit.proj`. -/
 theorem proj_def (C : GroupInverseSeq.{u, v} G) (n : ℕ) :
     proj C n = fun x ↦ Topology.InverseLimit.proj C.toInverseSeq n (equiv C x) := rfl
+
 @[simp, grind =] theorem equiv_apply (C : GroupInverseSeq.{u, v} G) (x : C.Limit) (n : ℕ) :
     equiv C x n = proj C n x := rfl
+
 @[simp, grind =] theorem proj_equiv_symm (C : GroupInverseSeq.{u, v} G)
     (y : Topology.InverseLimit C.toInverseSeq) (n : ℕ) : proj C n ((equiv C).symm y) = y n := rfl
+
 /-- Two threads in `C.Limit` are equal iff all coordinate projections agree. -/
 @[ext] theorem ext {C : GroupInverseSeq.{u, v} G} {x y : C.Limit}
     (h : ∀ n : ℕ, proj C n x = proj C n y) : x = y :=
   (equiv C).injective (Topology.InverseLimit.ext h)
+
 @[simp, grind =] theorem bond_proj (C : GroupInverseSeq.{u, v} G) (x : C.Limit) (n : ℕ) :
     C.bond n (proj C (n + 1) x) = proj C n x := Topology.InverseLimit.bond_proj (equiv C x) n
+
 @[simp, grind =] theorem bondingMap_proj (C : GroupInverseSeq.{u, v} G) (x : C.Limit) {n m : ℕ}
     (h : n ≤ m) : C.bondingMap n m h (proj C m x) = proj C n x :=
   Topology.InverseLimit.bondingMap_proj (equiv C x) h
+
 /-- Every coordinate projection `proj C n : C.Limit → C.obj n` is continuous. -/
 @[fun_prop] theorem continuous_proj (C : GroupInverseSeq.{u, v} G) (n : ℕ) :
     Continuous (proj C n) := Topology.InverseLimit.continuous_proj n
+
 /-- Universal cone lift into `C.Limit` from a coherent family `f n : Y → C.obj n`. -/
 @[expose] def lift (C : GroupInverseSeq.{u, v} G) {Y : Type w} (f : ∀ n : ℕ, Y → C.obj n)
     (hf : ∀ (n : ℕ) (y : Y), C.bond n (f (n + 1) y) = f n y) (y : Y) : C.Limit :=
   (equiv C).symm (Topology.InverseLimit.lift C.toInverseSeq f hf y)
+
 /-- Definitional unfolding of `PaperLib.Dynamics.GroupInverseSeq.Limit.lift`. -/
 theorem lift_def (C : GroupInverseSeq.{u, v} G) {Y : Type w} (f : ∀ n : ℕ, Y → C.obj n)
     (hf : ∀ (n : ℕ) (y : Y), C.bond n (f (n + 1) y) = f n y) :
     lift C f hf = fun y ↦ (equiv C).symm (Topology.InverseLimit.lift C.toInverseSeq f hf y) := rfl
+
 @[simp, grind =] theorem proj_lift (C : GroupInverseSeq.{u, v} G) {Y : Type w}
     (f : ∀ n : ℕ, Y → C.obj n) (hf : ∀ (n : ℕ) (y : Y), C.bond n (f (n + 1) y) = f n y)
     (y : Y) (n : ℕ) : proj C n (lift C f hf y) = f n y := rfl
@@ -921,8 +994,10 @@ instance instMulAction (C : GroupInverseSeq.{u, v} G) : MulAction G C.Limit wher
     (fun n y ↦ by rw [(C.factor_bond n).1.2 g (proj C (n + 1) y), bond_proj C y n]) x
   one_smul x := ext fun n ↦ one_smul G (proj C n x)
   mul_smul g₁ g₂ x := ext fun n ↦ mul_smul g₁ g₂ (proj C n x)
+
 @[simp, grind =] theorem proj_smul (C : GroupInverseSeq.{u, v} G) (n : ℕ) (g : G) (x : C.Limit) :
     proj C n (g • x) = g • proj C n x := rfl
+
 /-- The coordinatewise `G`-action on `C.Limit` acts by continuous maps. -/
 instance instContinuousConstSMul (C : GroupInverseSeq.{u, v} G) :
     ContinuousConstSMul G C.Limit where
@@ -931,6 +1006,7 @@ instance instContinuousConstSMul (C : GroupInverseSeq.{u, v} G) :
       (fun n (x : C.Limit) ↦ g • proj C n x)
       (fun n x ↦ by rw [(C.factor_bond n).1.2 g (proj C (n + 1) x), bond_proj C x n])
       fun n ↦ (continuous_const_smul g).comp (continuous_proj C n)
+
 /-- The universal lift of a coherent family of group-action morphisms is a morphism. -/
 theorem isGroupMorphism_lift (C : GroupInverseSeq.{u, v} G) {Y : Type w} [TopologicalSpace Y]
     [MulAction G Y] (f : ∀ n : ℕ, Y → C.obj n)
@@ -938,6 +1014,7 @@ theorem isGroupMorphism_lift (C : GroupInverseSeq.{u, v} G) {Y : Type w} [Topolo
     (hf_morph : ∀ n : ℕ, IsGroupMorphism G (f n)) : IsGroupMorphism G (lift C f hf_bond) :=
   ⟨Topology.InverseLimit.continuous_lift (C := C.toInverseSeq) f hf_bond fun n ↦ (hf_morph n).1,
     fun g y ↦ ext fun n ↦ by simp [(hf_morph n).2 g y]⟩
+
 /-- Every coordinate projection `proj C n : C.Limit → C.obj n` is a group-action morphism. -/
 theorem isGroupMorphism_proj (C : GroupInverseSeq.{u, v} G) (n : ℕ) :
     IsGroupMorphism G (proj C n) := ⟨continuous_proj C n, fun g x ↦ proj_smul C n g x⟩
@@ -991,6 +1068,7 @@ theorem isTopologicalFactorMap_proj (C : GroupInverseSeq.{u, v} G) (n : ℕ) :
 theorem compactSpace_of_compact_t2 (C : GroupInverseSeq.{u, v} G)
     [∀ n, CompactSpace (C.obj n)] [∀ n, T2Space (C.obj n)] : CompactSpace C.Limit :=
   Topology.InverseLimit.compactSpace_of_compact_t2 fun n ↦ (C.factor_bond n).1.1
+
 /-- `C.Limit` is nonempty whenever stage `0` is nonempty. -/
 theorem nonempty_of_nonempty (C : GroupInverseSeq.{u, v} G) [Nonempty (C.obj 0)] :
     Nonempty C.Limit :=
@@ -1012,11 +1090,13 @@ def homeomorphOfLevelwise {C : GroupInverseSeq.{u, v} G} {D : GroupInverseSeq.{w
     fun n ↦ (e n).continuous.comp (continuous_proj C n)
   continuous_invFun := Topology.InverseLimit.continuous_lift (C := C.toInverseSeq) _ _
     fun n ↦ (e n).symm.continuous.comp (continuous_proj D n)
+
 @[simp, grind =] theorem proj_homeomorphOfLevelwise {C : GroupInverseSeq.{u, v} G}
     {D : GroupInverseSeq.{w, v} G} (e : ∀ n : ℕ, C.obj n ≃ₜ D.obj n)
     (he_bond : ∀ (n : ℕ) (x : C.obj (n + 1)), D.bond n (e (n + 1) x) = e n (C.bond n x))
     (x : C.Limit) (n : ℕ) :
     proj D n (homeomorphOfLevelwise e he_bond x) = e n (proj C n x) := by rfl
+
 @[simp, grind =] theorem proj_homeomorphOfLevelwise_symm {C : GroupInverseSeq.{u, v} G}
     {D : GroupInverseSeq.{w, v} G} (e : ∀ n : ℕ, C.obj n ≃ₜ D.obj n)
     (he_bond : ∀ (n : ℕ) (x : C.obj (n + 1)), D.bond n (e (n + 1) x) = e n (C.bond n x))
@@ -1046,13 +1126,17 @@ variable (G : Type v) [Group G] (X : Type u) [TopologicalSpace X] [MulAction G X
   act _ := inferInstance
   contSMul _ := inferInstance
   factor_bond _ := IsTopologicalFactorMap.id G X
+
 /-- Definitional unfolding of `PaperLib.Dynamics.GroupInverseSeq.const`. -/
 theorem const_def : const G X =
     { toInverseSeq := Topology.InverseSeq.const X, top := fun _ ↦ inferInstance
       act := fun _ ↦ inferInstance, contSMul := fun _ ↦ inferInstance
       factor_bond := fun _ ↦ IsTopologicalFactorMap.id G X } := rfl
+
 @[simp, grind =] theorem const_obj (n : ℕ) : (const G X).obj n = X := rfl
+
 @[simp, grind =] theorem const_bond (n : ℕ) : (const G X).bond n = id := rfl
+
 /-- The inverse limit of a constant `GroupInverseSeq` on `X` is topologically conjugate to `X`. -/
 theorem isTopologicallyConjugateGroup_const :
     IsTopologicallyConjugateGroup G (const G X).Limit X :=

@@ -45,20 +45,25 @@ variable (R) in
 /-- The single Schubert polynomial $\mathfrak{S}_w(x) = \mathfrak{S}_w(x; 0) \in R[x]$. -/
 noncomputable def schubertPoly (w : SymmInf) : MvPolynomial ℕ R :=
   evalCoeffZero R (doubleSchubert R w)
+
 variable (R) in
 lemma schubertPoly_def (w : SymmInf) :
     schubertPoly R w = evalCoeffZero R (doubleSchubert R w) := rfl
+
 @[simp] theorem schubertPoly_one : schubertPoly R 1 = 1 := by
   rw [schubertPoly_def, doubleSchubert_one, map_one]
+
 /-- Simple reflection Schubert polynomial: $\mathfrak{S}_{s_i}(x) = \sum_{r=0}^i x_r$. -/
 theorem schubertPoly_simpleReflection (i : ℕ) :
     schubertPoly R (simpleReflection i) = ∑ r ∈ Finset.range (i + 1), MvPolynomial.X r := by
   rw [schubertPoly_def, doubleSchubert_simpleReflection, map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by simp
+
 /-- First simple reflection Schubert polynomial: $\mathfrak{S}_{s_0}(x) = x_0$. -/
 theorem schubertPoly_simpleReflection_zero :
     schubertPoly R (simpleReflection 0) = MvPolynomial.X 0 := by
   rw [schubertPoly_simpleReflection, Finset.sum_range_one]
+
 /-- Dominant single Schubert polynomial: $\mathfrak{S}_\mu(x) = x^{\mathfrak{c}(\mu)}$. -/
 theorem schubertPoly_of_isDominant {μ : SymmInf} (hμ : IsDominant μ) :
     schubertPoly R μ = MvPolynomial.monomial (lehmerCode μ) 1 := by
@@ -70,17 +75,20 @@ theorem schubertPoly_of_isDominant {μ : SymmInf} (hμ : IsDominant μ) :
   · intro i _ j _ hij; exact Finset.disjoint_left.mpr fun p h1 h2 ↦ by
       obtain ⟨_, _, h1'⟩ := Finset.mem_image.mp h1; obtain ⟨_, _, h2'⟩ := Finset.mem_image.mp h2
       exact hij (congrArg Prod.fst (h1'.trans h2'.symm))
+
 /-- Longest permutation Schubert polynomial:
 $\mathfrak{S}_{w_0(n)}(x) = x^{\mathfrak{c}(w_0(n))}$. -/
 theorem schubertPoly_longestPerm (n : ℕ) :
     schubertPoly R (longestPerm n) = MvPolynomial.monomial (lehmerCode (longestPerm n)) 1 :=
   schubertPoly_of_isDominant (isDominant_longestPerm n)
+
 /-- Base change of `schubertPoly` under any ring homomorphism $\varphi : R \to S$. -/
 theorem map_schubertPoly {S : Type*} [CommRing S] (φ : R →+* S) (w : SymmInf) :
     MvPolynomial.map φ (schubertPoly R w) = schubertPoly S w := by
   rw [schubertPoly_def, schubertPoly_def, ← map_doubleSchubert φ w, evalCoeffZero_def,
     evalCoeffZero_def, MvPolynomial.map_map, MvPolynomial.map_map]
   congr 1; exact MvPolynomial.ringHom_ext (fun _ ↦ by simp) (fun _ ↦ by simp)
+
 /-- Adjacent divided-difference action on single Schubert polynomials. -/
 theorem adjNatDivDiff_schubertPoly (u : SymmInf) (i : ℕ) :
     adjNatDivDiff R i (schubertPoly R u) =
@@ -90,6 +98,7 @@ theorem adjNatDivDiff_schubertPoly (u : SymmInf) (i : ℕ) :
   rw [schubertPoly_def, evalCoeffZero_def,
     ← map_adjNatDivDiff (MvPolynomial.eval fun _ : ℕ ↦ (0 : R)), adjNatDivDiff_doubleSchubert]
   split_ifs <;> simp [schubertPoly_def, evalCoeffZero_def]
+
 /-- General divided-difference action on single Schubert polynomials. -/
 theorem divDiff_schubertPoly (u w : SymmInf) :
     divDiff R w (schubertPoly R u) =
@@ -98,12 +107,14 @@ theorem divDiff_schubertPoly (u w : SymmInf) :
       else 0 := by
   rw [schubertPoly_def, evalCoeffZero_def, ← map_divDiff (MvPolynomial.eval fun _ : ℕ ↦ (0 : R)),
     divDiff_doubleSchubert]; split_ifs <;> simp [schubertPoly_def, evalCoeffZero_def]
+
 /-- Top self divided difference: $\partial^u(\mathfrak{S}_u(x)) = 1$. -/
 @[simp] theorem divDiff_schubertPoly_self (u : SymmInf) :
     divDiff R u (schubertPoly R u) = 1 := by
   classical
   rw [schubertPoly_def, evalCoeffZero_def, ← map_divDiff (MvPolynomial.eval fun _ : ℕ ↦ (0 : R)),
     divDiff_doubleSchubert_of_length_le le_rfl, ite_eq_left rfl, map_one]
+
 /-- Vanishing of $\partial^w(\mathfrak{S}_u(x))$ when $\ell(u) \le \ell(w)$ and $u \neq w$. -/
 theorem divDiff_schubertPoly_of_length_le_of_ne {u w : SymmInf}
     (h : coxeterLength u ≤ coxeterLength w) (hne : u ≠ w) :
@@ -111,6 +122,7 @@ theorem divDiff_schubertPoly_of_length_le_of_ne {u w : SymmInf}
   classical
   rw [schubertPoly_def, evalCoeffZero_def, ← map_divDiff (MvPolynomial.eval fun _ : ℕ ↦ (0 : R)),
     divDiff_doubleSchubert_of_length_le h, ite_eq_right hne, map_zero]
+
 /-- When $\ell(u) \le \ell(w)$, $\partial^w(\mathfrak{S}_u(x)) = \delta_{u, w}$. -/
 theorem divDiff_schubertPoly_of_length_le (u w : SymmInf) [Decidable (u = w)]
     (h : coxeterLength u ≤ coxeterLength w) :
@@ -132,6 +144,7 @@ theorem evalZero_schubertPoly (u : SymmInf) [Decidable (u = 1)] :
     MvPolynomial.eval (fun _ ↦ (0 : R)) (schubertPoly R u) = if u = 1 then 1 else 0 := by
   rw [schubertPoly_def, evalZero_evalCoeffZero_eq_evalZero_evalDiag, evalDiag_doubleSchubert]
   split_ifs <;> simp
+
 /-- Evaluation at $0$ of divided differences: $(\partial^w \mathfrak{S}_u)(0) = \delta_{u, w}$. -/
 theorem evalZero_divDiff_schubertPoly (u w : SymmInf) [Decidable (u = w)] :
     MvPolynomial.eval (fun _ ↦ (0 : R)) (divDiff R w (schubertPoly R u)) =
@@ -139,6 +152,7 @@ theorem evalZero_divDiff_schubertPoly (u w : SymmInf) [Decidable (u = w)] :
   rw [schubertPoly_def, evalCoeffZero_def, ← map_divDiff (MvPolynomial.eval fun _ : ℕ ↦ (0 : R)),
     ← evalCoeffZero_def, evalZero_evalCoeffZero_eq_evalZero_evalDiag,
     evalDiag_divDiff_doubleSchubert]; split_ifs <;> simp
+
 /-- Every single Schubert polynomial is nonzero over a nontrivial commutative ring. -/
 theorem schubertPoly_ne_zero [Nontrivial R] (u : SymmInf) : schubertPoly R u ≠ 0 := by
   classical
@@ -146,6 +160,7 @@ theorem schubertPoly_ne_zero [Nontrivial R] (u : SymmInf) : schubertPoly R u ≠
   have h1 := congrArg (fun f ↦ MvPolynomial.eval (fun _ ↦ (0 : R)) (divDiff R u f)) h0
   rw [map_zero, map_zero, evalZero_divDiff_schubertPoly, ite_eq_left rfl] at h1
   exact one_ne_zero h1
+
 /-- Stability formula: for $u \in S_{n+1}$,
 $\mathfrak{S}_u(x) = \partial^{u^{-1} w_0(n)}(\mathfrak{S}_{w_0(n)}(x))$. -/
 theorem schubertPoly_eq_divDiff_longestPerm {n : ℕ} {u : SymmInf}
@@ -190,8 +205,10 @@ noncomputable def schubertPolyBasis : Module.Basis SymmInf R (MvPolynomial ℕ R
     refine Submodule.sum_mem _ fun w _ ↦ ?_
     rw [map_mul, evalCoeffZero_C, ← MvPolynomial.smul_eq_C_mul, ← schubertPoly_def]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨w, rfl⟩)
+
 @[simp, grind =] theorem schubertPolyBasis_apply (w : SymmInf) :
     schubertPolyBasis R w = schubertPoly R w := by simp [schubertPolyBasis]
+
 /-- Coordinate extraction in `schubertPolyBasis R`: the $w$-th coefficient of $f \in R[x]$ is
 $(\partial^w f)(0)$. -/
 @[simp, grind =] theorem schubertPolyBasis_repr_apply (f : MvPolynomial ℕ R) (w : SymmInf) :
@@ -203,6 +220,7 @@ $(\partial^w f)(0)$. -/
   rw [evalZero_divDiff_sum_schubertPoly] at hev; rw [hev]; split_ifs with hw
   · rfl
   · exact Finsupp.notMem_support_iff.mp hw
+
 /-- Canonical finite-support expansion of any $f \in R[x]$ in the single Schubert basis. -/
 theorem eq_sum_evalZero_divDiff_mul_schubertPoly (f : MvPolynomial ℕ R) :
     f = ∑ w ∈ ((schubertPolyBasis R).repr f).support,
@@ -223,10 +241,12 @@ $m_i \le n - 1 - i$ for all $i \in \mathbb{N}$. -/
 noncomputable def staircaseSubmodule (n : ℕ) : Submodule R (MvPolynomial ℕ R) :=
   Submodule.span R {f : MvPolynomial ℕ R |
     ∃ m : ℕ →₀ ℕ, (∀ i : ℕ, m i ≤ n - 1 - i) ∧ f = MvPolynomial.monomial m 1}
+
 variable (R) in
 lemma staircaseSubmodule_def (n : ℕ) : staircaseSubmodule R n = Submodule.span R
     {f : MvPolynomial ℕ R | ∃ m : ℕ →₀ ℕ,
       (∀ i : ℕ, m i ≤ n - 1 - i) ∧ f = MvPolynomial.monomial m 1} := rfl
+
 /-- Monomial-support characterization of `staircaseSubmodule R n`. -/
 theorem mem_staircaseSubmodule_iff {n : ℕ} {f : MvPolynomial ℕ R} :
     f ∈ staircaseSubmodule R n ↔ ∀ m ∈ f.support, ∀ i : ℕ, m i ≤ n - 1 - i := by
@@ -242,15 +262,18 @@ theorem mem_staircaseSubmodule_iff {n : ℕ} {f : MvPolynomial ℕ R} :
     rw [show MvPolynomial.monomial m (f.coeff m) = f.coeff m • MvPolynomial.monomial m 1 by
       rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨m, hf m hm, rfl⟩)
+
 /-- Every monomial with exponent vector bounded by $n - 1 - i$ belongs to `staircaseSubmodule R n`.
 -/
 theorem monomial_mem_staircaseSubmodule {n : ℕ} {m : ℕ →₀ ℕ} (hm : ∀ i : ℕ, m i ≤ n - 1 - i) :
     MvPolynomial.monomial m (1 : R) ∈ staircaseSubmodule R n := Submodule.subset_span ⟨m, hm, rfl⟩
+
 /-- Monotonicity of staircase submodules: `staircaseSubmodule R m ≤ staircaseSubmodule R n`. -/
 theorem staircaseSubmodule_mono {m n : ℕ} (h : m ≤ n) :
     staircaseSubmodule R m ≤ staircaseSubmodule R n := fun _ hf ↦
   mem_staircaseSubmodule_iff.mpr fun e he i ↦
     (mem_staircaseSubmodule_iff.mp hf e he i).trans (by omega)
+
 private lemma adjNatDivDiff_X_pow_mul_X_pow_of_le (r : ℕ) {a b : ℕ} (hba : b ≤ a) :
     adjNatDivDiff R r ((MvPolynomial.X r : MvPolynomial ℕ R) ^ a * MvPolynomial.X (r + 1) ^ b) =
       ∑ k ∈ Finset.range (a - b), MvPolynomial.monomial
@@ -270,6 +293,7 @@ private lemma adjNatDivDiff_X_pow_mul_X_pow_of_le (r : ℕ) {a b : ℕ} (hba : b
     mul_comm (MvPolynomial.X r - MvPolynomial.X (r + 1)), geom_sum₂_mul, mul_sub, mul_pow,
     mul_assoc, mul_comm (MvPolynomial.X (r + 1) ^ b), ← mul_assoc, ← pow_add, mul_assoc, ← pow_add,
     Nat.add_sub_of_le hba]; ring
+
 private lemma adjNatDivDiff_rename_swap (r : ℕ) (P : MvPolynomial ℕ R) :
     adjNatDivDiff R r (MvPolynomial.rename (Equiv.swap r (r + 1)) P) = -adjNatDivDiff R r P := by
   rw [adjNatDivDiff_eq_iff, MvPolynomial.rename_rename,
@@ -413,6 +437,7 @@ noncomputable def staircaseSchubertBasis (n : ℕ) :
       exact Finset.sum_congr rfl fun _ _ ↦ by simp [MvPolynomial.smul_eq_C_mul]
     rw [heq]; exact Submodule.sum_mem _ fun w _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨w.1, hmem w.1 w.2⟩, rfl⟩)
+
 @[simp, grind =] theorem staircaseSchubertBasis_apply (n : ℕ) (u : symmSubgroup n) :
     (staircaseSchubertBasis R n u : MvPolynomial ℕ R) = schubertPoly R u.1 := by
   simp [staircaseSchubertBasis]
@@ -420,9 +445,11 @@ noncomputable def staircaseSchubertBasis (n : ℕ) :
 /-- Predicate asserting that a polynomial $f \in R[x]$ is a single monic monomial $x^m$. -/
 def IsSingleMonomial {S : Type*} [CommSemiring S] (f : MvPolynomial ℕ S) : Prop :=
   ∃ m : ℕ →₀ ℕ, f = MvPolynomial.monomial m 1
+
 @[simp, grind =] theorem isSingleMonomial_iff {S : Type*} [CommSemiring S]
     {f : MvPolynomial ℕ S} : IsSingleMonomial f ↔ ∃ m : ℕ →₀ ℕ, f = MvPolynomial.monomial m 1 :=
   Iff.rfl
+
 /-- Every dominant single Schubert polynomial is a single monic monomial. -/
 theorem isSingleMonomial_schubertPoly_of_isDominant {μ : SymmInf} (hμ : IsDominant μ) :
     IsSingleMonomial (schubertPoly R μ) := ⟨lehmerCode μ, schubertPoly_of_isDominant hμ⟩
@@ -437,45 +464,56 @@ variable (R) in
 noncomputable def esymmPrefixPoly (k d : ℕ) : MvPolynomial ℕ R :=
   MvPolynomial.aeval (fun i : Fin k ↦ (MvPolynomial.X i.val : MvPolynomial ℕ R))
     (MvPolynomial.esymm (Fin k) R d)
+
 variable (R) in
 /-- Degree-$d$ complete homogeneous symmetric polynomial $h^k_d(x) = h_d(x_0, \dots, x_{k-1})$. -/
 noncomputable def hsymmPrefixPoly (k d : ℕ) : MvPolynomial ℕ R :=
   MvPolynomial.aeval (fun i : Fin k ↦ (MvPolynomial.X i.val : MvPolynomial ℕ R))
     (MvPolynomial.hsymm (Fin k) R d)
+
 variable (R) in
 lemma esymmPrefixPoly_def (k d : ℕ) :
     esymmPrefixPoly R k d = MvPolynomial.aeval
       (fun i : Fin k ↦ (MvPolynomial.X i.val : MvPolynomial ℕ R))
       (MvPolynomial.esymm (Fin k) R d) := rfl
+
 variable (R) in
 lemma hsymmPrefixPoly_def (k d : ℕ) :
     hsymmPrefixPoly R k d = MvPolynomial.aeval
       (fun i : Fin k ↦ (MvPolynomial.X i.val : MvPolynomial ℕ R))
       (MvPolynomial.hsymm (Fin k) R d) := rfl
+
 @[simp] theorem esymmPrefixPoly_zero_right (k : ℕ) : esymmPrefixPoly R k 0 = 1 := by
   simp [esymmPrefixPoly_def]
+
 @[simp] theorem hsymmPrefixPoly_zero_right (k : ℕ) : hsymmPrefixPoly R k 0 = 1 := by
   simp [hsymmPrefixPoly_def]
+
 /-- Degree-$1$ elementary symmetric polynomial: $e^k_1(x) = \sum_{i=0}^{k-1} x_i$. -/
 theorem esymmPrefixPoly_one_right (k : ℕ) :
     esymmPrefixPoly R k 1 = ∑ i ∈ Finset.range k, MvPolynomial.X i := by
   rw [esymmPrefixPoly_def, MvPolynomial.esymm_one, map_sum, ← Fin.sum_univ_eq_sum_range]; simp
+
 /-- Degree-$1$ complete homogeneous symmetric polynomial: $h^k_1(x) = \sum_{i=0}^{k-1} x_i$. -/
 theorem hsymmPrefixPoly_one_right (k : ℕ) :
     hsymmPrefixPoly R k 1 = ∑ i ∈ Finset.range k, MvPolynomial.X i := by
   rw [hsymmPrefixPoly_def, MvPolynomial.hsymm_one, map_sum, ← Fin.sum_univ_eq_sum_range]; simp
+
 /-- For $d > k$, $e^k_d(x) = 0$. -/
 theorem esymmPrefixPoly_of_gt {k d : ℕ} (hkd : k < d) : esymmPrefixPoly R k d = 0 := by
   rw [esymmPrefixPoly_def, MvPolynomial.esymm,
     Finset.powersetCard_eq_empty.mpr (by simpa using hkd), Finset.sum_empty, map_zero]
+
 /-- Vanishing of $e^0_d(x)$ for $d \ge 1$. -/
 theorem esymmPrefixPoly_zero_left {d : ℕ} (hd : 1 ≤ d) : esymmPrefixPoly R 0 d = 0 :=
   esymmPrefixPoly_of_gt hd
+
 /-- Vanishing of $h^0_d(x)$ for $d \ge 1$. -/
 theorem hsymmPrefixPoly_zero_left {d : ℕ} (hd : 1 ≤ d) : hsymmPrefixPoly R 0 d = 0 := by
   have : IsEmpty (Sym (Fin 0) d) := ⟨fun s ↦ by
     obtain ⟨x, -⟩ := Multiset.card_pos_iff_exists_mem.mp (by rw [s.2]; omega); exact Fin.elim0 x⟩
   simp [hsymmPrefixPoly_def, MvPolynomial.hsymm]
+
 /-- Top elementary symmetric polynomial: $e^k_k(x) = \prod_{i=0}^{k-1} x_i$. -/
 theorem esymmPrefixPoly_self (k : ℕ) :
     esymmPrefixPoly R k k = ∏ i ∈ Finset.range k, MvPolynomial.X i := by
@@ -485,6 +523,7 @@ theorem esymmPrefixPoly_self (k : ℕ) :
         Finset.mem_singleton]
       exact ⟨fun h ↦ Finset.eq_univ_of_card s (by simpa using h), fun h ↦ by simp [h]⟩,
     Finset.sum_singleton, map_prod, ← Fin.prod_univ_eq_prod_range]; simp
+
 /-- Pascal recurrence $e^{k+1}_{d+1}(x) = e^k_{d+1}(x) + x_k e^k_d(x)$. -/
 theorem esymmPrefixPoly_succ_succ (k d : ℕ) :
     esymmPrefixPoly R (k + 1) (d + 1) =
@@ -496,6 +535,7 @@ theorem esymmPrefixPoly_succ_succ (k d : ℕ) :
     MvPolynomial.aeval_esymm_eq_multiset_esymm, MvPolynomial.aeval_esymm_eq_multiset_esymm,
     MvPolynomial.aeval_esymm_eq_multiset_esymm, huniv, Multiset.map_cons, Multiset.map_map,
     Fin.val_last, Multiset.esymm_cons]; rfl
+
 /-- Pascal recurrence $h^{k+1}_{d+1}(x) = h^k_{d+1}(x) + x_k h^{k+1}_d(x)$. -/
 theorem hsymmPrefixPoly_succ_succ (k d : ℕ) :
     hsymmPrefixPoly R (k + 1) (d + 1) =
@@ -526,6 +566,7 @@ private lemma map_aeval_nat {S τ : Type*} [CommSemiring S] (φ : R →+* S)
       MvPolynomial.aeval (fun j ↦ MvPolynomial.map φ (g j)) (MvPolynomial.map φ p) := by
   induction p using MvPolynomial.induction_on with
   | C _ => simp | add _ _ hp hq => simp [map_add, hp, hq] | mul_X _ _ hp => simp [map_mul, hp]
+
 private lemma rename_swap_aeval_fin {i k : ℕ} (hik : i + 1 < k) {p : MvPolynomial (Fin k) R}
     (hp : p.IsSymmetric) :
     MvPolynomial.rename (Equiv.swap i (i + 1))
@@ -547,14 +588,17 @@ private lemma rename_swap_aeval_fin {i k : ℕ} (hik : i + 1 < k) {p : MvPolynom
 theorem map_esymmPrefixPoly {S : Type*} [CommSemiring S] (φ : R →+* S) (k d : ℕ) :
     MvPolynomial.map φ (esymmPrefixPoly R k d) = esymmPrefixPoly S k d := by
   rw [esymmPrefixPoly_def, esymmPrefixPoly_def, map_aeval_nat, MvPolynomial.map_esymm]; simp
+
 /-- Base change of `hsymmPrefixPoly` under any ring homomorphism $\varphi : R \to S$. -/
 theorem map_hsymmPrefixPoly {S : Type*} [CommSemiring S] (φ : R →+* S) (k d : ℕ) :
     MvPolynomial.map φ (hsymmPrefixPoly R k d) = hsymmPrefixPoly S k d := by
   rw [hsymmPrefixPoly_def, hsymmPrefixPoly_def, map_aeval_nat, MvPolynomial.map_hsymm]; simp
+
 /-- Symmetry of $e^k_d(x)$ under swapping $x_i, x_{i+1}$ when $i + 1 < k$. -/
 theorem rename_swap_esymmPrefixPoly_of_lt {i k : ℕ} (d : ℕ) (hik : i + 1 < k) :
     MvPolynomial.rename (Equiv.swap i (i + 1)) (esymmPrefixPoly R k d) = esymmPrefixPoly R k d :=
   rename_swap_aeval_fin hik (MvPolynomial.esymm_isSymmetric (Fin k) R d)
+
 /-- Symmetry of $h^k_d(x)$ under swapping $x_i, x_{i+1}$ when $i + 1 < k$. -/
 theorem rename_swap_hsymmPrefixPoly_of_lt {i k : ℕ} (d : ℕ) (hik : i + 1 < k) :
     MvPolynomial.rename (Equiv.swap i (i + 1)) (hsymmPrefixPoly R k d) = hsymmPrefixPoly R k d :=
@@ -566,6 +610,7 @@ private lemma mem_vars_X_eq {i x : ℕ} (hx : x ∈ (MvPolynomial.X i : MvPolyno
   · rw [Subsingleton.elim (MvPolynomial.X i : MvPolynomial ℕ R) 0, MvPolynomial.vars_0] at hx
     exact False.elim (Finset.notMem_empty x hx)
   · exact Finset.mem_singleton.mp (by rwa [MvPolynomial.vars_X] at hx)
+
 /-- Every variable occurring in `esymmPrefixPoly R k d` has index $< k$. -/
 theorem lt_of_mem_vars_esymmPrefixPoly {k d x : ℕ} (hx : x ∈ (esymmPrefixPoly R k d).vars) :
     x < k := by
@@ -574,6 +619,7 @@ theorem lt_of_mem_vars_esymmPrefixPoly {k d x : ℕ} (hx : x ∈ (esymmPrefixPol
   rw [map_prod] at hxt
   obtain ⟨i, -, hxi⟩ := Finset.mem_biUnion.mp (MvPolynomial.vars_prod _ hxt)
   rw [MvPolynomial.aeval_X] at hxi; exact (mem_vars_X_eq hxi) ▸ i.isLt
+
 /-- Every variable occurring in `hsymmPrefixPoly R k d` has index $< k$. -/
 theorem lt_of_mem_vars_hsymmPrefixPoly {k d x : ℕ} (hx : x ∈ (hsymmPrefixPoly R k d).vars) :
     x < k := by
@@ -597,6 +643,7 @@ theorem adjNatDivDiff_esymmPrefixPoly_of_ne {i k d : ℕ} (h : k ≠ i + 1) :
       (fun hx ↦ by have := lt_of_mem_vars_esymmPrefixPoly hx; omega)
       (fun hx ↦ by have := lt_of_mem_vars_esymmPrefixPoly hx; omega)
   · exact (adjNatDivDiff_eq_zero_iff i).mpr (rename_swap_esymmPrefixPoly_of_lt d hgt)
+
 /-- Adjacent divided difference law $\partial^{s_i}(e^{i+1}_{d+1}(x)) = e^i_d(x)$. -/
 theorem adjNatDivDiff_esymmPrefixPoly_succ (i d : ℕ) :
     adjNatDivDiff R i (esymmPrefixPoly R (i + 1) (d + 1)) = esymmPrefixPoly R i d := by
@@ -605,6 +652,7 @@ theorem adjNatDivDiff_esymmPrefixPoly_succ (i d : ℕ) :
     (adjNatDivDiff_eq_zero_iff i).mp (adjNatDivDiff_esymmPrefixPoly_of_ne (by omega))
   rw [esymmPrefixPoly_succ_succ, map_add, adjNatDivDiff_esymmPrefixPoly_of_ne (by omega), zero_add,
     mul_comm, adjNatDivDiff_mul_of_swap_eq i hswap, adjNatDivDiff_X_self, mul_one]
+
 /-- Adjacent divided difference $\partial^{s_i}(h^k_d(x))$ vanishes whenever $k \neq i + 1$. -/
 theorem adjNatDivDiff_hsymmPrefixPoly_of_ne {i k d : ℕ} (h : k ≠ i + 1) :
     adjNatDivDiff R i (hsymmPrefixPoly R k d) = 0 := by
@@ -613,6 +661,7 @@ theorem adjNatDivDiff_hsymmPrefixPoly_of_ne {i k d : ℕ} (h : k ≠ i + 1) :
       (fun hx ↦ by have := lt_of_mem_vars_hsymmPrefixPoly hx; omega)
       (fun hx ↦ by have := lt_of_mem_vars_hsymmPrefixPoly hx; omega)
   · exact (adjNatDivDiff_eq_zero_iff i).mpr (rename_swap_hsymmPrefixPoly_of_lt d hgt)
+
 /-- Adjacent divided difference law $\partial^{s_i}(h^{i+1}_{d+1}(x)) = h^{i+2}_d(x)$. -/
 theorem adjNatDivDiff_hsymmPrefixPoly_succ (i d : ℕ) :
     adjNatDivDiff R i (hsymmPrefixPoly R (i + 1) (d + 1)) = hsymmPrefixPoly R (i + 2) d := by
@@ -625,6 +674,7 @@ theorem adjNatDivDiff_hsymmPrefixPoly_succ (i d : ℕ) :
     rw [hrec, map_sub, map_mul, rename_swap_hsymmPrefixPoly_of_lt (d + 1) (by omega),
       rename_swap_hsymmPrefixPoly_of_lt d (by omega), MvPolynomial.rename_X, Equiv.swap_apply_right]
   rw [hren, hrec]; ring
+
 /-- If $w \in S_n$ and $Q \in R[x]$ is invariant under every adjacent swap $s_i$ with $i + 1 < n$,
 then $\partial^w(P Q) = \partial^w(P) Q$. -/
 theorem divDiff_mul_of_forall_swap_eq {n : ℕ} {w : SymmInf} (hw : w ∈ symmSubgroup n)
@@ -652,9 +702,11 @@ variable {R : Type*} [CommRing R]
 $\ell(u t_{i, q}) = \ell(u) + 1$. -/
 noncomputable def monkPairs (u : SymmInf) (k : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range k).biUnion fun i ↦ ((chevalleyCovers u i).filter (k ≤ ·)).image (i, ·)
+
 lemma monkPairs_def (u : SymmInf) (k : ℕ) :
     monkPairs u k =
       (Finset.range k).biUnion fun i ↦ ((chevalleyCovers u i).filter (k ≤ ·)).image (i, ·) := rfl
+
 @[simp, grind =] theorem mem_monkPairs_iff {u : SymmInf} {k : ℕ} {p : ℕ × ℕ} :
     p ∈ monkPairs u k ↔
       p.1 < k ∧ k ≤ p.2 ∧ coxeterLength (u * swapPerm p.1 p.2) = coxeterLength u + 1 := by
@@ -662,6 +714,7 @@ lemma monkPairs_def (u : SymmInf) (k : ℕ) :
     Finset.mem_filter, mem_chevalleyCovers_iff]
   exact ⟨fun ⟨_, hik, _, ⟨⟨_, hlen⟩, hkq⟩, hp⟩ ↦ hp ▸ ⟨hik, hkq, hlen⟩,
     fun ⟨hp1, hp2, hlen⟩ ↦ ⟨p.1, hp1, p.2, ⟨⟨by omega, hlen⟩, hp2⟩, rfl⟩⟩
+
 /-- Single-variable Chevalley formula for single Schubert polynomials. -/
 theorem X_mul_schubertPoly (u : SymmInf) (i : ℕ) :
     MvPolynomial.X i * schubertPoly R u =
@@ -752,6 +805,7 @@ section Witnesses
 theorem schubertPoly_int_simpleReflection_one :
     schubertPoly ℤ (simpleReflection 1) = MvPolynomial.X 0 + MvPolynomial.X 1 := by
   rw [schubertPoly_simpleReflection, Finset.sum_range_succ, Finset.sum_range_one]
+
 /-- Concrete negative witness: $\mathfrak{S}_{s_1}(x)$ is not a single monic monomial. -/
 theorem not_isSingleMonomial_schubertPoly_simpleReflection_one :
     ¬ IsSingleMonomial (schubertPoly ℤ (simpleReflection 1)) := by
@@ -763,6 +817,7 @@ theorem not_isSingleMonomial_schubertPoly_simpleReflection_one :
   simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_X,
     MvPolynomial.coeff_monomial, hne, hne.symm, ↓reduceIte, add_zero, zero_add] at h0 h1
   exact hne ((by by_contra h; simp [h] at h0 : m = _).symm.trans (by by_contra h; simp [h] at h1))
+
 /-- Concrete Monk-pair witness: $\mathrm{monkPairs}(1, 1) = \{(0, 1)\}$. -/
 theorem monkPairs_one_one : monkPairs 1 1 = {(0, 1)} := by
   ext ⟨a, b⟩

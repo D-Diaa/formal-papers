@@ -70,9 +70,12 @@ section WeakJacobiPolarity
 
 /-- Dimension formula $J(m) = \lfloor m^2 / 12 + m / 2 + 1 \rfloor = (m^2 + 6m) / 12 + 1$. -/
 def weakJacobiDimNat (m : ℕ) : ℕ := (m ^ 2 + 6 * m) / 12 + 1
+
 /-- Explicit definition of `TauCeti.weakJacobiDimNat`. -/
 theorem weakJacobiDimNat_def (m : ℕ) : weakJacobiDimNat m = (m ^ 2 + 6 * m) / 12 + 1 := by rfl
+
 @[simp, grind =] theorem weakJacobiDimNat_zero : weakJacobiDimNat 0 = 1 := by rfl
+
 /-- Agreement of `weakJacobiDimNat m` with $\lfloor m^2 / 12 + m / 2 + 1 \rfloor$. -/
 theorem weakJacobiDimNat_eq_rat_floor (m : ℕ) :
     (weakJacobiDimNat m : ℤ) = ⌊(m : ℚ) ^ 2 / 12 + (m : ℚ) / 2 + 1⌋ := by
@@ -89,9 +92,11 @@ theorem weakJacobiDimNat_eq_rat_floor (m : ℕ) :
 
 /-- Sawtooth function $((x)) = x - (\lceil x \rceil + \lfloor x \rfloor) / 2$ on $\mathbb{Q}$. -/
 def sawtoothRat (x : ℚ) : ℚ := x - (1 / 2 : ℚ) * ((⌈x⌉ : ℚ) + (⌊x⌋ : ℚ))
+
 /-- Explicit definition of `TauCeti.sawtoothRat`. -/
 theorem sawtoothRat_def (x : ℚ) :
     sawtoothRat x = x - (1 / 2 : ℚ) * ((⌈x⌉ : ℚ) + (⌊x⌋ : ℚ)) := by rfl
+
 @[simp, grind =] theorem sawtoothRat_intCast (k : ℤ) : sawtoothRat (k : ℚ) = 0 := by
   simp [sawtoothRat_def]; ring
 
@@ -125,10 +130,13 @@ private lemma sawtoothRat_div_four_le_quarter (m : ℕ) : sawtoothRat ((m : ℚ)
 
 /-- Largest natural number $b$ whose square divides $m$ ($0$ at $m = 0$). -/
 def maxSquareDivisor (m : ℕ) : ℕ := ((Finset.Icc 1 m).filter (fun b : ℕ ↦ b ^ 2 ∣ m)).sup id
+
 /-- Explicit definition of `TauCeti.maxSquareDivisor`. -/
 theorem maxSquareDivisor_def (m : ℕ) :
     maxSquareDivisor m = ((Finset.Icc 1 m).filter (fun b : ℕ ↦ b ^ 2 ∣ m)).sup id := by rfl
+
 @[simp, grind =] theorem maxSquareDivisor_zero : maxSquareDivisor 0 = 0 := by decide
+
 /-- For every $m \in \mathbb{N}$, `maxSquareDivisor m ^ 2 ≤ m`. -/
 theorem sq_maxSquareDivisor_le (m : ℕ) : maxSquareDivisor m ^ 2 ≤ m := by
   rcases eq_or_ne m 0 with rfl | hm0
@@ -143,14 +151,18 @@ theorem sq_maxSquareDivisor_le (m : ℕ) : maxSquareDivisor m ^ 2 ≤ m := by
 /-- Orbifold-weighted primitive class number $h^*(d) \in \mathbb{Q}$ on `primitiveReducedForms`. -/
 def jacobiOrbifoldClassNumber (d : ℕ) : ℚ :=
   if d = 3 then 1 / 3 else if d = 4 then 1 / 2 else (#(primitiveReducedForms d) : ℚ)
+
 /-- Explicit definition of `TauCeti.jacobiOrbifoldClassNumber`. -/
 theorem jacobiOrbifoldClassNumber_def (d : ℕ) :
     jacobiOrbifoldClassNumber d =
       if d = 3 then 1 / 3 else if d = 4 then 1 / 2 else (#(primitiveReducedForms d) : ℚ) := by rfl
+
 @[simp, grind =] theorem jacobiOrbifoldClassNumber_three :
     jacobiOrbifoldClassNumber 3 = 1 / 3 := by rfl
+
 @[simp, grind =] theorem jacobiOrbifoldClassNumber_four :
     jacobiOrbifoldClassNumber 4 = 1 / 2 := by rfl
+
 /-- Nonnegativity of `jacobiOrbifoldClassNumber d`. -/
 theorem jacobiOrbifoldClassNumber_nonneg (d : ℕ) : 0 ≤ jacobiOrbifoldClassNumber d := by
   rw [jacobiOrbifoldClassNumber_def]; split_ifs <;> positivity
@@ -162,12 +174,14 @@ def jacobiPolarFormula (m : ℕ) : ℚ :=
     (1 / 4 : ℚ) * (∑ d ∈ (4 * m).divisors, jacobiOrbifoldClassNumber d) -
     (1 / 2 : ℚ) * ((maxSquareDivisor m / 2 : ℕ) : ℚ) -
     (1 / 2 : ℚ) * sawtoothRat ((m : ℚ) / 4) + 1 / 24
+
 /-- Explicit definition of `TauCeti.jacobiPolarFormula`. -/
 theorem jacobiPolarFormula_def (m : ℕ) :
     jacobiPolarFormula m = (m : ℚ) ^ 2 / 12 + 5 * (m : ℚ) / 8 +
       (1 / 4 : ℚ) * (∑ d ∈ (4 * m).divisors, jacobiOrbifoldClassNumber d) -
       (1 / 2 : ℚ) * ((maxSquareDivisor m / 2 : ℕ) : ℚ) -
       (1 / 2 : ℚ) * sawtoothRat ((m : ℚ) / 4) + 1 / 24 := by rfl
+
 @[simp, grind =] theorem jacobiPolarFormula_zero : jacobiPolarFormula 0 = 1 / 24 := by
   rw [jacobiPolarFormula_def, sawtoothRat_def]; simp
 
@@ -198,9 +212,11 @@ private lemma twentyFour_mul_jacobiPolarFormula (m : ℕ) :
 /-- Combinatorial count $P_{\mathrm{orb}}(m) = \sum_{\ell=1}^m (\lfloor (\ell^2 - 1)/(4m) \rfloor
 + 1)$ of independent polar index orbits. -/
 def jacobiPolarOrbitCount (m : ℕ) : ℕ := ∑ l ∈ Finset.Icc 1 m, ((l ^ 2 - 1) / (4 * m) + 1)
+
 /-- Explicit definition of `TauCeti.jacobiPolarOrbitCount`. -/
 theorem jacobiPolarOrbitCount_def (m : ℕ) :
     jacobiPolarOrbitCount m = ∑ l ∈ Finset.Icc 1 m, ((l ^ 2 - 1) / (4 * m) + 1) := by rfl
+
 @[simp, grind =] theorem jacobiPolarOrbitCount_zero : jacobiPolarOrbitCount 0 = 0 := by decide
 
 /-- Finite set of polar Fourier index pairs $(n, \ell)$ in $-m \le \ell \le -1$,
@@ -208,11 +224,14 @@ $4 m n - \ell^2 < 0$. -/
 def jacobiPolarIndexSet (m : ℕ) : Finset (ℕ × ℤ) :=
   (Finset.Icc 1 m).biUnion fun l : ℕ ↦
     (Finset.Icc 0 ((l ^ 2 - 1) / (4 * m))).image fun n : ℕ ↦ (n, -(l : ℤ))
+
 /-- Explicit definition of `TauCeti.jacobiPolarIndexSet`. -/
 theorem jacobiPolarIndexSet_def (m : ℕ) :
     jacobiPolarIndexSet m = (Finset.Icc 1 m).biUnion fun l : ℕ ↦
       (Finset.Icc 0 ((l ^ 2 - 1) / (4 * m))).image fun n : ℕ ↦ (n, -(l : ℤ)) := by rfl
+
 @[simp, grind =] theorem jacobiPolarIndexSet_zero : jacobiPolarIndexSet 0 = ∅ := by decide
+
 /-- For $m \ge 1$, `jacobiPolarIndexSet m` consists of $(n, \ell)$ with $-m \le \ell \le -1$ and
 $4 m n - \ell^2 < 0$. -/
 theorem mem_jacobiPolarIndexSet_iff {m : ℕ} (hm : 1 ≤ m) {p : ℕ × ℤ} :
@@ -233,6 +252,7 @@ theorem mem_jacobiPolarIndexSet_iff {m : ℕ} (hm : 1 ≤ m) {p : ℕ × ℤ} :
       rw [Nat.cast_sub (by nlinarith [show 1 ≤ (-l).toNat by omega] : 1 ≤ (-l).toNat ^ 2)]
       push_cast; rw [Int.toNat_of_nonneg (by omega), neg_sq]; linarith
     exact_mod_cast hZ
+
 @[simp, grind =] theorem card_jacobiPolarIndexSet (m : ℕ) :
     (jacobiPolarIndexSet m).card = jacobiPolarOrbitCount m := by
   rw [jacobiPolarIndexSet_def, jacobiPolarOrbitCount_def, card_biUnion]
@@ -251,6 +271,7 @@ theorem jacobiPolarFormula_eq_orbitCount_of_le_thirteen {m : ℕ} (hm1 : 1 ≤ m
   have hq : 24 * jacobiPolarFormula m = 24 * (jacobiPolarOrbitCount m : ℚ) := by
     rw [twentyFour_mul_jacobiPolarFormula, h24]; push_cast; rfl
   linarith
+
 /-- Sharpness at $m = 0$ (under standard Lean axioms): $P(0) = 1/24 \ne 0 = P_{\mathrm{orb}}(0)$.
 -/
 theorem jacobiPolarFormula_zero_ne_orbitCount :

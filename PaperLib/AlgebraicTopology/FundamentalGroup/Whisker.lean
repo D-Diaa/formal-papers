@@ -113,9 +113,12 @@ variable {x₀ : X}
 
 /-- Construct an element of `WhiskerUniversalCover x₀` from an element of `UniversalCover x₀`. -/
 @[expose] def ofUniversalCover (e : UniversalCover x₀) : WhiskerUniversalCover x₀ := ⟨e⟩
+
 theorem ofUniversalCover_def (e : UniversalCover x₀) : ofUniversalCover e = ⟨e⟩ := (rfl)
+
 @[simp, grind =] theorem toUniversalCover_ofUniversalCover (e : UniversalCover x₀) :
     (ofUniversalCover e).toUniversalCover = e := (rfl)
+
 @[simp, grind =] theorem ofUniversalCover_toUniversalCover (e : WhiskerUniversalCover x₀) :
     ofUniversalCover e.toUniversalCover = e := (rfl)
 
@@ -128,21 +131,28 @@ def equivUniversalCover (x₀ : X) : WhiskerUniversalCover x₀ ≃ UniversalCov
 
 @[simp, grind =] theorem equivUniversalCover_apply (e : WhiskerUniversalCover x₀) :
     equivUniversalCover x₀ e = e.toUniversalCover := (rfl)
+
 @[simp, grind =] theorem equivUniversalCover_symm_apply (e : UniversalCover x₀) :
     (equivUniversalCover x₀).symm e = ofUniversalCover e := (rfl)
 
 /-- Endpoint projection `WhiskerUniversalCover x₀ → X` sending a based path class to its target. -/
 @[expose] def proj (e : WhiskerUniversalCover x₀) : X := e.toUniversalCover.proj
+
 theorem proj_def (e : WhiskerUniversalCover x₀) : e.proj = e.toUniversalCover.proj := (rfl)
+
 @[simp, grind =] theorem proj_mk (e : UniversalCover x₀) : (mk e).proj = e.proj := (rfl)
+
 @[simp, grind =] theorem proj_ofUniversalCover (e : UniversalCover x₀) :
     (ofUniversalCover e).proj = e.proj := (rfl)
 
 /-- The endpoint-preserving homotopy class of paths from `x₀` to `e.proj`. -/
 @[expose] def path (e : WhiskerUniversalCover x₀) : Path.Homotopic.Quotient x₀ e.proj :=
   e.toUniversalCover.path
+
 theorem path_def (e : WhiskerUniversalCover x₀) : e.path = e.toUniversalCover.path := (rfl)
+
 @[simp, grind =] theorem path_mk (e : UniversalCover x₀) : (mk e).path = e.path := (rfl)
+
 @[simp, grind =] theorem path_ofUniversalCover (e : UniversalCover x₀) :
     (ofUniversalCover e).path = e.path := (rfl)
 
@@ -156,19 +166,25 @@ theorem ext_proj_path {e₁ e₂ : WhiskerUniversalCover x₀} (hp : e₁.proj =
 class `q : Path.Homotopic.Quotient x₀ x`. -/
 @[expose] def ofPathQuotient {x : X} (q : Path.Homotopic.Quotient x₀ x) :
     WhiskerUniversalCover x₀ := ⟨UniversalCover.mk x q⟩
+
 theorem ofPathQuotient_def {x : X} (q : Path.Homotopic.Quotient x₀ x) :
     ofPathQuotient q = ⟨UniversalCover.mk x q⟩ := (rfl)
+
 @[simp, grind =] theorem proj_ofPathQuotient {x : X} (q : Path.Homotopic.Quotient x₀ x) :
     (ofPathQuotient q).proj = x := (rfl)
+
 @[simp, grind =] theorem path_ofPathQuotient {x : X} (q : Path.Homotopic.Quotient x₀ x) :
     (ofPathQuotient q).path = q := (rfl)
 
 /-- The distinguished basepoint lift over `x₀`, represented by the constant path at `x₀`. -/
 @[expose] def basepointLift (x₀ : X) : WhiskerUniversalCover x₀ :=
   ofPathQuotient (Path.Homotopic.Quotient.refl x₀)
+
 theorem basepointLift_def (x₀ : X) :
     basepointLift x₀ = ofPathQuotient (Path.Homotopic.Quotient.refl x₀) := (rfl)
+
 @[simp, grind =] theorem proj_basepointLift (x₀ : X) : (basepointLift x₀).proj = x₀ := (rfl)
+
 @[simp, grind =] theorem path_basepointLift (x₀ : X) :
     (basepointLift x₀).path = Path.Homotopic.Quotient.refl x₀ := (rfl)
 
@@ -491,20 +507,28 @@ instance instInhabited : Inhabited (WhiskerFundamentalGroup X x₀) := ⟨1⟩
 
 @[simp, grind =] theorem toFundamentalGroup_one :
     (1 : WhiskerFundamentalGroup X x₀).toFundamentalGroup = 1 := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_mul (a b : WhiskerFundamentalGroup X x₀) :
     (a * b).toFundamentalGroup = a.toFundamentalGroup * b.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_inv (a : WhiskerFundamentalGroup X x₀) :
     a⁻¹.toFundamentalGroup = a.toFundamentalGroup⁻¹ := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_div (a b : WhiskerFundamentalGroup X x₀) :
     (a / b).toFundamentalGroup = a.toFundamentalGroup / b.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_pow (a : WhiskerFundamentalGroup X x₀) (n : ℕ) :
     (a ^ n).toFundamentalGroup = a.toFundamentalGroup ^ n := (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_zpow (a : WhiskerFundamentalGroup X x₀) (n : ℤ) :
     (a ^ n).toFundamentalGroup = a.toFundamentalGroup ^ n := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_one :
     ofFundamentalGroup (1 : FundamentalGroup X x₀) = 1 := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_mul (g h : FundamentalGroup X x₀) :
     ofFundamentalGroup (g * h) = ofFundamentalGroup g * ofFundamentalGroup h := (rfl)
+
 @[simp, grind =] theorem ofFundamentalGroup_inv (g : FundamentalGroup X x₀) :
     ofFundamentalGroup g⁻¹ = (ofFundamentalGroup g)⁻¹ := (rfl)
 
@@ -518,6 +542,7 @@ def equivFundamentalGroup : WhiskerFundamentalGroup X x₀ ≃* FundamentalGroup
 
 @[simp, grind =] theorem equivFundamentalGroup_apply (a : WhiskerFundamentalGroup X x₀) :
     equivFundamentalGroup a = a.toFundamentalGroup := (rfl)
+
 @[simp, grind =] theorem equivFundamentalGroup_symm_apply (g : FundamentalGroup X x₀) :
     equivFundamentalGroup.symm g = ofFundamentalGroup g := (rfl)
 
@@ -529,9 +554,11 @@ def mkLoop (γ : Path x₀ x₀) : WhiskerFundamentalGroup X x₀ :=
 theorem mkLoop_def (γ : Path x₀ x₀) :
     mkLoop γ = ofFundamentalGroup (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ)) :=
   (rfl)
+
 @[simp, grind =] theorem toFundamentalGroup_mkLoop (γ : Path x₀ x₀) :
     (mkLoop γ).toFundamentalGroup = FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk γ) :=
   (rfl)
+
 @[simp, grind =] theorem mkLoop_refl : mkLoop (Path.refl x₀) = 1 := (rfl)
 
 /-- In `WhiskerFundamentalGroup X x₀`, path concatenation reverses multiplication order, matching

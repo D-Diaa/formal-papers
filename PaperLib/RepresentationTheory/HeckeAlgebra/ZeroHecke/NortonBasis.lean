@@ -98,15 +98,19 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W) 
 
 /-- The **parabolic longest element** `w_{0, J}` of `cs.parabolic J` in a finite Coxeter system. -/
 noncomputable def parabolicLongestElement (J : Set B) : W := ((cs.parabolicSystem J).longestElement)
+
 /-- Definitional unfolding of `cs.parabolicLongestElement J` via `cs.parabolicSystem J`. -/
 theorem parabolicLongestElement_def (J : Set B) :
     parabolicLongestElement cs J = (cs.parabolicSystem J).longestElement := (rfl)
+
 /-- `cs.parabolicLongestElement J` lies in the standard parabolic subgroup `cs.parabolic J`. -/
 theorem parabolicLongestElement_mem_parabolic (J : Set B) :
     parabolicLongestElement cs J ∈ cs.parabolic J := ((cs.parabolicSystem J).longestElement).2
+
 /-- The parabolic longest element of the empty subset is `1`. -/
 @[simp, grind =] theorem parabolicLongestElement_empty : parabolicLongestElement cs ∅ = 1 :=
   Subgroup.mem_bot.mp (cs.parabolic_empty ▸ parabolicLongestElement_mem_parabolic cs ∅)
+
 /-- The parabolic longest element of `Set.univ` is `cs.longestElement`. -/
 @[simp, grind =] theorem parabolicLongestElement_univ :
     parabolicLongestElement cs Set.univ = cs.longestElement := by
@@ -114,27 +118,32 @@ theorem parabolicLongestElement_mem_parabolic (J : Set B) :
   have hu : u ∈ cs.parabolic Set.univ := by rw [cs.parabolic_univ]; exact Subgroup.mem_top u
   simpa [parabolicLongestElement_def] using
     (cs.parabolicSystem Set.univ).length_mul_longestElement_add_length ⟨u, hu⟩
+
 /-- Every parabolic longest element `cs.parabolicLongestElement J` is an involution. -/
 @[simp, grind =] theorem parabolicLongestElement_mul_self (J : Set B) :
     parabolicLongestElement cs J * parabolicLongestElement cs J = 1 := by
   rw [parabolicLongestElement_def, ← Subgroup.coe_mul,
     (cs.parabolicSystem J).longestElement_mul_self, OneMemClass.coe_one]
+
 /-- Every parabolic longest element `cs.parabolicLongestElement J` equals its own inverse. -/
 @[simp, grind =] theorem parabolicLongestElement_inv (J : Set B) :
     (parabolicLongestElement cs J)⁻¹ = parabolicLongestElement cs J :=
   (eq_inv_of_mul_eq_one_left (parabolicLongestElement_mul_self cs J)).symm
+
 /-- Right multiplication by `cs.parabolicLongestElement J` complements lengths on `cs.parabolic`. -/
 theorem length_mul_parabolicLongestElement_of_mem {J : Set B} {u : W} (hu : u ∈ cs.parabolic J) :
     cs.length (u * parabolicLongestElement cs J) + cs.length u =
       cs.length (parabolicLongestElement cs J) := by
   simpa [parabolicLongestElement_def] using
     (cs.parabolicSystem J).length_mul_longestElement_add_length ⟨u, hu⟩
+
 /-- Left multiplication by `cs.parabolicLongestElement J` complements lengths on `cs.parabolic`. -/
 theorem length_parabolicLongestElement_mul_of_mem {J : Set B} {u : W} (hu : u ∈ cs.parabolic J) :
     cs.length (parabolicLongestElement cs J * u) + cs.length u =
       cs.length (parabolicLongestElement cs J) := by
   simpa [parabolicLongestElement_def] using
     (cs.parabolicSystem J).length_longestElement_mul_add_length ⟨u, hu⟩
+
 /-- Every element of `cs.parabolic J` precedes `cs.parabolicLongestElement J` in Bruhat order. -/
 theorem bruhatLE_parabolicLongestElement_of_mem {J : Set B} {u : W} (hu : u ∈ cs.parabolic J) :
     cs.BruhatLE u (parabolicLongestElement cs J) := by
@@ -147,6 +156,7 @@ theorem bruhatLE_parabolicLongestElement_of_mem {J : Set B} {u : W} (hu : u ∈ 
       rw [← cs.parabolicSystem_wordProd, ← hprod₀, parabolicLongestElement_def]]
   exact cs.bruhatLE_wordProd_of_sublist ((cs.parabolicSystem_isReduced_iff J ω₀).mp hω₀)
     (hσω₀.map Subtype.val)
+
 /-- Any element Bruhat-below `cs.parabolicLongestElement J` belongs to `cs.parabolic J`. -/
 theorem mem_parabolic_of_bruhatLE_parabolicLongestElement {J : Set B} {u : W}
     (hu : cs.BruhatLE u (parabolicLongestElement cs J)) : u ∈ cs.parabolic J := by
@@ -154,6 +164,7 @@ theorem mem_parabolic_of_bruhatLE_parabolicLongestElement {J : Set B} {u : W}
     (parabolicLongestElement_mem_parabolic cs J)
   obtain ⟨σ, hσω, rfl⟩ := hu.exists_sublist_wordProd_eq ω hprod
   exact cs.wordProd_mem_parabolic fun i hi ↦ hJ i (hσω.subset hi)
+
 /-- The left descent set of `cs.parabolicLongestElement J` is `J`. -/
 @[simp, grind =] theorem leftDescentSet_parabolicLongestElement (J : Set B) :
     leftDescentSet cs (parabolicLongestElement cs J) = J :=
@@ -162,11 +173,13 @@ theorem mem_parabolic_of_bruhatLE_parabolicLongestElement {J : Set B} {u : W}
     fun _ hi ↦ (mem_leftDescentSet cs).mpr <| cs.isLeftDescent_iff.mpr <| by
       simpa only [cs.length_simple] using
         length_mul_parabolicLongestElement_of_mem cs (cs.simple_mem_parabolic hi)
+
 /-- The right descent set of `cs.parabolicLongestElement J` is `J`. -/
 @[simp, grind =] theorem rightDescentSet_parabolicLongestElement (J : Set B) :
     rightDescentSet cs (parabolicLongestElement cs J) = J := by
   rw [← leftDescentSet_inv cs, parabolicLongestElement_inv,
     leftDescentSet_parabolicLongestElement]
+
 /-- The Coxeter support of `cs.parabolicLongestElement J` is `J`. -/
 @[simp, grind =] theorem support_parabolicLongestElement (J : Set B) :
     cs.support (parabolicLongestElement cs J) = J :=
@@ -174,6 +187,7 @@ theorem mem_parabolic_of_bruhatLE_parabolicLongestElement {J : Set B} {u : W}
     (cs.mem_parabolic_iff_support_subset.mp (parabolicLongestElement_mem_parabolic cs J))
     (by simpa only [leftDescentSet_parabolicLongestElement] using
       leftDescentSet_subset_support cs (parabolicLongestElement cs J))
+
 /-- The parabolic longest element of a singleton `{i}` is the simple reflection `cs.simple i`. -/
 @[simp, grind =] theorem parabolicLongestElement_singleton (i : B) :
     parabolicLongestElement cs {i} = cs.simple i := by
@@ -196,29 +210,37 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W)
 
 /-- The **right-descent class** `D_R⁻¹(I) = {w : W | cs.rightDescentSet w = I}` attached to `I`. -/
 def rightDescentClass (I : Set B) : Set W := {w : W | rightDescentSet cs w = I}
+
 /-- Definitional unfolding of `cs.rightDescentClass I` as `{w : W | cs.rightDescentSet w = I}`. -/
 theorem rightDescentClass_def (I : Set B) :
     rightDescentClass cs I = {w : W | rightDescentSet cs w = I} := (rfl)
+
 /-- An element `w` lies in `cs.rightDescentClass I` iff `cs.rightDescentSet w = I`. -/
 @[simp, grind =] theorem mem_rightDescentClass {I : Set B} {w : W} :
     w ∈ rightDescentClass cs I ↔ rightDescentSet cs w = I := Iff.rfl
+
 /-- Distinct subsets of `B` have disjoint right-descent classes. -/
 theorem pairwise_disjoint_rightDescentClass : Pairwise
     (Function.onFun Disjoint (rightDescentClass cs)) :=
   fun _ _ hIJ ↦ Set.disjoint_left.mpr fun _ hwI hwJ ↦ hIJ (hwI.symm.trans hwJ)
+
 /-- The right-descent classes partition `W`. -/
 theorem iUnion_rightDescentClass : (⋃ I : Set B, rightDescentClass cs I) = Set.univ :=
   Set.eq_univ_of_forall fun w ↦ Set.mem_iUnion.mpr ⟨rightDescentSet cs w, rfl⟩
+
 /-- Disjoint-union decomposition `W ≃ Σ I : Set B, cs.rightDescentClass I`. -/
 def sigmaRightDescentClassEquiv : (Σ I : Set B, rightDescentClass cs I) ≃ W :=
   ⟨fun p ↦ p.2.1, fun w ↦ ⟨rightDescentSet cs w, w, rfl⟩,
    fun ⟨_, _, hw⟩ ↦ Sigma.ext hw (by subst hw; rfl), fun _ ↦ rfl⟩
+
 /-- `cs.sigmaRightDescentClassEquiv` forgets the index `I` and returns the underlying element. -/
 @[simp, grind =] theorem sigmaRightDescentClassEquiv_apply
     (p : Σ I : Set B, rightDescentClass cs I) : sigmaRightDescentClassEquiv cs p = p.2.1 := (rfl)
+
 /-- The first component of `cs.sigmaRightDescentClassEquiv.symm w` is `cs.rightDescentSet w`. -/
 @[simp, grind =] theorem sigmaRightDescentClassEquiv_symm_fst (w : W) :
     ((sigmaRightDescentClassEquiv cs).symm w).1 = rightDescentSet cs w := (rfl)
+
 /-- The underlying element of `(cs.sigmaRightDescentClassEquiv.symm w).2` is `w`. -/
 @[simp, grind =] theorem sigmaRightDescentClassEquiv_symm_snd_coe (w : W) :
     (((sigmaRightDescentClassEquiv cs).symm w).2 : W) = w := (rfl)
@@ -229,18 +251,23 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W) 
 
 /-- Minimal element `α_I := w_{0, I}` of the right-descent class `cs.rightDescentClass I`. -/
 noncomputable def descentMin (I : Set B) : W := parabolicLongestElement cs I
+
 /-- Definitional unfolding of `cs.descentMin I` as `cs.parabolicLongestElement I`. -/
 theorem descentMin_def (I : Set B) : descentMin cs I = parabolicLongestElement cs I := (rfl)
+
 /-- Maximal element `β_I := w_0 * w_{0, Iᶜ}` of `cs.rightDescentClass I`. -/
 noncomputable def descentMax (I : Set B) : W :=
   cs.longestElement * parabolicLongestElement cs Iᶜ
+
 /-- Definitional unfolding of `cs.descentMax I` as
 `cs.longestElement * cs.parabolicLongestElement Iᶜ`. -/
 theorem descentMax_def (I : Set B) :
     descentMax cs I = cs.longestElement * parabolicLongestElement cs Iᶜ := (rfl)
+
 /-- The minimal element `cs.descentMin I` of a right-descent class equals its own inverse. -/
 @[simp, grind =] theorem descentMin_inv (I : Set B) : (descentMin cs I)⁻¹ = descentMin cs I :=
   parabolicLongestElement_inv cs I
+
 /-- Lower bound characterization: `w_{0, J} ≤_L w` if and only if `J ⊆ cs.rightDescentSet w`. -/
 theorem parabolicLongestElement_leftWeakLE_iff {w : W} {J : Set B} :
     cs.LeftWeakLE (parabolicLongestElement cs J) w ↔ J ⊆ rightDescentSet cs w := by
@@ -268,6 +295,7 @@ theorem parabolicLongestElement_leftWeakLE_iff {w : W} {J : Set B} :
         hnot_v ((mem_rightDescentSet cs).mp (hsub hj))
     rw [hveq, cs.leftWeakLE_iff, mul_inv_cancel_right]
     exact (cs.length_mul_of_isMinimalCosetRep hu (parabolicLongestElement_mem_parabolic cs J)).symm
+
 /-- Left multiplication by `cs.longestElement` complements right descent sets. -/
 @[simp, grind =] theorem rightDescentSet_longestElement_mul (w : W) :
     rightDescentSet cs (cs.longestElement * w) = (rightDescentSet cs w)ᶜ := by
@@ -276,6 +304,7 @@ theorem parabolicLongestElement_leftWeakLE_iff {w : W} {J : Set B} :
   have h1 := cs.length_longestElement_mul_add_length w
   have h2 := cs.length_longestElement_mul_add_length (w * cs.simple i)
   rw [← mul_assoc] at h2; omega
+
 /-- Upper bound: `w ≤_L w_0 * w_{0, J}` if and only if `Disjoint (cs.rightDescentSet w) J`. -/
 theorem leftWeakLE_longestElement_mul_parabolicLongestElement_iff {w : W} {J : Set B} :
     cs.LeftWeakLE w (cs.longestElement * parabolicLongestElement cs J) ↔
@@ -283,6 +312,7 @@ theorem leftWeakLE_longestElement_mul_parabolicLongestElement_iff {w : W} {J : S
   rw [← cs.leftWeakLE_longestElement_mul_iff, cs.longestElement_mul_cancel_left,
     parabolicLongestElement_leftWeakLE_iff, rightDescentSet_longestElement_mul,
     Set.subset_compl_iff_disjoint_left]
+
 /-- **Left-weak interval characterization** of `cs.rightDescentClass I`. -/
 theorem mem_rightDescentClass_iff_leftWeakLE {I : Set B} {w : W} :
     w ∈ rightDescentClass cs I ↔
@@ -291,29 +321,36 @@ theorem mem_rightDescentClass_iff_leftWeakLE {I : Set B} {w : W} :
     parabolicLongestElement_leftWeakLE_iff,
     leftWeakLE_longestElement_mul_parabolicLongestElement_iff,
     Set.disjoint_compl_right_iff_subset, Set.Subset.antisymm_iff, and_comm]
+
 /-- Each right-descent class coincides with the left-weak interval `[α_I, β_I]_L`. -/
 theorem rightDescentClass_eq_setOf_leftWeakLE (I : Set B) : rightDescentClass cs I =
     {w : W | cs.LeftWeakLE (descentMin cs I) w ∧ cs.LeftWeakLE w (descentMax cs I)} :=
   Set.ext fun _ ↦ mem_rightDescentClass_iff_leftWeakLE cs
+
 /-- The right descent set of `cs.descentMin I` is `I`. -/
 @[simp, grind =] theorem rightDescentSet_descentMin (I : Set B) :
     rightDescentSet cs (descentMin cs I) = I := rightDescentSet_parabolicLongestElement cs I
+
 /-- The right descent set of `cs.descentMax I` is `I`. -/
 @[simp, grind =] theorem rightDescentSet_descentMax (I : Set B) :
     rightDescentSet cs (descentMax cs I) = I := by
   rw [descentMax_def, rightDescentSet_longestElement_mul,
     rightDescentSet_parabolicLongestElement, compl_compl]
+
 /-- `cs.descentMin I` belongs to `cs.rightDescentClass I`. -/
 theorem descentMin_mem_rightDescentClass (I : Set B) :
     descentMin cs I ∈ rightDescentClass cs I :=
   rightDescentSet_descentMin cs I
+
 /-- `cs.descentMax I` belongs to `cs.rightDescentClass I`. -/
 theorem descentMax_mem_rightDescentClass (I : Set B) :
     descentMax cs I ∈ rightDescentClass cs I :=
   rightDescentSet_descentMax cs I
+
 /-- Every right-descent class in a finite Coxeter system is nonempty. -/
 theorem rightDescentClass_nonempty (I : Set B) : (rightDescentClass cs I).Nonempty :=
   ⟨descentMin cs I, descentMin_mem_rightDescentClass cs I⟩
+
 /-- In a finite Coxeter system, `cs.rightDescentClass : Set B → Set W` is injective. -/
 theorem rightDescentClass_injective : Function.Injective (rightDescentClass cs) :=
   fun I _ hIJ ↦ by
@@ -328,6 +365,7 @@ noncomputable def compositionSubsetEquiv (n : ℕ) (hn : 1 ≤ n) :
   match n, hn with
   | m + 1, _ =>
     ((compositionEquiv (m + 1)).trans (compositionAsSetEquiv (m + 1))).trans Fintype.finsetEquivSet
+
 /-- `i ∈ compositionSubsetEquiv n hn c` iff `(i : ℕ) + 1` is an internal boundary of `c`. -/
 @[simp, grind =] theorem mem_compositionSubsetEquiv_iff {n : ℕ} (hn : 1 ≤ n)
     (c : Composition n) (i : Fin (n - 1)) :
@@ -339,12 +377,15 @@ noncomputable def compositionSubsetEquiv (n : ℕ) (hn : 1 ≤ n) :
       Finset.mem_coe, compositionEquiv, compositionAsSetEquiv, Equiv.coe_fn_mk, Set.mem_toFinset,
       Set.mem_ofPred]
     simp only [Composition.toCompositionAsSet_boundaries, add_comm]
+
 /-- The number of compositions of `n` is `2 ^ (n - 1)`. -/
 theorem natCard_composition (n : ℕ) : Nat.card (Composition n) = 2 ^ (n - 1) := by
   rw [Nat.card_eq_fintype_card, composition_card]
+
 /-- The number of subsets of `Fin (n - 1)` is `2 ^ (n - 1)`. -/
 theorem natCard_set_fin (n : ℕ) : Nat.card (Set (Fin (n - 1))) = 2 ^ (n - 1) := by
   rw [Nat.card_eq_fintype_card, Fintype.card_set, Fintype.card_fin]
+
 /-- Bijection from `Composition n` (`1 ≤ n`) to right-descent classes of `Equiv.Perm (Fin n)`. -/
 noncomputable def compositionRightDescentClassEquiv (n : ℕ) (hn : 1 ≤ n) :
     Composition n ≃ {C : Set (Equiv.Perm (Fin n)) //
@@ -354,6 +395,7 @@ noncomputable def compositionRightDescentClassEquiv (n : ℕ) (hn : 1 ≤ n) :
     ⟨fun _ _ h ↦ rightDescentClass_injective (TauCeti.permCoxeterSystem n)
       (congrArg Subtype.val h),
      fun ⟨_, I, rfl⟩ ↦ ⟨I, rfl⟩⟩
+
 /-- Coercing `compositionRightDescentClassEquiv n hn c` recovers the right-descent class of
 `compositionSubsetEquiv n hn c`. -/
 @[simp, grind =] theorem coe_compositionRightDescentClassEquiv_apply {n : ℕ} (hn : 1 ≤ n)
@@ -370,11 +412,13 @@ variable {B W R : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W
 noncomputable def nortonElem [Finite W] (w : W) : ZeroHeckeAlgebra M R :=
   piW cs w * hatPiW cs
     (CoxeterSystem.parabolicLongestElement cs (CoxeterSystem.rightDescentSet cs w)ᶜ)
+
 /-- Definitional unfolding of `nortonElem cs w` as
 `piW cs w * hatPiW cs (cs.parabolicLongestElement (cs.rightDescentSet w)ᶜ)`. -/
 theorem nortonElem_def [Finite W] (w : W) : nortonElem (R := R) cs w =
     piW cs w * hatPiW cs
       (CoxeterSystem.parabolicLongestElement cs (CoxeterSystem.rightDescentSet cs w)ᶜ) := (rfl)
+
 /-- At the longest element `cs.longestElement`, `nortonElem cs` agrees with `piW cs`. -/
 @[simp, grind =] theorem nortonElem_longestElement [Finite W] :
     nortonElem (R := R) cs cs.longestElement = piW cs cs.longestElement := by
@@ -383,21 +427,25 @@ theorem nortonElem_def [Finite W] (w : W) : nortonElem (R := R) cs w =
       CoxeterSystem.rightDescentSet_parabolicLongestElement]
   rw [nortonElem_def, hdes, Set.compl_univ, CoxeterSystem.parabolicLongestElement_empty,
     hatPiW_one, mul_one]
+
 /-- At the identity `1`, `nortonElem cs 1` equals `hatPiW cs cs.longestElement`. -/
 @[simp, grind =] theorem nortonElem_one [Finite W] :
     nortonElem (R := R) cs 1 = hatPiW cs cs.longestElement := by
   simp [nortonElem_def]
+
 /-- Integer transition coefficient `c_{w, z} : ℤ` of `piW cs z` (`z ≠ w`) in `nortonElem cs w`. -/
 noncomputable def nortonCoeff [Finite W] (w z : W) : ℤ :=
   ∑ u ∈ CoxeterSystem.bruhatIicFinset cs
       (CoxeterSystem.parabolicLongestElement cs (CoxeterSystem.rightDescentSet cs w)ᶜ),
     @ite ℤ (u ≠ 1 ∧ cs.demazureMul w u = z) (Classical.propDecidable _) ((-1 : ℤ) ^ cs.length u) 0
+
 /-- Definitional unfolding of the integer transition coefficient `nortonCoeff cs w z`. -/
 theorem nortonCoeff_def [Finite W] (w z : W) : nortonCoeff cs w z =
     ∑ u ∈ CoxeterSystem.bruhatIicFinset cs
         (CoxeterSystem.parabolicLongestElement cs (CoxeterSystem.rightDescentSet cs w)ᶜ),
       @ite ℤ (u ≠ 1 ∧ cs.demazureMul w u = z) (Classical.propDecidable _)
         ((-1 : ℤ) ^ cs.length u) 0 := (rfl)
+
 private lemma length_lt_demazureMul_of_ne_one [Finite W] {w u : W}
     (hu : cs.BruhatLE u
       (CoxeterSystem.parabolicLongestElement cs (CoxeterSystem.rightDescentSet cs w)ᶜ))
@@ -408,6 +456,7 @@ private lemma length_lt_demazureMul_of_ne_one [Finite W] {w u : W}
   refine (CoxeterSystem.bruhatLE_demazureMul_left cs w u).length_lt_of_ne (Ne.symm fun heq ↦ ?_)
   obtain ⟨i, hi⟩ := cs.support_nonempty_iff.mpr hu1
   exact hu_supp hi ((CoxeterSystem.demazureMul_eq_left_iff cs).mp heq hi)
+
 /-- `nortonCoeff cs w z = 0` whenever `cs.length z ≤ cs.length w`. -/
 theorem nortonCoeff_eq_zero_of_length_le [Finite W] {w z : W}
     (hlen : cs.length z ≤ cs.length w) : nortonCoeff cs w z = 0 := by
@@ -419,6 +468,7 @@ theorem nortonCoeff_eq_zero_of_length_le [Finite W] {w z : W}
       ((CoxeterSystem.mem_bruhatIicFinset cs).mp hu) h.1
     rw [h.2] at hlt; omega
   · simp [h]
+
 /-- **Length-unitriangular expansion** of `nortonElem cs w` in the Demazure basis `piW cs`. -/
 theorem nortonElem_eq_piW_add_sum [Fintype W] (w : W) :
     nortonElem (R := R) cs w =
@@ -445,6 +495,7 @@ theorem nortonElem_eq_piW_add_sum [Fintype W] (w : W) :
   congr 2; simp only [ne_eq, not_true_eq_false, false_and, ↓reduceIte, zero_add]
   exact Finset.sum_congr rfl fun u hu ↦ by
     have hu1 := (Finset.mem_erase.mp hu).1; by_cases h2 : cs.demazureMul w u = z <;> simp [hu1, h2]
+
 private lemma basisPiW_repr_nortonElem_of_length_le [Finite W] {w z : W}
     (hlen : cs.length z ≤ cs.length w) :
     (basisPiW (R := R) cs).repr (nortonElem cs w) z =
@@ -461,15 +512,18 @@ private lemma basisPiW_repr_nortonElem_of_length_le [Finite W] {w z : W}
     have hlt := (Finset.mem_filter.mp hx).2; have hxz : x ≠ z := fun h ↦ by subst h; omega
     rw [map_smul]; simp [ez, hpi, hxz]
   rw [hsum, add_zero]; exact hpi w z
+
 /-- The `w`-coordinate of `nortonElem cs w` in the Demazure basis `basisPiW cs` is `1`. -/
 @[simp, grind =] theorem basisPiW_repr_nortonElem_self [Finite W] (w : W) :
     (basisPiW (R := R) cs).repr (nortonElem cs w) w = 1 := by
   classical simp [basisPiW_repr_nortonElem_of_length_le cs le_rfl]
+
 /-- Coordinates of `nortonElem cs w` in `basisPiW cs` vanish at all `z ≠ w` with `ℓ(z) ≤ ℓ(w)`. -/
 theorem basisPiW_repr_nortonElem_eq_zero_of_length_le_of_ne [Finite W] {w z : W}
     (hlen : cs.length z ≤ cs.length w) (hne : z ≠ w) :
     (basisPiW (R := R) cs).repr (nortonElem cs w) z = 0 := by
   classical simp [basisPiW_repr_nortonElem_of_length_le cs hlen, hne.symm]
+
 /-- The Norton family `nortonElem cs : W → ZeroHeckeAlgebra M R` is `R`-linearly independent. -/
 theorem linearIndependent_nortonElem [Finite W] :
     LinearIndependent R (nortonElem (R := R) cs) := by
@@ -491,6 +545,7 @@ theorem linearIndependent_nortonElem [Finite W] :
         rw [map_smul, smul_eq_mul, Module.Basis.coord_apply,
           basisPiW_repr_nortonElem_eq_zero_of_length_le_of_ne cs hle hx_ne.symm, mul_zero]
   rw [hself, her, add_zero] at h0; exact hgw₀ h0
+
 /-- The Norton family `nortonElem cs : W → ZeroHeckeAlgebra M R` spans `ZeroHeckeAlgebra M R`. -/
 @[simp] theorem span_range_nortonElem [Finite W] :
     Submodule.span R (Set.range (nortonElem (R := R) cs)) = ⊤ := by
@@ -505,12 +560,15 @@ theorem linearIndependent_nortonElem [Finite W] :
     refine sub_mem (Submodule.subset_span ⟨x, rfl⟩) (Submodule.sum_mem _ fun z hz ↦ ?_)
     have hlt := (Finset.mem_filter.mp hz).2; have hle := cs.length_le_length_longestElement z
     exact Submodule.smul_mem _ _ (ih _ (by omega) z rfl)
+
 /-- **Norton's free `R`-module basis** of `ZeroHeckeAlgebra M R`. -/
 noncomputable def basisNorton [Finite W] : Module.Basis W R (ZeroHeckeAlgebra M R) :=
   .mk (linearIndependent_nortonElem cs) (span_range_nortonElem cs).ge
+
 /-- The underlying family of `basisNorton cs` is `nortonElem cs`. -/
 @[simp, grind =] theorem coe_basisNorton [Finite W] :
     ⇑(basisNorton (R := R) cs) = nortonElem (R := R) cs := Module.Basis.coe_mk _ _
+
 private lemma rightDescentSet_subset_simple_mul_of_not_isLeftDescent {i : B} {w : W}
     (h : ¬ cs.IsLeftDescent w i) :
     CoxeterSystem.rightDescentSet cs w ⊆ CoxeterSystem.rightDescentSet cs (cs.simple i * w) := by
@@ -519,10 +577,12 @@ private lemma rightDescentSet_subset_simple_mul_of_not_isLeftDescent {i : B} {w 
   have hmul : cs.length (cs.simple i * w * cs.simple j) ≤ cs.length (w * cs.simple j) + 1 := by
     rw [mul_assoc]; have := cs.length_simple_mul (w * cs.simple j) i; omega
   rcases cs.length_mul_simple (cs.simple i * w) j with h1 | h1 <;> omega
+
 /-- **Norton's left multiplication rule, descent branch**. -/
 @[simp, grind =] theorem pi_mul_nortonElem_of_isLeftDescent [Finite W] {i : B} {w : W}
     (h : cs.IsLeftDescent w i) : pi M (R := R) i * nortonElem cs w = nortonElem cs w := by
   rw [nortonElem_def, ← mul_assoc, pi_mul_piW_of_isLeftDescent cs h]
+
 /-- **Norton's left multiplication rule, class-preserving ascent branch**. -/
 @[simp, grind =] theorem pi_mul_nortonElem_of_not_isLeftDescent_of_eq [Finite W] {i : B} {w : W}
     (h : ¬ cs.IsLeftDescent w i)
@@ -530,6 +590,7 @@ private lemma rightDescentSet_subset_simple_mul_of_not_isLeftDescent {i : B} {w 
       CoxeterSystem.rightDescentSet cs w) :
     pi M (R := R) i * nortonElem cs w = nortonElem cs (cs.simple i * w) := by
   rw [nortonElem_def, ← mul_assoc, pi_mul_piW_of_not_isLeftDescent cs h, nortonElem_def, hdes]
+
 /-- **Norton's left multiplication rule, class-leaving ascent branch**. -/
 @[simp, grind =] theorem pi_mul_nortonElem_of_not_isLeftDescent_of_ne [Finite W] {i : B} {w : W}
     (h : ¬ cs.IsLeftDescent w i)
@@ -554,15 +615,18 @@ variable {B W : Type*} [Group W] {M : CoxeterMatrix B} (cs : CoxeterSystem M W) 
 noncomputable def nortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     Ideal (ZeroHeckeAlgebra M R) :=
   Ideal.span {nortonElem (R := R) cs (CoxeterSystem.descentMin cs I)}
+
 /-- Definitional unfolding of `nortonIdeal cs R I` as the principal left ideal generated by
 `nortonElem cs (cs.descentMin I)`. -/
 theorem nortonIdeal_def (R : Type*) [CommRing R] (I : Set B) :
     nortonIdeal cs R I = Ideal.span {nortonElem (R := R) cs (CoxeterSystem.descentMin cs I)} :=
       (rfl)
+
 /-- The generator `nortonElem cs (cs.descentMin I)` belongs to `nortonIdeal cs R I`. -/
 theorem nortonElem_descentMin_mem_nortonIdeal {R : Type*} [CommRing R] (I : Set B) :
     nortonElem (R := R) cs (CoxeterSystem.descentMin cs I) ∈ nortonIdeal cs R I :=
   Ideal.mem_span_singleton_self _
+
 /-- Every `η_w` in `cs.rightDescentClass I` satisfies `η_w = π_{w * α_I⁻¹} * η_{α_I}`. -/
 theorem nortonElem_eq_piW_mul_descentMin {R : Type*} [CommRing R] {I : Set B} {w : W}
     (hw : w ∈ CoxeterSystem.rightDescentClass cs I) : nortonElem (R := R) cs w =
@@ -621,12 +685,14 @@ theorem nortonElem_eq_piW_mul_descentMin {R : Type*} [CommRing R] {I : Set B} {w
       _ = piW cs (x * (CoxeterSystem.descentMin cs I)⁻¹) *
             nortonElem cs (CoxeterSystem.descentMin cs I) := by
             rw [← mul_assoc, hpi_u]
+
 /-- Every `nortonElem cs w` with `w ∈ cs.rightDescentClass I` belongs to `nortonIdeal cs R I`. -/
 theorem nortonElem_mem_nortonIdeal {R : Type*} [CommRing R] {I : Set B} {w : W}
     (hw : w ∈ CoxeterSystem.rightDescentClass cs I) :
     nortonElem (R := R) cs w ∈ nortonIdeal cs R I :=
   nortonElem_eq_piW_mul_descentMin (R := R) cs hw ▸
     Ideal.mul_mem_left _ _ (nortonElem_descentMin_mem_nortonIdeal cs I)
+
 private lemma mul_mem_span_nortonElem_rightDescentClass {R : Type*} [CommRing R] (I : Set B)
     (a : ZeroHeckeAlgebra M R) {x : ZeroHeckeAlgebra M R}
     (hx : x ∈ Submodule.span R (nortonElem (R := R) cs '' CoxeterSystem.rightDescentClass cs I)) :
@@ -659,6 +725,7 @@ private lemma mul_mem_span_nortonElem_rightDescentClass {R : Type*} [CommRing R]
   | zero => rw [zero_mul]; exact zero_mem N
   | add _ _ _ _ hb hc => rw [add_mul]; exact add_mem hb hc
   | smul r _ _ hb => rw [smul_mul_assoc]; exact Submodule.smul_mem N r hb
+
 /-- `nortonIdeal cs R I` over `R` equals `span R (nortonElem cs '' cs.rightDescentClass I)`. -/
 theorem restrictScalars_nortonIdeal_eq_span (R : Type*) [CommRing R] (I : Set B) :
     (nortonIdeal cs R I).restrictScalars R =
@@ -669,36 +736,43 @@ theorem restrictScalars_nortonIdeal_eq_span (R : Type*) [CommRing R] (I : Set B)
       (Submodule.subset_span
         ⟨CoxeterSystem.descentMin cs I, CoxeterSystem.descentMin_mem_rightDescentClass cs I, rfl⟩)
   · rintro _ ⟨_, hw, rfl⟩; exact nortonElem_mem_nortonIdeal cs hw
+
 private noncomputable def spanNortonIdealEquiv (R : Type*) [CommRing R] (I : Set B) :
     Submodule.span R
         (Set.range fun w : CoxeterSystem.rightDescentClass cs I ↦ nortonElem (R := R) cs w.1) ≃ₗ[R]
       nortonIdeal cs R I :=
   LinearEquiv.ofEq _ ((nortonIdeal cs R I).restrictScalars R) <| by
     rw [restrictScalars_nortonIdeal_eq_span, ← Set.image_eq_range]
+
 /-- **Free `R`-basis of `nortonIdeal cs R I`** indexed by `cs.rightDescentClass I`. -/
 noncomputable def nortonIdealBasis (R : Type*) [CommRing R] (I : Set B) :
     Module.Basis (CoxeterSystem.rightDescentClass cs I) R (nortonIdeal cs R I) :=
   (Module.Basis.span
     ((linearIndependent_nortonElem (R := R) cs).comp Subtype.val Subtype.val_injective)).map
     (spanNortonIdealEquiv cs R I)
+
 /-- Coercing `nortonIdealBasis cs R I w` into `ZeroHeckeAlgebra M R` gives `nortonElem cs w.1`. -/
 @[simp, grind =] theorem coe_nortonIdealBasis_apply (R : Type*) [CommRing R] (I : Set B)
     (w : CoxeterSystem.rightDescentClass cs I) :
     ((nortonIdealBasis cs R I w : nortonIdeal cs R I) : ZeroHeckeAlgebra M R) =
       nortonElem cs w.1 := by
   rw [nortonIdealBasis, Module.Basis.map_apply]; exact Module.Basis.coe_span_apply _ w
+
 /-- `nortonIdeal cs R I` is a free `R`-module. -/
 instance instModuleFreeNortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     Module.Free R (nortonIdeal cs R I) := .of_basis (nortonIdealBasis cs R I)
+
 /-- `nortonIdeal cs R I` is a finitely generated `R`-module. -/
 instance instModuleFiniteRingNortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     Module.Finite R (nortonIdeal cs R I) := by
   let _ := Fintype.ofFinite (CoxeterSystem.rightDescentClass cs I)
   exact .of_basis (nortonIdealBasis cs R I)
+
 /-- Over `R` with `StrongRankCondition`, `finrank R (nortonIdeal cs R I)` is the class size. -/
 theorem finrank_nortonIdeal (R : Type*) [CommRing R] [StrongRankCondition R] (I : Set B) :
     Module.finrank R (nortonIdeal cs R I) = Nat.card (CoxeterSystem.rightDescentClass cs I) :=
   Module.finrank_eq_nat_card_basis (nortonIdealBasis cs R I)
+
 /-- The left ideals `nortonIdeal cs R` are independent (`iSupIndep`). -/
 theorem iSupIndep_nortonIdeal (R : Type*) [CommRing R] : iSupIndep (nortonIdeal cs R) := by
   have hindR : iSupIndep (fun I : Set B ↦ (nortonIdeal cs R I).restrictScalars R) := fun I ↦ by
@@ -722,6 +796,7 @@ theorem iSupIndep_nortonIdeal (R : Type*) [CommRing R] : iSupIndep (nortonIdeal 
     ((by simp [Submodule.restrictScalars_iSup] :
       (⨆ J, ⨆ (_ : J ≠ I), nortonIdeal cs R J).restrictScalars R =
         ⨆ J, ⨆ (_ : J ≠ I), (nortonIdeal cs R J).restrictScalars R) ▸ hxo)
+
 /-- The left ideals `nortonIdeal cs R` span `ZeroHeckeAlgebra M R`. -/
 @[simp] theorem iSup_nortonIdeal (R : Type*) [CommRing R] :
     (⨆ I : Set B, nortonIdeal cs R I) = ⊤ := by
@@ -731,29 +806,35 @@ theorem iSupIndep_nortonIdeal (R : Type*) [CommRing R] : iSupIndep (nortonIdeal 
   intro w; refine Submodule.mem_iSup_of_mem (CoxeterSystem.rightDescentSet cs w) ?_
   rw [restrictScalars_nortonIdeal_eq_span, coe_basisNorton]
   exact Submodule.subset_span ⟨w, rfl, rfl⟩
+
 /-- **Internal direct-sum decomposition** of `ZeroHeckeAlgebra M R` into `nortonIdeal cs R`. -/
 theorem isInternal_nortonIdeal (R : Type*) [CommRing R] [DecidableEq (Set B)] :
     DirectSum.IsInternal (nortonIdeal cs R) :=
   DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
     (iSupIndep_nortonIdeal cs R) (iSup_nortonIdeal cs R)
+
 /-- Left-module isomorphism `(⨁ I, nortonIdeal cs R I) ≃ₗ ZeroHeckeAlgebra M R`. -/
 noncomputable def nortonDirectSumEquiv (R : Type*) [CommRing R] [DecidableEq (Set B)] :
     (⨁ I : Set B, nortonIdeal cs R I) ≃ₗ[ZeroHeckeAlgebra M R] ZeroHeckeAlgebra M R :=
   LinearEquiv.ofBijective (DirectSum.coeLinearMap (nortonIdeal cs R)) (isInternal_nortonIdeal cs R)
+
 /-- On the `I`-th summand `DirectSum.lof`, `nortonDirectSumEquiv cs R` acts as the coercion. -/
 @[simp, grind =] theorem nortonDirectSumEquiv_lof (R : Type*) [CommRing R] [DecidableEq (Set B)]
     (I : Set B) (x : nortonIdeal cs R I) :
     nortonDirectSumEquiv cs R
       (DirectSum.lof (ZeroHeckeAlgebra M R) (Set B) (fun J ↦ nortonIdeal cs R J) I x) = x :=
   DirectSum.coeLinearMap_lof (nortonIdeal cs R) I x
+
 /-- The **Norton idempotent** `e_I ∈ P_I(R)` projecting `1` onto `nortonIdeal cs R I`. -/
 noncomputable def nortonIdempotent (R : Type*) [CommRing R] (I : Set B) : ZeroHeckeAlgebra M R :=
   ∑ w ∈ (CoxeterSystem.rightDescentClass cs I).toFinite.toFinset,
     (basisNorton (R := R) cs).repr 1 w • nortonElem cs w
+
 /-- Definitional unfolding of `nortonIdempotent cs R I` as a sum over `cs.rightDescentClass I`. -/
 theorem nortonIdempotent_def (R : Type*) [CommRing R] (I : Set B) :
     nortonIdempotent cs R I = ∑ w ∈ (CoxeterSystem.rightDescentClass cs I).toFinite.toFinset,
       (basisNorton (R := R) cs).repr 1 w • nortonElem cs w := (rfl)
+
 /-- Every Norton idempotent `nortonIdempotent cs R I` belongs to `nortonIdeal cs R I`. -/
 theorem nortonIdempotent_mem_nortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     nortonIdempotent cs R I ∈ nortonIdeal cs R I := by
@@ -761,6 +842,7 @@ theorem nortonIdempotent_mem_nortonIdeal (R : Type*) [CommRing R] (I : Set B) :
   rw [restrictScalars_nortonIdeal_eq_span, nortonIdempotent_def]
   exact Submodule.sum_mem _ fun w hw ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨w, (Set.Finite.mem_toFinset _).mp hw, rfl⟩)
+
 /-- The Norton idempotents sum to `1` in `ZeroHeckeAlgebra M R`. -/
 @[simp, grind =] theorem sum_nortonIdempotent_univ (R : Type*) [CommRing R] [Fintype (Set B)] :
     ∑ I : Set B, nortonIdempotent cs R I = 1 := by
@@ -771,6 +853,7 @@ theorem nortonIdempotent_mem_nortonIdeal (R : Type*) [CommRing R] (I : Set B) :
   refine Finset.sum_congr rfl fun I _ ↦ ?_
   rw [nortonIdempotent_def, coe_basisNorton]
   exact Finset.sum_congr (by ext w; simp) fun _ _ ↦ rfl
+
 private lemma eq_directSum_idempotent_of_sum_eq_one {R : Type*} [CommRing R] [DecidableEq (Set B)]
     [Fintype (Set B)] [DirectSum.Decomposition (nortonIdeal cs R)]
     {f : Set B → ZeroHeckeAlgebra M R} (hmem : ∀ I, f I ∈ nortonIdeal cs R I)
@@ -784,12 +867,14 @@ private lemma eq_directSum_idempotent_of_sum_eq_one {R : Type*} [CommRing R] [De
     exact (DirectSum.decompose_of_mem_same (nortonIdeal cs R) (hmem I)).symm
   · intro J _ hJI; exact DirectSum.decompose_of_mem_ne (nortonIdeal cs R) (hmem J) hJI
   · intro h; exact absurd (Finset.mem_univ I) h
+
 private lemma nortonIdempotent_eq_directSum_idempotent (R : Type*) [CommRing R]
     [DecidableEq (Set B)] [DirectSum.Decomposition (nortonIdeal cs R)] (I : Set B) :
     nortonIdempotent cs R I = DirectSum.idempotent (nortonIdeal cs R) I := by
   have : Finite B := CoxeterSystem.finite_index cs; let _ := Fintype.ofFinite (Set B)
   exact eq_directSum_idempotent_of_sum_eq_one cs (nortonIdempotent_mem_nortonIdeal cs R)
     (sum_nortonIdempotent_univ cs R) I
+
 /-- Right multiplication by `nortonIdempotent cs R I` fixes `nortonIdeal cs R I` pointwise. -/
 theorem mul_nortonIdempotent_self_of_mem {R : Type*} [CommRing R] {I : Set B}
     {x : ZeroHeckeAlgebra M R} (hx : x ∈ nortonIdeal cs R I) :
@@ -797,6 +882,7 @@ theorem mul_nortonIdempotent_self_of_mem {R : Type*} [CommRing R] {I : Set B}
   classical let _ := (isInternal_nortonIdeal cs R).chooseDecomposition
   rw [nortonIdempotent_eq_directSum_idempotent cs R I, ← DirectSum.decompose_eq_mul_idempotent,
     DirectSum.decompose_of_mem_same (nortonIdeal cs R) hx]
+
 /-- Right multiplication by `nortonIdempotent cs R J` (`I ≠ J`) annihilates `nortonIdeal cs R I`. -/
 theorem mul_nortonIdempotent_eq_zero_of_mem_of_ne {R : Type*} [CommRing R]
     {I J : Set B} {x : ZeroHeckeAlgebra M R} (hx : x ∈ nortonIdeal cs R I) (hIJ : I ≠ J) :
@@ -804,31 +890,38 @@ theorem mul_nortonIdempotent_eq_zero_of_mem_of_ne {R : Type*} [CommRing R]
   classical let _ := (isInternal_nortonIdeal cs R).chooseDecomposition
   rw [nortonIdempotent_eq_directSum_idempotent cs R J, ← DirectSum.decompose_eq_mul_idempotent,
     DirectSum.decompose_of_mem_ne (nortonIdeal cs R) hx hIJ]
+
 /-- Each Norton idempotent `nortonIdempotent cs R I` squares to itself. -/
 @[simp, grind =] theorem nortonIdempotent_mul_self (R : Type*) [CommRing R] (I : Set B) :
     nortonIdempotent cs R I * nortonIdempotent cs R I = nortonIdempotent cs R I :=
   mul_nortonIdempotent_self_of_mem cs (nortonIdempotent_mem_nortonIdeal cs R I)
+
 /-- `nortonIdempotent cs R I` is an idempotent element of `ZeroHeckeAlgebra M R`. -/
 theorem isIdempotentElem_nortonIdempotent (R : Type*) [CommRing R] (I : Set B) :
     IsIdempotentElem (nortonIdempotent cs R I) := nortonIdempotent_mul_self cs R I
+
 /-- Distinct Norton idempotents are orthogonal: `e_I * e_J = 0` for `I ≠ J`. -/
 theorem nortonIdempotent_mul_of_ne (R : Type*) [CommRing R] {I J : Set B} (hIJ : I ≠ J) :
     nortonIdempotent cs R I * nortonIdempotent cs R J = 0 :=
   mul_nortonIdempotent_eq_zero_of_mem_of_ne cs (nortonIdempotent_mem_nortonIdeal cs R I) hIJ
+
 /-- `nortonIdempotent cs R` is a family of pairwise orthogonal idempotents. -/
 theorem orthogonalIdempotents_nortonIdempotent (R : Type*) [CommRing R] :
     OrthogonalIdempotents (nortonIdempotent cs R) :=
   ⟨isIdempotentElem_nortonIdempotent cs R, fun _ _ hIJ ↦ nortonIdempotent_mul_of_ne cs R hIJ⟩
+
 /-- **Complete orthogonal idempotents**: `nortonIdempotent cs R` is complete and orthogonal. -/
 theorem completeOrthogonalIdempotents_nortonIdempotent (R : Type*) [CommRing R] [Fintype (Set B)] :
     CompleteOrthogonalIdempotents (nortonIdempotent cs R) :=
   ⟨orthogonalIdempotents_nortonIdempotent cs R, sum_nortonIdempotent_univ cs R⟩
+
 /-- Each Norton left ideal `P_I(R)` equals `Ideal.span {nortonIdempotent cs R I}`. -/
 theorem span_singleton_nortonIdempotent (R : Type*) [CommRing R] (I : Set B) :
     Ideal.span {nortonIdempotent cs R I} = nortonIdeal cs R I := by
   classical let _ := (isInternal_nortonIdeal cs R).chooseDecomposition
   rw [nortonIdempotent_eq_directSum_idempotent cs R I,
     DirectSum.span_singleton_idempotent (nortonIdeal cs R) I]
+
 /-- Uniqueness of `nortonIdempotent cs R` among `f I ∈ nortonIdeal cs R I` summing to `1`. -/
 theorem eq_nortonIdempotent_of_mem_of_sum_eq_one {R : Type*} [CommRing R] [Fintype (Set B)]
     {f : Set B → ZeroHeckeAlgebra M R} (hmem : ∀ I, f I ∈ nortonIdeal cs R I)
@@ -836,11 +929,13 @@ theorem eq_nortonIdempotent_of_mem_of_sum_eq_one {R : Type*} [CommRing R] [Finty
   classical let _ := (isInternal_nortonIdeal cs R).chooseDecomposition
   exact (eq_directSum_idempotent_of_sum_eq_one cs hmem hsum I).trans
     (nortonIdempotent_eq_directSum_idempotent cs R I).symm
+
 /-- Each `nortonIdeal cs R I` is a projective left `ZeroHeckeAlgebra M R`-module. -/
 instance instModuleProjectiveNortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     Module.Projective (ZeroHeckeAlgebra M R) (nortonIdeal cs R I) :=
   span_singleton_nortonIdempotent cs R I ▸
     (isIdempotentElem_nortonIdempotent cs R I).projective_span_singleton
+
 /-- Each `nortonIdeal cs R I` is a finitely generated left `ZeroHeckeAlgebra M R`-module. -/
 instance instModuleFiniteNortonIdeal (R : Type*) [CommRing R] (I : Set B) :
     Module.Finite (ZeroHeckeAlgebra M R) (nortonIdeal cs R I) :=
@@ -859,6 +954,7 @@ private lemma permThree_longest_eq : (TauCeti.permCoxeterSystem 3).longestElemen
   simp only [cs, TauCeti.permCoxeterSystem_length_eq_card_inversion,
     TauCeti.permCoxeterSystem_simple, TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]
   revert u; decide
+
 private lemma permThree_mem_class_iff {I : Set (Fin 2)} {σ : Equiv.Perm (Fin 3)} :
     σ ∈ CoxeterSystem.rightDescentClass (TauCeti.permCoxeterSystem 3) I ↔
       ((0 : Fin 2) ∈ I ↔ σ 1 < σ 0) ∧ ((1 : Fin 2) ∈ I ↔ σ 2 < σ 1) := by
@@ -869,6 +965,7 @@ private lemma permThree_mem_class_iff {I : Set (Fin 2)} {σ : Equiv.Perm (Fin 3)
     TauCeti.isRightDescent_permCoxeterSystem_iff,
     TauCeti.isRightDescent_permCoxeterSystem_iff, hs, hss, hs, hss]
   exact and_congr Iff.comm Iff.comm
+
 private lemma permThree_des_all :
     let cs := TauCeti.permCoxeterSystem 3
     CoxeterSystem.rightDescentSet cs (cs.simple 0) = {0} ∧
@@ -879,15 +976,18 @@ private lemma permThree_des_all :
     permThree_mem_class_iff.mpr ?_, permThree_mem_class_iff.mpr ?_⟩ <;>
     simp only [TauCeti.permCoxeterSystem_simple,
       TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ, Set.mem_singleton_iff] <;> decide
+
 private lemma permThree_class_of_mem {I : Set (Fin 2)} {S : Set (Equiv.Perm (Fin 3))}
     (h : ∀ σ : Equiv.Perm (Fin 3),
       (((0 : Fin 2) ∈ I ↔ σ 1 < σ 0) ∧ ((1 : Fin 2) ∈ I ↔ σ 2 < σ 1)) ↔ σ ∈ S) :
     CoxeterSystem.rightDescentClass (TauCeti.permCoxeterSystem 3) I = S :=
   Set.ext fun σ ↦ permThree_mem_class_iff.trans (h σ)
+
 /-- Right-descent class `D_R⁻¹(∅) = {1}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_rightDescentClass_empty :
     let cs := TauCeti.permCoxeterSystem 3; CoxeterSystem.rightDescentClass cs ∅ = {1} :=
   permThree_class_of_mem <| by simp only [Set.mem_empty_iff_false, Set.mem_singleton_iff]; decide
+
 /-- Right-descent class `D_R⁻¹({0}) = {s₀, s₁ * s₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_rightDescentClass_zero :
     let cs := TauCeti.permCoxeterSystem 3
@@ -895,6 +995,7 @@ theorem permThree_rightDescentClass_zero :
   permThree_class_of_mem <| by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, TauCeti.permCoxeterSystem_simple,
       TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]; decide
+
 /-- Right-descent class `D_R⁻¹({1}) = {s₁, s₀ * s₁}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_rightDescentClass_one :
     let cs := TauCeti.permCoxeterSystem 3
@@ -902,6 +1003,7 @@ theorem permThree_rightDescentClass_one :
   permThree_class_of_mem <| by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, TauCeti.permCoxeterSystem_simple,
       TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]; decide
+
 /-- Right-descent class `D_R⁻¹(Set.univ) = {w₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_rightDescentClass_univ :
     let cs := TauCeti.permCoxeterSystem 3
@@ -910,11 +1012,13 @@ theorem permThree_rightDescentClass_univ :
     simp only [Set.mem_univ, Set.mem_singleton_iff, permThree_longest_eq,
       TauCeti.permCoxeterSystem_simple, TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]
     decide
+
 private lemma permThree_isReduced_010 : (TauCeti.permCoxeterSystem 3).IsReduced [0, 1, 0] := by
   rw [_root_.CoxeterSystem.IsReduced, TauCeti.permCoxeterSystem_length_eq_card_inversion,
     TauCeti.permCoxeterSystem_wordProd]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
     TauCeti.BraidGroup.transposition_eq_swap_castSucc_succ]; decide
+
 private lemma permThree_piW_eqs :
     let cs := TauCeti.permCoxeterSystem 3
     piW (R := R) cs (cs.simple 0 * cs.simple 1) = pi (CoxeterMatrix.A 2) 0 * pi _ 1 ∧
@@ -928,25 +1032,30 @@ private lemma permThree_piW_eqs :
     by rw [← piW_mul_pi_of_not_isRightDescent cs (by
           rw [← CoxeterSystem.mem_rightDescentSet, permThree_des_all.2.1]; decide), piW_simple],
     by rw [← hw, piW_wordProd cs permThree_isReduced_010]; simp [mul_assoc]⟩
+
 private lemma set_fin_two_compl :
     ({0} : Set (Fin 2))ᶜ = {1} ∧ ({1} : Set (Fin 2))ᶜ = {0} :=
   ⟨by ext i; fin_cases i <;> decide, by ext i; fin_cases i <;> decide⟩
+
 /-- Explicit formula for `η_{w₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_longestElement : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs cs.longestElement = piW cs cs.longestElement :=
   nortonElem_longestElement _
+
 private lemma nortonElem_of_compl_singleton {w : Equiv.Perm (Fin 3)} {j : Fin 2}
     (hc : (CoxeterSystem.rightDescentSet (TauCeti.permCoxeterSystem 3) w)ᶜ = {j}) :
     let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs w = piW cs w - piW cs w * pi (CoxeterMatrix.A 2) j := by
   intro cs; rw [nortonElem_def, hc, CoxeterSystem.parabolicLongestElement_singleton, hatPiW_simple,
     hatPi_def, mul_sub, mul_one]
+
 /-- Explicit formula for `η_{s₀} = π₀ - π_{s₀ s₁}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_simple_zero : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs (cs.simple 0) =
       pi (CoxeterMatrix.A 2) 0 - piW cs (cs.simple 0 * cs.simple 1) := by
   intro cs; rw [nortonElem_of_compl_singleton (permThree_des_all.1.symm ▸ set_fin_two_compl.1),
     piW_simple, (permThree_piW_eqs (R := R)).1]
+
 /-- Explicit formula for `η_{s₁ s₀} = π_{s₁ s₀} - π_{w₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_simple_one_mul_zero : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs (cs.simple 1 * cs.simple 0) =
@@ -955,21 +1064,25 @@ theorem permThree_nortonElem_simple_one_mul_zero : let cs := TauCeti.permCoxeter
   rw [nortonElem_of_compl_singleton (permThree_des_all.2.2.2.symm ▸ set_fin_two_compl.1),
     (permThree_piW_eqs (R := R)).2.1, (permThree_piW_eqs (R := R)).2.2,
     (pi_braid_of_eq_three hm).symm]
+
 /-- Explicit formula for `η_{s₁} = π₁ - π_{s₁ s₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_simple_one : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs (cs.simple 1) =
       pi (CoxeterMatrix.A 2) 1 - piW cs (cs.simple 1 * cs.simple 0) := by
   intro cs; rw [nortonElem_of_compl_singleton (permThree_des_all.2.1.symm ▸ set_fin_two_compl.2),
     piW_simple, (permThree_piW_eqs (R := R)).2.1]
+
 /-- Explicit formula for `η_{s₀ s₁} = π_{s₀ s₁} - π_{w₀}` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_simple_zero_mul_one : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs (cs.simple 0 * cs.simple 1) =
       piW cs (cs.simple 0 * cs.simple 1) - piW cs cs.longestElement := by
   intro cs; rw [nortonElem_of_compl_singleton (permThree_des_all.2.2.1.symm ▸ set_fin_two_compl.2),
     (permThree_piW_eqs (R := R)).1, (permThree_piW_eqs (R := R)).2.2]
+
 private lemma ring_hatPi_three {A : Type*} [Ring A] (x y : A) (hx : x * x = x) :
     (1 - x) * ((1 - y) * (1 - x)) = 1 - x - y + x * y + y * x - x * y * x := by
   simp only [sub_mul, mul_sub, one_mul, mul_one, hx, ← mul_assoc]; abel
+
 /-- Explicit formula for `η_1` on `Equiv.Perm (Fin 3)`. -/
 theorem permThree_nortonElem_one : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs 1 =
@@ -984,6 +1097,7 @@ theorem permThree_nortonElem_one : let cs := TauCeti.permCoxeterSystem 3
   rw [(permThree_piW_eqs (R := R)).1, (permThree_piW_eqs (R := R)).2.1, hw,
     (permThree_piW_eqs (R := R)).2.2]
   exact ring_hatPi_three _ _ (pi_mul_self (CoxeterMatrix.A 2) 0)
+
 /-- In `Equiv.Perm (Fin 3)`, the four extremal Norton elements `η_{α_I}` sum directly to `1`. -/
 theorem permThree_sum_nortonElem_descentMin : let cs := TauCeti.permCoxeterSystem 3
     nortonElem (R := R) cs (CoxeterSystem.descentMin cs ∅) +
@@ -996,6 +1110,7 @@ theorem permThree_sum_nortonElem_descentMin : let cs := TauCeti.permCoxeterSyste
     CoxeterSystem.descentMin_def, CoxeterSystem.parabolicLongestElement_univ,
     permThree_nortonElem_one, permThree_nortonElem_simple_zero, permThree_nortonElem_simple_one,
     permThree_nortonElem_longestElement]; abel
+
 /-- **Identity `e_I = η_{α_I}` on `Equiv.Perm (Fin 3)`**: `nortonIdempotent cs₃ R I = η_{α_I}`. -/
 theorem permThree_nortonIdempotent_eq_nortonElem_descentMin (I : Set (Fin 2)) :
     let cs := TauCeti.permCoxeterSystem 3
@@ -1010,6 +1125,7 @@ theorem permThree_nortonIdempotent_eq_nortonElem_descentMin (I : Set (Fin 2)) :
   rw [huniv, Finset.sum_insert (by simp [Set.ext_iff]), Finset.sum_insert (by simp [Set.ext_iff]),
     Finset.sum_pair fun h ↦ absurd (Set.ext_iff.mp h 0) (by decide), ← add_assoc, ← add_assoc]
   exact permThree_sum_nortonElem_descentMin (R := R)
+
 /-- On `Equiv.Perm (Fin 3)`, `I ↦ nortonElem cs₃ (cs₃.descentMin I)` is complete and orthogonal. -/
 theorem permThree_completeOrthogonalIdempotents_nortonElem_descentMin :
     let cs := TauCeti.permCoxeterSystem 3

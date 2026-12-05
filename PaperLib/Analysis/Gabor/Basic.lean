@@ -41,16 +41,19 @@ namespace Gabor
 private lemma iUnion_Ico_int : (⋃ k : ℤ, Set.Ico (k : ℝ) ((k : ℝ) + 1)) = Set.univ := by
   ext x; exact ⟨fun _ ↦ trivial,
     fun _ ↦ mem_iUnion.mpr ⟨⌊x⌋, Int.floor_le x, Int.lt_floor_add_one x⟩⟩
+
 private lemma pairwiseDisjoint_Ico_int :
     Pairwise (Function.onFun Disjoint fun k : ℤ ↦ Set.Ico (k : ℝ) ((k : ℝ) + 1)) := by
   intro j k hjk; rw [Function.onFun, Set.disjoint_left]; intro x ⟨hj1, hj2⟩ ⟨hk1, hk2⟩
   have h1 : j < k + 1 := by exact_mod_cast hj1.trans_lt hk2
   have h2 : k < j + 1 := by exact_mod_cast hk1.trans_lt hj2
   omega
+
 private lemma lintegral_eq_tsum_Ico_int (f : ℝ → ℝ≥0∞) :
     ∫⁻ x : ℝ, f x ∂volume = ∑' k : ℤ, ∫⁻ x in Set.Ico (k : ℝ) ((k : ℝ) + 1), f x ∂volume := by
   rw [← setLIntegral_univ, ← iUnion_Ico_int,
     lintegral_iUnion (fun _ ↦ measurableSet_Ico) pairwiseDisjoint_Ico_int]
+
 private lemma setLIntegral_Ico_int_shift (f : ℝ → ℝ≥0∞) (k : ℤ) :
     ∫⁻ x in Set.Ico (k : ℝ) ((k : ℝ) + 1), f x ∂volume =
       ∫⁻ x in Set.Ico (0 : ℝ) 1, f (x + k) ∂volume := by
@@ -59,8 +62,10 @@ private lemma setLIntegral_Ico_int_shift (f : ℝ → ℝ≥0∞) (k : ℤ) :
     constructor <;> intro ⟨_, _⟩ <;> constructor <;> linarith
   have hmp := measurePreserving_add_right (volume : Measure ℝ) (k : ℝ)
   rw [← hpre, ← hmp.setLIntegral_comp_preimage_emb (measurableEmbedding_addRight (k : ℝ)) f]
+
 private lemma sub_floor_mem_Ico (x : ℝ) : x - (⌊x⌋ : ℝ) ∈ Set.Ico (0 : ℝ) 1 :=
   ⟨sub_nonneg.mpr (Int.floor_le x), sub_lt_iff_lt_add'.mpr (Int.lt_floor_add_one x)⟩
+
 private lemma norm_exp_mod (b x : ℝ) :
     ‖Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (b : ℂ) * (x : ℂ))‖ = 1 := by
   rw [show 2 * (Real.pi : ℂ) * Complex.I * (b : ℂ) * (x : ℂ) =
@@ -75,15 +80,19 @@ def MemWienerShiftSpace (g : ℝ → ℂ) : Prop :=
   AEStronglyMeasurable g volume ∧
     ∃ w : ℤ → ℝ, (∀ k, 0 ≤ w k) ∧ Summable w ∧
       ∀ (k : ℤ) (x : ℝ), x ∈ Set.Ico (0 : ℝ) 1 → ‖g (x + k)‖ ≤ w k
+
 theorem memWienerShiftSpace_def (g : ℝ → ℂ) : MemWienerShiftSpace g =
     (AEStronglyMeasurable g volume ∧ ∃ w : ℤ → ℝ, (∀ k, 0 ≤ w k) ∧ Summable w ∧
       ∀ (k : ℤ) (x : ℝ), x ∈ Set.Ico (0 : ℝ) 1 → ‖g (x + k)‖ ≤ w k) := by rfl
+
 @[simp, grind =] theorem memWienerShiftSpace_iff {g : ℝ → ℂ} : MemWienerShiftSpace g ↔
     AEStronglyMeasurable g volume ∧ ∃ w : ℤ → ℝ, (∀ k, 0 ≤ w k) ∧ Summable w ∧
       ∀ (k : ℤ) (x : ℝ), x ∈ Set.Ico (0 : ℝ) 1 → ‖g (x + k)‖ ≤ w k := by rfl
+
 /-- Functions in `W(L∞, ℓ¹)` are almost everywhere strongly measurable. -/
 theorem MemWienerShiftSpace.aestronglyMeasurable {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) :
     AEStronglyMeasurable g volume := hg.1
+
 private lemma MemWienerShiftSpace.memLp_nat {g : ℝ → ℂ} (hg : MemWienerShiftSpace g)
     {n : ℕ} (hn : 1 ≤ n) : MemLp g n volume := by
   obtain ⟨hmeas, w, hw0, hwsum, hbound⟩ := hg
@@ -105,12 +114,15 @@ private lemma MemWienerShiftSpace.memLp_nat {g : ℝ → ℂ} (hg : MemWienerShi
     rw [setLIntegral_const, Real.volume_Ico, sub_zero, ENNReal.ofReal_one, mul_one])
   rw [← ofReal_norm, ENNReal.rpow_natCast, ← ENNReal.ofReal_pow (norm_nonneg _)]
   exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (norm_nonneg _) (hbound k x hx) n)
+
 /-- Every function in `W(L∞, ℓ¹)` is Lebesgue integrable on `ℝ`. -/
 theorem MemWienerShiftSpace.integrable {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) :
     Integrable g volume := memLp_one_iff_integrable.mp (by simpa using hg.memLp_nat le_rfl)
+
 /-- Every function in `W(L∞, ℓ¹)` belongs to `L²(ℝ, ℂ)`. -/
 theorem MemWienerShiftSpace.memLp_two {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) :
     MemLp g 2 volume := by simpa using hg.memLp_nat (n := 2) (by omega)
+
 private lemma MemWienerShiftSpace.exists_uniform_shift_bound {g : ℝ → ℂ}
     (hg : MemWienerShiftSpace g) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ,
@@ -124,15 +136,18 @@ private lemma MemWienerShiftSpace.exists_uniform_shift_bound {g : ℝ → ℂ}
       hbound (n + k) (t - n) (sub_floor_mem_Ico t)
   have hsum := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hle hshift
   exact ⟨hsum, (hsum.tsum_le_tsum hle hshift).trans_eq ((Equiv.addLeft n).tsum_eq w)⟩
+
 /-- For every `g ∈ W(L∞, ℓ¹)` and `t : ℝ`, the sequence `k ↦ ‖g (t - k)‖` is summable. -/
 theorem MemWienerShiftSpace.summable_norm_shift {g : ℝ → ℂ} (hg : MemWienerShiftSpace g)
     (t : ℝ) : Summable (fun k : ℤ ↦ ‖g (t - k)‖) := by
   obtain ⟨_, _, h⟩ := hg.exists_uniform_shift_bound
   simpa only [Function.comp_def, Equiv.neg_apply, Int.cast_neg, ← sub_eq_add_neg] using
     (Equiv.neg ℤ).summable_iff.mpr (h t).1
+
 /-- For every `g ∈ W(L∞, ℓ¹)` and `t : ℝ`, the sequence `k ↦ g (t - k)` is summable. -/
 theorem MemWienerShiftSpace.summable_shift {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) (t : ℝ) :
     Summable (fun k : ℤ ↦ g (t - k)) := (hg.summable_norm_shift t).of_norm
+
 /-- `W(L∞, ℓ¹)` is closed under scalar multiplication. -/
 theorem MemWienerShiftSpace.const_mul {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) (c : ℂ) :
     MemWienerShiftSpace (fun x ↦ c * g x) := by
@@ -140,6 +155,7 @@ theorem MemWienerShiftSpace.const_mul {g : ℝ → ℂ} (hg : MemWienerShiftSpac
   exact ⟨hmeas.const_mul c, fun k ↦ ‖c‖ * w k, fun k ↦ mul_nonneg (norm_nonneg c) (hw0 k),
     hwsum.mul_left ‖c‖, fun k x hx ↦ by
       rw [norm_mul]; exact mul_le_mul_of_nonneg_left (hbound k x hx) (norm_nonneg c)⟩
+
 /-- `W(L∞, ℓ¹)` is closed under addition. -/
 theorem MemWienerShiftSpace.add {g₁ g₂ : ℝ → ℂ} (hg₁ : MemWienerShiftSpace g₁)
     (hg₂ : MemWienerShiftSpace g₂) : MemWienerShiftSpace (fun x ↦ g₁ x + g₂ x) := by
@@ -148,6 +164,7 @@ theorem MemWienerShiftSpace.add {g₁ g₂ : ℝ → ℂ} (hg₁ : MemWienerShif
   exact ⟨hmeas₁.add hmeas₂, fun k ↦ w₁ k + w₂ k, fun k ↦ add_nonneg (hw₁0 k) (hw₂0 k),
     hw₁sum.add hw₂sum, fun k x hx ↦
       (norm_add_le _ _).trans (add_le_add (hbound₁ k x hx) (hbound₂ k x hx))⟩
+
 /-- `W(L∞, ℓ¹)` is closed under reflection `x ↦ -x`. -/
 theorem MemWienerShiftSpace.comp_neg {g : ℝ → ℂ} (hg : MemWienerShiftSpace g) :
     MemWienerShiftSpace (fun x ↦ g (-x)) := by
@@ -220,10 +237,12 @@ theorem MemWienerShiftSpace.comp_mul_left {g : ℝ → ℂ} (hg : MemWienerShift
   rcases lt_or_gt_of_ne hc with hc_neg | hc_pos
   · simpa only [neg_mul, neg_neg] using hg.comp_neg.comp_mul_left_pos (neg_pos.mpr hc_neg)
   · exact hg.comp_mul_left_pos hc_pos
+
 /-- `W(L∞, ℓ¹)` is closed under nonzero division `x ↦ x / c`. -/
 theorem MemWienerShiftSpace.comp_div {g : ℝ → ℂ} (hg : MemWienerShiftSpace g)
     {c : ℝ} (hc : c ≠ 0) : MemWienerShiftSpace (fun x ↦ g (x / c)) := by
   simpa only [inv_mul_eq_div] using hg.comp_mul_left (inv_ne_zero hc)
+
 /-- For `g ∈ W(L∞, ℓ¹)` and `a > 0`, the scaled lattice sums `∑' k : ℤ, ‖g (t + a * k)‖` converge
 for every `t : ℝ` and admit a uniform upper bound independent of `t`. -/
 theorem MemWienerShiftSpace.summable_shift_scaled {g : ℝ → ℂ} (hg : MemWienerShiftSpace g)
@@ -234,6 +253,7 @@ theorem MemWienerShiftSpace.summable_shift_scaled {g : ℝ → ℂ} (hg : MemWie
   exact ⟨C, hC0, fun t ↦ by
     simpa only [show ∀ k : ℤ, a * (t / a + (k : ℝ)) = t + a * (k : ℝ) from
       fun k ↦ by field_simp [ha.ne']] using hC (t / a)⟩
+
 /-- Measurable functions with exponential decay `‖g x‖ ≤ C * exp (-γ * |x|)` (`γ > 0`) lie in
 `W(L∞, ℓ¹)`. -/
 theorem memWienerShiftSpace_of_exp_decay {g : ℝ → ℂ} (hmeas : AEStronglyMeasurable g volume)
@@ -259,6 +279,7 @@ theorem memWienerShiftSpace_of_exp_decay {g : ℝ → ℂ} (hmeas : AEStronglyMe
           mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by nlinarith)) hC
       _ = (C * Real.exp γ) * Real.exp (-γ * |(k : ℝ)|) := by
           rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+
 /-- Measurable functions with inverse-quadratic decay `‖g x‖ ≤ C / (1 + x ^ 2)` lie in
 `W(L∞, ℓ¹)`. -/
 theorem memWienerShiftSpace_of_inv_one_add_sq {g : ℝ → ℂ} (hmeas : AEStronglyMeasurable g volume)
@@ -286,6 +307,7 @@ theorem memWienerShiftSpace_of_inv_one_add_sq {g : ℝ → ℂ} (hmeas : AEStron
       have hxk : x + (k : ℝ) ≤ ((k + 1 : ℤ) : ℝ) := by push_cast; linarith [hx.2]
       exact (hbound (x + k)).trans ((div_le_div_of_nonneg_left hC (by positivity)
         (by nlinarith)).trans (le_add_of_nonneg_left (by positivity)))
+
 /-- If `g` is continuous and belongs to `W(L∞, ℓ¹)`, then the Zak-type series
 `(t, x) ↦ ∑' m : ℤ, g (t - m) * exp (2π i m x)` is jointly continuous on `ℝ × ℝ`. -/
 theorem MemWienerShiftSpace.continuous_tsum_shift_mul_exp {g : ℝ → ℂ} (hcont : Continuous g)
@@ -321,20 +343,28 @@ theorem MemWienerShiftSpace.continuous_tsum_shift_mul_exp {g : ℝ → ℂ} (hco
 
 /-- Pointwise translation `(T_a g)(x) = g (x - a)` on `ℝ → ℂ`. -/
 def translateFun (a : ℝ) (g : ℝ → ℂ) : ℝ → ℂ := fun x ↦ g (x - a)
+
 theorem translateFun_def (a : ℝ) (g : ℝ → ℂ) : translateFun a g = fun x ↦ g (x - a) := by rfl
+
 @[simp, grind =] theorem translateFun_apply (a : ℝ) (g : ℝ → ℂ) (x : ℝ) :
     translateFun a g x = g (x - a) := by rfl
+
 /-- Pointwise modulation `(M_b g)(x) = exp (2π i b x) * g x` on `ℝ → ℂ`. -/
 def modulateFun (b : ℝ) (g : ℝ → ℂ) : ℝ → ℂ :=
   fun x : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)) * g x
+
 theorem modulateFun_def (b : ℝ) (g : ℝ → ℂ) : modulateFun b g =
     fun x : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)) * g x := by rfl
+
 @[simp, grind =] theorem modulateFun_apply (b : ℝ) (g : ℝ → ℂ) (x : ℝ) :
     modulateFun b g x = Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)) * g x := by rfl
+
 /-- Pointwise time-frequency shift `(M_b T_a g)(x) = exp (2π i b x) * g (x - a)`. -/
 def timeFreqShiftFun (a b : ℝ) (g : ℝ → ℂ) : ℝ → ℂ := modulateFun b (translateFun a g)
+
 theorem timeFreqShiftFun_def (a b : ℝ) (g : ℝ → ℂ) :
     timeFreqShiftFun a b g = modulateFun b (translateFun a g) := by rfl
+
 @[simp, grind =] theorem timeFreqShiftFun_apply (a b : ℝ) (g : ℝ → ℂ) (x : ℝ) :
     timeFreqShiftFun a b g x =
       Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)) * g (x - a) := by rfl
@@ -345,11 +375,14 @@ private lemma memLp_top_exp_mod (b : ℝ) :
   memLp_top_of_bound (by fun_prop : Continuous fun x : ℝ ↦
     Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ))).aestronglyMeasurable
     1 (.of_forall fun x ↦ (norm_exp_mod b x).le)
+
 private def modSymbol (b : ℝ) : Lp ℂ ∞ (volume : Measure ℝ) :=
   (memLp_top_exp_mod b).toLp (fun x : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)))
+
 private lemma coeFn_modSymbol (b : ℝ) : (⇑(modSymbol b) : ℝ → ℂ) =ᵐ[volume]
     fun x : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * b * (x : ℂ)) :=
   (memLp_top_exp_mod b).coeFn_toLp
+
 private lemma modSymbol_comp_cancel (b₁ b₂ : ℝ) (h : b₁ + b₂ = 0) :
     Lp.multiplicationOperator (E := ℂ) (modSymbol b₁) ∘L
       Lp.multiplicationOperator (E := ℂ) (modSymbol b₂) = ContinuousLinearMap.id ℂ _ := by
@@ -368,20 +401,24 @@ private lemma modSymbol_comp_cancel (b₁ b₂ : ℝ) (h : b₁ + b₂ = 0) :
 def translateLp (a : ℝ) : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   Lp.compMeasurePreservingₗᵢEquiv ℂ (measurePreserving_sub_right volume a)
     (measurePreserving_sub_right volume (-a)) (.of_eq (funext fun x ↦ by simp))
+
 /-- Almost-everywhere evaluation formula for `Gabor.translateLp`. -/
 theorem coeFn_translateLp (a : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (⇑(translateLp a f) : ℝ → ℂ) =ᵐ[volume] translateFun a f := by
   simpa only [translateLp, translateFun_def, Function.comp_def] using
     Lp.coeFn_compMeasurePreservingₗᵢEquiv ℂ (measurePreserving_sub_right volume a)
       (measurePreserving_sub_right volume (-a)) (.of_eq (funext fun x ↦ by simp)) f
+
 /-- Almost-everywhere evaluation of `translateLp a` on `hg.toLp g`. -/
 theorem coeFn_translateLp_toLp (a : ℝ) {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     (⇑(translateLp a (hg.toLp g)) : ℝ → ℂ) =ᵐ[volume] translateFun a g :=
   (coeFn_translateLp a (hg.toLp g)).trans
     ((measurePreserving_sub_right volume a).quasiMeasurePreserving.ae_eq_comp hg.coeFn_toLp)
+
 @[simp, grind =] theorem translateLp_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     translateLp 0 f = f := Lp.ext ((coeFn_translateLp 0 f).mono fun _ hx ↦ by
   simpa only [translateFun_apply, sub_zero] using hx)
+
 /-- Group law `T_{a₁ + a₂} = T_{a₁} ∘ T_{a₂}` on `L²(ℝ, ℂ)`. -/
 theorem translateLp_add (a₁ a₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     translateLp (a₁ + a₂) f = translateLp a₁ (translateLp a₂ f) := Lp.ext (by
@@ -390,6 +427,7 @@ theorem translateLp_add (a₁ a₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) 
       (coeFn_translateLp a₂ f)] with x h12 h1 h2
   simp only [Function.comp_apply, translateFun_apply] at h12 h1 h2
   rw [h12, h1, h2, sub_add_eq_sub_sub])
+
 @[simp, grind =] theorem translateLp_symm (a : ℝ) : (translateLp a).symm = translateLp (-a) :=
   LinearIsometryEquiv.ext fun f ↦ (translateLp a).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, ← translateLp_add, add_neg_cancel, translateLp_zero])
@@ -406,21 +444,25 @@ def modulateLp (b : ℝ) : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ
       (modSymbol_comp_cancel b (-b) (add_neg_cancel b))) f)
     (LinearMap.ext fun f ↦ by simpa using congrFun (congrArg DFunLike.coe
       (modSymbol_comp_cancel (-b) b (neg_add_cancel b))) f)
+
 /-- Almost-everywhere evaluation formula for `Gabor.modulateLp`. -/
 theorem coeFn_modulateLp (b : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (⇑(modulateLp b f) : ℝ → ℂ) =ᵐ[volume] modulateFun b f := by
   filter_upwards [Lp.multiplicationOperator_ae (modSymbol b) f, coeFn_modSymbol b] with x hx hu
   simpa only [modulateLp, LinearIsometryEquiv.coe_ofLinearIsometry, LinearIsometry.coe_mk,
     LinearMap.coe_mk, ContinuousLinearMap.coe_coe, modulateFun_apply, smul_eq_mul, hu] using hx
+
 /-- Almost-everywhere evaluation of `modulateLp b` on `hg.toLp g`. -/
 theorem coeFn_modulateLp_toLp (b : ℝ) {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     (⇑(modulateLp b (hg.toLp g)) : ℝ → ℂ) =ᵐ[volume] modulateFun b g := by
   filter_upwards [coeFn_modulateLp b (hg.toLp g), hg.coeFn_toLp] with x hx hg'
   simp only [modulateFun_apply] at hx ⊢; rw [hx, hg']
+
 @[simp, grind =] theorem modulateLp_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     modulateLp 0 f = f := Lp.ext ((coeFn_modulateLp 0 f).mono fun _ hx ↦ by
   simpa only [modulateFun_apply, Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero,
     one_mul] using hx)
+
 /-- Group law `M_{b₁ + b₂} = M_{b₁} ∘ M_{b₂}` on `L²(ℝ, ℂ)`. -/
 theorem modulateLp_add (b₁ b₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     modulateLp (b₁ + b₂) f = modulateLp b₁ (modulateLp b₂ f) := Lp.ext (by
@@ -428,6 +470,7 @@ theorem modulateLp_add (b₁ b₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     coeFn_modulateLp b₂ f] with x h12 h1 h2
   simp only [modulateFun_apply] at h12 h1 h2
   rw [h12, h1, h2, ← mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring)
+
 @[simp, grind =] theorem modulateLp_symm (b : ℝ) : (modulateLp b).symm = modulateLp (-b) :=
   LinearIsometryEquiv.ext fun f ↦ (modulateLp b).injective (by
     rw [LinearIsometryEquiv.apply_symm_apply, ← modulateLp_add, add_neg_cancel, modulateLp_zero])
@@ -436,16 +479,20 @@ theorem modulateLp_add (b₁ b₂ : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
 def timeFreqShiftLp (a b : ℝ) :
     Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   (translateLp a).trans (modulateLp b)
+
 theorem timeFreqShiftLp_def (a b : ℝ) :
     timeFreqShiftLp a b = (translateLp a).trans (modulateLp b) := by rfl
+
 @[simp, grind =] theorem timeFreqShiftLp_apply (a b : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     timeFreqShiftLp a b f = modulateLp b (translateLp a f) := by rfl
+
 /-- Almost-everywhere evaluation formula for `Gabor.timeFreqShiftLp`. -/
 theorem coeFn_timeFreqShiftLp (a b : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     (⇑(timeFreqShiftLp a b f) : ℝ → ℂ) =ᵐ[volume] timeFreqShiftFun a b f := by
   filter_upwards [coeFn_modulateLp b (translateLp a f), coeFn_translateLp a f] with x hm ht
   simp only [timeFreqShiftLp_apply, modulateFun_apply, translateFun_apply,
     timeFreqShiftFun_apply] at hm ht ⊢; rw [hm, ht]
+
 /-- Almost-everywhere evaluation of `timeFreqShiftLp a b` on `hg.toLp g`. -/
 theorem coeFn_timeFreqShiftLp_toLp (a b : ℝ) {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     (⇑(timeFreqShiftLp a b (hg.toLp g)) : ℝ → ℂ) =ᵐ[volume] timeFreqShiftFun a b g := by
@@ -453,9 +500,11 @@ theorem coeFn_timeFreqShiftLp_toLp (a b : ℝ) {g : ℝ → ℂ} (hg : MemLp g 2
     coeFn_translateLp_toLp a hg] with x hm ht
   simp only [timeFreqShiftLp_apply, modulateFun_apply, translateFun_apply,
     timeFreqShiftFun_apply] at hm ht ⊢; rw [hm, ht]
+
 /-- Evaluating `timeFreqShiftLp` at `(0, 0)` acts as the identity. -/
 theorem timeFreqShiftLp_zero_zero (f : Lp ℂ 2 (volume : Measure ℝ)) :
     timeFreqShiftLp 0 0 f = f := by simp [timeFreqShiftLp_apply]
+
 /-- Weyl commutation relation `T_a M_b = exp (-2π i a b) • M_b T_a` on `L²(ℝ, ℂ)`. -/
 theorem translateLp_modulateLp_comm (a b : ℝ) (f : Lp ℂ 2 (volume : Measure ℝ)) :
     translateLp a (modulateLp b f) =
@@ -468,6 +517,7 @@ theorem translateLp_modulateLp_comm (a b : ℝ) (f : Lp ℂ 2 (volume : Measure 
   simp only [Function.comp_apply, translateFun_apply, modulateFun_apply, Pi.smul_apply,
     smul_eq_mul, timeFreqShiftFun_apply] at htr hmod hsmul htfs
   rw [htr, hmod, hsmul, htfs, ← mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring)
+
 /-- Intertwining of unitary `L²` dilation (`MeasureTheory.Lp.dilateLinearIsometryEquiv`) with
 time-frequency shifts: `D_c (M_b T_a f) = M_{c b} T_{a / c} (D_c f)`. -/
 theorem dilateLinearIsometryEquiv_timeFreqShiftLp {c : ℝ} (hc : c ≠ 0) (a b : ℝ)
@@ -544,34 +594,47 @@ theorem fourierTransform_timeFreqShiftLp (a b : ℝ) (f : Lp ℂ 2 (volume : Mea
 def gaborSystemLp (g : Lp ℂ 2 (volume : Measure ℝ)) (α β : ℝ) :
     ℤ × ℤ → Lp ℂ 2 (volume : Measure ℝ) :=
   fun km ↦ timeFreqShiftLp (α * km.1) (β * km.2) g
+
 theorem gaborSystemLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (α β : ℝ) :
     gaborSystemLp g α β = fun km ↦ timeFreqShiftLp (α * km.1) (β * km.2) g := by rfl
+
 @[simp, grind =] theorem gaborSystemLp_apply (g : Lp ℂ 2 (volume : Measure ℝ)) (α β : ℝ)
     (km : ℤ × ℤ) : gaborSystemLp g α β km = timeFreqShiftLp (α * km.1) (β * km.2) g := by rfl
+
 /-- Predicate that `gaborSystemLp g α β` forms a Hilbert frame of `L²(ℝ, ℂ)`. -/
 def IsGaborFrameLp (g : Lp ℂ 2 (volume : Measure ℝ)) (α β : ℝ) : Prop :=
   ∃ A B : ℝ, InnerProductSpace.IsHilbertFrame ℂ (gaborSystemLp g α β) A B
+
 theorem isGaborFrameLp_def (g : Lp ℂ 2 (volume : Measure ℝ)) (α β : ℝ) : IsGaborFrameLp g α β =
     ∃ A B : ℝ, InnerProductSpace.IsHilbertFrame ℂ (gaborSystemLp g α β) A B := by rfl
+
 @[simp, grind =] theorem isGaborFrameLp_iff {g : Lp ℂ 2 (volume : Measure ℝ)} {α β : ℝ} :
     IsGaborFrameLp g α β ↔
       ∃ A B : ℝ, InnerProductSpace.IsHilbertFrame ℂ (gaborSystemLp g α β) A B := by rfl
+
 /-- Predicate that `g : ℝ → ℂ` lies in `L²(ℝ, ℂ)` and generates a Gabor frame at `(α, β)`. -/
 def IsGaborFrame (g : ℝ → ℂ) (α β : ℝ) : Prop :=
   ∃ hg : MemLp g 2 volume, IsGaborFrameLp (hg.toLp g) α β
+
 theorem isGaborFrame_def (g : ℝ → ℂ) (α β : ℝ) :
     IsGaborFrame g α β = ∃ hg : MemLp g 2 volume, IsGaborFrameLp (hg.toLp g) α β := by rfl
+
 @[simp, grind =] theorem isGaborFrame_iff {g : ℝ → ℂ} {α β : ℝ} :
     IsGaborFrame g α β ↔ ∃ hg : MemLp g 2 volume, IsGaborFrameLp (hg.toLp g) α β := by rfl
+
 /-- Every Gabor frame window lies in `L²(ℝ, ℂ)`. -/
 theorem IsGaborFrame.memLp_two {g : ℝ → ℂ} {α β : ℝ} (hg : IsGaborFrame g α β) :
     MemLp g 2 volume := hg.1
+
 /-- The Gabor frame set `ℱ(g) = {(α, β) ∈ ℝ₊² : 𝒢(g, α, β) is a frame}`. -/
 def gaborFrameSet (g : ℝ → ℂ) : Set (ℝ × ℝ) := {p | 0 < p.1 ∧ 0 < p.2 ∧ IsGaborFrame g p.1 p.2}
+
 theorem gaborFrameSet_def (g : ℝ → ℂ) :
     gaborFrameSet g = {p | 0 < p.1 ∧ 0 < p.2 ∧ IsGaborFrame g p.1 p.2} := by rfl
+
 @[simp, grind =] theorem mem_gaborFrameSet_iff {g : ℝ → ℂ} {p : ℝ × ℝ} :
     p ∈ gaborFrameSet g ↔ 0 < p.1 ∧ 0 < p.2 ∧ IsGaborFrame g p.1 p.2 := by rfl
+
 /-- Almost-everywhere equal windows have identical Gabor frame properties. -/
 theorem isGaborFrame_congr_ae {g₁ g₂ : ℝ → ℂ} (h : g₁ =ᵐ[volume] g₂) (α β : ℝ) :
     IsGaborFrame g₁ α β ↔ IsGaborFrame g₂ α β :=
@@ -581,6 +644,7 @@ theorem isGaborFrame_congr_ae {g₁ g₂ : ℝ → ℂ} (h : g₁ =ᵐ[volume] g
 private def unitIndicatorLp (a : ℝ) : Lp ℂ 2 (volume : Measure ℝ) :=
   indicatorConstLp 2 (s := Set.Ico a (a + 1)) measurableSet_Ico
     (by rw [Real.volume_Ico, add_sub_cancel_left]; exact ENNReal.ofReal_ne_top) (1 : ℂ)
+
 private lemma norm_unitIndicatorLp (a : ℝ) : ‖unitIndicatorLp a‖ = 1 := by
   rw [unitIndicatorLp, norm_indicatorConstLp two_ne_zero ENNReal.ofNat_ne_top]
   simp [Measure.real, Real.volume_Ico]
@@ -592,9 +656,11 @@ theorem IsGaborFrameLp.ne_zero {g : Lp ℂ 2 (volume : Measure ℝ)} {α β : �
   have hf0 : unitIndicatorLp 0 = 0 :=
     hframe.eq_zero_of_forall_inner_eq_zero fun km ↦ by simp [gaborSystemLp_apply]
   have h1 := norm_unitIndicatorLp 0; rw [hf0, norm_zero] at h1; exact zero_ne_one h1
+
 /-- The zero function on `ℝ` never generates a Gabor frame. -/
 theorem IsGaborFrame.ne_zero {g : ℝ → ℂ} {α β : ℝ} (hf : IsGaborFrame g α β) : g ≠ 0 := by
   rintro rfl; obtain ⟨_, hframe⟩ := hf; exact hframe.ne_zero (by simp)
+
 /-- Negative witness: `0 : ℝ → ℂ` is not a Gabor frame window for any `(α, β)`. -/
 theorem not_isGaborFrame_zero (α β : ℝ) : ¬ IsGaborFrame (0 : ℝ → ℂ) α β := fun h ↦ h.ne_zero rfl
 
@@ -607,6 +673,7 @@ private lemma isHilbertFrame_unit_smul_iff {ι H : Type*} [NormedAddCommGroup H]
   simp only [InnerProductSpace.isHilbertFrame_iff]
   simp_rw [fun (x : H) (i : ι) ↦ show ‖⟪u i • v i, x⟫_ℂ‖ ^ 2 = ‖⟪v i, x⟫_ℂ‖ ^ 2 by
     rw [inner_smul_left, norm_mul, RCLike.norm_conj, hu i, one_mul]]
+
 private lemma isHilbertFrame_const_smul_iff {ι H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] {v : ι → H} {c : ℂ} (hc : c ≠ 0) {A B : ℝ} :
     InnerProductSpace.IsHilbertFrame ℂ (fun i ↦ c • v i) (‖c‖ ^ 2 * A) (‖c‖ ^ 2 * B) ↔
@@ -628,6 +695,7 @@ theorem isGaborFrameLp_smul_iff {c : ℂ} (hc : c ≠ 0) (g : Lp ℂ 2 (volume :
   exact ⟨fun ⟨A, B, h⟩ ↦ ⟨A / ‖c‖ ^ 2, B / ‖c‖ ^ 2,
       (isHilbertFrame_const_smul_iff hc).mp (by simpa only [mul_div_cancel₀ _ hc2.ne'] using h)⟩,
     fun ⟨A, B, h⟩ ↦ ⟨‖c‖ ^ 2 * A, ‖c‖ ^ 2 * B, (isHilbertFrame_const_smul_iff hc).mpr h⟩⟩
+
 /-- Scaling a window `g : ℝ → ℂ` by a nonzero complex constant preserves `IsGaborFrame`. -/
 theorem isGaborFrame_const_mul_iff {c : ℂ} (hc : c ≠ 0) (g : ℝ → ℂ) (α β : ℝ) :
     IsGaborFrame (fun x ↦ c * g x) α β ↔ IsGaborFrame g α β := by
@@ -661,6 +729,7 @@ theorem isGaborFrameLp_dilate_iff {c : ℝ} (hc : c ≠ 0) (g : Lp ℂ 2 (volume
         show c * (β / c * (m : ℝ)) = β * (m : ℝ) by field_simp [hc]]
   simp only [isGaborFrameLp_iff, hmap,
     InnerProductSpace.isHilbertFrame_map_linearIsometryEquiv_iff]
+
 /-- Dilation invariance: `IsGaborFrame (fun x ↦ g (c * x)) α β ↔ IsGaborFrame g (c * α) (β / c)`. -/
 theorem isGaborFrame_comp_mul_iff {c : ℝ} (hc : c ≠ 0) (g : ℝ → ℂ) (α β : ℝ) :
     IsGaborFrame (fun x ↦ g (c * x)) α β ↔ IsGaborFrame g (c * α) (β / c) := by
@@ -687,12 +756,14 @@ theorem isGaborFrame_comp_mul_iff {c : ℝ} (hc : c ≠ 0) (g : ℝ → ℂ) (α
   · have hgc : MemLp (fun x ↦ s * g (c * x)) 2 volume := by
       simpa only [hfin, smul_eq_mul, Complex.real_smul, s] using hg.unitaryDilate hc
     exact ⟨hgc, by rwa [htoLp hg hgc, isGaborFrameLp_dilate_iff hc]⟩
+
 /-- Reflection invariance: `IsGaborFrame (fun x ↦ g (-x)) α β ↔ IsGaborFrame g α β`. -/
 theorem isGaborFrame_comp_neg_iff (g : ℝ → ℂ) (α β : ℝ) :
     IsGaborFrame (fun x ↦ g (-x)) α β ↔ IsGaborFrame g α β := by
   have h := isGaborFrame_comp_mul_iff (c := -1) (by norm_num) g α β
   simp only [neg_one_mul, div_neg, div_one] at h
   rw [h]; exact exists_congr fun hg ↦ isGaborFrameLp_neg_neg (hg.toLp g) α β
+
 /-- Dilation normalization to unit modulation step: for `0 < β`,
 `IsGaborFrame g α β ↔ IsGaborFrame (fun x ↦ g (x / β)) (α * β) 1`. -/
 theorem isGaborFrame_comp_div_iff {β : ℝ} (hβ : 0 < β) (g : ℝ → ℂ) (α : ℝ) :
@@ -719,6 +790,7 @@ theorem isGaborFrameLp_fourier_iff (g : Lp ℂ 2 (volume : Measure ℝ)) (α β 
   simp only [isGaborFrameLp_iff]; refine exists₂_congr fun A B ↦ ?_
   rw [← InnerProductSpace.isHilbertFrame_map_linearIsometryEquiv_iff (Lp.fourierTransformₗᵢ ℝ ℂ),
     hmap, isHilbertFrame_unit_smul_iff hu, InnerProductSpace.isHilbertFrame_comp_equiv_iff σ]
+
 /-- Fourier duality for windows in `L¹(ℝ, ℂ) ∩ L²(ℝ, ℂ)`:
 `IsGaborFrame g α β ↔ IsGaborFrame (𝓕 g) β α`. -/
 theorem isGaborFrame_fourier_iff {g : ℝ → ℂ} (hg₁ : Integrable g volume)
@@ -729,6 +801,7 @@ theorem isGaborFrame_fourier_iff {g : ℝ → ℂ} (hg₁ : Integrable g volume)
   refine ⟨fun ⟨hg₂', hf⟩ ↦ ⟨hFg₂, ?_⟩, fun ⟨hFg₂', hf⟩ ↦ ⟨hg₂, ?_⟩⟩
   · rwa [MemLp.toLp_congr hg₂' hg₂ .rfl, isGaborFrameLp_fourier_iff, htoLp] at hf
   · rwa [MemLp.toLp_congr hFg₂' hFg₂ .rfl, ← htoLp, ← isGaborFrameLp_fourier_iff] at hf
+
 /-- Combined Fourier duality and dilation normalization: if `g ∈ L¹ ∩ L²`, `0 < α`, `c ≠ 0`, and
 `∀ ξ, 𝓕 g ξ = c * h ξ`, then `IsGaborFrame g α β ↔ IsGaborFrame (fun ξ ↦ h (ξ / α)) (α * β) 1`. -/
 theorem isGaborFrame_iff_fourier_comp_div {g h : ℝ → ℂ} (hg₁ : Integrable g volume)
@@ -753,6 +826,7 @@ theorem memWienerShiftSpace_indicator_Ico :
       have h2' : k < 1 := by exact_mod_cast (show (k : ℝ) < 1 by linarith [hx.1])
       omega
     simp [hk, Set.indicator_of_notMem hnot]
+
 /-- Negative witness: the constant function `1` does not belong to `W(L∞, ℓ¹)`. -/
 theorem not_memWienerShiftSpace_const_one : ¬ MemWienerShiftSpace (fun _ : ℝ ↦ (1 : ℂ)) := by
   rintro ⟨_, w, _, hwsum, hbound⟩
@@ -760,6 +834,7 @@ theorem not_memWienerShiftSpace_const_one : ¬ MemWienerShiftSpace (fun _ : ℝ 
     hwsum.tendsto_cofinite_zero.comp
       (Int.ofNat_injective.tendsto_cofinite.mono_left Nat.cofinite_eq_atTop.symm.le)
   linarith [ge_of_tendsto' hnat fun n ↦ by simpa using hbound n 0 ⟨le_rfl, zero_lt_one⟩]
+
 /-- Positive witness: `1_{[0, 1)}` generates a Parseval Gabor frame at lattice `(1, 1)`. -/
 theorem isGaborFrame_indicator_Ico_one_one :
     IsGaborFrame (Set.indicator (Set.Ico (0 : ℝ) 1) (fun _ ↦ (1 : ℂ))) 1 1 := by
@@ -805,10 +880,12 @@ theorem isGaborFrame_indicator_Ico_one_one :
   have htsum : ∑' km : ℤ × ℤ, ‖⟪gaborSystemLp (hg.toLp g) 1 1 km, f⟫_ℂ‖ ^ 2 = ‖f‖ ^ 2 := by
     rw [hsum_prod.tsum_prod]; simp_rw [(hrow _).tsum_eq]; exact houter.tsum_eq
   exact ⟨hsum_prod, by rw [one_mul, htsum], by rw [one_mul, htsum]⟩
+
 /-- Positive witness for `gaborFrameSet`: `(1, 1) ∈ gaborFrameSet 1_{[0, 1)}`. -/
 theorem mem_gaborFrameSet_indicator_Ico :
     (1, 1) ∈ gaborFrameSet (Set.indicator (Set.Ico (0 : ℝ) 1) (fun _ ↦ (1 : ℂ))) :=
   ⟨zero_lt_one, zero_lt_one, isGaborFrame_indicator_Ico_one_one⟩
+
 /-- Negative witness: `1_{[0, 1)}` is not a Gabor frame at `(2, 1)` because `1_{[1, 2)}` is
 nonzero and orthogonal to every atom. -/
 theorem not_isGaborFrame_indicator_Ico_two_one :

@@ -83,6 +83,7 @@ theorem monotoneWalkCount_eq_zero_of_not {d r : ℕ} {ρ σ : Equiv.Perm (Fin d)
 theorem monotoneWalkCount_eq_zero_of_lt {d r : ℕ} {ρ σ : Equiv.Perm (Fin d)}
     (hr : r < d - TauCeti.orbitCount (ρ⁻¹ * σ)) : monotoneWalkCount r ρ σ = 0 :=
   monotoneWalkCount_eq_zero_of_not (by omega)
+
 /-- Parity vanishing of `monotoneWalkCount r ρ σ` when `r % 2 ≠ (d - orbitCount (ρ⁻¹ * σ)) % 2`. -/
 theorem monotoneWalkCount_eq_zero_of_mod_two_ne {d r : ℕ} {ρ σ : Equiv.Perm (Fin d)}
     (hr : r % 2 ≠ (d - TauCeti.orbitCount (ρ⁻¹ * σ)) % 2) : monotoneWalkCount r ρ σ = 0 :=
@@ -100,13 +101,16 @@ theorem monotoneWalkCount_eq_zero_of_not {d r : ℕ} (α : d.Partition)
   obtain ⟨σ, hσ⟩ := exists_perm_partition_eq α; rw [monotoneWalkCount_eq_of_parts_eq hσ]
   exact Equiv.Perm.monotoneWalkCount_eq_zero_of_not
     (by rwa [inv_one, one_mul, Equiv.Perm.orbitCount_eq_card_parts_partition, hσ])
+
 /-- Minimal-length vanishing: `α.monotoneWalkCount r = 0` when `r < d - α.parts.card`. -/
 theorem monotoneWalkCount_eq_zero_of_lt {d r : ℕ} (α : d.Partition) (hr : r < d - α.parts.card) :
     α.monotoneWalkCount r = 0 := α.monotoneWalkCount_eq_zero_of_not (by omega)
+
 /-- Parity vanishing: `α.monotoneWalkCount r = 0` when `r % 2 ≠ (d - α.parts.card) % 2`. -/
 theorem monotoneWalkCount_eq_zero_of_mod_two_ne {d r : ℕ} (α : d.Partition)
     (hr : r % 2 ≠ (d - α.parts.card) % 2) : α.monotoneWalkCount r = 0 :=
   α.monotoneWalkCount_eq_zero_of_not (by omega)
+
 /-- Nonvanishing of `α.monotoneWalkCount r` forces `d - α.parts.card ≤ r` and even excess. -/
 theorem le_and_sub_mod_two_eq_zero_of_monotoneWalkCount_ne_zero {d r : ℕ} {α : d.Partition}
     (h : α.monotoneWalkCount r ≠ 0) : d - α.parts.card ≤ r ∧ (r - (d - α.parts.card)) % 2 = 0 :=
@@ -116,9 +120,11 @@ theorem le_and_sub_mod_two_eq_zero_of_monotoneWalkCount_ne_zero {d r : ℕ} {α 
 for `α : d.Partition`. -/
 noncomputable def monotoneWalkGenusCount {d : ℕ} (α : d.Partition) (k : ℕ) : ℕ :=
   α.monotoneWalkCount (d - α.parts.card + 2 * k)
+
 /-- Explicit formula for `Nat.Partition.monotoneWalkGenusCount`. -/
 theorem monotoneWalkGenusCount_def {d : ℕ} (α : d.Partition) (k : ℕ) :
     α.monotoneWalkGenusCount k = α.monotoneWalkCount (d - α.parts.card + 2 * k) := (rfl)
+
 @[simp, grind =]
 theorem monotoneWalkGenusCount_partition {d : ℕ} (σ : Equiv.Perm (Fin d)) (k : ℕ) :
     σ.partition.monotoneWalkGenusCount k =
@@ -131,9 +137,11 @@ theorem monotoneWalkGenusCount_partition {d : ℕ} (σ : Equiv.Perm (Fin d)) (k 
 for `α : d.Partition`. -/
 noncomputable def monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) (x : ℝ) : ℝ :=
   ∑' k : ℕ, (α.monotoneWalkGenusCount k : ℝ) * x ^ (2 * k)
+
 /-- Explicit `tsum` formula for `Nat.Partition.monotoneWalkGenusSeries`. -/
 theorem monotoneWalkGenusSeries_def {d : ℕ} (α : d.Partition) (x : ℝ) :
     α.monotoneWalkGenusSeries x = ∑' k : ℕ, (α.monotoneWalkGenusCount k : ℝ) * x ^ (2 * k) := (rfl)
+
 /-- At `x = 0`, `α.monotoneWalkGenusSeries 0` equals `α.monotoneWalkGenusCount 0`. -/
 @[simp, grind =]
 theorem monotoneWalkGenusSeries_zero {d : ℕ} (α : d.Partition) :
@@ -154,6 +162,7 @@ theorem monotoneWalkPowerSeries_eq_X_pow_mul (R : Type*) [Semiring R] {d : ℕ} 
     · rw [α.monotoneWalkCount_eq_zero_of_not, Nat.cast_zero]
       exact fun ⟨_, hmod⟩ ↦ heven (Nat.even_iff.mpr hmod)
   · rw [α.monotoneWalkCount_eq_zero_of_lt (lt_of_not_ge hle), Nat.cast_zero]
+
 /-- Absolute summability of $\sum_{k=0}^\infty m_k(\alpha)\, |x|^{2k}$ on `|x| * (d - 1) < 1`. -/
 theorem summable_monotoneWalkGenusCount_mul_abs_pow {d : ℕ} (α : d.Partition) {x : ℝ}
     (hx : |x| * ((d : ℝ) - 1) < 1) :
@@ -172,11 +181,13 @@ theorem summable_monotoneWalkGenusCount_mul_abs_pow {d : ℕ} (α : d.Partition)
       _ = ((|x| ^ (d - α.parts.card))⁻¹ * |x| ^ (d - α.parts.card)) *
           ((α.monotoneWalkGenusCount k : ℝ) * |x| ^ (2 * k)) := by ring
       _ = (α.monotoneWalkGenusCount k : ℝ) * |x| ^ (2 * k) := by rw [inv_mul_cancel₀ hpow, one_mul]
+
 /-- Summability of $\sum_{k=0}^\infty m_k(\alpha)\, x^{2k}$ on `|x| * (d - 1) < 1`. -/
 theorem summable_monotoneWalkGenusCount_mul_pow {d : ℕ} (α : d.Partition) {x : ℝ}
     (hx : |x| * ((d : ℝ) - 1) < 1) :
     Summable (fun k : ℕ ↦ (α.monotoneWalkGenusCount k : ℝ) * x ^ (2 * k)) :=
   (α.summable_monotoneWalkGenusCount_mul_abs_pow hx).congr fun _ ↦ by rw [pow_mul, pow_mul, sq_abs]
+
 /-- **Real analytic genus factorization:** $M_\alpha(x) = x^{d - \ell(\alpha)} G_\alpha(x)$. -/
 theorem monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) {x : ℝ}
     (hx : |x| * ((d : ℝ) - 1) < 1) :
@@ -193,6 +204,7 @@ theorem monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries {d : ℕ} (α : d.
     exact ⟨(r - (d - α.parts.card)) / 2, by dsimp [idx]; omega⟩
   rw [monotoneWalkSeries_def, htsum, monotoneWalkGenusSeries_def, ← hsum.tsum_mul_left]
   exact tsum_congr fun k ↦ by dsimp only [idx]; rw [← monotoneWalkGenusCount_def, pow_add]; ring
+
 /-- Uniform M-test continuity of `α.monotoneWalkGenusSeries` on `[-ρ, ρ]` (`ρ * (d - 1) < 1`). -/
 theorem continuousOn_monotoneWalkGenusSeries_Icc {d : ℕ} (α : d.Partition) {ρ : ℝ}
     (hρ0 : 0 ≤ ρ) (hρ : ρ * ((d : ℝ) - 1) < 1) :
@@ -204,6 +216,7 @@ theorem continuousOn_monotoneWalkGenusSeries_Icc {d : ℕ} (α : d.Partition) {�
   rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
   exact mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (abs_nonneg x) (abs_le.mpr hx) (2 * k)) (Nat.cast_nonneg _)
+
 /-- Continuity of `α.monotoneWalkGenusSeries` at every `x : ℝ` with `|x| * (d - 1) < 1`. -/
 theorem continuousAt_monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) {x : ℝ}
     (hx : |x| * ((d : ℝ) - 1) < 1) : ContinuousAt α.monotoneWalkGenusSeries x := by
@@ -223,6 +236,7 @@ theorem continuousAt_monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) {x : �
   have hlo : -ρ < x := by linarith [neg_abs_le x]
   exact (α.continuousOn_monotoneWalkGenusSeries_Icc (le_trans (abs_nonneg x) hlt.le)
     hρ).continuousAt (Icc_mem_nhds hlo (lt_of_le_of_lt (le_abs_self x) hlt))
+
 /-- Continuity of `α.monotoneWalkGenusSeries` on `{x : ℝ | |x| * (d - 1) < 1}`. -/
 theorem continuousOn_monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) :
     ContinuousOn α.monotoneWalkGenusSeries {x : ℝ | |x| * ((d : ℝ) - 1) < 1} :=
@@ -245,6 +259,7 @@ private lemma orbitCount_le_add_length_of_isSwap {N : ℕ} :
     have := orbitCount_le_add_length_of_isSwap L (ρ * τ)
       (fun g hg ↦ hL g (List.mem_cons_of_mem _ hg))
     rw [List.prod_cons, ← mul_assoc, List.length_cons]; omega
+
 private lemma geodesic_step_merge_and_preserve {N : ℕ} :
     ∀ (L : List (Equiv.Perm (Fin N))) (ρ σ : Equiv.Perm (Fin N)),
       (∀ τ ∈ L, τ.IsSwap) → ρ * L.prod = σ →
@@ -295,6 +310,7 @@ theorem not_sameCycle_prod_of_append_cons_eq_sub_orbitCount {N : ℕ}
     simpa [List.prod_append, List.prod_cons, mul_assoc] using hprod] at hb₂
   rw [List.length_append, List.length_cons] at hlen
   exact fun hsc ↦ by have := TauCeti.orbitCount_mul_swap_of_sameCycle hab hsc; omega
+
 /-- **Cycle confinement of geodesic walks:** if `L` is a transposition list on `Fin N` with
 `L.prod = σ` and `L.length = N - TauCeti.orbitCount σ`, every `Equiv.swap a b ∈ L` satisfies
 `σ.SameCycle a b`. -/
@@ -313,6 +329,7 @@ private lemma finSumPerm_inj {m n : ℕ} {a₁ a₂ : Equiv.Perm (Fin m)} {b₁ 
       simpa [finSumPerm_apply_castAdd] using congrArg (fun π ↦ (π (Fin.castAdd n i)).val) h,
     Equiv.ext fun j ↦ Fin.ext <| by
       simpa [finSumPerm_apply_natAdd] using congrArg (fun π ↦ (π (Fin.natAdd m j)).val) h⟩
+
 private lemma finSumPerm_swap_one {m n : ℕ} (i j : Fin m) :
     finSumPerm (Equiv.swap i j) (1 : Equiv.Perm (Fin n)) =
       Equiv.swap (Fin.castAdd n i) (Fin.castAdd n j) :=
@@ -324,6 +341,7 @@ private lemma finSumPerm_swap_one {m n : ℕ} (i j : Fin m) :
       rw [finSumPerm_apply_natAdd, Equiv.swap_apply_of_ne_of_ne
         (by intro h; have := congrArg Fin.val h; simp at this; omega)
         (by intro h; have := congrArg Fin.val h; simp at this; omega)]; rfl)
+
 private lemma finSumPerm_one_swap {m n : ℕ} (i j : Fin n) :
     finSumPerm (1 : Equiv.Perm (Fin m)) (Equiv.swap i j) =
       Equiv.swap (Fin.natAdd m i) (Fin.natAdd m j) :=
@@ -335,6 +353,7 @@ private lemma finSumPerm_one_swap {m n : ℕ} (i j : Fin n) :
     (fun _ ↦ by
       rw [finSumPerm_apply_natAdd, Equiv.swap_apply_def, Equiv.swap_apply_def]
       split_ifs <;> simp_all)
+
 private lemma isSwap_and_label_finSumPerm_left {m : ℕ} (n : ℕ) {g : Equiv.Perm (Fin m)}
     (hg : g.IsSwap) : (finSumPerm g (1 : Equiv.Perm (Fin n))).IsSwap ∧
       stanleyBianeLabel (finSumPerm g (1 : Equiv.Perm (Fin n))) = stanleyBianeLabel g ∧
@@ -346,6 +365,7 @@ private lemma isSwap_and_label_finSumPerm_left {m : ℕ} (n : ℕ) {g : Equiv.Pe
   exact ⟨Equiv.Perm.swap_isSwap_iff.mpr hij'.ne,
     by rw [stanleyBianeLabel_swap_of_lt hij', stanleyBianeLabel_swap_of_lt hij]; rfl,
     by rw [stanleyBianeLabel_swap_of_lt hij']; exact j.isLt⟩
+
 private lemma isSwap_and_label_finSumPerm_right (m : ℕ) {n : ℕ} {g : Equiv.Perm (Fin n)}
     (hg : g.IsSwap) : (finSumPerm (1 : Equiv.Perm (Fin m)) g).IsSwap ∧
       stanleyBianeLabel (finSumPerm (1 : Equiv.Perm (Fin m)) g) = m + stanleyBianeLabel g ∧
@@ -358,6 +378,7 @@ private lemma isSwap_and_label_finSumPerm_right (m : ℕ) {n : ℕ} {g : Equiv.P
   exact ⟨Equiv.Perm.swap_isSwap_iff.mpr hij'.ne,
     by rw [stanleyBianeLabel_swap_of_lt hij', stanleyBianeLabel_swap_of_lt hij, Fin.val_natAdd],
     by rw [stanleyBianeLabel_swap_of_lt hij', Fin.val_natAdd]; omega⟩
+
 private lemma append_inj_of_pred {α : Type*} (p : α → Prop) :
     ∀ {A₁ B₁ A₂ B₂ : List α}, (∀ a ∈ A₁, p a) → (∀ b ∈ B₁, ¬ p b) →
       (∀ a ∈ A₂, p a) → (∀ b ∈ B₂, ¬ p b) → A₁ ++ B₁ = A₂ ++ B₂ → A₁ = A₂ ∧ B₁ = B₂
@@ -371,6 +392,7 @@ private lemma append_inj_of_pred {α : Type*} (p : α → Prop) :
     let ⟨e₁, e₂⟩ := append_inj_of_pred p (fun x hx ↦ hA₁ x (List.mem_cons_of_mem _ hx)) hB₁
       (fun x hx ↦ hA₂ x (List.mem_cons_of_mem _ hx)) hB₂ htl
     ⟨ha ▸ e₁ ▸ rfl, e₂⟩
+
 private lemma exists_append_lt_ge {d : ℕ} (m : ℕ) :
     ∀ (L : List (Equiv.Perm (Fin d))), (L.map stanleyBianeLabel).Pairwise (· ≤ ·) →
       ∃ A B, A ++ B = L ∧ (∀ g ∈ A, stanleyBianeLabel g < m) ∧ (∀ g ∈ B, m ≤ stanleyBianeLabel g)
@@ -382,6 +404,7 @@ private lemma exists_append_lt_ge {d : ℕ} (m : ℕ) :
       exact ⟨g :: A, B, rfl, fun x hx ↦ (List.mem_cons.mp hx).elim (· ▸ hlt) (hA x), hB⟩
     · exact ⟨[], g :: L, rfl, by simp, fun x hx ↦ (List.mem_cons.mp hx).elim
         (fun h ↦ by subst h; omega) fun htl ↦ by have := hp.1 _ (List.mem_map_of_mem htl); omega⟩
+
 private lemma exists_map_eq_of_forall {α β : Type*} (P : α → Prop) (f : α → β) :
     ∀ (M : List β), (∀ y ∈ M, ∃ x, P x ∧ f x = y) → ∃ L : List α, (∀ x ∈ L, P x) ∧ L.map f = M
   | [], _ => ⟨[], by simp, rfl⟩
@@ -515,6 +538,7 @@ def contiguousBlockCycles {d : ℕ} : ∀ (a : ℕ) (p : List ℕ), a + p.sum �
 @[simp, grind =]
 theorem contiguousBlockCycles_nil {d : ℕ} (a : ℕ) (h : a + ([] : List ℕ).sum ≤ d) :
     contiguousBlockCycles a [] h = 1 := (rfl)
+
 @[simp, grind =]
 theorem contiguousBlockCycles_cons {d : ℕ} (a m : ℕ) (p : List ℕ) (h : a + (m :: p).sum ≤ d) :
     contiguousBlockCycles a (m :: p) h = contiguousCycle' a m (by simp at h; omega) *
@@ -522,8 +546,10 @@ theorem contiguousBlockCycles_cons {d : ℕ} (a m : ℕ) (p : List ℕ) (h : a +
 
 private lemma contiguousCycle_congr {d : ℕ} (a len : ℕ) (h₁ h₂ : a + len ≤ d) :
     contiguousCycle' a len h₁ = contiguousCycle' a len h₂ := rfl
+
 private lemma contiguousBlockCycles_congr {d : ℕ} (a : ℕ) (p : List ℕ) (h₁ h₂ : a + p.sum ≤ d) :
     contiguousBlockCycles a p h₁ = contiguousBlockCycles a p h₂ := rfl
+
 private lemma contiguousBlockCycles_natAdd {m n : ℕ} :
     ∀ (p : List ℕ) (a : ℕ) (hp : a + p.sum ≤ n),
       contiguousBlockCycles (d := m + n) (m + a) p (by omega) =
@@ -549,6 +575,7 @@ private lemma contiguousBlockCycles_natAdd {m n : ℕ} :
           simp only [Fin.val_natAdd, val_contiguousCycle]; split_ifs <;> omega)
     rw [contiguousCycle_congr (m + a) k _ (by omega : m + a + k ≤ m + n), hcc, finSumPerm_mul,
       one_mul]
+
 private lemma contiguousBlockCycles_cons_eq_finSumPerm {m : ℕ} (p : List ℕ) :
     contiguousBlockCycles (d := m + p.sum) 0 (m :: p) (by simp) =
       finSumPerm (finRotate m) (contiguousBlockCycles (d := p.sum) 0 p (by omega)) := by
@@ -583,12 +610,14 @@ theorem parts_partition_contiguousBlockCycles {N : ℕ} (p : List ℕ) (hp : ∀
       contiguousBlockCycles_cons_eq_finSumPerm p, parts_partition_finSumPerm,
       TauCeti.parts_partition_finRotate (by omega), ih hp' rfl]
     exact Multiset.singleton_add m (Multiset.ofList p)
+
 /-- Orbit count of `contiguousBlockCycles 0 p _` for positive block sizes `p` summing to `N`. -/
 theorem orbitCount_contiguousBlockCycles {N : ℕ} (p : List ℕ) (hp : ∀ m ∈ p, 1 ≤ m)
     (hN : p.sum = N) :
     TauCeti.orbitCount (contiguousBlockCycles (d := N) 0 p (by omega)) = p.length := by
   rw [Equiv.Perm.orbitCount_eq_card_parts_partition, parts_partition_contiguousBlockCycles p hp hN,
     Multiset.coe_card]
+
 /-- **Multiplicativity of geodesic monotone walk counts over contiguous increasing blocks.** -/
 theorem monotoneWalkCount_contiguousBlockCycles {N : ℕ} (p : List ℕ) (hp : ∀ m ∈ p, 1 ≤ m)
     (hN : p.sum = N) :
@@ -610,6 +639,7 @@ theorem monotoneWalkCount_contiguousBlockCycles {N : ℕ} (p : List ℕ) (hp : �
     rw [contiguousBlockCycles_congr 0 (m :: p) _ (by simp),
       contiguousBlockCycles_cons_eq_finSumPerm p, hlen_eq, monotoneWalkCount_finSumPerm, horb_m,
       horb₀, ih hp' rfl, List.map_cons, List.prod_cons]
+
 /-- Base value `monotoneWalkCount 0 1 (finRotate 1) = 1`. -/
 @[grind =]
 theorem monotoneWalkCount_zero_finRotate_one : monotoneWalkCount 0 1 (finRotate 1) = 1 := by
@@ -621,6 +651,7 @@ private lemma apply_eq_of_stanleyBianeLabel_lt {d : ℕ} {g : Equiv.Perm (Fin d)
   have : x.val ≤ stanleyBianeLabel g := by
     rw [stanleyBianeLabel_def]; exact Finset.le_sup (f := Fin.val) (Equiv.Perm.mem_support.mpr hne)
   omega
+
 private lemma prod_apply_eq_of_forall_stanleyBianeLabel_lt {d : ℕ} {x : Fin d} :
     ∀ (L : List (Equiv.Perm (Fin d))), (∀ g ∈ L, stanleyBianeLabel g < x.val) → L.prod x = x
   | [], _ => rfl
@@ -757,10 +788,12 @@ theorem monotoneWalkGenusCount_zero {d : ℕ} (α : d.Partition) :
   have hm1 : 1 ≤ m := hL_pos m hm
   conv_lhs => rw [show m = (m - 1) + 1 by omega, Nat.add_sub_cancel]
   exact Equiv.Perm.monotoneWalkCount_finRotate_eq_catalan (m - 1)
+
 /-- Geodesic-distance walk count `α.monotoneWalkCount (d - α.parts.card)` as a Catalan product. -/
 theorem monotoneWalkCount_sub_card_parts {d : ℕ} (α : d.Partition) :
     α.monotoneWalkCount (d - α.parts.card) = (α.parts.map fun p ↦ catalan (p - 1)).prod := by
   simpa [monotoneWalkGenusCount_def] using α.monotoneWalkGenusCount_zero
+
 private lemma prod_parts_map_eq_prod_fin_sort {M : Type*} [CommMonoid M] {d : ℕ}
     (α : d.Partition) (f : ℕ → M) (r : ℕ → ℕ → Prop) [DecidableRel r] [IsTrans ℕ r]
     [Std.Antisymm r] [Std.Total r] :
@@ -774,6 +807,7 @@ private lemma prod_parts_map_eq_prod_fin_sort {M : Type*} [CommMonoid M] {d : �
       simp [hi']
   conv_lhs => rw [← hcoe]
   change (L.map f).prod = _; rw [← hofFn, List.prod_ofFn]
+
 /-- Indexed `Fin α.parts.card` Catalan product formula for `α.monotoneWalkGenusCount 0`. -/
 theorem monotoneWalkGenusCount_zero_eq_prod_fin {d : ℕ} (α : d.Partition)
     (r : ℕ → ℕ → Prop := by exact (· ≥ ·)) [DecidableRel r] [IsTrans ℕ r] [Std.Antisymm r]
@@ -781,12 +815,14 @@ theorem monotoneWalkGenusCount_zero_eq_prod_fin {d : ℕ} (α : d.Partition)
       ∏ i : Fin α.parts.card, catalan ((α.parts.sort r).getD i.val 0 - 1) :=
   α.monotoneWalkGenusCount_zero.trans
     (prod_parts_map_eq_prod_fin_sort α (fun p ↦ catalan (p - 1)) r)
+
 /-- Every partition `α : d.Partition` satisfies `1 ≤ α.monotoneWalkGenusCount 0`. -/
 theorem one_le_monotoneWalkGenusCount_zero {d : ℕ} (α : d.Partition) :
     1 ≤ α.monotoneWalkGenusCount 0 := by
   rw [monotoneWalkGenusCount_zero]; refine Nat.one_le_iff_ne_zero.mpr fun hzero ↦ ?_
   obtain ⟨p, _, hp⟩ := Multiset.mem_map.mp (Multiset.prod_eq_zero_iff.mp hzero)
   exact (catalan_pos (p - 1)).ne' hp
+
 /-- Strict positivity `0 < α.monotoneWalkGenusCount 0` for every `α : d.Partition`. -/
 theorem monotoneWalkGenusCount_zero_pos {d : ℕ} (α : d.Partition) :
     0 < α.monotoneWalkGenusCount 0 :=
@@ -802,21 +838,25 @@ theorem one_le_monotoneWalkGenusSeries {d : ℕ} (α : d.Partition) {x : ℝ}
     rw [mul_zero, pow_zero, mul_one]; exact_mod_cast α.one_le_monotoneWalkGenusCount_zero
   exact h0.trans (hsum.le_tsum 0 fun _ _ ↦
     mul_nonneg (Nat.cast_nonneg _) (by rw [pow_mul]; positivity))
+
 /-- Strict positivity `0 < α.monotoneWalkGenusSeries x` on `|x| * (d - 1) < 1`. -/
 theorem monotoneWalkGenusSeries_pos {d : ℕ} (α : d.Partition) {x : ℝ}
     (hx : |x| * ((d : ℝ) - 1) < 1) : 0 < α.monotoneWalkGenusSeries x :=
   lt_of_lt_of_le zero_lt_one (α.one_le_monotoneWalkGenusSeries hx)
+
 /-- **Small-$x$ nonvanishing:** `α.monotoneWalkSeries x ≠ 0` for `x ≠ 0` and `|x| * (d - 1) < 1`. -/
 theorem monotoneWalkSeries_ne_zero {d : ℕ} (α : d.Partition) {x : ℝ} (hx0 : x ≠ 0)
     (hx : |x| * ((d : ℝ) - 1) < 1) : α.monotoneWalkSeries x ≠ 0 := by
   rw [α.monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries hx]
   exact mul_ne_zero (pow_ne_zero _ hx0) (α.monotoneWalkGenusSeries_pos hx).ne'
+
 private lemma eventually_ne_zero_and_mem_domain (d : ℕ) :
     ∀ᶠ x : ℝ in nhdsWithin 0 {(0 : ℝ)}ᶜ, x ≠ 0 ∧ |x| * ((d : ℝ) - 1) < 1 := by
   have hnhds : {x : ℝ | |x| * ((d : ℝ) - 1) < 1} ∈ nhds (0 : ℝ) :=
     (isOpen_Iio.preimage (continuous_abs.mul continuous_const)).mem_nhds (by simp)
   exact eventually_nhdsWithin_iff.mpr
     (Filter.mem_of_superset hnhds fun _ hx hx0 ↦ ⟨Set.mem_compl_singleton_iff.mp hx0, hx⟩)
+
 private lemma tendsto_monotoneWalkGenusSeries_div_zero {d : ℕ} (α β : d.Partition) :
     Filter.Tendsto (fun x : ℝ ↦ β.monotoneWalkGenusSeries x / α.monotoneWalkGenusSeries x)
       (nhds 0) (nhds ((β.monotoneWalkGenusCount 0 : ℝ) / (α.monotoneWalkGenusCount 0 : ℝ))) := by
@@ -824,6 +864,7 @@ private lemma tendsto_monotoneWalkGenusSeries_div_zero {d : ℕ} (α β : d.Part
   have hα := (α.continuousAt_monotoneWalkGenusSeries (x := 0) (by simp)).tendsto
   rw [monotoneWalkGenusSeries_zero] at hβ hα
   exact hβ.div hα (Nat.cast_ne_zero.mpr α.monotoneWalkGenusCount_zero_pos.ne')
+
 /-- **Small-$x$ vanishing ratio limit (`β.parts.card < α.parts.card`)** on `nhdsWithin 0 {0}ᶜ`. -/
 theorem tendsto_monotoneWalkSeries_div_eq_zero {d : ℕ} {α β : d.Partition}
     (h : β.parts.card < α.parts.card) :
@@ -843,6 +884,7 @@ theorem tendsto_monotoneWalkSeries_div_eq_zero {d : ℕ} {α β : d.Partition}
   rw [β.monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries hx,
     α.monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries hx, hexp, pow_add, mul_assoc,
     mul_div_mul_left _ _ (pow_ne_zero _ hx0), mul_div_assoc]
+
 /-- Right-hand `(0, ∞)` vanishing ratio limit when `β.parts.card < α.parts.card`. -/
 theorem tendsto_monotoneWalkSeries_div_Ioi_eq_zero {d : ℕ} {α β : d.Partition}
     (h : β.parts.card < α.parts.card) :
@@ -850,6 +892,7 @@ theorem tendsto_monotoneWalkSeries_div_Ioi_eq_zero {d : ℕ} {α β : d.Partitio
       (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
   (tendsto_monotoneWalkSeries_div_eq_zero h).mono_left
     (nhdsWithin_mono 0 fun _ hx ↦ Set.mem_compl_singleton_iff.mpr (ne_of_gt hx))
+
 /-- **Small-$x$ Catalan ratio limit (`α.parts.card = β.parts.card`)** on `nhdsWithin 0 {0}ᶜ`. -/
 theorem tendsto_monotoneWalkSeries_div_eq_div {d : ℕ} {α β : d.Partition}
     (h : α.parts.card = β.parts.card) :
@@ -863,6 +906,7 @@ theorem tendsto_monotoneWalkSeries_div_eq_div {d : ℕ} {α β : d.Partition}
   rw [β.monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries hx,
     α.monotoneWalkSeries_eq_pow_mul_monotoneWalkGenusSeries hx, ← h,
     mul_div_mul_left _ _ (pow_ne_zero _ hx0)]
+
 /-- Right-hand `(0, ∞)` Catalan ratio limit when `α.parts.card = β.parts.card`. -/
 theorem tendsto_monotoneWalkSeries_div_Ioi_eq_div {d : ℕ} {α β : d.Partition}
     (h : α.parts.card = β.parts.card) :
@@ -871,6 +915,7 @@ theorem tendsto_monotoneWalkSeries_div_Ioi_eq_div {d : ℕ} {α β : d.Partition
         ((α.parts.map fun p ↦ catalan (p - 1)).prod : ℝ))) :=
   (tendsto_monotoneWalkSeries_div_eq_div h).mono_left
     (nhdsWithin_mono 0 fun _ hx ↦ Set.mem_compl_singleton_iff.mpr (ne_of_gt hx))
+
 /-- Indexed `Fin α.parts.card` product-of-ratios limit on `nhdsWithin 0 {0}ᶜ`. -/
 theorem tendsto_monotoneWalkSeries_div_eq_prod_fin {d : ℕ} {α β : d.Partition}
     (h : α.parts.card = β.parts.card) (r : ℕ → ℕ → Prop := by exact (· ≥ ·)) [DecidableRel r]
@@ -887,6 +932,7 @@ theorem tendsto_monotoneWalkSeries_div_eq_prod_fin {d : ℕ} {α β : d.Partitio
       prod_parts_map_eq_prod_fin_sort β _ r, Nat.cast_prod, Nat.cast_prod]
     exact congrArg₂ (· / ·) (Fintype.prod_equiv (finCongr h.symm) _ _ fun _ ↦ rfl) rfl
   rw [← heq]; exact tendsto_monotoneWalkSeries_div_eq_div h
+
 /-- Right-hand `(0, ∞)` indexed `Fin α.parts.card` product-of-ratios limit. -/
 theorem tendsto_monotoneWalkSeries_div_Ioi_eq_prod_fin {d : ℕ} {α β : d.Partition}
     (h : α.parts.card = β.parts.card) (r : ℕ → ℕ → Prop := by exact (· ≥ ·)) [DecidableRel r]

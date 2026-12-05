@@ -52,6 +52,7 @@ private theorem exists_valuationSubring_comap (v : AddValuation K (WithTop ℝ))
     ((algebraMap K L).comp O.subtype) (IsLocalRing.maximalIdeal.isMaximal O).ne_top hker
   exact ⟨W, ValuationSubring.comap_eq_of_map_maximalIdeal_le (RingHom.id O)
     ((algebraMap K L).comp O.subtype) (by simp) hmem hnon (algebraMap K L) fun _ ↦ rfl⟩
+
 private theorem valuation_algebraMap_le_iff {v : AddValuation K (WithTop ℝ)}
     {W : ValuationSubring L}
     (hW : W.comap (algebraMap K L) = (AddValuation.toValuation v).valuationSubring)
@@ -69,6 +70,7 @@ private theorem valuation_algebraMap_le_iff {v : AddValuation K (WithTop ℝ)}
   | coe rab =>
     rw [hab, ← WithTop.coe_add] at hmul; rw [← hmul, ← WithTop.coe_zero, WithTop.coe_le_coe,
       WithTop.coe_le_coe]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 private theorem exists_pow_valuation_eq_algebraMap [Algebra.IsAlgebraic K L]
     (W : ValuationSubring L) {z : L} (hz : z ≠ 0) :
     ∃ k : ℕ, 1 ≤ k ∧ ∃ c : K, c ≠ 0 ∧ W.valuation (z ^ k) = W.valuation (algebraMap K L c) := by
@@ -108,15 +110,18 @@ private theorem exists_pow_valuation_eq_algebraMap [Algebra.IsAlgebraic K L]
       heq.symm
   · exact hstep hgt (Polynomial.mem_support_iff.mp hm_mem) (Polynomial.mem_support_iff.mp hn_mem)
       heq
+
 private theorem untop₀_pow_real {v : AddValuation K (WithTop ℝ)} {c : K} (hc : c ≠ 0) (n : ℕ) :
     (v (c ^ n)).untop₀ = (n : ℝ) * (v c).untop₀ := by
   obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.mp (v.ne_top_iff.mpr hc)
   rw [v.map_pow, ← hr, ← WithTop.coe_nsmul, WithTop.untop₀_coe, WithTop.untop₀_coe, nsmul_eq_mul]
+
 private theorem valuation_pow_algebraMap_pow (W : ValuationSubring L) {z : L} {k m : ℕ} {c : K}
     (h : W.valuation (z ^ k) = W.valuation (algebraMap K L c)) :
     W.valuation (algebraMap K L (c ^ m)) = (W.valuation z) ^ (k * m) := by
   rw [_root_.map_pow, Valuation.map_pow W.valuation, ← h, Valuation.map_pow W.valuation z k,
     ← pow_mul]
+
 private theorem div_le_div_of_pow_valuation {v : AddValuation K (WithTop ℝ)}
     {W : ValuationSubring L}
     (hW : W.comap (algebraMap K L) = (AddValuation.toValuation v).valuationSubring)
@@ -278,6 +283,7 @@ theorem tropicalResultant_comm (f g : K[X]) (v : AddValuation K (WithTop ℝ)) :
       rw [← Multiset.map_swap_product (f.newtonSlopes v) (g.newtonSlopes v), Multiset.map_map]
       exact congrArg Multiset.sum (Multiset.map_congr rfl fun _ _ ↦ by simp [min_comm])
     rw [hprod]; ring
+
 private theorem natTrailingDegree_map_field {L : Type*} [Field L] (φ : K →+* L) (f : K[X]) :
     (f.map φ).natTrailingDegree = f.natTrailingDegree := by
   rcases eq_or_ne f 0 with rfl | hf; · simp
@@ -306,6 +312,7 @@ theorem tropicalResultant_map {L : Type*} [Field L] (φ : K →+* L)
       natTrailingDegree_map_field φ g, leadingCoeff_map_of_injective φ.injective,
       leadingCoeff_map_of_injective φ.injective, hφ, hφ,
       newtonSlopes_map f v φ hφ, newtonSlopes_map g v φ hφ]
+
 private theorem resultant_eq_leadingCoeff_pow_mul_prod_roots_sub
     {f g : K[X]} (hf : f ≠ 0) (hg : g ≠ 0) (hfs : f.Splits) (hgs : g.Splits) :
     f.resultant g = f.leadingCoeff ^ g.natDegree * g.leadingCoeff ^ f.natDegree *
@@ -323,22 +330,26 @@ private theorem resultant_eq_leadingCoeff_pow_mul_prod_roots_sub
     ← hfm_deg, ← hgm_deg, resultant_eq_prod_roots_sub fm gm hfm hgm (.mul (.C _) hfs)
       (.mul (.C _) hgs), hfm_deg, hgm_deg, roots_C_mul f (inv_ne_zero hflc),
     roots_C_mul g (inv_ne_zero hglc)]; ring
+
 private theorem addValuation_multiset_prod {R : Type*} [CommRing R]
     (v : AddValuation R (WithTop ℝ)) (s : Multiset R) : v s.prod = (s.map v).sum := by
   induction s using Multiset.induction_on with
   | empty => simp [v.map_one]
   | cons a s ih => simp [v.map_mul, ih]
+
 private theorem sum_coe_multiset (s : Multiset ℝ) :
     (s.map (fun r : ℝ ↦ (r : WithTop ℝ))).sum = (s.sum : WithTop ℝ) := by
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih => rw [Multiset.map_cons, Multiset.sum_cons, Multiset.sum_cons, ih, WithTop.coe_add]
+
 private theorem map_sprod_multiset {α β γ δ : Type*} (f : α → γ) (g : β → δ)
     (s : Multiset α) (t : Multiset β) : (s.map f) ×ˢ (t.map g) = (s ×ˢ t).map (Prod.map f g) := by
   induction s using Multiset.induction_on with
   | empty => simp
   | cons a s ih => rw [Multiset.map_cons, Multiset.cons_product, Multiset.cons_product,
       Multiset.map_add, ih, Multiset.map_map, Multiset.map_map]; rfl
+
 private theorem sum_replicate_add_filter_sprod [DecidableEq K] (v : AddValuation K (WithTop ℝ))
     {f g : K[X]} (h0 : f.coeff 0 ≠ 0 ∨ g.coeff 0 ≠ 0) (M : (K × K) → WithTop ℝ)
     (hM0L : ∀ b : K, b ≠ 0 → M (0, b) = v b) (hM0R : ∀ a : K, a ≠ 0 → M (a, 0) = v a) :
@@ -371,6 +382,7 @@ private theorem sum_replicate_add_filter_sprod [DecidableEq K] (v : AddValuation
     exact hrepL g.natTrailingDegree Rf (M ∘ Prod.swap)
       fun a ha ↦ hM0R a (Multiset.mem_filter.mp ha).2
   rw [h00, h0g, hf0']; abel
+
 private theorem tropicalResultant_eq_split_formula
     (v : AddValuation K (WithTop ℝ)) {f g : K[X]} (hf : f ≠ 0) (hg : g ≠ 0)
     (h0 : f.coeff 0 ≠ 0 ∨ g.coeff 0 ≠ 0) (hfs : f.Splits) (hgs : g.Splits) :
@@ -406,6 +418,7 @@ private theorem tropicalResultant_eq_split_formula
     rw [← WithTop.coe_min]
   rw [hR_sum hfs, hR_sum hgs, hprod_sum]
   simp only [← WithTop.coe_nsmul, nsmul_eq_mul, ← WithTop.coe_add]; congr 1; ring
+
 private theorem exists_splits_mul_extension.{u} {F : Type u} [Field F]
     (v : AddValuation F (WithTop ℝ)) (f g : F[X]) (hf : f ≠ 0) (hg : g ≠ 0) :
     ∃ (L : Type u) (_ : Field L) (φ : F →+* L) (w : AddValuation L (WithTop ℝ)),
@@ -480,6 +493,7 @@ theorem addValuation_resultant_eq_tropicalResultant_of_disjoint (v : AddValuatio
   have hne_top : v (f.resultant g) ≠ ⊤ := by
     rw [hv_eq, tropicalResultant_of_ne_zero hf hg h0 v]; exact WithTop.coe_ne_top
   exact ⟨v.ne_top_iff.mp hne_top, hv_eq⟩
+
 private theorem tropicalResultant_of_forall_mem_newtonSlopes_eq (v : AddValuation K (WithTop ℝ))
     {f g : K[X]} (hf0 : f.coeff 0 ≠ 0) (hg0 : g.coeff 0 ≠ 0) {m₁ m₂ : ℝ}
     (hm₁ : ∀ s ∈ f.newtonSlopes v, s = m₁) (hm₂ : ∀ s ∈ g.newtonSlopes v, s = m₂) :
@@ -543,6 +557,7 @@ private theorem sum_Ioi_const_fin {n : ℕ} (c : Fin n → ℝ) :
   have hite' : (∑ x : Fin n, if x < j then 2 * c j else 0) = ∑ x ∈ Finset.Iio j, 2 * c j := by
     rw [← Finset.sum_filter]; exact Finset.sum_congr (by ext; simp) fun _ _ ↦ rfl
   rw [hite', Finset.sum_const, Fin.card_Iio, nsmul_eq_mul]; ring
+
 private theorem le_addValuation_discr_of_newtonSlopes_splits
     (v : AddValuation K (WithTop ℝ)) {f : K[X]} (hd : 2 ≤ f.natDegree) (hf0 : f.coeff 0 ≠ 0)
     (hfs : f.Splits) : (((2 * f.natDegree - 2 : ℕ) * (v f.leadingCoeff).untop₀ +
@@ -658,6 +673,7 @@ theorem le_addValuation_discr_of_forall_mem_newtonSlopes_eq (v : AddValuation K 
     calc (t : ℝ) * (2 * (-m)) = ((2 : ℝ) * t) * (-m) := by ring
       _ = (f.natDegree : ℝ) * (f.natDegree - 1 : ℕ) * (-m) := by rw [ht_cast]
   rw [← hsum]; exact le_addValuation_discr_of_newtonSlopes v hd hf0
+
 private theorem addValuation_discr_eq_of_forall_mem_newtonSlopes_eq_splits
     (v : AddValuation K (WithTop ℝ)) {f : K[X]} (hd : 2 ≤ f.natDegree) (hf0 : f.coeff 0 ≠ 0)
     {m : ℝ} (hm : ∀ s ∈ f.newtonSlopes v, s = m) (hd_ne : (f.natDegree : K) ≠ 0)

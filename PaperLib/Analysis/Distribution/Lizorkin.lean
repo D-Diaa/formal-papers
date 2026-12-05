@@ -52,6 +52,7 @@ namespace SchwartzMap
 section FourierPhys
 
 private theorem two_mul_pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+
 private theorem two_mul_pi_ne_zero : (2 * Real.pi : ℝ) ≠ 0 := two_mul_pi_pos.ne'
 
 variable (E F : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]

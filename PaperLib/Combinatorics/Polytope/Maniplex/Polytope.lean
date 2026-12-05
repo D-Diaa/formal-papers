@@ -424,7 +424,9 @@ proper `i`-faces. -/
   | .proper i _ => (i : ℤ)
 
 @[simp] theorem faceRank_bot : faceRank X FacePoset.bot = -1 := rfl
+
 @[simp] theorem faceRank_top : faceRank X FacePoset.top = (n : ℤ) := rfl
+
 @[simp] theorem faceRank_proper (i : Fin n) (F : IFace X i) :
     faceRank X (FacePoset.proper i F) = (i : ℤ) := rfl
 

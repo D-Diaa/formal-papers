@@ -44,20 +44,26 @@ section ConeGeometry
 
 private lemma e42Inner_comm (u v : Fin 4 → ℝ) : e42Inner u v = e42Inner v u :=
   signedInner_comm e42Sign u v
+
 private lemma e42Inner_zero_left (v : Fin 4 → ℝ) : e42Inner 0 v = 0 :=
   signedInner_zero_left e42Sign v
+
 private lemma e42Inner_add_left (u₁ u₂ v : Fin 4 → ℝ) :
     e42Inner (u₁ + u₂) v = e42Inner u₁ v + e42Inner u₂ v :=
   signedInner_add_left e42Sign u₁ u₂ v
+
 private lemma e42Inner_add_right (u v₁ v₂ : Fin 4 → ℝ) :
     e42Inner u (v₁ + v₂) = e42Inner u v₁ + e42Inner u v₂ :=
   signedInner_add_right e42Sign u v₁ v₂
+
 private lemma e42Inner_sub_left (u₁ u₂ v : Fin 4 → ℝ) :
     e42Inner (u₁ - u₂) v = e42Inner u₁ v - e42Inner u₂ v :=
   signedInner_sub_left e42Sign u₁ u₂ v
+
 private lemma e42Inner_smul_left (c : ℝ) (u v : Fin 4 → ℝ) :
     e42Inner (c • u) v = c * e42Inner u v :=
   signedInner_smul_left e42Sign c u v
+
 private lemma e42Inner_smul_right (c : ℝ) (u v : Fin 4 → ℝ) :
     e42Inner u (c • v) = c * e42Inner u v :=
   signedInner_smul_right e42Sign c u v
@@ -76,18 +82,23 @@ private lemma hasDerivAt_fin4 {u : ℝ → Fin 4 → ℝ} {v : Fin 4 → ℝ} {t
 
 /-- Neutral pseudo-Euclidean symmetric bilinear form on `Fin 4 → ℝ` of signature `(+, +, -, -)`. -/
 def e42Bilin : LinearMap.BilinForm ℝ (Fin 4 → ℝ) := signedBilinForm e42Sign
+
 /-- Definitional unfolding of `PseudoEuclidean.e42Bilin`. -/
 theorem e42Bilin_def : e42Bilin = signedBilinForm e42Sign := by rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e42Bilin`. -/
 @[simp] theorem e42Bilin_apply (u v : Fin 4 → ℝ) :
     e42Bilin u v = u 0 * v 0 + u 1 * v 1 - u 2 * v 2 - u 3 * v 3 := e42Inner_apply u v
+
 /-- Identification of `PseudoEuclidean.e42Bilin` with `PseudoEuclidean.e42Inner`. -/
 theorem e42Bilin_eq_e42Inner (u v : Fin 4 → ℝ) : e42Bilin u v = e42Inner u v := by rfl
 
 /-- Quadratic form on `Fin 4 → ℝ` associated with `PseudoEuclidean.e42Bilin`. -/
 def e42QuadraticForm : QuadraticForm ℝ (Fin 4 → ℝ) := e42Bilin.toQuadraticMap
+
 /-- Definitional unfolding of `PseudoEuclidean.e42QuadraticForm`. -/
 theorem e42QuadraticForm_def : e42QuadraticForm = e42Bilin.toQuadraticMap := by rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e42QuadraticForm`. -/
 @[simp] theorem e42QuadraticForm_apply (v : Fin 4 → ℝ) :
     e42QuadraticForm v = v 0 * v 0 + v 1 * v 1 - v 2 * v 2 - v 3 * v 3 := by
@@ -97,10 +108,12 @@ theorem e42QuadraticForm_def : e42QuadraticForm = e42Bilin.toQuadraticMap := by 
 def bilinLightlikeCone {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : LinearMap.BilinForm ℝ V) (c : V) : Set V :=
   {x | TauCeti.Manifold.IsNullVec B (x - c)}
+
 /-- Definitional unfolding of `PseudoEuclidean.bilinLightlikeCone`. -/
 theorem bilinLightlikeCone_def {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : LinearMap.BilinForm ℝ V) (c : V) :
     bilinLightlikeCone B c = {x | TauCeti.Manifold.IsNullVec B (x - c)} := by rfl
+
 /-- Membership characterization for `PseudoEuclidean.bilinLightlikeCone`. -/
 @[simp] theorem mem_bilinLightlikeCone_iff {V : Type*} [AddCommGroup V] [Module ℝ V]
     {B : LinearMap.BilinForm ℝ V} {c x : V} :
@@ -109,9 +122,11 @@ theorem bilinLightlikeCone_def {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- Standard lightlike cone centered at the origin `0` with respect to `B`. -/
 def standardBilinLightlikeCone {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : LinearMap.BilinForm ℝ V) : Set V := bilinLightlikeCone B 0
+
 /-- Definitional unfolding of `PseudoEuclidean.standardBilinLightlikeCone`. -/
 theorem standardBilinLightlikeCone_def {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : LinearMap.BilinForm ℝ V) : standardBilinLightlikeCone B = bilinLightlikeCone B 0 := by rfl
+
 /-- Membership characterization for `PseudoEuclidean.standardBilinLightlikeCone`. -/
 @[simp] theorem mem_standardBilinLightlikeCone_iff {V : Type*} [AddCommGroup V] [Module ℝ V]
     {B : LinearMap.BilinForm ℝ V} {x : V} :
@@ -195,18 +210,23 @@ theorem mem_standardLightlikeCone (t : ℝ) : F.γ t ∈ standardBilinLightlikeC
 /-- Symmetry of `⟨ξ, γ⟩ = 0`. -/
 theorem inner_ξγ (t : ℝ) : e42Inner (F.ξ t) (F.γ t) = 0 :=
   (e42Inner_comm _ _).trans (F.inner_γξ t)
+
 /-- Symmetry of `⟨N, γ⟩ = 0`. -/
 theorem inner_Nγ (t : ℝ) : e42Inner (F.N t) (F.γ t) = 0 :=
   (e42Inner_comm _ _).trans (F.inner_γN t)
+
 /-- Symmetry of `⟨W, ξ⟩ = 0`. -/
 theorem inner_Wξ (t : ℝ) : e42Inner (F.W t) (F.ξ t) = 0 :=
   (e42Inner_comm _ _).trans (F.inner_ξW t)
+
 /-- Symmetry of `⟨N, ξ⟩ = 1`. -/
 theorem inner_Nξ (t : ℝ) : e42Inner (F.N t) (F.ξ t) = 1 :=
   (e42Inner_comm _ _).trans (F.inner_ξN t)
+
 /-- Symmetry of `⟨W, γ⟩ = 1`. -/
 theorem inner_Wγ (t : ℝ) : e42Inner (F.W t) (F.γ t) = 1 :=
   (e42Inner_comm _ _).trans (F.inner_γW t)
+
 /-- Symmetry of `⟨W, N⟩ = 0`. -/
 theorem inner_WN (t : ℝ) : e42Inner (F.W t) (F.N t) = 0 :=
   (e42Inner_comm _ _).trans (F.inner_NW t)
@@ -214,9 +234,11 @@ theorem inner_WN (t : ℝ) : e42Inner (F.W t) (F.N t) = 0 :=
 /-- Linear combination `a₁ • γ t + a₂ • ξ t + a₃ • N t + a₄ • W t` in the null Frenet frame. -/
 def frameCombo (t a₁ a₂ a₃ a₄ : ℝ) : Fin 4 → ℝ :=
   a₁ • F.γ t + a₂ • F.ξ t + a₃ • F.N t + a₄ • F.W t
+
 /-- Definitional unfolding of `PseudoEuclidean.LightlikeConeNullFrenetFrame.frameCombo`. -/
 theorem frameCombo_def (t a₁ a₂ a₃ a₄ : ℝ) :
     F.frameCombo t a₁ a₂ a₃ a₄ = a₁ • F.γ t + a₂ • F.ξ t + a₃ • F.N t + a₄ • F.W t := by rfl
+
 /-- Coordinate evaluation of `PseudoEuclidean.LightlikeConeNullFrenetFrame.frameCombo`. -/
 @[simp] theorem frameCombo_apply (t a₁ a₂ a₃ a₄ : ℝ) (i : Fin 4) :
     F.frameCombo t a₁ a₂ a₃ a₄ i =
@@ -456,31 +478,37 @@ def ofInnerProducts (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).γ =
       γ := by rfl
+
 /-- Tangent curve projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_ξ (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).ξ =
       ξ := by rfl
+
 /-- Normal field `N` projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_N (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).N =
       N := by rfl
+
 /-- Transversal field `W` projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_W (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).W =
       W := by rfl
+
 /-- Curvature `h` projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_h (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) (t : ℝ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).h t =
       e42Inner (deriv ξ t) (N t) := by rfl
+
 /-- Curvature `κ₁` projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_kappa1 (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) (t : ℝ) :
     (ofInnerProducts γ ξ N W dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ).κ₁ t =
       e42Inner (deriv ξ t) (W t) := by rfl
+
 /-- Curvature `κ₂` projection of `ofInnerProducts`. -/
 @[simp] theorem ofInnerProducts_kappa2 (γ ξ N W : ℝ → Fin 4 → ℝ)
     (dγ dξ dN dW cγγ cγξ cγN cξξ cξW cξN cγW cNN cWW cNW dγξ) (t : ℝ) :
@@ -495,27 +523,37 @@ section OrthoNullAndConeCurves
 
 /-- First orthogonal null-preserving linear operator `![v 1, -v 0, v 3, -v 2]` on `E_2^4`. -/
 def orthoNull13 (v : Fin 4 → ℝ) : Fin 4 → ℝ := ![v 1, -v 0, v 3, -v 2]
+
 /-- Definitional unfolding of `PseudoEuclidean.orthoNull13`. -/
 theorem orthoNull13_def (v : Fin 4 → ℝ) : orthoNull13 v = ![v 1, -v 0, v 3, -v 2] := by rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.orthoNull13`. -/
 @[simp] theorem orthoNull13_zero (v : Fin 4 → ℝ) : orthoNull13 v 0 = v 1 := by rfl
+
 /-- Coordinate `1` of `PseudoEuclidean.orthoNull13`. -/
 @[simp] theorem orthoNull13_one (v : Fin 4 → ℝ) : orthoNull13 v 1 = -v 0 := by rfl
+
 /-- Coordinate `2` of `PseudoEuclidean.orthoNull13`. -/
 @[simp] theorem orthoNull13_two (v : Fin 4 → ℝ) : orthoNull13 v 2 = v 3 := by rfl
+
 /-- Coordinate `3` of `PseudoEuclidean.orthoNull13`. -/
 @[simp] theorem orthoNull13_three (v : Fin 4 → ℝ) : orthoNull13 v 3 = -v 2 := by rfl
 
 /-- Second orthogonal null-preserving linear operator `![v 1, -v 0, -v 3, v 2]` on `E_2^4`. -/
 def orthoNull14 (v : Fin 4 → ℝ) : Fin 4 → ℝ := ![v 1, -v 0, -v 3, v 2]
+
 /-- Definitional unfolding of `PseudoEuclidean.orthoNull14`. -/
 theorem orthoNull14_def (v : Fin 4 → ℝ) : orthoNull14 v = ![v 1, -v 0, -v 3, v 2] := by rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.orthoNull14`. -/
 @[simp] theorem orthoNull14_zero (v : Fin 4 → ℝ) : orthoNull14 v 0 = v 1 := by rfl
+
 /-- Coordinate `1` of `PseudoEuclidean.orthoNull14`. -/
 @[simp] theorem orthoNull14_one (v : Fin 4 → ℝ) : orthoNull14 v 1 = -v 0 := by rfl
+
 /-- Coordinate `2` of `PseudoEuclidean.orthoNull14`. -/
 @[simp] theorem orthoNull14_two (v : Fin 4 → ℝ) : orthoNull14 v 2 = -v 3 := by rfl
+
 /-- Coordinate `3` of `PseudoEuclidean.orthoNull14`. -/
 @[simp] theorem orthoNull14_three (v : Fin 4 → ℝ) : orthoNull14 v 3 = v 2 := by rfl
 
@@ -523,13 +561,16 @@ theorem orthoNull14_def (v : Fin 4 → ℝ) : orthoNull14 v = ![v 1, -v 0, -v 3,
 theorem e42Inner_orthoNull13_self (v : Fin 4 → ℝ) : e42Inner (orthoNull13 v) v = 0 := by
   simp only [e42Inner_apply, orthoNull13_zero, orthoNull13_one, orthoNull13_two,
     orthoNull13_three]; ring
+
 /-- Orthogonality `⟨orthoNull14 v, v⟩ = 0`. -/
 theorem e42Inner_orthoNull14_self (v : Fin 4 → ℝ) : e42Inner (orthoNull14 v) v = 0 := by
   simp only [e42Inner_apply, orthoNull14_zero, orthoNull14_one, orthoNull14_two,
     orthoNull14_three]; ring
+
 /-- Orthogonality `⟨v, orthoNull13 v⟩ = 0`. -/
 theorem e42Inner_self_orthoNull13 (v : Fin 4 → ℝ) : e42Inner v (orthoNull13 v) = 0 := by
   rw [e42Inner_comm]; exact e42Inner_orthoNull13_self v
+
 /-- Orthogonality `⟨v, orthoNull14 v⟩ = 0`. -/
 theorem e42Inner_self_orthoNull14 (v : Fin 4 → ℝ) : e42Inner v (orthoNull14 v) = 0 := by
   rw [e42Inner_comm]; exact e42Inner_orthoNull14_self v
@@ -539,6 +580,7 @@ theorem e42Inner_orthoNull13 (u v : Fin 4 → ℝ) :
     e42Inner (orthoNull13 u) (orthoNull13 v) = e42Inner u v := by
   simp only [e42Inner_apply, orthoNull13_zero, orthoNull13_one, orthoNull13_two,
     orthoNull13_three]; ring
+
 /-- Isometry `⟨orthoNull14 u, orthoNull14 v⟩ = ⟨u, v⟩`. -/
 theorem e42Inner_orthoNull14 (u v : Fin 4 → ℝ) :
     e42Inner (orthoNull14 u) (orthoNull14 v) = e42Inner u v := by
@@ -550,6 +592,7 @@ theorem isNullVec_orthoNull13 (v : Fin 4 → ℝ) :
     TauCeti.Manifold.IsNullVec e42Bilin (orthoNull13 v) ↔
       TauCeti.Manifold.IsNullVec e42Bilin v := by
   simp only [TauCeti.Manifold.isNullVec_iff, e42Bilin_eq_e42Inner, e42Inner_orthoNull13]
+
 /-- Preservation of nullity under `PseudoEuclidean.orthoNull14`. -/
 theorem isNullVec_orthoNull14 (v : Fin 4 → ℝ) :
     TauCeti.Manifold.IsNullVec e42Bilin (orthoNull14 v) ↔
@@ -561,6 +604,7 @@ theorem e42Inner_orthoNull13_skew (u v : Fin 4 → ℝ) :
     e42Inner (orthoNull13 u) v = -e42Inner u (orthoNull13 v) := by
   simp only [e42Inner_apply, orthoNull13_zero, orthoNull13_one, orthoNull13_two,
     orthoNull13_three]; ring
+
 /-- Skew-symmetry `⟨orthoNull14 u, v⟩ = -⟨u, orthoNull14 v⟩`. -/
 theorem e42Inner_orthoNull14_skew (u v : Fin 4 → ℝ) :
     e42Inner (orthoNull14 u) v = -e42Inner u (orthoNull14 v) := by
@@ -587,6 +631,7 @@ private lemma hasDerivAt_orthoNull14 {v : ℝ → Fin 4 → ℝ} {v' : Fin 4 →
 theorem deriv_orthoNull13 {v : ℝ → Fin 4 → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t) :
     deriv (fun s ↦ orthoNull13 (v s)) t = orthoNull13 (deriv v t) :=
   (hasDerivAt_orthoNull13 hv.hasDerivAt).deriv
+
 /-- Commutation of `deriv` with `PseudoEuclidean.orthoNull14`. -/
 theorem deriv_orthoNull14 {v : ℝ → Fin 4 → ℝ} {t : ℝ} (hv : DifferentiableAt ℝ v t) :
     deriv (fun s ↦ orthoNull14 (v s)) t = orthoNull14 (deriv v t) :=
@@ -595,19 +640,24 @@ theorem deriv_orthoNull14 {v : ℝ → Fin 4 → ℝ} {t : ℝ} (hv : Differenti
 /-- Coordinate parametrization of curves on the lightlike cone `Q_2^3 ⊂ E_2^4`. -/
 def coneCurveParam (f g m : ℝ → ℝ) (t : ℝ) : Fin 4 → ℝ :=
   ![f t + m t * g t, g t - m t * f t, f t - m t * g t, g t + m t * f t]
+
 /-- Definitional unfolding of `PseudoEuclidean.coneCurveParam`. -/
 theorem coneCurveParam_def (f g m : ℝ → ℝ) (t : ℝ) :
     coneCurveParam f g m t =
       ![f t + m t * g t, g t - m t * f t, f t - m t * g t, g t + m t * f t] := by rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.coneCurveParam`. -/
 @[simp] theorem coneCurveParam_zero (f g m : ℝ → ℝ) (t : ℝ) :
     coneCurveParam f g m t 0 = f t + m t * g t := by rfl
+
 /-- Coordinate `1` of `PseudoEuclidean.coneCurveParam`. -/
 @[simp] theorem coneCurveParam_one (f g m : ℝ → ℝ) (t : ℝ) :
     coneCurveParam f g m t 1 = g t - m t * f t := by rfl
+
 /-- Coordinate `2` of `PseudoEuclidean.coneCurveParam`. -/
 @[simp] theorem coneCurveParam_two (f g m : ℝ → ℝ) (t : ℝ) :
     coneCurveParam f g m t 2 = f t - m t * g t := by rfl
+
 /-- Coordinate `3` of `PseudoEuclidean.coneCurveParam`. -/
 @[simp] theorem coneCurveParam_three (f g m : ℝ → ℝ) (t : ℝ) :
     coneCurveParam f g m t 3 = g t + m t * f t := by rfl
@@ -692,6 +742,7 @@ theorem deriv_m_eq_zero_of_null_velocity {f g m : ℝ → ℝ} {t : ℝ}
 
 /-- Constant-slope coordinate curve on the lightlike cone `Q_2^3`. -/
 def coneCurveConstM (f g : ℝ → ℝ) (m t : ℝ) : Fin 4 → ℝ := coneCurveParam f g (fun _ ↦ m) t
+
 /-- Definitional unfolding of `PseudoEuclidean.coneCurveConstM`. -/
 @[simp] theorem coneCurveConstM_def (f g : ℝ → ℝ) (m t : ℝ) :
     coneCurveConstM f g m t = coneCurveParam f g (fun _ ↦ m) t := by rfl
@@ -700,6 +751,7 @@ def coneCurveConstM (f g : ℝ → ℝ) (m t : ℝ) : Fin 4 → ℝ := coneCurve
 theorem orthoNull13_coneCurveConstM (f g : ℝ → ℝ) (m t : ℝ) :
     orthoNull13 (coneCurveConstM f g m t) = coneCurveConstM g (-f) m t := by
   ext i; fin_cases i <;> simp <;> ring
+
 /-- Action of `orthoNull14` on `coneCurveConstM`. -/
 theorem orthoNull14_coneCurveConstM (f g : ℝ → ℝ) (m t : ℝ) :
     orthoNull14 (coneCurveConstM f g m t) =
@@ -747,6 +799,7 @@ theorem e42Inner_orthoNull14_deriv_coneCurveConstM {f g : ℝ → ℝ} (m : ℝ)
 def transversalNOfParam (f g : ℝ → ℝ) (m t : ℝ) : Fin 4 → ℝ :=
   (e42Inner (orthoNull14 (coneCurveConstM f g m t)) (deriv (coneCurveConstM f g m) t))⁻¹ •
     orthoNull14 (coneCurveConstM f g m t)
+
 /-- Definitional unfolding of `PseudoEuclidean.transversalNOfParam`. -/
 theorem transversalNOfParam_def (f g : ℝ → ℝ) (m t : ℝ) :
     transversalNOfParam f g m t =
@@ -757,6 +810,7 @@ theorem transversalNOfParam_def (f g : ℝ → ℝ) (m t : ℝ) :
 def transversalWOfParam (f g : ℝ → ℝ) (m t : ℝ) : Fin 4 → ℝ :=
   -(e42Inner (orthoNull14 (coneCurveConstM f g m t)) (deriv (coneCurveConstM f g m) t))⁻¹ •
     deriv (fun s ↦ orthoNull14 (coneCurveConstM f g m s)) t
+
 /-- Definitional unfolding of `PseudoEuclidean.transversalWOfParam`. -/
 theorem transversalWOfParam_def (f g : ℝ → ℝ) (m t : ℝ) :
     transversalWOfParam f g m t =
@@ -841,28 +895,37 @@ section WittBasisAndWitnesses
 
 /-- First null Witt basis vector `![1 / 2, 0, 1 / 2, 0]` in `E_2^4`. -/
 def wittBasisE1 : Fin 4 → ℝ := ![1 / 2, 0, 1 / 2, 0]
+
 /-- Definitional unfolding of `PseudoEuclidean.wittBasisE1`. -/
 theorem wittBasisE1_def : wittBasisE1 = ![1 / 2, 0, 1 / 2, 0] := by rfl
+
 /-- Second null Witt basis vector `![1, 0, -1, 0]` in `E_2^4` dual to `wittBasisE1`. -/
 def wittBasisE2 : Fin 4 → ℝ := ![1, 0, -1, 0]
+
 /-- Definitional unfolding of `PseudoEuclidean.wittBasisE2`. -/
 theorem wittBasisE2_def : wittBasisE2 = ![1, 0, -1, 0] := by rfl
+
 /-- Unit spacelike Witt basis vector `![0, 1, 0, 0]` in `E_2^4`. -/
 def wittBasisE3 : Fin 4 → ℝ := ![0, 1, 0, 0]
+
 /-- Definitional unfolding of `PseudoEuclidean.wittBasisE3`. -/
 theorem wittBasisE3_def : wittBasisE3 = ![0, 1, 0, 0] := by rfl
+
 /-- Unit timelike Witt basis vector `![0, 0, 0, 1]` in `E_2^4`. -/
 def wittBasisE4 : Fin 4 → ℝ := ![0, 0, 0, 1]
+
 /-- Definitional unfolding of `PseudoEuclidean.wittBasisE4`. -/
 theorem wittBasisE4_def : wittBasisE4 = ![0, 0, 0, 1] := by rfl
 
 /-- Coordinate expansion `a • E₁ + b • E₂ + c • E₃ + d • E₄` in the Witt basis of `E_2^4`. -/
 def wittVec (a b c d : ℝ) : Fin 4 → ℝ :=
   a • wittBasisE1 + b • wittBasisE2 + c • wittBasisE3 + d • wittBasisE4
+
 /-- Definitional unfolding of `PseudoEuclidean.wittVec`. -/
 theorem wittVec_def (a b c d : ℝ) :
     wittVec a b c d =
       a • wittBasisE1 + b • wittBasisE2 + c • wittBasisE3 + d • wittBasisE4 := by rfl
+
 /-- Coordinate evaluation of `PseudoEuclidean.wittVec`. -/
 @[simp] theorem wittVec_apply (a b c d : ℝ) (i : Fin 4) :
     wittVec a b c d i = ![a / 2 + b, c, a / 2 - b, d] i := by
@@ -964,30 +1027,39 @@ private lemma e42Inner_wittExpQuad
 
 private def exγ : ℝ → Fin 4 → ℝ :=
   wittExpQuad 1 0 0 1 0 (-1) 0 0 1 (1 / 2) 0 1 (-1 / 2)
+
 private def exξ : ℝ → Fin 4 → ℝ :=
   wittExpQuad 1 0 0 1 0 (-1) (-1) 0 1 (3 / 2) 0 1 (1 / 2)
+
 private def exN : ℝ → Fin 4 → ℝ :=
   wittExpQuad (-1) 0 1 0 (-1) (-1) 0 1 (1 / 2) (1 / 2) 1 (-1 / 2) (-1 / 2)
+
 private def exW : ℝ → Fin 4 → ℝ :=
   wittExpQuad (-1) 0 (-1) 0 1 2 1 (-1) (-3 / 2) (-1 / 2) (-1) (-1 / 2) (1 / 2)
+
 private lemma wittVec_add (a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : ℝ) :
     wittVec a₁ b₁ c₁ d₁ + wittVec a₂ b₂ c₂ d₂ =
       wittVec (a₁ + a₂) (b₁ + b₂) (c₁ + c₂) (d₁ + d₂) := by
   ext i; simp only [wittVec_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma wittVec_sub (a₁ b₁ c₁ d₁ a₂ b₂ c₂ d₂ : ℝ) :
     wittVec a₁ b₁ c₁ d₁ - wittVec a₂ b₂ c₂ d₂ =
       wittVec (a₁ - a₂) (b₁ - b₂) (c₁ - c₂) (d₁ - d₂) := by
   ext i; simp only [wittVec_def, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma wittVec_smul (s a b c d : ℝ) :
     s • wittVec a b c d = wittVec (s * a) (s * b) (s * c) (s * d) := by
   ext i; simp only [wittVec_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 private lemma deriv_exγ_eq (t : ℝ) : deriv exγ t = exξ t := by
   rw [exγ, deriv_wittExpQuad, exξ]; congr 1 <;> norm_num
+
 private lemma deriv_exξ_eq (t : ℝ) :
     deriv exξ t = (2 : ℝ) • exξ t + (-1 : ℝ) • exγ t := by
   conv_lhs => rw [exξ, deriv_wittExpQuad]
   dsimp only [exξ, exγ, wittExpQuad]
   rw [wittVec_smul, wittVec_smul, wittVec_add]; congr 1 <;> ring
+
 private lemma deriv_exN_eq (t : ℝ) :
     deriv exN t = (-2 : ℝ) • exN t + Real.exp (-2 * t) • exγ t - exW t := by
   conv_lhs => rw [exN, deriv_wittExpQuad]

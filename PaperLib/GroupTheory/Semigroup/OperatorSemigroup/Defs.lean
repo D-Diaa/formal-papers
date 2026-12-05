@@ -647,7 +647,9 @@ theorem exists_nontrivial_autSubgroup :
   intro h1; apply heNe; apply permToEndHom_injective (Set.univ : Set ℤ); simpa using h1
 
 private def sinkF (n : ℕ) : ℕ := if n = 0 ∨ n = 1 then 2 else 3
+
 private def sinkG (n : ℕ) : ℕ := if n = 0 then 4 else if n = 1 then 5 else 3
+
 private def sinkH (_n : ℕ) : ℕ := 3
 
 private lemma sinkF_comp_ge_two {φ : ℕ → ℕ} (hφ : ∀ x, 2 ≤ φ x) : sinkF ∘ φ = sinkH := by

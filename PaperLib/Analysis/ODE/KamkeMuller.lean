@@ -72,23 +72,30 @@ section LatticeSets
 /-- Coordinatewise supremum `x ⊔ y` on `EuclideanSpace ℝ ι`. -/
 def supCoord {ι : Type*} (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun i ↦ max (x i) (y i))
+
 /-- Defining equality for `ODE.supCoord`. -/
 theorem supCoord_def {ι : Type*} (x y : EuclideanSpace ℝ ι) :
     supCoord x y = WithLp.toLp 2 (fun i ↦ max (x i) (y i)) := rfl
+
 /-- Coordinatewise evaluation formula for `ODE.supCoord x y`. -/
 @[simp, grind =] theorem supCoord_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
     supCoord x y i = max (x i) (y i) := rfl
+
 /-- `ODE.supCoord` agrees with `x ⊔ y`. -/
 theorem supCoord_eq_sup {ι : Type*} (x y : EuclideanSpace ℝ ι) : supCoord x y = x ⊔ y := rfl
+
 /-- `x ≤ ODE.supCoord x y` coordinatewise. -/
 theorem le_supCoord_left {ι : Type*} (x y : EuclideanSpace ℝ ι) : x ≤ supCoord x y :=
   fun i ↦ le_max_left (x i) (y i)
+
 /-- `y ≤ ODE.supCoord x y` coordinatewise. -/
 theorem le_supCoord_right {ι : Type*} (x y : EuclideanSpace ℝ ι) : y ≤ supCoord x y :=
   fun i ↦ le_max_right (x i) (y i)
+
 /-- When `y ≤ x`, `ODE.supCoord x y = x`. -/
 theorem supCoord_eq_left_of_le {ι : Type*} {x y : EuclideanSpace ℝ ι} (h : y ≤ x) :
     supCoord x y = x := by ext i; exact max_eq_left (h i)
+
 /-- Positive-part formula `(ODE.supCoord x y - y) i = max (x i - y i) 0`. -/
 theorem supCoord_sub_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
     (supCoord x y - y) i = max (x i - y i) 0 := by
@@ -96,26 +103,34 @@ theorem supCoord_sub_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
   rcases le_total (x i) (y i) with hle | hge
   · rw [max_eq_right hle, sub_self, max_eq_right (sub_nonpos.mpr hle)]
   · rw [max_eq_left hge, max_eq_left (sub_nonneg.mpr hge)]
+
 /-- Coordinatewise infimum `x ⊓ y` on `EuclideanSpace ℝ ι`. -/
 def infCoord {ι : Type*} (x y : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 (fun i ↦ min (x i) (y i))
+
 /-- Defining equality for `ODE.infCoord`. -/
 theorem infCoord_def {ι : Type*} (x y : EuclideanSpace ℝ ι) :
     infCoord x y = WithLp.toLp 2 (fun i ↦ min (x i) (y i)) := rfl
+
 /-- Coordinatewise evaluation formula for `ODE.infCoord x y`. -/
 @[simp, grind =] theorem infCoord_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
     infCoord x y i = min (x i) (y i) := rfl
+
 /-- `ODE.infCoord` agrees with `x ⊓ y`. -/
 theorem infCoord_eq_inf {ι : Type*} (x y : EuclideanSpace ℝ ι) : infCoord x y = x ⊓ y := rfl
+
 /-- `ODE.infCoord x y ≤ x` coordinatewise. -/
 theorem infCoord_le_left {ι : Type*} (x y : EuclideanSpace ℝ ι) : infCoord x y ≤ x :=
   fun i ↦ min_le_left (x i) (y i)
+
 /-- `ODE.infCoord x y ≤ y` coordinatewise. -/
 theorem infCoord_le_right {ι : Type*} (x y : EuclideanSpace ℝ ι) : infCoord x y ≤ y :=
   fun i ↦ min_le_right (x i) (y i)
+
 /-- When `x ≤ y`, `ODE.infCoord x y = x`. -/
 theorem infCoord_eq_left_of_le {ι : Type*} {x y : EuclideanSpace ℝ ι} (h : x ≤ y) :
     infCoord x y = x := by ext i; exact min_eq_left (h i)
+
 /-- Positive-part formula `(x - ODE.infCoord x y) i = max (x i - y i) 0`. -/
 theorem sub_infCoord_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
     (x - infCoord x y) i = max (x i - y i) 0 := by
@@ -127,45 +142,56 @@ theorem sub_infCoord_apply {ι : Type*} (x y : EuclideanSpace ℝ ι) (i : ι) :
 /-- A subset `S ⊆ EuclideanSpace ℝ ι` is **lattice-closed** under `ODE.supCoord`/`ODE.infCoord`. -/
 def IsLatticeSet {ι : Type*} (S : Set (EuclideanSpace ℝ ι)) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, supCoord x y ∈ S ∧ infCoord x y ∈ S
+
 /-- Defining equality for `ODE.IsLatticeSet`. -/
 theorem isLatticeSet_def {ι : Type*} (S : Set (EuclideanSpace ℝ ι)) :
     IsLatticeSet S ↔ ∀ x ∈ S, ∀ y ∈ S, supCoord x y ∈ S ∧ infCoord x y ∈ S := Iff.rfl
+
 /-- Characterization of `ODE.IsLatticeSet S`. -/
 @[simp, grind =] theorem isLatticeSet_iff {ι : Type*} {S : Set (EuclideanSpace ℝ ι)} :
     IsLatticeSet S ↔ ∀ x ∈ S, ∀ y ∈ S, supCoord x y ∈ S ∧ infCoord x y ∈ S := Iff.rfl
+
 /-- `Set.univ` is lattice-closed. -/
 theorem isLatticeSet_univ (ι : Type*) : IsLatticeSet (univ : Set (EuclideanSpace ℝ ι)) :=
   fun _ _ _ _ ↦ ⟨mem_univ _, mem_univ _⟩
+
 /-- `ODE.boxCube ι l u` is lattice-closed. -/
 theorem isLatticeSet_boxCube (ι : Type*) (l u : ℝ) : IsLatticeSet (boxCube ι l u) :=
   fun _ hx _ hy ↦
     ⟨fun i ↦ ⟨(hx i).1.trans (le_max_left _ _), max_le (hx i).2 (hy i).2⟩,
      fun i ↦ ⟨le_min (hx i).1 (hy i).1, (min_le_left _ _).trans (hx i).2⟩⟩
+
 /-- `Set.Ici a` in `EuclideanSpace ℝ ι` is lattice-closed. -/
 theorem isLatticeSet_Ici {ι : Type*} (a : EuclideanSpace ℝ ι) : IsLatticeSet (Ici a) :=
   fun _ hx _ hy ↦ ⟨fun i ↦ (hx i).trans (le_max_left _ _), fun i ↦ le_min (hx i) (hy i)⟩
+
 /-- `Set.Iic b` in `EuclideanSpace ℝ ι` is lattice-closed. -/
 theorem isLatticeSet_Iic {ι : Type*} (b : EuclideanSpace ℝ ι) : IsLatticeSet (Iic b) :=
   fun _ hx _ hy ↦ ⟨fun i ↦ max_le (hx i) (hy i), fun i ↦ (min_le_left _ _).trans (hx i)⟩
+
 /-- `ODE.nonnegOrthant ι` is lattice-closed. -/
 theorem isLatticeSet_nonnegOrthant (ι : Type*) : IsLatticeSet (nonnegOrthant ι) :=
   isLatticeSet_Ici 0
+
 /-- Binary intersections preserve `ODE.IsLatticeSet`. -/
 theorem IsLatticeSet.inter {ι : Type*} {S T : Set (EuclideanSpace ℝ ι)}
     (hS : IsLatticeSet S) (hT : IsLatticeSet T) : IsLatticeSet (S ∩ T) :=
   fun x hx y hy ↦ ⟨⟨(hS x hx.1 y hy.1).1, (hT x hx.2 y hy.2).1⟩,
     ⟨(hS x hx.1 y hy.1).2, (hT x hx.2 y hy.2).2⟩⟩
+
 /-- Indexed intersections preserve `ODE.IsLatticeSet`. -/
 theorem isLatticeSet_iInter {ι α : Type*} {S : α → Set (EuclideanSpace ℝ ι)}
     (hS : ∀ a, IsLatticeSet (S a)) : IsLatticeSet (⋂ a, S a) :=
   fun x hx y hy ↦
     ⟨mem_iInter.mpr fun a ↦ (hS a x (mem_iInter.mp hx a) y (mem_iInter.mp hy a)).1,
      mem_iInter.mpr fun a ↦ (hS a x (mem_iInter.mp hx a) y (mem_iInter.mp hy a)).2⟩
+
 /-- Arbitrary intersections preserve `ODE.IsLatticeSet`. -/
 theorem isLatticeSet_sInter {ι : Type*} {ℱ : Set (Set (EuclideanSpace ℝ ι))}
     (hℱ : ∀ S ∈ ℱ, IsLatticeSet S) : IsLatticeSet (⋂₀ ℱ) :=
   fun x hx y hy ↦ ⟨fun S hS ↦ (hℱ S hS x (hx S hS) y (hy S hS)).1,
     fun S hS ↦ (hℱ S hS x (hx S hS) y (hy S hS)).2⟩
+
 private lemma linearDiff_sup_ge {a c : ℝ} (ha : 0 ≤ a) (x₁ x₂ y₁ y₂ : ℝ) :
     min (a * x₁ - c * y₁) (a * x₂ - c * y₂) ≤ a * max x₁ x₂ - c * max y₁ y₂ := by
   rcases le_total y₁ y₂ with hle | hge
@@ -173,6 +199,7 @@ private lemma linearDiff_sup_ge {a c : ℝ} (ha : 0 ≤ a) (x₁ x₂ y₁ y₂ 
       (sub_le_sub_right (mul_le_mul_of_nonneg_left (le_max_right _ _) ha) _)
   · rw [max_eq_left hge]; exact (min_le_left _ _).trans
       (sub_le_sub_right (mul_le_mul_of_nonneg_left (le_max_left _ _) ha) _)
+
 private lemma linearDiff_inf_ge {a c : ℝ} (hc : 0 ≤ c) (x₁ x₂ y₁ y₂ : ℝ) :
     min (a * x₁ - c * y₁) (a * x₂ - c * y₂) ≤ a * min x₁ x₂ - c * min y₁ y₂ := by
   rcases le_total x₁ x₂ with hle | hge
@@ -180,6 +207,7 @@ private lemma linearDiff_inf_ge {a c : ℝ} (hc : 0 ≤ c) (x₁ x₂ y₁ y₂ 
       (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_left _ _) hc) _)
   · rw [min_eq_right hge]; exact (min_le_right _ _).trans
       (sub_le_sub_left (mul_le_mul_of_nonneg_left (min_le_right _ _) hc) _)
+
 /-- Open linear-difference regions with `0 ≤ a k`, `0 ≤ c k` are lattice-closed. -/
 theorem isLatticeSet_linearDiff_lt {ι κ : Type*} {a b c : κ → ℝ} {src tgt : κ → ι}
     (ha : ∀ k, 0 ≤ a k) (hc : ∀ k, 0 ≤ c k) :
@@ -187,6 +215,7 @@ theorem isLatticeSet_linearDiff_lt {ι κ : Type*} {a b c : κ → ℝ} {src tgt
   fun _ hx _ hy ↦
     ⟨fun k ↦ (lt_min (hx k) (hy k)).trans_le (linearDiff_sup_ge (ha k) _ _ _ _),
      fun k ↦ (lt_min (hx k) (hy k)).trans_le (linearDiff_inf_ge (hc k) _ _ _ _)⟩
+
 /-- Closed linear-difference regions with `0 ≤ a k`, `0 ≤ c k` are lattice-closed. -/
 theorem isLatticeSet_linearDiff_le {ι κ : Type*} {a b c : κ → ℝ} {src tgt : κ → ι}
     (ha : ∀ k, 0 ≤ a k) (hc : ∀ k, 0 ≤ c k) :
@@ -194,6 +223,7 @@ theorem isLatticeSet_linearDiff_le {ι κ : Type*} {a b c : κ → ℝ} {src tgt
   fun _ hx _ hy ↦
     ⟨fun k ↦ (le_min (hx k) (hy k)).trans (linearDiff_sup_ge (ha k) _ _ _ _),
      fun k ↦ (le_min (hx k) (hy k)).trans (linearDiff_inf_ge (hc k) _ _ _ _)⟩
+
 /-- Topological interior preserves `ODE.IsLatticeSet`. -/
 theorem IsLatticeSet.interior {ι : Type*} [Finite ι] {S : Set (EuclideanSpace ℝ ι)}
     (hS : IsLatticeSet S) : IsLatticeSet (interior S) := by
@@ -238,17 +268,20 @@ noncomputable def stateJacobian {ι κ μ : Type*} [DecidableEq ι]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ g y u d) x (EuclideanSpace.single j 1) i
+
 /-- Defining equality for `ODE.stateJacobian`. -/
 theorem stateJacobian_def {ι κ μ : Type*} [DecidableEq ι]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) :
     stateJacobian g x u d =
       Matrix.of fun i j ↦ fderiv ℝ (fun y ↦ g y u d) x (EuclideanSpace.single j 1) i := rfl
+
 /-- Entrywise evaluation formula for `ODE.stateJacobian`. -/
 @[simp, grind =] theorem stateJacobian_apply {ι κ μ : Type*} [DecidableEq ι]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) (i j : ι) :
     stateJacobian g x u d i j = fderiv ℝ (fun y ↦ g y u d) x (EuclideanSpace.single j 1) i := rfl
+
 /-- Evaluating `ODE.stateJacobian` from a `HasFDerivAt` witness for `y ↦ g y u d`. -/
 theorem stateJacobian_apply_eq_of_hasFDerivAt {ι κ μ : Type*} [Finite ι] [DecidableEq ι]
     {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι}
@@ -258,6 +291,7 @@ theorem stateJacobian_apply_eq_of_hasFDerivAt {ι κ μ : Type*} [Finite ι] [De
     stateJacobian g x u d i j = L (EuclideanSpace.single j 1) i := by
   have := Fintype.ofFinite ι
   rw [stateJacobian_apply, hL.fderiv]
+
 /-- Matrix-vector expansion of the state Fréchet derivative along `ODE.stateJacobian`. -/
 theorem hasFDerivAt_state_apply_eq_sum {ι κ μ : Type*} [Fintype ι] [DecidableEq ι]
     {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι}
@@ -273,22 +307,26 @@ theorem hasFDerivAt_state_apply_eq_sum {ι κ μ : Type*} [Fintype ι] [Decidabl
     rw [WithLp.ofLp_sum, Finset.sum_apply]
   rw [hsum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [PiLp.smul_apply, smul_eq_mul, mul_comm, stateJacobian_apply_eq_of_hasFDerivAt hL i j]
+
 /-- The **input Jacobian matrix** `∂g/∂d(x, u, d)` of `g : E_x → E_u → E_d → E_x`. -/
 noncomputable def inputJacobian {ι κ μ : Type*} [DecidableEq κ]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) : Matrix ι κ ℝ :=
   Matrix.of fun i k ↦ fderiv ℝ (fun w ↦ g x u w) d (EuclideanSpace.single k 1) i
+
 /-- Defining equality for `ODE.inputJacobian`. -/
 theorem inputJacobian_def {ι κ μ : Type*} [DecidableEq κ]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) :
     inputJacobian g x u d =
       Matrix.of fun i k ↦ fderiv ℝ (fun w ↦ g x u w) d (EuclideanSpace.single k 1) i := rfl
+
 /-- Entrywise evaluation formula for `ODE.inputJacobian`. -/
 @[simp, grind =] theorem inputJacobian_apply {ι κ μ : Type*} [DecidableEq κ]
     (g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι)
     (x : EuclideanSpace ℝ ι) (u : EuclideanSpace ℝ μ) (d : EuclideanSpace ℝ κ) (i : ι) (k : κ) :
     inputJacobian g x u d i k = fderiv ℝ (fun w ↦ g x u w) d (EuclideanSpace.single k 1) i := rfl
+
 /-- Evaluating `ODE.inputJacobian` from a `HasFDerivAt` witness for `w ↦ g x u w`. -/
 theorem inputJacobian_apply_eq_of_hasFDerivAt {ι κ μ : Type*} [Finite ι] [Finite κ] [DecidableEq κ]
     {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι}
@@ -299,6 +337,7 @@ theorem inputJacobian_apply_eq_of_hasFDerivAt {ι κ μ : Type*} [Finite ι] [Fi
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
   rw [inputJacobian_apply, hM.fderiv]
+
 /-- Matrix-vector expansion of the input Fréchet derivative along `ODE.inputJacobian`. -/
 theorem hasFDerivAt_input_apply_eq_sum {ι κ μ : Type*} [Finite ι] [Fintype κ] [DecidableEq κ]
     {g : EuclideanSpace ℝ ι → EuclideanSpace ℝ μ → EuclideanSpace ℝ κ → EuclideanSpace ℝ ι}
@@ -314,6 +353,7 @@ theorem hasFDerivAt_input_apply_eq_sum {ι κ μ : Type*} [Finite ι] [Fintype �
     rw [WithLp.ofLp_sum, Finset.sum_apply]
   rw [hsum]; refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [PiLp.smul_apply, smul_eq_mul, mul_comm, inputJacobian_apply_eq_of_hasFDerivAt hM i k]
+
 /-- Combined Jacobian expansion of the joint state-input Fréchet derivative `D_{(x, d)} g`. -/
 theorem hasFDerivAt_state_input_apply_eq_sum {ι κ μ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ]

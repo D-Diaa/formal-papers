@@ -183,38 +183,51 @@ variable {G : SimpleGraph V} {n : ℕ} {u v : V} {N₁ N₂ : Set V}
 
 /-- Extracted adjacency `G.Adj u v`. -/
 theorem adj (h : G.IsSlaterLineSplit n u v N₁ N₂) : G.Adj u v := h.1
+
 /-- Extracted disjointness `Disjoint N₁ N₂`. -/
 theorem disjoint (h : G.IsSlaterLineSplit n u v N₁ N₂) : Disjoint N₁ N₂ := h.2.1
+
 /-- Extracted union partition `N₁ ∪ N₂ = G.neighborSet u \ {v}`. -/
 theorem union_eq (h : G.IsSlaterLineSplit n u v N₁ N₂) : N₁ ∪ N₂ = G.neighborSet u \ {v} := h.2.2.1
+
 /-- Left size bound `n ≤ N₁.ncard + 2`. -/
 theorem le_ncard_left_add_two (h : G.IsSlaterLineSplit n u v N₁ N₂) : n ≤ N₁.ncard + 2 := h.2.2.2.1
+
 /-- Right size bound `n ≤ N₂.ncard + 2`. -/
 theorem le_ncard_right_add_two (h : G.IsSlaterLineSplit n u v N₁ N₂) : n ≤ N₂.ncard + 2 :=
   h.2.2.2.2
+
 /-- Left size bound `n - 2 ≤ N₁.ncard`. -/
 theorem sub_two_le_ncard_left (h : G.IsSlaterLineSplit n u v N₁ N₂) : n - 2 ≤ N₁.ncard := by
   have := h.le_ncard_left_add_two; omega
+
 /-- Right size bound `n - 2 ≤ N₂.ncard`. -/
 theorem sub_two_le_ncard_right (h : G.IsSlaterLineSplit n u v N₁ N₂) : n - 2 ≤ N₂.ncard := by
   have := h.le_ncard_right_add_two; omega
+
 /-- Distinctness `u ≠ v`. -/
 theorem ne (h : G.IsSlaterLineSplit n u v N₁ N₂) : u ≠ v := G.ne_of_adj h.adj
+
 /-- Inclusion `N₁ ⊆ G.neighborSet u \ {v}`. -/
 theorem left_subset_neighborSet_diff (h : G.IsSlaterLineSplit n u v N₁ N₂) :
     N₁ ⊆ G.neighborSet u \ {v} := h.union_eq ▸ Set.subset_union_left
+
 /-- Inclusion `N₂ ⊆ G.neighborSet u \ {v}`. -/
 theorem right_subset_neighborSet_diff (h : G.IsSlaterLineSplit n u v N₁ N₂) :
     N₂ ⊆ G.neighborSet u \ {v} := h.union_eq ▸ Set.subset_union_right
+
 /-- Non-membership `u ∉ N₁`. -/
 theorem notMem_left_u (h : G.IsSlaterLineSplit n u v N₁ N₂) : u ∉ N₁ := fun hu ↦
   G.loopless.irrefl u (h.left_subset_neighborSet_diff hu).1
+
 /-- Non-membership `v ∉ N₁`. -/
 theorem notMem_left_v (h : G.IsSlaterLineSplit n u v N₁ N₂) : v ∉ N₁ := fun hv ↦
   (h.left_subset_neighborSet_diff hv).2 rfl
+
 /-- Non-membership `u ∉ N₂`. -/
 theorem notMem_right_u (h : G.IsSlaterLineSplit n u v N₁ N₂) : u ∉ N₂ := fun hu ↦
   G.loopless.irrefl u (h.right_subset_neighborSet_diff hu).1
+
 /-- Non-membership `v ∉ N₂`. -/
 theorem notMem_right_v (h : G.IsSlaterLineSplit n u v N₁ N₂) : v ∉ N₂ := fun hv ↦
   (h.right_subset_neighborSet_diff hv).2 rfl
@@ -613,15 +626,19 @@ variable {V E : Type*}
 /-- Characteristic vector `E → ZMod 2` of a subset `X : Set E`. -/
 def slaterIndicatorVec (X : Set E) [DecidablePred (· ∈ X)] : E → ZMod 2 :=
   fun j ↦ if j ∈ X then 1 else 0
+
 /-- Unfolded definition of `SimpleGraph.slaterIndicatorVec`. -/
 lemma slaterIndicatorVec_def (X : Set E) [DecidablePred (· ∈ X)] :
     slaterIndicatorVec X = fun j ↦ if j ∈ X then 1 else 0 := rfl
+
 /-- Entrywise evaluation of `SimpleGraph.slaterIndicatorVec`. -/
 @[simp, grind =] theorem slaterIndicatorVec_apply (X : Set E) [DecidablePred (· ∈ X)] (j : E) :
     slaterIndicatorVec X j = if j ∈ X then 1 else 0 := rfl
+
 /-- Evaluation of `slaterIndicatorVec` on `j ∈ X`. -/
 theorem slaterIndicatorVec_of_mem {X : Set E} [DecidablePred (· ∈ X)] {j : E} (hj : j ∈ X) :
     slaterIndicatorVec X j = 1 := by simp [hj]
+
 /-- Evaluation of `slaterIndicatorVec` on `j ∉ X`. -/
 theorem slaterIndicatorVec_of_notMem {X : Set E} [DecidablePred (· ∈ X)] {j : E} (hj : j ∉ X) :
     slaterIndicatorVec X j = 0 := by simp [hj]
@@ -653,33 +670,42 @@ variable (A : Matrix V E (ZMod 2)) (u v : V) (X : Set E) [DecidableEq V] [Decida
 /-- Top-row entry of `slaterIncidenceMatrix` on an original edge. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_none_inl (j : E) :
     slaterIncidenceMatrix A u v X none (Sum.inl j) = slaterIndicatorVec X j := rfl
+
 /-- Top-row entry of `slaterIncidenceMatrix` on column `a`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_none_inr_zero :
     slaterIncidenceMatrix A u v X none (Sum.inr 0) = 1 := rfl
+
 /-- Top-row entry of `slaterIncidenceMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_none_inr_one :
     slaterIncidenceMatrix A u v X none (Sum.inr 1) = 0 := by simp [slaterIncidenceMatrix_apply]
+
 /-- Row-`some u` entry of `slaterIncidenceMatrix` on an original edge. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_u_inl (j : E) :
     slaterIncidenceMatrix A u v X (some u) (Sum.inl j) = A u j + slaterIndicatorVec X j := by
   simp [slaterIncidenceMatrix_apply]
+
 /-- Row-`some w` (`w ≠ u`) entry of `slaterIncidenceMatrix` on an original edge. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_inl_of_ne {w : V} (hwu : w ≠ u) (j : E) :
     slaterIncidenceMatrix A u v X (some w) (Sum.inl j) = A w j := by
   simp [slaterIncidenceMatrix_apply, hwu]
+
 /-- Row-`some u` entry of `slaterIncidenceMatrix` on column `a`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_u_inr_zero :
     slaterIncidenceMatrix A u v X (some u) (Sum.inr 0) = 1 := by simp [slaterIncidenceMatrix_apply]
+
 /-- Row-`some w` (`w ≠ u`) entry of `slaterIncidenceMatrix` on column `a`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_inr_zero_of_ne {w : V} (hwu : w ≠ u) :
     slaterIncidenceMatrix A u v X (some w) (Sum.inr 0) = 0 := by
   simp [slaterIncidenceMatrix_apply, hwu]
+
 /-- Row-`some u` entry of `slaterIncidenceMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_u_inr_one :
     slaterIncidenceMatrix A u v X (some u) (Sum.inr 1) = 1 := by simp [slaterIncidenceMatrix_apply]
+
 /-- Row-`some v` entry of `slaterIncidenceMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_v_inr_one :
     slaterIncidenceMatrix A u v X (some v) (Sum.inr 1) = 1 := by simp [slaterIncidenceMatrix_apply]
+
 /-- Row-`some w` (`w ≠ u, v`) entry of `slaterIncidenceMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterIncidenceMatrix_some_inr_one_of_ne {w : V} (hwu : w ≠ u)
     (hwv : w ≠ v) : slaterIncidenceMatrix A u v X (some w) (Sum.inr 1) = 0 := by
@@ -712,19 +738,24 @@ variable (A : Matrix V E (ZMod 2)) (e : E) (X : Set E) [DecidablePred (· ∈ X)
 /-- Top-row entry of `slaterSplitMatrix` on an original edge. -/
 @[simp, grind =] theorem slaterSplitMatrix_none_inl (j : E) :
     slaterSplitMatrix A e X none (Sum.inl j) = slaterIndicatorVec X j := rfl
+
 /-- Top-row entry of `slaterSplitMatrix` on column `a`. -/
 @[simp, grind =] theorem slaterSplitMatrix_none_inr_zero :
     slaterSplitMatrix A e X none (Sum.inr 0) = 1 := rfl
+
 /-- Top-row entry of `slaterSplitMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterSplitMatrix_none_inr_one :
     slaterSplitMatrix A e X none (Sum.inr 1) = 1 + slaterIndicatorVec X e := by
   simp [slaterSplitMatrix_apply]
+
 /-- Lower-block entry of `slaterSplitMatrix` on an original edge. -/
 @[simp, grind =] theorem slaterSplitMatrix_some_inl (w : V) (j : E) :
     slaterSplitMatrix A e X (some w) (Sum.inl j) = A w j := rfl
+
 /-- Lower-block entry of `slaterSplitMatrix` on column `a`. -/
 @[simp, grind =] theorem slaterSplitMatrix_some_inr_zero (w : V) :
     slaterSplitMatrix A e X (some w) (Sum.inr 0) = 0 := rfl
+
 /-- Lower-block entry of `slaterSplitMatrix` on column `γ`. -/
 @[simp, grind =] theorem slaterSplitMatrix_some_inr_one (w : V) :
     slaterSplitMatrix A e X (some w) (Sum.inr 1) = A w e := by simp [slaterSplitMatrix_apply]

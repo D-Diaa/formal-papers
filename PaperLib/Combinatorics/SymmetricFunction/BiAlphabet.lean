@@ -60,18 +60,21 @@ abbrev BiSym := SymmetricFunction R ⊗[R] SymmetricFunction R
 /-- First-alphabet embedding $f \mapsto f[X] = f \otimes 1$ into `BiSym R`. -/
 noncomputable def inlX : SymmetricFunction R →ₐ[R] BiSym R :=
   Algebra.TensorProduct.includeLeft
+
 /-- Definitional expansion of `inlX`. -/
 theorem inlX_def : inlX R = Algebra.TensorProduct.includeLeft := (rfl)
 
 /-- Second-alphabet embedding $f \mapsto f[Y] = 1 \otimes f$ into `BiSym R`. -/
 noncomputable def inrY : SymmetricFunction R →ₐ[R] BiSym R :=
   Algebra.TensorProduct.includeRight
+
 /-- Definitional expansion of `inrY`. -/
 theorem inrY_def : inrY R = Algebra.TensorProduct.includeRight := (rfl)
 
 /-- Alphabet-sum substitution $f \mapsto f[X + Y] = \Delta(f)$ into `BiSym R`. -/
 noncomputable def addXY : SymmetricFunction R →ₐ[R] BiSym R :=
   Bialgebra.comulAlgHom R (SymmetricFunction R)
+
 /-- Definitional expansion of `addXY` as the bialgebra comultiplication. -/
 theorem addXY_def : addXY R = Bialgebra.comulAlgHom R (SymmetricFunction R) := (rfl)
 
@@ -80,6 +83,7 @@ $f \mapsto f[X]$ on the left tensor factor of $\Delta(f)$ and $g \mapsto g[X + Y
 noncomputable def twoXAddY : SymmetricFunction R →ₐ[R] BiSym R :=
   (Algebra.TensorProduct.productMap (inlX R) (addXY R)).comp
     (Bialgebra.comulAlgHom R (SymmetricFunction R))
+
 /-- Definitional expansion of `twoXAddY`. -/
 theorem twoXAddY_def :
     twoXAddY R = (Algebra.TensorProduct.productMap (inlX R) (addXY R)).comp
@@ -89,6 +93,7 @@ theorem twoXAddY_def :
 `SymmetricFunction R`. -/
 noncomputable def evalYEqX : BiSym R →ₐ[R] SymmetricFunction R :=
   Algebra.TensorProduct.lmul' R
+
 /-- Definitional expansion of `evalYEqX` as `Algebra.TensorProduct.lmul' R`. -/
 theorem evalYEqX_def : evalYEqX R = Algebra.TensorProduct.lmul' R := (rfl)
 
@@ -96,11 +101,14 @@ variable {R}
 
 /-- Explicit tensor form of `inlX`: `inlX R f = f ⊗ₜ[R] 1`. -/
 theorem inlX_apply (f : SymmetricFunction R) : inlX R f = f ⊗ₜ[R] 1 := (rfl)
+
 /-- Explicit tensor form of `inrY`: `inrY R f = 1 ⊗ₜ[R] f`. -/
 theorem inrY_apply (f : SymmetricFunction R) : inrY R f = 1 ⊗ₜ[R] f := (rfl)
+
 /-- Product of first- and second-alphabet embeddings: `inlX R f * inrY R g = f ⊗ₜ[R] g`. -/
 theorem inlX_mul_inrY (f g : SymmetricFunction R) : inlX R f * inrY R g = f ⊗ₜ[R] g := by
   rw [inlX_apply, inrY_apply, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+
 /-- Commuted product of embeddings: `inrY R g * inlX R f = f ⊗ₜ[R] g`. -/
 theorem inrY_mul_inlX (g f : SymmetricFunction R) : inrY R g * inlX R f = f ⊗ₜ[R] g := by
   rw [mul_comm, inlX_mul_inrY]
@@ -112,6 +120,7 @@ theorem inrY_mul_inlX (g f : SymmetricFunction R) : inrY R g * inlX R f = f ⊗�
         (DirectSum.of _ p.1 (stableHsymm R p.1) : SymmetricFunction R) ⊗ₜ[R]
           DirectSum.of _ p.2 (stableHsymm R p.2) := by
   rw [addXY_def, Bialgebra.comulAlgHom_apply, comul_of_stableHsymm]
+
 /-- `addXY` on $e_n$: $e_n[X + Y] = \sum_{i + j = n} e_i[X] \otimes e_j[Y]$. -/
 @[simp, grind =] theorem addXY_of_stableEsymm (n : ℕ) :
     addXY R (DirectSum.of _ n (stableEsymm R n)) =
@@ -119,6 +128,7 @@ theorem inrY_mul_inlX (g f : SymmetricFunction R) : inrY R g * inlX R f = f ⊗�
         (DirectSum.of _ p.1 (stableEsymm R p.1) : SymmetricFunction R) ⊗ₜ[R]
           DirectSum.of _ p.2 (stableEsymm R p.2) := by
   rw [addXY_def, Bialgebra.comulAlgHom_apply, comul_of_stableEsymm]
+
 /-- `addXY` on $s_\lambda$:
 $s_\lambda[X + Y] = \sum_{\mu \subseteq \lambda} s_\mu \otimes s_{\lambda/\mu}$. -/
 @[simp, grind =] theorem addXY_of_stableSchur {n : ℕ} (lam : n.Partition) :
@@ -128,6 +138,7 @@ $s_\lambda[X + Y] = \sum_{\mu \subseteq \lambda} s_\mu \otimes s_{\lambda/\mu}$.
           DirectSum.of _ ((ofPartition lam).card - mu.card)
             (stableSkewSchur R mu (ofPartition lam)) := by
   rw [addXY_def, Bialgebra.comulAlgHom_apply, comul_of_stableSchur]
+
 /-- `addXY` on power sums $p_n$ ($n \ne 0$): $p_n[X + Y] = p_n \otimes 1 + 1 \otimes p_n$. -/
 @[simp, grind =] theorem addXY_of_stablePsum {n : ℕ} (hn : n ≠ 0) :
     addXY R (DirectSum.of _ n (stablePsum R hn)) =
@@ -147,6 +158,7 @@ $h_n[2X + Y] = \sum_{i + j = n} h_i[X] \cdot (\sum_{a + b = j} h_a[X] \otimes h_
   rw [twoXAddY_def, AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, comul_of_stableHsymm, map_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by
     rw [Algebra.TensorProduct.productMap_apply_tmul, addXY_of_stableHsymm]
+
 /-- `twoXAddY` on $e_n$:
 $e_n[2X + Y] = \sum_{i + j = n} e_i[X] \cdot (\sum_{a + b = j} e_a[X] \otimes e_b[Y])$. -/
 @[simp, grind =] theorem twoXAddY_of_stableEsymm (n : ℕ) :
@@ -159,6 +171,7 @@ $e_n[2X + Y] = \sum_{i + j = n} e_i[X] \cdot (\sum_{a + b = j} e_a[X] \otimes e_
   rw [twoXAddY_def, AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, comul_of_stableEsymm, map_sum]
   exact Finset.sum_congr rfl fun p _ ↦ by
     rw [Algebra.TensorProduct.productMap_apply_tmul, addXY_of_stableEsymm]
+
 /-- `twoXAddY` on $s_\lambda$: expands $s_\lambda[2X + Y]$ over $\mu \subseteq \lambda$. -/
 @[simp, grind =] theorem twoXAddY_of_stableSchur {n : ℕ} (lam : n.Partition) :
     twoXAddY R (DirectSum.of _ n (stableSchur R lam)) =
@@ -168,6 +181,7 @@ $e_n[2X + Y] = \sum_{i + j = n} e_i[X] \cdot (\sum_{a + b = j} e_a[X] \otimes e_
             (stableSkewSchur R mu (ofPartition lam))) := by
   rw [twoXAddY_def, AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, comul_of_stableSchur, map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Algebra.TensorProduct.productMap_apply_tmul _ _ _ _
+
 /-- `twoXAddY` on power sums $p_n$ ($n \ne 0$): $p_n[2X + Y] = 2 p_n[X] + p_n[Y]$. -/
 @[simp, grind =] theorem twoXAddY_of_stablePsum {n : ℕ} (hn : n ≠ 0) :
     twoXAddY R (DirectSum.of _ n (stablePsum R hn)) =
@@ -181,14 +195,18 @@ $e_n[2X + Y] = \sum_{i + j = n} e_i[X] \cdot (\sum_{a + b = j} e_a[X] \otimes e_
 /-- `evalYEqX` multiplies pure tensors: `evalYEqX R (f ⊗ₜ g) = f * g`. -/
 @[simp, grind =] theorem evalYEqX_tmul (f g : SymmetricFunction R) :
     evalYEqX R (f ⊗ₜ[R] g) = f * g := (rfl)
+
 /-- Specializing $Y \mapsto X$ fixes `inlX`: `evalYEqX R (inlX R f) = f`. -/
 @[simp, grind =] theorem evalYEqX_inlX (f : SymmetricFunction R) :
     evalYEqX R (inlX R f) = f := by rw [inlX_apply, evalYEqX_tmul, mul_one]
+
 /-- Specializing $Y \mapsto X$ sends `inrY` to the identity: `evalYEqX R (inrY R f) = f`. -/
 @[simp, grind =] theorem evalYEqX_inrY (f : SymmetricFunction R) :
     evalYEqX R (inrY R f) = f := by rw [inrY_apply, evalYEqX_tmul, one_mul]
+
 @[simp, grind =] theorem evalYEqX_comp_inlX :
     (evalYEqX R).comp (inlX R) = AlgHom.id R (SymmetricFunction R) := AlgHom.ext evalYEqX_inlX
+
 @[simp, grind =] theorem evalYEqX_comp_inrY :
     (evalYEqX R).comp (inrY R) = AlgHom.id R (SymmetricFunction R) := AlgHom.ext evalYEqX_inrY
 end BiAlphabetRing
@@ -202,6 +220,7 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 defined by convolution $(\varphi \boxplus \psi)(f) = \mu_A((\varphi \otimes \psi)(\Delta f))$. -/
 noncomputable def plethysmAdd (φ ψ : SymmetricFunction R →ₐ[R] A) : SymmetricFunction R →ₐ[R] A :=
   (Algebra.TensorProduct.productMap φ ψ).comp (Bialgebra.comulAlgHom R (SymmetricFunction R))
+
 /-- Definitional expansion of `plethysmAdd`. -/
 theorem plethysmAdd_def (φ ψ : SymmetricFunction R →ₐ[R] A) :
     plethysmAdd φ ψ =
@@ -213,6 +232,7 @@ defined by precomposing $\psi$ with the Hopf antipode $S$:
 $(\varphi \boxminus \psi) := \varphi \boxplus (\psi \circ S)$. -/
 noncomputable def plethysmSub (φ ψ : SymmetricFunction R →ₐ[R] A) : SymmetricFunction R →ₐ[R] A :=
   plethysmAdd φ (ψ.comp (antipodeAlgEquiv R).toAlgHom)
+
 /-- Definitional expansion of `plethysmSub`. -/
 theorem plethysmSub_def (φ ψ : SymmetricFunction R →ₐ[R] A) :
     plethysmSub φ ψ = plethysmAdd φ (ψ.comp (antipodeAlgEquiv R).toAlgHom) := (rfl)
@@ -227,6 +247,7 @@ $(\varphi \boxplus \psi)(h_n) = \sum_{i + j = n} \varphi(h_i)\psi(h_j)$. -/
   rw [plethysmAdd_def, AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, comul_of_stableHsymm,
     map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Algebra.TensorProduct.productMap_apply_tmul _ _ _ _
+
 /-- Range-sum form of `plethysmAdd_of_stableHsymm`. -/
 theorem plethysmAdd_of_stableHsymm_eq_sum_range (φ ψ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     plethysmAdd φ ψ (DirectSum.of _ n (stableHsymm R n)) =
@@ -245,6 +266,7 @@ $(\varphi \boxplus \psi)(e_n) = \sum_{i + j = n} \varphi(e_i)\psi(e_j)$. -/
   rw [plethysmAdd_def, AlgHom.comp_apply, Bialgebra.comulAlgHom_apply, comul_of_stableEsymm,
     map_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Algebra.TensorProduct.productMap_apply_tmul _ _ _ _
+
 /-- Range-sum form of `plethysmAdd_of_stableEsymm`. -/
 theorem plethysmAdd_of_stableEsymm_eq_sum_range (φ ψ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     plethysmAdd φ ψ (DirectSum.of _ n (stableEsymm R n)) =
@@ -289,6 +311,7 @@ $(\varphi \boxminus \psi)(h_n) = \sum_{i + j = n} (-1)^j \varphi(h_i)\psi(e_j)$.
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   rw [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, ← antipode_eq_antipodeAlgEquiv,
     antipode_of_stableHsymm, map_smul, mul_smul_comm]
+
 /-- Range-sum form of `plethysmSub_of_stableHsymm`. -/
 theorem plethysmSub_of_stableHsymm_eq_sum_range (φ ψ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     plethysmSub φ ψ (DirectSum.of _ n (stableHsymm R n)) =
@@ -387,13 +410,16 @@ theorem addXY_eq_plethysmAdd (R : Type*) [CommRing R] :
   algHom_ext fun r ↦ by
     rw [addXY_of_stableEsymm, plethysmAdd_of_stableEsymm]
     exact Finset.sum_congr rfl fun _ _ ↦ (inlX_mul_inrY _ _).symm
+
 /-- `twoXAddY R` is the plethystic sum `plethysmAdd (inlX R) (addXY R)`. -/
 theorem twoXAddY_eq_plethysmAdd (R : Type*) [CommRing R] :
     twoXAddY R = plethysmAdd (inlX R) (addXY R) := (rfl)
+
 /-- Subtracting $X$ plethystically from $2X + Y$ recovers $X + Y$. -/
 @[simp, grind =] theorem plethysmSub_twoXAddY_inlX (R : Type*) [CommRing R] :
     plethysmSub (twoXAddY R) (inlX R) = addXY R := by
   rw [twoXAddY_eq_plethysmAdd, plethysmAdd_comm, plethysmSub_plethysmAdd_cancel]
+
 /-- Subtracting $Y$ plethystically from $X + Y$ recovers $X$. -/
 @[simp, grind =] theorem plethysmSub_addXY_inrY (R : Type*) [CommRing R] :
     plethysmSub (addXY R) (inrY R) = inlX R := by
@@ -442,12 +468,14 @@ variable (R)
 $t^n f[X]$. -/
 noncomputable def scaleX : SymmetricFunction R →ₐ[R] Polynomial (BiSym R) :=
   scaleAlgHom (inlX R)
+
 /-- Definitional expansion of `scaleX`. -/
 theorem scaleX_def : scaleX R = scaleAlgHom (inlX R) := (rfl)
 
 /-- **Polynomial plethysm $h_n[(t - 1)X]$** in `(BiSym R)[t]`. -/
 noncomputable def hSubOneX (n : ℕ) : Polynomial (BiSym R) :=
   plethysmSub (scaleX R) (Polynomial.CAlgHom.comp (inlX R)) (DirectSum.of _ n (stableHsymm R n))
+
 /-- Definitional expansion of `hSubOneX`. -/
 theorem hSubOneX_def (n : ℕ) :
     hSubOneX R n =
@@ -457,6 +485,7 @@ theorem hSubOneX_def (n : ℕ) :
 /-- **Polynomial plethysm $h_n[(t - 1)X - Y]$** in `(BiSym R)[t]`. -/
 noncomputable def hSubOneXSubY (n : ℕ) : Polynomial (BiSym R) :=
   plethysmSub (scaleX R) (Polynomial.CAlgHom.comp (addXY R)) (DirectSum.of _ n (stableHsymm R n))
+
 /-- Definitional expansion of `hSubOneXSubY`. -/
 theorem hSubOneXSubY_def (n : ℕ) :
     hSubOneXSubY R n =
@@ -468,6 +497,7 @@ variable {R}
 @[simp, grind =] theorem scaleX_of (n : ℕ) (f : stableSymmetricSubmodule R n) :
     scaleX R (DirectSum.of _ n f) = Polynomial.monomial n (inlX R (DirectSum.of _ n f)) :=
   scaleAlgHom_of (inlX R) n f
+
 /-- `scaleX` on $h_n$: `scaleX R (h_n) = t^n h_n[X]`. -/
 theorem scaleX_of_stableHsymm (n : ℕ) :
     scaleX R (DirectSum.of _ n (stableHsymm R n)) =
@@ -521,9 +551,11 @@ variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 /-- Complete homogeneous generating series $H_\varphi(z) = \sum_{n \ge 0} \varphi(h_n) z^n$. -/
 noncomputable def seriesH (φ : SymmetricFunction R →ₐ[R] A) : PowerSeries A :=
   PowerSeries.mk fun n ↦ φ (DirectSum.of _ n (stableHsymm R n))
+
 /-- Formal elementary generating series $E_\varphi(z) = \sum_{n \ge 0} \varphi(e_n) z^n$. -/
 noncomputable def seriesE (φ : SymmetricFunction R →ₐ[R] A) : PowerSeries A :=
   PowerSeries.mk fun n ↦ φ (DirectSum.of _ n (stableEsymm R n))
+
 /-- Signed formal elementary generating series
 $E_\varphi(-z) = \sum_{n \ge 0} (-1)^n \varphi(e_n) z^n$. -/
 noncomputable def seriesNegE (φ : SymmetricFunction R →ₐ[R] A) : PowerSeries A :=
@@ -532,6 +564,7 @@ noncomputable def seriesNegE (φ : SymmetricFunction R →ₐ[R] A) : PowerSerie
 @[simp, grind =] theorem coeff_seriesH (φ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     PowerSeries.coeff n (seriesH φ) = φ (DirectSum.of _ n (stableHsymm R n)) :=
   PowerSeries.coeff_mk n _
+
 @[simp, grind =] theorem constantCoeff_seriesH (φ : SymmetricFunction R →ₐ[R] A) :
     PowerSeries.constantCoeff (seriesH φ) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_seriesH, stableHsymm_zero,
@@ -540,6 +573,7 @@ noncomputable def seriesNegE (φ : SymmetricFunction R →ₐ[R] A) : PowerSerie
 @[simp, grind =] theorem coeff_seriesE (φ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     PowerSeries.coeff n (seriesE φ) = φ (DirectSum.of _ n (stableEsymm R n)) :=
   PowerSeries.coeff_mk n _
+
 @[simp, grind =] theorem constantCoeff_seriesE (φ : SymmetricFunction R →ₐ[R] A) :
     PowerSeries.constantCoeff (seriesE φ) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_seriesE, stableEsymm_zero,
@@ -548,6 +582,7 @@ noncomputable def seriesNegE (φ : SymmetricFunction R →ₐ[R] A) : PowerSerie
 @[simp, grind =] theorem coeff_seriesNegE (φ : SymmetricFunction R →ₐ[R] A) (n : ℕ) :
     PowerSeries.coeff n (seriesNegE φ) = (-1 : A) ^ n * φ (DirectSum.of _ n (stableEsymm R n)) :=
   PowerSeries.coeff_mk n _
+
 @[simp, grind =] theorem constantCoeff_seriesNegE (φ : SymmetricFunction R →ₐ[R] A) :
     PowerSeries.constantCoeff (seriesNegE φ) = 1 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_seriesNegE, pow_zero, one_mul,
@@ -601,6 +636,7 @@ theorem seriesNegE_plethysmAdd (φ ψ : SymmetricFunction R →ₐ[R] A) :
 /-- `seriesH φ` is a unit in `PowerSeries A` (with inverse `seriesNegE φ`). -/
 theorem isUnit_seriesH (φ : SymmetricFunction R →ₐ[R] A) : IsUnit (seriesH φ) :=
   IsUnit.of_mul_eq_one (seriesNegE φ) (seriesH_mul_seriesNegE φ)
+
 /-- `seriesNegE φ` is a unit in `PowerSeries A` (with inverse `seriesH φ`). -/
 theorem isUnit_seriesNegE (φ : SymmetricFunction R →ₐ[R] A) : IsUnit (seriesNegE φ) :=
   IsUnit.of_mul_eq_one (seriesH φ) (seriesNegE_mul_seriesH φ)
@@ -610,18 +646,22 @@ end GeneratingSeries
 theorem seriesH_addXY (R : Type*) [CommRing R] :
     seriesH (addXY R) = seriesH (inlX R) * seriesH (inrY R) := by
   rw [addXY_eq_plethysmAdd, seriesH_plethysmAdd]
+
 /-- Alphabet-sum factorization $E[X + Y](z) = E[X](z) E[Y](z)$ in `(BiSym R)⟦z⟧`. -/
 theorem seriesE_addXY (R : Type*) [CommRing R] :
     seriesE (addXY R) = seriesE (inlX R) * seriesE (inrY R) := by
   rw [addXY_eq_plethysmAdd, seriesE_plethysmAdd]
+
 /-- Signed alphabet-sum factorization $E[X + Y](-z) = E[X](-z) E[Y](-z)$ in `(BiSym R)⟦z⟧`. -/
 theorem seriesNegE_addXY (R : Type*) [CommRing R] :
     seriesNegE (addXY R) = seriesNegE (inlX R) * seriesNegE (inrY R) := by
   rw [addXY_eq_plethysmAdd, seriesNegE_plethysmAdd]
+
 /-- Iterated factorization $H[2X + Y](z) = H[X + Y](z) H[X](z)$ in `(BiSym R)⟦z⟧`. -/
 theorem seriesH_twoXAddY (R : Type*) [CommRing R] :
     seriesH (twoXAddY R) = seriesH (addXY R) * seriesH (inlX R) := by
   rw [twoXAddY_eq_plethysmAdd, plethysmAdd_comm, seriesH_plethysmAdd]
+
 /-- Iterated signed factorization $E[2X + Y](-z) = E[X + Y](-z) E[X](-z)$ in `(BiSym R)⟦z⟧`. -/
 theorem seriesNegE_twoXAddY (R : Type*) [CommRing R] :
     seriesNegE (twoXAddY R) = seriesNegE (addXY R) * seriesNegE (inlX R) := by
@@ -641,6 +681,7 @@ $s_\lambda[X] s_\mu[Y] := s_\lambda \otimes s_\mu \in \Lambda_R \otimes_R \Lambd
 noncomputable def biSchur {a b : ℕ} (lam : a.Partition) (mu : b.Partition) : BiSym R :=
   (DirectSum.of _ a (stableSchur R lam) : SymmetricFunction R) ⊗ₜ[R]
     DirectSum.of _ b (stableSchur R mu)
+
 /-- Definitional expansion of `biSchur`. -/
 theorem biSchur_def {a b : ℕ} (lam : a.Partition) (mu : b.Partition) :
     biSchur R lam mu =
@@ -656,6 +697,7 @@ noncomputable def biSchurBasis :
 element of `BiSym R`. -/
 noncomputable def biSchurCoeff {a b : ℕ} (lam : a.Partition) (mu : b.Partition) : BiSym R →ₗ[R] R :=
   Finsupp.lapply (⟨a, lam⟩, ⟨b, mu⟩) ∘ₗ (biSchurBasis R).repr.toLinearMap
+
 /-- Definitional expansion of `biSchurCoeff`. -/
 theorem biSchurCoeff_def {a b : ℕ} (lam : a.Partition) (mu : b.Partition) :
     biSchurCoeff R lam mu =
@@ -699,8 +741,10 @@ coordinates of $f$ and $g$. -/
     LinearEquiv.coe_toLinearMap, Module.Basis.repr_self, Finsupp.single_apply]
   exact if_congr ⟨fun h ↦ ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩,
     fun ⟨h₁, h₂⟩ ↦ Prod.ext h₁ h₂⟩ rfl rfl
+
 theorem biSchurCoeff_biSchur_self {a b : ℕ} (lam : a.Partition) (mu : b.Partition) :
     biSchurCoeff R lam mu (biSchur R lam mu) = 1 := by simp
+
 /-- **Extensionality of `BiSym R` by bi-Schur coordinates**. -/
 theorem ext_biSchurCoeff {f g : BiSym R}
     (h : ∀ {a b : ℕ} (lam : a.Partition) (mu : b.Partition),
@@ -714,10 +758,12 @@ section BiSchurPositivity
 if every bi-Schur coordinate $[s_\lambda[X] s_\mu[Y]]\, f$ is non-negative in $R$. -/
 def IsBiSchurPositive {R : Type*} [CommRing R] [Preorder R] (f : BiSym R) : Prop :=
   ∀ ⦃a b : ℕ⦄ (lam : a.Partition) (mu : b.Partition), 0 ≤ biSchurCoeff R lam mu f
+
 theorem isBiSchurPositive_iff {R : Type*} [CommRing R] [Preorder R] {f : BiSym R} :
     IsBiSchurPositive f ↔
       ∀ ⦃a b : ℕ⦄ (lam : a.Partition) (mu : b.Partition), 0 ≤ biSchurCoeff R lam mu f :=
   Iff.rfl
+
 theorem IsBiSchurPositive.zero {R : Type*} [CommRing R] [Preorder R] :
     IsBiSchurPositive (0 : BiSym R) := fun _ _ lam mu ↦ by rw [map_zero]
 section OrderedRing
@@ -725,12 +771,15 @@ variable {R : Type*} [CommRing R] [PartialOrder R] [IsOrderedRing R]
 theorem IsBiSchurPositive.add {f g : BiSym R} (hf : IsBiSchurPositive f)
     (hg : IsBiSchurPositive g) : IsBiSchurPositive (f + g) := fun _ _ lam mu ↦ by
   rw [map_add]; exact add_nonneg (hf lam mu) (hg lam mu)
+
 theorem IsBiSchurPositive.smul_of_nonneg {c : R} (hc : 0 ≤ c) {f : BiSym R}
     (hf : IsBiSchurPositive f) : IsBiSchurPositive (c • f) := fun _ _ lam mu ↦ by
   rw [map_smul, smul_eq_mul]; exact mul_nonneg hc (hf lam mu)
+
 theorem IsBiSchurPositive.nsmul (n : ℕ) {f : BiSym R} (hf : IsBiSchurPositive f) :
     IsBiSchurPositive (n • f) := fun _ _ lam mu ↦ by
   rw [map_nsmul]; exact nsmul_nonneg (hf lam mu) n
+
 theorem IsBiSchurPositive.sum {ι : Type*} (s : Finset ι) {f : ι → BiSym R}
     (hf : ∀ i ∈ s, IsBiSchurPositive (f i)) : IsBiSchurPositive (∑ i ∈ s, f i) :=
   fun _ _ lam mu ↦ by rw [map_sum]; exact Finset.sum_nonneg fun i hi ↦ hf i hi lam mu

@@ -130,13 +130,18 @@ namespace IsBoundedCommConvexOpSemigroup
 variable {𝒮 : Set (X →L[ℝ] X)}
 
 theorem nonempty (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) : 𝒮.Nonempty := h𝒮.1
+
 theorem convex (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) : Convex ℝ 𝒮 := h𝒮.2.1
+
 theorem mul_mem (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) {S T : X →L[ℝ] X}
     (hS : S ∈ 𝒮) (hT : T ∈ 𝒮) : S.comp T ∈ 𝒮 := h𝒮.2.2.1 S hS T hT
+
 theorem comm (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) {S T : X →L[ℝ] X}
     (hS : S ∈ 𝒮) (hT : T ∈ 𝒮) : S.comp T = T.comp S := h𝒮.2.2.2.1 S hS T hT
+
 theorem bounded (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ S ∈ 𝒮, ‖S‖ ≤ M := h𝒮.2.2.2.2
+
 theorem nonempty_elem (h𝒮 : IsBoundedCommConvexOpSemigroup 𝒮) : Nonempty (OpSemigroupElem 𝒮) :=
   let ⟨S, hS⟩ := h𝒮.nonempty; ⟨⟨S, hS⟩⟩
 

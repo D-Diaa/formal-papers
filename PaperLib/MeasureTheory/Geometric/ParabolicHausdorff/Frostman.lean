@@ -1418,6 +1418,7 @@ theorem exists_parabolicFrostmanMeasure_of_measurableSet {d : ℕ} {α β : ℝ}
       ∀ (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) {c : ℝ}, c ∈ Ioc 0 1 →
         μ (alphaParabolicCylinder d α t c x) ≤ ENNReal.ofReal (C * c ^ (β / max α 1)) :=
   exists_parabolicFrostmanMeasure_of_dim_lt hα hE.analyticSet hdim
+
 /-- Parabolic Frostman's lemma specialized to `0 < α ≤ 1`, giving `c ^ β` cylinder decay. -/
 theorem exists_parabolicFrostmanMeasure_of_le_one {d : ℕ} {α β : ℝ} (hα0 : 0 < α)
     (hα1 : α ≤ 1) {E : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin d)))} (hE : AnalyticSet E)
@@ -1427,6 +1428,7 @@ theorem exists_parabolicFrostmanMeasure_of_le_one {d : ℕ} {α β : ℝ} (hα0 
       ∀ (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) {c : ℝ}, c ∈ Ioc 0 1 →
         μ (alphaParabolicCylinder d α t c x) ≤ ENNReal.ofReal (C * c ^ β) := by
   simpa [max_eq_right hα1] using exists_parabolicFrostmanMeasure_of_dim_lt hα0 hE hdim
+
 /-- Parabolic Frostman's lemma specialized to `1 ≤ α`, giving `c ^ (β / α)` cylinder decay. -/
 theorem exists_parabolicFrostmanMeasure_of_one_le {d : ℕ} {α β : ℝ} (hα : 1 ≤ α)
     {E : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin d)))} (hE : AnalyticSet E)
@@ -1455,6 +1457,7 @@ theorem exists_parabolicFrostmanMeasure_unitSegment_witness :
     rw [(parabolicHausdorffDim_two_unitTimeSegment_witness 1).2]
     exact ENNReal.ofReal_one.symm ▸ by norm_num
   exact exists_parabolicFrostmanMeasure_of_one_le (by norm_num) hK.measurableSet.analyticSet hdim
+
 /-- Negative sharpness witness in `ℝ × ℝ`: no Borel probability measure supported on `{(0, 0)}`
 satisfies a `c ^ (β / 2)` (`β > 0`) parabolic cylinder decay bound. -/
 theorem not_exists_parabolicFrostmanMeasure_singleton_witness {β : ℝ} (hβ : 0 < β) :

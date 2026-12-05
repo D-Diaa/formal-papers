@@ -87,24 +87,30 @@ theorem map_eval_of_isInqBTensorHom {A B : Type*} [InqBTensorAlgebra A] [InqBTen
 /-- Negative ($\mathsf{DNA}$) validity of `φ : DepFormula P` in an `InqBTensorAlgebra A`. -/
 def DnaValid (A : Type*) [InqBTensorAlgebra A] (φ : DepFormula P) : Prop :=
   ∀ v : P → A, IsNegativeValuation v → φ.eval v = ⊤
+
 lemma dnaValid_def (A : Type*) [InqBTensorAlgebra A] (φ : DepFormula P) :
     DnaValid A φ = ∀ v : P → A, IsNegativeValuation v → φ.eval v = ⊤ := rfl
+
 @[simp, grind =] lemma dnaValid_iff {A : Type*} [InqBTensorAlgebra A] {φ : DepFormula P} :
     DnaValid A φ ↔ ∀ v : P → A, IsNegativeValuation v → φ.eval v = ⊤ := Iff.rfl
 
 /-- Ordinary algebraic validity of `φ : DepFormula P` in an `InqBTensorAlgebra A`. -/
 def Valid (A : Type*) [InqBTensorAlgebra A] (φ : DepFormula P) : Prop :=
   ∀ v : P → A, φ.eval v = ⊤
+
 lemma valid_def (A : Type*) [InqBTensorAlgebra A] (φ : DepFormula P) :
     Valid A φ = ∀ v : P → A, φ.eval v = ⊤ := rfl
+
 @[simp, grind =] lemma valid_iff {A : Type*} [InqBTensorAlgebra A] {φ : DepFormula P} :
     Valid A φ ↔ ∀ v : P → A, φ.eval v = ⊤ := Iff.rfl
 
 /-- Equational validity `φ ≈ ψ` in an `InqBTensorAlgebra A`. -/
 def EqValid (A : Type*) [InqBTensorAlgebra A] (φ ψ : DepFormula P) : Prop :=
   ∀ v : P → A, φ.eval v = ψ.eval v
+
 lemma eqValid_def (A : Type*) [InqBTensorAlgebra A] (φ ψ : DepFormula P) :
     EqValid A φ ψ = ∀ v : P → A, φ.eval v = ψ.eval v := rfl
+
 @[simp, grind =] lemma eqValid_iff {A : Type*} [InqBTensorAlgebra A] {φ ψ : DepFormula P} :
     EqValid A φ ψ ↔ ∀ v : P → A, φ.eval v = ψ.eval v := Iff.rfl
 
@@ -122,9 +128,11 @@ end DepFormula
 ($\mathsf{InqBAlg}^\otimes_{\mathrm{FRSI}}$). -/
 def IsFiniteRSIInqBTensorAlgebra (A : Type*) [InqBTensorAlgebra A] : Prop :=
   Finite A ∧ Heyting.IsRegularlyGenerated A ∧ HeytingAlgebra.IsSubdirectlyIrreducible A
+
 lemma isFiniteRSIInqBTensorAlgebra_def (A : Type*) [InqBTensorAlgebra A] :
     IsFiniteRSIInqBTensorAlgebra A =
       (Finite A ∧ Heyting.IsRegularlyGenerated A ∧ HeytingAlgebra.IsSubdirectlyIrreducible A) := rfl
+
 @[simp, grind =] lemma isFiniteRSIInqBTensorAlgebra_iff {A : Type*} [InqBTensorAlgebra A] :
     IsFiniteRSIInqBTensorAlgebra A ↔
       Finite A ∧ Heyting.IsRegularlyGenerated A ∧ HeytingAlgebra.IsSubdirectlyIrreducible A :=
@@ -137,11 +145,13 @@ def IsInDA (A : Type*) [InqBTensorAlgebra A] : Prop :=
     (∀ (B : Type) [InqBTensorAlgebra B],
       IsFiniteRSIInqBTensorAlgebra B → DepFormula.EqValid B φ ψ) →
     DepFormula.EqValid A φ ψ
+
 lemma isInDA_def (A : Type*) [InqBTensorAlgebra A] :
     IsInDA A = ∀ φ ψ : DepFormula ℕ,
       (∀ (B : Type) [InqBTensorAlgebra B],
         IsFiniteRSIInqBTensorAlgebra B → DepFormula.EqValid B φ ψ) →
       DepFormula.EqValid A φ ψ := rfl
+
 @[simp, grind =] lemma isInDA_iff {A : Type*} [InqBTensorAlgebra A] :
     IsInDA A ↔ ∀ φ ψ : DepFormula ℕ,
       (∀ (B : Type) [InqBTensorAlgebra B],

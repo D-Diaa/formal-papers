@@ -516,6 +516,7 @@ theorem burningNumber_eq_zero_iff {G : SimpleGraph V} : G.burningNumber = 0 ↔ 
     rw [h0] at hmem; obtain ⟨_, hx⟩ := hmem
     exact isBurningSeq_zero_iff.mp hx
   · exact Nat.eq_zero_of_le_zero (G.burningNumber_le_card.trans Fintype.card_eq_zero.le)
+
 /-- On an empty vertex type, the burning number of `G` is `0`. -/
 theorem burningNumber_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.burningNumber = 0 :=
   burningNumber_eq_zero_iff.mpr ‹IsEmpty V›
@@ -523,6 +524,7 @@ theorem burningNumber_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.burningNumb
 /-- Every finite simple graph on a nonempty vertex type has positive burning number. -/
 theorem burningNumber_pos [Nonempty V] (G : SimpleGraph V) : 0 < G.burningNumber :=
   Nat.pos_of_ne_zero (burningNumber_eq_zero_iff.not.mpr (not_isEmpty_of_nonempty V))
+
 /-- Every finite simple graph on a nonempty vertex type has burning number at least `1`. -/
 theorem one_le_burningNumber [Nonempty V] (G : SimpleGraph V) : 1 ≤ G.burningNumber :=
   G.burningNumber_pos
@@ -571,6 +573,7 @@ theorem burningNumber_eq_one_iff {G : SimpleGraph V} :
   · exact le_antisymm
       (G.burningNumber_le_card.trans (Fintype.card_le_one_iff_subsingleton.mpr hsub))
       G.one_le_burningNumber
+
 /-- The burning number of `G` equals `1` if and only if `Fintype.card V = 1`. -/
 theorem burningNumber_eq_one_iff_card_eq_one {G : SimpleGraph V} :
     G.burningNumber = 1 ↔ Fintype.card V = 1 := by
@@ -755,6 +758,7 @@ private lemma natAbs_le_walk_length_pathGraph {n : ℕ} {u v : Fin n}
   induction w with
   | nil => simp
   | @cons a b c hadj w' ih => have hstep := pathGraph_adj.mp hadj; rw [Walk.length_cons]; omega
+
 private lemma exists_walk_length_eq_sub_pathGraph {n : ℕ} :
     ∀ (d : ℕ) (u v : Fin n), u.val + d = v.val → ∃ w : (pathGraph n).Walk u v, w.length = d
   | 0, u, v, huv => by obtain rfl : u = v := Fin.ext (by omega); exact ⟨.nil, rfl⟩
@@ -763,6 +767,7 @@ private lemma exists_walk_length_eq_sub_pathGraph {n : ℕ} :
     have hadj : (pathGraph n).Adj u u' := pathGraph_adj.mpr (.inl rfl)
     obtain ⟨w', hw'⟩ := exists_walk_length_eq_sub_pathGraph d u' v (by dsimp [u']; omega)
     exact ⟨.cons hadj w', by simp [hw']⟩
+
 private lemma exists_walk_length_eq_natAbs_pathGraph {n : ℕ} (u v : Fin n) :
     ∃ w : (pathGraph n).Walk u v, w.length = Int.natAbs ((u.val : ℤ) - (v.val : ℤ)) := by
   rcases le_total u.val v.val with huv | hvu
@@ -786,6 +791,7 @@ private lemma exists_walk_length_eq_natAbs_pathGraph {n : ℕ} (u v : Fin n) :
 @[simp] theorem dist_pathGraph {n : ℕ} (u v : Fin n) :
     (pathGraph n).dist u v = Int.natAbs ((u.val : ℤ) - (v.val : ℤ)) := by
   rw [dist, edist_pathGraph, ENat.toNat_natCast]
+
 /-- Membership in a closed `k`-ball of `SimpleGraph.pathGraph n` via `|x - y| ≤ k`. -/
 theorem mem_closedBallFinset_pathGraph {n : ℕ} {x y : Fin n} {k : ℕ} :
     y ∈ (pathGraph n).closedBallFinset x k ↔ Int.natAbs ((x.val : ℤ) - (y.val : ℤ)) ≤ k := by
@@ -805,10 +811,12 @@ theorem card_closedBallFinset_pathGraph_le {n : ℕ} (x : Fin n) (k : ℕ) :
       = (((pathGraph n).closedBallFinset x k).map emb).card := (Finset.card_map _).symm
     _ ≤ (Finset.Icc (x.val - k) (x.val + k)).card := Finset.card_le_card hsub
     _ ≤ 2 * k + 1 := by rw [Nat.card_Icc]; omega
+
 private lemma sum_range_two_mul_add_one (m : ℕ) : (∑ i ∈ Finset.range m, (2 * i + 1)) = m ^ 2 := by
   induction m with
   | zero => simp
   | succ d ih => rw [Finset.sum_range_succ, ih]; ring
+
 private lemma sum_fin_two_mul_rev_add_one (m : ℕ) :
     (∑ k : Fin m, (2 * (m - 1 - k.val) + 1)) = m ^ 2 := by
   rw [← sum_range_two_mul_add_one m, ← Fin.sum_univ_eq_sum_range]
@@ -899,14 +907,17 @@ theorem burningNumber_pathGraph_four : (pathGraph 4).burningNumber = 2 := by
   rw [burningNumber_pathGraph]
   exact le_antisymm (ceil_sqrt_natCast_le_iff.mpr (by decide))
     (lt_ceil_sqrt_natCast_iff.mpr (by decide))
+
 private lemma isBurningSeq_pathGraph_four :
     (pathGraph 4).IsBurningSeq 2 (pathBurningSeq (by decide) 1) :=
   isBurningSeq_pathBurningSeq (by decide) (by decide)
+
 private lemma not_isBurningSeq_pathGraph_four_const_zero :
     ¬ (pathGraph 4).IsBurningSeq 2 (fun _ ↦ 0) := by
   rw [isBurningSeq_iff]; push Not
   refine ⟨3, fun k ↦ ?_⟩
   fin_cases k <;> simp [edist_pathGraph]
+
 private lemma not_isBurningSeq_pathGraph_four_one (x : Fin 1 → Fin 4) :
     ¬ (pathGraph 4).IsBurningSeq 1 x :=
   not_isBurningSeq_of_lt_burningNumber (by rw [burningNumber_pathGraph_four]; decide) x

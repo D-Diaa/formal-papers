@@ -86,9 +86,11 @@ namespace BarnesZeta
 smaller than half the smallest nonzero pole modulus `2 * π / |ω i|` whenever `ω i ≠ 0`. -/
 noncomputable def barnesKeyholeRadius {ι : Type*} [Fintype ι] (ω : ι → ℝ) : ℝ :=
   Real.pi / (∑ i : ι, |ω i| + 1)
+
 /-- Definitional unfolding of `barnesKeyholeRadius`. -/
 theorem barnesKeyholeRadius_def {ι : Type*} [Fintype ι] (ω : ι → ℝ) :
     barnesKeyholeRadius ω = Real.pi / (∑ i : ι, |ω i| + 1) := by rfl
+
 /-- `barnesKeyholeRadius ω` is strictly positive for any frequency tuple `ω`. -/
 theorem barnesKeyholeRadius_pos {ι : Type*} [Fintype ι] (ω : ι → ℝ) :
     0 < barnesKeyholeRadius ω := by
@@ -96,22 +98,26 @@ theorem barnesKeyholeRadius_pos {ι : Type*} [Fintype ι] (ω : ι → ℝ) :
   have hden : 0 < ∑ i : ι, |ω i| + 1 :=
     add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun i _ ↦ abs_nonneg (ω i)) zero_lt_one
   exact div_pos Real.pi_pos hden
+
 /-- Twice `barnesKeyholeRadius ω` is strictly positive for any frequency tuple `ω`. -/
 theorem two_mul_barnesKeyholeRadius_pos {ι : Type*} [Fintype ι] (ω : ι → ℝ) :
     0 < 2 * barnesKeyholeRadius ω :=
   mul_pos two_pos (barnesKeyholeRadius_pos ω)
+
 /-- `barnesKeyholeRadius` is invariant under reindexing by an equivalence. -/
 theorem barnesKeyholeRadius_comp_equiv {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (ω : ι → ℝ) (e : ι' ≃ ι) :
     barnesKeyholeRadius (ω ∘ e) = barnesKeyholeRadius ω := by
   simp only [barnesKeyholeRadius_def]; congr 2
   exact Fintype.sum_equiv e (fun i' ↦ |ω (e i')|) (fun i ↦ |ω i|) fun _ ↦ rfl
+
 /-- `barnesKeyholeRadius` is unchanged by negating the second summand of `Sum.elim`. -/
 theorem barnesKeyholeRadius_sumElim_neg {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (ω₁ : ι₁ → ℝ) (ω₂ : ι₂ → ℝ) :
     barnesKeyholeRadius (Sum.elim ω₁ (-ω₂)) = barnesKeyholeRadius (Sum.elim ω₁ ω₂) := by
   simp only [barnesKeyholeRadius_def, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
     Pi.neg_apply, abs_neg]
+
 /-- Appending an extra frequency via `Option.elim` does not increase `barnesKeyholeRadius`. -/
 theorem barnesKeyholeRadius_optionElim_le {ι : Type*} [Fintype ι] (ω : ι → ℝ) (ω₀ : ℝ) :
     barnesKeyholeRadius (fun i : Option ι ↦ Option.elim i ω₀ ω) ≤ barnesKeyholeRadius ω := by
@@ -124,12 +130,15 @@ theorem barnesKeyholeRadius_optionElim_le {ι : Type*} [Fintype ι] (ω : ι →
 ray integral as `x → ∞` even when some frequencies `ω i` are negative. -/
 noncomputable def barnesEffectiveOffset {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a : ℂ) : ℂ :=
   a - ∑ i : ι, if ω i < 0 then (ω i : ℂ) else 0
+
 /-- Definitional unfolding of `barnesEffectiveOffset`. -/
 theorem barnesEffectiveOffset_def {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a : ℂ) :
     barnesEffectiveOffset ω a = a - ∑ i : ι, if ω i < 0 then (ω i : ℂ) else 0 := by rfl
+
 /-- When the index type `ι` is empty, `barnesEffectiveOffset ω a` simplifies to `a`. -/
 @[simp] theorem barnesEffectiveOffset_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι]
     (ω : ι → ℝ) (a : ℂ) : barnesEffectiveOffset ω a = a := by simp [barnesEffectiveOffset_def]
+
 /-- When all frequencies are nonnegative, `barnesEffectiveOffset ω a` equals `a`. -/
 theorem barnesEffectiveOffset_of_nonneg {ι : Type*} [Fintype ι] {ω : ι → ℝ}
     (hω : ∀ i, 0 ≤ ω i) (a : ℂ) : barnesEffectiveOffset ω a = a := by
@@ -137,6 +146,7 @@ theorem barnesEffectiveOffset_of_nonneg {ι : Type*} [Fintype ι] {ω : ι → �
   have hzero : ∀ i : ι, (if ω i < 0 then (ω i : ℂ) else 0) = 0 := fun i ↦
     ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr (hω i))
   simp [hzero]
+
 /-- `barnesEffectiveOffset` is invariant under reindexing by an equivalence. -/
 theorem barnesEffectiveOffset_comp_equiv {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (ω : ι → ℝ) (a : ℂ) (e : ι' ≃ ι) :
@@ -165,6 +175,7 @@ private lemma barnesEffectiveOffset_sumElim_neg_eq {ι₁ ι₂ : Type*} [Fintyp
       simp only [Sum.elim_inr, Pi.neg_apply, ofReal_neg]
       rcases lt_trichotomy (ω₂ j) 0 with hj | hj | hj <;> simp [hj, lt_asymm]
   rw [h1, h2]; ring
+
 /-- Under frequency reversal on `ι₂` with nonnegative `ω₁` and `ω₂`, the effective offset
 becomes `a + ∑ j, ω₂ j`. -/
 theorem barnesEffectiveOffset_sumElim_neg {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
@@ -172,6 +183,7 @@ theorem barnesEffectiveOffset_sumElim_neg {ι₁ ι₂ : Type*} [Fintype ι₁] 
     barnesEffectiveOffset (Sum.elim ω₁ (-ω₂)) a = a + ∑ j : ι₂, (ω₂ j : ℂ) := by
   rw [barnesEffectiveOffset_sumElim_neg_eq,
     barnesEffectiveOffset_of_nonneg (fun | .inl i => hω₁ i | .inr j => hω₂ j)]
+
 /-- Appending a nonnegative frequency `ω₀` leaves `barnesEffectiveOffset` unchanged. -/
 theorem barnesEffectiveOffset_optionElim_of_nonneg {ι : Type*} [Fintype ι] (ω : ι → ℝ)
     {ω₀ : ℝ} (hω₀ : 0 ≤ ω₀) (a : ℂ) :
@@ -189,10 +201,12 @@ theorem barnesEffectiveOffset_optionElim_of_nonneg {ι : Type*} [Fintype ι] (ω
 function. -/
 noncomputable def barnesKernel {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a t : ℂ) : ℂ :=
   Complex.exp (-a * t) / ∏ i : ι, (1 - Complex.exp (-(ω i : ℂ) * t))
+
 /-- Definitional unfolding of `barnesKernel`. -/
 theorem barnesKernel_def {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a t : ℂ) :
     barnesKernel ω a t =
       Complex.exp (-a * t) / ∏ i : ι, (1 - Complex.exp (-(ω i : ℂ) * t)) := by rfl
+
 /-- When the index type `ι` is empty, `barnesKernel ω a t` simplifies to `Complex.exp (-a * t)`. -/
 @[simp] theorem barnesKernel_isEmpty {ι : Type*} [Fintype ι] [IsEmpty ι] (ω : ι → ℝ)
     (a t : ℂ) : barnesKernel ω a t = Complex.exp (-a * t) := by simp [barnesKernel_def]
@@ -443,6 +457,7 @@ noncomputable def barnesHankelIntegral (r : ℝ) (s : ℂ) (F : ℂ → ℂ) : �
       (-Complex.I) * (r : ℂ) ^ s *
         Complex.exp (Complex.I * s * ((φ : ℂ) - (Real.pi : ℂ))) *
         F ((r : ℂ) * Complex.exp (Complex.I * (φ : ℂ)))
+
 /-- Definitional unfolding of `barnesHankelIntegral`. -/
 theorem barnesHankelIntegral_def (r : ℝ) (s : ℂ) (F : ℂ → ℂ) :
     barnesHankelIntegral r s F =
@@ -452,6 +467,7 @@ theorem barnesHankelIntegral_def (r : ℝ) (s : ℂ) (F : ℂ → ℂ) :
           (-Complex.I) * (r : ℂ) ^ s *
             Complex.exp (Complex.I * s * ((φ : ℂ) - (Real.pi : ℂ))) *
             F ((r : ℂ) * Complex.exp (Complex.I * (φ : ℂ))) := by rfl
+
 /-- `barnesHankelIntegral` commutes with left multiplication by a complex scalar. -/
 theorem barnesHankelIntegral_const_mul (r : ℝ) (s c : ℂ) (F : ℂ → ℂ) :
     barnesHankelIntegral r s (fun t ↦ c * F t) = c * barnesHankelIntegral r s F := by
@@ -460,6 +476,7 @@ theorem barnesHankelIntegral_const_mul (r : ℝ) (s c : ℂ) (F : ℂ → ℂ) :
         fun x : ℝ ↦ c * ((x : ℂ) ^ (s - 1) * F (x : ℂ)) from funext fun x ↦ by ring,
       MeasureTheory.integral_const_mul]; ring
   · rw [← intervalIntegral.integral_const_mul]; congr 1; ext φ; ring
+
 /-- Linearity of `barnesHankelIntegral` under subtraction of integrable kernels. -/
 theorem barnesHankelIntegral_sub {r : ℝ} {s : ℂ} {F₁ F₂ : ℂ → ℂ}
     (hi₁ : IntegrableOn (fun x : ℝ ↦ (x : ℂ) ^ (s - 1) * F₁ (x : ℂ)) (Set.Ioi r))
@@ -488,11 +505,13 @@ theorem barnesHankelIntegral_sub {r : ℝ} {s : ℂ} {F₁ F₂ : ℂ → ℂ}
         F₂ ((r : ℂ) * Complex.exp (Complex.I * (φ : ℂ))) := by
     rw [← intervalIntegral.integral_sub hc₁ hc₂]; congr 1; ext φ; ring
   simp only [barnesHankelIntegral_def, h1, h2]; ring
+
 private lemma norm_mul_exp_I_mul {r : ℝ} (hr : 0 ≤ r) (φ : ℝ) :
     ‖(r : ℂ) * Complex.exp (Complex.I * (φ : ℂ))‖ = r := by
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr,
     show Complex.I * (φ : ℂ) = (φ : ℂ) * Complex.I by ring,
     Complex.norm_exp_ofReal_mul_I, mul_one]
+
 /-- General keyhole radius invariance of `barnesHankelIntegral` via Fubini's theorem
 (`MeasureTheory.intervalIntegral_intervalIntegral_swap`) and the Fundamental Theorem of
 Calculus on the closed annulus `[r₁, r₂] × [0, 2π]`. -/
@@ -787,11 +806,13 @@ theorem differentiable_barnesHankelIntegral_barnesKernel {ι : Type*} [Fintype �
 noncomputable def barnesZeta {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a s : ℂ) : ℂ :=
   (Complex.I * Complex.Gamma (1 - s) / (2 * (Real.pi : ℂ))) *
     barnesHankelIntegral (barnesKeyholeRadius ω) s (barnesKernel ω a)
+
 /-- Definitional unfolding of `barnesZeta`. -/
 theorem barnesZeta_def {ι : Type*} [Fintype ι] (ω : ι → ℝ) (a s : ℂ) :
     barnesZeta ω a s =
       (Complex.I * Complex.Gamma (1 - s) / (2 * (Real.pi : ℂ))) *
         barnesHankelIntegral (barnesKeyholeRadius ω) s (barnesKernel ω a) := by rfl
+
 /-- `barnesZeta` is invariant under reindexing the frequency tuple by an equivalence. -/
 theorem barnesZeta_comp_equiv {ι ι' : Type*} [Fintype ι] [Fintype ι']
     (ω : ι → ℝ) (a s : ℂ) (e : ι' ≃ ι) :
@@ -799,6 +820,7 @@ theorem barnesZeta_comp_equiv {ι ι' : Type*} [Fintype ι] [Fintype ι']
   simp only [barnesZeta_def, barnesKeyholeRadius_comp_equiv]
   rw [show barnesKernel (ω ∘ e) a = barnesKernel ω a from
     funext fun t ↦ barnesKernel_comp_equiv ω a t e]
+
 /-- Frequency-reversal identity for `barnesZeta` under nonzero frequencies and positive
 effective offset. -/
 theorem barnesZeta_reversal {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
@@ -835,6 +857,7 @@ theorem barnesZeta_reversal {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂
   simp only [barnesZeta_def, barnesKeyholeRadius_sumElim_neg]
   change _ * (_ * _ + _) = c * (_ * (_ * _ + _))
   rw [show barnesKeyholeRadius (Sum.elim ω₁ ω₂) = r from rfl, hray, hcirc]; ring
+
 /-- Frequency-reversal identity specialized to unit weights `1` on `Fin q ⊕ Fin p`
 (`0 < (a + p).re`). -/
 theorem barnesZeta_reversal_ones (q p : ℕ) {a : ℂ} (ha : 0 < (a + (p : ℂ)).re) (s : ℂ) :
@@ -850,6 +873,7 @@ theorem barnesZeta_reversal_ones (q p : ℕ) {a : ℂ} (ha : 0 < (a + (p : ℂ))
     ext i; cases i <;> rfl
   rw [Fintype.card_fin, show ∑ _ : Fin p, ((1 : ℝ) : ℂ) = (p : ℂ) by simp,
     ← hcomp, barnesZeta_comp_equiv]
+
 /-- Shift-difference recurrence eliminating one frequency parameter `ω₀` via `Option.elim`. -/
 theorem barnesZeta_optionElim_sub {ι : Type*} [Fintype ι] {ω : ι → ℝ} (hω : ∀ i, ω i ≠ 0)
     {ω₀ : ℝ} (hω₀ : ω₀ ≠ 0) {a : ℂ}
@@ -909,6 +933,7 @@ theorem barnesZeta_optionElim_sub {ι : Type*} [Fintype ι] {ω : ι → ℝ} (h
   rw [← mul_sub, ← hsub, barnesHankelIntegral_def, hray_eq, hcirc_eq, ← barnesHankelIntegral_def,
     barnesHankelIntegral_barnesKernel_eq_of_lt hω ha₀ s hr'
       (barnesKeyholeRadius_optionElim_le ω ω₀) (lt_two_mul_self (barnesKeyholeRadius_pos ω))]
+
 /-- Shift-difference recurrence for the unit-weight Barnes zeta function of dimension `d + 1`. -/
 theorem barnesZeta_unit_succ_sub (d : ℕ) {a : ℂ} (ha : 0 < a.re) (s : ℂ) :
     barnesZeta (fun _ : Fin (d + 1) ↦ (1 : ℝ)) a s -
@@ -942,6 +967,7 @@ private lemma isOpen_barnesZetaDomain :
   have hle : n ≤ N := by exact_mod_cast (show (n : ℝ) ≤ N by
     dsimp only [N]; push_cast; linarith [Nat.le_ceil ‖s‖])
   exact (Set.mem_iInter₂.mp hzi n (Finset.mem_Icc.mpr ⟨hn, hle⟩)) heq
+
 /-- Complex differentiability of `s ↦ barnesZeta ω a s` away from `{1, 2, ...}`. -/
 theorem differentiableAt_barnesZeta {ι : Type*} [Fintype ι] {ω : ι → ℝ}
     (hω : ∀ i, ω i ≠ 0) {a s : ℂ} (ha : 0 < (barnesEffectiveOffset ω a).re)
@@ -957,6 +983,7 @@ theorem differentiableAt_barnesZeta {ι : Type*} [Fintype ι] {ω : ι → ℝ}
   exact ((hg.const_mul Complex.I).div_const (2 * (Real.pi : ℂ))).mul
     (differentiable_barnesHankelIntegral_barnesKernel hω ha (barnesKeyholeRadius_pos ω)
       (lt_two_mul_self (barnesKeyholeRadius_pos ω)) s)
+
 /-- `barnesZeta ω a` is complex-differentiable on the half-plane `{s : ℂ | s.re < 1}`. -/
 theorem differentiableOn_barnesZeta_lt_one {ι : Type*} [Fintype ι] {ω : ι → ℝ}
     (hω : ∀ i, ω i ≠ 0) {a : ℂ} (ha : 0 < (barnesEffectiveOffset ω a).re) :
@@ -965,11 +992,13 @@ theorem differentiableOn_barnesZeta_lt_one {ι : Type*} [Fintype ι] {ω : ι �
     have hre : (s : ℂ).re = (n : ℝ) := by simp [heq]
     have h1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
     linarith [show s.re < 1 from hs]).differentiableWithinAt
+
 /-- `barnesZeta ω a` is analytic on `{s : ℂ | s.re < 1}`. -/
 theorem analyticOnNhd_barnesZeta_lt_one {ι : Type*} [Fintype ι] {ω : ι → ℝ}
     (hω : ∀ i, ω i ≠ 0) {a : ℂ} (ha : 0 < (barnesEffectiveOffset ω a).re) :
     AnalyticOnNhd ℂ (barnesZeta ω a) {s : ℂ | s.re < 1} :=
   (differentiableOn_barnesZeta_lt_one hω ha).analyticOnNhd (Complex.isOpen_re_lt 1)
+
 /-- `barnesZeta ω a` is analytic on `{s : ℂ | ∀ n : ℕ, 1 ≤ n → s ≠ (n : ℂ)}`. -/
 theorem analyticOnNhd_barnesZeta_of_ne_nat {ι : Type*} [Fintype ι] {ω : ι → ℝ}
     (hω : ∀ i, ω i ≠ 0) {a : ℂ} (ha : 0 < (barnesEffectiveOffset ω a).re) :

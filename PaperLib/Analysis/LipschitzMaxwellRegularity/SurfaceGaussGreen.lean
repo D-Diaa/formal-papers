@@ -49,6 +49,7 @@ namespace MeasureTheory
 section LocalNormalAndTrace
 
 private abbrev Tan2 : Type := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Split3 : Type := WithLp 2 (ℝ × Tan2)
 
 private def splitEquiv3 : Euclid3 ≃ₗᵢ[ℝ] Split3 :=

@@ -106,44 +106,57 @@ variable {T G : Type*} [Group T] [Group G] [MulDistribMulAction G T]
 instance instFunLike : FunLike (WhiteheadDeriv G T) G T where
   coe d := d.toFun
   coe_injective d₁ d₂ h := by cases d₁; cases d₂; congr
+
 /-- Two Whitehead derivations are equal if and only if they agree pointwise on `G`. -/
 @[ext] theorem ext {d₁ d₂ : WhiteheadDeriv G T} (h : ∀ g : G, d₁ g = d₂ g) :
     d₁ = d₂ := DFunLike.ext d₁ d₂ h
+
 @[simp] theorem coe_mk (f : G → T)
     (hf : ∀ g h : G, f (g * h) = f g * (g • f h)) : ⇑(mk f hf) = f := rfl
+
 /-- Pointwise evaluation of a constructed `WhiteheadDeriv`. -/
 theorem mk_apply (f : G → T) (hf : ∀ g h : G, f (g * h) = f g * (g • f h))
     (g : G) : (mk f hf) g = f g := rfl
+
 /-- The derivation ($1$-cocycle) identity $d(g h) = d(g)\,(g \cdot d(h))$. -/
 theorem apply_mul (d : WhiteheadDeriv G T) (g h : G) :
     d (g * h) = d g * (g • d h) := d.map_mul' g h
+
 /-- Every Whitehead derivation maps the identity element $1 \in G$ to $1 \in T$. -/
 @[simp, grind =] theorem apply_one (d : WhiteheadDeriv G T) : d 1 = 1 := by
   have h := d.apply_mul 1 1
   rw [mul_one, one_smul] at h
   exact mul_left_cancel (a := d 1) (by rw [← h, mul_one])
+
 /-- Relation $g \cdot d(g^{-1}) = d(g)^{-1}$ for a Whitehead derivation $d : G \to T$. -/
 theorem smul_apply_inv (d : WhiteheadDeriv G T) (g : G) :
     g • d g⁻¹ = (d g)⁻¹ := by
   have h := d.apply_mul g g⁻¹
   rw [mul_inv_cancel, d.apply_one] at h
   exact mul_left_cancel (a := d g) (by rw [← h, mul_inv_cancel])
+
 /-- Evaluation of a Whitehead derivation at an inverse element:
 $d(g^{-1}) = g^{-1} \cdot d(g)^{-1}$. -/
 theorem apply_inv (d : WhiteheadDeriv G T) (g : G) :
     d g⁻¹ = g⁻¹ • (d g)⁻¹ := by rw [← d.smul_apply_inv g, inv_smul_smul]
+
 /-- Equivalent inverse identity $d(g^{-1}) = (g^{-1} \cdot d(g))^{-1}$. -/
 theorem apply_inv_eq_inv_smul (d : WhiteheadDeriv G T) (g : G) :
     d g⁻¹ = (g⁻¹ • d g)⁻¹ := by rw [d.apply_inv g, smul_inv']
+
 /-- The trivial Whitehead derivation $e : G \to T$ sending every $g \in G$ to $1 \in T$. -/
 instance instOne : One (WhiteheadDeriv G T) where
   one := ⟨fun _ ↦ 1, fun g _ ↦ by rw [smul_one, mul_one]⟩
+
 /-- `WhiteheadDeriv G T` is inhabited by the trivial derivation `1`. -/
 instance instInhabited : Inhabited (WhiteheadDeriv G T) := ⟨1⟩
+
 /-- Definitional equality for the trivial Whitehead derivation `1 : WhiteheadDeriv G T`. -/
 lemma one_def :
     (1 : WhiteheadDeriv G T) = ⟨fun _ ↦ 1, fun g _ ↦ by rw [smul_one, mul_one]⟩ := rfl
+
 @[simp, grind =] theorem one_apply (g : G) : (1 : WhiteheadDeriv G T) g = 1 := rfl
+
 /-- Function coercion of the trivial Whitehead derivation `1` is the constant `1` function. -/
 theorem coe_one : ⇑(1 : WhiteheadDeriv G T) = 1 := rfl
 end Basic
@@ -157,13 +170,17 @@ given by $\sigma_d(g) = \partial(d(g))\,g$. -/
   toFun g := bdy (d g) * g
   map_one' := by rw [d.apply_one, map_one, one_mul]
   map_mul' g h := by rw [d.apply_mul, map_mul, IsPrecrossedModule.bdy_smul]; group
+
 /-- Definitional equality for the underlying function of `d.sigma bdy`. -/
 lemma sigma_def (d : WhiteheadDeriv G T) :
     (d.sigma bdy : G → G) = fun g ↦ bdy (d g) * g := rfl
+
 @[simp, grind =] theorem sigma_apply (d : WhiteheadDeriv G T) (g : G) :
     d.sigma bdy g = bdy (d g) * g := rfl
+
 @[simp] theorem sigma_one : (1 : WhiteheadDeriv G T).sigma bdy = MonoidHom.id G :=
   MonoidHom.ext fun g ↦ by simp
+
 /-- Every Whitehead derivation fixes cosets modulo $\mathrm{im}(\partial)$:
 $\mathrm{mkPiOne}(\sigma_d(g)) = \mathrm{mkPiOne}(g)$ in $\pi_1(\partial)$. -/
 @[grind =] theorem mkPiOne_sigma (d : WhiteheadDeriv G T) (g : G) :
@@ -180,17 +197,22 @@ crossed module `bdy : T →* G`, given by $\tau_d(t) = d(\partial(t))\,t$. -/
   toFun t := d (bdy t) * t
   map_one' := by rw [map_one, d.apply_one, one_mul]
   map_mul' t s := by rw [map_mul, d.apply_mul, IsCrossedModule.peiffer (bdy := bdy)]; group
+
 /-- Definitional equality for the underlying function of `d.tau bdy`. -/
 lemma tau_def (d : WhiteheadDeriv G T) : (d.tau bdy : T → T) = fun t ↦ d (bdy t) * t := rfl
+
 @[simp, grind =] theorem tau_apply (d : WhiteheadDeriv G T) (t : T) :
     d.tau bdy t = d (bdy t) * t := rfl
+
 @[simp] theorem tau_one : (1 : WhiteheadDeriv G T).tau bdy = MonoidHom.id T :=
   MonoidHom.ext fun t ↦ by simp
+
 /-- Boundary compatibility $\partial(\tau_d(t)) = \sigma_d(\partial(t))$ for $d \in
 \mathrm{Der}_\partial(G, T)$. -/
 theorem bdy_tau (d : WhiteheadDeriv G T) (t : T) :
     bdy (d.tau bdy t) = d.sigma bdy (bdy t) := by
   rw [tau_apply, map_mul, sigma_apply]
+
 /-- Action equivariance $\tau_d(g \cdot t) = \sigma_d(g) \cdot \tau_d(t)$ for $d \in
 \mathrm{Der}_\partial(G, T)$. -/
 theorem tau_smul (d : WhiteheadDeriv G T) (g : G) (t : T) :
@@ -205,33 +227,42 @@ theorem tau_smul (d : WhiteheadDeriv G T) (g : G) (t : T) :
         rw [d.apply_mul, smul_mul']; group
     _ = d.sigma bdy g • d.tau bdy t := by
         rw [← IsCrossedModule.peiffer (bdy := bdy), ← mul_smul, sigma_apply, tau_apply]
+
 /-- Crossed-module endomorphism $(\tau_d, \sigma_d) \in \mathrm{End}(\partial)$ associated to a
 Whitehead derivation $d \in \mathrm{Der}_\partial(G, T)$. -/
 @[expose] def toCrossedModuleHom (d : WhiteheadDeriv G T) : CrossedModuleHom bdy bdy :=
   ⟨d.tau bdy, d.sigma bdy, d.bdy_tau bdy, d.tau_smul bdy⟩
+
 /-- Definitional equality for `d.toCrossedModuleHom bdy`. -/
 lemma toCrossedModuleHom_def (d : WhiteheadDeriv G T) :
     d.toCrossedModuleHom bdy = ⟨d.tau bdy, d.sigma bdy, d.bdy_tau bdy, d.tau_smul bdy⟩ := rfl
+
 @[simp] theorem toCrossedModuleHom_homTop (d : WhiteheadDeriv G T) :
     (d.toCrossedModuleHom bdy).homTop = d.tau bdy := rfl
+
 @[simp] theorem toCrossedModuleHom_homBot (d : WhiteheadDeriv G T) :
     (d.toCrossedModuleHom bdy).homBot = d.sigma bdy := rfl
+
 @[simp] theorem toCrossedModuleHom_one :
     (1 : WhiteheadDeriv G T).toCrossedModuleHom bdy = 1 := by
   ext <;> simp
+
 /-- Every Whitehead derivation acts as the identity on $\pi_2(\partial) = \ker(\partial)$:
 if $k \in \ker(\partial)$, then $\tau_d(k) = k$. -/
 theorem tau_eq_self_of_mem_ker (d : WhiteheadDeriv G T) {k : T} (hk : k ∈ bdy.ker) :
     d.tau bdy k = k := by rw [tau_apply, MonoidHom.mem_ker.mp hk, d.apply_one, one_mul]
+
 /-- Subtype-coercion form of $\tau_d(k) = k$ for $k \in \ker(\partial)$. -/
 theorem tau_coe_ker (d : WhiteheadDeriv G T) (k : bdy.ker) :
     d.tau bdy (k : T) = (k : T) :=
   d.tau_eq_self_of_mem_ker bdy k.2
+
 /-- The induced map of $(\tau_d, \sigma_d)$ on $\pi_2(\partial) = \ker(\partial)$ is the identity
 homomorphism. -/
 @[simp] theorem mapKer_toCrossedModuleHom (d : WhiteheadDeriv G T) :
     (d.toCrossedModuleHom bdy).mapKer = MonoidHom.id bdy.ker :=
   MonoidHom.ext fun k ↦ Subtype.ext (d.tau_coe_ker bdy k)
+
 /-- The induced map of $(\tau_d, \sigma_d)$ on $\pi_1(\partial) = G / \mathrm{im}(\partial)$ is
 the identity homomorphism. -/
 @[simp] theorem mapPiOne_toCrossedModuleHom (d : WhiteheadDeriv G T) :
@@ -260,6 +291,7 @@ def instMul (bdy : T →* G) [IsCrossedModule bdy] : Mul (WhiteheadDeriv G T) wh
               rw [mul_smul, IsCrossedModule.peiffer (bdy := bdy)]
           _ = (d₁ (bdy (d₂ g) * g) * d₂ g) * (g • (d₁ (bdy (d₂ h) * h) * d₂ h)) := by
               rw [smul_mul', sigma_apply, sigma_apply]; group }
+
 /-- Whitehead's multiplication equips `WhiteheadDeriv G T` with a `Monoid` structure relative to
 `bdy`, whose identity element is the trivial derivation `1`. -/
 @[expose, instance_reducible]
@@ -272,16 +304,19 @@ def instMonoid (bdy : T →* G) [IsCrossedModule bdy] : Monoid (WhiteheadDeriv G
     change d₁ (bdy (d₂ (bdy (d₃ g) * g)) * (bdy (d₃ g) * g)) * d₂ (bdy (d₃ g) * g) * d₃ g =
       d₁ (bdy (d₂ (bdy (d₃ g) * g) * d₃ g) * g) * (d₂ (bdy (d₃ g) * g) * d₃ g)
     rw [bdy.map_mul, mul_assoc, mul_assoc]
+
 @[simp] theorem mul_apply (bdy : T →* G) [IsCrossedModule bdy]
     (d₁ d₂ : WhiteheadDeriv G T) (g : G) :
     (@HMul.hMul _ _ _ (@instHMul _ (instMonoid bdy).toMul) d₁ d₂) g =
       d₁ (bdy (d₂ g) * g) * d₂ g := rfl
+
 /-- Whitehead product expressed via $\sigma_{d_2}$:
 $(d_1 \star d_2)(g) = d_1(\sigma_{d_2}(g))\,d_2(g)$. -/
 theorem mul_apply_sigma (bdy : T →* G) [IsCrossedModule bdy] (d₁ d₂ : WhiteheadDeriv G T)
     (g : G) :
     (@HMul.hMul _ _ _ (@instHMul _ (instMonoid bdy).toMul) d₁ d₂) g =
       d₁ (d₂.sigma bdy g) * d₂ g := rfl
+
 /-- Compatibility of $\sigma$ with Whitehead multiplication:
 $\sigma_{d_1 \star d_2} = \sigma_{d_1} \circ \sigma_{d_2}$. -/
 @[simp] theorem sigma_mul (bdy : T →* G) [IsCrossedModule bdy] (d₁ d₂ : WhiteheadDeriv G T) :
@@ -289,6 +324,7 @@ $\sigma_{d_1 \star d_2} = \sigma_{d_1} \circ \sigma_{d_2}$. -/
       (d₁.sigma bdy).comp (d₂.sigma bdy) :=
   MonoidHom.ext fun g ↦ by
     rw [MonoidHom.comp_apply, sigma_apply, mul_apply, map_mul, sigma_apply, sigma_apply, mul_assoc]
+
 /-- Compatibility of $\tau$ with Whitehead multiplication:
 $\tau_{d_1 \star d_2} = \tau_{d_1} \circ \tau_{d_2}$. -/
 @[simp] theorem tau_mul (bdy : T →* G) [IsCrossedModule bdy] (d₁ d₂ : WhiteheadDeriv G T) :
@@ -296,12 +332,14 @@ $\tau_{d_1 \star d_2} = \tau_{d_1} \circ \tau_{d_2}$. -/
       (d₁.tau bdy).comp (d₂.tau bdy) :=
   MonoidHom.ext fun t ↦ by
     rw [MonoidHom.comp_apply, tau_apply, mul_apply, tau_apply, tau_apply, bdy.map_mul, mul_assoc]
+
 /-- Multiplicativity of `toCrossedModuleHom` with respect to Whitehead multiplication. -/
 @[simp] theorem toCrossedModuleHom_mul (bdy : T →* G) [IsCrossedModule bdy]
     (d₁ d₂ : WhiteheadDeriv G T) :
     (@HMul.hMul _ _ _ (@instHMul _ (instMonoid bdy).toMul) d₁ d₂).toCrossedModuleHom bdy =
       d₁.toCrossedModuleHom bdy * d₂.toCrossedModuleHom bdy := by
   ext <;> simp
+
 /-- Monoid homomorphism $\mathrm{Der}_\partial(G, T) \to_* \mathrm{End}(\partial)$ sending each
 Whitehead derivation $d$ to $(\tau_d, \sigma_d)$. -/
 @[expose] def toEndoHom (bdy : T →* G) [IsCrossedModule bdy] :
@@ -311,15 +349,19 @@ Whitehead derivation $d$ to $(\tau_d, \sigma_d)$. -/
   { toFun := toCrossedModuleHom bdy
     map_one' := toCrossedModuleHom_one bdy
     map_mul' := toCrossedModuleHom_mul bdy }
+
 /-- Definitional equality for the underlying function of `toEndoHom bdy`. -/
 lemma toEndoHom_def (bdy : T →* G) [IsCrossedModule bdy] :
     (toEndoHom bdy : WhiteheadDeriv G T → CrossedModuleHom bdy bdy) =
       toCrossedModuleHom bdy := rfl
+
 @[simp, grind =] theorem toEndoHom_apply (bdy : T →* G) [IsCrossedModule bdy]
     (d : WhiteheadDeriv G T) : toEndoHom bdy d = d.toCrossedModuleHom bdy := rfl
+
 /-- Top group endomorphism component of `toEndoHom bdy d` equals `d.tau bdy`. -/
 theorem homTop_toEndoHom (bdy : T →* G) [IsCrossedModule bdy] (d : WhiteheadDeriv G T) :
     (toEndoHom bdy d).homTop = d.tau bdy := rfl
+
 /-- Base group endomorphism component of `toEndoHom bdy d` equals `d.sigma bdy`. -/
 theorem homBot_toEndoHom (bdy : T →* G) [IsCrossedModule bdy] (d : WhiteheadDeriv G T) :
     (toEndoHom bdy d).homBot = d.sigma bdy := rfl
@@ -359,9 +401,11 @@ bijectivity of $\sigma_d : G \to G$. -/
       _ = (d x)⁻¹ * (bdy (d x) • (x • (d y)⁻¹)) := by rw [IsCrossedModule.peiffer (bdy := bdy)]
       _ = (d x)⁻¹ * (d.sigma bdy x • (d y)⁻¹) := by rw [← mul_smul, sigma_apply]
       _ = (d x)⁻¹ * (g • (d y)⁻¹) := by rw [hx]
+
 @[simp, grind =] theorem invOfBijectiveSigma_apply (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) (g : G) :
     d.invOfBijectiveSigma hσ g = (d ((MulEquiv.ofBijective (d.sigma bdy) hσ).symm g))⁻¹ := rfl
+
 /-- Pointwise evaluation $\sigma_{d'}(g) = \sigma_d^{-1}(g)$ for the constructed inverse
 derivation `d.invOfBijectiveSigma hσ`. -/
 theorem sigma_invOfBijectiveSigma_apply (d : WhiteheadDeriv G T)
@@ -373,12 +417,14 @@ theorem sigma_invOfBijectiveSigma_apply (d : WhiteheadDeriv G T)
         rw [sigma_apply, invOfBijectiveSigma_apply, map_inv]; congr 1
         exact (e.apply_symm_apply g).symm
     _ = e.symm g := by rw [sigma_apply, inv_mul_cancel_left]
+
 /-- The base endomorphism of `d.invOfBijectiveSigma hσ` equals $\sigma_d^{-1}$. -/
 @[simp] theorem sigma_invOfBijectiveSigma (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) :
     (d.invOfBijectiveSigma hσ).sigma bdy =
       (MulEquiv.ofBijective (d.sigma bdy) hσ).symm.toMonoidHom :=
   MonoidHom.ext (d.sigma_invOfBijectiveSigma_apply hσ)
+
 /-- Right inverse identity $d \star d' = 1$ when $\sigma_d$ is bijective. -/
 @[simp] theorem mul_invOfBijectiveSigma (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) :
@@ -386,6 +432,7 @@ theorem sigma_invOfBijectiveSigma_apply (d : WhiteheadDeriv G T)
   ext fun g ↦ by
     rw [mul_apply_sigma, sigma_invOfBijectiveSigma_apply, invOfBijectiveSigma_apply,
       mul_inv_cancel, one_apply]
+
 /-- Left inverse identity $d' \star d = 1$ when $\sigma_d$ is bijective. -/
 @[simp] theorem invOfBijectiveSigma_mul (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) :
@@ -394,14 +441,17 @@ theorem sigma_invOfBijectiveSigma_apply (d : WhiteheadDeriv G T)
     have hx : (MulEquiv.ofBijective (d.sigma bdy) hσ).symm (d.sigma bdy g) = g :=
       (MulEquiv.ofBijective (d.sigma bdy) hσ).symm_apply_apply g
     rw [mul_apply_sigma, invOfBijectiveSigma_apply, hx, inv_mul_cancel, one_apply]
+
 /-- Upgrade a Whitehead derivation $d$ with bijective $\sigma_d$ to a unit in `RegularDeriv bdy`. -/
 @[expose] noncomputable def unitOfBijectiveSigma (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) : RegularDeriv bdy :=
   let _ := instMonoid bdy
   ⟨d, d.invOfBijectiveSigma hσ, d.mul_invOfBijectiveSigma hσ, d.invOfBijectiveSigma_mul hσ⟩
+
 @[simp] theorem val_unitOfBijectiveSigma (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) :
     ((d.unitOfBijectiveSigma hσ : RegularDeriv bdy) : WhiteheadDeriv G T) = d := rfl
+
 @[simp] theorem val_inv_unitOfBijectiveSigma (d : WhiteheadDeriv G T)
     (hσ : Function.Bijective (d.sigma bdy)) :
     (((d.unitOfBijectiveSigma hσ)⁻¹ : RegularDeriv bdy) : WhiteheadDeriv G T) =
@@ -447,25 +497,36 @@ $u \in D(\partial)$, with computable inverse $\tau_{u^{-1}}$. -/
 
 @[simp, grind =] theorem sigmaAut_apply (u : RegularDeriv bdy) (g : G) :
     sigmaAut u g = bdy ((u : WhiteheadDeriv G T) g) * g := rfl
+
 /-- Underlying monoid endomorphism of `sigmaAut u` is `(u : WhiteheadDeriv G T).sigma bdy`. -/
 theorem toMonoidHom_sigmaAut (u : RegularDeriv bdy) :
     (sigmaAut u).toMonoidHom = (u : WhiteheadDeriv G T).sigma bdy := rfl
+
 @[simp] theorem sigmaAut_symm (u : RegularDeriv bdy) : (sigmaAut u).symm = sigmaAut u⁻¹ := rfl
+
 /-- Compatibility $\sigma_{u^{-1}} = \sigma_u^{-1}$ in $\mathrm{Aut}(G)$. -/
 @[simp] theorem sigmaAut_inv (u : RegularDeriv bdy) : sigmaAut u⁻¹ = (sigmaAut u)⁻¹ := rfl
+
 @[simp] theorem sigmaAut_one : sigmaAut (1 : RegularDeriv bdy) = 1 := MulEquiv.ext fun g ↦ by simp
+
 @[simp] theorem sigmaAut_mul (u v : RegularDeriv bdy) :
     sigmaAut (u * v) = sigmaAut u * sigmaAut v :=
   MulEquiv.ext fun g ↦ by simp [mul_assoc]
+
 @[simp, grind =] theorem tauAut_apply (u : RegularDeriv bdy) (t : T) :
     tauAut u t = (u : WhiteheadDeriv G T) (bdy t) * t := rfl
+
 /-- Underlying monoid endomorphism of `tauAut u` is `(u : WhiteheadDeriv G T).tau bdy`. -/
 theorem toMonoidHom_tauAut (u : RegularDeriv bdy) :
     (tauAut u).toMonoidHom = (u : WhiteheadDeriv G T).tau bdy := rfl
+
 @[simp] theorem tauAut_symm (u : RegularDeriv bdy) : (tauAut u).symm = tauAut u⁻¹ := rfl
+
 /-- Compatibility $\tau_{u^{-1}} = \tau_u^{-1}$ in $\mathrm{Aut}(T)$. -/
 @[simp] theorem tauAut_inv (u : RegularDeriv bdy) : tauAut u⁻¹ = (tauAut u)⁻¹ := rfl
+
 @[simp] theorem tauAut_one : tauAut (1 : RegularDeriv bdy) = 1 := MulEquiv.ext fun t ↦ by simp
+
 @[simp] theorem tauAut_mul (u v : RegularDeriv bdy) : tauAut (u * v) = tauAut u * tauAut v :=
   MulEquiv.ext fun t ↦ by simp [mul_assoc]
 
@@ -506,18 +567,21 @@ theorem isUnit_iff_bijective_sigma (bdy : T →* G) [IsCrossedModule bdy] (d : W
     @IsUnit (WhiteheadDeriv G T) (instMonoid bdy) d ↔ Function.Bijective (d.sigma bdy) :=
   let _ := instMonoid bdy
   ⟨fun ⟨u, hu⟩ ↦ hu ▸ (sigmaAut u).bijective, fun hσ ↦ (d.unitOfBijectiveSigma hσ).isUnit⟩
+
 /-- Whitehead's regularity criterion (top form): $d \in \mathrm{Der}_\partial(G, T)$ is invertible
 under Whitehead multiplication if and only if $\tau_d : T \to T$ is bijective. -/
 theorem isUnit_iff_bijective_tau (bdy : T →* G) [IsCrossedModule bdy] (d : WhiteheadDeriv G T) :
     @IsUnit (WhiteheadDeriv G T) (instMonoid bdy) d ↔ Function.Bijective (d.tau bdy) :=
   ⟨fun ⟨u, hu⟩ ↦ hu ▸ (tauAut u).bijective,
     fun hτ ↦ (d.isUnit_iff_bijective_sigma bdy).mpr (d.bijective_sigma_of_bijective_tau hτ)⟩
+
 /-- Equivalence of bijectivity of $\sigma_d$ and bijectivity of $\tau_d$ for any Whitehead
 derivation $d \in \mathrm{Der}_\partial(G, T)$. -/
 theorem bijective_sigma_iff_bijective_tau (bdy : T →* G) [IsCrossedModule bdy]
     (d : WhiteheadDeriv G T) :
     Function.Bijective (d.sigma bdy) ↔ Function.Bijective (d.tau bdy) :=
   (d.isUnit_iff_bijective_sigma bdy).symm.trans (d.isUnit_iff_bijective_tau bdy)
+
 /-- Whitehead's three-way regularity theorem in `List.TFAE` form: for $d \in
 \mathrm{Der}_\partial(G, T)$, (1) `IsUnit d`, (2) `Function.Bijective (d.sigma bdy)`, and
 (3) `Function.Bijective (d.tau bdy)` are pairwise equivalent. -/
@@ -546,10 +610,12 @@ instance instMulActionAut (bdy : T →* G) :
         rw [map_mul, d.apply_mul, map_mul, e.equivTop_smul, e.equivBot.apply_symm_apply] }
   one_smul d := ext fun _ ↦ rfl
   mul_smul _ _ _ := ext fun _ ↦ rfl
+
 /-- Pointwise evaluation $(e \cdot d)(g) = e_{\mathrm{top}}(d(e_{\mathrm{bot}}^{-1}(g)))$ of the
 automorphism action on Whitehead derivations. -/
 @[simp, grind =] theorem smul_apply {bdy : T →* G} (e : CrossedModuleEquiv bdy bdy)
     (d : WhiteheadDeriv G T) (g : G) : (e • d) g = e.equivTop (d (e.equivBot.symm g)) := rfl
+
 /-- Conjugation formula $\sigma_{e \cdot d}(g) =
 e_{\mathrm{bot}}(\sigma_d(e_{\mathrm{bot}}^{-1}(g)))$ for the base endomorphism of a twisted
 Whitehead derivation. -/
@@ -560,6 +626,7 @@ theorem sigma_smul_apply {bdy : T →* G} [IsPrecrossedModule bdy] (e : CrossedM
       = e.equivBot (bdy (d (e.equivBot.symm g))) * e.equivBot (e.equivBot.symm g) := by
         rw [sigma_apply, smul_apply, e.comm_bdy, e.equivBot.apply_symm_apply]
     _ = e.equivBot (d.sigma bdy (e.equivBot.symm g)) := by rw [← map_mul, sigma_apply]
+
 /-- Bundled conjugation formula $\sigma_{e \cdot d} = e_{\mathrm{bot}} \circ \sigma_d \circ
 e_{\mathrm{bot}}^{-1}$. -/
 @[simp] theorem sigma_smul {bdy : T →* G} [IsPrecrossedModule bdy]
@@ -567,6 +634,7 @@ e_{\mathrm{bot}}^{-1}$. -/
     (e • d).sigma bdy =
       e.equivBot.toMonoidHom.comp ((d.sigma bdy).comp e.equivBot.symm.toMonoidHom) :=
   MonoidHom.ext fun g ↦ sigma_smul_apply e d g
+
 /-- Conjugation formula $\tau_{e \cdot d}(t) = e_{\mathrm{top}}(\tau_d(e_{\mathrm{top}}^{-1}(t)))$
 for the top endomorphism of a twisted Whitehead derivation. -/
 theorem tau_smul_apply {bdy : T →* G} [IsCrossedModule bdy] (e : CrossedModuleEquiv bdy bdy)
@@ -577,6 +645,7 @@ theorem tau_smul_apply {bdy : T →* G} [IsCrossedModule bdy] (e : CrossedModule
         rw [tau_apply, smul_apply, ← e.symm_equivBot, ← e.symm.comm_bdy, e.symm_equivTop,
           e.equivTop.apply_symm_apply]
     _ = e.equivTop (d.tau bdy (e.equivTop.symm t)) := by rw [← map_mul, tau_apply]
+
 /-- Bundled conjugation formula $\tau_{e \cdot d} = e_{\mathrm{top}} \circ \tau_d \circ
 e_{\mathrm{top}}^{-1}$. -/
 @[simp] theorem tau_smul_hom {bdy : T →* G} [IsCrossedModule bdy]
@@ -584,6 +653,7 @@ e_{\mathrm{top}}^{-1}$. -/
     (e • d).tau bdy =
       e.equivTop.toMonoidHom.comp ((d.tau bdy).comp e.equivTop.symm.toMonoidHom) :=
   MonoidHom.ext fun t ↦ tau_smul_apply e d t
+
 /-- `CrossedModuleEquiv bdy bdy` acts on the Whitehead monoid `WhiteheadDeriv G T` (equipped with
 `instMonoid bdy`) by monoid automorphisms. -/
 @[expose, instance_reducible]
@@ -611,11 +681,13 @@ instance WhiteheadDeriv.instMulDistribMulActionAutRegularDeriv (bdy : T →* G)
     MulDistribMulAction (CrossedModuleEquiv bdy bdy) (RegularDeriv bdy) :=
   @Units.mulDistribMulActionRight _ _ _ (WhiteheadDeriv.instMonoid bdy)
     (WhiteheadDeriv.instMulDistribMulActionAut bdy)
+
 /-- Underlying Whitehead derivation of $e \cdot u$ for $e \in \mathrm{Aut}(\partial)$ and
 $u \in D(\partial)$ (note `Units.coe_smul` provides the `@[simp]` normal form). -/
 theorem val_smul_regularDeriv {bdy : T →* G} [IsCrossedModule bdy]
     (e : CrossedModuleEquiv bdy bdy) (u : RegularDeriv bdy) :
     ((e • u : RegularDeriv bdy) : WhiteheadDeriv G T) = e • (u : WhiteheadDeriv G T) := rfl
+
 /-- Norrie's actor boundary homomorphism $\Delta : D(\partial) \to_* \mathrm{Aut}(\partial)$
 sending each regular Whitehead derivation $u \in D(\partial)$ to $(\tau_u, \sigma_u)$. -/
 @[expose] def actorBdy (bdy : T →* G) [IsCrossedModule bdy] :
@@ -633,12 +705,15 @@ sending each regular Whitehead derivation $u \in D(\partial)$ to $(\tau_u, \sigm
         (u : WhiteheadDeriv G T).tau bdy ((v : WhiteheadDeriv G T).tau bdy x); simp
     · change ((u : WhiteheadDeriv G T) * (v : WhiteheadDeriv G T)).sigma bdy x =
         (u : WhiteheadDeriv G T).sigma bdy ((v : WhiteheadDeriv G T).sigma bdy x); simp
+
 /-- Top automorphism component of Norrie's actor boundary $\Delta(u)$ equals $\tau_u$. -/
 @[simp, grind =] theorem actorBdy_equivTop {bdy : T →* G} [IsCrossedModule bdy]
     (u : RegularDeriv bdy) : (actorBdy bdy u).equivTop = WhiteheadDeriv.tauAut u := rfl
+
 /-- Base automorphism component of Norrie's actor boundary $\Delta(u)$ equals $\sigma_u$. -/
 @[simp, grind =] theorem actorBdy_equivBot {bdy : T →* G} [IsCrossedModule bdy]
     (u : RegularDeriv bdy) : (actorBdy bdy u).equivBot = WhiteheadDeriv.sigmaAut u := rfl
+
 /-- Norrie's actor boundary $\Delta : D(\partial) \to_* \mathrm{Aut}(\partial)$ is a precrossed
 module under the action of $\mathrm{Aut}(\partial)$ on $D(\partial)$. -/
 instance IsCrossedModule.instIsPrecrossedModuleActorBdy (bdy : T →* G) [IsCrossedModule bdy] :
@@ -651,6 +726,7 @@ instance IsCrossedModule.instIsPrecrossedModuleActorBdy (bdy : T →* G) [IsCros
     · change (e • (u : WhiteheadDeriv G T)).sigma bdy x =
         e.equivBot ((u : WhiteheadDeriv G T).sigma bdy (e.equivBot.symm x))
       exact WhiteheadDeriv.sigma_smul_apply e (u : WhiteheadDeriv G T) x
+
 /-- **Norrie's Actor Theorem**: for every crossed module `bdy : T →* G`, the actor boundary
 $\Delta : D(\partial) \to_* \mathrm{Aut}(\partial)$ is a crossed module over
 $\mathrm{Aut}(\partial)$. -/
@@ -692,13 +768,16 @@ by $\eta_0(t)(g) = t\,(g \cdot t^{-1})$. -/
     calc t * ((g * h) • t⁻¹)
         = t * (g • (t⁻¹ * t * (h • t⁻¹))) := by rw [inv_mul_cancel, one_mul, mul_smul]
       _ = (t * (g • t⁻¹)) * (g • (t * (h • t⁻¹))) := by simp only [smul_mul', smul_inv']; group
+
 /-- Definitional equality for the underlying function of `innerWhiteheadDeriv G t`. -/
 lemma innerWhiteheadDeriv_def (G : Type*) {T : Type*} [Group T] [Group G]
     [MulDistribMulAction G T] (t : T) :
     (innerWhiteheadDeriv G t : G → T) = fun g ↦ t * (g • t⁻¹) := rfl
+
 @[simp, grind =] theorem innerWhiteheadDeriv_apply (G : Type*) {T : Type*} [Group T] [Group G]
     [MulDistribMulAction G T] (t : T) (g : G) :
     innerWhiteheadDeriv G t g = t * (g • t⁻¹) := rfl
+
 @[simp] theorem innerWhiteheadDeriv_one (G : Type*) {T : Type*} [Group T] [Group G]
     [MulDistribMulAction G T] : innerWhiteheadDeriv G (1 : T) = 1 :=
   WhiteheadDeriv.ext fun g ↦ by simp
@@ -712,6 +791,7 @@ $\mathrm{conj}(\partial(t)) \in \mathrm{Aut}(G)$. -/
   MonoidHom.ext fun g ↦ by
     change bdy (t * (g • t⁻¹)) * g = bdy t * g * (bdy t)⁻¹
     rw [map_mul, IsPrecrossedModule.bdy_smul, map_inv]; group
+
 /-- The top endomorphism $\tau_{\eta(t)}$ of a principal derivation equals inner conjugation
 $\mathrm{conj}(t) \in \mathrm{Aut}(T)$. -/
 @[simp] theorem tau_innerWhiteheadDeriv (bdy : T →* G) [IsCrossedModule bdy] (t : T) :
@@ -719,6 +799,7 @@ $\mathrm{conj}(t) \in \mathrm{Aut}(T)$. -/
   MonoidHom.ext fun s ↦ by
     change t * (bdy s • t⁻¹) * s = t * s * t⁻¹
     rw [IsCrossedModule.peiffer (bdy := bdy)]; group
+
 /-- Multiplicativity $\eta_0(t) \star \eta_0(s) = \eta_0(t s)$ of principal Whitehead derivations
 in a crossed module. -/
 @[simp] theorem innerWhiteheadDeriv_mul (bdy : T →* G) [IsCrossedModule bdy] (t s : T) :
@@ -739,6 +820,7 @@ in a crossed module. -/
           rw [IsCrossedModule.peiffer (bdy := bdy), smul_mul', smul_mul']
       _ = (t * s) * (g • (t * s)⁻¹) := by simp only [mul_inv_rev, smul_mul', smul_inv']; group
       _ = innerWhiteheadDeriv G (t * s) g := rfl
+
 /-- Principal regular Whitehead derivation homomorphism $\eta : T \to_* D(\partial)$ sending each
 $t \in T$ to the unit $\eta(t)$ with explicit inverse $\eta(t^{-1})$. -/
 @[expose]
@@ -750,12 +832,15 @@ def innerRegularDerivHom (bdy : T →* G) [IsCrossedModule bdy] : T →* Regular
         by rw [innerWhiteheadDeriv_mul, inv_mul_cancel, innerWhiteheadDeriv_one]⟩
     map_one' := Units.ext (innerWhiteheadDeriv_one G)
     map_mul' := fun t s ↦ Units.ext (innerWhiteheadDeriv_mul bdy t s).symm }
+
 @[simp, grind =] theorem val_innerRegularDerivHom {bdy : T →* G} [IsCrossedModule bdy] (t : T) :
     ((innerRegularDerivHom bdy t : RegularDeriv bdy) : WhiteheadDeriv G T) =
       innerWhiteheadDeriv G t := rfl
+
 @[simp] theorem val_inv_innerRegularDerivHom {bdy : T →* G} [IsCrossedModule bdy] (t : T) :
     (((innerRegularDerivHom bdy t)⁻¹ : RegularDeriv bdy) : WhiteheadDeriv G T) =
       innerWhiteheadDeriv G t⁻¹ := rfl
+
 /-- Every principal Whitehead derivation $\eta_0(t)$ of a crossed module is regular (`IsUnit`). -/
 theorem isUnit_innerWhiteheadDeriv (bdy : T →* G) [IsCrossedModule bdy] (t : T) :
     @IsUnit (WhiteheadDeriv G T) (WhiteheadDeriv.instMonoid bdy) (innerWhiteheadDeriv G t) :=
@@ -781,8 +866,10 @@ crossed-module automorphism $(\ell_g, \mathrm{conj}(g))$ of a precrossed module 
     ext x
     · change (g₁ * g₂) • x = g₁ • (g₂ • x); exact mul_smul g₁ g₂ x
     · simp [MulAut.conj_apply, mul_assoc]
+
 @[simp, grind =] theorem actionAutHom_equivTop {bdy : T →* G} [IsPrecrossedModule bdy] (g : G) :
     (actionAutHom bdy g).equivTop = MulDistribMulAction.toMulAut G T g := rfl
+
 @[simp, grind =] theorem actionAutHom_equivBot {bdy : T →* G} [IsPrecrossedModule bdy] (g : G) :
     (actionAutHom bdy g).equivBot = MulAut.conj g := rfl
 
@@ -805,12 +892,15 @@ def toActorHom (bdy : T →* G) [IsCrossedModule bdy] : CrossedModuleHom bdy (ac
     change (g • t) * (h • (g • t)⁻¹) = g • (t * ((g⁻¹ * h * g) • t⁻¹))
     rw [smul_mul', ← smul_inv', ← mul_smul, ← mul_smul]
     congr 2; group
+
 /-- Componentwise definitional equalities for `toActorHom bdy`. -/
 lemma toActorHom_def (bdy : T →* G) [IsCrossedModule bdy] :
     (toActorHom bdy).homTop = innerRegularDerivHom bdy ∧
       (toActorHom bdy).homBot = actionAutHom bdy := ⟨rfl, rfl⟩
+
 @[simp] theorem toActorHom_homTop (bdy : T →* G) [IsCrossedModule bdy] :
     (toActorHom bdy).homTop = innerRegularDerivHom bdy := rfl
+
 @[simp] theorem toActorHom_homBot (bdy : T →* G) [IsCrossedModule bdy] :
     (toActorHom bdy).homBot = actionAutHom bdy := rfl
 end InnerAndCenter
@@ -828,6 +918,7 @@ section CrossedCenterAPI
 variable {T G : Type*} [Group T] [Group G] [MulDistribMulAction G T]
 @[grind =] theorem mem_crossedCenter_iff {t : T} :
     t ∈ crossedCenter G T ↔ ∀ g : G, g • t = t := Iff.rfl
+
 /-- In any crossed module `bdy : T →* G`, the crossed-module center $Z(\partial) = T^G$ is
 contained in the group center $Z(T)$. -/
 theorem crossedCenter_le_center (bdy : T →* G) [IsCrossedModule bdy] :
@@ -836,6 +927,7 @@ theorem crossedCenter_le_center (bdy : T →* G) [IsCrossedModule bdy] :
     have hp := IsCrossedModule.peiffer (bdy := bdy) s t
     rw [ht (bdy s)] at hp
     exact (eq_mul_inv_iff_mul_eq.mp hp).symm
+
 /-- Canonical abelian group structure on the crossed-module center $Z(\partial)$ of a crossed
 module. -/
 @[expose, instance_reducible]
@@ -844,17 +936,20 @@ def IsCrossedModule.instCommGroupCrossedCenter (bdy : T →* G) [IsCrossedModule
   { (inferInstance : Group (crossedCenter G T)) with
     mul_comm := fun a b ↦
       Subtype.ext (Subgroup.mem_center_iff.mp (crossedCenter_le_center bdy b.2) (a : T)) }
+
 /-- Multiplicative commutativity typeclass on $Z(\partial)$ for a crossed module. -/
 theorem IsCrossedModule.instIsMulCommutativeCrossedCenter (bdy : T →* G) [IsCrossedModule bdy] :
     IsMulCommutative (crossedCenter G T) :=
   ⟨⟨fun a b ↦
     Subtype.ext (Subgroup.mem_center_iff.mp (crossedCenter_le_center bdy b.2) (a : T))⟩⟩
+
 /-- In any crossed module `bdy : T →* G`, the crossed-module center $Z(\partial)$ is a normal
 subgroup of $T$. -/
 theorem IsCrossedModule.instNormalCrossedCenter (bdy : T →* G) [IsCrossedModule bdy] :
     (crossedCenter G T).Normal :=
   IsCrossedModule.normal_of_forall_smul_mem bdy fun g _ hh x ↦ by
     rw [← mul_smul, hh (x * g), hh g]
+
 /-- The kernel of the principal regular derivation homomorphism $\eta : T \to_* D(\partial)$ equals
 the crossed-module center $Z(\partial) = T^G$. -/
 @[simp] theorem ker_innerRegularDerivHom (bdy : T →* G) [IsCrossedModule bdy] :
@@ -890,18 +985,22 @@ local instance instMonoidWhiteheadDerivMultiplicativeInt :
     WhiteheadDeriv (Multiplicative ℤ) (Multiplicative ℤ) where
   toFun x := x⁻¹
   map_mul' x y := by rw [TauCeti.trivialMulDistribMulAction_smul, mul_inv_rev, mul_comm]
+
 @[simp] theorem invDerivMultiplicativeInt_apply (x : Multiplicative ℤ) :
     invDerivMultiplicativeInt x = x⁻¹ := rfl
+
 /-- `invDerivMultiplicativeInt` is a nontrivial Whitehead derivation ($d_1 \neq 1$). -/
 theorem invDerivMultiplicativeInt_ne_one : invDerivMultiplicativeInt ≠ 1 := fun h ↦ by
   have h1 := congrArg Multiplicative.toAdd
     (DFunLike.congr_fun h (Multiplicative.ofAdd (1 : ℤ)))
   simp at h1
+
 /-- The base endomorphism $\sigma_{d_1}$ of `invDerivMultiplicativeInt` is the trivial
 homomorphism `1` ($x \mapsto x^{-1} x = 1$). -/
 @[simp] theorem sigma_invDerivMultiplicativeInt :
     invDerivMultiplicativeInt.sigma (MonoidHom.id (Multiplicative ℤ)) = 1 :=
   MonoidHom.ext fun x ↦ by simp
+
 /-- `invDerivMultiplicativeInt` is *not* a regular Whitehead derivation (`¬ IsUnit`). -/
 theorem not_isUnit_invDerivMultiplicativeInt :
     ¬ @IsUnit _ (WhiteheadDeriv.instMonoid (MonoidHom.id (Multiplicative ℤ)))
@@ -912,6 +1011,7 @@ theorem not_isUnit_invDerivMultiplicativeInt :
       (1 : Multiplicative ℤ →* Multiplicative ℤ) 1 := rfl
   have h2 := congrArg Multiplicative.toAdd (hinj h1)
   simp at h2
+
 /-- Nontrivial non-regular separation witness: there exists a non-identity Whitehead derivation on
 `Multiplicative ℤ` that is not regular. -/
 theorem exists_ne_one_and_not_isUnit_whiteheadDeriv_multiplicative_int :
@@ -926,22 +1026,27 @@ $\mathrm{id}_{\mathrm{Multiplicative}\,\mathbb{Z}}$ under the trivial action. -/
     WhiteheadDeriv (Multiplicative ℤ) (Multiplicative ℤ) where
   toFun x := (x ^ 2)⁻¹
   map_mul' x y := by rw [TauCeti.trivialMulDistribMulAction_smul, mul_pow, mul_inv_rev, mul_comm]
+
 @[simp] theorem invSqDerivMultiplicativeInt_apply (x : Multiplicative ℤ) :
     invSqDerivMultiplicativeInt x = (x ^ 2)⁻¹ := rfl
+
 /-- Integer-power presentation $d_2(x) = x^{-2}$ of `invSqDerivMultiplicativeInt`. -/
 theorem invSqDerivMultiplicativeInt_eq_zpow (x : Multiplicative ℤ) :
     invSqDerivMultiplicativeInt x = x ^ (-2 : ℤ) := by simp [zpow_neg]
+
 /-- `invSqDerivMultiplicativeInt` is a nontrivial Whitehead derivation ($d_2 \neq 1$). -/
 theorem invSqDerivMultiplicativeInt_ne_one : invSqDerivMultiplicativeInt ≠ 1 := fun h ↦ by
   have h1 := congrArg Multiplicative.toAdd
     (DFunLike.congr_fun h (Multiplicative.ofAdd (1 : ℤ)))
   simp at h1
+
 /-- For `invSqDerivMultiplicativeInt`, the associated base map $\sigma_{d_2}(x) = x^{-1}$ is
 group inversion on `Multiplicative ℤ`. -/
 theorem sigma_invSqDerivMultiplicativeInt_apply (x : Multiplicative ℤ) :
     invSqDerivMultiplicativeInt.sigma (MonoidHom.id (Multiplicative ℤ)) x = x⁻¹ := by
   rw [WhiteheadDeriv.sigma_apply, invSqDerivMultiplicativeInt_apply, MonoidHom.id_apply, sq,
     mul_inv_rev, inv_mul_cancel_right]
+
 /-- `invSqDerivMultiplicativeInt` is an involution under Whitehead multiplication
 ($d_2 \star d_2 = 1$). -/
 @[simp] theorem mul_self_invSqDerivMultiplicativeInt :
@@ -950,24 +1055,29 @@ theorem sigma_invSqDerivMultiplicativeInt_apply (x : Multiplicative ℤ) :
     rw [WhiteheadDeriv.mul_apply_sigma, sigma_invSqDerivMultiplicativeInt_apply,
       invSqDerivMultiplicativeInt_apply, invSqDerivMultiplicativeInt_apply, inv_pow, inv_inv,
       mul_inv_cancel, WhiteheadDeriv.one_apply]
+
 /-- `invSqDerivMultiplicativeInt` is a regular Whitehead derivation (`IsUnit`). -/
 theorem isUnit_invSqDerivMultiplicativeInt : IsUnit invSqDerivMultiplicativeInt :=
   ⟨⟨invSqDerivMultiplicativeInt, invSqDerivMultiplicativeInt,
     mul_self_invSqDerivMultiplicativeInt, mul_self_invSqDerivMultiplicativeInt⟩, rfl⟩
+
 /-- Bundled regular Whitehead derivation $d_2 \in D(\mathrm{id}_{\mathrm{Multiplicative}\,
 \mathbb{Z}})$ corresponding to `invSqDerivMultiplicativeInt`. -/
 @[expose]
 def invSqRegularDerivMultiplicativeInt : RegularDeriv (MonoidHom.id (Multiplicative ℤ)) :=
   ⟨invSqDerivMultiplicativeInt, invSqDerivMultiplicativeInt,
     mul_self_invSqDerivMultiplicativeInt, mul_self_invSqDerivMultiplicativeInt⟩
+
 @[simp] theorem val_invSqRegularDerivMultiplicativeInt :
     ((invSqRegularDerivMultiplicativeInt : RegularDeriv (MonoidHom.id (Multiplicative ℤ))) :
       WhiteheadDeriv (Multiplicative ℤ) (Multiplicative ℤ)) = invSqDerivMultiplicativeInt := rfl
+
 /-- `invSqRegularDerivMultiplicativeInt` is a non-identity element of
 $D(\mathrm{id}_{\mathrm{Multiplicative}\,\mathbb{Z}})$. -/
 theorem invSqRegularDerivMultiplicativeInt_ne_one :
     invSqRegularDerivMultiplicativeInt ≠ 1 := fun h ↦
   invSqDerivMultiplicativeInt_ne_one (congrArg Units.val h)
+
 /-- `invSqRegularDerivMultiplicativeInt` has exact multiplicative order $2$ in the Whitehead group
 $D(\mathrm{id}_{\mathrm{Multiplicative}\,\mathbb{Z}})$. -/
 theorem orderOf_invSqRegularDerivMultiplicativeInt :
@@ -975,6 +1085,7 @@ theorem orderOf_invSqRegularDerivMultiplicativeInt :
   orderOf_eq_prime
     (by rw [sq]; exact Units.ext mul_self_invSqDerivMultiplicativeInt)
     invSqRegularDerivMultiplicativeInt_ne_one
+
 /-- Under the trivial action on `Multiplicative ℤ`, every principal derivation is trivial, so
 `invSqRegularDerivMultiplicativeInt` witnesses a regular derivation outside $\mathrm{im}(\eta)$. -/
 theorem invSqRegularDerivMultiplicativeInt_not_mem_range_inner :
@@ -999,6 +1110,7 @@ theorem innerRegularDerivHom_conj_perm_fin3_ne_one :
     MulAut.conj_apply, MonoidHom.one_apply, Units.val_one, WhiteheadDeriv.one_apply] at h1
   exact NonabelianExteriorSquare.commutator_swap_fin3_ne_one
     (by rw [commutatorElement_def]; simpa only [inv_inv, mul_assoc] using h1)
+
 /-- On `MulAut.conj` for `Equiv.Perm (Fin 3)`, the crossed-module center $Z(\partial)$ is strictly
 smaller than $\top$ (so membership in `crossedCenter` is non-tautological). -/
 theorem crossedCenter_conj_perm_fin3_ne_top :

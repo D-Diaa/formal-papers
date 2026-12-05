@@ -46,50 +46,60 @@ variable {n : ℕ}
 /-- The `i`-th coordinate partial derivative `∂_{x_i} f(x) = Df(x)(e_i)` on `Fin n → ℝ`. -/
 noncomputable def partialDeriv (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i 1)
+
 theorem partialDeriv_def (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     partialDeriv i f x = fderiv ℝ f x (Pi.single i 1) := rfl
+
 @[simp] theorem partialDeriv_const (i : Fin n) (c : ℝ) (x : Fin n → ℝ) :
     partialDeriv i (fun _ ↦ c) x = 0 := by simp [partialDeriv]
 
 /-- Local congruence of `partialDeriv` under eventual equality in `𝓝 x`. -/
 theorem partialDeriv_congr {i : Fin n} {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (h : f =ᶠ[𝓝 x] g) :
     partialDeriv i f x = partialDeriv i g x := by rw [partialDeriv, partialDeriv, h.fderiv_eq]
+
 /-- Linearity of `partialDeriv` on sums of differentiable functions. -/
 theorem partialDeriv_add {i : Fin n} {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y ↦ f y + g y) x = partialDeriv i f x + partialDeriv i g x := by
   simp [partialDeriv, fderiv_fun_add hf hg]
+
 /-- Linearity of `partialDeriv` on differences of differentiable functions. -/
 theorem partialDeriv_sub {i : Fin n} {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y ↦ f y - g y) x = partialDeriv i f x - partialDeriv i g x := by
   simp [partialDeriv, fderiv_fun_sub hf hg]
+
 /-- Scalar multiplication rule for `partialDeriv`. -/
 theorem partialDeriv_const_mul {i : Fin n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     partialDeriv i (fun y ↦ c * f y) x = c * partialDeriv i f x := by
   simp [partialDeriv, fderiv_const_mul hf]
+
 /-- Product rule for `partialDeriv`. -/
 theorem partialDeriv_mul {i : Fin n} {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     partialDeriv i (fun y ↦ f y * g y) x =
       partialDeriv i f x * g x + f x * partialDeriv i g x := by
   simp [partialDeriv, fderiv_fun_mul hf hg]; ring
+
 /-- Finite-sum linearity of `partialDeriv`. -/
 theorem partialDeriv_sum {ι : Type*} (s : Finset ι) (i : Fin n) (f : ι → (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) (hf : ∀ k ∈ s, DifferentiableAt ℝ (f k) x) :
     partialDeriv i (fun y ↦ ∑ k ∈ s, f k y) x = ∑ k ∈ s, partialDeriv i (f k) x := by
   simp [partialDeriv, fderiv_fun_sum hf]
+
 /-- Coordinate expansion of the Fréchet derivative `fderiv ℝ f x v` in terms of `partialDeriv`. -/
 theorem fderiv_apply_eq_sum_partialDeriv (f : (Fin n → ℝ) → ℝ) (x v : Fin n → ℝ) :
     fderiv ℝ f x v = ∑ i : Fin n, v i * partialDeriv i f x := by
   conv_lhs => rw [show v = ∑ i : Fin n, v i • Pi.single i (1 : ℝ) by ext k; simp [Pi.single_apply]]
   simp [map_sum, map_smul, partialDeriv]
+
 /-- Real-analyticity is preserved by `partialDeriv i`. -/
 theorem analyticAt_partialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (i : Fin n) : AnalyticAt ℝ (partialDeriv i f) x := by
   change AnalyticAt ℝ ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))) ∘ fderiv ℝ f) x
   exact ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).analyticAt _).comp hf.fderiv
+
 /-- Symmetry of second coordinate partial derivatives for `C²` germs. -/
 theorem partialDeriv_comm {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : ContDiffAt ℝ 2 f x) (i j : Fin n) :
@@ -102,6 +112,7 @@ theorem partialDeriv_comm {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
       ((ContinuousLinearMap.apply ℝ ℝ (Pi.single b (1 : ℝ))).hasFDerivAt.comp x
         hd.hasFDerivAt).fderiv
   rw [hstep i j, hstep j i]; exact hf.isSymmSndFDerivAt (by simp) (Pi.single i 1) (Pi.single j 1)
+
 /-- Coordinate partial derivative of a linear coordinate projection. -/
 theorem partialDeriv_coord (i j : Fin n) (x : Fin n → ℝ) :
     partialDeriv i (fun y ↦ y j) x = if j = i then 1 else 0 := by
@@ -110,10 +121,12 @@ theorem partialDeriv_coord (i j : Fin n) (x : Fin n → ℝ) :
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j) x :=
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) j).hasFDerivAt
   rw [partialDeriv, h.fderiv]; simp [Pi.single_apply]
+
 private lemma hasDerivAt_coord_line (x : Fin n → ℝ) (i : Fin n) :
     HasDerivAt (fun t : ℝ ↦ x + t • Pi.single i (1 : ℝ)) (Pi.single i (1 : ℝ)) 0 := by
   simpa only [one_smul] using
     ((hasDerivAt_id' (0 : ℝ)).smul_const (Pi.single i (1 : ℝ))).const_add x
+
 /-- Vanishing of `partialDeriv i f x` when `f` is locally constant along the `i`-th coordinate
 line through `x`. -/
 theorem partialDeriv_eq_zero_of_eventually_const_line {i : Fin n} {f : (Fin n → ℝ) → ℝ}
@@ -124,6 +137,7 @@ theorem partialDeriv_eq_zero_of_eventually_const_line {i : Fin n} {f : (Fin n �
     simpa only [zero_smul, add_zero] using hf.hasFDerivAt
   exact (hfx.comp_hasDerivAt 0 (hasDerivAt_coord_line x i)).unique
     ((hasDerivAt_const (0 : ℝ) (f x)).congr_of_eventuallyEq hconst)
+
 /-- Vanishing of `partialDeriv i f x` when `f` agrees with `f x` near `x` whenever all coordinates
 other than `i` match `x`. -/
 theorem partialDeriv_eq_zero_of_nhds_coord_eq {i : Fin n} {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
@@ -137,19 +151,23 @@ theorem partialDeriv_eq_zero_of_nhds_coord_eq {i : Fin n} {f : (Fin n → ℝ) �
 /-- Multi-index partial derivative `∂^α f`, iterating `partialDeriv i` `α i` times. -/
 noncomputable def multiPartialDeriv (α : Fin n → ℕ) (f : (Fin n → ℝ) → ℝ) : (Fin n → ℝ) → ℝ :=
   Fin.foldl n (fun g i ↦ (partialDeriv i)^[α i] g) f
+
 theorem multiPartialDeriv_def (α : Fin n → ℕ) (f : (Fin n → ℝ) → ℝ) :
     multiPartialDeriv α f = Fin.foldl n (fun g i ↦ (partialDeriv i)^[α i] g) f := rfl
+
 @[simp] theorem multiPartialDeriv_zero (f : (Fin n → ℝ) → ℝ) :
     multiPartialDeriv (0 : Fin n → ℕ) f = f := by
   suffices ∀ (m : ℕ) (g : (Fin n → ℝ) → ℝ), Fin.foldl m (fun h _ ↦ h) g = g from this n f
   intro m; induction m with
   | zero => exact fun _ ↦ rfl
   | succ m ih => exact fun g ↦ (Fin.foldl_succ ..).trans (ih g)
+
 private lemma analyticAt_iter_pd {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (i : Fin n) (k : ℕ) : AnalyticAt ℝ ((partialDeriv i)^[k] f) x := by
   induction k with
   | zero => exact hf
   | succ k ih => rw [Function.iterate_succ_apply']; exact analyticAt_partialDeriv ih i
+
 /-- Real-analyticity is preserved by `multiPartialDeriv α`. -/
 theorem analyticAt_multiPartialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (α : Fin n → ℕ) : AnalyticAt ℝ (multiPartialDeriv α f) x := by
@@ -161,14 +179,17 @@ theorem analyticAt_multiPartialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n �
   | succ m ih =>
     exact fun emb _ hg ↦ Fin.foldl_succ .. ▸
       ih (fun k ↦ emb k.succ) _ (analyticAt_iter_pd hg (emb 0) (α (emb 0)))
+
 private lemma pd_evEq {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (h : f =ᶠ[𝓝 x] g) (i : Fin n) :
     partialDeriv i f =ᶠ[𝓝 x] partialDeriv i g :=
   h.eventuallyEq_nhds.mono fun _ hy ↦ partialDeriv_congr hy
+
 private lemma iter_pd_evEq {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (h : f =ᶠ[𝓝 x] g)
     (i : Fin n) (k : ℕ) : (partialDeriv i)^[k] f =ᶠ[𝓝 x] (partialDeriv i)^[k] g := by
   induction k with
   | zero => exact h
   | succ k ih => simpa only [Function.iterate_succ_apply'] using pd_evEq ih i
+
 private lemma foldl_evEq {x : Fin n → ℝ} (m : ℕ) (emb : Fin m → Fin n) (α : Fin n → ℕ)
     {f g : (Fin n → ℝ) → ℝ} (h : f =ᶠ[𝓝 x] g) :
     Fin.foldl m (fun h k ↦ (partialDeriv (emb k))^[α (emb k)] h) f =ᶠ[𝓝 x]
@@ -178,14 +199,17 @@ private lemma foldl_evEq {x : Fin n → ℝ} (m : ℕ) (emb : Fin m → Fin n) (
   | succ m ih =>
     rw [Fin.foldl_succ, Fin.foldl_succ]
     exact ih (fun k ↦ emb k.succ) (iter_pd_evEq h (emb 0) (α (emb 0)))
+
 /-- Eventual equality in `𝓝 x` is preserved by `multiPartialDeriv α`. -/
 theorem multiPartialDeriv_eventuallyEq {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (h : f =ᶠ[𝓝 x] g) (α : Fin n → ℕ) :
     multiPartialDeriv α f =ᶠ[𝓝 x] multiPartialDeriv α g := foldl_evEq n id α h
+
 /-- Local germ congruence for `multiPartialDeriv α` at `x`. -/
 theorem multiPartialDeriv_congr {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (h : f =ᶠ[𝓝 x] g) (α : Fin n → ℕ) : multiPartialDeriv α f x = multiPartialDeriv α g x :=
   (multiPartialDeriv_eventuallyEq h α).eq_of_nhds
+
 /-- Translation invariance of `multiPartialDeriv α` by a constant vector `v : Fin n → ℝ`. -/
 theorem multiPartialDeriv_add_const (α : Fin n → ℕ) (f : (Fin n → ℝ) → ℝ) (x v : Fin n → ℝ) :
     multiPartialDeriv α (fun y ↦ f (y + v)) x = multiPartialDeriv α f (x + v) := by
@@ -205,6 +229,7 @@ theorem multiPartialDeriv_add_const (α : Fin n → ℕ) (f : (Fin n → ℝ) �
   | zero => exact fun _ _ ↦ rfl
   | succ m ih =>
     intro emb g; rw [Fin.foldl_succ, Fin.foldl_succ, hit]; exact ih (fun k ↦ emb k.succ) _
+
 private lemma pd_iter_comm_evEq {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (i j : Fin n) (k : ℕ) :
     partialDeriv i ((partialDeriv j)^[k] f) =ᶠ[𝓝 x] (partialDeriv j)^[k] (partialDeriv i f) := by
@@ -217,6 +242,7 @@ private lemma pd_iter_comm_evEq {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ
       (analyticAt_iter_pd hf j k).eventually_analyticAt.mono fun _ hy ↦
         partialDeriv_comm (hy.contDiffAt (n := 2)) i j
     exact hc.trans (pd_evEq ih j)
+
 private lemma foldl_comm_pd {x : Fin n → ℝ} (m : ℕ) (emb : Fin m → Fin n) (α : Fin n → ℕ)
     (i : Fin n) {f : (Fin n → ℝ) → ℝ} (hf : AnalyticAt ℝ f x) :
     partialDeriv i (Fin.foldl m (fun g k ↦ (partialDeriv (emb k))^[α (emb k)] g) f) =ᶠ[𝓝 x]
@@ -227,6 +253,7 @@ private lemma foldl_comm_pd {x : Fin n → ℝ} (m : ℕ) (emb : Fin m → Fin n
     rw [Fin.foldl_succ, Fin.foldl_succ]
     exact (ih (fun k ↦ emb k.succ) (analyticAt_iter_pd hf (emb 0) (α (emb 0)))).trans
       (foldl_evEq m (fun k ↦ emb k.succ) α (pd_iter_comm_evEq hf i (emb 0) (α (emb 0))))
+
 /-- Incrementing `α` by `Pi.single i 1` composes `multiPartialDeriv α` with `partialDeriv i` as a
 germ at `x` for real-analytic `f`. -/
 theorem multiPartialDeriv_add_single_eventuallyEq {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
@@ -261,17 +288,20 @@ theorem multiPartialDeriv_add_single_eventuallyEq {f : (Fin n → ℝ) → ℝ} 
         Fin.cases (fun h ↦ absurd h h0) (fun j hj ↦ ⟨j, hj⟩) k₀ hk₀
       have hs0 : (α + e) (emb 0) = α (emb 0) := by simp [e, h0]
       rw [hs0]; exact ih emb' hex _ (analyticAt_iter_pd hg (emb 0) (α (emb 0)))
+
 /-- Pointwise identity `∂^{α + e_i} f(x) = ∂_i (∂^α f)(x)` for real-analytic germs. -/
 theorem multiPartialDeriv_add_single {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (α : Fin n → ℕ) (i : Fin n) :
     multiPartialDeriv (α + Pi.single i 1) f x = partialDeriv i (multiPartialDeriv α f) x :=
   (multiPartialDeriv_add_single_eventuallyEq hf α i).eq_of_nhds
+
 /-- Pointwise identity `∂^α (∂_i f)(x) = ∂^{α + e_i} f(x)` for real-analytic germs. -/
 theorem multiPartialDeriv_partialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (α : Fin n → ℕ) (i : Fin n) :
     multiPartialDeriv α (partialDeriv i f) x = multiPartialDeriv (α + Pi.single i 1) f x :=
   ((foldl_comm_pd n id α i hf).symm.trans
     (multiPartialDeriv_add_single_eventuallyEq hf α i).symm).eq_of_nhds
+
 /-- Induction principle on multi-indices `α : Fin n → ℕ` by single-coordinate increments. -/
 theorem multiPartialDeriv_induction {P : (Fin n → ℕ) → Prop}
     (h0 : P 0) (hstep : ∀ α i, P α → P (α + Pi.single i 1)) (α : Fin n → ℕ) : P α := by
@@ -288,6 +318,7 @@ theorem multiPartialDeriv_induction {P : (Fin n → ℕ) → Prop}
       exact hαeq ▸ hstep γ i (ih (∑ j, γ j) (by
         rw [← h, hαeq]; simp_rw [Pi.add_apply]; rw [Finset.sum_add_distrib]
         simp [Pi.single_apply]) γ rfl)
+
 /-- Additivity of `multiPartialDeriv α` on real-analytic germs. -/
 theorem multiPartialDeriv_add_fun {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (hg : AnalyticAt ℝ g x) (α : Fin n → ℕ) :
@@ -305,6 +336,7 @@ theorem multiPartialDeriv_add_fun {f g : (Fin n → ℝ) → ℝ} {x : Fin n →
   rw [← multiPartialDeriv_partialDeriv (hf.fun_add hg) β i, multiPartialDeriv_congr heq β,
     ih (analyticAt_partialDeriv hf i) (analyticAt_partialDeriv hg i),
     multiPartialDeriv_partialDeriv hf β i, multiPartialDeriv_partialDeriv hg β i]
+
 /-- Scalar linearity of `multiPartialDeriv α` on real-analytic germs. -/
 theorem multiPartialDeriv_const_mul {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (c : ℝ) (hf : AnalyticAt ℝ f x) (α : Fin n → ℕ) :
@@ -318,6 +350,7 @@ theorem multiPartialDeriv_const_mul {f : (Fin n → ℝ) → ℝ} {x : Fin n →
   rw [← multiPartialDeriv_partialDeriv (analyticAt_const.fun_mul hf) β i,
     multiPartialDeriv_congr heq β, ih (analyticAt_partialDeriv hf i),
     multiPartialDeriv_partialDeriv hf β i]
+
 /-- Subtraction linearity of `multiPartialDeriv α` on real-analytic germs. -/
 theorem multiPartialDeriv_sub_fun {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) (hg : AnalyticAt ℝ g x) (α : Fin n → ℕ) :
@@ -326,6 +359,7 @@ theorem multiPartialDeriv_sub_fun {f g : (Fin n → ℝ) → ℝ} {x : Fin n →
   rw [show (fun y ↦ f y - g y) = fun y ↦ f y + (-1 : ℝ) * g y from funext fun _ ↦ by ring,
     multiPartialDeriv_add_fun hf (analyticAt_const.fun_mul hg),
     multiPartialDeriv_const_mul (-1) hg]; ring
+
 /-- Positive-order multi-index partial derivatives of constants vanish. -/
 theorem multiPartialDeriv_const {x : Fin n → ℝ} (c : ℝ) {α : Fin n → ℕ} (hα : α ≠ 0) :
     multiPartialDeriv α (fun _ ↦ c) x = 0 := by
@@ -339,6 +373,7 @@ theorem multiPartialDeriv_const {x : Fin n → ℝ} (c : ℝ) {α : Fin n → �
   rw [← multiPartialDeriv_partialDeriv analyticAt_const β i,
     show partialDeriv i (fun _ : Fin n → ℝ ↦ c) = fun _ ↦ 0 from funext (partialDeriv_const i c),
     hz β]
+
 /-- Finite-sum linearity of `multiPartialDeriv α` on real-analytic germs. -/
 theorem multiPartialDeriv_sum_fun {ι : Type*} (s : Finset ι) {x : Fin n → ℝ}
     (f : ι → (Fin n → ℝ) → ℝ) (hf : ∀ k ∈ s, AnalyticAt ℝ (f k) x) (α : Fin n → ℕ) :
@@ -427,9 +462,11 @@ theorem multiPartialDeriv_coordMonomial_zero (β α : Fin n → ℕ) :
 /-- The finite set of multi-indices `α : Fin n → ℕ` with `α i ≤ d` and `weightedDegree w α = d`. -/
 def multiIndexFinset (w : Fin n → ℕ) (d : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset (fun _ : Fin n ↦ Finset.range (d + 1))).filter (fun α ↦ weightedDegree w α = d)
+
 theorem multiIndexFinset_def (w : Fin n → ℕ) (d : ℕ) :
     multiIndexFinset w d = (Fintype.piFinset (fun _ : Fin n ↦ Finset.range (d + 1))).filter
       (fun α ↦ weightedDegree w α = d) := rfl
+
 /-- Membership in `multiIndexFinset w d` when `1 ≤ w i` for all `i`. -/
 theorem mem_multiIndexFinset {w : Fin n → ℕ} (hw : ∀ i, 1 ≤ w i) {d : ℕ} {α : Fin n → ℕ} :
     α ∈ multiIndexFinset w d ↔ weightedDegree w α = d := by
@@ -439,24 +476,29 @@ theorem mem_multiIndexFinset {w : Fin n → ℕ} (hw : ∀ i, 1 ≤ w i) {d : �
   exact (Nat.le_mul_of_pos_right (α i) (hw i)).trans
     ((Finset.single_le_sum (f := fun j ↦ α j * w j) (fun _ _ ↦ Nat.zero_le _)
       (Finset.mem_univ i)).trans_eq hdeg)
+
 /-- The `w`-homogeneous Taylor polynomial of weighted degree `d` of `a` at `0`. -/
 noncomputable def weightedTaylorPoly (w : Fin n → ℕ) (d : ℕ) (a : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : ℝ :=
   ∑ α ∈ multiIndexFinset w d,
     (multiPartialDeriv α a 0 / (∏ i, ((α i).factorial : ℝ))) * coordMonomial α x
+
 theorem weightedTaylorPoly_def (w : Fin n → ℕ) (d : ℕ) (a : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     weightedTaylorPoly w d a x = ∑ α ∈ multiIndexFinset w d,
       (multiPartialDeriv α a 0 / (∏ i, ((α i).factorial : ℝ))) * coordMonomial α x := rfl
+
 /-- `weightedTaylorPoly w d a` is `δ^w`-homogeneous of degree `d`. -/
 theorem isWeightedHomogeneous_weightedTaylorPoly (w : Fin n → ℕ) (d : ℕ) (a : (Fin n → ℝ) → ℝ) :
     IsWeightedHomogeneous w d (weightedTaylorPoly w d a) :=
   isWeightedHomogeneous_sum (multiIndexFinset w d) w d _ fun α hα ↦
     (Finset.mem_filter.mp hα).2 ▸ (isWeightedHomogeneous_coordMonomial w α).smul _
+
 /-- `weightedTaylorPoly w d a` is real-analytic at every point of `Fin n → ℝ`. -/
 theorem analyticAt_weightedTaylorPoly (w : Fin n → ℕ) (d : ℕ) (a : (Fin n → ℝ) → ℝ)
     (x : Fin n → ℝ) : AnalyticAt ℝ (weightedTaylorPoly w d a) x :=
   Finset.analyticAt_fun_sum (multiIndexFinset w d) fun α _ ↦
     analyticAt_const.mul (analyticAt_coordMonomial α x)
+
 /-- Multi-index partial derivatives of `weightedTaylorPoly w d a` at `0`. -/
 theorem multiPartialDeriv_weightedTaylorPoly_zero {w : Fin n → ℕ} (hw : ∀ i, 1 ≤ w i)
     (d : ℕ) (a : (Fin n → ℝ) → ℝ) (β : Fin n → ℕ) :
@@ -479,12 +521,15 @@ theorem multiPartialDeriv_weightedTaylorPoly_zero {w : Fin n → ℕ} (hw : ∀ 
         Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))
     · rw [mul_zero]
   rw [Finset.sum_congr rfl ht]; simp only [Finset.sum_ite_eq, mem_multiIndexFinset hw]
+
 private def indexHist {k : ℕ} (s : Fin k → Fin n) : Fin n → ℕ :=
   fun i ↦ (Finset.univ.filter fun j : Fin k ↦ s j = i).card
+
 private lemma sum_indexHist {k : ℕ} (s : Fin k → Fin n) : ∑ i : Fin n, indexHist s i = k := by
   simpa [indexHist] using (Finset.card_eq_sum_card_fiberwise
     (f := s) (s := (Finset.univ : Finset (Fin k))) (t := (Finset.univ : Finset (Fin n)))
     (fun _ _ ↦ Finset.mem_univ _)).symm
+
 private lemma prod_eq_coordMonomial_indexHist {k : ℕ} (s : Fin k → Fin n) (x : Fin n → ℝ) :
     ∏ j : Fin k, x (s j) = coordMonomial (indexHist s) x := by
   rw [coordMonomial_def, ← Finset.prod_fiberwise_of_maps_to
@@ -493,11 +538,13 @@ private lemma prod_eq_coordMonomial_indexHist {k : ℕ} (s : Fin k → Fin n) (x
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   rw [Finset.prod_congr rfl fun j hj ↦ congrArg x (Finset.mem_filter.mp hj).2, Finset.prod_const]
   rfl
+
 private lemma indexHist_succ {k : ℕ} (s : Fin (k + 1) → Fin n) :
     indexHist s = indexHist (fun j : Fin k ↦ s j.succ) + Pi.single (s 0) 1 := by
   classical
   ext i; simp only [indexHist, Finset.card_filter, Fin.sum_univ_succ, Pi.add_apply, Pi.single_apply]
   by_cases h : s 0 = i <;> [simp [h, add_comm]; simp [h, Ne.symm h]]
+
 private lemma iteratedFDeriv_single_eq_multiPartialDeriv {f : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ}
     (hf : AnalyticAt ℝ f x) : ∀ {k : ℕ} (s : Fin k → Fin n),
       iteratedFDeriv ℝ k f x (fun j ↦ Pi.single (s j) 1) =

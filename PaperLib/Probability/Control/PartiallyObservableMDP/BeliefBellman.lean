@@ -67,8 +67,10 @@ variable {S A O : Type*} [Fintype S]
 /-- Expected stage cost $C(b, a) = \sum_{s \in S} b(s)\,c(s, a)$. -/
 noncomputable def pomdpBeliefCost (c : S → A → ℝ) (b : StdSimplex ℝ S) (a : A) : ℝ :=
   ∑ s : S, b.weights s * c s a
+
 lemma pomdpBeliefCost_def (c : S → A → ℝ) (b : StdSimplex ℝ S) :
     pomdpBeliefCost c b = fun a ↦ ∑ s : S, b.weights s * c s a := by rfl
+
 @[simp, grind =] lemma pomdpBeliefCost_apply (c : S → A → ℝ) (b : StdSimplex ℝ S) (a : A) :
     pomdpBeliefCost c b a = ∑ s : S, b.weights s * c s a := by rfl
 
@@ -98,8 +100,10 @@ variable [Fintype O] (K : S → A → PMF (S × O)) (c : S → A → ℝ)
 /-- Discounted state-action Bellman value $Q_V(b, a) = C(b, a) + \beta\,(\mathcal{P}_a V)(b)$. -/
 noncomputable def pomdpBellmanQ (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S)
     (a : A) : ℝ := pomdpBeliefCost c b a + β * pomdpBeliefStep K a V b
+
 lemma pomdpBellmanQ_def (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) :
     pomdpBellmanQ K c β V b = fun a ↦ pomdpBeliefCost c b a + β * pomdpBeliefStep K a V b := by rfl
+
 @[simp, grind =]
 lemma pomdpBellmanQ_apply (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) (a : A) :
     pomdpBellmanQ K c β V b a = pomdpBeliefCost c b a + β * pomdpBeliefStep K a V b := by rfl
@@ -130,18 +134,22 @@ noncomputable def pomdpBellmanOp (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) : 
     ⟨fun b ↦ Finset.univ.inf' Finset.univ_nonempty (fun a ↦ pomdpBellmanQ K c β V b a),
       Continuous.finset_inf'_apply Finset.univ_nonempty fun a _ ↦
         continuous_pomdpBellmanQ K c β V a⟩
+
 lemma pomdpBellmanOp_def (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) :
     pomdpBellmanOp K c β V = BoundedContinuousFunction.mkOfCompact
       ⟨fun b ↦ Finset.univ.inf' Finset.univ_nonempty (fun a ↦ pomdpBellmanQ K c β V b a),
         Continuous.finset_inf'_apply Finset.univ_nonempty fun a _ ↦
           continuous_pomdpBellmanQ K c β V a⟩ := by rfl
+
 @[simp, grind =]
 lemma pomdpBellmanOp_apply (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) :
     pomdpBellmanOp K c β V b =
       Finset.univ.inf' Finset.univ_nonempty (fun a ↦ pomdpBellmanQ K c β V b a) := by rfl
+
 lemma pomdpBellmanOp_le_pomdpBellmanQ (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S)
     (a : A) : pomdpBellmanOp K c β V b ≤ pomdpBellmanQ K c β V b a :=
   Finset.inf'_le _ (Finset.mem_univ a)
+
 lemma exists_action_pomdpBellmanQ_eq (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) :
     ∃ a : A, pomdpBellmanQ K c β V b a = pomdpBellmanOp K c β V b :=
   let ⟨a, _, ha⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (pomdpBellmanQ K c β V b ·)
@@ -201,10 +209,12 @@ noncomputable def pomdpOptimalValue (β : ℝ) : StdSimplex ℝ S →ᵇ ℝ := 
   classical
   exact if h : 0 ≤ β ∧ β < 1 then
     (contractingWith_pomdpBellmanOp K c h.1 h.2).fixedPoint (pomdpBellmanOp K c β) else 0
+
 lemma pomdpOptimalValue_eq_fixedPoint {β : ℝ} (hβ₀ : 0 ≤ β) (hβ₁ : β < 1) :
     pomdpOptimalValue K c β =
       (contractingWith_pomdpBellmanOp K c hβ₀ hβ₁).fixedPoint (pomdpBellmanOp K c β) :=
   dite_eq_left ⟨hβ₀, hβ₁⟩
+
 lemma pomdpOptimalValue_of_not (β : ℝ) (h : ¬ (0 ≤ β ∧ β < 1)) : pomdpOptimalValue K c β = 0 :=
   dite_eq_right h
 
@@ -255,17 +265,21 @@ variable {S A O : Type*} [Fintype S] [Fintype O] (K : S → A → PMF (S × O)) 
 $(\mathcal{T}^\mu V)(b) = C(b, \mu(b)) + \beta\,(\mathcal{P}_{\mu(b)} V)(b)$. -/
 noncomputable def pomdpPolicyBellmanOp (β : ℝ) (μ : StdSimplex ℝ S → A) (V : StdSimplex ℝ S → ℝ)
     (b : StdSimplex ℝ S) : ℝ := pomdpBeliefCost c b (μ b) + β * pomdpBeliefStep K (μ b) V b
+
 lemma pomdpPolicyBellmanOp_def (β : ℝ) (μ : StdSimplex ℝ S → A) (V : StdSimplex ℝ S → ℝ) :
     pomdpPolicyBellmanOp K c β μ V =
       fun b ↦ pomdpBeliefCost c b (μ b) + β * pomdpBeliefStep K (μ b) V b := by rfl
+
 @[simp, grind =] lemma pomdpPolicyBellmanOp_apply (β : ℝ) (μ : StdSimplex ℝ S → A)
     (V : StdSimplex ℝ S → ℝ) (b : StdSimplex ℝ S) : pomdpPolicyBellmanOp K c β μ V b =
       pomdpBeliefCost c b (μ b) + β * pomdpBeliefStep K (μ b) V b := by rfl
+
 lemma pomdpPolicyBellmanOp_eq_policyEvalOp (β : ℝ) (μ : StdSimplex ℝ S → A) :
     pomdpPolicyBellmanOp K c β μ =
       policyEvalOp (pomdpBeliefExpectationOp K) (pomdpBeliefCost c) β μ := by
   funext V b
   rw [pomdpPolicyBellmanOp_apply, policyEvalOp_apply, pomdpBeliefExpectationOp_apply]
+
 lemma pomdpBellmanOp_le_pomdpPolicyBellmanOp [Fintype A] [Nonempty A] (β : ℝ)
     (μ : StdSimplex ℝ S → A) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) :
     pomdpBellmanOp K c β V b ≤ pomdpPolicyBellmanOp K c β μ V b :=
@@ -296,6 +310,7 @@ and $0$ outside $[0, 1)$). -/
 noncomputable def pomdpPolicyValue (β : ℝ) (μ : StdSimplex ℝ S → A) (b : StdSimplex ℝ S) : ℝ :=
   if 0 ≤ β ∧ β < 1 then
     limUnder atTop (fun n : ℕ ↦ (pomdpPolicyBellmanOp K c β μ)^[n] 0 b) else 0
+
 lemma pomdpPolicyValue_def (β : ℝ) (μ : StdSimplex ℝ S → A) (b : StdSimplex ℝ S) :
     pomdpPolicyValue K c β μ b = if 0 ≤ β ∧ β < 1 then
       limUnder atTop (fun n : ℕ ↦ (pomdpPolicyBellmanOp K c β μ)^[n] 0 b) else 0 := by rfl
@@ -396,6 +411,7 @@ theorem pomdpOptimalValue_le_pomdpPolicyValue {β : ℝ} (hβ₀ : 0 ≤ β) (h�
 /-- Greedy action selector $\mu_V(b) \in \arg\min_{a \in A} Q_V(b, a)$. -/
 noncomputable def pomdpGreedyPolicy (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) : A :=
   Classical.choose (exists_action_pomdpBellmanQ_eq K c β V b)
+
 lemma pomdpGreedyPolicy_spec (β : ℝ) (V : StdSimplex ℝ S →ᵇ ℝ) (b : StdSimplex ℝ S) :
     pomdpBellmanQ K c β V b (pomdpGreedyPolicy K c β V b) = pomdpBellmanOp K c β V b :=
   Classical.choose_spec (exists_action_pomdpBellmanQ_eq K c β V b)
@@ -427,12 +443,15 @@ $(1 - t)V(b_1) + t V(b_2) \le V((1 - t)b_1 + t b_2)$ for $b_1, b_2 \in \Delta_S$
 def IsBeliefConcave {S : Type*} (V : StdSimplex ℝ S → ℝ) : Prop :=
   ∀ (b₁ b₂ : StdSimplex ℝ S) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1),
     (1 - t) * V b₁ + t * V b₂ ≤ V (stdSimplexMix b₁ b₂ t ht0 ht1)
+
 lemma isBeliefConcave_def {S : Type*} (V : StdSimplex ℝ S → ℝ) :
     IsBeliefConcave V = ∀ (b₁ b₂ : StdSimplex ℝ S) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1),
       (1 - t) * V b₁ + t * V b₂ ≤ V (stdSimplexMix b₁ b₂ t ht0 ht1) := by rfl
+
 @[grind =] lemma isBeliefConcave_iff {S : Type*} {V : StdSimplex ℝ S → ℝ} :
     IsBeliefConcave V ↔ ∀ (b₁ b₂ : StdSimplex ℝ S) (t : ℝ) (ht0 : 0 ≤ t) (ht1 : t ≤ 1),
       (1 - t) * V b₁ + t * V b₂ ≤ V (stdSimplexMix b₁ b₂ t ht0 ht1) := by rfl
+
 lemma isBeliefConcave_const {S : Type*} (r : ℝ) :
     IsBeliefConcave (fun _ : StdSimplex ℝ S ↦ r) := fun _ _ _ _ _ ↦ by linarith
 
@@ -521,19 +540,25 @@ variable {S A O : Type*} [Fintype S]
 $V_\Gamma(b) = \min_{\alpha \in \Gamma} \sum_{s \in S} b(s)\,\alpha(s)$. -/
 noncomputable def alphaEval (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) (b : StdSimplex ℝ S) : ℝ :=
   Γ.inf' hΓ (fun α ↦ ∑ s : S, b.weights s * α s)
+
 lemma alphaEval_def (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) (b : StdSimplex ℝ S) :
     alphaEval Γ hΓ b = Γ.inf' hΓ (fun α ↦ ∑ s : S, b.weights s * α s) := by rfl
+
 @[simp, grind =]
 lemma alphaEval_apply (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) (b : StdSimplex ℝ S) :
     alphaEval Γ hΓ b = Γ.inf' hΓ (fun α ↦ ∑ s : S, b.weights s * α s) := by rfl
+
 lemma alphaEval_le {Γ : Finset (S → ℝ)} (hΓ : Γ.Nonempty) {α : S → ℝ} (hα : α ∈ Γ)
     (b : StdSimplex ℝ S) : alphaEval Γ hΓ b ≤ ∑ s : S, b.weights s * α s := Finset.inf'_le _ hα
+
 lemma exists_mem_alphaEval_eq (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) (b : StdSimplex ℝ S) :
     ∃ α ∈ Γ, alphaEval Γ hΓ b = ∑ s : S, b.weights s * α s :=
   Finset.exists_mem_eq_inf' hΓ (fun α ↦ ∑ s : S, b.weights s * α s)
+
 lemma alphaEval_mono_subset {Γ₁ Γ₂ : Finset (S → ℝ)} (hΓ₁ : Γ₁.Nonempty) (hΓ₂ : Γ₂.Nonempty)
     (hsub : Γ₁ ⊆ Γ₂) (b : StdSimplex ℝ S) : alphaEval Γ₂ hΓ₂ b ≤ alphaEval Γ₁ hΓ₁ b :=
   Finset.le_inf' hΓ₁ _ fun _ hα ↦ alphaEval_le hΓ₂ (hsub hα) b
+
 lemma alphaEval_singleton_zero (b : StdSimplex ℝ S) :
     alphaEval ({0} : Finset (S → ℝ)) (Finset.singleton_nonempty 0) b = 0 := by simp
 
@@ -546,10 +571,13 @@ theorem continuous_alphaEval (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) :
 /-- Bounded continuous $\alpha$-vector value function $V_\Gamma \in \Delta_S \to_b \mathbb{R}$. -/
 noncomputable def alphaEvalBCF (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) : StdSimplex ℝ S →ᵇ ℝ :=
   BoundedContinuousFunction.mkOfCompact ⟨alphaEval Γ hΓ, continuous_alphaEval Γ hΓ⟩
+
 lemma alphaEvalBCF_def (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) : alphaEvalBCF Γ hΓ =
     BoundedContinuousFunction.mkOfCompact ⟨alphaEval Γ hΓ, continuous_alphaEval Γ hΓ⟩ := by rfl
+
 @[simp, grind =] lemma alphaEvalBCF_apply (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty)
     (b : StdSimplex ℝ S) : alphaEvalBCF Γ hΓ b = alphaEval Γ hΓ b := by rfl
+
 @[simp] lemma alphaEvalBCF_singleton_zero : alphaEvalBCF ({0} : Finset (S → ℝ))
     (Finset.singleton_nonempty 0) = (0 : StdSimplex ℝ S →ᵇ ℝ) := by ext b; simp
 
@@ -567,8 +595,10 @@ variable [Fintype O] (K : S → A → PMF (S × O)) (c : S → A → ℝ)
 $g_{a, f}(s) = c(s, a) + \beta \sum_{o \in O} \sum_{s' \in S} K(s', o \mid s, a)\,f(o)(s')$. -/
 noncomputable def alphaBackupVec (β : ℝ) (a : A) (f : O → (S → ℝ)) (s : S) : ℝ :=
   c s a + β * ∑ o : O, ∑ s' : S, (K s a (s', o)).toReal * f o s'
+
 lemma alphaBackupVec_def (β : ℝ) (a : A) (f : O → (S → ℝ)) : alphaBackupVec K c β a f =
     fun s ↦ c s a + β * ∑ o : O, ∑ s' : S, (K s a (s', o)).toReal * f o s' := by rfl
+
 @[simp, grind =] lemma alphaBackupVec_apply (β : ℝ) (a : A) (f : O → (S → ℝ)) (s : S) :
     alphaBackupVec K c β a f s =
       c s a + β * ∑ o : O, ∑ s' : S, (K s a (s', o)).toReal * f o s' := by rfl
@@ -615,10 +645,12 @@ noncomputable def alphaBackup (β : ℝ) (Γ : Finset (S → ℝ)) : Finset (S �
   classical
   exact (Finset.univ ×ˢ Fintype.piFinset fun _ : O ↦ Γ).image
     fun p : A × (O → S → ℝ) ↦ alphaBackupVec K c β p.1 p.2
+
 lemma alphaBackup_def (β : ℝ) (Γ : Finset (S → ℝ)) : alphaBackup K c β Γ = by
     classical
     exact (Finset.univ ×ˢ Fintype.piFinset fun _ : O ↦ Γ).image
       fun p : A × (O → S → ℝ) ↦ alphaBackupVec K c β p.1 p.2 := by rfl
+
 @[grind =]
 lemma mem_alphaBackup_iff (β : ℝ) (Γ : Finset (S → ℝ)) {α : S → ℝ} : α ∈ alphaBackup K c β Γ ↔
     ∃ a : A, ∃ f : O → (S → ℝ), (∀ o : O, f o ∈ Γ) ∧ alphaBackupVec K c β a f = α := by
@@ -639,7 +671,9 @@ $\Gamma_{n+1} = \mathrm{Backup}(\Gamma_n)$. -/
 noncomputable def exactAlphaSet (β : ℝ) : ℕ → Finset (S → ℝ)
   | 0 => {0}
   | n + 1 => alphaBackup K c β (exactAlphaSet β n)
+
 @[simp, grind =] lemma exactAlphaSet_zero (β : ℝ) : exactAlphaSet K c β 0 = {0} := by rfl
+
 @[simp, grind =] lemma exactAlphaSet_succ (β : ℝ) (n : ℕ) :
     exactAlphaSet K c β (n + 1) = alphaBackup K c β (exactAlphaSet K c β n) := by rfl
 
@@ -703,10 +737,12 @@ noncomputable def pbviSelectAlpha (β : ℝ) (Γ : Finset (S → ℝ)) (hΓ : Γ
     (b : StdSimplex ℝ S) : S → ℝ :=
   Classical.choose
     (exists_mem_alphaEval_eq (alphaBackup K c β Γ) (alphaBackup_nonempty K c β hΓ) b)
+
 lemma pbviSelectAlpha_mem (β : ℝ) (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty) (b : StdSimplex ℝ S) :
     pbviSelectAlpha K c β Γ hΓ b ∈ alphaBackup K c β Γ :=
   (Classical.choose_spec
     (exists_mem_alphaEval_eq (alphaBackup K c β Γ) (alphaBackup_nonempty K c β hΓ) b)).1
+
 lemma pbviSelectAlpha_dot_eq (β : ℝ) (Γ : Finset (S → ℝ)) (hΓ : Γ.Nonempty)
     (b : StdSimplex ℝ S) : ∑ s : S, b.weights s * pbviSelectAlpha K c β Γ hΓ b s =
       alphaEval (alphaBackup K c β Γ) (alphaBackup_nonempty K c β hΓ) b :=
@@ -718,10 +754,12 @@ noncomputable def pbviAlphaBackup (β : ℝ) (B : Finset (StdSimplex ℝ S)) (Γ
     Finset (S → ℝ) := by
   classical
   exact if hΓ : Γ.Nonempty then B.image (pbviSelectAlpha K c β Γ hΓ) else ∅
+
 lemma pbviAlphaBackup_def (β : ℝ) (B : Finset (StdSimplex ℝ S)) (Γ : Finset (S → ℝ)) :
     pbviAlphaBackup K c β B Γ = by
       classical
       exact if hΓ : Γ.Nonempty then B.image (pbviSelectAlpha K c β Γ hΓ) else ∅ := by rfl
+
 @[grind =] lemma mem_pbviAlphaBackup_iff (β : ℝ) (B : Finset (StdSimplex ℝ S))
     (Γ : Finset (S → ℝ)) {α : S → ℝ} : α ∈ pbviAlphaBackup K c β B Γ ↔
       ∃ hΓ : Γ.Nonempty, ∃ b ∈ B, pbviSelectAlpha K c β Γ hΓ b = α := by
@@ -729,6 +767,7 @@ lemma pbviAlphaBackup_def (β : ℝ) (B : Finset (StdSimplex ℝ S)) (Γ : Finse
   rw [pbviAlphaBackup_def]; split_ifs with hΓ
   · rw [Finset.mem_image]; exact ⟨fun ⟨b, hb, h⟩ ↦ ⟨hΓ, b, hb, h⟩, fun ⟨_, b, hb, h⟩ ↦ ⟨b, hb, h⟩⟩
   · simp [hΓ]
+
 lemma pbviAlphaBackup_subset_alphaBackup (β : ℝ) (B : Finset (StdSimplex ℝ S))
     (Γ : Finset (S → ℝ)) : pbviAlphaBackup K c β B Γ ⊆ alphaBackup K c β Γ := fun _ hα ↦
   let ⟨hΓ, b, _, e⟩ := (mem_pbviAlphaBackup_iff K c β B Γ).mp hα
@@ -746,11 +785,14 @@ $\Gamma_{n+1}^{\mathrm{PBVI}} = \mathrm{PBVI}(\Gamma_n^{\mathrm{PBVI}}, B)$. -/
 noncomputable def pbviAlphaSet (β : ℝ) (B : Finset (StdSimplex ℝ S)) : ℕ → Finset (S → ℝ)
   | 0 => {0}
   | n + 1 => pbviAlphaBackup K c β B (pbviAlphaSet β B n)
+
 @[simp, grind =]
 lemma pbviAlphaSet_zero (β : ℝ) (B : Finset (StdSimplex ℝ S)) :
     pbviAlphaSet K c β B 0 = {0} := by rfl
+
 @[simp, grind =] lemma pbviAlphaSet_succ (β : ℝ) (B : Finset (StdSimplex ℝ S)) (n : ℕ) :
     pbviAlphaSet K c β B (n + 1) = pbviAlphaBackup K c β B (pbviAlphaSet K c β B n) := by rfl
+
 lemma pbviAlphaSet_nonempty (β : ℝ) {B : Finset (StdSimplex ℝ S)} (hB : B.Nonempty) (n : ℕ) :
     (pbviAlphaSet K c β B n).Nonempty :=
   Nat.rec (Finset.singleton_nonempty 0) (fun _ ih ↦ pbviAlphaBackup_nonempty K c β hB ih) n

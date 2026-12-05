@@ -94,6 +94,7 @@ def lorentzForm (R : Type*) [CommRing R] (n : ℕ) : BilinForm R (R × (Fin n �
 /-- Definitional unfolding of `LinearMap.BilinForm.lorentzForm`. -/
 theorem lorentzForm_def (R : Type*) [CommRing R] (n : ℕ) (u v : R × (Fin n → R)) :
     lorentzForm R n u v = u.1 * v.1 - ∑ i : Fin n, u.2 i * v.2 i := by rfl
+
 @[simp, grind =]
 theorem lorentzForm_apply (R : Type*) [CommRing R] (n : ℕ) (u v : R × (Fin n → R)) :
     lorentzForm R n u v = u.1 * v.1 - ∑ i : Fin n, u.2 i * v.2 i := by rfl
@@ -1264,6 +1265,7 @@ theorem lorentzHyperbolicWitness_def (u : ℤ × (Fin 2 → ℤ)) :
     lorentzHyperbolicWitness u =
       (3 * u.1 + 2 * u.2 0 + 2 * u.2 1,
         ![2 * u.1 + 2 * u.2 0 + u.2 1, 2 * u.1 + u.2 0 + 2 * u.2 1]) := by rfl
+
 @[simp, grind =]
 theorem lorentzHyperbolicWitness_apply (u : ℤ × (Fin 2 → ℤ)) :
     lorentzHyperbolicWitness u =
@@ -1382,6 +1384,7 @@ def signatureTwoTwoForm : BilinForm ℝ (Fin 4 → ℝ) :=
 /-- Definitional unfolding of `signatureTwoTwoForm`. -/
 theorem signatureTwoTwoForm_def (u v : Fin 4 → ℝ) :
     signatureTwoTwoForm u v = u 0 * v 1 + u 1 * v 0 + u 2 * v 3 + u 3 * v 2 := by rfl
+
 @[simp, grind =]
 theorem signatureTwoTwoForm_apply (u v : Fin 4 → ℝ) :
     signatureTwoTwoForm u v = u 0 * v 1 + u 1 * v 0 + u 2 * v 3 + u 3 * v 2 := by rfl

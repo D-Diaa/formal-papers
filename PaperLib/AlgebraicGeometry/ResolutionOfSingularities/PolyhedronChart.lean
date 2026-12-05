@@ -8,11 +8,12 @@ module
 public import PaperLib.AlgebraicGeometry.ResolutionOfSingularities.PolyhedronBlowup
 
 /-!
-# Canonical Blowup Chart Transformation Laws (Rows 1–4)
+# Canonical Blowup Chart Transformation Laws (Rows 1–2)
 
-This module proves the canonical weighted-ideal and weighted-initial-form pushforward laws for
-permissible curve blowups (`e = 0`) and origin point blowups (`e = 1`) of 3-dimensional regular
-local rings, together with `(u, v)`-swap symmetry and the exact transformation laws for Rows 1–4:
+This module proves canonical weighted characterizations of `(leftmostA, leftmostB)`, exact
+weighted-initial-form pushforward laws for permissible curve blowups (`e = 0`) and origin point
+blowups (`e = 1`) of 3-dimensional regular local rings, `(u, v)`-swap symmetry, and the exact
+transformation laws for Rows 1–2:
 
 1. **Canonical weighted characterizations of `(leftmostA, leftmostB)`**:
    `le_leftmostA_iff_mem_weightedIdeal`, `leftmostB_le_of_inNewtonPolyhedron`.
@@ -25,8 +26,6 @@ local rings, together with `(u, v)`-swap symmetry and the exact transformation l
 4. **Row 1 (`V(u, z)` curve blowup) & Row 2 (`V(v, z)` curve blowup)**:
    exact shifts of `(leftmostA, leftmostB, bottomB, bottomA, deltaInv)` and direct preservation
    of `IsHironakaPrepared` without re-preparation.
-5. **Row 3 (`u`-chart origin point blowup) & Row 4 (`v`-chart origin point blowup)**:
-   exact vertex pushforwards (`pointBlowup_u_leftmostVertex`, `pointBlowup_v_leftmostVertex`).
 -/
 
 @[expose] public section
@@ -784,8 +783,11 @@ def swap01 : Fin 3 ≃ Fin 3 where
   right_inv i := by fin_cases i <;> rfl
 
 @[simp] theorem swap01_zero : swap01 0 = 1 := rfl
+
 @[simp] theorem swap01_one : swap01 1 = 0 := rfl
+
 @[simp] theorem swap01_two : swap01 2 = 2 := rfl
+
 @[simp] theorem swap01_symm : swap01.symm = swap01 := by ext i; fin_cases i <;> rfl
 
 theorem span_swap_uv [IsLocalRing S] {u v z : S} (hspan : Ideal.span {u, v, z} = maximalIdeal S) :

@@ -310,6 +310,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local instance instManifoldOnePLaplaceMoserLp : IsManifold I 1 M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiemPLaplaceMoserLp :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
@@ -717,6 +718,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 local instance instManifoldOnePLaplaceMoserIter : IsManifold I 1 M :=
   IsManifold.of_le (n := (∞ : ℕ∞ω)) (by simp)
+
 local instance instContRiemPLaplaceMoserIter :
     IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
   IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)

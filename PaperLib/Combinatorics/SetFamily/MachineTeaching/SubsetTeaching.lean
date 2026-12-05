@@ -107,22 +107,27 @@ theorem isSubsetTeachingSeq_def [DecidableEq α] (X : Finset α) (C : Finset (Fi
 /-- Every step of a subset teaching sequence is a `C`-saturating matching over `X`. -/
 theorem IsSubsetTeachingSeq.isSaturatingMatching [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) (k : ℕ) : IsSaturatingMatching X C (seq k) := h.1 k
+
 /-- Initial condition `seq 0 c = fullSample X c` for `c ∈ C`. -/
 theorem IsSubsetTeachingSeq.zero_eq [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) {c : Finset α} (hc : c ∈ C) :
     seq 0 c = fullSample X c := h.2.1 c hc
+
 /-- Stepwise shrinking `seq (k + 1) c ⊆ seq k c` for `c ∈ C`. -/
 theorem IsSubsetTeachingSeq.succ_subset [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) (k : ℕ) {c : Finset α} (hc : c ∈ C) :
     seq (k + 1) c ⊆ seq k c := h.2.2.1 k c hc
+
 /-- Cross-inclusion avoidance `¬ seq (k + 1) c ⊆ seq k c'` for distinct `c, c' ∈ C`. -/
 theorem IsSubsetTeachingSeq.not_succ_subset [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) (k : ℕ) {c c' : Finset α} (hc : c ∈ C) (hc' : c' ∈ C)
     (hne : c' ≠ c) : ¬ seq (k + 1) c ⊆ seq k c' := h.2.2.2 k c hc c' hc' hne
+
 /-- For any `c ∈ C`, `k ↦ seq k c` is antitone with respect to set inclusion. -/
 theorem IsSubsetTeachingSeq.antitone_mem [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) {c : Finset α} (hc : c ∈ C) : Antitone fun k ↦ seq k c :=
   antitone_nat_of_succ_le fun k ↦ h.succ_subset k hc
+
 /-- Every assigned sample `seq k c` (`c ∈ C`) is contained in `fullSample X c`. -/
 theorem IsSubsetTeachingSeq.subset_fullSample [DecidableEq α] {X : Finset α}
     (h : IsSubsetTeachingSeq X C seq) (k : ℕ) {c : Finset α} (hc : c ∈ C) :
@@ -159,6 +164,7 @@ theorem isSubsetTeachingSeq_of_steps [DecidableEq α] {X : Finset α} (hC : C �
   exact ⟨fun k ↦ isSaturatingMatching_iff.2 ⟨fun c hc ↦ ⟨(isLabeledSample_fullSample X c).subset
     (hsub k c hc), (isConsistent_fullSample X c).subset (hsub k c hc)⟩, (hanti k).injOn⟩,
     h0, hmono, havoid⟩
+
 /-- For any `C ⊆ X.powerset`, the constant sequence `fun _ ↦ fullSample X` is a subset teaching
 sequence. -/
 theorem isSubsetTeachingSeq_const_fullSample [DecidableEq α] {X : Finset α} (hC : C ⊆ X.powerset) :
@@ -196,6 +202,7 @@ theorem subsetTeachingStab_spec [DecidableEq α] {X : Finset α} (h : IsSubsetTe
     ∀ k' ≥ subsetTeachingStab C seq, ∀ c ∈ C, seq k' c = seq (subsetTeachingStab C seq) c := by
   obtain ⟨k, hk⟩ := h.exists_stabilizes
   exact Nat.sInf_mem (s := {k : ℕ | ∀ k' ≥ k, ∀ c ∈ C, seq k' c = seq k c}) ⟨k, hk⟩
+
 /-- Any index `k` from which `seq` is constant on `C` upper-bounds `subsetTeachingStab C seq`. -/
 theorem subsetTeachingStab_le (hk : ∀ k' ≥ k, ∀ c ∈ C, seq k' c = seq k c) :
     subsetTeachingStab C seq ≤ k := Nat.sInf_le hk
@@ -231,12 +238,15 @@ infinite sequence by clamping `k` to `min k K`. -/
 /-- Definitional unfolding of `PaperLib.Finset.liftSubsetTeachingFin`. -/
 theorem liftSubsetTeachingFin_def {K : ℕ} (f : Fin (K + 1) → Finset α → Finset (α × Bool))
     (k : ℕ) : liftSubsetTeachingFin f k = f ⟨min k K, Nat.lt_succ_of_le (min_le_right k K)⟩ := rfl
+
 private theorem liftSubsetTeachingFin_of_lt {f : Fin (K + 1) → Finset α → Finset (α × Bool)}
     (hk : k < K) : liftSubsetTeachingFin f k = f (⟨k, hk⟩ : Fin K).castSucc :=
   congrArg f (Fin.ext (min_eq_left hk.le))
+
 private theorem liftSubsetTeachingFin_succ_of_lt {f : Fin (K + 1) → Finset α → Finset (α × Bool)}
     (hk : k < K) : liftSubsetTeachingFin f (k + 1) = f (⟨k, hk⟩ : Fin K).succ :=
   congrArg f (Fin.ext (min_eq_left (Nat.succ_le_of_lt hk)))
+
 private theorem liftSubsetTeachingFin_of_le {f : Fin (K + 1) → Finset α → Finset (α × Bool)}
     (hk : K ≤ k) : liftSubsetTeachingFin f k = f (Fin.last K) :=
   congrArg f (Fin.ext (min_eq_right hk))
@@ -279,6 +289,7 @@ theorem subsetTeachingCost_liftSubsetTeachingFin_eq [DecidableEq α] {X : Finset
   have hstab : ∀ k' ≥ K, ∀ c ∈ C, liftSubsetTeachingFin f k' c = liftSubsetTeachingFin f K c :=
     fun k' hk' c _ ↦ by rw [liftSubsetTeachingFin_of_le hk', liftSubsetTeachingFin_of_le le_rfl]
   rw [h.subsetTeachingCost_eq_of_stabilizes hstab, liftSubsetTeachingFin_of_le le_rfl]
+
 /-- Cost upper bound `subsetTeachingCost C (liftSubsetTeachingFin f) ≤
 matchingCost C (f (Fin.last K))`. -/
 theorem subsetTeachingCost_liftSubsetTeachingFin_le [DecidableEq α] {X : Finset α}
@@ -307,6 +318,7 @@ theorem subsetTeachingDimMin_def (X : Finset α) (C : Finset (Finset α)) :
 `subsetTeachingDimMin X C ≤ subsetTeachingCost C seq`. -/
 theorem IsSubsetTeachingSeq.subsetTeachingDimMin_le (h : IsSubsetTeachingSeq X C seq) :
     subsetTeachingDimMin X C ≤ subsetTeachingCost C seq := Nat.sInf_le ⟨seq, h, rfl⟩
+
 /-- Every concept class `C ⊆ X.powerset` admits a subset teaching sequence attaining
 `subsetTeachingDimMin X C`. -/
 theorem exists_isSubsetTeachingSeq_cost_eq (hC : C ⊆ X.powerset) :
@@ -320,6 +332,7 @@ theorem subsetTeachingDimMin_le_iff (hC : C ⊆ X.powerset) : subsetTeachingDimM
   refine ⟨fun hd ↦ ?_, fun ⟨seq, hseq, hcost⟩ ↦ hseq.subsetTeachingDimMin_le.trans hcost⟩
   obtain ⟨seq, hseq, hcost⟩ := exists_isSubsetTeachingSeq_cost_eq hC
   exact ⟨seq, hseq, hcost.trans_le hd⟩
+
 /-- For any `C ⊆ X.powerset`, the terminal matching of an optimal subset teaching sequence is an
 antichain `C`-saturating matching of cost `subsetTeachingDimMin X C`. -/
 theorem exists_isAntichainMatching_matchingCost_eq_subsetTeachingDimMin (hC : C ⊆ X.powerset) :
@@ -328,6 +341,7 @@ theorem exists_isAntichainMatching_matchingCost_eq_subsetTeachingDimMin (hC : C 
   obtain ⟨seq, hseq, hcost⟩ := exists_isSubsetTeachingSeq_cost_eq hC
   exact ⟨seq (subsetTeachingStab C seq), hseq.isSaturatingMatching _,
     hseq.isAntichainMatching hC _, hcost⟩
+
 /-- Domain cardinality bound `subsetTeachingDimMin X C ≤ #X` for any `C ⊆ X.powerset`. -/
 theorem subsetTeachingDimMin_le_card_domain (hC : C ⊆ X.powerset) :
     subsetTeachingDimMin X C ≤ #X := by
@@ -387,23 +401,28 @@ private theorem fullSample_inter_self (U c : Finset α) :
       ⟨fun hm ↦ (mem_inter.1 hm).2, fun hm ↦ mem_inter.2 ⟨hpU, hm⟩⟩).symm.trans hb⟩,
     fun ⟨hpU, hb⟩ ↦ ⟨hpU, (decide_eq_decide.2
       ⟨fun hm ↦ (mem_inter.1 hm).2, fun hm ↦ mem_inter.2 ⟨hpU, hm⟩⟩).trans hb⟩⟩
+
 private theorem fullSample_mono_left {U V : Finset α} (hUV : U ⊆ V) (c : Finset α) :
     fullSample U c ⊆ fullSample V c := fun _ hp ↦
   mem_fullSample.2 ⟨hUV (mem_fullSample.1 hp).1, (mem_fullSample.1 hp).2⟩
+
 private theorem subset_fullSample_of_fst_mem {U V : Finset α} {S : Finset (α × Bool)}
     (hS : ∀ p ∈ S, p.1 ∈ U) {c : Finset α} (hsub : S ⊆ fullSample V c) :
     S ⊆ fullSample U c := fun p hp ↦
   mem_fullSample.2 ⟨hS p hp, (mem_fullSample.1 (hsub hp)).2⟩
+
 private theorem erase_eq_inter_erase {X c : Finset α} {x : α} (hc : c ⊆ X) :
     c.erase x = X.erase x ∩ c := by
   ext y; simp only [mem_erase, mem_inter]
   exact ⟨fun ⟨hne, hyc⟩ ↦ ⟨⟨hne, hc hyc⟩, hyc⟩, fun ⟨⟨hne, _⟩, hyc⟩ ↦ ⟨hne, hyc⟩⟩
+
 private theorem fullSample_eq_insert_erase {X : Finset α} {x : α} (hx : x ∈ X) (c : Finset α) :
     fullSample X c = insert (x, decide (x ∈ c)) (fullSample (X.erase x) (X.erase x ∩ c)) := by
   rw [fullSample_inter_self]; ext ⟨y, b⟩
   by_cases hyx : y = x
   · subst hyx; simp [mem_fullSample, hx, eq_comm]
   · simp [mem_insert, mem_fullSample, hyx]
+
 private theorem subset_fullSample_erase_iff {X : Finset α} {x : α} {S : Finset (α × Bool)}
     (hS : ∀ p ∈ S, p.1 ∈ X.erase x) (c : Finset α) :
     S ⊆ fullSample X c ↔ S ⊆ fullSample (X.erase x) (X.erase x ∩ c) := by
@@ -889,6 +908,7 @@ theorem IsSubsetTeachingSeq.eq_fullSample_of_powerset {X : Finset α}
       have hyx : y ≠ x := fun hyx ↦ hxnot (by subst hyx; exact (hyb.symm.trans hxb : b' = b) ▸ hy)
       refine mem_fullSample.2 ⟨hyX, ?_⟩
       dsimp only [c']; split_ifs <;> simp [hyx, hyb]
+
 /-- **Powerset evaluation**: for every finite domain `X : Finset α`,
 `subsetTeachingDimMin X X.powerset = #X`. -/
 @[simp] theorem subsetTeachingDimMin_powerset (X : Finset α) :

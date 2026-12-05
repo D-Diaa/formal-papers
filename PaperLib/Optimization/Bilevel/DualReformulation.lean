@@ -622,17 +622,23 @@ def emdpProj (P : ParamProgram X Y ιIneq ιEq) : Set (X × Y) := P.emdpProjEps 
 
 @[simp, grind =] theorem mem_mpccProj_iff (P : ParamProgram X Y ιIneq ιEq) {p : X × Y} :
     p ∈ P.mpccProj ↔ ∃ u v, P.IsMPCCFeasible p.1 p.2 u v := Iff.rfl
+
 @[simp, grind =] theorem mem_wdpProjEps_iff (P : ParamProgram X Y ιIneq ιEq) {ε : ℝ} {p : X × Y} :
     p ∈ P.wdpProjEps ε ↔ ∃ z u v, P.IsWDPFeasibleEps ε p.1 p.2 z u v := Iff.rfl
+
 @[simp, grind =] theorem mem_mdpProjEps_iff (P : ParamProgram X Y ιIneq ιEq) {ε : ℝ} {p : X × Y} :
     p ∈ P.mdpProjEps ε ↔ ∃ z u v, P.IsMDPFeasibleEps ε p.1 p.2 z u v := Iff.rfl
+
 @[simp, grind =] theorem mem_emdpProjEps_iff (P : ParamProgram X Y ιIneq ιEq) {ε : ℝ}
     {p : X × Y} :
     p ∈ P.emdpProjEps ε ↔ ∃ z u v, P.IsEMDPFeasibleEps ε p.1 p.2 z u v := Iff.rfl
+
 @[simp, grind =] theorem mem_wdpProj_iff (P : ParamProgram X Y ιIneq ιEq) {p : X × Y} :
     p ∈ P.wdpProj ↔ ∃ z u v, P.IsWDPFeasible p.1 p.2 z u v := Iff.rfl
+
 @[simp, grind =] theorem mem_mdpProj_iff (P : ParamProgram X Y ιIneq ιEq) {p : X × Y} :
     p ∈ P.mdpProj ↔ ∃ z u v, P.IsMDPFeasible p.1 p.2 z u v := Iff.rfl
+
 @[simp, grind =] theorem mem_emdpProj_iff (P : ParamProgram X Y ιIneq ιEq) {p : X × Y} :
     p ∈ P.emdpProj ↔ ∃ z u v, P.IsEMDPFeasible p.1 p.2 z u v := Iff.rfl
 
@@ -1262,6 +1268,7 @@ end StronglyConvexAttainment
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev pr2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private lemma differentiable_norm_sq_r2 :

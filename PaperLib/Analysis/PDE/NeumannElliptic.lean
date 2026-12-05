@@ -74,6 +74,7 @@ namespace TauCeti.PDE
 attribute [local instance] instSeminormedAddCommGroupW1p instNormedSpaceW1p
 private local instance instNormedAddCommGroupW1p {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} : NormedAddCommGroup (W1p volume Ω 2) := inferInstance
+
 private local instance instInnerProductSpaceW1p {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))} : InnerProductSpace ℝ (W1p volume Ω 2) := inferInstance
 /-! ### 1. Zero-mean Sobolev space and mean-shift projection -/
@@ -134,14 +135,17 @@ end ZeroMeanSpace
 instance instSeminormedAddCommGroupW1pZeroMean {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) :
     SeminormedAddCommGroup (w1pZeroMeanSubmodule hΩ_fin) := inferInstance
+
 /-- Shortcut normed space instance on `TauCeti.PDE.w1pZeroMeanSubmodule`. -/
 instance instNormedSpaceW1pZeroMean {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) :
     NormedSpace ℝ (w1pZeroMeanSubmodule hΩ_fin) := inferInstance
+
 private local instance instNormedAddCommGroupW1pZeroMean {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) :
     NormedAddCommGroup (w1pZeroMeanSubmodule hΩ_fin) := inferInstance
+
 private local instance instInnerProductSpaceW1pZeroMean {d : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤) :
@@ -357,6 +361,7 @@ def neumannForcing (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < �
     StrongDual ℝ (w1pZeroMeanSubmodule hΩ_fin) :=
   ((innerSL ℝ S).comp (W1p.valueL (mu := volume) (Omega := Ω) (p := 2))).comp
     (w1pZeroMeanSubmodule hΩ_fin).subtypeL
+
 /-- Definitional unfolding of `TauCeti.PDE.neumannForcing`. -/
 theorem neumannForcing_def (hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤)
     (S : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
@@ -397,6 +402,7 @@ def zeroMeanNeumannForm {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin 
     w1pZeroMeanSubmodule hΩ_fin →L[ℝ] w1pZeroMeanSubmodule hΩ_fin →L[ℝ] ℝ :=
   (energyFormH1L (mu := volume) (Omega := Ω) (a := a) (b := 0) (c := 0) hcoeff).bilinearComp
     (w1pZeroMeanSubmodule hΩ_fin).subtypeL (w1pZeroMeanSubmodule hΩ_fin).subtypeL
+
 /-- Definitional unfolding of `TauCeti.PDE.zeroMeanNeumannForm`. -/
 theorem zeroMeanNeumannForm_def {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) 0 0) ⊤
@@ -489,6 +495,7 @@ def IsWeakZeroMeanNeumannSolution {hΩ_fin : volume (Ω : Set (EuclideanSpace �
     (p : w1pZeroMeanSubmodule hΩ_fin) : Prop :=
   ∀ q ∈ w1pZeroMeanSubmodule hΩ_fin,
     energyFormH1 a 0 0 (p : W1p volume Ω 2) q = ∫ x in ↑Ω, S x * W1p.value q x
+
 /-- Definitional unfolding of `TauCeti.PDE.IsWeakZeroMeanNeumannSolution`. -/
 theorem isWeakZeroMeanNeumannSolution_def
     {hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤}
@@ -498,6 +505,7 @@ theorem isWeakZeroMeanNeumannSolution_def
     IsWeakZeroMeanNeumannSolution a S p =
       (∀ q ∈ w1pZeroMeanSubmodule hΩ_fin,
         energyFormH1 a 0 0 (p : W1p volume Ω 2) q = ∫ x in ↑Ω, S x * W1p.value q x) := by rfl
+
 /-- Characteristic restatement of `TauCeti.PDE.IsWeakZeroMeanNeumannSolution`. -/
 @[simp]
 theorem isWeakZeroMeanNeumannSolution_iff
@@ -518,6 +526,7 @@ def neumannSolution {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) �
     (S : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     w1pZeroMeanSubmodule hΩ_fin :=
   hcoercive.solutionOfFunctional (neumannForcing hΩ_fin S)
+
 /-- Definitional unfolding of `TauCeti.PDE.neumannSolution`. -/
 theorem neumannSolution_def {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) 0 0) ⊤
@@ -527,6 +536,7 @@ theorem neumannSolution_def {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (
     (S : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     neumannSolution hcoeff hΩ_fin hcoercive S =
       hcoercive.solutionOfFunctional (neumannForcing hΩ_fin S) := by rfl
+
 /-- The constructed `TauCeti.PDE.neumannSolution` satisfies `IsWeakZeroMeanNeumannSolution`. -/
 theorem isWeakZeroMeanNeumannSolution_neumannSolution
     {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
@@ -538,6 +548,7 @@ theorem isWeakZeroMeanNeumannSolution_neumannSolution
     IsWeakZeroMeanNeumannSolution a S (neumannSolution hcoeff hΩ_fin hcoercive S) := fun q hq ↦ by
   have h := hcoercive.apply_solutionOfFunctional_eq (neumannForcing hΩ_fin S) ⟨q, hq⟩
   simpa only [neumannSolution_def, zeroMeanNeumannForm_apply, neumannForcing_apply] using h
+
 /-- Uniqueness characterization of `TauCeti.PDE.neumannSolution`. -/
 theorem eq_neumannSolution {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) 0 0) ⊤
@@ -550,6 +561,7 @@ theorem eq_neumannSolution {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (F
   rw [neumannSolution_def]
   refine hcoercive.eq_solutionOfFunctional fun q ↦ ?_
   rw [zeroMeanNeumannForm_apply, neumannForcing_apply]; exact hp q.1 q.2
+
 /-- **Existence and uniqueness for the weak zero-mean Neumann problem.** -/
 theorem existsUnique_isWeakZeroMeanNeumannSolution
     {a : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
@@ -726,10 +738,12 @@ def w1pZeroMeanInclusionL {hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d
   (Submodule.inclusion hQₕ).mkContinuous 1 fun q ↦ by
     change ‖(⟨q.1, hQₕ q.2⟩ : w1pZeroMeanSubmodule hΩ_fin)‖ ≤ 1 * ‖q‖
     rw [one_mul, ← Submodule.norm_coe]; exact le_rfl
+
 @[simp]
 theorem coe_w1pZeroMeanInclusionL {hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤}
     (Qₕ : Submodule ℝ (W1p volume Ω 2)) (hQₕ : Qₕ ≤ w1pZeroMeanSubmodule hΩ_fin) (q : Qₕ) :
     ((w1pZeroMeanInclusionL Qₕ hQₕ q : w1pZeroMeanSubmodule hΩ_fin) : W1p volume Ω 2) = q := by rfl
+
 /-- `TauCeti.PDE.w1pZeroMeanInclusionL` preserves the `W^{1,2}` graph norm. -/
 theorem norm_w1pZeroMeanInclusionL_apply
     {hΩ_fin : volume (Ω : Set (EuclideanSpace ℝ (Fin d))) < ⊤}
@@ -764,6 +778,7 @@ def neumannGalerkinSolution
   (isCoercive_zeroMeanNeumannForm_comp_inclusion hcoeff hΩ_fin hcoercive ιₕ
     hιₕ).solutionOfFunctional
     ((neumannForcing hΩ_fin S).comp ιₕ)
+
 /-- Definitional unfolding of `TauCeti.PDE.neumannGalerkinSolution`. -/
 theorem neumannGalerkinSolution_def
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) 0 0) ⊤
@@ -776,6 +791,7 @@ theorem neumannGalerkinSolution_def
       (isCoercive_zeroMeanNeumannForm_comp_inclusion hcoeff hΩ_fin hcoercive ιₕ
         hιₕ).solutionOfFunctional
         ((neumannForcing hΩ_fin S).comp ιₕ) := by rfl
+
 /-- Discrete variational identity for `TauCeti.PDE.neumannGalerkinSolution`. -/
 @[simp]
 theorem energyFormH1_neumannGalerkinSolution_eq
@@ -794,6 +810,7 @@ theorem energyFormH1_neumannGalerkinSolution_eq
     hιₕ).apply_solutionOfFunctional_eq ((neumannForcing hΩ_fin S).comp ιₕ) q
   simpa only [neumannGalerkinSolution_def, ContinuousLinearMap.bilinearComp_apply,
     ContinuousLinearMap.comp_apply, zeroMeanNeumannForm_apply, neumannForcing_apply] using hvar
+
 /-- **Existence and uniqueness of the discrete zero-mean Neumann Galerkin solution** in `Vₕ`. -/
 theorem existsUnique_neumannGalerkinSolution
     (hcoeff : MemLp (fun x ↦ energyIntegrand (a x) 0 0) ⊤
@@ -1242,14 +1259,18 @@ end GalerkinAndDanskin
 section PlanarWitnesses
 /-- The open unit disk `B(0, 1) ⊂ ℝ²` as a `TopologicalSpace.Opens`. -/
 abbrev unitBall2 : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+
 /-- Definitional unfolding of `TauCeti.PDE.unitBall2`. -/
 theorem unitBall2_def :
     unitBall2 = (⟨Metric.ball 0 1, Metric.isOpen_ball⟩ : Opens (EuclideanSpace ℝ (Fin 2))) := by rfl
+
 /-- Finite Lebesgue volume of the planar open unit disk. -/
 theorem unitBall2_vol_lt_top : volume (unitBall2 : Set (EuclideanSpace ℝ (Fin 2))) < ⊤ :=
   measure_ball_lt_top
+
 private lemma unitBall2_nonempty : (unitBall2 : Set (EuclideanSpace ℝ (Fin 2))).Nonempty :=
   ⟨0, Metric.mem_ball_self zero_lt_one⟩
+
 private lemma unitBall2_memLp_one :
     MemLp (fun x ↦ energyIntegrand ((fun _ ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ)) x) 0 0) ⊤
       (volume.restrict (unitBall2 : Set (EuclideanSpace ℝ (Fin 2)))) :=

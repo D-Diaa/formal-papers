@@ -846,6 +846,7 @@ def idUrysonReal : UrysonMap ℝ ℝ where
   toFun x := x
   map_add_of_disjoint' := IsOrthogonallyAdditive.of_linearMap LinearMap.id
   isOrderBounded' := fun _ hS ↦ by simpa using hS
+
 @[simp, grind =] lemma idUrysonReal_apply (x : ℝ) : idUrysonReal x = x := rfl
 
 private lemma frag_set_real (x : ℝ) : {y : ℝ | IsFragment y x} = {0, x} := by

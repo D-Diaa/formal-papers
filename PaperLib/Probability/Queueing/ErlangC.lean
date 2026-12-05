@@ -99,18 +99,23 @@ theorem mmnGenerator_const (n : ℕ) (lam mu c : ℝ) (q : ℕ) :
 lemma mmnGenerator_add (n : ℕ) (lam mu : ℝ) (f g : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (f + g) q = mmnGenerator n lam mu f q + mmnGenerator n lam mu g q := by
   simp only [mmnGenerator_apply, Pi.add_apply]; ring
+
 lemma mmnGenerator_sub (n : ℕ) (lam mu : ℝ) (f g : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (f - g) q = mmnGenerator n lam mu f q - mmnGenerator n lam mu g q := by
   simp only [mmnGenerator_apply, Pi.sub_apply]; ring
+
 lemma mmnGenerator_neg (n : ℕ) (lam mu : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (-f) q = -mmnGenerator n lam mu f q := by
   simp only [mmnGenerator_apply, Pi.neg_apply]; ring
+
 lemma mmnGenerator_smul (n : ℕ) (lam mu c : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (c • f) q = c * mmnGenerator n lam mu f q := by
   simp only [mmnGenerator_apply, Pi.smul_apply, smul_eq_mul]; ring
+
 lemma mmnGenerator_add_const (n : ℕ) (lam mu c : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (fun k ↦ f k + c) q = mmnGenerator n lam mu f q := by
   simp only [mmnGenerator_apply]; ring
+
 lemma mmnGenerator_sub_const (n : ℕ) (lam mu c : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnGenerator n lam mu (fun k ↦ f k - c) q = mmnGenerator n lam mu f q := by
   simp only [mmnGenerator_apply]; ring
@@ -664,11 +669,14 @@ section SemigroupAndDistribution
 /-- Continuous-time Markov semigroup $(P_t f)(q) = \int f(y)\,P_t(q, \mathrm{d}y)$ of $M/M/n$. -/
 @[expose] noncomputable def mmnSemigroup (n : ℕ) (lam mu t : ℝ) (f : ℕ → ℝ) (q : ℕ) : ℝ :=
   ∫ y, f y ∂(mmnKernel n lam mu t q)
+
 @[simp, grind =] lemma mmnSemigroup_apply (n : ℕ) (lam mu t : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnSemigroup n lam mu t f q = ∫ y, f y ∂(mmnKernel n lam mu t q) := rfl
+
 lemma mmnSemigroup_zero (n : ℕ) (lam mu : ℝ) (f : ℕ → ℝ) (q : ℕ) :
     mmnSemigroup n lam mu 0 f q = f q := by
   rw [mmnSemigroup_apply, mmnKernel_zero, Kernel.id_apply, integral_dirac]
+
 lemma mmnSemigroup_const (n : ℕ) {lam mu t : ℝ} (hlam : 0 < lam) (hmu : 0 ≤ mu)
     (ht : 0 ≤ t) (c : ℝ) (q : ℕ) : mmnSemigroup n lam mu t (fun _ ↦ c) q = c := by
   have := isMarkovKernel_mmnKernel n hlam hmu ht
@@ -693,6 +701,7 @@ theorem mmnSemigroup_eq_poissonSemigroup (n : ℕ) {lam mu t : ℝ}
 /-- Forward time-$t$ distribution $\pi_t = P_t \circ_m \pi_0$ of the $M/M/n$ queue. -/
 @[expose] noncomputable def mmnDist (n : ℕ) (lam mu t : ℝ) (π₀ : Measure ℕ) : Measure ℕ :=
   (mmnKernel n lam mu t) ∘ₘ π₀
+
 lemma mmnDist_def (n : ℕ) (lam mu t : ℝ) (π₀ : Measure ℕ) :
     mmnDist n lam mu t π₀ = (mmnKernel n lam mu t) ∘ₘ π₀ := rfl
 
@@ -703,8 +712,10 @@ theorem isProbabilityMeasure_mmnDist (n : ℕ) {lam mu t : ℝ}
     (π₀ : Measure ℕ) [IsProbabilityMeasure π₀] :
     IsProbabilityMeasure (mmnDist n lam mu t π₀) := by
   have := isMarkovKernel_mmnKernel n hlam hmu ht; rw [mmnDist_def]; infer_instance
+
 lemma mmnDist_zero (n : ℕ) (lam mu : ℝ) (π₀ : Measure ℕ) : mmnDist n lam mu 0 π₀ = π₀ := by
   rw [mmnDist_def, mmnKernel_zero, Measure.id_comp]
+
 lemma mmnDist_add (n : ℕ) {lam mu s t : ℝ} (hlam : 0 < lam) (hmu : 0 ≤ mu)
     (hs : 0 ≤ s) (ht : 0 ≤ t) (π₀ : Measure ℕ) :
     mmnDist n lam mu (s + t) π₀ = mmnDist n lam mu t (mmnDist n lam mu s π₀) := by
@@ -775,19 +786,24 @@ section DirichletFormAndDissipation
 (f(q + 1) - f(q))^2$ of the $M/M/n$ queue. -/
 @[expose] noncomputable def mmnDirichletForm (n : ℕ) (lam mu : ℝ) (f : ℕ → ℝ) : ℝ :=
   ∑' q : ℕ, mmnStationaryPMF n lam mu q * lam * (f (q + 1) - f q) ^ 2
+
 lemma mmnDirichletForm_def (n : ℕ) (lam mu : ℝ) (f : ℕ → ℝ) :
     mmnDirichletForm n lam mu f =
       ∑' q : ℕ, mmnStationaryPMF n lam mu q * lam * (f (q + 1) - f q) ^ 2 := rfl
+
 lemma mmnDirichletForm_nonneg {n : ℕ} (hn : 1 ≤ n) {lam mu : ℝ}
     (hlam : 0 < lam) (hmu : 0 < mu) (hstab : lam < (n : ℝ) * mu) (f : ℕ → ℝ) :
     0 ≤ mmnDirichletForm n lam mu f :=
   tsum_nonneg fun q ↦
     mul_nonneg (mul_nonneg (mmnStationaryPMF_pos hn hlam hmu hstab q).le hlam.le) (sq_nonneg _)
+
 lemma mmnDirichletForm_const (n : ℕ) (lam mu c : ℝ) :
     mmnDirichletForm n lam mu (fun _ ↦ c) = 0 := by simp [mmnDirichletForm_def]
+
 lemma mmnDirichletForm_add_const (n : ℕ) (lam mu c : ℝ) (f : ℕ → ℝ) :
     mmnDirichletForm n lam mu (fun q ↦ f q + c) = mmnDirichletForm n lam mu f := by
   simp [mmnDirichletForm_def]
+
 lemma mmnDirichletForm_smul (n : ℕ) (lam mu c : ℝ) (f : ℕ → ℝ) :
     mmnDirichletForm n lam mu (c • f) = c ^ 2 * mmnDirichletForm n lam mu f := by
   rw [mmnDirichletForm_def, mmnDirichletForm_def, ← tsum_mul_left]

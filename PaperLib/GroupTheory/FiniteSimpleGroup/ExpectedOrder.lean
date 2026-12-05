@@ -110,72 +110,97 @@ theorem expectedOrder_def (s : SporadicName) :
 
 /-- Expected order of the Mathieu group $M_{11}$. -/
 @[simp, grind =] theorem expectedOrder_M11 : M11.expectedOrder = 2 ^ 4 * 3 ^ 2 * 5 * 11 := rfl
+
 /-- Expected order of the Mathieu group $M_{12}$. -/
 @[simp, grind =] theorem expectedOrder_M12 : M12.expectedOrder = 2 ^ 6 * 3 ^ 3 * 5 * 11 := rfl
+
 /-- Expected order of the Mathieu group $M_{22}$. -/
 @[simp, grind =] theorem expectedOrder_M22 : M22.expectedOrder = 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 := rfl
+
 /-- Expected order of the Mathieu group $M_{23}$. -/
 @[simp, grind =] theorem expectedOrder_M23 :
     M23.expectedOrder = 2 ^ 7 * 3 ^ 2 * 5 * 7 * 11 * 23 := rfl
+
 /-- Expected order of the Mathieu group $M_{24}$. -/
 @[simp, grind =] theorem expectedOrder_M24 :
     M24.expectedOrder = 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := rfl
+
 /-- Expected order of the Janko group $J_1$. -/
 @[simp, grind =] theorem expectedOrder_J1 : J1.expectedOrder = 2 ^ 3 * 3 * 5 * 7 * 11 * 19 := rfl
+
 /-- Expected order of the Hall–Janko group $J_2$. -/
 @[simp, grind =] theorem expectedOrder_J2 : J2.expectedOrder = 2 ^ 7 * 3 ^ 3 * 5 ^ 2 * 7 := rfl
+
 /-- Expected order of the Higman–Janko–McKay group $J_3$. -/
 @[simp, grind =] theorem expectedOrder_J3 : J3.expectedOrder = 2 ^ 7 * 3 ^ 5 * 5 * 17 * 19 := rfl
+
 /-- Expected order of the Janko group $J_4$. -/
 @[simp, grind =] theorem expectedOrder_J4 :
     J4.expectedOrder = 2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43 := rfl
+
 /-- Expected order of the Higman–Sims group $\mathrm{HS}$. -/
 @[simp, grind =] theorem expectedOrder_HS : HS.expectedOrder = 2 ^ 9 * 3 ^ 2 * 5 ^ 3 * 7 * 11 := rfl
+
 /-- Expected order of the McLaughlin group $\mathrm{McL}$. -/
 @[simp, grind =] theorem expectedOrder_McL :
     McL.expectedOrder = 2 ^ 7 * 3 ^ 6 * 5 ^ 3 * 7 * 11 := rfl
+
 /-- Expected order of the Held group $\mathrm{He}$. -/
 @[simp, grind =] theorem expectedOrder_He :
     He.expectedOrder = 2 ^ 10 * 3 ^ 3 * 5 ^ 2 * 7 ^ 3 * 17 := rfl
+
 /-- Expected order of the Rudvalis group $\mathrm{Ru}$. -/
 @[simp, grind =] theorem expectedOrder_Ru :
     Ru.expectedOrder = 2 ^ 14 * 3 ^ 3 * 5 ^ 3 * 7 * 13 * 29 := rfl
+
 /-- Expected order of the Suzuki sporadic group $\mathrm{Suz}$. -/
 @[simp, grind =] theorem expectedOrder_Suz :
     Suz.expectedOrder = 2 ^ 13 * 3 ^ 7 * 5 ^ 2 * 7 * 11 * 13 := rfl
+
 /-- Expected order of the O'Nan group $\mathrm{O'N}$. -/
 @[simp, grind =] theorem expectedOrder_ONan :
     ONan.expectedOrder = 2 ^ 9 * 3 ^ 4 * 5 * 7 ^ 3 * 11 * 19 * 31 := rfl
+
 /-- Expected order of the Conway group $\mathrm{Co}_1$. -/
 @[simp, grind =] theorem expectedOrder_Co1 :
     Co1.expectedOrder = 2 ^ 21 * 3 ^ 9 * 5 ^ 4 * 7 ^ 2 * 11 * 13 * 23 := rfl
+
 /-- Expected order of the Conway group $\mathrm{Co}_2$. -/
 @[simp, grind =] theorem expectedOrder_Co2 :
     Co2.expectedOrder = 2 ^ 18 * 3 ^ 6 * 5 ^ 3 * 7 * 11 * 23 := rfl
+
 /-- Expected order of the Conway group $\mathrm{Co}_3$. -/
 @[simp, grind =] theorem expectedOrder_Co3 :
     Co3.expectedOrder = 2 ^ 10 * 3 ^ 7 * 5 ^ 3 * 7 * 11 * 23 := rfl
+
 /-- Expected order of the Fischer group $\mathrm{Fi}_{22}$. -/
 @[simp, grind =] theorem expectedOrder_Fi22 :
     Fi22.expectedOrder = 2 ^ 17 * 3 ^ 9 * 5 ^ 2 * 7 * 11 * 13 := rfl
+
 /-- Expected order of the Fischer group $\mathrm{Fi}_{23}$. -/
 @[simp, grind =] theorem expectedOrder_Fi23 :
     Fi23.expectedOrder = 2 ^ 18 * 3 ^ 13 * 5 ^ 2 * 7 * 11 * 13 * 17 * 23 := rfl
+
 /-- Expected order of the Fischer group $\mathrm{Fi}_{24}'$. -/
 @[simp, grind =] theorem expectedOrder_Fi24Prime :
     Fi24Prime.expectedOrder = 2 ^ 21 * 3 ^ 16 * 5 ^ 2 * 7 ^ 3 * 11 * 13 * 17 * 23 * 29 := rfl
+
 /-- Expected order of the Harada–Norton group $\mathrm{HN}$. -/
 @[simp, grind =] theorem expectedOrder_HN :
     HN.expectedOrder = 2 ^ 14 * 3 ^ 6 * 5 ^ 6 * 7 * 11 * 19 := rfl
+
 /-- Expected order of the Lyons group $\mathrm{Ly}$. -/
 @[simp, grind =] theorem expectedOrder_Ly :
     Ly.expectedOrder = 2 ^ 8 * 3 ^ 7 * 5 ^ 6 * 7 * 11 * 31 * 37 * 67 := rfl
+
 /-- Expected order of the Thompson group $\mathrm{Th}$. -/
 @[simp, grind =] theorem expectedOrder_Th :
     Th.expectedOrder = 2 ^ 15 * 3 ^ 10 * 5 ^ 3 * 7 ^ 2 * 13 * 19 * 31 := rfl
+
 /-- Expected order of the Baby Monster group $\mathbb{B}$. -/
 @[simp, grind =] theorem expectedOrder_B :
     B.expectedOrder = 2 ^ 41 * 3 ^ 13 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 * 47 := rfl
+
 /-- Expected order of the Monster group $\mathbb{M}$. -/
 @[simp, grind =] theorem expectedOrder_M :
     M.expectedOrder = 2 ^ 46 * 3 ^ 20 * 5 ^ 9 * 7 ^ 6 * 11 ^ 2 * 13 ^ 3 * 17 * 19 * 23 * 29 *
@@ -273,45 +298,61 @@ theorem centerOrder_def (d : LieTypeIndex) :
 /-- Center-order divisor for untwisted type $A_r(q)$. -/
 @[simp, grind =] theorem centerOrder_A (r : ℕ) (q : PrimePower) :
     (A r q).centerOrder = Nat.gcd (r + 1) (q.card - 1) := rfl
+
 /-- Center-order divisor for twisted type ${}^2 A_r(q)$. -/
 @[simp, grind =] theorem centerOrder_twistedA (r : ℕ) (q : PrimePower) :
     (twistedA r q).centerOrder = Nat.gcd (r + 1) (q.card + 1) := rfl
+
 /-- Center-order divisor for untwisted type $B_r(q)$. -/
 @[simp, grind =] theorem centerOrder_B (r : ℕ) (q : PrimePower) :
     (B r q).centerOrder = Nat.gcd 2 (q.card - 1) := rfl
+
 /-- Center-order divisor for untwisted type $C_r(q)$. -/
 @[simp, grind =] theorem centerOrder_C (r : ℕ) (q : PrimePower) :
     (C r q).centerOrder = Nat.gcd 2 (q.card - 1) := rfl
+
 /-- Center-order divisor for untwisted type $D_r(q)$. -/
 @[simp, grind =] theorem centerOrder_D (r : ℕ) (q : PrimePower) :
     (D r q).centerOrder = Nat.gcd 4 (q.card ^ r - 1) := rfl
+
 /-- Center-order divisor for twisted type ${}^2 D_r(q)$. -/
 @[simp, grind =] theorem centerOrder_twistedD (r : ℕ) (q : PrimePower) :
     (twistedD r q).centerOrder = Nat.gcd 4 (q.card ^ r + 1) := rfl
+
 /-- Center-order divisor for untwisted type $E_6(q)$. -/
 @[simp, grind =] theorem centerOrder_E6 (q : PrimePower) :
     (E6 q).centerOrder = Nat.gcd 3 (q.card - 1) := rfl
+
 /-- Center-order divisor for twisted type ${}^2 E_6(q)$. -/
 @[simp, grind =] theorem centerOrder_twistedE6 (q : PrimePower) :
     (twistedE6 q).centerOrder = Nat.gcd 3 (q.card + 1) := rfl
+
 /-- Center-order divisor for untwisted type $E_7(q)$. -/
 @[simp, grind =] theorem centerOrder_E7 (q : PrimePower) :
     (E7 q).centerOrder = Nat.gcd 2 (q.card - 1) := rfl
+
 /-- Center-order divisor for untwisted type $E_8(q)$. -/
 @[simp, grind =] theorem centerOrder_E8 (q : PrimePower) : (E8 q).centerOrder = 1 := rfl
+
 /-- Center-order divisor for untwisted type $F_4(q)$. -/
 @[simp, grind =] theorem centerOrder_F4 (q : PrimePower) : (F4 q).centerOrder = 1 := rfl
+
 /-- Center-order divisor for untwisted type $G_2(q)$. -/
 @[simp, grind =] theorem centerOrder_G2 (q : PrimePower) : (G2 q).centerOrder = 1 := rfl
+
 /-- Center-order divisor for triality type ${}^3 D_4(q)$. -/
 @[simp, grind =] theorem centerOrder_trialityD4 (q : PrimePower) :
     (trialityD4 q).centerOrder = 1 := rfl
+
 /-- Center-order divisor for the Suzuki family ${}^2 B_2(2^{2m+1})$. -/
 @[simp, grind =] theorem centerOrder_suzuki (m : ℕ) : (suzuki m).centerOrder = 1 := rfl
+
 /-- Center-order divisor for the small Ree family ${}^2 G_2(3^{2m+1})$. -/
 @[simp, grind =] theorem centerOrder_reeG2 (m : ℕ) : (reeG2 m).centerOrder = 1 := rfl
+
 /-- Center-order divisor for the large Ree family ${}^2 F_4(2^{2m+1})$. -/
 @[simp, grind =] theorem centerOrder_reeF4 (m : ℕ) : (reeF4 m).centerOrder = 1 := rfl
+
 /-- Center-order divisor for the Tits group ${}^2 F_4(2)'$. -/
 @[simp, grind =] theorem centerOrder_tits : tits.centerOrder = 1 := rfl
 
@@ -397,72 +438,88 @@ theorem chevalleyOrder_def (d : LieTypeIndex) :
 @[simp, grind =] theorem chevalleyOrder_A (r : ℕ) (q : PrimePower) :
     (A r q).chevalleyOrder =
       q.card ^ (r * (r + 1) / 2) * ∏ i ∈ Finset.Icc 2 (r + 1), (q.card ^ i - 1) := rfl
+
 /-- Universal Chevalley order for twisted type ${}^2 A_r(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_twistedA (r : ℕ) (q : PrimePower) :
     (twistedA r q).chevalleyOrder =
       q.card ^ (r * (r + 1) / 2) *
         ∏ i ∈ Finset.Icc 2 (r + 1), (if Even i then q.card ^ i - 1 else q.card ^ i + 1) := rfl
+
 /-- Universal Chevalley order for untwisted type $B_r(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_B (r : ℕ) (q : PrimePower) :
     (B r q).chevalleyOrder = q.card ^ (r ^ 2) * ∏ i ∈ Finset.Icc 1 r, (q.card ^ (2 * i) - 1) := rfl
+
 /-- Universal Chevalley order for untwisted type $C_r(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_C (r : ℕ) (q : PrimePower) :
     (C r q).chevalleyOrder = q.card ^ (r ^ 2) * ∏ i ∈ Finset.Icc 1 r, (q.card ^ (2 * i) - 1) := rfl
+
 /-- Universal Chevalley order for untwisted type $D_r(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_D (r : ℕ) (q : PrimePower) :
     (D r q).chevalleyOrder =
       q.card ^ (r * (r - 1)) * (q.card ^ r - 1) *
         ∏ i ∈ Finset.Icc 1 (r - 1), (q.card ^ (2 * i) - 1) := rfl
+
 /-- Universal Chevalley order for twisted type ${}^2 D_r(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_twistedD (r : ℕ) (q : PrimePower) :
     (twistedD r q).chevalleyOrder =
       q.card ^ (r * (r - 1)) * (q.card ^ r + 1) *
         ∏ i ∈ Finset.Icc 1 (r - 1), (q.card ^ (2 * i) - 1) := rfl
+
 /-- Universal Chevalley order for untwisted type $E_6(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_E6 (q : PrimePower) :
     (E6 q).chevalleyOrder =
       q.card ^ 36 * ((q.card ^ 2 - 1) * (q.card ^ 5 - 1) * (q.card ^ 6 - 1) * (q.card ^ 8 - 1) *
         (q.card ^ 9 - 1) * (q.card ^ 12 - 1)) := rfl
+
 /-- Universal Chevalley order for twisted type ${}^2 E_6(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_twistedE6 (q : PrimePower) :
     (twistedE6 q).chevalleyOrder =
       q.card ^ 36 * ((q.card ^ 2 - 1) * (q.card ^ 5 + 1) * (q.card ^ 6 - 1) * (q.card ^ 8 - 1) *
         (q.card ^ 9 + 1) * (q.card ^ 12 - 1)) := rfl
+
 /-- Universal Chevalley order for untwisted type $E_7(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_E7 (q : PrimePower) :
     (E7 q).chevalleyOrder =
       q.card ^ 63 * ((q.card ^ 2 - 1) * (q.card ^ 6 - 1) * (q.card ^ 8 - 1) * (q.card ^ 10 - 1) *
         (q.card ^ 12 - 1) * (q.card ^ 14 - 1) * (q.card ^ 18 - 1)) := rfl
+
 /-- Universal Chevalley order for untwisted type $E_8(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_E8 (q : PrimePower) :
     (E8 q).chevalleyOrder =
       q.card ^ 120 * ((q.card ^ 2 - 1) * (q.card ^ 8 - 1) * (q.card ^ 12 - 1) * (q.card ^ 14 - 1) *
         (q.card ^ 18 - 1) * (q.card ^ 20 - 1) * (q.card ^ 24 - 1) * (q.card ^ 30 - 1)) := rfl
+
 /-- Universal Chevalley order for untwisted type $F_4(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_F4 (q : PrimePower) :
     (F4 q).chevalleyOrder =
       q.card ^ 24 * (q.card ^ 2 - 1) * (q.card ^ 6 - 1) * (q.card ^ 8 - 1) *
         (q.card ^ 12 - 1) := rfl
+
 /-- Universal Chevalley order for untwisted type $G_2(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_G2 (q : PrimePower) :
     (G2 q).chevalleyOrder = q.card ^ 6 * (q.card ^ 2 - 1) * (q.card ^ 6 - 1) := rfl
+
 /-- Universal Chevalley order for triality type ${}^3 D_4(q)$. -/
 @[simp, grind =] theorem chevalleyOrder_trialityD4 (q : PrimePower) :
     (trialityD4 q).chevalleyOrder =
       q.card ^ 12 * (q.card ^ 2 - 1) * (q.card ^ 6 - 1) * (q.card ^ 8 + q.card ^ 4 + 1) := rfl
+
 /-- Universal Chevalley order for the Suzuki family ${}^2 B_2(2^{2m+1})$. -/
 @[simp, grind =] theorem chevalleyOrder_suzuki (m : ℕ) :
     (suzuki m).chevalleyOrder =
       (2 ^ (2 * m + 1)) ^ 2 * ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1) - 1) := rfl
+
 /-- Universal Chevalley order for the small Ree family ${}^2 G_2(3^{2m+1})$. -/
 @[simp, grind =] theorem chevalleyOrder_reeG2 (m : ℕ) :
     (reeG2 m).chevalleyOrder =
       (3 ^ (2 * m + 1)) ^ 3 * ((3 ^ (2 * m + 1)) ^ 3 + 1) * (3 ^ (2 * m + 1) - 1) := rfl
+
 /-- Universal Chevalley order for the large Ree family ${}^2 F_4(2^{2m+1})$. -/
 @[simp, grind =] theorem chevalleyOrder_reeF4 (m : ℕ) :
     (reeF4 m).chevalleyOrder =
       (2 ^ (2 * m + 1)) ^ 12 * ((2 ^ (2 * m + 1)) ^ 6 + 1) * ((2 ^ (2 * m + 1)) ^ 4 - 1) *
         ((2 ^ (2 * m + 1)) ^ 3 + 1) * (2 ^ (2 * m + 1) - 1) := rfl
+
 /-- Universal Chevalley order for the Tits group ${}^2 F_4(2)'$. -/
 @[simp, grind =] theorem chevalleyOrder_tits :
     tits.chevalleyOrder = 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13 := rfl
@@ -512,25 +569,31 @@ namespace ValidLieTypeIndex
 
 /-- Center-order divisor $z(d)$ of a valid Lie-type index $d$. -/
 def centerOrder (d : ValidLieTypeIndex) : ℕ := d.1.centerOrder
+
 /-- Definitional equality unfolding `TauCeti.ValidLieTypeIndex.centerOrder`. -/
 theorem centerOrder_def (d : ValidLieTypeIndex) : d.centerOrder = d.1.centerOrder := rfl
+
 /-- Evaluation of `centerOrder` on a subtype witness `⟨d, hd⟩`. -/
 @[simp, grind =] theorem centerOrder_mk (d : LieTypeIndex) (hd : d.Valid) :
     ValidLieTypeIndex.centerOrder ⟨d, hd⟩ = d.centerOrder := rfl
 
 /-- Universal Chevalley order polynomial $U(d)$ of a valid Lie-type index $d$. -/
 def chevalleyOrder (d : ValidLieTypeIndex) : ℕ := d.1.chevalleyOrder
+
 /-- Definitional equality unfolding `TauCeti.ValidLieTypeIndex.chevalleyOrder`. -/
 theorem chevalleyOrder_def (d : ValidLieTypeIndex) : d.chevalleyOrder = d.1.chevalleyOrder := rfl
+
 /-- Evaluation of `chevalleyOrder` on a subtype witness `⟨d, hd⟩`. -/
 @[simp, grind =] theorem chevalleyOrder_mk (d : LieTypeIndex) (hd : d.Valid) :
     ValidLieTypeIndex.chevalleyOrder ⟨d, hd⟩ = d.chevalleyOrder := rfl
 
 /-- Expected simple-group order $N(d) = U(d) / z(d)$ of a valid Lie-type index $d$. -/
 def expectedOrder (d : ValidLieTypeIndex) : ℕ := d.chevalleyOrder / d.centerOrder
+
 /-- Definitional equality unfolding `TauCeti.ValidLieTypeIndex.expectedOrder`. -/
 theorem expectedOrder_def (d : ValidLieTypeIndex) :
     d.expectedOrder = d.chevalleyOrder / d.centerOrder := rfl
+
 /-- Evaluation of `expectedOrder` on a subtype witness `⟨d, hd⟩`. -/
 @[simp, grind =] theorem expectedOrder_mk (d : LieTypeIndex) (hd : d.Valid) :
     ValidLieTypeIndex.expectedOrder ⟨d, hd⟩ = d.chevalleyOrder / d.centerOrder := rfl
@@ -903,12 +966,15 @@ theorem expectedOrder_def (i : CFSGIndex) :
 /-- Expected order of a prime-order cyclic index `(CFSGIndex.cyclic p hp)`. -/
 @[simp, grind =] theorem expectedOrder_cyclic (p : ℕ) (hp : p.Prime) :
     (cyclic p hp).expectedOrder = p := rfl
+
 /-- Expected order of an alternating index `(CFSGIndex.alternating n hn)`. -/
 @[simp, grind =] theorem expectedOrder_alternating (n : ℕ) (hn : 5 ≤ n) :
     (alternating n hn).expectedOrder = n.factorial / 2 := rfl
+
 /-- Expected order of a Lie-type index `(CFSGIndex.lie d)`. -/
 @[simp, grind =] theorem expectedOrder_lie (d : ValidLieTypeIndex) :
     (lie d).expectedOrder = d.expectedOrder := rfl
+
 /-- Expected order of a sporadic index `(CFSGIndex.sporadic s)`. -/
 @[simp, grind =] theorem expectedOrder_sporadic (s : SporadicName) :
     (sporadic s).expectedOrder = s.expectedOrder := rfl

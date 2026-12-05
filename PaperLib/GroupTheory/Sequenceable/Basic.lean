@@ -64,16 +64,20 @@ def partialProd {m : ℕ} (a : Fin m → G) (i : Fin m) : G :=
 @[to_additive (attr := simp, grind =) addConsecutiveDiff_mk_zero]
 lemma consecutiveQuotient_mk_zero {m : ℕ} (g : Fin m → G) (hm : 0 < m) :
     consecutiveQuotient g ⟨0, hm⟩ = 1 := rfl
+
 @[to_additive (attr := simp, grind =) addConsecutiveDiff_zero]
 lemma consecutiveQuotient_zero {m : ℕ} (g : Fin (m + 1) → G) : consecutiveQuotient g 0 = 1 := rfl
+
 @[to_additive addConsecutiveDiff_of_pos]
 lemma consecutiveQuotient_of_pos {m : ℕ} (g : Fin m → G) {i : Fin m} (hi : 0 < (i : ℕ)) :
     consecutiveQuotient g i =
       (g ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.2⟩)⁻¹ * g i := by
   simp [consecutiveQuotient, Nat.ne_of_gt hi]
+
 @[to_additive (attr := simp, grind =) addConsecutiveDiff_mk_succ]
 lemma consecutiveQuotient_mk_succ {m : ℕ} (g : Fin m → G) {k : ℕ} (hk : k + 1 < m) :
     consecutiveQuotient g ⟨k + 1, hk⟩ = (g ⟨k, Nat.lt_of_succ_lt hk⟩)⁻¹ * g ⟨k + 1, hk⟩ := rfl
+
 @[to_additive (attr := simp, grind =) addConsecutiveDiff_succ]
 lemma consecutiveQuotient_succ {m : ℕ} (g : Fin (m + 1) → G) (k : Fin m) :
     consecutiveQuotient g k.succ = (g k.castSucc)⁻¹ * g k.succ := rfl
@@ -81,11 +85,14 @@ lemma consecutiveQuotient_succ {m : ℕ} (g : Fin (m + 1) → G) (k : Fin m) :
 @[to_additive (attr := simp, grind =)]
 lemma partialProd_mk_zero {m : ℕ} (a : Fin m → G) (hm : 0 < m) :
     partialProd a ⟨0, hm⟩ = a ⟨0, hm⟩ := rfl
+
 @[to_additive (attr := simp, grind =)]
 lemma partialProd_zero {m : ℕ} (a : Fin (m + 1) → G) : partialProd a 0 = a 0 := rfl
+
 @[to_additive (attr := simp, grind =)]
 lemma partialProd_mk_succ {m : ℕ} (a : Fin m → G) {k : ℕ} (hk : k + 1 < m) :
     partialProd a ⟨k + 1, hk⟩ = partialProd a ⟨k, Nat.lt_of_succ_lt hk⟩ * a ⟨k + 1, hk⟩ := rfl
+
 @[to_additive (attr := simp, grind =)]
 lemma partialProd_succ {m : ℕ} (a : Fin (m + 1) → G) (k : Fin m) :
     partialProd a k.succ = partialProd a k.castSucc * a k.succ := rfl
@@ -216,15 +223,20 @@ variable {G H : Type*} [Group G] [Group H]
 lemma isSequencing_iff {n : ℕ} (g : Fin n → G) :
     IsSequencing g ↔ ∃ hn : 0 < n, g ⟨0, hn⟩ = 1 ∧
       Function.Bijective g ∧ Function.Bijective (consecutiveQuotient g) := Iff.rfl
+
 @[to_additive] lemma IsSequencing.pos {n : ℕ} {g : Fin n → G} (hg : IsSequencing g) : 0 < n :=
   hg.choose
+
 @[to_additive] lemma IsSequencing.apply_zero {n : ℕ} {g : Fin n → G} (hg : IsSequencing g) :
     g ⟨0, hg.pos⟩ = 1 := hg.choose_spec.1
+
 @[to_additive] lemma IsSequencing.bijective {n : ℕ} {g : Fin n → G} (hg : IsSequencing g) :
     Function.Bijective g := hg.choose_spec.2.1
+
 @[to_additive IsAddSequencing.addConsecutiveDiff_bijective]
 lemma IsSequencing.consecutiveQuotient_bijective {n : ℕ} {g : Fin n → G} (hg : IsSequencing g) :
     Function.Bijective (consecutiveQuotient g) := hg.choose_spec.2.2
+
 @[to_additive] lemma IsSequencing.finite {n : ℕ} {g : Fin n → G} (hg : IsSequencing g) :
     Finite G := Finite.of_surjective g hg.bijective.2
 
@@ -271,6 +283,7 @@ theorem isSequencing_iff_isPartialProductSequencing {n : ℕ} {g : Fin n → G}
 
 @[to_additive (attr := simp, grind =) isAddSequenceable_iff]
 lemma isSequenceable_iff : IsSequenceable G ↔ ∃ (n : ℕ) (g : Fin n → G), IsSequencing g := Iff.rfl
+
 @[to_additive] lemma IsSequenceable.finite (hG : IsSequenceable G) : Finite G :=
   let ⟨_, _, hg⟩ := hG; hg.finite
 
@@ -565,24 +578,31 @@ lemma isRSequencing_iff {m : ℕ} (g : Fin m → G) :
     IsRSequencing g ↔ Function.Injective g ∧ Set.range g = {a : G | a ≠ 1} ∧
       Function.Injective (rConsecutiveQuotient g) ∧
       Set.range (rConsecutiveQuotient g) = {a : G | a ≠ 1} := Iff.rfl
+
 @[to_additive] lemma IsRSequencing.injective {m : ℕ} {g : Fin m → G} (hg : IsRSequencing g) :
     Function.Injective g := hg.1
+
 @[to_additive] lemma IsRSequencing.range_eq {m : ℕ} {g : Fin m → G} (hg : IsRSequencing g) :
     Set.range g = {a : G | a ≠ 1} := hg.2.1
+
 @[to_additive IsAddRSequencing.addRConsecutiveDiff_injective]
 lemma IsRSequencing.rConsecutiveQuotient_injective {m : ℕ} {g : Fin m → G}
     (hg : IsRSequencing g) : Function.Injective (rConsecutiveQuotient g) := hg.2.2.1
+
 @[to_additive IsAddRSequencing.range_addRConsecutiveDiff_eq]
 lemma IsRSequencing.range_rConsecutiveQuotient_eq {m : ℕ} {g : Fin m → G}
     (hg : IsRSequencing g) : Set.range (rConsecutiveQuotient g) = {a : G | a ≠ 1} := hg.2.2.2
+
 @[to_additive] lemma IsRSequencing.ne_one {m : ℕ} {g : Fin m → G} (hg : IsRSequencing g)
     (i : Fin m) : g i ≠ 1 := by
   have hmem : g i ∈ Set.range g := ⟨i, rfl⟩; rwa [hg.range_eq] at hmem
+
 @[to_additive IsAddRSequencing.addRConsecutiveDiff_ne_zero]
 lemma IsRSequencing.rConsecutiveQuotient_ne_one {m : ℕ} {g : Fin m → G} (hg : IsRSequencing g)
     (i : Fin m) : rConsecutiveQuotient g i ≠ 1 := by
   have hmem : rConsecutiveQuotient g i ∈ Set.range (rConsecutiveQuotient g) := ⟨i, rfl⟩
   rwa [hg.range_rConsecutiveQuotient_eq] at hmem
+
 @[to_additive] lemma IsRSequencing.finite {m : ℕ} {g : Fin m → G} (hg : IsRSequencing g) :
     Finite G := Set.finite_univ_iff.mp
   (((hg.range_eq ▸ Set.finite_range g).insert 1).subset fun x _ ↦ em (x = 1))
@@ -647,6 +667,7 @@ lemma MulEquiv.isRSequencing_comp {m : ℕ} (e : G ≃* H) {g : Fin m → G} (hg
 @[to_additive (attr := simp, grind =) isAddRSequenceable_iff]
 lemma isRSequenceable_iff :
     IsRSequenceable G ↔ ∃ (m : ℕ) (g : Fin m → G), IsRSequencing g := Iff.rfl
+
 @[to_additive] lemma IsRSequenceable.finite (hG : IsRSequenceable G) : Finite G :=
   let ⟨_, _, hg⟩ := hG; hg.finite
 
@@ -721,18 +742,23 @@ lemma isTerrace_iff {n : ℕ} (g : Fin n → G) :
       (∀ a : G, a ^ 2 ≠ 1 →
         {i : Fin n | consecutiveQuotient g i = a ∨ consecutiveQuotient g i = a⁻¹}.ncard = 2) ∧
       (∀ a : G, a ^ 2 = 1 → {i : Fin n | consecutiveQuotient g i = a}.ncard = 1) := Iff.rfl
+
 @[to_additive] lemma IsTerrace.bijective {n : ℕ} {g : Fin n → G} (hg : IsTerrace g) :
     Function.Bijective g := hg.1
+
 @[to_additive IsAddTerrace.ncard_eq_two_of_two_nsmul_ne_zero]
 lemma IsTerrace.ncard_eq_two_of_sq_ne_one {n : ℕ} {g : Fin n → G} (hg : IsTerrace g)
     {a : G} (ha : a ^ 2 ≠ 1) :
     {i : Fin n | consecutiveQuotient g i = a ∨ consecutiveQuotient g i = a⁻¹}.ncard = 2 :=
   hg.2.1 a ha
+
 @[to_additive IsAddTerrace.ncard_eq_one_of_two_nsmul_eq_zero]
 lemma IsTerrace.ncard_eq_one_of_sq_eq_one {n : ℕ} {g : Fin n → G} (hg : IsTerrace g)
     {a : G} (ha : a ^ 2 = 1) : {i : Fin n | consecutiveQuotient g i = a}.ncard = 1 := hg.2.2 a ha
+
 @[to_additive] lemma IsTerrace.pos {n : ℕ} {g : Fin n → G} (hg : IsTerrace g) : 0 < n :=
   let ⟨i, _⟩ := hg.bijective.2 1; Nat.zero_lt_of_lt i.isLt
+
 @[to_additive] lemma IsTerrace.finite {n : ℕ} {g : Fin n → G} (hg : IsTerrace g) : Finite G :=
   Finite.of_surjective g hg.bijective.2
 
@@ -765,10 +791,13 @@ theorem IsTerrace.const_mul {n : ℕ} {g : Fin n → G} (hg : IsTerrace g) (c : 
 @[to_additive (attr := simp, grind =) isAddNormalizedTerrace_iff]
 lemma isNormalizedTerrace_iff {n : ℕ} (g : Fin n → G) :
     IsNormalizedTerrace g ↔ ∃ hn : 0 < n, g ⟨0, hn⟩ = 1 ∧ IsTerrace g := Iff.rfl
+
 @[to_additive] lemma IsNormalizedTerrace.pos {n : ℕ} {g : Fin n → G} (hg : IsNormalizedTerrace g) :
     0 < n := hg.choose
+
 @[to_additive] lemma IsNormalizedTerrace.apply_zero {n : ℕ} {g : Fin n → G}
     (hg : IsNormalizedTerrace g) : g ⟨0, hg.pos⟩ = 1 := hg.choose_spec.1
+
 /-- Every normalized terrace is a terrace. -/
 @[to_additive IsAddNormalizedTerrace.isAddTerrace
   /-- Every normalized additive terrace is an additive terrace. -/]
@@ -783,6 +812,7 @@ theorem IsTerrace.isNormalizedTerrace_const_mul {n : ℕ} {g : Fin n → G} (hg 
 
 @[to_additive (attr := simp, grind =) isAddTerraced_iff]
 lemma isTerraced_iff : IsTerraced G ↔ ∃ (n : ℕ) (g : Fin n → G), IsTerrace g := Iff.rfl
+
 @[to_additive] lemma IsTerraced.finite (hG : IsTerraced G) : Finite G :=
   let ⟨_, _, hg⟩ := hG; hg.finite
 
@@ -914,6 +944,7 @@ sequenceable. -/
 def KeedwellConjectureFor (G : Type u) [Group G] : Prop :=
   (¬ ∀ a b : G, a * b = b * a) → ¬ Nonempty (G ≃* DihedralGroup 3) →
     ¬ Nonempty (G ≃* DihedralGroup 4) → ¬ Nonempty (G ≃* QuaternionGroup 2) → IsSequenceable G
+
 @[simp, grind =] lemma keedwellConjectureFor_iff (G : Type u) [Group G] :
     KeedwellConjectureFor G ↔ ((¬ ∀ a b : G, a * b = b * a) → ¬ Nonempty (G ≃* DihedralGroup 3) →
       ¬ Nonempty (G ≃* DihedralGroup 4) → ¬ Nonempty (G ≃* QuaternionGroup 2) → IsSequenceable G) :=
@@ -921,6 +952,7 @@ def KeedwellConjectureFor (G : Type u) [Group G] : Prop :=
 
 /-- Keedwell's conjecture: every finite nonabelian group not $D_6, D_8, Q_8$ is sequenceable. -/
 def KeedwellConjecture : Prop := ∀ (G : Type u) [Group G] [Fintype G], KeedwellConjectureFor G
+
 @[simp, grind =] lemma keedwellConjecture_iff :
     KeedwellConjecture.{u} ↔ ∀ (G : Type u) [Group G] [Fintype G], KeedwellConjectureFor G :=
   Iff.rfl
@@ -934,6 +966,7 @@ theorem keedwellConjecture_iff_finite :
 $\ge 4$, then `G` is terraced. -/
 def BaileyConjectureFor (G : Type u) [Group G] [Fintype G] : Prop :=
   ¬ ((∀ x : G, x ^ 2 = 1) ∧ 4 ≤ Fintype.card G) → IsTerraced G
+
 @[simp, grind =] lemma baileyConjectureFor_iff (G : Type u) [Group G] [Fintype G] :
     BaileyConjectureFor G ↔ (¬ ((∀ x : G, x ^ 2 = 1) ∧ 4 ≤ Fintype.card G) → IsTerraced G) :=
   Iff.rfl
@@ -941,6 +974,7 @@ def BaileyConjectureFor (G : Type u) [Group G] [Fintype G] : Prop :=
 /-- Bailey's conjecture: every finite group other than an elementary abelian $2$-group of order
 $\ge 4$ is terraced. -/
 def BaileyConjecture : Prop := ∀ (G : Type u) [Group G] [Fintype G], BaileyConjectureFor G
+
 @[simp, grind =] lemma baileyConjecture_iff :
     BaileyConjecture.{u} ↔ ∀ (G : Type u) [Group G] [Fintype G], BaileyConjectureFor G := Iff.rfl
 

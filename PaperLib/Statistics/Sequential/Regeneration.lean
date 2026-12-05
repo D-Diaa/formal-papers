@@ -338,9 +338,11 @@ section FirstRegenMoments
 variable {Ω : Type*}
 private lemma sm_const_local {m : MeasurableSpace Ω} (c : ℝ) :
     StronglyMeasurable[m] (fun _ : Ω ↦ c) := @stronglyMeasurable_const _ _ m _ c
+
 private lemma sm_min_local {m : MeasurableSpace Ω} {f g : Ω → ℝ} (hf : StronglyMeasurable[m] f)
     (hg : StronglyMeasurable[m] g) : StronglyMeasurable[m] (fun ω ↦ min (f ω) (g ω)) := by
   let _ : MeasurableSpace Ω := m; exact hf.inf hg
+
 private lemma integrable_and_integral_exp_partialSum_le {m0 : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {ℱ : Filtration ℕ m0} {Z : ℕ → Ω → ℝ} {θ ρ : ℝ}
     (hZ : ∀ k, StronglyMeasurable[ℱ (k + 1)] (Z k)) (hρ0 : 0 ≤ ρ)
@@ -885,6 +887,7 @@ theorem setOf_cusumLastReset_eq (Z : ℕ → Ω → ℝ) {k ν : ℕ} (hk : k �
   · rw [← cusumProcess_add_of_eq_zero hk0 m]; exact hpos (k + m) (by omega) (by omega)
   · rw [← Nat.add_sub_of_le hj1.le, cusumProcess_add_of_eq_zero hk0 (j - k)]
     exact hpos (j - k) (by omega) (by omega)
+
 private lemma measurable_blockSigma_cusumProcess {Z : ℕ → Ω → ℝ} {k n : ℕ} (hn : n ≤ k) :
     Measurable[TauCeti.Probability.blockSigma Z (Set.Iio k)] (cusumProcess Z n) := by
   let _ : MeasurableSpace Ω := TauCeti.Probability.blockSigma Z (Set.Iio k)
@@ -898,12 +901,14 @@ private lemma measurable_blockSigma_cusumProcess {Z : ℕ → Ω → ℝ} {k n :
     rw [show cusumProcess Z (m + 1) = fun ω ↦ max (cusumProcess Z m ω + Z m ω) 0 from
       funext (cusumProcess_succ Z m)]
     exact (hm.add hZm).max measurable_const
+
 private lemma measurable_blockSigma_cusumFirstRegen_shift {Z : ℕ → Ω → ℝ} (k : ℕ) :
     Measurable[TauCeti.Probability.blockSigma Z (Set.Ici k)]
       (cusumFirstRegen (fun j ω' ↦ Z (k + j) ω')) := by
   let _ : MeasurableSpace Ω := TauCeti.Probability.blockSigma Z (Set.Ici k)
   exact measurable_cusumFirstRegen fun j ↦ TauCeti.Probability.measurable_blockSigma_of_mem
     (Z := Z) (Set.mem_Ici.mpr (Nat.le_add_right k j))
+
 private lemma identDistrib_cusumFirstRegen_shift {m0 : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ} (hZ : ∀ j, Measurable (Z j))
     (hindep : iIndepFun Z P) (hident : ∀ j, IdentDistrib (Z j) (Z 0) P P) (k : ℕ) :
@@ -1274,9 +1279,11 @@ end FinalResetAndLLR
 section Witness
 private noncomputable def regenBernoulli (p q : ℝ≥0) : Measure Bool :=
   (p : ℝ≥0∞) • Measure.dirac true + (q : ℝ≥0∞) • Measure.dirac false
+
 private lemma isProbabilityMeasure_regenBernoulli {p q : ℝ≥0} (hpq : p + q = 1) :
     IsProbabilityMeasure (regenBernoulli p q) :=
   ⟨by simp [regenBernoulli, ← ENNReal.coe_add, hpq]⟩
+
 private lemma integral_coord0_regenBernoulli {p q : ℝ≥0} (hpq : p + q = 1) (f : Bool → ℝ) :
     ∫ ω : ℕ → Bool, f (ω 0) ∂Measure.infinitePi (fun _ : ℕ ↦ regenBernoulli p q) =
       (p : ℝ) * f true + (q : ℝ) * f false := by
@@ -1292,6 +1299,7 @@ private lemma integral_coord0_regenBernoulli {p q : ℝ≥0} (hpq : p + q = 1) (
       (Integrable.of_finite.smul_measure ENNReal.coe_ne_top),
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
     ENNReal.coe_toReal, ENNReal.coe_toReal, smul_eq_mul, smul_eq_mul]
+
 private lemma identDistrib_coord_regenBernoulli (ν : Measure Bool) [IsProbabilityMeasure ν]
     (g : Bool → ℝ) (hg : Measurable g) (k : ℕ) :
     IdentDistrib (fun ω : ℕ → Bool ↦ g (ω k)) (fun ω : ℕ → Bool ↦ g (ω 0))
@@ -1299,6 +1307,7 @@ private lemma identDistrib_coord_regenBernoulli (ν : Measure Bool) [IsProbabili
   (IdentDistrib.mk (measurable_pi_apply k).aemeasurable (measurable_pi_apply 0).aemeasurable
     ((Measure.infinitePi_map_eval (fun _ : ℕ ↦ ν) k).trans
       (Measure.infinitePi_map_eval (fun _ : ℕ ↦ ν) 0).symm)).comp hg
+
 private lemma exists_paths_cusum_regeneration :
     ∃ ω₁ ω₂ ω₃ : ℕ → Bool,
       let Z : ℕ → (ℕ → Bool) → ℝ := fun k ω ↦ if ω k then Real.log 3 else -Real.log 3

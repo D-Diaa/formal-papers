@@ -65,7 +65,9 @@ section ScaledCone
 variable {N : Type*} [PseudoMetricSpace N]
 
 private def ScaledBase (_c : ℝ) (Y : Type*) : Type _ := Y
+
 private def toScaledBase (c : ℝ) {Y : Type*} (y : Y) : ScaledBase c Y := y
+
 private def ofScaledBase (c : ℝ) {Y : Type*} (y : ScaledBase c Y) : Y := y
 
 private instance instPseudoMetricSpaceScaledBase (c : ℝ) {Y : Type*} [PseudoMetricSpace Y] :

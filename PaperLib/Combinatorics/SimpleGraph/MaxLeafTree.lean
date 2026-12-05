@@ -55,34 +55,41 @@ section MaxLeafBasic
 variable {V W : Type*}
 private noncomputable def cLeaves [Fintype V] (G : SimpleGraph V) : Finset V :=
   @leaves V G _ (Classical.decRel _)
+
 private lemma leaves_eq_cLeaves [Fintype V] (G : SimpleGraph V) [d : DecidableRel G.Adj] :
     @leaves V G _ d = cLeaves G :=
   congrArg (@leaves V G _) (Subsingleton.elim d (Classical.decRel _))
+
 private lemma card_leaves_eq_cLeaves [Fintype V] (G : SimpleGraph V) [d : DecidableRel G.Adj] :
     (@leaves V G _ d).card = (cLeaves G).card :=
   congrArg Finset.card (leaves_eq_cLeaves G)
+
 private lemma fromEdgeSet_le_of_isSpanningTree {G : SimpleGraph V} {T : Set (Sym2 V)}
     (hT : G.IsSpanningTree T) : fromEdgeSet T ≤ G := fun x y hxy ↦ by
   have hm : s(x, y) ∈ (fromEdgeSet T).edgeSet := (fromEdgeSet T).mem_edgeSet.mpr hxy
   rw [edgeSet_fromEdgeSet] at hm; exact G.mem_edgeSet.mp ((isSpanningTree_iff.mp hT).1 hm.1)
+
 /-- The *maximum leaf number* $\ell_{\max}(G)$ of a finite simple graph `G`, defined as the
 supremum of leaf counts over all spanning trees of `G` (defaulting to `0` when `G` is
 disconnected or empty). -/
 noncomputable def maxLeafNum (G : SimpleGraph V) [Fintype V] : ℕ :=
   sSup (insert 0 {k : ℕ | ∃ T : Finset (Sym2 V), G.IsSpanningTree (T : Set (Sym2 V)) ∧
     (@leaves V (fromEdgeSet (T : Set (Sym2 V))) _ (Classical.decRel _)).card = k})
+
 /-- Definitional formula for `SimpleGraph.maxLeafNum`. -/
 theorem maxLeafNum_def (G : SimpleGraph V) [Fintype V] :
     G.maxLeafNum = sSup (insert 0 {k : ℕ | ∃ T : Finset (Sym2 V),
       G.IsSpanningTree (T : Set (Sym2 V)) ∧
         (@leaves V (fromEdgeSet (T : Set (Sym2 V))) _ (Classical.decRel _)).card = k}) := by
   rfl
+
 /-- The set of spanning-tree leaf counts (with `0`) is bounded above by `Fintype.card V`. -/
 theorem bddAbove_maxLeafNum_set (G : SimpleGraph V) [Fintype V] :
     BddAbove (insert 0 {k : ℕ | ∃ T : Finset (Sym2 V), G.IsSpanningTree (T : Set (Sym2 V)) ∧
       (@leaves V (fromEdgeSet (T : Set (Sym2 V))) _ (Classical.decRel _)).card = k}) := by
   refine ⟨Fintype.card V, fun k hk ↦ ?_⟩
   rcases hk with rfl | ⟨_, -, rfl⟩ <;> [exact Nat.zero_le _; exact Finset.card_le_univ _]
+
 /-- Every spanning tree `T` of `G` has at most `G.maxLeafNum` leaves. -/
 theorem le_maxLeafNum_of_isSpanningTree {G : SimpleGraph V} [Fintype V] {T : Finset (Sym2 V)}
     [DecidableRel (fromEdgeSet (T : Set (Sym2 V))).Adj]
@@ -90,6 +97,7 @@ theorem le_maxLeafNum_of_isSpanningTree {G : SimpleGraph V} [Fintype V] {T : Fin
     (fromEdgeSet (T : Set (Sym2 V))).leaves.card ≤ G.maxLeafNum := by
   rw [maxLeafNum_def, card_leaves_eq_cLeaves]
   exact le_csSup (bddAbove_maxLeafNum_set G) (Set.mem_insert_of_mem 0 ⟨T, hT, rfl⟩)
+
 /-- Every spanning tree subgraph `H ≤ G` (`H.IsTree`) has at most `G.maxLeafNum` leaves. -/
 theorem le_maxLeafNum_of_le_of_isTree {G H : SimpleGraph V} [Fintype V] [DecidableRel H.Adj]
     (hle : H ≤ G) (hH : H.IsTree) : H.leaves.card ≤ G.maxLeafNum := by
@@ -100,6 +108,7 @@ theorem le_maxLeafNum_of_le_of_isTree {G H : SimpleGraph V} [Fintype V] [Decidab
     rw [coe_edgeFinset, fromEdgeSet_edgeSet]
   rw [card_leaves_eq_cLeaves, ← heq, ← card_leaves_eq_cLeaves]
   exact le_maxLeafNum_of_isSpanningTree hST
+
 private lemma card_cLeaves_le_maxLeafNum_of_equiv {K : SimpleGraph V} {G₂ : SimpleGraph W}
     [Fintype V] [Fintype W] (hK : K.IsTree) (eqv : V ≃ W)
     (hadj : ∀ ⦃a b : V⦄, K.Adj a b → G₂.Adj (eqv a) (eqv b)) :
@@ -111,6 +120,7 @@ private lemma card_cLeaves_le_maxLeafNum_of_equiv {K : SimpleGraph V} {G₂ : Si
   let eKH : K ≃g H₂ := ⟨eqv, by intro a b; simp [H₂]⟩
   rw [← card_leaves_eq_cLeaves, eKH.card_leaves_eq]
   exact le_maxLeafNum_of_le_of_isTree hH₂G₂ (eKH.isTree_iff.mp hK)
+
 private lemma maxLeafNum_le_of_forall_isTree {G₁ : SimpleGraph V} {G₂ : SimpleGraph W}
     [Fintype V] [Fintype W]
     (h : ∀ H : SimpleGraph V, H ≤ G₁ → H.IsTree → (cLeaves H).card ≤ G₂.maxLeafNum) :
@@ -121,6 +131,7 @@ private lemma maxLeafNum_le_of_forall_isTree {G₁ : SimpleGraph V} {G₂ : Simp
   · exact Nat.zero_le _
   · exact h (fromEdgeSet (T : Set (Sym2 V))) (fromEdgeSet_le_of_isSpanningTree hT)
       (isSpanningTree_iff.mp hT).2
+
 /-- A disconnected or empty finite graph has maximum leaf number `0`. -/
 theorem maxLeafNum_eq_zero_of_not_connected {G : SimpleGraph V} [Fintype V] (hG : ¬G.Connected) :
     G.maxLeafNum = 0 := by
@@ -128,6 +139,7 @@ theorem maxLeafNum_eq_zero_of_not_connected {G : SimpleGraph V} [Fintype V] (hG 
   refine le_antisymm (csSup_le (Set.insert_nonempty _ _) fun k hk ↦ ?_)
     (le_csSup (bddAbove_maxLeafNum_set G) (Set.mem_insert 0 _))
   rcases hk with rfl | ⟨_, hT, rfl⟩ <;> [exact le_rfl; exact (hG hT.connected_graph).elim]
+
 /-- Every connected finite simple graph admits a spanning tree achieving `G.maxLeafNum` leaves. -/
 theorem exists_isSpanningTree_leaves_eq_maxLeafNum {G : SimpleGraph V} [Fintype V]
     (hG : G.Connected) : ∃ T : Finset (Sym2 V), G.IsSpanningTree (T : Set (Sym2 V)) ∧
@@ -145,12 +157,14 @@ theorem exists_isSpanningTree_leaves_eq_maxLeafNum {G : SimpleGraph V} [Fintype 
       (csSup_le_csSup (bddAbove_maxLeafNum_set G) hne (Set.subset_insert 0 S))
     rcases hk with rfl | hk <;> [exact Nat.zero_le _; exact le_csSup hbdd hk]
   exact heq ▸ Nat.sSup_mem hne hbdd
+
 /-- The maximum leaf number never exceeds the total number of vertices. -/
 theorem maxLeafNum_le_card_verts (G : SimpleGraph V) [Fintype V] :
     G.maxLeafNum ≤ Fintype.card V := by
   rw [maxLeafNum_def]
   refine csSup_le (Set.insert_nonempty _ _) fun k hk ↦ ?_
   rcases hk with rfl | ⟨_, -, rfl⟩ <;> [exact Nat.zero_le _; exact Finset.card_le_univ _]
+
 /-- Every connected finite graph on at least `2` vertices has `2 ≤ G.maxLeafNum`. -/
 theorem two_le_maxLeafNum_of_connected {G : SimpleGraph V} [Fintype V] (hG : G.Connected)
     (hcard : 2 ≤ Fintype.card V) : 2 ≤ G.maxLeafNum := by
@@ -159,14 +173,17 @@ theorem two_le_maxLeafNum_of_connected {G : SimpleGraph V} [Fintype V] (hG : G.C
   have h2 := (isSpanningTree_iff.mp hT).2.two_le_card_leaves hcard
   rw [card_leaves_eq_cLeaves] at h2
   change (cLeaves (fromEdgeSet (T : Set (Sym2 V)))).card = G.maxLeafNum at hleaves; omega
+
 private lemma Iso.maxLeafNum_le {G : SimpleGraph V} {H : SimpleGraph W} [Fintype V] [Fintype W]
     (e : G ≃g H) : G.maxLeafNum ≤ H.maxLeafNum :=
   maxLeafNum_le_of_forall_isTree fun _ hKG hKtree ↦
     card_cLeaves_le_maxLeafNum_of_equiv hKtree e.toEquiv fun _ _ hxy ↦ e.map_rel_iff.mpr (hKG hxy)
+
 /-- Graph isomorphisms preserve the maximum leaf number. -/
 theorem Iso.maxLeafNum_eq {G : SimpleGraph V} {H : SimpleGraph W} [Fintype V] [Fintype W]
     (e : G ≃g H) : G.maxLeafNum = H.maxLeafNum :=
   le_antisymm e.maxLeafNum_le e.symm.maxLeafNum_le
+
 /-- On a finite tree `G`, `G.maxLeafNum` equals `G.leaves.card`. -/
 theorem IsTree.maxLeafNum_eq_card_leaves {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     (hG : G.IsTree) : G.maxLeafNum = G.leaves.card := by
@@ -183,6 +200,7 @@ theorem IsTree.maxLeafNum_eq_card_leaves {G : SimpleGraph V} [Fintype V] [Decida
       rw [Finset.eq_of_subset_of_card_le hsub (by omega), coe_edgeFinset, fromEdgeSet_edgeSet]
     change (cLeaves (fromEdgeSet (T : Set (Sym2 V)))).card ≤ G.leaves.card
     rw [hGeq, ← card_leaves_eq_cLeaves]
+
 /-- In any connected finite graph `G`, every degree-`1` leaf of `G` is also a leaf of every
 spanning tree of `G`, so `G.leaves.card ≤ G.maxLeafNum`. -/
 theorem card_leaves_le_maxLeafNum {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
@@ -205,11 +223,13 @@ theorem card_leaves_le_maxLeafNum {G : SimpleGraph V} [Fintype V] [DecidableRel 
       ext v; simp only [mem_leaves_iff, Finset.notMem_empty, iff_false]
       have := G.degree_lt_card_verts v; omega
     rw [hemp, Finset.card_empty]; exact Nat.zero_le _
+
 /-- The complete graph $K_5$ (`⊤ : SimpleGraph (Fin 5)`) has cyclomatic number `6`. -/
 theorem cyclomaticNumber_completeGraph_fin_five :
     (⊤ : SimpleGraph (Fin 5)).cyclomaticNumber = 6 := by
   rw [(connected_top : (⊤ : SimpleGraph (Fin 5)).Connected).cyclomaticNumber_eq,
     card_edgeFinset_top_eq_card_choose_two, Fintype.card_fin]; decide
+
 /-- The complete graph $K_5$ (`⊤ : SimpleGraph (Fin 5)`) has maximum leaf number `4`. -/
 theorem maxLeafNum_completeGraph_fin_five : (⊤ : SimpleGraph (Fin 5)).maxLeafNum = 4 := by
   classical
@@ -234,6 +254,7 @@ theorem maxLeafNum_completeGraph_fin_five : (⊤ : SimpleGraph (Fin 5)).maxLeafN
       fin_cases v <;> simp [degree_starGraph_center, degree_starGraph_of_ne_center]
     have h4 : (starGraph (0 : Fin 5)).leaves.card = 4 := by rw [hset]; decide
     exact h4 ▸ le_maxLeafNum_of_le_of_isTree le_top (isTree_starGraph (0 : Fin 5))
+
 /-- On $K_5$, the maximum leaf number (`4`) is strictly smaller than the cyclomatic number
 (`6`). -/
 theorem lt_cyclomaticNumber_completeGraph_fin_five :
@@ -268,6 +289,7 @@ private lemma card_cLeaves_le_attachLeaf {U : Type*} [Fintype U] (H : SimpleGrap
       ext (_ | w) <;> simp [hur]
     rw [← card_neighborFinset_eq_degree, hset, Finset.card_map, card_neighborFinset_eq_degree]
     exact mem_leaves_iff.mp hu
+
 /-- Deleting a degree-`1` leaf `ℓ` from a finite simple graph `G` never increases `maxLeafNum`. -/
 theorem maxLeafNum_induce_compl_singleton_le {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {ℓ : V} [Fintype {v : V | v ≠ ℓ}] (hℓ : G.degree ℓ = 1) :
@@ -291,6 +313,7 @@ theorem maxLeafNum_induce_compl_singleton_le {G : SimpleGraph V} [Fintype V]
   · change G.Adj u.1 ℓ
     exact (congrArg Subtype.val ((attachLeaf_adj_some_none H' r' u).mp hxy)) ▸ hℓr.symm
   · exact hH'le ((attachLeaf_adj_some_some H' r' u w).mp hxy)
+
 /-- Erasing a degree-`1` vertex `ℓ ∈ U` from an induced subgraph `G.induce U` never increases
 `maxLeafNum`. -/
 theorem maxLeafNum_induce_erase_le {G : SimpleGraph V} [DecidableEq V] [DecidableRel G.Adj]
@@ -314,30 +337,37 @@ variable {B E : Type*}
 private lemma inr_fin_eq {L : E → ℕ} {e : E} {i j : Fin (L e - 1)} (h : i.1 = j.1) :
     (Sum.inr ⟨e, i⟩ : B ⊕ Σ e : E, Fin (L e - 1)) = Sum.inr ⟨e, j⟩ :=
   congrArg Sum.inr (Sigma.ext rfl (heq_of_eq (Fin.ext h)))
+
 /-- Reduced chain length capping loop chains (`src e = dst e`) at `4` and proper chains
 (`src e ≠ dst e`) at `3`. -/
 noncomputable def chainRedLen (src dst : E → B) (len : E → ℕ) (e : E) : ℕ :=
   @ite _ (src e = dst e) (Classical.propDecidable _) (min (len e) 4) (min (len e) 3)
+
 /-- Definitional formula for `SimpleGraph.chainRedLen`. -/
 theorem chainRedLen_def (src dst : E → B) (len : E → ℕ) : chainRedLen src dst len = fun e ↦
     @ite _ (src e = dst e) (Classical.propDecidable _) (min (len e) 4) (min (len e) 3) := by
   rfl
+
 /-- Pointwise formula for `SimpleGraph.chainRedLen` when equality on `B` is decidable. -/
 @[simp, grind =]
 theorem chainRedLen_apply [DecidableEq B] (src dst : E → B) (len : E → ℕ) (e : E) :
     chainRedLen src dst len e = if src e = dst e then min (len e) 4 else min (len e) 3 := by
   rw [chainRedLen_def]; dsimp only; split_ifs <;> rfl
+
 /-- On a loop chain (`src e = dst e`), `chainRedLen` equals `min (len e) 4`. -/
 theorem chainRedLen_of_eq {src dst : E → B} (len : E → ℕ) {e : E} (h : src e = dst e) :
     chainRedLen src dst len e = min (len e) 4 := by rw [chainRedLen_def]; exact ite_eq_left h
+
 /-- On a proper chain (`src e ≠ dst e`), `chainRedLen` equals `min (len e) 3`. -/
 theorem chainRedLen_of_ne {src dst : E → B} (len : E → ℕ) {e : E} (h : src e ≠ dst e) :
     chainRedLen src dst len e = min (len e) 3 := by rw [chainRedLen_def]; exact ite_eq_right h
+
 /-- `chainRedLen` never exceeds the original chain length `len e`. -/
 theorem chainRedLen_le (src dst : E → B) (len : E → ℕ) (e : E) :
     chainRedLen src dst len e ≤ len e := by
   by_cases h : src e = dst e <;> [rw [chainRedLen_of_eq len h]; rw [chainRedLen_of_ne len h]] <;>
     exact min_le_left _ _
+
 /-- `chainRedLen` preserves `IsSimpleSubdivision`. -/
 theorem isSimpleSubdivision_chainRedLen {src dst : E → B} {len : E → ℕ}
     (hValid : IsSimpleSubdivision src dst len) :
@@ -352,6 +382,7 @@ theorem isSimpleSubdivision_chainRedLen {src dst : E → B} {len : E → ℕ}
   · by_cases heq : src e = dst e <;>
       [rw [chainRedLen_of_eq len heq]; rw [chainRedLen_of_ne len heq]] <;> (have := h1 e; omega)
   · rw [chainRedLen_of_eq len heq]; have := hloop e heq; omega
+
 /-- `chainRedLen` preserves connectedness of `chainGraph`. -/
 theorem connected_chainGraph_chainRedLen_iff {src dst : E → B} {len : E → ℕ}
     (hValid : IsSimpleSubdivision src dst len) :
@@ -363,6 +394,7 @@ theorem connected_chainGraph_chainRedLen_iff {src dst : E → B} {len : E → �
   · rw [not_nonempty_iff] at hB
     constructor <;> intro hC <;>
       exact (hB.false (hC.nonempty.some.elim id (fun p ↦ src p.1))).elim
+
 /-- `chainRedLen` preserves the exact degree of every branch vertex `Sum.inl b` in
 `chainGraph`. -/
 theorem degree_chainGraph_chainRedLen_inl [Fintype B] [Fintype E] [DecidableEq B] [DecidableEq E]
@@ -371,6 +403,7 @@ theorem degree_chainGraph_chainRedLen_inl [Fintype B] [Fintype E] [DecidableEq B
       (chainGraph src dst len).degree (Sum.inl b) := by
   rw [degree_chainGraph_inl (isSimpleSubdivision_chainRedLen hValid) b,
     degree_chainGraph_inl hValid b]
+
 private def subdivideEdge {V : Type*} (H : SimpleGraph V) (u v : V) : SimpleGraph (Option V) where
   Adj
     | none, none => False
@@ -381,17 +414,23 @@ private def subdivideEdge {V : Type*} (H : SimpleGraph V) (u v : V) : SimpleGrap
     rintro (_ | x) (_ | y) h <;> try exact h
     exact ⟨h.1.symm, by have := h.2; rwa [Sym2.eq_swap]⟩⟩
   loopless := ⟨by rintro (_ | x) h <;> [exact h; exact H.loopless.irrefl x h.1]⟩
+
 private lemma subdivideEdge_adj_none_none {V : Type*} (H : SimpleGraph V) (u v : V) :
     ¬(subdivideEdge H u v).Adj none none := id
+
 @[simp] private lemma subdivideEdge_adj_none_some {V : Type*} (H : SimpleGraph V) (u v x : V) :
     (subdivideEdge H u v).Adj none (some x) ↔ x = u ∨ x = v := Iff.rfl
+
 @[simp] private lemma subdivideEdge_adj_some_none {V : Type*} (H : SimpleGraph V) (u v x : V) :
     (subdivideEdge H u v).Adj (some x) none ↔ x = u ∨ x = v := Iff.rfl
+
 @[simp] private lemma subdivideEdge_adj_some_some {V : Type*} (H : SimpleGraph V) (u v x y : V) :
     (subdivideEdge H u v).Adj (some x) (some y) ↔ H.Adj x y ∧ s(x, y) ≠ s(u, v) := Iff.rfl
+
 private lemma subdivideEdge_symm_eq {V : Type*} (H : SimpleGraph V) (u v : V) :
     subdivideEdge H u v = subdivideEdge H v u := by
   ext (_ | x) (_ | y) <;> simp [or_comm, Sym2.eq_swap]
+
 private lemma subdivideEdge_isTree_and_leaves {V : Type*} [Fintype V] {H : SimpleGraph V}
     (hH : H.IsTree) {u v : V} (huv : H.Adj u v) : (subdivideEdge H u v).IsTree ∧
       (cLeaves (subdivideEdge H u v)).card = (cLeaves H).card := by
@@ -458,6 +497,7 @@ private lemma subdivideEdge_isTree_and_leaves {V : Type*} [Fintype V] {H : Simpl
     ext (_ | x) <;> simp [mem_leaves_iff, hdeg_none, hdeg_some]
   refine ⟨hTree, ?_⟩
   rw [← card_leaves_eq_cLeaves, ← card_leaves_eq_cLeaves, hleaves, Finset.card_map]
+
 private lemma maxLeafNum_chainGraph_le_update_succ [Fintype B] [Fintype E] [DecidableEq E]
     {src dst : E → B} {len' : E → ℕ} (e₀ : E) (h3 : 3 ≤ len' e₀) :
     (chainGraph src dst len').maxLeafNum ≤
@@ -568,6 +608,7 @@ private lemma maxLeafNum_chainGraph_le_update_succ [Fintype B] [Fintype E] [Deci
     · have hxy : H₁.Adj x y := (attachLeaf_adj_some_some H₁ z₀ x y).mp hab
       refine hadj_ι (hH₁G₁ hxy) fun heq ↦ hadj01 ?_
       rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [exact hxy; exact hxy.symm]
+
 /-- Capping loop chains at length `4` and proper chains at length `3` never increases the maximum
 leaf number of `chainGraph`. -/
 theorem maxLeafNum_chainGraph_chainRedLen_le [Fintype B] [Fintype E]
@@ -649,6 +690,7 @@ end ChainSubdivision
 section LeafySpanningTree
 private lemma mem_edge_adj {W : Type*} {u v x y : W} :
     (edge u v).Adj x y ↔ ((x = u ∧ y = v) ∨ (x = v ∧ y = u)) ∧ x ≠ y := edge_adj u v x y
+
 private structure IsSubtreeOn {W : Type*} (J : SimpleGraph W) (U : Finset W)
     (T : SimpleGraph W) : Prop where
   le_graph : T ≤ J
@@ -656,16 +698,19 @@ private structure IsSubtreeOn {W : Type*} (J : SimpleGraph W) (U : Finset W)
   two_le_card : 2 ≤ U.card
   acyclic : T.IsAcyclic
   reachable : ∀ ⦃x y : W⦄, x ∈ U → y ∈ U → T.Reachable x y
+
 private lemma IsSubtreeOn.notMem_degree_eq_zero {W : Type*} [Fintype W] {J T : SimpleGraph W}
     [DecidableRel T.Adj] {U : Finset W} (h : IsSubtreeOn J U T) {z : W} (hz : z ∉ U) :
     T.degree z = 0 := by
   rw [← card_neighborFinset_eq_degree, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
   exact fun w hw ↦ hz (h.adj_mem ((mem_neighborFinset T z w).mp hw)).1
+
 private lemma IsSubtreeOn.cLeaves_subset {W : Type*} [Fintype W] {J T : SimpleGraph W}
     {U : Finset W} (h : IsSubtreeOn J U T) : cLeaves T ⊆ U := by
   classical
   rw [← leaves_eq_cLeaves]; intro z hz; by_contra hnot
   have := h.notMem_degree_eq_zero hnot; have := mem_leaves_iff.mp hz; omega
+
 private lemma IsSubtreeOn.one_le_degree {W : Type*} [Fintype W] {J T : SimpleGraph W}
     [DecidableRel T.Adj] {U : Finset W} (h : IsSubtreeOn J U T) {u : W} (hu : u ∈ U) :
     1 ≤ T.degree u := by
@@ -675,6 +720,7 @@ private lemma IsSubtreeOn.one_le_degree {W : Type*} [Fintype W] {J T : SimpleGra
   obtain ⟨p⟩ := h.reachable hu (Finset.mem_of_mem_erase hv); rw [← card_neighborFinset_eq_degree]
   exact Finset.card_pos.mpr ⟨p.snd, (mem_neighborFinset T u p.snd).mpr
     (p.adj_snd (Walk.not_nil_of_ne (Finset.mem_erase.mp hv).1.symm))⟩
+
 private lemma isSubtreeOn_sup_edge {W : Type*} [DecidableEq W] {J T : SimpleGraph W}
     {U : Finset W} (h : IsSubtreeOn J U T) {a b : W} (ha : a ∈ U) (hb : b ∉ U)
     (hab : J.Adj a b) : IsSubtreeOn J (insert b U) (T ⊔ edge a b) := by
@@ -697,6 +743,7 @@ private lemma isSubtreeOn_sup_edge {W : Type*} [DecidableEq W] {J T : SimpleGrap
       · exact hadj_ab.reachable
       · exact (h.reachable ha hzU).mono le_sup_left
     exact fun x y hx hy ↦ (hr_a x hx).symm.trans (hr_a y hy)
+
 private lemma cLeaves_sup_edge_eq {W : Type*} [Fintype W] [DecidableEq W] {J T : SimpleGraph W}
     {U : Finset W} (h : IsSubtreeOn J U T) {a b : W} (ha : a ∈ U) (hb : b ∉ U) :
     cLeaves (T ⊔ edge a b) = insert b ((cLeaves T).erase a) := by
@@ -733,6 +780,7 @@ private lemma cLeaves_sup_edge_eq {W : Type*} [Fintype W] [DecidableEq W] {J T :
         ext w; simp only [mem_neighborFinset, sup_adj, mem_edge_adj, or_iff_left_iff_imp]
         rintro ⟨⟨rfl, -⟩ | ⟨rfl, -⟩, -⟩ <;> [exact (hza rfl).elim; exact (hzb rfl).elim]
       simp [← card_neighborFinset_eq_degree, hset, hzb, hza]
+
 private lemma cLeaves_sup_edge_of_leaf {W : Type*} [Fintype W] {J T : SimpleGraph W}
     {U : Finset W} (h : IsSubtreeOn J U T) {a b : W} (ha : a ∈ cLeaves T) (hb : b ∉ U) :
     (cLeaves (T ⊔ edge a b)).card = (cLeaves T).card ∧
@@ -744,12 +792,14 @@ private lemma cLeaves_sup_edge_of_leaf {W : Type*} [Fintype W] {J T : SimpleGrap
   rw [cLeaves_sup_edge_eq h haU hb]
   exact ⟨by rw [Finset.card_insert_of_notMem hb_not, Finset.card_erase_add_one ha],
     Finset.mem_insert_self _ _, by simp [hne]⟩
+
 private lemma cLeaves_sup_edge_of_notMem_cLeaves {W : Type*} [Fintype W] {J T : SimpleGraph W}
     {U : Finset W} (h : IsSubtreeOn J U T) {a b : W} (haU : a ∈ U) (ha_nl : a ∉ cLeaves T)
     (hb : b ∉ U) : (cLeaves (T ⊔ edge a b)).card = (cLeaves T).card + 1 := by
   classical
   rw [cLeaves_sup_edge_eq h haU hb, Finset.erase_eq_of_notMem ha_nl,
     Finset.card_insert_of_notMem fun hm ↦ hb (h.cLeaves_subset hm)]
+
 private lemma le_maxLeafNum_of_isSubtreeOn {W : Type*} [Fintype W] {J : SimpleGraph W}
     (hConn : J.Connected) {U : Finset W} {T : SimpleGraph W} (hST : IsSubtreeOn J U T) :
     (cLeaves T).card ≤ J.maxLeafNum := by
@@ -776,6 +826,7 @@ private lemma le_maxLeafNum_of_isSubtreeOn {W : Type*} [Fintype W] {J : SimpleGr
     by_cases hleaf : d.fst ∈ cLeaves T'
     · have hl := (cLeaves_sup_edge_of_leaf hST' hleaf hd2).1; omega
     · have hl := cLeaves_sup_edge_of_notMem_cLeaves hST' hd1 hleaf hd2; omega
+
 private lemma extendSubtreeChain {W : Type*} [Fintype W] [DecidableEq W] {J : SimpleGraph W} :
     ∀ (ps : List W) {U : Finset W} {T : SimpleGraph W} {x : W},
       IsSubtreeOn J U T → x ∈ cLeaves T → ps.Nodup → (∀ z ∈ ps, z ∉ U) → (x :: ps).IsChain J.Adj →
@@ -796,6 +847,7 @@ private lemma extendSubtreeChain {W : Type*} [Fintype W] [DecidableEq W] {J : Si
     have hunion : insert y U ∪ qs.toFinset = U ∪ (y :: qs).toFinset := by
       ext z; simp only [Finset.mem_union, Finset.mem_insert, List.toFinset_cons]; tauto
     exact ⟨T₁, hunion ▸ hST₁, hcard₁.trans hl_card, by simpa using hlast₁⟩
+
 private lemma ruleTwo_step {W : Type*} [Fintype W] {J T : SimpleGraph W} {U : Finset W}
     (hST : IsSubtreeOn J U T) {x : W} (hx : x ∈ cLeaves T) {ps : List W} (hnodup : ps.Nodup)
     (hlen : ps.length ≤ 4) (hps : ∀ z ∈ ps, z ∉ U) (hchain : (x :: ps).IsChain J.Adj)
@@ -826,6 +878,7 @@ private lemma ruleTwo_step {W : Type*} [Fintype W] {J T : SimpleGraph W} {U : Fi
     rw [Finset.card_insert_of_notMem hw₂_not, Finset.card_insert_of_notMem hw₁_not,
       Finset.card_union_of_disjoint hdisj, List.toFinset_card_of_nodup hnodup]
   exact ⟨insert w₂ (insert w₁ U₁), T₃, hST₃, by omega, by omega, by omega⟩
+
 private lemma exists_init_subtreeOn {W : Type*} [Fintype W] {J : SimpleGraph W}
     [DecidableRel J.Adj] (hConn : J.Connected) (hMin : ∀ v : W, 2 ≤ J.degree v) :
     ∃ (U₀ : Finset W) (T₀ : SimpleGraph W),
@@ -864,6 +917,7 @@ private lemma exists_init_subtreeOn {W : Type*} [Fintype W] {J : SimpleGraph W}
   have hpos_l : 1 ≤ (cLeaves T₀).card := Finset.card_pos.mpr ⟨r, hr_leaf⟩
   have hcard_U₀ : U₀.card = 2 := Finset.card_pair hra₀.ne
   exact ⟨U₀, T₀, hST₀, by omega⟩
+
 private lemma card_sdiff_le_two_mul_cLeaves_of_maximal {W : Type*} [Fintype W] [DecidableEq W]
     {J T : SimpleGraph W} [DecidableRel J.Adj] {U : Finset W} (hConn : J.Connected)
     (hMin : ∀ v : W, 2 ≤ J.degree v)
@@ -1017,6 +1071,7 @@ private lemma card_sdiff_le_two_mul_cLeaves_of_maximal {W : Type*} [Fintype W] [
     (fun h1 ↦ Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hv, h1⟩))
   have := Finset.card_le_card hR_sub
   have := Finset.card_union_le (R.filter Depth0) (R.filter Depth1); omega
+
 /-- **Leafy Spanning Tree Order Bound**: every finite connected simple graph `J` of minimum degree
 at least `2` in which no `5`-vertex path `v₀ - v₁ - v₂ - v₃ - v₄` has all three internal vertices
 `v₁, v₂, v₃` of degree `2` satisfies `Fintype.card W ≤ 8 * J.maxLeafNum`. -/
@@ -1062,6 +1117,7 @@ theorem card_verts_le_eight_mul_maxLeafNum_of_no_three_deg_two {W : Type*} [Fint
       rw [← Finset.card_union_of_disjoint disjoint_sdiff_self_right,
         Finset.union_sdiff_of_subset (Finset.subset_univ U), Finset.card_univ]
     have hL_mln := le_maxLeafNum_of_isSubtreeOn hConn hST; omega
+
 /-- **Order Bound on Reduced Subdivided Multigraphs**: for any finite connected simple subdivided
 multigraph `chainGraph src dst len` in which every branch vertex has degree at least `3`, the
 reduced chain graph `chainGraph src dst (chainRedLen src dst len)` has order at most `8` times its
@@ -1118,6 +1174,7 @@ theorem card_chainGraph_chainRedLen_le_eight_mul_maxLeafNum
       (hnbr v₄ i₃ (Or.inr h32) h34.symm (hv₂_eq ▸ hv42)).symm)
   · exact hv04 ((hnbr v₀ i₁ (Or.inr h12_0) h01 (hv₂_eq ▸ hv02)).trans
       (hnbr v₄ i₃ (Or.inl h30) h34.symm (hv₂_eq ▸ hv42)).symm)
+
 /-- Combined chain-graph bound: the vertex count of `chainGraph src dst (chainRedLen src dst len)`
 is at most `8 * (chainGraph src dst len).maxLeafNum`. -/
 theorem card_chainGraph_chainRedLen_le_eight_mul_chainGraph_maxLeafNum

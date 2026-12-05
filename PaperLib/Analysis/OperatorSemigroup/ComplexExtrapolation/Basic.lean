@@ -270,14 +270,18 @@ instance instNormedSpace : NormedSpace ℂ (ComplexExtrapolationPre S hS) where
 
 @[simp] theorem toBase_zero : (0 : ComplexExtrapolationPre S hS).toBase = 0 := by
   change (⟨0⟩ : ComplexExtrapolationPre S hS).toBase = 0; rfl
+
 @[simp] theorem toBase_add (x y : ComplexExtrapolationPre S hS) :
     (x + y).toBase = x.toBase + y.toBase := by
   change (⟨x.toBase + y.toBase⟩ : ComplexExtrapolationPre S hS).toBase = _; rfl
+
 @[simp] theorem toBase_neg (x : ComplexExtrapolationPre S hS) : (-x).toBase = -x.toBase := by
   change (⟨-x.toBase⟩ : ComplexExtrapolationPre S hS).toBase = _; rfl
+
 @[simp] theorem toBase_sub (x y : ComplexExtrapolationPre S hS) :
     (x - y).toBase = x.toBase - y.toBase := by
   change (⟨x.toBase - y.toBase⟩ : ComplexExtrapolationPre S hS).toBase = _; rfl
+
 @[simp] theorem toBase_smul (c : ℂ) (x : ComplexExtrapolationPre S hS) :
     (c • x).toBase = c • x.toBase := by
   change (⟨c • x.toBase⟩ : ComplexExtrapolationPre S hS).toBase = _; rfl

@@ -573,8 +573,10 @@ theorem exists_isIntKFlow_four_completeGraph_fin4 :
 
 private def outerCutIdx (A : Finset (Fin 5)) : Finset (Fin 5) :=
   Finset.univ.filter fun i : Fin 5 ↦ decide (i ∈ A) != decide (i + 1 ∈ A)
+
 private def innerCutIdx (B : Finset (Fin 5)) : Finset (Fin 5) :=
   Finset.univ.filter fun i : Fin 5 ↦ decide (i ∈ B) != decide (i + 2 ∈ B)
+
 private def spokeCutIdx (A B : Finset (Fin 5)) : Finset (Fin 5) :=
   Finset.univ.filter fun i : Fin 5 ↦ decide (i ∈ A) != decide (i ∈ B)
 
@@ -674,7 +676,9 @@ theorem isMinor_refl_petersenGraph : IsMinor petersenGraph petersenGraph :=
   IsMinor.refl petersenGraph
 
 private def petO (i : Fin 5) : petersenGraph.edgeSet := ⟨s((i, false), (i + 1, false)), by simp⟩
+
 private def petI (i : Fin 5) : petersenGraph.edgeSet := ⟨s((i, true), (i + 2, true)), by simp⟩
+
 private def petS (i : Fin 5) : petersenGraph.edgeSet := ⟨s((i, false), (i, true)), by simp⟩
 
 private lemma pet_c_ne (c : petersenGraph.lineGraph.Coloring (Fin 3)) (v : Fin 5 × Bool)

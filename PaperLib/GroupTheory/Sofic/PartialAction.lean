@@ -77,24 +77,32 @@ variable {G M : Type*} [Group G] [TopologicalSpace G] [TopologicalSpace M]
 
 /-- The slice domain `{p : M | (g, p) ∈ α.dom}` of points on which `g : G` acts. -/
 def sliceDom (g : G) : Set M := {p : M | (g, p) ∈ α.dom}
+
 /-- Definitional unfolding of `PartialLeftAction.sliceDom`. -/
 theorem sliceDom_def (g : G) : α.sliceDom g = {p : M | (g, p) ∈ α.dom} := rfl
+
 @[simp, grind =] theorem mem_sliceDom {g : G} {p : M} : p ∈ α.sliceDom g ↔ (g, p) ∈ α.dom := Iff.rfl
+
 /-- Each slice domain `α.sliceDom g` is open in `M`. -/
 theorem isOpen_sliceDom (g : G) : IsOpen (α.sliceDom g) :=
   α.isOpen_dom.preimage (continuous_const.prodMk continuous_id)
+
 @[simp, grind =] theorem sliceDom_one : α.sliceDom 1 = univ := eq_univ_iff_forall.mpr α.dom_one
+
 /-- Fixing `g : G`, `α.act g` is continuous on `α.sliceDom g`. -/
 theorem continuousOn_act_sliceDom (g : G) : ContinuousOn (α.act g) (α.sliceDom g) :=
   α.continuousOn_act.comp (continuous_const.prodMk continuous_id).continuousOn fun _ hp ↦ hp
+
 /-- On `α.sliceDom g`, `α.act g` is injective. -/
 theorem act_injOn_sliceDom (g : G) : InjOn (α.act g) (α.sliceDom g) := fun _ hp _ hq hEq ↦ by
   rw [← α.act_inv hp, hEq, α.act_inv hq]
+
 /-- The image of `α.sliceDom g` under `α.act g` equals `α.sliceDom g⁻¹`. -/
 theorem image_act_sliceDom (g : G) : α.act g '' α.sliceDom g = α.sliceDom g⁻¹ := Set.ext fun q ↦
   ⟨by rintro ⟨p, hp, rfl⟩; exact α.dom_inv hp, fun hq ↦
     ⟨α.act g⁻¹ q, by simpa only [mem_sliceDom, inv_inv] using α.dom_inv hq,
       by simpa only [inv_inv] using α.act_inv hq⟩⟩
+
 /-- Preimage of `s` under `α.act g⁻¹` on `α.sliceDom g⁻¹` equals `α.act g '' (α.sliceDom g ∩ s)`. -/
 theorem preimage_act_sliceDom (g : G) (s : Set M) :
     α.sliceDom g⁻¹ ∩ α.act g⁻¹ ⁻¹' s = α.act g '' (α.sliceDom g ∩ s) := Set.ext fun q ↦
@@ -124,8 +132,11 @@ def ofMulAction : PartialLeftAction G M :=
     dom_one := fun _ ↦ mem_univ _, act_one := one_smul G
     dom_inv := fun _ ↦ mem_univ _, act_inv := fun {_ _} _ ↦ inv_smul_smul _ _
     act_mul := fun {_ _ _} _ _ _ ↦ (mul_smul _ _ _).symm }
+
 @[simp, grind =] theorem dom_ofMulAction : (ofMulAction G M).dom = univ := rfl
+
 @[simp, grind =] theorem act_ofMulAction (g : G) (p : M) : (ofMulAction G M).act g p = g • p := rfl
+
 @[simp, grind =] theorem sliceDom_ofMulAction (g : G) : (ofMulAction G M).sliceDom g = univ := rfl
 end OfMulAction
 
@@ -163,8 +174,10 @@ noncomputable def restrictOpen {U : Set M} (hU : IsOpen U) : PartialLeftAction G
     act_mul := fun hh hg hgh ↦ Subtype.ext <| by
       simp only [mem_ofPred_eq] at hh hg hgh
       rw [hcoe hg, hcoe hh, hcoe hgh]; rw [hcoe hh] at hg; exact α.act_mul hh.1 hg.1 hgh.1 }
+
 @[simp, grind =] theorem dom_restrictOpen {U : Set M} (hU : IsOpen U) :
     (α.restrictOpen hU).dom = {p : G × U | (p.1, (p.2 : M)) ∈ α.dom ∧ α.act p.1 p.2 ∈ U} := rfl
+
 /-- Coercion rule for `(α.restrictOpen hU).act` on elements of the restricted domain. -/
 @[simp, grind =] theorem act_restrictOpen_coe {U : Set M} (hU : IsOpen U) {g : G} {p : U}
     (hp : (g, (p : M)) ∈ α.dom ∧ α.act g p ∈ U) :
@@ -204,15 +217,19 @@ variable {α : PartialLeftAction G M} {p : M} (c : α.Chart p)
 /-- For every `g ∈ c.rng`, the image `α.act g p` belongs to `c.dom`. -/
 theorem act_mem_dom {g : G} (hg : g ∈ c.rng) : α.act g p ∈ c.dom := by
   rw [← c.symm_eq g hg]; exact (c.toHomeomorph.symm ⟨g, hg⟩).2
+
 @[simp, grind =] theorem apply_act_eq {g : G} (hg : g ∈ c.rng) :
     (c.toHomeomorph ⟨α.act g p, c.act_mem_dom hg⟩ : G) = g := by
   rw [show (⟨α.act g p, c.act_mem_dom hg⟩ : c.dom) = c.toHomeomorph.symm ⟨g, hg⟩ from
     Subtype.ext (c.symm_eq g hg).symm, c.toHomeomorph.apply_symm_apply]
+
 private theorem act_apply_toHomeomorph (x : c.dom) : α.act (c.toHomeomorph x : G) p = x.1 := by
   rw [← c.symm_eq (c.toHomeomorph x).1 (c.toHomeomorph x).2]
   exact congrArg Subtype.val (c.toHomeomorph.symm_apply_apply x)
+
 private theorem injOn_act_rng : InjOn (fun g ↦ α.act g p) c.rng := fun _ hg₁ _ hg₂ hEq ↦ by
   rw [← c.apply_act_eq hg₁, ← c.apply_act_eq hg₂]; congr 2; exact Subtype.ext hEq
+
 /-- The image `(fun g ↦ α.act g p) '' W` of an open subset `W ⊆ c.rng` is open in `M`. -/
 theorem isOpen_image_act {W : Set G} (hW_open : IsOpen W) (hW_sub : W ⊆ c.rng) :
     IsOpen ((fun g ↦ α.act g p) '' W) := by
@@ -246,17 +263,21 @@ def restrict {V : Set G} (hV_open : IsOpen V) (h1V : (1 : G) ∈ V) (hV_sub : V 
         continuous_invFun := continuous_induced_rng.mpr <|
           (continuous_subtype_val.comp (c.toHomeomorph.symm.continuous.comp
             (continuous_subtype_val.subtype_mk _))).congr fun g ↦ c.symm_eq g.1 (hV_sub g.2) } }
+
 @[simp, grind =] theorem restrict_dom {V : Set G} (hV_open : IsOpen V) (h1V : (1 : G) ∈ V)
     (hV_sub : V ⊆ c.rng) : (c.restrict hV_open h1V hV_sub).dom = (fun g ↦ α.act g p) '' V := rfl
+
 @[simp, grind =] theorem restrict_rng {V : Set G} (hV_open : IsOpen V) (h1V : (1 : G) ∈ V)
     (hV_sub : V ⊆ c.rng) : (c.restrict hV_open h1V hV_sub).rng = V := rfl
 end Chart
 
 /-- A partial left-action `α` is *homogeneous* if every `p : M` admits a chart centered at `p`. -/
 def IsHomogeneous (α : PartialLeftAction G M) : Prop := ∀ p : M, Nonempty (α.Chart p)
+
 /-- Definitional unfolding of `PartialLeftAction.IsHomogeneous`. -/
 theorem isHomogeneous_def (α : PartialLeftAction G M) :
     α.IsHomogeneous ↔ ∀ p : M, Nonempty (α.Chart p) := Iff.rfl
+
 /-- Equivalence between `α.IsHomogeneous` and Bowen–Burton's local homeomorphism axiom. -/
 theorem isHomogeneous_iff (α : PartialLeftAction G M) :
     α.IsHomogeneous ↔ ∀ p : M, ∃ (O : Set G) (U : Set M) (e : O ≃ₜ U),
@@ -266,6 +287,7 @@ theorem isHomogeneous_iff (α : PartialLeftAction G M) :
       c.one_mem_rng, c.isOpen_dom, c.mem_dom, c.act_mem, c.symm_eq⟩,
     fun h p ↦ let ⟨O, U, e, hO, h1O, hU, hpU, hact, he⟩ := h p
       ⟨⟨U, O, e.symm, hU, hO, hpU, h1O, hact, he⟩⟩⟩
+
 /-- Every homogeneous partial left-action of a locally compact group makes `M` locally compact. -/
 theorem IsHomogeneous.locallyCompactSpace [LocallyCompactSpace G]
     {α : PartialLeftAction G M} (hα : α.IsHomogeneous) : LocallyCompactSpace M := by
@@ -299,6 +321,7 @@ private theorem exists_countable_subcover {M ι : Type*} [TopologicalSpace M]
   obtain ⟨f, hf⟩ := hTc.exists_eq_range (nonempty_iff_ne_empty.mpr fun hTe ↦ by
     have hTU := hT.trans hiUnion; simp [hTe] at hTU; exact hU_ne.ne_empty hTU.symm)
   exact ⟨f, by rw [← biUnion_range (f := f) (g := V), ← hf, hT, hiUnion]⟩
+
 private theorem measure_eq_of_disjointed_cover {M : Type*} [MeasurableSpace M]
     {B : ℕ → Set M} (hB_meas : ∀ n, MeasurableSet (B n)) {U : Set M} (hB_union : (⋃ n, B n) = U)
     {μ₁ μ₂ : Measure M} {S : Set M} (hS : MeasurableSet S) (hSU : S ⊆ U)
@@ -317,6 +340,7 @@ variable {G M : Type*} [Group G] [TopologicalSpace G] [TopologicalSpace M] [Meas
 /-- Borel measure on `M` supported on `c.dom` pushed forward from `μR` via `c.toHomeomorph.symm`. -/
 noncomputable def chartMeasure : Measure M :=
   ((μR.comap (Subtype.val : c.rng → G)).map c.toHomeomorph.symm).map Subtype.val
+
 /-- Definitional unfolding of `PartialLeftAction.chartMeasure`. -/
 theorem chartMeasure_def : chartMeasure c μR =
     ((μR.comap (Subtype.val : c.rng → G)).map c.toHomeomorph.symm).map Subtype.val := rfl
@@ -333,6 +357,7 @@ theorem chartMeasure_apply (S : Set M) :
   exact ⟨by rintro ⟨y, hy, rfl⟩; exact ⟨y, ⟨c.toHomeomorph.symm y, hy,
       c.toHomeomorph.apply_symm_apply y⟩, rfl⟩,
     by rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨c.toHomeomorph x, by simp [hx], rfl⟩⟩
+
 private theorem chartMeasure_apply_subset {S : Set M} (hS : S ⊆ c.dom) :
     chartMeasure c μR S = μR {g : G | g ∈ c.rng ∧ α.act g p ∈ S} := by
   rw [chartMeasure_apply]; congr 1; ext g; simp only [mem_image, mem_preimage, mem_ofPred_eq]
@@ -347,6 +372,7 @@ private theorem measure_image_mul_right_eq_self {G : Type*} [Group G]
   rw [show (· * k) '' E = (· * k⁻¹) ⁻¹' E from Set.ext fun x ↦
     ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy, fun hx ↦ ⟨x * k⁻¹, hx, by simp⟩⟩,
     measure_preimage_mul_right]
+
 private theorem chartMeasure_restrict_inter_eq {G M : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [TopologicalSpace M] [SecondCountableTopology M] [MeasurableSpace G]
     [BorelSpace G] [MeasurableSpace M] [BorelSpace M] {α : PartialLeftAction G M} {p₁ p₂ : M}
@@ -400,6 +426,7 @@ private theorem chartMeasure_restrict_inter_eq {G M : Type*} [Group G] [Topologi
   exact measure_eq_of_disjointed_cover (fun n ↦ (hV_open (f n)).measurableSet) hf
     (hS.inter (c₁.isOpen_dom.inter c₂.isOpen_dom).measurableSet) Set.inter_subset_right fun n ↦
     hV_eq (f n) _ (Set.inter_subset_right.trans (disjointed_subset _ n))
+
 /-- Every nonempty second-countable homogeneous local `G`-space admits a countable chart cover. -/
 theorem exists_countable_chart_cover {G M : Type*} [Group G] [TopologicalSpace G]
     [TopologicalSpace M] [SecondCountableTopology M]
@@ -461,6 +488,7 @@ theorem canonicalVol_chart_apply_act (α : PartialLeftAction G M) (hα : α.IsHo
     α.canonicalVol hα μR K = μR {g : G | g ∈ c.rng ∧ α.act g p ∈ K} := by
   rw [canonicalVol_chart_apply α hα μR c hK, ← chartMeasure_apply,
     chartMeasure_apply_subset c μR hK]
+
 /-- Uniqueness of `canonicalVol`: any Borel measure agreeing with `μR` via charts equals it. -/
 theorem eq_canonicalVol_of_chart_eq (α : PartialLeftAction G M) (hα : α.IsHomogeneous)
     (μR : Measure G) [μR.IsMulRightInvariant] (ν : Measure M)
@@ -476,12 +504,14 @@ theorem eq_canonicalVol_of_chart_eq (α : PartialLeftAction G M) (hα : α.IsHom
     rw [hν (p n) (c n) _ hsub (hS.inter (.disjointed (fun k ↦ (c k).isOpen_dom.measurableSet) n)),
       canonicalVol_chart_apply α hα μR (c n) hsub]
   · have : IsEmpty M := not_nonempty_iff.mp hM; ext S _; simp [eq_empty_of_isEmpty S]
+
 /-- Scaling the right-Haar measure `μR` by `c : ℝ≥0` scales `canonicalVol` by `c`. -/
 @[simp, grind =] theorem canonicalVol_smul (α : PartialLeftAction G M) (hα : α.IsHomogeneous)
     (μR : Measure G) [μR.IsMulRightInvariant] (c : ℝ≥0) :
     α.canonicalVol hα (c • μR) = c • α.canonicalVol hα μR :=
   (eq_canonicalVol_of_chart_eq α hα (c • μR) (c • α.canonicalVol hα μR) fun _ ch K hK _ ↦ by
     simp [canonicalVol_chart_apply α hα μR ch hK]).symm
+
 /-- When `M` is nonempty and `μR` is open-positive, `α.canonicalVol hα μR Set.univ > 0`. -/
 theorem canonicalVol_univ_pos_of_nonempty (α : PartialLeftAction G M) (hα : α.IsHomogeneous)
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR] [Nonempty M] :
@@ -528,6 +558,7 @@ instance isFiniteMeasureOnCompacts_canonicalVol (α : PartialLeftAction G M) (h�
       fun p _ ↦ mem_iUnion.mpr ⟨p, (c' p).mem_dom⟩
     exact (measure_mono ht).trans_lt
       ((measure_biUnion_finset_le t _).trans_lt (ENNReal.sum_lt_top.mpr fun p _ ↦ hc' p))
+
 /-- If `G` is non-discrete, then the canonical volume of every singleton in `M` is zero. -/
 theorem canonicalVol_singleton_eq_zero [T2Space G] (hnd : ¬ DiscreteTopology G)
     (α : PartialLeftAction G M) (hα : α.IsHomogeneous) (μR : Measure G)
@@ -548,6 +579,7 @@ theorem canonicalVol_singleton_eq_zero [T2Space G] (hnd : ¬ DiscreteTopology G)
         ((mem_singleton_iff.mp hgp).trans (α.act_one p).symm),
        fun hg ↦ hg ▸ ⟨c.one_mem_rng, α.act_one p⟩⟩]
   simpa only [Measure.inv_apply, inv_singleton, inv_one] using measure_singleton (μ := μR.inv) 1
+
 /-- Under non-discrete `G`, `α.canonicalVol hα μR` is atomless (`MeasureTheory.IsAtomless`). -/
 theorem isAtomless_canonicalVol [T2Space G] [T2Space M] (hnd : ¬ DiscreteTopology G)
     (α : PartialLeftAction G M) (hα : α.IsHomogeneous) (μR : Measure G)
@@ -656,6 +688,7 @@ private theorem exists_local_conj_vol_nbhd (α : PartialLeftAction G M) (hα : �
     dsimp only; exact hW_conj u h ▸ c₂.act_mem_dom h.2.1
   rw [canonicalVol_chart_apply_act α hα μR c₁ hS₁, canonicalVol_chart_apply_act α hα μR c₂ hS₂,
     h1_set, h2_set, rightHaar_image_conj]
+
 /-- For `K ⊆ α.sliceDom g`, acting by `g` scales `canonicalVol` by `Measure.modularCharacter g`. -/
 theorem canonicalVol_act_image_eq_smul (α : PartialLeftAction G M) (hα : α.IsHomogeneous)
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR]
@@ -687,6 +720,7 @@ theorem canonicalVol_act_image_eq_smul (α : PartialLeftAction G M) (hα : α.Is
   dsimp only [ν₁, ν₂] at hval; rw [hemb₂.comap_apply, image_comp, smul_apply, ENNReal.smul_def,
     smul_eq_mul, hemb₁.comap_apply, Subtype.image_preimage_coe, inter_eq_right.mpr hK] at hval
   exact hval
+
 /-- Local measure preservation: if `Measure.modularCharacter g = 1`, `α.act g` preserves volume. -/
 theorem canonicalVol_act_image (α : PartialLeftAction G M) (hα : α.IsHomogeneous)
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR]
@@ -738,22 +772,32 @@ variable {G : Type u} [Group G] [TopologicalSpace G] (M : LocalGSpace.{u, v} G)
 /-- Every `LocalGSpace G` over a locally compact group `G` is locally compact. -/
 instance instLocallyCompactSpace [LocallyCompactSpace G] : LocallyCompactSpace M :=
   M.isHomogeneous.locallyCompactSpace
+
 /-- The open domain `M.dom ⊆ G × M` of the partial action on `M`. -/
 def dom : Set (G × M) := M.action.dom
+
 /-- Definitional unfolding of `LocalGSpace.dom`. -/
 theorem dom_def : M.dom = M.action.dom := rfl
+
 /-- The partial action map `G → M → M` of `M`. -/
 def act : G → M → M := M.action.act
+
 /-- Definitional unfolding of `LocalGSpace.act`. -/
 theorem act_def : M.act = M.action.act := rfl
+
 @[simp, grind =] theorem act_one (p : M) : M.act 1 p = p := M.action.act_one p
+
 /-- The open slice domain `{p : M | (g, p) ∈ M.dom}` of points on which `g` acts. -/
 def sliceDom (g : G) : Set M := M.action.sliceDom g
+
 /-- Definitional unfolding of `LocalGSpace.sliceDom`. -/
 theorem sliceDom_def (g : G) : M.sliceDom g = M.action.sliceDom g := rfl
+
 @[simp, grind =] theorem mem_sliceDom {g : G} {p : M} : p ∈ M.sliceDom g ↔ (g, p) ∈ M.dom := Iff.rfl
+
 /-- Each slice domain `M.sliceDom g` is open in `M`. -/
 theorem isOpen_sliceDom (g : G) : IsOpen (M.sliceDom g) := M.action.isOpen_sliceDom g
+
 @[simp, grind =] theorem sliceDom_one : M.sliceDom 1 = univ := M.action.sliceDom_one
 end BasicAPI
 
@@ -761,28 +805,33 @@ section VolumeAPI
 variable {G : Type u} [Group G] [TopologicalSpace G] [MeasurableSpace G] (M : LocalGSpace.{u, v} G)
 /-- The canonical Borel volume measure on `M` induced by a right-Haar measure `μR` on `G`. -/
 noncomputable def vol (μR : Measure G) : Measure M := M.action.canonicalVol M.isHomogeneous μR
+
 /-- Definitional unfolding of `LocalGSpace.vol`. -/
 theorem vol_def (μR : Measure G) : M.vol μR = M.action.canonicalVol M.isHomogeneous μR := rfl
 variable [IsTopologicalGroup G] [BorelSpace G]
 /-- The total canonical volume `M.vol μR Set.univ` of any `LocalGSpace` is strictly positive. -/
 theorem vol_univ_pos (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR] :
     0 < M.vol μR univ := M.action.canonicalVol_univ_pos_of_nonempty M.isHomogeneous μR
+
 /-- For locally compact `G`, `M.vol μR` is finite on compact subsets of `M`. -/
 instance isFiniteMeasureOnCompacts_vol [LocallyCompactSpace G] (μR : Measure G)
     [μR.IsMulRightInvariant] [IsFiniteMeasureOnCompacts μR] :
     IsFiniteMeasureOnCompacts (M.vol μR) :=
   M.action.isFiniteMeasureOnCompacts_canonicalVol M.isHomogeneous μR
+
 /-- When `G` is locally compact, Hausdorff, and non-discrete, `M.vol μR` is atomless. -/
 theorem isAtomless_vol [LocallyCompactSpace G] [T2Space G] (hnd : ¬ DiscreteTopology G)
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR]
     [IsFiniteMeasureOnCompacts μR] : IsAtomless (M.vol μR) :=
   M.action.isAtomless_canonicalVol hnd M.isHomogeneous μR
+
 /-- Acting by `g` on `K ⊆ M.sliceDom g` scales `M.vol μR` by `Measure.modularCharacter g`. -/
 theorem vol_act_image_eq_smul [LocallyCompactSpace G] [T2Space G] [SecondCountableTopology G]
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR]
     [IsFiniteMeasureOnCompacts μR] (g : G) {K : Set M} (hK : K ⊆ M.sliceDom g) :
     M.vol μR (M.act g '' K) = (Measure.modularCharacter g : ℝ≥0∞) * M.vol μR K :=
   M.action.canonicalVol_act_image_eq_smul M.isHomogeneous μR g hK
+
 /-- Local measure preservation: if `Measure.modularCharacter g = 1`, `M.act g` preserves `M.vol`. -/
 theorem vol_act_image [LocallyCompactSpace G] [T2Space G] [SecondCountableTopology G]
     (μR : Measure G) [μR.IsMulRightInvariant] [Measure.IsOpenPosMeasure μR]
@@ -799,11 +848,16 @@ via left multiplication `PartialLeftAction.ofMulAction G G`. -/
 def ofGroup : LocalGSpace.{u, u} G :=
   { carrier := G, action := PartialLeftAction.ofMulAction G G
     isHomogeneous := PartialLeftAction.isHomogeneous_ofMulAction_self G, nonempty := ⟨1⟩ }
+
 @[simp, grind =] theorem action_ofGroup : (ofGroup G).action = PartialLeftAction.ofMulAction G G :=
   rfl
+
 @[simp, grind =] theorem dom_ofGroup : (ofGroup G).dom = univ := rfl
+
 @[simp, grind =] theorem act_ofGroup (g x : G) : (ofGroup G).act g x = g * x := rfl
+
 @[simp, grind =] theorem sliceDom_ofGroup (g : G) : (ofGroup G).sliceDom g = univ := rfl
+
 @[simp, grind =] theorem vol_ofGroup (μR : Measure G) [μR.IsMulRightInvariant] :
     (ofGroup G).vol μR = μR := PartialLeftAction.canonicalVol_ofMulAction_self μR
 end OfGroup
@@ -821,16 +875,20 @@ def realAddAction : PartialLeftAction (Multiplicative ℝ) ℝ :=
     dom_one := fun _ ↦ mem_univ _, act_one := fun _ ↦ by simp
     dom_inv := fun _ ↦ mem_univ _, act_inv := fun {_ _} _ ↦ by simp
     act_mul := fun {_ _ _} _ _ _ ↦ by simp [add_assoc] }
+
 /-- Non-global homogeneous partial left-action restricting `realAddAction` to `(0, 1)`. -/
 def unitIntervalPartialAction : PartialLeftAction (Multiplicative ℝ) (Ioo (0 : ℝ) 1) :=
   realAddAction.restrictOpen isOpen_Ioo
+
 @[simp, grind =] theorem dom_unitIntervalPartialAction : unitIntervalPartialAction.dom =
     {p : Multiplicative ℝ × Ioo (0 : ℝ) 1 | p.1.toAdd + (p.2 : ℝ) ∈ Ioo (0 : ℝ) 1} := by
   ext; simp [unitIntervalPartialAction, realAddAction]
+
 @[simp, grind =] theorem act_unitIntervalPartialAction_coe {g : Multiplicative ℝ}
     {p : Ioo (0 : ℝ) 1} (hp : g.toAdd + (p : ℝ) ∈ Ioo (0 : ℝ) 1) :
     (unitIntervalPartialAction.act g p : ℝ) = g.toAdd + (p : ℝ) := by
   rw [unitIntervalPartialAction, act_restrictOpen_coe _ isOpen_Ioo ⟨mem_univ _, hp⟩]; rfl
+
 /-- `unitIntervalPartialAction` is homogeneous on `(0, 1)`. -/
 theorem isHomogeneous_unitIntervalPartialAction : unitIntervalPartialAction.IsHomogeneous := by
   intro p; let O : Set (Multiplicative ℝ) := Multiplicative.toAdd ⁻¹' Ioo (-p.1) (1 - p.1)
@@ -857,17 +915,20 @@ theorem isHomogeneous_unitIntervalPartialAction : unitIntervalPartialAction.IsHo
           fun g ↦ (unitIntervalPartialAction.act g.1 p).2 },
     isOpen_univ, isOpen_Ioo.preimage continuous_toAdd, mem_univ p,
     ⟨by simp [p.2.1], by simp [p.2.2]⟩, hact_mem, fun _ _ ↦ rfl⟩⟩
+
 /-- `unitIntervalPartialAction` is genuinely partial (not global). -/
 theorem not_global_unitIntervalPartialAction :
     ∃ (g : Multiplicative ℝ) (p : Ioo (0 : ℝ) 1), (g, p) ∉ unitIntervalPartialAction.dom := by
   refine ⟨Multiplicative.ofAdd 1, ⟨1 / 2, by norm_num⟩, ?_⟩
   simp only [dom_unitIntervalPartialAction, mem_ofPred_eq, toAdd_ofAdd, mem_Ioo]; norm_num
+
 /-- Trivial global action of `Circle` on itself, witnessing failure of homogeneity. -/
 def trivialCircleAction : PartialLeftAction Circle Circle :=
   { dom := univ, isOpen_dom := isOpen_univ, act := fun _ p ↦ p
     continuousOn_act := continuous_snd.continuousOn, dom_one := fun _ ↦ mem_univ _
     act_one := fun _ ↦ rfl, dom_inv := fun _ ↦ mem_univ _, act_inv := fun _ ↦ rfl
     act_mul := fun _ _ _ ↦ rfl }
+
 /-- `trivialCircleAction` is not homogeneous. -/
 theorem not_isHomogeneous_trivialCircleAction : ¬ trivialCircleAction.IsHomogeneous := by
   intro hα; obtain ⟨c⟩ := hα 1

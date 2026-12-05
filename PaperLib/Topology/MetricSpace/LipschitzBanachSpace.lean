@@ -273,21 +273,32 @@ instance instSMulInt : SMul ℤ (PointedLipschitzSpace S u₀ E) where
       exact heq ▸ ((k + 1) • f).isLipschitz.neg)⟩
 
 @[simp] theorem coe_zero : ⇑(0 : PointedLipschitzSpace S u₀ E) = 0 := by rfl
+
 @[simp] theorem zero_apply (x : S) : (0 : PointedLipschitzSpace S u₀ E) x = 0 := by rfl
+
 @[simp] theorem coe_add (f g : PointedLipschitzSpace S u₀ E) : ⇑(f + g) = ⇑f + ⇑g := by rfl
+
 @[simp] theorem add_apply (f g : PointedLipschitzSpace S u₀ E) (x : S) :
     (f + g) x = f x + g x := by rfl
+
 @[simp] theorem coe_neg (f : PointedLipschitzSpace S u₀ E) : ⇑(-f) = -⇑f := by rfl
+
 @[simp] theorem neg_apply (f : PointedLipschitzSpace S u₀ E) (x : S) : (-f) x = -f x := by rfl
+
 @[simp] theorem coe_sub (f g : PointedLipschitzSpace S u₀ E) : ⇑(f - g) = ⇑f - ⇑g := by rfl
+
 @[simp] theorem sub_apply (f g : PointedLipschitzSpace S u₀ E) (x : S) :
     (f - g) x = f x - g x := by rfl
+
 @[simp] theorem coe_nsmul (n : ℕ) (f : PointedLipschitzSpace S u₀ E) : ⇑(n • f) = n • ⇑f := by
   rfl
+
 @[simp] theorem nsmul_apply (n : ℕ) (f : PointedLipschitzSpace S u₀ E) (x : S) :
     (n • f) x = n • f x := by rfl
+
 @[simp] theorem coe_zsmul (n : ℤ) (f : PointedLipschitzSpace S u₀ E) : ⇑(n • f) = n • ⇑f := by
   rfl
+
 @[simp] theorem zsmul_apply (n : ℤ) (f : PointedLipschitzSpace S u₀ E) (x : S) :
     (n • f) x = n • f x := by rfl
 

@@ -58,17 +58,23 @@ variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 /-- The Chevalley--Eilenberg $2$-coboundary `(x, y) ↦ -α ⁅x, y⁆` of `α : Module.Dual R L`. -/
 def lieTwoCoboundary (α : Module.Dual R L) : LinearMap.BilinForm R L :=
   (LieAlgebra.lieBracket R L).compr₂ (-α)
+
 theorem lieTwoCoboundary_def (α : Module.Dual R L) :
     lieTwoCoboundary α = (LieAlgebra.lieBracket R L).compr₂ (-α) := rfl
+
 @[simp, grind =] theorem lieTwoCoboundary_apply (α : Module.Dual R L) (x y : L) :
     lieTwoCoboundary α x y = -α ⁅x, y⁆ := rfl
+
 @[simp, grind =] theorem lieTwoCoboundary_zero : lieTwoCoboundary (0 : Module.Dual R L) = 0 := by
   ext x y; simp
+
 @[simp, grind =] theorem lieTwoCoboundary_add (α β : Module.Dual R L) :
     lieTwoCoboundary (α + β) = lieTwoCoboundary α + lieTwoCoboundary β := by
   ext x y; simp only [lieTwoCoboundary_apply, LinearMap.add_apply]; abel
+
 @[simp, grind =] theorem lieTwoCoboundary_neg (α : Module.Dual R L) :
     lieTwoCoboundary (-α) = -lieTwoCoboundary α := by ext x y; simp
+
 @[simp, grind =] theorem lieTwoCoboundary_smul (r : R) (α : Module.Dual R L) :
     lieTwoCoboundary (r • α) = r • lieTwoCoboundary α := by ext x y; simp
 
@@ -91,8 +97,10 @@ theorem isLieTwoCocycle_lieTwoCoboundary (α : Module.Dual R L) :
 /-- A bilinear form `ω` on `L` is a *Lie $2$-coboundary* if `ω = lieTwoCoboundary α`. -/
 def IsLieTwoCoboundary (ω : LinearMap.BilinForm R L) : Prop :=
   ∃ α : Module.Dual R L, ω = lieTwoCoboundary α
+
 theorem isLieTwoCoboundary_def (ω : LinearMap.BilinForm R L) :
     ω.IsLieTwoCoboundary = ∃ α : Module.Dual R L, ω = lieTwoCoboundary α := rfl
+
 @[simp, grind =] theorem isLieTwoCoboundary_iff {ω : LinearMap.BilinForm R L} :
     ω.IsLieTwoCoboundary ↔ ∃ α : Module.Dual R L, ω = lieTwoCoboundary α := Iff.rfl
 
@@ -112,8 +120,10 @@ theorem isLieTwoCoboundary_lieTwoCoboundary (α : Module.Dual R L) :
 /-- A *Frobenius Lie form* on `L` is a nondegenerate Lie $2$-coboundary. -/
 def IsFrobeniusLieForm (ω : LinearMap.BilinForm R L) : Prop :=
   ω.Nondegenerate ∧ ω.IsLieTwoCoboundary
+
 theorem isFrobeniusLieForm_def (ω : LinearMap.BilinForm R L) :
     ω.IsFrobeniusLieForm = (ω.Nondegenerate ∧ ω.IsLieTwoCoboundary) := rfl
+
 @[simp, grind =] theorem isFrobeniusLieForm_iff {ω : LinearMap.BilinForm R L} :
     ω.IsFrobeniusLieForm ↔ ω.Nondegenerate ∧ ω.IsLieTwoCoboundary := Iff.rfl
 
@@ -144,8 +154,10 @@ variable (mul : U →ₗ[R] U →ₗ[R] U)
 
 /-- A submodule `S ≤ U` is a *left-symmetric subalgebra* for `mul` if closed under `mul`. -/
 def IsLSASubalgebra (S : Submodule R U) : Prop := ∀ x ∈ S, ∀ y ∈ S, mul x y ∈ S
+
 theorem isLSASubalgebra_def (S : Submodule R U) :
     IsLSASubalgebra mul S = ∀ x ∈ S, ∀ y ∈ S, mul x y ∈ S := rfl
+
 @[simp, grind =] theorem isLSASubalgebra_iff {mul : U →ₗ[R] U →ₗ[R] U} {S : Submodule R U} :
     IsLSASubalgebra mul S ↔ ∀ x ∈ S, ∀ y ∈ S, mul x y ∈ S := Iff.rfl
 
@@ -153,8 +165,10 @@ theorem isLSASubalgebra_def (S : Submodule R U) :
 `mul s k, mul k s ∈ K` for all `s ∈ S`, `k ∈ K`. -/
 def IsLSAIdeal (S K : Submodule R U) : Prop :=
   K ≤ S ∧ ∀ s ∈ S, ∀ k ∈ K, mul s k ∈ K ∧ mul k s ∈ K
+
 theorem isLSAIdeal_def (S K : Submodule R U) :
     IsLSAIdeal mul S K = (K ≤ S ∧ ∀ s ∈ S, ∀ k ∈ K, mul s k ∈ K ∧ mul k s ∈ K) := rfl
+
 @[simp, grind =] theorem isLSAIdeal_iff {mul : U →ₗ[R] U →ₗ[R] U} {S K : Submodule R U} :
     IsLSAIdeal mul S K ↔ K ≤ S ∧ ∀ s ∈ S, ∀ k ∈ K, mul s k ∈ K ∧ mul k s ∈ K := Iff.rfl
 
@@ -169,8 +183,10 @@ theorem IsLSAIdeal.isLSASubalgebra {mul : U →ₗ[R] U →ₗ[R] U} {S K : Subm
 
 /-- A bilinear multiplication `mul` is *trivial* on `K ≤ U` if `mul a b = 0` for all `a, b ∈ K`. -/
 def IsTrivialLSAOn (K : Submodule R U) : Prop := ∀ a ∈ K, ∀ b ∈ K, mul a b = 0
+
 theorem isTrivialLSAOn_def (K : Submodule R U) :
     IsTrivialLSAOn mul K = ∀ a ∈ K, ∀ b ∈ K, mul a b = 0 := rfl
+
 @[simp, grind =] theorem isTrivialLSAOn_iff {mul : U →ₗ[R] U →ₗ[R] U} {K : Submodule R U} :
     IsTrivialLSAOn mul K ↔ ∀ a ∈ K, ∀ b ∈ K, mul a b = 0 := Iff.rfl
 
@@ -181,9 +197,11 @@ variable {U₁ U₂ U₃ : Type*} [AddCommGroup U₁] [Module R U₁] [AddCommGr
 /-- A linear map `f : U₁ →ₗ[R] U₂` is an *LSA morphism* if `f (mul₁ x y) = mul₂ (f x) (f y)`. -/
 def IsLSAMorphism (mul₁ : U₁ →ₗ[R] U₁ →ₗ[R] U₁) (mul₂ : U₂ →ₗ[R] U₂ →ₗ[R] U₂) (f : U₁ →ₗ[R] U₂) :
     Prop := ∀ x y : U₁, f (mul₁ x y) = mul₂ (f x) (f y)
+
 theorem isLSAMorphism_def (mul₁ : U₁ →ₗ[R] U₁ →ₗ[R] U₁) (mul₂ : U₂ →ₗ[R] U₂ →ₗ[R] U₂)
     (f : U₁ →ₗ[R] U₂) : IsLSAMorphism mul₁ mul₂ f = ∀ x y : U₁, f (mul₁ x y) = mul₂ (f x) (f y) :=
   rfl
+
 @[simp, grind =] theorem isLSAMorphism_iff {mul₁ : U₁ →ₗ[R] U₁ →ₗ[R] U₁}
     {mul₂ : U₂ →ₗ[R] U₂ →ₗ[R] U₂} {f : U₁ →ₗ[R] U₂} :
     IsLSAMorphism mul₁ mul₂ f ↔ ∀ x y : U₁, f (mul₁ x y) = mul₂ (f x) (f y) := Iff.rfl
@@ -209,6 +227,7 @@ def subalgebraLSAProduct {S : Submodule R U} (hS : IsLSASubalgebra mul S) : S �
       map_smul' := fun _ _ ↦ by ext; simp }
   map_add' _ _ := LinearMap.ext fun _ ↦ by ext; simp
   map_smul' _ _ := LinearMap.ext fun _ ↦ by ext; simp
+
 @[simp, grind =] theorem subalgebraLSAProduct_coe_apply {S : Submodule R U}
     (hS : IsLSASubalgebra mul S) (x y : S) : (subalgebraLSAProduct hS x y : U) = mul x.1 y.1 := rfl
 
@@ -230,6 +249,7 @@ def quotientLSAProduct {K : Submodule R U} (hK : IsLSAIdeal mul ⊤ K) :
   K.liftQ step fun k hk ↦ by
     rw [LinearMap.mem_ker]; refine K.linearMap_qext <| LinearMap.ext fun y ↦ ?_
     simpa [step, Submodule.Quotient.mk_eq_zero] using (hK.2 y Submodule.mem_top k hk).2
+
 @[grind =] theorem quotientLSAProduct_mk_mk {K : Submodule R U} (hK : IsLSAIdeal mul ⊤ K)
     (x y : U) : quotientLSAProduct hK (K.mkQ x) (K.mkQ y) = K.mkQ (mul x y) := rfl
 
@@ -255,6 +275,7 @@ def subquotientLSAProduct {S K : Submodule R U} (hS : IsLSASubalgebra mul S)
     (hK : IsLSAIdeal mul S K) :
     (S ⧸ K.comap S.subtype) →ₗ[R] (S ⧸ K.comap S.subtype) →ₗ[R] (S ⧸ K.comap S.subtype) :=
   quotientLSAProduct (isLSAIdeal_comap_subtype hS hK)
+
 @[grind =] theorem subquotientLSAProduct_mk_mk {S K : Submodule R U}
     (hS : IsLSASubalgebra mul S) (hK : IsLSAIdeal mul S K) (x y : S) :
     subquotientLSAProduct hS hK ((K.comap S.subtype).mkQ x) ((K.comap S.subtype).mkQ y) =
@@ -314,10 +335,13 @@ theorem IsLeftSymmetric.trace_rightMul_mul_eq_trace_comp {mul : U →ₗ[R] U �
 
 /-- Iterated negative right multiplication `(-R_x)^n x` in Helmstetter's power-trace identity. -/
 def iterNegRightMul (mul : U →ₗ[R] U →ₗ[R] U) (x : U) (n : ℕ) : U := ((-rightMul mul x) ^ n) x
+
 theorem iterNegRightMul_def (mul : U →ₗ[R] U →ₗ[R] U) (x : U) (n : ℕ) :
     iterNegRightMul mul x n = ((-rightMul mul x) ^ n) x := rfl
+
 @[simp, grind =] theorem iterNegRightMul_zero (mul : U →ₗ[R] U →ₗ[R] U) (x : U) :
     iterNegRightMul mul x 0 = x := rfl
+
 @[simp, grind =] theorem iterNegRightMul_succ (mul : U →ₗ[R] U →ₗ[R] U) (x : U) (n : ℕ) :
     iterNegRightMul mul x (n + 1) = -mul (iterNegRightMul mul x n) x := by
   simp only [iterNegRightMul_def, pow_succ', mul_apply_eq_comp, LinearMap.neg_apply, rightMul_apply]
@@ -362,8 +386,10 @@ theorem IsLeftSymmetric.trace_rightMul_pow_succ_eq {mul : U →ₗ[R] U →ₗ[R
 `x`. -/
 def IsTraceCompleteLSA (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x : U, LinearMap.trace R U (rightMul mul x) = 0
+
 theorem isTraceCompleteLSA_def (mul : U →ₗ[R] U →ₗ[R] U) :
     IsTraceCompleteLSA mul = ∀ x : U, LinearMap.trace R U (rightMul mul x) = 0 := rfl
+
 @[simp, grind =] theorem isTraceCompleteLSA_iff {mul : U →ₗ[R] U →ₗ[R] U} :
     IsTraceCompleteLSA mul ↔ ∀ x : U, LinearMap.trace R U (rightMul mul x) = 0 := Iff.rfl
 
@@ -371,9 +397,11 @@ theorem isTraceCompleteLSA_def (mul : U →ₗ[R] U →ₗ[R] U) :
 bijective for every `x`. -/
 def IsRightTranslationCompleteLSA (mul : U →ₗ[R] U →ₗ[R] U) : Prop :=
   ∀ x : U, Function.Bijective ((LinearMap.id : Module.End R U) + rightMul mul x)
+
 theorem isRightTranslationCompleteLSA_def (mul : U →ₗ[R] U →ₗ[R] U) :
     IsRightTranslationCompleteLSA mul =
       ∀ x : U, Function.Bijective ((LinearMap.id : Module.End R U) + rightMul mul x) := rfl
+
 @[simp, grind =] theorem isRightTranslationCompleteLSA_iff {mul : U →ₗ[R] U →ₗ[R] U} :
     IsRightTranslationCompleteLSA mul ↔
       ∀ x : U, Function.Bijective ((LinearMap.id : Module.End R U) + rightMul mul x) := Iff.rfl
@@ -427,9 +455,12 @@ variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
   {mul : L →ₗ[K] L →ₗ[K] L} {S : LieSubalgebra K L}
 
 private instance : AddCommGroup (LSALeftAction mul S) := inferInstanceAs (AddCommGroup L)
+
 private instance : Module K (LSALeftAction mul S) := inferInstanceAs (Module K L)
+
 private instance [FiniteDimensional K L] : FiniteDimensional K (LSALeftAction mul S) :=
   inferInstanceAs (FiniteDimensional K L)
+
 private instance : Bracket S (LSALeftAction mul S) := ⟨fun s v ↦ mul s.1 v⟩
 
 @[instance_reducible]
@@ -738,8 +769,10 @@ def orthoLieSubalgebra : LieSubalgebra R L :=
     lie_mem' := fun hx hy ↦
       have hω' := (isSymplecticLieAlgebra_lieBracket_iff ω).mp hω
       lie_mem_orthogonal_of_ideal hω'.1 hω'.2.2 I hx hy }
+
 theorem orthoLieSubalgebra_toSubmodule :
     (orthoLieSubalgebra ω hω I).toSubmodule = ω.orthogonal I.toSubmodule := rfl
+
 @[simp, grind =] theorem mem_orthoLieSubalgebra_iff (x : L) :
     x ∈ orthoLieSubalgebra ω hω I ↔ x ∈ ω.orthogonal I.toSubmodule := Iff.rfl
 
@@ -747,6 +780,7 @@ theorem orthoLieSubalgebra_toSubmodule :
 def orthoKernelIdeal : LieIdeal R (orthoLieSubalgebra ω hω I) :=
   { I.toSubmodule.comap (orthoLieSubalgebra ω hω I).toSubmodule.subtype with
     lie_mem := fun hy ↦ I.lie_mem hy }
+
 @[simp, grind =] theorem mem_orthoKernelIdeal_iff (x : orthoLieSubalgebra ω hω I) :
     x ∈ orthoKernelIdeal ω hω I ↔ (x : L) ∈ I := Iff.rfl
 
@@ -780,6 +814,7 @@ def orthoReducedForm : LinearMap.BilinForm R (OrthoReducedLieAlgebra ω hω I) :
   K.liftQ step fun k hk ↦ by
     rw [LinearMap.mem_ker]; refine K.linearMap_qext <| LinearMap.ext fun y ↦ ?_
     change ω k.1 y.1 = 0; exact LinearMap.BilinForm.mem_orthogonal_iff.mp y.2 k.1 hk
+
 @[simp, grind =] theorem orthoReducedForm_mk_mk (x y : orthoLieSubalgebra ω hω I) :
     orthoReducedForm ω hω I ((orthoKernelIdeal ω hω I).mkQ x)
       ((orthoKernelIdeal ω hω I).mkQ y) = ω x.1 y.1 := rfl
@@ -855,8 +890,10 @@ variable (R : Type*) [CommRing R]
 `TauCeti.LieAlgebra.AffineLine R`, realized as the coboundary of `-snd`. -/
 def affineLineSymplecticForm : LinearMap.BilinForm R (AffineLine R) :=
   BilinForm.lieTwoCoboundary (-LinearMap.snd R R R)
+
 theorem affineLineSymplecticForm_def :
     affineLineSymplecticForm R = BilinForm.lieTwoCoboundary (-LinearMap.snd R R R) := rfl
+
 @[simp, grind =] theorem affineLineSymplecticForm_apply (u v : AffineLine R) :
     affineLineSymplecticForm R u v = u.1 * v.2 - u.2 * v.1 := by simp [affineLineSymplecticForm_def]
 
@@ -875,6 +912,7 @@ def affineLineChuMul : AffineLine R →ₗ[R] AffineLine R →ₗ[R] AffineLine 
       map_smul' := fun _ _ ↦ by ext <;> simp <;> ring }
   map_add' _ _ := LinearMap.ext fun _ ↦ by ext <;> simp <;> ring
   map_smul' _ _ := LinearMap.ext fun _ ↦ by ext <;> simp <;> ring
+
 @[simp, grind =] theorem affineLineChuMul_apply (u v : AffineLine R) :
     affineLineChuMul R u v = (-u.1 * v.1, -u.2 * v.1) := rfl
 

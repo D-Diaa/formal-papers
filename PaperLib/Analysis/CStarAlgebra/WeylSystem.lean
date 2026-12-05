@@ -104,7 +104,9 @@ instance instOne : One (PolarizedHeisenberg E) where
   one := ⟨0, 0, 0⟩
 
 @[simp] lemma one_x : (1 : PolarizedHeisenberg E).x = 0 := by rfl
+
 @[simp] lemma one_y : (1 : PolarizedHeisenberg E).y = 0 := by rfl
+
 @[simp] lemma one_z : (1 : PolarizedHeisenberg E).z = 0 := by rfl
 
 end ZeroStruct

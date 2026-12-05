@@ -401,7 +401,9 @@ theorem lpCubeRadius_def (d : ℕ) (r : ℝ≥0∞) :
   unfold lpCubeRadius; rfl
 
 @[simp] theorem lpCubeRadius_zero_exp (d : ℕ) : lpCubeRadius d 0 = 0 := by simp [lpCubeRadius_def]
+
 @[simp] theorem lpCubeRadius_top (d : ℕ) : lpCubeRadius d ∞ = 1 / 2 := by simp [lpCubeRadius_def]
+
 @[simp] theorem lpCubeRadius_of_ne (d : ℕ) {r : ℝ≥0∞} (hr0 : r ≠ 0) (hrtop : r ≠ ∞) :
     lpCubeRadius d r = (d : ℝ) ^ (1 / r.toReal) / 2 := by simp [lpCubeRadius_def, hr0, hrtop]
 

@@ -79,10 +79,14 @@ variable {R : Type u}
   | parallel N₁ N₂ => N₁.numElements + N₂.numElements
 
 @[simp, grind =] theorem numElements_resistor (r : R) : (resistor r).numElements = 1 := by rfl
+
 @[simp, grind =] theorem numElements_inductor (l : R) : (inductor l).numElements = 1 := by rfl
+
 @[simp, grind =] theorem numElements_capacitor (c : R) : (capacitor c).numElements = 1 := by rfl
+
 @[simp, grind =] theorem numElements_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).numElements = N₁.numElements + N₂.numElements := by rfl
+
 @[simp, grind =] theorem numElements_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).numElements = N₁.numElements + N₂.numElements := by rfl
 
@@ -95,10 +99,14 @@ variable {R : Type u}
   | parallel N₁ N₂ => N₁.numReactive + N₂.numReactive
 
 @[simp, grind =] theorem numReactive_resistor (r : R) : (resistor r).numReactive = 0 := by rfl
+
 @[simp, grind =] theorem numReactive_inductor (l : R) : (inductor l).numReactive = 1 := by rfl
+
 @[simp, grind =] theorem numReactive_capacitor (c : R) : (capacitor c).numReactive = 1 := by rfl
+
 @[simp, grind =] theorem numReactive_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).numReactive = N₁.numReactive + N₂.numReactive := by rfl
+
 @[simp, grind =] theorem numReactive_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).numReactive = N₁.numReactive + N₂.numReactive := by rfl
 
@@ -111,10 +119,14 @@ variable {R : Type u}
   | parallel N₁ N₂ => N₁.numResistors + N₂.numResistors
 
 @[simp, grind =] theorem numResistors_resistor (r : R) : (resistor r).numResistors = 1 := by rfl
+
 @[simp, grind =] theorem numResistors_inductor (l : R) : (inductor l).numResistors = 0 := by rfl
+
 @[simp, grind =] theorem numResistors_capacitor (c : R) : (capacitor c).numResistors = 0 := by rfl
+
 @[simp, grind =] theorem numResistors_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).numResistors = N₁.numResistors + N₂.numResistors := by rfl
+
 @[simp, grind =] theorem numResistors_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).numResistors = N₁.numResistors + N₂.numResistors := by rfl
 
@@ -159,10 +171,14 @@ capacitor has strictly positive parameter value. -/
   | parallel N₁ N₂ => N₁.IsPassive ∧ N₂.IsPassive
 
 @[simp, grind =] theorem isPassive_resistor (r : R) : (resistor r).IsPassive ↔ 0 < r := by rfl
+
 @[simp, grind =] theorem isPassive_inductor (l : R) : (inductor l).IsPassive ↔ 0 < l := by rfl
+
 @[simp, grind =] theorem isPassive_capacitor (c : R) : (capacitor c).IsPassive ↔ 0 < c := by rfl
+
 @[simp, grind =] theorem isPassive_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).IsPassive ↔ N₁.IsPassive ∧ N₂.IsPassive := by rfl
+
 @[simp, grind =] theorem isPassive_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).IsPassive ↔ N₁.IsPassive ∧ N₂.IsPassive := by rfl
 
@@ -182,10 +198,14 @@ interchanging inductors and capacitors with reciprocal element values. -/
   | parallel N₁ N₂ => parallel N₁.freqInv N₂.freqInv
 
 @[simp, grind =] theorem freqInv_resistor (r : R) : (resistor r).freqInv = resistor r := by rfl
+
 @[simp, grind =] theorem freqInv_inductor (l : R) : (inductor l).freqInv = capacitor l⁻¹ := by rfl
+
 @[simp, grind =] theorem freqInv_capacitor (c : R) : (capacitor c).freqInv = inductor c⁻¹ := by rfl
+
 @[simp, grind =] theorem freqInv_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).freqInv = series N₁.freqInv N₂.freqInv := by rfl
+
 @[simp, grind =] theorem freqInv_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).freqInv = parallel N₁.freqInv N₂.freqInv := by rfl
 
@@ -199,10 +219,14 @@ reciprocal values, and interchanges inductors and capacitors with identical para
   | parallel N₁ N₂ => series N₁.dual N₂.dual
 
 @[simp, grind =] theorem dual_resistor (r : R) : (resistor r).dual = resistor r⁻¹ := by rfl
+
 @[simp, grind =] theorem dual_inductor (l : R) : (inductor l).dual = capacitor l := by rfl
+
 @[simp, grind =] theorem dual_capacitor (c : R) : (capacitor c).dual = inductor c := by rfl
+
 @[simp, grind =] theorem dual_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).dual = parallel N₁.dual N₂.dual := by rfl
+
 @[simp, grind =] theorem dual_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).dual = series N₁.dual N₂.dual := by rfl
 
@@ -217,12 +241,16 @@ connections while preserving element types and inverting all parameter values. -
 
 @[simp, grind =] theorem graphDual_resistor (r : R) : (resistor r).graphDual = resistor r⁻¹ := by
   rfl
+
 @[simp, grind =] theorem graphDual_inductor (l : R) : (inductor l).graphDual = inductor l⁻¹ := by
   rfl
+
 @[simp, grind =] theorem graphDual_capacitor (c : R) :
     (capacitor c).graphDual = capacitor c⁻¹ := by rfl
+
 @[simp, grind =] theorem graphDual_series (N₁ N₂ : SeriesParallelNetwork R) :
     (series N₁ N₂).graphDual = parallel N₁.graphDual N₂.graphDual := by rfl
+
 @[simp, grind =] theorem graphDual_parallel (N₁ N₂ : SeriesParallelNetwork R) :
     (parallel N₁ N₂).graphDual = series N₁.graphDual N₂.graphDual := by rfl
 
@@ -316,17 +344,26 @@ network. -/
 noncomputable def denPoly (N : SeriesParallelNetwork F) : F[X] := N.numDenPoly.2
 
 @[simp] theorem numPoly_resistor (r : F) : (resistor r).numPoly = C r := by rfl
+
 @[simp] theorem denPoly_resistor (r : F) : (resistor r).denPoly = 1 := by rfl
+
 @[simp] theorem numPoly_inductor (l : F) : (inductor l).numPoly = C l * X := by rfl
+
 @[simp] theorem denPoly_inductor (l : F) : (inductor l).denPoly = 1 := by rfl
+
 @[simp] theorem numPoly_capacitor (c : F) : (capacitor c).numPoly = 1 := by rfl
+
 @[simp] theorem denPoly_capacitor (c : F) : (capacitor c).denPoly = C c * X := by rfl
+
 @[simp] theorem numPoly_series (N₁ N₂ : SeriesParallelNetwork F) :
     (series N₁ N₂).numPoly = N₁.numPoly * N₂.denPoly + N₂.numPoly * N₁.denPoly := by rfl
+
 @[simp] theorem denPoly_series (N₁ N₂ : SeriesParallelNetwork F) :
     (series N₁ N₂).denPoly = N₁.denPoly * N₂.denPoly := by rfl
+
 @[simp] theorem numPoly_parallel (N₁ N₂ : SeriesParallelNetwork F) :
     (parallel N₁ N₂).numPoly = N₁.numPoly * N₂.numPoly := by rfl
+
 @[simp] theorem denPoly_parallel (N₁ N₂ : SeriesParallelNetwork F) :
     (parallel N₁ N₂).denPoly = N₁.numPoly * N₂.denPoly + N₂.numPoly * N₁.denPoly := by rfl
 
@@ -339,12 +376,16 @@ noncomputable def impedance : SeriesParallelNetwork F → RatFunc F
   | parallel N₁ N₂ => (N₁.impedance⁻¹ + N₂.impedance⁻¹)⁻¹
 
 @[simp, grind =] theorem impedance_resistor (r : F) : (resistor r).impedance = RatFunc.C r := by rfl
+
 @[simp, grind =] theorem impedance_inductor (l : F) :
     (inductor l).impedance = RatFunc.C l * RatFunc.X := by rfl
+
 @[simp, grind =] theorem impedance_capacitor (c : F) :
     (capacitor c).impedance = (RatFunc.C c * RatFunc.X)⁻¹ := by rfl
+
 @[simp, grind =] theorem impedance_series (N₁ N₂ : SeriesParallelNetwork F) :
     (series N₁ N₂).impedance = N₁.impedance + N₂.impedance := by rfl
+
 @[simp, grind =] theorem impedance_parallel (N₁ N₂ : SeriesParallelNetwork F) :
     (parallel N₁ N₂).impedance = (N₁.impedance⁻¹ + N₂.impedance⁻¹)⁻¹ := by rfl
 
@@ -364,12 +405,16 @@ theorem admittance_def (N : SeriesParallelNetwork F) :
 
 @[simp, grind =] theorem evalRealImpedance_resistor (r s : F) :
     (resistor r).evalRealImpedance s = r := by rfl
+
 @[simp, grind =] theorem evalRealImpedance_inductor (l s : F) :
     (inductor l).evalRealImpedance s = l * s := by rfl
+
 @[simp, grind =] theorem evalRealImpedance_capacitor (c s : F) :
     (capacitor c).evalRealImpedance s = (c * s)⁻¹ := by rfl
+
 @[simp, grind =] theorem evalRealImpedance_series (N₁ N₂ : SeriesParallelNetwork F) (s : F) :
     (series N₁ N₂).evalRealImpedance s = N₁.evalRealImpedance s + N₂.evalRealImpedance s := by rfl
+
 @[simp, grind =] theorem evalRealImpedance_parallel (N₁ N₂ : SeriesParallelNetwork F) (s : F) :
     (parallel N₁ N₂).evalRealImpedance s =
       ((N₁.evalRealImpedance s)⁻¹ + (N₂.evalRealImpedance s)⁻¹)⁻¹ := by rfl
@@ -809,13 +854,17 @@ noncomputable def evalComplexImpedance : SeriesParallelNetwork ℝ → ℂ → �
 
 @[simp] theorem evalComplexImpedance_resistor (r : ℝ) (s : ℂ) :
     (resistor r).evalComplexImpedance s = (r : ℂ) := by rfl
+
 @[simp] theorem evalComplexImpedance_inductor (l : ℝ) (s : ℂ) :
     (inductor l).evalComplexImpedance s = (l : ℂ) * s := by rfl
+
 @[simp] theorem evalComplexImpedance_capacitor (c : ℝ) (s : ℂ) :
     (capacitor c).evalComplexImpedance s = ((c : ℂ) * s)⁻¹ := by rfl
+
 @[simp] theorem evalComplexImpedance_series (N₁ N₂ : SeriesParallelNetwork ℝ) (s : ℂ) :
     (series N₁ N₂).evalComplexImpedance s =
       N₁.evalComplexImpedance s + N₂.evalComplexImpedance s := by rfl
+
 @[simp] theorem evalComplexImpedance_parallel (N₁ N₂ : SeriesParallelNetwork ℝ) (s : ℂ) :
     (parallel N₁ N₂).evalComplexImpedance s =
       ((N₁.evalComplexImpedance s)⁻¹ + (N₂.evalComplexImpedance s)⁻¹)⁻¹ := by rfl

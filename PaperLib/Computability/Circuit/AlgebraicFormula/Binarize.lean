@@ -57,9 +57,12 @@ private def isConstOneNode : AlgFormula F ι → Bool
   | _ => false
 
 private lemma isConstOneNode_constOne : isConstOneNode (.constOne : AlgFormula F ι) = true := rfl
+
 private lemma isConstOneNode_var (x : ι) : isConstOneNode (.var x : AlgFormula F ι) = false := rfl
+
 private lemma isConstOneNode_sum (cs : List (F × AlgFormula F ι)) :
     isConstOneNode (.sum cs : AlgFormula F ι) = false := rfl
+
 private lemma isConstOneNode_prod (cs : List (F × AlgFormula F ι)) :
     isConstOneNode (.prod cs : AlgFormula F ι) = false := rfl
 

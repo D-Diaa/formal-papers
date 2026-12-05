@@ -237,11 +237,13 @@ theorem tendstoUpperVietoris_of_coe_eq_univ (F : ι → NonemptyCompacts X) (l :
     TendstoUpperVietoris F l A := by
   intro V _ hAV; rw [hA, univ_subset_iff] at hAV; subst hAV
   exact Eventually.of_forall fun _ ↦ subset_univ _
+
 /-- On a nonempty compact space $X$, every family in `NonemptyCompacts X` converges in the upper
 Vietoris sense to `⊤`. -/
 theorem tendstoUpperVietoris_top [CompactSpace X] [Nonempty X]
     (F : ι → NonemptyCompacts X) (l : Filter ι) : TendstoUpperVietoris F l ⊤ :=
   tendstoUpperVietoris_of_coe_eq_univ F l coe_top
+
 /-- Basis criterion for lower Vietoris convergence along a topological basis $B$ on $X$. -/
 theorem tendstoLowerVietoris_of_isTopologicalBasis {B : Set (Set X)}
     (hB : IsTopologicalBasis B) {F : ι → NonemptyCompacts X} {l : Filter ι}
@@ -251,6 +253,7 @@ theorem tendstoLowerVietoris_of_isTopologicalBasis {B : Set (Set X)}
   intro V hV ⟨x, hxA, hxV⟩
   obtain ⟨b, hbB, hxb, hbV⟩ := hB.exists_subset_of_mem_open hxV hV
   exact (h b hbB ⟨x, hxA, hxb⟩).mono fun _ hn ↦ hn.mono (inter_subset_inter_right _ hbV)
+
 /-- Vietoris squeezing lemma under eventual inclusion: if eventually $L(n) \le K(n) \le M(n)$,
 $L$ converges to $A$ in the lower Vietoris sense, and $M$ converges to $A$ in the upper Vietoris
 sense, then $K$ converges to $A$ in the Vietoris topology. -/
@@ -263,6 +266,7 @@ theorem tendsto_of_eventually_le {L K M : ι → NonemptyCompacts X} {l : Filter
   · filter_upwards [hKM, hM V hV hAV] with n hnK hnM using Set.Subset.trans hnK hnM
   · filter_upwards [hLK, hL V hV hAV] with n hnL hnV
     exact hnV.mono (inter_subset_inter_left V hnL)
+
 /-- Vietoris squeezing lemma for two Vietoris-convergent bounding families satisfying
 $L(n) \le K(n) \le M(n)$ for all $n$. -/
 theorem tendsto_of_le_of_tendsto {L K M : ι → NonemptyCompacts X} {l : Filter ι}
@@ -829,6 +833,7 @@ theorem IsStrictAttractor.map_homeomorph {wX : ι → X → X} {hwX : ∀ i : ι
     (h : IsStrictAttractor wX hwX A) :
     IsStrictAttractor wY hwY (A.map e e.continuous) :=
   let ⟨U, hU⟩ := h; ⟨e '' U, hU.map_homeomorph e hconj⟩
+
 /-- Equivalence of `Dynamics.IsStrictAttractor` across a conjugating homeomorphism
 $e : X \simeq_t Y$. -/
 theorem isStrictAttractor_map_homeomorph_iff {wX : ι → X → X}
@@ -850,6 +855,7 @@ theorem IsStrictAttractorFullBasin.map_homeomorph {wX : ι → X → X}
   rw [isStrictAttractorFullBasin_iff_on_univ]
   have huniv : e '' (univ : Set X) = univ := image_univ.trans e.surjective.range_eq
   exact huniv ▸ h.isStrictAttractorOn_univ.map_homeomorph e hconj
+
 /-- Equivalence of `Dynamics.IsStrictAttractorFullBasin` across a conjugating homeomorphism
 $e : X \simeq_t Y$. -/
 theorem isStrictAttractorFullBasin_map_homeomorph_iff {wX : ι → X → X}
@@ -960,6 +966,7 @@ theorem IsStrictAttractor.prod {w₁ : ι₁ → X₁ → X₁} {hw₁ : ∀ i :
     (h₂ : IsStrictAttractor w₂ hw₂ A₂) :
     IsStrictAttractor (prodIFS w₁ w₂) (continuous_prodIFS hw₁ hw₂) (A₁ ×ˢ A₂) :=
   let ⟨_, hU₁⟩ := h₁; let ⟨_, hU₂⟩ := h₂; (hU₁.prod hU₂).isStrictAttractor
+
 /-- Cartesian product of full-basin strict attractors: full basins multiply to a full basin. -/
 theorem IsStrictAttractorFullBasin.prod {w₁ : ι₁ → X₁ → X₁} {hw₁ : ∀ i : ι₁, Continuous (w₁ i)}
     {A₁ : NonemptyCompacts X₁} {w₂ : ι₂ → X₂ → X₂} {hw₂ : ∀ j : ι₂, Continuous (w₂ j)}

@@ -109,12 +109,16 @@ def varSet : BiGodelFormula V → Set V
   | and φ ψ | or φ ψ | imp φ ψ | coimp φ ψ => φ.varSet ∪ ψ.varSet
 
 @[simp, grind =] lemma varSet_var (p : V) : (var p).varSet = {p} := (rfl)
+
 @[simp, grind =] lemma varSet_and (φ ψ : BiGodelFormula V) :
     (φ.and ψ).varSet = φ.varSet ∪ ψ.varSet := (rfl)
+
 @[simp, grind =] lemma varSet_or (φ ψ : BiGodelFormula V) :
     (φ.or ψ).varSet = φ.varSet ∪ ψ.varSet := (rfl)
+
 @[simp, grind =] lemma varSet_imp (φ ψ : BiGodelFormula V) :
     (φ.imp ψ).varSet = φ.varSet ∪ ψ.varSet := (rfl)
+
 @[simp, grind =] lemma varSet_coimp (φ ψ : BiGodelFormula V) :
     (φ.coimp ψ).varSet = φ.varSet ∪ ψ.varSet := (rfl)
 
@@ -127,12 +131,16 @@ def map (f : V → W) : BiGodelFormula V → BiGodelFormula W
   | coimp φ ψ => coimp (φ.map f) (ψ.map f)
 
 @[simp, grind =] lemma map_var (f : V → W) (p : V) : (var p).map f = var (f p) := (rfl)
+
 @[simp, grind =] lemma map_and (f : V → W) (φ ψ : BiGodelFormula V) :
     (φ.and ψ).map f = (φ.map f).and (ψ.map f) := (rfl)
+
 @[simp, grind =] lemma map_or (f : V → W) (φ ψ : BiGodelFormula V) :
     (φ.or ψ).map f = (φ.map f).or (ψ.map f) := (rfl)
+
 @[simp, grind =] lemma map_imp (f : V → W) (φ ψ : BiGodelFormula V) :
     (φ.imp ψ).map f = (φ.map f).imp (ψ.map f) := (rfl)
+
 @[simp, grind =] lemma map_coimp (f : V → W) (φ ψ : BiGodelFormula V) :
     (φ.coimp ψ).map f = (φ.map f).coimp (ψ.map f) := (rfl)
 
@@ -155,12 +163,16 @@ def bind (σ : V → BiGodelFormula W) : BiGodelFormula V → BiGodelFormula W
 
 @[simp, grind =] lemma bind_var (σ : V → BiGodelFormula W) (p : V) :
     (var p).bind σ = σ p := (rfl)
+
 @[simp, grind =] lemma bind_and (σ : V → BiGodelFormula W) (φ ψ : BiGodelFormula V) :
     (φ.and ψ).bind σ = (φ.bind σ).and (ψ.bind σ) := (rfl)
+
 @[simp, grind =] lemma bind_or (σ : V → BiGodelFormula W) (φ ψ : BiGodelFormula V) :
     (φ.or ψ).bind σ = (φ.bind σ).or (ψ.bind σ) := (rfl)
+
 @[simp, grind =] lemma bind_imp (σ : V → BiGodelFormula W) (φ ψ : BiGodelFormula V) :
     (φ.imp ψ).bind σ = (φ.bind σ).imp (ψ.bind σ) := (rfl)
+
 @[simp, grind =] lemma bind_coimp (σ : V → BiGodelFormula W) (φ ψ : BiGodelFormula V) :
     (φ.coimp ψ).bind σ = (φ.bind σ).coimp (ψ.bind σ) := (rfl)
 
@@ -225,24 +237,33 @@ def eval {L : Type*} [BiheytingAlgebra L] (e : V → L) : BiGodelFormula V → L
 
 @[simp, grind =] lemma eval_var {L : Type*} [BiheytingAlgebra L] (e : V → L) (p : V) :
     eval e (.var p) = e p := (rfl)
+
 @[simp, grind =] lemma eval_and {L : Type*} [BiheytingAlgebra L] (e : V → L)
     (φ ψ : BiGodelFormula V) : eval e (φ.and ψ) = eval e φ ⊓ eval e ψ := (rfl)
+
 @[simp, grind =] lemma eval_or {L : Type*} [BiheytingAlgebra L] (e : V → L)
     (φ ψ : BiGodelFormula V) : eval e (φ.or ψ) = eval e φ ⊔ eval e ψ := (rfl)
+
 @[simp, grind =] lemma eval_imp {L : Type*} [BiheytingAlgebra L] (e : V → L)
     (φ ψ : BiGodelFormula V) : eval e (φ.imp ψ) = eval e φ ⇨ eval e ψ := (rfl)
+
 @[simp, grind =] lemma eval_coimp {L : Type*} [BiheytingAlgebra L] (e : V → L)
     (φ ψ : BiGodelFormula V) : eval e (φ.coimp ψ) = eval e φ \ eval e ψ := (rfl)
+
 @[simp, grind =] lemma eval_topOf {L : Type*} [BiheytingAlgebra L] (e : V → L) (p₀ : V) :
     eval e (.topOf p₀) = ⊤ := by simp [BiGodelFormula.topOf_def]
+
 @[simp, grind =] lemma eval_botOf {L : Type*} [BiheytingAlgebra L] (e : V → L) (p₀ : V) :
     eval e (.botOf p₀) = ⊥ := by simp [BiGodelFormula.botOf_def]
+
 @[simp, grind =] lemma eval_negOf {L : Type*} [BiheytingAlgebra L] (e : V → L) (p₀ : V)
     (φ : BiGodelFormula V) : eval e (.negOf p₀ φ) = (eval e φ)ᶜ := by
   simp [BiGodelFormula.negOf_def]
+
 @[simp, grind =] lemma eval_deltaOf {L : Type*} [BiheytingAlgebra L] (e : V → L) (p₀ : V)
     (φ : BiGodelFormula V) : eval e (.deltaOf p₀ φ) = (￢eval e φ)ᶜ := by
   simp [BiGodelFormula.deltaOf_def, top_sdiff']
+
 @[simp, grind =] lemma eval_biimp {L : Type*} [BiheytingAlgebra L] (e : V → L)
     (φ ψ : BiGodelFormula V) :
     eval e (φ.biimp ψ) = (eval e φ ⇨ eval e ψ) ⊓ (eval e ψ ⇨ eval e φ) := by
@@ -355,23 +376,31 @@ lemma evalUnit_def (e : V → unitInterval) :
 
 @[simp, grind =] lemma evalUnit_var (e : V → unitInterval) (p : V) :
     evalUnit e (.var p) = e p := (rfl)
+
 @[simp, grind =] lemma evalUnit_and (e : V → unitInterval) (φ ψ : BiGodelFormula V) :
     evalUnit e (φ.and ψ) = min (evalUnit e φ) (evalUnit e ψ) := (rfl)
+
 @[simp, grind =] lemma evalUnit_or (e : V → unitInterval) (φ ψ : BiGodelFormula V) :
     evalUnit e (φ.or ψ) = max (evalUnit e φ) (evalUnit e ψ) := (rfl)
+
 @[simp, grind =] lemma evalUnit_imp (e : V → unitInterval) (φ ψ : BiGodelFormula V) :
     evalUnit e (φ.imp ψ) = if evalUnit e φ ≤ evalUnit e ψ then 1 else evalUnit e ψ := by
   rw [evalUnit_def, eval_imp, linear_himp_eq_ite]; rfl
+
 @[simp, grind =] lemma evalUnit_coimp (e : V → unitInterval) (φ ψ : BiGodelFormula V) :
     evalUnit e (φ.coimp ψ) = if evalUnit e φ ≤ evalUnit e ψ then 0 else evalUnit e φ := by
   rw [evalUnit_def, eval_coimp, linear_sdiff_eq_ite]; rfl
+
 @[simp, grind =] lemma evalUnit_topOf (e : V → unitInterval) (p₀ : V) :
     evalUnit e (.topOf p₀) = 1 := by simp [BiGodelFormula.topOf_def]
+
 @[simp, grind =] lemma evalUnit_botOf (e : V → unitInterval) (p₀ : V) :
     evalUnit e (.botOf p₀) = 0 := by simp [BiGodelFormula.botOf_def]
+
 @[simp, grind =] lemma evalUnit_negOf (e : V → unitInterval) (p₀ : V) (φ : BiGodelFormula V) :
     evalUnit e (.negOf p₀ φ) = if evalUnit e φ = 0 then 1 else 0 := by
   simp only [BiGodelFormula.negOf_def, evalUnit_imp, evalUnit_botOf, le_zero_iff]
+
 @[simp, grind =] lemma evalUnit_deltaOf (e : V → unitInterval) (p₀ : V) (φ : BiGodelFormula V) :
     evalUnit e (.deltaOf p₀ φ) = if evalUnit e φ = 1 then 1 else 0 := by
   simp only [BiGodelFormula.deltaOf_def, evalUnit_imp, evalUnit_coimp, evalUnit_topOf,
@@ -381,6 +410,7 @@ lemma evalUnit_def (e : V → unitInterval) :
   · have hntop : ¬ (1 : unitInterval) ≤ evalUnit e φ :=
       fun hle ↦ h (le_antisymm unitInterval.le_one' hle)
     simp [h, hntop]
+
 @[simp, grind =] lemma evalUnit_biimp (e : V → unitInterval) (φ ψ : BiGodelFormula V) :
     evalUnit e (φ.biimp ψ) =
       min (if evalUnit e φ ≤ evalUnit e ψ then 1 else evalUnit e ψ)
@@ -1013,16 +1043,22 @@ theorem mk_eq_mk_iff {φ ψ : BiGodelFormula V} :
 
 @[simp, grind =] lemma mk_and (φ ψ : BiGodelFormula V) :
     (mk (φ.and ψ) : BiGodelLindenbaum Ax p₀ hAx) = mk φ ⊓ mk ψ := (rfl)
+
 @[simp, grind =] lemma mk_or (φ ψ : BiGodelFormula V) :
     (mk (φ.or ψ) : BiGodelLindenbaum Ax p₀ hAx) = mk φ ⊔ mk ψ := (rfl)
+
 @[simp, grind =] lemma mk_imp (φ ψ : BiGodelFormula V) :
     (mk (φ.imp ψ) : BiGodelLindenbaum Ax p₀ hAx) = mk φ ⇨ mk ψ := (rfl)
+
 @[simp, grind =] lemma mk_coimp (φ ψ : BiGodelFormula V) :
     (mk (φ.coimp ψ) : BiGodelLindenbaum Ax p₀ hAx) = mk φ \ mk ψ := (rfl)
+
 @[simp, grind =] lemma mk_topOf :
     (mk (BiGodelFormula.topOf p₀) : BiGodelLindenbaum Ax p₀ hAx) = ⊤ := (rfl)
+
 @[simp, grind =] lemma mk_botOf :
     (mk (BiGodelFormula.botOf p₀) : BiGodelLindenbaum Ax p₀ hAx) = ⊥ := (rfl)
+
 @[simp, grind =] lemma mk_negOf (φ : BiGodelFormula V) :
     (mk (BiGodelFormula.negOf p₀ φ) : BiGodelLindenbaum Ax p₀ hAx) = (mk φ)ᶜ := rfl
 

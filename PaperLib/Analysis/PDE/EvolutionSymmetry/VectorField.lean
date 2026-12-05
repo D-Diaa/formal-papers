@@ -68,12 +68,15 @@ section Helpers
 private lemma hasDerivAt_lineX (p : ℝ × ℝ × ℝ) :
     HasDerivAt (fun τ : ℝ ↦ (τ, p.2.1, p.2.2)) (1, 0, 0) p.1 :=
   (hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 (p.2.1, p.2.2))
+
 private lemma hasDerivAt_lineT (p : ℝ × ℝ × ℝ) :
     HasDerivAt (fun τ : ℝ ↦ (p.1, τ, p.2.2)) (0, 1, 0) p.2.1 :=
   (hasDerivAt_const p.2.1 p.1).prodMk ((hasDerivAt_id p.2.1).prodMk (hasDerivAt_const p.2.1 p.2.2))
+
 private lemma hasDerivAt_lineU (p : ℝ × ℝ × ℝ) :
     HasDerivAt (fun τ : ℝ ↦ (p.1, p.2.1, τ)) (0, 0, 1) p.2.2 :=
   (hasDerivAt_const p.2.2 p.1).prodMk ((hasDerivAt_const p.2.2 p.2.1).prodMk (hasDerivAt_id p.2.2))
+
 private lemma fderiv_const_mul_uncond {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ℝ) (f : E → ℝ) (z : E) : fderiv ℝ (fun p ↦ c * f p) z = c • fderiv ℝ f z := by
   by_cases hc : c = 0
@@ -84,6 +87,7 @@ private lemma fderiv_const_mul_uncond {E : Type*} [NormedAddCommGroup E] [Normed
         hf ((funext fun p ↦ by field_simp : (fun p ↦ c⁻¹ * (c * f p)) = f) ▸ h.const_mul c⁻¹)
       rw [fderiv_zero_of_not_differentiableAt hcf, fderiv_zero_of_not_differentiableAt hf,
         smul_zero]
+
 private lemma decomp_coord3 (δ : ℝ × ℝ × ℝ) :
     δ = δ.1 • ((1 : ℝ), (0 : ℝ), (0 : ℝ)) + δ.2.1 • ((0 : ℝ), (1 : ℝ), (0 : ℝ)) +
       δ.2.2 • ((0 : ℝ), (0 : ℝ), (1 : ℝ)) := by ext <;> simp
@@ -106,33 +110,51 @@ namespace PointVectorField2D
 
 /-- Zero point vector field on `ℝ³`. -/
 instance instZero : Zero PointVectorField2D := ⟨⟨0, 0, 0⟩⟩
+
 /-- Pointwise addition of point vector fields on `ℝ³`. -/
 instance instAdd : Add PointVectorField2D :=
   ⟨fun X Y ↦ ⟨X.xi + Y.xi, X.eta + Y.eta, X.phi + Y.phi⟩⟩
+
 /-- Pointwise negation of a point vector field on `ℝ³`. -/
 instance instNeg : Neg PointVectorField2D := ⟨fun X ↦ ⟨-X.xi, -X.eta, -X.phi⟩⟩
+
 /-- Pointwise subtraction of point vector fields on `ℝ³`. -/
 instance instSub : Sub PointVectorField2D :=
   ⟨fun X Y ↦ ⟨X.xi - Y.xi, X.eta - Y.eta, X.phi - Y.phi⟩⟩
+
 /-- Pointwise scalar multiplication of a point vector field on `ℝ³` by `ℝ`. -/
 instance instSMul : SMul ℝ PointVectorField2D := ⟨fun c X ↦ ⟨c • X.xi, c • X.eta, c • X.phi⟩⟩
 
 section Simp
 variable (c : ℝ) (X Y : PointVectorField2D) (p : ℝ × ℝ × ℝ)
 lemma zero_xi : (0 : PointVectorField2D).xi p = 0 := by rfl
+
 lemma zero_eta : (0 : PointVectorField2D).eta p = 0 := by rfl
+
 lemma zero_phi : (0 : PointVectorField2D).phi p = 0 := by rfl
+
 lemma add_xi : (X + Y).xi p = X.xi p + Y.xi p := by rfl
+
 lemma add_eta : (X + Y).eta p = X.eta p + Y.eta p := by rfl
+
 lemma add_phi : (X + Y).phi p = X.phi p + Y.phi p := by rfl
+
 lemma neg_xi : (-X).xi p = -X.xi p := by rfl
+
 lemma neg_eta : (-X).eta p = -X.eta p := by rfl
+
 lemma neg_phi : (-X).phi p = -X.phi p := by rfl
+
 lemma sub_xi : (X - Y).xi p = X.xi p - Y.xi p := by rfl
+
 lemma sub_eta : (X - Y).eta p = X.eta p - Y.eta p := by rfl
+
 lemma sub_phi : (X - Y).phi p = X.phi p - Y.phi p := by rfl
+
 lemma smul_xi : (c • X).xi p = c * X.xi p := by rfl
+
 lemma smul_eta : (c • X).eta p = c * X.eta p := by rfl
+
 lemma smul_phi : (c • X).phi p = c * X.phi p := by rfl
 attribute [simp] zero_xi zero_eta zero_phi add_xi add_eta add_phi neg_xi neg_eta neg_phi
   sub_xi sub_eta sub_phi smul_xi smul_eta smul_phi
@@ -171,36 +193,58 @@ instance instModule : Module ℝ PointVectorField2D where
 
 /-- Spatial translation generator `∂_x`. -/
 def transX : PointVectorField2D := ⟨fun _ ↦ 1, fun _ ↦ 0, fun _ ↦ 0⟩
+
 /-- Time translation generator `∂_t`. -/
 def transT : PointVectorField2D := ⟨fun _ ↦ 0, fun _ ↦ 1, fun _ ↦ 0⟩
+
 /-- Dependent-variable translation generator `∂_u`. -/
 def transU : PointVectorField2D := ⟨fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 1⟩
+
 /-- Spatial scaling generator `x ∂_x`. -/
 def scaleX : PointVectorField2D := ⟨fun p ↦ p.1, fun _ ↦ 0, fun _ ↦ 0⟩
+
 /-- Time scaling generator `t ∂_t`. -/
 def scaleT : PointVectorField2D := ⟨fun _ ↦ 0, fun p ↦ p.2.1, fun _ ↦ 0⟩
+
 /-- Dependent-variable scaling generator `u ∂_u`. -/
 def scaleU : PointVectorField2D := ⟨fun _ ↦ 0, fun _ ↦ 0, fun p ↦ p.2.2⟩
 
 section Generators
 variable (p : ℝ × ℝ × ℝ)
 lemma transX_xi : transX.xi p = 1 := by rfl
+
 lemma transX_eta : transX.eta p = 0 := by rfl
+
 lemma transX_phi : transX.phi p = 0 := by rfl
+
 lemma transT_xi : transT.xi p = 0 := by rfl
+
 lemma transT_eta : transT.eta p = 1 := by rfl
+
 lemma transT_phi : transT.phi p = 0 := by rfl
+
 lemma transU_xi : transU.xi p = 0 := by rfl
+
 lemma transU_eta : transU.eta p = 0 := by rfl
+
 lemma transU_phi : transU.phi p = 1 := by rfl
+
 lemma scaleX_xi : scaleX.xi p = p.1 := by rfl
+
 lemma scaleX_eta : scaleX.eta p = 0 := by rfl
+
 lemma scaleX_phi : scaleX.phi p = 0 := by rfl
+
 lemma scaleT_xi : scaleT.xi p = 0 := by rfl
+
 lemma scaleT_eta : scaleT.eta p = p.2.1 := by rfl
+
 lemma scaleT_phi : scaleT.phi p = 0 := by rfl
+
 lemma scaleU_xi : scaleU.xi p = 0 := by rfl
+
 lemma scaleU_eta : scaleU.eta p = 0 := by rfl
+
 lemma scaleU_phi : scaleU.phi p = p.2.2 := by rfl
 attribute [simp] transX_xi transX_eta transX_phi transT_xi transT_eta transT_phi
   transU_xi transU_eta transU_phi scaleX_xi scaleX_eta scaleX_phi
@@ -228,28 +272,51 @@ noncomputable def partialU (F : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ × �
 section Basic
 variable (c : ℝ) (F : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ × ℝ)
 lemma partialX_def : partialX F p = deriv (fun τ : ℝ ↦ F (τ, p.2.1, p.2.2)) p.1 := by rfl
+
 lemma partialT_def : partialT F p = deriv (fun τ : ℝ ↦ F (p.1, τ, p.2.2)) p.2.1 := by rfl
+
 lemma partialU_def : partialU F p = deriv (fun τ : ℝ ↦ F (p.1, p.2.1, τ)) p.2.2 := by rfl
+
 lemma partialX_zero : partialX (0 : ℝ × ℝ × ℝ → ℝ) p = 0 := by simp [partialX_def]
+
 lemma partialX_const : partialX (fun _ ↦ c) p = 0 := by simp [partialX_def]
+
 lemma partialX_neg : partialX (fun q ↦ -F q) p = -partialX F p := deriv.neg
+
 lemma partialX_smul : partialX (fun q ↦ c * F q) p = c * partialX F p := deriv_const_mul_field c
+
 lemma partialT_zero : partialT (0 : ℝ × ℝ × ℝ → ℝ) p = 0 := by simp [partialT_def]
+
 lemma partialT_const : partialT (fun _ ↦ c) p = 0 := by simp [partialT_def]
+
 lemma partialT_neg : partialT (fun q ↦ -F q) p = -partialT F p := deriv.neg
+
 lemma partialT_smul : partialT (fun q ↦ c * F q) p = c * partialT F p := deriv_const_mul_field c
+
 lemma partialU_zero : partialU (0 : ℝ × ℝ × ℝ → ℝ) p = 0 := by simp [partialU_def]
+
 lemma partialU_const : partialU (fun _ ↦ c) p = 0 := by simp [partialU_def]
+
 lemma partialU_neg : partialU (fun q ↦ -F q) p = -partialU F p := deriv.neg
+
 lemma partialU_smul : partialU (fun q ↦ c * F q) p = c * partialU F p := deriv_const_mul_field c
+
 lemma partialX_fst : partialX (fun q : ℝ × ℝ × ℝ ↦ q.1) p = 1 := by simp [partialX_def]
+
 lemma partialX_snd_fst : partialX (fun q : ℝ × ℝ × ℝ ↦ q.2.1) p = 0 := by simp [partialX_def]
+
 lemma partialX_snd_snd : partialX (fun q : ℝ × ℝ × ℝ ↦ q.2.2) p = 0 := by simp [partialX_def]
+
 lemma partialT_fst : partialT (fun q : ℝ × ℝ × ℝ ↦ q.1) p = 0 := by simp [partialT_def]
+
 lemma partialT_snd_fst : partialT (fun q : ℝ × ℝ × ℝ ↦ q.2.1) p = 1 := by simp [partialT_def]
+
 lemma partialT_snd_snd : partialT (fun q : ℝ × ℝ × ℝ ↦ q.2.2) p = 0 := by simp [partialT_def]
+
 lemma partialU_fst : partialU (fun q : ℝ × ℝ × ℝ ↦ q.1) p = 0 := by simp [partialU_def]
+
 lemma partialU_snd_fst : partialU (fun q : ℝ × ℝ × ℝ ↦ q.2.1) p = 0 := by simp [partialU_def]
+
 lemma partialU_snd_snd : partialU (fun q : ℝ × ℝ × ℝ ↦ q.2.2) p = 1 := by simp [partialU_def]
 attribute [simp] partialX_zero partialX_const partialX_neg partialX_smul
   partialT_zero partialT_const partialT_neg partialT_smul
@@ -262,24 +329,30 @@ variable {F G : ℝ × ℝ × ℝ → ℝ} {p : ℝ × ℝ × ℝ}
 
 lemma partialX_of_hasFDerivAt {L : ℝ × ℝ × ℝ →L[ℝ] ℝ} (hF : HasFDerivAt F L p) :
     partialX F p = L (1, 0, 0) := (hF.comp_hasDerivAt p.1 (hasDerivAt_lineX p)).deriv
+
 lemma partialT_of_hasFDerivAt {L : ℝ × ℝ × ℝ →L[ℝ] ℝ} (hF : HasFDerivAt F L p) :
     partialT F p = L (0, 1, 0) := (hF.comp_hasDerivAt p.2.1 (hasDerivAt_lineT p)).deriv
+
 lemma partialU_of_hasFDerivAt {L : ℝ × ℝ × ℝ →L[ℝ] ℝ} (hF : HasFDerivAt F L p) :
     partialU F p = L (0, 0, 1) := (hF.comp_hasDerivAt p.2.2 (hasDerivAt_lineU p)).deriv
 
 lemma partialX_eq_fderiv (hF : DifferentiableAt ℝ F p) :
     partialX F p = fderiv ℝ F p (1, 0, 0) := partialX_of_hasFDerivAt hF.hasFDerivAt
+
 lemma partialT_eq_fderiv (hF : DifferentiableAt ℝ F p) :
     partialT F p = fderiv ℝ F p (0, 1, 0) := partialT_of_hasFDerivAt hF.hasFDerivAt
+
 lemma partialU_eq_fderiv (hF : DifferentiableAt ℝ F p) :
     partialU F p = fderiv ℝ F p (0, 0, 1) := partialU_of_hasFDerivAt hF.hasFDerivAt
 
 lemma hasDerivAt_sliceX (hF : DifferentiableAt ℝ F p) :
     HasDerivAt (fun τ : ℝ ↦ F (τ, p.2.1, p.2.2)) (partialX F p) p.1 := by
   rw [partialX_eq_fderiv hF]; exact hF.hasFDerivAt.comp_hasDerivAt p.1 (hasDerivAt_lineX p)
+
 lemma hasDerivAt_sliceT (hF : DifferentiableAt ℝ F p) :
     HasDerivAt (fun τ : ℝ ↦ F (p.1, τ, p.2.2)) (partialT F p) p.2.1 := by
   rw [partialT_eq_fderiv hF]; exact hF.hasFDerivAt.comp_hasDerivAt p.2.1 (hasDerivAt_lineT p)
+
 lemma hasDerivAt_sliceU (hF : DifferentiableAt ℝ F p) :
     HasDerivAt (fun τ : ℝ ↦ F (p.1, p.2.1, τ)) (partialU F p) p.2.2 := by
   rw [partialU_eq_fderiv hF]; exact hF.hasFDerivAt.comp_hasDerivAt p.2.2 (hasDerivAt_lineU p)
@@ -296,9 +369,11 @@ theorem fderiv_base_eq_coord_sum (hF : DifferentiableAt ℝ F p) (δ : ℝ × �
 lemma partialX_add (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialX (fun q ↦ F q + G q) p = partialX F p + partialX G p :=
   ((hasDerivAt_sliceX hF).add (hasDerivAt_sliceX hG)).deriv
+
 lemma partialT_add (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialT (fun q ↦ F q + G q) p = partialT F p + partialT G p :=
   ((hasDerivAt_sliceT hF).add (hasDerivAt_sliceT hG)).deriv
+
 lemma partialU_add (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialU (fun q ↦ F q + G q) p = partialU F p + partialU G p :=
   ((hasDerivAt_sliceU hF).add (hasDerivAt_sliceU hG)).deriv
@@ -306,9 +381,11 @@ lemma partialU_add (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G 
 lemma partialX_sub (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialX (fun q ↦ F q - G q) p = partialX F p - partialX G p :=
   ((hasDerivAt_sliceX hF).sub (hasDerivAt_sliceX hG)).deriv
+
 lemma partialT_sub (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialT (fun q ↦ F q - G q) p = partialT F p - partialT G p :=
   ((hasDerivAt_sliceT hF).sub (hasDerivAt_sliceT hG)).deriv
+
 lemma partialU_sub (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialU (fun q ↦ F q - G q) p = partialU F p - partialU G p :=
   ((hasDerivAt_sliceU hF).sub (hasDerivAt_sliceU hG)).deriv
@@ -316,17 +393,21 @@ lemma partialU_sub (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G 
 lemma partialX_mul (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialX (fun q ↦ F q * G q) p = partialX F p * G p + F p * partialX G p :=
   ((hasDerivAt_sliceX hF).mul (hasDerivAt_sliceX hG)).deriv
+
 lemma partialT_mul (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialT (fun q ↦ F q * G q) p = partialT F p * G p + F p * partialT G p :=
   ((hasDerivAt_sliceT hF).mul (hasDerivAt_sliceT hG)).deriv
+
 lemma partialU_mul (hF : DifferentiableAt ℝ F p) (hG : DifferentiableAt ℝ G p) :
     partialU (fun q ↦ F q * G q) p = partialU F p * G p + F p * partialU G p :=
   ((hasDerivAt_sliceU hF).mul (hasDerivAt_sliceU hG)).deriv
 
 lemma partialX_congr_nhds (h : F =ᶠ[𝓝 p] G) : partialX F p = partialX G p :=
   (h.comp_tendsto (hasDerivAt_lineX p).continuousAt.tendsto).deriv_eq
+
 lemma partialT_congr_nhds (h : F =ᶠ[𝓝 p] G) : partialT F p = partialT G p :=
   (h.comp_tendsto (hasDerivAt_lineT p).continuousAt.tendsto).deriv_eq
+
 lemma partialU_congr_nhds (h : F =ᶠ[𝓝 p] G) : partialU F p = partialU G p :=
   (h.comp_tendsto (hasDerivAt_lineU p).continuousAt.tendsto).deriv_eq
 
@@ -344,11 +425,13 @@ theorem contDiffAt_partialX {n : ℕ∞ω} (hF : ContDiffAt ℝ (n + 1) F p) :
     ContDiffAt ℝ n (partialX F) p :=
   (contDiffAt_fderiv_dir hF (1, 0, 0)).congr_of_eventuallyEq
     ((eventually_differentiableAt_of_contDiffAt_succ hF).mono fun _ hq ↦ partialX_eq_fderiv hq)
+
 /-- If `F` is `C^{n+1}` at `p`, then `partialT F` is `C^n` at `p`. -/
 theorem contDiffAt_partialT {n : ℕ∞ω} (hF : ContDiffAt ℝ (n + 1) F p) :
     ContDiffAt ℝ n (partialT F) p :=
   (contDiffAt_fderiv_dir hF (0, 1, 0)).congr_of_eventuallyEq
     ((eventually_differentiableAt_of_contDiffAt_succ hF).mono fun _ hq ↦ partialT_eq_fderiv hq)
+
 /-- If `F` is `C^{n+1}` at `p`, then `partialU F` is `C^n` at `p`. -/
 theorem contDiffAt_partialU {n : ℕ∞ω} (hF : ContDiffAt ℝ (n + 1) F p) :
     ContDiffAt ℝ n (partialU F) p :=
@@ -358,9 +441,11 @@ theorem contDiffAt_partialU {n : ℕ∞ω} (hF : ContDiffAt ℝ (n + 1) F p) :
 /-- If `F` is `C²` at `p`, then `partialX F` is differentiable at `p`. -/
 lemma differentiableAt_partialX (hF : ContDiffAt ℝ 2 F p) : DifferentiableAt ℝ (partialX F) p :=
   (contDiffAt_partialX hF).differentiableAt one_ne_zero
+
 /-- If `F` is `C²` at `p`, then `partialT F` is differentiable at `p`. -/
 lemma differentiableAt_partialT (hF : ContDiffAt ℝ 2 F p) : DifferentiableAt ℝ (partialT F) p :=
   (contDiffAt_partialT hF).differentiableAt one_ne_zero
+
 /-- If `F` is `C²` at `p`, then `partialU F` is differentiable at `p`. -/
 lemma differentiableAt_partialU (hF : ContDiffAt ℝ 2 F p) : DifferentiableAt ℝ (partialU F) p :=
   (contDiffAt_partialU hF).differentiableAt one_ne_zero
@@ -368,9 +453,11 @@ lemma differentiableAt_partialU (hF : ContDiffAt ℝ 2 F p) : DifferentiableAt �
 private lemma partialX_fderiv_apply (hF : ContDiffAt ℝ 2 F p) (e : ℝ × ℝ × ℝ) :
     partialX (fun q ↦ fderiv ℝ F q e) p = fderiv ℝ (fderiv ℝ F) p (1, 0, 0) e := by
   simpa using partialX_of_hasFDerivAt (hF.hasFDerivAt_fderiv_apply le_rfl e)
+
 private lemma partialT_fderiv_apply (hF : ContDiffAt ℝ 2 F p) (e : ℝ × ℝ × ℝ) :
     partialT (fun q ↦ fderiv ℝ F q e) p = fderiv ℝ (fderiv ℝ F) p (0, 1, 0) e := by
   simpa using partialT_of_hasFDerivAt (hF.hasFDerivAt_fderiv_apply le_rfl e)
+
 private lemma partialU_fderiv_apply (hF : ContDiffAt ℝ 2 F p) (e : ℝ × ℝ × ℝ) :
     partialU (fun q ↦ fderiv ℝ F q e) p = fderiv ℝ (fderiv ℝ F) p (0, 0, 1) e := by
   simpa using partialU_of_hasFDerivAt (hF.hasFDerivAt_fderiv_apply le_rfl e)
@@ -416,22 +503,32 @@ noncomputable def actionBase (X : PointVectorField2D) (F : ℝ × ℝ × ℝ →
 section ActionSimp
 variable (c : ℝ) (X Y : PointVectorField2D) (F : ℝ × ℝ × ℝ → ℝ) (p : ℝ × ℝ × ℝ)
 lemma actionBase_def : X.actionBase F p = fderiv ℝ F p (X.xi p, X.eta p, X.phi p) := by rfl
+
 lemma actionBase_zero_left : (0 : PointVectorField2D).actionBase F p = 0 := by
   rw [actionBase_def, zero_xi, zero_eta, zero_phi]; exact map_zero _
+
 lemma actionBase_zero_right : X.actionBase (0 : ℝ × ℝ × ℝ → ℝ) p = 0 := by simp [actionBase_def]
+
 lemma actionBase_const : X.actionBase (fun _ ↦ c) p = 0 := by simp [actionBase_def]
+
 lemma actionBase_neg_left : (-X).actionBase F p = -X.actionBase F p := by
   simp only [actionBase_def, neg_xi, neg_eta, neg_phi, ← Prod.neg_mk, map_neg]
+
 lemma actionBase_neg_right : X.actionBase (fun q ↦ -F q) p = -X.actionBase F p := by
   rw [actionBase_def, fderiv_fun_neg]; rfl
+
 lemma actionBase_add_left : (X + Y).actionBase F p = X.actionBase F p + Y.actionBase F p := by
   simp only [actionBase_def, add_xi, add_eta, add_phi, ← Prod.mk_add_mk, map_add]
+
 lemma actionBase_sub_left : (X - Y).actionBase F p = X.actionBase F p - Y.actionBase F p := by
   simp only [actionBase_def, sub_xi, sub_eta, sub_phi, ← Prod.mk_sub_mk, map_sub]
+
 lemma actionBase_smul_left : (c • X).actionBase F p = c * X.actionBase F p := by
   simp only [actionBase_def, smul_xi, smul_eta, smul_phi, ← smul_eq_mul, ← Prod.smul_mk, map_smul]
+
 lemma actionBase_smul_right : X.actionBase (fun q ↦ c * F q) p = c * X.actionBase F p := by
   simp only [actionBase_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 lemma actionBase_sum_left {ι : Type*} (t : Finset ι) (f : ι → PointVectorField2D) :
     (∑ i ∈ t, f i).actionBase F p = ∑ i ∈ t, (f i).actionBase F p := by
   induction t using Finset.cons_induction with
@@ -452,14 +549,17 @@ theorem actionBase_eq_coord_sum (X : PointVectorField2D) (hF : DifferentiableAt 
 
 lemma actionBase_congr_nhds (X : PointVectorField2D) (h : F =ᶠ[𝓝 p] G) :
     X.actionBase F p = X.actionBase G p := by simp only [actionBase_def, h.fderiv_eq]
+
 lemma actionBase_add_right (X : PointVectorField2D) (hF : DifferentiableAt ℝ F p)
     (hG : DifferentiableAt ℝ G p) :
     X.actionBase (fun q ↦ F q + G q) p = X.actionBase F p + X.actionBase G p := by
   rw [actionBase_def, fderiv_fun_add hF hG, add_apply]; rfl
+
 lemma actionBase_sub_right (X : PointVectorField2D) (hF : DifferentiableAt ℝ F p)
     (hG : DifferentiableAt ℝ G p) :
     X.actionBase (fun q ↦ F q - G q) p = X.actionBase F p - X.actionBase G p := by
   rw [actionBase_def, fderiv_fun_sub hF hG, sub_apply]; rfl
+
 lemma actionBase_mul_right (X : PointVectorField2D) (hF : DifferentiableAt ℝ F p)
     (hG : DifferentiableAt ℝ G p) :
     X.actionBase (fun q ↦ F q * G q) p = X.actionBase F p * G p + F p * X.actionBase G p := by
@@ -468,16 +568,21 @@ lemma actionBase_mul_right (X : PointVectorField2D) (hF : DifferentiableAt ℝ F
 
 lemma actionBase_transX (hF : DifferentiableAt ℝ F p) : transX.actionBase F p = partialX F p := by
   rw [actionBase_eq_coord_sum transX hF, transX_xi, transX_eta, transX_phi]; ring
+
 lemma actionBase_transT (hF : DifferentiableAt ℝ F p) : transT.actionBase F p = partialT F p := by
   rw [actionBase_eq_coord_sum transT hF, transT_xi, transT_eta, transT_phi]; ring
+
 lemma actionBase_transU (hF : DifferentiableAt ℝ F p) : transU.actionBase F p = partialU F p := by
   rw [actionBase_eq_coord_sum transU hF, transU_xi, transU_eta, transU_phi]; ring
+
 lemma actionBase_scaleX (hF : DifferentiableAt ℝ F p) :
     scaleX.actionBase F p = p.1 * partialX F p := by
   rw [actionBase_eq_coord_sum scaleX hF, scaleX_xi, scaleX_eta, scaleX_phi]; ring
+
 lemma actionBase_scaleT (hF : DifferentiableAt ℝ F p) :
     scaleT.actionBase F p = p.2.1 * partialT F p := by
   rw [actionBase_eq_coord_sum scaleT hF, scaleT_xi, scaleT_eta, scaleT_phi]; ring
+
 lemma actionBase_scaleU (hF : DifferentiableAt ℝ F p) :
     scaleU.actionBase F p = p.2.2 * partialU F p := by
   rw [actionBase_eq_coord_sum scaleU hF, scaleU_xi, scaleU_eta, scaleU_phi]; ring
@@ -491,31 +596,40 @@ noncomputable def lieBracket (X Y : PointVectorField2D) : PointVectorField2D whe
 section LieSimp
 variable (c : ℝ) (X Y : PointVectorField2D) (p : ℝ × ℝ × ℝ)
 lemma lieBracket_xi : (X.lieBracket Y).xi p = X.actionBase Y.xi p - Y.actionBase X.xi p := by rfl
+
 lemma lieBracket_eta :
     (X.lieBracket Y).eta p = X.actionBase Y.eta p - Y.actionBase X.eta p := by rfl
+
 lemma lieBracket_phi :
     (X.lieBracket Y).phi p = X.actionBase Y.phi p - Y.actionBase X.phi p := by rfl
 attribute [simp] lieBracket_xi lieBracket_eta lieBracket_phi
 
 /-- Skew-symmetry of the Lie bracket: `[X, Y] = -[Y, X]`. -/
 theorem lieBracket_skew : X.lieBracket Y = -(Y.lieBracket X) := by ext p <;> simp [neg_sub]
+
 lemma lieBracket_self : X.lieBracket X = 0 := by ext p <;> simp
+
 lemma lieBracket_zero_left : (0 : PointVectorField2D).lieBracket Y = 0 := by
   have h1 : (0 : PointVectorField2D).xi = 0 := funext zero_xi
   have h2 : (0 : PointVectorField2D).eta = 0 := funext zero_eta
   have h3 : (0 : PointVectorField2D).phi = 0 := funext zero_phi
   ext p <;> simp [h1, h2, h3]
+
 lemma lieBracket_zero_right : X.lieBracket 0 = 0 := by
   rw [lieBracket_skew, lieBracket_zero_left, neg_zero]
+
 lemma lieBracket_smul_left : (c • X).lieBracket Y = c • (X.lieBracket Y) := by
   have h1 : (c • X).xi = fun q ↦ c * X.xi q := funext (smul_xi c X)
   have h2 : (c • X).eta = fun q ↦ c * X.eta q := funext (smul_eta c X)
   have h3 : (c • X).phi = fun q ↦ c * X.phi q := funext (smul_phi c X)
   ext p <;> simp [h1, h2, h3, mul_sub]
+
 lemma lieBracket_smul_right : X.lieBracket (c • Y) = c • (X.lieBracket Y) := by
   rw [lieBracket_skew, lieBracket_smul_left, ← smul_neg, ← lieBracket_skew]
+
 lemma lieBracket_neg_left : (-X).lieBracket Y = -(X.lieBracket Y) := by
   rw [← neg_one_smul ℝ X, lieBracket_smul_left, neg_one_smul]
+
 lemma lieBracket_neg_right : X.lieBracket (-Y) = -(X.lieBracket Y) := by
   rw [← neg_one_smul ℝ Y, lieBracket_smul_right, neg_one_smul]
 attribute [simp] lieBracket_self lieBracket_zero_left lieBracket_zero_right
@@ -551,12 +665,14 @@ lemma lieBracket_xi_eq_coord_sum
       (X.xi p * partialX Y.xi p + X.eta p * partialT Y.xi p + X.phi p * partialU Y.xi p) -
       (Y.xi p * partialX X.xi p + Y.eta p * partialT X.xi p + Y.phi p * partialU X.xi p) := by
   rw [lieBracket_xi, actionBase_eq_coord_sum X hY, actionBase_eq_coord_sum Y hX]
+
 lemma lieBracket_eta_eq_coord_sum
     (hX : DifferentiableAt ℝ X.eta p) (hY : DifferentiableAt ℝ Y.eta p) :
     (X.lieBracket Y).eta p =
       (X.xi p * partialX Y.eta p + X.eta p * partialT Y.eta p + X.phi p * partialU Y.eta p) -
       (Y.xi p * partialX X.eta p + Y.eta p * partialT X.eta p + Y.phi p * partialU X.eta p) := by
   rw [lieBracket_eta, actionBase_eq_coord_sum X hY, actionBase_eq_coord_sum Y hX]
+
 lemma lieBracket_phi_eq_coord_sum
     (hX : DifferentiableAt ℝ X.phi p) (hY : DifferentiableAt ℝ Y.phi p) :
     (X.lieBracket Y).phi p =
@@ -649,12 +765,16 @@ lemma isInfinitesimalFlowAt_iff (X : PointVectorField2D) (Φ : ℝ → ℝ × �
 section Flow
 variable {X : PointVectorField2D} {Φ : ℝ → ℝ × ℝ × ℝ → ℝ × ℝ × ℝ} {p : ℝ × ℝ × ℝ}
 lemma IsInfinitesimalFlowAt.map_zero (hΦ : X.IsInfinitesimalFlowAt Φ p) : Φ 0 p = p := hΦ.1
+
 lemma IsInfinitesimalFlowAt.hasDerivAt (hΦ : X.IsInfinitesimalFlowAt Φ p) :
     HasDerivAt (fun ε ↦ Φ ε p) (X.xi p, X.eta p, X.phi p) 0 := hΦ.2
+
 lemma IsInfinitesimalFlowAt.hasDerivAt_fst (hΦ : X.IsInfinitesimalFlowAt Φ p) :
     HasDerivAt (fun ε ↦ (Φ ε p).1) (X.xi p) 0 := hΦ.2.fst
+
 lemma IsInfinitesimalFlowAt.hasDerivAt_snd_fst (hΦ : X.IsInfinitesimalFlowAt Φ p) :
     HasDerivAt (fun ε ↦ (Φ ε p).2.1) (X.eta p) 0 := hΦ.2.snd.fst
+
 lemma IsInfinitesimalFlowAt.hasDerivAt_snd_snd (hΦ : X.IsInfinitesimalFlowAt Φ p) :
     HasDerivAt (fun ε ↦ (Φ ε p).2.2) (X.phi p) 0 := hΦ.2.snd.snd
 
@@ -717,28 +837,37 @@ section InvariantFunc
 variable {X : PointVectorField2D} {U V : Set (ℝ × ℝ × ℝ)} {F G : ℝ × ℝ × ℝ → ℝ}
 lemma IsInvariantFuncOn.eq_zero (hF : X.IsInvariantFuncOn U F) {p : ℝ × ℝ × ℝ} (hp : p ∈ U) :
     X.actionBase F p = 0 := hF p hp
+
 lemma IsInvariantFuncOn.mono (hF : X.IsInvariantFuncOn U F) (hVU : V ⊆ U) :
     X.IsInvariantFuncOn V F := fun p hp ↦ hF p (hVU hp)
+
 lemma isInvariantFuncOn_zero (X : PointVectorField2D) (U : Set (ℝ × ℝ × ℝ)) :
     X.IsInvariantFuncOn U (0 : ℝ × ℝ × ℝ → ℝ) := fun _ _ ↦ by simp
+
 lemma isInvariantFuncOn_const (X : PointVectorField2D) (U : Set (ℝ × ℝ × ℝ)) (c : ℝ) :
     X.IsInvariantFuncOn U (fun _ ↦ c) := fun _ _ ↦ by simp
+
 lemma IsInvariantFuncOn.neg (hF : X.IsInvariantFuncOn U F) :
     X.IsInvariantFuncOn U (fun q ↦ -F q) := fun p hp ↦ by simp [hF p hp]
+
 lemma IsInvariantFuncOn.smul (hF : X.IsInvariantFuncOn U F) (c : ℝ) :
     X.IsInvariantFuncOn U (fun q ↦ c * F q) := fun p hp ↦ by simp [hF p hp]
+
 lemma IsInvariantFuncOn.add (hF : X.IsInvariantFuncOn U F) (hG : X.IsInvariantFuncOn U G)
     (hFd : ∀ p ∈ U, DifferentiableAt ℝ F p) (hGd : ∀ p ∈ U, DifferentiableAt ℝ G p) :
     X.IsInvariantFuncOn U (fun q ↦ F q + G q) := fun p hp ↦ by
   rw [actionBase_add_right X (hFd p hp) (hGd p hp), hF p hp, hG p hp, add_zero]
+
 lemma IsInvariantFuncOn.sub (hF : X.IsInvariantFuncOn U F) (hG : X.IsInvariantFuncOn U G)
     (hFd : ∀ p ∈ U, DifferentiableAt ℝ F p) (hGd : ∀ p ∈ U, DifferentiableAt ℝ G p) :
     X.IsInvariantFuncOn U (fun q ↦ F q - G q) := fun p hp ↦ by
   rw [actionBase_sub_right X (hFd p hp) (hGd p hp), hF p hp, hG p hp, sub_zero]
+
 lemma IsInvariantFuncOn.mul (hF : X.IsInvariantFuncOn U F) (hG : X.IsInvariantFuncOn U G)
     (hFd : ∀ p ∈ U, DifferentiableAt ℝ F p) (hGd : ∀ p ∈ U, DifferentiableAt ℝ G p) :
     X.IsInvariantFuncOn U (fun q ↦ F q * G q) := fun p hp ↦ by
   rw [actionBase_mul_right X (hFd p hp) (hGd p hp), hF p hp, hG p hp]; ring
+
 lemma IsInvariantFuncOn.comp (hF : X.IsInvariantFuncOn U F)
     (hFd : ∀ p ∈ U, DifferentiableAt ℝ F p) {W : ℝ → ℝ}
     (hW : ∀ p ∈ U, DifferentiableAt ℝ W (F p)) :

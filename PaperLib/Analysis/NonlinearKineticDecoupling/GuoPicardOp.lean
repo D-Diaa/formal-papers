@@ -10,9 +10,15 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoPicardEst
 /-!
 # Picard Operator Bounds in Weighted Phase-Space Norms
 
-Establishes Duhamel weighted $H^m$ bounds, `guoLinearK` weighted $\nu^{-1} L^2$ bounds with
-small parameter $\varepsilon$ via velocity-derivative scaling $w$, and $H^N$ ($N \ge d + 2$) / tame
-weighted $\nu^{-1} L^2$ bounds for $\Gamma^{\theta_R}$.
+Establishes Duhamel weighted $H^m$ bounds and `guoLinearK` weighted $\nu^{-1} L^2$ bounds with
+small parameter $\varepsilon$ via velocity-derivative scaling $w$.
+
+## Main results
+
+* `MeasureTheory.exists_duhamel_wPhase_est`: weighted $H^m$ phase-space bound for the Duhamel
+  operator.
+* `MeasureTheory.exists_guoLinearK_wPhaseNuInv_est`: weighted $\nu^{-1} L^2$ phase-space bound for
+  `guoLinearK` with small parameter $\varepsilon$ via velocity-derivative scaling $w$.
 -/
 
 @[expose] public section

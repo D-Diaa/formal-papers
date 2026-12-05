@@ -677,8 +677,11 @@ theorem corrFactor2_def (ρ : ℝ) :
   rfl
 
 @[simp, grind =] theorem corrFactor2_apply_00 (ρ : ℝ) : corrFactor2 ρ 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem corrFactor2_apply_01 (ρ : ℝ) : corrFactor2 ρ 0 1 = ρ := by rfl
+
 @[simp, grind =] theorem corrFactor2_apply_10 (ρ : ℝ) : corrFactor2 ρ 1 0 = 0 := by rfl
+
 @[simp, grind =] theorem corrFactor2_apply_11 (ρ : ℝ) :
     corrFactor2 ρ 1 1 = Real.sqrt (1 - ρ ^ 2) := by
   rfl
@@ -698,10 +701,13 @@ theorem corrInvFactor2_def (ρ : ℝ) :
   rfl
 
 @[simp, grind =] theorem corrInvFactor2_apply_00 (ρ : ℝ) : corrInvFactor2 ρ 0 0 = 1 := by rfl
+
 @[simp, grind =] theorem corrInvFactor2_apply_01 (ρ : ℝ) : corrInvFactor2 ρ 0 1 = 0 := by rfl
+
 @[simp, grind =] theorem corrInvFactor2_apply_10 (ρ : ℝ) :
     corrInvFactor2 ρ 1 0 = -ρ / Real.sqrt (1 - ρ ^ 2) := by
   rfl
+
 @[simp, grind =] theorem corrInvFactor2_apply_11 (ρ : ℝ) :
     corrInvFactor2 ρ 1 1 = 1 / Real.sqrt (1 - ρ ^ 2) := by
   rfl

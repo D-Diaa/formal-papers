@@ -52,45 +52,59 @@ private def perm5 (f g : Fin 5 → Fin 5) (hl : ∀ i, g (f i) = i) (hr : ∀ i,
 /-- Canonical $5$-cycle `(0 1 2 3 4)` in $S_5$. -/
 public def s5Cycle : Equiv.Perm (Fin 5) := perm5 (vec5 1 2 3 4 0) (vec5 4 0 1 2 3)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- `s5Cycle` is non-identity in $S_5$. -/
 public lemma s5Cycle_ne_one : s5Cycle ≠ 1 := fun h ↦
   absurd (congrArg (fun p : Equiv.Perm (Fin 5) ↦ p 0) h) (by change (1 : Fin 5) ≠ 0; decide)
+
 /-- First commutator witness $5$-cycle in $S_5$ (`0 ↦ 2 ↦ 1 ↦ 4 ↦ 3 ↦ 0`). -/
 public def s5CommA : Equiv.Perm (Fin 5) := perm5 (vec5 2 4 1 0 3) (vec5 3 2 0 4 1)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Second commutator witness $5$-cycle in $S_5$ (`0 ↦ 1 ↦ 4 ↦ 2 ↦ 3 ↦ 0`). -/
 public def s5CommB : Equiv.Perm (Fin 5) := perm5 (vec5 1 4 3 0 2) (vec5 3 0 4 2 1)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugator in $S_5$ sending `s5Cycle` to `s5CommA`. -/
 public def s5CommConjA : Equiv.Perm (Fin 5) := perm5 (vec5 0 2 1 4 3) (vec5 0 2 1 4 3)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugator in $S_5$ sending `s5Cycle` to `s5CommB`. -/
 public def s5CommConjB : Equiv.Perm (Fin 5) := perm5 (vec5 0 1 4 2 3) (vec5 0 1 3 4 2)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugator in $S_5$ sending `s5Cycle` to `s5CommA⁻¹`. -/
 public def s5CommConjAInv : Equiv.Perm (Fin 5) := perm5 (vec5 0 3 4 1 2) (vec5 0 3 4 1 2)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugator in $S_5$ sending `s5Cycle` to `s5CommB⁻¹`. -/
 public def s5CommConjBInv : Equiv.Perm (Fin 5) := perm5 (vec5 0 3 2 4 1) (vec5 0 4 2 1 3)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugator in $S_5$ sending `s5Cycle⁻¹` to `s5Cycle`. -/
 public def s5InvConj : Equiv.Perm (Fin 5) := perm5 (vec5 0 4 3 2 1) (vec5 0 4 3 2 1)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Explicit commutator identity `s5CommA * s5CommB * s5CommA⁻¹ * s5CommB⁻¹ = s5Cycle`. -/
 public lemma s5CommA_mul_s5CommB_comm : s5CommA * s5CommB * s5CommA⁻¹ * s5CommB⁻¹ = s5Cycle :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugating `s5Cycle` by `s5CommConjA` yields `s5CommA`. -/
 public lemma s5CommConjA_conj : s5CommConjA * s5Cycle * s5CommConjA⁻¹ = s5CommA :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugating `s5Cycle` by `s5CommConjB` yields `s5CommB`. -/
 public lemma s5CommConjB_conj : s5CommConjB * s5Cycle * s5CommConjB⁻¹ = s5CommB :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugating `s5Cycle` by `s5CommConjAInv` yields `s5CommA⁻¹`. -/
 public lemma s5CommConjAInv_conj : s5CommConjAInv * s5Cycle * s5CommConjAInv⁻¹ = s5CommA⁻¹ :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugating `s5Cycle` by `s5CommConjBInv` yields `s5CommB⁻¹`. -/
 public lemma s5CommConjBInv_conj : s5CommConjBInv * s5Cycle * s5CommConjBInv⁻¹ = s5CommB⁻¹ :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
+
 /-- Conjugating `s5Cycle⁻¹` by `s5InvConj` yields `s5Cycle`. -/
 public lemma s5InvConj_conj : s5InvConj * s5Cycle⁻¹ * s5InvConj⁻¹ = s5Cycle :=
   Equiv.ext (forall_fin5 rfl rfl rfl rfl rfl)
@@ -158,8 +172,10 @@ private lemma natToS5_s5ToNat (g : Equiv.Perm (Fin 5)) : natToS5 (s5ToNat g) = g
 
 /-- Explicit $8$-bit binary encoding of a permutation in $S_5$. -/
 def s5ToBits (g : Equiv.Perm (Fin 5)) : Fin 8 → Bool := fun i ↦ (s5ToNat g).testBit i.val
+
 /-- Decodes an $8$-bit word into a permutation in $S_5$. -/
 def bitsToS5 (b : Fin 8 → Bool) : Equiv.Perm (Fin 5) := natToS5 (bitsToNat b)
+
 /-- `bitsToS5` is a left inverse to `s5ToBits` on every permutation in $S_5$. -/
 @[simp, grind =] lemma bitsToS5_s5ToBits (g : Equiv.Perm (Fin 5)) :
     bitsToS5 (s5ToBits g) = g := by
@@ -204,16 +220,22 @@ with `s5Cycle`. -/
 
 private def s5Cycle3 : Equiv.Perm (Fin 5) := perm5 (vec5 1 2 0 3 4) (vec5 2 0 1 3 4)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5DoubleTrans : Equiv.Perm (Fin 5) := perm5 (vec5 1 0 3 2 4) (vec5 1 0 3 2 4)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5Swap01 : Equiv.Perm (Fin 5) := perm5 (vec5 1 0 2 3 4) (vec5 1 0 2 3 4)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5C3A : Equiv.Perm (Fin 5) := perm5 (vec5 0 2 1 4 3) (vec5 0 2 1 4 3)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5C3B : Equiv.Perm (Fin 5) := perm5 (vec5 1 0 2 4 3) (vec5 1 0 2 4 3)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5DtA : Equiv.Perm (Fin 5) := perm5 (vec5 0 2 3 1 4) (vec5 0 3 1 2 4)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
+
 private def s5DtB : Equiv.Perm (Fin 5) := perm5 (vec5 2 0 1 3 4) (vec5 1 2 0 3 4)
   (forall_fin5 rfl rfl rfl rfl rfl) (forall_fin5 rfl rfl rfl rfl rfl)
 
@@ -235,7 +257,9 @@ private lemma s5Swap01_mul_not_mem_a5 (g : Equiv.Perm (Fin 5))
   decide
 
 private abbrev Tup5 := Fin 5 × Fin 5 × Fin 5 × Fin 5 × Fin 5
+
 private def tup5Fn (t : Tup5) : Fin 5 → Fin 5 := vec5 t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2
+
 private def s5Conjs : List (Tup5 × Tup5) := [
   ((0, 1, 2, 3, 4), (0, 1, 2, 3, 4)), ((2, 3, 4, 0, 1), (3, 4, 0, 1, 2)),
   ((2, 4, 3, 0, 1), (3, 4, 0, 2, 1)), ((1, 2, 3, 4, 0), (4, 0, 1, 2, 3)),
@@ -256,6 +280,7 @@ private def s5Conjs : List (Tup5 × Tup5) := [
   ((0, 4, 2, 1, 3), (0, 3, 2, 4, 1)), ((0, 4, 3, 1, 2), (0, 3, 4, 2, 1)),
   ((0, 4, 1, 3, 2), (0, 2, 4, 3, 1))
 ]
+
 private def a5Table : List (Tup5 × ℕ × Fin 4) := [
   ((0, 1, 2, 3, 4), 0, 0), ((0, 1, 3, 4, 2), 1, 1),
   ((0, 1, 4, 2, 3), 2, 1), ((0, 2, 1, 4, 3), 3, 2),
@@ -321,7 +346,9 @@ private def allTuplesCovered : Bool :=
     (a5Table.any fun e ↦ e.1 == t) || (a5Table.any fun e ↦ swap01Tup e.1 == t)
 
 private lemma conjCheck_true : conjCheck = true := by decide
+
 private lemma a5TableCheck_true : a5TableCheck = true := by decide
+
 private lemma allTuplesCovered_true : allTuplesCovered = true := by decide
 
 private lemma perm_mem_allPermTuples (h : Equiv.Perm (Fin 5)) :
@@ -598,6 +625,7 @@ theorem barrington_inNC1_implies_tc0_of_s5IterProdInTC0 (hs5 : InTC0 s5IterProdL
 /-- If `s5IterProdLang` lies in $\mathrm{TC}^0$, then $\mathrm{TC}^0 = \mathrm{NC}^1$. -/
 theorem tc0EqNC1_of_s5IterProd_inTC0 (hs5 : InTC0 s5IterProdLang) : TC0EqNC1 :=
   tc0EqNC1_iff_inTC0_of_inNC1.mpr (barrington_inNC1_implies_tc0_of_s5IterProdInTC0 hs5)
+
 /-- If $\mathrm{TC}^0 \ne \mathrm{NC}^1$, then `s5IterProdLang` cannot lie in $\mathrm{TC}^0$. -/
 theorem not_inTC0_s5IterProd_of_tc0NeNC1 (hne : TC0NeNC1) : ¬ InTC0 s5IterProdLang :=
   fun h ↦ (tc0NeNC1_iff.mp hne) (tc0EqNC1_of_s5IterProd_inTC0 h)

@@ -881,6 +881,7 @@ private noncomputable def besselZeroSeq (ν : ℝ) : ℕ → ℝ
   | k + 1 => sInf {x : ℝ | besselZeroSeq ν k < x ∧ Real.besselJ ν x = 0}
 
 private lemma besselZeroSeq_zero (ν : ℝ) : besselZeroSeq ν 0 = 0 := rfl
+
 private lemma besselZeroSeq_succ (ν : ℝ) (k : ℕ) :
     besselZeroSeq ν (k + 1) = sInf {x : ℝ | besselZeroSeq ν k < x ∧ Real.besselJ ν x = 0} := rfl
 

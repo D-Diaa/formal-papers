@@ -79,8 +79,11 @@ def toOptionBool : Kleene3 → Option Bool
 lemma toOptionBool_def (x : Kleene3) :
     x.toOptionBool =
       match x with | trueVal => some true | undef => none | falseVal => some false := rfl
+
 @[simp, grind =] theorem toOptionBool_trueVal : trueVal.toOptionBool = some true := rfl
+
 @[simp, grind =] theorem toOptionBool_undef : undef.toOptionBool = none := rfl
+
 @[simp, grind =] theorem toOptionBool_falseVal : falseVal.toOptionBool = some false := rfl
 
 /-- Inverse of `Kleene3.toOptionBool`, mapping `some true ↦ trueVal`, `none ↦ undef`, and
@@ -93,18 +96,26 @@ def ofOptionBool : Option Bool → Kleene3
 lemma ofOptionBool_def (o : Option Bool) :
     ofOptionBool o =
       match o with | some true => trueVal | none => undef | some false => falseVal := rfl
+
 @[simp, grind =] theorem ofOptionBool_some_true : ofOptionBool (some true) = trueVal := rfl
+
 @[simp, grind =] theorem ofOptionBool_none : ofOptionBool none = undef := rfl
+
 @[simp, grind =] theorem ofOptionBool_some_false : ofOptionBool (some false) = falseVal := rfl
+
 @[simp, grind =] theorem ofOptionBool_toOptionBool (x : Kleene3) :
     ofOptionBool x.toOptionBool = x := by cases x <;> rfl
+
 @[simp, grind =] theorem toOptionBool_ofOptionBool (o : Option Bool) :
     (ofOptionBool o).toOptionBool = o := by
   cases o with | none => rfl | some b => cases b <;> rfl
+
 @[simp, grind =] theorem toOptionBool_eq_some_true_iff {x : Kleene3} :
     x.toOptionBool = some true ↔ x = trueVal := by cases x <;> simp
+
 @[simp, grind =] theorem toOptionBool_eq_none_iff {x : Kleene3} :
     x.toOptionBool = none ↔ x = undef := by cases x <;> simp
+
 @[simp, grind =] theorem toOptionBool_eq_some_false_iff {x : Kleene3} :
     x.toOptionBool = some false ↔ x = falseVal := by cases x <;> simp
 
@@ -118,8 +129,10 @@ def equivOptionBool : Kleene3 ≃ Option Bool where
 lemma equivOptionBool_def :
     equivOptionBool =
       ⟨toOptionBool, ofOptionBool, ofOptionBool_toOptionBool, toOptionBool_ofOptionBool⟩ := rfl
+
 @[simp, grind =] theorem equivOptionBool_apply (x : Kleene3) :
     equivOptionBool x = x.toOptionBool := rfl
+
 @[simp, grind =] theorem equivOptionBool_symm_apply (o : Option Bool) :
     equivOptionBool.symm o = ofOptionBool o := rfl
 
@@ -139,8 +152,11 @@ def wkNeg : Kleene3 → Kleene3
 
 lemma wkNeg_def (x : Kleene3) :
     wkNeg x = match x with | trueVal => falseVal | undef => undef | falseVal => trueVal := rfl
+
 @[simp, grind =] theorem wkNeg_trueVal : wkNeg trueVal = falseVal := rfl
+
 @[simp, grind =] theorem wkNeg_undef : wkNeg undef = undef := rfl
+
 @[simp, grind =] theorem wkNeg_falseVal : wkNeg falseVal = trueVal := rfl
 
 /-- Weak Kleene conjunction on `Kleene3`: `undef` is absorbing, `trueVal` is the identity, and
@@ -154,11 +170,15 @@ def wkAnd : Kleene3 → Kleene3 → Kleene3
 lemma wkAnd_def (x y : Kleene3) :
     wkAnd x y = match x, y with
       | undef, _ | _, undef => undef | trueVal, trueVal => trueVal | _, _ => falseVal := rfl
+
 @[simp, grind =] theorem wkAnd_undef_left (x : Kleene3) : wkAnd undef x = undef := rfl
+
 @[simp, grind =] theorem wkAnd_undef_right (x : Kleene3) : wkAnd x undef = undef := by
   cases x <;> rfl
+
 @[simp, grind =] theorem wkAnd_trueVal_left (x : Kleene3) : wkAnd trueVal x = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem wkAnd_trueVal_right (x : Kleene3) : wkAnd x trueVal = x := by
   cases x <;> rfl
 
@@ -176,11 +196,15 @@ def wkOr : Kleene3 → Kleene3 → Kleene3
 lemma wkOr_def (x y : Kleene3) :
     wkOr x y = match x, y with
       | undef, _ | _, undef => undef | falseVal, falseVal => falseVal | _, _ => trueVal := rfl
+
 @[simp, grind =] theorem wkOr_undef_left (x : Kleene3) : wkOr undef x = undef := rfl
+
 @[simp, grind =] theorem wkOr_undef_right (x : Kleene3) : wkOr x undef = undef := by
   cases x <;> rfl
+
 @[simp, grind =] theorem wkOr_falseVal_left (x : Kleene3) : wkOr falseVal x = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem wkOr_falseVal_right (x : Kleene3) : wkOr x falseVal = x := by
   cases x <;> rfl
 
@@ -336,13 +360,18 @@ def skAnd : Kleene3 → Kleene3 → Kleene3
 lemma skAnd_def (x y : Kleene3) :
     skAnd x y = match x, y with
       | falseVal, _ | _, falseVal => falseVal | trueVal, trueVal => trueVal | _, _ => undef := rfl
+
 @[simp, grind =] theorem skAnd_falseVal_left (x : Kleene3) : skAnd falseVal x = falseVal := rfl
+
 @[simp, grind =] theorem skAnd_falseVal_right (x : Kleene3) : skAnd x falseVal = falseVal := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skAnd_trueVal_left (x : Kleene3) : skAnd trueVal x = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skAnd_trueVal_right (x : Kleene3) : skAnd x trueVal = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skAnd_idem (x : Kleene3) : skAnd x x = x := by cases x <;> rfl
 
 /-- Strong Kleene disjunction on `Kleene3`: `trueVal` is absorbing and `falseVal` is neutral. -/
@@ -355,13 +384,18 @@ def skOr : Kleene3 → Kleene3 → Kleene3
 lemma skOr_def (x y : Kleene3) :
     skOr x y = match x, y with
       | trueVal, _ | _, trueVal => trueVal | falseVal, falseVal => falseVal | _, _ => undef := rfl
+
 @[simp, grind =] theorem skOr_trueVal_left (x : Kleene3) : skOr trueVal x = trueVal := rfl
+
 @[simp, grind =] theorem skOr_trueVal_right (x : Kleene3) : skOr x trueVal = trueVal := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skOr_falseVal_left (x : Kleene3) : skOr falseVal x = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skOr_falseVal_right (x : Kleene3) : skOr x falseVal = x := by
   cases x <;> rfl
+
 @[simp, grind =] theorem skOr_idem (x : Kleene3) : skOr x x = x := by cases x <;> rfl
 
 /-- Concrete separation between Weak Kleene and Strong Kleene conjunction at `(falseVal, undef)`. -/
@@ -385,7 +419,9 @@ the definedness second coordinate. -/
 def fourNeg (p : Bool × Bool) : Bool × Bool := (!p.1, p.2)
 
 lemma fourNeg_def (p : Bool × Bool) : fourNeg p = (!p.1, p.2) := rfl
+
 @[simp, grind =] theorem fourNeg_fst (p : Bool × Bool) : (fourNeg p).1 = !p.1 := rfl
+
 @[simp, grind =] theorem fourNeg_snd (p : Bool × Bool) : (fourNeg p).2 = p.2 := rfl
 
 /-- Four-valued conjunction on `Bool × Bool`, taking Boolean conjunction in both the classical
@@ -393,7 +429,9 @@ first coordinate and the false-infectious second coordinate. -/
 def fourAnd (p q : Bool × Bool) : Bool × Bool := (p.1 && q.1, p.2 && q.2)
 
 lemma fourAnd_def (p q : Bool × Bool) : fourAnd p q = (p.1 && q.1, p.2 && q.2) := rfl
+
 @[simp, grind =] theorem fourAnd_fst (p q : Bool × Bool) : (fourAnd p q).1 = (p.1 && q.1) := rfl
+
 @[simp, grind =] theorem fourAnd_snd (p q : Bool × Bool) : (fourAnd p q).2 = (p.2 && q.2) := rfl
 
 /-- Four-valued disjunction on `Bool × Bool`, combining classical disjunction in the first
@@ -401,7 +439,9 @@ coordinate with false-infectious conjunction in the second coordinate. -/
 def fourOr (p q : Bool × Bool) : Bool × Bool := (p.1 || q.1, p.2 && q.2)
 
 lemma fourOr_def (p q : Bool × Bool) : fourOr p q = (p.1 || q.1, p.2 && q.2) := rfl
+
 @[simp, grind =] theorem fourOr_fst (p q : Bool × Bool) : (fourOr p q).1 = (p.1 || q.1) := rfl
+
 @[simp, grind =] theorem fourOr_snd (p q : Bool × Bool) : (fourOr p q).2 = (p.2 && q.2) := rfl
 
 /-- Compression map $f_C : \mathrm{Bool} \times \mathrm{Bool} \to \mathrm{Kleene3}$ sending
@@ -411,9 +451,13 @@ def ofBoolPair (p : Bool × Bool) : Kleene3 :=
 
 lemma ofBoolPair_def (p : Bool × Bool) :
     ofBoolPair p = if p.2 then (if p.1 then trueVal else falseVal) else undef := rfl
+
 @[simp, grind =] theorem ofBoolPair_true_true : ofBoolPair (true, true) = trueVal := rfl
+
 @[simp, grind =] theorem ofBoolPair_false_true : ofBoolPair (false, true) = falseVal := rfl
+
 @[simp, grind =] theorem ofBoolPair_true_false : ofBoolPair (true, false) = undef := rfl
+
 @[simp, grind =] theorem ofBoolPair_false_false : ofBoolPair (false, false) = undef := rfl
 
 /-- `ofBoolPair p = trueVal` if and only if `p = (true, true)`. -/
@@ -441,9 +485,13 @@ def toBoolPair : Kleene3 → Bool × Bool
 lemma toBoolPair_def (x : Kleene3) :
     x.toBoolPair = match x with
       | trueVal => (true, true) | undef => (false, false) | falseVal => (false, true) := rfl
+
 @[simp, grind =] theorem toBoolPair_trueVal : trueVal.toBoolPair = (true, true) := rfl
+
 @[simp, grind =] theorem toBoolPair_undef : undef.toBoolPair = (false, false) := rfl
+
 @[simp, grind =] theorem toBoolPair_falseVal : falseVal.toBoolPair = (false, true) := rfl
+
 @[simp, grind =] theorem ofBoolPair_toBoolPair (x : Kleene3) : ofBoolPair x.toBoolPair = x := by
   cases x <;> rfl
 
@@ -554,11 +602,15 @@ lemma map_def (f : P → Q) (A : WeakKleeneFormula P) :
       | var p => var (f p) | neg B => (B.map f).neg
       | and B C => (B.map f).and (C.map f) | or B C => (B.map f).or (C.map f) := by
   cases A <;> rfl
+
 @[simp, grind =] theorem map_var (f : P → Q) (p : P) : (var p).map f = var (f p) := rfl
+
 @[simp, grind =] theorem map_neg (f : P → Q) (A : WeakKleeneFormula P) :
     A.neg.map f = (A.map f).neg := rfl
+
 @[simp, grind =] theorem map_and (f : P → Q) (A B : WeakKleeneFormula P) :
     (A.and B).map f = (A.map f).and (B.map f) := rfl
+
 @[simp, grind =] theorem map_or (f : P → Q) (A B : WeakKleeneFormula P) :
     (A.or B).map f = (A.map f).or (B.map f) := rfl
 
@@ -580,8 +632,10 @@ def mapEquiv (e : P ≃ Q) : WeakKleeneFormula P ≃ WeakKleeneFormula Q where
 lemma mapEquiv_def (e : P ≃ Q) :
     mapEquiv e = ⟨map e, map e.symm, fun A ↦ by rw [map_comp, e.symm_comp_self, map_id],
       fun B ↦ by rw [map_comp, e.self_comp_symm, map_id]⟩ := rfl
+
 @[simp, grind =] theorem mapEquiv_apply (e : P ≃ Q) (A : WeakKleeneFormula P) :
     mapEquiv e A = A.map e := rfl
+
 @[simp, grind =] theorem mapEquiv_symm_apply (e : P ≃ Q) (B : WeakKleeneFormula Q) :
     (mapEquiv e).symm B = B.map e.symm := rfl
 
@@ -596,12 +650,17 @@ lemma varSet_def (A : WeakKleeneFormula P) :
     A.varSet = match A with
       | var p => {p} | neg B => B.varSet | and B C | or B C => B.varSet ∪ C.varSet := by
   cases A <;> rfl
+
 @[simp, grind =] theorem varSet_var (p : P) : (var p).varSet = {p} := rfl
+
 @[simp, grind =] theorem varSet_neg (A : WeakKleeneFormula P) : A.neg.varSet = A.varSet := rfl
+
 @[simp, grind =] theorem varSet_and (A B : WeakKleeneFormula P) :
     (A.and B).varSet = A.varSet ∪ B.varSet := rfl
+
 @[simp, grind =] theorem varSet_or (A B : WeakKleeneFormula P) :
     (A.or B).varSet = A.varSet ∪ B.varSet := rfl
+
 @[simp, grind =] theorem varSet_map (f : P → Q) (A : WeakKleeneFormula P) :
     (A.map f).varSet = f '' A.varSet := by induction A <;> simp [Set.image_union, *]
 
@@ -631,11 +690,15 @@ lemma eval_def (V : P → Kleene3) (A : WeakKleeneFormula P) :
       | and B C => Kleene3.wkAnd (B.eval V) (C.eval V)
       | or B C => Kleene3.wkOr (B.eval V) (C.eval V) := by
   cases A <;> rfl
+
 @[simp, grind =] theorem eval_var (V : P → Kleene3) (p : P) : (var p).eval V = V p := rfl
+
 @[simp, grind =] theorem eval_neg (V : P → Kleene3) (A : WeakKleeneFormula P) :
     A.neg.eval V = Kleene3.wkNeg (A.eval V) := rfl
+
 @[simp, grind =] theorem eval_and (V : P → Kleene3) (A B : WeakKleeneFormula P) :
     (A.and B).eval V = Kleene3.wkAnd (A.eval V) (B.eval V) := rfl
+
 @[simp, grind =] theorem eval_or (V : P → Kleene3) (A B : WeakKleeneFormula P) :
     (A.or B).eval V = Kleene3.wkOr (A.eval V) (B.eval V) := rfl
 
@@ -774,12 +837,16 @@ lemma evalClassical_def (V₄ : P → Bool × Bool) (A : WeakKleeneFormula P) :
       | and B C => B.evalClassical V₄ && C.evalClassical V₄
       | or B C => B.evalClassical V₄ || C.evalClassical V₄ := by
   cases A <;> rfl
+
 @[simp, grind =] theorem evalClassical_var (V₄ : P → Bool × Bool) (p : P) :
     (var p).evalClassical V₄ = (V₄ p).1 := rfl
+
 @[simp, grind =] theorem evalClassical_neg (V₄ : P → Bool × Bool) (A : WeakKleeneFormula P) :
     A.neg.evalClassical V₄ = !(A.evalClassical V₄) := rfl
+
 @[simp, grind =] theorem evalClassical_and (V₄ : P → Bool × Bool) (A B : WeakKleeneFormula P) :
     (A.and B).evalClassical V₄ = (A.evalClassical V₄ && B.evalClassical V₄) := rfl
+
 @[simp, grind =] theorem evalClassical_or (V₄ : P → Bool × Bool) (A B : WeakKleeneFormula P) :
     (A.or B).evalClassical V₄ = (A.evalClassical V₄ || B.evalClassical V₄) := rfl
 
@@ -796,12 +863,16 @@ lemma evalInfectious_def (V₄ : P → Bool × Bool) (A : WeakKleeneFormula P) :
       | var p => (V₄ p).2 | neg B => B.evalInfectious V₄
       | and B C | or B C => B.evalInfectious V₄ && C.evalInfectious V₄ := by
   cases A <;> rfl
+
 @[simp, grind =] theorem evalInfectious_var (V₄ : P → Bool × Bool) (p : P) :
     (var p).evalInfectious V₄ = (V₄ p).2 := rfl
+
 @[simp, grind =] theorem evalInfectious_neg (V₄ : P → Bool × Bool) (A : WeakKleeneFormula P) :
     A.neg.evalInfectious V₄ = A.evalInfectious V₄ := rfl
+
 @[simp, grind =] theorem evalInfectious_and (V₄ : P → Bool × Bool) (A B : WeakKleeneFormula P) :
     (A.and B).evalInfectious V₄ = (A.evalInfectious V₄ && B.evalInfectious V₄) := rfl
+
 @[simp, grind =] theorem evalInfectious_or (V₄ : P → Bool × Bool) (A B : WeakKleeneFormula P) :
     (A.or B).evalInfectious V₄ = (A.evalInfectious V₄ && B.evalInfectious V₄) := rfl
 

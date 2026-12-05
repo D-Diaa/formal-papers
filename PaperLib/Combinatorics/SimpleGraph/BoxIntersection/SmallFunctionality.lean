@@ -384,10 +384,13 @@ section AntiTwinsAndPendantTwin
 complement each other: every `z ∉ {x, y}` is adjacent to `x` iff it is not adjacent to `y`. -/
 @[expose] def AreAntiTwins {V : Type*} (G : SimpleGraph V) (x y : V) : Prop :=
   ∀ z : V, z ≠ x → z ≠ y → (G.Adj x z ↔ ¬ G.Adj y z)
+
 lemma areAntiTwins_def {V : Type*} (G : SimpleGraph V) (x y : V) :
     AreAntiTwins G x y ↔ ∀ z : V, z ≠ x → z ≠ y → (G.Adj x z ↔ ¬ G.Adj y z) := Iff.rfl
+
 @[grind =] lemma areAntiTwins_iff {V : Type*} {G : SimpleGraph V} {x y : V} :
     AreAntiTwins G x y ↔ ∀ z : V, z ≠ x → z ≠ y → (G.Adj x z ↔ ¬ G.Adj y z) := Iff.rfl
+
 /-- `PaperLib.SimpleGraph.AreAntiTwins` is symmetric. -/
 theorem AreAntiTwins.symm {V : Type*} {G : SimpleGraph V} {x y : V} (h : AreAntiTwins G x y) :
     AreAntiTwins G y x := fun z hzy hzx ↦ iff_not_comm.mp (h z hzx hzy)
@@ -396,10 +399,13 @@ theorem AreAntiTwins.symm {V : Type*} {G : SimpleGraph V} {x y : V} (h : AreAnti
 to both `x` and `y` or to neither. -/
 @[expose] def nonDistinguishingSet {V : Type*} (G : SimpleGraph V) (x y : V) : Set V :=
   {z : V | z ≠ x ∧ z ≠ y ∧ (G.Adj x z ↔ G.Adj y z)}
+
 lemma nonDistinguishingSet_def {V : Type*} (G : SimpleGraph V) (x y : V) :
     nonDistinguishingSet G x y = {z : V | z ≠ x ∧ z ≠ y ∧ (G.Adj x z ↔ G.Adj y z)} := rfl
+
 @[simp, grind =] lemma mem_nonDistinguishingSet {V : Type*} {G : SimpleGraph V} {x y z : V} :
     z ∈ nonDistinguishingSet G x y ↔ z ≠ x ∧ z ≠ y ∧ (G.Adj x z ↔ G.Adj y z) := Iff.rfl
+
 /-- `PaperLib.SimpleGraph.nonDistinguishingSet` is symmetric in `x` and `y`. -/
 theorem nonDistinguishingSet_comm {V : Type*} (G : SimpleGraph V) (x y : V) :
     nonDistinguishingSet G x y = nonDistinguishingSet G y x :=

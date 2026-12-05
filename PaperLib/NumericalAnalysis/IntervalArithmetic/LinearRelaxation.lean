@@ -58,13 +58,19 @@ def mcLowerB (xL xU _yL _yU ζ : ℝ) : ℝ := (1 - ζ) * xL + ζ * xU
 def mcLowerC (xL xU yL yU ζ : ℝ) : ℝ := -((1 - ζ) * (xL * yL) + ζ * (xU * yU))
 
 theorem mcUpperA_def (xL xU yL yU η : ℝ) : mcUpperA xL xU yL yU η = (1 - η) * yU + η * yL := by rfl
+
 theorem mcUpperB_def (xL xU yL yU η : ℝ) : mcUpperB xL xU yL yU η = (1 - η) * xL + η * xU := by rfl
+
 theorem mcUpperC_def (xL xU yL yU η : ℝ) :
     mcUpperC xL xU yL yU η = -((1 - η) * (xL * yU) + η * (xU * yL)) := by rfl
+
 theorem mcLowerA_def (xL xU yL yU ζ : ℝ) : mcLowerA xL xU yL yU ζ = (1 - ζ) * yL + ζ * yU := by rfl
+
 theorem mcLowerB_def (xL xU yL yU ζ : ℝ) : mcLowerB xL xU yL yU ζ = (1 - ζ) * xL + ζ * xU := by rfl
+
 theorem mcLowerC_def (xL xU yL yU ζ : ℝ) :
     mcLowerC xL xU yL yU ζ = -((1 - ζ) * (xL * yL) + ζ * (xU * yU)) := by rfl
+
 /-- Soundness of the parametrized McCormick upper envelope for `x * y` on `[xL, xU] × [yL, yU]`
 with interpolation parameter `0 ≤ η ≤ 1`. -/
 theorem mul_le_mcUpper {xL xU yL yU η x y : ℝ}
@@ -233,14 +239,17 @@ instance instNontrivial : Nontrivial AffineFun :=
 
 /-- Scalar multiple of an affine function. -/
 @[expose, simps] def smul (c : ℝ) (L : AffineFun) : AffineFun := ⟨c * L.slope, c * L.intercept⟩
+
 /-- Convex combination `(1 - α) • L₁ + α • L₂` of two affine functions. -/
 @[expose, simps] def convexComb (α : ℝ) (L₁ L₂ : AffineFun) : AffineFun :=
   ⟨(1 - α) * L₁.slope + α * L₂.slope, (1 - α) * L₁.intercept + α * L₂.intercept⟩
 
 /-- Input-negated affine function `y ↦ L.eval (-y)`. -/
 @[expose, simps] def negInput (L : AffineFun) : AffineFun := ⟨-L.slope, L.intercept⟩
+
 /-- Output-negated affine function `y ↦ -L.eval y`. -/
 @[expose, simps] def negOut (L : AffineFun) : AffineFun := ⟨-L.slope, -L.intercept⟩
+
 /-- Input-and-output-negated affine function `y ↦ -L.eval (-y)`. -/
 @[expose, simps] def negBoth (L : AffineFun) : AffineFun := ⟨L.slope, -L.intercept⟩
 

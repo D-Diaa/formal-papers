@@ -539,14 +539,18 @@ variable {ι κ : Type*} {K : AbstractSimplicialComplex ι} {L : AbstractSimplic
 in `K.oneSkeleton`. -/
 def IsCorner (K : AbstractSimplicialComplex ι) (u v w : ι) : Prop :=
   u ≠ w ∧ K.oneSkeleton.Adj v u ∧ K.oneSkeleton.Adj v w
+
 theorem isCorner_def (K : AbstractSimplicialComplex ι) (u v w : ι) :
     K.IsCorner u v w ↔ u ≠ w ∧ K.oneSkeleton.Adj v u ∧ K.oneSkeleton.Adj v w := by rfl
+
 @[simp, grind =]
 theorem isCorner_iff {u v w : ι} :
     K.IsCorner u v w ↔ u ≠ w ∧ K.oneSkeleton.Adj v u ∧ K.oneSkeleton.Adj v w := by rfl
+
 theorem isCorner_comm {u v w : ι} : K.IsCorner u v w ↔ K.IsCorner w v u := by
   rw [isCorner_iff, isCorner_iff]
   exact ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1.symm, h3, h2⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨h1.symm, h3, h2⟩⟩
+
 theorem isCorner_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v w : ι) : L.IsCorner (e u) (e v) (e w) ↔ K.IsCorner u v w := by
@@ -557,11 +561,14 @@ theorem isCorner_iff_of_simplicialEquiv
 `{u, v}` in `K.oneSkeleton` with `v` a boundary vertex. -/
 def IsTruncatedCorner (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex v
+
 theorem isTruncatedCorner_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.IsTruncatedCorner u v ↔ K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex v := by rfl
+
 @[simp, grind =]
 theorem isTruncatedCorner_iff {u v : ι} :
     K.IsTruncatedCorner u v ↔ K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex v := by rfl
+
 theorem isTruncatedCorner_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.IsTruncatedCorner (e u) (e v) ↔ K.IsTruncatedCorner u v := by
@@ -579,6 +586,7 @@ def IsLinkArc (L : PreAbstractSimplicialComplex ι) (u w : ι) (E₁ : Set (Fins
     L₁.vertices ∩ L₂.vertices = {u, w} ∧ E₁ = {e ∈ L₁.faces | e.card = 2} ∧
     {e ∈ L.faces | e.card = 2} = {e ∈ L₁.faces | e.card = 2} ∪ {e ∈ L₂.faces | e.card = 2} ∧
     Disjoint {e ∈ L₁.faces | e.card = 2} {e ∈ L₂.faces | e.card = 2}
+
 theorem isLinkArc_def (L : PreAbstractSimplicialComplex ι) (u w : ι) (E₁ : Set (Finset ι)) :
     IsLinkArc L u w E₁ ↔ L.IsLinkCycle ∧ u ≠ w ∧
       ∃ L₁ L₂ : PreAbstractSimplicialComplex ι, L₁.IsLinkPath ∧ L₂.IsLinkPath ∧
@@ -587,6 +595,7 @@ theorem isLinkArc_def (L : PreAbstractSimplicialComplex ι) (u w : ι) (E₁ : S
         L₁.vertices ∩ L₂.vertices = {u, w} ∧ E₁ = {e ∈ L₁.faces | e.card = 2} ∧
         {e ∈ L.faces | e.card = 2} = {e ∈ L₁.faces | e.card = 2} ∪ {e ∈ L₂.faces | e.card = 2} ∧
         Disjoint {e ∈ L₁.faces | e.card = 2} {e ∈ L₂.faces | e.card = 2} := by rfl
+
 @[simp, grind =]
 theorem isLinkArc_iff {L : PreAbstractSimplicialComplex ι} {u w : ι} {E₁ : Set (Finset ι)} :
     IsLinkArc L u w E₁ ↔ L.IsLinkCycle ∧ u ≠ w ∧
@@ -627,6 +636,7 @@ def IsTruncatedLinkSplit (L : PreAbstractSimplicialComplex ι) (u : ι) (E₁ : 
         L₁.vertices ∩ L₂.vertices = {u} ∧ E₁ = {e ∈ L₁.faces | e.card = 2} ∧
         {e ∈ L.faces | e.card = 2} = {e ∈ L₁.faces | e.card = 2} ∪ {e ∈ L₂.faces | e.card = 2} ∧
         Disjoint {e ∈ L₁.faces | e.card = 2} {e ∈ L₂.faces | e.card = 2})
+
 theorem isTruncatedLinkSplit_def (L : PreAbstractSimplicialComplex ι) (u : ι)
     (E₁ : Set (Finset ι)) :
     IsTruncatedLinkSplit L u E₁ ↔ L.IsLinkPath ∧ u ∈ L.vertices ∧
@@ -638,6 +648,7 @@ theorem isTruncatedLinkSplit_def (L : PreAbstractSimplicialComplex ι) (u : ι)
           L₁.vertices ∩ L₂.vertices = {u} ∧ E₁ = {e ∈ L₁.faces | e.card = 2} ∧
           {e ∈ L.faces | e.card = 2} = {e ∈ L₁.faces | e.card = 2} ∪ {e ∈ L₂.faces | e.card = 2} ∧
           Disjoint {e ∈ L₁.faces | e.card = 2} {e ∈ L₂.faces | e.card = 2}) := by rfl
+
 @[simp, grind =]
 theorem isTruncatedLinkSplit_iff {L : PreAbstractSimplicialComplex ι} {u : ι}
     {E₁ : Set (Finset ι)} :

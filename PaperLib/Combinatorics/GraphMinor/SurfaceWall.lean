@@ -37,13 +37,16 @@ section SurfaceWalls
   Adj a b := s(a, b) ∈ w.edges
   symm := ⟨fun _ _ h ↦ by rwa [Sym2.eq_swap]⟩
   loopless := ⟨fun a h ↦ G.loopless.irrefl a (w.edges_subset_edgeSet h)⟩
+
 /-- Definitional unfolding of `SimpleGraph.walkEdgeGraph`. -/
 lemma walkEdgeGraph_def {G : SimpleGraph V} {x y : V} (w : G.Walk x y) : walkEdgeGraph w =
     { Adj := fun a b ↦ s(a, b) ∈ w.edges, symm := (walkEdgeGraph w).symm,
       loopless := (walkEdgeGraph w).loopless } := rfl
+
 /-- Adjacency characterization in `SimpleGraph.walkEdgeGraph`. -/
 @[simp, grind =] lemma walkEdgeGraph_adj {G : SimpleGraph V} {x y a b : V} (w : G.Walk x y) :
     (walkEdgeGraph w).Adj a b ↔ s(a, b) ∈ w.edges := Iff.rfl
+
 /-- `walkEdgeGraph w` is a subgraph of `G`. -/
 theorem walkEdgeGraph_le {G : SimpleGraph V} {x y : V} (w : G.Walk x y) :
     walkEdgeGraph w ≤ G := fun _ _ h ↦ w.edges_subset_edgeSet h
@@ -55,6 +58,7 @@ theorem walkEdgeGraph_le {G : SimpleGraph V} {x y : V} (w : G.Walk x y) :
   Adj x y := ∃ (u v : W) (h : H.Adj u v), Q u v ∧ s(x, y) ∈ (P h).edges
   symm := ⟨fun _ _ ⟨u, v, h, hQ, he⟩ ↦ ⟨u, v, h, hQ, by rwa [Sym2.eq_swap]⟩⟩
   loopless := ⟨fun x ⟨u, v, h, _, he⟩ ↦ G.loopless.irrefl x ((P h).edges_subset_edgeSet he)⟩
+
 /-- Definitional unfolding of `SimpleGraph.edgePathUnionGraph`. -/
 lemma edgePathUnionGraph_def {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V}
     {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v)) (Q : W → W → Prop) :
@@ -62,11 +66,13 @@ lemma edgePathUnionGraph_def {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V}
       { Adj := fun x y ↦ ∃ (u v : W) (h : H.Adj u v), Q u v ∧ s(x, y) ∈ (P h).edges
         symm := (edgePathUnionGraph P Q).symm, loopless := (edgePathUnionGraph P Q).loopless } :=
   rfl
+
 /-- Adjacency characterization in `SimpleGraph.edgePathUnionGraph`. -/
 @[simp, grind =] lemma edgePathUnionGraph_adj {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V}
     {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v)) (Q : W → W → Prop) {x y : V} :
     (edgePathUnionGraph P Q).Adj x y ↔
       ∃ (u v : W) (h : H.Adj u v), Q u v ∧ s(x, y) ∈ (P h).edges := Iff.rfl
+
 /-- Every `edgePathUnionGraph P Q` is a subgraph of `G`. -/
 theorem edgePathUnionGraph_le {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V}
     {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v)) (Q : W → W → Prop) :
@@ -77,12 +83,14 @@ theorem edgePathUnionGraph_le {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V
     {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v))
     (Q : W → W → Prop) (R : W → Prop) : Set V :=
   {x | (∃ w : W, R w ∧ f w = x) ∨ ∃ (u v : W) (h : H.Adj u v), Q u v ∧ x ∈ (P h).support}
+
 /-- Definitional unfolding of `SimpleGraph.edgePathUnionVerts`. -/
 lemma edgePathUnionVerts_def {W : Type*} {H : SimpleGraph W} {G : SimpleGraph V}
     {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v))
     (Q : W → W → Prop) (R : W → Prop) : edgePathUnionVerts P Q R =
       {x | (∃ w : W, R w ∧ f w = x) ∨ ∃ (u v : W) (h : H.Adj u v), Q u v ∧ x ∈ (P h).support} :=
   rfl
+
 /-- Membership characterization for `SimpleGraph.edgePathUnionVerts`. -/
 @[simp, grind =] lemma mem_edgePathUnionVerts_iff {W : Type*} {H : SimpleGraph W}
     {G : SimpleGraph V} {f : W → V} (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v))
@@ -95,10 +103,12 @@ elementary $n$-segments. -/
 @[expose] def IsExtendedSurfaceWall (G : SimpleGraph V) (n h c b : ℕ) : Prop :=
   ∃ kinds : List SegmentKind, IsSurfaceWallKinds kinds h c b ∧
     IsTopologicalMinor (cylindricalClosure n kinds) G
+
 /-- Definitional unfolding of `SimpleGraph.IsExtendedSurfaceWall`. -/
 lemma isExtendedSurfaceWall_def (G : SimpleGraph V) (n h c b : ℕ) :
     G.IsExtendedSurfaceWall n h c b = (∃ kinds : List SegmentKind,
       IsSurfaceWallKinds kinds h c b ∧ IsTopologicalMinor (cylindricalClosure n kinds) G) := rfl
+
 /-- Unfolding characterization of `SimpleGraph.IsExtendedSurfaceWall`. -/
 @[simp, grind =] lemma isExtendedSurfaceWall_iff {G : SimpleGraph V} {n h c b : ℕ} :
     G.IsExtendedSurfaceWall n h c b ↔ ∃ kinds : List SegmentKind,
@@ -134,6 +144,7 @@ theorem not_isExtendedSurfaceWall_bot :
     ∀ ⦃u₁ v₁ u₂ v₂⦄ (h₁ : H.Adj u₁ v₁) (h₂ : H.Adj u₂ v₂), s(u₁, v₁) ≠ s(u₂, v₂) →
       ∀ z : V, z ∈ (P h₁).support → z ∈ (P h₂).support →
         (z = f u₁ ∨ z = f v₁) ∧ (z = f u₂ ∨ z = f v₂)
+
 /-- Definitional unfolding of `SimpleGraph.IsTopologicalMinorPaths`. -/
 lemma isTopologicalMinorPaths_def {W : Type*} (H : SimpleGraph W) (G : SimpleGraph V) (f : W → V)
     (P : ∀ ⦃u v : W⦄, H.Adj u v → G.Walk (f u) (f v)) :
@@ -154,6 +165,7 @@ lemma isTopologicalMinorPaths_def {W : Type*} (H : SimpleGraph W) (G : SimpleGra
   ∃ cS : (edgePathUnionGraph P (IsSegmentEdge n kinds idx)).Coloring (Fin 2),
     ∀ x ∈ edgePathUnionVerts P (IsSegmentBaseEdge n kinds idx)
       (fun w ↦ ∃ a, w = ⟨idx, segmentBaseVertex n (kinds.get idx) a⟩), cS x = c_base x
+
 /-- Definitional unfolding of `SimpleGraph.IsEvenSurfaceSegment`. -/
 lemma isEvenSurfaceSegment_def {n : ℕ} {kinds : List SegmentKind} {G : SimpleGraph V}
     {f : CylindricalClosureVertex n kinds → V}
@@ -172,6 +184,7 @@ lemma isEvenSurfaceSegment_def {n : ℕ} {kinds : List SegmentKind} {G : SimpleG
     (idx : Fin kinds.length) : Prop :=
   ∀ ⦃u v⦄ (h : (cylindricalClosure n kinds).Adj u v), IsSegmentAttachmentEdge n kinds idx u v →
     ¬ (edgePathUnionGraph P (IsSegmentBaseEdge n kinds idx) ⊔ walkEdgeGraph (P h)).IsBipartite
+
 /-- Definitional unfolding of `SimpleGraph.IsOddAttachmentSegment`. -/
 lemma isOddAttachmentSegment_def {n : ℕ} {kinds : List SegmentKind} {G : SimpleGraph V}
     {f : CylindricalClosureVertex n kinds → V}
@@ -199,6 +212,7 @@ separates the inner cycle of `S'` from the base cycle `C_1 ∩ S'` of `W`. -/
         u = ⟨idx, segmentBaseVertex n (kinds.get idx) (⟨0, hn⟩, c)⟩),
     ∀ q : (edgePathUnionGraph P (IsSegmentEdge n kinds idx)).Walk a b,
       ∃ x ∈ q.support, x ∈ w.support)
+
 /-- Definitional unfolding of `SimpleGraph.IsOddVortexSegment`. -/
 lemma isOddVortexSegment_def {n : ℕ} {kinds : List SegmentKind} {G : SimpleGraph V}
     {f : CylindricalClosureVertex n kinds → V}
@@ -243,6 +257,7 @@ classification `isOdd` matching the signature counts and even/odd segment condit
             else IsOddAttachmentSegment P idx
         | .vortex => if isOdd idx = false then IsEvenSurfaceSegment P c_base idx
             else IsOddVortexSegment P idx hk_eq
+
 /-- Definitional unfolding of `SimpleGraph.IsParitySurfaceWall`. -/
 lemma isParitySurfaceWall_def (G : SimpleGraph V) (n h_o h_e c_o c_e b_o b_e : ℕ) :
     G.IsParitySurfaceWall n h_o h_e c_o c_e b_o b_e =

@@ -51,10 +51,12 @@ private lemma geodConvex_mem {C : Set X} (hC : IsGeodesicallyConvex C) {γ : ℝ
 @[expose] def GeodesicConvexOn (C : Set X) (f : X → ℝ) : Prop :=
   IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
     TauCeti.IsGeodesicSegment γ x y → x ∈ C → y ∈ C → ConvexOn ℝ (Icc 0 1) (f ∘ γ)
+
 /-- Definitional equality for `Metric.GeodesicConvexOn`. -/
 theorem geodesicConvexOn_def (C : Set X) (f : X → ℝ) :
     GeodesicConvexOn C f = (IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
       TauCeti.IsGeodesicSegment γ x y → x ∈ C → y ∈ C → ConvexOn ℝ (Icc 0 1) (f ∘ γ)) := rfl
+
 /-- Logical characterization of `Metric.GeodesicConvexOn`. -/
 theorem geodesicConvexOn_iff {C : Set X} {f : X → ℝ} :
     GeodesicConvexOn C f ↔ IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
@@ -64,19 +66,23 @@ theorem geodesicConvexOn_iff {C : Set X} {f : X → ℝ} :
 @[expose] def GeodesicConcaveOn (C : Set X) (f : X → ℝ) : Prop :=
   IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
     TauCeti.IsGeodesicSegment γ x y → x ∈ C → y ∈ C → ConcaveOn ℝ (Icc 0 1) (f ∘ γ)
+
 /-- Definitional equality for `Metric.GeodesicConcaveOn`. -/
 theorem geodesicConcaveOn_def (C : Set X) (f : X → ℝ) :
     GeodesicConcaveOn C f = (IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
       TauCeti.IsGeodesicSegment γ x y → x ∈ C → y ∈ C → ConcaveOn ℝ (Icc 0 1) (f ∘ γ)) := rfl
+
 /-- Logical characterization of `Metric.GeodesicConcaveOn`. -/
 theorem geodesicConcaveOn_iff {C : Set X} {f : X → ℝ} :
     GeodesicConcaveOn C f ↔ IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
       TauCeti.IsGeodesicSegment γ x y → x ∈ C → y ∈ C → ConcaveOn ℝ (Icc 0 1) (f ∘ γ) := Iff.rfl
+
 /-- Geodesic concavity of $f$ on $C$ is equivalent to geodesic convexity of $-f$ on $C$. -/
 theorem geodesicConcaveOn_iff_neg {C : Set X} {f : X → ℝ} :
     GeodesicConcaveOn C f ↔ GeodesicConvexOn C (fun x ↦ -f x) :=
   and_congr_right' <| forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ neg_convexOn_iff.symm
+
 /-- Pointwise negation turns `GeodesicConcaveOn` into `GeodesicConvexOn`. -/
 @[simp] theorem geodesicConcaveOn_neg_iff {C : Set X} {f : X → ℝ} :
     GeodesicConcaveOn C (fun x ↦ -f x) ↔ GeodesicConvexOn C f := by
@@ -85,17 +91,21 @@ theorem geodesicConcaveOn_iff_neg {C : Set X} {f : X → ℝ} :
 /-- Geodesic quasiconvexity of $f : X \to \beta$ on $C$ via geodesically convex sublevel sets. -/
 @[expose] def GeodesicQuasiconvexOn {β : Type*} [LE β] (C : Set X) (f : X → β) : Prop :=
   IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | f x ≤ b}
+
 /-- Definitional equality for `Metric.GeodesicQuasiconvexOn`. -/
 theorem geodesicQuasiconvexOn_def {β : Type*} [LE β] (C : Set X) (f : X → β) :
     GeodesicQuasiconvexOn C f =
       (IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | f x ≤ b}) := rfl
+
 /-- Logical characterization of `Metric.GeodesicQuasiconvexOn`. -/
 theorem geodesicQuasiconvexOn_iff {β : Type*} [LE β] {C : Set X} {f : X → β} :
     GeodesicQuasiconvexOn C f ↔
       IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | f x ≤ b} := Iff.rfl
+
 /-- A function geodesically quasiconvex on $C$ has geodesically convex domain $C$. -/
 theorem GeodesicQuasiconvexOn.isGeodesicallyConvex {β : Type*} [LE β] {C : Set X} {f : X → β}
     (hf : GeodesicQuasiconvexOn C f) : IsGeodesicallyConvex C := hf.1
+
 /-- Sublevel sets $\{x \in C \mid f(x) \le b\}$ of `GeodesicQuasiconvexOn` functions are convex. -/
 theorem GeodesicQuasiconvexOn.isGeodesicallyConvex_sublevel {β : Type*} [LE β] {C : Set X}
     {f : X → β} (hf : GeodesicQuasiconvexOn C f) (b : β) :
@@ -104,25 +114,31 @@ theorem GeodesicQuasiconvexOn.isGeodesicallyConvex_sublevel {β : Type*} [LE β]
 /-- Geodesic quasiconcavity of $f : X \to \beta$ on $C$ via geodesically convex superlevel sets. -/
 @[expose] def GeodesicQuasiconcaveOn {β : Type*} [LE β] (C : Set X) (f : X → β) : Prop :=
   IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | b ≤ f x}
+
 /-- Definitional equality for `Metric.GeodesicQuasiconcaveOn`. -/
 theorem geodesicQuasiconcaveOn_def {β : Type*} [LE β] (C : Set X) (f : X → β) :
     GeodesicQuasiconcaveOn C f =
       (IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | b ≤ f x}) := rfl
+
 /-- Logical characterization of `Metric.GeodesicQuasiconcaveOn`. -/
 theorem geodesicQuasiconcaveOn_iff {β : Type*} [LE β] {C : Set X} {f : X → β} :
     GeodesicQuasiconcaveOn C f ↔
       IsGeodesicallyConvex C ∧ ∀ b : β, IsGeodesicallyConvex {x ∈ C | b ≤ f x} := Iff.rfl
+
 /-- A function geodesically quasiconcave on $C$ has geodesically convex domain $C$. -/
 theorem GeodesicQuasiconcaveOn.isGeodesicallyConvex {β : Type*} [LE β] {C : Set X} {f : X → β}
     (hf : GeodesicQuasiconcaveOn C f) : IsGeodesicallyConvex C := hf.1
+
 /-- Passing to the dual order `βᵒᵈ` turns `GeodesicQuasiconvexOn` into `GeodesicQuasiconcaveOn`. -/
 theorem GeodesicQuasiconvexOn.dual {β : Type*} [LE β] {C : Set X} {f : X → β}
     (hf : GeodesicQuasiconvexOn C f) : GeodesicQuasiconcaveOn C (toDual ∘ f) :=
   ⟨hf.1, fun b ↦ hf.2 (ofDual b)⟩
+
 /-- Passing to the dual order `βᵒᵈ` turns `GeodesicQuasiconcaveOn` into `GeodesicQuasiconvexOn`. -/
 theorem GeodesicQuasiconcaveOn.dual {β : Type*} [LE β] {C : Set X} {f : X → β}
     (hf : GeodesicQuasiconcaveOn C f) : GeodesicQuasiconvexOn C (toDual ∘ f) :=
   ⟨hf.1, fun b ↦ hf.2 (ofDual b)⟩
+
 /-- Pointwise negation turns real-valued `GeodesicQuasiconcaveOn` into `GeodesicQuasiconvexOn`. -/
 @[simp] theorem geodesicQuasiconcaveOn_neg_iff {C : Set X} {f : X → ℝ} :
     GeodesicQuasiconcaveOn C (fun x ↦ -f x) ↔ GeodesicQuasiconvexOn C f := by
@@ -156,6 +172,7 @@ theorem geodesicQuasiconvexOn_iff_forall_segment {β : Type*} [LinearOrder β] {
       (geodConvex_mem (hf (max _ _)) hγ ⟨hx, le_max_left _ _⟩ ⟨hy, le_max_right _ _⟩ ht).2⟩,
     fun ⟨hC, hseg⟩ ↦ ⟨hC, fun _ ↦ isGeodesicallyConvex_iff.mpr fun _ _ _ hγ hx hy t ht ↦
       ⟨geodConvex_mem hC hγ hx.1 hy.1 ht, (hseg hγ hx.1 hy.1 t ht).trans (max_le hx.2 hy.2)⟩⟩⟩
+
 /-- Segment characterization $\min(f(x), f(y)) \le f(\gamma(t))$ of `GeodesicQuasiconcaveOn`. -/
 theorem geodesicQuasiconcaveOn_iff_forall_segment {β : Type*} [LinearOrder β] {C : Set X}
     {f : X → β} : GeodesicQuasiconcaveOn C f ↔ IsGeodesicallyConvex C ∧ ∀ ⦃γ : ℝ → X⦄ ⦃x y : X⦄,
@@ -169,6 +186,7 @@ theorem GeodesicConvexOn.geodesicQuasiconvexOn {C : Set X} {f : X → ℝ}
   rw [geodesicQuasiconvexOn_iff_forall_segment]; refine ⟨hf.1, fun γ x y hγ hx hy t ht ↦ ?_⟩
   have hle := (geodesicConvexOn_iff_forall_segment.mp hf).2 hγ hx hy t ht
   nlinarith [ht.1, ht.2, le_max_left (f x) (f y), le_max_right (f x) (f y)]
+
 /-- Every geodesically concave real-valued function on $C$ is geodesically quasiconcave on $C$. -/
 theorem GeodesicConcaveOn.geodesicQuasiconcaveOn {C : Set X} {f : X → ℝ}
     (hf : GeodesicConcaveOn C f) : GeodesicQuasiconcaveOn C f := by
@@ -178,14 +196,17 @@ theorem GeodesicConcaveOn.geodesicQuasiconcaveOn {C : Set X} {f : X → ℝ}
 /-- Constant functions are geodesically convex on any geodesically convex subset $C$. -/
 theorem geodesicConvexOn_const (c : ℝ) {C : Set X} (hC : IsGeodesicallyConvex C) :
     GeodesicConvexOn C (fun _ ↦ c) := ⟨hC, fun _ _ _ _ _ _ ↦ convexOn_const c (convex_Icc 0 1)⟩
+
 /-- Geodesically convex functions on $C$ are closed under pointwise addition. -/
 theorem GeodesicConvexOn.add {C : Set X} {f g : X → ℝ} (hf : GeodesicConvexOn C f)
     (hg : GeodesicConvexOn C g) : GeodesicConvexOn C (fun x ↦ f x + g x) :=
   ⟨hf.1, fun _ _ _ hγ hx hy ↦ (hf.2 hγ hx hy).add (hg.2 hγ hx hy)⟩
+
 /-- Geodesically convex functions on $C$ are closed under nonnegative scalar multiplication. -/
 theorem GeodesicConvexOn.smul {C : Set X} {f : X → ℝ} {c : ℝ} (hc : 0 ≤ c)
     (hf : GeodesicConvexOn C f) : GeodesicConvexOn C (fun x ↦ c * f x) :=
   ⟨hf.1, fun _ _ _ hγ hx hy ↦ (hf.2 hγ hx hy).smul hc⟩
+
 /-- Adding a real constant on the left preserves `GeodesicConvexOn`. -/
 theorem GeodesicConvexOn.const_add {C : Set X} {f : X → ℝ} (c : ℝ) (hf : GeodesicConvexOn C f) :
     GeodesicConvexOn C (fun x ↦ c + f x) := (geodesicConvexOn_const c hf.1).add hf
@@ -208,6 +229,7 @@ theorem GeodesicQuasiconvexOn.monotone_comp {β γ : Type*} [LinearOrder β] [Pr
   rcases le_total (f x) (f y) with hxy | hyx
   · exact (hg ((max_eq_right hxy ▸ hmax) : f (η t) ≤ f y)).trans hy.2
   · exact (hg ((max_eq_left hyx ▸ hmax) : f (η t) ≤ f x)).trans hx.2
+
 /-- Monotone post-composition preserves `GeodesicQuasiconcaveOn` out of a linear order. -/
 theorem GeodesicQuasiconcaveOn.monotone_comp {β γ : Type*} [LinearOrder β] [Preorder γ]
     {C : Set X} {f : X → β} {g : β → γ} (hg : Monotone g) (hf : GeodesicQuasiconcaveOn C f) :
@@ -245,6 +267,7 @@ theorem geodesicConvexOn_iff_catZeroGeodesic {X : Type*} [MetricSpace X] [TauCet
   exact and_congr_right' ⟨fun h x hx y hy t ht ↦
     h (TauCeti.isGeodesicSegment_catZeroGeodesic x y) hx hy t ht,
     fun h _ _ _ hγ hx hy t ht ↦ hγ.eq_catZeroGeodesic ht ▸ h _ hx _ hy t ht⟩
+
 /-- $\mathrm{CAT}(0)$ characterization of `GeodesicQuasiconvexOn` via `TauCeti.catZeroGeodesic`. -/
 theorem geodesicQuasiconvexOn_iff_catZeroGeodesic {X β : Type*} [MetricSpace X]
     [TauCeti.IsCATZeroSpace X] [LinearOrder β] {C : Set X} {f : X → β} :
@@ -268,6 +291,7 @@ theorem isGeodesicallyConvex_iff_convex {C : Set E} : IsGeodesicallyConvex C ↔
     exact hline ▸ hC (TauCeti.isGeodesicSegment_lineMap x y) hx hy b ⟨hb, by linarith⟩
   · rw [hγ.eq_lineMap ht, AffineMap.lineMap_apply_module]
     exact hC hx hy (sub_nonneg.2 ht.2) ht.1 (sub_add_cancel 1 t)
+
 /-- On a real inner product space, `Metric.GeodesicConvexOn C f` coincides with `ConvexOn ℝ C f`. -/
 theorem geodesicConvexOn_iff_convexOn {C : Set E} {f : E → ℝ} :
     GeodesicConvexOn C f ↔ ConvexOn ℝ C f := by
@@ -279,15 +303,18 @@ theorem geodesicConvexOn_iff_convexOn {C : Set E} {f : E → ℝ} :
     exact h (TauCeti.isGeodesicSegment_lineMap x y) hx hy b ⟨hb, by linarith⟩
   · rw [hγ.eq_lineMap ht, AffineMap.lineMap_apply_module]
     simpa only [smul_eq_mul] using h hx hy (sub_nonneg.2 ht.2) ht.1 (sub_add_cancel 1 t)
+
 /-- On a real inner product space, `GeodesicConcaveOn C f` coincides with `ConcaveOn ℝ C f`. -/
 theorem geodesicConcaveOn_iff_concaveOn {C : Set E} {f : E → ℝ} :
     GeodesicConcaveOn C f ↔ ConcaveOn ℝ C f :=
   geodesicConcaveOn_iff_neg.trans <| geodesicConvexOn_iff_convexOn.trans neg_convexOn_iff
+
 /-- On a real inner product space, `GeodesicQuasiconvexOn C f` equals `QuasiconvexOn ℝ C f`. -/
 theorem geodesicQuasiconvexOn_iff_quasiconvexOn {β : Type*} [LinearOrder β] {C : Set E}
     {f : E → β} : GeodesicQuasiconvexOn C f ↔ QuasiconvexOn ℝ C f := by
   simp only [GeodesicQuasiconvexOn, QuasiconvexOn, isGeodesicallyConvex_iff_convex]
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨QuasiconvexOn.convex h, h⟩⟩
+
 /-- On a real inner product space, `GeodesicQuasiconcaveOn C f` equals `QuasiconcaveOn ℝ C f`. -/
 theorem geodesicQuasiconcaveOn_iff_quasiconcaveOn {β : Type*} [LinearOrder β] {C : Set E}
     {f : E → β} : GeodesicQuasiconcaveOn C f ↔ QuasiconcaveOn ℝ C f :=
@@ -302,6 +329,7 @@ section KomiyaGeodesicHelpers
 variable {E F β : Type*} [LinearOrder β]
 
 private def geodSublevelLeft (X : Set E) (f : E → F → β) (b : β) (z : F) : Set X := {x | f x z ≤ b}
+
 private def geodSegmentSet (X : Set E) (f : E → F → β) (γ : ℝ → F) (b b' : β) (y : F) :
     Set (Icc (0 : ℝ) 1) := {s | geodSublevelLeft X f b (γ s) ⊆ geodSublevelLeft X f b' y}
 
@@ -310,6 +338,7 @@ variable {X : Set E} {Y : Set F} {f : E → F → β}
 
 private lemma monotone_geodSublevelLeft {u v : β} (z : F) (h : u ≤ v) :
     geodSublevelLeft X f u z ⊆ geodSublevelLeft X f v z := fun _ hxu ↦ hxu.trans h
+
 private lemma disjoint_geodSublevelLeft {a : E} {b : β} {y₁ y₂ : F}
     (ha : ∀ x ∈ X, f a y₁ ⊔ f a y₂ ≤ f x y₁ ⊔ f x y₂) (hb : b < f a y₁ ⊔ f a y₂) :
     Disjoint (geodSublevelLeft X f b y₁) (geodSublevelLeft X f b y₂) := by
@@ -321,6 +350,7 @@ private lemma nonempty_geodSublevelLeft [TopologicalSpace E] (ne_X : X.Nonempty)
     (hb : ∀ y' ∈ Y, ∃ x ∈ X, f x y' ≤ b) : (geodSublevelLeft X f b y).Nonempty := by
   obtain ⟨x, hx, hx_le⟩ := (hlsc y hy).exists_isMinOn ne_X kX
   obtain ⟨x', hx', hx'b⟩ := hb y hy; exact ⟨⟨x, hx⟩, (hx_le hx').trans hx'b⟩
+
 private lemma isClosed_geodSublevelLeft [TopologicalSpace E]
     (hlsc : ∀ y ∈ Y, LowerSemicontinuousOn (fun x ↦ f x y) X) (b : β) {y : F} (hy : y ∈ Y) :
     IsClosed (geodSublevelLeft X f b y) :=
@@ -523,6 +553,7 @@ theorem iInf_iSup_eq_iSup_iInf_of_geodesicQuasiconvexOn_complete [CompleteLinear
     (⨅ x ∈ X, ⨆ y ∈ Y, f x y) = ⨆ y ∈ Y, ⨅ x ∈ X, f x y :=
   minimax_of_geodesicQuasiconvexOn hX_ne hX_comp hlsc hqconv husc hqconc
     (fun _ _ ↦ isLUB_biSup) isGLB_biInf (fun _ _ ↦ isGLB_biInf) isLUB_biSup
+
 /-- **Geodesic Sion minimax theorem in complete dense linear orders (compact right domain)**. -/
 theorem iSup_iInf_eq_iInf_iSup_of_geodesicQuasiconvexOn_complete [CompleteLinearOrder β]
     [DenselyOrdered β] {X : Set E} {Y : Set F} {f : E → F → β} (hY_ne : Y.Nonempty)
@@ -540,6 +571,7 @@ section RealKernel
 private lemma lsc_ereal_geod {α : Type*} [TopologicalSpace α] {s : Set α} {g : α → ℝ}
     (hg : LowerSemicontinuousOn g s) : LowerSemicontinuousOn (fun x ↦ (g x : EReal)) s :=
   continuous_coe_real_ereal.comp_lowerSemicontinuousOn hg EReal.coe_strictMono.monotone
+
 private lemma usc_ereal_geod {α : Type*} [TopologicalSpace α] {s : Set α} {g : α → ℝ}
     (hg : UpperSemicontinuousOn g s) : UpperSemicontinuousOn (fun x ↦ (g x : EReal)) s :=
   continuous_coe_real_ereal.comp_upperSemicontinuousOn hg EReal.coe_strictMono.monotone
@@ -613,6 +645,7 @@ theorem iInf_iSup_eq_iSup_iInf_of_geodesicQuasiconvexOn (hX_ne : X.Nonempty) (hX
     (fun y hy ↦ (hqconv y hy).monotone_comp (g := Real.toEReal) EReal.coe_strictMono.monotone)
     (fun x hx ↦ usc_ereal_geod (husc x hx))
     (fun x hx ↦ (hqconc x hx).monotone_comp (g := Real.toEReal) EReal.coe_strictMono.monotone)
+
 /-- **Outer-infimum attainment in `EReal` (compact left domain)**. -/
 theorem exists_iSup_eq_iSup_iInf_of_geodesicQuasiconvexOn (hX_ne : X.Nonempty)
     (hX_comp : IsCompact X) (hlsc : ∀ y ∈ Y, LowerSemicontinuousOn (fun x ↦ L x y) X)
@@ -637,6 +670,7 @@ theorem iSup_iInf_eq_iInf_iSup_of_geodesicQuasiconvexOn (hY_ne : Y.Nonempty) (hY
     (fun y hy ↦ (hqconv y hy).monotone_comp (g := Real.toEReal) EReal.coe_strictMono.monotone)
     (fun x hx ↦ usc_ereal_geod (husc x hx))
     (fun x hx ↦ (hqconc x hx).monotone_comp (g := Real.toEReal) EReal.coe_strictMono.monotone)
+
 /-- **Outer-supremum attainment in `EReal` (compact right domain)**. -/
 theorem exists_iInf_eq_iInf_iSup_of_geodesicQuasiconvexOn (hY_ne : Y.Nonempty)
     (hY_comp : IsCompact Y) (hlsc : ∀ y ∈ Y, LowerSemicontinuousOn (fun x ↦ L x y) X)
@@ -679,6 +713,7 @@ theorem minimax_sInf_sSup_of_geodesicQuasiconvexOn_compact_left (hX_ne : X.Nonem
   sInf_sSup_eq_of_ereal_eq hX_ne hY_ne (fun y hy ↦ (hlsc y hy).bddBelow_of_isCompact hX_comp)
     hbdd_above (iInf_iSup_eq_iSup_iInf_of_geodesicQuasiconvexOn hX_ne hX_comp hlsc hqconv husc
       hqconc)
+
 /-- **Guarded real-valued `sInf`/`sSup` geodesic Sion minimax equality (compact right domain)**. -/
 theorem minimax_sInf_sSup_of_geodesicQuasiconvexOn_compact_right (hX_ne : X.Nonempty)
     (hY_ne : Y.Nonempty) (hY_comp : IsCompact Y)
@@ -692,6 +727,7 @@ theorem minimax_sInf_sSup_of_geodesicQuasiconvexOn_compact_right (hX_ne : X.None
   sInf_sSup_eq_of_ereal_eq hX_ne hY_ne hbdd_below
     (fun x hx ↦ (husc x hx).bddAbove_of_isCompact hY_comp)
     (iSup_iInf_eq_iInf_iSup_of_geodesicQuasiconvexOn hY_ne hY_comp hlsc hqconv husc hqconc).symm
+
 /-- **Guarded `GameTheory.maximinValue` / `GameTheory.minimaxValue` equality**. -/
 theorem maximinValue_eq_minimaxValue_of_geodesicQuasiconvexOn_compact_right (hX_ne : X.Nonempty)
     (hY_ne : Y.Nonempty) (hY_comp : IsCompact Y)

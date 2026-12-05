@@ -318,6 +318,7 @@ variable (S U V : Type*) [Group S] [MulAction Sᵐᵒᵖ U] [MulAction S V]
 $(u, v) \sim_S (u', v') \iff \exists s \in S,\, u' = u \cdot s \wedge v' = s^{-1} \cdot v$. -/
 def AmalgamatedBisetRel (x y : U × V) : Prop :=
   ∃ s : S, y.1 = MulOpposite.op s • x.1 ∧ y.2 = s⁻¹ • x.2
+
 /-- Definitional equality for `MulAction.AmalgamatedBisetRel`. -/
 lemma amalgamatedBisetRel_def (x y : U × V) :
     AmalgamatedBisetRel S U V x y = ∃ s : S, y.1 = MulOpposite.op s • x.1 ∧ y.2 = s⁻¹ • x.2 := rfl
@@ -945,17 +946,23 @@ theorem exists_isBisetEquiv_transitiveBifreeBiset_iff_exists_map_conj (P Q : Sub
 
 -- Non-vacuity and non-tautology witnesses on concrete nontrivial finite symmetric groups
 example : Nontrivial (Equiv.Perm (Fin 3)) := inferInstance
+
 example : IsLeftFreeBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) :=
   isLeftFreeBiset_self (Equiv.Perm (Fin 3))
+
 example : ¬ IsLeftFreeBiset (Equiv.Perm (Fin 3)) (Fin 3) :=
   fun hL ↦ by have h1 := hL (Equiv.swap 1 2) 0 (by decide); revert h1; decide
+
 example : IsRightFreeBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) :=
   isRightFreeBiset_self (Equiv.Perm (Fin 3))
+
 example : ¬ IsRightFreeBiset (Equiv.Perm (Fin 3)) (OppositeBiset (Fin 3)) := by
   rw [isRightFreeBiset_oppositeBiset_iff]
   exact fun hL ↦ by have h1 := hL (Equiv.swap 1 2) 0 (by decide); revert h1; decide
+
 example : IsBifreeBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) :=
   isBifreeBiset_self (Equiv.Perm (Fin 3))
+
 example : ¬ IsBifreeBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (TransitiveBifreeBiset (Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1))
       (1 : Subgroup.zpowers (Equiv.swap (0 : Fin 3) 1) →* Equiv.Perm (Fin 3))) := by
@@ -963,8 +970,10 @@ example : ¬ IsBifreeBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
   have h2 : Equiv.swap (0 : Fin 3) 1 = 1 :=
     congr_arg Subtype.val (hinj (a₁ := ⟨Equiv.swap 0 1, Subgroup.mem_zpowers _⟩) (a₂ := 1) rfl)
   revert h2; decide
+
 example : IsTransitiveBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) :=
   isTransitiveBiset_self (Equiv.Perm (Fin 3))
+
 example : ¬ IsTransitiveBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (AmalgamatedBiset (Equiv.Perm (Fin 3))
       (TransitiveBifreeBiset (⊥ : Subgroup (Equiv.Perm (Fin 3)))
@@ -988,20 +997,26 @@ example : ¬ IsTransitiveBiset (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
   dsimp only at hsu; rw [Subgroup.mem_bot.mp hu, inv_one, one_mul] at hsu
   rw [show φ ⟨v, hv⟩ = 1 from rfl, mul_one] at hvs; rw [inv_eq_one.mp hvs] at hsu
   revert hsu; decide
+
 example : IsBisetEquiv (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (Equiv.refl (Equiv.Perm (Fin 3))) :=
   IsBisetEquiv.refl (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
+
 example : ¬ IsBisetEquiv (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (Equiv.swap (1 : Equiv.Perm (Fin 3)) (Equiv.swap 0 1)) :=
   fun ⟨hL, _⟩ ↦ by have h1 := hL (Equiv.swap 0 2) 1; revert h1; decide
+
 example : AmalgamatedBisetRel (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (1, Equiv.swap 0 1) (Equiv.swap 0 1, 1) := ⟨Equiv.swap 0 1, by decide, by decide⟩
+
 example : ¬ AmalgamatedBisetRel (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3)) (Equiv.Perm (Fin 3))
     (1, 1) (Equiv.swap 0 1, 1) :=
   fun ⟨s, hs1, hs2⟩ ↦ by rw [show s = 1 by simpa using hs2.symm] at hs1; revert hs1; decide
+
 example : TransitiveBifreeRel (⊤ : Subgroup (Equiv.Perm (Fin 3)))
     (Subgroup.subtype ⊤) (1, Equiv.swap 0 1) (Equiv.swap 0 1, 1) :=
   ⟨⟨Equiv.swap 0 1, trivial⟩, by decide, by decide⟩
+
 example : ¬ TransitiveBifreeRel (⊥ : Subgroup (Equiv.Perm (Fin 3)))
     (1 : (⊥ : Subgroup (Equiv.Perm (Fin 3))) →* Equiv.Perm (Fin 3))
     (1, 1) (Equiv.swap 0 1, 1) := fun ⟨⟨u, hu⟩, hu1, _⟩ ↦ by

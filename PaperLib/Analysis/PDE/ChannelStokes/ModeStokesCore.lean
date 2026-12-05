@@ -39,10 +39,15 @@ open scoped ENNReal Interval Topology InnerProductSpace
 /-! ### Private analytic and `L²` helpers on `(-1, 1)` -/
 
 private abbrev I1 : Set ℝ := Set.Icc (-1 : ℝ) 1
+
 private abbrev O1 : Set ℝ := Set.Ioo (-1 : ℝ) 1
+
 private abbrev L2O1 : Type := MeasureTheory.Lp ℂ 2 (volume.restrict O1)
+
 private lemma neg_one_lt_one : (-1 : ℝ) < 1 := by norm_num
+
 private lemma neg_one_le_one : (-1 : ℝ) ≤ 1 := by norm_num
+
 private lemma uniqueDiffOn_I1 : UniqueDiffOn ℝ I1 := uniqueDiffOn_Icc neg_one_lt_one
 
 private lemma derivWithin_I1_eq_deriv_of_mem {u : ℝ → ℂ} {y : ℝ} (hy : y ∈ O1) :
@@ -525,6 +530,7 @@ end ModeStokesPredicate
 section PressureDecomposition
 
 private noncomputable def coshMode (ξ y : ℝ) : ℂ := ((Real.cosh (ξ * y) : ℝ) : ℂ)
+
 private noncomputable def sinhMode (ξ y : ℝ) : ℂ := ((Real.sinh (ξ * y) : ℝ) : ℂ)
 
 private lemma contDiff_coshMode (ξ : ℝ) : ContDiff ℝ ⊤ (coshMode ξ) :=

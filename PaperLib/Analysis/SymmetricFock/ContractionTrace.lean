@@ -41,7 +41,9 @@ open PaperLib.SymmetricFock
 universe u
 
 private abbrev ESp (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev Fock (n : ℕ) := SymFock (ESp n)
+
 private abbrev TC (K : Type*) [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K] :=
   ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge K K).finiteSubmodule
 

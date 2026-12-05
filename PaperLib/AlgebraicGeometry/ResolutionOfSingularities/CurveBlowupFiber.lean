@@ -425,13 +425,16 @@ of the stalk is a minimal prime of `(vanishingIdeal S).stalkIdeal y`. -/
 @[expose] def isolatedCurveLocus (S : Closeds Y) : Set Y :=
   {y : Y | Order.coheight y = 2 ∧ maximalIdeal (Y.presheaf.stalk y) ∈
     ((Scheme.IdealSheafData.vanishingIdeal S).stalkIdeal y).minimalPrimes}
+
 /-- Predicate asserting that `S` has no isolated coheight-2 points. -/
 @[expose] def NoIsolatedPoints (S : Closeds Y) : Prop := isolatedCurveLocus S = ∅
+
 /-- Coheight-2 points of `S` with a singular minimal prime in the stalk of `vanishingIdeal S`. -/
 @[expose] def singularCurveLocus (S : Closeds Y) : Set Y :=
   {y : Y | Order.coheight y = 2 ∧
     ∃ p ∈ ((Scheme.IdealSheafData.vanishingIdeal S).stalkIdeal y).minimalPrimes,
       ¬ IsRegularLocalRing (Y.presheaf.stalk y ⧸ p)}
+
 /-- Sum of `δ`-invariants of the minimal prime quotients of `(vanishingIdeal S).stalkIdeal y`. -/
 @[expose] noncomputable def stalkDelta [IsLocallyNoetherian Y] (S : Closeds Y) (y : Y) : ℕ :=
   let _ : Decidable (Order.coheight y = 2) := Classical.dec _
@@ -441,26 +444,33 @@ of the stalk is a minimal prime of `(vanishingIdeal S).stalkIdeal y`. -/
     ∑ p ∈ (I.finite_minimalPrimes_of_isNoetherianRing (Y.presheaf.stalk y)).toFinset,
       deltaInvariant (Y.presheaf.stalk y ⧸ p)
   else 0
+
 /-- Total `δ`-invariant of a closed subset `S ⊆ Y`, summed over all coheight-2 points. -/
 @[expose] noncomputable def globalDelta [IsLocallyNoetherian Y] (S : Closeds Y) : ℕ :=
   ∑ᶠ y : Y, stalkDelta S y
+
 theorem noIsolatedPoints_iff (S : Closeds Y) :
     NoIsolatedPoints S ↔ isolatedCurveLocus S = ∅ := Iff.rfl
+
 theorem stalkDelta_eq_of_coheight_eq_two [IsLocallyNoetherian Y] (S : Closeds Y) {y : Y}
     (hco : Order.coheight y = 2) :
     stalkDelta S y = ∑ p ∈ (((Scheme.IdealSheafData.vanishingIdeal S).stalkIdeal y
       ).finite_minimalPrimes_of_isNoetherianRing (Y.presheaf.stalk y)).toFinset,
       deltaInvariant (Y.presheaf.stalk y ⧸ p) := by
   simp only [stalkDelta, hco, ↓reduceIte]
+
 theorem stalkDelta_eq_zero_of_coheight_ne_two [IsLocallyNoetherian Y] (S : Closeds Y) {y : Y}
     (hco : Order.coheight y ≠ 2) : stalkDelta S y = 0 := by
   simp only [stalkDelta, hco, ↓reduceIte]
+
 theorem globalDelta_eq_finsum [IsLocallyNoetherian Y] (S : Closeds Y) :
     globalDelta S = ∑ᶠ y : Y, stalkDelta S y := rfl
+
 @[simp] theorem mem_isolatedCurveLocus_iff (S : Closeds Y) (y : Y) :
     y ∈ isolatedCurveLocus S ↔ Order.coheight y = 2 ∧
       maximalIdeal (Y.presheaf.stalk y) ∈
         ((Scheme.IdealSheafData.vanishingIdeal S).stalkIdeal y).minimalPrimes := Iff.rfl
+
 @[simp] theorem mem_singularCurveLocus_iff (S : Closeds Y) (y : Y) :
     y ∈ singularCurveLocus S ↔ Order.coheight y = 2 ∧
       ∃ p ∈ ((Scheme.IdealSheafData.vanishingIdeal S).stalkIdeal y).minimalPrimes,

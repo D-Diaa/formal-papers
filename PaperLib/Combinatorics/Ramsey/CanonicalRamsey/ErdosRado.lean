@@ -686,10 +686,15 @@ theorem isErdosRadoGraph_iff_edgeLabeling {n m : ℕ} :
 private abbrev E4 := {p : Fin 4 × Fin 4 // p.1 < p.2}
 
 private def e01 : E4 := ⟨(0, 1), by decide⟩
+
 private def e02 : E4 := ⟨(0, 2), by decide⟩
+
 private def e03 : E4 := ⟨(0, 3), by decide⟩
+
 private def e12 : E4 := ⟨(1, 2), by decide⟩
+
 private def e13 : E4 := ⟨(1, 3), by decide⟩
+
 private def e23 : E4 := ⟨(2, 3), by decide⟩
 
 private lemma e4_cases (p : E4) :

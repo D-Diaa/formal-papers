@@ -186,6 +186,7 @@ end CommGroup
 namespace ZMod
 
 private lemma prod_units_zmod_two : ∏ u : (ZMod (2 ^ 1))ˣ, u = -1 := by decide
+
 private lemma prod_units_zmod_four : ∏ u : (ZMod (2 ^ 2))ˣ, u = -1 := by decide
 
 private lemma four_le_card_twoTorsion_units_two_pow {m : ℕ} (hm : 3 ≤ m) :

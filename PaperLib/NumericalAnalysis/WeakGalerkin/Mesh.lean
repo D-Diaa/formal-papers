@@ -236,23 +236,30 @@ attribute [instance] cellFintype faceFintype cellNonempty subCellFintype subCell
 /-- The `j`-th open convex sub-polyhedron of cell `K`. -/
 def subPoly (K : T.Cell) (j : T.SubCell K) : Set (EuclideanSpace ℝ (Fin d)) :=
   TauCeti.openPolyhedron (T.subNormal K j) (T.subOffset K j)
+
 theorem subPoly_def (K : T.Cell) (j : T.SubCell K) :
     T.subPoly K j = TauCeti.openPolyhedron (T.subNormal K j) (T.subOffset K j) := rfl
+
 @[simp, grind =] theorem mem_subPoly_iff {K : T.Cell} {j : T.SubCell K}
     {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ T.subPoly K j ↔ ∀ i, ⟪x, T.subNormal K j i⟫ < T.subOffset K j i := Iff.rfl
+
 /-- Every sub-polyhedron `T.subPoly K j` is open. -/
 theorem isOpen_subPoly (K : T.Cell) (j : T.SubCell K) : IsOpen (T.subPoly K j) :=
   TauCeti.isOpen_openPolyhedron (T.subNormal K j) (T.subOffset K j)
+
 /-- Every sub-polyhedron `T.subPoly K j` is convex. -/
 theorem convex_subPoly (K : T.Cell) (j : T.SubCell K) : Convex ℝ (T.subPoly K j) :=
   TauCeti.convex_openPolyhedron (T.subNormal K j) (T.subOffset K j)
+
 /-- Every sub-polyhedron `T.subPoly K j` is bounded. -/
 theorem isBounded_subPoly (K : T.Cell) (j : T.SubCell K) : Bornology.IsBounded (T.subPoly K j) :=
   (T.cell_isBounded K).subset (T.subPoly_subset K j)
+
 /-- Bundled `Opens` wrapper for `T.subPoly K j`. -/
 def subPolyOpens (K : T.Cell) (j : T.SubCell K) : Opens (EuclideanSpace ℝ (Fin d)) :=
   ⟨T.subPoly K j, T.isOpen_subPoly K j⟩
+
 @[simp, grind =] theorem coe_subPolyOpens (K : T.Cell) (j : T.SubCell K) :
     (T.subPolyOpens K j : Set (EuclideanSpace ℝ (Fin d))) = T.subPoly K j := rfl
 
@@ -260,12 +267,15 @@ def subPolyOpens (K : T.Cell) (j : T.SubCell K) : Opens (EuclideanSpace ℝ (Fin
 def subFacet (K : T.Cell) (j : T.SubCell K) (i : T.SubFacetIdx K j) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   TauCeti.polyhedronFacet (T.subNormal K j) (T.subOffset K j) i
+
 theorem subFacet_def (K : T.Cell) (j : T.SubCell K) (i : T.SubFacetIdx K j) :
     T.subFacet K j i = TauCeti.polyhedronFacet (T.subNormal K j) (T.subOffset K j) i := rfl
+
 @[simp, grind =] theorem mem_subFacet_iff {K : T.Cell} {j : T.SubCell K}
     {i : T.SubFacetIdx K j} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ T.subFacet K j i ↔
       x ∈ frontier (T.subPoly K j) ∧ ⟪x, T.subNormal K j i⟫ = T.subOffset K j i := Iff.rfl
+
 /-- Every sub-facet `T.subFacet K j i` has finite `(d - 1)`-dimensional Hausdorff measure. -/
 theorem subFacet_hausdorff_lt_top (K : T.Cell) (j : T.SubCell K) (i : T.SubFacetIdx K j) :
     μHE[d - 1] (T.subFacet K j i) < ⊤ := by
@@ -275,6 +285,7 @@ theorem subFacet_hausdorff_lt_top (K : T.Cell) (j : T.SubCell K) (i : T.SubFacet
 /-- Every mesh face `T.face e` is compact. -/
 theorem isCompact_face (e : T.Face) : IsCompact (T.face e) :=
   Metric.isCompact_of_isClosed_isBounded (T.face_isClosed e) (T.face_isBounded e)
+
 /-- Every mesh face `T.face e` is Borel measurable. -/
 theorem measurableSet_face (e : T.Face) : MeasurableSet (T.face e) :=
   (T.face_isClosed e).measurableSet
@@ -304,6 +315,7 @@ theorem mem_intFaces_or_bdryFaces (e : T.Face) : e ∈ T.intFaces ∨ e ∈ T.bd
     e ∉ T.intFaces ↔ e ∈ T.bdryFaces :=
   ⟨fun h ↦ (T.mem_intFaces_or_bdryFaces e).resolve_left h,
    fun h hi ↦ Finset.disjoint_left.1 T.disjoint_int_bdry hi h⟩
+
 @[simp, grind =] theorem not_mem_bdryFaces_iff_mem_intFaces {e : T.Face} :
     e ∉ T.bdryFaces ↔ e ∈ T.intFaces :=
   ⟨fun h ↦ (T.mem_intFaces_or_bdryFaces e).resolve_right h,
@@ -325,6 +337,7 @@ theorem outNormal_int_neg {e : T.Face} {K L : T.Cell} (hKL : K ≠ L)
 
 /-- Euclidean diameter `h_K = diam(cell K)` of mesh element `K`. -/
 def cellDiam (K : T.Cell) : ℝ := Metric.diam (T.cell K : Set (EuclideanSpace ℝ (Fin d)))
+
 theorem cellDiam_def (K : T.Cell) :
     T.cellDiam K = Metric.diam (T.cell K : Set (EuclideanSpace ℝ (Fin d))) := rfl
 
@@ -347,13 +360,17 @@ theorem cellDiam_le_diam (hΩ : Bornology.IsBounded (Ω : Set (EuclideanSpace �
 
 /-- Global mesh size `h = max_{K ∈ Cell} cellDiam K`. -/
 def meshSize : ℝ := Finset.univ.sup' Finset.univ_nonempty T.cellDiam
+
 theorem meshSize_def : T.meshSize = Finset.univ.sup' Finset.univ_nonempty T.cellDiam := rfl
+
 /-- Every cell diameter is bounded above by `T.meshSize`. -/
 theorem cellDiam_le_meshSize (K : T.Cell) : T.cellDiam K ≤ T.meshSize :=
   Finset.le_sup' T.cellDiam (Finset.mem_univ K)
+
 /-- The global mesh size is strictly positive: `0 < T.meshSize`. -/
 theorem meshSize_pos : 0 < T.meshSize :=
   let ⟨K⟩ := T.cellNonempty; (T.cellDiam_pos K).trans_le (T.cellDiam_le_meshSize K)
+
 /-- When `Ω` is bounded, `T.meshSize ≤ Metric.diam Ω`. -/
 theorem meshSize_le_diam (hΩ : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) :
     T.meshSize ≤ Metric.diam (Ω : Set (EuclideanSpace ℝ (Fin d))) :=
@@ -661,8 +678,10 @@ section UniformDiagTri
 /-- The open unit square `(0, 1)^2` in `EuclideanSpace ℝ (Fin 2)`. -/
 def unitSquareOpens : Opens (EuclideanSpace ℝ (Fin 2)) :=
   FiniteElement.openBox (0 : Fin 2 → ℝ) (1 : Fin 2 → ℝ)
+
 theorem unitSquareOpens_def :
     unitSquareOpens = FiniteElement.openBox (0 : Fin 2 → ℝ) (1 : Fin 2 → ℝ) := rfl
+
 @[simp, grind =] theorem mem_unitSquareOpens_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ unitSquareOpens ↔ (0 < x 0 ∧ x 0 < 1) ∧ (0 < x 1 ∧ x 1 < 1) := by
   rw [unitSquareOpens_def, FiniteElement.mem_openBox_iff, Fin.forall_fin_two]; rfl
@@ -670,30 +689,41 @@ theorem unitSquareOpens_def :
 /-- Construct `(a, b)` in `EuclideanSpace ℝ (Fin 2)`. -/
 def diagTriVec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun k : Fin 2 ↦ if k = 0 then a else b
+
 @[simp] private lemma diagTriVec2_zero (a b : ℝ) : diagTriVec2 a b 0 = a := rfl
+
 @[simp] private lemma diagTriVec2_one (a b : ℝ) : diagTriVec2 a b 1 = b := rfl
 
 private lemma fin2_eq (k : Fin 2) : k = 0 ∨ k = 1 := by omega
+
 /-- Opposite coordinate index `0 ↔ 1` in `Fin 2`. -/
 def diagTriOpp (k : Fin 2) : Fin 2 := if k = 0 then 1 else 0
+
 private lemma ext_vec2 {x y : EuclideanSpace ℝ (Fin 2)} (h0 : x 0 = y 0) (h1 : x 1 = y 1) :
     x = y := by ext k; rcases fin2_eq k with rfl | rfl <;> assumption
+
 @[simp] private lemma neg_diagTriVec2 (a b : ℝ) : -diagTriVec2 a b = diagTriVec2 (-a) (-b) :=
   ext_vec2 (by simp) (by simp)
+
 private lemma inner_diagTriVec2 (x : EuclideanSpace ℝ (Fin 2)) (a b : ℝ) :
     ⟪x, diagTriVec2 a b⟫ = a * x 0 + b * x 1 := by rw [PiLp.inner_apply, Fin.sum_univ_two]; simp
+
 private lemma norm_sq_eq_two (x : EuclideanSpace ℝ (Fin 2)) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [Real.norm_eq_abs, sq_abs]
+
 private lemma norm_diagTriVec2_eq_one (a b : ℝ) (h : a ^ 2 + b ^ 2 = 1) :
     ‖diagTriVec2 a b‖ = 1 := by
   have hsq : ‖diagTriVec2 a b‖ ^ 2 = 1 := by rw [norm_sq_eq_two]; simpa using h
   nlinarith [norm_nonneg (diagTriVec2 a b)]
+
 private lemma inv_sqrt_two_pos : 0 < (Real.sqrt 2)⁻¹ := inv_pos.2 (Real.sqrt_pos.2 zero_lt_two)
+
 private lemma inv_sqrt_two_sq : ((Real.sqrt 2)⁻¹) ^ 2 = 1 / 2 := by
   rw [inv_pow, Real.sq_sqrt zero_le_two, one_div]
 
 private def seg2D (p v : EuclideanSpace ℝ (Fin 2)) (L : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   (fun t : ℝ ↦ p + t • v) '' Icc 0 L
+
 private lemma hausdorff_seg2D (p : EuclideanSpace ℝ (Fin 2)) {v : EuclideanSpace ℝ (Fin 2)}
     (hv : ‖v‖ = 1) (L : ℝ) : μHE[1] (seg2D p v L) = ENNReal.ofReal L := by
   let φ : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 2) := fun y ↦ p + (y 0) • v
@@ -738,63 +768,78 @@ private lemma volume_hyperplane_2D {ν : EuclideanSpace ℝ (Fin 2)} (hν : ‖�
 anti-diagonal right-triangle partition (`Sum.inl (0, p, j)` = vertical,
 `Sum.inl (1, q, i)` = horizontal, `Sum.inr (i, j)` = anti-diagonal). -/
 abbrev DiagTriFace (N : ℕ) : Type := (Fin 2 × Fin (N + 1) × Fin N) ⊕ (Fin N × Fin N)
+
 /-- Coordinate `k` of cell `K = (i, j, isUpper)`. -/
 def diagTriCoord {N : ℕ} (K : Fin N × Fin N × Bool) (k : Fin 2) : Fin N :=
   if k = 0 then K.1 else K.2.1
+
 /-- Axis unit vector `(1, 0)` (`k = 0`) or `(0, 1)` (`k = 1`). -/
 def diagTriAxisVec (k : Fin 2) : EuclideanSpace ℝ (Fin 2) :=
   if k = 0 then diagTriVec2 1 0 else diagTriVec2 0 1
+
 /-- Outward unit normal of facet `m : Option (Fin 2)` of triangle `K`. -/
 def diagTriNormal {N : ℕ} (K : Fin N × Fin N × Bool) : Option (Fin 2) → EuclideanSpace ℝ (Fin 2)
   | some k => if K.2.2 then diagTriAxisVec k else -diagTriAxisVec k
   | none => if K.2.2 then diagTriVec2 (-(Real.sqrt 2)⁻¹) (-(Real.sqrt 2)⁻¹)
       else diagTriVec2 (Real.sqrt 2)⁻¹ (Real.sqrt 2)⁻¹
+
 /-- Half-space threshold of facet `m : Option (Fin 2)` of triangle `K`. -/
 def diagTriOffset (N : ℕ) (K : Fin N × Fin N × Bool) : Option (Fin 2) → ℝ
   | some k => if K.2.2 then ((diagTriCoord K k : ℝ) + 1) / N else -((diagTriCoord K k : ℝ) / N)
   | none => let s := ((K.1 : ℝ) + (K.2.1 : ℝ) + 1) / N
       if K.2.2 then -((Real.sqrt 2)⁻¹ * s) else (Real.sqrt 2)⁻¹ * s
+
 /-- Closed segment subset of `ℝ^2` corresponding to `e : DiagTriFace N`. -/
 def diagTriFaceSet (N : ℕ) : DiagTriFace N → Set (EuclideanSpace ℝ (Fin 2))
   | .inl ⟨k, p, j⟩ =>
       {x | x k = (p : ℝ) / N ∧ x (diagTriOpp k) ∈ Icc ((j : ℝ) / N) (((j : ℝ) + 1) / N)}
   | .inr ⟨i, j⟩ => {x | x 0 ∈ Icc ((i : ℝ) / N) (((i : ℝ) + 1) / N) ∧
       x 0 + x 1 = ((i : ℝ) + (j : ℝ) + 1) / N}
+
 /-- Chosen unit normal vector to `diagTriFaceSet N e`. -/
 def diagTriFaceNormal {N : ℕ} : DiagTriFace N → EuclideanSpace ℝ (Fin 2)
   | .inl ⟨k, _, _⟩ => diagTriAxisVec k | .inr _ => diagTriVec2 (Real.sqrt 2)⁻¹ (Real.sqrt 2)⁻¹
+
 /-- Hyperplane offset of `diagTriFaceSet N e`. -/
 def diagTriFaceOffset {N : ℕ} : DiagTriFace N → ℝ
   | .inl ⟨_, p, _⟩ => (p : ℝ) / N | .inr ⟨i, j⟩ => (Real.sqrt 2)⁻¹ * (((i : ℝ) + (j : ℝ) + 1) / N)
+
 /-- Edge of triangle `K` corresponding to facet `m : Option (Fin 2)`. -/
 def diagTriEdgeOfFacet {N : ℕ} (K : Fin N × Fin N × Bool) : Option (Fin 2) → DiagTriFace N
   | some k => .inl ⟨k, if K.2.2 then (diagTriCoord K k).succ else (diagTriCoord K k).castSucc,
       diagTriCoord K (diagTriOpp k)⟩
   | none => .inr ⟨K.1, K.2.1⟩
+
 /-- Finite set of three edges bounding triangle `K`. -/
 def diagTriCellFaces {N : ℕ} (K : Fin N × Fin N × Bool) : Finset (DiagTriFace N) :=
   Finset.univ.image (diagTriEdgeOfFacet K)
+
 /-- Outward unit normal to edge `e` with respect to triangle `K`. -/
 def diagTriOutNormal {N : ℕ} (K : Fin N × Fin N × Bool) :
     DiagTriFace N → EuclideanSpace ℝ (Fin 2)
   | .inl ⟨k, _, _⟩ => if K.2.2 then diagTriAxisVec k else -diagTriAxisVec k
   | .inr _ => if K.2.2 then diagTriVec2 (-(Real.sqrt 2)⁻¹) (-(Real.sqrt 2)⁻¹)
       else diagTriVec2 (Real.sqrt 2)⁻¹ (Real.sqrt 2)⁻¹
+
 /-- Boolean predicate identifying interior edges of the `N × N` diagonal-triangle mesh. -/
 def isDiagTriIntFace {N : ℕ} : DiagTriFace N → Bool
   | .inl ⟨_, p, _⟩ => decide (0 < p.1 ∧ p.1 < N) | .inr _ => true
+
 /-- Interior edges of `uniformDiagTriPartition N hN`. -/
 def diagTriIntFaces (N : ℕ) : Finset (DiagTriFace N) :=
   Finset.univ.filter fun e ↦ isDiagTriIntFace e = true
+
 /-- Boundary edges of `uniformDiagTriPartition N hN`. -/
 def diagTriBdryFaces (N : ℕ) : Finset (DiagTriFace N) :=
   Finset.univ.filter fun e ↦ isDiagTriIntFace e = false
 
 private lemma norm_diagTriAxisVec (k : Fin 2) : ‖diagTriAxisVec k‖ = 1 := by
   rcases fin2_eq k with rfl | rfl <;> exact norm_diagTriVec2_eq_one _ _ (by norm_num)
+
 private lemma inner_diagTriAxisVec (x : EuclideanSpace ℝ (Fin 2)) (k : Fin 2) :
     ⟪x, diagTriAxisVec k⟫ = x k := by
   rcases fin2_eq k with rfl | rfl <;> simp [diagTriAxisVec, inner_diagTriVec2]
+
 private lemma diagTriNormal_norm {N : ℕ} (K : Fin N × Fin N × Bool) (m : Option (Fin 2)) :
     ‖diagTriNormal K m‖ = 1 := by
   cases m with
@@ -1158,6 +1203,7 @@ private lemma polyhedronFacet_diagTri_eq {N : ℕ} (hN : 0 < N) (K : Fin N × Fi
 
 private def adj1D {N : ℕ} (p : Fin (N + 1)) (i : Fin N) (b : Bool) : Prop :=
   if b then p = i.succ else p = i.castSucc
+
 private lemma adj1D_int {N : ℕ} {p : Fin (N + 1)} (hp0 : 0 < p.1) (hpN : p.1 < N)
     (i : Fin N) (b : Bool) :
     adj1D p i b ↔ (i = ⟨p.1 - 1, by omega⟩ ∧ b = true) ∨ (i = ⟨p.1, hpN⟩ ∧ b = false) := by

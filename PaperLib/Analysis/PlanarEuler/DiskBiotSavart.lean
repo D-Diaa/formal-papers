@@ -72,53 +72,77 @@ def kelvinReflect (y : ℂ) : ℂ :=
   Complex.I + (((‖y - Complex.I‖ ^ 2 : ℝ)⁻¹ : ℝ) : ℂ) * (y - Complex.I)
 
 lemma diskUnit_def : diskUnit = Metric.ball Complex.I 1 := by rfl
+
 lemma diskUnitClosed_def : diskUnitClosed = Metric.closedBall Complex.I 1 := by rfl
+
 lemma diskUnitRight_def : diskUnitRight = {x ∈ diskUnit | 0 < x.re} := by rfl
+
 lemma diskUnitLeft_def : diskUnitLeft = {x ∈ diskUnit | x.re < 0} := by rfl
+
 lemma reflectVert_def (y : ℂ) : reflectVert y = -starRingEnd ℂ y := by rfl
+
 lemma kelvinReflect_def (y : ℂ) :
     kelvinReflect y = Complex.I + (((‖y - Complex.I‖ ^ 2 : ℝ)⁻¹ : ℝ) : ℂ) * (y - Complex.I) := by
   rfl
 
 @[simp, grind =] lemma mem_diskUnit_iff {x : ℂ} : x ∈ diskUnit ↔ ‖x - Complex.I‖ < 1 := by
   simp [diskUnit, Metric.mem_ball, dist_eq_norm]
+
 @[simp, grind =] lemma mem_diskUnitClosed_iff {x : ℂ} :
     x ∈ diskUnitClosed ↔ ‖x - Complex.I‖ ≤ 1 := by
   simp [diskUnitClosed, Metric.mem_closedBall, dist_eq_norm]
+
 @[simp, grind =] lemma mem_diskUnitRight_iff {x : ℂ} :
     x ∈ diskUnitRight ↔ x ∈ diskUnit ∧ 0 < x.re := by rfl
+
 @[simp, grind =] lemma mem_diskUnitLeft_iff {x : ℂ} :
     x ∈ diskUnitLeft ↔ x ∈ diskUnit ∧ x.re < 0 := by rfl
 
 lemma diskUnit_subset_diskUnitClosed : diskUnit ⊆ diskUnitClosed := Metric.ball_subset_closedBall
+
 lemma measurableSet_diskUnit : MeasurableSet diskUnit := Metric.isOpen_ball.measurableSet
+
 lemma measurableSet_diskUnitClosed : MeasurableSet diskUnitClosed :=
   Metric.isClosed_closedBall.measurableSet
+
 lemma measurableSet_diskUnitRight : MeasurableSet diskUnitRight :=
   measurableSet_diskUnit.inter (isOpen_lt continuous_const Complex.continuous_re).measurableSet
+
 lemma measurableSet_diskUnitLeft : MeasurableSet diskUnitLeft :=
   measurableSet_diskUnit.inter (isOpen_lt Complex.continuous_re continuous_const).measurableSet
 
 @[simp, grind =] lemma reflectVert_re (y : ℂ) : (reflectVert y).re = -y.re := by simp [reflectVert]
+
 @[simp, grind =] lemma reflectVert_im (y : ℂ) : (reflectVert y).im = y.im := by simp [reflectVert]
+
 @[simp, grind =] lemma reflectVert_reflectVert (y : ℂ) : reflectVert (reflectVert y) = y := by
   simp [reflectVert]
+
 lemma reflectVert_involutive : Function.Involutive reflectVert := reflectVert_reflectVert
+
 @[simp, grind =] lemma reflectVert_I : reflectVert Complex.I = Complex.I := by simp [reflectVert]
+
 @[simp, grind =] lemma reflectVert_add (x y : ℂ) :
     reflectVert (x + y) = reflectVert x + reflectVert y := by simp [reflectVert, add_comm]
+
 @[simp, grind =] lemma reflectVert_sub (x y : ℂ) :
     reflectVert (x - y) = reflectVert x - reflectVert y := by simp [reflectVert]; ring
+
 @[simp, grind =] lemma reflectVert_ofReal_mul (r : ℝ) (y : ℂ) :
     reflectVert ((r : ℂ) * y) = (r : ℂ) * reflectVert y := by simp [reflectVert]
+
 @[simp, grind =] lemma norm_reflectVert (y : ℂ) : ‖reflectVert y‖ = ‖y‖ := by simp [reflectVert]
+
 @[simp, grind =] lemma norm_reflectVert_sub_I (y : ℂ) :
     ‖reflectVert y - Complex.I‖ = ‖y - Complex.I‖ := by
   conv_lhs => rw [← reflectVert_I, ← reflectVert_sub, norm_reflectVert]
+
 @[grind =] lemma mem_diskUnit_reflectVert {y : ℂ} :
     reflectVert y ∈ diskUnit ↔ y ∈ diskUnit := by simp
+
 @[grind =] lemma mem_diskUnitClosed_reflectVert {y : ℂ} :
     reflectVert y ∈ diskUnitClosed ↔ y ∈ diskUnitClosed := by simp
+
 lemma reflectVert_maps_diskUnitRight : Set.MapsTo reflectVert diskUnitRight diskUnitLeft :=
   fun _ hy ↦ ⟨mem_diskUnit_reflectVert.mpr hy.1, by simp [hy.2]⟩
 
@@ -241,9 +265,11 @@ lemma diskBiotSavartKernel_def (x y : ℂ) :
       -((Complex.I / (2 * Real.pi : ℂ)) *
         ((starRingEnd ℂ (x - y))⁻¹ -
           (y - Complex.I) / ((y - Complex.I) * starRingEnd ℂ (x - Complex.I) - 1))) := by rfl
+
 lemma diskBiotSavartFoldedKernel_def (x y : ℂ) :
     diskBiotSavartFoldedKernel x y =
       diskBiotSavartKernel x y - diskBiotSavartKernel x (reflectVert y) := by rfl
+
 lemma diskBiotSavart_def (ω : ℂ → ℝ) (x : ℂ) :
     diskBiotSavart ω x = ∫ y in diskUnit, (ω y : ℂ) * diskBiotSavartKernel x y := by rfl
 
@@ -960,8 +986,11 @@ theorem diskBiotSavart_witness_ne_zero :
 
 @[simp, grind =] theorem diskBiotSavart_zero (x : ℂ) : diskBiotSavart 0 x = 0 := by
   simp [diskBiotSavart]
+
 theorem I_mem_diskUnit : Complex.I ∈ diskUnit := by simp
+
 theorem zero_notMem_diskUnit : (0 : ℂ) ∉ diskUnit := by simp
+
 theorem zero_mem_diskUnitClosed : (0 : ℂ) ∈ diskUnitClosed := by simp
 
 end PlanarEuler

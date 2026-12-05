@@ -72,27 +72,35 @@ namespace ColoredPartition
 theorem le_of_mem_parts {α : ℕ → ℕ} {n : ℕ} {Λ : ColoredPartition α n} {p : ℕ × ℕ}
     (h : p ∈ Λ.parts) : p.1 ≤ n := by
   simpa only [Λ.parts_sum] using Multiset.le_sum_of_mem (Multiset.mem_map_of_mem Prod.fst h)
+
 /-- The unique empty colored partition of `0`. -/
 def empty (α : ℕ → ℕ) : ColoredPartition α 0 where
   parts := 0
   parts_pos := by simp
   parts_color := by simp
   parts_sum := by simp
+
 @[simp] theorem empty_parts (α : ℕ → ℕ) : (empty α).parts = 0 := rfl
+
 /-- Every colored partition of `0` has empty multiset of parts. -/
 theorem eq_empty {α : ℕ → ℕ} (Λ : ColoredPartition α 0) : Λ = empty α := by
   ext1; rw [empty_parts, Multiset.eq_zero_iff_forall_notMem]
   intro p hp; have := Λ.parts_pos hp; have := Λ.le_of_mem_parts hp; omega
+
 /-- Unique instance for colored partitions of `0`. -/
 instance instUniqueColoredPartitionZero (α : ℕ → ℕ) : Unique (ColoredPartition α 0) where
   default := empty α; uniq := eq_empty
+
 /-- Cast a colored partition along an equality of target sums. -/
 def cast {α : ℕ → ℕ} {n₁ n₂ : ℕ} (h : n₁ = n₂) (Λ : ColoredPartition α n₁) :
     ColoredPartition α n₂ := ⟨Λ.parts, Λ.parts_pos, Λ.parts_color, h ▸ Λ.parts_sum⟩
+
 @[simp] theorem cast_parts {α : ℕ → ℕ} {n₁ n₂ : ℕ} (h : n₁ = n₂)
     (Λ : ColoredPartition α n₁) : (Λ.cast h).parts = Λ.parts := rfl
+
 @[simp] theorem cast_rfl {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) :
     Λ.cast rfl = Λ := by ext1; rfl
+
 /-- Insert a single valid colored part `(m, c)` into `Λ : ColoredPartition α n`. -/
 def insertPart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (m c : ℕ)
     (hm : 0 < m) (hc : c < α m) : ColoredPartition α (n + m) where
@@ -100,9 +108,11 @@ def insertPart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (m c : 
   parts_pos hp := (Multiset.mem_cons.mp hp).elim (fun h ↦ h ▸ hm) Λ.parts_pos
   parts_color hp := (Multiset.mem_cons.mp hp).elim (fun h ↦ h ▸ hc) Λ.parts_color
   parts_sum := by simp [Λ.parts_sum, add_comm]
+
 @[simp] theorem insertPart_parts {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n)
     (m c : ℕ) (hm : 0 < m) (hc : c < α m) :
     (Λ.insertPart m c hm hc).parts = (m, c) ::ₘ Λ.parts := rfl
+
 /-- Erase one occurrence of `(m, c)` from `Λ : ColoredPartition α n` when `(m, c) ∈ Λ.parts`. -/
 def erasePart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (m c : ℕ)
     (hmem : (m, c) ∈ Λ.parts) : ColoredPartition α (n - m) where
@@ -113,14 +123,17 @@ def erasePart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n) (m c : �
     have hsum := congrArg (fun s : Multiset (ℕ × ℕ) ↦ (s.map Prod.fst).sum)
       (Multiset.cons_erase hmem)
     simp only [Multiset.map_cons, Multiset.sum_cons, Λ.parts_sum] at hsum; omega
+
 @[simp] theorem erasePart_parts {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n)
     (m c : ℕ) (hmem : (m, c) ∈ Λ.parts) :
     (Λ.erasePart m c hmem).parts = Λ.parts.erase (m, c) := rfl
+
 /-- Erasing `(m, c)` after inserting `(m, c)` recovers the original partition. -/
 theorem erasePart_insertPart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n)
     (m c : ℕ) (hm : 0 < m) (hc : c < α m) :
     ((Λ.insertPart m c hm hc).erasePart m c (by simp)).cast (Nat.add_sub_cancel n m) = Λ := by
   ext1; simp [Multiset.erase_cons_head]
+
 /-- Inserting `(m, c)` after erasing `(m, c)` recovers the original partition. -/
 theorem insertPart_erasePart {α : ℕ → ℕ} {n : ℕ} (Λ : ColoredPartition α n)
     {m c : ℕ} (hmem : (m, c) ∈ Λ.parts) :
@@ -247,6 +260,7 @@ def coloredPartitionConstOneEquiv (n : ℕ) :
 @[simp] theorem coloredPartitionConstOneEquiv_apply_parts (n : ℕ)
     (Λ : ColoredPartition (fun _ ↦ 1) n) :
     (coloredPartitionConstOneEquiv n Λ).parts = Λ.parts.map Prod.fst := rfl
+
 @[simp] theorem coloredPartitionConstOneEquiv_symm_apply_parts (n : ℕ) (p : Nat.Partition n) :
     ((coloredPartitionConstOneEquiv n).symm p).parts = p.parts.map (·, 0) := rfl
 
@@ -302,27 +316,35 @@ private lemma leastGapSize_min {n : ℕ} (Λ : ColoredPartition α n)
 fewer than `r` times at `m = leastGapSize α P hinf r hr Λ`. -/
 noncomputable def leastGapColor {n : ℕ} (Λ : ColoredPartition α n) : ℕ :=
   Nat.find (leastGapSize_spec α P hinf r hr Λ).2.2
+
 /-- The **filtered least $r$-gap pair** `(leastGapSize, leastGapColor)` of `Λ`. -/
 noncomputable def leastGap {n : ℕ} (Λ : ColoredPartition α n) : ℕ × ℕ :=
   (leastGapSize α P hinf r hr Λ, leastGapColor α P hinf r hr Λ)
+
 /-- Definitional unfolding of `ColoredPartition.leastGap`. -/
 theorem leastGap_def {n : ℕ} (Λ : ColoredPartition α n) :
     leastGap α P hinf r hr Λ =
       (leastGapSize α P hinf r hr Λ, leastGapColor α P hinf r hr Λ) := rfl
+
 @[simp] theorem leastGap_fst {n : ℕ} (Λ : ColoredPartition α n) :
     (leastGap α P hinf r hr Λ).1 = leastGapSize α P hinf r hr Λ := rfl
+
 @[simp] theorem leastGap_snd {n : ℕ} (Λ : ColoredPartition α n) :
     (leastGap α P hinf r hr Λ).2 = leastGapColor α P hinf r hr Λ := rfl
+
 /-- The first coordinate of `leastGap` is strictly positive. -/
 theorem leastGap_pos {n : ℕ} (Λ : ColoredPartition α n) : 0 < (leastGap α P hinf r hr Λ).1 :=
   (leastGapSize_spec α P hinf r hr Λ).1
+
 /-- The first coordinate of `leastGap` satisfies the filter predicate `P`. -/
 theorem leastGap_pred {n : ℕ} (Λ : ColoredPartition α n) : P (leastGap α P hinf r hr Λ).1 :=
   (leastGapSize_spec α P hinf r hr Λ).2.1
+
 /-- The color coordinate of `leastGap` is strictly less than `α (leastGap ...).1`. -/
 theorem leastGap_color_lt {n : ℕ} (Λ : ColoredPartition α n) :
     (leastGap α P hinf r hr Λ).2 < α (leastGap α P hinf r hr Λ).1 :=
   (Nat.find_spec (leastGapSize_spec α P hinf r hr Λ).2.2).1
+
 /-- The part `(leastGap ...)` occurs strictly fewer than `r` times in `Λ`. -/
 theorem leastGap_count_lt {n : ℕ} (Λ : ColoredPartition α n) :
     Λ.parts.count (leastGap α P hinf r hr Λ) < r :=
@@ -393,12 +415,15 @@ end ColoredPartition
 `c < α j`. -/
 noncomputable def gapPrefixWeight (α : ℕ → ℕ) (P : ℕ → Prop) (r m : ℕ) : ℕ := by
   classical exact r * ∑ j ∈ Finset.Ico 1 m, if P j then j * α j else 0
+
 /-- Definitional unfolding of `Combinatorics.gapPrefixWeight`. -/
 theorem gapPrefixWeight_def (α : ℕ → ℕ) (P : ℕ → Prop) [DecidablePred P] (r m : ℕ) :
     gapPrefixWeight α P r m = r * ∑ j ∈ Finset.Ico 1 m, if P j then j * α j else 0 := by
   classical refine congrArg (r * ·) (Finset.sum_congr rfl fun _ _ ↦ ?_); split_ifs <;> rfl
+
 @[simp] theorem gapPrefixWeight_zero (α : ℕ → ℕ) (P : ℕ → Prop) (r : ℕ) :
     gapPrefixWeight α P r 0 = 0 := by classical simp [gapPrefixWeight]
+
 @[simp] theorem gapPrefixWeight_one (α : ℕ → ℕ) (P : ℕ → Prop) (r : ℕ) :
     gapPrefixWeight α P r 1 = 0 := by classical simp [gapPrefixWeight]
 
@@ -455,17 +480,21 @@ theorem tendsto_gapPrefixWeight_atTop (α : ℕ → ℕ) (P : ℕ → Prop)
 `shift ≤ n`, and `0` when `n < shift`. -/
 noncomputable def shiftedWeightedPartitionCount (α : ℕ → ℕ) (n shift : ℕ) : ℕ :=
   if shift ≤ n then weightedPartitionCount α (n - shift) else 0
+
 /-- Definitional unfolding of `Combinatorics.shiftedWeightedPartitionCount`. -/
 theorem shiftedWeightedPartitionCount_def (α : ℕ → ℕ) (n shift : ℕ) :
     shiftedWeightedPartitionCount α n shift =
       if shift ≤ n then weightedPartitionCount α (n - shift) else 0 := rfl
+
 @[simp] theorem shiftedWeightedPartitionCount_zero (α : ℕ → ℕ) (n : ℕ) :
     shiftedWeightedPartitionCount α n 0 = weightedPartitionCount α n := by
   simp [shiftedWeightedPartitionCount]
+
 /-- Evaluation of `Combinatorics.shiftedWeightedPartitionCount` when `shift ≤ n`. -/
 theorem shiftedWeightedPartitionCount_of_le {α : ℕ → ℕ} {n shift : ℕ} (h : shift ≤ n) :
     shiftedWeightedPartitionCount α n shift = weightedPartitionCount α (n - shift) :=
   ite_eq_left h
+
 /-- Evaluation of `Combinatorics.shiftedWeightedPartitionCount` when `n < shift`. -/
 theorem shiftedWeightedPartitionCount_of_lt {α : ℕ → ℕ} {n shift : ℕ} (h : n < shift) :
     shiftedWeightedPartitionCount α n shift = 0 :=
@@ -993,6 +1022,7 @@ theorem summable_real_sumLeastGapWeight_mul_pow {α : ℕ → ℕ} (hα : HasPol
     {q : ℝ} (hq : |q| < 1) :
     Summable (fun n : ℕ ↦ (sumLeastGapWeight α P hinf r hr w n : ℝ) * q ^ n) :=
   summable_sumLeastGapWeight_mul_pow hα hinf hr hw hP (by rwa [Real.norm_eq_abs])
+
 /-- Real (`|q| < 1`) specialization of `tsum_sumLeastGapWeight_mul_pow_eq`. -/
 theorem tsum_real_sumLeastGapWeight_mul_pow_eq {α : ℕ → ℕ} (hα : HasPolyWeightGrowth α)
     {P : ℕ → Prop} (hinf : Set.Infinite {m : ℕ | 0 < m ∧ P m ∧ 0 < α m}) {r : ℕ} (hr : 0 < r)
@@ -1004,6 +1034,7 @@ theorem tsum_real_sumLeastGapWeight_mul_pow_eq {α : ℕ → ℕ} (hα : HasPoly
         ((w m : ℝ) * q ^ gapPrefixWeight α P r m * (1 - q ^ (r * α m * m))) 0) *
       ∏' k : ℕ, ((1 - q ^ (k + 1)) ^ α (k + 1))⁻¹ :=
   tsum_sumLeastGapWeight_mul_pow_eq hα hinf hr hw hP (by rwa [Real.norm_eq_abs])
+
 /-- Complex (`‖q‖ < 1`) specialization of `summable_sumLeastGapWeight_mul_pow`. -/
 theorem summable_complex_sumLeastGapWeight_mul_pow {α : ℕ → ℕ} (hα : HasPolyWeightGrowth α)
     {P : ℕ → Prop} (hinf : Set.Infinite {m : ℕ | 0 < m ∧ P m ∧ 0 < α m}) {r : ℕ} (hr : 0 < r)
@@ -1012,6 +1043,7 @@ theorem summable_complex_sumLeastGapWeight_mul_pow {α : ℕ → ℕ} (hα : Has
     {q : ℂ} (hq : ‖q‖ < 1) :
     Summable (fun n : ℕ ↦ (sumLeastGapWeight α P hinf r hr w n : ℂ) * q ^ n) :=
   summable_sumLeastGapWeight_mul_pow hα hinf hr hw hP hq
+
 /-- Complex (`‖q‖ < 1`) specialization of `tsum_sumLeastGapWeight_mul_pow_eq`. -/
 theorem tsum_complex_sumLeastGapWeight_mul_pow_eq {α : ℕ → ℕ} (hα : HasPolyWeightGrowth α)
     {P : ℕ → Prop} (hinf : Set.Infinite {m : ℕ | 0 < m ∧ P m ∧ 0 < α m}) {r : ℕ} (hr : 0 < r)

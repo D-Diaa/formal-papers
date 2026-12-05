@@ -59,20 +59,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 $\mu \|x - y\|^2 \le \langle x - y, u - v \rangle$ for all $(x, u), (y, v) \in \mathrm{gra}(A)$. -/
 def IsSetStronglyMonotone (μ : ℝ) (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → μ * ‖x - y‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ
+
 /-- Definitional unfolding of `MonotoneOperator.IsSetStronglyMonotone`. -/
 theorem isSetStronglyMonotone_def (μ : ℝ) (A : H → Set H) :
     IsSetStronglyMonotone μ A ↔
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → μ * ‖x - y‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ := Iff.rfl
+
 /-- Unfolding characterization of `MonotoneOperator.IsSetStronglyMonotone`. -/
 @[simp, grind =] theorem isSetStronglyMonotone_iff {μ : ℝ} {A : H → Set H} :
     IsSetStronglyMonotone μ A ↔
       ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → μ * ‖x - y‖ ^ 2 ≤ ⟪x - y, u - v⟫_ℝ := Iff.rfl
+
 /-- `ofFun B` is set-valued $\mu$-strongly monotone iff `IsStronglyMonotoneOperator μ B`. -/
 theorem isSetStronglyMonotone_ofFun_iff {μ : ℝ} {B : H → H} :
     IsSetStronglyMonotone μ (ofFun B) ↔ IsStronglyMonotoneOperator μ B := by
   simp only [isSetStronglyMonotone_iff, mem_ofFun_iff, isStronglyMonotoneOperator_iff]
   exact ⟨fun h x y ↦ by rw [real_inner_comm]; exact h rfl rfl,
     fun h x y u v hu hv ↦ by subst hu; subst hv; rw [real_inner_comm]; exact h x y⟩
+
 /-- A set-valued operator $A$ is $\mu$-strongly monotone if and only if $A - \mu I$ is monotone. -/
 theorem isSetStronglyMonotone_iff_sub_smul_id {μ : ℝ} {A : H → Set H} :
     IsSetStronglyMonotone μ A ↔ IsSetMonotone (opAdd A (ofFun fun x ↦ -(μ • x))) := by
@@ -89,10 +93,12 @@ theorem isSetStronglyMonotone_iff_sub_smul_id {μ : ℝ} {A : H → Set H} :
     have hineq := hmono (x := x) (y := y) (u := u + -(μ • x)) (v := v + -(μ • y))
       ⟨u, hu, -(μ • x), rfl, rfl⟩ ⟨v, hv, -(μ • y), rfl, rfl⟩
     rwa [hrew, sub_nonneg] at hineq
+
 /-- Every $\mu$-strongly monotone set-valued operator with $\mu \ge 0$ is monotone. -/
 theorem IsSetStronglyMonotone.isSetMonotone {μ : ℝ} {A : H → Set H}
     (hA : IsSetStronglyMonotone μ A) (hμ : 0 ≤ μ) : IsSetMonotone A :=
   fun _ _ _ _ hu hv ↦ (mul_nonneg hμ (sq_nonneg _)).trans (hA hu hv)
+
 /-- Scaling a $\mu$-strongly monotone operator by $\gamma \ge 0$ is $(\gamma \mu)$-strongly
 monotone. -/
 theorem IsSetStronglyMonotone.opSmul {γ μ : ℝ} {A : H → Set H}
@@ -101,12 +107,15 @@ theorem IsSetStronglyMonotone.opSmul {γ μ : ℝ} {A : H → Set H}
   rintro x y _ _ ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩
   rw [← smul_sub, real_inner_smul_right, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hA hu hv) hγ
+
 /-- The relational inverse of `ofFun B` is $\mu$-strongly monotone iff `B` is $\mu$-cocoercive. -/
 theorem isSetStronglyMonotone_opInv_ofFun_iff {μ : ℝ} {B : H → H} :
     IsSetStronglyMonotone μ (opInv (ofFun B)) ↔ IsCocoercive μ B := by
   simp only [isSetStronglyMonotone_iff, mem_opInv_iff, mem_ofFun_iff, isCocoercive_iff]
   exact ⟨fun h u v ↦ h rfl rfl, fun h x y u v hx hy ↦ by subst hx; subst hy; exact h u v⟩
+
 /-! ### Closedness and Convexity of Values and Zero Sets -/
+
 /-- Every value $A(x)$ of a maximally monotone operator on a real inner product space is closed. -/
 theorem IsMaximalMonotone.isClosed_apply {A : H → Set H} (hA : IsMaximalMonotone A) (x : H) :
     IsClosed (A x) := by
@@ -117,6 +126,7 @@ theorem IsMaximalMonotone.isClosed_apply {A : H → Set H} (hA : IsMaximalMonoto
   rw [heq]
   exact isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦
     isClosed_le continuous_const (continuous_const.inner (continuous_id.sub continuous_const))
+
 /-- Every value $A(x)$ of a maximally monotone operator on a real inner product space is convex. -/
 theorem IsMaximalMonotone.convex_apply {A : H → Set H} (hA : IsMaximalMonotone A) (x : H) :
     Convex ℝ (A x) := by
@@ -129,12 +139,15 @@ theorem IsMaximalMonotone.convex_apply {A : H → Set H} (hA : IsMaximalMonotone
   rw [hcomb, inner_add_right, real_inner_smul_right, real_inner_smul_right]
   exact add_nonneg (mul_nonneg ha (hA.isSetMonotone hu₁ hv))
     (mul_nonneg hb (hA.isSetMonotone hu₂ hv))
+
 /-- The zero set $\mathrm{zer}(A)$ of a maximally monotone operator is closed. -/
 theorem IsMaximalMonotone.isClosed_zeroSet {A : H → Set H} (hA : IsMaximalMonotone A) :
     IsClosed (zeroSet A) := hA.opInv.isClosed_apply 0
+
 /-- The zero set $\mathrm{zer}(A)$ of a maximally monotone operator is convex. -/
 theorem IsMaximalMonotone.convex_zeroSet {A : H → Set H} (hA : IsMaximalMonotone A) :
     Convex ℝ (zeroSet A) := hA.opInv.convex_apply 0
+
 /-- On a real Hilbert space, `Metric.nearestPointProj (A x) y ∈ A x` whenever `(A x).Nonempty`. -/
 theorem IsMaximalMonotone.nearestPointProj_apply_mem [CompleteSpace H] {A : H → Set H}
     (hA : IsMaximalMonotone A) {x : H} (hx : (A x).Nonempty) (y : H) :
@@ -142,6 +155,7 @@ theorem IsMaximalMonotone.nearestPointProj_apply_mem [CompleteSpace H] {A : H �
   Metric.nearestPointProj_mem_of_mem_unpSet <| by
     rw [Metric.unpSet_eq_univ_of_isClosed_convex hx (hA.isClosed_apply x) (hA.convex_apply x)]
     trivial
+
 /-- On a real Hilbert space, `Metric.nearestPointProj (zeroSet A) x ∈ zeroSet A` whenever
 `(zeroSet A).Nonempty`. -/
 theorem IsMaximalMonotone.nearestPointProj_zeroSet_mem [CompleteSpace H] {A : H → Set H}
@@ -156,9 +170,11 @@ section YosidaApproxDef
 variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 /-- The Yosida approximation ${}^\gamma A(x) = \gamma^{-1} (x - J_{\gamma A}(x))$ of $A$. -/
 noncomputable def yosidaApprox (A : H → Set H) (γ : ℝ) (x : H) : H := γ⁻¹ • (x - resolvent A γ x)
+
 /-- Definitional unfolding of `MonotoneOperator.yosidaApprox`. -/
 theorem yosidaApprox_def (A : H → Set H) (γ : ℝ) :
     yosidaApprox A γ = fun x ↦ γ⁻¹ • (x - resolvent A γ x) := rfl
+
 /-- Pointwise evaluation formula for `MonotoneOperator.yosidaApprox`. -/
 @[simp, grind =] theorem yosidaApprox_apply (A : H → Set H) (γ : ℝ) (x : H) :
     yosidaApprox A γ x = γ⁻¹ • (x - resolvent A γ x) := rfl
@@ -171,6 +187,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 theorem yosidaApprox_mem_resolvent {A : H → Set H} (hA : IsMaximalMonotone A)
     {γ : ℝ} (hγ : 0 < γ) (x : H) : yosidaApprox A γ x ∈ A (resolvent A γ x) :=
   hA.sub_resolvent_mem hγ x
+
 /-- For maximally monotone $A$ and $\gamma > 0$, ${}^\gamma A$ is $\gamma$-cocoercive. -/
 theorem IsMaximalMonotone.isCocoercive_yosidaApprox {A : H → Set H} (hA : IsMaximalMonotone A)
     {γ : ℝ} (hγ : 0 < γ) : IsCocoercive γ (yosidaApprox A γ) := by
@@ -183,6 +200,7 @@ theorem IsMaximalMonotone.isCocoercive_yosidaApprox {A : H → Set H} (hA : IsMa
   rw [hdecomp, inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
     real_inner_comm (resolvent A γ x - resolvent A γ y)]
   linarith
+
 /-- For maximally monotone $A$ and $\gamma > 0$, ${}^\gamma A$ is $\gamma^{-1}$-Lipschitz. -/
 theorem IsMaximalMonotone.lipschitzWith_yosidaApprox {A : H → Set H} (hA : IsMaximalMonotone A)
     {γ : ℝ} (hγ : 0 < γ) : LipschitzWith ⟨γ⁻¹, inv_nonneg.mpr hγ.le⟩ (yosidaApprox A γ) := by
@@ -205,10 +223,12 @@ theorem IsMaximalMonotone.opInv_resolvent_sub_id {A : H → Set H} (hA : IsMaxim
     exact ⟨u, hu, by rw [← heq]; abel⟩
   · rintro ⟨u, hu, rfl⟩
     exact ⟨x + γ • u, (hA.eq_resolvent_iff hγ).mpr ⟨u, hu, rfl⟩, -x, rfl, by abel⟩
+
 /-- Unit-step resolvent recovery identity: $J_A^{-1} - \mathrm{Id} = A$. -/
 theorem IsMaximalMonotone.opInv_resolvent_one_sub_id {A : H → Set H} (hA : IsMaximalMonotone A) :
     opAdd (MonotoneOperator.opInv (ofFun (resolvent A 1))) (ofFun fun x ↦ -x) = A := by
   simpa using hA.opInv_resolvent_sub_id zero_lt_one
+
 /-- **Moreau inverse-resolvent identity**:
 $J_{\gamma A^{-1}}(x) = x - \gamma J_{\gamma^{-1} A}(\gamma^{-1} x)$ for $\gamma > 0$. -/
 theorem IsMaximalMonotone.resolvent_opInv_eq {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -218,6 +238,7 @@ theorem IsMaximalMonotone.resolvent_opInv_eq {A : H → Set H} (hA : IsMaximalMo
   have hmem := hA.sub_resolvent_mem (inv_pos.mpr hγ) (γ⁻¹ • x)
   rw [inv_inv, smul_sub, smul_inv_smul₀ hγ.ne'] at hmem
   simpa [sub_sub_cancel, inv_smul_smul₀ hγ.ne'] using hmem
+
 /-- **Moreau inverse-Yosida identity**:
 ${}^\gamma(A^{-1})(x) = J_{\gamma^{-1} A}(\gamma^{-1} x)$ for $\gamma > 0$. -/
 theorem IsMaximalMonotone.yosidaApprox_opInv_eq {A : H → Set H} (hA : IsMaximalMonotone A)
@@ -240,6 +261,7 @@ theorem resolvent_opInv_ofFun_clm {M : H →L[ℝ] H} (hM : ∀ x : H, 0 ≤ ⟪
     resolvent (opInv (ofFun M)) γ x = x - resolvent (ofFun M) γ⁻¹ x := by
   rw [(isMaximalMonotone_ofFun_continuousLinearMap hM).resolvent_opInv_eq hγ x,
     resolvent_ofFun_clm_smul hM (inv_pos.mpr hγ) γ⁻¹ x, smul_inv_smul₀ hγ.ne']
+
 /-- Linear Moreau inverse-Yosida identity:
 ${}^\gamma(M^{-1})(x) = \gamma^{-1} J_{\gamma^{-1} M}(x)$. -/
 theorem yosidaApprox_opInv_ofFun_clm {M : H →L[ℝ] H} (hM : ∀ x : H, 0 ≤ ⟪x, M x⟫_ℝ)
@@ -270,6 +292,7 @@ theorem IsMaximalMonotone.isSetStronglyMonotone_iff_isCocoercive_resolvent {A : 
     rw [← hx, ← hy, show (x + γ • u) - (y + γ • v) = (x - y) + γ • (u - v) by rw [smul_sub]; abel,
       inner_add_right, real_inner_self_eq_norm_sq, real_inner_smul_right] at hineq
     exact le_of_mul_le_mul_left (by linarith) hγ
+
 /-- Five-way equivalence linking $\mu$-strong monotonicity of $A$, scalar shifts, $\gamma$-scaling,
 and $(1 + \gamma \mu)$-cocoercivity of $J_{\gamma A}$. -/
 theorem IsMaximalMonotone.tfae_isSetStronglyMonotone_resolvent {A : H → Set H}
@@ -295,6 +318,7 @@ theorem IsMaximalMonotone.tfae_isSetStronglyMonotone_resolvent {A : H → Set H}
   · exact hscale.symm
   · exact isSetStronglyMonotone_iff_sub_smul_id.symm.trans hscale.symm
   · exact (hA.isSetStronglyMonotone_iff_isCocoercive_resolvent hγ).symm
+
 /-- If $A$ is maximally monotone and $\mu$-strongly monotone ($\mu > 0$), then $J_{\gamma A}$
 ($\gamma > 0$) is a Banach contraction with constant $(1 + \gamma \mu)^{-1}$. -/
 theorem IsMaximalMonotone.contractingWith_resolvent_of_isSetStronglyMonotone {A : H → Set H}
@@ -308,6 +332,7 @@ theorem IsMaximalMonotone.contractingWith_resolvent_of_isSetStronglyMonotone {A 
   refine ⟨by exact_mod_cast hlt, ?_⟩
   rw [heq]
   exact ((hA.isSetStronglyMonotone_iff_isCocoercive_resolvent hγ).mp hstrong).lipschitzWith hpos
+
 /-- If maximally monotone $A$ has two distinct zeros, $J_{\gamma A}$ ($\gamma > 0$) is not
 `ContractingWith K` for any $K$. -/
 theorem IsMaximalMonotone.not_contractingWith_resolvent_of_two_zeros {A : H → Set H}
@@ -500,12 +525,15 @@ variable {α : Type*}
 $+\infty$ outside $C$). -/
 noncomputable def indicatorEReal (C : Set α) (x : α) : EReal := by
   classical exact if x ∈ C then 0 else ⊤
+
 /-- Definitional unfolding of `MonotoneOperator.indicatorEReal`. -/
 theorem indicatorEReal_def (C : Set α) (x : α) :
     indicatorEReal C x = by classical exact if x ∈ C then 0 else ⊤ := rfl
+
 /-- Evaluation of `indicatorEReal C` on points inside `C`. -/
 @[simp] theorem indicatorEReal_of_mem {C : Set α} {x : α} (hx : x ∈ C) :
     indicatorEReal C x = 0 := by classical simp [indicatorEReal_def, hx]
+
 /-- Evaluation of `indicatorEReal C` on points outside `C`. -/
 @[simp] theorem indicatorEReal_of_notMem {C : Set α} {x : α} (hx : x ∉ C) :
     indicatorEReal C x = ⊤ := by classical simp [indicatorEReal_def, hx]
@@ -516,17 +544,21 @@ variable {H : Type*} [Norm H]
 /-- The quadratically regularized indicator $x \mapsto \frac{c}{2} \|x\|^2 + \iota_C(x)$. -/
 noncomputable def quadIndicator (c : ℝ) (C : Set H) (x : H) : EReal := by
   classical exact if x ∈ C then (((c / 2) * ‖x‖ ^ 2 : ℝ) : EReal) else ⊤
+
 /-- Definitional unfolding of `MonotoneOperator.quadIndicator`. -/
 theorem quadIndicator_def (c : ℝ) (C : Set H) (x : H) :
     quadIndicator c C x = by
       classical exact if x ∈ C then (((c / 2) * ‖x‖ ^ 2 : ℝ) : EReal) else ⊤ := rfl
+
 /-- Evaluation of `quadIndicator c C` on points inside `C`. -/
 @[simp] theorem quadIndicator_of_mem {c : ℝ} {C : Set H} {x : H} (hx : x ∈ C) :
     quadIndicator c C x = (((c / 2) * ‖x‖ ^ 2 : ℝ) : EReal) := by
   classical simp [quadIndicator_def, hx]
+
 /-- Evaluation of `quadIndicator c C` on points outside `C`. -/
 @[simp] theorem quadIndicator_of_notMem {c : ℝ} {C : Set H} {x : H} (hx : x ∉ C) :
     quadIndicator c C x = ⊤ := by classical simp [quadIndicator_def, hx]
+
 /-- At $c = 0$, `quadIndicator 0 C` coincides with `indicatorEReal C`. -/
 theorem quadIndicator_zero (C : Set H) : quadIndicator (0 : ℝ) C = indicatorEReal C := by
   funext x; by_cases hx : x ∈ C <;> simp [hx]
@@ -582,6 +614,7 @@ theorem subdifferential_quadIndicator_eq {C : Set H} (hC : Convex ℝ C) {c : �
     linarith
   · exact ⟨fun hg ↦ False.elim (TauCeti.ne_top_of_mem_subdifferential (innerₗ H) hg
       (quadIndicator_of_notMem hx)), fun ⟨_, _, _, ⟨hxC, _⟩, _⟩ ↦ False.elim (hx hxC)⟩
+
 /-- For any subset $C \subseteq H$, $\partial \iota_C = N_C$. -/
 theorem subdifferential_indicatorEReal_eq_convexNormalCone (C : Set H) :
     TauCeti.subdifferential (innerₗ H) (indicatorEReal C) =
@@ -609,6 +642,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The continuous linear resolvent $(I + \gamma (I - S))^{-1} \in E \to_L E$. -/
 noncomputable def displacementResolventCLM (S : E →L[ℝ] E) (γ : ℝ) : E →L[ℝ] E :=
   Ring.inverse ((1 : E →L[ℝ] E) + γ • (1 - S))
+
 /-- Definitional unfolding of `MonotoneOperator.displacementResolventCLM`. -/
 theorem displacementResolventCLM_def (S : E →L[ℝ] E) (γ : ℝ) :
     displacementResolventCLM S γ = Ring.inverse ((1 : E →L[ℝ] E) + γ • (1 - S)) := rfl
@@ -620,6 +654,7 @@ private lemma norm_div_one_add_smul_lt_one {S : E →L[ℝ] E} (hS : ‖S‖ ≤
   have hlt : γ / (1 + γ) < 1 := (div_lt_one h1γ).mpr (by linarith)
   calc γ / (1 + γ) * ‖S‖ ≤ γ / (1 + γ) * 1 := mul_le_mul_of_nonneg_left hS (by positivity)
     _ < 1 := by linarith
+
 private lemma one_add_smul_one_sub_eq_smul_sub (S : E →L[ℝ] E) {γ : ℝ} (hγ : 0 < γ) :
     (1 : E →L[ℝ] E) + γ • (1 - S) = (1 + γ) • (1 - (γ / (1 + γ)) • S) := by
   have h1γ : 0 < 1 + γ := by linarith
@@ -639,16 +674,19 @@ theorem isUnit_one_add_smul_one_sub {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1) {γ
       first | rw [mul_inv_cancel₀ h1γ.ne', one_smul] | rw [inv_mul_cancel₀ h1γ.ne', one_smul]
   rw [one_add_smul_one_sub_eq_smul_sub S hγ, ← one_mul (1 - (γ / (1 + γ)) • S), ← smul_mul_assoc]
   exact hu1.mul (Units.oneSub ((γ / (1 + γ)) • S) (norm_div_one_add_smul_lt_one hS hγ)).isUnit
+
 /-- Right-inverse identity `(1 + γ • (1 - S)).comp (displacementResolventCLM S γ) = 1`. -/
 theorem one_add_smul_one_sub_comp_displacementResolventCLM {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1)
     {γ : ℝ} (hγ : 0 < γ) :
     ((1 : E →L[ℝ] E) + γ • (1 - S)).comp (displacementResolventCLM S γ) = 1 :=
   Ring.mul_inverse_cancel _ (isUnit_one_add_smul_one_sub hS hγ)
+
 /-- Left-inverse identity `(displacementResolventCLM S γ).comp (1 + γ • (1 - S)) = 1`. -/
 theorem displacementResolventCLM_comp_one_add_smul_one_sub {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1)
     {γ : ℝ} (hγ : 0 < γ) :
     (displacementResolventCLM S γ).comp ((1 : E →L[ℝ] E) + γ • (1 - S)) = 1 :=
   Ring.inverse_mul_cancel _ (isUnit_one_add_smul_one_sub hS hγ)
+
 /-- **Neumann series expansion**: for $\|S\| \le 1$ and $\gamma > 0$ on a real Banach space,
 $\sum_{k=0}^\infty \frac{\gamma^k}{(1 + \gamma)^{k+1}} S^k$ converges in operator norm to
 `displacementResolventCLM S γ`. -/
@@ -668,6 +706,7 @@ theorem hasSum_displacementResolventCLM {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1)
   rw [hinv_eq]
   refine (hsumT.const_smul (1 + γ)⁻¹).congr_fun fun k ↦ ?_
   dsimp only [T]; rw [smul_pow, smul_smul, div_pow, pow_succ, inv_mul_eq_div, div_div]
+
 /-- `tsum` form of the Neumann series expansion of `displacementResolventCLM S γ`. -/
 theorem displacementResolventCLM_eq_tsum {S : E →L[ℝ] E} (hS : ‖S‖ ≤ 1) {γ : ℝ} (hγ : 0 < γ) :
     displacementResolventCLM S γ = ∑' k : ℕ, (γ ^ k / (1 + γ) ^ (k + 1)) • S ^ k :=
@@ -690,6 +729,7 @@ theorem isMaximalMonotone_ofFun_one_sub {S : H →L[ℝ] H} (hS : ‖S‖ ≤ 1)
     _ ≤ ‖x‖ * (1 * ‖x‖) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hS (norm_nonneg x)) (norm_nonneg x)
     _ = ‖x‖ ^ 2 := by ring
+
 /-- On a real Hilbert space, `resolvent (ofFun (1 - S)) γ` agrees with `displacementResolventCLM`
 for $\|S\| \le 1$ and $\gamma > 0$. -/
 theorem resolvent_ofFun_one_sub_eq [CompleteSpace H] {S : H →L[ℝ] H} (hS : ‖S‖ ≤ 1)
@@ -711,6 +751,7 @@ section Witnesses
 theorem isSetStronglyMonotone_ofFun_id {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] : IsSetStronglyMonotone (1 : ℝ) (ofFun (id : H → H)) := by
   rw [isSetStronglyMonotone_ofFun_iff, isStronglyMonotoneOperator_iff]; intro x y; simp
+
 /-- On a nontrivial real inner product space, `ofFun 0` is not $\mu$-strongly monotone ($\mu > 0$).
 -/
 theorem not_isSetStronglyMonotone_zero {H : Type*} [NormedAddCommGroup H]
@@ -720,6 +761,7 @@ theorem not_isSetStronglyMonotone_zero {H : Type*} [NormedAddCommGroup H]
   have hineq := h (x := v) (y := 0) (u := 0) (v := 0) rfl rfl
   simp only [sub_zero, sub_self, inner_zero_right] at hineq
   linarith [mul_pos hμ (sq_pos_of_pos (norm_pos_iff.mpr hv))]
+
 /-- Nontrivial positive witness for `IsSetStronglyMonotone`. -/
 theorem exists_nontrivial_isSetStronglyMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :
@@ -727,6 +769,7 @@ theorem exists_nontrivial_isSetStronglyMonotone (H : Type*) [NormedAddCommGroup 
       IsSetStronglyMonotone μ A :=
   let ⟨v, hv⟩ := exists_ne (0 : H)
   ⟨1, ofFun id, zero_lt_one, ⟨v, hv, rfl⟩, isSetStronglyMonotone_ofFun_id⟩
+
 /-- Nontrivial sharpness witness separating `IsSetMonotone` from `IsSetStronglyMonotone`. -/
 theorem exists_nontrivial_isSetMonotone_not_isSetStronglyMonotone (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Nontrivial H] :
@@ -734,6 +777,7 @@ theorem exists_nontrivial_isSetMonotone_not_isSetStronglyMonotone (H : Type*) [N
       ∀ μ : ℝ, 0 < μ → ¬ IsSetStronglyMonotone μ A :=
   ⟨ofFun 0, ⟨(0, 0), rfl⟩, isMaximalMonotone_zero.isSetMonotone,
     fun _ hμ ↦ not_isSetStronglyMonotone_zero hμ⟩
+
 /-- Nontrivial positive witness of a strictly contractive resolvent (`ofFun id` at $\gamma = 1$). -/
 theorem exists_nontrivial_contractingWith_resolvent (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [Nontrivial H] :
@@ -744,6 +788,7 @@ theorem exists_nontrivial_contractingWith_resolvent (H : Type*) [NormedAddCommGr
     isMaximalMonotone_ofFun_id,
     isMaximalMonotone_ofFun_id.contractingWith_resolvent_of_isSetStronglyMonotone
       zero_lt_one zero_lt_one isSetStronglyMonotone_ofFun_id⟩
+
 /-- Nontrivial negative witness of a maximally monotone operator (`ofFun 0`, with
 $\mathrm{zer}(A) = H$) whose resolvent is not a contraction for any $K$ at any $\gamma > 0$. -/
 theorem exists_nontrivial_not_contractingWith_resolvent (H : Type*) [NormedAddCommGroup H]

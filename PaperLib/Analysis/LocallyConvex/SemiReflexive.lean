@@ -51,12 +51,15 @@ variable {E : Type v} [UniformSpace E]
 /-- A subset `s ⊆ E` is sequentially complete if every Cauchy sequence in `s` converges in `s`. -/
 def IsSeqCompleteSet (s : Set E) : Prop :=
   ∀ u : ℕ → E, (∀ n, u n ∈ s) → CauchySeq u → ∃ x ∈ s, Tendsto u atTop (𝓝 x)
+
 /-- Definitional unfolding of `LocallyConvex.IsSeqCompleteSet`. -/
 theorem isSeqCompleteSet_def (s : Set E) : IsSeqCompleteSet s =
     (∀ u : ℕ → E, (∀ n, u n ∈ s) → CauchySeq u → ∃ x ∈ s, Tendsto u atTop (𝓝 x)) := by rfl
+
 /-- Characterization of `LocallyConvex.IsSeqCompleteSet`. -/
 @[simp] theorem isSeqCompleteSet_iff {s : Set E} : IsSeqCompleteSet s ↔
     ∀ u : ℕ → E, (∀ n, u n ∈ s) → CauchySeq u → ∃ x ∈ s, Tendsto u atTop (𝓝 x) := by rfl
+
 /-- Every uniform-complete subset `s` is sequentially complete. -/
 theorem IsComplete.isSeqCompleteSet {s : Set E} (hs : _root_.IsComplete s) : IsSeqCompleteSet s :=
   fun u hu huc ↦ hs (map u atTop) huc (le_principal_iff.mpr (mem_map_iff_exists_image.mpr
@@ -66,6 +69,7 @@ end SeqComplete
 class IsSeqComplete (E : Type v) [UniformSpace E] : Prop where
   /-- Every Cauchy sequence in `E` admits a limit in `E`. -/
   cauchySeq_tendsto : ∀ u : ℕ → E, CauchySeq u → ∃ x : E, Tendsto u atTop (𝓝 x)
+
 /-- Characterization of `LocallyConvex.IsSeqComplete`. -/
 theorem isSeqComplete_iff (E : Type v) [UniformSpace E] :
     IsSeqComplete E ↔ ∀ u : ℕ → E, CauchySeq u → ∃ x : E, Tendsto u atTop (𝓝 x) :=
@@ -75,22 +79,27 @@ variable {E : Type v} [UniformSpace E]
 /-- Every complete uniform space is sequentially complete. -/
 instance CompleteSpace.instIsSeqComplete [CompleteSpace E] : IsSeqComplete E :=
   ⟨fun _ hu ↦ cauchySeq_tendsto_of_complete hu⟩
+
 /-- Sequentially closed subsets of sequentially complete spaces are sequentially complete. -/
 theorem IsSeqComplete.isSeqCompleteSet_of_isSeqClosed [IsSeqComplete E] {s : Set E}
     (hs : IsSeqClosed s) : IsSeqCompleteSet s := fun u hu huc ↦
   let ⟨x, hx⟩ := IsSeqComplete.cauchySeq_tendsto u huc; ⟨x, hs hu hx, hx⟩
+
 /-- A sequentially complete subset is sequentially complete in its induced subtype uniformity. -/
 theorem IsSeqCompleteSet.subtype {s : Set E} (hs : IsSeqCompleteSet s) : IsSeqComplete s := by
   refine ⟨fun u hu ↦ ?_⟩; obtain ⟨x, hxs, hx⟩ := hs (fun n ↦ (u n : E)) (fun n ↦ (u n).2)
     (uniformContinuous_subtype_val.comp_cauchySeq hu)
   exact ⟨⟨x, hxs⟩, tendsto_subtype_rng.mpr hx⟩
+
 /-- Closed subtypes of sequentially complete spaces are sequentially complete. -/
 instance Subtype.instIsSeqComplete [IsSeqComplete E] (s : Set E) [hs : IsClosed s] :
     IsSeqComplete s := (IsSeqComplete.isSeqCompleteSet_of_isSeqClosed hs.isSeqClosed).subtype
+
 /-- Closed submodules of sequentially complete spaces are sequentially complete. -/
 instance Submodule.instIsSeqComplete {R : Type*} [Semiring R] [AddCommMonoid E] [Module R E]
     [IsSeqComplete E] (S : Submodule R E) [IsClosed (S : Set E)] : IsSeqComplete S :=
   Subtype.instIsSeqComplete (S : Set E)
+
 /-- Binary products of sequentially complete uniform spaces are sequentially complete. -/
 instance Prod.instIsSeqComplete {F : Type w} [UniformSpace F] [IsSeqComplete E]
     [IsSeqComplete F] : IsSeqComplete (E × F) := ⟨fun _ hu ↦
@@ -115,6 +124,7 @@ private lemma bddAbove_image_norm_insert_zero {𝕜 : Type u} [RCLike 𝕜] {E :
     (hB.image (φ : E →SL[RingHom.id 𝕜] 𝕜))
   refine ⟨max r 0, forall_mem_image.mpr ?_⟩; rintro x (rfl | hx); · simp
   · exact (hr x hx).trans (le_max_left r 0)
+
 /-- Polar seminorm `p_B(φ) = sup_{x ∈ {0} ∪ B} ‖φ x‖` on `StrongDual 𝕜 E` for bounded `B ⊆ E`. -/
 def boundedPolarSeminorm (𝕜 : Type u) [RCLike 𝕜] {E : Type v} [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] {B : Set E} (hB : Bornology.IsVonNBounded 𝕜 B) :
@@ -134,13 +144,16 @@ variable {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [AddCommGroup E] [Module �
 @[simp] theorem boundedPolarSeminorm_apply {B : Set E} (hB : Bornology.IsVonNBounded 𝕜 B)
     (φ : StrongDual 𝕜 E) :
     boundedPolarSeminorm 𝕜 hB φ = sSup ((fun x : E ↦ ‖φ x‖) '' insert 0 B) := by rfl
+
 /-- On the empty set, `boundedPolarSeminorm` vanishes identically. -/
 theorem boundedPolarSeminorm_empty (φ : StrongDual 𝕜 E) :
     boundedPolarSeminorm 𝕜 (Bornology.isVonNBounded_empty (𝕜 := 𝕜) (E := E)) φ = 0 := by simp
+
 /-- Pointwise evaluation of `φ` on `B` is bounded by `boundedPolarSeminorm 𝕜 hB φ`. -/
 theorem norm_apply_le_boundedPolarSeminorm {B : Set E} (hB : Bornology.IsVonNBounded 𝕜 B)
     (φ : StrongDual 𝕜 E) {x : E} (hx : x ∈ B) : ‖φ x‖ ≤ boundedPolarSeminorm 𝕜 hB φ :=
   le_csSup (bddAbove_image_norm_insert_zero hB φ) (mem_image_of_mem _ (mem_insert_of_mem 0 hx))
+
 /-- Threshold characterization of `boundedPolarSeminorm` for nonnegative `M`. -/
 theorem boundedPolarSeminorm_le_iff {B : Set E} (hB : Bornology.IsVonNBounded 𝕜 B)
     {φ : StrongDual 𝕜 E} {M : ℝ} (hM : 0 ≤ M) :
@@ -150,6 +163,7 @@ theorem boundedPolarSeminorm_le_iff {B : Set E} (hB : Bornology.IsVonNBounded �
   refine ⟨fun h x hx ↦ h _ (mem_image_of_mem _ (mem_insert_of_mem 0 hx)), ?_⟩
   rintro h _ ⟨_, rfl | hx, rfl⟩; · simpa using hM
   · exact h _ hx
+
 /-- On a nonempty bounded set `B`, `boundedPolarSeminorm` equals the supremum over `B`. -/
 theorem boundedPolarSeminorm_apply_of_nonempty {B : Set E} (hB : Bornology.IsVonNBounded 𝕜 B)
     (hBne : B.Nonempty) (φ : StrongDual 𝕜 E) :
@@ -160,6 +174,7 @@ theorem boundedPolarSeminorm_apply_of_nonempty {B : Set E} (hB : Bornology.IsVon
   exact le_antisymm ((boundedPolarSeminorm_le_iff hB h0).mpr fun _ hx ↦
     le_csSup hbdd (mem_image_of_mem _ hx)) (csSup_le ⟨‖φ x₀‖, mem_image_of_mem _ hx₀⟩ <|
       forall_mem_image.mpr fun _ hx ↦ norm_apply_le_boundedPolarSeminorm hB φ hx)
+
 /-- Monotonicity of `boundedPolarSeminorm` in the bounded set `B`. -/
 theorem boundedPolarSeminorm_mono {B₁ B₂ : Set E} (hB₁ : Bornology.IsVonNBounded 𝕜 B₁)
     (hB₂ : Bornology.IsVonNBounded 𝕜 B₂) (hsub : B₁ ⊆ B₂) :
@@ -176,14 +191,18 @@ variable {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [AddCommGroup E] [Module �
 /-- Additive commutative group structure on `StrongDualB 𝕜 E`. -/
 instance instAddCommGroup : AddCommGroup (StrongDualB 𝕜 E) :=
   inferInstanceAs (AddCommGroup (StrongDual 𝕜 E))
+
 /-- `𝕜`-module structure on `StrongDualB 𝕜 E`. -/
 instance instModule : Module 𝕜 (StrongDualB 𝕜 E) := inferInstanceAs (Module 𝕜 (StrongDual 𝕜 E))
+
 /-- `ℝ`-module structure on `StrongDualB 𝕜 E`. -/
 instance instModuleReal : Module ℝ (StrongDualB 𝕜 E) :=
   inferInstanceAs (Module ℝ (StrongDual 𝕜 E))
+
 /-- Scalar tower `ℝ → 𝕜 → StrongDualB 𝕜 E`. -/
 instance instIsScalarTower : IsScalarTower ℝ 𝕜 (StrongDualB 𝕜 E) :=
   inferInstanceAs (IsScalarTower ℝ 𝕜 (StrongDual 𝕜 E))
+
 /-- Nontriviality transfers from `StrongDual 𝕜 E` to `StrongDualB 𝕜 E`. -/
 instance instNontrivial [Nontrivial (StrongDual 𝕜 E)] : Nontrivial (StrongDualB 𝕜 E) :=
   inferInstanceAs (Nontrivial (StrongDual 𝕜 E))
@@ -200,30 +219,39 @@ variable (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E] [Module �
 def seminormFamily :
     SeminormFamily 𝕜 (StrongDualB 𝕜 E) {B : Set E // Bornology.IsVonNBounded 𝕜 B} :=
   fun B ↦ (boundedPolarSeminorm 𝕜 B.2).comp (toStrongDualB 𝕜 E).symm.toLinearMap
+
 /-- Definitional unfolding of `StrongDualB.seminormFamily`. -/
 theorem seminormFamily_def : seminormFamily 𝕜 E =
     fun B ↦ (boundedPolarSeminorm 𝕜 B.2).comp (toStrongDualB 𝕜 E).symm.toLinearMap := by rfl
+
 /-- Pointwise evaluation of `StrongDualB.seminormFamily`. -/
 @[simp] theorem seminormFamily_apply (B : {B : Set E // Bornology.IsVonNBounded 𝕜 B})
     (φ : StrongDualB 𝕜 E) :
     seminormFamily 𝕜 E B φ = boundedPolarSeminorm 𝕜 B.2 ((toStrongDualB 𝕜 E).symm φ) := by rfl
+
 /-- Strong dual topology `β(E', E)` on `StrongDualB 𝕜 E`. -/
 instance instTopologicalSpace : TopologicalSpace (StrongDualB 𝕜 E) :=
   (seminormFamily 𝕜 E).moduleFilterBasis.topology
+
 /-- The topology of `StrongDualB 𝕜 E` is induced by `StrongDualB.seminormFamily 𝕜 E`. -/
 theorem withSeminorms : WithSeminorms (seminormFamily 𝕜 E) := ⟨rfl⟩
+
 /-- `StrongDualB 𝕜 E` is a topological additive group. -/
 instance instIsTopologicalAddGroup : IsTopologicalAddGroup (StrongDualB 𝕜 E) :=
   (seminormFamily 𝕜 E).addGroupFilterBasis.isTopologicalAddGroup
+
 /-- Scalar multiplication by `𝕜` is continuous on `StrongDualB 𝕜 E`. -/
 instance instContinuousSMul : ContinuousSMul 𝕜 (StrongDualB 𝕜 E) :=
   (seminormFamily 𝕜 E).moduleFilterBasis.continuousSMul
+
 /-- Scalar multiplication by `ℝ` is continuous on `StrongDualB 𝕜 E`. -/
 instance instContinuousSMulReal : ContinuousSMul ℝ (StrongDualB 𝕜 E) :=
   IsScalarTower.continuousSMul 𝕜
+
 /-- `StrongDualB 𝕜 E` is a locally convex topological vector space over `ℝ`. -/
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (StrongDualB 𝕜 E) :=
   (withSeminorms 𝕜 E).toLocallyConvexSpace
+
 /-- `StrongDualB 𝕜 E` is Hausdorff (`T2Space`) when `ContinuousSMul 𝕜 E` holds. -/
 instance instT2Space [ContinuousSMul 𝕜 E] : T2Space (StrongDualB 𝕜 E) := by
   have : T1Space (StrongDualB 𝕜 E) := (withSeminorms 𝕜 E).T1_of_separating fun φ hφ ↦ by
@@ -245,6 +273,7 @@ theorem StrongDualB.eval_continuous (𝕜 : Type u) [RCLike 𝕜] {E : Type v} [
       map_add' := fun _ _ ↦ by simp, map_smul' := fun _ _ ↦ by simp }
   (StrongDualB.withSeminorms 𝕜 E).continuous_normedSpace_rng 𝕜 f
     ⟨{⟨{x}, Bornology.isVonNBounded_singleton x⟩}, 1, fun _ ↦ by simp [f]⟩
+
 /-- Canonical `𝕜`-linear evaluation `J_E : E →ₗ[𝕜] StrongDual 𝕜 (StrongDualB 𝕜 E)`. -/
 def evalInStrongBidual (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] [ContinuousSMul 𝕜 E] : E →ₗ[𝕜] StrongDual 𝕜 (StrongDualB 𝕜 E) where
@@ -260,6 +289,7 @@ variable {𝕜 : Type u} [RCLike 𝕜] {E : Type v} [AddCommGroup E] [Module �
 /-- Pointwise evaluation of `evalInStrongBidual 𝕜 E x` on `StrongDualB 𝕜 E`. -/
 @[simp] theorem evalInStrongBidual_apply (x : E) (φ : StrongDualB 𝕜 E) :
     evalInStrongBidual 𝕜 E x φ = (toStrongDualB 𝕜 E).symm φ x := by rfl
+
 /-- Pointwise evaluation of `evalInStrongBidual 𝕜 E x` on `toStrongDualB 𝕜 E ψ`. -/
 theorem evalInStrongBidual_apply_toStrongDualB (x : E) (ψ : StrongDual 𝕜 E) :
     evalInStrongBidual 𝕜 E x (toStrongDualB 𝕜 E ψ) = ψ x := by simp
@@ -269,11 +299,13 @@ class IsSemiReflexive (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E
     [TopologicalSpace E] [ContinuousSMul 𝕜 E] : Prop where
   /-- Every continuous linear functional on `StrongDualB 𝕜 E` is point evaluation at `x : E`. -/
   surjective_evalInStrongBidual : Surjective (evalInStrongBidual 𝕜 E)
+
 /-- Characterization of `LocallyConvex.IsSemiReflexive`. -/
 theorem isSemiReflexive_iff (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] [ContinuousSMul 𝕜 E] :
     IsSemiReflexive 𝕜 E ↔ Surjective (evalInStrongBidual 𝕜 E) :=
   ⟨fun h ↦ h.surjective_evalInStrongBidual, fun h ↦ ⟨h⟩⟩
+
 private lemma isClosed_and_isCompact_linear_le (𝕜 : Type*) [RCLike 𝕜] {M : Type*}
     [AddCommMonoid M] [Module 𝕜 M] (r : M → ℝ) :
     let S := range (DFunLike.coe : (M →ₗ[𝕜] 𝕜) → (M → 𝕜)) ∩ ⋂ m : M, {f : M → 𝕜 | ‖f m‖ ≤ r m}
@@ -283,6 +315,7 @@ private lemma isClosed_and_isCompact_linear_le (𝕜 : Type*) [RCLike 𝕜] {M :
     (isClosed_iInter fun m ↦ isClosed_le (continuous_apply m).norm continuous_const)
   exact ⟨hcl, (isCompact_univ_pi fun m ↦ isCompact_closedBall (0 : 𝕜) (r m)).of_isClosed_subset
     hcl fun _ hf m _ ↦ by rw [Metric.mem_closedBall, dist_zero_right]; exact mem_iInter.mp hf.2 m⟩
+
 /-- In a locally convex space `E`, `absConvexHull 𝕜 B` of a bounded set `B` is bounded. -/
 theorem isVonNBounded_absConvexHull {𝕜 : Type u} [RCLike 𝕜] {E : Type v}
     [AddCommGroup E] [Module 𝕜 E] [Module ℝ E] [IsScalarTower ℝ 𝕜 E] [TopologicalSpace E]
@@ -309,6 +342,7 @@ private lemma separatingDual_of_t2_locallyConvex : SeparatingDual 𝕜 E := by
   refine ⟨fun x hx ↦ ?_⟩; obtain ⟨fr, hfr⟩ := SeparatingDual.exists_ne_zero (R := ℝ) hx
   exact ⟨fr.extendRCLike, fun h0 ↦ hfr (by
     simpa [StrongDual.extendRCLike_apply] using congr_arg RCLike.re h0)⟩
+
 /-- In a Hausdorff locally convex space `E`, `evalInStrongBidual 𝕜 E` is injective. -/
 theorem evalInStrongBidual_injective : Injective (evalInStrongBidual 𝕜 E) := by
   have : SeparatingDual 𝕜 E := separatingDual_of_t2_locallyConvex 𝕜 E
@@ -425,6 +459,7 @@ variable {𝕜 : Type u} [RCLike 𝕜] {X : Type v} [NormedAddCommGroup X] [Norm
 /-- Forward application of `strongDualBEquivNormed` agrees with `toStrongDualB`. -/
 @[simp] theorem strongDualBEquivNormed_apply (ψ : StrongDual 𝕜 X) :
     strongDualBEquivNormed 𝕜 X ψ = toStrongDualB 𝕜 X ψ := by rfl
+
 /-- Inverse application of `strongDualBEquivNormed` agrees with `(toStrongDualB 𝕜 X).symm`. -/
 @[simp] theorem strongDualBEquivNormed_symm_apply (φ : StrongDualB 𝕜 X) :
     (strongDualBEquivNormed 𝕜 X).symm φ = (toStrongDualB 𝕜 X).symm φ := by rfl
@@ -444,6 +479,7 @@ theorem isSemiReflexive_iff_surjective_inclusionInDoubleDual :
   · obtain ⟨x, hx⟩ := hsurj (Φ.comp e.toContinuousLinearMap)
     exact ⟨x, ContinuousLinearMap.ext fun φ ↦ by
       simpa [NormedSpace.dual_def, e] using DFunLike.congr_fun hx (e.symm φ)⟩
+
 /-- Every finite-dimensional normed space over `𝕜` is semi-reflexive. -/
 instance FiniteDimensional.instIsSemiReflexive [FiniteDimensional 𝕜 X] : IsSemiReflexive 𝕜 X :=
   (isSemiReflexive_iff_surjective_inclusionInDoubleDual 𝕜 X).mpr
@@ -457,12 +493,15 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- `U ⊆ X` is sequentially open if sequences converging into `U` eventually lie in `U`. -/
 def IsSeqOpen (U : Set X) : Prop :=
   ∀ ⦃u : ℕ → X⦄ ⦃x : X⦄, x ∈ U → Tendsto u atTop (𝓝 x) → ∀ᶠ n in atTop, u n ∈ U
+
 /-- Definitional unfolding of `LocallyConvex.IsSeqOpen`. -/
 theorem isSeqOpen_def (U : Set X) : IsSeqOpen U =
     (∀ ⦃u : ℕ → X⦄ ⦃x : X⦄, x ∈ U → Tendsto u atTop (𝓝 x) → ∀ᶠ n in atTop, u n ∈ U) := by rfl
+
 /-- Characterization of `LocallyConvex.IsSeqOpen`. -/
 @[simp] theorem isSeqOpen_iff {U : Set X} : IsSeqOpen U ↔
     ∀ ⦃u : ℕ → X⦄ ⦃x : X⦄, x ∈ U → Tendsto u atTop (𝓝 x) → ∀ᶠ n in atTop, u n ∈ U := by rfl
+
 /-- `U` is sequentially open if and only if `Uᶜ` is sequentially closed. -/
 theorem isSeqOpen_iff_isSeqClosed_compl {U : Set X} : IsSeqOpen U ↔ IsSeqClosed Uᶜ := by
   rw [isSeqOpen_iff]; refine ⟨fun hU u x hu hx hxU ↦ ?_, fun hcompl u x hxU hx ↦ ?_⟩
@@ -471,24 +510,31 @@ theorem isSeqOpen_iff_isSeqClosed_compl {U : Set X} : IsSeqOpen U ↔ IsSeqClose
     obtain ⟨φ, hφ_mono, hφ_mem⟩ := extraction_of_frequently_atTop
       (show ∃ᶠ n in atTop, u n ∈ Uᶜ by simpa [mem_compl_iff] using Filter.not_eventually.mp hnot)
     exact hcompl hφ_mem (hx.comp hφ_mono.tendsto_atTop) hxU
+
 /-- Every open set is sequentially open. -/
 theorem isSeqOpen_of_isOpen {U : Set X} (hU : IsOpen U) : IsSeqOpen U :=
   fun _ _ hx hu ↦ hu (hU.mem_nhds hx)
+
 /-- A map `f : X → Y` is sequentially continuous if it preserves sequential limits. -/
 def IsSeqContinuous (f : X → Y) : Prop :=
   ∀ ⦃u : ℕ → X⦄ ⦃x : X⦄, Tendsto u atTop (𝓝 x) → Tendsto (f ∘ u) atTop (𝓝 (f x))
+
 /-- Definitional unfolding of `LocallyConvex.IsSeqContinuous`. -/
 theorem isSeqContinuous_def (f : X → Y) : IsSeqContinuous f =
     (∀ ⦃u : ℕ → X⦄ ⦃x : X⦄, Tendsto u atTop (𝓝 x) → Tendsto (f ∘ u) atTop (𝓝 (f x))) := by rfl
+
 /-- Bridge identifying `LocallyConvex.IsSeqContinuous` with Mathlib's `SeqContinuous`. -/
 @[simp] theorem isSeqContinuous_iff_seqContinuous {f : X → Y} :
     IsSeqContinuous f ↔ SeqContinuous f := by rfl
+
 /-- Every continuous map is sequentially continuous. -/
 theorem isSeqContinuous_of_continuous {f : X → Y} (hf : Continuous f) : IsSeqContinuous f :=
   isSeqContinuous_iff_seqContinuous.mpr hf.seqContinuous
+
 /-- On a sequential space, every sequentially continuous map is continuous. -/
 theorem continuous_of_isSeqContinuous [SequentialSpace X] {f : X → Y} (hf : IsSeqContinuous f) :
     Continuous f := (isSeqContinuous_iff_seqContinuous.mp hf).continuous
+
 /-- Preimages of sequentially open sets under sequentially continuous maps are `IsSeqOpen`. -/
 theorem isSeqOpen_preimage {f : X → Y} {V : Set Y} (hV : IsSeqOpen V) (hf : IsSeqContinuous f) :
     IsSeqOpen (f ⁻¹' V) := fun _ _ hx hu ↦ hV hx (hf hu)
@@ -500,13 +546,16 @@ variable (E : Type v) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 class IsCSequential : Prop where
   /-- Every convex sequentially open set in `E` is open. -/
   isOpen_of_convex_isSeqOpen : ∀ ⦃U : Set E⦄, Convex ℝ U → IsSeqOpen U → IsOpen U
+
 /-- Characterization of `LocallyConvex.IsCSequential`. -/
 theorem isCSequential_iff :
     IsCSequential E ↔ ∀ ⦃U : Set E⦄, Convex ℝ U → IsSeqOpen U → IsOpen U :=
   ⟨fun h ↦ h.isOpen_of_convex_isSeqOpen, fun h ↦ ⟨h⟩⟩
+
 /-- Every sequential topological vector space is C-sequential. -/
 instance SequentialSpace.instIsCSequential [SequentialSpace E] : IsCSequential E :=
   ⟨fun _ _ hU ↦ isClosed_compl_iff.mp (isSeqOpen_iff_isSeqClosed_compl.mp hU).isClosed⟩
+
 /-- Every first-countable real topological vector space is C-sequential. -/
 theorem FirstCountableTopology.isCSequential [FirstCountableTopology E] : IsCSequential E :=
   inferInstance
@@ -522,6 +571,7 @@ theorem IsCSequential.continuous_of_isSeqContinuous_seminorm {𝕜 : Type u} [RC
   have hopen := IsCSequential.isOpen_of_convex_isSeqOpen ((q.restrictScalars ℝ).convex_ball 0 1)
   exact q.continuous' (r := 1) <| Filter.mem_of_superset
     ((hopen hseq).mem_nhds (q.mem_ball_self zero_lt_one)) (Seminorm.ball_subset_closedBall _ _ _)
+
 private lemma balancedCore_eq_iInter_sphere {𝕜 E : Type*} [RCLike 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [Module ℝ E] [IsScalarTower ℝ 𝕜 E] {V : Set E} (h0 : (0 : E) ∈ V)
     (hV : Convex ℝ V) : balancedCore 𝕜 V = ⋂ θ ∈ Metric.sphere (0 : 𝕜) 1, θ • V := by
@@ -537,6 +587,7 @@ private lemma balancedCore_eq_iInter_sphere {𝕜 E : Type*} [RCLike 𝕜] [AddC
   refine ⟨‖r‖⁻¹ • y, by simpa using hc, ?_⟩
   dsimp only; rw [← algebraMap_smul 𝕜 (‖r‖⁻¹) y, RCLike.algebraMap_eq_ofReal, RCLike.ofReal_inv,
     ← mul_smul, mul_comm]
+
 /-- **Snipes's Seminorm Characterization**: `E` is C-sequential iff every sequentially continuous
 `𝕜`-seminorm on `E` is continuous. -/
 theorem isCSequential_iff_forall_seminorm (𝕜 : Type u) [RCLike 𝕜] (E : Type v)
@@ -606,16 +657,19 @@ theorem isCSequential_iff_forall_seminorm (𝕜 : Type u) [RCLike 𝕜] (E : Typ
     ((setOfPred_gauge_lt_one_subset_self hW_conv hW_zero hW_abs).trans (balancedCore_subset V))
   exact (show (-x₀ + ·) ⁻¹' V = U by ext; simp [V, mem_vadd_set_iff_neg_vadd_mem]) ▸
     (continuous_const.add continuous_id).continuousAt.preimage_mem_nhds (by simpa using hV_nhds)
+
 /-- `E` is a Mazur space if sequentially continuous `𝕜`-linear functionals are continuous. -/
 class IsMazurSpace (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] : Prop where
   /-- Every sequentially continuous `𝕜`-linear functional on `E` is continuous. -/
   continuous_of_seqContinuous_linear : ∀ f : E →ₗ[𝕜] 𝕜, IsSeqContinuous f → Continuous f
+
 /-- Characterization of `LocallyConvex.IsMazurSpace`. -/
 theorem isMazurSpace_iff (𝕜 : Type u) [RCLike 𝕜] (E : Type v) [AddCommGroup E] [Module 𝕜 E]
     [TopologicalSpace E] :
     IsMazurSpace 𝕜 E ↔ ∀ f : E →ₗ[𝕜] 𝕜, IsSeqContinuous f → Continuous f :=
   ⟨fun h ↦ h.continuous_of_seqContinuous_linear, fun h ↦ ⟨h⟩⟩
+
 /-- Every C-sequential topological vector space over `𝕜` is a Mazur space. -/
 instance IsCSequential.instIsMazurSpace (𝕜 : Type u) [RCLike 𝕜] (E : Type v)
     [AddCommGroup E] [Module 𝕜 E] [Module ℝ E] [IsScalarTower ℝ 𝕜 E] [TopologicalSpace E]
@@ -627,6 +681,7 @@ instance IsCSequential.instIsMazurSpace (𝕜 : Type u) [RCLike 𝕜] (E : Type 
   rw [ContinuousAt, map_zero, Metric.tendsto_nhds]; intro ε hε
   filter_upwards [(isOpen_lt hq continuous_const).mem_nhds (by simpa [q] using hε)] with x hx
   simpa [q, dist_zero_right] using hx
+
 /-- For any sequential topological vector space `E`, `WeakSpace 𝕜 E` is a Mazur space. -/
 instance WeakSpace.instIsMazurSpace (𝕜 : Type u) [RCLike 𝕜] (E : Type v)
     [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [SequentialSpace E] :
@@ -636,6 +691,7 @@ instance WeakSpace.instIsMazurSpace (𝕜 : Type u) [RCLike 𝕜] (E : Type v)
       hf ((toWeakSpaceCLM 𝕜 E).continuous.tendsto x |>.comp hu)⟩
   exact (show (f : WeakSpace 𝕜 E → 𝕜) = fun z ↦ (topDualPairing 𝕜 E).flip z G from rfl) ▸
     WeakBilin.eval_continuous (topDualPairing 𝕜 E).flip G⟩
+
 private lemma isSeqContinuous_linear_of_le_seminorm {𝕜 M : Type*} [RCLike 𝕜] [AddCommGroup M]
     [Module 𝕜 M] [TopologicalSpace M] [IsTopologicalAddGroup M] {q : Seminorm 𝕜 M}
     (hq : IsSeqContinuous q) {Λ : M →ₗ[𝕜] 𝕜} (hΛ : ∀ z : M, ‖Λ z‖ ≤ q z) :
@@ -644,6 +700,7 @@ private lemma isSeqContinuous_linear_of_le_seminorm {𝕜 M : Type*} [RCLike �
     simpa using hq (by simpa using hu.sub_const z : Tendsto (fun n ↦ u n - z) atTop (𝓝 (0 : M)))
   filter_upwards [(tendsto_order.mp hq0).2 ε hε] with n hn
   rw [Function.comp_apply, dist_eq_norm, ← map_sub]; exact (hΛ (u n - z)).trans_lt hn
+
 private lemma exists_linear_norm_eq_seminorm {𝕜 M : Type*} [RCLike 𝕜] [AddCommGroup M]
     [Module 𝕜 M] (q : Seminorm 𝕜 M) (x₀ : M) :
     ∃ Λ : M →ₗ[𝕜] 𝕜, (∀ z : M, ‖Λ z‖ ≤ q z) ∧ ‖Λ x₀‖ = q x₀ := by
@@ -664,6 +721,7 @@ private lemma exists_linear_norm_eq_seminorm {𝕜 M : Type*} [RCLike 𝕜] [Add
     rw [show Λ x₀ = f ⟨x₀, Submodule.mem_span_singleton_self x₀⟩ from
       hΛ_ext ⟨x₀, Submodule.mem_span_singleton_self x₀⟩, LinearMap.smulRight_apply, hcoord,
       one_smul, RCLike.norm_ofReal, abs_of_nonneg (apply_nonneg q x₀)]
+
 /-- **Wilansky–Kalton Theorem on `MackeySpace` (Seminorm Form)**: if `MackeySpace B` is a Mazur
 space, then every sequentially continuous `𝕜`-seminorm on `MackeySpace B` is continuous. -/
 theorem MackeySpace.continuous_seminorm_of_isMazurSpace {𝕜 : Type u} [RCLike 𝕜]
@@ -719,6 +777,7 @@ theorem MackeySpace.isCSequential_of_isMazurSpace [IsMazurSpace 𝕜 (MackeySpac
     IsCSequential (MackeySpace B) :=
   (isCSequential_iff_forall_seminorm 𝕜 (MackeySpace B)).mpr fun _ hq ↦
     MackeySpace.continuous_seminorm_of_isMazurSpace B hq
+
 /-- On `MackeySpace B`, being C-sequential is equivalent to being a Mazur space. -/
 theorem MackeySpace.isCSequential_iff_isMazurSpace :
     IsCSequential (MackeySpace B) ↔ IsMazurSpace 𝕜 (MackeySpace B) :=
@@ -734,21 +793,25 @@ theorem euclideanSpace_fin_two_witnesses :
       IsSemiReflexive ℝ (EuclideanSpace ℝ (Fin 2)) ∧ IsCSequential (EuclideanSpace ℝ (Fin 2)) ∧
       IsMazurSpace ℝ (EuclideanSpace ℝ (Fin 2)) :=
   ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩
+
 /-- Infinite-dimensional semi-reflexive witness: `ℓ²(ℕ, 𝕜)` is semi-reflexive over `𝕜`. -/
 theorem isSemiReflexive_lp_two (𝕜 : Type u) [RCLike 𝕜] :
     IsSemiReflexive 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 2) :=
   (isSemiReflexive_iff_surjective_inclusionInDoubleDual 𝕜 _).mpr
     (lp.surjective_inclusionInDoubleDual (by norm_num) (by simp))
+
 /-- Negative witness: `ℓ¹(ℕ, 𝕜)` is not semi-reflexive. -/
 theorem not_isSemiReflexive_lp_one (𝕜 : Type u) [RCLike 𝕜] :
     ¬ IsSemiReflexive 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 1) :=
   (isSemiReflexive_iff_surjective_inclusionInDoubleDual 𝕜 _).not.mpr
     lp.not_surjective_inclusionInDoubleDual_one
+
 /-- Negative witness: `c₀ = ZeroAtInftyContinuousMap ℕ 𝕜` is not semi-reflexive. -/
 theorem not_isSemiReflexive_zeroAtInfty_nat (𝕜 : Type u) [RCLike 𝕜] :
     ¬ IsSemiReflexive 𝕜 (ZeroAtInftyContinuousMap ℕ 𝕜) :=
   (isSemiReflexive_iff_surjective_inclusionInDoubleDual 𝕜 _).not.mpr
     ZeroAtInftyContinuousMap.not_surjective_inclusionInDoubleDual
+
 /-- Sharpness witness: `WeakSpace ℝ (lp (fun _ : ℕ ↦ ℝ) 1)` is Mazur and not C-sequential. -/
 theorem isMazurSpace_and_not_isCSequential_weakSpace_lp_one :
     IsMazurSpace ℝ (WeakSpace ℝ (lp (fun _ : ℕ ↦ ℝ) 1)) ∧

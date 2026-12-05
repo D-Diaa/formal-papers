@@ -528,11 +528,17 @@ structure ReadOnlyFinTM2 : Type 1 where
 namespace ReadOnlyFinTM2
 
 instance fintypeαΓ (tm : ReadOnlyFinTM2) : Fintype tm.αΓ := tm.αΓFin
+
 instance decidableEqK (tm : ReadOnlyFinTM2) : DecidableEq tm.K := tm.kDecidableEq
+
 instance fintypeK (tm : ReadOnlyFinTM2) : Fintype tm.K := tm.kFin
+
 instance fintypeΓ (tm : ReadOnlyFinTM2) (k : tm.K) : Fintype (tm.Γ k) := tm.ΓFin k
+
 instance fintypeΛ (tm : ReadOnlyFinTM2) : Fintype tm.Λ := tm.ΛFin
+
 instance fintypeσ (tm : ReadOnlyFinTM2) : Fintype tm.σ := tm.σFin
+
 instance inhabitedσ (tm : ReadOnlyFinTM2) : Inhabited tm.σ := ⟨tm.initialState⟩
 
 /-- Initial configuration of `tm : ReadOnlyFinTM2` on input word `L : List tm.αΓ`: the input head

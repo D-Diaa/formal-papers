@@ -44,35 +44,47 @@ section SecondDiff
 variable {E F : Type*} [AddCommGroup E] [AddCommGroup F] [Module ℝ F]
 /-- The symmetric second difference $\Delta_h^2 f(x) = f(x + h) + f(x - h) - 2 f(x)$. -/
 def secondDiff (f : E → F) (x h : E) : F := f (x + h) + f (x - h) - (2 : ℝ) • f x
+
 theorem secondDiff_def (f : E → F) : secondDiff f = fun x h ↦ f (x + h) + f (x - h) - (2 : ℝ) • f x
   := rfl
+
 theorem secondDiff_apply (f : E → F) (x h : E) : secondDiff f x h = f (x + h) + f (x - h) - (2 : ℝ)
   • f x := rfl
+
 private lemma two_real_smul_eq_add (v : F) : (2 : ℝ) • v = v + v := by
   rw [show (2 : ℝ) = 1 + 1 by norm_num, add_smul, one_smul]
+
 theorem secondDiff_eq_sub_add_sub (f : E → F) (x h : E) :
     secondDiff f x h = (f (x + h) - f x) + (f (x - h) - f x) := by
   rw [secondDiff_apply, two_real_smul_eq_add]; abel
+
 @[simp, grind =] theorem secondDiff_zero (f : E → F) (x : E) : secondDiff f x 0 = 0 := by
   rw [secondDiff_eq_sub_add_sub, add_zero, sub_zero, sub_self, add_zero]
+
 @[simp, grind =] theorem secondDiff_neg (f : E → F) (x h : E) :
     secondDiff f x (-h) = secondDiff f x h := by
   rw [secondDiff_apply, secondDiff_apply, sub_neg_eq_add, ← sub_eq_add_neg,
     add_comm (f (x - h)) (f (x + h))]
+
 @[simp] theorem secondDiff_const (c : F) (x h : E) : secondDiff (fun _ : E ↦ c) x h = 0 := by
   rw [secondDiff_eq_sub_add_sub, sub_self, add_zero]
+
 theorem secondDiff_add (f g : E → F) (x h : E) :
     secondDiff (fun y ↦ f y + g y) x h = secondDiff f x h + secondDiff g x h := by
   simp only [secondDiff_eq_sub_add_sub]; abel
+
 theorem secondDiff_sub (f g : E → F) (x h : E) :
     secondDiff (fun y ↦ f y - g y) x h = secondDiff f x h - secondDiff g x h := by
   simp only [secondDiff_eq_sub_add_sub]; abel
+
 theorem secondDiff_smul (c : ℝ) (f : E → F) (x h : E) :
     secondDiff (fun y ↦ c • f y) x h = c • secondDiff f x h := by
   rw [secondDiff_eq_sub_add_sub, secondDiff_eq_sub_add_sub, smul_add, smul_sub, smul_sub]
+
 theorem secondDiff_comp_addMonoidHom {E' : Type*} [AddCommGroup E'] (f : E' → F)
     (L : E →+ E') (x h : E) : secondDiff (fun y ↦ f (L y)) x h = secondDiff f (L x) (L h) := by
   simp only [secondDiff_apply, map_add, map_sub]
+
 /-- Every real-affine map has identically vanishing symmetric second differences. -/
 @[simp] theorem secondDiff_affineMap [Module ℝ E] (P : E →ᵃ[ℝ] F) (x h : E) :
     secondDiff P x h = 0 := by
@@ -81,6 +93,7 @@ theorem secondDiff_comp_addMonoidHom {E' : Type*} [AddCommGroup E'] (f : E' → 
   have h2 : P (x - h) = -P.linear h + P x := by
     simpa only [vadd_eq_add, map_neg, sub_eq_neg_add] using P.map_vadd x (-h)
   rw [secondDiff_eq_sub_add_sub, h1, h2]; abel
+
 /-- Compatibility of `TauCeti.secondDiff` with `Real.secondDiff` on `ℝ → ℝ`. -/
 @[simp] theorem secondDiff_real_eq (f : ℝ → ℝ) (x h : ℝ) : secondDiff f x h = Real.secondDiff f x h
     := by rw [secondDiff_apply, Real.secondDiff_apply, smul_eq_mul]
@@ -93,21 +106,27 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F] [NormedSpac
 /-- Extended global Zygmund seminorm $\sup_{x \in E,\, h \neq 0} \|\Delta_h^2 f(x)\| / \|h\|$. -/
 noncomputable def eZygmundSeminorm (f : E → F) : ℝ≥0∞ := ⨆ (x : E) (h : E) (_ : h ≠ 0),
   ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖)
+
 /-- Finite-valued global Zygmund seminorm `(eZygmundSeminorm f).toNNReal`. -/
 noncomputable def nnZygmundSeminorm (f : E → F) : ℝ≥0 := (eZygmundSeminorm f).toNNReal
+
 theorem eZygmundSeminorm_def (f : E → F) : eZygmundSeminorm f = ⨆ (x : E) (h : E) (_ : h ≠ 0),
   ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖) := rfl
+
 theorem nnZygmundSeminorm_def (f : E → F) : nnZygmundSeminorm f = (eZygmundSeminorm f).toNNReal :=
   rfl
+
 private lemma ofReal_le_eZygmundSeminorm {f : E → F} {x h : E} (hh : h ≠ 0) :
     ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖) ≤ eZygmundSeminorm f := by
   rw [eZygmundSeminorm_def]
   exact le_iSup_of_le x <| le_iSup_of_le h <|
     le_iSup (fun _ : h ≠ 0 ↦ ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖)) hh
+
 /-- Upper-bound characterization of `TauCeti.eZygmundSeminorm` in `ℝ≥0∞`. -/
 theorem eZygmundSeminorm_le_iff {f : E → F} {c : ℝ≥0∞} :
     eZygmundSeminorm f ≤ c ↔ ∀ x h : E, h ≠ 0 → ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖) ≤ c := by
   simp only [eZygmundSeminorm_def, iSup_le_iff]
+
 /-- Characterization of `eZygmundSeminorm f ≤ ENNReal.ofReal M` for `0 ≤ M`. -/
 theorem eZygmundSeminorm_le_ofReal_iff {f : E → F} {M : ℝ} (hM : 0 ≤ M) :
     eZygmundSeminorm f ≤ ENNReal.ofReal M ↔ ∀ x h : E, ‖secondDiff f x h‖ ≤ M * ‖h‖ := by
@@ -117,13 +136,17 @@ theorem eZygmundSeminorm_le_ofReal_iff {f : E → F} {M : ℝ} (hM : 0 ≤ M) :
   rcases eq_or_ne h 0 with rfl | hh
   · simp
   · exact (div_le_iff₀ (norm_pos_iff.mpr hh)).mp ((ENNReal.ofReal_le_ofReal_iff hM).mp (H x h hh))
+
 theorem eZygmundSeminorm_le_coe_iff {f : E → F} (M : ℝ≥0) :
     eZygmundSeminorm f ≤ (M : ℝ≥0∞) ↔ ∀ x h : E, ‖secondDiff f x h‖ ≤ (M : ℝ) * ‖h‖ := by
   rw [← ENNReal.ofReal_coe_nnreal, eZygmundSeminorm_le_ofReal_iff M.coe_nonneg]
+
 @[simp] theorem eZygmundSeminorm_const (c : F) : eZygmundSeminorm (fun _ : E ↦ c) = 0 :=
   nonpos_iff_eq_zero.mp <| eZygmundSeminorm_le_iff.mpr fun _ _ _ ↦ by simp
+
 @[simp] theorem eZygmundSeminorm_affineMap [Module ℝ E] (P : E →ᵃ[ℝ] F) : eZygmundSeminorm P = 0 :=
   nonpos_iff_eq_zero.mp <| eZygmundSeminorm_le_iff.mpr fun _ _ _ ↦ by simp
+
 /-- Subadditivity of `TauCeti.eZygmundSeminorm`. -/
 theorem eZygmundSeminorm_add_le (f g : E → F) :
     eZygmundSeminorm (fun x ↦ f x + g x) ≤ eZygmundSeminorm f + eZygmundSeminorm g := by
@@ -134,6 +157,7 @@ theorem eZygmundSeminorm_add_le (f g : E → F) :
     rw [← ENNReal.ofReal_add (by positivity) (by positivity)]; refine ENNReal.ofReal_le_ofReal ?_
     rw [secondDiff_add, ← add_div]; exact div_le_div_of_nonneg_right (norm_add_le _ _) hh_pos.le
   exact h1.trans (add_le_add (ofReal_le_eZygmundSeminorm hh) (ofReal_le_eZygmundSeminorm hh))
+
 /-- Scalar homogeneity of `TauCeti.eZygmundSeminorm`. -/
 theorem eZygmundSeminorm_smul (c : ℝ) (f : E → F) :
     eZygmundSeminorm (fun x ↦ c • f x) = ENNReal.ofReal |c| * eZygmundSeminorm f := by
@@ -150,6 +174,7 @@ theorem eZygmundSeminorm_smul (c : ℝ) (f : E → F) :
         ← ENNReal.ofReal_mul (abs_nonneg c), ← mul_div_assoc, ← Real.norm_eq_abs, ← norm_smul,
         ← secondDiff_smul]
       exact ofReal_le_eZygmundSeminorm hh
+
 /-- Precomposition bound for `TauCeti.eZygmundSeminorm` along a continuous linear map. -/
 theorem eZygmundSeminorm_comp_continuousLinearMap_le [NormedSpace ℝ E]
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] (f : E' → F) (L : E →L[ℝ] E') :
@@ -171,6 +196,7 @@ theorem eZygmundSeminorm_comp_continuousLinearMap_le [NormedSpace ℝ E]
     exact (ENNReal.ofReal_le_ofReal hle).trans <| by
       rw [ENNReal.ofReal_mul (norm_nonneg L)]
       exact mul_le_mul_right (ofReal_le_eZygmundSeminorm hLh) _
+
 /-- The unguarded supremum over all `x, h : E` coincides with `TauCeti.eZygmundSeminorm f`. -/
 theorem iSup_ofReal_norm_secondDiff_div_eq (f : E → F) :
     (⨆ (x : E) (h : E), ENNReal.ofReal (‖secondDiff f x h‖ / ‖h‖)) = eZygmundSeminorm f := by
@@ -179,6 +205,7 @@ theorem iSup_ofReal_norm_secondDiff_div_eq (f : E → F) :
   rcases eq_or_ne h 0 with rfl | hh
   · simp
   · exact ofReal_le_eZygmundSeminorm hh
+
 /-- Compatibility of `TauCeti.eZygmundSeminorm` with `Real.zygmundSeminorm` for `f : ℝ → ℝ`. -/
 theorem eZygmundSeminorm_real_eq (f : ℝ → ℝ) : eZygmundSeminorm f = Real.zygmundSeminorm f := by
   refine le_antisymm (eZygmundSeminorm_le_iff.mpr fun x h hh ↦ ?_)
@@ -207,70 +234,98 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F] [NormedSpac
 /-- Quantitative Zygmund predicate: `f` is continuous with `‖secondDiff f x h‖ ≤ M * ‖h‖`. -/
 def IsZygmundWith (M : ℝ≥0) (f : E → F) : Prop := Continuous f ∧ ∀ x h : E, ‖secondDiff f x h‖ ≤ (M
   : ℝ) * ‖h‖
+
 theorem isZygmundWith_def (M : ℝ≥0) (f : E → F) : IsZygmundWith M f = (Continuous f ∧ ∀ x h : E,
   ‖secondDiff f x h‖ ≤ (M : ℝ) * ‖h‖) := rfl
+
 @[simp, grind =] theorem isZygmundWith_iff {M : ℝ≥0} {f : E → F} : IsZygmundWith M f ↔ Continuous f
   ∧ ∀ x h : E, ‖secondDiff f x h‖ ≤ (M : ℝ) * ‖h‖ := Iff.rfl
+
 theorem IsZygmundWith.continuous {M : ℝ≥0} {f : E → F} (hf : IsZygmundWith M f) : Continuous f :=
   hf.1
+
 theorem IsZygmundWith.norm_secondDiff_le {M : ℝ≥0} {f : E → F} (hf : IsZygmundWith M f) (x h : E) :
   ‖secondDiff f x h‖ ≤ (M : ℝ) * ‖h‖ := hf.2 x h
+
 theorem IsZygmundWith.eZygmundSeminorm_le {M : ℝ≥0} {f : E → F} (hf : IsZygmundWith M f) :
   eZygmundSeminorm f ≤ (M : ℝ≥0∞) := (eZygmundSeminorm_le_coe_iff M).mpr hf.2
+
 /-- Homogeneous Zygmund class $\dot{\Lambda}_*(E, F)$: continuous maps with finite seminorm. -/
 def IsHomZygmund (f : E → F) : Prop := Continuous f ∧ eZygmundSeminorm f < ∞
+
 theorem isHomZygmund_def (f : E → F) : IsHomZygmund f = (Continuous f ∧ eZygmundSeminorm f < ∞) :=
   rfl
+
 @[simp, grind =] theorem isHomZygmund_iff {f : E → F} : IsHomZygmund f ↔ Continuous f ∧
   eZygmundSeminorm f < ∞ := Iff.rfl
+
 theorem IsZygmundWith.isHomZygmund {M : ℝ≥0} {f : E → F} (hf : IsZygmundWith M f) : IsHomZygmund f
   := ⟨hf.1, lt_of_le_of_lt hf.eZygmundSeminorm_le ENNReal.coe_lt_top⟩
+
 /-- For `f` in `IsHomZygmund`, `(nnZygmundSeminorm f : ℝ≥0∞)` recovers `eZygmundSeminorm f`. -/
 theorem IsHomZygmund.coe_nnZygmundSeminorm_eq_eZygmundSeminorm {f : E → F} (hf : IsHomZygmund f) :
   (nnZygmundSeminorm f : ℝ≥0∞) = eZygmundSeminorm f := ENNReal.coe_toNNReal hf.2.ne
+
 /-- Every map in `TauCeti.IsHomZygmund` satisfies `IsZygmundWith (nnZygmundSeminorm f) f`. -/
 theorem IsHomZygmund.isZygmundWith_nnZygmundSeminorm {f : E → F} (hf : IsHomZygmund f) :
   IsZygmundWith (nnZygmundSeminorm f) f := ⟨hf.1, (eZygmundSeminorm_le_coe_iff (nnZygmundSeminorm
   f)).mp hf.coe_nnZygmundSeminorm_eq_eZygmundSeminorm.ge⟩
+
 /-- Compatibility of `TauCeti.IsHomZygmund` with `Real.IsZygmund` for `f : ℝ → ℝ`. -/
 theorem isHomZygmund_real_iff (f : ℝ → ℝ) : IsHomZygmund f ↔ Real.IsZygmund f := by
   rw [isHomZygmund_iff, Real.isZygmund_iff, eZygmundSeminorm_real_eq]
+
 theorem isHomZygmund_const (c : F) : IsHomZygmund (fun _ : E ↦ c) := ⟨continuous_const, by simp⟩
+
 theorem IsHomZygmund.add {f g : E → F} (hf : IsHomZygmund f) (hg : IsHomZygmund g) : IsHomZygmund
   (fun x ↦ f x + g x) := ⟨hf.1.add hg.1, lt_of_le_of_lt (eZygmundSeminorm_add_le f g)
   (ENNReal.add_lt_top.mpr ⟨hf.2, hg.2⟩)⟩
+
 theorem IsHomZygmund.smul {f : E → F} (c : ℝ) (hf : IsHomZygmund f) :
     IsHomZygmund (fun x ↦ c • f x) :=
   ⟨continuous_const.smul hf.1,
     by rw [eZygmundSeminorm_smul]; exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.2⟩
+
 theorem IsHomZygmund.neg {f : E → F} (hf : IsHomZygmund f) : IsHomZygmund (fun x ↦ -f x) := by
   simpa only [neg_one_smul] using hf.smul (-1 : ℝ)
+
 theorem IsHomZygmund.sub {f g : E → F} (hf : IsHomZygmund f) (hg : IsHomZygmund g) :
     IsHomZygmund (fun x ↦ f x - g x) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 theorem IsHomZygmund.comp_continuousLinearMap [NormedSpace ℝ E] {E' : Type*} [NormedAddCommGroup E']
   [NormedSpace ℝ E'] {f : E' → F} (hf : IsHomZygmund f) (L : E →L[ℝ] E') : IsHomZygmund (fun x ↦ f
   (L x)) := ⟨hf.1.comp L.continuous, lt_of_le_of_lt (eZygmundSeminorm_comp_continuousLinearMap_le f
   L) (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.2)⟩
+
 /-- Inhomogeneous (bounded) Zygmund class $\Lambda_*(E, F)$: continuous bounded maps with finite
 Zygmund seminorm. -/
 def MemZygmundClass (f : E → F) : Prop := Continuous f ∧ Bornology.IsBounded (Set.range f) ∧
   eZygmundSeminorm f < ∞
+
 theorem memZygmundClass_def (f : E → F) : MemZygmundClass f = (Continuous f ∧ Bornology.IsBounded
   (Set.range f) ∧ eZygmundSeminorm f < ∞) := rfl
+
 @[simp, grind =] theorem memZygmundClass_iff {f : E → F} : MemZygmundClass f ↔ Continuous f ∧
   Bornology.IsBounded (Set.range f) ∧ eZygmundSeminorm f < ∞ := Iff.rfl
+
 theorem MemZygmundClass.continuous {f : E → F} (hf : MemZygmundClass f) : Continuous f := hf.1
+
 theorem MemZygmundClass.isBounded_range {f : E → F} (hf : MemZygmundClass f) : Bornology.IsBounded
   (Set.range f) := hf.2.1
+
 theorem MemZygmundClass.isHomZygmund {f : E → F} (hf : MemZygmundClass f) : IsHomZygmund f := ⟨hf.1,
   hf.2.2⟩
+
 theorem memZygmundClass_iff_isBounded_and_isHomZygmund {f : E → F} : MemZygmundClass f ↔
   Bornology.IsBounded (Set.range f) ∧ IsHomZygmund f := ⟨fun hf ↦ ⟨hf.isBounded_range,
   hf.isHomZygmund⟩, fun ⟨hbd, hhom⟩ ↦ ⟨hhom.1, hbd, hhom.2⟩⟩
+
 theorem memZygmundClass_const (c : F) : MemZygmundClass (fun _ : E ↦ c) :=
   ⟨continuous_const, Bornology.isBounded_singleton.subset (Set.range_const_subset (c := c)),
     by simp⟩
+
 theorem memZygmundClass_zero : MemZygmundClass (0 : E → F) := memZygmundClass_const 0
+
 theorem MemZygmundClass.add {f g : E → F} (hf : MemZygmundClass f) (hg : MemZygmundClass g) :
     MemZygmundClass (fun x ↦ f x + g x) := by
   have hhom := hf.isHomZygmund.add hg.isHomZygmund
@@ -278,6 +333,7 @@ theorem MemZygmundClass.add {f g : E → F} (hf : MemZygmundClass f) (hg : MemZy
   obtain ⟨Bg, _, hBg⟩ := exists_nonneg_norm_le_of_isBounded_range hg.isBounded_range
   refine ⟨hhom.1, isBounded_iff_forall_norm_le.mpr ⟨Bf + Bg, ?_⟩, hhom.2⟩
   rintro _ ⟨x, rfl⟩; exact (norm_add_le _ _).trans (add_le_add (hBf x) (hBg x))
+
 theorem MemZygmundClass.smul {f : E → F} (c : ℝ) (hf : MemZygmundClass f) :
     MemZygmundClass (fun x ↦ c • f x) := by
   have hhom := hf.isHomZygmund.smul c
@@ -285,18 +341,23 @@ theorem MemZygmundClass.smul {f : E → F} (c : ℝ) (hf : MemZygmundClass f) :
   refine ⟨hhom.1, isBounded_iff_forall_norm_le.mpr ⟨|c| * B, ?_⟩, hhom.2⟩
   rintro _ ⟨x, rfl⟩; rw [norm_smul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (hB x) (abs_nonneg c)
+
 theorem MemZygmundClass.neg {f : E → F} (hf : MemZygmundClass f) :
     MemZygmundClass (fun x ↦ -f x) := by simpa only [neg_one_smul] using hf.smul (-1 : ℝ)
+
 theorem MemZygmundClass.sub {f g : E → F} (hf : MemZygmundClass f) (hg : MemZygmundClass g) :
     MemZygmundClass (fun x ↦ f x - g x) := by simpa only [sub_eq_add_neg] using hf.add hg.neg
+
 theorem MemZygmundClass.comp_continuousLinearMap [NormedSpace ℝ E] {E' : Type*}
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] {f : E' → F} (hf : MemZygmundClass f)
     (L : E →L[ℝ] E') : MemZygmundClass (fun x ↦ f (L x)) :=
   let hhom := hf.isHomZygmund.comp_continuousLinearMap L;
   ⟨hhom.1, hf.isBounded_range.subset (Set.range_comp_subset_range L f), hhom.2⟩
+
 /-- Canonical promotion of a map in `TauCeti.MemZygmundClass` to `E →ᵇ F`. -/
 def MemZygmundClass.toBoundedContinuousFunction {f : E → F} (hf : MemZygmundClass f) : E →ᵇ F :=
   ⟨⟨f, hf.continuous⟩, Metric.isBounded_range_iff.mp hf.isBounded_range⟩
+
 @[simp] theorem MemZygmundClass.toBoundedContinuousFunction_apply {f : E → F}
     (hf : MemZygmundClass f) (x : E) : hf.toBoundedContinuousFunction x = f x := rfl
 end ZygmundClasses
@@ -311,6 +372,7 @@ section ZygmundSubmodule
 variable {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F] [NormedSpace ℝ F]
 @[simp] theorem mem_zygmundSubmodule_iff (f : E →ᵇ F) : f ∈ zygmundSubmodule E F ↔ MemZygmundClass
   (f : E → F) := Iff.rfl
+
 theorem mem_zygmundSubmodule_iff_eZygmundSeminorm_lt_top (f : E →ᵇ F) : f ∈ zygmundSubmodule E F ↔
   eZygmundSeminorm (f : E → F) < ∞ := ⟨fun hf ↦ hf.2.2, fun hfin ↦ ⟨f.continuous, f.isBounded_range,
   hfin⟩⟩
@@ -330,12 +392,15 @@ theorem _root_.LipschitzWith.isZygmundWith {K : ℝ≥0} {f : E → F} (hf : Lip
     simpa only [dist_eq_norm, sub_sub_cancel_left, norm_neg] using hf.dist_le_mul (x - h) x
   rw [secondDiff_eq_sub_add_sub, NNReal.coe_mul, NNReal.coe_two]
   linarith [norm_add_le (f (x + h) - f x) (f (x - h) - f x)]
+
 theorem _root_.LipschitzWith.eZygmundSeminorm_le {K : ℝ≥0} {f : E → F}
     (hf : LipschitzWith K f) : eZygmundSeminorm f ≤ 2 * (K : ℝ≥0∞) := by
   simpa only [ENNReal.coe_mul, ENNReal.coe_two] using hf.isZygmundWith.eZygmundSeminorm_le
+
 /-- Every globally Lipschitz map `f : E → F` belongs to `TauCeti.IsHomZygmund`. -/
 theorem _root_.LipschitzWith.isHomZygmund {K : ℝ≥0} {f : E → F} (hf : LipschitzWith K f) :
   IsHomZygmund f := hf.isZygmundWith.isHomZygmund
+
 /-- Every bounded globally Lipschitz map `f : E → F` belongs to `TauCeti.MemZygmundClass`. -/
 theorem _root_.LipschitzWith.memZygmundClass_of_isBounded {K : ℝ≥0} {f : E → F} (hf : LipschitzWith
   K f) (hbd : Bornology.IsBounded (Set.range f)) : MemZygmundClass f := ⟨hf.continuous, hbd,
@@ -370,6 +435,7 @@ theorem norm_dyadic_slope_sub_le {f : E → F} {M : ℝ} (hdiff : ∀ y s : E, �
         ((2 : ℝ) ^ m)⁻¹ • (f (x + s) - f x))
       (((2 : ℝ) ^ m)⁻¹ • (f (x + s) - f x) - (f (x + h) - f x))
     rw [sub_add_sub_cancel, hstep_eq] at htri; push_cast; linarith
+
 private lemma rpow_mul_log_inv_le {t α : ℝ} (ht0 : 0 < t) (hα : α < 1) :
     t * Real.log (1 / t) ≤ (1 - α)⁻¹ * t ^ α := by
   let β : ℝ := 1 - α; have hβ : 0 < β := sub_pos.mpr hα
@@ -383,6 +449,7 @@ private lemma rpow_mul_log_inv_le {t α : ℝ} (ht0 : 0 < t) (hα : α < 1) :
         rw [← Real.rpow_add ht0, show α + β = 1 by dsimp [β]; ring, Real.rpow_one]
       _ = t ^ α := mul_inv_cancel_right₀ (Real.rpow_pos_of_pos ht0 β).ne' _
   exact (le_inv_mul_iff₀ hβ).mpr (by linarith)
+
 /-- Every bounded Zygmund map `f : E → F` satisfies `MemHolder α f` for every `α < 1`. -/
 theorem MemZygmundClass.memHolder_of_lt_one {f : E → F} (hf : MemZygmundClass f) {α : ℝ≥0}
     (hα : α < 1) : MemHolder α f := by
@@ -448,13 +515,16 @@ theorem MemZygmundClass.memHolder_of_lt_one {f : E → F} (hf : MemZygmundClass 
       (norm_sub_le _ _).trans (by change _ ≤ 2 * B; linarith [hB x, hB y])
   exact ⟨_, holderOnWith_univ.mp
     (HolderOnWith.of_dist_lt_of_dist_le (by norm_num : (0 : ℝ≥0) < 1 / 2) hnear hdiam)⟩
+
 /-- For `α < 1`, `TauCeti.zygmundSubmodule E F` lies in `TauCeti.holderSubmodule ℝ α`. -/
 theorem zygmundSubmodule_le_holderSubmodule_of_lt_one {α : ℝ≥0} (hα : α < 1) : zygmundSubmodule E F
   ≤ holderSubmodule ℝ α := fun f hf ↦ (mem_holderSubmodule_iff f).mpr (hf.memHolder_of_lt_one hα)
+
 /-- Canonical promotion of a bounded Zygmund map into `TauCeti.HolderSpace α E F` for `α < 1`. -/
 def MemZygmundClass.toHolderSpace {f : E → F} (hf : MemZygmundClass f) {α : ℝ≥0} (hα : α < 1) :
   HolderSpace α E F := HolderSpace.ofBoundedContinuousFunction hf.toBoundedContinuousFunction
   (hf.memHolder_of_lt_one hα)
+
 @[simp] theorem MemZygmundClass.toHolderSpace_apply {f : E → F} (hf : MemZygmundClass f) {α : ℝ≥0}
   (hα : α < 1) (x : E) : hf.toHolderSpace hα x = f x :=
   HolderSpace.ofBoundedContinuousFunction_apply _ _ x
@@ -470,6 +540,7 @@ private lemma summable_lacunary_term {φ : ℝ → ℝ} (hφ_bd : ∀ θ : ℝ, 
   refine (summable_geometric_of_lt_one hinv0 (inv_lt_one_of_one_lt₀ hb)).of_norm_bounded fun n ↦ ?_
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hinv0 n)]
   exact mul_le_of_le_one_right (pow_nonneg hinv0 n) (hφ_bd _)
+
 private lemma norm_lacunary_tsum_le {φ : ℝ → ℝ} (hφ_bd : ∀ θ : ℝ, |φ θ| ≤ 1) {b : ℝ}
     (hb : 1 < b) (t : ℝ) : |∑' n : ℕ, b⁻¹ ^ n * φ (b ^ n * Real.pi * t)| ≤ (1 - b⁻¹)⁻¹ := by
   have hinv0 : 0 ≤ b⁻¹ := by positivity
@@ -479,6 +550,7 @@ private lemma norm_lacunary_tsum_le {φ : ℝ → ℝ} (hφ_bd : ∀ θ : ℝ, |
     (Summable.tsum_le_tsum (fun n ↦ ?_) (summable_lacunary_term hφ_bd hb t).norm hgeom)
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hinv0 n)]
   exact mul_le_of_le_one_right (pow_nonneg hinv0 n) (hφ_bd _)
+
 private lemma memZygmundClass_lacunary {φ : ℝ → ℝ} (hφ_cont : Continuous φ) (hφ_bd : ∀ θ : ℝ, |φ θ|
     ≤ 1) (hφ_sd : ∀ A B : ℝ, φ (A + B) + φ (A - B) - 2 * φ A = 2 * φ A * (Real.cos B - 1)) {b : ℝ}
     (hb : 1 < b) : MemZygmundClass (fun t : ℝ ↦ ∑' n : ℕ, b⁻¹ ^ n * φ (b ^ n * Real.pi * t)) := by
@@ -576,36 +648,48 @@ private lemma memZygmundClass_lacunary {φ : ℝ → ℝ} (hφ_cont : Continuous
       exact habs_tsum.trans ((add_le_add hfin_bd htail_bd).trans_eq (by dsimp [M]; ring))
   refine ⟨hF_cont, hF_bd, ?_⟩; rw [eZygmundSeminorm_real_eq]
   exact lt_of_le_of_lt ((Real.zygmundSeminorm_le_ofReal_iff hM0).mpr hF_sd) ENNReal.ofReal_lt_top
+
 /-- The lacunary Weierstrass cosine series $\sum_{n=0}^\infty b^{-n} \cos(b^n \pi t)$. -/
 noncomputable def weierstrassCos (b : ℝ) (t : ℝ) : ℝ := ∑' n : ℕ, b⁻¹ ^ n * Real.cos (b ^ n *
   Real.pi * t)
+
 theorem weierstrassCos_def (b : ℝ) : weierstrassCos b = fun t ↦ ∑' n : ℕ, b⁻¹ ^ n * Real.cos (b ^ n
   * Real.pi * t) := rfl
+
 theorem weierstrassCos_apply (b t : ℝ) : weierstrassCos b t = ∑' n : ℕ, b⁻¹ ^ n * Real.cos (b ^ n *
   Real.pi * t) := rfl
+
 theorem summable_weierstrassCos_term {b : ℝ} (hb : 1 < b) (t : ℝ) : Summable (fun n : ℕ ↦ b⁻¹ ^ n *
   Real.cos (b ^ n * Real.pi * t)) := summable_lacunary_term Real.abs_cos_le_one hb t
+
 /-- Uniform geometric bound `|weierstrassCos b t| ≤ (1 - b⁻¹)⁻¹` for `1 < b`. -/
 theorem abs_weierstrassCos_le {b : ℝ} (hb : 1 < b) (t : ℝ) : |weierstrassCos b t| ≤ (1 - b⁻¹)⁻¹ :=
   norm_lacunary_tsum_le Real.abs_cos_le_one hb t
+
 /-- For every `1 < b`, `TauCeti.weierstrassCos b` belongs to `TauCeti.MemZygmundClass`. -/
 theorem memZygmundClass_weierstrassCos {b : ℝ} (hb : 1 < b) : MemZygmundClass (weierstrassCos b) :=
   memZygmundClass_lacunary Real.continuous_cos Real.abs_cos_le_one
     (fun A B ↦ by rw [Real.cos_add, Real.cos_sub]; ring) hb
+
 /-- The base-`4` lacunary Weierstrass sine series $\sum_{n=0}^\infty 4^{-n} \sin(4^n \pi t)$. -/
 noncomputable def weierstrassSinFour (t : ℝ) : ℝ := ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n * Real.sin ((4 : ℝ) ^ n
   * Real.pi * t)
+
 theorem weierstrassSinFour_def : weierstrassSinFour = fun t ↦ ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n * Real.sin ((4
   : ℝ) ^ n * Real.pi * t) := rfl
+
 theorem weierstrassSinFour_apply (t : ℝ) : weierstrassSinFour t = ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n * Real.sin
   ((4 : ℝ) ^ n * Real.pi * t) := rfl
+
 theorem summable_weierstrassSinFour_term (t : ℝ) :
     Summable (fun n : ℕ ↦ (4 : ℝ)⁻¹ ^ n * Real.sin ((4 : ℝ) ^ n * Real.pi * t)) :=
   summable_lacunary_term Real.abs_sin_le_one (by norm_num : (1 : ℝ) < 4) t
+
 /-- `TauCeti.weierstrassSinFour` belongs to `TauCeti.MemZygmundClass`. -/
 theorem memZygmundClass_weierstrassSinFour : MemZygmundClass weierstrassSinFour :=
   memZygmundClass_lacunary Real.continuous_sin Real.abs_sin_le_one
     (fun A B ↦ by rw [Real.sin_add, Real.sin_sub]; ring) (by norm_num : (1 : ℝ) < 4)
+
 /-- `TauCeti.weierstrassSinFour` is not globally `K`-Lipschitz for any `K : ℝ≥0`. -/
 theorem not_exists_lipschitzWith_weierstrassSinFour :
     ¬ ∃ K : ℝ≥0, LipschitzWith K weierstrassSinFour := by
@@ -649,13 +733,17 @@ theorem not_exists_lipschitzWith_weierstrassSinFour :
     simpa only [Real.dist_eq] using hK.dist_le_mul h 0
   rw [hw0, sub_zero, sub_zero, abs_of_pos hh_pos,
     abs_of_nonneg (le_trans (by positivity) hwh_ge)] at hlip; nlinarith
+
 /-- Multivariate base-`4` Weierstrass sine witness on `EuclideanSpace ℝ (Fin (d + 1))`. -/
 noncomputable def euclideanWeierstrassSinFour (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) : ℝ :=
   weierstrassSinFour (x.ofLp 0)
+
 theorem euclideanWeierstrassSinFour_def (d : ℕ) : euclideanWeierstrassSinFour d = fun x ↦
   weierstrassSinFour (x.ofLp 0) := rfl
+
 theorem euclideanWeierstrassSinFour_apply (d : ℕ) (x : EuclideanSpace ℝ (Fin (d + 1))) :
   euclideanWeierstrassSinFour d x = weierstrassSinFour (x.ofLp 0) := rfl
+
 /-- `TauCeti.euclideanWeierstrassSinFour d` belongs to `TauCeti.MemZygmundClass`. -/
 theorem memZygmundClass_euclideanWeierstrassSinFour (d : ℕ) :
     MemZygmundClass (euclideanWeierstrassSinFour d) := by
@@ -663,6 +751,7 @@ theorem memZygmundClass_euclideanWeierstrassSinFour (d : ℕ) :
     { toFun := fun x ↦ x.ofLp 0, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     1 (fun x ↦ by change ‖x.ofLp 0‖ ≤ 1 * ‖x‖; simpa only [one_mul] using PiLp.norm_apply_le x 0)
   exact memZygmundClass_weierstrassSinFour.comp_continuousLinearMap proj0
+
 /-- `TauCeti.euclideanWeierstrassSinFour d` is not globally `K`-Lipschitz for any `K : ℝ≥0`. -/
 theorem not_exists_lipschitzWith_euclideanWeierstrassSinFour (d : ℕ) :
     ¬ ∃ K : ℝ≥0, LipschitzWith K (euclideanWeierstrassSinFour d) := by
@@ -678,16 +767,20 @@ section TruncatedCusp
 variable {E : Type*} [NormedAddCommGroup E]
 /-- The truncated `α`-Hölder radial cusp `x ↦ min (‖x‖ ^ (α : ℝ)) 1` on a normed group `E`. -/
 noncomputable def truncatedHolderCusp (α : ℝ≥0) (x : E) : ℝ := min (‖x‖ ^ (α : ℝ)) 1
+
 theorem truncatedHolderCusp_def (α : ℝ≥0) : (truncatedHolderCusp α : E → ℝ) = fun x ↦ min (‖x‖ ^ (α
   : ℝ)) 1 := rfl
+
 theorem truncatedHolderCusp_apply (α : ℝ≥0) (x : E) : truncatedHolderCusp α x = min (‖x‖ ^ (α : ℝ))
   1 := rfl
+
 theorem isBounded_range_truncatedHolderCusp (α : ℝ≥0) :
     Bornology.IsBounded (Set.range (truncatedHolderCusp α : E → ℝ)) := by
   refine isBounded_iff_forall_norm_le.mpr ⟨1, ?_⟩; rintro _ ⟨x, rfl⟩
   rw [truncatedHolderCusp_apply, Real.norm_eq_abs,
     abs_of_nonneg (le_min (Real.rpow_nonneg (norm_nonneg x) _) zero_le_one)]
   exact min_le_right _ _
+
 /-- For `α ≤ 1`, `TauCeti.truncatedHolderCusp α` is globally `α`-Hölder with constant `1`. -/
 theorem holderWith_truncatedHolderCusp {α : ℝ≥0} (hα : α ≤ 1) :
     HolderWith 1 α (truncatedHolderCusp α : E → ℝ) := by
@@ -700,8 +793,10 @@ theorem holderWith_truncatedHolderCusp {α : ℝ≥0} (hα : α ≤ 1) :
   simpa only [NNReal.coe_one, NNReal.rpow_one, one_mul, Function.comp_def,
     truncatedHolderCusp_def] using
     (holderWith_one.mpr htrunc_lip).comp (holderWith_norm_rpow (E := E) hα)
+
 theorem memHolder_truncatedHolderCusp {α : ℝ≥0} (hα : α ≤ 1) : MemHolder α (truncatedHolderCusp α :
   E → ℝ) := ⟨1, holderWith_truncatedHolderCusp hα⟩
+
 /-- On any nontrivial normed space `E`, for `0 < α < 1`, `truncatedHolderCusp α` fails
 `TauCeti.IsHomZygmund`. -/
 theorem not_isHomZygmund_truncatedHolderCusp [NormedSpace ℝ E] [Nontrivial E] {α : ℝ≥0}
@@ -738,15 +833,18 @@ theorem not_isHomZygmund_truncatedHolderCusp [NormedSpace ℝ E] [Nontrivial E] 
     t ^ (α : ℝ) * ((M : ℝ) * ((M : ℝ) + 1)⁻¹)) (Real.rpow_pos_of_pos ht_pos _)
   have hlt1 : (M : ℝ) * ((M : ℝ) + 1)⁻¹ < 1 := (mul_inv_lt_iff₀ hM1_pos).mpr (by linarith)
   linarith
+
 theorem not_memZygmundClass_truncatedHolderCusp [NormedSpace ℝ E] [Nontrivial E] {α : ℝ≥0} (hα0 : 0
   < α) (hα1 : α < 1) : ¬ MemZygmundClass (truncatedHolderCusp α : E → ℝ) := fun hf ↦
   not_isHomZygmund_truncatedHolderCusp hα0 hα1 hf.isHomZygmund
+
 /-- Endpoint sharpness at `α = 0`: `truncatedHolderCusp 0` belongs to `TauCeti.MemZygmundClass`. -/
 theorem memZygmundClass_truncatedHolderCusp_zero :
     MemZygmundClass (truncatedHolderCusp 0 : E → ℝ) := by
   have heq : (truncatedHolderCusp 0 : E → ℝ) = fun _ ↦ 1 := by
     ext x; simp [truncatedHolderCusp_apply]
   rw [heq]; exact memZygmundClass_const 1
+
 /-- Endpoint sharpness at `α = 1`: `truncatedHolderCusp 1` belongs to `TauCeti.MemZygmundClass`. -/
 theorem memZygmundClass_truncatedHolderCusp_one : MemZygmundClass (truncatedHolderCusp 1 : E → ℝ) :=
   (holderWith_one.mp (holderWith_truncatedHolderCusp (E := E) le_rfl)).memZygmundClass_of_isBounded
@@ -769,6 +867,7 @@ theorem secondDiff_parallelogram_sub {g : E → ℝ} (hg0 : g 0 = 0) (u v : E) :
   have h3 : (1 / 2 : ℝ) • (u + v) - (1 / 2 : ℝ) • (u - v) = v := by
     rw [← smul_sub, add_sub_sub_cancel, ← two_real_smul_eq_add, smul_smul]; norm_num
   rw [secondDiff_apply, secondDiff_apply, h1, sub_self, hg0, h2, h3]; simp only [smul_eq_mul]; ring
+
 /-- Almost-additivity `|g (u + v) - g u - g v| ≤ K * (‖u‖ + ‖v‖)` for centered Zygmund `g`. -/
 theorem abs_add_sub_le_of_secondDiff_le {g : E → ℝ} {K : ℝ} (hg0 : g 0 = 0) (hdiff : ∀ y h : E,
     |secondDiff g y h| ≤ K * ‖h‖) (u v : E) : |g (u + v) - g u - g v| ≤ K * (‖u‖ + ‖v‖) := by
@@ -787,6 +886,7 @@ theorem abs_add_sub_le_of_secondDiff_le {g : E → ℝ} {K : ℝ} (hg0 : g 0 = 0
     rw [← secondDiff_parallelogram_sub hg0 u v]
     refine ((abs_sub _ _).trans (add_le_add (hdiff m m) (hdiff m δ))).trans ?_
     nlinarith [mul_le_mul_of_nonneg_left hm hK, mul_le_mul_of_nonneg_left hδ hK]
+
 theorem abs_finset_sum_sub_le_of_secondDiff_le {ι : Type*} {g : E → ℝ} {K : ℝ} (hK : 0 ≤ K) (hg0 : g
     0 = 0) (hdiff : ∀ y h : E, |secondDiff g y h| ≤ K * ‖h‖) (s : Finset ι) (v : ι → E) (hv : ∀ i ∈
     s, ‖v i‖ ≤ 1) : |g (∑ i ∈ s, v i) - ∑ i ∈ s, g (v i)| ≤ (s.card : ℝ) ^ 2 * K := by
@@ -806,6 +906,7 @@ theorem abs_finset_sum_sub_le_of_secondDiff_le {ι : Type*} {g : E → ℝ} {K :
       (add_le_add (abs_add_sub_le_of_secondDiff_le hg0 hdiff (v a) _) (ih hvt))).trans ?_
     nlinarith [Nat.cast_nonneg (α := ℝ) t.card,
       mul_le_mul_of_nonneg_left (add_le_add hva hS) hK]
+
 /-- Signed ray homogeneity bound on `[-1, 1]` along any vector `e : E` with `‖e‖ ≤ 1`. -/
 theorem abs_smul_sub_mul_le_of_secondDiff_le {g : E → ℝ} {K : ℝ} (hK : 0 ≤ K) (hcont : Continuous g)
     (hg0 : g 0 = 0) (hdiff : ∀ y h : E, |secondDiff g y h| ≤ K * ‖h‖) {e : E} (he : ‖e‖ ≤ 1) {t : ℝ}
@@ -893,6 +994,7 @@ theorem IsZygmundWith.exists_affineMap_ball {d : ℕ} {C : ℝ≥0} {f : Euclide
     ⟨(((d : ℝ) ^ 2 + (3 / 2 : ℝ) * d) * (C : ℝ)) * r, by rintro _ ⟨x, hx, rfl⟩; exact hP_bd x hx⟩
   refine ⟨P, hP_bd, hbdd, csSup_le ⟨|f x₀ - P x₀|, x₀, Metric.mem_ball_self hr, rfl⟩ ?_⟩
   rintro _ ⟨x, hx, rfl⟩; exact hP_bd x hx
+
 /-- Forward Jonsson–Wallin ball affine approximation for `f` in `TauCeti.IsHomZygmund`. -/
 theorem IsHomZygmund.exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf :
     IsHomZygmund f) : ∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P :
@@ -900,10 +1002,12 @@ theorem IsHomZygmund.exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fi
   ⟨((d : ℝ) ^ 2 + (3 / 2 : ℝ) * d) * (nnZygmundSeminorm f : ℝ), by positivity,
     fun x₀ {_} hr ↦ let ⟨P, hP, _, _⟩ :=
       hf.isZygmundWith_nnZygmundSeminorm.exists_affineMap_ball x₀ hr; ⟨P, hP⟩⟩
+
 theorem MemZygmundClass.exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf :
   MemZygmundClass f) : ∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P :
   EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ, ∀ x ∈ Metric.ball x₀ r, |f x - P x| ≤ M * r :=
   hf.isHomZygmund.exists_affineMap_ball
+
 /-- Uniform `O(r)` affine approximation on every Euclidean ball implies continuity of `f`. -/
 theorem continuous_of_forall_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ} {M :
     ℝ} (hM : 0 ≤ M) (happrox : ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P :
@@ -929,6 +1033,7 @@ theorem continuous_of_forall_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace
   have h2 := hP x₀ (Metric.mem_ball_self hr_pos)
   rw [Real.dist_eq, show f x - f x₀ = (f x - P x) + (P x - P x₀) - (f x₀ - P x₀) by ring]
   linarith [abs_sub ((f x - P x) + (P x - P x₀)) (f x₀ - P x₀), abs_add_le (f x - P x) (P x - P x₀)]
+
 /-- Quantitative converse Jonsson–Wallin seminorm bound (`≤ 8 * M`). -/
 theorem eZygmundSeminorm_le_of_forall_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) →
     ℝ} {M : ℝ} (hM : 0 ≤ M) (happrox : ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P :
@@ -952,6 +1057,7 @@ theorem eZygmundSeminorm_le_of_forall_exists_affineMap_ball {d : ℕ} {f : Eucli
       rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     linarith [abs_sub ((f (x + h) - P (x + h)) + (f (x - h) - P (x - h))) (2 * (f x - P x)),
       abs_add_le (f (x + h) - P (x + h)) (f (x - h) - P (x - h))]
+
 /-- Converse Jonsson–Wallin theorem: uniform `O(r)` ball approximation gives `IsHomZygmund`. -/
 theorem isHomZygmund_of_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ} (h : ∃ M :
     ℝ, 0 ≤ M ∧ ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P : EuclideanSpace ℝ (Fin d)
@@ -960,17 +1066,20 @@ theorem isHomZygmund_of_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ 
   exact ⟨continuous_of_forall_exists_affineMap_ball hM happrox,
     lt_of_le_of_lt (eZygmundSeminorm_le_of_forall_exists_affineMap_ball hM happrox)
       ENNReal.ofReal_lt_top⟩
+
 /-- Jonsson–Wallin characterization of `TauCeti.IsHomZygmund` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem isHomZygmund_iff_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ} :
   IsHomZygmund f ↔ ∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀ : EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P :
   EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ, ∀ x ∈ Metric.ball x₀ r, |f x - P x| ≤ M * r :=
   ⟨IsHomZygmund.exists_affineMap_ball, isHomZygmund_of_exists_affineMap_ball⟩
+
 /-- Jonsson–Wallin characterization of `TauCeti.MemZygmundClass` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem memZygmundClass_iff_isBounded_and_exists_affineMap_ball {d : ℕ} {f : EuclideanSpace ℝ (Fin
     d) → ℝ} : MemZygmundClass f ↔ Bornology.IsBounded (Set.range f) ∧ ∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀ :
     EuclideanSpace ℝ (Fin d)) {r : ℝ}, 0 < r → ∃ P : EuclideanSpace ℝ (Fin d) →ᵃ[ℝ] ℝ, ∀ x ∈
     Metric.ball x₀ r, |f x - P x| ≤ M * r := by
   rw [memZygmundClass_iff_isBounded_and_isHomZygmund, isHomZygmund_iff_exists_affineMap_ball]
+
 /-- Joint multivariate non-Lipschitz benchmark on `EuclideanSpace ℝ (Fin (d + 1))`. -/
 theorem euclideanWeierstrassSinFour_benchmark (d : ℕ) : MemZygmundClass (euclideanWeierstrassSinFour
   d) ∧ (∀ {α : ℝ≥0}, α < 1 → MemHolder α (euclideanWeierstrassSinFour d)) ∧ (∃ M : ℝ, 0 ≤ M ∧ ∀ (x₀

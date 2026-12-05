@@ -52,6 +52,7 @@ private lemma posSemidef_of_isSymm_of_forall_dotProduct_mulVec_nonneg {n : Type*
     {S : Matrix n n ℝ} (hS : S.IsSymm) (h : ∀ x : n → ℝ, 0 ≤ x ⬝ᵥ (S *ᵥ x)) : S.PosSemidef :=
   PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_iff_isSymm.mpr hS) fun x ↦ by
     simpa using h x
+
 private lemma eq_of_isSymm_of_forall_dotProduct_mulVec_eq {n : Type*} [Fintype n]
     {M₁ M₂ : Matrix n n ℝ} (h₁ : M₁.IsSymm) (h₂ : M₂.IsSymm)
     (h : ∀ x : n → ℝ, x ⬝ᵥ (M₁ *ᵥ x) = x ⬝ᵥ (M₂ *ᵥ x)) : M₁ = M₂ :=
@@ -61,41 +62,50 @@ private lemma eq_of_isSymm_of_forall_dotProduct_mulVec_eq {n : Type*} [Fintype n
       rw [sub_mulVec, dotProduct_sub, h x, sub_self])
     (posSemidef_of_isSymm_of_forall_dotProduct_mulVec_nonneg (h₁.sub h₂) fun x ↦ by
       rw [sub_mulVec, dotProduct_sub, h x, sub_self])
+
 private lemma posSemidef_quad_nonneg {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosSemidef) (v : m → ℝ) : 0 ≤ v ⬝ᵥ (S *ᵥ v) := by
   simpa only [star_trivial] using hS.dotProduct_mulVec_nonneg v
+
 private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosDef) (v : m → ℝ) : v ⬝ᵥ (S *ᵥ v) = 0 ↔ v = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
   have hSv : S *ᵥ v = 0 := hS.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa using h)
   exact hS.mulVec_injective (by simpa using hSv)
+
 private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← conjTranspose_eq_transpose_of_trivial]
   exact hS.conjTranspose_mul_mul_same M
+
 private lemma posSemidef_transpose_mul_self {n m : Type*} [Finite n] [Fintype m]
     (M : Matrix m n ℝ) : (Mᵀ * M).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self M
+
 private lemma dotProduct_transpose_mul_mul_mulVec {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix m n ℝ) (S : Matrix m m ℝ) (x : n → ℝ) :
     x ⬝ᵥ ((Mᵀ * S * M) *ᵥ x) = (M *ᵥ x) ⬝ᵥ (S *ᵥ (M *ᵥ x)) := by
   rw [Matrix.mul_assoc, ← mulVec_mulVec, ← mulVec_mulVec,
     dotProduct_mulVec x Mᵀ (S *ᵥ (M *ᵥ x)), vecMul_transpose]
+
 private lemma closedLoop_step_eq {n m : Type*} [Fintype n] [Fintype m] (A : Matrix n n ℝ)
     (B : Matrix n m ℝ) (K : Matrix m n ℝ) (v : n → ℝ) :
     A *ᵥ v + B *ᵥ (-(K *ᵥ v)) = (A - B * K) *ᵥ v := by
   rw [mulVec_neg, sub_mulVec, mulVec_mulVec, sub_eq_add_neg]
+
 private lemma tendsto_pow_mulVec_zero {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.IsSchurStable) (x : n → ℝ) :
     Tendsto (fun k : ℕ ↦ (A ^ k) *ᵥ x) atTop (𝓝 0) := by
   simpa only [Function.comp_def, zero_mulVec] using
     ((by fun_prop : Continuous fun M : Matrix n n ℝ ↦ M *ᵥ x).tendsto 0).comp
       (isSchurStable_iff.mp hA)
+
 private lemma tendsto_quad_zero {n : Type*} [Fintype n] {v : ℕ → n → ℝ}
     (hv : Tendsto v atTop (𝓝 0)) (P : Matrix n n ℝ) :
     Tendsto (fun k : ℕ ↦ v k ⬝ᵥ (P *ᵥ v k)) atTop (𝓝 0) := by
   simpa only [Function.comp_def, mulVec_zero, dotProduct_zero] using
     ((by fun_prop : Continuous fun w : n → ℝ ↦ w ⬝ᵥ (P *ᵥ w)).tendsto 0).comp hv
+
 private lemma exists_pos_posSemidef_sub_smul_one {n : Type*} [Finite n] [DecidableEq n]
     {R : Matrix n n ℝ} (hR : R.PosDef) :
     ∃ μ : ℝ, 0 < μ ∧ (R - μ • (1 : Matrix n n ℝ)).PosSemidef := by
@@ -109,6 +119,7 @@ private lemma exists_pos_posSemidef_sub_smul_one {n : Type*} [Finite n] [Decidab
   have hlo : μ * (x ⬝ᵥ x) ≤ x ⬝ᵥ (R *ᵥ x) := by
     simpa [hnorm_sq, Matrix.toQuadraticForm'_apply] using (hbds () (WithLp.toLp 2 x)).1
   simpa [sub_mulVec, smul_mulVec, dotProduct_sub, dotProduct_smul, sub_nonneg] using hlo
+
 private lemma exists_augmented_output_stein {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
     (A : Matrix n n ℝ) (C : Matrix p n ℝ) (K : Matrix m n ℝ) {R : Matrix m m ℝ}
     {P : Matrix n n ℝ} (hR : R.PosDef) (hstein : steinLinearMap A P = Cᵀ * C + Kᵀ * R * K) :
@@ -126,6 +137,7 @@ private lemma exists_augmented_output_stein {n m p : Type*} [Fintype n] [Fintype
       Matrix.smul_mul]
     abel
   rw [hdiff]; exact posSemidef_transpose_mul_mul K hRμ
+
 private lemma tendsto_riccatiStep_of_tendsto {n m : Type*} [Fintype n] [Fintype m] [DecidableEq m]
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {Q : Matrix n n ℝ} {R : Matrix m m ℝ}
     {P : ℕ → Matrix n n ℝ} {Pstar : Matrix n n ℝ}

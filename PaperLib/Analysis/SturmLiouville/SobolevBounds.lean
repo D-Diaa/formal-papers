@@ -59,10 +59,12 @@ namespace MeasureTheory.SturmLiouville
 private lemma continuous_of_locallyAC {f : ℝ → ℂ}
     (hf : LocallyAbsolutelyContinuousOn f univ) : Continuous f :=
   continuousOn_univ.mp (hf.continuousOn isOpen_univ)
+
 private lemma intervalIntegrable_of_loc {E : Type*} [NormedAddCommGroup E] {h : ℝ → E}
     (hh : LocallyIntegrable h volume) (a b : ℝ) : IntervalIntegrable h volume a b :=
   ⟨(hh.integrableOn_isCompact isCompact_Icc).mono_set Ioc_subset_Icc_self,
    (hh.integrableOn_isCompact isCompact_Icc).mono_set Ioc_subset_Icc_self⟩
+
 private lemma locallyIntegrable_deriv_of_locallyAC {f : ℝ → ℂ}
     (hf : LocallyAbsolutelyContinuousOn f univ) : LocallyIntegrable (deriv f) volume := by
   refine locallyIntegrable_iff.mpr fun K hK ↦ ?_
@@ -76,15 +78,18 @@ private lemma locallyIntegrable_deriv_of_locallyAC {f : ℝ → ℂ}
   have h1 := hf.absolutelyContinuousOnInterval (-M) M
   exact ((intervalIntegrable_iff_integrableOn_Icc_of_le hM).mp
     h1.intervalIntegrable_deriv_of_finiteDimensional).mono_set hsub
+
 private lemma ofReal_integral_eq_lintegral_enorm {μ : Measure ℝ} {g : ℝ → ℝ}
     (hg : Integrable g μ) (hnn : ∀ x, 0 ≤ g x) :
     ENNReal.ofReal (∫ x, g x ∂μ) = ∫⁻ x, ‖g x‖ₑ ∂μ := by
   rw [ofReal_integral_eq_lintegral_ofReal hg (.of_forall hnn)]
   exact lintegral_congr fun x ↦ (Real.eNorm_eq_ofReal (hnn x)).symm
+
 private lemma eLpNorm_two_eq {g : ℝ → ℂ} (hg : AEStronglyMeasurable g volume) :
     eLpNorm g 2 volume = (∫⁻ t, ‖g t‖ₑ ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hg]
   simp only [ENNReal.toReal_ofNat]
+
 private lemma ae_inv_p_le_eLpNorm_top {p : ℝ → ℝ}
     (hp_pos : ∀ᵐ t ∂volume, 0 < p t) (hinv_top : MemLp (fun t ↦ (p t)⁻¹) ⊤ volume) :
     ∀ᵐ t ∂volume, (p t)⁻¹ ≤ (eLpNorm (fun t ↦ (p t)⁻¹) ⊤ volume).toReal := by
@@ -94,23 +99,27 @@ private lemma ae_inv_p_le_eLpNorm_top {p : ℝ → ℝ}
   have hpos : 0 ≤ (p t)⁻¹ := inv_nonneg.mpr ht.le
   rw [Real.eNorm_eq_ofReal hpos] at hle
   exact (ENNReal.toReal_ofReal hpos).symm.trans_le (ENNReal.toReal_mono hinv_top.eLpNorm_ne_top hle)
+
 private lemma sqrt_p_deriv_norm_sq_ae {f : ℝ → ℂ} {p : ℝ → ℝ} (hp_pos : ∀ᵐ t ∂volume, 0 < p t) :
     (fun t ↦ ‖((Real.sqrt (p t) : ℝ) : ℂ) * deriv f t‖ ^ 2) =ᵐ[volume]
       fun t ↦ p t * ‖deriv f t‖ ^ 2 :=
   hp_pos.mono fun _ ht ↦ by
     dsimp only; rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
       mul_pow, Real.sq_sqrt ht.le]
+
 private lemma integrable_p_mul_deriv_sq_of_memLp {f : ℝ → ℂ} {p : ℝ → ℝ}
     (hp_pos : ∀ᵐ t ∂volume, 0 < p t)
     (hpf'2 : MemLp (fun t ↦ ((Real.sqrt (p t) : ℝ) : ℂ) * deriv f t) 2 volume) :
     Integrable (fun t ↦ p t * ‖deriv f t‖ ^ 2) volume :=
   ((memLp_two_iff_integrable_sq_norm hpf'2.aestronglyMeasurable).mp hpf'2).congr
     (sqrt_p_deriv_norm_sq_ae hp_pos)
+
 private lemma integral_p_deriv_sq_nonneg {f : ℝ → ℂ} {p : ℝ → ℝ} {u v : ℝ} (huv : u ≤ v)
     (hp_pos : ∀ᵐ t ∂volume, 0 < p t) : 0 ≤ ∫ t in u..v, p t * ‖deriv f t‖ ^ 2 := by
   rw [intervalIntegral.integral_of_le huv]
   exact integral_nonneg_of_ae
     ((ae_restrict_of_ae hp_pos).mono fun _ ht ↦ mul_nonneg ht.le (sq_nonneg _))
+
 private lemma eLpNorm_two_toReal_sq {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
     ((eLpNorm g 2 volume).toReal) ^ 2 = ∫ t, ‖g t‖ ^ 2 := by
   have hsq := (memLp_two_iff_integrable_sq_norm hg.aestronglyMeasurable).mp hg
@@ -121,14 +130,17 @@ private lemma eLpNorm_two_toReal_sq {g : ℝ → ℂ} (hg : MemLp g 2 volume) :
       rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_two]
   rw [eLpNorm_two_eq hg.aestronglyMeasurable, hlint, ← ENNReal.toReal_rpow,
     ENNReal.toReal_ofReal hnn, ← Real.rpow_two, ← Real.rpow_mul hnn]; norm_num
+
 private lemma eLpNorm_sqrt_p_deriv_toReal_sq {f : ℝ → ℂ} {p : ℝ → ℝ}
     (hp_pos : ∀ᵐ t ∂volume, 0 < p t)
     (hpf'2 : MemLp (fun t ↦ ((Real.sqrt (p t) : ℝ) : ℂ) * deriv f t) 2 volume) :
     ((eLpNorm (fun t ↦ ((Real.sqrt (p t) : ℝ) : ℂ) * deriv f t) 2 volume).toReal) ^ 2 =
       ∫ t, p t * ‖deriv f t‖ ^ 2 :=
   (eLpNorm_two_toReal_sq hpf'2).trans (integral_congr_ae (sqrt_p_deriv_norm_sq_ae hp_pos))
+
 private lemma complex_norm_sq_eq (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply, sq, sq]
+
 private lemma hasFDerivAt_complex_norm_sq (z : ℂ) :
     HasFDerivAt (fun w : ℂ ↦ ‖w‖ ^ 2)
       ((2 * z.re) • Complex.reCLM + (2 * z.im) • Complex.imCLM) z := by
@@ -137,6 +149,7 @@ private lemma hasFDerivAt_complex_norm_sq (z : ℂ) :
       (hasDerivAt_pow 2 (L z)).comp_hasFDerivAt z L.hasFDerivAt
   exact ((h1 Complex.reCLM).add (h1 Complex.imCLM)).congr_of_eventuallyEq
     (.of_forall complex_norm_sq_eq)
+
 private lemma contDiff_complex_norm_sq : ContDiff ℝ 1 (fun w : ℂ ↦ ‖w‖ ^ 2) := by
   rw [show (fun w : ℂ ↦ ‖w‖ ^ 2) = fun w ↦ (Complex.reCLM w) ^ 2 + (Complex.imCLM w) ^ 2 from
     funext complex_norm_sq_eq]

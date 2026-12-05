@@ -539,26 +539,33 @@ def gl5ShiftPerm : Equiv.Perm (Fin 4) where
   invFun i := ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by decide)⟩
   left_inv i := by fin_cases i <;> rfl
   right_inv i := by fin_cases i <;> rfl
+
 /-- Explicit action of `PadicGL.gl5ShiftPerm`. -/
 @[simp, grind =] lemma gl5ShiftPerm_apply (i : Fin 4) :
     gl5ShiftPerm i = ⟨(i.1 + 3) % 4, Nat.mod_lt _ (by decide)⟩ := rfl
+
 /-- Explicit inverse action of `PadicGL.gl5ShiftPerm`. -/
 @[simp, grind =] lemma gl5ShiftPerm_symm_apply (i : Fin 4) :
     gl5ShiftPerm.symm i = ⟨(i.1 + 1) % 4, Nat.mod_lt _ (by decide)⟩ := rfl
+
 /-- Permutation matrix of `PadicGL.gl5ShiftPerm` in `GL_4`. -/
 def gl5ShiftUnit (R : Type*) [CommRing R] : GL (Fin 4) R := permUnit R gl5ShiftPerm
+
 /-- Defining formula for `PadicGL.gl5ShiftUnit`. -/
 lemma gl5ShiftUnit_def (R : Type*) [CommRing R] :
     gl5ShiftUnit R = permUnit R gl5ShiftPerm := rfl
+
 /-- The `4 × 4` block matrix $\mathrm{diag}(\begin{pmatrix} s & y \\ 0 & 1 \end{pmatrix}, 1)$
 in the lower-right Levi factor of $P_{1,4}(F) \cap \mathrm{Sp}_4(F)$ for $s \in \mathrm{Sp}_2(F)$
 and $y \in F^2$. -/
 def gl5ClosedBlock (F : Type*) [CommRing F] (s : antiDiagSymplectic F 1) (y : Fin 2 → F) :
     GL (Fin 4) F :=
   embedUpperLeft 3 (unipotentLastCol F y * embedUpperLeft 2 s.1)
+
 /-- Defining formula for `PadicGL.gl5ClosedBlock`. -/
 lemma gl5ClosedBlock_def (F : Type*) [CommRing F] (s : antiDiagSymplectic F 1) (y : Fin 2 → F) :
     gl5ClosedBlock F s y = embedUpperLeft 3 (unipotentLastCol F y * embedUpperLeft 2 s.1) := rfl
+
 /-- Explicit entry formula for `PadicGL.gl5ClosedBlock`. -/
 @[simp, grind =] lemma gl5ClosedBlock_apply (F : Type*) [CommRing F] (s : antiDiagSymplectic F 1)
     (y : Fin 2 → F) (i j : Fin 4) :

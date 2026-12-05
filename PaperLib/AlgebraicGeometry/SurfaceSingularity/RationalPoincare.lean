@@ -43,21 +43,27 @@ in the formal power series expansion of `(1 - u)^d` at `u = 0` for every `d : �
 def negOnePowChoose (d : ℤ) (a : ℕ) : ℤ :=
   if 0 ≤ d then (-1 : ℤ) ^ a * (Nat.choose d.toNat a : ℤ)
   else (Nat.choose ((-d).toNat + a - 1) a : ℤ)
+
 theorem negOnePowChoose_def (d : ℤ) (a : ℕ) :
     negOnePowChoose d a =
       if 0 ≤ d then (-1 : ℤ) ^ a * (Nat.choose d.toNat a : ℤ)
       else (Nat.choose ((-d).toNat + a - 1) a : ℤ) := rfl
+
 @[simp] theorem negOnePowChoose_zero_right (d : ℤ) : negOnePowChoose d 0 = 1 := by
   rw [negOnePowChoose_def]; split_ifs <;> simp
+
 @[simp] theorem negOnePowChoose_neg_one (a : ℕ) : negOnePowChoose (-1) a = 1 := by
   rw [negOnePowChoose_def]; simp
+
 @[simp] theorem negOnePowChoose_neg_two (a : ℕ) : negOnePowChoose (-2) a = (a : ℤ) + 1 := by
   rw [negOnePowChoose_def, ite_eq_right (by omega : ¬ (0 : ℤ) ≤ -2)]
   have hsub : (-(-2 : ℤ)).toNat + a - 1 = a + 1 := by omega
   rw [hsub, Nat.choose_succ_self_right]; push_cast; ring
+
 @[simp] theorem negOnePowChoose_zero_left (a : ℕ) :
     negOnePowChoose 0 a = if a = 0 then 1 else 0 := by
   rw [negOnePowChoose_def]; cases a <;> simp
+
 @[simp] theorem negOnePowChoose_one_left (a : ℕ) :
     negOnePowChoose 1 a = if a = 0 then 1 else if a = 1 then -1 else 0 := by
   rw [negOnePowChoose_def]; rcases a with _ | _ | a <;> simp [Nat.choose_eq_zero_of_lt]
@@ -73,6 +79,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Vertex **valency** `κ_i = ∑_{j ≠ i} (E_i · E_j)` of a curve `i` in `G`. -/
 def valency (G : ResolutionGraph ι) (i : ι) : ℕ :=
   ∑ j ∈ Finset.univ.erase i, (G.interMatrix i j).toNat
+
 theorem valency_def (G : ResolutionGraph ι) (i : ι) :
     G.valency i = ∑ j ∈ Finset.univ.erase i, (G.interMatrix i j).toNat := rfl
 
@@ -100,12 +107,14 @@ noncomputable def topologicalPoincareCoeff (G : ResolutionGraph ι) (l' : ι →
     ∏ i : ι, negOnePowChoose ((G.valency i : ℤ) - 2)
       ((-⌊G.interQ l' (ofCycle (basisCycle i))⌋).toNat)
   else 0
+
 theorem topologicalPoincareCoeff_of_mem_dualLipmanCone (G : ResolutionGraph ι) {l' : ι → ℚ}
     (hl' : l' ∈ G.dualLipmanCone) :
     G.topologicalPoincareCoeff l' =
       ∏ i : ι, negOnePowChoose ((G.valency i : ℤ) - 2)
         ((-⌊G.interQ l' (ofCycle (basisCycle i))⌋).toNat) := by
   classical simp [topologicalPoincareCoeff, hl']
+
 theorem topologicalPoincareCoeff_of_notMem_dualLipmanCone (G : ResolutionGraph ι) {l' : ι → ℚ}
     (hl' : l' ∉ G.dualLipmanCone) : G.topologicalPoincareCoeff l' = 0 := by
   classical simp [topologicalPoincareCoeff, hl']
@@ -114,8 +123,10 @@ theorem topologicalPoincareCoeff_of_notMem_dualLipmanCone (G : ResolutionGraph �
 the topological multivariable Poincaré series. -/
 noncomputable def integralPoincareCoeff (G : ResolutionGraph ι) (l : ExceptionalCycle ι) : ℤ :=
   G.topologicalPoincareCoeff (ofCycle l)
+
 theorem integralPoincareCoeff_def (G : ResolutionGraph ι) (l : ExceptionalCycle ι) :
     G.integralPoincareCoeff l = G.topologicalPoincareCoeff (ofCycle l) := rfl
+
 theorem integralPoincareCoeff_of_mem_lipmanCone (G : ResolutionGraph ι) {l : ExceptionalCycle ι}
     (hl : l ∈ G.lipmanCone) :
     G.integralPoincareCoeff l =
@@ -123,6 +134,7 @@ theorem integralPoincareCoeff_of_mem_lipmanCone (G : ResolutionGraph ι) {l : Ex
   rw [integralPoincareCoeff_def,
     G.topologicalPoincareCoeff_of_mem_dualLipmanCone (G.ofCycle_mem_dualLipmanCone_iff.mpr hl)]
   exact Finset.prod_congr rfl fun i _ ↦ by rw [G.interQ_ofCycle, Int.floor_intCast]
+
 theorem integralPoincareCoeff_of_notMem_lipmanCone (G : ResolutionGraph ι)
     {l : ExceptionalCycle ι} (hl : l ∉ G.lipmanCone) : G.integralPoincareCoeff l = 0 :=
   G.topologicalPoincareCoeff_of_notMem_dualLipmanCone (mt G.ofCycle_mem_dualLipmanCone_iff.mp hl)

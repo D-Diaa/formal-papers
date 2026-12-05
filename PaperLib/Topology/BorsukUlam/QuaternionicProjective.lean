@@ -105,11 +105,15 @@ section QuaternionAlgebraicHopf
 
 /-- The first imaginary quaternion unit $\mathbf{i} = \langle 0, 1, 0, 0 \rangle \in \mathbb{H}$. -/
 def quatI : ℍ := ⟨0, 1, 0, 0⟩
+
 theorem quatI_def : quatI = (⟨0, 1, 0, 0⟩ : ℍ) := rfl
 
 @[simp, grind =] theorem quatI_re : quatI.re = 0 := rfl
+
 @[simp, grind =] theorem quatI_imI : quatI.imI = 1 := rfl
+
 @[simp, grind =] theorem quatI_imJ : quatI.imJ = 0 := rfl
+
 @[simp, grind =] theorem quatI_imK : quatI.imK = 0 := rfl
 
 /-- Squaring `quatI` in $\mathbb{H}$ gives $-1$. -/
@@ -125,11 +129,15 @@ theorem normSq_quatI : Quaternion.normSq quatI = 1 := by simp [Quaternion.normSq
 /-- The second imaginary quaternion unit $\mathbf{j} = \langle 0, 0, 1, 0 \rangle \in \mathbb{H}$.
 -/
 def quatJ : ℍ := ⟨0, 0, 1, 0⟩
+
 theorem quatJ_def : quatJ = (⟨0, 0, 1, 0⟩ : ℍ) := rfl
 
 @[simp, grind =] theorem quatJ_re : quatJ.re = 0 := rfl
+
 @[simp, grind =] theorem quatJ_imI : quatJ.imI = 0 := rfl
+
 @[simp, grind =] theorem quatJ_imJ : quatJ.imJ = 1 := rfl
+
 @[simp, grind =] theorem quatJ_imK : quatJ.imK = 0 := rfl
 
 /-- Squaring `quatJ` in $\mathbb{H}$ gives $-1$. -/
@@ -155,15 +163,19 @@ theorem coeComplex_comm_quatI (u : ℂ) : (u : ℍ) * quatI = quatI * (u : ℍ) 
 (\mathrm{Im}\,w_1)\mathbf{j} + (\mathrm{Im}\,w_2)\mathbf{k} \in \mathbb{H}$ of a pair of complex
 numbers with a quaternion. -/
 def complexPairToQuat (w₁ w₂ : ℂ) : ℍ := ⟨w₁.re, w₂.re, w₁.im, w₂.im⟩
+
 theorem complexPairToQuat_def (w₁ w₂ : ℂ) :
     complexPairToQuat w₁ w₂ = ⟨w₁.re, w₂.re, w₁.im, w₂.im⟩ := rfl
 
 @[simp, grind =] theorem complexPairToQuat_re (w₁ w₂ :
     ℂ) : (complexPairToQuat w₁ w₂).re = w₁.re := rfl
+
 @[simp, grind =] theorem complexPairToQuat_imI (w₁ w₂ :
     ℂ) : (complexPairToQuat w₁ w₂).imI = w₂.re := rfl
+
 @[simp, grind =] theorem complexPairToQuat_imJ (w₁ w₂ :
     ℂ) : (complexPairToQuat w₁ w₂).imJ = w₁.im := rfl
+
 @[simp, grind =] theorem complexPairToQuat_imK (w₁ w₂ :
     ℂ) : (complexPairToQuat w₁ w₂).imK = w₂.im := rfl
 
@@ -203,6 +215,7 @@ of both complex arguments by `Complex.I`. -/
 /-- The pure-imaginary quadratic quaternionic Hopf map
 $\eta_{\mathbb{H}}(a) := a \mathbf{i} \bar{a} \in \mathbb{H}$. -/
 def quatHopf (a : ℍ) : ℍ := a * ⟨0, 1, 0, 0⟩ * star a
+
 theorem quatHopf_def (a : ℍ) : quatHopf a = a * ⟨0, 1, 0, 0⟩ * star a := rfl
 
 /-- Continuity of `quatHopf : ℍ → ℍ`. -/
@@ -320,6 +333,7 @@ instance instIsEmptyZero : IsEmpty (ComplexUnitSphere 0) :=
 /-- Standard first basis vector $e_0 = (1, 0, \dots, 0) \in S(\mathbb{C}^{m+1})$. -/
 noncomputable def basisZero (m : ℕ) : ComplexUnitSphere (m + 1) :=
   ⟨Pi.single (0 : Fin (m + 1)) (1 : ℂ), by simp [Pi.single_apply]⟩
+
 theorem basisZero_def (m : ℕ) : (basisZero m).1 = Pi.single (0 : Fin (m + 1)) (1 : ℂ) := rfl
 
 @[simp, grind =] theorem basisZero_apply_zero (m : ℕ) : (basisZero m).1 0 = 1 := by simp [basisZero]
@@ -346,6 +360,7 @@ theorem neg_neg_self {m : ℕ} (z : ComplexUnitSphere m) : -(-z) = z := by ext j
 /-- Coordinatewise multiplication by $i \in \mathbb{C}$ on `ComplexUnitSphere m`. -/
 noncomputable def mulI {m : ℕ} (z : ComplexUnitSphere m) : ComplexUnitSphere m :=
   ⟨fun j ↦ Complex.I * z.1 j, by simp [z.sum_normSq]⟩
+
 theorem mulI_def {m : ℕ} (z : ComplexUnitSphere m) : (mulI z).1 = fun j ↦ Complex.I * z.1 j := rfl
 
 @[simp, grind =] theorem mulI_apply {m : ℕ} (z : ComplexUnitSphere m) (j : Fin m) :
@@ -404,6 +419,7 @@ instance instCompactSpace (m : ℕ) : CompactSpace (RealProjectiveOdd m) :=
 /-- Quotient projection $S(\mathbb{C}^m) \to \mathbb{RP}^{2m-1}$. -/
 def mk {m : ℕ} (z : ComplexUnitSphere m) : RealProjectiveOdd m :=
   Quotient.mk (complexAntipodalSetoid m) z
+
 theorem mk_def {m : ℕ} (z : ComplexUnitSphere m) :
     mk z = Quotient.mk (complexAntipodalSetoid m) z := rfl
 
@@ -612,6 +628,7 @@ instance instIsEmptyZero : IsEmpty (QuatUnitSphere 0) :=
 /-- Standard first basis vector $e_0 = (1, 0, \dots, 0) \in S(\mathbb{H}^{k+1})$. -/
 noncomputable def basisZero (k : ℕ) : QuatUnitSphere (k + 1) :=
   ⟨Pi.single (0 : Fin (k + 1)) (1 : ℍ), by simp [Pi.single_apply]⟩
+
 theorem basisZero_def (k : ℕ) : (basisZero k).1 = Pi.single (0 : Fin (k + 1)) (1 : ℍ) := rfl
 
 @[simp, grind =] theorem basisZero_apply_zero (k : ℕ) : (basisZero k).1 0 = 1 := by simp [basisZero]
@@ -638,6 +655,7 @@ theorem continuous_neg (k : ℕ) : Continuous (Neg.neg : QuatUnitSphere k → Qu
 /-- Coordinatewise right multiplication by `quatJ` on `QuatUnitSphere k`. -/
 def mulJ {k : ℕ} (q : QuatUnitSphere k) : QuatUnitSphere k :=
   ⟨fun r ↦ q.1 r * quatJ, by simp [q.sum_normSq]⟩
+
 theorem mulJ_def {k : ℕ} (q : QuatUnitSphere k) : (mulJ q).1 = fun r ↦ q.1 r * quatJ := rfl
 
 @[simp, grind =]
@@ -663,6 +681,7 @@ def mulUnitCircle {k : ℕ} (q : QuatUnitSphere k) (u : ℂ) (hu : Complex.normS
     have hnorm : Quaternion.normSq (u : ℍ) = 1 := by
       simpa [Quaternion.normSq_def', Complex.normSq_apply, sq] using hu
     simp [hnorm, q.sum_normSq]⟩
+
 theorem mulUnitCircle_def {k : ℕ} (q : QuatUnitSphere k) (u : ℂ) (hu : Complex.normSq u = 1) :
     (mulUnitCircle q u hu).1 = fun r ↦ q.1 r * (u : ℍ) := rfl
 
@@ -724,6 +743,7 @@ instance instCompactSpace (k : ℕ) : CompactSpace (ComplexProjectiveQuat k) :=
 /-- Quotient projection $S(\mathbb{H}^k) \to \mathbb{CP}^{2k-1}$. -/
 def mk {k : ℕ} (q : QuatUnitSphere k) : ComplexProjectiveQuat k :=
   Quotient.mk (quatU1Setoid k) q
+
 theorem mk_def {k : ℕ} (q : QuatUnitSphere k) : mk q = Quotient.mk (quatU1Setoid k) q := rfl
 
 /-- Quotient induction principle for `ComplexProjectiveQuat k`. -/

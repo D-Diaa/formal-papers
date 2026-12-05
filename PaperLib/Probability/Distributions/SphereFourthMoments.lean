@@ -41,6 +41,7 @@ open scoped BigOperators Matrix.Norms.L2Operator RealInnerProductSpace
 namespace ProbabilityTheory
 
 private abbrev Sphere (E : Type*) [NormedAddCommGroup E] := Metric.sphere (0 : E) 1
+
 private abbrev Euc (ι : Type*) := EuclideanSpace ℝ ι
 
 /-! ### Compact-Sphere Integrability and Second-Moment Identities -/

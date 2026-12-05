@@ -73,18 +73,22 @@ section BinaryDeBruijn
 private local instance instFintypeBitVec (m : ℕ) : Fintype (BitVec m) :=
   Fintype.ofEquiv (Fin (2 ^ m))
     ⟨BitVec.ofFin, BitVec.toFin, BitVec.toFin_ofFin, BitVec.ofFin_toFin⟩
+
 private lemma card_bitVec (m : ℕ) : Fintype.card (BitVec m) = 2 ^ m := by
   rw [Fintype.ofEquiv_card, Fintype.card_fin]
+
 /-- Cyclic length-`n` sliding window of `s : Fin (2 ^ n) → Bool` starting at `i`, with `s i` at
 the MSB and `s ((i + n - 1) % 2 ^ n)` at the LSB. -/
 def deBruijnWindow (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 ^ n)) : BitVec n :=
   (BitVec.ofBoolListLE (List.ofFn fun j : Fin n ↦
     s ⟨(i.1 + (n - 1 - j.1)) % 2 ^ n, Nat.mod_lt _ (by positivity)⟩)).cast List.length_ofFn
+
 /-- Definitional unfolding of `deBruijnWindow`. -/
 theorem deBruijnWindow_def (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 ^ n)) :
     deBruijnWindow n s i = (BitVec.ofBoolListLE (List.ofFn fun j : Fin n ↦
       s ⟨(i.1 + (n - 1 - j.1)) % 2 ^ n, Nat.mod_lt _ (by positivity)⟩)).cast List.length_ofFn := by
   rfl
+
 @[simp]
 theorem getLsbD_deBruijnWindow (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 ^ n)) (j : ℕ) :
     (deBruijnWindow n s i).getLsbD j =
@@ -93,6 +97,7 @@ theorem getLsbD_deBruijnWindow (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 
   rw [deBruijnWindow_def, BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
     List.getD_eq_getElem?_getD, List.getElem?_ofFn]
   split_ifs <;> rfl
+
 @[simp]
 theorem getMsbD_deBruijnWindow (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 ^ n)) (t : ℕ) :
     (deBruijnWindow n s i).getMsbD t =
@@ -104,11 +109,13 @@ theorem getMsbD_deBruijnWindow (n : ℕ) (s : Fin (2 ^ n) → Bool) (i : Fin (2 
     simp only [ht, hlt, ↓reduceDIte, decide_true, Bool.true_and]
     congr 1; ext; dsimp only; rw [Nat.sub_sub_self (by omega)]
   · simp [ht]
+
 @[simp]
 theorem msb_deBruijnWindow (k : ℕ) (s : Fin (2 ^ (k + 1)) → Bool) (i : Fin (2 ^ (k + 1))) :
     (deBruijnWindow (k + 1) s i).msb = s i := by
   rw [BitVec.msb_eq_getLsbD_last, getLsbD_deBruijnWindow]
   simp [Nat.mod_eq_of_lt i.2]
+
 /-- Advancing the cyclic index by `1` drops the MSB and shifts the next bit into the LSB:
 `((deBruijnWindow (k + 1) s (i + 1)) >>> 1).setWidth k = (deBruijnWindow (k + 1) s i).setWidth k`.
 -/
@@ -122,39 +129,48 @@ theorem deBruijnWindow_shift_eq (k : ℕ) (s : Fin (2 ^ (k + 1)) → Bool)
   refine congrArg s (Fin.ext <| by
     dsimp only; rw [Fin.val_add, show (1 : Fin (2 ^ (k + 1))).1 = 1 from
       Nat.mod_eq_of_lt (Nat.one_lt_two_pow k.succ_ne_zero), Nat.mod_add_mod]; congr 1; omega)
+
 /-- A sequence `s : Fin (2 ^ n) → Bool` is a binary de Bruijn cycle of order `n` if its cyclic
 length-`n` sliding window map `deBruijnWindow n s` is bijective. -/
 def IsBinaryDeBruijnCycle (n : ℕ) (s : Fin (2 ^ n) → Bool) : Prop :=
   Function.Bijective (deBruijnWindow n s)
+
 /-- Definitional unfolding of `IsBinaryDeBruijnCycle`. -/
 theorem isBinaryDeBruijnCycle_def (n : ℕ) (s : Fin (2 ^ n) → Bool) :
     IsBinaryDeBruijnCycle n s = Function.Bijective (deBruijnWindow n s) := by rfl
+
 /-- Characterization of `IsBinaryDeBruijnCycle` as bijectivity of the sliding window map. -/
 theorem isBinaryDeBruijnCycle_iff (n : ℕ) (s : Fin (2 ^ n) → Bool) :
     IsBinaryDeBruijnCycle n s ↔ Function.Bijective (deBruijnWindow n s) := Iff.rfl
+
 /-- Explicit equivalence `Fin (2 ^ n) ≃ BitVec n` induced by a binary de Bruijn cycle `s`. -/
 noncomputable def deBruijnWindowEquiv {n : ℕ} {s : Fin (2 ^ n) → Bool}
     (hs : IsBinaryDeBruijnCycle n s) : Fin (2 ^ n) ≃ BitVec n :=
   Equiv.ofBijective (deBruijnWindow n s) hs
+
 @[simp]
 theorem deBruijnWindowEquiv_apply {n : ℕ} {s : Fin (2 ^ n) → Bool}
     (hs : IsBinaryDeBruijnCycle n s) (i : Fin (2 ^ n)) :
     deBruijnWindowEquiv hs i = deBruijnWindow n s i := by rfl
+
 /-- Injectivity suffices for `IsBinaryDeBruijnCycle` by finiteness of `BitVec n`. -/
 theorem isBinaryDeBruijnCycle_iff_injective {n : ℕ} (s : Fin (2 ^ n) → Bool) :
     IsBinaryDeBruijnCycle n s ↔ Function.Injective (deBruijnWindow n s) := by
   rw [isBinaryDeBruijnCycle_iff, Fintype.bijective_iff_injective_and_card,
     Fintype.card_fin, card_bitVec, and_iff_left rfl]
+
 /-- Decidability of `IsBinaryDeBruijnCycle n s` via injectivity on `Fin (2 ^ n)`. -/
 scoped instance instDecidableIsBinaryDeBruijnCycle (n : ℕ) (s : Fin (2 ^ n) → Bool) :
     Decidable (IsBinaryDeBruijnCycle n s) :=
   decidable_of_iff (∀ a b : Fin (2 ^ n), deBruijnWindow n s a = deBruijnWindow n s b → a = b)
     (isBinaryDeBruijnCycle_iff_injective s).symm
+
 /-- Surjectivity suffices for `IsBinaryDeBruijnCycle` by finiteness of `BitVec n`. -/
 theorem isBinaryDeBruijnCycle_iff_surjective {n : ℕ} (s : Fin (2 ^ n) → Bool) :
     IsBinaryDeBruijnCycle n s ↔ Function.Surjective (deBruijnWindow n s) := by
   rw [isBinaryDeBruijnCycle_iff, Fintype.bijective_iff_surjective_and_card,
     Fintype.card_fin, card_bitVec, and_iff_left rfl]
+
 /-- **Exact window-bijection characterization**: `s : Fin (2 ^ n) → Bool` is a binary de Bruijn
 cycle of order `n` iff `deBruijnWindow n s` visits every `n`-bit vector `w : BitVec n` at a unique
 cyclic position `i : Fin (2 ^ n)`. -/
@@ -162,22 +178,27 @@ theorem deBruijnCycle_binaryWindow_exactBijection {n : ℕ} (s : Fin (2 ^ n) →
     IsBinaryDeBruijnCycle n s ↔
       ∀ w : BitVec n, ∃! i : Fin (2 ^ n), deBruijnWindow n s i = w :=
   Function.bijective_iff_existsUnique _
+
 /-- Cyclic rotation of `s : Fin (2 ^ n) → Bool` by `r : Fin (2 ^ n)` positions. -/
 def rotateDeBruijnSeq {n : ℕ} (s : Fin (2 ^ n) → Bool) (r : Fin (2 ^ n)) :
     Fin (2 ^ n) → Bool := fun i ↦ s (i + r)
+
 /-- Definitional unfolding of `rotateDeBruijnSeq`. -/
 theorem rotateDeBruijnSeq_def {n : ℕ} (s : Fin (2 ^ n) → Bool) (r : Fin (2 ^ n)) :
     rotateDeBruijnSeq s r = fun i ↦ s (i + r) := by rfl
+
 /-- Pointwise evaluation of `rotateDeBruijnSeq`. -/
 @[simp]
 theorem rotateDeBruijnSeq_apply {n : ℕ} (s : Fin (2 ^ n) → Bool) (r i : Fin (2 ^ n)) :
     rotateDeBruijnSeq s r i = s (i + r) := by rfl
+
 @[simp]
 theorem deBruijnWindow_rotateDeBruijnSeq {n : ℕ} (s : Fin (2 ^ n) → Bool) (r i : Fin (2 ^ n)) :
     deBruijnWindow n (rotateDeBruijnSeq s r) i = deBruijnWindow n s (i + r) := by
   refine BitVec.eq_of_getLsbD_eq fun j hj ↦ ?_
   simp only [getLsbD_deBruijnWindow, hj, ↓reduceDIte, rotateDeBruijnSeq]
   exact congrArg s (Fin.ext (by simp only [Fin.val_add, Nat.mod_add_mod]; ring_nf))
+
 @[simp]
 theorem isBinaryDeBruijnCycle_rotate_iff {n : ℕ} (s : Fin (2 ^ n) → Bool) (r : Fin (2 ^ n)) :
     IsBinaryDeBruijnCycle n (rotateDeBruijnSeq s r) ↔ IsBinaryDeBruijnCycle n s := by
@@ -188,12 +209,14 @@ theorem isBinaryDeBruijnCycle_rotate_iff {n : ℕ} (s : Fin (2 ^ n) → Bool) (r
     isBinaryDeBruijnCycle_iff]
   exact ⟨fun h ↦ by simpa [Function.comp_def, e] using h.comp e.symm.bijective,
     fun h ↦ h.comp e.bijective⟩
+
 /-- Every binary de Bruijn cycle has a unique cyclic shift whose window at `0` equals `0#n`. -/
 theorem existsUnique_rotateDeBruijnSeq_window_zero {n : ℕ} {s : Fin (2 ^ n) → Bool}
     (hs : IsBinaryDeBruijnCycle n s) :
     ∃! r : Fin (2 ^ n), deBruijnWindow n (rotateDeBruijnSeq s r) 0 = 0#n := by
   simpa [deBruijnWindow_rotateDeBruijnSeq] using
     (deBruijnCycle_binaryWindow_exactBijection s).mp hs 0#n
+
 /-- Rooted cyclic decomposition: all order-`n` binary de Bruijn cycles split into `0#n`-rooted
 cycles paired with a cyclic phase `r : Fin (2 ^ n)`. -/
 noncomputable def deBruijnCycleEquivRootedProdFin (n : ℕ) :
@@ -215,40 +238,49 @@ noncomputable def deBruijnCycleEquivRootedProdFin (n : ℕ) :
       rw [deBruijnWindow_rotateDeBruijnSeq, add_neg_cancel, h0]
     exact Prod.ext (Subtype.ext <| funext fun i ↦ by
       dsimp only [rotateDeBruijnSeq]; rw [hr, add_assoc, add_neg_cancel, add_zero]) hr
+
 /-- Underlying rooted sequence of `deBruijnCycleEquivRootedProdFin`. -/
 @[simp]
 theorem deBruijnCycleEquivRootedProdFin_apply_fst_val {n : ℕ}
     (s : {s : Fin (2 ^ n) → Bool // IsBinaryDeBruijnCycle n s}) :
     (deBruijnCycleEquivRootedProdFin n s).1.1 =
       rotateDeBruijnSeq s.1 ((deBruijnWindowEquiv s.2).symm 0#n) := by rfl
+
 /-- Cyclic phase component of `deBruijnCycleEquivRootedProdFin`. -/
 @[simp]
 theorem deBruijnCycleEquivRootedProdFin_apply_snd {n : ℕ}
     (s : {s : Fin (2 ^ n) → Bool // IsBinaryDeBruijnCycle n s}) :
     (deBruijnCycleEquivRootedProdFin n s).2 = (deBruijnWindowEquiv s.2).symm 0#n := by rfl
+
 /-- Forward evaluation of `deBruijnCycleEquivRootedProdFin` on underlying sequence and phase. -/
 theorem deBruijnCycleEquivRootedProdFin_apply {n : ℕ}
     (s : {s : Fin (2 ^ n) → Bool // IsBinaryDeBruijnCycle n s}) :
     ((deBruijnCycleEquivRootedProdFin n s).1.1, (deBruijnCycleEquivRootedProdFin n s).2) =
       (rotateDeBruijnSeq s.1 ((deBruijnWindowEquiv s.2).symm 0#n),
         (deBruijnWindowEquiv s.2).symm 0#n) := by rfl
+
 /-- Inverse evaluation of `deBruijnCycleEquivRootedProdFin` on underlying sequence. -/
 @[simp]
 theorem deBruijnCycleEquivRootedProdFin_symm_apply {n : ℕ}
     (p : {s : Fin (2 ^ n) → Bool // IsBinaryDeBruijnCycle n s ∧ deBruijnWindow n s 0 = 0#n} ×
       Fin (2 ^ n)) :
     ((deBruijnCycleEquivRootedProdFin n).symm p).1 = rotateDeBruijnSeq p.1.1 (-p.2) := by rfl
+
 /-- For order `n = 0`, every `s : Fin (2 ^ 0) → Bool` is a binary de Bruijn cycle. -/
 theorem isBinaryDeBruijnCycle_zero (s : Fin (2 ^ 0) → Bool) : IsBinaryDeBruijnCycle 0 s :=
   ⟨fun a b _ ↦ Fin.ext (by omega), fun w ↦ ⟨0, Subsingleton.elim _ w⟩⟩
+
 private def stepBitVec {k : ℕ} (u : BitVec k) (b : Bool) : BitVec k :=
   (u.concat b).setWidth k
+
 private lemma concat_src {k : ℕ} (u : BitVec k) (b : Bool) :
     ((u.concat b) >>> 1).setWidth k = u := BitVec.eq_of_getLsbD_eq fun j hj ↦ by
   simp [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_concat, hj]
+
 private lemma concat_inj {k : ℕ} (u : BitVec k) {b₁ b₂ : Bool}
     (h : u.concat b₁ = u.concat b₂) : b₁ = b₂ := by
   simpa [BitVec.getLsbD_concat] using congrArg (fun z : BitVec (k + 1) ↦ z.getLsbD 0) h
+
 private lemma concat_surj {k : ℕ} {u : BitVec k} {e : BitVec (k + 1)}
     (h : (e >>> 1).setWidth k = u) : ∃ b : Bool, u.concat b = e := by
   refine ⟨e.getLsbD 0, BitVec.eq_of_getLsbD_eq fun j hj ↦ ?_⟩
@@ -258,6 +290,7 @@ private lemma concat_surj {k : ℕ} {u : BitVec k} {e : BitVec (k + 1)}
     rw [BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight] at hbit
     simp only [show j - 1 < k by omega, decide_true, Bool.true_and] at hbit
     rw [show 1 + (j - 1) = j by omega] at hbit; exact hbit.symm
+
 private lemma filter_src_eq_pair (k : ℕ) (u : BitVec k) :
     (Finset.univ.filter fun e : BitVec (k + 1) ↦ (e >>> 1).setWidth k = u) =
       {u.concat false, u.concat true} := by
@@ -265,6 +298,7 @@ private lemma filter_src_eq_pair (k : ℕ) (u : BitVec k) :
     Finset.mem_singleton]
   refine ⟨fun h ↦ ?_, fun h ↦ by rcases h with rfl | rfl <;> exact concat_src u _⟩
   obtain ⟨b, rfl⟩ := concat_surj h; cases b <;> simp
+
 private lemma filter_tgt_eq_pair (k : ℕ) (v : BitVec k) :
     (Finset.univ.filter fun e : BitVec (k + 1) ↦ e.setWidth k = v) =
       {BitVec.cons false v, BitVec.cons true v} := by
@@ -272,10 +306,12 @@ private lemma filter_tgt_eq_pair (k : ℕ) (v : BitVec k) :
     Finset.mem_singleton]
   refine ⟨fun h ↦ ?_, fun h ↦ by rcases h with rfl | rfl <;> exact BitVec.setWidth_cons⟩
   cases hb : e.msb <;> [left; right] <;> simpa [hb, h] using (BitVec.cons_msb_setWidth e).symm
+
 private def deBruijnAdjMatrix (k : ℕ) : Matrix (BitVec k) (BitVec k) ℚ :=
   Matrix.of fun u v : BitVec k ↦
     ((Finset.univ.filter fun e : BitVec (k + 1) ↦
       (e >>> 1).setWidth k = u ∧ e.setWidth k = v).card : ℚ)
+
 private lemma deBruijnAdjMatrix_apply_eq_sum_bool (k : ℕ) (u v : BitVec k) :
     deBruijnAdjMatrix k u v = ∑ b : Bool, if stepBitVec u b = v then (1 : ℚ) else 0 := by
   have hcard : (Finset.univ.filter fun e : BitVec (k + 1) ↦
@@ -288,9 +324,11 @@ private lemma deBruijnAdjMatrix_apply_eq_sum_bool (k : ℕ) (u v : BitVec k) :
     obtain ⟨b, rfl⟩ := concat_surj hsrc
     exact ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ _, htgt⟩, rfl⟩
   rw [deBruijnAdjMatrix, Matrix.of_apply, hcard, Finset.card_filter, Nat.cast_sum]; simp
+
 private lemma row_sum_deBruijnAdjMatrix (k : ℕ) (u : BitVec k) :
     ∑ v : BitVec k, deBruijnAdjMatrix k u v = 2 := by
   simp_rw [deBruijnAdjMatrix_apply_eq_sum_bool]; rw [Finset.sum_comm]; simp
+
 private lemma col_sum_deBruijnAdjMatrix (k : ℕ) (v : BitVec k) :
     ∑ u : BitVec k, deBruijnAdjMatrix k u v = 2 := by
   simp only [deBruijnAdjMatrix, Matrix.of_apply, ← Nat.cast_sum]
@@ -306,12 +344,14 @@ private lemma col_sum_deBruijnAdjMatrix (k : ℕ) (v : BitVec k) :
     ← hfib, filter_tgt_eq_pair, Finset.card_pair fun h ↦
       Bool.false_ne_true (by simpa using congrArg BitVec.msb h)]
   norm_num
+
 private lemma toLin'_deBruijnAdjMatrix_apply (k : ℕ) (x : BitVec k → ℚ) (u : BitVec k) :
     (Matrix.toLin' (deBruijnAdjMatrix k) x) u =
       x (stepBitVec u false) + x (stepBitVec u true) := by
   simp only [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, deBruijnAdjMatrix_apply_eq_sum_bool,
     Finset.sum_mul]
   rw [Finset.sum_comm]; simp [ite_mul, add_comm]
+
 private lemma toLin'_deBruijnAdjMatrix_pow_apply (k m : ℕ) (x : BitVec k → ℚ) (u : BitVec k) :
     ((Matrix.toLin' (deBruijnAdjMatrix k) ^ m) x) u =
       ∑ t : Fin (2 ^ m), x (BitVec.ofNat k (u.toNat * 2 ^ m + t.1)) := by
@@ -333,8 +373,10 @@ private lemma toLin'_deBruijnAdjMatrix_pow_apply (k m : ℕ) (x : BitVec k → �
         Finset.sum_range_add, ← Fin.sum_univ_eq_sum_range f,
         ← Fin.sum_univ_eq_sum_range (fun t ↦ f (2 ^ m + t))]
     simp [f]
+
 private def deBruijnLap (k : ℕ) : Matrix (BitVec k) (BitVec k) ℚ :=
   (2 : ℚ) • (1 : Matrix (BitVec k) (BitVec k) ℚ) - deBruijnAdjMatrix k
+
 private lemma det_deBruijnLap_add_ones (k : ℕ) :
     (deBruijnLap k + Matrix.of fun _ _ : BitVec k ↦ (1 : ℚ)).det =
       (2 ^ k : ℚ) * (2 : ℚ) ^ (2 ^ k - 1) := by
@@ -438,6 +480,7 @@ private lemma det_deBruijnLap_add_ones (k : ℕ) :
       = ((-1 : ℚ) ^ 2 ^ k * ((-1) * (-1) ^ (2 ^ k - 1))) *
           ((2 ^ k : ℚ) * 2 ^ (2 ^ k - 1)) := by ring
     _ = (2 ^ k : ℚ) * 2 ^ (2 ^ k - 1) := by rw [hsign, one_mul]
+
 private lemma det_eq_one_of_diag_one_row_or_col {V : Type*} [Fintype V] [DecidableEq V]
     (M : Matrix V V ℚ) (r : V) (hdiag : ∀ u, M u u = 1)
     (hoff : (∀ u v, u ≠ v → u ≠ r → M u v = 0) ∨ (∀ u v, u ≠ v → v ≠ r → M u v = 0)) :
@@ -457,6 +500,7 @@ private lemma det_eq_one_of_diag_one_row_or_col {V : Type*} [Fintype V] [Decidab
           fun h ↦ hu₀ (by rw [σ.injective (h.trans hσr.symm), hσr]))
       · exact Finset.prod_eq_zero (Finset.mem_univ r) (hcol r _ (Ne.symm hσr) hσr)
   · exact fun h ↦ False.elim (h (Finset.mem_univ _))
+
 private lemma det_submatrix_deBruijnLap_zero (k : ℕ) :
     (2 ^ k : ℚ) * ((deBruijnLap k).submatrix
       (Subtype.val : {u : BitVec k // u ≠ 0#k} → BitVec k) Subtype.val).det =
@@ -564,15 +608,19 @@ private lemma det_submatrix_deBruijnLap_zero (k : ℕ) :
   have hdet_full := det_deBruijnLap_add_ones k
   rw [← hdet_eq, hdet_M₃, pow_two, mul_assoc] at hdet_full
   exact mul_left_cancel₀ h2k_ne hdet_full
+
 private inductive ArborescenceReach {k : ℕ} (c : {u : BitVec k // u ≠ 0#k} → Bool) :
     {u : BitVec k // u ≠ 0#k} → Prop
   | root (u) (h : stepBitVec u.1 (c u) = 0#k) : ArborescenceReach c u
   | step (u) (hne : stepBitVec u.1 (c u) ≠ 0#k)
       (ih : ArborescenceReach c ⟨stepBitVec u.1 (c u), hne⟩) : ArborescenceReach c u
+
 private def IsDeBruijnArborescence (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool) : Prop :=
   ∀ u, ArborescenceReach c u
+
 private noncomputable instance instDecidableIsDeBruijnArborescence (k : ℕ) :
     DecidablePred (IsDeBruijnArborescence k) := fun _ ↦ Classical.propDecidable _
+
 private lemma arbStep_ne_self_of_reach {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) (u : {u : BitVec k // u ≠ 0#k}) :
     stepBitVec u.1 (c u) ≠ u.1 := by
@@ -582,6 +630,7 @@ private lemma arbStep_ne_self_of_reach {k : ℕ} {c : {u : BitVec k // u ≠ 0#k
     | root v h0 => intro hvu; subst hvu; exact v.2 (heq.symm.trans h0)
     | step v hne _ ih => intro hvu; subst hvu; exact ih (Subtype.ext heq)
   exact hfalse u (hc u) rfl
+
 private lemma formPerm_sign_eq {α : Type*} [Fintype α] [DecidableEq α] :
     ∀ (l : List α), l.Nodup → 1 ≤ l.length →
       (Equiv.Perm.sign l.formPerm : ℚ) = (-1 : ℚ) ^ (l.length - 1)
@@ -593,6 +642,7 @@ private lemma formPerm_sign_eq {α : Type*} [Fintype α] [DecidableEq α] :
     have hrec := formPerm_sign_eq (b :: t) hnd' (by simp)
     have hfp : (a :: b :: t).formPerm = Equiv.swap a b * (b :: t).formPerm := by simp
     rw [hfp, map_mul, Units.val_mul, Equiv.Perm.sign_swap hne]; simp [hrec, pow_succ']
+
 private lemma exists_cycle_of_not_arborescence {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hnc : ¬ IsDeBruijnArborescence k c) :
     ∃ l : List {u : BitVec k // u ≠ 0#k}, l.Nodup ∧ 1 ≤ l.length ∧
@@ -652,6 +702,7 @@ private lemma exists_cycle_of_not_arborescence {k : ℕ} {c : {u : BitVec k // u
   · have heq_last : idx + 1 = m := by omega
     have hmod : (idx + 1) % l.length = 0 := by rw [hlen, heq_last, Nat.mod_self]
     rw [hmod, show a + idx + 1 = a + m by omega, hm.2, Nat.add_zero]
+
 private lemma det_submatrix_deBruijnLap_eq_card_arborescence (k : ℕ) :
     ((deBruijnLap k).submatrix (Subtype.val : {u : BitVec k // u ≠ 0#k} → BitVec k)
       Subtype.val).det =
@@ -847,6 +898,7 @@ private lemma det_submatrix_deBruijnLap_eq_card_arborescence (k : ℕ) :
         linarith
   simp_rw [hpart]
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one, Fintype.card_subtype]
+
 private lemma card_isDeBruijnArborescence (k : ℕ) :
     Fintype.card {c : {u : BitVec k // u ≠ 0#k} → Bool // IsDeBruijnArborescence k c} =
       2 ^ (2 ^ k - (k + 1)) := by
@@ -861,6 +913,7 @@ private lemma card_isDeBruijnArborescence (k : ℕ) :
     have hmul : 2 ^ k * 2 ^ (2 ^ k - (k + 1)) = 2 ^ (2 ^ k - 1) := by
       rw [← pow_add, show k + (2 ^ k - (k + 1)) = 2 ^ k - 1 by omega]
     exact Nat.eq_of_mul_eq_mul_left (by positivity) (hnat.trans hmul.symm)
+
 private def deBruijnNextEdge (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool)
     (vis : Finset (BitVec (k + 1))) (cur : BitVec (k + 1)) : BitVec (k + 1) :=
   let v := cur.setWidth k
@@ -868,24 +921,30 @@ private def deBruijnNextEdge (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool
     if (0#k).concat false ∈ vis then (0#k).concat true else (0#k).concat false
   else
     if v.concat (!(c ⟨v, hv⟩)) ∈ vis then v.concat (c ⟨v, hv⟩) else v.concat (!(c ⟨v, hv⟩))
+
 private lemma deBruijnNextEdge_src (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool)
     (vis : Finset (BitVec (k + 1))) (cur : BitVec (k + 1)) :
     ((deBruijnNextEdge k c vis cur) >>> 1).setWidth k = cur.setWidth k := by
   dsimp only [deBruijnNextEdge]; split_ifs with hv _ _ <;> simp only [concat_src, hv]
+
 private def deBruijnTourState (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool) :
     ℕ → Finset (BitVec (k + 1)) × BitVec (k + 1)
   | 0 => (∅, 0#(k + 1))
   | t + 1 => let p := deBruijnTourState k c t; let vis' := insert p.2 p.1
       (vis', deBruijnNextEdge k c vis' p.2)
+
 private lemma deBruijnTourState_succ_snd (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool) (t : ℕ) :
     (deBruijnTourState k c (t + 1)).2 =
       deBruijnNextEdge k c (deBruijnTourState k c (t + 1)).1 (deBruijnTourState k c t).2 := rfl
+
 private lemma deBruijnTourState_fst (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool) (t : ℕ) :
     (deBruijnTourState k c t).1 = (Finset.range t).image fun i ↦ (deBruijnTourState k c i).2 := by
   induction t with | zero => simp [deBruijnTourState] | succ t ih =>
     simp [deBruijnTourState, Finset.range_add_one, ih]
+
 private lemma zero_concat_false (k : ℕ) : (0#k).concat false = 0#(k + 1) :=
   BitVec.eq_of_toNat_eq (by simp)
+
 private lemma deBruijnTour_flow (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → Bool) (T : ℕ)
     (hT : 0 < T) (w : BitVec k) :
     (((Finset.range T).filter fun i ↦ (deBruijnTourState k c i).2.setWidth k = w).erase
@@ -908,6 +967,7 @@ private lemma deBruijnTour_flow (k : ℕ) (c : {u : BitVec k // u ≠ 0#k} → B
     have hsrc := deBruijnNextEdge_src k c (deBruijnTourState k c j).1
       (deBruijnTourState k c (j - 1)).2
     rw [← hss] at hsrc; rw [← hsrc]; exact hjf.2
+
 private lemma deBruijnTour_distinct {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) :
     ∀ t < 2 ^ (k + 1), (deBruijnTourState k c t).2 ∉ (deBruijnTourState k c t).1 := by
@@ -1075,6 +1135,7 @@ private lemma deBruijnTour_distinct {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} �
   have hnot_star : (⟨(eStar >>> 1).setWidth k, hsrcStar⟩ : {u : BitVec k // u ≠ 0#k}).1.concat
       bStar ∉ (deBruijnTourState k c T).1 := by dsimp; rw [hbStar]; exact heStar
   exact hcontra ⟨(eStar >>> 1).setWidth k, hsrcStar⟩ (hc _) ⟨bStar, hnot_star⟩
+
 private lemma deBruijnTour_injOn {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) :
     Set.InjOn (fun i ↦ (deBruijnTourState k c i).2) (Finset.range (2 ^ (k + 1)) : Set ℕ) :=
@@ -1090,6 +1151,7 @@ private lemma deBruijnTour_injOn {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → 
         rw [deBruijnTourState_fst, hij]
         exact Finset.mem_image_of_mem (fun t ↦ (deBruijnTourState k c t).2)
           (Finset.mem_range.mpr hgt))
+
 private lemma deBruijnWindow_msb_fn_eq (k : ℕ) (w : Fin (2 ^ (k + 1)) → BitVec (k + 1))
     (hw : ∀ i : Fin (2 ^ (k + 1)), (w i).setWidth k = (w (i + 1) >>> 1).setWidth k)
     (i : Fin (2 ^ (k + 1))) :
@@ -1117,9 +1179,11 @@ private lemma deBruijnWindow_msb_fn_eq (k : ℕ) (w : Fin (2 ^ (k + 1)) → BitV
       dsimp only; rw [Fin.val_add, show (1 : Fin (2 ^ (k + 1))).1 = 1 from
         Nat.mod_eq_of_lt (Nat.one_lt_two_pow k.succ_ne_zero), Nat.mod_add_mod]; congr 1; omega
   exact (hget t ht i).symm
+
 private noncomputable def deBruijnTourSeq (k : ℕ)
     (c : {u : BitVec k // u ≠ 0#k} → Bool) : Fin (2 ^ (k + 1)) → Bool :=
   fun i ↦ (deBruijnTourState k c i.1).2.msb
+
 private lemma deBruijnTour_wrap {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) :
     ((deBruijnTourState k c (2 ^ (k + 1) - 1)).2).setWidth k = 0#k := by
@@ -1166,6 +1230,7 @@ private lemma deBruijnTour_wrap {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → B
   have hflow := deBruijnTour_flow k c T hTpos v
   rw [Finset.erase_eq_of_notMem h0_not, Finset.card_erase_of_mem hT_mem] at hflow
   change inS.card - 1 = outS.card at hflow; omega
+
 private lemma deBruijnTourSeq_window {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) :
     deBruijnWindow (k + 1) (deBruijnTourSeq k c) = fun i ↦ (deBruijnTourState k c i.1).2 :=
@@ -1177,12 +1242,14 @@ private lemma deBruijnTourSeq_window {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} 
       have h0 : (i + 1).1 = 0 := by simp [Fin.val_add, heq]
       rw [h0, show i.1 = 2 ^ (k + 1) - 1 by omega, deBruijnTour_wrap hc]
       change _ = ((0#(k + 1)) >>> 1).setWidth k; rw [← zero_concat_false k, concat_src])
+
 private lemma isBinaryDeBruijnCycle_deBruijnTourSeq {k : ℕ} {c : {u : BitVec k // u ≠ 0#k} → Bool}
     (hc : IsDeBruijnArborescence k c) :
     IsBinaryDeBruijnCycle (k + 1) (deBruijnTourSeq k c) := by
   rw [isBinaryDeBruijnCycle_iff_injective, deBruijnTourSeq_window hc]
   intro i j hij
   exact Fin.ext (deBruijnTour_injOn hc (Finset.mem_range.mpr i.2) (Finset.mem_range.mpr j.2) hij)
+
 private noncomputable def deBruijnRootedEquivArborescence (k : ℕ) :
     {s : Fin (2 ^ (k + 1)) → Bool //
         IsBinaryDeBruijnCycle (k + 1) s ∧ deBruijnWindow (k + 1) s 0 = 0#(k + 1)} ≃
@@ -1377,6 +1444,7 @@ private noncomputable def deBruijnRootedEquivArborescence (k : ℕ) :
       exact decide_eq_false (not_lt.mpr hlt_both.le)
     · rw [hcu] at hlt_both; simp only [Bool.not_true] at hlt_both
       exact decide_eq_true hlt_both
+
 /-- **Flyspeck / BEST enumeration of cyclic binary de Bruijn sequences**: for every order `n ≥ 1`,
 the number of `0#n`-rooted (equivalently, rotation-equivalence-class) binary de Bruijn cycles of
 order `n` equals `2 ^ (2 ^ (n - 1) - n)`. -/
@@ -1387,6 +1455,7 @@ theorem flySpeckBest_eulerianDeBruijn_count {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.card_congr (deBruijnRootedEquivArborescence k), Nat.card_eq_fintype_card,
     card_isDeBruijnArborescence, Nat.add_sub_cancel]
+
 /-- Total number of unrooted (phase-labelled) binary de Bruijn sequences of order `n ≥ 1` equals
 `2 ^ (2 ^ (n - 1))`. -/
 theorem card_isBinaryDeBruijnCycle {n : ℕ} (hn : 1 ≤ n) :
@@ -1400,6 +1469,7 @@ theorem card_isBinaryDeBruijnCycle {n : ℕ} (hn : 1 ≤ n) :
     · decide
     · have := Nat.lt_two_pow_self (n := k + 1); omega
   congr 1; omega
+
 /-- Every order `n : ℕ` admits a `0#n`-rooted binary de Bruijn cycle. -/
 theorem exists_isBinaryDeBruijnCycle_rooted (n : ℕ) :
     ∃ s : Fin (2 ^ n) → Bool, IsBinaryDeBruijnCycle n s ∧ deBruijnWindow n s 0 = 0#n := by

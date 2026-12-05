@@ -819,13 +819,17 @@ section RigidMotionSpaces
 
 private noncomputable def rigidFstCLM :=
   WithLp.fstL 1 ℝ (EuclideanSpace ℝ (Fin 3)) (EuclideanSpace ℝ (Fin 3))
+
 private noncomputable def rigidSndCLM :=
   WithLp.sndL 1 ℝ (EuclideanSpace ℝ (Fin 3)) (EuclideanSpace ℝ (Fin 3))
+
 private noncomputable def rigidPairCLM :=
   (WithLp.prodContinuousLinearEquiv 1 ℝ
     (EuclideanSpace ℝ (Fin 3)) (EuclideanSpace ℝ (Fin 3))).symm.toContinuousLinearMap
+
 private noncomputable def rigidInlCLM :=
   rigidPairCLM.comp (ContinuousLinearMap.inl ℝ _ _)
+
 private noncomputable def rigidInrCLM :=
   rigidPairCLM.comp (ContinuousLinearMap.inr ℝ _ _)
 

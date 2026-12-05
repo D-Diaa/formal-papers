@@ -84,17 +84,21 @@ $H_N(g, \sigma) = N^{-1/2} \sum_{i, j} g_{ij} \mathbf{1}_{\{\sigma_i = \sigma_j\
 noncomputable def pottsHamiltonian {N κ : ℕ} (g : Fin N × Fin N → ℝ)
     (σ : Fin N → Fin κ) : ℝ :=
   (Real.sqrt (N : ℝ))⁻¹ * ∑ p : Fin N × Fin N, g p * (if σ p.1 = σ p.2 then 1 else 0)
+
 /-- Definitional expansion of `pottsHamiltonian`. -/
 theorem pottsHamiltonian_def {N κ : ℕ} (g : Fin N × Fin N → ℝ) (σ : Fin N → Fin κ) :
     pottsHamiltonian g σ =
       (Real.sqrt (N : ℝ))⁻¹ * ∑ p : Fin N × Fin N, g p * (if σ p.1 = σ p.2 then 1 else 0) := by
   rfl
+
 /-- Under zero coupling disorder `g = 0`, `pottsHamiltonian` vanishes identically. -/
 @[simp, grind =] theorem pottsHamiltonian_zero_coupling {N κ : ℕ} (σ : Fin N → Fin κ) :
     pottsHamiltonian (0 : Fin N × Fin N → ℝ) σ = 0 := by simp [pottsHamiltonian_def]
+
 /-- At system size `N = 0`, `pottsHamiltonian` vanishes identically. -/
 @[simp, grind =] theorem pottsHamiltonian_zero_size {κ : ℕ} (g : Fin 0 × Fin 0 → ℝ)
     (σ : Fin 0 → Fin κ) : pottsHamiltonian g σ = 0 := by simp [pottsHamiltonian_def]
+
 /-- Color-permutation invariance of `pottsHamiltonian` under any bijection `τ : Fin κ ≃ Fin κ`. -/
 @[simp, grind =] theorem pottsHamiltonian_comp_equiv {N κ : ℕ} (g : Fin N × Fin N → ℝ)
     (σ : Fin N → Fin κ) (τ : Fin κ ≃ Fin κ) :
@@ -134,9 +138,11 @@ theorem integral_pottsHamiltonian {N κ : ℕ} (σ : Fin N → Fin κ) :
 $Z_N(\beta; g) = \sum_{\sigma \in \{0, \dots, \kappa - 1\}^N} \exp(\beta H_N(g, \sigma))$. -/
 noncomputable def pottsPartition (N κ : ℕ) (β : ℝ) (g : Fin N × Fin N → ℝ) : ℝ :=
   ∑ σ : Fin N → Fin κ, Real.exp (β * pottsHamiltonian g σ)
+
 /-- Definitional expansion of `pottsPartition`. -/
 theorem pottsPartition_def (N κ : ℕ) (β : ℝ) (g : Fin N × Fin N → ℝ) :
     pottsPartition N κ β g = ∑ σ : Fin N → Fin κ, Real.exp (β * pottsHamiltonian g σ) := by rfl
+
 /-- At system size `N = 0`, `pottsPartition` equals `1`. -/
 @[simp, grind =] theorem pottsPartition_zero_size (κ : ℕ) (β : ℝ) (g : Fin 0 × Fin 0 → ℝ) :
     pottsPartition 0 κ β g = 1 := by simp [pottsPartition_def]
@@ -180,10 +186,12 @@ theorem pottsPartition_le_of_le {κ₁ κ₂ : ℕ} (hκ : κ₁ ≤ κ₂) (N :
 $F_N(\beta) = N^{-1} \mathbb{E} \log Z_N(\beta; g)$. -/
 noncomputable def pottsFreeEnergy (N κ : ℕ) (β : ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∫ g, Real.log (pottsPartition N κ β g) ∂skCouplingMeasure N
+
 /-- Definitional expansion of `pottsFreeEnergy`. -/
 theorem pottsFreeEnergy_def (N κ : ℕ) (β : ℝ) :
     pottsFreeEnergy N κ β =
       (N : ℝ)⁻¹ * ∫ g, Real.log (pottsPartition N κ β g) ∂skCouplingMeasure N := by rfl
+
 /-- At system size `N = 0`, the totalized Potts free energy vanishes. -/
 @[simp, grind =] theorem pottsFreeEnergy_zero_size (κ : ℕ) (β : ℝ) :
     pottsFreeEnergy 0 κ β = 0 := by simp [pottsFreeEnergy_def]
@@ -331,38 +339,46 @@ $Z_N(\beta, \gamma; g) = \sum_{\sigma} \exp(\beta H_N(g, \sigma) + \frac{\beta \
 noncomputable def pottsBiasedPartition (N κ : ℕ) (β γ : ℝ) (g : Fin N × Fin N → ℝ) : ℝ :=
   ∑ σ : Fin N → Fin κ, Real.exp (β * pottsHamiltonian g σ +
     (β * γ / (N : ℝ)) * ∑ p : Fin N × Fin N, (if σ p.1 = σ p.2 then (1 : ℝ) else 0))
+
 /-- Definitional expansion of `pottsBiasedPartition`. -/
 theorem pottsBiasedPartition_def (N κ : ℕ) (β γ : ℝ) (g : Fin N × Fin N → ℝ) :
     pottsBiasedPartition N κ β γ g = ∑ σ : Fin N → Fin κ, Real.exp (β * pottsHamiltonian g σ +
       (β * γ / (N : ℝ)) * ∑ p : Fin N × Fin N, (if σ p.1 = σ p.2 then (1 : ℝ) else 0)) := by
   rfl
+
 /-- The quenched Potts free energy per spin with color-coincidence bias $\gamma$:
 $F_N(\beta, \gamma) = N^{-1} \mathbb{E} \log Z_N(\beta, \gamma; g)$. -/
 noncomputable def pottsBiasedFreeEnergy (N κ : ℕ) (β γ : ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∫ g, Real.log (pottsBiasedPartition N κ β γ g) ∂skCouplingMeasure N
+
 /-- Definitional expansion of `pottsBiasedFreeEnergy`. -/
 theorem pottsBiasedFreeEnergy_def (N κ : ℕ) (β γ : ℝ) :
     pottsBiasedFreeEnergy N κ β γ =
       (N : ℝ)⁻¹ * ∫ g, Real.log (pottsBiasedPartition N κ β γ g) ∂skCouplingMeasure N := by rfl
+
 /-- Strict positivity of `pottsBiasedPartition` whenever `1 ≤ κ`. -/
 theorem pottsBiasedPartition_pos {N κ : ℕ} (hκ : 1 ≤ κ) (β γ : ℝ) (g : Fin N × Fin N → ℝ) :
     0 < pottsBiasedPartition N κ β γ g := by
   have hne : Nonempty (Fin N → Fin κ) := ⟨fun _ ↦ ⟨0, hκ⟩⟩
   exact Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty
+
 /-- Integrability of `g ↦ Real.log (pottsBiasedPartition N κ β γ g)` under `skCouplingMeasure N`
 for all `N, κ : ℕ` and `β, γ : ℝ`. -/
 theorem integrable_log_pottsBiasedPartition (N κ : ℕ) (β γ : ℝ) :
     Integrable (fun g ↦ Real.log (pottsBiasedPartition N κ β γ g)) (skCouplingMeasure N) :=
   integrable_log_sum_exp_pottsHamiltonian_add (Finset.univ : Finset (Fin N → Fin κ)) β
     (fun σ ↦ (β * γ / (N : ℝ)) * ∑ p : Fin N × Fin N, (if σ p.1 = σ p.2 then (1 : ℝ) else 0))
+
 /-- At zero bias $\gamma = 0$, `pottsBiasedPartition` reduces to `pottsPartition`. -/
 @[simp, grind =] theorem pottsBiasedPartition_zero_bias (N κ : ℕ) (β : ℝ)
     (g : Fin N × Fin N → ℝ) : pottsBiasedPartition N κ β 0 g = pottsPartition N κ β g := by
   simp [pottsBiasedPartition_def, pottsPartition_def]
+
 /-- At zero bias $\gamma = 0$, `pottsBiasedFreeEnergy` reduces to `pottsFreeEnergy`. -/
 @[simp, grind =] theorem pottsBiasedFreeEnergy_zero_bias (N κ : ℕ) (β : ℝ) :
     pottsBiasedFreeEnergy N κ β 0 = pottsFreeEnergy N κ β := by
   simp [pottsBiasedFreeEnergy_def, pottsFreeEnergy_def]
+
 /-- At infinite temperature ($\beta = 0$), `pottsBiasedFreeEnergy N κ 0 γ = Real.log κ` whenever
 `1 ≤ N` and `1 ≤ κ`. -/
 theorem pottsBiasedFreeEnergy_zero_temp {N κ : ℕ} (hN : 1 ≤ N) (hκ : 1 ≤ κ) (γ : ℝ) :
@@ -384,12 +400,16 @@ section TwoColorSKBridge
   invFun i := i == 1
   left_inv b := by cases b <;> rfl
   right_inv i := by fin_cases i <;> rfl
+
 /-- Evaluation `boolEquivFinTwo false = 0`. -/
 @[simp, grind =] theorem boolEquivFinTwo_false : boolEquivFinTwo false = 0 := rfl
+
 /-- Evaluation `boolEquivFinTwo true = 1`. -/
 @[simp, grind =] theorem boolEquivFinTwo_true : boolEquivFinTwo true = 1 := rfl
+
 /-- Inverse evaluation `boolEquivFinTwo.symm 0 = false`. -/
 @[simp, grind =] theorem boolEquivFinTwo_symm_zero : boolEquivFinTwo.symm 0 = false := rfl
+
 /-- Inverse evaluation `boolEquivFinTwo.symm 1 = true`. -/
 @[simp, grind =] theorem boolEquivFinTwo_symm_one : boolEquivFinTwo.symm 1 = true := rfl
 
@@ -481,15 +501,18 @@ section ColorConstrained
 color `k` under configuration `σ : Fin N → Fin κ`. -/
 noncomputable def pottsColorProp {N κ : ℕ} (σ : Fin N → Fin κ) (k : Fin κ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, (if σ i = k then (1 : ℝ) else 0)
+
 /-- Definitional expansion of `pottsColorProp`. -/
 theorem pottsColorProp_def {N κ : ℕ} (σ : Fin N → Fin κ) (k : Fin κ) :
     pottsColorProp σ k = (N : ℝ)⁻¹ * ∑ i : Fin N, (if σ i = k then (1 : ℝ) else 0) := by rfl
+
 /-- Nonnegativity of empirical color proportions `pottsColorProp σ k`. -/
 theorem pottsColorProp_nonneg {N κ : ℕ} (σ : Fin N → Fin κ) (k : Fin κ) :
     0 ≤ pottsColorProp σ k := by
   rw [pottsColorProp_def]
   refine mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun i _ ↦ ?_)
   by_cases h : σ i = k <;> simp [h]
+
 /-- Every empirical color proportion `pottsColorProp σ k` is bounded above by `1`. -/
 theorem pottsColorProp_le_one {N κ : ℕ} (σ : Fin N → Fin κ) (k : Fin κ) :
     pottsColorProp σ k ≤ 1 := by
@@ -499,6 +522,7 @@ theorem pottsColorProp_le_one {N κ : ℕ} (σ : Fin N → Fin κ) (k : Fin κ) 
     rw [pottsColorProp_def, inv_mul_le_iff₀ hNpos, mul_one]
     refine (Finset.sum_le_sum (g := fun _ ↦ (1 : ℝ)) fun i _ ↦ ?_).trans_eq (by simp)
     by_cases h : σ i = k <;> simp [h]
+
 /-- For `1 ≤ N`, the empirical color proportions `pottsColorProp σ k` sum over `k : Fin κ`
 to `1`. -/
 theorem sum_pottsColorProp {N κ : ℕ} (hN : 1 ≤ N) (σ : Fin N → Fin κ) :
@@ -511,17 +535,21 @@ theorem sum_pottsColorProp {N κ : ℕ} (hN : 1 ≤ N) (σ : Fin N → Fin κ) :
 $\mathscr{D}_\kappa = \{d \in [0, 1]^\kappa \mid \sum_{k} d_k = 1\}$. -/
 @[expose] def pottsColorSimplex (κ : ℕ) : Set (Fin κ → ℝ) :=
   {d | (∀ k, d k ∈ Set.Icc 0 1) ∧ ∑ k, d k = 1}
+
 /-- Definitional expansion of `pottsColorSimplex`. -/
 theorem pottsColorSimplex_def (κ : ℕ) :
     pottsColorSimplex κ = {d | (∀ k, d k ∈ Set.Icc 0 1) ∧ ∑ k, d k = 1} := rfl
+
 /-- Membership characterization for `pottsColorSimplex κ`. -/
 @[grind =] theorem mem_pottsColorSimplex_iff {κ : ℕ} {d : Fin κ → ℝ} :
     d ∈ pottsColorSimplex κ ↔ (∀ k, d k ∈ Set.Icc 0 1) ∧ ∑ k, d k = 1 := Iff.rfl
+
 /-- For `1 ≤ N`, the empirical color proportion vector `pottsColorProp σ` belongs to
 `pottsColorSimplex κ`. -/
 theorem pottsColorProp_mem_pottsColorSimplex {N κ : ℕ} (hN : 1 ≤ N) (σ : Fin N → Fin κ) :
     pottsColorProp σ ∈ pottsColorSimplex κ :=
   ⟨fun k ↦ ⟨pottsColorProp_nonneg σ k, pottsColorProp_le_one σ k⟩, sum_pottsColorProp hN σ⟩
+
 /-- Compactness of the color probability simplex `pottsColorSimplex κ` in `Fin κ → ℝ`. -/
 theorem isCompact_pottsColorSimplex (κ : ℕ) : IsCompact (pottsColorSimplex κ) := by
   have heq : pottsColorSimplex κ =
@@ -534,20 +562,25 @@ theorem isCompact_pottsColorSimplex (κ : ℕ) : IsCompact (pottsColorSimplex κ
 
 /-- The uniform color proportion vector $(1/\kappa, \dots, 1/\kappa) \in \mathbb{R}^\kappa$. -/
 noncomputable def uniformColorProp (κ : ℕ) : Fin κ → ℝ := fun _ ↦ (κ : ℝ)⁻¹
+
 /-- Definitional expansion of `uniformColorProp`. -/
 theorem uniformColorProp_def (κ : ℕ) : uniformColorProp κ = fun _ ↦ (κ : ℝ)⁻¹ := by rfl
+
 /-- Coordinate evaluation of `uniformColorProp`. -/
 @[simp, grind =] theorem uniformColorProp_apply (κ : ℕ) (k : Fin κ) :
     uniformColorProp κ k = (κ : ℝ)⁻¹ := by rfl
+
 /-- For `1 ≤ κ`, `uniformColorProp κ` lies in `pottsColorSimplex κ`. -/
 theorem uniformColorProp_mem_pottsColorSimplex {κ : ℕ} (hκ : 1 ≤ κ) :
     uniformColorProp κ ∈ pottsColorSimplex κ := by
   have hκ1 : (1 : ℝ) ≤ κ := Nat.one_le_cast.mpr hκ
   have hκpos : (0 : ℝ) < κ := lt_of_lt_of_le zero_lt_one hκ1
   refine ⟨fun _ ↦ ⟨inv_nonneg.mpr hκpos.le, inv_le_one_of_one_le₀ hκ1⟩, ?_⟩; simp [hκpos.ne']
+
 /-- Nonemptiness of `pottsColorSimplex κ` whenever `1 ≤ κ`. -/
 theorem pottsColorSimplex_nonempty {κ : ℕ} (hκ : 1 ≤ κ) : (pottsColorSimplex κ).Nonempty :=
   ⟨uniformColorProp κ, uniformColorProp_mem_pottsColorSimplex hκ⟩
+
 /-- Negative membership witness: the zero vector never belongs to `pottsColorSimplex κ`. -/
 theorem zero_notMem_pottsColorSimplex (κ : ℕ) : (0 : Fin κ → ℝ) ∉ pottsColorSimplex κ := by
   intro h; have hsum := h.2; simp at hsum
@@ -557,15 +590,18 @@ color proportions lie within $\ell^\infty$-distance $\varepsilon$ of $d$. -/
 noncomputable def pottsConstrainedConfigs (N : ℕ) {κ : ℕ} (d : Fin κ → ℝ) (ε : ℝ) :
     Finset (Fin N → Fin κ) :=
   Finset.univ.filter fun σ ↦ ∀ k : Fin κ, |pottsColorProp σ k - d k| ≤ ε
+
 /-- Definitional expansion of `pottsConstrainedConfigs`. -/
 theorem pottsConstrainedConfigs_def (N : ℕ) {κ : ℕ} (d : Fin κ → ℝ) (ε : ℝ) :
     pottsConstrainedConfigs N d ε =
       Finset.univ.filter fun σ ↦ ∀ k : Fin κ, |pottsColorProp σ k - d k| ≤ ε := by rfl
+
 /-- Membership characterization for `pottsConstrainedConfigs N d ε`. -/
 @[grind =] theorem mem_pottsConstrainedConfigs_iff {N κ : ℕ} {d : Fin κ → ℝ} {ε : ℝ}
     {σ : Fin N → Fin κ} :
     σ ∈ pottsConstrainedConfigs N d ε ↔ ∀ k : Fin κ, |pottsColorProp σ k - d k| ≤ ε := by
   simp [pottsConstrainedConfigs_def]
+
 /-- Monotonicity of `pottsConstrainedConfigs N d ε` in the tolerance radius `ε`. -/
 theorem pottsConstrainedConfigs_mono (N : ℕ) {κ : ℕ} (d : Fin κ → ℝ) {ε₁ ε₂ : ℝ}
     (hε : ε₁ ≤ ε₂) : pottsConstrainedConfigs N d ε₁ ⊆ pottsConstrainedConfigs N d ε₂ := by
@@ -738,31 +774,37 @@ $Z_N(\beta, d, \varepsilon; g) = \sum_{\sigma \in \Sigma_N(d, \varepsilon)}
 noncomputable def pottsConstrainedPartition (N : ℕ) {κ : ℕ} (β : ℝ) (d : Fin κ → ℝ) (ε : ℝ)
     (g : Fin N × Fin N → ℝ) : ℝ :=
   ∑ σ ∈ pottsConstrainedConfigs N d ε, Real.exp (β * pottsHamiltonian g σ)
+
 /-- Definitional expansion of `pottsConstrainedPartition`. -/
 theorem pottsConstrainedPartition_def (N : ℕ) {κ : ℕ} (β : ℝ) (d : Fin κ → ℝ) (ε : ℝ)
     (g : Fin N × Fin N → ℝ) :
     pottsConstrainedPartition N β d ε g =
       ∑ σ ∈ pottsConstrainedConfigs N d ε, Real.exp (β * pottsHamiltonian g σ) := by rfl
+
 /-- The color-constrained quenched Potts free energy per spin
 $F_N(\beta, d, \varepsilon) = N^{-1} \mathbb{E} \log Z_N(\beta, d, \varepsilon; g)$. -/
 noncomputable def pottsConstrainedFreeEnergy (N : ℕ) {κ : ℕ} (β : ℝ) (d : Fin κ → ℝ)
     (ε : ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∫ g, Real.log (pottsConstrainedPartition N β d ε g) ∂skCouplingMeasure N
+
 /-- Definitional expansion of `pottsConstrainedFreeEnergy`. -/
 theorem pottsConstrainedFreeEnergy_def (N : ℕ) {κ : ℕ} (β : ℝ) (d : Fin κ → ℝ) (ε : ℝ) :
     pottsConstrainedFreeEnergy N β d ε =
       (N : ℝ)⁻¹ * ∫ g, Real.log (pottsConstrainedPartition N β d ε g) ∂skCouplingMeasure N := by
   rfl
+
 /-- When `pottsConstrainedConfigs N d ε = ∅`, `pottsConstrainedPartition` vanishes. -/
 @[simp, grind =] theorem pottsConstrainedPartition_of_eq_empty {N κ : ℕ} (β : ℝ)
     {d : Fin κ → ℝ} {ε : ℝ} (h : pottsConstrainedConfigs N d ε = ∅)
     (g : Fin N × Fin N → ℝ) : pottsConstrainedPartition N β d ε g = 0 := by
   simp [pottsConstrainedPartition_def, h]
+
 /-- When `pottsConstrainedConfigs N d ε = ∅`, `pottsConstrainedFreeEnergy` vanishes via
 `Real.log 0 = 0`. -/
 @[simp, grind =] theorem pottsConstrainedFreeEnergy_of_eq_empty {N κ : ℕ} (β : ℝ)
     {d : Fin κ → ℝ} {ε : ℝ} (h : pottsConstrainedConfigs N d ε = ∅) :
     pottsConstrainedFreeEnergy N β d ε = 0 := by simp [pottsConstrainedFreeEnergy_def, h]
+
 /-- Strict positivity of `pottsConstrainedPartition` whenever `pottsConstrainedConfigs N d ε` is
 nonempty. -/
 theorem pottsConstrainedPartition_pos_of_nonempty {N κ : ℕ} (β : ℝ) {d : Fin κ → ℝ} {ε : ℝ}

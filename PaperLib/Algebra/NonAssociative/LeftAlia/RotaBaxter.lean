@@ -981,7 +981,9 @@ end Symplectic
 section Witnesses
 
 private def e₀Rat : Fin 3 → ℚ := Pi.single (0 : Fin 3) (1 : ℚ)
+
 private def e₁Rat : Fin 3 → ℚ := Pi.single (1 : Fin 3) (1 : ℚ)
+
 private def e₂Rat : Fin 3 → ℚ := Pi.single (2 : Fin 3) (1 : ℚ)
 
 /-- Positive 3D coadjoint witness: `tensorSharp triangularRMatrixRat` is nonzero. -/

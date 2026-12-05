@@ -100,7 +100,9 @@ lemma seqDualDim_def (m K : ℕ) : seqDualDim m K = ∑ k : Fin K, (m + k.1) := 
   | succ k ih => rw [seqDualDim, ih, Fin.sum_univ_castSucc]; simp
 
 @[simp] lemma seqDualDim_zero (m : ℕ) : seqDualDim m 0 = 0 := rfl
+
 @[simp] lemma seqDualDim_succ (m k : ℕ) : seqDualDim m (k + 1) = seqDualDim m k + (m + k) := rfl
+
 lemma seqDualDim_one (m : ℕ) : seqDualDim m 1 = m := by simp
 
 /-- Exact quadratic dimension identity `2 * seqDualDim m K + K = K * (2 * m + K)`. -/
@@ -181,10 +183,13 @@ def seqUnpack {m K : ℕ} (w : Fin (seqDualDim m K) → ℝ) : ∀ k : Fin K, Fi
 
 lemma seqPack_def {m K : ℕ} (u : ∀ k : Fin K, Fin (m + k.1) → ℝ) :
     seqPack u = seqPackEquiv m K u := rfl
+
 lemma seqUnpack_def {m K : ℕ} (w : Fin (seqDualDim m K) → ℝ) :
     seqUnpack w = (seqPackEquiv m K).symm w := rfl
+
 @[simp] lemma seqPack_seqUnpack {m K : ℕ} (w : Fin (seqDualDim m K) → ℝ) :
     seqPack (seqUnpack w) = w := (seqPackEquiv m K).apply_symm_apply w
+
 @[simp] lemma seqUnpack_seqPack {m K : ℕ} (u : ∀ k : Fin K, Fin (m + k.1) → ℝ) :
     seqUnpack (seqPack u) = u := (seqPackEquiv m K).symm_apply_apply u
 

@@ -223,10 +223,14 @@ instance instAddCommGroup : AddCommGroup (IntervalHm a b m E) where
   zsmul_neg' _ _ := IntervalHm.ext (SubNegMonoid.zsmul_neg' ..) (SubNegMonoid.zsmul_neg' ..)
 
 @[simp, grind =] theorem zero_jetA : (0 : IntervalHm a b m E).jetA = 0 := rfl
+
 @[simp, grind =] theorem zero_derivM : (0 : IntervalHm a b m E).derivM = 0 := rfl
+
 @[simp, grind =] theorem add_jetA (u v : IntervalHm a b m E) : (u + v).jetA = u.jetA + v.jetA := rfl
+
 @[simp, grind =] theorem add_derivM (u v : IntervalHm a b m E) :
     (u + v).derivM = u.derivM + v.derivM := rfl
+
 @[simp, grind =] theorem sub_derivM (u v : IntervalHm a b m E) :
     (u - v).derivM = u.derivM - v.derivM := rfl
 
@@ -250,6 +254,7 @@ instance instModule : Module ℝ (IntervalHm a b m E) where
 
 @[simp, grind =] theorem smul_jetA (c : ℝ) (u : IntervalHm a b m E) :
     (c • u).jetA = c • u.jetA := rfl
+
 @[simp, grind =] theorem smul_derivM (c : ℝ) (u : IntervalHm a b m E) :
     (c • u).derivM = c • u.derivM := rfl
 
@@ -283,6 +288,7 @@ def innerCore (a b : ℝ) (m : ℕ) (E : Type*) [NormedAddCommGroup E] [InnerPro
 instance instNormedAddCommGroup {a b : ℝ} {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] : NormedAddCommGroup (IntervalHm a b m E) :=
   (innerCore a b m E).toNormedAddCommGroup
+
 instance instInnerProductSpace {a b : ℝ} {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] : InnerProductSpace ℝ (IntervalHm a b m E) :=
   InnerProductSpace.ofCore (innerCore a b m E).toCore
@@ -435,12 +441,15 @@ private lemma derivK_zero (k : ℕ) {t : ℝ} (ht : t ∈ Icc a b) :
 
 @[simp, grind =] theorem eval_zero {t : ℝ} (ht : t ∈ Icc a b) :
     (0 : IntervalHm a b m E).eval t = 0 := derivK_zero 0 ht
+
 theorem derivK_add (u v : IntervalHm a b m E) (k : ℕ) {t : ℝ} (ht : t ∈ Icc a b) :
     (u + v).derivK k t = u.derivK k t + v.derivK k t := by
   simpa only [one_smul] using derivK_smul_add (1 : ℝ) u v k ht
+
 theorem derivK_smul (c : ℝ) (u : IntervalHm a b m E) (k : ℕ) {t : ℝ} (ht : t ∈ Icc a b) :
     (c • u).derivK k t = c • u.derivK k t := by
   simpa [derivK_zero k ht] using derivK_smul_add c u 0 k ht
+
 theorem eval_sub (u v : IntervalHm a b m E) {t : ℝ} (ht : t ∈ Icc a b) :
     (u - v).eval t = u.eval t - v.eval t := by
   simpa [eval, sub_eq_add_neg, neg_one_smul, add_comm] using derivK_smul_add (-1 : ℝ) v u 0 ht
@@ -843,6 +852,7 @@ def innerCore (a b : ℝ) (m : ℕ) (E : Type*) [NormedAddCommGroup E] [InnerPro
 instance instNormedAddCommGroup {a b : ℝ} {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] : NormedAddCommGroup (IntervalHm0 a b m E) :=
   (innerCore a b m E).toNormedAddCommGroup
+
 instance instInnerProductSpace {a b : ℝ} {m : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] : InnerProductSpace ℝ (IntervalHm0 a b m E) :=
   InnerProductSpace.ofCore (innerCore a b m E).toCore

@@ -63,25 +63,33 @@ section ExtendIcc
 /-- Zero-extension of a function defined on `Set.Icc a b` to all of `ℝ`. -/
 def extendIcc {F : Type*} [Zero F] (a b : ℝ) (f : Set.Icc a b → F) (t : ℝ) : F :=
   if ht : t ∈ Set.Icc a b then f ⟨t, ht⟩ else 0
+
 /-- Definitional formula for `Analysis.extendIcc`. -/
 theorem extendIcc_def {F : Type*} [Zero F] (a b : ℝ) (f : Set.Icc a b → F) (t : ℝ) :
     extendIcc a b f t = if ht : t ∈ Set.Icc a b then f ⟨t, ht⟩ else 0 := rfl
+
 @[simp, grind =] theorem extendIcc_of_mem {F : Type*} [Zero F] {a b : ℝ} (f : Set.Icc a b → F)
     {t : ℝ} (ht : t ∈ Set.Icc a b) : extendIcc a b f t = f ⟨t, ht⟩ := by simp [extendIcc, ht]
+
 @[simp, grind =] theorem extendIcc_of_notMem {F : Type*} [Zero F] {a b : ℝ} (f : Set.Icc a b → F)
     {t : ℝ} (ht : t ∉ Set.Icc a b) : extendIcc a b f t = 0 := by simp [extendIcc, ht]
+
 @[simp] theorem extendIcc_zero {F : Type*} [Zero F] (a b : ℝ) :
     extendIcc a b (0 : Set.Icc a b → F) = 0 := by
   funext t; by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
+
 @[simp] theorem extendIcc_add {F : Type*} [AddZeroClass F] (a b : ℝ) (f g : Set.Icc a b → F) :
     extendIcc a b (f + g) = extendIcc a b f + extendIcc a b g := by
   funext t; by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
+
 @[simp] theorem extendIcc_neg {F : Type*} [AddGroup F] (a b : ℝ) (f : Set.Icc a b → F) :
     extendIcc a b (-f) = -extendIcc a b f := by
   funext t; by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
+
 @[simp] theorem extendIcc_sub {F : Type*} [AddGroup F] (a b : ℝ) (f g : Set.Icc a b → F) :
     extendIcc a b (f - g) = extendIcc a b f - extendIcc a b g := by
   funext t; by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
+
 @[simp] theorem extendIcc_smul {F : Type*} [Zero F] [SMulZeroClass ℝ F] (a b : ℝ) (c : ℝ)
     (f : Set.Icc a b → F) : extendIcc a b (c • f) = c • extendIcc a b f := by
   funext t; by_cases ht : t ∈ Set.Icc a b <;> simp [ht]
@@ -121,8 +129,10 @@ variable {k : ℕ} {a b : ℝ} {F : Type*} [NormedAddCommGroup F] [NormedSpace �
 instance : FunLike (IntervalCkSpace k a b F) (Set.Icc a b) F where
   coe f := f.toContinuousMap
   coe_injective _ _ h := IntervalCkSpace.ext (DFunLike.coe_injective h)
+
 @[simp] theorem toContinuousMap_eq (f : IntervalCkSpace k a b F) :
     (f.toContinuousMap : Set.Icc a b → F) = f := rfl
+
 /-- `IntervalCkSpace` is determined by its underlying continuous map. -/
 theorem toContinuousMap_injective :
     Function.Injective (toContinuousMap : IntervalCkSpace k a b F → C(Set.Icc a b, F)) :=
@@ -131,28 +141,34 @@ theorem toContinuousMap_injective :
 /-- Pointwise zero element of `IntervalCkSpace`. -/
 instance : Zero (IntervalCkSpace k a b F) :=
   ⟨0, by rw [ContinuousMap.coe_zero, extendIcc_zero]; exact contDiffOn_const⟩
+
 /-- Pointwise addition on `IntervalCkSpace`. -/
 instance : Add (IntervalCkSpace k a b F) :=
   ⟨fun f g ↦ ⟨f.toContinuousMap + g.toContinuousMap, by
     rw [ContinuousMap.coe_add, extendIcc_add]; exact f.contDiffOn.add g.contDiffOn⟩⟩
+
 /-- Pointwise negation on `IntervalCkSpace`. -/
 instance : Neg (IntervalCkSpace k a b F) :=
   ⟨fun f ↦ ⟨-f.toContinuousMap, by
     rw [ContinuousMap.coe_neg, extendIcc_neg]; exact f.contDiffOn.neg⟩⟩
+
 /-- Pointwise subtraction on `IntervalCkSpace`. -/
 instance : Sub (IntervalCkSpace k a b F) :=
   ⟨fun f g ↦ ⟨f.toContinuousMap - g.toContinuousMap, by
     rw [ContinuousMap.coe_sub, extendIcc_sub]; exact f.contDiffOn.sub g.contDiffOn⟩⟩
+
 /-- Pointwise `ℝ`-scalar multiplication on `IntervalCkSpace`. -/
 instance : SMul ℝ (IntervalCkSpace k a b F) :=
   ⟨fun c f ↦ ⟨c • f.toContinuousMap, by
     rw [ContinuousMap.coe_smul, extendIcc_smul]; exact f.contDiffOn.const_smul c⟩⟩
+
 /-- Pointwise `ℕ`-scalar multiplication on `IntervalCkSpace`. -/
 instance : SMul ℕ (IntervalCkSpace k a b F) :=
   ⟨fun n f ↦ ⟨n • f.toContinuousMap, by
     have h : (⇑(n • f.toContinuousMap) : Set.Icc a b → F) = (n : ℝ) • ⇑f.toContinuousMap := by
       ext x; simp [Nat.cast_smul_eq_nsmul]
     rw [h, extendIcc_smul]; exact f.contDiffOn.const_smul (n : ℝ)⟩⟩
+
 /-- Pointwise `ℤ`-scalar multiplication on `IntervalCkSpace`. -/
 instance : SMul ℤ (IntervalCkSpace k a b F) :=
   ⟨fun z f ↦ ⟨z • f.toContinuousMap, by
@@ -161,25 +177,39 @@ instance : SMul ℤ (IntervalCkSpace k a b F) :=
     rw [h, extendIcc_smul]; exact f.contDiffOn.const_smul (z : ℝ)⟩⟩
 
 @[simp] theorem toContinuousMap_zero : (0 : IntervalCkSpace k a b F).toContinuousMap = 0 := rfl
+
 @[simp] theorem toContinuousMap_add (f g : IntervalCkSpace k a b F) :
     (f + g).toContinuousMap = f.toContinuousMap + g.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_neg (f : IntervalCkSpace k a b F) :
     (-f).toContinuousMap = -f.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_sub (f g : IntervalCkSpace k a b F) :
     (f - g).toContinuousMap = f.toContinuousMap - g.toContinuousMap := rfl
+
 @[simp] theorem toContinuousMap_smul (c : ℝ) (f : IntervalCkSpace k a b F) :
     (c • f).toContinuousMap = c • f.toContinuousMap := rfl
+
 @[simp] theorem coe_zero : ⇑(0 : IntervalCkSpace k a b F) = 0 := rfl
+
 @[simp] theorem coe_add (f g : IntervalCkSpace k a b F) : ⇑(f + g) = f + g := rfl
+
 @[simp] theorem coe_neg (f : IntervalCkSpace k a b F) : ⇑(-f) = -f := rfl
+
 @[simp] theorem coe_sub (f g : IntervalCkSpace k a b F) : ⇑(f - g) = f - g := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (f : IntervalCkSpace k a b F) : ⇑(c • f) = c • ⇑f := rfl
+
 @[simp] theorem zero_apply (x : Set.Icc a b) : (0 : IntervalCkSpace k a b F) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : IntervalCkSpace k a b F) (x : Set.Icc a b) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : IntervalCkSpace k a b F) (x : Set.Icc a b) : (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : IntervalCkSpace k a b F) (x : Set.Icc a b) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : IntervalCkSpace k a b F) (x : Set.Icc a b) :
     (c • f) x = c • f x := rfl
 
@@ -188,6 +218,7 @@ instance : AddCommGroup (IntervalCkSpace k a b F) :=
   Function.Injective.addCommGroup toContinuousMap toContinuousMap_injective
     toContinuousMap_zero toContinuousMap_add toContinuousMap_neg toContinuousMap_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `IntervalCkSpace k a b F`. -/
 instance : Module ℝ (IntervalCkSpace k a b F) :=
   Function.Injective.module ℝ
@@ -228,6 +259,7 @@ def derivContinuousMap (f : IntervalCkSpace k a b F) (j : Fin (k + 1)) : C(Set.I
 
 @[simp, grind =] theorem derivContinuousMap_apply (f : IntervalCkSpace k a b F)
     (j : Fin (k + 1)) (x : Set.Icc a b) : f.derivContinuousMap j x = f.derivFun j x := rfl
+
 @[simp] theorem derivContinuousMap_zero (f : IntervalCkSpace k a b F) :
     f.derivContinuousMap 0 = f.toContinuousMap := by ext x; simp [derivFun]
 
@@ -241,6 +273,7 @@ private theorem derivFun_eq_iteratedDerivWithin {f : IntervalCkSpace k a b F} (h
     (0 : IntervalCkSpace k a b F).derivContinuousMap j = 0 := by
   ext x; by_cases hj : j.1 = 0; · simp [derivFun, hj]
   · by_cases hab : a < b <;> simp [derivFun, hj, hab]
+
 @[simp] theorem derivContinuousMap_add (f g : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     (f + g).derivContinuousMap j = f.derivContinuousMap j + g.derivContinuousMap j := by
   ext x; by_cases hj : j.1 = 0; · simp [derivFun, hj]
@@ -251,13 +284,16 @@ private theorem derivFun_eq_iteratedDerivWithin {f : IntervalCkSpace k a b F} (h
         (f.contDiffOn.of_le (by exact_mod_cast Nat.lt_succ_iff.mp j.2) x.1 x.2)
         (g.contDiffOn.of_le (by exact_mod_cast Nat.lt_succ_iff.mp j.2) x.1 x.2)
     · simp [derivFun, hj, hab]
+
 @[simp] theorem derivContinuousMap_neg (f : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     (-f).derivContinuousMap j = -f.derivContinuousMap j := by
   ext x; by_cases hj : j.1 = 0; · simp [derivFun, hj]
   · by_cases hab : a < b <;> simp [derivFun, hj, hab]
+
 @[simp] theorem derivContinuousMap_sub (f g : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     (f - g).derivContinuousMap j = f.derivContinuousMap j - g.derivContinuousMap j := by
   rw [sub_eq_add_neg, sub_eq_add_neg, derivContinuousMap_add, derivContinuousMap_neg]
+
 @[simp] theorem derivContinuousMap_smul (c : ℝ) (f : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     (c • f).derivContinuousMap j = c • f.derivContinuousMap j := by
   ext x; by_cases hj : j.1 = 0; · simp [derivFun, hj]
@@ -270,6 +306,7 @@ variable {k : ℕ} {a b : ℝ} {F : Type*} [NormedAddCommGroup F] [NormedSpace �
 /-- The `ℓ¹` jet norm on `IntervalCkSpace k a b F`. -/
 instance instNorm : Norm (IntervalCkSpace k a b F) where
   norm f := ∑ j : Fin (k + 1), ‖f.derivContinuousMap j‖
+
 /-- The `C^k([a, b]; F)` norm equals `∑ j : Fin (k + 1), ‖f.derivContinuousMap j‖`. -/
 theorem norm_eq (f : IntervalCkSpace k a b F) :
     ‖f‖ = ∑ j : Fin (k + 1), ‖f.derivContinuousMap j‖ := rfl
@@ -300,6 +337,7 @@ def toJetLIE :
   map_add' f g := by ext j x; simp
   map_smul' c f := by ext j x; simp
   norm_map' f := by rw [PiLp.norm_eq_of_L1, norm_eq]; simp
+
 @[simp] theorem toJetLIE_apply (f : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     toJetLIE f j = f.derivContinuousMap j := rfl
 
@@ -307,9 +345,11 @@ def toJetLIE :
 theorem norm_derivContinuousMap_le (f : IntervalCkSpace k a b F) (j : Fin (k + 1)) :
     ‖f.derivContinuousMap j‖ ≤ ‖f‖ :=
   Finset.single_le_sum (fun i _ ↦ norm_nonneg (f.derivContinuousMap i)) (Finset.mem_univ j)
+
 /-- The underlying continuous map is bounded in uniform norm by the `C^k([a, b]; F)` norm. -/
 theorem norm_toContinuousMap_le (f : IntervalCkSpace k a b F) : ‖f.toContinuousMap‖ ≤ ‖f‖ := by
   simpa only [derivContinuousMap_zero] using f.norm_derivContinuousMap_le 0
+
 /-- Every pointwise value on `[a, b]` is bounded in norm by the `C^k([a, b]; F)` norm. -/
 theorem norm_apply_le (f : IntervalCkSpace k a b F) (x : Set.Icc a b) : ‖f x‖ ≤ ‖f‖ :=
   (f.toContinuousMap.norm_coe_le_norm x).trans f.norm_toContinuousMap_le
@@ -448,6 +488,7 @@ def ofContDiffOn (g : ℝ → F) (hg : ContDiffOn ℝ k g (Set.Icc a b)) :
   toContinuousMap :=
     ⟨fun x ↦ g x.1, hg.continuousOn.comp_continuous continuous_subtype_val fun x ↦ x.2⟩
   contDiffOn := hg.congr fun _ ht ↦ extendIcc_of_mem _ ht
+
 @[simp] theorem ofContDiffOn_apply (g : ℝ → F) (hg : ContDiffOn ℝ k g (Set.Icc a b))
     (x : Set.Icc a b) : ofContDiffOn g hg x = g x.1 := rfl
 
@@ -467,6 +508,7 @@ def derivContinuousMapL (j : Fin (k + 1)) : IntervalCkSpace k a b F →L[ℝ] C(
     { toFun := fun f ↦ f.derivContinuousMap j, map_add' := fun f g ↦ derivContinuousMap_add f g j,
       map_smul' := fun c f ↦ derivContinuousMap_smul c f j }
     1 fun f ↦ by rw [one_mul]; exact f.norm_derivContinuousMap_le j
+
 @[simp] theorem derivContinuousMapL_apply (j : Fin (k + 1)) (f : IntervalCkSpace k a b F) :
     derivContinuousMapL j f = f.derivContinuousMap j := rfl
 
@@ -476,8 +518,10 @@ def evalCLM (x : Set.Icc a b) : IntervalCkSpace k a b F →L[ℝ] F :=
     { toFun := fun f ↦ f x, map_add' := fun f g ↦ add_apply f g x,
       map_smul' := fun c f ↦ smul_apply c f x }
     1 fun f ↦ by rw [one_mul]; exact f.norm_apply_le x
+
 @[simp] theorem evalCLM_apply (x : Set.Icc a b) (f : IntervalCkSpace k a b F) :
     evalCLM x f = f x := rfl
+
 /-- Point evaluation has operator norm at most `1`. -/
 theorem norm_evalCLM_le_one (x : Set.Icc a b) :
     ‖evalCLM (k := k) (a := a) (b := b) (F := F) x‖ ≤ 1 :=
@@ -517,8 +561,10 @@ def toLowerOrderL {m k : ℕ} (hmk : m ≤ k) :
 
 @[simp] theorem toContinuousMap_toLowerOrderL {m k : ℕ} (hmk : m ≤ k)
     (f : IntervalCkSpace k a b F) : (toLowerOrderL hmk f).toContinuousMap = f.toContinuousMap := rfl
+
 @[simp] theorem toLowerOrderL_apply {m k : ℕ} (hmk : m ≤ k) (f : IntervalCkSpace k a b F)
     (x : Set.Icc a b) : toLowerOrderL hmk f x = f x := rfl
+
 /-- Compatibility of derivative fields with `toLowerOrderL`. -/
 theorem derivContinuousMap_toLowerOrderL {m k : ℕ} (hmk : m ≤ k)
     (f : IntervalCkSpace k a b F) (j : Fin (m + 1)) :
@@ -529,6 +575,7 @@ theorem derivContinuousMap_toLowerOrderL {m k : ℕ} (hmk : m ≤ k)
   rw [show toLowerOrderL hmk f = ⟨f.toContinuousMap, hmem⟩ from
     IntervalCkSpace.ext (toContinuousMap_toLowerOrderL hmk f)]
   exact derivContinuousMap_mk_castLE hmk f hmem j
+
 /-- `toLowerOrderL` has operator norm at most `1`. -/
 theorem norm_toLowerOrderL_le_one {m k : ℕ} (hmk : m ≤ k) :
     ‖toLowerOrderL (a := a) (b := b) (F := F) hmk‖ ≤ 1 :=
@@ -539,6 +586,7 @@ theorem norm_toLowerOrderL_le_one {m k : ℕ} (hmk : m ≤ k) :
 theorem isClosed_eval_mem {S : Set F} (hS : IsClosed S) (x : Set.Icc a b) :
     IsClosed {f : IntervalCkSpace k a b F | f x ∈ S} :=
   hS.preimage (evalCLM (k := k) (a := a) (b := b) (F := F) x).continuous
+
 /-- A closed set constraint on two-point sum evaluation `f x + f y ∈ S` defines a closed subset
 of `IntervalCkSpace k a b F`. -/
 theorem isClosed_eval_add_mem {S : Set F} (hS : IsClosed S) (x y : Set.Icc a b) :
@@ -546,6 +594,7 @@ theorem isClosed_eval_add_mem {S : Set F} (hS : IsClosed S) (x y : Set.Icc a b) 
   hS.preimage
     (evalCLM (k := k) (a := a) (b := b) (F := F) x +
       evalCLM (k := k) (a := a) (b := b) (F := F) y).continuous
+
 /-- A closed set constraint on two-point difference evaluation `f x - f y ∈ S` defines a closed
 subset of `IntervalCkSpace k a b F`. -/
 theorem isClosed_eval_sub_mem {S : Set F} (hS : IsClosed S) (x y : Set.Icc a b) :
@@ -583,8 +632,10 @@ variable {k : ℕ} {κ : ℝ≥0} {a b : ℝ} {F : Type*} [NormedAddCommGroup F]
 instance : FunLike (IntervalCkHolderSpace k κ a b F) (Set.Icc a b) F where
   coe f := f.toIntervalCk
   coe_injective _ _ h := IntervalCkHolderSpace.ext (DFunLike.coe_injective h)
+
 @[simp] theorem toIntervalCk_eq (f : IntervalCkHolderSpace k κ a b F) :
     (f.toIntervalCk : Set.Icc a b → F) = f := rfl
+
 /-- `IntervalCkHolderSpace` is determined by its underlying `IntervalCkSpace` element. -/
 theorem toIntervalCk_injective :
     Function.Injective (toIntervalCk : IntervalCkHolderSpace k κ a b F → IntervalCkSpace k a b F) :=
@@ -594,17 +645,20 @@ theorem toIntervalCk_injective :
 instance : Zero (IntervalCkHolderSpace k κ a b F) :=
   ⟨0, by simpa only [IntervalCkSpace.zero_derivContinuousMap, ContinuousMap.coe_zero] using
     memHolder_zero⟩
+
 /-- Pointwise addition on `IntervalCkHolderSpace`. -/
 instance : Add (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun f g ↦ ⟨f.toIntervalCk + g.toIntervalCk, by
     simpa only [IntervalCkSpace.derivContinuousMap_add, ContinuousMap.coe_add] using
       f.memHolder_top.add g.memHolder_top⟩⟩
+
 /-- Pointwise negation on `IntervalCkHolderSpace`. -/
 instance : Neg (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun f ↦ ⟨-f.toIntervalCk, by
     have hneg : ((-f.toIntervalCk).derivContinuousMap (Fin.last k) : Set.Icc a b → F) =
         (-1 : ℝ) • ⇑(f.toIntervalCk.derivContinuousMap (Fin.last k)) := by ext x; simp
     rw [hneg]; exact f.memHolder_top.smul⟩⟩
+
 /-- Pointwise subtraction on `IntervalCkHolderSpace`. -/
 instance : Sub (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun f g ↦ ⟨f.toIntervalCk - g.toIntervalCk, by
@@ -613,17 +667,20 @@ instance : Sub (IntervalCkHolderSpace k κ a b F) :=
           (-1 : ℝ) • ⇑(g.toIntervalCk.derivContinuousMap (Fin.last k)) := by
       ext x; simp [sub_eq_add_neg]
     rw [hsub]; exact f.memHolder_top.add g.memHolder_top.smul⟩⟩
+
 /-- Pointwise `ℝ`-scalar multiplication on `IntervalCkHolderSpace`. -/
 instance : SMul ℝ (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun c f ↦ ⟨c • f.toIntervalCk, by
     simpa only [IntervalCkSpace.derivContinuousMap_smul, ContinuousMap.coe_smul] using
       f.memHolder_top.smul⟩⟩
+
 /-- Pointwise `ℕ`-scalar multiplication on `IntervalCkHolderSpace`. -/
 instance : SMul ℕ (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun n f ↦ ⟨n • f.toIntervalCk, by
     rw [← Nat.cast_smul_eq_nsmul ℝ]
     simpa only [IntervalCkSpace.derivContinuousMap_smul, ContinuousMap.coe_smul] using
       f.memHolder_top.smul⟩⟩
+
 /-- Pointwise `ℤ`-scalar multiplication on `IntervalCkHolderSpace`. -/
 instance : SMul ℤ (IntervalCkHolderSpace k κ a b F) :=
   ⟨fun z f ↦ ⟨z • f.toIntervalCk, by
@@ -632,26 +689,40 @@ instance : SMul ℤ (IntervalCkHolderSpace k κ a b F) :=
       f.memHolder_top.smul⟩⟩
 
 @[simp] theorem toIntervalCk_zero : (0 : IntervalCkHolderSpace k κ a b F).toIntervalCk = 0 := rfl
+
 @[simp] theorem toIntervalCk_add (f g : IntervalCkHolderSpace k κ a b F) :
     (f + g).toIntervalCk = f.toIntervalCk + g.toIntervalCk := rfl
+
 @[simp] theorem toIntervalCk_neg (f : IntervalCkHolderSpace k κ a b F) :
     (-f).toIntervalCk = -f.toIntervalCk := rfl
+
 @[simp] theorem toIntervalCk_sub (f g : IntervalCkHolderSpace k κ a b F) :
     (f - g).toIntervalCk = f.toIntervalCk - g.toIntervalCk := rfl
+
 @[simp] theorem toIntervalCk_smul (c : ℝ) (f : IntervalCkHolderSpace k κ a b F) :
     (c • f).toIntervalCk = c • f.toIntervalCk := rfl
+
 @[simp] theorem coe_zero : ⇑(0 : IntervalCkHolderSpace k κ a b F) = 0 := rfl
+
 @[simp] theorem coe_add (f g : IntervalCkHolderSpace k κ a b F) : ⇑(f + g) = f + g := rfl
+
 @[simp] theorem coe_neg (f : IntervalCkHolderSpace k κ a b F) : ⇑(-f) = -f := rfl
+
 @[simp] theorem coe_sub (f g : IntervalCkHolderSpace k κ a b F) : ⇑(f - g) = f - g := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (f : IntervalCkHolderSpace k κ a b F) : ⇑(c • f) = c • ⇑f := rfl
+
 @[simp] theorem zero_apply (x : Set.Icc a b) : (0 : IntervalCkHolderSpace k κ a b F) x = 0 := rfl
+
 @[simp] theorem add_apply (f g : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) :
     (f + g) x = f x + g x := rfl
+
 @[simp] theorem neg_apply (f : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) :
     (-f) x = -f x := rfl
+
 @[simp] theorem sub_apply (f g : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) :
     (f - g) x = f x - g x := rfl
+
 @[simp] theorem smul_apply (c : ℝ) (f : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) :
     (c • f) x = c • f x := rfl
 
@@ -660,6 +731,7 @@ instance : AddCommGroup (IntervalCkHolderSpace k κ a b F) :=
   Function.Injective.addCommGroup toIntervalCk toIntervalCk_injective
     toIntervalCk_zero toIntervalCk_add toIntervalCk_neg toIntervalCk_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `IntervalCkHolderSpace k κ a b F`. -/
 instance : Module ℝ (IntervalCkHolderSpace k κ a b F) :=
   Function.Injective.module ℝ
@@ -682,18 +754,24 @@ def topDerivHolder (f : IntervalCkHolderSpace k κ a b F) : HolderSpace κ (Set.
 @[simp] theorem topDerivHolder_apply (f : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) :
     f.topDerivHolder x = f.toIntervalCk.derivContinuousMap (Fin.last k) x :=
   HolderSpace.ofBoundedContinuousFunction_apply _ _ x
+
 @[simp] theorem toBoundedContinuousFunction_topDerivHolder (f : IntervalCkHolderSpace k κ a b F) :
     f.topDerivHolder.toBoundedContinuousFunction =
       BoundedContinuousFunction.mkOfCompact (f.toIntervalCk.derivContinuousMap (Fin.last k)) :=
   HolderSpace.toBoundedContinuousFunction_ofBoundedContinuousFunction _ _
+
 @[simp] theorem topDerivHolder_zero : (0 : IntervalCkHolderSpace k κ a b F).topDerivHolder = 0 := by
   ext x; simp
+
 @[simp] theorem topDerivHolder_add (f g : IntervalCkHolderSpace k κ a b F) :
     (f + g).topDerivHolder = f.topDerivHolder + g.topDerivHolder := by ext x; simp
+
 @[simp] theorem topDerivHolder_neg (f : IntervalCkHolderSpace k κ a b F) :
     (-f).topDerivHolder = -f.topDerivHolder := by ext x; simp
+
 @[simp] theorem topDerivHolder_sub (f g : IntervalCkHolderSpace k κ a b F) :
     (f - g).topDerivHolder = f.topDerivHolder - g.topDerivHolder := by ext x; simp
+
 @[simp] theorem topDerivHolder_smul (c : ℝ) (f : IntervalCkHolderSpace k κ a b F) :
     (c • f).topDerivHolder = c • f.topDerivHolder := by ext x; simp
 
@@ -701,6 +779,7 @@ def topDerivHolder (f : IntervalCkHolderSpace k κ a b F) : HolderSpace κ (Set.
 instance instNorm : Norm (IntervalCkHolderSpace k κ a b F) where
   norm f := ∑ j : Fin (k + 1), ‖f.toIntervalCk.derivContinuousMap j‖ +
     (nnHolderNorm κ (f.toIntervalCk.derivContinuousMap (Fin.last k)) : ℝ)
+
 /-- The `C^{k,κ}([a, b]; F)` norm equals
 `∑ j : Fin (k + 1), ‖f.toIntervalCk.derivContinuousMap j‖ + nnHolderNorm κ (f^{(k)})`. -/
 theorem norm_eq (f : IntervalCkHolderSpace k κ a b F) :
@@ -766,11 +845,13 @@ noncomputable instance instNormedSpace : NormedSpace ℝ (IntervalCkHolderSpace 
 /-- The `C^k([a, b]; F)` norm of `f.toIntervalCk` is bounded by the `C^{k,κ}([a, b]; F)` norm. -/
 theorem norm_toIntervalCk_le (f : IntervalCkHolderSpace k κ a b F) : ‖f.toIntervalCk‖ ≤ ‖f‖ := by
   rw [norm_eq, IntervalCkSpace.norm_eq]; exact le_add_of_nonneg_right NNReal.zero_le_coe
+
 /-- The `HolderSpace` norm of `f.topDerivHolder` is bounded by `‖f‖`. -/
 theorem norm_topDerivHolder_le (f : IntervalCkHolderSpace k κ a b F) :
     ‖f.topDerivHolder‖ ≤ ‖f‖ := by
   rw [← norm_toHolderJetLinear, WithLp.prod_norm_eq_of_L1]
   exact le_add_of_nonneg_left (norm_nonneg _)
+
 /-- Every pointwise value on `[a, b]` is bounded in norm by `‖f‖`. -/
 theorem norm_apply_le (f : IntervalCkHolderSpace k κ a b F) (x : Set.Icc a b) : ‖f x‖ ≤ ‖f‖ :=
   (f.toIntervalCk.norm_apply_le x).trans f.norm_toIntervalCk_le
@@ -781,8 +862,10 @@ def toIntervalCkL : IntervalCkHolderSpace k κ a b F →L[ℝ] IntervalCkSpace k
   LinearMap.mkContinuous
     { toFun := toIntervalCk, map_add' := toIntervalCk_add, map_smul' := toIntervalCk_smul }
     1 fun f ↦ by rw [one_mul]; exact f.norm_toIntervalCk_le
+
 @[simp] theorem toIntervalCkL_apply (f : IntervalCkHolderSpace k κ a b F) :
     toIntervalCkL f = f.toIntervalCk := rfl
+
 /-- `toIntervalCkL` has operator norm at most `1`. -/
 theorem norm_toIntervalCkL_le_one :
     ‖toIntervalCkL (k := k) (κ := κ) (a := a) (b := b) (F := F)‖ ≤ 1 :=
@@ -793,6 +876,7 @@ def topDerivHolderL : IntervalCkHolderSpace k κ a b F →L[ℝ] HolderSpace κ 
   LinearMap.mkContinuous
     { toFun := topDerivHolder, map_add' := topDerivHolder_add, map_smul' := topDerivHolder_smul }
     1 fun f ↦ by rw [one_mul]; exact f.norm_topDerivHolder_le
+
 @[simp] theorem topDerivHolderL_apply (f : IntervalCkHolderSpace k κ a b F) :
     topDerivHolderL f = f.topDerivHolder := rfl
 
@@ -800,8 +884,10 @@ def topDerivHolderL : IntervalCkHolderSpace k κ a b F →L[ℝ] HolderSpace κ 
 `IntervalCkHolderSpace k κ a b F`. -/
 def evalCLM (x : Set.Icc a b) : IntervalCkHolderSpace k κ a b F →L[ℝ] F :=
   (IntervalCkSpace.evalCLM x).comp toIntervalCkL
+
 @[simp] theorem evalCLM_apply (x : Set.Icc a b) (f : IntervalCkHolderSpace k κ a b F) :
     evalCLM x f = f x := rfl
+
 /-- Point evaluation on `IntervalCkHolderSpace` has operator norm at most `1`. -/
 theorem norm_evalCLM_le_one (x : Set.Icc a b) :
     ‖evalCLM (k := k) (κ := κ) (a := a) (b := b) (F := F) x‖ ≤ 1 :=
@@ -885,6 +971,7 @@ def ofContDiffOnSucc (g : ℝ → F) (hg : ContDiffOn ℝ (k + 1) g (Set.Icc a b
 
 @[simp] theorem ofContDiffOnSucc_apply (g : ℝ → F) (hg : ContDiffOn ℝ (k + 1) g (Set.Icc a b))
     (hκ : κ ≤ 1) (x : Set.Icc a b) : ofContDiffOnSucc g hg hκ x = g x.1 := rfl
+
 @[simp] theorem toIntervalCk_ofContDiffOnSucc (g : ℝ → F)
     (hg : ContDiffOn ℝ (k + 1) g (Set.Icc a b)) (hκ : κ ≤ 1) :
     (ofContDiffOnSucc g hg hκ).toIntervalCk =

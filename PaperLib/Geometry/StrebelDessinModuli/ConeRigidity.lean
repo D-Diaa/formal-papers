@@ -57,9 +57,12 @@ with `‖a‖² + ‖b‖² = 1`. -/
     rw [det_su2Mat, hab]; norm_num)
 
 @[simp] lemma su2GL_00 (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : (su2GL a b hab) 0 0 = a := by rfl
+
 @[simp] lemma su2GL_01 (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : (su2GL a b hab) 0 1 = b := by rfl
+
 @[simp] lemma su2GL_10 (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
     (su2GL a b hab) 1 0 = -star b := by rfl
+
 @[simp] lemma su2GL_11 (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
     (su2GL a b hab) 1 1 = star a := by rfl
 
@@ -76,8 +79,11 @@ lemma det_su2GL (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
   su2GL 0 I (by simp)
 
 @[simp] lemma su2InvGL_00 : su2InvGL 0 0 = 0 := by rfl
+
 @[simp] lemma su2InvGL_01 : su2InvGL 0 1 = I := by rfl
+
 @[simp] lemma su2InvGL_10 : su2InvGL 1 0 = I := by simp [su2InvGL]
+
 @[simp] lemma su2InvGL_11 : su2InvGL 1 1 = 0 := by simp [su2InvGL]
 
 lemma isSU2_su2GL (a b : ℂ) (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : IsSU2 (su2GL a b hab) :=

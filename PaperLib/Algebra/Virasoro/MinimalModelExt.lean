@@ -136,9 +136,11 @@ variable {k : ℕ}
 @[simp] theorem mk_l (l : ℕ) (q s : ℤ) (hl : l ≤ k) (hp : Even ((l : ℤ) + q + s)) :
     ({ l := l, q := q, s := s, l_le := hl, parity := hp } : N2MinimalModelLabel k).l = l := by
   rfl
+
 @[simp] theorem mk_q (l : ℕ) (q s : ℤ) (hl : l ≤ k) (hp : Even ((l : ℤ) + q + s)) :
     ({ l := l, q := q, s := s, l_le := hl, parity := hp } : N2MinimalModelLabel k).q = q := by
   rfl
+
 @[simp] theorem mk_s (l : ℕ) (q s : ℤ) (hl : l ≤ k) (hp : Even ((l : ℤ) + q + s)) :
     ({ l := l, q := q, s := s, l_le := hl, parity := hp } : N2MinimalModelLabel k).s = s := by
   rfl
@@ -243,7 +245,9 @@ def chiral (k l : ℕ) (hl : l ≤ k) : N2MinimalModelLabel k where
   l := l; q := (l : ℤ); s := 0; l_le := hl; parity := ⟨(l : ℤ), by ring⟩
 
 @[simp, grind =] theorem chiral_l (k l : ℕ) (hl : l ≤ k) : (chiral k l hl).l = l := by rfl
+
 @[simp, grind =] theorem chiral_q (k l : ℕ) (hl : l ≤ k) : (chiral k l hl).q = l := by rfl
+
 @[simp, grind =] theorem chiral_s (k l : ℕ) (hl : l ≤ k) : (chiral k l hl).s = 0 := by rfl
 
 /-- Every chiral primary `(l, l, 0)` lies in the Neveu–Schwarz sector. -/
@@ -273,8 +277,10 @@ def antiChiral (k l : ℕ) (hl : l ≤ k) : N2MinimalModelLabel k where
 
 @[simp, grind =] theorem antiChiral_l (k l : ℕ) (hl : l ≤ k) :
     (antiChiral k l hl).l = l := by rfl
+
 @[simp, grind =] theorem antiChiral_q (k l : ℕ) (hl : l ≤ k) :
     (antiChiral k l hl).q = -(l : ℤ) := by rfl
+
 @[simp, grind =] theorem antiChiral_s (k l : ℕ) (hl : l ≤ k) :
     (antiChiral k l hl).s = 0 := by rfl
 
@@ -397,12 +403,16 @@ def spectralFlow (x : N2MinimalModelLabel k) (m : ℤ) : N2MinimalModelLabel k w
 
 @[simp, grind =] theorem spectralFlow_l (x : N2MinimalModelLabel k) (m : ℤ) :
     (x.spectralFlow m).l = x.l := by rfl
+
 @[simp, grind =] theorem spectralFlow_q (x : N2MinimalModelLabel k) (m : ℤ) :
     (x.spectralFlow m).q = x.q + m := by rfl
+
 @[simp, grind =] theorem spectralFlow_s (x : N2MinimalModelLabel k) (m : ℤ) :
     (x.spectralFlow m).s = x.s + m := by rfl
+
 @[simp, grind =] theorem spectralFlow_zero (x : N2MinimalModelLabel k) :
     x.spectralFlow 0 = x := by ext <;> simp
+
 @[simp, grind =] theorem spectralFlow_spectralFlow (x : N2MinimalModelLabel k) (m n : ℤ) :
     (x.spectralFlow m).spectralFlow n = x.spectralFlow (m + n) := by ext <;> simp [add_assoc]
 
@@ -431,7 +441,9 @@ def ramondGroundPos (k : ℕ) : N2MinimalModelLabel k :=
   (chiral k 0 (Nat.zero_le k)).spectralFlow 1
 
 @[simp, grind =] theorem ramondGroundPos_l (k : ℕ) : (ramondGroundPos k).l = 0 := by rfl
+
 @[simp, grind =] theorem ramondGroundPos_q (k : ℕ) : (ramondGroundPos k).q = 1 := by rfl
+
 @[simp, grind =] theorem ramondGroundPos_s (k : ℕ) : (ramondGroundPos k).s = 1 := by rfl
 
 /-- The negative-shift Ramond ground state `(0, -1, -1)` obtained by spectral flow of
@@ -440,7 +452,9 @@ def ramondGroundNeg (k : ℕ) : N2MinimalModelLabel k :=
   (antiChiral k 0 (Nat.zero_le k)).spectralFlow (-1)
 
 @[simp, grind =] theorem ramondGroundNeg_l (k : ℕ) : (ramondGroundNeg k).l = 0 := by rfl
+
 @[simp, grind =] theorem ramondGroundNeg_q (k : ℕ) : (ramondGroundNeg k).q = -1 := by rfl
+
 @[simp, grind =] theorem ramondGroundNeg_s (k : ℕ) : (ramondGroundNeg k).s = -1 := by rfl
 
 /-- `ramondGroundPos k` lies in the Ramond sector. -/
@@ -570,8 +584,10 @@ def fieldIdent (x : N2MinimalModelLabel k) : N2MinimalModelLabel k where
 
 @[simp, grind =] theorem fieldIdent_l (x : N2MinimalModelLabel k) :
     x.fieldIdent.l = k - x.l := by rfl
+
 @[simp, grind =] theorem fieldIdent_q (x : N2MinimalModelLabel k) :
     x.fieldIdent.q = x.q + ((k : ℤ) + 2) := by rfl
+
 @[simp, grind =] theorem fieldIdent_s (x : N2MinimalModelLabel k) :
     x.fieldIdent.s = x.s + 2 := by rfl
 
@@ -653,8 +669,11 @@ def conj (x : N2MinimalModelLabel k) : N2MinimalModelLabel k where
     rw [heq]; exact h2.sub x.parity
 
 @[simp, grind =] theorem conj_l (x : N2MinimalModelLabel k) : x.conj.l = x.l := by rfl
+
 @[simp, grind =] theorem conj_q (x : N2MinimalModelLabel k) : x.conj.q = -x.q := by rfl
+
 @[simp, grind =] theorem conj_s (x : N2MinimalModelLabel k) : x.conj.s = -x.s := by rfl
+
 @[simp, grind =] theorem conj_conj (x : N2MinimalModelLabel k) : x.conj.conj = x := by
   ext <;> simp
 
@@ -680,12 +699,16 @@ theorem inFundamentalRange_conj (x : N2MinimalModelLabel k) :
 
 @[simp, grind =] theorem conj_chiral (k l : ℕ) (hl : l ≤ k) :
     (chiral k l hl).conj = antiChiral k l hl := by ext <;> simp
+
 @[simp, grind =] theorem conj_antiChiral (k l : ℕ) (hl : l ≤ k) :
     (antiChiral k l hl).conj = chiral k l hl := by ext <;> simp
+
 @[simp, grind =] theorem conj_ramondGroundPos (k : ℕ) :
     (ramondGroundPos k).conj = ramondGroundNeg k := by ext <;> simp
+
 @[simp, grind =] theorem conj_ramondGroundNeg (k : ℕ) :
     (ramondGroundNeg k).conj = ramondGroundPos k := by ext <;> simp
+
 @[simp, grind =] theorem conj_spectralFlow (x : N2MinimalModelLabel k) (m : ℤ) :
     (x.spectralFlow m).conj = x.conj.spectralFlow (-m) := by ext <;> simp [add_comm]
 

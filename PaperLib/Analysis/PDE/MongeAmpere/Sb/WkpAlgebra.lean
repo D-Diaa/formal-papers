@@ -13,18 +13,17 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Normed.Lp.lpSpace
 
 /-!
-# Order-4 Derivative Symmetry and `Dir2Seq` Algebraic Closure
+# Multilinear Basis Norm Bounds and Order-4 Derivative Symmetry
 
-This module provides the Sobolev-sequence algebraic closure tools for recovering local `W^{4,s}`
-bounds and Cauchy convergence along a sequence `(u_seq k)` via the Schur-complement identity:
+This module provides elementary multilinear operator-norm bounds and order-4 Schwarz symmetry
+lemmas on Euclidean space:
 
-1. **Basis norm bounds**: `norm_cmm2_le_sum_basis`, `norm_cmm4_le_sum_basis`.
-2. **Order-4 Schwarz symmetry**: `iteratedFDeriv_four_eq_two_two`, adjacent transpositions
-   (`swap01`, `swap12`, `swap23`), and `iteratedFDeriv_four_split_basis` reducing every 4th-order
-   coordinate partial to either two final nonzero indices or at most one initial nonzero index.
-3. **`Dir2Seq` algebraic closure**: uniform `C¹` + directional `W^{2,s}` bounds and Cauchy
-   convergence along a subsequence `σ`, closed under `const`, `add`, `sub`, `neg`, `smul`, `sum`,
-   `mul`, `finset_prod`, `matrixDet`, `matrixAdjugate`, `inv`, `div`, and `of_w2s_c1`.
+1. **Multilinear basis norm bounds**: standard basis vectors `eBasis` and the `ℓ¹` basis-entry
+   operator-norm bounds `norm_cmm2_le_sum_basis` and `norm_cmm4_le_sum_basis`.
+2. **Order-4 Schwarz symmetry and index splitting**: `iteratedFDeriv_four_eq_two_two`,
+   `iteratedFDeriv_four_eq_two_iterated`, and `iteratedFDeriv_four_split_basis`, which reorders
+   every 4th-order coordinate partial on an open `C⁴` set so that either the last two indices are
+   nonzero or the last three indices are `0`.
 -/
 
 public section

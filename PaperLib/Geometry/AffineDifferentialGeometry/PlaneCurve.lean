@@ -126,12 +126,15 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- The *affine Wronskian* $W_\omega(\gamma)(t) := \omega(\gamma'(t), \gamma''(t))$ at $t$. -/
 noncomputable def affineWronskian (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) : ℝ :=
   ω ![deriv γ t, deriv (deriv γ) t]
+
 /-- Definitional equality for `Affine.affineWronskian`. -/
 lemma affineWronskian_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) :
     affineWronskian ω γ = fun t ↦ ω ![deriv γ t, deriv (deriv γ) t] := by rfl
+
 /-- Pointwise evaluation of `Affine.affineWronskian` at parameter `t`. -/
 @[grind =] lemma affineWronskian_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) :
     affineWronskian ω γ t = ω ![deriv γ t, deriv (deriv γ) t] := by rfl
+
 /-- A constant curve has vanishing affine Wronskian everywhere. -/
 @[simp] lemma affineWronskian_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (t : ℝ) :
     affineWronskian ω (fun _ ↦ c) t = 0 := by
@@ -143,15 +146,19 @@ lemma affineWronskian_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) :
 $W_\omega(\gamma)(t) \neq 0$. -/
 def IsNonInflectionalAt (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) : Prop :=
   ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t ≠ 0
+
 /-- Definitional equality for `Affine.IsNonInflectionalAt`. -/
 lemma isNonInflectionalAt_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) :
     IsNonInflectionalAt ω γ t = (ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t ≠ 0) := by rfl
+
 /-- Characterization of `Affine.IsNonInflectionalAt` as $C^2$ regularity with nonzero Wronskian. -/
 @[simp, grind =] lemma isNonInflectionalAt_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {t : ℝ} :
     IsNonInflectionalAt ω γ t ↔ ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t ≠ 0 := by rfl
+
 /-- A non-inflectional curve at `t` is $C^2$ at `t`. -/
 lemma IsNonInflectionalAt.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {t : ℝ}
     (h : IsNonInflectionalAt ω γ t) : ContDiffAt ℝ 2 γ t := h.1
+
 /-- A non-inflectional curve at `t` has nonzero affine Wronskian at `t`. -/
 lemma IsNonInflectionalAt.affineWronskian_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {t : ℝ}
     (h : IsNonInflectionalAt ω γ t) : affineWronskian ω γ t ≠ 0 := h.2
@@ -159,19 +166,24 @@ lemma IsNonInflectionalAt.affineWronskian_ne_zero {ω : V [⋀^Fin 2]→ₗ[ℝ]
 /-- The *equiaffine speed* $\sigma_\omega(\gamma)(t) := \lvert W_\omega(\gamma)(t) \rvert^{1/3}$. -/
 noncomputable def equiaffineSpeed (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) : ℝ :=
   |affineWronskian ω γ t| ^ ((1 : ℝ) / 3)
+
 /-- Definitional equality for `Affine.equiaffineSpeed`. -/
 lemma equiaffineSpeed_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) :
     equiaffineSpeed ω γ = fun t ↦ |affineWronskian ω γ t| ^ ((1 : ℝ) / 3) := by rfl
+
 /-- Pointwise evaluation of `Affine.equiaffineSpeed` at parameter `t`. -/
 @[grind =] lemma equiaffineSpeed_apply (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) :
     equiaffineSpeed ω γ t = |affineWronskian ω γ t| ^ ((1 : ℝ) / 3) := by rfl
+
 /-- The equiaffine speed is everywhere nonnegative. -/
 lemma equiaffineSpeed_nonneg (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (t : ℝ) :
     0 ≤ equiaffineSpeed ω γ t := Real.rpow_nonneg (abs_nonneg _) _
+
 /-- A constant curve has zero equiaffine speed everywhere. -/
 @[simp] lemma equiaffineSpeed_const (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (c : V) (t : ℝ) :
     equiaffineSpeed ω (fun _ ↦ c) t = 0 := by
   rw [equiaffineSpeed_apply, affineWronskian_const, abs_zero, Real.zero_rpow (by positivity)]
+
 /-- At any non-inflectional point, the equiaffine speed is strictly positive. -/
 theorem IsNonInflectionalAt.equiaffineSpeed_pos {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {t : ℝ}
     (h : IsNonInflectionalAt ω γ t) : 0 < equiaffineSpeed ω γ t :=
@@ -190,12 +202,15 @@ private lemma continuousAt_equiaffineSpeed [FiniteDimensional ℝ V] (ω : V [�
 /-- The *equiaffine arc length* $L_\omega(\gamma; a, b) := \int_{[a, b]} \sigma_\omega(\gamma)$. -/
 noncomputable def equiaffineArcLength (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (a b : ℝ) : ℝ :=
   ∫ t in Icc a b, equiaffineSpeed ω γ t
+
 /-- Definitional equality for `Affine.equiaffineArcLength`. -/
 lemma equiaffineArcLength_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (a b : ℝ) :
     equiaffineArcLength ω γ a b = ∫ t in Icc a b, equiaffineSpeed ω γ t := by rfl
+
 /-- The equiaffine arc length on any interval `[a, b]` is nonnegative. -/
 lemma equiaffineArcLength_nonneg (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (a b : ℝ) :
     0 ≤ equiaffineArcLength ω γ a b := integral_nonneg fun t ↦ equiaffineSpeed_nonneg ω γ t
+
 /-- In finite dimension, `Affine.equiaffineSpeed` is integrable on $[a, b]$ for $C^2$ curves. -/
 theorem integrableOn_equiaffineSpeed_Icc [FiniteDimensional ℝ V] (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ)
     {γ : ℝ → V} {a b : ℝ} (hγ : ∀ t ∈ Icc a b, ContDiffAt ℝ 2 γ t) :
@@ -207,33 +222,41 @@ theorem integrableOn_equiaffineSpeed_Icc [FiniteDimensional ℝ V] (ω : V [⋀^
 $\gamma$ is $C^2$ and $W_\omega(\gamma) = 1$ at every point of $s$. -/
 def IsEquiaffineArcLengthOn (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t = 1
+
 /-- Definitional equality for `Affine.IsEquiaffineArcLengthOn`. -/
 lemma isEquiaffineArcLengthOn_def (ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ) (γ : ℝ → V) (s : Set ℝ) :
     IsEquiaffineArcLengthOn ω γ s =
       (∀ t ∈ s, ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t = 1) := by rfl
+
 /-- Pointwise characterization of `Affine.IsEquiaffineArcLengthOn`. -/
 @[simp, grind =] lemma isEquiaffineArcLengthOn_iff {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
     {s : Set ℝ} : IsEquiaffineArcLengthOn ω γ s ↔
       ∀ t ∈ s, ContDiffAt ℝ 2 γ t ∧ affineWronskian ω γ t = 1 := by rfl
+
 /-- A curve parametrized by equiaffine arc length on `s` is $C^2$ at every `t ∈ s`. -/
 lemma IsEquiaffineArcLengthOn.contDiffAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {s : Set ℝ}
     (h : IsEquiaffineArcLengthOn ω γ s) {t : ℝ} (ht : t ∈ s) : ContDiffAt ℝ 2 γ t := (h t ht).1
+
 /-- A curve parametrized by equiaffine arc length on `s` has unit affine Wronskian on `s`. -/
 lemma IsEquiaffineArcLengthOn.affineWronskian_eq_one {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
     {s : Set ℝ} (h : IsEquiaffineArcLengthOn ω γ s) {t : ℝ} (ht : t ∈ s) :
     affineWronskian ω γ t = 1 := (h t ht).2
+
 /-- Equiaffine arc-length parametrization restricts to any subset `s' ⊆ s`. -/
 lemma IsEquiaffineArcLengthOn.mono {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V} {s s' : Set ℝ}
     (h : IsEquiaffineArcLengthOn ω γ s) (hss' : s' ⊆ s) : IsEquiaffineArcLengthOn ω γ s' :=
   fun t ht ↦ h t (hss' ht)
+
 /-- Every point of an equiaffine arc-length parametrization is non-inflectional. -/
 lemma IsEquiaffineArcLengthOn.isNonInflectionalAt {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
     {s : Set ℝ} (h : IsEquiaffineArcLengthOn ω γ s) {t : ℝ} (ht : t ∈ s) :
     IsNonInflectionalAt ω γ t := ⟨(h t ht).1, by rw [(h t ht).2]; exact one_ne_zero⟩
+
 /-- Along an equiaffine arc-length parametrization on `s`, the equiaffine speed equals `1`. -/
 lemma IsEquiaffineArcLengthOn.equiaffineSpeed_eq_one {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
     {s : Set ℝ} (h : IsEquiaffineArcLengthOn ω γ s) {t : ℝ} (ht : t ∈ s) :
     equiaffineSpeed ω γ t = 1 := by rw [equiaffineSpeed_apply, (h t ht).2, abs_one, Real.one_rpow]
+
 /-- Along an equiaffine-arc-length curve on $[a, b]$ ($a \le b$), $L_\omega(\gamma; a, b) = b - a$.
 -/
 theorem IsEquiaffineArcLengthOn.equiaffineArcLength_eq_sub {ω : V [⋀^Fin 2]→ₗ[ℝ] ℝ} {γ : ℝ → V}
@@ -245,8 +268,10 @@ theorem IsEquiaffineArcLengthOn.equiaffineArcLength_eq_sub {ω : V [⋀^Fin 2]�
 /-- The *canonical planar volume form* $\det_{\mathbb{R}^2}(u, v) = u_0 v_1 - u_1 v_0$. -/
 noncomputable def planarDetForm : EuclideanSpace ℝ (Fin 2) [⋀^Fin 2]→ₗ[ℝ] ℝ :=
   (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.det
+
 /-- Definitional equality for `Affine.planarDetForm`. -/
 lemma planarDetForm_def : planarDetForm = (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.det := by rfl
+
 /-- Explicit coordinate formula $\det_{\mathbb{R}^2}(u, v) = u_0 v_1 - u_1 v_0$. -/
 @[simp, grind =] theorem planarDetForm_apply (u v : EuclideanSpace ℝ (Fin 2)) :
     planarDetForm ![u, v] = u 0 * v 1 - u 1 * v 0 := by

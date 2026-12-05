@@ -295,39 +295,50 @@ theorem isAdmissible_iff (T : FilterExecutionTrace) :
 /-- Parameter admissibility of an admissible execution trace. -/
 theorem IsAdmissible.params_isAdmissible {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     T.P.IsAdmissible := h.1
+
 /-- Positivity of `θMax` for an admissible execution trace. -/
 theorem IsAdmissible.θMax_pos {T : FilterExecutionTrace} (h : T.IsAdmissible) : 0 < T.θMax := h.2.1
+
 /-- Positivity of `αMax` for an admissible execution trace. -/
 theorem IsAdmissible.αMax_pos {T : FilterExecutionTrace} (h : T.IsAdmissible) : 0 < T.αMax :=
   h.2.2.1
+
 /-- Upper cap `αMax ≤ 1` for an admissible execution trace. -/
 theorem IsAdmissible.αMax_le_one {T : FilterExecutionTrace} (h : T.IsAdmissible) : T.αMax ≤ 1 :=
   h.2.2.2.1
+
 /-- Nonnegativity of constraint violations along an admissible execution trace. -/
 theorem IsAdmissible.θ_nonneg {T : FilterExecutionTrace} (h : T.IsAdmissible) : ∀ k, 0 ≤ T.θ k :=
   h.2.2.2.2.1
+
 /-- Non-termination `(θ_k, χ_k) ≠ (0, 0)` along an admissible execution trace. -/
 theorem IsAdmissible.non_terminating {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k, ¬ (T.θ k = 0 ∧ T.χ k = 0) := h.2.2.2.2.2.1
+
 /-- Inclusion `ℛinc ⊆ ℛ` of restoration index sets for an admissible execution trace. -/
 theorem IsAdmissible.ℛinc_subset {T : FilterExecutionTrace} (h : T.IsAdmissible) : T.ℛinc ⊆ T.ℛ :=
   h.2.2.2.2.2.2.1
+
 /-- Initial filter identity `F 0 = initialFilter θMax` for an admissible execution trace. -/
 theorem IsAdmissible.filter_zero {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     T.F 0 = initialFilter T.θMax := h.2.2.2.2.2.2.2.1
+
 /-- Filter acceptability of every iterate along an admissible execution trace. -/
 theorem IsAdmissible.iterate_acceptable {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k, IsFilterAcceptable (T.F k) (T.θ k) (T.f k) := h.2.2.2.2.2.2.2.2.1
+
 /-- Filter evolution equation along an admissible execution trace. -/
 theorem IsAdmissible.filter_succ {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k, T.F (k + 1) =
       if k ∈ T.augmentSet then augmentFilter T.P (T.F k) (T.θ k) (T.f k) else T.F k :=
   h.2.2.2.2.2.2.2.2.2.1
+
 /-- Backtracking step-size bounds outside `ℛinc` for an admissible execution trace. -/
 theorem IsAdmissible.backtracking {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k ∉ T.ℛinc, (T.αMax ≤ T.αTrial k 0 ∧ T.αTrial k 0 ≤ 1) ∧
       ∀ l < T.lMax k, T.P.τ₁ * T.αTrial k l ≤ T.αTrial k (l + 1) ∧
         T.αTrial k (l + 1) ≤ T.P.τ₂ * T.αTrial k l := h.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Rejection conditions on prior trial steps `l < lMax k` outside `ℛinc`. -/
 theorem IsAdmissible.rejected_step {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k ∉ T.ℛinc, ∀ l < T.lMax k, filterMinStep T.P (T.θ k) (T.d k) ≤ T.αTrial k l ∧
@@ -339,6 +350,7 @@ theorem IsAdmissible.rejected_step {T : FilterExecutionTrace} (h : T.IsAdmissibl
           (¬ SatisfiesSwitching T.P (T.θ k) (T.αTrial k l) (T.linearModel k (T.αTrial k l)) ∧
             ¬ IsFilterSufficientDecrease T.P (T.θ k) (T.f k) (T.θTrial k (T.αTrial k l))
               (T.fTrial k (T.αTrial k l)))) := h.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Regular step acceptance conditions outside `ℛ` for an admissible execution trace. -/
 theorem IsAdmissible.regular_step {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k ∉ T.ℛ, filterMinStep T.P (T.θ k) (T.d k) ≤ T.acceptedStep k ∧
@@ -350,6 +362,7 @@ theorem IsAdmissible.regular_step {T : FilterExecutionTrace} (h : T.IsAdmissible
         (¬ SatisfiesSwitching T.P (T.θ k) (T.acceptedStep k) (T.linearModel k (T.acceptedStep k)) ∧
           IsFilterSufficientDecrease T.P (T.θ k) (T.f k) (T.θ (k + 1)) (T.f (k + 1)))) :=
   h.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 /-- Feasibility restoration transition conditions on `ℛ` for an admissible execution trace. -/
 theorem IsAdmissible.restoration_step {T : FilterExecutionTrace} (h : T.IsAdmissible) :
     ∀ k ∈ T.ℛ, (k ∉ T.ℛinc → T.acceptedStep k < filterMinStep T.P (T.θ k) (T.d k)) ∧
@@ -436,18 +449,22 @@ theorem satisfiesGlobalRegularity_iff (T : FilterExecutionTrace) :
 /-- Objective lower bound along a globally regular trace. -/
 theorem SatisfiesGlobalRegularity.bddBelow {T : FilterExecutionTrace}
     (h : T.SatisfiesGlobalRegularity) : ∃ fMin, ∀ k, fMin ≤ T.f k := h.1
+
 /-- Conditional model-slope bound `-d_k ≤ Md` outside `ℛ` when `1 < sf`. -/
 theorem SatisfiesGlobalRegularity.slope_bound {T : FilterExecutionTrace}
     (h : T.SatisfiesGlobalRegularity) : 1 < T.P.sf → ∃ Md > 0, ∀ k ∉ T.ℛ, -T.d k ≤ Md := h.2.1
+
 /-- Incompatibility infeasibility margin on `ℛinc`. -/
 theorem SatisfiesGlobalRegularity.incompatibility_margin {T : FilterExecutionTrace}
     (h : T.SatisfiesGlobalRegularity) : ∃ θinc > 0, ∀ k ∈ T.ℛinc, θinc < T.θ k := h.2.2.1
+
 /-- Quadratic trial approximation bounds for `θTrial` and `fTrial` on `[0, αMax]`. -/
 theorem SatisfiesGlobalRegularity.quadratic_approx {T : FilterExecutionTrace}
     (h : T.SatisfiesGlobalRegularity) :
     ∃ Cθ > 0, ∃ Cf > 0, ∀ k ∉ T.ℛinc, ∀ α ∈ Set.Icc 0 T.αMax,
       |T.θTrial k α - (1 - α) * T.θ k| ≤ Cθ * α ^ 2 ∧
         |T.fTrial k α - T.f k - T.linearModel k α| ≤ Cf * α ^ 2 := h.2.2.2.1
+
 /-- Uniform directional descent away from criticality at small infeasibility. -/
 theorem SatisfiesGlobalRegularity.uniform_descent {T : FilterExecutionTrace}
     (h : T.SatisfiesGlobalRegularity) :

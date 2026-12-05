@@ -46,6 +46,7 @@ theorem clarkeSubdiff_max_zero_zero (ξ : ℝ →L[ℝ] ℝ) :
     rcases le_or_gt 0 x with hx | hx
     · rw [max_eq_left hx]; nlinarith
     · rw [max_eq_right hx.le]; nlinarith
+
 /-- At any `t > 0`, `ξ ∈ ∂_C(max · 0)(t)` if and only if `ξ 1 = 1`. -/
 theorem clarkeSubdiff_max_zero_of_pos {t : ℝ} (ht : 0 < t) (ξ : ℝ →L[ℝ] ℝ) :
     ξ ∈ VariationalAnalysis.clarkeSubdiff (fun x : ℝ ↦ max x 0) t ↔ ξ 1 = 1 := by
@@ -55,6 +56,7 @@ theorem clarkeSubdiff_max_zero_of_pos {t : ℝ} (ht : 0 < t) (ξ : ℝ →L[ℝ]
     rw [max_eq_left ht.le, max_self, zero_sub] at h0
     rw [max_eq_left ht.le, max_eq_left (by linarith : (0 : ℝ) ≤ 2 * t)] at h2; nlinarith
   · rw [max_eq_left ht.le, h1, mul_one, add_sub_cancel]; exact le_max_left x 0
+
 /-- At any `t < 0`, `ξ ∈ ∂_C(max · 0)(t)` if and only if `ξ 1 = 0`. -/
 theorem clarkeSubdiff_max_zero_of_neg {t : ℝ} (ht : t < 0) (ξ : ℝ →L[ℝ] ℝ) :
     ξ ∈ VariationalAnalysis.clarkeSubdiff (fun x : ℝ ↦ max x 0) t ↔ ξ 1 = 0 := by
@@ -73,6 +75,7 @@ def IsMaxZeroSmoothingWith (ψ : ℝ → ℝ → ℝ) (κ : ℝ) : Prop :=
     (∀ t : ℝ, ∀ s μ : ℕ → ℝ, Tendsto s atTop (𝓝 t) → (∀ k, 0 < μ k) → Tendsto μ atTop (𝓝 0) →
       ∀ g : ℝ, MapClusterPt g atTop (fun k ↦ deriv (fun x ↦ ψ x (μ k)) (s k)) →
         g • ContinuousLinearMap.id ℝ ℝ ∈ VariationalAnalysis.clarkeSubdiff (fun x : ℝ ↦ max x 0) t)
+
 @[simp, grind =] theorem isMaxZeroSmoothingWith_iff {ψ : ℝ → ℝ → ℝ} {κ : ℝ} :
     IsMaxZeroSmoothingWith ψ κ ↔
       0 < κ ∧ (∀ μ > 0, ContDiff ℝ 1 (fun t ↦ ψ t μ)) ∧
@@ -81,12 +84,16 @@ def IsMaxZeroSmoothingWith (ψ : ℝ → ℝ → ℝ) (κ : ℝ) : Prop :=
           ∀ g : ℝ, MapClusterPt g atTop (fun k ↦ deriv (fun x ↦ ψ x (μ k)) (s k)) →
             g • ContinuousLinearMap.id ℝ ℝ ∈
               VariationalAnalysis.clarkeSubdiff (fun x : ℝ ↦ max x 0) t) := Iff.rfl
+
 /-- Existence of a positive constant `κ` making `ψ` a smoothing function of `t ↦ max t 0`. -/
 def IsMaxZeroSmoothing (ψ : ℝ → ℝ → ℝ) : Prop := ∃ κ, IsMaxZeroSmoothingWith ψ κ
+
 @[simp, grind =] theorem isMaxZeroSmoothing_iff {ψ : ℝ → ℝ → ℝ} :
     IsMaxZeroSmoothing ψ ↔ ∃ κ, IsMaxZeroSmoothingWith ψ κ := Iff.rfl
+
 theorem IsMaxZeroSmoothingWith.isMaxZeroSmoothing {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (h : IsMaxZeroSmoothingWith ψ κ) : IsMaxZeroSmoothing ψ := ⟨κ, h⟩
+
 private lemma hasDerivAt_if_le {f g f' g' : ℝ → ℝ} {a : ℝ} (hfg : f a = g a) (hd : f' a = g' a)
     (hf : ∀ x ≤ a, HasDerivAt f (f' x) x) (hg : ∀ x, a ≤ x → HasDerivAt g (g' x) x) (t : ℝ) :
     HasDerivAt (fun x ↦ if x ≤ a then f x else g x) (if t ≤ a then f' t else g' t) t := by
@@ -109,10 +116,12 @@ private lemma hasDerivAt_sq_sub (c x : ℝ) :
     HasDerivAt (fun r : ℝ ↦ (r - c) ^ 2) (2 * (x - c)) x := by
   have h := ((hasDerivAt_id' x).sub_const c).pow 2
   change HasDerivAt (fun r : ℝ ↦ (r - c) ^ 2) _ x at h; exact h.congr_deriv (by ring)
+
 private lemma contDiff_one_of_hasDerivAt {f f' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hc : Continuous f') : ContDiff ℝ 1 f :=
   contDiff_one_iff_deriv.mpr ⟨fun x ↦ (hf x).differentiableAt,
     by rwa [show deriv f = f' from funext fun x ↦ (hf x).deriv]⟩
+
 private lemma gradient_consistency_of_profile {ψ : ℝ → ℝ → ℝ}
     (hneg : ∀ {t : ℝ} {s μ : ℕ → ℝ}, t < 0 → Tendsto s atTop (𝓝 t) → (∀ k, 0 < μ k) →
       Tendsto μ atTop (𝓝 0) → Tendsto (fun k ↦ deriv (fun x ↦ ψ x (μ k)) (s k)) atTop (𝓝 0))
@@ -134,6 +143,7 @@ private lemma gradient_consistency_of_profile {ψ : ℝ → ℝ → ℝ}
   · rw [clarkeSubdiff_max_zero_of_neg ht]; simpa using hcl (hneg ht hs hμ_pos hμ_lim) hg
   · rw [clarkeSubdiff_max_zero_zero]; simpa using hzero hs hμ_pos hμ_lim g hg
   · rw [clarkeSubdiff_max_zero_of_pos ht]; simpa using hcl (hpos ht hs hμ_pos hμ_lim) hg
+
 private lemma tendsto_exp_neg_div_zero {s μ : ℕ → ℝ} {t : ℝ} (ht : 0 < t)
     (hs : Tendsto s atTop (𝓝 t)) (hμ_pos : ∀ k, 0 < μ k) (hμ_lim : Tendsto μ atTop (𝓝 0)) :
     Tendsto (fun k ↦ Real.exp (-s k / μ k)) atTop (𝓝 0) := by
@@ -154,9 +164,11 @@ private lemma tendsto_exp_neg_div_zero {s μ : ℕ → ℝ} {t : ℝ} (ht : 0 < 
 
 /-- Log-exponential smoothing kernel `ψ₁(t, μ) = t + μ * Real.log (1 + Real.exp (-t / μ))`. -/
 noncomputable def logExpMaxZeroSmoothing (t μ : ℝ) : ℝ := t + μ * Real.log (1 + Real.exp (-t / μ))
+
 /-- Definitional unfolding of `logExpMaxZeroSmoothing`. -/
 theorem logExpMaxZeroSmoothing_def (t μ : ℝ) :
     logExpMaxZeroSmoothing t μ = t + μ * Real.log (1 + Real.exp (-t / μ)) := rfl
+
 /-- Exact derivative of `logExpMaxZeroSmoothing · μ`: `1 / (1 + Real.exp (-t / μ))`. -/
 theorem hasDerivAt_logExpMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     HasDerivAt (fun x ↦ logExpMaxZeroSmoothing x μ) (1 / (1 + Real.exp (-t / μ))) t := by
@@ -170,11 +182,13 @@ theorem hasDerivAt_logExpMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
   refine hall.congr_deriv ?_
   have hμne : μ ≠ 0 := hμ.ne'; have hden : 1 + Real.exp (-t / μ) ≠ 0 := by positivity
   field_simp; ring
+
 /-- The derivative of `logExpMaxZeroSmoothing · μ` lies in `[0, 1]` for all `μ > 0` and `t`. -/
 theorem deriv_logExpMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     deriv (fun x ↦ logExpMaxZeroSmoothing x μ) t ∈ Icc (0 : ℝ) 1 := by
   rw [(hasDerivAt_logExpMaxZeroSmoothing hμ t).deriv]
   exact ⟨by positivity, div_le_one_of_le₀ (by linarith [Real.exp_pos (-t / μ)]) (by positivity)⟩
+
 /-- Uniform `Real.log 2 * μ` error bound for `logExpMaxZeroSmoothing`. -/
 theorem abs_logExpMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     |logExpMaxZeroSmoothing t μ - max t 0| ≤ Real.log 2 * μ := by
@@ -192,6 +206,7 @@ theorem abs_logExpMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ
     rw [Real.log_mul (Real.exp_pos _).ne' (by positivity), Real.log_exp, mul_add,
       mul_div_cancel₀ t hμ.ne'] at hlog
     rw [hlog]; exact hbd (t / μ) (div_nonpos_of_nonpos_of_nonneg ht.le hμ.le)
+
 /-- `logExpMaxZeroSmoothing` is a smoothing function of `max(t, 0)` with constant `Real.log 2`. -/
 theorem isMaxZeroSmoothingWith_logExpMaxZeroSmoothing :
     IsMaxZeroSmoothingWith logExpMaxZeroSmoothing (Real.log 2) := by
@@ -225,9 +240,11 @@ theorem isMaxZeroSmoothingWith_logExpMaxZeroSmoothing :
 
 /-- Chen–Harker–Kanzow–Smale smoothing kernel `ψ₂(t, μ) = (t + √(t² + 4μ²)) / 2`. -/
 noncomputable def chksMaxZeroSmoothing (t μ : ℝ) : ℝ := (t + √(t ^ 2 + 4 * μ ^ 2)) / 2
+
 /-- Definitional unfolding of `chksMaxZeroSmoothing`. -/
 theorem chksMaxZeroSmoothing_def (t μ : ℝ) :
     chksMaxZeroSmoothing t μ = (t + √(t ^ 2 + 4 * μ ^ 2)) / 2 := rfl
+
 /-- Exact derivative of `chksMaxZeroSmoothing · μ`: `(1 + t / √(t² + 4μ²)) / 2`. -/
 theorem hasDerivAt_chksMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     HasDerivAt (fun x ↦ chksMaxZeroSmoothing x μ) ((1 + t / √(t ^ 2 + 4 * μ ^ 2)) / 2) t := by
@@ -237,6 +254,7 @@ theorem hasDerivAt_chksMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
   change HasDerivAt (fun x ↦ chksMaxZeroSmoothing x μ) _ t at hall
   refine hall.congr_deriv ?_
   have hsr : √(t ^ 2 + 4 * μ ^ 2) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'; field_simp
+
 /-- The derivative of `chksMaxZeroSmoothing · μ` lies in `[0, 1]` for all `μ > 0` and `t`. -/
 theorem deriv_chksMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     deriv (fun x ↦ chksMaxZeroSmoothing x μ) t ∈ Icc (0 : ℝ) 1 := by
@@ -246,6 +264,7 @@ theorem deriv_chksMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     rw [abs_div, abs_of_pos hsr, div_le_one hsr, ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt (by nlinarith)
   rcases abs_le.mp hq with ⟨hlo, hhi⟩; exact ⟨by linarith, by linarith⟩
+
 /-- Uniform `1 * μ` error bound for `chksMaxZeroSmoothing`. -/
 theorem abs_chksMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     |chksMaxZeroSmoothing t μ - max t 0| ≤ 1 * μ := by
@@ -260,6 +279,7 @@ theorem abs_chksMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) 
   have hle : √(t ^ 2 + 4 * μ ^ 2) ≤ |t| + 2 * μ :=
     Real.sqrt_le_iff.mpr ⟨by positivity, by rw [add_sq, sq_abs]; nlinarith [abs_nonneg t]⟩
   rw [abs_of_nonneg (by linarith)]; linarith
+
 /-- `chksMaxZeroSmoothing` is a smoothing function of `max(t, 0)` with constant `1`. -/
 theorem isMaxZeroSmoothingWith_chksMaxZeroSmoothing :
     IsMaxZeroSmoothingWith chksMaxZeroSmoothing 1 := by
@@ -294,9 +314,11 @@ theorem isMaxZeroSmoothingWith_chksMaxZeroSmoothing :
 /-- Huber piecewise quadratic smoothing kernel of `t ↦ max t 0`. -/
 noncomputable def huberMaxZeroSmoothing (t μ : ℝ) : ℝ :=
   if |t| > μ then max 0 t else (t + μ) ^ 2 / (4 * μ)
+
 /-- Definitional unfolding of `huberMaxZeroSmoothing`. -/
 theorem huberMaxZeroSmoothing_def (t μ : ℝ) :
     huberMaxZeroSmoothing t μ = if |t| > μ then max 0 t else (t + μ) ^ 2 / (4 * μ) := rfl
+
 /-- Exact derivative of `huberMaxZeroSmoothing · μ`. -/
 theorem hasDerivAt_huberMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     HasDerivAt (fun x ↦ huberMaxZeroSmoothing x μ)
@@ -321,6 +343,7 @@ theorem hasDerivAt_huberMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
   exact hasDerivAt_if_le (by rw [ite_eq_left (by linarith)]; ring)
     (by rw [ite_eq_left (by linarith)]; ring)
     (fun x _ ↦ hasDerivAt_const x (0 : ℝ)) (fun x _ ↦ hright x) t
+
 /-- The derivative of `huberMaxZeroSmoothing · μ` lies in `[0, 1]` for all `μ > 0` and `t`. -/
 theorem deriv_huberMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     deriv (fun x ↦ huberMaxZeroSmoothing x μ) t ∈ Icc (0 : ℝ) 1 := by
@@ -328,6 +351,7 @@ theorem deriv_huberMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) 
   · exact ⟨le_rfl, zero_le_one⟩
   · exact ⟨div_nonneg (by linarith) (by positivity), (div_le_one (by positivity)).mpr (by linarith)⟩
   · exact ⟨zero_le_one, le_rfl⟩
+
 /-- Uniform `(1 / 4) * μ` error bound for `huberMaxZeroSmoothing`. -/
 theorem abs_huberMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     |huberMaxZeroSmoothing t μ - max t 0| ≤ (1 / 4 : ℝ) * μ := by
@@ -342,6 +366,7 @@ theorem abs_huberMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ)
     · rw [max_eq_right ht.le, sub_zero,
         abs_of_nonneg (div_nonneg (sq_nonneg _) (by positivity)), div_le_iff₀ (by positivity)]
       nlinarith
+
 /-- `huberMaxZeroSmoothing` is a smoothing function of `max(t, 0)` with constant `1 / 4`. -/
 theorem isMaxZeroSmoothingWith_huberMaxZeroSmoothing :
     IsMaxZeroSmoothingWith huberMaxZeroSmoothing (1 / 4) := by
@@ -370,10 +395,12 @@ theorem isMaxZeroSmoothingWith_huberMaxZeroSmoothing :
 /-- Double-exponential smoothing kernel of `t ↦ max t 0`. -/
 noncomputable def doubleExpMaxZeroSmoothing (t μ : ℝ) : ℝ :=
   if 0 < t then t + (μ / 2) * Real.exp (-t / μ) else (μ / 2) * Real.exp (t / μ)
+
 /-- Definitional unfolding of `doubleExpMaxZeroSmoothing`. -/
 theorem doubleExpMaxZeroSmoothing_def (t μ : ℝ) :
     doubleExpMaxZeroSmoothing t μ =
       if 0 < t then t + (μ / 2) * Real.exp (-t / μ) else (μ / 2) * Real.exp (t / μ) := rfl
+
 /-- Exact derivative of `doubleExpMaxZeroSmoothing · μ`. -/
 theorem hasDerivAt_doubleExpMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     HasDerivAt (fun x ↦ doubleExpMaxZeroSmoothing x μ)
@@ -398,6 +425,7 @@ theorem hasDerivAt_doubleExpMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ)
       if t ≤ 0 then Real.exp (t / μ) / 2 else 1 - Real.exp (-t / μ) / 2 by
       by_cases ht : 0 < t <;> simp [ht, not_le]]
   exact hasDerivAt_if_le (by simp) (by norm_num) (fun x _ ↦ hneg x) (fun x _ ↦ hpos x) t
+
 /-- The derivative of `doubleExpMaxZeroSmoothing · μ` lies in `[0, 1]` for all `μ > 0` and `t`. -/
 theorem deriv_doubleExpMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     deriv (fun x ↦ doubleExpMaxZeroSmoothing x μ) t ∈ Icc (0 : ℝ) 1 := by
@@ -406,6 +434,7 @@ theorem deriv_doubleExpMaxZeroSmoothing_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : �
     exact ⟨by linarith [Real.exp_pos (-t / μ)], by linarith [Real.exp_pos (-t / μ)]⟩
   · have := Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (not_lt.mp ht) hμ.le)
     exact ⟨by linarith [Real.exp_pos (t / μ)], by linarith [Real.exp_pos (t / μ)]⟩
+
 /-- Uniform `(1 / 2) * μ` error bound for `doubleExpMaxZeroSmoothing`. -/
 theorem abs_doubleExpMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     |doubleExpMaxZeroSmoothing t μ - max t 0| ≤ (1 / 2 : ℝ) * μ := by
@@ -418,6 +447,7 @@ theorem abs_doubleExpMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 <
       abs_of_nonneg (mul_nonneg (by positivity) (Real.exp_pos _).le)]
     have := Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (not_lt.mp ht) hμ.le)
     nlinarith
+
 /-- `doubleExpMaxZeroSmoothing` is a smoothing function of `max(t, 0)` with constant `1 / 2`. -/
 theorem isMaxZeroSmoothingWith_doubleExpMaxZeroSmoothing :
     IsMaxZeroSmoothingWith doubleExpMaxZeroSmoothing (1 / 2) := by
@@ -456,25 +486,30 @@ noncomputable def splineMaxZeroSmoothing (t μ : ℝ) : ℝ :=
   if t ≤ 0 then 0 else if t ≤ μ then t ^ 2 / (2 * μ)
   else if t ≤ μ + √μ then (t - μ) ^ 2 / 4 + t - μ / 2
   else if t ≤ μ + 2 * √μ then -(t - μ - 2 * √μ) ^ 2 / 4 + t else t
+
 /-- Definitional unfolding of `splineMaxZeroSmoothing`. -/
 theorem splineMaxZeroSmoothing_def (t μ : ℝ) :
     splineMaxZeroSmoothing t μ =
       if t ≤ 0 then 0 else if t ≤ μ then t ^ 2 / (2 * μ)
       else if t ≤ μ + √μ then (t - μ) ^ 2 / 4 + t - μ / 2
       else if t ≤ μ + 2 * √μ then -(t - μ - 2 * √μ) ^ 2 / 4 + t else t := rfl
+
 /-- Explicit continuous piecewise-linear derivative of `splineMaxZeroSmoothing · μ`. -/
 noncomputable def splineMaxZeroSmoothingDeriv (t μ : ℝ) : ℝ :=
   if t ≤ 0 then 0 else if t ≤ μ then t / μ else if t ≤ μ + √μ then (t - μ) / 2 + 1
   else if t ≤ μ + 2 * √μ then -(t - μ - 2 * √μ) / 2 + 1 else 1
+
 /-- Definitional unfolding of `splineMaxZeroSmoothingDeriv`. -/
 theorem splineMaxZeroSmoothingDeriv_def (t μ : ℝ) :
     splineMaxZeroSmoothingDeriv t μ =
       if t ≤ 0 then 0 else if t ≤ μ then t / μ else if t ≤ μ + √μ then (t - μ) / 2 + 1
       else if t ≤ μ + 2 * √μ then -(t - μ - 2 * √μ) / 2 + 1 else 1 := rfl
+
 /-- Exact agreement `splineMaxZeroSmoothing t μ = max t 0` for `t ≤ 0`. -/
 theorem splineMaxZeroSmoothing_eq_max_of_le_zero {t : ℝ} (ht : t ≤ 0) (μ : ℝ) :
     splineMaxZeroSmoothing t μ = max t 0 := by
   rw [splineMaxZeroSmoothing, ite_eq_left ht, max_eq_right ht]
+
 /-- Exact agreement `splineMaxZeroSmoothing t μ = max t 0` for `t ≥ μ + 2√μ` (`μ > 0`). -/
 theorem splineMaxZeroSmoothing_eq_max_of_ge {μ : ℝ} (hμ : 0 < μ) {t : ℝ}
     (ht : μ + 2 * √μ ≤ t) : splineMaxZeroSmoothing t μ = max t 0 := by
@@ -484,6 +519,7 @@ theorem splineMaxZeroSmoothing_eq_max_of_ge {μ : ℝ} (hμ : 0 < μ) {t : ℝ}
   split_ifs with hle
   · rw [le_antisymm hle ht]; ring
   · rfl
+
 /-- Exact pointwise derivative `HasDerivAt` of `splineMaxZeroSmoothing · μ` for all `μ > 0`. -/
 theorem hasDerivAt_splineMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     HasDerivAt (fun x ↦ splineMaxZeroSmoothing x μ) (splineMaxZeroSmoothingDeriv t μ) t := by
@@ -513,9 +549,11 @@ theorem hasDerivAt_splineMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
   exact hasDerivAt_if_le (a := 0) (by rw [ite_eq_left hμ.le]; ring)
     (by rw [ite_eq_left hμ.le, zero_div]) (fun x _ ↦ hasDerivAt_const x (0 : ℝ))
     (fun x _ ↦ h12 x) t
+
 theorem deriv_splineMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     deriv (fun x ↦ splineMaxZeroSmoothing x μ) t = splineMaxZeroSmoothingDeriv t μ :=
   (hasDerivAt_splineMaxZeroSmoothing hμ t).deriv
+
 /-- Uniform `μ / 2` error bound for `splineMaxZeroSmoothing` valid for all `t : ℝ` and `μ > 0`. -/
 theorem abs_splineMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ) :
     |splineMaxZeroSmoothing t μ - max t 0| ≤ μ / 2 := by
@@ -537,6 +575,7 @@ theorem abs_splineMaxZeroSmoothing_sub_max_le (t : ℝ) {μ : ℝ} (hμ : 0 < μ
     have := (pow_le_pow_left₀ (by linarith) (by linarith : μ + 2 * √μ - t ≤ √μ) 2).trans_eq hsq
     linarith [show (t - μ - 2 * √μ) ^ 2 = (μ + 2 * √μ - t) ^ 2 by ring]
   · rw [max_eq_left (by linarith : 0 ≤ t), sub_self, abs_zero]; positivity
+
 /-- Sharp range bound for `splineMaxZeroSmoothingDeriv t μ`: lies in `[0, 1 + √μ / 2]`. -/
 theorem splineMaxZeroSmoothingDeriv_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     splineMaxZeroSmoothingDeriv t μ ∈ Icc 0 (1 + √μ / 2) := by
@@ -547,6 +586,7 @@ theorem splineMaxZeroSmoothingDeriv_mem_Icc {μ : ℝ} (hμ : 0 < μ) (t : ℝ) 
   · exact ⟨by linarith, by linarith⟩
   · exact ⟨by linarith, by linarith⟩
   · exact ⟨zero_le_one, by linarith⟩
+
 private lemma splineMaxZeroSmoothingDeriv_eq_ramp_add_hat {μ : ℝ} (hμ : 0 < μ) (t : ℝ) :
     splineMaxZeroSmoothingDeriv t μ =
       max (min (t / μ) 1) 0 + max ((√μ - |t - μ - √μ|) / 2) 0 := by
@@ -563,6 +603,7 @@ private lemma splineMaxZeroSmoothingDeriv_eq_ramp_add_hat {μ : ℝ} (hμ : 0 < 
       abs_of_pos (by linarith), max_eq_left (by linarith)]; ring
   · rw [min_eq_right ((one_le_div hμ).mpr (by linarith)), max_eq_left zero_le_one,
       abs_of_pos (by linarith), max_eq_right (by linarith)]; ring
+
 /-- Global `C¹` regularity of `splineMaxZeroSmoothing · μ` for every `μ > 0`. -/
 theorem contDiff_one_splineMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) :
     ContDiff ℝ 1 (fun t ↦ splineMaxZeroSmoothing t μ) :=
@@ -570,6 +611,7 @@ theorem contDiff_one_splineMaxZeroSmoothing {μ : ℝ} (hμ : 0 < μ) :
     rw [show (fun x ↦ splineMaxZeroSmoothingDeriv x μ) =
         fun x ↦ max (min (x / μ) 1) 0 + max ((√μ - |x - μ - √μ|) / 2) 0 from
       funext (splineMaxZeroSmoothingDeriv_eq_ramp_add_hat hμ)]; fun_prop
+
 /-- Sharp pointwise Lipschitz bound for `splineMaxZeroSmoothingDeriv · μ` on `ℝ` (`μ > 0`). -/
 theorem abs_splineMaxZeroSmoothingDeriv_sub_le {μ : ℝ} (hμ : 0 < μ) (t₁ t₂ : ℝ) :
     |splineMaxZeroSmoothingDeriv t₁ μ - splineMaxZeroSmoothingDeriv t₂ μ| ≤
@@ -613,12 +655,14 @@ theorem abs_splineMaxZeroSmoothingDeriv_sub_le {μ : ℝ} (hμ : 0 < μ) (t₁ t
             rw [abs_of_nonpos (sub_nonpos.mpr ht₁), abs_of_nonpos (sub_nonpos.mpr ht₂),
               abs_of_nonpos (sub_nonpos.mpr hle)]; ring
     · exact hright t₁ ht₁ t₂ ht₂
+
 /-- Global `LipschitzWith (max (1 / μ) (1 / 2))` regularity of `splineMaxZeroSmoothingDeriv · μ`. -/
 theorem lipschitzWith_splineMaxZeroSmoothingDeriv {μ : ℝ} (hμ : 0 < μ) :
     LipschitzWith (NNReal.mk (max (1 / μ) (1 / 2)) (by positivity))
       (fun t ↦ splineMaxZeroSmoothingDeriv t μ) :=
   LipschitzWith.of_dist_le_mul fun t₁ t₂ ↦ by
     simpa [Real.dist_eq] using abs_splineMaxZeroSmoothingDeriv_sub_le hμ t₁ t₂
+
 /-- Specialized `1 / μ`-Lipschitz bound for `splineMaxZeroSmoothingDeriv · μ` (`0 < μ ≤ 1`). -/
 theorem lipschitzWith_splineMaxZeroSmoothingDeriv_of_le_one {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1) :
     LipschitzWith (NNReal.mk (1 / μ) (by positivity))
@@ -628,6 +672,7 @@ theorem lipschitzWith_splineMaxZeroSmoothingDeriv_of_le_one {μ : ℝ} (hμ0 : 0
   refine LipschitzWith.of_dist_le_mul fun t₁ t₂ ↦ ?_
   have h := abs_splineMaxZeroSmoothingDeriv_sub_le hμ0 t₁ t₂
   rw [hmax] at h; simpa [Real.dist_eq] using h
+
 /-- `splineMaxZeroSmoothing` is a smoothing function of `max(t, 0)` with constant `1 / 2`. -/
 theorem isMaxZeroSmoothingWith_splineMaxZeroSmoothing :
     IsMaxZeroSmoothingWith splineMaxZeroSmoothing (1 / 2) := by
@@ -665,43 +710,57 @@ def smoothedScalarBoxProj (ψ : ℝ → ℝ → ℝ) (a b : EReal) (t μ : ℝ) 
   match a, b with
   | ⊥, ⊤ => t | (r : ℝ), ⊤ => r + ψ (t - r) μ | ⊥, (s : ℝ) => s - ψ (s - t) μ
   | (r : ℝ), (s : ℝ) => r + ψ (t - r) μ - ψ (t - s) μ | ⊤, _ => 0 | _, ⊥ => 0
+
 @[simp, grind =] theorem smoothedScalarBoxProj_bot_top (ψ : ℝ → ℝ → ℝ) (t μ : ℝ) :
     smoothedScalarBoxProj ψ ⊥ ⊤ t μ = t := rfl
+
 @[simp, grind =] theorem smoothedScalarBoxProj_coe_top (ψ : ℝ → ℝ → ℝ) (r t μ : ℝ) :
     smoothedScalarBoxProj ψ (r : EReal) ⊤ t μ = r + ψ (t - r) μ := rfl
+
 @[simp, grind =] theorem smoothedScalarBoxProj_bot_coe (ψ : ℝ → ℝ → ℝ) (s t μ : ℝ) :
     smoothedScalarBoxProj ψ ⊥ (s : EReal) t μ = s - ψ (s - t) μ := rfl
+
 @[simp, grind =] theorem smoothedScalarBoxProj_coe_coe (ψ : ℝ → ℝ → ℝ) (r s t μ : ℝ) :
     smoothedScalarBoxProj ψ (r : EReal) (s : EReal) t μ = r + ψ (t - r) μ - ψ (t - s) μ := rfl
+
 @[simp, grind =] theorem smoothedScalarBoxProj_top (ψ : ℝ → ℝ → ℝ) (b : EReal) (t μ : ℝ) :
     smoothedScalarBoxProj ψ ⊤ b t μ = 0 := by cases b <;> rfl
+
 @[simp, grind =] theorem smoothedScalarBoxProj_bot (ψ : ℝ → ℝ → ℝ) (a : EReal) (t μ : ℝ) :
     smoothedScalarBoxProj ψ a ⊥ t μ = 0 := by cases a <;> rfl
+
 /-- Coordinatewise smoothed Euclidean projection onto `extendedBox l u` induced by `ψ`. -/
 def smoothedEuclideanBoxProj {ι : Type*} (ψ : ℝ → ℝ → ℝ) (l u : ι → EReal)
     (x : EuclideanSpace ℝ ι) (μ : ℝ) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ smoothedScalarBoxProj ψ (l i) (u i) (x i) μ
+
 @[simp, grind =] theorem smoothedEuclideanBoxProj_apply {ι : Type*} (ψ : ℝ → ℝ → ℝ)
     (l u : ι → EReal) (x : EuclideanSpace ℝ ι) (μ : ℝ) (i : ι) :
     smoothedEuclideanBoxProj ψ l u x μ i = smoothedScalarBoxProj ψ (l i) (u i) (x i) μ := rfl
+
 /-- Spline-smoothed scalar projection onto `[a, b]`. -/
 noncomputable def splineScalarBoxProj (a b : EReal) (t μ : ℝ) : ℝ :=
   smoothedScalarBoxProj splineMaxZeroSmoothing a b t μ
+
 /-- Definitional unfolding of `splineScalarBoxProj`. -/
 theorem splineScalarBoxProj_def (a b : EReal) (t μ : ℝ) :
     splineScalarBoxProj a b t μ = smoothedScalarBoxProj splineMaxZeroSmoothing a b t μ := rfl
+
 /-- Spline-smoothed Euclidean projection onto `extendedBox l u`. -/
 noncomputable def splineEuclideanBoxProj {ι : Type*} (l u : ι → EReal)
     (x : EuclideanSpace ℝ ι) (μ : ℝ) : EuclideanSpace ℝ ι :=
   smoothedEuclideanBoxProj splineMaxZeroSmoothing l u x μ
+
 /-- Definitional unfolding of `splineEuclideanBoxProj`. -/
 theorem splineEuclideanBoxProj_def {ι : Type*} (l u : ι → EReal)
     (x : EuclideanSpace ℝ ι) (μ : ℝ) :
     splineEuclideanBoxProj l u x μ =
       smoothedEuclideanBoxProj splineMaxZeroSmoothing l u x μ := rfl
+
 @[simp, grind =] theorem splineEuclideanBoxProj_apply {ι : Type*} (l u : ι → EReal)
     (x : EuclideanSpace ℝ ι) (μ : ℝ) (i : ι) :
     splineEuclideanBoxProj l u x μ i = splineScalarBoxProj (l i) (u i) (x i) μ := rfl
+
 /-- Uniform `2 * κ * μ` scalar approximation error for `smoothedScalarBoxProj`. -/
 theorem abs_smoothedScalarBoxProj_sub_le {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) {a b : EReal} (hab : a ≤ b) (ha : a ≠ ⊤) (hb : b ≠ ⊥)
@@ -732,6 +791,7 @@ theorem abs_smoothedScalarBoxProj_sub_le {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
           (ψ (t - r) μ - max (t - r) 0) - (ψ (t - s) μ - max (t - s) 0) by ring]
       linarith [abs_sub (ψ (t - r) μ - max (t - r) 0) (ψ (t - s) μ - max (t - s) 0),
         herr (t - r) μ hμ, herr (t - s) μ hμ]
+
 /-- Uniform `2 * √(Fintype.card ι) * κ * μ` Euclidean approximation error. -/
 theorem norm_smoothedEuclideanBoxProj_sub_le {ι : Type*} [Fintype ι] {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) {l u : ι → EReal} (hlu : IsExtendedBox l u)
@@ -747,6 +807,7 @@ theorem norm_smoothedEuclideanBoxProj_sub_le {ι : Type*} [Fintype ι] {ψ : ℝ
   exact Finset.sum_le_sum fun i _ ↦ by
     simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _)
       (abs_smoothedScalarBoxProj_sub_le hψ (hlu i).1 (hlu i).2.1 (hlu i).2.2 (x i) hμ) 2
+
 /-- Global `C¹` regularity of `t ↦ smoothedScalarBoxProj ψ a b t μ` for every `μ > 0`. -/
 theorem contDiff_one_smoothedScalarBoxProj {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) (a b : EReal) {μ : ℝ} (hμ : 0 < μ) :
@@ -764,6 +825,7 @@ theorem contDiff_one_smoothedScalarBoxProj {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     | coe s =>
       exact (contDiff_const.add (hc.comp (contDiff_id.sub contDiff_const))).sub
         (hc.comp (contDiff_id.sub contDiff_const))
+
 /-- Diagonal continuous linear operator `x ↦ (d i * x i)_i` on `EuclideanSpace ℝ ι`. -/
 noncomputable def euclideanDiagCLM {ι : Type*} [Fintype ι] (d : ι → ℝ) :
     EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι :=
@@ -771,8 +833,10 @@ noncomputable def euclideanDiagCLM {ι : Type*} [Fintype ι] (d : ι → ℝ) :
     { toFun := fun x ↦ WithLp.toLp 2 fun i ↦ d i * x i
       map_add' := fun x y ↦ by ext i; simp [mul_add]
       map_smul' := fun c x ↦ by ext i; simp; ring }
+
 @[simp, grind =] theorem euclideanDiagCLM_apply {ι : Type*} [Fintype ι] (d : ι → ℝ)
     (x : EuclideanSpace ℝ ι) (i : ι) : euclideanDiagCLM d x i = d i * x i := rfl
+
 /-- Exact diagonal Fréchet derivative of `x ↦ smoothedEuclideanBoxProj ψ l u x μ`. -/
 theorem hasFDerivAt_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) (l u : ι → EReal) (x : EuclideanSpace ℝ ι) {μ : ℝ}
@@ -799,6 +863,7 @@ theorem hasFDerivAt_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : ℝ
       euclideanDiagCLM fun i ↦ deriv (fun s ↦ smoothedScalarBoxProj ψ (l i) (u i) s μ) (x i) := by
     ext v i; rfl
   rw [hclm] at hcomp; exact hcomp
+
 /-- Closed-form diagonal Fréchet derivative `fderiv` of `x ↦ smoothedEuclideanBoxProj ψ l u x μ`. -/
 theorem fderiv_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) (l u : ι → EReal) (x : EuclideanSpace ℝ ι) {μ : ℝ}
@@ -806,6 +871,7 @@ theorem fderiv_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : ℝ → 
     fderiv ℝ (fun z ↦ smoothedEuclideanBoxProj ψ l u z μ) x =
       euclideanDiagCLM fun i ↦ deriv (fun s ↦ smoothedScalarBoxProj ψ (l i) (u i) s μ) (x i) :=
   (hasFDerivAt_smoothedEuclideanBoxProj hψ l u x hμ).fderiv
+
 /-- Global `C¹` regularity of `x ↦ smoothedEuclideanBoxProj ψ l u x μ` in `EuclideanSpace ℝ ι`. -/
 theorem contDiff_one_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : ℝ → ℝ → ℝ} {κ : ℝ}
     (hψ : IsMaxZeroSmoothingWith ψ κ) (l u : ι → EReal) {μ : ℝ} (hμ : 0 < μ) :
@@ -813,6 +879,7 @@ theorem contDiff_one_smoothedEuclideanBoxProj {ι : Type*} [Fintype ι] {ψ : �
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι ↦ ℝ)).symm.contDiff.comp <|
     contDiff_pi.mpr fun i ↦ (contDiff_one_smoothedScalarBoxProj hψ (l i) (u i) hμ).comp
       (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
+
 /-- Global `(2 / μ)`-Lipschitz regularity of the Fréchet derivative of
 `splineEuclideanBoxProj l u · μ` whenever `0 < μ ≤ 1`. -/
 theorem lipschitzWith_fderiv_splineEuclideanBoxProj {ι : Type*} [Fintype ι] (l u : ι → EReal)
@@ -895,6 +962,7 @@ theorem lipschitzWith_fderiv_splineEuclideanBoxProj {ι : Type*} [Fintype ι] (l
   rw [← mul_pow (2 / μ) ‖x - y‖ 2]
   exact mul_le_mul_of_nonneg_right
     (by simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hd_le 2) (sq_nonneg _)
+
 /-- Exact coincidence of `splineScalarBoxProj a b t μ` with `extendedScalarBoxProj a b t` outside
 the boundary smoothing strips of width `μ + 2√μ`. -/
 theorem splineScalarBoxProj_eq_extendedScalarBoxProj_of_outside_strip {a b : EReal}
@@ -933,10 +1001,13 @@ theorem splineScalarBoxProj_eq_extendedScalarBoxProj_of_outside_strip {a b : ERe
           splineMaxZeroSmoothing_eq_max_of_le_zero (by linarith)]
       · rw [splineMaxZeroSmoothing_eq_max_of_ge hμ (by linarith),
           splineMaxZeroSmoothing_eq_max_of_ge hμ (by linarith)]
+
 /-! ### Non-Vacuity and Separation Witnesses -/
+
 /-- Positive witness for `IsMaxZeroSmoothing` via Bian–Chen's quadratic spline kernel. -/
 theorem exists_isMaxZeroSmoothing : ∃ ψ : ℝ → ℝ → ℝ, IsMaxZeroSmoothing ψ :=
   ⟨splineMaxZeroSmoothing, isMaxZeroSmoothingWith_splineMaxZeroSmoothing.isMaxZeroSmoothing⟩
+
 /-- Negative witness for `IsMaxZeroSmoothing`: the constant zero function fails the uniform error
 bound `|0 - max t 0| ≤ κ * μ` for every `κ > 0`. -/
 theorem exists_not_isMaxZeroSmoothing :

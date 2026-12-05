@@ -48,8 +48,11 @@ variable {S : Type*} [Fintype S]
 /-- Stationary variance $\mathrm{Var}_\pi(f) = \langle f, f \rangle_\pi -
 \langle f, \mathbf{1} \rangle_\pi^2$ of $f : S \to \mathbb{R}$. -/
 def l2Var (π f : S → ℝ) : ℝ := l2Inner π f f - l2Inner π f (fun _ ↦ 1) ^ 2
+
 lemma l2Var_def (π f : S → ℝ) : l2Var π f = l2Inner π f f - l2Inner π f (fun _ ↦ 1) ^ 2 := rfl
+
 @[simp, grind =] lemma l2Var_zero (π : S → ℝ) : l2Var π 0 = 0 := by simp [l2Var_def, l2Inner_def]
+
 /-- Centering identity $\mathrm{Var}_\pi(f) = \langle f - \mu, f - \mu \rangle_\pi$ with
 $\mu = \langle f, \mathbf{1} \rangle_\pi$ for a probability distribution $\pi$. -/
 theorem l2Var_eq_l2Inner_sub_mean {π : S → ℝ} (hπ : IsProbDist π) (f : S → ℝ) :
@@ -64,12 +67,15 @@ theorem l2Var_eq_l2Inner_sub_mean {π : S → ℝ} (hπ : IsProbDist π) (f : S 
     simp_rw [hpt, sum_add_distrib, sum_sub_distrib, ← mul_sum]
   rw [l2Var_def]; change l2Inner π f f - μ ^ 2 = l2Inner π (fun x ↦ f x - μ) (fun x ↦ f x - μ)
   rw [l2Inner_def π (fun x ↦ f x - μ), hexp, ← l2Inner_def π f f, hsum, hπ.sum_eq_one]; ring
+
 /-- Nonnegativity of `l2Var π f` when $\pi$ is a probability distribution. -/
 theorem l2Var_nonneg {π : S → ℝ} (hπ : IsProbDist π) (f : S → ℝ) : 0 ≤ l2Var π f := by
   rw [l2Var_eq_l2Inner_sub_mean hπ]; exact l2Inner_self_nonneg hπ.nonneg _
+
 /-- Every constant function has zero stationary variance under a probability distribution $\pi$. -/
 theorem l2Var_const {π : S → ℝ} (hπ : IsProbDist π) (c : ℝ) : l2Var π (fun _ ↦ c) = 0 := by
   rw [l2Var_def, l2Inner_def, l2Inner_def]; simp_rw [mul_one, ← sum_mul, hπ.sum_eq_one]; ring
+
 /-- Subtracting a constant leaves `l2Var π` unchanged when $\pi$ is a probability distribution. -/
 theorem l2Var_sub_const {π : S → ℝ} (hπ : IsProbDist π) (f : S → ℝ) (c : ℝ) :
     l2Var π (fun x ↦ f x - c) = l2Var π f := by
@@ -77,16 +83,19 @@ theorem l2Var_sub_const {π : S → ℝ} (hπ : IsProbDist π) (f : S → ℝ) (
     simp only [l2Inner_def, mul_one, mul_sub, sum_sub_distrib, ← sum_mul, hπ.sum_eq_one, one_mul]
   rw [l2Var_eq_l2Inner_sub_mean hπ (fun x ↦ f x - c), l2Var_eq_l2Inner_sub_mean hπ f, hmean]
   congr 1 <;> ext x <;> ring
+
 /-- Quadratic homogeneity $\mathrm{Var}_\pi(c f) = c^2\,\mathrm{Var}_\pi(f)$. -/
 theorem l2Var_smul (π : S → ℝ) (c : ℝ) (f : S → ℝ) : l2Var π (c • f) = c ^ 2 * l2Var π f := by
   rw [l2Var_def, l2Var_def, l2Inner_smul_left, l2Inner_comm π f (c • f), l2Inner_smul_left,
     l2Inner_comm π f f, l2Inner_smul_left]; ring
+
 /-- On a subsingleton state space, `l2Var π f = 0` for every probability distribution $\pi$. -/
 theorem l2Var_of_subsingleton [Subsingleton S] {π : S → ℝ} (hπ : IsProbDist π) (f : S → ℝ) :
     l2Var π f = 0 := by
   obtain ⟨x₀⟩ := hπ.nonempty
   rw [show f = fun _ ↦ f x₀ from funext fun x ↦ congrArg f (Subsingleton.elim x x₀),
     l2Var_const hπ]
+
 /-- Variance of a set indicator $\mathbf{1}_D$: equals $m(1 - m)$ where
 $m = \sum_{x \in S} \mathbf{1}_D(x)\,\pi(x)$. -/
 theorem l2Var_indicator (π : S → ℝ) (D : Set S) :
@@ -98,6 +107,7 @@ theorem l2Var_indicator (π : S → ℝ) (D : Set S) :
   have h2 : l2Inner π (Set.indicator D 1) (fun _ ↦ 1) = ∑ x : S, D.indicator π x := by
     rw [l2Inner_def]; exact sum_congr rfl fun x _ ↦ by by_cases hx : x ∈ D <;> simp [hx]
   rw [l2Var_def, h1, h2]; ring
+
 /-- Variance of a `Finset` indicator $\mathbf{1}_D$: equals $m(1 - m)$ with
 $m = \sum_{x \in D} \pi(x)$. -/
 theorem l2Var_indicator_finset (π : S → ℝ) (D : Finset S) :
@@ -106,6 +116,7 @@ theorem l2Var_indicator_finset (π : S → ℝ) (D : Finset S) :
   rw [l2Var_indicator, show (fun x : S ↦ (D : Set S).indicator π x) =
     fun x : S ↦ if x ∈ D then π x else 0 from funext fun x ↦ by by_cases hx : x ∈ D <;> simp [hx],
     sum_ite_mem, univ_inter]
+
 /-- For a strictly positive probability distribution $\pi$, `l2Var π f = 0` iff $f$ is constant. -/
 theorem l2Var_eq_zero_iff_const {π : S → ℝ} (hπ_prob : IsProbDist π) (hπ : ∀ x, 0 < π x)
     (f : S → ℝ) : l2Var π f = 0 ↔ ∃ c : ℝ, f = fun _ ↦ c := by
@@ -116,17 +127,20 @@ theorem l2Var_eq_zero_iff_const {π : S → ℝ} (hπ_prob : IsProbDist π) (hπ
     mul_nonneg (hπ x).le (mul_self_nonneg (f x - μ))).mp h0
   exact ⟨μ, funext fun x ↦ sub_eq_zero.mp ((mul_eq_zero.mp (hall x (mem_univ x))).elim
     (fun h ↦ absurd h (hπ x).ne') mul_self_eq_zero.mp)⟩
+
 private lemma sum_mul_col_eq_l2Inner {P : Matrix S S ℝ} {π : S → ℝ}
     (hstat : IsStationaryMeasure P π) (f g : S → ℝ) :
     ∑ x : S, ∑ y : S, π x * P x y * (f y * g y) = l2Inner π f g := by
   rw [sum_comm, l2Inner_def]; refine sum_congr rfl fun y _ ↦ ?_
   have hy := congrFun ((isStationaryMeasure_iff P π).mp hstat) y
   simp only [vecMul, dotProduct] at hy; rw [← sum_mul, hy]
+
 private lemma sum_mul_row_eq_l2Inner {P : Matrix S S ℝ} (hP : IsStochasticMatrix P)
     (π f g : S → ℝ) : ∑ x : S, ∑ y : S, π x * P x y * (f x * g x) = l2Inner π f g := by
   rw [l2Inner_def]; exact sum_congr rfl fun x _ ↦ by
     rw [show ∑ y : S, π x * P x y * (f x * g x) = (∑ y : S, P x y) * (π x * (f x * g x)) by
       rw [sum_mul]; exact sum_congr rfl fun _ _ ↦ by ring, hP.row_sum x, one_mul]
+
 private lemma sum_mul_cross_eq_l2Inner_mulVec (P : Matrix S S ℝ) (π f g : S → ℝ) :
     ∑ x : S, ∑ y : S, π x * P x y * (f x * g y) = l2Inner π f (P *ᵥ g) := by
   simp only [l2Inner_def, mulVec, dotProduct]
@@ -144,54 +158,70 @@ variable {S : Type*} [Fintype S]
 /-- Bilinear discrete Dirichlet form $\mathcal{E}_{P,\pi}(f, g) = \langle f, (I - P) g \rangle_\pi$
 for weights $\pi : S \to \mathbb{R}$ and matrix $P \in M_S(\mathbb{R})$. -/
 def dirichletForm (π : S → ℝ) (P : Matrix S S ℝ) (f g : S → ℝ) : ℝ := l2Inner π f (g - P *ᵥ g)
+
 lemma dirichletForm_def (π : S → ℝ) (P : Matrix S S ℝ) (f g : S → ℝ) :
     P.dirichletForm π f g = l2Inner π f (g - P *ᵥ g) := rfl
+
 /-- Quadratic discrete Dirichlet energy $\mathcal{E}_{P,\pi}(f) = \mathcal{E}_{P,\pi}(f, f)$. -/
 def dirichletEnergy (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) : ℝ := P.dirichletForm π f f
+
 lemma dirichletEnergy_def (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
     P.dirichletEnergy π f = P.dirichletForm π f f := rfl
+
 private lemma l2Inner_add_right (π f g₁ g₂ : S → ℝ) :
     l2Inner π f (g₁ + g₂) = l2Inner π f g₁ + l2Inner π f g₂ := by
   simp only [l2Inner_def, Pi.add_apply, mul_add, sum_add_distrib]
+
 private lemma l2Inner_sub_right (π f g₁ g₂ : S → ℝ) :
     l2Inner π f (g₁ - g₂) = l2Inner π f g₁ - l2Inner π f g₂ := by
   simp only [l2Inner_def, Pi.sub_apply, mul_sub, sum_sub_distrib]
+
 @[simp, grind =] lemma dirichletForm_zero_left (π : S → ℝ) (P : Matrix S S ℝ) (g : S → ℝ) :
     P.dirichletForm π 0 g = 0 := by simp [dirichletForm_def, l2Inner_def]
+
 @[simp, grind =] lemma dirichletForm_zero_right (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
     P.dirichletForm π f 0 = 0 := by simp [dirichletForm_def, l2Inner_def]
+
 lemma dirichletForm_add_left (π : S → ℝ) (P : Matrix S S ℝ) (f₁ f₂ g : S → ℝ) :
     P.dirichletForm π (f₁ + f₂) g = P.dirichletForm π f₁ g + P.dirichletForm π f₂ g :=
   l2Inner_add_left π f₁ f₂ _
+
 lemma dirichletForm_add_right (π : S → ℝ) (P : Matrix S S ℝ) (f g₁ g₂ : S → ℝ) :
     P.dirichletForm π f (g₁ + g₂) = P.dirichletForm π f g₁ + P.dirichletForm π f g₂ := by
   rw [dirichletForm_def, mulVec_add,
     show g₁ + g₂ - (P *ᵥ g₁ + P *ᵥ g₂) = (g₁ - P *ᵥ g₁) + (g₂ - P *ᵥ g₂) by abel,
     l2Inner_add_right]; rfl
+
 lemma dirichletForm_smul_left (π : S → ℝ) (P : Matrix S S ℝ) (c : ℝ) (f g : S → ℝ) :
     P.dirichletForm π (c • f) g = c * P.dirichletForm π f g := l2Inner_smul_left π c f _
+
 lemma dirichletForm_smul_right (π : S → ℝ) (P : Matrix S S ℝ) (c : ℝ) (f g : S → ℝ) :
     P.dirichletForm π f (c • g) = c * P.dirichletForm π f g := by
   rw [dirichletForm_def, dirichletForm_def, mulVec_smul, ← smul_sub, l2Inner_comm,
     l2Inner_smul_left, l2Inner_comm]
+
 /-- Symmetry of `P.dirichletForm π` when $P$ satisfies detailed balance with respect to $\pi$. -/
 theorem dirichletForm_symm {P : Matrix S S ℝ} {π : S → ℝ} (hrev : IsReversibleMeasure P π)
     (f g : S → ℝ) : P.dirichletForm π f g = P.dirichletForm π g f := by
   rw [dirichletForm_def, dirichletForm_def, l2Inner_sub_right, l2Inner_sub_right,
     l2Inner_comm π f g, ← l2Inner_mulVec_eq hrev, l2Inner_comm π (P *ᵥ f) g]
+
 @[simp, grind =] lemma dirichletEnergy_zero (π : S → ℝ) (P : Matrix S S ℝ) :
     P.dirichletEnergy π 0 = 0 := by simp [dirichletEnergy_def]
+
 /-- Every constant function has zero Dirichlet energy for a row-stochastic matrix $P$. -/
 theorem dirichletEnergy_const {P : Matrix S S ℝ} (hP : IsStochasticMatrix P) (π : S → ℝ)
     (c : ℝ) : P.dirichletEnergy π (fun _ ↦ c) = 0 := by
   have hmul : P *ᵥ (fun _ : S ↦ c) = fun _ ↦ c := by
     ext x; simp [mulVec, dotProduct, ← sum_mul, hP.row_sum x]
   rw [dirichletEnergy_def, dirichletForm_def, hmul, sub_self, l2Inner_def]; simp
+
 /-- Quadratic homogeneity $\mathcal{E}_{P,\pi}(c f) = c^2\,\mathcal{E}_{P,\pi}(f)$. -/
 theorem dirichletEnergy_smul (π : S → ℝ) (P : Matrix S S ℝ) (c : ℝ) (f : S → ℝ) :
     P.dirichletEnergy π (c • f) = c ^ 2 * P.dirichletEnergy π f := by
   rw [dirichletEnergy_def, dirichletForm_smul_left, dirichletForm_smul_right, ← mul_assoc, ← sq]
   rfl
+
 /-- Pairwise difference formula for `dirichletForm` under row-stochastic $\pi$-reversibility:
 $\mathcal{E}_{P,\pi}(f, g) = \frac{1}{2} \sum_{x, y} \pi(x)\,P(x, y)\,(f(x) - f(y))\,(g(x) -
 g(y))$. -/
@@ -212,6 +242,7 @@ theorem dirichletForm_eq_half_sum_mul_sub {P : Matrix S S ℝ} {π : S → ℝ}
     ProbabilityTheory.sum_mul_col_eq_l2Inner (hrev.isStationaryMeasure hP),
     ProbabilityTheory.sum_mul_cross_eq_l2Inner_mulVec, h4, dirichletForm_def, l2Inner_sub_right]
   ring
+
 /-- Pairwise squared-difference formula for `dirichletEnergy` under row-stochasticity and
 stationarity: $\mathcal{E}_{P,\pi}(f) = \frac{1}{2} \sum_{x, y} \pi(x)\,P(x, y)\,(f(x) -
 f(y))^2$. -/
@@ -227,6 +258,7 @@ theorem dirichletEnergy_eq_half_sum_sq_sub {P : Matrix S S ℝ} {π : S → ℝ}
     ProbabilityTheory.sum_mul_col_eq_l2Inner hstat,
     ProbabilityTheory.sum_mul_cross_eq_l2Inner_mulVec,
     dirichletEnergy_def, dirichletForm_def, l2Inner_sub_right]; ring
+
 /-- Nonnegativity of `P.dirichletEnergy π f` for row-stochastic $P$ and stationary $\pi \ge 0$. -/
 theorem dirichletEnergy_nonneg {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
     (hstat : IsStationaryMeasure P π) (hπ : ∀ x, 0 ≤ π x) (f : S → ℝ) :
@@ -234,12 +266,14 @@ theorem dirichletEnergy_nonneg {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsSto
   rw [dirichletEnergy_eq_half_sum_sq_sub hP hstat]
   exact mul_nonneg (by norm_num) (sum_nonneg fun x _ ↦ sum_nonneg fun y _ ↦
     mul_nonneg (mul_nonneg (hπ x) (hP.nonneg x y)) (sq_nonneg _))
+
 /-- Subtracting a constant leaves `P.dirichletEnergy π` unchanged under stationarity. -/
 theorem dirichletEnergy_sub_const {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
     (hstat : IsStationaryMeasure P π) (f : S → ℝ) (c : ℝ) :
     P.dirichletEnergy π (fun x ↦ f x - c) = P.dirichletEnergy π f := by
   rw [dirichletEnergy_eq_half_sum_sq_sub hP hstat, dirichletEnergy_eq_half_sum_sq_sub hP hstat]
   exact congrArg _ (sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring)
+
 /-- Indicator cut-flow identity for reversible row-stochastic matrices:
 $\mathcal{E}_{P,\pi}(\mathbf{1}_D) = \sum_{x \in D,\, y \notin D} \pi(x)\,P(x, y)$. -/
 theorem dirichletEnergy_indicator {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
@@ -258,6 +292,7 @@ theorem dirichletEnergy_indicator {P : Matrix S S ℝ} {π : S → ℝ} (hP : Is
     rw [sum_comm]; exact sum_congr rfl fun y _ ↦ sum_congr rfl fun x _ ↦ by
       by_cases hy : y ∈ D <;> by_cases hx : x ∈ D <;> simp [hx, hy, hrev x y]
   linarith
+
 /-- Off-diagonal comparison for Dirichlet energies under stationary nonnegative $\pi$. -/
 theorem dirichletEnergy_le_of_offDiag_le {P Q : Matrix S S ℝ} {π : S → ℝ} {c : ℝ}
     (hP : IsStochasticMatrix P) (hPstat : IsStationaryMeasure P π)
@@ -273,6 +308,7 @@ theorem dirichletEnergy_le_of_offDiag_le {P Q : Matrix S S ℝ} {π : S → ℝ}
   · exact (show c * (π x * Q x y * (f x - f y) ^ 2) = π x * (c * Q x y) * (f x - f y) ^ 2 by
       ring).trans_le (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (hoff x y hxy) (hπ x)) (sq_nonneg _))
+
 /-- Positive-semidefinite quadratic form criterion from diagonal dominance $P(x, x) \ge 1 / 2$:
 writing $P = \frac{1}{2} I + \frac{1}{2} (2 P - I)$ gives $\langle f, P f \rangle_\pi \ge 0$. -/
 theorem l2Inner_mulVec_nonneg_of_half_le_diag {P : Matrix S S ℝ} {π : S → ℝ}
@@ -319,24 +355,31 @@ section SpectralGap
 variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Algebraic spectral gap $\gamma(P) = 1 - \lambda_2(P)$. -/
 noncomputable def spectralGap (P : Matrix S S ℝ) : ℝ := 1 - P.secondEigenvalue
+
 lemma spectralGap_def (P : Matrix S S ℝ) : P.spectralGap = 1 - P.secondEigenvalue := rfl
+
 lemma absSpectralGap_le_spectralGap (P : Matrix S S ℝ) : P.absSpectralGap ≤ P.spectralGap := by
   rw [absSpectralGap_def, spectralGap_def]; linarith [secondEigenvalue_le_secondEigenvalueAbs P]
+
 /-- Every row-stochastic matrix has nonnegative algebraic spectral gap. -/
 theorem spectralGap_nonneg {P : Matrix S S ℝ} (hP : IsStochasticMatrix P) :
     0 ≤ P.spectralGap := by rw [spectralGap_def]; linarith [secondEigenvalue_le_one hP]
+
 /-- Every primitive row-stochastic matrix has strictly positive algebraic spectral gap. -/
 theorem spectralGap_pos_of_isPrimitive {P : Matrix S S ℝ} (hP : IsStochasticMatrix P)
     (hPrim : P.IsPrimitive) : 0 < P.spectralGap := by
   rw [spectralGap_def]; linarith [secondEigenvalue_lt_one_of_isPrimitive hP hPrim]
+
 /-- Reindexing invariance of `secondEigenvalue`. -/
 theorem secondEigenvalue_reindex {T : Type*} [Fintype T] [DecidableEq T] (e : S ≃ T)
     (P : Matrix S S ℝ) : (reindex e e P).secondEigenvalue = P.secondEigenvalue := by
   simp only [secondEigenvalue_def, charpoly_reindex]
+
 /-- Reindexing invariance of `spectralGap`. -/
 theorem spectralGap_reindex {T : Type*} [Fintype T] [DecidableEq T] (e : S ≃ T)
     (P : Matrix S S ℝ) : (reindex e e P).spectralGap = P.spectralGap := by
   rw [spectralGap_def, spectralGap_def, secondEigenvalue_reindex]
+
 /-- On a nonempty subsingleton state space, every row-stochastic matrix has `spectralGap = 1`. -/
 theorem spectralGap_of_subsingleton [Subsingleton S] [Nonempty S] {P : Matrix S S ℝ}
     (hP : IsStochasticMatrix P) : P.spectralGap = 1 := by
@@ -358,6 +401,7 @@ theorem spectralGap_of_subsingleton [Subsingleton S] [Nonempty S] {P : Matrix S 
     · rw [hcp, show (1 : Polynomial ℝ) = Polynomial.C 1 from rfl,
         Polynomial.rootMultiplicity_X_sub_C] at hm; simp at hm
   rw [spectralGap_def, secondEigenvalue_def, hempty, Real.sSup_empty, sub_zero]
+
 /-- For a reversible row-stochastic matrix with strictly positive probability distribution $\pi$,
 `P.spectralGap ≤ 2`. -/
 theorem spectralGap_le_two {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P)
@@ -373,6 +417,7 @@ theorem spectralGap_le_two {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochas
       exact (abs_le.mp (abs_meanZeroEigenvalues_le_one hP hrev hπ_prob hπ j₀)).1.trans
         (le_sup' (meanZeroEigenvalues hP hrev hπ) hj₀)
     rw [spectralGap_def]; linarith
+
 /-- If $\langle f, P f \rangle_\pi \ge 0$ for all $f$ under $\pi > 0$, then every real eigenvalue
 of $P$ is nonnegative. -/
 theorem nonneg_of_mem_spectrum_of_l2Inner_nonneg {P : Matrix S S ℝ} {π : S → ℝ}
@@ -386,6 +431,7 @@ theorem nonneg_of_mem_spectrum_of_l2Inner_nonneg {P : Matrix S S ℝ} {π : S �
     rw [l2Inner_def]
     exact lt_of_lt_of_le (mul_pos (hπ x₀) (mul_self_pos.mpr hx₀))
       (single_le_sum (fun x _ ↦ mul_nonneg (hπ x).le (mul_self_nonneg (f x))) (mem_univ x₀)))
+
 /-- Positive-semidefinite spectral-gap bridge: when $P$ is reversible row-stochastic with $\pi > 0$
 and $\langle f, P f \rangle_\pi \ge 0$ for all $f$, `P.absSpectralGap = P.spectralGap`. -/
 theorem absSpectralGap_eq_spectralGap_of_l2Inner_nonneg {P : Matrix S S ℝ} {π : S → ℝ}
@@ -400,6 +446,7 @@ theorem absSpectralGap_eq_spectralGap_of_l2Inner_nonneg {P : Matrix S S ℝ} {π
     rw [absSpectralGap_def, spectralGap_def,
       secondEigenvalueAbs_eq_secondEigenvalue_of_spectrum_nonneg hP hrev hπ_prob hπ
         (fun r hr ↦ nonneg_of_mem_spectrum_of_l2Inner_nonneg hπ hpsd hr)]
+
 /-- Diagonal-dominance corollary: if $P(x, x) \ge 1 / 2$ everywhere, then
 `P.absSpectralGap = P.spectralGap`. -/
 theorem absSpectralGap_eq_spectralGap_of_half_le_diag {P : Matrix S S ℝ} {π : S → ℝ}
@@ -407,6 +454,7 @@ theorem absSpectralGap_eq_spectralGap_of_half_le_diag {P : Matrix S S ℝ} {π :
     (hπ : ∀ x, 0 < π x) (hdiag : ∀ x, 1 / 2 ≤ P x x) : P.absSpectralGap = P.spectralGap :=
   absSpectralGap_eq_spectralGap_of_l2Inner_nonneg hP hrev hπ_prob hπ
     (l2Inner_mulVec_nonneg_of_half_le_diag hP (hrev.isStationaryMeasure hP) hπ_prob.nonneg hdiag)
+
 private lemma spectral_expansion_meanZero {P : Matrix S S ℝ} {π : S → ℝ}
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
     (hπ : ∀ x, 0 < π x) {f : S → ℝ} (hf : l2Inner π f (fun _ ↦ 1) = 0) :
@@ -446,6 +494,7 @@ private lemma spectral_expansion_meanZero {P : Matrix S S ℝ} {π : S → ℝ}
   refine ⟨hnorm, ?_⟩
   rw [dirichletEnergy_def, dirichletForm_def, l2Inner_sub_right, hnorm, hPf, ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 /-- Attainment of `spectralGap` on `[Nontrivial S]`: some $f$ has $\mathrm{Var}_\pi(f) = 1$ and
 $\mathcal{E}_{P,\pi}(f) = \gamma(P)$. -/
 theorem exists_l2Var_eq_one_and_dirichletEnergy_eq_spectralGap [Nontrivial S]
@@ -474,6 +523,7 @@ theorem exists_l2Var_eq_one_and_dirichletEnergy_eq_spectralGap [Nontrivial S]
       (1 - meanZeroEigenvalues hP hrev hπ j₀) • f by ext x; simp; ring,
     l2Inner_comm, l2Inner_smul_left, l2Inner_comm, hnorm, mul_one, spectralGap_def,
     secondEigenvalue_eq_sup'_meanZeroEigenvalues hP hrev hπ_prob hπ, hj₀]
+
 /-- Variational Poincaré inequality $\gamma(P)\,\mathrm{Var}_\pi(f) \le \mathcal{E}_{P,\pi}(f)$
 (valid without `[Nontrivial S]`). -/
 theorem spectralGap_mul_l2Var_le_dirichletEnergy {P : Matrix S S ℝ} {π : S → ℝ}
@@ -494,6 +544,7 @@ theorem spectralGap_mul_l2Var_le_dirichletEnergy {P : Matrix S S ℝ} {π : S �
     refine sum_le_sum fun j _ ↦ mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
     rw [spectralGap_def, secondEigenvalue_eq_sup'_meanZeroEigenvalues hP hrev hπ_prob hπ]
     linarith [le_sup' (meanZeroEigenvalues hP hrev hπ) (mem_univ j)]
+
 /-- Variational characterization of `P.spectralGap` on `[Nontrivial S]`:
 $\gamma \le \gamma(P) \iff \forall f,\; \gamma\,\mathrm{Var}_\pi(f) \le \mathcal{E}_{P,\pi}(f)$. -/
 theorem le_spectralGap_iff_forall_mul_l2Var_le [Nontrivial S] {P : Matrix S S ℝ} {π : S → ℝ}
@@ -505,6 +556,7 @@ theorem le_spectralGap_iff_forall_mul_l2Var_le [Nontrivial S] {P : Matrix S S �
   obtain ⟨f, hvar, hdir⟩ :=
     exists_l2Var_eq_one_and_dirichletEnergy_eq_spectralGap hP hrev hπ_prob hπ
   have hf := hall f; rwa [hvar, mul_one, hdir] at hf
+
 /-- Rayleigh-quotient infimum formula for `P.spectralGap` on `[Nontrivial S]`. -/
 theorem spectralGap_eq_sInf_div [Nontrivial S] {P : Matrix S S ℝ} {π : S → ℝ}
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
@@ -521,6 +573,7 @@ theorem spectralGap_eq_sInf_div [Nontrivial S] {P : Matrix S S ℝ} {π : S → 
       (fun f ↦ P.dirichletEnergy π f / l2Var π f) '' {f : S → ℝ | 0 < l2Var π f} :=
     ⟨f₀, by simp [hvar₀], by dsimp only; rw [hdir₀, hvar₀, div_one]⟩
   exact le_antisymm (le_csInf ⟨_, hmem⟩ hlb) (csInf_le ⟨P.spectralGap, hlb⟩ hmem)
+
 /-- Dirichlet-form comparison theorem for reversible spectral gaps (`c ≥ 0`). -/
 theorem mul_spectralGap_le_of_dirichletEnergy_le [Nontrivial S] {P Q : Matrix S S ℝ}
     {π : S → ℝ} {c : ℝ} (hc : 0 ≤ c) (hP : IsStochasticMatrix P)
@@ -532,6 +585,7 @@ theorem mul_spectralGap_le_of_dirichletEnergy_le [Nontrivial S] {P Q : Matrix S 
   exact fun f ↦ (mul_assoc c Q.spectralGap (l2Var π f)).trans_le
     ((mul_le_mul_of_nonneg_left
       (spectralGap_mul_l2Var_le_dirichletEnergy hQ hQrev hπ_prob hπ f) hc).trans (hcomp f))
+
 /-- Off-diagonal entrywise comparison theorem for reversible spectral gaps (`c ≥ 0`). -/
 theorem mul_spectralGap_le_of_offDiag_le [Nontrivial S] {P Q : Matrix S S ℝ}
     {π : S → ℝ} {c : ℝ} (hc : 0 ≤ c) (hP : IsStochasticMatrix P)
@@ -541,16 +595,19 @@ theorem mul_spectralGap_le_of_offDiag_le [Nontrivial S] {P Q : Matrix S S ℝ}
   mul_spectralGap_le_of_dirichletEnergy_le hc hP hPrev hQ hQrev hπ_prob hπ
     (dirichletEnergy_le_of_offDiag_le hP (hPrev.isStationaryMeasure hP)
       hQ (hQrev.isStationaryMeasure hQ) hπ_prob.nonneg hoff)
+
 /-- Lazy-chain spectral gap halving: $\gamma(P_{\mathrm{lazy}}) = \frac{1}{2}\gamma(P)$. -/
 theorem spectralGap_lazyChain [Nontrivial S] {P : Matrix S S ℝ} {π : S → ℝ}
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
     (hπ : ∀ x, 0 < π x) : P.lazyChain.spectralGap = (1 / 2 : ℝ) * P.spectralGap := by
   rw [spectralGap_def, secondEigenvalue_lazyChain hP hrev hπ_prob hπ, spectralGap_def]; ring
+
 /-- Lazy-shift scaling: $\gamma(\frac{1}{2}(P + I)) = \frac{1}{2}\gamma(P)$ on `[Nontrivial S]`. -/
 theorem spectralGap_half_smul_add_one [Nontrivial S] {P : Matrix S S ℝ} {π : S → ℝ}
     (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π) (hπ_prob : IsProbDist π)
     (hπ : ∀ x, 0 < π x) : ((1 / 2 : ℝ) • (P + 1)).spectralGap = (1 / 2 : ℝ) * P.spectralGap := by
   rw [add_comm P 1, ← lazyChain_def, spectralGap_lazyChain hP hrev hπ_prob hπ]
+
 /-- Discrete ceiling mixing-time upper bound for a primitive reversible row-stochastic matrix:
 $t_{\mathrm{mix}}(\varepsilon) \le \lceil \tau_{\mathrm{rel}}(P) (\log((2\varepsilon)^{-1}) +
 \frac{1}{2}\log(\pi_{\min}^{-1})) \rceil_+$ for every $\varepsilon > 0$. -/
@@ -581,6 +638,7 @@ theorem mixingTime_le_ceil_relaxationTime_mul_log [Nonempty S] {P : Matrix S S �
   refine mixingTime_le_of_le
     ((maxTvDist_le_half_sqrt_inv_inf'_mul_exp hP hrev hπ_prob hπ t).trans ?_)
   rw [show univ.inf' univ_nonempty π = m from rfl, hsqrt]; linarith
+
 /-- Exact second real eigenvalue of any row-stochastic matrix $M$ on a two-element type $\alpha$:
 $\lambda_2(M) = 1 - M(x_0, x_1) - M(x_1, x_0)$ for $x_0 \ne x_1$. -/
 theorem secondEigenvalue_two_state {α : Type*} [Fintype α] [DecidableEq α]
@@ -630,6 +688,7 @@ theorem secondEigenvalue_two_state {α : Type*} [Fintype α] [DecidableEq α]
             (X_sub_C_ne_zero _)), Polynomial.rootMultiplicity_X_sub_C]; simp
       · exact Or.inl ⟨h1, by rw [hcp]; simp⟩
   rw [← secondEigenvalue_reindex e.symm M, secondEigenvalue_def, hset, csSup_singleton]
+
 /-- Exact spectral gap of any row-stochastic matrix $M$ on a two-element type $\alpha$:
 $\gamma(M) = M(x_0, x_1) + M(x_1, x_0)$ for distinct states $x_0 \ne x_1$. -/
 theorem spectralGap_two_state {α : Type*} [Fintype α] [DecidableEq α]
@@ -650,14 +709,17 @@ theorem projChain_add (π : S → ℝ) (b : S → I) (P Q : Matrix S S ℝ) :
     projChain π b (P + Q) = projChain π b P + projChain π b Q := by
   ext i j; simp only [projChain_apply, Matrix.add_apply, ← mul_add, ← sum_add_distrib]
   exact congrArg _ (sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by split_ifs <;> ring)
+
 /-- Scalar-multiplication homogeneity of `projChain π b`. -/
 theorem projChain_smul (π : S → ℝ) (b : S → I) (c : ℝ) (P : Matrix S S ℝ) :
     projChain π b (c • P) = c • projChain π b P := by
   ext i j; simp only [projChain_apply, Matrix.smul_apply, smul_eq_mul]; rw [mul_left_comm c]
   congr 1; rw [mul_sum]
   exact sum_congr rfl fun _ _ ↦ by rw [mul_sum]; exact sum_congr rfl fun _ _ ↦ by split_ifs <;> ring
+
 @[simp, grind =] lemma projChain_zero (π : S → ℝ) (b : S → I) : projChain π b 0 = 0 := by
   ext i j; simp [projChain_apply]
+
 /-- For surjective $b : S \to I$ and $\pi > 0$, `projChain π b 1 = 1`. -/
 theorem projChain_one [DecidableEq S] {π : S → ℝ} (hπ : ∀ x, 0 < π x) {b : S → I}
     (hb : Function.Surjective b) : projChain π b 1 = 1 := by
@@ -679,6 +741,7 @@ theorem projChain_one [DecidableEq S] {π : S → ℝ} (hπ : ∀ x, 0 < π x) {
   by_cases hij : i = j
   · subst hij; simp only [↓reduceIte, ← blockMass_def, inv_mul_cancel₀ (blockMass_pos hπ hb i).ne']
   · simp [hij]
+
 /-- For surjective $b : S \to I$ and $\pi > 0$, `projChain π b (gibbsKernel π b) = 1`. -/
 theorem projChain_gibbsKernel {π : S → ℝ} (hπ : ∀ x, 0 < π x) {b : S → I}
     (hb : Function.Surjective b) : projChain π b (gibbsKernel π b) = 1 := by
@@ -697,11 +760,13 @@ theorem projChain_gibbsKernel {π : S → ℝ} (hπ : ∀ x, 0 < π x) {b : S �
       by_cases h : b x = i ∧ b y = j
       · simp only [h.1, h.2, and_self, Ne.symm hij, ↓reduceIte, mul_zero]
       · simp [h], mul_zero]
+
 /-- Projection identity $\overline{\frac{1}{2}(P + G)} = \frac{1}{2}(\overline{P} + I)$. -/
 theorem projChain_half_add_gibbsKernel {π : S → ℝ} (hπ : ∀ x, 0 < π x) {b : S → I}
     (hb : Function.Surjective b) (P : Matrix S S ℝ) :
     projChain π b ((1 / 2 : ℝ) • (P + gibbsKernel π b)) = (1 / 2 : ℝ) • (projChain π b P + 1) := by
   rw [projChain_smul, projChain_add, projChain_gibbsKernel hπ hb]
+
 /-- Block-constant variance identity $\mathrm{Var}_{\overline{\pi}}(q) = \mathrm{Var}_\pi(q \circ
 b)$. -/
 theorem l2Var_blockMass [Fintype I] (π : S → ℝ) (b : S → I) (q : I → ℝ) :
@@ -711,6 +776,7 @@ theorem l2Var_blockMass [Fintype I] (π : S → ℝ) (b : S → I) (q : I → �
     rw [l2Inner_def, l2Inner_def]; simp_rw [blockMass_def, sum_mul]; rw [sum_comm]
     exact sum_congr rfl fun _ _ ↦ by simp [ite_mul, sum_ite_eq]
   rw [l2Var_def, l2Var_def, hinner q q, hinner q (fun _ ↦ 1)]
+
 /-- Block-constant Dirichlet energy identity $\mathcal{E}_{\overline{P},\overline{\pi}}(q) =
 \mathcal{E}_{P,\pi}(q \circ b)$. -/
 theorem dirichletEnergy_projChain [Fintype I] {P : Matrix S S ℝ} {π : S → ℝ}
@@ -747,6 +813,7 @@ theorem dirichletEnergy_projChain [Fintype I] {P : Matrix S S ℝ} {π : S → �
               if b x = i then π x * P x y * (q (b x) - q (b y)) ^ 2 else 0 := by
             by_cases hx : b x = i <;> simp [hx]
           simp only [hi, sum_ite_eq, mem_univ, ↓reduceIte]
+
 /-- Coarse-projection upper bound: when $|I| \ge 2$, $\gamma(P) \le \gamma(\overline{P})$. -/
 theorem spectralGap_le_spectralGap_projChain [DecidableEq S] [Fintype I] [Nontrivial I]
     {P : Matrix S S ℝ} {π : S → ℝ} (hP : IsStochasticMatrix P) (hrev : IsReversibleMeasure P π)
@@ -774,17 +841,21 @@ variable {S I : Type*} [Fintype S] [DecidableEq I]
 $\{x : S \mid b(x) = i\}$. -/
 noncomputable def restrictDist (π : S → ℝ) (b : S → I) (i : I) (x : {x : S // b x = i}) : ℝ :=
   π x.1 / blockMass π b i
+
 lemma restrictDist_def (π : S → ℝ) (b : S → I) (i : I) (x : {x : S // b x = i}) :
     restrictDist π b i x = π x.1 / blockMass π b i := rfl
+
 @[simp, grind =]
 lemma restrictDist_apply (π : S → ℝ) (b : S → I) (i : I) (x : {x : S // b x = i}) :
     restrictDist π b i x = π x.1 / blockMass π b i := rfl
+
 /-- Strict positivity of `restrictDist π b i` when $\pi > 0$. -/
 theorem restrictDist_pos {π : S → ℝ} (hπ : ∀ x, 0 < π x) (b : S → I) (i : I)
     (x : {x : S // b x = i}) : 0 < restrictDist π b i x := by
   rw [restrictDist_apply, show blockMass π b i = blockMass π b (b x.1) from
     congrArg (blockMass π b) x.2.symm]
   exact div_pos (hπ x.1) (blockMass_apply_pos hπ b x.1)
+
 /-- For surjective $b : S \to I$ and $\pi > 0$, `restrictDist π b i` is a probability law. -/
 theorem isProbDist_restrictDist {π : S → ℝ} (hπ : ∀ x, 0 < π x) {b : S → I}
     (hb : Function.Surjective b) (i : I) : IsProbDist (restrictDist π b i) := by
@@ -800,19 +871,24 @@ $P(x, y)$ while moves leaving the block are rejected back into $x$. -/
 noncomputable def restrictChain (b : S → I) (P : Matrix S S ℝ) (i : I) :
     Matrix {x : S // b x = i} {x : S // b x = i} ℝ :=
   Matrix.of fun x y ↦ if x = y then 1 - ∑ z ∈ univ.erase x, P x.1 z.1 else P x.1 y.1
+
 lemma restrictChain_def (b : S → I) (P : Matrix S S ℝ) (i : I) :
     restrictChain b P i =
       Matrix.of fun x y ↦ if x = y then 1 - ∑ z ∈ univ.erase x, P x.1 z.1 else P x.1 y.1 := rfl
+
 lemma restrictChain_apply (b : S → I) (P : Matrix S S ℝ) (i : I)
     (x y : {x : S // b x = i}) :
     restrictChain b P i x y =
       if x = y then 1 - ∑ z ∈ univ.erase x, P x.1 z.1 else P x.1 y.1 := rfl
+
 @[simp, grind =] lemma restrictChain_apply_self (b : S → I) (P : Matrix S S ℝ) (i : I)
     (x : {x : S // b x = i}) : restrictChain b P i x x = 1 - ∑ z ∈ univ.erase x, P x.1 z.1 := by
   simp [restrictChain_apply]
+
 @[simp, grind =] lemma restrictChain_apply_of_ne (b : S → I) (P : Matrix S S ℝ) (i : I)
     {x y : {x : S // b x = i}} (hxy : x ≠ y) : restrictChain b P i x y = P x.1 y.1 := by
   simp [restrictChain_apply, hxy]
+
 /-- Every restriction chain of a row-stochastic matrix $P$ is row-stochastic. -/
 theorem isStochasticMatrix_restrictChain {P : Matrix S S ℝ} (hP : IsStochasticMatrix P)
     (b : S → I) (i : I) : IsStochasticMatrix (restrictChain b P i) := by
@@ -828,6 +904,7 @@ theorem isStochasticMatrix_restrictChain {P : Matrix S S ℝ} (hP : IsStochastic
   · rw [← add_sum_erase univ (fun y ↦ restrictChain b P i x y) (mem_univ x),
       restrictChain_apply_self,
       sum_congr rfl fun y hy ↦ restrictChain_apply_of_ne b P i (ne_of_mem_erase hy).symm]; ring
+
 /-- Detailed balance of $P$ with respect to $\pi$ descends to `restrictChain b P i` under
 `restrictDist π b i`. -/
 theorem isReversibleMeasure_restrictChain {P : Matrix S S ℝ} {π : S → ℝ}
@@ -837,6 +914,7 @@ theorem isReversibleMeasure_restrictChain {P : Matrix S S ℝ} {π : S → ℝ}
   · subst hxy; rfl
   · rw [restrictChain_apply_of_ne b P i hxy, restrictChain_apply_of_ne b P i (Ne.symm hxy),
       restrictDist_apply, restrictDist_apply, div_mul_eq_mul_div, div_mul_eq_mul_div, hrev x.1 y.1]
+
 /-- Within-block Dirichlet energy decomposition:
 $\sum_{i \in I} \overline{\pi}(i)\,\mathcal{E}_{P_i, \pi_i}(h|_{B_i}) =
 \frac{1}{2} \sum_{b(x) = b(y)} \pi(x)\,P(x, y)\,(h(x) - h(y))^2$. -/
@@ -1136,16 +1214,21 @@ end DisjointDecomposition
 section FinFourWitnesses
 /-- Two-block partition of `Fin 4` into `{0, 1}` (block `0`) and `{2, 3}` (block `1`). -/
 def halfBlockFinFour (x : Fin 4) : Fin 2 := if x.1 < 2 then 0 else 1
+
 private lemma surjective_halfBlockFinFour : Function.Surjective halfBlockFinFour := fun i ↦ by
   fin_cases i <;> [exact ⟨0, by decide⟩; exact ⟨2, by decide⟩]
+
 private lemma isProbDist_unifFinFour : IsProbDist (fun _ : Fin 4 ↦ (1 / 4 : ℝ)) :=
   ⟨fun _ ↦ by norm_num, by norm_num [Fin.sum_univ_four]⟩
+
 private lemma card_fiber_halfBlockFinFour (i : Fin 2) :
     Fintype.card {x : Fin 4 // halfBlockFinFour x = i} = 2 := by
   rw [Fintype.card_subtype]; fin_cases i <;> decide
+
 private lemma blockMass_halfBlockFinFour (i : Fin 2) :
     blockMass (fun _ : Fin 4 ↦ (1 / 4 : ℝ)) halfBlockFinFour i = 1 / 2 := by
   rw [blockMass_def, Fin.sum_univ_four]; fin_cases i <;> norm_num [halfBlockFinFour]
+
 private lemma spectralGap_restrictChain_halfBlockFinFour {P : Matrix (Fin 4) (Fin 4) ℝ}
     (hP : IsStochasticMatrix P) :
     (restrictChain halfBlockFinFour P 0).spectralGap = P 0 1 + P 1 0 ∧
@@ -1163,22 +1246,27 @@ private lemma spectralGap_restrictChain_halfBlockFinFour {P : Matrix (Fin 4) (Fi
     rw [spectralGap_two_state (isStochasticMatrix_restrictChain hP halfBlockFinFour 1)
       (card_fiber_halfBlockFinFour 1) hne, restrictChain_apply_of_ne _ _ _ hne,
       restrictChain_apply_of_ne _ _ _ hne.symm]
+
 /-- Nearest-neighbor random walk on the two-dimensional hypercube $Q_2$ indexed by `Fin 4`
 ($0 \sim 1, 2$ and $3 \sim 1, 2$, each with probability $1/2$). -/
 noncomputable def hypercubeFinFour : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun x y ↦
     if (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ (x = 1 ∧ (y = 0 ∨ y = 3)) ∨
         (x = 2 ∧ (y = 0 ∨ y = 3)) ∨ (x = 3 ∧ (y = 1 ∨ y = 2)) then (1 / 2 : ℝ) else 0
+
 @[simp, grind =] lemma hypercubeFinFour_apply (x y : Fin 4) :
     hypercubeFinFour x y =
       if (x = 0 ∧ (y = 1 ∨ y = 2)) ∨ (x = 1 ∧ (y = 0 ∨ y = 3)) ∨
           (x = 2 ∧ (y = 0 ∨ y = 3)) ∨ (x = 3 ∧ (y = 1 ∨ y = 2)) then (1 / 2 : ℝ) else 0 := rfl
+
 lemma isStochasticMatrix_hypercubeFinFour : IsStochasticMatrix hypercubeFinFour := by
   refine ⟨fun x y ↦ by rw [hypercubeFinFour_apply]; split_ifs <;> norm_num, fun x ↦ ?_⟩
   rw [Fin.sum_univ_four]; fin_cases x <;> norm_num [hypercubeFinFour_apply]
+
 lemma isReversibleMeasure_hypercubeFinFour :
     IsReversibleMeasure hypercubeFinFour (fun _ : Fin 4 ↦ (1 / 4 : ℝ)) := fun x y ↦ by
   fin_cases x <;> fin_cases y <;> norm_num [hypercubeFinFour_apply]
+
 /-- Concrete `Fin 4` hypercube witness: the projection chain, both block restriction chains, and
 `hypercubeFinFour` itself all have exact spectral gap $1$, instantiating $\frac{1}{2} \cdot 1 \cdot
 1 \le 1$. -/
@@ -1210,6 +1298,7 @@ theorem spectralGap_hypercubeFinFour :
     l2Inner_def, l2Inner_def]
   simp only [Fin.sum_univ_four, hypercubeFinFour_apply]; norm_num
   nlinarith [sq_nonneg (f 0 + f 3 - f 1 - f 2)]
+
 /-- Parameterized symmetric 4-path transition matrix on `Fin 4` with within-block weight $1 - p$ on
 $\{0, 1\}$ and $\{2, 3\}$ and bridge weight $p$ across $(1, 2)$. -/
 noncomputable def bottleneckPathFinFour (p : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -1217,18 +1306,22 @@ noncomputable def bottleneckPathFinFour (p : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :
     if (x = 0 ∧ y = 0) ∨ (x = 3 ∧ y = 3) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) then p
     else if (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 2 ∧ y = 3) ∨ (x = 3 ∧ y = 2) then 1 - p
     else 0
+
 @[simp, grind =] lemma bottleneckPathFinFour_apply (p : ℝ) (x y : Fin 4) :
     bottleneckPathFinFour p x y =
       if (x = 0 ∧ y = 0) ∨ (x = 3 ∧ y = 3) ∨ (x = 1 ∧ y = 2) ∨ (x = 2 ∧ y = 1) then p
       else if (x = 0 ∧ y = 1) ∨ (x = 1 ∧ y = 0) ∨ (x = 2 ∧ y = 3) ∨ (x = 3 ∧ y = 2) then 1 - p
       else 0 := rfl
+
 lemma isStochasticMatrix_bottleneckPathFinFour {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsStochasticMatrix (bottleneckPathFinFour p) := by
   refine ⟨fun x y ↦ by rw [bottleneckPathFinFour_apply]; split_ifs <;> linarith, fun x ↦ ?_⟩
   rw [Fin.sum_univ_four]; fin_cases x <;> simp [bottleneckPathFinFour_apply]
+
 lemma isReversibleMeasure_bottleneckPathFinFour (p : ℝ) :
     IsReversibleMeasure (bottleneckPathFinFour p) (fun _ : Fin 4 ↦ (1 / 4 : ℝ)) := fun x y ↦ by
   fin_cases x <;> fin_cases y <;> simp [bottleneckPathFinFour_apply]
+
 /-- Asymptotic sharpness of the factor $1 / 2$ in Martin–Randall's disjoint decomposition theorem:
 for every constant $c > 1 / 2$, there exists a reversible row-stochastic matrix $P$ on `Fin 4`
 satisfying $\gamma(P) < c\,\gamma(\overline{P})\,\min_{i \in \mathrm{Fin}\,2} \gamma(P_i)$. -/

@@ -353,8 +353,10 @@ section DirectedRounding
 floating-point grid. -/
 noncomputable def rnDown (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (⌊x / binadeUlp p x⌋ : ℝ) * binadeUlp p x
+
 theorem rnDown_def (p : ℕ) (x : ℝ) :
     rnDown p x = if x = 0 then 0 else (⌊x / binadeUlp p x⌋ : ℝ) * binadeUlp p x := by rfl
+
 @[simp, grind =] theorem rnDown_zero (p : ℕ) : rnDown p 0 = 0 := by simp [rnDown_def]
 
 /-- Evaluation of `rnDown` on nonzero inputs. -/
@@ -365,8 +367,10 @@ theorem rnDown_of_ne_zero (p : ℕ) {x : ℝ} (hx : x ≠ 0) :
 floating-point grid. -/
 noncomputable def rnUp (p : ℕ) (x : ℝ) : ℝ :=
   if x = 0 then 0 else (⌈x / binadeUlp p x⌉ : ℝ) * binadeUlp p x
+
 theorem rnUp_def (p : ℕ) (x : ℝ) :
     rnUp p x = if x = 0 then 0 else (⌈x / binadeUlp p x⌉ : ℝ) * binadeUlp p x := by rfl
+
 @[simp, grind =] theorem rnUp_zero (p : ℕ) : rnUp p 0 = 0 := by simp [rnUp_def]
 
 /-- Evaluation of `rnUp` on nonzero inputs. -/
@@ -377,8 +381,10 @@ theorem rnUp_of_ne_zero (p : ℕ) {x : ℝ} (hx : x ≠ 0) :
 precision-`p` floating-point grid. -/
 noncomputable def rnZero (p : ℕ) (x : ℝ) : ℝ :=
   if 0 ≤ x then rnDown p x else rnUp p x
+
 theorem rnZero_def (p : ℕ) (x : ℝ) :
     rnZero p x = if 0 ≤ x then rnDown p x else rnUp p x := by rfl
+
 @[simp, grind =] theorem rnZero_zero (p : ℕ) : rnZero p 0 = 0 := by simp [rnZero_def]
 
 /-- For `0 ≤ x`, `rnZero p x` agrees with `rnDown p x`. -/
@@ -748,10 +754,13 @@ a real closed interval `I`. -/
 noncomputable def outwardInterval (p : ℕ) (I : NumericalAnalysis.RealInterval) :
     NumericalAnalysis.RealInterval :=
   ⟨rnDown p I.lo, rnUp p I.hi, rnDown_le_rnUp_of_le p I.le⟩
+
 theorem outwardInterval_def (p : ℕ) (I : NumericalAnalysis.RealInterval) :
     outwardInterval p I = ⟨rnDown p I.lo, rnUp p I.hi, rnDown_le_rnUp_of_le p I.le⟩ := by rfl
+
 @[simp, grind =] theorem outwardInterval_lo (p : ℕ) (I : NumericalAnalysis.RealInterval) :
     (outwardInterval p I).lo = rnDown p I.lo := by rfl
+
 @[simp, grind =] theorem outwardInterval_hi (p : ℕ) (I : NumericalAnalysis.RealInterval) :
     (outwardInterval p I).hi = rnUp p I.hi := by rfl
 
@@ -789,11 +798,15 @@ section FMA
 /-- IEEE-754 fused multiply-add (`FMA`) at radix-2 precision `p`: evaluates `a * b + c` exactly in
 `ℝ` and applies a single round-to-nearest-even projection `rnBinade p`. -/
 noncomputable def fma (p : ℕ) (a b c : ℝ) : ℝ := rnBinade p (a * b + c)
+
 theorem fma_def (p : ℕ) (a b c : ℝ) : fma p a b c = rnBinade p (a * b + c) := by rfl
+
 @[simp, grind =] theorem fma_zero_left (p : ℕ) (b c : ℝ) : fma p 0 b c = rnBinade p c := by
   simp [fma_def]
+
 @[simp, grind =] theorem fma_zero_right (p : ℕ) (a c : ℝ) : fma p a 0 c = rnBinade p c := by
   simp [fma_def]
+
 @[simp, grind =] theorem fma_add_zero (p : ℕ) (a b : ℝ) : fma p a b 0 = rnBinade p (a * b) := by
   simp [fma_def]
 
@@ -818,10 +831,13 @@ theorem isFloatRound_fma (p : ℕ) (a b c : ℝ) :
 `s = rnBinade p (a * b)` and `e = fma p a b (-s)`. -/
 noncomputable def twoProdFMA (p : ℕ) (a b : ℝ) : ℝ × ℝ :=
   (rnBinade p (a * b), fma p a b (-rnBinade p (a * b)))
+
 theorem twoProdFMA_def (p : ℕ) (a b : ℝ) :
     twoProdFMA p a b = (rnBinade p (a * b), fma p a b (-rnBinade p (a * b))) := by rfl
+
 @[simp, grind =] theorem twoProdFMA_fst (p : ℕ) (a b : ℝ) :
     (twoProdFMA p a b).1 = rnBinade p (a * b) := by rfl
+
 @[simp, grind =] theorem twoProdFMA_snd (p : ℕ) (a b : ℝ) :
     (twoProdFMA p a b).2 = fma p a b (-rnBinade p (a * b)) := by rfl
 

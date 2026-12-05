@@ -174,29 +174,37 @@ variable {d : ℕ} {Ω ΓD ΓN : Set (EuclideanSpace ℝ (Fin d))} (M : Admissib
 
 /-- Canonical `Fintype` instance on the cell index type `M.Cell`. -/
 instance instFintypeCell : Fintype M.Cell := M.cellFintype
+
 /-- Canonical `Fintype` instance on the face index type `M.Face`. -/
 instance instFintypeFace : Fintype M.Face := M.faceFintype
+
 /-- Canonical `Nonempty` instance on the cell index type `M.Cell`. -/
 instance instNonemptyCell : Nonempty M.Cell := M.cellNonempty
 
 /-- Every cell `M.cell K` is open. -/
 theorem isOpen_cell (K : M.Cell) : IsOpen (M.cell K) := by
   obtain ⟨_, _, ν, c, _, _, hK⟩ := M.cell_polyhedral K; exact hK ▸ isOpen_openPolyhedron ν c
+
 /-- Every cell `M.cell K` is convex. -/
 theorem convex_cell (K : M.Cell) : Convex ℝ (M.cell K) := by
   obtain ⟨_, _, ν, c, _, _, hK⟩ := M.cell_polyhedral K; exact hK ▸ convex_openPolyhedron ν c
+
 /-- Every cell `M.cell K` is Borel measurable. -/
 theorem measurableSet_cell (K : M.Cell) : MeasurableSet (M.cell K) :=
   (M.isOpen_cell K).measurableSet
+
 /-- Every closed cell `closure (M.cell K)` is compact. -/
 theorem isCompact_closure_cell (K : M.Cell) : IsCompact (closure (M.cell K)) :=
   (M.cell_isBounded K).isCompact_closure
+
 /-- Every face `M.face σ` is compact. -/
 theorem isCompact_face (σ : M.Face) : IsCompact (M.face σ) :=
   Metric.isCompact_of_isClosed_isBounded (M.face_isClosed σ) (M.face_isBounded σ)
+
 /-- Every face `M.face σ` is Borel measurable. -/
 theorem measurableSet_face (σ : M.Face) : MeasurableSet (M.face σ) :=
   (M.face_isClosed σ).measurableSet
+
 /-- Every face `M.face σ` is nonempty. -/
 theorem face_nonempty (σ : M.Face) : (M.face σ).Nonempty := by
   by_contra h; rw [Set.not_nonempty_iff_eq_empty] at h
@@ -218,7 +226,9 @@ theorem cellFaces_nonempty (K : M.Cell) : (M.cellFaces K).Nonempty := by
 /-- Lebesgue measure $m_K = \mathrm{vol}(K)$ of cell `K`. -/
 @[expose]
 def cellMeasure (K : M.Cell) : ℝ := volume.real (M.cell K)
+
 theorem cellMeasure_def (K : M.Cell) : M.cellMeasure K = volume.real (M.cell K) := rfl
+
 /-- Every cell has strictly positive finite Lebesgue measure `0 < M.cellMeasure K`. -/
 theorem cellMeasure_pos (K : M.Cell) : 0 < M.cellMeasure K :=
   ENNReal.toReal_pos ((M.isOpen_cell K).measure_pos volume (M.cell_nonempty K)).ne'
@@ -242,7 +252,9 @@ theorem euclideanHausdorffMeasure_face_lt_top (σ : M.Face) : μHE[d - 1] (M.fac
 /-- $(d - 1)$-dimensional Euclidean Hausdorff measure $m_\sigma = \mathcal{H}^{d-1}(\sigma)$. -/
 @[expose]
 def faceMeasure (σ : M.Face) : ℝ := (μHE[d - 1]).real (M.face σ)
+
 theorem faceMeasure_def (σ : M.Face) : M.faceMeasure σ = (μHE[d - 1]).real (M.face σ) := rfl
+
 /-- Every face has strictly positive finite Hausdorff measure `0 < M.faceMeasure σ`. -/
 theorem faceMeasure_pos (σ : M.Face) : 0 < M.faceMeasure σ :=
   ENNReal.toReal_pos (M.face_hausdorff_pos σ).ne' (M.euclideanHausdorffMeasure_face_lt_top σ).ne
@@ -264,18 +276,23 @@ theorem not_mem_intFaces_of_dir_or_neu {σ : M.Face}
 @[expose]
 def incidentCells (σ : M.Face) : Finset M.Cell :=
   @Finset.filter M.Cell (fun K ↦ σ ∈ M.cellFaces K) (Classical.decPred _) Finset.univ
+
 @[simp, grind =]
 theorem mem_incidentCells_iff {σ : M.Face} {K : M.Cell} :
     K ∈ M.incidentCells σ ↔ σ ∈ M.cellFaces K := by classical simp [incidentCells]
+
 /-- Every face is incident to at least one cell. -/
 theorem incidentCells_nonempty (σ : M.Face) : (M.incidentCells σ).Nonempty := by
   obtain ⟨K, hK⟩ := mem_iUnion.1 (M.iUnion_cellFaces.symm ▸ mem_univ σ)
   exact ⟨K, M.mem_incidentCells_iff.2 hK⟩
+
 /-- A canonical cell incident to face `σ`. -/
 @[expose]
 def faceCell (σ : M.Face) : M.Cell := (M.incidentCells_nonempty σ).choose
+
 theorem faceCell_mem_incidentCells (σ : M.Face) : M.faceCell σ ∈ M.incidentCells σ :=
   (M.incidentCells_nonempty σ).choose_spec
+
 theorem mem_cellFaces_faceCell (σ : M.Face) : σ ∈ M.cellFaces (M.faceCell σ) :=
   M.mem_incidentCells_iff.1 (M.faceCell_mem_incidentCells σ)
 
@@ -439,8 +456,10 @@ to the hyperplane supporting `M.face σ`. -/
 @[expose]
 def distCellFace (K : M.Cell) (σ : M.Face) : ℝ :=
   |M.faceOffset σ - ⟪M.center K, M.faceNormal σ⟫|
+
 theorem distCellFace_def (K : M.Cell) (σ : M.Face) :
     M.distCellFace K σ = |M.faceOffset σ - ⟪M.center K, M.faceNormal σ⟫| := rfl
+
 /-- For `σ ∈ M.cellFaces K` and `y ∈ M.face σ`,
 `M.distCellFace K σ = ⟪y - M.center K, M.outNormal K σ⟫`. -/
 theorem distCellFace_eq_inner {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces K)
@@ -453,12 +472,14 @@ theorem distCellFace_eq_inner {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFace
   · simp only [h, inner_sub_left, hy_off] at hpos ⊢; rw [abs_of_pos hpos]
   · simp only [h, inner_neg_right, inner_sub_left, hy_off] at hpos ⊢
     rw [abs_of_neg (by linarith)]
+
 /-- For `σ ∈ M.cellFaces K`, `0 < M.distCellFace K σ`. -/
 theorem distCellFace_pos {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces K) :
     0 < M.distCellFace K σ :=
   let ⟨y, hy⟩ := M.face_nonempty σ
   M.distCellFace_eq_inner hK hy ▸
     M.outNormal_strict_outward K σ hK (M.center K) (M.center_mem K) y hy
+
 /-- For `σ ∈ M.cellFaces K`,
 `M.distCellFace K σ ≤ Metric.infDist (M.center K) (M.face σ)`. -/
 theorem distCellFace_le_infDist {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces K) :
@@ -493,18 +514,22 @@ theorem distCellFace_lt_diam {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces
 boundary faces. -/
 @[expose]
 def distFace (σ : M.Face) : ℝ := ∑ K ∈ M.incidentCells σ, M.distCellFace K σ
+
 theorem distFace_def (σ : M.Face) :
     M.distFace σ = ∑ K ∈ M.incidentCells σ, M.distCellFace K σ := rfl
+
 /-- On an internal face `σ` separating `K ≠ L`,
 `M.distFace σ = M.distCellFace K σ + M.distCellFace L σ`. -/
 theorem distFace_int_eq_add {σ : M.Face} (hσ : σ ∈ M.intFaces) {K L : M.Cell} (hKL : K ≠ L)
     (hK : σ ∈ M.cellFaces K) (hL : σ ∈ M.cellFaces L) :
     M.distFace σ = M.distCellFace K σ + M.distCellFace L σ := by
   classical rw [distFace_def, M.incidentCells_int hKL hK hL hσ, Finset.sum_pair hKL]
+
 /-- On a boundary face `σ ∉ M.intFaces` of cell `K`, `M.distFace σ = M.distCellFace K σ`. -/
 theorem distFace_ext_eq {σ : M.Face} (hσ : σ ∉ M.intFaces) {K : M.Cell}
     (hK : σ ∈ M.cellFaces K) : M.distFace σ = M.distCellFace K σ := by
   rw [distFace_def, M.incidentCells_ext hσ hK, Finset.sum_singleton]
+
 /-- Every face distance is strictly positive: `0 < M.distFace σ`. -/
 theorem distFace_pos (σ : M.Face) : 0 < M.distFace σ := by
   rcases M.mem_int_or_dir_or_neu σ with hσ | hσ
@@ -545,6 +570,7 @@ theorem distFace_int_eq_dist {σ : M.Face} (hσ : σ ∈ M.intFaces) {K L : M.Ce
 @[expose]
 def boundaryProj (K : M.Cell) (σ : M.Face) : EuclideanSpace ℝ (Fin d) :=
   M.center K + M.distCellFace K σ • M.outNormal K σ
+
 theorem boundaryProj_def (K : M.Cell) (σ : M.Face) :
     M.boundaryProj K σ = M.center K + M.distCellFace K σ • M.outNormal K σ := rfl
 
@@ -572,22 +598,29 @@ theorem boundaryProj_mem_and_dist {σ : M.Face} (hσ : σ ∈ M.dirFaces ∨ σ 
 /-- Face transmissivity $a_\sigma = m_\sigma / d_\sigma$. -/
 @[expose]
 def transmissivity (σ : M.Face) : ℝ := M.faceMeasure σ / M.distFace σ
+
 theorem transmissivity_def (σ : M.Face) :
     M.transmissivity σ = M.faceMeasure σ / M.distFace σ := rfl
+
 theorem transmissivity_pos (σ : M.Face) : 0 < M.transmissivity σ :=
   div_pos (M.faceMeasure_pos σ) (M.distFace_pos σ)
+
 /-- Global mesh size $\mathrm{size}_{\mathcal{T}} = \max_{K \in \mathcal{T}} \mathrm{diam}(K)$. -/
 @[expose]
 def meshSize : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun K : M.Cell ↦ Metric.diam (M.cell K)
+
 theorem meshSize_def :
     M.meshSize = Finset.univ.sup' Finset.univ_nonempty fun K : M.Cell ↦ Metric.diam (M.cell K) :=
   rfl
+
 theorem diam_cell_le_meshSize (K : M.Cell) : Metric.diam (M.cell K) ≤ M.meshSize :=
   Finset.le_sup' (fun C : M.Cell ↦ Metric.diam (M.cell C)) (Finset.mem_univ K)
+
 private lemma diam_cell_pos (K : M.Cell) : 0 < Metric.diam (M.cell K) :=
   let ⟨_, hσ⟩ := M.cellFaces_nonempty K
   (M.distCellFace_pos hσ).trans (M.distCellFace_lt_diam hσ)
+
 theorem meshSize_pos : 0 < M.meshSize :=
   let ⟨K⟩ := M.cellNonempty; (diam_cell_pos M K).trans_le (M.diam_cell_le_meshSize K)
 
@@ -611,14 +644,17 @@ def regularity : ℝ :=
   (Finset.univ : Finset M.Cell).inf' Finset.univ_nonempty fun K ↦
     (1 / ((M.cellFaces K).card : ℝ)) * (M.cellFaces K).inf' (M.cellFaces_nonempty K) fun σ ↦
       M.distCellFace K σ / Metric.diam (M.cell K)
+
 theorem regularity_def :
     M.regularity = (Finset.univ : Finset M.Cell).inf' Finset.univ_nonempty fun K ↦
       (1 / ((M.cellFaces K).card : ℝ)) * (M.cellFaces K).inf' (M.cellFaces_nonempty K) fun σ ↦
         M.distCellFace K σ / Metric.diam (M.cell K) := rfl
+
 theorem regularity_pos : 0 < M.regularity := by
   rw [regularity_def, Finset.lt_inf'_iff]
   refine fun K _ ↦ mul_pos (one_div_pos.2 (Nat.cast_pos.2 (M.cellFaces_nonempty K).card_pos)) ?_
   rw [Finset.lt_inf'_iff]; exact fun σ hσ ↦ div_pos (M.distCellFace_pos hσ) (diam_cell_pos M K)
+
 theorem regularity_le_one : M.regularity ≤ 1 := by
   obtain ⟨K⟩ := M.cellNonempty; obtain ⟨σ, hσ⟩ := M.cellFaces_nonempty K
   refine (Finset.inf'_le (fun C : M.Cell ↦ (1 / ((M.cellFaces C).card : ℝ)) *
@@ -642,6 +678,7 @@ def mirror {X : Type*} (uCell : M.Cell → X) (uDir : M.Face → X) (K : M.Cell)
   @ite X (σ ∈ M.dirFaces) (Classical.propDecidable _) (uDir σ)
     (@dite X (∃ L : M.Cell, L ≠ K ∧ σ ∈ M.cellFaces L) (Classical.propDecidable _)
       (fun h ↦ uCell h.choose) (fun _ ↦ uCell K))
+
 theorem mirror_def {X : Type*} (uCell : M.Cell → X) (uDir : M.Face → X)
     (K : M.Cell) (σ : M.Face) :
     M.mirror uCell uDir K σ =
@@ -682,6 +719,7 @@ theorem mirror_neu {X : Type*} (uCell : M.Cell → X) (uDir : M.Face → X)
 @[expose]
 def mirrorCenter (K : M.Cell) (σ : M.Face) : EuclideanSpace ℝ (Fin d) :=
   M.mirror M.center (fun τ ↦ M.boundaryProj (M.faceCell τ) τ) K σ
+
 theorem mirrorCenter_def (K : M.Cell) (σ : M.Face) : M.mirrorCenter K σ =
     M.mirror M.center (fun τ ↦ M.boundaryProj (M.faceCell τ) τ) K σ := rfl
 
@@ -872,11 +910,14 @@ and face `σ`. -/
 @[expose]
 def halfDiamond (K : M.Cell) (σ : M.Face) : Set (EuclideanSpace ℝ (Fin d)) :=
   cone (M.center K) (M.face σ)
+
 theorem halfDiamond_def (K : M.Cell) (σ : M.Face) :
     M.halfDiamond K σ = cone (M.center K) (M.face σ) := rfl
+
 theorem halfDiamond_eq_convexHull (K : M.Cell) (σ : M.Face) :
     M.halfDiamond K σ = convexHull ℝ (insert (M.center K) (M.face σ)) :=
   (convexHull_insert_eq_cone (M.center K) (M.face_nonempty σ) (M.face_convex σ)).symm
+
 theorem halfDiamond_subset_closure_cell {K : M.Cell} {σ : M.Face} (hK : σ ∈ M.cellFaces K) :
     M.halfDiamond K σ ⊆ closure (M.cell K) :=
   M.halfDiamond_eq_convexHull K σ ▸ convexHull_min (Set.insert_subset_iff.2
@@ -1050,15 +1091,19 @@ cells. -/
 @[expose]
 def diamond (σ : M.Face) : Set (EuclideanSpace ℝ (Fin d)) :=
   ⋃ K ∈ M.incidentCells σ, M.halfDiamond K σ
+
 theorem diamond_def (σ : M.Face) :
     M.diamond σ = ⋃ K ∈ M.incidentCells σ, M.halfDiamond K σ := rfl
+
 theorem diamond_int {σ : M.Face} (hσ : σ ∈ M.intFaces) {K L : M.Cell} (hKL : K ≠ L)
     (hK : σ ∈ M.cellFaces K) (hL : σ ∈ M.cellFaces L) :
     M.diamond σ = M.halfDiamond K σ ∪ M.halfDiamond L σ := by
   classical simp [diamond, M.incidentCells_int hKL hK hL hσ]
+
 theorem diamond_ext {σ : M.Face} (hσ : σ ∉ M.intFaces) {K : M.Cell}
     (hK : σ ∈ M.cellFaces K) : M.diamond σ = M.halfDiamond K σ := by
   simp [diamond, M.incidentCells_ext hσ hK]
+
 theorem diamond_eq_convexHull_ext {σ : M.Face} (hσ : σ ∉ M.intFaces) {K : M.Cell}
     (hK : σ ∈ M.cellFaces K) :
     M.diamond σ = convexHull ℝ (insert (M.center K) (M.face σ)) := by

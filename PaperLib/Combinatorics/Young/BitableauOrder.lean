@@ -38,10 +38,12 @@ namespace YoungDiagram
 /-- Strict lexicographic order on Young diagrams by row lengths. -/
 def lexLT (μ ν : YoungDiagram) : Prop :=
   ∃ i : ℕ, μ.rowLen i < ν.rowLen i ∧ ∀ j < i, μ.rowLen j = ν.rowLen j
+
 /-- Definitional unfolding of `YoungDiagram.lexLT`. -/
 theorem lexLT_def (μ ν : YoungDiagram) :
     lexLT μ ν = (∃ i : ℕ, μ.rowLen i < ν.rowLen i ∧ ∀ j < i, μ.rowLen j = ν.rowLen j) := by
   rw [lexLT]
+
 /-- Characterization of `YoungDiagram.lexLT`. -/
 theorem lexLT_iff {μ ν : YoungDiagram} :
     lexLT μ ν ↔ ∃ i : ℕ, μ.rowLen i < ν.rowLen i ∧ ∀ j < i, μ.rowLen j = ν.rowLen j := by
@@ -49,8 +51,10 @@ theorem lexLT_iff {μ ν : YoungDiagram} :
 
 /-- Non-strict lexicographic order on Young diagrams by row lengths. -/
 def lexLE (μ ν : YoungDiagram) : Prop := μ = ν ∨ lexLT μ ν
+
 /-- Definitional unfolding of `YoungDiagram.lexLE`. -/
 theorem lexLE_def (μ ν : YoungDiagram) : lexLE μ ν = (μ = ν ∨ lexLT μ ν) := by rw [lexLE]
+
 /-- Characterization of `YoungDiagram.lexLE`. -/
 theorem lexLE_iff {μ ν : YoungDiagram} : lexLE μ ν ↔ μ = ν ∨ lexLT μ ν := by rw [lexLE_def]
 
@@ -127,11 +131,13 @@ variable {n : ℕ}
 /-- Strict lexicographic order on partitions of `n`, defined via their Young diagrams. -/
 def lexLT (lam μ : n.Partition) : Prop :=
   YoungDiagram.lexLT (YoungDiagram.ofPartition lam) (YoungDiagram.ofPartition μ)
+
 /-- Definitional unfolding of `Nat.Partition.lexLT`. -/
 theorem lexLT_def (lam μ : n.Partition) :
     lexLT lam μ =
       YoungDiagram.lexLT (YoungDiagram.ofPartition lam) (YoungDiagram.ofPartition μ) := by
   rw [lexLT]
+
 /-- Characterization of `Nat.Partition.lexLT`. -/
 theorem lexLT_iff {lam μ : n.Partition} :
     lexLT lam μ ↔
@@ -140,19 +146,24 @@ theorem lexLT_iff {lam μ : n.Partition} :
 
 /-- Non-strict lexicographic order on partitions of `n`. -/
 def lexLE (lam μ : n.Partition) : Prop := lam = μ ∨ lexLT lam μ
+
 /-- Definitional unfolding of `Nat.Partition.lexLE`. -/
 theorem lexLE_def (lam μ : n.Partition) : lexLE lam μ = (lam = μ ∨ lexLT lam μ) := by rw [lexLE]
+
 /-- Characterization of `Nat.Partition.lexLE`. -/
 theorem lexLE_iff {lam μ : n.Partition} : lexLE lam μ ↔ lam = μ ∨ lexLT lam μ := by rw [lexLE_def]
 
 /-- `Nat.Partition.lexLT` is irreflexive. -/
 @[simp] theorem lexLT_irrefl (lam : n.Partition) : ¬ lexLT lam lam := YoungDiagram.lexLT_irrefl _
+
 /-- `Nat.Partition.lexLT` is asymmetric. -/
 theorem lexLT_asymm {lam μ : n.Partition} (h : lexLT lam μ) : ¬ lexLT μ lam :=
   YoungDiagram.lexLT_asymm h
+
 /-- `Nat.Partition.lexLT` is transitive. -/
 theorem lexLT_trans {lam μ ν : n.Partition} (h₁ : lexLT lam μ) (h₂ : lexLT μ ν) : lexLT lam ν :=
   YoungDiagram.lexLT_trans h₁ h₂
+
 /-- `Nat.Partition.lexLT` satisfies trichotomy. -/
 theorem lexLT_trichotomous (lam μ : n.Partition) : lexLT lam μ ∨ lam = μ ∨ lexLT μ lam :=
   (YoungDiagram.lexLT_trichotomous _ _).elim Or.inl
@@ -168,6 +179,7 @@ theorem isStrictTotalOrder_lexLT : IsStrictTotalOrder n.Partition lexLT where
 
 /-- `Nat.Partition.lexLE` is reflexive. -/
 @[simp] theorem lexLE_refl (lam : n.Partition) : lexLE lam lam := Or.inl rfl
+
 /-- If `lam < μ` lexicographically, then `lam` does not dominate `μ`. -/
 theorem not_dominates_of_lexLT {lam μ : n.Partition} (h : lexLT lam μ) : ¬ lam.Dominates μ :=
   YoungDiagram.not_dominates_of_lexLT h
@@ -194,6 +206,7 @@ noncomputable def lexLinearOrder (n : ℕ) : LinearOrder n.Partition where
 /-- The strict order of `lexLinearOrder n` is `Nat.Partition.lexLT`. -/
 theorem lexLinearOrder_lt_iff {lam μ : n.Partition} :
     @LT.lt n.Partition (lexLinearOrder n).toLT lam μ ↔ lexLT lam μ := Iff.rfl
+
 /-- The weak order of `lexLinearOrder n` is `Nat.Partition.lexLE`. -/
 theorem lexLinearOrder_le_iff {lam μ : n.Partition} :
     @LE.le n.Partition (lexLinearOrder n).toLE lam μ ↔ lexLE lam μ := Iff.rfl
@@ -215,12 +228,14 @@ occurring in different rows of `t` and `s` lies in a strictly earlier row of `t`
 def lastLetterLT (t s : YoungTableau μ) : Prop :=
   ∃ k : Fin μ.card, YoungTableau.rowIndex t k < YoungTableau.rowIndex s k ∧
     ∀ m : Fin μ.card, k < m → YoungTableau.rowIndex t m = YoungTableau.rowIndex s m
+
 /-- Definitional unfolding of `lastLetterLT`. -/
 theorem lastLetterLT_def (t s : YoungTableau μ) :
     lastLetterLT t s =
       (∃ k : Fin μ.card, YoungTableau.rowIndex t k < YoungTableau.rowIndex s k ∧
         ∀ m : Fin μ.card, k < m → YoungTableau.rowIndex t m = YoungTableau.rowIndex s m) := by
   rw [lastLetterLT]
+
 /-- Characterization of `lastLetterLT`. -/
 theorem lastLetterLT_iff {t s : YoungTableau μ} :
     lastLetterLT t s ↔
@@ -231,10 +246,12 @@ theorem lastLetterLT_iff {t s : YoungTableau μ} :
 /-- Non-strict last-letter preorder on Young tableaux of shape `μ`. -/
 def lastLetterLE (t s : YoungTableau μ) : Prop :=
   YoungTableau.rowIndex t = YoungTableau.rowIndex s ∨ lastLetterLT t s
+
 /-- Definitional unfolding of `lastLetterLE`. -/
 theorem lastLetterLE_def (t s : YoungTableau μ) :
     lastLetterLE t s = (YoungTableau.rowIndex t = YoungTableau.rowIndex s ∨ lastLetterLT t s) := by
   rw [lastLetterLE]
+
 /-- Characterization of `lastLetterLE`. -/
 theorem lastLetterLE_iff {t s : YoungTableau μ} :
     lastLetterLE t s ↔ YoungTableau.rowIndex t = YoungTableau.rowIndex s ∨ lastLetterLT t s := by
@@ -628,12 +645,14 @@ variable {n : ℕ}
 
 /-- Forget standardness of the left tableau of a half-standard bitableau. -/
 def toBitableau (B : HalfStdBitableau n) : Bitableau n := ⟨B.shape, B.left.toTableau, B.right⟩
+
 /-- Definitional unfolding of `HalfStdBitableau.toBitableau`. -/
 theorem toBitableau_def (B : HalfStdBitableau n) :
     B.toBitableau = ⟨B.shape, B.left.toTableau, B.right⟩ := by rw [toBitableau]
 
 /-- Extract the left standard tableau of a half-standard bitableau as a `StdTableau n`. -/
 def leftStd (B : HalfStdBitableau n) : StdTableau n := ⟨B.shape, B.left⟩
+
 /-- Definitional unfolding of `HalfStdBitableau.leftStd`. -/
 theorem leftStd_def (B : HalfStdBitableau n) : B.leftStd = ⟨B.shape, B.left⟩ := by rw [leftStd]
 
@@ -679,6 +698,7 @@ variable {n : ℕ}
 
 /-- View a standard bitableau as a half-standard bitableau. -/
 def toHalfStd (B : StdBitableau n) : HalfStdBitableau n := ⟨B.shape, B.left, B.right.toTableau⟩
+
 /-- Definitional unfolding of `StdBitableau.toHalfStd`. -/
 theorem toHalfStd_def (B : StdBitableau n) :
     B.toHalfStd = ⟨B.shape, B.left, B.right.toTableau⟩ := by rw [toHalfStd]
@@ -686,17 +706,20 @@ theorem toHalfStd_def (B : StdBitableau n) :
 /-- View a standard bitableau as a general bitableau. -/
 def toBitableau (B : StdBitableau n) : Bitableau n :=
   ⟨B.shape, B.left.toTableau, B.right.toTableau⟩
+
 /-- Definitional unfolding of `StdBitableau.toBitableau`. -/
 theorem toBitableau_def (B : StdBitableau n) :
     B.toBitableau = ⟨B.shape, B.left.toTableau, B.right.toTableau⟩ := by rw [toBitableau]
 
 /-- The left standard tableau of a standard bitableau as a `StdTableau n`. -/
 def leftStd (B : StdBitableau n) : StdTableau n := ⟨B.shape, B.left⟩
+
 /-- Definitional unfolding of `StdBitableau.leftStd`. -/
 theorem leftStd_def (B : StdBitableau n) : B.leftStd = ⟨B.shape, B.left⟩ := by rw [leftStd]
 
 /-- The right standard tableau of a standard bitableau as a `StdTableau n`. -/
 def rightStd (B : StdBitableau n) : StdTableau n := ⟨B.shape, B.right⟩
+
 /-- Definitional unfolding of `StdBitableau.rightStd`. -/
 theorem rightStd_def (B : StdBitableau n) : B.rightStd = ⟨B.shape, B.right⟩ := by rw [rightStd]
 
@@ -718,9 +741,11 @@ def equivSigma (n : ℕ) :
   invFun p := ⟨p.1, p.2.1, p.2.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Evaluation of `StdBitableau.equivSigma`. -/
 @[simp] theorem equivSigma_apply (B : StdBitableau n) :
     equivSigma n B = ⟨B.shape, B.left, B.right⟩ := by rw [equivSigma]; rfl
+
 /-- Evaluation of `(StdBitableau.equivSigma n).symm`. -/
 @[simp] theorem equivSigma_symm_apply
     (p : Σ lam : n.Partition,
@@ -745,14 +770,17 @@ end StdBitableau
 Robinson–Schensted–Knuth correspondence `TauCeti.rsk n`. -/
 noncomputable def stdBitableauEquivPerm (n : ℕ) : StdBitableau n ≃ Equiv.Perm (Fin n) :=
   (StdBitableau.equivSigma n).trans (TauCeti.rsk n).symm
+
 /-- Definitional unfolding of `stdBitableauEquivPerm`. -/
 theorem stdBitableauEquivPerm_def (n : ℕ) :
     stdBitableauEquivPerm n = (StdBitableau.equivSigma n).trans (TauCeti.rsk n).symm := by
   rw [stdBitableauEquivPerm]
+
 /-- Evaluation of `stdBitableauEquivPerm`. -/
 @[simp] theorem stdBitableauEquivPerm_apply {n : ℕ} (B : StdBitableau n) :
     stdBitableauEquivPerm n B = (TauCeti.rsk n).symm ⟨B.shape, B.left, B.right⟩ := by
   rw [stdBitableauEquivPerm_def]; rfl
+
 /-- Evaluation of `(stdBitableauEquivPerm n).symm`. -/
 @[simp] theorem stdBitableauEquivPerm_symm_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (stdBitableauEquivPerm n).symm σ =
@@ -778,18 +806,22 @@ theorem sum_sq_standardCount (n : ℕ) :
 theorem stdBitableau_lt_iff {n : ℕ} {B C : StdBitableau n} :
     B < C ↔ B.leftStd < C.leftStd ∨ (B.leftStd = C.leftStd ∧ B.rightStd < C.rightStd) :=
   Prod.Lex.lt_iff
+
 /-- Characterization of `≤` on `StdBitableau n`. -/
 theorem stdBitableau_le_iff {n : ℕ} {B C : StdBitableau n} :
     B ≤ C ↔ B.leftStd < C.leftStd ∨ (B.leftStd = C.leftStd ∧ B.rightStd ≤ C.rightStd) :=
   Prod.Lex.le_iff
+
 /-- If `B < C` in `StdBitableau n`, then `B.leftStd ≤ C.leftStd`. -/
 theorem stdBitableau_leftStd_le_of_lt {n : ℕ} {B C : StdBitableau n} (h : B < C) :
     B.leftStd ≤ C.leftStd := (stdBitableau_lt_iff.mp h).elim le_of_lt (le_of_eq ·.1)
+
 /-- If `B < C` in `StdBitableau n`, then either `B.leftStd < C.leftStd` or
 `B.rightStd < C.rightStd`. -/
 theorem stdBitableau_leftStd_lt_or_rightStd_lt_of_lt {n : ℕ} {B C : StdBitableau n} (h : B < C) :
     B.leftStd < C.leftStd ∨ B.rightStd < C.rightStd :=
   (stdBitableau_lt_iff.mp h).elim Or.inl (Or.inr ·.2)
+
 /-- If `B < C` in `StdBitableau n`, then `B.shape` is lexicographically at most `C.shape`. -/
 theorem stdBitableau_shape_lexLE_of_lt {n : ℕ} {B C : StdBitableau n} (h : B < C) :
     Nat.Partition.lexLE B.shape C.shape :=

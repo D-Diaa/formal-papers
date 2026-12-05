@@ -94,15 +94,18 @@ def centralizerSubalgebra (ρ₀ : ContinuousResidualRep G n k) : Subalgebra k (
   add_mem' {X Y} hX hY g := by rw [Matrix.add_mul, hX g, hY g, Matrix.mul_add]
   zero_mem' g := by rw [Matrix.zero_mul, Matrix.mul_zero]
   algebraMap_mem' c g := Algebra.commutes c (ρ₀.hom g : Matrix n n k)
+
 /-- Membership in `centralizerSubalgebra ρ₀` unfolds to `X * ρ₀(g) = ρ₀(g) * X` for all `g : G`. -/
 @[scoped simp] theorem mem_centralizerSubalgebra_iff {ρ₀ : ContinuousResidualRep G n k}
     {X : Matrix n n k} : X ∈ centralizerSubalgebra ρ₀ ↔
       ∀ g : G, X * (ρ₀.hom g : Matrix n n k) = (ρ₀.hom g : Matrix n n k) * X := Iff.rfl
+
 /-- Symmetric commutation characterization `ρ₀(g) * X = X * ρ₀(g)` for `centralizerSubalgebra`. -/
 theorem mem_centralizerSubalgebra_iff_comm {ρ₀ : ContinuousResidualRep G n k} {X : Matrix n n k} :
     X ∈ centralizerSubalgebra ρ₀ ↔
       ∀ g : G, (ρ₀.hom g : Matrix n n k) * X = X * (ρ₀.hom g : Matrix n n k) :=
   (mem_centralizerSubalgebra_iff (ρ₀ := ρ₀)).trans (forall_congr' fun _ ↦ eq_comm)
+
 /-- Conjugation-invariance characterization `ρ₀(g) * X * ρ₀(g)⁻¹ = X` for
 `centralizerSubalgebra ρ₀`. -/
 theorem mem_centralizerSubalgebra_iff_conj {ρ₀ : ContinuousResidualRep G n k} {X : Matrix n n k} :
@@ -113,9 +116,11 @@ theorem mem_centralizerSubalgebra_iff_conj {ρ₀ : ContinuousResidualRep G n k}
     Matrix.mul_one], fun hg ↦ ?_⟩
   nth_rw 2 [← hg]
   rw [Matrix.mul_assoc, Units.inv_mul, Matrix.mul_one]
+
 /-- The underlying $k$-submodule of $G$-equivariant endomorphisms of `ρ₀`. -/
 def centralizerSubmodule (ρ₀ : ContinuousResidualRep G n k) : Submodule k (Matrix n n k) :=
   (centralizerSubalgebra ρ₀).toSubmodule
+
 /-- Membership in `centralizerSubmodule ρ₀` agrees with membership in `centralizerSubalgebra ρ₀`. -/
 @[scoped simp] theorem mem_centralizerSubmodule_iff {ρ₀ : ContinuousResidualRep G n k}
     {X : Matrix n n k} : X ∈ centralizerSubmodule ρ₀ ↔ X ∈ centralizerSubalgebra ρ₀ := Iff.rfl
@@ -133,6 +138,7 @@ private lemma matrix_scalar_eq_algebraMap (c : k) :
 theorem scalar_mem_centralizerSubalgebra (ρ₀ : ContinuousResidualRep G n k) (c : k) :
     Matrix.scalar n c ∈ centralizerSubalgebra ρ₀ :=
   matrix_scalar_eq_algebraMap (n := n) c ▸ (centralizerSubalgebra ρ₀).algebraMap_mem c
+
 /-- If `u : (Matrix n n k)ˣ` lies in `centralizerSubalgebra ρ₀`, so does `(↑u⁻¹ : Matrix n n k)`. -/
 theorem inv_mem_centralizerSubalgebra (ρ₀ : ContinuousResidualRep G n k) (u : (Matrix n n k)ˣ)
     (hu : (u : Matrix n n k) ∈ centralizerSubalgebra ρ₀) :
@@ -146,6 +152,7 @@ theorem inv_mem_centralizerSubalgebra (ρ₀ : ContinuousResidualRep G n k) (u :
   rw [← Matrix.mul_assoc (↑u⁻¹ : Matrix n n k) (u : Matrix n n k), Units.inv_mul, Matrix.one_mul,
     Matrix.mul_assoc, Matrix.mul_assoc, Units.mul_inv, Matrix.mul_one] at h1
   exact h1.symm
+
 /-- Restricting `ρ₀` along a continuous homomorphism `ι : H →* G` satisfies
 `centralizerSubalgebra ρ₀ ≤ centralizerSubalgebra (ρ₀.restrict hι)`. -/
 theorem centralizerSubalgebra_le_restrict {H : Type uG} [Group H] [TopologicalSpace H]
@@ -153,6 +160,7 @@ theorem centralizerSubalgebra_le_restrict {H : Type uG} [Group H] [TopologicalSp
     centralizerSubalgebra ρ₀ ≤ centralizerSubalgebra (ρ₀.restrict hι) := fun _ hX h ↦ by
   rw [ContinuousResidualRep.restrict_hom, MonoidHom.comp_apply]
   exact hX (ι h)
+
 /-- Restricting `ρ₀` along a surjective continuous homomorphism `ι : H →* G` preserves
 `centralizerSubalgebra` identically. -/
 theorem centralizerSubalgebra_restrict_of_surjective {H : Type uG} [Group H] [TopologicalSpace H]
@@ -161,6 +169,7 @@ theorem centralizerSubalgebra_restrict_of_surjective {H : Type uG} [Group H] [To
     centralizerSubalgebra (ρ₀.restrict hι) = centralizerSubalgebra ρ₀ :=
   le_antisymm (fun _ hX g ↦ let ⟨h, hg⟩ := hsurj g
     hg ▸ hX h) (centralizerSubalgebra_le_restrict hι ρ₀)
+
 /-- **Subalgebra characterization of scalar centralizers**: `ρ₀` satisfies
 `GaloisDeformation.HasScalarCentralizer ρ₀.hom` iff `centralizerSubalgebra ρ₀ = ⊥`. -/
 theorem hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot (ρ₀ : ContinuousResidualRep G n k) :
@@ -171,6 +180,7 @@ theorem hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot (ρ₀ : Continuou
     exact matrix_scalar_eq_algebraMap (n := n) c ▸ Algebra.mem_bot.mpr ⟨c, rfl⟩
   · obtain ⟨c, hc⟩ := Algebra.mem_bot.mp (hbot (mem_centralizerSubalgebra_iff_comm.mpr hX))
     exact ⟨c, hc.symm.trans (matrix_scalar_eq_algebraMap c).symm⟩
+
 /-- On a nonempty finite index type `n`, `algebraMap k (Matrix n n k)` is injective. -/
 theorem algebraMap_matrix_injective [Nonempty n] :
     Function.Injective (algebraMap k (Matrix n n k)) := by
@@ -179,6 +189,7 @@ theorem algebraMap_matrix_injective [Nonempty n] :
   have hdiag := congrFun (congrFun hc i₀) i₀
   rwa [← matrix_scalar_eq_algebraMap, ← matrix_scalar_eq_algebraMap, Matrix.scalar_apply,
     Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.diagonal_apply_eq] at hdiag
+
 /-- On a nonempty finite index type `n`, `(⊥ : Subalgebra k (Matrix n n k))` has dimension `1`. -/
 theorem finrank_bot_subalgebra_matrix [Nonempty n] :
     Module.finrank k (⊥ : Subalgebra k (Matrix n n k)) = 1 := by
@@ -193,6 +204,7 @@ theorem finrank_bot_subalgebra_matrix [Nonempty n] :
        fun y ↦ let ⟨c, hc⟩ := Algebra.mem_bot.mp y.2
          ⟨c, Subtype.ext hc⟩⟩
   exact e.symm.finrank_eq.trans (Module.finrank_self k)
+
 /-- Under `HasScalarCentralizer ρ₀.hom` on a nonempty index type `n`, `Algebra.ofId` induces a
 canonical $k$-algebra isomorphism `k ≃ₐ[k] centralizerSubalgebra ρ₀`. -/
 noncomputable def centralizerAlgEquivOfHasScalarCentralizer [Nonempty n]
@@ -206,6 +218,7 @@ noncomputable def centralizerAlgEquivOfHasScalarCentralizer [Nonempty n]
       rw [hbot] at hmem
       obtain ⟨c, hc⟩ := Algebra.mem_bot.mp hmem
       exact ⟨c, Subtype.ext hc⟩⟩
+
 /-- Forward evaluation of `centralizerAlgEquivOfHasScalarCentralizer` sends `c` to
 `Matrix.scalar n c`. -/
 @[scoped simp] theorem centralizerAlgEquivOfHasScalarCentralizer_apply_coe [Nonempty n]
@@ -213,6 +226,7 @@ noncomputable def centralizerAlgEquivOfHasScalarCentralizer [Nonempty n]
     (c : k) : ((centralizerAlgEquivOfHasScalarCentralizer hcent c : centralizerSubalgebra ρ₀) :
       Matrix n n k) = Matrix.scalar n c :=
   (matrix_scalar_eq_algebraMap c).symm
+
 /-- When `Nonempty n` and `HasScalarCentralizer ρ₀.hom`, `centralizerSubalgebra ρ₀` has
 $k$-dimension `1`. -/
 theorem finrank_centralizerSubalgebra_of_hasScalarCentralizer [Nonempty n]
@@ -220,6 +234,7 @@ theorem finrank_centralizerSubalgebra_of_hasScalarCentralizer [Nonempty n]
     Module.finrank k (centralizerSubalgebra ρ₀) = 1 :=
   (centralizerAlgEquivOfHasScalarCentralizer hcent).toLinearEquiv.symm.finrank_eq.trans
     (Module.finrank_self k)
+
 /-- On any nonempty finite index type `n`, `1 ≤ Module.finrank k (centralizerSubalgebra ρ₀)`. -/
 theorem one_le_finrank_centralizerSubalgebra [Nonempty n] (ρ₀ : ContinuousResidualRep G n k) :
     1 ≤ Module.finrank k (centralizerSubalgebra ρ₀) := by
@@ -227,6 +242,7 @@ theorem one_le_finrank_centralizerSubalgebra [Nonempty n] (ρ₀ : ContinuousRes
     (bot_le : (⊥ : Subalgebra k (Matrix n n k)) ≤ centralizerSubalgebra ρ₀))
   rwa [show Module.finrank k (⊥ : Subalgebra k (Matrix n n k)).toSubmodule = 1 from
     finrank_bot_subalgebra_matrix] at hfin
+
 /-- **Dimension characterization of scalar centralizers**: for nonempty `n`,
 `HasScalarCentralizer ρ₀.hom` holds iff `Module.finrank k (centralizerSubalgebra ρ₀) = 1`. -/
 theorem hasScalarCentralizer_iff_finrank_centralizerSubalgebra_eq_one [Nonempty n]
@@ -240,18 +256,21 @@ theorem hasScalarCentralizer_iff_finrank_centralizerSubalgebra_eq_one [Nonempty 
       Module.finrank k (centralizerSubalgebra ρ₀).toSubmodule :=
     finrank_bot_subalgebra_matrix.trans hdim.symm
   exact Subalgebra.toSubmodule_injective (Submodule.eq_of_le_of_finrank_eq hle heq_dim).symm
+
 /-- For `trivialResidualRep G n k`, `centralizerSubalgebra (trivialResidualRep G n k) = ⊤`. -/
 @[simp] theorem centralizerSubalgebra_trivialResidualRep :
     centralizerSubalgebra (trivialResidualRep G n k) = ⊤ := by
   rw [eq_top_iff]
   intro X _ g
   rw [trivialResidualRep_hom, MonoidHom.one_apply, Units.val_one, Matrix.mul_one, Matrix.one_mul]
+
 /-- The endomorphism algebra of `trivialResidualRep G n k` has $k$-dimension `|n| * |n|`. -/
 theorem finrank_centralizerSubalgebra_trivialResidualRep :
     Module.finrank k (centralizerSubalgebra (trivialResidualRep G n k)) =
       Fintype.card n * Fintype.card n := by
   rw [centralizerSubalgebra_trivialResidualRep, Subalgebra.topEquiv.toLinearEquiv.finrank_eq,
     Module.finrank_matrix, Module.finrank_self, mul_one]
+
 /-- Whenever `Nontrivial n`, `centralizerSubalgebra (trivialResidualRep G n k) ≠ ⊥`. -/
 theorem centralizerSubalgebra_trivialResidualRep_ne_bot [Nontrivial n] :
     centralizerSubalgebra (trivialResidualRep G n k) ≠ ⊥ := by
@@ -270,11 +289,13 @@ theorem centralizerSubalgebra_trivialResidualRep_ne_bot [Nontrivial n] :
   simp only [hdiag, Matrix.scalar_apply, Matrix.diagonal_apply_ne _ hij, Matrix.single_apply,
     and_self, ↓reduceIte] at hoff
   exact zero_ne_one hoff
+
 /-- Whenever `Nontrivial n`, `trivialResidualRep G n k` fails `HasScalarCentralizer`. -/
 theorem not_hasScalarCentralizer_trivialResidualRep_of_nontrivial [Nontrivial n] :
     ¬ GaloisDeformation.HasScalarCentralizer (trivialResidualRep G n k).hom :=
   (hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot (trivialResidualRep G n k)).not.mpr
     centralizerSubalgebra_trivialResidualRep_ne_bot
+
 /-- Over every topological group `G` and field `k`, `trivialResidualRep G (Fin 2) k` fails
 `GaloisDeformation.HasScalarCentralizer`. -/
 theorem not_hasScalarCentralizer_trivialResidualRep_fin_two :
@@ -294,12 +315,14 @@ theorem hasScalarCentralizer_residual_of_span_eq_top {ρ₀ : ContinuousResidual
     (hspan : Submodule.span k (Set.range fun g : G ↦ (ρ₀.hom g : Matrix n n k)) = ⊤) :
     GaloisDeformation.HasScalarCentralizer ρ₀.hom :=
   hasScalarCentralizer_of_span_eq_top hspan
+
 /-- If the $k$-span of `ρ₀.hom(G)` equals `⊤`, then `centralizerSubalgebra ρ₀ = ⊥`. -/
 theorem centralizerSubalgebra_eq_bot_of_span_eq_top {ρ₀ : ContinuousResidualRep G n k}
     (hspan : Submodule.span k (Set.range fun g : G ↦ (ρ₀.hom g : Matrix n n k)) = ⊤) :
     centralizerSubalgebra ρ₀ = ⊥ :=
   (hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot ρ₀).mp
     (hasScalarCentralizer_residual_of_span_eq_top hspan)
+
 /-- When `Nonempty n` and the $k$-span of `ρ₀.hom(G)` equals `⊤`, `centralizerSubalgebra ρ₀` has
 $k$-dimension `1`. -/
 theorem finrank_centralizerSubalgebra_of_span_eq_top [Nonempty n] {ρ₀ : ContinuousResidualRep G n k}
@@ -307,16 +330,19 @@ theorem finrank_centralizerSubalgebra_of_span_eq_top [Nonempty n] {ρ₀ : Conti
     Module.finrank k (centralizerSubalgebra ρ₀) = 1 :=
   finrank_centralizerSubalgebra_of_hasScalarCentralizer
     (hasScalarCentralizer_residual_of_span_eq_top hspan)
+
 /-- Subspace irreducibility of `ρ₀ : ContinuousResidualRep G n k`: `Nonempty n` and every
 $G$-invariant $k$-subspace of `n → k` is `⊥` or `⊤`. -/
 def IsIrreducibleResidualRep (ρ₀ : ContinuousResidualRep G n k) : Prop :=
   Nonempty n ∧ ∀ W : Submodule k (n → k),
     (∀ g : G, ∀ v ∈ W, Matrix.mulVecLin (ρ₀.hom g : Matrix n n k) v ∈ W) → W = ⊥ ∨ W = ⊤
+
 /-- Unfolding characterization of `IsIrreducibleResidualRep`. -/
 @[simp, grind =] theorem isIrreducibleResidualRep_iff {ρ₀ : ContinuousResidualRep G n k} :
     IsIrreducibleResidualRep ρ₀ ↔ Nonempty n ∧ ∀ W : Submodule k (n → k),
       (∀ g : G, ∀ v ∈ W, Matrix.mulVecLin (ρ₀.hom g : Matrix n n k) v ∈ W) → W = ⊥ ∨ W = ⊤ :=
   Iff.rfl
+
 /-- **Matrix-spanning implies irreducibility**: if `Nonempty n` and the $k$-span of `ρ₀.hom(G)`
 equals `⊤`, then `ρ₀` satisfies `IsIrreducibleResidualRep`. -/
 theorem isIrreducibleResidualRep_of_span_eq_top [Nonempty n] {ρ₀ : ContinuousResidualRep G n k}
@@ -355,6 +381,7 @@ theorem isIrreducibleResidualRep_of_span_eq_top [Nonempty n] {ρ₀ : Continuous
         simp only [M₀, Matrix.of_apply, hjne, ↓reduceIte, zero_mul]
       · exact fun hjmem ↦ False.elim (hjmem (Finset.mem_univ j₀))
     exact hMv ▸ hallM M₀
+
 /-- **Schur's division-algebra lemma**: over any field `k`, if `IsIrreducibleResidualRep ρ₀`, every
 nonzero matrix `X ∈ centralizerSubalgebra ρ₀` is invertible (`IsUnit X` in `Matrix n n k`). -/
 theorem isUnit_of_mem_centralizerSubalgebra_of_irreducible {ρ₀ : ContinuousResidualRep G n k}
@@ -437,6 +464,7 @@ theorem hasScalarCentralizer_of_isIrreducibleResidualRep [IsAlgClosed k]
   intro X hX
   exact exists_eq_scalar_of_aeval_eq_zero hirr (mem_centralizerSubalgebra_iff_comm.mpr hX)
     X.charpoly.natDegree rfl (Matrix.charpoly_monic X).ne_zero (Matrix.aeval_self_charpoly X)
+
 /-- Over an algebraically closed field `k`, `IsIrreducibleResidualRep ρ₀` implies
 `centralizerSubalgebra ρ₀ = ⊥`. -/
 theorem centralizerSubalgebra_eq_bot_of_isIrreducibleResidualRep [IsAlgClosed k]
@@ -444,6 +472,7 @@ theorem centralizerSubalgebra_eq_bot_of_isIrreducibleResidualRep [IsAlgClosed k]
     centralizerSubalgebra ρ₀ = ⊥ :=
   (hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot ρ₀).mp
     (hasScalarCentralizer_of_isIrreducibleResidualRep hirr)
+
 /-- Every continuous character `ρ₀ : ContinuousResidualRep G (Fin 1) k` spans
 `Matrix (Fin 1) (Fin 1) k` over `k`. -/
 theorem span_range_residual_fin_one_eq_top (ρ₀ : ContinuousResidualRep G (Fin 1) k) :
@@ -458,20 +487,24 @@ theorem span_range_residual_fin_one_eq_top (ρ₀ : ContinuousResidualRep G (Fin
     rw [Subsingleton.elim i 0, Subsingleton.elim j 0, Matrix.smul_apply, Matrix.one_apply_eq,
       smul_eq_mul, mul_one]
   exact hM ▸ Submodule.smul_mem _ (M 0 0) h1
+
 /-- Every continuous character `ρ₀ : ContinuousResidualRep G (Fin 1) k` is irreducible. -/
 theorem isIrreducibleResidualRep_fin_one (ρ₀ : ContinuousResidualRep G (Fin 1) k) :
     IsIrreducibleResidualRep ρ₀ :=
   isIrreducibleResidualRep_of_span_eq_top (span_range_residual_fin_one_eq_top ρ₀)
+
 /-- Every continuous character `ρ₀ : ContinuousResidualRep G (Fin 1) k` unconditionally satisfies
 `GaloisDeformation.HasScalarCentralizer ρ₀.hom`. -/
 theorem hasScalarCentralizer_residual_fin_one (ρ₀ : ContinuousResidualRep G (Fin 1) k) :
     GaloisDeformation.HasScalarCentralizer ρ₀.hom :=
   hasScalarCentralizer_fin_one ρ₀.hom
+
 /-- For every `ρ₀ : ContinuousResidualRep G (Fin 1) k`, `centralizerSubalgebra ρ₀ = ⊥`. -/
 @[simp] theorem centralizerSubalgebra_fin_one (ρ₀ : ContinuousResidualRep G (Fin 1) k) :
     centralizerSubalgebra ρ₀ = ⊥ :=
   (hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot ρ₀).mp
     (hasScalarCentralizer_residual_fin_one ρ₀)
+
 /-- Every surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k` spans `Matrix (Fin 2) (Fin 2) k` over
 `k` (characteristic-free, including `char(k) = 2`). -/
 theorem span_range_residual_of_surjective_gl2 {ρ₀ : ContinuousResidualRep G (Fin 2) k}
@@ -483,20 +516,24 @@ theorem span_range_residual_of_surjective_gl2 {ρ₀ : ContinuousResidualRep G (
       ⟨g, (congrArg (fun N : Matrix.GeneralLinearGroup (Fin 2) k ↦
         (N : Matrix (Fin 2) (Fin 2) k)) hg).trans hM⟩⟩
   exact hrange ▸ span_range_gl2_eq_top k
+
 /-- Every surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k` is irreducible. -/
 theorem isIrreducibleResidualRep_of_surjective_gl2 {ρ₀ : ContinuousResidualRep G (Fin 2) k}
     (hsurj : Function.Surjective ρ₀.hom) : IsIrreducibleResidualRep ρ₀ :=
   isIrreducibleResidualRep_of_span_eq_top (span_range_residual_of_surjective_gl2 hsurj)
+
 /-- Every surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k` satisfies
 `GaloisDeformation.HasScalarCentralizer ρ₀.hom`. -/
 theorem hasScalarCentralizer_residual_of_surjective_gl2 {ρ₀ : ContinuousResidualRep G (Fin 2) k}
     (hsurj : Function.Surjective ρ₀.hom) : GaloisDeformation.HasScalarCentralizer ρ₀.hom :=
   hasScalarCentralizer_of_surjective_gl2 hsurj
+
 /-- Every surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k` has `centralizerSubalgebra ρ₀ = ⊥`. -/
 theorem centralizerSubalgebra_eq_bot_of_surjective_gl2 {ρ₀ : ContinuousResidualRep G (Fin 2) k}
     (hsurj : Function.Surjective ρ₀.hom) : centralizerSubalgebra ρ₀ = ⊥ :=
   (hasScalarCentralizer_iff_centralizerSubalgebra_eq_bot ρ₀).mp
     (hasScalarCentralizer_residual_of_surjective_gl2 hsurj)
+
 /-- Negative witness: `trivialResidualRep G (Fin 2) k` is not irreducible. -/
 theorem not_isIrreducibleResidualRep_trivialResidualRep_fin_two :
     ¬ IsIrreducibleResidualRep (trivialResidualRep G (Fin 2) k) := by
@@ -565,15 +602,18 @@ def scalarKerSubgroup (A : ArtinLocalAlg O k) :
       GaloisDeformation.val_coe_scalarOneAddMaximal,
       GaloisDeformation.val_coe_scalarOneAddMaximal, ← map_mul, add_sub_cancel, ← hv,
       Units.mul_inv, map_one]
+
 /-- Membership characterization for `scalarKerSubgroup n A`. -/
 @[scoped simp] theorem mem_scalarKerSubgroup_iff {A : ArtinLocalAlg O k}
     {u : GaloisDeformation.kerAugmentationGL n A} : u ∈ scalarKerSubgroup n A ↔
       ∃ m : A.obj.left, ∃ hm : m ∈ maximalIdeal A.obj.left,
         u = GaloisDeformation.scalarOneAddMaximal A m hm := Iff.rfl
+
 /-- Every `scalarOneAddMaximal A m hm` belongs to `scalarKerSubgroup n A`. -/
 theorem scalarOneAddMaximal_mem_scalarKerSubgroup (A : ArtinLocalAlg O k) (m : A.obj.left)
     (hm : m ∈ maximalIdeal A.obj.left) :
     GaloisDeformation.scalarOneAddMaximal (n := n) A m hm ∈ scalarKerSubgroup n A := ⟨m, hm, rfl⟩
+
 /-- Along any surjective morphism `g : A'' ⟶ A` in `ArtinLocalAlg O k`, `mapKerAugmentationGL g`
 maps `scalarKerSubgroup n A''` surjectively onto `scalarKerSubgroup n A`. -/
 theorem scalarKerSubgroup_map_of_surjective {A'' A : ArtinLocalAlg O k} (g : A'' ⟶ A)
@@ -591,6 +631,7 @@ theorem scalarKerSubgroup_map_of_surjective {A'' A : ArtinLocalAlg O k} (g : A''
     exact ⟨GaloisDeformation.scalarOneAddMaximal A'' m'' hm'',
       scalarOneAddMaximal_mem_scalarKerSubgroup A'' m'' hm'',
       GaloisDeformation.mapKerAugmentationGL_scalarOneAddMaximal g m'' hm''⟩
+
 /-- **Continuous Artinian commutant rigidity**: under `HasScalarCentralizer ρ₀.hom`, every matrix
 over `A` commuting with all `ρ.hom g` of `ρ : ContFramedLift ρ₀ A` is scalar. -/
 theorem commutant_contFramedLift_eq_scalar {ρ₀ : ContinuousResidualRep G n k}
@@ -599,6 +640,7 @@ theorem commutant_contFramedLift_eq_scalar {ρ₀ : ContinuousResidualRep G n k}
     (hM : ∀ g : G, (ρ.hom g : Matrix n n A.obj.left) * M =
       M * (ρ.hom g : Matrix n n A.obj.left)) : ∃ a : A.obj.left, M = Matrix.scalar n a :=
   GaloisDeformation.commutant_framedLift_eq_scalar hcent A ρ.toFramedLift M hM
+
 /-- **Pointwise stabilizer characterization on `ContFramedLift`**: under
 `HasScalarCentralizer ρ₀.hom`, `u : kerAugmentationGL n A` fixes `ρ : ContFramedLift ρ₀ A` iff
 `u = scalarOneAddMaximal A m hm` for some `m ∈ maximalIdeal A.obj.left`. -/
@@ -609,6 +651,7 @@ theorem smul_contFramedLift_eq_self_iff {ρ₀ : ContinuousResidualRep G n k}
       u = GaloisDeformation.scalarOneAddMaximal A m hm := by
   rw [← ContFramedLift.toFramedLift_eq_iff, ContFramedLift.toFramedLift_smul]
   exact GaloisDeformation.smul_framedLift_eq_self_iff hcent
+
 /-- Set-level stabilizer equality `{u : kerAugmentationGL n A | u • ρ = ρ} = (1 + 𝔪_A) · I_n` under
 `HasScalarCentralizer ρ₀.hom`. -/
 theorem setOf_smul_contFramedLift_eq_self {ρ₀ : ContinuousResidualRep G n k}
@@ -618,6 +661,7 @@ theorem setOf_smul_contFramedLift_eq_self {ρ₀ : ContinuousResidualRep G n k}
         ∃ m : A.obj.left, ∃ hm : m ∈ maximalIdeal A.obj.left,
           u = GaloisDeformation.scalarOneAddMaximal A m hm} :=
   Set.ext fun _ ↦ smul_contFramedLift_eq_self_iff hcent
+
 /-- **Subgroup stabilizer rigidity on `ContFramedLift`**: under `HasScalarCentralizer ρ₀.hom`, the
 stabilizer of any `ρ : ContFramedLift ρ₀ A` equals `scalarKerSubgroup n A`. -/
 theorem stabilizer_contFramedLift_eq_scalarKerSubgroup {ρ₀ : ContinuousResidualRep G n k}
@@ -627,6 +671,7 @@ theorem stabilizer_contFramedLift_eq_scalarKerSubgroup {ρ₀ : ContinuousResidu
   ext u
   rw [MulAction.mem_stabilizer_iff, mem_scalarKerSubgroup_iff]
   exact smul_contFramedLift_eq_self_iff hcent
+
 /-- **Stabilizer surjectivity along Artinian surjections**: under `[IsTopologicalGroup G]` and
 `HasScalarCentralizer ρ₀.hom`, along any surjective `g : A'' ⟶ A`, every element stabilizing
 `ContFramedLift.map g ρ''` lifts along `mapKerAugmentationGL g` to an element stabilizing `ρ''`. -/
@@ -645,6 +690,7 @@ theorem exists_smul_contFramedLift_eq_self_of_surjective [IsTopologicalGroup G]
     GaloisDeformation.exists_smul_eq_self_mapKerAugmentationGL_of_surjective hcent g hg
       ρ''.toFramedLift hu'
   exact ⟨u'', ContFramedLift.toFramedLift_injective hu''fix, hu''map⟩
+
 /-- Subgroup-image form of stabilizer surjectivity along any surjective morphism `g : A'' ⟶ A` in
 `ArtinLocalAlg O k` under `HasScalarCentralizer ρ₀.hom`. -/
 theorem stabilizer_contFramedLift_map_of_surjective [IsTopologicalGroup G]
@@ -658,6 +704,7 @@ theorem stabilizer_contFramedLift_map_of_surjective [IsTopologicalGroup G]
   rw [stabilizer_contFramedLift_eq_scalarKerSubgroup hcent A'' ρ'',
     stabilizer_contFramedLift_eq_scalarKerSubgroup hcent A (ContFramedLift.map g ρ'')]
   exact scalarKerSubgroup_map_of_surjective g hg
+
 /-- **Strong surjective pullback bijectivity for `contDeformationFunctor`**: under
 `HasScalarCentralizer ρ₀.hom`, `schlessingerPullbackMap (contDeformationFunctor O ρ₀) f g hg` is
 bijective for every `f : A' ⟶ A` and surjective `g : A'' ⟶ A` in `ArtinLocalAlg O k`. -/
@@ -668,6 +715,7 @@ theorem bijective_schlessingerPullbackMap_contDeformationFunctor_of_hasScalarCen
     Function.Bijective (schlessingerPullbackMap (contDeformationFunctor O ρ₀) f g hg) :=
   bijective_schlessingerPullbackMap_contDeformationFunctor_of_centralizer_surj ρ₀ f g hg
     fun ρ'' _ hw ↦ exists_smul_contFramedLift_eq_self_of_surjective hcent g hg ρ'' hw
+
 /-- Bundled pullback bijection `ContDeformation ρ₀ (A' ×_A A'') ≃` fiber product of deformations
 under `HasScalarCentralizer ρ₀.hom` along any surjective `g : A'' ⟶ A`. -/
 noncomputable def contDeformationPullbackEquivOfHasScalarCentralizer [IsTopologicalGroup G]
@@ -679,6 +727,7 @@ noncomputable def contDeformationPullbackEquivOfHasScalarCentralizer [IsTopologi
         ContDeformation.map f p.1 = ContDeformation.map g p.2} :=
   Equiv.ofBijective (schlessingerPullbackMap (contDeformationFunctor O ρ₀) f g hg)
     (bijective_schlessingerPullbackMap_contDeformationFunctor_of_hasScalarCentralizer hcent f g hg)
+
 /-- Applying `contDeformationPullbackEquivOfHasScalarCentralizer` agrees with
 `schlessingerPullbackMap`. -/
 @[simp] theorem contDeformationPullbackEquivOfHasScalarCentralizer_apply [IsTopologicalGroup G]
@@ -688,6 +737,7 @@ noncomputable def contDeformationPullbackEquivOfHasScalarCentralizer [IsTopologi
     (x : ContDeformation ρ₀ (ArtinLocalAlg.pullback f g hg)) :
     contDeformationPullbackEquivOfHasScalarCentralizer hcent f g hg x =
       schlessingerPullbackMap (contDeformationFunctor O ρ₀) f g hg x := rfl
+
 /-- **Mazur's surjective-pullback preservation theorem**: under `HasScalarCentralizer ρ₀.hom`,
 `contDeformationFunctor O ρ₀` satisfies `TauCeti.Deformation.PreservesSchlessingerPullbacks`. -/
 theorem preservesSchlessingerPullbacks_contDeformationFunctor_of_hasScalarCentralizer
@@ -696,6 +746,7 @@ theorem preservesSchlessingerPullbacks_contDeformationFunctor_of_hasScalarCentra
     PreservesSchlessingerPullbacks (contDeformationFunctor O ρ₀) :=
   ⟨fun f g hg ↦
     bijective_schlessingerPullbackMap_contDeformationFunctor_of_hasScalarCentralizer hcent f g hg⟩
+
 /-- **Mazur's $(\mathrm{H}_4)$ theorem for continuous Galois deformations**: under
 `HasScalarCentralizer ρ₀.hom`, `contDeformationFunctor O ρ₀` satisfies `HasSchlessingerH4`. -/
 theorem hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer [IsTopologicalGroup G]
@@ -704,6 +755,7 @@ theorem hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer [IsTopo
   bijective_pullback_self_of_isSmallExtension f hf :=
     bijective_schlessingerPullbackMap_contDeformationFunctor_of_hasScalarCentralizer
       hcent f f hf.surjective
+
 /-- Bridge to `TauCeti.Deformation.PreservesSurjectivePullbacks` and `SatisfiesH4` for
 `contDeformationFunctor O ρ₀` under `HasScalarCentralizer ρ₀.hom`. -/
 theorem preservesSurjectivePullbacks_contDeformationFunctor_of_hasScalarCentralizer
@@ -716,6 +768,7 @@ theorem preservesSurjectivePullbacks_contDeformationFunctor_of_hasScalarCentrali
    ⟨fun f hf ↦
     bijective_schlessingerPullbackMap_contDeformationFunctor_of_hasScalarCentralizer
       hcent f f hf.surjective⟩⟩
+
 /-- Burnside matrix-spanning specialization: if `ρ₀` spans `Matrix n n k` over `k`, then
 `contDeformationFunctor O ρ₀` preserves all surjective pullbacks. -/
 theorem preservesSchlessingerPullbacks_contDeformationFunctor_of_span_eq_top [IsTopologicalGroup G]
@@ -724,6 +777,7 @@ theorem preservesSchlessingerPullbacks_contDeformationFunctor_of_span_eq_top [Is
     PreservesSchlessingerPullbacks (contDeformationFunctor O ρ₀) :=
   preservesSchlessingerPullbacks_contDeformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_residual_of_span_eq_top hspan)
+
 /-- Burnside matrix-spanning specialization: if `ρ₀` spans `Matrix n n k` over `k`, then
 `contDeformationFunctor O ρ₀` satisfies `HasSchlessingerH4`. -/
 theorem hasSchlessingerH4_contDeformationFunctor_of_span_eq_top [IsTopologicalGroup G]
@@ -732,6 +786,7 @@ theorem hasSchlessingerH4_contDeformationFunctor_of_span_eq_top [IsTopologicalGr
     HasSchlessingerH4 (contDeformationFunctor O ρ₀) :=
   hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_residual_of_span_eq_top hspan)
+
 /-- Schur specialization: over an algebraically closed residue field `k`, every irreducible
 `ρ₀ : ContinuousResidualRep G n k` satisfies `HasSchlessingerH4 (contDeformationFunctor O ρ₀)`. -/
 theorem hasSchlessingerH4_contDeformationFunctor_of_isIrreducibleResidualRep [IsTopologicalGroup G]
@@ -739,6 +794,7 @@ theorem hasSchlessingerH4_contDeformationFunctor_of_isIrreducibleResidualRep [Is
     HasSchlessingerH4 (contDeformationFunctor O ρ₀) :=
   hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_of_isIrreducibleResidualRep hirr)
+
 /-- Every surjective `ρ₀ : ContinuousResidualRep G (Fin 2) k` satisfies
 `HasSchlessingerH4 (contDeformationFunctor O ρ₀)`. -/
 theorem hasSchlessingerH4_contDeformationFunctor_of_surjective_gl2 [IsTopologicalGroup G]
@@ -746,6 +802,7 @@ theorem hasSchlessingerH4_contDeformationFunctor_of_surjective_gl2 [IsTopologica
     HasSchlessingerH4 (contDeformationFunctor O ρ₀) :=
   hasSchlessingerH4_contDeformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_residual_of_surjective_gl2 hsurj)
+
 /-- **Unconditional surjective-pullback preservation in dimension one**: every continuous character
 `ρ₀ : ContinuousResidualRep G (Fin 1) k` unconditionally satisfies
 `PreservesSchlessingerPullbacks (contDeformationFunctor O ρ₀)`. -/
@@ -754,6 +811,7 @@ theorem preservesSchlessingerPullbacks_contDeformationFunctor_fin_one [IsTopolog
     PreservesSchlessingerPullbacks (contDeformationFunctor O ρ₀) :=
   preservesSchlessingerPullbacks_contDeformationFunctor_of_hasScalarCentralizer
     (hasScalarCentralizer_residual_fin_one ρ₀)
+
 /-- **Unconditional $(\mathrm{H}_4)$ in dimension one**: every continuous character
 `ρ₀ : ContinuousResidualRep G (Fin 1) k` unconditionally satisfies
 `HasSchlessingerH4 (contDeformationFunctor O ρ₀)`. -/
@@ -770,9 +828,11 @@ section SharpnessCounterexamples
 /-- Underlying matrix of `unipotentUpperGL2 a` is `![![1, a], ![0, 1]]`. -/
 @[scoped simp] theorem coe_unipotentUpperGL2 {R : Type*} [CommRing R] (a : R) :
     (unipotentUpperGL2 a : Matrix (Fin 2) (Fin 2) R) = Matrix.of ![![1, a], ![0, 1]] := rfl
+
 /-- Entry evaluation of `unipotentUpperGL2 a` at `(i, j)`. -/
 @[scoped simp] theorem unipotentUpperGL2_apply {R : Type*} [CommRing R] (a : R) (i j : Fin 2) :
     unipotentUpperGL2 a i j = Matrix.of ![![1, a], ![0, 1]] i j := rfl
+
 /-- Evaluation of `padicToZModMulHom p` at `g : Multiplicative ℤ_[p]`. -/
 @[simp] theorem padicToZModMulHom_apply (p : ℕ) [Fact p.Prime] (g : Multiplicative ℤ_[p]) :
     padicToZModMulHom p g =
@@ -784,19 +844,24 @@ variable {O : Type u} [CommRing O] {k : Type v} [Field k] [Algebra O k]
 
 private noncomputable def cubeAlgEquivAdjoin :
     (ArtinLocalAlg.cubeAlg O k).obj.left ≃+* AdjoinRoot ((X : k[X]) ^ 3) := RingEquiv.refl _
+
 private noncomputable def dualAlgEquiv :
     (ArtinLocalAlg.dualNumbers O k).obj.left ≃+* k[ε] := RingEquiv.refl _
+
 private noncomputable def cubeAlgConst : k →+* (ArtinLocalAlg.cubeAlg O k).obj.left :=
   (cubeAlgEquivAdjoin (O := O) (k := k)).symm.toRingHom.comp (AdjoinRoot.of ((X : k[X]) ^ 3))
+
 private noncomputable def cubeAlgGen : (ArtinLocalAlg.cubeAlg O k).obj.left :=
   (cubeAlgEquivAdjoin (O := O) (k := k)).symm (AdjoinRoot.root ((X : k[X]) ^ 3))
 
 private lemma cubeAlgEquivAdjoin_gen :
     cubeAlgEquivAdjoin (O := O) (k := k) cubeAlgGen = AdjoinRoot.root ((X : k[X]) ^ 3) := rfl
+
 private lemma cubeAlgGen_mem_maximalIdeal :
     cubeAlgGen (O := O) (k := k) ∈ maximalIdeal (ArtinLocalAlg.cubeAlg O k).obj.left :=
   (ArtinLocalAlg.cubeAlg O k).augmentation_eq_zero_iff.mp
     (ArtinLocalAlg.augmentation_cubeAlg_root O k)
+
 private lemma cubeAlgGen_sq_ne_zero : cubeAlgGen (O := O) (k := k) ^ 2 ≠ 0 := fun h ↦
   ArtinLocalAlg.adjoinRoot_X_cube_root_sq_ne_zero k <| by
     have hm := congrArg (cubeAlgEquivAdjoin (O := O) (k := k)) h
@@ -1036,6 +1101,7 @@ theorem not_injective_schlessingerPullbackMap_trivialResidualRep_of_open_ker [Is
   have hkill : (U₂ 1 1 - 1) * t ^ 2 = 0 := cubeAlg_aug_zero_mul_gen_sq hm₂
   have htsq0 : t ^ 2 = 0 := by linear_combination ht2U₂ - hkill
   exact cubeAlgGen_sq_ne_zero htsq0
+
 /-- **Failure of Schlessinger's $(\mathrm{H}_4)$ for `trivialResidualRep G (Fin 2) k` (open-kernel
 character form)**: if `G` admits `χ : G →* Multiplicative k` with `χ ≠ 1` and open kernel, then
 `contDeformationFunctor O (trivialResidualRep G (Fin 2) k)` fails `HasSchlessingerH4`. -/
@@ -1045,6 +1111,7 @@ theorem not_hasSchlessingerH4_contDeformationFunctor_trivial_of_open_ker [IsTopo
   not_injective_schlessingerPullbackMap_trivialResidualRep_of_open_ker (O := O) hχ hopen
     (hH4.bijective_pullback_self_of_isSmallExtension (ArtinLocalAlg.cubeAlgToDualNumbers O k)
       ArtinLocalAlg.isSmallExtension_cubeAlgToDualNumbers).1
+
 /-- Under the same open-kernel character hypothesis, the continuous deformation functor of
 `trivialResidualRep G (Fin 2) k` fails `PreservesSchlessingerPullbacks`. -/
 theorem not_preservesSchlessingerPullbacks_contDeformationFunctor_trivial_of_open_ker
@@ -1053,6 +1120,7 @@ theorem not_preservesSchlessingerPullbacks_contDeformationFunctor_trivial_of_ope
       (contDeformationFunctor O (trivialResidualRep G (Fin 2) k)) := fun hP ↦
   not_hasSchlessingerH4_contDeformationFunctor_trivial_of_open_ker (O := O) hχ hopen
     (@PreservesSchlessingerPullbacks.toHasSchlessingerH4 _ _ _ _ _ _ hP)
+
 /-- **Additive-homomorphism form (`ψ : Additive G →+ k`) of pullback non-injectivity**: if `G`
 admits a nonzero `ψ : Additive G →+ k` whose kernel `{g : G | ψ (ofMul g) = 0}` is open in `G`,
 then `schlessingerPullbackMap` for `trivialResidualRep G (Fin 2) k` along
@@ -1076,6 +1144,7 @@ theorem not_injective_schlessingerPullbackMap_trivialResidualRep_of_addHom [IsTo
       OneHom.coe_mk]
     exact ⟨fun hg ↦ congrArg Multiplicative.toAdd hg, fun hg ↦ by rw [hg, ofAdd_zero]⟩
   exact not_injective_schlessingerPullbackMap_trivialResidualRep_of_open_ker hχ (hker ▸ hopen)
+
 /-- **Additive-homomorphism form (`ψ : Additive G →+ k`) of failure of $(\mathrm{H}_4)$**: if `G`
 admits `ψ : Additive G →+ k` with `ψ ≠ 0` and open kernel `{g : G | ψ (ofMul g) = 0}`, then
 `contDeformationFunctor O (trivialResidualRep G (Fin 2) k)` fails `HasSchlessingerH4`. -/
@@ -1085,6 +1154,7 @@ theorem not_hasSchlessingerH4_contDeformationFunctor_trivial_of_addHom [IsTopolo
   not_injective_schlessingerPullbackMap_trivialResidualRep_of_addHom (O := O) hψ hopen
     (hH4.bijective_pullback_self_of_isSmallExtension (ArtinLocalAlg.cubeAlgToDualNumbers O k)
       ArtinLocalAlg.isSmallExtension_cubeAlgToDualNumbers).1
+
 /-- Continuous additive-homomorphism form into discrete `k`: if `ψ : Additive G →+ k` is nonzero
 and `g ↦ ψ (Additive.ofMul g)` is continuous for `[DiscreteTopology k]`, then
 `contDeformationFunctor O (trivialResidualRep G (Fin 2) k)` fails `HasSchlessingerH4`. -/
@@ -1103,15 +1173,18 @@ def intCastMulHom (k : Type v) [Field k] : Multiplicative ℤ →* Multiplicativ
   toFun g := Multiplicative.ofAdd ((Multiplicative.toAdd g : ℤ) : k)
   map_one' := by rw [toAdd_one, Int.cast_zero, ofAdd_zero]
   map_mul' g h := by rw [toAdd_mul, Int.cast_add, ofAdd_add]
+
 /-- Evaluation of `intCastMulHom k` at `g : Multiplicative ℤ`. -/
 @[simp] theorem intCastMulHom_apply (k : Type v) [Field k] (g : Multiplicative ℤ) :
     intCastMulHom k g = Multiplicative.ofAdd ((Multiplicative.toAdd g : ℤ) : k) := rfl
+
 /-- Over every field `k` (of arbitrary characteristic), `intCastMulHom k` is nontrivial. -/
 theorem intCastMulHom_ne_one (k : Type v) [Field k] : intCastMulHom k ≠ 1 := fun h ↦ by
   have h1 := congrArg Multiplicative.toAdd (DFunLike.congr_fun h (Multiplicative.ofAdd (1 : ℤ)))
   rw [intCastMulHom_apply, toAdd_ofAdd, toAdd_ofAdd, Int.cast_one, MonoidHom.one_apply,
     toAdd_one] at h1
   exact one_ne_zero h1
+
 /-- **Discrete `Multiplicative ℤ` non-injectivity counterexample**: over every `(O, k)`, the
 self-pullback map of `contDeformationFunctor O (trivialResidualRep (Multiplicative ℤ) (Fin 2) k)`
 along `ArtinLocalAlg.cubeAlgToDualNumbers O k` is NOT injective. -/
@@ -1122,6 +1195,7 @@ theorem not_injective_schlessingerPullbackMap_trivial_multiplicative_int (O : Ty
       ArtinLocalAlg.cubeAlgToDualNumbers_surjective) :=
   not_injective_schlessingerPullbackMap_trivialResidualRep_of_open_ker
     (intCastMulHom_ne_one k) (isOpen_discrete _)
+
 /-- **Discrete `Multiplicative ℤ` failure of $(\mathrm{H}_4)$**: over every `(O, k)`,
 `contDeformationFunctor O (trivialResidualRep (Multiplicative ℤ) (Fin 2) k)` fails
 `HasSchlessingerH4`. -/
@@ -1130,6 +1204,7 @@ theorem not_hasSchlessingerH4_contDeformationFunctor_trivial_multiplicative_int 
       (contDeformationFunctor O (trivialResidualRep (Multiplicative ℤ) (Fin 2) k)) :=
   not_hasSchlessingerH4_contDeformationFunctor_trivial_of_open_ker
     (intCastMulHom_ne_one k) (isOpen_discrete _)
+
 /-- Complete sharpness summary on discrete `G = Multiplicative ℤ` over arbitrary `(O, k)`. -/
 theorem sharpness_trivialResidualRep_multiplicative_int (O : Type u) [CommRing O] (k : Type v)
     [Field k] [Algebra O k] : ¬ GaloisDeformation.HasScalarCentralizer
@@ -1143,6 +1218,7 @@ theorem sharpness_trivialResidualRep_multiplicative_int (O : Type u) [CommRing O
   ⟨not_hasScalarCentralizer_trivialResidualRep_fin_two,
    not_injective_schlessingerPullbackMap_trivial_multiplicative_int O k,
    not_hasSchlessingerH4_contDeformationFunctor_trivial_multiplicative_int O k⟩
+
 /-- **Finite `Multiplicative (ZMod p)` failure of $(\mathrm{H}_4)$ in characteristic $p$**: over any
 field `k` of characteristic `p`, `trivialResidualRep (Multiplicative (ZMod p)) (Fin 2) k` fails
 `HasSchlessingerH4`. -/
@@ -1160,6 +1236,7 @@ theorem not_hasSchlessingerH4_contDeformationFunctor_trivial_zmod (O : Type u) [
     rw [map_one] at hval
     exact one_ne_zero hval
   exact not_hasSchlessingerH4_contDeformationFunctor_trivial_of_open_ker hχ (isOpen_discrete _)
+
 /-- For every prime `p`, `padicToZModMulHom p` on `Multiplicative ℤ_[p]` satisfies `≠ 1`. -/
 theorem padicToZModMulHom_ne_one (p : ℕ) [Fact p.Prime] : padicToZModMulHom p ≠ 1 := fun h ↦ by
   have _ : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
@@ -1167,6 +1244,7 @@ theorem padicToZModMulHom_ne_one (p : ℕ) [Fact p.Prime] : padicToZModMulHom p 
   rw [padicToZModMulHom_apply, toAdd_ofAdd, toAdd_ofAdd, map_one, MonoidHom.one_apply,
     toAdd_one] at h1
   exact one_ne_zero h1
+
 /-- **Profinite `Multiplicative ℤ_[p]` non-injectivity counterexample**: for prime `p` and `[Algebra
 O (ZMod p)]`, `schlessingerPullbackMap` for `trivialResidualRep (Multiplicative ℤ_[p]) (Fin 2)`
 along `cubeAlgToDualNumbers O (ZMod p)` is NOT injective. -/
@@ -1178,6 +1256,7 @@ theorem not_injective_schlessingerPullbackMap_trivial_padicInt (O : Type u) [Com
       ArtinLocalAlg.cubeAlgToDualNumbers_surjective) :=
   not_injective_schlessingerPullbackMap_trivialResidualRep_of_open_ker
     (padicToZModMulHom_ne_one p) (isOpen_ker_padicToZModMulHom p)
+
 /-- **Profinite `Multiplicative ℤ_[p]` failure of $(\mathrm{H}_4)$**: for prime `p` and `[Algebra O
 (ZMod p)]`, `trivialResidualRep (Multiplicative ℤ_[p]) (Fin 2) (ZMod p)` fails
 `HasSchlessingerH4`. -/
@@ -1186,6 +1265,7 @@ theorem not_hasSchlessingerH4_contDeformationFunctor_trivial_padicInt (O : Type 
       (contDeformationFunctor O (trivialResidualRep (Multiplicative ℤ_[p]) (Fin 2) (ZMod p))) :=
   not_hasSchlessingerH4_contDeformationFunctor_trivial_of_open_ker
     (padicToZModMulHom_ne_one p) (isOpen_ker_padicToZModMulHom p)
+
 /-- **Complete non-discrete profinite sharpness theorem on `Multiplicative ℤ_[p]`**: for every prime
 `p` and commutative ring `O` with `[Algebra O (ZMod p)]`, `Multiplicative ℤ_[p]` is non-discrete,
 `trivialResidualRep (Multiplicative ℤ_[p]) (Fin 2) (ZMod p)` fails `HasScalarCentralizer`, its

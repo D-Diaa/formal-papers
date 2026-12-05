@@ -23,8 +23,11 @@ namespace Matrix
 
 private lemma zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 :=
   match x with | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
+
 private lemma zmod2_val_one : (1 : ZMod 2).val = 1 := rfl
+
 private lemma zmod2_10 : (1 : ZMod 2) ≠ 0 := by decide
+
 private lemma zmod2_11 : (1 : ZMod 2) + 1 = 0 := by decide
 
 @[simp] theorem rootOfUnity_zmod_two_one : WeylHeisenberg.rootOfUnity (1 : ZMod 2) = -1 := by
@@ -37,25 +40,33 @@ theorem rootOfUnity_zmod_two (x : ZMod 2) : WeylHeisenberg.rootOfUnity x = (-1 :
 
 /-- Single-qubit Pauli identity matrix `I`. -/
 noncomputable def pauliI : Matrix (ZMod 2) (ZMod 2) ℂ := weylHeisenberg 0 0
+
 /-- Single-qubit Pauli bit-flip matrix `X`. -/
 noncomputable def pauliX : Matrix (ZMod 2) (ZMod 2) ℂ := weylHeisenberg 1 0
+
 /-- Single-qubit Pauli phase-flip matrix `Z`. -/
 noncomputable def pauliZ : Matrix (ZMod 2) (ZMod 2) ℂ := weylHeisenberg 0 1
+
 /-- Single-qubit Pauli `Y = i X Z` matrix. -/
 noncomputable def pauliY : Matrix (ZMod 2) (ZMod 2) ℂ := Complex.I • (pauliX * pauliZ)
 
 @[simp] theorem pauliI_eq_one : pauliI = 1 := weylHeisenberg_zero_zero
+
 theorem pauliY_def : pauliY = Complex.I • (pauliX * pauliZ) := rfl
+
 theorem pauliY_eq_I_smul_weylHeisenberg :
     pauliY = Complex.I • weylHeisenberg (1 : ZMod 2) 1 := by
   rw [pauliY_def, pauliX, pauliZ, weylHeisenberg_mul]; simp
 
 @[grind =] theorem pauliI_apply (y x : ZMod 2) :
     pauliI y x = if y = x then 1 else 0 := by simp [Matrix.one_apply]
+
 @[simp, grind =] theorem pauliX_apply (y x : ZMod 2) :
     pauliX y x = if y = x + 1 then 1 else 0 := by simp [pauliX]
+
 @[simp, grind =] theorem pauliZ_apply (y x : ZMod 2) :
     pauliZ y x = if y = x then (-1 : ℂ) ^ x.val else 0 := by simp [pauliZ, rootOfUnity_zmod_two]
+
 @[simp, grind =] theorem pauliY_apply (y x : ZMod 2) :
     pauliY y x = if y = x + 1 then Complex.I * (-1 : ℂ) ^ x.val else 0 := by
   rw [pauliY_eq_I_smul_weylHeisenberg, Matrix.smul_apply, weylHeisenberg_apply]
@@ -63,20 +74,26 @@ theorem pauliY_eq_I_smul_weylHeisenberg :
 
 theorem pauliI_entries : pauliI 0 0 = 1 ∧ pauliI 0 1 = 0 ∧ pauliI 1 0 = 0 ∧ pauliI 1 1 = 1 := by
   simp
+
 theorem pauliX_entries : pauliX 0 0 = 0 ∧ pauliX 0 1 = 1 ∧ pauliX 1 0 = 1 ∧ pauliX 1 1 = 0 := by
   simp [zmod2_11]
+
 theorem pauliZ_entries : pauliZ 0 0 = 1 ∧ pauliZ 0 1 = 0 ∧ pauliZ 1 0 = 0 ∧ pauliZ 1 1 = -1 := by
   simp [zmod2_val_one]
+
 theorem pauliY_entries :
     pauliY 0 0 = 0 ∧ pauliY 0 1 = -Complex.I ∧ pauliY 1 0 = Complex.I ∧ pauliY 1 1 = 0 := by
   simp [zmod2_11, zmod2_val_one]
 
 @[simp] theorem pauliX_mul_self : pauliX * pauliX = 1 := by
   rw [pauliX, weylHeisenberg_mul]; simp [zmod2_11]
+
 @[simp] theorem pauliZ_mul_self : pauliZ * pauliZ = 1 := by
   rw [pauliZ, weylHeisenberg_mul]; simp [zmod2_11]
+
 theorem pauliZ_mul_pauliX : pauliZ * pauliX = -(pauliX * pauliZ) := by
   rw [pauliZ, pauliX, weylHeisenberg_mul, weylHeisenberg_mul]; simp [add_comm (0 : ZMod 2) 1]
+
 @[simp] theorem pauliY_mul_self : pauliY * pauliY = 1 := by
   rw [pauliY_def, smul_mul_smul_comm, Complex.I_mul_I, ← Matrix.mul_assoc,
     Matrix.mul_assoc pauliX pauliZ pauliX, pauliZ_mul_pauliX, mul_neg, neg_mul, neg_smul,
@@ -88,15 +105,20 @@ noncomputable def pauliHermSingle (u v : ZMod 2) : Matrix (ZMod 2) (ZMod 2) ℂ 
 
 @[simp] theorem pauliHermSingle_zero_zero : pauliHermSingle 0 0 = pauliI := by
   simp [pauliHermSingle, pauliI]
+
 @[simp] theorem pauliHermSingle_one_zero : pauliHermSingle 1 0 = pauliX := by
   simp [pauliHermSingle, pauliX]
+
 @[simp] theorem pauliHermSingle_zero_one : pauliHermSingle 0 1 = pauliZ := by
   simp [pauliHermSingle, pauliZ]
+
 @[simp] theorem pauliHermSingle_one_one : pauliHermSingle 1 1 = pauliY := by
   simp [pauliHermSingle, pauliY_eq_I_smul_weylHeisenberg, zmod2_val_one]
+
 @[simp] theorem pauliHermSingle_mul_self (u v : ZMod 2) :
     pauliHermSingle u v * pauliHermSingle u v = 1 := by
   rcases zmod2_cases u with rfl | rfl <;> rcases zmod2_cases v with rfl | rfl <;> simp
+
 @[simp] theorem pauliHermSingle_eq_one_iff (u v : ZMod 2) :
     pauliHermSingle u v = 1 ↔ u = 0 ∧ v = 0 := by
   rcases zmod2_cases u with rfl | rfl <;> rcases zmod2_cases v with rfl | rfl
@@ -123,21 +145,27 @@ def symplecticPairing (a b a' b' : ι → ZMod 2) : ZMod 2 := a ⬝ᵥ b' + b �
 
 theorem symplecticPairing_def (a b a' b' : ι → ZMod 2) :
     symplecticPairing a b a' b' = a ⬝ᵥ b' + b ⬝ᵥ a' := rfl
+
 @[simp, grind =] theorem symplecticPairing_zero_left (a' b' : ι → ZMod 2) :
     symplecticPairing 0 0 a' b' = 0 := by simp [symplecticPairing_def]
+
 @[simp, grind =] theorem symplecticPairing_zero_right (a b : ι → ZMod 2) :
     symplecticPairing a b 0 0 = 0 := by simp [symplecticPairing_def]
+
 @[simp] theorem symplecticPairing_self (a b : ι → ZMod 2) : symplecticPairing a b a b = 0 := by
   rw [symplecticPairing_def, dotProduct_comm b a]; exact CharTwo.add_self_eq_zero _
+
 theorem symplecticPairing_comm (a b a' b' : ι → ZMod 2) :
     symplecticPairing a b a' b' = symplecticPairing a' b' a b := by
   rw [symplecticPairing_def, symplecticPairing_def, dotProduct_comm a b', dotProduct_comm b a',
     add_comm]
+
 theorem symplecticPairing_eq_card_support_inter (a b a' b' : ι → ZMod 2) :
     symplecticPairing a b a' b' = (((Finset.univ.filter fun i ↦ a i ≠ 0 ∧ b' i ≠ 0).card +
       (Finset.univ.filter fun i ↦ b i ≠ 0 ∧ a' i ≠ 0).card : ℕ) : ZMod 2) := by
   rw [symplecticPairing_def, TauCeti.dotProduct_eq_card_support_inter,
     TauCeti.dotProduct_eq_card_support_inter, Nat.cast_add]
+
 theorem symplecticPairing_nondegenerate {a b : ι → ZMod 2}
     (h : ∀ a' b' : ι → ZMod 2, symplecticPairing a b a' b' = 0) : a = 0 ∧ b = 0 := by
   classical
@@ -150,12 +178,15 @@ def pauliSymplecticWeight (a b : ι → ZMod 2) : ℕ :=
 
 theorem pauliSymplecticWeight_def (a b : ι → ZMod 2) :
     pauliSymplecticWeight a b = (Finset.univ.filter fun i ↦ a i ≠ 0 ∨ b i ≠ 0).card := rfl
+
 @[simp, grind =] theorem pauliSymplecticWeight_zero_zero :
     pauliSymplecticWeight (0 : ι → ZMod 2) 0 = 0 := by simp [pauliSymplecticWeight_def]
+
 @[simp] theorem pauliSymplecticWeight_eq_zero_iff (a b : ι → ZMod 2) :
     pauliSymplecticWeight a b = 0 ↔ a = 0 ∧ b = 0 := by
   rw [pauliSymplecticWeight_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
   simp [funext_iff, not_or, forall_and]
+
 theorem pauliSymplecticWeight_le_card (a b : ι → ZMod 2) :
     pauliSymplecticWeight a b ≤ Fintype.card ι := Finset.card_filter_le _ _
 
@@ -181,6 +212,7 @@ noncomputable def pauliOp (a b : ι → ZMod 2) : Matrix (ι → ZMod 2) (ι →
 
 theorem pauliOp_def (a b : ι → ZMod 2) :
     pauliOp a b = piKronecker fun i ↦ weylHeisenberg (a i) (b i) := rfl
+
 @[simp, grind =] theorem pauliOp_apply (a b y x : ι → ZMod 2) :
     pauliOp a b y x = if y = x + a then (-1 : ℂ) ^ (b ⬝ᵥ x).val else 0 := by
   classical
@@ -191,6 +223,7 @@ theorem pauliOp_def (a b : ι → ZMod 2) :
   · simp only [hy, ↓reduceIte]; obtain ⟨i, hi⟩ := Function.ne_iff.mp hy
     exact Finset.prod_eq_zero (Finset.mem_univ i)
       (by simp [weylHeisenberg_apply, show y i ≠ x i + a i from hi])
+
 @[simp] theorem pauliOp_zero_zero : pauliOp (0 : ι → ZMod 2) 0 = 1 := by simp [pauliOp_def]
 
 private lemma neg_one_pow_zmod_two_add (x y : ZMod 2) :
@@ -203,6 +236,7 @@ theorem pauliOp_mul [DecidableEq ι] (a b a' b' : ι → ZMod 2) :
   rw [pauliOp_def, pauliOp_def, piKronecker_mul]; simp_rw [weylHeisenberg_mul]
   rw [piKronecker_smul, WeylHeisenberg.rootOfUnity_prod, rootOfUnity_zmod_two, ← pauliOp_def]
   congr 3; exact dotProduct_comm a' b
+
 theorem pauliOp_mul_comm [DecidableEq ι] (a b a' b' : ι → ZMod 2) :
     pauliOp a b * pauliOp a' b' =
       (-1 : ℂ) ^ (symplecticPairing a b a' b').val • (pauliOp a' b' * pauliOp a b) := by
@@ -210,22 +244,27 @@ theorem pauliOp_mul_comm [DecidableEq ι] (a b a' b' : ι → ZMod 2) :
     add_comm b' b]
   congr 3; rw [symplecticPairing_def, dotProduct_comm a b', add_comm (b' ⬝ᵥ a) (b ⬝ᵥ a'),
     add_assoc, CharTwo.add_self_eq_zero, add_zero]
+
 theorem pauliOp_conjTranspose (a b : ι → ZMod 2) :
     (pauliOp a b)ᴴ = (-1 : ℂ) ^ (a ⬝ᵥ b).val • pauliOp a b := by
   rw [pauliOp_def, piKronecker_conjTranspose]
   simp_rw [weylHeisenberg_conjTranspose, ZMod.neg_eq_self_mod_two]
   rw [piKronecker_smul, WeylHeisenberg.rootOfUnity_prod, rootOfUnity_zmod_two, ← pauliOp_def]; rfl
+
 theorem pauliOp_mul_self [DecidableEq ι] (a b : ι → ZMod 2) :
     pauliOp a b * pauliOp a b = (-1 : ℂ) ^ (a ⬝ᵥ b).val • 1 := by
   rw [pauliOp_mul, show a + a = 0 from funext fun _ ↦ CharTwo.add_self_eq_zero _,
     show b + b = 0 from funext fun _ ↦ CharTwo.add_self_eq_zero _, pauliOp_zero_zero,
     dotProduct_comm]
+
 @[simp] theorem pauliOp_conjTranspose_mul_self [DecidableEq ι] (a b : ι → ZMod 2) :
     (pauliOp a b)ᴴ * pauliOp a b = 1 := by
   rw [pauliOp_def, piKronecker_conjTranspose, piKronecker_mul]; simp
+
 @[simp] theorem pauliOp_mul_conjTranspose_self [DecidableEq ι] (a b : ι → ZMod 2) :
     pauliOp a b * (pauliOp a b)ᴴ = 1 := by
   rw [pauliOp_def, piKronecker_conjTranspose, piKronecker_mul]; simp
+
 theorem pauliOp_mem_unitaryGroup [DecidableEq ι] (a b : ι → ZMod 2) :
     pauliOp a b ∈ unitaryGroup (ι → ZMod 2) ℂ :=
   mem_unitaryGroup_iff.mpr (by rw [star_eq_conjTranspose, pauliOp_mul_conjTranspose_self])
@@ -288,12 +327,15 @@ noncomputable def pauliHermOp (a b : ι → ZMod 2) : Matrix (ι → ZMod 2) (ι
 
 theorem pauliHermOp_def (a b : ι → ZMod 2) :
     pauliHermOp a b = piKronecker fun i ↦ pauliHermSingle (a i) (b i) := rfl
+
 theorem pauliHermOp_eq_smul_pauliOp (a b : ι → ZMod 2) :
     pauliHermOp a b = (Complex.I ^ (∑ i : ι, (a i * b i).val)) • pauliOp a b := by
   ext y x; simp only [pauliHermOp, pauliHermSingle, piKronecker_apply, Matrix.smul_apply,
     smul_eq_mul, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, pauliOp_def]
+
 @[simp] theorem pauliHermOp_mul_self [DecidableEq ι] (a b : ι → ZMod 2) :
     pauliHermOp a b * pauliHermOp a b = 1 := by rw [pauliHermOp, piKronecker_mul]; simp
+
 theorem pauliSymplecticWeight_eq_card_pauliHermSingle_ne_one (a b : ι → ZMod 2) :
     pauliSymplecticWeight a b = (Finset.univ.filter fun i ↦ pauliHermSingle (a i) (b i) ≠ 1).card :=
   congrArg Finset.card (Finset.filter_congr fun i _ ↦ by
@@ -349,8 +391,10 @@ private lemma complex_I_pow_val_add (r₁ r₂ : ZMod 4) :
 
 private lemma complex_I_pow_zmod4_1 : Complex.I ^ (1 : ZMod 4).val = Complex.I := by
   rw [show (1 : ZMod 4).val = 1 by rfl, pow_one]
+
 private lemma complex_I_pow_zmod4_2 : Complex.I ^ (2 : ZMod 4).val = -1 := by
   rw [show (2 : ZMod 4).val = 2 by rfl, Complex.I_sq]
+
 private lemma complex_I_pow_zmod4_3 : Complex.I ^ (3 : ZMod 4).val = -Complex.I := by
   rw [show (3 : ZMod 4).val = 3 by rfl, pow_succ, Complex.I_sq]; ring
 
@@ -433,6 +477,7 @@ noncomputable def pauliSymplecticRepr (U : pauliGroup ι) : (ι → ZMod 2) × (
 
 /-- The canonical phase exponent `r ∈ ZMod 4` of a Pauli group element `U = i^r P(a, b)`. -/
 noncomputable def pauliPhase (U : pauliGroup ι) : ZMod 4 := (mem_pauliGroup_iff.mp U.2).choose
+
 theorem pauliGroup_coe_eq_phase_smul_pauliOp (U : pauliGroup ι) :
     U.1.1 = (Complex.I ^ (pauliPhase U).val) •
       pauliOp (pauliSymplecticRepr U).1 (pauliSymplecticRepr U).2 :=
@@ -447,9 +492,11 @@ theorem pauliSymplecticRepr_eq_iff (U : pauliGroup ι) (a b : ι → ZMod 2) :
 
 @[simp] theorem pauliSymplecticRepr_one : pauliSymplecticRepr (1 : pauliGroup ι) = (0, 0) :=
   (pauliSymplecticRepr_eq_iff 1 0 0).mpr ⟨0, by simp⟩
+
 @[simp] theorem pauliSymplecticRepr_pauliOp (a b : ι → ZMod 2) :
     pauliSymplecticRepr ⟨pauliOpUnitary a b, pauliOpUnitary_mem_pauliGroup a b⟩ = (a, b) :=
   (pauliSymplecticRepr_eq_iff _ a b).mpr ⟨0, by simp [pauliOpUnitary]⟩
+
 @[simp] theorem pauliSymplecticRepr_pauliPhase (r : ZMod 4) :
     pauliSymplecticRepr ⟨pauliPhaseUnitary ι r, pauliPhaseUnitary_mem_pauliGroup r⟩ = (0, 0) :=
   (pauliSymplecticRepr_eq_iff _ 0 0).mpr ⟨r, by simp [pauliPhaseUnitary]⟩
@@ -551,6 +598,7 @@ noncomputable def pauliGroupEquiv (ι : Type*) [Fintype ι] [DecidableEq ι] :
 
 theorem finite_pauliGroup (ι : Type*) [Fintype ι] [DecidableEq ι] : Finite (pauliGroup ι) :=
   Finite.of_equiv _ (pauliGroupEquiv ι).symm
+
 theorem natCard_pauliGroup (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Nat.card (pauliGroup ι) = 4 * 2 ^ (2 * Fintype.card ι) := by
   rw [Nat.card_congr (pauliGroupEquiv ι), Nat.card_eq_fintype_card, Fintype.card_prod,
@@ -568,6 +616,7 @@ open scoped Pointwise
 /-- Negative identity `-I` as an element of `unitaryGroup (ι → ZMod 2) ℂ`. -/
 def negOneUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] : unitaryGroup (ι → ZMod 2) ℂ :=
   ⟨-1, by exact mem_unitaryGroup_iff.mpr (by simp)⟩
+
 @[simp] theorem coe_negOneUnitary (ι : Type*) [Fintype ι] [DecidableEq ι] :
     (negOneUnitary ι : Matrix (ι → ZMod 2) (ι → ZMod 2) ℂ) = -1 := rfl
 
@@ -582,13 +631,17 @@ noncomputable def pauliWeight (U : pauliGroup ι) : ℕ :=
 theorem pauliWeight_def (U : pauliGroup ι) :
     pauliWeight U = pauliSymplecticWeight (pauliSymplecticRepr U).1 (pauliSymplecticRepr U).2 :=
   rfl
+
 @[simp] theorem pauliWeight_one : pauliWeight (1 : pauliGroup ι) = 0 := by simp [pauliWeight_def]
+
 @[simp] theorem pauliWeight_pauliOp (a b : ι → ZMod 2) :
     pauliWeight ⟨pauliOpUnitary a b, pauliOpUnitary_mem_pauliGroup a b⟩ =
       pauliSymplecticWeight a b := by simp [pauliWeight_def]
+
 @[simp] theorem pauliWeight_eq_zero_iff (U : pauliGroup ι) :
     pauliWeight U = 0 ↔ U ∈ Subgroup.center (pauliGroup ι) := by
   rw [pauliWeight_def, pauliSymplecticWeight_eq_zero_iff, mem_center_pauliGroup_iff, Prod.ext_iff]
+
 @[simp] theorem pauliWeight_smul_phase (r : ZMod 4) (U : pauliGroup ι) :
     pauliWeight (⟨pauliPhaseUnitary ι r, pauliPhaseUnitary_mem_pauliGroup r⟩ * U) =
       pauliWeight U := by simp [pauliWeight_def]
@@ -635,6 +688,7 @@ theorem pauliWeight_eq_card_support_factor (U : pauliGroup ι) {c : ℂ} (hc : c
 /-- Stabilizer subgroup predicate: abelian subgroup of `pauliGroup ι` excluding `-I`. -/
 def IsStabilizerSubgroup (S : Subgroup (unitaryGroup (ι → ZMod 2) ℂ)) : Prop :=
   S ≤ pauliGroup ι ∧ (∀ U ∈ S, ∀ V ∈ S, U * V = V * U) ∧ negOneUnitary ι ∉ S
+
 theorem isStabilizerSubgroup_def (S : Subgroup (unitaryGroup (ι → ZMod 2) ℂ)) :
     IsStabilizerSubgroup S ↔
       S ≤ pauliGroup ι ∧ (∀ U ∈ S, ∀ V ∈ S, U * V = V * U) ∧ negOneUnitary ι ∉ S := Iff.rfl
@@ -756,8 +810,10 @@ theorem IsStabilizerSubgroup.mem_normalizer_iff_commute
 noncomputable def stabilizerCodespace (S : Subgroup (unitaryGroup (ι → ZMod 2) ℂ)) :
     Submodule ℂ ((ι → ZMod 2) → ℂ) :=
   ⨅ U ∈ S, LinearMap.ker (U.1.mulVecLin - LinearMap.id)
+
 theorem stabilizerCodespace_def (S : Subgroup (unitaryGroup (ι → ZMod 2) ℂ)) :
     stabilizerCodespace S = ⨅ U ∈ S, LinearMap.ker (U.1.mulVecLin - LinearMap.id) := rfl
+
 @[simp] theorem mem_stabilizerCodespace_iff {S : Subgroup (unitaryGroup (ι → ZMod 2) ℂ)}
     {ψ : (ι → ZMod 2) → ℂ} : ψ ∈ stabilizerCodespace S ↔ ∀ U ∈ S, U.1 *ᵥ ψ = ψ := by
   simp [stabilizerCodespace, Submodule.mem_iInf, LinearMap.mem_ker, sub_eq_zero]
@@ -1027,14 +1083,17 @@ noncomputable def bitFlipStabilizer : Subgroup (unitaryGroup (Fin 3 → ZMod 2) 
 
 private lemma bfGen1_sq : (pauliOpUnitary 0 ![1, 1, 0] : unitaryGroup (Fin 3 → ZMod 2) ℂ) ^ 2 = 1 :=
   Subtype.ext <| by rw [sq, Submonoid.coe_mul]; exact (pauliOp_mul_self _ _).trans (by simp)
+
 private lemma bfGen2_sq : (pauliOpUnitary 0 ![0, 1, 1] : unitaryGroup (Fin 3 → ZMod 2) ℂ) ^ 2 = 1 :=
   Subtype.ext <| by rw [sq, Submonoid.coe_mul]; exact (pauliOp_mul_self _ _).trans (by simp)
+
 private lemma bfGen_comm :
     (pauliOpUnitary 0 ![1, 1, 0] : unitaryGroup (Fin 3 → ZMod 2) ℂ) * pauliOpUnitary 0 ![0, 1, 1] =
       pauliOpUnitary 0 ![0, 1, 1] * pauliOpUnitary 0 ![1, 1, 0] := Subtype.ext <| by
   rw [Submonoid.coe_mul, Submonoid.coe_mul]
   change pauliOp 0 ![1, 1, 0] * pauliOp 0 ![0, 1, 1] = pauliOp 0 ![0, 1, 1] * pauliOp 0 ![1, 1, 0]
   rw [pauliOp_mul_comm]; simp [symplecticPairing_def]
+
 private lemma bfGen12_coe :
     ((pauliOpUnitary 0 ![1, 1, 0] * pauliOpUnitary 0 ![0, 1, 1] :
       unitaryGroup (Fin 3 → ZMod 2) ℂ) : Matrix (Fin 3 → ZMod 2) (Fin 3 → ZMod 2) ℂ) =

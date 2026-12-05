@@ -87,8 +87,10 @@ theorem isHermitian_transpose_mul_self (A : Matrix m n ℝ) : (Aᵀ * A).IsHermi
 /-- Fenchel dual objective `ν ↦ -(1 / 2) * ‖ν + b‖ ^ 2 + (1 / 2) * ‖b‖ ^ 2` for NNLS. -/
 noncomputable def dualObj (b ν : EuclideanSpace ℝ m) : ℝ :=
   -(1 / 2 : ℝ) * ‖ν + b‖ ^ 2 + (1 / 2 : ℝ) * ‖b‖ ^ 2
+
 lemma dualObj_def (b ν : EuclideanSpace ℝ m) :
     dualObj b ν = -(1 / 2 : ℝ) * ‖ν + b‖ ^ 2 + (1 / 2 : ℝ) * ‖b‖ ^ 2 := rfl
+
 @[simp, grind =] lemma dualObj_zero (b : EuclideanSpace ℝ m) : dualObj b 0 = 0 := by
   simp [dualObj_def]
 
@@ -100,10 +102,13 @@ theorem dualObj_eq_neg_half_norm_sq_sub_inner (b ν : EuclideanSpace ℝ m) :
 /-- NNLS dual feasible cone `{ν | ∀ j, 0 ≤ ⟪a_j, ν⟫}` for columns `a_j` of `A`. -/
 def dualFeasible (A : Matrix m n ℝ) : Set (EuclideanSpace ℝ m) :=
   {ν | ∀ j : n, 0 ≤ ⟪WithLp.toLp 2 (fun i ↦ A i j), ν⟫}
+
 lemma dualFeasible_def (A : Matrix m n ℝ) :
     dualFeasible A = {ν | ∀ j : n, 0 ≤ ⟪WithLp.toLp 2 (fun i ↦ A i j), ν⟫} := rfl
+
 @[simp, grind =] lemma mem_dualFeasible_iff {A : Matrix m n ℝ} {ν : EuclideanSpace ℝ m} :
     ν ∈ dualFeasible A ↔ ∀ j : n, 0 ≤ ⟪WithLp.toLp 2 (fun i ↦ A i j), ν⟫ := Iff.rfl
+
 lemma zero_mem_dualFeasible (A : Matrix m n ℝ) :
     (0 : EuclideanSpace ℝ m) ∈ dualFeasible A := by simp [mem_dualFeasible_iff]
 
@@ -116,6 +121,7 @@ theorem mem_dualFeasible_iff_transpose_mem_nonnegOrthant {A : Matrix m n ℝ}
 /-- Dual optimality predicate for NNLS: `ν ∈ dualFeasible A` maximizes `dualObj b`. -/
 def IsDualOptimal (A : Matrix m n ℝ) (b ν : EuclideanSpace ℝ m) : Prop :=
   ν ∈ dualFeasible A ∧ ∀ μ ∈ dualFeasible A, dualObj b μ ≤ dualObj b ν
+
 @[simp, grind =] lemma isDualOptimal_iff {A : Matrix m n ℝ} {b ν : EuclideanSpace ℝ m} :
     IsDualOptimal A b ν ↔
       ν ∈ dualFeasible A ∧ ∀ μ ∈ dualFeasible A, dualObj b μ ≤ dualObj b ν := Iff.rfl
@@ -130,10 +136,13 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 noncomputable def primalObj (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) : ℝ :=
   (1 / 2 : ℝ) * ‖WithLp.toLp 2 (A *ᵥ x.ofLp) - b‖ ^ 2
+
 lemma primalObj_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     primalObj A b x = (1 / 2 : ℝ) * ‖WithLp.toLp 2 (A *ᵥ x.ofLp) - b‖ ^ 2 := rfl
+
 lemma primalObj_nonneg (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     0 ≤ primalObj A b x := by rw [primalObj_def]; positivity
+
 lemma primalObj_eq_toEuclideanLin [DecidableEq n] (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) :
     primalObj A b x = (1 / 2 : ℝ) * ‖A.toEuclideanLin x - b‖ ^ 2 := rfl
@@ -142,13 +151,16 @@ lemma primalObj_eq_toEuclideanLin [DecidableEq n] (A : Matrix m n ℝ) (b : Eucl
 def primalGrad (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ n :=
   WithLp.toLp 2 (Aᵀ *ᵥ (A *ᵥ x.ofLp - b.ofLp))
+
 lemma primalGrad_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     primalGrad A b x = WithLp.toLp 2 (Aᵀ *ᵥ (A *ᵥ x.ofLp - b.ofLp)) := rfl
+
 @[simp, grind =] lemma primalGrad_apply (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) (j : n) :
     (primalGrad A b x).ofLp j =
       ⟪WithLp.toLp 2 (fun i ↦ A i j), WithLp.toLp 2 (A *ᵥ x.ofLp) - b⟫ := by
   rw [primalGrad_def, inner_col_eq_transpose_mulVec]; rfl
+
 lemma primalGrad_eq_toEuclideanLin [DecidableEq m] [DecidableEq n] (A : Matrix m n ℝ)
     (b : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     primalGrad A b x = Aᵀ.toEuclideanLin (A.toEuclideanLin x - b) := rfl
@@ -172,6 +184,7 @@ def IsPrimalOptimal (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) : Prop :=
   x ∈ ProperCone.nonnegOrthant n ∧
     ∀ y ∈ ProperCone.nonnegOrthant n, primalObj A b x ≤ primalObj A b y
+
 @[simp, grind =] lemma isPrimalOptimal_iff {A : Matrix m n ℝ} {b : EuclideanSpace ℝ m}
     {x : EuclideanSpace ℝ n} :
     IsPrimalOptimal A b x ↔
@@ -185,6 +198,7 @@ def IsKKT (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
   x ∈ ProperCone.nonnegOrthant n ∧ ν ∈ dualFeasible A ∧
     ν = WithLp.toLp 2 (A *ᵥ x.ofLp) - b ∧
     ∀ j : n, x j * ⟪WithLp.toLp 2 (fun i ↦ A i j), ν⟫ = 0
+
 @[simp, grind =] lemma isKKT_iff {A : Matrix m n ℝ} {b : EuclideanSpace ℝ m}
     {x : EuclideanSpace ℝ n} {ν : EuclideanSpace ℝ m} :
     IsKKT A b x ν ↔
@@ -364,18 +378,23 @@ variable {m n : Type*}
 
 /-- Submatrix `A_S : Matrix m S ℝ` obtained by restricting the columns of `A` to `S`. -/
 def reducedMatrix (A : Matrix m n ℝ) (S : Finset n) : Matrix m S ℝ := A.submatrix id Subtype.val
+
 lemma reducedMatrix_def (A : Matrix m n ℝ) (S : Finset n) :
     reducedMatrix A S = A.submatrix id Subtype.val := rfl
+
 @[simp, grind =] lemma reducedMatrix_apply (A : Matrix m n ℝ) (S : Finset n) (i : m) (j : S) :
     reducedMatrix A S i j = A i j.1 := rfl
 
 /-- Restricts `x : EuclideanSpace ℝ n` to the coordinate subset `S : Finset n`. -/
 def restrict (S : Finset n) (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ S :=
   WithLp.toLp 2 fun j : S ↦ x.ofLp j.1
+
 lemma restrict_def (S : Finset n) (x : EuclideanSpace ℝ n) :
     restrict S x = WithLp.toLp 2 (fun j : S ↦ x.ofLp j.1) := rfl
+
 @[simp, grind =] lemma restrict_apply (S : Finset n) (x : EuclideanSpace ℝ n) (j : S) :
     (restrict S x).ofLp j = x.ofLp j.1 := rfl
+
 lemma restrict_mem_nonnegOrthant (S : Finset n) {x : EuclideanSpace ℝ n}
     (hx : x ∈ ProperCone.nonnegOrthant n) : restrict S x ∈ ProperCone.nonnegOrthant S :=
   fun j ↦ hx j.1
@@ -383,19 +402,26 @@ lemma restrict_mem_nonnegOrthant (S : Finset n) {x : EuclideanSpace ℝ n}
 /-- Extends `u : EuclideanSpace ℝ S` to `EuclideanSpace ℝ n` by zero-padding outside `S`. -/
 def zeroPad [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S) : EuclideanSpace ℝ n :=
   WithLp.toLp 2 fun j : n ↦ if h : j ∈ S then u.ofLp ⟨j, h⟩ else 0
+
 lemma zeroPad_def [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S) :
     zeroPad S u = WithLp.toLp 2 (fun j : n ↦ if h : j ∈ S then u.ofLp ⟨j, h⟩ else 0) := rfl
+
 @[simp, grind =] lemma zeroPad_apply [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S)
     (j : n) : (zeroPad S u).ofLp j = if h : j ∈ S then u.ofLp ⟨j, h⟩ else 0 := rfl
+
 lemma zeroPad_apply_of_mem [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S)
     {j : n} (hj : j ∈ S) : (zeroPad S u).ofLp j = u.ofLp ⟨j, hj⟩ := dite_eq_left hj
+
 lemma zeroPad_apply_of_notMem [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S)
     {j : n} (hj : j ∉ S) : (zeroPad S u).ofLp j = 0 := dite_eq_right hj
+
 @[simp, grind =] lemma restrict_zeroPad [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S) :
     restrict S (zeroPad S u) = u := by ext j; simp
+
 lemma zeroPad_sub [DecidableEq n] (S : Finset n) (u v : EuclideanSpace ℝ S) :
     zeroPad S (u - v) = zeroPad S u - zeroPad S v := by
   ext j; by_cases hj : j ∈ S <;> simp [hj]
+
 lemma zeroPad_mem_nonnegOrthant_iff [DecidableEq n] (S : Finset n) (u : EuclideanSpace ℝ S) :
     zeroPad S u ∈ ProperCone.nonnegOrthant n ↔ u ∈ ProperCone.nonnegOrthant S :=
   ⟨fun h j ↦ by simpa [j.2] using h j.1, fun h j ↦ by
@@ -447,10 +473,12 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 noncomputable def minSingularValSq (A : Matrix m n ℝ) : ℝ :=
   sInf ((fun x : EuclideanSpace ℝ n ↦ ‖WithLp.toLp 2 (A *ᵥ x.ofLp)‖ ^ 2) ''
     {x : EuclideanSpace ℝ n | ‖x‖ = 1})
+
 lemma minSingularValSq_def (A : Matrix m n ℝ) :
     minSingularValSq A =
       sInf ((fun x : EuclideanSpace ℝ n ↦ ‖WithLp.toLp 2 (A *ᵥ x.ofLp)‖ ^ 2) ''
         {x : EuclideanSpace ℝ n | ‖x‖ = 1}) := rfl
+
 lemma minSingularValSq_nonneg (A : Matrix m n ℝ) : 0 ≤ minSingularValSq A :=
   Real.sInf_nonneg fun _ ⟨_, _, hx⟩ ↦ hx ▸ sq_nonneg _
 
@@ -755,11 +783,13 @@ def primalOptEquivOfSupportSubset [Fintype n] [DecidableEq n] {A : Matrix m n �
     exact h1.trans (hx₀.2 y hy)⟩
   left_inv x := Subtype.ext (zeroPad_restrict_of_eq_zero S (hS x.1 x.2))
   right_inv u := Subtype.ext (restrict_zeroPad S u.1)
+
 @[simp, grind =] lemma primalOptEquivOfSupportSubset_apply [Fintype n] [DecidableEq n]
     {A : Matrix m n ℝ} {b : EuclideanSpace ℝ m} {S : Finset n}
     (hS : ∀ x, IsPrimalOptimal A b x → ∀ j ∉ S, x j = 0)
     (x : {x : EuclideanSpace ℝ n // IsPrimalOptimal A b x}) :
     (primalOptEquivOfSupportSubset hS x).1 = restrict S x.1 := rfl
+
 @[simp, grind =] lemma primalOptEquivOfSupportSubset_symm_apply [Fintype n] [DecidableEq n]
     {A : Matrix m n ℝ} {b : EuclideanSpace ℝ m} {S : Finset n}
     (hS : ∀ x, IsPrimalOptimal A b x → ∀ j ∉ S, x j = 0)
@@ -845,8 +875,10 @@ variable {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
 /-- Multi-right-hand-side Frobenius NNLS objective `∑ j : k, primalObj A (B j) (X j)`. -/
 noncomputable def multiRhsObj (A : Matrix m n ℝ) (B : k → EuclideanSpace ℝ m)
     (X : k → EuclideanSpace ℝ n) : ℝ := ∑ j : k, primalObj A (B j) (X j)
+
 lemma multiRhsObj_def (A : Matrix m n ℝ) (B : k → EuclideanSpace ℝ m)
     (X : k → EuclideanSpace ℝ n) : multiRhsObj A B X = ∑ j : k, primalObj A (B j) (X j) := rfl
+
 lemma multiRhsObj_nonneg (A : Matrix m n ℝ) (B : k → EuclideanSpace ℝ m)
     (X : k → EuclideanSpace ℝ n) : 0 ≤ multiRhsObj A B X :=
   Finset.sum_nonneg fun j _ ↦ primalObj_nonneg A (B j) (X j)
@@ -869,6 +901,7 @@ def IsMultiRhsOptimal (A : Matrix m n ℝ) (B : k → EuclideanSpace ℝ m)
   (∀ j : k, X j ∈ ProperCone.nonnegOrthant n) ∧
     ∀ Y : k → EuclideanSpace ℝ n, (∀ j : k, Y j ∈ ProperCone.nonnegOrthant n) →
       multiRhsObj A B X ≤ multiRhsObj A B Y
+
 @[simp, grind =] lemma isMultiRhsOptimal_iff {A : Matrix m n ℝ} {B : k → EuclideanSpace ℝ m}
     {X : k → EuclideanSpace ℝ n} :
     IsMultiRhsOptimal A B X ↔

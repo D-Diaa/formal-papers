@@ -105,11 +105,17 @@ theorem toSubmodule_injective : Function.Injective (toSubmodule (n := n)) :=
   fun ⟨_⟩ ⟨_⟩ h ↦ congrArg mk h
 
 instance instZero : Zero (SymmetricThreeTensor n) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (SymmetricThreeTensor n) := ⟨fun A B ↦ ⟨A.toSubmodule + B.toSubmodule⟩⟩
+
 instance instNeg : Neg (SymmetricThreeTensor n) := ⟨fun A ↦ ⟨-A.toSubmodule⟩⟩
+
 instance instSub : Sub (SymmetricThreeTensor n) := ⟨fun A B ↦ ⟨A.toSubmodule - B.toSubmodule⟩⟩
+
 instance instSMulNat : SMul ℕ (SymmetricThreeTensor n) := ⟨fun k A ↦ ⟨k • A.toSubmodule⟩⟩
+
 instance instSMulInt : SMul ℤ (SymmetricThreeTensor n) := ⟨fun k A ↦ ⟨k • A.toSubmodule⟩⟩
+
 instance instSMulReal : SMul ℝ (SymmetricThreeTensor n) := ⟨fun r A ↦ ⟨r • A.toSubmodule⟩⟩
 
 instance instAddCommGroup : AddCommGroup (SymmetricThreeTensor n) :=
@@ -284,8 +290,11 @@ theorem inner_toEuclideanLin_contract_comm₁₃ (H : SymmetricThreeTensor n)
     H.inner_toEuclideanLin_contract_comm₁₂]
 
 private lemma fin3_ne_01 : (0 : Fin 3) ≠ 1 := fun h ↦ by cases h
+
 private lemma fin3_ne_02 : (0 : Fin 3) ≠ 2 := fun h ↦ by cases h
+
 private lemma fin3_ne_12 : (1 : Fin 3) ≠ 2 := fun h ↦ by cases h
+
 private lemma fin3_eq (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
   rcases i with ⟨_ | _ | _ | k, hk⟩
   · exact Or.inl rfl
@@ -420,7 +429,9 @@ theorem toTrilinear_perm (H : SymmetricThreeTensor n) (σ : Equiv.Perm (Fin 3))
 noncomputable def tensorNorm (H : SymmetricThreeTensor n) : ℝ := ‖H.toTrilinear‖
 
 lemma tensorNorm_def (H : SymmetricThreeTensor n) : H.tensorNorm = ‖H.toTrilinear‖ := rfl
+
 theorem tensorNorm_nonneg (H : SymmetricThreeTensor n) : 0 ≤ H.tensorNorm := norm_nonneg _
+
 @[simp, grind =] theorem tensorNorm_zero : (0 : SymmetricThreeTensor n).tensorNorm = 0 := by
   simp [tensorNorm_def]
 
@@ -539,31 +550,46 @@ section Algebraic
 variable {n : ℕ}
 
 instance instZero : Zero (CubicPolynomial n) := ⟨⟨0, 0, 0, 0⟩⟩
+
 instance instAdd : Add (CubicPolynomial n) :=
   ⟨fun p q ↦ ⟨p.const + q.const, p.lin + q.lin, p.quad + q.quad, p.cubic + q.cubic⟩⟩
+
 instance instNeg : Neg (CubicPolynomial n) :=
   ⟨fun p ↦ ⟨-p.const, -p.lin, -p.quad, -p.cubic⟩⟩
+
 instance instSub : Sub (CubicPolynomial n) :=
   ⟨fun p q ↦ ⟨p.const - q.const, p.lin - q.lin, p.quad - q.quad, p.cubic - q.cubic⟩⟩
+
 instance instSMulReal : SMul ℝ (CubicPolynomial n) :=
   ⟨fun r p ↦ ⟨r * p.const, r • p.lin, r • p.quad, r • p.cubic⟩⟩
 
 @[simp, grind =] lemma zero_const : (0 : CubicPolynomial n).const = 0 := rfl
+
 @[simp, grind =] lemma zero_lin : (0 : CubicPolynomial n).lin = 0 := rfl
+
 @[simp, grind =] lemma zero_quad : (0 : CubicPolynomial n).quad = 0 := rfl
+
 @[simp, grind =] lemma zero_cubic : (0 : CubicPolynomial n).cubic = 0 := rfl
+
 @[simp, grind =] lemma add_const (p q : CubicPolynomial n) :
     (p + q).const = p.const + q.const := rfl
+
 @[simp, grind =] lemma add_lin (p q : CubicPolynomial n) : (p + q).lin = p.lin + q.lin := rfl
+
 @[simp, grind =] lemma add_quad (p q : CubicPolynomial n) : (p + q).quad = p.quad + q.quad := rfl
+
 @[simp, grind =] lemma add_cubic (p q : CubicPolynomial n) :
     (p + q).cubic = p.cubic + q.cubic := rfl
+
 @[simp, grind =] lemma smul_const (r : ℝ) (p : CubicPolynomial n) :
     (r • p).const = r * p.const := rfl
+
 @[simp, grind =] lemma smul_lin (r : ℝ) (p : CubicPolynomial n) :
     (r • p).lin = r • p.lin := rfl
+
 @[simp, grind =] lemma smul_quad (r : ℝ) (p : CubicPolynomial n) :
     (r • p).quad = r • p.quad := rfl
+
 @[simp, grind =] lemma smul_cubic (r : ℝ) (p : CubicPolynomial n) :
     (r • p).cubic = r • p.cubic := rfl
 
@@ -580,6 +606,7 @@ lemma eval_def (p : CubicPolynomial n) (x : EuclideanSpace ℝ (Fin n)) :
 
 @[simp, grind =] lemma eval_zero_left (x : EuclideanSpace ℝ (Fin n)) :
     (0 : CubicPolynomial n).eval x = 0 := by simp [eval_def]
+
 @[simp, grind =] lemma eval_zero_right (p : CubicPolynomial n) :
     p.eval 0 = p.const := by simp [eval_def]
 
@@ -999,10 +1026,13 @@ noncomputable def taylor (f : EuclideanSpace ℝ (Fin n) → ℝ)
 
 @[simp, grind =] lemma taylor_const (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : (taylor f z).const = f z := rfl
+
 @[simp, grind =] lemma taylor_lin (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : (taylor f z).lin = gradient f z := rfl
+
 @[simp, grind =] lemma taylor_quad (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : (taylor f z).quad = hessianSymm f z := rfl
+
 @[simp, grind =] lemma taylor_cubic (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : (taylor f z).cubic = thirdDerivTensor f z := rfl
 

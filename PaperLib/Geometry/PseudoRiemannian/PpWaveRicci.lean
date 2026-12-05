@@ -214,8 +214,11 @@ private theorem basis4_three : basis4 3 = (0, 0, Pi.single 1 1) :=
     (by ext i; fin_cases i <;> simp [basis4]))
 
 private theorem basis4_repr_zero (p : F4) : basis4.repr p 0 = p.1 := rfl
+
 private theorem basis4_repr_one (p : F4) : basis4.repr p 1 = p.2.1 := rfl
+
 private theorem basis4_repr_two (p : F4) : basis4.repr p 2 = p.2.2 0 := rfl
+
 private theorem basis4_repr_three (p : F4) : basis4.repr p 3 = p.2.2 1 := rfl
 
 private theorem coordRicci_eq_sum_basis4 (G : F4 → F4 →L[ℝ] F4 →L[ℝ] ℝ) (z a b : F4) :
@@ -230,8 +233,10 @@ private theorem coordRicci_eq_sum_basis4 (G : F4 → F4 →L[ℝ] F4 →L[ℝ] �
     basis4_repr_zero, basis4_repr_one, basis4_repr_two, basis4_repr_three]
 
 private def projU : F4 →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × (Fin 2 → ℝ))
+
 private def projX : F4 →L[ℝ] (Fin 2 → ℝ) :=
   (ContinuousLinearMap.snd ℝ ℝ (Fin 2 → ℝ)).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × (Fin 2 → ℝ)))
+
 private def embX : (Fin 2 → ℝ) →L[ℝ] F4 :=
   (0 : (Fin 2 → ℝ) →L[ℝ] ℝ).prod
     ((0 : (Fin 2 → ℝ) →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ (Fin 2 → ℝ)))

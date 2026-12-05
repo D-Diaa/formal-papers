@@ -895,6 +895,7 @@ private noncomputable def shiftRightConfigMap {I : Type*} :
 private lemma shiftRightConfigMap_zero {I : Type*}
     (p : OrderedConfigurationSpace (ℕ → OpenUnitInterval) I) (i : I) :
     shiftRightConfigMap p i 0 = default := by rfl
+
 private lemma shiftRightConfigMap_succ {I : Type*}
     (p : OrderedConfigurationSpace (ℕ → OpenUnitInterval) I) (i : I) (m : ℕ) :
     shiftRightConfigMap p i (m + 1) = p i m := by rfl

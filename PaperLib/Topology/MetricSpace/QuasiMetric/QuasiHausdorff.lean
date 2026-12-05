@@ -298,10 +298,13 @@ lemma coe_mk {d : X → X → ℝ} [IsT0QuasiMetric d] (A : Set X) (hA : IsJoinC
 
 lemma isJoinCompact {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinCompacts d) :
     IsJoinCompact d (K : Set X) := K.isJoinCompact'
+
 lemma nonempty {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinCompacts d) :
     (K : Set X).Nonempty := K.isJoinCompact'.nonempty
+
 lemma isCompact {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinCompacts d) :
     IsCompact (toSymm d '' (K : Set X)) := K.isJoinCompact'.isCompact
+
 lemma isBounded {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinCompacts d) :
     Bornology.IsBounded (toSymm d '' (K : Set X)) := K.isJoinCompact'.isBounded
 
@@ -630,10 +633,13 @@ instance instSetLike {d : X → X → ℝ} [IsT0QuasiMetric d] :
 
 lemma isJoinCompact {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinBiClosedCompacts d) :
     IsJoinCompact d (K : Set X) := K.isJoinCompact'
+
 lemma isJoinBiClosed {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinBiClosedCompacts d) :
     IsJoinBiClosed d (K : Set X) := K.isJoinBiClosed'
+
 lemma nonempty {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinBiClosedCompacts d) :
     (K : Set X).Nonempty := K.isJoinCompact'.nonempty
+
 lemma isBounded {d : X → X → ℝ} [IsT0QuasiMetric d] (K : JoinBiClosedCompacts d) :
     Bornology.IsBounded (toSymm d '' (K : Set X)) := K.isJoinCompact'.isBounded
 

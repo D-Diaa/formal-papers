@@ -460,6 +460,7 @@ end PolishGroup
 /-! ### Splitting Central Circle Extensions -/
 section CircleExtension
 private noncomputable def dyadicRat (n : ℕ) (a : ℤ) : ℝ := (a : ℝ) / (2 : ℝ) ^ n
+
 private def dyadicAddSubgroup : AddSubgroup ℝ where
   carrier := {x : ℝ | ∃ (n : ℕ) (a : ℤ), x = dyadicRat n a}
   zero_mem' := ⟨0, 0, by simp [dyadicRat]⟩
@@ -468,6 +469,7 @@ private def dyadicAddSubgroup : AddSubgroup ℝ where
     simp only [dyadicRat, Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, pow_add]
     field_simp
   neg_mem' := by rintro _ ⟨n, a, rfl⟩; exact ⟨n, -a, by simp [dyadicRat, neg_div]⟩
+
 private lemma dense_dyadicAddSubgroup : Dense (dyadicAddSubgroup : Set ℝ) := by
   rw [Metric.dense_iff]; intro x ε hε
   obtain ⟨n, hn⟩ : ∃ n : ℕ, (1 / 2 : ℝ) ^ n < ε := exists_pow_lt_of_lt_one hε (by norm_num)
@@ -485,8 +487,10 @@ private lemma dense_dyadicAddSubgroup : Dense (dyadicAddSubgroup : Set ℝ) := b
       rw [add_mul, div_mul_cancel₀ _ hpow_pos.ne', hpow_inv]; linarith
     exact lt_of_mul_lt_mul_right hlt hpow_pos.le
   exact ⟨by linarith, hdiff2.trans hn⟩
+
 private lemma circle_exp_zpow (x : ℝ) (m : ℤ) : Circle.exp x ^ m = Circle.exp ((m : ℝ) * x) :=
   Subtype.ext (by simp [Circle.coe_exp, ← Complex.exp_int_mul])
+
 private lemma circle_no_small_powers_nonneg {z : Circle}
     (hz : ∀ m : ℕ, (0 : ℝ) ≤ (z ^ (2 ^ m) : Circle).1.re) : z = 1 := by
   set θ : ℝ := Complex.arg (z : ℂ); have hz_exp : Circle.exp θ = z := Circle.exp_arg z
@@ -512,6 +516,7 @@ private lemma circle_no_small_powers_nonneg {z : Circle}
     rw [← Real.cos_abs, abs_mul, abs_of_pos (by positivity), ← Real.cos_pi_div_two]
     exact Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity) hle_pi hm₀
   linarith [hcos m₀]
+
 private lemma circle_sq_re_nonneg_cases {ζ : Circle} (h : (0 : ℝ) ≤ (ζ ^ 2 : Circle).1.re) :
     Real.cos (Real.pi / 4) ≤ (ζ : ℂ).re ∨ Real.cos (Real.pi / 4) ≤ ((-ζ : Circle) : ℂ).re := by
   set φ : ℝ := Complex.arg (ζ : ℂ); have hζ_exp : Circle.exp φ = ζ := Circle.exp_arg ζ
@@ -1048,6 +1053,7 @@ section Witnesses
 /-- The projection `MonoidHom.fst Circle Circle : Circle × Circle →* Circle` is an open map. -/
 theorem isOpenMap_fst_circle : IsOpenMap (MonoidHom.fst Circle Circle) :=
   isOpenMap_of_continuous_surjective_hom _ continuous_fst Prod.fst_surjective
+
 /-- The central extension `MonoidHom.fst Circle Circle : Circle × Circle →* Circle` splits. -/
 theorem exists_continuous_section_prod_circle :
     ∃ s : Circle →* Circle × Circle,

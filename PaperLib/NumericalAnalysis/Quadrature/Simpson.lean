@@ -200,12 +200,15 @@ theorem mul_simpsonAvg_sub_integral_pow_four (a b : ℝ) :
 
 private lemma uIcc_zero_half_subset : uIcc (0 : ℝ) (1 / 2) ⊆ uIcc 0 1 := by
   rw [uIcc_of_le (by norm_num), uIcc_of_le zero_le_one]; exact Icc_subset_Icc_right (by norm_num)
+
 private lemma uIcc_half_one_subset : uIcc (1 / 2 : ℝ) 1 ⊆ uIcc 0 1 := by
   rw [uIcc_of_le (by norm_num), uIcc_of_le zero_le_one]; exact Icc_subset_Icc_left (by norm_num)
+
 private lemma ae_simpsonDerivKernel_eq_left :
     ∀ᵐ t ∂volume, t ∈ uIoc (0 : ℝ) (1 / 2) → simpsonDerivKernel t = t - 1 / 6 := by
   filter_upwards [(by rw [ae_iff]; simp : ∀ᵐ t : ℝ ∂volume, t ≠ (1 / 2 : ℝ))] with t hne ht
   rw [uIoc_of_le (by norm_num)] at ht; exact simpsonDerivKernel_of_lt (lt_of_le_of_ne ht.2 hne)
+
 private lemma ae_simpsonDerivKernel_eq_right :
     ∀ᵐ t ∂volume, t ∈ uIoc (1 / 2 : ℝ) 1 → simpsonDerivKernel t = t - 5 / 6 :=
   Filter.Eventually.of_forall fun t ht ↦ by

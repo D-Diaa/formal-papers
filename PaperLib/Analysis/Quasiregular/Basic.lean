@@ -138,6 +138,7 @@ lemma isQuasiregularOn_def {n : ℕ} (K_O K_I : ℝ)
             MemLp D (n : ENNReal) (volume.restrict L)) ∧
           (∀ᵐ x ∂(volume.restrict U), ‖D x‖ ^ n ≤ K_O * (D x).toLinearMap.det) ∧
           (∀ᵐ x ∂(volume.restrict U), (D x).toLinearMap.det ≤ K_I * (D x).minNorm ^ n)) := rfl
+
 /-- Characterization of `MeasureTheory.IsQuasiregularOn`. -/
 @[simp, grind =] lemma isQuasiregularOn_iff {n : ℕ} {K_O K_I : ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -158,11 +159,13 @@ def IsKQuasiregularOn {n : ℕ} (K : ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsQuasiregularOn K K f U
+
 /-- Definitional equation for `MeasureTheory.IsKQuasiregularOn`. -/
 lemma isKQuasiregularOn_def {n : ℕ} (K : ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) :
     IsKQuasiregularOn K f U = IsQuasiregularOn K K f U := rfl
+
 /-- Characterization of `MeasureTheory.IsKQuasiregularOn`. -/
 @[simp, grind =] lemma isKQuasiregularOn_iff {n : ℕ} {K : ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -175,11 +178,13 @@ def IsQuasiregular {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∃ K : ℝ, IsKQuasiregularOn K f U
+
 /-- Definitional equation for `MeasureTheory.IsQuasiregular`. -/
 lemma isQuasiregular_def {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) :
     IsQuasiregular f U = ∃ K : ℝ, IsKQuasiregularOn K f U := rfl
+
 /-- Characterization of `MeasureTheory.IsQuasiregular`. -/
 @[simp, grind =] lemma isQuasiregular_iff {n : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -192,6 +197,7 @@ noncomputable def outerDilatationOn {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sInf {K : ℝ | 1 ≤ K ∧ ∃ K', IsQuasiregularOn K K' f U}
+
 /-- Definitional equation for `MeasureTheory.outerDilatationOn`. -/
 lemma outerDilatationOn_def {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -204,6 +210,7 @@ noncomputable def innerDilatationOn {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sInf {K : ℝ | 1 ≤ K ∧ ∃ K', IsQuasiregularOn K' K f U}
+
 /-- Definitional equation for `MeasureTheory.innerDilatationOn`. -/
 lemma innerDilatationOn_def {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -215,6 +222,7 @@ noncomputable def maxDilatationOn {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   max (outerDilatationOn f U) (innerDilatationOn f U)
+
 /-- Definitional equation for `MeasureTheory.maxDilatationOn`. -/
 lemma maxDilatationOn_def {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -227,10 +235,13 @@ variable {n : ℕ} {K_O K_O' K_I K_I' K : ℝ}
 
 /-- Every $(K_O, K_I)$-quasiregular mapping has $1 \le K_O$. -/
 theorem IsQuasiregularOn.one_le_outer (hf : IsQuasiregularOn K_O K_I f U) : 1 ≤ K_O := hf.1
+
 /-- Every $(K_O, K_I)$-quasiregular mapping has $1 \le K_I$. -/
 theorem IsQuasiregularOn.one_le_inner (hf : IsQuasiregularOn K_O K_I f U) : 1 ≤ K_I := hf.2.1
+
 /-- The domain $U$ of a $(K_O, K_I)$-quasiregular mapping is open. -/
 theorem IsQuasiregularOn.isOpen (hf : IsQuasiregularOn K_O K_I f U) : IsOpen U := hf.2.2.1
+
 /-- Every $(K_O, K_I)$-quasiregular mapping is continuous on its domain $U$. -/
 theorem IsQuasiregularOn.continuousOn (hf : IsQuasiregularOn K_O K_I f U) :
     ContinuousOn f U := hf.2.2.2.1
@@ -275,10 +286,12 @@ theorem IsQuasiregularOn.isQuasiregular (hf : IsQuasiregularOn K_O K_I f U) :
 theorem outerDilatationOn_nonneg (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : 0 ≤ outerDilatationOn f U :=
   outerDilatationOn_def f U ▸ Real.sInf_nonneg fun _ hK ↦ zero_le_one.trans hK.1
+
 /-- `innerDilatationOn f U` is unconditionally nonnegative. -/
 theorem innerDilatationOn_nonneg (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : 0 ≤ innerDilatationOn f U :=
   innerDilatationOn_def f U ▸ Real.sInf_nonneg fun _ hK ↦ zero_le_one.trans hK.1
+
 /-- `maxDilatationOn f U` is unconditionally nonnegative. -/
 theorem maxDilatationOn_nonneg (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n))) : 0 ≤ maxDilatationOn f U :=
@@ -288,10 +301,12 @@ theorem maxDilatationOn_nonneg (f : EuclideanSpace ℝ (Fin n) → EuclideanSpac
 theorem one_le_outerDilatationOn (hf : IsQuasiregular f U) : 1 ≤ outerDilatationOn f U := by
   obtain ⟨K, hK⟩ := hf
   exact outerDilatationOn_def f U ▸ le_csInf ⟨K, hK.one_le_outer, K, hK⟩ fun _ h ↦ h.1
+
 /-- Every quasiregular mapping has inner dilatation at least $1$. -/
 theorem one_le_innerDilatationOn (hf : IsQuasiregular f U) : 1 ≤ innerDilatationOn f U := by
   obtain ⟨K, hK⟩ := hf
   exact innerDilatationOn_def f U ▸ le_csInf ⟨K, hK.one_le_inner, K, hK⟩ fun _ h ↦ h.1
+
 /-- Every quasiregular mapping has maximal dilatation at least $1$. -/
 theorem one_le_maxDilatationOn (hf : IsQuasiregular f U) : 1 ≤ maxDilatationOn f U :=
   maxDilatationOn_def f U ▸ le_max_of_le_left (one_le_outerDilatationOn hf)
@@ -300,10 +315,12 @@ theorem one_le_maxDilatationOn (hf : IsQuasiregular f U) : 1 ≤ maxDilatationOn
 theorem outerDilatationOn_le_of_isQuasiregularOn (hf : IsQuasiregularOn K_O K_I f U) :
     outerDilatationOn f U ≤ K_O :=
   outerDilatationOn_def f U ▸ csInf_le ⟨1, fun _ h ↦ h.1⟩ ⟨hf.one_le_outer, K_I, hf⟩
+
 /-- Upper bound `innerDilatationOn f U ≤ K_I` for a $(K_O, K_I)$-quasiregular mapping. -/
 theorem innerDilatationOn_le_of_isQuasiregularOn (hf : IsQuasiregularOn K_O K_I f U) :
     innerDilatationOn f U ≤ K_I :=
   innerDilatationOn_def f U ▸ csInf_le ⟨1, fun _ h ↦ h.1⟩ ⟨hf.one_le_inner, K_O, hf⟩
+
 /-- Upper bound `maxDilatationOn f U ≤ K` for a $K$-quasiregular mapping. -/
 theorem maxDilatationOn_le_of_isKQuasiregularOn (hf : IsKQuasiregularOn K f U) :
     maxDilatationOn f U ≤ K :=

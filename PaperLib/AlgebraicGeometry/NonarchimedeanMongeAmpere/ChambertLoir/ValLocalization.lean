@@ -9,12 +9,15 @@ import PaperLib.AlgebraicGeometry.Picard.Ample
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 
 /-!
-# Localization of `valSnapperSheaf` at Special-Fiber Components and Shilov Points
+# Polarization, Affine Containment, and Special-Fiber Stalks
 
-This file develops:
+This file develops auxiliary results for localization on proper flat models:
 1. The polarization identity for symmetric multilinear forms on `InvertibleSheaf 𝒳`,
    upgrading equality on very-ample diagonals to arbitrary tuples.
-2. Affine containment and global component-isolating sections on projective models.
+2. Containment of any finite set of points of a projective scheme in a single affine
+   nonvanishing locus (`exists_affineOpen_containing_finset_of_isProjectiveOver`).
+3. Characterization of the radical of a pseudo-uniformizer in the stalk at a special-fiber
+   point of maximal transcendence degree (`radical_span_pseudoUniformizer_eq_maximalIdeal`).
 -/
 
 public section

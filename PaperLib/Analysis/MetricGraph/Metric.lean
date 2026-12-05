@@ -53,6 +53,7 @@ variable {V BEdge Ray : Type*}
 /-- Set of lengths of all piecewise segment walks joining `x` and `y` in `G`. -/
 noncomputable def walkLengths (G : MetricGraph V BEdge Ray) (x y : G.Point) : Set ℝ :=
   Set.range (SegWalk.length : G.SegWalk x y → ℝ)
+
 /-- Definitional unfolding of `G.walkLengths x y` as the range of `SegWalk.length`. -/
 lemma walkLengths_def (G : MetricGraph V BEdge Ray) (x y : G.Point) :
     G.walkLengths x y = Set.range (SegWalk.length : G.SegWalk x y → ℝ) := rfl

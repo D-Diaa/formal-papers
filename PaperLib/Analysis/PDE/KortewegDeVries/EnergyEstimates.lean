@@ -92,6 +92,7 @@ private lemma le_of_half_mul_le_add_rpow_quarter {b H c E p D : ℝ} (hb : 0 < b
     _ ≤ (4 / b) * H + ((4 / b) * ((3 / 4) * (4 * (b / 4)) ^ (-(1 / 3 : ℝ)) *
           c ^ (4 / 3 : ℝ))) * E ^ (p * (4 / 3 : ℝ)) := by linarith
     _ = (4 / b) * H + 3 * (c / b) ^ (4 / 3 : ℝ) * E ^ (p * (4 / 3 : ℝ)) := by rw [hcoeff]
+
 private lemma rpow_eight_thirds_gardner_coeff {b a : ℝ} (hb : 0 < b) (ha : 0 ≤ a) :
     (4 / b ^ 2) * ((3 / 8) * (5 / (8 * (b ^ 2 / 4))) ^ (5 / 3 : ℝ) *
       ((5 / 6) * b * a) ^ (8 / 3 : ℝ)) = (3 / 5) * (25 * a / (12 * b)) ^ (8 / 3 : ℝ) := by
@@ -122,6 +123,7 @@ private lemma rpow_eight_thirds_gardner_coeff {b a : ℝ} (hb : 0 < b) (ha : 0 �
         rw [← Real.mul_rpow (by positivity) (by positivity),
           ← Real.mul_rpow (by positivity) hb_inv.le,
           show (5 / 2 : ℝ) * (5 * a / 6) * b⁻¹ = 25 * a / (12 * b) by ring]
+
 private lemma half_abs_mul_le_abs_add (β H α : ℝ) {D I J : ℝ} (hD : 0 ≤ D)
     (heq : (β / 2) * D = H + (α / 6) * I) (hIJ : |I| ≤ J) :
     (|β| / 2) * D ≤ |H| + (|α| / 6) * J := by
@@ -132,6 +134,7 @@ private lemma half_abs_mul_le_abs_add (β H α : ℝ) {D I J : ℝ} (hD : 0 ≤ 
     _ ≤ |H| + |(α / 6) * I| := abs_add_le _ _
     _ = |H| + (|α| / 6) * |I| := by rw [abs_mul, abs_div, habs6]
     _ ≤ |H| + (|α| / 6) * J := add_le_add_right (mul_le_mul_of_nonneg_left hIJ (by positivity)) _
+
 private lemma five_sixths_mul_le_abs (β α : ℝ) {I J : ℝ} (hIJ : |I| ≤ J) :
     (5 / 6) * β * α * I ≤ (5 / 6) * |β| * |α| * J := by
   have habs56 : |(5 / 6 : ℝ)| = 5 / 6 := by norm_num

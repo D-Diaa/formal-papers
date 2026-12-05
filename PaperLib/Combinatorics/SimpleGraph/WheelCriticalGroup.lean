@@ -203,19 +203,23 @@ section WheelGraph
 /-- Every wheel graph `wheelGraph n` is connected. -/
 theorem wheelGraph_connected (n : ℕ) : (wheelGraph n).Connected :=
   connected_wheelGraph n
+
 /-- The neighbor finset of the hub `none` in `wheelGraph n` consists of all rim vertices. -/
 theorem wheelGraph_neighborFinset_none (n : ℕ) :
     (wheelGraph n).neighborFinset none = Finset.univ.map ⟨some, Option.some_injective _⟩ := by
   ext u; cases u <;> simp
+
 /-- The neighbor finset of a rim vertex `some i` is `{none}` union its `cycleGraph n` neighbors. -/
 theorem wheelGraph_neighborFinset_some (n : ℕ) (i : Fin n) :
     (wheelGraph n).neighborFinset (some i) =
       insert none (((cycleGraph n).neighborFinset i).map ⟨some, Option.some_injective _⟩) := by
   ext u; cases u <;> simp
+
 /-- The hub `none` of `wheelGraph n` has degree `n`. -/
 @[simp] theorem wheelGraph_degree_none (n : ℕ) : (wheelGraph n).degree none = n := by
   rw [SimpleGraph.degree, wheelGraph_neighborFinset_none, Finset.card_map, Finset.card_univ,
     Fintype.card_fin]
+
 /-- For `n ≥ 3`, every rim vertex `some i` of `wheelGraph n` has degree `3`. -/
 theorem wheelGraph_degree_some {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
     (wheelGraph n).degree (some i) = 3 := by
@@ -231,22 +235,27 @@ section WheelLaplacian
 /-- The reduced Laplacian matrix of `wheelGraph n`, deleting row and column `none`. -/
 @[expose] def wheelReducedLaplacian (n : ℕ) : Matrix (Fin n) (Fin n) ℤ :=
   ((wheelGraph n).lapMatrix ℤ).submatrix some some
+
 /-- Definitional equation for `wheelReducedLaplacian`. -/
 theorem wheelReducedLaplacian_def (n : ℕ) :
     wheelReducedLaplacian n = ((wheelGraph n).lapMatrix ℤ).submatrix some some := rfl
+
 /-- `wheelReducedLaplacian n` is symmetric. -/
 theorem wheelReducedLaplacian_isSymm (n : ℕ) : (wheelReducedLaplacian n).IsSymm := by
   ext i j; exact congrFun (congrFun ((wheelGraph n).isSymm_lapMatrix ℤ) (some i)) (some j)
+
 /-- For `n ≥ 3`, every diagonal entry of `wheelReducedLaplacian n` equals `3`. -/
 theorem wheelReducedLaplacian_apply_diag {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
     wheelReducedLaplacian n i i = 3 := by
   rw [wheelReducedLaplacian_def, Matrix.submatrix_apply, lapMatrix, Matrix.sub_apply,
     degMatrix, Matrix.diagonal_apply_eq, adjMatrix_apply]; simp [wheelGraph_degree_some hn i]
+
 /-- Off-diagonal adjacent rim entries of `wheelReducedLaplacian n` equal `-1`. -/
 theorem wheelReducedLaplacian_apply_of_adj {n : ℕ} {i j : Fin n} (h : (cycleGraph n).Adj i j) :
     wheelReducedLaplacian n i j = -1 := by
   rw [wheelReducedLaplacian_def, Matrix.submatrix_apply, lapMatrix, Matrix.sub_apply,
     degMatrix, Matrix.diagonal_apply_ne _ (by simp [h.ne]), adjMatrix_apply]; simp [h]
+
 /-- Non-adjacent distinct rim entries of `wheelReducedLaplacian n` equal `0`. -/
 theorem wheelReducedLaplacian_apply_of_ne_of_not_adj {n : ℕ} {i j : Fin n} (hne : i ≠ j)
     (h : ¬ (cycleGraph n).Adj i j) : wheelReducedLaplacian n i j = 0 := by
@@ -256,19 +265,23 @@ theorem wheelReducedLaplacian_apply_of_ne_of_not_adj {n : ℕ} {i j : Fin n} (hn
 /-- The critical group of `W_n`: the cokernel of `wheelReducedLaplacian n`. -/
 abbrev wheelCriticalGroup (n : ℕ) : Type :=
   (Fin n → ℤ) ⧸ LinearMap.range (wheelReducedLaplacian n).mulVecLin
+
 /-- The full integer Laplacian cokernel of `wheelGraph n` splits as `wheelCriticalGroup n × ℤ`. -/
 noncomputable def wheelFullCokernelEquiv (n : ℕ) :
     ((Option (Fin n) → ℤ) ⧸ LinearMap.range ((wheelGraph n).lapMatrix ℤ).mulVecLin) ≃+
       wheelCriticalGroup n × ℤ := laplacianCokernelEquivReducedProdInt (wheelGraph n)
+
 /-- `wheelCriticalGroup n` is isomorphic to the torsion subgroup of the full Laplacian cokernel. -/
 noncomputable def wheelCriticalGroupEquivTorsion (n : ℕ) :
     wheelCriticalGroup n ≃+
       AddCommGroup.torsion
         ((Option (Fin n) → ℤ) ⧸ LinearMap.range ((wheelGraph n).lapMatrix ℤ).mulVecLin) :=
   reducedCokernelEquivTorsion (wheelGraph n) (wheelGraph_connected n)
+
 /-- For every `n : ℕ`, `wheelReducedLaplacian n` has strictly positive determinant. -/
 theorem wheelReducedLaplacian_det_pos (n : ℕ) : 0 < (wheelReducedLaplacian n).det :=
   reducedLaplacian_det_pos (wheelGraph n) (wheelGraph_connected n)
+
 /-- For every `n : ℕ`, `Nat.card (wheelCriticalGroup n)` equals `(wheelReducedLaplacian n).det`. -/
 theorem natCard_wheelCriticalGroup_eq_det (n : ℕ) :
     Nat.card (wheelCriticalGroup n) = (wheelReducedLaplacian n).det.natAbs :=
@@ -286,17 +299,22 @@ section TwoByTwoPresentation
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => -(Nat.fib (2 * n - 2) : ℤ) - 1 | 0, 1 => (Nat.fib (2 * n) : ℤ)
     | 1, 0 => -(Nat.fib (2 * n) : ℤ) | 1, 1 => (Nat.fib (2 * n + 2) : ℤ) - 1
+
 /-- Definitional equation for `wheelTwoByTwo`. -/
 theorem wheelTwoByTwo_def (n : ℕ) :
     wheelTwoByTwo n = Matrix.of fun i j ↦ match i, j with
       | 0, 0 => -(Nat.fib (2 * n - 2) : ℤ) - 1 | 0, 1 => (Nat.fib (2 * n) : ℤ)
       | 1, 0 => -(Nat.fib (2 * n) : ℤ) | 1, 1 => (Nat.fib (2 * n + 2) : ℤ) - 1 := rfl
+
 @[simp, grind =] theorem wheelTwoByTwo_00 (n : ℕ) :
     wheelTwoByTwo n 0 0 = -(Nat.fib (2 * n - 2) : ℤ) - 1 := rfl
+
 @[simp, grind =] theorem wheelTwoByTwo_01 (n : ℕ) :
     wheelTwoByTwo n 0 1 = (Nat.fib (2 * n) : ℤ) := rfl
+
 @[simp, grind =] theorem wheelTwoByTwo_10 (n : ℕ) :
     wheelTwoByTwo n 1 0 = -(Nat.fib (2 * n) : ℤ) := rfl
+
 @[simp, grind =] theorem wheelTwoByTwo_11 (n : ℕ) :
     wheelTwoByTwo n 1 1 = (Nat.fib (2 * n + 2) : ℤ) - 1 := rfl
 
@@ -310,7 +328,9 @@ private theorem fib_even_rec (k : ℕ) :
 private def wheelRecVec : ℕ → (Fin 2 → ℤ)
   | 0 => ![1, 0]
   | k + 1 => ![-(Nat.fib (2 * k) : ℤ), -(Nat.fib (2 * k + 2) : ℤ)]
+
 private theorem wheelRecVec_zero : wheelRecVec 0 = ![1, 0] := rfl
+
 private theorem wheelRecVec_one : wheelRecVec 1 = ![0, -1] := by ext i; fin_cases i <;> decide
 
 private theorem wheelRecVec_rec (k : ℕ) :
@@ -506,10 +526,12 @@ section FibLucasIdentities
 private theorem lucas_eq_two_mul_fib_succ_sub (n : ℕ) :
     (Nat.lucas n : ℤ) = 2 * (Nat.fib (n + 1) : ℤ) - (Nat.fib n : ℤ) := by
   have h := congrArg (Nat.cast (R := ℤ)) (Nat.two_mul_fib_succ n); push_cast at h; linarith
+
 private theorem fib_two_mul_add_two (n : ℕ) :
     (Nat.fib (2 * n + 2) : ℤ) = (Nat.fib (n + 1) : ℤ) * (Nat.lucas (n + 1) : ℤ) := by
   have h := Nat.fib_two_mul_eq_fib_mul_lucas (n + 1)
   rw [show 2 * (n + 1) = 2 * n + 2 by omega] at h; exact_mod_cast h
+
 private theorem lucas_add_two_int (k : ℕ) :
     (Nat.lucas (k + 2) : ℤ) = Nat.lucas k + Nat.lucas (k + 1) := by
   exact_mod_cast Nat.lucas_add_two k
@@ -575,12 +597,14 @@ private theorem wheelTwoByTwo_eq_lucas_smul_odd {n : ℕ} (hn : 2 ≤ n) (hodd :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp only [wheelTwoByTwo, wheelFactor, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply] <;>
     linarith
+
 private theorem wheelOddFactor_det {n : ℕ} (hn : 2 ≤ n) (hodd : Odd n) :
     (wheelFactor Nat.fib n).det = -1 := by
   have hodd2 : Odd (n - 2) := by rcases hodd with ⟨k, rfl⟩; exact ⟨k - 1, by omega⟩
   rw [Matrix.det_fin_two]; simp only [wheelFactor, Matrix.of_apply]
   have hcat := Nat.fib_sq_sub_fib_add_mul_fib_sub (n := n) (r := 2) hn
   rw [hodd2.neg_one_pow, show (Nat.fib 2 : ℤ) = 1 from rfl] at hcat; linarith
+
 private theorem wheelTwoByTwo_eq_fib_smul_even {n : ℕ} (hn : 2 ≤ n) (heven : Even n) :
     wheelTwoByTwo n = (Nat.fib n : ℤ) • wheelFactor Nat.lucas n := by
   have hev2 : Even (n - 2) := by rcases heven with ⟨k, rfl⟩; exact ⟨k - 1, by omega⟩
@@ -593,6 +617,7 @@ private theorem wheelTwoByTwo_eq_fib_smul_even {n : ℕ} (hn : 2 ≤ n) (heven :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp only [wheelTwoByTwo, wheelFactor, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply] <;>
     linarith
+
 private theorem wheelEvenFactor_det {n : ℕ} (hn : 2 ≤ n) (heven : Even n) :
     (wheelFactor Nat.lucas n).det = -5 := by
   rw [Matrix.det_fin_two]; simp only [wheelFactor, Matrix.of_apply]
@@ -747,9 +772,11 @@ theorem isAddCyclic_zmod_prod_iff (d m : ℕ) :
     IsAddCyclic (ZMod d × ZMod m) ↔ Nat.Coprime d m := by
   rw [AddGroup.isAddCyclic_prod_iff, Nat.card_zmod, Nat.card_zmod]
   exact ⟨fun ⟨_, _, h⟩ ↦ h, fun h ↦ ⟨inferInstance, inferInstance, h⟩⟩
+
 /-- Whenever `2 ≤ Nat.gcd d m`, the direct product `ZMod d × ZMod m` is not cyclic. -/
 theorem not_isAddCyclic_zmod_prod_of_two_le_gcd {d m : ℕ} (h : 2 ≤ Nat.gcd d m) :
     ¬ IsAddCyclic (ZMod d × ZMod m) := by rw [isAddCyclic_zmod_prod_iff, Nat.Coprime]; omega
+
 /-- Whenever `2 ≤ d`, `ZMod d × ZMod (k * d)` is not cyclic for any `k : ℕ`. -/
 theorem not_isAddCyclic_zmod_prod_mul {d k : ℕ} (hd : 2 ≤ d) :
     ¬ IsAddCyclic (ZMod d × ZMod (k * d)) :=
@@ -757,14 +784,18 @@ theorem not_isAddCyclic_zmod_prod_mul {d k : ℕ} (hd : 2 ≤ d) :
 
 private theorem lucas_three_eq : Nat.lucas 3 = 4 := by
   rw [show (3 : ℕ) = 1 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_one, Nat.lucas_two]
+
 private theorem lucas_four_eq : Nat.lucas 4 = 7 := by
   rw [show (4 : ℕ) = 2 + 2 from rfl, Nat.lucas_add_two, Nat.lucas_two, lucas_three_eq]
+
 private theorem lucas_six_eq : Nat.lucas 6 = 18 := by
   have h := Nat.lucas_two_mul_intCast 3
   rw [show (2 * 3 : ℕ) = 6 from rfl, (by decide : Odd 3).neg_one_pow, lucas_three_eq] at h; omega
+
 private theorem lucas_eight_eq : Nat.lucas 8 = 47 := by
   have h := Nat.lucas_two_mul_intCast 4
   rw [show (2 * 4 : ℕ) = 8 from rfl, (by decide : Even 4).neg_one_pow, lucas_four_eq] at h; omega
+
 private theorem lucas_twelve_eq : Nat.lucas 12 = 322 := by
   have h := Nat.lucas_two_mul_intCast 6
   rw [show (2 * 6 : ℕ) = 12 from rfl, (by decide : Even 6).neg_one_pow, lucas_six_eq] at h; omega
@@ -794,12 +825,15 @@ section Witnesses
 /-- Concrete classification for `W_3`: `wheelCriticalGroup 3 ≃+ ZMod 4 × ZMod 4`. -/
 noncomputable def wheelCriticalGroupThreeEquiv : wheelCriticalGroup 3 ≃+ ZMod 4 × ZMod 4 :=
   lucas_three_eq ▸ wheelCriticalGroupEquivOdd (n := 3) (by omega) (by decide)
+
 /-- `W_3` has critical group of order `16`. -/
 theorem natCard_wheelCriticalGroup_three : Nat.card (wheelCriticalGroup 3) = 16 := by
   rw [natCard_wheelCriticalGroup (by omega), show 2 * 3 = 6 from rfl, lucas_six_eq]
+
 /-- The reduced Laplacian of `W_3` has determinant `16`. -/
 theorem wheelReducedLaplacian_det_three : (wheelReducedLaplacian 3).det = 16 := by
   rw [wheelReducedLaplacian_det (by omega), show 2 * 3 = 6 from rfl, lucas_six_eq]; norm_num
+
 /-- `W_3` has a non-cyclic critical group. -/
 theorem not_isAddCyclic_wheelCriticalGroup_three : ¬ IsAddCyclic (wheelCriticalGroup 3) :=
   not_isAddCyclic_wheelCriticalGroup (by omega)
@@ -807,12 +841,15 @@ theorem not_isAddCyclic_wheelCriticalGroup_three : ¬ IsAddCyclic (wheelCritical
 /-- Concrete classification for `W_4`: `wheelCriticalGroup 4 ≃+ ZMod 3 × ZMod 15`. -/
 noncomputable def wheelCriticalGroupFourEquiv : wheelCriticalGroup 4 ≃+ ZMod 3 × ZMod 15 :=
   wheelCriticalGroupEquivEven (n := 4) (by omega) (by decide)
+
 /-- `W_4` has critical group of order `45`. -/
 theorem natCard_wheelCriticalGroup_four : Nat.card (wheelCriticalGroup 4) = 45 := by
   rw [natCard_wheelCriticalGroup (by omega), show 2 * 4 = 8 from rfl, lucas_eight_eq]
+
 /-- The reduced Laplacian of `W_4` has determinant `45`. -/
 theorem wheelReducedLaplacian_det_four : (wheelReducedLaplacian 4).det = 45 := by
   rw [wheelReducedLaplacian_det (by omega), show 2 * 4 = 8 from rfl, lucas_eight_eq]; norm_num
+
 /-- `W_4` has a non-cyclic critical group. -/
 theorem not_isAddCyclic_wheelCriticalGroup_four : ¬ IsAddCyclic (wheelCriticalGroup 4) :=
   not_isAddCyclic_wheelCriticalGroup (by omega)
@@ -820,12 +857,15 @@ theorem not_isAddCyclic_wheelCriticalGroup_four : ¬ IsAddCyclic (wheelCriticalG
 /-- Concrete classification for `W_6`: `wheelCriticalGroup 6 ≃+ ZMod 8 × ZMod 40`. -/
 noncomputable def wheelCriticalGroupSixEquiv : wheelCriticalGroup 6 ≃+ ZMod 8 × ZMod 40 :=
   wheelCriticalGroupEquivEven (n := 6) (by omega) (by decide)
+
 /-- `W_6` has critical group of order `320`. -/
 theorem natCard_wheelCriticalGroup_six : Nat.card (wheelCriticalGroup 6) = 320 := by
   rw [natCard_wheelCriticalGroup (by omega), show 2 * 6 = 12 from rfl, lucas_twelve_eq]
+
 /-- The reduced Laplacian of `W_6` has determinant `320`. -/
 theorem wheelReducedLaplacian_det_six : (wheelReducedLaplacian 6).det = 320 := by
   rw [wheelReducedLaplacian_det (by omega), show 2 * 6 = 12 from rfl, lucas_twelve_eq]; norm_num
+
 /-- `W_6` has a non-cyclic critical group. -/
 theorem not_isAddCyclic_wheelCriticalGroup_six : ¬ IsAddCyclic (wheelCriticalGroup 6) :=
   not_isAddCyclic_wheelCriticalGroup (by omega)
@@ -842,6 +882,7 @@ theorem natCard_wheelCriticalGroup_two : Nat.card (wheelCriticalGroup 2) = 3 := 
   rw [show (wheelReducedLaplacian 2).det = 3 by
     rw [Matrix.det_fin_two, hdiag 0, hdiag 1, wheelReducedLaplacian_apply_of_adj (by decide),
       wheelReducedLaplacian_apply_of_adj (by decide)]; norm_num]; rfl
+
 /-- Sharpness witness for `3 ≤ n` in Biggs's theorem: `wheelCriticalGroup 2` has prime order `3`
 and is therefore cyclic. -/
 theorem isAddCyclic_wheelCriticalGroup_two : IsAddCyclic (wheelCriticalGroup 2) := by

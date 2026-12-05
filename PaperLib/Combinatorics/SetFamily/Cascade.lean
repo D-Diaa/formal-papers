@@ -94,6 +94,7 @@ theorem cascadeExp_def (k a : ℕ) :
   cases k <;> cases a <;> rfl
 
 @[simp, grind =] theorem cascadeExp_zero_left (a : ℕ) : cascadeExp 0 a = [] := rfl
+
 @[simp, grind =] theorem cascadeExp_zero_right (k : ℕ) : cascadeExp k 0 = [] := by cases k <;> rfl
 
 @[simp, grind =] theorem cascadeExp_one {a : ℕ} (ha : 1 ≤ a) : cascadeExp 1 a = [(a, 1)] := by

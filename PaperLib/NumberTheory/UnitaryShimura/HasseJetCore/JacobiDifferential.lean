@@ -82,10 +82,12 @@ $m \times n$ matrix $M \in M_{m \times n}(A)$. -/
 def mapMatrix {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M : Matrix m n A) : Matrix m n A :=
   M.map δ
+
 /-- Definitional unfolding of `mapMatrix` as `Matrix.map δ`. -/
 theorem mapMatrix_def {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M : Matrix m n A) :
     mapMatrix δ M = M.map δ := rfl
+
 /-- Entrywise evaluation of `mapMatrix δ M`. -/
 @[scoped simp] theorem mapMatrix_apply {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M : Matrix m n A) (i : m) (j : n) :
@@ -101,6 +103,7 @@ def mapMatrixLinearMap {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
   map_smul' c M := by
     ext i j
     exact δ.map_smul c (M i j)
+
 /-- Evaluation of `mapMatrixLinearMap` as `mapMatrix`. -/
 @[scoped simp] theorem mapMatrixLinearMap_apply {R A m n : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (δ : Derivation R A A) (M : Matrix m n A) :
@@ -110,21 +113,25 @@ def mapMatrixLinearMap {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) : mapMatrix δ (0 : Matrix m n A) = 0 := by
   ext i j
   exact map_zero δ
+
 @[scoped simp] theorem mapMatrix_add {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M N : Matrix m n A) :
     mapMatrix δ (M + N) = mapMatrix δ M + mapMatrix δ N := by
   ext i j
   exact map_add δ (M i j) (N i j)
+
 @[scoped simp] theorem mapMatrix_neg {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M : Matrix m n A) :
     mapMatrix δ (-M) = -mapMatrix δ M := by
   ext i j
   exact map_neg δ (M i j)
+
 @[scoped simp] theorem mapMatrix_sub {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M N : Matrix m n A) :
     mapMatrix δ (M - N) = mapMatrix δ M - mapMatrix δ N := by
   ext i j
   exact map_sub δ (M i j) (N i j)
+
 @[scoped simp] theorem mapMatrix_smul {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (c : R) (M : Matrix m n A) :
     mapMatrix δ (c • M) = c • mapMatrix δ M := by
@@ -149,9 +156,11 @@ theorem mapMatrix_sum {R A m n α : Type*} [CommRing R] [CommRing A] [Algebra R 
 @[scoped simp] theorem mapMatrix_transpose {R A m n : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (δ : Derivation R A A) (M : Matrix m n A) :
     mapMatrix δ Mᵀ = (mapMatrix δ M)ᵀ := rfl
+
 @[scoped simp] theorem mapMatrix_submatrix {R A m n m' n' : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (δ : Derivation R A A) (M : Matrix m n A) (f : m' → m) (g : n' → n) :
     mapMatrix δ (M.submatrix f g) = (mapMatrix δ M).submatrix f g := rfl
+
 @[scoped simp] theorem mapMatrix_reindex {R A m n m' n' : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (δ : Derivation R A A) (e₁ : m ≃ m') (e₂ : n ≃ n') (M : Matrix m n A) :
     mapMatrix δ (Matrix.reindex e₁ e₂ M) = Matrix.reindex e₁ e₂ (mapMatrix δ M) := rfl
@@ -370,10 +379,12 @@ Serre--Tate matrix family $M \in M_{m \times n}(R[\![ X_\sigma ]\!])$. -/
 noncomputable def originEvalMatrix {σ R m n : Type*} [CommRing R]
     (M : Matrix m n (MvPowerSeries σ R)) : Matrix m n R :=
   M.map (originEval (σ := σ) (R := R))
+
 /-- Definitional unfolding of `originEvalMatrix`. -/
 theorem originEvalMatrix_def {σ R m n : Type*} [CommRing R]
     (M : Matrix m n (MvPowerSeries σ R)) :
     originEvalMatrix M = M.map (originEval (σ := σ) (R := R)) := rfl
+
 /-- Entrywise evaluation of `originEvalMatrix`. -/
 @[scoped simp] theorem originEvalMatrix_apply {σ R m n : Type*} [CommRing R]
     (M : Matrix m n (MvPowerSeries σ R)) (i : m) (j : n) :
@@ -384,10 +395,12 @@ $M \in M_{m \times n}(R[\![ X_\sigma ]\!])$. -/
 noncomputable def serreTateMatrixDeriv {σ R m n : Type*} [CommRing R] (a : σ)
     (M : Matrix m n (MvPowerSeries σ R)) : Matrix m n (MvPowerSeries σ R) :=
   mapMatrix (serreTateDeriv a) M
+
 /-- Definitional unfolding of `serreTateMatrixDeriv`. -/
 theorem serreTateMatrixDeriv_def {σ R m n : Type*} [CommRing R] (a : σ)
     (M : Matrix m n (MvPowerSeries σ R)) :
     serreTateMatrixDeriv a M = mapMatrix (serreTateDeriv a) M := rfl
+
 /-- Entrywise evaluation of `serreTateMatrixDeriv`. -/
 @[scoped simp] theorem serreTateMatrixDeriv_apply {σ R m n : Type*} [CommRing R] (a : σ)
     (M : Matrix m n (MvPowerSeries σ R)) (i : m) (j : n) :
@@ -398,6 +411,7 @@ matrix family at the origin $X = 0$. -/
 noncomputable def serreTateMatrixJet {σ R m n : Type*} [CommRing R] (a : σ)
     (M : Matrix m n (MvPowerSeries σ R)) : Matrix m n R :=
   originEvalMatrix (serreTateMatrixDeriv a M)
+
 /-- Definitional unfolding of `serreTateMatrixJet`. -/
 theorem serreTateMatrixJet_def {σ R m n : Type*} [CommRing R] (a : σ)
     (M : Matrix m n (MvPowerSeries σ R)) :
@@ -408,6 +422,7 @@ induced by $M_0 \in M_{m \times n}(R)$. -/
 noncomputable def constMatrix {σ R m n : Type*} [CommRing R] (M₀ : Matrix m n R) :
     Matrix m n (MvPowerSeries σ R) :=
   M₀.map MvPowerSeries.C
+
 @[scoped simp] theorem constMatrix_apply {σ R m n : Type*} [CommRing R] (M₀ : Matrix m n R)
     (i : m) (j : n) :
     constMatrix (σ := σ) M₀ i j = MvPowerSeries.C (M₀ i j) := rfl
@@ -418,6 +433,7 @@ noncomputable def rayMatrixFamily {σ R m n : Type*} [CommRing R] (a : σ)
     (M₀ M₁ : Matrix m n R) : Matrix m n (MvPowerSeries σ R) :=
   Matrix.of fun i j ↦
     MvPowerSeries.C (M₀ i j) + MvPowerSeries.X a * MvPowerSeries.C (M₁ i j)
+
 @[scoped simp] theorem rayMatrixFamily_apply {σ R m n : Type*} [CommRing R] (a : σ)
     (M₀ M₁ : Matrix m n R) (i : m) (j : n) :
     rayMatrixFamily a M₀ M₁ i j =
@@ -430,6 +446,7 @@ noncomputable def affineMatrixFamily {σ R m n : Type*} [CommRing R] [Fintype σ
   Matrix.of fun i j ↦
     MvPowerSeries.C (M₀ i j) +
       ∑ a : σ, MvPowerSeries.X a * MvPowerSeries.C (M₁ a i j)
+
 @[scoped simp] theorem affineMatrixFamily_apply {σ R m n : Type*} [CommRing R] [Fintype σ]
     (M₀ : Matrix m n R) (M₁ : σ → Matrix m n R) (i : m) (j : n) :
     affineMatrixFamily M₀ M₁ i j =
@@ -440,6 +457,7 @@ noncomputable def affineMatrixFamily {σ R m n : Type*} [CommRing R] [Fintype σ
     originEvalMatrix (0 : Matrix m n (MvPowerSeries σ R)) = 0 := by
   ext i j
   simp
+
 @[scoped simp] theorem originEvalMatrix_one {σ R ι : Type*} [CommRing R] [DecidableEq ι] :
     originEvalMatrix (1 : Matrix ι ι (MvPowerSeries σ R)) = 1 := by
   ext i j
@@ -447,11 +465,13 @@ noncomputable def affineMatrixFamily {σ R m n : Type*} [CommRing R] [Fintype σ
   · subst hij
     simp
   · simp [Matrix.one_apply_ne hij]
+
 @[scoped simp] theorem originEvalMatrix_add {σ R m n : Type*} [CommRing R]
     (M N : Matrix m n (MvPowerSeries σ R)) :
     originEvalMatrix (M + N) = originEvalMatrix M + originEvalMatrix N := by
   ext i j
   exact map_add originEval (M i j) (N i j)
+
 @[scoped simp] theorem originEvalMatrix_mul {σ R l m n : Type*} [CommRing R] [Fintype m]
     (M : Matrix l m (MvPowerSeries σ R)) (N : Matrix m n (MvPowerSeries σ R)) :
     originEvalMatrix (M * N) = originEvalMatrix M * originEvalMatrix N := by
@@ -526,11 +546,13 @@ theorem coeff_single_one_det {σ R ι : Type*} [CommRing R] [Fintype ι] [Decida
     originEvalMatrix (constMatrix (σ := σ) M₀) = M₀ := by
   ext i j
   simp
+
 @[scoped simp] theorem serreTateMatrixDeriv_constMatrix {σ R m n : Type*} [CommRing R] (a : σ)
     (M₀ : Matrix m n R) :
     serreTateMatrixDeriv a (constMatrix (σ := σ) M₀) = 0 := by
   ext i j
   simp
+
 @[scoped simp] theorem serreTateMatrixJet_constMatrix {σ R m n : Type*} [CommRing R] (a : σ)
     (M₀ : Matrix m n R) :
     serreTateMatrixJet a (constMatrix (σ := σ) M₀) = 0 := by
@@ -633,6 +655,7 @@ def adjugateTracePairing {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq �
   toFun B := (M₀.adjugate * B).trace
   map_add' B₁ B₂ := by rw [Matrix.mul_add, Matrix.trace_add]
   map_smul' c B := by rw [Matrix.mul_smul, Matrix.trace_smul, RingHom.id_apply, smul_eq_mul]
+
 /-- Evaluation of `adjugateTracePairing M₀ B` as `(M₀.adjugate * B).trace`. -/
 theorem adjugateTracePairing_apply {R ι : Type*} [CommRing R] [Fintype ι] [DecidableEq ι]
     (M₀ B : Matrix ι ι R) :

@@ -81,6 +81,7 @@ open scoped Pointwise
     (h : @MulLeftStrictMono G _ l.toLT) : @MulLeftMono G _ l.toLE := by
   let _ := l; have _ := h
   exact ⟨fun c _ _ hab ↦ hab.lt_or_eq.elim (fun hlt ↦ (mul_lt_mul_right hlt c).le) (· ▸ le_rfl)⟩
+
 @[to_additive] private lemma mulRightMono_of_strictMono {G : Type*} [Group G] (l : LinearOrder G)
     (h : @MulRightStrictMono G _ l.toLT) : @MulRightMono G _ l.toLE := by
   let _ := l; have _ := h
@@ -289,17 +290,20 @@ theorem IsLeftPositiveCone.mulLeftStrictMono {P : Set G}
     (hP : IsLeftPositiveCone P) : @MulLeftStrictMono G _ hP.linearOrder.toLT :=
   ⟨fun c a b hab ↦ (IsLeftPositiveCone.linearOrder_lt_iff hP _ _).mpr <|
     (by group : (c * a)⁻¹ * (c * b) = a⁻¹ * b).symm ▸ hab⟩
+
 /-- Left multiplication is monotone under `hP.linearOrder`. -/
 @[to_additive /-- Left addition is monotone under `hP.linearOrder`. -/]
 theorem IsLeftPositiveCone.mulLeftMono {P : Set G} (hP : IsLeftPositiveCone P) :
     @MulLeftMono G _ hP.linearOrder.toLE :=
   mulLeftMono_of_strictMono hP.linearOrder hP.mulLeftStrictMono
+
 /-- Right multiplication is strictly monotone under `hP.isLeftPositiveCone.linearOrder`. -/
 @[to_additive /-- Right addition is strictly monotone under `hP.isLeftPositiveCone.linearOrder`. -/]
 theorem IsBiPositiveCone.mulRightStrictMono {P : Set G} (hP : IsBiPositiveCone P) :
     @MulRightStrictMono G _ hP.isLeftPositiveCone.linearOrder.toLT :=
   ⟨fun c a b hab ↦ (IsLeftPositiveCone.linearOrder_lt_iff hP.1 _ _).mpr <|
     (by group : c⁻¹ * (a⁻¹ * b) * (c⁻¹)⁻¹ = (a * c)⁻¹ * (b * c)) ▸ hP.conj_mem c⁻¹ hab⟩
+
 /-- Right multiplication is monotone under `hP.isLeftPositiveCone.linearOrder`. -/
 @[to_additive /-- Right addition is monotone under `hP.isLeftPositiveCone.linearOrder`. -/]
 theorem IsBiPositiveCone.mulRightMono {P : Set G} (hP : IsBiPositiveCone P) :
@@ -313,6 +317,7 @@ theorem isLeftPositiveCone_Ioi_one [LinearOrder G] [MulLeftMono G] :
   ⟨fun _ _ ha hb ↦ one_lt_mul' ha hb, lt_irrefl 1, fun g ↦
     (lt_trichotomy 1 g).elim3 (Or.inr ∘ Or.inl) (Or.inl ∘ Eq.symm)
       (Or.inr ∘ Or.inr ∘ Left.one_lt_inv_iff.mpr)⟩
+
 /-- In any bi-ordered group, `{g : G | 1 < g}` is a bi-positive cone. -/
 @[to_additive /-- In any bi-ordered additive group, `{g : G | 0 < g}` is a bi-positive cone. -/]
 theorem isBiPositiveCone_Ioi_one [LinearOrder G] [MulLeftMono G] [MulRightMono G] :
@@ -320,6 +325,7 @@ theorem isBiPositiveCone_Ioi_one [LinearOrder G] [MulLeftMono G] [MulRightMono G
   ⟨isLeftPositiveCone_Ioi_one, fun g _ ha ↦ by
     simpa only [Set.mem_ofPred_eq, map_one, OrderMonoidIso.conj_apply] using
       (OrderMonoidIso.conj g).strictMono ha⟩
+
 /-- A group is left-orderable if and only if it admits a left positive cone. -/
 @[to_additive
   /-- An additive group is left-orderable if and only if it admits a left positive cone. -/]
@@ -328,6 +334,7 @@ theorem isLeftOrderable_iff_exists_leftPositiveCone :
   refine ⟨fun ⟨l, hL⟩ ↦ ?_, fun ⟨P, hP⟩ ↦ ⟨hP.linearOrder, hP.mulLeftStrictMono⟩⟩
   let _ := l; have _ := mulLeftMono_of_strictMono l hL
   exact ⟨{g : G | 1 < g}, isLeftPositiveCone_Ioi_one⟩
+
 /-- A group is bi-orderable if and only if it admits a bi-positive cone. -/
 @[to_additive
   /-- An additive group is bi-orderable if and only if it admits a bi-positive cone. -/]
@@ -427,16 +434,19 @@ theorem IsLeftOrderable.of_injective (hG : IsLeftOrderable G) (f : H →* G)
     (hf : Function.Injective f) : IsLeftOrderable H :=
   let ⟨P, hP⟩ := isLeftOrderable_iff_exists_leftPositiveCone.mp hG
   isLeftOrderable_iff_exists_leftPositiveCone.mpr ⟨f ⁻¹' P, hP.comap f hf⟩
+
 /-- Bi-orderability pulls back along injective group homomorphisms. -/
 @[to_additive /-- Bi-orderability pulls back along injective additive group homomorphisms. -/]
 theorem IsBiOrderable.of_injective (hG : IsBiOrderable G) (f : H →* G)
     (hf : Function.Injective f) : IsBiOrderable H :=
   let ⟨P, hP⟩ := isBiOrderable_iff_exists_biPositiveCone.mp hG
   isBiOrderable_iff_exists_biPositiveCone.mpr ⟨f ⁻¹' P, hP.comap f hf⟩
+
 /-- Every subgroup of a left-orderable group is left-orderable. -/
 @[to_additive /-- Every additive subgroup of a left-orderable additive group is left-orderable. -/]
 theorem IsLeftOrderable.subgroup (hG : IsLeftOrderable G) (K : Subgroup G) :
     IsLeftOrderable K := hG.of_injective K.subtype K.subtype_injective
+
 /-- Every subgroup of a bi-orderable group is bi-orderable. -/
 @[to_additive /-- Every additive subgroup of a bi-orderable additive group is bi-orderable. -/]
 theorem IsBiOrderable.subgroup (hG : IsBiOrderable G) (K : Subgroup G) :
@@ -449,6 +459,7 @@ theorem IsLeftOrderable.prod_lex (hG : IsLeftOrderable G) (hH : IsLeftOrderable 
     IsLeftOrderable (G ×ₗ H) := by
   obtain ⟨lG, hmG⟩ := hG; obtain ⟨lH, hmH⟩ := hH
   let _ := lG; let _ := lH; have _ := hmG; have _ := hmH; exact ⟨inferInstance, inferInstance⟩
+
 /-- Lexicographic product `G ×ₗ H` of two bi-orderable groups is bi-orderable. -/
 @[to_additive
   /-- Lexicographic product `G ×ₗ H` of two bi-orderable additive groups is bi-orderable. -/]
@@ -457,12 +468,14 @@ theorem IsBiOrderable.prod_lex (hG : IsBiOrderable G) (hH : IsBiOrderable H) :
   obtain ⟨lG, hLG, hRG⟩ := hG; obtain ⟨lH, hLH, hRH⟩ := hH
   let _ := lG; let _ := lH; have _ := hLG; have _ := hRG; have _ := hLH; have _ := hRH
   exact ⟨inferInstance, inferInstance, inferInstance⟩
+
 /-- Direct product `G × H` of two left-orderable groups is left-orderable. -/
 @[to_additive
   /-- Direct product `G × H` of two left-orderable additive groups is left-orderable. -/]
 theorem IsLeftOrderable.prod (hG : IsLeftOrderable G) (hH : IsLeftOrderable H) :
     IsLeftOrderable (G × H) :=
   (hG.prod_lex hH).of_injective ⟨⟨toLex, rfl⟩, fun _ _ ↦ rfl⟩ toLex.injective
+
 /-- Direct product `G × H` of two bi-orderable groups is bi-orderable. -/
 @[to_additive /-- Direct product `G × H` of two bi-orderable additive groups is bi-orderable. -/]
 theorem IsBiOrderable.prod (hG : IsBiOrderable G) (hH : IsBiOrderable H) :
@@ -498,23 +511,28 @@ theorem IsLeftOrderable.isMulTorsionFree (hG : IsLeftOrderable G) :
 /-- Positive witness: `Multiplicative ℤ` is bi-orderable. -/
 theorem isBiOrderable_multiplicative_int : IsBiOrderable (Multiplicative ℤ) :=
   ⟨inferInstance, inferInstance, inferInstance⟩
+
 /-- Positive witness: `Multiplicative ℤ` is left-orderable. -/
 theorem isLeftOrderable_multiplicative_int : IsLeftOrderable (Multiplicative ℤ) :=
   isBiOrderable_multiplicative_int.isLeftOrderable
+
 /-- Positive witness: `{g : Multiplicative ℤ | 1 < g}` is a bi-positive cone on the nontrivial
 group `Multiplicative ℤ`. -/
 theorem isBiPositiveCone_Ioi_one_multiplicative_int :
     IsBiPositiveCone {g : Multiplicative ℤ | (1 : Multiplicative ℤ) < g} :=
   isBiPositiveCone_Ioi_one
+
 /-- Negative witness: `∅` is not a bi-positive cone on `Multiplicative ℤ`. -/
 theorem not_isBiPositiveCone_empty_multiplicative_int :
     ¬ IsBiPositiveCone (∅ : Set (Multiplicative ℤ)) := fun h ↦
   (h.isLeftPositiveCone.trichotomy (Multiplicative.ofAdd (1 : ℤ))).elim3
     (fun h1 ↦ one_ne_zero (Multiplicative.ofAdd.injective h1)) id id
+
 /-- Negative witness: `ℤˣ` is not left-orderable. -/
 theorem not_isLeftOrderable_units_int : ¬ IsLeftOrderable ℤˣ := fun h ↦
   (by decide : (-1 : ℤˣ) ≠ 1) <| @eq_of_pow_eq_pow_of_commute ℤˣ _ h.isMulTorsionFree 2
     (by decide) (-1) 1 (Commute.one_right _) (by decide)
+
 /-- Negative witness: `ℤˣ` is not bi-orderable. -/
 theorem not_isBiOrderable_units_int : ¬ IsBiOrderable ℤˣ :=
   fun h ↦ not_isLeftOrderable_units_int h.isLeftOrderable
@@ -527,6 +545,7 @@ theorem MulEquiv.isLeftOrderable_iff {G H : Type*} [Group G] [Group H] (e : G �
     Group.IsLeftOrderable G ↔ Group.IsLeftOrderable H :=
   ⟨fun hG ↦ hG.of_injective e.symm.toMonoidHom e.symm.injective,
     fun hH ↦ hH.of_injective e.toMonoidHom e.injective⟩
+
 /-- Group isomorphisms preserve bi-orderability. -/
 @[to_additive /-- Additive group isomorphisms preserve bi-orderability. -/]
 theorem MulEquiv.isBiOrderable_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
@@ -613,6 +632,7 @@ theorem IsConradianOrder.of_biOrdered {G : Type*} [Group G] [LinearOrder G]
   isConradianOrder_iff_sq.mpr fun _ h hg hh ↦
     ((by simpa only [sq, mul_one] using (mul_lt_mul_iff_left h).mpr hh) : h < h ^ 2).trans
       (by simpa only [one_mul] using (mul_lt_mul_iff_right (h ^ 2)).mpr hg)
+
 /-- Every bi-orderable group is Conradian-orderable. -/
 @[to_additive /-- Every bi-orderable additive group is Conradian-orderable. -/]
 theorem IsBiOrderable.isConradianOrderable {G : Type*} [Group G]
@@ -620,6 +640,7 @@ theorem IsBiOrderable.isConradianOrderable {G : Type*} [Group G]
   obtain ⟨l, hL, hR⟩ := h
   let _ := l; have _ := mulLeftMono_of_strictMono l hL; have _ := mulRightMono_of_strictMono l hR
   exact ⟨l, hL, IsConradianOrder.of_biOrdered⟩
+
 /-- Every Archimedean left-ordered group is Conradian. -/
 @[to_additive /-- Every Archimedean left-ordered additive group is Conradian. -/]
 theorem IsConradianOrder.of_isArchimedeanGroup {G : Type*} [Group G] [LinearOrder G]
@@ -889,12 +910,15 @@ theorem IsBiOrderable.isLocallyIndicable (hG : IsBiOrderable G) : IsLocallyIndic
 /-- Positive witness: `Multiplicative ℤ` is indicable. -/
 theorem isIndicable_multiplicative_int : IsIndicable (Multiplicative ℤ) :=
   ⟨MonoidHom.id (Multiplicative ℤ), Function.surjective_id⟩
+
 /-- Positive witness: `Multiplicative ℤ` is locally indicable. -/
 theorem isLocallyIndicable_multiplicative_int : IsLocallyIndicable (Multiplicative ℤ) :=
   isBiOrderable_multiplicative_int.isLocallyIndicable
+
 /-- Negative witness: `ℤˣ` is not locally indicable. -/
 theorem not_isLocallyIndicable_units_int : ¬ IsLocallyIndicable ℤˣ :=
   fun h ↦ not_isLeftOrderable_units_int h.isLeftOrderable
+
 /-- Negative witness: `ℤˣ` is not indicable. -/
 theorem not_isIndicable_units_int : ¬ IsIndicable ℤˣ := by
   rintro ⟨f, hf⟩
@@ -923,11 +947,16 @@ private instance instGroupAffRat {c : ℚ} [Fact (c ≠ 0)] : Group (AffRat c) w
 
 @[simp] private lemma AffRat.mul_exp {c : ℚ} [Fact (c ≠ 0)] (f g : AffRat c) :
     (f * g).exp = f.exp + g.exp := rfl
+
 @[simp] private lemma AffRat.mul_shift {c : ℚ} [Fact (c ≠ 0)] (f g : AffRat c) :
     (f * g).shift = f.shift + c ^ f.exp * g.shift := rfl
+
 @[simp] private lemma AffRat.one_exp {c : ℚ} [Fact (c ≠ 0)] : (1 : AffRat c).exp = 0 := rfl
+
 @[simp] private lemma AffRat.one_shift {c : ℚ} [Fact (c ≠ 0)] : (1 : AffRat c).shift = 0 := rfl
+
 @[simp] private lemma AffRat.inv_exp {c : ℚ} [Fact (c ≠ 0)] (f : AffRat c) : f⁻¹.exp = -f.exp := rfl
+
 @[simp] private lemma AffRat.inv_shift {c : ℚ} [Fact (c ≠ 0)] (f : AffRat c) :
     f⁻¹.shift = -(c ^ (-f.exp) * f.shift) := rfl
 

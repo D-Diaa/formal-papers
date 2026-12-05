@@ -975,10 +975,14 @@ noncomputable instance instBooleanAlgebraCarrier : BooleanAlgebra (Carrier F) wh
   himp_eq _ _ := rfl
 
 @[simp, grind =] theorem mk_bot (j : J) : mk F j (⊥ : F.obj j) = ⊥ := carrierBot_eq F j
+
 @[simp, grind =] theorem mk_top (j : J) : mk F j (⊤ : F.obj j) = ⊤ := carrierTop_eq F j
+
 @[simp, grind =] theorem mk_compl (j : J) (x : F.obj j) : (mk F j x)ᶜ = mk F j xᶜ := rfl
+
 @[simp, grind =] theorem mk_sup (j : J) (x y : F.obj j) : mk F j x ⊔ mk F j y = mk F j (x ⊔ y) :=
   carrierSup_mk F j x y
+
 @[simp, grind =] theorem mk_inf (j : J) (x y : F.obj j) : mk F j x ⊓ mk F j y = mk F j (x ⊓ y) :=
   carrierInf_mk F j x y
 

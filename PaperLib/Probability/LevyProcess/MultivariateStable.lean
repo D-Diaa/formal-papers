@@ -51,6 +51,7 @@ open scoped ENNReal Matrix NNReal RealInnerProductSpace Topology ComplexConjugat
 namespace ProbabilityTheory
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev Sph (d : ℕ) := Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1
 
 private lemma charFun_map_eq_integral_inner {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}

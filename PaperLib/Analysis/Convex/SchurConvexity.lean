@@ -78,28 +78,35 @@ def IsPermInvariant (S : Set (Fin n → ℝ)) : Prop :=
 
 theorem isPermInvariant_def : IsPermInvariant S ↔
     ∀ ⦃x : Fin n → ℝ⦄, x ∈ S → ∀ σ : Equiv.Perm (Fin n), x ∘ σ ∈ S := by rw [IsPermInvariant]
+
 @[simp, grind =] theorem isPermInvariant_iff : IsPermInvariant S ↔
     ∀ ⦃x : Fin n → ℝ⦄, x ∈ S → ∀ σ : Equiv.Perm (Fin n), x ∘ σ ∈ S := isPermInvariant_def
 
 theorem IsPermInvariant.comp_perm (hS : IsPermInvariant S) {x : Fin n → ℝ} (hx : x ∈ S)
     (σ : Equiv.Perm (Fin n)) : x ∘ σ ∈ S := isPermInvariant_def.mp hS hx σ
+
 theorem IsPermInvariant.mem_comp_perm_iff (hS : IsPermInvariant S) (x : Fin n → ℝ)
     (σ : Equiv.Perm (Fin n)) : x ∘ σ ∈ S ↔ x ∈ S :=
   ⟨fun h ↦ by
     have h' := hS.comp_perm h σ⁻¹
     have heq : (x ∘ σ) ∘ ⇑σ⁻¹ = x := by ext i; simp
     rwa [heq] at h', fun hx ↦ hS.comp_perm hx σ⟩
+
 theorem IsPermInvariant.swap (hS : IsPermInvariant S) {x : Fin n → ℝ} (hx : x ∈ S)
     (i j : Fin n) : x ∘ Equiv.swap i j ∈ S := hS.comp_perm hx (Equiv.swap i j)
+
 theorem IsPermInvariant.incSort_mem (hS : IsPermInvariant S) {x : Fin n → ℝ} (hx : x ∈ S) :
     incSort x ∈ S := by
   obtain ⟨σ, hσ⟩ := exists_perm_incSort x; rw [hσ]; exact hS.comp_perm hx σ
+
 theorem isPermInvariant_univ : IsPermInvariant (Set.univ : Set (Fin n → ℝ)) :=
   isPermInvariant_def.mpr fun _ _ _ ↦ Set.mem_univ _
+
 /-- Every Cartesian power box `Set.univ.pi (fun _ ↦ I)` is permutation-invariant. -/
 theorem isPermInvariant_pi_const (I : Set ℝ) :
     IsPermInvariant (Set.univ.pi fun _ : Fin n ↦ I) :=
   isPermInvariant_def.mpr fun _ hx σ i hi ↦ hx (σ i) hi
+
 /-- Every Cartesian power box `{x : Fin n → ℝ | ∀ i, x i ∈ I}` is permutation-invariant. -/
 theorem isPermInvariant_setOf_forall (I : Set ℝ) :
     IsPermInvariant {x : Fin n → ℝ | ∀ i, x i ∈ I} :=
@@ -112,6 +119,7 @@ def IsSymmetricOn (S : Set (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) : Prop
 
 theorem isSymmetricOn_def : IsSymmetricOn S F ↔
     ∀ ⦃x : Fin n → ℝ⦄, x ∈ S → ∀ σ : Equiv.Perm (Fin n), F (x ∘ σ) = F x := by rw [IsSymmetricOn]
+
 @[simp, grind =] theorem isSymmetricOn_iff : IsSymmetricOn S F ↔
     ∀ ⦃x : Fin n → ℝ⦄, x ∈ S → ∀ σ : Equiv.Perm (Fin n), F (x ∘ σ) = F x := isSymmetricOn_def
 
@@ -122,20 +130,26 @@ def IsSymmetric (F : (Fin n → ℝ) → ℝ) : Prop :=
 
 theorem isSymmetric_def : IsSymmetric F ↔
     ∀ (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)), F (x ∘ σ) = F x := by rw [IsSymmetric]
+
 @[simp, grind =] theorem isSymmetric_iff : IsSymmetric F ↔
     ∀ (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)), F (x ∘ σ) = F x := isSymmetric_def
 
 theorem isSymmetricOn_univ_iff : IsSymmetricOn Set.univ F ↔ IsSymmetric F := by
   simp [isSymmetricOn_iff, isSymmetric_iff]
+
 theorem IsSymmetric.on (hF : IsSymmetric F) (S : Set (Fin n → ℝ)) : IsSymmetricOn S F :=
   isSymmetricOn_def.mpr fun x _ σ ↦ isSymmetric_def.mp hF x σ
+
 theorem IsSymmetricOn.comp_perm (hF : IsSymmetricOn S F) {x : Fin n → ℝ} (hx : x ∈ S)
     (σ : Equiv.Perm (Fin n)) : F (x ∘ σ) = F x := isSymmetricOn_def.mp hF hx σ
+
 theorem IsSymmetricOn.swap (hF : IsSymmetricOn S F) {x : Fin n → ℝ} (hx : x ∈ S)
     (i j : Fin n) : F (x ∘ Equiv.swap i j) = F x := hF.comp_perm hx (Equiv.swap i j)
+
 theorem IsSymmetricOn.incSort_eq (hF : IsSymmetricOn S F) {x : Fin n → ℝ} (hx : x ∈ S) :
     F (incSort x) = F x := by
   obtain ⟨σ, hσ⟩ := exists_perm_incSort x; rw [hσ]; exact hF.comp_perm hx σ
+
 theorem IsSymmetricOn.neg (hF : IsSymmetricOn S F) : IsSymmetricOn S (-F) :=
   isSymmetricOn_def.mpr fun _ hx σ ↦ by simp [hF.comp_perm hx σ]
 
@@ -155,6 +169,7 @@ theorem isSymmetricOn_iff_swap (hS : IsPermInvariant S) :
 theorem isSymmetricOn_sum_comp (S : Set (Fin n → ℝ)) (f : ℝ → ℝ) :
     IsSymmetricOn S (fun x ↦ ∑ i, f (x i)) :=
   isSymmetricOn_def.mpr fun x _ σ ↦ Equiv.sum_comp σ (fun i ↦ f (x i))
+
 theorem isSymmetric_sum_comp (f : ℝ → ℝ) :
     IsSymmetric (fun x : Fin n → ℝ ↦ ∑ i, f (x i)) :=
   isSymmetricOn_univ_iff.mp (isSymmetricOn_sum_comp Set.univ f)
@@ -163,12 +178,16 @@ theorem isSymmetric_sum_comp (f : ℝ → ℝ) :
 `x ≤ y` coordinatewise implies `F x ≤ F y` for all `x, y ∈ S`. -/
 def IsCoordMonotoneOn (S : Set (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F x ≤ F y
+
 theorem isCoordMonotoneOn_def : IsCoordMonotoneOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F x ≤ F y := by rw [IsCoordMonotoneOn]
+
 @[simp, grind =] theorem isCoordMonotoneOn_iff : IsCoordMonotoneOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F x ≤ F y := isCoordMonotoneOn_def
+
 theorem isCoordMonotoneOn_iff_monotoneOn : IsCoordMonotoneOn S F ↔ MonotoneOn F S :=
   ⟨fun h _ hx _ hy hxy ↦ isCoordMonotoneOn_def.mp h hx hy hxy, fun h _ _ hx hy hxy ↦ h hx hy hxy⟩
+
 theorem IsCoordMonotoneOn.le_of_le (hF : IsCoordMonotoneOn S F) {x y : Fin n → ℝ}
     (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≤ y) : F x ≤ F y := isCoordMonotoneOn_def.mp hF hx hy hxy
 
@@ -176,21 +195,28 @@ theorem IsCoordMonotoneOn.le_of_le (hF : IsCoordMonotoneOn S F) {x y : Fin n →
 `x ≤ y` coordinatewise implies `F y ≤ F x` for all `x, y ∈ S`. -/
 def IsCoordAntitoneOn (S : Set (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F y ≤ F x
+
 theorem isCoordAntitoneOn_def : IsCoordAntitoneOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F y ≤ F x := by rw [IsCoordAntitoneOn]
+
 @[simp, grind =] theorem isCoordAntitoneOn_iff : IsCoordAntitoneOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → x ≤ y → F y ≤ F x := isCoordAntitoneOn_def
+
 theorem isCoordAntitoneOn_iff_antitoneOn : IsCoordAntitoneOn S F ↔ AntitoneOn F S :=
   ⟨fun h _ hx _ hy hxy ↦ isCoordAntitoneOn_def.mp h hx hy hxy, fun h _ _ hx hy hxy ↦ h hx hy hxy⟩
+
 theorem IsCoordAntitoneOn.le_of_le (hF : IsCoordAntitoneOn S F) {x y : Fin n → ℝ}
     (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≤ y) : F y ≤ F x := isCoordAntitoneOn_def.mp hF hx hy hxy
 
 theorem isCoordMonotoneOn_neg_iff : IsCoordMonotoneOn S (-F) ↔ IsCoordAntitoneOn S F := by
   simp [isCoordMonotoneOn_iff, isCoordAntitoneOn_iff]
+
 theorem isCoordAntitoneOn_neg_iff : IsCoordAntitoneOn S (-F) ↔ IsCoordMonotoneOn S F := by
   simp [isCoordMonotoneOn_iff, isCoordAntitoneOn_iff]
+
 theorem IsCoordMonotoneOn.neg (hF : IsCoordMonotoneOn S F) : IsCoordAntitoneOn S (-F) :=
   isCoordAntitoneOn_neg_iff.mpr hF
+
 theorem IsCoordAntitoneOn.neg (hF : IsCoordAntitoneOn S F) : IsCoordMonotoneOn S (-F) :=
   isCoordMonotoneOn_neg_iff.mpr hF
 
@@ -242,6 +268,7 @@ def IsSchurConvexOn (S : Set (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) : Pr
 
 theorem isSchurConvexOn_def : IsSchurConvexOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → MajorizedBy x y → F x ≤ F y := by rw [IsSchurConvexOn]
+
 @[simp, grind =] theorem isSchurConvexOn_iff : IsSchurConvexOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → MajorizedBy x y → F x ≤ F y := isSchurConvexOn_def
 
@@ -252,16 +279,20 @@ def IsSchurConvex (F : (Fin n → ℝ) → ℝ) : Prop :=
 
 theorem isSchurConvex_def :
     IsSchurConvex F ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → F x ≤ F y := by rw [IsSchurConvex]
+
 @[simp, grind =] theorem isSchurConvex_iff :
     IsSchurConvex F ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → F x ≤ F y := isSchurConvex_def
 
 theorem isSchurConvexOn_univ_iff : IsSchurConvexOn Set.univ F ↔ IsSchurConvex F := by
   simp [isSchurConvexOn_iff, isSchurConvex_iff]
+
 theorem IsSchurConvex.on (hF : IsSchurConvex F) (S : Set (Fin n → ℝ)) : IsSchurConvexOn S F :=
   isSchurConvexOn_def.mpr fun _ _ _ _ h ↦ isSchurConvex_def.mp hF h
+
 theorem IsSchurConvexOn.le_of_majorizedBy (hF : IsSchurConvexOn S F) {x y : Fin n → ℝ}
     (hx : x ∈ S) (hy : y ∈ S) (hxy : MajorizedBy x y) : F x ≤ F y :=
   isSchurConvexOn_def.mp hF hx hy hxy
+
 theorem IsSchurConvex.le_of_majorizedBy (hF : IsSchurConvex F) {x y : Fin n → ℝ}
     (hxy : MajorizedBy x y) : F x ≤ F y := isSchurConvex_def.mp hF hxy
 
@@ -272,6 +303,7 @@ def IsSchurConcaveOn (S : Set (Fin n → ℝ)) (F : (Fin n → ℝ) → ℝ) : P
 
 theorem isSchurConcaveOn_def : IsSchurConcaveOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → MajorizedBy x y → F y ≤ F x := by rw [IsSchurConcaveOn]
+
 @[simp, grind =] theorem isSchurConcaveOn_iff : IsSchurConcaveOn S F ↔
     ∀ ⦃x y : Fin n → ℝ⦄, x ∈ S → y ∈ S → MajorizedBy x y → F y ≤ F x := isSchurConcaveOn_def
 
@@ -282,34 +314,45 @@ def IsSchurConcave (F : (Fin n → ℝ) → ℝ) : Prop :=
 
 theorem isSchurConcave_def :
     IsSchurConcave F ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → F y ≤ F x := by rw [IsSchurConcave]
+
 @[simp, grind =] theorem isSchurConcave_iff :
     IsSchurConcave F ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → F y ≤ F x := isSchurConcave_def
 
 theorem isSchurConcaveOn_univ_iff : IsSchurConcaveOn Set.univ F ↔ IsSchurConcave F := by
   simp [isSchurConcaveOn_iff, isSchurConcave_iff]
+
 theorem IsSchurConcave.on (hF : IsSchurConcave F) (S : Set (Fin n → ℝ)) : IsSchurConcaveOn S F :=
   isSchurConcaveOn_def.mpr fun _ _ _ _ h ↦ isSchurConcave_def.mp hF h
+
 theorem IsSchurConcaveOn.le_of_majorizedBy (hF : IsSchurConcaveOn S F) {x y : Fin n → ℝ}
     (hx : x ∈ S) (hy : y ∈ S) (hxy : MajorizedBy x y) : F y ≤ F x :=
   isSchurConcaveOn_def.mp hF hx hy hxy
+
 theorem IsSchurConcave.le_of_majorizedBy (hF : IsSchurConcave F) {x y : Fin n → ℝ}
     (hxy : MajorizedBy x y) : F y ≤ F x := isSchurConcave_def.mp hF hxy
 
 /-- Negation duality between Schur-concavity and Schur-convexity on `S`. -/
 theorem isSchurConcaveOn_iff_neg : IsSchurConcaveOn S F ↔ IsSchurConvexOn S (-F) := by
   simp [isSchurConcaveOn_iff, isSchurConvexOn_iff]
+
 theorem isSchurConvexOn_iff_neg : IsSchurConvexOn S F ↔ IsSchurConcaveOn S (-F) := by
   rw [isSchurConcaveOn_iff_neg, neg_neg]
+
 theorem isSchurConcave_iff_neg : IsSchurConcave F ↔ IsSchurConvex (-F) := by
   simp [isSchurConcave_iff, isSchurConvex_iff]
+
 theorem isSchurConvex_iff_neg : IsSchurConvex F ↔ IsSchurConcave (-F) := by
   rw [isSchurConcave_iff_neg, neg_neg]
+
 theorem IsSchurConvexOn.neg (hF : IsSchurConvexOn S F) : IsSchurConcaveOn S (-F) :=
   isSchurConvexOn_iff_neg.mp hF
+
 theorem IsSchurConcaveOn.neg (hF : IsSchurConcaveOn S F) : IsSchurConvexOn S (-F) :=
   isSchurConcaveOn_iff_neg.mp hF
+
 theorem IsSchurConvex.neg (hF : IsSchurConvex F) : IsSchurConcave (-F) :=
   isSchurConvex_iff_neg.mp hF
+
 theorem IsSchurConcave.neg (hF : IsSchurConcave F) : IsSchurConvex (-F) :=
   isSchurConcave_iff_neg.mp hF
 
@@ -328,10 +371,12 @@ theorem IsSchurConvexOn.add (hF : IsSchurConvexOn S F) (hG : IsSchurConvexOn S G
     IsSchurConvexOn S (F + G) :=
   isSchurConvexOn_def.mpr fun _ _ hx hy hxy ↦
     add_le_add (hF.le_of_majorizedBy hx hy hxy) (hG.le_of_majorizedBy hx hy hxy)
+
 theorem IsSchurConvexOn.smul (hF : IsSchurConvexOn S F) {c : ℝ} (hc : 0 ≤ c) :
     IsSchurConvexOn S (fun x ↦ c * F x) :=
   isSchurConvexOn_def.mpr fun _ _ hx hy hxy ↦
     mul_le_mul_of_nonneg_left (hF.le_of_majorizedBy hx hy hxy) hc
+
 theorem IsSchurConvexOn.sup (hF : IsSchurConvexOn S F) (hG : IsSchurConvexOn S G) :
     IsSchurConvexOn S (F ⊔ G) :=
   isSchurConvexOn_def.mpr fun _ _ hx hy hxy ↦
@@ -405,11 +450,13 @@ theorem isSchurConcaveOn_of_concaveOn_of_isSymmetricOn {S : Set (Fin n → ℝ)}
     (hFsymm : IsSymmetricOn S F) : IsSchurConcaveOn S F :=
   isSchurConcaveOn_iff_neg.mpr
     (isSchurConvexOn_of_convexOn_of_isSymmetricOn hSperm hFconc.neg hFsymm.neg)
+
 /-- Globally symmetric convex functions on `Fin n → ℝ` are globally Schur-convex. -/
 theorem isSchurConvex_of_convexOn_of_isSymmetric {F : (Fin n → ℝ) → ℝ}
     (hFconv : ConvexOn ℝ Set.univ F) (hFsymm : IsSymmetric F) : IsSchurConvex F :=
   isSchurConvexOn_univ_iff.mp
     (isSchurConvexOn_of_convexOn_of_isSymmetricOn isPermInvariant_univ hFconv (hFsymm.on Set.univ))
+
 /-- Globally symmetric concave functions on `Fin n → ℝ` are globally Schur-concave. -/
 theorem isSchurConcave_of_concaveOn_of_isSymmetric {F : (Fin n → ℝ) → ℝ}
     (hFconc : ConcaveOn ℝ Set.univ F) (hFsymm : IsSymmetric F) : IsSchurConcave F :=

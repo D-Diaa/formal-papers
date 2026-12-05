@@ -554,8 +554,10 @@ section ZiminAndConjecture
 /-- The `(k, 2)`-power density `2 ^ (k - 1 - i) / (2 ^ k - 1)` on `Fin k`. -/
 noncomputable def twoPowerDensity (k : ℕ) (i : Fin k) : ℝ :=
   (2 : ℝ) ^ (k - 1 - (i : ℕ)) / ((2 : ℝ) ^ k - 1)
+
 theorem twoPowerDensity_def (k : ℕ) (i : Fin k) :
     twoPowerDensity k i = (2 : ℝ) ^ (k - 1 - (i : ℕ)) / ((2 : ℝ) ^ k - 1) := rfl
+
 @[simp, grind =] theorem twoPowerDensity_apply (k : ℕ) (i : Fin k) :
     twoPowerDensity k i = (2 : ℝ) ^ (k - 1 - (i : ℕ)) / ((2 : ℝ) ^ k - 1) := rfl
 
@@ -594,7 +596,9 @@ def ziminBlock (k : ℕ) : ∀ m : ℕ, m ≤ k → List (Fin k)
   | 0, _ => []
   | m + 1, hm =>
       ziminBlock k m (Nat.le_of_succ_le hm) ++ [⟨m, hm⟩] ++ ziminBlock k m (Nat.le_of_succ_le hm)
+
 @[simp, grind =] theorem ziminBlock_zero (k : ℕ) (h : 0 ≤ k) : ziminBlock k 0 h = [] := rfl
+
 /-- Recursive unfolding of `ziminBlock` at `m + 1 ≤ k`. -/
 theorem ziminBlock_succ (k m : ℕ) (hm : m + 1 ≤ k) :
     ziminBlock k (m + 1) hm =
@@ -766,12 +770,16 @@ theorem getElem_ziminBlock_last {k m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ k) :
 
 /-- Full Zimin period `Z_k = ziminBlock k k le_rfl` of length `2 ^ k - 1`. -/
 def ziminPeriod (k : ℕ) : List (Fin k) := ziminBlock k k le_rfl
+
 theorem ziminPeriod_def (k : ℕ) : ziminPeriod k = ziminBlock k k le_rfl := rfl
+
 @[simp, grind =] theorem length_ziminPeriod (k : ℕ) : (ziminPeriod k).length = 2 ^ k - 1 :=
   length_ziminBlock k k le_rfl
+
 /-- `ziminPeriod k` is a palindrome. -/
 theorem palindrome_ziminPeriod (k : ℕ) : List.Palindrome (ziminPeriod k) :=
   palindrome_ziminBlock k k le_rfl
+
 /-- Count of `i : Fin k` in `ziminPeriod k` is `2 ^ (k - 1 - i)`. -/
 theorem count_ziminPeriod (k : ℕ) (i : Fin k) :
     (ziminPeriod k).count i = 2 ^ (k - 1 - (i : ℕ)) := by
@@ -786,6 +794,7 @@ def ziminWord (k : ℕ) [NeZero k] (n : ℕ) : Fin k :=
   (ziminPeriod k)[n % (2 ^ k - 1)]'(by
     rw [length_ziminPeriod]
     exact Nat.mod_lt n (Nat.sub_pos_of_lt (Nat.one_lt_two_pow (NeZero.ne k))))
+
 theorem ziminWord_def (k : ℕ) [NeZero k] (n : ℕ) :
     ziminWord k n = (ziminPeriod k)[n % (2 ^ k - 1)]'(by
       rw [length_ziminPeriod]
@@ -1082,6 +1091,7 @@ theorem counterexampleDensityTwo_def :
     counterexampleDensityTwo = (![3 / 4, 1 / 4] : Fin 2 → ℝ) := rfl
 
 @[simp, grind =] theorem counterexampleDensityTwo_zero : counterexampleDensityTwo 0 = 3 / 4 := rfl
+
 @[simp, grind =] theorem counterexampleDensityTwo_one : counterexampleDensityTwo 1 = 1 / 4 := rfl
 
 /-- `counterexampleDensityTwo` is strictly decreasing on `Fin 2`. -/

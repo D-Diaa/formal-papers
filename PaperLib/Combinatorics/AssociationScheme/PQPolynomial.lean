@@ -77,15 +77,19 @@ variable {X : Type*}
 /-- The $n$-th Hadamard power $M^{\odot n}$ of $M$, with $M^{\odot 0} = J_X$. -/
 def hadamardPow (M : Matrix X X ℂ) : ℕ → Matrix X X ℂ
   | 0 => allOnes X ℂ | n + 1 => hadamardPow M n ⊙ M
+
 /-- Definitional equation for `AssociationScheme.hadamardPow`. -/
 lemma hadamardPow_def (M : Matrix X X ℂ) (n : ℕ) :
     hadamardPow M n = Nat.rec (allOnes X ℂ) (fun _ acc ↦ acc ⊙ M) n := by
   induction n with | zero => rfl | succ _ ih => simp [hadamardPow, ih]
+
 /-- Base case `hadamardPow M 0 = allOnes X ℂ`. -/
 @[simp] lemma hadamardPow_zero (M : Matrix X X ℂ) : hadamardPow M 0 = allOnes X ℂ := by rfl
+
 /-- Inductive step `hadamardPow M (n + 1) = hadamardPow M n ⊙ M`. -/
 @[simp] lemma hadamardPow_succ (M : Matrix X X ℂ) (n : ℕ) :
     hadamardPow M (n + 1) = hadamardPow M n ⊙ M := by rfl
+
 /-- Entrywise evaluation of `AssociationScheme.hadamardPow`. -/
 @[simp, grind =] lemma hadamardPow_apply (M : Matrix X X ℂ) (n : ℕ) (x y : X) :
     hadamardPow M n x y = (M x y) ^ n := by
@@ -94,25 +98,32 @@ lemma hadamardPow_def (M : Matrix X X ℂ) (n : ℕ) :
 /-- Evaluation of `q : Polynomial ℂ` at `M` with respect to the Hadamard product. -/
 noncomputable def hadamardAeval (M : Matrix X X ℂ) (q : Polynomial ℂ) : Matrix X X ℂ :=
   q.sum fun n c ↦ c • hadamardPow M n
+
 /-- Definitional unfolding of `AssociationScheme.hadamardAeval`. -/
 lemma hadamardAeval_def (M : Matrix X X ℂ) (q : Polynomial ℂ) :
     hadamardAeval M q = q.sum fun n c ↦ c • hadamardPow M n := by rfl
+
 /-- Entrywise evaluation of `AssociationScheme.hadamardAeval` equals polynomial evaluation. -/
 @[simp, grind =] lemma hadamardAeval_apply (M : Matrix X X ℂ) (q : Polynomial ℂ) (x y : X) :
     hadamardAeval M q x y = q.eval (M x y) := by
   rw [hadamardAeval_def, Polynomial.eval_eq_sum, Polynomial.sum_def, Polynomial.sum_def]
   simp [Matrix.sum_apply, hadamardPow_apply, mul_comm]
+
 /-- Hadamard evaluation of a constant polynomial scales `allOnes X ℂ`. -/
 @[simp] lemma hadamardAeval_C (M : Matrix X X ℂ) (c : ℂ) :
     hadamardAeval M (Polynomial.C c) = c • allOnes X ℂ := by ext; simp
+
 /-- Hadamard evaluation of `Polynomial.X` returns `M`. -/
 @[simp] lemma hadamardAeval_X (M : Matrix X X ℂ) : hadamardAeval M Polynomial.X = M := by ext; simp
+
 /-- Hadamard evaluation preserves addition. -/
 @[simp] lemma hadamardAeval_add (M : Matrix X X ℂ) (p q : Polynomial ℂ) :
     hadamardAeval M (p + q) = hadamardAeval M p + hadamardAeval M q := by ext; simp
+
 /-- Hadamard evaluation commutes with scalar multiplication. -/
 @[simp] lemma hadamardAeval_smul (M : Matrix X X ℂ) (c : ℂ) (q : Polynomial ℂ) :
     hadamardAeval M (c • q) = c • hadamardAeval M q := by ext; simp
+
 /-- Hadamard evaluation maps polynomial products to Hadamard products. -/
 @[simp] lemma hadamardAeval_mul (M : Matrix X X ℂ) (p q : Polynomial ℂ) :
     hadamardAeval M (p * q) = hadamardAeval M p ⊙ hadamardAeval M q := by ext; simp
@@ -127,26 +138,32 @@ is an exact degree-`r` polynomial in `A (ord 1)` for `0 < d`. -/
 def IsPPolynomial {d : ℕ} (_hsym : IsSymmAssociationScheme i₀ A) (ord : Fin (d + 1) ≃ I) : Prop :=
   ord 0 = i₀ ∧ ∀ hd : 0 < d, ∀ r : Fin (d + 1), ∃ p : Polynomial ℂ, p.natDegree = r.val ∧
     A (ord r) = Polynomial.aeval (A (ord ⟨1, Nat.succ_lt_succ hd⟩)) p
+
 /-- Definitional unfolding of `IsSymmAssociationScheme.IsPPolynomial`. -/
 lemma isPPolynomial_def {d : ℕ} (hsym : IsSymmAssociationScheme i₀ A) (ord : Fin (d + 1) ≃ I) :
     hsym.IsPPolynomial ord ↔ ord 0 = i₀ ∧ ∀ hd : 0 < d, ∀ r : Fin (d + 1), ∃ p : Polynomial ℂ,
       p.natDegree = r.val ∧
       A (ord r) = Polynomial.aeval (A (ord ⟨1, Nat.succ_lt_succ hd⟩)) p := Iff.rfl
+
 /-- Unfolding characterization of `IsSymmAssociationScheme.IsPPolynomial`. -/
 @[simp, grind =] lemma isPPolynomial_iff {d : ℕ} {hsym : IsSymmAssociationScheme i₀ A}
     {ord : Fin (d + 1) ≃ I} : hsym.IsPPolynomial ord ↔ ord 0 = i₀ ∧ ∀ hd : 0 < d,
       ∀ r : Fin (d + 1), ∃ p : Polynomial ℂ, p.natDegree = r.val ∧
         A (ord r) = Polynomial.aeval (A (ord ⟨1, Nat.succ_lt_succ hd⟩)) p := Iff.rfl
+
 /-- Initial index under a $P$-polynomial ordering equals `i₀`. -/
 lemma isPPolynomial_i₀ {d : ℕ} {hsym : IsSymmAssociationScheme i₀ A} {ord : Fin (d + 1) ≃ I}
     (hp : hsym.IsPPolynomial ord) : ord 0 = i₀ := hp.1
+
 /-- For `d = 0`, any ordering sending `0 ↦ i₀` yields a $P$-polynomial structure. -/
 lemma isPPolynomial_zero (hsym : IsSymmAssociationScheme i₀ A) (ord : Fin 1 ≃ I)
     (h0 : ord 0 = i₀) : hsym.IsPPolynomial ord := ⟨h0, fun hd ↦ absurd hd (Nat.lt_irrefl 0)⟩
+
 /-- Every relation in a $P$-polynomial ordering has positive valency. -/
 lemma IsPPolynomial.valency_pos {d : ℕ} {hsym : IsSymmAssociationScheme i₀ A}
     {ord : Fin (d + 1) ≃ I} (_hp : hsym.IsPPolynomial ord) (r : Fin (d + 1)) :
     0 < valency A (ord r) := hsym.1.valency_pos (ord r)
+
 /-- Exact-degree polynomial witness for `A (ord r)` when `0 < d`. -/
 lemma IsPPolynomial.exists_poly {d : ℕ} {hsym : IsSymmAssociationScheme i₀ A}
     {ord : Fin (d + 1) ≃ I} (hp : hsym.IsPPolynomial ord) (hd : 0 < d) (r : Fin (d + 1)) :
@@ -179,25 +196,30 @@ def IsQPolynomialOrder {d : ℕ} (_hE : hA.IsPrimitiveIdempotentBasis j₀ E)
   ordJ 0 = j₀ ∧ ∀ hd : 0 < d, ∀ j : Fin (d + 1), ∃ q : Polynomial ℂ, q.natDegree = j.val ∧
     ∀ i : I, secondEigenmatrix A E i (ordJ j) =
       q.eval (secondEigenmatrix A E i (ordJ ⟨1, Nat.succ_lt_succ hd⟩))
+
 /-- Definitional unfolding of `IsQPolynomialOrder`. -/
 lemma isQPolynomialOrder_def {d : ℕ} (hE : hA.IsPrimitiveIdempotentBasis j₀ E)
     (ordJ : Fin (d + 1) ≃ J) : hE.IsQPolynomialOrder ordJ ↔ ordJ 0 = j₀ ∧
       ∀ hd : 0 < d, ∀ j : Fin (d + 1), ∃ q : Polynomial ℂ, q.natDegree = j.val ∧ ∀ i : I,
         secondEigenmatrix A E i (ordJ j) =
           q.eval (secondEigenmatrix A E i (ordJ ⟨1, Nat.succ_lt_succ hd⟩)) := Iff.rfl
+
 /-- Unfolding characterization of `IsQPolynomialOrder`. -/
 @[simp, grind =] lemma isQPolynomialOrder_iff {d : ℕ} {hE : hA.IsPrimitiveIdempotentBasis j₀ E}
     {ordJ : Fin (d + 1) ≃ J} : hE.IsQPolynomialOrder ordJ ↔ ordJ 0 = j₀ ∧
       ∀ hd : 0 < d, ∀ j : Fin (d + 1), ∃ q : Polynomial ℂ, q.natDegree = j.val ∧ ∀ i : I,
         secondEigenmatrix A E i (ordJ j) =
           q.eval (secondEigenmatrix A E i (ordJ ⟨1, Nat.succ_lt_succ hd⟩)) := Iff.rfl
+
 /-- Initial index under a $Q$-polynomial ordering equals `j₀`. -/
 lemma isQPolynomialOrder_j₀ {d : ℕ} {hE : hA.IsPrimitiveIdempotentBasis j₀ E}
     {ordJ : Fin (d + 1) ≃ J} (hQ : hE.IsQPolynomialOrder ordJ) : ordJ 0 = j₀ := hQ.1
+
 /-- For `d = 0`, any ordering sending `0 ↦ j₀` yields a $Q$-polynomial structure. -/
 lemma isQPolynomialOrder_zero (hE : hA.IsPrimitiveIdempotentBasis j₀ E) (ordJ : Fin 1 ≃ J)
     (h0 : ordJ 0 = j₀) : hE.IsQPolynomialOrder ordJ :=
   ⟨h0, fun hd ↦ absurd hd (Nat.lt_irrefl 0)⟩
+
 /-- Exact-degree polynomial witness for column `ordJ j` of `secondEigenmatrix` when `0 < d`. -/
 lemma IsQPolynomialOrder.exists_poly {d : ℕ} {hE : hA.IsPrimitiveIdempotentBasis j₀ E}
     {ordJ : Fin (d + 1) ≃ J} (hQ : hE.IsQPolynomialOrder ordJ) (hd : 0 < d) (j : Fin (d + 1)) :
@@ -274,9 +296,11 @@ namespace AssociationScheme
 /-- The $j$-th Krein matrix $L_j^*$ with entries $(L_j^*)_{\ell, r} = q_{j r}^\ell$. -/
 noncomputable def kreinMatrix {X J : Type*} [Fintype X] (E : J → Matrix X X ℂ) (j : J) :
     Matrix J J ℂ := Matrix.of fun l r ↦ kreinParam E j r l
+
 /-- Definitional unfolding of `AssociationScheme.kreinMatrix`. -/
 lemma kreinMatrix_def {X J : Type*} [Fintype X] (E : J → Matrix X X ℂ) (j : J) :
     kreinMatrix E j = Matrix.of fun l r ↦ kreinParam E j r l := by rfl
+
 /-- Entrywise evaluation of `AssociationScheme.kreinMatrix`. -/
 @[simp, grind =] lemma kreinMatrix_apply {X J : Type*} [Fintype X]
     (E : J → Matrix X X ℂ) (j l r : J) : kreinMatrix E j l r = kreinParam E j r l := by rfl

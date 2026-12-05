@@ -113,6 +113,7 @@ noncomputable def monomial (n : ℤ) (a : R) : BoundedLaurentSeries R where
 
 @[simp] theorem coeff_monomial (n : ℤ) (a : R) (k : ℤ) :
     (monomial n a).coeff k = if k = n then a else 0 := by classical simp [monomial, Pi.single_apply]
+
 @[simp] theorem monomial_zero_right (n : ℤ) : monomial n (0 : R) = 0 := by ext k; simp
 
 end Basic
@@ -144,6 +145,7 @@ instance instAddCommMonoid : AddCommMonoid (BoundedLaurentSeries R) where
 
 @[simp] theorem coeff_nsmul (m : ℕ) (f : BoundedLaurentSeries R) (n : ℤ) :
     (m • f).coeff n = m • f.coeff n := rfl
+
 @[simp] theorem monomial_add (n : ℤ) (a b : R) :
     monomial n (a + b) = monomial n a + monomial n b := by ext k; by_cases hk : k = n <;> simp [hk]
 
@@ -163,6 +165,7 @@ instance instSub : Sub (BoundedLaurentSeries R) where
     (by simpa only [sub_zero] using f.tendsto_neg_coeff.sub g.tendsto_neg_coeff)⟩
 
 @[simp] theorem coeff_neg (f : BoundedLaurentSeries R) (n : ℤ) : (-f).coeff n = -f.coeff n := rfl
+
 @[simp] theorem coeff_sub (f g : BoundedLaurentSeries R) (n : ℤ) :
     (f - g).coeff n = f.coeff n - g.coeff n := rfl
 
@@ -184,6 +187,7 @@ instance instAddCommGroup : AddCommGroup (BoundedLaurentSeries R) where
 
 @[simp] theorem coeff_zsmul (m : ℤ) (f : BoundedLaurentSeries R) (n : ℤ) :
     (m • f).coeff n = m • f.coeff n := rfl
+
 @[simp] theorem monomial_neg (n : ℤ) (a : R) : monomial n (-a) = -monomial n a := by
   ext k; by_cases hk : k = n <;> simp [hk]
 
@@ -202,6 +206,7 @@ instance instSMul : SMul R (BoundedLaurentSeries R) where
 
 @[simp] theorem coeff_smul (r : R) (f : BoundedLaurentSeries R) (n : ℤ) :
     (r • f).coeff n = r * f.coeff n := rfl
+
 @[simp] theorem smul_monomial (r : R) (n : ℤ) (a : R) : r • monomial n a = monomial n (r * a) := by
   ext k; by_cases hk : k = n <;> simp [hk]
 
@@ -227,19 +232,25 @@ noncomputable instance instOne : One (BoundedLaurentSeries R) where one := monom
 
 @[simp] theorem coeff_one (k : ℤ) : (1 : BoundedLaurentSeries R).coeff k = if k = 0 then 1 else 0 :=
   coeff_monomial 0 1 k
+
 @[simp] theorem monomial_zero_one : monomial 0 (1 : R) = 1 := rfl
 
 variable (R)
 
 /-- The Laurent coordinate `T = 1 · T¹` in `BoundedLaurentSeries R`. -/
 noncomputable def X : BoundedLaurentSeries R := monomial 1 1
+
 /-- The inverse Laurent coordinate `T⁻¹ = 1 · T⁻¹` in `BoundedLaurentSeries R`. -/
 noncomputable def XInv : BoundedLaurentSeries R := monomial (-1) 1
+
 /-- Unfolding equation for `BoundedLaurentSeries.X`. -/
 theorem X_def : X R = monomial 1 1 := rfl
+
 /-- Unfolding equation for `BoundedLaurentSeries.XInv`. -/
 theorem XInv_def : XInv R = monomial (-1) 1 := rfl
+
 @[simp] theorem coeff_X (k : ℤ) : (X R).coeff k = if k = 1 then 1 else 0 := coeff_monomial 1 1 k
+
 @[simp] theorem coeff_XInv (k : ℤ) : (XInv R).coeff k = if k = -1 then 1 else 0 :=
   coeff_monomial (-1) 1 k
 
@@ -314,17 +325,22 @@ theorem coeff_mul (f g : BoundedLaurentSeries R) (k : ℤ) :
 
 @[simp] theorem X_mul_XInv : X R * XInv R = 1 := by
   rw [X_def, XInv_def, monomial_mul_monomial, add_neg_cancel, mul_one, monomial_zero_one]
+
 @[simp] theorem XInv_mul_X : XInv R * X R = 1 := by
   rw [X_def, XInv_def, monomial_mul_monomial, neg_add_cancel, mul_one, monomial_zero_one]
+
 @[simp] theorem coeff_X_mul (f : BoundedLaurentSeries R) (k : ℤ) :
     (X R * f).coeff k = f.coeff (k - 1) := by rw [coeff_mul, tsum_eq_single (1 : ℤ)] <;> simp_all
+
 @[simp] theorem coeff_mul_X (f : BoundedLaurentSeries R) (k : ℤ) :
     (f * X R).coeff k = f.coeff (k - 1) := by
   rw [coeff_mul, tsum_eq_single (k - 1)] <;>
     [simp; exact fun i hi ↦ by simp [show k - i ≠ 1 by omega]]
+
 @[simp] theorem coeff_XInv_mul (f : BoundedLaurentSeries R) (k : ℤ) :
     (XInv R * f).coeff k = f.coeff (k + 1) := by
   rw [coeff_mul, tsum_eq_single (-1 : ℤ)] <;> [simp [sub_neg_eq_add]; exact fun i hi ↦ by simp [hi]]
+
 @[simp] theorem coeff_mul_XInv (f : BoundedLaurentSeries R) (k : ℤ) :
     (f * XInv R).coeff k = f.coeff (k + 1) := by
   rw [coeff_mul, tsum_eq_single (k + 1)] <;>
@@ -425,6 +441,7 @@ noncomputable instance instAlgebra : Algebra R (BoundedLaurentSeries R) :=
 @[simp] theorem coeff_algebraMap (r : R) (k : ℤ) :
     (algebraMap R (BoundedLaurentSeries R) r).coeff k = if k = 0 then r else 0 := by
   rw [Algebra.algebraMap_eq_smul_one, coeff_smul, coeff_one]; split_ifs <;> simp
+
 @[simp] theorem monomial_zero_left (r : R) :
     monomial 0 r = algebraMap R (BoundedLaurentSeries R) r := by ext k; simp
 
@@ -437,6 +454,7 @@ theorem isUnit_monomial (n : ℤ) {a : R} (ha : IsUnit a) : IsUnit (monomial n a
 
 /-- The Laurent coordinate `T` is a unit in `BoundedLaurentSeries R`. -/
 theorem isUnit_X : IsUnit (X R) := isUnit_monomial 1 isUnit_one
+
 /-- The inverse Laurent coordinate `T⁻¹` is a unit in `BoundedLaurentSeries R`. -/
 theorem isUnit_XInv : IsUnit (XInv R) := isUnit_monomial (-1) isUnit_one
 
@@ -485,10 +503,13 @@ noncomputable def ofPowerSeries : PowerSeries R →+* BoundedLaurentSeries R whe
 
 @[simp] theorem coeff_ofPowerSeries (f : PowerSeries R) (k : ℤ) :
     (ofPowerSeries f).coeff k = if 0 ≤ k then PowerSeries.coeff k.toNat f else 0 := rfl
+
 theorem coeff_ofPowerSeries_natCast (f : PowerSeries R) (n : ℕ) :
     (ofPowerSeries f).coeff n = PowerSeries.coeff n f := by simp
+
 theorem coeff_ofPowerSeries_of_neg (f : PowerSeries R) {k : ℤ} (hk : k < 0) :
     (ofPowerSeries f).coeff k = 0 := by simp [show ¬ (0 ≤ k) by omega]
+
 @[simp] theorem ofPowerSeries_C (r : R) :
     ofPowerSeries (PowerSeries.C r) = algebraMap R (BoundedLaurentSeries R) r := by
   ext k; by_cases hk : k = 0
@@ -496,6 +517,7 @@ theorem coeff_ofPowerSeries_of_neg (f : PowerSeries R) {k : ℤ} (hk : k < 0) :
   · by_cases h0 : 0 ≤ k
     · simp [hk, h0, PowerSeries.coeff_C, show k.toNat ≠ 0 by omega]
     · simp [hk, h0]
+
 @[simp] theorem ofPowerSeries_X : ofPowerSeries (PowerSeries.X (R := R)) = X R := by
   ext k; by_cases hk : k = 1
   · subst hk; simp
@@ -528,6 +550,7 @@ noncomputable def ofTwoSided [NonarchimedeanRing R] :
 
 @[simp] theorem coeff_ofTwoSided [NonarchimedeanRing R]
     (f : twoSidedRestrictedSubmodule R R) (k : ℤ) : (ofTwoSided f).coeff k = (f : ℤ → R) k := rfl
+
 @[simp] theorem ofTwoSided_twoSidedMonomial [NonarchimedeanRing R] (n : ℤ) (a : R) :
     ofTwoSided (twoSidedMonomial n a) = monomial n a := by classical ext k; simp [Pi.single_apply]
 
@@ -572,9 +595,11 @@ noncomputable def ofLaurentPolynomial : LaurentPolynomial R →+* BoundedLaurent
 
 @[simp] theorem coeff_ofLaurentPolynomial (p : LaurentPolynomial R) (k : ℤ) :
     (ofLaurentPolynomial p).coeff k = p.coeff k := rfl
+
 @[simp] theorem ofLaurentPolynomial_C (r : R) :
     ofLaurentPolynomial (LaurentPolynomial.C r) = algebraMap R (BoundedLaurentSeries R) r := by
   ext k; simp
+
 @[simp] theorem ofLaurentPolynomial_T (n : ℤ) :
     ofLaurentPolynomial (LaurentPolynomial.T n) = monomial n (1 : R) := by
   ext k; simp [LaurentPolynomial.T_apply, eq_comm]
@@ -637,12 +662,15 @@ noncomputable def reductionHom (J : Ideal R) (hJ : IsOpen (J : Set R)) :
 @[simp] theorem coeff_reductionHom (J : Ideal R) (hJ : IsOpen (J : Set R))
     (f : BoundedLaurentSeries R) (k : ℤ) :
     (reductionHom J hJ f).coeff k = Ideal.Quotient.mk J (f.coeff k) := rfl
+
 @[simp] theorem reductionHom_monomial (J : Ideal R) (hJ : IsOpen (J : Set R)) (n : ℤ) (a : R) :
     reductionHom J hJ (monomial n a) = HahnSeries.single n (Ideal.Quotient.mk J a) := by
   ext k; by_cases hk : k = n <;> simp [hk, HahnSeries.coeff_single_of_ne]
+
 @[simp] theorem reductionHom_X (J : Ideal R) (hJ : IsOpen (J : Set R)) :
     reductionHom J hJ (X R) = HahnSeries.single 1 1 := by
   simpa only [X_def, map_one] using reductionHom_monomial J hJ 1 (1 : R)
+
 @[simp] theorem reductionHom_XInv (J : Ideal R) (hJ : IsOpen (J : Set R)) :
     reductionHom J hJ (XInv R) = HahnSeries.single (-1) 1 := by
   simpa only [XInv_def, map_one] using reductionHom_monomial J hJ (-1) (1 : R)
@@ -697,6 +725,7 @@ noncomputable def equivLaurentSeriesOfDiscrete : BoundedLaurentSeries R ≃+* La
 @[simp] theorem coeff_equivLaurentSeriesOfDiscrete (f : BoundedLaurentSeries R) (k : ℤ) :
     (equivLaurentSeriesOfDiscrete R f).coeff k = f.coeff k := by
   simp [equivLaurentSeriesOfDiscrete, HahnSeries.mapRingHom_apply, RingEquiv.quotientBot_mk]
+
 @[simp] theorem coeff_equivLaurentSeriesOfDiscrete_symm (g : LaurentSeries R) (k : ℤ) :
     ((equivLaurentSeriesOfDiscrete R).symm g).coeff k = g.coeff k := rfl
 
@@ -750,6 +779,7 @@ def artinSchreierPosCoeff (p : ℕ) (hp : 1 < p) (r : ℕ → k) : ℕ → k
 
 @[simp] theorem artinSchreierPosCoeff_zero (p : ℕ) (hp : 1 < p) (r : ℕ → k) :
     artinSchreierPosCoeff p hp r 0 = 0 := by rw [artinSchreierPosCoeff]
+
 theorem artinSchreierPosCoeff_succ (p : ℕ) (hp : 1 < p) (r : ℕ → k) (n : ℕ) :
     artinSchreierPosCoeff p hp r (n + 1) =
       if p ∣ n + 1 then (artinSchreierPosCoeff p hp r ((n + 1) / p)) ^ p - r (n + 1)

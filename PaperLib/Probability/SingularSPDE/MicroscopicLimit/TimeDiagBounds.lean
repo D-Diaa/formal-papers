@@ -3,12 +3,20 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.DuhamelRep
 
 /-!
-# Time-Diagonal $L^2$ Orthogonality, Rosenthal Moment Bounds, and Unit-Interval Doob Bounds
+# Time-Diagonal $L^2$ Orthogonality and Rosenthal Moment Bounds
 
-This module proves the $L^2$ (`r = 0`) kernel-integral orthogonality bound without jump terms,
-extends `DiscreteHeatRosenthal` to general $2^r$-level Rosenthal bounds under time-diagonal
-dominance, and derives unit-interval supremum and oscillation bounds for the upgraded microscopic
-heat semimartingale.
+This module proves the $L^2$ (`r = 0`) kernel-integral orthogonality bound without jump terms
+(together with its lattice-box exhaustion limit) and extends `DiscreteHeatRosenthal` to general
+$2^r$-level continuous-time Rosenthal moment bounds under time-diagonal dominance.
+
+## Main results
+
+- `ProbabilityTheory.MicroscopicLimit.integral_pathwiseKernelIntegral_sq_le_of_timeDiag`:
+  $L^2$ kernel-integral orthogonality bound without jump terms under time-diagonal dominance.
+- `ProbabilityTheory.MicroscopicLimit.integral_limit_latticeBox_sq`:
+  lattice-box exhaustion (`L → ∞`) for the $L^2$ orthogonality bound.
+- `ProbabilityTheory.MicroscopicLimit.integral_pathwiseKernelIntegral_rosenthal_of_timeDiag`:
+  unstopped continuous-time càdlàg martingale Rosenthal moment bound under time-diagonal dominance.
 -/
 
 @[expose] public section

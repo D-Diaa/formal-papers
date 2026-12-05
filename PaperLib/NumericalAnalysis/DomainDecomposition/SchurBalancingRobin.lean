@@ -1184,24 +1184,29 @@ theorem diagFin2_def (a b : ℝ) : diagFin2 a b =
     a • (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).smulRight (EuclideanSpace.single 0 (1 : ℝ)) +
       b • (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).smulRight
         (EuclideanSpace.single 1 (1 : ℝ)) := by rfl
+
 /-- First-coordinate evaluation of `diagFin2`. -/
 @[simp, grind =]
 theorem diagFin2_apply_zero (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     diagFin2 a b x 0 = a * x 0 := by simp [diagFin2_def, PiLp.proj_apply]
+
 /-- Second-coordinate evaluation of `diagFin2`. -/
 @[simp, grind =]
 theorem diagFin2_apply_one (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     diagFin2 a b x 1 = b * x 1 := by simp [diagFin2_def, PiLp.proj_apply]
+
 /-- Inner product formula for `diagFin2`. -/
 @[simp, grind =]
 theorem inner_diagFin2 (a b : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     ⟪diagFin2 a b x, y⟫_ℝ = a * x 0 * y 0 + b * x 1 * y 1 := by
   rw [PiLp.inner_apply, Fin.sum_univ_two]
   simp [RCLike.inner_apply, diagFin2_apply_zero, diagFin2_apply_one]; ring
+
 /-- Self-adjointness of `diagFin2 a b`. -/
 theorem isSelfAdjoint_diagFin2 (a b : ℝ) : IsSelfAdjoint (diagFin2 a b) := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff', eq_comm, ContinuousLinearMap.eq_adjoint_iff]
   intro x y; rw [inner_diagFin2, real_inner_comm (diagFin2 a b y) x, inner_diagFin2]; ring
+
 /-- Coercivity of `diagFin2 a b` with constant `min a b`. -/
 theorem diagFin2_coercive {a b : ℝ} (x : EuclideanSpace ℝ (Fin 2)) :
     min a b * ‖x‖ ^ 2 ≤ ⟪diagFin2 a b x, x⟫_ℝ := by
@@ -1209,6 +1214,7 @@ theorem diagFin2_coercive {a b : ℝ} (x : EuclideanSpace ℝ (Fin 2)) :
   change min a b * (‖x 0‖ ^ 2 + ‖x 1‖ ^ 2) ≤ a * x 0 * x 0 + b * x 1 * x 1
   simp only [Real.norm_eq_abs, sq_abs]
   nlinarith [min_le_left a b, min_le_right a b, sq_nonneg (x 0), sq_nonneg (x 1)]
+
 /-- Concrete `2×2` coupled SPD Schur complement witness on `ℝ × ℝ`. -/
 private theorem twoByTwo_schur_witness :
     let A_II : ℝ →L[ℝ] ℝ := (2 : ℝ) • ContinuousLinearMap.id ℝ ℝ
@@ -1229,9 +1235,11 @@ private theorem twoByTwo_schur_witness :
     by ext; simp [dirichletToNeumannSchur_apply, A_IG, A_GG, hinv,
       ContinuousLinearMap.adjoint_id]; ring,
     by ext; simp [harmonicExtension_apply, A_IG, hinv]; ring⟩
+
 /-- Continuous trace diagonal subspace `W_hat = {(c, c) | c ∈ ℝ}` in `EuclideanSpace ℝ (Fin 2)`. -/
 def twoSubdomainContSubspace : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) := Submodule.span ℝ
   {EuclideanSpace.single (0 : Fin 2) (1 : ℝ) + EuclideanSpace.single (1 : Fin 2) (1 : ℝ)}
+
 /-- Membership characterization for `twoSubdomainContSubspace`. -/
 @[simp, grind =]
 theorem mem_twoSubdomainContSubspace_iff (x : EuclideanSpace ℝ (Fin 2)) :
@@ -1239,11 +1247,13 @@ theorem mem_twoSubdomainContSubspace_iff (x : EuclideanSpace ℝ (Fin 2)) :
   rw [twoSubdomainContSubspace, Submodule.mem_span_singleton]
   exact ⟨fun ⟨c, hc⟩ ↦ by rw [← hc]; simp,
     fun heq ↦ ⟨x 0, by ext i; fin_cases i <;> simp [heq]⟩⟩
+
 /-- Scalar multiples of `(1, 1)` lie in `twoSubdomainContSubspace`. -/
 theorem mem_twoSubdomainContSubspace_smul (c : ℝ) :
     c • (EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
       EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) ∈ twoSubdomainContSubspace :=
   (mem_twoSubdomainContSubspace_iff _).mpr (by simp)
+
 /-- Weighted two-subdomain averaging operator into `twoSubdomainContSubspace`. -/
 def twoSubdomainAvg (d₀ d₁ : ℝ) : EuclideanSpace ℝ (Fin 2) →L[ℝ] twoSubdomainContSubspace :=
   ((d₀ • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) +
@@ -1251,6 +1261,7 @@ def twoSubdomainAvg (d₀ d₁ : ℝ) : EuclideanSpace ℝ (Fin 2) →L[ℝ] two
     (EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
       EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).codRestrict
     twoSubdomainContSubspace fun _w ↦ mem_twoSubdomainContSubspace_smul _
+
 /-- Definitional unfolding of `twoSubdomainAvg`. -/
 theorem twoSubdomainAvg_def (d₀ d₁ : ℝ) : twoSubdomainAvg d₀ d₁ =
     ((d₀ • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) +
@@ -1258,6 +1269,7 @@ theorem twoSubdomainAvg_def (d₀ d₁ : ℝ) : twoSubdomainAvg d₀ d₁ =
       (EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
         EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).codRestrict
       twoSubdomainContSubspace fun _w ↦ mem_twoSubdomainContSubspace_smul _ := by rfl
+
 /-- Coercion evaluation formula for `twoSubdomainAvg`. -/
 @[simp, grind =]
 theorem coe_twoSubdomainAvg (d₀ d₁ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
@@ -1266,19 +1278,23 @@ theorem coe_twoSubdomainAvg (d₀ d₁ : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
   rw [twoSubdomainAvg_def]; change ((d₀ • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2) +
     d₁ • EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).smulRight (EuclideanSpace.single 0 1 +
       EuclideanSpace.single 1 1)) w = _; simp [PiLp.proj_apply]
+
 /-- Weighted two-subdomain FETI-DP scaling extension `Q_D(μ) = μ (d₁ e₀ - d₀ e₁)`. -/
 def twoSubdomainScaling (d₀ d₁ : ℝ) : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   (ContinuousLinearMap.id ℝ ℝ).smulRight (d₁ • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) -
     d₀ • EuclideanSpace.single (1 : Fin 2) (1 : ℝ))
+
 /-- Definitional unfolding of `twoSubdomainScaling`. -/
 theorem twoSubdomainScaling_def (d₀ d₁ : ℝ) : twoSubdomainScaling d₀ d₁ =
     (ContinuousLinearMap.id ℝ ℝ).smulRight (d₁ • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) -
       d₀ • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) := by rfl
+
 /-- Evaluation formula for `twoSubdomainScaling`. -/
 @[simp, grind =]
 theorem twoSubdomainScaling_apply (d₀ d₁ μ : ℝ) : twoSubdomainScaling d₀ d₁ μ =
     μ • (d₁ • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) -
       d₀ • EuclideanSpace.single (1 : Fin 2) (1 : ℝ)) := by rfl
+
 private lemma twoSubdomainAvg_diag_inner (d₀ d₁ a b : ℝ) (w : EuclideanSpace ℝ (Fin 2)) :
     ⟪diagFin2 a b (twoSubdomainContSubspace.subtypeL (twoSubdomainAvg d₀ d₁ w)),
       twoSubdomainContSubspace.subtypeL (twoSubdomainAvg d₀ d₁ w)⟫_ℝ =
@@ -1286,6 +1302,7 @@ private lemma twoSubdomainAvg_diag_inner (d₀ d₁ a b : ℝ) (w : EuclideanSpa
   simp only [Submodule.subtypeL_apply, inner_diagFin2, coe_twoSubdomainAvg, Fin.isValue,
     PiLp.smul_apply, PiLp.add_apply, PiLp.single_eq_same, smul_eq_mul, mul_one, ne_eq,
     zero_ne_one, not_false_eq_true, PiLp.single_eq_of_ne, add_zero, one_ne_zero, zero_add]; ring
+
 /-- Non-degenerate 2-subdomain BDDC/FETI-DP witness on `EuclideanSpace ℝ (Fin 2)`. -/
 private theorem twoSubdomain_bddc_feti_scaling_witness :
     let S := diagFin2 1 4; let W_hat := twoSubdomainContSubspace
@@ -1345,6 +1362,7 @@ private theorem twoSubdomain_bddc_feti_scaling_witness :
       fun w ↦ by
         rw [twoSubdomainAvg_diag_inner, inner_diagFin2]; nlinarith [sq_nonneg (w 0 - 4 * w 1)],
       hBQ_eq (1 / 2) (1 / 2) (by norm_num), hQB_eq (1 / 2) (1 / 2) (by norm_num)⟩⟩
+
 /-- Concrete 2-subdomain Robin–Schwarz contraction witness and failure for `λ ≤ 0` on `S = id`. -/
 theorem twoSubdomain_robin_contraction_and_nonpositive_failure :
     let S₁ := diagFin2 1 2; let S₂ := diagFin2 3 4; let E := EuclideanSpace ℝ (Fin 2)

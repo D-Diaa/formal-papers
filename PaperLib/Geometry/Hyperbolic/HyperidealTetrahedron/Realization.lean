@@ -848,7 +848,9 @@ private lemma lorentzForm_fin3 (x y : ℝ × EuclideanSpace ℝ (Fin 3)) :
   simp [mul_comm]
 
 private lemma vec3_zero (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 0 = a := by rfl
+
 private lemma vec3_one (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 1 = b := by rfl
+
 private lemma vec3_two (a b c : ℝ) : (![a, b, c] : Fin 3 → ℝ) 2 = c := by rfl
 
 /-- For every `ℓ ∈ lengthSpace`, `choleskyNormals ℓ` is an admissible geometric realization of

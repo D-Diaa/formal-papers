@@ -884,8 +884,10 @@ theorem cappedAbs_def (x : ℝ) : cappedAbs x = min |x| 1 := (rfl)
 
 /-- Value of `Real.cappedAbs` at `0`. -/
 @[simp, grind =] theorem cappedAbs_zero : cappedAbs 0 = 0 := by simp [cappedAbs_def]
+
 /-- Value of `Real.cappedAbs` at `1`. -/
 @[simp, grind =] theorem cappedAbs_one : cappedAbs 1 = 1 := by simp [cappedAbs_def]
+
 /-- Value of `Real.cappedAbs` at `-1`. -/
 @[simp, grind =] theorem cappedAbs_neg_one : cappedAbs (-1) = 1 := by simp [cappedAbs_def]
 

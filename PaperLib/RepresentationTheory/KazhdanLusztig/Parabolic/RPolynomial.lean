@@ -38,6 +38,7 @@ private lemma reflect_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ[X]
   induction s using Finset.induction_on with
   | empty => simp
   | insert a t ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.reflect_add, ih]
+
 private lemma reflect_add_left {a b : ℕ} {p : ℤ[X]} (hdeg : p.natDegree ≤ b) :
     p.reflect (a + b) = Polynomial.X ^ a * p.reflect b := by
   ext k; rw [Polynomial.coeff_reflect, Polynomial.coeff_X_pow_mul']
@@ -50,6 +51,7 @@ private lemma reflect_add_left {a b : ℕ} {p : ℤ[X]} (hdeg : p.natDegree ≤ 
         Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
   · rw [ite_eq_right hka, Polynomial.revAt_le (by omega),
       Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
+
 private lemma eval₂_T_two_injective :
     Function.Injective (Polynomial.eval₂RingHom C (T 2 : LaurentPolynomial ℤ)) := fun p q hpq ↦ by
   have hev (r : ℤ[X]) (k : ℕ) : (Polynomial.eval₂RingHom C (T 2 : LaurentPolynomial ℤ) r).coeff
@@ -62,6 +64,7 @@ private lemma eval₂_T_two_injective :
         AddMonoidAlgebra.coeff_single, Finsupp.single_apply, Polynomial.coeff_monomial]
       by_cases h : n = k <;> simp [h] <;> omega
   ext k; rw [← hev p k, ← hev q k, hpq]
+
 /-- Evaluation at $q = v^2$ of the parabolic coset $R$-polynomial sum for any $u \in W^J$ and
 $t \in W$. -/
 theorem eval₂_T_two_coset_sum {J : Set B} (x : ParabolicKLType)
@@ -83,6 +86,7 @@ theorem eval₂_T_two_coset_sum {J : Set B} (x : ParabolicKLType)
     show (T ((cs.length t - cs.length u.1 : ℕ) : ℤ) : LaurentPolynomial ℤ) =
       T ((cs.length y - cs.length u.1 : ℕ) * (1 : ℤ)) * T ((cs.length t - cs.length y : ℕ) : ℤ) by
       rw [← T_add]; congr 1; omega]; ring
+
 /-- Deodhar's parabolic $R$-polynomial $R^{J, x}_{u, v}(q) \in \mathbb{Z}[q]$, defined on
 $W^J \times W^J$ by $\sum_{u \le y \le v,\; u^{-1} y \in W_J} (-x)^{\ell(y) - \ell(u)} R_{y, v}$
 and $0$ outside $W^J \times W^J$. -/
@@ -93,6 +97,7 @@ noncomputable def parabolicRPoly (J : Set B) (x : ParabolicKLType) (u v : W) : �
         (cs.bruhatIccFinset u v),
       x.rPolyWeight ^ (cs.length y - cs.length u) * cs.bruhatRPoly y v
   else 0
+
 /-- Definitional expansion of `cs.parabolicRPoly`. -/
 lemma parabolicRPoly_def (J : Set B) (x : ParabolicKLType)
     [DecidablePred (cs.IsMinimalCosetRep J)] [DecidablePred (· ∈ cs.parabolic J)] (u v : W) :
@@ -103,6 +108,7 @@ lemma parabolicRPoly_def (J : Set B) (x : ParabolicKLType)
       else 0 := by
   simp only [parabolicRPoly, decide_eq_true_iff]; split_ifs; · congr 1; ext y; simp
   · rfl
+
 /-- Coset-sum formula for `cs.parabolicRPoly` on minimal coset representatives $u, v \in W^J$. -/
 theorem parabolicRPoly_eq_sum_bruhatIccFinset {J : Set B} (x : ParabolicKLType)
     [DecidablePred (· ∈ cs.parabolic J)] {u v : W}
@@ -113,24 +119,29 @@ theorem parabolicRPoly_eq_sum_bruhatIccFinset {J : Set B} (x : ParabolicKLType)
   classical
   have h := cs.parabolicRPoly_def J x u v; rw [ite_eq_left ⟨hu, hv⟩] at h
   exact h.trans (Finset.sum_congr (by ext y; simp) fun _ _ ↦ rfl)
+
 /-- Support vanishing $R^{J, x}_{u, v}(q) = 0$ whenever $u \not\le v$. -/
 theorem parabolicRPoly_eq_zero_of_not_bruhatLE (J : Set B) (x : ParabolicKLType) {u v : W}
     (huv : ¬cs.BruhatLE u v) : cs.parabolicRPoly J x u v = 0 := by
   classical rw [cs.parabolicRPoly_def, cs.bruhatIccFinset_eq_empty_of_not_bruhatLE huv]; simp
+
 /-- Vanishing $R^{J, x}_{u, v}(q) = 0$ whenever $u \notin W^J$. -/
 theorem parabolicRPoly_eq_zero_of_not_isMinimalCosetRep_left {J : Set B} (x : ParabolicKLType)
     {u v : W} (hu : ¬cs.IsMinimalCosetRep J u) : cs.parabolicRPoly J x u v = 0 := by
   classical rw [cs.parabolicRPoly_def, ite_eq_right (fun h ↦ hu h.1)]
+
 /-- Vanishing $R^{J, x}_{u, v}(q) = 0$ whenever $v \notin W^J$. -/
 theorem parabolicRPoly_eq_zero_of_not_isMinimalCosetRep_right {J : Set B} (x : ParabolicKLType)
     {u v : W} (hv : ¬cs.IsMinimalCosetRep J v) : cs.parabolicRPoly J x u v = 0 := by
   classical rw [cs.parabolicRPoly_def, ite_eq_right (fun h ↦ hv h.2)]
+
 /-- Diagonal normalization $R^{J, x}_{u, u}(q) = 1$ for $u \in W^J$. -/
 @[grind =] theorem parabolicRPoly_self {J : Set B} (x : ParabolicKLType) {u : W}
     (hu : cs.IsMinimalCosetRep J u) : cs.parabolicRPoly J x u u = 1 := by
   classical
   rw [cs.parabolicRPoly_eq_sum_bruhatIccFinset x hu hu, cs.bruhatIccFinset_self,
     Finset.filter_singleton, ite_eq_left (by simp), Finset.sum_singleton]; simp
+
 /-- Degree bound $\deg R^{J, x}_{u, v} \le \ell(v) - \ell(u)$. -/
 theorem natDegree_parabolicRPoly_le (J : Set B) (x : ParabolicKLType) (u v : W) :
     (cs.parabolicRPoly J x u v).natDegree ≤ cs.length v - cs.length u := by
@@ -150,6 +161,7 @@ theorem natDegree_parabolicRPoly_le (J : Set B) (x : ParabolicKLType) (u v : W) 
       (Nat.mul_le_mul_left _ hdeg_w).trans_eq (Nat.mul_one _)
     omega
   · simp
+
 /-- Empty-parabolic specialization: $R^{\emptyset, x}_{u, v}(q) = R_{u, v}(q)$ for both $x$. -/
 theorem parabolicRPoly_empty (x : ParabolicKLType) (u v : W) :
     cs.parabolicRPoly (∅ : Set B) x u v = cs.bruhatRPoly u v := by
@@ -164,6 +176,7 @@ theorem parabolicRPoly_empty (x : ParabolicKLType) (u v : W) :
     rw [hfilt, Finset.sum_singleton, Nat.sub_self, pow_zero, one_mul]
   · rw [cs.parabolicRPoly_eq_zero_of_not_bruhatLE _ _ huv,
       cs.bruhatRPoly_eq_zero_of_not_bruhatLE huv]
+
 /-- Substitution bridge $R^{J, x}_{u, v}(v^2) = v^{\ell(v) - \ell(u)} r^{J, x}_{u, v}(v)$. -/
 theorem eval₂_T_two_parabolicRPoly {J : Set B} (x : ParabolicKLType) (u v : cs.MinCosetRep J) :
     Polynomial.eval₂ C (T 2 : LaurentPolynomial ℤ) (cs.parabolicRPoly J x u.1 v.1) =
@@ -171,6 +184,7 @@ theorem eval₂_T_two_parabolicRPoly {J : Set B} (x : ParabolicKLType) (u v : cs
   classical
   rw [cs.parabolicRPoly_eq_sum_bruhatIccFinset x u.2 v.2, cs.eval₂_T_two_coset_sum x u v.1,
     cs.parabolicSoergelRPoly_def, cs.parabolicHeckeBar_single, map_one, one_smul]
+
 /-- **Grade-reflection duality for parabolic $R$-polynomials**:
 $q^{\ell(v) - \ell(u)} R^{J, x}_{u, v}(q^{-1}) = (-1)^{\ell(v) - \ell(u)}
 R^{J, x^\vee}_{u, v}(q)$. -/
@@ -208,6 +222,7 @@ theorem reflect_parabolicRPoly (J : Set B) (x : ParabolicKLType) (u v : W) :
         push_cast; simp only [map_pow, map_neg, map_one, mul_assoc]
     · simp [cs.parabolicRPoly_eq_zero_of_not_isMinimalCosetRep_right _ hv]
   · simp [cs.parabolicRPoly_eq_zero_of_not_isMinimalCosetRep_left _ hu]
+
 /-- Classical left recurrence for `cs.bruhatRPoly` when `cs.IsLeftDescent v i`. -/
 theorem bruhatRPoly_simple_mul {u v : W} {i : B} (hi : cs.IsLeftDescent v i)
     [Decidable (cs.IsLeftDescent u i)] :
@@ -258,6 +273,7 @@ theorem bruhatRPoly_simple_mul {u v : W} {i : B} (hi : cs.IsLeftDescent v i)
     · rw [cs.bruhatRPoly_eq_zero_of_not_bruhatLE fun h ↦
           huv (((cs.bruhatLE_refl u).bruhatLE_simple_mul hdu).trans (h.trans hv'_le)),
         cs.bruhatRPoly_eq_zero_of_not_bruhatLE hnuv']; simp
+
 /-- **Deodhar's three-case left recurrence for parabolic $R$-polynomials** when
 `cs.IsLeftDescent v i`. -/
 theorem parabolicRPoly_simple_mul {J : Set B} (x : ParabolicKLType) {u v : W} {i : B}
@@ -393,6 +409,7 @@ theorem parabolicRPoly_simple_mul {J : Set B} (x : ParabolicKLType) {u v : W} {i
           rw [ite_eq_right hdy, ite_eq_right hdy, show cs.length (cs.simple i * y) - cs.length u =
               (cs.length y - cs.length u) + 1 by omega, pow_succ']
           cases x <;> simp <;> ring
+
 /-- Parabolic Bruhat $P$-kernel $\kappa^{J, x}(u, v) = R^{J, x}_{u, v}(q)$ on
 `cs.MinCosetRep J`. -/
 noncomputable def parabolicBruhatPKernel (J : Set B) (x : ParabolicKLType) :
@@ -400,12 +417,15 @@ noncomputable def parabolicBruhatPKernel (J : Set B) (x : ParabolicKLType) :
   toFun u v := cs.parabolicRPoly J x u.1 v.1
   eq_zero_of_not_le' _ _ huv :=
     cs.parabolicRPoly_eq_zero_of_not_bruhatLE J x ((cs.minCosetRep_le_iff).not.mp huv)
+
 /-- Definitional expansion of `cs.parabolicBruhatPKernel`. -/
 lemma parabolicBruhatPKernel_def (J : Set B) (x : ParabolicKLType) (u v : cs.MinCosetRep J) :
     cs.parabolicBruhatPKernel J x u v = cs.parabolicRPoly J x u.1 v.1 := (rfl)
+
 @[simp, grind =] theorem parabolicBruhatPKernel_apply (J : Set B) (x : ParabolicKLType)
     (u v : cs.MinCosetRep J) : cs.parabolicBruhatPKernel J x u v = cs.parabolicRPoly J x u.1 v.1 :=
   (rfl)
+
 /-- **Stanley $P$-kernel theorem for Deodhar's parabolic $R$-polynomials**:
 `cs.parabolicBruhatPKernel J x` is a two-sided Stanley $P$-kernel on `cs.MinCosetRep J`. -/
 theorem isPKernel_parabolicBruhatPKernel (J : Set B) (x : ParabolicKLType)

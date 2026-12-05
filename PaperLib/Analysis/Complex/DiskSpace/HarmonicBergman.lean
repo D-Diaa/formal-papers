@@ -228,13 +228,18 @@ instance instSMulReal : SMul ℝ (DiskHarmonicBergmanSpace p) where
     fun _ hz ↦ by simp [u.eq_zero_of_notMem hz]⟩
 
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskHarmonicBergmanSpace p) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (u v : DiskHarmonicBergmanSpace p) (z : ℂ) :
     (u + v) z = u z + v z := rfl
+
 @[simp, grind =] theorem neg_apply (u : DiskHarmonicBergmanSpace p) (z : ℂ) : (-u) z = -u z := rfl
+
 @[simp, grind =] theorem sub_apply (u v : DiskHarmonicBergmanSpace p) (z : ℂ) :
     (u - v) z = u z - v z := rfl
+
 @[simp, grind =] theorem smul_apply (c : ℂ) (u : DiskHarmonicBergmanSpace p) (z : ℂ) :
     (c • u) z = c * u z := rfl
+
 @[simp, grind =] theorem real_smul_apply (c : ℝ) (u : DiskHarmonicBergmanSpace p) (z : ℂ) :
     (c • u) z = (c : ℂ) * u z := by change c • u z = _; rw [Complex.real_smul]
 

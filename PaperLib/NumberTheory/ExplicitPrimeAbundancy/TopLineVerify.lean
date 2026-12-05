@@ -718,11 +718,17 @@ private theorem re_riemannZeta_pos_of_checkTopInterval {s0 s1 : ℕ}
   · rw [h1] at hok; cases hok
 
 private lemma topIv1_ok : checkTopInterval 500 532 = true := rfl
+
 private lemma topIv2_ok : checkTopInterval 532 574 = true := rfl
+
 private lemma topIv3_ok : checkTopInterval 574 630 = true := rfl
+
 private lemma topIv4_ok : checkTopInterval 630 711 = true := rfl
+
 private lemma topIv5_ok : checkTopInterval 711 842 = true := rfl
+
 private lemma topIv6_ok : checkTopInterval 842 1130 = true := rfl
+
 private lemma topIv7_ok : checkTopInterval 1130 2000 = true := rfl
 
 /-- Positivity of `Re ζ(σ + (4005 / 2) * I)` on the entire top horizontal segment `[1/2, 2]`. -/

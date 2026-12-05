@@ -44,7 +44,9 @@ open Bornology MeasureTheory Set Filter TopologicalSpace TauCeti TauCeti.PDE
 open scoped Distributions ENNReal Gradient InnerProductSpace LineDeriv NNReal Topology
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev CubeH10Vec (d : ℕ) := SobolevH10Vec (unitCubeOpens d)
+
 private abbrev CubeOpenLp (d : ℕ) := Lp ℝ 2 (volume.restrict (unitCubeOpen d))
 
 /-! ### 1. Exact Homogeneous-Dirichlet Korn–Divergence Identity on General Open Sets -/

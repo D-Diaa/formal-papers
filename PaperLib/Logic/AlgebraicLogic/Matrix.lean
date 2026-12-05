@@ -83,9 +83,11 @@ variable {L : Language.{u, v}} {Var : Type uV} {Λ : L.VarSententialLogic Var}
 /-- Consequence `Γ ⊢_Λ φ` in a sentential logic `Λ`, meaning `(Γ, φ) ∈ Λ.rules`. -/
 def Entails (Λ : L.VarSententialLogic Var) (Γ : Set (L.Term Var)) (φ : L.Term Var) : Prop :=
   (Γ, φ) ∈ Λ.rules
+
 /-- Definitional equality for `VarSententialLogic.Entails`. -/
 theorem entails_def (Λ : L.VarSententialLogic Var) (Γ : Set (L.Term Var)) (φ : L.Term Var) :
     Λ.Entails Γ φ = ((Γ, φ) ∈ Λ.rules) := rfl
+
 @[simp, grind =] theorem mem_rules_iff : (Γ, φ) ∈ Λ.rules ↔ Λ.Entails Γ φ := Iff.rfl
 
 /-- Two sentential logics are equal whenever they have the same `Entails` relation. -/
@@ -95,8 +97,10 @@ theorem ext_entails {Λ₁ Λ₂ : L.VarSententialLogic Var}
 
 /-- Reflexivity of consequence: `φ ∈ Γ` implies `Λ.Entails Γ φ`. -/
 theorem mem_entails (Λ : L.VarSententialLogic Var) (h : φ ∈ Γ) : Λ.Entails Γ φ := Λ.refl' h
+
 @[simp, grind ←] theorem entails_insert_self (Λ : L.VarSententialLogic Var) (Γ : Set (L.Term Var))
     (φ : L.Term Var) : Λ.Entails (insert φ Γ) φ := Λ.mem_entails (Set.mem_insert φ Γ)
+
 @[simp, grind ←] theorem entails_singleton_self (Λ : L.VarSententialLogic Var) (φ : L.Term Var) :
     Λ.Entails {φ} φ := Λ.mem_entails (Set.mem_singleton φ)
 
@@ -106,9 +110,11 @@ theorem entails_mono (hΓΔ : Γ ⊆ Δ) (h : Λ.Entails Γ φ) : Λ.Entails Δ 
 /-- Set-to-set consequence `Γ ⊢_Λ Φ`, asserting `Λ.Entails Γ φ` for every `φ ∈ Φ`. -/
 def EntailsSet (Λ : L.VarSententialLogic Var) (Γ Φ : Set (L.Term Var)) : Prop :=
   ∀ φ ∈ Φ, Λ.Entails Γ φ
+
 /-- Definitional equality for `VarSententialLogic.EntailsSet`. -/
 theorem entailsSet_def (Λ : L.VarSententialLogic Var) (Γ Φ : Set (L.Term Var)) :
     Λ.EntailsSet Γ Φ = ∀ φ ∈ Φ, Λ.Entails Γ φ := rfl
+
 @[simp, grind =] theorem entailsSet_iff : Λ.EntailsSet Γ Φ ↔ ∀ φ ∈ Φ, Λ.Entails Γ φ := Iff.rfl
 
 /-- Set entailment of `{φ}` reduces to `Λ.Entails Γ φ`. -/
@@ -171,15 +177,18 @@ theorem entails_subst_hom (σ : L.Term Var →[L] L.Term Var) (h : Λ.Entails Γ
 /-- Mutual single-formula interderivability `φ ⊣⊢_Λ ψ` in a sentential logic `Λ`. -/
 def Interderivable (Λ : L.VarSententialLogic Var) (φ ψ : L.Term Var) : Prop :=
   Λ.Entails {φ} ψ ∧ Λ.Entails {ψ} φ
+
 /-- Definitional equality for `VarSententialLogic.Interderivable`. -/
 theorem interderivable_def (Λ : L.VarSententialLogic Var) (φ ψ : L.Term Var) :
     Λ.Interderivable φ ψ = (Λ.Entails {φ} ψ ∧ Λ.Entails {ψ} φ) := rfl
+
 @[grind =] theorem interderivable_iff : Λ.Interderivable φ ψ ↔ Λ.Entails {φ} ψ ∧ Λ.Entails {ψ} φ :=
   Iff.rfl
 
 /-- Interderivability is reflexive. -/
 @[refl] theorem Interderivable.refl (Λ : L.VarSententialLogic Var) (φ : L.Term Var) :
     Λ.Interderivable φ φ := ⟨Λ.entails_singleton_self φ, Λ.entails_singleton_self φ⟩
+
 @[simp] theorem interderivable_self (Λ : L.VarSententialLogic Var) (φ : L.Term Var) :
     Λ.Interderivable φ φ := Interderivable.refl Λ φ
 
@@ -219,9 +228,11 @@ theorem Interderivable.subst_hom (h : Λ.Interderivable φ ψ) (σ : L.Term Var 
 
 /-- A formula `φ` is a theorem of `Λ` (`⊢_Λ φ`) when `Λ.Entails ∅ φ`. -/
 def IsTheorem (Λ : L.VarSententialLogic Var) (φ : L.Term Var) : Prop := Λ.Entails ∅ φ
+
 /-- Definitional equality for `VarSententialLogic.IsTheorem`. -/
 theorem isTheorem_def (Λ : L.VarSententialLogic Var) (φ : L.Term Var) :
     Λ.IsTheorem φ = Λ.Entails ∅ φ := rfl
+
 @[simp, grind =] theorem isTheorem_iff : Λ.IsTheorem φ ↔ Λ.Entails ∅ φ := Iff.rfl
 
 /-- Every theorem of `Λ` is entailed by any premise set `Γ`. -/
@@ -235,9 +246,11 @@ theorem IsTheorem.subst_hom (h : Λ.IsTheorem φ) (σ : L.Term Var →[L] L.Term
 /-- A sentential logic `Λ` is nontrivial when some pair `(Γ, φ)` is not entailed. -/
 def IsNontrivial (Λ : L.VarSententialLogic Var) : Prop :=
   ∃ (Γ : Set (L.Term Var)) (φ : L.Term Var), ¬ Λ.Entails Γ φ
+
 /-- Definitional equality for `VarSententialLogic.IsNontrivial`. -/
 theorem isNontrivial_def (Λ : L.VarSententialLogic Var) :
     Λ.IsNontrivial = ∃ (Γ : Set (L.Term Var)) (φ : L.Term Var), ¬ Λ.Entails Γ φ := rfl
+
 @[grind =] theorem isNontrivial_iff :
     Λ.IsNontrivial ↔ ∃ (Γ : Set (L.Term Var)) (φ : L.Term Var), ¬ Λ.Entails Γ φ := Iff.rfl
 
@@ -286,12 +299,16 @@ instance instCompleteLattice : CompleteLattice (L.VarSententialLogic Var) :=
 
 @[simp] theorem top_entails (Γ : Set (L.Term Var)) (φ : L.Term Var) :
     (⊤ : L.VarSententialLogic Var).Entails Γ φ := trivial
+
 @[simp, grind =] theorem bot_entails : (⊥ : L.VarSententialLogic Var).Entails Γ φ ↔ φ ∈ Γ := Iff.rfl
+
 @[simp, grind =] theorem inf_entails {Λ₁ Λ₂ : L.VarSententialLogic Var} :
     (Λ₁ ⊓ Λ₂).Entails Γ φ ↔ Λ₁.Entails Γ φ ∧ Λ₂.Entails Γ φ := Iff.rfl
+
 @[simp, grind =] theorem sInf_entails {S : Set (L.VarSententialLogic Var)} :
     (sInf S).Entails Γ φ ↔ ∀ Λ ∈ S, Λ.Entails Γ φ := by
   change (Γ, φ) ∈ (⋂ Λ ∈ S, Λ.rules) ↔ _; simp
+
 @[simp, grind =] theorem iInf_entails {ι : Sort*} {Λ : ι → L.VarSententialLogic Var} :
     (⨅ i, Λ i).Entails Γ φ ↔ ∀ i, (Λ i).Entails Γ φ := by rw [iInf, sInf_entails]; simp
 
@@ -305,11 +322,13 @@ theorem isNontrivial_iff_ne_top : Λ.IsNontrivial ↔ Λ ≠ ⊤ := by
 def IsFinitary (Λ : L.VarSententialLogic Var) : Prop :=
   ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄,
     Λ.Entails Γ φ → ∃ Δ : Finset (L.Term Var), (↑Δ : Set (L.Term Var)) ⊆ Γ ∧ Λ.Entails (↑Δ) φ
+
 /-- Definitional equality for `VarSententialLogic.IsFinitary`. -/
 theorem isFinitary_def (Λ : L.VarSententialLogic Var) :
     Λ.IsFinitary = ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄,
       Λ.Entails Γ φ → ∃ Δ : Finset (L.Term Var), (↑Δ : Set (L.Term Var)) ⊆ Γ ∧ Λ.Entails (↑Δ) φ :=
   rfl
+
 @[grind =] theorem isFinitary_iff :
     Λ.IsFinitary ↔ ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄,
       Λ.Entails Γ φ → ∃ Δ : Finset (L.Term Var), (↑Δ : Set (L.Term Var)) ⊆ Γ ∧ Λ.Entails (↑Δ) φ :=
@@ -333,22 +352,27 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}} {Var : Type uV} {Var' : 
 
 /-- Substitutes `φ : L.Term Var` into a unary template `t : L.Term (Fin 1)`. -/
 def substSingle (t : L.Term (Fin 1)) (φ : L.Term Var) : L.Term Var := t.subst ![φ]
+
 /-- Definitional equality for `substSingle`. -/
 theorem substSingle_def (t : L.Term (Fin 1)) (φ : L.Term Var) : substSingle t φ = t.subst ![φ] :=
   rfl
+
 /-- Substituting into `Term.var 0` recovers `φ`. -/
 @[simp] theorem substSingle_var_zero (φ : L.Term Var) :
     substSingle (Term.var 0 : L.Term (Fin 1)) φ = φ := rfl
+
 /-- Realization of `substSingle t φ` evaluates `t` at `![φ.realize v]`. -/
 @[simp, grind =] theorem realize_substSingle {M : Type w} [L.Structure M] (t : L.Term (Fin 1))
     (φ : L.Term Var) (v : Var → M) :
     (substSingle t φ).realize v = t.realize ![φ.realize v] := by
   rw [substSingle_def, Term.realize_subst]; congr 1; funext i; rw [Fin.eq_zero i]; rfl
+
 /-- `Term.subst` commutes with `substSingle`. -/
 @[simp, grind =] theorem subst_substSingle (t : L.Term (Fin 1)) (φ : L.Term Var)
     (s : Var → L.Term Var') : (substSingle t φ).subst s = substSingle t (φ.subst s) := by
   rw [substSingle_def, substSingle_def, Term.subst_subst]
   congr 1; funext i; rw [Fin.eq_zero i]; rfl
+
 /-- Term-algebra homomorphisms commute with `substSingle`. -/
 @[simp] theorem hom_substSingle (σ : L.Term Var →[L] L.Term Var') (t : L.Term (Fin 1))
     (φ : L.Term Var) : σ (substSingle t φ) = substSingle t (σ φ) := by
@@ -357,6 +381,7 @@ theorem substSingle_def (t : L.Term (Fin 1)) (φ : L.Term Var) : substSingle t �
   have happ : ∀ u : L.Term Var, σ u = u.subst ((σ : L.Term Var → L.Term Var') ∘ Term.var) :=
     fun u ↦ (DFunLike.congr_fun hσ u).trans (Term.substHom_apply _ u)
   rw [happ, happ, subst_substSingle]
+
 /-- Language-map term translation commutes with `substSingle`. -/
 @[simp] theorem onTerm_substSingle (g : L' →ᴸ L) (t : L'.Term (Fin 1)) (φ : L'.Term Var) :
     g.onTerm (substSingle t φ) = substSingle (g.onTerm t) (g.onTerm φ) := by
@@ -366,35 +391,43 @@ theorem substSingle_def (t : L.Term (Fin 1)) (φ : L.Term Var) : substSingle t �
 /-- Evaluates a set `S` of unary formula templates at `φ : L.Term Var`. -/
 def substSingleSet (S : Set (L.Term (Fin 1))) (φ : L.Term Var) : Set (L.Term Var) :=
   (fun t ↦ substSingle t φ) '' S
+
 /-- Definitional equality for `substSingleSet`. -/
 theorem substSingleSet_def (S : Set (L.Term (Fin 1))) (φ : L.Term Var) :
     substSingleSet S φ = (fun t ↦ substSingle t φ) '' S := rfl
+
 @[simp, grind =] theorem mem_substSingleSet {S : Set (L.Term (Fin 1))} {φ χ : L.Term Var} :
     χ ∈ substSingleSet S φ ↔ ∃ t ∈ S, substSingle t φ = χ := Iff.rfl
 
 /-- Substitutes `φ, ψ : L.Term Var` into a binary template `t : L.Term (Fin 2)`. -/
 def substPair (t : L.Term (Fin 2)) (φ ψ : L.Term Var) : L.Term Var := t.subst ![φ, ψ]
+
 /-- Definitional equality for `substPair`. -/
 theorem substPair_def (t : L.Term (Fin 2)) (φ ψ : L.Term Var) :
     substPair t φ ψ = t.subst ![φ, ψ] := rfl
+
 /-- Substituting `(φ, ψ)` into `Term.var 0` yields `φ`. -/
 @[simp] theorem substPair_var_zero (φ ψ : L.Term Var) :
     substPair (Term.var 0 : L.Term (Fin 2)) φ ψ = φ := rfl
+
 /-- Substituting `(φ, ψ)` into `Term.var 1` yields `ψ`. -/
 @[simp] theorem substPair_var_one (φ ψ : L.Term Var) :
     substPair (Term.var 1 : L.Term (Fin 2)) φ ψ = ψ := rfl
+
 /-- Realization of `substPair t φ ψ` evaluates `t` at `![φ.realize v, ψ.realize v]`. -/
 @[simp, grind =] theorem realize_substPair {M : Type w} [L.Structure M] (t : L.Term (Fin 2))
     (φ ψ : L.Term Var) (v : Var → M) :
     (substPair t φ ψ).realize v = t.realize ![φ.realize v, ψ.realize v] := by
   rw [substPair_def, Term.realize_subst]
   congr 1; funext i; refine Fin.cases rfl (fun j ↦ ?_) i; rw [Fin.eq_zero j]; rfl
+
 /-- `Term.subst` commutes with `substPair`. -/
 @[simp, grind =] theorem subst_substPair (t : L.Term (Fin 2)) (φ ψ : L.Term Var)
     (s : Var → L.Term Var') :
     (substPair t φ ψ).subst s = substPair t (φ.subst s) (ψ.subst s) := by
   rw [substPair_def, substPair_def, Term.subst_subst]
   congr 1; funext i; refine Fin.cases rfl (fun j ↦ ?_) i; rw [Fin.eq_zero j]; rfl
+
 /-- Term-algebra homomorphisms commute with `substPair`. -/
 @[simp] theorem hom_substPair (σ : L.Term Var →[L] L.Term Var') (t : L.Term (Fin 2))
     (φ ψ : L.Term Var) : σ (substPair t φ ψ) = substPair t (σ φ) (σ ψ) := by
@@ -403,6 +436,7 @@ theorem substPair_def (t : L.Term (Fin 2)) (φ ψ : L.Term Var) :
   have happ : ∀ u : L.Term Var, σ u = u.subst ((σ : L.Term Var → L.Term Var') ∘ Term.var) :=
     fun u ↦ (DFunLike.congr_fun hσ u).trans (Term.substHom_apply _ u)
   rw [happ, happ, happ, subst_substPair]
+
 /-- Language-map term translation commutes with `substPair`. -/
 @[simp] theorem onTerm_substPair (g : L' →ᴸ L) (t : L'.Term (Fin 2)) (φ ψ : L'.Term Var) :
     g.onTerm (substPair t φ ψ) = substPair (g.onTerm t) (g.onTerm φ) (g.onTerm ψ) := by
@@ -412,14 +446,18 @@ theorem substPair_def (t : L.Term (Fin 2)) (φ ψ : L.Term Var) :
 /-- Evaluates a set `I` of binary formula templates at `(φ, ψ)`. -/
 def substPairSet (I : Set (L.Term (Fin 2))) (φ ψ : L.Term Var) : Set (L.Term Var) :=
   (fun t ↦ substPair t φ ψ) '' I
+
 /-- Definitional equality for `substPairSet`. -/
 theorem substPairSet_def (I : Set (L.Term (Fin 2))) (φ ψ : L.Term Var) :
     substPairSet I φ ψ = (fun t ↦ substPair t φ ψ) '' I := rfl
+
 @[simp, grind =] theorem mem_substPairSet {I : Set (L.Term (Fin 2))} {φ ψ χ : L.Term Var} :
     χ ∈ substPairSet I φ ψ ↔ ∃ t ∈ I, substPair t φ ψ = χ := Iff.rfl
+
 /-- `substPairSet` on a singleton `{t}` produces `{substPair t φ ψ}`. -/
 @[simp] theorem substPairSet_singleton (t : L.Term (Fin 2)) (φ ψ : L.Term Var) :
     substPairSet {t} φ ψ = {substPair t φ ψ} := by simp [substPairSet_def]
+
 /-- Uniform term substitution commutes with `substPairSet`. -/
 @[simp] theorem image_subst_substPairSet (I : Set (L.Term (Fin 2))) (φ ψ : L.Term Var)
     (s : Var → L.Term Var') :
@@ -439,28 +477,34 @@ variable {L : Language.{u, v}} {Var : Type uV} {Λ : L.VarSententialLogic Var}
 def HasDDTWith (Λ : L.VarSententialLogic Var) (I : Set (L.Term (Fin 2))) : Prop :=
   ∀ (Γ : Set (L.Term Var)) (φ ψ : L.Term Var),
     Λ.Entails (insert φ Γ) ψ ↔ Λ.EntailsSet Γ (substPairSet I φ ψ)
+
 /-- Definitional equality for `VarSententialLogic.HasDDTWith`. -/
 theorem hasDDTWith_def (Λ : L.VarSententialLogic Var) (I : Set (L.Term (Fin 2))) :
     Λ.HasDDTWith I = ∀ (Γ : Set (L.Term Var)) (φ ψ : L.Term Var),
       Λ.Entails (insert φ Γ) ψ ↔ Λ.EntailsSet Γ (substPairSet I φ ψ) := rfl
+
 @[grind =] theorem hasDDTWith_iff {I : Set (L.Term (Fin 2))} :
     Λ.HasDDTWith I ↔ ∀ (Γ : Set (L.Term Var)) (φ ψ : L.Term Var),
       Λ.Entails (insert φ Γ) ψ ↔ Λ.EntailsSet Γ (substPairSet I φ ψ) := Iff.rfl
 
 /-- `Λ` has the Deduction-Detachment Theorem when `Λ.HasDDTWith I` holds for some set `I`. -/
 def HasDDT (Λ : L.VarSententialLogic Var) : Prop := ∃ I : Set (L.Term (Fin 2)), Λ.HasDDTWith I
+
 /-- Definitional equality for `VarSententialLogic.HasDDT`. -/
 theorem hasDDT_def (Λ : L.VarSententialLogic Var) :
     Λ.HasDDT = ∃ I : Set (L.Term (Fin 2)), Λ.HasDDTWith I := rfl
+
 @[grind =] theorem hasDDT_iff : Λ.HasDDT ↔ ∃ I : Set (L.Term (Fin 2)), Λ.HasDDTWith I := Iff.rfl
 
 /-- `Λ` has a finite Deduction-Detachment Theorem when `Λ.HasDDTWith ↑I` holds for a `Finset`. -/
 def HasFiniteDDT (Λ : L.VarSententialLogic Var) : Prop :=
   ∃ I : Finset (L.Term (Fin 2)), Λ.HasDDTWith (↑I : Set (L.Term (Fin 2)))
+
 /-- Definitional equality for `VarSententialLogic.HasFiniteDDT`. -/
 theorem hasFiniteDDT_def (Λ : L.VarSententialLogic Var) :
     Λ.HasFiniteDDT = ∃ I : Finset (L.Term (Fin 2)), Λ.HasDDTWith (↑I : Set (L.Term (Fin 2))) :=
   rfl
+
 @[grind =] theorem hasFiniteDDT_iff :
     Λ.HasFiniteDDT ↔ ∃ I : Finset (L.Term (Fin 2)), Λ.HasDDTWith (↑I : Set (L.Term (Fin 2))) :=
   Iff.rfl
@@ -494,6 +538,7 @@ def DeductivelyEquivWith (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : L₂.Var
       Λ₁.Entails Γ φ ↔ Λ₂.EntailsSet (⋃ γ ∈ Γ, τ γ) (τ φ)) ∧
     ∀ ψ : L₂.Term Var,
       Λ₂.EntailsSet {ψ} (⋃ χ ∈ ρ ψ, τ χ) ∧ Λ₂.EntailsSet (⋃ χ ∈ ρ ψ, τ χ) {ψ}
+
 /-- Definitional equality for `VarSententialLogic.DeductivelyEquivWith`. -/
 theorem deductivelyEquivWith_def (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : L₂.VarSententialLogic Var)
     (τ : L₁.Term Var → Set (L₂.Term Var)) (ρ : L₂.Term Var → Set (L₁.Term Var)) :
@@ -502,6 +547,7 @@ theorem deductivelyEquivWith_def (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : 
           Λ₁.Entails Γ φ ↔ Λ₂.EntailsSet (⋃ γ ∈ Γ, τ γ) (τ φ)) ∧
         ∀ ψ : L₂.Term Var,
           Λ₂.EntailsSet {ψ} (⋃ χ ∈ ρ ψ, τ χ) ∧ Λ₂.EntailsSet (⋃ χ ∈ ρ ψ, τ χ) {ψ}) := rfl
+
 @[grind =] theorem deductivelyEquivWith_iff {τ : L₁.Term Var → Set (L₂.Term Var)}
     {ρ : L₂.Term Var → Set (L₁.Term Var)} :
     DeductivelyEquivWith Λ₁ Λ₂ τ ρ ↔
@@ -513,9 +559,11 @@ theorem deductivelyEquivWith_def (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : 
 /-- Two sentential logics `Λ₁` and `Λ₂` are deductively equivalent when some `τ, ρ` witness it. -/
 def IsDeductivelyEquiv (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : L₂.VarSententialLogic Var) : Prop :=
   ∃ τ ρ, DeductivelyEquivWith Λ₁ Λ₂ τ ρ
+
 /-- Definitional equality for `VarSententialLogic.IsDeductivelyEquiv`. -/
 theorem isDeductivelyEquiv_def (Λ₁ : L₁.VarSententialLogic Var) (Λ₂ : L₂.VarSententialLogic Var) :
     IsDeductivelyEquiv Λ₁ Λ₂ = ∃ τ ρ, DeductivelyEquivWith Λ₁ Λ₂ τ ρ := rfl
+
 @[grind =] theorem isDeductivelyEquiv_iff :
     IsDeductivelyEquiv Λ₁ Λ₂ ↔ ∃ τ ρ, DeductivelyEquivWith Λ₁ Λ₂ τ ρ := Iff.rfl
 
@@ -670,11 +718,14 @@ instance instCoeSort {L : Language.{u, v}} : CoeSort (L.LogicalMatrix.{u, v, w})
 /-- Bundles an `L`-structure `A` and a designated subset `F : Set A` into `L.LogicalMatrix`. -/
 def of (L : Language.{u, v}) (A : Type w) [L.Structure A] (F : Set A) :
     L.LogicalMatrix.{u, v, w} := ⟨A, F⟩
+
 /-- Definitional equality for `LogicalMatrix.of`. -/
 theorem of_def (L : Language.{u, v}) (A : Type w) [L.Structure A] (F : Set A) :
     LogicalMatrix.of L A F = ⟨A, F⟩ := rfl
+
 @[simp] theorem coe_of (L : Language.{u, v}) (A : Type w) [L.Structure A] (F : Set A) :
     (LogicalMatrix.of L A F : Type w) = A := rfl
+
 @[simp, grind =] theorem designated_of (L : Language.{u, v}) (A : Type w) [L.Structure A]
     (F : Set A) : (LogicalMatrix.of L A F).designated = F := rfl
 
@@ -690,10 +741,12 @@ variable {L : Language.{u, v}}
 def Entails (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Γ : Set (L.Term Var)) (φ : L.Term Var) : Prop :=
   ∀ v : Var → M, (∀ γ ∈ Γ, γ.realize v ∈ M.designated) → φ.realize v ∈ M.designated
+
 /-- Definitional equality for `LogicalMatrix.Entails`. -/
 theorem entails_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Γ : Set (L.Term Var)) (φ : L.Term Var) : M.Entails Γ φ =
       ∀ v : Var → M, (∀ γ ∈ Γ, γ.realize v ∈ M.designated) → φ.realize v ∈ M.designated := rfl
+
 @[grind =] theorem entails_iff {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Γ : Set (L.Term Var)} {φ : L.Term Var} : M.Entails Γ φ ↔
       ∀ v : Var → M, (∀ γ ∈ Γ, γ.realize v ∈ M.designated) → φ.realize v ∈ M.designated :=
@@ -722,18 +775,23 @@ def logic (M : L.LogicalMatrix.{u, v, w}) (Var : Type uV) : L.VarSententialLogic
     have hv' : ∀ γ ∈ Γ, γ.realize (fun x ↦ (s x).realize v) ∈ M.designated := fun γ hγ ↦ by
       simpa only [Term.realize_subst] using hv (γ.subst s) (Set.mem_image_of_mem _ hγ)
     simpa only [Term.realize_subst] using h (fun x ↦ (s x).realize v) hv'
+
 /-- Definitional equality for the rules of `LogicalMatrix.logic`. -/
 theorem logic_def (M : L.LogicalMatrix.{u, v, w}) (Var : Type uV) :
     (M.logic Var).rules = {p | M.Entails p.1 p.2} := rfl
+
 @[simp, grind =] theorem logic_entails (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     {Γ : Set (L.Term Var)} {φ : L.Term Var} : (M.logic Var).Entails Γ φ ↔ M.Entails Γ φ := Iff.rfl
+
 @[simp, grind =] theorem entails_empty (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     {φ : L.Term Var} :
     M.Entails (∅ : Set (L.Term Var)) φ ↔ ∀ v : Var → M, φ.realize v ∈ M.designated := by
   simp [Entails]
+
 /-- Set-consequence in `M.logic Var` reduces to pointwise consequence in `M`. -/
 @[grind =] theorem logic_entailsSet (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     {Γ Φ : Set (L.Term Var)} : (M.logic Var).EntailsSet Γ Φ ↔ ∀ φ ∈ Φ, M.Entails Γ φ := Iff.rfl
+
 /-- Theoremhood in `M.logic Var` holds iff every valuation evaluates `φ` in `M.designated`. -/
 @[grind =] theorem logic_isTheorem (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     {φ : L.Term Var} : (M.logic Var).IsTheorem φ ↔ ∀ v : Var → M, φ.realize v ∈ M.designated := by
@@ -744,7 +802,9 @@ private structure DiscreteVal (α : Type w) : Type w where
   val : α
 
 private instance {α : Type w} : TopologicalSpace (DiscreteVal α) := ⊥
+
 private instance {α : Type w} : DiscreteTopology (DiscreteVal α) := ⟨rfl⟩
+
 private instance {α : Type w} [Finite α] : Finite (DiscreteVal α) :=
   Finite.of_injective DiscreteVal.val fun ⟨_⟩ ⟨_⟩ h ↦ congrArg DiscreteVal.ofVal h
 
@@ -786,11 +846,13 @@ theorem isFinitary_logic (M : L.LogicalMatrix.{u, v, w}) (Var : Type uV) [Finite
 def IsModelOf (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) : Prop :=
   ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄, Λ.Entails Γ φ → M.Entails Γ φ
+
 /-- Definitional equality for `LogicalMatrix.IsModelOf`. -/
 theorem isModelOf_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) :
     M.IsModelOf Λ = ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄, Λ.Entails Γ φ → M.Entails Γ φ :=
   rfl
+
 @[grind =] theorem isModelOf_iff {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} :
     M.IsModelOf Λ ↔ ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄, Λ.Entails Γ φ → M.Entails Γ φ :=
@@ -800,6 +862,7 @@ theorem isModelOf_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
 theorem isModelOf_iff_le_logic {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} : M.IsModelOf Λ ↔ Λ ≤ M.logic Var :=
   ⟨fun h ⟨_, _⟩ hΓφ ↦ h hΓφ, fun h _ _ hΓφ ↦ h hΓφ⟩
+
 @[simp] theorem isModelOf_logic (M : L.LogicalMatrix.{u, v, w}) (Var : Type uV) :
     M.IsModelOf (M.logic Var) := fun _ _ h ↦ h
 
@@ -807,10 +870,12 @@ theorem isModelOf_iff_le_logic {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
 def IsCharacteristicFor (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) : Prop :=
   ∀ (Γ : Set (L.Term Var)) (φ : L.Term Var), Λ.Entails Γ φ ↔ M.Entails Γ φ
+
 /-- Definitional equality for `LogicalMatrix.IsCharacteristicFor`. -/
 theorem isCharacteristicFor_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
     (Λ : L.VarSententialLogic Var) : M.IsCharacteristicFor Λ =
       ∀ (Γ : Set (L.Term Var)) (φ : L.Term Var), Λ.Entails Γ φ ↔ M.Entails Γ φ := rfl
+
 @[grind =] theorem isCharacteristicFor_iff {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} : M.IsCharacteristicFor Λ ↔
       ∀ (Γ : Set (L.Term Var)) (φ : L.Term Var), Λ.Entails Γ φ ↔ M.Entails Γ φ := Iff.rfl
@@ -819,6 +884,7 @@ theorem isCharacteristicFor_def (M : L.LogicalMatrix.{u, v, w}) {Var : Type uV}
 theorem isCharacteristicFor_iff_eq_logic {M : L.LogicalMatrix.{u, v, w}} {Var : Type uV}
     {Λ : L.VarSententialLogic Var} : M.IsCharacteristicFor Λ ↔ Λ = M.logic Var :=
   ⟨fun h ↦ VarSententialLogic.ext_entails h, fun h ↦ h ▸ fun _ _ ↦ Iff.rfl⟩
+
 @[simp] theorem isCharacteristicFor_logic (M : L.LogicalMatrix.{u, v, w}) (Var : Type uV) :
     M.IsCharacteristicFor (M.logic Var) := fun _ _ ↦ Iff.rfl
 
@@ -847,9 +913,11 @@ variable {L : Language.{u, v}} {Var : Type uV} {Λ : L.VarSententialLogic Var}
 /-- A subset `F : Set A` is a *`Λ`-filter* on `A` when `⟨A, F⟩` is a matrix model of `Λ`. -/
 def IsLogicFilter (Λ : L.VarSententialLogic Var) {A : Type w} [L.Structure A] (F : Set A) : Prop :=
   (LogicalMatrix.of L A F).IsModelOf Λ
+
 /-- Definitional equality for `VarSententialLogic.IsLogicFilter`. -/
 theorem isLogicFilter_def (Λ : L.VarSententialLogic Var) {A : Type w} [L.Structure A] (F : Set A) :
     Λ.IsLogicFilter F = (LogicalMatrix.of L A F).IsModelOf Λ := rfl
+
 @[grind =] theorem isLogicFilter_iff {A : Type w} [L.Structure A] {F : Set A} :
     Λ.IsLogicFilter F ↔ ∀ ⦃Γ : Set (L.Term Var)⦄ ⦃φ : L.Term Var⦄,
       Λ.Entails Γ φ → ∀ v : Var → A, (∀ γ ∈ Γ, γ.realize v ∈ F) → φ.realize v ∈ F := Iff.rfl
@@ -924,12 +992,14 @@ model `M : L.LogicalMatrix.{u, v, w}` simultaneously designates all formulas of 
 def IsAntitheoremAt (Λ : L.VarSententialLogic.{u, v, uV} Var) (Γ : Set (L.Term Var)) : Prop :=
   ∀ (M : L.LogicalMatrix.{u, v, w}),
     M.designated ≠ Set.univ → M.IsModelOf Λ → ∀ v : Var → M, ∃ γ ∈ Γ, γ.realize v ∉ M.designated
+
 /-- Definitional equality for `VarSententialLogic.IsAntitheoremAt`. -/
 theorem isAntitheoremAt_def (Λ : L.VarSententialLogic.{u, v, uV} Var) (Γ : Set (L.Term Var)) :
     Λ.IsAntitheoremAt.{u, v, uV, w} Γ =
       ∀ (M : L.LogicalMatrix.{u, v, w}),
         M.designated ≠ Set.univ → M.IsModelOf Λ →
           ∀ v : Var → M, ∃ γ ∈ Γ, γ.realize v ∉ M.designated := rfl
+
 @[grind =] theorem isAntitheoremAt_iff {Γ : Set (L.Term Var)} :
     Λ.IsAntitheoremAt.{u, v, uV, w} Γ ↔
       ∀ (M : L.LogicalMatrix.{u, v, w}),
@@ -974,9 +1044,11 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}} {L'' : Language.{u'', v'
 /-- `M` is a submatrix of `N` when `M.designated = e ⁻¹' N.designated` for some `e : M ↪[L] N`. -/
 def IsSubmatrix (M : L.LogicalMatrix.{u, v, w₁}) (N : L.LogicalMatrix.{u, v, w₂}) : Prop :=
   ∃ e : M ↪[L] N, M.designated = e ⁻¹' N.designated
+
 /-- Definitional equality for `LogicalMatrix.IsSubmatrix`. -/
 theorem isSubmatrix_def (M : L.LogicalMatrix.{u, v, w₁}) (N : L.LogicalMatrix.{u, v, w₂}) :
     M.IsSubmatrix N = ∃ e : M ↪[L] N, M.designated = e ⁻¹' N.designated := rfl
+
 @[grind =] theorem isSubmatrix_iff {M : L.LogicalMatrix.{u, v, w₁}}
     {N : L.LogicalMatrix.{u, v, w₂}} :
     M.IsSubmatrix N ↔ ∃ e : M ↪[L] N, M.designated = e ⁻¹' N.designated := Iff.rfl
@@ -1013,13 +1085,17 @@ theorem IsSubmatrix.isModelOf {M : L.LogicalMatrix.{u, v, w₁}} {N : L.LogicalM
 /-- Pulls a logical matrix `M` over `L` back along `g : L' →ᴸ L` to an `L'`-matrix. -/
 def reduct (g : L' →ᴸ L) (M : L.LogicalMatrix.{u, v, w}) : L'.LogicalMatrix.{u', v', w} :=
   @LogicalMatrix.of L' M (g.reduct M) M.designated
+
 /-- Definitional equality for `LogicalMatrix.reduct`. -/
 theorem reduct_def (g : L' →ᴸ L) (M : L.LogicalMatrix.{u, v, w}) :
     M.reduct g = @LogicalMatrix.of L' M (g.reduct M) M.designated := rfl
+
 @[simp] theorem coe_reduct (g : L' →ᴸ L) (M : L.LogicalMatrix.{u, v, w}) :
     (M.reduct g : Type w) = M := rfl
+
 @[simp, grind =] theorem designated_reduct (g : L' →ᴸ L) (M : L.LogicalMatrix.{u, v, w}) :
     (M.reduct g).designated = M.designated := rfl
+
 @[simp] theorem reduct_id (M : L.LogicalMatrix.{u, v, w}) : M.reduct (LHom.id L) = M := by
   cases M; rfl
 
@@ -1061,6 +1137,7 @@ theorem realize_reduct (g : L' →ᴸ L) (M : L.LogicalMatrix.{u, v, w}) {Var : 
 def symbSublangReduct (F : Set (Σ n, L.Functions n)) (R : Set (Σ n, L.Relations n))
     (M : L.LogicalMatrix.{u, v, w}) : (symbSublang F R).LogicalMatrix.{u, v, w} :=
   M.reduct (symbSublangIncl F R)
+
 /-- Definitional equality for `LogicalMatrix.symbSublangReduct`. -/
 theorem symbSublangReduct_def (F : Set (Σ n, L.Functions n)) (R : Set (Σ n, L.Relations n))
     (M : L.LogicalMatrix.{u, v, w}) :
@@ -1089,10 +1166,12 @@ variable {L : Language.{u, v}} {L' : Language.{u', v'}} {L'' : Language.{u'', v'
 /-- `A` is a *subreduct* of `B` along `g : L' →ᴸ L` when `A` embeds into `g.reduct B` over `L'`. -/
 def IsSubreduct (g : L' →ᴸ L) (A : Type w₁) [L'.Structure A] (B : Type w₂) [L.Structure B] :
     Prop := Nonempty (@Language.Embedding L' A B _ (g.reduct B))
+
 /-- Definitional equality for `IsSubreduct`. -/
 theorem isSubreduct_def (g : L' →ᴸ L) (A : Type w₁) [L'.Structure A] (B : Type w₂)
     [L.Structure B] :
     IsSubreduct g A B = Nonempty (@Language.Embedding L' A B _ (g.reduct B)) := rfl
+
 @[grind =] theorem isSubreduct_iff {g : L' →ᴸ L} {A : Type w₁} [L'.Structure A] {B : Type w₂}
     [L.Structure B] :
     IsSubreduct g A B ↔ Nonempty (@Language.Embedding L' A B _ (g.reduct B)) := Iff.rfl
@@ -1117,16 +1196,19 @@ namespace LogicalMatrix
 def IsMatrixSubreduct (g : L' →ᴸ L) (M : L'.LogicalMatrix.{u', v', w₁})
     (N : L.LogicalMatrix.{u, v, w₂}) : Prop :=
   ∃ e : @Language.Embedding L' M N _ (g.reduct N), M.designated = e ⁻¹' N.designated
+
 /-- Definitional equality for `LogicalMatrix.IsMatrixSubreduct`. -/
 theorem isMatrixSubreduct_def (g : L' →ᴸ L) (M : L'.LogicalMatrix.{u', v', w₁})
     (N : L.LogicalMatrix.{u, v, w₂}) :
     IsMatrixSubreduct g M N =
       ∃ e : @Language.Embedding L' M N _ (g.reduct N), M.designated = e ⁻¹' N.designated := rfl
+
 @[grind =] theorem isMatrixSubreduct_iff {g : L' →ᴸ L} {M : L'.LogicalMatrix.{u', v', w₁}}
     {N : L.LogicalMatrix.{u, v, w₂}} :
     IsMatrixSubreduct g M N ↔
       ∃ e : @Language.Embedding L' M N _ (g.reduct N), M.designated = e ⁻¹' N.designated :=
   Iff.rfl
+
 @[simp, grind =] theorem isMatrixSubreduct_iff_isSubmatrix_reduct {g : L' →ᴸ L}
     {M : L'.LogicalMatrix.{u', v', w₁}} {N : L.LogicalMatrix.{u, v, w₂}} :
     IsMatrixSubreduct g M N ↔ M.IsSubmatrix (N.reduct g) := Iff.rfl
@@ -1186,9 +1268,11 @@ variable {Var : Type uV} {Var' : Type uV'}
 /-- Syntactic conjunction `φ ∧ ψ` in `classicalPropLang`. -/
 def classicalAnd (φ ψ : classicalPropLang.Term Var) : classicalPropLang.Term Var :=
   Functions.apply₂ ClassicalPropFunc.andSym φ ψ
+
 /-- Definitional equality for `classicalAnd`. -/
 theorem classicalAnd_def (φ ψ : classicalPropLang.Term Var) :
     classicalAnd φ ψ = Functions.apply₂ ClassicalPropFunc.andSym φ ψ := rfl
+
 /-- Substitution commutes with `classicalAnd`. -/
 @[simp, grind =] theorem subst_classicalAnd (φ ψ : classicalPropLang.Term Var)
     (s : Var → classicalPropLang.Term Var') :
@@ -1199,9 +1283,11 @@ theorem classicalAnd_def (φ ψ : classicalPropLang.Term Var) :
 /-- Syntactic disjunction `φ ∨ ψ` in `classicalPropLang`. -/
 def classicalOr (φ ψ : classicalPropLang.Term Var) : classicalPropLang.Term Var :=
   Functions.apply₂ ClassicalPropFunc.orSym φ ψ
+
 /-- Definitional equality for `classicalOr`. -/
 theorem classicalOr_def (φ ψ : classicalPropLang.Term Var) :
     classicalOr φ ψ = Functions.apply₂ ClassicalPropFunc.orSym φ ψ := rfl
+
 /-- Substitution commutes with `classicalOr`. -/
 @[simp, grind =] theorem subst_classicalOr (φ ψ : classicalPropLang.Term Var)
     (s : Var → classicalPropLang.Term Var') :
@@ -1212,9 +1298,11 @@ theorem classicalOr_def (φ ψ : classicalPropLang.Term Var) :
 /-- Syntactic negation `¬φ` in `classicalPropLang`. -/
 def classicalNeg (φ : classicalPropLang.Term Var) : classicalPropLang.Term Var :=
   Functions.apply₁ ClassicalPropFunc.negSym φ
+
 /-- Definitional equality for `classicalNeg`. -/
 theorem classicalNeg_def (φ : classicalPropLang.Term Var) :
     classicalNeg φ = Functions.apply₁ ClassicalPropFunc.negSym φ := rfl
+
 /-- Substitution commutes with `classicalNeg`. -/
 @[simp, grind =] theorem subst_classicalNeg (φ : classicalPropLang.Term Var)
     (s : Var → classicalPropLang.Term Var') :
@@ -1224,9 +1312,11 @@ theorem classicalNeg_def (φ : classicalPropLang.Term Var) :
 /-- Material implication `φ → ψ := ¬φ ∨ ψ` in `classicalPropLang`. -/
 def classicalImp (φ ψ : classicalPropLang.Term Var) : classicalPropLang.Term Var :=
   classicalOr (classicalNeg φ) ψ
+
 /-- Definitional equality for `classicalImp`. -/
 theorem classicalImp_def (φ ψ : classicalPropLang.Term Var) :
     classicalImp φ ψ = classicalOr (classicalNeg φ) ψ := rfl
+
 /-- Substitution commutes with `classicalImp`. -/
 @[simp, grind =] theorem subst_classicalImp (φ ψ : classicalPropLang.Term Var)
     (s : Var → classicalPropLang.Term Var') :
@@ -1248,16 +1338,19 @@ instance instStructureBoolClassicalPropLang : classicalPropLang.Structure Bool w
     (φ ψ : classicalPropLang.Term Var) (v : Var → Bool) :
     (classicalAnd φ ψ).realize v = (φ.realize v && ψ.realize v) := by
   rw [classicalAnd_def, Term.realize_functions_apply₂]; rfl
+
 /-- Boolean realization of `classicalOr` is `||`. -/
 @[simp, grind =] theorem realize_bool_classicalOr {Var : Type uV}
     (φ ψ : classicalPropLang.Term Var) (v : Var → Bool) :
     (classicalOr φ ψ).realize v = (φ.realize v || ψ.realize v) := by
   rw [classicalOr_def, Term.realize_functions_apply₂]; rfl
+
 /-- Boolean realization of `classicalNeg` is `!`. -/
 @[simp, grind =] theorem realize_bool_classicalNeg {Var : Type uV}
     (φ : classicalPropLang.Term Var) (v : Var → Bool) :
     (classicalNeg φ).realize v = !(φ.realize v) := by
   rw [classicalNeg_def, Term.realize_functions_apply₁]; rfl
+
 /-- Boolean realization of `classicalImp` is `(!· || ·)`. -/
 @[simp, grind =] theorem realize_bool_classicalImp {Var : Type uV}
     (φ ψ : classicalPropLang.Term Var) (v : Var → Bool) :
@@ -1267,10 +1360,13 @@ instance instStructureBoolClassicalPropLang : classicalPropLang.Structure Bool w
 /-- The two-element classical Boolean matrix `⟨Bool, {true}⟩` over `classicalPropLang`. -/
 def boolClassicalMatrix : classicalPropLang.LogicalMatrix.{0, 0, 0} :=
   LogicalMatrix.of classicalPropLang Bool {true}
+
 /-- Definitional equality for `boolClassicalMatrix`. -/
 theorem boolClassicalMatrix_def :
     boolClassicalMatrix = LogicalMatrix.of classicalPropLang Bool {true} := rfl
+
 @[simp] theorem coe_boolClassicalMatrix : (boolClassicalMatrix : Type) = Bool := rfl
+
 @[simp, grind =] theorem designated_boolClassicalMatrix :
     boolClassicalMatrix.designated = {true} := rfl
 

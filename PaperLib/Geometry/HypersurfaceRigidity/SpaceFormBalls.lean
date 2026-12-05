@@ -100,6 +100,7 @@ private def spatialLift {n : ℕ} (w : Euc[n]) : Euc[n + 1] :=
   WithLp.toLp 2 (Fin.cases (0 : ℝ) fun i : Fin n ↦ w i)
 
 @[simp] private lemma spatialLift_zero {n : ℕ} (w : Euc[n]) : spatialLift w 0 = 0 := rfl
+
 @[simp] private lemma spatialLift_succ {n : ℕ} (w : Euc[n]) (i : Fin n) :
     spatialLift w i.succ = w i := rfl
 

@@ -325,14 +325,19 @@ theorem continuous [IsTopologicalGroup G] (f : PairSpace G p e) : Continuous (f 
 
 /-- Zero element of `PairSpace G p e`. -/
 instance instZero : Zero (PairSpace G p e) := ⟨⟨0⟩⟩
+
 /-- Addition on `PairSpace G p e`. -/
 instance instAdd : Add (PairSpace G p e) := ⟨fun f g ↦ ⟨f.toElementary + g.toElementary⟩⟩
+
 /-- Negation on `PairSpace G p e`. -/
 instance instNeg : Neg (PairSpace G p e) := ⟨fun f ↦ ⟨-f.toElementary⟩⟩
+
 /-- Subtraction on `PairSpace G p e`. -/
 instance instSub : Sub (PairSpace G p e) := ⟨fun f g ↦ ⟨f.toElementary - g.toElementary⟩⟩
+
 /-- Natural scalar multiplication on `PairSpace G p e`. -/
 instance instNSMul : SMul ℕ (PairSpace G p e) := ⟨fun n f ↦ ⟨n • f.toElementary⟩⟩
+
 /-- Integer scalar multiplication on `PairSpace G p e`. -/
 instance instZSMul : SMul ℤ (PairSpace G p e) := ⟨fun n f ↦ ⟨n • f.toElementary⟩⟩
 
@@ -946,13 +951,18 @@ instance instCommGroup : CommGroup DiscreteIntSum where
     rfl)
 
 instance instTopologicalSpace : TopologicalSpace DiscreteIntSum := ⊥
+
 instance instDiscreteTopology : DiscreteTopology DiscreteIntSum := ⟨rfl⟩
+
 instance instIsTopologicalGroup : IsTopologicalGroup DiscreteIntSum where
 
 @[simp] theorem toFinsupp_one : (1 : DiscreteIntSum).toFinsupp = 0 := rfl
+
 @[simp] theorem toFinsupp_mul (a b : DiscreteIntSum) :
     (a * b).toFinsupp = a.toFinsupp + b.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_inv (a : DiscreteIntSum) : a⁻¹.toFinsupp = -a.toFinsupp := rfl
+
 @[simp] theorem toFinsupp_zpow (a : DiscreteIntSum) (n : ℤ) :
     (a ^ n).toFinsupp = n • a.toFinsupp := rfl
 

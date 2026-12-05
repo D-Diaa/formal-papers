@@ -151,19 +151,25 @@ lemma size_def (φ : BiIntFormula V) :
 
 /-- Atomic variables have syntactic size `1`. -/
 @[simp, grind =] lemma size_var (v : V) : (var v).size = 1 := rfl
+
 /-- Verum `top` has syntactic size `1`. -/
 @[simp, grind =] lemma size_top : (top : BiIntFormula V).size = 1 := rfl
+
 /-- Falsum `bot` has syntactic size `1`. -/
 @[simp, grind =] lemma size_bot : (bot : BiIntFormula V).size = 1 := rfl
+
 /-- Syntactic size of a conjunction `φ.and ψ`. -/
 @[simp, grind =] lemma size_and (φ ψ : BiIntFormula V) :
     (φ.and ψ).size = φ.size + ψ.size + 1 := rfl
+
 /-- Syntactic size of a disjunction `φ.or ψ`. -/
 @[simp, grind =] lemma size_or (φ ψ : BiIntFormula V) :
     (φ.or ψ).size = φ.size + ψ.size + 1 := rfl
+
 /-- Syntactic size of an implication `φ.imp ψ`. -/
 @[simp, grind =] lemma size_imp (φ ψ : BiIntFormula V) :
     (φ.imp ψ).size = φ.size + ψ.size + 1 := rfl
+
 /-- Syntactic size of an exclusion `φ.excl ψ`. -/
 @[simp, grind =] lemma size_excl (φ ψ : BiIntFormula V) :
     (φ.excl ψ).size = φ.size + ψ.size + 1 := rfl
@@ -190,28 +196,37 @@ lemma varSet_def (φ : BiIntFormula V) :
 
 /-- Variable set of an atomic variable `var v` is `{v}`. -/
 @[simp, grind =] lemma varSet_var (v : V) : (var v).varSet = {v} := rfl
+
 /-- Variable set of verum `top` is empty. -/
 @[simp, grind =] lemma varSet_top : (top : BiIntFormula V).varSet = ∅ := rfl
+
 /-- Variable set of falsum `bot` is empty. -/
 @[simp, grind =] lemma varSet_bot : (bot : BiIntFormula V).varSet = ∅ := rfl
+
 /-- Variable set of a conjunction `φ.and ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] lemma varSet_and (φ ψ : BiIntFormula V) :
     (φ.and ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of a disjunction `φ.or ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] lemma varSet_or (φ ψ : BiIntFormula V) :
     (φ.or ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of an implication `φ.imp ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] lemma varSet_imp (φ ψ : BiIntFormula V) :
     (φ.imp ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of an exclusion `φ.excl ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] lemma varSet_excl (φ ψ : BiIntFormula V) :
     (φ.excl ψ).varSet = φ.varSet ∪ ψ.varSet := rfl
+
 /-- Variable set of `φ.neg` coincides with `φ.varSet`. -/
 @[simp, grind =] lemma varSet_neg (φ : BiIntFormula V) : φ.neg.varSet = φ.varSet := by
   simp [neg_def]
+
 /-- Variable set of `φ.coNeg` coincides with `φ.varSet`. -/
 @[simp, grind =] lemma varSet_coNeg (φ : BiIntFormula V) : φ.coNeg.varSet = φ.varSet := by
   simp [coNeg_def]
+
 /-- Variable set of `φ.biimp ψ` is `φ.varSet ∪ ψ.varSet`. -/
 @[simp, grind =] lemma varSet_biimp (φ ψ : BiIntFormula V) :
     (φ.biimp ψ).varSet = φ.varSet ∪ ψ.varSet := by
@@ -232,8 +247,10 @@ lemma conjList_def (l : List (BiIntFormula V)) :
 
 /-- Empty list conjunction `conjList []` equals `top`. -/
 @[simp, grind =] lemma conjList_nil : conjList ([] : List (BiIntFormula V)) = .top := rfl
+
 /-- Singleton list conjunction `conjList [φ]` equals `φ`. -/
 @[simp, grind =] lemma conjList_singleton (φ : BiIntFormula V) : conjList [φ] = φ := rfl
+
 /-- Multi-element list conjunction `conjList (φ :: ψ :: rest)`. -/
 @[simp, grind =] lemma conjList_cons_cons (φ ψ : BiIntFormula V) (rest : List (BiIntFormula V)) :
     conjList (φ :: ψ :: rest) = φ.and (conjList (ψ :: rest)) := rfl
@@ -258,8 +275,10 @@ lemma disjList_def (l : List (BiIntFormula V)) :
 
 /-- Empty list disjunction `disjList []` equals `bot`. -/
 @[simp, grind =] lemma disjList_nil : disjList ([] : List (BiIntFormula V)) = .bot := rfl
+
 /-- Singleton list disjunction `disjList [φ]` equals `φ`. -/
 @[simp, grind =] lemma disjList_singleton (φ : BiIntFormula V) : disjList [φ] = φ := rfl
+
 /-- Multi-element list disjunction `disjList (φ :: ψ :: rest)`. -/
 @[simp, grind =] lemma disjList_cons_cons (φ ψ : BiIntFormula V) (rest : List (BiIntFormula V)) :
     disjList (φ :: ψ :: rest) = φ.or (disjList (ψ :: rest)) := rfl
@@ -336,8 +355,10 @@ namespace BiIntRelAtom
 
 /-- Source projection of a constructed relational atom `mk x y`. -/
 @[simp] lemma mk_src {L : Type w} (x y : L) : (BiIntRelAtom.mk x y).src = x := rfl
+
 /-- Target projection of a constructed relational atom `mk x y`. -/
 @[simp] lemma mk_dst {L : Type w} (x y : L) : (BiIntRelAtom.mk x y).dst = y := rfl
+
 /-- Eta expansion for `BiIntRelAtom`. -/
 @[simp] lemma eta {L : Type w} (a : BiIntRelAtom L) : BiIntRelAtom.mk a.src a.dst = a := rfl
 
@@ -358,9 +379,11 @@ namespace LabelledBiIntFormula
 /-- Label projection of a constructed labelled formula `mk x φ`. -/
 @[simp] lemma mk_label {L : Type w} {V : Type u} (x : L) (φ : BiIntFormula V) :
     (LabelledBiIntFormula.mk x φ).label = x := rfl
+
 /-- Formula projection of a constructed labelled formula `mk x φ`. -/
 @[simp] lemma mk_formula {L : Type w} {V : Type u} (x : L) (φ : BiIntFormula V) :
     (LabelledBiIntFormula.mk x φ).formula = φ := rfl
+
 /-- Eta expansion for `LabelledBiIntFormula`. -/
 @[simp] lemma eta {L : Type w} {V : Type u} (lf : LabelledBiIntFormula L V) :
     LabelledBiIntFormula.mk lf.label lf.formula = lf := rfl

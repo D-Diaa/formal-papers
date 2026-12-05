@@ -57,25 +57,35 @@ namespace Language
 section Delimiter
 /-- Language over `Option α` of words containing the delimiter `none` exactly once. -/
 def singleNoneLanguage (α : Type*) : Language (Option α) := {w | w.countP Option.isNone = 1}
+
 theorem singleNoneLanguage_def (α : Type*) :
     singleNoneLanguage α = {w | w.countP Option.isNone = 1} := rfl
+
 @[simp, grind =] theorem mem_singleNoneLanguage_iff_countP {α : Type*} {w : List (Option α)} :
     w ∈ singleNoneLanguage α ↔ w.countP Option.isNone = 1 := Iff.rfl
+
 /-- Language over `Option α` of words not containing `none` exactly once. -/
 def notSingleNoneLanguage (α : Type*) : Language (Option α) := {w | w.countP Option.isNone ≠ 1}
+
 theorem notSingleNoneLanguage_def (α : Type*) :
     notSingleNoneLanguage α = {w | w.countP Option.isNone ≠ 1} := rfl
+
 @[simp, grind =] theorem mem_notSingleNoneLanguage_iff {α : Type*} {w : List (Option α)} :
     w ∈ notSingleNoneLanguage α ↔ w.countP Option.isNone ≠ 1 := Iff.rfl
+
 @[simp, grind =] theorem compl_singleNoneLanguage (α : Type*) :
     (singleNoneLanguage α)ᶜ = notSingleNoneLanguage α := rfl
+
 /-- Language over `Option α` of words ending in a single trailing `none` delimiter. -/
 def endNoneLanguage (α : Type*) : Language (Option α) :=
   {w | ∃ u : List α, w = u.map some ++ [none]}
+
 theorem endNoneLanguage_def (α : Type*) :
     endNoneLanguage α = {w | ∃ u : List α, w = u.map some ++ [none]} := rfl
+
 @[simp, grind =] theorem mem_endNoneLanguage_iff {α : Type*} {w : List (Option α)} :
     w ∈ endNoneLanguage α ↔ ∃ u : List α, w = u.map some ++ [none] := Iff.rfl
+
 /-- Uniqueness of the single-delimiter decomposition `u.map some ++ [none] ++ v.map some`. -/
 theorem append_none_append_inj {α : Type*} {u₁ u₂ v₁ v₂ : List α} :
     u₁.map some ++ [none] ++ v₁.map some = u₂.map some ++ [none] ++ v₂.map some ↔
@@ -193,21 +203,26 @@ variable {M : Type*} [Monoid M] {A : Type*} (gen : A → M)
 def wordProblem : Language (Option A) :=
   {w | ∃ u v : List A, FreeMonoid.lift gen (.ofList u) = FreeMonoid.lift gen (.ofList v) ∧
     w = u.map some ++ [none] ++ (v.map some).reverse}
+
 theorem wordProblem_def : wordProblem gen = {w | ∃ u v : List A,
     FreeMonoid.lift gen (.ofList u) = FreeMonoid.lift gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (v.map some).reverse} := rfl
+
 @[simp, grind =] theorem mem_wordProblem_iff {w : List (Option A)} :
     w ∈ wordProblem gen ↔ ∃ u v : List A,
       FreeMonoid.lift gen (.ofList u) = FreeMonoid.lift gen (.ofList v) ∧
         w = u.map some ++ [none] ++ (v.map some).reverse := Iff.rfl
+
 /-- Reversal-form **monoid co-word problem** of `(M, A)`: `{u # vʳᵉᵛ | lift gen u ≠ lift gen v}`.
 -/
 def coWordProblemRev : Language (Option A) :=
   {w | ∃ u v : List A, FreeMonoid.lift gen (.ofList u) ≠ FreeMonoid.lift gen (.ofList v) ∧
     w = u.map some ++ [none] ++ (v.map some).reverse}
+
 theorem coWordProblemRev_def : coWordProblemRev gen = {w | ∃ u v : List A,
     FreeMonoid.lift gen (.ofList u) ≠ FreeMonoid.lift gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (v.map some).reverse} := rfl
+
 @[simp, grind =] theorem mem_coWordProblemRev_iff {w : List (Option A)} :
     w ∈ coWordProblemRev gen ↔ ∃ u v : List A,
       FreeMonoid.lift gen (.ofList u) ≠ FreeMonoid.lift gen (.ofList v) ∧
@@ -218,9 +233,11 @@ generating alphabet `A : Type` whose reversal-form word problem is co-context-fr
 def IsCoContextFreeMonoid (M : Type*) [Monoid M] : Prop :=
   ∃ (A : Type) (_ : Finite A) (gen : A → M),
     Function.Surjective (FreeMonoid.lift gen) ∧ (wordProblem gen).IsCoContextFree
+
 theorem isCoContextFreeMonoid_def (M : Type*) [Monoid M] :
     IsCoContextFreeMonoid M = ∃ (A : Type) (_ : Finite A) (gen : A → M),
       Function.Surjective (FreeMonoid.lift gen) ∧ (wordProblem gen).IsCoContextFree := rfl
+
 @[simp, grind =] theorem isCoContextFreeMonoid_iff {M : Type*} [Monoid M] :
     IsCoContextFreeMonoid M ↔ ∃ (A : Type) (_ : Finite A) (gen : A → M),
       Function.Surjective (FreeMonoid.lift gen) ∧ (wordProblem gen).IsCoContextFree := Iff.rfl
@@ -305,9 +322,11 @@ private lemma lift_flatMap_eq {M A B : Type*} [Monoid M] {genA : A → M} {genB 
   | cons b _ ih =>
     rw [List.flatMap_cons, FreeMonoid.ofList_append, map_mul, hφ b, ih, FreeMonoid.ofList_cons,
       map_mul, FreeMonoid.lift_eval_of]
+
 private lemma reverse_flatMap_eq {A B : Type*} (φ : B → List A) (v : List B) :
     v.reverse.flatMap (fun b ↦ (φ b).reverse) = (v.flatMap φ).reverse := by
   induction v with | nil => simp | cons _ _ ih => simp [List.flatMap_append, ih]
+
 private lemma countP_isNone_flatMap_opt {α β : Type*} (g : α → List β) (w : List (Option α)) :
     (w.flatMap (Option.elim' [none] fun a ↦ (g a).map some)).countP Option.isNone =
       w.countP Option.isNone := by
@@ -495,12 +514,17 @@ variable {M : Type*} [InverseMonoid M] {X : Type*} (gen : X → M)
 /-- Signed generator map `X × Bool → M` sending `(x, true) ↦ gen x` and `(x, false) ↦ star (gen x)`.
 -/
 def signedGen : X × Bool → M := fun p ↦ cond p.2 (gen p.1) (star (gen p.1))
+
 theorem signedGen_def (p : X × Bool) :
     signedGen gen p = cond p.2 (gen p.1) (star (gen p.1)) := rfl
+
 @[simp, grind =] theorem signedGen_true (x : X) : signedGen gen (x, true) = gen x := rfl
+
 @[simp, grind =] theorem signedGen_false (x : X) : signedGen gen (x, false) = star (gen x) := rfl
+
 @[simp, grind =] theorem lift_signedGen (w : FreeMonoid (X × Bool)) :
     FreeMonoid.lift (signedGen gen) w = FreeInverseMonoid.evalSignedWord gen w := rfl
+
 /-- `FreeInverseMonoid.lift gen` is surjective iff `FreeMonoid.lift (signedGen gen)` is. -/
 theorem surjective_lift_iff_surjective_signedGen :
     Function.Surjective (FreeInverseMonoid.lift gen) ↔
@@ -510,29 +534,35 @@ theorem surjective_lift_iff_surjective_signedGen :
     ext ⟨x, b⟩; cases b <;> simp
   rw [hcomp, MonoidHom.coe_comp]
   exact ⟨fun h ↦ h.comp FreeInverseMonoid.surjective_mk, fun h ↦ h.of_comp⟩
+
 /-- The symmetric inverse-form **inverse-monoid word problem** of `(M, X±)`. -/
 def symmWordProblem : Language (Option (X × Bool)) :=
   {w | ∃ u v : List (X × Bool), FreeInverseMonoid.evalSignedWord gen (.ofList u) =
     FreeInverseMonoid.evalSignedWord gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some}
+
 theorem symmWordProblem_def : symmWordProblem gen = {w | ∃ u v : List (X × Bool),
     FreeInverseMonoid.evalSignedWord gen (.ofList u) =
       FreeInverseMonoid.evalSignedWord gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some} := rfl
+
 @[simp, grind =] theorem mem_symmWordProblem_iff {w : List (Option (X × Bool))} :
     w ∈ symmWordProblem gen ↔ ∃ u v : List (X × Bool),
       FreeInverseMonoid.evalSignedWord gen (.ofList u) =
         FreeInverseMonoid.evalSignedWord gen (.ofList v) ∧
         w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some := Iff.rfl
+
 /-- The symmetric **inverse-monoid co-word problem** of `(M, X±)`. -/
 def coWordProblem : Language (Option (X × Bool)) :=
   {w | ∃ u v : List (X × Bool), FreeInverseMonoid.evalSignedWord gen (.ofList u) ≠
     FreeInverseMonoid.evalSignedWord gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some}
+
 theorem coWordProblem_def : coWordProblem gen = {w | ∃ u v : List (X × Bool),
     FreeInverseMonoid.evalSignedWord gen (.ofList u) ≠
       FreeInverseMonoid.evalSignedWord gen (.ofList v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some} := rfl
+
 @[simp, grind =] theorem mem_coWordProblem_iff {w : List (Option (X × Bool))} :
     w ∈ coWordProblem gen ↔ ∃ u v : List (X × Bool),
       FreeInverseMonoid.evalSignedWord gen (.ofList u) ≠
@@ -543,12 +573,14 @@ section Equivalences
 variable {M : Type*} [InverseMonoid M] {X : Type*} (gen : X → M)
 private lemma flipSign_involutive : Function.Involutive (fun p : X × Bool ↦ (p.1, !p.2)) := by
   rintro ⟨_, b⟩; cases b <;> rfl
+
 private lemma mapAfterFirstNone_flipSign_append (u v : List (X × Bool)) :
     List.mapAfterFirstNone (fun p : X × Bool ↦ (p.1, !p.2))
         (u.map some ++ [none] ++ (v.map some).reverse) =
       u.map some ++ [none] ++ (FreeGroup.invRev v).map some := by
   rw [List.append_assoc, List.singleton_append, List.mapAfterFirstNone_map_some_append_none_append]
   simp [FreeGroup.invRev, List.map_reverse, Function.comp_def]
+
 private lemma mapAfterFirstNone_flipSign_image_aux (P : List (X × Bool) → List (X × Bool) → Prop) :
     List.mapAfterFirstNone (fun p : X × Bool ↦ (p.1, !p.2)) ''
         {w | ∃ u v : List (X × Bool), P u v ∧ w = u.map some ++ [none] ++ (v.map some).reverse} =
@@ -712,40 +744,53 @@ variable {G : Type*} [Group G] {X : Type*} (gen : X → G)
 
 /-- Single-word **group word problem** of `(G, X±)`: `{w | FreeGroup.lift gen (mk w) = 1}`. -/
 def wordProblemOne : Language (X × Bool) := {w | FreeGroup.lift gen (FreeGroup.mk w) = 1}
+
 theorem wordProblemOne_def :
     wordProblemOne gen = {w | FreeGroup.lift gen (FreeGroup.mk w) = 1} := rfl
+
 @[simp, grind =] theorem mem_wordProblemOne_iff {w : List (X × Bool)} :
     w ∈ wordProblemOne gen ↔ FreeGroup.lift gen (FreeGroup.mk w) = 1 := Iff.rfl
+
 /-- Single-word **group co-word problem** of `(G, X±)`: `{w | FreeGroup.lift gen (mk w) ≠ 1}`. -/
 def coWordProblemOne : Language (X × Bool) := {w | FreeGroup.lift gen (FreeGroup.mk w) ≠ 1}
+
 theorem coWordProblemOne_def :
     coWordProblemOne gen = {w | FreeGroup.lift gen (FreeGroup.mk w) ≠ 1} := rfl
+
 @[simp, grind =] theorem mem_coWordProblemOne_iff {w : List (X × Bool)} :
     w ∈ coWordProblemOne gen ↔ FreeGroup.lift gen (FreeGroup.mk w) ≠ 1 := Iff.rfl
+
 @[simp, grind =] theorem compl_wordProblemOne : (wordProblemOne gen)ᶜ = coWordProblemOne gen :=
   rfl
+
 /-- `Group.wordProblemOne gen` is co-context-free iff `Group.coWordProblemOne gen` is context-free.
 -/
 theorem isCoContextFree_wordProblemOne_iff_isContextFree_coWordProblemOne :
     (wordProblemOne gen).IsCoContextFree ↔ (coWordProblemOne gen).IsContextFree := Iff.rfl
+
 /-- Two-word inverse-form **group word problem** of `(G, X±)`. -/
 def symmWordProblem : Language (Option (X × Bool)) :=
   {w | ∃ u v : List (X × Bool), FreeGroup.lift gen (FreeGroup.mk u) = FreeGroup.lift gen
     (FreeGroup.mk v) ∧ w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some}
+
 theorem symmWordProblem_def : symmWordProblem gen = {w | ∃ u v : List (X × Bool),
     FreeGroup.lift gen (FreeGroup.mk u) = FreeGroup.lift gen (FreeGroup.mk v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some} := rfl
+
 @[simp, grind =] theorem mem_symmWordProblem_iff {w : List (Option (X × Bool))} :
     w ∈ symmWordProblem gen ↔ ∃ u v : List (X × Bool),
       FreeGroup.lift gen (FreeGroup.mk u) = FreeGroup.lift gen (FreeGroup.mk v) ∧
         w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some := Iff.rfl
+
 /-- Two-word **group co-word problem** of `(G, X±)`. -/
 def coWordProblem : Language (Option (X × Bool)) :=
   {w | ∃ u v : List (X × Bool), FreeGroup.lift gen (FreeGroup.mk u) ≠ FreeGroup.lift gen
     (FreeGroup.mk v) ∧ w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some}
+
 theorem coWordProblem_def : coWordProblem gen = {w | ∃ u v : List (X × Bool),
     FreeGroup.lift gen (FreeGroup.mk u) ≠ FreeGroup.lift gen (FreeGroup.mk v) ∧
       w = u.map some ++ [none] ++ (FreeGroup.invRev v).map some} := rfl
+
 @[simp, grind =] theorem mem_coWordProblem_iff {w : List (Option (X × Bool))} :
     w ∈ coWordProblem gen ↔ ∃ u v : List (X × Bool),
       FreeGroup.lift gen (FreeGroup.mk u) ≠ FreeGroup.lift gen (FreeGroup.mk v) ∧
@@ -756,9 +801,11 @@ alphabet `X : Type` whose single-word co-word problem is context-free. -/
 def IsCoContextFreeGroup (G : Type*) [Group G] : Prop :=
   ∃ (X : Type) (_ : Finite X) (gen : X → G),
     Function.Surjective (FreeGroup.lift gen) ∧ (coWordProblemOne gen).IsContextFree
+
 theorem isCoContextFreeGroup_def (G : Type*) [Group G] :
     IsCoContextFreeGroup G = ∃ (X : Type) (_ : Finite X) (gen : X → G),
       Function.Surjective (FreeGroup.lift gen) ∧ (coWordProblemOne gen).IsContextFree := rfl
+
 @[simp, grind =] theorem isCoContextFreeGroup_iff {G : Type*} [Group G] :
     IsCoContextFreeGroup G ↔ ∃ (X : Type) (_ : Finite X) (gen : X → G),
       Function.Surjective (FreeGroup.lift gen) ∧ (coWordProblemOne gen).IsContextFree := Iff.rfl
@@ -770,18 +817,21 @@ private lemma evalSignedWord_ofGroup_eq_lift {G X : Type*} [Group G] (gen : X �
   let _ : InverseSemigroup G := InverseSemigroup.ofGroup G
   change FreeMonoid.lift (fun p : X × Bool ↦ cond p.2 (gen p.1) (gen p.1)⁻¹) (.ofList w) = _
   rw [FreeMonoid.lift_ofList, FreeGroup.lift_mk]
+
 private lemma symmWordProblem_eq_inverseMonoid {G X : Type*} [Group G] (gen : X → G) :
     let _ : InverseSemigroup G := InverseSemigroup.ofGroup G
     let _ : InverseMonoid G := {}
     symmWordProblem gen = InverseMonoid.symmWordProblem gen := by
   let _ : InverseSemigroup G := InverseSemigroup.ofGroup G; let _ : InverseMonoid G := {}
   ext w; simp [evalSignedWord_ofGroup_eq_lift]
+
 private lemma coWordProblem_eq_inverseMonoid {G X : Type*} [Group G] (gen : X → G) :
     let _ : InverseSemigroup G := InverseSemigroup.ofGroup G
     let _ : InverseMonoid G := {}
     coWordProblem gen = InverseMonoid.coWordProblem gen := by
   let _ : InverseSemigroup G := InverseSemigroup.ofGroup G; let _ : InverseMonoid G := {}
   ext w; simp [evalSignedWord_ofGroup_eq_lift]
+
 private lemma surjective_freeInverseMonoid_lift_ofGroup {G X : Type*} [Group G] (gen : X → G) :
     let _ : InverseSemigroup G := InverseSemigroup.ofGroup G
     let _ : InverseMonoid G := {}
@@ -950,23 +1000,28 @@ private lemma f2_app {α β : Type*} {R : α → β → Prop} {xs₁ xs₂ : Lis
         obtain ⟨ys₁, ys₂, rfl, h₁, h₂⟩ := ih.mp hr; exact ⟨y :: ys₁, ys₂, rfl, .cons hxy h₁, h₂⟩
     · subst heq; cases h₁ with
       | @cons _ _ _ _ hxy hr => exact .cons hxy (ih.mpr ⟨_, _, rfl, hr, h₂⟩)
+
 private lemma f2_one {α β : Type*} {R : α → β → Prop} {x : α} {ys : List β}
     (h : List.Forall₂ R [x] ys) : ∃ y, ys = [y] ∧ R x y := by
   cases h with | @cons _ y _ _ h₁ h₀ => cases h₀; exact ⟨y, rfl, h₁⟩
+
 private lemma f2_two {α β : Type*} {R : α → β → Prop} {x₁ x₂ : α} {ys : List β}
     (h : List.Forall₂ R [x₁, x₂] ys) : ∃ y₁ y₂, ys = [y₁, y₂] ∧ R x₁ y₁ ∧ R x₂ y₂ := by
   cases h with
   | @cons _ y₁ _ _ h₁ hr => obtain ⟨y₂, rfl, h₂⟩ := f2_one hr; exact ⟨y₁, y₂, rfl, h₁, h₂⟩
+
 private lemma f2_three {α β : Type*} {R : α → β → Prop} {x₁ x₂ x₃ : α} {ys : List β}
     (h : List.Forall₂ R [x₁, x₂, x₃] ys) :
     ∃ y₁ y₂ y₃, ys = [y₁, y₂, y₃] ∧ R x₁ y₁ ∧ R x₂ y₂ ∧ R x₃ y₃ := by
   cases h with
   | @cons _ y₁ _ _ h₁ hr =>
     obtain ⟨y₂, y₃, rfl, h₂, h₃⟩ := f2_two hr; exact ⟨y₁, y₂, y₃, rfl, h₁, h₂, h₃⟩
+
 @[reducible]
 private def SymMatch {T N : Type*} (P : N → List T → Prop) : Symbol T N → List T → Prop
   | .terminal a, part => part = [a]
   | .nonterminal B, part => P B part
+
 private lemma derives_nt_ind {T : Type*} {g : ContextFreeGrammar T} {P : g.NT → List T → Prop}
     (hstep : ∀ r ∈ g.rules, ∀ ps : List (List T),
       List.Forall₂ (SymMatch P) r.output ps → P r.input ps.flatten)
@@ -986,11 +1041,13 @@ private lemma derives_nt_ind {T : Type*} {g : ContextFreeGrammar T} {P : g.NT �
     refine ⟨ps₁ ++ [ps₂.flatten] ++ ps₃, ?_, by simp [List.flatten_append, List.append_assoc]⟩
     rw [List.append_assoc]
     exact f2_app.mpr ⟨ps₁, [ps₂.flatten] ++ ps₃, rfl, h₁, .cons (hstep r hr ps₂ h₂) h₃⟩
+
 private lemma derives_rule_output {T : Type*} (g : ContextFreeGrammar T) {A : g.NT}
     {out : List (Symbol T g.NT)} (hr : ⟨A, out⟩ ∈ g.rules) {w : List T}
     (h : g.Derives out (w.map Symbol.terminal)) :
     g.Derives [.nonterminal A] (w.map Symbol.terminal) :=
   ContextFreeGrammar.Produces.trans_derives ⟨⟨A, out⟩, hr, ContextFreeRule.Rewrites.input_output⟩ h
+
 private lemma right_split_of_toWord_ne_nil {X : Type*} {w : List (X × Bool)}
     (hw : FreeGroup.mk w ≠ 1) :
     ∃ (u : List (X × Bool)) (c : X × Bool) (e : List (X × Bool)),
@@ -1042,6 +1099,7 @@ private lemma right_split_of_toWord_ne_nil {X : Type*} {w : List (X × Bool)}
       rw [← FreeGroup.mul_mk, ← FreeGroup.mul_mk,
         ← FreeGroup.mk_toWord (x := FreeGroup.mk (w.take j)), FreeGroup.mul_mk, ← ht] at hmk
       exact mul_left_cancel (a := FreeGroup.mk r) (by simpa [FreeGroup.mul_mk] using hmk)
+
 private lemma left_split_of_isReduced {X : Type*} {w : List (X × Bool)} {a : X × Bool}
     {rs : List (X × Bool)} (hred : FreeGroup.IsReduced (a :: rs))
     (hm : FreeGroup.mk w = FreeGroup.mk (a :: rs)) :
@@ -1071,6 +1129,7 @@ private lemma left_split_of_isReduced {X : Type*} {w : List (X × Bool)} {a : X 
   refine ⟨FreeGroup.invRev e₀', FreeGroup.invRev u₀, hw_eq, ?_, ?_⟩
   · rw [← FreeGroup.inv_mk, he₀', inv_one]
   · simp only [← FreeGroup.inv_mk, FreeGroup.mk_toWord]
+
 private lemma mk_eq_one_split {X : Type*} {w : List (X × Bool)} (hneq : w ≠ [])
     (hm : FreeGroup.mk w = 1) :
     (∃ u v : List (X × Bool), u.length < w.length ∧ v.length < w.length ∧
@@ -1123,6 +1182,7 @@ noncomputable def wordProblemOneCFG (X : Type*) [Finite X] : ContextFreeGrammar 
       ((List.finRange (Nat.card X)).flatMap fun i ↦ [true, false].map fun b ↦
         ⟨(), [.terminal ((Finite.equivFin X).symm i, b), .nonterminal (),
           .terminal ((Finite.equivFin X).symm i, !b)]⟩))
+
 private lemma derives_wordProblemOneCFG {X : Type*} {g : ContextFreeGrammar (X × Bool)}
     {E : g.NT} (hNil : ⟨E, []⟩ ∈ g.rules)
     (hMul : ⟨E, [.nonterminal E, .nonterminal E]⟩ ∈ g.rules)

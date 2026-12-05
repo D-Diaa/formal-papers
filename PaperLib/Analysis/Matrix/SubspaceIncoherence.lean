@@ -32,9 +32,10 @@ orthogonal-invariant theory of subspace incoherence:
    ($\|U_{i,\cdot}\|_2^2 = (U U^{\mathsf{T}})_{ii}$), total leverage conservation
    `Matrix.IsOrthonormalCols.sum_rowL2Norm_sq` ($\sum_i \|U_{i,\cdot}\|_2^2 = |r|$), the
    incoherence parameter `Matrix.subspaceIncoherence`
-   ($\mu(U) = \frac{|m|}{|r|} \|U\|_{2,\infty}^2$), orthogonal right-invariance, the sharp sandwich
-   $1 \le \mu(U) \le |m| / |r|$, and extremal attainment at both endpoints (`coordBasisMatrix` and
-   `constUnitColMatrix`).
+   ($\mu(U) = \frac{|m|}{|r|} \|U\|_{2,\infty}^2$), orthogonal right-invariance
+   `Matrix.subspaceIncoherence_mul_orthogonal`, the sharp sandwich $1 \le \mu(U) \le |m| / |r|$
+   (with the lower bound requiring `Nonempty r`), and extremal attainment at both endpoints
+   (`coordBasisMatrix` for $1 \le r \le n$ and `constUnitColMatrix` for $r = 1$, $n > 0$).
 
 ## Main declarations
 

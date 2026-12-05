@@ -102,20 +102,31 @@ namespace IsSmoothCutoff
 variable {KΓ : ℝ} {Γ : ℝ → ℝ}
 
 theorem nonneg (h : IsSmoothCutoff KΓ Γ) : 0 ≤ KΓ := h.1
+
 theorem contDiff (h : IsSmoothCutoff KΓ Γ) : ContDiff ℝ 1 Γ := h.2.1
+
 theorem differentiable (h : IsSmoothCutoff KΓ Γ) : Differentiable ℝ Γ :=
   h.contDiff.differentiable one_ne_zero
+
 theorem continuous (h : IsSmoothCutoff KΓ Γ) : Continuous Γ := h.contDiff.continuous
+
 theorem continuous_deriv (h : IsSmoothCutoff KΓ Γ) : Continuous (deriv Γ) :=
   (contDiff_one_iff_deriv.1 h.contDiff).2
+
 theorem hasDerivAt (h : IsSmoothCutoff KΓ Γ) (t : ℝ) : HasDerivAt Γ (deriv Γ t) t :=
   (h.differentiable t).hasDerivAt
+
 theorem eq_zero_of_le (h : IsSmoothCutoff KΓ Γ) {t : ℝ} (ht : t ≤ 1 / 4) : Γ t = 0 := h.2.2.1 t ht
+
 theorem eq_one_of_ge (h : IsSmoothCutoff KΓ Γ) {t : ℝ} (ht : 1 / 2 ≤ t) : Γ t = 1 := h.2.2.2.1 t ht
+
 theorem deriv_nonneg (h : IsSmoothCutoff KΓ Γ) (t : ℝ) : 0 ≤ deriv Γ t := (h.2.2.2.2 t).1
+
 theorem deriv_le (h : IsSmoothCutoff KΓ Γ) (t : ℝ) : deriv Γ t ≤ KΓ := (h.2.2.2.2 t).2
+
 theorem abs_deriv_le (h : IsSmoothCutoff KΓ Γ) (t : ℝ) : |deriv Γ t| ≤ KΓ := by
   rw [abs_of_nonneg (h.deriv_nonneg t)]; exact h.deriv_le t
+
 theorem monotone (h : IsSmoothCutoff KΓ Γ) : Monotone Γ :=
   monotone_of_deriv_nonneg h.differentiable h.deriv_nonneg
 
@@ -226,39 +237,52 @@ section IntegratedBump
 /-- Smooth bump kernel `Λ(t) = exp (-1 / (100 * (t - 1 / 4) * (1 / 2 - t)))` on `(1 / 4, 1 / 2)`
 and `0` outside, expressed globally via `expNegInvGlue`. -/
 def zeroChainBumpKernel (t : ℝ) : ℝ := expNegInvGlue (100 * (t - 1 / 4) * (1 / 2 - t))
+
 /-- Pointwise first derivative `Λ'(t)` of `Optimization.zeroChainBumpKernel`. -/
 def zeroChainBumpKernelDeriv (t : ℝ) : ℝ :=
   (75 - 200 * t) / (100 * (t - 1 / 4) * (1 / 2 - t)) ^ 2 * zeroChainBumpKernel t
+
 /-- Total mass `Z_Λ = ∫ τ in (1 / 4)..(1 / 2), Λ τ` of `Optimization.zeroChainBumpKernel`. -/
 def zeroChainBumpMass : ℝ := ∫ τ in (1 / 4 : ℝ)..(1 / 2 : ℝ), zeroChainBumpKernel τ
+
 /-- Integrated-bump cutoff `Γ_bump(t) = (∫ τ in (1 / 4)..t, Λ τ) / Z_Λ` on `[1 / 4, 1 / 2]`. -/
 def zeroChainGammaBump (t : ℝ) : ℝ :=
   (∫ τ in (1 / 4 : ℝ)..t, zeroChainBumpKernel τ) / zeroChainBumpMass
+
 /-- First derivative `Γ_bump'(t) = Λ(t) / Z_Λ` of `Optimization.zeroChainGammaBump`. -/
 def zeroChainGammaBumpDeriv (t : ℝ) : ℝ := zeroChainBumpKernel t / zeroChainBumpMass
+
 /-- Second derivative `Γ_bump''(t) = Λ'(t) / Z_Λ` of `Optimization.zeroChainGammaBump`. -/
 def zeroChainGammaBumpDeriv2 (t : ℝ) : ℝ := zeroChainBumpKernelDeriv t / zeroChainBumpMass
 
 theorem zeroChainBumpKernel_def (t : ℝ) :
     zeroChainBumpKernel t = expNegInvGlue (100 * (t - 1 / 4) * (1 / 2 - t)) := rfl
+
 theorem zeroChainBumpKernelDeriv_def (t : ℝ) :
     zeroChainBumpKernelDeriv t =
       (75 - 200 * t) / (100 * (t - 1 / 4) * (1 / 2 - t)) ^ 2 * zeroChainBumpKernel t := rfl
+
 theorem zeroChainBumpMass_def :
     zeroChainBumpMass = ∫ τ in (1 / 4 : ℝ)..(1 / 2 : ℝ), zeroChainBumpKernel τ := rfl
+
 theorem zeroChainGammaBump_def (t : ℝ) :
     zeroChainGammaBump t =
       (∫ τ in (1 / 4 : ℝ)..t, zeroChainBumpKernel τ) / zeroChainBumpMass := rfl
+
 theorem zeroChainGammaBumpDeriv_def (t : ℝ) :
     zeroChainGammaBumpDeriv t = zeroChainBumpKernel t / zeroChainBumpMass := rfl
+
 theorem zeroChainGammaBumpDeriv2_def (t : ℝ) :
     zeroChainGammaBumpDeriv2 t = zeroChainBumpKernelDeriv t / zeroChainBumpMass := rfl
 
 theorem zeroChainBumpKernel_eq_zero_of_le_quarter {t : ℝ} (ht : t ≤ 1 / 4) :
     zeroChainBumpKernel t = 0 := expNegInvGlue.zero_of_nonpos (by nlinarith)
+
 theorem zeroChainBumpKernel_eq_zero_of_half_le {t : ℝ} (ht : 1 / 2 ≤ t) :
     zeroChainBumpKernel t = 0 := expNegInvGlue.zero_of_nonpos (by nlinarith)
+
 theorem zeroChainBumpKernel_nonneg (t : ℝ) : 0 ≤ zeroChainBumpKernel t := expNegInvGlue.nonneg _
+
 theorem zeroChainBumpKernel_pos_of_mem_Ioo {t : ℝ} (ht : t ∈ Ioo (1 / 4 : ℝ) (1 / 2)) :
     0 < zeroChainBumpKernel t := expNegInvGlue.pos_of_pos (by nlinarith [ht.1, ht.2])
 
@@ -394,8 +418,11 @@ theorem zeroChainGammaBump_mem_Ioo {t : ℝ} (ht : t ∈ Ioo (1 / 4 : ℝ) (1 / 
 
 private def bumpProfile (u : ℝ) : ℝ :=
   Real.exp (16 / 25) * zeroChainBumpKernel (3 / 8 + u / 8)
+
 private def bumpDerivSq (v : ℝ) : ℝ := v * (1 + v) ^ 3 * Real.exp (-(32 * v / 25))
+
 private def p5 (t : ℝ) : ℝ := 1 + t + t ^ 2 / 2 + t ^ 3 / 6 + t ^ 4 / 24 + t ^ 5 / 120
+
 private def vStar : ℝ := (17 + Real.sqrt 489) / 16
 
 private lemma nonneg_of_deriv_mono_zero {f f' : ℝ → ℝ} (h0 : f 0 = 0) (h0' : f' 0 = 0)
@@ -851,12 +878,15 @@ section TailGates
 /-- Euclidean tail norm `S_{Γ, i}(x) = (∑_{j ≥ i} Γ(|x_j|)^2)^{1/2}`. -/
 def zeroChainTailNorm (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) : ℝ :=
   Real.sqrt (∑ j : Fin T, if i ≤ j then (Γ |x j|) ^ 2 else 0)
+
 /-- Smooth tail gate `Θ_{Γ, i}(x) = Γ (1 - S_{Γ, i}(x))`. -/
 def zeroChainTheta (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) : ℝ :=
   Γ (1 - zeroChainTailNorm Γ i x)
+
 /-- Integrated-bump tail gate `Θ_i = Θ_{Γ_bump, i}`. -/
 def zeroChainThetaBump {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) : ℝ :=
   zeroChainTheta zeroChainGammaBump i x
+
 /-- Explicit Euclidean gradient `∇ Θ_{Γ, i}(x)` of `Optimization.zeroChainTheta`. -/
 def zeroChainThetaGrad (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T)
     (x : EuclideanSpace ℝ (Fin T)) : EuclideanSpace ℝ (Fin T) :=
@@ -868,16 +898,20 @@ def zeroChainThetaGrad (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T)
 
 theorem zeroChainTailNorm_def (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) :
     zeroChainTailNorm Γ i x = Real.sqrt (∑ j : Fin T, if i ≤ j then (Γ |x j|) ^ 2 else 0) := rfl
+
 theorem zeroChainTheta_def (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) :
     zeroChainTheta Γ i x = Γ (1 - zeroChainTailNorm Γ i x) := rfl
+
 theorem zeroChainThetaBump_def {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) :
     zeroChainThetaBump i x = zeroChainTheta zeroChainGammaBump i x := rfl
+
 theorem zeroChainThetaGrad_def (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T) (x : EuclideanSpace ℝ (Fin T)) :
     zeroChainThetaGrad Γ i x = WithLp.toLp 2 fun j : Fin T ↦
       if i ≤ j then
         -(deriv Γ (1 - zeroChainTailNorm Γ i x) / zeroChainTailNorm Γ i x) *
           (Γ |x j| * Real.sign (x j) * deriv Γ |x j|)
       else 0 := rfl
+
 @[simp, grind =]
 theorem zeroChainThetaGrad_apply (Γ : ℝ → ℝ) {T : ℕ} (i : Fin T)
     (x : EuclideanSpace ℝ (Fin T)) (j : Fin T) :
@@ -1110,14 +1144,18 @@ section SmoothedEstimator
 
 /-- Absolute variance constant `ς = 23` for `Optimization.zeroChainSmoothedGrad`. -/
 def zeroChainVarsigma : ℝ := 23
+
 theorem zeroChainVarsigma_def : zeroChainVarsigma = 23 := rfl
+
 /-- Absolute mean-squared smoothness constant `ℓ̄₁ = 328` for `zeroChainSmoothedGrad`. -/
 def zeroChainEll1Bar : ℝ := 328
+
 theorem zeroChainEll1Bar_def : zeroChainEll1Bar = 328 := rfl
 
 /-- The `Bernoulli(p)` probability measure `(1 - p) δ₀ + p δ₁` on `ℝ`. -/
 def zeroChainBernoulliMeasure (p : ℝ) : Measure ℝ :=
   ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℝ) + ENNReal.ofReal p • Measure.dirac (1 : ℝ)
+
 theorem zeroChainBernoulliMeasure_def (p : ℝ) :
     zeroChainBernoulliMeasure p =
       ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℝ) +
@@ -1164,9 +1202,11 @@ theorem integral_div_sub_one_sq_zeroChainBernoulliMeasure {p : ℝ} (hp0 : 0 < p
 /-- Smooth gating perturbation field `h_T(x)` with coordinates `h_{T, i}(x) = ∇_i F_T(x) Θ_i(x)`. -/
 def zeroChainGatePerturb (T : ℕ) (x : EuclideanSpace ℝ (Fin T)) : EuclideanSpace ℝ (Fin T) :=
   WithLp.toLp 2 fun i : Fin T ↦ zeroChainGrad T x i * zeroChainThetaBump i x
+
 theorem zeroChainGatePerturb_def (T : ℕ) (x : EuclideanSpace ℝ (Fin T)) :
     zeroChainGatePerturb T x =
       WithLp.toLp 2 fun i : Fin T ↦ zeroChainGrad T x i * zeroChainThetaBump i x := rfl
+
 @[simp, grind =]
 theorem zeroChainGatePerturb_apply (T : ℕ) (x : EuclideanSpace ℝ (Fin T)) (i : Fin T) :
     zeroChainGatePerturb T x i = zeroChainGrad T x i * zeroChainThetaBump i x := rfl
@@ -1176,9 +1216,11 @@ theorem zeroChainGatePerturb_apply (T : ℕ) (x : EuclideanSpace ℝ (Fin T)) (i
 def zeroChainSmoothedGrad (T : ℕ) (p : ℝ) (x : EuclideanSpace ℝ (Fin T)) (z : ℝ) :
     EuclideanSpace ℝ (Fin T) :=
   zeroChainGrad T x + (z / p - 1) • zeroChainGatePerturb T x
+
 theorem zeroChainSmoothedGrad_def (T : ℕ) (p : ℝ) (x : EuclideanSpace ℝ (Fin T)) (z : ℝ) :
     zeroChainSmoothedGrad T p x z =
       zeroChainGrad T x + (z / p - 1) • zeroChainGatePerturb T x := rfl
+
 @[simp, grind =]
 theorem zeroChainSmoothedGrad_apply (T : ℕ) (p : ℝ) (x : EuclideanSpace ℝ (Fin T)) (z : ℝ)
     (i : Fin T) :

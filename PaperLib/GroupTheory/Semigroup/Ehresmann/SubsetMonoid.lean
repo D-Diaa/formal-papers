@@ -236,6 +236,7 @@ def subsetMonoid : _root_.Monoid (Set C) where
 
 theorem subsetMonoid_mul (A B : Set C) :
     @Mul.mul (Set C) (subsetMonoid 𝒞).toMul A B = subsetMul 𝒞 A B := rfl
+
 theorem subsetMonoid_one :
     @One.one (Set C) (subsetMonoid 𝒞).toOne = 𝒞.identities := rfl
 
@@ -266,6 +267,7 @@ def subsetEhresmannMonoid : @EhresmannMonoid (Set C) (subsetMonoid 𝒞) :=
 theorem starOp_subsetEhresmannMonoid (A : Set C) :
     @EhresmannSemigroup.starOp (Set C) (subsetMonoid 𝒞).toSemigroup
       (subsetEhresmannMonoid 𝒞).toEhresmannSemigroup A = 𝒞.dom '' A := rfl
+
 theorem plusOp_subsetEhresmannMonoid (A : Set C) :
     @EhresmannSemigroup.plusOp (Set C) (subsetMonoid 𝒞).toSemigroup
       (subsetEhresmannMonoid 𝒞).toEhresmannSemigroup A = 𝒞.ran '' A := rfl
@@ -534,6 +536,7 @@ namespace BooleanEhresmannMonoid
 section Witness
 
 private def boolPairMul (a b : Bool × Bool) : Bool × Bool := (a.1 && b.1, a.2 || b.2)
+
 private def boolPairStar (a : Bool × Bool) : Bool × Bool := (a.1, false)
 
 @[instance_reducible]
@@ -762,12 +765,16 @@ instance instBooleanAlgebraProjection :
 
 @[simp, grind =] theorem projections_top_coe :
     ((⊤ : EhresmannSemigroup.Projection M) : M) = 1 := rfl
+
 @[simp, grind =] theorem projections_bot_coe :
     ((⊥ : EhresmannSemigroup.Projection M) : M) = ⊥ := rfl
+
 @[simp, grind =] theorem projections_sup_coe (e f : EhresmannSemigroup.Projection M) :
     ((e ⊔ f : EhresmannSemigroup.Projection M) : M) = (e : M) ⊔ (f : M) := rfl
+
 @[simp, grind =] theorem projections_compl_coe (e : EhresmannSemigroup.Projection M) :
     ((eᶜ : EhresmannSemigroup.Projection M) : M) = 1 \ (e : M) := rfl
+
 @[simp, grind =] theorem projections_sdiff_coe (e f : EhresmannSemigroup.Projection M) :
     ((e \ f : EhresmannSemigroup.Projection M) : M) = (e : M) \ (f : M) := rfl
 
@@ -1053,9 +1060,12 @@ instance instEhresmannMonoidPartialIsometries : EhresmannMonoid (PartialIsometri
 
 @[simp, grind =] theorem partialIsometries_coe_mul (A B : PartialIsometries 𝒞) :
     (A * B).1 = subsetMul 𝒞 A.1 B.1 := rfl
+
 theorem partialIsometries_coe_one : (1 : PartialIsometries 𝒞).1 = 𝒞.identities := rfl
+
 @[simp, grind =] theorem partialIsometries_coe_starOp (A : PartialIsometries 𝒞) :
     (EhresmannSemigroup.starOp A).1 = 𝒞.dom '' A.1 := rfl
+
 @[simp, grind =] theorem partialIsometries_coe_plusOp (A : PartialIsometries 𝒞) :
     (EhresmannSemigroup.plusOp A).1 = 𝒞.ran '' A.1 := rfl
 

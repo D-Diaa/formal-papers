@@ -728,16 +728,21 @@ variable {A : Type*} [CommRing A] [StarRing A] (P : Ideal A) [P.IsPrime]
 /-- Commutative ring structure on `StarAtPrime P hP` inherited from `Localization.AtPrime P`. -/
 noncomputable scoped instance instCommRingStarAtPrime : CommRing (StarAtPrime P hP) :=
   inferInstanceAs (CommRing (Localization.AtPrime P))
+
 /-- Canonical `A`-algebra structure on `StarAtPrime P hP`. -/
 noncomputable scoped instance instAlgebraStarAtPrime : Algebra A (StarAtPrime P hP) :=
   inferInstanceAs (Algebra A (Localization.AtPrime P))
+
 scoped instance instIsLocalizationAtPrimeStarAtPrime :
     IsLocalization.AtPrime (StarAtPrime P hP) P :=
   inferInstanceAs (IsLocalization.AtPrime (Localization.AtPrime P) P)
+
 scoped instance instIsLocalRingStarAtPrime : IsLocalRing (StarAtPrime P hP) :=
   inferInstanceAs (IsLocalRing (Localization.AtPrime P))
+
 scoped instance instIsDomainStarAtPrime [IsDomain A] : IsDomain (StarAtPrime P hP) :=
   inferInstanceAs (IsDomain (Localization.AtPrime P))
+
 /-- Induced involutive `StarRing` structure on `StarAtPrime P hP`. -/
 noncomputable scoped instance instStarRingStarAtPrime : StarRing (StarAtPrime P hP) where
   star := Localization.localRingHom P P (starRingEnd A) hP
@@ -793,6 +798,7 @@ private lemma maximalIdeal_starAtPrime_eq_span {π : A} (hspan : P = Ideal.span 
   refine (IsLocalization.AtPrime.map_eq_maximalIdeal P (StarAtPrime P hP)).symm.trans ?_
   refine (congrArg (Ideal.map (algebraMap A (StarAtPrime P hP))) hspan).trans ?_
   rw [Ideal.map_span, Set.image_singleton]
+
 private lemma irreducible_algebraMap_starAtPrime [IsDomain (StarAtPrime P hP)] {π : A}
     (hspan : P = Ideal.span {π}) (hle : P.primeCompl ≤ A⁰) (hπ0 : π ≠ 0) :
     Irreducible (algebraMap A (StarAtPrime P hP) π) := by
@@ -800,6 +806,7 @@ private lemma irreducible_algebraMap_starAtPrime [IsDomain (StarAtPrime P hP)] {
   have hne : algebraMap A (StarAtPrime P hP) π ≠ 0 := (map_ne_zero_iff _ hinj).mpr hπ0
   exact IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal _ hne
     (maximalIdeal_starAtPrime_eq_span P hP hspan)
+
 private lemma sub_star_mem_span_algebraMap_of_dvd {g : A}
     (hdvd : ∀ a b : A, g ∣ a * star b - star a * b) (x : StarAtPrime P hP) :
     x - star x ∈ Ideal.span {algebraMap A (StarAtPrime P hP) g} := by
@@ -813,6 +820,7 @@ private lemma sub_star_mem_span_algebraMap_of_dvd {g : A}
   refine ⟨IsLocalization.mk' (StarAtPrime P hP) q (s * s'), ?_⟩
   rw [IsLocalization.mk'_eq_iff_eq_mul, mul_assoc, IsLocalization.mk'_spec, ← map_mul]
   exact congrArg (algebraMap A (StarAtPrime P hP)) hq
+
 private lemma isDyadicRamifiedDvr_starAtPrime [IsDomain (StarAtPrime P hP)]
     [IsDiscreteValuationRing (StarAtPrime P hP)] {π : A}
     (hspan : P = Ideal.span {π}) (hle : P.primeCompl ≤ A⁰) (hπ0 : π ≠ 0) (h2P : (2 : A) ∈ P)
@@ -838,14 +846,18 @@ section PowerSeriesModel
 /-- Formal power series `k⟦X⟧` equipped with the coefficient-alternating involution `X ↦ -X`. -/
 @[expose]
 def PowerSeriesNegDvr (k : Type*) : Type _ := PowerSeries k
+
 /-- Commutative ring structure on `PowerSeriesNegDvr k` inherited from `PowerSeries k`. -/
 noncomputable scoped instance instCommRingPowerSeriesNegDvr (k : Type*) [CommRing k] :
     CommRing (PowerSeriesNegDvr k) := inferInstanceAs (CommRing (PowerSeries k))
+
 scoped instance instIsDomainPowerSeriesNegDvr (k : Type*) [CommRing k] [IsDomain k] :
     IsDomain (PowerSeriesNegDvr k) := inferInstanceAs (IsDomain (PowerSeries k))
+
 noncomputable scoped instance instIsDiscreteValuationRingPowerSeriesNegDvr (k : Type*) [Field k] :
     IsDiscreteValuationRing (PowerSeriesNegDvr k) :=
   inferInstanceAs (IsDiscreteValuationRing (PowerSeries k))
+
 /-- Alternating-sign `StarRing` structure `X ↦ -X` on `PowerSeriesNegDvr k`. -/
 noncomputable scoped instance instStarRingPowerSeriesNegDvr (k : Type*) [CommRing k] :
     StarRing (PowerSeriesNegDvr k) where
@@ -1167,8 +1179,10 @@ theorem isMaximal_zsqrtdRamifiedIdeal (p : ℕ) [Fact p.Prime] :
 scoped instance isPrime_zsqrtdRamifiedIdeal (p : ℕ) [Fact p.Prime] :
     (zsqrtdRamifiedIdeal p).IsPrime :=
   (isMaximal_zsqrtdRamifiedIdeal p).isPrime
+
 scoped instance isPrime_zsqrtdRamifiedIdeal_two : (zsqrtdRamifiedIdeal 2).IsPrime :=
   @isPrime_zsqrtdRamifiedIdeal 2 ⟨Nat.prime_two⟩
+
 scoped instance isPrime_zsqrtdRamifiedIdeal_three : (zsqrtdRamifiedIdeal 3).IsPrime :=
   @isPrime_zsqrtdRamifiedIdeal 3 ⟨by decide⟩
 
@@ -1197,9 +1211,11 @@ scoped instance instIsDomainZsqrtdStarAtPrime (p : ℕ) [Fact p.Prime] :
     IsDomain (StarAtPrime (zsqrtdRamifiedIdeal p) (zsqrtdRamifiedIdeal_comap_star p)) := by
   let inst := isDomain_zsqrtdNegPrime p
   exact IsLocalization.isDomain_localization (primeCompl_le_nonZeroDivisors_zsqrtd p)
+
 scoped instance instIsDomainZsqrtdNegTwo :
     IsDomain (StarAtPrime (zsqrtdRamifiedIdeal 2) (zsqrtdRamifiedIdeal_comap_star 2)) :=
   @instIsDomainZsqrtdStarAtPrime 2 ⟨Nat.prime_two⟩
+
 scoped instance instIsDomainZsqrtdNegThree :
     IsDomain (StarAtPrime (zsqrtdRamifiedIdeal 3) (zsqrtdRamifiedIdeal_comap_star 3)) :=
   @instIsDomainZsqrtdStarAtPrime 3 ⟨by decide⟩
@@ -1268,10 +1284,12 @@ scoped instance isDiscreteValuationRing_zsqrtdNegPrime (p : ℕ) [Fact p.Prime] 
   have hus_val : algebraMap (Zsqrtd (-(p : ℤ))) Rₚ s.1 = (us : Rₚ) := (IsUnit.unit_spec hus).symm
   have huw_val : (uw : Rₚ) = algebraMap (Zsqrtd (-(p : ℤ))) Rₚ w := IsUnit.unit_spec huw
   rw [hus_val, mul_assoc, mul_assoc, us.inv_mul, mul_one, huw_val, haw, map_mul, map_pow]
+
 scoped instance isDiscreteValuationRing_zsqrtdNegTwo :
     IsDiscreteValuationRing
       (StarAtPrime (zsqrtdRamifiedIdeal 2) (zsqrtdRamifiedIdeal_comap_star 2)) :=
   @isDiscreteValuationRing_zsqrtdNegPrime 2 ⟨Nat.prime_two⟩
+
 scoped instance isDiscreteValuationRing_zsqrtdNegThree :
     IsDiscreteValuationRing
       (StarAtPrime (zsqrtdRamifiedIdeal 3) (zsqrtdRamifiedIdeal_comap_star 3)) :=

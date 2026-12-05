@@ -232,15 +232,18 @@ noncomputable def localizedQuantumBasisS (S : Type*) [CommRing S] (J : Set b.sup
   Module.Basis.ofRepr
     ((Finsupp.mapRange.linearEquiv (AddMonoidAlgebra.coeffLinearEquiv S)).trans
       (Finsupp.curryLinearEquiv S).symm)
+
 @[simp, grind =] theorem localizedQuantumBasisS_repr_apply (S : Type*) [CommRing S]
     (J : Set b.support) (y : b.LocalizedQuantumModule S J)
     (v : b.ParabolicCosetRep J) (β : b.CorootQuotient J) :
     (localizedQuantumBasisS P b S J).repr y (v, β) = (y v).coeff β := (rfl)
+
 /-- `b.LocalizedQuantumModule S J` is a free `S`-module for every commutative ring `S` and
 parabolic subset `J : Set b.support`. -/
 theorem moduleFree_localizedQuantumModule (S : Type*) [CommRing S] (J : Set b.support) :
     Module.Free S (b.LocalizedQuantumModule S J) :=
   Module.Free.of_basis (localizedQuantumBasisS P b S J)
+
 /-- Coordinate criterion for localized tensor identities in
 `K ⊗[S] b.LocalizedQuantumModule S J`. -/
 theorem tensor_eq_sum_of_localizedQuantum_coeff (R₀ : Type*) [CommRing R₀]
@@ -364,11 +367,13 @@ noncomputable def affineLinearNilHeckeGen (a : Option b.support) :
   (rootFrac R₀ P Λ (b.affineSimpleRootIndex a))⁻¹ •
     (1 - SkewMonoidAlgebra.single
       (P.weylToAffine (affineLinearProj P (affineSimpleRefl P b a))) 1)
+
 theorem affineLinearNilHeckeGen_def (a : Option b.support) :
     affineLinearNilHeckeGen R₀ P Λ b a =
       (rootFrac R₀ P Λ (b.affineSimpleRootIndex a))⁻¹ •
         (1 - SkewMonoidAlgebra.single
           (P.weylToAffine (affineLinearProj P (affineSimpleRefl P b a))) 1) := (rfl)
+
 private lemma affineLinearNilHeckeGen_eq_sub (a : Option b.support) :
     affineLinearNilHeckeGen R₀ P Λ b a =
       SkewMonoidAlgebra.single 1 (rootFrac R₀ P Λ (b.affineSimpleRootIndex a))⁻¹ -
@@ -379,6 +384,7 @@ private lemma affineLinearNilHeckeGen_eq_sub (a : Option b.support) :
     show (1 : SkewMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) P.affineWeylGroup) =
       SkewMonoidAlgebra.single 1 1 from rfl,
     SkewMonoidAlgebra.smul_single, SkewMonoidAlgebra.smul_single, smul_eq_mul, mul_one]
+
 @[simp, grind =] theorem affineLinearNilHeckeGen_some (i : b.support) :
     affineLinearNilHeckeGen R₀ P Λ b (some i) = nilHeckeGen R₀ P Λ b (some i) := by
   rw [affineLinearNilHeckeGen_eq_sub, nilHeckeGen_def, affineLinearProj_affineSimpleRefl,
@@ -631,9 +637,11 @@ noncomputable def affineSchubertBasisK :
     Module.Basis (GrassmannianCosetRep P b) (FractionRing (SymmetricAlgebra R₀ Λ))
       (AddMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) (P.corootSpan ℤ)) :=
   Module.Basis.mk (affineSchubertLinearIndepK R₀ P Λ b) (affineSchubertSpanK R₀ P Λ b).ge
+
 @[simp, grind =] theorem affineSchubertBasisK_apply (u : GrassmannianCosetRep P b) :
     affineSchubertBasisK R₀ P Λ b u = affineSchubertClass R₀ P Λ b u.1 :=
   Module.Basis.mk_apply _ _ u
+
 /-- The affine Schubert classes `{ξ_u}_{u ∈ W_af⁻}` are linearly independent over
 `SymmetricAlgebra R₀ Λ`. -/
 theorem affineSchubertLinearIndepS :
@@ -642,6 +650,7 @@ theorem affineSchubertLinearIndepS :
   (affineSchubertLinearIndepK R₀ P Λ b).restrict_scalars
     (by simpa [Algebra.smul_def] using
       IsFractionRing.injective (SymmetricAlgebra R₀ Λ) (FractionRing (SymmetricAlgebra R₀ Λ)))
+
 private lemma affineGrassmannianHomology_eq_span_range :
     affineGrassmannianHomology R₀ P Λ b =
       Submodule.span (SymmetricAlgebra R₀ Λ)
@@ -649,12 +658,14 @@ private lemma affineGrassmannianHomology_eq_span_range :
   rw [affineGrassmannianHomology_def]; congr 1; ext x; constructor
   · rintro ⟨u, hu, rfl⟩; exact ⟨⟨u, hu⟩, rfl⟩
   · rintro ⟨⟨u, hu⟩, rfl⟩; exact ⟨u, hu, rfl⟩
+
 /-- The affine Schubert `S`-basis `{ξ_u}_{u ∈ W_af⁻}` of `affineGrassmannianHomology R₀ P Λ b`. -/
 noncomputable def affineSchubertBasisS :
     Module.Basis (GrassmannianCosetRep P b) (SymmetricAlgebra R₀ Λ)
       (affineGrassmannianHomology R₀ P Λ b) :=
   (Module.Basis.span (affineSchubertLinearIndepS R₀ P Λ b)).map
     (LinearEquiv.ofEq _ _ (affineGrassmannianHomology_eq_span_range R₀ P Λ b)).symm
+
 @[simp, grind =] theorem affineSchubertBasisS_apply (u : GrassmannianCosetRep P b) :
     affineSchubertBasisS R₀ P Λ b u =
       ⟨affineSchubertClass R₀ P Λ b u.1,
@@ -662,6 +673,7 @@ noncomputable def affineSchubertBasisS :
   apply Subtype.ext
   change ((Module.Basis.span (affineSchubertLinearIndepS R₀ P Λ b)) u).1 = _
   rw [Module.Basis.span_apply]
+
 theorem coe_affineSchubertBasisS_apply (u : GrassmannianCosetRep P b) :
     ((affineSchubertBasisS R₀ P Λ b u : affineGrassmannianHomology R₀ P Λ b) :
       AddMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) (P.corootSpan ℤ)) =
@@ -912,14 +924,17 @@ noncomputable def affineGrassmannianSubalgebra :
 @[simp] theorem toSubmodule_affineGrassmannianSubalgebra :
     (affineGrassmannianSubalgebra R₀ P Λ b).toSubmodule =
       affineGrassmannianHomology R₀ P Λ b := (rfl)
+
 @[simp, grind =] theorem mem_affineGrassmannianSubalgebra_iff
     {x : AddMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) (P.corootSpan ℤ)} :
     x ∈ affineGrassmannianSubalgebra R₀ P Λ b ↔ x ∈ affineGrassmannianHomology R₀ P Λ b := Iff.rfl
+
 theorem affineSchubertClass_mem_affineGrassmannianSubalgebra {u : P.affineWeylGroup}
     (hu : IsGrassmannianCosetRep P b u) :
     affineSchubertClass R₀ P Λ b u ∈ affineGrassmannianSubalgebra R₀ P Λ b :=
   (mem_affineGrassmannianSubalgebra_iff R₀ P Λ b).mpr
     (affineSchubertClass_mem_affineGrassmannianHomology R₀ P Λ b hu)
+
 theorem etaFixedPoint_mem_affineGrassmannianSubalgebra (μ : P.corootSpan ℤ) :
     AddMonoidAlgebra.single μ (1 : FractionRing (SymmetricAlgebra R₀ Λ)) ∈
       affineGrassmannianSubalgebra R₀ P Λ b :=
@@ -938,6 +953,7 @@ noncomputable def affineSchubertSubalgBasisS :
     Module.Basis (GrassmannianCosetRep P b) (SymmetricAlgebra R₀ Λ)
       (affineGrassmannianSubalgebra R₀ P Λ b) :=
   (affineSchubertBasisS R₀ P Λ b).map (affineGrassmannianSubalgebraEquivHomology R₀ P Λ b).symm
+
 @[simp, grind =] theorem affineSchubertSubalgBasisS_apply (u : GrassmannianCosetRep P b) :
     affineSchubertSubalgBasisS R₀ P Λ b u =
       ⟨affineSchubertClass R₀ P Λ b u.1,
@@ -946,6 +962,7 @@ noncomputable def affineSchubertSubalgBasisS :
   change (affineSchubertBasisS R₀ P Λ b u :
     AddMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) (P.corootSpan ℤ)) = _
   simp
+
 theorem affineSchubertSubalgBasisS_one :
     affineSchubertSubalgBasisS R₀ P Λ b ⟨1, isGrassmannianCosetRep_one P b⟩ = 1 := by
   apply Subtype.ext; rw [affineSchubertSubalgBasisS_apply]
@@ -957,16 +974,20 @@ theorem affineSchubertSubalgBasisS_one :
 noncomputable def etaFixedPointSubalg (μ : P.corootSpan ℤ) :
     affineGrassmannianSubalgebra R₀ P Λ b :=
   ⟨AddMonoidAlgebra.single μ 1, etaFixedPoint_mem_affineGrassmannianSubalgebra R₀ P Λ b μ⟩
+
 theorem etaFixedPointSubalg_def (μ : P.corootSpan ℤ) :
     etaFixedPointSubalg R₀ P Λ b μ =
       ⟨AddMonoidAlgebra.single μ 1, etaFixedPoint_mem_affineGrassmannianSubalgebra R₀ P Λ b μ⟩ :=
   (rfl)
+
 @[simp, grind =] theorem coe_etaFixedPointSubalg (μ : P.corootSpan ℤ) :
     (etaFixedPointSubalg R₀ P Λ b μ :
       AddMonoidAlgebra (FractionRing (SymmetricAlgebra R₀ Λ)) (P.corootSpan ℤ)) =
       AddMonoidAlgebra.single μ 1 := (rfl)
+
 @[simp] theorem etaFixedPointSubalg_zero : etaFixedPointSubalg R₀ P Λ b 0 = 1 :=
   Subtype.ext (by rw [coe_etaFixedPointSubalg]; rfl)
+
 @[simp] theorem etaFixedPointSubalg_add (μ₁ μ₂ : P.corootSpan ℤ) :
     etaFixedPointSubalg R₀ P Λ b (μ₁ + μ₂) =
       etaFixedPointSubalg R₀ P Λ b μ₁ * etaFixedPointSubalg R₀ P Λ b μ₂ := by
@@ -1019,11 +1040,13 @@ theorem eval_etaFixedPointSubalg_of_localized (μ : P.corootSpan ℤ) :
   apply hinj
   rw [includeRight_comp_eq_localizedEvalAlgHom R₀ P Λ b Ψ b_map hb0 hbmul hloc,
     coe_etaFixedPointSubalg, localizedEvalAlgHom_single, Algebra.TensorProduct.includeRight_apply]
+
 /-- **Multiplicative unit descent**: under the localized basis hypothesis and injectivity of
 `B → K ⊗[S] B`, `Ψ 1 = 1`. -/
 theorem map_one_of_localized : Ψ 1 = 1 := by
   rw [← etaFixedPointSubalg_zero R₀ P Λ b,
     eval_etaFixedPointSubalg_of_localized R₀ P Λ b Ψ b_map hb0 hbmul hloc hinj 0, hb0]
+
 /-- **Multiplicativity descent**: under the localized basis hypothesis and injectivity of
 `B → K ⊗[S] B`, `Ψ` preserves Pontryagin products: `Ψ (x * y) = Ψ x * Ψ y`. -/
 theorem map_mul_of_localized (x y : affineGrassmannianSubalgebra R₀ P Λ b) :
@@ -1033,6 +1056,7 @@ theorem map_mul_of_localized (x y : affineGrassmannianSubalgebra R₀ P Λ b) :
     Subalgebra.coe_mul, map_mul,
     ← includeRight_comp_eq_localizedEvalAlgHom R₀ P Λ b Ψ b_map hb0 hbmul hloc x,
     ← includeRight_comp_eq_localizedEvalAlgHom R₀ P Λ b Ψ b_map hb0 hbmul hloc y, ← map_mul]
+
 /-- **Localization-to-integral algebra homomorphism descent**: promotes an `S`-linear map
 `Ψ : affineGrassmannianSubalgebra R₀ P Λ b →ₗ[S] B` to an `S`-algebra homomorphism once it agrees
 after scalar extension to `K ⊗[S] B` with a multiplicative fixed-point evaluation `b_map`. -/
@@ -1041,8 +1065,10 @@ noncomputable def algHomOfLocalizedEval :
   AlgHom.ofLinearMap Ψ
     (map_one_of_localized R₀ P Λ b Ψ b_map hb0 hbmul hloc hinj)
     (map_mul_of_localized R₀ P Λ b Ψ b_map hb0 hbmul hloc hinj)
+
 @[simp] theorem algHomOfLocalizedEval_apply (x : affineGrassmannianSubalgebra R₀ P Λ b) :
     algHomOfLocalizedEval R₀ P Λ b Ψ b_map hb0 hbmul hloc hinj x = Ψ x := (rfl)
+
 @[simp] theorem toLinearMap_algHomOfLocalizedEval :
     (algHomOfLocalizedEval R₀ P Λ b Ψ b_map hb0 hbmul hloc hinj).toLinearMap = Ψ := (rfl)
 
@@ -1061,6 +1087,7 @@ noncomputable def petersonLinearMap (J : Set b.support) :
       (b.quantumMonomial (SymmetricAlgebra R₀ Λ) J (b.corootQuotientMk J p.2) •
         b.localizedSchubertClass (SymmetricAlgebra R₀ Λ) J (b.minParabolicCosetRep J p.1))
       0
+
 theorem petersonLinearMap_def (J : Set b.support) :
     petersonLinearMap R₀ P Λ b J =
       (affineSchubertSubalgBasisS R₀ P Λ b).constr (SymmetricAlgebra R₀ Λ) fun u ↦
@@ -1069,6 +1096,7 @@ theorem petersonLinearMap_def (J : Set b.support) :
           (b.quantumMonomial (SymmetricAlgebra R₀ Λ) J (b.corootQuotientMk J p.2) •
             b.localizedSchubertClass (SymmetricAlgebra R₀ Λ) J (b.minParabolicCosetRep J p.1))
           0 := (rfl)
+
 /-- Evaluation of `petersonLinearMap` on `ξ_{w t_λ}` when `(w, λ) ∈ (W^J)_af`. -/
 theorem petersonLinearMap_affineSchubertClass_of_isParabolicAffine (J : Set b.support)
     {w : P.weylGroup} {lam : P.corootSpan ℤ}
@@ -1084,6 +1112,7 @@ theorem petersonLinearMap_affineSchubertClass_of_isParabolicAffine (J : Set b.su
   have hp : P.weylPointTransEquiv.symm (P.weylPointTrans w lam) = (w, lam) := by
     rw [← P.weylPointTransEquiv_apply (w, lam), Equiv.symm_apply_apply]
   dsimp only; simp only [hp, hpa, ↓reduceIte]
+
 /-- Vanishing of `petersonLinearMap` on `ξ_{w t_λ}` when `(w, λ) ∉ (W^J)_af`. -/
 theorem petersonLinearMap_affineSchubertClass_of_not_isParabolicAffine (J : Set b.support)
     {w : P.weylGroup} {lam : P.corootSpan ℤ}
@@ -1097,6 +1126,7 @@ theorem petersonLinearMap_affineSchubertClass_of_not_isParabolicAffine (J : Set 
   have hp : P.weylPointTransEquiv.symm (P.weylPointTrans w lam) = (w, lam) := by
     rw [← P.weylPointTransEquiv_apply (w, lam), Equiv.symm_apply_apply]
   dsimp only; simp only [hp, hpa, ↓reduceIte]
+
 theorem petersonLinearMap_empty_affineSchubertClass
     {w : P.weylGroup} {lam : P.corootSpan ℤ}
     (hu : IsGrassmannianCosetRep P b (P.weylPointTrans w lam)) :
@@ -1107,6 +1137,7 @@ theorem petersonLinearMap_empty_affineSchubertClass
         b.localizedSchubertClass (SymmetricAlgebra R₀ Λ) ∅ (b.minParabolicCosetRep ∅ w) :=
   petersonLinearMap_affineSchubertClass_of_isParabolicAffine R₀ P Λ b ∅ hu
     (b.isParabolicAffine_empty w lam)
+
 @[simp] theorem petersonLinearMap_one (J : Set b.support) :
     petersonLinearMap R₀ P Λ b J 1 =
       b.localizedSchubertClass (SymmetricAlgebra R₀ Λ) J 1 := by

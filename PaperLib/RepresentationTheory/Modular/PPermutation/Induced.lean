@@ -84,6 +84,7 @@ theorem finite_inducedBalancedQuotient (H : Subgroup G) [H.FiniteIndex] (Y : Typ
   let h : H := ⟨g * c.out, hmem⟩
   exact ⟨(c, h⁻¹ • y), Quotient.sound ⟨h⁻¹, by simp [h, Prod.smul_mk, Subgroup.smul_def,
     mul_assoc]⟩⟩
+
 variable (R) in
 /-- Forward $R$-linear map $(R[G] \otimes_R R[Y])_H \to_R R[H \backslash (G \times Y)]$. -/
 noncomputable def indVToBalancedFinsupp (H : Subgroup G) (Y : Type*) [MulAction H Y] :
@@ -99,6 +100,7 @@ noncomputable def indVToBalancedFinsupp (H : Subgroup G) (Y : Type*) [MulAction 
     have hmk : Quotient.mk (orbitRel H (G × Y)) ((h : G) * g, h • y) =
         Quotient.mk (orbitRel H (G × Y)) (g, y) := Quotient.sound ⟨h, rfl⟩
     simp [raw, Representation.leftRegular, hmk]
+
 @[simp, grind =] lemma indVToBalancedFinsupp_coinvariants_mk_single (H : Subgroup G) (Y : Type*)
     [MulAction H Y] (g : G) (y : Y) (r : R) : indVToBalancedFinsupp R H Y
       (Representation.Coinvariants.mk
@@ -106,6 +108,7 @@ noncomputable def indVToBalancedFinsupp (H : Subgroup G) (Y : Type*) [MulAction 
           (DistribMulAction.toModuleEnd R (Y →₀ R)))
         (MonoidAlgebra.single g 1 ⊗ₜ[R] Finsupp.single y r)) =
       Finsupp.single (Quotient.mk (orbitRel H (G × Y)) (g, y)) r := by simp [indVToBalancedFinsupp]
+
 variable (R) in
 /-- Inverse $R$-linear map $R[H \backslash (G \times Y)] \to_R (R[G] \otimes_R R[Y])_H$. -/
 noncomputable def balancedFinsuppToIndV (H : Subgroup G) (Y : Type*) [MulAction H Y] :
@@ -121,6 +124,7 @@ noncomputable def balancedFinsuppToIndV (H : Subgroup G) (Y : Type*) [MulAction 
         Representation.Coinvariants.mk_inv_tmul ((Representation.leftRegular R G).comp H.subtype)
           (DistribMulAction.toModuleEnd R (Y →₀ R))
           (MonoidAlgebra.single g₂ (1 : R)) (Finsupp.single (h • y₂) (1 : R)) h⁻¹)
+
 @[simp, grind =] lemma balancedFinsuppToIndV_single_mk (H : Subgroup G) (Y : Type*) [MulAction H Y]
     (g : G) (y : Y) (r : R) : balancedFinsuppToIndV R H Y
       (Finsupp.single (Quotient.mk (orbitRel H (G × Y)) (g, y)) r) =
@@ -128,6 +132,7 @@ noncomputable def balancedFinsuppToIndV (H : Subgroup G) (Y : Type*) [MulAction 
         (Finsupp.single y r) := by
   rw [show Finsupp.single y r = r • Finsupp.single y (1 : R) by simp, map_smul]
   simp only [balancedFinsuppToIndV, Finsupp.lift_apply, Finsupp.sum_single_index, zero_smul]; rfl
+
 variable (R) in
 /-- Canonical isomorphism $(R[G] \otimes_R R[Y])_H \simeq_R R[H \backslash (G \times Y)]$. -/
 noncomputable def indVBalancedFinsuppLinearEquiv (H : Subgroup G) (Y : Type*) [MulAction H Y] :
@@ -136,14 +141,18 @@ noncomputable def indVBalancedFinsuppLinearEquiv (H : Subgroup G) (Y : Type*) [M
   LinearEquiv.ofLinearMap (indVToBalancedFinsupp R H Y) (balancedFinsuppToIndV R H Y)
     (Finsupp.lhom_ext' fun q ↦ Quotient.inductionOn q fun ⟨_, _⟩ ↦ LinearMap.ext_ring (by simp))
     (by ext g y; simp)
+
 lemma indVBalancedFinsuppLinearEquiv_def (H : Subgroup G) (Y : Type*) [MulAction H Y] :
     (indVBalancedFinsuppLinearEquiv R H Y).toLinearMap = indVToBalancedFinsupp R H Y := rfl
+
 @[simp, grind =] lemma indVBalancedFinsuppLinearEquiv_apply (H : Subgroup G) (Y : Type*)
     [MulAction H Y] (x : Representation.IndV H.subtype (DistribMulAction.toModuleEnd R (Y →₀ R))) :
     indVBalancedFinsuppLinearEquiv R H Y x = indVToBalancedFinsupp R H Y x := rfl
+
 @[simp, grind =] lemma indVBalancedFinsuppLinearEquiv_symm_apply (H : Subgroup G) (Y : Type*)
     [MulAction H Y] (v : Quotient (orbitRel H (G × Y)) →₀ R) :
     (indVBalancedFinsuppLinearEquiv R H Y).symm v = balancedFinsuppToIndV R H Y v := rfl
+
 /-- `MulAction.indVBalancedFinsuppLinearEquiv` intertwines `Representation.ind` with
 `MulAction.permutationAction` on $H \backslash (G \times Y)$. -/
 theorem indVBalancedFinsuppLinearEquiv_smul (H : Subgroup G) (Y : Type*) [MulAction H Y]
@@ -160,6 +169,7 @@ theorem indVBalancedFinsuppLinearEquiv_smul (H : Subgroup G) (Y : Type*) [MulAct
       (Representation.ind H.subtype (DistribMulAction.toModuleEnd R (Y →₀ R)) g₁) =
       (permutationAction R G (Quotient (orbitRel H (G × Y))) g₁).comp
         (indVToBalancedFinsupp R H Y)) x
+
 /-- Induction `Representation.IndV` along `Subgroup.subtype` preserves equivariant retracts. -/
 theorem IsEquivariantRetract.indV (H : Subgroup G)
     {V W : Type*} [AddCommGroup V] [Module R V] [DistribMulAction H V] [SMulCommClass H R V]
@@ -189,6 +199,7 @@ theorem IsEquivariantRetract.indV (H : Subgroup G)
       mapR ∘ₗ Representation.ind H.subtype (DistribMulAction.toModuleEnd R W) g =
         Representation.ind H.subtype (DistribMulAction.toModuleEnd R V) g ∘ₗ mapR) y,
     by ext g v; have hv : r (i v) = v := LinearMap.congr_fun hcomp v; simp [mapI, mapR, hv]⟩
+
 /-- For any finite-index subgroup $H \le G$ and $p$-permutation $R[H]$-module $V$, the induced
 module `Representation.IndV` is a $p$-permutation $R[G]$-module. -/
 theorem IsPPermutationModule.induced (H : Subgroup G) [H.FiniteIndex]
@@ -227,19 +238,26 @@ instance instMulAction : MulAction G (CosetDisjointUnion G) where
   smul g y := ⟨y.subgroup, g • y.coset⟩
   one_smul := fun ⟨H, q⟩ ↦ congrArg (CosetDisjointUnion.mk H) (one_smul G q)
   mul_smul := fun g₁ g₂ ⟨H, q⟩ ↦ congrArg (CosetDisjointUnion.mk H) (mul_smul g₁ g₂ q)
+
 lemma smul_def (g : G) (y : CosetDisjointUnion G) :
     g • y = ⟨y.subgroup, g • y.coset⟩ := rfl
+
 @[simp, grind =] lemma smul_subgroup (g : G) (y : CosetDisjointUnion G) :
     (g • y).subgroup = y.subgroup := rfl
+
 @[simp, grind =] lemma smul_coset (g : G) (y : CosetDisjointUnion G) :
     (g • y).coset = g • y.coset := rfl
+
 /-- Canonical equivalence between `MulAction.CosetDisjointUnion` and $\sum_{H \le G} G / H$. -/
 def equivSigma : CosetDisjointUnion G ≃ Σ H : Subgroup G, G ⧸ H :=
   ⟨fun y ↦ ⟨y.subgroup, y.coset⟩, fun s ↦ ⟨s.1, s.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 @[simp, grind =] lemma equivSigma_apply (y : CosetDisjointUnion G) :
     equivSigma y = ⟨y.subgroup, y.coset⟩ := rfl
+
 @[simp, grind =] lemma equivSigma_symm_apply (s : Σ H : Subgroup G, G ⧸ H) :
     equivSigma.symm s = ⟨s.1, s.2⟩ := rfl
+
 /-- When $G$ is finite, $\coprod_{H \le G} G / H$ is finite. -/
 instance instFinite [Finite G] : Finite (CosetDisjointUnion G) := by
   have : Finite (Subgroup G) := Finite.of_injective SetLike.coe SetLike.coe_injective
@@ -254,11 +272,14 @@ noncomputable def cosetOrbitEmbedding (X : Type*) [MulAction G X] (x : X) :
   let ω := Quotient.mk (orbitRel G X) x
   (ω, ⟨stabilizer G ω.out,
     orbitEquivQuotientStabilizer G ω.out ⟨x, Quotient.exact (Quotient.out_eq ω).symm⟩⟩)
+
 @[simp, grind =] lemma cosetOrbitEmbedding_fst {X : Type*} [MulAction G X] (x : X) :
     (cosetOrbitEmbedding G X x).1 = Quotient.mk (orbitRel G X) x := rfl
+
 @[simp, grind =] lemma cosetOrbitEmbedding_snd_subgroup {X : Type*} [MulAction G X] (x : X) :
     (cosetOrbitEmbedding G X x).2.subgroup =
       stabilizer G (Quotient.out (Quotient.mk (orbitRel G X) x)) := rfl
+
 /-- The orbit-stabilizer map `MulAction.cosetOrbitEmbedding` is injective. -/
 theorem cosetOrbitEmbedding_injective {X : Type*} [MulAction G X] :
     Function.Injective (cosetOrbitEmbedding G X) := by
@@ -276,6 +297,7 @@ theorem cosetOrbitEmbedding_injective {X : Type*} [MulAction G X] :
     exact congrArg Subtype.val ((orbitEquivQuotientStabilizer G ω₁.out).injective (eq_of_heq hh))
   exact haux _ _ hω (Quotient.exact (Quotient.out_eq (Quotient.mk (orbitRel G X) x₁)).symm)
     (Quotient.exact (Quotient.out_eq (Quotient.mk (orbitRel G X) x₂)).symm) hcoset
+
 /-- The orbit-stabilizer map `MulAction.cosetOrbitEmbedding` is $G$-equivariant. -/
 theorem cosetOrbitEmbedding_smul {X : Type*} [MulAction G X] (g : G) (x : X) :
     cosetOrbitEmbedding G X (g • x) =
@@ -305,6 +327,7 @@ theorem cosetOrbitEmbedding_smul {X : Type*} [MulAction G X] (g : G) (x : X) :
     rintro ω₁ _ rfl hx₁ hx₂; exact heq_of_eq (hsmul ω₁.out ⟨x, hx₂⟩ hx₁)
   exact haux _ _ hω (Quotient.exact (Quotient.out_eq (Quotient.mk (orbitRel G X) (g • x))).symm)
     (Quotient.exact (Quotient.out_eq (Quotient.mk (orbitRel G X) x)).symm)
+
 variable (G) in
 /-- A $G$-set $Y$ is universal for finite $G$-sets if every finite $G$-set $X$ embeds
 $G$-equivariantly into $\mathrm{Fin}\,n \times Y$ for some $n \in \mathbb{N}$. -/
@@ -312,11 +335,13 @@ def IsUniversalFiniteGSet (Y : Type*) [MulAction G Y] : Prop :=
   ∀ (X : Type) [Finite X] [MulAction G X],
     ∃ (n : ℕ) (i : X → Fin n × Y),
       Function.Injective i ∧ ∀ (g : G) (x : X), i (g • x) = ((i x).1, g • (i x).2)
+
 @[simp, grind =] lemma isUniversalFiniteGSet_iff {Y : Type*} [MulAction G Y] :
     IsUniversalFiniteGSet G Y ↔
       ∀ (X : Type) [Finite X] [MulAction G X],
         ∃ (n : ℕ) (i : X → Fin n × Y),
           Function.Injective i ∧ ∀ (g : G) (x : X), i (g • x) = ((i x).1, g • (i x).2) := Iff.rfl
+
 /-- `MulAction.CosetDisjointUnion` is universal for finite $G$-sets. -/
 theorem isUniversalFiniteGSet_cosetDisjointUnion :
     IsUniversalFiniteGSet G (CosetDisjointUnion G) := by
@@ -328,6 +353,7 @@ theorem isUniversalFiniteGSet_cosetDisjointUnion :
     fun x₁ x₂ h ↦ ?_, fun g x ↦ by dsimp only; rw [cosetOrbitEmbedding_smul]⟩
   dsimp only at h; obtain ⟨h1, h2⟩ := Prod.mk.inj h
   exact @cosetOrbitEmbedding_injective G _ X _ x₁ x₂ (Prod.ext (eFin.injective h1) h2)
+
 /-- Non-tautology witness: $\mathrm{Fin}\,3$ under $\mathfrak{S}_3$ is not universal for finite
 $\mathfrak{S}_3$-sets. -/
 theorem not_isUniversalFiniteGSet_fin_three :

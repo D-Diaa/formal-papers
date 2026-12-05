@@ -146,6 +146,7 @@ theorem percolationComponent_def {V : Type v} {X : Type u} (G : SimpleGraph V) [
 def boolToReal (b : Bool) : ℝ := if b then 1 else 0
 
 @[simp] theorem boolToReal_true : boolToReal true = 1 := by rfl
+
 @[simp] theorem boolToReal_false : boolToReal false = 0 := by rfl
 
 private lemma boolToReal_eq_zero_or_one (b : Bool) : boolToReal b = 0 ∨ boolToReal b = 1 := by

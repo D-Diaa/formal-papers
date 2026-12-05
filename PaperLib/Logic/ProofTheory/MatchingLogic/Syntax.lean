@@ -77,8 +77,11 @@ def size : Pattern Sym V → ℕ
   | .ex _ φ => φ.size + 1
 
 @[simp, grind =] theorem size_var (x : V) : (var x : Pattern Sym V).size = 1 := by rfl
+
 @[simp, grind =] theorem size_sym (σ : Sym) : (sym σ : Pattern Sym V).size = 1 := by rfl
+
 @[simp, grind =] theorem size_bot : (bot : Pattern Sym V).size = 1 := by rfl
+
 @[simp, grind =] theorem size_neg (φ : Pattern Sym V) : φ.neg.size = φ.size + 1 := by rfl
 
 @[simp, grind =]
@@ -117,8 +120,11 @@ def freeVars : Pattern Sym V → Set V
   | .ex x φ => φ.freeVars \ {x}
 
 @[simp, grind =] theorem freeVars_var (x : V) : (var x : Pattern Sym V).freeVars = {x} := by rfl
+
 @[simp, grind =] theorem freeVars_sym (σ : Sym) : (sym σ : Pattern Sym V).freeVars = ∅ := by rfl
+
 @[simp, grind =] theorem freeVars_bot : (bot : Pattern Sym V).freeVars = ∅ := by rfl
+
 @[simp, grind =] theorem freeVars_neg (φ : Pattern Sym V) : φ.neg.freeVars = φ.freeVars := by rfl
 
 @[simp, grind =]
@@ -153,7 +159,9 @@ def boundVars : Pattern Sym V → Set V
   | .ex x φ => insert x φ.boundVars
 
 @[simp, grind =] theorem boundVars_var (x : V) : (var x : Pattern Sym V).boundVars = ∅ := by rfl
+
 @[simp, grind =] theorem boundVars_sym (σ : Sym) : (sym σ : Pattern Sym V).boundVars = ∅ := by rfl
+
 @[simp, grind =] theorem boundVars_bot : (bot : Pattern Sym V).boundVars = ∅ := by rfl
 
 @[simp, grind =]
@@ -197,8 +205,11 @@ def vars : Pattern Sym V → Set V
   | .ex x φ => insert x φ.vars
 
 @[simp, grind =] theorem vars_var (x : V) : (var x : Pattern Sym V).vars = {x} := by rfl
+
 @[simp, grind =] theorem vars_sym (σ : Sym) : (sym σ : Pattern Sym V).vars = ∅ := by rfl
+
 @[simp, grind =] theorem vars_bot : (bot : Pattern Sym V).vars = ∅ := by rfl
+
 @[simp, grind =] theorem vars_neg (φ : Pattern Sym V) : φ.neg.vars = φ.vars := by rfl
 
 @[simp, grind =]
@@ -291,8 +302,11 @@ def IsAtomic : Pattern Sym V → Prop
   | .neg _ | .imp _ _ | .and _ _ | .or _ _ | .app _ _ | .all _ _ | .ex _ _ => False
 
 @[simp] theorem isAtomic_var (x : V) : (var x : Pattern Sym V).IsAtomic := by trivial
+
 @[simp] theorem isAtomic_sym (σ : Sym) : (sym σ : Pattern Sym V).IsAtomic := by trivial
+
 @[simp] theorem isAtomic_bot : (bot : Pattern Sym V).IsAtomic := by trivial
+
 @[simp] theorem not_isAtomic_neg (φ : Pattern Sym V) : ¬ φ.neg.IsAtomic := by intro h; exact h
 
 @[simp]

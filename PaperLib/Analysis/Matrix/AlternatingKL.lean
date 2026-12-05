@@ -49,6 +49,7 @@ private lemma tendsto_sum_finset {α β : Type*} {s : Finset α} {f : α → β 
   | insert a s ha ih =>
     simp_rw [Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add (ih fun x hx ↦ h x (Finset.mem_insert_of_mem hx))
+
 private lemma tendsto_relEntropy_right_of_support {ι κ : Type*} [Fintype ι] [Fintype κ]
     {P Q : Matrix ι κ ℝ} {N_seq : ℕ → Matrix ι κ ℝ} (hsupp : ∀ i j, Q i j = 0 → P i j = 0)
     (htend : Filter.Tendsto N_seq Filter.atTop (𝓝 Q)) :
@@ -60,6 +61,7 @@ private lemma tendsto_relEntropy_right_of_support {ι κ : Type*} [Fintype ι] [
   · exact tendsto_const_nhds.sub (tendsto_const_nhds.mul
       ((Real.continuousAt_log fun h0 ↦ hPij (hsupp i j h0)).tendsto.comp
         (tendsto_pi_nhds.1 (tendsto_pi_nhds.1 htend i) j)))
+
 private lemma support_and_relEntropy_le_of_tendsto {ι κ : Type*} [Fintype ι] [Fintype κ]
     {P Q : Matrix ι κ ℝ} {M_seq N_seq : ℕ → Matrix ι κ ℝ} {L : ℝ}
     (hP0 : ∀ i j, 0 ≤ P i j) (hQ0 : ∀ i j, 0 ≤ Q i j)
@@ -94,12 +96,14 @@ private lemma extRelEntropy_sinkhornPair_fst_snd_eq (hK : ∀ i j, 0 ≤ K i j)
       ↑(relEntropy (sinkhornPair K a b k).1 (sinkhornPair K a b m).2) :=
   extRelEntropy_eq_relEntropy fun i j h0 ↦ (sinkhornPair_fst_eq_zero_iff hK hK_row hK_col ha hb k
     i j).2 ((sinkhornPair_snd_eq_zero_iff hK hK_row hK_col ha hb m i j).1 h0)
+
 private lemma extRelEntropy_of_rowMarginSlice_fst_eq (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (hM : M ∈ rowMarginSlice K a) (k : ℕ) :
     extRelEntropy M (sinkhornPair K a b k).1 = ↑(relEntropy M (sinkhornPair K a b k).1) :=
   extRelEntropy_eq_relEntropy fun i j h0 ↦ (mem_supportCone_iff.1 (mem_rowMarginSlice_iff.1 hM).1).2
     i j ((sinkhornPair_fst_eq_zero_iff hK hK_row hK_col ha hb k i j).1 h0)
+
 private lemma extRelEntropy_of_rowMarginSlice_snd_eq (hK : ∀ i j, 0 ≤ K i j)
     (hK_row : ∀ i, 0 < ∑ j, K i j) (hK_col : ∀ j, 0 < ∑ i, K i j) (ha : ∀ i, 0 < a i)
     (hb : ∀ j, 0 < b j) (hM : M ∈ rowMarginSlice K a) (k : ℕ) :

@@ -102,6 +102,7 @@ def length {u v : V} : H.Walk u v → ℕ
   | cons _ _ _ _ _ p => p.length + 1
 
 @[simp] theorem length_nil {u : V} (hu : u ∈ V(H)) : (Walk.nil hu : H.Walk u u).length = 0 := rfl
+
 @[simp] theorem length_cons {u v w : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) : (Walk.cons e he hu hv hne p).length = p.length + 1 := rfl
 
@@ -112,6 +113,7 @@ def vertices {u v : V} : H.Walk u v → List V
 
 @[simp] theorem vertices_nil {u : V} (hu : u ∈ V(H)) :
     (Walk.nil hu : H.Walk u u).vertices = [u] := rfl
+
 @[simp] theorem vertices_cons {u v w : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) :
     (Walk.cons e he hu hv hne p).vertices = u :: p.vertices := rfl
@@ -122,6 +124,7 @@ def edges {u v : V} : H.Walk u v → List (Set V)
   | cons e _ _ _ _ p => e :: p.edges
 
 @[simp] theorem edges_nil {u : V} (hu : u ∈ V(H)) : (Walk.nil hu : H.Walk u u).edges = [] := rfl
+
 @[simp] theorem edges_cons {u v w : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) : (Walk.cons e he hu hv hne p).edges = e :: p.edges := rfl
 
@@ -136,8 +139,10 @@ lemma single_def {u v : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v 
 
 @[simp] theorem length_single {u v : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) : (single e he hu hv hne : H.Walk u v).length = 1 := rfl
+
 @[simp] theorem vertices_single {u v : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) : (single e he hu hv hne : H.Walk u v).vertices = [u, v] := rfl
+
 @[simp] theorem edges_single {u v : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) : (single e he hu hv hne : H.Walk u v).edges = [e] := rfl
 
@@ -148,6 +153,7 @@ def append {u v w : V} : H.Walk u v → H.Walk v w → H.Walk u w
 
 @[simp] theorem nil_append {u v : V} (hu : u ∈ V(H)) (q : H.Walk u v) :
     (Walk.nil hu).append q = q := rfl
+
 @[simp] theorem cons_append {u v w z : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) (q : H.Walk w z) :
     (Walk.cons e he hu hv hne p).append q = Walk.cons e he hu hv hne (p.append q) := rfl
@@ -264,7 +270,9 @@ def getVert {u v : V} : H.Walk u v → ℕ → V
 
 @[simp] theorem getVert_nil {u : V} (hu : u ∈ V(H)) (m : ℕ) :
     (Walk.nil hu : H.Walk u u).getVert m = u := rfl
+
 @[simp] theorem getVert_zero {u v : V} (w : H.Walk u v) : w.getVert 0 = u := by cases w <;> rfl
+
 @[simp] theorem getVert_cons_succ {u v w : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) (m : ℕ) :
     (Walk.cons e he hu hv hne p).getVert (m + 1) = p.getVert m := rfl
@@ -314,9 +322,11 @@ def ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) {u v : V} : H₁.Walk u v
 
 @[simp] theorem length_ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) {u v : V} (w : H₁.Walk u v) :
     (w.ofSubhypergraph hsub).length = w.length := by induction w <;> simp [ofSubhypergraph, *]
+
 @[simp] theorem vertices_ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) {u v : V}
     (w : H₁.Walk u v) :
     (w.ofSubhypergraph hsub).vertices = w.vertices := by induction w <;> simp [ofSubhypergraph, *]
+
 @[simp] theorem edges_ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) {u v : V} (w : H₁.Walk u v) :
     (w.ofSubhypergraph hsub).edges = w.edges := by induction w <;> simp [ofSubhypergraph, *]
 
@@ -329,12 +339,15 @@ def toPrimalWalk {u v : V} : H.Walk u v → H.primalGraph.Walk u v
 
 @[simp] theorem toPrimalWalk_nil {u : V} (hu : u ∈ V(H)) :
     (Walk.nil hu : H.Walk u u).toPrimalWalk = SimpleGraph.Walk.nil := rfl
+
 @[simp] theorem toPrimalWalk_cons {u v w : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) (p : H.Walk v w) :
     (Walk.cons e he hu hv hne p).toPrimalWalk =
       SimpleGraph.Walk.cons (primalGraph_adj.mpr ⟨hne, e, he, hu, hv⟩) p.toPrimalWalk := rfl
+
 @[simp] theorem length_toPrimalWalk {u v : V} (w : H.Walk u v) :
     w.toPrimalWalk.length = w.length := by induction w <;> simp [*]
+
 @[simp] theorem support_toPrimalWalk {u v : V} (w : H.Walk u v) :
     w.toPrimalWalk.support = w.vertices := by induction w <;> simp [*]
 
@@ -366,6 +379,7 @@ lemma isPath_def {u v : V} (w : H.Walk u v) :
 
 @[simp] theorem isPath_nil {u : V} (hu : u ∈ V(H)) : (Walk.nil hu : H.Walk u u).IsPath := by
   simp [isPath_def]
+
 @[simp] theorem isPath_single {u v : V} (e : Set V) (he : e ∈ E(H)) (hu : u ∈ e) (hv : v ∈ e)
     (hne : u ≠ v) : (Walk.single e he hu hv hne : H.Walk u v).IsPath := by simp [isPath_def, hne]
 
@@ -710,6 +724,7 @@ def symm (φ : G.Iso H) : H.Iso G where
         mapSet_symm_mapSet φ.toEquiv (G.subset_vertexSet_of_mem_edgeSet he)⟩
 
 @[simp] theorem symm_toEquiv (φ : G.Iso H) : φ.symm.toEquiv = φ.toEquiv.symm := rfl
+
 @[simp] theorem symm_symm (φ : G.Iso H) : φ.symm.symm = φ := by ext x; rfl
 
 /-- Composition of hypergraph isomorphisms `φ : G.Iso H` and `ψ : H.Iso K`. -/
@@ -836,6 +851,7 @@ def transportToUnivIso (G : Hypergraph α) (e : V(G) ≃ β) : G.Iso (G.transpor
 
 @[simp] theorem size_transportToUniv (G : Hypergraph α) (e : V(G) ≃ β) :
     (G.transportToUniv e).size = G.size := (G.transportToUnivIso e).size_eq.symm
+
 @[simp] theorem order_transportToUniv (G : Hypergraph α) (e : V(G) ≃ β) :
     (G.transportToUniv e).order = G.order := (G.transportToUnivIso e).order_eq.symm
 

@@ -58,6 +58,7 @@ open Polynomial
 private theorem nsmul_prime_eq_zero_of_charP (A : Type*) {M : Type*} [Semiring A]
     [AddCommMonoid M] [Module A M] (p : ℕ) [CharP A p] (m : M) : p • m = 0 := by
   rw [← Nat.cast_smul_eq_nsmul A, CharP.cast_eq_zero A p, zero_smul]
+
 private theorem add_pow_prime_of_commute {S : Type*} [Ring S] (p : ℕ) [hp : Fact p.Prime]
     (hpS : ∀ s : S, p • s = 0) {x y : S} (hxy : Commute x y) : (x + y) ^ p = x ^ p + y ^ p := by
   rw [hxy.add_pow', Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -72,6 +73,7 @@ private theorem add_pow_prime_of_commute {S : Type*} [Ring S] (p : ℕ) [hp : Fa
           (by rw [Finset.mem_range] at hi; omega) with ⟨q, hq⟩
         rw [hq, mul_comm, mul_nsmul, hpS]
     rw [hmid, zero_add, add_comm]
+
 private theorem iterate_commutator_prime {S : Type*} [Ring S] (p : ℕ) [hp : Fact p.Prime]
     (hpS : ∀ s : S, p • s = 0) (x y : S) :
     ((fun z : S ↦ x * z - z * x)^[p]) y = x ^ p * y - y * x ^ p := by
@@ -97,6 +99,7 @@ private theorem iterate_commutator_prime {S : Type*} [Ring S] (p : ℕ) [hp : Fa
     have h2 := hp2 ▸ hpS (y * x ^ 2)
     rw [two_nsmul] at h2; rw [sub_eq_add_neg, ← eq_neg_of_add_eq_zero_left h2]
   · rw [Odd.neg_one_pow hodd, neg_one_zsmul, ← sub_eq_add_neg]
+
 private theorem nsmul_eq_zero_of_lt_prime {A : Type*} [CommRing A] (p : ℕ) [hp : Fact p.Prime]
     [CharP A p] {k : ℕ} (hk0 : 0 < k) (hkp : k < p) {a : A} (h : k • a = 0) : a = 0 := by
   have hcop : Nat.Coprime k p :=
@@ -109,14 +112,17 @@ private theorem nsmul_eq_zero_of_lt_prime {A : Type*} [CommRing A] (p : ℕ) [hp
     have hka : (k : A) * a = 0 := by rwa [← smul_eq_mul, Nat.cast_smul_eq_nsmul]
     linear_combination Nat.gcdA k p * hka + (a * (Nat.gcdB k p : A)) * CharP.cast_eq_zero A p
   simpa using h1
+
 private noncomputable def mapCoeffsLinear {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (D : Derivation R A A) : Module.End R A[X] :=
   (PolynomialModule.equivPolynomial (R := R) (S := A)).toLinearMap ∘ₗ
     PolynomialModule.map R (D : A →ₗ[R] A) ∘ₗ
     (PolynomialModule.equivPolynomial (R := R) (S := A)).symm.toLinearMap
+
 private theorem mapCoeffsLinear_monomial {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (D : Derivation R A A) (n : ℕ) (a : A) :
     mapCoeffsLinear D (monomial n a) = monomial n (D a) := by simp [mapCoeffsLinear]
+
 private theorem coeff_mapCoeffsLinear {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (D : Derivation R A A) (P : A[X]) (n : ℕ) :
     (mapCoeffsLinear D P).coeff n = D (P.coeff n) := by
@@ -124,11 +130,13 @@ private theorem coeff_mapCoeffsLinear {R A : Type*} [CommRing R] [CommRing A] [A
   | add p q hp hq => simp [map_add, hp, hq]
   | monomial m a =>
     rw [mapCoeffsLinear_monomial]; rcases eq_or_ne m n with rfl | hmn <;> simp [coeff_monomial, *]
+
 private theorem eval_one_mapCoeffsLinear {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (D : Derivation R A A) (P : A[X]) : (mapCoeffsLinear D P).eval 1 = D (P.eval 1) := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq => simp [map_add, eval_add, hp, hq]
   | monomial n a => simp [mapCoeffsLinear_monomial]
+
 private theorem mapCoeffsLinear_add_mulLeft_CX_pow_prime_one {R A : Type*} [CommRing R]
     [CommRing A] [Algebra R A] (p : ℕ) [hp : Fact p.Prime] [CharP A p]
     (D : Derivation R A A) (u : A) :
@@ -226,6 +234,7 @@ private theorem mapCoeffsLinear_add_mulLeft_CX_pow_prime_one {R A : Type*} [Comm
           simp [nsmul_eq_zero_of_lt_prime p (Nat.succ_pos m) hnp hd', hm0, hnp.ne]
       · simp [(hcoeff_top n).2, hn1.symm]
       · simp [(hcoeff_top p).1 n hpn, hn1.symm, hpn.ne']
+
 private theorem add_mulLeft_pow_prime_one {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (p : ℕ) [Fact p.Prime] [CharP A p] (D : Derivation R A A) (u : A) :
     (((D : Module.End R A) + LinearMap.mulLeft R u) ^ p) 1 = u ^ p + (D : A → A)^[p - 1] u := by
@@ -240,9 +249,11 @@ private theorem add_mulLeft_pow_prime_one {R A : Type*} [CommRing R] [CommRing A
         D (((M ^ k) 1).eval 1) + u * ((M ^ k) 1).eval 1
       rw [eval_add, eval_one_mapCoeffsLinear, eval_mul, eval_mul, eval_C, eval_X, mul_one]
   rw [← heval p, mapCoeffsLinear_add_mulLeft_CX_pow_prime_one p D u]; simp [add_comm]
+
 private def smulEnd (R : Type*) {A E : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup E] [Module R E] [Module A E] [IsScalarTower R A E] (a : A) : Module.End R E :=
   (LinearMap.lsmul A E a).restrictScalars R
+
 private theorem hochschild_pow_prime_apply {R A E : Type*} [CommRing R] [CommRing A]
     [Algebra R A] [AddCommGroup E] [Module R E] [Module A E] [IsScalarTower R A E]
     (p : ℕ) [Fact p.Prime] [CharP A p] (D : Derivation R A A) (L : Module.End R E)

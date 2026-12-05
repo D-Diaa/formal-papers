@@ -1155,8 +1155,11 @@ theorem exists_subcritical_exp_decay_intLatticeGraph_two_quarter :
 /-! #### Concrete $K_3$ Evaluators for Grimmett Sandwich and FKG/BK Counterexamples -/
 
 private noncomputable def halfUnit : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+
 private def e01Fin3 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(0, 1), by decide⟩
+
 private def e12Fin3 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(1, 2), by decide⟩
+
 private def e02Fin3 : (⊤ : SimpleGraph (Fin 3)).edgeSet := ⟨s(0, 2), by decide⟩
 
 private lemma finThree_edge_cases (e : (⊤ : SimpleGraph (Fin 3)).edgeSet) :

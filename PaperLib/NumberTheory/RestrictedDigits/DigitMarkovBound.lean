@@ -49,24 +49,29 @@ namespace Nat.RestrictedDigits.MarkovBound
 /-- Single-digit sum $g_{b,d}(t) = \sum_{r \in \{0, \dots, b - 1\} \setminus \{d\}} e(r t)$. -/
 noncomputable def singleDigitSum (b d : ℕ) (t : ℝ) : ℂ :=
   ∑ r ∈ (Finset.range b).erase d, CircleMethod.stdExp ((r : ℝ) * t)
+
 /-- At frequency $t = 0$, `singleDigitSum b d 0` equals $b - 1$ whenever $d < b$. -/
 @[scoped simp]
 theorem singleDigitSum_zero_right {b d : ℕ} (hdb : d < b) :
     singleDigitSum b d 0 = ((b - 1 : ℕ) : ℂ) := by
   simp only [singleDigitSum, mul_zero, CircleMethod.stdExp_zero, Finset.sum_const, nsmul_eq_mul,
     mul_one, Finset.card_erase_of_mem (Finset.mem_range.mpr hdb), Finset.card_range]
+
 /-- Unit periodicity $g_{b,d}(t + 1) = g_{b,d}(t)$ of `singleDigitSum`. -/
 theorem singleDigitSum_periodic (b d : ℕ) : Function.Periodic (singleDigitSum b d) 1 := fun t ↦
   Finset.sum_congr rfl fun r _ ↦ by
     rw [show (r : ℝ) * (t + 1) = (r : ℝ) * t + (r : ℝ) by ring]
     exact CircleMethod.stdExp_add_intCast ((r : ℝ) * t) (r : ℤ)
+
 private lemma singleDigitSum_add_natCast (b d : ℕ) (t : ℝ) (n : ℕ) :
     singleDigitSum b d (t + (n : ℝ)) = singleDigitSum b d t := by
   simpa using (singleDigitSum_periodic b d).nat_mul n t
+
 /-- Pointwise triangle-inequality bound $\|g_{b,d}(t)\| \le b - 1$ for $d < b$. -/
 theorem norm_singleDigitSum_le {b d : ℕ} (hdb : d < b) (t : ℝ) :
     ‖singleDigitSum b d t‖ ≤ ((b - 1 : ℕ) : ℝ) :=
   (norm_sum_le _ _).trans_eq (by simp [Finset.card_erase_of_mem (Finset.mem_range.mpr hdb)])
+
 private lemma contDiff_singleDigitSum (b d : ℕ) : ContDiff ℝ 1 (singleDigitSum b d) := by
   unfold singleDigitSum
   refine ContDiff.sum fun r _ ↦ ?_
@@ -78,13 +83,16 @@ private lemma contDiff_singleDigitSum (b d : ℕ) : ContDiff ℝ 1 (singleDigitS
     ring_nf
   rw [heq]
   exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
+
 /-- Product trigonometric polynomial $F_{b,d,k}(t) = \prod_{j=0}^{k-1} g_{b,d}(b^j t)$. -/
 noncomputable def digitProductTrig (b d k : ℕ) (t : ℝ) : ℂ :=
   ∏ j ∈ Finset.range k, singleDigitSum b d ((b : ℝ) ^ j * t)
+
 /-- At $k = 0$, the empty product `digitProductTrig b d 0 t` equals $1$. -/
 @[scoped simp]
 theorem digitProductTrig_zero (b d : ℕ) (t : ℝ) : digitProductTrig b d 0 t = 1 := by
   simp [digitProductTrig]
+
 /-- Bottom-digit multiplicative recursion $F_{b,d,k+1}(t) = g_{b,d}(t)\, F_{b,d,k}(b t)$. -/
 @[scoped simp]
 theorem digitProductTrig_succ (b d k : ℕ) (t : ℝ) :
@@ -94,10 +102,12 @@ theorem digitProductTrig_succ (b d k : ℕ) (t : ℝ) :
   rw [Finset.prod_range_succ', pow_zero, one_mul, mul_comm]
   exact congrArg (singleDigitSum b d t * ·)
     (Finset.prod_congr rfl fun j _ ↦ by rw [pow_succ, mul_assoc])
+
 private lemma digitProductTrig_succ_top (b d k : ℕ) (t : ℝ) :
     digitProductTrig b d (k + 1) t =
       digitProductTrig b d k t * singleDigitSum b d ((b : ℝ) ^ k * t) :=
   Finset.prod_range_succ _ k
+
 /-- Unit periodicity $F_{b,d,k}(t + 1) = F_{b,d,k}(t)$ of `digitProductTrig`. -/
 theorem digitProductTrig_periodic (b d k : ℕ) : Function.Periodic (digitProductTrig b d k) 1 :=
   fun t ↦ Finset.prod_congr rfl fun j _ ↦ by
@@ -105,6 +115,7 @@ theorem digitProductTrig_periodic (b d k : ℕ) : Function.Periodic (digitProduc
       push_cast
       ring
     rw [hshift, singleDigitSum_add_natCast]
+
 /-- Continuous differentiability ($C^1$) of `digitProductTrig b d k` on $\mathbb{R}$. -/
 theorem contDiff_digitProductTrig (b d k : ℕ) : ContDiff ℝ 1 (digitProductTrig b d k) := by
   induction k with
@@ -116,6 +127,7 @@ theorem contDiff_digitProductTrig (b d k : ℕ) : ContDiff ℝ 1 (digitProductTr
       fun t ↦ singleDigitSum b d t * digitProductTrig b d k ((b : ℝ) * t) from
         funext (digitProductTrig_succ b d k)]
     exact (contDiff_singleDigitSum b d).mul (ih.comp (contDiff_const.mul contDiff_id))
+
 private lemma sum_range_pow_succ_eq {α : Type*} [AddCommMonoid α] {b : ℕ} (hb : 1 ≤ b)
     (k : ℕ) (f : ℕ → α) : ∑ n ∈ Finset.range (b ^ (k + 1)), f n =
       ∑ q ∈ Finset.range (b ^ k), ∑ r ∈ Finset.range b, f (b * q + r) := by
@@ -265,24 +277,30 @@ theorem sum_filter_omitsDigit_zero_stdExp_eq_sum_digitProductTrig {b : ℕ}
 f((t+a)/b)$. -/
 noncomputable def digitTransferOp (b d : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ a ∈ Finset.range b, ‖singleDigitSum b d ((t + (a : ℝ)) / (b : ℝ))‖ * f ((t + (a : ℝ)) / (b : ℝ))
+
 /-- One-step transfer profile $(\mathcal{T}_{b,d}\mathbf{1})(t) = \sum_{a<b}
 \|g_{b,d}((t+a)/b)\|$. -/
 noncomputable def digitTransferProfile (b d : ℕ) (t : ℝ) : ℝ :=
   digitTransferOp b d (fun _ ↦ 1) t
+
 /-- Explicit sum expansion of `digitTransferProfile`. -/
 @[scoped simp]
 theorem digitTransferProfile_apply (b d : ℕ) (t : ℝ) : digitTransferProfile b d t =
     ∑ a ∈ Finset.range b, ‖singleDigitSum b d ((t + (a : ℝ)) / (b : ℝ))‖ := by
   simp [digitTransferProfile, digitTransferOp]
+
 /-- Positivity-preserving monotonicity of `digitTransferOp b d`. -/
 theorem digitTransferOp_mono {b d : ℕ} {f g : ℝ → ℝ} (hfg : ∀ t : ℝ, f t ≤ g t) (t : ℝ) :
     digitTransferOp b d f t ≤ digitTransferOp b d g t :=
   Finset.sum_le_sum fun _ _ ↦ mul_le_mul_of_nonneg_left (hfg _) (norm_nonneg _)
+
 private lemma digitTransferOp_const (b d : ℕ) (c t : ℝ) :
     digitTransferOp b d (fun _ ↦ c) t = digitTransferProfile b d t * c := by
   rw [digitTransferOp, digitTransferProfile_apply, Finset.sum_mul]
+
 private lemma star_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
     star (∑ i ∈ s, f i) = ∑ i ∈ s, star (f i) := by simp only [Complex.star_def, map_sum]
+
 private lemma sum_range_stdExp_int_div_eq_zero {b : ℕ} (hb : 1 ≤ b) {m : ℤ}
     (hm_ne : m ≠ 0) (hm_lt : |m| < (b : ℤ)) :
     ∑ a ∈ Finset.range b, CircleMethod.stdExp ((m : ℝ) * (a : ℝ) / (b : ℝ)) = 0 := by
@@ -402,6 +420,7 @@ theorem sum_range_pow_norm_digitProductTrig_shift {b : ℕ} (hb : 1 ≤ b) (d k 
       rw [mul_add, mul_div_cancel₀ _ (pow_ne_zero k hb_ne)]
     rw [hu_eq, digitProductTrig_succ_top, norm_mul, htop_shift, singleDigitSum_add_natCast,
       mul_comm]
+
 private lemma iterate_digitTransferOp_le_pow {b d : ℕ} {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ t : ℝ, digitTransferProfile b d t ≤ M) (k : ℕ) (t : ℝ) :
     ((digitTransferOp b d)^[k] (fun _ ↦ 1)) t ≤ M ^ k := by
@@ -423,6 +442,7 @@ theorem sum_range_pow_norm_digitProductTrig_le_pow {b d : ℕ} {M : ℝ}
     ∑ a ∈ Finset.range (b ^ k), ‖digitProductTrig b d k (β + (a : ℝ) / ((b : ℝ) ^ k))‖ ≤ M ^ k := by
   rw [sum_range_pow_norm_digitProductTrig_shift hb d k β]
   exact iterate_digitTransferOp_le_pow hM0 hM k ((b : ℝ) ^ k * β)
+
 private lemma continuous_sum_range (n : ℕ) (f : ℕ → ℝ → ℝ) (hf : ∀ a < n, Continuous (f a)) :
     Continuous (fun u ↦ ∑ a ∈ Finset.range n, f a u) := by
   induction n with
@@ -432,6 +452,7 @@ private lemma continuous_sum_range (n : ℕ) (f : ℕ → ℝ → ℝ) (hf : ∀
       fun u ↦ (∑ a ∈ Finset.range n, f a u) + f n u from
         funext fun u ↦ Finset.sum_range_succ (fun a ↦ f a u) n]
     exact (ih fun a ha ↦ hf a (Nat.lt_succ_of_lt ha)).add (hf n (Nat.lt_succ_self n))
+
 private lemma intervalIntegral_finset_range_sum (n : ℕ) (f : ℕ → ℝ → ℝ)
     (hf : ∀ a < n, Continuous (f a)) :
     ∫ u in (0 : ℝ)..1, (∑ a ∈ Finset.range n, f a u) =
@@ -446,6 +467,7 @@ private lemma intervalIntegral_finset_range_sum (n : ℕ) (f : ℕ → ℝ → �
         funext fun u ↦ Finset.sum_range_succ (fun a ↦ f a u) n,
       intervalIntegral.integral_add (hcs.intervalIntegrable _ _) (hcn.intervalIntegrable _ _),
       ih (fun a ha ↦ hf a (Nat.lt_succ_of_lt ha)), Finset.sum_range_succ]
+
 private lemma integral_mul_comp_mul_periodic {b : ℕ} (hb : 1 ≤ b) {h Φ : ℝ → ℝ}
     (hh : Continuous h) (hΦ : Continuous Φ) (hΦ_per : Function.Periodic Φ 1) :
     ∫ t in (0 : ℝ)..1, h t * Φ ((b : ℝ) * t) = (b : ℝ)⁻¹ * ∫ u in (0 : ℝ)..1,
@@ -530,6 +552,7 @@ theorem integral_norm_digitProductTrig_le {b d : ℕ} {M : ℝ}
       _ ≤ (M / (b : ℝ)) * (M / (b : ℝ)) ^ k :=
           mul_le_mul_of_nonneg_left ih (div_nonneg hM0 hb_pos.le)
       _ = (M / (b : ℝ)) ^ (k + 1) := by ring
+
 private lemma norm_deriv_singleDigitSum_le {b d : ℕ} (hdb : d < b) (t : ℝ) :
     ‖deriv (singleDigitSum b d) t‖ ≤ 2 * Real.pi * ((b : ℝ) ^ 2) := by
   have hd_sum : HasDerivAt (singleDigitSum b d) (∑ r ∈ (Finset.range b).erase d,
@@ -558,6 +581,7 @@ private lemma norm_deriv_singleDigitSum_le {b d : ℕ} (hdb : d < b) (t : ℝ) :
     _ ≤ (b : ℝ) * (2 * Real.pi * (b : ℝ)) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le b 1) (by positivity)
     _ = 2 * Real.pi * ((b : ℝ) ^ 2) := by ring
+
 private lemma deriv_periodic_of_periodic {F : ℝ → ℂ} (hF : Differentiable ℝ F)
     (hper : Function.Periodic F 1) : Function.Periodic (deriv F) 1 := fun u ↦ by
   have hd : HasDerivAt (fun x : ℝ ↦ F (x + 1)) (deriv F (u + 1)) u :=
@@ -685,6 +709,7 @@ theorem digitTransferProfile_periodic {b : ℕ} (hb : 1 ≤ b) (d : ℕ) :
     push_cast
     ring
   simp_rw [hwrap, singleDigitSum_add_natCast, hshift]
+
 private lemma norm_singleDigitSum_neg (b d : ℕ) (u : ℝ) :
     ‖singleDigitSum b d (-u)‖ = ‖singleDigitSum b d u‖ := by
   have hstar : singleDigitSum b d (-u) = star (singleDigitSum b d u) := by
@@ -692,6 +717,7 @@ private lemma norm_singleDigitSum_neg (b d : ℕ) (u : ℝ) :
     rw [star_finset_sum]
     exact Finset.sum_congr rfl fun r _ ↦ by rw [mul_neg, CircleMethod.star_stdExp]
   rw [hstar, norm_star]
+
 /-- Evenness $(\mathcal{T}_{b,d}\mathbf{1})(-t) = (\mathcal{T}_{b,d}\mathbf{1})(t)$ ($b \ge 1$). -/
 theorem digitTransferProfile_neg {b : ℕ} (hb : 1 ≤ b) (d : ℕ) (t : ℝ) :
     digitTransferProfile b d (-t) = digitTransferProfile b d t := by
@@ -706,6 +732,7 @@ theorem digitTransferProfile_neg {b : ℕ} (hb : 1 ≤ b) (d : ℕ) (t : ℝ) :
     field_simp [hb_ne]
     ring
   rw [harg, singleDigitSum_add_natCast, norm_singleDigitSum_neg]
+
 /-- Digit reflection $(\mathcal{T}_{b,b-1-d}\mathbf{1})(t) = (\mathcal{T}_{b,d}\mathbf{1})(t)$. -/
 theorem digitTransferProfile_reflect_digit {b d : ℕ} (hdb : d < b) (t : ℝ) :
     digitTransferProfile b (b - 1 - d) t = digitTransferProfile b d t := by
@@ -736,6 +763,7 @@ theorem digitTransferProfile_reflect_digit {b d : ℕ} (hdb : d < b) (t : ℝ) :
         ring
     rw [hbij, norm_mul, CircleMethod.norm_stdExp, one_mul, norm_star]
   simp only [digitTransferProfile_apply, hnorm_eq]
+
 private lemma norm_singleDigitSum_ten_eq_centered (d : ℕ) (u : ℝ) :
     ‖singleDigitSum 10 d u‖ =
       ‖∑ r ∈ (Finset.range 10).erase d, CircleMethod.stdExp (((r : ℝ) - 9 / 2) * u)‖ := by
@@ -800,6 +828,7 @@ private lemma nonneg_of_deriv_nonneg_on_Ici (f f' : ℝ → ℝ) (hf0 : f 0 = 0)
     monotoneOn_of_deriv_nonneg (convex_Ici 0) hdiff.continuous.continuousOn hdiff.differentiableOn
       fun y hy ↦ (hd y).deriv ▸ hf' y (interior_subset hy)
   exact hf0 ▸ hmono (le_rfl : (0 : ℝ) ∈ Set.Ici 0) hx hx
+
 private lemma one_sub_sq_div_two_le_cos_nonneg {x : ℝ} (hx : 0 ≤ x) :
     1 - x ^ 2 / 2 ≤ Real.cos x := by
   suffices h : 0 ≤ Real.cos x - (1 - x ^ 2 / 2) by linarith
@@ -808,6 +837,7 @@ private lemma one_sub_sq_div_two_le_cos_nonneg {x : ℝ} (hx : 0 ≤ x) :
   convert (Real.hasDerivAt_cos y).sub
     ((hasDerivAt_const y 1).sub ((hasDerivAt_pow 2 y).div_const 2)) using 1
   ring
+
 private lemma sub_cube_div_six_le_sin {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 ≤ Real.sin x := by
   suffices h : 0 ≤ Real.sin x - (x - x ^ 3 / 6) by linarith
   refine nonneg_of_deriv_nonneg_on_Ici (fun y ↦ Real.sin y - (y - y ^ 3 / 6))
@@ -816,6 +846,7 @@ private lemma sub_cube_div_six_le_sin {x : ℝ} (hx : 0 ≤ x) : x - x ^ 3 / 6 �
   convert (Real.hasDerivAt_sin y).sub
     ((hasDerivAt_id' y).sub ((hasDerivAt_pow 3 y).div_const 6)) using 1
   ring
+
 private lemma cos_le_deg_four_nonneg {x : ℝ} (hx : 0 ≤ x) :
     Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
   suffices h : 0 ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 - Real.cos x by linarith
@@ -825,6 +856,7 @@ private lemma cos_le_deg_four_nonneg {x : ℝ} (hx : 0 ≤ x) :
   convert (((hasDerivAt_const y 1).sub ((hasDerivAt_pow 2 y).div_const 2)).add
     ((hasDerivAt_pow 4 y).div_const 24)).sub (Real.hasDerivAt_cos y) using 1
   ring
+
 private lemma sin_le_deg_five {x : ℝ} (hx : 0 ≤ x) :
     Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
   suffices h : 0 ≤ x - x ^ 3 / 6 + x ^ 5 / 120 - Real.sin x by linarith
@@ -834,6 +866,7 @@ private lemma sin_le_deg_five {x : ℝ} (hx : 0 ≤ x) :
   convert (((hasDerivAt_id' y).sub ((hasDerivAt_pow 3 y).div_const 6)).add
     ((hasDerivAt_pow 5 y).div_const 120)).sub (Real.hasDerivAt_sin y) using 1
   ring
+
 private lemma deg_six_le_cos_nonneg {x : ℝ} (hx : 0 ≤ x) :
     1 - x ^ 2 / 2 + x ^ 4 / 24 - x ^ 6 / 720 ≤ Real.cos x := by
   suffices h : 0 ≤ Real.cos x - (1 - x ^ 2 / 2 + x ^ 4 / 24 - x ^ 6 / 720) by linarith
@@ -845,31 +878,38 @@ private lemma deg_six_le_cos_nonneg {x : ℝ} (hx : 0 ≤ x) :
     ((((hasDerivAt_const y 1).sub ((hasDerivAt_pow 2 y).div_const 2)).add
       ((hasDerivAt_pow 4 y).div_const 24)).sub ((hasDerivAt_pow 6 y).div_const 720)) using 1
   ring
+
 private lemma int_ediv_le_real_div (A : ℤ) {B : ℤ} (hB : 0 < B) :
     ((A / B : ℤ) : ℝ) ≤ (A : ℝ) / (B : ℝ) := by
   rw [le_div_iff₀' (by exact_mod_cast hB)]
   have hdiv := Int.mul_ediv_add_emod A B
   have hmod := Int.emod_nonneg A hB.ne'
   exact_mod_cast (by linarith : B * (A / B) ≤ A)
+
 private lemma real_div_le_int_ediv_add_one (A : ℤ) {B : ℤ} (hB : 0 < B) :
     (A : ℝ) / (B : ℝ) ≤ ((A / B + 1 : ℤ) : ℝ) := by
   rw [div_le_iff₀' (by exact_mod_cast hB)]
   have hdiv := Int.mul_ediv_add_emod A B
   have hmod := Int.emod_lt_of_pos A hB
   exact_mod_cast (by linarith : A ≤ B * (A / B + 1))
+
 private def cosScaledLoBase (r : ℕ) : ℤ :=
   let aLo : ℤ := (314 * (r : ℤ)) / 160
   let aHi : ℤ := (315 * (r : ℤ)) / 160 + 1
   let cHi : ℤ := (aHi ^ 3) / 1000 + 1
   10000 - ((aHi * aHi) / 200 + 1) + (aLo ^ 4) / 2400000000 - ((cHi * cHi) / 72000000000 + 1)
+
 private def cosScaledHiBase (r : ℕ) : ℤ :=
   let aLo : ℤ := (314 * (r : ℤ)) / 160
   let aHi : ℤ := (315 * (r : ℤ)) / 160 + 1
   10000 - (aLo * aLo) / 200 + ((aHi ^ 4) / 2400000000 + 1)
+
 private def reduceMod3200 (p : ℕ) : ℕ := if p % 3200 ≤ 1600 then p % 3200 else 3200 - p % 3200
+
 private def cosScaledLo (p : ℕ) : ℤ :=
   if reduceMod3200 p ≤ 800 then cosScaledLoBase (reduceMod3200 p)
   else -cosScaledHiBase (1600 - reduceMod3200 p)
+
 private def cosScaledHi (p : ℕ) : ℤ :=
   if reduceMod3200 p ≤ 800 then cosScaledHiBase (reduceMod3200 p)
   else -cosScaledLoBase (1600 - reduceMod3200 p)
@@ -999,6 +1039,7 @@ private lemma cosScaled_spec (p : ℕ) :
     rw [hsub]
     push_cast
     exact ⟨by linarith, by linarith⟩
+
 private lemma fiveCos_norm_sq_le {d : ℕ} (hd5 : d < 5) (u : ℝ) :
     ‖singleDigitSum 10 d u‖ ^ 2 ≤ (∑ k ∈ Finset.range 5,
       (if k = 4 - d then (1 : ℝ) else 2) * Real.cos ((2 * (k : ℝ) + 1) * Real.pi * u)) ^ 2 + 1 := by
@@ -1081,27 +1122,33 @@ private lemma fiveCos_norm_sq_le {d : ℕ} (hd5 : d < 5) (u : ℝ) :
     ring
   rw [← sq (S - Real.cos θ), ← sq (Real.sin θ), hθ_eq]
   linarith [Real.sin_sq_le_one θ]
+
 private def cosPairFive (base : ℕ) : (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) :=
   ((cosScaledLo (1 * base), cosScaledHi (1 * base)),
    (cosScaledLo (3 * base), cosScaledHi (3 * base)),
    (cosScaledLo (5 * base), cosScaledHi (5 * base)),
    (cosScaledLo (7 * base), cosScaledHi (7 * base)),
    (cosScaledLo (9 * base), cosScaledHi (9 * base)))
+
 private def weightZ (idx k : ℕ) : ℤ := if k = idx then 1 else 2
+
 private def weightedLo (idx : ℕ)
     (v : (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ)) : ℤ :=
   weightZ idx 0 * v.1.1 + weightZ idx 1 * v.2.1.1 + weightZ idx 2 * v.2.2.1.1 +
     weightZ idx 3 * v.2.2.2.1.1 + weightZ idx 4 * v.2.2.2.2.1
+
 private def weightedHi (idx : ℕ)
     (v : (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ)) : ℤ :=
   weightZ idx 0 * v.1.2 + weightZ idx 1 * v.2.1.2 + weightZ idx 2 * v.2.2.1.2 +
     weightZ idx 3 * v.2.2.2.1.2 + weightZ idx 4 * v.2.2.2.2.2
+
 private def isqrtCand (n : ℕ) : ℕ :=
   let s1 := (300 + n / 300) / 2 + 1
   let s2 := (s1 + n / s1) / 2 + 1
   let s3 := (s2 + n / s2) / 2 + 1
   let s4 := (s3 + n / s3) / 2 + 1
   (s4 + n / s4) / 2 + 1
+
 private def termBoundAndOk (idx : ℕ)
     (v : (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ)) : ℕ × Bool :=
   let reLo := weightedLo idx v
@@ -1110,12 +1157,15 @@ private def termBoundAndOk (idx : ℕ)
   let q : ℤ := (reAbs * reAbs + 100000000) / 10000 + 1
   let s : ℕ := isqrtCand q.toNat
   (s, decide (q ≤ (s : ℤ) * (s : ℤ)))
+
 private def checkMidpoint (m : ℕ) : Bool :=
   let vs := (List.range 10).map fun a ↦ cosPairFive (2 * m + 1 + 160 * a)
   (List.range 5).all fun d ↦
     let res := vs.map (termBoundAndOk (4 - d))
     (res.all Prod.snd) && decide ((res.map Prod.fst).sum ≤ 2700)
+
 private theorem all_midpoints_certified : ((List.range 40).all checkMidpoint) = true := by decide
+
 private lemma singleDigitSum_midpoint_term_le {d m a : ℕ} (hd5 : d < 5)
     (hok : (termBoundAndOk (4 - d) (cosPairFive (2 * m + 1 + 160 * a))).2 = true) :
     100 * ‖singleDigitSum 10 d ((((2 * (m : ℝ) + 1) / 160) + (a : ℝ)) / 10)‖ ≤
@@ -1218,6 +1268,7 @@ private lemma sum_range_natCast_eq_list_sum (n : ℕ) (f : ℕ → ℕ) :
   | succ n ih =>
     rw [Finset.sum_range_succ, ih, List.range_succ, List.map_append, List.sum_append]
     simp
+
 private lemma digitTransferProfile_ten_midpoint_le {d m : ℕ} (hd5 : d < 5) (hm : m < 40) :
     digitTransferProfile 10 d ((2 * (m : ℝ) + 1) / 160) ≤ 27 := by
   have hcm := (List.all_eq_true.mp all_midpoints_certified) m (List.mem_range.mpr hm)
@@ -1242,6 +1293,7 @@ private lemma digitTransferProfile_ten_midpoint_le {d m : ℕ} (hd5 : d < 5) (hm
     rw [sum_range_natCast_eq_list_sum]
     exact_mod_cast hdec
   linarith
+
 private lemma exists_midpoint_forty_Icc {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1 / 2) :
     ∃ m : ℕ, m < 40 ∧ |t - (2 * (m : ℝ) + 1) / 160| ≤ 1 / 160 := by
   let k := min 39 ⌊80 * t⌋₊
@@ -1292,6 +1344,7 @@ theorem twentyEight_lt_nine_mul_sqrt_ten : (28 : ℝ) < 9 * Real.sqrt 10 := by
   refine lt_of_pow_lt_pow_left₀ 2 (by positivity) ?_
   rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10)]
   norm_num
+
 /-- Sub-$1/2$ decimal $L^1$ Fourier exponent bound $\frac{\log(14/5)}{\log 10} < 0.448 < 1/2$. -/
 theorem decimal_l1_fourier_exponent_lt :
     Real.log (14 / 5) / Real.log 10 < (0.448 : ℝ) ∧ (0.448 : ℝ) < 1 / 2 := by
@@ -1301,6 +1354,7 @@ theorem decimal_l1_fourier_exponent_lt :
       Real.log_lt_log (by positivity) (by norm_num : (14 / 5 : ℝ) ^ 125 < (10 : ℝ) ^ 56)
   rw [div_lt_iff₀ (Real.log_pos (by norm_num))]
   linarith
+
 /-- Maynard's Type-I level-of-distribution exponent $1 - \frac{\log(28/9)}{\log 10} > \frac{1}{2}$.
 -/
 theorem half_lt_maynard_typeI_exponent :
@@ -1311,12 +1365,14 @@ theorem half_lt_maynard_typeI_exponent :
   have hdiv : Real.log (28 / 9) / Real.log 10 < 1 / 2 :=
     (div_lt_iff₀ (Real.log_pos (by norm_num))).mpr (by linarith)
   linarith
+
 /-- Unconditional decimal continuous $L^1$ bound $\int_0^1 \|F_{10,d,k}(t)\|\,dt \le (14/5)^k$. -/
 theorem integral_norm_digitProductTrig_ten_le {d : ℕ} (hd : d < 10) (k : ℕ) :
     ∫ t in (0 : ℝ)..1, ‖digitProductTrig 10 d k t‖ ≤ (14 / 5 : ℝ) ^ k := by
   have h := integral_norm_digitProductTrig_le (b := 10) (d := d) (M := 28)
     (by decide) (by norm_num) (digitTransferProfile_ten_le_twentyEight hd) k
   rwa [show (28 : ℝ) / (10 : ℕ) = 14 / 5 by norm_num] at h
+
 /-- Unconditional decimal derivative $L^1$ bound $\int_0^1 \|F_{10,d,k}'(t)\|\,dt \le 400\pi 28^k$.
 -/
 theorem integral_norm_deriv_digitProductTrig_ten_le {d : ℕ} (hd : d < 10) (k : ℕ) :
@@ -1325,6 +1381,7 @@ theorem integral_norm_deriv_digitProductTrig_ten_le {d : ℕ} (hd : d < 10) (k :
     (by decide) hd (by norm_num) (digitTransferProfile_ten_le_twentyEight hd) k).trans_eq ?_
   push_cast
   ring
+
 /-- Unconditional decimal discrete shifted $L^1$ bound $\sum_{a<10^k} \|F_{10,d,k}(\beta+a/10^k)\|
 \le 28^k$. -/
 theorem sum_range_pow_norm_digitProductTrig_ten_le {d : ℕ} (hd : d < 10) (k : ℕ) (β : ℝ) :
@@ -1332,6 +1389,7 @@ theorem sum_range_pow_norm_digitProductTrig_ten_le {d : ℕ} (hd : d < 10) (k : 
       ‖digitProductTrig 10 d k (β + (a : ℝ) / ((10 : ℝ) ^ k))‖ ≤ (28 : ℝ) ^ k :=
   sum_range_pow_norm_digitProductTrig_le_pow (by decide) (by norm_num)
     (digitTransferProfile_ten_le_twentyEight hd) k β
+
 /-- Exact zero-frequency evaluation $(\mathcal{T}_{b,d}\mathbf{1})(0) = 2(b - 1)$ for $d < b$. -/
 theorem digitTransferProfile_zero_eq {b d : ℕ} (hb : 2 ≤ b) (hdb : d < b) :
     digitTransferProfile b d 0 = 2 * ((b - 1 : ℕ) : ℝ) := by

@@ -34,25 +34,31 @@ variable {𝕜 X₀ X₁ V : Type*} [NormedField 𝕜] [NormedAddCommGroup X₀]
   (C : CompatibleCouple 𝕜 X₀ X₁ V)
 /-- Peetre's `J`-functional `J(t, x) = max ‖x‖_{X₀} (t ‖x‖_{X₁})` on `X₀ ∩ X₁`. -/
 def jFunctional (t : ℝ) (x : C.inter) : ℝ := max ‖C.interFst x‖ (t * ‖C.interSnd x‖)
+
 /-- Definitional unfolding of `TauCeti.CompatibleCouple.jFunctional`. -/
 theorem jFunctional_def (t : ℝ) (x : C.inter) :
     C.jFunctional t x = max ‖C.interFst x‖ (t * ‖C.interSnd x‖) := (rfl)
 variable {C} {s t : ℝ}
 @[simp, grind =] theorem jFunctional_zero (t : ℝ) : C.jFunctional t 0 = 0 := by
   simp [jFunctional_def]
+
 /-- At `t = 1`, `J(1, x)` equals `‖x‖_{X₀ ∩ X₁}`. -/
 @[simp, grind =] theorem jFunctional_one (x : C.inter) : C.jFunctional 1 x = ‖x‖ := by
   rw [jFunctional_def, one_mul, C.norm_inter, interFst_apply, interSnd_apply]
+
 /-- Nonnegativity `0 ≤ J(t, x)` for all `t ∈ ℝ` and `x ∈ X₀ ∩ X₁`. -/
 theorem jFunctional_nonneg (x : C.inter) : 0 ≤ C.jFunctional t x :=
   (norm_nonneg _).trans (le_max_left _ _)
+
 /-- `J(t, c • x) = ‖c‖ * J(t, x)`. -/
 theorem jFunctional_smul (t : ℝ) (c : 𝕜) (x : C.inter) :
     C.jFunctional t (c • x) = ‖c‖ * C.jFunctional t x := by
   rw [jFunctional_def, jFunctional_def, map_smul, map_smul, norm_smul, norm_smul,
     mul_max_of_nonneg _ _ (norm_nonneg c)]; congr 1; ring
+
 @[simp, grind =] theorem jFunctional_neg (t : ℝ) (x : C.inter) :
     C.jFunctional t (-x) = C.jFunctional t x := by simp [jFunctional_def]
+
 /-- For `t ≥ 0`, `J(t, x + y) ≤ J(t, x) + J(t, y)`. -/
 theorem jFunctional_add_le (ht : 0 ≤ t) (x y : C.inter) :
     C.jFunctional t (x + y) ≤ C.jFunctional t x + C.jFunctional t y := by
@@ -60,6 +66,7 @@ theorem jFunctional_add_le (ht : 0 ≤ t) (x y : C.inter) :
   · rw [map_add]; exact (norm_add_le _ _).trans (add_le_add (le_max_left _ _) (le_max_left _ _))
   · rw [map_add]; exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) ht).trans
       (by rw [mul_add]; exact add_le_add (le_max_right _ _) (le_max_right _ _))
+
 /-- For `s > 0` and `t ≥ 0`, `min 1 (t / s) * J(s, x) ≤ J(t, x)`. -/
 theorem min_mul_jFunctional_le (hs : 0 < s) (ht : 0 ≤ t) (x : C.inter) :
     min 1 (t / s) * C.jFunctional s x ≤ C.jFunctional t x := by
@@ -68,6 +75,7 @@ theorem min_mul_jFunctional_le (hs : 0 < s) (ht : 0 ≤ t) (x : C.inter) :
   exact max_le ((mul_le_of_le_one_left (norm_nonneg _) (min_le_left _ _)).trans (le_max_left _ _))
     ((mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans
       (by rw [← mul_assoc, div_mul_cancel₀ _ hs.ne']; exact le_max_right _ _))
+
 /-- For `s > 0`, `J(t, x) ≤ max 1 (t / s) * J(s, x)`. -/
 theorem jFunctional_le_max_mul (hs : 0 < s) (t : ℝ) (x : C.inter) :
     C.jFunctional t x ≤ max 1 (t / s) * C.jFunctional s x := by
@@ -75,20 +83,25 @@ theorem jFunctional_le_max_mul (hs : 0 < s) (t : ℝ) (x : C.inter) :
   exact max_le ((le_mul_of_one_le_left (norm_nonneg _) (le_max_left _ _)).trans (le_max_left _ _))
     ((by field_simp : t * ‖C.interSnd x‖ = (t / s) * (s * ‖C.interSnd x‖)).le.trans
       ((mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)).trans (le_max_right _ _)))
+
 /-- For `t ≥ 0`, `min 1 t * ‖x‖_{X₀ ∩ X₁} ≤ J(t, x)`. -/
 theorem min_one_mul_norm_le_jFunctional (ht : 0 ≤ t) (x : C.inter) :
     min 1 t * ‖x‖ ≤ C.jFunctional t x := by simpa using min_mul_jFunctional_le one_pos ht x
+
 /-- `J(t, x) ≤ max 1 t * ‖x‖_{X₀ ∩ X₁}`. -/
 theorem jFunctional_le_max_one_mul_norm (t : ℝ) (x : C.inter) :
     C.jFunctional t x ≤ max 1 t * ‖x‖ := by simpa using jFunctional_le_max_mul one_pos t x
+
 /-- For `t > 0`, `J(t, x) = 0` iff `x = 0`. -/
 theorem jFunctional_eq_zero_iff (ht : 0 < t) {x : C.inter} : C.jFunctional t x = 0 ↔ x = 0 :=
   ⟨fun h ↦ norm_le_zero_iff.1 <| nonpos_of_mul_nonpos_right
       (h ▸ min_one_mul_norm_le_jFunctional ht.le x) (lt_min one_pos ht),
     fun h ↦ h ▸ jFunctional_zero t⟩
+
 /-- `t ↦ J(t, x)` is monotone nondecreasing on `ℝ`. -/
 theorem jFunctional_mono (hst : s ≤ t) (x : C.inter) : C.jFunctional s x ≤ C.jFunctional t x :=
   max_le_max le_rfl (mul_le_mul_of_nonneg_right hst (norm_nonneg _))
+
 /-- For fixed `x ∈ X₀ ∩ X₁`, `t ↦ J(t, x)` is convex on `[0, ∞)`. -/
 theorem convexOn_jFunctional (x : C.inter) : ConvexOn ℝ (Ici 0) (C.jFunctional · x) :=
   ⟨convex_Ici 0, fun s _ t _ a b ha hb hab ↦ by
@@ -101,6 +114,7 @@ theorem convexOn_jFunctional (x : C.inter) : ConvexOn ℝ (Ici 0) (C.jFunctional
         a * (s * ‖C.interSnd x‖) + b * (t * ‖C.interSnd x‖)).le.trans
         (add_le_add (mul_le_mul_of_nonneg_left (le_max_right _ _) ha)
           (mul_le_mul_of_nonneg_left (le_max_right _ _) hb)))⟩
+
 /-- For fixed `x ∈ X₀ ∩ X₁`, `t ↦ J(t, x)` is Lipschitz with constant `‖x‖_{X₁}`. -/
 theorem lipschitzWith_jFunctional_param (x : C.inter) :
     LipschitzWith ‖C.interSnd x‖₊ (C.jFunctional · x) :=
@@ -108,6 +122,7 @@ theorem lipschitzWith_jFunctional_param (x : C.inter) :
     rw [coe_nnNorm, Real.dist_eq, Real.dist_eq, jFunctional_def, jFunctional_def]
     exact (abs_max_sub_max_le_max _ _ _ _).trans_eq <| by
       rw [sub_self, abs_zero, ← sub_mul, abs_mul, abs_norm, max_eq_right (by positivity), mul_comm]
+
 /-- For `θ ∈ [0, 1]` and `t > 0`, `‖x‖_{X₀} ^ (1 - θ) * ‖x‖_{X₁} ^ θ ≤ t ^ (-θ) * J(t, x)`. -/
 theorem norm_interFst_rpow_mul_norm_interSnd_rpow_le {θ : ℝ} (hθ : θ ∈ Icc 0 1) (ht : 0 < t)
     (x : C.inter) :
@@ -128,6 +143,7 @@ theorem norm_interFst_rpow_mul_norm_interSnd_rpow_le {θ : ℝ} (hθ : θ ∈ Ic
       _ = t ^ (-θ) * C.jFunctional t x := by
           rw [Real.mul_rpow (inv_nonneg.2 ht.le) hj.le, Real.inv_rpow ht.le, ← Real.rpow_neg ht.le,
             mul_left_comm, ← Real.rpow_add hj, sub_add_cancel, Real.rpow_one]
+
 /-- For `θ ∈ (0, 1)`, `inf_{t > 0} t ^ (-θ) J(t, x) = ‖x‖_{X₀} ^ (1 - θ) ‖x‖_{X₁} ^ θ`. -/
 theorem csInf_rpow_neg_mul_jFunctional {θ : ℝ} (hθ : θ ∈ Ioo 0 1) (x : C.inter) :
     sInf ((fun t : ℝ ↦ t ^ (-θ) * C.jFunctional t x) '' Ioi 0) =
@@ -161,6 +177,7 @@ theorem csInf_rpow_neg_mul_jFunctional {θ : ℝ} (hθ : θ ∈ Ioo 0 1) (x : C.
         rw [jFunctional_def, div_mul_cancel₀ _ h1p.ne', max_self, Real.div_rpow h0p.le h1p.le,
           div_eq_mul_inv, ← Real.rpow_neg h1p.le, neg_neg, mul_right_comm,
           ← Real.rpow_add_one h0p.ne', show -θ + 1 = 1 - θ by ring])
+
 /-- If `T : X₀ ∩ X₁ → Y₀ ∩ Y₁` restricts to `T₀ : X₀ → Y₀` and `T₁ : X₁ → Y₁` bounded by `M₀ > 0`
 and `M₁`, then `J(t, T x) ≤ M₀ J(t M₁ / M₀, x)` for `t ≥ 0`. -/
 theorem jFunctional_map_le {Y₀ Y₁ W : Type*} [NormedAddCommGroup Y₀] [NormedSpace 𝕜 Y₀]
@@ -174,6 +191,7 @@ theorem jFunctional_map_le {Y₀ Y₁ W : Type*} [NormedAddCommGroup Y₀] [Norm
   exact max_le ((h₀ _).trans (le_max_left _ _)) ((mul_le_mul_of_nonneg_left (h₁ _) ht).trans
     ((by field_simp : t * (M₁ * ‖C.interSnd x‖) = M₀ * (t * M₁ / M₀ * ‖C.interSnd x‖)).le.trans
       (le_max_right _ _)))
+
 /-- For `(X, X)`, `J(t, x; X, X) = max 1 t * ‖x‖`. -/
 theorem jFunctional_refl {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X] (t : ℝ)
     (x : (refl 𝕜 X).inter) : (refl 𝕜 X).jFunctional t x = max 1 t * ‖(refl 𝕜 X).interFst x‖ := by
@@ -197,6 +215,7 @@ theorem kFunctional_fstToSum_interFst_le_jFunctional (hs : 0 < s) (ht : 0 ≤ t)
     exact (C.kFunctional_sndToSum_le ht _).trans
       ((by field_simp : t * ‖C.interSnd x‖ = (t / s) * (s * ‖C.interSnd x‖)).le.trans
         (mul_le_mul_of_nonneg_left (le_max_right _ _) (div_nonneg ht hs.le)))
+
 /-- For `s > 0` and `x ∈ X₀ ∩ X₁`, `‖ι_∩(x)‖_{X₀ + X₁} ≤ min 1 s⁻¹ * J(s, x)`. -/
 theorem norm_fstToSum_interFst_le_jFunctional (hs : 0 < s) (x : C.inter) :
     ‖C.fstToSum (C.interFst x)‖ ≤ min 1 s⁻¹ * C.jFunctional s x := by
@@ -310,16 +329,19 @@ private theorem dyadic_kMethodENorm_bounds (θ : ℝ) (hq : q ≠ 0) (u : C.SumS
         (Real.log 2) ^ q.toReal⁻¹ * (2 * (2 : ℝ) ^ |θ|) by ring,
       ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_rpow_of_nonneg (Real.log_pos one_lt_two).le (by positivity), mul_assoc]⟩
+
 /-- Lower dyadic `ℓ^q(ℤ)` bound for `C.kMethodENorm θ q u` (`q ≠ 0`). -/
 theorem ofReal_mul_eLpNorm_dyadic_le_kMethodENorm (θ : ℝ) (hq : q ≠ 0) (u : C.SumSpace) :
     ENNReal.ofReal ((Real.log 2) ^ q.toReal⁻¹ * (2 : ℝ) ^ (-|θ|)) *
         eLpNorm (fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.kFunctional ((2 : ℝ) ^ (m : ℝ)) u)
           q Measure.count ≤ C.kMethodENorm θ q u := (dyadic_kMethodENorm_bounds θ hq u).1
+
 /-- Upper dyadic `ℓ^q(ℤ)` bound for `C.kMethodENorm θ q u` (`q ≠ 0`). -/
 theorem kMethodENorm_le_ofReal_mul_eLpNorm_dyadic (θ : ℝ) (hq : q ≠ 0) (u : C.SumSpace) :
     C.kMethodENorm θ q u ≤ ENNReal.ofReal (2 * (Real.log 2) ^ q.toReal⁻¹ * (2 : ℝ) ^ |θ|) *
       eLpNorm (fun m : ℤ ↦ (2 : ℝ) ^ (-θ * (m : ℝ)) * C.kFunctional ((2 : ℝ) ^ (m : ℝ)) u)
         q Measure.count := (dyadic_kMethodENorm_bounds θ hq u).2
+
 /-- For `q ≠ 0`, `u ∈ (X₀, X₁)_{θ, q}` iff `(2 ^ (-m θ) K(2 ^ m, u))_{m ∈ ℤ} ∈ ℓ^q(ℤ)`. -/
 theorem mem_kMethod_iff_eLpNorm_dyadic_lt_top (hq : q ≠ 0) {u : C.SumSpace} :
     u ∈ C.kMethod θ q ↔

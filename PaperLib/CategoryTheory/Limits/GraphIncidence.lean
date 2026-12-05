@@ -88,6 +88,7 @@ def vertex (v : V) : BipartiteFlagCat src tgt := ⟨.vertex v⟩
 def edge (e : E) : BipartiteFlagCat src tgt := ⟨.edge e⟩
 
 @[simp] theorem vertex_as (v : V) : (vertex (src := src) (tgt := tgt) v).as = .vertex v := rfl
+
 @[simp] theorem edge_as (e : E) : (edge (src := src) (tgt := tgt) e).as = .edge e := rfl
 
 @[simp] theorem vertex_inj {v₁ v₂ : V} :
@@ -256,6 +257,7 @@ def vertex (v : V) : IncidenceWalkCat src tgt := ⟨.vertex v⟩
 def halfEdge (f : F) : IncidenceWalkCat src tgt := ⟨.halfEdge f⟩
 
 @[simp] theorem vertex_as (v : V) : (vertex (src := src) (tgt := tgt) v).as = .vertex v := rfl
+
 @[simp] theorem halfEdge_as (f : F) : (halfEdge (src := src) (tgt := tgt) f).as = .halfEdge f := rfl
 
 @[simp] theorem vertex_inj {v₁ v₂ : V} :
@@ -702,6 +704,7 @@ def dartEdge (d : G.Dart) : G.edgeSet :=
   ⟨d.edge, d.edge_mem⟩
 
 @[simp] theorem dartEdge_coe (d : G.Dart) : ((G.dartEdge d : G.edgeSet) : Sym2 V) = d.edge := rfl
+
 @[simp] theorem dartEdge_symm (d : G.Dart) : G.dartEdge d.symm = G.dartEdge d :=
   Subtype.ext d.edge_symm
 

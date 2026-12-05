@@ -166,6 +166,7 @@ def weightedOrthKer [Fintype n] (C : Matrix m n ℝ) (T : Matrix n n ℝ) : Subm
 theorem weightedOrthKer_def [Fintype n] (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     (weightedOrthKer C T : Set (n → ℝ)) =
       {v : n → ℝ | ∀ u : n → ℝ, C *ᵥ u = 0 → u ⬝ᵥ (T *ᵥ v) = 0} := by rfl
+
 @[simp, grind =]
 theorem mem_weightedOrthKer_iff [Fintype n] (C : Matrix m n ℝ) (T : Matrix n n ℝ) {v : n → ℝ} :
     v ∈ weightedOrthKer C T ↔ ∀ u : n → ℝ, C *ᵥ u = 0 → u ⬝ᵥ (T *ᵥ v) = 0 := by rfl
@@ -268,6 +269,7 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 `P = T⁻¹ * Cᵀ * (C * T⁻¹ * Cᵀ)⁻¹ * C`. -/
 noncomputable def weightedOrthProjMatrix (C : Matrix m n ℝ) (T : Matrix n n ℝ) : Matrix n n ℝ :=
   T⁻¹ * Cᵀ * (C * T⁻¹ * Cᵀ)⁻¹ * C
+
 /-- Definitional unfolding of `Matrix.weightedOrthProjMatrix`. -/
 theorem weightedOrthProjMatrix_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     weightedOrthProjMatrix C T = T⁻¹ * Cᵀ * (C * T⁻¹ * Cᵀ)⁻¹ * C := by rfl
@@ -276,9 +278,11 @@ theorem weightedOrthProjMatrix_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
 noncomputable def weightedOrthProj (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     (n → ℝ) →ₗ[ℝ] (n → ℝ) :=
   (weightedOrthProjMatrix C T).mulVecLin
+
 /-- Definitional unfolding of `Matrix.weightedOrthProj`. -/
 theorem weightedOrthProj_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     weightedOrthProj C T = (weightedOrthProjMatrix C T).mulVecLin := by rfl
+
 @[simp, grind =]
 theorem weightedOrthProj_apply (C : Matrix m n ℝ) (T : Matrix n n ℝ) (v : n → ℝ) :
     weightedOrthProj C T v = weightedOrthProjMatrix C T *ᵥ v := by rfl
@@ -287,9 +291,11 @@ theorem weightedOrthProj_apply (C : Matrix m n ℝ) (T : Matrix n n ℝ) (v : n 
 noncomputable def weightedKerProj (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     (n → ℝ) →ₗ[ℝ] (n → ℝ) :=
   LinearMap.id - weightedOrthProj C T
+
 /-- Definitional unfolding of `Matrix.weightedKerProj`. -/
 theorem weightedKerProj_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) :
     weightedKerProj C T = LinearMap.id - weightedOrthProj C T := by rfl
+
 @[simp, grind =]
 theorem weightedKerProj_apply (C : Matrix m n ℝ) (T : Matrix n n ℝ) (v : n → ℝ) :
     weightedKerProj C T v = v - weightedOrthProj C T v := by rfl
@@ -387,6 +393,7 @@ noncomputable def algInfSup (C : Matrix m n ℝ) (T : Matrix n n ℝ) (W : Matri
     sSup (Set.range fun v : {v : n → ℝ // v ≠ 0} ↦
       (v.1 ⬝ᵥ (Cᵀ *ᵥ μ.1)) /
         (Real.sqrt (v.1 ⬝ᵥ (T *ᵥ v.1)) * Real.sqrt (μ.1 ⬝ᵥ (W *ᵥ μ.1)))))
+
 /-- Definitional unfolding of `Matrix.algInfSup`. -/
 theorem algInfSup_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) (W : Matrix m m ℝ) :
     algInfSup C T W =
@@ -400,11 +407,13 @@ theorem algInfSup_def (C : Matrix m n ℝ) (T : Matrix n n ℝ) (W : Matrix m m 
 def genInfSupEigSet [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n ℝ) (W : Matrix m m ℝ) :
     Set ℝ :=
   {ν : ℝ | 0 < ν ∧ ∃ v : n → ℝ, v ≠ 0 ∧ (Cᵀ * W⁻¹ * C) *ᵥ v = ν • (T *ᵥ v)}
+
 /-- Definitional unfolding of `Matrix.genInfSupEigSet`. -/
 theorem genInfSupEigSet_def [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n ℝ)
     (W : Matrix m m ℝ) :
     genInfSupEigSet C T W =
       {ν : ℝ | 0 < ν ∧ ∃ v : n → ℝ, v ≠ 0 ∧ (Cᵀ * W⁻¹ * C) *ᵥ v = ν • (T *ᵥ v)} := by rfl
+
 @[simp, grind =]
 theorem mem_genInfSupEigSet_iff [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n ℝ)
     (W : Matrix m m ℝ) {ν : ℝ} :
@@ -417,12 +426,14 @@ def genInfSupRayleighSet [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n �
     (W : Matrix m m ℝ) : Set ℝ :=
   {r : ℝ | ∃ v ∈ weightedOrthKer C T, v ≠ 0 ∧
       r = (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v)) / (v ⬝ᵥ (T *ᵥ v))}
+
 /-- Definitional unfolding of `Matrix.genInfSupRayleighSet`. -/
 theorem genInfSupRayleighSet_def [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n ℝ)
     (W : Matrix m m ℝ) :
     genInfSupRayleighSet C T W =
       {r : ℝ | ∃ v ∈ weightedOrthKer C T, v ≠ 0 ∧
           r = (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v)) / (v ⬝ᵥ (T *ᵥ v))} := by rfl
+
 @[simp, grind =]
 theorem mem_genInfSupRayleighSet_iff [DecidableEq m] (C : Matrix m n ℝ) (T : Matrix n n ℝ)
     (W : Matrix m m ℝ) {r : ℝ} :

@@ -18,8 +18,6 @@ Kempe equivalence of `3`-colorings of finite connected cubic graphs:
 2. **Bridge reduction**: `PaperLib.SimpleGraph.Kempe.isListSwappable_const_three_of_hasBridge`.
 3. **Diamond (`K_4 - e`) reduction**:
    `PaperLib.SimpleGraph.Kempe.isListSwappable_const_three_of_hasDiamond`.
-4. **Minimal `2`-edge-cut side and no-separating-pair lemma**:
-   `PaperLib.SimpleGraph.Kempe.exists_good_side_of_bridgeless_diamondFree`.
 
 ## References
 

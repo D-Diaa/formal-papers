@@ -278,30 +278,36 @@ satisfy the same formulas in `Formula I P`. -/
 def KripkeModalEquiv (R₁ : I → SetRel W₁ W₁) (V₁ : P → Set W₁) (w₁ : W₁)
     (R₂ : I → SetRel W₂ W₂) (V₂ : P → Set W₂) (w₂ : W₂) : Prop :=
   ∀ φ : Formula I P, φ.KripkeSatisfies R₁ V₁ w₁ ↔ φ.KripkeSatisfies R₂ V₂ w₂
+
 /-- Definitional expansion of `Formula.KripkeModalEquiv`. -/
 lemma kripkeModalEquiv_def (R₁ : I → SetRel W₁ W₁) (V₁ : P → Set W₁) (w₁ : W₁)
     (R₂ : I → SetRel W₂ W₂) (V₂ : P → Set W₂) (w₂ : W₂) :
     KripkeModalEquiv R₁ V₁ w₁ R₂ V₂ w₂ =
       ∀ φ : Formula I P, φ.KripkeSatisfies R₁ V₁ w₁ ↔ φ.KripkeSatisfies R₂ V₂ w₂ := by rfl
+
 /-- Characterization of `Formula.KripkeModalEquiv`. -/
 @[simp, grind =] theorem kripkeModalEquiv_iff {R₁ : I → SetRel W₁ W₁} {V₁ : P → Set W₁}
     {w₁ : W₁} {R₂ : I → SetRel W₂ W₂} {V₂ : P → Set W₂} {w₂ : W₂} :
     KripkeModalEquiv R₁ V₁ w₁ R₂ V₂ w₂ ↔
       ∀ φ : Formula I P, φ.KripkeSatisfies R₁ V₁ w₁ ↔ φ.KripkeSatisfies R₂ V₂ w₂ := by rfl
+
 /-- Reflexivity of `Formula.KripkeModalEquiv`. -/
 theorem KripkeModalEquiv.refl (R : I → SetRel W W) (V : P → Set W) (w : W) :
     KripkeModalEquiv R V w R V w := fun _ ↦ Iff.rfl
+
 /-- Symmetry of `Formula.KripkeModalEquiv`. -/
 theorem KripkeModalEquiv.symm {R₁ : I → SetRel W₁ W₁} {V₁ : P → Set W₁} {w₁ : W₁}
     {R₂ : I → SetRel W₂ W₂} {V₂ : P → Set W₂} {w₂ : W₂}
     (h : KripkeModalEquiv R₁ V₁ w₁ R₂ V₂ w₂) : KripkeModalEquiv R₂ V₂ w₂ R₁ V₁ w₁ :=
   fun φ ↦ (h φ).symm
+
 /-- Transitivity of `Formula.KripkeModalEquiv`. -/
 theorem KripkeModalEquiv.trans {W₃ : Type*} {R₁ : I → SetRel W₁ W₁} {V₁ : P → Set W₁} {w₁ : W₁}
     {R₂ : I → SetRel W₂ W₂} {V₂ : P → Set W₂} {w₂ : W₂}
     {R₃ : I → SetRel W₃ W₃} {V₃ : P → Set W₃} {w₃ : W₃}
     (h₁ : KripkeModalEquiv R₁ V₁ w₁ R₂ V₂ w₂) (h₂ : KripkeModalEquiv R₂ V₂ w₂ R₃ V₃ w₃) :
     KripkeModalEquiv R₁ V₁ w₁ R₃ V₃ w₃ := fun φ ↦ (h₁ φ).trans (h₂ φ)
+
 /-- Every world `w` is modally equivalent to `pure w` in the ultrafilter extension. -/
 theorem kripkeModalEquiv_ultrafilterRel_pure (R : I → SetRel W W) (V : P → Set W) (w : W) :
     KripkeModalEquiv R V w (ultrafilterRel R) (ultrafilterVal V) (pure w) :=
@@ -311,10 +317,12 @@ theorem kripkeModalEquiv_ultrafilterRel_pure (R : I → SetRel W W) (V : P → S
 def KripkeSatisfiableIn (R : I → SetRel W W) (V : P → Set W) (U : Set W)
     (Δ : Set (Formula I P)) : Prop :=
   ∃ u ∈ U, ∀ φ ∈ Δ, φ.KripkeSatisfies R V u
+
 /-- Definitional expansion of `Formula.KripkeSatisfiableIn`. -/
 lemma kripkeSatisfiableIn_def (R : I → SetRel W W) (V : P → Set W) (U : Set W)
     (Δ : Set (Formula I P)) :
     KripkeSatisfiableIn R V U Δ = (∃ u ∈ U, ∀ φ ∈ Δ, φ.KripkeSatisfies R V u) := by rfl
+
 /-- Characterization of `Formula.KripkeSatisfiableIn`. -/
 @[simp, grind =] theorem kripkeSatisfiableIn_iff {R : I → SetRel W W} {V : P → Set W} {U : Set W}
     {Δ : Set (Formula I P)} :
@@ -325,18 +333,21 @@ def KripkeFinitelySatisfiableIn (R : I → SetRel W W) (V : P → Set W) (U : Se
     (Δ : Set (Formula I P)) : Prop :=
   ∀ s : Finset (Formula I P), (s : Set (Formula I P)) ⊆ Δ →
     KripkeSatisfiableIn R V U (s : Set (Formula I P))
+
 /-- Definitional expansion of `Formula.KripkeFinitelySatisfiableIn`. -/
 lemma kripkeFinitelySatisfiableIn_def (R : I → SetRel W W) (V : P → Set W) (U : Set W)
     (Δ : Set (Formula I P)) :
     KripkeFinitelySatisfiableIn R V U Δ =
       (∀ s : Finset (Formula I P), (s : Set (Formula I P)) ⊆ Δ →
         KripkeSatisfiableIn R V U (s : Set (Formula I P))) := by rfl
+
 /-- Characterization of `Formula.KripkeFinitelySatisfiableIn`. -/
 @[simp, grind =] theorem kripkeFinitelySatisfiableIn_iff {R : I → SetRel W W} {V : P → Set W}
     {U : Set W} {Δ : Set (Formula I P)} :
     KripkeFinitelySatisfiableIn R V U Δ ↔
       ∀ s : Finset (Formula I P), (s : Set (Formula I P)) ⊆ Δ →
         KripkeSatisfiableIn R V U (s : Set (Formula I P)) := by rfl
+
 /-- Characterization of `Formula.KripkeFinitelySatisfiableIn` via `Set.Finite` subsets. -/
 theorem kripkeFinitelySatisfiableIn_iff_forall_finite {R : I → SetRel W W} {V : P → Set W}
     {U : Set W} {Δ : Set (Formula I P)} :
@@ -344,6 +355,7 @@ theorem kripkeFinitelySatisfiableIn_iff_forall_finite {R : I → SetRel W W} {V 
       ∀ Δ₀ : Set (Formula I P), Δ₀ ⊆ Δ → Δ₀.Finite → KripkeSatisfiableIn R V U Δ₀ := by
   refine ⟨fun h Δ₀ hsub hfin ↦ ?_, fun h s hs ↦ h s hs s.finite_toSet⟩
   simpa only [Set.Finite.coe_toFinset] using h hfin.toFinset (by simpa using hsub)
+
 /-- Every set of formulas satisfiable in `U` is finitely satisfiable in `U`. -/
 theorem KripkeSatisfiableIn.kripkeFinitelySatisfiableIn {R : I → SetRel W W} {V : P → Set W}
     {U : Set W} {Δ : Set (Formula I P)} (h : KripkeSatisfiableIn R V U Δ) :
@@ -460,9 +472,11 @@ def induceRel (R : I → SetRel W W) (U : Set W) : I → SetRel U U :=
 /-- Definitional expansion of `MultiModal.induceRel`. -/
 lemma induceRel_def (R : I → SetRel W W) (U : Set W) :
     induceRel R U = fun i ↦ {(u, v) : U × U | (u.1, v.1) ∈ R i} := by rfl
+
 /-- Application of `MultiModal.induceRel` at a modality index `i`. -/
 lemma induceRel_apply (R : I → SetRel W W) (U : Set W) (i : I) :
     induceRel R U i = {(u, v) : U × U | (u.1, v.1) ∈ R i} := by rfl
+
 /-- Membership characterization for `MultiModal.induceRel`. -/
 @[simp, grind =] theorem mem_induceRel_iff {R : I → SetRel W W} {U : Set W} {i : I} {u v : U} :
     (u, v) ∈ induceRel R U i ↔ (u.1, v.1) ∈ R i := by rfl
@@ -470,12 +484,15 @@ lemma induceRel_apply (R : I → SetRel W W) (U : Set W) (i : I) :
 /-- Restriction of a valuation `V : P → Set W` to a subset `U ⊆ W`. -/
 def restrictVal (U : Set W) (V : P → Set W) : P → Set U :=
   fun p ↦ Subtype.val ⁻¹' V p
+
 /-- Definitional expansion of `MultiModal.restrictVal`. -/
 lemma restrictVal_def (U : Set W) (V : P → Set W) :
     restrictVal U V = fun p ↦ Subtype.val ⁻¹' V p := by rfl
+
 /-- Application of `MultiModal.restrictVal` at a propositional variable `p`. -/
 lemma restrictVal_apply (U : Set W) (V : P → Set W) (p : P) :
     restrictVal U V p = Subtype.val ⁻¹' V p := by rfl
+
 /-- Membership characterization for `MultiModal.restrictVal`. -/
 @[simp, grind =] theorem mem_restrictVal_iff {U : Set W} {V : P → Set W} {p : P} {u : U} :
     u ∈ restrictVal U V p ↔ u.1 ∈ V p := by rfl
@@ -487,9 +504,11 @@ namespace KripkeFrame
     KripkeFrame.{u, w} I where
   World := U
   rel := induceRel F.rel U
+
 /-- The world type of `F.induce U` is `U`. -/
 lemma induce_world (F : KripkeFrame.{u, w} I) (U : Set F.World) [Nonempty U] :
     (F.induce U).World = U := rfl
+
 /-- The accessibility relation family of `F.induce U` is `induceRel F.rel U`. -/
 @[simp] theorem induce_rel (F : KripkeFrame.{u, w} I) (U : Set F.World) [Nonempty U] :
     (F.induce U).rel = induceRel F.rel U := rfl
@@ -549,15 +568,18 @@ def sigmaRel {J : Type w₁} {W : J → Type w} (R : ∀ j : J, I → SetRel (W 
 lemma sigmaRel_def {J : Type w₁} {W : J → Type w} (R : ∀ j : J, I → SetRel (W j) (W j)) :
     sigmaRel R = fun i ↦ {p : (Σ j : J, W j) × (Σ j : J, W j) |
       ∃ h : p.1.1 = p.2.1, (h ▸ p.1.2, p.2.2) ∈ R p.2.1 i} := by rfl
+
 /-- Application of `MultiModal.sigmaRel` at a modality index `i`. -/
 lemma sigmaRel_apply {J : Type w₁} {W : J → Type w} (R : ∀ j : J, I → SetRel (W j) (W j))
     (i : I) :
     sigmaRel R i = {p : (Σ j : J, W j) × (Σ j : J, W j) |
       ∃ h : p.1.1 = p.2.1, (h ▸ p.1.2, p.2.2) ∈ R p.2.1 i} := by rfl
+
 /-- Membership characterization for `MultiModal.sigmaRel` on sigma constructors. -/
 @[simp, grind =] theorem sigma_mk_mem_sigmaRel_iff {J : Type w₁} {W : J → Type w}
     {R : ∀ j : J, I → SetRel (W j) (W j)} {i : I} {j₁ j₂ : J} {w₁ : W j₁} {w₂ : W j₂} :
     (⟨j₁, w₁⟩, ⟨j₂, w₂⟩) ∈ sigmaRel R i ↔ ∃ h : j₁ = j₂, (h ▸ w₁, w₂) ∈ R j₂ i := by rfl
+
 /-- Same-component membership characterization for `MultiModal.sigmaRel`. -/
 theorem sigma_mk_mem_sigmaRel_same_iff {J : Type w₁} {W : J → Type w}
     {R : ∀ j : J, I → SetRel (W j) (W j)} {i : I} {j : J} {w₁ w₂ : W j} :
@@ -567,16 +589,20 @@ theorem sigma_mk_mem_sigmaRel_same_iff {J : Type w₁} {W : J → Type w}
 def sigmaVal {J : Type w₁} {W : J → Type w} (V : ∀ j : J, P → Set (W j)) :
     P → Set (Σ j : J, W j) :=
   fun p ↦ {x : Σ j : J, W j | x.2 ∈ V x.1 p}
+
 /-- Definitional expansion of `MultiModal.sigmaVal`. -/
 lemma sigmaVal_def {J : Type w₁} {W : J → Type w} (V : ∀ j : J, P → Set (W j)) :
     sigmaVal V = fun p ↦ {x : Σ j : J, W j | x.2 ∈ V x.1 p} := by rfl
+
 /-- Application of `MultiModal.sigmaVal` at a propositional variable `p`. -/
 lemma sigmaVal_apply {J : Type w₁} {W : J → Type w} (V : ∀ j : J, P → Set (W j)) (p : P) :
     sigmaVal V p = {x : Σ j : J, W j | x.2 ∈ V x.1 p} := by rfl
+
 /-- Membership characterization for `MultiModal.sigmaVal`. -/
 @[simp, grind =] theorem mem_sigmaVal_iff {J : Type w₁} {W : J → Type w}
     {V : ∀ j : J, P → Set (W j)} {p : P} {x : Σ j : J, W j} :
     x ∈ sigmaVal V p ↔ x.2 ∈ V x.1 p := by rfl
+
 /-- Component membership characterization for `MultiModal.sigmaVal`. -/
 theorem sigma_mk_mem_sigmaVal_iff {J : Type w₁} {W : J → Type w}
     {V : ∀ j : J, P → Set (W j)} {p : P} {j : J} {w : W j} :

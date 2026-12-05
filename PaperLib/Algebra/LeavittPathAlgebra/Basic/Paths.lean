@@ -46,6 +46,7 @@ variable (R : Type w) {E : Type u} [CommRing R] [Quiver.{v} E]
 /-- Basis element in `pathAlgebra R (Symmetrify E)` attached to a positive path `p : Path u v`. -/
 noncomputable def doubledRealPath {u v : E} (p : Path u v) : pathAlgebra R (Symmetrify E) :=
   ofPath ⟨Symmetrify.of.obj u, Symmetrify.of.obj v, Symmetrify.of.mapPath p⟩
+
 /-- Explicit unfolding formula for `doubledRealPath`. -/
 theorem doubledRealPath_def {u v : E} (p : Path u v) :
     doubledRealPath R p =
@@ -55,6 +56,7 @@ theorem doubledRealPath_def {u v : E} (p : Path u v) :
 /-- Basis element in `pathAlgebra R (Symmetrify E)` attached to the reversed ghost path `p*`. -/
 noncomputable def doubledGhostPath {u v : E} (p : Path u v) : pathAlgebra R (Symmetrify E) :=
   ofPath ⟨Symmetrify.of.obj v, Symmetrify.of.obj u, (Symmetrify.of.mapPath p).reverse⟩
+
 /-- Explicit unfolding formula for `doubledGhostPath`. -/
 theorem doubledGhostPath_def {u v : E} (p : Path u v) :
     doubledGhostPath R p =
@@ -65,27 +67,34 @@ theorem doubledGhostPath_def {u v : E} (p : Path u v) :
     doubledRealPath R (Path.nil : Path v v) = doubledVertexIdempotent R v := by
   rw [doubledRealPath_def, Prefunctor.mapPath_nil, doubledVertexIdempotent_def,
     vertexIdempotent_eq_ofPath]
+
 @[simp, grind =] theorem doubledGhostPath_nil (v : E) :
     doubledGhostPath R (Path.nil : Path v v) = doubledVertexIdempotent R v := by
   rw [doubledGhostPath_def, doubledVertexIdempotent_def, vertexIdempotent_eq_ofPath]; simp
+
 @[simp, grind =] theorem doubledRealPath_toPath {u v : E} (e : u ⟶ v) :
     doubledRealPath R e.toPath = doubledRealArrow R e := by
   rw [doubledRealPath_def, Prefunctor.mapPath_toPath, doubledRealArrow_def, ofArrow_eq_ofPath]
+
 @[simp, grind =] theorem doubledGhostPath_toPath {u v : E} (e : u ⟶ v) :
     doubledGhostPath R e.toPath = doubledGhostArrow R e := by
   rw [doubledGhostPath_def, Prefunctor.mapPath_toPath, Path.reverse_toPath,
     doubledGhostArrow_def, ofArrow_eq_ofPath]
+
 @[simp, grind =] theorem doubledRealPath_comp {u v w : E} (p : Path u v) (q : Path v w) :
     doubledRealPath R (p.comp q) = doubledRealPath R q * doubledRealPath R p := by
   rw [doubledRealPath_def, doubledRealPath_def, doubledRealPath_def, Prefunctor.mapPath_comp,
     ofPath_mul_ofPath_of_comp]
+
 @[simp, grind =] theorem doubledGhostPath_comp {u v w : E} (p : Path u v) (q : Path v w) :
     doubledGhostPath R (p.comp q) = doubledGhostPath R p * doubledGhostPath R q := by
   rw [doubledGhostPath_def, doubledGhostPath_def, doubledGhostPath_def, Prefunctor.mapPath_comp,
     Path.reverse_comp, ofPath_mul_ofPath_of_comp]
+
 @[simp, grind =] theorem doubledRealPath_cons {u v w : E} (p : Path u v) (e : v ⟶ w) :
     doubledRealPath R (p.cons e) = doubledRealArrow R e * doubledRealPath R p := by
   rw [← Path.comp_toPath_eq_cons, doubledRealPath_comp, doubledRealPath_toPath]
+
 @[simp, grind =] theorem doubledGhostPath_cons {u v w : E} (p : Path u v) (e : v ⟶ w) :
     doubledGhostPath R (p.cons e) = doubledGhostPath R p * doubledGhostArrow R e := by
   rw [← Path.comp_toPath_eq_cons, doubledGhostPath_comp, doubledGhostPath_toPath]
@@ -146,6 +155,7 @@ variable (R : Type w) {E : Type u} [CommRing R] [Quiver.{v} E] [Finite E]
 /-- Image `x̄_p` in `leavittPathAlgebra R E` of a positive path `p : Path u v` of `E`. -/
 noncomputable def realPath {u v : E} (p : Path u v) : leavittPathAlgebra R E :=
   mk R E (doubledRealPath R p)
+
 /-- Explicit unfolding formula for `realPath`. -/
 theorem realPath_def {u v : E} (p : Path u v) :
     realPath R p =
@@ -155,6 +165,7 @@ theorem realPath_def {u v : E} (p : Path u v) :
 /-- Image `ȳ_p` in `leavittPathAlgebra R E` of the reversed ghost path `p* : Path v u`. -/
 noncomputable def ghostPath {u v : E} (p : Path u v) : leavittPathAlgebra R E :=
   mk R E (doubledGhostPath R p)
+
 /-- Explicit unfolding formula for `ghostPath`. -/
 theorem ghostPath_def {u v : E} (p : Path u v) :
     ghostPath R p =
@@ -164,32 +175,41 @@ theorem ghostPath_def {u v : E} (p : Path u v) :
 
 @[simp, grind =] theorem mk_doubledRealPath {u v : E} (p : Path u v) :
     mk R E (doubledRealPath R p) = realPath R p := by rw [realPath]
+
 @[simp, grind =] theorem mk_doubledGhostPath {u v : E} (p : Path u v) :
     mk R E (doubledGhostPath R p) = ghostPath R p := by rw [ghostPath]
+
 @[simp, grind =] theorem realPath_nil (v : E) :
     realPath R (Path.nil : Path v v) = vertex R v := by
   rw [← mk_doubledRealPath, doubledRealPath_nil, mk_doubledVertexIdempotent]
+
 @[simp, grind =] theorem ghostPath_nil (v : E) :
     ghostPath R (Path.nil : Path v v) = vertex R v := by
   rw [← mk_doubledGhostPath, doubledGhostPath_nil, mk_doubledVertexIdempotent]
+
 @[simp, grind =] theorem realPath_toPath {u v : E} (e : u ⟶ v) :
     realPath R e.toPath = realArrow R e := by
   rw [← mk_doubledRealPath, doubledRealPath_toPath, mk_doubledRealArrow]
+
 @[simp, grind =] theorem ghostPath_toPath {u v : E} (e : u ⟶ v) :
     ghostPath R e.toPath = ghostArrow R e := by
   rw [← mk_doubledGhostPath, doubledGhostPath_toPath, mk_doubledGhostArrow]
+
 /-- Later-factor-first multiplicativity of positive paths: `x̄_{p ∘ q} = x̄_q x̄_p`. -/
 @[simp, grind =] theorem realPath_comp {u v w : E} (p : Path u v) (q : Path v w) :
     realPath R (p.comp q) = realPath R q * realPath R p := by
   rw [← mk_doubledRealPath, doubledRealPath_comp, map_mul, mk_doubledRealPath, mk_doubledRealPath]
+
 /-- Reversed-order multiplicativity of ghost paths: `ȳ_{p ∘ q} = ȳ_p ȳ_q`. -/
 @[simp, grind =] theorem ghostPath_comp {u v w : E} (p : Path u v) (q : Path v w) :
     ghostPath R (p.comp q) = ghostPath R p * ghostPath R q := by
   rw [← mk_doubledGhostPath, doubledGhostPath_comp, map_mul, mk_doubledGhostPath,
     mk_doubledGhostPath]
+
 @[simp, grind =] theorem realPath_cons {u v w : E} (p : Path u v) (e : v ⟶ w) :
     realPath R (p.cons e) = realArrow R e * realPath R p := by
   rw [← Path.comp_toPath_eq_cons, realPath_comp, realPath_toPath]
+
 @[simp, grind =] theorem ghostPath_cons {u v w : E} (p : Path u v) (e : v ⟶ w) :
     ghostPath R (p.cons e) = ghostPath R p * ghostArrow R e := by
   rw [← Path.comp_toPath_eq_cons, ghostPath_comp, ghostPath_toPath]
@@ -198,6 +218,7 @@ theorem ghostPath_def {u v : E} (p : Path u v) :
     (C : CuntzKriegerFamily E A) {u v : E} (p : Path u v) :
     lift R C (realPath R p) = C.realPath p := by
   induction p with | nil => simp | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem lift_ghostPath {A : Type z} [Semiring A] [Algebra R A]
     (C : CuntzKriegerFamily E A) {u v : E} (p : Path u v) :
     lift R C (ghostPath R p) = C.ghostPath p := by
@@ -206,31 +227,40 @@ theorem ghostPath_def {u v : E} (p : Path u v) :
 @[simp, grind =] theorem vertex_mul_realPath {u v : E} (p : Path u v) :
     vertex R v * realPath R p = realPath R p := by
   rw [← realPath_nil, ← realPath_comp, Path.comp_nil]
+
 @[simp, grind =] theorem realPath_mul_vertex {u v : E} (p : Path u v) :
     realPath R p * vertex R u = realPath R p := by
   rw [← realPath_nil, ← realPath_comp, Path.nil_comp]
+
 @[simp, grind =] theorem vertex_mul_ghostPath {u v : E} (p : Path u v) :
     vertex R u * ghostPath R p = ghostPath R p := by
   rw [← ghostPath_nil, ← ghostPath_comp, Path.nil_comp]
+
 @[simp, grind =] theorem ghostPath_mul_vertex {u v : E} (p : Path u v) :
     ghostPath R p * vertex R v = ghostPath R p := by
   rw [← ghostPath_nil, ← ghostPath_comp, Path.comp_nil]
+
 @[simp, grind =] theorem vertex_mul_realPath_of_ne {u v w : E} (p : Path u v) (h : w ≠ v) :
     vertex R w * realPath R p = 0 := by
   rw [← vertex_mul_realPath R p, ← mul_assoc, vertex_mul_vertex_of_ne R h, zero_mul]
+
 @[simp, grind =] theorem realPath_mul_vertex_of_ne {u v w : E} (p : Path u v) (h : u ≠ w) :
     realPath R p * vertex R w = 0 := by
   rw [← realPath_mul_vertex R p, mul_assoc, vertex_mul_vertex_of_ne R h, mul_zero]
+
 @[simp, grind =] theorem vertex_mul_ghostPath_of_ne {u v w : E} (p : Path u v) (h : w ≠ u) :
     vertex R w * ghostPath R p = 0 := by
   rw [← vertex_mul_ghostPath R p, ← mul_assoc, vertex_mul_vertex_of_ne R h, zero_mul]
+
 @[simp, grind =] theorem ghostPath_mul_vertex_of_ne {u v w : E} (p : Path u v) (h : v ≠ w) :
     ghostPath R p * vertex R w = 0 := by
   rw [← ghostPath_mul_vertex R p, mul_assoc, vertex_mul_vertex_of_ne R h, mul_zero]
+
 @[simp, grind =] theorem realArrow_mul_vertex_of_ne {u v w : E} (e : u ⟶ v) (h : u ≠ w) :
     realArrow R e * vertex R w = 0 := by
   simpa only [canonicalCKFamily_realArrow, canonicalCKFamily_vertex] using
     (canonicalCKFamily R E).realArrow_mul_vertex_of_ne e h
+
 @[simp, grind =] theorem ghostArrow_mul_vertex_of_ne {u v w : E} (e : u ⟶ v) (h : v ≠ w) :
     ghostArrow R e * vertex R w = 0 := by
   simpa only [canonicalCKFamily_ghostArrow, canonicalCKFamily_vertex] using
@@ -255,6 +285,7 @@ theorem realArrow_mul_ghostArrow_of_source_ne {u v u' v' : E}
     (p : Path u v) (r : Path v w) :
     realPath R r * realPath R p * ghostPath R p = realPath R r := by
   rw [mul_assoc, realPath_mul_ghostPath_self, realPath_mul_vertex]
+
 @[simp] theorem realPath_mul_ghostPath_mul_ghostPath_self {u v w : E}
     (p : Path u v) (q : Path v w) :
     realPath R p * (ghostPath R p * ghostPath R q) = ghostPath R q := by
@@ -334,11 +365,13 @@ variable (E)
 paths `μ : Path u w` and `ν : Path v w` in `E` sharing a common target vertex `w : E`. -/
 def ghostMonomialSet : Set (leavittPathAlgebra R E) :=
   {z | ∃ (u v w : E) (μ : Path u w) (ν : Path v w), z = ghostPath R μ * realPath R ν}
+
 /-- Explicit set-comprehension unfolding of `ghostMonomialSet`. -/
 theorem ghostMonomialSet_def :
     ghostMonomialSet R E =
       {z | ∃ (u v w : E) (μ : Path u w) (ν : Path v w), z = ghostPath R μ * realPath R ν} := by
   rw [ghostMonomialSet]
+
 @[simp, grind =] theorem mem_ghostMonomialSet_iff {z : leavittPathAlgebra R E} :
     z ∈ ghostMonomialSet R E ↔
       ∃ (u v w : E) (μ : Path u w) (ν : Path v w), z = ghostPath R μ * realPath R ν := by
@@ -350,6 +383,7 @@ variable {E}
 theorem ghostPath_mul_realPath_mem_ghostMonomialSet {u v w : E} (μ : Path u w) (ν : Path v w) :
     ghostPath R μ * realPath R ν ∈ ghostMonomialSet R E :=
   (mem_ghostMonomialSet_iff R E).mpr ⟨u, v, w, μ, ν, rfl⟩
+
 /-- Every canonical vertex idempotent `vertex R v` belongs to `ghostMonomialSet R E`. -/
 theorem vertex_mem_ghostMonomialSet (v : E) : vertex R v ∈ ghostMonomialSet R E :=
   (mem_ghostMonomialSet_iff R E).mpr

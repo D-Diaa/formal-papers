@@ -35,43 +35,54 @@ variable {𝕜 X₀ X₁ V X : Type*} [NormedField 𝕜] [NormedAddCommGroup X�
 /-- `(X, ι)` is an intermediate space if `ι : X →L[𝕜] X₀ + X₁` is injective and lifts `ι_∩`. -/
 def IsIntermediateSpace (ι : X →L[𝕜] C.SumSpace) : Prop :=
   Function.Injective ι ∧ ∃ j : C.inter →L[𝕜] X, ∀ x : C.inter, ι (j x) = C.fstToSum (C.interFst x)
+
 /-- Definitional unfolding of `IsIntermediateSpace`. -/
 theorem isIntermediateSpace_def (ι : X →L[𝕜] C.SumSpace) : C.IsIntermediateSpace ι =
     (Function.Injective ι ∧ ∃ j : C.inter →L[𝕜] X, ∀ x, ι (j x) = C.fstToSum (C.interFst x)) :=
   (rfl)
+
 @[simp, grind =] theorem isIntermediateSpace_iff {ι : X →L[𝕜] C.SumSpace} :
     C.IsIntermediateSpace ι ↔
       Function.Injective ι ∧ ∃ j : C.inter →L[𝕜] X, ∀ x, ι (j x) = C.fstToSum (C.interFst x) :=
   Iff.rfl
+
 /-- Lions–Peetre class `𝒞_K(θ)`: `ι` is injective and `t ^ (-θ) K(t, ι x) ≤ M ‖x‖` (`t > 0`). -/
 def IsClassCK (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) : Prop := Function.Injective ι ∧
   ∃ M : ℝ, 0 ≤ M ∧ ∀ t > 0, ∀ x : X, t ^ (-θ) * C.kFunctional t (ι x) ≤ M * ‖x‖
+
 /-- Definitional unfolding of `IsClassCK`. -/
 theorem isClassCK_def (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) : C.IsClassCK θ ι = (Function.Injective ι ∧
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t > 0, ∀ x : X, t ^ (-θ) * C.kFunctional t (ι x) ≤ M * ‖x‖) := (rfl)
+
 @[simp, grind =] theorem isClassCK_iff {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} : C.IsClassCK θ ι ↔
     Function.Injective ι ∧ ∃ M : ℝ, 0 ≤ M ∧
       ∀ t > 0, ∀ x, t ^ (-θ) * C.kFunctional t (ι x) ≤ M * ‖x‖ := Iff.rfl
+
 /-- Lions–Peetre class `𝒞_J(θ)`: `ι` is injective and lifts `ι_∩` via `j` with
 `‖j u‖ ≤ M t ^ (-θ) J(t, u)` (`t > 0`). -/
 def IsClassCJ (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) : Prop :=
   Function.Injective ι ∧ ∃ (j : C.inter →ₗ[𝕜] X) (M : ℝ),
     (∀ u : C.inter, ι (j u) = C.fstToSum (C.interFst u)) ∧ 0 ≤ M ∧
       ∀ t > 0, ∀ u : C.inter, ‖j u‖ ≤ M * (t ^ (-θ) * C.jFunctional t u)
+
 /-- Definitional unfolding of `IsClassCJ`. -/
 theorem isClassCJ_def (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) : C.IsClassCJ θ ι =
     (Function.Injective ι ∧ ∃ (j : C.inter →ₗ[𝕜] X) (M : ℝ),
       (∀ u, ι (j u) = C.fstToSum (C.interFst u)) ∧ 0 ≤ M ∧
         ∀ t > 0, ∀ u, ‖j u‖ ≤ M * (t ^ (-θ) * C.jFunctional t u)) := (rfl)
+
 @[simp, grind =] theorem isClassCJ_iff {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} : C.IsClassCJ θ ι ↔
     Function.Injective ι ∧ ∃ (j : C.inter →ₗ[𝕜] X) (M : ℝ),
       (∀ u, ι (j u) = C.fstToSum (C.interFst u)) ∧ 0 ≤ M ∧
         ∀ t > 0, ∀ u, ‖j u‖ ≤ M * (t ^ (-θ) * C.jFunctional t u) := Iff.rfl
+
 /-- Lions–Peetre class `𝒞(θ) = 𝒞_K(θ) ∩ 𝒞_J(θ)`. -/
 def IsClassC (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) : Prop := C.IsClassCK θ ι ∧ C.IsClassCJ θ ι
+
 /-- Definitional unfolding of `IsClassC`. -/
 theorem isClassC_def (θ : ℝ) (ι : X →L[𝕜] C.SumSpace) :
     C.IsClassC θ ι = (C.IsClassCK θ ι ∧ C.IsClassCJ θ ι) := (rfl)
+
 @[simp, grind =] theorem isClassC_iff {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} :
     C.IsClassC θ ι ↔ C.IsClassCK θ ι ∧ C.IsClassCJ θ ι := Iff.rfl
 variable {C}
@@ -79,26 +90,32 @@ variable {C}
 theorem IsClassCJ.isIntermediateSpace {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} (h : C.IsClassCJ θ ι) :
     C.IsIntermediateSpace ι := let ⟨hinj, j, M, hj, _, hb⟩ := h
   ⟨hinj, ⟨LinearMap.mkContinuous j M fun u ↦ by simpa using hb 1 one_pos u, hj⟩⟩
+
 /-- Projection from `𝒞(θ)` to `𝒞_K(θ)`. -/
 theorem IsClassC.isClassCK {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} (h : C.IsClassC θ ι) :
     C.IsClassCK θ ι := h.1
+
 /-- Projection from `𝒞(θ)` to `𝒞_J(θ)`. -/
 theorem IsClassC.isClassCJ {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} (h : C.IsClassC θ ι) :
     C.IsClassCJ θ ι := h.2
+
 /-- Every space of class `𝒞(θ)` is an intermediate space. -/
 theorem IsClassC.isIntermediateSpace {θ : ℝ} {ι : X →L[𝕜] C.SumSpace} (h : C.IsClassC θ ι) :
     C.IsIntermediateSpace ι := h.2.isIntermediateSpace
+
 /-- Uniqueness of the intersection inclusion `j : X₀ ∩ X₁ → X` by injectivity of `ι`. -/
 theorem IsIntermediateSpace.eq_of_apply_eq {ι : X →L[𝕜] C.SumSpace} (h : C.IsIntermediateSpace ι)
     {j₁ j₂ : C.inter → X} (hj₁ : ∀ u, ι (j₁ u) = C.fstToSum (C.interFst u))
     (hj₂ : ∀ u, ι (j₂ u) = C.fstToSum (C.interFst u)) : j₁ = j₂ :=
   funext fun u ↦ h.1 ((hj₁ u).trans (hj₂ u).symm)
+
 /-- The first endpoint `(X₀, fstToSum)` belongs to `𝒞(0)`. -/
 theorem isClassC_fstToSum : C.IsClassC 0 C.fstToSum :=
   ⟨⟨C.fstToSum_injective, 1, zero_le_one, fun _ ht x ↦ by
       simpa using C.kFunctional_fstToSum_le ht.le x⟩,
     ⟨C.fstToSum_injective, C.interFst.toLinearMap, 1, fun _ ↦ rfl, zero_le_one, fun _ _ _ ↦ by
       simp [jFunctional_def]⟩⟩
+
 /-- The second endpoint `(X₁, sndToSum)` belongs to `𝒞(1)`. -/
 theorem isClassC_sndToSum : C.IsClassC 1 C.sndToSum :=
   ⟨⟨C.sndToSum_injective, 1, zero_le_one, fun _ ht x ↦ by
@@ -108,6 +125,7 @@ theorem isClassC_sndToSum : C.IsClassC 1 C.sndToSum :=
       zero_le_one, fun _ ht _ ↦ by
         rw [Real.rpow_neg_one, one_mul, le_inv_mul_iff₀ ht, jFunctional_def]
         exact le_max_right _ _⟩⟩
+
 omit [ContinuousAdd V] [NormedSpace 𝕜 X] in
 /-- **Multiplicative convexity equivalence.** For `θ ∈ (0, 1)` and `M ≥ 0`, the uniform `J`-bound
 is equivalent to `‖j u‖ ≤ M ‖u‖_{X₀} ^ (1 - θ) ‖u‖_{X₁} ^ θ`. -/
@@ -121,6 +139,7 @@ theorem forall_norm_le_rpow_neg_mul_jFunctional_iff {θ : ℝ} (hθ : θ ∈ Ioo
   · simpa using h 1 one_pos u
   · rw [← div_le_iff₀' hMp]
     exact le_csInf ⟨_, ⟨1, one_pos, rfl⟩⟩ fun _ ⟨t, ht, heq⟩ ↦ heq ▸ (div_le_iff₀' hMp).2 (h t ht u)
+
 /-- **Multiplicative convexity characterization of `𝒞_J(θ)`** for `θ ∈ (0, 1)`. -/
 theorem isClassCJ_iff_norm_le_rpow_mul_rpow {θ : ℝ} (hθ : θ ∈ Ioo 0 1) {ι : X →L[𝕜] C.SumSpace} :
     C.IsClassCJ θ ι ↔ Function.Injective ι ∧ ∃ (j : C.inter →L[𝕜] X) (M : ℝ),
@@ -131,6 +150,7 @@ theorem isClassCJ_iff_norm_le_rpow_mul_rpow {θ : ℝ} (hθ : θ ∈ Ioo 0 1) {�
       (forall_norm_le_rpow_neg_mul_jFunctional_iff hθ hM j).1 hb⟩,
     fun ⟨hinj, j, M, hj, hM, hb⟩ ↦
       ⟨hinj, j.toLinearMap, M, hj, hM, (forall_norm_le_rpow_neg_mul_jFunctional_iff hθ hM j).2 hb⟩⟩
+
 /-- Dilation estimate `‖ι_∩ u‖_{θ, q} ≤ c_{θ, q} * (s ^ (-θ) * J(s, u))` for `s > 0`. -/
 theorem kMethodENorm_fstToSum_interFst_le_jFunctional {θ : ℝ} {q : ℝ≥0∞} {s : ℝ} (hs : 0 < s)
     (u : C.inter) : C.kMethodENorm θ q (C.fstToSum (C.interFst u)) ≤
@@ -155,11 +175,13 @@ variable [T1Space V] {θ : ℝ} {q : ℝ≥0∞} [Fact (1 ≤ q)]
 /-- Injectivity of `KMethodSpace.toSum` into `X₀ + X₁`. -/
 theorem toSum_injective : Function.Injective (toSum : C.KMethodSpace θ q → C.SumSpace) :=
   fun _ _ h ↦ toSumₗ_injective (by simpa using h)
+
 /-- For any `θ ∈ ℝ` and `q ∈ [1, ∞]`, `(X₀, X₁)_{θ, q}` belongs to `𝒞_K(θ)`. -/
 theorem isClassCK : C.IsClassCK θ (toSum : C.KMethodSpace θ q →L[𝕜] C.SumSpace) :=
   ⟨fun _ _ h ↦ toSumₗ_injective (by simpa using h), (kMethodConst θ q).toReal⁻¹,
     inv_nonneg.2 ENNReal.toReal_nonneg,
     fun _ ht u ↦ toSum_apply u ▸ rpow_mul_kFunctional_le_norm u ht⟩
+
 /-- Scaled `J`-functional bound `‖ofInter θ q hθ u‖ ≤ c_{θ, q} * (s ^ (-θ) * J(s, u))`. -/
 theorem norm_ofInter_le_jFunctional (hθ : θ ∈ Ioo 0 1) {s : ℝ} (hs : 0 < s) (u : C.inter) :
     ‖ofInter (C := C) θ q hθ u‖ ≤ (kMethodConst θ q).toReal * (s ^ (-θ) * C.jFunctional s u) := by
@@ -168,15 +190,18 @@ theorem norm_ofInter_le_jFunctional (hθ : θ ∈ Ioo 0 1) {s : ℝ} (hs : 0 < s
     ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top (kMethodConst_lt_top hθ q).ne ENNReal.ofReal_ne_top)
     (kMethodENorm_fstToSum_interFst_le_jFunctional hs u)
+
 /-- For `θ ∈ (0, 1)` and `q ∈ [1, ∞]`, `(X₀, X₁)_{θ, q}` belongs to `𝒞_J(θ)`. -/
 theorem isClassCJ (hθ : θ ∈ Ioo 0 1) :
     C.IsClassCJ θ (toSum : C.KMethodSpace θ q →L[𝕜] C.SumSpace) :=
   ⟨fun _ _ h ↦ toSumₗ_injective (by simpa using h), (ofInter θ q hθ).toLinearMap,
     (kMethodConst θ q).toReal, fun u ↦ by simp, ENNReal.toReal_nonneg,
     fun _ ht u ↦ norm_ofInter_le_jFunctional hθ ht u⟩
+
 /-- For `θ ∈ (0, 1)` and `q ∈ [1, ∞]`, `(X₀, X₁)_{θ, q}` belongs to `𝒞(θ)`. -/
 theorem isClassC (hθ : θ ∈ Ioo 0 1) : C.IsClassC θ (toSum : C.KMethodSpace θ q →L[𝕜] C.SumSpace) :=
   ⟨isClassCK, isClassCJ hθ⟩
+
 /-- **Log-convexity intersection inequality for `(X₀, X₁)_{θ, q}`.** -/
 theorem norm_ofInter_le_rpow_mul_rpow (hθ : θ ∈ Ioo 0 1) (u : C.inter) :
     ‖ofInter (C := C) θ q hθ u‖ ≤
@@ -222,6 +247,7 @@ theorem isClassCK_iff_exists_toKMethodSpaceTop {θ : ℝ} {ι : X →L[𝕜] C.S
   · rw [← hΦ x, KMethodSpace.toSum_apply, mul_assoc]
     exact (KMethodSpace.rpow_mul_kFunctional_le_norm (Φ x) ht).trans
       (mul_le_mul_of_nonneg_left (Φ.le_opNorm x) (inv_nonneg.2 ENNReal.toReal_nonneg))
+
 /-- **Extremal characterization of `𝒞_J(θ)` via `(X₀, X₁)_{θ, 1}`** for Banach `X`, `θ ∈ (0, 1)`. -/
 theorem isClassCJ_iff_exists_ofKMethodSpaceOne [CompleteSpace X] {θ : ℝ} (hθ : θ ∈ Ioo 0 1)
     {ι : X →L[𝕜] C.SumSpace} :
@@ -282,6 +308,7 @@ theorem not_isIntermediateSpace_inl_refl : ¬ (refl ℝ (ℝ × ℝ)).IsIntermed
   simp only [ContinuousLinearMap.comp_apply, sumSpaceEmbed_fstToSum, refl_embed₀,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.inl_apply, interFst_apply] at heq
   exact zero_ne_one (congrArg Prod.snd heq)
+
 /-- Non-tautology witness for `IsClassCK` on `weightedLp ℝ ℝ 2 2 0 1` at `θ = 1 / 2`. -/
 theorem not_isClassCK_fstToSum_weightedLp :
     ¬ (weightedLp ℝ ℝ 2 2 0 1).IsClassCK (1 / 2) (weightedLp ℝ ℝ 2 2 0 1).fstToSum := by
@@ -305,6 +332,7 @@ theorem not_isClassCK_fstToSum_weightedLp :
   have hfm : ‖f‖ < (m : ℝ) := by
     simp only [m, Nat.cast_add, Nat.cast_one]; exact Nat.lt_floor_add_one ‖f‖
   linarith
+
 /-- Non-tautology witness for `IsClassCJ` on `weightedLp ℝ ℝ 2 2 0 1` at `θ = 1 / 2`. -/
 theorem not_isClassCJ_sndToSum_weightedLp :
     ¬ (weightedLp ℝ ℝ 2 2 0 1).IsClassCJ (1 / 2) (weightedLp ℝ ℝ 2 2 0 1).sndToSum := by
@@ -335,6 +363,7 @@ theorem not_isClassCJ_sndToSum_weightedLp :
   have hfm : ‖f‖ < (m : ℝ) := by
     simp only [m, Nat.cast_add, Nat.cast_one]; exact Nat.lt_floor_add_one ‖f‖
   linarith
+
 /-- Combined non-vacuity and non-tautology witness on `weightedLp ℝ ℝ 2 2 0 1` at `θ = 1 / 2`. -/
 theorem exists_nontrivial_classC_witness : (weightedLp ℝ ℝ 2 2 0 1).IsClassC (1 / 2)
       (KMethodSpace.toSum : (weightedLp ℝ ℝ 2 2 0 1).KMethodSpace (1 / 2) 2 →L[ℝ]
@@ -350,27 +379,32 @@ section Holmstedt
 def holmstedtLowerConst (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) : ℝ :=
   (max (1 + (kMethodConst θ₀ q₀).toReal⁻¹ * ((θ₁ - θ₀) * q₁.toReal) ^ (-q₁.toReal⁻¹))
     (1 + (kMethodConst θ₁ q₁).toReal⁻¹ * ((θ₁ - θ₀) * q₀.toReal) ^ (-q₀.toReal⁻¹)))⁻¹
+
 /-- Definitional unfolding of `holmstedtLowerConst`. -/
 theorem holmstedtLowerConst_def (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) : holmstedtLowerConst θ₀ θ₁ q₀ q₁ =
     (max (1 + (kMethodConst θ₀ q₀).toReal⁻¹ * ((θ₁ - θ₀) * q₁.toReal) ^ (-q₁.toReal⁻¹))
       (1 + (kMethodConst θ₁ q₁).toReal⁻¹ * ((θ₁ - θ₀) * q₀.toReal) ^ (-q₀.toReal⁻¹)))⁻¹ := (rfl)
+
 /-- Positivity of `holmstedtLowerConst` for `θ₀ < θ₁`. -/
 theorem holmstedtLowerConst_pos {θ₀ θ₁ : ℝ} (hθ : θ₀ < θ₁) (q₀ q₁ : ℝ≥0∞) :
     0 < holmstedtLowerConst θ₀ θ₁ q₀ q₁ := by
   have : 0 ≤ (θ₁ - θ₀) * q₁.toReal := mul_nonneg (sub_pos.2 hθ).le ENNReal.toReal_nonneg
   rw [holmstedtLowerConst_def]; exact inv_pos.2 (lt_of_lt_of_le (by positivity) (le_max_left _ _))
+
 /-- Explicit positive constant in the upper Holmstedt bound. -/
 def holmstedtUpperConst (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) : ℝ :=
   max (8 * (Real.log 2) ^ q₀.toReal⁻¹ * (2 : ℝ) ^ |θ₀| * jKernelSum θ₀ *
       ((Real.log 2) ^ q₀.toReal⁻¹ * ((2 : ℝ) ^ (-|θ₀|) * 2⁻¹))⁻¹)
     (8 * (Real.log 2) ^ q₁.toReal⁻¹ * (2 : ℝ) ^ |θ₁| * jKernelSum θ₁ *
       ((Real.log 2) ^ q₁.toReal⁻¹ * (2 : ℝ) ^ (-|θ₁|))⁻¹)
+
 /-- Definitional unfolding of `holmstedtUpperConst`. -/
 theorem holmstedtUpperConst_def (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) : holmstedtUpperConst θ₀ θ₁ q₀ q₁ =
     max (8 * (Real.log 2) ^ q₀.toReal⁻¹ * (2 : ℝ) ^ |θ₀| * jKernelSum θ₀ *
         ((Real.log 2) ^ q₀.toReal⁻¹ * ((2 : ℝ) ^ (-|θ₀|) * 2⁻¹))⁻¹)
       (8 * (Real.log 2) ^ q₁.toReal⁻¹ * (2 : ℝ) ^ |θ₁| * jKernelSum θ₁ *
         ((Real.log 2) ^ q₁.toReal⁻¹ * (2 : ℝ) ^ (-|θ₁|))⁻¹) := (rfl)
+
 /-- Positivity of `holmstedtUpperConst` for `θ₀ ∈ (0, 1)`. -/
 theorem holmstedtUpperConst_pos {θ₀ : ℝ} (hθ₀ : θ₀ ∈ Ioo 0 1) (θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) :
     0 < holmstedtUpperConst θ₀ θ₁ q₀ q₁ := by
@@ -384,21 +418,26 @@ def kMethodCouple (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) [T1Space V] [Fact
     CompatibleCouple 𝕜 (C.KMethodSpace θ₀ q₀) (C.KMethodSpace θ₁ q₁) C.SumSpace :=
   ⟨KMethodSpace.toSum, KMethodSpace.toSum, KMethodSpace.toSum_injective,
     KMethodSpace.toSum_injective⟩
+
 /-- Definitional unfolding of `kMethodCouple`. -/
 theorem kMethodCouple_def (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) [T1Space V] [Fact (1 ≤ q₀)] [Fact (1 ≤ q₁)] :
     C.kMethodCouple θ₀ θ₁ q₀ q₁ = ⟨KMethodSpace.toSum, KMethodSpace.toSum,
       KMethodSpace.toSum_injective, KMethodSpace.toSum_injective⟩ := (rfl)
+
 @[simp, grind =] theorem kMethodCouple_embed₀ (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q₀)] [Fact (1 ≤ q₁)] :
     (C.kMethodCouple θ₀ θ₁ q₀ q₁).embed₀ = KMethodSpace.toSum := (rfl)
+
 @[simp, grind =] theorem kMethodCouple_embed₁ (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) [T1Space V]
     [Fact (1 ≤ q₀)] [Fact (1 ≤ q₁)] :
     (C.kMethodCouple θ₀ θ₁ q₀ q₁).embed₁ = KMethodSpace.toSum := (rfl)
+
 /-- Split Holmstedt functional `H(t, u)` on `X₀ + X₁`. -/
 def holmstedtFunctional (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) (t : ℝ) (u : C.SumSpace) : ℝ≥0∞ :=
   eLpNorm (fun s : ℝ ↦ s ^ (-θ₀) * C.kFunctional s u) q₀ (multHaar.restrict (Ioc 0 t)) +
     ENNReal.ofReal (t ^ (θ₁ - θ₀)) *
       eLpNorm (fun s : ℝ ↦ s ^ (-θ₁) * C.kFunctional s u) q₁ (multHaar.restrict (Ici t))
+
 /-- Definitional unfolding of `holmstedtFunctional`. -/
 theorem holmstedtFunctional_def (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) (t : ℝ) (u : C.SumSpace) :
     C.holmstedtFunctional θ₀ θ₁ q₀ q₁ t u =
@@ -406,6 +445,7 @@ theorem holmstedtFunctional_def (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) (t 
         ENNReal.ofReal (t ^ (θ₁ - θ₀)) *
           eLpNorm (fun s : ℝ ↦ s ^ (-θ₁) * C.kFunctional s u) q₁ (multHaar.restrict (Ici t)) :=
   (rfl)
+
 @[simp, grind =] theorem holmstedtFunctional_zero (θ₀ θ₁ : ℝ) (q₀ q₁ : ℝ≥0∞) (t : ℝ) :
     C.holmstedtFunctional θ₀ θ₁ q₀ q₁ t 0 = 0 := by
   have h0 (θ : ℝ) (s : Set ℝ) :
@@ -465,6 +505,7 @@ private theorem eLpNorm_rpow_Ioc_le {μ : ℝ} (hμ : 0 < μ) {q : ℝ≥0∞} (
     eLpNorm_const_smul, eLpNorm_comp_measurePreserving hm1 hmp,
     Real.eNorm_of_nonneg (by positivity)]
   exact (mul_le_mul_right h1 _).trans_eq (by rw [mul_comm, ENNReal.ofReal_mul (by positivity)])
+
 private theorem eLpNorm_rpow_neg_Ici_le {μ : ℝ} (hμ : 0 < μ) {q : ℝ≥0∞} (hq0 : q ≠ 0) {t : ℝ}
     (ht : 0 < t) : eLpNorm (fun s : ℝ ↦ s ^ (-μ)) q (multHaar.restrict (Ici t)) ≤
       ENNReal.ofReal ((μ * q.toReal) ^ (-q.toReal⁻¹) * t ^ (-μ)) := by
@@ -486,6 +527,7 @@ private theorem eLpNorm_rpow_neg_Ici_le {μ : ℝ} (hμ : 0 < μ) {q : ℝ≥0�
     eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioc.nullMeasurableSet]
   exact (eLpNorm_rpow_Ioc_le hμ hq0 (inv_pos.2 ht)).trans_eq
     (by rw [Real.inv_rpow ht.le, Real.rpow_neg ht.le])
+
 private theorem eLpNorm_restrict_kFunctional_sum_le [T1Space V] {θ θ' : ℝ} {q q' : ℝ≥0∞}
     [hq : Fact (1 ≤ q)] [Fact (1 ≤ q')] {S : Set ℝ} (hSm : MeasurableSet S)
     (hSp : ∀ s ∈ S, 0 < s) (y : C.KMethodSpace θ q) (y' : C.KMethodSpace θ' q') {u : C.SumSpace}
@@ -513,6 +555,7 @@ private theorem eLpNorm_restrict_kFunctional_sum_le [T1Space V] {θ θ' : ℝ} {
     exact (mul_le_mul_of_nonneg_left (KMethodSpace.rpow_mul_kFunctional_le_norm y' hs0)
       (Real.rpow_nonneg hs0.le _)).trans_eq (by ring)
   · rw [eLpNorm_const_smul, Real.eNorm_of_nonneg (by positivity)]
+
 /-- **Holmstedt's Formula (lower bound).** -/
 theorem ofReal_holmstedtLowerConst_mul_le_kFunctional [T1Space V] {θ₀ θ₁ : ℝ} (hθ : θ₀ < θ₁)
     {q₀ q₁ : ℝ≥0∞} [hq₀ : Fact (1 ≤ q₀)] [hq₁ : Fact (1 ≤ q₁)] {t : ℝ} (ht : 0 < t)
@@ -581,6 +624,7 @@ theorem ofReal_holmstedtLowerConst_mul_le_kFunctional [T1Space V] {θ₀ θ₁ :
         hε_pos.le, ENNReal.ofReal_coe_nnreal]))
   rw [holmstedtLowerConst_def]; exact (mul_le_mul_right hH_le _).trans_eq
     (by rw [← ENNReal.ofReal_mul (inv_nonneg.2 hA_pos.le), inv_mul_cancel_left₀ hA_pos.ne'])
+
 private theorem ofReal_mul_eLpNorm_dyadic_restrict_le {θ δ c : ℝ} (hc : 0 < c) {q : ℝ≥0∞}
     (hq0 : q ≠ 0) {T : Set ℝ} {P : ℤ → Prop} [DecidablePred P]
     (hsub : ∀ m, P m → Ico ((2 : ℝ) ^ ((m : ℝ) + δ)) ((2 : ℝ) ^ ((m : ℝ) + δ + 1)) ⊆ T)
@@ -659,6 +703,7 @@ private theorem ofReal_mul_eLpNorm_dyadic_restrict_le {θ δ c : ℝ} (hc : 0 < 
   rwa [eLpNorm_const_smul, Real.eNorm_of_nonneg (by positivity : 0 ≤ κ), ← mul_assoc,
     ENNReal.ofReal_rpow_of_nonneg (Real.log_pos one_lt_two).le (by positivity),
     ← ENNReal.ofReal_mul (by positivity)] at hmain
+
 private theorem eLpNorm_dyadic_le_int_le_Ioc {θ : ℝ} {q : ℝ≥0∞} (hq0 : q ≠ 0) {N : ℤ} {t : ℝ}
     (hNt : (2 : ℝ) ^ (N : ℝ) ≤ t) (u : C.SumSpace) :
     ENNReal.ofReal ((Real.log 2) ^ q.toReal⁻¹ * ((2 : ℝ) ^ (-|θ|) * 2⁻¹)) *
@@ -677,6 +722,7 @@ private theorem eLpNorm_dyadic_le_int_le_Ioc {θ : ℝ} {q : ℝ≥0∞} (hq0 : 
         one_le_two, fun v ↦ (mul_le_mul_of_nonneg_right (le_min (by norm_num) hr_lo)
           (kFunctional_nonneg h2m.le)).trans
             (min_mul_kFunctional_le h2m (lt_of_lt_of_le (by positivity) hs.1).le v)⟩) u
+
 private theorem eLpNorm_dyadic_gt_int_le_Ici {θ : ℝ} {q : ℝ≥0∞} (hq0 : q ≠ 0) {N : ℤ} {t : ℝ}
     (htN : t < (2 : ℝ) ^ ((N : ℝ) + 1)) (u : C.SumSpace) :
     ENNReal.ofReal ((Real.log 2) ^ q.toReal⁻¹ * (2 : ℝ) ^ (-|θ|)) *
@@ -695,6 +741,7 @@ private theorem eLpNorm_dyadic_gt_int_le_Ici {θ : ℝ} {q : ℝ≥0∞} (hq0 : 
         (div_le_iff₀ h2m).2
           (by rw [mul_comm, ← Real.rpow_add_one two_pos.ne']; simpa using hs.2.le),
         fun v ↦ by simpa only [one_mul] using kFunctional_mono h2m.le hs1 v⟩) u
+
 private theorem tendsto_kFunctional_nhdsGT_zero_of_eLpNorm_Ioc_lt_top {θ₀ : ℝ} (hθ₀ : 0 < θ₀)
     {q₀ : ℝ≥0∞} (hq₀ : q₀ ≠ 0) {t : ℝ} (ht : 0 < t) {u : C.SumSpace}
     (hfin : eLpNorm (fun s : ℝ ↦ s ^ (-θ₀) * C.kFunctional s u) q₀
@@ -750,6 +797,7 @@ private theorem tendsto_kFunctional_nhdsGT_zero_of_eLpNorm_Ioc_lt_top {θ₀ : �
           (2 : ℝ) ^ (θ₀ * (m : ℝ)) = ((2 : ℝ) ^ (m : ℝ)) ^ θ₀).le.trans
           (Real.rpow_le_rpow (by positivity) h2m_le hθ₀.le))
         hterm hc0 (by positivity)).trans_eq (by rw [Real.mul_rpow zero_le_two hr.le]; ring)
+
 private theorem tendsto_inv_mul_kFunctional_atTop_of_eLpNorm_Ici_lt_top {θ₁ : ℝ} (hθ₁ : θ₁ < 1)
     {q₁ : ℝ≥0∞} (hq₁ : q₁ ≠ 0) {t : ℝ} (ht : 0 < t) {u : C.SumSpace}
     (hfin : eLpNorm (fun s : ℝ ↦ s ^ (-θ₁) * C.kFunctional s u) q₁
@@ -811,6 +859,7 @@ private theorem tendsto_inv_mul_kFunctional_atTop_of_eLpNorm_Ici_lt_top {θ₁ :
         (by positivity)).trans_eq (by
           rw [div_eq_mul_inv, Real.mul_rpow hR.le (by norm_num), Real.inv_rpow two_pos.le,
             ← Real.rpow_neg two_pos.le, neg_neg]; ring)
+
 private theorem kMethodENorm_tsum_ite_le [CompleteSpace X₀] [CompleteSpace X₁]
     {θ θ₀ θ₁ L : ℝ} (hθ : θ ∈ Ioo 0 1) (hL : 0 < L) {q q₀ q₁ : ℝ≥0∞} [hq : Fact (1 ≤ q)]
     {u : C.SumSpace} {v : ℤ → C.inter}
@@ -854,6 +903,7 @@ private theorem kMethodENorm_tsum_ite_le [CompleteSpace X₀] [CompleteSpace X�
   rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]; gcongr
   exact (by ring : 2 * (Real.log 2) ^ q.toReal⁻¹ * (2 : ℝ) ^ |θ| * jKernelSum θ * (4 * L⁻¹) =
     8 * (Real.log 2) ^ q.toReal⁻¹ * (2 : ℝ) ^ |θ| * jKernelSum θ * L⁻¹).le.trans hconst
+
 private theorem exists_kMethodCouple_decomp_of_holmstedtFunctional_lt_top
     [T1Space V] [CompleteSpace X₀] [CompleteSpace X₁]
     {θ₀ θ₁ : ℝ} (hθ₀ : 0 < θ₀) (hθ : θ₀ < θ₁) (hθ₁ : θ₁ < 1)
@@ -913,6 +963,7 @@ private theorem exists_kMethodCouple_decomp_of_holmstedtFunctional_lt_top
     KMethodSpace.ofReal_norm, KMethodSpace.toSumₗ_mk, KMethodSpace.toSumₗ_mk,
     holmstedtFunctional_def, mul_add]
   exact add_le_add hk₀_le ((mul_le_mul_right hk₁_le _).trans_eq (mul_left_comm _ _ _))
+
 /-- **Holmstedt's Formula (upper bound).** -/
 theorem kFunctional_kMethodCouple_le_holmstedtFunctional [T1Space V]
     [CompleteSpace X₀] [CompleteSpace X₁] {θ₀ θ₁ : ℝ} (hθ₀ : 0 < θ₀) (hθ : θ₀ < θ₁)
@@ -930,6 +981,7 @@ theorem kFunctional_kMethodCouple_le_holmstedtFunctional [T1Space V]
   exact (ENNReal.ofReal_le_ofReal (kFunctional_le (by positivity)
     ((C.kMethodCouple θ₀ θ₁ q₀ q₁).sumSpace_ext (by simpa [u, map_add] using hw_eq)))).trans
     hw_bound
+
 /-- **Sum-space characterization via Holmstedt's functional (`t = 1`).** -/
 theorem mem_range_kMethodCouple_sumSpaceEmbed_iff [T1Space V]
     [CompleteSpace X₀] [CompleteSpace X₁] {θ₀ θ₁ : ℝ} (hθ₀ : 0 < θ₀) (hθ : θ₀ < θ₁)
@@ -944,6 +996,7 @@ theorem mem_range_kMethodCouple_sumSpaceEmbed_iff [T1Space V]
       hθ₀ hθ hθ₁ one_pos hfin
     exact ⟨(C.kMethodCouple θ₀ θ₁ q₀ q₁).fstToSum w₀ +
       (C.kMethodCouple θ₀ θ₁ q₀ q₁).sndToSum w₁, by simpa [map_add] using hw_eq⟩
+
 /-- **Sum-space characterization via Holmstedt's functional (all `t > 0`).** -/
 theorem mem_range_kMethodCouple_sumSpaceEmbed_iff_forall [T1Space V]
     [CompleteSpace X₀] [CompleteSpace X₁] {θ₀ θ₁ : ℝ} (hθ₀ : 0 < θ₀) (hθ : θ₀ < θ₁)

@@ -69,35 +69,45 @@ variable {ι : Type u} [Fintype ι] {ι₁ : Type u} {ι₂ : Type v} [Fintype �
 /-- The **weighted lattice covolume** $\prod_{i \in \iota} w_i$ of metric basis weights
 $w : \iota \to \mathbb{R}$ on a finite index type $\iota$. -/
 def weightedCovolume (w : ι → ℝ) : ℝ := ∏ i, w i
+
 /-- Definitional unfolding of `weightedCovolume`. -/
 theorem weightedCovolume_def (w : ι → ℝ) : weightedCovolume w = ∏ i, w i := rfl
+
 /-- On an empty index type, the weighted covolume equals `1`. -/
 @[scoped simp] theorem weightedCovolume_empty [IsEmpty ι] (w : ι → ℝ) : weightedCovolume w = 1 := by
   simp [weightedCovolume]
+
 /-- Constant weights `c` have covolume `c ^ Fintype.card ι`. -/
 theorem weightedCovolume_const (c : ℝ) :
     weightedCovolume (fun _ : ι ↦ c) = c ^ Fintype.card ι := by simp [weightedCovolume]
+
 /-- Positivity of `weightedCovolume w` when every coordinate weight is strictly positive. -/
 theorem weightedCovolume_pos {w : ι → ℝ} (hw : ∀ i, 0 < w i) : 0 < weightedCovolume w :=
   Finset.prod_pos fun i _ ↦ hw i
+
 /-- Nonnegativity of `weightedCovolume w` when every coordinate weight is nonnegative. -/
 theorem weightedCovolume_nonneg {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) : 0 ≤ weightedCovolume w :=
   Finset.prod_nonneg fun i _ ↦ hw i
+
 /-- Nonvanishing of `weightedCovolume w` when every coordinate weight is nonzero. -/
 theorem weightedCovolume_ne_zero {w : ι → ℝ} (hw : ∀ i, w i ≠ 0) : weightedCovolume w ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun i _ ↦ hw i
+
 /-- Pointwise multiplication of weights multiplies covolumes. -/
 theorem weightedCovolume_mul (w₁ w₂ : ι → ℝ) :
     weightedCovolume (fun i ↦ w₁ i * w₂ i) = weightedCovolume w₁ * weightedCovolume w₂ :=
   Finset.prod_mul_distrib
+
 /-- Pointwise inversion of weights inverts the covolume. -/
 theorem weightedCovolume_inv (w : ι → ℝ) :
     weightedCovolume (fun i ↦ (w i)⁻¹) = (weightedCovolume w)⁻¹ := by
   simp [weightedCovolume, Finset.prod_inv_distrib]
+
 /-- Pointwise natural powers raise the covolume to the same power. -/
 theorem weightedCovolume_pow (w : ι → ℝ) (m : ℕ) :
     weightedCovolume (fun i ↦ w i ^ m) = weightedCovolume w ^ m :=
   Finset.prod_pow Finset.univ m w
+
 /-- Reindexing along an equivalence preserves `weightedCovolume`. -/
 theorem weightedCovolume_reindex (e : ι₁ ≃ ι₂) (w : ι₂ → ℝ) :
     weightedCovolume (w ∘ e) = weightedCovolume w :=
@@ -118,14 +128,18 @@ theorem weightedCovolume_subtype_mul_compl [DecidableEq ι] (S : Finset ι) (w :
 /-- The **weighted Arakelov Euler characteristic**
 $\widehat{\chi}(w) := -\sum_{i \in \iota} \log w_i$ of metric weights $w : \iota \to \mathbb{R}$. -/
 noncomputable def weightedArithChi (w : ι → ℝ) : ℝ := -∑ i, Real.log (w i)
+
 /-- Definitional unfolding of `weightedArithChi`. -/
 theorem weightedArithChi_def (w : ι → ℝ) : weightedArithChi w = -∑ i, Real.log (w i) := rfl
+
 /-- On an empty index type, the weighted Arakelov Euler characteristic vanishes. -/
 @[scoped simp] theorem weightedArithChi_empty [IsEmpty ι] (w : ι → ℝ) : weightedArithChi w = 0 := by
   simp [weightedArithChi]
+
 /-- Unit weights `1` have vanishing Arakelov Euler characteristic. -/
 theorem weightedArithChi_one : weightedArithChi (fun _ : ι ↦ (1 : ℝ)) = 0 := by
   simp [weightedArithChi]
+
 /-- Constant weights `c` yield `-(Fintype.card ι : ℝ) * Real.log c`. -/
 theorem weightedArithChi_const (c : ℝ) :
     weightedArithChi (fun _ : ι ↦ c) = -(Fintype.card ι : ℝ) * Real.log c := by
@@ -135,31 +149,37 @@ theorem weightedArithChi_const (c : ℝ) :
 theorem weightedArithChi_eq_neg_log_weightedCovolume {w : ι → ℝ} (hw : ∀ i, 0 < w i) :
     weightedArithChi w = -Real.log (weightedCovolume w) := by
   rw [weightedArithChi, weightedCovolume, Real.log_prod fun i _ ↦ (hw i).ne']
+
 /-- Reindexing along an equivalence preserves `weightedArithChi`. -/
 theorem weightedArithChi_reindex (e : ι₁ ≃ ι₂) (w : ι₂ → ℝ) :
     weightedArithChi (w ∘ e) = weightedArithChi w := by
   simp only [weightedArithChi, neg_inj]
   exact Fintype.sum_equiv e (fun i ↦ Real.log (w (e i))) (fun j ↦ Real.log (w j)) fun _ ↦ rfl
+
 /-- Orthogonal direct-sum additivity of `weightedArithChi` on `ι₁ ⊕ ι₂`. -/
 @[scoped simp] theorem weightedArithChi_sumElim (w₁ : ι₁ → ℝ) (w₂ : ι₂ → ℝ) :
     weightedArithChi (Sum.elim w₁ w₂) = weightedArithChi w₁ + weightedArithChi w₂ := by
   simp only [weightedArithChi, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
   ring
+
 /-- Dual-weight antisymmetry: inverting every weight negates `weightedArithChi`. -/
 @[scoped simp] theorem weightedArithChi_inv (w : ι → ℝ) :
     weightedArithChi (fun i ↦ (w i)⁻¹) = -weightedArithChi w := by
   simp [weightedArithChi, Real.log_inv, Finset.sum_neg_distrib]
+
 /-- Pointwise multiplication of positive weights adds Arakelov Euler characteristics. -/
 theorem weightedArithChi_mul {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i) (hw₂ : ∀ i, 0 < w₂ i) :
     weightedArithChi (fun i ↦ w₁ i * w₂ i) = weightedArithChi w₁ + weightedArithChi w₂ := by
   have hlog : ∀ i : ι, Real.log (w₁ i * w₂ i) = Real.log (w₁ i) + Real.log (w₂ i) :=
     fun i ↦ Real.log_mul (hw₁ i).ne' (hw₂ i).ne'
   simp only [weightedArithChi, hlog, Finset.sum_add_distrib, neg_add]
+
 /-- Pointwise natural powers scale `weightedArithChi` by `(m : ℝ)`. -/
 theorem weightedArithChi_pow (w : ι → ℝ) (m : ℕ) :
     weightedArithChi (fun i ↦ w i ^ m) = (m : ℝ) * weightedArithChi w := by
   simp only [weightedArithChi, Real.log_pow, ← Finset.mul_sum]
   ring
+
 /-- Constant exponential metric rescaling `e^{-c} * w i` shifts `weightedArithChi` by
 `(Fintype.card ι : ℝ) * c`. -/
 theorem weightedArithChi_exp_neg_mul {w : ι → ℝ} (hw : ∀ i, 0 < w i) (c : ℝ) :
@@ -169,6 +189,7 @@ theorem weightedArithChi_exp_neg_mul {w : ι → ℝ} (hw : ∀ i, 0 < w i) (c :
   simp only [weightedArithChi, Real.log_exp, Finset.sum_neg_distrib, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul, neg_neg]
   ring
+
 /-- Positive scalar rescaling `s * w i` shifts `weightedArithChi` by
 `-(Fintype.card ι : ℝ) * Real.log s`. -/
 theorem weightedArithChi_const_mul {w : ι → ℝ} (hw : ∀ i, 0 < w i) {s : ℝ} (hs : 0 < s) :
@@ -176,11 +197,13 @@ theorem weightedArithChi_const_mul {w : ι → ℝ} (hw : ∀ i, 0 < w i) {s : �
       weightedArithChi w - (Fintype.card ι : ℝ) * Real.log s := by
   rw [weightedArithChi_mul (fun _ ↦ hs) hw, weightedArithChi_const]
   ring
+
 /-- Antitonicity of `weightedArithChi` in positive coordinate weights. -/
 theorem weightedArithChi_anti {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i) (hle : ∀ i, w₁ i ≤ w₂ i) :
     weightedArithChi w₂ ≤ weightedArithChi w₁ := by
   simp only [weightedArithChi, neg_le_neg_iff]
   exact Finset.sum_le_sum fun i _ ↦ Real.log_le_log (hw₁ i) (hle i)
+
 /-- Strict antitonicity of `weightedArithChi` when at least one positive weight increases. -/
 theorem weightedArithChi_strictAnti {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i)
     (hle : ∀ i, w₁ i ≤ w₂ i) (hlt : ∃ i, w₁ i < w₂ i) :
@@ -198,11 +221,13 @@ theorem weightedArithChi_subtype_add_compl [DecidableEq ι] (S : Finset ι) (w :
   rw [Finset.sum_attach S fun i ↦ Real.log (w i),
     Finset.sum_attach (Sᶜ : Finset ι) fun i ↦ Real.log (w i),
     Finset.sum_add_sum_compl S fun i ↦ Real.log (w i)]
+
 /-- Multi-step filtration additivity of `weightedArithChi` over `(s : σ) × κ s`. -/
 theorem weightedArithChi_sigma {σ : Type u} [Fintype σ] {κ : σ → Type v} [∀ s, Fintype (κ s)]
     (w : ((s : σ) × κ s) → ℝ) :
     weightedArithChi w = ∑ s : σ, weightedArithChi (fun j : κ s ↦ w ⟨s, j⟩) := by
   simp only [weightedArithChi, Fintype.sum_sigma, Finset.sum_neg_distrib]
+
 /-- Short-exact-sequence distortion identity: if `weightedCovolume w = D * (covol w₁ * covol w₂)`
 with `0 < D`, then `weightedArithChi w = weightedArithChi w₁ + weightedArithChi w₂ - Real.log D`. -/
 theorem weightedArithChi_shortExact_distortion {w : ι → ℝ} {w₁ : ι₁ → ℝ} {w₂ : ι₂ → ℝ} {D : ℝ}
@@ -216,6 +241,7 @@ theorem weightedArithChi_shortExact_distortion {w : ι → ℝ} {w₁ : ι₁ �
     weightedArithChi_eq_neg_log_weightedCovolume hw₂, hcov,
     Real.log_mul hD.ne' (mul_pos hpos₁ hpos₂).ne', Real.log_mul hpos₁.ne' hpos₂.ne']
   ring
+
 /-- Isometric short-exact-sequence additivity (`D = 1`). -/
 theorem weightedArithChi_shortExact_isometric {w : ι → ℝ} {w₁ : ι₁ → ℝ} {w₂ : ι₂ → ℝ}
     (hw : ∀ i, 0 < w i) (hw₁ : ∀ a, 0 < w₁ a) (hw₂ : ∀ b, 0 < w₂ b)
@@ -224,6 +250,7 @@ theorem weightedArithChi_shortExact_isometric {w : ι → ℝ} {w₁ : ι₁ →
   have hcov' : weightedCovolume w = 1 * (weightedCovolume w₁ * weightedCovolume w₂) := by
     rw [one_mul, hcov]
   simpa using weightedArithChi_shortExact_distortion hw hw₁ hw₂ zero_lt_one hcov'
+
 /-- Tensor-product formula for `weightedArithChi` on `ι₁ × ι₂`. -/
 theorem weightedArithChi_prodTensor {w₁ : ι₁ → ℝ} {w₂ : ι₂ → ℝ}
     (hw₁ : ∀ a, 0 < w₁ a) (hw₂ : ∀ b, 0 < w₂ b) :
@@ -238,28 +265,34 @@ theorem weightedArithChi_prodTensor {w₁ : ι₁ → ℝ} {w₂ : ι₂ → ℝ
 
 /-- The **weighted Arakelov slope** $\widehat{\mu}(w) := \widehat{\chi}(w) / \mathrm{rk}(\iota)$. -/
 noncomputable def weightedArithSlope (w : ι → ℝ) : ℝ := weightedArithChi w / (Fintype.card ι : ℝ)
+
 /-- Definitional unfolding of `weightedArithSlope`. -/
 theorem weightedArithSlope_def (w : ι → ℝ) :
     weightedArithSlope w = weightedArithChi w / (Fintype.card ι : ℝ) := rfl
+
 /-- On an empty index type, `weightedArithSlope` vanishes. -/
 @[scoped simp] theorem weightedArithSlope_empty [IsEmpty ι] (w : ι → ℝ) :
     weightedArithSlope w = 0 := by simp [weightedArithSlope]
+
 /-- Constant weights `c` on a nonempty index type have slope `-Real.log c`. -/
 theorem weightedArithSlope_const [Nonempty ι] (c : ℝ) :
     weightedArithSlope (fun _ : ι ↦ c) = -Real.log c := by
   have hcard : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [weightedArithSlope, weightedArithChi_const]
   field_simp
+
 /-- Dual-weight antisymmetry of `weightedArithSlope`. -/
 @[scoped simp] theorem weightedArithSlope_inv (w : ι → ℝ) :
     weightedArithSlope (fun i ↦ (w i)⁻¹) = -weightedArithSlope w := by
   simp [weightedArithSlope, neg_div]
+
 /-- Constant exponential rescaling `e^{-c} * w i` on `[Nonempty ι]` shifts slope by `c`. -/
 theorem weightedArithSlope_exp_neg_mul [Nonempty ι] {w : ι → ℝ} (hw : ∀ i, 0 < w i) (c : ℝ) :
     weightedArithSlope (fun i ↦ Real.exp (-c) * w i) = weightedArithSlope w + c := by
   have hcard : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [weightedArithSlope, weightedArithChi_exp_neg_mul hw, add_div,
     mul_div_cancel_left₀ c hcard, ← weightedArithSlope]
+
 /-- Slope additivity under tensor products on nonempty index types `ι₁` and `ι₂`. -/
 theorem weightedArithSlope_prodTensor [Nonempty ι₁] [Nonempty ι₂] {w₁ : ι₁ → ℝ} {w₂ : ι₂ → ℝ}
     (hw₁ : ∀ a, 0 < w₁ a) (hw₂ : ∀ b, 0 < w₂ b) :
@@ -284,6 +317,7 @@ box $|n_i| \le \lfloor R / w_i \rfloor$. -/
 noncomputable def weightedSmallVectors (w : ι → ℝ) (R : ℝ) : Finset (ι → ℤ) :=
   @Fintype.piFinset ι (Classical.decEq ι) _ (fun _ ↦ ℤ) fun i ↦
     Finset.Icc (-(Nat.floor (R / w i) : ℤ)) (Nat.floor (R / w i) : ℤ)
+
 /-- Definitional unfolding of `weightedSmallVectors`. -/
 theorem weightedSmallVectors_def (w : ι → ℝ) (R : ℝ) :
     weightedSmallVectors w R =
@@ -294,12 +328,14 @@ theorem weightedSmallVectors_def (w : ι → ℝ) (R : ℝ) :
 $\prod_{i \in \iota} (2 \lfloor R / w_i \rfloor + 1)$. -/
 noncomputable def weightedBoxCard (w : ι → ℝ) (R : ℝ) : ℕ :=
   ∏ i, (2 * Nat.floor (R / w i) + 1)
+
 /-- Definitional unfolding of `weightedBoxCard`. -/
 theorem weightedBoxCard_def (w : ι → ℝ) (R : ℝ) :
     weightedBoxCard w R = ∏ i, (2 * Nat.floor (R / w i) + 1) := rfl
 
 /-- The **weighted logarithmic small-vector count** $\log(\mathrm{weightedBoxCard}(w, R))$. -/
 noncomputable def weightedLogCard (w : ι → ℝ) (R : ℝ) : ℝ := Real.log (weightedBoxCard w R : ℝ)
+
 /-- Definitional unfolding of `weightedLogCard`. -/
 theorem weightedLogCard_def (w : ι → ℝ) (R : ℝ) :
     weightedLogCard w R = Real.log (weightedBoxCard w R : ℝ) := rfl
@@ -310,11 +346,13 @@ theorem weightedSmallVectors_mem_Icc_iff (w : ι → ℝ) (R : ℝ) (n : ι → 
       ∀ i, -(Nat.floor (R / w i) : ℤ) ≤ n i ∧ n i ≤ (Nat.floor (R / w i) : ℤ) := by
   rw [weightedSmallVectors, @Fintype.mem_piFinset ι (Classical.decEq ι) _ (fun _ ↦ ℤ)]
   exact forall_congr' fun _ ↦ Finset.mem_Icc
+
 /-- The zero lattice vector always belongs to `weightedSmallVectors w R`. -/
 theorem weightedSmallVectors_zero_mem (w : ι → ℝ) (R : ℝ) :
     (0 : ι → ℤ) ∈ weightedSmallVectors w R := by
   rw [weightedSmallVectors_mem_Icc_iff]
   exact fun _ ↦ ⟨neg_nonpos.mpr (Nat.cast_nonneg _), Nat.cast_nonneg _⟩
+
 /-- Symmetry of `weightedSmallVectors w R` under negation of lattice vectors. -/
 theorem weightedSmallVectors_neg_mem {w : ι → ℝ} {R : ℝ} {n : ι → ℤ}
     (hn : n ∈ weightedSmallVectors w R) : -n ∈ weightedSmallVectors w R := by
@@ -323,6 +361,7 @@ theorem weightedSmallVectors_neg_mem {w : ι → ℝ} {R : ℝ} {n : ι → ℤ}
   obtain ⟨hl, hu⟩ := hn i
   rw [Pi.neg_apply]
   omega
+
 /-- Geometric membership characterization: for `0 < w i` and `0 ≤ R`, `n ∈ weightedSmallVectors w R`
 iff `|(n i : ℝ)| * w i ≤ R` for every `i`. -/
 theorem weightedSmallVectors_mem_iff {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ} (hR : 0 ≤ R)
@@ -337,6 +376,7 @@ theorem weightedSmallVectors_mem_iff {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R :
   have habs_real : ((n i).natAbs : ℝ) = |(n i : ℝ)| := by
     rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
   rw [habs_real]
+
 /-- Monotonicity of `weightedSmallVectors` in `R` when weights are nonnegative. -/
 theorem weightedSmallVectors_mono_radius {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) {R₁ R₂ : ℝ}
     (hR : R₁ ≤ R₂) : weightedSmallVectors w R₁ ⊆ weightedSmallVectors w R₂ := by
@@ -347,6 +387,7 @@ theorem weightedSmallVectors_mono_radius {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i
   have hfl : (Nat.floor (R₁ / w i) : ℤ) ≤ (Nat.floor (R₂ / w i) : ℤ) :=
     Nat.cast_le.mpr (Nat.floor_mono (div_le_div_of_nonneg_right hR (hw i)))
   omega
+
 /-- The cardinality of `weightedSmallVectors w R` equals `weightedBoxCard w R`. -/
 theorem weightedSmallVectors_card (w : ι → ℝ) (R : ℝ) :
     (weightedSmallVectors w R).card = weightedBoxCard w R := by
@@ -359,15 +400,19 @@ theorem weightedSmallVectors_card (w : ι → ℝ) (R : ℝ) :
 /-- On an empty index type, `weightedBoxCard w R = 1`. -/
 @[scoped simp] theorem weightedBoxCard_empty [IsEmpty ι] (w : ι → ℝ) (R : ℝ) :
     weightedBoxCard w R = 1 := by simp [weightedBoxCard]
+
 /-- On an empty index type, `weightedLogCard w R = 0`. -/
 @[scoped simp] theorem weightedLogCard_empty [IsEmpty ι] (w : ι → ℝ) (R : ℝ) :
     weightedLogCard w R = 0 := by simp [weightedLogCard]
+
 /-- Unconditional lower bound `1 ≤ weightedBoxCard w R`. -/
 theorem weightedBoxCard_one_le (w : ι → ℝ) (R : ℝ) : 1 ≤ weightedBoxCard w R :=
   Finset.one_le_prod fun _ _ ↦ Nat.le_add_left 1 _
+
 /-- Unconditional strict positivity `0 < weightedBoxCard w R`. -/
 theorem weightedBoxCard_pos (w : ι → ℝ) (R : ℝ) : 0 < weightedBoxCard w R :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (weightedBoxCard_one_le w R)
+
 /-- Unconditional nonnegativity `0 ≤ weightedLogCard w R`. -/
 theorem weightedLogCard_nonneg (w : ι → ℝ) (R : ℝ) : 0 ≤ weightedLogCard w R :=
   Real.log_nonneg (by exact_mod_cast weightedBoxCard_one_le w R)
@@ -379,10 +424,12 @@ theorem weightedBoxCard_eq_one_of_nonpos {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i
   refine Finset.prod_eq_one fun i _ ↦ ?_
   rw [Nat.floor_of_nonpos (div_nonpos_of_nonpos_of_nonneg hR (hw i))]
   rfl
+
 /-- When every weight is nonnegative and `R ≤ 0`, `weightedLogCard w R = 0`. -/
 theorem weightedLogCard_eq_zero_of_nonpos {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) {R : ℝ} (hR : R ≤ 0) :
     weightedLogCard w R = 0 := by
   rw [weightedLogCard, weightedBoxCard_eq_one_of_nonpos hw hR, Nat.cast_one, Real.log_one]
+
 /-- When every weight strictly exceeds `R` (`0 < w i` and `R < w i`), `weightedBoxCard w R = 1`. -/
 theorem weightedBoxCard_eq_one_of_lt {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ}
     (hlt : ∀ i, R < w i) : weightedBoxCard w R = 1 := by
@@ -390,14 +437,17 @@ theorem weightedBoxCard_eq_one_of_lt {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R :
   refine Finset.prod_eq_one fun i _ ↦ ?_
   rw [Nat.floor_eq_zero.mpr ((div_lt_one (hw i)).mpr (hlt i))]
   rfl
+
 /-- When every weight strictly exceeds `R` (`0 < w i` and `R < w i`), `weightedLogCard w R = 0`. -/
 theorem weightedLogCard_eq_zero_of_lt {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ}
     (hlt : ∀ i, R < w i) : weightedLogCard w R = 0 := by
   rw [weightedLogCard, weightedBoxCard_eq_one_of_lt hw hlt, Nat.cast_one, Real.log_one]
+
 /-- Orthogonal direct-sum multiplicativity of `weightedBoxCard` on `ι₁ ⊕ ι₂`. -/
 @[scoped simp] theorem weightedBoxCard_sumElim (w₁ : ι₁ → ℝ) (w₂ : ι₂ → ℝ) (R : ℝ) :
     weightedBoxCard (Sum.elim w₁ w₂) R = weightedBoxCard w₁ R * weightedBoxCard w₂ R := by
   simp [weightedBoxCard, Fintype.prod_sum_type]
+
 /-- Orthogonal direct-sum additivity of `weightedLogCard` on `ι₁ ⊕ ι₂`. -/
 @[scoped simp] theorem weightedLogCard_sumElim (w₁ : ι₁ → ℝ) (w₂ : ι₂ → ℝ) (R : ℝ) :
     weightedLogCard (Sum.elim w₁ w₂) R = weightedLogCard w₁ R + weightedLogCard w₂ R := by
@@ -407,40 +457,48 @@ theorem weightedLogCard_eq_zero_of_lt {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R 
     Nat.cast_ne_zero.mpr (weightedBoxCard_pos w₂ R).ne'
   rw [weightedLogCard, weightedBoxCard_sumElim, Nat.cast_mul, Real.log_mul h₁ h₂,
     ← weightedLogCard, ← weightedLogCard]
+
 /-- Reindexing invariance of `weightedBoxCard`. -/
 theorem weightedBoxCard_reindex (e : ι₁ ≃ ι₂) (w : ι₂ → ℝ) (R : ℝ) :
     weightedBoxCard (w ∘ e) R = weightedBoxCard w R :=
   Fintype.prod_equiv e (fun i ↦ 2 * Nat.floor (R / w (e i)) + 1)
     (fun j ↦ 2 * Nat.floor (R / w j) + 1) fun _ ↦ rfl
+
 /-- Reindexing invariance of `weightedLogCard`. -/
 theorem weightedLogCard_reindex (e : ι₁ ≃ ι₂) (w : ι₂ → ℝ) (R : ℝ) :
     weightedLogCard (w ∘ e) R = weightedLogCard w R := by
   rw [weightedLogCard, weightedBoxCard_reindex, ← weightedLogCard]
+
 /-- Simultaneous positive scaling invariance of `weightedBoxCard`. -/
 theorem weightedBoxCard_scale (w : ι → ℝ) (R : ℝ) {s : ℝ} (hs : 0 < s) :
     weightedBoxCard (fun i ↦ s * w i) (s * R) = weightedBoxCard w R := by
   simp only [weightedBoxCard, mul_div_mul_left _ _ hs.ne']
+
 /-- Simultaneous positive scaling invariance of `weightedLogCard`. -/
 theorem weightedLogCard_scale (w : ι → ℝ) (R : ℝ) {s : ℝ} (hs : 0 < s) :
     weightedLogCard (fun i ↦ s * w i) (s * R) = weightedLogCard w R := by
   rw [weightedLogCard, weightedBoxCard_scale w R hs, ← weightedLogCard]
+
 /-- Expressing exponential rescaling `e^{-t} * w i` at radius `1` as radius scaling `R = e^t`. -/
 theorem weightedLogCard_exp_neg_mul_one (w : ι → ℝ) (t : ℝ) :
     weightedLogCard (fun i ↦ Real.exp (-t) * w i) 1 = weightedLogCard w (Real.exp t) := by
   have hscale := weightedLogCard_scale w (Real.exp t) (Real.exp_pos (-t))
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at hscale
   exact hscale
+
 /-- Monotonicity of `weightedBoxCard` in `R` when weights are nonnegative. -/
 theorem weightedBoxCard_mono_radius {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) {R₁ R₂ : ℝ}
     (hR : R₁ ≤ R₂) : weightedBoxCard w R₁ ≤ weightedBoxCard w R₂ := by
   refine Finset.prod_le_prod fun i _ ↦ ?_
   have hfl := Nat.floor_mono (div_le_div_of_nonneg_right hR (hw i))
   omega
+
 /-- Monotonicity of `weightedLogCard` in `R` when weights are nonnegative. -/
 theorem weightedLogCard_mono_radius {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) {R₁ R₂ : ℝ}
     (hR : R₁ ≤ R₂) : weightedLogCard w R₁ ≤ weightedLogCard w R₂ := by
   refine Real.log_le_log (Nat.cast_pos.mpr (weightedBoxCard_pos w R₁)) ?_
   exact_mod_cast weightedBoxCard_mono_radius hw hR
+
 /-- Antitonicity of `weightedBoxCard` in positive coordinate weights when `0 ≤ R`. -/
 theorem weightedBoxCard_anti_weight {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i)
     (hle : ∀ i, w₁ i ≤ w₂ i) {R : ℝ} (hR : 0 ≤ R) :
@@ -448,6 +506,7 @@ theorem weightedBoxCard_anti_weight {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 <
   refine Finset.prod_le_prod fun i _ ↦ ?_
   have hfl := Nat.floor_mono (div_le_div_of_nonneg_left hR (hw₁ i) (hle i))
   omega
+
 /-- Antitonicity of `weightedLogCard` in positive coordinate weights when `0 ≤ R`. -/
 theorem weightedLogCard_anti_weight {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i)
     (hle : ∀ i, w₁ i ≤ w₂ i) {R : ℝ} (hR : 0 ≤ R) :
@@ -490,6 +549,7 @@ theorem weightedArithChi_add_le_weightedLogCard {w : ι → ℝ} (hw : ∀ i, 0 
     exact Real.log_le_log (lt_of_lt_of_le zero_lt_one h1) (factor_bounds_of_one_le h1).1.le
   · have hEmpty : IsEmpty ι := not_nonempty_iff.mp hι
     simp
+
 /-- Strict Small-Minima Lower Bound on a nonempty index type `[Nonempty ι]`. -/
 theorem weightedArithChi_add_lt_weightedLogCard [Nonempty ι] {w : ι → ℝ} (hw : ∀ i, 0 < w i)
     {R : ℝ} (hwR : ∀ i, w i ≤ R) :
@@ -501,6 +561,7 @@ theorem weightedArithChi_add_lt_weightedLogCard [Nonempty ι] {w : ι → ℝ} (
     exact Real.log_le_log (lt_of_lt_of_le zero_lt_one h1) (factor_bounds_of_one_le h1).1.le
   · have h1 : 1 ≤ R / w i₀ := (one_le_div (hw i₀)).mpr (hwR i₀)
     exact Real.log_lt_log (lt_of_lt_of_le zero_lt_one h1) (factor_bounds_of_one_le h1).1
+
 /-- **Small-Minima Upper Bound**: when every weight satisfies `0 < w i` and `w i ≤ R`,
 `weightedLogCard w R` is bounded above by
 `weightedArithChi w + (Fintype.card ι : ℝ) * Real.log R + (Fintype.card ι : ℝ) * Real.log 3`. -/
@@ -528,6 +589,7 @@ theorem weightedLogCard_le_weightedArithChi_add {w : ι → ℝ} (hw : ∀ i, 0 
     exact Real.log_le_log hpos (factor_bounds_of_one_le h1).2
   · have hEmpty : IsEmpty ι := not_nonempty_iff.mp hι
     simp
+
 /-- Combined absolute deviation bound at radius `R` in the small-minima regime. -/
 theorem weightedLogCard_sub_weightedArithChi_add_abs_le {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ}
     (hwR : ∀ i, w i ≤ R) :
@@ -544,10 +606,12 @@ theorem weightedLogCard_sub_weightedArithChi_add_abs_le {w : ι → ℝ} (hw : �
 theorem weightedArithChi_le_weightedLogCard_one {w : ι → ℝ} (hw : ∀ i, 0 < w i ∧ w i ≤ 1) :
     weightedArithChi w ≤ weightedLogCard w 1 := by
   simpa using weightedArithChi_add_le_weightedLogCard (fun i ↦ (hw i).1) (fun i ↦ (hw i).2)
+
 /-- Unit-ball small-minima upper bound (`R = 1`). -/
 theorem weightedLogCard_one_le_weightedArithChi_add {w : ι → ℝ} (hw : ∀ i, 0 < w i ∧ w i ≤ 1) :
     weightedLogCard w 1 ≤ weightedArithChi w + (Fintype.card ι : ℝ) * Real.log 3 := by
   simpa using weightedLogCard_le_weightedArithChi_add (fun i ↦ (hw i).1) (fun i ↦ (hw i).2)
+
 /-- **Unit-Ball Quantitative Gillet–Soulé Comparison**: whenever `∀ i, 0 < w i ∧ w i ≤ 1`,
 `|weightedLogCard w 1 - weightedArithChi w| ≤ (Fintype.card ι : ℝ) * Real.log 3`. -/
 theorem weightedLogCard_one_sub_weightedArithChi_abs_le {w : ι → ℝ}
@@ -566,9 +630,11 @@ section PositiveSublattice
 sublattice indexed by `S : Finset ι`. -/
 noncomputable def positiveSublatticeTerm {ι : Type u} (w : ι → ℝ) (R : ℝ) (S : Finset ι) : ℝ :=
   ∑ i ∈ S, Real.log (R / w i)
+
 /-- Definitional unfolding of `positiveSublatticeTerm`. -/
 theorem positiveSublatticeTerm_def {ι : Type u} (w : ι → ℝ) (R : ℝ) (S : Finset ι) :
     positiveSublatticeTerm w R S = ∑ i ∈ S, Real.log (R / w i) := rfl
+
 /-- Empty-subset evaluation of `positiveSublatticeTerm`. -/
 theorem positiveSublatticeTerm_empty {ι : Type u} (w : ι → ℝ) (R : ℝ) :
     positiveSublatticeTerm w R ∅ = 0 := by simp [positiveSublatticeTerm]
@@ -591,6 +657,7 @@ variable {ι : Type u} [Fintype ι] {ι₁ : Type u} {ι₂ : Type v} [Fintype �
 /-- The **positive-part sublattice Euler characteristic**
 $\widehat{\chi}_+(w, R) := \sum_{i \in \iota} \max(0, \log(R / w_i))$. -/
 noncomputable def positiveSublatticeChi (w : ι → ℝ) (R : ℝ) : ℝ := ∑ i, max 0 (Real.log (R / w i))
+
 /-- Definitional unfolding of `positiveSublatticeChi`. -/
 theorem positiveSublatticeChi_def (w : ι → ℝ) (R : ℝ) :
     positiveSublatticeChi w R = ∑ i, max 0 (Real.log (R / w i)) := rfl
@@ -599,6 +666,7 @@ theorem positiveSublatticeChi_def (w : ι → ℝ) (R : ℝ) :
 sublattice Euler characteristic. -/
 noncomputable def positiveSublatticeActiveSet (w : ι → ℝ) (R : ℝ) : Finset ι :=
   @Finset.filter ι (fun i ↦ 0 ≤ Real.log (R / w i)) (Classical.decPred _) Finset.univ
+
 /-- Definitional unfolding of `positiveSublatticeActiveSet`. -/
 theorem positiveSublatticeActiveSet_def (w : ι → ℝ) (R : ℝ) :
     positiveSublatticeActiveSet w R =
@@ -607,19 +675,23 @@ theorem positiveSublatticeActiveSet_def (w : ι → ℝ) (R : ℝ) :
 /-- On an empty index type, `positiveSublatticeChi w R = 0`. -/
 @[scoped simp] theorem positiveSublatticeChi_empty [IsEmpty ι] (w : ι → ℝ) (R : ℝ) :
     positiveSublatticeChi w R = 0 := by simp [positiveSublatticeChi]
+
 /-- Orthogonal direct-sum additivity of `positiveSublatticeChi` on `ι₁ ⊕ ι₂`. -/
 @[scoped simp] theorem positiveSublatticeChi_sumElim (w₁ : ι₁ → ℝ) (w₂ : ι₂ → ℝ) (R : ℝ) :
     positiveSublatticeChi (Sum.elim w₁ w₂) R =
       positiveSublatticeChi w₁ R + positiveSublatticeChi w₂ R := by
   simp [positiveSublatticeChi, Fintype.sum_sum_type]
+
 /-- Reindexing invariance of `positiveSublatticeChi`. -/
 theorem positiveSublatticeChi_reindex (e : ι₁ ≃ ι₂) (w : ι₂ → ℝ) (R : ℝ) :
     positiveSublatticeChi (w ∘ e) R = positiveSublatticeChi w R :=
   Fintype.sum_equiv e (fun i ↦ max 0 (Real.log (R / w (e i))))
     (fun j ↦ max 0 (Real.log (R / w j))) fun _ ↦ rfl
+
 /-- Unconditional nonnegativity of `positiveSublatticeChi w R`. -/
 theorem positiveSublatticeChi_nonneg (w : ι → ℝ) (R : ℝ) : 0 ≤ positiveSublatticeChi w R :=
   Finset.sum_nonneg fun _ _ ↦ le_max_left 0 _
+
 /-- Simultaneous positive scaling invariance of `positiveSublatticeChi`. -/
 theorem positiveSublatticeChi_scale (w : ι → ℝ) (R : ℝ) {s : ℝ} (hs : 0 < s) :
     positiveSublatticeChi (fun i ↦ s * w i) (s * R) = positiveSublatticeChi w R := by
@@ -631,6 +703,7 @@ theorem positiveSublatticeChi_mono_radius {w : ι → ℝ} (hw : ∀ i, 0 < w i)
     positiveSublatticeChi w R₁ ≤ positiveSublatticeChi w R₂ := by
   refine Finset.sum_le_sum fun i _ ↦ max_le_max_left 0 ?_
   exact Real.log_le_log (div_pos hR₁ (hw i)) (div_le_div_of_nonneg_right hR (hw i).le)
+
 /-- Antitonicity of `positiveSublatticeChi` in `0 < w₁ i ≤ w₂ i` for `0 < R`. -/
 theorem positiveSublatticeChi_anti_weight {w₁ w₂ : ι → ℝ} (hw₁ : ∀ i, 0 < w₁ i)
     (hle : ∀ i, w₁ i ≤ w₂ i) {R : ℝ} (hR : 0 < R) :
@@ -638,10 +711,12 @@ theorem positiveSublatticeChi_anti_weight {w₁ w₂ : ι → ℝ} (hw₁ : ∀ 
   refine Finset.sum_le_sum fun i _ ↦ max_le_max_left 0 ?_
   exact Real.log_le_log (div_pos hR (lt_of_lt_of_le (hw₁ i) (hle i)))
     (div_le_div_of_nonneg_left hR.le (hw₁ i) (hle i))
+
 /-- Membership characterization of `positiveSublatticeActiveSet`. -/
 theorem positiveSublatticeActiveSet_mem_iff (w : ι → ℝ) (R : ℝ) (i : ι) :
     i ∈ positiveSublatticeActiveSet w R ↔ 0 ≤ Real.log (R / w i) := by
   simp [positiveSublatticeActiveSet]
+
 /-- For positive weights and `0 < R`, `i ∈ positiveSublatticeActiveSet w R` iff `w i ≤ R`. -/
 theorem positiveSublatticeActiveSet_mem_iff_le {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ}
     (hR : 0 < R) (i : ι) :
@@ -650,12 +725,14 @@ theorem positiveSublatticeActiveSet_mem_iff_le {w : ι → ℝ} (hw : ∀ i, 0 <
   refine ⟨fun hlog ↦ ?_, fun hle ↦ Real.log_nonneg ((one_le_div (hw i)).mpr hle)⟩
   by_contra! hlt
   linarith [Real.log_neg (div_pos hR (hw i)) ((div_lt_one (hw i)).mpr hlt)]
+
 /-- Every coordinate subset sum `∑ i ∈ S, Real.log (R / w i)` is bounded above by
 `positiveSublatticeChi w R`. -/
 theorem positiveSublatticeTerm_le_positiveSublatticeChi (w : ι → ℝ) (R : ℝ) (S : Finset ι) :
     ∑ i ∈ S, Real.log (R / w i) ≤ positiveSublatticeChi w R :=
   (Finset.sum_le_sum fun _ _ ↦ le_max_right 0 _).trans
     (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ le_max_left 0 _)
+
 /-- The active coordinate subset `positiveSublatticeActiveSet w R` achieves equality in
 `positiveSublatticeChi w R`. -/
 theorem positiveSublatticeChi_eq_sum_activeSet (w : ι → ℝ) (R : ℝ) :
@@ -668,6 +745,7 @@ theorem positiveSublatticeChi_eq_sum_activeSet (w : ι → ℝ) (R : ℝ) :
   rw [hcongr, positiveSublatticeChi]
   refine Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ ?_
   exact max_eq_left (lt_of_not_ge ((positiveSublatticeActiveSet_mem_iff w R i).not.mp hi)).le
+
 /-- **Exact Coordinate-Sublattice Supremum Identity**: `positiveSublatticeChi w R` equals the
 maximum over all coordinate subsets `S : Finset ι` of `∑ i ∈ S, Real.log (R / w i)`. -/
 theorem positiveSublatticeChi_eq_sup'_finset (w : ι → ℝ) (R : ℝ) :
@@ -679,6 +757,7 @@ theorem positiveSublatticeChi_eq_sup'_finset (w : ι → ℝ) (R : ℝ) :
       (Finset.mem_univ (positiveSublatticeActiveSet w R))
   · exact Finset.sup'_le ⟨∅, Finset.mem_univ ∅⟩ _
       fun S _ ↦ positiveSublatticeTerm_le_positiveSublatticeChi w R S
+
 /-- Order-theoretic maximum characterization of `positiveSublatticeChi w R` over `Finset ι`. -/
 theorem positiveSublatticeChi_isGreatest_range (w : ι → ℝ) (R : ℝ) :
     IsGreatest (Set.range fun S : Finset ι ↦ ∑ i ∈ S, Real.log (R / w i))
@@ -686,6 +765,7 @@ theorem positiveSublatticeChi_isGreatest_range (w : ι → ℝ) (R : ℝ) :
   refine ⟨⟨positiveSublatticeActiveSet w R, positiveSublatticeChi_eq_sum_activeSet w R⟩, ?_⟩
   rintro _ ⟨S, rfl⟩
   exact positiveSublatticeTerm_le_positiveSublatticeChi w R S
+
 /-- Lower bound comparing `positiveSublatticeChi w R` with the full lattice Euler characteristic. -/
 theorem positiveSublatticeChi_ge_weightedArithChi_add {w : ι → ℝ} (hw : ∀ i, 0 < w i) {R : ℝ}
     (hR : 0 < R) :
@@ -830,12 +910,14 @@ variable {ι : Type u} [Fintype ι]
 empty) governing entry into the small-minima regime under metric rescaling $e^{-t} w_i$. -/
 noncomputable def weightedMaxLog (w : ι → ℝ) : ℝ :=
   if h : (Finset.univ : Finset ι).Nonempty then Finset.univ.sup' h (fun i ↦ Real.log (w i)) else 0
+
 /-- Definitional unfolding of `weightedMaxLog`. -/
 theorem weightedMaxLog_def (w : ι → ℝ) :
     weightedMaxLog w =
       if h : (Finset.univ : Finset ι).Nonempty then
         Finset.univ.sup' h (fun i ↦ Real.log (w i))
       else 0 := rfl
+
 /-- On an empty index type, `weightedMaxLog w = 0`. -/
 @[scoped simp] theorem weightedMaxLog_empty [IsEmpty ι] (w : ι → ℝ) : weightedMaxLog w = 0 := by
   simp [weightedMaxLog]
@@ -845,12 +927,14 @@ theorem weightedMaxLog_ge_log (w : ι → ℝ) (i : ι) : Real.log (w i) ≤ wei
   have hne : (Finset.univ : Finset ι).Nonempty := ⟨i, Finset.mem_univ i⟩
   simp only [weightedMaxLog, hne, ↓reduceDIte]
   exact Finset.le_sup' (fun j ↦ Real.log (w j)) (Finset.mem_univ i)
+
 /-- On a nonempty index type, `weightedMaxLog w ≤ t` iff `∀ i, Real.log (w i) ≤ t`. -/
 theorem weightedMaxLog_le_iff [Nonempty ι] (w : ι → ℝ) (t : ℝ) :
     weightedMaxLog w ≤ t ↔ ∀ i, Real.log (w i) ≤ t := by
   have hne : (Finset.univ : Finset ι).Nonempty := Finset.univ_nonempty
   simp only [weightedMaxLog, hne, ↓reduceDIte, Finset.sup'_le_iff, Finset.mem_univ,
     forall_true_left]
+
 /-- On a nonempty index type, `weightedMaxLog w` is attained at some coordinate `i : ι`. -/
 theorem weightedMaxLog_exists_eq [Nonempty ι] (w : ι → ℝ) :
     ∃ i : ι, Real.log (w i) = weightedMaxLog w := by
@@ -858,11 +942,13 @@ theorem weightedMaxLog_exists_eq [Nonempty ι] (w : ι → ℝ) :
   simp only [weightedMaxLog, hne, ↓reduceDIte]
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup' hne (fun j ↦ Real.log (w j))
   exact ⟨i, hi.symm⟩
+
 /-- The **rescaled log-cardinality remainder**
 $\mathrm{weightedLogCard}(e^{-t} w, 1) - (\widehat{\chi}(w) + \mathrm{rk}(\iota)\,t)$. -/
 noncomputable def weightedRescaledError (w : ι → ℝ) (t : ℝ) : ℝ :=
   weightedLogCard (fun i ↦ Real.exp (-t) * w i) 1 -
     (weightedArithChi w + (Fintype.card ι : ℝ) * t)
+
 /-- Definitional unfolding of `weightedRescaledError`. -/
 theorem weightedRescaledError_def (w : ι → ℝ) (t : ℝ) :
     weightedRescaledError w t =
@@ -895,6 +981,7 @@ theorem weightedRescaledError_mem_Icc {w : ι → ℝ} (hw : ∀ i, 0 < w i) {t 
         (weightedArithChi w + (Fintype.card ι : ℝ) * t) ∈
       Set.Icc 0 ((Fintype.card ι : ℝ) * Real.log 3) :=
   weightedRescaledError_mem_Icc_of_forall_le hw fun i ↦ le_trans (weightedMaxLog_ge_log w i) ht
+
 /-- **Asymptotic Rescaled Slope Limit**: for any positive weights `w : ι → ℝ` (`∀ i, 0 < w i`),
 `weightedLogCard (fun i ↦ Real.exp (-t) * w i) 1 / t` converges to `(Fintype.card ι : ℝ)` as
 `t → ∞`. -/
@@ -922,6 +1009,7 @@ theorem weightedLogCard_exp_neg_div_tendsto {w : ι → ℝ} (hw : ∀ i, 0 < w 
             (weightedArithChi w + (Fintype.card ι : ℝ) * Real.log 3) := by linarith
     have hdiv := div_le_div_of_nonneg_right hle ht_pos.le
     rwa [add_div, mul_div_cancel_right₀ _ ht_pos.ne'] at hdiv
+
 /-- Radius-growth asymptotic limit: `weightedLogCard w R / Real.log R → Fintype.card ι` as
 `R → ∞` for any positive weights `w : ι → ℝ`. -/
 theorem weightedLogCard_div_log_tendsto {w : ι → ℝ} (hw : ∀ i, 0 < w i) :
@@ -1040,12 +1128,15 @@ section MixedSharpness
 ample direction ($e^{-2k} \le 1$) and one anti-ample direction ($e^k \ge 1$). -/
 noncomputable def mixedWeights (k : ℕ) : Fin 2 → ℝ :=
   ![Real.exp (-2 * (k : ℝ)), Real.exp (k : ℝ)]
+
 /-- Definitional unfolding of `mixedWeights`. -/
 theorem mixedWeights_def (k : ℕ) :
     mixedWeights k = ![Real.exp (-2 * (k : ℝ)), Real.exp (k : ℝ)] := rfl
+
 /-- Coordinate `0` of `mixedWeights k` equals `Real.exp (-2 * (k : ℝ))`. -/
 @[scoped simp] theorem mixedWeights_zero (k : ℕ) : mixedWeights k 0 = Real.exp (-2 * (k : ℝ)) :=
   rfl
+
 /-- Coordinate `1` of `mixedWeights k` equals `Real.exp (k : ℝ)`. -/
 @[scoped simp] theorem mixedWeights_one (k : ℕ) : mixedWeights k 1 = Real.exp (k : ℝ) := rfl
 
@@ -1054,21 +1145,25 @@ theorem mixedWeights_pos (k : ℕ) (i : Fin 2) : 0 < mixedWeights k i := by
   fin_cases i
   · exact Real.exp_pos _
   · exact Real.exp_pos _
+
 /-- For every `1 ≤ k`, `mixedWeights k` violates `w i ≤ 1` at `i = 1`. -/
 theorem mixedWeights_not_le_one {k : ℕ} (hk : 1 ≤ k) : 1 < mixedWeights k 1 :=
   Real.one_lt_exp_iff.mpr (Nat.cast_pos.mpr hk)
+
 /-- The covolume of `mixedWeights k` equals `Real.exp (-(k : ℝ))`. -/
 theorem weightedCovolume_mixedWeights (k : ℕ) :
     weightedCovolume (mixedWeights k) = Real.exp (-(k : ℝ)) := by
   rw [weightedCovolume, Fin.prod_univ_two, mixedWeights_zero, mixedWeights_one, ← Real.exp_add]
   congr 1
   ring
+
 /-- The Arakelov Euler characteristic of `mixedWeights k` equals `(k : ℝ)`. -/
 @[scoped simp] theorem weightedArithChi_mixedWeights (k : ℕ) :
     weightedArithChi (mixedWeights k) = (k : ℝ) := by
   rw [weightedArithChi, Fin.sum_univ_two, mixedWeights_zero, mixedWeights_one, Real.log_exp,
     Real.log_exp]
   ring
+
 /-- The positive-part sublattice Euler characteristic `positiveSublatticeChi (mixedWeights k) 1`
 equals `2 * (k : ℝ)` — twice `weightedArithChi (mixedWeights k)`. -/
 @[scoped simp] theorem positiveSublatticeChi_mixedWeights_one (k : ℕ) :
@@ -1081,6 +1176,7 @@ equals `2 * (k : ℝ)` — twice `weightedArithChi (mixedWeights k)`. -/
     rw [one_div, Real.log_inv, Real.log_exp]
   rw [h0, h1, max_eq_right (by positivity), max_eq_left (neg_nonpos.mpr (Nat.cast_nonneg k)),
     add_zero]
+
 /-- For `1 ≤ k`, every small integer vector in `weightedSmallVectors (mixedWeights k) 1` vanishes
 in coordinate `1`, so small sections span only a proper rank-1 sublattice. -/
 theorem mixedWeights_smallVectors_coord_one_eq_zero {k : ℕ} (hk : 1 ≤ k) {n : Fin 2 → ℤ}
@@ -1090,6 +1186,7 @@ theorem mixedWeights_smallVectors_coord_one_eq_zero {k : ℕ} (hk : 1 ≤ k) {n 
     (div_lt_one (mixedWeights_pos k 1)).mpr (mixedWeights_not_le_one hk)
   rw [Nat.floor_eq_zero.mpr hdiv] at hmem
   omega
+
 /-- Two-sided bounds on `weightedLogCard (mixedWeights k) 1` for all `k : ℕ`:
 `2 * (k : ℝ) ≤ weightedLogCard (mixedWeights k) 1 ≤ 2 * (k : ℝ) + 2 * Real.log 3`. -/
 theorem mixedWeights_weightedLogCard_bounds (k : ℕ) :
@@ -1145,6 +1242,7 @@ theorem mixedWeights_tendsto_weightedLogCard_div :
     have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
     have hdiv := div_le_div_of_nonneg_right (mixedWeights_weightedLogCard_bounds k).2 hk_pos.le
     rwa [add_div, mul_div_cancel_right₀ _ hk_pos.ne'] at hdiv
+
 /-- As `k → ∞`, `weightedArithChi (mixedWeights k) / (k : ℝ) → 1`. -/
 theorem mixedWeights_tendsto_weightedArithChi_div :
     Filter.Tendsto (fun k : ℕ ↦ weightedArithChi (mixedWeights k) / (k : ℝ))
@@ -1152,6 +1250,7 @@ theorem mixedWeights_tendsto_weightedArithChi_div :
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [Filter.eventually_ge_atTop 1] with k hk
   rw [weightedArithChi_mixedWeights, div_self (Nat.cast_pos.mpr hk).ne']
+
 /-- **Sharpness of Ampleness in Gillet–Soulé Comparison**: on `mixedWeights`, the normalized
 logarithmic section count converges to `2`, whereas the normalized Arakelov Euler characteristic
 converges to `1 ≠ 2`. -/
@@ -1168,21 +1267,29 @@ end MixedSharpness
 section ConcreteProducers
 /-- Explicit rank-1 rational lattice weight $w = (1 / 4)$ modeling $\frac{1}{4}\mathbb{Z}$. -/
 noncomputable def weightedRationalFin1 : Fin 1 → ℝ := ![1 / 4]
+
 /-- Definitional unfolding of `weightedRationalFin1`. -/
 theorem weightedRationalFin1_def : weightedRationalFin1 = ![1 / 4] := rfl
+
 /-- Explicit rank-2 anisotropic rational lattice weights $w = (1 / 2, 1 / 3)$. -/
 noncomputable def weightedRationalFin2 : Fin 2 → ℝ := ![1 / 2, 1 / 3]
+
 /-- Definitional unfolding of `weightedRationalFin2`. -/
 theorem weightedRationalFin2_def : weightedRationalFin2 = ![1 / 2, 1 / 3] := rfl
+
 /-- Explicit rank-3 ample exponential lattice weights $w = (e^{-1}, e^{-2}, e^{-3})$. -/
 noncomputable def weightedExpFin3 : Fin 3 → ℝ := ![Real.exp (-1), Real.exp (-2), Real.exp (-3)]
+
 /-- Definitional unfolding of `weightedExpFin3`. -/
 theorem weightedExpFin3_def :
     weightedExpFin3 = ![Real.exp (-1), Real.exp (-2), Real.exp (-3)] := rfl
+
 /-- Explicit rank-3 partially ample rational lattice weights $w = (1 / 2, 1 / 5, 2)$. -/
 noncomputable def weightedPartiallyAmpleFin3 : Fin 3 → ℝ := ![1 / 2, 1 / 5, 2]
+
 /-- Definitional unfolding of `weightedPartiallyAmpleFin3`. -/
 theorem weightedPartiallyAmpleFin3_def : weightedPartiallyAmpleFin3 = ![1 / 2, 1 / 5, 2] := rfl
+
 /-- Pairwise non-isomorphism of the finite rank carriers `Fin 1`, `Fin 2`, and `Fin 3`. -/
 theorem weightedRankCarriers_nonisomorphic :
     IsEmpty (Fin 1 ≃ Fin 2) ∧ IsEmpty (Fin 2 ≃ Fin 3) ∧ IsEmpty (Fin 1 ≃ Fin 3) := by
@@ -1193,6 +1300,7 @@ theorem weightedRankCarriers_nonisomorphic :
     norm_num at hc
   · have hc := Fintype.card_congr e
     norm_num at hc
+
 /-- Joint small-minima verification `0 < w i ∧ w i ≤ 1` for `weightedRationalFin1`. -/
 theorem weightedRationalFin1_pos_and_le_one (i : Fin 1) :
     0 < weightedRationalFin1 i ∧ weightedRationalFin1 i ≤ 1 := by

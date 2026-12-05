@@ -48,12 +48,14 @@ class IsAnnihilatedHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) : Prop where
   surjective : Function.Surjective f.hom.left.hom
   /-- Annihilation `𝔪_{A'} * ker(f) = ⊥` of the kernel ideal by the maximal ideal of `A'`. -/
   maximalIdeal_mul_ker : maximalIdeal A'.obj.left * RingHom.ker f.hom.left.hom = ⊥
+
 /-- Characterization of `IsAnnihilatedHom f` by surjectivity and maximal-ideal annihilation of
 `ker(f)`. -/
 @[grind =] theorem isAnnihilatedHom_iff {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) :
     IsAnnihilatedHom f ↔ Function.Surjective f.hom.left.hom ∧ maximalIdeal A'.obj.left *
     RingHom.ker f.hom.left.hom = ⊥ :=
   ⟨fun h ↦ ⟨h.surjective, h.maximalIdeal_mul_ker⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
+
 /-- Every small extension in `ArtinLocalAlg W k` is an annihilated extension. -/
 theorem IsSmallExtension.isAnnihilatedHom {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (hf :
     IsSmallExtension f) : IsAnnihilatedHom f := ⟨hf.surjective, hf.maximalIdeal_mul_ker⟩
@@ -64,6 +66,7 @@ instance instIsSquareZeroHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
   surjective := hf.surjective
   ker_sq_eq_bot := eq_bot_iff.mpr <| pow_two (RingHom.ker f.hom.left.hom) ▸
     (Ideal.mul_mono_left (ker_hom_le_maximalIdeal f)).trans_eq hf.maximalIdeal_mul_ker
+
 /-- Method-style projection from `IsAnnihilatedHom` to `IsSquareZeroHom`. -/
 theorem isSquareZeroHom {A' A : ArtinLocalAlg W k} {f : A' ⟶ A}
     (hf : IsAnnihilatedHom f) : IsSquareZeroHom f := let _ := hf; inferInstance
@@ -73,13 +76,16 @@ instance instIsAnnihilatedHomId (A : ArtinLocalAlg W k) : IsAnnihilatedHom (𝟙
   surjective := Function.surjective_id
   maximalIdeal_mul_ker := by
     rw [show RingHom.ker (𝟙 A : A ⟶ A).hom.left.hom = ⊥ by ext; exact Iff.rfl, Ideal.mul_bot]
+
 /-- The augmentation `toResidue (dualNumbers W k) : k[ε] ⟶ k` is an annihilated extension. -/
 instance instIsAnnihilatedHomToResidueDualNumbers :
     IsAnnihilatedHom (toResidue (dualNumbers W k)) :=
   isSmallExtension_toResidue_dualNumbers.isAnnihilatedHom
+
 /-- Negative `[Nontrivial]` witness: `toResidue (cubeAlg W k)` is not an annihilated extension. -/
 theorem not_isAnnihilatedHom_toResidue_cubeAlg : ¬ IsAnnihilatedHom (toResidue (cubeAlg W k)) :=
   fun h ↦ not_isSquareZeroHom_toResidue_cubeAlg h.isSquareZeroHom
+
 private theorem mul_eq_of_aug_eq {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom f]
     {a₁ a₂ : A'.obj.left} (ha : A'.augmentation a₁ = A'.augmentation a₂) {x : A'.obj.left} (hx : x
     ∈ RingHom.ker f.hom.left.hom) : a₁ * x = a₂ * x := by
@@ -88,6 +94,7 @@ private theorem mul_eq_of_aug_eq {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
   have hzero : (a₁ - a₂) * x = 0 := by
     rw [← Ideal.mem_bot, ← hf.maximalIdeal_mul_ker]; exact Ideal.mul_mem_mul hsub hx
   rwa [sub_mul, sub_eq_zero] at hzero
+
 /-- Kernel `ker(f)` of `f : A' ⟶ A`, carrying a `k`-module under `[IsAnnihilatedHom f]`. -/
 @[ext] structure AnnihilatedKer {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) where
   /-- Underlying element of `A'.obj.left`. -/
@@ -108,18 +115,23 @@ instance instAddCommGroup {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) :
     ⟨fun n x ↦ ⟨n • x.val, by rw [zsmul_eq_mul]; exact Ideal.mul_mem_left _ _ x.2⟩⟩
   Function.Injective.addCommGroup AnnihilatedKer.val (fun _ _ ↦ AnnihilatedKer.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- The underlying element of `0 : AnnihilatedKer f` is `0`. -/
 @[simp, grind =] theorem zero_val {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) : (0 :
     AnnihilatedKer f).val = 0 := rfl
+
 /-- The underlying element of `x + y` in `AnnihilatedKer f` is `x.val + y.val`. -/
 @[simp, grind =] theorem add_val {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (x y :
     AnnihilatedKer f) : (x + y).val = x.val + y.val := rfl
+
 /-- The underlying element of `-x` in `AnnihilatedKer f` is `-x.val`. -/
 @[simp, grind =] theorem neg_val {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (x :
     AnnihilatedKer f) : (-x).val = -x.val := rfl
+
 /-- The underlying element of `x - y` in `AnnihilatedKer f` is `x.val - y.val`. -/
 @[simp, grind =] theorem sub_val {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (x y :
     AnnihilatedKer f) : (x - y).val = x.val - y.val := rfl
+
 /-- Canonical `k`-vector space structure on `AnnihilatedKer f` for `[IsAnnihilatedHom f]`. -/
 noncomputable instance instModule {A' A : ArtinLocalAlg W k} (f : A' ⟶ A)
     [IsAnnihilatedHom f] : Module k (AnnihilatedKer f) where
@@ -144,11 +156,13 @@ noncomputable instance instModule {A' A : ArtinLocalAlg W k} (f : A' ⟶ A)
   zero_smul x := AnnihilatedKer.ext <| by
     exact (mul_eq_of_aug_eq f ((A'.augmentation_surjective 0).choose_spec.trans (map_zero
       A'.augmentation).symm) x.property).trans (zero_mul x.val)
+
 /-- Lift-independent formula `(c • x).val = a' * x.val` whenever `A'.augmentation a' = c`. -/
 theorem smul_val_of_augmentation {A' A : ArtinLocalAlg W k} (f : A' ⟶ A)
     [IsAnnihilatedHom f] {c : k} {a' : A'.obj.left} (ha' : A'.augmentation a' = c) (x :
     AnnihilatedKer f) : (c • x).val = a' * x.val :=
   mul_eq_of_aug_eq f ((A'.augmentation_surjective c).choose_spec.trans ha'.symm) x.property
+
 /-- Every `AnnihilatedKer f` of an annihilated extension is finite-dimensional over `k`. -/
 instance instModuleFinite {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [IsAnnihilatedHom
     f] : Module.Finite k (AnnihilatedKer f) := by
@@ -186,21 +200,25 @@ noncomputable def annihilatedKerMap {A' A B' B : ArtinLocalAlg W k} (p : A' ⟶ 
     change φ'.hom.left.hom (c • x).val = (c • (⟨φ'.hom.left.hom x.val, _⟩ : AnnihilatedKer q)).val
     rw [AnnihilatedKer.smul_val_of_augmentation p ha' x, map_mul,
       AnnihilatedKer.smul_val_of_augmentation q ((augmentation_hom_apply φ' a').trans ha')]
+
 /-- Underlying value of `annihilatedKerMap` applied to `x : AnnihilatedKer p`. -/
 @[simp, grind =] theorem annihilatedKerMap_apply_val {A' A B' B : ArtinLocalAlg W k} (p : A' ⟶ A)
     (q : B' ⟶ B) [IsAnnihilatedHom p] [IsAnnihilatedHom q] (φ' : A' ⟶ B') (φ : A ⟶ B) (hcomm : φ' ≫
     q = p ≫ φ) (x : AnnihilatedKer p) : (annihilatedKerMap p q φ' φ hcomm x).val = φ'.hom.left.hom
     x.val := rfl
+
 /-- Identity square induces `LinearMap.id` on `AnnihilatedKer p`. -/
 @[simp, grind =] theorem annihilatedKerMap_id {A' A : ArtinLocalAlg W k} (p : A' ⟶ A)
     [IsAnnihilatedHom p] : annihilatedKerMap p p (𝟙 A') (𝟙 A) ((Category.id_comp p).trans
     (Category.comp_id p).symm) = LinearMap.id := by ext; rfl
+
 /-- Composition law for `annihilatedKerMap` along pasted commutative squares. -/
 theorem annihilatedKerMap_comp {A' A B' B C' C : ArtinLocalAlg W k} (p : A' ⟶ A) (q : B' ⟶ B) (r :
     C' ⟶ C) [IsAnnihilatedHom p] [IsAnnihilatedHom q] [IsAnnihilatedHom r] (φ' : A' ⟶ B') (φ : A ⟶
     B) (hφ : φ' ≫ q = p ≫ φ) (ψ' : B' ⟶ C') (ψ : B ⟶ C) (hψ : ψ' ≫ r = q ≫ ψ) : annihilatedKerMap p
     r (φ' ≫ ψ') (φ ≫ ψ) (by rw [Category.assoc, hψ, ← Category.assoc, hφ, Category.assoc]) =
     (annihilatedKerMap q r ψ' ψ hψ).comp (annihilatedKerMap p q φ' φ hφ) := by ext; rfl
+
 /-- Canonical `k`-linear isomorphism `k ≃ₗ[k] AnnihilatedKer f` for nonzero generator `t`. -/
 noncomputable def smallExtKerLinearEquiv {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [IsAnnihilatedHom
     f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom = Ideal.span {t}) : k
@@ -224,22 +242,26 @@ noncomputable def smallExtKerLinearEquiv {A' A : ArtinLocalAlg W k} (f : A' ⟶ 
     (AnnihilatedKer.smul_val_of_augmentation f rfl
       ⟨t, hker.symm ▸ Ideal.mem_span_singleton_self t⟩).trans
       (Ideal.mem_span_singleton'.mp (hker ▸ x.property)).choose_spec
+
 /-- Definitional evaluation of `smallExtKerLinearEquiv f ht0 hker` at a scalar `c : k`. -/
 theorem smallExtKerLinearEquiv_def {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [IsAnnihilatedHom f] {t
     : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom = Ideal.span {t}) (c : k) :
     smallExtKerLinearEquiv f ht0 hker c = c • ⟨t, hker.symm ▸ Ideal.mem_span_singleton_self t⟩ :=
   rfl
+
 /-- Underlying ring element of `smallExtKerLinearEquiv f ht0 hker c`. -/
 @[simp, grind =] theorem smallExtKerLinearEquiv_apply_val {A' A : ArtinLocalAlg W k} (f : A' ⟶ A)
     [IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
     Ideal.span {t}) (c : k) : (smallExtKerLinearEquiv f ht0 hker c).val = (c • (⟨t, hker.symm ▸
     Ideal.mem_span_singleton_self t⟩ : AnnihilatedKer f)).val := rfl
+
 /-- Scaling the generator `t` by `(smallExtKerLinearEquiv f ht0 hker).symm x` recovers `x.val`. -/
 @[simp, grind =] theorem smallExtKerLinearEquiv_symm_smul_val {A' A : ArtinLocalAlg W k} (f : A' ⟶
     A) [IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
     Ideal.span {t}) (x : AnnihilatedKer f) : ((smallExtKerLinearEquiv f ht0 hker).symm x • (⟨t,
     hker.symm ▸ Ideal.mem_span_singleton_self t⟩ : AnnihilatedKer f)).val = x.val :=
   congrArg AnnihilatedKer.val ((smallExtKerLinearEquiv f ht0 hker).apply_symm_apply x)
+
 /-- For every small extension `f : A' ⟶ A`, `AnnihilatedKer f` has `k`-dimension `1`. -/
 theorem finrank_annihilatedKer_of_isSmallExtension {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (hf :
     IsSmallExtension f) [IsAnnihilatedHom f] : Module.finrank k (AnnihilatedKer f) = 1 := by
@@ -254,6 +276,7 @@ private theorem annihilatedKer_mul_eq_zero {A' A : ArtinLocalAlg W k} (f : A' �
     IsAnnihilatedHom f] (u v : AnnihilatedKer f) : u.val * v.val = 0 := by
   have hm := Ideal.mul_mem_mul (ker_hom_le_maximalIdeal f u.property) v.property
   rwa [hf.maximalIdeal_mul_ker, Ideal.mem_bot] at hm
+
 /-- Forward shear morphism `(A' ×_k k[ε]) ⟶ (A' ×_A A')` sending `(a', π(a') + cε)` to
 `(a', a' + (c • t).val)`. -/
 noncomputable def smallExtShearHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom
@@ -311,11 +334,13 @@ noncomputable def smallExtShearHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
     have h0 : f.hom.left.hom (TrivSqZeroExt.snd (R := k) (M := k) z.1.2 • t).val = 0 :=
       (TrivSqZeroExt.snd (R := k) (M := k) z.1.2 • t).property
     rw [map_add, h0, add_zero]
+
 /-- First projection of `smallExtShearHom f t` equals `pullbackFst`. -/
 @[simp, grind =] theorem smallExtShearHom_fst {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] (t : AnnihilatedKer f) : smallExtShearHom f t ≫ pullbackFst f f
     hf.surjective = pullbackFst (toResidue A') (toResidue (dualNumbers W k)) (toResidue_surjective
     (dualNumbers W k)) := (ArtinLocalAlg.isPullback f f hf.surjective).lift_fst _ _ _
+
 /-- Pointwise formula for the second projection of `smallExtShearHom f t`. -/
 @[grind =] theorem smallExtShearHom_snd_apply {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] (t : AnnihilatedKer f) (z : (ArtinLocalAlg.pullback (toResidue A')
@@ -325,6 +350,7 @@ noncomputable def smallExtShearHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
   (congrArg (fun φ ↦ φ.hom.left.hom z) ((ArtinLocalAlg.isPullback f f hf.surjective).lift_snd _ _
     _ : smallExtShearHom f t ≫ pullbackSnd f f hf.surjective = _)).trans
     (DFunLike.congr_fun (homMk'_hom_left_hom _ _) z)
+
 /-- Second component of `(smallExtShearHom f t).hom.left.hom z`. -/
 @[simp, grind =] theorem smallExtShearHom_hom_left_hom_snd {A' A : ArtinLocalAlg W k} (f : A' ⟶ A)
     [hf : IsAnnihilatedHom f] (t : AnnihilatedKer f) (z : (ArtinLocalAlg.pullback (toResidue A')
@@ -332,6 +358,7 @@ noncomputable def smallExtShearHom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
     ((smallExtShearHom f t).hom.left.hom z).1.2 = z.1.1 +
     (TrivSqZeroExt.snd (R := k) (M := k) z.1.2 • t).val := by
   simpa using smallExtShearHom_snd_apply f t z
+
 /-- Underlying pair formula for `(smallExtShearHom f t).hom.left.hom z`. -/
 theorem smallExtShearHom_def {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom f] (t :
     AnnihilatedKer f) (z : (ArtinLocalAlg.pullback (toResidue A') (toResidue (dualNumbers W k))
@@ -342,12 +369,14 @@ theorem smallExtShearHom_def {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsA
     at h₁
   have h₂ := smallExtShearHom_snd_apply f t z
   rw [comp_hom_left_hom_apply, pullbackSnd_hom_left_hom_apply] at h₂; exact Prod.ext h₁ h₂
+
 private theorem pullSub_mem_ker {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom f]
     (z : (ArtinLocalAlg.pullback f f hf.surjective).obj.left) : z.1.2 - z.1.1 ∈ RingHom.ker
     f.hom.left.hom := by
   have hz := congrArg (fun φ ↦ φ.hom.left.hom z) (pullback_condition f f hf.surjective)
   rw [comp_hom_left_hom_apply, comp_hom_left_hom_apply, pullbackFst_hom_left_hom_apply,
     pullbackSnd_hom_left_hom_apply] at hz; rw [RingHom.mem_ker, map_sub, hz, sub_self]
+
 /-- Inverse shear morphism `(A' ×_A A') ⟶ (A' ×_k k[ε])` for generator `t`. -/
 noncomputable def smallExtShearInv {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom
     f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom = Ideal.span {t}) :
@@ -410,6 +439,7 @@ noncomputable def smallExtShearInv {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
   (ArtinLocalAlg.isPullback (toResidue A') (toResidue (dualNumbers W k))
     (toResidue_surjective _)).lift (pullbackFst f f hf.surjective) sndHom
     ((eq_toResidue _).trans (eq_toResidue _).symm)
+
 /-- First projection of `smallExtShearInv f ht0 hker` equals `pullbackFst f f`. -/
 @[simp, grind =] theorem smallExtShearInv_fst {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
@@ -417,6 +447,7 @@ noncomputable def smallExtShearInv {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
     (dualNumbers W k)) (toResidue_surjective (dualNumbers W k)) = pullbackFst f f hf.surjective :=
   (ArtinLocalAlg.isPullback (toResidue A') (toResidue (dualNumbers W k))
     (toResidue_surjective _)).lift_fst _ _ _
+
 private theorem smallExtShearInv_snd_apply {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
     Ideal.span {t}) (z : (ArtinLocalAlg.pullback f f hf.surjective).obj.left) : ((smallExtShearInv
@@ -429,6 +460,7 @@ private theorem smallExtShearInv_snd_apply {A' A : ArtinLocalAlg W k} (f : A' �
       (toResidue (dualNumbers W k)) (toResidue_surjective _)).lift_snd _ _ _ :
       smallExtShearInv f ht0 hker ≫ pullbackSnd _ _ _ = _)).trans
       (DFunLike.congr_fun (homMk'_hom_left_hom _ _) z)
+
 /-- First component of `(smallExtShearInv f ht0 hker).hom.left.hom z`. -/
 theorem smallExtShearInv_def {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom f] {t :
     A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom = Ideal.span {t}) (z :
@@ -437,6 +469,7 @@ theorem smallExtShearInv_def {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsA
   have h := congrArg (fun φ ↦ φ.hom.left.hom z) (smallExtShearInv_fst f ht0 hker)
   rwa [comp_hom_left_hom_apply, pullbackFst_hom_left_hom_apply, pullbackFst_hom_left_hom_apply]
     at h
+
 /-- Canonical small-extension shear isomorphism `(A' ×_k k[ε]) ≅ (A' ×_A A')`. -/
 noncomputable def smallExtShearIso {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf : IsAnnihilatedHom
     f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom = Ideal.span {t}) :
@@ -484,11 +517,13 @@ noncomputable def smallExtShearIso {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf
       have happ : (e.symm u • tKer).val = z.1.2 - z.1.1 := congrArg AnnihilatedKer.val
         (e.apply_symm_apply u)
       rw [smallExtShearInv_def f ht0 hker z, hsnd, happ]; exact add_sub_cancel z.1.1 z.1.2
+
 /-- Forward morphism of `smallExtShearIso f ht0 hker`. -/
 @[simp, grind =] theorem smallExtShearIso_hom {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
     Ideal.span {t}) : (smallExtShearIso f ht0 hker).hom = smallExtShearHom f ⟨t, hker.symm ▸
     Ideal.mem_span_singleton_self t⟩ := rfl
+
 /-- Inverse morphism of `smallExtShearIso f ht0 hker`. -/
 @[simp, grind =] theorem smallExtShearIso_inv {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) [hf :
     IsAnnihilatedHom f] {t : A'.obj.left} (ht0 : t ≠ 0) (hker : RingHom.ker f.hom.left.hom =
@@ -508,6 +543,7 @@ inductive IsSmallExtensionChain : ∀ {A' A : ArtinLocalAlg W k}, (A' ⟶ A) →
   /-- Composition of two small-extension chains is a small-extension chain. -/
   | comp {A'' A' A : ArtinLocalAlg W k} {f : A'' ⟶ A'} {g : A' ⟶ A}
       (hf : IsSmallExtensionChain f) (hg : IsSmallExtensionChain g) : IsSmallExtensionChain (f ≫ g)
+
 /-- Every small-extension chain in `ArtinLocalAlg W k` has surjective underlying algebra map. -/
 theorem IsSmallExtensionChain.surjective {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (hf :
     IsSmallExtensionChain f) : Function.Surjective f.hom.left.hom := by
@@ -516,6 +552,7 @@ theorem IsSmallExtensionChain.surjective {A' A : ArtinLocalAlg W k} {f : A' ⟶ 
       congrArg (fun φ : B ⟶ B ↦ φ.hom.left.hom y) (IsIso.inv_hom_id g)⟩
   | of_isSmallExtension hf => exact hf.surjective
   | comp _ _ ihf ihg => exact ihg.comp ihf
+
 /-- A morphism in `ArtinLocalAlg W k` with bijective underlying algebra map is an isomorphism. -/
 theorem isIso_of_bijective {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) (hf : Function.Bijective
     f.hom.left.hom) : IsIso f := by
@@ -527,6 +564,7 @@ theorem isIso_of_bijective {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) (hf : Funct
   have hg : g.hom.left.hom = e.symm.toAlgHom := homMk'_hom_left_hom _ _
   exact ⟨⟨g, by ext x; rw [comp_hom_left_hom_apply, hg]; exact e.symm_apply_apply x,
     by ext x; rw [comp_hom_left_hom_apply, hg]; exact e.apply_symm_apply x⟩⟩
+
 private theorem factor_smallExtension_step {A' A : ArtinLocalAlg W k} (f : A' ⟶ A) (hf :
     Function.Surjective f.hom.left.hom) (hker : RingHom.ker f.hom.left.hom ≠ ⊥) : ∃ (B :
     ArtinLocalAlg W k) (p : A' ⟶ B) (q : B ⟶ A), IsSmallExtension p ∧ Function.Surjective
@@ -593,6 +631,7 @@ private theorem factor_smallExtension_step {A' A : ArtinLocalAlg W k} (f : A' �
   exact ⟨B, p, q, hp_small,
     by rw [hq_hom]; intro a; obtain ⟨a', ha'⟩ := hf a; exact ⟨Ideal.Quotient.mk J a', ha'⟩,
     by ext a'; rw [comp_hom_left_hom_apply, hp_hom, hq_hom]; rfl, hlt⟩
+
 private theorem isSmallExtensionChain_of_length : ∀ (n : ℕ) {A' A : ArtinLocalAlg W k} (f : A' ⟶
     A), Function.Surjective f.hom.left.hom → Module.length A'.obj.left (RingHom.ker f.hom.left.hom)
     ≤ n → IsSmallExtensionChain f := by
@@ -613,19 +652,23 @@ private theorem isSmallExtensionChain_of_length : ∀ (n : ℕ) {A' A : ArtinLoc
     · obtain ⟨B, p, q, hp, hq, rfl, hlt⟩ := factor_smallExtension_step f hf hker
       exact .comp (.of_isSmallExtension hp) (ih q hq (Order.le_of_lt_add_one
         (lt_of_lt_of_le hlt (by simpa [Nat.cast_add, Nat.cast_one] using hlen))))
+
 /-- Every surjective morphism in `ArtinLocalAlg W k` factors as a small-extension chain. -/
 theorem isSmallExtensionChain_of_surjective {A' A : ArtinLocalAlg W k} {f : A' ⟶ A} (hf :
     Function.Surjective f.hom.left.hom) : IsSmallExtensionChain f := by
   have hfin : Module.length A'.obj.left (RingHom.ker f.hom.left.hom) ≠ ⊤ := Module.length_ne_top
   lift Module.length A'.obj.left (RingHom.ker f.hom.left.hom) to ℕ using hfin with n hn
   exact isSmallExtensionChain_of_length n f hf hn.symm.le
+
 /-- A morphism in `ArtinLocalAlg W k` is a small-extension chain iff it is surjective. -/
 @[simp, grind =] theorem isSmallExtensionChain_iff_surjective {A' A : ArtinLocalAlg W k} (f : A' ⟶
     A) : IsSmallExtensionChain f ↔ Function.Surjective f.hom.left.hom :=
   ⟨IsSmallExtensionChain.surjective, isSmallExtensionChain_of_surjective⟩
+
 /-- For every `A : ArtinLocalAlg W k`, `toResidue A : A ⟶ k` is a small-extension chain. -/
 theorem isSmallExtensionChain_toResidue (A : ArtinLocalAlg W k) : IsSmallExtensionChain (toResidue
     A) := isSmallExtensionChain_of_surjective A.toResidue_surjective
+
 /-- Negative `[Nontrivial]` witness: `fromResidueDualNumbers W k : k ⟶ k[ε]` is not a
 small-extension chain since `ε` is not in its image. -/
 theorem not_isSmallExtensionChain_fromResidueDualNumbers :

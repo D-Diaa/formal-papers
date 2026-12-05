@@ -66,12 +66,15 @@ variable {n : ℕ} (u : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace 
 from `TauCeti.graphFluxCoord`. -/
 noncomputable def graphFlux : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ TauCeti.graphFluxCoord u i x)
+
 /-- Unfolding identity for `MinimalSurface.graphFlux`. -/
 theorem graphFlux_def : graphFlux u x = WithLp.toLp 2 (fun i ↦ TauCeti.graphFluxCoord u i x) :=
   by rfl
+
 /-- Coordinate evaluation of `MinimalSurface.graphFlux`. -/
 @[simp, grind =] theorem graphFlux_apply (i : Fin n) :
     graphFlux u x i = TauCeti.graphFluxCoord u i x := by rfl
+
 /-- Scalar-multiple form `graphFlux u x = (TauCeti.graphAreaElement u x)⁻¹ • ∇ u x`. -/
 theorem graphFlux_eq_smul_gradient : graphFlux u x = (TauCeti.graphAreaElement u x)⁻¹ • ∇ u x := by
   ext i
@@ -80,6 +83,7 @@ theorem graphFlux_eq_smul_gradient : graphFlux u x = (TauCeti.graphAreaElement u
 private theorem gradient_neg_eq : ∇ (-u) x = -∇ u x := by
   refine ext_inner_right ℝ fun v ↦ ?_
   rw [inner_gradient_left, fderiv_neg, neg_apply, inner_neg_left, inner_gradient_left]
+
 private theorem gradient_add_const_eq (c : ℝ) : ∇ (fun y ↦ u y + c) x = ∇ u x := by
   refine ext_inner_right ℝ fun v ↦ ?_
   rw [inner_gradient_left, fderiv_add_const, inner_gradient_left]
@@ -88,24 +92,30 @@ private theorem gradient_add_const_eq (c : ℝ) : ∇ (fun y ↦ u y + c) x = �
 @[simp, grind =] theorem graphFlux_neg : graphFlux (-u) x = -graphFlux u x := by
   rw [graphFlux_eq_smul_gradient, graphFlux_eq_smul_gradient, TauCeti.graphAreaElement_apply,
     TauCeti.graphAreaElement_apply, gradient_neg_eq, norm_neg, smul_neg]
+
 /-- `graphFlux` is invariant under vertical translations `u ↦ u + c`. -/
 @[simp] theorem graphFlux_add_const (c : ℝ) : graphFlux (fun y ↦ u y + c) x = graphFlux u x := by
   rw [graphFlux_eq_smul_gradient, graphFlux_eq_smul_gradient, TauCeti.graphAreaElement_apply,
     TauCeti.graphAreaElement_apply, gradient_add_const_eq]
+
 /-- Squared Euclidean norm identity `‖graphFlux u x‖² = ‖∇ u x‖² / (1 + ‖∇ u x‖²)`. -/
 theorem norm_sq_graphFlux : ‖graphFlux u x‖ ^ 2 = ‖∇ u x‖ ^ 2 / (1 + ‖∇ u x‖ ^ 2) := by
   rw [graphFlux_eq_smul_gradient, norm_smul, Real.norm_eq_abs, abs_inv,
     abs_of_pos (TauCeti.graphAreaElement_pos u x), mul_pow, inv_pow, TauCeti.sq_graphAreaElement,
     div_eq_inv_mul]
+
 /-- Strict pointwise squared-norm bound `‖graphFlux u x‖² < 1` in arbitrary dimension `n`. -/
 theorem norm_sq_graphFlux_lt_one : ‖graphFlux u x‖ ^ 2 < 1 := by
   rw [norm_sq_graphFlux, div_lt_one (by positivity)]; linarith
+
 /-- Strict pointwise Euclidean norm bound `‖graphFlux u x‖ < 1` in arbitrary dimension `n`. -/
 theorem norm_graphFlux_lt_one : ‖graphFlux u x‖ < 1 :=
   (sq_lt_sq₀ (norm_nonneg _) zero_le_one).mp (by
     simpa only [one_pow] using norm_sq_graphFlux_lt_one u x)
+
 /-- Non-strict pointwise Euclidean norm bound `‖graphFlux u x‖ ≤ 1` in arbitrary dimension `n`. -/
 theorem norm_graphFlux_le_one : ‖graphFlux u x‖ ≤ 1 := (norm_graphFlux_lt_one u x).le
+
 /-- Cube of `TauCeti.graphAreaElement u x` expressed as `(1 + ‖∇ u x‖²) ^ (3 / 2)`. -/
 theorem graphAreaElement_pow_three :
     TauCeti.graphAreaElement u x ^ 3 = (1 + ‖∇ u x‖ ^ 2) ^ ((3 : ℝ) / 2) := by
@@ -137,10 +147,12 @@ section DivergenceForm2D
 theorem graphFluxCoord_zero_eq_partialX (u : ℝ² → ℝ) (x : ℝ²) :
     TauCeti.graphFluxCoord u 0 x = partialX u x / TauCeti.graphAreaElement u x := by
   rw [TauCeti.graphFluxCoord_apply, partialX_eq_gradient]
+
 /-- Second planar flux coordinate expressed via `partialY`. -/
 theorem graphFluxCoord_one_eq_partialY (u : ℝ² → ℝ) (x : ℝ²) :
     TauCeti.graphFluxCoord u 1 x = partialY u x / TauCeti.graphAreaElement u x := by
   rw [TauCeti.graphFluxCoord_apply, partialY_eq_gradient]
+
 /-- Sum of squares of planar flux coordinates equals `graphGradSq u x / (1 + graphGradSq u x)`. -/
 theorem graphFlux_sq_sum_fin2 (u : ℝ² → ℝ) (x : ℝ²) :
     TauCeti.graphFluxCoord u 0 x ^ 2 + TauCeti.graphFluxCoord u 1 x ^ 2 =
@@ -148,11 +160,13 @@ theorem graphFlux_sq_sum_fin2 (u : ℝ² → ℝ) (x : ℝ²) :
   have h := norm_sq_graphFlux u x
   rwa [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two, graphFlux_apply, graphFlux_apply,
     ← graphGradSq_eq_norm_sq_gradient] at h
+
 /-- Cube of `TauCeti.graphAreaElement u x` in 2D partial-derivative coordinates. -/
 theorem graphAreaElement_pow_three_fin2 (u : ℝ² → ℝ) (x : ℝ²) :
     TauCeti.graphAreaElement u x ^ 3 =
       (1 + partialX u x ^ 2 + partialY u x ^ 2) ^ ((3 : ℝ) / 2) := by
   rw [graphAreaElement_pow_three, ← graphGradSq_eq_norm_sq_gradient, graphGradSq_def, add_assoc]
+
 /-- Pointwise 2D divergence identity at any `C²` point `x ∈ ℝ²`:
 `∂_x (X₀(u))(x) + ∂_y (X₁(u))(x) = ℳ(u)(x) / W(u)(x)³`. -/
 theorem div_graphFlux_eq_of_contDiffAt {u : ℝ² → ℝ} {x : ℝ²} (hu : ContDiffAt ℝ 2 u x) :
@@ -161,6 +175,7 @@ theorem div_graphFlux_eq_of_contDiffAt {u : ℝ² → ℝ} {x : ℝ²} (hu : Con
   have hdiv := TauCeti.graphMeanCurvature_eq_sum_fderiv_graphFluxCoord hu
   rw [Fin.sum_univ_two, ← partialX_def, ← partialY_def] at hdiv
   rw [← hdiv, graphMeanCurvature_eq_minimalGraphOp_div hu]
+
 /-- **Exact Divergence Identity on open planar domains**: for `u ∈ C²(Ω)` on open `Ω ⊆ ℝ²` and
 `x ∈ Ω`, `∂_x (X₀(u))(x) + ∂_y (X₁(u))(x) = ℳ(u)(x) / W(u)(x)³`. -/
 theorem div_graphFlux_eq {u : ℝ² → ℝ} {Ω : Set ℝ²} (hΩ : IsOpen Ω)
@@ -168,6 +183,7 @@ theorem div_graphFlux_eq {u : ℝ² → ℝ} {Ω : Set ℝ²} (hΩ : IsOpen Ω)
     partialX (TauCeti.graphFluxCoord u 0) x + partialY (TauCeti.graphFluxCoord u 1) x =
       minimalGraphOp u x / TauCeti.graphAreaElement u x ^ 3 :=
   div_graphFlux_eq_of_contDiffAt (hu.contDiffAt (hΩ.mem_nhds hx))
+
 /-- **Exact Divergence Identity (`rpow` denominator)**: for `u ∈ C²(Ω)` on open `Ω ⊆ ℝ²` and
 `x ∈ Ω`, `∂_x (X₀(u))(x) + ∂_y (X₁(u))(x) = ℳ(u)(x) / (1 + u_x² + u_y²)^(3/2)`. -/
 theorem div_graphFlux_eq_rpow {u : ℝ² → ℝ} {Ω : Set ℝ²} (hΩ : IsOpen Ω)
@@ -175,6 +191,7 @@ theorem div_graphFlux_eq_rpow {u : ℝ² → ℝ} {Ω : Set ℝ²} (hΩ : IsOpen
     partialX (TauCeti.graphFluxCoord u 0) x + partialY (TauCeti.graphFluxCoord u 1) x =
       minimalGraphOp u x / (1 + partialX u x ^ 2 + partialY u x ^ 2) ^ ((3 : ℝ) / 2) := by
   rw [div_graphFlux_eq hΩ hu hx, graphAreaElement_pow_three_fin2]
+
 /-- **Divergence-form characterization of `IsMinimalGraphOn`**: `u` is a minimal graph on `Ω ⊆ ℝ²`
 iff `Ω` is open, `u ∈ C²(Ω)`, and the divergence of the horizontal graph flux vanishes on `Ω`. -/
 theorem isMinimalGraphOn_iff_div_graphFlux_eq_zero {u : ℝ² → ℝ} {Ω : Set ℝ²} :
@@ -196,6 +213,7 @@ theorem witness_div_graphFlux_zero (x : ℝ²) :
   have hm : IsMinimalGraphOn (fun _ : ℝ² ↦ (0 : ℝ)) Set.univ :=
     (isMinimalGraphOn_affine 0 0 0 Set.univ isOpen_univ).congr fun _ _ ↦ by simp
   exact (isMinimalGraphOn_iff_div_graphFlux_eq_zero.mp hm).2.2 x (Set.mem_univ x)
+
 /-- Positive witness 2 (tilted plane `u(y) = y₀`): constant nonzero flux `(√2)⁻¹ • e₀` satisfying
 `‖graphFlux u x‖ = (√2)⁻¹ < 1` and vanishing flux divergence everywhere on `ℝ²`. -/
 theorem witness_div_graphFlux_affine (x : ℝ²) :
@@ -218,6 +236,7 @@ theorem witness_div_graphFlux_affine (x : ℝ²) :
     (isMinimalGraphOn_affine 1 0 0 Set.univ isOpen_univ).congr fun y _ ↦ by simp [u]
   exact ⟨hflux, hnorm, norm_graphFlux_lt_one u x,
     (isMinimalGraphOn_iff_div_graphFlux_eq_zero.mp hm).2.2 x (Set.mem_univ x)⟩
+
 /-- Negative witness (paraboloid `u(y) = y₀² + y₁²`): at `0`, flux divergence equals `4 ≠ 0`. -/
 theorem witness_div_graphFlux_paraboloid :
     let u : ℝ² → ℝ := fun y ↦ y 0 ^ 2 + y 1 ^ 2
@@ -243,23 +262,31 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Nonparametric area integrand `A(p) = √(1 + ‖p‖²)` on any real seminormed additive group. -/
 noncomputable def areaDensity (p : E) : ℝ := √(1 + ‖p‖ ^ 2)
+
 /-- Unfolding identity for `MinimalSurface.areaDensity`. -/
 theorem areaDensity_def (p : E) : areaDensity p = √(1 + ‖p‖ ^ 2) := by rfl
+
 /-- The area density is bounded below by `1`. -/
 theorem one_le_areaDensity (p : E) : 1 ≤ areaDensity p :=
   (areaDensity_def p).symm ▸ Real.one_le_sqrt.mpr (le_add_of_nonneg_right (by positivity))
+
 /-- Strict positivity of `MinimalSurface.areaDensity`. -/
 theorem areaDensity_pos (p : E) : 0 < areaDensity p := zero_lt_one.trans_le (one_le_areaDensity p)
+
 /-- Nonvanishing of `MinimalSurface.areaDensity`. -/
 theorem areaDensity_ne_zero (p : E) : areaDensity p ≠ 0 := (areaDensity_pos p).ne'
+
 /-- Squaring `MinimalSurface.areaDensity` recovers `1 + ‖p‖²`. -/
 theorem sq_areaDensity (p : E) : areaDensity p ^ 2 = 1 + ‖p‖ ^ 2 := by
   rw [areaDensity_def, Real.sq_sqrt (by positivity)]
+
 /-- At `p = 0`, `areaDensity 0 = 1`. -/
 @[simp, grind =] theorem areaDensity_zero : areaDensity (0 : E) = 1 := by simp [areaDensity_def]
+
 /-- `areaDensity` is even: `areaDensity (-p) = areaDensity p`. -/
 @[simp, grind =] theorem areaDensity_neg (p : E) : areaDensity (-p) = areaDensity p := by
   simp [areaDensity_def]
+
 /-- Global continuity of `MinimalSurface.areaDensity`. -/
 theorem continuous_areaDensity : Continuous (areaDensity (E := E)) := by
   rw [show (areaDensity (E := E)) = fun p ↦ √(1 + ‖p‖ ^ 2) from funext areaDensity_def]
@@ -335,6 +362,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 theorem contDiff_areaDensity {n : WithTop ℕ∞} : ContDiff ℝ n (areaDensity (E := E)) := by
   rw [show (areaDensity (E := E)) = fun p ↦ √(1 + ‖p‖ ^ 2) from funext areaDensity_def]
   exact (contDiff_const.add (contDiff_norm_sq ℝ)).sqrt fun p ↦ by positivity
+
 /-- Exact Fréchet derivative `HasFDerivAt` of `areaDensity` at `p`: `DA(p) = A(p)⁻¹ • ⟪p, ·⟫_ℝ`. -/
 theorem hasFDerivAt_areaDensity (p : E) :
     HasFDerivAt (areaDensity (E := E)) ((areaDensity p)⁻¹ • innerSL ℝ p) p := by
@@ -346,19 +374,23 @@ theorem hasFDerivAt_areaDensity (p : E) :
   simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat,
     areaDensity_def]
   field_simp [(Real.sqrt_pos.mpr (show 0 < 1 + ‖p‖ ^ 2 by positivity)).ne']
+
 /-- Exact Fréchet derivative `fderiv ℝ areaDensity p = (areaDensity p)⁻¹ • innerSL ℝ p`. -/
 theorem fderiv_areaDensity (p : E) :
     fderiv ℝ (areaDensity (E := E)) p = (areaDensity p)⁻¹ • innerSL ℝ p :=
   (hasFDerivAt_areaDensity p).fderiv
+
 /-- Evaluation of `fderiv ℝ areaDensity p` as an inner product with `(areaDensity p)⁻¹ • p`. -/
 theorem fderiv_areaDensity_apply (p v : E) :
     fderiv ℝ (areaDensity (E := E)) p v = inner ℝ ((areaDensity p)⁻¹ • p) v := by
   rw [fderiv_areaDensity, smul_apply, innerSL_apply_apply, real_inner_smul_left, smul_eq_mul]
+
 /-- Exact gradient `∇ areaDensity p = (areaDensity p)⁻¹ • p` in any real Hilbert space. -/
 theorem gradient_areaDensity [CompleteSpace E] (p : E) :
     ∇ (areaDensity (E := E)) p = (areaDensity p)⁻¹ • p := by
   refine ext_inner_right ℝ fun v ↦ ?_
   rw [inner_gradient_left, fderiv_areaDensity_apply]
+
 /-- **Pointwise Calibration Inequality (Strict Convexity of the Area Density)** in any real
 inner product space `E`: `A(q) - A(p) - ⟪A(p)⁻¹ • p, q - p⟫_ℝ ≥ 0`, with equality iff `q = p`. -/
 theorem areaDensity_calibration (p q : E) :
@@ -371,6 +403,7 @@ theorem areaDensity_calibration (p q : E) :
   refine ⟨le_trans (by positivity) hlow, ⟨fun heq ↦ ?_, fun heq ↦ by subst heq; simp⟩⟩
   rw [heq, div_le_iff₀ hden, zero_mul] at hlow
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hlow (sq_nonneg _))))
+
 /-- Strict inequality form of `areaDensity_calibration`: for `q ≠ p`, the defect is positive. -/
 theorem areaDensity_calibration_pos_of_ne {p q : E} (hne : q ≠ p) :
     0 < areaDensity q - areaDensity p - inner ℝ ((areaDensity p)⁻¹ • p) (q - p) :=
@@ -389,6 +422,7 @@ theorem graphAreaElement_calibration {n : ℕ} (u v : EuclideanSpace ℝ (Fin n)
           inner ℝ (graphFlux u x) (∇ v x - ∇ u x) = 0 ↔ ∇ v x = ∇ u x) := by
   simpa only [areaDensity_gradient_eq_graphAreaElement, graphFlux_eq_smul_gradient] using
     areaDensity_calibration (∇ u x) (∇ v x)
+
 /-- **2D pointwise graph calibration inequality** in planar partial-derivative coordinates. -/
 theorem graphAreaElement_calibration_fin2 (u v : ℝ² → ℝ) (x : ℝ²) :
     0 ≤ TauCeti.graphAreaElement v x - TauCeti.graphAreaElement u x -
@@ -409,6 +443,7 @@ theorem graphAreaElement_calibration_fin2 (u v : ℝ² → ℝ) (x : ℝ²) :
   refine ⟨hcal.1, hcal.2.trans ?_⟩
   rw [PiLp.ext_iff, Fin.forall_fin_two, partialX_eq_gradient, partialX_eq_gradient,
     partialY_eq_gradient, partialY_eq_gradient]
+
 /-- Strictness witness for `areaDensity_calibration`: at `p = 0`, `q = e₀ ∈ ℝ²`, the defect
 equals `√2 - 1 > 0`. -/
 theorem witness_areaDensity_calibration_strict :
@@ -421,6 +456,7 @@ theorem witness_areaDensity_calibration_strict :
   refine ⟨by rw [hq, areaDensity_zero, smul_zero, inner_zero_left, sub_zero], ?_⟩
   have h : (1 : ℝ) < √2 := by rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt zero_le_one one_lt_two
   linarith
+
 /-- Equality witness for `areaDensity_calibration`: at `p = q = e₀ ∈ ℝ²`, the defect vanishes. -/
 theorem witness_areaDensity_calibration_eq :
     let p : ℝ² := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
@@ -438,26 +474,32 @@ noncomputable def logCutoff (r₀ R : ℝ) (x : E) : ℝ :=
   if ‖x‖ ≤ r₀ then 1
   else if ‖x‖ < R then Real.log (R / ‖x‖) / Real.log (R / r₀)
   else 0
+
 /-- Unfolding identity for `MinimalSurface.logCutoff`. -/
 theorem logCutoff_def (r₀ R : ℝ) (x : E) :
     logCutoff r₀ R x =
       if ‖x‖ ≤ r₀ then 1
       else if ‖x‖ < R then Real.log (R / ‖x‖) / Real.log (R / r₀)
       else 0 := by rfl
+
 /-- On the inner closed ball `{‖x‖ ≤ r₀}`, `logCutoff r₀ R x = 1`. -/
 theorem logCutoff_of_norm_le {r₀ R : ℝ} {x : E} (hx : ‖x‖ ≤ r₀) : logCutoff r₀ R x = 1 := by
   rw [logCutoff_def, ite_eq_left hx]
+
 /-- At the origin `0 : E`, `logCutoff r₀ R 0 = 1` whenever `0 ≤ r₀`. -/
 theorem logCutoff_zero {r₀ R : ℝ} (hr₀ : 0 ≤ r₀) : logCutoff r₀ R (0 : E) = 1 :=
   logCutoff_of_norm_le (by simpa using hr₀)
+
 /-- `logCutoff` is radially symmetric (even under negation). -/
 @[simp, grind =] theorem logCutoff_neg (r₀ R : ℝ) (x : E) :
     logCutoff r₀ R (-x) = logCutoff r₀ R x := by simp only [logCutoff_def, norm_neg]
+
 /-- On the open radial shell `{x | r₀ < ‖x‖ ∧ ‖x‖ < R}`,
 `logCutoff r₀ R x = Real.log (R / ‖x‖) / Real.log (R / r₀)`. -/
 theorem logCutoff_of_lt_norm_lt {r₀ R : ℝ} {x : E} (h₁ : r₀ < ‖x‖) (h₂ : ‖x‖ < R) :
     logCutoff r₀ R x = Real.log (R / ‖x‖) / Real.log (R / r₀) := by
   rw [logCutoff_def, ite_eq_right (not_le.mpr h₁), ite_eq_left h₂]
+
 /-- On the canonical open annulus `Metric.ball 0 R \ Metric.closedBall 0 r₀`,
 `logCutoff r₀ R x = Real.log (R / ‖x‖) / Real.log (R / r₀)`. -/
 theorem logCutoff_of_mem_annulus {r₀ R : ℝ} {x : E}
@@ -465,6 +507,7 @@ theorem logCutoff_of_mem_annulus {r₀ R : ℝ} {x : E}
     logCutoff r₀ R x = Real.log (R / ‖x‖) / Real.log (R / r₀) := by
   rw [Set.mem_sdiff, mem_ball_zero_iff, mem_closedBall_zero_iff, not_le] at hx
   exact logCutoff_of_lt_norm_lt hx.2 hx.1
+
 /-- Outside the outer ball (`r₀ < R` and `R ≤ ‖x‖`), `logCutoff r₀ R x = 0`. -/
 theorem logCutoff_of_le_norm {r₀ R : ℝ} (hr : r₀ < R) {x : E} (hx : R ≤ ‖x‖) :
     logCutoff r₀ R x = 0 := by
@@ -502,12 +545,15 @@ theorem logCutoff_bounds {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) (x : 
   refine ⟨div_nonneg (Real.log_nonneg ((one_le_div (hr₀.trans_le hρ_ge)).mpr (min_le_right _ _)))
     hlog_pos.le, (div_le_one hlog_pos).mpr (Real.log_le_log (by positivity)
       (div_le_div_of_nonneg_left hR.le hr₀ hρ_ge))⟩
+
 /-- Pointwise nonnegativity `0 ≤ logCutoff r₀ R x` for `0 < r₀ < R`. -/
 theorem logCutoff_nonneg {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) (x : E) :
     0 ≤ logCutoff r₀ R x := (logCutoff_bounds hr₀ hr x).1
+
 /-- Pointwise upper bound `logCutoff r₀ R x ≤ 1` for `0 < r₀ < R`. -/
 theorem logCutoff_le_one {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) (x : E) :
     logCutoff r₀ R x ≤ 1 := (logCutoff_bounds hr₀ hr x).2
+
 /-- Radial antitonicity: for `0 < r₀ < R`, `‖x‖ ≤ ‖y‖` implies
 `logCutoff r₀ R y ≤ logCutoff r₀ R x`. -/
 theorem logCutoff_antitone_norm {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x y : E}
@@ -520,6 +566,7 @@ theorem logCutoff_antitone_norm {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R
   exact div_le_div_of_nonneg_right (Real.log_le_log (div_pos hR hρy_pos)
     (div_le_div_of_nonneg_left hR.le hρx_pos (min_le_min_right R (max_le_max_right r₀ hxy))))
     hlog_pos.le
+
 /-- Global continuity of `logCutoff r₀ R` on any real seminormed additive group for `0 < r₀ < R`. -/
 theorem continuous_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) :
     Continuous (logCutoff (E := E) r₀ R) := by
@@ -532,21 +579,25 @@ theorem continuous_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) :
     (hr₀.trans_le (le_min (le_max_right _ _) hr.le)).ne'
   exact ((continuous_const.div hρ_cont hρ_ne).log
     fun x ↦ div_ne_zero (hr₀.trans hr).ne' (hρ_ne x)).div_const _
+
 /-- For `r₀ < R`, the open support of `logCutoff r₀ R` is contained in `Metric.ball 0 R`. -/
 theorem support_logCutoff_subset_ball {r₀ R : ℝ} (hr : r₀ < R) :
     Function.support (logCutoff (E := E) r₀ R) ⊆ Metric.ball (0 : E) R := fun _ hx ↦ by
   rw [mem_ball_zero_iff]; by_contra h; exact hx (logCutoff_of_le_norm hr (not_lt.mp h))
+
 /-- For `r₀ < R`, the topological support of `logCutoff r₀ R` lies in `Metric.closedBall 0 R`. -/
 theorem tsupport_logCutoff_subset_closedBall {r₀ R : ℝ} (hr : r₀ < R) :
     tsupport (logCutoff (E := E) r₀ R) ⊆ Metric.closedBall (0 : E) R :=
   closure_minimal ((support_logCutoff_subset_ball hr).trans Metric.ball_subset_closedBall)
     Metric.isClosed_closedBall
+
 /-- In any proper seminormed additive group `E`, `logCutoff r₀ R` has compact support for
 `r₀ < R`. -/
 theorem hasCompactSupport_logCutoff [ProperSpace E] {r₀ R : ℝ} (hr : r₀ < R) :
     HasCompactSupport (logCutoff (E := E) r₀ R) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : E) R)
     ((support_logCutoff_subset_ball hr).trans Metric.ball_subset_closedBall)
+
 /-- Positive radial scaling invariance of `logCutoff` in any real seminormed space. -/
 theorem logCutoff_scale_invariant [NormedSpace ℝ E] {c : ℝ} (hc : 0 < c) (r₀ R : ℝ) (x : E) :
     logCutoff (c * r₀) (c * R) (c • x) = logCutoff r₀ R x := by
@@ -573,6 +624,7 @@ theorem contDiffOn_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {
     (contDiffOn_const.sub
       (contDiffOn_const.mul ((contDiff_norm_sq ℝ).contDiffOn.log hne))).div_const _
   exact hmodel.congr fun x hx ↦ logCutoff_eq_on_annulus hr₀ hr hx
+
 /-- Exact Fréchet derivative `HasFDerivAt` of `logCutoff r₀ R` at any point of
 `Metric.ball 0 R \ Metric.closedBall 0 r₀` in any real inner product space. -/
 theorem hasFDerivAt_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : E}
@@ -596,12 +648,14 @@ theorem hasFDerivAt_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) 
   simp only [smul_apply, sub_apply, zero_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul,
     Nat.cast_ofNat]
   field_simp [hsq_ne, hlog_ne]; ring
+
 /-- Exact Fréchet derivative `fderiv` of `logCutoff r₀ R` on
 `Metric.ball 0 R \ Metric.closedBall 0 r₀`. -/
 theorem fderiv_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : E}
     (hx : x ∈ Metric.ball (0 : E) R \ Metric.closedBall 0 r₀) :
     fderiv ℝ (logCutoff r₀ R) x = (-(1 / (‖x‖ ^ 2 * Real.log (R / r₀)))) • innerSL ℝ x :=
   (hasFDerivAt_logCutoff hr₀ hr hx).fderiv
+
 /-- Exact gradient vector `∇ (logCutoff r₀ R) x = -(‖x‖² log(R / r₀))⁻¹ • x` on
 `Metric.ball 0 R \ Metric.closedBall 0 r₀` in any real Hilbert space. -/
 theorem gradient_logCutoff [CompleteSpace E] {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : E}
@@ -610,6 +664,7 @@ theorem gradient_logCutoff [CompleteSpace E] {r₀ R : ℝ} (hr₀ : 0 < r₀) (
   refine ext_inner_right ℝ fun v ↦ ?_
   rw [inner_gradient_left, fderiv_logCutoff hr₀ hr hx, smul_apply, innerSL_apply_apply,
     real_inner_smul_left, smul_eq_mul]
+
 /-- Exact gradient norm `‖∇ (logCutoff r₀ R) x‖ = 1 / (‖x‖ log(R / r₀))` on
 `Metric.ball 0 R \ Metric.closedBall 0 r₀` in any real Hilbert space. -/
 theorem norm_gradient_logCutoff [CompleteSpace E] {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : E}
@@ -629,32 +684,38 @@ section LogCutoffPlanar
 theorem logCutoff_of_mem_planarAnnulus {r₀ R : ℝ} {x : ℝ²} (hx : x ∈ planarAnnulus r₀ R) :
     logCutoff r₀ R x = Real.log (R / ‖x‖) / Real.log (R / r₀) := by
   obtain ⟨h₁, h₂⟩ := mem_planarAnnulus_iff.mp hx; exact logCutoff_of_lt_norm_lt h₁ h₂
+
 /-- Smoothness (`ContDiffOn ℝ n`) of `logCutoff r₀ R` on `planarAnnulus r₀ R`. -/
 theorem contDiffOn_logCutoff_planarAnnulus {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R)
     {n : WithTop ℕ∞} : ContDiffOn ℝ n (logCutoff r₀ R) (planarAnnulus r₀ R) := by
   rw [planarAnnulus_eq_diff_closedBall]; exact contDiffOn_logCutoff hr₀ hr
+
 /-- Exact gradient vector of `logCutoff r₀ R` on `planarAnnulus r₀ R`. -/
 theorem gradient_logCutoff_planarAnnulus {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : ℝ²}
     (hx : x ∈ planarAnnulus r₀ R) :
     gradient (logCutoff r₀ R) x = (-(1 / (‖x‖ ^ 2 * Real.log (R / r₀)))) • x := by
   rw [planarAnnulus_eq_diff_closedBall] at hx; exact gradient_logCutoff hr₀ hr hx
+
 /-- Exact gradient norm of `logCutoff r₀ R` on `planarAnnulus r₀ R`. -/
 theorem norm_gradient_logCutoff_planarAnnulus {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : ℝ²}
     (hx : x ∈ planarAnnulus r₀ R) :
     ‖gradient (logCutoff r₀ R) x‖ = 1 / (‖x‖ * Real.log (R / r₀)) := by
   rw [planarAnnulus_eq_diff_closedBall] at hx; exact norm_gradient_logCutoff hr₀ hr hx
+
 /-- First planar partial derivative `∂_x (logCutoff r₀ R)` on `planarAnnulus r₀ R`. -/
 theorem partialX_logCutoff_planarAnnulus {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : ℝ²}
     (hx : x ∈ planarAnnulus r₀ R) :
     partialX (logCutoff r₀ R) x = -(x 0) / (‖x‖ ^ 2 * Real.log (R / r₀)) := by
   rw [partialX_eq_gradient, gradient_logCutoff_planarAnnulus hr₀ hr hx, PiLp.smul_apply,
     smul_eq_mul]; ring
+
 /-- Second planar partial derivative `∂_y (logCutoff r₀ R)` on `planarAnnulus r₀ R`. -/
 theorem partialY_logCutoff_planarAnnulus {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : ℝ²}
     (hx : x ∈ planarAnnulus r₀ R) :
     partialY (logCutoff r₀ R) x = -(x 1) / (‖x‖ ^ 2 * Real.log (R / r₀)) := by
   rw [partialY_eq_gradient, gradient_logCutoff_planarAnnulus hr₀ hr hx, PiLp.smul_apply,
     smul_eq_mul]; ring
+
 /-- Squared partial-derivative norm `graphGradSq (logCutoff r₀ R) x = 1 / (‖x‖ log(R / r₀))²`
 on `planarAnnulus r₀ R`. -/
 theorem graphGradSq_logCutoff {r₀ R : ℝ} (hr₀ : 0 < r₀) (hr : r₀ < R) {x : ℝ²}
@@ -677,6 +738,7 @@ theorem witness_logCutoff_values :
   rw [logCutoff_of_lt_norm_lt (by rw [hnorm]; norm_num) (by rw [hnorm]; norm_num), hnorm,
     show (4 : ℝ) / 2 = 2 by norm_num, show (4 : ℝ) / 1 = 2 ^ 2 by norm_num, Real.log_pow]
   push_cast; field_simp [(Real.log_pos one_lt_two).ne']
+
 /-- Concrete annular gradient witness for `logCutoff 1 4` at `2 • e₀ ∈ planarAnnulus 1 4`:
 exact nonzero gradient norm `1 / (2 log 4) > 0`. -/
 theorem witness_logCutoff_gradient :

@@ -153,7 +153,9 @@ def id : GeometricMorphism ℰ ℰ where
 instance instInhabited : Inhabited (GeometricMorphism ℰ ℰ) := ⟨GeometricMorphism.id ℰ⟩
 
 @[simp] theorem id_inverseImage : (GeometricMorphism.id ℰ).inverseImage = 𝟭 ℰ := rfl
+
 @[simp] theorem id_directImage : (GeometricMorphism.id ℰ).directImage = 𝟭 ℰ := rfl
+
 @[simp] theorem id_adj : (GeometricMorphism.id ℰ).adj = Adjunction.id := rfl
 
 end Id

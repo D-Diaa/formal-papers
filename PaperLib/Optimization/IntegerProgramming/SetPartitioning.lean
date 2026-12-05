@@ -205,9 +205,13 @@ theorem mem_extremePoints_inter_intPoints_setPartitioning_iff {m n : Type*} [Fin
 section TrubinHelpers
 
 private def spZ {n : Type*} (u v : n → ℝ) : Set n := {j | u j = 0 ∧ v j = 0}
+
 private def spO {n : Type*} (u v : n → ℝ) : Set n := {j | u j = 1 ∧ v j = 1}
+
 private def spJ₁ {n : Type*} (u v : n → ℝ) : Set n := {j | u j = 1 ∧ v j = 0}
+
 private def spJ₂ {n : Type*} (u v : n → ℝ) : Set n := {j | u j = 0 ∧ v j = 1}
+
 private def spD {n : Type*} (u v : n → ℝ) : Set n := {j | j ∈ spJ₁ u v ∨ j ∈ spJ₂ u v}
 
 private def spFace {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (u v : n → ℝ) : Set (n → ℝ) :=

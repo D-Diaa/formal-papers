@@ -51,6 +51,7 @@ private lemma continuous_of_cylinder_eq {f : (ℕ → ℕ) → ℕ → ℕ} (bou
   filter_upwards [(PiNat.isOpen_cylinder _ u (bound m)).mem_nhds
     (PiNat.self_mem_cylinder u (bound m))] with v hv
   exact hf u v m (PiNat.mem_cylinder_iff_eq.mp hv)
+
 /-- Canonical total representation of Sierpiński space `Prop`: `p : ℕ → ℕ` names `True` iff
 `∃ n, p n ≠ 0` and `False` iff `∀ n, p n = 0`. -/
 def sierpinskiRep : Representation Prop where
@@ -60,27 +61,36 @@ def sierpinskiRep : Representation Prop where
     · exact ⟨fun _ ↦ 1, Part.mem_some_iff.mpr (propext ⟨fun _ ↦ ⟨0, one_ne_zero⟩, fun _ ↦ hP⟩)⟩
     · exact ⟨fun _ ↦ 0, Part.mem_some_iff.mpr
         (propext ⟨fun h ↦ (hP h).elim, fun ⟨_, hn⟩ ↦ (hn rfl).elim⟩)⟩
+
 /-- Evaluating `sierpinskiRep` at `p` yields `Part.some (∃ n, p n ≠ 0)`. -/
 theorem sierpinskiRep_apply_def (p : ℕ → ℕ) : sierpinskiRep p = Part.some (∃ n, p n ≠ 0) := by rfl
+
 @[simp, grind =] theorem sierpinskiRep_dom : sierpinskiRep.dom = Set.univ := by rfl
+
 @[simp, grind =] theorem isName_sierpinskiRep_iff {p : ℕ → ℕ} {P : Prop} :
     sierpinskiRep.IsName p P ↔ (P ↔ ∃ n : ℕ, p n ≠ 0) := by
   rw [sierpinskiRep.isName_iff_mem, sierpinskiRep_apply_def, Part.mem_some_iff, eq_iff_iff]
+
 @[simp, grind =] theorem mem_sierpinskiRep_iff {p : ℕ → ℕ} {P : Prop} :
     P ∈ sierpinskiRep p ↔ (P ↔ ∃ n : ℕ, p n ≠ 0) :=
   (sierpinskiRep.isName_iff_mem).symm.trans isName_sierpinskiRep_iff
+
 @[grind =] theorem isName_sierpinskiRep_true_iff {p : ℕ → ℕ} :
     sierpinskiRep.IsName p True ↔ ∃ n : ℕ, p n ≠ 0 := by simp
+
 @[grind =] theorem isName_sierpinskiRep_false_iff {p : ℕ → ℕ} :
     sierpinskiRep.IsName p False ↔ ∀ n : ℕ, p n = 0 := by simp
+
 @[grind =] theorem mem_sierpinskiRep_true_iff {p : ℕ → ℕ} :
     True ∈ sierpinskiRep p ↔ ∃ n : ℕ, p n ≠ 0 := by simp
+
 @[grind =] theorem mem_sierpinskiRep_false_iff {p : ℕ → ℕ} :
     False ∈ sierpinskiRep p ↔ ∀ n : ℕ, p n = 0 := by simp
 
 private lemma restrictDom_sierpinskiRep (u : sierpinskiRep.dom) :
     sierpinskiRep.restrictDom u = (∃ n : ℕ, u.1 n ≠ 0) :=
   propext (isName_sierpinskiRep_iff.mp (sierpinskiRep.isName_restrictDom u))
+
 /-- `sierpinskiRep` is continuous with respect to `sierpinskiSpace` on `Prop`. -/
 theorem isContinuous_sierpinskiRep : sierpinskiRep.IsContinuous := by
   rw [sierpinskiRep.isContinuous_iff, (funext restrictDom_sierpinskiRep :
@@ -89,6 +99,7 @@ theorem isContinuous_sierpinskiRep : sierpinskiRep.IsContinuous := by
   exact (show {p : ℕ → ℕ | ∃ n : ℕ, p n ≠ 0} =
       ⋃ n : ℕ, (fun p : ℕ → ℕ ↦ p n) ⁻¹' ({0}ᶜ : Set ℕ) by ext p; simp) ▸
     isOpen_iUnion fun n ↦ (isOpen_discrete ({0}ᶜ : Set ℕ)).preimage (continuous_apply n)
+
 /-- The coinduced final topology of `sierpinskiRep` equals `sierpinskiSpace`. -/
 theorem finalTopology_sierpinskiRep : sierpinskiRep.finalTopology = sierpinskiSpace := by
   ext U; rw [sierpinskiRep.isOpen_finalTopology_iff]
@@ -111,6 +122,7 @@ theorem finalTopology_sierpinskiRep : sierpinskiRep.finalTopology = sierpinskiSp
     · exact (eq_empty_of_forall_notMem fun P hPU ↦ by
         by_cases hP : P <;> [exact hT (eq_true hP ▸ hPU); exact hF (eq_false hP ▸ hPU)]) ▸
         isOpen_empty
+
 /-- `sierpinskiRep` is admissible for Sierpiński space `Prop`. -/
 theorem isAdmissibleFor_sierpinskiRep : sierpinskiRep.IsAdmissibleFor := by
   refine (Representation.isAdmissibleFor_iff sierpinskiRep).mpr
@@ -129,23 +141,29 @@ theorem isAdmissibleFor_sierpinskiRep : sierpinskiRep.IsAdmissibleFor := by
   by_cases hsub : PiNat.cylinder u k ⊆ W
   · exact hsub (PiNat.self_mem_cylinder u k)
   · simp [F, hsub] at hk
+
 /-- `sierpinskiRep` is an admissible representation with respect to its final topology. -/
 theorem isAdmissibleRep_sierpinskiRep : sierpinskiRep.IsAdmissibleRep :=
   (Representation.isAdmissibleRep_iff sierpinskiRep).mpr
     (finalTopology_sierpinskiRep ▸ isAdmissibleFor_sierpinskiRep)
+
 /-- `True` is a computable point of `sierpinskiRep`. -/
 theorem isComputablePoint_sierpinskiRep_true : sierpinskiRep.IsComputablePoint True :=
   Representation.isComputablePoint_iff.mpr ⟨fun _ ↦ 1, Computable.const 1, by simp⟩
+
 /-- `False` is a computable point of `sierpinskiRep`. -/
 theorem isComputablePoint_sierpinskiRep_false : sierpinskiRep.IsComputablePoint False :=
   Representation.isComputablePoint_iff.mpr ⟨fun _ ↦ 0, Computable.const 0, by simp⟩
+
 /-- Every point of `Prop` is computable with respect to `sierpinskiRep`. -/
 theorem isComputablePoint_sierpinskiRep (P : Prop) : sierpinskiRep.IsComputablePoint P := by
   by_cases hP : P <;> [exact (eq_true hP).symm ▸ isComputablePoint_sierpinskiRep_true;
     exact (eq_false hP).symm ▸ isComputablePoint_sierpinskiRep_false]
+
 /-- Characterization of computable points of `sierpinskiRep` via computable witness streams. -/
 theorem isComputablePoint_sierpinskiRep_iff {P : Prop} : sierpinskiRep.IsComputablePoint P ↔
     ∃ p : ℕ → ℕ, Computable p ∧ (P ↔ ∃ n : ℕ, p n ≠ 0) := by simp
+
 /-- A predicate `Q : ℕ → Prop` is `(natRep, sierpinskiRep)`-computable iff `REPred Q`. -/
 theorem isComputableMap_natRep_sierpinskiRep_iff {Q : ℕ → Prop} :
     IsComputableMap Representation.natRep sierpinskiRep ((Q : ℕ → Prop) : ℕ →. Prop) ↔
@@ -172,16 +190,21 @@ namespace TopologicalSpace
 /-- Basic Scott-open cylinder `{S | ↑F ⊆ ofScott S}` on `Topology.WithScott (Set ℕ)`. -/
 def scottFinsetCylinder (F : Finset ℕ) : Set (WithScott (Set ℕ)) :=
   {S | (F : Set ℕ) ⊆ WithScott.ofScott S}
+
 /-- Definitional unfolding of `TopologicalSpace.scottFinsetCylinder`. -/
 theorem scottFinsetCylinder_def (F : Finset ℕ) :
     scottFinsetCylinder F = {S | (F : Set ℕ) ⊆ WithScott.ofScott S} := by rfl
+
 @[simp, grind =] theorem mem_scottFinsetCylinder {F : Finset ℕ} {S : WithScott (Set ℕ)} :
     S ∈ scottFinsetCylinder F ↔ (F : Set ℕ) ⊆ WithScott.ofScott S := Iff.rfl
+
 @[simp, grind =] theorem scottFinsetCylinder_empty :
     scottFinsetCylinder ∅ = (Set.univ : Set (WithScott (Set ℕ))) := by ext S; simp
+
 @[simp, grind =] theorem scottFinsetCylinder_union (F₁ F₂ : Finset ℕ) :
     scottFinsetCylinder (F₁ ∪ F₂) = scottFinsetCylinder F₁ ∩ scottFinsetCylinder F₂ := by
   ext S; simp [Finset.coe_union, union_subset_iff]
+
 private lemma isOpen_mem_ofScott (a : ℕ) :
     IsOpen {S : WithScott (Set ℕ) | a ∈ WithScott.ofScott S} := by
   rw [IsScott.isOpen_iff_isUpperSet_and_dirSupInaccOn (D := Set.univ), dirSupInaccOn_univ]
@@ -228,17 +251,22 @@ def withScottSetNatHomeomorphSierpinskiCube : WithScott (Set ℕ) ≃ₜ (ℕ �
     exact (show (fun z : ℕ → Prop ↦ WithScott.toScott {n : ℕ | z n}) ⁻¹'
         scottFinsetCylinder F = sierpinskiCylinder F by
       ext z; simp [sierpinskiCylinder_def, subset_def]) ▸ isOpen_sierpinskiCylinder F
+
 @[simp, grind =] theorem withScottSetNatHomeomorphSierpinskiCube_apply
     (S : WithScott (Set ℕ)) (n : ℕ) :
     withScottSetNatHomeomorphSierpinskiCube S n ↔ n ∈ WithScott.ofScott S := Iff.rfl
+
 @[simp, grind =] theorem withScottSetNatHomeomorphSierpinskiCube_symm_apply (z : ℕ → Prop) :
     withScottSetNatHomeomorphSierpinskiCube.symm z = WithScott.toScott {n : ℕ | z n} := by rfl
+
 /-- `Topology.WithScott (Set ℕ)` is a quasi-Polish space. -/
 instance instIsQuasiPolishSpaceWithScottSetNat : IsQuasiPolishSpace (WithScott (Set ℕ)) :=
   IsQuasiPolishSpace.of_isEmbedding withScottSetNatHomeomorphSierpinskiCube.isEmbedding (by
     rw [withScottSetNatHomeomorphSierpinskiCube.surjective.range_eq]; exact isOpen_univ.isPi0Two)
+
 /-- `Topology.WithScott (Set ℕ)` is a $T_0$ topological space. -/
 theorem t0Space_withScott_set_nat : T0Space (WithScott (Set ℕ)) := inferInstance
+
 /-- `Topology.WithScott (Set ℕ)` is second-countable. -/
 theorem secondCountableTopology_withScott_set_nat :
     SecondCountableTopology (WithScott (Set ℕ)) := inferInstance
@@ -260,6 +288,7 @@ private def scottSetProdNatOrderIso : Set (ℕ × ℕ) ≃o Set ℕ where
   map_rel_iff' := @fun _ _ ↦ ⟨fun h q hq ↦ (by
     simpa [Nat.unpair_pair] using @h (Nat.pair q.1 q.2) (by simpa [Nat.unpair_pair] using hq)),
     fun h _ hk ↦ h hk⟩
+
 /-- Homeomorphism `Topology.WithScott (Set (ℕ × ℕ)) ≃ₜ Topology.WithScott (Set ℕ)` induced by
 Cantor pairing `Nat.pair` / `Nat.unpair`. -/
 def scottSetProdNatHomeomorph : WithScott (Set (ℕ × ℕ)) ≃ₜ WithScott (Set ℕ) where
@@ -269,20 +298,25 @@ def scottSetProdNatHomeomorph : WithScott (Set (ℕ × ℕ)) ≃ₜ WithScott (S
   right_inv S := WithScott.ofScott_inj.mp (by ext k; simp [Nat.pair_unpair])
   continuous_toFun := continuous_withScott_of_orderIso scottSetProdNatOrderIso
   continuous_invFun := continuous_withScott_of_orderIso scottSetProdNatOrderIso.symm
+
 @[simp, grind =] theorem scottSetProdNatHomeomorph_apply (R : WithScott (Set (ℕ × ℕ))) :
     scottSetProdNatHomeomorph R =
       WithScott.toScott {k : ℕ | Nat.unpair k ∈ WithScott.ofScott R} := by rfl
+
 @[simp, grind =] theorem scottSetProdNatHomeomorph_symm_apply (S : WithScott (Set ℕ)) :
     scottSetProdNatHomeomorph.symm S =
       WithScott.toScott {q : ℕ × ℕ | Nat.pair q.1 q.2 ∈ WithScott.ofScott S} := by rfl
+
 @[grind =] theorem mem_ofScott_scottSetProdNatHomeomorph_iff {R : WithScott (Set (ℕ × ℕ))}
     {k : ℕ} :
     k ∈ WithScott.ofScott (scottSetProdNatHomeomorph R) ↔ Nat.unpair k ∈ WithScott.ofScott R :=
   Iff.rfl
+
 @[grind =] theorem mem_ofScott_scottSetProdNatHomeomorph_symm_iff
     {S : WithScott (Set ℕ)} {q : ℕ × ℕ} :
     q ∈ WithScott.ofScott (scottSetProdNatHomeomorph.symm S) ↔
       Nat.pair q.1 q.2 ∈ WithScott.ofScott S := Iff.rfl
+
 /-- `Topology.WithScott (Set (ℕ × ℕ))` is a quasi-Polish space. -/
 instance instIsQuasiPolishSpaceWithScottSetProdNat : IsQuasiPolishSpace (WithScott (Set (ℕ × ℕ))) :=
   IsQuasiPolishSpace.of_isEmbedding scottSetProdNatHomeomorph.isEmbedding
@@ -311,14 +345,18 @@ def scottSetNatRep : Representation (WithScott (Set ℕ)) where
 /-- Evaluating `scottSetNatRep` at `p` decodes `{a : ℕ | ∃ n, p n = a + 1}`. -/
 theorem scottSetNatRep_apply_def (p : ℕ → ℕ) :
     scottSetNatRep p = Part.some (WithScott.toScott {a : ℕ | ∃ n : ℕ, p n = a + 1}) := by rfl
+
 /-- Every element of `Topology.WithScott (Set ℕ)` admits a `scottSetNatRep`-name. -/
 theorem surjective_scottSetNatRep (S : WithScott (Set ℕ)) :
     ∃ p : ℕ → ℕ, S ∈ scottSetNatRep p := scottSetNatRep.surjective S
+
 @[simp, grind =] theorem scottSetNatRep_dom : scottSetNatRep.dom = Set.univ := by rfl
+
 @[simp, grind =] theorem isName_scottSetNatRep_iff {p : ℕ → ℕ} {S : WithScott (Set ℕ)} :
     scottSetNatRep.IsName p S ↔ WithScott.ofScott S = {a : ℕ | ∃ n : ℕ, p n = a + 1} := by
   rw [scottSetNatRep.isName_iff_mem, scottSetNatRep_apply_def, Part.mem_some_iff,
     ← WithScott.ofScott_inj, WithScott.ofScott_toScott]
+
 @[simp, grind =] theorem mem_scottSetNatRep_iff {p : ℕ → ℕ} {S : WithScott (Set ℕ)} :
     S ∈ scottSetNatRep p ↔ WithScott.ofScott S = {a : ℕ | ∃ n : ℕ, p n = a + 1} :=
   (scottSetNatRep.isName_iff_mem).symm.trans isName_scottSetNatRep_iff
@@ -370,6 +408,7 @@ theorem finalTopology_scottSetNatRep :
   have hrU : scottSetNatRep.restrictDom ⟨r, trivial⟩ ∈ U :=
     (Set.ext_iff.mp hVpre ⟨r, trivial⟩).mp (hN fun k hk ↦ by simp [r, hk])
   rwa [Representation.restrictDom_apply, hr_name.eval_eq trivial] at hrU
+
 /-- `scottSetNatRep` is admissible for `Topology.WithScott (Set ℕ)`. -/
 theorem isAdmissibleFor_scottSetNatRep : scottSetNatRep.IsAdmissibleFor := by
   refine (Representation.isAdmissibleFor_iff scottSetNatRep).mpr
@@ -392,10 +431,12 @@ theorem isAdmissibleFor_scottSetNatRep : scottSetNatRep.IsAdmissibleFor := by
   · simp only [F, hsub, ↓reduceIte, Nat.add_right_cancel_iff] at hm
     exact hm ▸ hsub (PiNat.self_mem_cylinder u (Nat.unpair m).2)
   · simp [F, hsub] at hm
+
 /-- `scottSetNatRep` is an admissible representation with respect to its final topology. -/
 theorem isAdmissibleRep_scottSetNatRep : scottSetNatRep.IsAdmissibleRep :=
   (Representation.isAdmissibleRep_iff scottSetNatRep).mpr
     (finalTopology_scottSetNatRep ▸ isAdmissibleFor_scottSetNatRep)
+
 /-- Exact computable-point characterization for `scottSetNatRep`: `S` is `scottSetNatRep`-computable
 iff membership in `Topology.WithScott.ofScott S` is computably enumerable (`REPred`). -/
 theorem isComputablePoint_scottSetNatRep_iff {S : WithScott (Set ℕ)} :
@@ -422,23 +463,29 @@ def scottSetProdNatRep : Representation (WithScott (Set (ℕ × ℕ))) where
     have hp' := mem_scottSetNatRep_iff.mp hp
     rw [scottSetProdNatHomeomorph_apply, WithScott.ofScott_toScott] at hp'
     ext ⟨a, b⟩; simpa [Nat.unpair_pair] using Set.ext_iff.mp hp' (Nat.pair a b)
+
 /-- Evaluating `scottSetProdNatRep` at `p` decodes
 `{q : ℕ × ℕ | ∃ n, p n = Nat.pair q.1 q.2 + 1}`. -/
 theorem scottSetProdNatRep_apply_def (p : ℕ → ℕ) : scottSetProdNatRep p =
     Part.some (WithScott.toScott {q : ℕ × ℕ | ∃ n : ℕ, p n = Nat.pair q.1 q.2 + 1}) := by rfl
+
 /-- Every element of `Topology.WithScott (Set (ℕ × ℕ))` admits a `scottSetProdNatRep`-name. -/
 theorem surjective_scottSetProdNatRep (R : WithScott (Set (ℕ × ℕ))) :
     ∃ p : ℕ → ℕ, R ∈ scottSetProdNatRep p := scottSetProdNatRep.surjective R
+
 @[simp, grind =] theorem scottSetProdNatRep_dom : scottSetProdNatRep.dom = Set.univ := by rfl
+
 @[simp, grind =] theorem isName_scottSetProdNatRep_iff {p : ℕ → ℕ}
     {R : WithScott (Set (ℕ × ℕ))} : scottSetProdNatRep.IsName p R ↔
       WithScott.ofScott R = {q : ℕ × ℕ | ∃ n : ℕ, p n = Nat.pair q.1 q.2 + 1} := by
   rw [scottSetProdNatRep.isName_iff_mem, scottSetProdNatRep_apply_def, Part.mem_some_iff,
     ← WithScott.ofScott_inj, WithScott.ofScott_toScott]
+
 @[simp, grind =] theorem mem_scottSetProdNatRep_iff {p : ℕ → ℕ}
     {R : WithScott (Set (ℕ × ℕ))} : R ∈ scottSetProdNatRep p ↔
       WithScott.ofScott R = {q : ℕ × ℕ | ∃ n : ℕ, p n = Nat.pair q.1 q.2 + 1} :=
   (scottSetProdNatRep.isName_iff_mem).symm.trans isName_scottSetProdNatRep_iff
+
 /-- A stream `p` names `R` under `scottSetProdNatRep` iff `p` names
 `scottSetProdNatHomeomorph R` under `scottSetNatRep`. -/
 theorem isName_scottSetProdNatRep_iff_scottSetNatRep {p : ℕ → ℕ}
@@ -448,12 +495,14 @@ theorem isName_scottSetProdNatRep_iff_scottSetNatRep {p : ℕ → ℕ}
     WithScott.ofScott_toScott]
   exact ⟨fun h ↦ Set.ext fun k ↦ by simpa [Nat.pair_unpair] using Set.ext_iff.mp h (Nat.unpair k),
     fun h ↦ Set.ext fun ⟨a, b⟩ ↦ by simpa [Nat.unpair_pair] using Set.ext_iff.mp h (Nat.pair a b)⟩
+
 private lemma restrictDom_scottSetProdNatRep :
     scottSetProdNatRep.restrictDom = fun u : scottSetProdNatRep.dom ↦
       scottSetProdNatHomeomorph.symm (scottSetNatRep.restrictDom ⟨u.1, trivial⟩) := funext fun u ↦
   (congrArg scottSetProdNatHomeomorph.symm ((isName_scottSetProdNatRep_iff_scottSetNatRep.mp
     (scottSetProdNatRep.isName_restrictDom u)).eval_eq trivial)).trans
     (scottSetProdNatHomeomorph.symm_apply_apply _)
+
 /-- `scottSetProdNatHomeomorph` is `(scottSetProdNatRep, scottSetNatRep)`-computable. -/
 theorem isComputableMap_scottSetProdNatHomeomorph :
     IsComputableMap scottSetProdNatRep scottSetNatRep
@@ -463,6 +512,7 @@ theorem isComputableMap_scottSetProdNatHomeomorph :
     isRealizer_lift_iff.mpr fun p _ hRp ↦ ⟨p, Part.mem_some p, (scottSetNatRep.isName_iff_mem).mp
       (isName_scottSetProdNatRep_iff_scottSetNatRep.mp
         ((scottSetProdNatRep.isName_iff_mem).mpr hRp))⟩⟩
+
 /-- `scottSetProdNatHomeomorph.symm` is `(scottSetNatRep, scottSetProdNatRep)`-computable. -/
 theorem isComputableMap_scottSetProdNatHomeomorph_symm :
     IsComputableMap scottSetNatRep scottSetProdNatRep
@@ -473,11 +523,13 @@ theorem isComputableMap_scottSetProdNatHomeomorph_symm :
   refine (scottSetProdNatRep.isName_iff_mem).mp
     (isName_scottSetProdNatRep_iff_scottSetNatRep.mpr ?_)
   rw [scottSetProdNatHomeomorph.apply_symm_apply]; exact (scottSetNatRep.isName_iff_mem).mpr hSp
+
 /-- `scottSetProdNatRep` is continuous into `Topology.WithScott (Set (ℕ × ℕ))`. -/
 theorem isContinuous_scottSetProdNatRep : scottSetProdNatRep.IsContinuous := by
   rw [scottSetProdNatRep.isContinuous_iff, restrictDom_scottSetProdNatRep]
   exact scottSetProdNatHomeomorph.symm.continuous.comp
     (isContinuous_scottSetNatRep.comp (continuous_subtype_val.subtype_mk fun _ ↦ trivial))
+
 /-- Final topology of `scottSetProdNatRep` equals the Scott topology on `Set (ℕ × ℕ)`. -/
 theorem finalTopology_scottSetProdNatRep : scottSetProdNatRep.finalTopology =
     (inferInstance : TopologicalSpace (WithScott (Set (ℕ × ℕ)))) := by
@@ -493,6 +545,7 @@ theorem finalTopology_scottSetProdNatRep : scottSetProdNatRep.finalTopology =
   rw [finalTopology_scottSetNatRep] at hopen_nat
   exact (show U = scottSetProdNatHomeomorph ⁻¹' (scottSetProdNatHomeomorph.symm ⁻¹' U) by
     ext R; simp) ▸ hopen_nat.preimage scottSetProdNatHomeomorph.continuous
+
 /-- `scottSetProdNatRep` is admissible for `Topology.WithScott (Set (ℕ × ℕ))`. -/
 theorem isAdmissibleFor_scottSetProdNatRep : scottSetProdNatRep.IsAdmissibleFor := by
   refine (Representation.isAdmissibleFor_iff scottSetProdNatRep).mpr
@@ -510,10 +563,12 @@ theorem isAdmissibleFor_scottSetProdNatRep : scottSetProdNatRep.IsAdmissibleFor 
     isName_scottSetProdNatRep_iff_scottSetNatRep.mpr (hFname u (scottSetProdNatHomeomorph R)
       ((Representation.isName_ofDom_iff _ _ _).mpr ⟨hu.mem_dom, congrArg
         scottSetProdNatHomeomorph (hu.eval_eq hu.mem_dom)⟩))⟩
+
 /-- `scottSetProdNatRep` is an admissible representation with respect to its final topology. -/
 theorem isAdmissibleRep_scottSetProdNatRep : scottSetProdNatRep.IsAdmissibleRep :=
   (Representation.isAdmissibleRep_iff scottSetProdNatRep).mpr
     (finalTopology_scottSetProdNatRep ▸ isAdmissibleFor_scottSetProdNatRep)
+
 /-- Exact computable-point characterization for `scottSetProdNatRep`: `R` is
 `scottSetProdNatRep`-computable iff `(· ∈ Topology.WithScott.ofScott R)` is `REPred`. -/
 theorem isComputablePoint_scottSetProdNatRep_iff {R : WithScott (Set (ℕ × ℕ))} :
@@ -556,17 +611,22 @@ private lemma isType2Computable_binary_lookup {idx₁ idx₂ : ℕ → ℕ} {com
     simp only [step, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hn
     obtain ⟨_, hx, _, hy, hqk⟩ := hn; obtain ⟨_, rfl⟩ := List.getElem?_eq_some_iff.mp hx
     obtain ⟨_, rfl⟩ := List.getElem?_eq_some_iff.mp hy; simpa using hqk.symm
+
 private lemma mem_interleave_positive_iff (w : ℕ → ℕ) (a : ℕ) :
     (∃ n, w (2 * n) = a) ∨ (∃ n, w (2 * n + 1) = a) ↔ ∃ m, w m = a := by
   refine ⟨fun h ↦ h.elim (fun ⟨n, hn⟩ ↦ ⟨2 * n, hn⟩) (fun ⟨n, hn⟩ ↦ ⟨2 * n + 1, hn⟩),
     fun ⟨m, hm⟩ ↦ ?_⟩
   rcases Nat.even_or_odd' m with ⟨n, rfl | rfl⟩ <;> [exact Or.inl ⟨n, hm⟩; exact Or.inr ⟨n, hm⟩]
+
 private lemma computable_two_mul : Computable fun k : ℕ ↦ 2 * k :=
   Primrec.nat_mul.to_comp.comp (Computable.const 2) Computable.id
+
 private lemma primrec_unpair_pred_fst : Primrec fun p : ℕ × ℕ ↦ Nat.unpair (p.1 - 1) :=
   Primrec.unpair.comp (Primrec.nat_sub.comp Primrec.fst (Primrec.const 1))
+
 private lemma primrec_unpair_pred_snd : Primrec fun p : ℕ × ℕ ↦ Nat.unpair (p.2 - 1) :=
   Primrec.unpair.comp (Primrec.nat_sub.comp Primrec.snd (Primrec.const 1))
+
 /-- Set membership `(S, a) ↦ (a ∈ ofScott S)` is computable via `scottSetNatRep.prod natRep`. -/
 theorem isComputableMap_mem_scottSetNat :
     IsComputableMap (scottSetNatRep.prod Representation.natRep) sierpinskiRep
@@ -579,6 +639,7 @@ theorem isComputableMap_mem_scottSetNat :
   obtain ⟨hS, ha⟩ := Representation.mem_prod_iff.mp hw
   rw [mem_sierpinskiRep_iff, mem_scottSetNatRep_iff.mp hS, Representation.mem_natRep_iff.mp ha]
   simp [comb]
+
 /-- Binary union `(S, T) ↦ S ∪ T` on `WithScott (Set ℕ)` is `scottSetNatRep`-computable. -/
 theorem isComputableMap_union_scottSetNat :
     IsComputableMap (scottSetNatRep.prod scottSetNatRep) scottSetNatRep
@@ -590,6 +651,7 @@ theorem isComputableMap_union_scottSetNat :
   rw [mem_scottSetNatRep_iff, WithScott.ofScott_toScott,
     mem_scottSetNatRep_iff.mp hS, mem_scottSetNatRep_iff.mp hT]
   ext a; simpa [evenSubseq_apply, oddSubseq_apply] using mem_interleave_positive_iff w (a + 1)
+
 /-- Binary union `(R₁, R₂) ↦ R₁ ∪ R₂` on `Topology.WithScott (Set (ℕ × ℕ))` is computable on
 `scottSetProdNatRep.prod scottSetProdNatRep → scottSetProdNatRep`. -/
 theorem isComputableMap_union_scottSetProdNat :
@@ -604,6 +666,7 @@ theorem isComputableMap_union_scottSetProdNat :
     mem_scottSetProdNatRep_iff.mp h₁, mem_scottSetProdNatRep_iff.mp h₂]
   ext q; simpa [evenSubseq_apply, oddSubseq_apply] using
     mem_interleave_positive_iff w (Nat.pair q.1 q.2 + 1)
+
 /-- Relational composition `(G', G) ↦ {(a, c) | ∃ b, (a, b) ∈ G ∧ (b, c) ∈ G'}` is computable on
 `scottSetProdNatRep.prod scottSetProdNatRep → scottSetProdNatRep`. -/
 theorem isComputableMap_relComp_scottSetProdNat :
@@ -638,6 +701,7 @@ theorem isComputableMap_relComp_scottSetProdNat :
   exact ⟨(Nat.unpair (w (2 * (Nat.unpair k).2 + 1) - 1)).2,
     ⟨(Nat.unpair k).2, by rw [← (Prod.mk.inj hpair).1, Nat.pair_unpair]; omega⟩,
     ⟨(Nat.unpair k).1, by rw [hcnd.2.2, ← (Prod.mk.inj hpair).2, Nat.pair_unpair]; omega⟩⟩
+
 /-- Fiber slicing `(R, n) ↦ {m | (n, m) ∈ R}` is computable from `scottSetProdNatRep.prod natRep`
 to `scottSetNatRep`. -/
 theorem isComputableMap_slice_scottSetProdNat :
@@ -664,25 +728,30 @@ theorem isComputableMap_slice_scottSetProdNat :
 theorem isComputablePoint_scottSetNatRep_empty :
     scottSetNatRep.IsComputablePoint (WithScott.toScott (∅ : Set ℕ)) :=
   isComputablePoint_scottSetNatRep_iff.mpr PaperLib.REPred.empty
+
 /-- `Nat.Partrec.diagonalHaltingSet` is a computable point of `scottSetNatRep`. -/
 theorem isComputablePoint_scottSetNatRep_diagonalHaltingSet :
     scottSetNatRep.IsComputablePoint (WithScott.toScott Nat.Partrec.diagonalHaltingSet) :=
   isComputablePoint_scottSetNatRep_iff.mpr PaperLib.Nat.Partrec.rePred_mem_diagonalHaltingSet
+
 /-- `Nat.Partrec.diagonalHaltingSetᶜ` is not a computable point of `scottSetNatRep`. -/
 theorem not_isComputablePoint_scottSetNatRep_compl_diagonalHaltingSet :
     ¬ scottSetNatRep.IsComputablePoint (WithScott.toScott Nat.Partrec.diagonalHaltingSetᶜ) :=
   fun h ↦ PaperLib.Nat.Partrec.not_rePred_compl_diagonalHaltingSet
     (isComputablePoint_scottSetNatRep_iff.mp h)
+
 /-- Non-membership in `diagonalHaltingSet` is not `(natRep, sierpinskiRep)`-computable. -/
 theorem not_isComputableMap_natRep_sierpinskiRep_compl_diagonalHaltingSet :
     ¬ IsComputableMap Representation.natRep sierpinskiRep
         ((fun k : ℕ ↦ k ∈ Nat.Partrec.diagonalHaltingSetᶜ) : ℕ →. Prop) :=
   fun h ↦ PaperLib.Nat.Partrec.not_rePred_compl_diagonalHaltingSet
     (isComputableMap_natRep_sierpinskiRep_iff.mp h)
+
 /-- `∅ : Set (ℕ × ℕ)` is a computable point of `scottSetProdNatRep`. -/
 theorem isComputablePoint_scottSetProdNatRep_empty :
     scottSetProdNatRep.IsComputablePoint (WithScott.toScott (∅ : Set (ℕ × ℕ))) :=
   isComputablePoint_scottSetProdNatRep_iff.mpr PaperLib.REPred.empty
+
 /-- There exists a relation in `Topology.WithScott (Set (ℕ × ℕ))` that is not
 `scottSetProdNatRep`-computable. -/
 theorem exists_not_isComputablePoint_scottSetProdNatRep :

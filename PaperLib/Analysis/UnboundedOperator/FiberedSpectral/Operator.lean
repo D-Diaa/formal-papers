@@ -322,6 +322,7 @@ theorem resolvent_fiberedOp_apply_ae (μ : Measure M) (A : M → H' →ₗ.[ℂ]
   exact coeFn_fiberedResolventCandidate μ A hA hz hres g
 
 private lemma neg_I_im_ne_zero_op : (-Complex.I).im ≠ 0 := by simp
+
 private lemma I_im_ne_zero_op : (Complex.I).im ≠ 0 := by simp
 
 private lemma surjective_add_I_fiberedOp (μ : Measure M) (A : M → H' →ₗ.[ℂ] H')

@@ -199,6 +199,7 @@ attribute [local instance] toCommMonoidOfInf
 theorem toIsQuantaleOfInf (L : Type*) [_root_.Order.Frame L] : IsQuantale L where
   mul_sSup_distrib _ _ := inf_sSup_eq
   sSup_mul_distrib _ _ := sSup_inf_eq
+
 /-- Non-instance integral structure on a frame `L` under `toCommMonoidOfInf`. -/
 theorem toIsIntegralOfInf (L : Type*) [_root_.Order.Frame L] :
     MultiplicativeLattice.IsIntegral L where
@@ -915,9 +916,11 @@ variable {Q Q' Q'' : Type*} [CompleteLattice Q] [Mul Q] [CompleteLattice Q'] [Mu
 instance instFunLike : FunLike (IntegralHom Q Q') Q Q' where
   coe φ := φ.toFun
   coe_injective φ ψ h := by cases φ; cases ψ; congr; exact DFunLike.coe_injective h
+
 instance instBoundedLatticeHomClass : BoundedLatticeHomClass (IntegralHom Q Q') Q Q' where
   map_sup φ := φ.map_sup'; map_inf φ := φ.map_inf'
   map_top φ := φ.map_top'; map_bot φ := φ.map_bot'
+
 instance instMulHomClass : MulHomClass (IntegralHom Q Q') Q Q' where map_mul φ := φ.map_mul'
 
 /-- Two `IntegralHom`s are equal if they agree pointwise. -/
@@ -938,6 +941,7 @@ variable (Q) in
 /-- Identity `IntegralHom` on `Q`. -/
 @[expose]
 protected def id : IntegralHom Q Q := ⟨_root_.MultiplicativeLattice.MulLatticeHom.id Q, rfl, rfl⟩
+
 instance instInhabited : Inhabited (IntegralHom Q Q) := ⟨IntegralHom.id Q⟩
 
 /-- Application of the identity `IntegralHom`. -/
@@ -1070,16 +1074,22 @@ namespace ChainThreeNil
   ⟨toFin, ofFin, fun x ↦ by cases x <;> rfl, fun i ↦ by fin_cases i <;> rfl⟩
 
 instance instNontrivial : Nontrivial ChainThreeNil := ⟨⟨bot, top, fun h ↦ by cases h⟩⟩
+
 instance instFintype : Fintype ChainThreeNil := Fintype.ofEquiv (Fin 3) equivFinThree.symm
+
 instance instLE : LE ChainThreeNil := ⟨fun a b ↦ a.toFin ≤ b.toFin⟩
+
 instance instDecidableLE : DecidableRel (· ≤ · : ChainThreeNil → ChainThreeNil → Prop) :=
   fun a b ↦ inferInstanceAs (Decidable (a.toFin ≤ b.toFin))
+
 instance instLinearOrder : LinearOrder ChainThreeNil :=
   LinearOrder.lift' toFin fun a b h ↦ by cases a <;> cases b <;> cases h <;> rfl
+
 instance instBoundedOrder : BoundedOrder ChainThreeNil where
   top := top; bot := bot
   le_top x := show x.toFin ≤ 2 from by cases x <;> decide
   bot_le x := show (0 : Fin 3) ≤ x.toFin from by cases x <;> decide
+
 noncomputable instance instCompleteLattice : CompleteLattice ChainThreeNil :=
   Fintype.toCompleteLattice ChainThreeNil
 

@@ -108,16 +108,20 @@ theorem IsTree.nonempty_iso_top_fin_two [Fintype V] {G : SimpleGraph V} (hG : G.
 
 /-- The order `2 + ∑ (d_i - 1)` of any tree with internal degree sequence `d : List ℕ`. -/
 def greedyTreeOrder (d : List ℕ) : ℕ := 2 + (d.map (· - 1)).sum
+
 /-- Definitional unfolding of `SimpleGraph.greedyTreeOrder`. -/
 theorem greedyTreeOrder_def (d : List ℕ) : greedyTreeOrder d = 2 + (d.map (· - 1)).sum := rfl
+
 /-- The empty internal degree list has greedy tree order `2`. -/
 @[simp, grind =] theorem greedyTreeOrder_nil : greedyTreeOrder [] = 2 := rfl
+
 /-- Every greedy tree order is at least `2`. -/
 theorem two_le_greedyTreeOrder (d : List ℕ) : 2 ≤ greedyTreeOrder d := Nat.le_add_right 2 _
 
 /-- The multiset of degrees of internal vertices (`2 ≤ G.degree v`) of a finite simple graph `G`. -/
 def internalDegreeMultiset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] : Multiset ℕ :=
   (Finset.univ.val.filter fun v ↦ 2 ≤ G.degree v).map (fun v ↦ G.degree v)
+
 /-- Definitional unfolding of `SimpleGraph.internalDegreeMultiset`. -/
 theorem internalDegreeMultiset_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     G.internalDegreeMultiset =
@@ -278,6 +282,7 @@ section GreedyTree
 `internalGreedyTree d`. -/
 def internalGreedyChildCount (d : List ℕ) (i : ℕ) : ℕ :=
   if h : i < d.length then if i = 0 then d[i] else d[i] - 1 else 0
+
 /-- Definitional unfolding of `SimpleGraph.internalGreedyChildCount`. -/
 theorem internalGreedyChildCount_def (d : List ℕ) (i : ℕ) :
     internalGreedyChildCount d i =
@@ -287,13 +292,16 @@ theorem internalGreedyChildCount_def (d : List ℕ) (i : ℕ) :
 /-- Starting index of the children of vertex `i` in `internalGreedyTree d`. -/
 def internalGreedyChildStart (d : List ℕ) (i : ℕ) : ℕ :=
   1 + ∑ j ∈ Finset.range i, internalGreedyChildCount d j
+
 /-- Definitional unfolding of `SimpleGraph.internalGreedyChildStart`. -/
 theorem internalGreedyChildStart_def (d : List ℕ) (i : ℕ) :
     internalGreedyChildStart d i = 1 + ∑ j ∈ Finset.range i, internalGreedyChildCount d j := rfl
+
 /-- The root (`0`) children begin at index `1`. -/
 @[simp] theorem internalGreedyChildStart_zero (d : List ℕ) :
     internalGreedyChildStart d 0 = 1 := by
   simp [internalGreedyChildStart]
+
 /-- Recurrence for the starting index of the children of vertex `i + 1`. -/
 theorem internalGreedyChildStart_succ (d : List ℕ) (i : ℕ) :
     internalGreedyChildStart d (i + 1) =
@@ -365,6 +373,7 @@ def internalGreedyParentAux (d : List ℕ) (k : ℕ) : ℕ → ℕ
 
 /-- The parent index in `internalGreedyTree d` of vertex `k` (`1 ≤ k < greedyTreeOrder d`). -/
 def internalGreedyParent (d : List ℕ) (k : ℕ) : ℕ := internalGreedyParentAux d k d.length
+
 /-- Definitional unfolding of `SimpleGraph.internalGreedyParent`. -/
 theorem internalGreedyParent_def (d : List ℕ) (k : ℕ) :
     internalGreedyParent d k = internalGreedyParentAux d k d.length := rfl
@@ -712,30 +721,37 @@ theorem internalGreedyTree_degree_antitone {d : List ℕ} (hd : ∀ x ∈ d, 2 �
 `internalGreedyTree d`. -/
 def IsGreedyTree {V : Type*} (d : List ℕ) (T : SimpleGraph V) : Prop :=
   Nonempty (T ≃g internalGreedyTree d)
+
 /-- Definitional unfolding of `SimpleGraph.IsGreedyTree`. -/
 theorem isGreedyTree_def {V : Type*} (d : List ℕ) (T : SimpleGraph V) :
     IsGreedyTree d T ↔ Nonempty (T ≃g internalGreedyTree d) := Iff.rfl
+
 /-- `internalGreedyTree d` is itself a greedy tree for `d`. -/
 theorem isGreedyTree_internalGreedyTree (d : List ℕ) : IsGreedyTree d (internalGreedyTree d) :=
   ⟨Iso.refl⟩
+
 /-- Graph isomorphisms preserve `SimpleGraph.IsGreedyTree`. -/
 theorem Iso.isGreedyTree_iff {V W : Type*} {d : List ℕ} {T₁ : SimpleGraph V}
     {T₂ : SimpleGraph W} (e : T₁ ≃g T₂) : IsGreedyTree d T₁ ↔ IsGreedyTree d T₂ :=
   ⟨fun ⟨f⟩ ↦ ⟨e.symm.trans f⟩, fun ⟨f⟩ ↦ ⟨e.trans f⟩⟩
+
 /-- Every greedy tree for `d` with entries `≥ 2` is a tree. -/
 theorem IsGreedyTree.isTree {V : Type*} {d : List ℕ} {T : SimpleGraph V}
     (hd : ∀ x ∈ d, 2 ≤ x) (h : IsGreedyTree d T) : T.IsTree :=
   let ⟨e⟩ := h; e.isTree_iff.mpr (isTree_internalGreedyTree hd)
+
 /-- Every greedy tree for `d` has vertex count `greedyTreeOrder d`. -/
 theorem IsGreedyTree.card_eq {V : Type*} [Fintype V] {d : List ℕ} {T : SimpleGraph V}
     (h : IsGreedyTree d T) : Fintype.card V = greedyTreeOrder d := by
   let ⟨e⟩ := h; simpa using Fintype.card_congr e.toEquiv
+
 /-- Every greedy tree for `d` (`∀ x ∈ d, 2 ≤ x`) has internal degree multiset
 `Multiset.ofList d`. -/
 theorem IsGreedyTree.internalDegreeMultiset_eq {V : Type*} [Fintype V] {d : List ℕ}
     {T : SimpleGraph V} [DecidableRel T.Adj] (hd : ∀ x ∈ d, 2 ≤ x) (h : IsGreedyTree d T) :
     T.internalDegreeMultiset = Multiset.ofList d :=
   let ⟨e⟩ := h; e.internalDegreeMultiset_eq.trans (internalDegreeMultiset_internalGreedyTree hd)
+
 /-- All greedy trees for `d` have the same `edgeDegreeSum` for any symmetric kernel `f`. -/
 theorem IsGreedyTree.edgeDegreeSum_eq {V W : Type*} [Fintype V] [Fintype W] {d : List ℕ}
     {T₁ : SimpleGraph V} {T₂ : SimpleGraph W} [DecidableRel T₁.Adj] [DecidableRel T₂.Adj]
@@ -743,6 +759,7 @@ theorem IsGreedyTree.edgeDegreeSum_eq {V W : Type*} [Fintype V] [Fintype W] {d :
     (f : ℕ → ℕ → ℝ) (hf : ∀ x y, f x y = f y x) :
     T₁.edgeDegreeSum f hf = T₂.edgeDegreeSum f hf :=
   let ⟨e₁⟩ := h₁; let ⟨e₂⟩ := h₂; Iso.edgeDegreeSum_eq (e₁.trans e₂.symm : T₁ ≃g T₂) f hf
+
 /-- All greedy trees for `d` have identical edge-degree counts. -/
 theorem IsGreedyTree.edgeDegreeCount_eq {V W : Type*} [Fintype V] [Fintype W] {d : List ℕ}
     {T₁ : SimpleGraph V} {T₂ : SimpleGraph W} [DecidableRel T₁.Adj] [DecidableRel T₂.Adj]

@@ -175,10 +175,14 @@ def singleton (x : ℝ) : RealInterval := ⟨x, x, le_rfl⟩
 theorem singleton_def (x : ℝ) : singleton x = ⟨x, x, le_rfl⟩ := by rfl
 
 @[simp, grind =] theorem singleton_lo (x : ℝ) : (singleton x).lo = x := by rfl
+
 @[simp, grind =] theorem singleton_hi (x : ℝ) : (singleton x).hi = x := by rfl
+
 @[simp, grind =] theorem mem_singleton (x y : ℝ) : (singleton x).mem y ↔ y = x :=
   ⟨fun ⟨h1, h2⟩ ↦ le_antisymm h2 h1, fun h ↦ ⟨h.ge, h.le⟩⟩
+
 @[simp, grind =] theorem toSet_singleton (x : ℝ) : (singleton x).toSet = {x} := by ext y; simp
+
 theorem singleton_subset_iff (x : ℝ) (I : RealInterval) :
     singleton x ⊆ I ↔ I.mem x := by rfl
 
@@ -214,11 +218,17 @@ instance : Nontrivial RealInterval :=
 theorem zero_def : (0 : RealInterval) = singleton 0 := by rfl
 
 @[grind =] theorem add_eq (I J : RealInterval) : I.add J = I + J := by rfl
+
 @[simp, grind =] theorem zero_lo : (0 : RealInterval).lo = 0 := by rfl
+
 @[simp, grind =] theorem zero_hi : (0 : RealInterval).hi = 0 := by rfl
+
 @[simp, grind =] theorem add_lo (I J : RealInterval) : (I + J).lo = I.lo + J.lo := by rfl
+
 @[simp, grind =] theorem add_hi (I J : RealInterval) : (I + J).hi = I.hi + J.hi := by rfl
+
 @[simp, grind =] theorem mem_zero (x : ℝ) : (0 : RealInterval).mem x ↔ x = 0 := mem_singleton 0 x
+
 @[simp] theorem mem_add {I J : RealInterval} {x y : ℝ} (hx : I.mem x) (hy : J.mem y) :
     (I + J).mem (x + y) := ⟨add_le_add hx.1 hy.1, add_le_add hx.2 hy.2⟩
 
@@ -260,8 +270,11 @@ theorem neg_def (I : RealInterval) : I.neg = ⟨-I.hi, -I.lo, neg_le_neg I.le⟩
 instance : Neg RealInterval := ⟨RealInterval.neg⟩
 
 @[grind =] theorem neg_eq (I : RealInterval) : I.neg = -I := by rfl
+
 @[simp, grind =] theorem neg_lo (I : RealInterval) : (-I).lo = -I.hi := by rfl
+
 @[simp, grind =] theorem neg_hi (I : RealInterval) : (-I).hi = -I.lo := by rfl
+
 @[simp, grind =] theorem mem_neg_iff (I : RealInterval) (x : ℝ) : (-I).mem x ↔ I.mem (-x) := by
   simp only [mem_def, neg_lo, neg_hi, neg_le, le_neg]; exact and_comm
 
@@ -270,7 +283,9 @@ theorem mem_neg {I : RealInterval} {x : ℝ} (hx : I.mem x) : (-I).mem (-x) :=
   (mem_neg_iff I (-x)).mpr (by simpa using hx)
 
 @[simp, grind =] theorem neg_neg (I : RealInterval) : -(-I) = I := by ext <;> simp
+
 @[simp, grind =] theorem neg_zero : -(0 : RealInterval) = 0 := by ext <;> simp
+
 @[simp, grind =] theorem neg_singleton (x : ℝ) : -(singleton x) = singleton (-x) := by
   ext <;> simp
 
@@ -289,7 +304,9 @@ theorem sub_def (I J : RealInterval) :
 instance : Sub RealInterval := ⟨RealInterval.sub⟩
 
 @[grind =] theorem sub_eq (I J : RealInterval) : I.sub J = I - J := by rfl
+
 @[simp, grind =] theorem sub_lo (I J : RealInterval) : (I - J).lo = I.lo - J.hi := by rfl
+
 @[simp, grind =] theorem sub_hi (I J : RealInterval) : (I - J).hi = I.hi - J.lo := by rfl
 
 /-- Interval subtraction equals addition with the negated interval. -/
@@ -315,8 +332,10 @@ theorem smul_def (c : ℝ) (I : RealInterval) :
 instance : SMul ℝ RealInterval := ⟨RealInterval.smul⟩
 
 @[grind =] theorem smul_eq (c : ℝ) (I : RealInterval) : smul c I = c • I := by rfl
+
 @[simp, grind =] theorem smul_lo (c : ℝ) (I : RealInterval) :
     (c • I).lo = min (c * I.lo) (c * I.hi) := by rfl
+
 @[simp, grind =] theorem smul_hi (c : ℝ) (I : RealInterval) :
     (c • I).hi = max (c * I.lo) (c * I.hi) := by rfl
 
@@ -345,10 +364,14 @@ theorem smul_hi_of_nonpos {c : ℝ} (hc : c ≤ 0) (I : RealInterval) : (c • I
       le_trans (mul_le_mul_of_nonpos_left hx.1 hc) (le_max_left _ _)⟩
 
 @[simp, grind =] theorem zero_smul (I : RealInterval) : (0 : ℝ) • I = 0 := by ext <;> simp
+
 @[simp, grind =] theorem one_smul (I : RealInterval) : (1 : ℝ) • I = I := by ext <;> simp [I.le]
+
 @[simp, grind =] theorem neg_one_smul (I : RealInterval) : (-1 : ℝ) • I = -I := by
   ext <;> simp [I.le]
+
 @[simp, grind =] theorem smul_zero (c : ℝ) : c • (0 : RealInterval) = 0 := by ext <;> simp
+
 @[simp, grind =] theorem smul_singleton (c x : ℝ) : c • singleton x = singleton (c * x) := by
   ext <;> simp
 
@@ -385,10 +408,14 @@ instance : One RealInterval := ⟨singleton 1⟩
 theorem one_def : (1 : RealInterval) = singleton 1 := by rfl
 
 @[grind =] theorem mul_eq (I J : RealInterval) : I.mul J = I * J := by rfl
+
 @[simp, grind =] theorem one_lo : (1 : RealInterval).lo = 1 := by rfl
+
 @[simp, grind =] theorem one_hi : (1 : RealInterval).hi = 1 := by rfl
+
 @[simp, grind =] theorem mul_lo (I J : RealInterval) :
     (I * J).lo = min (min (I.lo * J.lo) (I.lo * J.hi)) (min (I.hi * J.lo) (I.hi * J.hi)) := by rfl
+
 @[simp, grind =] theorem mul_hi (I J : RealInterval) :
     (I * J).hi = max (max (I.lo * J.lo) (I.lo * J.hi)) (max (I.hi * J.lo) (I.hi * J.hi)) := by rfl
 
@@ -406,13 +433,18 @@ theorem one_def : (1 : RealInterval) = singleton 1 := by rfl
 
 @[simp, grind =] theorem singleton_mul (c : ℝ) (I : RealInterval) : singleton c * I = c • I := by
   ext <;> simp
+
 @[simp, grind =] theorem mul_singleton (I : RealInterval) (c : ℝ) : I * singleton c = c • I := by
   ext <;> simp [_root_.mul_comm]
+
 @[simp, grind =] theorem one_mul (I : RealInterval) : 1 * I = I := by
   rw [one_def, singleton_mul, one_smul]
+
 @[simp, grind =] theorem mul_one (I : RealInterval) : I * 1 = I := by
   rw [one_def, mul_singleton, one_smul]
+
 @[simp, grind =] theorem zero_mul (I : RealInterval) : 0 * I = 0 := by ext <;> simp
+
 @[simp, grind =] theorem mul_zero (I : RealInterval) : I * 0 = 0 := by ext <;> simp
 
 /-- Commutativity of interval multiplication. -/
@@ -442,6 +474,7 @@ theorem width_nonneg (I : RealInterval) : 0 ≤ I.width := sub_nonneg.mpr I.le
 
 @[simp, grind =] theorem width_singleton (x : ℝ) : (singleton x).width = 0 := by
   simp [width_def]
+
 @[simp, grind =] theorem width_zero : (0 : RealInterval).width = 0 := by simp [width_def]
 
 /-- An interval has width zero if and only if its endpoints coincide. -/
@@ -450,10 +483,13 @@ theorem width_eq_zero_iff (I : RealInterval) : I.width = 0 ↔ I.lo = I.hi :=
 
 @[simp, grind =] theorem width_add (I J : RealInterval) : (I + J).width = I.width + J.width := by
   simp only [width_def, add_lo, add_hi]; ring
+
 @[simp, grind =] theorem width_neg (I : RealInterval) : (-I).width = I.width := by
   simp only [width_def, neg_lo, neg_hi]; ring
+
 @[simp, grind =] theorem width_sub (I J : RealInterval) : (I - J).width = I.width + J.width := by
   simp only [width_def, sub_lo, sub_hi]; ring
+
 @[simp, grind =] theorem width_smul (c : ℝ) (I : RealInterval) :
     (c • I).width = |c| * I.width := by
   rcases le_total 0 c with hc | hc
@@ -480,9 +516,12 @@ theorem midpoint_mem (I : RealInterval) : I.mem I.midpoint := I.mem_midpoint
 
 @[simp, grind =] theorem midpoint_singleton (x : ℝ) : (singleton x).midpoint = x := by
   simp [midpoint_def]
+
 @[simp, grind =] theorem midpoint_zero : (0 : RealInterval).midpoint = 0 := by simp [midpoint_def]
+
 @[simp, grind =] theorem midpoint_neg (I : RealInterval) : (-I).midpoint = -I.midpoint := by
   simp only [midpoint_def, neg_lo, neg_hi]; ring
+
 @[simp, grind =] theorem midpoint_add (I J : RealInterval) :
     (I + J).midpoint = I.midpoint + J.midpoint := by simp only [midpoint_def, add_lo, add_hi]; ring
 
@@ -515,8 +554,11 @@ theorem exists_mem_abs_eq_absMax (I : RealInterval) : ∃ x : ℝ, I.mem x ∧ |
 
 @[simp, grind =] theorem absMax_singleton (x : ℝ) : (singleton x).absMax = |x| := by
   simp [absMax_def]
+
 @[simp, grind =] theorem absMax_zero : (0 : RealInterval).absMax = 0 := by simp [absMax_def]
+
 @[simp, grind =] theorem absMax_one : (1 : RealInterval).absMax = 1 := by simp [absMax_def]
+
 @[simp, grind =] theorem absMax_neg (I : RealInterval) : (-I).absMax = I.absMax := by
   simp only [absMax_def, neg_lo, neg_hi, abs_neg, max_comm]
 
@@ -656,10 +698,13 @@ theorem point_def {n : ℕ} (x : Fin n → ℝ) :
 
 @[simp, grind =] theorem point_coord {n : ℕ} (x : Fin n → ℝ) (i : Fin n) :
     (point x).coord i = RealInterval.singleton (x i) := by rfl
+
 @[simp, grind =] theorem mem_point {n : ℕ} (x y : Fin n → ℝ) : (point x).mem y ↔ y = x := by
   simp [mem_def, funext_iff]
+
 @[simp, grind =] theorem toSet_point {n : ℕ} (x : Fin n → ℝ) : (point x).toSet = {x} := by
   ext y; simp
+
 theorem point_subset_iff {n : ℕ} (x : Fin n → ℝ) (I : IntervalBox n) :
     point x ⊆ I ↔ I.mem x := by rfl
 
@@ -692,21 +737,27 @@ instance {n : ℕ} : Inhabited (IntervalBox n) := ⟨0⟩
 theorem zero_def {n : ℕ} : (0 : IntervalBox n) = point 0 := by rfl
 
 @[grind =] theorem add_eq {n : ℕ} (I J : IntervalBox n) : I.add J = I + J := by rfl
+
 @[simp, grind =] theorem zero_coord {n : ℕ} (i : Fin n) : (0 : IntervalBox n).coord i = 0 := by
   rw [zero_def, point_coord, Pi.zero_apply, ← RealInterval.zero_def]
+
 @[simp, grind =] theorem add_coord {n : ℕ} (I J : IntervalBox n) (i : Fin n) :
     (I + J).coord i = I.coord i + J.coord i := by rfl
+
 @[simp, grind =] theorem mem_zero {n : ℕ} (x : Fin n → ℝ) : (0 : IntervalBox n).mem x ↔ x = 0 :=
   mem_point 0 x
+
 @[simp] theorem mem_add {n : ℕ} {I J : IntervalBox n} {x y : Fin n → ℝ}
     (hx : I.mem x) (hy : J.mem y) : (I + J).mem (x + y) :=
   fun i ↦ RealInterval.mem_add (hx i) (hy i)
+
 @[simp, grind =] theorem sum_coord {n : ℕ} {ι : Type*} (s : Finset ι) (I : ι → IntervalBox n)
     (k : Fin n) : (∑ i ∈ s, I i).coord k = ∑ i ∈ s, (I i).coord k := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert _ _ ha ih => simp [ha, ih]
+
 @[simp] theorem mem_sum {n : ℕ} {ι : Type*} (s : Finset ι) {I : ι → IntervalBox n}
     {x : ι → Fin n → ℝ} (hx : ∀ i ∈ s, (I i).mem (x i)) :
     (∑ i ∈ s, I i).mem (∑ i ∈ s, x i) := fun k ↦ by
@@ -726,8 +777,10 @@ theorem neg_def {n : ℕ} (I : IntervalBox n) : I.neg = ⟨fun i ↦ -(I.coord i
 instance {n : ℕ} : Neg (IntervalBox n) := ⟨IntervalBox.neg⟩
 
 @[grind =] theorem neg_eq {n : ℕ} (I : IntervalBox n) : I.neg = -I := by rfl
+
 @[simp, grind =] theorem neg_coord {n : ℕ} (I : IntervalBox n) (i : Fin n) :
     (-I).coord i = -(I.coord i) := by rfl
+
 @[simp, grind =] theorem mem_neg_iff {n : ℕ} (I : IntervalBox n) (x : Fin n → ℝ) :
     (-I).mem x ↔ I.mem (-x) := by
   simp only [mem_def, neg_coord, RealInterval.mem_neg_iff, Pi.neg_apply]
@@ -737,7 +790,9 @@ theorem mem_neg {n : ℕ} {I : IntervalBox n} {x : Fin n → ℝ} (hx : I.mem x)
   (mem_neg_iff I (-x)).mpr (by simpa using hx)
 
 @[simp, grind =] theorem neg_neg {n : ℕ} (I : IntervalBox n) : -(-I) = I := by ext i <;> simp
+
 @[simp, grind =] theorem neg_zero {n : ℕ} : -(0 : IntervalBox n) = 0 := by ext i <;> simp
+
 @[simp, grind =] theorem neg_point {n : ℕ} (x : Fin n → ℝ) : -(point x) = point (-x) := by
   ext i <;> simp
 
@@ -756,6 +811,7 @@ theorem sub_def {n : ℕ} (I J : IntervalBox n) :
 instance {n : ℕ} : Sub (IntervalBox n) := ⟨IntervalBox.sub⟩
 
 @[grind =] theorem sub_eq {n : ℕ} (I J : IntervalBox n) : I.sub J = I - J := by rfl
+
 @[simp, grind =] theorem sub_coord {n : ℕ} (I J : IntervalBox n) (i : Fin n) :
     (I - J).coord i = I.coord i - J.coord i := by rfl
 
@@ -773,6 +829,7 @@ theorem sub_subset_sub {n : ℕ} {I₁ I₂ J₁ J₂ : IntervalBox n} (h₁ : I
 
 @[simp, grind =] theorem point_add_point {n : ℕ} (x y : Fin n → ℝ) :
     point x + point y = point (x + y) := by ext i <;> simp
+
 @[simp, grind =] theorem point_sub_point {n : ℕ} (x y : Fin n → ℝ) :
     point x - point y = point (x - y) := by ext i <;> simp
 
@@ -908,6 +965,7 @@ theorem point_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
 
 @[simp, grind =] theorem point_entry {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (i : Fin m) (j : Fin n) : (point A).entry i j = RealInterval.singleton (A i j) := by rfl
+
 @[simp, grind =] theorem mem_point {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) :
     (point A).mem B ↔ B = A := by
   simp only [mem_def, point_entry, RealInterval.mem_singleton]

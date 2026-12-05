@@ -693,6 +693,7 @@ private lemma summable_inv_one_add_abs_sq : Summable (fun r : ℤ ↦ ((1 + |(r 
       (by nlinarith [sq_abs (r : ℝ), abs_nonneg (r : ℝ)])
 
 private def rescaledBase (δ y : ℝ) : ℝ := (4 * δ)⁻¹ * bluhmGenerator (y / (4 * δ))
+
 private def rescaledAtom (δ y : ℝ) : ℝ := ∑' m : ℤ, rescaledBase δ (y + m)
 
 private lemma rescaledBase_contDiff {δ : ℝ} : ContDiff ℝ ∞ (rescaledBase δ) :=

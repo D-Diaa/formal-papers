@@ -87,32 +87,42 @@ theorem map_def (φ : R →+* S) (x : TauCeti.Octonion R) :
 /-- First scalar entry `a` of `Octonion.map φ x`. -/
 @[simp, grind =] theorem map_a (φ : R →+* S) (x : TauCeti.Octonion R) :
     (map φ x).a = φ x.a := by rfl
+
 /-- Second scalar entry `b` of `Octonion.map φ x`. -/
 @[simp, grind =] theorem map_b (φ : R →+* S) (x : TauCeti.Octonion R) :
     (map φ x).b = φ x.b := by rfl
+
 /-- Upper vector entry `v i` of `Octonion.map φ x`. -/
 @[simp, grind =] theorem map_v (φ : R →+* S) (x : TauCeti.Octonion R) (i : Fin 3) :
     (map φ x).v i = φ (x.v i) := by rfl
+
 /-- Lower vector entry `w i` of `Octonion.map φ x`. -/
 @[simp, grind =] theorem map_w (φ : R →+* S) (x : TauCeti.Octonion R) (i : Fin 3) :
     (map φ x).w i = φ (x.w i) := by rfl
+
 /-- `Octonion.map` of the identity ring homomorphism is the identity. -/
 @[simp] theorem map_id : map (RingHom.id R) = RingHom.id (TauCeti.Octonion R) := by ext <;> rfl
+
 /-- `Octonion.map` preserves composition of ring homomorphisms. -/
 @[simp] theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     Octonion.map (ψ.comp φ) = (Octonion.map ψ).comp (Octonion.map φ) := by ext <;> rfl
+
 /-- `Octonion.map φ` is `φ`-semilinear for scalar multiplication. -/
 @[simp, grind =] theorem map_smul (φ : R →+* S) (r : R) (x : TauCeti.Octonion R) :
     map φ (r • x) = φ r • map φ x := by ext <;> simp
+
 /-- `Octonion.map φ` commutes with octonion conjugation `TauCeti.Octonion.conj`. -/
 @[simp, grind =] theorem map_conj (φ : R →+* S) (x : TauCeti.Octonion R) :
     map φ (conj x) = conj (map φ x) := by ext <;> simp
+
 /-- `Octonion.map φ` commutes with the split octonion norm `TauCeti.Octonion.norm`. -/
 @[simp, grind =] theorem norm_map (φ : R →+* S) (x : TauCeti.Octonion R) :
     norm (map φ x) = φ (norm x) := by simp [norm_def, Matrix.vec3_dotProduct]
+
 /-- Functorial base change commutes with `TauCeti.Octonion.trace`. -/
 @[grind =] theorem trace_map (φ : R →+* S) (x : TauCeti.Octonion R) :
     trace (map φ x) = φ (trace x) := by simp
+
 /-- `Octonion.map φ` commutes with the polar form of `TauCeti.Octonion.normQuadraticForm`. -/
 @[simp, grind =] theorem polar_map (φ : R →+* S) (x y : TauCeti.Octonion R) :
     QuadraticMap.polar (normQuadraticForm S) (map φ x) (map φ y) =
@@ -146,6 +156,7 @@ theorem adjoint_def {R : Type*} [CommRing R] (A : TauCeti.AlbertAlgebra R) :
     (i : Fin 3) :
     (adjoint A).diag i = A.diag (i + 1) * A.diag (i + 2) - TauCeti.Octonion.norm (A.offDiag i) := by
   rw [adjoint_def]
+
 /-- `i`-th off-diagonal octonion entry of the Freudenthal adjoint `AlbertAlgebra.adjoint A`. -/
 @[simp, grind =] theorem adjoint_offDiag {R : Type*} [CommRing R] (A : TauCeti.AlbertAlgebra R)
     (i : Fin 3) : (adjoint A).offDiag i =
@@ -196,19 +207,24 @@ theorem map_def (φ : R →+* S) (A : TauCeti.AlbertAlgebra R) :
 /-- `i`-th diagonal entry of the base-changed matrix `AlbertAlgebra.map φ A`. -/
 @[simp, grind =] theorem map_diag (φ : R →+* S) (A : TauCeti.AlbertAlgebra R) (i : Fin 3) :
     (map φ A).diag i = φ (A.diag i) := by rfl
+
 /-- `i`-th off-diagonal octonion entry of `AlbertAlgebra.map φ A`. -/
 @[simp, grind =] theorem map_offDiag (φ : R →+* S) (A : TauCeti.AlbertAlgebra R) (i : Fin 3) :
     (map φ A).offDiag i = Octonion.map φ (A.offDiag i) := by rfl
+
 /-- Base change along `RingHom.id R` is the identity on `TauCeti.AlbertAlgebra R`. -/
 @[simp] theorem map_id : map (RingHom.id R) = AddMonoidHom.id (TauCeti.AlbertAlgebra R) := by
   ext A : 1; refine TauCeti.AlbertAlgebra.ext (funext fun _ ↦ rfl) (funext fun _ ↦ by simp)
+
 /-- Base change `AlbertAlgebra.map` preserves composition of ring homomorphisms. -/
 @[simp] theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     AlbertAlgebra.map (ψ.comp φ) = (AlbertAlgebra.map ψ).comp (AlbertAlgebra.map φ) := by
   ext A : 1; refine TauCeti.AlbertAlgebra.ext (funext fun _ ↦ rfl) (funext fun _ ↦ by simp)
+
 /-- Base change `AlbertAlgebra.map φ` preserves the basepoint `1`. -/
 @[simp, grind =] theorem map_one (φ : R →+* S) : map φ (1 : TauCeti.AlbertAlgebra R) = 1 :=
   TauCeti.AlbertAlgebra.ext (funext fun _ ↦ by simp) (funext fun _ ↦ by simp)
+
 /-- Base change `AlbertAlgebra.map φ` is `φ`-semilinear for scalar multiplication. -/
 @[simp, grind =] theorem map_smul (φ : R →+* S) (r : R) (A : TauCeti.AlbertAlgebra R) :
     map φ (r • A) = φ r • map φ A :=
@@ -365,14 +381,18 @@ theorem adjoint_adjoint {R : Type*} [CommRing R] (A : TauCeti.AlbertAlgebra R) :
     rw [hprod, hmouf, det_eq_rotate A i]; module
 
 private abbrev Poly54Z := MvPolynomial (Fin 54) ℤ
+
 private abbrev Poly54Q := MvPolynomial (Fin 54) ℚ
 
 private def octFromFun {S : Type*} (f : Fin 8 → S) : TauCeti.Octonion S :=
   ⟨f 0, f 1, ![f 2, f 3, f 4], ![f 5, f 6, f 7]⟩
+
 private def octToFun {S : Type*} (x : TauCeti.Octonion S) : Fin 8 → S :=
   ![x.a, x.b, x.v 0, x.v 1, x.v 2, x.w 0, x.w 1, x.w 2]
+
 private def fromFun27 {S : Type*} (f : Fin 27 → S) : TauCeti.AlbertAlgebra S :=
   ⟨fun i ↦ f ⟨i.val, by omega⟩, fun i ↦ octFromFun (fun k ↦ f ⟨3 + 8 * i.val + k.val, by omega⟩)⟩
+
 private def toFun27 {S : Type*} (A : TauCeti.AlbertAlgebra S) (m : Fin 27) : S :=
   if hm : m.val < 3 then A.diag ⟨m.val, hm⟩
   else octToFun (A.offDiag ⟨(m.val - 3) / 8, by omega⟩) ⟨(m.val - 3) % 8, by omega⟩
@@ -387,6 +407,7 @@ private lemma fromFun27_toFun27 {S : Type*} (A : TauCeti.AlbertAlgebra S) :
 
 private noncomputable def genAZ : TauCeti.AlbertAlgebra Poly54Z :=
   fromFun27 (fun m ↦ MvPolynomial.X (Fin.castAdd 27 m))
+
 private noncomputable def genBZ : TauCeti.AlbertAlgebra Poly54Z :=
   fromFun27 (fun m ↦ MvPolynomial.X (Fin.natAdd 27 m))
 
@@ -487,16 +508,20 @@ variable {R : Type*} [CommRing R]
 @[simp, grind =] theorem cubicNorm_eq_det (A : TauCeti.AlbertAlgebra R) :
     CubicJordan.norm R A = A.det := by
   rw [CubicJordan.norm_def]; rfl
+
 /-- `CubicJordan.adjoint` on `TauCeti.AlbertAlgebra R` equals `AlbertAlgebra.adjoint`. -/
 @[simp, grind =] theorem cubicAdjoint_eq_adjoint (A : TauCeti.AlbertAlgebra R) :
     CubicJordan.adjoint R A = adjoint A := by rw [CubicJordan.adjoint_def]; rfl
+
 /-- `CubicJordan.traceForm` on `TauCeti.AlbertAlgebra R` equals `AlbertAlgebra.traceBilin`. -/
 @[simp, grind =] theorem cubicTraceForm_eq_traceBilin (A B : TauCeti.AlbertAlgebra R) :
     CubicJordan.traceForm R A B = traceBilin R A B := by rw [CubicJordan.traceForm_def]; rfl
+
 /-- `CubicJordan.trace` on `TauCeti.AlbertAlgebra R` equals `TauCeti.AlbertAlgebra.trace`. -/
 @[simp, grind =] theorem cubicTrace_eq_trace (A : TauCeti.AlbertAlgebra R) :
     CubicJordan.trace R A = A.trace := by
   rw [CubicJordan.trace_apply, cubicTraceForm_eq_traceBilin, traceBilin_apply, trace_apply]; simp
+
 /-- `CubicJordan.spur` on `TauCeti.AlbertAlgebra R` equals `TauCeti.AlbertAlgebra.spur`. -/
 @[simp, grind =] theorem cubicSpur_eq_spur (A : TauCeti.AlbertAlgebra R) :
     CubicJordan.spur R A = A.spur := by

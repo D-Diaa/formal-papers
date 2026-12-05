@@ -542,33 +542,41 @@ trace of order `m ≤ k` if its projection into `W^{m, p}(Ω, μ; ℂ)` belongs 
 theorem hasZeroDirichletTraceM_def {k : ℕ} (m : ℕ) (hmk : m ≤ k) (u : ComplexWkp μ Ω p k) :
     HasZeroDirichletTraceM m hmk u ↔
       ComplexWkp.lowerOrderLe hmk u ∈ complexWkp0Submodule μ Ω p m := Iff.rfl
+
 theorem hasZeroDirichletTraceM_iff {k : ℕ} (m : ℕ) (hmk : m ≤ k) (u : ComplexWkp μ Ω p k) :
     HasZeroDirichletTraceM m hmk u ↔
       (ComplexWkp.lowerOrderLe hmk u).re ∈ TauCeti.wkp0Submodule μ Ω p m ∧
       (ComplexWkp.lowerOrderLe hmk u).im ∈ TauCeti.wkp0Submodule μ Ω p m := Iff.rfl
+
 theorem isClosed_hasZeroDirichletTraceM {k : ℕ} (m : ℕ) (hmk : m ≤ k) :
     IsClosed {u : ComplexWkp μ Ω p k | HasZeroDirichletTraceM m hmk u} :=
   (complexWkp0Submodule μ Ω p m).isClosed.preimage (ComplexWkp.lowerOrderLeL hmk).continuous
+
 theorem hasZeroDirichletTraceM_zero {k : ℕ} (m : ℕ) (hmk : m ≤ k) :
     HasZeroDirichletTraceM m hmk (0 : ComplexWkp μ Ω p k) := by
   simp [HasZeroDirichletTraceM, ComplexWkp.lowerOrderLe]
+
 theorem hasZeroDirichletTraceM_add {k : ℕ} (m : ℕ) (hmk : m ≤ k)
     {u v : ComplexWkp μ Ω p k} (hu : HasZeroDirichletTraceM m hmk u)
     (hv : HasZeroDirichletTraceM m hmk v) : HasZeroDirichletTraceM m hmk (u + v) := by
   simpa [HasZeroDirichletTraceM, ComplexWkp.lowerOrderLe] using Submodule.add_mem _ hu hv
+
 theorem hasZeroDirichletTraceM_sub {k : ℕ} (m : ℕ) (hmk : m ≤ k)
     {u v : ComplexWkp μ Ω p k} (hu : HasZeroDirichletTraceM m hmk u)
     (hv : HasZeroDirichletTraceM m hmk v) : HasZeroDirichletTraceM m hmk (u - v) := by
   simpa [HasZeroDirichletTraceM, ComplexWkp.lowerOrderLe] using Submodule.sub_mem _ hu hv
+
 theorem hasZeroDirichletTraceM_smul {k : ℕ} (m : ℕ) (hmk : m ≤ k) (c : ℂ)
     {u : ComplexWkp μ Ω p k} (hu : HasZeroDirichletTraceM m hmk u) :
     HasZeroDirichletTraceM m hmk (c • u) := by
   simpa [HasZeroDirichletTraceM, ComplexWkp.lowerOrderLe] using Submodule.smul_mem _ c hu
+
 theorem hasZeroDirichletTraceM_mono {l m k : ℕ} (hlm : l ≤ m) (hmk : m ≤ k)
     {u : ComplexWkp μ Ω p k} (hu : HasZeroDirichletTraceM m hmk u) :
     HasZeroDirichletTraceM l (hlm.trans hmk) u := by
   rw [hasZeroDirichletTraceM_def, ← ComplexWkp.lowerOrderLe_trans hlm hmk]
   exact lowerOrderLe_mem_complexWkp0Submodule hlm hu
+
 theorem hasZeroDirichletTraceM_of_mem_complexWkp0Submodule {k : ℕ} (m : ℕ) (hmk : m ≤ k)
     {u : ComplexWkp μ Ω p k} (hu : u ∈ complexWkp0Submodule μ Ω p k) :
     HasZeroDirichletTraceM m hmk u :=
@@ -594,9 +602,11 @@ theorem isCompactlyContained_def (U Ω : Opens (EuclideanSpace ℝ (Fin N))) :
     IsCompactlyContained U Ω ↔
       IsCompact (closure (U : Set (EuclideanSpace ℝ (Fin N)))) ∧
         closure (U : Set (EuclideanSpace ℝ (Fin N))) ⊆ Ω := Iff.rfl
+
 theorem IsCompactlyContained.le {U Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (h : IsCompactlyContained U Ω) : U ≤ Ω :=
   SetLike.coe_subset_coe.1 (subset_closure.trans h.2)
+
 theorem isCompactlyContained_ball {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     {x₀ : EuclideanSpace ℝ (Fin N)} {r : ℝ} (hball : Metric.closedBall x₀ r ⊆ Ω) :
     IsCompactlyContained ⟨Metric.ball x₀ r, Metric.isOpen_ball⟩ Ω :=
@@ -674,12 +684,16 @@ theorem MemComplexLpLoc.mono_exponent (hu : MemComplexLpLoc Ω p u) (hqp : q ≤
   exact (hu U hU).mono_exponent hqp
 
 theorem memComplexLpLoc_zero : MemComplexLpLoc Ω p 0 := fun _ _ ↦ MemLp.zero
+
 theorem MemComplexLpLoc.add (hu : MemComplexLpLoc Ω p u) (hv : MemComplexLpLoc Ω p v) :
     MemComplexLpLoc Ω p (u + v) := fun U hU ↦ (hu U hU).add (hv U hU)
+
 theorem MemComplexLpLoc.neg (hu : MemComplexLpLoc Ω p u) :
     MemComplexLpLoc Ω p (-u) := fun U hU ↦ (hu U hU).neg
+
 theorem MemComplexLpLoc.sub (hu : MemComplexLpLoc Ω p u) (hv : MemComplexLpLoc Ω p v) :
     MemComplexLpLoc Ω p (u - v) := fun U hU ↦ (hu U hU).sub (hv U hU)
+
 theorem MemComplexLpLoc.smul (hu : MemComplexLpLoc Ω p u) (c : ℂ) :
     MemComplexLpLoc Ω p (c • u) := fun U hU ↦ (hu U hU).const_smul c
 

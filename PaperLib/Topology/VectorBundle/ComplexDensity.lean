@@ -162,11 +162,15 @@ instance instSMul {R : Type*} [DistribSMul R ℂ] [SMulCommClass R ℂ ℂ] :
     fun e v ↦ by simp [comp_equiv_apply, mul_smul_comm]⟩⟩
 
 @[simp] theorem zero_apply (v : Fin m → V) : (0 : ComplexDensity V m s) v = 0 := rfl
+
 @[simp] theorem add_apply (φ ψ : ComplexDensity V m s) (v : Fin m → V) :
     (φ + ψ) v = φ v + ψ v := rfl
+
 @[simp] theorem neg_apply (φ : ComplexDensity V m s) (v : Fin m → V) : (-φ) v = -φ v := rfl
+
 @[simp] theorem sub_apply (φ ψ : ComplexDensity V m s) (v : Fin m → V) :
     (φ - ψ) v = φ v - ψ v := rfl
+
 @[simp] theorem smul_apply {R : Type*} [DistribSMul R ℂ] [SMulCommClass R ℂ ℂ]
     (c : R) (φ : ComplexDensity V m s) (v : Fin m → V) : (c • φ) v = c • φ v := rfl
 

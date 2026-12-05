@@ -100,9 +100,12 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 
 @[simp, grind =] theorem pinnacles_coe (l : List α) :
     pinnacles (l : Cycle α) = PaperLib.List.cyclicPinnacles l := rfl
+
 @[simp, grind =] theorem pinnacles_nil : pinnacles (@_root_.Cycle.nil α) = 0 := rfl
+
 @[simp, grind =] theorem pinnacles_reverse (c : Cycle α) : pinnacles c.reverse = pinnacles c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicPinnacles_reverse l
+
 theorem pinnacles_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cycle α) :
     pinnacles (c.map f) = (pinnacles c).map f :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicPinnacles_map_of_strictMono hf l
@@ -114,15 +117,20 @@ theorem pinnacles_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cyc
 
 @[simp, grind =] theorem pinnacleSet_coe (l : List α) :
     pinnacleSet (l : Cycle α) = PaperLib.List.cyclicPinnacleSet l := rfl
+
 @[simp, grind =] theorem pinnacleSet_nil : pinnacleSet (@_root_.Cycle.nil α) = ∅ := rfl
+
 @[simp, grind =] theorem pinnacleSet_reverse (c : Cycle α) :
     pinnacleSet c.reverse = pinnacleSet c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicPinnacleSet_reverse l
+
 @[simp, grind =] theorem pinnacles_toFinset (c : Cycle α) :
     (pinnacles c).toFinset = pinnacleSet c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicPinnacles_toFinset l
+
 @[simp, grind =] theorem mem_pinnacleSet_iff (c : Cycle α) (v : α) :
     v ∈ pinnacleSet c ↔ v ∈ pinnacles c := Quotient.inductionOn' c fun _ ↦ by simp
+
 theorem pinnacleSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cycle α) :
     pinnacleSet (c.map f) = (pinnacleSet c).image f :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicPinnacleSet_map_of_strictMono hf l
@@ -134,9 +142,12 @@ theorem pinnacleSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : C
 
 @[simp, grind =] theorem vales_coe (l : List α) :
     vales (l : Cycle α) = PaperLib.List.cyclicVales l := rfl
+
 @[simp, grind =] theorem vales_nil : vales (@_root_.Cycle.nil α) = 0 := rfl
+
 @[simp, grind =] theorem vales_reverse (c : Cycle α) : vales c.reverse = vales c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicVales_reverse l
+
 theorem vales_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cycle α) :
     vales (c.map f) = (vales c).map f :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicVales_map_of_strictMono hf l
@@ -148,14 +159,19 @@ theorem vales_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cycle �
 
 @[simp, grind =] theorem valeSet_coe (l : List α) :
     valeSet (l : Cycle α) = PaperLib.List.cyclicValeSet l := rfl
+
 @[simp, grind =] theorem valeSet_nil : valeSet (@_root_.Cycle.nil α) = ∅ := rfl
+
 @[simp, grind =] theorem valeSet_reverse (c : Cycle α) : valeSet c.reverse = valeSet c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicValeSet_reverse l
+
 @[simp, grind =] theorem vales_toFinset (c : Cycle α) : (vales c).toFinset = valeSet c :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicVales_toFinset l
+
 @[simp, grind =] theorem mem_valeSet_iff (c : Cycle α) (v : α) :
     v ∈ valeSet c ↔ v ∈ vales c :=
   Quotient.inductionOn' c fun _ ↦ by simp
+
 theorem valeSet_map_of_strictMono {f : α → β} (hf : StrictMono f) (c : Cycle α) :
     valeSet (c.map f) = (valeSet c).image f :=
   Quotient.inductionOn' c fun l ↦ PaperLib.List.cyclicValeSet_map_of_strictMono hf l

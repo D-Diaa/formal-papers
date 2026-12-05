@@ -64,72 +64,97 @@ section SignedNorms
 
 /-- Signed squared norm `⟨x, x⟩_ε` on `Fin m → ℝ` for any weight vector `ε`. -/
 def signedNormSq {m : ℕ} (ε : Fin m → ℝ) (x : Fin m → ℝ) : ℝ := signedInner ε x x
+
 /-- Definitional unfolding of `PseudoEuclidean.signedNormSq`. -/
 theorem signedNormSq_def {m : ℕ} (ε : Fin m → ℝ) (x : Fin m → ℝ) :
     signedNormSq ε x = signedInner ε x x := rfl
+
 /-- Coordinate sum formula for `PseudoEuclidean.signedNormSq`. -/
 @[simp, grind =] theorem signedNormSq_apply {m : ℕ} (ε : Fin m → ℝ) (x : Fin m → ℝ) :
     signedNormSq ε x = ∑ i : Fin m, ε i * x i ^ 2 := by
   simp only [signedNormSq_def, signedInner_apply, sq, mul_assoc]
+
 /-- Signed squared norm of zero vanishes. -/
 theorem signedNormSq_zero {m : ℕ} (ε : Fin m → ℝ) : signedNormSq ε 0 = 0 := by simp
+
 /-- Negation invariance of `PseudoEuclidean.signedNormSq`. -/
 theorem signedNormSq_neg {m : ℕ} (ε : Fin m → ℝ) (x : Fin m → ℝ) :
     signedNormSq ε (-x) = signedNormSq ε x := by simp
+
 /-- Quadratic homogeneity of `PseudoEuclidean.signedNormSq`. -/
 theorem signedNormSq_smul {m : ℕ} (ε : Fin m → ℝ) (c : ℝ) (x : Fin m → ℝ) :
     signedNormSq ε (c • x) = c ^ 2 * signedNormSq ε x := by
   simp only [signedNormSq_def, signedInner_smul_left, signedInner_smul_right]; ring
+
 /-- Polarization expansion of `signedNormSq ε (x + y)`. -/
 theorem signedNormSq_add {m : ℕ} (ε : Fin m → ℝ) (x y : Fin m → ℝ) :
     signedNormSq ε (x + y) = signedNormSq ε x + 2 * signedInner ε x y + signedNormSq ε y := by
   simp only [signedNormSq_def, signedInner_add_left, signedInner_add_right,
     signedInner_comm ε y x]; ring
+
 /-- Polarization expansion of `signedNormSq ε (x - y)`. -/
 theorem signedNormSq_sub {m : ℕ} (ε : Fin m → ℝ) (x y : Fin m → ℝ) :
     signedNormSq ε (x - y) = signedNormSq ε x - 2 * signedInner ε x y + signedNormSq ε y := by
   simp only [signedNormSq_def, signedInner_sub_left, signedInner_sub_right,
     signedInner_comm ε y x]; ring
+
 /-- Neutral four-space `E_2^4` signed squared norm `x₀² + x₁² - x₂² - x₃²`. -/
 def e42NormSq (x : Fin 4 → ℝ) : ℝ := signedNormSq e42Sign x
+
 /-- Definitional unfolding of `PseudoEuclidean.e42NormSq`. -/
 theorem e42NormSq_def (x : Fin 4 → ℝ) : e42NormSq x = signedNormSq e42Sign x := rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e42NormSq`. -/
 @[simp, grind =] theorem e42NormSq_apply (x : Fin 4 → ℝ) :
     e42NormSq x = x 0 ^ 2 + x 1 ^ 2 - x 2 ^ 2 - x 3 ^ 2 := by
   rw [e42NormSq_def, signedNormSq_def, ← e42Inner_def, e42Inner_apply]; ring
+
 /-- Causal sign vector `pseudoEuclideanSign 6 3` of signature `(3, 3)` on `Fin 6`. -/
 def e33Sign : Fin 6 → ℝ := pseudoEuclideanSign 6 3
+
 /-- Definitional unfolding of `PseudoEuclidean.e33Sign`. -/
 theorem e33Sign_def : e33Sign = pseudoEuclideanSign 6 3 := rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.e33Sign` equals `1`. -/
 @[simp, grind =] theorem e33Sign_zero : e33Sign 0 = 1 := by simp [e33Sign_def]
+
 /-- Coordinate `1` of `PseudoEuclidean.e33Sign` equals `1`. -/
 @[simp, grind =] theorem e33Sign_one : e33Sign 1 = 1 := by simp [e33Sign_def]
+
 /-- Coordinate `2` of `PseudoEuclidean.e33Sign` equals `1`. -/
 @[simp, grind =] theorem e33Sign_two : e33Sign 2 = 1 := by simp [e33Sign_def]
+
 /-- Coordinate `3` of `PseudoEuclidean.e33Sign` equals `-1`. -/
 @[simp, grind =] theorem e33Sign_three : e33Sign 3 = -1 := by simp [e33Sign_def]
+
 /-- Coordinate `4` of `PseudoEuclidean.e33Sign` equals `-1`. -/
 @[simp, grind =] theorem e33Sign_four : e33Sign 4 = -1 := by simp [e33Sign_def]
+
 /-- Coordinate `5` of `PseudoEuclidean.e33Sign` equals `-1`. -/
 @[simp, grind =] theorem e33Sign_five : e33Sign 5 = -1 := by simp [e33Sign_def]
+
 /-- The signature `(3, 3)` sign vector `e33Sign` is causal. -/
 theorem isCausalSignVec_e33Sign : IsCausalSignVec e33Sign := isCausalSignVec_pseudoEuclideanSign 6 3
+
 /-- Signature `(3, 3)` signed inner product on `Fin 6 → ℝ`. -/
 def e33Inner (u v : Fin 6 → ℝ) : ℝ := signedInner e33Sign u v
+
 /-- Definitional unfolding of `PseudoEuclidean.e33Inner`. -/
 theorem e33Inner_def (u v : Fin 6 → ℝ) : e33Inner u v = signedInner e33Sign u v := rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e33Inner`. -/
 @[simp, grind =] theorem e33Inner_apply (u v : Fin 6 → ℝ) :
     e33Inner u v = u 0 * v 0 + u 1 * v 1 + u 2 * v 2 - u 3 * v 3 - u 4 * v 4 - u 5 * v 5 := by
   rw [e33Inner_def, signedInner_apply, Fin.sum_univ_six]
   simp only [e33Sign_zero, e33Sign_one, e33Sign_two, e33Sign_three, e33Sign_four, e33Sign_five]
   ring
+
 /-- Signature `(3, 3)` signed squared norm on `Fin 6 → ℝ`. -/
 def e33NormSq (x : Fin 6 → ℝ) : ℝ := signedNormSq e33Sign x
+
 /-- Definitional unfolding of `PseudoEuclidean.e33NormSq`. -/
 theorem e33NormSq_def (x : Fin 6 → ℝ) : e33NormSq x = signedNormSq e33Sign x := rfl
+
 /-- Explicit coordinate formula for `PseudoEuclidean.e33NormSq`. -/
 @[simp, grind =] theorem e33NormSq_apply (x : Fin 6 → ℝ) :
     e33NormSq x = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 - x 3 ^ 2 - x 4 ^ 2 - x 5 ^ 2 := by
@@ -211,21 +236,26 @@ section Laplacian
 noncomputable def pseudoEuclLaplacian {m : ℕ} (ε : Fin m → ℝ) (u : (Fin m → ℝ) → ℝ)
     (x : Fin m → ℝ) : ℝ :=
   ∑ i : Fin m, ε i * fderiv ℝ (fderiv ℝ u) x (Pi.single i 1) (Pi.single i 1)
+
 /-- Definitional unfolding of `PseudoEuclidean.pseudoEuclLaplacian`. -/
 theorem pseudoEuclLaplacian_def {m : ℕ} (ε : Fin m → ℝ) (u : (Fin m → ℝ) → ℝ) (x : Fin m → ℝ) :
     pseudoEuclLaplacian ε u x =
       ∑ i : Fin m, ε i * fderiv ℝ (fderiv ℝ u) x (Pi.single i 1) (Pi.single i 1) := rfl
+
 /-- Coordinate sum formula for `PseudoEuclidean.pseudoEuclLaplacian`. -/
 @[simp, grind =] theorem pseudoEuclLaplacian_apply {m : ℕ} (ε : Fin m → ℝ)
     (u : (Fin m → ℝ) → ℝ) (x : Fin m → ℝ) :
     pseudoEuclLaplacian ε u x =
       ∑ i : Fin m, ε i * fderiv ℝ (fderiv ℝ u) x (Pi.single i 1) (Pi.single i 1) := rfl
+
 /-- Four-dimensional ultrahyperbolic Laplacian `∂₀²u + ∂₁²u - ∂₂²u - ∂₃²u` on `Fin 4 → ℝ`. -/
 noncomputable def ultrahyperbolicLaplacian (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
   pseudoEuclLaplacian e42Sign u x
+
 /-- Definitional unfolding of `PseudoEuclidean.ultrahyperbolicLaplacian`. -/
 theorem ultrahyperbolicLaplacian_def (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
     ultrahyperbolicLaplacian u x = pseudoEuclLaplacian e42Sign u x := rfl
+
 /-- Explicit four-coordinate formula for `PseudoEuclidean.ultrahyperbolicLaplacian`. -/
 @[simp, grind =] theorem ultrahyperbolicLaplacian_apply (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
     ultrahyperbolicLaplacian u x =
@@ -235,6 +265,7 @@ theorem ultrahyperbolicLaplacian_def (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 �
         fderiv ℝ (fderiv ℝ u) x (Pi.single 3 1) (Pi.single 3 1) := by
   rw [ultrahyperbolicLaplacian_def, pseudoEuclLaplacian_apply, Fin.sum_univ_four]
   simp only [e42Sign_zero, e42Sign_one, e42Sign_two, e42Sign_three]; ring
+
 /-- Vanishing of `PseudoEuclidean.pseudoEuclLaplacian` on constant functions. -/
 theorem pseudoEuclLaplacian_const {m : ℕ} (ε : Fin m → ℝ) (c : ℝ) (x : Fin m → ℝ) :
     pseudoEuclLaplacian ε (fun _ ↦ c) x = 0 := by simp
@@ -262,12 +293,14 @@ theorem pseudoEuclLaplacian_smul {m : ℕ} (ε : Fin m → ℝ) (c : ℝ)
   simp only [pseudoEuclLaplacian_apply, TauCeti.fderiv_fderiv_const_smul, smul_apply, smul_eq_mul,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; ring
+
 /-- Additivity of `PseudoEuclidean.ultrahyperbolicLaplacian` for `C²` functions at `x`. -/
 theorem ultrahyperbolicLaplacian_add {u v : (Fin 4 → ℝ) → ℝ} {x : Fin 4 → ℝ}
     (hu : ContDiffAt ℝ 2 u x) (hv : ContDiffAt ℝ 2 v x) :
     ultrahyperbolicLaplacian (u + v) x =
       ultrahyperbolicLaplacian u x + ultrahyperbolicLaplacian v x :=
   pseudoEuclLaplacian_add e42Sign hu hv
+
 /-- Scalar homogeneity of `PseudoEuclidean.ultrahyperbolicLaplacian`. -/
 theorem ultrahyperbolicLaplacian_smul (c : ℝ) (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) :
     ultrahyperbolicLaplacian (c • u) x = c * ultrahyperbolicLaplacian u x :=
@@ -328,9 +361,11 @@ section PseudoGradient
 /-- Pseudo-Euclidean gradient `(∇_ε φ)(x)_i = ε i * ∂_i φ(x)` on `Fin m → ℝ`. -/
 noncomputable def pseudoGrad {m : ℕ} (ε : Fin m → ℝ) (φ : (Fin m → ℝ) → ℝ)
     (x : Fin m → ℝ) : Fin m → ℝ := fun i ↦ ε i * fderiv ℝ φ x (Pi.single i 1)
+
 /-- Definitional unfolding of `PseudoEuclidean.pseudoGrad`. -/
 theorem pseudoGrad_def {m : ℕ} (ε : Fin m → ℝ) (φ : (Fin m → ℝ) → ℝ) (x : Fin m → ℝ) :
     pseudoGrad ε φ x = fun i ↦ ε i * fderiv ℝ φ x (Pi.single i 1) := rfl
+
 /-- Coordinate evaluation formula for `PseudoEuclidean.pseudoGrad`. -/
 @[simp, grind =] theorem pseudoGrad_apply {m : ℕ} (ε : Fin m → ℝ)
     (φ : (Fin m → ℝ) → ℝ) (x : Fin m → ℝ) (i : Fin m) :
@@ -349,6 +384,7 @@ theorem signedInner_pseudoGrad_left {m : ℕ} {ε : Fin m → ℝ} (hε : IsCaus
   have hmul : ε i * (ε i * fderiv ℝ φ x (Pi.single i 1)) * v i =
       (ε i * ε i) * (v i * fderiv ℝ φ x (Pi.single i 1)) := by ring
   rw [hmul, hε.mul_self i, one_mul]
+
 /-- Right pairing with `PseudoEuclidean.pseudoGrad` recovers the Fréchet derivative. -/
 theorem signedInner_pseudoGrad_right {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε)
     (φ : (Fin m → ℝ) → ℝ) (x u : Fin m → ℝ) :
@@ -395,12 +431,14 @@ def IsPseudoConformalOn {m : ℕ} (ε : Fin m → ℝ) (f : (Fin m → ℝ) → 
     (U : Set (Fin m → ℝ)) (lam : (Fin m → ℝ) → ℝ) : Prop :=
   ∀ x ∈ U, DifferentiableAt ℝ f x ∧ lam x ≠ 0 ∧
     ∀ v w, signedInner ε (fderiv ℝ f x v) (fderiv ℝ f x w) = lam x * signedInner ε v w
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPseudoConformalOn`. -/
 theorem isPseudoConformalOn_def {m : ℕ} (ε : Fin m → ℝ) (f : (Fin m → ℝ) → (Fin m → ℝ))
     (U : Set (Fin m → ℝ)) (lam : (Fin m → ℝ) → ℝ) :
     IsPseudoConformalOn ε f U lam =
       (∀ x ∈ U, DifferentiableAt ℝ f x ∧ lam x ≠ 0 ∧
         ∀ v w, signedInner ε (fderiv ℝ f x v) (fderiv ℝ f x w) = lam x * signedInner ε v w) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPseudoConformalOn`. -/
 @[simp, grind =] theorem isPseudoConformalOn_iff {m : ℕ} {ε : Fin m → ℝ}
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ} :
@@ -408,16 +446,19 @@ theorem isPseudoConformalOn_def {m : ℕ} (ε : Fin m → ℝ) (f : (Fin m → �
       ∀ x ∈ U, DifferentiableAt ℝ f x ∧ lam x ≠ 0 ∧
         ∀ v w, signedInner ε (fderiv ℝ f x v) (fderiv ℝ f x w) =
           lam x * signedInner ε v w := Iff.rfl
+
 /-- Differentiability at `x ∈ U` of a pseudo-conformal map. -/
 theorem IsPseudoConformalOn.differentiableAt {m : ℕ} {ε : Fin m → ℝ}
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
     (hf : IsPseudoConformalOn ε f U lam) {x : Fin m → ℝ} (hx : x ∈ U) :
     DifferentiableAt ℝ f x := (hf x hx).1
+
 /-- Nonvanishing of the conformal factor `lam x ≠ 0` at `x ∈ U`. -/
 theorem IsPseudoConformalOn.lam_ne_zero {m : ℕ} {ε : Fin m → ℝ}
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
     (hf : IsPseudoConformalOn ε f U lam) {x : Fin m → ℝ} (hx : x ∈ U) :
     lam x ≠ 0 := (hf x hx).2.1
+
 /-- Metric-scaling identity `⟨Df(x) v, Df(x) w⟩_ε = lam x * ⟨v, w⟩_ε` for `x ∈ U`. -/
 theorem IsPseudoConformalOn.signedInner_fderiv {m : ℕ} {ε : Fin m → ℝ}
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
@@ -433,6 +474,7 @@ theorem IsPseudoConformalOn.injective_fderiv {m : ℕ} {ε : Fin m → ℝ} (hε
   refine eq_zero_of_forall_signedInner hε fun w ↦ ?_
   have h1 := hf.signedInner_fderiv hx v w; rw [hv, signedInner_zero_left] at h1
   exact (mul_eq_zero.mp h1.symm).resolve_left (hf.lam_ne_zero hx)
+
 /-- Bijectivity of `fderiv ℝ f x` at `x ∈ U` when `ε` is causal. -/
 theorem IsPseudoConformalOn.bijective_fderiv {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε)
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
@@ -441,11 +483,13 @@ theorem IsPseudoConformalOn.bijective_fderiv {m : ℕ} {ε : Fin m → ℝ} (hε
   ⟨hf.injective_fderiv hε hx,
     ((fderiv ℝ f x : (Fin m → ℝ) →ₗ[ℝ] (Fin m → ℝ)).injective_iff_surjective).mp
       (hf.injective_fderiv hε hx)⟩
+
 /-- Surjectivity of `fderiv ℝ f x` at `x ∈ U` when `ε` is causal. -/
 theorem IsPseudoConformalOn.surjective_fderiv {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε)
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
     (hf : IsPseudoConformalOn ε f U lam) {x : Fin m → ℝ} (hx : x ∈ U) :
     Function.Surjective (fderiv ℝ f x) := (hf.bijective_fderiv hε hx).2
+
 /-- Invertibility of `fderiv ℝ f x` as a continuous linear endomorphism at `x ∈ U`. -/
 theorem IsPseudoConformalOn.isUnit_fderiv {m : ℕ} {ε : Fin m → ℝ} (hε : IsCausalSignVec ε)
     {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)} {lam : (Fin m → ℝ) → ℝ}
@@ -472,6 +516,7 @@ theorem IsPseudoConformalOn.contDiffOn_lam {m k : ℕ} (hm : 0 < m) {ε : Fin m 
   rw [hf.signedInner_fderiv hy e₀ e₀, signedInner_pi_single]; simp only [ite_true]
   have hmul : ε i₀ * (lam y * ε i₀) = (ε i₀ * ε i₀) * lam y := by ring
   rw [hmul, hε.mul_self i₀, one_mul]
+
 /-- `C^2` regularity of `lam` on open `U` when `0 < m`, `ε` is causal, and `f` is `C^3`. -/
 theorem IsPseudoConformalOn.contDiffOn_two_lam {m : ℕ} (hm : 0 < m) {ε : Fin m → ℝ}
     (hε : IsCausalSignVec ε) {f : (Fin m → ℝ) → (Fin m → ℝ)} {U : Set (Fin m → ℝ)}
@@ -549,29 +594,37 @@ section PseudoOrthogonal
 /-- A matrix `A` is `ε`-orthogonal if `Aᵀ * diagonal ε * A = diagonal ε`. -/
 def IsPseudoOrthMatrix {m : ℕ} (ε : Fin m → ℝ) (A : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   Aᵀ * Matrix.diagonal ε * A = Matrix.diagonal ε
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPseudoOrthMatrix`. -/
 theorem isPseudoOrthMatrix_def {m : ℕ} (ε : Fin m → ℝ) (A : Matrix (Fin m) (Fin m) ℝ) :
     IsPseudoOrthMatrix ε A = (Aᵀ * Matrix.diagonal ε * A = Matrix.diagonal ε) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPseudoOrthMatrix`. -/
 @[simp, grind =] theorem isPseudoOrthMatrix_iff {m : ℕ} {ε : Fin m → ℝ}
     {A : Matrix (Fin m) (Fin m) ℝ} :
     IsPseudoOrthMatrix ε A ↔ Aᵀ * Matrix.diagonal ε * A = Matrix.diagonal ε := Iff.rfl
+
 /-- A matrix `A` is `ε`-anti-orthogonal if `Aᵀ * diagonal ε * A = -diagonal ε`. -/
 def IsPseudoAntiOrthMatrix {m : ℕ} (ε : Fin m → ℝ) (A : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   Aᵀ * Matrix.diagonal ε * A = -Matrix.diagonal ε
+
 /-- Definitional unfolding of `PseudoEuclidean.IsPseudoAntiOrthMatrix`. -/
 theorem isPseudoAntiOrthMatrix_def {m : ℕ} (ε : Fin m → ℝ) (A : Matrix (Fin m) (Fin m) ℝ) :
     IsPseudoAntiOrthMatrix ε A = (Aᵀ * Matrix.diagonal ε * A = -Matrix.diagonal ε) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsPseudoAntiOrthMatrix`. -/
 @[simp, grind =] theorem isPseudoAntiOrthMatrix_iff {m : ℕ} {ε : Fin m → ℝ}
     {A : Matrix (Fin m) (Fin m) ℝ} :
     IsPseudoAntiOrthMatrix ε A ↔ Aᵀ * Matrix.diagonal ε * A = -Matrix.diagonal ε := Iff.rfl
+
 /-- Extended signature `(3, 3)` orthogonal group `O±(3, 3)`: preserving `e33Inner` up to `±1`. -/
 def IsOPlusMinus33 (Λ : Matrix (Fin 6) (Fin 6) ℝ) : Prop :=
   IsPseudoOrthMatrix e33Sign Λ ∨ IsPseudoAntiOrthMatrix e33Sign Λ
+
 /-- Definitional unfolding of `PseudoEuclidean.IsOPlusMinus33`. -/
 theorem isOPlusMinus33_def (Λ : Matrix (Fin 6) (Fin 6) ℝ) :
     IsOPlusMinus33 Λ = (IsPseudoOrthMatrix e33Sign Λ ∨ IsPseudoAntiOrthMatrix e33Sign Λ) := rfl
+
 /-- Equivalence unfolding `PseudoEuclidean.IsOPlusMinus33`. -/
 @[simp, grind =] theorem isOPlusMinus33_iff {Λ : Matrix (Fin 6) (Fin 6) ℝ} :
     IsOPlusMinus33 Λ ↔ IsPseudoOrthMatrix e33Sign Λ ∨ IsPseudoAntiOrthMatrix e33Sign Λ := Iff.rfl
@@ -626,6 +679,7 @@ theorem isPseudoOrthMatrix_iff_signedInner {m : ℕ} (ε : Fin m → ℝ) (A : M
     IsPseudoOrthMatrix ε A ↔
       ∀ u v : Fin m → ℝ, signedInner ε (A.mulVec u) (A.mulVec v) = signedInner ε u v := by
   simpa [isPseudoOrthMatrix_iff] using transpose_mul_diagonal_mul_eq_smul_iff ε A 1
+
 /-- Characterization of `IsPseudoAntiOrthMatrix ε A` via negation of `signedInner ε`. -/
 theorem isPseudoAntiOrthMatrix_iff_signedInner {m : ℕ} (ε : Fin m → ℝ)
     (A : Matrix (Fin m) (Fin m) ℝ) :
@@ -633,6 +687,7 @@ theorem isPseudoAntiOrthMatrix_iff_signedInner {m : ℕ} (ε : Fin m → ℝ)
       ∀ u v : Fin m → ℝ, signedInner ε (A.mulVec u) (A.mulVec v) = -signedInner ε u v := by
   simpa [isPseudoAntiOrthMatrix_iff, neg_one_smul] using
     transpose_mul_diagonal_mul_eq_smul_iff ε A (-1)
+
 /-- Characterization of `IsOPlusMinus33 Λ` via preservation of `e33Inner` up to `±1`. -/
 theorem isOPlusMinus33_iff_e33Inner (Λ : Matrix (Fin 6) (Fin 6) ℝ) :
     IsOPlusMinus33 Λ ↔
@@ -640,12 +695,14 @@ theorem isOPlusMinus33_iff_e33Inner (Λ : Matrix (Fin 6) (Fin 6) ℝ) :
         (∀ u v : Fin 6 → ℝ, e33Inner (Λ.mulVec u) (Λ.mulVec v) = -e33Inner u v) := by
   simp only [isOPlusMinus33_iff, isPseudoOrthMatrix_iff_signedInner,
     isPseudoAntiOrthMatrix_iff_signedInner, e33Inner_def]
+
 /-- Preservation of squared `e33Inner` under `IsOPlusMinus33 Λ`. -/
 theorem IsOPlusMinus33.e33Inner_sq {Λ : Matrix (Fin 6) (Fin 6) ℝ} (hΛ : IsOPlusMinus33 Λ)
     (u v : Fin 6 → ℝ) : e33Inner (Λ.mulVec u) (Λ.mulVec v) ^ 2 = e33Inner u v ^ 2 := by
   rcases (isOPlusMinus33_iff_e33Inner Λ).mp hΛ with h | h
   · rw [h u v]
   · rw [h u v, neg_sq]
+
 /-- Every `Λ` in `O±(3, 3)` satisfies `(Λ.det) ^ 2 = 1`. -/
 theorem det_sq_eq_one_of_isOPlusMinus33 {Λ : Matrix (Fin 6) (Fin 6) ℝ} (hΛ : IsOPlusMinus33 Λ) :
     Λ.det ^ 2 = 1 := by
@@ -659,13 +716,16 @@ theorem det_sq_eq_one_of_isOPlusMinus33 {Λ : Matrix (Fin 6) (Fin 6) ℝ} (hΛ :
   · have hd := congrArg Matrix.det h
     simp only [Matrix.det_mul, Matrix.det_transpose, Matrix.det_neg, Fintype.card_fin,
       Even.neg_one_pow (by decide : Even 6), one_mul, hdiag] at hd; linarith
+
 /-- Every `Λ` in `O±(3, 3)` has unit determinant (`Λ.det ≠ 0`). -/
 theorem isUnit_det_of_isOPlusMinus33 {Λ : Matrix (Fin 6) (Fin 6) ℝ} (hΛ : IsOPlusMinus33 Λ) :
     IsUnit Λ.det :=
   isUnit_iff_ne_zero.mpr fun h0 ↦ by
     have hsq := det_sq_eq_one_of_isOPlusMinus33 hΛ; rw [h0] at hsq; norm_num at hsq
+
 /-- Positive witness: the `6 × 6` identity matrix belongs to `O±(3, 3)`. -/
 theorem isOPlusMinus33_one : IsOPlusMinus33 1 := Or.inl (by simp [isPseudoOrthMatrix_iff])
+
 /-- Anti-orthogonal witness in `O±(3, 3)` swapping the positive and negative coordinates. -/
 theorem exists_isPseudoAntiOrthMatrix_e33Sign :
     ∃ Λ : Matrix (Fin 6) (Fin 6) ℝ, IsPseudoAntiOrthMatrix e33Sign Λ ∧ IsOPlusMinus33 Λ := by
@@ -686,33 +746,44 @@ section DPCCone
 /-- Dirac-projective conformal embedding `x ↦ ![(1 - ‖x‖²)/2, x₀, x₁, x₂, x₃, (1 + ‖x‖²)/2]`. -/
 noncomputable def dpcCone (x : Fin 4 → ℝ) : Fin 6 → ℝ :=
   ![(1 - e42NormSq x) / 2, x 0, x 1, x 2, x 3, (1 + e42NormSq x) / 2]
+
 /-- Definitional unfolding of `PseudoEuclidean.dpcCone`. -/
 theorem dpcCone_def (x : Fin 4 → ℝ) :
     dpcCone x = ![(1 - e42NormSq x) / 2, x 0, x 1, x 2, x 3, (1 + e42NormSq x) / 2] := rfl
+
 /-- Coordinate `0` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_zero (x : Fin 4 → ℝ) : dpcCone x 0 = (1 - e42NormSq x) / 2 := rfl
+
 /-- Coordinate `1` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_one (x : Fin 4 → ℝ) : dpcCone x 1 = x 0 := rfl
+
 /-- Coordinate `2` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_two (x : Fin 4 → ℝ) : dpcCone x 2 = x 1 := rfl
+
 /-- Coordinate `3` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_three (x : Fin 4 → ℝ) : dpcCone x 3 = x 2 := rfl
+
 /-- Coordinate `4` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_four (x : Fin 4 → ℝ) : dpcCone x 4 = x 3 := rfl
+
 /-- Coordinate `5` of `PseudoEuclidean.dpcCone x`. -/
 @[simp, grind =] theorem dpcCone_five (x : Fin 4 → ℝ) : dpcCone x 5 = (1 + e42NormSq x) / 2 := rfl
+
 /-- Every image `dpcCone x` lies on the null cone of `ℝ^{3,3}`: `e33NormSq (dpcCone x) = 0`. -/
 theorem e33NormSq_dpcCone (x : Fin 4 → ℝ) : e33NormSq (dpcCone x) = 0 := by
   simp only [e33NormSq_apply, dpcCone_zero, dpcCone_one, dpcCone_two, dpcCone_three, dpcCone_four,
     dpcCone_five, e42NormSq_apply]; ring
+
 /-- Inner product identity `⟨dpcCone x, dpcCone y⟩_{3,3} = -(1/2) * ‖x - y‖²_{2,2}`. -/
 theorem e33Inner_dpcCone (x y : Fin 4 → ℝ) :
     e33Inner (dpcCone x) (dpcCone y) = -(1 / 2 : ℝ) * e42NormSq (x - y) := by
   simp only [e33Inner_apply, dpcCone_zero, dpcCone_one, dpcCone_two, dpcCone_three, dpcCone_four,
     dpcCone_five, e42NormSq_apply, Pi.sub_apply]; ring
+
 /-- Normalization hyperplane condition `dpcCone x 0 + dpcCone x 5 = 1`. -/
 theorem dpcCone_zero_add_five (x : Fin 4 → ℝ) : dpcCone x 0 + dpcCone x 5 = 1 := by
   simp only [dpcCone_zero, dpcCone_five]; ring
+
 /-- Difference recovery `dpcCone x 5 - dpcCone x 0 = e42NormSq x`. -/
 theorem dpcCone_five_sub_zero (x : Fin 4 → ℝ) : dpcCone x 5 - dpcCone x 0 = e42NormSq x := by
   simp only [dpcCone_zero, dpcCone_five]; ring

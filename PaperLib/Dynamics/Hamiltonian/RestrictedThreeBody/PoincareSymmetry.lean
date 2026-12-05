@@ -370,6 +370,7 @@ lemma infDist_xzSymmetry (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) := (r, 0)
 
 @[simp, grind =] lemma equilState_fst (r : EuclideanSpace ℝ (Fin 3)) : (equilState r).1 = r := rfl
+
 @[simp, grind =] lemma equilState_snd (r : EuclideanSpace ℝ (Fin 3)) : (equilState r).2 = 0 := rfl
 
 private lemma xzSymmetry_equilState_of_y_zero {r : EuclideanSpace ℝ (Fin 3)} (hy : r 1 = 0) :

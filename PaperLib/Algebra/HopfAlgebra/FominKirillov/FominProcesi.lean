@@ -72,12 +72,16 @@ noncomputable def starGen (i : Fin m) : FominKirillovAlgebra K (m + 1) :=
 
 lemma starGen_def (i : Fin m) : starGen K i = gen (K := K) i.castSucc (Fin.last m) := by
   rw [starGen]
+
 @[simp, grind =] lemma starGen_mul_self (i : Fin m) : starGen K i * starGen K i = 0 :=
   gen_mul_self i.castSucc (Fin.last m)
+
 lemma starGen_ne_zero [Nontrivial K] (i : Fin m) : starGen K i ≠ 0 :=
   gen_ne_zero (Fin.castSucc_lt_last i).ne
+
 lemma starGen_mem_degSpace (i : Fin m) : starGen K i ∈ degSpace K (m + 1) 1 :=
   gen_mem_degSpace i.castSucc (Fin.last m)
+
 lemma starGen_mem_weightSpace (i : Fin m) :
     starGen K i ∈ weightSpace K (Equiv.Perm (Fin (m + 1))) (FominKirillovAlgebra K (m + 1))
       (Equiv.swap i.castSucc (Fin.last m)) :=
@@ -91,6 +95,7 @@ noncomputable def fpSubalgebra : Subalgebra K (FominKirillovAlgebra K (m + 1)) :
 
 lemma fpSubalgebra_def :
     fpSubalgebra K m = Algebra.adjoin K (Set.range (starGen K (m := m))) := by rw [fpSubalgebra]
+
 lemma starGen_mem_fpSubalgebra (i : Fin m) : starGen K i ∈ fpSubalgebra K m :=
   Algebra.subset_adjoin ⟨i, rfl⟩
 
@@ -101,11 +106,15 @@ noncomputable def wordEval (w : List (Fin m)) : FominKirillovAlgebra K (m + 1) :
   (w.map (starGen K)).prod
 
 lemma wordEval_def (w : List (Fin m)) : wordEval K w = (w.map (starGen K)).prod := by rw [wordEval]
+
 @[simp, grind =] lemma wordEval_nil : wordEval K ([] : List (Fin m)) = 1 := by simp [wordEval]
+
 @[simp, grind =] lemma wordEval_cons (i : Fin m) (w : List (Fin m)) :
     wordEval K (i :: w) = starGen K i * wordEval K w := by simp [wordEval]
+
 @[simp, grind =] lemma wordEval_append (w₁ w₂ : List (Fin m)) :
     wordEval K (w₁ ++ w₂) = wordEval K w₁ * wordEval K w₂ := by simp [wordEval]
+
 lemma wordEval_singleton (i : Fin m) : wordEval K [i] = starGen K i := by simp [wordEval]
 
 lemma wordEval_mem_fpSubalgebra (w : List (Fin m)) : wordEval K w ∈ fpSubalgebra K m := by
@@ -278,8 +287,10 @@ theorem skewDeriv_swap (i j : Fin m) : skewDeriv K j i = -skewDeriv K i j := by
 
 lemma skewDeriv_ι_left {i j : Fin m} (hij : i ≠ j) :
     skewDeriv K i j (FreeAlgebra.ι K i) = -(FreeAlgebra.ι K i * FreeAlgebra.ι K j) := by simp [hij]
+
 lemma skewDeriv_ι_right {i j : Fin m} (hij : i ≠ j) :
     skewDeriv K i j (FreeAlgebra.ι K j) = FreeAlgebra.ι K j * FreeAlgebra.ι K i := by simp [hij]
+
 lemma skewDeriv_ι_of_ne {i j k : Fin m} (hki : k ≠ i) (hkj : k ≠ j) :
     skewDeriv K i j (FreeAlgebra.ι K k) = 0 := by simp [hki, hkj]
 
@@ -310,29 +321,39 @@ def fpIdeal : TwoSidedIdeal (FreeAlgebra K (Fin m)) :=
 
 lemma mem_fpIdeal_iff {u : FreeAlgebra K (Fin m)} : u ∈ fpIdeal K m ↔ FPIdealMem K m u := by
   simp [fpIdeal]
+
 lemma sq_mem_fpIdeal (k : Fin m) : FreeAlgebra.ι K k * FreeAlgebra.ι K k ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.sq k)
+
 lemma zero_mem_fpIdeal : (0 : FreeAlgebra K (Fin m)) ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr FPIdealMem.zero
+
 lemma add_mem_fpIdeal {u v : FreeAlgebra K (Fin m)}
     (hu : u ∈ fpIdeal K m) (hv : v ∈ fpIdeal K m) : u + v ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.add (mem_fpIdeal_iff.mp hu) (mem_fpIdeal_iff.mp hv))
+
 lemma neg_mem_fpIdeal {u : FreeAlgebra K (Fin m)} (hu : u ∈ fpIdeal K m) : -u ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.neg (mem_fpIdeal_iff.mp hu))
+
 lemma sub_mem_fpIdeal {u v : FreeAlgebra K (Fin m)}
     (hu : u ∈ fpIdeal K m) (hv : v ∈ fpIdeal K m) : u - v ∈ fpIdeal K m := by
   rw [sub_eq_add_neg]; exact add_mem_fpIdeal hu (neg_mem_fpIdeal hv)
+
 lemma mul_left_mem_fpIdeal (a : FreeAlgebra K (Fin m)) {u : FreeAlgebra K (Fin m)}
     (hu : u ∈ fpIdeal K m) : a * u ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.mul_left a (mem_fpIdeal_iff.mp hu))
+
 lemma mul_right_mem_fpIdeal {u : FreeAlgebra K (Fin m)} (b : FreeAlgebra K (Fin m))
     (hu : u ∈ fpIdeal K m) : u * b ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.mul_right b (mem_fpIdeal_iff.mp hu))
+
 lemma smul_mem_fpIdeal (r : K) {u : FreeAlgebra K (Fin m)} (hu : u ∈ fpIdeal K m) :
     r • u ∈ fpIdeal K m := by rw [Algebra.smul_def]; exact mul_left_mem_fpIdeal _ hu
+
 lemma skewDeriv_mem_fpIdeal (i j : Fin m) {u : FreeAlgebra K (Fin m)}
     (hu : u ∈ fpIdeal K m) : skewDeriv K i j u ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.skewDeriv i j (mem_fpIdeal_iff.mp hu))
+
 lemma freePermEquiv_mem_fpIdeal (σ : Equiv.Perm (Fin m)) {u : FreeAlgebra K (Fin m)}
     (hu : u ∈ fpIdeal K m) : freePermEquiv K σ u ∈ fpIdeal K m :=
   mem_fpIdeal_iff.mpr (FPIdealMem.perm σ (mem_fpIdeal_iff.mp hu))
@@ -352,6 +373,7 @@ variable (K m) in
 def cMk : FreeAlgebra K (Fin m) →ₐ[K] CAlg K m := (fpIdeal K m).ringCon.mkₐ K
 
 lemma cMk_def : cMk K m = (fpIdeal K m).ringCon.mkₐ K := by rw [cMk]
+
 theorem cMk_surjective : Function.Surjective (cMk K m) :=
   RingCon.mkₐ_surjective (fpIdeal K m).ringCon
 
@@ -362,6 +384,7 @@ theorem cMk_eq_iff {u v : FreeAlgebra K (Fin m)} :
 
 theorem cMk_eq_zero_iff {u : FreeAlgebra K (Fin m)} : cMk K m u = 0 ↔ u ∈ fpIdeal K m := by
   rw [← map_zero (cMk K m), cMk_eq_iff, sub_zero]
+
 theorem cMk_eq_zero_of_mem_fpIdeal {u : FreeAlgebra K (Fin m)} (hu : u ∈ fpIdeal K m) :
     cMk K m u = 0 := cMk_eq_zero_iff.mpr hu
 
@@ -370,6 +393,7 @@ variable (K) in
 def cGen (k : Fin m) : CAlg K m := cMk K m (FreeAlgebra.ι K k)
 
 lemma cGen_def (k : Fin m) : cGen K k = cMk K m (FreeAlgebra.ι K k) := by rw [cGen]
+
 @[simp, grind =] lemma cGen_mul_self (k : Fin m) : cGen K k * cGen K k = 0 := by
   rw [cGen, ← map_mul]; exact cMk_eq_zero_of_mem_fpIdeal (sq_mem_fpIdeal k)
 
@@ -378,8 +402,10 @@ variable (K) in
 def cWord (w : List (Fin m)) : FreeAlgebra K (Fin m) := (w.map (FreeAlgebra.ι K)).prod
 
 @[simp, grind =] lemma cWord_nil : cWord K ([] : List (Fin m)) = 1 := by simp [cWord]
+
 @[simp, grind =] lemma cWord_cons (i : Fin m) (w : List (Fin m)) :
     cWord K (i :: w) = FreeAlgebra.ι K i * cWord K w := by simp [cWord]
+
 @[simp, grind =] lemma cWord_append (w₁ w₂ : List (Fin m)) :
     cWord K (w₁ ++ w₂) = cWord K w₁ * cWord K w₂ := by simp [cWord]
 
@@ -388,8 +414,10 @@ variable (K) in
 def cWordEval (w : List (Fin m)) : CAlg K m := cMk K m (cWord K w)
 
 @[simp, grind =] lemma cWordEval_nil : cWordEval K ([] : List (Fin m)) = 1 := by simp [cWordEval]
+
 @[simp, grind =] lemma cWordEval_cons (i : Fin m) (w : List (Fin m)) :
     cWordEval K (i :: w) = cGen K i * cWordEval K w := by simp [cWordEval, cGen]
+
 @[simp, grind =] lemma cWordEval_append (w₁ w₂ : List (Fin m)) :
     cWordEval K (w₁ ++ w₂) = cWordEval K w₁ * cWordEval K w₂ := by simp [cWordEval]
 
@@ -687,8 +715,10 @@ noncomputable def cSkewDeriv (i j : Fin m) : CAlg K m →ₗ[K] CAlg K m := cSke
 
 @[simp] lemma cSkewDeriv_one (i j : Fin m) : cSkewDeriv K i j 1 = 0 := by
   rw [← map_one (cMk K m), cSkewDeriv_cMk, skewDeriv_one, map_zero]
+
 @[simp] lemma cSkewDeriv_self (i : Fin m) : cSkewDeriv K i i = 0 := by
   ext x; obtain ⟨u, rfl⟩ := cMk_surjective x; simp [cSkewDeriv_cMk]
+
 lemma cSkewDeriv_swap (i j : Fin m) : cSkewDeriv K j i = -cSkewDeriv K i j := by
   ext x; obtain ⟨u, rfl⟩ := cMk_surjective x; simp [cSkewDeriv_cMk, skewDeriv_swap i j]
 
@@ -1063,6 +1093,7 @@ noncomputable def cToFK : CAlg K m →ₐ[K] FominKirillovAlgebra K (m + 1) :=
     exact freeToFK_eq_zero_of_mem_fpIdeal (((fpIdeal K m).rel_iff u v).mp h)
 
 private lemma cToFK_cMk (u : FreeAlgebra K (Fin m)) : cToFK K m (cMk K m u) = freeToFK K m u := rfl
+
 @[simp, grind =] lemma cToFK_cGen (k : Fin m) : cToFK K m (cGen K k) = starGen K k := freeToFK_ι k
 
 @[simp] lemma cToFK_cWordEval (w : List (Fin m)) : cToFK K m (cWordEval K w) = wordEval K w := by
@@ -1311,7 +1342,9 @@ instance instCommMonoid {n : ℕ} : CommMonoid (FinsetUnion n) where
   mul_comm a b := FinsetUnion.ext (Finset.union_comm a.val b.val)
 
 @[simp] lemma val_one {n : ℕ} : (1 : FinsetUnion n).val = ∅ := by rfl
+
 @[simp] lemma val_mul {n : ℕ} (s t : FinsetUnion n) : (s * t).val = s.val ∪ t.val := by rfl
+
 lemma mk_mul_mk {n : ℕ} (S T : Finset (Fin n)) : (⟨S⟩ : FinsetUnion n) * ⟨T⟩ = ⟨S ∪ T⟩ := by
   ext; rfl
 
@@ -1378,6 +1411,7 @@ lemma mem_supportSpace_iff {T : Finset (Fin n)} {a : FominKirillovAlgebra K n} :
 
 theorem one_mem_supportSpace : (1 : FominKirillovAlgebra K n) ∈ supportSpace K n ∅ := by
   rw [mem_supportSpace_iff, map_one]; rfl
+
 theorem gen_mem_supportSpace (i j : Fin n) : gen (K := K) i j ∈ supportSpace K n {i, j} := by
   rw [mem_supportSpace_iff, supportCoact_gen]
 
@@ -1390,6 +1424,7 @@ theorem mul_mem_supportSpace {U V : Finset (Fin n)} {a b : FominKirillovAlgebra 
 
 /-- The letter support of a star-generator word `w : List (Fin m)`. -/
 def wordSupport {m : ℕ} (w : List (Fin m)) : Finset (Fin m) := w.toFinset
+
 lemma wordSupport_def {m : ℕ} (w : List (Fin m)) : wordSupport w = w.toFinset := by rw [wordSupport]
 
 /-- Any nonempty star-generator word `w : List (Fin m)` evaluates into the index-support component

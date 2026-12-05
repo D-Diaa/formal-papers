@@ -16,8 +16,8 @@ import TauCeti.NumberTheory.NumberField.FinitePlace.Basic
 # Evertse–Ferretti Subspace Weight Filtration and Twisted Subspace Determinants
 
 Implements the supermodular subspace-weight filtration of Evertse–Ferretti (§15) on a number
-field `K`, together with the twisted subspace determinant `twistedSubspaceDet` and its upper,
-lower, and quotient bounds.
+field `K`, together with the twisted subspace determinant `twistedSubspaceDet` and its upper and
+lower bounds.
 
 ## Main declarations
 
@@ -30,8 +30,6 @@ lower, and quotient bounds.
 - `NumberField.twistedSubspaceDet`: basis-independent twisted Plücker determinant of a subspace.
 - `NumberField.twistedSubspaceDet_le_of_weight` and `NumberField.le_twistedSubspaceDet_of_weight`:
   upper and lower bounds connecting `twistedSubspaceDet` to `TauCeti.weight` and `subspaceHeight`.
-- `NumberField.twistedSubspaceDet_le_mul_prod_twistedHeight`: Laplace-expansion quotient bound
-  comparing `twistedSubspaceDet W` with `twistedSubspaceDet W₁ * ∏ j, twistedHeight (y j)`.
 - `NumberField.subspaceLogHeight_ge_of_twistedSubspaceDet_le`: lower bound on `subspaceLogHeight W`
   from a small ratio `twistedSubspaceDet W / twistedSubspaceDet (W ⊓ maxWeightSubspace L c Q)`.
 -/

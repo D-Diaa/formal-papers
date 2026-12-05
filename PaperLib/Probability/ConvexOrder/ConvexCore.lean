@@ -266,16 +266,19 @@ private lemma integrable_of_bounded_density {μ : Measure E} [IsFiniteMeasure μ
     (hw_meas : Measurable w) (hw_nn : ∀ y, 0 ≤ w y) (hw_le : ∀ y, w y ≤ B) : Integrable w μ :=
   (integrable_const B).mono' hw_meas.aestronglyMeasurable (ae_of_all μ fun y ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (hw_nn y)]; exact hw_le y)
+
 private lemma isProbabilityMeasure_withDensity_ofReal {μ : Measure E} {w : E → ℝ}
     (hw_int : Integrable w μ) (hw_nn : ∀ y, 0 ≤ w y) (hint : ∫ y, w y ∂μ = 1) :
     IsProbabilityMeasure (μ.withDensity fun y ↦ ENNReal.ofReal (w y)) :=
   ⟨by rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
         ← ofReal_integral_eq_lintegral_ofReal hw_int (ae_of_all μ hw_nn), hint, ENNReal.ofReal_one]⟩
+
 private lemma withDensity_ofReal_le_smul (μ : Measure E) [SFinite μ] {w : E → ℝ} {B : ℝ}
     (hw_le : ∀ y, w y ≤ B) :
     (μ.withDensity fun y ↦ ENNReal.ofReal (w y)) ≤ ENNReal.ofReal B • μ := fun s ↦
   (withDensity_apply' _ s).trans_le ((lintegral_mono fun y ↦ ENNReal.ofReal_le_ofReal (hw_le y)
     ).trans_eq (by simp))
+
 private lemma integral_withDensity_ofReal_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (μ : Measure E) {w : E → ℝ} (hw_meas : Measurable w) (hw_nn : ∀ y, 0 ≤ w y) (g : E → F) :
     ∫ y, g y ∂(μ.withDensity fun y ↦ ENNReal.ofReal (w y)) = ∫ y, w y • g y ∂μ := by
@@ -283,6 +286,7 @@ private lemma integral_withDensity_ofReal_eq {F : Type*} [NormedAddCommGroup F] 
     (ae_of_all μ fun _ ↦ ENNReal.ofReal_lt_top)]
   refine integral_congr_ae (ae_of_all μ fun y ↦ ?_)
   dsimp only; rw [ENNReal.toReal_ofReal (hw_nn y)]
+
 private lemma eLpNorm_rnDeriv_withDensity_ofReal (μ : Measure E) [SigmaFinite μ] {w : E → ℝ}
     (hw_meas : Measurable w) (hw_nn : ∀ y, 0 ≤ w y) :
     eLpNorm ((μ.withDensity fun y ↦ ENNReal.ofReal (w y)).rnDeriv μ) ⊤ μ = eLpNorm w ⊤ μ ∧
@@ -322,6 +326,7 @@ private lemma integrableOn_exp_inner_smul_ball (μ : Measure E) [IsFiniteMeasure
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   exact mul_le_mul (Real.exp_le_exp.mpr ((le_abs_self _).trans ((abs_real_inner_le_norm θ y).trans
     (mul_le_mul_of_nonneg_left hyR (norm_nonneg θ))))) hyR (norm_nonneg y) (Real.exp_pos _).le
+
 private lemma hasFDerivAt_integral_exp_inner_ball (μ : Measure E) [IsFiniteMeasure μ] (R : ℝ)
     (θ₀ : E) : HasFDerivAt (fun θ : E ↦ ∫ y in ball 0 R, Real.exp ⟪θ, y⟫ ∂μ)
       (∫ y in ball 0 R, Real.exp ⟪θ₀, y⟫ • innerSL ℝ y ∂μ) θ₀ := by
@@ -517,6 +522,7 @@ theorem exists_omnidirectional_tilted_density [Nontrivial E] {μ : Measure E}
       ext y; by_cases hy : y ∈ ball (0 : E) R <;> simp [w, hy, mul_smul]
     rw [hEq, integral_indicator measurableSet_ball, integral_smul, hbary_zero, smul_zero]
   exact ⟨w, B, hw_meas, hB_nn, hw_bounds, hw_smul_int, hprob, hint_zero⟩
+
 private lemma hyperplane_cond_mem_convexCore_zero {μ : Measure E} [IsProbabilityMeasure μ]
     (h0 : (0 : E) ∈ convexCore μ) {u : E} (hu_sph : u ∈ sphere (0 : E) 1)
     (hu_zero : μ {y : E | 0 < ⟪u, y⟫} = 0) :

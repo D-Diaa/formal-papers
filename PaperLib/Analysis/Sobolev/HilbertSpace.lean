@@ -84,9 +84,13 @@ instance instModuleReal : Module ℝ (FrobeniusCLM E F) where
   zero_smul _ := FrobeniusCLM.ext (zero_smul ℝ _)
 
 @[simp] theorem toCLM_zero : (0 : FrobeniusCLM E F).toCLM = 0 := rfl
+
 @[simp] theorem toCLM_add (A B : FrobeniusCLM E F) : (A + B).toCLM = A.toCLM + B.toCLM := rfl
+
 @[simp] theorem toCLM_neg (A : FrobeniusCLM E F) : (-A).toCLM = -A.toCLM := rfl
+
 @[simp] theorem toCLM_sub (A B : FrobeniusCLM E F) : (A - B).toCLM = A.toCLM - B.toCLM := rfl
+
 @[simp] theorem toCLM_smul (c : ℝ) (A : FrobeniusCLM E F) : (c • A).toCLM = c • A.toCLM := rfl
 
 /-- Underlying linear equivalence `FrobeniusCLM E F ≃ₗ[ℝ] (E →L[ℝ] F)`. -/
@@ -96,6 +100,7 @@ def toCLMLinearEquiv : FrobeniusCLM E F ≃ₗ[ℝ] (E →L[ℝ] F) where
 
 @[simp]
 theorem toCLMLinearEquiv_apply (A : FrobeniusCLM E F) : toCLMLinearEquiv A = A.toCLM := rfl
+
 @[simp]
 theorem toCLMLinearEquiv_symm_apply (L : E →L[ℝ] F) : toCLMLinearEquiv.symm L = ⟨L⟩ := rfl
 
@@ -235,6 +240,7 @@ instance instFiniteDimensional [FiniteDimensional ℝ F] :
 
 /-- Topological Borel measurable space on `FrobeniusCLM E F`. -/
 instance instMeasurableSpace : MeasurableSpace (FrobeniusCLM E F) := borel (FrobeniusCLM E F)
+
 /-- `FrobeniusCLM E F` carries its Borel $\sigma$-algebra. -/
 instance instBorelSpace : BorelSpace (FrobeniusCLM E F) := ⟨rfl⟩
 
@@ -275,6 +281,7 @@ def toCLMEquivL : FrobeniusCLM E F ≃L[ℝ] (E →L[ℝ] F) :=
     (fun L ↦ norm_le_sqrt_finrank_mul_norm_toCLM ⟨L⟩)
 
 @[simp] theorem toCLMEquivL_apply (A : FrobeniusCLM E F) : toCLMEquivL A = A.toCLM := rfl
+
 @[simp] theorem toCLMEquivL_symm_apply (L : E →L[ℝ] F) : toCLMEquivL.symm L = ⟨L⟩ := rfl
 
 end InnerProduct
@@ -318,17 +325,21 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
 instance HilbertIteratedGradient.instNormedAddCommGroup (j : ℕ) :
     NormedAddCommGroup (HilbertIteratedGradient E j) :=
   (hilbertGradientStage E j).normedAddCommGroup
+
 /-- Real inner product space structure on `HilbertIteratedGradient E j`. -/
 instance HilbertIteratedGradient.instInnerProductSpace (j : ℕ) :
     InnerProductSpace ℝ (HilbertIteratedGradient E j) :=
   (hilbertGradientStage E j).innerProductSpace
+
 /-- Finite-dimensionality of `HilbertIteratedGradient E j`. -/
 instance HilbertIteratedGradient.instFiniteDimensional (j : ℕ) :
     FiniteDimensional ℝ (HilbertIteratedGradient E j) :=
   (hilbertGradientStage E j).finiteDimensional
+
 /-- Completeness of `HilbertIteratedGradient E j`. -/
 instance HilbertIteratedGradient.instCompleteSpace (j : ℕ) :
     CompleteSpace (HilbertIteratedGradient E j) := inferInstance
+
 /-- Second-countability of `HilbertIteratedGradient E j`. -/
 instance HilbertIteratedGradient.instSecondCountableTopology (j : ℕ) :
     SecondCountableTopology (HilbertIteratedGradient E j) := inferInstance
@@ -364,10 +375,13 @@ def equivIteratedGradient :
 
 theorem equivIteratedGradient_zero (v : HilbertIteratedGradient E 0) :
     equivIteratedGradient E 0 v = v := rfl
+
 theorem equivIteratedGradient_symm_zero (v : TauCeti.IteratedGradient E 0) :
     (equivIteratedGradient E 0).symm v = v := rfl
+
 theorem equivIteratedGradient_succ_apply (j : ℕ) (A : HilbertIteratedGradient E (j + 1)) (x : E) :
     equivIteratedGradient E (j + 1) A x = equivIteratedGradient E j (A.toCLM x) := rfl
+
 theorem toCLM_equivIteratedGradient_symm_succ_apply (j : ℕ)
     (L : TauCeti.IteratedGradient E (j + 1)) (x : E) :
     ((equivIteratedGradient E (j + 1)).symm L).toCLM x =
@@ -443,9 +457,13 @@ instance instModuleReal (k : ℕ) : Module ℝ (Hk mu Omega k) where
   add_smul _ _ _ := Hk.ext (add_smul _ _ _); zero_smul _ := Hk.ext (zero_smul ℝ _)
 
 @[simp] theorem toWkp_zero (k : ℕ) : (0 : Hk mu Omega k).toWkp = 0 := rfl
+
 @[simp] theorem toWkp_add {k : ℕ} (u v : Hk mu Omega k) : (u + v).toWkp = u.toWkp + v.toWkp := rfl
+
 @[simp] theorem toWkp_neg {k : ℕ} (u : Hk mu Omega k) : (-u).toWkp = -u.toWkp := rfl
+
 @[simp] theorem toWkp_sub {k : ℕ} (u v : Hk mu Omega k) : (u - v).toWkp = u.toWkp - v.toWkp := rfl
+
 @[simp]
 theorem toWkp_smul {k : ℕ} (c : ℝ) (u : Hk mu Omega k) : (c • u).toWkp = c • u.toWkp := rfl
 
@@ -456,6 +474,7 @@ def toWkpLinearEquiv (k : ℕ) : Hk mu Omega k ≃ₗ[ℝ] TauCeti.Wkp mu Omega 
 
 @[simp]
 theorem toWkpLinearEquiv_apply (k : ℕ) (u : Hk mu Omega k) : toWkpLinearEquiv k u = u.toWkp := rfl
+
 @[simp] theorem toWkpLinearEquiv_symm_apply (k : ℕ) (u : TauCeti.Wkp mu Omega 2 k) :
     (toWkpLinearEquiv k).symm u = ⟨u⟩ := rfl
 
@@ -465,9 +484,11 @@ def value (k : ℕ) (u : Hk mu Omega k) : Lp ℝ 2 (mu.restrict Omega) :=
 
 theorem value_def (k : ℕ) (u : Hk mu Omega k) : value k u = TauCeti.Wkp.value k u.toWkp :=
   rfl
+
 @[simp]
 theorem value_add (k : ℕ) (u v : Hk mu Omega k) : value k (u + v) = value k u + value k v :=
   TauCeti.Wkp.value_add k u.toWkp v.toWkp
+
 @[simp]
 theorem value_smul (k : ℕ) (c : ℝ) (u : Hk mu Omega k) : value k (c • u) = c • value k u :=
   TauCeti.Wkp.value_smul k c u.toWkp
@@ -478,16 +499,19 @@ def lowerOrder (k : ℕ) (u : Hk mu Omega (k + 1)) : Hk mu Omega k :=
 
 @[simp] theorem toWkp_lowerOrder (k : ℕ) (u : Hk mu Omega (k + 1)) :
     (lowerOrder k u).toWkp = TauCeti.Wkp.lowerOrder k u.toWkp := rfl
+
 @[simp] theorem lowerOrder_add (k : ℕ) (u v : Hk mu Omega (k + 1)) :
     lowerOrder k (u + v) = lowerOrder k u + lowerOrder k v := by
   refine Hk.ext ?_
   simpa only [toWkp_lowerOrder, toWkp_add, ← TauCeti.Wkp.lowerOrderL_apply] using
     map_add (TauCeti.Wkp.lowerOrderL k) u.toWkp v.toWkp
+
 @[simp] theorem lowerOrder_smul (k : ℕ) (c : ℝ) (u : Hk mu Omega (k + 1)) :
     lowerOrder k (c • u) = c • lowerOrder k u := by
   refine Hk.ext ?_
   simpa only [toWkp_lowerOrder, toWkp_smul, ← TauCeti.Wkp.lowerOrderL_apply] using
     map_smul (TauCeti.Wkp.lowerOrderL k) c u.toWkp
+
 @[simp] theorem value_lowerOrder (k : ℕ) (u : Hk mu Omega (k + 1)) :
     value k (lowerOrder k u) = value (k + 1) u := (TauCeti.Wkp.value_succ k u.toWkp).symm
 
@@ -508,6 +532,7 @@ theorem hilbertGrad_ae_eq (k : ℕ) (u : Hk mu Omega (k + 1)) :
 @[simp] theorem hilbertGrad_add (k : ℕ) (u v : Hk mu Omega (k + 1)) :
     hilbertGrad k (u + v) = hilbertGrad k u + hilbertGrad k v := by
   simp only [hilbertGrad, toWkp_add, ← TauCeti.Wkp.iteratedGradientL_apply, map_add]
+
 @[simp] theorem hilbertGrad_smul (k : ℕ) (c : ℝ) (u : Hk mu Omega (k + 1)) :
     hilbertGrad k (c • u) = c • hilbertGrad k u := by
   simp only [hilbertGrad, toWkp_smul, ← TauCeti.Wkp.iteratedGradientL_apply, map_smul]
@@ -573,12 +598,14 @@ def innerProductCore (k : ℕ) : InnerProductSpace.Core ℝ (Hk mu Omega k) wher
 /-- Normed additive commutative group structure on `Hk mu Omega k`. -/
 instance instNormedAddCommGroup (k : ℕ) : NormedAddCommGroup (Hk mu Omega k) :=
   (innerProductCore (mu := mu) (Omega := Omega) k).toNormedAddCommGroup
+
 /-- Real inner product space structure on `Hk mu Omega k`. -/
 instance instInnerProductSpace (k : ℕ) : InnerProductSpace ℝ (Hk mu Omega k) :=
   InnerProductSpace.ofCore (innerProductCore (mu := mu) (Omega := Omega) k).toCore
 
 @[simp] theorem inner_zero (u v : Hk mu Omega 0) :
     ⟪u, v⟫_ℝ = ⟪TauCeti.Wkp.value 0 u.toWkp, TauCeti.Wkp.value 0 v.toWkp⟫_ℝ := rfl
+
 @[simp] theorem inner_succ (k : ℕ) (u v : Hk mu Omega (k + 1)) :
     ⟪u, v⟫_ℝ = ⟪lowerOrder k u, lowerOrder k v⟫_ℝ + ⟪hilbertGrad k u, hilbertGrad k v⟫_ℝ := rfl
 
@@ -643,6 +670,7 @@ def toWkpEquivL (k : ℕ) : Hk mu Omega k ≃L[ℝ] TauCeti.Wkp mu Omega 2 k :=
     (fun w ↦ norm_le_max_sqrt_finrank_pow_mul_norm_toWkp k ⟨w⟩)
 
 @[simp] theorem toWkpEquivL_apply (k : ℕ) (u : Hk mu Omega k) : toWkpEquivL k u = u.toWkp := rfl
+
 @[simp] theorem toWkpEquivL_symm_apply (k : ℕ) (w : TauCeti.Wkp mu Omega 2 k) :
     (toWkpEquivL k).symm w = ⟨w⟩ := rfl
 
@@ -667,6 +695,7 @@ def zeroEquivLp : Hk mu Omega 0 ≃ₗᵢ[ℝ] Lp ℝ 2 (mu.restrict Omega) wher
   norm_map' u := (norm_zero_order u).symm
 
 @[simp] theorem zeroEquivLp_apply (u : Hk mu Omega 0) : zeroEquivLp u = u.toWkp := rfl
+
 @[simp] theorem zeroEquivLp_symm_apply (f : Lp ℝ 2 (mu.restrict Omega)) :
     zeroEquivLp.symm f = ⟨f⟩ := rfl
 
@@ -692,6 +721,7 @@ def oneEquivW1p : Hk mu Omega 1 ≃ₗᵢ[ℝ] TauCeti.W1p mu Omega 2 where
       value_def, TauCeti.Wkp.value_one]
 
 @[simp] theorem oneEquivW1p_apply (u : Hk mu Omega 1) : oneEquivW1p u = u.toWkp := rfl
+
 @[simp]
 theorem oneEquivW1p_symm_apply (w : TauCeti.W1p mu Omega 2) : oneEquivW1p.symm w = ⟨w⟩ := rfl
 
@@ -887,6 +917,7 @@ def truncProj (b : HilbertBasis ℕ ℝ H) (K : ℕ) : H →L[ℝ] H :=
 
 @[simp] theorem truncProj_apply (b : HilbertBasis ℕ ℝ H) (K : ℕ) (v : H) :
     truncProj b K v = ∑ k ∈ Finset.range K, ⟪b k, v⟫_ℝ • b k := by simp [truncProj]
+
 @[simp] theorem truncProj_zero (b : HilbertBasis ℕ ℝ H) : truncProj b 0 = 0 := by simp [truncProj]
 
 private lemma inner_basis_truncProj_of_lt (b : HilbertBasis ℕ ℝ H) {k K : ℕ} (hk : k < K)

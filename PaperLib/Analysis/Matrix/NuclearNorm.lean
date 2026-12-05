@@ -175,21 +175,26 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 /-- Definitional expansion of `Matrix.frobeniusBilin`. -/
 theorem frobeniusBilin_def (A B : Matrix m n ℝ) :
     frobeniusBilin m n A B = ∑ i : m, ∑ j : n, A i j * B i j := rfl
+
 @[simp, grind =] theorem frobeniusBilin_apply (A B : Matrix m n ℝ) :
     frobeniusBilin m n A B = ∑ i : m, ∑ j : n, A i j * B i j := rfl
+
 /-- Symmetry of `Matrix.frobeniusBilin`. -/
 theorem frobeniusBilin_symm (A B : Matrix m n ℝ) :
     frobeniusBilin m n A B = frobeniusBilin m n B A := by simp only [frobeniusBilin_apply, mul_comm]
+
 /-- Trace formula `(Aᵀ * B).trace` for `Matrix.frobeniusBilin`. -/
 theorem frobeniusBilin_eq_trace_transpose_mul (A B : Matrix m n ℝ) :
     frobeniusBilin m n A B = (Aᵀ * B).trace := by
   simp only [frobeniusBilin_apply, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
     Matrix.transpose_apply]; exact Finset.sum_comm
+
 /-- Trace formula `(A * Bᵀ).trace` for `Matrix.frobeniusBilin`. -/
 theorem frobeniusBilin_eq_trace_mul_transpose (A B : Matrix m n ℝ) :
     frobeniusBilin m n A B = (A * Bᵀ).trace := by
   simp only [frobeniusBilin_apply, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
     Matrix.transpose_apply]
+
 open scoped Matrix.Norms.Frobenius in
 /-- Self-pairing equals the squared Frobenius norm: `frobeniusBilin m n A A = ‖A‖ ^ 2`. -/
 theorem frobeniusBilin_self_eq_norm_sq (A : Matrix m n ℝ) :
@@ -229,17 +234,22 @@ theorem nuclearNorm_eq_sum_singularValues (X : Matrix m n ℝ) :
 theorem nuclearNorm_nonneg (X : Matrix m n ℝ) : 0 ≤ nuclearNorm X :=
   nuclearNorm_eq_sum_singularValues X ▸
     Finset.sum_nonneg fun i _ ↦ X.toEuclideanLin.singularValues_nonneg i
+
 @[simp, grind =] theorem nuclearNorm_zero : nuclearNorm (0 : Matrix m n ℝ) = 0 := by
   rw [nuclearNorm_def, map_zero, map_zero]
+
 @[simp] theorem nuclearNorm_eq_zero_iff {X : Matrix m n ℝ} : nuclearNorm X = 0 ↔ X = 0 := by
   rw [nuclearNorm_def, ← TauCeti.UnitarilyInvariantSeminorm.schatten_one,
     TauCeti.UnitarilyInvariantSeminorm.schatten_apply_eq_zero_iff]
   exact (Matrix.toEuclideanLin (𝕜 := ℝ) (m := m) (n := n)).map_eq_zero_iff
+
 @[simp, grind =] theorem nuclearNorm_neg (X : Matrix m n ℝ) : nuclearNorm (-X) = nuclearNorm X := by
   rw [nuclearNorm_def, map_neg, map_neg_eq_map, nuclearNorm_def]
+
 @[simp, grind =] theorem nuclearNorm_smul (c : ℝ) (X : Matrix m n ℝ) :
     nuclearNorm (c • X) = |c| * nuclearNorm X := by
   rw [nuclearNorm_def, map_smul, map_smul_eq_mul, Real.norm_eq_abs, nuclearNorm_def]
+
 @[simp, grind =] theorem nuclearNorm_transpose [DecidableEq m] (X : Matrix m n ℝ) :
     nuclearNorm Xᵀ = nuclearNorm X := by
   rw [nuclearNorm_def, nuclearNorm_def, ← TauCeti.UnitarilyInvariantSeminorm.schatten_one,
@@ -795,10 +805,12 @@ theorem nuclearNormSubdiff_nonempty (X : Matrix m n ℝ) : (nuclearNormSubdiff X
 def IsNuclearSubgradWitness {r : Type*}
     (U : Matrix m r ℝ) (V : Matrix n r ℝ) (W : Matrix m n ℝ) : Prop :=
   Uᵀ * W = 0 ∧ W * V = 0 ∧ ‖W‖ ≤ 1
+
 /-- Definitional expansion of `Matrix.IsNuclearSubgradWitness`. -/
 theorem isNuclearSubgradWitness_def {r : Type*}
     (U : Matrix m r ℝ) (V : Matrix n r ℝ) (W : Matrix m n ℝ) :
     IsNuclearSubgradWitness U V W ↔ Uᵀ * W = 0 ∧ W * V = 0 ∧ ‖W‖ ≤ 1 := Iff.rfl
+
 @[simp, grind =] theorem isNuclearSubgradWitness_iff {r : Type*}
     (U : Matrix m r ℝ) (V : Matrix n r ℝ) (W : Matrix m n ℝ) :
     IsNuclearSubgradWitness U V W ↔ Uᵀ * W = 0 ∧ W * V = 0 ∧ ‖W‖ ≤ 1 := Iff.rfl

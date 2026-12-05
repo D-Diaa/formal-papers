@@ -85,12 +85,16 @@ namespace PaperLib.MeasureTheory
 
 private lemma isOpen_upperHalfPlane : IsOpen {z : ℂ | 0 < z.im} :=
   isOpen_lt continuous_const Complex.continuous_im
+
 private lemma convex_upperHalfPlane : Convex ℝ {z : ℂ | 0 < z.im} :=
   (convex_Ioi (0 : ℝ)).linear_preimage Complex.imCLM.toLinearMap
+
 private lemma sub_ofReal_mem_slitPlane {z : ℂ} (hz : 0 < z.im) (x : ℝ) :
     z - (x : ℂ) ∈ Complex.slitPlane := Or.inr (by simpa using hz.ne')
+
 private lemma sub_ofReal_ne_zero {z : ℂ} (hz : 0 < z.im) (x : ℝ) : z - (x : ℂ) ≠ 0 :=
   Complex.slitPlane_ne_zero (sub_ofReal_mem_slitPlane hz x)
+
 private lemma im_le_norm_sub_ofReal {z : ℂ} (hz : 0 < z.im) (x : ℝ) :
     z.im ≤ ‖z - (x : ℂ)‖ := by simpa [abs_of_pos hz] using Complex.abs_im_le_norm (z - (x : ℂ))
 
@@ -99,10 +103,12 @@ private lemma ball_im_gt_half {z w : ℂ} (hw : w ∈ Metric.ball z (z.im / 2)) 
   have hdist : ‖w - z‖ < z.im / 2 := by simpa [Metric.mem_ball, dist_eq_norm] using hw
   have him : |w.im - z.im| ≤ ‖w - z‖ := by simpa using Complex.abs_im_le_norm (w - z)
   linarith [(abs_lt.mp (him.trans_lt hdist)).1]
+
 private lemma continuous_one_add_div_mul_I (y : ℝ) :
     Continuous (fun t : ℝ ↦ (1 : ℂ) + ((t / y : ℝ) : ℂ) * I) :=
   continuous_const.add ((Complex.continuous_ofReal.comp
     (continuous_id.div_const y)).mul continuous_const)
+
 private lemma tendsto_one_add_div_mul_I (x : ℝ) :
     Tendsto (fun y : ℝ ↦ (1 : ℂ) + ((x / y : ℝ) : ℂ) * I) atTop (𝓝 1) := by
   simpa using tendsto_const_nhds.add (((Complex.continuous_ofReal.tendsto 0).comp

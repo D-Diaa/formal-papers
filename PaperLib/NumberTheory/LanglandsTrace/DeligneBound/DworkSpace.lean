@@ -137,8 +137,10 @@ def ofFun (a : (Fin n → ℕ) → ℂ_[p])
 
 @[simp] lemma coeff_mk (w : WeightedC0 p (Fin n → ℕ) (dworkWeight p n ρ)) (v : Fin n → ℕ) :
     (⟨w⟩ : DworkSpace p n ρ).coeff v = w v := rfl
+
 @[simp] lemma toWeighted_mk (w : WeightedC0 p (Fin n → ℕ) (dworkWeight p n ρ)) :
     (⟨w⟩ : DworkSpace p n ρ).toWeighted = w := rfl
+
 @[simp] lemma coeff_ofFun (a : (Fin n → ℕ) → ℂ_[p])
     (ha : Tendsto (fun v => ‖a v‖ * (dworkWeight p n ρ v).1) cofinite (nhds 0)) (v : Fin n → ℕ) :
     (ofFun a ha).coeff v = a v := rfl
@@ -219,23 +221,33 @@ lemma mul_tendsto_zero (f g : DworkSpace p n ρ) :
                            norm_nonneg f.toWeighted])
 
 instance : Zero (DworkSpace p n ρ) := ⟨⟨0⟩⟩
+
 instance : One (DworkSpace p n ρ) := ⟨⟨WeightedC0.single 0 1⟩⟩
+
 instance : Add (DworkSpace p n ρ) := ⟨fun f g => ⟨f.toWeighted + g.toWeighted⟩⟩
+
 instance : Neg (DworkSpace p n ρ) := ⟨fun f => ⟨-f.toWeighted⟩⟩
+
 instance : Sub (DworkSpace p n ρ) := ⟨fun f g => ⟨f.toWeighted - g.toWeighted⟩⟩
+
 instance : Mul (DworkSpace p n ρ) :=
   ⟨fun f g => ofFun (fun v => ∑ u ∈ multiIic v, f.coeff u * g.coeff (v - u))
     (mul_tendsto_zero f g)⟩
 
 @[simp] lemma coeff_zero (v : Fin n → ℕ) : (0 : DworkSpace p n ρ).coeff v = 0 := rfl
+
 @[simp] lemma coeff_one (v : Fin n → ℕ) :
     (1 : DworkSpace p n ρ).coeff v = if v = 0 then 1 else 0 := WeightedC0.single_apply 0 v 1
+
 @[simp] lemma coeff_add (f g : DworkSpace p n ρ) (v : Fin n → ℕ) :
     (f + g).coeff v = f.coeff v + g.coeff v := rfl
+
 @[simp] lemma coeff_neg (f : DworkSpace p n ρ) (v : Fin n → ℕ) :
     (-f).coeff v = -f.coeff v := rfl
+
 @[simp] lemma coeff_sub (f g : DworkSpace p n ρ) (v : Fin n → ℕ) :
     (f - g).coeff v = f.coeff v - g.coeff v := rfl
+
 @[simp] lemma coeff_mul (f g : DworkSpace p n ρ) (v : Fin n → ℕ) :
     (f * g).coeff v = ∑ u ∈ multiIic v, f.coeff u * g.coeff (v - u) := rfl
 
@@ -316,14 +328,18 @@ instance : NormedCommRing (DworkSpace p n ρ) where
     fun v => mul_coeff_bound f g v
 
 @[simp] lemma norm_toWeighted (f : DworkSpace p n ρ) : ‖f.toWeighted‖ = ‖f‖ := rfl
+
 lemma norm_le_iff {f : DworkSpace p n ρ} {C : ℝ} (hC : 0 ≤ C) :
     ‖f‖ ≤ C ↔ ∀ v : Fin n → ℕ, ‖f.coeff v‖ * (dworkWeight p n ρ v).1 ≤ C :=
   WeightedC0.norm_le_iff hC
+
 lemma term_le_norm (f : DworkSpace p n ρ) (v : Fin n → ℕ) :
     ‖f.coeff v‖ * (dworkWeight p n ρ v).1 ≤ ‖f‖ :=
   WeightedC0.term_le_norm f.toWeighted v
+
 lemma norm_add_le_max (f g : DworkSpace p n ρ) : ‖f + g‖ ≤ max ‖f‖ ‖g‖ :=
   WeightedC0.norm_add_le_max f.toWeighted g.toWeighted
+
 lemma exists_eq_norm {f : DworkSpace p n ρ} (hf : f ≠ 0) :
     ∃ v : Fin n → ℕ, ‖f.coeff v‖ * (dworkWeight p n ρ v).1 = ‖f‖ :=
   WeightedC0.exists_eq_norm (f := f.toWeighted) fun h =>
@@ -338,8 +354,10 @@ instance : NormOneClass (DworkSpace p n ρ) where
     simp [WeightedC0.norm_single]
 
 instance : SMul ℂ_[p] (DworkSpace p n ρ) := ⟨fun c f => ⟨c • f.toWeighted⟩⟩
+
 @[simp] lemma coeff_smul (c : ℂ_[p]) (f : DworkSpace p n ρ) (v : Fin n → ℕ) :
     (c • f).coeff v = c * f.coeff v := rfl
+
 @[simp] lemma coeff_sum {α : Type*} (s : Finset α) (f : α → DworkSpace p n ρ) (v : Fin n → ℕ) :
     (∑ a ∈ s, f a).coeff v = ∑ a ∈ s, (f a).coeff v := by
   classical
@@ -435,12 +453,16 @@ def monomial (v : Fin n → ℕ) (c : ℂ_[p]) : DworkSpace p n ρ := ⟨Weighte
 lemma coeff_monomial (v w : Fin n → ℕ) (c : ℂ_[p]) :
     (monomial v c : DworkSpace p n ρ).coeff w = if w = v then c else 0 :=
   WeightedC0.single_apply v w c
+
 @[simp] lemma coeff_monomial_same (v : Fin n → ℕ) (c : ℂ_[p]) :
     (monomial v c : DworkSpace p n ρ).coeff v = c := WeightedC0.single_apply_same v c
+
 @[simp] lemma coeff_monomial_ne {v w : Fin n → ℕ} (h : w ≠ v) (c : ℂ_[p]) :
     (monomial v c : DworkSpace p n ρ).coeff w = 0 := WeightedC0.single_apply_ne h c
+
 @[simp] lemma monomial_zero (v : Fin n → ℕ) : (monomial v 0 : DworkSpace p n ρ) = 0 :=
   ext fun w => by simp [coeff_monomial]
+
 @[simp] lemma monomial_smul (v : Fin n → ℕ) (a b : ℂ_[p]) :
     (monomial v (a * b) : DworkSpace p n ρ) = a • monomial v b :=
   ext fun w => by by_cases h : w = v <;> simp [h]
@@ -913,6 +935,7 @@ lemma eulerOp_restrict {ρ₁ ρ₂ : ℝ} (h : ρ₁ ≤ ρ₂) (j : Fin n) (f 
 
 omit [Fact p.Prime] in
 private lemma dworkB_eq : dworkB p = 1 / ((p : ℝ) - 1) + 1 / 4 := rfl
+
 omit [Fact p.Prime] in
 private lemma dworkC_eq : dworkC p = 3 / (4 * ((p : ℝ) - 1)) := rfl
 

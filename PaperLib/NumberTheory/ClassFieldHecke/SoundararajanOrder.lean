@@ -20,13 +20,22 @@ import TauCeti.NumberTheory.NumberField.Ideal.IntegersRat
 import TauCeti.NumberTheory.QuadraticOrder.Field
 
 /-!
-# Soundararajan's Lower Bound for Imaginary Quadratic Class Group Elements of Even Order
+# Algebraic and Analytic Ingredients for Even-Order Imaginary Quadratic Class Group Elements
 
-Pure-proof under standard Lean axioms of Soundararajan's (2000) lower bound on the number of
-negative fundamental
-discriminants `-Δ ∈ [-x, 0)` whose class group contains an element of exact even order `g ≥ 4`:
-`c x^(α(g) - ε) ≤ N_g^{ord}(x)` for all sufficiently large `x`, where
-`α(g) = 1/2 + 2/g` if `4 ∣ g` and `α(g) = 1/2 + 3/(g + 2)` if `g ≡ 2 (mod 4)`.
+This file provides algebraic order witnesses and analytic bounds used in studying elements of exact
+even order in ideal class groups of imaginary quadratic fields:
+
+* **Form class group order witnesses**: `exists_orderOf_eq_case1` (for `4 ∣ g`, `g ≥ 4`) and
+  `exists_orderOf_eq_case2` (for `g = 2 * g₀` with `g₀ ≥ 3` odd) construct negative fundamental
+  discriminants `-4 * d` whose ideal class group contains an element of exact order `g`.
+* **Elementary counting and divisor bound**: Cauchy–Schwarz multiplicity lower bound
+  (`sq_card_le_card_image_mul_card_diag`) and the standard divisor bound `d(n) ≤ C_ε · n ^ ε`
+  (`nat_divisors_card_le_rpow`).
+* **Primes in arithmetic progressions**: Dirichlet's prime number theorem for `ℕ` primes
+  (`tendsto_card_primes_modEq`) and a dyadic lower bound (`exists_card_primes_dyadic`).
+* **Quadratic Pólya–Vinogradov inequalities**: character sum bounds for the Jacobi symbol on
+  intervals (`abs_sum_Ioc_jacobiSym_le`) and coprime arithmetic progressions
+  (`abs_sum_Ioc_jacobiSym_modEq_le`).
 -/
 
 public section

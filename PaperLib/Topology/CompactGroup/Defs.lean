@@ -617,6 +617,7 @@ theorem mul_def (φ ψ : BirkhoffAut G) :
     φ * ψ = ⟨ψ.toContinuousMulEquiv.trans φ.toContinuousMulEquiv⟩ := (rfl)
 
 theorem one_def : (1 : BirkhoffAut G) = ⟨ContinuousMulEquiv.refl G⟩ := (rfl)
+
 theorem inv_def (φ : BirkhoffAut G) : φ⁻¹ = ⟨φ.toContinuousMulEquiv.symm⟩ := (rfl)
 
 @[simp, grind =]

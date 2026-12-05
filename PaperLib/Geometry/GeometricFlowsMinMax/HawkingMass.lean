@@ -75,11 +75,14 @@ $m_{\mathrm{H}}(A, I) = \sqrt{\frac{A}{16\pi}}\bigl(1 - \frac{I}{16\pi}\bigr)$ a
 surface area $A$ and integrated squared mean curvature $I$. -/
 def hawkingMassFormula (A I_curv : ℝ) : ℝ :=
   √(A / (16 * Real.pi)) * (1 - I_curv / (16 * Real.pi))
+
 theorem hawkingMassFormula_def (A I_curv : ℝ) :
     hawkingMassFormula A I_curv = √(A / (16 * Real.pi)) * (1 - I_curv / (16 * Real.pi)) := rfl
+
 @[simp, grind =]
 theorem hawkingMassFormula_zero_left (I_curv : ℝ) : hawkingMassFormula 0 I_curv = 0 := by
   simp [hawkingMassFormula_def]
+
 @[simp, grind =]
 theorem hawkingMassFormula_zero_right (A : ℝ) :
     hawkingMassFormula A 0 = √(A / (16 * Real.pi)) := by
@@ -226,6 +229,7 @@ of a map $f : M \to F$ from a compact Riemannian manifold into a real inner prod
 $\vec{H}_f$ is `CovariantDerivative.manifoldMeanCurvature`. -/
 def willmoreEnergy (f : M → F) : ℝ :=
   (1 / 4 : ℝ) * ∫ x, ‖manifoldMeanCurvature I f x‖ ^ 2 ∂riemannianVolume I M
+
 theorem willmoreEnergy_def (f : M → F) :
     willmoreEnergy I f =
       (1 / 4 : ℝ) * ∫ x, ‖manifoldMeanCurvature I f x‖ ^ 2 ∂riemannianVolume I M := rfl
@@ -494,6 +498,7 @@ theorem hawkingMassFormula_four_pi_sq_sixteen_pi (u : ℝ → ℝ) {r : ℝ} (hr
 identically. -/
 theorem rotationalHawkingMass_const_one (r : ℝ) :
     rotationalHawkingMass (fun _ : ℝ ↦ (1 : ℝ)) r = 0 := by simp
+
 /-- For the flat Euclidean profile $u \equiv 1$, the rotational scalar curvature vanishes. -/
 theorem rotationalScalarCurv_const_one (r : ℝ) :
     rotationalScalarCurv (fun _ : ℝ ↦ (1 : ℝ)) r = 0 := by simp

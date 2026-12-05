@@ -187,8 +187,10 @@ def leftStrikeDeriv (i : ι) : WordSeries ι R →ₗ[R] WordSeries ι R where
   toFun f := mk fun w ↦ coeff (FreeMonoid.of i * w) f
   map_add' _ _ := by ext w; simp
   map_smul' _ _ := by ext w; simp
+
 theorem leftStrikeDeriv_def (i : ι) (f : WordSeries ι R) :
     leftStrikeDeriv i f = mk fun w ↦ coeff (FreeMonoid.of i * w) f := by rfl
+
 @[simp] theorem coeff_leftStrikeDeriv (i : ι) (f : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (leftStrikeDeriv i f) = coeff (FreeMonoid.of i * w) f := by
   rw [leftStrikeDeriv_def, coeff_mk]
@@ -222,18 +224,23 @@ theorem leftStrikeDeriv_monomial [DecidableEq ι] (i : ι) (u : FreeMonoid ι) (
   | cons j l =>
     rw [FreeMonoid.ext (by simp [hl] : u.toList = (FreeMonoid.of j * FreeMonoid.ofList l).toList),
       leftStrikeDeriv_monomial_of_mul]
+
 @[simp] theorem leftStrikeDeriv_C (i : ι) (r : R) :
     leftStrikeDeriv i (C r : WordSeries ι R) = 0 := by classical ext w; simp [coeff_C]
+
 @[simp] theorem leftStrikeDeriv_one (i : ι) :
     leftStrikeDeriv i (1 : WordSeries ι R) = 0 := by
   simpa only [map_one] using leftStrikeDeriv_C (ι := ι) i (1 : R)
+
 theorem leftStrikeDeriv_X [DecidableEq ι] (i j : ι) :
     leftStrikeDeriv i (X j : WordSeries ι R) = if j = i then 1 else 0 := by
   rw [X_eq_monomial, ← mul_one (FreeMonoid.of j), leftStrikeDeriv_monomial_of_mul,
     one_eq_monomial_one]
+
 @[simp] theorem leftStrikeDeriv_X_self (i : ι) :
     leftStrikeDeriv i (X i : WordSeries ι R) = 1 := by
   classical rw [leftStrikeDeriv_X, ite_eq_left rfl]
+
 theorem leftStrikeDeriv_X_of_ne {i j : ι} (hij : j ≠ i) :
     leftStrikeDeriv i (X j : WordSeries ι R) = 0 := by
   classical rw [leftStrikeDeriv_X, ite_eq_right hij]
@@ -248,10 +255,12 @@ theorem leftStrikeDeriv_mul (i : ι) (f g : WordSeries ι R) :
     show (FreeMonoid.of i * w).toList = i :: w.toList by simp [FreeMonoid.toList_mul],
     List.length_cons, Finset.sum_range_succ', add_comm]
   congr 1; simp
+
 @[simp] theorem leftStrikeDeriv_X_self_mul (i : ι) (f : WordSeries ι R) :
     leftStrikeDeriv i (X i * f) = f := by
   rw [leftStrikeDeriv_mul, constantCoeff_X, map_zero, zero_mul, zero_add,
     leftStrikeDeriv_X_self, one_mul]
+
 /-- Left strike-off differentiation shifts the degree filtration down by one. -/
 theorem leftStrikeDeriv_mem_filtration {i : ι} {n : ℕ} {f : WordSeries ι R}
     (hf : f ∈ filtration (n + 1)) : leftStrikeDeriv i f ∈ filtration n := by
@@ -290,10 +299,12 @@ def cyclicSymm : WordSeries ι R →ₗ[R] WordSeries ι R where
   map_add' _ _ := by ext w; simp [Finset.sum_add_distrib]
   map_smul' _ _ := by
     ext w; simp only [RingHom.id_apply, coeff_mk, coeff_smul, smul_eq_mul, Finset.mul_sum]
+
 theorem cyclicSymm_def (f : WordSeries ι R) :
     cyclicSymm f = mk fun w ↦
       ∑ k : Fin w.toList.length,
         coeff (FreeMonoid.ofList (w.toList.drop k.1 ++ w.toList.take k.1)) f := by rfl
+
 @[simp] theorem coeff_cyclicSymm (f : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (cyclicSymm f) =
       ∑ k : Fin w.toList.length,
@@ -324,17 +335,21 @@ theorem cyclicSymm_monomial (u : FreeMonoid ι) (r : R) :
   · rw [Finset.sum_eq_zero, Finset.sum_eq_zero] <;>
       · intro k _; rw [coeff_monomial, ite_eq_right_iff]; intro h; exfalso; apply hlen
         have := congrArg (fun v : FreeMonoid ι ↦ v.toList.length) h; simp at this; omega
+
 @[simp] theorem cyclicSymm_C (r : R) : cyclicSymm (C r : WordSeries ι R) = 0 := by
   classical
   rw [show (C r : WordSeries ι R) = monomial 1 r by ext w; simp [coeff_C, coeff_monomial],
     cyclicSymm_monomial]; simp
+
 @[simp] theorem cyclicSymm_one : cyclicSymm (1 : WordSeries ι R) = 0 := by
   simpa only [map_one] using cyclicSymm_C (ι := ι) (1 : R)
+
 @[simp] theorem cyclicSymm_X (i : ι) : cyclicSymm (X i : WordSeries ι R) = X i := by
   rw [X_eq_monomial, cyclicSymm_monomial]
   have h1 : (FreeMonoid.of i).toList.length = 1 := by simp
   rw [Finset.sum_eq_single ⟨0, by omega⟩ (fun k _ hk ↦ (hk (Fin.ext (by omega))).elim)
     (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
+
 /-- Cyclic symmetrisation preserves every degree filtration ideal `filtration n`. -/
 theorem cyclicSymm_mem_filtration {n : ℕ} {f : WordSeries ι R} (hf : f ∈ filtration n) :
     cyclicSymm f ∈ filtration n := by
@@ -401,8 +416,10 @@ def homogeneousPart (n : ℕ) : WordSeries ι R →ₗ[R] WordSeries ι R where
   map_smul' _ _ := by
     ext w; simp only [RingHom.id_apply, coeff_mk, coeff_smul, smul_eq_mul]
     split_ifs <;> simp
+
 theorem homogeneousPart_def (n : ℕ) (f : WordSeries ι R) :
     homogeneousPart n f = mk fun w ↦ if w.toList.length = n then coeff w f else 0 := by rfl
+
 @[simp] theorem coeff_homogeneousPart (n : ℕ) (f : WordSeries ι R) (w : FreeMonoid ι) :
     coeff w (homogeneousPart n f) = if w.toList.length = n then coeff w f else 0 := by
   rw [homogeneousPart_def, coeff_mk]
@@ -492,6 +509,7 @@ theorem nsmul_monomial_sub_cyclicSymm_eq_sum (u : FreeMonoid ι) (r : R) :
   rw [monomial_mul_monomial, mul_one, monomial_mul_monomial, one_mul,
     show FreeMonoid.ofList (u.toList.take k.1) * FreeMonoid.ofList (u.toList.drop k.1) = u from
       FreeMonoid.ext (by simp)]; rfl
+
 /-- For every monomial, `|u| • monomial u r - cyclicSymm (monomial u r)` lies in `[A, A]`. -/
 theorem nsmul_monomial_sub_cyclicSymm_mem_commutatorIdeal (u : FreeMonoid ι) (r : R) :
     u.toList.length • monomial u r - cyclicSymm (monomial u r) ∈
@@ -504,11 +522,13 @@ section CommRingCommutators
 variable [CommRing R]
 theorem cyclicSymm_commutator (f g : WordSeries ι R) : cyclicSymm (f * g - g * f) = 0 := by
   rw [map_sub, cyclicSymm_mul_comm, sub_self]
+
 theorem nsmul_monomial_sub_cyclicSymm_mem_commutatorSpan (u : FreeMonoid ι) (r : R) :
     u.toList.length • monomial u r - cyclicSymm (monomial u r) ∈
       Submodule.span R {c : WordSeries ι R | ∃ a b : WordSeries ι R, c = a * b - b * a} := by
   rw [nsmul_monomial_sub_cyclicSymm_eq_sum]
   exact Submodule.sum_mem _ fun k _ ↦ Submodule.subset_span ⟨_, _, rfl⟩
+
 /-- Over a finite alphabet, `n • homogeneousPart n f - cyclicSymm (homogeneousPart n f)`
 lies in the `R`-linear span of commutators. -/
 theorem nsmul_homogeneousPart_sub_cyclicSymm_mem_commutatorSpan [Finite ι] (n : ℕ)
@@ -535,12 +555,15 @@ variable [CommSemiring R]
 `cyclicSymm (homogeneousPart n f) = n • homogeneousPart n f` for all `n`. -/
 def IsCyclicallySymmetric (f : WordSeries ι R) : Prop :=
   ∀ n : ℕ, cyclicSymm (homogeneousPart n f) = n • homogeneousPart n f
+
 theorem isCyclicallySymmetric_def (f : WordSeries ι R) :
     IsCyclicallySymmetric f =
       ∀ n : ℕ, cyclicSymm (homogeneousPart n f) = n • homogeneousPart n f := by rfl
+
 theorem isCyclicallySymmetric_iff (f : WordSeries ι R) :
     IsCyclicallySymmetric f ↔
       ∀ n : ℕ, cyclicSymm (homogeneousPart n f) = n • homogeneousPart n f := Iff.rfl
+
 /-- Coefficientwise characterization of `IsCyclicallySymmetric`. -/
 theorem isCyclicallySymmetric_iff_coeff (f : WordSeries ι R) :
     IsCyclicallySymmetric f ↔
@@ -554,18 +577,21 @@ theorem isCyclicallySymmetric_iff_coeff (f : WordSeries ι R) :
     by_cases hw : w.toList.length = n
     · rw [ite_eq_left hw, ite_eq_left hw, ← hw]; exact h w
     · rw [ite_eq_right hw, ite_eq_right hw, nsmul_zero]
+
 /-- Series with cyclically invariant coefficients are cyclically symmetric. -/
 theorem isCyclicallySymmetric_of_coeff_mul_comm {f : WordSeries ι R}
     (hcomm : ∀ u v : FreeMonoid ι, coeff (u * v) f = coeff (v * u) f) :
     IsCyclicallySymmetric f :=
   (isCyclicallySymmetric_iff_coeff f).mpr fun w ↦ by
     rw [coeff_cyclicSymm]; exact sum_rot_eq_nsmul_of_comm (coeff · f) hcomm w
+
 /-- Over an additively torsion-free ring, cyclic symmetry equals cyclic invariance of coeffs. -/
 theorem isCyclicallySymmetric_iff_coeff_mul_comm [IsAddTorsionFree R] (f : WordSeries ι R) :
     IsCyclicallySymmetric f ↔ ∀ u v : FreeMonoid ι, coeff (u * v) f = coeff (v * u) f :=
   ⟨fun hsym ↦ coeff_mul_comm_of_sum_rot (coeff · f) fun w ↦ by
       rw [← coeff_cyclicSymm]; exact (isCyclicallySymmetric_iff_coeff f).mp hsym w,
     isCyclicallySymmetric_of_coeff_mul_comm⟩
+
 theorem isCyclicallySymmetric_cyclicSymm (f : WordSeries ι R) :
     IsCyclicallySymmetric (cyclicSymm f) := fun n ↦ by
   rw [← cyclicSymm_homogeneousPart]; exact cyclicSymm_cyclicSymm_homogeneousPart n f
@@ -587,6 +613,7 @@ private lemma coeff_sum_leftStrikeDeriv_mul_X (f : WordSeries ι R) (u : FreeMon
       exact Option.some.inj (by simpa using hlast)
     · simp [coeff_X, hp2]
   · exact fun hk ↦ (hk (Finset.mem_univ k)).elim
+
 /-- **Noncommutative Euler identity characterization**:
 `∑ i, (X i * δ_i f - δ_i f * X i) = 0 ↔ ∀ u v, coeff (u * v) f = coeff (v * u) f`. -/
 theorem sum_X_mul_leftStrikeDeriv_sub_eq_zero_iff_coeff_mul_comm (f : WordSeries ι R) :
@@ -613,6 +640,7 @@ theorem sum_X_mul_leftStrikeDeriv_sub_eq_zero_iff_coeff_mul_comm (f : WordSeries
       have hex := congrArg (coeff w) (eq_C_add_sum_X_mul_leftStrikeDeriv f)
       rw [coeff_add, coeff_C, ite_eq_right (hw ▸ mul_of_ne_one), zero_add] at hex
       rw [hw, coeff_sum_leftStrikeDeriv_mul_X, ← hw, ← hex, hw, h]
+
 theorem sum_X_mul_leftStrikeDeriv_sub_eq_zero_of_coeff_mul_comm {f : WordSeries ι R}
     (hcomm : ∀ u v : FreeMonoid ι, coeff (u * v) f = coeff (v * u) f) :
     (∑ i : ι, (X i * leftStrikeDeriv i f - leftStrikeDeriv i f * X i)) = 0 :=
@@ -642,6 +670,7 @@ def leftStrikeDeriv (R : Type*) {ι : Type*} [CommSemiring R] (i : ι) :
   classical exact (basisFreeMonoid R ι).constr R fun u ↦ match u.toList with
     | [] => 0
     | j :: l => if j = i then basisFreeMonoid R ι (FreeMonoid.ofList l) else 0
+
 theorem leftStrikeDeriv_def (R : Type*) {ι : Type*} [CommSemiring R] [DecidableEq ι] (i : ι) :
     leftStrikeDeriv R i = (basisFreeMonoid R ι).constr R fun u ↦
       match u.toList with
@@ -649,12 +678,14 @@ theorem leftStrikeDeriv_def (R : Type*) {ι : Type*} [CommSemiring R] [Decidable
       | j :: l => if j = i then basisFreeMonoid R ι (FreeMonoid.ofList l) else 0 := by
   classical dsimp only [leftStrikeDeriv]; refine congrArg _ (funext fun u ↦ ?_)
   cases u.toList with | nil => rfl | cons j l => by_cases h : j = i <;> simp [h]
+
 theorem leftStrikeDeriv_basisFreeMonoid {R ι : Type*} [CommSemiring R] [DecidableEq ι]
     (i : ι) (u : FreeMonoid ι) :
     leftStrikeDeriv R i (basisFreeMonoid R ι u) = match u.toList with
       | [] => 0
       | j :: l => if j = i then basisFreeMonoid R ι (FreeMonoid.ofList l) else 0 := by
   rw [leftStrikeDeriv_def, Module.Basis.constr_basis]
+
 @[simp] theorem coeff_leftStrikeDeriv {R ι : Type*} [CommSemiring R] (i : ι)
     (p : FreeAlgebra R ι) (w : FreeMonoid ι) :
     coeff R w (leftStrikeDeriv R i p) = coeff R (FreeMonoid.of i * w) p := by
@@ -686,15 +717,18 @@ def cyclicSymm (R : Type*) {ι : Type*} [CommSemiring R] :
     FreeAlgebra R ι →ₗ[R] FreeAlgebra R ι :=
   (basisFreeMonoid R ι).constr R fun u ↦ ∑ k : Fin u.toList.length,
     basisFreeMonoid R ι (FreeMonoid.ofList (u.toList.drop k.1 ++ u.toList.take k.1))
+
 theorem cyclicSymm_def (R : Type*) {ι : Type*} [CommSemiring R] :
     cyclicSymm R (ι := ι) = (basisFreeMonoid R ι).constr R fun u ↦
       ∑ k : Fin u.toList.length, basisFreeMonoid R ι
         (FreeMonoid.ofList (u.toList.drop k.1 ++ u.toList.take k.1)) := by rfl
+
 theorem cyclicSymm_basisFreeMonoid {R ι : Type*} [CommSemiring R] (u : FreeMonoid ι) :
     cyclicSymm R (basisFreeMonoid R ι u) = ∑ k : Fin u.toList.length,
       basisFreeMonoid R ι
         (FreeMonoid.ofList (u.toList.drop k.1 ++ u.toList.take k.1)) := by
   rw [cyclicSymm_def, Module.Basis.constr_basis]
+
 @[simp] theorem coeff_cyclicSymm {R ι : Type*} [CommSemiring R]
     (p : FreeAlgebra R ι) (w : FreeMonoid ι) :
     coeff R w (cyclicSymm R p) =
@@ -736,10 +770,12 @@ theorem coeff_cyclicSymm_mul_comm {R ι : Type*} [CommSemiring R] (p : FreeAlgeb
 def IsCyclicallySymmetric {R ι : Type*} [CommSemiring R] (p : FreeAlgebra R ι) : Prop :=
   ∀ w : FreeMonoid ι,
     coeff R w (cyclicSymm R p) = w.toList.length • coeff R w p
+
 theorem isCyclicallySymmetric_def {R ι : Type*} [CommSemiring R] (p : FreeAlgebra R ι) :
     IsCyclicallySymmetric p = ∀ w : FreeMonoid ι,
       coeff R w (cyclicSymm R p) =
         w.toList.length • coeff R w p := by rfl
+
 theorem isCyclicallySymmetric_iff {R ι : Type*} [CommSemiring R] (p : FreeAlgebra R ι) :
     IsCyclicallySymmetric p ↔ ∀ w : FreeMonoid ι,
       coeff R w (cyclicSymm R p) =

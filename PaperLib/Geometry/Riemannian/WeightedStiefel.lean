@@ -52,12 +52,17 @@ variable {n : Type*}
 
 /-- Symmetric part $\mathrm{sym}(M) = \frac{1}{2}(M + M^\top)$ of a real square matrix. -/
 noncomputable def symPart (M : Matrix n n ℝ) : Matrix n n ℝ := (2 : ℝ)⁻¹ • (M + Mᵀ)
+
 /-- Skew-symmetric part $\mathrm{skew}(M) = \frac{1}{2}(M - M^\top)$ of a real square matrix. -/
 noncomputable def skewPart (M : Matrix n n ℝ) : Matrix n n ℝ := (2 : ℝ)⁻¹ • (M - Mᵀ)
+
 theorem symPart_def (M : Matrix n n ℝ) : symPart M = (2 : ℝ)⁻¹ • (M + Mᵀ) := rfl
+
 theorem skewPart_def (M : Matrix n n ℝ) : skewPart M = (2 : ℝ)⁻¹ • (M - Mᵀ) := rfl
+
 @[simp, grind =] theorem symPart_apply (M : Matrix n n ℝ) (i j : n) :
     symPart M i j = (2 : ℝ)⁻¹ * (M i j + M j i) := rfl
+
 @[simp, grind =] theorem skewPart_apply (M : Matrix n n ℝ) (i j : n) :
     skewPart M i j = (2 : ℝ)⁻¹ * (M i j - M j i) := rfl
 
@@ -65,27 +70,40 @@ section SymSkewIdentities
 variable (M : Matrix n n ℝ)
 
 @[simp] theorem transpose_symPart : (symPart M)ᵀ = symPart M := by ext i j; simp [add_comm]
+
 /-- `Matrix.symPart M` is symmetric. -/
 theorem isSymm_symPart : (symPart M).IsSymm := transpose_symPart M
+
 @[simp] theorem transpose_skewPart : (skewPart M)ᵀ = -skewPart M := by ext i j; simp; ring
+
 /-- Additive splitting $M = \mathrm{sym}(M) + \mathrm{skew}(M)$. -/
 @[simp] theorem symPart_add_skewPart : symPart M + skewPart M = M := by ext i j; simp; ring
+
 /-- Transpose splitting $M^\top = \mathrm{sym}(M) - \mathrm{skew}(M)$. -/
 @[simp] theorem symPart_sub_skewPart : symPart M - skewPart M = Mᵀ := by ext i j; simp; ring
+
 @[simp] theorem symPart_transpose : symPart Mᵀ = symPart M := by ext i j; simp [add_comm]
+
 @[simp] theorem skewPart_transpose : skewPart Mᵀ = -skewPart M := by ext i j; simp; ring
+
 @[simp] theorem symPart_symPart : symPart (symPart M) = symPart M := by ext i j; simp; ring
+
 @[simp] theorem skewPart_skewPart : skewPart (skewPart M) = skewPart M := by ext i j; simp; ring
+
 @[simp] theorem symPart_skewPart : symPart (skewPart M) = 0 := by ext i j; simp; ring
+
 @[simp] theorem skewPart_symPart : skewPart (symPart M) = 0 := by ext i j; simp; ring
+
 /-- Fixed-point characterization of `Matrix.symPart`. -/
 theorem symPart_eq_self_iff : symPart M = M ↔ M.IsSymm :=
   ⟨fun h ↦ h ▸ isSymm_symPart M, fun h ↦ Matrix.ext fun i j ↦ by
     simp [show M j i = M i j from congr_fun (congr_fun h.eq i) j]; ring⟩
+
 /-- Fixed-point characterization of `Matrix.skewPart`. -/
 theorem skewPart_eq_self_iff : skewPart M = M ↔ Mᵀ = -M :=
   ⟨fun h ↦ h ▸ transpose_skewPart M, fun h ↦ Matrix.ext fun i j ↦ by
     simp [show M j i = -M i j from congr_fun (congr_fun h i) j]; ring⟩
+
 /-- Kernel characterization of `Matrix.symPart`. -/
 theorem symPart_eq_zero_iff : symPart M = 0 ↔ Mᵀ = -M := by
   refine ⟨fun h ↦ Matrix.ext fun i j ↦ ?_, fun h ↦ Matrix.ext fun i j ↦ ?_⟩
@@ -93,6 +111,7 @@ theorem symPart_eq_zero_iff : symPart M = 0 ↔ Mᵀ = -M := by
     simp only [symPart_apply, Matrix.zero_apply] at hij
     simp only [Matrix.transpose_apply, Matrix.neg_apply]; linarith
   · simp [show M j i = -M i j from congr_fun (congr_fun h i) j]
+
 /-- Kernel characterization of `Matrix.skewPart`. -/
 theorem skewPart_eq_zero_iff : skewPart M = 0 ↔ M.IsSymm := by
   refine ⟨fun h ↦ Matrix.ext fun i j ↦ ?_, fun h ↦ Matrix.ext fun i j ↦ ?_⟩
@@ -100,9 +119,13 @@ theorem skewPart_eq_zero_iff : skewPart M = 0 ↔ M.IsSymm := by
     simp only [skewPart_apply, Matrix.zero_apply] at hij
     simp only [Matrix.transpose_apply]; linarith
   · simp [show M j i = M i j from congr_fun (congr_fun h.eq i) j]
+
 @[simp] theorem symPart_neg : symPart (-M) = -symPart M := by ext i j; simp; ring
+
 @[simp] theorem skewPart_neg : skewPart (-M) = -skewPart M := by ext i j; simp; ring
+
 @[simp] theorem symPart_smul (c : ℝ) : symPart (c • M) = c • symPart M := by ext i j; simp; ring
+
 @[simp] theorem skewPart_smul (c : ℝ) : skewPart (c • M) = c • skewPart M := by ext i j; simp; ring
 
 end SymSkewIdentities
@@ -111,10 +134,15 @@ section SymSkewBin
 variable (A B : Matrix n n ℝ)
 
 @[simp] theorem symPart_zero : symPart (0 : Matrix n n ℝ) = 0 := by ext i j; simp
+
 @[simp] theorem skewPart_zero : skewPart (0 : Matrix n n ℝ) = 0 := by ext i j; simp
+
 @[simp] theorem symPart_add : symPart (A + B) = symPart A + symPart B := by ext i j; simp; ring
+
 @[simp] theorem skewPart_add : skewPart (A + B) = skewPart A + skewPart B := by ext i j; simp; ring
+
 @[simp] theorem symPart_sub : symPart (A - B) = symPart A - symPart B := by ext i j; simp; ring
+
 @[simp] theorem skewPart_sub : skewPart (A - B) = skewPart A - skewPart B := by ext i j; simp; ring
 
 end SymSkewBin
@@ -127,6 +155,7 @@ theorem trace_mul_eq_zero_of_isSymm_of_transpose_eq_neg [Fintype n]
       _ = ((-B) * A).trace := by rw [Matrix.transpose_mul, hB, hA.eq]
       _ = -(A * B).trace := by rw [Matrix.neg_mul, Matrix.trace_neg, Matrix.trace_mul_comm]
   linarith
+
 /-- For all real square matrices $A, B$, $\mathrm{tr}(\mathrm{sym}(A)\,\mathrm{skew}(B)) = 0$. -/
 theorem trace_mul_symPart_skewPart [Fintype n] (A B : Matrix n n ℝ) :
     (symPart A * skewPart B).trace = 0 :=
@@ -141,6 +170,7 @@ theorem frobenius_inner_symPart_skewPart [Fintype n] (A B : Matrix n n ℝ) :
   rw [frobenius_inner_eq_trace_conjTranspose_mul, conjTranspose_eq_transpose_of_trivial,
     transpose_symPart]
   exact trace_mul_symPart_skewPart A B
+
 /-- Pythagorean splitting $\|M\|_F^2 = \|\mathrm{sym}(M)\|_F^2 + \|\mathrm{skew}(M)\|_F^2$. -/
 theorem frobenius_norm_sq_eq_symPart_add_skewPart [Fintype n] (M : Matrix n n ℝ) :
     ‖M‖ ^ 2 = ‖symPart M‖ ^ 2 + ‖skewPart M‖ ^ 2 := by
@@ -162,8 +192,10 @@ variable (S : Matrix d d ℝ)
 
 /-- $S$-weighted Frobenius pairing $\langle \mu, \mu' \rangle_S = \mathrm{tr}(\mu^\top S \mu')$. -/
 def weightedFrobInner (μ μ' : Matrix d N ℝ) : ℝ := (μᵀ * S * μ').trace
+
 /-- $S$-weighted squared Frobenius norm $\|\mu\|_S^2 = \langle \mu, \mu \rangle_S$. -/
 def weightedFrobNormSq (μ : Matrix d N ℝ) : ℝ := weightedFrobInner S μ μ
+
 /-- $S$-weighted Frobenius norm $\|\mu\|_S = \sqrt{\langle \mu, \mu \rangle_S}$ (clamping-free
 whenever $S$ is positive semidefinite). -/
 noncomputable def weightedFrobNorm (μ : Matrix d N ℝ) : ℝ := Real.sqrt (weightedFrobNormSq S μ)
@@ -172,32 +204,45 @@ section WeightedFrobVars
 variable (μ μ' : Matrix d N ℝ)
 
 theorem weightedFrobInner_def : weightedFrobInner S μ μ' = (μᵀ * S * μ').trace := rfl
+
 theorem weightedFrobNormSq_def : weightedFrobNormSq S μ = weightedFrobInner S μ μ := rfl
+
 theorem weightedFrobNorm_def : weightedFrobNorm S μ = Real.sqrt (weightedFrobNormSq S μ) := rfl
+
 @[simp] theorem weightedFrobInner_zero_left : weightedFrobInner S 0 μ' = 0 := by
   simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobInner_zero_right : weightedFrobInner S μ 0 = 0 := by
   simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobInner_neg_left :
     weightedFrobInner S (-μ) μ' = -weightedFrobInner S μ μ' := by simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobInner_neg_right :
     weightedFrobInner S μ (-μ') = -weightedFrobInner S μ μ' := by simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobInner_smul_left (c : ℝ) :
     weightedFrobInner S (c • μ) μ' = c * weightedFrobInner S μ μ' := by simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobInner_smul_right (c : ℝ) :
     weightedFrobInner S μ (c • μ') = c * weightedFrobInner S μ μ' := by simp [weightedFrobInner_def]
+
 @[simp] theorem weightedFrobNormSq_neg : weightedFrobNormSq S (-μ) = weightedFrobNormSq S μ := by
   simp [weightedFrobNormSq_def]
+
 @[simp] theorem weightedFrobNormSq_smul (c : ℝ) :
     weightedFrobNormSq S (c • μ) = c ^ 2 * weightedFrobNormSq S μ := by
   simp [weightedFrobNormSq_def, sq, mul_assoc]
+
 /-- `weightedFrobNorm` is always nonnegative. -/
 theorem weightedFrobNorm_nonneg : 0 ≤ weightedFrobNorm S μ := Real.sqrt_nonneg _
+
 /-- Absolute homogeneity of `weightedFrobNorm`. -/
 theorem weightedFrobNorm_smul (c : ℝ) :
     weightedFrobNorm S (c • μ) = |c| * weightedFrobNorm S μ := by
   rw [weightedFrobNorm_def, weightedFrobNormSq_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq_eq_abs, weightedFrobNorm_def]
+
 /-- Columnwise quadratic-form expansion $\|\mu\|_S^2 = \sum_j \mu_{:,j}^\top S \mu_{:,j}$. -/
 theorem weightedFrobNormSq_eq_sum_col :
     weightedFrobNormSq S μ = ∑ j : N, μ.col j ⬝ᵥ (S *ᵥ μ.col j) := by
@@ -211,29 +256,36 @@ end WeightedFrobVars
 
 @[simp] theorem weightedFrobNormSq_zero :
     weightedFrobNormSq S (0 : Matrix d N ℝ) = 0 := weightedFrobInner_zero_left S 0
+
 @[simp] theorem weightedFrobNorm_zero :
     weightedFrobNorm S (0 : Matrix d N ℝ) = 0 := by simp [weightedFrobNorm_def]
+
 /-- Left additivity of `weightedFrobInner`. -/
 theorem weightedFrobInner_add_left (μ₁ μ₂ μ' : Matrix d N ℝ) :
     weightedFrobInner S (μ₁ + μ₂) μ' = weightedFrobInner S μ₁ μ' + weightedFrobInner S μ₂ μ' := by
   simp [weightedFrobInner_def, Matrix.add_mul, Matrix.trace_add]
+
 /-- Right additivity of `weightedFrobInner`. -/
 theorem weightedFrobInner_add_right (μ μ₁' μ₂' : Matrix d N ℝ) :
     weightedFrobInner S μ (μ₁' + μ₂') = weightedFrobInner S μ μ₁' + weightedFrobInner S μ μ₂' := by
   simp [weightedFrobInner_def, Matrix.mul_add, Matrix.trace_add]
+
 /-- Left subtractivity of `weightedFrobInner`. -/
 theorem weightedFrobInner_sub_left (μ₁ μ₂ μ' : Matrix d N ℝ) :
     weightedFrobInner S (μ₁ - μ₂) μ' = weightedFrobInner S μ₁ μ' - weightedFrobInner S μ₂ μ' := by
   simp [weightedFrobInner_def, Matrix.sub_mul, Matrix.trace_sub]
+
 /-- Right subtractivity of `weightedFrobInner`. -/
 theorem weightedFrobInner_sub_right (μ μ₁' μ₂' : Matrix d N ℝ) :
     weightedFrobInner S μ (μ₁' - μ₂') = weightedFrobInner S μ μ₁' - weightedFrobInner S μ μ₂' := by
   simp [weightedFrobInner_def, Matrix.mul_sub, Matrix.trace_sub]
+
 /-- Left finite-sum linearity of `weightedFrobInner`. -/
 theorem weightedFrobInner_sum_left {ι : Type*} (s : Finset ι)
     (f : ι → Matrix d N ℝ) (μ' : Matrix d N ℝ) :
     weightedFrobInner S (∑ i ∈ s, f i) μ' = ∑ i ∈ s, weightedFrobInner S (f i) μ' := by
   simp [weightedFrobInner_def, Matrix.transpose_sum, Matrix.sum_mul, Matrix.trace_sum]
+
 /-- Right finite-sum linearity of `weightedFrobInner`. -/
 theorem weightedFrobInner_sum_right {ι : Type*} (s : Finset ι)
     (μ : Matrix d N ℝ) (f : ι → Matrix d N ℝ) :
@@ -247,6 +299,7 @@ theorem weightedFrobInner_comm {S : Matrix d d ℝ} (hS : S.IsSymm) (μ μ' : Ma
     weightedFrobInner S μ μ' = weightedFrobInner S μ' μ := by
   rw [weightedFrobInner_def, ← Matrix.trace_transpose, weightedFrobInner_def]
   simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hS.eq, Matrix.mul_assoc]
+
 /-- Polarization identity for `weightedFrobNormSq` when $S$ is symmetric. -/
 theorem weightedFrobNormSq_add {S : Matrix d d ℝ} (hS : S.IsSymm) (μ₁ μ₂ : Matrix d N ℝ) :
     weightedFrobNormSq S (μ₁ + μ₂) =
@@ -263,14 +316,17 @@ open scoped Matrix.Norms.Frobenius InnerProductSpace
     weightedFrobInner (1 : Matrix d d ℝ) μ μ' = ⟪μ, μ'⟫_ℝ := by
   rw [weightedFrobInner_def, Matrix.mul_one, Matrix.frobenius_inner_eq_trace_conjTranspose_mul,
     Matrix.conjTranspose_eq_transpose_of_trivial]
+
 /-- At $S = I_d$, `weightedFrobNormSq 1` coincides with the squared Frobenius norm. -/
 @[simp] theorem weightedFrobNormSq_one [DecidableEq d] (μ : Matrix d N ℝ) :
     weightedFrobNormSq (1 : Matrix d d ℝ) μ = ‖μ‖ ^ 2 := by
   rw [weightedFrobNormSq_def, weightedFrobInner_one, real_inner_self_eq_norm_sq]
+
 /-- At $S = I_d$, `weightedFrobNorm 1` coincides with the Frobenius norm. -/
 @[simp] theorem weightedFrobNorm_one [DecidableEq d] (μ : Matrix d N ℝ) :
     weightedFrobNorm (1 : Matrix d d ℝ) μ = ‖μ‖ := by
   rw [weightedFrobNorm_def, weightedFrobNormSq_one, Real.sqrt_sq (norm_nonneg μ)]
+
 /-- Factorization law: $\langle \mu, \mu' \rangle_{O^\top O} = \langle O \mu, O \mu' \rangle_F$. -/
 theorem weightedFrobInner_transpose_mul_self {k : Type*} [Fintype k]
     (O : Matrix k d ℝ) (μ μ' : Matrix d N ℝ) :
@@ -278,10 +334,12 @@ theorem weightedFrobInner_transpose_mul_self {k : Type*} [Fintype k]
   rw [weightedFrobInner_def, Matrix.frobenius_inner_eq_trace_conjTranspose_mul,
     Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul]
   simp only [Matrix.mul_assoc]
+
 /-- Factorization law for the squared norm: $\|\mu\|_{O^\top O}^2 = \|O \mu\|_F^2$. -/
 theorem weightedFrobNormSq_transpose_mul_self {k : Type*} [Fintype k]
     (O : Matrix k d ℝ) (μ : Matrix d N ℝ) : weightedFrobNormSq (Oᵀ * O) μ = ‖O * μ‖ ^ 2 := by
   rw [weightedFrobNormSq_def, weightedFrobInner_transpose_mul_self, real_inner_self_eq_norm_sq]
+
 /-- Factorization law for the norm: $\|\mu\|_{O^\top O} = \|O \mu\|_F$. -/
 theorem weightedFrobNorm_transpose_mul_self {k : Type*} [Fintype k]
     (O : Matrix k d ℝ) (μ : Matrix d N ℝ) : weightedFrobNorm (Oᵀ * O) μ = ‖O * μ‖ := by
@@ -294,10 +352,12 @@ theorem weightedFrobNormSq_nonneg {S : Matrix d d ℝ} (hS : S.PosSemidef) (μ :
     0 ≤ weightedFrobNormSq S μ := by
   rw [weightedFrobNormSq_eq_sum_col]
   exact Finset.sum_nonneg fun j _ ↦ by simpa using hS.dotProduct_mulVec_nonneg (μ.col j)
+
 /-- Squaring `weightedFrobNorm` recovers `weightedFrobNormSq` when $S$ is positive semidefinite. -/
 theorem sq_weightedFrobNorm {S : Matrix d d ℝ} (hS : S.PosSemidef) (μ : Matrix d N ℝ) :
     weightedFrobNorm S μ ^ 2 = weightedFrobNormSq S μ :=
   Real.sq_sqrt (weightedFrobNormSq_nonneg hS μ)
+
 /-- Strict positivity characterization of `weightedFrobNormSq` when $S$ is positive definite. -/
 theorem weightedFrobNormSq_pos_iff {S : Matrix d d ℝ} (hS : S.PosDef) {μ : Matrix d N ℝ} :
     0 < weightedFrobNormSq S μ ↔ μ ≠ 0 := by
@@ -309,16 +369,19 @@ theorem weightedFrobNormSq_pos_iff {S : Matrix d d ℝ} (hS : S.PosDef) {μ : Ma
   rw [weightedFrobNormSq_eq_sum_col]
   refine Finset.sum_pos' (fun j _ ↦ by simpa using hS.posSemidef.dotProduct_mulVec_nonneg (μ.col j))
     ⟨j₀, Finset.mem_univ j₀, by simpa using hS.dotProduct_mulVec_pos hj₀⟩
+
 /-- Definiteness of `weightedFrobNormSq` when $S$ is positive definite. -/
 theorem weightedFrobNormSq_eq_zero_iff {S : Matrix d d ℝ} (hS : S.PosDef) {μ : Matrix d N ℝ} :
     weightedFrobNormSq S μ = 0 ↔ μ = 0 :=
   ⟨fun h0 ↦ by_contra fun hne ↦ ((weightedFrobNormSq_pos_iff hS).mpr hne).ne' h0,
     fun h0 ↦ h0 ▸ weightedFrobNormSq_zero S⟩
+
 /-- Definiteness of `weightedFrobNorm` when $S$ is positive definite. -/
 theorem weightedFrobNorm_eq_zero_iff {S : Matrix d d ℝ} (hS : S.PosDef) {μ : Matrix d N ℝ} :
     weightedFrobNorm S μ = 0 ↔ μ = 0 := by
   rw [weightedFrobNorm_def, Real.sqrt_eq_zero (weightedFrobNormSq_nonneg hS.posSemidef μ),
     weightedFrobNormSq_eq_zero_iff hS]
+
 /-- Positivity characterization of `weightedFrobNorm` when $S$ is positive definite. -/
 theorem weightedFrobNorm_pos_iff {S : Matrix d d ℝ} (hS : S.PosDef) {μ : Matrix d N ℝ} :
     0 < weightedFrobNorm S μ ↔ μ ≠ 0 := by
@@ -334,20 +397,26 @@ variable {d : Type*} [Fintype d]
 /-- Predicate asserting that $C \in \mathrm{St}_S(d, N)$: $C^\top S C = I_N$. -/
 def IsWeightedStiefel {N : Type*} [DecidableEq N] (S : Matrix d d ℝ) (C : Matrix d N ℝ) : Prop :=
   Cᵀ * S * C = 1
+
 @[simp, grind =] theorem isWeightedStiefel_iff {N : Type*} [DecidableEq N]
     (S : Matrix d d ℝ) (C : Matrix d N ℝ) : IsWeightedStiefel S C ↔ Cᵀ * S * C = 1 := Iff.rfl
+
 /-- The generalized $S$-weighted Stiefel manifold as a subset of $\mathbb{R}^{d \times N}$. -/
 def WeightedStiefelSet (N : Type*) [DecidableEq N] (S : Matrix d d ℝ) : Set (Matrix d N ℝ) :=
   {C : Matrix d N ℝ | IsWeightedStiefel S C}
+
 theorem weightedStiefelSet_def (N : Type*) [DecidableEq N] (S : Matrix d d ℝ) :
     WeightedStiefelSet N S = {C : Matrix d N ℝ | IsWeightedStiefel S C} := rfl
+
 @[simp, grind =] theorem mem_weightedStiefelSet_iff {N : Type*} [DecidableEq N]
     {S : Matrix d d ℝ} {C : Matrix d N ℝ} : C ∈ WeightedStiefelSet N S ↔ IsWeightedStiefel S C :=
   Iff.rfl
+
 /-- At $S = I_d$, `IsWeightedStiefel 1 C` coincides with `Matrix.IsOrthonormalCols C`. -/
 theorem isWeightedStiefel_one_iff_isOrthonormalCols {N : Type*} [DecidableEq d] [DecidableEq N]
     (C : Matrix d N ℝ) : IsWeightedStiefel (1 : Matrix d d ℝ) C ↔ C.IsOrthonormalCols := by
   rw [isWeightedStiefel_iff, Matrix.mul_one, Matrix.isOrthonormalCols_iff]
+
 /-- At $S = I_d$, `WeightedStiefelSet N 1` coincides with `Matrix.stiefelMatrixSet d N`. -/
 theorem weightedStiefelSet_one_eq_stiefelMatrixSet {N : Type*} [DecidableEq d] [DecidableEq N] :
     WeightedStiefelSet N (1 : Matrix d d ℝ) = Matrix.stiefelMatrixSet d N := by
@@ -361,8 +430,10 @@ variable {N : Type*}
 $C^\top S \mu + \mu^\top S C = 0$. -/
 def IsInWeightedStiefelTangent (S : Matrix d d ℝ) (C μ : Matrix d N ℝ) : Prop :=
   Cᵀ * S * μ + μᵀ * S * C = 0
+
 @[simp, grind =] theorem isInWeightedStiefelTangent_iff (S : Matrix d d ℝ) (C μ : Matrix d N ℝ) :
     IsInWeightedStiefelTangent S C μ ↔ Cᵀ * S * μ + μᵀ * S * C = 0 := Iff.rfl
+
 /-- The tangent space $T_C \mathrm{St}_S(d, N)$ bundled as a real `Submodule`. -/
 def weightedStiefelTangentSubmodule (S : Matrix d d ℝ) (C : Matrix d N ℝ) :
     Submodule ℝ (Matrix d N ℝ) where
@@ -375,6 +446,7 @@ def weightedStiefelTangentSubmodule (S : Matrix d d ℝ) (C : Matrix d N ℝ) :
   smul_mem' c {μ} hμ := by
     rw [Set.mem_ofPred_eq, isInWeightedStiefelTangent_iff] at hμ ⊢
     simp only [Matrix.transpose_smul, Matrix.mul_smul, Matrix.smul_mul, ← smul_add, hμ, smul_zero]
+
 @[simp, grind =] theorem mem_weightedStiefelTangentSubmodule_iff
     (S : Matrix d d ℝ) (C μ : Matrix d N ℝ) :
     μ ∈ weightedStiefelTangentSubmodule S C ↔ IsInWeightedStiefelTangent S C μ := Iff.rfl
@@ -389,10 +461,12 @@ theorem isInWeightedStiefelTangent_iff_transpose_eq_neg (hS : S.IsSymm) :
   have htr : (Cᵀ * S * μ)ᵀ = μᵀ * S * C := by
     simp only [Matrix.transpose_mul, Matrix.transpose_transpose, hS.eq, Matrix.mul_assoc]
   rw [isInWeightedStiefelTangent_iff, htr, add_eq_zero_iff_eq_neg']
+
 /-- For symmetric $S$, $\mu \in T_C \mathrm{St}_S(d, N) \iff \mathrm{sym}(C^\top S \mu) = 0$. -/
 theorem isInWeightedStiefelTangent_iff_symPart_eq_zero (hS : S.IsSymm) :
     IsInWeightedStiefelTangent S C μ ↔ Matrix.symPart (Cᵀ * S * μ) = 0 := by
   rw [isInWeightedStiefelTangent_iff_transpose_eq_neg hS, Matrix.symPart_eq_zero_iff]
+
 /-- For symmetric $S$, $\mu \in T_C \mathrm{St}_S(d, N)$ iff
 $\mathrm{skew}(C^\top S \mu) = C^\top S \mu$. -/
 theorem isInWeightedStiefelTangent_iff_eq_skewPart (hS : S.IsSymm) :
@@ -408,6 +482,7 @@ variable {d N : Type*} [Fintype N]
 /-- Predicate asserting that $\nu \in N_C \mathrm{St}_S(d, N) = \{C A \mid A^\top = A\}$. -/
 def IsInWeightedStiefelNormal (C ν : Matrix d N ℝ) : Prop :=
   ∃ A : Matrix N N ℝ, A.IsSymm ∧ ν = C * A
+
 @[simp, grind =] theorem isInWeightedStiefelNormal_iff (C ν : Matrix d N ℝ) :
     IsInWeightedStiefelNormal C ν ↔ ∃ A : Matrix N N ℝ, A.IsSymm ∧ ν = C * A := Iff.rfl
 
@@ -429,6 +504,7 @@ theorem weightedFrobInner_mul_left [DecidableEq N] {k : Type*} [Fintype k]
   rw [weightedFrobInner_def, hassoc, hC, Matrix.mul_one,
     Matrix.frobenius_inner_eq_trace_conjTranspose_mul,
     Matrix.conjTranspose_eq_transpose_of_trivial]
+
 /-- Left multiplication by $C \in \mathrm{St}_S(d, N)$ preserves squared norms. -/
 theorem weightedFrobNormSq_mul_left [DecidableEq N] {k : Type*} [Fintype k]
     (hC : IsWeightedStiefel S C) (A : Matrix N k ℝ) :
@@ -441,6 +517,7 @@ end LeftIsometry
 theorem weightedFrobNormSq_eq_card [DecidableEq N] {S : Matrix d d ℝ} {C : Matrix d N ℝ}
     (hC : IsWeightedStiefel S C) : weightedFrobNormSq S C = Fintype.card N := by
   rw [weightedFrobNormSq_def, weightedFrobInner_def, hC, Matrix.trace_one]
+
 /-- If $C \in \mathrm{St}_S(d, N)$ and $\nu^\top = -\nu$, then
 $C \nu \in T_C \mathrm{St}_S(d, N)$. -/
 theorem isInWeightedStiefelTangent_mul_of_transpose_eq_neg [DecidableEq N]
@@ -454,6 +531,7 @@ theorem isInWeightedStiefelTangent_mul_of_transpose_eq_neg [DecidableEq N]
           simp only [Matrix.transpose_mul, Matrix.mul_assoc]
       _ = -ν := by rw [hC, Matrix.mul_one, hν]
   rw [h1, h2, add_neg_cancel]
+
 /-- For symmetric $S$, normal and tangent spaces of $\mathrm{St}_S(d, N)$ are $S$-orthogonal. -/
 theorem weightedFrobInner_normal_tangent_eq_zero {S : Matrix d d ℝ} (hS : S.IsSymm)
     {C ν μ : Matrix d N ℝ} (hν : IsInWeightedStiefelNormal C ν)
@@ -471,16 +549,20 @@ variable (S : Matrix d d ℝ) (C : Matrix d N ℝ)
 /-- Orthogonal tangent projection $\Pi_C^{\mathrm{St}}(M) = M - C\,\mathrm{sym}(C^\top S M)$. -/
 noncomputable def weightedStiefelProj (M : Matrix d N ℝ) : Matrix d N ℝ :=
   M - C * Matrix.symPart (Cᵀ * S * M)
+
 /-- Equivalent form $(I_d - C C^\top S) M + C\,\mathrm{skew}(C^\top S M)$ of the projection. -/
 noncomputable def weightedStiefelProjAlt [DecidableEq d] (M : Matrix d N ℝ) : Matrix d N ℝ :=
   (1 - C * Cᵀ * S) * M + C * Matrix.skewPart (Cᵀ * S * M)
+
 @[simp] theorem weightedStiefelProj_zero :
     weightedStiefelProj S C 0 = 0 := by simp [weightedStiefelProj]
+
 /-- Additivity of `weightedStiefelProj`. -/
 theorem weightedStiefelProj_add (M₁ M₂ : Matrix d N ℝ) :
     weightedStiefelProj S C (M₁ + M₂) =
       weightedStiefelProj S C M₁ + weightedStiefelProj S C M₂ := by
   simp only [weightedStiefelProj, Matrix.mul_add, Matrix.symPart_add]; abel
+
 /-- Subtractivity of `weightedStiefelProj`. -/
 theorem weightedStiefelProj_sub (M₁ M₂ : Matrix d N ℝ) :
     weightedStiefelProj S C (M₁ - M₂) =
@@ -492,8 +574,10 @@ variable (M : Matrix d N ℝ)
 
 theorem weightedStiefelProj_def :
     weightedStiefelProj S C M = M - C * Matrix.symPart (Cᵀ * S * M) := rfl
+
 theorem weightedStiefelProjAlt_def [DecidableEq d] :
     weightedStiefelProjAlt S C M = (1 - C * Cᵀ * S) * M + C * Matrix.skewPart (Cᵀ * S * M) := rfl
+
 /-- Equivalence of the two closed-form expressions for the Stiefel tangent projection. -/
 theorem weightedStiefelProj_eq_weightedStiefelProjAlt [DecidableEq d] :
     weightedStiefelProj S C M = weightedStiefelProjAlt S C M := by
@@ -502,12 +586,15 @@ theorem weightedStiefelProj_eq_weightedStiefelProjAlt [DecidableEq d] :
       C * Matrix.symPart (Cᵀ * S * M) + C * Matrix.skewPart (Cᵀ * S * M) := by
     rw [← Matrix.mul_add, Matrix.symPart_add_skewPart]; simp only [Matrix.mul_assoc]
   rw [hsub]; abel
+
 @[simp] theorem weightedStiefelProj_neg :
     weightedStiefelProj S C (-M) = -weightedStiefelProj S C M := by
   simp only [weightedStiefelProj_def, Matrix.mul_neg, Matrix.symPart_neg]; abel
+
 @[simp] theorem weightedStiefelProj_smul (c : ℝ) :
     weightedStiefelProj S C (c • M) = c • weightedStiefelProj S C M := by
   simp only [weightedStiefelProj_def, Matrix.mul_smul, Matrix.symPart_smul, smul_sub]
+
 /-- The residual $M - \Pi_C^{\mathrm{St}}(M)$ belongs to $N_C \mathrm{St}_S(d, N)$. -/
 theorem isInWeightedStiefelNormal_sub_weightedStiefelProj :
     IsInWeightedStiefelNormal C (M - weightedStiefelProj S C M) :=
@@ -527,22 +614,26 @@ theorem isInWeightedStiefelTangent_weightedStiefelProj [DecidableEq N] (hS : S.I
   rw [isInWeightedStiefelTangent_iff_symPart_eq_zero hS, weightedStiefelProj_def, Matrix.mul_sub,
     ← Matrix.mul_assoc (Cᵀ * S) C, hC, Matrix.one_mul, Matrix.symPart_sub, Matrix.symPart_symPart,
     sub_self]
+
 /-- `weightedStiefelProj` fixes every tangent vector $\mu \in T_C \mathrm{St}_S(d, N)$. -/
 theorem weightedStiefelProj_eq_self_of_tangent (hS : S.IsSymm) {μ : Matrix d N ℝ}
     (hμ : IsInWeightedStiefelTangent S C μ) : weightedStiefelProj S C μ = μ := by
   rw [weightedStiefelProj_def, (isInWeightedStiefelTangent_iff_symPart_eq_zero hS).mp hμ,
     Matrix.mul_zero, sub_zero]
+
 /-- Fixed-point characterization of `weightedStiefelProj`. -/
 theorem weightedStiefelProj_eq_self_iff [DecidableEq N] (hS : S.IsSymm)
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedStiefelProj S C M = M ↔ IsInWeightedStiefelTangent S C M :=
   ⟨fun h ↦ h ▸ isInWeightedStiefelTangent_weightedStiefelProj hS hC M,
     weightedStiefelProj_eq_self_of_tangent hS⟩
+
 /-- Idempotence of `weightedStiefelProj` for symmetric $S$ and $C \in \mathrm{St}_S(d, N)$. -/
 theorem weightedStiefelProj_idempotent [DecidableEq N] (hS : S.IsSymm)
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedStiefelProj S C (weightedStiefelProj S C M) = weightedStiefelProj S C M :=
   weightedStiefelProj_eq_self_of_tangent hS (isInWeightedStiefelTangent_weightedStiefelProj hS hC M)
+
 /-- Kernel characterization: $\Pi_C^{\mathrm{St}}(M) = 0 \iff M \in N_C \mathrm{St}_S(d, N)$. -/
 theorem weightedStiefelProj_eq_zero_iff_isInWeightedStiefelNormal [DecidableEq N]
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
@@ -551,6 +642,7 @@ theorem weightedStiefelProj_eq_zero_iff_isInWeightedStiefelNormal [DecidableEq N
   refine ⟨fun h ↦ ⟨Matrix.symPart (Cᵀ * S * M), Matrix.isSymm_symPart _, h⟩, ?_⟩
   rintro ⟨A, hA, rfl⟩
   rw [← Matrix.mul_assoc (Cᵀ * S) C A, hC, Matrix.one_mul, (Matrix.symPart_eq_self_iff A).mpr hA]
+
 /-- Residual orthogonality: $M - \Pi_C^{\mathrm{St}}(M)$ is $S$-orthogonal to every tangent. -/
 theorem weightedFrobInner_sub_weightedStiefelProj_of_tangent (hS : S.IsSymm) {μ : Matrix d N ℝ}
     (hμ : IsInWeightedStiefelTangent S C μ) (M : Matrix d N ℝ) :
@@ -581,6 +673,7 @@ theorem weightedFrobInner_weightedStiefelProj_left {S : Matrix d d ℝ} (hS : S.
       _ = (Aᵀ * Matrix.symPart B).trace := by rw [Matrix.symPart_sub_skewPart]
   simpa only [weightedFrobInner_def, Matrix.transpose_mul, Matrix.transpose_symPart,
     Matrix.transpose_transpose, hS.eq, Matrix.mul_assoc] using htr (Cᵀ * S * M₁) (Cᵀ * S * M₂)
+
 /-- Inner-product invariance of `weightedStiefelProj` against tangent vectors. -/
 theorem weightedFrobInner_weightedStiefelProj_right_of_tangent {S : Matrix d d ℝ} (hS : S.IsSymm)
     {C μ : Matrix d N ℝ} (hμ : IsInWeightedStiefelTangent S C μ) (M : Matrix d N ℝ) :
@@ -599,9 +692,11 @@ variable {d N : Type*} [Fintype N] [DecidableEq N]
 $Q \in \mathrm{O}(N)$. -/
 def WeightedGrassmannRel (C C' : Matrix d N ℝ) : Prop :=
   ∃ Q : Matrix N N ℝ, Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ C' = C * Q
+
 @[simp, grind =] theorem weightedGrassmannRel_iff (C C' : Matrix d N ℝ) :
     WeightedGrassmannRel C C' ↔
       ∃ Q : Matrix N N ℝ, Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧ C' = C * Q := Iff.rfl
+
 /-- Characterization of `WeightedGrassmannRel` using `Matrix.orthogonalGroup`. -/
 theorem weightedGrassmannRel_iff_mem_orthogonalGroup (C C' : Matrix d N ℝ) :
     WeightedGrassmannRel C C' ↔
@@ -609,6 +704,7 @@ theorem weightedGrassmannRel_iff_mem_orthogonalGroup (C C' : Matrix d N ℝ) :
   ⟨fun ⟨Q, _, hQ2, hC'⟩ ↦ ⟨Q, (Matrix.mem_orthogonalGroup_iff N ℝ).mpr hQ2, hC'⟩,
     fun ⟨Q, hQ, hC'⟩ ↦ ⟨Q, (Matrix.mem_orthogonalGroup_iff' N ℝ).mp hQ,
       (Matrix.mem_orthogonalGroup_iff N ℝ).mp hQ, hC'⟩⟩
+
 /-- `WeightedGrassmannRel` is an equivalence relation on $\mathbb{R}^{d \times N}$. -/
 theorem equivalence_weightedGrassmannRel :
     Equivalence (WeightedGrassmannRel (d := d) (N := N)) := by
@@ -622,6 +718,7 @@ theorem equivalence_weightedGrassmannRel :
         Matrix.one_mul, hQ₂1]
     · simp only [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Q₂, hQ₂2,
         Matrix.one_mul, hQ₁2]
+
 /-- Right multiplication by an orthogonal matrix preserves `IsWeightedStiefel`. -/
 theorem isWeightedStiefel_mul_orthogonal [Fintype d] {S : Matrix d d ℝ} {C : Matrix d N ℝ}
     {Q : Matrix N N ℝ} (hC : IsWeightedStiefel S C) (hQ : Qᵀ * Q = 1) :
@@ -630,17 +727,20 @@ theorem isWeightedStiefel_mul_orthogonal [Fintype d] {S : Matrix d d ℝ} {C : M
   calc (C * Q)ᵀ * S * (C * Q) = Qᵀ * (Cᵀ * S * C) * Q := by
         simp only [Matrix.transpose_mul, Matrix.mul_assoc]
     _ = 1 := by rw [hC, Matrix.mul_one, hQ]
+
 /-- `IsWeightedStiefel` is invariant under `WeightedGrassmannRel`. -/
 theorem isWeightedStiefel_of_weightedGrassmannRel [Fintype d] {S : Matrix d d ℝ}
     {C C' : Matrix d N ℝ} (hC : IsWeightedStiefel S C) (hrel : WeightedGrassmannRel C C') :
     IsWeightedStiefel S C' := by
   rcases hrel with ⟨Q, hQ1, _, rfl⟩; exact isWeightedStiefel_mul_orthogonal hC hQ1
+
 /-- The outer product $C C^\top$ is invariant under `WeightedGrassmannRel`. -/
 theorem mul_transpose_eq_of_weightedGrassmannRel {C C' : Matrix d N ℝ}
     (hrel : WeightedGrassmannRel C C') : C * Cᵀ = C' * C'ᵀ := by
   rcases hrel with ⟨Q, _, hQ2, rfl⟩
   calc C * Cᵀ = C * (Q * Qᵀ) * Cᵀ := by rw [hQ2, Matrix.mul_one]
     _ = (C * Q) * (C * Q)ᵀ := by simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+
 /-- The setoid on $\mathrm{St}_S(d, N)$ induced by right $\mathrm{O}(N)$-equivalence. -/
 def weightedGrassmannSetoid [Fintype d] (S : Matrix d d ℝ) :
     Setoid {C : Matrix d N ℝ // IsWeightedStiefel S C} where
@@ -664,6 +764,7 @@ variable {d N : Type*}
 $\mathcal{V}_C = \{C \nu \mid \nu^\top = -\nu\}$. -/
 def IsInWeightedStiefelVertical [Fintype N] (C μ : Matrix d N ℝ) : Prop :=
   ∃ ν : Matrix N N ℝ, νᵀ = -ν ∧ μ = C * ν
+
 @[simp, grind =] theorem isInWeightedStiefelVertical_iff [Fintype N] (C μ : Matrix d N ℝ) :
     IsInWeightedStiefelVertical C μ ↔ ∃ ν : Matrix N N ℝ, νᵀ = -ν ∧ μ = C * ν := Iff.rfl
 
@@ -672,8 +773,10 @@ variable [Fintype d]
 /-- Predicate asserting that $\eta \in T_C \mathrm{Gr}_S(N, d)$: $C^\top S \eta = 0$. -/
 def IsInWeightedGrassmannTangent (S : Matrix d d ℝ) (C η : Matrix d N ℝ) : Prop :=
   Cᵀ * S * η = 0
+
 @[simp, grind =] theorem isInWeightedGrassmannTangent_iff (S : Matrix d d ℝ) (C η : Matrix d N ℝ) :
     IsInWeightedGrassmannTangent S C η ↔ Cᵀ * S * η = 0 := Iff.rfl
+
 /-- The horizontal tangent space $T_C \mathrm{Gr}_S(N, d)$ bundled as a real `Submodule`. -/
 def weightedGrassmannTangentSubmodule (S : Matrix d d ℝ) (C : Matrix d N ℝ) :
     Submodule ℝ (Matrix d N ℝ) where
@@ -685,19 +788,23 @@ def weightedGrassmannTangentSubmodule (S : Matrix d d ℝ) (C : Matrix d N ℝ) 
   smul_mem' c {η} hη := by
     rw [Set.mem_ofPred_eq, isInWeightedGrassmannTangent_iff] at hη ⊢
     rw [Matrix.mul_smul, hη, smul_zero]
+
 @[simp, grind =] theorem mem_weightedGrassmannTangentSubmodule_iff
     (S : Matrix d d ℝ) (C η : Matrix d N ℝ) :
     η ∈ weightedGrassmannTangentSubmodule S C ↔ IsInWeightedGrassmannTangent S C η := Iff.rfl
+
 /-- For symmetric $S$, every horizontal tangent vector lies in $T_C \mathrm{St}_S(d, N)$. -/
 theorem IsInWeightedGrassmannTangent.isInWeightedStiefelTangent
     {S : Matrix d d ℝ} (hS : S.IsSymm) {C η : Matrix d N ℝ}
     (hη : IsInWeightedGrassmannTangent S C η) : IsInWeightedStiefelTangent S C η := by
   rw [isInWeightedStiefelTangent_iff_transpose_eq_neg hS, hη, Matrix.transpose_zero, neg_zero]
+
 /-- Every vertical vector lies in $T_C \mathrm{St}_S(d, N)$ when $C \in \mathrm{St}_S(d, N)$. -/
 theorem IsInWeightedStiefelVertical.isInWeightedStiefelTangent [Fintype N] [DecidableEq N]
     {S : Matrix d d ℝ} {C μ : Matrix d N ℝ} (hC : IsWeightedStiefel S C)
     (hμ : IsInWeightedStiefelVertical C μ) : IsInWeightedStiefelTangent S C μ := by
   rcases hμ with ⟨ν, hν, rfl⟩; exact isInWeightedStiefelTangent_mul_of_transpose_eq_neg hC hν
+
 /-- Every matrix $C A$ is $S$-orthogonal to every horizontal tangent vector. -/
 theorem weightedFrobInner_mul_left_eq_zero_of_grassmannTangent [Fintype N]
     {S : Matrix d d ℝ} {C η : Matrix d N ℝ}
@@ -706,6 +813,7 @@ theorem weightedFrobInner_mul_left_eq_zero_of_grassmannTangent [Fintype N]
   have hassoc : (C * A)ᵀ * S * η = Aᵀ * (Cᵀ * S * η) := by
     simp only [Matrix.transpose_mul, Matrix.mul_assoc]
   rw [weightedFrobInner_def, hassoc, hη, Matrix.mul_zero, Matrix.trace_zero]
+
 /-- Every vertical vector is $S$-orthogonal to every horizontal Grassmannian tangent vector. -/
 theorem weightedFrobInner_vertical_grassmannTangent_eq_zero [Fintype N]
     {S : Matrix d d ℝ} {C μ η : Matrix d N ℝ}
@@ -740,13 +848,16 @@ variable (S : Matrix d d ℝ) (C : Matrix d N ℝ)
 
 /-- The horizontal Grassmannian projection $\Pi_C^{\mathrm{Gr}}(M) = (I_d - C C^\top S) M$. -/
 def weightedGrassmannProj (M : Matrix d N ℝ) : Matrix d N ℝ := (1 - C * Cᵀ * S) * M
+
 @[simp] theorem weightedGrassmannProj_zero :
     weightedGrassmannProj S C 0 = 0 := by simp [weightedGrassmannProj]
+
 /-- Additivity of `weightedGrassmannProj`. -/
 theorem weightedGrassmannProj_add (M₁ M₂ : Matrix d N ℝ) :
     weightedGrassmannProj S C (M₁ + M₂) =
       weightedGrassmannProj S C M₁ + weightedGrassmannProj S C M₂ := by
   simp only [weightedGrassmannProj, Matrix.mul_add]
+
 /-- Subtractivity of `weightedGrassmannProj`. -/
 theorem weightedGrassmannProj_sub (M₁ M₂ : Matrix d N ℝ) :
     weightedGrassmannProj S C (M₁ - M₂) =
@@ -757,15 +868,19 @@ section GrassmannProjVar
 variable (M : Matrix d N ℝ)
 
 theorem weightedGrassmannProj_def : weightedGrassmannProj S C M = (1 - C * Cᵀ * S) * M := rfl
+
 /-- Expanded subtraction form $\Pi_C^{\mathrm{Gr}}(M) = M - C (C^\top S M)$. -/
 theorem weightedGrassmannProj_eq_sub : weightedGrassmannProj S C M = M - C * (Cᵀ * S * M) := by
   rw [weightedGrassmannProj_def, Matrix.sub_mul, Matrix.one_mul]; simp only [Matrix.mul_assoc]
+
 @[simp] theorem weightedGrassmannProj_neg :
     weightedGrassmannProj S C (-M) = -weightedGrassmannProj S C M := by
   simp only [weightedGrassmannProj_def, Matrix.mul_neg]
+
 @[simp] theorem weightedGrassmannProj_smul (c : ℝ) :
     weightedGrassmannProj S C (c • M) = c • weightedGrassmannProj S C M := by
   simp only [weightedGrassmannProj_def, Matrix.mul_smul]
+
 /-- Relation $\Pi_C^{\mathrm{St}}(M) = \Pi_C^{\mathrm{Gr}}(M) + C\,\mathrm{skew}(C^\top S M)$. -/
 theorem weightedStiefelProj_eq_weightedGrassmannProj_add_skewPart :
     weightedStiefelProj S C M =
@@ -784,43 +899,51 @@ theorem isInWeightedGrassmannTangent_weightedGrassmannProj [DecidableEq N]
     IsInWeightedGrassmannTangent S C (weightedGrassmannProj S C M) := by
   rw [isInWeightedGrassmannTangent_iff, weightedGrassmannProj_eq_sub, Matrix.mul_sub,
     ← Matrix.mul_assoc (Cᵀ * S) C, hC, Matrix.one_mul, sub_self]
+
 /-- `weightedGrassmannProj` fixes every horizontal tangent vector $\eta \in T_C \mathrm{Gr}_S$. -/
 theorem weightedGrassmannProj_eq_self_of_tangent {η : Matrix d N ℝ}
     (hη : IsInWeightedGrassmannTangent S C η) : weightedGrassmannProj S C η = η := by
   rw [weightedGrassmannProj_eq_sub, hη, Matrix.mul_zero, sub_zero]
+
 /-- Fixed-point characterization of `weightedGrassmannProj`. -/
 theorem weightedGrassmannProj_eq_self_iff [DecidableEq N]
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedGrassmannProj S C M = M ↔ IsInWeightedGrassmannTangent S C M :=
   ⟨fun h ↦ h ▸ isInWeightedGrassmannTangent_weightedGrassmannProj hC M,
     weightedGrassmannProj_eq_self_of_tangent⟩
+
 /-- Idempotence of `weightedGrassmannProj` for $C \in \mathrm{St}_S(d, N)$. -/
 theorem weightedGrassmannProj_idempotent [DecidableEq N]
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedGrassmannProj S C (weightedGrassmannProj S C M) = weightedGrassmannProj S C M :=
   weightedGrassmannProj_eq_self_of_tangent (isInWeightedGrassmannTangent_weightedGrassmannProj hC M)
+
 /-- `weightedGrassmannProj` annihilates every matrix $C A$ when $C \in \mathrm{St}_S(d, N)$. -/
 theorem weightedGrassmannProj_mul_left_eq_zero [DecidableEq N]
     (hC : IsWeightedStiefel S C) (A : Matrix N N ℝ) : weightedGrassmannProj S C (C * A) = 0 := by
   rw [weightedGrassmannProj_eq_sub, ← Matrix.mul_assoc (Cᵀ * S) C A, hC, Matrix.one_mul, sub_self]
+
 /-- Composition law $\Pi_C^{\mathrm{Gr}} \circ \Pi_C^{\mathrm{St}} = \Pi_C^{\mathrm{Gr}}$. -/
 theorem weightedGrassmannProj_weightedStiefelProj [DecidableEq N]
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedGrassmannProj S C (weightedStiefelProj S C M) = weightedGrassmannProj S C M := by
   rw [weightedStiefelProj_eq_weightedGrassmannProj_add_skewPart, weightedGrassmannProj_add,
     weightedGrassmannProj_idempotent hC, weightedGrassmannProj_mul_left_eq_zero hC, add_zero]
+
 /-- Composition law $\Pi_C^{\mathrm{St}} \circ \Pi_C^{\mathrm{Gr}} = \Pi_C^{\mathrm{Gr}}$. -/
 theorem weightedStiefelProj_weightedGrassmannProj [DecidableEq N] (hS : S.IsSymm)
     (hC : IsWeightedStiefel S C) (M : Matrix d N ℝ) :
     weightedStiefelProj S C (weightedGrassmannProj S C M) = weightedGrassmannProj S C M :=
   weightedStiefelProj_eq_self_of_tangent hS
     ((isInWeightedGrassmannTangent_weightedGrassmannProj hC M).isInWeightedStiefelTangent hS)
+
 /-- Inner-product invariance of `weightedGrassmannProj` against horizontal tangent vectors. -/
 theorem weightedFrobInner_weightedGrassmannProj_left_of_tangent
     {η : Matrix d N ℝ} (hη : IsInWeightedGrassmannTangent S C η) (M : Matrix d N ℝ) :
     weightedFrobInner S (weightedGrassmannProj S C M) η = weightedFrobInner S M η := by
   rw [weightedGrassmannProj_eq_sub, weightedFrobInner_sub_left,
     weightedFrobInner_mul_left_eq_zero_of_grassmannTangent hη, sub_zero]
+
 /-- Explicit splitting $\mu = C\,\mathrm{skew}(C^\top S \mu) + \Pi_C^{\mathrm{Gr}}(\mu)$ for
 $\mu \in T_C \mathrm{St}_S(d, N)$. -/
 theorem weightedStiefelTangent_eq_vertical_add_horizontal (hS : S.IsSymm) {μ : Matrix d N ℝ}
@@ -861,6 +984,7 @@ theorem edelman_arias_smith_decomp (hS : S.IsSymm) {μ : Matrix d N ℝ}
     weightedStiefelTangent_eq_vertical_add_horizontal hS hμ,
     weightedFrobInner_mul_left_eq_zero_of_grassmannTangent
       (isInWeightedGrassmannTangent_weightedGrassmannProj hC μ) _⟩
+
 /-- **Uniqueness of the Edelman–Arias–Smith decomposition**. -/
 theorem edelman_arias_smith_decomp_unique (hC : IsWeightedStiefel S C)
     {ν₁ ν₂ : Matrix N N ℝ} {η₁ η₂ : Matrix d N ℝ}
@@ -873,6 +997,7 @@ theorem edelman_arias_smith_decomp_unique (hC : IsWeightedStiefel S C)
       add_zero] at hmul
     exact hmul
   exact ⟨hν, add_left_cancel (hν ▸ heq)⟩
+
 open scoped Matrix.Norms.Frobenius in
 /-- **Pythagorean norm-squared splitting**: $\|C \nu + \eta\|_S^2 = \|\nu\|_F^2 + \|\eta\|_S^2$. -/
 theorem weightedFrobNormSq_edelman_arias_smith (hS : S.IsSymm) (hC : IsWeightedStiefel S C)
@@ -890,12 +1015,15 @@ section Witnesses
 /-- Diagonal positive definite weight matrix $S = \mathrm{diag}(1, 4, 9)$ on `Fin 3`. -/
 def sampleWeightFin3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal fun i : Fin 3 ↦ ((i.1 : ℝ) + 1) ^ 2
+
 /-- Canonical $3 \times 2$ $S$-orthonormal frame for $S = \mathrm{diag}(1, 4, 9)$. -/
 noncomputable def sampleFrameFin32 : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 then ((j.1 : ℝ) + 1)⁻¹ else 0
+
 /-- Nonzero $2 \times 2$ skew-symmetric orthogonal matrix $J_2$ on `Fin 2`. -/
 def sampleSkewOrthFin2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
 /-- Nonzero horizontal tangent vector supported in row `2` of `Fin 3 × Fin 2`. -/
 def sampleHorizFin32 : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 2 ∧ j = 0 then 1 else 0

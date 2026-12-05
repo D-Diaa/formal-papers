@@ -73,10 +73,15 @@ theorem realHyperbolicPolynomials_def :
     p ∈ realHyperbolicPolynomials ↔ IsRealHyperbolic p := Iff.rfl
 
 @[simp] theorem isRealHyperbolic_zero : IsRealHyperbolic 0 := Splits.zero
+
 @[simp] theorem isRealHyperbolic_one : IsRealHyperbolic 1 := Splits.one
+
 @[simp] theorem isRealHyperbolic_C (a : ℝ) : IsRealHyperbolic (C a) := Splits.C a
+
 @[simp] theorem isRealHyperbolic_X : IsRealHyperbolic X := Splits.X
+
 @[simp] theorem isRealHyperbolic_X_add_C (a : ℝ) : IsRealHyperbolic (X + C a) := Splits.X_add_C a
+
 @[simp] theorem isRealHyperbolic_X_sub_C (a : ℝ) : IsRealHyperbolic (X - C a) := Splits.X_sub_C a
 
 @[simp] theorem isRealHyperbolic_mul {p q : ℝ[X]} (hp : IsRealHyperbolic p)

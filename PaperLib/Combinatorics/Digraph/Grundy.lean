@@ -76,19 +76,25 @@ variable {V W : Type*}
 `D` has both endpoints in `I` (including self-loops). -/
 def IsIndepSet (D : Digraph V) (I : Set V) : Prop :=
   ∀ ⦃u : V⦄, u ∈ I → ∀ ⦃v : V⦄, v ∈ I → ¬ D.Adj u v
+
 /-- Definitional unfolding of `Digraph.IsIndepSet`. -/
 lemma isIndepSet_def (D : Digraph V) (I : Set V) :
     D.IsIndepSet I = ∀ ⦃u : V⦄, u ∈ I → ∀ ⦃v : V⦄, v ∈ I → ¬ D.Adj u v := rfl
+
 @[simp, grind =] theorem isIndepSet_iff {D : Digraph V} {I : Set V} :
     D.IsIndepSet I ↔ ∀ ⦃u : V⦄, u ∈ I → ∀ ⦃v : V⦄, v ∈ I → ¬ D.Adj u v := .rfl
+
 /-- No arc of `D` joins two vertices of an independent set `I`. -/
 theorem IsIndepSet.not_adj {D : Digraph V} {I : Set V} (hI : D.IsIndepSet I) {u v : V}
     (hu : u ∈ I) (hv : v ∈ I) : ¬ D.Adj u v := hI hu hv
+
 /-- The empty vertex set `∅` is independent in every digraph. -/
 theorem isIndepSet_empty (D : Digraph V) : D.IsIndepSet ∅ := fun _ hu ↦ False.elim hu
+
 /-- Independence in a digraph is downward closed under set inclusion. -/
 theorem IsIndepSet.mono {D : Digraph V} {I J : Set V} (hJ : D.IsIndepSet J) (hIJ : I ⊆ J) :
     D.IsIndepSet I := fun _ hu _ hv ↦ hJ (hIJ hu) (hIJ hv)
+
 /-- A singleton `{v}` is independent in `D` if and only if `v` has no self-loop in `D`. -/
 theorem isIndepSet_singleton_iff {D : Digraph V} {v : V} : D.IsIndepSet {v} ↔ ¬ D.Adj v v :=
   ⟨fun h ↦ h rfl rfl, fun h _ hu _ hv ↦ by
@@ -100,6 +106,7 @@ theorem isIndepSet_induce_iff {D : Digraph V} {X : Set V} {I : Set X} :
     (D.induce X).IsIndepSet I ↔ D.IsIndepSet (Subtype.val '' I) := by
   refine ⟨?_, fun h u hu v hv huv ↦ h ⟨u, hu, rfl⟩ ⟨v, hv, rfl⟩ (induce_adj.mp huv)⟩
   rintro h _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩ huv; exact h hu hv (induce_adj.mpr huv)
+
 /-- Digraph isomorphisms preserve and reflect independent vertex sets. -/
 theorem Iso.isIndepSet_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {I : Set V} :
     E.IsIndepSet (φ '' I) ↔ D.IsIndepSet I := by
@@ -110,27 +117,34 @@ theorem Iso.isIndepSet_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) 
 outside `N` has an outgoing arc into `N`. -/
 def IsKernelSet (D : Digraph V) (N : Set V) : Prop :=
   D.IsIndepSet N ∧ ∀ ⦃z : V⦄, z ∉ N → ∃ y ∈ N, D.Adj z y
+
 /-- Definitional unfolding of `Digraph.IsKernelSet`. -/
 lemma isKernelSet_def (D : Digraph V) (N : Set V) :
     D.IsKernelSet N = (D.IsIndepSet N ∧ ∀ ⦃z : V⦄, z ∉ N → ∃ y ∈ N, D.Adj z y) := rfl
+
 @[simp, grind =] theorem isKernelSet_iff {D : Digraph V} {N : Set V} :
     D.IsKernelSet N ↔ D.IsIndepSet N ∧ ∀ ⦃z : V⦄, z ∉ N → ∃ y ∈ N, D.Adj z y := .rfl
+
 /-- Every kernel of `D` is an independent set in `D`. -/
 theorem IsKernelSet.isIndepSet {D : Digraph V} {N : Set V} (hN : D.IsKernelSet N) :
     D.IsIndepSet N := hN.1
+
 /-- Every vertex outside a kernel `N` of `D` has an outgoing arc to some vertex in `N`. -/
 theorem IsKernelSet.exists_adj_of_notMem {D : Digraph V} {N : Set V} (hN : D.IsKernelSet N)
     {z : V} (hz : z ∉ N) : ∃ y ∈ N, D.Adj z y := hN.2 hz
+
 /-- Every kernel of a digraph on a nonempty vertex type is nonempty. -/
 theorem IsKernelSet.nonempty [Nonempty V] {D : Digraph V} {N : Set V} (hN : D.IsKernelSet N) :
     N.Nonempty := by
   obtain ⟨v⟩ := ‹Nonempty V›; by_cases hv : v ∈ N
   · exact ⟨v, hv⟩
   · obtain ⟨y, hy, -⟩ := hN.exists_adj_of_notMem hv; exact ⟨y, hy⟩
+
 /-- The empty set `∅` is a kernel of `D` if and only if the vertex type `V` is empty. -/
 theorem isKernelSet_empty_iff_isEmpty {D : Digraph V} : D.IsKernelSet ∅ ↔ IsEmpty V := by
   refine ⟨fun h ↦ ⟨fun v ↦ ?_⟩, fun _ ↦ ⟨isIndepSet_empty D, fun z _ ↦ isEmptyElim z⟩⟩
   obtain ⟨_, hy, -⟩ := h.exists_adj_of_notMem (Set.notMem_empty v); exact hy
+
 /-- Digraph isomorphisms preserve and reflect kernels. -/
 theorem Iso.isKernelSet_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {N : Set V} :
     E.IsKernelSet (φ '' N) ↔ D.IsKernelSet N := by
@@ -146,32 +160,40 @@ theorem Iso.isKernelSet_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E)
 and every out-neighbor of a vertex in `S` has an outgoing arc back into `S`. -/
 def IsSemiKernel (D : Digraph V) (S : Set V) : Prop :=
   S.Nonempty ∧ D.IsIndepSet S ∧ ∀ ⦃x : V⦄, x ∈ S → ∀ ⦃z : V⦄, D.Adj x z → ∃ y ∈ S, D.Adj z y
+
 /-- Definitional unfolding of `Digraph.IsSemiKernel`. -/
 lemma isSemiKernel_def (D : Digraph V) (S : Set V) :
     D.IsSemiKernel S = (S.Nonempty ∧ D.IsIndepSet S ∧
       ∀ ⦃x : V⦄, x ∈ S → ∀ ⦃z : V⦄, D.Adj x z → ∃ y ∈ S, D.Adj z y) := rfl
+
 @[simp, grind =] theorem isSemiKernel_iff {D : Digraph V} {S : Set V} :
     D.IsSemiKernel S ↔ S.Nonempty ∧ D.IsIndepSet S ∧
       ∀ ⦃x : V⦄, x ∈ S → ∀ ⦃z : V⦄, D.Adj x z → ∃ y ∈ S, D.Adj z y := .rfl
+
 /-- Every semi-kernel is nonempty. -/
 theorem IsSemiKernel.nonempty {D : Digraph V} {S : Set V} (hS : D.IsSemiKernel S) : S.Nonempty :=
   hS.1
+
 /-- Every semi-kernel is independent in `D`. -/
 theorem IsSemiKernel.isIndepSet {D : Digraph V} {S : Set V} (hS : D.IsSemiKernel S) :
     D.IsIndepSet S := hS.2.1
+
 /-- Every out-neighbor `z` of a vertex `x` in a semi-kernel `S` has an outgoing arc into `S`. -/
 theorem IsSemiKernel.exists_adj_of_adj {D : Digraph V} {S : Set V} (hS : D.IsSemiKernel S)
     {x z : V} (hx : x ∈ S) (hxz : D.Adj x z) : ∃ y ∈ S, D.Adj z y := hS.2.2 hx hxz
+
 /-- On a nonempty vertex type, every kernel of `D` is a semi-kernel of `D`. -/
 theorem IsKernelSet.isSemiKernel [Nonempty V] {D : Digraph V} {N : Set V} (hN : D.IsKernelSet N) :
     D.IsSemiKernel N :=
   ⟨hN.nonempty, hN.isIndepSet, fun _ hx _ hxz ↦
     hN.exists_adj_of_notMem fun hz ↦ hN.isIndepSet hx hz hxz⟩
+
 /-- For any sink `v` of `D`, the singleton `{v}` is a semi-kernel of `D`. -/
 theorem isSemiKernel_singleton_of_isSink {D : Digraph V} {v : V} (hv : D.IsSink v) :
     D.IsSemiKernel {v} :=
   ⟨Set.singleton_nonempty v, isIndepSet_singleton_iff.mpr (hv v),
     fun _ hx z hxz ↦ False.elim (hv z (hx ▸ hxz))⟩
+
 /-- Digraph isomorphisms preserve and reflect semi-kernels. -/
 theorem Iso.isSemiKernel_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {S : Set V} :
     E.IsSemiKernel (φ '' S) ↔ D.IsSemiKernel S := by
@@ -195,17 +217,21 @@ private noncomputable def induceInduceIso (D : Digraph V) (S : Set V) (Y : Set S
 /-- A digraph `D` is kernel-perfect if every induced subdigraph `D.induce X` (`X : Set V`) possesses
 a kernel. -/
 def IsKernelPerfect (D : Digraph V) : Prop := ∀ X : Set V, ∃ N : Set X, (D.induce X).IsKernelSet N
+
 /-- Definitional unfolding of `Digraph.IsKernelPerfect`. -/
 lemma isKernelPerfect_def (D : Digraph V) :
     D.IsKernelPerfect = ∀ X : Set V, ∃ N : Set X, (D.induce X).IsKernelSet N := rfl
+
 @[simp, grind =] theorem isKernelPerfect_iff {D : Digraph V} :
     D.IsKernelPerfect ↔ ∀ X : Set V, ∃ N : Set X, (D.induce X).IsKernelSet N := .rfl
+
 /-- Every kernel-perfect digraph possesses a kernel on its full vertex set. -/
 theorem IsKernelPerfect.exists_isKernelSet {D : Digraph V} (hD : D.IsKernelPerfect) :
     ∃ N : Set V, D.IsKernelSet N := by
   obtain ⟨N, hN⟩ := hD Set.univ
   let φ : (D.induce Set.univ).Iso D := ⟨Equiv.Set.univ V, by intro a b; simp [induce_adj]⟩
   exact ⟨φ '' N, (φ.isKernelSet_image_iff).mpr hN⟩
+
 /-- Every induced subdigraph of a kernel-perfect digraph is kernel-perfect. -/
 theorem IsKernelPerfect.induce {D : Digraph V} (hD : D.IsKernelPerfect) (S : Set V) :
     (D.induce S).IsKernelPerfect := by
@@ -213,12 +239,14 @@ theorem IsKernelPerfect.induce {D : Digraph V} (hD : D.IsKernelPerfect) (S : Set
   let ψ : (D.induce (Subtype.val '' Y)).Iso ((D.induce S).induce Y) :=
     (induceInduceIso D S Y).symm
   exact ⟨ψ '' N, (ψ.isKernelSet_image_iff).mpr hN⟩
+
 /-- Every kernel-perfect digraph is loopless. -/
 theorem IsKernelPerfect.isLoopless {D : Digraph V} (hD : D.IsKernelPerfect) : D.IsLoopless := by
   intro v hv; obtain ⟨N, hN⟩ := hD {v}
   have : Nonempty ({v} : Set V) := ⟨⟨v, rfl⟩⟩
   obtain ⟨⟨u, hu⟩, huN⟩ := hN.nonempty; rw [Set.mem_singleton_iff] at hu; subst hu
   exact hN.isIndepSet huN huN (induce_adj.mpr hv)
+
 /-- Digraph isomorphisms preserve and reflect kernel-perfection. -/
 theorem Iso.isKernelPerfect_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsKernelPerfect ↔ E.IsKernelPerfect := by
@@ -302,9 +330,11 @@ variable {V W : Type*}
 every closed walk `w : TauCeti.ArrowWalk D.AdjHom v v` has even length. -/
 def HasNoOddCycle (D : Digraph V) : Prop :=
   ∀ ⦃v : V⦄ (w : TauCeti.ArrowWalk D.AdjHom v v), Even w.length
+
 /-- Definitional unfolding of `Digraph.HasNoOddCycle`. -/
 lemma hasNoOddCycle_def (D : Digraph V) :
     D.HasNoOddCycle = ∀ ⦃v : V⦄ (w : TauCeti.ArrowWalk D.AdjHom v v), Even w.length := rfl
+
 @[simp, grind =] theorem hasNoOddCycle_iff {D : Digraph V} :
     D.HasNoOddCycle ↔ ∀ ⦃v : V⦄ (w : TauCeti.ArrowWalk D.AdjHom v v), Even w.length := .rfl
 
@@ -312,11 +342,13 @@ lemma hasNoOddCycle_def (D : Digraph V) :
 theorem HasNoOddCycle.isLoopless {D : Digraph V} (h : D.HasNoOddCycle) : D.IsLoopless := by
   intro v hv; have hev := h ((TauCeti.ArrowWalk.nil v).cons ⟨hv⟩)
   change Even 1 at hev; exact Nat.not_even_one hev
+
 /-- Every induced subdigraph of a digraph without odd closed walks has no odd closed walk. -/
 theorem HasNoOddCycle.induce {D : Digraph V} (h : D.HasNoOddCycle) (S : Set V) :
     (D.induce S).HasNoOddCycle := by
   intro v w; let ι : (D.induce S).Hom D := (Copy.induce D S).toHom
   simpa only [ι.length_mapArrowWalk] using h (ι.mapArrowWalk w)
+
 /-- Digraph isomorphisms preserve and reflect `HasNoOddCycle`. -/
 theorem Iso.hasNoOddCycle_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.HasNoOddCycle ↔ E.HasNoOddCycle := by
@@ -324,6 +356,7 @@ theorem Iso.hasNoOddCycle_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
   let g : E.Hom D := φ.symm.toRelEmbedding.toRelHom
   exact ⟨fun hD _ w ↦ by simpa only [g.length_mapArrowWalk] using hD (g.mapArrowWalk w),
     fun hE _ w ↦ by simpa only [f.length_mapArrowWalk] using hE (f.mapArrowWalk w)⟩
+
 /-- Every acyclic digraph has no odd closed directed walk. -/
 theorem IsAcyclic.hasNoOddCycle {D : Digraph V} (hD : D.IsAcyclic) : D.HasNoOddCycle := by
   intro v w; rw [isAcyclic_iff_forall_arrowWalk_length_eq_zero.mp hD v w]; exact Even.zero
@@ -485,9 +518,11 @@ variable {V W : Type*}
 least natural number omitted by `g` on `D.outNeighborSet x`. -/
 def IsGrundy (D : Digraph V) (g : V → ℕ) : Prop :=
   ∀ x : V, IsLeast {n : ℕ | n ∉ g '' D.outNeighborSet x} (g x)
+
 /-- Definitional unfolding of `Digraph.IsGrundy`. -/
 lemma isGrundy_def (D : Digraph V) (g : V → ℕ) :
     D.IsGrundy g = ∀ x : V, IsLeast {n : ℕ | n ∉ g '' D.outNeighborSet x} (g x) := rfl
+
 /-- Properness and lower-value realization characterization of `Digraph.IsGrundy`. -/
 @[simp, grind =] theorem isGrundy_iff {D : Digraph V} {g : V → ℕ} :
     D.IsGrundy g ↔ (∀ ⦃x y : V⦄, D.Adj x y → g y ≠ g x) ∧
@@ -497,12 +532,15 @@ lemma isGrundy_def (D : Digraph V) (g : V → ℕ) :
     fun ⟨hneq, hlt⟩ x ↦ ⟨fun ⟨y, hxy, heq⟩ ↦ hneq hxy heq, fun n hn ↦ ?_⟩⟩
   · by_contra hnot; exact absurd ((h x).2 hnot) (not_le.mpr hk)
   · by_contra hnot_le; obtain ⟨y, hxy, rfl⟩ := hlt x (not_le.mp hnot_le); exact hn ⟨y, hxy, rfl⟩
+
 /-- Adjacent vertices in `D` receive distinct values under any Grundy function. -/
 theorem IsGrundy.ne_of_adj {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) {x y : V}
     (hxy : D.Adj x y) : g y ≠ g x := (isGrundy_iff.mp hg).1 hxy
+
 /-- Every natural number `k < g x` is attained by `g` on some out-neighbor of `x`. -/
 theorem IsGrundy.exists_adj_of_lt {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) {x : V} {k : ℕ}
     (hk : k < g x) : ∃ y : V, D.Adj x y ∧ g y = k := (isGrundy_iff.mp hg).2 x hk
+
 /-- Under a Grundy function `g`, `g x = 0` holds if and only if every out-neighbor of `x` has
 strictly positive Grundy value. -/
 theorem IsGrundy.eq_zero_iff_forall_adj_pos {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g)
@@ -510,17 +548,21 @@ theorem IsGrundy.eq_zero_iff_forall_adj_pos {D : Digraph V} {g : V → ℕ} (hg 
   refine ⟨fun hx0 y hxy ↦ Nat.pos_of_ne_zero (hx0 ▸ hg.ne_of_adj hxy), fun hpos ↦ ?_⟩
   by_contra hx0; obtain ⟨y, hxy, hy0⟩ := hg.exists_adj_of_lt (Nat.pos_of_ne_zero hx0)
   exact (hpos hxy).ne' hy0
+
 /-- Every sink of `D` has Grundy value `0`. -/
 theorem IsGrundy.eq_zero_of_isSink {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) {x : V}
     (hx : D.IsSink x) : g x = 0 :=
   hg.eq_zero_iff_forall_adj_pos.mpr fun y hxy ↦ False.elim (hx y hxy)
+
 /-- Every digraph admitting a Grundy function is loopless. -/
 theorem IsGrundy.isLoopless {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) : D.IsLoopless :=
   fun _ hv ↦ hg.ne_of_adj hv rfl
+
 /-- Evaluation of a Grundy function `g` at `x` coincides with `sInf` of the excluded out-neighbor
 values `{n : ℕ | n ∉ g '' D.outNeighborSet x}`. -/
 theorem IsGrundy.apply_eq_sInf {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) (x : V) :
     g x = sInf {n : ℕ | n ∉ g '' D.outNeighborSet x} := (hg x).csInf_eq.symm
+
 /-- When every vertex of `D` has a finite out-neighborhood, `g` is a Grundy function on `D` if and
 only if `g x = sInf {n : ℕ | n ∉ g '' D.outNeighborSet x}` for all `x : V`. -/
 theorem isGrundy_iff_forall_eq_sInf {D : Digraph V}
@@ -532,6 +574,7 @@ theorem isGrundy_iff_forall_eq_sInf {D : Digraph V}
     obtain ⟨M, hM⟩ := ((hfin x).image g).bddAbove
     exact ⟨M + 1, fun hm ↦ by have hle := hM hm; omega⟩
   change IsLeast C (g x); rw [heq x]; exact ⟨Nat.sInf_mem hC_ne, fun n hn ↦ Nat.sInf_le hn⟩
+
 /-- On a finite nonempty digraph, the range of any Grundy function `g` equals the contiguous
 initial interval `Set.Iic (sSup (Set.range g))`. -/
 theorem IsGrundy.range_eq_Iic [Finite V] [Nonempty V] {D : Digraph V} {g : V → ℕ}
@@ -542,6 +585,7 @@ theorem IsGrundy.range_eq_Iic [Finite V] [Nonempty V] {D : Digraph V} {g : V →
   rw [← hx₀] at hn; rcases eq_or_lt_of_le hn with rfl | hlt
   · exact ⟨x₀, rfl⟩
   · obtain ⟨y, -, rfl⟩ := hg.exists_adj_of_lt hlt; exact ⟨y, rfl⟩
+
 /-- On a finite nonempty digraph, the range of any Grundy function `g` is the initial interval
 `Set.Iic (sSup (Set.range g))` and attains its greatest element at `sSup (Set.range g)`. -/
 theorem IsGrundy.range_eq_Iic_and_isGreatest_sSup [Finite V] [Nonempty V] {D : Digraph V}
@@ -550,6 +594,7 @@ theorem IsGrundy.range_eq_Iic_and_isGreatest_sSup [Finite V] [Nonempty V] {D : D
       IsGreatest (Set.range g) (sSup (Set.range g)) :=
   ⟨hg.range_eq_Iic, Nat.sSup_mem (Set.range_nonempty g) (Set.finite_range g).bddAbove,
     fun _ ha ↦ le_csSup (Set.finite_range g).bddAbove ha⟩
+
 /-- Digraph isomorphisms preserve and reflect Grundy functions under precomposition. -/
 theorem Iso.isGrundy_comp_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {g : W → ℕ} :
     D.IsGrundy (g ∘ φ) ↔ E.IsGrundy g := by
@@ -562,6 +607,7 @@ theorem Iso.isGrundy_comp_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {g 
     exact ⟨φ y, φ.map_rel_iff.mpr hxy, hy⟩
   · obtain ⟨w, hw, hgw⟩ := hlt (φ x) hk; obtain ⟨y, rfl⟩ := φ.surjective w
     exact ⟨y, φ.map_rel_iff.mp hw, hgw⟩
+
 /-- **Berge's Grundy-to-kernel theorem**: for any Grundy function `g` on a digraph `D`, the zero
 fiber `{x : V | g x = 0}` is a kernel of `D`. -/
 theorem IsGrundy.isKernelSet_zeroFiber {D : Digraph V} {g : V → ℕ} (hg : D.IsGrundy g) :
@@ -663,6 +709,7 @@ theorem IsAcyclic.existsUnique_isGrundy [Finite V] {D : Digraph V} (hD : D.IsAcy
     ∃! g : V → ℕ, D.IsGrundy g :=
   let ⟨g, hg⟩ := hD.isKernelPerfect.exists_isGrundy
   ⟨g, hg, fun _ hg' ↦ hD.eq_of_isGrundy hg' hg⟩
+
 /-- Every loopless digraph with transitive adjacency is acyclic. -/
 theorem isAcyclic_of_isLoopless_isTrans {D : Digraph V} (hloop : D.IsLoopless)
     (htrans : IsTrans V D.Adj) : D.IsAcyclic := by
@@ -671,10 +718,12 @@ theorem isAcyclic_of_isLoopless_isTrans {D : Digraph V} (hloop : D.IsLoopless)
     | single h => exact h
     | tail _ h ih => exact htrans.trans _ _ _ ih h
   exact fun v hvv ↦ hloop v (hadj hvv)
+
 /-- Every finite loopless digraph with transitive adjacency admits a Grundy function. -/
 theorem exists_isGrundy_of_isLoopless_isTrans [Finite V] {D : Digraph V} (hloop : D.IsLoopless)
     (htrans : IsTrans V D.Adj) : ∃ g : V → ℕ, D.IsGrundy g :=
   (isAcyclic_of_isLoopless_isTrans hloop htrans).isKernelPerfect.exists_isGrundy
+
 /-- Every finite digraph without odd closed directed walks admits a Grundy function. -/
 theorem exists_isGrundy_of_hasNoOddCycle [Finite V] {D : Digraph V} (h : D.HasNoOddCycle) :
     ∃ g : V → ℕ, D.IsGrundy g :=
@@ -691,10 +740,12 @@ variable {U V V₁ V₂ : Type*}
 an arc in one coordinate while leaving the other coordinate unchanged. -/
 def cartesianSum (D₁ : Digraph V₁) (D₂ : Digraph V₂) : Digraph (V₁ × V₂) where
   Adj p q := (D₁.Adj p.1 q.1 ∧ p.2 = q.2) ∨ (p.1 = q.1 ∧ D₂.Adj p.2 q.2)
+
 /-- Definitional unfolding of `Digraph.cartesianSum`. -/
 lemma cartesianSum_def (D₁ : Digraph V₁) (D₂ : Digraph V₂) :
     D₁.cartesianSum D₂ =
       ⟨fun p q ↦ (D₁.Adj p.1 q.1 ∧ p.2 = q.2) ∨ (p.1 = q.1 ∧ D₂.Adj p.2 q.2)⟩ := rfl
+
 @[simp, grind =] theorem cartesianSum_adj (D₁ : Digraph V₁) (D₂ : Digraph V₂) (p q : V₁ × V₂) :
     (D₁.cartesianSum D₂).Adj p q ↔
       (D₁.Adj p.1 q.1 ∧ p.2 = q.2) ∨ (p.1 = q.1 ∧ D₂.Adj p.2 q.2) := .rfl
@@ -724,10 +775,12 @@ along a single coordinate `i` in `D i` and agrees with `x` on all other coordina
 def piCartesianSum {ι : Type*} {W : ι → Type*} (D : ∀ i : ι, Digraph (W i)) :
     Digraph (∀ i : ι, W i) where
   Adj x y := ∃ i : ι, (D i).Adj (x i) (y i) ∧ ∀ j : ι, j ≠ i → y j = x j
+
 /-- Definitional unfolding of `Digraph.piCartesianSum`. -/
 lemma piCartesianSum_def {ι : Type*} {W : ι → Type*} (D : ∀ i : ι, Digraph (W i)) :
     piCartesianSum D =
       ⟨fun x y ↦ ∃ i : ι, (D i).Adj (x i) (y i) ∧ ∀ j : ι, j ≠ i → y j = x j⟩ := rfl
+
 @[simp, grind =] theorem piCartesianSum_adj {ι : Type*} {W : ι → Type*}
     (D : ∀ i : ι, Digraph (W i)) (x y : ∀ i : ι, W i) :
     (piCartesianSum D).Adj x y ↔
@@ -770,12 +823,14 @@ theorem IsGrundy.piCartesianSum_fin {n : ℕ} {W : Fin n → Type*} {D : ∀ i :
           (List.ofFn fun i : Fin n ↦ g i.succ (p.2 i)).foldr (· ^^^ ·) 0) ∘ φ := by
       ext x; simp only [List.ofFn_succ, List.foldr_cons, comp_apply]; rfl
     rwa [hfun]
+
 /-- Every `Fin n`-indexed Cartesian sum of digraphs admitting Grundy functions admits a Grundy
 function. -/
 theorem exists_isGrundy_piCartesianSum_fin {n : ℕ} {W : Fin n → Type*}
     {D : ∀ i : Fin n, Digraph (W i)} (h : ∀ i : Fin n, ∃ g : W i → ℕ, (D i).IsGrundy g) :
     ∃ G : (∀ i : Fin n, W i) → ℕ, (piCartesianSum D).IsGrundy G :=
   ⟨_, IsGrundy.piCartesianSum_fin (fun i ↦ (h i).choose_spec)⟩
+
 /-- Every finite indexed Cartesian sum `piCartesianSum D` (`[Finite ι]`) of digraphs admitting
 Grundy functions admits a Grundy function. -/
 theorem exists_isGrundy_piCartesianSum {ι : Type*} [Finite ι] {W : ι → Type*}
@@ -810,28 +865,34 @@ theorem exists_isGrundy_piCartesianSum {ι : Type*} [Finite ι] {W : ι → Type
 def sigmaLexProd {W : V → Type*} (D : Digraph V) (α : ∀ v : V, Digraph (W v)) :
     Digraph (Σ v : V, W v) where
   Adj p q := (∃ h : p.1 = q.1, (α p.1).Adj p.2 (h ▸ q.2)) ∨ D.Adj p.1 q.1
+
 /-- Definitional unfolding of `Digraph.sigmaLexProd`. -/
 lemma sigmaLexProd_def {W : V → Type*} (D : Digraph V) (α : ∀ v : V, Digraph (W v)) :
     D.sigmaLexProd α =
       ⟨fun p q ↦ (∃ h : p.1 = q.1, (α p.1).Adj p.2 (h ▸ q.2)) ∨ D.Adj p.1 q.1⟩ := rfl
+
 @[simp, grind =] theorem sigmaLexProd_adj {W : V → Type*} (D : Digraph V)
     (α : ∀ v : V, Digraph (W v)) (p q : Σ v : V, W v) :
     (D.sigmaLexProd α).Adj p q ↔
       (∃ h : p.1 = q.1, (α p.1).Adj p.2 (h ▸ q.2)) ∨ D.Adj p.1 q.1 := .rfl
+
 /-- Same-fiber adjacency in `D.sigmaLexProd α` at a base vertex `v : V`. -/
 theorem sigmaLexProd_adj_mk_self {W : V → Type*} (D : Digraph V) (α : ∀ v : V, Digraph (W v))
     (v : V) (w₁ w₂ : W v) :
     (D.sigmaLexProd α).Adj ⟨v, w₁⟩ ⟨v, w₂⟩ ↔ (α v).Adj w₁ w₂ ∨ D.Adj v v := by simp
+
 /-- Same-fiber adjacency in `D.sigmaLexProd α` at a loopless base vertex `v` (`¬ D.Adj v v`)
 coincides with adjacency in `α v`. -/
 theorem sigmaLexProd_adj_mk_self_of_not_adj {W : V → Type*} {D : Digraph V}
     (α : ∀ v : V, Digraph (W v)) {v : V} (h : ¬ D.Adj v v) (w₁ w₂ : W v) :
     (D.sigmaLexProd α).Adj ⟨v, w₁⟩ ⟨v, w₂⟩ ↔ (α v).Adj w₁ w₂ := by simp [h]
+
 /-- Cross-fiber adjacency in `D.sigmaLexProd α` between distinct base vertices `v₁ ≠ v₂` coincides
 with adjacency `D.Adj v₁ v₂` in the base digraph. -/
 theorem sigmaLexProd_adj_mk_of_ne {W : V → Type*} (D : Digraph V) (α : ∀ v : V, Digraph (W v))
     {v₁ v₂ : V} (hne : v₁ ≠ v₂) (w₁ : W v₁) (w₂ : W v₂) :
     (D.sigmaLexProd α).Adj ⟨v₁, w₁⟩ ⟨v₂, w₂⟩ ↔ D.Adj v₁ v₂ := by simp [hne]
+
 /-- Canonical digraph isomorphism between `D.sigmaLexProd (fun _ ↦ H)` for a constant fiber `H` and
 the classical lexicographic product `D.lexProd H`. -/
 def sigmaLexProdConstIsoLexProd (D : Digraph V) (H : Digraph U) :
@@ -842,8 +903,10 @@ def sigmaLexProdConstIsoLexProd (D : Digraph V) (H : Digraph U) :
     simp only [Equiv.sigmaEquivProd_apply, lexProd_adj, sigmaLexProd_adj]; refine ⟨?_, ?_⟩
     · rintro (hD | ⟨rfl, hH⟩); exacts [.inr hD, .inl ⟨rfl, hH⟩]
     · rintro (⟨rfl, hH⟩ | hD); exacts [.inr ⟨rfl, hH⟩, .inl hD]
+
 @[simp] theorem sigmaLexProdConstIsoLexProd_apply (D : Digraph V) (H : Digraph U)
     (p : Σ _ : V, U) : sigmaLexProdConstIsoLexProd D H p = (p.1, p.2) := rfl
+
 @[simp] theorem sigmaLexProdConstIsoLexProd_symm_apply (D : Digraph V) (H : Digraph U)
     (p : V × U) : (sigmaLexProdConstIsoLexProd D H).symm p = ⟨p.1, p.2⟩ := rfl
 end SumsAndProducts
@@ -861,17 +924,21 @@ theorem not_exists_isSemiKernel_cycTournamentFinThree :
   have hyx : cycTournamentFinThree.Adj y x := by
     fin_cases x <;> fin_cases y <;> revert hzy <;> decide
   exact hind hy hx hyx
+
 /-- The cyclic `3`-tournament `cycTournamentFinThree` on `Fin 3` possesses no kernel. -/
 theorem not_exists_isKernelSet_cycTournamentFinThree :
     ¬ ∃ N : Set (Fin 3), cycTournamentFinThree.IsKernelSet N :=
   fun ⟨N, hN⟩ ↦ not_exists_isSemiKernel_cycTournamentFinThree ⟨N, hN.isSemiKernel⟩
+
 /-- The cyclic `3`-tournament `cycTournamentFinThree` is not kernel-perfect. -/
 theorem not_isKernelPerfect_cycTournamentFinThree : ¬ cycTournamentFinThree.IsKernelPerfect :=
   fun h ↦ not_exists_isKernelSet_cycTournamentFinThree h.exists_isKernelSet
+
 /-- The cyclic `3`-tournament `cycTournamentFinThree` possesses no Grundy function. -/
 theorem not_exists_isGrundy_cycTournamentFinThree :
     ¬ ∃ g : Fin 3 → ℕ, cycTournamentFinThree.IsGrundy g :=
   fun ⟨_, hg⟩ ↦ not_exists_isKernelSet_cycTournamentFinThree ⟨_, hg.isKernelSet_zeroFiber⟩
+
 /-- The cyclic `3`-tournament `cycTournamentFinThree` admits a closed directed walk of odd length.
 -/
 theorem not_hasNoOddCycle_cycTournamentFinThree : ¬ cycTournamentFinThree.HasNoOddCycle :=
@@ -880,8 +947,10 @@ theorem not_hasNoOddCycle_cycTournamentFinThree : ¬ cycTournamentFinThree.HasNo
 /-- The directed `4`-cycle `0 → 1 → 2 → 3 → 0` on `ZMod 4`, with an arc `(x, y)` whenever
 `y = x + 1`. -/
 def directedCycleZModFour : Digraph (ZMod 4) where Adj x y := y = x + 1
+
 /-- Definitional unfolding of `Digraph.directedCycleZModFour`. -/
 lemma directedCycleZModFour_def : directedCycleZModFour = ⟨fun x y : ZMod 4 ↦ y = x + 1⟩ := rfl
+
 @[simp, grind =] theorem directedCycleZModFour_adj (x y : ZMod 4) :
     directedCycleZModFour.Adj x y ↔ y = x + 1 := .rfl
 
@@ -903,9 +972,11 @@ theorem hasNoOddCycle_directedCycleZModFour : directedCycleZModFour.HasNoOddCycl
   intro v w; have heq := end_eq_add_length_directedCycleZModFour w
   have hzero : (w.length : ZMod 4) = 0 := by simpa using congrArg (-v + ·) heq.symm
   obtain ⟨k, hk⟩ := (ZMod.natCast_eq_zero_iff w.length 4).mp hzero; exact ⟨2 * k, by omega⟩
+
 /-- The directed `4`-cycle `directedCycleZModFour` on `ZMod 4` is kernel-perfect. -/
 theorem isKernelPerfect_directedCycleZModFour : directedCycleZModFour.IsKernelPerfect :=
   isKernelPerfect_of_hasNoOddCycle hasNoOddCycle_directedCycleZModFour
+
 /-- The parity map `x ↦ x.val % 2` is a Grundy function on `directedCycleZModFour`. -/
 theorem isGrundy_directedCycleZModFour_mod_two :
     directedCycleZModFour.IsGrundy (fun x : ZMod 4 ↦ x.val % 2) := by
@@ -913,6 +984,7 @@ theorem isGrundy_directedCycleZModFour_mod_two :
   · subst hxy; fin_cases x <;> decide
   · refine ⟨x + 1, rfl, ?_⟩; fin_cases x <;>
       first | (change k < 0 at hk; omega) | (change k < 1 at hk; change 0 = k; omega)
+
 /-- The shifted parity map `x ↦ (x.val + 1) % 2` is a Grundy function on `directedCycleZModFour`. -/
 theorem isGrundy_directedCycleZModFour_succ_mod_two :
     directedCycleZModFour.IsGrundy (fun x : ZMod 4 ↦ (x.val + 1) % 2) := by
@@ -920,6 +992,7 @@ theorem isGrundy_directedCycleZModFour_succ_mod_two :
   · subst hxy; fin_cases x <;> decide
   · refine ⟨x + 1, rfl, ?_⟩; fin_cases x <;>
       first | (change k < 0 at hk; omega) | (change k < 1 at hk; change 0 = k; omega)
+
 /-- Sharpness of acyclicity in `IsAcyclic.existsUnique_isGrundy`: `directedCycleZModFour` has no odd
 closed walk and is kernel-perfect, yet `fun x : ZMod 4 ↦ x.val % 2` and
 `fun x : ZMod 4 ↦ (x.val + 1) % 2` are two distinct Grundy functions on it. -/

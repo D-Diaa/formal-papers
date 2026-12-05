@@ -118,8 +118,10 @@ instance instCategory : Category (EquivariantMatrixFactorization ρ w) where
 
 @[ext] theorem hom_ext {X Y : EquivariantMatrixFactorization ρ w} {f g : X ⟶ Y}
     (h : f.base = g.base) : f = g := Hom.ext h
+
 @[simp] theorem id_base (X : EquivariantMatrixFactorization ρ w) : (𝟙 X : X ⟶ X).base = 𝟙 X.base :=
   rfl
+
 @[simp, reassoc] theorem comp_base {X Y Z : EquivariantMatrixFactorization ρ w}
     (f : X ⟶ Y) (g : Y ⟶ Z) : (f ≫ g).base = f.base ≫ g.base := rfl
 
@@ -142,10 +144,13 @@ instance instSubHom (X Y : EquivariantMatrixFactorization ρ w) : Sub (X ⟶ Y) 
     fun g y ↦ by simp [f.comm_act₁, f'.comm_act₁]⟩
 
 @[simp] theorem zero_base (X Y : EquivariantMatrixFactorization ρ w) : (0 : X ⟶ Y).base = 0 := rfl
+
 @[simp] theorem add_base {X Y : EquivariantMatrixFactorization ρ w} (f g : X ⟶ Y) :
     (f + g).base = f.base + g.base := rfl
+
 @[simp] theorem neg_base {X Y : EquivariantMatrixFactorization ρ w} (f : X ⟶ Y) :
     (-f).base = -f.base := rfl
+
 @[simp] theorem sub_base {X Y : EquivariantMatrixFactorization ρ w} (f g : X ⟶ Y) :
     (f - g).base = f.base - g.base := rfl
 
@@ -174,6 +179,7 @@ variable (ρ w) in
 
 @[simp] theorem forget_obj (X : EquivariantMatrixFactorization ρ w) : (forget ρ w).obj X = X.base :=
   rfl
+
 @[simp] theorem forget_map {X Y : EquivariantMatrixFactorization ρ w} (f : X ⟶ Y) :
     (forget ρ w).map f = f.base := rfl
 
@@ -703,7 +709,9 @@ section A1CrepantFan
 
 private theorem mul_zmod2_cases :
     ∀ g : Multiplicative (ZMod 2), g = 1 ∨ g = Multiplicative.ofAdd 1 := by decide
+
 private theorem mul_zmod2_gen_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
+
 private theorem mul_zmod2_gen_sq :
     Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by decide
 
@@ -812,7 +820,9 @@ theorem forall_rescale_a1SignAction_eq_iff {n : ℕ} (i₀ i₁ : Fin n) (f : Mv
 
 private def a1HalfRay {n : ℕ} (i₀ i₁ : Fin n) : Fin n → ℚ :=
   fun i ↦ if i = i₀ ∨ i = i₁ then 1 / 2 else 0
+
 private def stdBasisRay {n : ℕ} (j : Fin n) : Fin n → ℚ := fun i ↦ if i = j then 1 else 0
+
 private def a1ChartRay {n : ℕ} (a b j : Fin n) : Fin n → ℚ :=
   if j = a then a1HalfRay a b else stdBasisRay j
 

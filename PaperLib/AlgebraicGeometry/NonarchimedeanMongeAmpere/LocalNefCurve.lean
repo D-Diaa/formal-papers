@@ -11,11 +11,25 @@ import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.ModelBlowup.Localiza
 import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.ModelMetricExistence
 
 /-!
-# Local Semipositivity on Proper Curves
+# Preparatory Lemmas for Local Nefness on Models
 
-Proves vertical nefness and Zhang continuous semipositivity for locally continuous semipositive
-model metrics on `1`-dimensional proper varieties `X` over a complete nontrivially valued
-ultrametric field `K`.
+Provides topological, model-theoretic, and intersection-theoretic lemmas for Berkovich
+analytifications and proper flat models over a nontrivially valued ultrametric field `K`.
+
+## Main results
+
+- `AlgebraicGeometry.exists_basic_berkovich_nhds`: every open neighborhood of a Berkovich point
+  contains a basic neighborhood cut out by a scheme-open condition and finitely many
+  evaluation-norm intervals.
+- `AlgebraicGeometry.intersectionNumber_eq_zero_of_trdeg_eq_zero`: a vertical curve whose generic
+  point maps to a special-fiber point of residue transcendence degree `0` has intersection number
+  `0` with any invertible sheaf on the model.
+- `AlgebraicGeometry.exists_zModelFunction_pos_support_subset`: on a proper variety with compact
+  Berkovich analytification, every open neighborhood of a point `p` contains `{q | 0 ≤ ψ q}` for
+  some `ℤ`-model function `ψ` with `0 < ψ p`.
+- `AlgebraicGeometry.exists_model_affine_nhds_subset`: any open Berkovich neighborhood of `p`
+  contains the reduction preimage of an affine open neighborhood of the reduction center of `p`
+  on a dominating integral proper flat model.
 -/
 
 public section

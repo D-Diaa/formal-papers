@@ -203,6 +203,7 @@ end SplitQuadratic2D
 section ConvexMorse2D
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev E0 := EuclideanSpace ℝ (Fin 0)
 
 private lemma fderiv_fderiv_eq_inner_fderiv_gradient {G : E2 → ℝ} (z v w : E2) :

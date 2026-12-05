@@ -90,7 +90,9 @@ lemma cyclicUndirEdges_def (l : List α) :
   rfl
 
 @[simp, grind =] lemma linearDirEdges_nil : linearDirEdges ([] : List α) = [] := rfl
+
 @[simp, grind =] lemma linearDirEdges_singleton (a : α) : linearDirEdges [a] = [] := rfl
+
 @[simp, grind =] lemma linearDirEdges_cons_cons (a b : α) (t : List α) :
     linearDirEdges (a :: b :: t) = (a, b) :: linearDirEdges (b :: t) := rfl
 
@@ -107,13 +109,17 @@ lemma linearDirEdges_getElem (l : List α) (i : ℕ) (hi : i < (linearDirEdges l
   | cons a t => simp only [linearDirEdges, List.tail_cons, List.getElem_zip]; rfl
 
 @[simp, grind =] lemma linearUndirEdges_nil : linearUndirEdges ([] : List α) = 0 := rfl
+
 @[simp, grind =] lemma linearUndirEdges_singleton (a : α) : linearUndirEdges [a] = 0 := rfl
+
 @[simp, grind =] lemma linearUndirEdges_cons_cons (a b : α) (t : List α) :
     linearUndirEdges (a :: b :: t) = s(a, b) ::ₘ linearUndirEdges (b :: t) := rfl
+
 @[simp, grind =] lemma card_linearUndirEdges (l : List α) :
     (linearUndirEdges l).card = l.length - 1 := by simp [linearUndirEdges]
 
 @[simp, grind =] lemma cyclicDirEdges_nil : cyclicDirEdges ([] : List α) = [] := rfl
+
 @[simp, grind =] lemma cyclicDirEdges_singleton (a : α) : cyclicDirEdges [a] = [(a, a)] := rfl
 
 @[simp, grind =]
@@ -129,8 +135,10 @@ lemma cyclicDirEdges_getElem (l : List α) (i : ℕ) (hi : i < (cyclicDirEdges l
   simp only [cyclicDirEdges_def, List.getElem_zip, List.getElem_rotate]
 
 @[simp, grind =] lemma cyclicUndirEdges_nil : cyclicUndirEdges ([] : List α) = 0 := rfl
+
 @[simp, grind =] lemma cyclicUndirEdges_singleton (a : α) :
     cyclicUndirEdges [a] = {s(a, a)} := rfl
+
 @[simp, grind =] lemma card_cyclicUndirEdges (l : List α) :
     (cyclicUndirEdges l).card = l.length := by simp [cyclicUndirEdges]
 

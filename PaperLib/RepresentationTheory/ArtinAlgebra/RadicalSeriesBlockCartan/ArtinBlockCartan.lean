@@ -69,16 +69,20 @@ private lemma towerNA (R A M : Type*) [Semiring R] [Ring A] [SMul R A] [AddCommG
     [Module R M] [Module A M] [IsScalarTower R A M] [IsNoetherian R M] [IsArtinian R M] :
     IsNoetherian A M ∧ IsArtinian A M :=
   ⟨isNoetherian_of_tower R inferInstance, isArtinian_of_tower R inferInstance⟩
+
 private lemma blockCartan_isArtinianRing_of_finite (R A : Type*) [CommRing R] [IsArtinianRing R]
     [Ring A] [Algebra R A] [Module.Finite R A] : IsArtinianRing A := IsArtinianRing.of_finite R A
+
 private lemma blockCartan_isNoetherianRing_of_finite (R A : Type*) [CommRing R] [IsArtinianRing R]
     [Ring A] [Algebra R A] [Module.Finite R A] : IsNoetherianRing A :=
   have := blockCartan_isArtinianRing_of_finite R A; inferInstance
+
 private lemma oneSubMem {A : Type*} [Ring A] {z : A} (hz : z ∈ centralIdempotents A) :
     1 - z ∈ centralIdempotents A :=
   let ⟨hi, hc⟩ := mem_centralIdempotents.mp hz
   mem_centralIdempotents.mpr ⟨by rw [IsIdempotentElem, sub_mul, one_mul, mul_sub, mul_one, hi.eq,
     sub_self, sub_zero], Subring.sub_mem _ (Subring.one_mem _) hc⟩
+
 private lemma centIdem_mul_prim {A : Type*} [Ring A] {z e : A} (hz : z ∈ centralIdempotents A)
     (he : IsPrimitiveIdempotent e) : z * e = 0 ∨ z * e = e := by
   have hm {w₁ w₂ : A} (hw : w₂ ∈ centralIdempotents A) : w₁ * e * (w₂ * e) = w₁ * w₂ * e := by
@@ -91,6 +95,7 @@ private lemma centIdem_mul_prim {A : Type*} [Ring A] {z e : A} (hz : z ∈ centr
     (by rw [hm hz', mul_sub, mul_one, hze, sub_self, zero_mul])
     (by rw [hm hz, sub_mul, one_mul, hze, sub_self, zero_mul]) hs).imp
     id fun h0 ↦ by rwa [h0, add_zero] at hs
+
 private lemma cornerVal_mem_cent {A : Type*} [Ring A] {e : A} (he : e ∈ centralIdempotents A)
     {c : (isIdempotentElem_of_mem_centralIdempotents he).Corner}
     (hc : c ∈ centralIdempotents (isIdempotentElem_of_mem_centralIdempotents he).Corner) :
@@ -105,6 +110,7 @@ private lemma cornerVal_mem_cent {A : Type*} [Ring A] {e : A} (he : e ∈ centra
     ← mul_assoc, ← hca a, mul_assoc, hi.mul_corner_val c], hv, show c.1 * (e * a * e) = c.1 * a by
     rw [← mul_assoc, ← mul_assoc, hi.corner_val_mul c, mul_assoc, hca a, ← mul_assoc,
       hi.corner_val_mul c]]
+
 private lemma primEqv_mul_const {A : Type*} [Ring A] {m : ℕ} {e : Fin m → A}
     (he : CompleteOrthogonalIdempotents e) (hprim : ∀ a, IsPrimitiveIdempotent (e a))
     {z : A} (hz : z ∈ centralIdempotents A) {u v : Fin m}
@@ -298,6 +304,7 @@ private lemma extClass_eq0_iff_splitEpi {C : Type*} [Category C] [Abelian C] [Ha
     rwa [← Abelian.Ext.mk₀_addEquiv₀_apply x, Abelian.Ext.mk₀_comp_mk₀] at hx
   · have h := hS.extClass_comp_assoc (Abelian.Ext.mk₀ (retraction S.f)) (h := add_zero 1)
     rwa [Abelian.Ext.mk₀_comp_mk₀, IsSplitMono.id S.f, Abelian.Ext.comp_mk₀_id] at h
+
 private lemma ext_sub_ne_blk {A : Type u} [Ring A] {r : ℕ} {b : Fin r → A}
     (hb : CompleteOrthogonalIdempotents b) {P S₁ S₂ : ModuleCat.{u} A} [Projective P]
     (f : P ⟶ S₁) (hf : Function.Surjective f.hom) {k l : Fin r} (hne : k ≠ l)
@@ -419,6 +426,7 @@ private lemma ex_surj_ss {A : Type u} [Ring A] {N S : Type u} [AddCommGroup N] [
       (by simpa [Submodule.range_subtype] using hKC))),
     e.surjective.comp ((Submodule.mkQ_surjective _).comp fun x ↦
       ⟨x.1, LinearMap.linearProjOfIsCompl_apply_left _ _ _ _ x⟩)⟩
+
 private lemma ex_simple_ext {A : Type u} [Ring A] {I : Type v}
     (S : I → FGModuleCat.{u} A) (hSe : IsExhaustiveSimpleFamily S)
     {M : Type u} [AddCommGroup M] [Module A M] [IsNoetherian A M] [IsArtinian A M] (w : I)
@@ -466,6 +474,7 @@ private lemma ex_simple_ext {A : Type u} [Ring A] {I : Type v}
           obtain ⟨y, hy⟩ := Abelian.Ext.contravariant_sequence_exact₂ hSC (S w).obj x
             (Subsingleton.elim _ 0)
           rw [← hy, Subsingleton.elim y 0, Abelian.Ext.comp_zero])) hnt
+
 private lemma rad_link {A : Type u} [Ring A] [IsArtinianRing A] {I : Type v}
     (P : I → (finiteProjectiveModules A).FullSubcategory) (S : I → FGModuleCat.{u} A)
     [∀ i, IsSimpleModule A (S i)] (hSnoniso : Pairwise fun i j ↦ IsEmpty ((S i : Type u) ≃ₗ[A] S j))
@@ -567,6 +576,7 @@ private lemma rad_link {A : Type u} [Ring A] [IsArtinianRing A] {I : Type v}
         obtain ⟨_, _⟩ := towerNA A A (Q ⧸ F r)
         obtain ⟨z, hzm, hze⟩ := ex_simple_ext S hSe w hnt_ext
         exact .trans _ z _ (.symm _ _ (.rel z w hze)) (ih z hzm)
+
 private lemma eqv_of_rel {α : Type*} {r s : α → α → Prop} (hs : Equivalence s)
     (hrs : ∀ a b, r a b → s a b) {a b : α} (h : Relation.EqvGen r a b) : s a b := by
   induction h with
@@ -708,6 +718,7 @@ private def lmCongr {k A M₁ M₂ N₁ N₂ : Type*} [CommSemiring k] [Ring A] 
     map_smul' := fun c g ↦ LinearMap.ext fun n ↦ by
       change e₂ (c • g (e₁.symm n)) = c • e₂ (g (e₁.symm n))
       rw [← algebraMap_smul A c, ← algebraMap_smul A c, map_smul] }
+
 private lemma pcComp {A P' P M : Type*} [Ring A] [AddCommGroup P'] [Module A P']
     [AddCommGroup P] [Module A P] [AddCommGroup M] [Module A M] {f : P →ₗ[A] M}
     (hf : IsProjectiveCover f) (e : P' ≃ₗ[A] P) : IsProjectiveCover (f.comp e.toLinearMap) := by

@@ -251,17 +251,21 @@ def isNeuFace (σ : G.FaceIdx) : Prop :=
 
 instance instDecidablePredIsInternalFace : DecidablePred G.isInternalFace := fun _ ↦
   inferInstanceAs (Decidable (_ ∧ _))
+
 instance instDecidablePredIsDirFace : DecidablePred G.isDirFace := fun _ ↦
   inferInstanceAs (Decidable (_ ∨ _))
+
 instance instDecidablePredIsNeuFace : DecidablePred G.isNeuFace := fun _ ↦
   inferInstanceAs (Decidable (_ ∨ _))
 
 /-- Internal faces finset. -/
 @[expose]
 def intFacesFinset : Finset G.FaceIdx := Finset.univ.filter G.isInternalFace
+
 /-- Dirichlet faces finset. -/
 @[expose]
 def dirFacesFinset : Finset G.FaceIdx := Finset.univ.filter G.isDirFace
+
 /-- Neumann faces finset. -/
 @[expose]
 def neuFacesFinset : Finset G.FaceIdx := Finset.univ.filter G.isNeuFace

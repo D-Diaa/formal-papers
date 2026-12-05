@@ -99,23 +99,30 @@ section Methods
 variable (h : IsInitialSourceLift U f A₀ e a)
 include h
 lemma isSourceLifting : IsSourceLifting U f A₀ e a := h.1
+
 lemma map_eq (i : ι) : U.map (a i) = eqToHom e ≫ f i := h.1 i
 variable {C : A} (g : U.obj C ⟶ U.obj A₀)
 lemma exists_lift_iff :
     (∃ k : C ⟶ A₀, U.map k = g) ↔ ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i) := h.2 g
+
 lemma exists_lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     ∃ k : C ⟶ A₀, U.map k = g := (h.2 g).2 hg
+
 /-- Noncomputably extract the lifted morphism `C ⟶ A₀` for `g : U.obj C ⟶ U.obj A₀`. -/
 noncomputable def lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) : C ⟶ A₀ :=
   (h.exists_lift g hg).choose
+
 lemma lift_def (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     h.lift g hg = (h.exists_lift g hg).choose := by rfl
+
 @[simp, grind =] lemma map_lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     U.map (h.lift g hg) = g := (h.exists_lift g hg).choose_spec
+
 @[reassoc] lemma lift_comp [U.Faithful] (w : ∀ i : ι, C ⟶ B i)
     (hw : ∀ i : ι, U.map (w i) = g ≫ U.map (a i)) (i : ι) :
     h.lift g (fun j ↦ ⟨w j, hw j⟩) ≫ a i = w i :=
   U.map_injective (by rw [Functor.map_comp, map_lift, hw])
+
 lemma lift_unique [U.Faithful] (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i))
     {k : C ⟶ A₀} (hk : U.map k = g) : k = h.lift g hg :=
   U.map_injective (hk.trans (h.map_lift g hg).symm)
@@ -139,13 +146,16 @@ noncomputable def isoOfIsInitialSourceLift : A₁ ≅ A₂ where
 @[simp, grind =] lemma map_isoOfIsInitialSourceLift_hom :
     U.map (isoOfIsInitialSourceLift h₁ h₂).hom = eqToHom (e₁.trans e₂.symm) := by
   dsimp [isoOfIsInitialSourceLift]; rw [map_lift]
+
 @[simp, grind =] lemma map_isoOfIsInitialSourceLift_inv :
     U.map (isoOfIsInitialSourceLift h₁ h₂).inv = eqToHom (e₂.trans e₁.symm) := by
   dsimp [isoOfIsInitialSourceLift]; rw [map_lift]
+
 @[reassoc (attr := simp)] lemma isoOfIsInitialSourceLift_hom_comp (i : ι) :
     (isoOfIsInitialSourceLift h₁ h₂).hom ≫ a₂ i = a₁ i :=
   U.map_injective (by rw [Functor.map_comp, map_isoOfIsInitialSourceLift_hom, h₂.map_eq, h₁.map_eq,
     eqToHom_trans_assoc])
+
 @[reassoc (attr := simp)] lemma isoOfIsInitialSourceLift_inv_comp (i : ι) :
     (isoOfIsInitialSourceLift h₁ h₂).inv ≫ a₁ i = a₂ i :=
   U.map_injective (by rw [Functor.map_comp, map_isoOfIsInitialSourceLift_inv, h₁.map_eq, h₂.map_eq,
@@ -221,19 +231,25 @@ lemma eq_of_isInitialSourceLift {f : ∀ i : ι, x ⟶ U.obj (B i)} {A₁ A₂ :
 /-- Chosen lifted object `A₀ : A` of a `U`-structured source `f`. -/
 @[expose] noncomputable def initialLiftObj (f : ∀ i : ι, x ⟶ U.obj (B i)) : A :=
   (exists_initialSourceLift_sort U f).choose
+
 lemma initialLiftObj_def (f : ∀ i : ι, x ⟶ U.obj (B i)) :
     initialLiftObj U f = (exists_initialSourceLift_sort U f).choose := by rfl
+
 lemma initialLiftObj_eq (f : ∀ i : ι, x ⟶ U.obj (B i)) :
     U.obj (initialLiftObj U f) = x := (exists_initialSourceLift_sort U f).choose_spec.choose
+
 /-- Chosen lifted morphism `initialLiftObj U f ⟶ B i` for `i : ι`. -/
 @[expose] noncomputable def initialLiftHom (f : ∀ i : ι, x ⟶ U.obj (B i)) (i : ι) :
     initialLiftObj U f ⟶ B i := (exists_initialSourceLift_sort U f).choose_spec.choose_spec.choose i
+
 lemma initialLiftHom_def (f : ∀ i : ι, x ⟶ U.obj (B i)) (i : ι) :
     initialLiftHom U f i =
       (exists_initialSourceLift_sort U f).choose_spec.choose_spec.choose i := by rfl
+
 lemma isInitialSourceLift_initialLift (f : ∀ i : ι, x ⟶ U.obj (B i)) :
     IsInitialSourceLift U f (initialLiftObj U f) (initialLiftObj_eq U f) (initialLiftHom U f) :=
   (exists_initialSourceLift_sort U f).choose_spec.choose_spec.choose_spec
+
 @[simp, grind =] lemma map_initialLiftHom (f : ∀ i : ι, x ⟶ U.obj (B i)) (i : ι) :
     U.map (initialLiftHom U f i) = eqToHom (initialLiftObj_eq U f) ≫ f i :=
   (isInitialSourceLift_initialLift U f).map_eq i
@@ -247,6 +263,7 @@ variable {A : Type u₁} [Category.{v₁} A] {X : Type u₂} [Category.{v₂} X]
 
 /-- The fibre of `U : A ⥤ X` over `x : X`, consisting of objects `B : A` with `U.obj B = x`. -/
 @[expose] def Fibre (U : A ⥤ X) (x : X) : Type u₁ := { B : A // U.obj B = x }
+
 @[ext] lemma Fibre.ext {x : X} {B C : Fibre U x} (h : B.1 = C.1) : B = C := Subtype.ext h
 
 /-- The canonical preorder on `Fibre U x`. -/
@@ -254,6 +271,7 @@ instance instPreorderFibre (x : X) : Preorder (Fibre U x) where
   le B C := ∃ h : B.1 ⟶ C.1, U.map h = eqToHom (B.2.trans C.2.symm)
   le_refl B := ⟨𝟙 B.1, by simp⟩
   le_trans _ _ _ := fun ⟨h₁, hh₁⟩ ⟨h₂, hh₂⟩ ↦ ⟨h₁ ≫ h₂, by simp [hh₁, hh₂]⟩
+
 @[grind =]
 lemma Fibre.le_iff {x : X} {B C : Fibre U x} :
     B ≤ C ↔ ∃ h : B.1 ⟶ C.1, U.map h = eqToHom (B.2.trans C.2.symm) := Iff.rfl
@@ -312,22 +330,27 @@ noncomputable def indiscreteFunctor : X ⥤ A where
 
 lemma indiscreteFunctor_obj_eq (x : X) : U.obj ((indiscreteFunctor U).obj x) = x :=
   initialLiftObj_eq U (B := PEmpty.elim) (fun i : PEmpty.{1} ↦ i.elim) (x := x)
+
 @[simp] lemma map_indiscreteFunctor_map {x y : X} (f : x ⟶ y) :
     U.map ((indiscreteFunctor U).map f) =
       eqToHom (indiscreteFunctor_obj_eq U x) ≫ f ≫ eqToHom (indiscreteFunctor_obj_eq U y).symm := by
   dsimp [indiscreteFunctor]; rw [IsInitialSourceLift.map_lift]
+
 /-- Strict section identity `indiscreteFunctor U ⋙ U = 𝟭 X`. -/
 theorem indiscreteFunctor_comp : indiscreteFunctor U ⋙ U = 𝟭 X :=
   CategoryTheory.Functor.ext (indiscreteFunctor_obj_eq U) fun _ _ _ ↦ by simp [Functor.comp_map]
+
 /-- Lifting a morphism `f : U.obj C ⟶ x` into `(indiscreteFunctor U).obj x`. -/
 noncomputable def indiscreteLift {C : A} {x : X} (f : U.obj C ⟶ x) :
     C ⟶ (indiscreteFunctor U).obj x :=
   (isInitialSourceLift_initialLift U (B := PEmpty.elim) (fun i : PEmpty.{1} ↦ i.elim)
     (x := x)).lift (f ≫ eqToHom (initialLiftObj_eq U (B := PEmpty.elim)
       (fun i : PEmpty.{1} ↦ i.elim) (x := x)).symm) (fun i ↦ i.elim)
+
 @[simp] lemma map_indiscreteLift {C : A} {x : X} (f : U.obj C ⟶ x) :
     U.map (indiscreteLift U f) = f ≫ eqToHom (indiscreteFunctor_obj_eq U x).symm := by
   dsimp only [indiscreteLift, indiscreteFunctor]; rw [IsInitialSourceLift.map_lift]
+
 /-- **Indiscrete right adjoint**: `U ⊣ indiscreteFunctor U`. -/
 noncomputable def indiscreteAdjunction : U ⊣ indiscreteFunctor U :=
   Adjunction.mkOfHomEquiv
@@ -336,14 +359,17 @@ noncomputable def indiscreteAdjunction : U ⊣ indiscreteFunctor U :=
           left_inv _ := by simp, right_inv _ := U.map_injective (by simp) }
       homEquiv_naturality_left_symm _ _ := by simp [Functor.map_comp, assoc]
       homEquiv_naturality_right _ _ := U.map_injective (by simp [Functor.map_comp]) }
+
 /-- `indiscreteFunctor U` is faithful. -/
 instance instFaithfulIndiscreteFunctor : (indiscreteFunctor U).Faithful :=
   Functor.Faithful.of_comp_iso (G := U) (H := 𝟭 X) (eqToIso (indiscreteFunctor_comp U))
+
 /-- `indiscreteFunctor U` is full. -/
 instance instFullIndiscreteFunctor : (indiscreteFunctor U).Full where
   map_surjective {x y} h :=
     ⟨eqToHom (indiscreteFunctor_obj_eq U x).symm ≫ U.map h ≫
         eqToHom (indiscreteFunctor_obj_eq U y), U.map_injective (by simp)⟩
+
 lemma indiscreteFunctor_obj_injective : Function.Injective (indiscreteFunctor U).obj :=
   fun x y h ↦ by rw [← indiscreteFunctor_obj_eq U x, ← indiscreteFunctor_obj_eq U y, h]
 
@@ -359,20 +385,25 @@ noncomputable def discreteFunctor : X ⥤ A where
 
 lemma discreteFunctor_obj_eq (x : X) : U.obj ((discreteFunctor U).obj x) = x :=
   initialLiftObj_eq U (B := fun p : Σ B : A, x ⟶ U.obj B ↦ p.1) (fun p ↦ p.2)
+
 @[simp] lemma map_discreteFunctor_map {x y : X} (f : x ⟶ y) :
     U.map ((discreteFunctor U).map f) =
       eqToHom (discreteFunctor_obj_eq U x) ≫ f ≫ eqToHom (discreteFunctor_obj_eq U y).symm :=
   map_initialLiftHom U (B := fun p : Σ B : A, x ⟶ U.obj B ↦ p.1) (fun p ↦ p.2) _
+
 /-- Strict section identity `discreteFunctor U ⋙ U = 𝟭 X`. -/
 theorem discreteFunctor_comp : discreteFunctor U ⋙ U = 𝟭 X :=
   CategoryTheory.Functor.ext (discreteFunctor_obj_eq U) fun _ _ _ ↦ by simp [Functor.comp_map]
+
 /-- Lifting a morphism `f : x ⟶ U.obj B` out of `(discreteFunctor U).obj x`. -/
 noncomputable def discreteLift {x : X} {B : A} (f : x ⟶ U.obj B) :
     (discreteFunctor U).obj x ⟶ B :=
   initialLiftHom U (B := fun p : Σ C : A, x ⟶ U.obj C ↦ p.1) (fun p ↦ p.2) ⟨B, f⟩
+
 @[simp] lemma map_discreteLift {x : X} {B : A} (f : x ⟶ U.obj B) :
     U.map (discreteLift U f) = eqToHom (discreteFunctor_obj_eq U x) ≫ f :=
   map_initialLiftHom U (B := fun p : Σ C : A, x ⟶ U.obj C ↦ p.1) (fun p ↦ p.2) ⟨B, f⟩
+
 /-- **Discrete left adjoint**: `discreteFunctor U ⊣ U`. -/
 noncomputable def discreteAdjunction : discreteFunctor U ⊣ U :=
   Adjunction.mkOfHomEquiv
@@ -381,14 +412,17 @@ noncomputable def discreteAdjunction : discreteFunctor U ⊣ U :=
           left_inv _ := U.map_injective (by simp), right_inv _ := by simp }
       homEquiv_naturality_left_symm _ _ := U.map_injective (by simp [Functor.map_comp])
       homEquiv_naturality_right _ _ := by simp [Functor.map_comp, assoc] }
+
 /-- `discreteFunctor U` is faithful. -/
 instance instFaithfulDiscreteFunctor : (discreteFunctor U).Faithful :=
   Functor.Faithful.of_comp_iso (G := U) (H := 𝟭 X) (eqToIso (discreteFunctor_comp U))
+
 /-- `discreteFunctor U` is full. -/
 instance instFullDiscreteFunctor : (discreteFunctor U).Full where
   map_surjective {x y} h :=
     ⟨eqToHom (discreteFunctor_obj_eq U x).symm ≫ U.map h ≫ eqToHom (discreteFunctor_obj_eq U y),
       U.map_injective (by simp)⟩
+
 lemma discreteFunctor_obj_injective : Function.Injective (discreteFunctor U).obj :=
   fun x y h ↦ by rw [← discreteFunctor_obj_eq U x, ← discreteFunctor_obj_eq U y, h]
 
@@ -406,6 +440,7 @@ variable {ι : Sort w} {x : X} {B : ι → A} (g : ∀ i : ι, U.obj (B i) ⟶ x
 /-- `(A₀, e, b)` is a *sink lifting* of `g : ∀ i : ι, U.obj (B i) ⟶ x` if
 `U.map (b i) = g i ≫ eqToHom e.symm` for every `i : ι`. -/
 def IsSinkLifting : Prop := ∀ i : ι, U.map (b i) = g i ≫ eqToHom e.symm
+
 @[grind =] lemma isSinkLifting_iff :
     IsSinkLifting U g A₀ e b ↔ ∀ i : ι, U.map (b i) = g i ≫ eqToHom e.symm := Iff.rfl
 
@@ -415,11 +450,13 @@ def IsFinalTargetLift : Prop :=
   IsSinkLifting U g A₀ e b ∧
     ∀ ⦃C : A⦄ (h : U.obj A₀ ⟶ U.obj C),
       (∃ k : A₀ ⟶ C, U.map k = h) ↔ ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h
+
 lemma isFinalTargetLift_def :
     IsFinalTargetLift U g A₀ e b =
       (IsSinkLifting U g A₀ e b ∧ ∀ ⦃C : A⦄ (h : U.obj A₀ ⟶ U.obj C),
         (∃ k : A₀ ⟶ C, U.map k = h) ↔ ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h) := by
   rfl
+
 @[grind =] lemma isFinalTargetLift_iff :
     IsFinalTargetLift U g A₀ e b ↔
       IsSinkLifting U g A₀ e b ∧ ∀ ⦃C : A⦄ (h : U.obj A₀ ⟶ U.obj C),
@@ -434,23 +471,30 @@ section Methods
 variable (hFinal : IsFinalTargetLift U g A₀ e b)
 include hFinal
 lemma isSinkLifting : IsSinkLifting U g A₀ e b := hFinal.1
+
 lemma map_eq (i : ι) : U.map (b i) = g i ≫ eqToHom e.symm := hFinal.1 i
 variable {C : A} (h : U.obj A₀ ⟶ U.obj C)
 lemma exists_lift_iff :
     (∃ k : A₀ ⟶ C, U.map k = h) ↔ ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h := hFinal.2 h
+
 lemma exists_lift (hh : ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h) :
     ∃ k : A₀ ⟶ C, U.map k = h := (hFinal.2 h).2 hh
+
 /-- Noncomputably extract the lifted morphism `A₀ ⟶ C` for `h : U.obj A₀ ⟶ U.obj C`. -/
 noncomputable def lift (hh : ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h) : A₀ ⟶ C :=
   (hFinal.exists_lift h hh).choose
+
 lemma lift_def (hh : ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h) :
     hFinal.lift h hh = (hFinal.exists_lift h hh).choose := by rfl
+
 @[simp, grind =] lemma map_lift (hh : ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h) :
     U.map (hFinal.lift h hh) = h := (hFinal.exists_lift h hh).choose_spec
+
 @[reassoc] lemma lift_comp [U.Faithful] (w : ∀ i : ι, B i ⟶ C)
     (hw : ∀ i : ι, U.map (w i) = U.map (b i) ≫ h) (i : ι) :
     b i ≫ hFinal.lift h (fun j ↦ ⟨w j, hw j⟩) = w i :=
   U.map_injective (by rw [Functor.map_comp, map_lift, hw])
+
 lemma lift_unique [U.Faithful] (hh : ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h)
     {k : A₀ ⟶ C} (hk : U.map k = h) : k = hFinal.lift h hh :=
   U.map_injective (hk.trans (hFinal.map_lift h hh).symm)
@@ -529,20 +573,26 @@ theorem exists_unique_finalTargetLift_sort (g : ∀ i : ι, U.obj (B i) ⟶ x) :
 /-- Chosen lifted object realizing the final target lift of a `U`-structured sink `g`. -/
 @[expose] noncomputable def finalLiftObj (g : ∀ i : ι, U.obj (B i) ⟶ x) : A :=
   (exists_unique_finalTargetLift_sort U g).1.choose
+
 lemma finalLiftObj_def (g : ∀ i : ι, U.obj (B i) ⟶ x) :
     finalLiftObj U g = (exists_unique_finalTargetLift_sort U g).1.choose := by rfl
+
 lemma finalLiftObj_eq (g : ∀ i : ι, U.obj (B i) ⟶ x) : U.obj (finalLiftObj U g) = x :=
   (exists_unique_finalTargetLift_sort U g).1.choose_spec.choose
+
 /-- Chosen lifted morphism `B i ⟶ finalLiftObj U g` for `i : ι`. -/
 @[expose] noncomputable def finalLiftHom (g : ∀ i : ι, U.obj (B i) ⟶ x) (i : ι) :
     B i ⟶ finalLiftObj U g :=
   (exists_unique_finalTargetLift_sort U g).1.choose_spec.choose_spec.choose i
+
 lemma finalLiftHom_def (g : ∀ i : ι, U.obj (B i) ⟶ x) (i : ι) :
     finalLiftHom U g i =
       (exists_unique_finalTargetLift_sort U g).1.choose_spec.choose_spec.choose i := by rfl
+
 lemma isFinalTargetLift_finalLift (g : ∀ i : ι, U.obj (B i) ⟶ x) :
     IsFinalTargetLift U g (finalLiftObj U g) (finalLiftObj_eq U g) (finalLiftHom U g) :=
   (exists_unique_finalTargetLift_sort U g).1.choose_spec.choose_spec.choose_spec
+
 @[simp, grind =] lemma map_finalLiftHom (g : ∀ i : ι, U.obj (B i) ⟶ x) (i : ι) :
     U.map (finalLiftHom U g i) = g i ≫ eqToHom (finalLiftObj_eq U g).symm :=
   (isFinalTargetLift_finalLift U g).map_eq i
@@ -599,11 +649,13 @@ def IsIsoInitialSourceLift : Prop :=
   (∀ i : ι, U.map (a i) = e.hom ≫ f i) ∧
     ∀ ⦃C : A⦄ (g : U.obj C ⟶ U.obj A₀),
       (∃ h : C ⟶ A₀, U.map h = g) ↔ ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)
+
 lemma isIsoInitialSourceLift_def :
     IsIsoInitialSourceLift U f A₀ e a =
       ((∀ i : ι, U.map (a i) = e.hom ≫ f i) ∧ ∀ ⦃C : A⦄ (g : U.obj C ⟶ U.obj A₀),
         (∃ h : C ⟶ A₀, U.map h = g) ↔ ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) := by
   rfl
+
 @[grind =] lemma isIsoInitialSourceLift_iff :
     IsIsoInitialSourceLift U f A₀ e a ↔
       (∀ i : ι, U.map (a i) = e.hom ≫ f i) ∧ ∀ ⦃C : A⦄ (g : U.obj C ⟶ U.obj A₀),
@@ -626,19 +678,25 @@ lemma map_eq (i : ι) : U.map (a i) = e.hom ≫ f i := h.1 i
 variable {C : A} (g : U.obj C ⟶ U.obj A₀)
 lemma exists_lift_iff :
     (∃ k : C ⟶ A₀, U.map k = g) ↔ ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i) := h.2 g
+
 lemma exists_lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     ∃ k : C ⟶ A₀, U.map k = g := (h.2 g).2 hg
+
 /-- Noncomputably extract the lifted morphism `C ⟶ A₀`. -/
 noncomputable def lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) : C ⟶ A₀ :=
   (h.exists_lift g hg).choose
+
 lemma lift_def (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     h.lift g hg = (h.exists_lift g hg).choose := by rfl
+
 @[simp, grind =] lemma map_lift (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i)) :
     U.map (h.lift g hg) = g := (h.exists_lift g hg).choose_spec
+
 @[reassoc] lemma lift_comp [U.Faithful] (w : ∀ i : ι, C ⟶ B i)
     (hw : ∀ i : ι, U.map (w i) = g ≫ U.map (a i)) (i : ι) :
     h.lift g (fun j ↦ ⟨w j, hw j⟩) ≫ a i = w i :=
   U.map_injective (by rw [Functor.map_comp, map_lift, hw])
+
 lemma lift_unique [U.Faithful] (hg : ∀ i : ι, ∃ w : C ⟶ B i, U.map w = g ≫ U.map (a i))
     {k : C ⟶ A₀} (hk : U.map k = g) : k = h.lift g hg :=
   U.map_injective (hk.trans (h.map_lift g hg).symm)
@@ -701,6 +759,7 @@ def IsIsoFinalTargetLift {ι : Sort w} {x : X} {B : ι → A}
   (∀ i : ι, U.map (b i) = g i ≫ e.inv) ∧
     ∀ ⦃C : A⦄ (h : U.obj A₀ ⟶ U.obj C),
       (∃ k : A₀ ⟶ C, U.map k = h) ↔ ∀ i : ι, ∃ w : B i ⟶ C, U.map w = U.map (b i) ≫ h
+
 @[grind =] lemma isIsoFinalTargetLift_iff {ι : Sort w} {x : X} {B : ι → A}
     (g : ∀ i : ι, U.obj (B i) ⟶ x) (A₀ : A) (e : U.obj A₀ ≅ x) (b : ∀ i : ι, B i ⟶ A₀) :
     IsIsoFinalTargetLift U g A₀ e b ↔ (∀ i : ι, U.map (b i) = g i ≫ e.inv) ∧
@@ -873,21 +932,26 @@ lemma hasLimit_of_hasLimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A) [Ha
   obtain ⟨_, _, _, hInit⟩ := exists_isoInitialSourceLift_sort U (fun j : J ↦ limit.π (F ⋙ U) j)
   obtain ⟨cA, ⟨hcA⟩, _⟩ := isLimitOfIsoInitialLift U F (limit.isLimit (F ⋙ U)) hInit
   exact ⟨⟨⟨cA, hcA⟩⟩⟩
+
 /-- Whenever `X` has limits of shape `J` and `IsIsoTopologicalFunctor U`, so does `A`. -/
 lemma hasLimitsOfShape (J : Type w) [Category.{w'} J] [HasLimitsOfShape J X] :
     HasLimitsOfShape J A := ⟨fun F ↦ hasLimit_of_hasLimit_comp U F⟩
+
 /-- **Completeness lifting for `IsIsoTopologicalFunctor`**. -/
 lemma hasLimitsOfSize [HasLimitsOfSize.{w, w'} X] : HasLimitsOfSize.{w, w'} A :=
   ⟨fun J _ ↦ hasLimitsOfShape U J⟩
+
 /-- If `F ⋙ U` has a colimit in `X` and `IsIsoTopologicalFunctor U`, then `F` has a colimit. -/
 lemma hasColimit_of_hasColimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A)
     [HasColimit (F ⋙ U)] : HasColimit F := by
   obtain ⟨_, _, _, hFin⟩ := exists_isoFinalTargetLift_sort U (fun j : J ↦ colimit.ι (F ⋙ U) j)
   obtain ⟨cA, ⟨hcA⟩, _⟩ := isColimitOfIsoFinalLift U F (colimit.isColimit (F ⋙ U)) hFin
   exact ⟨⟨⟨cA, hcA⟩⟩⟩
+
 /-- Whenever `X` has colimits of shape `J` and `IsIsoTopologicalFunctor U`, so does `A`. -/
 lemma hasColimitsOfShape (J : Type w) [Category.{w'} J] [HasColimitsOfShape J X] :
     HasColimitsOfShape J A := ⟨fun F ↦ hasColimit_of_hasColimit_comp U F⟩
+
 /-- **Cocompleteness lifting for `IsIsoTopologicalFunctor`**. -/
 lemma hasColimitsOfSize [HasColimitsOfSize.{w, w'} X] : HasColimitsOfSize.{w, w'} A :=
   ⟨fun J _ ↦ hasColimitsOfShape U J⟩
@@ -914,28 +978,35 @@ include U
 lemma hasLimit_of_hasLimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A) [HasLimit (F ⋙ U)] :
     HasLimit F := by
   have := toIsIsoTopologicalFunctor U; exact IsIsoTopologicalFunctor.hasLimit_of_hasLimit_comp U F
+
 /-- If `F ⋙ U` has a limit in `X`, then `U` preserves the limit of `F`. -/
 lemma preservesLimit_of_hasLimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A)
     [HasLimit (F ⋙ U)] : PreservesLimit F U := by
   obtain ⟨_, ⟨hcA⟩, ⟨hIso⟩⟩ := isLimitOfIsoInitialLift U F (limit.isLimit (F ⋙ U))
     (isInitialSourceLift_initialLift U (fun j : J ↦ limit.π (F ⋙ U) j)).toIsIsoInitialSourceLift
   exact preservesLimit_of_preserves_limit_cone hcA ((limit.isLimit (F ⋙ U)).ofIsoLimit hIso.symm)
+
 /-- Whenever `X` has limits of shape `J`, `A` has limits of shape `J`. -/
 lemma hasLimitsOfShape (J : Type w) [Category.{w'} J] [HasLimitsOfShape J X] :
     HasLimitsOfShape J A := ⟨fun F ↦ hasLimit_of_hasLimit_comp U F⟩
+
 /-- Every topological functor preserves all limits of shape `J`. -/
 lemma preservesLimitsOfShape (J : Type w) [Category.{w'} J] : PreservesLimitsOfShape J U :=
   let _ := (discreteAdjunction U).rightAdjoint_preservesLimits.{w', w}; inferInstance
+
 /-- Whenever `X` has limits of size `.{w, w'}`, `A` has limits of size `.{w, w'}`. -/
 lemma hasLimitsOfSize [HasLimitsOfSize.{w, w'} X] : HasLimitsOfSize.{w, w'} A :=
   ⟨fun J _ ↦ hasLimitsOfShape U J⟩
+
 /-- **Limit preservation**: every topological functor preserves all limits of arbitrary size. -/
 lemma preservesLimitsOfSize : PreservesLimitsOfSize.{w, w'} U :=
   (discreteAdjunction U).rightAdjoint_preservesLimits
+
 /-- **Colimit lifting**: if `F ⋙ U` has a colimit in `X`, then `F` has a colimit in `A`. -/
 lemma hasColimit_of_hasColimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A)
     [HasColimit (F ⋙ U)] : HasColimit F :=
   let _ := toIsIsoTopologicalFunctor U; IsIsoTopologicalFunctor.hasColimit_of_hasColimit_comp U F
+
 /-- If `F ⋙ U` has a colimit in `X`, then `U` preserves the colimit of `F`. -/
 lemma preservesColimit_of_hasColimit_comp {J : Type w} [Category.{w'} J] (F : J ⥤ A)
     [HasColimit (F ⋙ U)] : PreservesColimit F U := by
@@ -944,15 +1015,19 @@ lemma preservesColimit_of_hasColimit_comp {J : Type w} [Category.{w'} J] (F : J 
     (e := eqToIso (finalLiftObj_eq U _)) ⟨hFin.1, hFin.2⟩
   exact preservesColimit_of_preserves_colimit_cocone hcA
     ((colimit.isColimit (F ⋙ U)).ofIsoColimit hIso.symm)
+
 /-- Whenever `X` has colimits of shape `J`, `A` has colimits of shape `J`. -/
 lemma hasColimitsOfShape (J : Type w) [Category.{w'} J] [HasColimitsOfShape J X] :
     HasColimitsOfShape J A := ⟨fun F ↦ hasColimit_of_hasColimit_comp U F⟩
+
 /-- Every topological functor preserves all colimits of shape `J`. -/
 lemma preservesColimitsOfShape (J : Type w) [Category.{w'} J] : PreservesColimitsOfShape J U :=
   let _ := (indiscreteAdjunction U).leftAdjoint_preservesColimits.{w', w}; inferInstance
+
 /-- Whenever `X` has colimits of size `.{w, w'}`, `A` has colimits of size `.{w, w'}`. -/
 lemma hasColimitsOfSize [HasColimitsOfSize.{w, w'} X] : HasColimitsOfSize.{w, w'} A :=
   ⟨fun J _ ↦ hasColimitsOfShape U J⟩
+
 /-- **Colimit preservation**: every topological functor preserves all colimits of arbitrary size. -/
 lemma preservesColimitsOfSize : PreservesColimitsOfSize.{w, w'} U :=
   (indiscreteAdjunction U).leftAdjoint_preservesColimits
@@ -988,6 +1063,7 @@ instance MarkedSet.instIsTopologicalFunctor :
         have hle := iso.inv.2 x; rwa [hh] at hle
 
 private def parityMarkedSet : MarkedSet.{0} := ⟨ℕ, fun n ↦ decide (n % 2 = 0)⟩
+
 private def shiftFun (n : ℕ) : ℕ ⟶ ℕ := ↾(fun x : ℕ ↦ x + n)
 
 /-- Positive nontrivial witness for source lifting and initial source lifts over `ℕ`. -/

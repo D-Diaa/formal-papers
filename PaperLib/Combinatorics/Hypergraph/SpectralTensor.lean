@@ -54,10 +54,13 @@ variable {V : Type*}
 
 /-- A hypergraph `H` is *regular of degree `d`* if every vertex `v ∈ V(H)` has degree `d`. -/
 def IsRegularOfDegree (H : Hypergraph V) (d : ℕ) : Prop := ∀ v ∈ V(H), H.degree v = d
+
 lemma isRegularOfDegree_def (H : Hypergraph V) (d : ℕ) :
     H.IsRegularOfDegree d ↔ ∀ v ∈ V(H), H.degree v = d := Iff.rfl
+
 @[simp, grind =] theorem isRegularOfDegree_iff (H : Hypergraph V) (d : ℕ) :
     H.IsRegularOfDegree d ↔ ∀ v ∈ V(H), H.degree v = d := Iff.rfl
+
 /-- When `V(H) = Set.univ`, `H` is regular of degree `d` iff every `v : V` has `H.degree v = d`. -/
 theorem isRegularOfDegree_iff_of_vertexSet_eq_univ {H : Hypergraph V} (hV : V(H) = Set.univ)
     (d : ℕ) : H.IsRegularOfDegree d ↔ ∀ v : V, H.degree v = d := by
@@ -66,9 +69,12 @@ theorem isRegularOfDegree_iff_of_vertexSet_eq_univ {H : Hypergraph V} (hV : V(H)
 /-- A hypergraph `H` is *regular* if there exists `d : ℕ` such that every vertex in `V(H)` has
 degree `d`. -/
 def IsRegular (H : Hypergraph V) : Prop := ∃ d : ℕ, H.IsRegularOfDegree d
+
 lemma isRegular_def (H : Hypergraph V) : H.IsRegular ↔ ∃ d : ℕ, H.IsRegularOfDegree d := Iff.rfl
+
 @[simp, grind =] theorem isRegular_iff (H : Hypergraph V) :
     H.IsRegular ↔ ∃ d : ℕ, H.IsRegularOfDegree d := Iff.rfl
+
 theorem IsRegularOfDegree.isRegular {H : Hypergraph V} {d : ℕ} (hd : H.IsRegularOfDegree d) :
     H.IsRegular := ⟨d, hd⟩
 
@@ -97,9 +103,11 @@ theorem degree_pos_of_mem_edge {H : Hypergraph V} (hV : V(H).Finite) {e : Set V}
 /-- For a hypergraph `H` on a `[Fintype V]`, the finset of all hyperedges viewed as `Finset V`. -/
 noncomputable def edgeFinset [Fintype V] (H : Hypergraph V) : Finset (Finset V) := by
   classical exact Finset.univ.filter fun s : Finset V ↦ (s : Set V) ∈ E(H)
+
 lemma edgeFinset_def [Fintype V] (H : Hypergraph V) :
     H.edgeFinset = by classical exact Finset.univ.filter fun s : Finset V ↦ (s : Set V) ∈ E(H) :=
   rfl
+
 @[simp, grind =] theorem mem_edgeFinset [Fintype V] {H : Hypergraph V} {s : Finset V} :
     s ∈ H.edgeFinset ↔ (s : Set V) ∈ E(H) := by classical simp [edgeFinset_def]
 
@@ -117,8 +125,10 @@ theorem card_edgeFinset [Fintype V] (H : Hypergraph V) : #H.edgeFinset = H.size 
 /-- For a hypergraph `H` on `[Fintype V]` and `i : V`, the finset of hyperedges containing `i`. -/
 noncomputable def incEdgeFinset [Fintype V] (H : Hypergraph V) (i : V) : Finset (Finset V) := by
   classical exact H.edgeFinset.filter fun s ↦ i ∈ s
+
 lemma incEdgeFinset_def [Fintype V] (H : Hypergraph V) (i : V) :
     H.incEdgeFinset i = by classical exact H.edgeFinset.filter fun s ↦ i ∈ s := rfl
+
 @[simp, grind =] theorem mem_incEdgeFinset [Fintype V] {H : Hypergraph V} {i : V} {s : Finset V} :
     s ∈ H.incEdgeFinset i ↔ (s : Set V) ∈ E(H) ∧ i ∈ s := by classical simp [incEdgeFinset_def]
 
@@ -164,19 +174,23 @@ variable {V : Type*}
 `m : Fin r → V` is `1 / (r - 1)!` if `Set.range m ∈ E(H)`, and `0` otherwise. -/
 noncomputable def adjTensor (r : ℕ) (H : Hypergraph V) : Hypermatrix r V ℝ :=
   fun m ↦ by classical exact if Set.range m ∈ E(H) then 1 / ((r - 1).factorial : ℝ) else 0
+
 lemma adjTensor_def (r : ℕ) (H : Hypergraph V) :
     H.adjTensor r =
       fun m ↦ by classical exact if Set.range m ∈ E(H) then 1 / ((r - 1).factorial : ℝ) else 0 :=
   rfl
+
 @[simp, grind =] theorem adjTensor_apply (r : ℕ) (H : Hypergraph V) (m : Fin r → V) :
     H.adjTensor r m =
       by classical exact if Set.range m ∈ E(H) then 1 / ((r - 1).factorial : ℝ) else 0 := rfl
+
 /-- The adjacency tensor `H.adjTensor r` is symmetric. -/
 theorem isSymmetric_adjTensor (r : ℕ) (H : Hypergraph V) : (H.adjTensor r).IsSymmetric := by
   intro σ m; classical
   have hrange : Set.range (m ∘ σ) = Set.range m := by
     rw [Set.range_comp, σ.range_eq_univ, Set.image_univ]
   simp only [adjTensor_apply, hrange]
+
 /-- The adjacency tensor `H.adjTensor r` is entrywise nonnegative. -/
 theorem isNonneg_adjTensor (r : ℕ) (H : Hypergraph V) : (H.adjTensor r).IsNonneg := fun m ↦ by
   classical rw [adjTensor_apply]; split_ifs; exacts [by positivity, le_rfl]
@@ -185,17 +199,21 @@ theorem isNonneg_adjTensor (r : ℕ) (H : Hypergraph V) : (H.adjTensor r).IsNonn
 `H.degree v` (`0` when `r = 0`). -/
 noncomputable def degTensor (r : ℕ) (H : Hypergraph V) : Hypermatrix r V ℝ := by
   classical exact Hypermatrix.diagonalTensor r (fun v : V ↦ (H.degree v : ℝ))
+
 lemma degTensor_def (r : ℕ) (H : Hypergraph V) :
     H.degTensor r =
       by classical exact Hypermatrix.diagonalTensor r (fun v : V ↦ (H.degree v : ℝ)) := rfl
+
 /-- Entry formula for `H.degTensor r` when `0 < r`. -/
 theorem degTensor_apply_of_pos {r : ℕ} (hr : 0 < r) (H : Hypergraph V) (m : Fin r → V) :
     H.degTensor r m =
       by classical exact
         if ∀ j : Fin r, m j = m ⟨0, hr⟩ then (H.degree (m ⟨0, hr⟩) : ℝ) else 0 := by
   classical rw [degTensor_def, Hypermatrix.diagonalTensor_apply_of_pos hr]
+
 theorem isSymmetric_degTensor (r : ℕ) (H : Hypergraph V) : (H.degTensor r).IsSymmetric := by
   classical rw [degTensor_def]; exact Hypermatrix.isSymmetric_diagonalTensor r _
+
 theorem isNonneg_degTensor (r : ℕ) (H : Hypergraph V) : (H.degTensor r).IsNonneg := by
   classical
   rw [degTensor_def]; exact Hypermatrix.isNonneg_diagonalTensor r fun _ ↦ Nat.cast_nonneg _
@@ -203,23 +221,30 @@ theorem isNonneg_degTensor (r : ℕ) (H : Hypergraph V) : (H.degTensor r).IsNonn
 /-- Qi's order-`r` Laplacian tensor `ℒ(H) = 𝒟(H) - 𝒜(H)` of a hypergraph `H`. -/
 noncomputable def lapTensor (r : ℕ) (H : Hypergraph V) : Hypermatrix r V ℝ :=
   H.degTensor r - H.adjTensor r
+
 lemma lapTensor_def (r : ℕ) (H : Hypergraph V) :
     H.lapTensor r = H.degTensor r - H.adjTensor r := rfl
+
 @[simp, grind =] theorem lapTensor_apply (r : ℕ) (H : Hypergraph V) (m : Fin r → V) :
     H.lapTensor r m = H.degTensor r m - H.adjTensor r m := rfl
+
 theorem isSymmetric_lapTensor (r : ℕ) (H : Hypergraph V) : (H.lapTensor r).IsSymmetric :=
   (H.isSymmetric_degTensor r).sub (H.isSymmetric_adjTensor r)
 
 /-- Qi's order-`r` signless Laplacian tensor `𝒬(H) = 𝒟(H) + 𝒜(H)` of a hypergraph `H`. -/
 noncomputable def signlessLapTensor (r : ℕ) (H : Hypergraph V) : Hypermatrix r V ℝ :=
   H.degTensor r + H.adjTensor r
+
 lemma signlessLapTensor_def (r : ℕ) (H : Hypergraph V) :
     H.signlessLapTensor r = H.degTensor r + H.adjTensor r := rfl
+
 @[simp, grind =] theorem signlessLapTensor_apply (r : ℕ) (H : Hypergraph V) (m : Fin r → V) :
     H.signlessLapTensor r m = H.degTensor r m + H.adjTensor r m := rfl
+
 theorem isSymmetric_signlessLapTensor (r : ℕ) (H : Hypergraph V) :
     (H.signlessLapTensor r).IsSymmetric :=
   (H.isSymmetric_degTensor r).add (H.isSymmetric_adjTensor r)
+
 theorem isNonneg_signlessLapTensor (r : ℕ) (H : Hypergraph V) :
     (H.signlessLapTensor r).IsNonneg :=
   (H.isNonneg_degTensor r).add (H.isNonneg_adjTensor r)
@@ -227,16 +252,20 @@ theorem isNonneg_signlessLapTensor (r : ℕ) (H : Hypergraph V) :
 /-- The order-`r` adjacency spectral radius `ρ(H) = ρ(𝒜(H))` of `H`. -/
 noncomputable def spectralRadius [Fintype V] (r : ℕ) (H : Hypergraph V) : ℝ :=
   (H.adjTensor r).spectralRadius
+
 lemma spectralRadius_def [Fintype V] (r : ℕ) (H : Hypergraph V) :
     H.spectralRadius r = (H.adjTensor r).spectralRadius := rfl
+
 theorem spectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V) : 0 ≤ H.spectralRadius r :=
   Hypermatrix.spectralRadius_nonneg (H.adjTensor r)
 
 /-- The order-`r` signless Laplacian spectral radius `ρ(𝒬(H))` of `H`. -/
 noncomputable def signlessLapSpectralRadius [Fintype V] (r : ℕ) (H : Hypergraph V) : ℝ :=
   (H.signlessLapTensor r).spectralRadius
+
 lemma signlessLapSpectralRadius_def [Fintype V] (r : ℕ) (H : Hypergraph V) :
     H.signlessLapSpectralRadius r = (H.signlessLapTensor r).spectralRadius := rfl
+
 theorem signlessLapSpectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V) :
     0 ≤ H.signlessLapSpectralRadius r :=
   Hypermatrix.spectralRadius_nonneg (H.signlessLapTensor r)
@@ -244,8 +273,10 @@ theorem signlessLapSpectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V
 /-- The order-`r` Laplacian spectral radius `ρ(ℒ(H))` of `H`. -/
 noncomputable def lapSpectralRadius [Fintype V] (r : ℕ) (H : Hypergraph V) : ℝ :=
   (H.lapTensor r).spectralRadius
+
 lemma lapSpectralRadius_def [Fintype V] (r : ℕ) (H : Hypergraph V) :
     H.lapSpectralRadius r = (H.lapTensor r).spectralRadius := rfl
+
 theorem lapSpectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V) :
     0 ≤ H.lapSpectralRadius r :=
   Hypermatrix.spectralRadius_nonneg (H.lapTensor r)
@@ -253,8 +284,10 @@ theorem lapSpectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V) :
 /-- Nikiforov's unnormalized order-`r` spectral radius `(r - 1)! * ρ(H)`. -/
 noncomputable def nikiforovSpectralRadius [Fintype V] (r : ℕ) (H : Hypergraph V) : ℝ :=
   ((r - 1).factorial : ℝ) * H.spectralRadius r
+
 lemma nikiforovSpectralRadius_def [Fintype V] (r : ℕ) (H : Hypergraph V) :
     H.nikiforovSpectralRadius r = ((r - 1).factorial : ℝ) * H.spectralRadius r := rfl
+
 theorem nikiforovSpectralRadius_nonneg [Fintype V] (r : ℕ) (H : Hypergraph V) :
     0 ≤ H.nikiforovSpectralRadius r :=
   mul_nonneg (Nat.cast_nonneg _) (H.spectralRadius_nonneg r)
@@ -679,10 +712,12 @@ exists a coloring `φ : V → ZMod r` such that the sum of colors over every fin
 def IsOddColorable (H : Hypergraph V) (r : ℕ) : Prop :=
   2 ≤ r ∧ Even r ∧
     ∃ φ : V → ZMod r, ∀ e ∈ E(H), ∀ he : e.Finite, ∑ v ∈ he.toFinset, φ v = ((r / 2 : ℕ) : ZMod r)
+
 lemma isOddColorable_def (H : Hypergraph V) (r : ℕ) :
     H.IsOddColorable r ↔ 2 ≤ r ∧ Even r ∧
       ∃ φ : V → ZMod r,
         ∀ e ∈ E(H), ∀ he : e.Finite, ∑ v ∈ he.toFinset, φ v = ((r / 2 : ℕ) : ZMod r) := Iff.rfl
+
 @[simp, grind =] theorem isOddColorable_iff (H : Hypergraph V) (r : ℕ) :
     H.IsOddColorable r ↔ 2 ≤ r ∧ Even r ∧
       ∃ φ : V → ZMod r,

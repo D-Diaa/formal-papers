@@ -118,16 +118,20 @@ theorem isTrivialFiberBundle_iff_isHomeomorphicTrivialFiberBundle {p : E → B} 
 
 @[simp] theorem isTrivialFiberBundle_fst : IsTrivialFiberBundle (Prod.fst : B × F → B) F :=
   isHomeomorphicTrivialFiberBundle_fst F
+
 @[simp] theorem isTrivialFiberBundle_snd : IsTrivialFiberBundle (Prod.snd : F × B → B) F :=
   isHomeomorphicTrivialFiberBundle_snd F
 
 protected theorem IsTrivialFiberBundle.continuous {p : E → B} (hp : IsTrivialFiberBundle p F) :
     Continuous p := IsHomeomorphicTrivialFiberBundle.continuous_proj hp
+
 protected theorem IsTrivialFiberBundle.isOpenMap {p : E → B} (hp : IsTrivialFiberBundle p F) :
     IsOpenMap p := IsHomeomorphicTrivialFiberBundle.isOpenMap_proj hp
+
 protected theorem IsTrivialFiberBundle.surjective [Nonempty F] {p : E → B}
     (hp : IsTrivialFiberBundle p F) : Surjective p :=
   IsHomeomorphicTrivialFiberBundle.surjective_proj hp
+
 protected theorem IsTrivialFiberBundle.isQuotientMap [Nonempty F] {p : E → B}
     (hp : IsTrivialFiberBundle p F) : IsQuotientMap p :=
   IsHomeomorphicTrivialFiberBundle.isQuotientMap_proj hp
@@ -154,6 +158,7 @@ protected theorem IsTrivialFiberBundle.isLocallyTrivialFiberBundle {p : E → B}
 @[simp] theorem isLocallyTrivialFiberBundle_fst :
     IsLocallyTrivialFiberBundle (Prod.fst : B × F → B) F :=
   isTrivialFiberBundle_fst.isLocallyTrivialFiberBundle
+
 @[simp] theorem isLocallyTrivialFiberBundle_snd :
     IsLocallyTrivialFiberBundle (Prod.snd : F × B → B) F :=
   isTrivialFiberBundle_snd.isLocallyTrivialFiberBundle
@@ -175,6 +180,7 @@ theorem IsTrivialFiberBundle.congr_iff {p : E → B} {p' : E' → B'}
 protected theorem IsTrivialFiberBundle.comp_homeomorph {p : E → B}
     (hp : IsTrivialFiberBundle p F) (eE : E' ≃ₜ E) : IsTrivialFiberBundle (p ∘ eE) F :=
   hp.congr eE.symm (Homeomorph.refl B) (Homeomorph.refl F) fun x ↦ by simp
+
 @[simp] theorem isTrivialFiberBundle_comp_homeomorph_iff (p : E → B) (eE : E' ≃ₜ E) :
     IsTrivialFiberBundle (p ∘ eE) F ↔ IsTrivialFiberBundle p F :=
   ⟨fun h ↦ by simpa [Function.comp_def] using h.comp_homeomorph eE.symm,
@@ -183,6 +189,7 @@ protected theorem IsTrivialFiberBundle.comp_homeomorph {p : E → B}
 protected theorem IsTrivialFiberBundle.homeomorph_comp {p : E → B}
     (hp : IsTrivialFiberBundle p F) (eB : B ≃ₜ B') : IsTrivialFiberBundle (eB ∘ p) F :=
   hp.congr (Homeomorph.refl E) eB (Homeomorph.refl F) fun _ ↦ rfl
+
 @[simp] theorem isTrivialFiberBundle_homeomorph_comp_iff (p : E → B) (eB : B ≃ₜ B') :
     IsTrivialFiberBundle (eB ∘ p) F ↔ IsTrivialFiberBundle p F :=
   ⟨fun h ↦ by simpa [Function.comp_def] using h.homeomorph_comp eB.symm,
@@ -191,6 +198,7 @@ protected theorem IsTrivialFiberBundle.homeomorph_comp {p : E → B}
 protected theorem IsTrivialFiberBundle.congr_fiber {p : E → B}
     (hp : IsTrivialFiberBundle p F) (eF : F ≃ₜ F') : IsTrivialFiberBundle p F' :=
   hp.congr (Homeomorph.refl E) (Homeomorph.refl B) eF fun _ ↦ rfl
+
 theorem isTrivialFiberBundle_congr_fiber (p : E → B) (eF : F ≃ₜ F') :
     IsTrivialFiberBundle p F ↔ IsTrivialFiberBundle p F' :=
   ⟨fun h ↦ h.congr_fiber eF, fun h ↦ h.congr_fiber eF.symm⟩
@@ -231,6 +239,7 @@ protected theorem IsLocallyTrivialFiberBundle.comp_homeomorph {p : E → B}
     (hp : IsLocallyTrivialFiberBundle p F) (eE : E' ≃ₜ E) :
     IsLocallyTrivialFiberBundle (p ∘ eE) F :=
   hp.congr eE.symm (Homeomorph.refl B) (Homeomorph.refl F) fun x ↦ by simp
+
 @[simp] theorem isLocallyTrivialFiberBundle_comp_homeomorph_iff (p : E → B) (eE : E' ≃ₜ E) :
     IsLocallyTrivialFiberBundle (p ∘ eE) F ↔ IsLocallyTrivialFiberBundle p F :=
   ⟨fun h ↦ by simpa [Function.comp_def] using h.comp_homeomorph eE.symm,
@@ -240,6 +249,7 @@ protected theorem IsLocallyTrivialFiberBundle.homeomorph_comp {p : E → B}
     (hp : IsLocallyTrivialFiberBundle p F) (eB : B ≃ₜ B') :
     IsLocallyTrivialFiberBundle (eB ∘ p) F :=
   hp.congr (Homeomorph.refl E) eB (Homeomorph.refl F) fun _ ↦ rfl
+
 @[simp] theorem isLocallyTrivialFiberBundle_homeomorph_comp_iff (p : E → B) (eB : B ≃ₜ B') :
     IsLocallyTrivialFiberBundle (eB ∘ p) F ↔ IsLocallyTrivialFiberBundle p F :=
   ⟨fun h ↦ by simpa [Function.comp_def] using h.homeomorph_comp eB.symm,
@@ -248,6 +258,7 @@ protected theorem IsLocallyTrivialFiberBundle.homeomorph_comp {p : E → B}
 protected theorem IsLocallyTrivialFiberBundle.congr_fiber {p : E → B}
     (hp : IsLocallyTrivialFiberBundle p F) (eF : F ≃ₜ F') : IsLocallyTrivialFiberBundle p F' :=
   hp.congr (Homeomorph.refl E) (Homeomorph.refl B) eF fun _ ↦ rfl
+
 theorem isLocallyTrivialFiberBundle_congr_fiber (p : E → B) (eF : F ≃ₜ F') :
     IsLocallyTrivialFiberBundle p F ↔ IsLocallyTrivialFiberBundle p F' :=
   ⟨fun h ↦ h.congr_fiber eF, fun h ↦ h.congr_fiber eF.symm⟩

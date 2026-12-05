@@ -502,30 +502,45 @@ local notation "D" => DualAlgebra Δ
 
 /-- Zero element of `DualAlgebra Δ`. -/
 instance instZero : Zero D := ⟨⟨0⟩⟩
+
 /-- Inhabited witness `0` on `DualAlgebra Δ`. -/
 instance instInhabited : Inhabited D := ⟨0⟩
+
 /-- Addition on `DualAlgebra Δ`. -/
 instance instAdd : Add D := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 /-- Negation on `DualAlgebra Δ`. -/
 instance instNeg : Neg D := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 /-- Subtraction on `DualAlgebra Δ`. -/
 instance instSub : Sub D := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 /-- Natural-number scalar multiplication on `DualAlgebra Δ`. -/
 instance instSMulNat : SMul ℕ D := ⟨fun n a ↦ ⟨n • a.val⟩⟩
+
 /-- Integer scalar multiplication on `DualAlgebra Δ`. -/
 instance instSMulInt : SMul ℤ D := ⟨fun z a ↦ ⟨z • a.val⟩⟩
+
 /-- `R`-scalar multiplication on `DualAlgebra Δ`. -/
 instance instSMul : SMul R D := ⟨fun r a ↦ ⟨r • a.val⟩⟩
+
 /-- Dual multiplication `a * b = dualMul Δ a b` on `DualAlgebra Δ`. -/
 instance instMul : Mul D := ⟨fun a b ↦ ⟨dualMul Δ a.val b.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : D).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (a b : D) : (a + b).val = a.val + b.val := rfl
+
 @[simp, grind =] theorem neg_val (a : D) : (-a).val = -a.val := rfl
+
 @[simp, grind =] theorem sub_val (a b : D) : (a - b).val = a.val - b.val := rfl
+
 @[simp] theorem nsmul_val (n : ℕ) (a : D) : (n • a).val = n • a.val := rfl
+
 @[simp] theorem zsmul_val (z : ℤ) (a : D) : (z • a).val = z • a.val := rfl
+
 @[simp, grind =] theorem smul_val (r : R) (a : D) : (r • a).val = r • a.val := rfl
+
 @[simp, grind =] theorem mul_val (a b : D) : (a * b).val = dualMul Δ a.val b.val := rfl
 
 /-- Additive commutative group structure on `DualAlgebra Δ`. -/
@@ -569,6 +584,7 @@ variable (Δ) in
   map_smul' _ _ := rfl
 
 @[simp, grind =] theorem toDualEquiv_apply (a : D) : toDualEquiv Δ a = a.val := rfl
+
 @[simp, grind =] theorem toDualEquiv_symm_val (a : Module.Dual R A) :
     ((toDualEquiv Δ).symm a).val = a := rfl
 

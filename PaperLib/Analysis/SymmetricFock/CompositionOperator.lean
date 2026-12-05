@@ -274,30 +274,37 @@ private noncomputable def inlLp2 {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] :
     E₁ →L[ℂ] WithLp 2 (E₁ × E₂) :=
   toLp2.comp (ContinuousLinearMap.inl ℂ E₁ E₂)
+
 private noncomputable def inrLp2 {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] :
     E₂ →L[ℂ] WithLp 2 (E₁ × E₂) :=
   toLp2.comp (ContinuousLinearMap.inr ℂ E₁ E₂)
+
 private noncomputable def fstLp2 {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] :
     WithLp 2 (E₁ × E₂) →L[ℂ] E₁ :=
   (ContinuousLinearMap.fst ℂ E₁ E₂).comp ofLp2
+
 private noncomputable def sndLp2 {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] :
     WithLp 2 (E₁ × E₂) →L[ℂ] E₂ :=
   (ContinuousLinearMap.snd ℂ E₁ E₂).comp ofLp2
+
 private lemma inlLp2_apply {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] (x : E₁) :
     (inlLp2 x : WithLp 2 (E₁ × E₂)) = WithLp.toLp 2 (x, (0 : E₂)) := by
   simp [inlLp2, toLp2]
+
 private lemma inrLp2_apply {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] (y : E₂) :
     (inrLp2 y : WithLp 2 (E₁ × E₂)) = WithLp.toLp 2 ((0 : E₁), y) := by
   simp [inrLp2, toLp2]
+
 private lemma fstLp2_apply {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] (p : WithLp 2 (E₁ × E₂)) :
     fstLp2 p = p.fst := by
   simp [fstLp2, ofLp2]
+
 private lemma sndLp2_apply {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
     [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] (p : WithLp 2 (E₁ × E₂)) :
     sndLp2 p = p.snd := by

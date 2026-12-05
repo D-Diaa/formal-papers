@@ -53,38 +53,46 @@ variable {V W U : Type*} [Fintype V] [Fintype W] [Fintype U]
 def SameDegreeSeq (G : SimpleGraph V) (H : SimpleGraph W)
     [DecidableRel G.Adj] [DecidableRel H.Adj] : Prop :=
   ∃ e : V ≃ W, ∀ v, G.degree v = H.degree (e v)
+
 /-- Definitional unfolding of `SimpleGraph.SameDegreeSeq`. -/
 theorem sameDegreeSeq_def {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     G.SameDegreeSeq H ↔ ∃ e : V ≃ W, ∀ v, G.degree v = H.degree (e v) := Iff.rfl
+
 /-- Reflexivity of `SimpleGraph.SameDegreeSeq`. -/
 @[simp] theorem SameDegreeSeq.refl (G : SimpleGraph V) [DecidableRel G.Adj] : G.SameDegreeSeq G :=
   ⟨Equiv.refl V, fun _ ↦ rfl⟩
+
 /-- Symmetry of `SimpleGraph.SameDegreeSeq`. -/
 theorem SameDegreeSeq.symm {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) : H.SameDegreeSeq G :=
   let ⟨e, he⟩ := h; ⟨e.symm, fun w ↦ by rw [he (e.symm w), e.apply_symm_apply]⟩
+
 /-- Transitivity of `SimpleGraph.SameDegreeSeq`. -/
 theorem SameDegreeSeq.trans {G : SimpleGraph V} {H : SimpleGraph W} {K : SimpleGraph U}
     [DecidableRel G.Adj] [DecidableRel H.Adj] [DecidableRel K.Adj]
     (h₁ : G.SameDegreeSeq H) (h₂ : H.SameDegreeSeq K) : G.SameDegreeSeq K :=
   let ⟨e₁, he₁⟩ := h₁; let ⟨e₂, he₂⟩ := h₂; ⟨e₁.trans e₂, fun v ↦ (he₁ v).trans (he₂ (e₁ v))⟩
+
 /-- Graphs with the same degree sequence have equal vertex counts. -/
 theorem SameDegreeSeq.card_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) :
     Fintype.card V = Fintype.card W := let ⟨e, _⟩ := h; Fintype.card_congr e
+
 /-- Graphs with the same degree sequence have identical `degreeCount r`. -/
 theorem SameDegreeSeq.degreeCount_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) (r : ℕ) :
     G.degreeCount r = H.degreeCount r := by
   obtain ⟨e, he⟩ := h; rw [degreeCount_def, degreeCount_def]
   exact Finset.card_equiv e fun v ↦ by simp [he v]
+
 /-- Graphs with the same degree sequence have equal `vertexDegreeFunctionIndex`. -/
 theorem SameDegreeSeq.vertexDegreeFunctionIndex_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) (f : ℕ → ℝ) :
     G.vertexDegreeFunctionIndex f = H.vertexDegreeFunctionIndex f := by
   obtain ⟨e, he⟩ := h; rw [vertexDegreeFunctionIndex_def, vertexDegreeFunctionIndex_def]
   exact Fintype.sum_equiv e _ _ fun v ↦ by simp [he v]
+
 /-- Graphs with the same degree sequence have equal `sortedDegreeSeq`. -/
 theorem SameDegreeSeq.sortedDegreeSeq_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) (i : Fin (Fintype.card V)) :
@@ -97,6 +105,7 @@ theorem SameDegreeSeq.sortedDegreeSeq_eq {G : SimpleGraph V} {H : SimpleGraph W}
       rw [Fin.val_cast, ← hcard]; exact le_sortedDegreeSeq_iff.mp le_rfl)
     (le_sortedDegreeSeq_iff.mpr <| by
       rw [hcard]; exact le_sortedDegreeSeq_iff.mp (le_refl (H.sortedDegreeSeq (i.cast h.card_eq))))
+
 /-- Two finite graphs have the same degree sequence iff they agree on all `degreeCount r`. -/
 theorem sameDegreeSeq_iff_forall_degreeCount_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
@@ -124,6 +133,7 @@ theorem sameDegreeSeq_iff_forall_degreeCount_eq {G : SimpleGraph V} {H : SimpleG
   have hmem := (hfiber ⟨G.degree v, Nat.lt_succ_of_le ((G.degree_le_maxDegree v).trans
     (le_max_left _ _))⟩ ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ v, rfl⟩⟩).2
   exact (Finset.mem_filter.mp hmem).2.symm
+
 /-- Equivalent characterization of `SameDegreeSeq` with explicit vertex-cardinality equality. -/
 theorem sameDegreeSeq_iff_card_eq_and_forall_degreeCount_eq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
@@ -131,14 +141,17 @@ theorem sameDegreeSeq_iff_card_eq_and_forall_degreeCount_eq {G : SimpleGraph V} 
       Fintype.card V = Fintype.card W ∧ ∀ r, G.degreeCount r = H.degreeCount r :=
   ⟨fun h ↦ ⟨h.card_eq, h.degreeCount_eq⟩,
     fun ⟨_, h⟩ ↦ sameDegreeSeq_iff_forall_degreeCount_eq.mpr h⟩
+
 /-- Graph isomorphisms induce `SimpleGraph.SameDegreeSeq`. -/
 theorem Iso.sameDegreeSeq {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) : G.SameDegreeSeq H :=
   ⟨e.toEquiv, fun v ↦ (e.degree_eq v).symm⟩
+
 /-- Two edgeless finite graphs have the same degree sequence iff they have the same order. -/
 @[simp, grind =] theorem sameDegreeSeq_bot_iff :
     (⊥ : SimpleGraph V).SameDegreeSeq (⊥ : SimpleGraph W) ↔ Fintype.card V = Fintype.card W :=
   ⟨SameDegreeSeq.card_eq, fun h ↦ ⟨Fintype.equivOfCardEq h, fun _ ↦ by simp⟩⟩
+
 /-- Two complete finite graphs have the same degree sequence iff they have the same order. -/
 @[simp, grind =] theorem sameDegreeSeq_top_iff [DecidableEq V] [DecidableEq W] :
     (⊤ : SimpleGraph V).SameDegreeSeq (⊤ : SimpleGraph W) ↔ Fintype.card V = Fintype.card W :=
@@ -149,41 +162,52 @@ section InternalDegSeq
 /-- A list `d : List ℕ` is a valid **internal degree sequence** if it is nonincreasing with all
 entries at least `2`. -/
 def IsInternalDegSeq (d : List ℕ) : Prop := d.Pairwise (· ≥ ·) ∧ ∀ x ∈ d, 2 ≤ x
+
 /-- Definitional unfolding of `SimpleGraph.IsInternalDegSeq`. -/
 theorem isInternalDegSeq_def (d : List ℕ) :
     IsInternalDegSeq d ↔ d.Pairwise (· ≥ ·) ∧ ∀ x ∈ d, 2 ≤ x := Iff.rfl
+
 /-- The empty list is a valid internal degree sequence. -/
 @[simp] theorem isInternalDegSeq_nil : IsInternalDegSeq [] :=
   ⟨List.Pairwise.nil, fun _ h ↦ by cases h⟩
+
 /-- A singleton list `[a]` is an internal degree sequence iff `2 ≤ a`. -/
 @[grind =] theorem isInternalDegSeq_singleton (a : ℕ) : IsInternalDegSeq [a] ↔ 2 ≤ a := by
   simp [IsInternalDegSeq]
+
 /-- Cons decomposition of `SimpleGraph.IsInternalDegSeq`. -/
 @[simp, grind =] theorem isInternalDegSeq_cons (a : ℕ) (d : List ℕ) :
     IsInternalDegSeq (a :: d) ↔ 2 ≤ a ∧ (∀ x ∈ d, x ≤ a) ∧ IsInternalDegSeq d := by
   simp only [IsInternalDegSeq, List.pairwise_cons, List.mem_cons, forall_eq_or_imp]; tauto
+
 /-- In `IsInternalDegSeq (a :: d)`, `a` bounds every tail entry from above. -/
 theorem IsInternalDegSeq.head_ge {a : ℕ} {d : List ℕ} (h : IsInternalDegSeq (a :: d))
     {x : ℕ} (hx : x ∈ d) : x ≤ a := (isInternalDegSeq_cons a d).mp h |>.2.1 x hx
+
 /-- For nonempty `d` with `IsInternalDegSeq d`, `d.head hd` bounds every entry of `d`. -/
 theorem IsInternalDegSeq.head_ge_mem {d : List ℕ} (h : IsInternalDegSeq d) (hd : d ≠ [])
     {x : ℕ} (hx : x ∈ d) : x ≤ d.head hd := by
   cases d with
   | nil => exact (hd rfl).elim
   | cons a t => exact (List.mem_cons.mp hx).elim (fun e ↦ e ▸ le_rfl) (h.head_ge ·)
+
 /-- Every entry of an internal degree sequence is at least `2`. -/
 theorem IsInternalDegSeq.ge_two {d : List ℕ} (h : IsInternalDegSeq d) {x : ℕ} (hx : x ∈ d) :
     2 ≤ x := h.2 x hx
+
 /-- The tail of an internal degree sequence is an internal degree sequence. -/
 theorem IsInternalDegSeq.tail {d : List ℕ} (h : IsInternalDegSeq d) : IsInternalDegSeq d.tail :=
   ⟨h.1.tail, fun x hx ↦ h.2 x (List.mem_of_mem_tail hx)⟩
+
 /-- Dropping `k` elements preserves `IsInternalDegSeq`. -/
 theorem IsInternalDegSeq.drop {d : List ℕ} (h : IsInternalDegSeq d) (k : ℕ) :
     IsInternalDegSeq (d.drop k) := ⟨h.1.drop, fun x hx ↦ h.2 x (List.mem_of_mem_drop hx)⟩
+
 /-- Taking `k` elements preserves `IsInternalDegSeq`. -/
 theorem IsInternalDegSeq.take {d : List ℕ} (h : IsInternalDegSeq d) (k : ℕ) :
     IsInternalDegSeq (d.take k) :=
   ⟨h.1.sublist (List.take_sublist k d), fun x hx ↦ h.2 x (List.mem_of_mem_take hx)⟩
+
 /-- Dropping the last element preserves `IsInternalDegSeq`. -/
 theorem IsInternalDegSeq.dropLast {d : List ℕ} (h : IsInternalDegSeq d) :
     IsInternalDegSeq d.dropLast :=
@@ -195,13 +219,16 @@ variable {V W : Type*} [Fintype V] [Fintype W]
 equals `Multiset.ofList d`. -/
 def HasInternalDegSeq (G : SimpleGraph V) [DecidableRel G.Adj] (d : List ℕ) : Prop :=
   (Finset.univ.val.filter (fun v ↦ 2 ≤ G.degree v)).map (fun v ↦ G.degree v) = Multiset.ofList d
+
 /-- Definitional unfolding of `SimpleGraph.HasInternalDegSeq`. -/
 theorem hasInternalDegSeq_def (G : SimpleGraph V) [DecidableRel G.Adj] (d : List ℕ) :
     G.HasInternalDegSeq d ↔ (Finset.univ.val.filter (fun v ↦ 2 ≤ G.degree v)).map
       (fun v ↦ G.degree v) = Multiset.ofList d := Iff.rfl
+
 /-- An edgeless graph has internal degree sequence `d` iff `d = []`. -/
 @[simp, grind =] theorem hasInternalDegSeq_bot_iff (d : List ℕ) :
     (⊥ : SimpleGraph V).HasInternalDegSeq d ↔ d = [] := by simp [HasInternalDegSeq, eq_comm]
+
 /-- Having the same degree sequence preserves `HasInternalDegSeq`. -/
 theorem SameDegreeSeq.hasInternalDegSeq_iff {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (h : G.SameDegreeSeq H) (d : List ℕ) :
@@ -213,16 +240,19 @@ theorem SameDegreeSeq.hasInternalDegSeq_iff {G : SimpleGraph V} {H : SimpleGraph
       (Finset.univ.val.filter (fun w : W ↦ 2 ≤ H.degree w)).map (fun w ↦ H.degree w) := by
     rw [← huniv, Multiset.filter_map, Multiset.map_map]; simp only [Function.comp_def, he]
   simp only [HasInternalDegSeq, hmult]
+
 /-- Graph isomorphisms preserve `HasInternalDegSeq`. -/
 theorem Iso.hasInternalDegSeq_iff {G : SimpleGraph V} {H : SimpleGraph W}
     [DecidableRel G.Adj] [DecidableRel H.Adj] (e : G ≃g H) (d : List ℕ) :
     G.HasInternalDegSeq d ↔ H.HasInternalDegSeq d := e.sameDegreeSeq.hasInternalDegSeq_iff d
+
 /-- Every entry of `d` is at least `2` whenever `G.HasInternalDegSeq d`. -/
 theorem HasInternalDegSeq.ge_two {G : SimpleGraph V} [DecidableRel G.Adj] {d : List ℕ}
     (h : G.HasInternalDegSeq d) {x : ℕ} (hx : x ∈ d) : 2 ≤ x := by
   have hx' : x ∈ Multiset.ofList d := Multiset.mem_coe.mpr hx
   rw [hasInternalDegSeq_def] at h; rw [← h, Multiset.mem_map] at hx'
   obtain ⟨v, hv, rfl⟩ := hx'; exact (Multiset.mem_filter.mp hv).2
+
 /-- A nonempty internal degree sequence forces at least three vertices. -/
 theorem HasInternalDegSeq.three_le_card_of_ne_nil {G : SimpleGraph V} [DecidableRel G.Adj]
     {d : List ℕ} (h : G.HasInternalDegSeq d) (hd : d ≠ []) : 3 ≤ Fintype.card V := by
@@ -231,10 +261,12 @@ theorem HasInternalDegSeq.three_le_card_of_ne_nil {G : SimpleGraph V} [Decidable
   rw [hasInternalDegSeq_def] at h; rw [← h, Multiset.mem_map] at hx'
   obtain ⟨v, hv, rfl⟩ := hx'
   have := (Multiset.mem_filter.mp hv).2; have := G.degree_lt_card_verts v; omega
+
 /-- A nonempty internal degree sequence forces at least two vertices. -/
 theorem HasInternalDegSeq.two_le_card_of_ne_nil {G : SimpleGraph V} [DecidableRel G.Adj]
     {d : List ℕ} (h : G.HasInternalDegSeq d) (hd : d ≠ []) : 2 ≤ Fintype.card V :=
   le_trans (by decide) (h.three_le_card_of_ne_nil hd)
+
 /-- In a finite tree with `2 ≤ |V|`, `HasInternalDegSeq d` gives
 `G.internalNodes.card = d.length`. -/
 theorem HasInternalDegSeq.card_internalNodes {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -320,11 +352,13 @@ theorem IsTree.sameDegreeSeq_of_hasInternalDegSeq_of_ne_nil {G : SimpleGraph V} 
     G.SameDegreeSeq H :=
   hG.sameDegreeSeq_of_hasInternalDegSeq hH
     (hdG.two_le_card_of_ne_nil hd) (hdH.two_le_card_of_ne_nil hd) hdG hdH
+
 /-- Two valid internal degree sequences representing the same graph are equal. -/
 theorem IsInternalDegSeq.eq_of_hasInternalDegSeq {G : SimpleGraph V} [DecidableRel G.Adj]
     {d₁ d₂ : List ℕ} (h₁ : IsInternalDegSeq d₁) (h₂ : IsInternalDegSeq d₂)
     (hg₁ : G.HasInternalDegSeq d₁) (hg₂ : G.HasInternalDegSeq d₂) : d₁ = d₂ :=
   (Multiset.coe_eq_coe.mp (hg₁.symm.trans hg₂)).eq_of_pairwise' h₁.1 h₂.1
+
 /-- Every finite tree with `3 ≤ |V|` admits a nonempty descending internal degree sequence. -/
 theorem IsTree.exists_isInternalDegSeq {G : SimpleGraph V} [DecidableRel G.Adj]
     (hT : G.IsTree) (hcard : 3 ≤ Fintype.card V) :
@@ -347,77 +381,97 @@ section CrossingKernels
 whenever `y ≤ x` and `b ≤ a`. -/
 def IsCrossingKernel (f : ℕ → ℕ → ℝ) : Prop :=
   (∀ x y, f x y = f y x) ∧ ∀ ⦃x y a b : ℕ⦄, y ≤ x → b ≤ a → f y a + f x b ≤ f x a + f y b
+
 /-- A crossing kernel `f` is a **strict crossing kernel** if `f y a + f x b < f x a + f y b`
 whenever `y < x` and `b < a`. -/
 def IsStrictCrossingKernel (f : ℕ → ℕ → ℝ) : Prop :=
   IsCrossingKernel f ∧ ∀ ⦃x y a b : ℕ⦄, y < x → b < a → f y a + f x b < f x a + f y b
+
 /-- Definitional unfolding of `SimpleGraph.IsCrossingKernel`. -/
 theorem isCrossingKernel_def (f : ℕ → ℕ → ℝ) : IsCrossingKernel f ↔ (∀ x y, f x y = f y x) ∧
     ∀ ⦃x y a b : ℕ⦄, y ≤ x → b ≤ a → f y a + f x b ≤ f x a + f y b := Iff.rfl
+
 /-- Definitional unfolding of `SimpleGraph.IsStrictCrossingKernel`. -/
 theorem isStrictCrossingKernel_def (f : ℕ → ℕ → ℝ) : IsStrictCrossingKernel f ↔
     IsCrossingKernel f ∧ ∀ ⦃x y a b : ℕ⦄, y < x → b < a → f y a + f x b < f x a + f y b := Iff.rfl
+
 /-- Symmetry of a crossing kernel. -/
 theorem IsCrossingKernel.symm {f : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) (x y : ℕ) :
     f x y = f y x := hf.1 x y
+
 /-- Supermodular crossing inequality for a crossing kernel. -/
 theorem IsCrossingKernel.crossing {f : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) {x y a b : ℕ}
     (hyx : y ≤ x) (hba : b ≤ a) : f y a + f x b ≤ f x a + f y b := hf.2 hyx hba
+
 /-- Every strict crossing kernel is a crossing kernel. -/
 theorem IsStrictCrossingKernel.isCrossingKernel {f : ℕ → ℕ → ℝ} (hf : IsStrictCrossingKernel f) :
     IsCrossingKernel f := hf.1
+
 /-- Symmetry of a strict crossing kernel. -/
 theorem IsStrictCrossingKernel.symm {f : ℕ → ℕ → ℝ} (hf : IsStrictCrossingKernel f) (x y : ℕ) :
     f x y = f y x := hf.1.1 x y
+
 /-- Non-strict crossing inequality for a strict crossing kernel. -/
 theorem IsStrictCrossingKernel.crossing {f : ℕ → ℕ → ℝ} (hf : IsStrictCrossingKernel f)
     {x y a b : ℕ} (hyx : y ≤ x) (hba : b ≤ a) : f y a + f x b ≤ f x a + f y b := hf.1.2 hyx hba
+
 /-- Strict crossing inequality for a strict crossing kernel. -/
 theorem IsStrictCrossingKernel.strictCrossing {f : ℕ → ℕ → ℝ} (hf : IsStrictCrossingKernel f)
     {x y a b : ℕ} (hyx : y < x) (hba : b < a) : f y a + f x b < f x a + f y b := hf.2 hyx hba
+
 /-- Constant kernels are crossing kernels. -/
 @[simp] theorem isCrossingKernel_const (c : ℝ) : IsCrossingKernel (fun _ _ ↦ c) :=
   ⟨fun _ _ ↦ rfl, fun _ _ _ _ _ _ ↦ le_rfl⟩
+
 /-- The sum of two crossing kernels is a crossing kernel. -/
 theorem IsCrossingKernel.add {f g : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) (hg : IsCrossingKernel g) :
     IsCrossingKernel (fun x y ↦ f x y + g x y) :=
   ⟨fun x y ↦ by dsimp only; rw [hf.symm, hg.symm], fun _ _ _ _ hyx hba ↦ by
     linarith [hf.crossing hyx hba, hg.crossing hyx hba]⟩
+
 /-- Adding a constant on the left preserves `IsCrossingKernel`. -/
 theorem IsCrossingKernel.const_add {f : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) (c : ℝ) :
     IsCrossingKernel (fun x y ↦ c + f x y) := (isCrossingKernel_const c).add hf
+
 /-- Adding a constant on the right preserves `IsCrossingKernel`. -/
 theorem IsCrossingKernel.add_const {f : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) (c : ℝ) :
     IsCrossingKernel (fun x y ↦ f x y + c) := hf.add (isCrossingKernel_const c)
+
 /-- Nonnegative scalar multiplication preserves `IsCrossingKernel`. -/
 theorem IsCrossingKernel.smul_nonneg {f : ℕ → ℕ → ℝ} (hf : IsCrossingKernel f) {c : ℝ}
     (hc : 0 ≤ c) : IsCrossingKernel (fun x y ↦ c * f x y) :=
   ⟨fun x y ↦ by dsimp only; rw [hf.symm], fun _ _ _ _ hyx hba ↦ by
     have := mul_le_mul_of_nonneg_left (hf.crossing hyx hba) hc; linarith⟩
+
 /-- Adding a crossing kernel to a strict crossing kernel yields a strict crossing kernel. -/
 theorem IsStrictCrossingKernel.add_isCrossingKernel {f g : ℕ → ℕ → ℝ}
     (hf : IsStrictCrossingKernel f) (hg : IsCrossingKernel g) :
     IsStrictCrossingKernel (fun x y ↦ f x y + g x y) :=
   ⟨hf.isCrossingKernel.add hg, fun _ _ _ _ hyx hba ↦ by
     linarith [hf.strictCrossing hyx hba, hg.crossing hyx.le hba.le]⟩
+
 /-- Positive scalar multiplication preserves `IsStrictCrossingKernel`. -/
 theorem IsStrictCrossingKernel.smul_pos {f : ℕ → ℕ → ℝ} (hf : IsStrictCrossingKernel f) {c : ℝ}
     (hc : 0 < c) : IsStrictCrossingKernel (fun x y ↦ c * f x y) :=
   ⟨hf.isCrossingKernel.smul_nonneg hc.le, fun _ _ _ _ hyx hba ↦ by
     have := mul_lt_mul_of_pos_left (hf.strictCrossing hyx hba) hc; linarith⟩
+
 /-- Product of a monotone function `g : ℕ → ℝ` is a crossing kernel. -/
 theorem isCrossingKernel_monotone_mul {g : ℕ → ℝ} (hg : Monotone g) :
     IsCrossingKernel (fun x y ↦ g x * g y) := ⟨fun _ _ ↦ mul_comm _ _, fun _ _ _ _ hyx hba ↦ by
   have := sub_nonneg.mpr (hg hyx); have := sub_nonneg.mpr (hg hba); nlinarith⟩
+
 /-- Product of a strictly monotone function `g : ℕ → ℝ` is a strict crossing kernel. -/
 theorem isStrictCrossingKernel_strictMono_mul {g : ℕ → ℝ} (hg : StrictMono g) :
     IsStrictCrossingKernel (fun x y ↦ g x * g y) :=
   ⟨isCrossingKernel_monotone_mul hg.monotone, fun _ _ _ _ hyx hba ↦ by
     have := sub_pos.mpr (hg hyx); have := sub_pos.mpr (hg hba); nlinarith⟩
+
 /-- Product `(w x : ℝ) * (w y : ℝ)` of a monotone `w : ℕ → ℕ` is a crossing kernel. -/
 theorem isCrossingKernel_nat_mul {w : ℕ → ℕ} (hw : Monotone w) :
     IsCrossingKernel (fun x y : ℕ ↦ (w x : ℝ) * (w y : ℝ)) :=
   isCrossingKernel_monotone_mul (fun _ _ h ↦ Nat.cast_le.mpr (hw h))
+
 /-- The multiplicative Zagreb kernel `(x : ℝ) * (y : ℝ)` is a strict crossing kernel. -/
 theorem isStrictCrossingKernel_mul : IsStrictCrossingKernel (fun x y : ℕ ↦ (x : ℝ) * (y : ℝ)) :=
   isStrictCrossingKernel_strictMono_mul Nat.strictMono_cast
@@ -432,39 +486,47 @@ variable {V : Type*}
 `s(x, v)` and `s(y, u)`. -/
 def treeSwitch (T : SimpleGraph V) (x y u v : V) : SimpleGraph V :=
   (T.deleteEdges {s(x, u), s(y, v)}) ⊔ SimpleGraph.edge x v ⊔ SimpleGraph.edge y u
+
 /-- Definitional unfolding of `SimpleGraph.treeSwitch`. -/
 theorem treeSwitch_def (T : SimpleGraph V) (x y u v : V) : T.treeSwitch x y u v =
     (T.deleteEdges {s(x, u), s(y, v)}) ⊔ SimpleGraph.edge x v ⊔ SimpleGraph.edge y u := rfl
+
 /-- Symmetry of `SimpleGraph.treeSwitch` under swapping `(x, u)` and `(y, v)`. -/
 theorem treeSwitch_symm (T : SimpleGraph V) (x y u v : V) :
     T.treeSwitch x y u v = T.treeSwitch y x v u := by
   rw [treeSwitch_def, treeSwitch_def, Set.pair_comm, sup_assoc,
     sup_comm (SimpleGraph.edge x v) (SimpleGraph.edge y u), ← sup_assoc]
+
 /-- Adjacency characterization for `SimpleGraph.treeSwitch`. -/
 @[simp, grind =] theorem treeSwitch_adj (T : SimpleGraph V) (x y u v a b : V) :
     (T.treeSwitch x y u v).Adj a b ↔ (T.Adj a b ∧ s(a, b) ≠ s(x, u) ∧ s(a, b) ≠ s(y, v)) ∨
       (SimpleGraph.edge x v).Adj a b ∨ (SimpleGraph.edge y u).Adj a b := by
   simp only [treeSwitch_def, sup_adj, deleteEdges_adj, Set.mem_insert_iff,
     Set.mem_singleton_iff, not_or, or_assoc]
+
 /-- Decidability of adjacency in `T.treeSwitch x y u v`. -/
 instance instDecidableRelTreeSwitchAdj (T : SimpleGraph V) [DecidableEq V] [DecidableRel T.Adj]
     (x y u v : V) : DecidableRel (T.treeSwitch x y u v).Adj := fun a b ↦
   decidable_of_iff ((T.Adj a b ∧ s(a, b) ≠ s(x, u) ∧ s(a, b) ≠ s(y, v)) ∨
     (SimpleGraph.edge x v).Adj a b ∨ (SimpleGraph.edge y u).Adj a b)
     (T.treeSwitch_adj x y u v a b).symm
+
 /-- Switch-validity condition on a tree `hT`: `x ≠ y`, `T.Adj x u` with `u` off `uniquePath x y`,
 and `T.Adj y v` with `v` off `uniquePath x y`. -/
 def IsTree.Switchable {T : SimpleGraph V} (hT : T.IsTree) (x y u v : V) : Prop :=
   x ≠ y ∧ T.Adj x u ∧ u ∉ (hT.uniquePath x y).support ∧
     T.Adj y v ∧ v ∉ (hT.uniquePath x y).support
+
 /-- Definitional unfolding of `SimpleGraph.IsTree.Switchable`. -/
 theorem IsTree.switchable_def {T : SimpleGraph V} (hT : T.IsTree) (x y u v : V) :
     hT.Switchable x y u v ↔ x ≠ y ∧ T.Adj x u ∧ u ∉ (hT.uniquePath x y).support ∧
       T.Adj y v ∧ v ∉ (hT.uniquePath x y).support := Iff.rfl
+
 /-- Simplification equivalence for `SimpleGraph.IsTree.Switchable`. -/
 @[simp, grind =] theorem IsTree.switchable_iff {T : SimpleGraph V} (hT : T.IsTree) (x y u v : V) :
     hT.Switchable x y u v ↔ x ≠ y ∧ T.Adj x u ∧ u ∉ (hT.uniquePath x y).support ∧
       T.Adj y v ∧ v ∉ (hT.uniquePath x y).support := Iff.rfl
+
 /-- Symmetry of `IsTree.Switchable` under swapping `(x, u)` and `(y, v)`. -/
 theorem IsTree.Switchable.symm {T : SimpleGraph V} {hT : T.IsTree} {x y u v : V}
     (hs : hT.Switchable x y u v) : hT.Switchable y x v u := by
@@ -484,30 +546,40 @@ variable {T : SimpleGraph V} {hT : T.IsTree} {x y u v : V}
 /-- In a valid switch, `u ≠ y`. -/
 theorem IsTree.Switchable.u_ne_y (hs : hT.Switchable x y u v) : u ≠ y :=
   fun h ↦ hs.2.2.1 (h ▸ (hT.uniquePath x y).end_mem_support)
+
 /-- In a valid switch, `v ≠ x`. -/
 theorem IsTree.Switchable.v_ne_x (hs : hT.Switchable x y u v) : v ≠ x := hs.symm.u_ne_y
+
 /-- In a valid switch, `u ≠ v`. -/
 theorem IsTree.Switchable.u_ne_v (hs : hT.Switchable x y u v) : u ≠ v :=
   fun huv ↦ hs.2.2.1 (two_step_mem_uniquePath hT hs.1 hs.2.1 (huv ▸ hs.2.2.2.1))
+
 /-- In a valid switch, `x ≠ v`. -/
 theorem IsTree.Switchable.x_ne_v (hs : hT.Switchable x y u v) : x ≠ v := hs.v_ne_x.symm
+
 /-- In a valid switch, `y ≠ u`. -/
 theorem IsTree.Switchable.y_ne_u (hs : hT.Switchable x y u v) : y ≠ u := hs.u_ne_y.symm
+
 /-- In a valid switch, `s(x, u) ≠ s(y, v)`. -/
 theorem IsTree.Switchable.pair_ne_pair (hs : hT.Switchable x y u v) : s(x, u) ≠ s(y, v) := by
   intro h; exact (Sym2.eq_iff.mp h).elim (fun h' ↦ hs.1 h'.1) (fun h' ↦ hs.x_ne_v h'.1)
+
 /-- In a valid switch, `¬T.Adj x v`. -/
 theorem IsTree.Switchable.not_adj_left (hs : hT.Switchable x y u v) : ¬T.Adj x v :=
   fun hxv ↦ hs.2.2.2.2 (two_step_mem_uniquePath hT hs.1 hxv hs.2.2.2.1)
+
 /-- In a valid switch, `¬T.Adj y u`. -/
 theorem IsTree.Switchable.not_adj_right (hs : hT.Switchable x y u v) : ¬T.Adj y u :=
   hs.symm.not_adj_left
+
 /-- In a valid switch, `s(x, v) ≠ s(y, u)`. -/
 theorem IsTree.Switchable.new_pair_ne (hs : hT.Switchable x y u v) : s(x, v) ≠ s(y, u) := by
   intro h; exact (Sym2.eq_iff.mp h).elim (fun h' ↦ hs.1 h'.1) (fun h' ↦ hs.2.2.2.1.ne.symm h'.2)
+
 /-- In a valid switch, `s(x, v) ∉ T.edgeSet`. -/
 theorem IsTree.Switchable.new_left_notMem_edgeSet (hs : hT.Switchable x y u v) :
     s(x, v) ∉ T.edgeSet := hs.not_adj_left
+
 /-- In a valid switch, `s(y, u) ∉ T.edgeSet`. -/
 theorem IsTree.Switchable.new_right_notMem_edgeSet (hs : hT.Switchable x y u v) :
     s(y, u) ∉ T.edgeSet := hs.not_adj_right
@@ -636,6 +708,7 @@ theorem isTree_treeSwitch {T : SimpleGraph V} (hT : T.IsTree) {x y u v : V}
   exact ⟨(connected_iff _).mpr ⟨fun a b ↦ (hreach_x a).symm.trans (hreach_x b), ⟨x⟩⟩,
     ((hT.isAcyclic.anti (T.deleteEdges_le _)).sup_edge_of_not_reachable
       hs.not_reachable_deleteEdges).sup_edge_of_not_reachable hs.not_reachable_sup_edge⟩
+
 /-- Valid-switch dot-notation version of `SimpleGraph.isTree_treeSwitch`. -/
 theorem IsTree.Switchable.isTree_treeSwitch {T : SimpleGraph V} {hT : T.IsTree}
     {x y u v : V} (hs : hT.Switchable x y u v) : (T.treeSwitch x y u v).IsTree :=
@@ -722,11 +795,13 @@ theorem IsTree.Switchable.degree_treeSwitch {T : SimpleGraph V} [DecidableRel T.
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] {hT : T.IsTree}
     (hs : hT.Switchable x y u v) (z : V) : (T.treeSwitch x y u v).degree z = T.degree z :=
   SimpleGraph.degree_treeSwitch hT hs.1 hs.2.1 hs.2.2.1 hs.2.2.2.1 hs.2.2.2.2 z
+
 /-- A valid tree switch preserves `SameDegreeSeq`. -/
 theorem IsTree.Switchable.sameDegreeSeq_treeSwitch {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] {hT : T.IsTree}
     (hs : hT.Switchable x y u v) : (T.treeSwitch x y u v).SameDegreeSeq T :=
   ⟨Equiv.refl V, fun z ↦ hs.degree_treeSwitch z⟩
+
 /-- A valid tree switch preserves `HasInternalDegSeq`. -/
 theorem IsTree.Switchable.hasInternalDegSeq_treeSwitch_iff {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] {hT : T.IsTree}
@@ -818,6 +893,7 @@ theorem edgeDegreeSum_le_edgeDegreeSum_treeSwitch {T : SimpleGraph V} [Decidable
     (hdx : T.degree y ≤ T.degree x) (hdu : T.degree u ≤ T.degree v) :
     T.edgeDegreeSum f hf.symm ≤ (T.treeSwitch x y u v).edgeDegreeSum f hf.symm := by
   linarith [edgeDegreeSum_treeSwitch hT hxy hxu hu hyv hv f hf.symm, hf.crossing hdx hdu]
+
 /-- Crossing-kernel monotonicity (nonincreasing) for `edgeDegreeSum` under `treeSwitch`. -/
 theorem edgeDegreeSum_treeSwitch_le_edgeDegreeSum {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -826,6 +902,7 @@ theorem edgeDegreeSum_treeSwitch_le_edgeDegreeSum {T : SimpleGraph V} [Decidable
     (hdx : T.degree y ≤ T.degree x) (hdv : T.degree v ≤ T.degree u) :
     (T.treeSwitch x y u v).edgeDegreeSum f hf.symm ≤ T.edgeDegreeSum f hf.symm := by
   linarith [edgeDegreeSum_treeSwitch hT hxy hxu hu hyv hv f hf.symm, hf.crossing hdx hdv]
+
 /-- Strict crossing-kernel monotonicity (increasing) for `edgeDegreeSum` under `treeSwitch`. -/
 theorem edgeDegreeSum_lt_edgeDegreeSum_treeSwitch {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -834,6 +911,7 @@ theorem edgeDegreeSum_lt_edgeDegreeSum_treeSwitch {T : SimpleGraph V} [Decidable
     (hdx : T.degree y < T.degree x) (hdu : T.degree u < T.degree v) :
     T.edgeDegreeSum f hf.symm < (T.treeSwitch x y u v).edgeDegreeSum f hf.symm := by
   linarith [edgeDegreeSum_treeSwitch hT hxy hxu hu hyv hv f hf.symm, hf.strictCrossing hdx hdu]
+
 /-- Strict crossing-kernel monotonicity (decreasing) for `edgeDegreeSum` under `treeSwitch`. -/
 theorem edgeDegreeSum_treeSwitch_lt_edgeDegreeSum {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -842,6 +920,7 @@ theorem edgeDegreeSum_treeSwitch_lt_edgeDegreeSum {T : SimpleGraph V} [Decidable
     (hdx : T.degree y < T.degree x) (hdv : T.degree v < T.degree u) :
     (T.treeSwitch x y u v).edgeDegreeSum f hf.symm < T.edgeDegreeSum f hf.symm := by
   linarith [edgeDegreeSum_treeSwitch hT hxy hxu hu hyv hv f hf.symm, hf.strictCrossing hdx hdv]
+
 /-- Crossing-kernel monotonicity (nondecreasing) for vertex-weighted `edgeWeightSum`. -/
 theorem edgeWeightSum_le_edgeWeightSum_treeSwitch {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -852,6 +931,7 @@ theorem edgeWeightSum_le_edgeWeightSum_treeSwitch {T : SimpleGraph V} [Decidable
       (T.treeSwitch x y u v).edgeWeightSum (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _) := by
   linarith [edgeWeightSum_treeSwitch hT hxy hxu hu hyv hv
     (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _), hf.crossing hwx hwu]
+
 /-- Crossing-kernel monotonicity (nonincreasing) for vertex-weighted `edgeWeightSum`. -/
 theorem edgeWeightSum_treeSwitch_le_edgeWeightSum {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -862,6 +942,7 @@ theorem edgeWeightSum_treeSwitch_le_edgeWeightSum {T : SimpleGraph V} [Decidable
       T.edgeWeightSum (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _) := by
   linarith [edgeWeightSum_treeSwitch hT hxy hxu hu hyv hv
     (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _), hf.crossing hwx hwv]
+
 /-- Strict crossing-kernel monotonicity (increasing) for vertex-weighted `edgeWeightSum`. -/
 theorem edgeWeightSum_lt_edgeWeightSum_treeSwitch {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)
@@ -872,6 +953,7 @@ theorem edgeWeightSum_lt_edgeWeightSum_treeSwitch {T : SimpleGraph V} [Decidable
       (T.treeSwitch x y u v).edgeWeightSum (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _) := by
   linarith [edgeWeightSum_treeSwitch hT hxy hxu hu hyv hv
     (fun a b ↦ f (w a) (w b)) (fun _ _ ↦ hf.symm _ _), hf.strictCrossing hwx hwu]
+
 /-- Strict crossing-kernel monotonicity (decreasing) for vertex-weighted `edgeWeightSum`. -/
 theorem edgeWeightSum_treeSwitch_lt_edgeWeightSum {T : SimpleGraph V} [DecidableRel T.Adj]
     {x y u v : V} [DecidableRel (T.treeSwitch x y u v).Adj] (hT : T.IsTree) (hxy : x ≠ y)

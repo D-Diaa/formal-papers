@@ -416,6 +416,7 @@ namespace DirWalk
       w.fstBoxProd.copy h₁.2.1.symm rfl
     else
       .cons (h.resolve_left h₁).1 w.fstBoxProd
+
 /-- Projection of a directed walk in `G₁.boxProd G₂` onto its horizontal steps as a directed walk
 in `G₂` (collapsing vertical steps along coordinate equalities). -/
 @[expose] noncomputable def sndBoxProd {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L} :
@@ -427,14 +428,17 @@ in `G₂` (collapsing vertical steps along coordinate equalities). -/
       .cons h₁.2.2 w.sndBoxProd
     else
       w.sndBoxProd.copy (h.resolve_left h₁).2.2.symm rfl
+
 /-- Projecting the zero-arc walk at `p` onto `G₁` gives the zero-arc walk at `p.1`. -/
 @[simp, grind =] theorem fstBoxProd_nil {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {p : α × β} (hp : p ∈ (G₁.boxProd G₂).vertexSet) :
     (DirWalk.nil hp : (G₁.boxProd G₂).DirWalk p p).fstBoxProd = .nil hp.1 := rfl
+
 /-- Projecting the zero-arc walk at `p` onto `G₂` gives the zero-arc walk at `p.2`. -/
 @[simp, grind =] theorem sndBoxProd_nil {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {p : α × β} (hp : p ∈ (G₁.boxProd G₂).vertexSet) :
     (DirWalk.nil hp : (G₁.boxProd G₂).DirWalk p p).sndBoxProd = .nil hp.2 := rfl
+
 /-- Every directed walk in `G₁.boxProd G₂` partitions its length into the lengths of its vertical
 projection `fstBoxProd` in `G₁` and its horizontal projection `sndBoxProd` in `G₂`. -/
 @[simp, grind =] theorem length_fstBoxProd_add_length_sndBoxProd {G₁ : LabeledDigraph α L}
@@ -448,6 +452,7 @@ projection `fstBoxProd` in `G₁` and its horizontal projection `sndBoxProd` in 
     split_ifs with h₁
     · simp only [length_copy, length_cons, ← ih]; omega
     · simp only [length_cons, length_copy, ← ih]; omega
+
 /-- Vertical lift of a directed walk `p : G₁.DirWalk u₁ u₂` along an active vertex
 `hv : v ∈ G₂.vertexSet` to a directed walk in `G₁.boxProd G₂` from `(u₁, v)` to `(u₂, v)`. -/
 @[expose] def liftLeft {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L} {u₁ u₂ : α} {v : β}
@@ -456,15 +461,18 @@ projection `fstBoxProd` in `G₁` and its horizontal projection `sndBoxProd` in 
   match p with
   | .nil hu => .nil ⟨hu, hv⟩
   | .cons h q => .cons (h.boxProd_left hv) (q.liftLeft hv)
+
 /-- Vertical lift of a zero-arc walk in `G₁`. -/
 @[simp, grind =] theorem liftLeft_nil {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u : α} {v : β} (hu : u ∈ G₁.vertexSet) (hv : v ∈ G₂.vertexSet) :
     (DirWalk.nil hu : G₁.DirWalk u u).liftLeft hv = .nil ⟨hu, hv⟩ := rfl
+
 /-- Vertical lift of a `cons` walk in `G₁`. -/
 @[simp, grind =] theorem liftLeft_cons {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u₁ u₂ u₃ : α} {v : β} {l : L} (h : G₁.HasArc u₁ u₂ l) (q : G₁.DirWalk u₂ u₃)
     (hv : v ∈ G₂.vertexSet) :
     (DirWalk.cons h q).liftLeft hv = .cons (h.boxProd_left hv) (q.liftLeft hv) := rfl
+
 /-- Vertical lifting preserves directed walk length. -/
 @[simp, grind =] theorem length_liftLeft {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u₁ u₂ : α} {v : β} (p : G₁.DirWalk u₁ u₂) (hv : v ∈ G₂.vertexSet) :
@@ -472,6 +480,7 @@ projection `fstBoxProd` in `G₁` and its horizontal projection `sndBoxProd` in 
   induction p with
   | nil _ => rfl
   | cons _ _ ih => simp only [liftLeft_cons, length_cons, ih]
+
 /-- Horizontal lift of a directed walk `p : G₂.DirWalk v₁ v₂` along an active vertex
 `hu : u ∈ G₁.vertexSet` to a directed walk in `G₁.boxProd G₂` from `(u, v₁)` to `(u, v₂)`. -/
 @[expose] def liftRight {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L} {u : α} {v₁ v₂ : β}
@@ -480,15 +489,18 @@ projection `fstBoxProd` in `G₁` and its horizontal projection `sndBoxProd` in 
   match p with
   | .nil hv => .nil ⟨hu, hv⟩
   | .cons h q => .cons (h.boxProd_right hu) (q.liftRight hu)
+
 /-- Horizontal lift of a zero-arc walk in `G₂`. -/
 @[simp, grind =] theorem liftRight_nil {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u : α} {v : β} (hv : v ∈ G₂.vertexSet) (hu : u ∈ G₁.vertexSet) :
     (DirWalk.nil hv : G₂.DirWalk v v).liftRight hu = .nil ⟨hu, hv⟩ := rfl
+
 /-- Horizontal lift of a `cons` walk in `G₂`. -/
 @[simp, grind =] theorem liftRight_cons {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u : α} {v₁ v₂ v₃ : β} {l : L} (h : G₂.HasArc v₁ v₂ l) (q : G₂.DirWalk v₂ v₃)
     (hu : u ∈ G₁.vertexSet) :
     (DirWalk.cons h q).liftRight hu = .cons (h.boxProd_right hu) (q.liftRight hu) := rfl
+
 /-- Horizontal lifting preserves directed walk length. -/
 @[simp, grind =] theorem length_liftRight {G₁ : LabeledDigraph α L} {G₂ : LabeledDigraph β L}
     {u : α} {v₁ v₂ : β} (p : G₂.DirWalk v₁ v₂) (hu : u ∈ G₁.vertexSet) :

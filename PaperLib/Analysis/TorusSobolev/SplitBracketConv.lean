@@ -112,31 +112,43 @@ variable {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
 /-- **Split $\ell^1$-max frequency bracket** on `ι₁ ⊕ ι₂ → ℤ`. -/
 def torusSplitBracket (k : ι₁ ⊕ ι₂ → ℤ) : ℝ :=
   max 1 (max (∑ i : ι₁, |(k (Sum.inl i) : ℝ)|) (∑ j : ι₂, |(k (Sum.inr j) : ℝ)|))
+
 theorem torusSplitBracket_def :
     (torusSplitBracket : (ι₁ ⊕ ι₂ → ℤ) → ℝ) = fun k ↦ max 1
       (max (∑ i : ι₁, |(k (Sum.inl i) : ℝ)|) (∑ j : ι₂, |(k (Sum.inr j) : ℝ)|)) := by rfl
+
 @[simp, grind =] theorem torusSplitBracket_apply (k : ι₁ ⊕ ι₂ → ℤ) : torusSplitBracket k =
     max 1 (max (∑ i : ι₁, |(k (Sum.inl i) : ℝ)|) (∑ j : ι₂, |(k (Sum.inr j) : ℝ)|)) := by rfl
+
 theorem torusSplitBracket_zero : torusSplitBracket (0 : ι₁ ⊕ ι₂ → ℤ) = 1 := by simp
+
 theorem torusSplitBracket_neg (k : ι₁ ⊕ ι₂ → ℤ) :
     torusSplitBracket (-k) = torusSplitBracket k := by simp
+
 theorem one_le_torusSplitBracket (k : ι₁ ⊕ ι₂ → ℤ) : 1 ≤ torusSplitBracket k := le_max_left _ _
+
 theorem torusSplitBracket_pos (k : ι₁ ⊕ ι₂ → ℤ) : 0 < torusSplitBracket k :=
   zero_lt_one.trans_le (one_le_torusSplitBracket k)
+
 theorem torusSplitBracket_rpow_pos (s : ℝ) (k : ι₁ ⊕ ι₂ → ℤ) : 0 < torusSplitBracket k ^ s :=
   Real.rpow_pos_of_pos (torusSplitBracket_pos k) s
+
 theorem torusSplitBracket_rpow_nonneg (s : ℝ) (k : ι₁ ⊕ ι₂ → ℤ) :
     0 ≤ torusSplitBracket k ^ s :=
   (torusSplitBracket_rpow_pos s k).le
+
 theorem one_le_torusSplitBracket_rpow {s : ℝ} (hs : 0 ≤ s) (k : ι₁ ⊕ ι₂ → ℤ) :
     1 ≤ torusSplitBracket k ^ s := Real.one_le_rpow (one_le_torusSplitBracket k) hs
+
 theorem torusSplitBracket_rpow_le_rpow {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (k : ι₁ ⊕ ι₂ → ℤ) :
     torusSplitBracket k ^ s₁ ≤ torusSplitBracket k ^ s₂ :=
   Real.rpow_le_rpow_of_exponent_le (one_le_torusSplitBracket k) h
+
 theorem torusSplitBracket_rpow_add (s₁ s₂ : ℝ) (k : ι₁ ⊕ ι₂ → ℤ) :
     torusSplitBracket k ^ (s₁ + s₂) =
       torusSplitBracket k ^ s₁ * torusSplitBracket k ^ s₂ :=
   Real.rpow_add (torusSplitBracket_pos k) s₁ s₂
+
 theorem torusSplitBracket_rpow_neg (s : ℝ) (k : ι₁ ⊕ ι₂ → ℤ) :
     torusSplitBracket k ^ (-s) = (torusSplitBracket k ^ s)⁻¹ :=
   Real.rpow_neg (torusSplitBracket_pos k).le s
@@ -267,14 +279,18 @@ variable {κ : Type*} [AddCommGroup κ]
 
 /-- Discrete convolution `(a * b)(k) = ∑' m, a m * b (k - m)` on `κ → ℂ`. -/
 def seqConv (a b : κ → ℂ) (k : κ) : ℂ := ∑' m : κ, a m * b (k - m)
+
 theorem seqConv_def (a b : κ → ℂ) : seqConv a b = fun k ↦ ∑' m : κ, a m * b (k - m) := by rfl
+
 @[simp, grind =] theorem seqConv_apply (a b : κ → ℂ) (k : κ) :
     seqConv a b k = ∑' m : κ, a m * b (k - m) := by rfl
 
 /-- Nonnegative real discrete convolution `(a * b)(k) = ∑' m, a m * b (k - m)` on `κ → ℝ`. -/
 def nnSeqConv (a b : κ → ℝ) (k : κ) : ℝ := ∑' m : κ, a m * b (k - m)
+
 theorem nnSeqConv_def (a b : κ → ℝ) :
     nnSeqConv a b = fun k ↦ ∑' m : κ, a m * b (k - m) := by rfl
+
 @[simp, grind =] theorem nnSeqConv_apply (a b : κ → ℝ) (k : κ) :
     nnSeqConv a b k = ∑' m : κ, a m * b (k - m) := by rfl
 

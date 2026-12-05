@@ -125,21 +125,26 @@ lemma analyticLift_unique (S : Stonean.{u}) {f : P.measureFunctor.obj S ⟶ M}
 
 @[simp] lemma analyticLift_unit_comp (S : Stonean.{u}) (f : P.measureFunctor.obj S ⟶ M) :
     analyticLift P hM S (P.unit.app S ≫ f) = f := (analyticLift_unique P hM S rfl).symm
+
 /-- Morphisms `ℳ[S] ⟶ M` into a `P`-complete module agree if their unit restrictions agree. -/
 lemma analyticExt_of_unit_eq {S : Stonean.{u}} {f₁ f₂ : P.measureFunctor.obj S ⟶ M}
     (h : P.unit.app S ≫ f₁ = P.unit.app S ≫ f₂) : f₁ = f₂ := (hM S).1 h
+
 @[simp] lemma analyticLift_zero (S : Stonean.{u}) : analyticLift P hM S 0 = 0 :=
   (analyticLift_unique P hM S (by simp)).symm
+
 @[simp] lemma analyticLift_add (S : Stonean.{u})
     (g₁ g₂ : (Stonean.toCompHaus ⋙ compHausToCondensed ⋙ Condensed.free R).obj S ⟶ M) :
     analyticLift P hM S (g₁ + g₂) = analyticLift P hM S g₁ + analyticLift P hM S g₂ :=
   (analyticLift_unique P hM S (by
     rw [Preadditive.comp_add, unit_comp_analyticLift, unit_comp_analyticLift])).symm
+
 lemma analyticLift_comp_right {N : CondensedMod.{u} R} (hN : IsAnalyticComplete P N)
     (S : Stonean.{u})
     (g : (Stonean.toCompHaus ⋙ compHausToCondensed ⋙ Condensed.free R).obj S ⟶ M)
     (φ : M ⟶ N) : analyticLift P hN S (g ≫ φ) = analyticLift P hM S g ≫ φ :=
   (analyticLift_unique P hN S (by rw [← Category.assoc, unit_comp_analyticLift])).symm
+
 lemma analyticLift_comp_left {S T : Stonean.{u}} (φ : S ⟶ T)
     (g : (Stonean.toCompHaus ⋙ compHausToCondensed ⋙ Condensed.free R).obj T ⟶ M) :
     analyticLift P hM S
@@ -156,8 +161,10 @@ def analyticLiftEquiv (S : Stonean.{u}) :
       ((Condensed.free R).obj (compHausToCondensed.obj (Stonean.toCompHaus.obj S)) ⟶ M) where
   toFun f := P.unit.app S ≫ f; invFun g := analyticLift P hM S g
   left_inv f := analyticLift_unit_comp P hM S f; right_inv g := unit_comp_analyticLift P hM S g
+
 @[simp] lemma analyticLiftEquiv_apply (S : Stonean.{u}) (f : P.measureFunctor.obj S ⟶ M) :
     analyticLiftEquiv P hM S f = P.unit.app S ≫ f := by rfl
+
 @[simp] lemma analyticLiftEquiv_symm_apply (S : Stonean.{u})
     (g : (Condensed.free R).obj (compHausToCondensed.obj (Stonean.toCompHaus.obj S)) ⟶ M) :
     (analyticLiftEquiv P hM S).symm g = analyticLift P hM S g := by rfl
@@ -169,8 +176,10 @@ def analyticLiftAddEquiv (S : Stonean.{u}) :
   toEquiv := analyticLiftEquiv P hM S
   map_add' _ _ := by
     change P.unit.app S ≫ (_ + _) = P.unit.app S ≫ _ + P.unit.app S ≫ _; rw [Preadditive.comp_add]
+
 @[simp] lemma analyticLiftAddEquiv_apply (S : Stonean.{u}) (f : P.measureFunctor.obj S ⟶ M) :
     analyticLiftAddEquiv P hM S f = P.unit.app S ≫ f := by rfl
+
 @[simp] lemma analyticLiftAddEquiv_symm_apply (S : Stonean.{u})
     (g : (Condensed.free R).obj (compHausToCondensed.obj (Stonean.toCompHaus.obj S)) ⟶ M) :
     (analyticLiftAddEquiv P hM S).symm g = analyticLift P hM S g := by rfl
@@ -179,12 +188,15 @@ def analyticLiftAddEquiv (S : Stonean.{u}) :
 def analyticSectionEquiv (S : Stonean.{u}) :
     (P.measureFunctor.obj S ⟶ M) ≃ M.obj.obj ⟨S.compHaus⟩ :=
   (analyticLiftEquiv P hM S).trans (freeCondensedModAdjunctionHomEquiv R S.compHaus M)
+
 @[simp] lemma analyticSectionEquiv_apply (S : Stonean.{u}) (f : P.measureFunctor.obj S ⟶ M) :
     analyticSectionEquiv P hM S f =
       freeCondensedModAdjunctionHomEquiv R S.compHaus M (P.unit.app S ≫ f) := by rfl
+
 @[simp] lemma analyticSectionEquiv_symm_apply (S : Stonean.{u}) (x : M.obj.obj ⟨S.compHaus⟩) :
     (analyticSectionEquiv P hM S).symm x =
       analyticLift P hM S ((freeCondensedModAdjunctionHomEquiv R S.compHaus M).symm x) := by rfl
+
 lemma analyticSectionEquiv_comp_right {N : CondensedMod.{u} R} (hN : IsAnalyticComplete P N)
     (S : Stonean.{u}) (f : P.measureFunctor.obj S ⟶ M) (φ : M ⟶ N) :
     analyticSectionEquiv P hN S (f ≫ φ) =
@@ -192,9 +204,11 @@ lemma analyticSectionEquiv_comp_right {N : CondensedMod.{u} R} (hN : IsAnalyticC
   change freeCondensedModAdjunctionHomEquiv R S.compHaus N (P.unit.app S ≫ f ≫ φ) = _
   rw [← Category.assoc]
   exact freeCondensedModAdjunctionHomEquiv_comp_right R S.compHaus (P.unit.app S ≫ f) φ
+
 lemma analyticSectionEquiv_zero (S : Stonean.{u}) : analyticSectionEquiv P hM S 0 = 0 := by
   change freeCondensedModAdjunctionHomEquiv R S.compHaus M (P.unit.app S ≫ 0) = 0
   rw [comp_zero]; exact freeCondensedModAdjunctionHomEquiv_zero R S.compHaus M
+
 lemma analyticSectionEquiv_add (S : Stonean.{u}) (f g : P.measureFunctor.obj S ⟶ M) :
     analyticSectionEquiv P hM S (f + g) =
       analyticSectionEquiv P hM S f + analyticSectionEquiv P hM S g := by
@@ -205,6 +219,7 @@ end AnalyticLiftAPI
 /-- The full subcategory of `P`-complete condensed `R`-modules. -/
 abbrev AnalyticCompleteSubcat (P : PreAnalyticRingPkg R) :=
   ObjectProperty.FullSubcategory (IsAnalyticComplete P)
+
 /-- The canonical inclusion of `P`-complete modules into `CondensedMod.{u} R`. -/
 abbrev analyticCompleteIncl (P : PreAnalyticRingPkg R) :
     AnalyticCompleteSubcat P ⥤ CondensedMod.{u} R := ObjectProperty.ι (IsAnalyticComplete P)
@@ -233,10 +248,12 @@ theorem isAnalyticComplete_of_iso {A B : CondensedMod.{u} R} (e : A ≅ B)
    fun g ↦ by
     obtain ⟨f, hf⟩ := (hA S).2 (g ≫ e.inv); refine ⟨f ≫ e.hom, ?_⟩
     dsimp only at hf ⊢; rw [← Category.assoc, hf, Category.assoc, e.inv_hom_id, Category.comp_id]⟩
+
 /-- `P`-completeness is preserved and reflected by isomorphisms. -/
 theorem isAnalyticComplete_iff_of_iso {A B : CondensedMod.{u} R} (e : A ≅ B) :
     IsAnalyticComplete P A ↔ IsAnalyticComplete P B :=
   ⟨isAnalyticComplete_of_iso P e, isAnalyticComplete_of_iso P e.symm⟩
+
 /-- Retracts of `P`-complete condensed `R`-modules are `P`-complete. -/
 theorem isAnalyticComplete_retract {A B : CondensedMod.{u} R} (r : Retract B A)
     (hA : IsAnalyticComplete P A) : IsAnalyticComplete P B := fun S ↦
@@ -250,6 +267,7 @@ theorem isAnalyticComplete_retract {A B : CondensedMod.{u} R} (r : Retract B A)
 /-- Every zero object in `CondensedMod.{u} R` is `P`-complete. -/
 theorem isAnalyticComplete_of_isZero {A : CondensedMod.{u} R} (hA : IsZero A) :
     IsAnalyticComplete P A := fun _ ↦ ⟨fun _ _ _ ↦ hA.eq_of_tgt _ _, fun g ↦ ⟨0, hA.eq_of_tgt _ g⟩⟩
+
 /-- The canonical zero object `0 : CondensedMod.{u} R` is `P`-complete. -/
 theorem isAnalyticComplete_zero : IsAnalyticComplete P (0 : CondensedMod.{u} R) :=
   isAnalyticComplete_of_isZero P (Limits.isZero_zero _)
@@ -276,30 +294,36 @@ theorem isAnalyticComplete_of_isLimit {J : Type w} [Category.{v} J]
 theorem isAnalyticComplete_limit {J : Type w} [Category.{v} J] (F : J ⥤ CondensedMod.{u} R)
     [HasLimit F] (hF : ∀ j : J, IsAnalyticComplete P (F.obj j)) : IsAnalyticComplete P (limit F) :=
   isAnalyticComplete_of_isLimit P (limit.isLimit F) hF
+
 /-- Arbitrary products of `P`-complete condensed `R`-modules are `P`-complete. -/
 theorem isAnalyticComplete_prod {ι : Type w} (f : ι → CondensedMod.{u} R) [HasProduct f]
     (hf : ∀ i : ι, IsAnalyticComplete P (f i)) : IsAnalyticComplete P (∏ᶜ f) :=
   isAnalyticComplete_of_isLimit P (limit.isLimit (Discrete.functor f)) fun j ↦ hf j.as
+
 /-- Binary products of `P`-complete condensed `R`-modules are `P`-complete. -/
 theorem isAnalyticComplete_binProd {A B : CondensedMod.{u} R} (hA : IsAnalyticComplete P A)
     (hB : IsAnalyticComplete P B) : IsAnalyticComplete P (A ⨯ B) :=
   isAnalyticComplete_of_isLimit P (limit.isLimit (pair A B)) fun ⟨p⟩ ↦ by cases p <;> assumption
+
 /-- Binary biproducts of `P`-complete condensed `R`-modules are `P`-complete. -/
 theorem isAnalyticComplete_biprod {A B : CondensedMod.{u} R} (hA : IsAnalyticComplete P A)
     (hB : IsAnalyticComplete P B) : IsAnalyticComplete P (A ⊞ B) :=
   isAnalyticComplete_of_iso P (biprod.isoProd A B).symm (isAnalyticComplete_binProd P hA hB)
+
 /-- Kernels of morphisms between `P`-complete condensed `R`-modules are `P`-complete. -/
 theorem isAnalyticComplete_kernel {A B : CondensedMod.{u} R} (f : A ⟶ B)
     (hA : IsAnalyticComplete P A)
     (hB : IsAnalyticComplete P B) : IsAnalyticComplete P (kernel f) :=
   isAnalyticComplete_of_isLimit P (limit.isLimit (parallelPair f 0)) fun j ↦ by
     cases j <;> assumption
+
 /-- Equalizers of parallel morphisms between `P`-complete modules are `P`-complete. -/
 theorem isAnalyticComplete_equalizer {A B : CondensedMod.{u} R} (f g : A ⟶ B)
     (hA : IsAnalyticComplete P A) (hB : IsAnalyticComplete P B) :
     IsAnalyticComplete P (equalizer f g) :=
   isAnalyticComplete_of_isLimit P (limit.isLimit (parallelPair f g)) fun j ↦ by
     cases j <;> assumption
+
 /-- Pullbacks of `P`-complete modules over a `P`-complete base are `P`-complete. -/
 theorem isAnalyticComplete_pullback {A B C : CondensedMod.{u} R} (f : A ⟶ C) (g : B ⟶ C)
     (hA : IsAnalyticComplete P A) (hB : IsAnalyticComplete P B) (hC : IsAnalyticComplete P C) :
@@ -401,8 +425,10 @@ section FreePresentation
 variable (R : Type (u + 1)) [CommRing R]
 private abbrev freeCover (M : CondensedMod.{u} R) : CondensedMod.{u} R :=
   ∐ fun i : PresIdx M ↦ (freeSt R).obj i.1
+
 private abbrev counitCover (M : CondensedMod.{u} R) : freeCover R M ⟶ M :=
   Sigma.desc fun i ↦ (freeCondensedModAdjunctionHomEquiv R i.1.compHaus M).symm i.2
+
 private lemma epi_counitCover (M : CondensedMod.{u} R) : Epi (counitCover R M) := by
   rw [CondensedMod.epi_iff_surjective_on_stonean]; intro S x; let i : PresIdx M := ⟨S, x⟩
   let ιi : (freeSt R).obj S ⟶ freeCover R M := Sigma.ι (fun j : PresIdx M ↦ (freeSt R).obj j.1) i
@@ -418,11 +444,14 @@ private lemma epi_counitCover (M : CondensedMod.{u} R) : Epi (counitCover R M) :
     ((freeCondensedModAdjunctionHomEquiv R S.compHaus M).symm x)
   dsimp only [idm] at hr; rw [Category.id_comp, Equiv.apply_symm_apply] at hr
   rw [h1, hcomp]; exact hr.symm
+
 private abbrev presentationRel (M : CondensedMod.{u} R) :
     freeCover R (kernel (counitCover R M)) ⟶ freeCover R M :=
   counitCover R (kernel (counitCover R M)) ≫ kernel.ι (counitCover R M)
+
 private lemma presentationRel_comp_counit (M : CondensedMod.{u} R) :
     presentationRel R M ≫ counitCover R M = 0 := by simp [presentationRel]
+
 private def presentationIsColimit (M : CondensedMod.{u} R) :
     IsColimit (CokernelCofork.ofπ (counitCover R M) (presentationRel_comp_counit R M)) := by
   have := epi_counitCover R M; have := epi_counitCover R (kernel (counitCover R M))
@@ -443,20 +472,25 @@ end FreePresentation
 variable {R : Type (u + 1)} [CommRing R] (A : AnalyticRingPkg R)
 private abbrev measureCover (M : CondensedMod.{u} R) : CondensedMod.{u} R :=
   ∐ fun i : PresIdx M ↦ A.measureFunctor.obj i.1
+
 private lemma isAnalyticComplete_measureCover (M : CondensedMod.{u} R) :
     IsAnalyticComplete A.toPreAnalyticRingPkg (measureCover A M) :=
   A.hasCompleteCoproducts (PresIdx M) _ fun i ↦ A.complete_measure i.1
+
 private abbrev unitCover (M : CondensedMod.{u} R) : freeCover R M ⟶ measureCover A M :=
   Sigma.desc fun i ↦ A.unit.app i.1 ≫ Sigma.ι (fun j : PresIdx M ↦ A.measureFunctor.obj j.1) i
+
 private lemma unitCover_ι (M : CondensedMod.{u} R) (i : PresIdx M) :
     Sigma.ι (fun j : PresIdx M ↦ (freeSt R).obj j.1) i ≫ unitCover A M =
       A.unit.app i.1 ≫ Sigma.ι (fun j : PresIdx M ↦ A.measureFunctor.obj j.1) i :=
   Sigma.ι_comp_desc _ i
+
 private abbrev measureRel (M : CondensedMod.{u} R) :
     measureCover A (kernel (counitCover R M)) ⟶ measureCover A M :=
   Sigma.desc fun j ↦ analyticLift A.toPreAnalyticRingPkg (isAnalyticComplete_measureCover A M) j.1
     (Sigma.ι (fun k : PresIdx (kernel (counitCover R M)) ↦ (freeSt R).obj k.1) j ≫
       presentationRel R M ≫ unitCover A M)
+
 private lemma unitCover_comp_measureRel (M : CondensedMod.{u} R) :
     unitCover A (kernel (counitCover R M)) ≫ measureRel A M =
       presentationRel R M ≫ unitCover A M := by
@@ -467,6 +501,7 @@ private lemma unitCover_comp_measureRel (M : CondensedMod.{u} R) :
 
 /-- The `A`-analytic completion `M ⊗_R (R, ℳ)` constructed as the cokernel of `ℳ₁(M) ⟶ ℳ₀(M)`. -/
 def analyticCompletionObj (M : CondensedMod.{u} R) : CondensedMod.{u} R := cokernel (measureRel A M)
+
 /-- The analytic completion `analyticCompletionObj A M` is always `A`-complete. -/
 theorem isAnalyticComplete_analyticCompletionObj (M : CondensedMod.{u} R) :
     IsAnalyticComplete A.toPreAnalyticRingPkg (analyticCompletionObj A M) :=
@@ -483,10 +518,12 @@ def analyticCompletionUnit (M : CondensedMod.{u} R) : M ⟶ analyticCompletionOb
 private lemma counitCover_comp_analyticCompletionUnit (M : CondensedMod.{u} R) :
     counitCover R M ≫ analyticCompletionUnit A M = unitCover A M ≫ cokernel.π (measureRel A M) :=
   (presentationIsColimit R M).fac _ WalkingParallelPair.one
+
 private def measureDesc (M : CondensedMod.{u} R) {N : CondensedMod.{u} R}
     (hN : IsAnalyticComplete A.toPreAnalyticRingPkg N) (g : M ⟶ N) : measureCover A M ⟶ N :=
   Sigma.desc fun i ↦ analyticLift A.toPreAnalyticRingPkg hN i.1
     (Sigma.ι (fun j : PresIdx M ↦ (freeSt R).obj j.1) i ≫ counitCover R M ≫ g)
+
 private lemma unitCover_comp_measureDesc (M : CondensedMod.{u} R) {N : CondensedMod.{u} R}
     (hN : IsAnalyticComplete A.toPreAnalyticRingPkg N) (g : M ⟶ N) :
     unitCover A M ≫ measureDesc A M hN g = counitCover R M ≫ g := by
@@ -590,6 +627,7 @@ theorem isIso_analyticCompletionUnit_of_isAnalyticComplete {M : CondensedMod.{u}
   ⟨analyticCompletionDesc A M hM (𝟙 M), analyticCompletionUnit_comp_desc A M hM (𝟙 M),
     analyticCompletionExt_of_unit_eq A M (isAnalyticComplete_analyticCompletionObj A M) (by
       rw [← Category.assoc, analyticCompletionUnit_comp_desc, Category.id_comp, Category.comp_id])⟩
+
 /-- The completion unit `analyticCompletionUnit A M` is an isomorphism iff `M` is `A`-complete. -/
 theorem isIso_analyticCompletionUnit_iff_isAnalyticComplete (M : CondensedMod.{u} R) :
     IsIso (analyticCompletionUnit A M) ↔ IsAnalyticComplete A.toPreAnalyticRingPkg M :=
@@ -604,8 +642,10 @@ reflective in `CondensedMod.{u} R`, with explicit reflector `analyticCompletionF
 def analyticCompleteReflectiveLocalization :
     Reflective (analyticCompleteIncl A.toPreAnalyticRingPkg) where
   L := analyticCompletionFunctor A; adj := analyticCompletionAdjunction A
+
 lemma analyticCompleteReflectiveLocalization_L :
     (analyticCompleteReflectiveLocalization A).L = analyticCompletionFunctor A := rfl
+
 lemma analyticCompleteReflectiveLocalization_adj :
     (analyticCompleteReflectiveLocalization A).adj = analyticCompletionAdjunction A := rfl
 
@@ -886,30 +926,37 @@ def solidPreAnalyticRing : PreAnalyticRingPkg R where
   unit := { app := fun S ↦ (Condensed.profiniteSolidification R).app (Stonean.toProfinite.obj S)
             naturality := fun {_ _} f ↦
               (Condensed.profiniteSolidification R).naturality (Stonean.toProfinite.map f) }
+
 /-- The solid pre-analytic ring `(ℤ, ℤ_■)` on `CondensedAb.{u}`. -/
 abbrev solidIntPreAnalyticRing : PreAnalyticRingPkg (ULift.{u + 1} ℤ) :=
   solidPreAnalyticRing (ULift.{u + 1} ℤ)
+
 /-- Every solid condensed `R`-module is `solidPreAnalyticRing R`-complete. -/
 theorem isAnalyticComplete_solid_of_isSolid {M : CondensedMod.{u} R} (hM : CondensedMod.IsSolid R M)
     :
     IsAnalyticComplete (solidPreAnalyticRing R) M := fun S ↦
   (isSolid_iff_bijective M).mp hM (Stonean.toProfinite.obj S)
+
 /-- Discrete condensed `ℤ` is `solidIntPreAnalyticRing`-complete. -/
 theorem isAnalyticComplete_solidInt_discreteInt :
     IsAnalyticComplete solidIntPreAnalyticRing.{u} discreteInt.{u} :=
   isAnalyticComplete_solid_of_isSolid (ULift.{u + 1} ℤ) isSolid_discreteInt
+
 /-- The condensed `p`-adic integers `ℤ_p` are `solidIntPreAnalyticRing`-complete. -/
 theorem isAnalyticComplete_solidInt_pAdicCondensedInt (p : ℕ) :
     IsAnalyticComplete solidIntPreAnalyticRing.{u} (pAdicCondensedInt.{u} p) :=
   isAnalyticComplete_solid_of_isSolid (ULift.{u + 1} ℤ) (isSolid_pAdicCondensedInt p)
+
 /-- The countable product `∏_ℕ ℤ` is `solidIntPreAnalyticRing`-complete. -/
 theorem isAnalyticComplete_solidInt_prodNatDiscreteInt :
     IsAnalyticComplete solidIntPreAnalyticRing.{u} prodNatDiscreteInt.{u} :=
   isAnalyticComplete_solid_of_isSolid (ULift.{u + 1} ℤ) isSolid_prodNatDiscreteInt
+
 /-- Every solidified free module `R[S]^■` is `solidPreAnalyticRing R`-complete. -/
 theorem isAnalyticComplete_solid_profiniteSolid (S : Stonean.{u}) :
     IsAnalyticComplete (solidPreAnalyticRing R) ((solidPreAnalyticRing R).measureFunctor.obj S) :=
   isAnalyticComplete_solid_of_isSolid R (isSolid_profiniteSolid R (Stonean.toProfinite.obj S))
+
 /-- On any finite set `S : FintypeCat.{u}`, solidification is an isomorphism. -/
 theorem isIso_solidification_fintype (S : FintypeCat.{u}) :
     IsIso ((Condensed.profiniteSolidification R).app (FintypeCat.toProfinite.obj S)) := by
@@ -920,6 +967,7 @@ theorem isIso_solidification_fintype (S : FintypeCat.{u}) :
   refine ⟨⟨(Condensed.profiniteSolidCounit R).app S, hfac, ?_⟩⟩
   apply solidExt_of_solidification_eq; rw [← Category.assoc, hfac]
   dsimp only [finFree, profiniteFree]; exact (Category.id_comp _).trans (Category.comp_id _).symm
+
 /-- Agreement on finite sets: the solid pre-analytic unit is an iso on `Stonean.of PUnit`. -/
 theorem isIso_solidUnit_pUnit :
     IsIso (solidIntPreAnalyticRing.{u}.unit.app (Stonean.of PUnit.{u + 1})) := by
@@ -954,7 +1002,9 @@ private lemma ultrafilter_extremallyDisconnected (α : Type*) :
     exact ultrafilter_isOpen_basic s
 
 private abbrev ptCompHaus0 : CompHaus.{0} := CompHaus.of PUnit.{1}
+
 private abbrev ptFiberFunctor : CompHaus.{0} ⥤ Type 0 := coyoneda.obj (op ptCompHaus0)
+
 private def ptElementsInitial : IsInitial (ptFiberFunctor.elementsMk ptCompHaus0 (𝟙 ptCompHaus0)) :=
   IsInitial.ofUniqueHom (fun Y ↦ ⟨Y.2, Category.id_comp Y.2⟩)
     fun _ f ↦ Functor.Elements.Hom.ext ((Category.id_comp f.hom).symm.trans f.map_val)
@@ -1005,11 +1055,14 @@ private lemma presheafFiber_toPresheafFiber_isIso
 
 private def lcVal {T : CompHaus.{0}} (x : (discreteRingMod (ULift.{1} ℤ)).obj.obj ⟨T⟩) (t : T) :
     ℤ := (x : LocallyConstant T (ModuleCat.of.{1} (ULift.{1} ℤ) (ULift.{1} ℤ))).toFun t |>.down
+
 private def lcValHom (T : CompHaus.{0}) (t : T) :
     (discreteRingMod (ULift.{1} ℤ)).obj.obj ⟨T⟩ →+ ℤ where
   toFun x := lcVal x t; map_zero' := rfl; map_add' _ _ := rfl
+
 private lemma lcVal_ext {T : CompHaus.{0}} {x y : (discreteRingMod (ULift.{1} ℤ)).obj.obj ⟨T⟩}
     (h : ∀ t : T, lcVal x t = lcVal y t) : x = y := LocallyConstant.ext fun t ↦ ULift.ext (h t)
+
 private lemma lcValHom_zsmul (T : CompHaus.{0}) (t : T) (k : ℤ)
     (x : (discreteRingMod (ULift.{1} ℤ)).obj.obj ⟨T⟩) :
     lcValHom T t (k • x) = k * lcValHom T t x := map_zsmul (lcValHom T t) k x

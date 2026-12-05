@@ -461,6 +461,7 @@ formal Chern classes $c : \mathrm{Fin}\,n \to A$ via `(MvPolynomial.esymmAlgEqui
 noncomputable def borelHirzebruchEval {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     {n : ℕ} (c : Fin n → A) : MvPolynomial.symmetricSubalgebra (Fin n) R →ₐ[R] A :=
   (MvPolynomial.aeval c).comp (MvPolynomial.esymmAlgEquiv (Fin n) R (Fintype.card_fin n)).symm
+
 /-- Definitional unfolding of `borelHirzebruchEval`. -/
 lemma borelHirzebruchEval_def {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     {n : ℕ} (c : Fin n → A) :

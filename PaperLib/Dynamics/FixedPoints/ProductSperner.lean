@@ -230,6 +230,7 @@ section SimplexDeterminantBlockFactorization
 
 private lemma finAppend_comp_castAdd {α : Type*} {d₁ d₂ : ℕ} (u : Fin d₁ → α) (w : Fin d₂ → α) :
     Fin.append u w ∘ Fin.castAdd d₂ = u := by ext; simp
+
 private lemma finAppend_comp_natAdd {α : Type*} {d₁ d₂ : ℕ} (u : Fin d₁ → α) (w : Fin d₂ → α) :
     Fin.append u w ∘ Fin.natAdd d₁ = w := by ext; simp
 
@@ -784,6 +785,7 @@ private lemma cubeIndex_finCongr {d₁ d₂ : ℕ} (h : d₁ = d₂)
     (s : (Fin d₂ → ℤ) → (Fin d₂ → ℤ)) (m : Fin d₂ → ℤ) :
     cubeIndex (fun v ↦ s (v ∘ (finCongr h).symm) ∘ finCongr h) (m ∘ finCongr h) = cubeIndex s m :=
   by subst h; rfl
+
 private lemma spernerVec_finCongr {d₁ d₂ : ℕ} (h : d₁ = d₂) (y : Fin d₂ → ℝ) :
     spernerVec (y ∘ finCongr h) = spernerVec y ∘ finCongr h := by subst h; rfl
 

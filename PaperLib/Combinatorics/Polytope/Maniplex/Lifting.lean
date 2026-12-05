@@ -58,6 +58,7 @@ variable {n : ℕ}
 instance instMulActionSubgroupOpV (X : EdgeColoredGraph.{u, v} n) (A : Subgroup (ColorAut X)) :
     MulAction Aᵐᵒᵖ X.V where
   smul φ v := φ.unop.1.actV v; one_smul _ := rfl; mul_smul _ _ _ := rfl
+
 @[simp, grind =] theorem subgroup_op_smul_eq_actV {X : EdgeColoredGraph.{u, v} n}
     {A : Subgroup (ColorAut X)} (φ : A) (v : X.V) : (MulOpposite.op φ) • v = φ.1.actV v := rfl
 
@@ -73,6 +74,7 @@ instance instMulActionSubgroupOpV (X : EdgeColoredGraph.{u, v} n) (A : Subgroup 
           rw [ColorAut.actV_adj]; exact congrArg (fun x ↦ X.adj x i) hφ) q)
     fun q i ↦ by
       induction q using Quotient.ind with | _ v => exact Quotient.sound ⟨1, (X.adj_adj v i).symm⟩
+
 @[simp, grind =] theorem quotientPremaniplex_adj (X : EdgeColoredGraph.{u, v} n)
     (A : Subgroup (ColorAut X)) (v : X.V) (i : Fin n) :
     (quotientPremaniplex X A).adj (⟦v⟧ : (quotientPremaniplex X A).V) i = ⟦X.adj v i⟧ :=
@@ -83,14 +85,18 @@ instance instMulActionSubgroupOpV (X : EdgeColoredGraph.{u, v} n) (A : Subgroup 
     (A : Subgroup (ColorAut X)) : ColorHom X (quotientPremaniplex X A) :=
   ColorHom.ofMapV (fun v ↦ (⟦v⟧ : (quotientPremaniplex X A).V))
     fun v i ↦ (quotientPremaniplex_adj X A v i).symm
+
 @[simp, grind =] theorem quotientProj_mapV (X : EdgeColoredGraph.{u, v} n)
     (A : Subgroup (ColorAut X)) (v : X.V) :
     (quotientProj X A).mapV v = (⟦v⟧ : (quotientPremaniplex X A).V) := rfl
+
 theorem isCovering_quotientProj (X : EdgeColoredGraph.{u, v} n) (A : Subgroup (ColorAut X)) :
     (quotientProj X A).IsCovering := Quotient.exists_rep
+
 instance isPremaniplex_quotientPremaniplex (X : EdgeColoredGraph.{u, v} n) [IsPremaniplex X]
     (A : Subgroup (ColorAut X)) : IsPremaniplex (quotientPremaniplex X A) :=
   (isCovering_quotientProj X A).isPremaniplex_target
+
 theorem connected_quotientPremaniplex {X : EdgeColoredGraph.{u, v} n}
     (hconn : X.toDartGraph.Connected) (A : Subgroup (ColorAut X)) :
     (quotientPremaniplex X A).toDartGraph.Connected :=
@@ -107,14 +113,17 @@ theorem connected_quotientPremaniplex {X : EdgeColoredGraph.{u, v} n}
       rw [← hφ, hf φ.unop.1 φ.unop.2 v])
     fun q i ↦ by
       induction q using Quotient.ind with | _ v => rw [quotientPremaniplex_adj]; exact f.map_adj v i
+
 @[simp, grind =] theorem quotientPremaniplexLift_comp {X : EdgeColoredGraph.{u, v} n}
     {Y : EdgeColoredGraph.{w, x} n} {A : Subgroup (ColorAut X)} (f : ColorHom X Y)
     (hf : ∀ φ ∈ A, ∀ v : X.V, f.mapV (φ.actV v) = f.mapV v) :
     (quotientPremaniplexLift f hf).comp (quotientProj X A) = f := ColorHom.ext_mapV fun _ ↦ rfl
+
 @[simp, grind =] theorem quotientPremaniplexLift_mapV {X : EdgeColoredGraph.{u, v} n}
     {Y : EdgeColoredGraph.{w, x} n} {A : Subgroup (ColorAut X)} (f : ColorHom X Y)
     (hf : ∀ φ ∈ A, ∀ v : X.V, f.mapV (φ.actV v) = f.mapV v) (v : X.V) :
     (quotientPremaniplexLift f hf).mapV (⟦v⟧ : (quotientPremaniplex X A).V) = f.mapV v := rfl
+
 theorem quotientPremaniplexLift_unique {X : EdgeColoredGraph.{u, v} n}
     {Y : EdgeColoredGraph.{w, x} n} {A : Subgroup (ColorAut X)} (f : ColorHom X Y)
     (hf : ∀ φ ∈ A, ∀ v : X.V, f.mapV (φ.actV v) = f.mapV v)
@@ -125,13 +134,17 @@ theorem quotientPremaniplexLift_unique {X : EdgeColoredGraph.{u, v} n}
 /-- The symmetry type graph of `X`, defined as the quotient `X / ⊤` by `ColorAut X`. -/
 @[expose] noncomputable def symmetryTypeGraph (X : EdgeColoredGraph.{u, v} n) :
     EdgeColoredGraph.{u, u} n := quotientPremaniplex X ⊤
+
 theorem symmetryTypeGraph_def (X : EdgeColoredGraph.{u, v} n) :
     symmetryTypeGraph X = quotientPremaniplex X ⊤ := rfl
+
 instance isPremaniplex_symmetryTypeGraph (X : EdgeColoredGraph.{u, v} n) [IsPremaniplex X] :
     IsPremaniplex (symmetryTypeGraph X) := isPremaniplex_quotientPremaniplex X ⊤
+
 theorem connected_symmetryTypeGraph {X : EdgeColoredGraph.{u, v} n}
     (hconn : X.toDartGraph.Connected) : (symmetryTypeGraph X).toDartGraph.Connected :=
   connected_quotientPremaniplex hconn ⊤
+
 /-- Canonical bijection between vertices of `symmetryTypeGraph X` and flag orbits of
 `ColorAut X`. -/
 @[expose] def symmetryTypeGraphVertexEquiv (X : EdgeColoredGraph.{u, v} n) :
@@ -142,11 +155,13 @@ theorem connected_symmetryTypeGraph {X : EdgeColoredGraph.{u, v} n}
     Quotient.sound ⟨MulOpposite.op ⟨φ.unop, Subgroup.mem_top _⟩, hφ⟩
   left_inv q := by induction q using Quotient.ind with | _ v => rfl
   right_inv q := by induction q using Quotient.ind with | _ v => rfl
+
 theorem IsRegularGraph.subsingleton_symmetryTypeGraph {X : EdgeColoredGraph.{u, v} n}
     (hreg : IsRegularGraph X) : Subsingleton (symmetryTypeGraph X).V := by
   have hpre : MulAction.IsPretransitive (ColorAut X)ᵐᵒᵖ X.V := hreg.2
   have hsub := (MulAction.pretransitive_iff_subsingleton_quotient (ColorAut X)ᵐᵒᵖ X.V).mp hpre
   exact (symmetryTypeGraphVertexEquiv X).subsingleton
+
 theorem IsRegularGraph.unique_symmetryTypeGraph {X : EdgeColoredGraph.{u, v} n}
     (hreg : IsRegularGraph X) : Nonempty (Unique (symmetryTypeGraph X).V) := by
   have hsub : Subsingleton (symmetryTypeGraph X).V := hreg.subsingleton_symmetryTypeGraph
@@ -164,6 +179,7 @@ theorem ColorHom.projectsTo_of_exists {M : EdgeColoredGraph.{u, v} n}
     (hΦ : ∃ Φ : M.V, p.mapV (τ'.actV Φ) = τ.actV (p.mapV Φ)) :
     p.comp τ'.toColorHom = τ.toColorHom.comp p := by
   obtain ⟨Φ, hΦ⟩ := hΦ; exact ColorHom.eq_of_apply_eq hM (v₀ := Φ) hΦ
+
 theorem ColorHom.IsCovering.projectsTo_unique {M : EdgeColoredGraph.{u, v} n}
     {X : EdgeColoredGraph.{w, x} n} {p : ColorHom M X} (hp : p.IsCovering) (τ' : ColorAut M)
     {τ₁ τ₂ : ColorAut X} (h₁ : p.comp τ'.toColorHom = τ₁.toColorHom.comp p)
@@ -179,10 +195,12 @@ variable {X : EdgeColoredGraph.{u, v} n} {G : Type w} [Group G]
 @[expose] def projectsTo {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (φ : ColorAut (X.derivedEdgeColored ξ hξ)) (τ : ColorAut X) : Prop :=
   (X.derivedColorProj ξ hξ).comp φ.toColorHom = τ.toColorHom.comp (X.derivedColorProj ξ hξ)
+
 theorem projectsTo_def {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (φ : ColorAut (X.derivedEdgeColored ξ hξ)) (τ : ColorAut X) :
     φ.projectsTo hξ τ = ((X.derivedColorProj ξ hξ).comp φ.toColorHom =
       τ.toColorHom.comp (X.derivedColorProj ξ hξ)) := rfl
+
 theorem projectsTo_iff_dart {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (φ : ColorAut (X.derivedEdgeColored ξ hξ)) (τ : ColorAut X) :
     φ.projectsTo hξ τ ↔ X.toDartGraph.projectsTo hξ (toDartAutHom _ φ) (toDartAutHom X τ) := by
@@ -195,6 +213,7 @@ theorem projectsTo_iff_dart {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage 
     · let dg : (X.derivedEdgeColored ξ hξ).D := (d, g)
       exact congrArg (fun f : ColorHom (X.derivedEdgeColored ξ hξ) X ↦ f.mapD dg) h
   · intro h; exact ColorHom.ext_mapV fun ⟨v, g⟩ ↦ h.1 v g
+
 @[grind =] theorem projectsTo_iff {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (φ : ColorAut (X.derivedEdgeColored ξ hξ)) (τ : ColorAut X) :
     φ.projectsTo hξ τ ↔ ∀ (v : X.V) (g : G),
@@ -202,15 +221,18 @@ theorem projectsTo_iff_dart {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage 
   refine ⟨fun h v g ↦ ?_, fun h ↦ ColorHom.ext_mapV fun ⟨v, g⟩ ↦ h v g⟩
   let vg : (X.derivedEdgeColored ξ hξ).V := (v, g)
   exact congrArg (fun f : ColorHom (X.derivedEdgeColored ξ hξ) X ↦ f.mapV vg) h
+
 theorem projectsTo_one {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ) :
     projectsTo hξ (1 : ColorAut (X.derivedEdgeColored ξ hξ)) 1 := by
   rw [projectsTo_iff]; exact fun _ _ ↦ rfl
+
 theorem projectsTo.mul {ξ : X.D → G} {hξ : X.toDartGraph.IsDartVoltage ξ}
     {φ₁ φ₂ : ColorAut (X.derivedEdgeColored ξ hξ)} {τ₁ τ₂ : ColorAut X}
     (h₁ : φ₁.projectsTo hξ τ₁) (h₂ : φ₂.projectsTo hξ τ₂) :
     (φ₁ * φ₂).projectsTo hξ (τ₁ * τ₂) := by
   rw [projectsTo] at h₁ h₂ ⊢; rw [toColorHom_mul, toColorHom_mul, ← ColorHom.comp_assoc, h₂,
     ColorHom.comp_assoc, h₁, ← ColorHom.comp_assoc]
+
 theorem projectsTo.inv {ξ : X.D → G} {hξ : X.toDartGraph.IsDartVoltage ξ}
     {φ : ColorAut (X.derivedEdgeColored ξ hξ)} {τ : ColorAut X} (h : φ.projectsTo hξ τ) :
     φ⁻¹.projectsTo hξ τ⁻¹ := by
@@ -218,10 +240,12 @@ theorem projectsTo.inv {ξ : X.D → G} {hξ : X.toDartGraph.IsDartVoltage ξ}
   have hv := h (φ⁻¹.actV x).1 (φ⁻¹.actV x).2
   change (φ.actV (φ⁻¹.actV x)).1 = τ.actV (φ⁻¹.actV x).1 at hv
   rw [actV_inv_cancel] at hv; exact (actV_cancel_inv τ _).symm.trans (congrArg τ⁻¹.actV hv.symm)
+
 theorem projectsTo_unique_proj {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     {φ : ColorAut (X.derivedEdgeColored ξ hξ)} {τ₁ τ₂ : ColorAut X}
     (h₁ : φ.projectsTo hξ τ₁) (h₂ : φ.projectsTo hξ τ₂) : τ₁ = τ₂ :=
   (isCovering_derivedColorProj X hξ).projectsTo_unique φ h₁ h₂
+
 theorem eq_deckColorHom_of_projectsTo_one {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (hconn : (X.derivedEdgeColored ξ hξ).toDartGraph.Connected)
     {φ : ColorAut (X.derivedEdgeColored ξ hξ)} (h : φ.projectsTo hξ 1) :
@@ -240,6 +264,7 @@ projecting into `A ≤ ColorAut X`. -/
   one_mem' := ⟨1, A.one_mem, ColorAut.projectsTo_one hξ⟩
   mul_mem' := by rintro _ _ ⟨_, h₁, p₁⟩ ⟨_, h₂, p₂⟩; exact ⟨_, A.mul_mem h₁ h₂, p₁.mul p₂⟩
   inv_mem' := by rintro _ ⟨_, h, p⟩; exact ⟨_, A.inv_mem h, p.inv⟩
+
 @[grind =] theorem mem_liftedColorAutSubgroup (X : EdgeColoredGraph.{u, v} n)
     {G : Type w} [Group G] {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (A : Subgroup (ColorAut X)) (φ : ColorAut (X.derivedEdgeColored ξ hξ)) :
@@ -254,10 +279,12 @@ private noncomputable def dartSubgroupEquiv {X : EdgeColoredGraph.{u, v} n}
       A.map (ColorAut.toDartAutHom X))).2)
   right_inv σ := Subtype.ext (Exists.choose_spec σ.2).2
   map_mul' τ₁ τ₂ := Subtype.ext (map_mul (ColorAut.toDartAutHom X) τ₁.1 τ₂.1)
+
 private lemma liftedSubgroup_hΩ_inv {X : EdgeColoredGraph.{u, v} n} {Ω : Set X.V}
     {A : Subgroup (ColorAut X)} (hΩ_inv : ∀ v ∈ Ω, ∀ τ ∈ A, τ.actV v ∈ Ω) :
     ∀ v ∈ Ω, ∀ τ ∈ A.map (ColorAut.toDartAutHom X), τ.actV v ∈ Ω := by
   rintro v hv _ ⟨τ, hτ, rfl⟩; exact hΩ_inv v hv τ hτ
+
 private lemma liftedSubgroup_htriv {X : EdgeColoredGraph.{u, v} n} {G : Type w} [Group G]
     {ξ : X.D → G} {Ω : Set X.V} {A : Subgroup (ColorAut X)}
     (h_triv : ∀ u ∈ Ω, ∀ v ∈ Ω, ∀ W : X.toDartGraph.Path u v,
@@ -267,6 +294,7 @@ private lemma liftedSubgroup_htriv {X : EdgeColoredGraph.{u, v} n} {G : Type w} 
       X.toDartGraph.pathVoltage ξ W = 1 → ∀ τ ∈ A.map (ColorAut.toDartAutHom X),
       X.toDartGraph.pathVoltage ξ (W.actAut τ) = 1 := by
   rintro u hu v hv W hW _ ⟨τ, hτ, rfl⟩; exact h_triv u hu v hv W hW τ hτ
+
 private noncomputable def liftedColorAutEquivDart (X : EdgeColoredGraph.{u, v} n)
     {G : Type w} [Group G] {ξ : X.D → G} (hξ : X.toDartGraph.IsDartVoltage ξ)
     (A : Subgroup (ColorAut X)) :
@@ -433,10 +461,12 @@ theorem isPremaniplexVoltage_polygonDoubleVoltage :
 /-- Nontrivial `ℤ/2ℤ` double cover of `polygonManiplex 2` (a `2`-maniplex on `8` flags). -/
 @[expose] noncomputable def polygonDoubleCover : EdgeColoredGraph.{0, 0} 2 :=
   (polygonManiplex 2).derivedEdgeColored polygonDoubleVoltage isDartVoltage_polygonDoubleVoltage
+
 /-- Canonical covering projection `polygonDoubleCover → polygonManiplex 2`. -/
 @[expose] noncomputable def polygonDoubleCoverProj :
     ColorHom polygonDoubleCover (polygonManiplex 2) :=
   (polygonManiplex 2).derivedColorProj polygonDoubleVoltage isDartVoltage_polygonDoubleVoltage
+
 theorem isCovering_polygonDoubleCoverProj : polygonDoubleCoverProj.IsCovering :=
   isCovering_derivedColorProj (polygonManiplex 2) isDartVoltage_polygonDoubleVoltage
 
@@ -495,6 +525,7 @@ theorem isManiplex_polygonDoubleCover : IsManiplex polygonDoubleCover := by
       DartGraph.pathVoltage_reverse _ isDartVoltage_polygonDoubleVoltage, hL]
     rw [mul_left_comm _ (Multiplicative.ofAdd 1), mul_inv_cancel, mul_one,
       ← h1', mul_comm _ (g * _), inv_mul_cancel_right]
+
 theorem polygonDoubleCover_deck_nontrivial :
     (polygonManiplex 2).deckColorHom isDartVoltage_polygonDoubleVoltage
       (Multiplicative.ofAdd 1) ≠ 1 := by
@@ -504,12 +535,15 @@ theorem polygonDoubleCover_deck_nontrivial :
     (φ.actV ((((0 : ZMod 2), false), 1) : ((polygonManiplex 2).derivedEdgeColored
       polygonDoubleVoltage isDartVoltage_polygonDoubleVoltage).V)).2) h
   change Multiplicative.ofAdd (1 : ZMod 2) = 1 at hv; exact absurd hv (by decide)
+
 theorem subsingleton_symmetryTypeGraph_polygonManiplex_four :
     Subsingleton (symmetryTypeGraph (polygonManiplex 4)).V :=
   (isRegular_polygonManiplex 4).subsingleton_symmetryTypeGraph
+
 theorem unique_symmetryTypeGraph_polygonManiplex_four :
     Nonempty (Unique (symmetryTypeGraph (polygonManiplex 4)).V) :=
   (isRegular_polygonManiplex 4).unique_symmetryTypeGraph
+
 theorem not_isManiplex_symmetryTypeGraph_polygonManiplex_four :
     ¬ IsManiplex (symmetryTypeGraph (polygonManiplex 4)) := by
   intro h; have hsub := subsingleton_symmetryTypeGraph_polygonManiplex_four

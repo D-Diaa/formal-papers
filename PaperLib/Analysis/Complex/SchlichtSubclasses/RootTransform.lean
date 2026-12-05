@@ -109,23 +109,28 @@ open _root_.Matrix
 indices `q, n : ℕ`, whose `(i, j)`-entry is `a (n + |(i : ℤ) - (j : ℤ)|)`. -/
 def symmToeplitzSubmatrix {R : Type*} (a : ℕ → R) (q n : ℕ) : Matrix (Fin q) (Fin q) R :=
   Matrix.of fun i j ↦ a (n + Int.natAbs ((i : ℤ) - (j : ℤ)))
+
 /-- Definitional formula for `PaperLib.Matrix.symmToeplitzSubmatrix`. -/
 theorem symmToeplitzSubmatrix_def {R : Type*} (a : ℕ → R) (q n : ℕ) :
     symmToeplitzSubmatrix a q n =
       Matrix.of fun i j : Fin q ↦ a (n + Int.natAbs ((i : ℤ) - (j : ℤ))) := by
   rw [symmToeplitzSubmatrix]
+
 /-- Entrywise evaluation of `PaperLib.Matrix.symmToeplitzSubmatrix`. -/
 @[simp, grind =]
 theorem symmToeplitzSubmatrix_apply {R : Type*} (a : ℕ → R) (q n : ℕ) (i j : Fin q) :
     symmToeplitzSubmatrix a q n i j = a (n + Int.natAbs ((i : ℤ) - (j : ℤ))) := by
   rw [symmToeplitzSubmatrix, Matrix.of_apply]
+
 /-- Every symmetric Toeplitz matrix `PaperLib.Matrix.symmToeplitzSubmatrix a q n` is symmetric. -/
 theorem isSymm_symmToeplitzSubmatrix {R : Type*} (a : ℕ → R) (q n : ℕ) :
     (symmToeplitzSubmatrix a q n).IsSymm :=
   IsSymm.ext fun i j ↦ by simp only [symmToeplitzSubmatrix_apply]; rw [← Int.natAbs_neg, neg_sub]
+
 /-- Determinant of a `1 × 1` symmetric Toeplitz matrix over a commutative ring. -/
 theorem det_symmToeplitzSubmatrix_one {R : Type*} [CommRing R] (a : ℕ → R) (n : ℕ) :
     (symmToeplitzSubmatrix a 1 n).det = a n := by rw [Matrix.det_fin_one]; simp
+
 /-- Determinant of a `2 × 2` symmetric Toeplitz matrix over a commutative ring:
 `det T_2(n)(a) = a n ^ 2 - a (n + 1) ^ 2`. -/
 theorem det_symmToeplitzSubmatrix_two {R : Type*} [CommRing R] (a : ℕ → R) (n : ℕ) :
@@ -133,6 +138,7 @@ theorem det_symmToeplitzSubmatrix_two {R : Type*} [CommRing R] (a : ℕ → R) (
   rw [Matrix.det_fin_two]
   simp only [symmToeplitzSubmatrix_apply, Fin.val_zero, Fin.val_one, Nat.cast_zero, Nat.cast_one]
   norm_num; ring
+
 /-- Determinant of a `3 × 3` symmetric Toeplitz matrix over a commutative ring:
 `det T_3(n)(a) = (a n - a (n + 2)) * (a n ^ 2 - 2 * a (n + 1) ^ 2 + a n * a (n + 2))`. -/
 theorem det_symmToeplitzSubmatrix_three {R : Type*} [CommRing R] (a : ℕ → R) (n : ℕ) :
@@ -153,33 +159,41 @@ open _root_.Complex
 
 section TaylorHelpers
 private lemma analyticAt_fun_id : AnalyticAt ℂ (fun z : ℂ ↦ z) 0 := analyticAt_id
+
 private lemma taylorCoeffZero_congr_nhds {f₁ f₂ : ℂ → ℂ} (h : f₁ =ᶠ[𝓝 (0 : ℂ)] f₂) (n : ℕ) :
     taylorCoeffZero f₁ n = taylorCoeffZero f₂ n := by
   rw [taylorCoeffZero_def, taylorCoeffZero_def, h.iteratedDeriv_eq n]
+
 private lemma taylorCoeffZero_const_mul (c : ℂ) (f : ℂ → ℂ) (n : ℕ) :
     taylorCoeffZero (fun z ↦ c * f z) n = c * taylorCoeffZero f n := by
   rw [taylorCoeffZero_def, taylorCoeffZero_def, iteratedDeriv_const_mul_field, mul_div_assoc]
+
 private lemma taylorCoeffZero_neg (f : ℂ → ℂ) (n : ℕ) :
     taylorCoeffZero (fun z ↦ -f z) n = -taylorCoeffZero f n := by
   simpa only [neg_one_mul] using taylorCoeffZero_const_mul (-1) f n
+
 private lemma taylorCoeffZero_const (c : ℂ) (n : ℕ) :
     taylorCoeffZero (fun _ ↦ c) n = if n = 0 then c else 0 := by
   cases n with
   | zero => simp
   | succ _ => simp [taylorCoeffZero_def, iteratedDeriv_const]
+
 private lemma taylorCoeffZero_id (n : ℕ) :
     taylorCoeffZero (fun z : ℂ ↦ z) n = if n = 1 then 1 else 0 := by
   rw [taylorCoeffZero_def, iteratedDeriv_fun_id_zero]; split_ifs with h <;> simp [h]
+
 private lemma taylorCoeffZero_add {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (n : ℕ) :
     taylorCoeffZero (fun z ↦ f z + g z) n = taylorCoeffZero f n + taylorCoeffZero g n := by
   rw [taylorCoeffZero_def, taylorCoeffZero_def, taylorCoeffZero_def,
     show (fun z ↦ f z + g z) = f + g from rfl,
     iteratedDeriv_add (hf.contDiffAt.of_le le_top) (hg.contDiffAt.of_le le_top), add_div]
+
 private lemma taylorCoeffZero_sub {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (n : ℕ) :
     taylorCoeffZero (fun z ↦ f z - g z) n = taylorCoeffZero f n - taylorCoeffZero g n := by
   simpa only [sub_eq_add_neg, taylorCoeffZero_neg] using taylorCoeffZero_add hf hg.fun_neg n
+
 private lemma taylorCoeffZero_mul {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (hg : AnalyticAt ℂ g 0)
     (n : ℕ) : taylorCoeffZero (fun z ↦ f z * g z) n =
       ∑ i ∈ Finset.range (n + 1), taylorCoeffZero f i * taylorCoeffZero g (n - i) := by
@@ -194,12 +208,14 @@ private lemma taylorCoeffZero_mul {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) 
       (n.factorial : ℂ) := by exact_mod_cast Nat.choose_mul_factorial_mul_factorial hle
   rw [taylorCoeffZero_def, taylorCoeffZero_def]; field_simp [hfn, hfi, hfs]
   linear_combination iteratedDeriv i f 0 * iteratedDeriv (n - i) g 0 * hchoose
+
 private lemma taylorCoeffZero_mul_id {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) (n : ℕ) :
     taylorCoeffZero (fun z ↦ z * f z) (n + 1) = taylorCoeffZero f n := by
   rw [taylorCoeffZero_mul analyticAt_fun_id hf (n + 1), Finset.sum_eq_single 1]
   · simp
   · intro i _ hi; simp [taylorCoeffZero_id, hi]
   · intro h1; exact absurd (Finset.mem_range.mpr (by omega)) h1
+
 private lemma analyticAt_dslope_zero {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) :
     AnalyticAt ℂ (dslope F 0) 0 := by
   obtain ⟨r, hr0, hball⟩ := Metric.eventually_nhds_iff.mp hF.eventually_analyticAt
@@ -207,8 +223,10 @@ private lemma analyticAt_dslope_zero {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0)
   exact ((_root_.Complex.differentiableOn_dslope (isOpen_ball.mem_nhds h0)).mpr
     fun _ hz ↦ (hball (mem_ball.mp hz)).differentiableAt.differentiableWithinAt).analyticAt
     (isOpen_ball.mem_nhds h0)
+
 private lemma eq_add_mul_dslope_zero (F : ℂ → ℂ) (z : ℂ) : F z = F 0 + z * dslope F 0 z := by
   have h := sub_smul_dslope F 0 z; rw [sub_zero, smul_eq_mul] at h; linear_combination -h
+
 private lemma taylorCoeffZero_dslope {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0) (n : ℕ) :
     taylorCoeffZero (dslope F 0) n = taylorCoeffZero F (n + 1) := by
   have hd := analyticAt_dslope_zero hF
@@ -216,6 +234,7 @@ private lemma taylorCoeffZero_dslope {F : ℂ → ℂ} (hF : AnalyticAt ℂ F 0)
   rw [taylorCoeffZero_add analyticAt_const (analyticAt_fun_id.fun_mul hd) (n + 1),
     taylorCoeffZero_const _ (n + 1), ite_eq_right (Nat.succ_ne_zero n), zero_add,
     taylorCoeffZero_mul_id hd n]
+
 private lemma analyticAt_zero_of_ball {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F (ball 0 1)) :
     AnalyticAt ℂ F 0 :=
   hF.analyticAt (isOpen_ball.mem_nhds (mem_ball_self one_pos))
@@ -968,15 +987,18 @@ theorem taylorSymmToeplitzDet_def (f : ℂ → ℂ) (q n : ℕ) :
     taylorSymmToeplitzDet f q n =
       (PaperLib.Matrix.symmToeplitzSubmatrix (taylorCoeffZero f) q n).det := by
   rw [taylorSymmToeplitzDet]
+
 /-- The `1 × 1` symmetric Toeplitz determinant of `f` at index `n` equals `taylorCoeffZero f n`. -/
 theorem taylorSymmToeplitzDet_one (f : ℂ → ℂ) (n : ℕ) :
     taylorSymmToeplitzDet f 1 n = taylorCoeffZero f n := by
   rw [taylorSymmToeplitzDet_def, PaperLib.Matrix.det_symmToeplitzSubmatrix_one]
+
 /-- The `2 × 2` symmetric Toeplitz determinant of `f` at index `n`:
 `T_2(n)(f) = a_n ^ 2 - a_{n + 1} ^ 2`. -/
 theorem taylorSymmToeplitzDet_two (f : ℂ → ℂ) (n : ℕ) :
     taylorSymmToeplitzDet f 2 n = taylorCoeffZero f n ^ 2 - taylorCoeffZero f (n + 1) ^ 2 := by
   rw [taylorSymmToeplitzDet_def, PaperLib.Matrix.det_symmToeplitzSubmatrix_two]
+
 /-- The `3 × 3` symmetric Toeplitz determinant of `f` at index `n`:
 `T_3(n)(f) = (a_n - a_{n + 2}) * (a_n ^ 2 - 2 * a_{n + 1} ^ 2 + a_n * a_{n + 2})`. -/
 theorem taylorSymmToeplitzDet_three (f : ℂ → ℂ) (n : ℕ) :
@@ -985,6 +1007,7 @@ theorem taylorSymmToeplitzDet_three (f : ℂ → ℂ) (n : ℕ) :
         (taylorCoeffZero f n ^ 2 - 2 * taylorCoeffZero f (n + 1) ^ 2 +
           taylorCoeffZero f n * taylorCoeffZero f (n + 2)) := by
   rw [taylorSymmToeplitzDet_def, PaperLib.Matrix.det_symmToeplitzSubmatrix_three]
+
 /-- Expanded formula for the `3 × 3` symmetric Toeplitz determinant `T_3(1)(f)` of a function
 `f ∈ Complex.IsNormalizedAnalytic`:
 `T_3(1)(f) = 1 - 2 * a₂ ^ 2 + 2 * a₃ * a₂ ^ 2 - a₃ ^ 2`. -/

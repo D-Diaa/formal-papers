@@ -889,14 +889,18 @@ lemma evalVal_def (v : α → Bool) (prev : Fin k → Bool) (g : ModGate α m k)
       | .sup s => s.sup (fun w ↦ w.evalVal v prev)
       | .modZero d _ _ s => decide ((s.filter fun w ↦ w.evalVal v prev = true).card % d = 0) := by
   unfold evalVal; rfl
+
 @[simp, grind =] lemma evalVal_compl (v : α → Bool) (prev : Fin k → Bool) (w : Wire α k) :
     (ModGate.compl w : ModGate α m k).evalVal v prev = !(w.evalVal v prev) := by unfold evalVal; rfl
+
 @[simp, grind =] lemma evalVal_inf (v : α → Bool) (prev : Fin k → Bool) (s : Finset (Wire α k)) :
     (ModGate.inf s : ModGate α m k).evalVal v prev = s.inf (fun w ↦ w.evalVal v prev) := by
   unfold evalVal; rfl
+
 @[simp, grind =] lemma evalVal_sup (v : α → Bool) (prev : Fin k → Bool) (s : Finset (Wire α k)) :
     (ModGate.sup s : ModGate α m k).evalVal v prev = s.sup (fun w ↦ w.evalVal v prev) := by
   unfold evalVal; rfl
+
 @[simp, grind =] lemma evalVal_modZero (v : α → Bool) (prev : Fin k → Bool)
     (d : ℕ) (hd : 1 ≤ d) (hdvd : d ∣ m) (s : Finset (Wire α k)) :
     (ModGate.modZero d hd hdvd s : ModGate α m k).evalVal v prev =
@@ -912,14 +916,18 @@ lemma depthVal_def (prev : Fin k → ℕ) (g : ModGate α m k) :
       | .compl w => w.depthVal prev + 1
       | .inf s | .sup s | .modZero _ _ _ s => (s.sup fun w ↦ w.depthVal prev) + 1 := by
   unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_compl (prev : Fin k → ℕ) (w : Wire α k) :
     (ModGate.compl w : ModGate α m k).depthVal prev = w.depthVal prev + 1 := by unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_inf (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (ModGate.inf s : ModGate α m k).depthVal prev = (s.sup fun w ↦ w.depthVal prev) + 1 := by
   unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_sup (prev : Fin k → ℕ) (s : Finset (Wire α k)) :
     (ModGate.sup s : ModGate α m k).depthVal prev = (s.sup fun w ↦ w.depthVal prev) + 1 := by
   unfold depthVal; rfl
+
 @[simp, grind =] lemma depthVal_modZero (prev : Fin k → ℕ) (d : ℕ) (hd : 1 ≤ d)
     (hdvd : d ∣ m) (s : Finset (Wire α k)) :
     (ModGate.modZero d hd hdvd s : ModGate α m k).depthVal prev =
@@ -965,10 +973,13 @@ lemma wireVal_def (C : ModCircuit α m) (v : α → Bool) {k : ℕ} (hk : k ≤ 
     C.wireVal v hk w =
       w.evalVal v (fun j : Fin k ↦ C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := by
   unfold wireVal; rfl
+
 @[simp, grind =] lemma wireVal_const (C : ModCircuit α m) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (b : Bool) : C.wireVal v hk (.const b) = b := by unfold wireVal; simp
+
 @[simp, grind =] lemma wireVal_input (C : ModCircuit α m) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (x : α) : C.wireVal v hk (.input x) = v x := by unfold wireVal; simp
+
 @[simp, grind =] lemma wireVal_gate (C : ModCircuit α m) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (j : Fin k) :
     C.wireVal v hk (.gate j) = C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := by
@@ -976,13 +987,16 @@ lemma wireVal_def (C : ModCircuit α m) (v : α → Bool) {k : ℕ} (hk : k ≤ 
 
 /-- Output Boolean value computed by `C` at valuation `v`. -/
 def eval (C : ModCircuit α m) (v : α → Bool) : Bool := C.wireVal v le_rfl C.output
+
 lemma eval_def (C : ModCircuit α m) (v : α → Bool) :
     C.eval v = C.wireVal v le_rfl C.output := by unfold eval; rfl
 
 /-- A `ModCircuit` computes `f : (α → Bool) → Bool` if `C.eval v = f v` for all `v`. -/
 def Computes (C : ModCircuit α m) (f : (α → Bool) → Bool) : Prop := ∀ v, C.eval v = f v
+
 lemma computes_def (C : ModCircuit α m) (f : (α → Bool) → Bool) :
     C.Computes f = ∀ v, C.eval v = f v := by unfold Computes; rfl
+
 @[simp, grind =] lemma computes_iff {C : ModCircuit α m} {f : (α → Bool) → Bool} :
     C.Computes f ↔ ∀ v, C.eval v = f v := by unfold Computes; rfl
 
@@ -999,6 +1013,7 @@ lemma gateDepth_eq (C : ModCircuit α m) (k : Fin C.size) :
 /-- Combinational depth of a stage-$k$ wire in `C`. -/
 def wireDepth (C : ModCircuit α m) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) : ℕ :=
   w.depthVal (fun j : Fin k ↦ C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩)
+
 lemma wireDepth_def (C : ModCircuit α m) {k : ℕ} (hk : k ≤ C.size) (w : Wire α k) :
     C.wireDepth hk w =
       w.depthVal (fun j : Fin k ↦ C.gateDepth ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩) := by
@@ -1006,6 +1021,7 @@ lemma wireDepth_def (C : ModCircuit α m) {k : ℕ} (hk : k ≤ C.size) (w : Wir
 
 /-- Combinational depth of a `ModCircuit`. -/
 def depth (C : ModCircuit α m) : ℕ := C.wireDepth le_rfl C.output
+
 lemma depth_def (C : ModCircuit α m) : C.depth = C.wireDepth le_rfl C.output := by
   unfold depth; rfl
 end EvaluationAndDepth
@@ -1018,9 +1034,11 @@ of depth at most $d$ and gate count at most $C (n + 1)^k$. -/
 def InACC0 (F : (n : ℕ) → (Fin n → Bool) → Bool) : Prop :=
   ∃ m d C k : ℕ, 2 ≤ m ∧ ∀ n : ℕ, ∃ c : ModCircuit (Fin n) m,
     c.depth ≤ d ∧ c.size ≤ C * (n + 1) ^ k ∧ c.Computes (F n)
+
 lemma inACC0_def (F : (n : ℕ) → (Fin n → Bool) → Bool) :
     InACC0 F = ∃ m d C k : ℕ, 2 ≤ m ∧ ∀ n : ℕ, ∃ c : ModCircuit (Fin n) m,
       c.depth ≤ d ∧ c.size ≤ C * (n + 1) ^ k ∧ c.Computes (F n) := by unfold InACC0; rfl
+
 @[simp, grind =] lemma inACC0_iff {F : (n : ℕ) → (Fin n → Bool) → Bool} :
     InACC0 F ↔ ∃ m d C k : ℕ, 2 ≤ m ∧ ∀ n : ℕ, ∃ c : ModCircuit (Fin n) m,
       c.depth ≤ d ∧ c.size ≤ C * (n + 1) ^ k ∧ c.Computes (F n) := by unfold InACC0; rfl

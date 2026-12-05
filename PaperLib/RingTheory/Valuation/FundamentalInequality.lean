@@ -65,12 +65,15 @@ variable {K : Type u} [Field K]
 /-- The set of valuation subrings of `L` extending `A : ValuationSubring K`. -/
 def extensions (A : ValuationSubring K) (L : Type v) [Field L] [Algebra K L] :
     Set (ValuationSubring L) := {B | B.comap (algebraMap K L) = A}
+
 /-- Type-level witness that `A.extensions L` is nonempty. -/
 theorem nonempty_extensions (A : ValuationSubring K) (L : Type v) [Field L] [Algebra K L] :
     Nonempty (A.extensions L) := let ⟨B, hB⟩ := A.exists_comap_eq (L := L); ⟨⟨B, hB⟩⟩
+
 /-- The number of valuation subrings of `L` extending `A` (`0` if infinite). -/
 noncomputable def extensionCount (A : ValuationSubring K) (L : Type v) [Field L] [Algebra K L] :
     ℕ := Nat.card (A.extensions L)
+
 theorem extensionCount_def (A : ValuationSubring K) (L : Type v) [Field L] [Algebra K L] :
     A.extensionCount L = Nat.card (A.extensions L) := by rfl
 end ExtensionsExplicit
@@ -96,10 +99,12 @@ theorem hasExtension_valuation_iff (A : ValuationSubring K) (B : ValuationSubrin
 /-- Every `B : A.extensions L` yields `A.valuation.HasExtension B.1.valuation`. -/
 instance instHasExtensionOfMem {A : ValuationSubring K} (B : A.extensions L) :
     A.valuation.HasExtension B.1.valuation := (A.hasExtension_valuation_iff B.1).mpr B.2
+
 /-- Every `B : ValuationSubring L` satisfies `HasExtension` over `B.comap (algebraMap K L)`. -/
 instance instHasExtensionComap (B : ValuationSubring L) :
     (B.comap (algebraMap K L)).valuation.HasExtension B.valuation :=
   ((B.comap (algebraMap K L)).hasExtension_valuation_iff B).mpr rfl
+
 /-- Canonical `A`-algebra structure on `B` induced by `[A.valuation.HasExtension B.valuation]`. -/
 instance instAlgebraOfHasExtension (A : ValuationSubring K) (B : ValuationSubring L)
     [A.valuation.HasExtension B.valuation] : Algebra A B where
@@ -112,19 +117,23 @@ instance instAlgebraOfHasExtension (A : ValuationSubring K) (B : ValuationSubrin
       ((A.valuation_le_one_iff _).mpr hx))
   commutes' _ _ := Subtype.ext (Algebra.commutes _ _)
   smul_def' _ _ := Subtype.ext (Algebra.smul_def _ _)
+
 @[simp] theorem coe_algebraMap_of_hasExtension {A : ValuationSubring K} {B : ValuationSubring L}
     [A.valuation.HasExtension B.valuation] (a : A) :
     ((algebraMap A B a : B) : L) = algebraMap K L (a : K) := by rfl
+
 /-- Scalar tower `A → B → L` induced by `[A.valuation.HasExtension B.valuation]`. -/
 instance instIsScalarTowerOfHasExtension (A : ValuationSubring K) (B : ValuationSubring L)
     [A.valuation.HasExtension B.valuation] : IsScalarTower A B L where
   smul_assoc _ _ _ := smul_mul_assoc _ _ _
+
 /-- The induced ring homomorphism `algebraMap A B : A →+* B` is local. -/
 instance instIsLocalHomOfHasExtension (A : ValuationSubring K) (B : ValuationSubring L)
     [A.valuation.HasExtension B.valuation] : IsLocalHom (algebraMap A B) where
   map_nonunit r hr := (A.valuation_eq_one_iff r).mpr
     ((Valuation.HasExtension.val_map_eq_one_iff A.valuation B.valuation r).mp
       ((B.valuation_eq_one_iff _).mp hr))
+
 /-- When `A.extensions L` is subsingleton, `A.extensionCount L = 1`. -/
 theorem extensionCount_eq_one_of_subsingleton (A : ValuationSubring K)
     (hsub : Subsingleton (A.extensions L)) : A.extensionCount L = 1 := by
@@ -149,15 +158,19 @@ private theorem unitsValuationHom_surjective {L : Type v} [Field L] (B : Valuati
 noncomputable def valueGroupSubgroup (K : Type u) [Field K] {L : Type v} [Field L] [Algebra K L]
     (B : ValuationSubring L) : Subgroup B.ValueGroupˣ :=
   ((Units.map (algebraMap K L).toMonoidHom).range).map (unitsValuationHom B)
+
 /-- Unconditional ramification index of `B : ValuationSubring L` over `K`. -/
 noncomputable def ramificationIndexOver (K : Type u) [Field K] {L : Type v} [Field L]
     [Algebra K L] (B : ValuationSubring L) : ℕ := (B.valueGroupSubgroup K).index
+
 theorem ramificationIndexOver_def (K : Type u) [Field K] {L : Type v} [Field L] [Algebra K L]
     (B : ValuationSubring L) : B.ramificationIndexOver K = (B.valueGroupSubgroup K).index := by rfl
+
 /-- Unconditional residue degree of `B : ValuationSubring L` over `K`. -/
 noncomputable def residueDegreeOver (K : Type u) [Field K] {L : Type v} [Field L] [Algebra K L]
     (B : ValuationSubring L) : ℕ :=
   Module.finrank (ResidueField (B.comap (algebraMap K L))) (ResidueField B)
+
 theorem residueDegreeOver_def (K : Type u) [Field K] {L : Type v} [Field L] [Algebra K L]
     (B : ValuationSubring L) : B.residueDegreeOver K =
       Module.finrank (ResidueField (B.comap (algebraMap K L))) (ResidueField B) := by rfl
@@ -176,6 +189,7 @@ variable {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
 private noncomputable def vgMapFun (A : ValuationSubring K) (B : ValuationSubring L)
     (g : A.ValueGroup) : B.ValueGroup :=
   B.valuation (algebraMap K L (A.valuation_surjective g).choose)
+
 private theorem vgMapFun_eq (A : ValuationSubring K) (B : ValuationSubring L)
     [A.valuation.HasExtension B.valuation] {x : K} {g : A.ValueGroup} (hx : A.valuation x = g) :
     vgMapFun A B g = B.valuation (algebraMap K L x) :=
@@ -197,19 +211,24 @@ noncomputable def map : A.ValueGroup →*₀o B.ValueGroup where
     obtain ⟨x₁, rfl⟩ := A.valuation_surjective g₁; obtain ⟨x₂, rfl⟩ := A.valuation_surjective g₂
     rw [vgMapFun_eq A B rfl, vgMapFun_eq A B rfl]
     exact (Valuation.HasExtension.val_map_le_iff A.valuation B.valuation x₁ x₂).mpr hle
+
 @[simp] theorem map_valuation (x : K) : map A B (A.valuation x) = B.valuation (algebraMap K L x) :=
   vgMapFun_eq A B rfl
+
 /-- `ValueGroup.map A B` is strictly monotone (and hence injective). -/
 theorem map_strictMono : StrictMono (map A B) := fun g₁ g₂ hlt ↦ by
   obtain ⟨x₁, rfl⟩ := A.valuation_surjective g₁; obtain ⟨x₂, rfl⟩ := A.valuation_surjective g₂
   rw [map_valuation, map_valuation]
   exact (Valuation.HasExtension.val_map_lt_iff A.valuation B.valuation x₁ x₂).mpr hlt
+
 /-- The canonical order-preserving group embedding `A.ValueGroupˣ →*o B.ValueGroupˣ`. -/
 noncomputable def unitMap : A.ValueGroupˣ →*o B.ValueGroupˣ where
   toMonoidHom := Units.map (map A B).toMonoidHom
   monotone' _ _ h := OrderHomClass.mono (map A B) h
+
 @[simp] theorem coe_unitMap (u : A.ValueGroupˣ) :
     ((unitMap A B u : B.ValueGroupˣ) : B.ValueGroup) = map A B u := by rfl
+
 theorem range_unitMap_eq_valueGroupSubgroup :
     (unitMap A B : A.ValueGroupˣ →* B.ValueGroupˣ).range = B.valueGroupSubgroup K := by
   ext g; rw [MonoidHom.mem_range, mem_valueGroupSubgroup_iff]
@@ -224,21 +243,28 @@ end ValueGroup
 /-- The ramification index `e(B / A)` of a valuation extension `B` over `A`. -/
 noncomputable def ramificationIndex : ℕ :=
   (ValueGroup.unitMap A B : A.ValueGroupˣ →* B.ValueGroupˣ).range.index
+
 theorem ramificationIndex_def : A.ramificationIndex B =
     (ValueGroup.unitMap A B : A.ValueGroupˣ →* B.ValueGroupˣ).range.index := by rfl
+
 theorem ramificationIndex_eq_ramificationIndexOver :
     A.ramificationIndex B = B.ramificationIndexOver K := by
   rw [ramificationIndex_def, ramificationIndexOver_def,
     ValueGroup.range_unitMap_eq_valueGroupSubgroup]
+
 theorem ramificationIndex_eq_one_iff : A.ramificationIndex B = 1 ↔ B.valueGroupSubgroup K = ⊤ := by
   rw [ramificationIndex_eq_ramificationIndexOver, ramificationIndexOver_def, Subgroup.index_eq_one]
+
 /-- The residue degree `f(B / A)` of a valuation extension `B` over `A`. -/
 noncomputable def residueDegree : ℕ := Module.finrank (ResidueField A) (ResidueField B)
+
 theorem residueDegree_def :
     A.residueDegree B = Module.finrank (ResidueField A) (ResidueField B) := by rfl
+
 theorem residueDegree_eq_residueDegreeOver : A.residueDegree B = B.residueDegreeOver K := by
   have h : B.comap (algebraMap K L) = A := (A.hasExtension_valuation_iff B).mp inferInstance
   subst h; rfl
+
 theorem residueDegree_eq_one_iff_surjective [FiniteDimensional (ResidueField A) (ResidueField B)] :
     A.residueDegree B = 1 ↔ Function.Surjective (algebraMap (ResidueField A) (ResidueField B)) := by
   rw [residueDegree_def]
@@ -251,8 +277,10 @@ theorem residueDegree_eq_one_iff_surjective [FiniteDimensional (ResidueField A) 
       rw [LinearMap.finrank_range_of_inj (algebraMap (ResidueField A) (ResidueField B)).injective,
         Module.finrank_self, h1])
   exact LinearMap.mem_range.mp (htop.symm ▸ Submodule.mem_top)
+
 /-- A valuation extension `B` over `A` is *immediate* when `e(B / A) = 1` and `f(B / A) = 1`. -/
 def IsImmediateExtension : Prop := A.ramificationIndex B = 1 ∧ A.residueDegree B = 1
+
 @[simp, grind =] theorem isImmediateExtension_iff :
     A.IsImmediateExtension B ↔ A.ramificationIndex B = 1 ∧ A.residueDegree B = 1 := by rfl
 end HasExtAPI
@@ -407,8 +435,10 @@ theorem finiteDimensional_residueField : FiniteDimensional (ResidueField A) (Res
       (fun _ _ h ↦ (h rfl).elim)).fintype_card_le_finrank
     simp only [Fintype.card_prod, Fintype.card_fin, Fintype.card_unit, mul_one] at hc; omega
   exact Module.Finite.of_basis b
+
 theorem residueDegree_pos : 0 < A.residueDegree B := by
   have := A.finiteDimensional_residueField B; exact Module.finrank_pos
+
 theorem one_le_residueDegree : 1 ≤ A.residueDegree B := A.residueDegree_pos B
 end HasExtFD
 
@@ -432,7 +462,9 @@ variable (A : ValuationSubring K) (B : ValuationSubring L) [A.valuation.HasExten
 theorem ramificationIndex_pos : 0 < A.ramificationIndex B := by
   rw [ramificationIndex_eq_ramificationIndexOver, ramificationIndexOver_def]
   have := B.finiteIndex_valueGroupSubgroup (K := K); exact Subgroup.index_pos
+
 theorem one_le_ramificationIndex : 1 ≤ A.ramificationIndex B := A.ramificationIndex_pos B
+
 /-- **Single-extension fundamental inequality**: `e(B / A) * f(B / A) ≤ [L : K]`. -/
 theorem ramificationIndex_mul_residueDegree_le_finrank :
     A.ramificationIndex B * A.residueDegree B ≤ Module.finrank K L := by
@@ -463,16 +495,19 @@ theorem card_le_finrank_of_subset_extensions (A : ValuationSubring K)
       (fun B C hCB ↦ by
         rw [(he B.1 B.2).1]; exact (he C.1 C.2).2 B.1 B.2 fun h ↦ hCB (Subtype.ext h.symm))
   simpa using hli.fintype_card_le_finrank
+
 /-- For a finite field extension `L / K`, `A.extensions L` is finite. -/
 theorem finite_extensions (A : ValuationSubring K) : (A.extensions L).Finite := by
   by_contra hinf
   obtain ⟨S, hSsub, hScard⟩ :=
     (show (A.extensions L).Infinite from hinf).exists_subset_card_eq (Module.finrank K L + 1)
   have := card_le_finrank_of_subset_extensions A S (fun B hB ↦ hSsub hB); omega
+
 theorem extensionCount_pos (A : ValuationSubring K) : 0 < A.extensionCount L := by
   have : Finite (A.extensions L) := A.finite_extensions.to_subtype
   have : Nonempty (A.extensions L) := A.nonempty_extensions L
   rw [extensionCount_def]; exact Nat.card_pos
+
 theorem extensionCount_le_finrank (A : ValuationSubring K) :
     A.extensionCount L ≤ Module.finrank K L := by
   rw [extensionCount_def, Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card _ A.finite_extensions]
@@ -689,8 +724,10 @@ def coarsenOver (V : ValuationSubring K) (B : ValuationSubring L) : ValuationSub
   mem_or_inv_mem' y := (B.mem_or_inv_mem y).imp
     (fun hy ↦ ⟨1, by simp, one_ne_zero, by simp, by simpa using hy⟩)
     (fun hy ↦ ⟨1, by simp, one_ne_zero, by simp, by simpa using hy⟩)
+
 theorem le_coarsenOver (V : ValuationSubring K) (B : ValuationSubring L) : B ≤ coarsenOver V B :=
   fun _ hy ↦ ⟨1, by simp, one_ne_zero, by simp, by simpa using hy⟩
+
 theorem comap_coarsenOver {V : ValuationSubring K} {B : ValuationSubring L}
     (hBV : B.comap (algebraMap K L) ≤ V) : (coarsenOver V B).comap (algebraMap K L) = V := by
   ext x; constructor
@@ -703,6 +740,7 @@ theorem comap_coarsenOver {V : ValuationSubring K} {B : ValuationSubring L}
       · subst hx0; exact ((coarsenOver V B).comap (algebraMap K L)).zero_mem
       · exact ⟨x⁻¹, hinv, inv_ne_zero hx0, by simpa using hxV,
           by rw [← map_mul, inv_mul_cancel₀ hx0, map_one]; exact B.one_mem⟩
+
 theorem eq_coarsenOver_of_le_of_comap_eq [Algebra.IsAlgebraic K L] {V : ValuationSubring K}
     {B W : ValuationSubring L} (hBV : B.comap (algebraMap K L) ≤ V) (hBW : B ≤ W)
     (hW : W.comap (algebraMap K L) = V) : W = coarsenOver V B := by
@@ -712,6 +750,7 @@ theorem eq_coarsenOver_of_le_of_comap_eq [Algebra.IsAlgebraic K L] {V : Valuatio
   have hinvW : (algebraMap K L s)⁻¹ ∈ W := by rw [← map_inv₀]; exact mem_comap.mp (hW.symm ▸ hsinv)
   exact (show (algebraMap K L s)⁻¹ * (algebraMap K L s * y) = y by field_simp [hsL]) ▸
     W.mul_mem _ _ hinvW (hBW hsy)
+
 theorem comap_mapResidue_eq {B W : ValuationSubring L} (hBW : B ≤ W) :
     (W.mapResidue B hBW).comap
         (algebraMap (ResidueField (W.comap (algebraMap K L))) (ResidueField W)) =
@@ -830,9 +869,11 @@ private def supFinset (S : Finset (ValuationSubring L)) (hS : S.Nonempty) : Valu
   mem_or_inv_mem' x := let ⟨B₀, hB₀⟩ := hS
     (B₀.mem_or_inv_mem x).imp (fun h ↦ (Finset.le_sup (f := ValuationSubring.toSubring) hB₀) h)
       (fun h ↦ (Finset.le_sup (f := ValuationSubring.toSubring) hB₀) h)
+
 private theorem le_supFinset {S : Finset (ValuationSubring L)} {hS : S.Nonempty}
     {B : ValuationSubring L} (hB : B ∈ S) : B ≤ supFinset S hS :=
   Finset.le_sup (f := ValuationSubring.toSubring) hB
+
 private theorem mapResidue_eq_of_eq {F : Type*} [Field F] {U B₁ B₂ : ValuationSubring F}
     (h : B₁ = B₂) (h₁ : B₁ ≤ U) (h₂ : B₂ ≤ U) : U.mapResidue B₁ h₁ = U.mapResidue B₂ h₂ := by
   subst h; rfl

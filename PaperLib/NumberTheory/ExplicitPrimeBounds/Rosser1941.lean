@@ -703,10 +703,15 @@ private lemma checkUpperInterval_sound {uLoN uHiN lN : ℕ} {x : ℝ}
     (hann_leftLineBound_div_le hL_ge hL1 hy_pos) heOne he32 htot_le
 
 private lemma chk_up_0 : checkUpperInterval 1352 3400 40 = true := by decide
+
 private lemma chk_up_1 : checkUpperInterval 3400 8500 40 = true := by decide
+
 private lemma chk_up_2 : checkUpperInterval 8500 34000 34 = true := by decide
+
 private lemma chk_up_3 : checkUpperInterval 34000 68000 18 = true := by decide
+
 private lemma chk_up_4 : checkUpperInterval 68000 130000 11 = true := by decide
+
 private lemma chk_up_5 : checkUpperInterval 130000 200000 8 = true := by decide
 
 private lemma psi_upper_regime1 {x : ℝ} (hx : 750000 ≤ x) (hu : Real.log x ≤ 2000) :

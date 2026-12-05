@@ -798,6 +798,7 @@ section NormedStructure
 variable (p α : ℝ) [Fact (1 ≤ p)]
 
 private lemma p_pos : 0 < p := lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ p)
+
 private lemma ofReal_p_ne_zero : ENNReal.ofReal p ≠ 0 :=
   (ENNReal.ofReal_pos.mpr (p_pos p)).ne'
 

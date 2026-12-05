@@ -54,32 +54,39 @@ section GAlgebra
 variable {R} (X : C)
 /-- Unit of the graded endomorphism cohomology monoid of `X`: `dgCohomologyId R X`. -/
 instance gOne : GradedMonoid.GOne fun n : ℤ ↦ DGCohomology R n X X where one := dgCohomologyId R X
+
 /-- Keller-signed graded multiplication `[g]_q * [f]_p = (-1)^(q * p) • [dgComp f g]`. -/
 instance gMul : GradedMonoid.GMul fun n : ℤ ↦ DGCohomology R n X X where
   mul {q p} g f := (q * p).negOnePow • dgCohomologyComp R p q (q + p) (add_comm p q) f g
+
 /-- Definitional formula for `GradedMonoid.GOne.one` on `DGCohomology R _ X X`. -/
 theorem gOne_def :
     (GradedMonoid.GOne.one (A := fun n : ℤ ↦ DGCohomology R n X X)) = dgCohomologyId R X := (rfl)
+
 /-- Definitional formula for Keller-signed graded multiplication on `DGCohomology R _ X X`. -/
 theorem gMul_def {q p : ℤ} (g : DGCohomology R q X X) (f : DGCohomology R p X X) :
     (GradedMonoid.GMul.mul (A := fun n : ℤ ↦ DGCohomology R n X X) g f) =
       (q * p).negOnePow • dgCohomologyComp R p q (q + p) (add_comm p q) f g := (rfl)
+
 private theorem mk_zsmul_dgCohomologyComp {p q n n' : ℤ} {s s' : ℤ} (hs : s = s')
     (u : DGCohomology R p X X) (v : DGCohomology R q X X) (h : p + q = n) (h' : p + q = n') :
     GradedMonoid.mk (A := fun k : ℤ ↦ DGCohomology R k X X) n (s • dgCohomologyComp R p q n h u v) =
       GradedMonoid.mk n' (s' • dgCohomologyComp R p q n' h' u v) := by subst hs h h'; rfl
+
 private theorem mk_smul_dgCohomologyId_mul_mk (c : R) {i : ℤ} (x : DGCohomology R i X X) :
     GradedMonoid.mk (A := fun n : ℤ ↦ DGCohomology R n X X) 0 (c • dgCohomologyId R X) *
         GradedMonoid.mk i x = GradedMonoid.mk i (c • x) := by
   rw [GradedMonoid.mk_mul_mk, gMul_def, Units.smul_def, map_smul, ← LinearMap.map_smul₂,
     mk_zsmul_dgCohomologyComp X (s' := 1) (by simp) _ _ _ (add_zero i),
     one_smul, dgCohomologyComp_dgCohomologyId]
+
 private theorem mk_mul_mk_smul_dgCohomologyId (c : R) {i : ℤ} (x : DGCohomology R i X X) :
     GradedMonoid.mk (A := fun n : ℤ ↦ DGCohomology R n X X) i x *
         GradedMonoid.mk 0 (c • dgCohomologyId R X) = GradedMonoid.mk i (c • x) := by
   rw [GradedMonoid.mk_mul_mk, gMul_def, Units.smul_def, LinearMap.map_smul₂, ← map_smul,
     mk_zsmul_dgCohomologyComp X (s' := 1) (by simp) _ _ _ (zero_add i),
     one_smul, dgCohomologyId_dgCohomologyComp]
+
 private theorem mk_mul_mk_mul_mk {i j k : ℤ} (a : DGCohomology R i X X)
     (b : DGCohomology R j X X) (c : DGCohomology R k X X) :
     GradedMonoid.mk (A := fun n : ℤ ↦ DGCohomology R n X X) i a *
@@ -102,6 +109,7 @@ private theorem mk_mul_mk_mul_mk {i j k : ℤ} (a : DGCohomology R i X X)
   rw [mul_comm i (j + k), mul_comm j k, mul_comm (i + j) k, mul_comm i j, ← hassoc,
     map_zsmul_unit, dgComp_eq_castDeg_dgComp R (X := X) (Y := X) (Z := X) _ fa (add_comm (j + k) i),
     dgComp_eq_castDeg_dgComp R (X := X) (Y := X) (Z := X) _ fa (by omega), castDeg_castDeg]
+
 /-- `GradedMonoid.GMonoid` structure on `fun n ↦ DGCohomology R n X X`. -/
 instance gMonoid : GradedMonoid.GMonoid fun n : ℤ ↦ DGCohomology R n X X :=
   { gOne X, gMul X with
@@ -110,6 +118,7 @@ instance gMonoid : GradedMonoid.GMonoid fun n : ℤ ↦ DGCohomology R n X X :=
     mul_one := fun x ↦ by
       have h := mk_mul_mk_smul_dgCohomologyId X (1 : R) x.2; rwa [one_smul, one_smul] at h
     mul_assoc := fun a b c ↦ by exact mk_mul_mk_mul_mk X a.2 b.2 c.2 }
+
 /-- `DirectSum.GRing` structure on `fun n ↦ DGCohomology R n X X`. -/
 instance gRing : DirectSum.GRing fun n : ℤ ↦ DGCohomology R n X X :=
   { gMonoid X with
@@ -121,6 +130,7 @@ instance gRing : DirectSum.GRing fun n : ℤ ↦ DGCohomology R n X X :=
     natCast_succ := fun n ↦ succ_nsmul _ n, intCast := fun n ↦ n • dgCohomologyId R X
     intCast_ofNat := fun n ↦ natCast_zsmul _ n
     intCast_negSucc_ofNat := fun n ↦ negSucc_zsmul _ n }
+
 /-- `DirectSum.GAlgebra` structure on `fun n ↦ DGCohomology R n X X`. -/
 instance gAlgebra : DirectSum.GAlgebra R fun n : ℤ ↦ DGCohomology R n X X where
   toFun := (LinearMap.toSpanSingleton R _ (dgCohomologyId R X)).toAddMonoidHom
@@ -141,6 +151,7 @@ namespace DGCohomologyEnd
 /-- Direct-sum `R`-linear inclusion of `DGCohomology R n X X` into `DGCohomologyEnd R X`. -/
 abbrev lof (X : C) (n : ℤ) : DGCohomology R n X X →ₗ[R] DGCohomologyEnd R X :=
   DirectSum.lof R ℤ (fun k ↦ DGCohomology R k X X) n
+
 /-- Multiplication of homogeneous summands in `DGCohomologyEnd R X` along `p + q = n`. -/
 theorem lof_mul_lof {X : C} {p q n : ℤ} (g : DGCohomology R q X X) (f : DGCohomology R p X X)
     (h : p + q = n) : lof R X q g * lof R X p f =
@@ -148,46 +159,58 @@ theorem lof_mul_lof {X : C} {p q n : ℤ} (g : DGCohomology R q X X) (f : DGCoho
   subst h; rw [DirectSum.lof_eq_of, DirectSum.lof_eq_of, DirectSum.lof_eq_of, DirectSum.of_mul_of,
     gMul_def, mul_comm q p, Units.smul_def, Units.smul_def]
   exact DirectSum.of_eq_of_gradedMonoid_eq (mk_zsmul_dgCohomologyComp X rfl f g (add_comm p q) rfl)
+
 /-- Multiplication of homogeneous summands in `DGCohomologyEnd R X` in degree `p + q`. -/
 @[simp] theorem lof_mul_lof_self {X : C} (p q : ℤ) (g : DGCohomology R q X X)
     (f : DGCohomology R p X X) : lof R X q g * lof R X p f =
       lof R X (p + q) ((p * q).negOnePow • dgCohomologyComp R p q (p + q) rfl f g) :=
   lof_mul_lof R g f rfl
+
 /-- Definitional formula for the multiplicative identity of `DGCohomologyEnd R X`. -/
 theorem one_def (X : C) : (1 : DGCohomologyEnd R X) = lof R X 0 (dgCohomologyId R X) := (rfl)
+
 /-- Formula for `algebraMap R (DGCohomologyEnd R X)` via `lof R X 0`. -/
 theorem algebraMap_apply (X : C) (r : R) :
     algebraMap R (DGCohomologyEnd R X) r = lof R X 0 (r • dgCohomologyId R X) := (rfl)
+
 /-- The `ℤ`-grading of `DGCohomologyEnd R X` by its degree-`n` cohomology summands. -/
 abbrev grading (X : C) (n : ℤ) : Submodule R (DGCohomologyEnd R X) := LinearMap.range (lof R X n)
+
 /-- Every homogeneous summand `lof R X n u` belongs to `grading R X n`. -/
 theorem lof_mem_grading {X : C} {n : ℤ} (u : DGCohomology R n X X) :
     lof R X n u ∈ grading R X n := LinearMap.mem_range_self _ u
+
 /-- An element of `DGCohomologyEnd R X` lies in `grading R X n` iff it is a `lof R X n` image. -/
 theorem mem_grading_iff {X : C} {n : ℤ} {a : DGCohomologyEnd R X} :
     a ∈ grading R X n ↔ ∃ u : DGCohomology R n X X, lof R X n u = a := LinearMap.mem_range
+
 /-- `SetLike.GradedMonoid` instance on `DGCohomologyEnd.grading R X`. -/
 instance instGradedMonoidGrading (X : C) : SetLike.GradedMonoid (grading R X) where
   one_mem := lof_mem_grading R (dgCohomologyId R X)
   mul_mem := by
     rintro q p _ _ ⟨g, rfl⟩ ⟨f, rfl⟩
     rw [lof_mul_lof R g f (add_comm p q)]; exact lof_mem_grading R _
+
 /-- `GradedAlgebra` instance on `DGCohomologyEnd.grading R X`. -/
 instance instGradedAlgebra (X : C) : GradedAlgebra (grading R X) :=
   DirectSum.IsInternal.gradedAlgebra (M := grading R X) <| by
     have heq : grading R X = DirectSum.summand R (fun n : ℤ ↦ DGCohomology R n X X) :=
       funext fun n ↦ (DirectSum.summand_def R _ n).symm
     rw [heq]; exact DirectSum.isInternal_summand
+
 /-- Linear equivalence between `DGCohomologyEnd R X` and `End (DGCohomologyCategory.of R X)`. -/
 def toCatEndLinearEquiv (X : C) :
     DGCohomologyEnd R X ≃ₗ[R] End (DGCohomologyCategory.of R X) :=
   (End.linearEquiv (R := R) (X := DGCohomologyCategory.of R X)).symm
+
 /-- Underlying morphism of `toCatEndLinearEquiv R X (lof R X n u)` is `homLof R X X n u`. -/
 @[simp] theorem toCatEndLinearEquiv_lof_asHom (X : C) (n : ℤ) (u : DGCohomology R n X X) :
     (toCatEndLinearEquiv R X (lof R X n u)).asHom = DGCohomologyCategory.homLof R X X n u := (rfl)
+
 /-- `toCatEndLinearEquiv R X` sends `1` to `1`. -/
 @[simp] theorem toCatEndLinearEquiv_one (X : C) : toCatEndLinearEquiv R X 1 = 1 :=
   CategoryTheory.End.ext (DGCohomologyCategory.homLof_dgCohomologyId R X)
+
 /-- Koszul sign comparison between `DGCohomologyEnd R X` and `End (of R X)`. -/
 theorem toCatEndLinearEquiv_lof_mul_lof (X : C) {p q : ℤ}
     (g : DGCohomology R q X X) (f : DGCohomology R p X X) :
@@ -199,6 +222,7 @@ theorem toCatEndLinearEquiv_lof_mul_lof (X : C) {p q : ℤ}
   congr 1; apply CategoryTheory.End.ext
   rw [toCatEndLinearEquiv_lof_asHom, End.mul_asHom, toCatEndLinearEquiv_lof_asHom,
     toCatEndLinearEquiv_lof_asHom, DGCohomologyCategory.homLof_comp_self]
+
 /-- Categorical multiplication of homogeneous summands in `End (DGCohomologyCategory.of R X)`. -/
 theorem catEnd_of_homLof_mul (X : C) {p q n : ℤ} (h : p + q = n)
     (g : DGCohomology R q X X) (f : DGCohomology R p X X) :
@@ -206,6 +230,7 @@ theorem catEnd_of_homLof_mul (X : C) {p q n : ℤ} (h : p + q = n)
         End.of (DGCohomologyCategory.homLof R X X p f) =
       End.of (DGCohomologyCategory.homLof R X X n (dgCohomologyComp R p q n h f g)) :=
   CategoryTheory.End.ext (DGCohomologyCategory.homLof_comp R h f g)
+
 /-- A homogeneous endomorphism `lof n f` is a cycle in `DGEnd R X` iff `f ∈ dgCyclesDeg`. -/
 theorem lof_mem_dgEnd_cycles_iff {X : C} {n : ℤ} {f : DGHom R n X X} :
     DirectSum.lof R ℤ (fun k ↦ DGHom R k X X) n f ∈
@@ -213,6 +238,7 @@ theorem lof_mem_dgEnd_cycles_iff {X : C} {n : ℤ} {f : DGHom R n X X} :
   rw [IsDGAlgebra.mem_cycles, DGEnd.differential_lof, mem_dgCyclesDeg]
   exact ⟨fun h ↦ DirectSum.of_injective (n + 1) (h.trans (map_zero _).symm),
     fun h ↦ by rw [h, map_zero]⟩
+
 private lemma component_mem_dgCyclesDeg (X : C)
     (z : (DGEnd.isDGAlgebra (R := R) (X := X)).cycles) (n : ℤ) :
     (z : DGEnd R X) n ∈ dgCyclesDeg R n X X := by
@@ -230,6 +256,7 @@ private lemma component_mem_dgCyclesDeg (X : C)
       · rw [DirectSum.of_eq_of_ne _ _ _ (by omega), DirectSum.of_eq_of_ne _ _ _ (Ne.symm hkn),
           map_zero]
   exact (mem_dgCyclesDeg R).mpr ((hcomp (z : DGEnd R X)).symm.trans h0)
+
 private noncomputable def dgEndCyclesLinearEquiv (X : C) :
     (DGEnd.isDGAlgebra (R := R) (X := X)).cycles ≃ₗ[R] ⨁ n : ℤ, dgCyclesDeg R n X X where
   toFun z := (TauCeti.DirectSum.piSubmoduleEquiv (R := R) (ι := ℤ)
@@ -261,18 +288,21 @@ private noncomputable def dgEndCyclesLinearEquiv (X : C) :
     apply (TauCeti.DirectSum.piSubmoduleEquiv (R := R) (ι := ℤ)
       (M := fun k ↦ DGHom R k X X) (fun n ↦ dgCyclesDeg R n X X)).injective
     ext1; rw [map_smul, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]; rfl
+
 private theorem dgEndCyclesLinearEquiv_symm_lof (X : C) (n : ℤ) (f : dgCyclesDeg R n X X) :
     ((dgEndCyclesLinearEquiv R X).symm
       (DirectSum.lof R ℤ (fun k ↦ dgCyclesDeg R k X X) n f) : DGEnd R X) =
         DirectSum.lof R ℤ (fun k ↦ DGHom R k X X) n f.1 :=
   TauCeti.DirectSum.piInclusion_lof (R := R) (ι := ℤ) (M := fun k ↦ DGHom R k X X)
     (fun k ↦ dgCyclesDeg R k X X) n f
+
 private theorem dgEndCyclesLinearEquiv_lof (X : C) (n : ℤ) (f : dgCyclesDeg R n X X) :
     dgEndCyclesLinearEquiv R X
       ⟨DirectSum.lof R ℤ (fun k ↦ DGHom R k X X) n f.1, (lof_mem_dgEnd_cycles_iff R).mpr f.2⟩ =
       DirectSum.lof R ℤ (fun k ↦ dgCyclesDeg R k X X) n f := by
   apply (dgEndCyclesLinearEquiv R X).symm.injective
   rw [LinearEquiv.symm_apply_apply]; ext1; exact (dgEndCyclesLinearEquiv_symm_lof R X n f).symm
+
 private noncomputable def cyclesToCohomologyEndAlgHom (X : C) :
     (DGEnd.isDGAlgebra (R := R) (X := X)).cycles →ₐ[R] DGCohomologyEnd R X :=
   let φ : (DGEnd.isDGAlgebra (R := R) (X := X)).cycles →ₗ[R] DGCohomologyEnd R X :=
@@ -317,6 +347,7 @@ private noncomputable def cyclesToCohomologyEndAlgHom (X : C) :
           rw [← dgCohomologyClass_def R p f.1 f.2, ← dgCohomologyClass_def R q g.1 g.2,
             dgCohomologyComp_dgCohomologyClass, ← dgCohomologyClass_units_smul,
             dgCohomologyClass_def])
+
 private theorem cyclesToCohomologyEndAlgHom_lof (X : C) (n : ℤ) (f : DGHom R n X X)
     (hf : f ∈ dgCyclesDeg R n X X) :
     cyclesToCohomologyEndAlgHom R X
@@ -324,6 +355,7 @@ private theorem cyclesToCohomologyEndAlgHom_lof (X : C) (n : ℤ) (f : DGHom R n
       lof R X n (dgCohomologyClass R n f hf) := by
   change DirectSum.lmap _ (dgEndCyclesLinearEquiv R X ⟨DirectSum.lof R ℤ _ n f, _⟩) = _
   rw [dgEndCyclesLinearEquiv_lof R X n ⟨f, hf⟩, DirectSum.lmap_lof, ← dgCohomologyClass_def]
+
 private theorem cyclesToCohomologyEndAlgHom_surjective (X : C) :
     Function.Surjective (cyclesToCohomologyEndAlgHom R X) := fun y ↦ by
   induction y using DirectSum.induction_on with
@@ -334,6 +366,7 @@ private theorem cyclesToCohomologyEndAlgHom_surjective (X : C) :
     obtain ⟨f, hf, hclass⟩ := exists_dgCohomologyClass_eq R u
     exact ⟨⟨DirectSum.lof R ℤ (fun k ↦ DGHom R k X X) n f, (lof_mem_dgEnd_cycles_iff R).mpr hf⟩,
       by rw [cyclesToCohomologyEndAlgHom_lof R X n f hf, hclass, DirectSum.lof_eq_of]⟩
+
 private theorem ker_cyclesToCohomologyEndAlgHom (X : C) :
     RingHom.ker (cyclesToCohomologyEndAlgHom R X) =
       (DGEnd.isDGAlgebra (R := R) (X := X)).boundaries.asIdeal := by
@@ -370,11 +403,13 @@ private theorem ker_cyclesToCohomologyEndAlgHom (X : C) :
       by_cases hkn : k + 1 = n
       · subst hkn; rw [DirectSum.of_eq_same, mem_dgBoundariesDeg_add_one]; exact ⟨b, rfl⟩
       · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hkn)]; exact (dgBoundariesDeg R n X X).zero_mem
+
 /-- Graded `R`-algebra isomorphism `(DGEnd.isDGAlgebra X).Cohomology ≃ₐ[R] DGCohomologyEnd R X`. -/
 def endCohomologyAlgEquiv (X : C) :
     (DGEnd.isDGAlgebra (R := R) (X := X)).Cohomology ≃ₐ[R] DGCohomologyEnd R X :=
   (Ideal.quotientEquivAlgOfEq R (ker_cyclesToCohomologyEndAlgHom R X).symm).trans
     (Ideal.quotientKerAlgEquivOfSurjective (cyclesToCohomologyEndAlgHom_surjective R X))
+
 /-- Evaluation of `endCohomologyAlgEquiv R X` on the class of a homogeneous cycle `lof n f`. -/
 @[simp] theorem endCohomologyAlgEquiv_mk_lof (X : C) (n : ℤ) (f : DGHom R n X X)
     (hf : f ∈ dgCyclesDeg R n X X) :
@@ -384,6 +419,7 @@ def endCohomologyAlgEquiv (X : C) :
       lof R X n (dgCohomologyClass R n f hf) := by
   rw [endCohomologyAlgEquiv, AlgEquiv.trans_apply, Ideal.quotientEquivAlgOfEq_mk,
     Ideal.quotientKerAlgEquivOfSurjective_mk, cyclesToCohomologyEndAlgHom_lof]
+
 /-- `endCohomologyAlgEquiv R X` matches `cohomologyGrading n` with `grading R X n` pointwise. -/
 theorem endCohomologyAlgEquiv_mem_grading_iff (X : C) (n : ℤ)
     (x : (DGEnd.isDGAlgebra (R := R) (X := X)).Cohomology) :
@@ -403,6 +439,7 @@ theorem endCohomologyAlgEquiv_mem_grading_iff (X : C) (n : ℤ)
     have hzeq : z = ⟨DirectSum.lof R ℤ (fun k ↦ DGHom R k X X) n f,
         (lof_mem_dgEnd_cycles_iff R).mpr hfc⟩ := Subtype.ext hf.symm
     rw [hzeq, endCohomologyAlgEquiv_mk_lof R X n f hfc]; exact lof_mem_grading R _
+
 /-- `endCohomologyAlgEquiv R X` identifies `cohomologyGrading n` with `grading R X n`. -/
 theorem map_cohomologyGrading_endCohomologyAlgEquiv (X : C) (n : ℤ) :
     ((DGEnd.isDGAlgebra (R := R) (X := X)).cohomologyGrading n).map

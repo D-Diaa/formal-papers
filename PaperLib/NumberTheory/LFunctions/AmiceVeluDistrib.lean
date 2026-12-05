@@ -77,32 +77,40 @@ namespace NumberTheory.LFunctions.AmiceVeluDistrib
 /-- Canonical ring homomorphism `ZMod (p ^ n) →+* ZMod (p ^ m)` reducing residue balls (`m ≤ n`). -/
 def ballCastHom (p : ℕ) {m n : ℕ} (hmn : m ≤ n) : ZMod (p ^ n) →+* ZMod (p ^ m) :=
   ZMod.castHom (pow_dvd_pow p hmn) (ZMod (p ^ m))
+
 /-- At equal levels `n ≤ n`, `ballCastHom` is the identity on `ZMod (p ^ n)`. -/
 @[scoped simp] theorem ballCastHom_self (p n : ℕ) (a : ZMod (p ^ n)) :
     ballCastHom p (le_refl n) a = a := by simp [ballCastHom]
+
 /-- Composition of `ballCastHom` across `l ≤ m ≤ n` agrees with the direct projection `l ≤ n`. -/
 theorem ballCastHom_comp (p : ℕ) {l m n : ℕ} (hlm : l ≤ m) (hmn : m ≤ n) (c : ZMod (p ^ n)) :
     ballCastHom p hlm (ballCastHom p hmn c) = ballCastHom p (le_trans hlm hmn) c := by
   have hcomp : (ballCastHom p hlm).comp (ballCastHom p hmn) = ballCastHom p (le_trans hlm hmn) := by
     simp [ballCastHom, ZMod.castHom_comp]
   exact RingHom.congr_fun hcomp c
+
 /-- Multi-step inverse-image fiber in `ZMod (p ^ n)` over `a : ZMod (p ^ m)` for `m ≤ n`. -/
 def ballLevelFiber (p : ℕ) [Fact (Nat.Prime p)] {m n : ℕ} (hmn : m ≤ n) (a : ZMod (p ^ m)) :
     Finset (ZMod (p ^ n)) := Finset.univ.filter (fun b => ballCastHom p hmn b = a)
+
 /-- One-step inverse-image fiber in `ZMod (p ^ (n + 1))` over `a : ZMod (p ^ n)`. -/
 def ballStepFiber (p : ℕ) [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n)) :
     Finset (ZMod (p ^ (n + 1))) := ballLevelFiber p (Nat.le_succ n) a
+
 /-- Membership in `ballLevelFiber p hmn a` is equivalent to `ballCastHom p hmn b = a`. -/
 @[scoped simp] theorem mem_ballLevelFiber_iff {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ} (hmn : m ≤ n)
     (a : ZMod (p ^ m)) (b : ZMod (p ^ n)) :
     b ∈ ballLevelFiber p hmn a ↔ ballCastHom p hmn b = a := by simp [ballLevelFiber]
+
 /-- Membership in `ballStepFiber p n a` is equivalent to `ballCastHom p (Nat.le_succ n) b = a`. -/
 @[scoped simp] theorem mem_ballStepFiber_iff {p : ℕ} [Fact (Nat.Prime p)] {n : ℕ} (a : ZMod (p ^ n))
     (b : ZMod (p ^ (n + 1))) :
     b ∈ ballStepFiber p n a ↔ ballCastHom p (Nat.le_succ n) b = a := by simp [ballStepFiber]
+
 /-- Canonical lift `(a.val + c.val * p ^ n : ZMod (p ^ (n + 1)))` of `a` and digit `c : Fin p`. -/
 def ballDigitLift (p n : ℕ) (a : ZMod (p ^ n)) (c : Fin p) : ZMod (p ^ (n + 1)) :=
   ((a.val + c.val * p ^ n : ℕ) : ZMod (p ^ (n + 1)))
+
 private theorem add_digit_mul_pow_lt {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n))
     (c : Fin p) : a.val + c.val * p ^ n < p ^ (n + 1) := by
   have ha : a.val < p ^ n := ZMod.val_lt a
@@ -113,10 +121,12 @@ private theorem add_digit_mul_pow_lt {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a
     _ = (c.val + 1) * p ^ n := by ring
     _ ≤ p * p ^ n := hmul
     _ = p ^ (n + 1) := by rw [pow_succ']
+
 /-- For prime `p`, `(ballDigitLift p n a c).val = a.val + c.val * p ^ n`. -/
 @[scoped simp] theorem val_ballDigitLift {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n))
     (c : Fin p) : (ballDigitLift p n a c).val = a.val + c.val * p ^ n := by
   rw [ballDigitLift, ZMod.val_natCast_of_lt (add_digit_mul_pow_lt n a c)]
+
 /-- Projecting `ballDigitLift p n a c` down to `ZMod (p ^ n)` recovers `a`. -/
 @[scoped simp] theorem ballCastHom_ballDigitLift {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ)
     (a : ZMod (p ^ n)) (c : Fin p) :
@@ -125,6 +135,7 @@ private theorem add_digit_mul_pow_lt {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a
   rw [ZMod.natCast_zmod_val a]
   have hp0 : ((p : ZMod (p ^ n)) ^ n) = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
   rw [hp0, mul_zero, add_zero]
+
 /-- Every `b ∈ ballLevelFiber p hmn a` satisfies `b.val = a.val + (b.val / p ^ m) * p ^ m`. -/
 theorem val_eq_add_mul_pow_of_mem_ballLevelFiber {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ}
     (hmn : m ≤ n) {a : ZMod (p ^ m)} {b : ZMod (p ^ n)} (hb : b ∈ ballLevelFiber p hmn a) :
@@ -136,6 +147,7 @@ theorem val_eq_add_mul_pow_of_mem_ballLevelFiber {p : ℕ} [Fact (Nat.Prime p)] 
   have hdiv := Nat.div_add_mod b.val (p ^ m)
   rw [hmod] at hdiv
   linarith
+
 /-- `ballStepFiber p n a` is the Finset image of `Finset.univ` under `ballDigitLift p n a`. -/
 theorem ballStepFiber_eq_image_digitLift {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n)) :
     ballStepFiber p n a = Finset.univ.image (ballDigitLift p n a) := by
@@ -156,6 +168,7 @@ theorem ballStepFiber_eq_image_digitLift {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ
     exact hval.symm
   · rintro ⟨c, rfl⟩
     exact ballCastHom_ballDigitLift n a c
+
 /-- Each one-step residue-ball fiber `ballStepFiber p n a` has exact cardinality `p`. -/
 theorem card_ballStepFiber {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n)) :
     (ballStepFiber p n a).card = p := by
@@ -166,10 +179,12 @@ theorem card_ballStepFiber {p : ℕ} [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p
     have hv : (ballDigitLift p n a c₁).val = (ballDigitLift p n a c₂).val := congrArg ZMod.val hc
     rw [val_ballDigitLift, val_ballDigitLift] at hv
     exact Fin.ext (Nat.eq_of_mul_eq_mul_right hpn (Nat.add_left_cancel hv))
+
 private theorem ballLevelFiber_zero_step (p : ℕ) [Fact (Nat.Prime p)] (n : ℕ) (a : ZMod (p ^ n)) :
     ballLevelFiber p (le_refl n) a = {a} := by
   ext b
   simp [ballLevelFiber]
+
 private theorem ballLevelFiber_trans_biUnion (p : ℕ) [Fact (Nat.Prime p)] {l m n : ℕ} (hlm : l ≤ m)
     (hmn : m ≤ n) (a : ZMod (p ^ l)) :
     ballLevelFiber p (le_trans hlm hmn) a =
@@ -178,6 +193,7 @@ private theorem ballLevelFiber_trans_biUnion (p : ℕ) [Fact (Nat.Prime p)] {l m
   simp only [mem_ballLevelFiber_iff, Finset.mem_biUnion]
   exact ⟨fun hc => ⟨ballCastHom p hmn c, by rw [ballCastHom_comp, hc], rfl⟩,
     fun ⟨b, hb, hcb⟩ => by rw [← ballCastHom_comp p hlm hmn c, hcb, hb]⟩
+
 private theorem pairwiseDisjoint_ballLevelFiber (p : ℕ) [Fact (Nat.Prime p)] {m n : ℕ}
     (hmn : m ≤ n) (s : Finset (ZMod (p ^ m))) :
     (s : Set (ZMod (p ^ m))).PairwiseDisjoint (ballLevelFiber p hmn) := by
@@ -187,6 +203,7 @@ private theorem pairwiseDisjoint_ballLevelFiber (p : ℕ) [Fact (Nat.Prime p)] {
   intro c hc₁ hc₂
   rw [mem_ballLevelFiber_iff] at hc₁ hc₂
   exact hne (hc₁.symm.trans hc₂)
+
 /-- For prime `p` and `m ≤ n`, `ballLevelFiber p hmn a` has exact cardinality `p ^ (n - m)`. -/
 theorem card_ballLevelFiber {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ} (hmn : m ≤ n)
     (a : ZMod (p ^ m)) : (ballLevelFiber p hmn a).card = p ^ (n - m) := by
@@ -198,10 +215,12 @@ theorem card_ballLevelFiber {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ} (hmn : m 
     have hstep : ∀ b ∈ ballLevelFiber p hmk a, (ballLevelFiber p (Nat.le_succ k) b).card = p :=
       fun b _ => card_ballStepFiber k b
     rw [Finset.sum_congr rfl hstep, Finset.sum_const, ih, smul_eq_mul, Nat.succ_sub hmk, pow_succ]
+
 /-- Projective residue-ball distribution condition `∑_{b ∈ stepFiber} D (n + 1) b = D n a`. -/
 def IsBallProjDistrib {K : Type*} [AddCommMonoid K] (p : ℕ) [Fact (Nat.Prime p)]
     (D : (n : ℕ) → ZMod (p ^ n) → K) : Prop :=
   ∀ (n : ℕ) (a : ZMod (p ^ n)), ∑ b ∈ ballStepFiber p n a, D (n + 1) b = D n a
+
 /-- Multi-step projective additivity across `ballLevelFiber p hmn a` (`m ≤ n`). -/
 theorem ballLevelFiber_sum_of_isBallProjDistrib {K : Type*} [AddCommMonoid K] {p : ℕ}
     [Fact (Nat.Prime p)] {D : (n : ℕ) → ZMod (p ^ n) → K} (hD : IsBallProjDistrib p D) {m n : ℕ}
@@ -214,10 +233,12 @@ theorem ballLevelFiber_sum_of_isBallProjDistrib {K : Type*} [AddCommMonoid K] {p
     have hstep : ∀ b ∈ ballLevelFiber p hmk a,
         ∑ c ∈ ballLevelFiber p (Nat.le_succ k) b, D (k + 1) c = D k b := fun b _ => hD k b
     rw [Finset.sum_congr rfl hstep, ih]
+
 /-- Finite-level integral `∑ a : ZMod (p ^ n), φ a * D n a` of `φ` against `D`. -/
 def integrateLocConstBall {K : Type*} [Semiring K] {p : ℕ} [Fact (Nat.Prime p)]
     (D : (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ) (φ : ZMod (p ^ n) → K) : K :=
   ∑ a : ZMod (p ^ n), φ a * D n a
+
 /-- Refinement pullback invariance of `integrateLocConstBall` across `m ≤ n`. -/
 theorem integrateLocConstBall_pullback {K : Type*} [Semiring K] {p : ℕ} [Fact (Nat.Prime p)]
     {D : (n : ℕ) → ZMod (p ^ n) → K} (hD : IsBallProjDistrib p D) {m n : ℕ} (hmn : m ≤ n)
@@ -233,6 +254,7 @@ theorem integrateLocConstBall_pullback {K : Type*} [Semiring K] {p : ℕ} [Fact 
   have hconst : ∀ b ∈ ballLevelFiber p hmn a, φ (ballCastHom p hmn b) * D n b = φ a * D n b :=
     fun b hb => by rw [(mem_ballLevelFiber_iff hmn a b).mp hb]
   rw [Finset.sum_congr rfl hconst, ← Finset.mul_sum, ballLevelFiber_sum_of_isBallProjDistrib hD]
+
 /-- `K`-linearity of `integrateLocConstBall` in the locally constant integrand. -/
 theorem integrateLocConstBall_linear {K : Type*} [Semiring K] {p : ℕ} [Fact (Nat.Prime p)]
     (D : (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ) (c : K) (φ ψ : ZMod (p ^ n) → K) :
@@ -242,12 +264,15 @@ theorem integrateLocConstBall_linear {K : Type*} [Semiring K] {p : ℕ} [Fact (N
   have hexp : ∀ a : ZMod (p ^ n), (c * φ a + ψ a) * D n a =
       c * (φ a * D n a) + ψ a * D n a := fun a => by rw [add_mul, mul_assoc]
   simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum]
+
 /-- Fiber in `(ZMod (p ^ n))ˣ` above `u : (ZMod (p ^ m))ˣ` under `ZMod.unitsMap`. -/
 def ballUnitFiber (p : ℕ) [Fact (Nat.Prime p)] {m n : ℕ} (hmn : m ≤ n) (u : (ZMod (p ^ m))ˣ) :
     Finset (ZMod (p ^ n))ˣ := Finset.univ.filter (fun v => ZMod.unitsMap (pow_dvd_pow p hmn) v = u)
+
 /-- Restriction of a ball distribution `D` to the multiplicative unit group `(ZMod (p ^ n))ˣ`. -/
 def evalDistribUnits {K : Type*} {p : ℕ} (D : (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ)
     (u : (ZMod (p ^ n))ˣ) : K := D n (u : ZMod (p ^ n))
+
 /-- Hensel unit lifting: if `1 ≤ m ≤ n` and `ballCastHom p hmn b` is a unit, then `b` is a unit. -/
 theorem isUnit_of_ballCastHom_isUnit {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ} (hm : 1 ≤ m)
     (hmn : m ≤ n) {b : ZMod (p ^ n)} (hb : IsUnit (ballCastHom p hmn b)) : IsUnit b := by
@@ -282,6 +307,7 @@ theorem isUnit_of_ballCastHom_isUnit {p : ℕ} [Fact (Nat.Prime p)] {m n : ℕ} 
     dsimp [w]
     linear_combination hgeom
   exact ⟨⟨b, w, hbw, mul_comm w b ▸ hbw⟩, rfl⟩
+
 /-- Projective additivity of `evalDistribUnits D` across `ballUnitFiber p hmn u` (`1 ≤ m ≤ n`). -/
 theorem ballUnitFiber_sum_evalDistribUnits {K : Type*} [AddCommMonoid K] {p : ℕ}
     [Fact (Nat.Prime p)] {D : (n : ℕ) → ZMod (p ^ n) → K} (hD : IsBallProjDistrib p D)
@@ -306,6 +332,7 @@ theorem ballUnitFiber_sum_evalDistribUnits {K : Type*} [AddCommMonoid K] {p : �
   rw [Finset.sum_image]
   intro v₁ _ v₂ _ hv
   exact Units.ext hv
+
 /-- Level-`1` unit depletion: `∑ u : (ZMod (p ^ 1))ˣ, evalDistribUnits D 1 u = D 0 0 - D 1 0`. -/
 theorem sum_evalDistribUnits_level_one {K : Type*} [AddCommGroup K] {p : ℕ} [Fact (Nat.Prime p)]
     {D : (n : ℕ) → ZMod (p ^ n) → K} (hD : IsBallProjDistrib p D) :
@@ -360,19 +387,23 @@ structure HeckeBallPinning (K : Type*) [Monoid K] where
   nebentypusVal : K
   /-- Chosen invertible root `α ∈ Kˣ` of the `p`-th Hecke polynomial. -/
   eigenroot : Kˣ
+
 /-- Companion root `β = a_p - α` of a `HeckeBallPinning`. -/
 def amiceDualRoot {K : Type*} [Ring K] (H : HeckeBallPinning K) : K :=
   H.heckeTrace - (H.eigenroot : K)
+
 /-- `p`-th Hecke polynomial `X^2 - a_p X + ε_p p^(k - 1)` in `Polynomial K`. -/
 noncomputable def amiceHeckePoly {K : Type*} [CommRing K] (p : ℕ)
     (H : HeckeBallPinning K) : Polynomial K :=
   Polynomial.X ^ 2 - Polynomial.C H.heckeTrace * Polynomial.X +
     Polynomial.C (H.nebentypusVal * (p : K) ^ (H.weight - 1))
+
 /-- Predicate asserting `2 ≤ H.weight` and `α^2 - a_p α + ε_p p^(k - 1) = 0`. -/
 def IsAmiceEigenroot {K : Type*} [CommRing K] (p : ℕ) (H : HeckeBallPinning K) : Prop :=
   2 ≤ H.weight ∧
     (H.eigenroot : K) ^ 2 - H.heckeTrace * (H.eigenroot : K) +
       H.nebentypusVal * (p : K) ^ (H.weight - 1) = 0
+
 /-- Vieta sum and product relations `α + β = a_p` and `α * β = ε_p p^(k - 1)`. -/
 theorem eigenroot_add_and_mul_amiceDualRoot {K : Type*} [CommRing K] {p : ℕ}
     {H : HeckeBallPinning K} (hH : IsAmiceEigenroot p H) :
@@ -381,6 +412,7 @@ theorem eigenroot_add_and_mul_amiceDualRoot {K : Type*} [CommRing K] {p : ℕ}
   unfold amiceDualRoot
   refine ⟨by ring, ?_⟩
   linear_combination -hH.2
+
 /-- Exact linear factorization `amiceHeckePoly p H = (X - C α) * (X - C β)` in `Polynomial K`. -/
 theorem amiceHeckePoly_factorization {K : Type*} [CommRing K] {p : ℕ}
     {H : HeckeBallPinning K} (hH : IsAmiceEigenroot p H) :
@@ -392,9 +424,11 @@ theorem amiceHeckePoly_factorization {K : Type*} [CommRing K] {p : ℕ}
   rw [← hsum, ← hprod]
   simp only [map_add, map_mul]
   ring
+
 /-- `β`-stabilized sequence `v n = u (n + 1) - β * u n` associated to a scalar sequence `u`. -/
 def amiceStabilizeSeq {K : Type*} [Ring K] (H : HeckeBallPinning K) (u : ℕ → K) (n : ℕ) : K :=
   u (n + 1) - amiceDualRoot H * u n
+
 /-- Scalar Hecke `p`-stabilization: `amiceStabilizeSeq H u` is an exact `α`-eigensequence. -/
 theorem amiceStabilizeSeq_succ_and_pow {K : Type*} [CommRing K] {p : ℕ} {H : HeckeBallPinning K}
     (hH : IsAmiceEigenroot p H) {u : ℕ → K}
@@ -416,6 +450,7 @@ theorem amiceStabilizeSeq_succ_and_pow {K : Type*} [CommRing K] {p : ℕ} {H : H
   | succ m ih =>
     rw [hstep m, ih, pow_succ']
     ring
+
 /-- Two-step Hecke modular symbol relation on residue balls `ZMod (p ^ n)` at weight `2 ≤ k`. -/
 def IsHeckeBallSymbol {K : Type*} [CommRing K] (p : ℕ) [Fact (Nat.Prime p)] (H : HeckeBallPinning K)
     (F : (n : ℕ) → ZMod (p ^ n) → K) : Prop :=
@@ -424,14 +459,17 @@ def IsHeckeBallSymbol {K : Type*} [CommRing K] (p : ℕ) [Fact (Nat.Prime p)] (H
       ∑ b ∈ ballStepFiber p (n + 1) a', F (n + 2) b =
         H.heckeTrace * F (n + 1) a' -
           H.nebentypusVal * (p : K) ^ (H.weight - 2) * F n (ballCastHom p (Nat.le_succ n) a')
+
 /-- `β`-stabilized modular symbol `(∑_{a' ∈ fiber(a)} F (n + 1) a') - β * F n a` on balls. -/
 def stabilizeBallSymbol {K : Type*} [CommRing K] (p : ℕ) [Fact (Nat.Prime p)]
     (H : HeckeBallPinning K) (F : (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ) (a : ZMod (p ^ n)) : K :=
   (∑ a' ∈ ballStepFiber p n a, F (n + 1) a') - amiceDualRoot H * F n a
+
 /-- One-step `U_p`-eigenfamily relation `∑_{b ∈ fiber(a)} I (n + 1) b = α * I n a` on balls. -/
 def IsUpBallEigen {K : Type*} [Semiring K] (p : ℕ) [Fact (Nat.Prime p)] (α : Kˣ)
     (I : (n : ℕ) → ZMod (p ^ n) → K) : Prop :=
   ∀ (n : ℕ) (a : ZMod (p ^ n)), ∑ b ∈ ballStepFiber p n a, I (n + 1) b = (α : K) * I n a
+
 /-- Ball-level Hecke `p`-stabilization theorem producing a one-step `U_p`-eigenfamily. -/
 theorem isUpBallEigen_stabilizeBallSymbol {K : Type*} [CommRing K] {p : ℕ} [Fact (Nat.Prime p)]
     {H : HeckeBallPinning K} (hH : IsAmiceEigenroot p H) {F : (n : ℕ) → ZMod (p ^ n) → K}
@@ -464,14 +502,17 @@ theorem isUpBallEigen_stabilizeBallSymbol {K : Type*} [CommRing K] {p : ℕ} [Fa
       _ = (H.eigenroot : K) * amiceDualRoot H * F n a := by rw [← hprod]
   rw [htr, hneb]
   ring
+
 /-- Amice-scaled family `((α⁻¹ : Kˣ) : K) ^ n * I n a` normalizing a `U_p`-eigenfamily `I`. -/
 def amiceScaleDistrib {K : Type*} [CommRing K] {p : ℕ} (α : Kˣ)
     (I : (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ) (a : ZMod (p ^ n)) : K :=
   ((α⁻¹ : Kˣ) : K) ^ n * I n a
+
 /-- At level `0`, `amiceScaleDistrib α I` agrees identically with `I 0`. -/
 @[scoped simp] theorem amiceScaleDistrib_zero {K : Type*} [CommRing K] {p : ℕ} (α : Kˣ)
     (I : (n : ℕ) → ZMod (p ^ n) → K) (a : ZMod (p ^ 0)) :
     amiceScaleDistrib α I 0 a = I 0 a := by simp [amiceScaleDistrib]
+
 /-- Normalizing any `U_p`-eigenfamily `I` by `(α⁻¹) ^ n` yields a projective distribution. -/
 theorem isBallProjDistrib_amiceScaleDistrib {K : Type*} [CommRing K] {p : ℕ} [Fact (Nat.Prime p)]
     {α : Kˣ} {I : (n : ℕ) → ZMod (p ^ n) → K} (hI : IsUpBallEigen p α I) :
@@ -483,11 +524,13 @@ theorem isBallProjDistrib_amiceScaleDistrib {K : Type*} [CommRing K] {p : ℕ} [
     (((α⁻¹ : Kˣ) : K) ^ n * ((α⁻¹ : Kˣ) : K)) * ((α : K) * I n a) =
         ((α⁻¹ : Kˣ) : K) ^ n * ((((α⁻¹ : Kˣ) : K) * (α : K)) * I n a) := by ring
     _ = ((α⁻¹ : Kˣ) : K) ^ n * I n a := by rw [Units.inv_mul, one_mul]
+
 /-- Radial modular symbol `p ^ (-n) * u n` on `ZMod (p ^ n)` over a characteristic-zero field. -/
 noncomputable def sphericalBallSymbol {K : Type*} [Field K] [CharZero K] (p : ℕ)
     [Fact (Nat.Prime p)] (u : ℕ → K) : (n : ℕ) → ZMod (p ^ n) → K :=
   fun n _ =>
     (((Units.mk0 (p : K) (Nat.cast_ne_zero.mpr (Nat.Prime.ne_zero Fact.out)))⁻¹ : Kˣ) : K) ^ n * u n
+
 /-- Any scalar Hecke recurrence solution `u` induces a two-step symbol `sphericalBallSymbol p u`. -/
 theorem isHeckeBallSymbol_sphericalBallSymbol {K : Type*} [Field K] [CharZero K] {p : ℕ}
     [Fact (Nat.Prime p)] {H : HeckeBallPinning K} (hk : 2 ≤ H.weight) {u : ℕ → K}
@@ -538,14 +581,17 @@ theorem isHeckeBallSymbol_sphericalBallSymbol {K : Type*} [Field K] [CharZero K]
 /-- Degree-indexed projective moment tower predicate `∀ m, IsBallProjDistrib p (μ m)`. -/
 def IsProjMomentTower {K : Type*} [AddCommMonoid K] (p : ℕ) [Fact (Nat.Prime p)]
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) : Prop := ∀ m : ℕ, IsBallProjDistrib p (μ m)
+
 /-- Local Taylor shifted moment `M_j(μ, n, a) = ∑_{m=0}^j (j choose m) (-a.val)^(j - m) μ m n a`. -/
 def ballTaylorMoment {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (j n : ℕ) (a : ZMod (p ^ n)) : K :=
   ∑ m ∈ Finset.range (j + 1), (Nat.choose j m : K) * (-(a.val : K)) ^ (j - m) * μ m n a
+
 /-- At Taylor order `0`, `ballTaylorMoment μ 0 n a` equals the degree-`0` mass `μ 0 n a`. -/
 @[scoped simp] theorem ballTaylorMoment_zero {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (n : ℕ) (a : ZMod (p ^ n)) :
     ballTaylorMoment μ 0 n a = μ 0 n a := by simp [ballTaylorMoment]
+
 /-- Subtraction linearity of `ballTaylorMoment` on moment towers. -/
 theorem ballTaylorMoment_sub {K : Type*} [CommRing K] {p : ℕ}
     (μ ν : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (j n : ℕ) (a : ZMod (p ^ n)) :
@@ -555,19 +601,23 @@ theorem ballTaylorMoment_sub {K : Type*} [CommRing K] {p : ℕ}
   refine Finset.sum_congr rfl fun m _ => ?_
   simp only [Pi.sub_apply]
   ring
+
 /-- Polynomial ball integral `P.sum (fun m c => c * μ m n a)` of `P : Polynomial K` on `(n, a)`. -/
 def integratePolyOnBall {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (P : Polynomial K) (n : ℕ) (a : ZMod (p ^ n)) : K :=
   P.sum (fun m c => c * μ m n a)
+
 private theorem integratePolyOnBall_monomial {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (m : ℕ) (c : K) (n : ℕ) (a : ZMod (p ^ n)) :
     integratePolyOnBall μ (Polynomial.monomial m c) n a = c * μ m n a := by
   simp [integratePolyOnBall]
+
 /-- Integrating the monomial `Polynomial.X ^ m` on `(n, a)` recovers `μ m n a`. -/
 @[scoped simp] theorem integratePolyOnBall_X_pow {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (m n : ℕ) (a : ZMod (p ^ n)) :
     integratePolyOnBall μ (Polynomial.X ^ m) n a = μ m n a := by
   rw [Polynomial.X_pow_eq_monomial, integratePolyOnBall_monomial, one_mul]
+
 /-- `K`-linearity of `integratePolyOnBall` in the polynomial integrand `P : Polynomial K`. -/
 theorem integratePolyOnBall_add_and_smul {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (c : K) (P Q : Polynomial K) (n : ℕ)
@@ -582,6 +632,7 @@ theorem integratePolyOnBall_add_and_smul {K : Type*} [CommRing K] {p : ℕ}
     rw [← Polynomial.smul_eq_C_mul, Polynomial.sum_smul_index' (b := c) (p := P)
       (f := fun m d => d * μ m n a) (fun _ => zero_mul _)]
     simp_rw [Polynomial.sum_def, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
+
 private theorem integratePolyOnBall_finset_sum {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) {ι : Type*} (s : Finset ι) (f : ι → Polynomial K)
     (n : ℕ) (a : ZMod (p ^ n)) :
@@ -592,6 +643,7 @@ private theorem integratePolyOnBall_finset_sum {K : Type*} [CommRing K] {p : ℕ
   | insert i t hit ih =>
     rw [Finset.sum_insert hit, (integratePolyOnBall_add_and_smul μ 0 (f i) _ n a).1, ih,
       Finset.sum_insert hit]
+
 private theorem integratePolyOnBall_X_add_C_pow {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (c : K) (r n : ℕ) (a : ZMod (p ^ n)) :
     integratePolyOnBall μ ((Polynomial.X + Polynomial.C c) ^ r) n a =
@@ -603,6 +655,7 @@ private theorem integratePolyOnBall_X_add_C_pow {K : Type*} [CommRing K] {p : �
     rw [← map_pow, ← Polynomial.C_eq_natCast, map_mul]
     ring
   rw [hterm, (integratePolyOnBall_add_and_smul μ _ _ 0 n a).2, integratePolyOnBall_X_pow]
+
 /-- Universal binomial inversion expanding `μ d n a` via `ballTaylorMoment μ r n a`. -/
 theorem moment_eq_sum_ballTaylorMoment {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (d n : ℕ) (a : ZMod (p ^ n)) :
@@ -633,6 +686,7 @@ theorem moment_eq_sum_ballTaylorMoment {K : Type*} [CommRing K] {p : ℕ}
         rw [hterm, (integratePolyOnBall_add_and_smul μ _ _ 0 n a).2,
           integratePolyOnBall_X_add_C_pow]
         rfl
+
 /-- Center-shift identity expanding Taylor moments around `c : K` via local moments at `b.val`. -/
 theorem ballTaylorMoment_shift_center {K : Type*} [CommRing K] {p : ℕ}
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) (j n : ℕ) (b : ZMod (p ^ n)) (c : K) :
@@ -655,6 +709,7 @@ theorem ballTaylorMoment_shift_center {K : Type*} [CommRing K] {p : ℕ}
     ring
   rw [hterm, (integratePolyOnBall_add_and_smul μ _ _ 0 n b).2, integratePolyOnBall_X_add_C_pow]
   rfl
+
 /-- Multi-level Taylor moment subdivision identity across `ballLevelFiber p hmn a` (`m ≤ n`). -/
 theorem ballTaylorMoment_eq_ballLevelFiber_sum {K : Type*} [CommRing K] {p : ℕ}
     [Fact (Nat.Prime p)] {μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K} {j : ℕ}
@@ -676,6 +731,7 @@ theorem ballTaylorMoment_eq_ballLevelFiber_sum {K : Type*} [CommRing K] {p : ℕ
   rw [← Finset.mul_sum]
   exact congrArg _ (ballLevelFiber_sum_of_isBallProjDistrib
     (hμ d (Nat.lt_succ_iff.mp (Finset.mem_range.mp hd))) hmn a).symm
+
 /-- One-step Taylor moment subdivision identity across `ballStepFiber p n a`. -/
 theorem ballTaylorMoment_eq_ballStepFiber_sum {K : Type*} [CommRing K] {p : ℕ} [Fact (Nat.Prime p)]
     {μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K} {j : ℕ} (hμ : ∀ d ≤ j, IsBallProjDistrib p (μ d))
@@ -686,6 +742,7 @@ theorem ballTaylorMoment_eq_ballStepFiber_sum {K : Type*} [CommRing K] {p : ℕ}
           (Nat.choose j r : K) * ((b.val : K) - (a.val : K)) ^ (j - r) *
             ballTaylorMoment μ r (n + 1) b :=
   ballTaylorMoment_eq_ballLevelFiber_sum hμ (Nat.le_succ n) a
+
 /-- Multi-level projective additivity of `integratePolyOnBall` for every `P : Polynomial K`. -/
 theorem integratePolyOnBall_ballLevelFiber_sum {K : Type*} [CommRing K] {p : ℕ}
     [Fact (Nat.Prime p)] {μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K} (hμ : IsProjMomentTower p μ)
@@ -701,23 +758,28 @@ theorem integratePolyOnBall_ballLevelFiber_sum {K : Type*} [CommRing K] {p : ℕ
 
 /-- Guarded additive valuation lower bound `x ≠ 0 → B ≤ v x`, extending `v` by `+∞` at `0`. -/
 def valLowerBound {K : Type*} [Zero K] (v : K → ℚ) (x : K) (B : ℚ) : Prop := x ≠ 0 → B ≤ v x
+
 /-- Separatedness: any `x : K` satisfying `valLowerBound v x B` for every `B : ℚ` vanishes. -/
 theorem eq_zero_of_forall_valLowerBound {K : Type*} [Zero K] {v : K → ℚ} {x : K}
     (h : ∀ B : ℚ, valLowerBound v x B) : x = 0 := by
   by_contra hx
   have hle : v x + 1 ≤ v x := h (v x + 1) hx
   linarith
+
 /-- Normalized `p`-adic ultrametric valuation axioms on a field `K`. -/
 def IsPadicUltrametric {K : Type*} [Field K] (p : ℕ) (v : K → ℚ) : Prop :=
   v (p : K) = 1 ∧
     (∀ x : K, x ≠ 0 → v (-x) = v x) ∧
     (∀ x y : K, x ≠ 0 → y ≠ 0 → v (x * y) = v x + v y) ∧
     (∀ x y : K, x ≠ 0 → y ≠ 0 → x + y ≠ 0 → min (v x) (v y) ≤ v (x + y))
+
 private theorem valLowerBound_zero {K : Type*} [Zero K] (v : K → ℚ) (B : ℚ) :
     valLowerBound v 0 B := fun h0 => False.elim (h0 rfl)
+
 private theorem valLowerBound_mono {K : Type*} [Zero K] {v : K → ℚ} {x : K} {B₁ B₂ : ℚ}
     (hB : B₁ ≤ B₂) (hx : valLowerBound v x B₂) : valLowerBound v x B₁ :=
   fun hx0 => le_trans hB (hx hx0)
+
 private theorem valLowerBound_neg {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {x : K} {B : ℚ} (hx : valLowerBound v x B) :
     valLowerBound v (-x) B := by
@@ -725,6 +787,7 @@ private theorem valLowerBound_neg {K : Type*} [Field K] {p : ℕ} {v : K → ℚ
   have hx0 : x ≠ 0 := neg_ne_zero.mp hnx
   rw [hv.2.1 x hx0]
   exact hx hx0
+
 private theorem valLowerBound_add {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {x y : K} {B : ℚ} (hx : valLowerBound v x B)
     (hy : valLowerBound v y B) : valLowerBound v (x + y) B := by
@@ -738,6 +801,7 @@ private theorem valLowerBound_add {K : Type*} [Field K] {p : ℕ} {v : K → ℚ
       rw [add_zero] at hxy ⊢
       exact hx hx0
     · exact le_trans (le_min (hx hx0) (hy hy0)) (hv.2.2.2 x y hx0 hy0 hxy)
+
 private theorem valLowerBound_mul {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {x y : K} {B₁ B₂ : ℚ} (hx : valLowerBound v x B₁)
     (hy : valLowerBound v y B₂) : valLowerBound v (x * y) (B₁ + B₂) := by
@@ -746,6 +810,7 @@ private theorem valLowerBound_mul {K : Type*} [Field K] {p : ℕ} {v : K → ℚ
   have hy0 : y ≠ 0 := right_ne_zero_of_mul hxy
   rw [hv.2.2.1 x y hx0 hy0]
   exact add_le_add (hx hx0) (hy hy0)
+
 private theorem valLowerBound_sum_const {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {ι : Type*} (s : Finset ι) (f : ι → K) (B : ℚ)
     (hf : ∀ i ∈ s, valLowerBound v (f i) B) : valLowerBound v (∑ i ∈ s, f i) B := by
@@ -756,6 +821,7 @@ private theorem valLowerBound_sum_const {K : Type*} [Field K] {p : ℕ} {v : K �
     rw [Finset.sum_insert hit]
     exact valLowerBound_add hv (hf i (Finset.mem_insert_self i t))
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+
 /-- Ultrametric finite-sum lower bound `s.inf' hs B` on any non-empty `Finset`. -/
 theorem valLowerBound_finset_sum_inf {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (f : ι → K)
@@ -763,16 +829,19 @@ theorem valLowerBound_finset_sum_inf {K : Type*} [Field K] {p : ℕ} {v : K → 
     valLowerBound v (∑ i ∈ s, f i) (s.inf' hs B) :=
   valLowerBound_sum_const hv s f (s.inf' hs B) fun i hi =>
     valLowerBound_mono (Finset.inf'_le B hi) (hB i hi)
+
 /-- Ultrametric finite-sum inequality `min_{i ∈ s} v (f i) ≤ v (∑ i ∈ s, f i)` when `∑ f i ≠ 0`. -/
 theorem ultrametric_finset_inf_le_sum {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {f : ι → K}
     (hsum : ∑ i ∈ s, f i ≠ 0) : s.inf' hs (fun i => v (f i)) ≤ v (∑ i ∈ s, f i) :=
   valLowerBound_finset_sum_inf hv hs f (fun i => v (f i)) (fun _ _ _ => le_rfl) hsum
+
 private theorem val_one_eq_zero {K : Type*} [Field K] {p : ℕ} {v : K → ℚ}
     (hv : IsPadicUltrametric p v) : v (1 : K) = 0 := by
   have h1 : v ((1 : K) * 1) = v 1 + v 1 := hv.2.2.1 1 1 one_ne_zero one_ne_zero
   rw [one_mul] at h1
   linarith
+
 /-- Every natural cast `(q : K)` satisfies `valLowerBound v (q : K) 0`, and `v (p ^ n) = n`. -/
 theorem valLowerBound_natCast_and_pow_p {K : Type*} [Field K] [CharZero K] {p : ℕ}
     [Fact (Nat.Prime p)] {v : K → ℚ} (hv : IsPadicUltrametric p v) (q n : ℕ) :
@@ -788,8 +857,10 @@ theorem valLowerBound_natCast_and_pow_p {K : Type*} [Field K] [CharZero K] {p : 
     | succ m ih =>
       have hp0 : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.Prime.ne_zero Fact.out)
       rw [pow_succ, hv.2.2.1 _ _ (pow_ne_zero m hp0) hp0, ih, hv.1, Nat.cast_succ]
+
 /-- Canonical supersingular slope `((k : ℚ) - 1) / 2` attached to modular weight `k`. -/
 def vishikSupersingularSlope (k : ℕ) : ℚ := ((k : ℚ) - 1) / 2
+
 /-- Both ordinary slope `0` and `vishikSupersingularSlope k` lie in `[0, k - 1)` for `2 ≤ k`. -/
 theorem ordinary_and_supersingular_slope_bounds {k : ℕ} (hk : 2 ≤ k) :
     (0 : ℚ) < (k : ℚ) - 1 ∧
@@ -798,6 +869,7 @@ theorem ordinary_and_supersingular_slope_bounds {k : ℕ} (hk : 2 ≤ k) :
   have hk_rat : (2 : ℚ) ≤ (k : ℚ) := by exact_mod_cast hk
   unfold vishikSupersingularSlope
   exact ⟨by linarith, by linarith, by linarith⟩
+
 /-- For `2 ≤ k` and any non-critical slope `0 ≤ h < (k : ℚ) - 1`, `⌊h⌋₊ ≤ k - 2`. -/
 theorem floor_slope_le_weight_sub_two {k : ℕ} {h : ℚ} (hk : 2 ≤ k) (hh0 : 0 ≤ h)
     (hhk : h < (k : ℚ) - 1) : ⌊h⌋₊ ≤ k - 2 := by
@@ -807,12 +879,14 @@ theorem floor_slope_le_weight_sub_two {k : ℕ} {h : ℚ} (hk : 2 ≤ k) (hh0 : 
   have hk1 : ((k - 1 : ℕ) : ℚ) = (k : ℚ) - 1 := by
     rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
   linarith [Nat.floor_le hh0]
+
 /-- Vishik-Amice-Velu `h`-admissibility of a moment tower `μ` (`v (M_j) ≥ n * (j - h) - C_j`). -/
 def IsVishikAdmissible {K : Type*} [CommRing K] (p : ℕ) [Fact (Nat.Prime p)] (v : K → ℚ) (h : ℚ)
     (μ : ℕ → (n : ℕ) → ZMod (p ^ n) → K) : Prop :=
   IsProjMomentTower p μ ∧
     ∀ j : ℕ, ∃ C : ℚ, ∀ (n : ℕ) (a : ZMod (p ^ n)),
       valLowerBound v (ballTaylorMoment μ j n a) ((n : ℚ) * ((j : ℚ) - h) - C)
+
 /-- Closure of `IsVishikAdmissible` under pointwise difference `μ - ν` of moment towers. -/
 theorem isVishikAdmissible_sub {K : Type*} [Field K] {p : ℕ} [Fact (Nat.Prime p)]
     {v : K → ℚ} (hv : IsPadicUltrametric p v) {h : ℚ} {μ ν : ℕ → (n : ℕ) → ZMod (p ^ n) → K}
@@ -827,6 +901,7 @@ theorem isVishikAdmissible_sub {K : Type*} [Field K] {p : ℕ} [Fact (Nat.Prime 
     exact valLowerBound_add hv
       (valLowerBound_mono (by linarith [le_max_left C₁ C₂]) (hC₁ n a))
       (valLowerBound_neg hv (valLowerBound_mono (by linarith [le_max_right C₁ C₂]) (hC₂ n a)))
+
 /-- Period-bound criterion: shifted modular period bound `n * j - C` yields `n * (j - h) - C`. -/
 theorem amiceScaleDistrib_taylor_valLowerBound {K : Type*} [Field K] {p : ℕ}
     {v : K → ℚ} (hv : IsPadicUltrametric p v) {α : Kˣ} {h C : ℚ} (hα : v (α : K) = h)
@@ -859,6 +934,7 @@ theorem amiceScaleDistrib_taylor_valLowerBound {K : Type*} [Field K] {p : ℕ}
   have hscale : valLowerBound v (((α⁻¹ : Kˣ) : K) ^ n) (-(n : ℚ) * h) :=
     fun _ => le_of_eq (hval_inv n).symm
   exact valLowerBound_mono (le_of_eq (by ring)) (valLowerBound_mul hv hscale hIj)
+
 /-- **Zero-Kernel Reconstruction Theorem**: if `δ` is `h`-admissible and `M_j(δ) = 0` for all
 `0 ≤ j ≤ ⌊h⌋₊`, then `δ d n a = 0` for every degree `d`, level `n`, and ball `a`. -/
 theorem eq_zero_of_isVishikAdmissible_vanish_low {K : Type*} [Field K] [CharZero K] {p : ℕ}
@@ -914,6 +990,7 @@ theorem eq_zero_of_isVishikAdmissible_vanish_low {K : Type*} [Field K] [CharZero
       rw [hnat]
       exact (valLowerBound_natCast_and_pow_p hv _ 0).1
     simpa only [zero_add] using valLowerBound_mul hv hcoeff hMr
+
 /-- **Amice-Velu-Vishik Uniqueness Theorem**: for `2 ≤ k` and `0 ≤ h < (k : ℚ) - 1`, two
 `h`-admissible moment towers agreeing on modular degrees `0 ≤ m ≤ k - 2` are equal everywhere. -/
 theorem amice_velu_vishik_uniqueness {K : Type*} [Field K] [CharZero K] {p : ℕ}
@@ -933,6 +1010,7 @@ theorem amice_velu_vishik_uniqueness {K : Type*} [Field K] [CharZero K] {p : ℕ
     simp [Pi.sub_apply, hmod m hmk N b]
   funext d n a
   exact sub_eq_zero.mp (eq_zero_of_isVishikAdmissible_vanish_low hv hsub_adm hlow d n a)
+
 /-- Unique reconstruction of arbitrary polynomial integrals `P : Polynomial K` on residue balls. -/
 theorem integratePolyOnBall_eq_of_agree_modular {K : Type*} [Field K] [CharZero K] {p : ℕ}
     [Fact (Nat.Prime p)] {v : K → ℚ} (hv : IsPadicUltrametric p v) {k : ℕ} {h : ℚ}
@@ -948,6 +1026,7 @@ theorem integratePolyOnBall_eq_of_agree_modular {K : Type*} [Field K] [CharZero 
 
 /-- Rational-valued additive `p`-adic valuation `(padicValRat p q : ℚ)` on `ℚ`. -/
 noncomputable def ratPadicValuation (p : ℕ) (q : ℚ) : ℚ := (padicValRat p q : ℚ)
+
 /-- For every prime `p`, `ratPadicValuation p` satisfies `IsPadicUltrametric p`. -/
 theorem isPadicUltrametric_ratPadicValuation {p : ℕ} [Fact (Nat.Prime p)] :
     IsPadicUltrametric p (ratPadicValuation p) := by
@@ -964,6 +1043,7 @@ theorem isPadicUltrametric_ratPadicValuation {p : ℕ} [Fact (Nat.Prime p)] :
   · intro x y _ _ hxy
     unfold ratPadicValuation
     exact_mod_cast padicValRat.min_le_padicValRat_add hxy
+
 /-- Closed ground evaluations of `ratPadicValuation` at `p = 3` and `p = 5`. -/
 theorem ratPadicValuation_three_and_five_evals :
     ratPadicValuation 3 (9 / 5) = 2 ∧ ratPadicValuation 5 (50 / 3) = 2 := by
@@ -997,9 +1077,11 @@ theorem ratPadicValuation_three_and_five_evals :
     have h2z : (padicValRat 5 2 : ℚ) = 0 := by
       exact_mod_cast padicValInt.eq_zero_of_not_dvd (by decide : ¬ (5 : ℤ) ∣ 2)
     linarith
+
 /-- Dirac moment tower at `x₀ : ℕ` assigning `(x₀ : K) ^ m` to the residue ball of `x₀`. -/
 def diracBallMoments {K : Type*} [Semiring K] (p x₀ : ℕ) (m n : ℕ) (a : ZMod (p ^ n)) : K :=
   if (x₀ : ZMod (p ^ n)) = a then (x₀ : K) ^ m else 0
+
 /-- For prime `p` and `x₀ : ℕ`, `diracBallMoments p x₀` is a projective moment tower. -/
 theorem isProjMomentTower_diracBallMoments {K : Type*} [Semiring K] (p : ℕ) [Fact (Nat.Prime p)]
     (x₀ : ℕ) : IsProjMomentTower p (diracBallMoments (K := K) p x₀) := by
@@ -1019,6 +1101,7 @@ theorem isProjMomentTower_diracBallMoments {K : Type*} [Semiring K] (p : ℕ) [F
     refine Finset.sum_eq_zero fun b hb => ?_
     refine ite_eq_right_of_eq_false _ _ (eq_false fun hxb => ha ?_)
     rw [← (mem_ballStepFiber_iff a b).mp hb, ← hxb, map_natCast]
+
 /-- For prime `p`, `x₀ : ℕ`, and any slope `0 ≤ h`, `diracBallMoments p x₀` is `h`-admissible. -/
 theorem isVishikAdmissible_diracBallMoments {K : Type*} [Field K] [CharZero K] {p : ℕ}
     [Fact (Nat.Prime p)] {v : K → ℚ} (hv : IsPadicUltrametric p v) (x₀ : ℕ) {h : ℚ}
@@ -1065,9 +1148,11 @@ theorem isVishikAdmissible_diracBallMoments {K : Type*} [Field K] [CharZero K] {
       rw [ite_eq_right_of_eq_false _ _ (eq_false ha), mul_zero]
     rw [hzero]
     exact valLowerBound_zero v _
+
 /-- Dirac-derivative moment tower `δ_0'` (`P ↦ P'(0)`) setting `(1, n, 0) ↦ 1` and `0` else. -/
 def diracDerivMoments {K : Type*} [Ring K] (p : ℕ) (m n : ℕ) (a : ZMod (p ^ n)) : K :=
   if m = 1 ∧ a = 0 then 1 else 0
+
 /-- For prime `p` and any slope `1 ≤ h`, `diracDerivMoments p` is `h`-admissible. -/
 theorem isVishikAdmissible_diracDerivMoments {K : Type*} [Field K] {p : ℕ}
     [Fact (Nat.Prime p)] {v : K → ℚ} (hv : IsPadicUltrametric p v) {h : ℚ} (hh1 : 1 ≤ h) :
@@ -1129,23 +1214,28 @@ theorem isVishikAdmissible_diracDerivMoments {K : Type*} [Field K] {p : ℕ}
           · rw [ite_eq_right_of_eq_false _ _ (eq_false hm), mul_zero]
         rw [hzero]
         exact valLowerBound_zero v _
+
 /-- Closed ordinary weight-`4` Hecke pinning `(4, -29 / 5, -2, 5)` over `ℚ` at `p = 3`. -/
 def ordThreeBallPinning : HeckeBallPinning ℚ where
   weight := 4
   heckeTrace := -29 / 5
   nebentypusVal := -2
   eigenroot := ⟨5, 1 / 5, by norm_num, by norm_num⟩
+
 /-- Closed supersingular weight-`3` Hecke pinning `(3, 15, 2, 10)` over `ℚ` at `p = 5`. -/
 def ssFiveBallPinning : HeckeBallPinning ℚ where
   weight := 3
   heckeTrace := 15
   nebentypusVal := 2
   eigenroot := ⟨10, 1 / 10, by norm_num, by norm_num⟩
+
 /-- Closed `3`-adic zero-mean unit difference distribution `δ_2 - δ_1` over `ℚ`. -/
 def ordThreeBallDistrib : ℕ → (n : ℕ) → ZMod (3 ^ n) → ℚ :=
   fun m n a => diracBallMoments 3 2 m n a - diracBallMoments 3 1 m n a
+
 /-- Closed `5`-adic supersingular slope-`1` derivative distribution `δ_0'` over `ℚ`. -/
 def ssFiveDerivDistrib : ℕ → (n : ℕ) → ZMod (5 ^ n) → ℚ := diracDerivMoments 5
+
 /-- Ground verification for `ordThreeBallPinning` at `p = 3` (ordinary slope `0`). -/
 theorem ordThreeBallPinning_ground :
     amiceDualRoot ordThreeBallPinning = -54 / 5 ∧
@@ -1156,6 +1246,7 @@ theorem ordThreeBallPinning_ground :
   · change (padicValRat 3 5 : ℚ) = 0
     exact_mod_cast padicValInt.eq_zero_of_not_dvd (by decide : ¬ (3 : ℤ) ∣ 5)
   · norm_num [ordThreeBallPinning]
+
 /-- Ground verification for `ssFiveBallPinning` at `p = 5` (supersingular slope `(3 - 1)/2 = 1`). -/
 theorem ssFiveBallPinning_ground :
     amiceDualRoot ssFiveBallPinning = 5 ∧
@@ -1177,6 +1268,7 @@ theorem ssFiveBallPinning_ground :
     norm_num at hp1 ⊢
     linarith
   · norm_num [ssFiveBallPinning]
+
 /-- Ground verification that `ordThreeBallDistrib` is `0`- and `(1/2)`-admissible at `p = 3`. -/
 theorem ordThreeBallDistrib_ground :
     @IsVishikAdmissible ℚ _ 3 ⟨by decide⟩ (ratPadicValuation 3) 0 ordThreeBallDistrib ∧
@@ -1207,6 +1299,7 @@ theorem ordThreeBallDistrib_ground :
   have heq : ((2 : ℕ) : ZMod (3 ^ 1)) = 2 := rfl
   simp only [ordThreeBallDistrib, diracBallMoments, heq, hne, ↓reduceIte]
   norm_num
+
 /-- Ground verification that `ssFiveDerivDistrib` is supersingular `1`-admissible at `p = 5`. -/
 theorem ssFiveDerivDistrib_ground :
     @IsVishikAdmissible ℚ _ 5 ⟨by decide⟩ (ratPadicValuation 5) (vishikSupersingularSlope 3)
@@ -1224,6 +1317,7 @@ theorem ssFiveDerivDistrib_ground :
   have hx1 : (Polynomial.X : Polynomial ℚ) = Polynomial.X ^ 1 := (pow_one _).symm
   rw [hx1, integratePolyOnBall_X_pow]
   norm_num [ssFiveDerivDistrib, diracDerivMoments]
+
 /-- `ssFiveDerivDistrib` is strictly non-ordinary: it fails `0`-admissibility at `p = 5`. -/
 theorem not_ordinary_admissible_ssFiveDerivDistrib :
     ¬ @IsVishikAdmissible ℚ _ 5 ⟨by decide⟩ (ratPadicValuation 5) 0 ssFiveDerivDistrib := by
@@ -1251,11 +1345,13 @@ def nonEigenThreeBallPinning : HeckeBallPinning ℚ where
   heckeTrace := 6
   nebentypusVal := -1
   eigenroot := ⟨2, 1 / 2, by norm_num, by norm_num⟩
+
 /-- Concrete solution `u_0 = 1, u_1 = 0, u_{n+2} = 6 u_{n+1} + 9 u_n` at `p = 3`. -/
 def nonEigenBallSeq : ℕ → ℚ
   | 0 => 1
   | 1 => 0
   | n + 2 => 6 * nonEigenBallSeq (n + 1) + 9 * nonEigenBallSeq n
+
 /-- Positive ground evaluations for `nonEigenThreeBallPinning` and `nonEigenBallSeq`. -/
 theorem nonEigenThreeBallPinning_eval :
     amiceDualRoot nonEigenThreeBallPinning = 4 ∧
@@ -1265,6 +1361,7 @@ theorem nonEigenThreeBallPinning_eval :
   · norm_num [amiceDualRoot, nonEigenThreeBallPinning]
   · norm_num [nonEigenBallSeq]
   · norm_num [amiceStabilizeSeq, amiceDualRoot, nonEigenThreeBallPinning, nonEigenBallSeq]
+
 /-- **Sharpness 1 (Critical Slope `h = k - 1`)**: at `p = 3, k = 2, h = 1`, `diracDerivMoments 3`
 is `1`-admissible and vanishes on modular degrees `m ≤ k - 2 = 0`, yet is non-zero at `m = 1`. -/
 theorem critical_slope_uniqueness_counterexample :
@@ -1281,6 +1378,7 @@ theorem critical_slope_uniqueness_counterexample :
     subst hm0
     simp [diracDerivMoments]
   · norm_num [diracDerivMoments]
+
 /-- **Sharpness 2 (Archimedean vs. Ultrametric Subdivision)**: at even depth `2 * M` for slope
 `h = 1 / 2`, summing `p ^ (2 * M)` archimedean sub-ball bounds `(p ^ M)⁻¹` diverges as `p ^ M`,
 whereas ultrametric summation preserves valuation `≥ M`. -/
@@ -1319,6 +1417,7 @@ theorem archimedean_subdivision_blowup_sharpness {p : ℕ} [Fact (Nat.Prime p)] 
       rw [hcast]
       exact (valLowerBound_natCast_and_pow_p hvp (b.val + 1) 0).1
     simpa only [add_zero] using valLowerBound_mul hvp hpM hb1
+
 /-- **Sharpness 3 (Non-Eigenroot Breaks `U_p`-Stabilization)**: when `¬ IsAmiceEigenroot`, both
 `amiceStabilizeSeq` and `stabilizeBallSymbol` fail `U_p`-eigenvalue invariance. -/
 theorem non_eigenroot_stabilization_counterexample :
@@ -1355,6 +1454,7 @@ theorem non_eigenroot_stabilization_counterexample :
     simp only [Finset.sum_sub_distrib, Finset.sum_const, hcard0, hcard1, nsmul_eq_mul,
       Units.val_inv_eq_inv_val, Units.val_mk0] at h0
     norm_num [amiceDualRoot, nonEigenThreeBallPinning, nonEigenBallSeq] at h0
+
 /-- **Sharpness 4 (Weight `k = 1` Empty Ranges)**: at weight `k = 1`, both `0 ≤ j ≤ k - 2` in `ℤ`
 and `0 ≤ h < k - 1` in `ℚ` are strictly empty. -/
 theorem weight_one_empty_modular_range :

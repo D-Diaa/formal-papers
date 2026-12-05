@@ -171,6 +171,7 @@ private lemma sum_prod_eq_two_mul_sum_sym2 {α : Type*} [Fintype α]
 /-! #### The four-point group-algebra positivity lemma in `S_4` -/
 
 private def pairClass4 (x : Fin 4) : Bool := decide (x = 0 ∨ x = 3)
+
 private def isH4 (σ : Equiv.Perm (Fin 4)) : Bool :=
   decide (∃ b : Bool, ∀ x : Fin 4, pairClass4 (σ x) = xor b (pairClass4 x))
 
@@ -190,14 +191,18 @@ private def H4 : Subgroup (Equiv.Perm (Fin 4)) where
 
 private lemma card_filter_H4 :
     (Finset.univ.filter (fun σ : Equiv.Perm (Fin 4) ↦ isH4 σ = true)).card = 8 := by decide
+
 private lemma card_perm_fin4 : Fintype.card (Equiv.Perm (Fin 4)) = 24 := by
   rw [Fintype.card_perm, Fintype.card_fin]; decide
+
 private def perm4Eq (σ g : Equiv.Perm (Fin 4)) : Bool :=
   (σ 0 == g 0) && (σ 1 == g 1) && (σ 2 == g 2) && (σ 3 == g 3)
+
 private lemma perm4Eq_eq_true_iff (σ g : Equiv.Perm (Fin 4)) : perm4Eq σ g = true ↔ σ = g := by
   constructor
   · intro h; ext x; simp only [perm4Eq, Bool.and_eq_true, beq_iff_eq] at h; fin_cases x <;> tauto
   · rintro rfl; simp [perm4Eq]
+
 private def coeffD4Z (σ : Equiv.Perm (Fin 4)) : ℤ :=
   let t03 : Equiv.Perm (Fin 4) := Equiv.swap 0 3; let t01 : Equiv.Perm (Fin 4) := Equiv.swap 0 1
   let t02 : Equiv.Perm (Fin 4) := Equiv.swap 0 2; let t12 : Equiv.Perm (Fin 4) := Equiv.swap 1 2
@@ -206,6 +211,7 @@ private def coeffD4Z (σ : Equiv.Perm (Fin 4)) : ℤ :=
       (if perm4Eq σ (g * t03) then 1 else 0) + (if perm4Eq σ (t03 * g * t03) then 1 else 0)
   term 1 + term t12 - term t01 - term t02 - term (t01 * t02) - term (t02 * t01) +
     term (t01 * t03 * t02) + term (t02 * t03 * t01)
+
 private lemma coeffD4Z_eq_isH4 :
     ∀ σ : Equiv.Perm (Fin 4), coeffD4Z σ = if isH4 σ then 2 else -1 := by decide
 

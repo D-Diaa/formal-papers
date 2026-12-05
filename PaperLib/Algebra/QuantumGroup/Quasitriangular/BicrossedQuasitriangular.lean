@@ -46,6 +46,7 @@ open PaperLib.Algebra.TensorProduct
 section Helpers
 private abbrev T4 (R B₁ B₂ : Type*) [CommSemiring R] [Semiring B₁] [Algebra R B₁] [Semiring B₂]
     [Algebra R B₂] := (B₁ ⊗[R] B₂) ⊗[R] (B₁ ⊗[R] B₂)
+
 private abbrev T6 (R B₁ B₂ : Type*) [CommSemiring R] [Semiring B₁] [Algebra R B₁] [Semiring B₂]
     [Algebra R B₂] := (B₁ ⊗[R] B₂) ⊗[R] T4 R B₁ B₂
 
@@ -73,27 +74,35 @@ private lemma comm_leg3 {A : Type*} [Semiring A] [Algebra R A] {i j : Fin 3} (h 
     ; exact (commute_includeSecond_includeThird _ _).symm; exact absurd rfl h ]
 
 private def jE (i : Fin 3) : B₁ →ₐ[R] T6 R B₁ B₂ := (leg3 (R := R) i).comp includeLeft
+
 private def jO (i : Fin 3) : B₂ →ₐ[R] T6 R B₁ B₂ := (leg3 (R := R) i).comp includeRight
+
 private lemma cmLR (a : B₁) (b : B₂) :
     Commute ((includeLeft : B₁ →ₐ[R] B₁ ⊗[R] B₂) a) (includeRight b) := by
   simp [Commute, SemiconjBy, tmul_mul_tmul]
+
 private lemma cmEE {i j : Fin 3} (h : i ≠ j) (a b : B₁) :
     Commute (jE (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jE j b) := comm_leg3 h _ _
+
 private lemma cmOO {i j : Fin 3} (h : i ≠ j) (a b : B₂) :
     Commute (jO (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jO j b) := comm_leg3 h _ _
+
 private lemma cmEO (i j : Fin 3) (a : B₁) (b : B₂) :
     Commute (jE (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jO j b) := by
   rcases eq_or_ne i j with rfl | h
   · exact (cmLR a b).map (leg3 (R := R) i)
   · exact comm_leg3 h _ _
+
 private lemma cmOE (i j : Fin 3) (a : B₂) (b : B₁) :
     Commute (jO (R := R) (B₁ := B₁) (B₂ := B₂) i a) (jE j b) := (cmEO j i b a).symm
 
 private noncomputable def kEO (i j : Fin 3) : B₁ ⊗[R] B₂ →ₐ[R] T6 R B₁ B₂ :=
   Algebra.TensorProduct.lift (jE i) (jO j) (cmEO i j)
+
 private noncomputable def kEE (i j : Fin 3) : B₁ ⊗[R] B₁ →ₐ[R] T6 R B₁ B₂ :=
   if h : i ≠ j then Algebra.TensorProduct.lift (jE i) (jE j) (cmEE h)
   else Algebra.TensorProduct.lift (jE 0) (jE 1) (cmEE (by decide))
+
 private noncomputable def kOO (i j : Fin 3) : B₂ ⊗[R] B₂ →ₐ[R] T6 R B₁ B₂ :=
   if h : i ≠ j then Algebra.TensorProduct.lift (jO i) (jO j) (cmOO h)
   else Algebra.TensorProduct.lift (jO 0) (jO 1) (cmOO (by decide))
@@ -120,16 +129,19 @@ private lemma comm_kEO_kEO {i₁ j₁ i₂ j₂ : Fin 3} (hi : i₁ ≠ i₂ := 
     (hj : j₁ ≠ j₂ := by decide) (u v : B₁ ⊗[R] B₂) :
     kEO (R := R) (B₁ := B₁) (B₂ := B₂) i₁ j₁ u * kEO i₂ j₂ v = kEO i₂ j₂ v * kEO i₁ j₁ u :=
   comm_lift (cmEO i₁ j₁) (cmEO i₂ j₂) (cmEE hi) (cmEO i₁ j₂) (cmOE j₁ i₂) (cmOO hj) u v
+
 private lemma comm_kEO_kEE {i j i₁ i₂ : Fin 3} (h1 : i ≠ i₁ := by decide)
     (h2 : i ≠ i₂ := by decide) (h12 : i₁ ≠ i₂ := by decide) (u : B₁ ⊗[R] B₂) (v : B₁ ⊗[R] B₁) :
     kEO (R := R) (B₁ := B₁) (B₂ := B₂) i j u * kEE i₁ i₂ v = kEE i₁ i₂ v * kEO i j u := by
   simp only [kEE, dite_eq_left h12]
   exact comm_lift (cmEO i j) (cmEE h12) (cmEE h1) (cmEE h2) (cmOE j i₁) (cmOE j i₂) u v
+
 private lemma comm_kEO_kOO {i j j₁ j₂ : Fin 3} (h1 : j ≠ j₁ := by decide)
     (h2 : j ≠ j₂ := by decide) (h12 : j₁ ≠ j₂ := by decide) (u : B₁ ⊗[R] B₂) (v : B₂ ⊗[R] B₂) :
     kEO (R := R) (B₁ := B₁) (B₂ := B₂) i j u * kOO j₁ j₂ v = kOO j₁ j₂ v * kEO i j u := by
   simp only [kOO, dite_eq_left h12]
   exact comm_lift (cmEO i j) (cmOO h12) (cmEO i j₁) (cmEO i j₂) (cmOO h1) (cmOO h2) u v
+
 private lemma comm_kEE_kOO {i₁ i₂ j₁ j₂ : Fin 3} (h1 : i₁ ≠ i₂ := by decide)
     (h2 : j₁ ≠ j₂ := by decide) (u : B₁ ⊗[R] B₁) (v : B₂ ⊗[R] B₂) :
     kEE (R := R) (B₁ := B₁) (B₂ := B₂) i₁ i₂ u * kOO j₁ j₂ v =
@@ -141,6 +153,7 @@ private noncomputable def LEEO (i₀ i₁ j₀ : Fin 3) :
     B₁ ⊗[R] (B₁ ⊗[R] B₂) →ₐ[R] T6 R B₁ B₂ :=
   if h : i₀ ≠ i₁ then liftThree (jE i₀) (jE i₁) (jO j₀) (cmEE h) (cmEO i₀ j₀) (cmEO i₁ j₀)
   else liftThree (jE 0) (jE 1) (jO j₀) (cmEE (by decide)) (cmEO 0 j₀) (cmEO 1 j₀)
+
 private noncomputable def LEOO (i₀ j₀ j₁ : Fin 3) :
     B₁ ⊗[R] (B₂ ⊗[R] B₂) →ₐ[R] T6 R B₁ B₂ :=
   if h : j₀ ≠ j₁ then liftThree (jE i₀) (jO j₀) (jO j₁) (cmEO i₀ j₀) (cmEO i₀ j₁) (cmOO h)
@@ -149,18 +162,23 @@ private noncomputable def LEOO (i₀ j₀ j₁ : Fin 3) :
 private lemma LEEO_12 {i₀ i₁ j₀ : Fin 3} (h : i₀ ≠ i₁ := by decide) (w : B₁ ⊗[R] B₁) :
     LEEO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ i₁ j₀ (include12 B₂ w) = kEE i₀ i₁ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEEO, kEE, h]) w
+
 private lemma LEEO_13 {i₀ i₁ j₀ : Fin 3} (h : i₀ ≠ i₁ := by decide) (w : B₁ ⊗[R] B₂) :
     LEEO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ i₁ j₀ (include13 B₁ w) = kEO i₀ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEEO, kEO, h]) w
+
 private lemma LEEO_23 {i₀ i₁ j₀ : Fin 3} (h : i₀ ≠ i₁ := by decide) (w : B₁ ⊗[R] B₂) :
     LEEO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ i₁ j₀ (include23 B₁ w) = kEO i₁ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEEO, kEO, h]) w
+
 private lemma LEOO_12 {i₀ j₀ j₁ : Fin 3} (h : j₀ ≠ j₁ := by decide) (w : B₁ ⊗[R] B₂) :
     LEOO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ j₀ j₁ (include12 B₂ w) = kEO i₀ j₀ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEOO, kEO, h]) w
+
 private lemma LEOO_13 {i₀ j₀ j₁ : Fin 3} (h : j₀ ≠ j₁ := by decide) (w : B₁ ⊗[R] B₂) :
     LEOO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ j₀ j₁ (include13 B₂ w) = kEO i₀ j₁ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEOO, kEO, h]) w
+
 private lemma LEOO_23 {i₀ j₀ j₁ : Fin 3} (h : j₀ ≠ j₁ := by decide) (w : B₂ ⊗[R] B₂) :
     LEOO (R := R) (B₁ := B₁) (B₂ := B₂) i₀ j₀ j₁ (include23 B₁ w) = kOO j₀ j₁ w :=
   eq_comp_tmul (fun _ _ ↦ by simp [LEOO, kOO, h]) w
@@ -251,12 +269,16 @@ variable {R B₁ B₂ : Type*} [CommSemiring R] [Semiring B₁] [Bialgebra R B�
 
 private noncomputable def l03 : B₁ ⊗[R] B₂ →ₐ[R] T4 R B₁ B₂ :=
   Algebra.TensorProduct.map includeLeft includeRight
+
 private noncomputable def l02 : B₁ ⊗[R] B₁ →ₐ[R] T4 R B₁ B₂ :=
   Algebra.TensorProduct.map includeLeft includeLeft
+
 private noncomputable def l13 : B₂ ⊗[R] B₂ →ₐ[R] T4 R B₁ B₂ :=
   Algebra.TensorProduct.map includeRight includeRight
+
 private lemma l03_tmul (b₁ : B₁) (b₂ : B₂) :
     (l03 (R := R)) (b₁ ⊗ₜ[R] b₂) = (b₁ ⊗ₜ[R] 1) ⊗ₜ[R] (1 ⊗ₜ[R] b₂) := rfl
+
 private lemma l03_eq :
     l03 (R := R) (B₁ := B₁) (B₂ := B₂) = Algebra.TensorProduct.map includeLeft includeRight :=
   Algebra.TensorProduct.ext' fun _ _ ↦ by simp [l03]
@@ -274,6 +296,7 @@ private lemma comul_tmul_one (b₁ : B₁) :
   rw [map_one]
   exact eq_comp_tmul (f := (tensorTensorTensorComm R R R R B₁ B₁ B₂ B₂).toAlgHom)
     (g := includeLeft) (fun _ _ ↦ rfl) _
+
 private lemma comul_one_tmul (b₂ : B₂) :
     Coalgebra.comul (R := R) ((1 : B₁) ⊗ₜ[R] b₂) = l13 (Coalgebra.comul b₂) := by
   rw [Bialgebra.TensorProduct.comul_eq_algHom_toLinearMap]
@@ -584,62 +607,73 @@ private lemma i13_03 (w : B₁ ⊗[R] B₂) : include13 (B₁ ⊗[R] B₂) (l03 
     simp only [l03, Algebra.TensorProduct.map_tmul, includeLeft_apply, includeRight_apply,
       include13_tmul, kEO, Algebra.TensorProduct.lift_tmul, AlgHom.comp_apply, jE, jO, leg3,
       includeFirst_apply, includeThird_apply, tmul_mul_tmul, mul_one, one_mul, one_def]) w
+
 private lemma i13_02 (w : B₁ ⊗[R] B₁) : include13 (B₁ ⊗[R] B₂) (l02 w) = kEE 0 2 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l02, Algebra.TensorProduct.map_tmul, includeLeft_apply, include13_tmul, kEE,
       dite_eq_left (by decide : (0 : Fin 3) ≠ 2), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jE, leg3, includeFirst_apply, includeThird_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i13_13 (w : B₂ ⊗[R] B₂) : include13 (B₁ ⊗[R] B₂) (l13 w) = kOO 0 2 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l13, Algebra.TensorProduct.map_tmul, includeRight_apply, include13_tmul, kOO,
       dite_eq_left (by decide : (0 : Fin 3) ≠ 2), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jO, leg3, includeFirst_apply, includeThird_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i13_21 (w : B₁ ⊗[R] B₂) : include13 (B₁ ⊗[R] B₂) (swapMidAlgHom w) = kEO 2 0 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [swapMidAlgHom_tmul, include13_tmul, kEO, Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jE, jO, leg3, includeThird_apply, includeFirst_apply, includeLeft_apply,
       includeRight_apply, tmul_mul_tmul, mul_one, one_mul, one_def]) w
+
 private lemma i23_03 (w : B₁ ⊗[R] B₂) : include23 (B₁ ⊗[R] B₂) (l03 w) = kEO 1 2 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l03, Algebra.TensorProduct.map_tmul, includeLeft_apply, includeRight_apply,
       include23_tmul, kEO, Algebra.TensorProduct.lift_tmul, AlgHom.comp_apply, jE, jO, leg3,
       includeSecond_apply, includeThird_apply, tmul_mul_tmul, mul_one, one_mul, one_def]) w
+
 private lemma i23_02 (w : B₁ ⊗[R] B₁) : include23 (B₁ ⊗[R] B₂) (l02 w) = kEE 1 2 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l02, Algebra.TensorProduct.map_tmul, includeLeft_apply, include23_tmul, kEE,
       dite_eq_left (by decide : (1 : Fin 3) ≠ 2), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jE, leg3, includeSecond_apply, includeThird_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i23_13 (w : B₂ ⊗[R] B₂) : include23 (B₁ ⊗[R] B₂) (l13 w) = kOO 1 2 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l13, Algebra.TensorProduct.map_tmul, includeRight_apply, include23_tmul, kOO,
       dite_eq_left (by decide : (1 : Fin 3) ≠ 2), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jO, leg3, includeSecond_apply, includeThird_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i23_21 (w : B₁ ⊗[R] B₂) : include23 (B₁ ⊗[R] B₂) (swapMidAlgHom w) = kEO 2 1 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [swapMidAlgHom_tmul, include23_tmul, kEO, Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jE, jO, leg3, includeThird_apply, includeSecond_apply, includeLeft_apply,
       includeRight_apply, tmul_mul_tmul, mul_one, one_mul, one_def]) w
+
 private lemma i12_03 (w : B₁ ⊗[R] B₂) : include12 (B₁ ⊗[R] B₂) (l03 w) = kEO 0 1 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l03, Algebra.TensorProduct.map_tmul, includeLeft_apply, includeRight_apply,
       include12_tmul, kEO, Algebra.TensorProduct.lift_tmul, AlgHom.comp_apply, jE, jO, leg3,
       includeFirst_apply, includeSecond_apply, tmul_mul_tmul, mul_one, one_mul, one_def]) w
+
 private lemma i12_02 (w : B₁ ⊗[R] B₁) : include12 (B₁ ⊗[R] B₂) (l02 w) = kEE 0 1 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l02, Algebra.TensorProduct.map_tmul, includeLeft_apply, include12_tmul, kEE,
       dite_eq_left (by decide : (0 : Fin 3) ≠ 1), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jE, leg3, includeFirst_apply, includeSecond_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i12_13 (w : B₂ ⊗[R] B₂) : include12 (B₁ ⊗[R] B₂) (l13 w) = kOO 0 1 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [l13, Algebra.TensorProduct.map_tmul, includeRight_apply, include12_tmul, kOO,
       dite_eq_left (by decide : (0 : Fin 3) ≠ 1), Algebra.TensorProduct.lift_tmul,
       AlgHom.comp_apply, jO, leg3, includeFirst_apply, includeSecond_apply, tmul_mul_tmul,
       mul_one, one_mul, one_def]) w
+
 private lemma i12_21 (w : B₁ ⊗[R] B₂) : include12 (B₁ ⊗[R] B₂) (swapMidAlgHom w) = kEO 1 0 w :=
   eq_comp_tmul (fun _ _ ↦ by
     simp only [swapMidAlgHom_tmul, include12_tmul, kEO, Algebra.TensorProduct.lift_tmul,
@@ -973,21 +1007,26 @@ private lemma projectLeft_eq_rid {A C : Type*} [Semiring A] [Bialgebra R A] [Sem
       _root_.TensorProduct.rid R A (Coalgebra.counit.lTensor A z) :=
   _root_.TensorProduct.inductionOn z (fun _ _ ↦ by simp)
     (fun _ _ h₁ h₂ ↦ by simp only [map_add, h₁, h₂])
+
 private lemma projectRight_eq_lid {A C : Type*} [Semiring A] [Bialgebra R A] [Semiring C]
     [Bialgebra R C] (z : A ⊗[R] C) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) z =
       _root_.TensorProduct.lid R C (Coalgebra.counit.rTensor C z) :=
   _root_.TensorProduct.inductionOn z (fun _ _ ↦ by simp)
     (fun _ _ h₁ h₂ ↦ by simp only [map_add, h₁, h₂])
+
 private lemma projectLeft_rElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectLeft (R := R) r.rElem = 1 :=
   (projectLeft_eq_rid r.rElem).trans r.rid_lTensor_counit_rElem
+
 private lemma projectRight_rElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) r.rElem = 1 :=
   (projectRight_eq_lid r.rElem).trans r.lid_rTensor_counit_rElem
+
 private lemma projectLeft_invElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectLeft (R := R) r.invElem = 1 :=
   (projectLeft_eq_rid r.invElem).trans r.rid_lTensor_counit_invElem
+
 private lemma projectRight_invElem (r : WeakRMatrix R B₁ B₂) :
     TauCeti.Bialgebra.TensorProduct.projectRight (R := R) r.invElem = 1 :=
   (projectRight_eq_lid r.invElem).trans r.lid_rTensor_counit_invElem

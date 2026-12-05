@@ -87,22 +87,27 @@ active vertex set and reversing the direction of every labelled arc while preser
 theorem reverse_def (G : LabeledDigraph α L) :
     G.reverse = ⟨G.vertexSet, {e | G.HasArc e.2.1 e.1 e.2.2},
       fun _ _ _ h ↦ G.head_mem_of_hasArc h, fun _ _ _ h ↦ G.tail_mem_of_hasArc h⟩ := rfl
+
 /-- Arc reversal preserves the active vertex set. -/
 @[simp, grind =]
 theorem vertexSet_reverse (G : LabeledDigraph α L) : G.reverse.vertexSet = G.vertexSet := rfl
+
 /-- An arc from `u` to `v` with label `l` exists in `G.reverse` iff the reversed arc exists
 in `G`. -/
 @[simp, grind =]
 theorem hasArc_reverse (G : LabeledDigraph α L) (u v : α) (l : L) :
     G.reverse.HasArc u v l ↔ G.HasArc v u l := Iff.rfl
+
 /-- Directed adjacency in `G.reverse` is the converse of directed adjacency in `G`. -/
 @[simp, grind =]
 theorem adj_reverse (G : LabeledDigraph α L) (u v : α) :
     G.reverse.Adj u v ↔ G.Adj v u := by
   simp only [adj_def, hasArc_reverse]
+
 /-- Arc reversal is an involution on `LabeledDigraph α L`. -/
 @[simp]
 theorem reverse_reverse (G : LabeledDigraph α L) : G.reverse.reverse = G := rfl
+
 /-- A labelled multigraph is loopless iff its arc reversal is loopless. -/
 theorem isLoopless_reverse_iff (G : LabeledDigraph α L) :
     G.reverse.IsLoopless ↔ G.IsLoopless := by
@@ -169,6 +174,7 @@ endpoints of arcs of `G` belonging to `E`. -/
 theorem arcInducedVerts_def (G : LabeledDigraph α L) (E : Set (α × α × L)) :
     G.arcInducedVerts E =
       {x | ∃ u v l, G.HasArc u v l ∧ (u, v, l) ∈ E ∧ (x = u ∨ x = v)} := rfl
+
 @[grind =]
 theorem mem_arcInducedVerts_iff {G : LabeledDigraph α L} {E : Set (α × α × L)} {x : α} :
     x ∈ G.arcInducedVerts E ↔ ∃ u v l, G.HasArc u v l ∧ (u, v, l) ∈ E ∧ (x = u ∨ x = v) :=
@@ -186,37 +192,45 @@ theorem arcInduce_def (G : LabeledDigraph α L) (E : Set (α × α × L)) :
     G.arcInduce E = ⟨G.arcInducedVerts E, G.arcSet ∩ E,
       fun u v l h ↦ ⟨u, v, l, h.1, h.2, Or.inl rfl⟩,
       fun u v l h ↦ ⟨u, v, l, h.1, h.2, Or.inr rfl⟩⟩ := rfl
+
 /-- The active vertex set of `G.arcInduce E` is `G.arcInducedVerts E`. -/
 @[simp, grind =]
 theorem vertexSet_arcInduce (G : LabeledDigraph α L) (E : Set (α × α × L)) :
     (G.arcInduce E).vertexSet = G.arcInducedVerts E := rfl
+
 /-- An arc belongs to `G.arcInduce E` iff it belongs to `G` and lies in `E`. -/
 @[simp, grind =]
 theorem hasArc_arcInduce (G : LabeledDigraph α L) (E : Set (α × α × L)) (u v : α) (l : L) :
     (G.arcInduce E).HasArc u v l ↔ G.HasArc u v l ∧ (u, v, l) ∈ E := Iff.rfl
+
 /-- The arc set of `G.arcInduce E` is the intersection `G.arcSet ∩ E`. -/
 @[simp, grind =]
 theorem arcSet_arcInduce (G : LabeledDigraph α L) (E : Set (α × α × L)) :
     (G.arcInduce E).arcSet = G.arcSet ∩ E := rfl
+
 /-- Every arc-induced subgraph of `G` is a subgraph of `G`. -/
 theorem arcInduce_le (G : LabeledDigraph α L) (E : Set (α × α × L)) : G.arcInduce E ≤ G :=
   ⟨fun _ ⟨_, _, _, ha, _, hx⟩ ↦
     hx.elim (fun h ↦ h ▸ G.tail_mem_of_hasArc ha) (fun h ↦ h ▸ G.head_mem_of_hasArc ha),
     fun _ _ _ h ↦ h.1⟩
+
 /-- Arc-induced subgraphs are monotone in both the ambient multigraph and the arc subset. -/
 theorem arcInduce_mono {G₁ G₂ : LabeledDigraph α L} {E₁ E₂ : Set (α × α × L)}
     (hG : G₁ ≤ G₂) (hE : E₁ ⊆ E₂) : G₁.arcInduce E₁ ≤ G₂.arcInduce E₂ :=
   ⟨fun _ ⟨u, v, l, ha, he, hx⟩ ↦ ⟨u, v, l, hG.2 ha, hE he, hx⟩,
     fun _ _ _ ⟨ha, he⟩ ↦ ⟨hG.2 ha, hE he⟩⟩
+
 /-- Any arc-induced subgraph of a loopless labelled multigraph is loopless. -/
 theorem IsLoopless.arcInduce {G : LabeledDigraph α L} (hG : G.IsLoopless)
     (E : Set (α × α × L)) : (G.arcInduce E).IsLoopless := by
   rw [isLoopless_def] at hG ⊢
   exact fun u l ha ↦ hG u l ha.1
+
 /-- Any arc-induced subgraph of an acyclic labelled multigraph is acyclic. -/
 theorem IsAcyclic.arcInduce {G : LabeledDigraph α L} (hG : G.IsAcyclic)
     (E : Set (α × α × L)) : (G.arcInduce E).IsAcyclic :=
   hG.mono (G.arcInduce_le E)
+
 /-- Any arc-induced subgraph of a finite labelled multigraph is finite. -/
 theorem IsFinite.arcInduce {G : LabeledDigraph α L} (hG : G.IsFinite)
     (E : Set (α × α × L)) : (G.arcInduce E).IsFinite :=
@@ -236,10 +250,12 @@ variable {α L : Type*}
 
 theorem cutArcs_def (G : LabeledDigraph α L) (X Y : Set α) :
     G.cutArcs X Y = {e ∈ G.arcSet | (e.1 ∈ X ∧ e.2.1 ∈ Y) ∨ (e.1 ∈ Y ∧ e.2.1 ∈ X)} := rfl
+
 @[simp, grind =]
 theorem mem_cutArcs_iff {G : LabeledDigraph α L} {X Y : Set α} {e : α × α × L} :
     e ∈ G.cutArcs X Y ↔ e ∈ G.arcSet ∧ ((e.1 ∈ X ∧ e.2.1 ∈ Y) ∨ (e.1 ∈ Y ∧ e.2.1 ∈ X)) :=
   Iff.rfl
+
 /-- The cut arc set `G.cutArcs X Y` is symmetric in `X` and `Y`. -/
 theorem cutArcs_comm (G : LabeledDigraph α L) (X Y : Set α) :
     G.cutArcs X Y = G.cutArcs Y X := by
@@ -358,20 +374,24 @@ theorem isNPartite_def {n : ℕ} (G : LabeledDigraph α L) (X : Fin n → Set α
         (⋃ i : Fin n, X i) = G.vertexSet ∧
         ∀ ⦃u v : α⦄, G.Adj u v → ∃ i j : Fin n, i ≠ j ∧ u ∈ X i ∧ v ∈ X j :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ⟨h1, h2, h3, h4⟩⟩
+
 /-- Each part `X i` of an `n`-partite decomposition of `G` is a subset of `G.vertexSet`. -/
 theorem IsNPartite.subset_vertexSet {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.IsNPartite X) (i : Fin n) : X i ⊆ G.vertexSet :=
   hG.iUnion_eq_vertexSet ▸ subset_iUnion X i
+
 /-- A vertex belonging to both `X i` and `X j` in an `n`-partite decomposition forces `i = j`. -/
 theorem IsNPartite.part_eq_of_mem {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.IsNPartite X) {i j : Fin n} {u : α} (hi : u ∈ X i) (hj : u ∈ X j) : i = j := by
   by_contra hij; exact (hG.pairwise_disjoint hij).notMem_of_mem_left hi hj
+
 /-- Every active vertex of `G` belongs to a unique part of an `n`-partite decomposition. -/
 theorem IsNPartite.existsUnique_part {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.IsNPartite X) {u : α} (hu : u ∈ G.vertexSet) : ∃! i : Fin n, u ∈ X i := by
   rw [← hG.iUnion_eq_vertexSet, mem_iUnion] at hu
   rcases hu with ⟨i, hi⟩
   exact ⟨i, hi, fun j hj ↦ hG.part_eq_of_mem hj hi⟩
+
 /-- Every `n`-partite labelled multigraph is loopless. -/
 theorem IsNPartite.isLoopless {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.IsNPartite X) : G.IsLoopless := by
@@ -379,6 +399,7 @@ theorem IsNPartite.isLoopless {n : ℕ} {G : LabeledDigraph α L} {X : Fin n →
   intro u l ha
   rcases hG.adj_diff_parts ha.adj with ⟨i, j, hij, hui, huj⟩
   exact hij (hG.part_eq_of_mem hui huj)
+
 /-- An `n`-partite decomposition of `G` is also an `n`-partite decomposition of `G.reverse`. -/
 theorem IsNPartite.reverse {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.IsNPartite X) : G.reverse.IsNPartite X := by
@@ -405,11 +426,13 @@ theorem isBipartiteParts_def (G : LabeledDigraph α L) (X Y : Set α) :
       X.Nonempty ∧ Y.Nonempty ∧ Disjoint X Y ∧ X ∪ Y = G.vertexSet ∧
         ∀ ⦃u v : α⦄, G.Adj u v → (u ∈ X ∧ v ∈ Y) ∨ (u ∈ Y ∧ v ∈ X) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5⟩, fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
+
 /-- Bipartiteness is symmetric in the two vertex parts. -/
 theorem IsBipartiteParts.symm {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsBipartiteParts X Y) : G.IsBipartiteParts Y X :=
   ⟨hG.right_nonempty, hG.left_nonempty, hG.disjoint.symm,
     (union_comm X Y).symm.trans hG.union_eq_vertexSet, fun _ _ hadj ↦ (hG.adj_between hadj).symm⟩
+
 /-- A bipartite decomposition `(X, Y)` of `G` is also a bipartite decomposition of `G.reverse`. -/
 theorem IsBipartiteParts.reverse {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsBipartiteParts X Y) : G.reverse.IsBipartiteParts X Y := by
@@ -418,6 +441,7 @@ theorem IsBipartiteParts.reverse {G : LabeledDigraph α L} {X Y : Set α}
   rcases hG.adj_between ((adj_reverse G u v).mp hadj) with ⟨hv, hu⟩ | ⟨hv, hu⟩
   · exact Or.inr ⟨hu, hv⟩
   · exact Or.inl ⟨hu, hv⟩
+
 /-- Every bipartite labelled multigraph is loopless. -/
 theorem IsBipartiteParts.isLoopless {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsBipartiteParts X Y) : G.IsLoopless := by
@@ -426,6 +450,7 @@ theorem IsBipartiteParts.isLoopless {G : LabeledDigraph α L} {X Y : Set α}
   rcases hG.adj_between ha.adj with ⟨huX, huY⟩ | ⟨huY, huX⟩
   · exact hG.disjoint.notMem_of_mem_left huX huY
   · exact hG.disjoint.notMem_of_mem_left huX huY
+
 /-- Every active vertex of a bipartite multigraph belongs to `X` or `Y`. -/
 theorem IsBipartiteParts.mem_or_mem {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsBipartiteParts X Y) {u : α} (hu : u ∈ G.vertexSet) : u ∈ X ∨ u ∈ Y :=
@@ -442,16 +467,19 @@ theorem isCompleteBipartite_def (G : LabeledDigraph α L) (X Y : Set α) :
     G.IsCompleteBipartite X Y ↔
       G.IsBipartiteParts X Y ∧ ∀ ⦃x y : α⦄, x ∈ X → y ∈ Y → G.Adj x y ∨ G.Adj y x :=
   ⟨fun h ↦ ⟨h.toIsBipartiteParts, h.complete⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 /-- Complete bipartiteness is symmetric in the two vertex parts. -/
 theorem IsCompleteBipartite.symm {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsCompleteBipartite X Y) : G.IsCompleteBipartite Y X :=
   ⟨hG.toIsBipartiteParts.symm, fun _ _ hy hx ↦ (hG.complete hx hy).symm⟩
+
 /-- A complete bipartite decomposition `(X, Y)` of `G` is also a complete bipartite decomposition
 of `G.reverse`. -/
 theorem IsCompleteBipartite.reverse {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsCompleteBipartite X Y) : G.reverse.IsCompleteBipartite X Y :=
   ⟨hG.toIsBipartiteParts.reverse, fun x y hx hy ↦ by
     simpa only [adj_reverse] using (hG.complete hx hy).symm⟩
+
 /-- Every complete bipartite labelled multigraph is weakly connected. -/
 theorem IsCompleteBipartite.isConnected {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsCompleteBipartite X Y) : G.IsConnected := by
@@ -471,6 +499,7 @@ theorem IsCompleteBipartite.isConnected {G : LabeledDigraph α L} {X Y : Set α}
     · exact .tail (.single ((symmAdj_def G y₀ x₀).mpr (hG.complete hx₀ hy₀).symm))
         ((symmAdj_def G x₀ v).mpr (hG.complete hx₀ hvY))
   exact (isConnected_def G).mpr ⟨⟨x₀, hx₀V⟩, fun u hu v hv ↦ (hto u hu).trans (hfrom v hv)⟩
+
 /-- In a complete bipartite multigraph on `(X, Y)` whose cut is forward-only, directed adjacency
 from `u` to `v` holds iff `u ∈ X` and `v ∈ Y`. -/
 theorem IsCompleteBipartite.adj_iff_of_cutForwardOnly {G : LabeledDigraph α L} {X Y : Set α}
@@ -486,6 +515,7 @@ theorem IsCompleteBipartite.adj_iff_of_cutForwardOnly {G : LabeledDigraph α L} 
     · rcases (adj_def G v u).mp hadj with ⟨l, ha⟩
       have hvu := hfwd (v, u, l) ⟨ha, Or.inr ⟨hvY, huX⟩⟩
       exact absurd hvu.1 (hG.disjoint.notMem_of_mem_right hvY)
+
 /-- In a complete bipartite multigraph on `(X, Y)` whose cut is backward-only, directed adjacency
 from `u` to `v` holds iff `u ∈ Y` and `v ∈ X`. -/
 theorem IsCompleteBipartite.adj_iff_of_cutBackwardOnly {G : LabeledDigraph α L} {X Y : Set α}
@@ -502,6 +532,7 @@ theorem isInducedCompleteBipartite_iff (G : LabeledDigraph α L) (X Y : Set α) 
     G.IsInducedCompleteBipartite X Y ↔
       X ⊆ G.vertexSet ∧ Y ⊆ G.vertexSet ∧ Disjoint X Y ∧
         (G.induce (X ∪ Y)).IsCompleteBipartite X Y := Iff.rfl
+
 /-- Inducing a complete bipartite subgraph is symmetric in `X` and `Y`. -/
 theorem IsInducedCompleteBipartite.symm {G : LabeledDigraph α L} {X Y : Set α}
     (hG : G.IsInducedCompleteBipartite X Y) : G.IsInducedCompleteBipartite Y X := by
@@ -533,6 +564,7 @@ theorem consecutiveCutsOnly_def {n : ℕ} (G : LabeledDigraph α L) (X : Fin n �
     G.ConsecutiveCutsOnly X ↔
       ∀ e ∈ G.arcSet, ∃ i : Fin (n - 1),
         e ∈ G.cutArcs (X ⟨i.1, by omega⟩) (X ⟨i.1 + 1, by omega⟩) := Iff.rfl
+
 /-- Having arcs only across consecutive cuts is preserved under arc reversal. -/
 theorem ConsecutiveCutsOnly.reverse {n : ℕ} {G : LabeledDigraph α L} {X : Fin n → Set α}
     (hG : G.ConsecutiveCutsOnly X) : G.reverse.ConsecutiveCutsOnly X := by

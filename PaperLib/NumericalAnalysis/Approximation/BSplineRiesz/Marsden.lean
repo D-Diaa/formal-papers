@@ -54,16 +54,19 @@ open intervalIntegral
 
 private lemma knot_free_of_monotone {k : ℕ → ℝ} (hk : Monotone k) (q : ℕ) :
     ∀ j, k j ≤ k q ∨ k (q + 1) ≤ k j := fun j ↦ (le_or_gt j q).imp (hk ·) (hk ·)
+
 private lemma intervalIntegral_congr_Ioo {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (h : ∀ x ∈ Set.Ioo a b, f x = g x) : ∫ x in a..b, f x = ∫ x in a..b, g x := by
   simp only [integral_of_le hab, setIntegral_congr_set Ioo_ae_eq_Ioc.symm]
   exact setIntegral_congr_fun measurableSet_Ioo h
+
 private lemma intervalIntegral_mono_Ioo {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b)
     (h : ∀ x ∈ Set.Ioo a b, f x ≤ g x) : ∫ x in a..b, f x ≤ ∫ x in a..b, g x := by
   simp only [integral_of_le hab, setIntegral_congr_set Ioo_ae_eq_Ioc.symm]
   exact setIntegral_mono_on (hf.1.mono_set Set.Ioo_subset_Ioc_self)
     (hg.1.mono_set Set.Ioo_subset_Ioc_self) measurableSet_Ioo h
+
 private lemma sq_integral_mul_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
     (hf2 : IntervalIntegrable (fun x ↦ f x ^ 2) volume a b)
     (hg2 : IntervalIntegrable (fun x ↦ g x ^ 2) volume a b)
@@ -78,6 +81,7 @@ private lemma sq_integral_mul_le {a b : ℝ} (hab : a ≤ b) {f g : ℝ → ℝ}
       integral_add (hfg.const_mul _) hg2,
       integral_const_mul, integral_const_mul] at h0; linarith
   rw [discrim] at hd; linarith
+
 private lemma integral_rescale_unit {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) :
     ∫ x in a..b, f ((x - a) / (b - a)) = (b - a) * ∫ u in (0 : ℝ)..1, f u := by
   have hne : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
@@ -85,6 +89,7 @@ private lemma integral_rescale_unit {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) 
   simp only [mul_zero, zero_add, mul_one, show b - a + a = b by ring, smul_eq_mul] at h
   rw [show (fun u : ℝ ↦ f (((b - a) * u + a - a) / (b - a))) = f by
     ext; congr 1; field_simp [hne]; ring] at h; field_simp [hne] at h ⊢; linarith
+
 private lemma factorial_mul_descFactorial_cast {p ν : ℕ} (hν : ν ≤ p) :
     (ν.factorial : ℝ) * (p.descFactorial (p - ν) : ℝ) = (p.factorial : ℝ) := by
   have h := Nat.factorial_mul_descFactorial (show p - ν ≤ p by omega)
@@ -95,10 +100,13 @@ private lemma factorial_mul_descFactorial_cast {p ν : ℕ} (hν : ν ≤ p) :
 /-- Marsden node polynomial `ψ_{i, p}(y) = ∏_{r=1}^p (k (i + r) - y)`. -/
 noncomputable def marsdenPoly (k : ℕ → ℝ) (p i : ℕ) : ℝ[X] :=
   ∏ r ∈ Icc 1 p, (C (k (i + r)) - X)
+
 theorem marsdenPoly_def (k : ℕ → ℝ) (p i : ℕ) :
     marsdenPoly k p i = ∏ r ∈ Icc 1 p, (C (k (i + r)) - X) := rfl
+
 @[simp, grind =]
 theorem marsdenPoly_zero (k : ℕ → ℝ) (i : ℕ) : marsdenPoly k 0 i = 1 := by simp [marsdenPoly_def]
+
 theorem marsdenPoly_eval (k : ℕ → ℝ) (p i : ℕ) (y : ℝ) :
     (marsdenPoly k p i).eval y = ∏ r ∈ Icc 1 p, (k (i + r) - y) := by
   rw [marsdenPoly_def, eval_prod]; exact prod_congr rfl fun _ _ ↦ by simp
@@ -193,6 +201,7 @@ theorem sum_basisPoly_eval_mul_marsdenPoly {k : ℕ → ℝ} (hk : Monotone k) {
 noncomputable def deBoorFixDual (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) (f : ℝ[X]) : ℝ :=
   ∑ ν ∈ range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
     ((derivative^[p - ν] (marsdenPoly k p i)).eval τ) * ((derivative^[ν] f).eval τ)
+
 theorem deBoorFixDual_def (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) (f : ℝ[X]) :
     deBoorFixDual k p i τ f = ∑ ν ∈ range (p + 1), ((-1 : ℝ) ^ (p - ν) / (p.factorial : ℝ)) *
       ((derivative^[p - ν] (marsdenPoly k p i)).eval τ) * ((derivative^[ν] f).eval τ) := rfl
@@ -200,9 +209,11 @@ theorem deBoorFixDual_def (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) (f : ℝ[X]) 
 private lemma iterate_derivative_add (m : ℕ) (f g : ℝ[X]) :
     derivative^[m] (f + g) = derivative^[m] f + derivative^[m] g := by
   induction m with | zero => rfl | succ m ih => simp [Function.iterate_succ_apply', ih]
+
 private lemma iterate_derivative_smul (m : ℕ) (c : ℝ) (f : ℝ[X]) :
     derivative^[m] (c • f) = c • (derivative^[m] f) := by
   induction m with | zero => rfl | succ m ih => simp [Function.iterate_succ_apply', ih]
+
 private lemma iterate_derivative_sum {ι : Type*} (s : Finset ι) (m : ℕ) (g : ι → ℝ[X]) :
     derivative^[m] (∑ a ∈ s, g a) = ∑ a ∈ s, derivative^[m] (g a) := by
   classical induction s using Finset.induction_on with
@@ -212,18 +223,22 @@ private lemma iterate_derivative_sum {ι : Type*} (s : Finset ι) (m : ℕ) (g :
 @[simp, grind =]
 theorem deBoorFixDual_zero (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) : deBoorFixDual k p i τ 0 = 0 := by
   simp [deBoorFixDual_def]
+
 theorem deBoorFixDual_add (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) (f g : ℝ[X]) :
     deBoorFixDual k p i τ (f + g) = deBoorFixDual k p i τ f + deBoorFixDual k p i τ g := by
   simp only [deBoorFixDual_def, iterate_derivative_add, eval_add, mul_add, sum_add_distrib]
+
 theorem deBoorFixDual_smul (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ) (c : ℝ) (f : ℝ[X]) :
     deBoorFixDual k p i τ (c • f) = c * deBoorFixDual k p i τ f := by
   simp only [deBoorFixDual_def, iterate_derivative_smul, eval_smul, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 theorem deBoorFixDual_sum {ι : Type*} (s : Finset ι) (k : ℕ → ℝ) (p i : ℕ) (τ : ℝ)
     (g : ι → ℝ[X]) :
     deBoorFixDual k p i τ (∑ a ∈ s, g a) = ∑ a ∈ s, deBoorFixDual k p i τ (g a) := by
   classical induction s using Finset.induction_on with
   | empty => simp | insert a s ha ih => rw [sum_insert ha, deBoorFixDual_add, ih, sum_insert ha]
+
 private lemma iterate_derivative_C_sub_X_pow (x : ℝ) (m p : ℕ) :
     derivative^[m] ((C x - X) ^ p) =
       C ((-1 : ℝ) ^ m * (p.descFactorial m : ℝ)) * (C x - X) ^ (p - m) := by
@@ -236,6 +251,7 @@ private lemma iterate_derivative_C_sub_X_pow (x : ℝ) (m p : ℕ) :
     · simp [Nat.sub_eq_zero_of_le (by omega : p ≤ m)]
     · rw [show p - m - 1 = p - (m + 1) by omega, Nat.descFactorial_succ]
       push_cast; rw [pow_succ]; simp only [C_mul, C_neg, C_1]; ring
+
 private lemma eval_taylor_eq_sum_iterate_derivative {f : ℝ[X]} {p : ℕ} (hf : f.natDegree ≤ p)
     (τ x : ℝ) : f.eval x = ∑ ν ∈ range (p + 1),
       ((derivative^[ν] f).eval τ / (ν.factorial : ℝ)) * (x - τ) ^ ν := by
@@ -387,6 +403,7 @@ private lemma intervalIntegrable_of_unit_bound {f : ℝ → ℝ} (hm : Measurabl
   (IntegrableOn.of_bound measure_Icc_lt_top (hm.aestronglyMeasurable (μ := volume)).restrict 1
     (Filter.Eventually.of_forall fun x ↦ by
       rw [Real.norm_eq_abs, abs_of_nonneg (h0 x)]; exact h1 x)).intervalIntegrable
+
 private lemma intervalIntegrable_mul_of_unit_bound {f g : ℝ → ℝ} (hf : Measurable f)
     (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∀ x, f x ≤ 1) (hg : Measurable g) {a b C : ℝ}
     (hgC : ∀ x ∈ Set.uIcc a b, |g x| ≤ C) : IntervalIntegrable (fun x ↦ g x * f x) volume a b :=
@@ -401,6 +418,7 @@ theorem intervalIntegrable_basis {k : ℕ → ℝ} (hk : Monotone k) (p i : ℕ)
     IntervalIntegrable (basis k p i) volume a b :=
   intervalIntegrable_of_unit_bound (measurable_basis k p i) (basis_nonneg hk p i)
     (basis_le_one hk p i) a b
+
 /-- On a monotone knot sequence, `BSpline.clampedBasis k p n i` is `IntervalIntegrable`. -/
 theorem intervalIntegrable_clampedBasis {k : ℕ → ℝ} (hk : Monotone k) (p n i : ℕ) (a b : ℝ) :
     IntervalIntegrable (clampedBasis k p n i) volume a b :=
@@ -412,11 +430,14 @@ noncomputable def symHom (k : ℕ → ℝ) (m : ℕ) : ℕ → ℕ → ℝ
   | 0, r => (k m) ^ r
   | _ + 1, 0 => 1
   | n + 1, r + 1 => symHom k m n (r + 1) + k (m + n + 1) * symHom k m (n + 1) r
+
 @[simp, grind =]
 theorem symHom_zero_deg (k : ℕ → ℝ) (m n : ℕ) : symHom k m n 0 = 1 := by cases n <;> simp [symHom]
+
 private lemma symHom_succ (k : ℕ → ℝ) (m n r : ℕ) :
     symHom k m (n + 1) (r + 1) =
       symHom k m n (r + 1) + k (m + n + 1) * symHom k m (n + 1) r := by simp [symHom]
+
 private lemma symHom_split_left (k : ℕ → ℝ) (m n r : ℕ) :
     symHom k m (n + 1) (r + 1) = symHom k (m + 1) n (r + 1) + k m * symHom k m (n + 1) r := by
   induction n generalizing m r with
@@ -435,10 +456,12 @@ private lemma symHom_split_left (k : ℕ → ℝ) (m n r : ℕ) :
       conv_lhs => rw [symHom_succ k m (n + 1) (r + 1), ihn m (r + 1), ihr]
       conv_rhs => rw [symHom_succ k (m + 1) n (r + 1), symHom_succ k m (n + 1) r]
       rw [show m + 1 + n + 1 = m + (n + 1) + 1 by omega]; ring
+
 private lemma symHom_sub (k : ℕ → ℝ) (m n r : ℕ) :
     symHom k (m + 1) n (r + 1) - symHom k m n (r + 1) =
       (k (m + n + 1) - k m) * symHom k m (n + 1) r := by
   linarith [symHom_succ k m n r, symHom_split_left k m n r]
+
 private lemma symHom_weighted_sub (k : ℕ → ℝ) (m n r : ℕ) :
     k (m + n + 2) * symHom k (m + 1) (n + 1) r - k m * symHom k m (n + 1) r =
       (k (m + n + 2) - k m) * symHom k m (n + 2) r := by
@@ -446,6 +469,7 @@ private lemma symHom_weighted_sub (k : ℕ → ℝ) (m n r : ℕ) :
   have h3 := symHom_split_left k m n r
   rw [show m + 1 + n + 1 = m + n + 2 by omega] at h1
   rw [show m + (n + 1) + 1 = m + n + 2 by omega] at h2; linarith
+
 private lemma symHom_const {k : ℕ → ℝ} {m n : ℕ} {c : ℝ}
     (hc : ∀ j ∈ Icc m (m + n), k j = c) (r : ℕ) :
     symHom k m n r = ((n + r).choose r : ℝ) * c ^ r := by
@@ -461,6 +485,7 @@ private lemma symHom_const {k : ℕ → ℝ} {m n : ℕ} {c : ℝ}
       rw [show (n + r + 1).succ = n + 1 + (r + 1) by omega, show n + r + 1 = n + (r + 1) by omega,
         show (r.succ : ℕ) = r + 1 from rfl] at h
       rw [h, show n + 1 + r = n + (r + 1) by omega]; push_cast; ring
+
 private lemma symHom_step_const {k : ℕ → ℝ} (hk : Monotone k) {p j r : ℕ}
     (heq : k (j + p + 1) = k j) :
     (1 / (((p + 1 + (r + 1)).choose (r + 1) : ℕ) : ℝ)) * symHom k j (p + 1) (r + 1) -
@@ -470,6 +495,7 @@ private lemma symHom_step_const {k : ℕ → ℝ} (hk : Monotone k) {p j r : ℕ
   rw [symHom_const hc (r + 1), symHom_const hc r]
   field_simp [Nat.cast_ne_zero.mpr (Nat.choose_pos (show r + 1 ≤ p + 1 + (r + 1) by omega)).ne',
     Nat.cast_ne_zero.mpr (Nat.choose_pos (show r ≤ p + 1 + r by omega)).ne']; ring
+
 private lemma intervalIntegrable_pow_mul_basis {k : ℕ → ℝ} (hk : Monotone k) (p m r : ℕ)
     (a b : ℝ) : IntervalIntegrable (fun x ↦ x ^ r * basis k p m x) volume a b := by
   obtain ⟨M, hM⟩ := isCompact_uIcc.exists_bound_of_continuousOn
@@ -477,6 +503,7 @@ private lemma intervalIntegrable_pow_mul_basis {k : ℕ → ℝ} (hk : Monotone 
   exact intervalIntegrable_mul_of_unit_bound (measurable_basis k p m) (basis_nonneg hk p m)
     (basis_le_one hk p m) (measurable_id.pow_const r) fun _ hx ↦ by
       simpa [Real.norm_eq_abs] using hM _ hx
+
 private lemma integral_pow_mul_basis_extend {k : ℕ → ℝ} (hk : Monotone k) {p m r : ℕ} {a b : ℝ}
     (ha : a ≤ k m) (hb : k (m + p + 1) ≤ b) :
     ∫ x in a..b, x ^ r * basis k p m x = ∫ x in k m..k (m + p + 1), x ^ r * basis k p m x := by
@@ -486,6 +513,7 @@ private lemma integral_pow_mul_basis_extend {k : ℕ → ℝ} (hk : Monotone k) 
     intervalIntegral_congr_Ioo ha fun _ hx ↦ by rw [basis_eq_zero_of_lt hk hx.2, mul_zero],
     intervalIntegral_congr_Ioo hb fun _ hx ↦ by rw [basis_eq_zero_of_le hk hx.1.le, mul_zero],
     integral_zero, integral_zero, zero_add, add_zero]
+
 private lemma inv_choose_diff_identity (p r : ℕ) :
     (1 / ((p + 1 : ℕ) : ℝ)) * (1 / (((p + 1 + r).choose r : ℕ) : ℝ) -
         1 / (((p + 1 + (r + 1)).choose (r + 1) : ℕ) : ℝ)) =
@@ -618,6 +646,7 @@ private lemma sq_sum_mul_le_sum_sq_mul {ι : Type*} [Fintype ι] {b : ι → ℝ
       from fun _ ↦ by ring, sum_add_distrib, sum_sub_distrib, ← mul_sum, hsum]
     change (∑ i, (η i) ^ 2 * b i) - 2 * s * s + s ^ 2 * 1 = _; ring
   linarith
+
 private lemma sq_sum_abs_bound {n : ℕ} {φ : Fin (n + 1) → ℝ → ℝ}
     (h0 : ∀ i x, 0 ≤ φ i x) (h1 : ∀ i x, φ i x ≤ 1) (η : Fin (n + 1) → ℝ) (x : ℝ) :
     (∑ i : Fin (n + 1), η i * φ i x) ^ 2 ≤ (∑ i : Fin (n + 1), |η i|) ^ 2 := by
@@ -625,6 +654,7 @@ private lemma sq_sum_abs_bound {n : ℕ} {φ : Fin (n + 1) → ℝ → ℝ}
     (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ ↦ by
       rw [abs_mul, abs_of_nonneg (h0 i x)]; exact mul_le_of_le_one_right (abs_nonneg _) (h1 i x))
   rw [← sq_abs (∑ i : Fin (n + 1), η i * φ i x)]; exact pow_le_pow_left₀ (abs_nonneg _) habs 2
+
 theorem intervalIntegrable_sq_sum_basis {k : ℕ → ℝ} (hk : Monotone k) {p n : ℕ}
     (η : Fin (n + 1) → ℝ) (a b : ℝ) :
     IntervalIntegrable (fun x ↦ (∑ i : Fin (n + 1), η i * basis k p i.val x) ^ 2) volume a b :=
@@ -682,6 +712,7 @@ private lemma clampedUniformKnot_eq_formula {n p : ℕ} (hpn : p ≤ n) (a b : �
   · rw [show min j (n + 1) - min j p = 0 by omega]; simp
   · rw [show min j (n + 1) - min j p = n - p + 1 by omega, div_self hden_pos.ne', one_mul]; ring
   · rw [show min j (n + 1) - min j p = j - p by omega]
+
 theorem clampedUniformKnot_sub {n p : ℕ} (hpn : p ≤ n) (a b : ℝ) (i j : ℕ) :
     clampedUniformKnot n p a b j - clampedUniformKnot n p a b i =
       (((min j (n + 1) - min j p : ℕ) : ℝ) - ((min i (n + 1) - min i p : ℕ) : ℝ)) *

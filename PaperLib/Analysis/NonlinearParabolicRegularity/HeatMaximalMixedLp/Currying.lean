@@ -40,6 +40,7 @@ open scoped ENNReal NNReal Topology
 namespace PDE
 
 private abbrev Euc (N : ℕ) := EuclideanSpace ℝ (Fin N)
+
 private abbrev LpX (N : ℕ) (r : ℝ≥0∞) := Lp ℝ r (volume : Measure (Euc N))
 
 section WholeSpaceCurry

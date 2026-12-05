@@ -58,13 +58,16 @@ open scoped ENNReal FourierTransform
 
 private def sobWeight (L s : ℝ) (k : ℤ) : ℝ :=
   (2 * Real.pi * posScale L) ^ (-(1 / 2 : ℝ)) * scaledFreqWeight L s k
+
 private theorem sobWeight_pos (L s : ℝ) (k : ℤ) : 0 < sobWeight L s k :=
   mul_pos (Real.rpow_pos_of_pos (by positivity [posScale_pos L]) _) (scaledFreqWeight_pos L s k)
+
 private theorem sobWeight_nonneg (L s : ℝ) (k : ℤ) : 0 ≤ sobWeight L s k :=
   (sobWeight_pos L s k).le
 
 private theorem norm_cexp_I_ofReal (x : ℝ) : ‖Complex.exp (Complex.I * (x : ℂ))‖ = 1 := by
   rw [mul_comm]; exact Complex.norm_exp_ofReal_mul_I x
+
 private theorem norm_cexp_I_mul (t τ : ℝ) : ‖Complex.exp (Complex.I * (t : ℂ) * (τ : ℂ))‖ = 1 := by
   rw [show Complex.I * (t : ℂ) * (τ : ℂ) = Complex.I * ((t * τ : ℝ) : ℂ) by push_cast; ring]
   exact norm_cexp_I_ofReal _
@@ -82,6 +85,7 @@ private theorem ofReal_two_pi_rpow_sq (L : ℝ) :
 private abbrev etaC : ℝ → ℂ := fun t ↦ (etaCutoff t : ℂ)
 
 private def etaDecayConst : ℝ := (∫ t : ℝ, ‖etaC t‖) + (∫ t : ℝ, ‖deriv (deriv etaC) t‖) + 1
+
 private theorem etaDecayConst_pos : 0 < etaDecayConst := by
   have h1 : 0 ≤ ∫ t : ℝ, ‖etaC t‖ := integral_nonneg fun _ ↦ norm_nonneg _
   have h2 : 0 ≤ ∫ t : ℝ, ‖deriv (deriv etaC) t‖ := integral_nonneg fun _ ↦ norm_nonneg _
@@ -107,14 +111,17 @@ $K(\sigma, t) = \int_0^t e^{i t' \sigma}\,dt' = (e^{i t \sigma} - 1)/(i \sigma)$
 $\sigma \ne 0$ and $K(0, t) = t$. -/
 def duhamelKernel (σ t : ℝ) : ℂ :=
   if σ = 0 then (t : ℂ) else (Complex.exp (Complex.I * ((t * σ : ℝ) : ℂ)) - 1) / (Complex.I * σ)
+
 theorem duhamelKernel_def :
     duhamelKernel = fun σ t : ℝ ↦
       if σ = 0 then (t : ℂ)
       else (Complex.exp (Complex.I * ((t * σ : ℝ) : ℂ)) - 1) / (Complex.I * σ) := by rfl
+
 @[grind =]
 theorem duhamelKernel_apply (σ t : ℝ) :
     duhamelKernel σ t = if σ = 0 then (t : ℂ)
       else (Complex.exp (Complex.I * ((t * σ : ℝ) : ℂ)) - 1) / (Complex.I * σ) := by rfl
+
 @[simp]
 theorem duhamelKernel_zero_right (σ : ℝ) : duhamelKernel σ 0 = 0 := by simp [duhamelKernel_apply]
 
@@ -164,11 +171,15 @@ theorem duhamelKernel_eq_tsum (σ t : ℝ) :
     field_simp [hz, hσC, Complex.I_ne_zero, hfac]
 
 private def lowMod (α L : ℝ) (k : ℤ) : Set ℝ := {τ : ℝ | |airyMod α L k τ| ≤ 1}
+
 private def highMod (α L : ℝ) (k : ℤ) : Set ℝ := {τ : ℝ | 1 < |airyMod α L k τ|}
+
 private theorem measurableSet_lowMod (α L : ℝ) (k : ℤ) : MeasurableSet (lowMod α L k) :=
   (isClosed_le (continuous_airyMod α L k).abs continuous_const).measurableSet
+
 private theorem measurableSet_highMod (α L : ℝ) (k : ℤ) : MeasurableSet (highMod α L k) :=
   (isOpen_lt continuous_const (continuous_airyMod α L k).abs).measurableSet
+
 private theorem highMod_eq_compl_lowMod (α L : ℝ) (k : ℤ) : highMod α L k = (lowMod α L k)ᶜ := by
   ext τ; simp [highMod, lowMod]
 
@@ -231,12 +242,15 @@ private theorem integrableOn_fourier_lowMod {α L s : ℝ} (g : PeriodicZ α L s
     _ = _ := mul_assoc ..
 
 private abbrev etaPow (n : ℕ) (t : ℝ) : ℂ := (t : ℂ) ^ n * etaC t
+
 private theorem etaPow_zero : etaPow 0 = etaC := funext fun _ ↦ by simp [etaPow]
 
 private def etaPowBaseConst : ℝ :=
   Classical.choose exists_norm_fourierTime_pow_mul_etaCutoff_le
+
 private theorem etaPowBaseConst_pos : 0 < etaPowBaseConst :=
   (Classical.choose_spec exists_norm_fourierTime_pow_mul_etaCutoff_le).1
+
 private theorem norm_fourierTime_etaPow_le (n : ℕ) (σ : ℝ) :
     ‖fourierTime (etaPow n) σ‖ ≤
       etaPowBaseConst * ((n : ℝ) + 1) ^ 2 * (2 : ℝ) ^ n * japBracket σ ^ (-2 : ℝ) :=
@@ -365,6 +379,7 @@ private theorem norm_duhamelLowRaw_le {α L s : ℝ} (g : PeriodicZ α L s) (k :
 private def duhamelLowConst : ℝ :=
   ((2 * Real.pi)⁻¹ * Real.sqrt 2 * etaPowBaseConst * (8 * Real.exp 4)) *
     (Real.sqrt (∫ σ : ℝ, japBracket σ ^ (-3 : ℝ)) + ∫ σ : ℝ, japBracket σ ^ (-2 : ℝ))
+
 private theorem duhamelLowConst_nonneg : 0 ≤ duhamelLowConst := by
   have hJ2 : 0 ≤ ∫ σ : ℝ, japBracket σ ^ (-2 : ℝ) :=
     integral_nonneg fun _ ↦ japBracket_rpow_nonneg _ _
@@ -565,6 +580,7 @@ private def duhamelHighConvConst : ℝ :=
   (2 * Real.pi)⁻¹ * (Real.sqrt 2) ^ (3 / 2 : ℝ) *
       (∫ ζ : ℝ, japBracket ζ ^ (1 / 2 : ℝ) * ‖fourierTime etaC ζ‖) +
     (2 * Real.pi)⁻¹ * Real.sqrt 2 * (∫ ζ : ℝ, ‖fourierTime etaC ζ‖)
+
 private theorem duhamelHighConvConst_nonneg : 0 ≤ duhamelHighConvConst := by
   have h1 : 0 ≤ ∫ ζ : ℝ, japBracket ζ ^ (1 / 2 : ℝ) * ‖fourierTime etaC ζ‖ :=
     integral_nonneg fun _ ↦ mul_nonneg (japBracket_rpow_nonneg _ _) (norm_nonneg _)

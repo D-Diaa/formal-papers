@@ -71,10 +71,12 @@ section BoundedMeasurablePengDomain
 /-- **Bounded measurable Peng domain** `{X : Ω → ℝ | Measurable X ∧ ∃ M, ∀ ω, |X ω| ≤ M}`. -/
 def boundedMeasurablePengDomain (Ω : Type*) [MeasurableSpace Ω] : Set (Ω → ℝ) :=
   {X : Ω → ℝ | Measurable X ∧ ∃ M : ℝ, ∀ ω : Ω, |X ω| ≤ M}
+
 /-- Definitional unfolding of `boundedMeasurablePengDomain Ω`. -/
 theorem boundedMeasurablePengDomain_def (Ω : Type*) [MeasurableSpace Ω] :
     boundedMeasurablePengDomain Ω =
       {X : Ω → ℝ | Measurable X ∧ ∃ M : ℝ, ∀ ω : Ω, |X ω| ≤ M} := by rfl
+
 /-- Membership characterization for `boundedMeasurablePengDomain Ω`. -/
 @[simp, grind =] theorem mem_boundedMeasurablePengDomain_iff {Ω : Type*} [MeasurableSpace Ω]
     {X : Ω → ℝ} :
@@ -155,10 +157,12 @@ theorem IsExtendedSublinearExpectation.isPengSublinearExpectation
 /-- **All-moment credal Peng domain** `{X | Measurable X ∧ ∀ k P ∈ 𝓟, Integrable |X|^k P}`. -/
 def credalMomentPengDomain (𝓟 : Set (Measure Ω)) : Set (Ω → ℝ) :=
   {X : Ω → ℝ | Measurable X ∧ ∀ k : ℕ, ∀ P ∈ 𝓟, Integrable (fun ω ↦ |X ω| ^ k) P}
+
 /-- Definitional unfolding of `credalMomentPengDomain 𝓟`. -/
 theorem credalMomentPengDomain_def (𝓟 : Set (Measure Ω)) :
     credalMomentPengDomain 𝓟 =
       {X : Ω → ℝ | Measurable X ∧ ∀ k : ℕ, ∀ P ∈ 𝓟, Integrable (fun ω ↦ |X ω| ^ k) P} := by rfl
+
 /-- Membership characterization for `credalMomentPengDomain 𝓟`. -/
 @[simp, grind =] theorem mem_credalMomentPengDomain_iff {𝓟 : Set (Measure Ω)} {X : Ω → ℝ} :
     X ∈ credalMomentPengDomain 𝓟 ↔
@@ -241,10 +245,12 @@ theorem isPengObservableSpace_credalMomentPengDomain {𝓟 : Set (Measure Ω)}
 /-- **Credal Peng upper expectation** `⨆ P ∈ 𝓟, extendedIntegral P (fun ω ↦ (X ω : EReal))`. -/
 noncomputable def credalPengUpperExpectation (𝓟 : Set (Measure Ω)) (X : Ω → ℝ) : EReal :=
   credalExtendedUpperExpectation 𝓟 (fun ω ↦ (X ω : EReal))
+
 /-- Function-level unfolding of `credalPengUpperExpectation 𝓟`. -/
 theorem credalPengUpperExpectation_def (𝓟 : Set (Measure Ω)) :
     credalPengUpperExpectation 𝓟 =
       fun X ↦ credalExtendedUpperExpectation 𝓟 (fun ω ↦ (X ω : EReal)) := by rfl
+
 /-- Pointwise evaluation of `credalPengUpperExpectation 𝓟 X`. -/
 @[simp, grind =] theorem credalPengUpperExpectation_apply (𝓟 : Set (Measure Ω)) (X : Ω → ℝ) :
     credalPengUpperExpectation 𝓟 X = credalExtendedUpperExpectation 𝓟 (fun ω ↦ (X ω : EReal)) := by

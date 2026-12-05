@@ -705,6 +705,7 @@ def orbitRelQuotientQuotientGroupEquiv (N : Subgroup G) [N.Normal] :
       rw [orbitRel.Quotient.mk_smul_mk]; exact congrArg Quotient.mk'' hg⟩
   left_inv q := Quotient.inductionOn' q fun a ↦ Quotient.inductionOn' a fun _ ↦ rfl
   right_inv q := Quotient.inductionOn' q fun _ ↦ rfl
+
 /-- Forward evaluation of `orbitRelQuotientQuotientGroupEquiv N` on a double orbit class. -/
 @[simp, grind =] theorem orbitRelQuotientQuotientGroupEquiv_mk (N : Subgroup G) [N.Normal] (x : X) :
     orbitRelQuotientQuotientGroupEquiv N

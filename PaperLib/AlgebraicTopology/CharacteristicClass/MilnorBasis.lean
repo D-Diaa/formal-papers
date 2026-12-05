@@ -46,6 +46,7 @@ abbrev MilnorBasisB2 : Type := Fin 8 × Fin 4
 
 /-- Topological degree `r₁ + 3 r₂ + 7 r₃` of `(r₁, r₂, r₃) : MilnorBasisA2`. -/
 def MilnorBasisA2.deg : MilnorBasisA2 → ℕ := fun (r1, r2, r3) ↦ r1.val + 3 * r2.val + 7 * r3.val
+
 /-- Evaluation of `MilnorBasisA2.deg` on a triple `(r1, r2, r3)`. -/
 @[simp, grind =] theorem MilnorBasisA2.deg_mk (r1 : Fin 8) (r2 : Fin 4) (r3 : Fin 2) :
     MilnorBasisA2.deg (r1, r2, r3) = r1.val + 3 * r2.val + 7 * r3.val := rfl
@@ -590,6 +591,7 @@ def linearMapOfList {I : Type} [Fintype I] [DecidableEq I] (M : I → List I) :
   toFun x s := ∑ r : I, x r * vecOfList (M r) s
   map_add' _ _ := by ext s; simp [add_mul, Finset.sum_add_distrib]
   map_smul' _ _ := by ext s; simp [mul_assoc, Finset.mul_sum]
+
 /-- Coordinate formula for `linearMapOfList M x` at `s`. -/
 @[simp, grind =] theorem linearMapOfList_apply {I : Type} [Fintype I] [DecidableEq I]
     (M : I → List I) (x : I → ZMod 2) (s : I) :

@@ -276,12 +276,15 @@ def pairFinProdEquivPath (N d : ℕ) :
 @[simp, grind =] theorem pairFinProdEquivPath_apply_fst (N d : ℕ)
     (x : EuclideanSpace ℝ ((Fin N × Fin d) ⊕ (Fin N × Fin d))) (t : Fin N) (i : Fin d) :
     (pairFinProdEquivPath N d x).1 t i = x (Sum.inl (t, i)) := rfl
+
 @[simp, grind =] theorem pairFinProdEquivPath_apply_snd (N d : ℕ)
     (x : EuclideanSpace ℝ ((Fin N × Fin d) ⊕ (Fin N × Fin d))) (t : Fin N) (i : Fin d) :
     (pairFinProdEquivPath N d x).2 t i = x (Sum.inr (t, i)) := rfl
+
 @[simp, grind =] theorem pairFinProdEquivPath_symm_apply_inl (N d : ℕ)
     (z : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d)))
     (p : Fin N × Fin d) : (pairFinProdEquivPath N d).symm z (Sum.inl p) = z.1 p.1 p.2 := rfl
+
 @[simp, grind =] theorem pairFinProdEquivPath_symm_apply_inr (N d : ℕ)
     (z : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → EuclideanSpace ℝ (Fin d)))
     (p : Fin N × Fin d) : (pairFinProdEquivPath N d).symm z (Sum.inr p) = z.2 p.1 p.2 := rfl

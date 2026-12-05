@@ -79,19 +79,25 @@ def allUp (M : MDD n L K) (u : M.Vertex) : Set L :=
 
 lemma someDown_def (M : MDD n L K) (u : M.Vertex) :
     M.someDown u = { l | ∃ p : Quiver.Path M.rootNode u, l ∈ M.pathLabels p } := rfl
+
 lemma allDown_def (M : MDD n L K) (u : M.Vertex) :
     M.allDown u = { l | ∀ p : Quiver.Path M.rootNode u, l ∈ M.pathLabels p } := rfl
+
 lemma someUp_def (M : MDD n L K) (u : M.Vertex) :
     M.someUp u = { l | ∃ q : Quiver.Path u M.termNode, l ∈ M.pathLabels q } := rfl
+
 lemma allUp_def (M : MDD n L K) (u : M.Vertex) :
     M.allUp u = { l | ∀ q : Quiver.Path u M.termNode, l ∈ M.pathLabels q } := rfl
 
 @[simp, grind =] lemma mem_someDown_iff (M : MDD n L K) {u : M.Vertex} {l : L} :
     l ∈ M.someDown u ↔ ∃ p : Quiver.Path M.rootNode u, l ∈ M.pathLabels p := Iff.rfl
+
 @[simp, grind =] lemma mem_allDown_iff (M : MDD n L K) {u : M.Vertex} {l : L} :
     l ∈ M.allDown u ↔ ∀ p : Quiver.Path M.rootNode u, l ∈ M.pathLabels p := Iff.rfl
+
 @[simp, grind =] lemma mem_someUp_iff (M : MDD n L K) {u : M.Vertex} {l : L} :
     l ∈ M.someUp u ↔ ∃ q : Quiver.Path u M.termNode, l ∈ M.pathLabels q := Iff.rfl
+
 @[simp, grind =] lemma mem_allUp_iff (M : MDD n L K) {u : M.Vertex} {l : L} :
     l ∈ M.allUp u ↔ ∀ q : Quiver.Path u M.termNode, l ∈ M.pathLabels q := Iff.rfl
 
@@ -349,6 +355,7 @@ def freshId1 (M : MDD n L K) (j : Fin (n + 1)) : ℕ := (M.nodes j).sup id + 1
 def freshId2 (M : MDD n L K) (j : Fin (n + 1)) : ℕ := (M.nodes j).sup id + 2
 
 lemma freshId1_def (M : MDD n L K) (j : Fin (n + 1)) : M.freshId1 j = (M.nodes j).sup id + 1 := rfl
+
 lemma freshId2_def (M : MDD n L K) (j : Fin (n + 1)) : M.freshId2 j = (M.nodes j).sup id + 2 := rfl
 
 lemma freshId1_notMem (M : MDD n L K) (j : Fin (n + 1)) : M.freshId1 j ∉ M.nodes j := fun hmem ↦ by
@@ -384,10 +391,13 @@ noncomputable def splitNode (M : MDD n L K) (k : Fin (n + 1)) (u u₁ u₂ : ℕ
 
 @[simp] lemma splitNode_rootLayer (M : MDD n L K) (k : Fin (n + 1)) (u u₁ u₂ : ℕ)
     (pred : MDArc L K → Bool) : (M.splitNode k u u₁ u₂ pred).rootLayer = M.rootLayer := rfl
+
 @[simp] lemma splitNode_termLayer (M : MDD n L K) (k : Fin (n + 1)) (u u₁ u₂ : ℕ)
     (pred : MDArc L K → Bool) : (M.splitNode k u u₁ u₂ pred).termLayer = M.termLayer := rfl
+
 @[simp] lemma splitNode_root (M : MDD n L K) (k : Fin (n + 1)) (u u₁ u₂ : ℕ)
     (pred : MDArc L K → Bool) : (M.splitNode k u u₁ u₂ pred).root = M.root := rfl
+
 @[simp] lemma splitNode_terminal (M : MDD n L K) (k : Fin (n + 1)) (u u₁ u₂ : ℕ)
     (pred : MDArc L K → Bool) : (M.splitNode k u u₁ u₂ pred).terminal = M.terminal := rfl
 
@@ -989,12 +999,16 @@ def filterArcs (M : MDD n L K) (keep : Fin n → MDArc L K → Bool) : MDD n L K
 
 @[simp] lemma filterArcs_rootLayer (M : MDD n L K) (keep : Fin n → MDArc L K → Bool) :
     (M.filterArcs keep).rootLayer = M.rootLayer := rfl
+
 @[simp] lemma filterArcs_termLayer (M : MDD n L K) (keep : Fin n → MDArc L K → Bool) :
     (M.filterArcs keep).termLayer = M.termLayer := rfl
+
 @[simp] lemma filterArcs_root (M : MDD n L K) (keep : Fin n → MDArc L K → Bool) :
     (M.filterArcs keep).root = M.root := rfl
+
 @[simp] lemma filterArcs_terminal (M : MDD n L K) (keep : Fin n → MDArc L K → Bool) :
     (M.filterArcs keep).terminal = M.terminal := rfl
+
 @[simp] lemma filterArcs_nodes (M : MDD n L K) (keep : Fin n → MDArc L K → Bool)
     (i : Fin (n + 1)) : (M.filterArcs keep).nodes i = M.nodes i := rfl
 
@@ -1264,8 +1278,10 @@ private lemma path3_cases {M : MDD 3 ℕ ℤ} (hFull : M.IsFull)
 
 private lemma sampleRelaxedMDD_arcs_0 :
     sampleRelaxedMDD.arcs 0 = { ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 3⟩ } := rfl
+
 private lemma sampleRelaxedMDD_arcs_1 :
     sampleRelaxedMDD.arcs 1 = { ⟨0, 0, 0, 0⟩, ⟨0, 0, 1, 1⟩ } := rfl
+
 private lemma sampleRelaxedMDD_arcs_2 :
     sampleRelaxedMDD.arcs 2 = { ⟨0, 0, 2, 4⟩ } := rfl
 

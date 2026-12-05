@@ -42,34 +42,43 @@ variable {α ι : Type*} {M : Matroid α} {B : ι → Set α} {S T : Set (α × 
 
 /-- Coloured universe associated to `B : ι → Set α`: pairs `(x, c)` with `x ∈ B c`. -/
 def colouredUniv (B : ι → Set α) : Set (α × ι) := {p | p.1 ∈ B p.2}
+
 /-- Unfolded definition of `Matroid.colouredUniv`. -/
 lemma colouredUniv_def (B : ι → Set α) : colouredUniv B = {p | p.1 ∈ B p.2} := rfl
+
 /-- Membership in `colouredUniv B` tests `p.1 ∈ B p.2`. -/
 @[simp, grind =] lemma mem_colouredUniv_iff : p ∈ colouredUniv B ↔ p.1 ∈ B p.2 := Iff.rfl
 
 /-- Colour slice of colour `c` in `colouredUniv B`: pairs `(x, c)` with `x ∈ B c`. -/
 def colouredSlice (B : ι → Set α) (c : ι) : Set (α × ι) := (fun x ↦ (x, c)) '' B c
+
 /-- Unfolded definition of `Matroid.colouredSlice`. -/
 lemma colouredSlice_def (B : ι → Set α) (c : ι) :
     colouredSlice B c = (fun x ↦ (x, c)) '' B c := rfl
+
 /-- Membership in `colouredSlice B c` holds iff `p.1 ∈ B c` and `p.2 = c`. -/
 @[simp, grind =] lemma mem_colouredSlice_iff : p ∈ colouredSlice B c ↔ p.1 ∈ B c ∧ p.2 = c :=
   ⟨fun ⟨_, hx, h⟩ ↦ h ▸ ⟨hx, rfl⟩, fun ⟨hx, hc⟩ ↦ ⟨p.1, hx, Prod.ext rfl hc.symm⟩⟩
+
 /-- The coloured universe is the union of its colour slices. -/
 lemma iUnion_colouredSlice (B : ι → Set α) : (⋃ c, colouredSlice B c) = colouredUniv B := by
   ext p; simp only [mem_iUnion, mem_colouredSlice_iff, mem_colouredUniv_iff]
   exact ⟨fun ⟨_, h1, h2⟩ ↦ h2 ▸ h1, fun h ↦ ⟨p.2, h, rfl⟩⟩
+
 /-- Distinct colour slices are pairwise disjoint. -/
 lemma pairwise_disjoint_colouredSlice (B : ι → Set α) :
     Pairwise (Disjoint on colouredSlice B) := fun _ _ hne ↦ Set.disjoint_left.mpr fun _ h₁ h₂ ↦
   hne ((mem_colouredSlice_iff.mp h₁).2.symm.trans (mem_colouredSlice_iff.mp h₂).2)
+
 /-- If `ι` is finite and every `B c` is finite, then `colouredUniv B` is finite. -/
 lemma finite_colouredUniv [Finite ι] (hfin : ∀ c, (B c).Finite) : (colouredUniv B).Finite := by
   rw [← iUnion_colouredSlice]; exact finite_iUnion fun c ↦ (hfin c).image _
+
 /-- Every colour slice has the same `ℕ∞`-cardinality as `B c`. -/
 @[simp] lemma encard_colouredSlice (B : ι → Set α) (c : ι) :
     (colouredSlice B c).encard = (B c).encard :=
   Function.Injective.encard_image (fun _ _ h ↦ (Prod.mk.inj h).1) (B c)
+
 /-- Every colour slice has the same `ncard` as `B c`. -/
 @[simp] lemma ncard_colouredSlice (B : ι → Set α) (c : ι) :
     (colouredSlice B c).ncard = (B c).ncard := by
@@ -78,16 +87,20 @@ lemma finite_colouredUniv [Finite ι] (hfin : ∀ c, (B c).Finite) : (colouredUn
 /-- Parallel-inflation pullback matroid `M.comapOn (colouredUniv B) Prod.fst` on `α × ι`. -/
 def colouredMatroid (M : Matroid α) (B : ι → Set α) : Matroid (α × ι) :=
   M.comapOn (colouredUniv B) Prod.fst
+
 /-- Unfolded definition of `Matroid.colouredMatroid`. -/
 lemma colouredMatroid_def (M : Matroid α) (B : ι → Set α) :
     M.colouredMatroid B = M.comapOn (colouredUniv B) Prod.fst := rfl
+
 /-- The ground set of `M.colouredMatroid B` is `colouredUniv B`. -/
 @[simp, grind =] lemma colouredMatroid_ground (M : Matroid α) (B : ι → Set α) :
     (M.colouredMatroid B).E = colouredUniv B := rfl
+
 /-- Independence in `M.colouredMatroid B` is `M`-independence and `InjOn Prod.fst` inside
 `colouredUniv B`. -/
 @[simp, grind =] lemma colouredMatroid_indep_iff : (M.colouredMatroid B).Indep S ↔
     M.Indep (Prod.fst '' S) ∧ S.InjOn Prod.fst ∧ S ⊆ colouredUniv B := comapOn_indep_iff
+
 /-- Finite-rank permanence for `M.colouredMatroid B`. -/
 instance instRankFiniteColouredMatroid [M.RankFinite] : (M.colouredMatroid B).RankFinite := by
   rw [colouredMatroid_def]; infer_instance
@@ -134,44 +147,58 @@ variable {α ι : Type*} {M : Matroid α} {B : ι → Set α} {S T : Set (α × 
 `S ⊆ colouredUniv B`, both projections are injective on `S`, and `M.Indep (Prod.fst '' S)`. -/
 def IsRainbowIndep (M : Matroid α) (B : ι → Set α) (S : Set (α × ι)) : Prop :=
   S ⊆ colouredUniv B ∧ S.InjOn Prod.fst ∧ S.InjOn Prod.snd ∧ M.Indep (Prod.fst '' S)
+
 /-- Unfolded definition of `Matroid.IsRainbowIndep`. -/
 lemma isRainbowIndep_def (M : Matroid α) (B : ι → Set α) (S : Set (α × ι)) :
     M.IsRainbowIndep B S =
       (S ⊆ colouredUniv B ∧ S.InjOn Prod.fst ∧ S.InjOn Prod.snd ∧ M.Indep (Prod.fst '' S)) := rfl
+
 /-- Logical characterization of `Matroid.IsRainbowIndep`. -/
 @[simp, grind =] lemma isRainbowIndep_iff : M.IsRainbowIndep B S ↔
     S ⊆ colouredUniv B ∧ S.InjOn Prod.fst ∧ S.InjOn Prod.snd ∧ M.Indep (Prod.fst '' S) := Iff.rfl
+
 /-- Rainbow independence in `M` is independence in `M.colouredMatroid B` plus distinct colours. -/
 lemma isRainbowIndep_iff_colouredMatroid_indep :
     M.IsRainbowIndep B S ↔ (M.colouredMatroid B).Indep S ∧ S.InjOn Prod.snd := by
   rw [isRainbowIndep_iff, colouredMatroid_indep_iff]; tauto
+
 /-- The empty set is always a rainbow independent set. -/
 lemma isRainbowIndep_empty (M : Matroid α) (B : ι → Set α) : M.IsRainbowIndep B ∅ :=
   ⟨empty_subset _, injOn_empty _, injOn_empty _, by simp⟩
+
 /-- Every subset of a rainbow independent set is rainbow independent. -/
 lemma IsRainbowIndep.subset (hS : M.IsRainbowIndep B S) (hTS : T ⊆ S) : M.IsRainbowIndep B T :=
   ⟨hTS.trans hS.1, hS.2.1.mono hTS, hS.2.2.1.mono hTS, hS.2.2.2.subset (image_mono hTS)⟩
+
 /-- A rainbow independent set lies inside `colouredUniv B`. -/
 lemma IsRainbowIndep.subset_colouredUniv (hS : M.IsRainbowIndep B S) : S ⊆ colouredUniv B := hS.1
+
 /-- `Prod.fst` is injective on any rainbow independent set. -/
 lemma IsRainbowIndep.injOn_fst (hS : M.IsRainbowIndep B S) : S.InjOn Prod.fst := hS.2.1
+
 /-- `Prod.snd` is injective on any rainbow independent set. -/
 lemma IsRainbowIndep.injOn_snd (hS : M.IsRainbowIndep B S) : S.InjOn Prod.snd := hS.2.2.1
+
 /-- The first-coordinate projection of a rainbow independent set is independent in `M`. -/
 lemma IsRainbowIndep.indep_fst (hS : M.IsRainbowIndep B S) : M.Indep (Prod.fst '' S) := hS.2.2.2
+
 /-- In a finite-rank matroid, every rainbow independent set is finite. -/
 lemma IsRainbowIndep.finite [M.RankFinite] (hS : M.IsRainbowIndep B S) : S.Finite :=
   hS.indep_fst.finite.of_finite_image hS.injOn_fst
+
 /-- The `ncard` of `Prod.fst '' S` equals `S.ncard` for a rainbow independent set `S`. -/
 lemma IsRainbowIndep.ncard_fst_image (hS : M.IsRainbowIndep B S) :
     (Prod.fst '' S).ncard = S.ncard := hS.injOn_fst.ncard_image
+
 /-- The `ncard` of `Prod.snd '' S` equals `S.ncard` for a rainbow independent set `S`. -/
 lemma IsRainbowIndep.ncard_snd_image (hS : M.IsRainbowIndep B S) :
     (Prod.snd '' S).ncard = S.ncard := hS.injOn_snd.ncard_image
+
 /-- In a finite-rank matroid, every rainbow independent set satisfies `S.ncard ≤ M.rank`. -/
 lemma IsRainbowIndep.ncard_le_rank [M.RankFinite] (hS : M.IsRainbowIndep B S) :
     S.ncard ≤ M.rank := by
   rw [← hS.ncard_fst_image, ← hS.indep_fst.rk_eq_ncard]; exact M.rk_le_rank _
+
 /-- In a finite-rank matroid, every `Finset (α × ι)` rainbow independent set has `card ≤ rank`. -/
 lemma IsRainbowIndep.card_le_rank [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) : S.card ≤ M.rank := by
@@ -181,15 +208,19 @@ lemma IsRainbowIndep.card_le_rank [M.RankFinite] {S : Finset (α × ι)}
 `M.IsBase (Prod.fst '' S)`. -/
 def IsTransversalBase (M : Matroid α) (B : ι → Set α) (S : Set (α × ι)) : Prop :=
   M.IsRainbowIndep B S ∧ M.IsBase (Prod.fst '' S)
+
 /-- Unfolded definition of `Matroid.IsTransversalBase`. -/
 lemma isTransversalBase_def (M : Matroid α) (B : ι → Set α) (S : Set (α × ι)) :
     M.IsTransversalBase B S = (M.IsRainbowIndep B S ∧ M.IsBase (Prod.fst '' S)) := rfl
+
 /-- Logical characterization of `Matroid.IsTransversalBase`. -/
 @[simp, grind =] lemma isTransversalBase_iff :
     M.IsTransversalBase B S ↔ M.IsRainbowIndep B S ∧ M.IsBase (Prod.fst '' S) := Iff.rfl
+
 /-- Every transversal base has `ncard` equal to `M.rank`. -/
 lemma IsTransversalBase.ncard_eq_rank (hS : M.IsTransversalBase B S) : S.ncard = M.rank := by
   rw [← hS.1.ncard_fst_image, hS.2.ncard_eq_rank]
+
 /-- Under `[Fintype ι]` with `Fintype.card ι = M.rank`, every transversal base uses every colour
 in `ι`. -/
 lemma IsTransversalBase.snd_image_eq_univ [Fintype ι]
@@ -198,6 +229,7 @@ lemma IsTransversalBase.snd_image_eq_univ [Fintype ι]
   have hnc : (Prod.snd '' S).ncard = (Set.univ : Set ι).ncard := by
     rw [hS.1.ncard_snd_image, hS.ncard_eq_rank, ← hcard, ncard_univ, Nat.card_eq_fintype_card]
   exact eq_of_subset_of_ncard_le (subset_univ _) hnc.ge finite_univ
+
 /-- In a finite-rank matroid, `S` is a transversal base iff it is rainbow independent of size
 `M.rank`. -/
 theorem isTransversalBase_iff_ncard_eq [M.RankFinite] :
@@ -206,6 +238,7 @@ theorem isTransversalBase_iff_ncard_eq [M.RankFinite] :
   refine hS.indep_fst.isBase_of_eRk_ge hS.indep_fst.finite ?_
   rw [hS.indep_fst.eRk_eq_encard, ← cast_rank_eq M, ← hnc, ← hS.ncard_fst_image,
     hS.indep_fst.finite.cast_ncard_eq]
+
 /-- Under `[Fintype ι] [M.RankFinite]` with `Fintype.card ι = M.rank`, a `Finset (α × ι)` is a
 transversal base iff it is rainbow independent and has `S.card = Fintype.card ι`. -/
 lemma isTransversalBase_iff_card_eq [Fintype ι] [M.RankFinite]
@@ -224,13 +257,16 @@ private lemma isTransversalBase_iff_colouredMatroid_isBase (hsub : ∀ c, B c �
 /-- Existence of `k` pairwise disjoint transversal bases of `M` for `B`. -/
 def HasDisjointTransversalBases (M : Matroid α) (B : ι → Set α) (k : ℕ) : Prop :=
   ∃ T : Fin k → Set (α × ι), Pairwise (Disjoint on T) ∧ ∀ r, M.IsTransversalBase B (T r)
+
 /-- Logical characterization of `Matroid.HasDisjointTransversalBases`. -/
 @[grind =] lemma hasDisjointTransversalBases_iff : M.HasDisjointTransversalBases B k ↔
     ∃ T : Fin k → Set (α × ι), Pairwise (Disjoint on T) ∧ ∀ r, M.IsTransversalBase B (T r) :=
   Iff.rfl
+
 /-- Every matroid and colour family trivially admits `0` disjoint transversal bases. -/
 @[simp] lemma hasDisjointTransversalBases_zero (M : Matroid α) (B : ι → Set α) :
     M.HasDisjointTransversalBases B 0 := ⟨Fin.elim0, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
+
 /-- Monotonicity of `HasDisjointTransversalBases` downwards in `k`. -/
 lemma HasDisjointTransversalBases.mono (hkl : l ≤ k) (h : M.HasDisjointTransversalBases B k) :
     M.HasDisjointTransversalBases B l := by
@@ -397,19 +433,23 @@ theorem IsRainbowIndep.exists_exchange_inj [M.RankFinite] {S : Finset (α × ι)
 noncomputable def IsRainbowIndep.exchangeEmbedding [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) {B₀ : Set α} (hBb : M.IsBase B₀) : S ↪ α :=
   (hS.exists_exchange_inj hBb).choose
+
 /-- Unfolded definition of `Matroid.IsRainbowIndep.exchangeEmbedding`. -/
 lemma IsRainbowIndep.exchangeEmbedding_def [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) {B₀ : Set α} (hBb : M.IsBase B₀) :
     hS.exchangeEmbedding hBb = (hS.exists_exchange_inj hBb).choose := rfl
+
 /-- Every value of `hS.exchangeEmbedding hBb` belongs to `B₀`. -/
 lemma IsRainbowIndep.exchangeEmbedding_mem [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) {B₀ : Set α} (hBb : M.IsBase B₀) (p : S) :
     hS.exchangeEmbedding hBb p ∈ B₀ := ((hS.exists_exchange_inj hBb).choose_spec p).1
+
 /-- `hS.exchangeEmbedding hBb p` lies outside `Prod.fst '' ((S : Set (α × ι)) \ {p.1})`. -/
 lemma IsRainbowIndep.exchangeEmbedding_notMem [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) {B₀ : Set α} (hBb : M.IsBase B₀) (p : S) :
     hS.exchangeEmbedding hBb p ∉ Prod.fst '' ((S : Set (α × ι)) \ {p.1}) :=
   ((hS.exists_exchange_inj hBb).choose_spec p).2.1
+
 /-- Replacing `p.1` in `Prod.fst '' S` by `hS.exchangeEmbedding hBb p` yields an independent set. -/
 lemma IsRainbowIndep.exchangeEmbedding_indep [M.RankFinite] {S : Finset (α × ι)}
     (hS : M.IsRainbowIndep B (S : Set (α × ι))) {B₀ : Set α} (hBb : M.IsBase B₀) (p : S) :
@@ -431,6 +471,7 @@ every `ι`-indexed family of bases of `M` admits `Fintype.card ι` disjoint tran
 def RotaBasisConjectureOn (M : Matroid α) (ι : Type*) [Fintype ι] : Prop :=
   M.eRank = (Fintype.card ι : ℕ∞) →
     ∀ B : ι → Set α, (∀ c, M.IsBase (B c)) → M.HasDisjointTransversalBases B (Fintype.card ι)
+
 /-- Logical characterization of `Matroid.RotaBasisConjectureOn`. -/
 @[grind =] lemma rotaBasisConjectureOn_iff (M : Matroid α) (ι : Type*) [Fintype ι] :
     M.RotaBasisConjectureOn ι ↔ (M.eRank = (Fintype.card ι : ℕ∞) →
@@ -439,6 +480,7 @@ def RotaBasisConjectureOn (M : Matroid α) (ι : Type*) [Fintype ι] : Prop :=
 
 /-- **Matroid Rota Basis Conjecture** at rank `n : ℕ`, defined on `Fin n`. -/
 def RotaBasisConjectureFor (M : Matroid α) (n : ℕ) : Prop := M.RotaBasisConjectureOn (Fin n)
+
 /-- Logical characterization of `Matroid.RotaBasisConjectureFor`. -/
 @[grind =] lemma rotaBasisConjectureFor_iff (M : Matroid α) (n : ℕ) :
     M.RotaBasisConjectureFor n ↔ (M.eRank = (n : ℕ∞) →
@@ -449,6 +491,7 @@ def RotaBasisConjectureFor (M : Matroid α) (n : ℕ) : Prop := M.RotaBasisConje
 -/
 def RotaBasisConjecture : Prop :=
   ∀ (α : Type u) (M : Matroid α) (n : ℕ), M.RotaBasisConjectureFor n
+
 /-- Logical characterization of `Matroid.RotaBasisConjecture`. -/
 @[grind =] lemma rotaBasisConjecture_iff : RotaBasisConjecture.{u} ↔
     ∀ (α : Type u) (M : Matroid α) (n : ℕ), M.RotaBasisConjectureFor n := Iff.rfl
@@ -459,22 +502,26 @@ def HasKahnRowSelection (M : Matroid α) {ρ ι : Type*} (B : ρ → ι → Set 
     L.Finite ∧ (∀ i j, b i j ∈ B i j) ∧
     (∀ j, Set.InjOn (fun i ↦ b i j) L ∧ M.Indep ((fun i ↦ b i j) '' L)) ∧
     (∀ i ∈ L, Function.Injective (b i) ∧ M.IsBase (Set.range (b i))) ∧ k ≤ L.ncard
+
 /-- Logical characterization of `Matroid.HasKahnRowSelection`. -/
 @[grind =] lemma hasKahnRowSelection_iff {B : ρ → ι → Set α} {k : ℕ} :
     M.HasKahnRowSelection B k ↔ ∃ (b : ρ → ι → α) (L : Set ρ),
       L.Finite ∧ (∀ i j, b i j ∈ B i j) ∧
       (∀ j, Set.InjOn (fun i ↦ b i j) L ∧ M.Indep ((fun i ↦ b i j) '' L)) ∧
       (∀ i ∈ L, Function.Injective (b i) ∧ M.IsBase (Set.range (b i))) ∧ k ≤ L.ncard := Iff.rfl
+
 /-- Whenever every entry `B i j` is nonempty, a `0`-row Kahn selection exists. -/
 lemma hasKahnRowSelection_zero {B : ρ → ι → Set α} (hB : ∀ i j, (B i j).Nonempty) :
     M.HasKahnRowSelection B 0 :=
   ⟨fun i j ↦ (hB i j).choose, ∅, finite_empty, fun i j ↦ (hB i j).choose_spec,
     fun _ ↦ ⟨injOn_empty _, by simp⟩, fun _ h ↦ False.elim h, Nat.zero_le _⟩
+
 /-- Monotonicity of `HasKahnRowSelection` downwards in `k`. -/
 lemma HasKahnRowSelection.mono {B : ρ → ι → Set α} {k l : ℕ} (hkl : l ≤ k)
     (h : M.HasKahnRowSelection B k) : M.HasKahnRowSelection B l := by
   obtain ⟨b, L, hfin, hb, hcol, hrow, hk⟩ := h
   exact ⟨b, L, hfin, hb, hcol, hrow, hkl.trans hk⟩
+
 /-- Any Kahn row selection on a finite row type `ρ` satisfies `k ≤ Fintype.card ρ`. -/
 lemma HasKahnRowSelection.le_card [Fintype ρ] {B : ρ → ι → Set α} {k : ℕ}
     (h : M.HasKahnRowSelection B k) : k ≤ Fintype.card ρ := by
@@ -516,6 +563,7 @@ def KahnBasisConjectureOn (M : Matroid α) (ι : Type*) [Fintype ι] : Prop :=
       ∃ b : ι → ι → α, (∀ i j, b i j ∈ B i j) ∧
         (∀ j, Function.Injective (fun i ↦ b i j) ∧ M.IsBase (Set.range (fun i ↦ b i j))) ∧
         (∀ i, Function.Injective (b i) ∧ M.IsBase (Set.range (b i)))
+
 /-- Logical characterization of `Matroid.KahnBasisConjectureOn`. -/
 @[grind =] lemma kahnBasisConjectureOn_iff (M : Matroid α) (ι : Type*) [Fintype ι] :
     M.KahnBasisConjectureOn ι ↔ (M.eRank = (Fintype.card ι : ℕ∞) →
@@ -526,6 +574,7 @@ def KahnBasisConjectureOn (M : Matroid α) (ι : Type*) [Fintype ι] : Prop :=
 
 /-- **Kahn's Basis Conjecture** at rank `n : ℕ`, defined on `Fin n`. -/
 def KahnBasisConjectureFor (M : Matroid α) (n : ℕ) : Prop := M.KahnBasisConjectureOn (Fin n)
+
 /-- Logical characterization of `Matroid.KahnBasisConjectureFor`. -/
 @[grind =] lemma kahnBasisConjectureFor_iff (M : Matroid α) (n : ℕ) :
     M.KahnBasisConjectureFor n ↔ (M.eRank = (n : ℕ∞) →
@@ -538,6 +587,7 @@ def KahnBasisConjectureFor (M : Matroid α) (n : ℕ) : Prop := M.KahnBasisConje
 /-- **Global Kahn Basis Conjecture** in universe `u` ((under standard Lean axioms) `Prop`). -/
 def KahnBasisConjecture : Prop :=
   ∀ (α : Type u) (M : Matroid α) (n : ℕ), M.KahnBasisConjectureFor n
+
 /-- Logical characterization of `Matroid.KahnBasisConjecture`. -/
 @[grind =] lemma kahnBasisConjecture_iff : KahnBasisConjecture.{u} ↔
     ∀ (α : Type u) (M : Matroid α) (n : ℕ), M.KahnBasisConjectureFor n := Iff.rfl
@@ -550,10 +600,12 @@ theorem KahnBasisConjectureOn.rotaBasisConjectureOn [Fintype ι]
   exact HasKahnRowSelection.hasDisjointTransversalBases ⟨b, Set.univ, finite_univ, hb,
     fun j ↦ ⟨(hcol j).1.injOn, by rw [image_univ]; exact (hcol j).2.indep⟩,
     fun i _ ↦ hrow i, by rw [ncard_univ, Nat.card_eq_fintype_card]⟩
+
 /-- Kahn's basis conjecture at rank `n` implies Rota's basis conjecture at rank `n`. -/
 theorem KahnBasisConjectureFor.rotaBasisConjectureFor {n : ℕ}
     (h : M.KahnBasisConjectureFor n) : M.RotaBasisConjectureFor n :=
   KahnBasisConjectureOn.rotaBasisConjectureOn h
+
 /-- The global Kahn basis conjecture implies the global Rota basis conjecture. -/
 theorem KahnBasisConjecture.rotaBasisConjecture
     (h : KahnBasisConjecture.{u}) : RotaBasisConjecture.{u} :=
@@ -662,20 +714,24 @@ variable {R V ι : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
 def HasDisjointTransversalBases (B : ι → Basis ι R V) (k : ℕ) : Prop :=
   ∃ c : Fin k → ι → ι, (∀ r, IsBasisFamily R (fun i ↦ B i (c r i))) ∧
     ∀ i, Function.Injective (fun r ↦ c r i)
+
 /-- Logical characterization of `Module.HasDisjointTransversalBases`. -/
 @[grind =] lemma hasDisjointTransversalBases_iff (B : ι → Basis ι R V) (k : ℕ) :
     HasDisjointTransversalBases B k ↔ ∃ c : Fin k → ι → ι,
       (∀ r, IsBasisFamily R (fun i ↦ B i (c r i))) ∧ ∀ i, Function.Injective (fun r ↦ c r i) :=
   Iff.rfl
+
 /-- Every tuple of bases trivially admits `0` disjoint transversal bases. -/
 @[simp] lemma hasDisjointTransversalBases_zero (B : ι → Basis ι R V) :
     HasDisjointTransversalBases B 0 := ⟨Fin.elim0, fun r ↦ Fin.elim0 r, fun _ r ↦ Fin.elim0 r⟩
+
 /-- Monotonicity of `Module.HasDisjointTransversalBases` downwards in `k`. -/
 lemma HasDisjointTransversalBases.mono {B : ι → Basis ι R V} {k l : ℕ} (hkl : l ≤ k)
     (h : HasDisjointTransversalBases B k) : HasDisjointTransversalBases B l :=
   let ⟨c, hbas, hinj⟩ := h
   ⟨fun r ↦ c (Fin.castLE hkl r), fun r ↦ hbas (Fin.castLE hkl r),
     fun i _ _ heq ↦ Fin.castLE_injective hkl (hinj i heq)⟩
+
 /-- For finite nonempty `ι`, no tuple of bases admits more than `Fintype.card ι` disjoint
 transversal bases. -/
 lemma not_hasDisjointTransversalBases_of_card_lt [Fintype ι] [Nonempty ι]
@@ -684,6 +740,7 @@ lemma not_hasDisjointTransversalBases_of_card_lt [Fintype ι] [Nonempty ι]
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   have hle := Fintype.card_le_of_injective (fun r ↦ c r i₀) (hinj i₀)
   rw [Fintype.card_fin] at hle; omega
+
 /-- For finite `ι`, having `Fintype.card ι` disjoint transversal bases is equivalent to the
 permutation-tuple formulation in `Module.RotaBasisConjectureOn`. -/
 theorem hasDisjointTransversalBases_card_iff [Fintype ι] (B : ι → Basis ι R V) :
@@ -715,6 +772,7 @@ theorem vectorMatroid_id_isBase_iff {S : Set V} :
     fun ⟨hli, hspan⟩ ↦ ((vectorMatroid_indep_iff (K := K)).mpr
       ⟨subset_univ S, hli⟩).isBase_of_ground_subset_closure fun v _ ↦ by
         rw [mem_vectorMatroid_closure_iff]; exact ⟨mem_univ v, by simp [image_id', hspan]⟩⟩
+
 /-- The range of any bundled `Module.Basis ι K V` is a base of `vectorMatroid K id Set.univ`. -/
 theorem vectorMatroid_id_isBase_range {ι : Type*} (b : Module.Basis ι K V) :
     (vectorMatroid K (id : V → V) Set.univ).IsBase (Set.range b) :=
@@ -722,21 +780,25 @@ theorem vectorMatroid_id_isBase_range {ι : Type*} (b : Module.Basis ι K V) :
     (Equiv.ofBijective (Set.rangeFactorization b)
       ⟨fun _ _ h ↦ b.injective (congrArg Subtype.val h), Set.rangeFactorization_surjective⟩)).mp
       b.linearIndependent, b.span_eq⟩
+
 private lemma finite_span_id_univ [Module.Finite K V] :
     Module.Finite K ↥(Submodule.span K ((id : V → V) '' Set.univ)) := by
   have hspan : Submodule.span K ((id : V → V) '' Set.univ) = ⊤ := by simp
   rw [hspan]; exact Module.Finite.equiv (Submodule.topEquiv (R := K) (M := V)).symm
+
 /-- When `V` is finite-dimensional over `K`, `vectorMatroid K id Set.univ` has finite rank. -/
 instance instRankFiniteVectorMatroidId [Module.Finite K V] :
     RankFinite (vectorMatroid K (id : V → V) Set.univ) :=
   let _ := finite_span_id_univ (K := K) (V := V)
   instRankFiniteVectorMatroid K (id : V → V) Set.univ
+
 /-- The natural-number rank of `vectorMatroid K id Set.univ` equals `Module.finrank K V`. -/
 theorem vectorMatroid_id_rank_eq_finrank [Module.Finite K V] :
     (vectorMatroid K (id : V → V) Set.univ).rank = Module.finrank K V := by
   have := finite_span_id_univ (K := K) (V := V)
   have hspan : Submodule.span K ((id : V → V) '' Set.univ) = ⊤ := by simp
   rw [vectorMatroid_rank_eq_finrank K (id : V → V) Set.univ, hspan]; exact finrank_top K V
+
 /-- Over any division ring `K` and finite-dimensional `K`-module `V`, `k` pairwise disjoint
 transversal bases of `vectorMatroid K id Set.univ` for `Set.range (B i)` are equivalent to
 `Module.HasDisjointTransversalBases B k`. -/
@@ -844,6 +906,7 @@ section Witnesses
 
 private lemma unifOn_fin_three_rank : (unifOn (Set.univ : Set (Fin 3)) 2).rank = 2 := by
   simp [← unif_def]
+
 private lemma isBase_unifOn_fin_three_pair {x y : Fin 3} (hne : x ≠ y) :
     (unifOn (Set.univ : Set (Fin 3)) 2).IsBase {x, y} := by
   have hle : ((2 : ℕ) : ℕ∞) ≤ (Set.univ : Set (Fin 3)).encard := by
@@ -856,18 +919,21 @@ theorem isRainbowIndep_unifOn_fin_three_witness :
       {((0 : Fin 3), (0 : Fin 2)), ((2 : Fin 3), (1 : Fin 2))} :=
   (isTransversalBase_pair_fin_two (by simp) (by simp) (by decide)
     (isBase_unifOn_fin_three_pair (by decide))).1
+
 /-- Negative witness for `IsRainbowIndep` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem not_isRainbowIndep_unifOn_fin_three_witness :
     ¬ (unifOn (Set.univ : Set (Fin 3)) 2).IsRainbowIndep ![({0, 1} : Set (Fin 3)), {1, 2}]
       {((0 : Fin 3), (0 : Fin 2)), ((1 : Fin 3), (0 : Fin 2))} := fun h ↦
   absurd (congrArg Prod.fst (h.injOn_snd (mem_insert _ _) (mem_insert_of_mem _ (mem_singleton _))
     rfl)) (by decide)
+
 /-- Positive witness for `IsTransversalBase` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem isTransversalBase_unifOn_fin_three_witness :
     (unifOn (Set.univ : Set (Fin 3)) 2).IsTransversalBase ![({0, 1} : Set (Fin 3)), {1, 2}]
       {((0 : Fin 3), (0 : Fin 2)), ((2 : Fin 3), (1 : Fin 2))} :=
   isTransversalBase_pair_fin_two (by simp) (by simp) (by decide)
     (isBase_unifOn_fin_three_pair (by decide))
+
 /-- Negative witness for `IsTransversalBase` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem not_isTransversalBase_unifOn_fin_three_witness :
     ¬ (unifOn (Set.univ : Set (Fin 3)) 2).IsTransversalBase ![({0, 1} : Set (Fin 3)), {1, 2}]
@@ -884,6 +950,7 @@ theorem hasDisjointTransversalBases_unifOn_fin_three_witness :
     pairwise_disjoint_pair_fin_two (by decide) (by decide), fun r ↦ ?_⟩
   fin_cases r <;> exact isTransversalBase_pair_fin_two (by simp) (by simp) (by decide)
     (isBase_unifOn_fin_three_pair (by decide))
+
 /-- Negative witness for `HasDisjointTransversalBases` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem not_hasDisjointTransversalBases_unifOn_fin_three_witness :
     ¬ (unifOn (Set.univ : Set (Fin 3)) 2).HasDisjointTransversalBases
@@ -892,6 +959,7 @@ theorem not_hasDisjointTransversalBases_unifOn_fin_three_witness :
   have hnc : ((![({0, 1} : Set (Fin 3)), {1, 2}] : Fin 2 → Set (Fin 3)) 0).ncard = 2 := by
     simp [ncard_pair (by decide : (0 : Fin 3) ≠ 1)]
   omega
+
 /-- Positive witness for `HasKahnRowSelection` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem hasKahnRowSelection_unifOn_fin_three_witness :
     (unifOn (Set.univ : Set (Fin 3)) 2).HasKahnRowSelection
@@ -906,6 +974,7 @@ theorem hasKahnRowSelection_unifOn_fin_three_witness :
     fun i _ ↦ ⟨fun j₁ j₂ h ↦ by fin_cases i <;> fin_cases j₁ <;> fin_cases j₂ <;> simp_all [b],
       by fin_cases i <;> exact (hpair _) ▸ isBase_unifOn_fin_three_pair (by decide)⟩,
     by simp [ncard_univ]⟩
+
 /-- Negative witness for `HasKahnRowSelection` on `unifOn Set.univ 2 : Matroid (Fin 3)`. -/
 theorem not_hasKahnRowSelection_unifOn_fin_three_witness :
     ¬ (unifOn (Set.univ : Set (Fin 3)) 2).HasKahnRowSelection
@@ -927,6 +996,7 @@ theorem hasDisjointTransversalBases_fin_two_rat_witness :
   · exact (show (fun i : Fin 2 ↦ Pi.basisFun ℚ (Fin 2) (![![0, 1], ![1, 0]] 1 i)) =
       (Pi.basisFun ℚ (Fin 2)) ∘ (Equiv.swap (0 : Fin 2) 1) by ext i j; fin_cases i <;> rfl) ▸
       isBasisFamily_piBasisFun.comp_equiv (Equiv.swap (0 : Fin 2) 1)
+
 /-- Negative witness for `Module.HasDisjointTransversalBases` on `Fin 2 → ℚ`. -/
 theorem not_hasDisjointTransversalBases_fin_two_rat_witness :
     ¬ HasDisjointTransversalBases (fun _ : Fin 2 ↦ Pi.basisFun ℚ (Fin 2)) 3 :=

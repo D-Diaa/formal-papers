@@ -854,9 +854,13 @@ private lemma we_universalReduce_eq (Q : QuantifierPrefix 4)
       exact ⟨hl, Or.inl (by rw [hexv]; exact decide_eq_true hv')⟩
 
 private abbrev weCXYU : Clause 4 := {Literal.mk 0 true, Literal.mk 1 true, Literal.mk 2 true}
+
 private abbrev weCNY : Clause 4 := {Literal.mk 2 false}
+
 private abbrev weCNXZ : Clause 4 := {Literal.mk 0 false, Literal.mk 3 true}
+
 private abbrev weCNXNZ : Clause 4 := {Literal.mk 0 false, Literal.mk 3 false}
+
 private abbrev weUnitNX : Clause 4 := {Literal.mk 0 false}
 
 private abbrev weMatrix4 : CNF 4 := {weCXYU, weCNY, weCNXZ, weCNXNZ}

@@ -82,23 +82,28 @@ scoped instance instModuleResidueFieldGradedPieceMaximalIdeal {A : Type*} [CommR
         change r • (Submodule.Quotient.mk x : (maximalIdeal A).GradedPiece n) = 0
         rw [← Submodule.Quotient.mk_smul (R := A), Ideal.gradedPiece_mk_eq_zero_iff,
           SetLike.val_smul, smul_eq_mul, pow_succ']; exact Ideal.mul_mem_mul hr x.2
+
 /-- Scalar-tower `IsScalarTower A (ResidueField A) ((maximalIdeal A).GradedPiece n)`. -/
 scoped instance instIsScalarTowerResidueFieldGradedPieceMaximalIdeal {A : Type*} [CommRing A]
     [IsLocalRing A] (n : ℕ) :
     IsScalarTower A (IsLocalRing.ResidueField A) ((maximalIdeal A).GradedPiece n) :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+
 /-- Scalar multiplication by `IsLocalRing.residue A r` on `GradedPiece n` agrees with `r • z`. -/
 @[simp] lemma residue_smul_gradedPiece {A : Type*} [CommRing A] [IsLocalRing A] (n : ℕ) (r : A)
     (z : (maximalIdeal A).GradedPiece n) : IsLocalRing.residue A r • z = r • z := (rfl)
+
 /-- Canonical `ResidueField A`-algebra structure on `(maximalIdeal A).AssociatedGraded`. -/
 scoped instance AssociatedGraded.instAlgebraResidueField {A : Type*} [CommRing A] [IsLocalRing A] :
     Algebra (IsLocalRing.ResidueField A) (maximalIdeal A).AssociatedGraded :=
   inferInstanceAs (Algebra (A ⧸ maximalIdeal A) (maximalIdeal A).AssociatedGraded)
+
 /-- Scalar-tower `IsScalarTower A (ResidueField A) (maximalIdeal A).AssociatedGraded`. -/
 scoped instance AssociatedGraded.instIsScalarTowerResidueField {A : Type*} [CommRing A]
     [IsLocalRing A] :
     IsScalarTower A (IsLocalRing.ResidueField A) (maximalIdeal A).AssociatedGraded :=
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+
 /-- `algebraMap (ResidueField A) (maximalIdeal A).AssociatedGraded` composed with `residue A` is
 `algebraMap A _`. -/
 @[simp] lemma AssociatedGraded.algebraMap_residue {A : Type*} [CommRing A] [IsLocalRing A] (r : A) :
@@ -114,10 +119,12 @@ variable {A : Type*} [CommRing A] [IsLocalRing A]
 /-- Predicate that `(x, y, a, b) ∈ A⁴` is a normalized quadratic nodal presentation of `(A, 𝔪)`. -/
 def IsQuadraticNode (x y a b : A) : Prop := maximalIdeal A = Ideal.span {x, y} ∧
   x ∈ nonZeroDivisors A ∧ ¬ (maximalIdeal A).IsPrincipal ∧ a * x ^ 2 + b * x * y + y ^ 2 = 0
+
 /-- Definitional characterization of `PaperLib.IsLocalRing.IsQuadraticNode`. -/
 theorem isQuadraticNode_def (x y a b : A) : IsQuadraticNode x y a b = (maximalIdeal A =
   Ideal.span {x, y} ∧ x ∈ nonZeroDivisors A ∧ ¬ (maximalIdeal A).IsPrincipal ∧
     a * x ^ 2 + b * x * y + y ^ 2 = 0) := (rfl)
+
 /-- Equivalence unfolding `PaperLib.IsLocalRing.IsQuadraticNode` into its four defining
 conditions. -/
 @[grind =] theorem isQuadraticNode_iff (x y a b : A) : IsQuadraticNode x y a b ↔
@@ -127,19 +134,25 @@ namespace IsQuadraticNode
 variable {x y a b : A}
 /-- In a quadratic nodal presentation, `maximalIdeal A = Ideal.span {x, y}`. -/
 theorem maximalIdeal_eq (h : IsQuadraticNode x y a b) : maximalIdeal A = Ideal.span {x, y} := h.1
+
 /-- In a quadratic nodal presentation, `x ∈ nonZeroDivisors A`. -/
 theorem mem_nonZeroDivisors (h : IsQuadraticNode x y a b) : x ∈ nonZeroDivisors A := h.2.1
+
 /-- In a quadratic nodal presentation, `maximalIdeal A` is not principal. -/
 theorem not_isPrincipal_maximalIdeal (h : IsQuadraticNode x y a b) :
     ¬ (maximalIdeal A).IsPrincipal := h.2.2.1
+
 /-- Defining quadratic relation `a * x ^ 2 + b * x * y + y ^ 2 = 0` of a quadratic node. -/
 theorem relation (h : IsQuadraticNode x y a b) : a * x ^ 2 + b * x * y + y ^ 2 = 0 := h.2.2.2
+
 /-- The first coordinate `x` belongs to `maximalIdeal A`. -/
 theorem fst_mem_maximalIdeal (h : IsQuadraticNode x y a b) : x ∈ maximalIdeal A :=
   h.maximalIdeal_eq ▸ Ideal.subset_span (Set.mem_insert x {y})
+
 /-- The second coordinate `y` belongs to `maximalIdeal A`. -/
 theorem snd_mem_maximalIdeal (h : IsQuadraticNode x y a b) : y ∈ maximalIdeal A :=
   h.maximalIdeal_eq ▸ Ideal.subset_span (Set.mem_insert_of_mem x rfl)
+
 /-- Multiplication on the left by `x` is injective on `A`. -/
 theorem mul_left_injective (h : IsQuadraticNode x y a b) : Function.Injective (x * · : A → A) :=
   fun u v huv ↦ sub_eq_zero.mp (mem_nonZeroDivisors_iff_left.mp h.mem_nonZeroDivisors (u - v)
@@ -149,19 +162,23 @@ end IsQuadraticNode
 def tangentQuadPoly (a b : A) : MvPolynomial (Fin 2) (ResidueField A) :=
   MvPolynomial.C (residue A a) * MvPolynomial.X 0 ^ 2 +
     MvPolynomial.C (residue A b) * MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.X 1 ^ 2
+
 /-- Definitional characterization of `PaperLib.IsLocalRing.tangentQuadPoly`. -/
 theorem tangentQuadPoly_def (a b : A) : tangentQuadPoly a b = MvPolynomial.C (residue A a) *
   MvPolynomial.X 0 ^ 2 + MvPolynomial.C (residue A b) * MvPolynomial.X 0 * MvPolynomial.X 1 +
     MvPolynomial.X 1 ^ 2 := (rfl)
+
 /-- Algebra evaluation of `tangentQuadPoly a b` at `f : Fin 2 → B`. -/
 @[simp, grind =] theorem aeval_tangentQuadPoly {B : Type*} [CommRing B] [Algebra (ResidueField A) B]
     (a b : A) (f : Fin 2 → B) : MvPolynomial.aeval f (tangentQuadPoly a b) = algebraMap _ B
       (residue A a) * f 0 ^ 2 + algebraMap _ B (residue A b) * f 0 * f 1 + f 1 ^ 2 := by
   simp [tangentQuadPoly]
+
 /-- Evaluation of `tangentQuadPoly a b` at `f : Fin 2 → ResidueField A`. -/
 @[simp, grind =] theorem eval_tangentQuadPoly (a b : A) (f : Fin 2 → ResidueField A) :
     MvPolynomial.eval f (tangentQuadPoly a b) =
       residue A a * f 0 ^ 2 + residue A b * f 0 * f 1 + f 1 ^ 2 := by simp [tangentQuadPoly]
+
 /-- Model tangent-cone algebra `(ResidueField A)[X₀, X₁] ⧸ (tangentQuadPoly a b)`. -/
 @[expose] def TangentConeModel (a b : A) : Type _ :=
   MvPolynomial (Fin 2) (ResidueField A) ⧸ Ideal.span {tangentQuadPoly a b}
@@ -170,25 +187,34 @@ variable (a b : A)
 /-- Commutative ring structure on `TangentConeModel a b`. -/
 instance instCommRing : CommRing (TangentConeModel a b) :=
   inferInstanceAs (CommRing (_ ⧸ Ideal.span {tangentQuadPoly a b}))
+
 /-- Canonical `ResidueField A`-algebra structure on `TangentConeModel a b`. -/
 instance instAlgebraResidueField : Algebra (ResidueField A) (TangentConeModel a b) :=
   inferInstanceAs (Algebra (ResidueField A) (_ ⧸ Ideal.span {tangentQuadPoly a b}))
+
 /-- Canonical surjective `ResidueField A`-algebra projection onto `TangentConeModel a b`. -/
 def mk : MvPolynomial (Fin 2) (ResidueField A) →ₐ[ResidueField A] TangentConeModel a b :=
   Ideal.Quotient.mkₐ (ResidueField A) (Ideal.span {tangentQuadPoly a b})
+
 /-- Definitional characterization of `TangentConeModel.mk a b`. -/
 theorem mk_def : mk a b = Ideal.Quotient.mkₐ _ (Ideal.span {tangentQuadPoly a b}) := (rfl)
+
 /-- `TangentConeModel.mk a b` is surjective. -/
 theorem mk_surjective : Function.Surjective (mk a b) := Ideal.Quotient.mk_surjective
+
 /-- The kernel of `TangentConeModel.mk a b` is `Ideal.span {tangentQuadPoly a b}`. -/
 @[simp] theorem ker_mk : RingHom.ker (mk a b : _ →+* TangentConeModel a b) =
     Ideal.span {tangentQuadPoly a b} := Ideal.mk_ker
+
 /-- The `i`-th coordinate generator `X̄_i` of `TangentConeModel a b`. -/
 def coord (i : Fin 2) : TangentConeModel a b := mk a b (MvPolynomial.X i)
+
 /-- Definitional characterization of `TangentConeModel.coord a b i`. -/
 theorem coord_def (i : Fin 2) : coord a b i = mk a b (MvPolynomial.X i) := (rfl)
+
 /-- `TangentConeModel.mk a b` maps `MvPolynomial.X i` to `coord a b i`. -/
 @[simp, grind =] theorem mk_X (i : Fin 2) : mk a b (MvPolynomial.X i) = coord a b i := (rfl)
+
 /-- The coordinate generators of `TangentConeModel a b` satisfy the model quadratic relation. -/
 @[simp] theorem quadratic_relation :
     algebraMap (ResidueField A) (TangentConeModel a b) (residue A a) * coord a b 0 ^ 2 +
@@ -206,12 +232,14 @@ private lemma aeval_eq_zero_of_mem
   RingHom.mem_ker.mp <| (Ideal.span_singleton_le_iff_mem _).mpr (RingHom.mem_ker.mpr <| by
     simpa only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_tangentQuadPoly,
       Matrix.cons_val_zero, Matrix.cons_val_one] using h) hp
+
 variable (a b) in
 /-- Universal `ResidueField A`-algebra lift out of `TangentConeModel a b`. -/
 def lift
     (h : algebraMap _ B (residue A a) * u ^ 2 + algebraMap _ B (residue A b) * u * v + v ^ 2 = 0) :
     TangentConeModel a b →ₐ[ResidueField A] B :=
   Ideal.Quotient.liftₐ _ (MvPolynomial.aeval ![u, v]) (aeval_eq_zero_of_mem u v h)
+
 variable (a b) in
 /-- Composing `TangentConeModel.lift` with `TangentConeModel.mk` yields
 `MvPolynomial.aeval ![u, v]`. -/
@@ -220,17 +248,20 @@ variable (a b) in
     (p : MvPolynomial (Fin 2) (ResidueField A)) :
     lift a b u v h (mk a b p) = MvPolynomial.aeval ![u, v] p :=
   AlgHom.congr_fun (Ideal.Quotient.liftₐ_comp _ _ (aeval_eq_zero_of_mem u v h)) p
+
 variable (a b) in
 /-- `TangentConeModel.lift` maps `coord a b i` to `![u, v] i`. -/
 @[simp, grind =] theorem lift_coord
     (h : algebraMap _ B (residue A a) * u ^ 2 + algebraMap _ B (residue A b) * u * v + v ^ 2 = 0)
     (i : Fin 2) : lift a b u v h (coord a b i) = ![u, v] i := by
   rw [← mk_X, lift_mk, MvPolynomial.aeval_X]
+
 variable (a b) in
 /-- `TangentConeModel.lift` maps `coord a b 0` to `u`. -/
 theorem lift_coord_zero
     (h : algebraMap _ B (residue A a) * u ^ 2 + algebraMap _ B (residue A b) * u * v + v ^ 2 = 0) :
     lift a b u v h (coord a b 0) = u := by simp
+
 variable (a b) in
 /-- `TangentConeModel.lift` maps `coord a b 1` to `v`. -/
 theorem lift_coord_one
@@ -255,10 +286,12 @@ private def gradedPieceZeroResidueEquiv :
     map_smul' := fun q z ↦ by
       obtain ⟨r, rfl⟩ := residue_surjective q
       exact (maximalIdeal A).gradedPieceZeroEquiv.map_smul r z }
+
 /-- `(maximalIdeal A).GradedPiece 0` has `ResidueField A`-dimension `1`. -/
 theorem finrank_gradedPiece_zero :
     Module.finrank (ResidueField A) ((maximalIdeal A).GradedPiece 0) = 1 := by
   rw [(gradedPieceZeroResidueEquiv (A := A)).finrank_eq, Module.finrank_self]
+
 /-- For any local ring `A`, `A ⧸ maximalIdeal A ^ 0` has `A`-module length `0`. -/
 theorem length_quotient_maximalIdeal_pow_zero : Module.length A (A ⧸ maximalIdeal A ^ 0) = 0 := by
   have : Subsingleton (A ⧸ maximalIdeal A ^ 0) :=
@@ -272,6 +305,7 @@ theorem sq_mem_span_singleton_mul_maximalIdeal (h : IsQuadraticNode x y a b) :
   Ideal.mem_span_singleton_mul.mpr ⟨-(a * x + b * y), neg_mem (add_mem
     (Ideal.mul_mem_left _ _ h.fst_mem_maximalIdeal)
     (Ideal.mul_mem_left _ _ h.snd_mem_maximalIdeal)), by linear_combination -h.relation⟩
+
 /-- **Northcott–Rees degree-`1` reduction identity**: `(x) * 𝔪 = 𝔪²`. -/
 theorem span_singleton_mul_maximalIdeal_eq_sq (h : IsQuadraticNode x y a b) :
     Ideal.span {x} * maximalIdeal A = maximalIdeal A ^ 2 := by
@@ -287,6 +321,7 @@ theorem span_singleton_mul_maximalIdeal_eq_sq (h : IsQuadraticNode x y a b) :
         Ideal.mul_mem_mul (Ideal.mem_span_singleton_self v) h.snd_mem_maximalIdeal
     · obtain rfl := Set.mem_singleton_iff.mp hv'
       simpa only [sq] using h.sq_mem_span_singleton_mul_maximalIdeal
+
 /-- Exact power formula `𝔪 ^ (n + 1) = (x) ^ n * 𝔪` for every `n : ℕ`. -/
 theorem maximalIdeal_pow_succ_eq (h : IsQuadraticNode x y a b) (n : ℕ) :
     maximalIdeal A ^ (n + 1) = Ideal.span {x} ^ n * maximalIdeal A := by
@@ -294,6 +329,7 @@ theorem maximalIdeal_pow_succ_eq (h : IsQuadraticNode x y a b) (n : ℕ) :
   | zero => simp
   | succ n ih => rw [pow_succ (maximalIdeal A) (n + 1), ih, mul_assoc, ← sq,
       ← h.span_singleton_mul_maximalIdeal_eq_sq, ← mul_assoc, ← pow_succ]
+
 /-- Explicit two-generator presentation `𝔪 ^ (n + 1) = Ideal.span {x ^ (n + 1), x ^ n * y}`. -/
 theorem maximalIdeal_pow_succ_eq_span_pair (h : IsQuadraticNode x y a b) (n : ℕ) :
     maximalIdeal A ^ (n + 1) = Ideal.span {x ^ (n + 1), x ^ n * y} := by
@@ -302,12 +338,14 @@ theorem maximalIdeal_pow_succ_eq_span_pair (h : IsQuadraticNode x y a b) (n : �
   simp only [Set.mem_mul, Set.mem_singleton_iff, Set.mem_insert_iff, exists_eq_left]
   exact ⟨by rintro ⟨v, rfl | rfl, rfl⟩; exacts [.inl (pow_succ v n).symm, .inr rfl],
     by rintro (rfl | rfl); exacts [⟨x, .inl rfl, (pow_succ x n).symm⟩, ⟨y, .inr rfl, rfl⟩]⟩
+
 /-- `Ideal.span {x}` is a Northcott–Rees reduction of `maximalIdeal A` on `A`. -/
 theorem isReductionOn_span_singleton_maximalIdeal (h : IsQuadraticNode x y a b) :
     (Ideal.span {x}).IsReductionOn (maximalIdeal A) A :=
   (Ideal.isReductionOn_ring_iff _ _).mpr
     ⟨(Ideal.span_singleton_le_iff_mem _).mpr h.fst_mem_maximalIdeal, 1,
       by simpa only [pow_one] using h.span_singleton_mul_maximalIdeal_eq_sq⟩
+
 /-- The reduction number of `maximalIdeal A` with respect to `Ideal.span {x}` on `A` equals `1`. -/
 theorem reductionNumberOn_span_singleton_maximalIdeal (h : IsQuadraticNode x y a b) :
     (Ideal.span {x}).reductionNumberOn (maximalIdeal A) A = 1 := by
@@ -317,6 +355,7 @@ theorem reductionNumberOn_span_singleton_maximalIdeal (h : IsQuadraticNode x y a
     ((hred.le_reductionNumberOn_iff 1).mpr fun k hk ↦ ?_)
   obtain rfl := Nat.lt_one_iff.mp hk; simp only [zero_add, pow_zero, Ideal.one_eq_top, smul_eq_mul,
     Ideal.mul_top, pow_one]; exact fun heq ↦ h.not_isPrincipal_maximalIdeal ⟨x, heq.symm⟩
+
 private noncomputable def principalReesPolyEquiv {R : Type*} [CommRing R] {a : R}
     (ha : Function.Injective (a * · : R → R)) :
     R[X] ≃ₐ[R] reesAlgebra (Ideal.span {a}) := by
@@ -362,6 +401,7 @@ private noncomputable def principalReesPolyEquiv {R : Type*} [CommRing R] {a : R
     split_ifs with hn
     · exact (hc n).symm
     · rw [mul_zero, Polynomial.notMem_support_iff.mp hn]
+
 /-- In a quadratic node `(A, 𝔪)`, `(maximalIdeal A).analyticSpread = 1`. -/
 theorem analyticSpread_maximalIdeal (h : IsQuadraticNode x y a b) :
     (maximalIdeal A).analyticSpread = 1 := by
@@ -375,23 +415,27 @@ theorem analyticSpread_maximalIdeal (h : IsQuadraticNode x y a b) :
   let eκ : (A ⧸ maximalIdeal A)[X] ≃+* (ResidueField A)[X] := RingEquiv.refl _
   rw [Ideal.analyticSpread_def, ringKrullDim_eq_of_ringEquiv (((e1.trans e2).trans e3).trans eκ),
     Polynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field, zero_add]
+
 private lemma pow_mul_left_injective (h : IsQuadraticNode x y a b) (n : ℕ) :
     Function.Injective (x ^ n * · : A → A) := by
   induction n with
   | zero => intro u v huv; simpa only [pow_zero, one_mul] using huv
   | succ n ih => exact fun u v huv ↦ ih (h.mul_left_injective
       (by simpa only [pow_succ', mul_assoc] using huv))
+
 /-- For `z ∈ maximalIdeal A` and `n : ℕ`, `x ^ n * z ∈ maximalIdeal A ^ (n + 1)`. -/
 theorem pow_mul_mem_maximalIdeal_pow_succ (h : IsQuadraticNode x y a b) (n : ℕ) {z : A}
     (hz : z ∈ maximalIdeal A) : x ^ n * z ∈ maximalIdeal A ^ (n + 1) :=
   h.maximalIdeal_pow_succ_eq n ▸ Ideal.span_singleton_pow x n ▸
     Ideal.mul_mem_mul (Ideal.mem_span_singleton_self (x ^ n)) hz
+
 private def powMulMap (h : IsQuadraticNode x y a b) (n : ℕ) :
     ↥(maximalIdeal A ^ 1) →ₗ[A] ↥(maximalIdeal A ^ (n + 1)) where
   toFun z := ⟨x ^ n * z.1, h.pow_mul_mem_maximalIdeal_pow_succ n (by simpa [pow_one] using z.2)⟩
   map_add' u v := Subtype.ext (mul_add (x ^ n) u.1 v.1)
   map_smul' r u := Subtype.ext <| by
     simp only [SetLike.val_smul, smul_eq_mul, RingHom.id_apply]; ring
+
 private lemma powMulMap_bijective (h : IsQuadraticNode x y a b) (n : ℕ) :
     Function.Bijective (h.powMulMap n) := by
   refine ⟨fun u v huv ↦ Subtype.ext (h.pow_mul_left_injective n (congrArg Subtype.val huv)),
@@ -400,6 +444,7 @@ private lemma powMulMap_bijective (h : IsQuadraticNode x y a b) (n : ℕ) :
     rw [← Ideal.span_singleton_pow, ← h.maximalIdeal_pow_succ_eq n]; exact w.2
   obtain ⟨z, hz, hwz⟩ := Ideal.mem_span_singleton_mul.mp hw
   exact ⟨⟨z, by simpa only [pow_one] using hz⟩, Subtype.ext hwz⟩
+
 /-- **Normal-cone periodicity (`A`-linear)**: `𝔪 / 𝔪² ≃ₗ[A] 𝔪 ^ (n + 1) / 𝔪 ^ (n + 2)`. -/
 def gradedPieceMulPowEquiv (h : IsQuadraticNode x y a b) (n : ℕ) :
     (maximalIdeal A).GradedPiece 1 ≃ₗ[A] (maximalIdeal A).GradedPiece (n + 1) :=
@@ -419,12 +464,14 @@ def gradedPieceMulPowEquiv (h : IsQuadraticNode x y a b) (n : ℕ) :
         rw [h.maximalIdeal_pow_succ_eq (n + 1), pow_succ, mul_assoc, Ideal.span_singleton_pow] at hw
         obtain ⟨u, hu, hxu⟩ := Ideal.mem_span_singleton_mul.mp hw
         exact h.pow_mul_left_injective n hxu.symm ▸ hu
+
 /-- `gradedPieceMulPowEquiv` sends the class of `z ∈ 𝔪` to the class of
 `x ^ n * z ∈ 𝔪 ^ (n + 1)`. -/
 @[simp, grind =] theorem gradedPieceMulPowEquiv_mk (h : IsQuadraticNode x y a b) (n : ℕ)
     (z : ↥(maximalIdeal A ^ 1)) : h.gradedPieceMulPowEquiv n (Submodule.Quotient.mk z) =
       Submodule.Quotient.mk ⟨x ^ n * z.1,
         h.pow_mul_mem_maximalIdeal_pow_succ n (by simpa only [pow_one] using z.2)⟩ := (rfl)
+
 /-- **Normal-cone periodicity (`ResidueField A`-linear)**:
 `𝔪 / 𝔪² ≃ₗ[ResidueField A] 𝔪 ^ (n + 1) / 𝔪 ^ (n + 2)`. -/
 def gradedPieceOneLinearEquiv (h : IsQuadraticNode x y a b) (n : ℕ) :
@@ -432,15 +479,18 @@ def gradedPieceOneLinearEquiv (h : IsQuadraticNode x y a b) (n : ℕ) :
   { h.gradedPieceMulPowEquiv n with
     map_smul' := fun q z ↦ by
       obtain ⟨r, rfl⟩ := residue_surjective q; exact (h.gradedPieceMulPowEquiv n).map_smul r z }
+
 /-- `gradedPieceOneLinearEquiv` sends `[z] ∈ 𝔪 / 𝔪²` to `[x ^ n * z] ∈ 𝔪^(n + 1) / 𝔪^(n + 2)`. -/
 @[simp, grind =] theorem gradedPieceOneLinearEquiv_mk (h : IsQuadraticNode x y a b) (n : ℕ)
     (z : ↥(maximalIdeal A ^ 1)) : h.gradedPieceOneLinearEquiv n (Submodule.Quotient.mk z) =
       Submodule.Quotient.mk ⟨x ^ n * z.1,
         h.pow_mul_mem_maximalIdeal_pow_succ n (by simpa only [pow_one] using z.2)⟩ := (rfl)
+
 private def cotangentPairVec (h : IsQuadraticNode x y a b) :
     Fin 2 → (maximalIdeal A).GradedPiece 1 :=
   ![Submodule.Quotient.mk ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩,
     Submodule.Quotient.mk ⟨y, by simpa only [pow_one] using h.snd_mem_maximalIdeal⟩]
+
 /-- Canonical `ResidueField A`-basis `![[x], [y]]` of `(maximalIdeal A).GradedPiece 1`. -/
 def gradedPieceOneBasis (h : IsQuadraticNode x y a b) :
     Module.Basis (Fin 2) (ResidueField A) ((maximalIdeal A).GradedPiece 1) :=
@@ -481,26 +531,31 @@ def gradedPieceOneBasis (h : IsQuadraticNode x y a b) :
         show Set.range h.cotangentPairVec = {h.cotangentPairVec 0, h.cotangentPairVec 1} by
           ext w; simp [Fin.exists_fin_two, eq_comm]]
       exact Submodule.mem_span_pair.mpr ⟨residue A r, residue A s, rfl⟩)
+
 /-- The `0`-th basis vector of `gradedPieceOneBasis` is the class of `x` in `𝔪 / 𝔪²`. -/
 @[simp, grind =] theorem gradedPieceOneBasis_zero (h : IsQuadraticNode x y a b) :
     h.gradedPieceOneBasis 0 =
       Submodule.Quotient.mk ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩ := by
   simp [gradedPieceOneBasis, cotangentPairVec]
+
 /-- The `1`-st basis vector of `gradedPieceOneBasis` is the class of `y` in `𝔪 / 𝔪²`. -/
 @[simp, grind =] theorem gradedPieceOneBasis_one (h : IsQuadraticNode x y a b) :
     h.gradedPieceOneBasis 1 =
       Submodule.Quotient.mk ⟨y, by simpa only [pow_one] using h.snd_mem_maximalIdeal⟩ := by
   simp [gradedPieceOneBasis, cotangentPairVec]
+
 /-- Every positive piece `(maximalIdeal A).GradedPiece (n + 1)` is finite over `ResidueField A`. -/
 theorem finite_gradedPiece_succ (h : IsQuadraticNode x y a b) (n : ℕ) :
     Module.Finite (ResidueField A) ((maximalIdeal A).GradedPiece (n + 1)) := by
   have := Module.Finite.of_basis h.gradedPieceOneBasis
   exact Module.Finite.equiv (h.gradedPieceOneLinearEquiv n)
+
 /-- Every positive piece `(maximalIdeal A).GradedPiece (n + 1)` has `ResidueField A`-rank `2`. -/
 theorem finrank_gradedPiece_succ (h : IsQuadraticNode x y a b) (n : ℕ) :
     Module.finrank (ResidueField A) ((maximalIdeal A).GradedPiece (n + 1)) = 2 := by
   rw [← (h.gradedPieceOneLinearEquiv n).finrank_eq,
     Module.finrank_eq_card_basis h.gradedPieceOneBasis, Fintype.card_fin]
+
 /-- **Exact Artinian colength formula**: `Module.length A (A ⧸ 𝔪 ^ (n + 1)) = 2 * n + 1`. -/
 theorem length_quotient_maximalIdeal_pow_succ (h : IsQuadraticNode x y a b) (n : ℕ) :
     Module.length A (A ⧸ maximalIdeal A ^ (n + 1)) = (2 * n + 1 : ℕ) := by
@@ -525,14 +580,19 @@ theorem length_quotient_maximalIdeal_pow_succ (h : IsQuadraticNode x y a b) (n :
     rw [hlen (n + 2), hlen (n + 1),
       ((maximalIdeal A).adicFiltrationGradedPieceEquiv (n + 1)).length_eq, hn, ih] at hstep
     rw [hstep, ← Nat.cast_ofNat, ← Nat.cast_add]; congr 1; omega
+
 /-- Binomial Hilbert–Samuel coefficient sequence `(2, 1, 0, 0, ...)` of a quadratic node. -/
 def nodalHilbertSeq : ℕ → ℤ | 0 => 2 | 1 => 1 | _ + 2 => 0
+
 /-- The `0`-th term of `nodalHilbertSeq` equals `2`. -/
 @[simp, grind =] theorem nodalHilbertSeq_zero : nodalHilbertSeq 0 = 2 := (rfl)
+
 /-- The `1`-st term of `nodalHilbertSeq` equals `1`. -/
 @[simp, grind =] theorem nodalHilbertSeq_one : nodalHilbertSeq 1 = 1 := (rfl)
+
 /-- For `k ≥ 2`, the `k`-th term of `nodalHilbertSeq` equals `0`. -/
 @[simp, grind =] theorem nodalHilbertSeq_add_two (n : ℕ) : nodalHilbertSeq (n + 2) = 0 := (rfl)
+
 /-- The `𝔪`-adic filtration on a quadratic nodal local ring `A` has degree-`1` binomial Hilbert
 coefficients `(2, 1)` stabilizing from `n = 0`. -/
 theorem hasHilbertCoeffs_adicFiltration_maximalIdeal (h : IsQuadraticNode x y a b) :
@@ -548,10 +608,12 @@ theorem hasHilbertCoeffs_adicFiltration_maximalIdeal (h : IsQuadraticNode x y a 
         simp [Nat.choose_one_right, Nat.cast_add]]
     simp only [pow_zero, one_mul, nodalHilbertSeq_zero, zero_add, pow_one, nodalHilbertSeq_one,
       Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]; ring
+
 /-- **Hilbert–Samuel multiplicity `2`**: `e₀(𝔪, A) = 2` for any quadratic nodal local ring `A`. -/
 theorem hilbertCoeff_zero_maximalIdeal (h : IsQuadraticNode x y a b) :
     ((maximalIdeal A).adicFiltration A).hilbertCoeff 1 0 = 2 :=
   h.hasHilbertCoeffs_adicFiltration_maximalIdeal.hilbertCoeff_eq (Nat.zero_le 1)
+
 /-- **First Hilbert–Samuel coefficient `1`**: `e₁(𝔪, A) = 1` for a quadratic nodal ring `A`. -/
 theorem hilbertCoeff_one_maximalIdeal (h : IsQuadraticNode x y a b) :
     ((maximalIdeal A).adicFiltration A).hilbertCoeff 1 1 = 1 :=
@@ -573,6 +635,7 @@ theorem exists_isQuadraticNode_of_isUnit_det_hessian
   let ⟨x, y, a, b, hm, hx, hp, hr, hd⟩ :=
     TauCeti.exists_quadratic_relation_of_isUnit_det_hessian hs hD hf hH π hπ hker
   ⟨x, y, a, b, ⟨hm, hx, hp, hr⟩, hd⟩
+
 /-- For a plane-curve singularity `A = P ⧸ (f)` with unit Hessian determinant,
 `(maximalIdeal A).analyticSpread = 1`. -/
 theorem analyticSpread_maximalIdeal_of_isUnit_det_hessian
@@ -582,6 +645,7 @@ theorem analyticSpread_maximalIdeal_of_isUnit_det_hessian
     (hker : RingHom.ker π = Ideal.span {f}) : (maximalIdeal A).analyticSpread = 1 :=
   let ⟨_, _, _, _, hnode, _⟩ := exists_isQuadraticNode_of_isUnit_det_hessian hs hD hf hH π hπ hker
   hnode.analyticSpread_maximalIdeal
+
 /-- For a plane-curve singularity `A = P ⧸ (f)` with unit Hessian determinant, the `𝔪_A`-adic
 filtration has Hilbert–Samuel multiplicity `2` and first Hilbert coefficient `1`. -/
 theorem hilbertCoeff_maximalIdeal_of_isUnit_det_hessian
@@ -600,14 +664,18 @@ end PlaneCurveHilbert
 section TangentConePresentation
 private def quadPolyOverPoly {κ : Type*} [CommRing κ] (α β : κ) : Polynomial (Polynomial κ) :=
   X ^ 2 + C (C β * X) * X + C (C α * X ^ 2)
+
 private lemma monic_quadPolyOverPoly {κ : Type*} [CommRing κ] (α β : κ) :
     (quadPolyOverPoly α β).Monic := by rw [quadPolyOverPoly]; monicity!
+
 private lemma natDegree_quadPolyOverPoly {κ : Type*} [Field κ] (α β : κ) :
     (quadPolyOverPoly α β).natDegree = 2 := by rw [quadPolyOverPoly]; compute_degree!
+
 private lemma nontrivial_adjoinRoot_quadPolyOverPoly {κ : Type*} [Field κ] (α β : κ) :
     Nontrivial (AdjoinRoot (quadPolyOverPoly α β)) :=
   (AdjoinRoot.nontrivial_iff_of_monic (monic_quadPolyOverPoly α β)).mpr <| by
     rw [← natDegree_pos_iff_degree_pos, natDegree_quadPolyOverPoly]; exact two_pos
+
 private def quadBlowupHom {κ : Type*} [Field κ] (α β : κ) :
     AdjoinRoot (quadPolyOverPoly α β) →+* (AdjoinRoot (X ^ 2 + C β * X + C α))[X] :=
   AdjoinRoot.lift (Polynomial.mapRingHom (AdjoinRoot.of (X ^ 2 + C β * X + C α)))
@@ -621,6 +689,7 @@ private def quadBlowupHom {κ : Type*} [Field κ] (α β : κ) :
     simp only [quadPolyOverPoly, eval₂_add, eval₂_mul, eval₂_X_pow, eval₂_X, eval₂_C,
       coe_mapRingHom, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_C, Polynomial.map_X]
     linear_combination X ^ 2 * hC
+
 private lemma quadBlowupHom_injective {κ : Type*} [Field κ] (α β : κ) :
     Function.Injective (quadBlowupHom α β) := by
   have := nontrivial_adjoinRoot_quadPolyOverPoly α β
@@ -658,6 +727,7 @@ private lemma quadBlowupHom_injective {κ : Type*} [Field κ] (α β : κ) :
   have hp₀ : f.coeff 0 = 0 := by ext n; exact (hlin _ _ (hcoeff n)).1
   have hp₁ : f.coeff 1 = 0 := by ext m; simpa using (hlin _ _ (hcoeff (m + 1))).2
   simp [hp₀, hp₁]
+
 private def adjoinRootToTangentConeModel {A : Type*} [CommRing A] [IsLocalRing A] (a b : A) :
     AdjoinRoot (quadPolyOverPoly (residue A a) (residue A b)) →ₐ[ResidueField A]
       TangentConeModel a b :=
@@ -669,6 +739,7 @@ private def adjoinRootToTangentConeModel {A : Type*} [CommRing A] [IsLocalRing A
         Polynomial.aeval (TangentConeModel.coord a b 0) (C (residue A a) * X ^ 2) = 0
     simp only [map_mul, map_pow, aeval_C, aeval_X]
     linear_combination TangentConeModel.quadratic_relation a b
+
 private lemma adjoinRootToTangentConeModel_surjective {A : Type*} [CommRing A] [IsLocalRing A]
     (a b : A) : Function.Surjective (adjoinRootToTangentConeModel a b) := fun w ↦ by
   obtain ⟨P, rfl⟩ := TangentConeModel.mk_surjective a b w
@@ -676,6 +747,7 @@ private lemma adjoinRootToTangentConeModel_surjective {A : Type*} [CommRing A] [
       (MvPolynomial.aeval ![AdjoinRoot.of _ X, AdjoinRoot.root _]) = TangentConeModel.mk a b :=
     MvPolynomial.algHom_ext fun i ↦ by fin_cases i <;> simp [adjoinRootToTangentConeModel]
   exact ⟨MvPolynomial.aeval ![AdjoinRoot.of _ X, AdjoinRoot.root _] P, AlgHom.congr_fun hcomp P⟩
+
 private lemma irreducible_monic_quad_iff_not_exists_root {κ : Type*} [Field κ] (α β : κ) :
     Irreducible (X ^ 2 + C β * X + C α) ↔ ¬ ∃ r : κ, r ^ 2 + β * r + α = 0 := by
   have hdeg : (X ^ 2 + C β * X + C α).natDegree = 2 := by compute_degree!
@@ -705,6 +777,7 @@ private lemma associatedGraded_coord_rel (h : IsQuadraticNode x y a b) :
   change a * (x * x) + b * x * y + y * y ∈ maximalIdeal A ^ 3
   exact (by linear_combination h.relation : a * (x * x) + b * x * y + y * y = 0) ▸
     (maximalIdeal A ^ 3).zero_mem
+
 private def tangentConeToAssociatedGraded (h : IsQuadraticNode x y a b) :
     TangentConeModel a b →ₐ[ResidueField A] (maximalIdeal A).AssociatedGraded :=
   TangentConeModel.lift a b
@@ -712,6 +785,7 @@ private def tangentConeToAssociatedGraded (h : IsQuadraticNode x y a b) :
       ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩)
     (Ideal.AssociatedGraded.mk (maximalIdeal A) 1
       ⟨y, by simpa only [pow_one] using h.snd_mem_maximalIdeal⟩) (associatedGraded_coord_rel h)
+
 private lemma mk_pow_coord_zero (h : IsQuadraticNode x y a b) (n : ℕ) :
     tangentConeToAssociatedGraded h (TangentConeModel.coord a b 0 ^ n) =
       Ideal.AssociatedGraded.mk (maximalIdeal A) n
@@ -722,6 +796,7 @@ private lemma mk_pow_coord_zero (h : IsQuadraticNode x y a b) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, map_mul, ih, tangentConeToAssociatedGraded, TangentConeModel.lift_coord_zero,
       Ideal.AssociatedGraded.mk_mul_mk]; exact congrArg _ (Subtype.ext (pow_succ x n).symm)
+
 private lemma adjoinRootCompAssociatedGraded_bijective (h : IsQuadraticNode x y a b) :
     Function.Bijective
       ((tangentConeToAssociatedGraded h).comp (adjoinRootToTangentConeModel a b)) := by
@@ -844,6 +919,7 @@ private lemma adjoinRootCompAssociatedGraded_bijective (h : IsQuadraticNode x y 
       exact congrArg (DirectSum.of _ (k + 1)) (congrArg (· + _) (congrArg (_ • ·)
         (congrArg Submodule.Quotient.mk (Subtype.ext (pow_succ x k)))))
   exact ⟨hleft.injective, hright.surjective⟩
+
 private lemma tangentConeToAssociatedGraded_bijective (h : IsQuadraticNode x y a b) :
     Function.Bijective (tangentConeToAssociatedGraded h) :=
   let hbij := adjoinRootCompAssociatedGraded_bijective h
@@ -852,31 +928,37 @@ private lemma tangentConeToAssociatedGraded_bijective (h : IsQuadraticNode x y a
     obtain ⟨v', rfl⟩ := adjoinRootToTangentConeModel_surjective a b v
     exact congrArg _ (hbij.1 huv),
    fun w ↦ let ⟨z, hz⟩ := hbij.2 w; ⟨adjoinRootToTangentConeModel a b z, hz⟩⟩
+
 /-- **Tangent-cone `ResidueField A`-algebra presentation**: canonical `ResidueField A`-algebra
 isomorphism `TangentConeModel a b ≃ₐ[ResidueField A] (maximalIdeal A).AssociatedGraded`. -/
 def tangentConeModelEquiv (h : IsQuadraticNode x y a b) :
     TangentConeModel a b ≃ₐ[ResidueField A] (maximalIdeal A).AssociatedGraded :=
   AlgEquiv.ofBijective (tangentConeToAssociatedGraded h) (tangentConeToAssociatedGraded_bijective h)
+
 /-- `tangentConeModelEquiv` sends `coord a b 0` to the degree-`1` class of `x`. -/
 @[simp, grind =] theorem tangentConeModelEquiv_coord_zero (h : IsQuadraticNode x y a b) :
     h.tangentConeModelEquiv (TangentConeModel.coord a b 0) = Ideal.AssociatedGraded.mk
       (maximalIdeal A) 1 ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩ :=
   TangentConeModel.lift_coord_zero a b _ _ (associatedGraded_coord_rel h)
+
 /-- `tangentConeModelEquiv` sends `coord a b 1` to the degree-`1` class of `y`. -/
 @[simp, grind =] theorem tangentConeModelEquiv_coord_one (h : IsQuadraticNode x y a b) :
     h.tangentConeModelEquiv (TangentConeModel.coord a b 1) = Ideal.AssociatedGraded.mk
       (maximalIdeal A) 1 ⟨y, by simpa only [pow_one] using h.snd_mem_maximalIdeal⟩ :=
   TangentConeModel.lift_coord_one a b _ _ (associatedGraded_coord_rel h)
+
 /-- `tangentConeModelEquiv.symm` sends the degree-`1` class of `x` to `coord a b 0`. -/
 @[simp, grind =] theorem tangentConeModelEquiv_symm_mk_fst (h : IsQuadraticNode x y a b) :
     h.tangentConeModelEquiv.symm (Ideal.AssociatedGraded.mk (maximalIdeal A) 1
       ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩) = TangentConeModel.coord a b 0 :=
   h.tangentConeModelEquiv.injective (by simp)
+
 /-- `tangentConeModelEquiv.symm` sends the degree-`1` class of `y` to `coord a b 1`. -/
 @[simp, grind =] theorem tangentConeModelEquiv_symm_mk_snd (h : IsQuadraticNode x y a b) :
     h.tangentConeModelEquiv.symm (Ideal.AssociatedGraded.mk (maximalIdeal A) 1
       ⟨y, by simpa only [pow_one] using h.snd_mem_maximalIdeal⟩) = TangentConeModel.coord a b 1 :=
   h.tangentConeModelEquiv.injective (by simp)
+
 /-- **Split tangent-cone equivalence**: when `X² + b̄ X + ā = (X - C r₁) * (X - C r₂)` over
 `ResidueField A` with `IsUnit (r₁ - r₂)`, linear change of coordinates induces
 `TauCeti.NodeAlgebra (ResidueField A) 0 ≃ₐ[ResidueField A] (maximalIdeal A).AssociatedGraded`. -/
@@ -929,6 +1011,7 @@ def nodeAlgebraZeroEquivAssociatedGraded (h : IsQuadraticNode x y a b) {r₁ r�
       · linear_combination TauCeti.NodeAlgebra.coord (0 : ResidueField A) 0 * hd_alg
       · linear_combination TauCeti.NodeAlgebra.coord (0 : ResidueField A) 1 * hd_alg)).trans
     h.tangentConeModelEquiv
+
 /-- `nodeAlgebraZeroEquivAssociatedGraded` sends `coord 0 0` to `[y]₁ - r₁ * [x]₁`. -/
 @[simp] theorem nodeAlgebraZeroEquivAssociatedGraded_coord_zero (h : IsQuadraticNode x y a b)
     {r₁ r₂ : ResidueField A}
@@ -940,6 +1023,7 @@ def nodeAlgebraZeroEquivAssociatedGraded (h : IsQuadraticNode x y a b) {r₁ r�
       algebraMap _ _ r₁ * Ideal.AssociatedGraded.mk (maximalIdeal A) 1
         ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩ := by
   simp [nodeAlgebraZeroEquivAssociatedGraded]
+
 /-- `nodeAlgebraZeroEquivAssociatedGraded` sends `coord 0 1` to `[y]₁ - r₂ * [x]₁`. -/
 @[simp] theorem nodeAlgebraZeroEquivAssociatedGraded_coord_one (h : IsQuadraticNode x y a b)
     {r₁ r₂ : ResidueField A}
@@ -951,6 +1035,7 @@ def nodeAlgebraZeroEquivAssociatedGraded (h : IsQuadraticNode x y a b) {r₁ r�
       algebraMap _ _ r₂ * Ideal.AssociatedGraded.mk (maximalIdeal A) 1
         ⟨x, by simpa only [pow_one] using h.fst_mem_maximalIdeal⟩ := by
   simp [nodeAlgebraZeroEquivAssociatedGraded]
+
 /-- **Split tangent-cone equivalence from unit discriminant and a residue root**. -/
 def nodeAlgebraZeroEquivAssociatedGradedOfDiscrim (h : IsQuadraticNode x y a b)
     (hd : IsUnit (discrim a b 1))
@@ -966,14 +1051,17 @@ def nodeAlgebraZeroEquivAssociatedGradedOfDiscrim (h : IsQuadraticNode x y a b)
       simp only [r₂, discrim, map_sub, map_mul, map_pow, map_one, map_ofNat]
       linear_combination 4 * hr₁) ▸ hd.map (residue A))
   h.nodeAlgebraZeroEquivAssociatedGraded hfac hdiff
+
 private def blowupRingHom (h : IsQuadraticNode x y a b) : (maximalIdeal A).AssociatedGraded →+*
     (AdjoinRoot (X ^ 2 + C (residue A b) * X + C (residue A a)))[X] :=
   (quadBlowupHom (residue A a) (residue A b)).comp
     (AlgEquiv.ofBijective _ (adjoinRootCompAssociatedGraded_bijective h)).symm.toRingHom
+
 private lemma blowupRingHom_injective (h : IsQuadraticNode x y a b) :
     Function.Injective (blowupRingHom h) :=
   (quadBlowupHom_injective _ _).comp
     (AlgEquiv.ofBijective _ (adjoinRootCompAssociatedGraded_bijective h)).symm.injective
+
 /-- **Reducedness of the nodal tangent cone under unit discriminant**: if `IsUnit (discrim a b 1)`,
 then `(maximalIdeal A).AssociatedGraded` is a reduced ring. -/
 theorem isReduced_associatedGraded (h : IsQuadraticNode x y a b) (hd : IsUnit (discrim a b 1)) :
@@ -991,6 +1079,7 @@ theorem isReduced_associatedGraded (h : IsQuadraticNode x y a b) (hd : IsUnit (d
     ⟨fun p hp ↦ by ext i; exact (Polynomial.isNilpotent_iff.mp hp i).eq_zero⟩
   exact ⟨fun z ⟨n, hzn⟩ ↦ blowupRingHom_injective h ((map_zero (blowupRingHom h)).symm ▸
     IsReduced.eq_zero (blowupRingHom h z) ⟨n, by rw [← map_pow, hzn, map_zero]⟩)⟩
+
 /-- **Integral-domain dichotomy of the nodal tangent cone** under `IsUnit (discrim a b 1)`. -/
 theorem isDomain_associatedGraded_iff (h : IsQuadraticNode x y a b) (hd : IsUnit (discrim a b 1)) :
     IsDomain (maximalIdeal A).AssociatedGraded ↔
@@ -1009,6 +1098,7 @@ theorem isDomain_associatedGraded_iff (h : IsQuadraticNode x y a b) (hd : IsUnit
     have : Nontrivial (maximalIdeal A).AssociatedGraded :=
       (adjoinRootCompAssociatedGraded_bijective h).1.nontrivial
     exact Function.Injective.isDomain (blowupRingHom h) (blowupRingHom_injective h)
+
 /-- Root-free restatement of the domain dichotomy under `IsUnit (discrim a b 1)`. -/
 theorem isDomain_associatedGraded_iff_not_exists_root (h : IsQuadraticNode x y a b)
     (hd : IsUnit (discrim a b 1)) : IsDomain (maximalIdeal A).AssociatedGraded ↔
@@ -1022,25 +1112,32 @@ section RationalWitnesses
 /-- Origin maximal ideal `(X₀, X₁)` of `MvPolynomial (Fin 2) ℚ`. -/
 def ratPlaneOrigin : Ideal (MvPolynomial (Fin 2) ℚ) :=
   (maximalIdeal ℚ).comap (MvPolynomial.constantCoeff (σ := Fin 2))
+
 /-- Definitional characterization of `ratPlaneOrigin`. -/
 theorem ratPlaneOrigin_def :
     ratPlaneOrigin = (maximalIdeal ℚ).comap (MvPolynomial.constantCoeff (σ := Fin 2)) := (rfl)
+
 /-- A polynomial lies in `ratPlaneOrigin` iff its constant term is zero. -/
 @[simp, grind =] theorem mem_ratPlaneOrigin_iff (p : MvPolynomial (Fin 2) ℚ) :
     p ∈ ratPlaneOrigin ↔ MvPolynomial.constantCoeff p = 0 := by
   simp [ratPlaneOrigin, maximalIdeal_eq_bot]
+
 /-- `ratPlaneOrigin` is a prime ideal of `MvPolynomial (Fin 2) ℚ`. -/
 instance instIsPrimeRatPlaneOrigin : ratPlaneOrigin.IsPrime :=
   Ideal.comap_isPrime _ (maximalIdeal ℚ)
+
 /-- Localization `ℚ[X₀, X₁]_{(X₀, X₁)}` of the rational affine plane at the origin. -/
 abbrev RatPlaneLocal : Type := Localization.AtPrime ratPlaneOrigin
+
 private instance instIsRegularLocalRingRatPlaneLocal : IsRegularLocalRing RatPlaneLocal :=
   IsRegularLocalRing.of_isRegularRing_of_isLocalRing RatPlaneLocal
+
 private lemma var_mem_maximalIdeal_ratPlaneLocal (j : Fin 2) :
     algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal (MvPolynomial.X j) ∈
       maximalIdeal RatPlaneLocal :=
   (IsLocalization.AtPrime.to_map_mem_maximal_iff RatPlaneLocal ratPlaneOrigin _).mpr
     (by simp [ratPlaneOrigin])
+
 private lemma maximalIdeal_ratPlaneLocal : maximalIdeal RatPlaneLocal =
     Ideal.span {algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal (MvPolynomial.X 0),
       algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal (MvPolynomial.X 1)} := by
@@ -1056,6 +1153,7 @@ private lemma maximalIdeal_ratPlaneLocal : maximalIdeal RatPlaneLocal =
   exact (IsLocalization.AtPrime.map_eq_maximalIdeal ratPlaneOrigin RatPlaneLocal).symm.trans
     ((congrArg (Ideal.map (algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal)) horig).trans
       (by rw [Ideal.map_span, Set.image_pair]))
+
 private lemma not_le_span_sup_sq_ratPlaneLocal (z : RatPlaneLocal)
     (hz : z ∈ maximalIdeal RatPlaneLocal) :
     ¬ maximalIdeal RatPlaneLocal ≤ Ideal.span {z} ⊔ maximalIdeal RatPlaneLocal ^ 2 := fun h ↦ by
@@ -1068,31 +1166,39 @@ private lemma not_le_span_sup_sq_ratPlaneLocal (z : RatPlaneLocal)
       LinearMap.comp_apply]; fin_cases i <;> fin_cases j <;> simp
   have := TauCeti.card_le_card_of_le_span_sup_sq var_mem_maximalIdeal_ratPlaneLocal hD
     (w := fun _ : Unit ↦ z) (fun _ ↦ hz) (by rwa [Set.range_const]); simp at this
+
 /-- Defining quadratic curve element `a' X₀² + b' X₀ X₁ + X₁²` in `RatPlaneLocal`. -/
 def ratPlaneCurveElem (a' b' : MvPolynomial (Fin 2) ℚ) : RatPlaneLocal :=
   algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal
     (a' * MvPolynomial.X 0 ^ 2 + b' * MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.X 1 ^ 2)
+
 /-- Definitional characterization of `ratPlaneCurveElem a' b'`. -/
 theorem ratPlaneCurveElem_def (a' b' : MvPolynomial (Fin 2) ℚ) :
     ratPlaneCurveElem a' b' = algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal
       (a' * MvPolynomial.X 0 ^ 2 + b' * MvPolynomial.X 0 * MvPolynomial.X 1 +
         MvPolynomial.X 1 ^ 2) := (rfl)
+
 /-- Principal curve ideal `(a' X₀² + b' X₀ X₁ + X₁²)` in `RatPlaneLocal`. -/
 def ratPlaneCurveIdeal (a' b' : MvPolynomial (Fin 2) ℚ) : Ideal RatPlaneLocal :=
   Ideal.span {ratPlaneCurveElem a' b'}
+
 /-- Definitional characterization of `ratPlaneCurveIdeal a' b'`. -/
 theorem ratPlaneCurveIdeal_def (a' b' : MvPolynomial (Fin 2) ℚ) :
     ratPlaneCurveIdeal a' b' = Ideal.span {ratPlaneCurveElem a' b'} := (rfl)
+
 /-- Local ring `ℚ[X₀, X₁]_{(X₀, X₁)} ⧸ (a' X₀² + b' X₀ X₁ + X₁²)` of a rational plane curve. -/
 @[expose] def RatPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) : Type :=
   RatPlaneLocal ⧸ ratPlaneCurveIdeal a' b'
+
 /-- Commutative ring structure on `RatPlaneCurveQuot a' b'`. -/
 instance instCommRingRatPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
     CommRing (RatPlaneCurveQuot a' b') := inferInstanceAs (CommRing (_ ⧸ ratPlaneCurveIdeal a' b'))
+
 /-- Canonical `ℚ`-algebra structure on `RatPlaneCurveQuot a' b'`. -/
 instance instAlgebraRatPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
     Algebra ℚ (RatPlaneCurveQuot a' b') :=
   inferInstanceAs (Algebra ℚ (_ ⧸ ratPlaneCurveIdeal a' b'))
+
 private lemma ratPlaneCurveElem_mem_sq (a' b' : MvPolynomial (Fin 2) ℚ) :
     ratPlaneCurveElem a' b' ∈ maximalIdeal RatPlaneLocal ^ 2 := by
   simp only [ratPlaneCurveElem, map_add, map_mul, sq]; exact add_mem (add_mem
@@ -1102,30 +1208,36 @@ private lemma ratPlaneCurveElem_mem_sq (a' b' : MvPolynomial (Fin 2) ℚ) :
       (var_mem_maximalIdeal_ratPlaneLocal 0) (var_mem_maximalIdeal_ratPlaneLocal 1))))
     (Ideal.mul_mem_mul (var_mem_maximalIdeal_ratPlaneLocal 1)
       (var_mem_maximalIdeal_ratPlaneLocal 1))
+
 /-- Nontriviality of `RatPlaneCurveQuot a' b'`. -/
 instance instNontrivialRatPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
     Nontrivial (RatPlaneCurveQuot a' b') :=
   Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top
     (maximalIdeal.isMaximal RatPlaneLocal).ne_top ((Ideal.span_singleton_le_iff_mem _).mpr
       (Ideal.pow_le_self (by decide) (ratPlaneCurveElem_mem_sq a' b'))))
+
 /-- Local ring structure on `RatPlaneCurveQuot a' b'`. -/
 instance instIsLocalRingRatPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
     IsLocalRing (RatPlaneCurveQuot a' b') :=
   IsLocalRing.of_surjective' (Ideal.Quotient.mk (ratPlaneCurveIdeal a' b'))
     (Ideal.Quotient.mk_surjective (I := ratPlaneCurveIdeal a' b'))
+
 /-- Canonical homomorphism `MvPolynomial (Fin 2) ℚ →+* RatPlaneCurveQuot a' b'`. -/
 def ratPlaneCurvePolyMk (a' b' : MvPolynomial (Fin 2) ℚ) :
     MvPolynomial (Fin 2) ℚ →+* RatPlaneCurveQuot a' b' :=
   (Ideal.Quotient.mk (ratPlaneCurveIdeal a' b')).comp
     (algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal)
+
 /-- Definitional characterization of `ratPlaneCurvePolyMk a' b'`. -/
 theorem ratPlaneCurvePolyMk_def (a' b' : MvPolynomial (Fin 2) ℚ) :
     ratPlaneCurvePolyMk a' b' = (Ideal.Quotient.mk (ratPlaneCurveIdeal a' b')).comp
       (algebraMap (MvPolynomial (Fin 2) ℚ) RatPlaneLocal) := (rfl)
+
 /-- Evaluation of `ratPlaneCurvePolyMk a' b'` on a polynomial `p`. -/
 theorem ratPlaneCurvePolyMk_apply (a' b' p : MvPolynomial (Fin 2) ℚ) :
     ratPlaneCurvePolyMk a' b' p =
       Ideal.Quotient.mk (ratPlaneCurveIdeal a' b') (algebraMap _ RatPlaneLocal p) := (rfl)
+
 /-- Every rational plane curve quotient `RatPlaneCurveQuot a' b'` at the origin satisfies
 `IsQuadraticNode` on the classes of `X₀, X₁, a', b'`. -/
 theorem isQuadraticNode_ratPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
@@ -1175,6 +1287,7 @@ theorem isQuadraticNode_ratPlaneCurveQuot (a' b' : MvPolynomial (Fin 2) ℚ) :
       not_le_span_sup_sq_ratPlaneLocal, ?_⟩
   rw [← map_pow, ← map_mul, ← map_mul, ← map_mul, ← map_add, ← map_pow, ← map_add]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)
+
 /-- Positive witness: the split rational plane node `RatPlaneCurveQuot (-1) 0` satisfies
 `IsQuadraticNode`. -/
 theorem isQuadraticNode_ratSplitNode :
@@ -1182,23 +1295,27 @@ theorem isQuadraticNode_ratSplitNode :
       (ratPlaneCurvePolyMk (-1) 0 (MvPolynomial.X 1))
       (ratPlaneCurvePolyMk (-1) 0 (-1)) (ratPlaneCurvePolyMk (-1) 0 0) :=
   isQuadraticNode_ratPlaneCurveQuot (-1) 0
+
 private lemma isUnit_discrim_ratSplitNode :
     IsUnit (discrim (ratPlaneCurvePolyMk (-1) 0 (-1)) (ratPlaneCurvePolyMk (-1) 0 0) 1) := by
   have h4 : discrim (ratPlaneCurvePolyMk (-1) 0 (-1)) (ratPlaneCurvePolyMk (-1) 0 0) 1 =
       algebraMap ℚ (RatPlaneCurveQuot (-1) 0) 4 := by
     simp only [discrim, map_zero, map_neg, map_one, map_ofNat]; norm_num
   exact h4 ▸ (IsUnit.mk0 (4 : ℚ) (by norm_num)).map (algebraMap ℚ (RatPlaneCurveQuot (-1) 0))
+
 /-- For the split rational plane node `RatPlaneCurveQuot (-1) 0`, the associated graded ring
 is reduced. -/
 theorem isReduced_associatedGraded_ratSplitNode :
     IsReduced (maximalIdeal (RatPlaneCurveQuot (-1) 0)).AssociatedGraded :=
   isQuadraticNode_ratSplitNode.isReduced_associatedGraded isUnit_discrim_ratSplitNode
+
 /-- For the split rational plane node `RatPlaneCurveQuot (-1) 0`, the associated graded ring
 is NOT an integral domain. -/
 theorem not_isDomain_associatedGraded_ratSplitNode :
     ¬ IsDomain (maximalIdeal (RatPlaneCurveQuot (-1) 0)).AssociatedGraded := by
   rw [isQuadraticNode_ratSplitNode.isDomain_associatedGraded_iff_not_exists_root
     isUnit_discrim_ratSplitNode, not_not]; exact ⟨1, by simp⟩
+
 /-- Non-split node witness: for the rational circle node `RatPlaneCurveQuot 1 0`,
 `(maximalIdeal _).AssociatedGraded` IS an integral domain. -/
 theorem isDomain_associatedGraded_ratCircleNode :
@@ -1226,6 +1343,7 @@ theorem isDomain_associatedGraded_ratCircleNode :
   let toRat : ResidueField (RatPlaneCurveQuot 1 0) →+* ℚ := Ideal.Quotient.lift _ liftQuot hmax_le
   have hrat := congrArg toRat hr
   simp only [map_add, map_mul, map_pow, map_zero, map_one] at hrat; nlinarith [sq_nonneg (toRat r)]
+
 /-- Negative witness: the DVR `Localization.AtPrime (Ideal.span {Polynomial.X} : Ideal ℚ[X])`
 admits NO `IsQuadraticNode`. -/
 theorem not_isQuadraticNode_localization_span_X_rat
@@ -1233,6 +1351,7 @@ theorem not_isQuadraticNode_localization_span_X_rat
     ¬ IsQuadraticNode x y a b := fun h ↦
   h.not_isPrincipal_maximalIdeal ⟨algebraMap ℚ[X] _ Polynomial.X, by
     rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_span, Set.image_singleton]⟩
+
 /-- Cuspidal witness: the rational plane cusp `RatPlaneCurveQuot (-X₀) 0` satisfies
 `IsQuadraticNode` with `a = -X₀` and `b = 0`. -/
 theorem isQuadraticNode_ratCusp :
@@ -1241,6 +1360,7 @@ theorem isQuadraticNode_ratCusp :
       (ratPlaneCurvePolyMk (-MvPolynomial.X 0) 0 (-MvPolynomial.X 0))
       (ratPlaneCurvePolyMk (-MvPolynomial.X 0) 0 0) :=
   isQuadraticNode_ratPlaneCurveQuot (-MvPolynomial.X 0) 0
+
 /-- Failure of reducedness when `IsUnit (discrim a b 1)` is dropped: for the rational plane cusp
 `RatPlaneCurveQuot (-X₀) 0`, `(maximalIdeal _).AssociatedGraded` is NOT reduced. -/
 theorem not_isReduced_associatedGraded_ratCusp :

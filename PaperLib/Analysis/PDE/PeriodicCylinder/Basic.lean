@@ -84,20 +84,26 @@ def vec3ToCyl3 (x : EuclideanSpace ℝ (Fin 3)) : Cyl3 :=
 
 theorem vec3ToCyl3_def (x : EuclideanSpace ℝ (Fin 3)) :
     vec3ToCyl3 x = (toLp 2 ![x 0, x 1], (x 2 : AddCircle (2 * Real.pi))) := rfl
+
 @[simp] theorem vec3ToCyl3_fst (x : EuclideanSpace ℝ (Fin 3)) :
     (vec3ToCyl3 x).1 = toLp 2 ![x 0, x 1] := rfl
+
 @[simp] theorem vec3ToCyl3_snd (x : EuclideanSpace ℝ (Fin 3)) :
     (vec3ToCyl3 x).2 = (x 2 : AddCircle (2 * Real.pi)) := rfl
+
 @[simp] theorem vec3ToCyl3_zero : vec3ToCyl3 0 = 0 :=
   Prod.ext (by ext i; fin_cases i <;> simp [vec3ToCyl3]) (by simp [vec3ToCyl3])
+
 @[simp] theorem vec3ToCyl3_add (x y : EuclideanSpace ℝ (Fin 3)) :
     vec3ToCyl3 (x + y) = vec3ToCyl3 x + vec3ToCyl3 y :=
   Prod.ext (by ext i; fin_cases i <;> simp [vec3ToCyl3])
     (by simp [vec3ToCyl3, QuotientAddGroup.mk_add])
+
 @[simp] theorem vec3ToCyl3_neg (x : EuclideanSpace ℝ (Fin 3)) :
     vec3ToCyl3 (-x) = -vec3ToCyl3 x :=
   Prod.ext (by ext i; fin_cases i <;> simp [vec3ToCyl3])
     (by simp [vec3ToCyl3, QuotientAddGroup.mk_neg])
+
 @[simp] theorem vec3ToCyl3_sub (x y : EuclideanSpace ℝ (Fin 3)) :
     vec3ToCyl3 (x - y) = vec3ToCyl3 x - vec3ToCyl3 y := by
   rw [sub_eq_add_neg, vec3ToCyl3_add, vec3ToCyl3_neg, ← sub_eq_add_neg]
@@ -147,12 +153,17 @@ def cyl3Dist (x y : Cyl3) : ℝ := Real.sqrt (‖x.1 - y.1‖ ^ 2 + dist x.2 y.2
 
 theorem cyl3Dist_def (x y : Cyl3) :
     cyl3Dist x y = Real.sqrt (‖x.1 - y.1‖ ^ 2 + dist x.2 y.2 ^ 2) := rfl
+
 theorem cyl3Dist_nonneg (x y : Cyl3) : 0 ≤ cyl3Dist x y := Real.sqrt_nonneg _
+
 @[simp] theorem cyl3Dist_sq (x y : Cyl3) : cyl3Dist x y ^ 2 = ‖x.1 - y.1‖ ^ 2 + dist x.2 y.2 ^ 2 :=
   Real.sq_sqrt (by positivity)
+
 @[simp] theorem cyl3Dist_self (x : Cyl3) : cyl3Dist x x = 0 := by simp [cyl3Dist_def]
+
 theorem cyl3Dist_comm (x y : Cyl3) : cyl3Dist x y = cyl3Dist y x := by
   rw [cyl3Dist_def, cyl3Dist_def, norm_sub_rev, dist_comm]
+
 @[simp] theorem cyl3Dist_add_right (x y z : Cyl3) : cyl3Dist (x + z) (y + z) = cyl3Dist x y := by
   simp [cyl3Dist_def]
 
@@ -202,6 +213,7 @@ theorem cyl3Dist_le_sqrt_two_mul_dist (x y : Cyl3) : cyl3Dist x y ≤ Real.sqrt 
 theorem norm_fst_sub_le_cyl3Dist (x y : Cyl3) : ‖x.1 - y.1‖ ≤ cyl3Dist x y := by
   have h := dist_le_cyl3Dist x y; rw [Prod.dist_eq, dist_eq_norm] at h
   exact (le_max_left _ _).trans h
+
 theorem dist_snd_le_cyl3Dist (x y : Cyl3) : dist x.2 y.2 ≤ cyl3Dist x y := by
   have h := dist_le_cyl3Dist x y; rw [Prod.dist_eq] at h; exact (le_max_right _ _).trans h
 
@@ -217,16 +229,23 @@ def cyl3Ball (x : Cyl3) (r : ℝ) : Set Cyl3 := {y | cyl3Dist x y < r}
 def verticalCylinder (x : Cyl3) (r : ℝ) : Set Cyl3 := {y | ‖y.1 - x.1‖ < r}
 
 theorem cyl3Ball_def (x : Cyl3) (r : ℝ) : cyl3Ball x r = {y | cyl3Dist x y < r} := rfl
+
 theorem verticalCylinder_def (x : Cyl3) (r : ℝ) : verticalCylinder x r = {y | ‖y.1 - x.1‖ < r} :=
   rfl
+
 @[simp] theorem mem_cyl3Ball {x y : Cyl3} {r : ℝ} : y ∈ cyl3Ball x r ↔ cyl3Dist x y < r := Iff.rfl
+
 @[simp] theorem mem_verticalCylinder {x y : Cyl3} {r : ℝ} :
     y ∈ verticalCylinder x r ↔ ‖y.1 - x.1‖ < r := Iff.rfl
+
 theorem mem_cyl3Ball_self {x : Cyl3} {r : ℝ} : x ∈ cyl3Ball x r ↔ 0 < r := by simp [cyl3Ball_def]
+
 @[simp] theorem cyl3Ball_eq_empty_of_nonpos {r : ℝ} (hr : r ≤ 0) (x : Cyl3) : cyl3Ball x r = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun y hy ↦ not_lt_of_ge (hr.trans (cyl3Dist_nonneg x y)) hy
+
 theorem cyl3Ball_mono {x : Cyl3} {r₁ r₂ : ℝ} (hr : r₁ ≤ r₂) : cyl3Ball x r₁ ⊆ cyl3Ball x r₂ :=
   fun _ hy ↦ lt_of_lt_of_le hy hr
+
 theorem cyl3Ball_subset_verticalCylinder (x : Cyl3) (r : ℝ) :
     cyl3Ball x r ⊆ verticalCylinder x r := fun y hy ↦ by
   rw [mem_verticalCylinder, norm_sub_rev]; exact (norm_fst_sub_le_cyl3Dist x y).trans_lt hy
@@ -240,10 +259,13 @@ theorem isOpen_cyl3Ball (x : Cyl3) (r : ℝ) : IsOpen (cyl3Ball x r) := by
   rw [cyl3Ball_def]
   exact isOpen_lt (Real.continuous_sqrt.comp (((continuous_const.sub continuous_fst).norm.pow 2).add
     ((continuous_const.dist continuous_snd).pow 2))) continuous_const
+
 theorem isOpen_verticalCylinder (x : Cyl3) (r : ℝ) : IsOpen (verticalCylinder x r) := by
   rw [verticalCylinder_eq_ball_prod_univ]; exact Metric.isOpen_ball.prod isOpen_univ
+
 @[measurability] theorem measurableSet_cyl3Ball (x : Cyl3) (r : ℝ) :
     MeasurableSet (cyl3Ball x r) := (isOpen_cyl3Ball x r).measurableSet
+
 @[measurability] theorem measurableSet_verticalCylinder (x : Cyl3) (r : ℝ) :
     MeasurableSet (verticalCylinder x r) := (isOpen_verticalCylinder x r).measurableSet
 
@@ -302,6 +324,7 @@ theorem cyl3Measure_cyl3Ball_pos {r : ℝ} (hr : 0 < r) (x : Cyl3) :
   lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr (by positivity)).ne'
     (ENNReal.ofReal_pos.mpr (lt_min Real.two_pi_pos (by positivity))).ne')
     (le_cyl3Measure_cyl3Ball hr.le x)
+
 theorem cyl3Measure_cyl3Ball_ne_zero {r : ℝ} (hr : 0 < r) (x : Cyl3) :
     cyl3Measure (cyl3Ball x r) ≠ 0 := (cyl3Measure_cyl3Ball_pos hr x).ne'
 
@@ -311,6 +334,7 @@ theorem cyl3Measure_cyl3Ball_lt_top (x : Cyl3) (r : ℝ) : cyl3Measure (cyl3Ball
   · simp [cyl3Ball_eq_empty_of_nonpos hr]
   · exact (cyl3Measure_cyl3Ball_le hr.le x).trans_lt
       (ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)
+
 theorem cyl3Measure_cyl3Ball_ne_top (x : Cyl3) (r : ℝ) : cyl3Measure (cyl3Ball x r) ≠ ∞ :=
   (cyl3Measure_cyl3Ball_lt_top x r).ne
 
@@ -329,9 +353,11 @@ def heatKernelCyl3 (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : ℝ :=
 
 theorem heatKernelR2_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     heatKernelR2 t x = TauCeti.heatKernel t x := rfl
+
 theorem heatKernelT_def (t : ℝ) (z : ℝ) :
     heatKernelT t z = ∑' k : ℤ, (4 * Real.pi * t) ^ (-(1 / 2 : ℝ)) *
       Real.exp (-(z + 2 * Real.pi * k) ^ 2 / (4 * t)) := rfl
+
 theorem heatKernelCyl3_def (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     heatKernelCyl3 t x z =
       ∑' k : ℤ, TauCeti.heatKernel t (toLp 2 ![x 0, x 1, z + 2 * Real.pi * k]) := rfl
@@ -508,18 +534,28 @@ theorem heatKernelCyl3_le_off_support {t r z : ℝ} (ht : 0 < t) (hr : 0 ≤ r) 
 def japBracket (u : ℝ) : ℝ := Real.sqrt (1 + u ^ 2)
 
 theorem japBracket_def (u : ℝ) : japBracket u = Real.sqrt (1 + u ^ 2) := rfl
+
 @[simp] theorem japBracket_zero : japBracket 0 = 1 := by simp [japBracket_def]
+
 @[simp] theorem japBracket_neg (u : ℝ) : japBracket (-u) = japBracket u := by simp [japBracket_def]
+
 @[simp] theorem japBracket_abs (u : ℝ) : japBracket |u| = japBracket u := by simp [japBracket_def]
+
 @[simp] theorem japBracket_sq (u : ℝ) : japBracket u ^ 2 = 1 + u ^ 2 := Real.sq_sqrt (by positivity)
+
 theorem one_le_japBracket (u : ℝ) : 1 ≤ japBracket u := by
   rw [japBracket_def]; exact Real.one_le_sqrt.mpr (by linarith [sq_nonneg u])
+
 theorem japBracket_pos (u : ℝ) : 0 < japBracket u :=
   lt_of_lt_of_le zero_lt_one (one_le_japBracket u)
+
 theorem japBracket_nonneg (u : ℝ) : 0 ≤ japBracket u := (japBracket_pos u).le
+
 theorem abs_le_japBracket (u : ℝ) : |u| ≤ japBracket u := by
   rw [japBracket_def]; exact Real.abs_le_sqrt (by linarith)
+
 theorem le_japBracket (u : ℝ) : u ≤ japBracket u := (le_abs_self u).trans (abs_le_japBracket u)
+
 theorem japBracket_mono_of_nonneg {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
     japBracket u ≤ japBracket v := by
   rw [japBracket_def, japBracket_def]
@@ -597,10 +633,13 @@ subtype infimum `⨅ z : Γ, cyl3Dist y z` (`= sInf (cyl3Dist y '' Γ)`). -/
 def cyl3SetDist (Γ : Set Cyl3) (y : Cyl3) : ℝ := ⨅ z : Γ, cyl3Dist y z
 
 theorem cyl3SetDist_def (Γ : Set Cyl3) (y : Cyl3) : cyl3SetDist Γ y = ⨅ z : Γ, cyl3Dist y z := rfl
+
 theorem cyl3SetDist_eq_sInf_image (Γ : Set Cyl3) (y : Cyl3) :
     cyl3SetDist Γ y = sInf (cyl3Dist y '' Γ) := sInf_image'.symm
+
 theorem cyl3SetDist_nonneg (Γ : Set Cyl3) (y : Cyl3) : 0 ≤ cyl3SetDist Γ y :=
   Real.iInf_nonneg fun _ ↦ cyl3Dist_nonneg _ _
+
 @[simp] theorem cyl3SetDist_singleton (z y : Cyl3) : cyl3SetDist {z} y = cyl3Dist y z := by
   rw [cyl3SetDist_eq_sInf_image, image_singleton, csInf_singleton]
 
@@ -608,9 +647,11 @@ theorem cyl3SetDist_le_of_mem {Γ : Set Cyl3} {y z : Cyl3} (hz : z ∈ Γ) :
     cyl3SetDist Γ y ≤ cyl3Dist y z := by
   rw [cyl3SetDist_eq_sInf_image]
   exact csInf_le ⟨0, forall_mem_image.mpr fun _ _ ↦ cyl3Dist_nonneg _ _⟩ (mem_image_of_mem _ hz)
+
 @[simp] theorem cyl3SetDist_eq_zero_of_mem {Γ : Set Cyl3} {y : Cyl3} (hy : y ∈ Γ) :
     cyl3SetDist Γ y = 0 :=
   le_antisymm (by simpa using cyl3SetDist_le_of_mem (y := y) hy) (cyl3SetDist_nonneg Γ y)
+
 theorem le_cyl3SetDist_iff {Γ : Set Cyl3} (hΓ : Γ.Nonempty) {y : Cyl3} {c : ℝ} :
     c ≤ cyl3SetDist Γ y ↔ ∀ z ∈ Γ, c ≤ cyl3Dist y z := by
   refine ⟨fun hc z hz ↦ hc.trans (cyl3SetDist_le_of_mem hz), fun h ↦ ?_⟩
@@ -659,6 +700,7 @@ theorem cyl3MorreyNorm_def {F : Type*} [TopologicalSpace F] [ENorm F] (p q : ℝ
     cyl3MorreyNorm p q f = ⨆ (y : Cyl3) (l : ℝ) (_ : 0 < l),
       cyl3Measure (cyl3Ball y l) ^ (1 / p - 1 / q) *
         eLpNorm f (ENNReal.ofReal q) (cyl3Measure.restrict (cyl3Ball y l)) := rfl
+
 theorem cyl3MeasureMorreyNorm_def (p : ℝ) (μ : Measure Cyl3) :
     cyl3MeasureMorreyNorm p μ = ⨆ (y : Cyl3) (l : ℝ) (_ : 0 < l),
       cyl3Measure (cyl3Ball y l) ^ (1 / p - 1) * μ (cyl3Ball y l) := rfl
@@ -672,11 +714,14 @@ def MemCyl3MeasureMorrey (p : ℝ) (μ : Measure Cyl3) : Prop := cyl3MeasureMorr
 
 theorem memCyl3Morrey_def {F : Type*} [NormedAddCommGroup F] (p q : ℝ) (f : Cyl3 → F) :
     MemCyl3Morrey p q f = (AEStronglyMeasurable f cyl3Measure ∧ cyl3MorreyNorm p q f < ∞) := rfl
+
 theorem memCyl3MeasureMorrey_def (p : ℝ) (μ : Measure Cyl3) :
     MemCyl3MeasureMorrey p μ = (cyl3MeasureMorreyNorm p μ < ∞) := rfl
+
 @[simp, grind =] theorem memCyl3Morrey_iff {F : Type*} [NormedAddCommGroup F] {p q : ℝ}
     {f : Cyl3 → F} :
     MemCyl3Morrey p q f ↔ AEStronglyMeasurable f cyl3Measure ∧ cyl3MorreyNorm p q f < ∞ := Iff.rfl
+
 @[simp, grind =] theorem memCyl3MeasureMorrey_iff {p : ℝ} {μ : Measure Cyl3} :
     MemCyl3MeasureMorrey p μ ↔ cyl3MeasureMorreyNorm p μ < ∞ := Iff.rfl
 
@@ -685,15 +730,18 @@ theorem le_cyl3MorreyNorm {F : Type*} [TopologicalSpace F] [ENorm F] {p q l : �
     cyl3Measure (cyl3Ball y l) ^ (1 / p - 1 / q) *
         eLpNorm f (ENNReal.ofReal q) (cyl3Measure.restrict (cyl3Ball y l)) ≤
       cyl3MorreyNorm p q f := le_iSup₂_of_le y l (le_iSup_of_le hl le_rfl)
+
 theorem cyl3MorreyNorm_le_iff {F : Type*} [TopologicalSpace F] [ENorm F] {p q : ℝ} {f : Cyl3 → F}
     {C : ℝ≥0∞} :
     cyl3MorreyNorm p q f ≤ C ↔ ∀ (y : Cyl3) (l : ℝ), 0 < l →
       cyl3Measure (cyl3Ball y l) ^ (1 / p - 1 / q) *
         eLpNorm f (ENNReal.ofReal q) (cyl3Measure.restrict (cyl3Ball y l)) ≤ C := by
   simp only [cyl3MorreyNorm_def, iSup_le_iff]
+
 theorem le_cyl3MeasureMorreyNorm {p l : ℝ} (y : Cyl3) (hl : 0 < l) (μ : Measure Cyl3) :
     cyl3Measure (cyl3Ball y l) ^ (1 / p - 1) * μ (cyl3Ball y l) ≤ cyl3MeasureMorreyNorm p μ :=
   le_iSup₂_of_le y l (le_iSup_of_le hl le_rfl)
+
 theorem cyl3MeasureMorreyNorm_le_iff {p : ℝ} {μ : Measure Cyl3} {C : ℝ≥0∞} :
     cyl3MeasureMorreyNorm p μ ≤ C ↔ ∀ (y : Cyl3) (l : ℝ), 0 < l →
       cyl3Measure (cyl3Ball y l) ^ (1 / p - 1) * μ (cyl3Ball y l) ≤ C := by
@@ -701,10 +749,13 @@ theorem cyl3MeasureMorreyNorm_le_iff {p : ℝ} {μ : Measure Cyl3} {C : ℝ≥0�
 
 @[simp] theorem cyl3MorreyNorm_zero {F : Type*} [TopologicalSpace F] [ESeminormedAddMonoid F]
     (p q : ℝ) : cyl3MorreyNorm p q (0 : Cyl3 → F) = 0 := by simp [cyl3MorreyNorm_def]
+
 @[simp] theorem cyl3MeasureMorreyNorm_zero (p : ℝ) :
     cyl3MeasureMorreyNorm p (0 : Measure Cyl3) = 0 := by simp [cyl3MeasureMorreyNorm_def]
+
 theorem memCyl3Morrey_zero {F : Type*} [NormedAddCommGroup F] (p q : ℝ) :
     MemCyl3Morrey p q (0 : Cyl3 → F) := ⟨aestronglyMeasurable_zero, by simp⟩
+
 theorem memCyl3MeasureMorrey_zero (p : ℝ) : MemCyl3MeasureMorrey p 0 := by simp
 
 theorem cyl3MorreyNorm_congr_ae {F : Type*} [TopologicalSpace F] [ENorm F] {p q : ℝ}
@@ -713,8 +764,10 @@ theorem cyl3MorreyNorm_congr_ae {F : Type*} [TopologicalSpace F] [ENorm F] {p q 
   simp only [cyl3MorreyNorm_def]
   exact iSup_congr fun y ↦ iSup_congr fun l ↦ iSup_congr fun _ ↦
     congrArg _ (eLpNorm_congr_ae (ae_restrict_of_ae h))
+
 @[simp] theorem cyl3MorreyNorm_neg {F : Type*} [NormedAddCommGroup F] (p q : ℝ) (f : Cyl3 → F) :
     cyl3MorreyNorm p q (-f) = cyl3MorreyNorm p q f := by simp [cyl3MorreyNorm_def]
+
 @[simp] theorem cyl3MorreyNorm_const_smul {𝕜 F : Type*} [NormedField 𝕜] [NormedAddCommGroup F]
     [NormedSpace 𝕜 F] (p q : ℝ) (c : 𝕜) (f : Cyl3 → F) :
     cyl3MorreyNorm p q (c • f) = ‖c‖ₑ * cyl3MorreyNorm p q f := by
@@ -722,17 +775,20 @@ theorem cyl3MorreyNorm_congr_ae {F : Type*} [TopologicalSpace F] [ENorm F] {p q 
   refine iSup_congr fun y ↦ ?_; rw [ENNReal.mul_iSup]
   refine iSup_congr fun l ↦ ?_; rw [ENNReal.mul_iSup]
   exact iSup_congr fun _ ↦ by rw [eLpNorm_const_smul, mul_left_comm]
+
 theorem MemCyl3Morrey.const_smul {𝕜 F : Type*} [NormedField 𝕜] [NormedAddCommGroup F]
     [NormedSpace 𝕜 F] {p q : ℝ} {f : Cyl3 → F} (hf : MemCyl3Morrey p q f) (c : 𝕜) :
     MemCyl3Morrey p q (c • f) :=
   ⟨hf.1.const_smul c,
     (cyl3MorreyNorm_const_smul p q c f).trans_lt (ENNReal.mul_lt_top eNorm_lt_top hf.2)⟩
+
 theorem cyl3MorreyNorm_add_le {F : Type*} [NormedAddCommGroup F] {p q : ℝ} (hq : 1 ≤ q)
     (f g : Cyl3 → F) :
     cyl3MorreyNorm p q (f + g) ≤ cyl3MorreyNorm p q f + cyl3MorreyNorm p q g :=
   cyl3MorreyNorm_le_iff.mpr fun y _ hl ↦
     (mul_le_mul_right (eLpNorm_add_le (ENNReal.one_le_ofReal.mpr hq)) _).trans
       ((mul_add _ _ _).trans_le (add_le_add (le_cyl3MorreyNorm y hl f) (le_cyl3MorreyNorm y hl g)))
+
 theorem MemCyl3Morrey.add {F : Type*} [NormedAddCommGroup F] {p q : ℝ} (hq : 1 ≤ q)
     {f g : Cyl3 → F} (hf : MemCyl3Morrey p q f) (hg : MemCyl3Morrey p q g) :
     MemCyl3Morrey p q (f + g) :=
@@ -769,6 +825,7 @@ theorem cyl3MorreyNorm_mul_le {𝕜 : Type*} [NormedRing 𝕜] {p p₁ p₂ q q�
     (f g : Cyl3 → 𝕜) :
     cyl3MorreyNorm p q (f * g) ≤ cyl3MorreyNorm p₁ q₁ f * cyl3MorreyNorm p₂ q₂ g :=
   cyl3MorreyNorm_smul_le hq₁ hq₂ hp hq f g
+
 theorem MemCyl3Morrey.smul {𝕜 F : Type*} [NormedRing 𝕜] [NormedAddCommGroup F]
     [MulActionWithZero 𝕜 F] [IsBoundedSMul 𝕜 F] {p p₁ p₂ q q₁ q₂ : ℝ} (hq₁ : 0 < q₁)
     (hq₂ : 0 < q₂) (hp : 1 / p = 1 / p₁ + 1 / p₂) (hq : 1 / q = 1 / q₁ + 1 / q₂)
@@ -776,6 +833,7 @@ theorem MemCyl3Morrey.smul {𝕜 F : Type*} [NormedRing 𝕜] [NormedAddCommGrou
     MemCyl3Morrey p q (φ • f) :=
   ⟨hφ.1.smul hf.1,
     (cyl3MorreyNorm_smul_le hq₁ hq₂ hp hq φ f).trans_lt (ENNReal.mul_lt_top hφ.2 hf.2)⟩
+
 theorem MemCyl3Morrey.mul {𝕜 : Type*} [NormedRing 𝕜] {p p₁ p₂ q q₁ q₂ : ℝ} (hq₁ : 0 < q₁)
     (hq₂ : 0 < q₂) (hp : 1 / p = 1 / p₁ + 1 / p₂) (hq : 1 / q = 1 / q₁ + 1 / q₂)
     {f g : Cyl3 → 𝕜} (hf : MemCyl3Morrey p₁ q₁ f) (hg : MemCyl3Morrey p₂ q₂ g) :

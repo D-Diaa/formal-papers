@@ -51,16 +51,21 @@ private lemma isOpen_slabSet (T : ℝ) :
     (isOpen_lt (WithLp.sndL 2 ℝ E ℝ).continuous continuous_const)
 
 private def stdTimeCutoff (τ : ℝ) : ℝ := Real.smoothTransition ((τ + 1) * (4 / 3))
+
 private def scaledTimeCutoff (t₀ ρ s : ℝ) : ℝ := stdTimeCutoff ((s - t₀) / ρ ^ 2)
+
 private def stdSpatialBump : ContDiffBump (0 : E) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+
 private def scaledSpatialCutoff (x₀ : E) (ρ : ℝ) (y : E) : ℝ :=
   (stdSpatialBump (E := E)) (ρ⁻¹ • (y - x₀))
 
 private lemma contDiff_stdTimeCutoff {k : ℕ∞} : ContDiff ℝ k stdTimeCutoff :=
   Real.smoothTransition.contDiff.comp ((contDiff_id.add contDiff_const).mul contDiff_const)
+
 private lemma contDiff_scaledTimeCutoff (t₀ ρ : ℝ) {k : ℕ∞} :
     ContDiff ℝ k (scaledTimeCutoff t₀ ρ) :=
   contDiff_stdTimeCutoff.comp ((contDiff_id.sub contDiff_const).div_const (ρ ^ 2))
+
 private lemma contDiff_scaledSpatialCutoff (x₀ : E) (ρ : ℝ) {k : ℕ∞} :
     ContDiff ℝ k (scaledSpatialCutoff x₀ ρ) :=
   (stdSpatialBump (E := E)).contDiff.comp ((contDiff_id.sub contDiff_const).const_smul ρ⁻¹)

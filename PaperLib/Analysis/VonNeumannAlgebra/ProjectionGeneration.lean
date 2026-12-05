@@ -77,6 +77,7 @@ section SpectralGeneration
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 private def posPartFun (r : ℝ) : ℝ → ℝ := fun t ↦ max (t - r) 0
+
 private def negPartFun (r : ℝ) : ℝ → ℝ := fun t ↦ max (r - t) 0
 
 private lemma continuous_posPartFun (r : ℝ) : Continuous (posPartFun r) :=
@@ -86,6 +87,7 @@ private lemma continuous_negPartFun (r : ℝ) : Continuous (negPartFun r) :=
   (continuous_const.sub continuous_id).max continuous_const
 
 private lemma posPartFun_nonneg (r t : ℝ) : 0 ≤ posPartFun r t := le_max_right _ _
+
 private lemma negPartFun_nonneg (r t : ℝ) : 0 ≤ negPartFun r t := le_max_right _ _
 
 private lemma posPartFun_sub_negPartFun (r t : ℝ) : posPartFun r t - negPartFun r t = t - r := by

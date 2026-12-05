@@ -68,26 +68,32 @@ theorem weightedL1VecNorm_def [Norm E] (u : ι → ℝ) (x : ι → E) :
 /-- When `u = 1`, `weightedL1VecNorm 1 x` reduces to the unweighted `ℓ¹` sum `∑ i, ‖x i‖`. -/
 theorem weightedL1VecNorm_one_eq_sum [Norm E] (x : ι → E) :
     weightedL1VecNorm (1 : ι → ℝ) x = ∑ i, ‖x i‖ := by simp [weightedL1VecNorm_def]
+
 @[simp, grind =] theorem weightedL1VecNorm_zero [SeminormedAddCommGroup E] (u : ι → ℝ) :
     weightedL1VecNorm u (0 : ι → E) = 0 := by simp [weightedL1VecNorm_def]
+
 @[simp, grind =] theorem weightedL1VecNorm_neg [SeminormedAddCommGroup E] (u : ι → ℝ)
     (x : ι → E) : weightedL1VecNorm u (-x) = weightedL1VecNorm u x := by
   simp [weightedL1VecNorm_def]
+
 @[simp, grind =] theorem weightedL1VecNorm_single [DecidableEq ι] [SeminormedAddCommGroup E]
     (u : ι → ℝ) (j : ι) (a : E) : weightedL1VecNorm u (Pi.single j a) = u j * ‖a‖ := by
   rw [weightedL1VecNorm_def, Finset.sum_eq_single j]
   · simp
   · intro i _ hij; simp [Pi.single_eq_of_ne hij]
   · intro hj; exact absurd (Finset.mem_univ j) hj
+
 @[simp, grind =] theorem weightedL1VecNorm_smul [SeminormedAddCommGroup E] [SeminormedRing R]
     [Module R E] [NormSMulClass R E] (u : ι → ℝ) (c : R) (x : ι → E) :
     weightedL1VecNorm u (c • x) = ‖c‖ * weightedL1VecNorm u x := by
   simp only [weightedL1VecNorm_def, Pi.smul_apply, norm_smul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 /-- Nonnegativity of `weightedL1VecNorm` for nonnegative weights `u ≥ 0`. -/
 theorem weightedL1VecNorm_nonneg [SeminormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i)
     (x : ι → E) : 0 ≤ weightedL1VecNorm u x :=
   Finset.sum_nonneg fun i _ ↦ mul_nonneg (hu i) (norm_nonneg (x i))
+
 /-- Triangle inequality for `weightedL1VecNorm` when `u ≥ 0`. -/
 theorem weightedL1VecNorm_add_le [SeminormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i)
     (x y : ι → E) :
@@ -97,6 +103,7 @@ theorem weightedL1VecNorm_add_le [SeminormedAddCommGroup E] {u : ι → ℝ} (hu
   calc u i * ‖(x + y) i‖ ≤ u i * (‖x i‖ + ‖y i‖) :=
         mul_le_mul_of_nonneg_left (norm_add_le (x i) (y i)) (hu i)
     _ = u i * ‖x i‖ + u i * ‖y i‖ := mul_add _ _ _
+
 /-- Definiteness of `weightedL1VecNorm` on a normed abelian group for strictly positive weights. -/
 theorem weightedL1VecNorm_eq_zero_iff [NormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     {x : ι → E} : weightedL1VecNorm u x = 0 ↔ x = 0 := by
@@ -104,11 +111,13 @@ theorem weightedL1VecNorm_eq_zero_iff [NormedAddCommGroup E] {u : ι → ℝ} (h
   rw [weightedL1VecNorm_def, Finset.sum_eq_zero_iff_of_nonneg
     (fun j _ ↦ mul_nonneg (hu j).le (norm_nonneg (x j)))] at h
   exact norm_eq_zero.mp ((mul_eq_zero.mp (h i (Finset.mem_univ i))).resolve_left (hu i).ne')
+
 /-- Positivity characterization of `weightedL1VecNorm` on a normed abelian group for `u > 0`. -/
 theorem weightedL1VecNorm_pos_iff [NormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 < u i)
     {x : ι → E} : 0 < weightedL1VecNorm u x ↔ x ≠ 0 := by
   rw [lt_iff_le_and_ne, and_iff_right (weightedL1VecNorm_nonneg (fun i ↦ (hu i).le) x),
     ne_comm, not_iff_not, weightedL1VecNorm_eq_zero_iff hu]
+
 /-- Diagonal-inverse weight transformation: `‖D† x‖_{1, u} = ‖x‖_{1, w}` where `w i = u i / ‖d i‖`.
 -/
 theorem weightedL1VecNorm_inv_diagonal_mulVec [DecidableEq ι] [NormedDivisionRing K]
@@ -133,19 +142,23 @@ noncomputable def weightedL1ColSum [Norm E] (u : ι → ℝ) (A : Matrix ι ι E
 /-- Definitional expansion of `Matrix.weightedL1ColSum`. -/
 theorem weightedL1ColSum_def [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) (j : ι) :
     weightedL1ColSum u A j = (u j)⁻¹ * ∑ i, u i * ‖A i j‖ := rfl
+
 /-- When `u = 1`, `weightedL1ColSum 1 A j` agrees with `A.colL1Norm j`. -/
 theorem weightedL1ColSum_one_eq_colL1Norm [Norm E] (A : Matrix ι ι E) (j : ι) :
     weightedL1ColSum (1 : ι → ℝ) A j = colL1Norm A j := by
   simp [weightedL1ColSum_def, colL1Norm_def]
+
 /-- Scaling relation `u j * weightedL1ColSum u A j = ∑ i, u i * ‖A i j‖` whenever `u j ≠ 0`. -/
 theorem mul_weightedL1ColSum_eq [Norm E] {u : ι → ℝ} {j : ι} (hu : u j ≠ 0)
     (A : Matrix ι ι E) : u j * weightedL1ColSum u A j = ∑ i, u i * ‖A i j‖ := by
   rw [weightedL1ColSum_def, mul_inv_cancel_left₀ hu]
+
 /-- Entrywise row-vector identity `(u ᵥ* A.entrywiseAbs) j = u j * weightedL1ColSum u A j`
 whenever `u j ≠ 0`. -/
 theorem vecMul_entrywiseAbs_eq_mul_weightedL1ColSum [Norm E] {u : ι → ℝ} {j : ι} (hu : u j ≠ 0)
     (A : Matrix ι ι E) : (u ᵥ* A.entrywiseAbs) j = u j * weightedL1ColSum u A j := by
   rw [mul_weightedL1ColSum_eq hu]; simp [vecMul, dotProduct, entrywiseAbs_apply]
+
 /-- Equivalence between `weightedL1ColSum u A j ≤ c` and `(u ᵥ* A.entrywiseAbs) j ≤ c * u j`
 when `0 < u j`. -/
 theorem weightedL1ColSum_le_iff_vecMul_le [Norm E] {u : ι → ℝ} {j : ι} (hu : 0 < u j)
@@ -153,6 +166,7 @@ theorem weightedL1ColSum_le_iff_vecMul_le [Norm E] {u : ι → ℝ} {j : ι} (hu
     weightedL1ColSum u A j ≤ c ↔ (u ᵥ* A.entrywiseAbs) j ≤ c * u j := by
   rw [weightedL1ColSum_def, ← div_eq_inv_mul, div_le_iff₀ hu]
   simp [vecMul, dotProduct, entrywiseAbs_apply]
+
 /-- Equivalence between `weightedL1ColSum u A j < c` and `(u ᵥ* A.entrywiseAbs) j < c * u j`
 when `0 < u j`. -/
 theorem weightedL1ColSum_lt_iff_vecMul_lt [Norm E] {u : ι → ℝ} {j : ι} (hu : 0 < u j)
@@ -160,6 +174,7 @@ theorem weightedL1ColSum_lt_iff_vecMul_lt [Norm E] {u : ι → ℝ} {j : ι} (hu
     weightedL1ColSum u A j < c ↔ (u ᵥ* A.entrywiseAbs) j < c * u j := by
   rw [weightedL1ColSum_def, ← div_eq_inv_mul, div_lt_iff₀ hu]
   simp [vecMul, dotProduct, entrywiseAbs_apply]
+
 /-- Nonnegativity of `weightedL1ColSum` for nonnegative weights `u ≥ 0`. -/
 theorem weightedL1ColSum_nonneg [SeminormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i)
     (A : Matrix ι ι E) (j : ι) : 0 ≤ weightedL1ColSum u A j :=
@@ -168,9 +183,11 @@ theorem weightedL1ColSum_nonneg [SeminormedAddCommGroup E] {u : ι → ℝ} (hu 
 
 @[simp, grind =] theorem weightedL1ColSum_zero [SeminormedAddCommGroup E] (u : ι → ℝ) (j : ι) :
     weightedL1ColSum u (0 : Matrix ι ι E) j = 0 := by simp [weightedL1ColSum_def]
+
 @[simp, grind =] theorem weightedL1ColSum_neg [SeminormedAddCommGroup E] (u : ι → ℝ)
     (A : Matrix ι ι E) (j : ι) : weightedL1ColSum u (-A) j = weightedL1ColSum u A j := by
   simp [weightedL1ColSum_def]
+
 @[simp, grind =] theorem weightedL1ColSum_smul [SeminormedAddCommGroup E] [SeminormedRing R]
     [Module R E] [NormSMulClass R E] (u : ι → ℝ) (c : R) (A : Matrix ι ι E) (j : ι) :
     weightedL1ColSum u (c • A) j = ‖c‖ * weightedL1ColSum u A j := by
@@ -178,6 +195,7 @@ theorem weightedL1ColSum_nonneg [SeminormedAddCommGroup E] {u : ι → ℝ} (hu 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   change (u j)⁻¹ * (u i * ‖c • A i j‖) = ‖c‖ * ((u j)⁻¹ * (u i * ‖A i j‖))
   rw [norm_smul]; ring
+
 /-- Subadditivity of `weightedL1ColSum` for nonnegative weights `u ≥ 0`. -/
 theorem weightedL1ColSum_add_le [SeminormedAddCommGroup E] {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i)
     (A B : Matrix ι ι E) (j : ι) :
@@ -188,23 +206,30 @@ theorem weightedL1ColSum_add_le [SeminormedAddCommGroup E] {u : ι → ℝ} (hu 
   calc u i * ‖(A + B) i j‖ ≤ u i * (‖A i j‖ + ‖B i j‖) :=
         mul_le_mul_of_nonneg_left (norm_add_le (A i j) (B i j)) (hu i)
     _ = u i * ‖A i j‖ + u i * ‖B i j‖ := mul_add _ _ _
+
 /-- The `u`-weighted `ℓ¹` induced operator norm `sup_{j : ι} (weightedL1ColSum u A j)₊` of `A`
 (evaluating to `0` when `ι` is empty). -/
 @[expose]
 noncomputable def weightedL1OpNorm [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) : ℝ :=
   ↑(Finset.univ.sup fun j ↦ Real.toNNReal (weightedL1ColSum u A j))
+
 /-- Definitional expansion of `Matrix.weightedL1OpNorm`. -/
 theorem weightedL1OpNorm_def [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) :
     weightedL1OpNorm u A = ↑(Finset.univ.sup fun j ↦ Real.toNNReal (weightedL1ColSum u A j)) := rfl
+
 @[simp] theorem weightedL1OpNorm_nonneg [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) :
     0 ≤ weightedL1OpNorm u A := NNReal.coe_nonneg _
+
 @[simp] theorem weightedL1OpNorm_of_isEmpty [IsEmpty ι] [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) :
     weightedL1OpNorm u A = 0 := by simp [weightedL1OpNorm_def]
+
 @[simp, grind =] theorem weightedL1OpNorm_zero [SeminormedAddCommGroup E] (u : ι → ℝ) :
     weightedL1OpNorm u (0 : Matrix ι ι E) = 0 := by simp [weightedL1OpNorm_def]
+
 @[simp, grind =] theorem weightedL1OpNorm_neg [SeminormedAddCommGroup E] (u : ι → ℝ)
     (A : Matrix ι ι E) : weightedL1OpNorm u (-A) = weightedL1OpNorm u A := by
   simp [weightedL1OpNorm_def]
+
 /-- Every weighted column sum is bounded above by `weightedL1OpNorm u A`. -/
 theorem weightedL1ColSum_le_weightedL1OpNorm [Norm E] (u : ι → ℝ) (A : Matrix ι ι E) (j : ι) :
     weightedL1ColSum u A j ≤ weightedL1OpNorm u A :=
@@ -758,6 +783,7 @@ theorem IsHMatrix.exists_pos_weightedL1OpNorm_jacobiIter_lt_one [NormedDivisionR
   have hpos : ∀ j, 0 < (u ᵥ* A.comparisonMatrix) j := fun j ↦ by rw [hu_eq]; exact zero_lt_one
   exact ⟨u, v, hu_pos, hv_pos, hA.weightedL1OpNorm_rightJacobiIter_lt_one_of_vecMul_pos hu_pos hpos,
     hA.weightedL1OpNorm_jacobiIter_lt_one_of_vecMul_pos hu_pos hpos⟩
+
 /-- Exact relaxed-Jacobi weighted `ℓ¹` column sum formula for any positive weight `v > 0`. -/
 theorem weightedL1ColSum_relaxedJacobi_eq [NormedDivisionRing K] (A : Matrix ι ι K) (ω : K)
     {v : ι → ℝ} (hv : ∀ i, 0 < v i) (j : ι) :
@@ -793,6 +819,7 @@ theorem weightedL1OpNorm_relaxedJacobi_eq [Nonempty ι] [NormedDivisionRing K] (
   · obtain ⟨j₀, hop⟩ := exists_max_weightedL1ColSum hv A.jacobiIter
     rw [hop, ← weightedL1ColSum_relaxedJacobi_eq A ω hv j₀]
     exact weightedL1ColSum_le_weightedL1OpNorm v Hω j₀
+
 /-- **Positive `Fin 2` separation witness**: `M = [[0, 4], [1/16, 0]]` has unweighted maximum
 column `ℓ¹` norm `4 > 1`, whereas `M.entrywiseAbs` is irreducible with Perron root `1 / 2`, and
 the left Perron weight `u = ![1, 8]` gives `weightedL1ColSum u M j = 1 / 2` and

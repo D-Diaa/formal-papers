@@ -81,27 +81,33 @@ variable {V W : Type*}
 def neighborSum (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*} [AddCommMonoid M]
     (f : V → M) (v : V) : M :=
   ∑ w ∈ G.neighborFinset v, f w
+
 lemma neighborSum_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (f : V → M) (v : V) :
     G.neighborSum f v = ∑ w ∈ G.neighborFinset v, f w := rfl
+
 /-- `SimpleGraph.neighborSum` is independent of the `DecidableRel G.Adj` instance. -/
 theorem neighborSum_congr_decidable (G : SimpleGraph V) [Fintype V] {M : Type*} [AddCommMonoid M]
     (f : V → M) (v : V) (d₁ d₂ : DecidableRel G.Adj) :
     @neighborSum V G _ d₁ M _ f v = @neighborSum V G _ d₂ M _ f v := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 @[simp] lemma neighborSum_bot [Fintype V] [DecidableRel (⊥ : SimpleGraph V).Adj] {M : Type*}
     [AddCommMonoid M] (f : V → M) (v : V) :
     (⊥ : SimpleGraph V).neighborSum f v = 0 := by
   simp [neighborSum_def]
+
 @[simp] lemma neighborSum_zero (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (v : V) :
     G.neighborSum (0 : V → M) v = 0 := by
   simp [neighborSum_def]
+
 /-- `SimpleGraph.neighborSum` is additive in the vertex labeling. -/
 theorem neighborSum_add (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (f g : V → M) (v : V) :
     G.neighborSum (f + g) v = G.neighborSum f v + G.neighborSum g v := by
   simp [neighborSum_def, Finset.sum_add_distrib]
+
 /-- The neighborhood sum of a constant vertex labeling `c` at `v` equals `G.degree v • c`. -/
 theorem neighborSum_const (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (c : M) (v : V) :
@@ -144,14 +150,17 @@ adjacent vertices in `G` has distinct neighborhood sums. -/
 def IsProperNeighborSum (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (f : V → M) : Prop :=
   ∀ ⦃u v : V⦄, G.Adj u v → G.neighborSum f u ≠ G.neighborSum f v
+
 lemma isProperNeighborSum_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] {M : Type*}
     [AddCommMonoid M] (f : V → M) :
     G.IsProperNeighborSum f =
       (∀ ⦃u v : V⦄, G.Adj u v → G.neighborSum f u ≠ G.neighborSum f v) := rfl
+
 @[simp, grind =] lemma isProperNeighborSum_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {M : Type*} [AddCommMonoid M] {f : V → M} :
     G.IsProperNeighborSum f ↔
       ∀ ⦃u v : V⦄, G.Adj u v → G.neighborSum f u ≠ G.neighborSum f v := Iff.rfl
+
 /-- `SimpleGraph.IsProperNeighborSum` is independent of the `DecidableRel G.Adj` instance. -/
 theorem isProperNeighborSum_congr_decidable (G : SimpleGraph V) [Fintype V] {M : Type*}
     [AddCommMonoid M] (f : V → M) (d₁ d₂ : DecidableRel G.Adj) :
@@ -192,26 +201,34 @@ theorem isProperNeighborSum_top_iff_injective [Fintype V]
 of `G`. -/
 def IsAdditiveColoring (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (f : V → ℕ) : Prop :=
   (∀ v, 1 ≤ f v) ∧ G.IsProperNeighborSum f
+
 lemma isAdditiveColoring_def (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (f : V → ℕ) :
     G.IsAdditiveColoring f = ((∀ v, 1 ≤ f v) ∧ G.IsProperNeighborSum f) := rfl
+
 @[simp, grind =] lemma isAdditiveColoring_iff {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {f : V → ℕ} :
     G.IsAdditiveColoring f ↔ (∀ v, 1 ≤ f v) ∧ G.IsProperNeighborSum f := Iff.rfl
+
 lemma IsAdditiveColoring.one_le {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {f : V → ℕ} (hf : G.IsAdditiveColoring f) (v : V) : 1 ≤ f v := hf.1 v
+
 lemma IsAdditiveColoring.pos {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {f : V → ℕ} (hf : G.IsAdditiveColoring f) (v : V) : 0 < f v := hf.1 v
+
 lemma IsAdditiveColoring.isProperNeighborSum {G : SimpleGraph V} [Fintype V]
     [DecidableRel G.Adj] {f : V → ℕ} (hf : G.IsAdditiveColoring f) :
     G.IsProperNeighborSum f := hf.2
+
 lemma IsAdditiveColoring.neighborSum_ne {G : SimpleGraph V} [Fintype V] [DecidableRel G.Adj]
     {f : V → ℕ} (hf : G.IsAdditiveColoring f) {u v : V} (huv : G.Adj u v) :
     G.neighborSum f u ≠ G.neighborSum f v := hf.2 huv
+
 /-- `SimpleGraph.IsAdditiveColoring` is independent of the `DecidableRel G.Adj` instance. -/
 theorem isAdditiveColoring_congr_decidable (G : SimpleGraph V) [Fintype V] (f : V → ℕ)
     (d₁ d₂ : DecidableRel G.Adj) :
     @IsAdditiveColoring V G _ d₁ f ↔ @IsAdditiveColoring V G _ d₂ f := by
   cases Subsingleton.elim d₁ d₂; rfl
+
 private lemma isAdditiveColoring_congr_inst (G : SimpleGraph V) (f : V → ℕ)
     (f₁ f₂ : Fintype V) (d₁ d₂ : DecidableRel G.Adj) :
     @IsAdditiveColoring V G f₁ d₁ f ↔ @IsAdditiveColoring V G f₂ d₂ f := by

@@ -68,12 +68,14 @@ variable {α : Type*} [LE α] {F : α → α → α}
 /-- A binary operation `F` on a psoset is **right-increasing** if `x ≤ y → F z x ≤ F z y`. -/
 @[expose] def IsRightIncreasing (F : α → α → α) : Prop :=
   ∀ ⦃x y : α⦄ (z : α), x ≤ y → F z x ≤ F z y
+
 lemma isRightIncreasing_iff :
     IsRightIncreasing F ↔ ∀ ⦃x y : α⦄ (z : α), x ≤ y → F z x ≤ F z y := Iff.rfl
 
 /-- A binary operation `F` on a psoset is **left-increasing** if `x ≤ y → F x z ≤ F y z`. -/
 @[expose] def IsLeftIncreasing (F : α → α → α) : Prop :=
   ∀ ⦃x y : α⦄ (z : α), x ≤ y → F x z ≤ F y z
+
 lemma isLeftIncreasing_iff :
     IsLeftIncreasing F ↔ ∀ ⦃x y : α⦄ (z : α), x ≤ y → F x z ≤ F y z := Iff.rfl
 
@@ -81,6 +83,7 @@ lemma isLeftIncreasing_iff :
 imply `F x z ≤ F y t`. -/
 @[expose] def IsIncreasing (F : α → α → α) : Prop :=
   ∀ ⦃x y z t : α⦄, x ≤ y → z ≤ t → F x z ≤ F y t
+
 lemma isIncreasing_iff :
     IsIncreasing F ↔ ∀ ⦃x y z t : α⦄, x ≤ y → z ≤ t → F x z ≤ F y t := Iff.rfl
 
@@ -134,6 +137,7 @@ variable {α : Type*} [LE α] [Min α] {F : α → α → α}
 
 /-- A binary operation `F` on a meet-semitrellis is **conjunctive** if `F x y ≤ x ⊓ y`. -/
 @[expose] def IsConjunctive (F : α → α → α) : Prop := ∀ x y : α, F x y ≤ x ⊓ y
+
 lemma isConjunctive_iff : IsConjunctive F ↔ ∀ x y : α, F x y ≤ x ⊓ y := Iff.rfl
 
 end
@@ -202,6 +206,7 @@ variable {α : Type*} [LE α] [Max α] {F : α → α → α}
 
 /-- A binary operation `F` on a join-semitrellis is **disjunctive** if `x ⊔ y ≤ F x y`. -/
 @[expose] def IsDisjunctive (F : α → α → α) : Prop := ∀ x y : α, x ⊔ y ≤ F x y
+
 lemma isDisjunctive_iff : IsDisjunctive F ↔ ∀ x y : α, x ⊔ y ≤ F x y := Iff.rfl
 
 end
@@ -331,18 +336,23 @@ theorem mono (T : TNorm α) {x y z t : α} (hxy : x ≤ y) (hzt : z ≤ t) : T x
 
 /-- Every t-norm is jointly increasing. -/
 theorem isIncreasing (T : TNorm α) : Psoset.IsIncreasing T := T.mono'
+
 /-- Every t-norm is right-increasing. -/
 theorem isRightIncreasing (T : TNorm α) : Psoset.IsRightIncreasing T :=
   T.isIncreasing.isRightIncreasing
+
 /-- Every t-norm is left-increasing. -/
 theorem isLeftIncreasing (T : TNorm α) : Psoset.IsLeftIncreasing T :=
   T.isIncreasing.isLeftIncreasing
+
 /-- Commutativity of a t-norm `T`. -/
 theorem comm (T : TNorm α) (x y : α) : T x y = T y x := T.comm' x y
+
 /-- Associativity of a t-norm `T`. -/
 theorem assoc (T : TNorm α) (x y z : α) : T x (T y z) = T (T x y) z := T.assoc' x y z
 
 @[simp] theorem map_top_right (T : TNorm α) (x : α) : T x ⊤ = x := T.map_top_right' x
+
 @[simp] theorem map_top_left (T : TNorm α) (x : α) : T ⊤ x = x :=
   (T.comm ⊤ x).trans (T.map_top_right x)
 
@@ -356,6 +366,7 @@ theorem le_right (T : TNorm α) (x y : α) : T x y ≤ y := by
 
 @[simp] theorem map_bot_right (T : TNorm α) (x : α) : T x ⊥ = ⊥ :=
   BoundedPsoset.le_bot_iff.mp (T.le_right x ⊥)
+
 @[simp] theorem map_bot_left (T : TNorm α) (x : α) : T ⊥ x = ⊥ :=
   BoundedPsoset.le_bot_iff.mp (T.le_left ⊥ x)
 
@@ -577,6 +588,7 @@ lemma modularTNormOp_def (x y : α) :
 
 @[simp] lemma modularTNormOp_of_sup_eq_top {x y : α} (h : x ⊔ y = ⊤) :
     modularTNormOp α x y = x ⊓ y := by classical simp [modularTNormOp, h]
+
 @[simp] lemma modularTNormOp_of_sup_ne_top {x y : α} (h : x ⊔ y ≠ ⊤) :
     modularTNormOp α x y = ⊥ := by classical simp [modularTNormOp, h]
 end
@@ -586,10 +598,13 @@ variable {α : Type*} [LE α] [LT α] [Min α] [Max α] [Trellis α] [Bot α] [T
 
 lemma modularTNormOp_top_right (x : α) : modularTNormOp α x ⊤ = x := by
   classical simp [modularTNormOp]
+
 lemma modularTNormOp_top_left (x : α) : modularTNormOp α ⊤ x = x := by
   classical simp [modularTNormOp]
+
 @[simp] lemma modularTNormOp_bot_right (x : α) : modularTNormOp α x ⊥ = ⊥ := by
   classical by_cases hx : x = ⊤ <;> simp [modularTNormOp, hx]
+
 @[simp] lemma modularTNormOp_bot_left (x : α) : modularTNormOp α ⊥ x = ⊥ := by
   classical by_cases hx : x = ⊤ <;> simp [modularTNormOp, hx]
 
@@ -606,6 +621,7 @@ omit [BoundedPsoset α] in
 /-- Commutativity of `modularTNormOp` on a bounded trellis. -/
 theorem modularTNormOp_comm (x y : α) : modularTNormOp α x y = modularTNormOp α y x :=
   PaperLib.Order.modularTNormOp_comm x y
+
 /-- Right neutrality of `⊤` for `modularTNormOp` on a bounded trellis. -/
 theorem modularTNormOp_top_right (x : α) : modularTNormOp α x ⊤ = x :=
   PaperLib.Order.modularTNormOp_top_right x
@@ -764,37 +780,47 @@ namespace SixModularTrellis
 /-- Natural-number index of a `SixModularTrellis` element. -/
 @[expose] def toNat : SixModularTrellis → Nat
   | .bot => 0 | .d => 1 | .a => 2 | .b => 3 | .c => 4 | .top => 5
+
 /-- Computable decidable equality on `SixModularTrellis`. -/
 instance instDecidableEq : DecidableEq SixModularTrellis :=
   fun x y ↦ decidable_of_iff (x.toNat = y.toNat) (by cases x <;> cases y <;> simp [toNat])
+
 /-- Boolean-valued order relation on `SixModularTrellis`. -/
 @[expose] def leBool : SixModularTrellis → SixModularTrellis → Bool
   | .bot, _ | _, .top | .d, .d | .d, .a | .d, .b | .d, .c => true
   | .a, .a | .a, .b | .b, .b | .b, .c | .c, .c => true
   | _, _ => false
+
 /-- Decidable `≤` relation on `SixModularTrellis`. -/
 instance instLE : LE SixModularTrellis := ⟨fun x y ↦ leBool x y = true⟩
+
 /-- Decidable `<` relation on `SixModularTrellis`. -/
 instance instLT : LT SixModularTrellis := ⟨fun x y ↦ x ≤ y ∧ x ≠ y⟩
+
 /-- `DecidableRel (· ≤ ·)` instance on `SixModularTrellis`. -/
 instance instDecidableLE : DecidableRel (α := SixModularTrellis) (· ≤ ·) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
+
 /-- Meet operation on `SixModularTrellis`. -/
 instance instMin : Min SixModularTrellis where
   min
     | .bot, _ | _, .bot => .bot | .top, y => y | x, .top => x
     | .d, _ | _, .d | .a, .c | .c, .a => .d
     | .a, .a | .a, .b | .b, .a => .a | .b, .b | .b, .c | .c, .b => .b | .c, .c => .c
+
 /-- Join operation on `SixModularTrellis`. -/
 instance instMax : Max SixModularTrellis where
   max
     | .top, _ | _, .top | .a, .c | .c, .a => .top | .bot, y => y | x, .bot => x
     | .d, .d => .d | .d, y => y | x, .d => x
     | .a, .a => .a | .a, .b | .b, .a | .b, .b => .b | .b, .c | .c, .b | .c, .c => .c
+
 /-- Bottom element of `SixModularTrellis`. -/
 instance instBot : Bot SixModularTrellis := ⟨.bot⟩
+
 /-- Top element of `SixModularTrellis`. -/
 instance instTop : Top SixModularTrellis := ⟨.top⟩
+
 /-- `Trellis` instance on `SixModularTrellis`. -/
 instance instTrellis : Trellis SixModularTrellis where
   le_refl x := by cases x <;> decide
@@ -806,10 +832,12 @@ instance instTrellis : Trellis SixModularTrellis where
   le_sup_left x y := by cases x <;> cases y <;> decide
   le_sup_right x y := by cases x <;> cases y <;> decide
   sup_le x y z hxz hyz := by cases x <;> cases y <;> cases z <;> simp_all [LE.le, leBool, max]
+
 /-- `BoundedPsoset` instance on `SixModularTrellis`. -/
 instance instBoundedPsoset : BoundedPsoset SixModularTrellis where
   bot_le x := by cases x <;> decide
   le_top x := by cases x <;> decide
+
 /-- `IsModularTrellis` instance on `SixModularTrellis`. -/
 instance instIsModularTrellis : IsModularTrellis SixModularTrellis where
   sup_inf_assoc_of_le {x y z} hxz := by

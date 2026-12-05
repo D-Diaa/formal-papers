@@ -118,10 +118,15 @@ apex `Sum.inr 3` to `none` and identifying boundary copies of `{P.a, P.b, P.c}`.
 @[expose] def proj (P : PinchedDisk K) : ι ⊕ Fin 4 → Option ι := pinchProj P.a P.b P.c
 
 theorem proj_def (P : PinchedDisk K) : P.proj = pinchProj P.a P.b P.c := rfl
+
 @[simp, grind =] theorem proj_inl (P : PinchedDisk K) (v : ι) : P.proj (Sum.inl v) = some v := rfl
+
 @[simp, grind =] theorem proj_inr_zero (P : PinchedDisk K) : P.proj (Sum.inr 0) = some P.a := rfl
+
 @[simp, grind =] theorem proj_inr_one (P : PinchedDisk K) : P.proj (Sum.inr 1) = some P.b := rfl
+
 @[simp, grind =] theorem proj_inr_two (P : PinchedDisk K) : P.proj (Sum.inr 2) = some P.c := rfl
+
 @[simp, grind =] theorem proj_inr_three (P : PinchedDisk K) : P.proj (Sum.inr 3) = none := rfl
 
 /-- Cyclic shift of the boundary $6$-cycle enumeration `P.v` by `s : Fin 6`. -/
@@ -130,14 +135,21 @@ theorem proj_def (P : PinchedDisk K) : P.proj = pinchProj P.a P.b P.c := rfl
 
 theorem shift_def (P : PinchedDisk K) (s : Fin 6) :
     P.shift s = { P with v := fun k ↦ P.v ⟨(s.1 + k.1) % 6, by omega⟩ } := rfl
+
 @[simp, grind =] theorem shift_a (P : PinchedDisk K) (s : Fin 6) : (P.shift s).a = P.a := rfl
+
 @[simp, grind =] theorem shift_b (P : PinchedDisk K) (s : Fin 6) : (P.shift s).b = P.b := rfl
+
 @[simp, grind =] theorem shift_c (P : PinchedDisk K) (s : Fin 6) : (P.shift s).c = P.c := rfl
+
 @[simp, grind =] theorem shift_S (P : PinchedDisk K) (s : Fin 6) : (P.shift s).S = P.S := rfl
+
 @[simp, grind =] theorem shift_lift (P : PinchedDisk K) (s : Fin 6) :
     (P.shift s).lift = P.lift := rfl
+
 @[simp, grind =] theorem shift_v (P : PinchedDisk K) (s k : Fin 6) :
     (P.shift s).v k = P.v ⟨(s.1 + k.1) % 6, by omega⟩ := rfl
+
 @[simp, grind =] theorem shift_proj (P : PinchedDisk K) (s : Fin 6) :
     (P.shift s).proj = P.proj := rfl
 
@@ -252,38 +264,49 @@ theorem isPinchedSphere_iff {P : PinchedDisk K} :
 
 theorem IsPinchedSphere.hnf {P : PinchedDisk K} (hP : P.IsPinchedSphere) :
     K.IsNonfacialTriangle P.a P.b P.c := hP.1
+
 theorem IsPinchedSphere.hS {P : PinchedDisk K} (hP : P.IsPinchedSphere) :
     P.S.IsClosedSurfaceTriangulation := hP.2.1
+
 theorem IsPinchedSphere.hS_chi {P : PinchedDisk K} (hP : P.IsPinchedSphere) :
     P.S.eulerChar = 2 := hP.2.2.1
+
 theorem IsPinchedSphere.proj_lift {P : PinchedDisk K} (hP : P.IsPinchedSphere)
     (t : {t : Finset ι // t ∈ K ∧ t.card = 3}) :
     (P.lift t).1.image P.proj = t.1.image some := hP.2.2.2.1 t
+
 theorem IsPinchedSphere.hlift_inl {P : PinchedDisk K} (hP : P.IsPinchedSphere)
     (t : {t : Finset ι // t ∈ K ∧ t.card = 3}) (w : ι) (hw : w ∈ t.1)
     (hwnot : w ∉ ({P.a, P.b, P.c} : Finset ι)) : Sum.inl w ∈ (P.lift t).1 :=
   hP.2.2.2.2.1 t w hw hwnot
+
 theorem IsPinchedSphere.hS_tri {P : PinchedDisk K} (hP : P.IsPinchedSphere)
     (s : {s : Finset (ι ⊕ Fin 4) // s ∈ P.S ∧ s.card = 3}) :
     Sum.inr 3 ∈ s.1 ∨ ∃ t, s = P.lift t := hP.2.2.2.2.2.1 s
+
 theorem IsPinchedSphere.hbdry_apex {P : PinchedDisk K} (hP : P.IsPinchedSphere) (u : ι ⊕ Fin 4)
     (hu : P.proj u ∈ ({some P.a, some P.b, some P.c} : Finset (Option ι))) :
     ∃ s : {s : Finset (ι ⊕ Fin 4) // s ∈ P.S ∧ s.card = 3}, Sum.inr 3 ∈ s.1 ∧ u ∈ s.1 :=
   hP.2.2.2.2.2.2.1 u hu
+
 theorem IsPinchedSphere.hapex_no_int {P : PinchedDisk K} (hP : P.IsPinchedSphere)
     (s : {s : Finset (ι ⊕ Fin 4) // s ∈ P.S ∧ s.card = 3}) (hs : Sum.inr 3 ∈ s.1)
     (w : ι) (hw : w ∉ ({P.a, P.b, P.c} : Finset ι)) : Sum.inl w ∉ s.1 :=
   hP.2.2.2.2.2.2.2.1 s hs w hw
+
 theorem IsPinchedSphere.hlift_inter {P : PinchedDisk K} (hP : P.IsPinchedSphere)
     (t₁ t₂ : {t : Finset ι // t ∈ K ∧ t.card = 3}) (hc : (t₁.1 ∩ t₂.1).card = 2)
     (hns : ¬ (t₁.1 ∩ t₂.1 ⊆ ({P.a, P.b, P.c} : Finset ι))) :
     ((P.lift t₁).1 ∩ (P.lift t₂).1).card = 2 ∧
       ((P.lift t₁).1 ∩ (P.lift t₂).1).image P.proj = (t₁.1 ∩ t₂.1).image some :=
   hP.2.2.2.2.2.2.2.2.1 t₁ t₂ hc hns
+
 theorem IsPinchedSphere.hv_inj {P : PinchedDisk K} (hP : P.IsPinchedSphere) :
     Function.Injective P.v := hP.2.2.2.2.2.2.2.2.2.1
+
 theorem IsPinchedSphere.hv_verts {P : PinchedDisk K} (hP : P.IsPinchedSphere) :
     (P.S.vertexLink (Sum.inr 3)).vertices = Set.range P.v := hP.2.2.2.2.2.2.2.2.2.2.1
+
 theorem IsPinchedSphere.hv_adj {P : PinchedDisk K} (hP : P.IsPinchedSphere) (i j : Fin 6) :
     (P.S.vertexLink (Sum.inr 3)).oneSkeleton.Adj (P.v i) (P.v j) ↔ cycAdj 6 i j :=
   hP.2.2.2.2.2.2.2.2.2.2.2 i j

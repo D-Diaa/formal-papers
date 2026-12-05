@@ -76,12 +76,16 @@ theorem TopCat.HasCohomDimLE.mono {X : TopCat.{u}} {n m : ℕ} (hnm : n ≤ m)
     (hX : X.HasCohomDimLE n) : X.HasCohomDimLE m := fun k hk ↦ hX k (lt_of_le_of_lt hnm hk)
 
 private abbrev ZModU : ModuleCat.{u} ℤ := ModuleCat.of ℤ (ULift.{u} ℤ)
+
 private abbrev cohObj (X : TopCat.{u}) (k : ℕ) := X.singularCohomology ZModU.{u} ℤ ZModU.{u} k
+
 private abbrev cohMap {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
     (f : C(X, Y)) (k : ℕ) :=
   TopCat.singularCohomologyMap (R := ZModU.{u}) (k := ℤ) (M := ZModU.{u}) (TopCat.ofHom f) k
+
 private abbrev mvFrom {Z : TopCat.{u}} (U V : Set Z) (k : ℕ) :=
   TopCat.singularCohomologyMayerVietorisFromBiprod ZModU.{u} ℤ ZModU.{u} U V k
+
 private abbrev mvTo {Z : TopCat.{u}} (U V : Set Z) (k : ℕ) :=
   TopCat.singularCohomologyMayerVietorisToBiprod ZModU.{u} ℤ ZModU.{u} U V k
 

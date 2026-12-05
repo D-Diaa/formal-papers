@@ -397,8 +397,11 @@ def tetVec : Fin 4 → (Fin 3 → ℝ)
   | 3 => ![-1, -1, 1]
 
 @[simp] theorem tetVec_zero : tetVec 0 = ![1, 1, 1] := (rfl)
+
 @[simp] theorem tetVec_one : tetVec 1 = ![1, -1, -1] := (rfl)
+
 @[simp] theorem tetVec_two : tetVec 2 = ![-1, 1, -1] := (rfl)
+
 @[simp] theorem tetVec_three : tetVec 3 = ![-1, -1, 1] := (rfl)
 
 private lemma tetVec_pair_ne {i j : Fin 4} (hij : i ≠ j) :

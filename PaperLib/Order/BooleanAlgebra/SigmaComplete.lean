@@ -132,32 +132,41 @@ $\sigma$-complete Boolean algebra `B`. -/
 noncomputable def cSup {ι : Type*} [Countable ι] (f : ι → B) : B :=
   Classical.choose
     (IsSigmaComplete.exists_isLUB_of_countable (Set.range f) (Set.countable_range f))
+
 /-- Definitional unfolding of `BooleanAlgebra.cSup`. -/
 theorem cSup_def {ι : Type*} [Countable ι] (f : ι → B) :
     cSup f = Classical.choose
       (IsSigmaComplete.exists_isLUB_of_countable (Set.range f) (Set.countable_range f)) := rfl
+
 /-- `cSup f` is the least upper bound of `Set.range f`. -/
 theorem isLUB_range_cSup {ι : Type*} [Countable ι] (f : ι → B) : IsLUB (Set.range f) (cSup f) :=
   Classical.choose_spec
     (IsSigmaComplete.exists_isLUB_of_countable (Set.range f) (Set.countable_range f))
+
 /-- Every member `f i` lies below `cSup f`. -/
 theorem le_cSup {ι : Type*} [Countable ι] (f : ι → B) (i : ι) : f i ≤ cSup f :=
   (isLUB_range_cSup f).1 (Set.mem_range_self i)
+
 /-- If `b` bounds every `f i` above, then `cSup f ≤ b`. -/
 theorem cSup_le {ι : Type*} [Countable ι] {f : ι → B} {b : B} (h : ∀ i, f i ≤ b) : cSup f ≤ b :=
   (isLUB_range_cSup f).2 (Set.forall_mem_range.mpr h)
+
 @[simp, grind =] theorem cSup_le_iff {ι : Type*} [Countable ι] {f : ι → B} {b : B} :
     cSup f ≤ b ↔ ∀ i, f i ≤ b := ⟨fun h i ↦ (le_cSup f i).trans h, cSup_le⟩
+
 /-- Uniqueness of `cSup`: any least upper bound of `Set.range f` equals `cSup f`. -/
 theorem IsLUB.cSup_eq {ι : Type*} [Countable ι] {f : ι → B} {a : B} (ha : IsLUB (Set.range f) a) :
     cSup f = a := (isLUB_range_cSup f).unique ha
+
 /-- Monotonicity of `cSup`. -/
 theorem cSup_mono {ι : Type*} [Countable ι] {f g : ι → B} (h : ∀ i, f i ≤ g i) :
     cSup f ≤ cSup g := cSup_le fun i ↦ (h i).trans (le_cSup g i)
+
 /-- `cSup` of a constant family over a nonempty countable index type equals that constant. -/
 @[simp] theorem cSup_const {ι : Type*} [Countable ι] [Nonempty ι] (a : B) :
     cSup (fun _ : ι ↦ a) = a :=
   le_antisymm (cSup_le fun _ ↦ le_rfl) (le_cSup (fun _ : ι ↦ a) (Classical.arbitrary ι))
+
 /-- `cSup` of an empty family equals `⊥`. -/
 @[simp] theorem cSup_of_isEmpty {ι : Type*} [IsEmpty ι] (f : ι → B) : cSup f = ⊥ :=
   le_antisymm (cSup_le fun i ↦ (IsEmpty.false i).elim) _root_.bot_le
@@ -165,38 +174,49 @@ theorem cSup_mono {ι : Type*} [Countable ι] {f g : ι → B} (h : ∀ i, f i �
 /-- Chosen countable infimum `cInf f` of a countably indexed family `f : ι → B` in a
 $\sigma$-complete Boolean algebra `B`, defined via De Morgan duality as `(cSup fun i ↦ (f i)ᶜ)ᶜ`. -/
 noncomputable def cInf {ι : Type*} [Countable ι] (f : ι → B) : B := (cSup (fun i ↦ (f i)ᶜ))ᶜ
+
 /-- Definitional unfolding of `BooleanAlgebra.cInf`. -/
 theorem cInf_def {ι : Type*} [Countable ι] (f : ι → B) : cInf f = (cSup (fun i ↦ (f i)ᶜ))ᶜ := rfl
+
 /-- `cInf f` is the greatest lower bound of `Set.range f`. -/
 theorem isGLB_range_cInf {ι : Type*} [Countable ι] (f : ι → B) : IsGLB (Set.range f) (cInf f) := by
   refine ⟨?_, ?_⟩
   · rintro _ ⟨i, rfl⟩; exact compl_le_iff_compl_le.mp (le_cSup (fun j ↦ (f j)ᶜ) i)
   · intro b hb; refine le_compl_comm.mp (cSup_le fun i ↦ ?_)
     exact compl_le_compl (hb (Set.mem_range_self i))
+
 /-- `cInf f` lies below every member `f i`. -/
 theorem cInf_le {ι : Type*} [Countable ι] (f : ι → B) (i : ι) : cInf f ≤ f i :=
   (isGLB_range_cInf f).1 (Set.mem_range_self i)
+
 /-- If `b` bounds every `f i` below, then `b ≤ cInf f`. -/
 theorem le_cInf {ι : Type*} [Countable ι] {f : ι → B} {b : B} (h : ∀ i, b ≤ f i) : b ≤ cInf f :=
   (isGLB_range_cInf f).2 (Set.forall_mem_range.mpr h)
+
 @[simp, grind =] theorem le_cInf_iff {ι : Type*} [Countable ι] {f : ι → B} {b : B} :
     b ≤ cInf f ↔ ∀ i, b ≤ f i := ⟨fun h i ↦ h.trans (cInf_le f i), le_cInf⟩
+
 /-- Uniqueness of `cInf`: any greatest lower bound of `Set.range f` equals `cInf f`. -/
 theorem IsGLB.cInf_eq {ι : Type*} [Countable ι] {f : ι → B} {a : B} (ha : IsGLB (Set.range f) a) :
     cInf f = a := (isGLB_range_cInf f).unique ha
+
 /-- Monotonicity of `cInf`. -/
 theorem cInf_mono {ι : Type*} [Countable ι] {f g : ι → B} (h : ∀ i, f i ≤ g i) :
     cInf f ≤ cInf g := le_cInf fun i ↦ (cInf_le f i).trans (h i)
+
 /-- `cInf` of a constant family over a nonempty countable index type equals that constant. -/
 @[simp] theorem cInf_const {ι : Type*} [Countable ι] [Nonempty ι] (a : B) :
     cInf (fun _ : ι ↦ a) = a :=
   le_antisymm (cInf_le (fun _ : ι ↦ a) (Classical.arbitrary ι)) (le_cInf fun _ ↦ le_rfl)
+
 /-- `cInf` of an empty family equals `⊤`. -/
 @[simp] theorem cInf_of_isEmpty {ι : Type*} [IsEmpty ι] (f : ι → B) : cInf f = ⊤ :=
   le_antisymm (OrderTop.le_top _) (le_cInf fun i ↦ (IsEmpty.false i).elim)
+
 /-- De Morgan law for `cSup`: `(cSup f)ᶜ = cInf (fun i ↦ (f i)ᶜ)`. -/
 theorem compl_cSup {ι : Type*} [Countable ι] (f : ι → B) :
     (cSup f)ᶜ = cInf (fun i ↦ (f i)ᶜ) := by simp only [cInf_def, compl_compl]
+
 /-- De Morgan law for `cInf`: `(cInf f)ᶜ = cSup (fun i ↦ (f i)ᶜ)`. -/
 theorem compl_cInf {ι : Type*} [Countable ι] (f : ι → B) :
     (cInf f)ᶜ = cSup (fun i ↦ (f i)ᶜ) := by simp only [cInf_def, compl_compl]
@@ -230,14 +250,17 @@ theorem inf_cSup_eq_cSup_inf {ι : Type*} [Countable ι] (x : B) (f : ι → B) 
     x ⊓ cSup f = cSup (fun i ↦ x ⊓ f i) := by
   have h := isLUB_inf_of_isLUB x (isLUB_range_cSup f); rw [← Set.range_comp] at h
   exact (IsLUB.cSup_eq h).symm
+
 /-- Right distributivity of `⊓` over countable suprema `cSup`. -/
 theorem cSup_inf_eq_cSup_inf {ι : Type*} [Countable ι] (f : ι → B) (x : B) :
     cSup f ⊓ x = cSup (fun i ↦ f i ⊓ x) := by simp only [inf_comm, inf_cSup_eq_cSup_inf]
+
 /-- Left distributivity of `⊔` over countable infima `cInf`. -/
 theorem sup_cInf_eq_cInf_sup {ι : Type*} [Countable ι] (x : B) (f : ι → B) :
     x ⊔ cInf f = cInf (fun i ↦ x ⊔ f i) := by
   have h := isGLB_sup_of_isGLB x (isGLB_range_cInf f); rw [← Set.range_comp] at h
   exact (IsGLB.cInf_eq h).symm
+
 /-- Right distributivity of `⊔` over countable infima `cInf`. -/
 theorem cInf_sup_eq_cInf_sup {ι : Type*} [Countable ι] (f : ι → B) (x : B) :
     cInf f ⊔ x = cInf (fun i ↦ f i ⊔ x) := by simp only [sup_comm, sup_cInf_eq_cInf_sup]
@@ -351,34 +374,45 @@ variable {B : Type*} [BooleanAlgebra B] {e : B}
 
 @[simp] theorem piece_mk (f : ℕ → B) (h₁ : ∀ n, f n ≠ ⊥) (h₂ : Pairwise (Disjoint on f))
     (h₃ : IsLUB (Set.range f) e) (n : ℕ) : (mk f h₁ h₂ h₃).piece n = f n := rfl
+
 /-- Every piece `P.piece n` is nonzero (`≠ ⊥`). -/
 theorem piece_ne_bot (P : CountablePartition B e) (n : ℕ) : P.piece n ≠ ⊥ := P.ne_bot' n
+
 /-- Every piece `P.piece n` is strictly positive (`⊥ < P.piece n`). -/
 theorem bot_lt_piece (P : CountablePartition B e) (n : ℕ) : ⊥ < P.piece n :=
   bot_lt_iff_ne_bot.mpr (P.ne_bot' n)
+
 /-- The pieces `P.piece` are pairwise disjoint. -/
 theorem pairwise_disjoint (P : CountablePartition B e) : Pairwise (Disjoint on P.piece) :=
   P.pairwise_disjoint'
+
 /-- Distinct indices yield disjoint pieces. -/
 theorem disjoint_piece (P : CountablePartition B e) {m n : ℕ} (h : m ≠ n) :
     Disjoint (P.piece m) (P.piece n) := P.pairwise_disjoint' h
+
 @[simp, grind =] theorem disjoint_piece_iff (P : CountablePartition B e) {m n : ℕ} :
     Disjoint (P.piece m) (P.piece n) ↔ m ≠ n :=
   Pairwise.disjoint_iff_ne P.pairwise_disjoint' (P.ne_bot' m)
+
 /-- The least upper bound of `Set.range P.piece` is `e`. -/
 theorem isLUB_range (P : CountablePartition B e) : IsLUB (Set.range P.piece) e := P.isLUB'
+
 @[simp] theorem piece_le (P : CountablePartition B e) (n : ℕ) : P.piece n ≤ e :=
   P.isLUB'.1 (Set.mem_range_self n)
+
 /-- Universal upper-bound property: if `b` dominates every piece, then `e ≤ b`. -/
 theorem le_of_forall_piece_le (P : CountablePartition B e) {b : B} (hb : ∀ n, P.piece n ≤ b) :
     e ≤ b := P.isLUB'.2 (Set.forall_mem_range.mpr hb)
+
 /-- In a $\sigma$-complete Boolean algebra, `cSup P.piece = e`. -/
 @[simp, grind =] theorem cSup_piece [IsSigmaComplete B] (P : CountablePartition B e) :
     cSup P.piece = e := IsLUB.cSup_eq P.isLUB'
+
 /-- The piece map `P.piece` is injective. -/
 theorem piece_injective (P : CountablePartition B e) : Function.Injective P.piece := by
   intro m n h; by_contra hne
   have hd := P.disjoint_piece hne; rw [h] at hd; exact P.ne_bot' n (disjoint_self.mp hd)
+
 /-- Transport a `CountablePartition` along an order isomorphism `φ : A ≃o B`. -/
 def mapOrderIso {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) {a : A}
     (P : CountablePartition A a) : CountablePartition B (φ a) where
@@ -389,6 +423,7 @@ def mapOrderIso {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) {a : A}
   isLUB' := by
     change IsLUB (Set.range (⇑φ ∘ P.piece)) (φ a); rw [Set.range_comp]
     exact isLUB_orderIso_image φ P.isLUB'
+
 @[simp] theorem mapOrderIso_piece {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) {a : A}
     (P : CountablePartition A a) (n : ℕ) : (P.mapOrderIso φ).piece n = φ (P.piece n) := rfl
 end PartitionAPI
@@ -423,10 +458,12 @@ variable {B : Type*} [BooleanAlgebra B]
     (hr₃ : IsLUB (Set.range r) ⊤) (c : ℕ → ℕ → B) (hc₁ : ∀ j k, c j k ≠ ⊥)
     (hc₂ : ∀ j, Pairwise (Disjoint on c j)) (hc₃ : ∀ j, IsLUB (Set.range (c j)) (r j))
     (j : ℕ) : (mk r hr₁ hr₂ hr₃ c hc₁ hc₂ hc₃).row j = r j := rfl
+
 @[simp] theorem cell_mk (r : ℕ → B) (hr₁ : ∀ j, r j ≠ ⊥) (hr₂ : Pairwise (Disjoint on r))
     (hr₃ : IsLUB (Set.range r) ⊤) (c : ℕ → ℕ → B) (hc₁ : ∀ j k, c j k ≠ ⊥)
     (hc₂ : ∀ j, Pairwise (Disjoint on c j)) (hc₃ : ∀ j, IsLUB (Set.range (c j)) (r j))
     (j k : ℕ) : (mk r hr₁ hr₂ hr₃ c hc₁ hc₂ hc₃).cell j k = c j k := rfl
+
 /-- Construct a `CountableGrid B` from a countable partition of `⊤` and a family of countable
 partitions of its pieces. -/
 def ofPartitions (R : CountablePartition B ⊤) (C : ∀ j : ℕ, CountablePartition B (R.piece j)) :
@@ -434,59 +471,77 @@ def ofPartitions (R : CountablePartition B ⊤) (C : ∀ j : ℕ, CountableParti
   row := R.piece; row_ne_bot' := R.ne_bot'; row_pairwise_disjoint' := R.pairwise_disjoint'
   isLUB_row' := R.isLUB'; cell j := (C j).piece; cell_ne_bot' j := (C j).ne_bot'
   cell_pairwise_disjoint' j := (C j).pairwise_disjoint'; isLUB_cell' j := (C j).isLUB'
+
 /-- The row partition of `⊤` extracted from a `CountableGrid B`. -/
 def rowPartition (G : CountableGrid B) : CountablePartition B ⊤ :=
   ⟨G.row, G.row_ne_bot', G.row_pairwise_disjoint', G.isLUB_row'⟩
+
 /-- The `j`-th cell partition of `G.row j` extracted from a `CountableGrid B`. -/
 def cellPartition (G : CountableGrid B) (j : ℕ) : CountablePartition B (G.row j) :=
   ⟨G.cell j, G.cell_ne_bot' j, G.cell_pairwise_disjoint' j, G.isLUB_cell' j⟩
+
 @[simp] theorem rowPartition_piece (G : CountableGrid B) (j : ℕ) :
     G.rowPartition.piece j = G.row j := rfl
+
 @[simp] theorem cellPartition_piece (G : CountableGrid B) (j k : ℕ) :
     (G.cellPartition j).piece k = G.cell j k := rfl
+
 /-- Every row `G.row j` is nonzero. -/
 theorem row_ne_bot (G : CountableGrid B) (j : ℕ) : G.row j ≠ ⊥ := G.row_ne_bot' j
+
 /-- Every cell `G.cell j k` is nonzero. -/
 theorem cell_ne_bot (G : CountableGrid B) (j k : ℕ) : G.cell j k ≠ ⊥ := G.cell_ne_bot' j k
+
 @[simp] theorem cell_le_row (G : CountableGrid B) (j k : ℕ) : G.cell j k ≤ G.row j :=
   (G.isLUB_cell' j).1 (Set.mem_range_self k)
+
 /-- Distinct rows of a `CountableGrid` are disjoint. -/
 theorem disjoint_row (G : CountableGrid B) {j₁ j₂ : ℕ} (h : j₁ ≠ j₂) :
     Disjoint (G.row j₁) (G.row j₂) := G.row_pairwise_disjoint' h
+
 @[simp, grind =] theorem disjoint_row_iff (G : CountableGrid B) {j₁ j₂ : ℕ} :
     Disjoint (G.row j₁) (G.row j₂) ↔ j₁ ≠ j₂ :=
   Pairwise.disjoint_iff_ne G.row_pairwise_disjoint' (G.row_ne_bot' j₁)
+
 /-- Any two cells at distinct coordinates `(j₁, k₁) ≠ (j₂, k₂)` are disjoint. -/
 theorem disjoint_cell (G : CountableGrid B) {j₁ k₁ j₂ k₂ : ℕ} (h : (j₁, k₁) ≠ (j₂, k₂)) :
     Disjoint (G.cell j₁ k₁) (G.cell j₂ k₂) := by
   by_cases hj : j₁ = j₂
   · subst hj; exact G.cell_pairwise_disjoint' j₁ (fun hk ↦ h (congrArg (j₁, ·) hk))
   · exact (G.disjoint_row hj).mono (G.cell_le_row j₁ k₁) (G.cell_le_row j₂ k₂)
+
 @[simp, grind =] theorem disjoint_cell_iff (G : CountableGrid B) {j₁ k₁ j₂ k₂ : ℕ} :
     Disjoint (G.cell j₁ k₁) (G.cell j₂ k₂) ↔ (j₁, k₁) ≠ (j₂, k₂) :=
   ⟨fun hd heq ↦ by
     obtain ⟨rfl, rfl⟩ := Prod.ext_iff.mp heq
     exact G.cell_ne_bot' j₁ k₁ (disjoint_self.mp hd), G.disjoint_cell⟩
+
 /-- All cells of a `CountableGrid` are globally pairwise disjoint over `ℕ × ℕ`. -/
 theorem pairwise_disjoint_uncurry_cell (G : CountableGrid B) :
     Pairwise (Disjoint on Function.uncurry G.cell) := fun _ _ h ↦ G.disjoint_cell h
+
 /-- The least upper bound of all cells `G.cell j k` is `⊤`. -/
 theorem isLUB_uncurry_cell (G : CountableGrid B) :
     IsLUB (Set.range (Function.uncurry G.cell)) ⊤ :=
   ⟨fun x _ ↦ OrderTop.le_top x, fun _ hb ↦ G.isLUB_row'.2 (Set.forall_mem_range.mpr fun j ↦
     (G.isLUB_cell' j).2 (Set.forall_mem_range.mpr fun k ↦ hb ⟨(j, k), rfl⟩))⟩
+
 @[simp, grind =] theorem cSup_row [IsSigmaComplete B] (G : CountableGrid B) : cSup G.row = ⊤ :=
   IsLUB.cSup_eq G.isLUB_row'
+
 @[simp, grind =] theorem cSup_cell [IsSigmaComplete B] (G : CountableGrid B) (j : ℕ) :
     cSup (G.cell j) = G.row j := IsLUB.cSup_eq (G.isLUB_cell' j)
+
 /-- The row map `G.row` is injective. -/
 theorem row_injective (G : CountableGrid B) : Function.Injective G.row :=
   G.rowPartition.piece_injective
+
 /-- The uncurried cell map `Function.uncurry G.cell` is injective. -/
 theorem cell_injective (G : CountableGrid B) : Function.Injective (Function.uncurry G.cell) := by
   rintro ⟨j₁, k₁⟩ ⟨j₂, k₂⟩ h; by_contra hne
   have hd := G.disjoint_cell hne; rw [show G.cell j₁ k₁ = G.cell j₂ k₂ from h] at hd
   exact G.cell_ne_bot' j₂ k₂ (disjoint_self.mp hd)
+
 /-- Transport a `CountableGrid` along an order isomorphism `φ : A ≃o B`. -/
 def mapOrderIso {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) (G : CountableGrid A) :
     CountableGrid B where
@@ -505,8 +560,10 @@ def mapOrderIso {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) (G : CountableGri
   isLUB_cell' j := by
     change IsLUB (Set.range (⇑φ ∘ G.cell j)) (φ (G.row j)); rw [Set.range_comp]
     exact isLUB_orderIso_image φ (G.isLUB_cell' j)
+
 @[simp] theorem mapOrderIso_row {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) (G : CountableGrid A)
     (j : ℕ) : (G.mapOrderIso φ).row j = φ (G.row j) := rfl
+
 @[simp] theorem mapOrderIso_cell {A : Type*} [BooleanAlgebra A] (φ : A ≃o B) (G : CountableGrid A)
     (j k : ℕ) : (G.mapOrderIso φ).cell j k = φ (G.cell j k) := rfl
 end GridAPI
@@ -763,6 +820,7 @@ end GridExistence
 section Witnesses
 /-- `Set ℕ` is a $\sigma$-complete Boolean algebra. -/
 theorem isSigmaComplete_set_nat : IsSigmaComplete (Set ℕ) := inferInstance
+
 /-- Positive domain witness: `Set ℕ` admits a `CountableGrid`. -/
 theorem nonempty_countableGrid_set_nat : Nonempty (CountableGrid (Set ℕ)) :=
   exists_countableGrid (Set ℕ)
@@ -776,23 +834,31 @@ namespace FiniteCofiniteNat
 instance instSetLike : SetLike FiniteCofiniteNat ℕ where
   coe A := A.1
   coe_injective _ _ h := Subtype.ext h
+
 /-- Constructor for `FiniteCofiniteNat` from a subset `S : Set ℕ` and a finiteness/cofiniteness
 proof. -/
 def mk (S : Set ℕ) (h : S.Finite ∨ Sᶜ.Finite) : FiniteCofiniteNat := ⟨S, h⟩
+
 /-- Every element of `FiniteCofiniteNat` is either finite or cofinite as a subset of `ℕ`. -/
 theorem finite_or_compl_finite (A : FiniteCofiniteNat) :
     (A : Set ℕ).Finite ∨ (A : Set ℕ)ᶜ.Finite := A.2
+
 /-- Extensionality for `FiniteCofiniteNat`. -/
 @[ext] theorem ext {A B : FiniteCofiniteNat} (h : ∀ n : ℕ, n ∈ A ↔ n ∈ B) : A = B :=
   SetLike.ext h
+
 /-- Subset inclusion order on `FiniteCofiniteNat`. -/
 instance instLE : LE FiniteCofiniteNat where le A B := (A : Set ℕ) ⊆ B
+
 /-- Strict subset inclusion order on `FiniteCofiniteNat`. -/
 instance instLT : LT FiniteCofiniteNat where lt A B := (A : Set ℕ) ⊂ B
+
 /-- Empty-set bottom element of `FiniteCofiniteNat`. -/
 instance instBot : Bot FiniteCofiniteNat where bot := ⟨∅, Or.inl Set.finite_empty⟩
+
 /-- Full-set top element of `FiniteCofiniteNat`. -/
 instance instTop : Top FiniteCofiniteNat where top := ⟨Set.univ, Or.inr (by simp)⟩
+
 /-- Union join on `FiniteCofiniteNat`. -/
 instance instMax : Max FiniteCofiniteNat where
   max A B := ⟨(A : Set ℕ) ∪ B, by
@@ -801,6 +867,7 @@ instance instMax : Max FiniteCofiniteNat where
       · exact Or.inl (hA.union hB)
       · exact Or.inr (by rw [Set.compl_union]; exact hBc.subset Set.inter_subset_right)
     · exact Or.inr (by rw [Set.compl_union]; exact hAc.subset Set.inter_subset_left)⟩
+
 /-- Intersection meet on `FiniteCofiniteNat`. -/
 instance instMin : Min FiniteCofiniteNat where
   min A B := ⟨(A : Set ℕ) ∩ B, by
@@ -809,13 +876,17 @@ instance instMin : Min FiniteCofiniteNat where
     · rcases B.2 with hB | hBc
       · exact Or.inl (hB.subset Set.inter_subset_right)
       · exact Or.inr (by rw [Set.compl_inter]; exact hAc.union hBc)⟩
+
 /-- Set-complement operation on `FiniteCofiniteNat`. -/
 instance instCompl : Compl FiniteCofiniteNat where
   compl A := ⟨(A : Set ℕ)ᶜ, by rw [compl_compl]; exact A.2.symm⟩
+
 /-- Relative difference on `FiniteCofiniteNat`. -/
 instance instSDiff : SDiff FiniteCofiniteNat where sdiff A B := A ⊓ Bᶜ
+
 /-- Heyting implication on `FiniteCofiniteNat`. -/
 instance instHImp : HImp FiniteCofiniteNat where himp A B := B ⊔ Aᶜ
+
 /-- Canonical `BooleanAlgebra` instance on `FiniteCofiniteNat`, transferred via inclusion into
 `Set ℕ`. -/
 instance instBooleanAlgebra : BooleanAlgebra FiniteCofiniteNat :=
@@ -825,38 +896,53 @@ instance instBooleanAlgebra : BooleanAlgebra FiniteCofiniteNat :=
 
 @[simp] theorem mem_mk {S : Set ℕ} {h : S.Finite ∨ Sᶜ.Finite} {n : ℕ} : n ∈ mk S h ↔ n ∈ S :=
   Iff.rfl
+
 @[simp, norm_cast] theorem coe_mk (S : Set ℕ) (h : S.Finite ∨ Sᶜ.Finite) :
     ((mk S h : FiniteCofiniteNat) : Set ℕ) = S := rfl
+
 @[simp, norm_cast] theorem coe_bot : ((⊥ : FiniteCofiniteNat) : Set ℕ) = ∅ := rfl
+
 @[simp, norm_cast] theorem coe_top : ((⊤ : FiniteCofiniteNat) : Set ℕ) = Set.univ := rfl
+
 @[simp, norm_cast] theorem coe_sup (A B : FiniteCofiniteNat) :
     ((A ⊔ B : FiniteCofiniteNat) : Set ℕ) = (A : Set ℕ) ∪ B := rfl
+
 @[simp, norm_cast] theorem coe_inf (A B : FiniteCofiniteNat) :
     ((A ⊓ B : FiniteCofiniteNat) : Set ℕ) = (A : Set ℕ) ∩ B := rfl
+
 @[simp, norm_cast] theorem coe_compl (A : FiniteCofiniteNat) :
     ((Aᶜ : FiniteCofiniteNat) : Set ℕ) = (A : Set ℕ)ᶜ := rfl
+
 @[simp, norm_cast] theorem coe_sdiff (A B : FiniteCofiniteNat) :
     ((A \ B : FiniteCofiniteNat) : Set ℕ) = (A : Set ℕ) \ B := (Set.sdiff_eq _ _).symm
+
 @[simp, norm_cast] theorem coe_himp (A B : FiniteCofiniteNat) :
     ((A ⇨ B : FiniteCofiniteNat) : Set ℕ) = (A : Set ℕ) ⇨ B := (Set.himp_def).symm
+
 @[simp] theorem coe_le_coe {A B : FiniteCofiniteNat} : A ≤ B ↔ (A : Set ℕ) ⊆ B := Iff.rfl
 
 /-- Singleton element `{n}` in `FiniteCofiniteNat`. -/
 def singleton (n : ℕ) : FiniteCofiniteNat := ⟨{n}, Or.inl (Set.finite_singleton n)⟩
+
 @[simp, norm_cast] theorem coe_singleton (n : ℕ) : (singleton n : Set ℕ) = {n} := rfl
+
 @[simp] theorem mem_singleton {m n : ℕ} : m ∈ singleton n ↔ m = n := Iff.rfl
+
 /-- The singleton map `ℕ → FiniteCofiniteNat` is injective. -/
 theorem singleton_injective : Function.Injective singleton := fun _ _ h ↦
   Set.singleton_injective (congrArg SetLike.coe h)
+
 /-- Every singleton `{n}` is an atom in `FiniteCofiniteNat`. -/
 theorem isAtom_singleton (n : ℕ) : IsAtom (singleton n) := by
   refine ⟨fun h ↦ Set.singleton_ne_empty n (congrArg SetLike.coe h), fun B hB ↦ ?_⟩
   have hss : (B : Set ℕ) ⊂ {n} := lt_iff_le_and_ne.mpr
     ⟨coe_le_coe.mp hB.le, fun heq ↦ hB.ne (SetLike.coe_injective heq)⟩
   exact SetLike.coe_injective (Set.ssubset_singleton_iff.mp hss)
+
 /-- `FiniteCofiniteNat` is infinite. -/
 instance instInfinite : Infinite FiniteCofiniteNat :=
   Infinite.of_injective singleton singleton_injective
+
 /-- `FiniteCofiniteNat` has infinitely many atoms. -/
 theorem infinite_atom : Infinite {p : FiniteCofiniteNat // IsAtom p} :=
   Infinite.of_injective (fun n ↦ ⟨singleton n, isAtom_singleton n⟩) fun _ _ h ↦

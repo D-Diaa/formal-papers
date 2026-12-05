@@ -61,14 +61,19 @@ section NonnegPred
 variable [Zero R] [LE R]
 /-- A matrix `A` is a nonnegative weight matrix if every entry satisfies `0 ≤ A i j`. -/
 def IsNonnegWeightMatrix (A : Matrix V V R) : Prop := ∀ i j, 0 ≤ A i j
+
 lemma isNonnegWeightMatrix_def (A : Matrix V V R) :
     A.IsNonnegWeightMatrix ↔ ∀ i j, 0 ≤ A i j := Iff.rfl
+
 @[grind =] theorem isNonnegWeightMatrix_iff {A : Matrix V V R} :
     A.IsNonnegWeightMatrix ↔ ∀ i j, 0 ≤ A i j := Iff.rfl
+
 theorem IsNonnegWeightMatrix.apply_nonneg {A : Matrix V V R} (hA : A.IsNonnegWeightMatrix)
     (i j : V) : 0 ≤ A i j := hA i j
+
 @[simp] theorem isNonnegWeightMatrix_transpose_iff {A : Matrix V V R} :
     Aᵀ.IsNonnegWeightMatrix ↔ A.IsNonnegWeightMatrix := forall_comm
+
 /-- Principal reindexing along an equivalence preserves and reflects `IsNonnegWeightMatrix`. -/
 theorem isNonnegWeightMatrix_submatrix_equiv {A : Matrix V V R} (e : W ≃ V) :
     (A.submatrix e e).IsNonnegWeightMatrix ↔ A.IsNonnegWeightMatrix :=
@@ -82,35 +87,45 @@ section SupportDigraph
 variable [Zero R] [LT R]
 /-- The directed support digraph of a square matrix `A`, with an arc `i → j` iff `0 < A i j`. -/
 def supportDigraph (A : Matrix V V R) : Digraph V where Adj i j := 0 < A i j
+
 lemma supportDigraph_def (A : Matrix V V R) : A.supportDigraph = ⟨fun i j ↦ 0 < A i j⟩ := rfl
+
 @[simp, grind =] theorem supportDigraph_adj (A : Matrix V V R) (i j : V) :
     A.supportDigraph.Adj i j ↔ 0 < A i j := Iff.rfl
+
 /-- The support digraph of `Aᵀ` is the converse of `A.supportDigraph`. -/
 @[simp] theorem supportDigraph_transpose (A : Matrix V V R) :
     Aᵀ.supportDigraph = A.supportDigraph.reverse := rfl
+
 /-- Principal reindexing along `e : W ≃ V` induces a digraph isomorphism on support digraphs. -/
 def supportDigraphSubmatrixIso (A : Matrix V V R) (e : W ≃ V) :
     (A.submatrix e e).supportDigraph.Iso A.supportDigraph where
   toEquiv := e
   map_rel_iff' := Iff.rfl
+
 /-- A matrix `A` is strongly connected if every vertex reaches every other along positive-weight
 directed walks in `A.supportDigraph`. -/
 def IsStronglyConnected (A : Matrix V V R) : Prop :=
   ∀ i j, Relation.ReflTransGen A.supportDigraph.Adj i j
+
 lemma isStronglyConnected_def (A : Matrix V V R) :
     A.IsStronglyConnected ↔ ∀ i j, Relation.ReflTransGen A.supportDigraph.Adj i j := Iff.rfl
+
 @[grind =] theorem isStronglyConnected_iff {A : Matrix V V R} :
     A.IsStronglyConnected ↔ ∀ i j, Relation.ReflTransGen A.supportDigraph.Adj i j := Iff.rfl
+
 /-- Matrix strong connectivity coincides with `Quiver.IsStronglyConnected` on
 `A.supportDigraph.AdjHom`, via `Digraph.isStronglyConnected_iff`. -/
 theorem isStronglyConnected_iff_digraph_isStronglyConnected (A : Matrix V V R) :
     A.IsStronglyConnected ↔ @Quiver.IsStronglyConnected V ⟨A.supportDigraph.AdjHom⟩ :=
   Digraph.isStronglyConnected_iff.symm
+
 /-- Transposition preserves and reflects strong connectivity. -/
 @[simp] theorem isStronglyConnected_transpose_iff {A : Matrix V V R} :
     Aᵀ.IsStronglyConnected ↔ A.IsStronglyConnected := by
   simp only [isStronglyConnected_iff, supportDigraph_transpose, Digraph.reflTransGen_reverse_iff]
   exact forall_comm
+
 /-- Strong connectivity of `A` is equivalent to strong connectivity of its loopless positive
 off-diagonal support relation `x ≠ y ∧ 0 < A x y`. -/
 theorem isStronglyConnected_iff_forall_ne_reflTransGen (A : Matrix V V R) :
@@ -122,6 +137,7 @@ theorem isStronglyConnected_iff_forall_ne_reflTransGen (A : Matrix V V R) :
     by_cases hne : y = z
     · rwa [← hne]
     · exact ih.tail ⟨hne, hyz⟩
+
 /-- Principal reindexing along an equivalence preserves and reflects strong connectivity. -/
 theorem isStronglyConnected_submatrix_equiv {A : Matrix V V R} (e : W ≃ V) :
     (A.submatrix e e).IsStronglyConnected ↔ A.IsStronglyConnected := by
@@ -130,6 +146,7 @@ theorem isStronglyConnected_submatrix_equiv {A : Matrix V V R} (e : W ≃ V) :
       (h (e.symm i) (e.symm j))
   · simpa using reflTransGen_map (s := (A.submatrix e e).supportDigraph.Adj) e.symm
       (fun _ _ hab ↦ by simpa [supportDigraph_adj, submatrix_apply] using hab) (h (e i) (e j))
+
 /-- For a symmetric matrix, strong connectivity coincides with preconnectedness of the inclusive
 underlying simple graph of `A.supportDigraph`. -/
 theorem IsSymm.isStronglyConnected_iff_preconnected {A : Matrix V V R} (hA : A.IsSymm) :
@@ -165,46 +182,64 @@ section AddCommMonoid
 variable [AddCommMonoid R]
 /-- The weighted out-degree `∑ j, A i j` of vertex `i` in `A`. -/
 def outWeight (A : Matrix V V R) (i : V) : R := ∑ j, A i j
+
 theorem outWeight_def (A : Matrix V V R) (i : V) : A.outWeight i = ∑ j, A i j := rfl
+
 /-- The weighted in-degree `∑ j, A j i` of vertex `i` in `A`. -/
 def inWeight (A : Matrix V V R) (i : V) : R := ∑ j, A j i
+
 theorem inWeight_def (A : Matrix V V R) (i : V) : A.inWeight i = ∑ j, A j i := rfl
+
 /-- The weighted in-degree of `i` in `Aᵀ` equals the weighted out-degree of `i` in `A`. -/
 @[simp, grind =] theorem inWeight_transpose (A : Matrix V V R) (i : V) :
     Aᵀ.inWeight i = A.outWeight i := rfl
+
 @[simp, grind =] theorem outWeight_transpose (A : Matrix V V R) (i : V) :
     Aᵀ.outWeight i = A.inWeight i := rfl
+
 @[simp, grind =] theorem outWeight_zero (i : V) : (0 : Matrix V V R).outWeight i = 0 := by
   simp [outWeight_def]
+
 @[simp, grind =] theorem inWeight_zero (i : V) : (0 : Matrix V V R).inWeight i = 0 := by
   simp [inWeight_def]
+
 /-- Principal reindexing along `e : W ≃ V` transports weighted out-degrees via `e`. -/
 @[simp, grind =] theorem outWeight_submatrix_equiv [Fintype W] (A : Matrix V V R) (e : W ≃ V)
     (i : W) : (A.submatrix e e).outWeight i = A.outWeight (e i) := by
   simpa [outWeight_def, submatrix_apply] using Equiv.sum_comp e (fun j ↦ A (e i) j)
+
 /-- Principal reindexing along `e : W ≃ V` transports weighted in-degrees via `e`. -/
 @[simp, grind =] theorem inWeight_submatrix_equiv [Fintype W] (A : Matrix V V R) (e : W ≃ V)
     (i : W) : (A.submatrix e e).inWeight i = A.inWeight (e i) := by
   simpa [inWeight_def, submatrix_apply] using Equiv.sum_comp e (fun j ↦ A j (e i))
+
 /-- Handshaking identity: the total weighted out-degree equals the total weighted in-degree. -/
 theorem sum_outWeight_eq_sum_inWeight (A : Matrix V V R) :
     ∑ i, A.outWeight i = ∑ i, A.inWeight i := by
   simp only [outWeight_def, inWeight_def]; exact Finset.sum_comm
+
 /-- A square matrix `A` is weight-balanced if `A.outWeight i = A.inWeight i` for every `i`. -/
 def IsWeightBalanced (A : Matrix V V R) : Prop := ∀ i, A.outWeight i = A.inWeight i
+
 lemma isWeightBalanced_def (A : Matrix V V R) :
     A.IsWeightBalanced ↔ ∀ i, A.outWeight i = A.inWeight i := Iff.rfl
+
 @[grind =] theorem isWeightBalanced_iff {A : Matrix V V R} :
     A.IsWeightBalanced ↔ ∀ i, A.outWeight i = A.inWeight i := Iff.rfl
+
 theorem IsWeightBalanced.outWeight_eq_inWeight {A : Matrix V V R} (hA : A.IsWeightBalanced)
     (i : V) : A.outWeight i = A.inWeight i := hA i
+
 /-- Every symmetric matrix is weight-balanced. -/
 theorem IsSymm.isWeightBalanced {A : Matrix V V R} (hA : A.IsSymm) : A.IsWeightBalanced :=
   fun i ↦ by rw [← outWeight_transpose, hA]
+
 /-- Transposition preserves and reflects weight balance. -/
 @[simp] theorem isWeightBalanced_transpose_iff {A : Matrix V V R} :
     Aᵀ.IsWeightBalanced ↔ A.IsWeightBalanced := ⟨fun h i ↦ (h i).symm, fun h i ↦ (h i).symm⟩
+
 @[simp] theorem isWeightBalanced_zero : (0 : Matrix V V R).IsWeightBalanced := fun _ ↦ rfl
+
 /-- Principal reindexing along an equivalence preserves and reflects weight balance. -/
 theorem isWeightBalanced_submatrix_equiv [Fintype W] {A : Matrix V V R} (e : W ≃ V) :
     (A.submatrix e e).IsWeightBalanced ↔ A.IsWeightBalanced := by
@@ -217,6 +252,7 @@ variable [PartialOrder R] [AddCommMonoid R] [IsOrderedAddMonoid R]
 /-- Every weighted out-degree of a nonnegative weight matrix is nonnegative. -/
 theorem outWeight_nonneg {A : Matrix V V R} (hA : ∀ i j, 0 ≤ A i j) (i : V) :
     0 ≤ A.outWeight i := Finset.sum_nonneg fun j _ ↦ hA i j
+
 /-- Every weighted in-degree of a nonnegative weight matrix is nonnegative. -/
 theorem inWeight_nonneg {A : Matrix V V R} (hA : ∀ i j, 0 ≤ A i j) (i : V) :
     0 ≤ A.inWeight i := Finset.sum_nonneg fun j _ ↦ hA j i
@@ -229,16 +265,22 @@ section AddCommGroup
 variable [AddCommGroup R]
 /-- The out-Laplacian `Matrix.diagonal A.outWeight - A` of a square matrix `A`. -/
 def outLaplacian (A : Matrix V V R) : Matrix V V R := Matrix.diagonal A.outWeight - A
+
 theorem outLaplacian_def (A : Matrix V V R) :
     A.outLaplacian = Matrix.diagonal A.outWeight - A := rfl
+
 @[simp, grind =] theorem outLaplacian_apply (A : Matrix V V R) (i j : V) :
     A.outLaplacian i j = (if i = j then A.outWeight i else 0) - A i j := by
   simp [outLaplacian_def, diagonal_apply]
+
 theorem outLaplacian_diag (A : Matrix V V R) (i : V) :
     A.outLaplacian i i = A.outWeight i - A i i := by simp
+
 theorem outLaplacian_apply_of_ne (A : Matrix V V R) {i j : V} (hij : i ≠ j) :
     A.outLaplacian i j = -A i j := by simp [hij]
+
 @[simp] theorem outLaplacian_zero : (0 : Matrix V V R).outLaplacian = 0 := by ext; simp
+
 /-- The out-Laplacian of `A` is symmetric if and only if `A` is symmetric. -/
 @[simp] theorem isSymm_outLaplacian_iff (A : Matrix V V R) :
     A.outLaplacian.IsSymm ↔ A.IsSymm := by
@@ -250,10 +292,12 @@ theorem outLaplacian_apply_of_ne (A : Matrix V V R) {i j : V} (hij : i ≠ j) :
     · subst hij; rfl
     · have h' : A j i = A i j := h.apply i j
       simp [transpose_apply, hij, Ne.symm hij, h']
+
 /-- Principal reindexing commutes with taking the out-Laplacian. -/
 theorem outLaplacian_submatrix_equiv [Fintype W] [DecidableEq W] (A : Matrix V V R) (e : W ≃ V) :
     (A.submatrix e e).outLaplacian = A.outLaplacian.submatrix e e := by
   ext i j; simp [submatrix_apply, e.apply_eq_iff_eq]
+
 /-- Cut-balance characterization: `A` is weight-balanced iff for every `s : Finset V`, the total
 weight leaving `s` equals the total weight entering `s`. -/
 theorem isWeightBalanced_iff_forall_cut_sum_eq (A : Matrix V V R) :
@@ -285,14 +329,17 @@ theorem outLaplacian_mulVec_apply (A : Matrix V V R) (x : V → R) (i : V) :
   simp only [mulVec, dotProduct, outLaplacian_apply, sub_mul, ite_mul, zero_mul,
     Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, outWeight_def,
     Finset.sum_mul, mul_sub]
+
 /-- Constant vectors lie in the right kernel of `A.outLaplacian`. -/
 theorem outLaplacian_mulVec_const (A : Matrix V V R) (c : R) :
     A.outLaplacian *ᵥ (fun _ ↦ c) = 0 := by ext i; simp [outLaplacian_mulVec_apply]
+
 /-- Any vector taking a uniform value on `V` lies in the right kernel of `A.outLaplacian`. -/
 theorem outLaplacian_mulVec_eq_zero_of_const (A : Matrix V V R) {x : V → R}
     (hx : ∀ i j, x i = x j) : A.outLaplacian *ᵥ x = 0 := by
   ext i; rw [outLaplacian_mulVec_apply, Pi.zero_apply]
   exact Finset.sum_eq_zero fun j _ ↦ by rw [hx i j, sub_self, mul_zero]
+
 /-- Left multiplication of `A.outLaplacian` by a constant row vector `fun _ ↦ c`. -/
 theorem vecMul_const_outLaplacian_apply (A : Matrix V V R) (c : R) (j : V) :
     ((fun _ ↦ c) ᵥ* A.outLaplacian) j = c * (A.outWeight j - A.inWeight j) := by
@@ -307,6 +354,7 @@ variable [Ring R]
 theorem vecMul_outLaplacian_apply (A : Matrix V V R) (j : V) :
     ((fun _ ↦ (1 : R)) ᵥ* A.outLaplacian) j = A.outWeight j - A.inWeight j := by
   simpa using vecMul_const_outLaplacian_apply A (1 : R) j
+
 /-- Weight balance holds if and only if `(fun _ ↦ (1 : R)) ᵥ* A.outLaplacian = 0`. -/
 theorem isWeightBalanced_iff_vecMul_one_outLaplacian (A : Matrix V V R) :
     A.IsWeightBalanced ↔ (fun _ ↦ (1 : R)) ᵥ* A.outLaplacian = 0 := by
@@ -325,8 +373,10 @@ variable {V W : Type*} [Fintype V] [DecidableEq V]
 /-- The symmetric part `(2 : ℝ)⁻¹ • (A.outLaplacian + A.outLaplacianᵀ)` of the out-Laplacian. -/
 noncomputable def symOutLaplacian (A : Matrix V V ℝ) : Matrix V V ℝ :=
   (2 : ℝ)⁻¹ • (A.outLaplacian + A.outLaplacianᵀ)
+
 theorem symOutLaplacian_def (A : Matrix V V ℝ) :
     A.symOutLaplacian = (2 : ℝ)⁻¹ • (A.outLaplacian + A.outLaplacianᵀ) := rfl
+
 @[simp, grind =] theorem symOutLaplacian_apply (A : Matrix V V ℝ) (i j : V) :
     A.symOutLaplacian i j =
       (2 : ℝ)⁻¹ * ((if i = j then 2 * A.outWeight i else 0) - (A i j + A j i)) := by
@@ -335,10 +385,13 @@ theorem symOutLaplacian_def (A : Matrix V V ℝ) :
   by_cases hij : i = j
   · subst hij; simp; ring
   · simp [hij, Ne.symm hij]; ring
+
 theorem symOutLaplacian_diag (A : Matrix V V ℝ) (i : V) :
     A.symOutLaplacian i i = A.outWeight i - A i i := by simp; ring
+
 theorem symOutLaplacian_apply_of_ne (A : Matrix V V ℝ) {i j : V} (hij : i ≠ j) :
     A.symOutLaplacian i j = -(2 : ℝ)⁻¹ * (A i j + A j i) := by simp [hij]; ring
+
 @[simp] theorem symOutLaplacian_zero : (0 : Matrix V V ℝ).symOutLaplacian = 0 := by ext; simp
 
 /-- The symmetric out-Laplacian is symmetric. -/
@@ -348,17 +401,21 @@ theorem isSymm_symOutLaplacian (A : Matrix V V ℝ) : A.symOutLaplacian.IsSymm :
   by_cases hij : i = j
   · subst hij; rfl
   · simp [hij]
+
 /-- The symmetric out-Laplacian is Hermitian. -/
 theorem isHermitian_symOutLaplacian (A : Matrix V V ℝ) : A.symOutLaplacian.IsHermitian :=
   isHermitian_iff_isSymm.mpr A.isSymm_symOutLaplacian
+
 /-- For a symmetric matrix `A`, `A.symOutLaplacian = A.outLaplacian`. -/
 theorem symOutLaplacian_eq_of_isSymm {A : Matrix V V ℝ} (hA : A.IsSymm) :
     A.symOutLaplacian = A.outLaplacian := by
   rw [symOutLaplacian_def, (isSymm_outLaplacian_iff A).mpr hA]; ext i j; simp; ring
+
 /-- Principal reindexing commutes with taking the symmetric out-Laplacian. -/
 theorem symOutLaplacian_submatrix_equiv [Fintype W] [DecidableEq W] (A : Matrix V V ℝ)
     (e : W ≃ V) : (A.submatrix e e).symOutLaplacian = A.symOutLaplacian.submatrix e e := by
   ext i j; simp [submatrix_apply, e.apply_eq_iff_eq]
+
 /-- Quadratic forms of `A.symOutLaplacian` and `A.outLaplacian` coincide identically. -/
 theorem dotProduct_symOutLaplacian_mulVec (A : Matrix V V ℝ) (x : V → ℝ) :
     x ⬝ᵥ A.symOutLaplacian *ᵥ x = x ⬝ᵥ A.outLaplacian *ᵥ x := by
@@ -366,12 +423,14 @@ theorem dotProduct_symOutLaplacian_mulVec (A : Matrix V V ℝ) (x : V → ℝ) :
     rw [dotProduct_mulVec, vecMul_transpose, dotProduct_comm]
   rw [symOutLaplacian_def, smul_mulVec, dotProduct_smul, add_mulVec, dotProduct_add, htr,
     smul_eq_mul]; ring
+
 /-- Action of `A.symOutLaplacian` on the all-ones vector measures half the balance defect. -/
 theorem symOutLaplacian_mulVec_one_apply (A : Matrix V V ℝ) (j : V) :
     (A.symOutLaplacian *ᵥ (fun _ ↦ (1 : ℝ))) j = (2 : ℝ)⁻¹ * (A.outWeight j - A.inWeight j) := by
   rw [symOutLaplacian_def, smul_mulVec, add_mulVec, Pi.smul_apply, Pi.add_apply,
     outLaplacian_mulVec_const, Pi.zero_apply, zero_add, ← vecMul_transpose, transpose_transpose,
     vecMul_outLaplacian_apply, smul_eq_mul]
+
 /-- For a weight-balanced matrix, constant vectors lie in the kernel of `A.symOutLaplacian`. -/
 theorem symOutLaplacian_mulVec_const {A : Matrix V V ℝ} (hbal : A.IsWeightBalanced) (c : ℝ) :
     A.symOutLaplacian *ᵥ (fun _ ↦ c) = 0 := by
@@ -668,17 +727,21 @@ section Witnesses
 /-- Directed `3`-cycle weight matrix on `Fin 3` with unit arcs `0 → 1 → 2 → 0`. -/
 def directedCycle3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if j = i + 1 then 1 else 0
+
 /-- Complete loopless undirected `3`-cycle weight matrix on `Fin 3`. -/
 def undirectedCycle3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i ≠ j then 1 else 0
+
 /-- Unbalanced strongly connected `3`-cycle on `Fin 3` with weight `2` on `0 → 1`. -/
 def unbalancedCycle3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 2 else if j = i + 1 then 1 else 0
 
 @[simp, grind =] theorem directedCycle3_apply (i j : Fin 3) :
     directedCycle3 i j = if j = i + 1 then 1 else 0 := rfl
+
 @[simp, grind =] theorem undirectedCycle3_apply (i j : Fin 3) :
     undirectedCycle3 i j = if i ≠ j then 1 else 0 := rfl
+
 @[simp, grind =] theorem unbalancedCycle3_apply (i j : Fin 3) :
     unbalancedCycle3 i j = if i = 0 ∧ j = 1 then 2 else if j = i + 1 then 1 else 0 := rfl
 

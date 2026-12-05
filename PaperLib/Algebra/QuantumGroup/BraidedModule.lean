@@ -105,11 +105,13 @@ theorem braidEquiv_def (z : Tensor R H M N) :
     braidEquiv 𝓡 M N z = (tensorEquiv R H N M).symm
       (_root_.TensorProduct.comm R M N (tensorPairAction R M N 𝓡.rElem (tensorEquiv R H M N z))) :=
   by simp [braidEquiv, braidEquivAux]
+
 /-- Action of `braidEquiv 𝓡 M N` on underlying `R`-tensor products. -/
 @[simp, grind =] theorem tensorEquiv_braidEquiv_apply (z : Tensor R H M N) :
     tensorEquiv R H N M (braidEquiv 𝓡 M N z) =
       _root_.TensorProduct.comm R M N (tensorPairAction R M N 𝓡.rElem (tensorEquiv R H M N z)) := by
   simp [braidEquiv, braidEquivAux]
+
 /-- Action of `(braidEquiv 𝓡 M N).symm` on underlying `R`-tensor products. -/
 @[simp, grind =] theorem tensorEquiv_braidEquiv_symm_apply (z : Tensor R H N M) :
     tensorEquiv R H M N ((braidEquiv 𝓡 M N).symm z) =
@@ -161,18 +163,22 @@ end Naturality
 private def tripleAction : H ⊗[R] (H ⊗[R] H) →ₐ[R] Module.End R (M ⊗[R] (N ⊗[R] P)) :=
   (Module.endTensorEndAlgHom (R := R) (S := R) (A := R)).comp
     (Algebra.TensorProduct.map (Algebra.lsmul R R M) (tensorPairAction R N P))
+
 private lemma tripleAction_tmul (a b c : H) (m : M) (n : N) (p : P) :
     tripleAction (R := R) M N P (a ⊗ₜ[R] (b ⊗ₜ[R] c)) (m ⊗ₜ[R] (n ⊗ₜ[R] p)) =
       (a • m) ⊗ₜ[R] ((b • n) ⊗ₜ[R] (c • p)) := by
   simp [tripleAction, Module.endTensorEndAlgHom_apply]
+
 private def toTripleEquiv : Tensor R H M (Tensor R H N P) ≃ₗ[R] M ⊗[R] (N ⊗[R] P) :=
   (tensorEquiv R H M (Tensor R H N P)).trans
     (_root_.TensorProduct.congr (LinearEquiv.refl R M) (tensorEquiv R H N P))
+
 private lemma braidEquiv_restrictScalars :
     (braidEquiv 𝓡 M P).toLinearMap.restrictScalars R =
       (tensorEquiv R H P M).symm.toLinearMap ∘ₗ (_root_.TensorProduct.comm R M P).toLinearMap ∘ₗ
         tensorPairAction R M P 𝓡.rElem ∘ₗ (tensorEquiv R H M P).toLinearMap := by
   ext z; apply (tensorEquiv R H P M).injective; simp
+
 private lemma smul_tmul_eq_symm (b : H) (m : M) (n : N) :
     b • tmul R H m n =
       (tensorEquiv R H M N).symm (tensorPairAction R M N (Coalgebra.comul b) (m ⊗ₜ[R] n)) :=
@@ -329,6 +335,7 @@ def centralTwistEquiv (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν :
 @[simp, grind =] theorem centralTwistEquiv_apply (ν : Hˣ)
     (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H)) (M : Type*) [AddCommMonoid M] [Module H M]
     (m : M) : centralTwistEquiv ν hν_cent M m = ((ν⁻¹ : Hˣ) : H) • m := by simp [centralTwistEquiv]
+
 /-- Inverse evaluation formula `(centralTwistEquiv ν hν_cent M).symm m = ν • m`. -/
 @[simp, grind =] theorem centralTwistEquiv_symm_apply (ν : Hˣ)
     (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H)) (M : Type*) [AddCommMonoid M] [Module H M]
@@ -350,12 +357,14 @@ def twistNatIso (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H)) :
     fun {_ _} f ↦ hom_ext (LinearMap.ext fun m ↦ by
       rw [Functor.id_map, hom_comp, hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
       exact (f.hom.map_smul ((ν⁻¹ : Hˣ) : H) m).symm)
+
 /-- Component evaluation of `(twistNatIso ν hν_cent).hom` on `HopfModuleCat k H`. -/
 @[simp] theorem twistNatIso_hom_app_apply (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H))
     (M : HopfModuleCat k H) (m : M) :
     DFunLike.coe (F := ↑M →ₗ[H] ↑M) ((twistNatIso (k := k) ν hν_cent).hom.app M).hom m =
       ((ν⁻¹ : Hˣ) : H) • m := by
   change centralTwistEquiv ν hν_cent M m = _; exact centralTwistEquiv_apply ν hν_cent M m
+
 /-- Component evaluation of `(twistNatIso ν hν_cent).inv` on `HopfModuleCat k H`. -/
 @[simp] theorem twistNatIso_inv_app_apply (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H))
     (M : HopfModuleCat k H) (m : M) :
@@ -394,10 +403,12 @@ variable {k : Type u} [Field k] {H : Type v} [Ring H] [Bialgebra k H]
 theorem braidedCategory_braiding_hom_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : HopfModuleCat k H) :
     let _ := braidedCategory 𝓡; (β_ M N).hom.hom = (braidEquiv 𝓡 M N).toLinearMap := rfl
+
 /-- Underlying `H`-linear map of `(β_ M N).inv` in `HopfModuleCat k H`. -/
 theorem braidedCategory_braiding_inv_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : HopfModuleCat k H) :
     let _ := braidedCategory 𝓡; (β_ M N).inv.hom = (braidEquiv 𝓡 M N).symm.toLinearMap := rfl
+
 /-- Action of `(β_ M N).hom` on underlying `k`-tensor products in `HopfModuleCat k H`. -/
 @[simp] theorem tensorEquiv_braiding_hom_apply (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : HopfModuleCat k H) (z : ↑(M ⊗ N)) :
@@ -407,6 +418,7 @@ theorem braidedCategory_braiding_inv_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
   (congrArg (tensorEquiv k H N M)
     (LinearMap.congr_fun (braidedCategory_braiding_hom_hom 𝓡 M N) z)).trans
     (tensorEquiv_braidEquiv_apply 𝓡 M N z)
+
 /-- Action of `(β_ M N).inv` on underlying `k`-tensor products in `HopfModuleCat k H`. -/
 @[simp] theorem tensorEquiv_braiding_inv_apply (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : HopfModuleCat k H) (z : ↑(N ⊗ M)) :
@@ -470,7 +482,9 @@ end BraidedAndBalanced
 section SymmetricIff
 variable {k H : Type u} [Field k] [Ring H] [Bialgebra k H]
 private def regObj : HopfModuleCat k H := of H
+
 private def regEquivH : regObj (k := k) (H := H) ≃ₗ[H] H := LinearEquiv.refl H H
+
 private def regLinearMap : regObj (k := k) (H := H) →ₗ[k] H :=
   (regEquivH (k := k)).toLinearMap.restrictScalars k
 
@@ -529,12 +543,14 @@ def twistNatIso (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H)) :
       simp only [Functor.id_obj, Functor.id_map, hom_hom_comp, LinearMap.comp_apply,
         LinearEquiv.toFiniteHopfModuleCatIso_hom_hom, LinearEquiv.coe_coe, centralTwistEquiv_apply]
       exact (f.hom.hom.map_smul ((ν⁻¹ : Hˣ) : H) m).symm)
+
 /-- Component evaluation of `(twistNatIso ν hν_cent).hom` on `FiniteHopfModuleCat k H`. -/
 @[simp] theorem twistNatIso_hom_app_apply (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H))
     (M : FiniteHopfModuleCat k H) (m : M) :
     DFunLike.coe (F := ↑M.obj →ₗ[H] ↑M.obj)
       ((twistNatIso (k := k) ν hν_cent).hom.app M).hom.hom m = ((ν⁻¹ : Hˣ) : H) • m := by
   simp [twistNatIso]
+
 /-- Component evaluation of `(twistNatIso ν hν_cent).inv` on `FiniteHopfModuleCat k H`. -/
 @[simp] theorem twistNatIso_inv_app_apply (ν : Hˣ) (hν_cent : ∀ a : H, (ν : H) * a = a * (ν : H))
     (M : FiniteHopfModuleCat k H) (m : M) :
@@ -564,11 +580,13 @@ theorem braidedCategory_braiding_hom_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : FiniteHopfModuleCat k H) :
     let _ := braidedCategory 𝓡; (β_ M N).hom.hom.hom = (braidEquiv 𝓡 M N).toLinearMap :=
   HopfModuleCat.braidedCategory_braiding_hom_hom 𝓡 M.obj N.obj
+
 /-- Underlying `H`-linear map of `(β_ M N).inv` in `FiniteHopfModuleCat k H`. -/
 theorem braidedCategory_braiding_inv_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : FiniteHopfModuleCat k H) :
     let _ := braidedCategory 𝓡; (β_ M N).inv.hom.hom = (braidEquiv 𝓡 M N).symm.toLinearMap :=
   HopfModuleCat.braidedCategory_braiding_inv_hom 𝓡 M.obj N.obj
+
 /-- Action of `(β_ M N).hom` on underlying `k`-tensor products in `FiniteHopfModuleCat k H`. -/
 @[simp] theorem tensorEquiv_braiding_hom_apply (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : FiniteHopfModuleCat k H) (z : ↑(M ⊗ N)) :
@@ -576,6 +594,7 @@ theorem braidedCategory_braiding_inv_hom (𝓡 : Bialgebra.UniversalRMatrix k H)
     tensorEquiv k H N M ((β_ M N).hom.hom.hom z) =
       _root_.TensorProduct.comm k M N (tensorPairAction k M N 𝓡.rElem (tensorEquiv k H M N z)) :=
   HopfModuleCat.tensorEquiv_braiding_hom_apply 𝓡 M.obj N.obj z
+
 /-- Action of `(β_ M N).inv` on underlying `k`-tensor products in `FiniteHopfModuleCat k H`. -/
 @[simp] theorem tensorEquiv_braiding_inv_apply (𝓡 : Bialgebra.UniversalRMatrix k H)
     (M N : FiniteHopfModuleCat k H) (z : ↑(N ⊗ M)) :
@@ -887,6 +906,7 @@ private instance instModuleFiniteKleinFourRat :
     Module.Finite ℚ (MonoidAlgebra ℚ KleinFourGroup) := by
   let _ : Fintype KleinFourGroup := inferInstanceAs (Fintype (ZMod 2 × ZMod 2))
   exact Module.Finite.of_basis (MonoidAlgebra.basis KleinFourGroup ℚ)
+
 /-- Positive `[Nontrivial]` witness: `trivialOfCocomm ℚ (MonoidAlgebra ℚ KleinFourGroup)` induces a
 symmetric braiding on `HopfModuleCat ℚ (MonoidAlgebra ℚ KleinFourGroup)`. -/
 theorem exists_symmetric_braidedCategory_hopfModuleCat_kleinFour :
@@ -896,6 +916,7 @@ theorem exists_symmetric_braidedCategory_hopfModuleCat_kleinFour :
   ⟨UniversalRMatrix.trivialOfCocomm ℚ _,
     HopfModuleCat.symmetricCategoryOfIsTriangular _ UniversalRMatrix.isTriangular_trivialOfCocomm,
     rfl⟩
+
 /-- Negative `[Nontrivial]` witness: `kleinFourRMatrix ℚ` induces a genuine non-symmetric braiding
 on `HopfModuleCat ℚ (MonoidAlgebra ℚ KleinFourGroup)`. -/
 theorem exists_not_symmetric_braidedCategory_hopfModuleCat_kleinFour :
@@ -906,6 +927,7 @@ theorem exists_not_symmetric_braidedCategory_hopfModuleCat_kleinFour :
   refine ⟨UniversalRMatrix.kleinFourRMatrix ℚ, ?_⟩
   rw [HopfModuleCat.symmetricCategory_iff_isTriangular]
   exact UniversalRMatrix.not_isTriangular_kleinFourRMatrix
+
 /-- Positive `[Nontrivial]` witness on `FiniteHopfModuleCat ℚ (MonoidAlgebra ℚ KleinFourGroup)`. -/
 theorem exists_symmetric_braidedCategory_finiteHopfModuleCat_kleinFour :
     ∃ 𝓡 : UniversalRMatrix ℚ (MonoidAlgebra ℚ KleinFourGroup),
@@ -915,6 +937,7 @@ theorem exists_symmetric_braidedCategory_finiteHopfModuleCat_kleinFour :
     FiniteHopfModuleCat.symmetricCategoryOfIsTriangular _
       UniversalRMatrix.isTriangular_trivialOfCocomm,
     rfl⟩
+
 /-- Negative `[Nontrivial]` witness on `FiniteHopfModuleCat ℚ (MonoidAlgebra ℚ KleinFourGroup)`:
 `kleinFourRMatrix ℚ` makes `FiniteHopfModuleCat` braided but not symmetric. -/
 theorem exists_not_symmetric_braidedCategory_finiteHopfModuleCat_kleinFour :

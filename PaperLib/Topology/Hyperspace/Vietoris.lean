@@ -71,15 +71,19 @@ variable {X Y : Type*} {k m n : ℕ}
 
 /-- Upper Vietoris family $\mathcal{V}^+(U) = \{A \subseteq X \mid A \subseteq U\}$. -/
 def vietorisUpper (U : Set X) : Set (Set X) := {A : Set X | A ⊆ U}
+
 /-- Definitional unfolding of `Set.vietorisUpper`. -/
 lemma vietorisUpper_def (U : Set X) : vietorisUpper U = {A : Set X | A ⊆ U} := rfl
+
 /-- Membership characterization for `Set.vietorisUpper`. -/
 @[simp, grind =] lemma mem_vietorisUpper_iff {U A : Set X} : A ∈ vietorisUpper U ↔ A ⊆ U := Iff.rfl
 
 /-- Lower Vietoris family $\mathcal{V}^-(U) = \{A \subseteq X \mid (A \cap U)\text{ nonempty}\}$. -/
 def vietorisLower (U : Set X) : Set (Set X) := {A : Set X | (A ∩ U).Nonempty}
+
 /-- Definitional unfolding of `Set.vietorisLower`. -/
 lemma vietorisLower_def (U : Set X) : vietorisLower U = {A : Set X | (A ∩ U).Nonempty} := rfl
+
 /-- Membership characterization for `Set.vietorisLower`. -/
 @[simp, grind =] lemma mem_vietorisLower_iff {U A : Set X} :
     A ∈ vietorisLower U ↔ (A ∩ U).Nonempty := Iff.rfl
@@ -87,9 +91,11 @@ lemma vietorisLower_def (U : Set X) : vietorisLower U = {A : Set X | (A ∩ U).N
 /-- Basic Vietoris family of subsets $A \subseteq \bigcup_j U_j$ meeting every $U_j$. -/
 def vietorisBasic (U : Fin k → Set X) : Set (Set X) :=
   vietorisUpper (⋃ j, U j) ∩ ⋂ j, vietorisLower (U j)
+
 /-- Definitional unfolding of `Set.vietorisBasic`. -/
 lemma vietorisBasic_def (U : Fin k → Set X) :
     vietorisBasic U = vietorisUpper (⋃ j, U j) ∩ ⋂ j, vietorisLower (U j) := rfl
+
 /-- Membership characterization for `Set.vietorisBasic`. -/
 @[simp, grind =] lemma mem_vietorisBasic_iff {U : Fin k → Set X} {A : Set X} :
     A ∈ vietorisBasic U ↔ A ⊆ (⋃ j, U j) ∧ ∀ j, (A ∩ U j).Nonempty := by simp [vietorisBasic]
@@ -101,9 +107,11 @@ lemma vietorisBasic_def (U : Fin k → Set X) :
 /-- Split basic Vietoris family of subsets $A \subseteq U_0$ meeting every $U_j$. -/
 def vietorisSplit (U₀ : Set X) (U : Fin k → Set X) : Set (Set X) :=
   vietorisUpper U₀ ∩ ⋂ j, vietorisLower (U j)
+
 /-- Definitional unfolding of `Set.vietorisSplit`. -/
 lemma vietorisSplit_def (U₀ : Set X) (U : Fin k → Set X) :
     vietorisSplit U₀ U = vietorisUpper U₀ ∩ ⋂ j, vietorisLower (U j) := rfl
+
 /-- Membership characterization for `Set.vietorisSplit`. -/
 @[simp, grind =] lemma mem_vietorisSplit_iff {U₀ : Set X} {U : Fin k → Set X} {A : Set X} :
     A ∈ vietorisSplit U₀ U ↔ A ⊆ U₀ ∧ ∀ j, (A ∩ U j).Nonempty := by simp [vietorisSplit]
@@ -111,9 +119,11 @@ lemma vietorisSplit_def (U₀ : Set X) (U : Fin k → Set X) :
 /-- A split Vietoris family with zero hit sets (`k = 0`) equals `Set.vietorisUpper U₀`. -/
 @[simp, grind =] lemma vietorisSplit_zero (U₀ : Set X) (U : Fin 0 → Set X) :
     vietorisSplit U₀ U = vietorisUpper U₀ := by ext A; simp
+
 /-- A split Vietoris family with upper bound `Set.univ` and one hit set equals `vietorisLower`. -/
 @[simp, grind =] lemma vietorisSplit_univ_singleton (U₁ : Set X) :
     vietorisSplit Set.univ ![U₁] = vietorisLower U₁ := by ext A; simp
+
 /-- Every basic Vietoris family `Set.vietorisBasic U` equals `Set.vietorisSplit (⋃ j, U j) U`. -/
 lemma vietorisBasic_eq_vietorisSplit (U : Fin k → Set X) :
     vietorisBasic U = vietorisSplit (⋃ j, U j) U := rfl
@@ -121,6 +131,7 @@ lemma vietorisBasic_eq_vietorisSplit (U : Fin k → Set X) :
 /-- Complementation duality: $(\mathcal{V}^+(U))^{\mathrm{c}} = \mathcal{V}^-(U^{\mathrm{c}})$. -/
 @[simp, grind =] lemma compl_vietorisUpper (U : Set X) :
     (vietorisUpper U)ᶜ = vietorisLower Uᶜ := by ext A; simp [Set.not_subset, Set.Nonempty]
+
 /-- Complementation duality: $(\mathcal{V}^-(U))^{\mathrm{c}} = \mathcal{V}^+(U^{\mathrm{c}})$. -/
 @[simp, grind =] lemma compl_vietorisLower (U : Set X) :
     (vietorisLower U)ᶜ = vietorisUpper Uᶜ := by ext A; simp [Set.Nonempty, Set.subset_def]
@@ -128,6 +139,7 @@ lemma vietorisBasic_eq_vietorisSplit (U : Fin k → Set X) :
 /-- Monotonicity of `Set.vietorisUpper` with respect to subset inclusion. -/
 lemma vietorisUpper_mono {U V : Set X} (hUV : U ⊆ V) : vietorisUpper U ⊆ vietorisUpper V :=
   fun _ hA ↦ hA.trans hUV
+
 /-- Monotonicity of `Set.vietorisLower` with respect to subset inclusion. -/
 lemma vietorisLower_mono {U V : Set X} (hUV : U ⊆ V) : vietorisLower U ⊆ vietorisLower V :=
   fun A hA ↦ hA.mono (Set.inter_subset_inter_right A hUV)
@@ -135,10 +147,13 @@ lemma vietorisLower_mono {U V : Set X} (hUV : U ⊆ V) : vietorisLower U ⊆ vie
 /-- Upper Vietoris boundary identity at `Set.univ`. -/
 @[simp, grind =] lemma vietorisUpper_univ : vietorisUpper (Set.univ : Set X) = Set.univ := by
   ext A; simp
+
 /-- Upper Vietoris boundary identity at `∅`. -/
 @[simp, grind =] lemma vietorisUpper_empty : vietorisUpper (∅ : Set X) = {∅} := by ext A; simp
+
 /-- Lower Vietoris boundary identity at `∅`. -/
 @[simp, grind =] lemma vietorisLower_empty : vietorisLower (∅ : Set X) = ∅ := by ext A; simp
+
 /-- Lower Vietoris boundary identity at `Set.univ`. -/
 @[simp, grind =] lemma vietorisLower_univ : vietorisLower (Set.univ : Set X) = {∅}ᶜ := by
   ext A; simp [Set.nonempty_iff_ne_empty]
@@ -146,6 +161,7 @@ lemma vietorisLower_mono {U V : Set X} (hUV : U ⊆ V) : vietorisLower U ⊆ vie
 /-- `Set.vietorisUpper` preserves binary intersections. -/
 @[simp, grind =] lemma vietorisUpper_inter (U V : Set X) :
     vietorisUpper (U ∩ V) = vietorisUpper U ∩ vietorisUpper V := by ext A; exact subset_inter_iff
+
 /-- `Set.vietorisLower` preserves binary unions. -/
 @[simp, grind =] lemma vietorisLower_union (U V : Set X) :
     vietorisLower (U ∪ V) = vietorisLower U ∪ vietorisLower V := by
@@ -168,13 +184,16 @@ lemma vietorisBasic_subset {U : Fin m → Set X} {V : Fin n → Set X}
 /-- Direct-image preimage of `Set.vietorisUpper`. -/
 @[simp, grind =] lemma preimage_image_vietorisUpper (f : X → Y) (V : Set Y) :
     Set.image f ⁻¹' vietorisUpper V = vietorisUpper (f ⁻¹' V) := by ext A; simp [image_subset_iff]
+
 /-- Direct-image preimage of `Set.vietorisLower`. -/
 @[simp, grind =] lemma preimage_image_vietorisLower (f : X → Y) (V : Set Y) :
     Set.image f ⁻¹' vietorisLower V = vietorisLower (f ⁻¹' V) := by ext A; simp [Set.Nonempty]
+
 /-- Direct-image preimage of `Set.vietorisBasic`. -/
 @[simp, grind =] lemma preimage_image_vietorisBasic (f : X → Y) (V : Fin k → Set Y) :
     Set.image f ⁻¹' vietorisBasic V = vietorisBasic (fun j ↦ f ⁻¹' V j) := by
   ext A; simp [image_subset_iff, preimage_iUnion, Set.Nonempty]
+
 /-- Direct-image preimage of `Set.vietorisSplit`. -/
 @[simp, grind =] lemma preimage_image_vietorisSplit (f : X → Y) (V₀ : Set Y) (V : Fin k → Set Y) :
     Set.image f ⁻¹' vietorisSplit V₀ V = vietorisSplit (f ⁻¹' V₀) (fun j ↦ f ⁻¹' V j) := by
@@ -184,20 +203,24 @@ lemma vietorisBasic_subset {U : Fin m → Set X} {V : Fin n → Set X}
 @[simp, grind =] lemma preimage_singleton_vietorisUpper (U : Set X) :
     (Set.singleton : X → Set X) ⁻¹' vietorisUpper U = U := by
   ext x; change ({x} : Set X) ⊆ U ↔ x ∈ U; simp
+
 /-- Preimage of `Set.vietorisLower` along `Set.singleton`. -/
 @[simp, grind =] lemma preimage_singleton_vietorisLower (U : Set X) :
     (Set.singleton : X → Set X) ⁻¹' vietorisLower U = U := by
   ext x; change (({x} : Set X) ∩ U).Nonempty ↔ x ∈ U; simp
+
 /-- Preimage of `Set.vietorisSplit U₀ U` along `Set.singleton` equals $U_0 \cap \bigcap_j U_j$. -/
 @[simp, grind =] lemma preimage_singleton_vietorisSplit (U₀ : Set X) (U : Fin k → Set X) :
     (Set.singleton : X → Set X) ⁻¹' vietorisSplit U₀ U = U₀ ∩ ⋂ j, U j := by
   rw [vietorisSplit_def, preimage_inter, preimage_iInter, preimage_singleton_vietorisUpper]
   simp_rw [preimage_singleton_vietorisLower]
+
 /-- For `1 ≤ k`, the preimage of `Set.vietorisBasic U` along `Set.singleton` is $\bigcap_j U_j$. -/
 lemma preimage_singleton_vietorisBasic_of_pos {k : ℕ} (hk : 1 ≤ k) (U : Fin k → Set X) :
     (Set.singleton : X → Set X) ⁻¹' vietorisBasic U = ⋂ j, U j := by
   rw [vietorisBasic_eq_vietorisSplit, preimage_singleton_vietorisSplit, inter_eq_right]
   exact (iInter_subset U ⟨0, hk⟩).trans (subset_iUnion U ⟨0, hk⟩)
+
 /-- For `k = 0`, the preimage of `Set.vietorisBasic U` along `Set.singleton` is empty. -/
 @[grind =] lemma preimage_singleton_vietorisBasic_zero (U : Fin 0 → Set X) :
     (Set.singleton : X → Set X) ⁻¹' vietorisBasic U = ∅ := by
@@ -232,6 +255,7 @@ end Compacts
 /-- In a compact Hausdorff space $X$, `↑(sSup S)` in `Compacts X` is `closure (⋃ K ∈ S, K)`. -/
 @[simp, norm_cast] theorem Compacts.coe_sSup (S : Set (Compacts X)) :
     (↑(sSup S) : Set X) = closure (⋃ K ∈ S, (K : Set X)) := rfl
+
 /-- In a compact Hausdorff space $X$, `↑(sInf S)` in `Compacts X` is $\bigcap_{K \in S} K$. -/
 @[simp, norm_cast] theorem Compacts.coe_sInf (S : Set (Compacts X)) :
     (↑(sInf S) : Set X) = ⋂ K ∈ S, (K : Set X) := rfl
@@ -277,16 +301,20 @@ noncomputable def Compacts.homeomorphSumNonemptyCompacts :
 lemma Compacts.homeomorphSumNonemptyCompacts_def :
     (Compacts.homeomorphSumNonemptyCompacts : PUnit ⊕ NonemptyCompacts X → Compacts X) =
       Sum.elim (fun _ ↦ ⊥) NonemptyCompacts.toCompacts := rfl
+
 /-- Evaluating `Compacts.homeomorphSumNonemptyCompacts` on the left summand yields `⊥`. -/
 @[simp, grind =] lemma Compacts.homeomorphSumNonemptyCompacts_apply_inl (u : PUnit) :
     Compacts.homeomorphSumNonemptyCompacts (X := X) (Sum.inl u) = ⊥ := rfl
+
 /-- Evaluating `Compacts.homeomorphSumNonemptyCompacts` on `Sum.inr K` yields `K.toCompacts`. -/
 @[simp, grind =] lemma Compacts.homeomorphSumNonemptyCompacts_apply_inr (K : NonemptyCompacts X) :
     Compacts.homeomorphSumNonemptyCompacts (Sum.inr K) = K.toCompacts := rfl
+
 /-- The inverse of `Compacts.homeomorphSumNonemptyCompacts` sends `⊥` to `Sum.inl PUnit.unit`. -/
 @[simp, grind =] lemma Compacts.homeomorphSumNonemptyCompacts_symm_bot :
     (Compacts.homeomorphSumNonemptyCompacts (X := X)).symm ⊥ = Sum.inl PUnit.unit :=
   Compacts.homeomorphSumNonemptyCompacts.injective (by simp)
+
 /-- The inverse of `Compacts.homeomorphSumNonemptyCompacts` sends `K.toCompacts` to `Sum.inr K`. -/
 @[simp, grind =] lemma Compacts.homeomorphSumNonemptyCompacts_symm_toCompacts
     (K : NonemptyCompacts X) :
@@ -303,24 +331,30 @@ variable {X : Type*} [TopologicalSpace X] {m n : ℕ}
 
 /-- Upper Vietoris set $U^+ \subseteq \mathcal{K}(X)$ of compact subsets $K \subseteq U$. -/
 def vietorisUpper (U : Set X) : Set (Compacts X) := SetLike.coe ⁻¹' Set.vietorisUpper U
+
 /-- Definitional unfolding of `Compacts.vietorisUpper`. -/
 lemma vietorisUpper_def (U : Set X) :
     vietorisUpper U = (SetLike.coe : Compacts X → Set X) ⁻¹' Set.vietorisUpper U := rfl
+
 /-- Membership characterization for `Compacts.vietorisUpper`. -/
 @[simp, grind =] lemma mem_vietorisUpper_iff {U : Set X} {K : Compacts X} :
     K ∈ vietorisUpper U ↔ (K : Set X) ⊆ U := Iff.rfl
+
 /-- Preimage of `Set.vietorisUpper U` along coercion `Compacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisUpper (U : Set X) :
     (SetLike.coe : Compacts X → Set X) ⁻¹' Set.vietorisUpper U = vietorisUpper U := rfl
 
 /-- Lower Vietoris set $U^- \subseteq \mathcal{K}(X)$ of compact subsets $K$ meeting $U$. -/
 def vietorisLower (U : Set X) : Set (Compacts X) := SetLike.coe ⁻¹' Set.vietorisLower U
+
 /-- Definitional unfolding of `Compacts.vietorisLower`. -/
 lemma vietorisLower_def (U : Set X) :
     vietorisLower U = (SetLike.coe : Compacts X → Set X) ⁻¹' Set.vietorisLower U := rfl
+
 /-- Membership characterization for `Compacts.vietorisLower`. -/
 @[simp, grind =] lemma mem_vietorisLower_iff {U : Set X} {K : Compacts X} :
     K ∈ vietorisLower U ↔ ((K : Set X) ∩ U).Nonempty := Iff.rfl
+
 /-- Preimage of `Set.vietorisLower U` along coercion `Compacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisLower (U : Set X) :
     (SetLike.coe : Compacts X → Set X) ⁻¹' Set.vietorisLower U = vietorisLower U := rfl
@@ -328,45 +362,59 @@ lemma vietorisLower_def (U : Set X) :
 /-- Complementation duality on `Compacts X`: `(vietorisUpper U)ᶜ = vietorisLower Uᶜ`. -/
 @[simp, grind =] lemma compl_vietorisUpper (U : Set X) : (vietorisUpper U)ᶜ = vietorisLower Uᶜ := by
   rw [vietorisUpper_def, ← preimage_compl, Set.compl_vietorisUpper, preimage_coe_vietorisLower]
+
 /-- Complementation duality on `Compacts X`: `(vietorisLower U)ᶜ = vietorisUpper Uᶜ`. -/
 @[simp, grind =] lemma compl_vietorisLower (U : Set X) : (vietorisLower U)ᶜ = vietorisUpper Uᶜ := by
   rw [vietorisLower_def, ← preimage_compl, Set.compl_vietorisLower, preimage_coe_vietorisUpper]
+
 /-- Monotonicity of `Compacts.vietorisUpper` under subset inclusion. -/
 lemma vietorisUpper_mono {U V : Set X} (hUV : U ⊆ V) : vietorisUpper U ⊆ vietorisUpper V :=
   preimage_mono (Set.vietorisUpper_mono hUV)
+
 /-- Monotonicity of `Compacts.vietorisLower` under subset inclusion. -/
 lemma vietorisLower_mono {U V : Set X} (hUV : U ⊆ V) : vietorisLower U ⊆ vietorisLower V :=
   preimage_mono (Set.vietorisLower_mono hUV)
+
 /-- `Compacts.vietorisUpper Set.univ` is the whole hyperspace. -/
 @[simp, grind =] lemma vietorisUpper_univ : vietorisUpper (Set.univ : Set X) = Set.univ := by
   ext K; simp
+
 /-- `Compacts.vietorisUpper ∅` consists solely of `⊥`. -/
 @[simp, grind =] lemma vietorisUpper_empty : vietorisUpper (∅ : Set X) = {⊥} := by ext K; simp
+
 /-- `Compacts.vietorisLower ∅` is empty. -/
 @[simp, grind =] lemma vietorisLower_empty : vietorisLower (∅ : Set X) = ∅ := by ext K; simp
+
 /-- `Compacts.vietorisLower Set.univ` is the complement of `{⊥}`. -/
 @[simp, grind =] lemma vietorisLower_univ : vietorisLower (Set.univ : Set X) = {⊥}ᶜ := by
   ext K; simp
+
 /-- `Compacts.vietorisUpper` preserves binary intersections. -/
 @[simp, grind =] lemma vietorisUpper_inter (U V : Set X) :
     vietorisUpper (U ∩ V) = vietorisUpper U ∩ vietorisUpper V := by
   rw [vietorisUpper_def, Set.vietorisUpper_inter, preimage_inter]; rfl
+
 /-- `Compacts.vietorisLower` preserves binary unions. -/
 @[simp, grind =] lemma vietorisLower_union (U V : Set X) :
     vietorisLower (U ∪ V) = vietorisLower U ∪ vietorisLower V := by
   rw [vietorisLower_def, Set.vietorisLower_union, preimage_union]; rfl
+
 /-- If $U$ is open in $X$, then `Compacts.vietorisUpper U` is open in `Compacts X`. -/
 lemma isOpen_vietorisUpper {U : Set X} (hU : IsOpen U) : IsOpen (vietorisUpper U) :=
   isOpen_subsets_of_isOpen hU
+
 /-- If $F$ is closed in $X$, then `Compacts.vietorisUpper F` is closed in `Compacts X`. -/
 lemma isClosed_vietorisUpper {F : Set X} (hF : IsClosed F) : IsClosed (vietorisUpper F) :=
   isClosed_subsets_of_isClosed hF
+
 /-- If $K$ is compact in $X$, then `Compacts.vietorisUpper K` is compact in `Compacts X`. -/
 lemma isCompact_vietorisUpper {K : Set X} (hK : IsCompact K) : IsCompact (vietorisUpper K) :=
   isCompact_subsets_of_isCompact hK
+
 /-- If $U$ is open in $X$, then `Compacts.vietorisLower U` is open in `Compacts X`. -/
 lemma isOpen_vietorisLower {U : Set X} (hU : IsOpen U) : IsOpen (vietorisLower U) :=
   isOpen_inter_nonempty_of_isOpen hU
+
 /-- If $F$ is closed in $X$, then `Compacts.vietorisLower F` is closed in `Compacts X`. -/
 lemma isClosed_vietorisLower {F : Set X} (hF : IsClosed F) : IsClosed (vietorisLower F) :=
   isClosed_inter_nonempty_of_isClosed hF
@@ -375,18 +423,22 @@ lemma isClosed_vietorisLower {F : Set X} (hF : IsClosed F) : IsClosed (vietorisL
 $U_i$. -/
 def vietorisBasicOpen (U₀ : Set X) (U : Fin n → Set X) : Set (Compacts X) :=
   vietorisUpper U₀ ∩ ⋂ i, vietorisLower (U i)
+
 /-- Definitional unfolding of `Compacts.vietorisBasicOpen`. -/
 lemma vietorisBasicOpen_def (U₀ : Set X) (U : Fin n → Set X) :
     vietorisBasicOpen U₀ U = vietorisUpper U₀ ∩ ⋂ i, vietorisLower (U i) := rfl
+
 /-- Membership characterization for `Compacts.vietorisBasicOpen`. -/
 @[simp, grind =] lemma mem_vietorisBasicOpen_iff {U₀ : Set X} {U : Fin n → Set X} {K : Compacts X} :
     K ∈ vietorisBasicOpen U₀ U ↔ (K : Set X) ⊆ U₀ ∧ ∀ i, ((K : Set X) ∩ U i).Nonempty := by
   simp [vietorisBasicOpen]
+
 /-- Preimage of `Set.vietorisSplit U₀ U` along coercion `Compacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisSplit (U₀ : Set X) (U : Fin n → Set X) :
     (SetLike.coe : Compacts X → Set X) ⁻¹' Set.vietorisSplit U₀ U = vietorisBasicOpen U₀ U := by
   rw [Set.vietorisSplit_def, preimage_inter, preimage_iInter, preimage_coe_vietorisUpper]
   simp_rw [preimage_coe_vietorisLower]; rfl
+
 /-- Binary intersection of `Compacts.vietorisBasicOpen` sets via `Fin.append`. -/
 @[simp, grind =] lemma vietorisBasicOpen_inter (U₀ V₀ : Set X)
     (U : Fin m → Set X) (V : Fin n → Set X) :
@@ -394,6 +446,7 @@ lemma vietorisBasicOpen_def (U₀ : Set X) (U : Fin n → Set X) :
       vietorisBasicOpen (U₀ ∩ V₀) (Fin.append U V) := by
   rw [← preimage_coe_vietorisSplit U₀ U, ← preimage_coe_vietorisSplit V₀ V, ← preimage_inter,
     Set.vietorisSplit_inter, preimage_coe_vietorisSplit]
+
 /-- `Compacts.vietorisBasicOpen U₀ U` is open whenever $U_0$ and each $U_i$ are open in $X$. -/
 lemma isOpen_vietorisBasicOpen {U₀ : Set X} {U : Fin n → Set X}
     (hU₀ : IsOpen U₀) (hU : ∀ i, IsOpen (U i)) : IsOpen (vietorisBasicOpen U₀ U) :=
@@ -405,11 +458,13 @@ $U_0$ and each $U_i$ open in $X$. -/
 def vietorisSplitBasis : Set (Set (Compacts X)) :=
   {B | ∃ (k : ℕ) (U₀ : Set X) (U : Fin k → Set X),
     IsOpen U₀ ∧ (∀ i, IsOpen (U i)) ∧ B = vietorisBasicOpen U₀ U}
+
 variable (X) in
 /-- Definitional unfolding of `Compacts.vietorisSplitBasis`. -/
 lemma vietorisSplitBasis_def :
     vietorisSplitBasis X = {B | ∃ (k : ℕ) (U₀ : Set X) (U : Fin k → Set X),
       IsOpen U₀ ∧ (∀ i, IsOpen (U i)) ∧ B = vietorisBasicOpen U₀ U} := rfl
+
 /-- Membership characterization for `Compacts.vietorisSplitBasis`. -/
 @[grind =] lemma mem_vietorisSplitBasis_iff {B : Set (Compacts X)} :
     B ∈ vietorisSplitBasis X ↔ ∃ (k : ℕ) (U₀ : Set X) (U : Fin k → Set X),
@@ -435,6 +490,7 @@ theorem isTopologicalBasis_vietorisSplitBasis :
 /-- Preimage of `Compacts.vietorisUpper U` along the singleton embedding `X → Compacts X`. -/
 @[simp, grind =] lemma preimage_singleton_vietorisUpper (U : Set X) :
     ({·} : X → Compacts X) ⁻¹' vietorisUpper U = U := by ext x; simp
+
 /-- Preimage of `Compacts.vietorisLower U` along the singleton embedding `X → Compacts X`. -/
 @[simp, grind =] lemma preimage_singleton_vietorisLower (U : Set X) :
     ({·} : X → Compacts X) ⁻¹' vietorisLower U = U := by ext x; simp
@@ -448,30 +504,38 @@ variable {X : Type*} [TopologicalSpace X] {k : ℕ}
 
 /-- Upper Vietoris set $U^+$ in `NonemptyCompacts X` of nonempty compact subsets $K \subseteq U$. -/
 def vietorisUpper (U : Set X) : Set (NonemptyCompacts X) := SetLike.coe ⁻¹' Set.vietorisUpper U
+
 /-- Definitional unfolding of `NonemptyCompacts.vietorisUpper`. -/
 lemma vietorisUpper_def (U : Set X) :
     vietorisUpper U = (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisUpper U := rfl
+
 /-- Membership characterization for `NonemptyCompacts.vietorisUpper`. -/
 @[simp, grind =] lemma mem_vietorisUpper_iff {U : Set X} {K : NonemptyCompacts X} :
     K ∈ vietorisUpper U ↔ (K : Set X) ⊆ U := Iff.rfl
+
 /-- Preimage of `Set.vietorisUpper U` along coercion `NonemptyCompacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisUpper (U : Set X) :
     (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisUpper U = vietorisUpper U := rfl
+
 /-- Preimage of `Compacts.vietorisUpper U` along `NonemptyCompacts.toCompacts`. -/
 @[simp, grind =] lemma preimage_toCompacts_vietorisUpper (U : Set X) :
     toCompacts ⁻¹' Compacts.vietorisUpper U = vietorisUpper U := rfl
 
 /-- Lower Vietoris set $U^-$ in `NonemptyCompacts X` of nonempty compact subsets $K$ meeting $U$. -/
 def vietorisLower (U : Set X) : Set (NonemptyCompacts X) := SetLike.coe ⁻¹' Set.vietorisLower U
+
 /-- Definitional unfolding of `NonemptyCompacts.vietorisLower`. -/
 lemma vietorisLower_def (U : Set X) :
     vietorisLower U = (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisLower U := rfl
+
 /-- Membership characterization for `NonemptyCompacts.vietorisLower`. -/
 @[simp, grind =] lemma mem_vietorisLower_iff {U : Set X} {K : NonemptyCompacts X} :
     K ∈ vietorisLower U ↔ ((K : Set X) ∩ U).Nonempty := Iff.rfl
+
 /-- Preimage of `Set.vietorisLower U` along coercion `NonemptyCompacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisLower (U : Set X) :
     (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisLower U = vietorisLower U := rfl
+
 /-- Preimage of `Compacts.vietorisLower U` along `NonemptyCompacts.toCompacts`. -/
 @[simp, grind =] lemma preimage_toCompacts_vietorisLower (U : Set X) :
     toCompacts ⁻¹' Compacts.vietorisLower U = vietorisLower U := rfl
@@ -480,16 +544,20 @@ lemma vietorisLower_def (U : Set X) :
 meeting every $U_j$. -/
 def vietorisBasic (U : Fin k → Set X) : Set (NonemptyCompacts X) :=
   SetLike.coe ⁻¹' Set.vietorisBasic U
+
 /-- Definitional unfolding of `NonemptyCompacts.vietorisBasic`. -/
 lemma vietorisBasic_def (U : Fin k → Set X) :
     vietorisBasic U = (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisBasic U := rfl
+
 /-- Membership characterization for `NonemptyCompacts.vietorisBasic`. -/
 @[simp, grind =] lemma mem_vietorisBasic_iff {U : Fin k → Set X} {K : NonemptyCompacts X} :
     K ∈ vietorisBasic U ↔ (K : Set X) ⊆ (⋃ j, U j) ∧ ∀ j, ((K : Set X) ∩ U j).Nonempty := by
   simp [vietorisBasic]
+
 /-- Preimage of `Set.vietorisBasic U` along coercion `NonemptyCompacts X → Set X`. -/
 @[simp, grind =] lemma preimage_coe_vietorisBasic (U : Fin k → Set X) :
     (SetLike.coe : NonemptyCompacts X → Set X) ⁻¹' Set.vietorisBasic U = vietorisBasic U := rfl
+
 /-- Preimage of `Compacts.vietorisBasicOpen (⋃ j, U j) U` along `NonemptyCompacts.toCompacts`. -/
 @[simp, grind =] lemma preimage_toCompacts_vietorisBasicOpen (U : Fin k → Set X) :
     toCompacts ⁻¹' Compacts.vietorisBasicOpen (⋃ j, U j) U = vietorisBasic U := by ext K; simp
@@ -553,27 +621,35 @@ lemma vietorisBasic_inter {m n : ℕ} (U : Fin m → Set X) (V : Fin n → Set X
 /-- Complementation duality on `NonemptyCompacts X`: `(vietorisUpper U)ᶜ = vietorisLower Uᶜ`. -/
 @[simp, grind =] lemma compl_vietorisUpper (U : Set X) : (vietorisUpper U)ᶜ = vietorisLower Uᶜ := by
   rw [vietorisUpper_def, ← preimage_compl, Set.compl_vietorisUpper, preimage_coe_vietorisLower]
+
 /-- Complementation duality on `NonemptyCompacts X`: `(vietorisLower U)ᶜ = vietorisUpper Uᶜ`. -/
 @[simp, grind =] lemma compl_vietorisLower (U : Set X) : (vietorisLower U)ᶜ = vietorisUpper Uᶜ := by
   rw [vietorisLower_def, ← preimage_compl, Set.compl_vietorisLower, preimage_coe_vietorisUpper]
+
 /-- Monotonicity of `NonemptyCompacts.vietorisUpper` under subset inclusion. -/
 lemma vietorisUpper_mono {U V : Set X} (hUV : U ⊆ V) : vietorisUpper U ⊆ vietorisUpper V :=
   preimage_mono (Set.vietorisUpper_mono hUV)
+
 /-- Monotonicity of `NonemptyCompacts.vietorisLower` under subset inclusion. -/
 lemma vietorisLower_mono {U V : Set X} (hUV : U ⊆ V) : vietorisLower U ⊆ vietorisLower V :=
   preimage_mono (Set.vietorisLower_mono hUV)
+
 /-- If $U$ is open in $X$, then `NonemptyCompacts.vietorisUpper U` is open. -/
 lemma isOpen_vietorisUpper {U : Set X} (hU : IsOpen U) : IsOpen (vietorisUpper U) :=
   isOpen_subsets_of_isOpen hU
+
 /-- If $F$ is closed in $X$, then `NonemptyCompacts.vietorisUpper F` is closed. -/
 lemma isClosed_vietorisUpper {F : Set X} (hF : IsClosed F) : IsClosed (vietorisUpper F) :=
   isClosed_subsets_of_isClosed hF
+
 /-- If $U$ is open in $X$, then `NonemptyCompacts.vietorisLower U` is open. -/
 lemma isOpen_vietorisLower {U : Set X} (hU : IsOpen U) : IsOpen (vietorisLower U) :=
   isOpen_inter_nonempty_of_isOpen hU
+
 /-- If $F$ is closed in $X$, then `NonemptyCompacts.vietorisLower F` is closed. -/
 lemma isClosed_vietorisLower {F : Set X} (hF : IsClosed F) : IsClosed (vietorisLower F) :=
   isClosed_inter_nonempty_of_isClosed hF
+
 /-- `NonemptyCompacts.vietorisBasic U` is open whenever each $U_i$ is open in $X$. -/
 lemma isOpen_vietorisBasic {U : Fin k → Set X} (hU : ∀ i, IsOpen (U i)) :
     IsOpen (vietorisBasic U) := by
@@ -585,11 +661,13 @@ variable (X) in
 `vietorisBasic U` with $1 \le k$ and each $U_i$ open in $X$. -/
 def vietorisBasicBasis : Set (Set (NonemptyCompacts X)) :=
   {B | ∃ (k : ℕ) (_ : 1 ≤ k) (U : Fin k → Set X), (∀ i, IsOpen (U i)) ∧ B = vietorisBasic U}
+
 variable (X) in
 /-- Definitional unfolding of `NonemptyCompacts.vietorisBasicBasis`. -/
 lemma vietorisBasicBasis_def :
     vietorisBasicBasis X = {B | ∃ (k : ℕ) (_ : 1 ≤ k) (U : Fin k → Set X),
       (∀ i, IsOpen (U i)) ∧ B = vietorisBasic U} := rfl
+
 /-- Membership characterization for `NonemptyCompacts.vietorisBasicBasis`. -/
 @[grind =] lemma mem_vietorisBasicBasis_iff {B : Set (NonemptyCompacts X)} :
     B ∈ vietorisBasicBasis X ↔ ∃ (k : ℕ) (_ : 1 ≤ k) (U : Fin k → Set X),
@@ -615,6 +693,7 @@ theorem isTopologicalBasis_vietorisBasicBasis :
 /-- Preimage of `NonemptyCompacts.vietorisUpper U` along the singleton embedding. -/
 @[simp, grind =] lemma preimage_singleton_vietorisUpper (U : Set X) :
     ({·} : X → NonemptyCompacts X) ⁻¹' vietorisUpper U = U := by ext x; simp
+
 /-- Preimage of `NonemptyCompacts.vietorisLower U` along the singleton embedding. -/
 @[simp, grind =] lemma preimage_singleton_vietorisLower (U : Set X) :
     ({·} : X → NonemptyCompacts X) ⁻¹' vietorisLower U = U := by ext x; simp
@@ -633,25 +712,32 @@ def mapHomeomorph (e : X ≃ₜ Y) : Compacts X ≃ₜ Compacts Y where
   toEquiv := Compacts.equiv e
   continuous_toFun := e.continuous.compacts_map
   continuous_invFun := e.symm.continuous.compacts_map
+
 /-- Definitional unfolding of the forward map of `Compacts.mapHomeomorph`. -/
 lemma mapHomeomorph_def (e : X ≃ₜ Y) :
     (mapHomeomorph e : Compacts X → Compacts Y) = Compacts.map e e.continuous := rfl
+
 /-- Evaluating `Compacts.mapHomeomorph e` equals `Compacts.map e e.continuous`. -/
 @[simp, grind =] lemma mapHomeomorph_apply (e : X ≃ₜ Y) (K : Compacts X) :
     mapHomeomorph e K = Compacts.map e e.continuous K := rfl
+
 /-- Evaluating `(Compacts.mapHomeomorph e).symm` equals `Compacts.map e.symm e.symm.continuous`. -/
 @[simp, grind =] lemma mapHomeomorph_symm_apply (e : X ≃ₜ Y) (L : Compacts Y) :
     (mapHomeomorph e).symm L = Compacts.map e.symm e.symm.continuous L := rfl
+
 /-- `Compacts.mapHomeomorph` preserves the identity homeomorphism. -/
 @[simp, grind =] lemma mapHomeomorph_refl :
     mapHomeomorph (Homeomorph.refl X) = Homeomorph.refl (Compacts X) := by ext K : 1; exact map_id K
+
 /-- `Compacts.mapHomeomorph` commutes with taking inverses. -/
 @[simp, grind =] lemma mapHomeomorph_symm (e : X ≃ₜ Y) :
     mapHomeomorph e.symm = (mapHomeomorph e).symm := rfl
+
 /-- `Compacts.mapHomeomorph` is functorial with respect to composition. -/
 @[simp, grind =] lemma mapHomeomorph_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     mapHomeomorph (e₁.trans e₂) = (mapHomeomorph e₁).trans (mapHomeomorph e₂) := by
   ext K : 1; exact map_comp e₂ e₁ e₂.continuous e₁.continuous K
+
 /-- The underlying equivalence of `Compacts.mapHomeomorph e` is `Compacts.equiv e`. -/
 @[simp, grind =] lemma toEquiv_mapHomeomorph (e : X ≃ₜ Y) :
     (mapHomeomorph e).toEquiv = Compacts.equiv e := rfl
@@ -660,9 +746,11 @@ lemma mapHomeomorph_def (e : X ≃ₜ Y) :
 @[simp, grind =] lemma preimage_map_vietorisUpper (f : X → Y) (hf : Continuous f) (V : Set Y) :
     Compacts.map f hf ⁻¹' vietorisUpper V = vietorisUpper (f ⁻¹' V) := by
   ext K; simp [image_subset_iff]
+
 /-- Preimage of `Compacts.vietorisLower V` along `Compacts.map f hf`. -/
 @[simp, grind =] lemma preimage_map_vietorisLower (f : X → Y) (hf : Continuous f) (V : Set Y) :
     Compacts.map f hf ⁻¹' vietorisLower V = vietorisLower (f ⁻¹' V) := by ext K; simp [Set.Nonempty]
+
 /-- Preimage of `Compacts.vietorisBasicOpen V₀ V` along `Compacts.map f hf`. -/
 @[simp, grind =] lemma preimage_map_vietorisBasicOpen (f : X → Y) (hf : Continuous f)
     (V₀ : Set Y) (V : Fin n → Set Y) :
@@ -702,9 +790,11 @@ theorem denseRange_map_iff {f : X → Y} (hf : Continuous f) :
 variable (X) in
 /-- Incidence set $\{(K, x) \in \mathcal{K}(X) \times X \mid x \in K\}$ on `Compacts X × X`. -/
 def incidenceSet : Set (Compacts X × X) := {p | p.2 ∈ p.1}
+
 variable (X) in
 /-- Definitional unfolding of `Compacts.incidenceSet`. -/
 lemma incidenceSet_def : incidenceSet X = {p : Compacts X × X | p.2 ∈ p.1} := rfl
+
 /-- Membership characterization for `Compacts.incidenceSet`. -/
 @[simp, grind =] lemma mem_incidenceSet_iff {p : Compacts X × X} :
     p ∈ incidenceSet X ↔ p.2 ∈ p.1 := Iff.rfl
@@ -769,23 +859,29 @@ protected def equiv (e : X ≃ₜ Y) : NonemptyCompacts X ≃ NonemptyCompacts Y
   invFun := NonemptyCompacts.map e.symm e.symm.continuous
   left_inv K := by ext1; simp only [coe_map, ← image_comp, e.symm_comp_self, image_id]
   right_inv L := by ext1; simp only [coe_map, ← image_comp, e.self_comp_symm, image_id]
+
 /-- Definitional unfolding of the forward map of `NonemptyCompacts.equiv`. -/
 lemma equiv_def (e : X ≃ₜ Y) :
     (NonemptyCompacts.equiv e : NonemptyCompacts X → NonemptyCompacts Y) =
       NonemptyCompacts.map e e.continuous := rfl
+
 /-- Evaluating `NonemptyCompacts.equiv e` equals `NonemptyCompacts.map e e.continuous`. -/
 @[simp, grind =] lemma equiv_apply (e : X ≃ₜ Y) (K : NonemptyCompacts X) :
     NonemptyCompacts.equiv e K = NonemptyCompacts.map e e.continuous K := rfl
+
 /-- Evaluating `(NonemptyCompacts.equiv e).symm` equals `NonemptyCompacts.map e.symm`. -/
 @[simp, grind =] lemma equiv_symm_apply (e : X ≃ₜ Y) (L : NonemptyCompacts Y) :
     (NonemptyCompacts.equiv e).symm L = NonemptyCompacts.map e.symm e.symm.continuous L := rfl
+
 /-- `NonemptyCompacts.equiv` preserves the identity homeomorphism. -/
 @[simp, grind =] lemma equiv_refl :
     NonemptyCompacts.equiv (Homeomorph.refl X) = Equiv.refl (NonemptyCompacts X) :=
   Equiv.ext map_id
+
 /-- `NonemptyCompacts.equiv` commutes with taking inverses. -/
 @[simp, grind =] lemma equiv_symm (e : X ≃ₜ Y) :
     NonemptyCompacts.equiv e.symm = (NonemptyCompacts.equiv e).symm := rfl
+
 /-- `NonemptyCompacts.equiv` is functorial with respect to composition. -/
 @[simp, grind =] lemma equiv_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     NonemptyCompacts.equiv (e₁.trans e₂) =
@@ -797,27 +893,34 @@ def mapHomeomorph (e : X ≃ₜ Y) : NonemptyCompacts X ≃ₜ NonemptyCompacts 
   toEquiv := NonemptyCompacts.equiv e
   continuous_toFun := e.continuous.nonemptyCompacts_map
   continuous_invFun := e.symm.continuous.nonemptyCompacts_map
+
 /-- Definitional unfolding of the forward map of `NonemptyCompacts.mapHomeomorph`. -/
 lemma mapHomeomorph_def (e : X ≃ₜ Y) :
     (mapHomeomorph e : NonemptyCompacts X → NonemptyCompacts Y) =
       NonemptyCompacts.map e e.continuous := rfl
+
 /-- Evaluating `NonemptyCompacts.mapHomeomorph e` equals `NonemptyCompacts.map e e.continuous`. -/
 @[simp, grind =] lemma mapHomeomorph_apply (e : X ≃ₜ Y) (K : NonemptyCompacts X) :
     mapHomeomorph e K = NonemptyCompacts.map e e.continuous K := rfl
+
 /-- Evaluating `(NonemptyCompacts.mapHomeomorph e).symm` equals `NonemptyCompacts.map e.symm`. -/
 @[simp, grind =] lemma mapHomeomorph_symm_apply (e : X ≃ₜ Y) (L : NonemptyCompacts Y) :
     (mapHomeomorph e).symm L = NonemptyCompacts.map e.symm e.symm.continuous L := rfl
+
 /-- `NonemptyCompacts.mapHomeomorph` preserves the identity homeomorphism. -/
 @[simp, grind =] lemma mapHomeomorph_refl :
     mapHomeomorph (Homeomorph.refl X) = Homeomorph.refl (NonemptyCompacts X) := by
   ext K : 1; exact map_id K
+
 /-- `NonemptyCompacts.mapHomeomorph` commutes with taking inverses. -/
 @[simp, grind =] lemma mapHomeomorph_symm (e : X ≃ₜ Y) :
     mapHomeomorph e.symm = (mapHomeomorph e).symm := rfl
+
 /-- `NonemptyCompacts.mapHomeomorph` is functorial with respect to composition. -/
 @[simp, grind =] lemma mapHomeomorph_trans (e₁ : X ≃ₜ Y) (e₂ : Y ≃ₜ Z) :
     mapHomeomorph (e₁.trans e₂) = (mapHomeomorph e₁).trans (mapHomeomorph e₂) := by
   ext K : 1; exact map_comp e₂ e₁ e₂.continuous e₁.continuous K
+
 /-- The underlying equivalence of `NonemptyCompacts.mapHomeomorph e` is
 `NonemptyCompacts.equiv e`. -/
 @[simp, grind =] lemma toEquiv_mapHomeomorph (e : X ≃ₜ Y) :
@@ -827,10 +930,12 @@ lemma mapHomeomorph_def (e : X ≃ₜ Y) :
 @[simp, grind =] lemma preimage_map_vietorisUpper (f : X → Y) (hf : Continuous f) (V : Set Y) :
     NonemptyCompacts.map f hf ⁻¹' vietorisUpper V = vietorisUpper (f ⁻¹' V) := by
   ext K; simp [image_subset_iff]
+
 /-- Preimage of `NonemptyCompacts.vietorisLower V` along `NonemptyCompacts.map f hf`. -/
 @[simp, grind =] lemma preimage_map_vietorisLower (f : X → Y) (hf : Continuous f) (V : Set Y) :
     NonemptyCompacts.map f hf ⁻¹' vietorisLower V = vietorisLower (f ⁻¹' V) := by
   ext K; simp [Set.Nonempty]
+
 /-- Preimage of `NonemptyCompacts.vietorisBasic V` along `NonemptyCompacts.map f hf`. -/
 @[simp, grind =] lemma preimage_map_vietorisBasic (f : X → Y) (hf : Continuous f)
     (V : Fin k → Set Y) :
@@ -867,9 +972,11 @@ theorem denseRange_map_iff {f : X → Y} (hf : Continuous f) :
 variable (X) in
 /-- Incidence set $\{(K, x) \mid x \in K\}$ on `NonemptyCompacts X × X`. -/
 def incidenceSet : Set (NonemptyCompacts X × X) := {p | p.2 ∈ p.1}
+
 variable (X) in
 /-- Definitional unfolding of `NonemptyCompacts.incidenceSet`. -/
 lemma incidenceSet_def : incidenceSet X = {p : NonemptyCompacts X × X | p.2 ∈ p.1} := rfl
+
 /-- Membership characterization for `NonemptyCompacts.incidenceSet`. -/
 @[simp, grind =] lemma mem_incidenceSet_iff {p : NonemptyCompacts X × X} :
     p ∈ incidenceSet X ↔ p.2 ∈ p.1 := Iff.rfl

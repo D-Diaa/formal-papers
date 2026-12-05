@@ -131,8 +131,11 @@ variable {A : Type*}
 @[expose] def toTree : TreeSpace A ≃ tree A := Equiv.refl _
 
 @[simp] theorem ofTree_symm : (ofTree (A := A)).symm = toTree := rfl
+
 @[simp] theorem toTree_symm : (toTree (A := A)).symm = ofTree := rfl
+
 @[simp, grind =] theorem toTree_ofTree (T : tree A) : toTree (ofTree T) = T := rfl
+
 @[simp, grind =] theorem ofTree_toTree (T : TreeSpace A) : ofTree (toTree T) = T := rfl
 
 /-- Membership and subset coercion on `TreeSpace A` viewing descriptive trees as subsets of
@@ -148,6 +151,7 @@ instance instSetLike (A : Type*) : SetLike (TreeSpace A) (List A) where
     ((ofTree T : TreeSpace A) : Set (List A)) = (T : Set (List A)) := rfl
 
 @[simp, grind =] theorem mem_toTree {T : TreeSpace A} {u : List A} : u ∈ T.toTree ↔ u ∈ T := Iff.rfl
+
 @[simp, grind =] theorem mem_ofTree {T : tree A} {u : List A} : u ∈ ofTree T ↔ u ∈ T := Iff.rfl
 
 /-- Extensionality for descriptive trees in `TreeSpace A`. -/
@@ -177,26 +181,41 @@ instance instIsConcreteLE (A : Type*) : IsConcreteLE (TreeSpace A) (List A) wher
 
 @[simp] theorem coe_ofTreeOrderIso (T : tree A) : (ofTreeOrderIso A T : TreeSpace A) = ofTree T :=
   rfl
+
 @[simp] theorem ofTreeOrderIso_symm_apply (T : TreeSpace A) :
     (ofTreeOrderIso A).symm T = T.toTree := rfl
+
 @[simp, grind =] theorem toTree_bot : (⊥ : TreeSpace A).toTree = ⊥ := rfl
+
 @[simp, grind =] theorem toTree_top : (⊤ : TreeSpace A).toTree = ⊤ := rfl
+
 @[simp, grind =] theorem ofTree_bot : ofTree (⊥ : tree A) = ⊥ := rfl
+
 @[simp, grind =] theorem ofTree_top : ofTree (⊤ : tree A) = ⊤ := rfl
+
 @[simp, grind =] theorem toTree_sup (S T : TreeSpace A) : (S ⊔ T).toTree = S.toTree ⊔ T.toTree :=
   rfl
+
 @[simp, grind =] theorem toTree_inf (S T : TreeSpace A) : (S ⊓ T).toTree = S.toTree ⊓ T.toTree :=
   rfl
+
 @[simp, grind =] theorem coe_bot : ((⊥ : TreeSpace A) : Set (List A)) = ∅ := rfl
+
 @[simp, grind =] theorem coe_top : ((⊤ : TreeSpace A) : Set (List A)) = univ := rfl
+
 @[simp, grind =] theorem coe_sup (S T : TreeSpace A) :
     ((S ⊔ T : TreeSpace A) : Set (List A)) = (S : Set (List A)) ∪ (T : Set (List A)) := rfl
+
 @[simp, grind =] theorem coe_inf (S T : TreeSpace A) :
     ((S ⊓ T : TreeSpace A) : Set (List A)) = (S : Set (List A)) ∩ (T : Set (List A)) := rfl
+
 @[simp, grind =] theorem mem_bot {u : List A} : u ∈ (⊥ : TreeSpace A) ↔ False := Iff.rfl
+
 @[simp, grind =] theorem mem_top {u : List A} : u ∈ (⊤ : TreeSpace A) ↔ True := Iff.rfl
+
 @[simp, grind =] theorem mem_sup {S T : TreeSpace A} {u : List A} : u ∈ S ⊔ T ↔ u ∈ S ∨ u ∈ T :=
   Iff.rfl
+
 @[simp, grind =] theorem mem_inf {S T : TreeSpace A} {u : List A} : u ∈ S ⊓ T ↔ u ∈ S ∧ u ∈ T :=
   Iff.rfl
 
@@ -233,6 +252,7 @@ theorem toCantorPowerset_def {A : Type*} (T : TreeSpace A) :
 
 @[simp, grind =] theorem coe_toCantorPowerset {A : Type*} (T : TreeSpace A) :
     SetLike.coe (toCantorPowerset T) = (T : Set (List A)) := rfl
+
 @[simp, grind =] theorem mem_toCantorPowerset {A : Type*} {T : TreeSpace A} {u : List A} :
     u ∈ toCantorPowerset T ↔ u ∈ T := Iff.rfl
 
@@ -282,21 +302,28 @@ variable {A : Type*}
 
 /-- Positive node-membership evaluation set `{T : TreeSpace A | u ∈ T}` at `u : List A`. -/
 @[expose] def posNodeEval (u : List A) : Set (TreeSpace A) := {T | u ∈ T}
+
 theorem posNodeEval_def (u : List A) : posNodeEval u = {T : TreeSpace A | u ∈ T} := rfl
 
 /-- Negative node-membership evaluation set `{T : TreeSpace A | u ∉ T}` at `u : List A`. -/
 @[expose] def negNodeEval (u : List A) : Set (TreeSpace A) := {T | u ∉ T}
+
 theorem negNodeEval_def (u : List A) : negNodeEval u = {T : TreeSpace A | u ∉ T} := rfl
 
 @[simp, grind =] theorem mem_posNodeEval {u : List A} {T : TreeSpace A} :
     T ∈ posNodeEval u ↔ u ∈ T := Iff.rfl
+
 @[simp, grind =] theorem mem_negNodeEval {u : List A} {T : TreeSpace A} :
     T ∈ negNodeEval u ↔ u ∉ T := Iff.rfl
+
 @[simp, grind =] theorem compl_posNodeEval (u : List A) : (posNodeEval u)ᶜ = negNodeEval u := rfl
+
 @[simp, grind =] theorem compl_negNodeEval (u : List A) : (negNodeEval u)ᶜ = posNodeEval u := by
   ext T; simp
+
 @[simp, grind =] theorem preimage_toCantorPowerset_posEval (u : List A) :
     toCantorPowerset ⁻¹' CantorPowerset.posEval u = posNodeEval u := rfl
+
 @[simp, grind =] theorem preimage_toCantorPowerset_negEval (u : List A) :
     toCantorPowerset ⁻¹' CantorPowerset.negEval u = negNodeEval u := rfl
 
@@ -310,11 +337,14 @@ theorem isClopen_negNodeEval (u : List A) : IsClopen (negNodeEval u) :=
 
 /-- Positive node-evaluation sets are open in `TreeSpace A`. -/
 theorem isOpen_posNodeEval (u : List A) : IsOpen (posNodeEval u) := (isClopen_posNodeEval u).isOpen
+
 /-- Positive node-evaluation sets are closed in `TreeSpace A`. -/
 theorem isClosed_posNodeEval (u : List A) : IsClosed (posNodeEval u) :=
   (isClopen_posNodeEval u).isClosed
+
 /-- Negative node-evaluation sets are open in `TreeSpace A`. -/
 theorem isOpen_negNodeEval (u : List A) : IsOpen (negNodeEval u) := (isClopen_negNodeEval u).isOpen
+
 /-- Negative node-evaluation sets are closed in `TreeSpace A`. -/
 theorem isClosed_negNodeEval (u : List A) : IsClosed (negNodeEval u) :=
   (isClopen_negNodeEval u).isClosed
@@ -395,8 +425,10 @@ section WellFoundedLocusAndAnalyticBridges
 /-- The **well-founded locus** `WF(A) ⊆ TreeSpace A` of well-founded descriptive trees on `A`. -/
 @[expose] def wellFoundedTrees (A : Type*) : Set (TreeSpace A) :=
   {T : TreeSpace A | Tree.IsWellFounded T.toTree}
+
 theorem wellFoundedTrees_def (A : Type*) :
     wellFoundedTrees A = {T : TreeSpace A | Tree.IsWellFounded T.toTree} := rfl
+
 @[simp, grind =] theorem mem_wellFoundedTrees {A : Type*} {T : TreeSpace A} :
     T ∈ wellFoundedTrees A ↔ Tree.IsWellFounded T.toTree := Iff.rfl
 
@@ -505,8 +537,10 @@ private lemma isClopen_biInter_finset_nat {Y : Type*} [TopologicalSpace Y] (s : 
 /-- Closed branch-incidence relation `{(T, α) : TreeSpace A × (ℕ → A) | ∀ n, seqPrefix α n ∈ T}`. -/
 @[expose] def branchIncidenceSet (A : Type*) : Set (TreeSpace A × (ℕ → A)) :=
   {p : TreeSpace A × (ℕ → A) | ∀ n : ℕ, seqPrefix p.2 n ∈ p.1}
+
 theorem branchIncidenceSet_def (A : Type*) :
     branchIncidenceSet A = {p : TreeSpace A × (ℕ → A) | ∀ n : ℕ, seqPrefix p.2 n ∈ p.1} := rfl
+
 @[grind =] theorem mem_branchIncidenceSet {A : Type*} {p : TreeSpace A × (ℕ → A)} :
     p ∈ branchIncidenceSet A ↔ ∀ n : ℕ, seqPrefix p.2 n ∈ p.1 := Iff.rfl
 
@@ -564,9 +598,11 @@ theorem isCoanalyticSet_wellFoundedTrees (A : Type*) [Countable A] :
       property := fun w a hw k hk hy ↦
         let ⟨α, hαw, hαh⟩ := hw k (by simp; omega) hy
         ⟨α, (List.prefix_append w [a]).wordCylinder_subset hαw, hαh⟩ }
+
 theorem lusinSierpinskiTree_def {Y : Type*} (C : ℕ → Set Y) (h : (ℕ → ℕ) → Y) (y : Y) :
     (lusinSierpinskiTree C h y : Set (List ℕ)) =
       {w : List ℕ | ∀ k < w.length, y ∈ C k → (wordCylinder w ∩ h ⁻¹' C k).Nonempty} := rfl
+
 @[grind =] theorem mem_lusinSierpinskiTree {Y : Type*} {C : ℕ → Set Y} {h : (ℕ → ℕ) → Y}
     {y : Y} {w : List ℕ} :
     w ∈ lusinSierpinskiTree C h y ↔

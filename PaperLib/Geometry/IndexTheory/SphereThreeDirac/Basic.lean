@@ -141,6 +141,7 @@ def rotFlow1 (t : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpac
 
 @[simp] theorem rotFlow1_apply_zero (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow1 t z 0 = Complex.exp ((t : ℂ) * Complex.I) * z 0 := by rfl
+
 @[simp] theorem rotFlow1_apply_one (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow1 t z 1 = Complex.exp (-((t : ℂ) * Complex.I)) * z 1 := by rfl
 
@@ -152,6 +153,7 @@ def rotFlow2 (t : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpac
 @[simp] theorem rotFlow2_apply_zero (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow2 t z 0 = (Real.cos t : ℂ) * z 0 - (Real.sin t : ℂ) * z 1 := by
   change (Real.cos t : ℂ) * z 0 + (-1 : ℂ) * (Real.sin t : ℂ) * z 1 = _; ring
+
 @[simp] theorem rotFlow2_apply_one (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow2 t z 1 = (Real.sin t : ℂ) * z 0 + (Real.cos t : ℂ) * z 1 := by
   change (1 : ℂ) * (Real.sin t : ℂ) * z 0 + (Real.cos t : ℂ) * z 1 = _; ring
@@ -163,6 +165,7 @@ def rotFlow3 (t : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpac
 
 @[simp] theorem rotFlow3_apply_zero (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow3 t z 0 = (Real.cos t : ℂ) * z 0 + Complex.I * (Real.sin t : ℂ) * z 1 := by rfl
+
 @[simp] theorem rotFlow3_apply_one (t : ℝ) (z : EuclideanSpace ℂ (Fin 2)) :
     rotFlow3 t z 1 = Complex.I * (Real.sin t : ℂ) * z 0 + (Real.cos t : ℂ) * z 1 := by rfl
 
@@ -171,7 +174,9 @@ def rotFlow (a : Fin 3) (t : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℝ] Eu
   match a with | 0 => rotFlow1 t | 1 => rotFlow2 t | 2 => rotFlow3 t
 
 @[simp] theorem rotFlow_zero_idx (t : ℝ) : rotFlow 0 t = rotFlow1 t := by rfl
+
 @[simp] theorem rotFlow_one_idx (t : ℝ) : rotFlow 1 t = rotFlow2 t := by rfl
+
 @[simp] theorem rotFlow_two_idx (t : ℝ) : rotFlow 2 t = rotFlow3 t := by rfl
 
 theorem rotFlow_zero (a : Fin 3) :
@@ -253,9 +258,11 @@ theorem HasFlowDeriv.hasDerivAt_at {ψ : S3Point → ℂ × ℂ} {dψ : Fin 3 �
 theorem HasFlowDeriv.add {ψ φ : S3Point → ℂ × ℂ} {dψ dφ : Fin 3 → S3Point → ℂ × ℂ}
     (hψ : HasFlowDeriv ψ dψ) (hφ : HasFlowDeriv φ dφ) :
     HasFlowDeriv (ψ + φ) (dψ + dφ) := fun a ζ ↦ (hψ a ζ).add (hφ a ζ)
+
 theorem HasFlowDeriv.sub {ψ φ : S3Point → ℂ × ℂ} {dψ dφ : Fin 3 → S3Point → ℂ × ℂ}
     (hψ : HasFlowDeriv ψ dψ) (hφ : HasFlowDeriv φ dφ) :
     HasFlowDeriv (ψ - φ) (dψ - dφ) := fun a ζ ↦ (hψ a ζ).sub (hφ a ζ)
+
 theorem HasFlowDeriv.smul (c : ℂ) {ψ : S3Point → ℂ × ℂ} {dψ : Fin 3 → S3Point → ℂ × ℂ}
     (hψ : HasFlowDeriv ψ dψ) : HasFlowDeriv (c • ψ) (fun a ζ ↦ c • dψ a ζ) :=
   fun a ζ ↦ (hψ a ζ).const_smul c
@@ -269,9 +276,11 @@ theorem diracZeroDiffOp_def (dψ : Fin 3 → S3Point → ℂ × ℂ) (ζ : S3Poi
     diracZeroDiffOp dψ ζ =
       (-Complex.I * (dψ 0 ζ).1 - Complex.I * ((dψ 1 ζ).2 + Complex.I * (dψ 2 ζ).2),
        -Complex.I * ((dψ 1 ζ).1 - Complex.I * (dψ 2 ζ).1) + Complex.I * (dψ 0 ζ).2) := by rfl
+
 @[simp] theorem diracZeroDiffOp_fst (dψ : Fin 3 → S3Point → ℂ × ℂ) (ζ : S3Point) :
     (diracZeroDiffOp dψ ζ).1 =
       -Complex.I * (dψ 0 ζ).1 - Complex.I * ((dψ 1 ζ).2 + Complex.I * (dψ 2 ζ).2) := by rfl
+
 @[simp] theorem diracZeroDiffOp_snd (dψ : Fin 3 → S3Point → ℂ × ℂ) (ζ : S3Point) :
     (diracZeroDiffOp dψ ζ).2 =
       -Complex.I * ((dψ 1 ζ).1 - Complex.I * (dψ 2 ζ).1) + Complex.I * (dψ 0 ζ).2 := by rfl
@@ -282,9 +291,11 @@ def diracDiffOp (dψ : Fin 3 → S3Point → ℂ × ℂ) (ψ : S3Point → ℂ �
 
 theorem diracDiffOp_def (dψ : Fin 3 → S3Point → ℂ × ℂ) (ψ : S3Point → ℂ × ℂ) (ζ : S3Point) :
     diracDiffOp dψ ψ ζ = diracZeroDiffOp dψ ζ + (3 / 2 : ℂ) • ψ ζ := by rfl
+
 @[simp] theorem diracDiffOp_fst (dψ : Fin 3 → S3Point → ℂ × ℂ) (ψ : S3Point → ℂ × ℂ)
     (ζ : S3Point) : (diracDiffOp dψ ψ ζ).1 = -Complex.I * (dψ 0 ζ).1 -
       Complex.I * ((dψ 1 ζ).2 + Complex.I * (dψ 2 ζ).2) + (3 / 2 : ℂ) * (ψ ζ).1 := by rfl
+
 @[simp] theorem diracDiffOp_snd (dψ : Fin 3 → S3Point → ℂ × ℂ) (ψ : S3Point → ℂ × ℂ)
     (ζ : S3Point) : (diracDiffOp dψ ψ ζ).2 = -Complex.I * ((dψ 1 ζ).1 -
       Complex.I * (dψ 2 ζ).1) + Complex.I * (dψ 0 ζ).2 + (3 / 2 : ℂ) * (ψ ζ).2 := by rfl
@@ -414,10 +425,13 @@ abbrev PolySpinor : Type := Poly4 × Poly4
 
 private def xDer (i j : Fin 2 ⊕ Fin 2) : Poly4 →ₗ[ℂ] Poly4 :=
   LinearMap.mulLeft ℂ (X i) ∘ₗ (pderiv j).toLinearMap
+
 private lemma xDer_apply (i j : Fin 2 ⊕ Fin 2) (p : Poly4) : xDer i j p = X i * pderiv j p := rfl
+
 private lemma xDer_mul (i j : Fin 2 ⊕ Fin 2) (p q : Poly4) :
     xDer i j (p * q) = p * xDer i j q + xDer i j p * q := by
   simp only [xDer_apply, pderiv_mul]; ring
+
 private lemma xDer_comp (i j k l : Fin 2 ⊕ Fin 2) (p : Poly4) :
     xDer i j (xDer k l p) =
       (if j = k then xDer i l p else 0) + X i * X k * pderiv j (pderiv l p) := by
@@ -428,11 +442,13 @@ private lemma xDer_comp (i j k l : Fin 2 ⊕ Fin 2) (p : Poly4) :
 def polyM1 : Poly4 →ₗ[ℂ] Poly4 :=
   xDer (Sum.inl 0) (Sum.inl 0) - xDer (Sum.inr 0) (Sum.inr 0) -
     xDer (Sum.inl 1) (Sum.inl 1) + xDer (Sum.inr 1) (Sum.inr 1)
+
 theorem polyM1_def :
     polyM1 = LinearMap.mulLeft ℂ (X (Sum.inl 0)) ∘ₗ (pderiv (Sum.inl 0)).toLinearMap -
       LinearMap.mulLeft ℂ (X (Sum.inr 0)) ∘ₗ (pderiv (Sum.inr 0)).toLinearMap -
       LinearMap.mulLeft ℂ (X (Sum.inl 1)) ∘ₗ (pderiv (Sum.inl 1)).toLinearMap +
       LinearMap.mulLeft ℂ (X (Sum.inr 1)) ∘ₗ (pderiv (Sum.inr 1)).toLinearMap := by rfl
+
 @[simp] theorem polyM1_apply (p : Poly4) :
     polyM1 p = X (Sum.inl 0) * pderiv (Sum.inl 0) p - X (Sum.inr 0) * pderiv (Sum.inr 0) p -
       X (Sum.inl 1) * pderiv (Sum.inl 1) p + X (Sum.inr 1) * pderiv (Sum.inr 1) p := by
@@ -441,10 +457,12 @@ theorem polyM1_def :
 /-- Raising/off-diagonal polynomial operator $M_+ = -i(L_2 + i L_3)$. -/
 def polyMp : Poly4 →ₗ[ℂ] Poly4 :=
   (2 * Complex.I) • (xDer (Sum.inl 1) (Sum.inl 0) - xDer (Sum.inr 0) (Sum.inr 1))
+
 theorem polyMp_def :
     polyMp = (2 * Complex.I) •
       (LinearMap.mulLeft ℂ (X (Sum.inl 1)) ∘ₗ (pderiv (Sum.inl 0)).toLinearMap -
        LinearMap.mulLeft ℂ (X (Sum.inr 0)) ∘ₗ (pderiv (Sum.inr 1)).toLinearMap) := by rfl
+
 @[simp] theorem polyMp_apply (p : Poly4) :
     polyMp p = (2 * Complex.I) •
       (X (Sum.inl 1) * pderiv (Sum.inl 0) p - X (Sum.inr 0) * pderiv (Sum.inr 1) p) := by
@@ -453,10 +471,12 @@ theorem polyMp_def :
 /-- Lowering/off-diagonal polynomial operator $M_- = -i(L_2 - i L_3)$. -/
 def polyMm : Poly4 →ₗ[ℂ] Poly4 :=
   (2 * Complex.I) • (xDer (Sum.inr 1) (Sum.inr 0) - xDer (Sum.inl 0) (Sum.inl 1))
+
 theorem polyMm_def :
     polyMm = (2 * Complex.I) •
       (LinearMap.mulLeft ℂ (X (Sum.inr 1)) ∘ₗ (pderiv (Sum.inr 0)).toLinearMap -
        LinearMap.mulLeft ℂ (X (Sum.inl 0)) ∘ₗ (pderiv (Sum.inl 1)).toLinearMap) := by rfl
+
 @[simp] theorem polyMm_apply (p : Poly4) :
     polyMm p = (2 * Complex.I) •
       (X (Sum.inr 1) * pderiv (Sum.inr 0) p - X (Sum.inl 0) * pderiv (Sum.inl 1) p) := by
@@ -464,11 +484,14 @@ theorem polyMm_def :
 
 /-- Total Euler degree operator $E = \sum_i X_i \partial_i$ on `Poly4`. -/
 def eulerPolyOp : Poly4 →ₗ[ℂ] Poly4 := ∑ i : Fin 2 ⊕ Fin 2, xDer i i
+
 theorem eulerPolyOp_def :
     eulerPolyOp =
       ∑ i : Fin 2 ⊕ Fin 2, LinearMap.mulLeft ℂ (X i) ∘ₗ (pderiv i).toLinearMap := by rfl
+
 @[simp] theorem eulerPolyOp_apply (p : Poly4) :
     eulerPolyOp p = ∑ i : Fin 2 ⊕ Fin 2, X i * pderiv i p := by rw [eulerPolyOp_def]; simp
+
 theorem eulerPolyOp_eq_smul_of_isBihomogeneous {j k : ℕ} {p : Poly4}
     (hp : MvPolynomial.IsBihomogeneous j k p) : eulerPolyOp p = ((j + k : ℂ)) • p := by
   rw [eulerPolyOp_apply, hp.isHomogeneous.sum_X_mul_pderiv,
@@ -534,12 +557,14 @@ theorem polyMm_mem_biharmonic {j k : ℕ} {p : Poly4}
 def diracZeroPolyOp : PolySpinor →ₗ[ℂ] PolySpinor :=
   (polyM1.comp (LinearMap.fst ℂ Poly4 Poly4) + polyMp.comp (LinearMap.snd ℂ Poly4 Poly4)).prod
     (polyMm.comp (LinearMap.fst ℂ Poly4 Poly4) - polyM1.comp (LinearMap.snd ℂ Poly4 Poly4))
+
 theorem diracZeroPolyOp_def :
     diracZeroPolyOp =
       (polyM1.comp (LinearMap.fst ℂ Poly4 Poly4) +
           polyMp.comp (LinearMap.snd ℂ Poly4 Poly4)).prod
         (polyMm.comp (LinearMap.fst ℂ Poly4 Poly4) -
           polyM1.comp (LinearMap.snd ℂ Poly4 Poly4)) := by rfl
+
 @[simp] theorem diracZeroPolyOp_apply (p : PolySpinor) :
     diracZeroPolyOp p = (polyM1 p.1 + polyMp p.2, polyMm p.1 - polyM1 p.2) := by
   rw [diracZeroPolyOp_def]; rfl
@@ -547,15 +572,19 @@ theorem diracZeroPolyOp_def :
 /-- Full polynomial round Dirac operator $D = D_0 + \frac{3}{2} I$ on `PolySpinor`. -/
 def diracPolyOp : PolySpinor →ₗ[ℂ] PolySpinor :=
   diracZeroPolyOp + (3 / 2 : ℂ) • (LinearMap.id : PolySpinor →ₗ[ℂ] PolySpinor)
+
 theorem diracPolyOp_def :
     diracPolyOp =
       diracZeroPolyOp + (3 / 2 : ℂ) • (LinearMap.id : PolySpinor →ₗ[ℂ] PolySpinor) := by rfl
+
 @[simp] theorem diracPolyOp_apply (p : PolySpinor) :
     diracPolyOp p = (polyM1 p.1 + polyMp p.2 + (3 / 2 : ℂ) • p.1,
       polyMm p.1 - polyM1 p.2 + (3 / 2 : ℂ) • p.2) := by rw [diracPolyOp_def]; rfl
 
 private abbrev id4 : Poly4 →ₗ[ℂ] Poly4 := LinearMap.id
+
 private abbrev idS : PolySpinor →ₗ[ℂ] PolySpinor := LinearMap.id
+
 private lemma pdc (i j : Fin 2 ⊕ Fin 2) (p : Poly4) :
     pderiv i (pderiv j p) = pderiv j (pderiv i p) := pderiv_comm _ _ p
 
@@ -612,8 +641,10 @@ theorem diracZeroPolyOp_add_id_sq_apply (p : PolySpinor) :
 /-- Biharmonic spinor space `H_{j,k} × H_{j,k}` at bidegree `(j, k)`. -/
 def BiharmonicSpinor (j k : ℕ) : Submodule ℂ PolySpinor :=
   (biharmonicSubmodule 2 j k).prod (biharmonicSubmodule 2 j k)
+
 theorem BiharmonicSpinor_def (j k : ℕ) :
     BiharmonicSpinor j k = (biharmonicSubmodule 2 j k).prod (biharmonicSubmodule 2 j k) := by rfl
+
 @[simp] theorem mem_BiharmonicSpinor_iff {j k : ℕ} {x : PolySpinor} :
     x ∈ BiharmonicSpinor j k ↔
       x.1 ∈ biharmonicSubmodule 2 j k ∧ x.2 ∈ biharmonicSubmodule 2 j k := by
@@ -707,6 +738,7 @@ def sphereSpinorEval : PolySpinor →ₗ[ℂ] C(S3Point, ℂ × ℂ) where
   toFun p := (complexSphereEval 2 p.1).prodMk (complexSphereEval 2 p.2)
   map_add' _ _ := by ext ζ <;> simp
   map_smul' _ _ := by ext ζ <;> simp
+
 @[simp] theorem sphereSpinorEval_apply (p : PolySpinor) (ζ : S3Point) :
     sphereSpinorEval p ζ = (complexSphereEval 2 p.1 ζ, complexSphereEval 2 p.2 ζ) := by rfl
 
@@ -715,6 +747,7 @@ def polyFlowDeriv (a : Fin 3) : Poly4 →ₗ[ℂ] Poly4 :=
   match a with
   | 0 => Complex.I • polyM1 | 1 => (Complex.I / 2) • (polyMp + polyMm)
   | 2 => (1 / 2 : ℂ) • (polyMp - polyMm)
+
 theorem polyFlowDeriv_def (a : Fin 3) : polyFlowDeriv a = match a with
     | 0 => Complex.I • polyM1 | 1 => (Complex.I / 2) • (polyMp + polyMm)
     | 2 => (1 / 2 : ℂ) • (polyMp - polyMm) := by rfl
@@ -790,10 +823,13 @@ private lemma hasDerivAt_evalComplexConj_rotFlow (a : Fin 3) (p : Poly4) (ζ : S
 /-- Flow derivatives of polynomial spinors on $S^3$ via `polyFlowDeriv`. -/
 def spinorPolyFlowDeriv (a : Fin 3) (p : PolySpinor) : PolySpinor :=
   (polyFlowDeriv a p.1, polyFlowDeriv a p.2)
+
 theorem spinorPolyFlowDeriv_def (a : Fin 3) (p : PolySpinor) :
     spinorPolyFlowDeriv a p = (polyFlowDeriv a p.1, polyFlowDeriv a p.2) := by rfl
+
 @[simp] theorem spinorPolyFlowDeriv_fst (a : Fin 3) (p : PolySpinor) :
     (spinorPolyFlowDeriv a p).1 = polyFlowDeriv a p.1 := by rfl
+
 @[simp] theorem spinorPolyFlowDeriv_snd (a : Fin 3) (p : PolySpinor) :
     (spinorPolyFlowDeriv a p).2 = polyFlowDeriv a p.2 := by rfl
 

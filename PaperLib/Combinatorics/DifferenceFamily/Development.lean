@@ -70,14 +70,18 @@ variable {G : Type*} [AddGroup G]
 private lemma add_sub_add_right_eq (x y g : G) : (x + g) - (y + g) = x + -y := by
   rw [sub_eq_add_neg, neg_add_rev, add_assoc x g (-g + -y), ← add_assoc g (-g) (-y),
     add_neg_cancel, zero_add]
+
 private lemma sub_sub_right_eq (p₁ p₂ g : G) : (p₁ - g) + -(p₂ - g) = p₁ - p₂ := by
   rw [sub_eq_add_neg p₁ g, sub_eq_add_neg p₂ g, neg_add_rev, neg_neg,
     add_assoc p₁ (-g) (g + -p₂), ← add_assoc (-g) g (-p₂), neg_add_cancel, zero_add,
     ← sub_eq_add_neg]
+
 private lemma neg_sub_add_cancel (p g : G) : -(p - g) + p = g := by
   rw [sub_eq_add_neg, neg_add_rev, neg_neg, add_assoc, neg_add_cancel, add_zero]
+
 private lemma sub_neg_add_cancel (p x : G) : p - (-x + p) = x := by
   rw [sub_eq_add_neg, neg_add_rev, neg_neg, ← add_assoc, add_neg_cancel, zero_add]
+
 private lemma add_neg_add_of_add_neg_eq {x y p₁ p₂ : G} (h : x + -y = p₁ - p₂) :
     y + (-x + p₁) = p₂ := by
   have hneg : -(x + -y) = -(p₁ - p₂) := congrArg Neg.neg h
@@ -98,37 +102,46 @@ structure DevelopedBlock {G ι : Type*} (F : ι → Finset G) where
 /-- Canonical equivalence between `Finset.DevelopedBlock F` and `ι × G`. -/
 def developedBlockEquivProd {G ι : Type*} (F : ι → Finset G) : DevelopedBlock F ≃ ι × G :=
   ⟨fun b ↦ (b.index, b.shift), fun p ↦ ⟨p.1, p.2⟩, fun ⟨_, _⟩ ↦ rfl, fun ⟨_, _⟩ ↦ rfl⟩
+
 /-- Forward evaluation of `Finset.developedBlockEquivProd`. -/
 @[simp, grind =] lemma developedBlockEquivProd_apply {G ι : Type*} (F : ι → Finset G)
     (b : DevelopedBlock F) : developedBlockEquivProd F b = (b.index, b.shift) := rfl
+
 /-- Inverse evaluation of `Finset.developedBlockEquivProd`. -/
 @[simp, grind =] lemma developedBlockEquivProd_symm_apply {G ι : Type*} (F : ι → Finset G)
     (p : ι × G) : (developedBlockEquivProd F).symm p = ⟨p.1, p.2⟩ := rfl
+
 /-- Decidable equality on `Finset.DevelopedBlock F` transferred from `ι × G`. -/
 instance instDecidableEqDevelopedBlock {G ι : Type*} [DecidableEq ι] [DecidableEq G]
     (F : ι → Finset G) : DecidableEq (DevelopedBlock F) :=
   Equiv.decidableEq (developedBlockEquivProd F)
+
 /-- Finite enumeration of `Finset.DevelopedBlock F` transferred from `ι × G`. -/
 instance instFintypeDevelopedBlock {G ι : Type*} [Fintype ι] [Fintype G] (F : ι → Finset G) :
     Fintype (DevelopedBlock F) :=
   Fintype.ofEquiv (ι × G) (developedBlockEquivProd F).symm
+
 /-- Total block count `Fintype.card (DevelopedBlock F) = Fintype.card ι * Fintype.card G`. -/
 @[simp, grind =] theorem card_developedBlock {G ι : Type*} [Fintype ι] [Fintype G]
     (F : ι → Finset G) : Fintype.card (DevelopedBlock F) = Fintype.card ι * Fintype.card G := by
   rw [Fintype.card_congr (developedBlockEquivProd F), Fintype.card_prod]
+
 /-- Point-block incidence on `Finset.DevelopedBlock F`:
 `p ∈ b ↔ p ∈ (F b.index).image (· + b.shift)`. -/
 instance instMembershipDevelopedBlock {G ι : Type*} [Add G] [DecidableEq G] (F : ι → Finset G) :
     Membership G (DevelopedBlock F) :=
   ⟨fun b p ↦ p ∈ (F b.index).image (· + b.shift)⟩
+
 /-- Point-block membership `p ∈ b` for `b : DevelopedBlock F` unfolds to `(F b.index) + b.shift`. -/
 @[simp, grind =] lemma mem_developedBlock_iff {G ι : Type*} [Add G] [DecidableEq G]
     {F : ι → Finset G} {p : G} {b : DevelopedBlock F} :
     p ∈ b ↔ p ∈ (F b.index).image (· + b.shift) := Iff.rfl
+
 /-- Decidable point-block membership on `Finset.DevelopedBlock F`. -/
 instance instDecidableMemDevelopedBlock {G ι : Type*} [Add G] [DecidableEq G] (F : ι → Finset G)
     (p : G) (b : DevelopedBlock F) : Decidable (p ∈ b) :=
   inferInstanceAs (Decidable (p ∈ (F b.index).image (· + b.shift)))
+
 /-- Every indexed block `b : Finset.DevelopedBlock F` has `pointCount` equal to `#(F b.index)`. -/
 @[simp, grind =] theorem pointCount_developedBlock {G ι : Type*} [AddGroup G] [DecidableEq G]
     (F : ι → Finset G) (b : DevelopedBlock F) : Configuration.pointCount G b = #(F b.index) := by
@@ -179,6 +192,7 @@ theorem IsDifferenceFamily.isBlockDesign_developedBlock {v k l : ℕ} {F : ι �
   refine ⟨⟨fun _ ↦ inferInstance, fun b ↦ (pointCount_developedBlock F b).trans
     (hF.card_block b.index)⟩, fun _ ↦ inferInstance, fun {p₁ p₂} hne ↦ ?_⟩
   rw [pairLineCount_developedBlock]; exact hF.sum_diffCount_eq (sub_ne_zero.mpr hne)
+
 /-- Every `(v, k, 1)`-difference family `F : ι → Finset G` with `2 ≤ k` develops into a Steiner
 `2`-design `(G, Finset.DevelopedBlock F)` of block size `k`. -/
 theorem IsDifferenceFamily.isSteinerTwoDesign_developedBlock {v k : ℕ} {F : ι → Finset G}
@@ -192,10 +206,12 @@ variable {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G] {ι : Type*} [Fint
 /-- Set-family development `dev(F) = {F i + g | i : ι, g : G}` as a `Finset (Finset G)`. -/
 def differenceFamilyDevelopment (F : ι → Finset G) : Finset (Finset G) :=
   (univ : Finset (ι × G)).image fun p ↦ (F p.1).image (· + p.2)
+
 /-- Definitional unfolding of `Finset.differenceFamilyDevelopment`. -/
 lemma differenceFamilyDevelopment_def (F : ι → Finset G) :
     differenceFamilyDevelopment F =
       (univ : Finset (ι × G)).image fun p ↦ (F p.1).image (· + p.2) := rfl
+
 /-- A block `β` belongs to `differenceFamilyDevelopment F` iff `β = F i + g` for some `(i, g)`. -/
 @[simp, grind =] lemma mem_differenceFamilyDevelopment_iff {F : ι → Finset G} {β : Finset G} :
     β ∈ differenceFamilyDevelopment F ↔ ∃ (i : ι) (g : G), (F i).image (· + g) = β := by
@@ -293,18 +309,21 @@ theorem IsRelativeDifferenceFamily.card_differenceFamilyDevelopment {v u k : ℕ
     #(differenceFamilyDevelopment F) = Fintype.card ι * v := by
   rw [differenceFamilyDevelopment_def, card_image_of_injective _ (hF.injective_translate hk),
     card_univ, Fintype.card_prod, hF.card_addGroup]
+
 /-- For any `(v, k, 1)`-difference family `F` with `2 ≤ k`, the translate map
 `(i, g) ↦ (F i).image (· + g)` is injective on `ι × G`. -/
 theorem IsDifferenceFamily.injective_translate {v k : ℕ} {F : ι → Finset G}
     (hF : IsDifferenceFamily v k 1 F) (hk : 2 ≤ k) :
     Function.Injective fun p : ι × G ↦ (F p.1).image (· + p.2) :=
   (isRelativeDifferenceFamily_bot_iff.mpr hF).injective_translate hk
+
 /-- For any `(v, k, 1)`-difference family `F` with `2 ≤ k`,
 `#(differenceFamilyDevelopment F) = Fintype.card ι * v`. -/
 theorem IsDifferenceFamily.card_differenceFamilyDevelopment {v k : ℕ} {F : ι → Finset G}
     (hF : IsDifferenceFamily v k 1 F) (hk : 2 ≤ k) :
     #(differenceFamilyDevelopment F) = Fintype.card ι * v :=
   (isRelativeDifferenceFamily_bot_iff.mpr hF).card_differenceFamilyDevelopment hk
+
 /-- **Set-family BIBD development**: every `(v, k, 1)`-difference family `F` with `2 ≤ k` develops
 into a `(v, k, 1)`-BIBD `differenceFamilyDevelopment F`. -/
 theorem IsDifferenceFamily.isBIBD_differenceFamilyDevelopment {v k : ℕ} {F : ι → Finset G}
@@ -317,12 +336,14 @@ theorem IsDifferenceFamily.isBIBD_differenceFamilyDevelopment {v k : ℕ} {F : �
   · obtain ⟨p₁, p₂, hne, rfl⟩ := card_eq_two.mp hT
     rw [card_filter_pair_differenceFamilyDevelopment_of_injective (hF.injective_translate hk)]
     exact hF.sum_diffCount_eq (sub_ne_zero.mpr hne)
+
 /-- Every `(v, k, 1)`-difference family `F` with `2 ≤ k` develops into a `(k, 1)`-block design
 `(G, differenceFamilyDevelopment F)`. -/
 theorem IsDifferenceFamily.isBlockDesign_differenceFamilyDevelopment {v k : ℕ} {F : ι → Finset G}
     (hF : IsDifferenceFamily v k 1 F) (hk : 2 ≤ k) :
     Configuration.IsBlockDesign G (differenceFamilyDevelopment F) k 1 :=
   (hF.isBIBD_differenceFamilyDevelopment hk).configurationIsBlockDesign
+
 /-- Every `(v, k, 1)`-difference family `F` with `2 ≤ k` develops into a Steiner `2`-design
 `(G, differenceFamilyDevelopment F)` of block size `k`. -/
 theorem IsDifferenceFamily.isSteinerTwoDesign_differenceFamilyDevelopment {v k : ℕ}
@@ -337,9 +358,11 @@ variable {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
 /-- Right coset `H + g` of an additive subgroup `H : AddSubgroup G` as a `Finset G`. -/
 noncomputable def subgroupCosetFinset (H : AddSubgroup G) (g : G) : Finset G :=
   by classical exact (univ.filter (· ∈ H)).image (· + g)
+
 /-- Definitional unfolding of `Finset.subgroupCosetFinset`. -/
 lemma subgroupCosetFinset_def (H : AddSubgroup G) (g : G) :
     subgroupCosetFinset H g = (by classical exact (univ.filter (· ∈ H)).image (· + g)) := rfl
+
 /-- An element `x : G` belongs to `Finset.subgroupCosetFinset H g` iff `x - g ∈ H`. -/
 @[simp, grind =] theorem mem_subgroupCosetFinset_iff {H : AddSubgroup G} {g x : G} :
     x ∈ subgroupCosetFinset H g ↔ x - g ∈ H := by
@@ -347,15 +370,18 @@ lemma subgroupCosetFinset_def (H : AddSubgroup G) (g : G) :
   simp only [mem_image, mem_filter, mem_univ, true_and]
   exact ⟨fun ⟨h, hh, hhg⟩ ↦ by rw [← hhg, add_sub_cancel_right]; exact hh,
     fun hx ↦ ⟨x - g, hx, sub_add_cancel x g⟩⟩
+
 /-- Existential characterization of membership in `Finset.subgroupCosetFinset H g`. -/
 theorem mem_subgroupCosetFinset_iff_exists {H : AddSubgroup G} {g x : G} :
     x ∈ subgroupCosetFinset H g ↔ ∃ h ∈ H, h + g = x := by
   rw [mem_subgroupCosetFinset_iff]
   exact ⟨fun hx ↦ ⟨x - g, hx, sub_add_cancel x g⟩,
     fun ⟨h, hh, hhg⟩ ↦ by rw [← hhg, add_sub_cancel_right]; exact hh⟩
+
 /-- Every element `g : G` belongs to its own right coset `subgroupCosetFinset H g`. -/
 lemma self_mem_subgroupCosetFinset (H : AddSubgroup G) (g : G) : g ∈ subgroupCosetFinset H g := by
   rw [mem_subgroupCosetFinset_iff, sub_self]; exact H.zero_mem
+
 /-- Every right coset `Finset.subgroupCosetFinset H g` has cardinality `Nat.card H`. -/
 @[simp, grind =] theorem card_subgroupCosetFinset (H : AddSubgroup G) (g : G) :
     #(subgroupCosetFinset H g) = Nat.card H := by
@@ -365,6 +391,7 @@ lemma self_mem_subgroupCosetFinset (H : AddSubgroup G) (g : G) : g ∈ subgroupC
       invFun := fun h ↦ ⟨h.1 + g, mem_subgroupCosetFinset_iff.mpr (by simp [h.2])⟩
       left_inv := fun x ↦ Subtype.ext (sub_add_cancel x.1 g)
       right_inv := fun h ↦ Subtype.ext (add_sub_cancel_right h.1 g) }
+
 /-- Two right cosets `H + g₁` and `H + g₂` coincide iff `g₁ - g₂ ∈ H`. -/
 @[simp, grind =] theorem subgroupCosetFinset_eq_iff {H : AddSubgroup G} {g₁ g₂ : G} :
     subgroupCosetFinset H g₁ = subgroupCosetFinset H g₂ ↔ g₁ - g₂ ∈ H := by
@@ -379,13 +406,16 @@ lemma self_mem_subgroupCosetFinset (H : AddSubgroup G) (g : G) : g ∈ subgroupC
 /-- The `Finset` of all distinct right cosets `H + g` (`g : G`) of `H : AddSubgroup G`. -/
 noncomputable def subgroupBlockCosets (H : AddSubgroup G) : Finset (Finset G) :=
   univ.image (subgroupCosetFinset H)
+
 /-- Definitional unfolding of `Finset.subgroupBlockCosets`. -/
 lemma subgroupBlockCosets_def (H : AddSubgroup G) :
     subgroupBlockCosets H = univ.image (subgroupCosetFinset H) := rfl
+
 /-- A block `β` lies in `subgroupBlockCosets H` iff `β = subgroupCosetFinset H g` for some `g`. -/
 @[simp, grind =] lemma mem_subgroupBlockCosets_iff {H : AddSubgroup G} {β : Finset G} :
     β ∈ subgroupBlockCosets H ↔ ∃ g : G, subgroupCosetFinset H g = β := by
   simp [subgroupBlockCosets]
+
 /-- Lagrange coset-counting identity `Nat.card H * #(subgroupBlockCosets H) = Fintype.card G`. -/
 theorem card_subgroupBlockCosets (H : AddSubgroup G) :
     Nat.card H * #(subgroupBlockCosets H) = Fintype.card G := by
@@ -439,10 +469,12 @@ cosets of `H : AddSubgroup G` to `Finset.differenceFamilyDevelopment F`. -/
 noncomputable def subgroupDiffFamilyDevelopment (H : AddSubgroup G) (F : ι → Finset G) :
     Finset (Finset G) :=
   differenceFamilyDevelopment F ∪ subgroupBlockCosets H
+
 /-- Definitional unfolding of `Finset.subgroupDiffFamilyDevelopment`. -/
 lemma subgroupDiffFamilyDevelopment_def (H : AddSubgroup G) (F : ι → Finset G) :
     subgroupDiffFamilyDevelopment H F =
       differenceFamilyDevelopment F ∪ subgroupBlockCosets H := rfl
+
 /-- Membership in `subgroupDiffFamilyDevelopment H F` splits over `differenceFamilyDevelopment F`
 and `subgroupBlockCosets H`. -/
 @[simp, grind =] lemma mem_subgroupDiffFamilyDevelopment_iff {H : AddSubgroup G}
@@ -512,6 +544,7 @@ theorem IsRelativeDifferenceFamily.isBlockDesign_subgroupDiffFamilyDevelopment {
     {H : AddSubgroup G} {F : ι → Finset G} (hF : IsRelativeDifferenceFamily v k k 1 H F)
     (hk : 2 ≤ k) : Configuration.IsBlockDesign G (subgroupDiffFamilyDevelopment H F) k 1 :=
   (hF.isBIBD_subgroupDiffFamilyDevelopment hk).configurationIsBlockDesign
+
 /-- Every `(v, k, k, 1)`-relative difference family `F` relative to `H` with `2 ≤ k` develops into
 a Steiner `2`-design `(G, subgroupDiffFamilyDevelopment H F)` of block size `k`. -/
 theorem IsRelativeDifferenceFamily.isSteinerTwoDesign_subgroupDiffFamilyDevelopment {v k : ℕ}
@@ -535,6 +568,7 @@ theorem subgroupCosetFinset_zmodOrderSubgroup {v k : ℕ} [NeZero v] (hk0 : 0 < 
   ext x; rw [Finset.mem_subgroupCosetFinset_iff_exists, Finset.mem_image]
   exact ⟨fun ⟨h, hh, hhg⟩ ↦ ⟨h, (mem_zmodOrderFinset_iff hv hk0 hk).mpr hh, hhg⟩,
     fun ⟨h, hh, hhg⟩ ↦ ⟨h, (mem_zmodOrderFinset_iff hv hk0 hk).mp hh, hhg⟩⟩
+
 /-- Computable description of `Finset.subgroupBlockCosets (ZMod.zmodOrderSubgroup v k)` as the
 image of `ZMod.zmodOrderFinset v k` under all right shifts in `ZMod v`. -/
 theorem subgroupBlockCosets_zmodOrderSubgroup {v k : ℕ} [NeZero v] (hk0 : 0 < k) (hk : k ∣ v) :
@@ -553,14 +587,18 @@ private lemma image_add_right_image_add_right (A : Finset G) (g₁ g₂ : G) :
   ext x; simp only [mem_image]; constructor
   · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩; exact ⟨a, ha, (add_assoc a g₁ g₂).symm⟩
   · rintro ⟨a, ha, rfl⟩; exact ⟨a + g₁, ⟨a, ha, rfl⟩, add_assoc a g₁ g₂⟩
+
 private lemma image_add_right_neg_cancel (A : Finset G) (g : G) :
     (A.image (· + g)).image (· + -g) = A := by
   rw [image_add_right_image_add_right, add_neg_cancel]; ext x; simp
+
 private lemma map_addEquiv_eq_image (φ : G ≃+ G) (A : Finset G) :
     A.map φ.toEmbedding = A.image φ := by ext x; rw [mem_map, mem_image]; rfl
+
 private lemma map_addEquiv_image_add_right (φ : G ≃+ G) (A : Finset G) (g : G) :
     (A.image (· + g)).map φ.toEmbedding = (A.map φ.toEmbedding).image (· + φ g) := by
   rw [map_addEquiv_eq_image, map_addEquiv_eq_image, image_addEquiv_image_add_right]
+
 private lemma map_symm_eq_image_of_map_eq_image {φ : G ≃+ G} {A B : Finset G} {c : G}
     (h : A.map φ.toEmbedding = B.image (· + c)) :
     B.map φ.symm.toEmbedding = A.image (· + -(φ.symm c)) := by
@@ -576,14 +614,17 @@ shifts `c : ι₁ → G` satisfy `(F₁ i).map φ.toEmbedding = (F₂ (σ i)).im
 def AreMultiplierEquiv {ι₁ ι₂ : Type*} (F₁ : ι₁ → Finset G) (F₂ : ι₂ → Finset G) : Prop :=
   ∃ (φ : G ≃+ G) (σ : ι₁ ≃ ι₂) (c : ι₁ → G),
     ∀ i, (F₁ i).map φ.toEmbedding = (F₂ (σ i)).image (· + c i)
+
 /-- Propositional equality unfolding `Finset.AreMultiplierEquiv`. -/
 lemma areMultiplierEquiv_def {ι₁ ι₂ : Type*} (F₁ : ι₁ → Finset G) (F₂ : ι₂ → Finset G) :
     AreMultiplierEquiv F₁ F₂ = ∃ (φ : G ≃+ G) (σ : ι₁ ≃ ι₂) (c : ι₁ → G),
       ∀ i, (F₁ i).map φ.toEmbedding = (F₂ (σ i)).image (· + c i) := rfl
+
 /-- Explicit characterization of `Finset.AreMultiplierEquiv`. -/
 @[simp, grind =] lemma areMultiplierEquiv_iff {ι₁ ι₂ : Type*} {F₁ : ι₁ → Finset G}
     {F₂ : ι₂ → Finset G} : AreMultiplierEquiv F₁ F₂ ↔ ∃ (φ : G ≃+ G) (σ : ι₁ ≃ ι₂) (c : ι₁ → G),
       ∀ i, (F₁ i).map φ.toEmbedding = (F₂ (σ i)).image (· + c i) := Iff.rfl
+
 /-- Pointwise existential characterization of `Finset.AreMultiplierEquiv` avoiding function-space
 enumeration over `ι₁ → G`. -/
 theorem areMultiplierEquiv_iff_forall_exists {ι₁ ι₂ : Type*} {F₁ : ι₁ → Finset G}
@@ -592,14 +633,17 @@ theorem areMultiplierEquiv_iff_forall_exists {ι₁ ι₂ : Type*} {F₁ : ι₁
   rw [areMultiplierEquiv_iff]
   exact exists_congr fun _ ↦ exists_congr fun _ ↦
     ⟨fun ⟨c, hc⟩ i ↦ ⟨c i, hc i⟩, fun h ↦ ⟨fun i ↦ (h i).choose, fun i ↦ (h i).choose_spec⟩⟩
+
 /-- Decidable `Finset.AreMultiplierEquiv` on finite groups and finite index types. -/
 instance instDecidableAreMultiplierEquiv {ι₁ ι₂ : Type*} [Fintype G] [Fintype ι₁] [Fintype ι₂]
     [DecidableEq ι₁] [DecidableEq ι₂] (F₁ : ι₁ → Finset G) (F₂ : ι₂ → Finset G) :
     Decidable (AreMultiplierEquiv F₁ F₂) :=
   decidable_of_iff _ areMultiplierEquiv_iff_forall_exists.symm
+
 /-- Multiplier equivalence of block families is reflexive. -/
 @[refl] theorem AreMultiplierEquiv.refl {ι : Type*} (F : ι → Finset G) : AreMultiplierEquiv F F :=
   ⟨AddEquiv.refl G, Equiv.refl ι, fun _ ↦ 0, fun i ↦ by ext x; simp⟩
+
 /-- Multiplier equivalence of block families is symmetric. -/
 @[symm] theorem AreMultiplierEquiv.symm {ι₁ ι₂ : Type*} {F₁ : ι₁ → Finset G} {F₂ : ι₂ → Finset G}
     (h : AreMultiplierEquiv F₁ F₂) : AreMultiplierEquiv F₂ F₁ := by
@@ -607,6 +651,7 @@ instance instDecidableAreMultiplierEquiv {ι₁ ι₂ : Type*} [Fintype G] [Fint
   refine ⟨φ.symm, σ.symm, fun j ↦ -(φ.symm (c (σ.symm j))), fun j ↦ ?_⟩
   have hj := hc (σ.symm j); rw [σ.apply_symm_apply] at hj
   exact map_symm_eq_image_of_map_eq_image hj
+
 /-- Multiplier equivalence of block families is transitive. -/
 @[trans] theorem AreMultiplierEquiv.trans {ι₁ ι₂ ι₃ : Type*} {F₁ : ι₁ → Finset G}
     {F₂ : ι₂ → Finset G} {F₃ : ι₃ → Finset G} (h₁₂ : AreMultiplierEquiv F₁ F₂)
@@ -616,14 +661,17 @@ instance instDecidableAreMultiplierEquiv {ι₁ ι₂ : Type*} [Fintype G] [Fint
   have hcomp : (F₁ i).map (φ₁.trans φ₂).toEmbedding =
       ((F₁ i).map φ₁.toEmbedding).map φ₂.toEmbedding := by ext x; simp
   rw [hcomp, hc₁ i, map_addEquiv_image_add_right, hc₂ (σ₁ i), image_add_right_image_add_right]; rfl
+
 /-- Per-block right translation produces a multiplier-equivalent block family. -/
 theorem areMultiplierEquiv_image_add_right {ι : Type*} (F : ι → Finset G) (c : ι → G) :
     AreMultiplierEquiv (fun i ↦ (F i).image (· + c i)) F :=
   ⟨AddEquiv.refl G, Equiv.refl ι, c, fun i ↦ by ext x; simp⟩
+
 /-- Reindexing along `σ : ι₁ ≃ ι₂` produces a multiplier-equivalent block family. -/
 theorem areMultiplierEquiv_comp {ι₁ ι₂ : Type*} (σ : ι₁ ≃ ι₂) (F : ι₂ → Finset G) :
     AreMultiplierEquiv (fun i ↦ F (σ i)) F :=
   ⟨AddEquiv.refl G, σ, fun _ ↦ 0, fun i ↦ by ext x; simp⟩
+
 /-- Applying `φ : G ≃+ G` to every block produces a multiplier-equivalent block family. -/
 theorem areMultiplierEquiv_map_addEquiv {ι : Type*} (φ : G ≃+ G) (F : ι → Finset G) :
     AreMultiplierEquiv (fun i ↦ (F i).map φ.toEmbedding) F :=
@@ -762,14 +810,17 @@ theorem AreMultiplierEquiv.nonempty_iso_zmodSubgroupDiffFamilyDevelopment {v k :
 `F : ι → Finset G` if it permutes the base blocks of `F` up to right shifts. -/
 def IsDiffFamilyMultiplier {ι : Type*} (φ : G ≃+ G) (F : ι → Finset G) : Prop :=
   ∃ (σ : Equiv.Perm ι) (c : ι → G), ∀ i, (F i).map φ.toEmbedding = (F (σ i)).image (· + c i)
+
 /-- Propositional equality unfolding `Finset.IsDiffFamilyMultiplier`. -/
 lemma isDiffFamilyMultiplier_def {ι : Type*} (φ : G ≃+ G) (F : ι → Finset G) :
     IsDiffFamilyMultiplier φ F = ∃ (σ : Equiv.Perm ι) (c : ι → G),
       ∀ i, (F i).map φ.toEmbedding = (F (σ i)).image (· + c i) := rfl
+
 /-- Explicit characterization of `Finset.IsDiffFamilyMultiplier`. -/
 @[simp, grind =] lemma isDiffFamilyMultiplier_iff {ι : Type*} {φ : G ≃+ G} {F : ι → Finset G} :
     IsDiffFamilyMultiplier φ F ↔ ∃ (σ : Equiv.Perm ι) (c : ι → G),
       ∀ i, (F i).map φ.toEmbedding = (F (σ i)).image (· + c i) := Iff.rfl
+
 /-- Pointwise existential characterization of `Finset.IsDiffFamilyMultiplier` avoiding
 enumeration of `ι → G`. -/
 theorem isDiffFamilyMultiplier_iff_forall_exists {ι : Type*} {φ : G ≃+ G} {F : ι → Finset G} :
@@ -778,6 +829,7 @@ theorem isDiffFamilyMultiplier_iff_forall_exists {ι : Type*} {φ : G ≃+ G} {F
   rw [isDiffFamilyMultiplier_iff]
   exact exists_congr fun _ ↦
     ⟨fun ⟨c, hc⟩ i ↦ ⟨c i, hc i⟩, fun h ↦ ⟨fun i ↦ (h i).choose, fun i ↦ (h i).choose_spec⟩⟩
+
 /-- When every block `F i` contains `0`, the shift `c` in `Finset.IsDiffFamilyMultiplier φ F` can
 be chosen of the form `φ x` for `x ∈ F i`. -/
 theorem isDiffFamilyMultiplier_iff_exists_mem_of_zero_mem {ι : Type*} {φ : G ≃+ G}
@@ -790,17 +842,21 @@ theorem isDiffFamilyMultiplier_iff_exists_mem_of_zero_mem {ι : Type*} {φ : G �
   have hc_mem : c ∈ (F i).map φ.toEmbedding := by
     rw [hc]; exact mem_image.mpr ⟨0, hzero (σ i), zero_add c⟩
   rcases mem_map.mp hc_mem with ⟨x, hx, rfl⟩; exact ⟨x, hx, hc⟩
+
 /-- Decidable `Finset.IsDiffFamilyMultiplier` on finite groups and finite index types. -/
 instance instDecidableIsDiffFamilyMultiplier {ι : Type*} [Fintype G] [Fintype ι] [DecidableEq ι]
     (φ : G ≃+ G) (F : ι → Finset G) : Decidable (IsDiffFamilyMultiplier φ F) :=
   decidable_of_iff _ isDiffFamilyMultiplier_iff_forall_exists.symm
+
 /-- Every difference family multiplier witnesses `Finset.AreMultiplierEquiv F F`. -/
 theorem IsDiffFamilyMultiplier.areMultiplierEquiv {ι : Type*} {φ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) : AreMultiplierEquiv F F := ⟨φ, hφ⟩
+
 /-- The identity automorphism `AddEquiv.refl G` is a multiplier of every block family `F`. -/
 theorem isDiffFamilyMultiplier_refl {ι : Type*} (F : ι → Finset G) :
     IsDiffFamilyMultiplier (AddEquiv.refl G) F :=
   ⟨Equiv.refl ι, fun _ ↦ 0, fun i ↦ by ext x; simp⟩
+
 /-- Composition of two difference family multipliers of `F` is a multiplier of `F`. -/
 theorem IsDiffFamilyMultiplier.trans {ι : Type*} {φ ψ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) (hψ : IsDiffFamilyMultiplier ψ F) :
@@ -810,6 +866,7 @@ theorem IsDiffFamilyMultiplier.trans {ι : Type*} {φ ψ : G ≃+ G} {F : ι →
   have hcomp : (F i).map (φ.trans ψ).toEmbedding = ((F i).map φ.toEmbedding).map ψ.toEmbedding := by
     ext x; simp
   rw [hcomp, hc₁ i, map_addEquiv_image_add_right, hc₂ (σ₁ i), image_add_right_image_add_right]; rfl
+
 /-- Inverse of a difference family multiplier of `F` is a multiplier of `F`. -/
 theorem IsDiffFamilyMultiplier.symm {ι : Type*} {φ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) : IsDiffFamilyMultiplier φ.symm F := by
@@ -824,37 +881,45 @@ def diffFamilyMultiplierAddSubgroup {ι : Type*} (F : ι → Finset G) : AddSubg
   add_mem' hφ hψ := by rw [Set.mem_ofPred_eq, AddAut.add_def]; exact hψ.trans hφ
   zero_mem' := by rw [Set.mem_ofPred_eq, AddAut.zero_def]; exact isDiffFamilyMultiplier_refl F
   neg_mem' hφ := by rw [Set.mem_ofPred_eq, AddAut.neg_def]; exact hφ.symm
+
 /-- Carrier equality unfolding `Finset.diffFamilyMultiplierAddSubgroup`. -/
 lemma diffFamilyMultiplierAddSubgroup_def {ι : Type*} (F : ι → Finset G) :
     (diffFamilyMultiplierAddSubgroup F : Set (G ≃+ G)) =
       {φ : G ≃+ G | IsDiffFamilyMultiplier φ F} := rfl
+
 /-- Membership in `Finset.diffFamilyMultiplierAddSubgroup F` unfolds to `IsDiffFamilyMultiplier`. -/
 @[simp, grind =] lemma mem_diffFamilyMultiplierAddSubgroup_iff {ι : Type*} {φ : G ≃+ G}
     {F : ι → Finset G} : φ ∈ diffFamilyMultiplierAddSubgroup F ↔ IsDiffFamilyMultiplier φ F :=
   Iff.rfl
+
 /-- Decidable membership in `Finset.diffFamilyMultiplierAddSubgroup F` when `G` and `ι` are
 finite. -/
 instance instDecidableMemDiffFamilyMultiplierAddSubgroup {ι : Type*} [Fintype G] [Fintype ι]
     [DecidableEq ι] (F : ι → Finset G) (φ : G ≃+ G) :
     Decidable (φ ∈ diffFamilyMultiplierAddSubgroup F) :=
   inferInstanceAs (Decidable (IsDiffFamilyMultiplier φ F))
+
 /-- Multiplicative subgroup of `Multiplicative (G ≃+ G)` of difference family multipliers of `F`. -/
 def diffFamilyMultiplierSubgroup {ι : Type*} (F : ι → Finset G) :
     Subgroup (Multiplicative (G ≃+ G)) :=
   (diffFamilyMultiplierAddSubgroup F).toSubgroup
+
 /-- Carrier equality unfolding `Finset.diffFamilyMultiplierSubgroup`. -/
 lemma diffFamilyMultiplierSubgroup_def {ι : Type*} (F : ι → Finset G) :
     (diffFamilyMultiplierSubgroup F : Set (Multiplicative (G ≃+ G))) =
       {φ : Multiplicative (G ≃+ G) | IsDiffFamilyMultiplier (Multiplicative.toAdd φ) F} := rfl
+
 /-- Membership in `Finset.diffFamilyMultiplierSubgroup F` via `Multiplicative.toAdd`. -/
 @[simp, grind =] lemma mem_diffFamilyMultiplierSubgroup_iff {ι : Type*}
     {φ : Multiplicative (G ≃+ G)} {F : ι → Finset G} :
     φ ∈ diffFamilyMultiplierSubgroup F ↔ IsDiffFamilyMultiplier (Multiplicative.toAdd φ) F :=
   Iff.rfl
+
 /-- Compatibility between `diffFamilyMultiplierAddSubgroup` and `diffFamilyMultiplierSubgroup`. -/
 theorem toSubgroup_diffFamilyMultiplierAddSubgroup {ι : Type*} (F : ι → Finset G) :
     AddSubgroup.toSubgroup (diffFamilyMultiplierAddSubgroup F) =
       diffFamilyMultiplierSubgroup F := rfl
+
 /-- Decidable membership in `Finset.diffFamilyMultiplierSubgroup F` when `G` and `ι` are finite. -/
 instance instDecidableMemDiffFamilyMultiplierSubgroup {ι : Type*} [Fintype G] [Fintype ι]
     [DecidableEq ι] (F : ι → Finset G) (φ : Multiplicative (G ≃+ G)) :
@@ -869,6 +934,7 @@ theorem IsDiffFamilyMultiplier.image_mem_differenceFamilyDevelopment {φ : G ≃
     {F : ι → Finset G} (hφ : IsDiffFamilyMultiplier φ F) {β : Finset G}
     (hβ : β ∈ differenceFamilyDevelopment F) : β.image φ ∈ differenceFamilyDevelopment F := by
   rcases hφ with ⟨σ, c, hc⟩; exact image_mem_differenceFamilyDevelopment_of_forall hc hβ
+
 /-- Permutation of `differenceFamilyDevelopment F` induced by a multiplier `φ` of `F`. -/
 def IsDiffFamilyMultiplier.developmentEquiv {φ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) :
@@ -876,14 +942,17 @@ def IsDiffFamilyMultiplier.developmentEquiv {φ : G ≃+ G} {F : ι → Finset G
   ⟨fun β ↦ ⟨β.1.image φ, hφ.image_mem_differenceFamilyDevelopment β.2⟩,
     fun β ↦ ⟨β.1.image φ.symm, hφ.symm.image_mem_differenceFamilyDevelopment β.2⟩,
     fun _ ↦ Subtype.ext (by ext x; simp), fun _ ↦ Subtype.ext (by ext x; simp)⟩
+
 /-- Forward block action of `Finset.IsDiffFamilyMultiplier.developmentEquiv`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.coe_developmentEquiv {φ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) (β : differenceFamilyDevelopment F) :
     (hφ.developmentEquiv β : Finset G) = β.1.image φ := rfl
+
 /-- Inverse block action of `Finset.IsDiffFamilyMultiplier.developmentEquiv`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.coe_developmentEquiv_symm {φ : G ≃+ G}
     {F : ι → Finset G} (hφ : IsDiffFamilyMultiplier φ F) (β : differenceFamilyDevelopment F) :
     (hφ.developmentEquiv.symm β : Finset G) = β.1.image φ.symm := rfl
+
 /-- Every difference family multiplier `φ` of `F` induces a `Configuration.Collineation` of
 `(G, differenceFamilyDevelopment F)`. -/
 def IsDiffFamilyMultiplier.toCollineation {φ : G ≃+ G} {F : ι → Finset G}
@@ -892,14 +961,17 @@ def IsDiffFamilyMultiplier.toCollineation {φ : G ≃+ G} {F : ι → Finset G}
   pointEquiv := φ.toEquiv
   lineEquiv := hφ.developmentEquiv
   mem_iff' {p l} := by change φ p ∈ l.1.image φ ↔ p ∈ l.1; simp
+
 /-- Definitional unfolding of `Finset.IsDiffFamilyMultiplier.toCollineation`. -/
 lemma IsDiffFamilyMultiplier.toCollineation_def {φ : G ≃+ G} {F : ι → Finset G}
     (hφ : IsDiffFamilyMultiplier φ F) :
     hφ.toCollineation = ⟨⟨φ.toEquiv, hφ.developmentEquiv, hφ.toCollineation.mem_iff'⟩⟩ := rfl
+
 /-- Point bijection of `Finset.IsDiffFamilyMultiplier.toCollineation`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.toCollineation_pointEquiv {φ : G ≃+ G}
     {F : ι → Finset G} (hφ : IsDiffFamilyMultiplier φ F) :
     hφ.toCollineation.pointEquiv = φ.toEquiv := rfl
+
 /-- Line bijection of `Finset.IsDiffFamilyMultiplier.toCollineation`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.toCollineation_lineEquiv {φ : G ≃+ G}
     {F : ι → Finset G} (hφ : IsDiffFamilyMultiplier φ F) :
@@ -920,6 +992,7 @@ theorem IsDiffFamilyMultiplier.image_mem_zmodSubgroupDiffFamilyDevelopment
       (Or.inl (hφ.image_mem_differenceFamilyDevelopment hF))
   · exact mem_subgroupDiffFamilyDevelopment_iff.mpr
       (Or.inr (image_mem_subgroupBlockCosets_of_map_eq φ.map_zmodOrderSubgroup hH))
+
 /-- Permutation of `subgroupDiffFamilyDevelopment (ZMod.zmodOrderSubgroup v k) F` induced by a
 difference family multiplier `φ` of `F` in `ZMod v`. -/
 def IsDiffFamilyMultiplier.zmodSubgroupDevelopmentEquiv {φ : ZMod v ≃+ ZMod v}
@@ -929,16 +1002,19 @@ def IsDiffFamilyMultiplier.zmodSubgroupDevelopmentEquiv {φ : ZMod v ≃+ ZMod v
   ⟨fun β ↦ ⟨β.1.image φ, hφ.image_mem_zmodSubgroupDiffFamilyDevelopment β.2⟩,
     fun β ↦ ⟨β.1.image φ.symm, hφ.symm.image_mem_zmodSubgroupDiffFamilyDevelopment β.2⟩,
     fun _ ↦ Subtype.ext (by ext x; simp), fun _ ↦ Subtype.ext (by ext x; simp)⟩
+
 /-- Forward block action of `Finset.IsDiffFamilyMultiplier.zmodSubgroupDevelopmentEquiv`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.coe_zmodSubgroupDevelopmentEquiv
     {φ : ZMod v ≃+ ZMod v} {F : ι → Finset (ZMod v)} (hφ : IsDiffFamilyMultiplier φ F)
     (β : subgroupDiffFamilyDevelopment (ZMod.zmodOrderSubgroup v k) F) :
     (hφ.zmodSubgroupDevelopmentEquiv β : Finset (ZMod v)) = β.1.image φ := rfl
+
 /-- Inverse block action of `Finset.IsDiffFamilyMultiplier.zmodSubgroupDevelopmentEquiv`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.coe_zmodSubgroupDevelopmentEquiv_symm
     {φ : ZMod v ≃+ ZMod v} {F : ι → Finset (ZMod v)} (hφ : IsDiffFamilyMultiplier φ F)
     (β : subgroupDiffFamilyDevelopment (ZMod.zmodOrderSubgroup v k) F) :
     (hφ.zmodSubgroupDevelopmentEquiv.symm β : Finset (ZMod v)) = β.1.image φ.symm := rfl
+
 /-- Every difference family multiplier `φ` of `F` in `ZMod v` induces a
 `Configuration.Collineation` of
 `(ZMod v, subgroupDiffFamilyDevelopment (ZMod.zmodOrderSubgroup v k) F)`. -/
@@ -949,16 +1025,19 @@ def IsDiffFamilyMultiplier.toZModSubgroupCollineation {φ : ZMod v ≃+ ZMod v}
   pointEquiv := φ.toEquiv
   lineEquiv := hφ.zmodSubgroupDevelopmentEquiv
   mem_iff' {p l} := by change φ p ∈ l.1.image φ ↔ p ∈ l.1; simp
+
 /-- Definitional unfolding of `Finset.IsDiffFamilyMultiplier.toZModSubgroupCollineation`. -/
 lemma IsDiffFamilyMultiplier.toZModSubgroupCollineation_def {φ : ZMod v ≃+ ZMod v}
     {F : ι → Finset (ZMod v)} (hφ : IsDiffFamilyMultiplier φ F) :
     hφ.toZModSubgroupCollineation (k := k) =
       ⟨⟨φ.toEquiv, hφ.zmodSubgroupDevelopmentEquiv,
         (hφ.toZModSubgroupCollineation (k := k)).mem_iff'⟩⟩ := rfl
+
 /-- Point bijection of `Finset.IsDiffFamilyMultiplier.toZModSubgroupCollineation`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.toZModSubgroupCollineation_pointEquiv
     {φ : ZMod v ≃+ ZMod v} {F : ι → Finset (ZMod v)} (hφ : IsDiffFamilyMultiplier φ F) :
     (hφ.toZModSubgroupCollineation (k := k)).pointEquiv = φ.toEquiv := rfl
+
 /-- Line bijection of `Finset.IsDiffFamilyMultiplier.toZModSubgroupCollineation`. -/
 @[simp, grind =] lemma IsDiffFamilyMultiplier.toZModSubgroupCollineation_lineEquiv
     {φ : ZMod v ≃+ ZMod v} {F : ι → Finset (ZMod v)} (hφ : IsDiffFamilyMultiplier φ F) :
@@ -976,27 +1055,34 @@ def unitAddEquiv {v : ℕ} (u : (ZMod v)ˣ) : ZMod v ≃+ ZMod v where
   left_inv x := by dsimp; rw [← mul_assoc, Units.inv_mul, one_mul]
   right_inv x := by dsimp; rw [← mul_assoc, Units.mul_inv, one_mul]
   map_add' x y := mul_add (u : ZMod v) x y
+
 /-- Definitional unfolding of `ZMod.unitAddEquiv`. -/
 lemma unitAddEquiv_def {v : ℕ} (u : (ZMod v)ˣ) :
     unitAddEquiv u = ⟨⟨fun x ↦ (u : ZMod v) * x, fun x ↦ (↑u⁻¹ : ZMod v) * x,
       (unitAddEquiv u).left_inv, (unitAddEquiv u).right_inv⟩,
       fun x y ↦ mul_add (u : ZMod v) x y⟩ := rfl
+
 /-- Forward evaluation of `ZMod.unitAddEquiv`. -/
 @[simp, grind =] lemma unitAddEquiv_apply {v : ℕ} (u : (ZMod v)ˣ) (x : ZMod v) :
     unitAddEquiv u x = (u : ZMod v) * x := rfl
+
 /-- Inverse evaluation of `ZMod.unitAddEquiv`. -/
 @[simp, grind =] lemma unitAddEquiv_symm_apply {v : ℕ} (u : (ZMod v)ˣ) (x : ZMod v) :
     (unitAddEquiv u).symm x = (↑u⁻¹ : ZMod v) * x := rfl
+
 /-- `ZMod.unitAddEquiv` maps `1 : (ZMod v)ˣ` to `AddEquiv.refl (ZMod v)`. -/
 @[simp, grind =] lemma unitAddEquiv_one {v : ℕ} :
     unitAddEquiv (1 : (ZMod v)ˣ) = AddEquiv.refl (ZMod v) := by ext x; simp
+
 /-- `ZMod.unitAddEquiv` maps `u⁻¹` to `(unitAddEquiv u).symm`. -/
 @[simp, grind =] lemma unitAddEquiv_inv {v : ℕ} (u : (ZMod v)ˣ) :
     unitAddEquiv u⁻¹ = (unitAddEquiv u).symm := by ext x; rfl
+
 /-- `ZMod.unitAddEquiv` converts unit multiplication into composition (`+` in `AddAut (ZMod v)`). -/
 theorem unitAddEquiv_mul {v : ℕ} (u₁ u₂ : (ZMod v)ˣ) :
     unitAddEquiv (u₁ * u₂) = unitAddEquiv u₁ + unitAddEquiv u₂ := by
   ext x; rw [unitAddEquiv_apply, Units.val_mul, mul_assoc]; rfl
+
 /-- Every additive automorphism `φ : ZMod v ≃+ ZMod v` acts as left multiplication by `φ 1`. -/
 theorem addEquiv_apply_eq_mul {v : ℕ} (φ : ZMod v ≃+ ZMod v) (x : ZMod v) :
     φ x = φ 1 * x := by
@@ -1008,9 +1094,11 @@ theorem addEquiv_apply_eq_mul {v : ℕ} (φ : ZMod v ≃+ ZMod v) (x : ZMod v) :
     _ = n • φ 1 := map_zsmul φ n 1
     _ = (n : ZMod v) * φ 1 := by rw [zsmul_eq_mul]
     _ = φ 1 * (n : ZMod v) := mul_comm _ _
+
 /-- `ZMod.unitAddEquiv` is injective on `(ZMod v)ˣ`. -/
 theorem unitAddEquiv_injective {v : ℕ} : Function.Injective (unitAddEquiv (v := v)) := by
   intro u₁ u₂ heq; exact Units.ext (by simpa using AddEquiv.congr_fun heq 1)
+
 /-- Every additive automorphism `φ : ZMod v ≃+ ZMod v` has the form `ZMod.unitAddEquiv u` for a
 unit `u : (ZMod v)ˣ`. -/
 theorem exists_unitAddEquiv_eq {v : ℕ} (φ : ZMod v ≃+ ZMod v) :
@@ -1019,6 +1107,7 @@ theorem exists_unitAddEquiv_eq {v : ℕ} (φ : ZMod v ≃+ ZMod v) :
     rw [← addEquiv_apply_eq_mul φ (φ.symm 1), φ.apply_symm_apply]
   exact ⟨⟨φ 1, φ.symm 1, hmul, by rwa [mul_comm]⟩,
     AddEquiv.ext fun x ↦ (addEquiv_apply_eq_mul φ x).symm⟩
+
 /-- Canonical bijection between `(ZMod v)ˣ` and `ZMod v ≃+ ZMod v`. -/
 def unitAddEquivEquiv {v : ℕ} : (ZMod v)ˣ ≃ (ZMod v ≃+ ZMod v) where
   toFun := unitAddEquiv
@@ -1028,12 +1117,15 @@ def unitAddEquivEquiv {v : ℕ} : (ZMod v)ˣ ≃ (ZMod v ≃+ ZMod v) where
     ⟨φ 1, φ.symm 1, hmul, by rwa [mul_comm]⟩
   left_inv u := Units.ext (by simp)
   right_inv φ := AddEquiv.ext fun x ↦ (addEquiv_apply_eq_mul φ x).symm
+
 /-- Forward evaluation of `ZMod.unitAddEquivEquiv`. -/
 @[simp, grind =] lemma unitAddEquivEquiv_apply {v : ℕ} (u : (ZMod v)ˣ) :
     unitAddEquivEquiv u = unitAddEquiv u := rfl
+
 /-- Inverse evaluation of `ZMod.unitAddEquivEquiv` coerced to `ZMod v`. -/
 @[simp, grind =] lemma coe_unitAddEquivEquiv_symm {v : ℕ} (φ : ZMod v ≃+ ZMod v) :
     ((unitAddEquivEquiv.symm φ : (ZMod v)ˣ) : ZMod v) = φ 1 := rfl
+
 /-- Canonical multiplicative group isomorphism `(ZMod v)ˣ ≃* Multiplicative (ZMod v ≃+ ZMod v)`. -/
 def unitAddAut (v : ℕ) : (ZMod v)ˣ ≃* Multiplicative (ZMod v ≃+ ZMod v) where
   toFun u := Multiplicative.ofAdd (unitAddEquiv u)
@@ -1042,12 +1134,15 @@ def unitAddAut (v : ℕ) : (ZMod v)ˣ ≃* Multiplicative (ZMod v ≃+ ZMod v) w
   right_inv φ := congrArg Multiplicative.ofAdd
     (unitAddEquivEquiv.right_inv (Multiplicative.toAdd φ))
   map_mul' u₁ u₂ := by rw [unitAddEquiv_mul, ofAdd_add]
+
 /-- Forward evaluation of `ZMod.unitAddAut`. -/
 @[simp, grind =] lemma unitAddAut_apply {v : ℕ} (u : (ZMod v)ˣ) :
     unitAddAut v u = Multiplicative.ofAdd (unitAddEquiv u) := rfl
+
 /-- Inverse evaluation of `ZMod.unitAddAut` coerced to `ZMod v`. -/
 @[simp, grind =] lemma coe_unitAddAut_symm {v : ℕ} (φ : Multiplicative (ZMod v ≃+ ZMod v)) :
     (((unitAddAut v).symm φ : (ZMod v)ˣ) : ZMod v) = (Multiplicative.toAdd φ) 1 := rfl
+
 /-- The cardinality of `Finset.diffFamilyMultiplierAddSubgroup F` for `F : ι → Finset (ZMod v)`
 equals the number of units `u : (ZMod v)ˣ` such that `ZMod.unitAddEquiv u` is a multiplier of
 `F`. -/
@@ -1061,6 +1156,7 @@ theorem card_diffFamilyMultiplierAddSubgroup_eq {v : ℕ} [NeZero v] {ι : Type*
     Equiv.subtypeEquiv unitAddEquivEquiv
       fun _ ↦ Finset.mem_diffFamilyMultiplierAddSubgroup_iff.symm
   rw [← Fintype.card_congr hequiv, Fintype.card_subtype]
+
 /-- Coprime-residue reformulation of `ZMod.card_diffFamilyMultiplierAddSubgroup_eq`, filtering
 directly over `Finset.univ : Finset (ZMod v)` rather than `(ZMod v)ˣ`. -/
 theorem card_diffFamilyMultiplierAddSubgroup_eq_card_filter_coprime {v : ℕ} [NeZero v]
@@ -1094,6 +1190,7 @@ theorem isBlockDesign_developedBlock_zmod_thirteen :
     Fintype.card (DevelopedBlock ![({0, 1, 4} : Finset (ZMod 13)), {0, 2, 7}]) = 26 := by
   refine ⟨isDifferenceFamily_zmod_thirteen.isBlockDesign_developedBlock, ?_⟩
   rw [card_developedBlock, Fintype.card_fin, ZMod.card 13]
+
 /-- Set-family development of `![{0, 1, 4}, {0, 2, 7}]` in `ZMod 13` is a `(13, 3, 1)`-BIBD and
 Steiner `2`-design with `26` blocks. -/
 theorem isBIBD_and_steiner_differenceFamilyDevelopment_zmod_thirteen :
@@ -1104,6 +1201,7 @@ theorem isBIBD_and_steiner_differenceFamilyDevelopment_zmod_thirteen :
   ⟨isDifferenceFamily_zmod_thirteen.isBIBD_differenceFamilyDevelopment (by decide),
     isDifferenceFamily_zmod_thirteen.isSteinerTwoDesign_differenceFamilyDevelopment (by decide),
     isDifferenceFamily_zmod_thirteen.card_differenceFamilyDevelopment (by decide)⟩
+
 /-- Short-orbit development of `![{0, 7, 9}, {0, 11, 12}]` relative to
 `ZMod.zmodOrderSubgroup 15 3` in `ZMod 15` is a `(15, 3, 1)`-BIBD and Steiner `2`-design with
 `35` blocks. -/
@@ -1119,18 +1217,21 @@ theorem isBIBD_and_steiner_subgroupDiffFamilyDevelopment_zmod_fifteen :
     isRelativeDifferenceFamily_zmod_fifteen.isSteinerTwoDesign_subgroupDiffFamilyDevelopment
       (by decide),
     isRelativeDifferenceFamily_zmod_fifteen.card_subgroupDiffFamilyDevelopment (by decide)⟩
+
 /-- Positive nontrivial witness for `Finset.AreMultiplierEquiv`: `![{0, 1, 4}, {0, 2, 7}]` and its
 negated mirror `![{0, 3, 4}, {0, 5, 7}]` in `ZMod 13` are multiplier equivalent via `-1`. -/
 theorem areMultiplierEquiv_mirror_zmod_thirteen :
     AreMultiplierEquiv ![({0, 1, 4} : Finset (ZMod 13)), {0, 2, 7}]
       ![({0, 3, 4} : Finset (ZMod 13)), {0, 5, 7}] := by
   refine ⟨ZMod.unitAddEquiv (-1), Equiv.refl (Fin 2), ![9, 6], fun i ↦ ?_⟩; fin_cases i <;> decide
+
 /-- Negative non-tautology witness for `Finset.AreMultiplierEquiv` in `ZMod 13`. -/
 theorem not_areMultiplierEquiv_zmod_thirteen :
     ¬ AreMultiplierEquiv ![({0, 1, 4} : Finset (ZMod 13)), {0, 2, 7}]
       ![({0, 1, 2} : Finset (ZMod 13)), {0, 3, 6}] := fun h ↦
   not_isDifferenceFamily_zmod_thirteen
     (h.isDifferenceFamily_iff.mp isDifferenceFamily_zmod_thirteen)
+
 /-- Positive and negative witnesses for `Finset.IsDiffFamilyMultiplier` in `ZMod 13`: `3` is a
 multiplier of `![{0, 1, 4}, {0, 2, 7}]`, `-1` is not, and the multiplier group has order `3`. -/
 theorem card_diffFamilyMultiplierAddSubgroup_zmod_thirteen :

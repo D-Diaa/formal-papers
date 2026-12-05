@@ -100,9 +100,11 @@ theorem kummerCupSymbHom_apply (x y : Additive Fˣ) :
       TauCeti.ContCohomology.explicitCup11 (TauCeti.AbsoluteGaloisGroup F)
         (TauCeti.KummerCoeff F m) (TauCeti.KummerCoeff F m) P μ continuous_of_discreteTopology hμ
         (TauCeti.kummerMap F m hm x.toMul).toAdd (TauCeti.kummerMap F m hm y.toMul).toAdd := rfl
+
 @[simp] theorem kummerCupSymbHom_ofMul_ofMul (a b : Fˣ) :
     kummerCupSymbHom F m hm P μ hμ (Additive.ofMul a) (Additive.ofMul b) =
       kummerCupSymb F m hm P μ hμ a b := rfl
+
 /-- Unfolding `kummerCupSymb` as the `(1,1)` cup product of the Kummer classes of `a` and `b`. -/
 theorem kummerCupSymb_eq_explicitCup11 (a b : Fˣ) :
     kummerCupSymb F m hm P μ hμ a b =
@@ -198,11 +200,14 @@ theorem kummerCupSymb_mul_right (a b₁ b₂ : Fˣ) :
 
 @[simp] theorem kummerCupSymb_one_left (b : Fˣ) : kummerCupSymb F m hm P μ hμ 1 b = 0 := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_one, map_zero, AddMonoidHom.zero_apply]
+
 @[simp] theorem kummerCupSymb_one_right (a : Fˣ) : kummerCupSymb F m hm P μ hμ a 1 = 0 := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_one, map_zero]
+
 @[simp] theorem kummerCupSymb_inv_left (a b : Fˣ) :
     kummerCupSymb F m hm P μ hμ a⁻¹ b = -kummerCupSymb F m hm P μ hμ a b := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_inv, map_neg, AddMonoidHom.neg_apply]
+
 @[simp] theorem kummerCupSymb_inv_right (a b : Fˣ) :
     kummerCupSymb F m hm P μ hμ a b⁻¹ = -kummerCupSymb F m hm P μ hμ a b := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_inv, map_neg]
@@ -222,14 +227,17 @@ theorem kummerCupSymb_div_right (a b₁ b₂ : Fˣ) :
 theorem kummerCupSymb_pow_left (a b : Fˣ) (k : ℕ) :
     kummerCupSymb F m hm P μ hμ (a ^ k) b = k • kummerCupSymb F m hm P μ hμ a b := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_pow, map_nsmul, AddMonoidHom.nsmul_apply]
+
 /-- Natural-power linearity in the second argument: `(a, b ^ k) = k • (a, b)`. -/
 theorem kummerCupSymb_pow_right (a b : Fˣ) (k : ℕ) :
     kummerCupSymb F m hm P μ hμ a (b ^ k) = k • kummerCupSymb F m hm P μ hμ a b := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_pow, map_nsmul]
+
 /-- Integer-power linearity in the first argument: `(a ^ n, b) = n • (a, b)`. -/
 theorem kummerCupSymb_zpow_left (a b : Fˣ) (n : ℤ) :
     kummerCupSymb F m hm P μ hμ (a ^ n) b = n • kummerCupSymb F m hm P μ hμ a b := by
   simp only [← kummerCupSymbHom_ofMul_ofMul, ofMul_zpow, map_zsmul, AddMonoidHom.zsmul_apply]
+
 /-- Integer-power linearity in the second argument: `(a, b ^ n) = n • (a, b)`. -/
 theorem kummerCupSymb_zpow_right (a b : Fˣ) (n : ℤ) :
     kummerCupSymb F m hm P μ hμ a (b ^ n) = n • kummerCupSymb F m hm P μ hμ a b := by
@@ -251,10 +259,12 @@ theorem kummerCupSymb_eq_zero_of_exists_pow_right (a : Fˣ) {b : Fˣ} (hb : ∃ 
 @[simp] theorem kummerCupSymb_pow_self_left (a b : Fˣ) :
     kummerCupSymb F m hm P μ hμ (a ^ m) b = 0 :=
   kummerCupSymb_eq_zero_of_exists_pow_left F m hm P μ hμ ⟨a, rfl⟩ b
+
 /-- Annihilation of `m`-th powers in the second argument: `(a, b ^ m)_{F, m}^μ = 0`. -/
 @[simp] theorem kummerCupSymb_pow_self_right (a b : Fˣ) :
     kummerCupSymb F m hm P μ hμ a (b ^ m) = 0 :=
   kummerCupSymb_eq_zero_of_exists_pow_right F m hm P μ hμ a ⟨b, rfl⟩
+
 /-- Every Kummer cup-product symbol `(a, b)_{F, m}^μ` is `m`-torsion in `H²(G_F, P)`. -/
 @[simp] theorem nsmul_self_kummerCupSymb (a b : Fˣ) :
     m • kummerCupSymb F m hm P μ hμ a b = 0 := by
@@ -469,10 +479,12 @@ theorem kummerCupSymb_swap_eq_self_of_two_nsmul_eq_zero (hP : ∀ p : P, 2 • p
 theorem kummerMap_neg_one_eq_one_of_odd (hodd : Odd m) :
     TauCeti.kummerMap F m hm (-1) = 1 :=
   (TauCeti.kummerMap_eq_one_iff hm (-1)).mpr ⟨-1, hodd.neg_one_pow⟩
+
 /-- When `m` is odd, `(a, -1)_{F, m}^μ = 0` for every unit `a ∈ Fˣ`. -/
 theorem kummerCupSymb_neg_one_right_eq_zero_of_odd (hodd : Odd m) (a : Fˣ) :
     kummerCupSymb F m hm P μ hμ a (-1) = 0 :=
   kummerCupSymb_eq_zero_of_exists_pow_right F m hm P μ hμ a ⟨-1, hodd.neg_one_pow⟩
+
 /-- **Alternating property at odd exponents**: when `m` is odd, `(a, a)_{F, m}^μ = 0`. -/
 theorem kummerCupSymb_self_eq_zero_of_odd (hodd : Odd m) (a : Fˣ) :
     kummerCupSymb F m hm P μ hμ a a = 0 := by
@@ -934,10 +946,12 @@ theorem kummerCup_exists_pow_eq_of_isSepClosed (F : Type u) [Field F] [IsSepClos
   obtain ⟨z, hz⟩ := IsSepClosed.exists_pow_nat_eq (a : F) m
   have hz0 : z ≠ 0 := fun h0 ↦ a.ne_zero (by rw [← hz, h0, zero_pow hm_nat])
   exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
+
 /-- Over any separably closed field `F` with `IsUnit (m : F)`, `TauCeti.kummerMap F m hm` is `1`. -/
 theorem kummerMap_eq_one_of_isSepClosed (F : Type u) [Field F] [IsSepClosed F] (m : ℕ)
     (hm : IsUnit (m : F)) (a : Fˣ) : TauCeti.kummerMap F m hm a = 1 :=
   (TauCeti.kummerMap_eq_one_iff hm a).mpr (kummerCup_exists_pow_eq_of_isSepClosed F hm a)
+
 /-- **Triviality over separably closed fields**: `(a, b)_{F, m}^μ = 0` identically on `Fˣ × Fˣ`. -/
 @[simp] theorem kummerCupSymb_eq_zero_of_isSepClosed (F : Type u) [Field F] [IsSepClosed F] (m : ℕ)
     (hm : IsUnit (m : F)) (P : Type v) [AddCommGroup P] [TopologicalSpace P] [DiscreteTopology P]

@@ -59,18 +59,26 @@ namespace Combinatorics
 /-! ### Encoding of marked ordered trees as decorated Dyck paths -/
 
 private def decUpCount (l : List DecoratedDyckStep) : ℕ := l.count .up
+
 private def decDownCount (l : List DecoratedDyckStep) : ℕ := l.count .downBlack + l.count .downRed
+
 private theorem decUpCount_up : decUpCount [.up] = 1 := rfl
+
 private theorem decDownCount_up : decDownCount [.up] = 0 := rfl
+
 private theorem decUpCount_down {d : DecoratedDyckStep}
     (hd : d = .downBlack ∨ d = .downRed) : decUpCount [d] = 0 := by rcases hd with rfl | rfl <;> rfl
+
 private theorem decDownCount_down {d : DecoratedDyckStep}
     (hd : d = .downBlack ∨ d = .downRed) : decDownCount [d] = 1 := by
   rcases hd with rfl | rfl <;> rfl
+
 private def decHeightAt (l : List DecoratedDyckStep) (k : ℕ) : ℕ :=
   decUpCount (l.take k) - decDownCount (l.take k)
+
 private def decMaxHeight (l : List DecoratedDyckStep) : ℕ :=
   ((List.range (l.length + 1)).map (decHeightAt l)).foldr max 0
+
 private def decPeakCountAt (l : List DecoratedDyckStep) (h : ℕ) : ℕ :=
   ((List.range l.length).filter
     (fun i ↦ isDecPeakAt l i && decide (decHeightAt l (i + 1) = h))).length
@@ -155,6 +163,7 @@ private theorem no_infix_two_append {α : Type*} {a b : α} {l₁ l₂ : List α
 
 private theorem decUpCount_append (l₁ l₂ : List DecoratedDyckStep) :
     decUpCount (l₁ ++ l₂) = decUpCount l₁ + decUpCount l₂ := by simp [decUpCount, List.count_append]
+
 private theorem decDownCount_append (l₁ l₂ : List DecoratedDyckStep) :
     decDownCount (l₁ ++ l₂) = decDownCount l₁ + decDownCount l₂ := by
   simp [decDownCount, List.count_append]; omega
@@ -215,6 +224,7 @@ private theorem prefix_nonneg_nest {u : List DecoratedDyckStep} {d : DecoratedDy
 
 private theorem getLast?_cons_concat {α : Type*} (x : α) (u : List α) (d : α) :
     (x :: (u ++ [d])).getLast? = some d := by rw [← List.cons_append]; exact List.getLast?_concat
+
 private theorem not_infix_two_singleton {α : Type*} (a b x : α) : ¬ ([a, b] <:+: [x]) := by
   intro h; have := h.length_le; simp at this
 
@@ -1213,10 +1223,13 @@ end
 
 /-- `treesOfSize 0` is empty because every marked ordered tree has positive vertex count. -/
 @[simp, grind =] theorem treesOfSize_zero : treesOfSize 0 = ∅ := rfl
+
 /-- `treesOfSize 1` consists solely of the single leaf tree. -/
 @[simp, grind =] theorem treesOfSize_one : treesOfSize 1 = {.leaf} := rfl
+
 /-- `nonLeafTreesOfSize 0` is empty. -/
 @[simp, grind =] theorem nonLeafTreesOfSize_zero : nonLeafTreesOfSize 0 = ∅ := rfl
+
 /-- `nonLeafTreesOfSize 1` is empty because every non-leaf marked ordered tree has size `≥ 2`. -/
 @[simp, grind =] theorem nonLeafTreesOfSize_one : nonLeafTreesOfSize 1 = ∅ := rfl
 
@@ -1330,12 +1343,16 @@ theorem card_subtype_skewSemilength_eq (n : ℕ) :
 
 /-- There is `1` marked ordered tree of size `1` (corresponding to semilength `0`). -/
 theorem card_treesOfSize_one : (treesOfSize 1).card = 1 := by decide
+
 /-- There is `1` marked ordered tree of size `2` (corresponding to semilength `1`). -/
 theorem card_treesOfSize_two : (treesOfSize 2).card = 1 := by decide
+
 /-- There are `3` marked ordered trees of size `3` (corresponding to semilength `2`). -/
 theorem card_treesOfSize_three : (treesOfSize 3).card = 3 := by decide
+
 /-- There are `10` marked ordered trees of size `4` (corresponding to semilength `3`). -/
 theorem card_treesOfSize_four : (treesOfSize 4).card = 10 := by decide
+
 /-- The sum of `deepestNodes` over all marked ordered trees of size `4` equals `14`. -/
 theorem sum_deepestNodes_treesOfSize_four : ∑ T ∈ treesOfSize 4, T.deepestNodes = 14 := by decide
 

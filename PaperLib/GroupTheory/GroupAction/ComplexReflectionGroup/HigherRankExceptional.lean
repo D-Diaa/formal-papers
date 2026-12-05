@@ -150,6 +150,7 @@ section HigherRankRealizations
 /-- Generating root list for $G_{23} = H_3 \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def g23Roots : List (Fin 3 → ℂ) :=
   [ ![2, 0, 0], ![-goldenRatio, 1, goldenRatio - 1], ![0, -2, 0] ]
+
 /-- Unitary reflection realization of $G_{23} = H_3 \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def groupG23 : Subgroup ((Fin 3 → ℂ) ≃ₗ[ℂ] (Fin 3 → ℂ)) :=
   rootReflectionGroup g23Roots (-1 : ℂˣ)
@@ -157,12 +158,14 @@ section HigherRankRealizations
 /-- Generating root list for the Klein group $G_{24} = J_3(4) \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def g24Roots : List (Fin 3 → ℂ) :=
   [ ![0, 1, -1], ![1, -1, 0], ![kleinLambda7, 1, -1] ]
+
 /-- Unitary reflection realization of $G_{24} = J_3(4) \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def groupG24 : Subgroup ((Fin 3 → ℂ) ≃ₗ[ℂ] (Fin 3 → ℂ)) :=
   rootReflectionGroup g24Roots (-1 : ℂˣ)
 
 /-- Generating root list for the Hessian group $G_{25} = L_3 \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] def g25Roots : List (Fin 3 → ℂ) := [ ![1, 0, 0], ![1, 1, 1], ![0, 1, 0] ]
+
 /-- Unitary reflection realization of $G_{25} = L_3 \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def groupG25 : Subgroup ((Fin 3 → ℂ) ≃ₗ[ℂ] (Fin 3 → ℂ)) :=
   rootReflectionGroup g25Roots (primRootUnits 3)
@@ -171,6 +174,7 @@ section HigherRankRealizations
 @[expose] noncomputable def g27Roots : List (Fin 3 → ℂ) :=
   [ ![2, 0, 0], ![-1, goldenRatio, goldenRatio - 1],
     ![goldenRatio, primRootComplex 3, (primRootComplex 3) ^ 2 * (goldenRatio - 1)] ]
+
 /-- Unitary reflection realization of $G_{27} = J_3(5) \le \mathrm{GL}_3(\mathbb{C})$. -/
 @[expose] noncomputable def groupG27 : Subgroup ((Fin 3 → ℂ) ≃ₗ[ℂ] (Fin 3 → ℂ)) :=
   rootReflectionGroup g27Roots (-1 : ℂˣ)
@@ -178,6 +182,7 @@ section HigherRankRealizations
 /-- Generating root list for $G_{29} = N_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] def g29Roots : List (Fin 4 → ℂ) :=
   [ ![1, -1, 0, 0], ![0, 1, -1, 0], ![0, 0, 1, -1], ![1, 1, -1, Complex.I] ]
+
 /-- Unitary reflection realization of $G_{29} = N_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] noncomputable def groupG29 : Subgroup ((Fin 4 → ℂ) ≃ₗ[ℂ] (Fin 4 → ℂ)) :=
   rootReflectionGroup g29Roots (-1 : ℂˣ)
@@ -186,12 +191,14 @@ section HigherRankRealizations
 @[expose] noncomputable def g30Roots : List (Fin 4 → ℂ) :=
   [ ![2, 0, 0, 0], ![-goldenRatio, 1, goldenRatio - 1, 0],
     ![0, -2, 0, 0], ![0, 1, -goldenRatio, goldenRatio - 1] ]
+
 /-- Unitary reflection realization of $G_{30} = H_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] noncomputable def groupG30 : Subgroup ((Fin 4 → ℂ) ≃ₗ[ℂ] (Fin 4 → ℂ)) :=
   rootReflectionGroup g30Roots (-1 : ℂˣ)
 
 /-- Generating root list for $G_{31} = O_4 \le \mathrm{GL}_4(\mathbb{C})$, extending `g29Roots`. -/
 @[expose] def g31Roots : List (Fin 4 → ℂ) := g29Roots ++ [ ![1, 0, 0, 0] ]
+
 /-- Unitary reflection realization of $G_{31} = O_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] noncomputable def groupG31 : Subgroup ((Fin 4 → ℂ) ≃ₗ[ℂ] (Fin 4 → ℂ)) :=
   rootReflectionGroup g31Roots (-1 : ℂˣ)
@@ -199,6 +206,7 @@ section HigherRankRealizations
 /-- Generating root list for the Witting group $G_{32} = L_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] def g32Roots : List (Fin 4 → ℂ) :=
   [ ![1, 0, 0, 0], ![1, 1, 1, 0], ![0, 1, 0, 0], ![0, 1, -1, 1] ]
+
 /-- Unitary reflection realization of $G_{32} = L_4 \le \mathrm{GL}_4(\mathbb{C})$. -/
 @[expose] noncomputable def groupG32 : Subgroup ((Fin 4 → ℂ) ≃ₗ[ℂ] (Fin 4 → ℂ)) :=
   rootReflectionGroup g32Roots (primRootUnits 3)
@@ -207,6 +215,7 @@ section HigherRankRealizations
 @[expose] noncomputable def g33Roots : List (Fin 5 → ℂ) :=
   [ ![1, -1, 0, 0, 0], ![0, 1, -1, 0, 0], ![0, 0, 1, -1, 0],
     ![0, 0, 1, -primRootComplex 3, 0], ![1, 1, 1, primRootComplex 3, cSqrt2] ]
+
 /-- Unitary reflection realization of $G_{33} = K_5 \le \mathrm{GL}_5(\mathbb{C})$. -/
 @[expose] noncomputable def groupG33 : Subgroup ((Fin 5 → ℂ) ≃ₗ[ℂ] (Fin 5 → ℂ)) :=
   rootReflectionGroup g33Roots (-1 : ℂˣ)
@@ -216,6 +225,7 @@ section HigherRankRealizations
   [ ![1, -1, 0, 0, 0, 0], ![0, 1, -1, 0, 0, 0], ![0, 0, 1, -1, 0, 0],
     ![0, 0, 1, -primRootComplex 3, 0, 0], ![1, 1, 1, primRootComplex 3, 1, 1],
     ![0, 0, 0, 0, 1, -primRootComplex 3] ]
+
 /-- Unitary reflection realization of $G_{34} = K_6 \le \mathrm{GL}_6(\mathbb{C})$. -/
 @[expose] noncomputable def groupG34 : Subgroup ((Fin 6 → ℂ) ≃ₗ[ℂ] (Fin 6 → ℂ)) :=
   rootReflectionGroup g34Roots (-1 : ℂˣ)
@@ -224,6 +234,7 @@ section HigherRankRealizations
 @[expose] noncomputable def g35Roots : List (Fin 6 → ℂ) :=
   [ ![2, -2, 0, 0, 0, 0], ![0, 2, -2, 0, 0, 0], ![0, 0, 2, -2, 0, 0],
     ![0, 0, 0, 2, -2, 0], ![0, 0, 0, 2, 2, 0], ![-1, -1, -1, -1, -1, cSqrt3] ]
+
 /-- Unitary reflection realization of $G_{35} = W(E_6) \le \mathrm{GL}_6(\mathbb{C})$. -/
 @[expose] noncomputable def groupG35 : Subgroup ((Fin 6 → ℂ) ≃ₗ[ℂ] (Fin 6 → ℂ)) :=
   rootReflectionGroup g35Roots (-1 : ℂˣ)
@@ -233,6 +244,7 @@ section HigherRankRealizations
   [ ![2, -2, 0, 0, 0, 0, 0], ![0, 2, -2, 0, 0, 0, 0], ![0, 0, 2, -2, 0, 0, 0],
     ![0, 0, 0, 2, -2, 0, 0], ![0, 0, 0, 0, 2, -2, 0], ![0, 0, 0, 0, 2, 2, 0],
     ![-1, -1, -1, -1, -1, -1, cSqrt2] ]
+
 /-- Unitary reflection realization of $G_{36} = W(E_7) \le \mathrm{GL}_7(\mathbb{C})$. -/
 @[expose] noncomputable def groupG36 : Subgroup ((Fin 7 → ℂ) ≃ₗ[ℂ] (Fin 7 → ℂ)) :=
   rootReflectionGroup g36Roots (-1 : ℂˣ)
@@ -242,6 +254,7 @@ section HigherRankRealizations
   [ ![2, -2, 0, 0, 0, 0, 0, 0], ![0, 2, -2, 0, 0, 0, 0, 0], ![0, 0, 2, -2, 0, 0, 0, 0],
     ![0, 0, 0, 2, -2, 0, 0, 0], ![0, 0, 0, 0, 2, -2, 0, 0], ![0, 0, 0, 0, 0, 2, -2, 0],
     ![0, 0, 0, 0, 0, 2, 2, 0], ![-1, -1, -1, -1, -1, -1, -1, -1] ]
+
 /-- Unitary reflection realization of $G_{37} = W(E_8) \le \mathrm{GL}_8(\mathbb{C})$. -/
 @[expose] noncomputable def groupG37 : Subgroup ((Fin 8 → ℂ) ≃ₗ[ℂ] (Fin 8 → ℂ)) :=
   rootReflectionGroup g37Roots (-1 : ℂˣ)

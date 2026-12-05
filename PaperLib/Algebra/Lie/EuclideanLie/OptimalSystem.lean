@@ -349,10 +349,15 @@ def p1 : Euclidean (Fin 2) R := inl (Fin 2) R ![0, 1]
 def rotGen : Euclidean (Fin 2) R := inr (Fin 2) R (jMat R)
 
 @[simp, grind =] theorem p0_left : (p0 R).left = ![1, 0] := by rfl
+
 @[simp, grind =] theorem p0_right : (p0 R).right = 0 := by rfl
+
 @[simp, grind =] theorem p1_left : (p1 R).left = ![0, 1] := by rfl
+
 @[simp, grind =] theorem p1_right : (p1 R).right = 0 := by rfl
+
 @[simp, grind =] theorem rotGen_left : (rotGen R).left = 0 := by rfl
+
 @[simp, grind =] theorem rotGen_right : (rotGen R).right = jMat R := by rfl
 
 /-- `⁅rotGen R, p0 R⁆ = -p1 R`. -/
@@ -540,6 +545,7 @@ def so2Equiv : R ≃ₗ[R] Orthogonal.so (Fin 2) R where
   map_smul' a b := smul_eq_mul a b ▸ mul_smul a b (jMat R)
 
 @[simp, grind =] theorem so2Equiv_apply (c : R) : so2Equiv R c = c • jMat R := by rfl
+
 @[simp, grind =] theorem so2Equiv_symm_apply (A : Orthogonal.so (Fin 2) R) :
     (so2Equiv R).symm A = A.1 0 1 := by rfl
 
@@ -597,8 +603,10 @@ theorem basisFin2_two : basisFin2 R 2 = rotGen R := by
 
 @[simp] theorem basisFin2_repr_zero (x : Euclidean (Fin 2) R) :
     (basisFin2 R).repr x 0 = x.left 0 := by simp [basisFin2]
+
 @[simp] theorem basisFin2_repr_one (x : Euclidean (Fin 2) R) :
     (basisFin2 R).repr x 1 = x.left 1 := by simp [basisFin2]
+
 @[simp] theorem basisFin2_repr_two (x : Euclidean (Fin 2) R) :
     (basisFin2 R).repr x 2 = x.right.1 0 1 := by simp [basisFin2]
 
@@ -763,19 +771,25 @@ variable {R : Type*} [CommRing R] [Algebra ℚ R]
 
 @[simp] theorem expAdInl_p0_p0_vec (s : R) : expAdInl ![s, 0] (p0 R) = p0 R :=
   expAdInl_apply_inl _ _
+
 @[simp] theorem expAdInl_p0_p1_vec (s : R) : expAdInl ![s, 0] (p1 R) = p1 R :=
   expAdInl_apply_inl _ _
+
 @[simp] theorem expAdInl_p1_p0_vec (s : R) : expAdInl ![0, s] (p0 R) = p0 R :=
   expAdInl_apply_inl _ _
+
 @[simp] theorem expAdInl_p1_p1_vec (s : R) : expAdInl ![0, s] (p1 R) = p1 R :=
   expAdInl_apply_inl _ _
 
 theorem expAdInl_p0_p0 (s : R) : expAdInl (s • ![1, 0]) (p0 R) = p0 R :=
   expAdInl_apply_inl _ _
+
 theorem expAdInl_p0_p1 (s : R) : expAdInl (s • ![1, 0]) (p1 R) = p1 R :=
   expAdInl_apply_inl _ _
+
 theorem expAdInl_p1_p0 (s : R) : expAdInl (s • ![0, 1]) (p0 R) = p0 R :=
   expAdInl_apply_inl _ _
+
 theorem expAdInl_p1_p1 (s : R) : expAdInl (s • ![0, 1]) (p1 R) = p1 R :=
   expAdInl_apply_inl _ _
 

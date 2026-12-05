@@ -9,15 +9,13 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoApproxLocal
 public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 /-!
-# Inhomogeneous Duhamel Estimates and Weighted Operator Bounds
+# Inhomogeneous Transport-Damping Duhamel Operator
 
-1. Inhomogeneous transport-damping Duhamel operator `guoDuhamel`, smoothness and derivative
-   commutation (`isPhaseSmooth_guoDuhamel`, `phasePartialDeriv_guoDuhamel_eq`,
-   `hasDerivWithinAt_phasePartialDeriv_guoDuhamel`), and weighted `L^2` / `L^2_ν` Duhamel
-   estimates (`duhamel_nuInv_est`, `duhamel_l2_est`).
-2. Phase-space finite-rank split of `guoLinearK` (`exists_phase_guoLinearK_finrank_split`),
-   multi-derivative commutator `L_K` bounds, and tame `L^2` bounds for `Γ_{θ_R}`.
-3. Weighted `H^k_μ` Duhamel step bounds for `k = N` and inductive `m ≥ N + 1`.
+This file defines the inhomogeneous transport-damping Duhamel operator `guoDuhamel` and the
+spacetime forcing regularity predicate `IsDuhamelForcing`, establishes closure properties of
+`IsDuhamelForcing` under algebraic operations, phase-space derivatives, transport, and the
+semigroup `guoS`, and proves phase-space smoothness and derivative commutation for `guoDuhamel`
+(`isPhaseSmooth_guoDuhamel`, `phasePartialDeriv_guoDuhamel_eq`).
 -/
 
 @[expose] public section

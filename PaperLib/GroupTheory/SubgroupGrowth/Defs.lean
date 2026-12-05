@@ -50,12 +50,14 @@ variable (G : Type*) [Group G]
 
 /-- Subgroups of `G` whose `Subgroup.index` equals `n` (finite-index when `n ≠ 0`). -/
 def subgroupsOfIndex (n : ℕ) : Set (Subgroup G) := {H : Subgroup G | H.index = n}
+
 /-- Definitional unfolding of `Group.subgroupsOfIndex`. -/
 theorem subgroupsOfIndex_def (n : ℕ) : subgroupsOfIndex G n = {H : Subgroup G | H.index = n} := by
   rw [subgroupsOfIndex]
 
 /-- Finite-index subgroups of `G` of index at most `N` (`1 ≤ H.index ∧ H.index ≤ N`). -/
 def subgroupsOfIndexLe (N : ℕ) : Set (Subgroup G) := {H : Subgroup G | 1 ≤ H.index ∧ H.index ≤ N}
+
 /-- Definitional unfolding of `Group.subgroupsOfIndexLe`. -/
 theorem subgroupsOfIndexLe_def (N : ℕ) :
     subgroupsOfIndexLe G N = {H : Subgroup G | 1 ≤ H.index ∧ H.index ≤ N} := by
@@ -63,6 +65,7 @@ theorem subgroupsOfIndexLe_def (N : ℕ) :
 
 /-- Normal subgroups of `G` whose `Subgroup.index` equals `n`. -/
 def normalSubgroupsOfIndex (n : ℕ) : Set (Subgroup G) := {H : Subgroup G | H.Normal ∧ H.index = n}
+
 /-- Definitional unfolding of `Group.normalSubgroupsOfIndex`. -/
 theorem normalSubgroupsOfIndex_def (n : ℕ) :
     normalSubgroupsOfIndex G n = {H : Subgroup G | H.Normal ∧ H.index = n} := by
@@ -71,6 +74,7 @@ theorem normalSubgroupsOfIndex_def (n : ℕ) :
 /-- Finite-index normal subgroups of `G` of index at most `N`. -/
 def normalSubgroupsOfIndexLe (N : ℕ) : Set (Subgroup G) :=
   {H : Subgroup G | H.Normal ∧ 1 ≤ H.index ∧ H.index ≤ N}
+
 /-- Definitional unfolding of `Group.normalSubgroupsOfIndexLe`. -/
 theorem normalSubgroupsOfIndexLe_def (N : ℕ) :
     normalSubgroupsOfIndexLe G N = {H : Subgroup G | H.Normal ∧ 1 ≤ H.index ∧ H.index ≤ N} := by
@@ -79,6 +83,7 @@ theorem normalSubgroupsOfIndexLe_def (N : ℕ) :
 /-- The number $a_n(G)$ of subgroups of `G` of finite index `n`, guarded to `0` at `n = 0`. -/
 noncomputable def subgroupGrowth (n : ℕ) : ℕ :=
   if n = 0 then 0 else Nat.card (subgroupsOfIndex G n)
+
 /-- Definitional unfolding of `Group.subgroupGrowth`. -/
 theorem subgroupGrowth_def (n : ℕ) :
     subgroupGrowth G n = if n = 0 then 0 else Nat.card (subgroupsOfIndex G n) := by
@@ -86,6 +91,7 @@ theorem subgroupGrowth_def (n : ℕ) :
 
 /-- The cumulative number $s_N(G)$ of finite-index subgroups of `G` of index at most `N`. -/
 noncomputable def cumulSubgroupGrowth (N : ℕ) : ℕ := Nat.card (subgroupsOfIndexLe G N)
+
 /-- Definitional unfolding of `Group.cumulSubgroupGrowth`. -/
 theorem cumulSubgroupGrowth_def (N : ℕ) :
     cumulSubgroupGrowth G N = Nat.card (subgroupsOfIndexLe G N) := by rw [cumulSubgroupGrowth]
@@ -93,6 +99,7 @@ theorem cumulSubgroupGrowth_def (N : ℕ) :
 /-- The number $a_n^{\triangleleft}(G)$ of normal subgroups of `G` of finite index `n`. -/
 noncomputable def normalSubgroupGrowth (n : ℕ) : ℕ :=
   if n = 0 then 0 else Nat.card (normalSubgroupsOfIndex G n)
+
 /-- Definitional unfolding of `Group.normalSubgroupGrowth`. -/
 theorem normalSubgroupGrowth_def (n : ℕ) :
     normalSubgroupGrowth G n = if n = 0 then 0 else Nat.card (normalSubgroupsOfIndex G n) := by
@@ -100,6 +107,7 @@ theorem normalSubgroupGrowth_def (n : ℕ) :
 
 /-- Cumulative number $s_N^{\triangleleft}(G)$ of normal subgroups of `G` of index at most `N`. -/
 noncomputable def cumulNormalSubgroupGrowth (N : ℕ) : ℕ := Nat.card (normalSubgroupsOfIndexLe G N)
+
 /-- Definitional unfolding of `Group.cumulNormalSubgroupGrowth`. -/
 theorem cumulNormalSubgroupGrowth_def (N : ℕ) :
     cumulNormalSubgroupGrowth G N = Nat.card (normalSubgroupsOfIndexLe G N) := by
@@ -327,6 +335,7 @@ private lemma sum_Icc_one_eq_sum_range_succ {f : ℕ → ℕ} (hf : f 0 = 0) (N 
   have hrange : Finset.range (N + 1) = insert 0 (Finset.Icc 1 N) := by
     ext k; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
   rw [hrange, Finset.sum_insert (by simp), hf, zero_add]
+
 private lemma ncard_cumulative_eq_sum_Icc {α : Type*} {L S : ℕ → Set α} (h0 : L 0 = ∅)
     (hsucc : ∀ N, L (N + 1) = L N ∪ S (N + 1)) (hdisj : ∀ N, Disjoint (L N) (S (N + 1)))
     (hfinL : ∀ N, (L N).Finite) (hfinS : ∀ {n}, n ≠ 0 → (S n).Finite) (N : ℕ) :

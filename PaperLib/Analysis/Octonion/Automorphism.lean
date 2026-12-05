@@ -95,10 +95,13 @@ theorem associatorImag_def (a b c : imaginary R) :
 
 @[simp] theorem coe_associatorImag (a b c : imaginary R) :
     (associatorImag a b c : CayleyDickson ℍ[R]) = associator a.1 b.1 c.1 := rfl
+
 @[simp] theorem associatorImag_self_left (a b : imaginary R) : associatorImag a a b = 0 :=
   Subtype.ext (associator_self_left a.1 b.1)
+
 @[simp] theorem associatorImag_self_right (a b : imaginary R) : associatorImag a b b = 0 :=
   Subtype.ext (associator_self_right a.1 b.1)
+
 @[simp] theorem associatorImag_self_outer (a b : imaginary R) : associatorImag a b a = 0 :=
   Subtype.ext (associator_self_outer a.1 b.1)
 
@@ -139,8 +142,10 @@ theorem imaginaryCross_swap (a b : imaginary R) :
 
 @[simp] theorem imaginaryCross_self (a : imaginary R) : imaginaryCross a a = 0 :=
   Subtype.ext (cross_self a.1)
+
 @[simp] theorem imaginaryCross_zero_left (b : imaginary R) : imaginaryCross 0 b = 0 :=
   Subtype.ext (by rw [coe_imaginaryCross, Submodule.coe_zero, map_zero, LinearMap.zero_apply])
+
 @[simp] theorem imaginaryCross_zero_right (a : imaginary R) : imaginaryCross a 0 = 0 :=
   Subtype.ext (by rw [coe_imaginaryCross, Submodule.coe_zero, map_zero])
 
@@ -680,16 +685,24 @@ theorem ext {f g : AlgAut} (h : ∀ x : DivisionOctonionReal, f x = g x) : f = g
   DFunLike.ext f g h
 
 @[simp] theorem coe_toLinearEquiv (f : AlgAut) : ⇑f.toLinearEquiv = f := rfl
+
 @[simp] theorem coe_mk (e : DivisionOctonionReal ≃ₗ[ℝ] DivisionOctonionReal) (h1 hmul) :
     ⇑(⟨e, h1, hmul⟩ : AlgAut) = e := rfl
+
 protected theorem bijective (f : AlgAut) : Function.Bijective f := EquivLike.bijective f
+
 protected theorem injective (f : AlgAut) : Function.Injective f := EquivLike.injective f
+
 protected theorem surjective (f : AlgAut) : Function.Surjective f := EquivLike.surjective f
+
 protected theorem map_one (f : AlgAut) : f 1 = 1 := _root_.map_one f
+
 protected theorem map_mul (f : AlgAut) (x y : DivisionOctonionReal) : f (x * y) = f x * f y :=
   _root_.map_mul f x y
+
 protected theorem map_add (f : AlgAut) (x y : DivisionOctonionReal) : f (x + y) = f x + f y :=
   _root_.map_add f x y
+
 theorem map_smul (f : AlgAut) (r : ℝ) (x : DivisionOctonionReal) : f (r • x) = r • f x :=
   _root_.map_smul f r x
 
@@ -740,15 +753,23 @@ instance instGroup : Group AlgAut where
   inv_mul_cancel f := ext fun x ↦ f.toLinearEquiv.symm_apply_apply x
 
 @[simp] theorem coe_one : ⇑(1 : AlgAut) = id := rfl
+
 @[simp] theorem coe_mul (f g : AlgAut) : ⇑(f * g) = f ∘ g := rfl
+
 @[simp] theorem coe_inv (f : AlgAut) : ⇑f⁻¹ = f.symm := rfl
+
 theorem one_apply (x : DivisionOctonionReal) : (1 : AlgAut) x = x := rfl
+
 theorem mul_apply (f g : AlgAut) (x : DivisionOctonionReal) : (f * g) x = f (g x) := rfl
+
 theorem inv_apply (f : AlgAut) (x : DivisionOctonionReal) : f⁻¹ x = f.symm x := rfl
+
 @[simp] theorem apply_symm_apply (f : AlgAut) (x : DivisionOctonionReal) : f (f.symm x) = x :=
   f.toLinearEquiv.apply_symm_apply x
+
 @[simp] theorem symm_apply_apply (f : AlgAut) (x : DivisionOctonionReal) : f.symm (f x) = x :=
   f.toLinearEquiv.symm_apply_apply x
+
 @[simp] theorem symm_symm (f : AlgAut) : f.symm.symm = f := rfl
 
 private theorem smul_one_eq_zero_iff (r : ℝ) : r • (1 : DivisionOctonionReal) = 0 ↔ r = 0 := by

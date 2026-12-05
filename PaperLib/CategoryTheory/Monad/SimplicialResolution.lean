@@ -53,15 +53,19 @@ variable {C : Type u₁} [Category.{v₁} C]
 /-- Definitional characterization of `T.opComonad`. -/
 lemma Monad.opComonad_def (T : Monad C) : T.opComonad.toFunctor = (T : C ⥤ C).op ∧
     T.opComonad.ε = NatTrans.op T.η ∧ T.opComonad.δ = NatTrans.op T.μ := ⟨rfl, rfl, rfl⟩
+
 /-- Object action of `T.opComonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Monad.opComonad_obj (T : Monad C) (X : Cᵒᵖ) :
     T.opComonad.obj X = op (T.obj (unop X)) := rfl
+
 /-- Morphism action of `T.opComonad` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma Monad.opComonad_map (T : Monad C) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     T.opComonad.map f = (T.map f.unop).op := rfl
+
 /-- Counit component of `T.opComonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Monad.opComonad_ε_app (T : Monad C) (X : Cᵒᵖ) :
     T.opComonad.ε.app X = (T.η.app (unop X)).op := rfl
+
 /-- Comultiplication component of `T.opComonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Monad.opComonad_δ_app (T : Monad C) (X : Cᵒᵖ) :
     T.opComonad.δ.app X = (T.μ.app (unop X)).op := rfl
@@ -76,15 +80,19 @@ lemma Monad.opComonad_def (T : Monad C) : T.opComonad.toFunctor = (T : C ⥤ C).
 /-- Definitional characterization of `T.unopComonad`. -/
 lemma Monad.unopComonad_def (T : Monad Cᵒᵖ) : T.unopComonad.toFunctor = (T : Cᵒᵖ ⥤ Cᵒᵖ).unop ∧
     T.unopComonad.ε = NatTrans.unop T.η ∧ T.unopComonad.δ = NatTrans.unop T.μ := ⟨rfl, rfl, rfl⟩
+
 /-- Object action of `T.unopComonad` at `X : C`. -/
 @[simp, grind =] lemma Monad.unopComonad_obj (T : Monad Cᵒᵖ) (X : C) :
     T.unopComonad.obj X = unop (T.obj (op X)) := rfl
+
 /-- Morphism action of `T.unopComonad` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma Monad.unopComonad_map (T : Monad Cᵒᵖ) {X Y : C} (f : X ⟶ Y) :
     T.unopComonad.map f = (T.map f.op).unop := rfl
+
 /-- Counit component of `T.unopComonad` at `X : C`. -/
 @[simp, grind =] lemma Monad.unopComonad_ε_app (T : Monad Cᵒᵖ) (X : C) :
     T.unopComonad.ε.app X = (T.η.app (op X)).unop := rfl
+
 /-- Comultiplication component of `T.unopComonad` at `X : C`. -/
 @[simp, grind =] lemma Monad.unopComonad_δ_app (T : Monad Cᵒᵖ) (X : C) :
     T.unopComonad.δ.app X = (T.μ.app (op X)).unop := rfl
@@ -99,15 +107,19 @@ lemma Monad.unopComonad_def (T : Monad Cᵒᵖ) : T.unopComonad.toFunctor = (T :
 /-- Definitional characterization of `G.opMonad`. -/
 lemma Comonad.opMonad_def (G : Comonad C) : G.opMonad.toFunctor = (G : C ⥤ C).op ∧
     G.opMonad.η = NatTrans.op G.ε ∧ G.opMonad.μ = NatTrans.op G.δ := ⟨rfl, rfl, rfl⟩
+
 /-- Object action of `G.opMonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Comonad.opMonad_obj (G : Comonad C) (X : Cᵒᵖ) :
     G.opMonad.obj X = op (G.obj (unop X)) := rfl
+
 /-- Morphism action of `G.opMonad` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma Comonad.opMonad_map (G : Comonad C) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     G.opMonad.map f = (G.map f.unop).op := rfl
+
 /-- Unit component of `G.opMonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Comonad.opMonad_η_app (G : Comonad C) (X : Cᵒᵖ) :
     G.opMonad.η.app X = (G.ε.app (unop X)).op := rfl
+
 /-- Multiplication component of `G.opMonad` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma Comonad.opMonad_μ_app (G : Comonad C) (X : Cᵒᵖ) :
     G.opMonad.μ.app X = (G.δ.app (unop X)).op := rfl
@@ -122,15 +134,19 @@ lemma Comonad.opMonad_def (G : Comonad C) : G.opMonad.toFunctor = (G : C ⥤ C).
 /-- Definitional characterization of `G.unopMonad`. -/
 lemma Comonad.unopMonad_def (G : Comonad Cᵒᵖ) : G.unopMonad.toFunctor = (G : Cᵒᵖ ⥤ Cᵒᵖ).unop ∧
     G.unopMonad.η = NatTrans.unop G.ε ∧ G.unopMonad.μ = NatTrans.unop G.δ := ⟨rfl, rfl, rfl⟩
+
 /-- Object action of `G.unopMonad` at `X : C`. -/
 @[simp, grind =] lemma Comonad.unopMonad_obj (G : Comonad Cᵒᵖ) (X : C) :
     G.unopMonad.obj X = unop (G.obj (op X)) := rfl
+
 /-- Morphism action of `G.unopMonad` on `f : X ⟶ Y`. -/
 @[simp, grind =] lemma Comonad.unopMonad_map (G : Comonad Cᵒᵖ) {X Y : C} (f : X ⟶ Y) :
     G.unopMonad.map f = (G.map f.op).unop := rfl
+
 /-- Unit component of `G.unopMonad` at `X : C`. -/
 @[simp, grind =] lemma Comonad.unopMonad_η_app (G : Comonad Cᵒᵖ) (X : C) :
     G.unopMonad.η.app X = (G.ε.app (op X)).unop := rfl
+
 /-- Multiplication component of `G.unopMonad` at `X : C`. -/
 @[simp, grind =] lemma Comonad.unopMonad_μ_app (G : Comonad Cᵒᵖ) (X : C) :
     G.unopMonad.μ.app X = (G.δ.app (op X)).unop := rfl
@@ -140,6 +156,7 @@ lemma Comonad.unopMonad_def (G : Comonad Cᵒᵖ) : G.unopMonad.toFunctor = (G :
     T₂.opComonad ⟶ T₁.opComonad :=
   ⟨NatTrans.op θ.toNatTrans, fun X ↦ Quiver.Hom.unop_inj (θ.app_η (unop X)),
     fun X ↦ Quiver.Hom.unop_inj (θ.app_μ (unop X))⟩
+
 /-- Component of `θ.opComonadHom` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma MonadHom.opComonadHom_app {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) (X : Cᵒᵖ) :
     θ.opComonadHom.app X = (θ.app (unop X)).op := rfl
@@ -149,6 +166,7 @@ lemma Comonad.unopMonad_def (G : Comonad Cᵒᵖ) : G.unopMonad.toFunctor = (G :
     T₂.unopComonad ⟶ T₁.unopComonad :=
   ⟨NatTrans.unop θ.toNatTrans, fun X ↦ Quiver.Hom.op_inj (θ.app_η (op X)),
     fun X ↦ Quiver.Hom.op_inj (θ.app_μ (op X))⟩
+
 /-- Component of `θ.unopComonadHom` at `X : C`. -/
 @[simp, grind =] lemma MonadHom.unopComonadHom_app {T₁ T₂ : Monad Cᵒᵖ} (θ : T₁ ⟶ T₂) (X : C) :
     θ.unopComonadHom.app X = (θ.app (op X)).unop := rfl
@@ -158,6 +176,7 @@ lemma Comonad.unopMonad_def (G : Comonad Cᵒᵖ) : G.unopMonad.toFunctor = (G :
     G₂.opMonad ⟶ G₁.opMonad :=
   ⟨NatTrans.op ϑ.toNatTrans, fun X ↦ Quiver.Hom.unop_inj (ϑ.app_ε (unop X)),
     fun X ↦ Quiver.Hom.unop_inj (ϑ.app_δ (unop X))⟩
+
 /-- Component of `ϑ.opMonadHom` at `X : Cᵒᵖ`. -/
 @[simp, grind =] lemma ComonadHom.opMonadHom_app {G₁ G₂ : Comonad C} (ϑ : G₁ ⟶ G₂) (X : Cᵒᵖ) :
     ϑ.opMonadHom.app X = (ϑ.app (unop X)).op := rfl
@@ -167,6 +186,7 @@ lemma Comonad.unopMonad_def (G : Comonad Cᵒᵖ) : G.unopMonad.toFunctor = (G :
     G₂.unopMonad ⟶ G₁.unopMonad :=
   ⟨NatTrans.unop ϑ.toNatTrans, fun X ↦ Quiver.Hom.op_inj (ϑ.app_ε (op X)),
     fun X ↦ Quiver.Hom.op_inj (ϑ.app_δ (op X))⟩
+
 /-- Component of `ϑ.unopMonadHom` at `X : C`. -/
 @[simp, grind =] lemma ComonadHom.unopMonadHom_app {G₁ G₂ : Comonad Cᵒᵖ} (ϑ : G₁ ⟶ G₂) (X : C) :
     ϑ.unopMonadHom.app X = (ϑ.app (op X)).unop := rfl
@@ -220,9 +240,11 @@ variable (C)
 /-- Functorial assignment `(Monad C)ᵒᵖ ⥤ Comonad Cᵒᵖ` sending `T` to `T.opComonad`. -/
 @[expose] def Monad.opComonadFunctor : (Monad C)ᵒᵖ ⥤ Comonad Cᵒᵖ where
   obj T := (unop T).opComonad; map θ := θ.unop.opComonadHom
+
 /-- Object action of `Monad.opComonadFunctor C`. -/
 @[simp, grind =] lemma Monad.opComonadFunctor_obj (T : (Monad C)ᵒᵖ) :
     (Monad.opComonadFunctor C).obj T = (unop T).opComonad := rfl
+
 /-- Morphism action of `Monad.opComonadFunctor C`. -/
 @[simp, grind =] lemma Monad.opComonadFunctor_map {T₁ T₂ : (Monad C)ᵒᵖ} (θ : T₁ ⟶ T₂) :
     (Monad.opComonadFunctor C).map θ = θ.unop.opComonadHom := rfl
@@ -230,9 +252,11 @@ variable (C)
 /-- Inverse functor `Comonad Cᵒᵖ ⥤ (Monad C)ᵒᵖ` sending `G` to `op G.unopMonad`. -/
 @[expose] def Comonad.unopMonadOpFunctor : Comonad Cᵒᵖ ⥤ (Monad C)ᵒᵖ where
   obj G := op G.unopMonad; map ϑ := op ϑ.unopMonadHom
+
 /-- Object action of `Comonad.unopMonadOpFunctor C`. -/
 @[simp, grind =] lemma Comonad.unopMonadOpFunctor_obj (G : Comonad Cᵒᵖ) :
     (Comonad.unopMonadOpFunctor C).obj G = op G.unopMonad := rfl
+
 /-- Morphism action of `Comonad.unopMonadOpFunctor C`. -/
 @[simp, grind =] lemma Comonad.unopMonadOpFunctor_map {G₁ G₂ : Comonad Cᵒᵖ} (ϑ : G₁ ⟶ G₂) :
     (Comonad.unopMonadOpFunctor C).map ϑ = op ϑ.unopMonadHom := rfl
@@ -252,9 +276,11 @@ def Monad.opComonadEquiv : (Monad C)ᵒᵖ ≌ Comonad Cᵒᵖ where
 /-- Functorial assignment `(Comonad C)ᵒᵖ ⥤ Monad Cᵒᵖ` sending `G` to `G.opMonad`. -/
 @[expose] def Comonad.opMonadFunctor : (Comonad C)ᵒᵖ ⥤ Monad Cᵒᵖ where
   obj G := (unop G).opMonad; map ϑ := ϑ.unop.opMonadHom
+
 /-- Object action of `Comonad.opMonadFunctor C`. -/
 @[simp, grind =] lemma Comonad.opMonadFunctor_obj (G : (Comonad C)ᵒᵖ) :
     (Comonad.opMonadFunctor C).obj G = (unop G).opMonad := rfl
+
 /-- Morphism action of `Comonad.opMonadFunctor C`. -/
 @[simp, grind =] lemma Comonad.opMonadFunctor_map {G₁ G₂ : (Comonad C)ᵒᵖ} (ϑ : G₁ ⟶ G₂) :
     (Comonad.opMonadFunctor C).map ϑ = ϑ.unop.opMonadHom := rfl
@@ -262,9 +288,11 @@ def Monad.opComonadEquiv : (Monad C)ᵒᵖ ≌ Comonad Cᵒᵖ where
 /-- Inverse functor `Monad Cᵒᵖ ⥤ (Comonad C)ᵒᵖ` sending `T` to `op T.unopComonad`. -/
 @[expose] def Monad.unopComonadOpFunctor : Monad Cᵒᵖ ⥤ (Comonad C)ᵒᵖ where
   obj T := op T.unopComonad; map θ := op θ.unopComonadHom
+
 /-- Object action of `Monad.unopComonadOpFunctor C`. -/
 @[simp, grind =] lemma Monad.unopComonadOpFunctor_obj (T : Monad Cᵒᵖ) :
     (Monad.unopComonadOpFunctor C).obj T = op T.unopComonad := rfl
+
 /-- Morphism action of `Monad.unopComonadOpFunctor C`. -/
 @[simp, grind =] lemma Monad.unopComonadOpFunctor_map {T₁ T₂ : Monad Cᵒᵖ} (θ : T₁ ⟶ T₂) :
     (Monad.unopComonadOpFunctor C).map θ = op θ.unopComonadHom := rfl
@@ -343,6 +371,7 @@ lemma augmentedSimplicialResolution_obj_def (G : Comonad D) (Y : D) :
     G.augmentedSimplicialResolutionSimplicialResolution.obj Y =
       (G.simplicialResolution.obj Y).augment Y (G.ε.app Y)
       (G.simplicialResolution_vertex_comp_ε Y) := rfl
+
 /-- Underlying simplicial object of `G.augmentedSimplicialResolutionSimplicialResolution.obj Y`. -/
 @[simp, grind =]
 lemma augmentedSimplicialResolution_obj_left_simplicial_resolution (G : Comonad D) (Y : D) :
@@ -404,13 +433,16 @@ variable {D : Type u₂} [Category.{v₂} D]
 /-- Stage `0` of `ϑ.resolutionStageNatTrans` is `𝟙 (𝟭 D)`. -/
 @[simp, grind =] lemma resolutionStageNatTrans_zero {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) :
     ϑ.resolutionStageNatTrans 0 = 𝟙 (𝟭 D) := rfl
+
 /-- Recursive formula for `ϑ.resolutionStageNatTrans (n + 1)`. -/
 lemma resolutionStageNatTrans_succ {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) (n : ℕ) :
     ϑ.resolutionStageNatTrans (n + 1) = whiskerRight (ϑ.resolutionStageNatTrans n) (G₁ : D ⥤ D) ≫
       whiskerLeft (G₂.resolutionStage n) ϑ.toNatTrans := rfl
+
 /-- Component of `ϑ.resolutionStageNatTrans 0` at `Y`. -/
 @[simp, grind =] lemma resolutionStageNatTrans_zero_app {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂) (Y : D) :
     (ϑ.resolutionStageNatTrans 0).app Y = 𝟙 Y := rfl
+
 /-- Component of `ϑ.resolutionStageNatTrans (n + 1)` at `Y`. -/
 @[simp, grind =] lemma resolutionStageNatTrans_succ_app {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂)
     (n : ℕ) (Y : D) : (ϑ.resolutionStageNatTrans (n + 1)).app Y =
@@ -560,10 +592,12 @@ lemma resolutionStageNatTrans_comp_resolutionDegeneracy {G₁ G₂ : Comonad D} 
 @[simp, grind =] lemma simplicialResolutionNatTrans_app_app {G₁ G₂ : Comonad D} (ϑ : G₁ ⟶ G₂)
     (Y : D) (n : ℕ) : (ϑ.simplicialResolutionNatTrans.app Y).app (op ⦋n⦌) =
       (ϑ.resolutionStageNatTrans (n + 1)).app Y := rfl
+
 /-- Simplicial resolution natural transformation induced by `𝟙 G`. -/
 @[simp, grind =] lemma simplicialResolutionNatTrans_id (G : Comonad D) :
     (𝟙 G : G ⟶ G).simplicialResolutionNatTrans = 𝟙 G.simplicialResolution := by
   ext Y ⟨k⟩; exact congr_app (resolutionStageNatTrans_id G (k.len + 1)) Y
+
 /-- Simplicial resolution natural transformations preserve composition of comonad morphisms. -/
 @[simp, grind =] lemma simplicialResolutionNatTrans_comp {G₁ G₂ G₃ : Comonad D}
     (ϑ₁ : G₁ ⟶ G₂) (ϑ₂ : G₂ ⟶ G₃) : (ϑ₁ ≫ ϑ₂).simplicialResolutionNatTrans =
@@ -598,15 +632,18 @@ induced by a comonad morphism `ϑ : G₁ ⟶ G₂`. -/
     (ϑ : G₁ ⟶ G₂) (Y : D) :
     (ϑ.augmentedSimplicialResolutionNatTrans.app Y).left = ϑ.simplicialResolutionNatTrans.app Y :=
   rfl
+
 /-- Augmentation target component of `ϑ.augmentedSimplicialResolutionNatTrans.app Y`. -/
 @[simp, grind =] lemma augmentedSimplicialResolutionNatTrans_app_right {G₁ G₂ : Comonad D}
     (ϑ : G₁ ⟶ G₂) (Y : D) : (ϑ.augmentedSimplicialResolutionNatTrans.app Y).right = 𝟙 Y := rfl
+
 /-- Augmented simplicial resolution natural transformation induced by `𝟙 G`. -/
 @[simp, grind =] lemma augmentedSimplicialResolutionNatTrans_id (G : Comonad D) :
     (𝟙 G : G ⟶ G).augmentedSimplicialResolutionNatTrans =
       𝟙 G.augmentedSimplicialResolutionSimplicialResolution := by
   ext Y : 2; exact SimplicialObject.Augmented.hom_ext _ _
     (congr_app (simplicialResolutionNatTrans_id G) Y) rfl
+
 /-- Augmented simplicial resolution natural transformations preserve composition. -/
 @[simp, grind =] lemma augmentedSimplicialResolutionNatTrans_comp {G₁ G₂ G₃ : Comonad D}
     (ϑ₁ : G₁ ⟶ G₂) (ϑ₂ : G₂ ⟶ G₃) :
@@ -647,6 +684,7 @@ variable {C : Type u₁} [Category.{v₁} C]
 
 /-- Stage `0` of `T.cosimplicialStage` is `𝟭 C`. -/
 @[simp, grind =] lemma cosimplicialStage_zero (T : Monad C) : T.cosimplicialStage 0 = 𝟭 C := rfl
+
 /-- Recursive formula for `T.cosimplicialStage (n + 1)`. -/
 @[simp, grind =] lemma cosimplicialStage_succ (T : Monad C) (n : ℕ) :
     T.cosimplicialStage (n + 1) = T.cosimplicialStage n ⋙ (T : C ⥤ C) := rfl
@@ -665,14 +703,17 @@ variable {C : Type u₁} [Category.{v₁} C]
 @[simp, grind =] lemma cosimplicialCoface_zero_app (T : Monad C) (n : ℕ) (X : C) :
     (T.cosimplicialCoface n 0).app X = T.η.app ((T.cosimplicialStage n).obj X) :=
   congrArg Quiver.Hom.unop (T.opComonad.resolutionFace_zero_app n (op X))
+
 /-- Component of the `(i + 1)`-st cosimplicial coface `T.cosimplicialCoface (n + 1) i.succ`. -/
 @[simp, grind =] lemma cosimplicialCoface_succ_app (T : Monad C) (n : ℕ) (i : Fin (n + 1)) (X : C) :
     (T.cosimplicialCoface (n + 1) i.succ).app X = T.map ((T.cosimplicialCoface n i).app X) :=
   congrArg Quiver.Hom.unop (T.opComonad.resolutionFace_succ_app n i (op X))
+
 /-- Component of the `0`-th cosimplicial codegeneracy `T.cosimplicialCodegeneracy n 0` at `X`. -/
 @[simp, grind =] lemma cosimplicialCodegeneracy_zero_app (T : Monad C) (n : ℕ) (X : C) :
     (T.cosimplicialCodegeneracy n 0).app X = T.μ.app ((T.cosimplicialStage n).obj X) :=
   congrArg Quiver.Hom.unop (T.opComonad.resolutionDegeneracy_zero_app n (op X))
+
 /-- Component of the `(i + 1)`-st cosimplicial codegeneracy at `X`. -/
 @[simp, grind =] lemma cosimplicialCodegeneracy_succ_app (T : Monad C) (n : ℕ) (i : Fin (n + 1))
     (X : C) : (T.cosimplicialCodegeneracy (n + 1) i.succ).app X =
@@ -735,16 +776,19 @@ lemma cosimplicialCoface_comp_cosimplicialCodegeneracy_succ (T : Monad C) (n : �
 /-- Degree-`n` object of `T.cosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma cosimplicialResolution_obj_obj (T : Monad C) (X : C) (n : ℕ) :
     (T.cosimplicialResolution.obj X).obj ⦋n⦌ = (T.cosimplicialStage (n + 1)).obj X := (rfl)
+
 /-- Coface map `δ i` of `T.cosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma cosimplicialResolution_δ (T : Monad C) (X : C) {n : ℕ} (i : Fin (n + 2)) :
     (T.cosimplicialResolution.obj X).δ i = (T.cosimplicialCoface (n + 1) i).app X := by
   change ((T.opComonad.simplicialResolution.obj (op X)).δ i).unop = _
   rw [T.opComonad.simplicialResolution_δ]; rfl
+
 /-- Codegeneracy map `σ i` of `T.cosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma cosimplicialResolution_σ (T : Monad C) (X : C) {n : ℕ} (i : Fin (n + 1)) :
     (T.cosimplicialResolution.obj X).σ i = (T.cosimplicialCodegeneracy n i).app X := by
   change ((T.opComonad.simplicialResolution.obj (op X)).σ i).unop = _
   rw [T.opComonad.simplicialResolution_σ]; rfl
+
 /-- Degree-`n` component of `T.cosimplicialResolution.map f`. -/
 @[simp, grind =] lemma cosimplicialResolution_map_app (T : Monad C) {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     (T.cosimplicialResolution.map f).app ⦋n⦌ = (T.cosimplicialStage (n + 1)).map f := (rfl)
@@ -779,28 +823,35 @@ lemma cosimplicialCoface_comp_cosimplicialCodegeneracy_succ (T : Monad C) (n : �
 lemma augmentedCosimplicialResolution_obj_def (T : Monad C) (X : C) :
     T.augmentedCosimplicialResolution.obj X = (T.cosimplicialResolution.obj X).augment X (T.η.app X)
       (T.η_comp_cosimplicialResolution_vertex X) := rfl
+
 /-- Coaugmentation source object of `T.augmentedCosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_obj_left (T : Monad C) (X : C) :
     (T.augmentedCosimplicialResolution.obj X).left = X := rfl
+
 /-- Underlying cosimplicial object of `T.augmentedCosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_obj_right (T : Monad C) (X : C) :
     (T.augmentedCosimplicialResolution.obj X).right = T.cosimplicialResolution.obj X := rfl
+
 /-- Degree-`0` coaugmentation morphism of `T.augmentedCosimplicialResolution.obj X`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_obj_hom_app_zero (T : Monad C) (X : C) :
     (T.augmentedCosimplicialResolution.obj X).hom.app ⦋0⦌ = T.η.app X :=
   CosimplicialObject.augment_hom_zero _ _ _ (T.η_comp_cosimplicialResolution_vertex X)
+
 /-- Coaugmentation source component of `T.augmentedCosimplicialResolution.map f`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_map_left (T : Monad C) {X₁ X₂ : C}
     (f : X₁ ⟶ X₂) : (T.augmentedCosimplicialResolution.map f).left = f := rfl
+
 /-- Cosimplicial component of `T.augmentedCosimplicialResolution.map f`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_map_right (T : Monad C) {X₁ X₂ : C}
     (f : X₁ ⟶ X₂) : (T.augmentedCosimplicialResolution.map f).right =
       T.cosimplicialResolution.map f := rfl
+
 /-- Dropping the coaugmentation of `T.augmentedCosimplicialResolution` recovers
 `T.cosimplicialResolution`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_comp_drop (T : Monad C) :
     T.augmentedCosimplicialResolution ⋙ CosimplicialObject.Augmented.drop =
       T.cosimplicialResolution := rfl
+
 /-- Taking the coaugmentation point of `T.augmentedCosimplicialResolution` recovers `𝟭 C`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolution_comp_point (T : Monad C) :
     T.augmentedCosimplicialResolution ⋙ CosimplicialObject.Augmented.point = 𝟭 C := rfl
@@ -818,9 +869,11 @@ variable {C : Type u₁} [Category.{v₁} C]
 /-- Stage `0` of `θ.cosimplicialStageNatTrans` is `𝟙 (𝟭 C)`. -/
 @[simp, grind =] lemma cosimplicialStageNatTrans_zero {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) :
     θ.cosimplicialStageNatTrans 0 = 𝟙 (𝟭 C) := rfl
+
 /-- Component of `θ.cosimplicialStageNatTrans 0` at `X`. -/
 @[simp, grind =] lemma cosimplicialStageNatTrans_zero_app {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂) (X : C) :
     (θ.cosimplicialStageNatTrans 0).app X = 𝟙 X := rfl
+
 /-- Component of `θ.cosimplicialStageNatTrans (n + 1)` at `X`. -/
 @[simp, grind =] lemma cosimplicialStageNatTrans_succ_app {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂)
     (n : ℕ) (X : C) : (θ.cosimplicialStageNatTrans (n + 1)).app X =
@@ -866,10 +919,12 @@ lemma cosimplicialCodegeneracy_comp_cosimplicialStageNatTrans {T₁ T₂ : Monad
 @[simp, grind =] lemma cosimplicialResolutionNatTrans_app_app {T₁ T₂ : Monad C} (θ : T₁ ⟶ T₂)
     (X : C) (n : ℕ) : (θ.cosimplicialResolutionNatTrans.app X).app ⦋n⦌ =
       (θ.cosimplicialStageNatTrans (n + 1)).app X := rfl
+
 /-- Cosimplicial resolution natural transformation induced by `𝟙 T`. -/
 @[simp, grind =] lemma cosimplicialResolutionNatTrans_id (T : Monad C) :
     (𝟙 T : T ⟶ T).cosimplicialResolutionNatTrans = 𝟙 T.cosimplicialResolution := by
   ext X k; exact congr_app (cosimplicialStageNatTrans_id T (k.len + 1)) X
+
 /-- Cosimplicial resolution natural transformations preserve composition of monad morphisms. -/
 @[simp, grind =] lemma cosimplicialResolutionNatTrans_comp {T₁ T₂ T₃ : Monad C}
     (θ₁ : T₁ ⟶ T₂) (θ₂ : T₂ ⟶ T₃) : (θ₁ ≫ θ₂).cosimplicialResolutionNatTrans =
@@ -898,16 +953,19 @@ induced by a monad morphism `θ : T₁ ⟶ T₂`. -/
 /-- Coaugmentation source component of `θ.augmentedCosimplicialResolutionNatTrans.app X`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolutionNatTrans_app_left {T₁ T₂ : Monad C}
     (θ : T₁ ⟶ T₂) (X : C) : (θ.augmentedCosimplicialResolutionNatTrans.app X).left = 𝟙 X := rfl
+
 /-- Cosimplicial component of `θ.augmentedCosimplicialResolutionNatTrans.app X`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolutionNatTrans_app_right {T₁ T₂ : Monad C}
     (θ : T₁ ⟶ T₂) (X : C) : (θ.augmentedCosimplicialResolutionNatTrans.app X).right =
       θ.cosimplicialResolutionNatTrans.app X := rfl
+
 /-- Coaugmented cosimplicial resolution natural transformation induced by `𝟙 T`. -/
 @[simp, grind =] lemma augmentedCosimplicialResolutionNatTrans_id (T : Monad C) :
     (𝟙 T : T ⟶ T).augmentedCosimplicialResolutionNatTrans =
       𝟙 T.augmentedCosimplicialResolution := by
   ext X : 2; exact CosimplicialObject.Augmented.hom_ext _ _ rfl
     (congr_app (cosimplicialResolutionNatTrans_id T) X)
+
 /-- Coaugmented cosimplicial resolution natural transformations preserve composition. -/
 @[simp, grind =] lemma augmentedCosimplicialResolutionNatTrans_comp {T₁ T₂ T₃ : Monad C}
     (θ₁ : T₁ ⟶ T₂) (θ₂ : T₂ ⟶ T₃) :

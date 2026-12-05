@@ -245,16 +245,21 @@ instance instSMulReal : SMul ℝ (DiskAnalyticBesovSpace p q) where
 
 omit [Fact (1 ≤ p)] in
 @[simp, grind =] theorem zero_apply (z : ℂ) : (0 : DiskAnalyticBesovSpace p q) z = 0 := rfl
+
 @[simp, grind =] theorem add_apply (f g : DiskAnalyticBesovSpace p q) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 omit [Fact (1 ≤ p)] in
 @[simp, grind =] theorem neg_apply (f : DiskAnalyticBesovSpace p q) (z : ℂ) :
     (-f) z = -f z := rfl
+
 @[simp, grind =] theorem sub_apply (f g : DiskAnalyticBesovSpace p q) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 omit [Fact (1 ≤ p)] in
 @[simp, grind =] theorem smul_apply (c : ℂ) (f : DiskAnalyticBesovSpace p q) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 omit [Fact (1 ≤ p)] in
 @[simp, grind =] theorem real_smul_apply (r : ℝ) (f : DiskAnalyticBesovSpace p q) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := rfl

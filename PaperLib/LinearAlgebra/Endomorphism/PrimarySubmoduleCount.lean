@@ -74,12 +74,16 @@ instance instIsScalarTower (f : Polynomial F) (μ : YoungDiagram) :
 
 @[ext] lemma ext {f : Polynomial F} {μ : YoungDiagram} {x y : PrimaryModule F f μ}
     (h : ∀ i : Fin (μ.colLen 0), x i = y i) : x = y := funext h
+
 @[simp] lemma zero_apply {f : Polynomial F} {μ : YoungDiagram} (i : Fin (μ.colLen 0)) :
     (0 : PrimaryModule F f μ) i = 0 := rfl
+
 @[simp] lemma add_apply {f : Polynomial F} {μ : YoungDiagram} (x y : PrimaryModule F f μ)
     (i : Fin (μ.colLen 0)) : (x + y) i = x i + y i := rfl
+
 @[simp] lemma sub_apply {f : Polynomial F} {μ : YoungDiagram} (x y : PrimaryModule F f μ)
     (i : Fin (μ.colLen 0)) : (x - y) i = x i - y i := rfl
+
 @[simp] lemma smul_apply {f : Polynomial F} {μ : YoungDiagram} (r : F[X]) (x : PrimaryModule F f μ)
     (i : Fin (μ.colLen 0)) : (r • x) i = r • x i := rfl
 
@@ -92,9 +96,11 @@ noncomputable def equivPi (f : Polynomial F) (μ : YoungDiagram) :
 
 @[simp] lemma equivPi_apply (f : Polynomial F) (μ : YoungDiagram) (x : PrimaryModule F f μ)
     (i : Fin (μ.colLen 0)) : equivPi f μ x i = x i := rfl
+
 @[simp] lemma equivPi_symm_apply (f : Polynomial F) (μ : YoungDiagram)
     (x : ∀ i : Fin (μ.colLen 0), Polynomial F ⧸ Ideal.span {f ^ (μ.rowLen i)})
     (i : Fin (μ.colLen 0)) : (equivPi f μ).symm x i = x i := rfl
+
 @[simp] lemma sum_apply {ι : Type*} {f : Polynomial F} {μ : YoungDiagram} (s : Finset ι)
     (g : ι → PrimaryModule F f μ) (i : Fin (μ.colLen 0)) :
     (∑ j ∈ s, g j) i = ∑ j ∈ s, g j i :=

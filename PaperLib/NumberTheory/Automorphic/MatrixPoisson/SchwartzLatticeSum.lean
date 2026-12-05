@@ -62,23 +62,28 @@ $T_\Phi(X) = \prod_{i, j} \Phi_{i, j}(X_{i, j})$. -/
 noncomputable def tensorMatrixSchwartz {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (X : Matrix (Fin n) (Fin n) ℝ) : ℂ :=
   ∏ i : Fin n, ∏ j : Fin n, Φ i j (X i j)
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.tensorMatrixSchwartz`. -/
 theorem tensorMatrixSchwartz_def {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (X : Matrix (Fin n) (Fin n) ℝ) :
     tensorMatrixSchwartz Φ X = ∏ i : Fin n, ∏ j : Fin n, Φ i j (X i j) := rfl
+
 /-- Trace-paired matrix Fourier transform of `Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)`, defined by
 $(\widehat{\Phi})_{i, j} = \mathcal{F}(\Phi_{j, i})$ for the trace pairing
 $\mathrm{tr}(X Y) = \sum_{i, j} X_{i, j} Y_{j, i}$. -/
 noncomputable def tensorMatrixFourier {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ) :=
   Matrix.of fun i j ↦ FourierTransform.fourier (Φ j i)
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.tensorMatrixFourier`. -/
 theorem tensorMatrixFourier_def {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) :
     tensorMatrixFourier Φ = Matrix.of fun i j ↦ FourierTransform.fourier (Φ j i) := rfl
+
 /-- Entrywise formula for `Automorphic.AdelicMatrixZeta.tensorMatrixFourier`. -/
 @[scoped simp]
 theorem tensorMatrixFourier_apply {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (i j : Fin n) :
     tensorMatrixFourier Φ i j = FourierTransform.fourier (Φ j i) := Matrix.of_apply _ i j
+
 private theorem one_add_sum_le_prod_one_add {ι : Type*} (s : Finset ι) (a : ι → ℝ)
     (ha : ∀ x ∈ s, 0 ≤ a x) :
     1 + ∑ x ∈ s, a x ≤ ∏ x ∈ s, (1 + a x) := by
@@ -96,12 +101,14 @@ private theorem one_add_sum_le_prod_one_add {ι : Type*} (s : Finset ι) (a : ι
             nlinarith [mul_nonneg hx hsum_nonneg]
       _ = (1 + a x) * (1 + ∑ y ∈ t, a y) := by ring
       _ ≤ (1 + a x) * ∏ y ∈ t, (1 + a y) := mul_le_mul_of_nonneg_left hstep (by linarith)
+
 private theorem trace_transpose_mul_eq_sum_sq {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
     (Xᵀ * X).trace = ∑ i : Fin n, ∑ j : Fin n, (X i j) ^ 2 := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   ring
+
 private theorem trace_transpose_mul_le_sum_abs_sq {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
     (Xᵀ * X).trace ≤ (∑ i : Fin n, ∑ j : Fin n, |X i j|) ^ 2 := by
   rw [trace_transpose_mul_eq_sum_sq]
@@ -120,11 +127,13 @@ private theorem trace_transpose_mul_le_sum_abs_sq {n : ℕ} (X : Matrix (Fin n) 
     _ = S ^ 2 := by
           simp only [← Finset.sum_mul, S]
           ring
+
 /-- Continuity of `tensorMatrixSchwartz Φ : Matrix (Fin n) (Fin n) ℝ → ℂ`. -/
 theorem continuous_tensorMatrixSchwartz {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) :
     Continuous (tensorMatrixSchwartz Φ) := by
   unfold tensorMatrixSchwartz
   fun_prop
+
 /-- Uniform $L^\infty$ bound on `tensorMatrixSchwartz Φ` over $M_n(\mathbb{R})$. -/
 theorem norm_tensorMatrixSchwartz_le {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ X : Matrix (Fin n) (Fin n) ℝ, ‖tensorMatrixSchwartz Φ X‖ ≤ C := by
@@ -136,6 +145,7 @@ theorem norm_tensorMatrixSchwartz_le {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢
     simp only [Complex.norm_prod]
     gcongr with i _ j _
     exact SchwartzMap.norm_le_seminorm ℝ (Φ i j) (X i j)
+
 /-- Multi-dimensional rapid polynomial decay of `tensorMatrixSchwartz Φ` in the entrywise $\ell^1$
 norm $\sum_{i, j} |X_{i, j}|$ on $M_n(\mathbb{R})$. -/
 theorem one_add_sum_abs_pow_mul_norm_tensorMatrixSchwartz_le {n : ℕ}
@@ -179,6 +189,7 @@ theorem one_add_sum_abs_pow_mul_norm_tensorMatrixSchwartz_le {n : ℕ}
             have h1 := SchwartzMap.one_add_le_sup_seminorm_apply
               (𝕜 := ℝ) (m := (k, 0)) (k := k) (n := 0) le_rfl le_rfl (Φ i j) (X i j)
             simpa only [Real.norm_eq_abs, norm_iteratedFDeriv_zero, B] using h1
+
 /-- Multi-dimensional rapid polynomial decay of `tensorMatrixSchwartz Φ` in the Frobenius quadratic
 form $\mathrm{tr}(X^\top X)$ on $M_n(\mathbb{R})$. -/
 theorem one_add_trace_transpose_mul_pow_mul_norm_tensorMatrixSchwartz_le {n : ℕ}
@@ -198,12 +209,14 @@ theorem one_add_trace_transpose_mul_pow_mul_norm_tensorMatrixSchwartz_le {n : �
     rw [pow_mul]
     exact pow_le_pow_left₀ (by linarith) hbase k
   exact (mul_le_mul_of_nonneg_right hpow (norm_nonneg _)).trans (hC X)
+
 /-- Product evaluation formula for `tensorMatrixSchwartz (tensorMatrixFourier Φ)`. -/
 theorem tensorMatrixSchwartz_tensorMatrixFourier_apply {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (Y : Matrix (Fin n) (Fin n) ℝ) :
     tensorMatrixSchwartz (tensorMatrixFourier Φ) Y =
       ∏ i : Fin n, ∏ j : Fin n, FourierTransform.fourier (Φ j i) (Y i j) := by
   simp only [tensorMatrixSchwartz_def, tensorMatrixFourier_apply]
+
 /-- Multi-dimensional Lebesgue integral identity identifying `tensorMatrixFourier Φ` with the
 Fourier integral on $\mathbb{R}^{n \times n}$ against $\exp(-2\pi i\,\mathrm{tr}(X Y))$. -/
 theorem integral_trace_pairing_tensorMatrixSchwartz {n : ℕ}
@@ -238,18 +251,21 @@ theorem integral_trace_pairing_tensorMatrixSchwartz {n : ℕ}
   refine Finset.prod_congr rfl fun i _ ↦ Finset.prod_congr rfl fun j _ ↦ ?_
   rw [SchwartzMap.fourier_coe, Real.fourier_real_eq_integral_exp_smul]
   simp only [smul_eq_mul, F]
+
 /-- Transpose invariance of `tensorMatrixSchwartz`: $T_{\Phi^\top}(X^\top) = T_\Phi(X)$. -/
 theorem tensorMatrixSchwartz_transpose {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (X : Matrix (Fin n) (Fin n) ℝ) :
     tensorMatrixSchwartz Φᵀ Xᵀ = tensorMatrixSchwartz Φ X := by
   simp only [tensorMatrixSchwartz_def, Matrix.transpose_apply]
   exact Finset.prod_comm
+
 /-- Transpose equivariance of `tensorMatrixFourier`:
 $\widehat{\Phi^\top} = (\widehat{\Phi})^\top$. -/
 theorem tensorMatrixFourier_transpose {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) :
     tensorMatrixFourier Φᵀ = (tensorMatrixFourier Φ)ᵀ := by
   ext i j x
   rfl
+
 private theorem schwartz_fourier_fourier_apply (f : 𝓢(ℝ, ℂ)) (x : ℝ) :
     FourierTransform.fourier (FourierTransform.fourier f) x = f (-x) := by
   have hinv : FourierTransformInv.fourierInv (FourierTransform.fourier f) = f :=
@@ -258,6 +274,7 @@ private theorem schwartz_fourier_fourier_apply (f : 𝓢(ℝ, ℂ)) (x : ℝ) :
     congr($hinv (-x))
   rw [← hpt, SchwartzMap.fourierInv_coe, Real.fourierInv_eq_fourier_neg, neg_neg]
   rfl
+
 /-- Entrywise iterated trace-Fourier inversion:
 $(\widehat{\widehat{\Phi}})_{i, j}(x) = \Phi_{i, j}(-x)$. -/
 theorem tensorMatrixFourier_tensorMatrixFourier_apply {n : ℕ}
@@ -265,6 +282,7 @@ theorem tensorMatrixFourier_tensorMatrixFourier_apply {n : ℕ}
     tensorMatrixFourier (tensorMatrixFourier Φ) i j x = Φ i j (-x) := by
   simp only [tensorMatrixFourier_apply]
   exact schwartz_fourier_fourier_apply (Φ i j) x
+
 /-- Multi-dimensional iterated trace-Fourier inversion on $M_n(\mathbb{R})$:
 $T_{\widehat{\widehat{\Phi}}}(X) = T_\Phi(-X)$. -/
 theorem tensorMatrixSchwartz_iterated_tensorMatrixFourier {n : ℕ}
@@ -282,42 +300,51 @@ section MatrixLatticePoisson
 entrywise by `Int.cast`. -/
 def intMatrixCast {n : ℕ} (γ : Matrix (Fin n) (Fin n) ℤ) : Matrix (Fin n) (Fin n) ℝ :=
   γ.map Int.cast
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.intMatrixCast`. -/
 theorem intMatrixCast_def {n : ℕ} (γ : Matrix (Fin n) (Fin n) ℤ) :
     intMatrixCast γ = γ.map Int.cast := rfl
+
 /-- Entrywise evaluation of `Automorphic.AdelicMatrixZeta.intMatrixCast`. -/
 @[scoped simp]
 theorem intMatrixCast_apply {n : ℕ} (γ : Matrix (Fin n) (Fin n) ℤ) (i j : Fin n) :
     intMatrixCast γ i j = (γ i j : ℝ) := rfl
+
 /-- `intMatrixCast` maps the zero integer matrix to `0`. -/
 @[scoped simp]
 theorem intMatrixCast_zero {n : ℕ} : intMatrixCast (0 : Matrix (Fin n) (Fin n) ℤ) = 0 := by
   ext i j
   simp
+
 /-- `intMatrixCast` preserves matrix addition. -/
 theorem intMatrixCast_add {n : ℕ} (γ₁ γ₂ : Matrix (Fin n) (Fin n) ℤ) :
     intMatrixCast (γ₁ + γ₂) = intMatrixCast γ₁ + intMatrixCast γ₂ := by
   ext i j
   simp
+
 /-- `intMatrixCast` preserves matrix negation. -/
 theorem intMatrixCast_neg {n : ℕ} (γ : Matrix (Fin n) (Fin n) ℤ) :
     intMatrixCast (-γ) = -intMatrixCast γ := by
   ext i j
   simp
+
 /-- `intMatrixCast` commutes with matrix transposition. -/
 theorem intMatrixCast_transpose {n : ℕ} (γ : Matrix (Fin n) (Fin n) ℤ) :
     intMatrixCast γᵀ = (intMatrixCast γ)ᵀ := rfl
+
 /-- `intMatrixCast` is injective on `Matrix (Fin n) (Fin n) ℤ`. -/
 theorem intMatrixCast_injective {n : ℕ} : Function.Injective (@intMatrixCast n) := by
   intro γ₁ γ₂ h
   ext i j
   exact Int.cast_injective congr($h i j)
+
 /-- An integer matrix casts to `0` in $M_n(\mathbb{R})$ iff it is `0` in $M_n(\mathbb{Z})$. -/
 theorem intMatrixCast_eq_zero_iff {n : ℕ} {γ : Matrix (Fin n) (Fin n) ℤ} :
     intMatrixCast γ = 0 ↔ γ = 0 := by
   refine ⟨fun h ↦ intMatrixCast_injective ?_, fun h ↦ ?_⟩
   · rw [h, intMatrixCast_zero]
   · rw [h, intMatrixCast_zero]
+
 /-- One-dimensional dilated Schwartz function $(D_t f)(x) = f(t x)$ for $t \ne 0$. -/
 noncomputable def dilateSchwartz {t : ℝ} (ht : t ≠ 0) (f : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℂ
@@ -332,31 +359,38 @@ noncomputable def dilateSchwartz {t : ℝ} (ht : t ≠ 0) (f : 𝓢(ℝ, ℂ)) :
            right_inv := fun x ↦ mul_inv_cancel_left₀ ht x }
        continuous_toFun := continuous_const.mul continuous_id
        continuous_invFun := continuous_const.mul continuous_id } : ℝ ≃L[ℝ] ℝ) f
+
 /-- Pointwise evaluation of `Automorphic.AdelicMatrixZeta.dilateSchwartz`. -/
 theorem dilateSchwartz_apply {t : ℝ} (ht : t ≠ 0) (f : 𝓢(ℝ, ℂ)) (x : ℝ) :
     dilateSchwartz ht f x = f (t * x) := by
   simp [dilateSchwartz]
+
 /-- Matrixwise dilated Schwartz family $(D_t \Phi)_{i, j} = D_t(\Phi_{i, j})$ for $t \ne 0$. -/
 noncomputable def dilateMatrixSchwartz {n : ℕ} {t : ℝ} (ht : t ≠ 0)
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ) :=
   Matrix.of fun i j ↦ dilateSchwartz ht (Φ i j)
+
 /-- Entrywise evaluation of `Automorphic.AdelicMatrixZeta.dilateMatrixSchwartz`. -/
 theorem dilateMatrixSchwartz_apply {n : ℕ} {t : ℝ} (ht : t ≠ 0)
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (i j : Fin n) (x : ℝ) :
     dilateMatrixSchwartz ht Φ i j x = Φ i j (t * x) := dilateSchwartz_apply ht (Φ i j) x
+
 /-- Factorizable matrix theta series $\Theta_\Phi(t) = \sum_{\gamma \in M_n(\mathbb{Z})}
 T_\Phi(t \cdot \iota(\gamma))$ over $M_n(\mathbb{Z})$. -/
 noncomputable def matrixTheta {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (t : ℝ) : ℂ :=
   ∑' γ : Matrix (Fin n) (Fin n) ℤ, tensorMatrixSchwartz Φ (t • intMatrixCast γ)
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.matrixTheta`. -/
 theorem matrixTheta_def {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (t : ℝ) : matrixTheta Φ t =
       ∑' γ : Matrix (Fin n) (Fin n) ℤ, tensorMatrixSchwartz Φ (t • intMatrixCast γ) := rfl
+
 /-- Compatibility of `tensorMatrixSchwartz` with `dilateMatrixSchwartz`:
 $T_{D_t \Phi}(X) = T_\Phi(t \cdot X)$. -/
 theorem tensorMatrixSchwartz_dilateMatrixSchwartz {n : ℕ} {t : ℝ} (ht : t ≠ 0)
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) (X : Matrix (Fin n) (Fin n) ℝ) :
     tensorMatrixSchwartz (dilateMatrixSchwartz ht Φ) X = tensorMatrixSchwartz Φ (t • X) := by
   simp only [tensorMatrixSchwartz_def, dilateMatrixSchwartz_apply, Matrix.smul_apply, smul_eq_mul]
+
 /-- Fourier transform scaling under positive dilation $t > 0$:
 $\mathcal{F}(D_t f)(\xi) = t^{-1} (\mathcal{F} f)(t^{-1} \xi)$. -/
 theorem fourier_dilateSchwartz_apply {t : ℝ} (ht : 0 < t) (f : 𝓢(ℝ, ℂ)) (ξ : ℝ) :
@@ -374,6 +408,7 @@ theorem fourier_dilateSchwartz_apply {t : ℝ} (ht : 0 < t) (f : 𝓢(ℝ, ℂ))
     field_simp [ht.ne']
   rw [hcomp, MeasureTheory.Measure.integral_comp_mul_left g t]
   rw [abs_of_pos (inv_pos.mpr ht), Complex.real_smul, Complex.ofReal_inv]
+
 /-- Absolute summability of a shifted and positively dilated one-dimensional Schwartz function over
 $\mathbb{Z}$. -/
 theorem summable_norm_schwartz_add_mul_int (f : 𝓢(ℝ, ℂ)) (x : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -388,6 +423,7 @@ theorem summable_norm_schwartz_add_mul_int (f : 𝓢(ℝ, ℂ)) (x : ℝ) {t : �
     simpa only [Real.norm_eq_abs] using (g.isBigO_cocompact_rpow (-2)).norm_left
   exact summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two)
     (hbigO.comp_tendsto Int.tendsto_coe_cofinite)
+
 private def finSuccFunEquiv (m : ℕ) : (Fin (m + 1) → ℤ) ≃ ℤ × (Fin m → ℤ) where
   toFun v := (v 0, fun i ↦ v i.succ)
   invFun p := Fin.cons p.1 p.2
@@ -395,6 +431,7 @@ private def finSuccFunEquiv (m : ℕ) : (Fin (m + 1) → ℤ) ≃ ℤ × (Fin m 
   right_inv p := by
     cases p with
     | mk a w => rfl
+
 private theorem summable_norm_and_tsum_prod_fin : ∀ (m : ℕ) (g : Fin m → ℤ → ℂ),
     (∀ a : Fin m, Summable (fun k : ℤ ↦ ‖g a k‖)) →
       Summable (fun v : Fin m → ℤ ↦ ‖∏ a : Fin m, g a (v a)‖) ∧
@@ -420,6 +457,7 @@ private theorem summable_norm_and_tsum_prod_fin : ∀ (m : ℕ) (g : Fin m → �
     · simp_rw [hprod_succ]
       rw [(finSuccFunEquiv m).tsum_eq (fun p : ℤ × (Fin m → ℤ) ↦ g 0 p.1 * f₂ p.2)]
       rw [← tsum_mul_tsum_of_summable_norm hsum_head hsum_tail, htsum_tail, Fin.prod_univ_succ]
+
 private def matrixFinEquiv (n : ℕ) : Matrix (Fin n) (Fin n) ℤ ≃ (Fin (n * n) → ℤ) where
   toFun γ k := γ (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
   invFun v := Matrix.of fun i j ↦ v (finProdFinEquiv (i, j))
@@ -429,6 +467,7 @@ private def matrixFinEquiv (n : ℕ) : Matrix (Fin n) (Fin n) ℤ ≃ (Fin (n * 
   right_inv v := by
     ext k
     exact congrArg v (finProdFinEquiv.apply_symm_apply k)
+
 private theorem summable_norm_and_tsum_matrix_prod {n : ℕ} (g : Fin n → Fin n → ℤ → ℂ)
     (hg : ∀ i j : Fin n, Summable (fun m : ℤ ↦ ‖g i j m‖)) :
     Summable (fun γ : Matrix (Fin n) (Fin n) ℤ ↦ ‖∏ i : Fin n, ∏ j : Fin n, g i j (γ i j)‖) ∧
@@ -453,6 +492,7 @@ private theorem summable_norm_and_tsum_matrix_prod {n : ℕ} (g : Fin n → Fin 
     rw [← Fintype.prod_prod_type' (fun i j ↦ ∑' m : ℤ, g i j m)]
     refine Finset.prod_congr rfl fun p _ ↦ ?_
     simp only [gFin, finProdFinEquiv.symm_apply_apply]
+
 /-- Unconditional absolute summability of `tensorMatrixSchwartz Φ (X + t • intMatrixCast γ)` over
 `γ : Matrix (Fin n) (Fin n) ℤ` for every shift `X` and positive dilation `t > 0`. -/
 theorem summable_norm_tensorMatrixSchwartz_add_smul_intMatrixCast {n : ℕ}
@@ -463,6 +503,7 @@ theorem summable_norm_tensorMatrixSchwartz_add_smul_intMatrixCast {n : ℕ}
     (fun i j ↦ summable_norm_schwartz_add_mul_int (Φ i j) (X i j) ht)).1
   simpa only [tensorMatrixSchwartz_def, Matrix.add_apply, Matrix.smul_apply, intMatrixCast_apply,
     smul_eq_mul] using h
+
 /-- Unconditional absolute summability of shifted lattice evaluations
 `tensorMatrixSchwartz Φ (X + intMatrixCast γ)` over $M_n(\mathbb{Z})$. -/
 theorem summable_norm_tensorMatrixSchwartz_add_intMatrixCast {n : ℕ}
@@ -471,6 +512,7 @@ theorem summable_norm_tensorMatrixSchwartz_add_intMatrixCast {n : ℕ}
       ‖tensorMatrixSchwartz Φ (X + intMatrixCast γ)‖) := by
   simpa only [one_smul] using
     summable_norm_tensorMatrixSchwartz_add_smul_intMatrixCast Φ X zero_lt_one
+
 /-- Unconditional absolute summability of dilated lattice evaluations
 `tensorMatrixSchwartz Φ (t • intMatrixCast γ)` over $M_n(\mathbb{Z})$ for $t > 0$. -/
 theorem summable_norm_tensorMatrixSchwartz_smul_intMatrixCast {n : ℕ}
@@ -479,6 +521,7 @@ theorem summable_norm_tensorMatrixSchwartz_smul_intMatrixCast {n : ℕ}
       ‖tensorMatrixSchwartz Φ (t • intMatrixCast γ)‖) := by
   simpa only [zero_add] using
     summable_norm_tensorMatrixSchwartz_add_smul_intMatrixCast Φ 0 ht
+
 /-- Product factorization of the $M_n(\mathbb{Z})$ lattice sum of a factorizable matrix Schwartz
 function into $n^2$ one-dimensional $\mathbb{Z}$-sums. -/
 theorem tsum_tensorMatrixSchwartz_add_smul_eq_prod {n : ℕ}
@@ -489,6 +532,7 @@ theorem tsum_tensorMatrixSchwartz_add_smul_eq_prod {n : ℕ}
     (fun i j ↦ summable_norm_schwartz_add_mul_int (Φ i j) (X i j) ht)).2
   simpa only [tensorMatrixSchwartz_def, Matrix.add_apply, Matrix.smul_apply, intMatrixCast_apply,
     smul_eq_mul] using h
+
 /-- **Shifted Matrix Lattice Poisson Summation** over $M_n(\mathbb{Z}) \subset M_n(\mathbb{R})$
 (Godement--Jacquet §12.1): for every shift $X \in M_n(\mathbb{R})$,
 $\sum_{\gamma} T_\Phi(X + \iota(\gamma)) =
@@ -554,6 +598,7 @@ theorem tsum_tensorMatrixSchwartz_add_intMatrixCast {n : ℕ}
     Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_intCast, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   ring
+
 /-- **Shifted and Dilated Matrix Lattice Poisson Summation** over $M_n(\mathbb{Z})$ for every shift
 $X \in M_n(\mathbb{R})$ and positive dilation $t > 0$. -/
 theorem tsum_tensorMatrixSchwartz_add_smul_intMatrixCast {n : ℕ}
@@ -595,6 +640,7 @@ theorem tsum_tensorMatrixSchwartz_add_smul_intMatrixCast {n : ℕ}
       rw [Matrix.mul_smul, Matrix.smul_mul]
     rw [hf, htr, mul_assoc]
   simp_rw [hrhs, tsum_mul_left]
+
 /-- **Central Dilation Matrix Lattice Poisson Summation** over $M_n(\mathbb{Z})$ for $t > 0$:
 $\sum_{\gamma} T_\Phi(t \cdot \iota(\gamma)) =
 t^{-n^2} \sum_{\gamma} T_{\widehat{\Phi}}(t^{-1} \cdot \iota(\gamma))$. -/
@@ -606,11 +652,13 @@ theorem tsum_tensorMatrixSchwartz_smul_intMatrixCast {n : ℕ}
   simpa only [zero_add, Matrix.mul_zero, Matrix.trace_zero, Complex.ofReal_zero, mul_zero,
     Complex.exp_zero, mul_one] using
     tsum_tensorMatrixSchwartz_add_smul_intMatrixCast Φ 0 ht
+
 /-- Functional equation of `matrixTheta Φ` under $t \mapsto t^{-1}$ for $t > 0$. -/
 theorem matrixTheta_functional_equation {n : ℕ}
     (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ)) {t : ℝ} (ht : 0 < t) :
     matrixTheta Φ t = (t : ℂ) ^ (-(n ^ 2 : ℤ)) * matrixTheta (tensorMatrixFourier Φ) t⁻¹ :=
   tsum_tensorMatrixSchwartz_smul_intMatrixCast Φ ht
+
 private theorem tsum_punctured_add_zero {α : Type*} [Zero α] {f : α → ℂ} (hf : Summable f) :
     (∑' x : {x : α // x ≠ 0}, f x.1) + f 0 = ∑' x : α, f x := by
   classical
@@ -623,6 +671,7 @@ private theorem tsum_punctured_add_zero {α : Type*} [Zero α] {f : α → ℂ} 
     · simp [s, Set.indicator, hx]
   change (∑' x : ↑s, f x.1) + f 0 = ∑' x : α, f x
   rw [hsub, hf.tsum_eq_add_tsum_ite 0, add_comm]
+
 /-- **Origin-Split Matrix Lattice Poisson Summation** separating the $\gamma = 0$ polar boundary
 terms on both sides for $t > 0$. -/
 theorem split_zero_intMatrix_poisson {n : ℕ}
@@ -648,6 +697,7 @@ theorem split_zero_intMatrix_poisson {n : ℕ}
     rw [intMatrixCast_zero, smul_zero]
   rw [← h0₁, ← h0₂, tsum_punctured_add_zero hsum₁, tsum_punctured_add_zero hsum₂]
   exact tsum_tensorMatrixSchwartz_smul_intMatrixCast Φ ht
+
 /-- Boundary-free punctured matrix Poisson summation when both $T_\Phi(0) = 0$ and
 $T_{\widehat{\Phi}}(0) = 0$. -/
 theorem punctured_intMatrix_poisson_of_zero_eq_zero {n : ℕ} (Φ : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ))
@@ -770,33 +820,41 @@ noncomputable def gaussianSchwartz : 𝓢(ℝ, ℂ) where
       _ ≤ ‖Complex.ofRealCLM‖ *
             ∑ i ∈ P.support, |P.coeff i| * (1 + ((k + i).factorial : ℝ) / Real.pi ^ (k + i)) :=
             mul_le_mul_of_nonneg_left hreal_bound (norm_nonneg _)
+
 /-- Pointwise evaluation of `Automorphic.AdelicMatrixZeta.gaussianSchwartz`. -/
 theorem gaussianSchwartz_apply (x : ℝ) :
     gaussianSchwartz x = Complex.exp (-Real.pi * (x : ℂ) ^ 2) := rfl
+
 /-- Canonical $n \times n$ matrix Gaussian
 $\Phi_{\mathrm{Gauss}, n} \in M_n(\mathcal{S}(\mathbb{R}, \mathbb{C}))$ with every entry equal to
 `gaussianSchwartz`. -/
 noncomputable def matrixGaussianSchwartz (n : ℕ) : Matrix (Fin n) (Fin n) 𝓢(ℝ, ℂ) :=
   Matrix.of fun _ _ ↦ gaussianSchwartz
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.matrixGaussianSchwartz`. -/
 theorem matrixGaussianSchwartz_def (n : ℕ) :
     matrixGaussianSchwartz n = Matrix.of fun _ _ ↦ gaussianSchwartz := rfl
+
 /-- Entrywise evaluation of `Automorphic.AdelicMatrixZeta.matrixGaussianSchwartz`. -/
 @[scoped simp]
 theorem matrixGaussianSchwartz_apply (n : ℕ) (i j : Fin n) :
     matrixGaussianSchwartz n i j = gaussianSchwartz := Matrix.of_apply _ i j
+
 /-- Matrix Gaussian theta function $\Theta_n(t) = \sum_{\gamma \in M_n(\mathbb{Z})}
 \exp(-\pi t^2\,\mathrm{tr}(\gamma^\top \gamma))$ over $M_n(\mathbb{Z})$. -/
 noncomputable def matrixGaussianTheta (n : ℕ) (t : ℝ) : ℂ :=
   matrixTheta (matrixGaussianSchwartz n) t
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.matrixGaussianTheta`. -/
 theorem matrixGaussianTheta_def (n : ℕ) (t : ℝ) : matrixGaussianTheta n t =
       ∑' γ : Matrix (Fin n) (Fin n) ℤ,
         tensorMatrixSchwartz (matrixGaussianSchwartz n) (t • intMatrixCast γ) := rfl
+
 /-- Evaluation of `gaussianSchwartz` at `0`. -/
 theorem gaussianSchwartz_zero : gaussianSchwartz 0 = 1 := by
   rw [gaussianSchwartz_apply]
   simp
+
 /-- Self-duality of `gaussianSchwartz` under the one-dimensional Schwartz Fourier transform:
 $\mathcal{F} g_1 = g_1$. -/
 theorem fourier_gaussianSchwartz :
@@ -810,6 +868,7 @@ theorem fourier_gaussianSchwartz :
     ring_nf
   rw [hfun, fourier_gaussian_pi (b := 1) (by simp)]
   simp
+
 /-- Closed-form Frobenius trace evaluation of the $n \times n$ matrix Gaussian:
 $T_{\Phi_{\mathrm{Gauss}, n}}(X) = \exp(-\pi\,\mathrm{tr}(X^\top X))$. -/
 theorem tensorMatrixSchwartz_matrixGaussianSchwartz (n : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -823,12 +882,14 @@ theorem tensorMatrixSchwartz_matrixGaussianSchwartz (n : ℕ) (X : Matrix (Fin n
   congr 1
   rw [trace_transpose_mul_eq_sum_sq]
   simp only [Complex.ofReal_sum, Complex.ofReal_pow, Finset.mul_sum]
+
 /-- Evaluation of the $n \times n$ matrix Gaussian at the origin $0 \in M_n(\mathbb{R})$. -/
 @[scoped simp]
 theorem tensorMatrixSchwartz_matrixGaussianSchwartz_zero (n : ℕ) :
     tensorMatrixSchwartz (matrixGaussianSchwartz n) 0 = 1 := by
   rw [tensorMatrixSchwartz_matrixGaussianSchwartz]
   simp
+
 /-- Orthogonal bi-invariance of the $n \times n$ matrix Gaussian:
 $T_{\Phi_{\mathrm{Gauss}, n}}(U X V) = T_{\Phi_{\mathrm{Gauss}, n}}(X)$ whenever $U^\top U = I_n$
 and $V V^\top = I_n$. -/
@@ -847,6 +908,7 @@ theorem tensorMatrixSchwartz_matrixGaussianSchwartz_orthogonal {n : ℕ}
           simp only [Matrix.mul_assoc]
     _ = (V * Vᵀ * (Xᵀ * X)).trace := Matrix.trace_mul_cycle Vᵀ (Xᵀ * X) V
     _ = (Xᵀ * X).trace := by rw [hV, Matrix.one_mul]
+
 /-- Exact trace-Fourier self-duality of `matrixGaussianSchwartz n`:
 $\widehat{\Phi_{\mathrm{Gauss}, n}} = \Phi_{\mathrm{Gauss}, n}$. -/
 theorem tensorMatrixFourier_matrixGaussianSchwartz (n : ℕ) :
@@ -854,6 +916,7 @@ theorem tensorMatrixFourier_matrixGaussianSchwartz (n : ℕ) :
   ext i j x
   rw [tensorMatrixFourier_apply, matrixGaussianSchwartz_apply, matrixGaussianSchwartz_apply,
     fourier_gaussianSchwartz]
+
 /-- Functional equation of the $M_n(\mathbb{Z})$ Gaussian theta series for $t > 0$:
 $\Theta_n(t) = t^{-n^2} \Theta_n(t^{-1})$. -/
 theorem matrixGaussianTheta_functional_equation (n : ℕ) {t : ℝ} (ht : 0 < t) :
@@ -861,6 +924,7 @@ theorem matrixGaussianTheta_functional_equation (n : ℕ) {t : ℝ} (ht : 0 < t)
   unfold matrixGaussianTheta
   rw [matrixTheta_functional_equation (matrixGaussianSchwartz n) ht,
     tensorMatrixFourier_matrixGaussianSchwartz]
+
 /-- Identification of `matrixGaussianTheta n t - 1` with the origin-punctured Gaussian lattice sum
 over $\{\gamma \in M_n(\mathbb{Z}) : \gamma \ne 0\}$ for $t > 0$. -/
 theorem matrixGaussianTheta_sub_one_eq_punctured_tsum (n : ℕ) {t : ℝ} (ht : 0 < t) :
@@ -872,8 +936,10 @@ theorem matrixGaussianTheta_sub_one_eq_punctured_tsum (n : ℕ) {t : ℝ} (ht : 
   have hsplit := tsum_punctured_add_zero hsum
   rw [intMatrixCast_zero, smul_zero, tensorMatrixSchwartz_matrixGaussianSchwartz_zero] at hsplit
   rw [matrixGaussianTheta_def, ← hsplit, add_sub_cancel_right]
+
 private noncomputable def realTheta1D (t : ℝ) : ℝ :=
   ∑' m : ℤ, Real.exp (-Real.pi * t ^ 2 * (m : ℝ) ^ 2)
+
 private theorem summable_realTheta1D {t : ℝ} (ht : 0 < t) :
     Summable (fun m : ℤ ↦ Real.exp (-Real.pi * t ^ 2 * (m : ℝ) ^ 2)) := by
   have h := summable_norm_schwartz_add_mul_int gaussianSchwartz 0 ht
@@ -884,6 +950,7 @@ private theorem summable_realTheta1D {t : ℝ} (ht : 0 < t) :
     push_cast
     ring
   rw [hrew, ← Complex.ofReal_exp, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+
 private theorem matrixGaussianTheta_eq_ofReal_pow (n : ℕ) {t : ℝ} (ht : 0 < t) :
     matrixGaussianTheta n t = ((realTheta1D t ^ (n ^ 2) : ℝ) : ℂ) := by
   rw [matrixGaussianTheta_def]
@@ -907,6 +974,7 @@ private theorem matrixGaussianTheta_eq_ofReal_pow (n : ℕ) {t : ℝ} (ht : 0 < 
     ring
   simp_rw [h1d, Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul, ← sq]
   exact (Complex.ofReal_pow (realTheta1D t) (n ^ 2)).symm
+
 /-- `matrixGaussianTheta n t` has vanishing imaginary part for all `t : ℝ`. -/
 theorem im_matrixGaussianTheta_eq_zero (n : ℕ) (t : ℝ) : (matrixGaussianTheta n t).im = 0 := by
   rw [matrixGaussianTheta_def]
@@ -920,6 +988,7 @@ theorem im_matrixGaussianTheta_eq_zero (n : ℕ) (t : ℝ) : (matrixGaussianThet
     push_cast
     rfl
   simp_rw [hreal, ← Complex.ofReal_tsum, Complex.ofReal_im]
+
 private theorem one_le_realTheta1D {t : ℝ} (ht : 0 < t) : 1 ≤ realTheta1D t := by
   unfold realTheta1D
   have hsum := summable_realTheta1D ht
@@ -932,6 +1001,7 @@ private theorem one_le_realTheta1D {t : ℝ} (ht : 0 < t) : 1 ≤ realTheta1D t 
     · simp only [hm, ↓reduceIte]
       exact (Real.exp_pos _).le
   linarith
+
 private theorem one_add_exp_le_realTheta1D {t : ℝ} (ht : 0 < t) :
     1 + Real.exp (-Real.pi * t ^ 2) ≤ realTheta1D t := by
   unfold realTheta1D
@@ -940,11 +1010,13 @@ private theorem one_add_exp_le_realTheta1D {t : ℝ} (ht : 0 < t) :
   have hs_eval : ∑ m ∈ s, Real.exp (-Real.pi * t ^ 2 * (m : ℝ) ^ 2) =
       1 + Real.exp (-Real.pi * t ^ 2) := by simp [s]
   linarith
+
 /-- For every $t > 0$, $1 \le \mathrm{Re}\,\Theta_n(t)$. -/
 theorem one_le_re_matrixGaussianTheta (n : ℕ) {t : ℝ} (ht : 0 < t) :
     1 ≤ (matrixGaussianTheta n t).re := by
   rw [matrixGaussianTheta_eq_ofReal_pow n ht, Complex.ofReal_re]
   exact one_le_pow₀ (one_le_realTheta1D ht)
+
 private theorem exp_neg_pi_lt_quarter : Real.exp (-Real.pi) < 1 / 4 := by
   have hpi : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
   have hquad := Real.quadratic_le_exp_of_nonneg Real.pi_pos.le
@@ -953,6 +1025,7 @@ private theorem exp_neg_pi_lt_quarter : Real.exp (-Real.pi) < 1 / 4 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
   have hexp_pos : 0 < Real.exp (-Real.pi) := Real.exp_pos _
   nlinarith
+
 private theorem realTheta1D_sub_one_le {t : ℝ} (ht : 1 ≤ t) :
     realTheta1D t - 1 ≤ 4 * Real.exp (-Real.pi * t ^ 2) := by
   have ht_pos : 0 < t := zero_lt_one.trans_le ht
@@ -1010,6 +1083,7 @@ private theorem realTheta1D_sub_one_le {t : ℝ} (ht : 1 ≤ t) :
   have hprod_le : Real.exp (-Real.pi * t ^ 2) * (1 - Real.exp (-Real.pi))⁻¹ ≤
       Real.exp (-Real.pi * t ^ 2) * 2 := mul_le_mul_of_nonneg_left hinv_le (Real.exp_pos _).le
   linarith
+
 private theorem one_add_pow_sub_one_le_two_pow_sub_one_mul (N : ℕ) {u : ℝ}
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) : (1 + u) ^ N - 1 ≤ ((2 : ℝ) ^ N - 1) * u := by
   induction N with
@@ -1021,6 +1095,7 @@ private theorem one_add_pow_sub_one_le_two_pow_sub_one_mul (N : ℕ) {u : ℝ}
       _ ≤ 2 * ((1 + u) ^ N - 1) + u := by nlinarith
       _ ≤ 2 * (((2 : ℝ) ^ N - 1) * u) + u := by linarith
       _ = ((2 : ℝ) ^ (N + 1) - 1) * u := by ring
+
 /-- Quadratic-exponential tail decay bound on `matrixGaussianTheta n t - 1` for $t \ge 1$:
 $\|\Theta_n(t) - 1\| \le 4 \cdot 2^{n^2} \exp(-\pi t^2)$. -/
 theorem norm_matrixGaussianTheta_sub_one_le_exp_sq (n : ℕ) {t : ℝ} (ht : 1 ≤ t) :
@@ -1047,6 +1122,7 @@ theorem norm_matrixGaussianTheta_sub_one_le_exp_sq (n : ℕ) {t : ℝ} (ht : 1 �
   have hstep3 : (2 : ℝ) ^ (n ^ 2) * u ≤ (2 : ℝ) ^ (n ^ 2) * (4 * Real.exp (-Real.pi * t ^ 2)) :=
     mul_le_mul_of_nonneg_left hu_bound (by positivity)
   linarith
+
 /-- Linear-exponential tail decay bound on `matrixGaussianTheta n t - 1` for $t \ge 1$:
 $\|\Theta_n(t) - 1\| \le 4 \cdot 2^{n^2} \exp(-\pi t)$. -/
 theorem norm_matrixGaussianTheta_sub_one_le_exp (n : ℕ) {t : ℝ} (ht : 1 ≤ t) :
@@ -1056,6 +1132,7 @@ theorem norm_matrixGaussianTheta_sub_one_le_exp (n : ℕ) {t : ℝ} (ht : 1 ≤ 
   have htsq : t ≤ t ^ 2 := by nlinarith
   have hpi_mul : Real.pi * t ≤ Real.pi * t ^ 2 := mul_le_mul_of_nonneg_left htsq Real.pi_pos.le
   exact Real.exp_le_exp.mpr (by linarith)
+
 /-- Existence of positive constants $C > 0$ and $c > 0$ governing exponential tail decay
 $\|\Theta_n(t) - 1\| \le C e^{-c t}$ for all $t \ge 1$. -/
 theorem exists_exp_decay_matrixGaussianTheta_sub_one (n : ℕ) : ∃ C : ℝ, 0 < C ∧ ∃ c : ℝ, 0 < c ∧
@@ -1072,6 +1149,7 @@ $\Theta_2(t) = t^{-4} \Theta_2(t^{-1})$ for $t > 0$. -/
 theorem matrixGaussianTheta_two_functional_equation {t : ℝ} (ht : 0 < t) :
     matrixGaussianTheta 2 t = (t : ℂ) ^ (-4 : ℤ) * matrixGaussianTheta 2 t⁻¹ := by
   simpa using matrixGaussianTheta_functional_equation 2 ht
+
 /-- For every $t > 0$, the rank-$2$ Gaussian theta function satisfies
 $1 < \mathrm{Re}\,\Theta_2(t)$. -/
 theorem one_lt_re_matrixGaussianTheta_two {t : ℝ} (ht : 0 < t) :
@@ -1080,12 +1158,14 @@ theorem one_lt_re_matrixGaussianTheta_two {t : ℝ} (ht : 0 < t) :
   have h1d : 1 < realTheta1D t := by
     linarith [one_add_exp_le_realTheta1D ht, Real.exp_pos (-Real.pi * t ^ 2)]
   exact one_lt_pow₀ h1d (by decide)
+
 /-- For every $t > 0$, `matrixGaussianTheta 2 t` is nonzero. -/
 theorem matrixGaussianTheta_two_ne_zero {t : ℝ} (ht : 0 < t) : matrixGaussianTheta 2 t ≠ 0 := by
   intro hzero
   have hre := one_lt_re_matrixGaussianTheta_two ht
   rw [hzero, Complex.zero_re] at hre
   linarith
+
 /-- Nonvanishing unit polar boundary values of the rank-$2$ matrix Gaussian and its trace-Fourier
 dual at the origin $0 \in M_2(\mathbb{R})$. -/
 theorem matrixGaussianSchwartz_two_boundary_values :
@@ -1094,32 +1174,39 @@ theorem matrixGaussianSchwartz_two_boundary_values :
   rw [tensorMatrixFourier_matrixGaussianSchwartz]
   exact ⟨tensorMatrixSchwartz_matrixGaussianSchwartz_zero 2,
     tensorMatrixSchwartz_matrixGaussianSchwartz_zero 2⟩
+
 /-- Odd one-dimensional Hermite--Schwartz test function
 $h_1(x) = x \exp(-\pi x^2) \in \mathcal{S}(\mathbb{R}, \mathbb{C})$. -/
 noncomputable def hermiteOddSchwartz : 𝓢(ℝ, ℂ) :=
   SchwartzMap.smulLeftCLM ℂ (Complex.ofRealCLM : ℝ → ℂ) gaussianSchwartz
+
 /-- Pointwise evaluation of `Automorphic.AdelicMatrixZeta.hermiteOddSchwartz`. -/
 theorem hermiteOddSchwartz_apply (x : ℝ) :
     hermiteOddSchwartz x = (x : ℂ) * Complex.exp (-Real.pi * (x : ℂ) ^ 2) := by
   unfold hermiteOddSchwartz
   rw [SchwartzMap.smulLeftCLM_apply_apply Complex.ofRealCLM.hasTemperateGrowth,
     Complex.ofRealCLM_apply, smul_eq_mul, gaussianSchwartz_apply]
+
 /-- **Witness 2 (Off-Diagonal Odd Rank-$2$ Matrix Schwartz Family)**: $2 \times 2$ factorizable
 Schwartz test family replacing entry `(0, 1)` of `matrixGaussianSchwartz 2` by
 `hermiteOddSchwartz`. -/
 noncomputable def hermiteOddMatrixSchwartz : Matrix (Fin 2) (Fin 2) 𝓢(ℝ, ℂ) :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then hermiteOddSchwartz else gaussianSchwartz
+
 /-- Unfolding formula for `Automorphic.AdelicMatrixZeta.hermiteOddMatrixSchwartz`. -/
 theorem hermiteOddMatrixSchwartz_def : hermiteOddMatrixSchwartz =
       Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then hermiteOddSchwartz else gaussianSchwartz := rfl
+
 /-- Oddness of `hermiteOddSchwartz`: $h_1(-x) = -h_1(x)$. -/
 theorem hermiteOddSchwartz_neg (x : ℝ) : hermiteOddSchwartz (-x) = -hermiteOddSchwartz x := by
   rw [hermiteOddSchwartz_apply, hermiteOddSchwartz_apply, Complex.ofReal_neg, neg_sq]
   ring
+
 /-- Vanishing of `hermiteOddSchwartz` at `0`. -/
 theorem hermiteOddSchwartz_zero : hermiteOddSchwartz 0 = 0 := by
   rw [hermiteOddSchwartz_apply]
   simp
+
 /-- Oddness of the Fourier transform of `hermiteOddSchwartz`:
 $(\mathcal{F} h_1)(-\xi) = -(\mathcal{F} h_1)(\xi)$. -/
 theorem fourier_hermiteOddSchwartz_neg (ξ : ℝ) :
@@ -1135,11 +1222,13 @@ theorem fourier_hermiteOddSchwartz_neg (ξ : ℝ) :
     exact hermiteOddSchwartz_neg x
   rw [hcomp]
   simp only [Real.fourier_real_eq, Pi.neg_apply, smul_neg, integral_neg]
+
 /-- Vanishing of the Fourier transform of `hermiteOddSchwartz` at `0`. -/
 theorem fourier_hermiteOddSchwartz_zero : FourierTransform.fourier hermiteOddSchwartz 0 = 0 := by
   have h := fourier_hermiteOddSchwartz_neg 0
   rw [neg_zero] at h
   exact CharZero.eq_neg_self_iff.mp h
+
 /-- Evaluation of `tensorMatrixSchwartz hermiteOddMatrixSchwartz` at `Matrix.single 0 1 1`:
 $T_{\Phi_{\mathrm{odd}}}(E_{0, 1}) = e^{-\pi}$. -/
 theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_single :
@@ -1151,6 +1240,7 @@ theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_single :
   have h10 : ¬((1 : Fin 2) = 0) := by decide
   simp only [and_self, ↓reduceIte, h01, and_false, false_and, h10, gaussianSchwartz_zero,
     hermiteOddSchwartz_apply, Complex.ofReal_one, one_pow, mul_one, one_mul]
+
 /-- Nontriviality of `tensorMatrixSchwartz hermiteOddMatrixSchwartz` on $M_2(\mathbb{R})$. -/
 theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_ne_zero :
     tensorMatrixSchwartz hermiteOddMatrixSchwartz ≠ 0 := by
@@ -1159,6 +1249,7 @@ theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_ne_zero :
     congr($hzero (Matrix.single 0 1 (1 : ℝ)))
   rw [tensorMatrixSchwartz_hermiteOddMatrixSchwartz_single] at hval
   exact Complex.exp_ne_zero (-Real.pi) hval
+
 /-- `tensorMatrixSchwartz hermiteOddMatrixSchwartz` vanishes on every diagonal matrix in
 $M_2(\mathbb{R})$. -/
 theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_diagonal_eq_zero (d : Fin 2 → ℝ) :
@@ -1167,12 +1258,14 @@ theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_diagonal_eq_zero (d : Fin 
   have h01 : Matrix.diagonal d 0 1 = 0 := Matrix.diagonal_apply_ne d (by decide : (0 : Fin 2) ≠ 1)
   have hentry : hermiteOddMatrixSchwartz 0 1 = hermiteOddSchwartz := rfl
   rw [hentry, h01, hermiteOddSchwartz_zero, mul_zero, zero_mul]
+
 /-- `tensorMatrixSchwartz hermiteOddMatrixSchwartz` vanishes at $0 \in M_2(\mathbb{R})$. -/
 @[scoped simp]
 theorem tensorMatrixSchwartz_hermiteOddMatrixSchwartz_zero :
     tensorMatrixSchwartz hermiteOddMatrixSchwartz 0 = 0 := by
   rw [← Matrix.diagonal_zero]
   exact tensorMatrixSchwartz_hermiteOddMatrixSchwartz_diagonal_eq_zero 0
+
 /-- The trace-Fourier dual `tensorMatrixSchwartz (tensorMatrixFourier hermiteOddMatrixSchwartz)`
 vanishes on every diagonal matrix in $M_2(\mathbb{R})$. -/
 theorem tensorMatrixSchwartz_fourier_hermiteOdd_diagonal (d : Fin 2 → ℝ) :
@@ -1185,12 +1278,14 @@ theorem tensorMatrixSchwartz_fourier_hermiteOdd_diagonal (d : Fin 2 → ℝ) :
   have hentry : tensorMatrixFourier hermiteOddMatrixSchwartz 1 0 =
       FourierTransform.fourier hermiteOddSchwartz := rfl
   rw [hentry, h10, fourier_hermiteOddSchwartz_zero, zero_mul, mul_zero]
+
 /-- The trace-Fourier dual `tensorMatrixSchwartz (tensorMatrixFourier hermiteOddMatrixSchwartz)`
 vanishes at $0 \in M_2(\mathbb{R})$. -/
 theorem tensorMatrixSchwartz_fourier_hermiteOddMatrixSchwartz_zero :
     tensorMatrixSchwartz (tensorMatrixFourier hermiteOddMatrixSchwartz) 0 = 0 := by
   rw [← Matrix.diagonal_zero]
   exact tensorMatrixSchwartz_fourier_hermiteOdd_diagonal 0
+
 /-- Homogeneous boundary-free punctured matrix Poisson summation for `hermiteOddMatrixSchwartz`
 over $M_2(\mathbb{Z}) \setminus \{0\}$ for all $t > 0$. -/
 theorem punctured_poisson_hermiteOddMatrixSchwartz {t : ℝ} (ht : 0 < t) :
@@ -1202,6 +1297,7 @@ theorem punctured_poisson_hermiteOddMatrixSchwartz {t : ℝ} (ht : 0 < t) :
   simpa using punctured_intMatrix_poisson_of_zero_eq_zero hermiteOddMatrixSchwartz
     tensorMatrixSchwartz_hermiteOddMatrixSchwartz_zero
     tensorMatrixSchwartz_fourier_hermiteOddMatrixSchwartz_zero ht
+
 /-- **Sharpness Discrepancy at $n = 2$, $t = 2$**: for $F(t) = \Theta_2(t) - 1$, the difference
 $2^{-4} F(2^{-1}) - F(2)$ equals $15/16$ explicitly. -/
 theorem matrixGaussianTheta_two_punctured_discrepancy :
@@ -1218,6 +1314,7 @@ theorem matrixGaussianTheta_two_punctured_discrepancy :
           simp
     _ = 1 - (1 / 16 : ℂ) := by rw [zero_add, hpow]
     _ = (15 / 16 : ℂ) := by norm_num
+
 /-- **Sharpness Counterexample**: at $n = 2$ and $t = 2$, the origin-punctured Gaussian theta sum
 $F(t) = \Theta_2(t) - 1$ violates the homogeneous relation $F(2) = 2^{-4} F(2^{-1})$. -/
 theorem matrixGaussianTheta_two_punctured_ne : matrixGaussianTheta 2 2 - 1 ≠
@@ -1226,6 +1323,7 @@ theorem matrixGaussianTheta_two_punctured_ne : matrixGaussianTheta 2 2 - 1 ≠
   have hdisc := matrixGaussianTheta_two_punctured_discrepancy
   rw [heq, sub_self] at hdisc
   norm_num at hdisc
+
 /-- Explicit sharpness theorem on the nonzero lattice $M_2(\mathbb{Z}) \setminus \{0\}$ at
 $t = 2$, proving that the $\gamma = 0$ polar boundary terms in `split_zero_intMatrix_poisson`
 cannot be omitted when $T_\Phi(0) \ne 0$. -/

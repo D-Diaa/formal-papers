@@ -315,6 +315,7 @@ private instance instDiscreteStrictPeriodsGamma0Map (N : ℕ) :
   rw [CongruenceSubgroup.strictPeriods_Gamma0 N]; infer_instance
 
 private def seqMul (a b : ℕ → ℤ) (k : ℕ) : ℤ := ∑ j ∈ Finset.range (k + 1), a j * b (k - j)
+
 private def listSeq (l : List ℤ) (n : ℕ) : ℤ := l.getD n 0
 
 private lemma coeff_mul_intSeq {F G : PowerSeries ℂ} {a b : ℕ → ℤ} {N : ℕ}

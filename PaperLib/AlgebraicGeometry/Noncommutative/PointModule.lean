@@ -76,6 +76,7 @@ variable {k : Type*} {R : Type w} {Q : Type u} [CommRing k] [CommRing R] [Algebr
 noncomputable def inWeightIdeal {d : ℕ} {ℳ : ℕ → Submodule R M} [SetLike.GradedSMul (grade R Q) ℳ]
     (ψ : VertexTriv (R := R) (Q := Q) d ℳ) (ℓ : Fin d) (j : Q) : Ideal R :=
   Ideal.span {r : R | ∃ (s : Q) (a : s ⟶ j), r = auxWeight ψ ℓ a}
+
 theorem inWeightIdeal_def {d : ℕ} {ℳ : ℕ → Submodule R M} [SetLike.GradedSMul (grade R Q) ℳ]
     (ψ : VertexTriv (R := R) (Q := Q) d ℳ) (ℓ : Fin d) (j : Q) :
     inWeightIdeal ψ ℓ j = Ideal.span {r : R | ∃ (s : Q) (a : s ⟶ j), r = auxWeight ψ ℓ a} := (rfl)
@@ -84,6 +85,7 @@ theorem inWeightIdeal_def {d : ℕ} {ℳ : ℕ → Submodule R M} [SetLike.Grade
 noncomputable def outWeightIdeal {d : ℕ} {ℳ : ℕ → Submodule R M} [SetLike.GradedSMul (grade R Q) ℳ]
     (ψ : VertexTriv (R := R) (Q := Q) d ℳ) (k : Fin d) (j : Q) : Ideal R :=
   Ideal.span {r : R | ∃ (t : Q) (a : j ⟶ t), r = auxWeight ψ k a}
+
 theorem outWeightIdeal_def {d : ℕ} {ℳ : ℕ → Submodule R M} [SetLike.GradedSMul (grade R Q) ℳ]
     (ψ : VertexTriv (R := R) (Q := Q) d ℳ) (k : Fin d) (j : Q) :
     outWeightIdeal ψ k j = Ideal.span {r : R | ∃ (t : Q) (a : j ⟶ t), r = auxWeight ψ k a} := (rfl)
@@ -471,8 +473,10 @@ def auxArrowVarEquiv (Q : Type u) [Quiver.{v} Q] (d : ℕ) :
 
 @[simp, grind =] theorem auxArrowVar_step {Q : Type u} [Quiver.{v} Q] {d : ℕ} (k : Fin d)
     {s t : Q} (a : s ⟶ t) : (auxArrowVar k a).step = k := rfl
+
 @[simp, grind =] theorem auxArrowVar_src {Q : Type u} [Quiver.{v} Q] {d : ℕ} (k : Fin d)
     {s t : Q} (a : s ⟶ t) : (auxArrowVar k a).src = s := rfl
+
 @[simp, grind =] theorem auxArrowVar_tgt {Q : Type u} [Quiver.{v} Q] {d : ℕ} (k : Fin d)
     {s t : Q} (a : s ⟶ t) : (auxArrowVar k a).tgt = t := rfl
 
@@ -793,17 +797,27 @@ variable {R : Type w} [CommRing R] {Q : Type u} [Quiver.{v} Q] {d : ℕ}
   {w : Fin d → ∀ {s t : Q}, (s ⟶ t) → R}
 
 instance : Zero (WeightedMod w) := ⟨⟨0⟩⟩
+
 instance : Add (WeightedMod w) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (WeightedMod w) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (WeightedMod w) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (WeightedMod w) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (WeightedMod w) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul R (WeightedMod w) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
 
 @[simp, grind =] theorem zero_val : (0 : WeightedMod w).val = 0 := rfl
+
 @[simp, grind =] theorem add_val (x y : WeightedMod w) : (x + y).val = x.val + y.val := rfl
+
 @[simp, grind =] theorem neg_val (x : WeightedMod w) : (-x).val = -x.val := rfl
+
 @[simp, grind =] theorem sub_val (x y : WeightedMod w) : (x - y).val = x.val - y.val := rfl
+
 @[simp, grind =] theorem smul_val (r : R) (x : WeightedMod w) : (r • x).val = r • x.val := rfl
 
 instance : AddCommGroup (WeightedMod w) :=

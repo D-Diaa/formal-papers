@@ -33,8 +33,10 @@ namespace Complex
 open PaperLib.Complex
 
 private abbrev Cn (n : ℕ) := EuclideanSpace ℂ (Fin n)
+
 private abbrev halfBall (n : ℕ) (a : Cn n) : Set (Cn n) :=
   {z ∈ unitBall n | ‖unitBallAut a z‖ ≤ 1 / 2}
+
 private noncomputable abbrev gfsPhi {n : ℕ} (p q s : ℝ) (f : Cn n → ℂ) (a z : Cn n) : ℝ :=
   ‖radialDeriv f z‖ ^ p * (1 - ‖z‖ ^ 2) ^ q * unitBallGreen a z ^ s
 
@@ -980,28 +982,35 @@ noncomputable def of (f : EuclideanSpace ℂ (Fin n) → ℂ) (hf : MemGeneralFu
 
 noncomputable instance instZero [Fact (0 < p)] : Zero (GeneralFunctionSpace n p q s) := ⟨⟨0,
   memGeneralFunctionSpace_congr (fun _ _ ↦ by simp) (memGeneralFunctionSpace_zero Fact.out q s)⟩⟩
+
 noncomputable instance instAdd [Fact (0 < p)] : Add (GeneralFunctionSpace n p q s) := ⟨fun f g ↦
   ⟨f.toHolomorphic + g.toHolomorphic, memGeneralFunctionSpace_congr (fun _ _ ↦ by simp)
     (memGeneralFunctionSpace_add Fact.out f.mem g.mem)⟩⟩
+
 noncomputable instance instNeg [Fact (0 < p)] : Neg (GeneralFunctionSpace n p q s) := ⟨fun f ↦
   ⟨-f.toHolomorphic, memGeneralFunctionSpace_congr (f := -(f : EuclideanSpace ℂ (Fin n) → ℂ))
     (fun x _ ↦ (congrFun (HolomorphicFunctionsOn.extend_neg f.toHolomorphic) x).symm)
     (by have h := memGeneralFunctionSpace_smul Fact.out (-1 : ℂ) f.mem; rwa [neg_one_smul] at h)⟩⟩
+
 noncomputable instance instSMul [Fact (0 < p)] : SMul ℂ (GeneralFunctionSpace n p q s) :=
   ⟨fun c f ↦ ⟨c • f.toHolomorphic, memGeneralFunctionSpace_congr
     (fun _ _ ↦ by simp [HolomorphicFunctionsOn.extend_smul])
     (memGeneralFunctionSpace_smul Fact.out c f.mem)⟩⟩
+
 /-- Pointwise evaluation of zero in `GeneralFunctionSpace`. -/
 @[simp] theorem zero_apply [Fact (0 < p)] (z : EuclideanSpace ℂ (Fin n)) :
     (0 : GeneralFunctionSpace n p q s) z = 0 := congrFun HolomorphicFunctionsOn.extend_zero z
+
 /-- Pointwise evaluation of addition in `GeneralFunctionSpace`. -/
 @[simp] theorem add_apply [Fact (0 < p)] (f g : GeneralFunctionSpace n p q s)
     (z : EuclideanSpace ℂ (Fin n)) : (f + g) z = f z + g z :=
   congrFun (HolomorphicFunctionsOn.extend_add _ _) z
+
 /-- Pointwise evaluation of negation in `GeneralFunctionSpace`. -/
 @[simp] theorem neg_apply [Fact (0 < p)] (f : GeneralFunctionSpace n p q s)
     (z : EuclideanSpace ℂ (Fin n)) : (-f) z = -f z :=
   congrFun (HolomorphicFunctionsOn.extend_neg _) z
+
 /-- Pointwise evaluation of scalar multiplication in `GeneralFunctionSpace`. -/
 @[simp] theorem smul_apply [Fact (0 < p)] (c : ℂ) (f : GeneralFunctionSpace n p q s)
     (z : EuclideanSpace ℂ (Fin n)) : (c • f) z = c * f z :=
@@ -1015,10 +1024,12 @@ noncomputable instance instAddCommGroup [Fact (0 < p)] :
   nsmul := nsmulRec; zsmul := zsmulRec
   neg_add_cancel _ := ext fun _ _ ↦ by simp
   add_comm _ _ := ext fun _ _ ↦ by simp [add_comm]
+
 /-- Pointwise evaluation of subtraction in `GeneralFunctionSpace`. -/
 @[simp] theorem sub_apply [Fact (0 < p)] (f g : GeneralFunctionSpace n p q s)
     (z : EuclideanSpace ℂ (Fin n)) : (f - g) z = f z - g z := by
   rw [sub_eq_add_neg, add_apply, neg_apply, sub_eq_add_neg]
+
 noncomputable instance instModule [Fact (0 < p)] : Module ℂ (GeneralFunctionSpace n p q s) where
   one_smul _ := ext fun _ _ ↦ by simp
   mul_smul _ _ _ := ext fun _ _ ↦ by simp [mul_assoc]
@@ -1026,8 +1037,10 @@ noncomputable instance instModule [Fact (0 < p)] : Module ℂ (GeneralFunctionSp
   smul_add _ _ _ := ext fun _ _ ↦ by simp [mul_add]
   add_smul _ _ _ := ext fun _ _ ↦ by simp [add_mul]
   zero_smul _ := ext fun _ _ ↦ by simp
+
 noncomputable instance instNorm : Norm (GeneralFunctionSpace n p q s) :=
   ⟨fun f ↦ generalFunctionQuasinorm n p q s f⟩
+
 /-- Definitional unfolding of the norm/quasi-norm on `GeneralFunctionSpace n p q s`. -/
 theorem norm_def (f : GeneralFunctionSpace n p q s) :
     ‖f‖ = generalFunctionQuasinorm n p q s f := rfl
@@ -1058,6 +1071,7 @@ theorem normedSpaceCoreOfLeOne [Fact (0 < p)] (hp : 1 ≤ p) :
 noncomputable instance instNormedAddCommGroup [Fact (0 < p)] [Fact (1 ≤ p)] :
     NormedAddCommGroup (GeneralFunctionSpace n p q s) :=
   NormedAddCommGroup.ofCore (normedSpaceCoreOfLeOne Fact.out)
+
 noncomputable instance instNormedSpace [Fact (0 < p)] [Fact (1 ≤ p)] :
     NormedSpace ℂ (GeneralFunctionSpace n p q s) :=
   NormedSpace.ofCore (normedSpaceCoreOfLeOne Fact.out)

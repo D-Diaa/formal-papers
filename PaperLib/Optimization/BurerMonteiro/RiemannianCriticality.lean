@@ -72,11 +72,13 @@ noncomputable def bmTangentProj (A : κ → Matrix ι ι ℝ) (Y : Matrix ι τ 
     classical
     simp only [RingHom.id_apply, Matrix.smul_mul, sdpLinearMap_smul, mulVec_smul, map_smul,
       smul_sub]
+
 theorem bmTangentProj_def [DecidableEq κ] (A : κ → Matrix ι ι ℝ) (Y Z : Matrix ι τ ℝ) :
     bmTangentProj A Y Z =
       Z - bmNormalMap A Y ((bmGramMatrix A Y)⁻¹ *ᵥ sdpLinearMap A (Z * Yᵀ)) := by
   simp only [bmTangentProj, LinearMap.coe_mk, AddHom.coe_mk]
   convert rfl
+
 @[simp, grind =]
 theorem bmTangentProj_apply [DecidableEq κ] (A : κ → Matrix ι ι ℝ) (Y Z : Matrix ι τ ℝ) :
     bmTangentProj A Y Z =
@@ -139,6 +141,7 @@ noncomputable def bmMultipliers (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι 
     κ → ℝ := by
   classical
   exact (bmGramMatrix A Y)⁻¹ *ᵥ sdpLinearMap A (C * (Y * Yᵀ))
+
 theorem bmMultipliers_def [DecidableEq κ] (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) :
     bmMultipliers A C Y = (bmGramMatrix A Y)⁻¹ *ᵥ sdpLinearMap A (C * (Y * Yᵀ)) := by
@@ -150,6 +153,7 @@ $S(Y) = C - \mathcal{A}^*(\mu(Y)) \in \mathbb{R}^{\iota \times \iota}$. -/
 noncomputable def bmDualSlack (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) : Matrix ι ι ℝ :=
   C - sdpAdjoint A (bmMultipliers A C Y)
+
 theorem bmDualSlack_def (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ) (Y : Matrix ι τ ℝ) :
     bmDualSlack A C Y = C - sdpAdjoint A (bmMultipliers A C Y) := rfl
 
@@ -222,6 +226,7 @@ variable {ι κ τ : Type*} [Fintype ι] [Fintype κ] [Fintype τ]
 noncomputable def bmGrad (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) : Matrix ι τ ℝ :=
   bmTangentProj A Y ((2 : ℝ) • (C * Y))
+
 theorem bmGrad_def (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ) (Y : Matrix ι τ ℝ) :
     bmGrad A C Y = bmTangentProj A Y ((2 : ℝ) • (C * Y)) := rfl
 
@@ -281,8 +286,10 @@ noncomputable def bmHess (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ)
   toFun V := (2 : ℝ) • bmTangentProj A Y (bmDualSlack A C Y * V)
   map_add' V₁ V₂ := by rw [Matrix.mul_add, map_add, smul_add]
   map_smul' c V := by simp only [RingHom.id_apply, Matrix.mul_smul, map_smul, smul_comm (2 : ℝ) c]
+
 theorem bmHess_def (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ) (Y V : Matrix ι τ ℝ) :
     bmHess A C Y V = (2 : ℝ) • bmTangentProj A Y (bmDualSlack A C Y * V) := rfl
+
 @[grind =]
 theorem bmHess_apply (A : κ → Matrix ι ι ℝ) (C : Matrix ι ι ℝ) (Y V : Matrix ι τ ℝ) :
     bmHess A C Y V = (2 : ℝ) • bmTangentProj A Y (bmDualSlack A C Y * V) := rfl
@@ -337,6 +344,7 @@ private lemma tendsto_sum_real {α : Type*} (s : Finset α) {f : α → ℝ → 
     simp_rw [Finset.sum_insert ha]
     exact (h a (Finset.mem_insert_self a s)).add
       (ih fun b hb ↦ h b (Finset.mem_insert_of_mem hb))
+
 private lemma hasDerivAt_matrix_inv [DecidableEq κ] {G : ℝ → Matrix κ κ ℝ} {G' : Matrix κ κ ℝ}
     (hG : HasDerivAt G G' 0) (hunit : IsUnit (G 0).det) :
     HasDerivAt (fun t ↦ (G t)⁻¹) (-(G 0)⁻¹ * G' * (G 0)⁻¹) 0 := by
@@ -622,9 +630,11 @@ satisfying $\mathrm{grad}\,f(Y) = 0$. -/
 def IsFirstOrderCritical (A : κ → Matrix ι ι ℝ) (b : κ → ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) : Prop :=
   Y ∈ bmManifold A b τ ∧ bmGrad A C Y = 0
+
 theorem isFirstOrderCritical_def (A : κ → Matrix ι ι ℝ) (b : κ → ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) :
     IsFirstOrderCritical A b C Y = (Y ∈ bmManifold A b τ ∧ bmGrad A C Y = 0) := rfl
+
 @[simp, grind =]
 theorem isFirstOrderCritical_iff {A : κ → Matrix ι ι ℝ} {b : κ → ℝ} {C : Matrix ι ι ℝ}
     {Y : Matrix ι τ ℝ} :
@@ -644,11 +654,13 @@ def IsSecondOrderCritical (A : κ → Matrix ι ι ℝ) (b : κ → ℝ) (C : Ma
     (Y : Matrix ι τ ℝ) : Prop :=
   IsFirstOrderCritical A b C Y ∧
     ∀ V ∈ bmLinearizedTangent A Y, 0 ≤ ⟪V, bmHess A C Y V⟫_ℝ
+
 theorem isSecondOrderCritical_def (A : κ → Matrix ι ι ℝ) (b : κ → ℝ) (C : Matrix ι ι ℝ)
     (Y : Matrix ι τ ℝ) :
     IsSecondOrderCritical A b C Y =
       (IsFirstOrderCritical A b C Y ∧
         ∀ V ∈ bmLinearizedTangent A Y, 0 ≤ ⟪V, bmHess A C Y V⟫_ℝ) := rfl
+
 @[simp, grind =]
 theorem isSecondOrderCritical_iff {A : κ → Matrix ι ι ℝ} {b : κ → ℝ} {C : Matrix ι ι ℝ}
     {Y : Matrix ι τ ℝ} :

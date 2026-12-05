@@ -48,69 +48,87 @@ section EllipticalDomains
 /-- The closed elliptical domain $K_\delta$. -/
 def closedEllipse (δ : ℝ) : Set ℂ :=
   {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 ≤ 1}
+
 /-- Definitional formula for `Complex.closedEllipse`. -/
 theorem closedEllipse_def (δ : ℝ) :
     closedEllipse δ = {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_closedEllipse (δ : ℝ) (z : ℂ) :
     z ∈ closedEllipse δ ↔ z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 ≤ 1 := Iff.rfl
 
 /-- The open elliptical domain $G_\delta$. -/
 def openEllipse (δ : ℝ) : Set ℂ :=
   {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 < 1}
+
 /-- Definitional formula for `Complex.openEllipse`. -/
 theorem openEllipse_def (δ : ℝ) :
     openEllipse δ = {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 < 1} := rfl
+
 @[simp, grind =] theorem mem_openEllipse (δ : ℝ) (z : ℂ) :
     z ∈ openEllipse δ ↔ z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 < 1 := Iff.rfl
 
 /-- The elliptical boundary $\Gamma_\delta$. -/
 def ellipseBoundary (δ : ℝ) : Set ℂ :=
   {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 = 1}
+
 /-- Definitional formula for `Complex.ellipseBoundary`. -/
 theorem ellipseBoundary_def (δ : ℝ) :
     ellipseBoundary δ = {z | z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 = 1} := rfl
+
 @[simp, grind =] theorem mem_ellipseBoundary (δ : ℝ) (z : ℂ) :
     z ∈ ellipseBoundary δ ↔ z.re ^ 2 / (1 + δ) ^ 2 + z.im ^ 2 / (1 - δ) ^ 2 = 1 := Iff.rfl
 
 /-- The open concentric annulus $R_\delta = \{z \in \mathbb{C} : \delta < \|z\| < 1\}$. -/
 def openAnnulus (δ : ℝ) : Set ℂ := {z | δ < ‖z‖ ∧ ‖z‖ < 1}
+
 /-- Definitional formula for `Complex.openAnnulus`. -/
 theorem openAnnulus_def (δ : ℝ) : openAnnulus δ = {z | δ < ‖z‖ ∧ ‖z‖ < 1} := rfl
+
 @[simp, grind =] theorem mem_openAnnulus (δ : ℝ) (z : ℂ) :
     z ∈ openAnnulus δ ↔ δ < ‖z‖ ∧ ‖z‖ < 1 := Iff.rfl
 
 /-- The closed concentric annulus $\overline{R_\delta} = \{z : \delta \le \|z\| \le 1\}$. -/
 def closedUnitAnnulus (δ : ℝ) : Set ℂ := {z | δ ≤ ‖z‖ ∧ ‖z‖ ≤ 1}
+
 /-- Definitional formula for `Complex.closedUnitAnnulus`. -/
 theorem closedAnnulus_def (δ : ℝ) : closedUnitAnnulus δ = {z | δ ≤ ‖z‖ ∧ ‖z‖ ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_closedUnitAnnulus (δ : ℝ) (z : ℂ) :
     z ∈ closedUnitAnnulus δ ↔ δ ≤ ‖z‖ ∧ ‖z‖ ≤ 1 := Iff.rfl
 
 private lemma re_sq_add_im_sq (z : ℂ) : z.re ^ 2 + z.im ^ 2 = ‖z‖ ^ 2 := by
   simp only [← Complex.normSq_apply, Complex.normSq_eq_norm_sq, sq]
+
 private lemma norm_of_re_sq_add_im_sq_eq_one {z : ℂ} (h : z.re ^ 2 + z.im ^ 2 = 1) : ‖z‖ = 1 := by
   rw [← Real.sqrt_sq (norm_nonneg z), ← re_sq_add_im_sq, h, Real.sqrt_one]
 
 /-- At $\delta = 0$, `closedEllipse 0` equals `Metric.closedBall 0 1`. -/
 theorem closedEllipse_zero : closedEllipse 0 = Metric.closedBall 0 1 := by
   ext z; simp [re_sq_add_im_sq, sq_le_one_iff₀ (norm_nonneg z)]
+
 /-- At $\delta = 0$, `openEllipse 0` equals `Metric.ball 0 1`. -/
 theorem openEllipse_zero : openEllipse 0 = Metric.ball 0 1 := by
   ext z; simp [re_sq_add_im_sq, sq_lt_one_iff₀ (norm_nonneg z)]
+
 /-- The open ellipse $G_\delta$ is contained in $K_\delta$. -/
 theorem openEllipse_subset_closedEllipse (δ : ℝ) : openEllipse δ ⊆ closedEllipse δ :=
   fun _ hz ↦ le_of_lt ((mem_openEllipse δ _).mp hz)
+
 /-- The elliptical boundary $\Gamma_\delta$ is contained in $K_\delta$. -/
 theorem ellipseBoundary_subset_closedEllipse (δ : ℝ) : ellipseBoundary δ ⊆ closedEllipse δ :=
   fun _ hz ↦ le_of_eq ((mem_ellipseBoundary δ _).mp hz)
+
 /-- The set difference $K_\delta \setminus G_\delta$ equals $\Gamma_\delta$. -/
 theorem closedEllipse_diff_openEllipse (δ : ℝ) :
     closedEllipse δ \ openEllipse δ = ellipseBoundary δ := by ext z; simp [le_antisymm_iff]
+
 /-- The origin belongs to the open ellipse $G_\delta$. -/
 theorem zero_mem_openEllipse (δ : ℝ) : (0 : ℂ) ∈ openEllipse δ := by simp
+
 /-- The closed ellipse $K_\delta$ is closed in $\mathbb{C}$. -/
 theorem isClosed_closedEllipse (δ : ℝ) : IsClosed (closedEllipse δ) :=
   isClosed_le (by fun_prop) continuous_const
+
 /-- The open ellipse $G_\delta$ is open in $\mathbb{C}$. -/
 theorem isOpen_openEllipse (δ : ℝ) : IsOpen (openEllipse δ) :=
   isOpen_lt (by fun_prop) continuous_const
@@ -220,14 +238,17 @@ theorem closedBall_subset_closedEllipse {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ 
 /-- The open annulus $R_\delta$ is open in $\mathbb{C}$. -/
 theorem isOpen_openAnnulus (δ : ℝ) : IsOpen (openAnnulus δ) :=
   (isOpen_lt continuous_const continuous_norm).inter (isOpen_lt continuous_norm continuous_const)
+
 /-- The closed annulus $\overline{R_\delta}$ is closed in $\mathbb{C}$. -/
 theorem isClosed_closedAnnulus (δ : ℝ) : IsClosed (closedUnitAnnulus δ) :=
   (isClosed_le continuous_const continuous_norm).inter
     (isClosed_le continuous_norm continuous_const)
+
 /-- The closed annulus $\overline{R_\delta}$ is compact in $\mathbb{C}$. -/
 theorem isCompact_closedUnitAnnulus (δ : ℝ) : IsCompact (closedUnitAnnulus δ) :=
   IsCompact.of_isClosed_subset (isCompact_closedBall (0 : ℂ) 1) (isClosed_closedAnnulus δ)
     fun _ hz ↦ mem_closedBall_zero_iff.mpr hz.2
+
 /-- The open annulus $R_\delta$ is contained in $\overline{R_\delta}$. -/
 theorem openAnnulus_subset_closedAnnulus (δ : ℝ) : openAnnulus δ ⊆ closedUnitAnnulus δ :=
   fun _ hz ↦ ⟨le_of_lt hz.1, le_of_lt hz.2⟩
@@ -238,21 +259,26 @@ section Zhukovskii
 
 /-- The Zhukovskii map $f_\delta(z) = z^{-1} + \delta z$. -/
 noncomputable def zhukovskii (δ : ℝ) (z : ℂ) : ℂ := z⁻¹ + (δ : ℂ) * z
+
 /-- Definitional formula for `Complex.zhukovskii`. -/
 theorem zhukovskii_def (δ : ℝ) (z : ℂ) : zhukovskii δ z = z⁻¹ + (δ : ℂ) * z := rfl
+
 @[simp, grind =] theorem zhukovskii_apply (δ : ℝ) (z : ℂ) :
     zhukovskii δ z = z⁻¹ + (δ : ℂ) * z := rfl
 
 /-- The annulus-to-ellipse projection $\pi_\delta(z) = z + \delta / z = f_\delta(z^{-1})$. -/
 noncomputable def annulusToEllipse (δ : ℝ) (z : ℂ) : ℂ := z + (δ : ℂ) / z
+
 /-- Definitional formula for `Complex.annulusToEllipse`. -/
 theorem annulusToEllipse_def (δ : ℝ) (z : ℂ) : annulusToEllipse δ z = z + (δ : ℂ) / z := rfl
+
 @[simp, grind =] theorem annulusToEllipse_apply (δ : ℝ) (z : ℂ) :
     annulusToEllipse δ z = z + (δ : ℂ) / z := rfl
 
 /-- Relation $f_\delta(z^{-1}) = \pi_\delta(z)$. -/
 theorem zhukovskii_inv (δ : ℝ) (z : ℂ) : zhukovskii δ z⁻¹ = annulusToEllipse δ z := by
   simp [div_eq_mul_inv]
+
 /-- Invariance of $\pi_\delta$ under $z \mapsto \delta / z$ for $\delta \ne 0$. -/
 theorem annulusToEllipse_inv {δ : ℝ} (hδ : δ ≠ 0) (z : ℂ) :
     annulusToEllipse δ ((δ : ℂ) / z) = annulusToEllipse δ z := by
@@ -674,6 +700,7 @@ section MaximalDiscs
 /-- The maximal radius of a closed disc centered at $t \in \mathbb{R}$ contained in $K_\delta$. -/
 noncomputable def maxEllipseDiscRadius (δ t : ℝ) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ Metric.closedBall (t : ℂ) r ⊆ closedEllipse δ}
+
 /-- Definitional formula for `Complex.maxEllipseDiscRadius`. -/
 theorem maxEllipseDiscRadius_def (δ t : ℝ) :
     maxEllipseDiscRadius δ t =
@@ -942,14 +969,17 @@ section SymmetrizedBidisc
 
 /-- The symmetrization map $\rho(z_1, z_2) = (z_1 + z_2, z_1 z_2)$ on $\mathbb{C}^2$. -/
 def symmetrizationMap (z : ℂ × ℂ) : ℂ × ℂ := (z.1 + z.2, z.1 * z.2)
+
 /-- Definitional formula for `Complex.symmetrizationMap`. -/
 theorem symmetrizationMap_def (z : ℂ × ℂ) : symmetrizationMap z = (z.1 + z.2, z.1 * z.2) := rfl
+
 @[simp, grind =] theorem symmetrizationMap_apply (z₁ z₂ : ℂ) :
     symmetrizationMap (z₁, z₂) = (z₁ + z₂, z₁ * z₂) := rfl
 
 /-- The symmetrized bidisc $G = \rho(\mathbb{D}^2) \subseteq \mathbb{C}^2$. -/
 noncomputable def symmetrizedBidisc : Set (ℂ × ℂ) :=
   symmetrizationMap '' (Metric.ball (0 : ℂ) 1 ×ˢ Metric.ball (0 : ℂ) 1)
+
 /-- Definitional formula for `Complex.symmetrizedBidisc`. -/
 theorem symmetrizedBidisc_def :
     symmetrizedBidisc =
@@ -1253,12 +1283,15 @@ section Witnesses
 /-- Positive membership witness for the symmetrized bidisc: $(0, 1/2) \in G$. -/
 theorem zero_half_mem_symmetrizedBidisc : ((0 : ℂ), (1 / 2 : ℂ)) ∈ symmetrizedBidisc := by
   rw [mem_symmetrizedBidisc_iff]; norm_num
+
 /-- Negative membership witness for the symmetrized bidisc: $(2, 0) \notin G$. -/
 theorem two_zero_notMem_symmetrizedBidisc : ((2 : ℂ), (0 : ℂ)) ∉ symmetrizedBidisc := by
   rw [mem_symmetrizedBidisc_iff]; norm_num
+
 /-- Positive membership witness for $G_{1/2}$: $1/2 \in G_{1/2}$. -/
 theorem half_mem_openEllipse_half : (1 / 2 : ℂ) ∈ openEllipse (1 / 2) := by
   rw [mem_openEllipse]; norm_num
+
 /-- Negative membership witness for $K_{1/2}$: $2 \notin K_{1/2}$. -/
 theorem two_notMem_closedEllipse_half : (2 : ℂ) ∉ closedEllipse (1 / 2) := by
   rw [mem_closedEllipse]; norm_num

@@ -45,48 +45,63 @@ namespace Metric
 
 /-- The closed axis-aligned planar rectangle $[0, a] \times [0, b]$ in $\mathbb{R}^2$. -/
 def planarRect (a b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := {x | x 0 ∈ Icc 0 a ∧ x 1 ∈ Icc 0 b}
+
 /-- Definitional equation for `Metric.planarRect`. -/
 lemma planarRect_def (a b : ℝ) : planarRect a b = {x | x 0 ∈ Icc 0 a ∧ x 1 ∈ Icc 0 b} := rfl
+
 /-- Membership characterization for `Metric.planarRect`. -/
 @[simp, grind =] lemma mem_planarRect_iff {a b : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarRect a b ↔ x 0 ∈ Icc 0 a ∧ x 1 ∈ Icc 0 b := Iff.rfl
+
 /-- The vertical left edge $\{0\} \times [0, b]$ of `Metric.planarRect a b`. -/
 def planarRectLeftEdge (b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := {x | x 0 = 0 ∧ x 1 ∈ Icc 0 b}
+
 /-- Definitional equation for `Metric.planarRectLeftEdge`. -/
 lemma planarRectLeftEdge_def (b : ℝ) : planarRectLeftEdge b = {x | x 0 = 0 ∧ x 1 ∈ Icc 0 b} := rfl
+
 /-- Membership characterization for `Metric.planarRectLeftEdge`. -/
 @[simp, grind =] lemma mem_planarRectLeftEdge_iff {b : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarRectLeftEdge b ↔ x 0 = 0 ∧ x 1 ∈ Icc 0 b := Iff.rfl
+
 /-- The vertical right edge $\{a\} \times [0, b]$ of `Metric.planarRect a b`. -/
 def planarRectRightEdge (a b : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) := {x | x 0 = a ∧ x 1 ∈ Icc 0 b}
+
 /-- Definitional equation for `Metric.planarRectRightEdge`. -/
 lemma planarRectRightEdge_def (a b : ℝ) :
     planarRectRightEdge a b = {x | x 0 = a ∧ x 1 ∈ Icc 0 b} := rfl
+
 /-- Membership characterization for `Metric.planarRectRightEdge`. -/
 @[simp, grind =] lemma mem_planarRectRightEdge_iff {a b : ℝ} {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ planarRectRightEdge a b ↔ x 0 = a ∧ x 1 ∈ Icc 0 b := Iff.rfl
+
 /-- The curve family $\Gamma_{\mathrm{rect}}(a, b)$ joining the left and right edges inside
 `Metric.planarRect a b`. -/
 def planarRectCurves (a b : ℝ) : Set (ℝ → EuclideanSpace ℝ (Fin 2)) :=
   connectingCurves (planarRectLeftEdge b) (planarRectRightEdge a b) (planarRect a b)
+
 /-- Definitional equation for `Metric.planarRectCurves`. -/
 lemma planarRectCurves_def (a b : ℝ) : planarRectCurves a b =
     connectingCurves (planarRectLeftEdge b) (planarRectRightEdge a b) (planarRect a b) := rfl
+
 /-- Membership characterization for `Metric.planarRectCurves`. -/
 @[simp, grind =] lemma mem_planarRectCurves_iff {a b : ℝ} {γ : ℝ → EuclideanSpace ℝ (Fin 2)} :
     γ ∈ planarRectCurves a b ↔
       γ ∈ connectingCurves (planarRectLeftEdge b) (planarRectRightEdge a b) (planarRect a b) :=
   Iff.rfl
+
 /-- The horizontal segment $\eta_{a, y}(t) = (at, y)$ in $\mathbb{R}^2$. -/
 noncomputable def planarHorizSeg (a y t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![a * t, y]
+
 /-- Pointwise evaluation of `Metric.planarHorizSeg`. -/
 @[simp, grind =] lemma planarHorizSeg_apply (a y t : ℝ) :
     planarHorizSeg a y t = WithLp.toLp 2 ![a * t, y] := rfl
+
 /-- The canonical discontinuous jump curve $\gamma_* : \mathbb{R} \to \mathbb{R}^2$ equal to
 $(1, 0)$ at $0$ and $(0, 0)$ elsewhere. -/
 noncomputable def planarJumpCurve (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   if t = 0 then WithLp.toLp 2 ![1, 0] else 0
+
 /-- Definitional equation for `Metric.planarJumpCurve`. -/
 lemma planarJumpCurve_def (t : ℝ) :
     planarJumpCurve t = if t = 0 then WithLp.toLp 2 ![1, 0] else 0 := rfl
@@ -152,9 +167,11 @@ theorem not_isRectifiableCurve_planarJumpCurve : ¬ IsRectifiableCurve planarJum
 centered at $x_0$ with inner radius $r_1$ and outer radius $r_2$. -/
 def sphericalRing {X : Type*} [PseudoMetricSpace X] (r₁ r₂ : ℝ) (x₀ : X) : Set X :=
   {x | r₁ < dist x x₀ ∧ dist x x₀ < r₂}
+
 /-- Definitional equation for `Metric.sphericalRing`. -/
 lemma sphericalRing_def {X : Type*} [PseudoMetricSpace X] (r₁ r₂ : ℝ) (x₀ : X) :
     sphericalRing r₁ r₂ x₀ = {x | r₁ < dist x x₀ ∧ dist x x₀ < r₂} := rfl
+
 /-- Membership characterization for `Metric.sphericalRing`. -/
 @[simp, grind =] lemma mem_sphericalRing_iff {X : Type*} [PseudoMetricSpace X]
     {r₁ r₂ : ℝ} {x₀ x : X} :
@@ -177,6 +194,7 @@ theorem mem_sphericalRing_iff_norm {E : Type*} [SeminormedAddCommGroup E] {r₁ 
 /-- Nontrivial positive witness on $\mathbb{R}$ for `Metric.sphericalRing`. -/
 theorem exists_mem_sphericalRing_real : ∃ x : ℝ, x ∈ sphericalRing 1 3 0 :=
   ⟨2, by norm_num [mem_sphericalRing_iff_norm]⟩
+
 /-- Nontrivial negative witness on $\mathbb{R}$ for `Metric.sphericalRing`. -/
 theorem exists_not_mem_sphericalRing_real : ∃ x : ℝ, x ∉ sphericalRing 1 3 0 :=
   ⟨0, by norm_num [mem_sphericalRing_iff_norm]⟩
@@ -208,11 +226,14 @@ open Metric
 
 private noncomputable def planeProdEquiv : ℝ × ℝ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
   MeasurableEquiv.finTwoArrow.symm.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
+
 private lemma planeProdEquiv_apply (z : ℝ × ℝ) :
     planeProdEquiv z = WithLp.toLp 2 ![z.1, z.2] := by ext i; fin_cases i <;> rfl
+
 private lemma volume_preserving_planeProdEquiv :
     MeasurePreserving planeProdEquiv volume volume :=
   (PiLp.volume_preserving_toLp (Fin 2)).comp (volume_preserving_finTwoArrow ℝ).symm
+
 private lemma measurableSet_planarRect (a b : ℝ) : MeasurableSet (planarRect a b) :=
   ((isClosed_Icc.preimage (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).inter
     (isClosed_Icc.preimage (EuclideanSpace.proj (𝕜 := ℝ) 1).continuous)).measurableSet
@@ -243,6 +264,7 @@ theorem curveLIntegral_planarHorizSeg {a : ℝ} (ha : 0 < a) (y : ℝ)
     (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) : curveLIntegral ρ (planarHorizSeg a y) =
       ∫⁻ x₁ in Icc 0 a, ENNReal.ofReal (ρ (WithLp.toLp 2 ![x₁, y])) := by
   rw [curveLIntegral_apply, curveELIntegral_planarHorizSeg ha y]
+
 /-- Because `Metric.planarJumpCurve` is not rectifiable on $[0, 1]$, its extended-real arc-length
 line integral vanishes for every density $\rho$. -/
 @[simp] theorem curveELIntegral_planarJumpCurve (ρ : EuclideanSpace ℝ (Fin 2) → ℝ≥0∞) :
@@ -435,23 +457,28 @@ theorem conformalModulus_unitSquare : conformalModulus 2 (planarRectCurves 1 1) 
 $\mathbb{S}^{n - 1} \subset \mathbb{R}^n$ (vanishing at $n = 0$). -/
 noncomputable def unitSphereArea (n : ℕ) : ℝ :=
   2 * Real.pi ^ ((n : ℝ) / 2) / Real.Gamma ((n : ℝ) / 2)
+
 /-- Definitional equation for `MeasureTheory.unitSphereArea`. -/
 lemma unitSphereArea_def (n : ℕ) :
     unitSphereArea n = 2 * Real.pi ^ ((n : ℝ) / 2) / Real.Gamma ((n : ℝ) / 2) := rfl
+
 /-- At dimension $n = 0$, `MeasureTheory.unitSphereArea 0` vanishes. -/
 @[simp] lemma unitSphereArea_zero : unitSphereArea 0 = 0 := by
   simp [unitSphereArea_def, Real.Gamma_zero]
+
 /-- For $n = m + 1$, `MeasureTheory.unitSphereArea (m + 1)` coincides with
 `TauCeti.roundSphereVolume m`. -/
 theorem unitSphereArea_succ (m : ℕ) : unitSphereArea (m + 1) = TauCeti.roundSphereVolume m := by
   rw [unitSphereArea_def, TauCeti.roundSphereVolume_eq_two_mul_pi_rpow_div_Gamma, Nat.cast_add,
     Nat.cast_one]
+
 /-- For $n \ge 1$, the unit sphere $\mathbb{S}^{n - 1} \subset \mathbb{R}^n$ has positive surface
 area. -/
 theorem unitSphereArea_pos {n : ℕ} (hn : 0 < n) : 0 < unitSphereArea n := by
   cases n with
   | zero => exact absurd hn (lt_irrefl 0)
   | succ m => exact unitSphereArea_succ m ▸ TauCeti.roundSphereVolume_pos m
+
 /-- The unit-sphere surface area `MeasureTheory.unitSphereArea n` is nonnegative for all $n$. -/
 theorem unitSphereArea_nonneg (n : ℕ) : 0 ≤ unitSphereArea n :=
   n.eq_zero_or_pos.elim (fun h ↦ by simp [h]) fun hn ↦ (unitSphereArea_pos hn).le
@@ -473,6 +500,7 @@ noncomputable def sphericalSurfaceLIntegral {n : ℕ} (f : EuclideanSpace ℝ (F
         f (x₀ + r • (ω : EuclideanSpace ℝ (Fin n)))
         ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere
   else 0
+
 /-- Definitional equation for `MeasureTheory.sphericalSurfaceLIntegral`. -/
 lemma sphericalSurfaceLIntegral_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ≥0∞)
     (x₀ : EuclideanSpace ℝ (Fin n)) (r : ℝ) : sphericalSurfaceLIntegral f x₀ r =
@@ -487,6 +515,7 @@ theorem sphericalSurfaceLIntegral_of_pos {n : ℕ} (f : EuclideanSpace ℝ (Fin 
         f (x₀ + r • (ω : EuclideanSpace ℝ (Fin n)))
         ∂(volume : Measure (EuclideanSpace ℝ (Fin n))).toSphere := by
   simp [sphericalSurfaceLIntegral_def, hr]
+
 /-- At nonpositive radius $r \le 0$, `MeasureTheory.sphericalSurfaceLIntegral` vanishes. -/
 theorem sphericalSurfaceLIntegral_of_nonpos {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ≥0∞)
     (x₀ : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : r ≤ 0) :

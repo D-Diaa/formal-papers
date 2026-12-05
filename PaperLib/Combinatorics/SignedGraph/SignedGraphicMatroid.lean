@@ -79,17 +79,23 @@ variable {V : Type*}
 
 /-- Return `true` if the edge specification is a positive link. -/
 def isPosLink : SignedEdgeSpec V → Bool | .posLink _ _ => true | _ => false
+
 /-- Return `true` if the edge specification is a negative link. -/
 def isNegLink : SignedEdgeSpec V → Bool | .negLink _ _ => true | _ => false
+
 /-- Return `true` if the edge specification is a positive or negative link. -/
 def isLink : SignedEdgeSpec V → Bool | .posLink _ _ | .negLink _ _ => true | _ => false
+
 /-- Return `true` if the edge specification is a negative loop. -/
 def isNegLoop : SignedEdgeSpec V → Bool | .negLoop _ => true | _ => false
+
 /-- Return `true` if the edge specification is a halfedge. -/
 def isHalfedge : SignedEdgeSpec V → Bool | .halfedge _ => true | _ => false
+
 /-- A canonical incident vertex of an edge specification. -/
 def incVertex : SignedEdgeSpec V → V
   | .posLink u _ | .negLink u _ => u | .negLoop v | .halfedge v => v
+
 /-- `s.IsIncident x` holds when vertex `x` is incident to `s`. -/
 def IsIncident (x : V) : SignedEdgeSpec V → Prop
   | .posLink u v | .negLink u v => x = u ∨ x = v
@@ -97,20 +103,28 @@ def IsIncident (x : V) : SignedEdgeSpec V → Prop
 
 /-- `posLink u v` is a positive link. -/
 @[simp] theorem isPosLink_posLink (u v : V) : (posLink u v).isPosLink = true := rfl
+
 /-- `negLink u v` is a negative link. -/
 @[simp] theorem isNegLink_negLink (u v : V) : (negLink u v).isNegLink = true := rfl
+
 /-- `posLink u v` is a link. -/
 @[simp] theorem isLink_posLink (u v : V) : (posLink u v).isLink = true := rfl
+
 /-- `negLink u v` is a link. -/
 @[simp] theorem isLink_negLink (u v : V) : (negLink u v).isLink = true := rfl
+
 /-- `negLoop v` is not a link. -/
 @[simp] theorem isLink_negLoop (v : V) : (negLoop v).isLink = false := rfl
+
 /-- `halfedge v` is not a link. -/
 @[simp] theorem isLink_halfedge (v : V) : (halfedge v).isLink = false := rfl
+
 /-- `negLoop v` is a negative loop. -/
 @[simp] theorem isNegLoop_negLoop (v : V) : (negLoop v).isNegLoop = true := rfl
+
 /-- `halfedge v` is a halfedge. -/
 @[simp] theorem isHalfedge_halfedge (v : V) : (halfedge v).isHalfedge = true := rfl
+
 /-- The canonical vertex `s.incVertex` is incident to `s`. -/
 theorem incVertex_isIncident (s : SignedEdgeSpec V) : s.IsIncident s.incVertex := by
   cases s <;> simp [IsIncident, incVertex]
@@ -136,6 +150,7 @@ variable {V E : Type*}
 theorem ne_of_posLink (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     {e : E} {u v : V} (h : Γ.edge e = .posLink u v) : u ≠ v :=
   IsLooplessLinks.ne_of_link e u v (Or.inl h)
+
 /-- In a loopless-links signed graph, endpoints of any negative link are distinct. -/
 theorem ne_of_negLink (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
     {e : E} {u v : V} (h : Γ.edge e = .negLink u v) : u ≠ v :=
@@ -143,19 +158,26 @@ theorem ne_of_negLink (Γ : SignedBidirectedGraph V E) [IsLooplessLinks Γ]
 
 /-- Sign `±1` associated with a Boolean orientation `b : Bool`. -/
 def orientSign (b : Bool) : ℤ := if b then 1 else -1
+
 /-- Definitional unfolding of `SignedBidirectedGraph.orientSign`. -/
 theorem orientSign_def : orientSign = fun b : Bool ↦ if b then (1 : ℤ) else -1 := rfl
+
 /-- `orientSign true` equals `1`. -/
 @[simp] theorem orientSign_true : orientSign true = 1 := rfl
+
 /-- `orientSign false` equals `-1`. -/
 @[simp] theorem orientSign_false : orientSign false = -1 := rfl
+
 /-- Reversing a Boolean orientation negates `orientSign`. -/
 @[simp] theorem orientSign_not (b : Bool) : orientSign (!b) = - orientSign b := by cases b <;> rfl
+
 /-- Squaring `orientSign b` gives `1`. -/
 @[simp] theorem orientSign_mul_self (b : Bool) : orientSign b * orientSign b = 1 := by
   cases b <;> rfl
+
 /-- The absolute value of `orientSign b` is `1`. -/
 @[simp] theorem abs_orientSign (b : Bool) : |orientSign b| = 1 := by cases b <;> rfl
+
 /-- `orientSign b` is nonzero. -/
 theorem orientSign_ne_zero (b : Bool) : orientSign b ≠ 0 := by cases b <;> decide
 
@@ -172,32 +194,39 @@ def incidenceCol (Γ : SignedBidirectedGraph V E) [DecidableEq V]
 /-- Integer vertex--edge incidence matrix of `Γ` under biorientation `τ`. -/
 def incidenceMatrix (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) : Matrix V E ℤ := Matrix.of fun x e ↦ Γ.incidenceCol τ e x
+
 /-- Entrywise evaluation of `SignedBidirectedGraph.incidenceMatrix`. -/
 @[simp] theorem incidenceMatrix_apply (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) (x : V) (e : E) : Γ.incidenceMatrix τ x e = Γ.incidenceCol τ e x := rfl
+
 /-- Incidence column evaluation on a positive link `.posLink u v`. -/
 theorem incidenceCol_posLink (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) {e : E} {u v : V} (h : Γ.edge e = .posLink u v) (x : V) :
     Γ.incidenceCol τ e x = (if x = u then orientSign (τ e) else 0) -
       (if x = v then orientSign (τ e) else 0) := by simp [incidenceCol, h]
+
 /-- Incidence column evaluation on a negative link `.negLink u v`. -/
 theorem incidenceCol_negLink (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) {e : E} {u v : V} (h : Γ.edge e = .negLink u v) (x : V) :
     Γ.incidenceCol τ e x = (if x = u then orientSign (τ e) else 0) +
       (if x = v then orientSign (τ e) else 0) := by simp [incidenceCol, h]
+
 /-- Incidence column evaluation on a negative loop `.negLoop v`. -/
 theorem incidenceCol_negLoop (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) {e : E} {v : V} (h : Γ.edge e = .negLoop v) (x : V) :
     Γ.incidenceCol τ e x = if x = v then 2 * orientSign (τ e) else 0 := by simp [incidenceCol, h]
+
 /-- Incidence column evaluation on a halfedge `.halfedge v`. -/
 theorem incidenceCol_halfedge (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) {e : E} {v : V} (h : Γ.edge e = .halfedge v) (x : V) :
     Γ.incidenceCol τ e x = if x = v then orientSign (τ e) else 0 := by simp [incidenceCol, h]
+
 /-- Incidence column entries vanish at vertices not incident to the edge. -/
 theorem incidenceCol_eq_zero_of_not_isIncident (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) {e : E} {x : V} (hx : ¬ (Γ.edge e).IsIncident x) :
     Γ.incidenceCol τ e x = 0 := by
   cases h : Γ.edge e <;> simp_all [SignedEdgeSpec.IsIncident, incidenceCol]
+
 /-- Every incidence column entry has absolute value at most `2`. -/
 theorem abs_incidenceCol_le_two (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) (e : E) (x : V) : |Γ.incidenceCol τ e x| ≤ 2 := by
@@ -207,15 +236,18 @@ theorem abs_incidenceCol_le_two (Γ : SignedBidirectedGraph V E) [DecidableEq V]
 /-- Flip the orientation `τ` on a single edge `e₀`. -/
 def flipOrient [DecidableEq E] (τ : E → Bool) (e₀ : E) : E → Bool :=
   fun e ↦ if e = e₀ then !(τ e) else τ e
+
 /-- Reversing all edge orientations negates every incidence column entry. -/
 theorem incidenceCol_neg_orient (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) (e : E) (x : V) :
     Γ.incidenceCol (fun f ↦ !(τ f)) e x = - Γ.incidenceCol τ e x := by
   cases h : Γ.edge e <;> simp [incidenceCol, h] <;> split_ifs <;> ring
+
 /-- Reversing all edge orientations negates the incidence matrix. -/
 theorem incidenceMatrix_neg_orient (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     (τ : E → Bool) : Γ.incidenceMatrix (fun e ↦ !(τ e)) = - Γ.incidenceMatrix τ := by
   ext x e; exact Γ.incidenceCol_neg_orient τ e x
+
 /-- Flipping the orientation on `e₀` negates column `e₀` and leaves other columns unchanged. -/
 theorem incidenceMatrix_flipOrient (Γ : SignedBidirectedGraph V E) [DecidableEq V]
     [DecidableEq E] (τ : E → Bool) (e₀ : E) (x : V) (e : E) :
@@ -233,12 +265,15 @@ theorem incidenceMatrix_flipOrient (Γ : SignedBidirectedGraph V E) [DecidableEq
 /-- Restrict `Γ` to an edge subset `F : Set E`. -/
 def restrictEdges (Γ : SignedBidirectedGraph V E) (F : Set E) : SignedBidirectedGraph V F where
   edge e := Γ.edge e.1
+
 /-- Definitional unfolding of `SignedBidirectedGraph.restrictEdges`. -/
 theorem restrictEdges_def (Γ : SignedBidirectedGraph V E) (F : Set E) :
     Γ.restrictEdges F = ⟨fun e : F ↦ Γ.edge e.1⟩ := rfl
+
 /-- Edge specification of `Γ.restrictEdges F` at `e : F`. -/
 @[simp] theorem restrictEdges_edge (Γ : SignedBidirectedGraph V E) (F : Set E) (e : F) :
     (Γ.restrictEdges F).edge e = Γ.edge e.1 := rfl
+
 /-- Restricting edges preserves `IsLooplessLinks`. -/
 instance instIsLooplessLinksRestrictEdges (Γ : SignedBidirectedGraph V E)
     [IsLooplessLinks Γ] (F : Set E) : IsLooplessLinks (Γ.restrictEdges F) where
@@ -1075,9 +1110,11 @@ theorem toLinkGraph_def (Γ : SignedBidirectedGraph V E) :
 /-- The vertex set of `Γ.toLinkGraph` is `Set.univ`. -/
 @[simp] theorem vertexSet_toLinkGraph (Γ : SignedBidirectedGraph V E) :
     V(Γ.toLinkGraph) = Set.univ := rfl
+
 /-- The edge set of `Γ.toLinkGraph` is `{e | (Γ.edge e).isLink}`. -/
 @[simp] theorem edgeSet_toLinkGraph (Γ : SignedBidirectedGraph V E) :
     E(Γ.toLinkGraph) = {e | (Γ.edge e).isLink} := rfl
+
 /-- Link characterization of `Γ.toLinkGraph`. -/
 @[simp] theorem toLinkGraph_isLink (Γ : SignedBidirectedGraph V E) (e : E) (u v : V) :
     Γ.toLinkGraph.IsLink e u v ↔

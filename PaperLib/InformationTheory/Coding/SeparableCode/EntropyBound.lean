@@ -56,6 +56,7 @@ def uniformOfFinset (S : Finset X) (hS : S.Nonempty) : _root_.PMF X :=
         Finset.sum_const, nsmul_eq_mul,
         ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hS.card_ne_zero) (ENNReal.natCast_ne_top _)])
     (fun x hx ↦ Set.indicator_of_notMem (Finset.mem_coe.not.mpr hx) _)
+
 /-- Definitional unfolding of `PaperLib.PMF.uniformOfFinset`. -/
 lemma uniformOfFinset_def (S : Finset X) (hS : S.Nonempty) :
     uniformOfFinset S hS =
@@ -66,9 +67,11 @@ lemma uniformOfFinset_def (S : Finset X) (hS : S.Nonempty) :
             ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hS.card_ne_zero)
               (ENNReal.natCast_ne_top _)])
         (fun x hx ↦ Set.indicator_of_notMem (Finset.mem_coe.not.mpr hx) _) := by rfl
+
 /-- Pointwise evaluation of `PaperLib.PMF.uniformOfFinset S hS` at `x : X`. -/
 @[simp, grind =] lemma apply_uniformOfFinset {S : Finset X} (hS : S.Nonempty) (x : X) :
     uniformOfFinset S hS x = (S : Set X).indicator (fun _ ↦ (S.card : ℝ≥0∞)⁻¹) x := by rfl
+
 /-- The support of `PaperLib.PMF.uniformOfFinset S hS` is `(S : Set X)`. -/
 @[simp] lemma uniformOfFinset_support {S : Finset X} (hS : S.Nonempty) :
     (uniformOfFinset S hS).support = (S : Set X) := by
@@ -87,30 +90,39 @@ section CodeRate
 
 /-- Base-$q$ rate $(\log_q |C|) / n$ of a finite block code `C : Finset (Fin n → Fin q)`. -/
 def codeRate (q : ℕ) {n : ℕ} (C : Finset (Fin n → Fin q)) : ℝ := Real.logb q C.card / n
+
 /-- Definitional unfolding of `codeRate`. -/
 lemma codeRate_def (q : ℕ) {n : ℕ} (C : Finset (Fin n → Fin q)) :
     codeRate q C = Real.logb q C.card / n := by rfl
+
 /-- Base-$q$ rate $(\log_q |C|) / n$ of a block code `C : Set (Fin n → Fin q)`. -/
 def setCodeRate (q : ℕ) {n : ℕ} (C : Set (Fin n → Fin q)) : ℝ := Real.logb q C.ncard / n
+
 /-- Definitional unfolding of `setCodeRate`. -/
 lemma setCodeRate_def (q : ℕ) {n : ℕ} (C : Set (Fin n → Fin q)) :
     setCodeRate q C = Real.logb q C.ncard / n := by rfl
+
 /-- Coercing a finite code `C : Finset (Fin n → Fin q)` to `Set` preserves the base-$q$ rate. -/
 @[simp, grind =] theorem setCodeRate_coe (q : ℕ) {n : ℕ} (C : Finset (Fin n → Fin q)) :
     setCodeRate q (C : Set (Fin n → Fin q)) = codeRate q C := by
   rw [setCodeRate_def, codeRate_def, Set.ncard_coe_finset]
+
 /-- The empty `Finset` code has rate `0`. -/
 @[simp, grind =] theorem codeRate_empty (q n : ℕ) :
     codeRate q (∅ : Finset (Fin n → Fin q)) = 0 := by simp [codeRate_def]
+
 /-- The empty `Set` code has rate `0`. -/
 @[simp, grind =] theorem setCodeRate_empty (q n : ℕ) :
     setCodeRate q (∅ : Set (Fin n → Fin q)) = 0 := by simp [setCodeRate_def]
+
 /-- Any `Finset` code of block length `0` has rate `0`. -/
 @[simp, grind =] theorem codeRate_zero_len (q : ℕ) (C : Finset (Fin 0 → Fin q)) :
     codeRate q C = 0 := by simp [codeRate_def]
+
 /-- Any `Set` code of block length `0` has rate `0`. -/
 @[simp, grind =] theorem setCodeRate_zero_len (q : ℕ) (C : Set (Fin 0 → Fin q)) :
     setCodeRate q C = 0 := by simp [setCodeRate_def]
+
 /-- For alphabet size `1 ≤ q`, the base-$q$ rate of any `Finset` code is nonnegative. -/
 theorem codeRate_nonneg {q n : ℕ} (hq : 1 ≤ q) (C : Finset (Fin n → Fin q)) :
     0 ≤ codeRate q C := by
@@ -119,6 +131,7 @@ theorem codeRate_nonneg {q n : ℕ} (hq : 1 ≤ q) (C : Finset (Fin n → Fin q)
   rcases C.eq_empty_or_nonempty with rfl | hC; · simp
   exact div_nonneg (Real.logb_nonneg (by exact_mod_cast hq2) (by exact_mod_cast hC.card_pos))
     (Nat.cast_nonneg n)
+
 /-- For alphabet size `2 ≤ q`, the base-$q$ rate of any `Finset` code is at most `1`. -/
 theorem codeRate_le_one {q n : ℕ} (hq : 2 ≤ q) (C : Finset (Fin n → Fin q)) :
     codeRate q C ≤ 1 := by
@@ -130,30 +143,37 @@ theorem codeRate_le_one {q n : ℕ} (hq : 2 ≤ q) (C : Finset (Fin n → Fin q)
   have hlog := Real.logb_le_logb_of_le hq1 (Nat.cast_pos.mpr hC.card_pos)
     (show (C.card : ℝ) ≤ (q : ℝ) ^ n by exact_mod_cast hcard)
   rwa [Real.logb_pow, Real.logb_self_eq_one hq1, mul_one] at hlog
+
 /-- For alphabet size `1 ≤ q`, the base-$q$ rate of any `Set` code is nonnegative. -/
 theorem setCodeRate_nonneg {q n : ℕ} (hq : 1 ≤ q) (C : Set (Fin n → Fin q)) :
     0 ≤ setCodeRate q C := by
   rw [← C.toFinite.coe_toFinset, setCodeRate_coe]; exact codeRate_nonneg hq _
+
 /-- For alphabet size `2 ≤ q`, the base-$q$ rate of any `Set` code is at most `1`. -/
 theorem setCodeRate_le_one {q n : ℕ} (hq : 2 ≤ q) (C : Set (Fin n → Fin q)) :
     setCodeRate q C ≤ 1 := by
   rw [← C.toFinite.coe_toFinset, setCodeRate_coe]; exact codeRate_le_one hq _
+
 /-- Any `Finset` code family over an alphabet of size `2 ≤ q` has rate bounded above. -/
 theorem isBoundedUnder_codeRate {q : ℕ} (hq : 2 ≤ q) (C : ∀ n : ℕ, Finset (Fin n → Fin q)) :
     Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun n ↦ codeRate q (C n)) :=
   Filter.isBoundedUnder_of ⟨1, fun n ↦ codeRate_le_one hq (C n)⟩
+
 /-- Any `Finset` code family over an alphabet of size `2 ≤ q` has rate cobounded above. -/
 theorem isCoboundedUnder_codeRate {q : ℕ} (hq : 2 ≤ q) (C : ∀ n : ℕ, Finset (Fin n → Fin q)) :
     Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop (fun n ↦ codeRate q (C n)) :=
   (Filter.isBoundedUnder_of ⟨0, fun n ↦ codeRate_nonneg (by omega) (C n)⟩).isCobounded_flip
+
 /-- Any `Set` code family over an alphabet of size `2 ≤ q` has rate bounded above. -/
 theorem isBoundedUnder_setCodeRate {q : ℕ} (hq : 2 ≤ q) (C : ∀ n : ℕ, Set (Fin n → Fin q)) :
     Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun n ↦ setCodeRate q (C n)) :=
   Filter.isBoundedUnder_of ⟨1, fun n ↦ setCodeRate_le_one hq (C n)⟩
+
 /-- Any `Set` code family over an alphabet of size `2 ≤ q` has rate cobounded above. -/
 theorem isCoboundedUnder_setCodeRate {q : ℕ} (hq : 2 ≤ q) (C : ∀ n : ℕ, Set (Fin n → Fin q)) :
     Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop (fun n ↦ setCodeRate q (C n)) :=
   (Filter.isBoundedUnder_of ⟨0, fun n ↦ setCodeRate_nonneg (by omega) (C n)⟩).isCobounded_flip
+
 /-- Eventual `R + ε` upper bounds for all `ε > 0` imply `limsup (codeRate q (C n)) ≤ R`. -/
 theorem limsup_codeRate_le_of_eventually {q : ℕ} (hq : 2 ≤ q)
     {C : ∀ n : ℕ, Finset (Fin n → Fin q)} {R : ℝ}
@@ -161,6 +181,7 @@ theorem limsup_codeRate_le_of_eventually {q : ℕ} (hq : 2 ≤ q)
     Filter.limsup (fun n ↦ codeRate q (C n)) Filter.atTop ≤ R :=
   le_of_forall_pos_le_add fun ε hε ↦
     Filter.limsup_le_of_le (isCoboundedUnder_codeRate hq C) (h ε hε)
+
 /-- Eventual `R + ε` upper bounds for all `ε > 0` imply `limsup (setCodeRate q (C n)) ≤ R`. -/
 theorem limsup_setCodeRate_le_of_eventually {q : ℕ} (hq : 2 ≤ q)
     {C : ∀ n : ℕ, Set (Fin n → Fin q)} {R : ℝ}
@@ -255,6 +276,7 @@ private lemma map_uniformOfFinset_apply {X Y : Type*} [DecidableEq Y] {S : Finse
   · exact Finset.sum_congr rfl fun x hx ↦ by
       by_cases hgx : g x = z₀ <;> [simp [hgx, hx]; simp [hgx, Ne.symm hgx]]
   · rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+
 /-- Pushforward mass at `z₀` of `PaperLib.PMF.uniformOfFinset S hS` along `g : X → Y` equals
 `(S.filter (fun x ↦ g x = z₀)).card / S.card`. -/
 theorem toReal_map_uniformOfFinset {X Y : Type*} [DecidableEq Y] {S : Finset X}
@@ -263,6 +285,7 @@ theorem toReal_map_uniformOfFinset {X Y : Type*} [DecidableEq Y] {S : Finset X}
       ((S.filter fun x ↦ g x = z₀).card : ℝ) / S.card := by
   rw [map_uniformOfFinset_apply hS g z₀, ENNReal.toReal_mul, ENNReal.toReal_natCast,
     ENNReal.toReal_inv, ENNReal.toReal_natCast, div_eq_mul_inv]
+
 /-- Conditioning `PaperLib.PMF.uniformOfFinset S hS` on a nonempty fiber
 `S.filter (fun x ↦ g x = z₀)` yields the uniform `PMF` on that fiber. -/
 theorem fiberCond_uniformOfFinset {X Y : Type*} [DecidableEq Y] {S : Finset X}
@@ -285,6 +308,7 @@ theorem fiberCond_uniformOfFinset {X Y : Type*} [DecidableEq Y] {S : Finset X}
         ENNReal.inv_mul_cancel hcardS_ne hcardS_top, one_mul]
     · simp [Set.mem_preimage, Set.mem_singleton_iff, hgx]
   · simp [hxS]
+
 /-- **Uniform-PMF single-exception grouping identity**: when `g : X → Y` is injective on
 `{x ∈ S | g x ≠ z₀}` for a nonempty `S : Finset X`, `Real.log S.card` decomposes as the entropy
 of `(PaperLib.PMF.uniformOfFinset S hS).map g` plus `(|S₀| / |S|) * Real.log |S₀|`. -/
@@ -324,10 +348,12 @@ section ConstrainedMaxEntropy
 distinguished symbol having probability mass at least `α₀` (when `d⁻¹ ≤ α₀ ≤ 1`). -/
 def constrainedMaxEntropy (d : ℕ) (α₀ : ℝ) : ℝ :=
   Real.negMulLog α₀ + Real.negMulLog (1 - α₀) + (1 - α₀) * Real.log ((d : ℝ) - 1)
+
 /-- Definitional unfolding of `constrainedMaxEntropy`. -/
 lemma constrainedMaxEntropy_def (d : ℕ) (α₀ : ℝ) :
     constrainedMaxEntropy d α₀ =
       Real.negMulLog α₀ + Real.negMulLog (1 - α₀) + (1 - α₀) * Real.log ((d : ℝ) - 1) := by rfl
+
 /-- At `α₀ = 1`, `constrainedMaxEntropy d 1 = 0`. -/
 @[simp, grind =] theorem constrainedMaxEntropy_one (d : ℕ) : constrainedMaxEntropy d 1 = 0 := by
   simp [constrainedMaxEntropy_def]
@@ -402,6 +428,7 @@ theorem pmfShannonEntropyReal_le_constrainedMaxEntropy {D : Type*} [Fintype D]
       (div_le_iff₀ hd1_pos).mpr (by linarith [(inv_le_iff_one_le_mul₀' hd_pos).mp hα_low])
     linarith [mul_nonneg (sub_nonneg.mpr hp)
       (sub_nonneg.mpr (Real.log_le_log (div_pos h1α_pos hd1_pos) hdiv_le))]
+
 /-- Attainment of `constrainedMaxEntropy` for `2 ≤ Fintype.card D` and `0 ≤ α₀ ≤ 1`. -/
 theorem exists_pmf_eq_constrainedMaxEntropy {D : Type*} [Fintype D]
     (hd : 2 ≤ Fintype.card D) (z₀ : D) {α₀ : ℝ} (hα_low : 0 ≤ α₀) (hα_hi : α₀ ≤ 1) :
@@ -432,6 +459,7 @@ theorem exists_pmf_eq_constrainedMaxEntropy {D : Type*} [Fintype D]
   · simp [show 1 - α₀ = 0 from h1α0.symm]
   · simp only [Real.negMulLog_def]
     rw [Real.log_div h1α_pos.ne' hd1_pos.ne']; field_simp [hd1_pos.ne']; ring
+
 /-- Closed-form specialization of `constrainedMaxEntropy d (1 / q)` in base `q` for `2 ≤ q ≤ d`. -/
 theorem constrainedMaxEntropy_inv_natCast {q d : ℕ} (hq : 2 ≤ q) (hd : q ≤ d) :
     constrainedMaxEntropy d (1 / (q : ℝ)) =
@@ -457,21 +485,27 @@ section PrefixSuffix
 /-- Length-`e` prefix restriction of a word `c : Fin n → α` when `e ≤ n`. -/
 def prefixRestrict {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α) : Fin e → α :=
   fun i ↦ c ⟨i.1, by omega⟩
+
 /-- Definitional unfolding of `prefixRestrict`. -/
 lemma prefixRestrict_def {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α) :
     prefixRestrict he c = fun i ↦ c ⟨i.1, by omega⟩ := by rfl
+
 /-- Coordinate evaluation of `prefixRestrict`. -/
 @[simp, grind =] lemma prefixRestrict_apply {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α)
     (i : Fin e) : prefixRestrict he c i = c ⟨i.1, by omega⟩ := by rfl
+
 /-- Length-`(n - e)` suffix restriction of a word `c : Fin n → α` when `e ≤ n`. -/
 def suffixRestrict {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α) : Fin (n - e) → α :=
   fun j ↦ c ⟨e + j.1, by omega⟩
+
 /-- Definitional unfolding of `suffixRestrict`. -/
 lemma suffixRestrict_def {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α) :
     suffixRestrict he c = fun j ↦ c ⟨e + j.1, by omega⟩ := by rfl
+
 /-- Coordinate evaluation of `suffixRestrict`. -/
 @[simp, grind =] lemma suffixRestrict_apply {n e : ℕ} (he : e ≤ n) {α : Type*} (c : Fin n → α)
     (j : Fin (n - e)) : suffixRestrict he c j = c ⟨e + j.1, by omega⟩ := by rfl
+
 /-- Words `c₁, c₂ : Fin n → α` with equal `e`-prefixes and equal `(n - e)`-suffixes coincide. -/
 theorem eq_of_prefixRestrict_eq_of_suffixRestrict_eq {n e : ℕ} (he : e ≤ n) {α : Type*}
     {c₁ c₂ : Fin n → α} (hp : prefixRestrict he c₁ = prefixRestrict he c₂)
@@ -487,23 +521,28 @@ theorem eq_of_prefixRestrict_eq_of_suffixRestrict_eq {n e : ℕ} (he : e ≤ n) 
 def prefixBucket {n e : ℕ} (he : e ≤ n) {α : Type*} [DecidableEq α]
     (C : Finset (Fin n → α)) (l : Fin e → α) : Finset (Fin n → α) :=
   C.filter fun c ↦ prefixRestrict he c = l
+
 /-- Definitional unfolding of `prefixBucket`. -/
 lemma prefixBucket_def {n e : ℕ} (he : e ≤ n) {α : Type*} [DecidableEq α]
     (C : Finset (Fin n → α)) (l : Fin e → α) :
     prefixBucket he C l = C.filter fun c ↦ prefixRestrict he c = l := by rfl
+
 /-- Membership characterization for `prefixBucket`. -/
 @[simp, grind =] lemma mem_prefixBucket {n e : ℕ} {he : e ≤ n} {α : Type*} [DecidableEq α]
     {C : Finset (Fin n → α)} {l : Fin e → α} {c : Fin n → α} :
     c ∈ prefixBucket he C l ↔ c ∈ C ∧ prefixRestrict he c = l := Finset.mem_filter
+
 /-- Ordered pairs `(c₁, c₂) ∈ C ×ˢ C` sharing the same `e`-prefix. -/
 def samePrefixPairs {n e : ℕ} (he : e ≤ n) {α : Type*} [DecidableEq α]
     (C : Finset (Fin n → α)) : Finset ((Fin n → α) × (Fin n → α)) :=
   (C ×ˢ C).filter fun p ↦ prefixRestrict he p.1 = prefixRestrict he p.2
+
 /-- Definitional unfolding of `samePrefixPairs`. -/
 lemma samePrefixPairs_def {n e : ℕ} (he : e ≤ n) {α : Type*} [DecidableEq α]
     (C : Finset (Fin n → α)) :
     samePrefixPairs he C =
       (C ×ˢ C).filter fun p ↦ prefixRestrict he p.1 = prefixRestrict he p.2 := by rfl
+
 /-- Membership characterization for `samePrefixPairs`. -/
 @[simp, grind =] lemma mem_samePrefixPairs {n e : ℕ} {he : e ≤ n} {α : Type*} [DecidableEq α]
     {C : Finset (Fin n → α)} {p : (Fin n → α) × (Fin n → α)} :
@@ -516,6 +555,7 @@ lemma samePrefixPairs_def {n e : ℕ} (he : e ≤ n) {α : Type*} [DecidableEq �
     (he : e ≤ n) (C : Finset (Fin n → α)) :
     ∑ l : Fin e → α, (prefixBucket he C l).card = C.card := by
   simp_rw [prefixBucket_def, Finset.card_filter]; rw [Finset.sum_comm]; simp
+
 /-- Cauchy–Schwarz lower bound `(C.card : ℝ) ^ 2 / (Fintype.card α : ℝ) ^ e` on squared bucket
 sizes. -/
 theorem div_pow_le_sum_sq_card_prefixBucket {α : Type*} [Fintype α] [DecidableEq α] {n e : ℕ}
@@ -559,6 +599,7 @@ theorem card_samePrefixPairs_eq_sum_sq {α : Type*} [Fintype α] [DecidableEq α
     (he : e ≤ n) (C : Finset (Fin n → α)) :
     (samePrefixPairs he C).card = ∑ l : Fin e → α, (prefixBucket he C l).card ^ 2 :=
   card_product_filter_eq_sum_sq C (prefixRestrict he)
+
 /-- The diagonal `{p ∈ samePrefixPairs he C | p.1 = p.2}` has cardinality `C.card`. -/
 @[simp] theorem card_samePrefixPairs_filter_eq {α : Type*} [DecidableEq α] {n e : ℕ} (he : e ≤ n)
     (C : Finset (Fin n → α)) :
@@ -569,6 +610,7 @@ theorem card_samePrefixPairs_eq_sum_sq {α : Type*} [Fintype α] [DecidableEq α
     (fun _ _ _ _ h ↦ (Prod.mk.inj h).1) fun ⟨c₁, c₂⟩ hp ↦ ?_
   obtain ⟨hmem, heq⟩ := Finset.mem_filter.mp hp
   dsimp only at heq; subst heq; exact ⟨c₁, (mem_samePrefixPairs.mp hmem).1.1, rfl⟩
+
 /-- At every suffix coordinate `j : Fin (n - e)`, at least a `(Fintype.card α)⁻¹` fraction of
 `samePrefixPairs he C` agree in suffix coordinate `j`. -/
 theorem card_samePrefixPairs_le_card_mul_suffix_eq {α : Type*} [Fintype α] [DecidableEq α]
@@ -674,6 +716,7 @@ private lemma two_le_logb_two_of_four_le {M : ℕ} (hM : 4 ≤ M) : 2 ≤ Real.l
   have hle := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by norm_num)
     (show (2 : ℝ) ^ (2 : ℕ) ≤ M by norm_num; exact_mod_cast hM)
   rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one, Nat.cast_ofNat] at hle
+
 private lemma logb_two_mul_sub_logb_nonneg {q M : ℕ} (hq : 2 ≤ q) (hM : 4 ≤ M) :
     0 ≤ Real.logb q (2 * (M : ℝ)) - Real.logb q (Real.logb 2 (M : ℝ)) := by
   have hq1 : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
@@ -686,6 +729,7 @@ private lemma logb_two_mul_sub_logb_nonneg {q M : ℕ} (hq : 2 ≤ q) (hM : 4 �
       mul_le_mul_of_nonneg_left hlog2_half (by positivity : (0 : ℝ) ≤ 2 * M)]
   exact sub_nonneg.mpr
     (Real.logb_le_logb_of_le hq1 (by linarith [two_le_logb_two_of_four_le hM]) hle_2M)
+
 /-- For `2 ≤ q` and `4 ≤ C.card`, the prefix length
 `e = ⌊Real.logb q (2 * C.card) - Real.logb q (Real.logb 2 C.card)⌋₊` satisfies `e ≤ n`. -/
 theorem natFloor_logb_sub_logb_le_len {q n : ℕ} (hq : 2 ≤ q)
@@ -703,6 +747,7 @@ theorem natFloor_logb_sub_logb_le_len {q n : ℕ} (hq : 2 ≤ q)
   rw [← Real.logb_div (by positivity) hlog2_pos.ne']
   exact (Real.logb_le_logb_of_le hq1 (div_pos (by positivity) hlog2_pos) hdiv_le).trans_eq
     (by rw [Real.logb_pow, Real.logb_self_eq_one hq1, mul_one])
+
 /-- At `e = ⌊Real.logb q (2 * C.card) - Real.logb q (Real.logb 2 C.card)⌋₊` with `2 ≤ q` and
 `4 ≤ C.card`, `(q ^ e / C.card) * Real.log C.card ≤ 2 * Real.log 2`. -/
 theorem pow_natFloor_logb_div_card_mul_log_le {q n : ℕ} (hq : 2 ≤ q)
@@ -726,6 +771,7 @@ theorem pow_natFloor_logb_div_card_mul_log_le {q n : ℕ} (hq : 2 ≤ q)
     hlogM_pos.le).trans_eq ?_
   rw [Real.logb]
   field_simp [hM_pos.ne', hlogM_pos.ne', (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+
 private lemma one_le_sepcode_beta {q d : ℕ} (hq : 2 ≤ q) (hqD : q ≤ d) :
     1 ≤ (1 + ((q : ℝ) - 1) * Real.logb q ((q : ℝ) * ((d : ℝ) - 1) / ((q : ℝ) - 1))) / (q : ℝ) := by
   have hq2 : (2 : ℝ) ≤ q := by exact_mod_cast hq
@@ -737,6 +783,7 @@ private lemma one_le_sepcode_beta {q d : ℕ} (hq : 2 ≤ q) (hqD : q ≤ d) :
     have hle := Real.logb_le_logb_of_le (by linarith : (1 : ℝ) < q) hq_pos harg_ge
     rwa [Real.logb_self_eq_one (by linarith)] at hle
   rw [one_le_div hq_pos]; nlinarith
+
 /-- **Finite-`n` prefix-suffix upper bound on `Real.logb q C.card`** for `2 ≤ q ≤ Fintype.card D`
 and `4 ≤ C.card`. -/
 theorem logb_card_le_of_samePrefix_injOn {q : ℕ} (hq : 2 ≤ q) {D : Type*} [Fintype D]
@@ -798,6 +845,7 @@ theorem logb_card_le_of_samePrefix_injOn {q : ℕ} (hq : 2 ≤ q) {D : Type*} [F
         ((β - 1) * (Real.logb q (Real.logb 2 C.card) + 1) + 2 * Real.logb q 2) / (β + 1) =
       (β * n + ((β - 1) * (Real.logb q (Real.logb 2 C.card) + 1) + 2 * Real.logb q 2)) /
         (β + 1) by ring, le_div_iff₀' hβ1_pos]; exact hmul_β
+
 private lemma eventually_log_div_le {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in Filter.atTop, Real.log (n : ℝ) / (n : ℝ) ≤ δ := by
   rw [Filter.eventually_atTop]; refine ⟨⌈(2 / δ) ^ 2⌉₊ + 1, fun n hn ↦ ?_⟩
@@ -817,6 +865,7 @@ private lemma eventually_log_div_le {δ : ℝ} (hδ : 0 < δ) :
     (Real.sqrt_lt_sqrt (sq_nonneg _) hsq_lt).trans_eq' (Real.sqrt_sq (by positivity : 0 ≤ 2 / δ))
   exact hdiv_sqrt.trans ((div_le_iff₀ hsqrt_pos).mpr
     (by linarith [(div_lt_iff₀ hδ).mp h2δ_lt, mul_comm (Real.sqrt n) δ]))
+
 /-- **Eventual prefix-suffix code-rate upper bound**: for any code family
 `C : ∀ n : ℕ, Finset (Fin n → Fin q)` satisfying off-diagonal same-prefix injectivity of the
 `φ`-induced suffix map and any `ε > 0`, eventually `codeRate q (C n) ≤ β / (β + 1) + ε`. -/
@@ -898,6 +947,7 @@ theorem eventually_codeRate_le_of_samePrefix_injOn {q : ℕ} (hq : 2 ≤ q) {D :
       have hdiv_le : Real.logb q ((C n).card : ℝ) / (n : ℝ) ≤ ε / 2 :=
         (div_le_div_of_nonneg_right (hlog_le.trans (le_max_left _ _)) hn_pos.le).trans hn_inv
       linarith [div_nonneg (by linarith : 0 ≤ β) hβ1_pos.le]
+
 /-- **Asymptotic `limsup` prefix-suffix code-rate bound**: for any code family
 `C : ∀ n : ℕ, Finset (Fin n → Fin q)` with `2 ≤ q ≤ Fintype.card D` satisfying off-diagonal
 same-prefix injectivity of the `φ`-induced suffix map,

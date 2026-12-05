@@ -39,7 +39,9 @@ section ZMod2Sign
 private lemma zmod2_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1
   | ⟨0, _⟩ => Or.inl rfl
   | ⟨1, _⟩ => Or.inr rfl
+
 private lemma sum_zmod2 (g : ZMod 2 → ℝ) : ∑ c : ZMod 2, g c = g 0 + g 1 := Fin.sum_univ_two g
+
 private lemma add_self_eq_zero_zmod2 {G : Type*} [AddCommGroup G] [Module (ZMod 2) G] (x : G) :
     x + x = 0 := by
   simpa [add_smul] using (by rw [show (1 : ZMod 2) + 1 = 0 by decide, zero_smul] :
@@ -48,18 +50,26 @@ private lemma add_self_eq_zero_zmod2 {G : Type*} [AddCommGroup G] [Module (ZMod 
 /-- Additive sign character $\sigma \colon \mathbb{F}_2 \to \{-1, +1\}$ ($0 \mapsto 1$,
 $1 \mapsto -1$). -/
 def zmod2Sign (a : ZMod 2) : ℝ := if a = 0 then 1 else -1
+
 lemma zmod2Sign_def (a : ZMod 2) : zmod2Sign a = if a = 0 then 1 else -1 := rfl
+
 @[simp, grind =] lemma zmod2Sign_zero : zmod2Sign 0 = 1 := by simp [zmod2Sign_def]
+
 @[simp, grind =] lemma zmod2Sign_one : zmod2Sign 1 = -1 := by simp [zmod2Sign_def]
+
 lemma zmod2Sign_eq_one_or_neg_one (a : ZMod 2) : zmod2Sign a = 1 ∨ zmod2Sign a = -1 := by
   rcases zmod2_eq_zero_or_one a with rfl | rfl <;> simp
+
 lemma zmod2Sign_add (a b : ZMod 2) : zmod2Sign (a + b) = zmod2Sign a * zmod2Sign b := by
   rcases zmod2_eq_zero_or_one a with rfl | rfl <;> rcases zmod2_eq_zero_or_one b with rfl | rfl <;>
     simp [show (1 : ZMod 2) + 1 = 0 by decide]
+
 lemma zmod2Sign_neg (a : ZMod 2) : zmod2Sign (-a) = zmod2Sign a := by
   simp [ZMod.neg_eq_self_mod_two]
+
 @[simp, grind =] lemma zmod2Sign_mul_self (a : ZMod 2) : zmod2Sign a * zmod2Sign a = 1 := by
   rcases zmod2_eq_zero_or_one a with rfl | rfl <;> norm_num
+
 @[simp, grind =] lemma abs_zmod2Sign (a : ZMod 2) : |zmod2Sign a| = 1 := by
   rcases zmod2_eq_zero_or_one a with rfl | rfl <;> norm_num
 
@@ -94,8 +104,10 @@ def submoduleOrderIsoAddSubgroup (G : Type*) [AddCommGroup G] [Module (ZMod 2) G
   left_inv _ := by ext; rfl
   right_inv _ := by ext; rfl
   map_rel_iff' := Iff.rfl
+
 lemma submoduleOrderIsoAddSubgroup_def (G : Type*) [AddCommGroup G] [Module (ZMod 2) G]
     (V : Submodule (ZMod 2) G) : submoduleOrderIsoAddSubgroup G V = V.toAddSubgroup := rfl
+
 /-- Cardinality of a finite $\mathbb{F}_2$-vector space equals
 $2^{\mathrm{finrank}_{\mathbb{F}_2} G}$. -/
 theorem card_eq_two_pow_finrank (G : Type*) [AddCommGroup G] [Module (ZMod 2) G] [Fintype G] :
@@ -106,10 +118,13 @@ section
 variable {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
 @[simp, grind =] lemma coe_submoduleOrderIsoAddSubgroup (V : Submodule (ZMod 2) G) :
     (submoduleOrderIsoAddSubgroup G V : Set G) = (V : Set G) := rfl
+
 @[simp, grind =] lemma coe_submoduleOrderIsoAddSubgroup_symm (H : AddSubgroup G) :
     ((submoduleOrderIsoAddSubgroup G).symm H : Set G) = (H : Set G) := rfl
+
 @[simp, grind =] lemma mem_submoduleOrderIsoAddSubgroup_symm (H : AddSubgroup G) (x : G) :
     x ∈ (submoduleOrderIsoAddSubgroup G).symm H ↔ x ∈ H := Iff.rfl
+
 /-- Adjoining a vector $x$ to an $\mathbb{F}_2$-subspace $V$ yields $V \cup (x + V)$. -/
 lemma spanSingletonSup_eq_union_vadd (V : Submodule (ZMod 2) G) (x : G) :
     ((V ⊔ Submodule.span (ZMod 2) {x} : Submodule (ZMod 2) G) : Set G) =
@@ -141,12 +156,15 @@ def dotProductDualEquiv (n : ℕ) :
       ext j; simp [Finset.sum_apply, Pi.single_apply]
     conv_rhs => rw [hx, map_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, smul_eq_mul, mul_comm]
+
 lemma dotProductDualEquiv_def (n : ℕ) (r : Fin n → ZMod 2) :
     dotProductDualEquiv n r =
       { toFun := fun x ↦ dotProduct r x, map_add' := fun x y ↦ dotProduct_add r x y
         map_smul' := fun c x ↦ by simp [dotProduct_smul] } := rfl
+
 @[simp, grind =] lemma dotProductDualEquiv_apply (n : ℕ) (r x : Fin n → ZMod 2) :
     dotProductDualEquiv n r x = dotProduct r x := rfl
+
 @[simp, grind =] lemma dotProductDualEquiv_symm_apply (n : ℕ)
     (γ : Module.Dual (ZMod 2) (Fin n → ZMod 2)) (i : Fin n) :
     (dotProductDualEquiv n).symm γ i = γ (Pi.single i 1) := rfl
@@ -160,6 +178,7 @@ variable {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
 @[instance_reducible] private def fintypeDual [Finite G] : Fintype (Module.Dual (ZMod 2) G) :=
   @Fintype.ofFinite _ (Finite.of_injective (DFunLike.coe : Module.Dual (ZMod 2) G → G → ZMod 2)
     DFunLike.coe_injective)
+
 private lemma sum_dual_zmod2Sign_eq_zero_of_ne [Fintype (Module.Dual (ZMod 2) G)]
     {x : G} (hx : x ≠ 0) : ∑ γ : Module.Dual (ZMod 2) G, zmod2Sign (γ x) = 0 := by
   obtain ⟨γ₀, hγ₀⟩ : ∃ γ₀ : Module.Dual (ZMod 2) G, γ₀ x ≠ 0 := by
@@ -177,25 +196,34 @@ private lemma card_dual_eq_card [Fintype (Module.Dual (ZMod 2) G)] :
 $\widehat{f}(\gamma) \coloneqq |G|^{-1} \sum_{x \in G} f(x)\,\sigma(\gamma(x))$. -/
 def walshFourier (f : G → ℝ) (γ : Module.Dual (ZMod 2) G) : ℝ :=
   (Fintype.card G : ℝ)⁻¹ * ∑ x : G, f x * zmod2Sign (γ x)
+
 lemma walshFourier_def (f : G → ℝ) :
     walshFourier f = fun γ ↦ (Fintype.card G : ℝ)⁻¹ * ∑ x : G, f x * zmod2Sign (γ x) := rfl
+
 lemma walshFourier_apply (f : G → ℝ) (γ : Module.Dual (ZMod 2) G) :
     walshFourier f γ = (Fintype.card G : ℝ)⁻¹ * ∑ x : G, f x * zmod2Sign (γ x) := rfl
+
 @[simp, grind =] lemma walshFourier_zero (γ : Module.Dual (ZMod 2) G) :
     walshFourier (0 : G → ℝ) γ = 0 := by simp [walshFourier_apply]
+
 lemma walshFourier_add (f g : G → ℝ) (γ : Module.Dual (ZMod 2) G) :
     walshFourier (f + g) γ = walshFourier f γ + walshFourier g γ := by
   simp only [walshFourier_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
+
 @[simp, grind =] lemma walshFourier_neg (f : G → ℝ) (γ : Module.Dual (ZMod 2) G) :
     walshFourier (-f) γ = -walshFourier f γ := by simp [walshFourier_apply, Finset.sum_neg_distrib]
+
 lemma walshFourier_sub (f g : G → ℝ) (γ : Module.Dual (ZMod 2) G) :
     walshFourier (f - g) γ = walshFourier f γ - walshFourier g γ := by
   simp only [walshFourier_apply, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, mul_sub]
+
 lemma walshFourier_smul (c : ℝ) (f : G → ℝ) (γ : Module.Dual (ZMod 2) G) :
     walshFourier (c • f) γ = c * walshFourier f γ := by
   simp only [walshFourier_apply, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+
 lemma walshFourier_const_zero (c : ℝ) : walshFourier (fun _ : G ↦ c) 0 = c := by
   simp [walshFourier_apply]
+
 lemma walshFourier_const_of_ne (c : ℝ) {γ : Module.Dual (ZMod 2) G} (hγ : γ ≠ 0) :
     walshFourier (fun _ : G ↦ c) γ = 0 := by
   rw [walshFourier_apply, ← Finset.mul_sum, sum_zmod2Sign_eq_zero_of_ne hγ, mul_zero, mul_zero]
@@ -245,40 +273,50 @@ def spectralNorm (f : G → ℝ) : ℝ :=
   have : Finite (Module.Dual (ZMod 2) G) :=
     Finite.of_injective (DFunLike.coe : Module.Dual (ZMod 2) G → G → ZMod 2) DFunLike.coe_injective
   @Finset.sum _ _ _ (@Finset.univ _ (Fintype.ofFinite _)) (fun γ ↦ |walshFourier f γ|)
+
 lemma spectralNorm_def (f : G → ℝ) :
     spectralNorm f =
       have : Finite (Module.Dual (ZMod 2) G) :=
         Finite.of_injective (DFunLike.coe : Module.Dual (ZMod 2) G → G → ZMod 2)
           DFunLike.coe_injective
       @Finset.sum _ _ _ (@Finset.univ _ (Fintype.ofFinite _)) (fun γ ↦ |walshFourier f γ|) := rfl
+
 lemma spectralNorm_eq_sum [inst : Fintype (Module.Dual (ZMod 2) G)] (f : G → ℝ) :
     spectralNorm f = ∑ γ : Module.Dual (ZMod 2) G, |walshFourier f γ| := by
   rw [spectralNorm_def]
   cases (Subsingleton.elim (@Fintype.ofFinite (Module.Dual (ZMod 2) G)
     (Finite.of_injective DFunLike.coe DFunLike.coe_injective)) inst); rfl
+
 lemma spectralNorm_nonneg (f : G → ℝ) : 0 ≤ spectralNorm f := by
   let _ := fintypeDual (G := G); rw [spectralNorm_eq_sum]
   exact Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp, grind =] lemma spectralNorm_zero : spectralNorm (0 : G → ℝ) = 0 := by
   let _ := fintypeDual (G := G); simp [spectralNorm_eq_sum]
+
 @[simp, grind =] lemma spectralNorm_neg (f : G → ℝ) : spectralNorm (-f) = spectralNorm f := by
   let _ := fintypeDual (G := G); simp [spectralNorm_eq_sum]
+
 lemma spectralNorm_smul (c : ℝ) (f : G → ℝ) : spectralNorm (c • f) = |c| * spectralNorm f := by
   let _ := fintypeDual (G := G)
   simp [spectralNorm_eq_sum, walshFourier_smul, abs_mul, Finset.mul_sum]
+
 lemma spectralNorm_add_le (f g : G → ℝ) :
     spectralNorm (f + g) ≤ spectralNorm f + spectralNorm g := by
   let _ := fintypeDual (G := G)
   simp only [spectralNorm_eq_sum, walshFourier_add, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun _ _ ↦ abs_add_le _ _
+
 lemma spectralNorm_sub_le (f g : G → ℝ) :
     spectralNorm (f - g) ≤ spectralNorm f + spectralNorm g := by
   simpa [sub_eq_add_neg, spectralNorm_neg] using spectralNorm_add_le f (-g)
+
 @[simp] lemma spectralNorm_const (c : ℝ) : spectralNorm (fun _ : G ↦ c) = |c| := by
   let _ := fintypeDual (G := G)
   rw [spectralNorm_eq_sum, Finset.sum_eq_single (0 : Module.Dual (ZMod 2) G)
     (fun γ _ hγ ↦ by rw [walshFourier_const_of_ne c hγ, abs_zero])
     (fun h ↦ (h (Finset.mem_univ 0)).elim), walshFourier_const_zero]
+
 /-- Pointwise values are dominated by the spectral norm: $|f(x)| \le \|f\|_A$. -/
 lemma abs_apply_le_spectralNorm (f : G → ℝ) (x : G) : |f x| ≤ spectralNorm f := by
   let _ := fintypeDual (G := G)
@@ -293,17 +331,25 @@ section
 variable {α : Type*}
 /-- Predicate asserting that $f \colon \alpha \to \mathbb{R}$ takes values in $\{0, 1\}$. -/
 def IsBooleanValued (f : α → ℝ) : Prop := ∀ x, f x = 0 ∨ f x = 1
+
 lemma isBooleanValued_def (f : α → ℝ) : IsBooleanValued f = (∀ x, f x = 0 ∨ f x = 1) := rfl
+
 @[simp, grind =] lemma isBooleanValued_iff {f : α → ℝ} :
     IsBooleanValued f ↔ ∀ x, f x = 0 ∨ f x = 1 := Iff.rfl
+
 lemma isBooleanValued_zero : IsBooleanValued (0 : α → ℝ) := fun _ ↦ Or.inl rfl
+
 lemma isBooleanValued_one : IsBooleanValued (1 : α → ℝ) := fun _ ↦ Or.inr rfl
+
 lemma isBooleanValued_indicator_one (s : Set α) : IsBooleanValued (s.indicator (1 : α → ℝ)) :=
   fun x ↦ by by_cases hx : x ∈ s <;> simp [hx]
+
 lemma IsBooleanValued.nonneg {f : α → ℝ} (hf : IsBooleanValued f) (x : α) : 0 ≤ f x := by
   rcases hf x with h | h <;> simp [h]
+
 lemma IsBooleanValued.le_one {f : α → ℝ} (hf : IsBooleanValued f) (x : α) : f x ≤ 1 := by
   rcases hf x with h | h <;> simp [h]
+
 lemma IsBooleanValued.sq_eq_self {f : α → ℝ} (hf : IsBooleanValued f) (x : α) : f x ^ 2 = f x := by
   rcases hf x with h | h <;> simp [h]
 end
@@ -317,24 +363,30 @@ def IsSignedSubspaceSum (L : ℕ) (f : G → ℝ) : Prop :=
   ∃ (V : Fin L → Submodule (ZMod 2) G) (ε : Fin L → ℝ),
     (∀ i, ε i = 1 ∨ ε i = -1) ∧
     f = fun x ↦ ∑ i : Fin L, ε i * (V i : Set G).indicator (1 : G → ℝ) x
+
 lemma isSignedSubspaceSum_def (L : ℕ) (f : G → ℝ) :
     IsSignedSubspaceSum L f =
       (∃ (V : Fin L → Submodule (ZMod 2) G) (ε : Fin L → ℝ), (∀ i, ε i = 1 ∨ ε i = -1) ∧
         f = fun x ↦ ∑ i : Fin L, ε i * (V i : Set G).indicator (1 : G → ℝ) x) := rfl
+
 @[simp, grind =] lemma isSignedSubspaceSum_iff (L : ℕ) (f : G → ℝ) :
     IsSignedSubspaceSum L f ↔
       ∃ (V : Fin L → Submodule (ZMod 2) G) (ε : Fin L → ℝ), (∀ i, ε i = 1 ∨ ε i = -1) ∧
         f = fun x ↦ ∑ i : Fin L, ε i * (V i : Set G).indicator (1 : G → ℝ) x := Iff.rfl
+
 lemma isSignedSubspaceSum_zero : IsSignedSubspaceSum 0 (0 : G → ℝ) :=
   ⟨Fin.elim0, Fin.elim0, fun i ↦ i.elim0, by ext x; simp⟩
+
 lemma isSignedSubspaceSum_indicator_submodule (V : Submodule (ZMod 2) G) :
     IsSignedSubspaceSum 1 ((V : Set G).indicator (1 : G → ℝ)) :=
   ⟨fun _ ↦ V, fun _ ↦ 1, fun _ ↦ Or.inl rfl, by ext x; simp⟩
+
 lemma isSignedSubspaceSum_neg {L : ℕ} {f : G → ℝ} (hf : IsSignedSubspaceSum L f) :
     IsSignedSubspaceSum L (-f) := by
   obtain ⟨V, ε, hε, rfl⟩ := hf
   refine ⟨V, fun i ↦ -ε i, fun i ↦ ?_, by ext x; simp [Finset.sum_neg_distrib]⟩
   rcases hε i with h | h <;> [exact Or.inr (by simp [h]); exact Or.inl (by simp [h])]
+
 lemma IsSignedSubspaceSum.add {L₁ L₂ : ℕ} {f g : G → ℝ}
     (hf : IsSignedSubspaceSum L₁ f) (hg : IsSignedSubspaceSum L₂ g) :
     IsSignedSubspaceSum (L₁ + L₂) (f + g) := by
@@ -343,11 +395,13 @@ lemma IsSignedSubspaceSum.add {L₁ L₂ : ℕ} {f g : G → ℝ}
     (fun j ↦ by simpa [Fin.append_left] using hε₁ j)
     (fun j ↦ by simpa [Fin.append_right] using hε₂ j), by
     ext x; simp [Fin.sum_univ_add, Fin.append_left, Fin.append_right]⟩
+
 lemma IsSignedSubspaceSum.add_two {L : ℕ} {f : G → ℝ} (hf : IsSignedSubspaceSum L f) :
     IsSignedSubspaceSum (L + 2) f := by
   have h0 : IsSignedSubspaceSum 2 (0 : G → ℝ) :=
     ⟨fun _ ↦ ⊥, ![1, -1], fun i ↦ by fin_cases i <;> simp, by ext x; simp [Fin.sum_univ_two]⟩
   simpa using hf.add h0
+
 /-- Parity-preserving monotonicity of signed subspace decomposition length ($f(0) \equiv L$
 mod $2$). -/
 lemma IsSignedSubspaceSum.mono {L₁ L₂ : ℕ} {f : G → ℝ} (hf : IsSignedSubspaceSum L₁ f)
@@ -356,6 +410,7 @@ lemma IsSignedSubspaceSum.mono {L₁ L₂ : ℕ} {f : G → ℝ} (hf : IsSignedS
   induction k with
   | zero => simpa using hf
   | succ k ih => simpa [Nat.mul_succ, Nat.add_assoc] using ih.add_two
+
 lemma IsSignedSubspaceSum.smul_int {L : ℕ} {f : G → ℝ} (hf : IsSignedSubspaceSum L f) (k : ℤ) :
     IsSignedSubspaceSum (k.natAbs * L) ((k : ℝ) • f) := by
   have hnat : ∀ n : ℕ, IsSignedSubspaceSum (n * L) ((n : ℝ) • f) := fun n ↦ by
@@ -370,6 +425,7 @@ lemma IsSignedSubspaceSum.smul_int {L : ℕ} {f : G → ℝ} (hf : IsSignedSubsp
     rw [show ((Int.negSucc n : ℤ) : ℝ) • f = -(((n + 1 : ℕ) : ℝ) • f) by
       ext x; simp [Int.cast_negSucc]; ring]
     simpa [Int.natAbs_negSucc] using isSignedSubspaceSum_neg (hnat (n + 1))
+
 lemma isSignedSubspaceSum_indicator_vadd_submodule_of_mem (V : Submodule (ZMod 2) G) {x : G}
     (hx : x ∈ V) : IsSignedSubspaceSum 1 ((x +ᵥ (V : Set G)).indicator (1 : G → ℝ)) := by
   rw [show x +ᵥ (V : Set G) = (V : Set G) by
@@ -377,6 +433,7 @@ lemma isSignedSubspaceSum_indicator_vadd_submodule_of_mem (V : Submodule (ZMod 2
     exact ⟨by rintro ⟨v, hv, rfl⟩; exact V.add_mem hx hv, fun hy ↦
       ⟨x + y, V.add_mem hx hy, by rw [← add_assoc, add_self_eq_zero_zmod2, zero_add]⟩⟩]
   exact isSignedSubspaceSum_indicator_submodule V
+
 lemma isSignedSubspaceSum_indicator_vadd_submodule_of_notMem (V : Submodule (ZMod 2) G) {x : G}
     (hx : x ∉ V) : IsSignedSubspaceSum 2 ((x +ᵥ (V : Set G)).indicator (1 : G → ℝ)) := by
   have hdisj : Disjoint (V : Set G) (x +ᵥ (V : Set G)) := by
@@ -389,6 +446,7 @@ lemma isSignedSubspaceSum_indicator_vadd_submodule_of_notMem (V : Submodule (ZMo
     ext y; rw [Pi.add_apply, Pi.neg_apply, Set.indicator_union_of_disjoint hdisj]; ring]
   exact (isSignedSubspaceSum_indicator_submodule _).add
     (isSignedSubspaceSum_neg (isSignedSubspaceSum_indicator_submodule V))
+
 /-- Every affine coset indicator $\mathbf{1}_{x + V}$ is a signed sum of at most $2$ subspace
 indicators. -/
 lemma isSignedSubspaceSum_indicator_vadd_submodule (V : Submodule (ZMod 2) G) (x : G) :
@@ -516,17 +574,20 @@ private lemma real_abs_add_drop_ge {α u v : ℝ} (hu : |u| ≤ α) (hv : |v| �
   rcases abs_cases u with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases abs_cases v with ⟨_, _⟩ | ⟨_, _⟩ <;>
     rcases abs_cases (u + v) with ⟨_, _⟩ | ⟨_, _⟩ <;>
     rcases abs_cases (u * v) with ⟨_, _⟩ | ⟨_, _⟩ <;> nlinarith
+
 private lemma real_abs_add_sub_drop_eq (u v : ℝ) :
     (|u| + |v| - |u + v|) + (|u| + |v| - |u - v|) = 2 * min |u| |v| := by
   rcases abs_cases u with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases abs_cases v with ⟨_, _⟩ | ⟨_, _⟩ <;>
     rcases abs_cases (u + v) with ⟨_, _⟩ | ⟨_, _⟩ <;>
     rcases abs_cases (u - v) with ⟨_, _⟩ | ⟨_, _⟩ <;>
     rcases min_cases |u| |v| with ⟨_, _⟩ | ⟨_, _⟩ <;> linarith
+
 private lemma real_mul_min_ge {β u v : ℝ} (hu : |u| ≤ β) (hv : |v| ≤ β) :
     |u * v| ≤ β * min |u| |v| := by
   rw [abs_mul]; rcases le_total |u| |v| with h | h
   · rw [min_eq_left h, mul_comm β]; exact mul_le_mul_of_nonneg_left hv (abs_nonneg u)
   · rw [min_eq_right h]; exact mul_le_mul_of_nonneg_right hu (abs_nonneg v)
+
 private lemma hyperplane_spectralNorm_drop [Fintype G] {h : G → ℝ} (hh : ∀ x, h x ^ 2 = 1)
     {γ₁ γ₂ : Module.Dual (ZMod 2) G} (hne : γ₁ ≠ γ₂)
     (hmax₁ : ∀ γ, |walshFourier h γ| ≤ |walshFourier h γ₁|)
@@ -602,6 +663,7 @@ private lemma hyperplane_spectralNorm_drop [Fintype G] {h : G → ℝ} (hh : ∀
 private def IsCosetSum (K : ℕ) (f : G → ℝ) : Prop :=
   ∃ (a : Fin K → G) (V : Fin K → Submodule (ZMod 2) G),
     f = fun x ↦ ∑ i : Fin K, (a i +ᵥ (V i : Set G)).indicator (1 : G → ℝ) x
+
 private lemma isCosetSum_lift {γ₀ : Module.Dual (ZMod 2) G} {b : G} {f : G → ℝ} {K : ℕ}
     (hf : IsCosetSum K (fun y : LinearMap.ker γ₀ ↦ f (b + y))) :
     ∃ (a' : Fin K → G) (V' : Fin K → Submodule (ZMod 2) G), ∀ x : G,
@@ -634,6 +696,7 @@ private lemma isCosetSum_lift {γ₀ : Module.Dual (ZMod 2) G} {b : G} {f : G �
   · exact Finset.sum_eq_zero fun i _ ↦ Set.indicator_of_notMem (fun hx' ↦ by
       obtain ⟨v, _, rfl⟩ := (hmem i).mp hx'
       exact hxb (by simp [map_add, LinearMap.mem_ker.mp (a i).2, LinearMap.mem_ker.mp v.2])) _
+
 private lemma isCosetSum_of_hyperplane {γ₀ : Module.Dual (ZMod 2) G} {a : G} (ha : γ₀ a = 1)
     {f : G → ℝ} {K₀ K₁ : ℕ} (hf₀ : IsCosetSum K₀ (fun y : LinearMap.ker γ₀ ↦ f y))
     (hf₁ : IsCosetSum K₁ (fun y : LinearMap.ker γ₀ ↦ f (a + y))) : IsCosetSum (K₀ + K₁) f := by
@@ -643,6 +706,7 @@ private lemma isCosetSum_of_hyperplane {γ₀ : Module.Dual (ZMod 2) G} {a : G} 
     ext x; rw [Fin.sum_univ_add]
     simp only [Fin.append_left, Fin.append_right, h0 x, h1 x, map_zero, ha]
     rcases zmod2_eq_zero_or_one (γ₀ x) with hx | hx <;> simp [hx]⟩
+
 private lemma isCosetSum_of_char {f : G → ℝ} (hf : IsBooleanValued f) (c : ℝ)
     (γ₁ : Module.Dual (ZMod 2) G) (hchar : ∀ x, 1 - 2 * f x = c * zmod2Sign (γ₁ x)) :
     ∃ K ≤ 1, IsCosetSum K f := by
@@ -671,6 +735,7 @@ private lemma isCosetSum_of_char {f : G → ℝ} (hf : IsBooleanValued f) (c : �
   · exact ⟨1, le_rfl, hcoset 0 0 (map_zero γ₁) fun x ↦ by
       have hx := hchar x
       rcases zmod2_eq_zero_or_one (γ₁ x) with hγx | hγx <;> simp [hγx] at hx ⊢ <;> linarith⟩
+
 private lemma exists_isSignedSubspaceSum_of_isCosetSum {K : ℕ} {f : G → ℝ} (hf : IsCosetSum K f) :
     ∃ L ≤ 2 * K, IsSignedSubspaceSum L f := by
   obtain ⟨a, V, rfl⟩ := hf
@@ -685,14 +750,17 @@ end Hyperplane
 
 private def stvBound (n : ℕ) (M : ℝ) : ℝ :=
   (2 : ℝ) ^ (2 * M ^ 2) * ((n + 1 : ℕ) : ℝ) ^ (4 * M)
+
 private lemma stvBound_mono {n : ℕ} {M₁ M₂ : ℝ} (h0 : 0 ≤ M₁) (hle : M₁ ≤ M₂) :
     stvBound n M₁ ≤ stvBound n M₂ :=
   mul_le_mul (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by nlinarith))
     (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast Nat.succ_pos n) (by linarith))
     (by positivity) (by positivity)
+
 private lemma stvBound_ge_one {n : ℕ} {M : ℝ} (hM : 0 ≤ M) : 1 ≤ stvBound n M :=
   one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by norm_num) (by positivity))
     (Real.one_le_rpow (by exact_mod_cast Nat.succ_pos n) (by linarith))
+
 private lemma stvBound_step_balanced (n : ℕ) {M : ℝ} (hM : 1 < M) :
     2 * stvBound n (M - 1 / M) ≤ stvBound (n + 1) M := by
   set M' := M - 1 / M; have hinv_pos : 0 ≤ 1 / M := by positivity
@@ -705,6 +773,7 @@ private lemma stvBound_step_balanced (n : ℕ) {M : ℝ} (hM : 1 < M) :
   · exact le_trans
       (Real.rpow_le_rpow (by positivity) (by exact_mod_cast Nat.le_succ _) (by linarith))
       (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast Nat.succ_pos _) (by linarith))
+
 private lemma stvBound_step_heavy (n : ℕ) {M : ℝ} (hM : 1 < M) :
     stvBound n M + stvBound n (M - 1 / 2) ≤ stvBound (n + 1) M := by
   unfold stvBound; set b : ℝ := ((n + 1 : ℕ) : ℝ); set c : ℝ := ((n + 1 + 1 : ℕ) : ℝ)
@@ -911,14 +980,17 @@ lemma exists_isBooleanValued {α : Type*} [Nontrivial α] :
   obtain ⟨x, y, hxy⟩ := exists_pair_ne α
   exact ⟨({x} : Set α).indicator (1 : α → ℝ), ⟨x, y, by simp [hxy.symm]⟩,
     isBooleanValued_indicator_one {x}⟩
+
 lemma exists_not_isBooleanValued {α : Type*} [Nontrivial α] :
     ∃ f : α → ℝ, ¬ IsBooleanValued f := by
   obtain ⟨x, _, _⟩ := exists_pair_ne α
   exact ⟨fun _ ↦ 2, fun h ↦ by rcases h x with h0 | h1 <;> norm_num at *⟩
+
 lemma exists_isSignedSubspaceSum_zmod2 :
     ∃ L : ℕ, ∃ f : ZMod 2 → ℝ, f ≠ 0 ∧ IsSignedSubspaceSum L f :=
   ⟨1, ((⊥ : Submodule (ZMod 2) (ZMod 2)) : Set (ZMod 2)).indicator (1 : ZMod 2 → ℝ),
     fun h ↦ by have h0 := congrFun h 0; simp at h0, isSignedSubspaceSum_indicator_submodule ⊥⟩
+
 lemma exists_not_isSignedSubspaceSum_zmod2 :
     ∃ f : ZMod 2 → ℝ, ∀ L : ℕ, ¬ IsSignedSubspaceSum L f := by
   refine ⟨fun _ ↦ (1 : ℝ) / 2, fun L ⟨V, ε, hε, hEq⟩ ↦ ?_⟩

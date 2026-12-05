@@ -768,7 +768,9 @@ private theorem exists_antiLipschitz_intervalDiffMap_left {n : ℕ} [NeZero n]
 /-! ### Reflection symmetry for endpoint singularity at $1$ -/
 
 private def revKernel {n : ℕ} (K : Fin n → ℝ → EReal) (j : Fin n) (s : ℝ) : EReal := K j.rev (-s)
+
 private def revField (J : ℝ → EReal) (t : ℝ) : EReal := J (1 - t)
+
 private def revVec {n : ℕ} (x : Fin n → ℝ) (j : Fin n) : ℝ := 1 - x j.rev
 
 private theorem extendedNode_rev {n : ℕ} (x : Fin n → ℝ) (i : Fin (n + 2)) :

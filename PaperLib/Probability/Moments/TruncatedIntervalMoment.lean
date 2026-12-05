@@ -794,10 +794,13 @@ lemma oneZeroTwoSeq_def (n : ℕ) :
 
 /-- The zeroth term of `oneZeroTwoSeq` equals $1$. -/
 @[simp, grind =] theorem oneZeroTwoSeq_zero : oneZeroTwoSeq 0 = 1 := rfl
+
 /-- The first term of `oneZeroTwoSeq` equals $0$. -/
 @[simp, grind =] theorem oneZeroTwoSeq_one : oneZeroTwoSeq 1 = 0 := rfl
+
 /-- The second term of `oneZeroTwoSeq` equals $2$. -/
 @[simp, grind =] theorem oneZeroTwoSeq_two : oneZeroTwoSeq 2 = 2 := rfl
+
 /-- Every term of `oneZeroTwoSeq` at index $n + 3$ vanishes. -/
 @[simp, grind =] theorem oneZeroTwoSeq_add_three (n : ℕ) : oneZeroTwoSeq (n + 3) = 0 := rfl
 

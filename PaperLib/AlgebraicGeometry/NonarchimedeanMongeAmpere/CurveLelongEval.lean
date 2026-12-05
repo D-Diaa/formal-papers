@@ -10,12 +10,12 @@ import PaperLib.AlgebraicGeometry.NonarchimedeanMongeAmpere.GP.ModelDomination
 import PaperLib.AlgebraicGeometry.Picard.Ample
 
 /-!
-# Test Blowup Support, Both-Avoiding Basepoint-Free Pairs, and Weil Log Identity
+# Test Blowup Support, Both-Avoiding Pairs, Chart Quotients, and Determinant Powers
 
 Builds the test blowup model with `W`-supported special-fiber degrees, separated basepoint-free
 pairs where both `s₀` and `s₁` avoid maximal special-fiber points and given closed points, chart
-quotient equivalences, and the Weil reciprocity logarithmic identity on branch-separated projective
-regular curve models.
+quotient equivalences, constancy of model-induced potentials on punctured special-fiber components,
+and determinant power formulas on principal quotient rings.
 -/
 
 public section

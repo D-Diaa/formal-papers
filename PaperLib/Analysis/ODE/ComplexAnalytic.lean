@@ -49,8 +49,10 @@ noncomputable def cauchyMajorantRadius (M r : ℝ) : ℝ := r / (2 * M + 1)
 
 /-- Definitional unfolding of `cauchyMajorantRadius`. -/
 theorem cauchyMajorantRadius_def (M r : ℝ) : cauchyMajorantRadius M r = r / (2 * M + 1) := rfl
+
 @[simp, grind =] theorem cauchyMajorantRadius_zero_right (M : ℝ) : cauchyMajorantRadius M 0 = 0 :=
   by simp [cauchyMajorantRadius]
+
 @[simp, grind =] theorem cauchyMajorantRadius_zero_left (r : ℝ) : cauchyMajorantRadius 0 r = r :=
   by simp [cauchyMajorantRadius]
 
@@ -73,19 +75,24 @@ section MajorantHelpers
 private def vecSeries (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (a : ℕ → E) : FormalMultilinearSeries 𝕜 𝕜 E :=
   fun n ↦ ContinuousMultilinearMap.mkPiRing 𝕜 (Fin n) (a n)
+
 private lemma vecSeries_apply_ones (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (a : ℕ → E) (n : ℕ) :
     vecSeries 𝕜 a n (fun _ ↦ (1 : 𝕜)) = a n := by simp [vecSeries]
+
 private lemma vecSeries_apply_const (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (a : ℕ → E) (n : ℕ) (z : 𝕜) :
     vecSeries 𝕜 a n (fun _ ↦ z) = z ^ n • a n := by simp [vecSeries]
+
 private lemma norm_vecSeries (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (a : ℕ → E) (n : ℕ) :
     ‖vecSeries 𝕜 a n‖ = ‖a n‖ := by simp [vecSeries]
+
 private lemma vecSeries_applyComposition_ones (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (a : ℕ → E) {n : ℕ} (c : Composition n) :
     (vecSeries 𝕜 a).applyComposition c (fun _ ↦ (1 : 𝕜)) = fun i ↦ a (c.blocksFun i) := by
   ext i; simp [FormalMultilinearSeries.applyComposition, vecSeries]
+
 private lemma vecSeries_comp_apply_ones {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E)
     (a : ℕ → E) (n : ℕ) : (p.comp (vecSeries 𝕜 a)) n (fun _ ↦ (1 : 𝕜)) =
@@ -99,9 +106,11 @@ private noncomputable def cauchyPrefix {𝕜 : Type*} [NontriviallyNormedField �
     fun k ↦ if k = n + 1 then
       (((n + 1 : ℕ) : 𝕜)⁻¹) • ∑ c : Composition n, p c.length (fun i ↦ prev (c.blocksFun i))
     else prev k
+
 private noncomputable def cauchyCoeff {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E) (n : ℕ) : E :=
   cauchyPrefix p n n
+
 private lemma cauchyPrefix_eq_of_le {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E) :
     ∀ {n k : ℕ}, k ≤ n → cauchyPrefix p n k = cauchyCoeff p k
@@ -111,9 +120,11 @@ private lemma cauchyPrefix_eq_of_le {𝕜 : Type*} [NontriviallyNormedField 𝕜
     · subst hkn; rfl
     · simp only [cauchyPrefix, hkn, ↓reduceIte]
       exact cauchyPrefix_eq_of_le p (Nat.le_of_lt_succ (lt_of_le_of_ne hk hkn))
+
 private lemma cauchyCoeff_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E) :
     cauchyCoeff p 0 = 0 := rfl
+
 private lemma cauchyCoeff_succ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E) (n : ℕ) :
     cauchyCoeff p (n + 1) = (((n + 1 : ℕ) : 𝕜)⁻¹) •
@@ -121,6 +132,7 @@ private lemma cauchyCoeff_succ {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E 
   change cauchyPrefix p (n + 1) (n + 1) = _; simp only [cauchyPrefix, ↓reduceIte]
   exact congrArg _ (Finset.sum_congr rfl fun c _ ↦
     congrArg (p c.length) (funext fun i ↦ cauchyPrefix_eq_of_le p (c.blocksFun_le i)))
+
 private lemma nat_smul_cauchyCoeff_succ {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CharZero 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] (p : FormalMultilinearSeries 𝕜 E E)
     (n : ℕ) : (n + 1) • cauchyCoeff p (n + 1) =
@@ -130,9 +142,11 @@ private lemma nat_smul_cauchyCoeff_succ {𝕜 : Type*} [NontriviallyNormedField 
 
 private noncomputable def majorantSeries (M r : ℝ) : FormalMultilinearSeries ℝ ℝ ℝ :=
   FormalMultilinearSeries.ofScalars ℝ (fun k ↦ M / r ^ k)
+
 private lemma majorantSeries_apply (M r : ℝ) (k : ℕ) (v : Fin k → ℝ) :
     majorantSeries M r k v = (M / r ^ k) * ∏ i, v i := by
   simp [majorantSeries, FormalMultilinearSeries.ofScalars, List.prod_ofFn]
+
 private lemma majorantSeries_hasFPowerSeriesOnBall {M r : ℝ} (hr : 0 < r) :
     HasFPowerSeriesOnBall (fun y : ℝ ↦ M / (1 - y / r)) (majorantSeries M r) 0 ‖r‖ₑ := by
   have h2 := (Real.one_div_sub_hasFPowerSeriesOnBall_zero hr.ne').const_smul (c := M * r)
@@ -149,13 +163,16 @@ private lemma majorantSeries_hasFPowerSeriesOnBall {M r : ℝ} (hr : 0 < r) :
 
 private noncomputable def majorantSol (M r : ℝ) (t : ℝ) : ℝ :=
   r * (1 - (1 - 2 * M * t / r) ^ ((1 : ℝ) / 2))
+
 private lemma majorantSol_zero (M r : ℝ) : majorantSol M r 0 = 0 := by simp [majorantSol]
+
 private lemma majorantSol_lt_of_lt {M r t : ℝ} (hM : 0 < M) (hr : 0 < r)
     (ht : t < r / (2 * M)) : majorantSol M r t < r := by
   have hmul : 2 * M * t < r := (lt_div_iff₀' (by positivity : 0 < 2 * M)).mp ht
   have hinner : 0 < 1 - 2 * M * t / r := by linarith [(div_lt_one hr).mpr hmul]
   have hrpow : 0 < (1 - 2 * M * t / r) ^ ((1 : ℝ) / 2) := Real.rpow_pos_of_pos hinner _
   dsimp [majorantSol]; nlinarith
+
 private lemma majorantSol_hasDerivAt {M r t : ℝ} (hr : 0 < r) (ht : 0 < 1 - 2 * M * t / r) :
     HasDerivAt (majorantSol M r) (M / (1 - majorantSol M r t / r)) t := by
   have hinner : HasDerivAt (fun s : ℝ ↦ 1 - 2 * M * s / r) (-(2 * M / r)) t := by
@@ -253,6 +270,7 @@ private lemma hasFPowerSeriesOnBall_majorantSol_eq_vecSeries {M r : ℝ} (hM : 0
   have hq_vec : q = vecSeries ℝ (cauchyCoeff (majorantSeries M r)) := by
     ext n; rw [← ContinuousMultilinearMap.mkPiRing_apply_one_eq_self (q n), hq_eq n]; rfl
   rwa [hq_vec] at hq_ball
+
 private lemma cauchyCoeff_majorant_nonneg {M r : ℝ} (hM : 0 ≤ M) (hr : 0 < r) :
     ∀ n, 0 ≤ cauchyCoeff (majorantSeries M r) n := fun n ↦ by
   induction n using Nat.strong_induction_on with
@@ -264,6 +282,7 @@ private lemma cauchyCoeff_majorant_nonneg {M r : ℝ} (hM : 0 ≤ M) (hr : 0 < r
       rw [majorantSeries_apply]
       exact mul_nonneg (div_nonneg hM (pow_nonneg hr.le _)) (Finset.prod_nonneg fun i _ ↦
         ih (c.blocksFun i) (Nat.lt_succ_of_le (c.blocksFun_le i)))
+
 private lemma norm_cauchyCoeff_le_majorant {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {p : FormalMultilinearSeries ℂ E E} {M r : ℝ} (hM : 0 ≤ M) (hr : 0 < r)
     (hp : ∀ k, ‖p k‖ * r ^ k ≤ M) : ∀ n, ‖cauchyCoeff p n‖ ≤ cauchyCoeff (majorantSeries M r) n :=
@@ -550,8 +569,10 @@ variable (c : E) (L : E →L[ℂ] E) (Q : E →L[ℂ] E →L[ℂ] E)
 
 /-- Continuous quadratic polynomial vector field `P(x) = c + L x + Q x x` on `E`. -/
 def quadField (x : E) : E := c + L x + Q x x
+
 /-- Definitional unfolding of `quadField`. -/
 theorem quadField_def : quadField c L Q = fun x ↦ c + L x + Q x x := rfl
+
 @[simp, grind =] theorem quadField_apply (x : E) : quadField c L Q x = c + L x + Q x x := rfl
 
 /-- Explicit degree-2 formal multilinear series of `quadField c L Q` at `w₀ : E`. -/
@@ -561,6 +582,7 @@ noncomputable def quadFieldSeries (w₀ : E) : FormalMultilinearSeries ℂ E E
   | 2 => (continuousMultilinearCurryLeftEquiv ℂ (fun _ : Fin 2 ↦ E) E).symm
       (((continuousMultilinearCurryFin1 ℂ E E).symm.toLinearIsometry.toContinuousLinearMap).comp Q)
   | _ + 3 => 0
+
 /-- Definitional unfolding of `quadFieldSeries`. -/
 theorem quadFieldSeries_def (w₀ : E) (k : ℕ) :
     quadFieldSeries c L Q w₀ k = match k with
@@ -570,13 +592,17 @@ theorem quadFieldSeries_def (w₀ : E) (k : ℕ) :
           (((continuousMultilinearCurryFin1 ℂ E E).symm.toLinearIsometry.toContinuousLinearMap).comp
             Q)
       | _ + 3 => 0 := rfl
+
 @[simp, grind =] theorem quadFieldSeries_zero (w₀ : E) :
     quadFieldSeries c L Q w₀ 0 = ContinuousMultilinearMap.uncurry0 ℂ E (quadField c L Q w₀) := rfl
+
 @[simp, grind =] theorem quadFieldSeries_one (w₀ : E) :
     quadFieldSeries c L Q w₀ 1 =
       (continuousMultilinearCurryFin1 ℂ E E).symm (L + Q w₀ + Q.flip w₀) := rfl
+
 @[simp, grind =] theorem quadFieldSeries_two_apply (w₀ : E) (v : Fin 2 → E) :
     quadFieldSeries c L Q w₀ 2 v = Q (v 0) (v 1) := rfl
+
 @[simp, grind =] theorem quadFieldSeries_add_three (w₀ : E) (n : ℕ) :
     quadFieldSeries c L Q w₀ (n + 3) = 0 := rfl
 
@@ -597,15 +623,18 @@ theorem hasFPowerSeriesOnBall_quadField (w₀ : E) :
 /-- `quadField c L Q` is complex-analytic at every `w₀ : E`. -/
 theorem analyticAt_quadField (w₀ : E) : AnalyticAt ℂ (quadField c L Q) w₀ :=
   (hasFPowerSeriesOnBall_quadField c L Q w₀).analyticAt
+
 /-- `quadField c L Q` is complex-analytic on every `s : Set E`. -/
 theorem analyticOnNhd_quadField (s : Set E) : AnalyticOnNhd ℂ (quadField c L Q) s :=
   fun w _ ↦ analyticAt_quadField c L Q w
 
 /-- Uniform Cauchy majorant bound `‖c‖ + (B + 1) * ‖L‖ + (B + 1) ^ 2 * ‖Q‖ + 1` on `‖w₀‖ ≤ B`. -/
 noncomputable def quadMajorantBound (B : ℝ) : ℝ := ‖c‖ + (B + 1) * ‖L‖ + (B + 1) ^ 2 * ‖Q‖ + 1
+
 /-- Definitional unfolding of `quadMajorantBound`. -/
 theorem quadMajorantBound_def (B : ℝ) :
     quadMajorantBound c L Q B = ‖c‖ + (B + 1) * ‖L‖ + (B + 1) ^ 2 * ‖Q‖ + 1 := rfl
+
 /-- `quadMajorantBound c L Q B` is strictly positive whenever `0 ≤ B`. -/
 theorem quadMajorantBound_pos {B : ℝ} (hB : 0 ≤ B) : 0 < quadMajorantBound c L Q B := by
   rw [quadMajorantBound_def]; positivity
@@ -657,9 +686,11 @@ theorem norm_quadFieldSeries_le_quadMajorantBound {w₀ : E} {B : ℝ} (hB : 0 �
 
 /-- Uniform local holomorphic existence radius on `‖w₀‖ ≤ B`. -/
 noncomputable def quadStepRadius (B : ℝ) : ℝ := cauchyMajorantRadius (quadMajorantBound c L Q B) 1
+
 /-- Definitional unfolding of `quadStepRadius`. -/
 theorem quadStepRadius_def (B : ℝ) :
     quadStepRadius c L Q B = cauchyMajorantRadius (quadMajorantBound c L Q B) 1 := rfl
+
 /-- `quadStepRadius c L Q B` is strictly positive whenever `0 ≤ B`. -/
 theorem quadStepRadius_pos {B : ℝ} (hB : 0 ≤ B) : 0 < quadStepRadius c L Q B :=
   cauchyMajorantRadius_pos (quadMajorantBound_pos c L Q hB).le zero_lt_one

@@ -841,17 +841,25 @@ private lemma isUnit_leftCirculant_circulantCoeffMod_congr {K : Type*} [Field K]
   rfl
 
 private lemma zmod7_card_sub_one : Fintype.card (ZMod 7) - 1 = 6 := by decide
+
 private lemma zmod7_three_ne_zero : (3 : ZMod 7) ≠ 0 := by decide
+
 private lemma zmod7_f1_cnt :
     (Finset.univ.filter fun x : ZMod 7 ↦ x ≠ 0 ∧ x ^ 3 - 1 = 0).card = 3 := by decide
+
 private lemma zmod7_f2_ne : ∀ x : ZMod 7, x ^ 2 + 1 ≠ 0 := by decide
+
 private lemma zmod7_f3_cnt :
     (Finset.univ.filter fun x : ZMod 7 ↦ x ≠ 0 ∧ x ^ 2 - 1 = 0).card = 2 := by decide
+
 private lemma zmod7_f4_cnt :
     (Finset.univ.filter fun x : ZMod 7 ↦ x ≠ 0 ∧ x ^ 7 - 1 = 0).card = 1 := by decide
+
 private lemma zmod7_f5_ne : ∀ x : ZMod 7, x ^ 2 - x + (3 : ZMod 7) ≠ 0 := by decide
+
 private lemma zmod7_f0_all_cnt :
     (Finset.univ.filter fun x : ZMod 7 ↦ x ^ 2 - x = 0).card = 2 := by decide
+
 private lemma zmod7_f0_nz_cnt :
     (Finset.univ.filter fun x : ZMod 7 ↦ x ≠ 0 ∧ x ^ 2 - x = 0).card = 1 := by decide
 

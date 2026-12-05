@@ -55,11 +55,8 @@ product spaces and finite coordinate duals, alongside negative witnesses on indi
   finite-dimensional range.
 * `Optimization.exists_sparse_minimizer_of_convex_coercive`: specialization to convex coercive
   data functions `G : H → ℝ` with bound `p ≤ Module.finrank ℝ H`.
-* `Optimization.exists_sparse_minimizer_weakDual_linearMap`: weak-* Banach–Alaoglu
-  specialization on `StrongDual ℝ K` for lower semicontinuous bounded-below `G` and
-  finite-dimensional `range A`.
-* `Optimization.exists_sparse_minimizer_weakDual`: convex coercive weak-* specialization on
-  `StrongDual ℝ K`.
+* `Optimization.exists_sparse_minimizer_weakDual`: weak-* Banach–Alaoglu specialization on
+  `StrongDual ℝ K` for convex coercive data `G : H → ℝ`.
 * `Optimization.exists_nontrivial_sparse_minimizer_innerProduct`,
   `Optimization.exists_nontrivial_sparse_minimizer_pi`,
   `Optimization.exists_nontrivial_sparse_minimizer_witness`,

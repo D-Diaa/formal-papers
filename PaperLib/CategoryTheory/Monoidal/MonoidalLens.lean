@@ -400,8 +400,11 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (MonoidalLens C) wh
   rightUnitor c := ofPairIso (ρ_ c.outp) (ρ_ c.inpt)
 
 @[simp] theorem tensorObj_inpt (c d : MonoidalLens C) : (c ⊗ d).inpt = c.inpt ⊗ d.inpt := rfl
+
 @[simp] theorem tensorObj_outp (c d : MonoidalLens C) : (c ⊗ d).outp = c.outp ⊗ d.outp := rfl
+
 @[simp] theorem tensorUnit_inpt : (𝟙_ (MonoidalLens C)).inpt = 𝟙_ C := rfl
+
 @[simp] theorem tensorUnit_outp : (𝟙_ (MonoidalLens C)).outp = 𝟙_ (Comon C) := rfl
 
 @[simp] theorem tensorHom_outpHom {c₁ d₁ c₂ d₂ : MonoidalLens C} (f : c₁ ⟶ d₁) (g : c₂ ⟶ d₂) :
@@ -1332,6 +1335,7 @@ theorem ofId_def (X : C) [MonObj X] :
         alg_mul := by change 𝟙 (X ⊗ X) ≫ μ[X] ≫ 𝟙 X = (𝟙 X ⊗ₘ 𝟙 X) ≫ μ[X]; simp } := rfl
 
 @[simp] theorem ofId_carrier (X : C) [MonObj X] : (ofId X).carrier = X := rfl
+
 @[simp] theorem ofId_alg (X : C) [MonObj X] : (ofId X).alg = 𝟙 X := rfl
 
 end TMonoid

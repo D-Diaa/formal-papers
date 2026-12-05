@@ -417,6 +417,7 @@ theorem tail {k m : ℕ} {f : List.Vector ℕ m → ℕ} (hf : GrzegorczykRec k 
 /-- Vector-valued functions whose coordinate projections all belong to `GrzegorczykRec k`. -/
 def Vec (k : ℕ) {n m : ℕ} (f : List.Vector ℕ n → List.Vector ℕ m) : Prop :=
   ∀ i, GrzegorczykRec k fun v ↦ (f v).get i
+
 /-- Definitional unfolding of `Nat.GrzegorczykRec.Vec`. -/
 theorem vec_def (k : ℕ) {n m : ℕ} (f : List.Vector ℕ n → List.Vector ℕ m) :
     Vec k f = ∀ i, GrzegorczykRec k fun v ↦ (f v).get i := (rfl)
@@ -502,7 +503,9 @@ theorem GrzegorczykRec₂.of_boundedPrec_step {k : ℕ} {h : ℕ → ℕ → ℕ
 namespace GrzegorczykRec
 
 private lemma id₁ {k : ℕ} : GrzegorczykRec₁ k id := head
+
 private lemma fst₂ {k : ℕ} : GrzegorczykRec₂ k fun x _ ↦ x := head
+
 private lemma snd₂ {k : ℕ} : GrzegorczykRec₂ k fun _ y ↦ y := tail head
 
 /-- Bounded primitive recursion along an arbitrary `GrzegorczykRec k` recursion counter `c v`. -/

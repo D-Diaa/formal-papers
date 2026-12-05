@@ -45,12 +45,15 @@ namespace Automorphic.UnramifiedToric
 \alpha^{m-2j}$. -/
 def satakeCharPoly (α : ℂ) (m : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (m + 1), α ^ ((m : ℤ) - 2 * (j : ℤ))
+
 /-- At degree $0$, the Satake character polynomial equals $1$. -/
 @[simp] theorem satakeCharPoly_zero (α : ℂ) : satakeCharPoly α 0 = 1 := by simp [satakeCharPoly]
+
 /-- At degree $1$, the Satake character polynomial equals $\alpha + \alpha^{-1}$. -/
 theorem satakeCharPoly_one (α : ℂ) : satakeCharPoly α 1 = α + α⁻¹ := by
   rw [satakeCharPoly, Finset.sum_range_succ, Finset.sum_range_one]
   norm_num
+
 /-- Weyl inversion invariance $U_m(\alpha^{-1}) = U_m(\alpha)$ of the Satake character sum. -/
 theorem satakeCharPoly_inv (α : ℂ) (m : ℕ) : satakeCharPoly α⁻¹ m = satakeCharPoly α m := by
   unfold satakeCharPoly
@@ -59,6 +62,7 @@ theorem satakeCharPoly_inv (α : ℂ) (m : ℕ) : satakeCharPoly α⁻¹ m = sat
   have hle : j ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rw [show (m : ℤ) - 2 * ((m + 1 - 1 - j : ℕ) : ℤ) = -((m : ℤ) - 2 * (j : ℤ)) by omega,
     zpow_neg, inv_zpow]
+
 private lemma satakeCharPoly_succ {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
     satakeCharPoly α (m + 1) = α * satakeCharPoly α m + (α⁻¹) ^ (m + 1) := by
   unfold satakeCharPoly
@@ -69,6 +73,7 @@ private lemma satakeCharPoly_succ {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
       zpow_add₀ hα, zpow_one]
   · rw [show ((m + 1 : ℕ) : ℤ) - 2 * ((m + 1 : ℕ) : ℤ) = -((m + 1 : ℕ) : ℤ) by omega,
       zpow_neg, zpow_natCast, inv_pow]
+
 /-- Weyl character denominator identity $(\alpha - \alpha^{-1}) U_m(\alpha) = \alpha^{m+1} -
 \alpha^{-(m+1)}$. -/
 theorem satakeCharPoly_weyl_denom {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
@@ -76,6 +81,7 @@ theorem satakeCharPoly_weyl_denom {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
   have h1 := satakeCharPoly_succ (inv_ne_zero hα) m
   rw [satakeCharPoly_inv, satakeCharPoly_inv, inv_inv] at h1
   linear_combination h1 - satakeCharPoly_succ hα m
+
 /-- Two-step Chebyshev recurrence $U_{m+2}(\alpha) + U_m(\alpha) = (\alpha + \alpha^{-1})
 U_{m+1}(\alpha)$. -/
 theorem satakeCharPoly_add_two {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
@@ -83,6 +89,7 @@ theorem satakeCharPoly_add_two {α : ℂ} (hα : α ≠ 0) (m : ℕ) :
   have hpow : (α⁻¹) ^ (m + 2) = α⁻¹ * (α⁻¹) ^ (m + 1) := pow_succ' _ _
   linear_combination satakeCharPoly_succ hα (m + 1) + hpow -
     α⁻¹ * satakeCharPoly_succ hα m - satakeCharPoly α m * inv_mul_cancel₀ hα
+
 /-- Macdonald spherical matrix coefficient $\Phi_{s, \alpha}(n)$ on $n \in \mathbb{Z}$ in
 singularity-free Laurent-polynomial form. -/
 def macdonaldSpherical (s α : ℂ) (n : ℤ) : ℂ :=
@@ -92,9 +99,11 @@ def macdonaldSpherical (s α : ℂ) (n : ℤ) : ℂ :=
     ((s ^ m)⁻¹ / (1 + (s ^ 2)⁻¹)) *
       ((∑ j ∈ Finset.range (m + 1), α ^ ((m : ℤ) - 2 * (j : ℤ))) -
         (s ^ 2)⁻¹ * (∑ j ∈ Finset.range (m - 1), α ^ ((m : ℤ) - 2 - 2 * (j : ℤ))))
+
 /-- Normalization $\Phi_{s, \alpha}(0) = 1$ at the identity Cartan coset. -/
 @[simp] theorem macdonaldSpherical_zero (s α : ℂ) : macdonaldSpherical s α 0 = 1 := by
   simp [macdonaldSpherical]
+
 /-- Explicit Laurent-sum expression for `macdonaldSpherical` at nonzero Cartan depth $n \ne 0$. -/
 theorem macdonaldSpherical_of_ne_zero (s α : ℂ) {n : ℤ} (hn : n ≠ 0) : macdonaldSpherical s α n =
       ((s ^ n.natAbs)⁻¹ / (1 + (s ^ 2)⁻¹)) *
@@ -103,6 +112,7 @@ theorem macdonaldSpherical_of_ne_zero (s α : ℂ) {n : ℤ} (hn : n ≠ 0) : ma
   have hm : n.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hn
   unfold macdonaldSpherical
   simp only [hm, ↓reduceIte]
+
 /-- Expression for `macdonaldSpherical s α (m + 1)` in terms of `satakeCharPoly`. -/
 theorem macdonaldSpherical_natCast_succ (s α : ℂ) (m : ℕ) :
     macdonaldSpherical s α ((m + 1 : ℕ) : ℤ) = ((s ^ (m + 1))⁻¹ / (1 + (s ^ 2)⁻¹)) *
@@ -119,15 +129,18 @@ theorem macdonaldSpherical_natCast_succ (s α : ℂ) (m : ℕ) :
     refine Finset.sum_congr rfl (fun j _ ↦ ?_)
     congr 1
     omega
+
 /-- Cartan inversion symmetry $\Phi_{s, \alpha}(-n) = \Phi_{s, \alpha}(n)$. -/
 theorem macdonaldSpherical_neg (s α : ℂ) (n : ℤ) :
     macdonaldSpherical s α (-n) = macdonaldSpherical s α n := by
   unfold macdonaldSpherical
   rw [Int.natAbs_neg]
+
 private lemma macdonaldSpherical_natAbs (s α : ℂ) (n : ℤ) :
     macdonaldSpherical s α (n.natAbs : ℤ) = macdonaldSpherical s α n := by
   unfold macdonaldSpherical
   rw [Int.natAbs_natCast]
+
 /-- Satake Weyl symmetry $\Phi_{s, \alpha^{-1}}(n) = \Phi_{s, \alpha}(n)$. -/
 theorem macdonaldSpherical_inv (s α : ℂ) (n : ℤ) :
     macdonaldSpherical s α⁻¹ n = macdonaldSpherical s α n := by
@@ -139,14 +152,17 @@ theorem macdonaldSpherical_inv (s α : ℂ) (n : ℤ) :
     cases m with
     | zero => simp
     | succ r => simp [satakeCharPoly_inv]
+
 private lemma one_add_inv_sq_ne_zero {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) :
     1 + (s ^ 2)⁻¹ ≠ 0 := fun h ↦ hs2 (by
   have hmul : s ^ 2 * (1 + (s ^ 2)⁻¹) = 0 := by rw [h, mul_zero]
   rwa [mul_add, mul_one, mul_inv_cancel₀ (pow_ne_zero 2 hs)] at hmul)
+
 private lemma self_add_inv_ne_zero {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) :
     s + s⁻¹ ≠ 0 := fun h ↦ hs2 (by
   have hmul : s * (s + s⁻¹) = 0 := by rw [h, mul_zero]
   rwa [mul_add, mul_inv_cancel₀ hs, ← sq] at hmul)
+
 /-- Depth-$1$ evaluation $\Phi_{s, \alpha}(1) = (\alpha + \alpha^{-1}) / (s + s^{-1})$. -/
 theorem macdonaldSpherical_one {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) (α : ℂ) :
     macdonaldSpherical s α 1 = (α + α⁻¹) / (s + s⁻¹) := by
@@ -157,6 +173,7 @@ theorem macdonaldSpherical_one {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) 
   have hden2 : s + s⁻¹ ≠ 0 := self_add_inv_ne_zero hs hs2
   simp only [inv_eq_one_div] at hden1 hden2 ⊢
   field_simp [hs, hden1, hden2]
+
 /-- Cleared-denominator depth-$1$ identity $(s^2 + 1) \Phi_{s, \alpha}(1) = s (\alpha +
 \alpha^{-1})$. -/
 theorem mul_macdonaldSpherical_one {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) (α : ℂ) :
@@ -165,6 +182,7 @@ theorem mul_macdonaldSpherical_one {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠
   have hden : s + s⁻¹ ≠ 0 := self_add_inv_ne_zero hs hs2
   simp only [inv_eq_one_div] at hden ⊢
   field_simp [hs, hden]
+
 /-- Depth-$2$ evaluation $\Phi_{s, \alpha}(2) = ((\alpha + \alpha^{-1})^2 - (1 + s^{-2})) / (s^2 +
 1)$. -/
 theorem macdonaldSpherical_two {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) (hα : α ≠ 0) :
@@ -230,6 +248,7 @@ theorem macdonaldSpherical_hecke_succ {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 +
       simp only [inv_eq_one_div] at hden ⊢
       field_simp [hs, hden, pow_ne_zero (r + 2) hs]
       ring
+
 /-- Exact Hecke eigenrelation for `macdonaldSpherical` for all $m \ge 1$. -/
 theorem macdonaldSpherical_hecke_recurrence {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
     (hα : α ≠ 0) (m : ℕ) (hm : 1 ≤ m) : s * (α + α⁻¹) * macdonaldSpherical s α (m : ℤ) =
@@ -239,6 +258,7 @@ theorem macdonaldSpherical_hecke_recurrence {s α : ℂ} (hs : s ≠ 0) (hs2 : s
     show ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 by omega,
     show (k : ℤ) + 1 + 1 = (k : ℤ) + 2 by ring]
   exact macdonaldSpherical_hecke_succ hs hs2 hα k
+
 private lemma macdonaldSpherical_hecke_bilinear_step {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
     (hα : α ≠ 0) (m : ℕ) : macdonaldSpherical s α ((m : ℤ) + 2) -
         ((α + α⁻¹) / s) * macdonaldSpherical s α ((m : ℤ) + 1) +
@@ -254,9 +274,11 @@ private lemma macdonaldSpherical_hecke_bilinear_step {s α : ℂ} (hs : s ≠ 0)
     field_simp [hs]
     ring
   rw [halg, ← macdonaldSpherical_hecke_succ hs hs2 hα m, sub_self]
+
 /-- Casselman--Macdonald $c$-function weight $c(s, \alpha) = (1 - (s^2 \alpha^2)^{-1}) / (1 -
 (\alpha^2)^{-1})$. -/
 def macdonaldWeight (s α : ℂ) : ℂ := (1 - (s ^ 2 * α ^ 2)⁻¹) / (1 - (α ^ 2)⁻¹)
+
 /-- Partition-of-unity identity $c(s, \alpha) + c(s, \alpha^{-1}) = 1 + s^{-2}$ for $\alpha^2 \ne
 1$. -/
 theorem macdonaldWeight_add_inv (s : ℂ) {α : ℂ} (hα : α ≠ 0) (hα2 : α ^ 2 ≠ 1) :
@@ -269,6 +291,7 @@ theorem macdonaldWeight_add_inv (s : ℂ) {α : ℂ} (hα : α ≠ 0) (hα2 : α
   simp only [inv_eq_one_div] at hden1 ⊢
   field_simp [hα_sq, hden1, hden2]
   ring
+
 /-- Casselman--Macdonald $c$-function decomposition of `macdonaldSpherical` for $m \in \mathbb{N}$
 when $\alpha^2 \ne 1$. -/
 theorem macdonaldSpherical_eq_macdonaldWeight_sum {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
@@ -324,12 +347,14 @@ theorem macdonaldSpherical_eq_macdonaldWeight_sum {s α : ℂ} (hs : s ≠ 0) (h
               field_simp [hs, hα, hα_sq, hden_s, hden1, hden2, pow_ne_zero (r + 1) hα,
                 pow_ne_zero (r + 2) hs]
               ring
+
 /-- Casselman--Macdonald $c$-function decomposition for arbitrary $n \in \mathbb{Z}$ via $|n|$. -/
 theorem macdonaldSpherical_int_eq_macdonaldWeight_sum {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
     (hα : α ≠ 0) (hα2 : α ^ 2 ≠ 1) (n : ℤ) : macdonaldSpherical s α n = (1 + (s ^ 2)⁻¹)⁻¹ *
         (macdonaldWeight s α * (α / s) ^ n.natAbs +
           macdonaldWeight s α⁻¹ * (1 / (α * s)) ^ n.natAbs) := by
   rw [← macdonaldSpherical_natAbs, macdonaldSpherical_eq_macdonaldWeight_sum hs hs2 hα hα2]
+
 /-- Polynomial-times-geometric evaluation of `macdonaldSpherical` on the Weyl wall $\alpha = 1$. -/
 theorem macdonaldSpherical_one_satake (s : ℂ) (m : ℕ) (hm : 1 ≤ m) :
     macdonaldSpherical s 1 (m : ℤ) =
@@ -351,25 +376,33 @@ inductive QuadSplitType where
   | ramified
   | split
   deriving DecidableEq, Repr
+
 /-- Value $\eta_v(\varpi_v) \in \{-1, 0, 1\}$ of the local quadratic character $\eta_{E_v/F_v}$. -/
 def QuadSplitType.etaVal : QuadSplitType → ℂ
   | .inert => -1
   | .ramified => 0
   | .split => 1
+
 /-- At an inert place, $\eta_v(\varpi_v) = -1$. -/
 @[simp] theorem QuadSplitType.etaVal_inert : QuadSplitType.inert.etaVal = -1 := rfl
+
 /-- At a ramified place, $\eta_v(\varpi_v) = 0$. -/
 @[simp] theorem QuadSplitType.etaVal_ramified : QuadSplitType.ramified.etaVal = 0 := rfl
+
 /-- At a split place, $\eta_v(\varpi_v) = 1$. -/
 @[simp] theorem QuadSplitType.etaVal_split : QuadSplitType.split.etaVal = 1 := rfl
+
 private lemma inv_pow_four_eq_sq (s : ℂ) : (s ^ 4)⁻¹ = ((s ^ 2)⁻¹) ^ 2 := by
   rw [show s ^ 4 = (s ^ 2) ^ 2 by ring, inv_pow]
+
 /-- Inverse local Dedekind zeta factor $\zeta_v(2)^{-1} = 1 - q_v^{-2} = 1 - s^{-4}$. -/
 def localZeta2Inv (s : ℂ) : ℂ := 1 - (s ^ 4)⁻¹
+
 /-- Factorization $1 - s^{-4} = (1 - s^{-2})(1 + s^{-2})$. -/
 theorem localZeta2Inv_factor (s : ℂ) : localZeta2Inv s = (1 - (s ^ 2)⁻¹) * (1 + (s ^ 2)⁻¹) := by
   rw [localZeta2Inv, inv_pow_four_eq_sq]
   ring
+
 private lemma sq_add_one_ne_zero_of_localZeta2Inv_ne_zero {s : ℂ} (hs : s ≠ 0)
     (hζ : localZeta2Inv s ≠ 0) : s ^ 2 + 1 ≠ 0 := fun h ↦ hζ (by
   rw [localZeta2Inv_factor]
@@ -378,26 +411,33 @@ private lemma sq_add_one_ne_zero_of_localZeta2Inv_ne_zero {s : ℂ} (hs : s ≠ 
     rw [mul_zero, mul_add, mul_one, mul_inv_cancel₀ hs_sq]
     exact h)
   rw [hinv, mul_zero])
+
 /-- Inverse quadratic $L$-factor $L_v(1, \eta_v)^{-1} = 1 - \eta_v(\varpi_v) s^{-2}$. -/
 def localQuadLInv (σ : QuadSplitType) (s : ℂ) : ℂ := 1 - σ.etaVal * (s ^ 2)⁻¹
+
 /-- Inert inverse quadratic $L$-factor $1 + s^{-2}$. -/
 @[simp] theorem localQuadLInv_inert (s : ℂ) : localQuadLInv .inert s = 1 + (s ^ 2)⁻¹ := by
   simp [localQuadLInv]
+
 /-- Ramified inverse quadratic $L$-factor $1$. -/
 @[simp] theorem localQuadLInv_ramified (s : ℂ) : localQuadLInv .ramified s = 1 := by
   simp [localQuadLInv]
+
 /-- Split inverse quadratic $L$-factor $1 - s^{-2}$. -/
 @[simp] theorem localQuadLInv_split (s : ℂ) : localQuadLInv .split s = 1 - (s ^ 2)⁻¹ := by
   simp [localQuadLInv]
+
 /-- Inverse adjoint $L$-factor $L_v(1, \pi_v, \mathrm{Ad})^{-1} = (1 - s^{-2})(1 - \alpha^2
 s^{-2})(1 - \alpha^{-2} s^{-2})$. -/
 def localAdjointLInv (s α : ℂ) : ℂ :=
   (1 - (s ^ 2)⁻¹) * (1 - α ^ 2 * (s ^ 2)⁻¹) * (1 - (α ^ 2)⁻¹ * (s ^ 2)⁻¹)
+
 /-- Weyl invariance of the inverse adjoint $L$-factor under $\alpha \mapsto \alpha^{-1}$. -/
 theorem localAdjointLInv_inv (s α : ℂ) : localAdjointLInv s α⁻¹ = localAdjointLInv s α := by
   unfold localAdjointLInv
   rw [inv_pow, inv_inv]
   ring
+
 /-- Inverse Rankin--Selberg / base-change central $L$-factor $L_v(1/2, \pi_{E_v} \otimes
 \chi_v)^{-1}$. -/
 def localBaseChangeLInv (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
@@ -407,19 +447,24 @@ def localBaseChangeLInv (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
   | .split =>
       (1 - c * α * s⁻¹) * (1 - c⁻¹ * α * s⁻¹) *
         (1 - c * α⁻¹ * s⁻¹) * (1 - c⁻¹ * α⁻¹ * s⁻¹)
+
 /-- Inert base-change inverse $L$-factor $(1 - \alpha^2 s^{-2})(1 - \alpha^{-2} s^{-2})$. -/
 @[simp] theorem localBaseChangeLInv_inert (s α c : ℂ) : localBaseChangeLInv .inert s α c =
       (1 - α ^ 2 * (s ^ 2)⁻¹) * (1 - (α ^ 2)⁻¹ * (s ^ 2)⁻¹) := rfl
+
 /-- Ramified base-change inverse $L$-factor $(1 - c \alpha s^{-1})(1 - c \alpha^{-1} s^{-1})$. -/
 @[simp] theorem localBaseChangeLInv_ramified (s α c : ℂ) :
     localBaseChangeLInv .ramified s α c = (1 - c * α * s⁻¹) * (1 - c * α⁻¹ * s⁻¹) := rfl
+
 /-- Split four-factor base-change inverse $L$-polynomial. -/
 @[simp] theorem localBaseChangeLInv_split (s α c : ℂ) : localBaseChangeLInv .split s α c =
       (1 - c * α * s⁻¹) * (1 - c⁻¹ * α * s⁻¹) * (1 - c * α⁻¹ * s⁻¹) * (1 - c⁻¹ * α⁻¹ * s⁻¹) := rfl
+
 /-- Unramified local Waldspurger--Ichino--Ikeda Euler factor ratio. -/
 def waldspurgerLocalRatio (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
   (localQuadLInv σ s * localAdjointLInv s α) /
     (localZeta2Inv s * localBaseChangeLInv σ s α c)
+
 /-- Weyl invariance of `waldspurgerLocalRatio` under $\alpha \mapsto \alpha^{-1}$. -/
 theorem waldspurgerLocalRatio_inv_satake (σ : QuadSplitType) (s α c : ℂ) :
     waldspurgerLocalRatio σ s α⁻¹ c = waldspurgerLocalRatio σ s α c := by
@@ -436,6 +481,7 @@ theorem waldspurgerLocalRatio_inv_satake (σ : QuadSplitType) (s α c : ℂ) :
   | split =>
     simp only [localBaseChangeLInv_split, inv_inv]
     ring
+
 /-- Character inversion invariance of the split `waldspurgerLocalRatio` under $c \mapsto c^{-1}$. -/
 theorem waldspurgerLocalRatio_split_inv_char (s α c : ℂ) :
     waldspurgerLocalRatio .split s α c⁻¹ = waldspurgerLocalRatio .split s α c := by
@@ -443,11 +489,14 @@ theorem waldspurgerLocalRatio_split_inv_char (s α c : ℂ) :
   congr 2
   simp only [localBaseChangeLInv_split, inv_inv]
   ring
+
 /-- Raw two-coset toric orbital sum $\Phi_{s, \alpha}(0) + c \Phi_{s, \alpha}(1)$ at a ramified
 place. -/
 def ramifiedToricSum (s α c : ℂ) : ℂ := macdonaldSpherical s α 0 + c * macdonaldSpherical s α 1
+
 /-- Unilateral generating series $\sum_{m=0}^\infty \Phi_{s, \alpha}(m) z^m$. -/
 def unilateralToricSeries (s α z : ℂ) : ℂ := ∑' m : ℕ, macdonaldSpherical s α (m : ℤ) * z ^ m
+
 /-- Raw unramified local toric matrix-coefficient orbital integral over $E_v^\times / F_v^\times$
 with $\mathrm{vol}(\mathcal{O}_{E_v}^\times / \mathcal{O}_{F_v}^\times) = 1$. -/
 def rawToricOrbitalIntegral (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
@@ -455,16 +504,20 @@ def rawToricOrbitalIntegral (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
   | .inert => macdonaldSpherical s α 0
   | .ramified => ramifiedToricSum s α c
   | .split => ∑' n : ℤ, macdonaldSpherical s α n * c ^ n
+
 /-- At an inert place, the raw orbital integral reduces to $\Phi_{s, \alpha}(0)$. -/
 @[simp] theorem rawToricOrbitalIntegral_inert (s α c : ℂ) :
     rawToricOrbitalIntegral .inert s α c = macdonaldSpherical s α 0 := rfl
+
 /-- At a ramified place, the raw orbital integral equals `ramifiedToricSum s α c`. -/
 @[simp] theorem rawToricOrbitalIntegral_ramified (s α c : ℂ) :
     rawToricOrbitalIntegral .ramified s α c = ramifiedToricSum s α c := rfl
+
 /-- At a split place, the raw orbital integral is $\sum_{n \in \mathbb{Z}} \Phi_{s, \alpha}(n) c^n$.
 -/
 @[simp] theorem rawToricOrbitalIntegral_split (s α c : ℂ) :
     rawToricOrbitalIntegral .split s α c = ∑' n : ℤ, macdonaldSpherical s α n * c ^ n := rfl
+
 /-- Ichino--Ikeda normalized unramified local toric period integral, with zero fudge factors. -/
 def normalizedToricIntegral (σ : QuadSplitType) (s α c : ℂ) : ℂ :=
   rawToricOrbitalIntegral σ s α c / waldspurgerLocalRatio σ s α c
@@ -481,20 +534,24 @@ theorem waldspurgerLocalRatio_inert {s α : ℂ} (hζ : localZeta2Inv s ≠ 0)
     exact mul_ne_zero hζ hBC
   rw [div_eq_one_iff_eq hden]
   ring
+
 /-- Inert equality between `rawToricOrbitalIntegral` and `waldspurgerLocalRatio`. -/
 theorem rawToricOrbitalIntegral_inert_eq_waldspurgerLocalRatio {s α : ℂ}
     (hζ : localZeta2Inv s ≠ 0) (hBC : localBaseChangeLInv .inert s α 1 ≠ 0) :
     rawToricOrbitalIntegral .inert s α 1 = waldspurgerLocalRatio .inert s α 1 := by
   rw [rawToricOrbitalIntegral_inert, macdonaldSpherical_zero, waldspurgerLocalRatio_inert hζ hBC]
+
 /-- At an inert place, `normalizedToricIntegral .inert s α 1 = 1`. -/
 theorem normalizedToricIntegral_inert {s α : ℂ} (hζ : localZeta2Inv s ≠ 0)
     (hBC : localBaseChangeLInv .inert s α 1 ≠ 0) : normalizedToricIntegral .inert s α 1 = 1 := by
   rw [normalizedToricIntegral, rawToricOrbitalIntegral_inert_eq_waldspurgerLocalRatio hζ hBC,
     waldspurgerLocalRatio_inert hζ hBC, div_one]
+
 /-- Rational form $1 + c (\alpha + \alpha^{-1}) / (s + s^{-1})$ of `ramifiedToricSum`. -/
 theorem ramifiedToricSum_eq_div {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) (α c : ℂ) :
     ramifiedToricSum s α c = 1 + c * (α + α⁻¹) / (s + s⁻¹) := by
   rw [ramifiedToricSum, macdonaldSpherical_zero, macdonaldSpherical_one hs hs2 α, mul_div_assoc]
+
 /-- **Theorem B (Ramified Two-Coset Toric Identity)**: For $c \in \{1, -1\}$, `ramifiedToricSum s α
 c = waldspurgerLocalRatio .ramified s α c` identically. -/
 theorem ramifiedToricSum_eq_waldspurgerLocalRatio {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
@@ -511,6 +568,7 @@ theorem ramifiedToricSum_eq_waldspurgerLocalRatio {s α c : ℂ} (hs : s ≠ 0) 
     ring
   · field_simp [hs, hα, hden_s]
     ring
+
 /-- At a ramified place with $c \in \{1, -1\}$, `normalizedToricIntegral .ramified s α c = 1`. -/
 theorem normalizedToricIntegral_ramified {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     (hc : c = 1 ∨ c = -1) (hζ : localZeta2Inv s ≠ 0)
@@ -521,6 +579,7 @@ theorem normalizedToricIntegral_ramified {s α c : ℂ} (hs : s ≠ 0) (hα : α
     exact div_ne_zero hAd (mul_ne_zero hζ hBC)
   rw [normalizedToricIntegral, rawToricOrbitalIntegral_ramified,
     ramifiedToricSum_eq_waldspurgerLocalRatio hs hα hc hζ hBC, div_self hw]
+
 private lemma satake_monomial_mul_div_pow {s α z : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     {m j : ℕ} (hj : j ≤ m) : α ^ ((m : ℤ) - 2 * (j : ℤ)) * (z / s) ^ m =
       (α * z / s) ^ (m - j) * (z / (α * s)) ^ j := by
@@ -529,6 +588,7 @@ private lemma satake_monomial_mul_div_pow {s α z : ℂ} (hs : s ≠ 0) (hα : �
     show (z / s) ^ m = (z / s) ^ (m - j) * (z / s) ^ j by rw [← pow_add, Nat.sub_add_cancel hj]]
   simp only [div_pow, mul_pow]
   field_simp [hs, hα, pow_ne_zero j hα, pow_ne_zero (m - j) hs, pow_ne_zero j hs]
+
 private lemma norm_satakeCharPoly_mul_div_pow_le {s α z : ℂ} (hs : s ≠ 0) (hα : α ≠ 0) (m : ℕ) :
     ‖satakeCharPoly α m * (z / s) ^ m‖ ≤ (m + 1 : ℝ) * (max ‖α * z / s‖ ‖z / (α * s)‖) ^ m := by
   set r : ℝ := max ‖α * z / s‖ ‖z / (α * s)‖
@@ -546,6 +606,7 @@ private lemma norm_satakeCharPoly_mul_div_pow_le {s α z : ℂ} (hs : s ≠ 0) (
   · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     push_cast
     ring
+
 private lemma summable_norm_macdonaldSpherical_mul_pow {s α z : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     (h1 : ‖α * z / s‖ < 1) (h2 : ‖z / (α * s)‖ < 1) :
     Summable (fun m : ℕ ↦ ‖macdonaldSpherical s α (m : ℤ) * z ^ m‖) := by
@@ -583,12 +644,14 @@ private lemma summable_norm_macdonaldSpherical_mul_pow {s α z : ℂ} (hs : s �
   refine (mul_le_mul_of_nonneg_left h_diff (norm_nonneg _)).trans_eq ?_
   push_cast
   ring
+
 /-- Summability of $\sum_{m=0}^\infty \Phi_{s, \alpha}(m) z^m$ when $\|\alpha z / s\| < 1$ and $\|z
 / (\alpha s)\| < 1$. -/
 theorem summable_macdonaldSpherical_mul_pow {s α z : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     (h1 : ‖α * z / s‖ < 1) (h2 : ‖z / (α * s)‖ < 1) :
     Summable (fun m : ℕ ↦ macdonaldSpherical s α (m : ℤ) * z ^ m) :=
   (summable_norm_macdonaldSpherical_mul_pow hs hα h1 h2).of_norm
+
 /-- Finite-horizon Hecke telescoping of the unilateral Macdonald partial sum for all $\alpha \ne 0$.
 -/
 theorem unilateralTelescoping_sum_range {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
@@ -627,13 +690,16 @@ theorem unilateralTelescoping_sum_range {s α : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2
         (s ^ 2)⁻¹ * macdonaldSpherical s α (k : ℤ)) * z ^ (k + 2) = 0 := by
       rw [macdonaldSpherical_hecke_bilinear_step hs hs2 hα k, zero_mul]
     linear_combination hstep_z
+
 private lemma one_sub_ne_zero_of_norm_lt_one {w : ℂ} (hw : ‖w‖ < 1) : 1 - w ≠ 0 := by
   intro h
   rw [(sub_eq_zero.mp h).symm, norm_one] at hw
   exact lt_irrefl 1 hw
+
 private lemma norm_sq_lt_one {w : ℂ} (hw : ‖w‖ < 1) : ‖w ^ 2‖ < 1 := by
   rw [norm_pow, sq]
   exact (mul_lt_mul'' hw hw (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one 1)
+
 /-- Closed rational evaluation of `unilateralToricSeries` for all $\alpha \ne 0$ (including $\alpha
 = \pm 1$). -/
 theorem unilateralToricSeries_eq {s α z : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
@@ -662,6 +728,7 @@ theorem unilateralToricSeries_eq {s α z : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 
   have htend_eq : Tendsto (fun N : ℕ ↦ P * (∑ m ∈ Finset.range (N + 2), a m)) atTop (𝓝 R) :=
     htend_rhs.congr (fun N ↦ (unilateralTelescoping_sum_range hs hs2 hα z N).symm)
   rw [eq_div_iff hP, mul_comm, tendsto_nhds_unique htend_shift htend_eq]
+
 private lemma unilateral_pair_summable {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0) (hc0 : c ≠ 0)
     (h1 : ‖α * c / s‖ < 1) (h2 : ‖α / (c * s)‖ < 1)
     (h3 : ‖c / (α * s)‖ < 1) (h4 : ‖1 / (α * c * s)‖ < 1) :
@@ -675,6 +742,7 @@ private lemma unilateral_pair_summable {s α c : ℂ} (hs : s ≠ 0) (hα : α �
     rwa [show c⁻¹ / (α * s) = 1 / (α * c * s) by field_simp [hs, hα, hc0]]
   refine ⟨h2', h4', hpos, (summable_macdonaldSpherical_mul_pow hs hα h2' h4').congr (fun _ ↦ ?_)⟩
   rw [macdonaldSpherical_neg, zpow_neg, zpow_natCast, inv_pow]
+
 /-- Summability of $\sum_{n \in \mathbb{Z}} \Phi_{s, \alpha}(n) c^n$ on the open analytic annulus
 $\|\alpha c / s\| < 1$, $\|\alpha / (c s)\| < 1$, $\|c / (\alpha s)\| < 1$, $\|1 / (\alpha c s)\| <
 1$. -/
@@ -684,6 +752,7 @@ theorem summable_macdonaldSpherical_mul_zpow_of_strip {s α c : ℂ} (hs : s ≠
     Summable (fun n : ℤ ↦ macdonaldSpherical s α n * c ^ n) := by
   obtain ⟨_, _, hpos, hneg⟩ := unilateral_pair_summable hs hα hc0 h1 h2 h3 h4
   exact Summable.of_nat_of_neg hpos hneg
+
 /-- **Theorem C (Split Bilateral Toric Series on the Analytic Annulus)**: On the open convergence
 annulus, $\sum_{n \in \mathbb{Z}} \Phi_{s, \alpha}(n) c^n$ equals `waldspurgerLocalRatio .split s α
 c` for all $\alpha \ne 0$. -/
@@ -797,6 +866,7 @@ theorem tsum_macdonaldSpherical_mul_zpow_of_strip {s α c : ℂ} (hs : s ≠ 0) 
           (1 + u ^ 2 - t * u ^ 3 * c⁻¹) / (1 + u ^ 2) / D2 - 1) *
           ((1 - u ^ 2) * (1 + u ^ 2) * (D1 * D2)) := by
           field_simp [hD1_ne, hD2_ne, hden_u']
+
 private lemma strip_bounds_of_unitary_char {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     (hαs : ‖α / s‖ < 1) (hαsinv : ‖(α * s)⁻¹‖ < 1) (hc : ‖c‖ = 1) :
     c ≠ 0 ∧ ‖α * c / s‖ < 1 ∧ ‖α / (c * s)‖ < 1 ∧ ‖c / (α * s)‖ < 1 ∧ ‖1 / (α * c * s)‖ < 1 := by
@@ -806,6 +876,7 @@ private lemma strip_bounds_of_unitary_char {s α c : ℂ} (hs : s ≠ 0) (hα : 
   · rwa [show α / (c * s) = (α / s) / c by field_simp [hs, hc0], norm_div, hc, div_one]
   · rwa [div_eq_mul_inv, norm_mul, hc, one_mul]
   · rwa [show 1 / (α * c * s) = (α * s)⁻¹ / c by field_simp [hs, hα, hc0], norm_div, hc, div_one]
+
 /-- **Theorem C.1 (Split Unitary Summability)**: For $\|c\| = 1$, $\|\alpha / s\| < 1$, and
 $\|(\alpha s)^{-1}\| < 1$, $\sum_{n \in \mathbb{Z}} \Phi_{s, \alpha}(n) c^n$ is summable. -/
 theorem summable_macdonaldSpherical_mul_zpow {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
@@ -813,6 +884,7 @@ theorem summable_macdonaldSpherical_mul_zpow {s α c : ℂ} (hs : s ≠ 0) (hα 
     Summable (fun n : ℤ ↦ macdonaldSpherical s α n * c ^ n) := by
   obtain ⟨hc0, h1, h2, h3, h4⟩ := strip_bounds_of_unitary_char hs hα hαs hαsinv hc
   exact summable_macdonaldSpherical_mul_zpow_of_strip hs hα hc0 h1 h2 h3 h4
+
 /-- **Theorem C.2 (Split Unitary Bilateral Identity)**: For $\|c\| = 1$, $\|\alpha / s\| < 1$, and
 $\|(\alpha s)^{-1}\| < 1$, $\sum_{n \in \mathbb{Z}} \Phi_{s, \alpha}(n) c^n$ equals
 `waldspurgerLocalRatio .split s α c`. -/
@@ -821,6 +893,7 @@ theorem tsum_macdonaldSpherical_mul_zpow {s α c : ℂ} (hs : s ≠ 0) (hα : α
     (∑' n : ℤ, macdonaldSpherical s α n * c ^ n) = waldspurgerLocalRatio .split s α c := by
   obtain ⟨hc0, h1, h2, h3, h4⟩ := strip_bounds_of_unitary_char hs hα hαs hαsinv hc
   exact tsum_macdonaldSpherical_mul_zpow_of_strip hs hα hc0 h1 h2 h3 h4
+
 private lemma localBaseChangeLInv_ne_zero_of_unitary_strip (σ : QuadSplitType) {s α c : ℂ}
     (hs : s ≠ 0) (hα : α ≠ 0) (hαs : ‖α / s‖ < 1) (hαsinv : ‖(α * s)⁻¹‖ < 1)
     (hc : match σ with | .inert => c = 1 | .ramified => c = 1 ∨ c = -1 | .split => ‖c‖ = 1) :
@@ -864,6 +937,7 @@ private lemma localBaseChangeLInv_ne_zero_of_unitary_strip (σ : QuadSplitType) 
         (mul_ne_zero (one_sub_ne_zero_of_norm_lt_one h1) (one_sub_ne_zero_of_norm_lt_one h2))
         (one_sub_ne_zero_of_norm_lt_one h3))
       (one_sub_ne_zero_of_norm_lt_one h4)
+
 private lemma euler_factors_ne_zero_of_unitary_strip {s α : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
     (hαs : ‖α / s‖ < 1) (hαsinv : ‖(α * s)⁻¹‖ < 1) :
     ‖(s ^ 2)⁻¹‖ < 1 ∧ localZeta2Inv s ≠ 0 ∧ localAdjointLInv s α ≠ 0 := by
@@ -878,6 +952,7 @@ private lemma euler_factors_ne_zero_of_unitary_strip {s α : ℂ} (hs : s ≠ 0)
   refine ⟨hs_inv, hζ, ?_⟩
   rw [localAdjointLInv, mul_assoc]
   exact mul_ne_zero (one_sub_ne_zero_of_norm_lt_one hs_inv) hInert
+
 /-- At a split place on the unitary strip with $\|c\| = 1$, `normalizedToricIntegral .split s α c =
 1`. -/
 theorem normalizedToricIntegral_split {s α c : ℂ} (hs : s ≠ 0) (hα : α ≠ 0)
@@ -892,6 +967,7 @@ theorem normalizedToricIntegral_split {s α c : ℂ} (hs : s ≠ 0) (hα : α �
     div_ne_zero (mul_ne_zero hQ hAd) (mul_ne_zero hζ hBC)
   rw [normalizedToricIntegral, rawToricOrbitalIntegral_split,
     tsum_macdonaldSpherical_mul_zpow hs hα hαs hαsinv hc, div_self hw]
+
 /-- **Unified Unramified Local Waldspurger--Ichino--Ikeda Toric Period Theorem**: Across all three
 splitting types $\sigma$, `normalizedToricIntegral σ s α c = 1` on the unitary strip $\|\alpha / s\|
 < 1$, $\|(\alpha s)^{-1}\| < 1$ with zero ad-hoc fudge factors. -/
@@ -921,6 +997,7 @@ private lemma conj_pair_euler_pos {u : ℂ} (hu : ‖u‖ = 1) {r : ℝ} (hr : |
     by rw [hstar, Complex.mul_conj]⟩
   apply one_sub_ne_zero_of_norm_lt_one
   rwa [norm_mul, hu, one_mul, Complex.norm_real, Real.norm_eq_abs]
+
 private lemma exists_pos_real_waldspurgerLocalRatio_tempered (σ : QuadSplitType) {q : ℝ}
     (hq : 1 < q) {α c : ℂ} (hα : ‖α‖ = 1)
     (hc : match σ with | .inert => c = 1 | .ramified => c = 1 ∨ c = -1 | .split => ‖c‖ = 1) :
@@ -996,6 +1073,7 @@ private lemma exists_pos_real_waldspurgerLocalRatio_tempered (σ : QuadSplitType
     div_pos (mul_pos hqR_pos hAd_pos) (mul_pos hζ_pos hbR_pos), ?_⟩
   rw [waldspurgerLocalRatio, hqR_eq, hAd_eq, hζ_eq, hbR_eq,
     ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_div]
+
 /-- **Tempered Real-Valuedness**: For $q > 1$, $s = \sqrt{q}$, tempered $\|\alpha\| = 1$, and
 unitary character $c$, `waldspurgerLocalRatio` has zero imaginary part. -/
 theorem waldspurgerLocalRatio_tempered_im_eq_zero (σ : QuadSplitType) {q : ℝ} (hq : 1 < q)
@@ -1004,6 +1082,7 @@ theorem waldspurgerLocalRatio_tempered_im_eq_zero (σ : QuadSplitType) {q : ℝ}
     (waldspurgerLocalRatio σ (Real.sqrt q) α c).im = 0 := by
   obtain ⟨x, _, hx⟩ := exists_pos_real_waldspurgerLocalRatio_tempered σ hq hα hc
   rw [hx, Complex.ofReal_im]
+
 /-- **Tempered Ramanujan Positivity**: For $q > 1$, $s = \sqrt{q}$, tempered $\|\alpha\| = 1$, and
 unitary character $c$, `waldspurgerLocalRatio` has strictly positive real part. -/
 theorem waldspurgerLocalRatio_tempered_re_pos (σ : QuadSplitType) {q : ℝ} (hq : 1 < q)
@@ -1013,6 +1092,7 @@ theorem waldspurgerLocalRatio_tempered_re_pos (σ : QuadSplitType) {q : ℝ} (hq
   obtain ⟨x, hx_pos, hx⟩ := exists_pos_real_waldspurgerLocalRatio_tempered σ hq hα hc
   rw [hx, Complex.ofReal_re]
   exact hx_pos
+
 private lemma tempered_unitary_strip_of_gt_one {q : ℝ} (hq : 1 < q) {α : ℂ} (hα : ‖α‖ = 1) :
     (Real.sqrt q : ℂ) ≠ 0 ∧ α ≠ 0 ∧ ‖α / (Real.sqrt q : ℂ)‖ < 1 ∧
       ‖(α * (Real.sqrt q : ℂ))⁻¹‖ < 1 := by
@@ -1028,6 +1108,7 @@ private lemma tempered_unitary_strip_of_gt_one {q : ℝ} (hq : 1 < q) {α : ℂ}
     exact inv_lt_one_of_one_lt₀ hsqrt_gt
   · rw [norm_inv, norm_mul, hα, one_mul, hnorm_s]
     exact inv_lt_one_of_one_lt₀ hsqrt_gt
+
 private lemma exists_pos_real_rawToricOrbitalIntegral_tempered (σ : QuadSplitType) {q : ℝ}
     (hq : 1 < q) {α c : ℂ} (hα : ‖α‖ = 1)
     (hc : match σ with | .inert => c = 1 | .ramified => c = 1 ∨ c = -1 | .split => ‖c‖ = 1) :
@@ -1040,6 +1121,7 @@ private lemma exists_pos_real_rawToricOrbitalIntegral_tempered (σ : QuadSplitTy
     exact Complex.ofReal_ne_zero.mpr (ne_of_gt hx_pos)
   rw [normalizedToricIntegral, div_eq_one_iff_eq hw_ne] at hnorm1
   exact ⟨x, hx_pos, hnorm1.trans hx⟩
+
 /-- For $q > 1$, $s = \sqrt{q}$, tempered $\|\alpha\| = 1$, and unitary character $c$,
 `rawToricOrbitalIntegral` has zero imaginary part. -/
 theorem rawToricOrbitalIntegral_tempered_im_eq_zero (σ : QuadSplitType) {q : ℝ} (hq : 1 < q)
@@ -1048,6 +1130,7 @@ theorem rawToricOrbitalIntegral_tempered_im_eq_zero (σ : QuadSplitType) {q : �
     (rawToricOrbitalIntegral σ (Real.sqrt q) α c).im = 0 := by
   obtain ⟨x, _, hx⟩ := exists_pos_real_rawToricOrbitalIntegral_tempered σ hq hα hc
   rw [hx, Complex.ofReal_im]
+
 /-- For $q > 1$, $s = \sqrt{q}$, tempered $\|\alpha\| = 1$, and unitary character $c$,
 `rawToricOrbitalIntegral` has strictly positive real part across all three splitting types. -/
 theorem rawToricOrbitalIntegral_tempered_re_pos (σ : QuadSplitType) {q : ℝ} (hq : 1 < q)
@@ -1063,6 +1146,7 @@ theorem rawToricOrbitalIntegral_tempered_re_pos (σ : QuadSplitType) {q : ℝ} (
 theorem macdonaldSpherical_two_three_halves_one : macdonaldSpherical 2 (3 / 2) 1 = 13 / 15 := by
   rw [macdonaldSpherical_one (by norm_num) (by norm_num)]
   norm_num
+
 /-- Ramified sanity checks at $(q, s, \alpha) = (4, 2, 3/2)$ for $c = 1$ ($28/15$) and $c = -1$
 ($2/15$). -/
 theorem ramified_two_three_halves : ramifiedToricSum 2 (3 / 2) 1 = 28 / 15 ∧
@@ -1080,6 +1164,7 @@ theorem ramified_two_three_halves : ramifiedToricSum 2 (3 / 2) 1 = 28 / 15 ∧
   · rw [waldspurgerLocalRatio, localQuadLInv_ramified, localAdjointLInv, localZeta2Inv,
       localBaseChangeLInv_ramified]
     norm_num
+
 /-- Complementary-series split `tsum` witnesses at $(q, s, \alpha) = (4, 2, 3/2)$: $42/5$ at $c = 1$
 and $3/70$ at $c = -1$. -/
 theorem tsum_split_two_three_halves :
@@ -1094,6 +1179,7 @@ theorem tsum_split_two_three_halves :
       (by norm_num), waldspurgerLocalRatio, localQuadLInv_split, localAdjointLInv, localZeta2Inv,
       localBaseChangeLInv_split]
     norm_num
+
 /-- Weyl-wall ($\alpha^2 = 1$) split `tsum` witness $\sum_{n \in \mathbb{Z}} \Phi_{2, 1}(n) = 27 /
 5$. -/
 theorem tsum_split_two_one_one : (∑' n : ℤ, macdonaldSpherical 2 1 n * (1 : ℂ) ^ n) = 27 / 5 := by
@@ -1101,6 +1187,7 @@ theorem tsum_split_two_one_one : (∑' n : ℤ, macdonaldSpherical 2 1 n * (1 : 
     norm_one, waldspurgerLocalRatio, localQuadLInv_split, localAdjointLInv, localZeta2Inv,
     localBaseChangeLInv_split]
   norm_num
+
 private lemma sqrt_two_sq_and_pow4 : (Real.sqrt 2 : ℂ) ^ 2 = 2 ∧ (Real.sqrt 2 : ℂ) ^ 4 = 4 := by
   have h2 : (Real.sqrt 2 : ℂ) ^ 2 = 2 := by
     rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
@@ -1108,6 +1195,7 @@ private lemma sqrt_two_sq_and_pow4 : (Real.sqrt 2 : ℂ) ^ 2 = 2 ∧ (Real.sqrt 
   refine ⟨h2, ?_⟩
   rw [show (Real.sqrt 2 : ℂ) ^ 4 = ((Real.sqrt 2 : ℂ) ^ 2) ^ 2 by ring, h2]
   norm_num
+
 private lemma ramified_bc_sqrt2_I {c : ℂ} (hc : c = 1 ∨ c = -1) :
     (1 - c * Complex.I * (Real.sqrt 2 : ℂ)⁻¹) *
       (1 - c * Complex.I⁻¹ * (Real.sqrt 2 : ℂ)⁻¹) = 3 / 2 := by
@@ -1124,6 +1212,7 @@ private lemma ramified_bc_sqrt2_I {c : ℂ} (hc : c = 1 ∨ c = -1) :
     _ = 3 / 2 := by
           rw [hc2, Complex.I_sq, hs_sq]
           norm_num
+
 /-- Prime tempered witness at $(q, s, \alpha) = (2, \sqrt{2}, i)$ in the ramified regime. -/
 theorem waldspurgerLocalRatio_ramified_sqrt2_I {c : ℂ} (hc : c = 1 ∨ c = -1) :
     waldspurgerLocalRatio .ramified (Real.sqrt 2) Complex.I c = 1 := by
@@ -1131,6 +1220,7 @@ theorem waldspurgerLocalRatio_ramified_sqrt2_I {c : ℂ} (hc : c = 1 ∨ c = -1)
   rw [waldspurgerLocalRatio, localQuadLInv_ramified, localAdjointLInv, localZeta2Inv,
     localBaseChangeLInv_ramified, ramified_bc_sqrt2_I hc, hs_sq, hs_pow4, Complex.I_sq]
   norm_num
+
 /-- Prime tempered split witnesses at $(q, s, \alpha) = (2, \sqrt{2}, i)$: $1/3$ at $c = 1$ and $3$
 at $c = i$. -/
 theorem tsum_split_sqrt2_I :
@@ -1201,10 +1291,12 @@ theorem macdonaldSpherical_self {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0)
           linear_combination -hrec
         rw [show ((r + 1 + 1 : ℕ) : ℤ) = (r : ℤ) + 2 by omega]
         exact mul_left_cancel₀ (pow_ne_zero 2 hs) hstep
+
 /-- By Weyl symmetry, $\Phi_{s, s^{-1}}(n) = 1$ for all $n \in \mathbb{Z}$. -/
 theorem macdonaldSpherical_inv_self {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) (n : ℤ) :
     macdonaldSpherical s s⁻¹ n = 1 := by
   rw [macdonaldSpherical_inv, macdonaldSpherical_self hs hs2 n]
+
 /-- **Unitary-Strip Sharpness Counterexample**: At $\alpha = s$ ($\|\alpha / s\| = 1$), the split
 series $n \mapsto \Phi_{s, s}(n) \cdot 1^n$ is **not summable**. -/
 theorem not_summable_macdonaldSpherical_self {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) :
@@ -1215,6 +1307,7 @@ theorem not_summable_macdonaldSpherical_self {s : ℂ} (hs : s ≠ 0) (hs2 : s ^
   have hconst : Summable (fun _ : ℕ ↦ (1 : ℂ)) :=
     hnat.congr (fun _ ↦ by rw [macdonaldSpherical_self hs hs2, one_zpow, mul_one])
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hconst.tendsto_atTop_zero)
+
 /-- Weyl-dual boundary sharpness: at $\alpha = s^{-1}$, $n \mapsto \Phi_{s, s^{-1}}(n) \cdot 1^n$ is
 not summable. -/
 theorem not_summable_macdonaldSpherical_inv_self {s : ℂ} (hs : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) :
@@ -1222,6 +1315,7 @@ theorem not_summable_macdonaldSpherical_inv_self {s : ℂ} (hs : s ≠ 0) (hs2 :
   intro hsum
   exact not_summable_macdonaldSpherical_self hs hs2
     (hsum.congr (fun n ↦ by rw [macdonaldSpherical_inv]))
+
 /-- Companion Euler-pole witness at the boundary $\alpha = s$, $c = 1$: `localBaseChangeLInv .split
 s s 1 = 0`. -/
 theorem localBaseChangeLInv_split_self_eq_zero {s : ℂ} (hs : s ≠ 0) :

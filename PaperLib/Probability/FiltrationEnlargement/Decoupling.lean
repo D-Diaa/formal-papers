@@ -47,12 +47,15 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- Product-density decoupling measure `P.withDensity (fun ω ↦ ENNReal.ofReal (L₁ ω * L₂ ω))`. -/
 def productDecouplingMeasure (P : Measure Ω) (L₁ L₂ : Ω → ℝ) : Measure Ω :=
   P.withDensity (fun ω ↦ ENNReal.ofReal (L₁ ω * L₂ ω))
+
 theorem productDecouplingMeasure_def (P : Measure Ω) (L₁ L₂ : Ω → ℝ) :
     productDecouplingMeasure P L₁ L₂ = P.withDensity (fun ω ↦ ENNReal.ofReal (L₁ ω * L₂ ω)) := rfl
+
 @[simp, grind =] theorem productDecouplingMeasure_apply (P : Measure Ω) (L₁ L₂ : Ω → ℝ)
     {s : Set Ω} (hs : MeasurableSet s) :
     productDecouplingMeasure P L₁ L₂ s = ∫⁻ ω in s, ENNReal.ofReal (L₁ ω * L₂ ω) ∂P :=
   withDensity_apply _ hs
+
 theorem productDecouplingMeasure_absolutelyContinuous (P : Measure Ω) (L₁ L₂ : Ω → ℝ) :
     productDecouplingMeasure P L₁ L₂ ≪ P := withDensity_absolutelyContinuous P _
 
@@ -224,16 +227,21 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Amendinger decoupling measure `P.withDensity w` induced by a nonnegative density `w`. -/
 def amendingerDecouplingMeasure (P : Measure Ω) (w : Ω → ℝ≥0∞) : Measure Ω := P.withDensity w
+
 theorem amendingerDecouplingMeasure_def (P : Measure Ω) (w : Ω → ℝ≥0∞) :
     amendingerDecouplingMeasure P w = P.withDensity w := rfl
+
 @[simp, grind =] theorem amendingerDecouplingMeasure_apply (P : Measure Ω) (w : Ω → ℝ≥0∞)
     {s : Set Ω} (hs : MeasurableSet s) :
     amendingerDecouplingMeasure P w s = ∫⁻ ω in s, w ω ∂P := withDensity_apply w hs
+
 theorem amendingerDecouplingMeasure_absolutelyContinuous (P : Measure Ω) (w : Ω → ℝ≥0∞) :
     amendingerDecouplingMeasure P w ≪ P := withDensity_absolutelyContinuous P w
+
 theorem absolutelyContinuous_amendingerDecouplingMeasure {P : Measure Ω} {w : Ω → ℝ≥0∞}
     (hw : AEMeasurable w P) (hpos : ∀ᵐ ω ∂P, 0 < w ω) : P ≪ amendingerDecouplingMeasure P w :=
   withDensity_absolutelyContinuous' hw (hpos.mono fun _ h ↦ h.ne')
+
 theorem isProbabilityMeasure_amendingerDecouplingMeasure {P : Measure Ω} {w : Ω → ℝ≥0∞}
     (hone : ∫⁻ ω, w ω ∂P = 1) : IsProbabilityMeasure (amendingerDecouplingMeasure P w) :=
   ⟨by rw [amendingerDecouplingMeasure_apply P w MeasurableSet.univ, Measure.restrict_univ, hone]⟩
@@ -304,17 +312,23 @@ variable {Ω ι : Type*}
 /-- Pure-jump quadratic covariation bracket `∑' s : ℝ≥0, if s ≤ t then ΔM s ω * ΔN s ω else 0`. -/
 def pureJumpBracket (ΔM ΔN : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑' s : ℝ≥0, if s ≤ t then ΔM s ω * ΔN s ω else 0
+
 theorem pureJumpBracket_def (ΔM ΔN : ℝ≥0 → Ω → ℝ) :
     pureJumpBracket ΔM ΔN = fun t ω ↦ ∑' s : ℝ≥0, if s ≤ t then ΔM s ω * ΔN s ω else 0 := rfl
+
 @[simp, grind =] theorem pureJumpBracket_apply (ΔM ΔN : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     pureJumpBracket ΔM ΔN t ω = ∑' s : ℝ≥0, if s ≤ t then ΔM s ω * ΔN s ω else 0 := rfl
+
 theorem pureJumpBracket_comm (ΔM ΔN : ℝ≥0 → Ω → ℝ) :
     pureJumpBracket ΔM ΔN = pureJumpBracket ΔN ΔM := by
   ext t ω; simp only [pureJumpBracket_apply, mul_comm]
+
 @[simp] theorem pureJumpBracket_zero_left (ΔN : ℝ≥0 → Ω → ℝ) :
     pureJumpBracket (0 : ℝ≥0 → Ω → ℝ) ΔN = 0 := by ext t ω; simp [pureJumpBracket_apply]
+
 @[simp] theorem pureJumpBracket_zero_right (ΔM : ℝ≥0 → Ω → ℝ) :
     pureJumpBracket ΔM (0 : ℝ≥0 → Ω → ℝ) = 0 := by ext t ω; simp [pureJumpBracket_apply]
+
 theorem pureJumpBracket_zero_time {ΔM ΔN : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (h0 : ΔM 0 ω = 0 ∨ ΔN 0 ω = 0) : pureJumpBracket ΔM ΔN 0 ω = 0 := by
   rw [pureJumpBracket_apply,
@@ -327,17 +341,22 @@ theorem pureJumpBracket_zero_time {ΔM ΔN : ℝ≥0 → Ω → ℝ} {ω : Ω}
 /-- Iterated jump bracket `∑' s : ℝ≥0, if s ≤ t then ∏ i ∈ J, Δ i s ω else 0`. -/
 def iteratedJumpBracket (Δ : ι → ℝ≥0 → Ω → ℝ) (J : Finset ι) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑' s : ℝ≥0, if s ≤ t then ∏ i ∈ J, Δ i s ω else 0
+
 theorem iteratedJumpBracket_def (Δ : ι → ℝ≥0 → Ω → ℝ) (J : Finset ι) :
     iteratedJumpBracket Δ J = fun t ω ↦ ∑' s : ℝ≥0, if s ≤ t then ∏ i ∈ J, Δ i s ω else 0 := rfl
+
 @[simp, grind =] theorem iteratedJumpBracket_apply (Δ : ι → ℝ≥0 → Ω → ℝ) (J : Finset ι)
     (t : ℝ≥0) (ω : Ω) :
     iteratedJumpBracket Δ J t ω = ∑' s : ℝ≥0, if s ≤ t then ∏ i ∈ J, Δ i s ω else 0 := rfl
+
 theorem iteratedJumpBracket_singleton (Δ : ι → ℝ≥0 → Ω → ℝ) (i : ι) (t : ℝ≥0) (ω : Ω) :
     iteratedJumpBracket Δ {i} t ω = ∑' s : ℝ≥0, if s ≤ t then Δ i s ω else 0 := by
   simp only [iteratedJumpBracket_apply, Finset.prod_singleton]
+
 theorem iteratedJumpBracket_pair [DecidableEq ι] (Δ : ι → ℝ≥0 → Ω → ℝ) {i j : ι} (hij : i ≠ j) :
     iteratedJumpBracket Δ {i, j} = pureJumpBracket (Δ i) (Δ j) := by
   ext t ω; simp only [iteratedJumpBracket_apply, pureJumpBracket_apply, Finset.prod_pair hij]
+
 theorem iteratedJumpBracket_zero_time {Δ : ι → ℝ≥0 → Ω → ℝ} {J : Finset ι} {ω : Ω}
     {i : ι} (hi : i ∈ J) (h0 : Δ i 0 ω = 0) : iteratedJumpBracket Δ J 0 ω = 0 := by
   rw [iteratedJumpBracket_apply,
@@ -351,12 +370,15 @@ theorem iteratedJumpBracket_zero_time {Δ : ι → ℝ≥0 → Ω → ℝ} {J : 
 /-- Pure-jump triple bracket `pureJumpBracket (fun s ω ↦ Δ₁ s ω * Δ₂ s ω) Δ₃`. -/
 def pureJumpTripleBracket (Δ₁ Δ₂ Δ₃ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   pureJumpBracket (fun s ω ↦ Δ₁ s ω * Δ₂ s ω) Δ₃ t ω
+
 theorem pureJumpTripleBracket_def (Δ₁ Δ₂ Δ₃ : ℝ≥0 → Ω → ℝ) :
     pureJumpTripleBracket Δ₁ Δ₂ Δ₃ = pureJumpBracket (fun s ω ↦ Δ₁ s ω * Δ₂ s ω) Δ₃ := rfl
+
 @[simp, grind =] theorem pureJumpTripleBracket_apply (Δ₁ Δ₂ Δ₃ : ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) :
     pureJumpTripleBracket Δ₁ Δ₂ Δ₃ t ω =
       ∑' s : ℝ≥0, if s ≤ t then Δ₁ s ω * Δ₂ s ω * Δ₃ s ω else 0 := rfl
+
 theorem iteratedJumpBracket_triple [DecidableEq ι] (Δ : ι → ℝ≥0 → Ω → ℝ) {i j k : ι}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
     iteratedJumpBracket Δ {i, j, k} = pureJumpTripleBracket (Δ i) (Δ j) (Δ k) := by
@@ -369,16 +391,20 @@ theorem iteratedJumpBracket_triple [DecidableEq ι] (Δ : ι → ℝ≥0 → Ω 
 /-- Joint iterated jump bracket of subsets `I, J : Finset ι`. -/
 def jointIteratedJumpBracket (Δ : ι → ℝ≥0 → Ω → ℝ) (I J : Finset ι) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑' s : ℝ≥0, if s ≤ t then (∏ i ∈ I, Δ i s ω) * ∏ j ∈ J, Δ j s ω else 0
+
 theorem jointIteratedJumpBracket_def (Δ : ι → ℝ≥0 → Ω → ℝ) (I J : Finset ι) :
     jointIteratedJumpBracket Δ I J =
       fun t ω ↦ ∑' s : ℝ≥0, if s ≤ t then (∏ i ∈ I, Δ i s ω) * ∏ j ∈ J, Δ j s ω else 0 := rfl
+
 @[simp, grind =] theorem jointIteratedJumpBracket_apply (Δ : ι → ℝ≥0 → Ω → ℝ) (I J : Finset ι)
     (t : ℝ≥0) (ω : Ω) :
     jointIteratedJumpBracket Δ I J t ω =
       ∑' s : ℝ≥0, if s ≤ t then (∏ i ∈ I, Δ i s ω) * ∏ j ∈ J, Δ j s ω else 0 := rfl
+
 theorem jointIteratedJumpBracket_comm (Δ : ι → ℝ≥0 → Ω → ℝ) (I J : Finset ι) :
     jointIteratedJumpBracket Δ I J = jointIteratedJumpBracket Δ J I := by
   ext t ω; simp only [jointIteratedJumpBracket_apply, mul_comm]
+
 theorem jointIteratedJumpBracket_eq_pureJumpBracket (Δ : ι → ℝ≥0 → Ω → ℝ) (I J : Finset ι) :
     jointIteratedJumpBracket Δ I J =
       pureJumpBracket (fun s ω ↦ ∏ i ∈ I, Δ i s ω) (fun s ω ↦ ∏ j ∈ J, Δ j s ω) := rfl
@@ -1016,14 +1042,20 @@ section MultiplicitySpanning
 
 /-- Davis–Varaiya martingale multiplicity `2 ^ d - 1` of the join of `d` independent filtrations. -/
 def davisVaraiyaMultiplicity (d : ℕ) : ℕ := 2 ^ d - 1
+
 theorem davisVaraiyaMultiplicity_def (d : ℕ) : davisVaraiyaMultiplicity d = 2 ^ d - 1 := rfl
+
 @[simp, grind =] theorem davisVaraiyaMultiplicity_zero : davisVaraiyaMultiplicity 0 = 0 := rfl
+
 @[simp, grind =] theorem davisVaraiyaMultiplicity_one : davisVaraiyaMultiplicity 1 = 1 := rfl
 
 /-- Duffie spanning number `2 ^ d` (initial value plus `2 ^ d - 1` martingale generators). -/
 def duffieSpanningNumber (d : ℕ) : ℕ := 2 ^ d
+
 theorem duffieSpanningNumber_def (d : ℕ) : duffieSpanningNumber d = 2 ^ d := rfl
+
 @[simp, grind =] theorem duffieSpanningNumber_zero : duffieSpanningNumber 0 = 1 := rfl
+
 @[simp, grind =] theorem duffieSpanningNumber_succ (d : ℕ) :
     duffieSpanningNumber (d + 1) = 2 * duffieSpanningNumber d := by
   simp only [duffieSpanningNumber_def, pow_succ, mul_comm]
@@ -1092,6 +1124,7 @@ namespace MeasureTheory
 section DecouplingWitnesses
 
 private def coinDensityLeft (ω : Fin 2 → Bool) : ℝ := if ω 0 then 3 / 2 else 1 / 2
+
 private def coinDensityRight (ω : Fin 2 → Bool) : ℝ := if ω 1 then 1 / 2 else 3 / 2
 
 private lemma integral_fairCoinPairMeasure (f : (Fin 2 → Bool) → ℝ) :

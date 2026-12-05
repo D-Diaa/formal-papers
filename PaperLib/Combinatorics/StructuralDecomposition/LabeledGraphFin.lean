@@ -160,6 +160,7 @@ def Iso.refl (G : FinVertexLabeledGraph L) : G.Iso G := LabeledGraph.Iso.refl G.
 
 theorem Iso.refl_def (G : FinVertexLabeledGraph L) :
     Iso.refl G = LabeledGraph.Iso.refl G.toLabeledGraph := rfl
+
 @[simp] theorem Iso.refl_apply (G : FinVertexLabeledGraph L) (v : Fin G.card) :
     Iso.refl G v = v := rfl
 
@@ -167,8 +168,10 @@ theorem Iso.refl_def (G : FinVertexLabeledGraph L) :
 def Iso.symm (e : G.Iso H) : H.Iso G := LabeledGraph.Iso.symm e
 
 theorem Iso.symm_def (e : G.Iso H) : Iso.symm e = LabeledGraph.Iso.symm e := rfl
+
 @[simp] theorem Iso.symm_apply_apply (e : G.Iso H) (v : Fin G.card) :
     Iso.symm e (e v) = v := LabeledGraph.Iso.symm_apply_apply e v
+
 @[simp] theorem Iso.apply_symm_apply (e : G.Iso H) (w : Fin H.card) :
     e (Iso.symm e w) = w := LabeledGraph.Iso.apply_symm_apply e w
 
@@ -177,6 +180,7 @@ def Iso.trans (e₁ : G.Iso H) (e₂ : H.Iso K) : G.Iso K := LabeledGraph.Iso.tr
 
 theorem Iso.trans_def (e₁ : G.Iso H) (e₂ : H.Iso K) :
     Iso.trans e₁ e₂ = LabeledGraph.Iso.trans e₁ e₂ := rfl
+
 @[simp] theorem Iso.trans_apply (e₁ : G.Iso H) (e₂ : H.Iso K) (v : Fin G.card) :
     Iso.trans e₁ e₂ v = e₂ (e₁ v) := rfl
 
@@ -188,8 +192,10 @@ def Iso.ofEq (h : G = H) : G.Iso H :=
 theorem Iso.ofEq_def (h : G = H) :
     Iso.ofEq h = LabeledGraph.Iso.ofEquiv (finCongr (congrArg card h))
       (fun {_ _} ↦ by cases h; exact Iff.rfl) (fun _ ↦ by cases h; rfl) := rfl
+
 @[simp] theorem Iso.ofEq_apply (h : G = H) (v : Fin G.card) :
     Iso.ofEq h v = Fin.cast (congrArg card h) v := rfl
+
 @[simp] theorem Iso.ofEq_symm_apply (h : G = H) (v : Fin H.card) :
     (Iso.ofEq h).symm v = Fin.cast (congrArg card h).symm v := rfl
 
@@ -201,11 +207,16 @@ theorem Iso.card_eq (e : G.Iso H) : G.card = H.card := by
 def Equiv (G H : FinVertexLabeledGraph L) : Prop := Nonempty (G.Iso H)
 
 theorem equiv_def (G H : FinVertexLabeledGraph L) : Equiv G H = Nonempty (G.Iso H) := rfl
+
 @[grind =] theorem equiv_iff : G.Equiv H ↔ Nonempty (G.Iso H) := Iff.rfl
+
 theorem equiv_refl (G : FinVertexLabeledGraph L) : G.Equiv G := ⟨Iso.refl G⟩
+
 theorem equiv_symm (h : G.Equiv H) : H.Equiv G := h.elim fun e ↦ ⟨Iso.symm e⟩
+
 theorem equiv_trans (h₁ : G.Equiv H) (h₂ : H.Equiv K) : G.Equiv K :=
   h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨Iso.trans e₁ e₂⟩
+
 theorem Equiv.card_eq (h : G.Equiv H) : G.card = H.card := h.elim Iso.card_eq
 
 /-- Transport a labeled graph on `V` along a bijection `e : V ≃ Fin n` to obtain a finite
@@ -219,12 +230,16 @@ def ofEquiv {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
 
 theorem ofEquiv_def {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
     ofEquiv G e = ⟨n, ⟨G.graph.comap e.symm, G.label ∘ e.symm⟩⟩ := rfl
+
 @[simp] theorem ofEquiv_card {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
     (ofEquiv G e).card = n := rfl
+
 @[simp] theorem ofEquiv_graph {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
     (ofEquiv G e).graph = G.graph.comap e.symm := rfl
+
 @[simp] theorem ofEquiv_label_apply {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n)
     (i : Fin n) : (ofEquiv G e).label i = G.label (e.symm i) := rfl
+
 @[grind =] theorem ofEquiv_adj {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n)
     {i j : Fin n} : (ofEquiv G e).graph.Adj i j ↔ G.graph.Adj (e.symm i) (e.symm j) := Iff.rfl
 
@@ -235,8 +250,10 @@ def ofEquivIso {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
 
 theorem ofEquivIso_def {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n) :
     ofEquivIso G e = LabeledGraph.Iso.ofEquiv e.symm (fun {_ _} ↦ Iff.rfl) (fun _ ↦ rfl) := rfl
+
 theorem ofEquivIso_apply {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n)
     (i : Fin n) : ofEquivIso G e i = e.symm i := rfl
+
 theorem ofEquivIso_symm_apply {V : Type*} {n : ℕ} (G : LabeledGraph V L) (e : V ≃ Fin n)
     (v : V) : (ofEquivIso G e).symm v = e v := rfl
 
@@ -247,6 +264,7 @@ noncomputable def ofLabeledGraph {V : Type*} [Fintype V] (G : LabeledGraph V L) 
 
 theorem ofLabeledGraph_def {V : Type*} [Fintype V] (G : LabeledGraph V L) :
     ofLabeledGraph G = ofEquiv G (Fintype.equivFin V) := rfl
+
 @[simp] theorem ofLabeledGraph_card {V : Type*} [Fintype V] (G : LabeledGraph V L) :
     (ofLabeledGraph G).card = Fintype.card V := rfl
 
@@ -257,8 +275,10 @@ noncomputable def ofLabeledGraphIso {V : Type*} [Fintype V] (G : LabeledGraph V 
 
 theorem ofLabeledGraphIso_def {V : Type*} [Fintype V] (G : LabeledGraph V L) :
     ofLabeledGraphIso G = ofEquivIso G (Fintype.equivFin V) := rfl
+
 theorem ofLabeledGraphIso_apply {V : Type*} [Fintype V] (G : LabeledGraph V L)
     (i : Fin (Fintype.card V)) : ofLabeledGraphIso G i = (Fintype.equivFin V).symm i := rfl
+
 theorem ofLabeledGraphIso_symm_apply {V : Type*} [Fintype V] (G : LabeledGraph V L)
     (v : V) : (ofLabeledGraphIso G).symm v = Fintype.equivFin V v := rfl
 
@@ -276,7 +296,9 @@ def empty : FinVertexLabeledGraph L where
   toLabeledGraph := { graph := ⊥, label := Fin.elim0 }
 
 theorem empty_def : (empty : FinVertexLabeledGraph L) = ⟨0, ⟨⊥, Fin.elim0⟩⟩ := rfl
+
 @[simp] theorem empty_card : (empty : FinVertexLabeledGraph L).card = 0 := rfl
+
 @[simp] theorem empty_graph : (empty : FinVertexLabeledGraph L).graph = ⊥ := rfl
 
 /-- Canonical isomorphism between `FinVertexLabeledGraph.empty` and `LabeledGraph.empty`. -/
@@ -298,8 +320,11 @@ def single (l : L) : FinVertexLabeledGraph L where
   toLabeledGraph := { graph := ⊥, label := fun _ ↦ l }
 
 theorem single_def (l : L) : (single l : FinVertexLabeledGraph L) = ⟨1, ⟨⊥, fun _ ↦ l⟩⟩ := rfl
+
 @[simp] theorem single_card (l : L) : (single l).card = 1 := rfl
+
 @[simp] theorem single_graph (l : L) : (single l).graph = ⊥ := rfl
+
 @[simp] theorem single_label_apply (l : L) (i : Fin 1) : (single l).label i = l := rfl
 
 /-- Canonical isomorphism between `FinVertexLabeledGraph.single l` and `LabeledGraph.single l`. -/
@@ -320,7 +345,9 @@ theorem singleIso_def (l : L) :
          left_inv := fun _ ↦ Subsingleton.elim _ _
          right_inv := fun _ ↦ rfl } : Fin 1 ≃ PUnit.{v + 1})
       (fun {_ _} ↦ Iff.rfl) (fun _ ↦ rfl) := rfl
+
 @[simp] theorem singleIso_apply (l : L) (i : Fin 1) : singleIso.{u, v} l i = PUnit.unit := rfl
+
 theorem singleIso_symm_apply (l : L) (p : PUnit.{v + 1}) :
     (singleIso.{u, v} l).symm p = (0 : Fin 1) := rfl
 
@@ -331,6 +358,7 @@ def par (G H : FinVertexLabeledGraph L) : FinVertexLabeledGraph L :=
 
 theorem par_def (G H : FinVertexLabeledGraph L) :
     G.par H = ofEquiv (G.toLabeledGraph.par H.toLabeledGraph) finSumFinEquiv := rfl
+
 @[simp] theorem par_card (G H : FinVertexLabeledGraph L) :
     (G.par H).card = G.card + H.card := rfl
 
@@ -341,8 +369,10 @@ def parIso (G H : FinVertexLabeledGraph L) :
 
 theorem parIso_def (G H : FinVertexLabeledGraph L) :
     parIso G H = ofEquivIso (G.toLabeledGraph.par H.toLabeledGraph) finSumFinEquiv := rfl
+
 theorem parIso_apply (G H : FinVertexLabeledGraph L) (i : Fin (G.card + H.card)) :
     parIso G H i = finSumFinEquiv.symm i := rfl
+
 theorem parIso_symm_apply (G H : FinVertexLabeledGraph L)
     (x : Fin G.card ⊕ Fin H.card) : (parIso G H).symm x = finSumFinEquiv x := rfl
 
@@ -353,6 +383,7 @@ def tens (G H : FinVertexLabeledGraph L) : FinVertexLabeledGraph L :=
 
 theorem tens_def (G H : FinVertexLabeledGraph L) :
     G.tens H = ofEquiv (G.toLabeledGraph.tens H.toLabeledGraph) finSumFinEquiv := rfl
+
 @[simp] theorem tens_card (G H : FinVertexLabeledGraph L) :
     (G.tens H).card = G.card + H.card := rfl
 
@@ -363,8 +394,10 @@ def tensIso (G H : FinVertexLabeledGraph L) :
 
 theorem tensIso_def (G H : FinVertexLabeledGraph L) :
     tensIso G H = ofEquivIso (G.toLabeledGraph.tens H.toLabeledGraph) finSumFinEquiv := rfl
+
 theorem tensIso_apply (G H : FinVertexLabeledGraph L) (i : Fin (G.card + H.card)) :
     tensIso G H i = finSumFinEquiv.symm i := rfl
+
 theorem tensIso_symm_apply (G H : FinVertexLabeledGraph L)
     (x : Fin G.card ⊕ Fin H.card) : (tensIso G H).symm x = finSumFinEquiv x := rfl
 
@@ -375,8 +408,10 @@ def dual (inv : L → L) (G : FinVertexLabeledGraph L) : FinVertexLabeledGraph L
 
 theorem dual_def (inv : L → L) (G : FinVertexLabeledGraph L) :
     G.dual inv = ⟨G.card, G.toLabeledGraph.dual inv⟩ := rfl
+
 @[simp] theorem dual_card (inv : L → L) (G : FinVertexLabeledGraph L) :
     (G.dual inv).card = G.card := rfl
+
 @[simp] theorem dual_toLabeledGraph (inv : L → L) (G : FinVertexLabeledGraph L) :
     (G.dual inv).toLabeledGraph = G.toLabeledGraph.dual inv := rfl
 
@@ -404,6 +439,7 @@ def plug (C : FinVertexLabeledGraph L) (R : Set (Fin C.card)) (M : FinVertexLabe
 theorem plug_def (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) :
     C.plug R M = ofEquiv (C.toLabeledGraph.plug R M.toLabeledGraph) finSumFinEquiv := rfl
+
 @[simp] theorem plug_card (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) : (C.plug R M).card = C.card + M.card := rfl
 
@@ -415,9 +451,11 @@ def plugIso (C : FinVertexLabeledGraph L) (R : Set (Fin C.card)) (M : FinVertexL
 theorem plugIso_def (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) :
     plugIso C R M = ofEquivIso (C.toLabeledGraph.plug R M.toLabeledGraph) finSumFinEquiv := rfl
+
 theorem plugIso_apply (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) (i : Fin (C.card + M.card)) :
     plugIso C R M i = finSumFinEquiv.symm i := rfl
+
 theorem plugIso_symm_apply (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) (x : Fin C.card ⊕ Fin M.card) :
     (plugIso C R M).symm x = finSumFinEquiv x := rfl
@@ -465,6 +503,7 @@ def compose {n : ℕ} (Q : SimpleGraph (Fin n)) (H : Fin n → FinVertexLabeledG
 theorem compose_def {n : ℕ} (Q : SimpleGraph (Fin n)) (H : Fin n → FinVertexLabeledGraph L) :
     compose Q H =
       ofEquiv (LabeledGraph.compose Q (fun i ↦ (H i).toLabeledGraph)) finSigmaFinEquiv := rfl
+
 @[simp] theorem compose_card {n : ℕ} (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) : (compose Q H).card = ∑ i, (H i).card := rfl
 
@@ -477,9 +516,11 @@ def composeIso {n : ℕ} (Q : SimpleGraph (Fin n)) (H : Fin n → FinVertexLabel
 theorem composeIso_def {n : ℕ} (Q : SimpleGraph (Fin n)) (H : Fin n → FinVertexLabeledGraph L) :
     composeIso Q H =
       ofEquivIso (LabeledGraph.compose Q (fun i ↦ (H i).toLabeledGraph)) finSigmaFinEquiv := rfl
+
 theorem composeIso_apply {n : ℕ} (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) (i : Fin (∑ j, (H j).card)) :
     composeIso Q H i = finSigmaFinEquiv.symm i := rfl
+
 theorem composeIso_symm_apply {n : ℕ} (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) (x : (i : Fin n) × Fin (H i).card) :
     (composeIso Q H).symm x = finSigmaFinEquiv x := rfl
@@ -629,6 +670,7 @@ def Iso.dual (inv : L → L) (e : G.Iso H) : (G.dual inv).Iso (H.dual inv) :=
 
 theorem Iso.dual_def (inv : L → L) (e : G.Iso H) :
     Iso.dual inv e = LabeledGraph.Iso.dual inv e := rfl
+
 theorem Iso.dual_apply (inv : L → L) (e : G.Iso H) (v : Fin G.card) :
     Iso.dual inv e v = e v := rfl
 
@@ -639,8 +681,10 @@ def Iso.dualPar (inv : L → L) (G H : FinVertexLabeledGraph L) :
 
 theorem Iso.dualPar_def (inv : L → L) (G H : FinVertexLabeledGraph L) :
     Iso.dualPar inv G H = Iso.ofEq (dual_par inv G H) := rfl
+
 theorem Iso.dualPar_apply (inv : L → L) (G H : FinVertexLabeledGraph L)
     (v : Fin (G.card + H.card)) : Iso.dualPar inv G H v = v := rfl
+
 theorem Iso.dualPar_symm_apply (inv : L → L) (G H : FinVertexLabeledGraph L)
     (v : Fin (G.card + H.card)) : (Iso.dualPar inv G H).symm v = v := rfl
 
@@ -651,8 +695,10 @@ def Iso.dualTens (inv : L → L) (G H : FinVertexLabeledGraph L) :
 
 theorem Iso.dualTens_def (inv : L → L) (G H : FinVertexLabeledGraph L) :
     Iso.dualTens inv G H = Iso.ofEq (dual_tens inv G H) := rfl
+
 theorem Iso.dualTens_apply (inv : L → L) (G H : FinVertexLabeledGraph L)
     (v : Fin (G.card + H.card)) : Iso.dualTens inv G H v = v := rfl
+
 theorem Iso.dualTens_symm_apply (inv : L → L) (G H : FinVertexLabeledGraph L)
     (v : Fin (G.card + H.card)) : (Iso.dualTens inv G H).symm v = v := rfl
 
@@ -665,9 +711,11 @@ def Iso.dualPlug (inv : L → L) (C : FinVertexLabeledGraph L) (R : Set (Fin C.c
 theorem Iso.dualPlug_def (inv : L → L) (C : FinVertexLabeledGraph L) (R : Set (Fin C.card))
     (M : FinVertexLabeledGraph L) :
     Iso.dualPlug inv C R M = Iso.ofEq (dual_plug inv C R M) := rfl
+
 theorem Iso.dualPlug_apply (inv : L → L) (C : FinVertexLabeledGraph L)
     (R : Set (Fin C.card)) (M : FinVertexLabeledGraph L) (v : Fin (C.card + M.card)) :
     Iso.dualPlug inv C R M v = v := rfl
+
 theorem Iso.dualPlug_symm_apply (inv : L → L) (C : FinVertexLabeledGraph L)
     (R : Set (Fin C.card)) (M : FinVertexLabeledGraph L) (v : Fin (C.card + M.card)) :
     (Iso.dualPlug inv C R M).symm v = v := rfl
@@ -681,9 +729,11 @@ def Iso.dualCompose {n : ℕ} (inv : L → L) (Q : SimpleGraph (Fin n))
 theorem Iso.dualCompose_def {n : ℕ} (inv : L → L) (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) :
     Iso.dualCompose inv Q H = Iso.ofEq (dual_compose inv Q H) := rfl
+
 theorem Iso.dualCompose_apply {n : ℕ} (inv : L → L) (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) (v : Fin (∑ i, (H i).card)) :
     Iso.dualCompose inv Q H v = v := rfl
+
 theorem Iso.dualCompose_symm_apply {n : ℕ} (inv : L → L) (Q : SimpleGraph (Fin n))
     (H : Fin n → FinVertexLabeledGraph L) (v : Fin (∑ i, (H i).card)) :
     (Iso.dualCompose inv Q H).symm v = v := rfl
@@ -722,8 +772,10 @@ def Iso.plugEmptySet (C M : FinVertexLabeledGraph L) : (C.plug ∅ M).Iso (C.par
 
 theorem Iso.plugEmptySet_def (C M : FinVertexLabeledGraph L) :
     Iso.plugEmptySet C M = Iso.ofEq (plug_empty_set C M) := rfl
+
 theorem Iso.plugEmptySet_apply (C M : FinVertexLabeledGraph L)
     (v : Fin (C.card + M.card)) : Iso.plugEmptySet C M v = v := rfl
+
 theorem Iso.plugEmptySet_symm_apply (C M : FinVertexLabeledGraph L)
     (v : Fin (C.card + M.card)) : (Iso.plugEmptySet C M).symm v = v := rfl
 
@@ -733,8 +785,10 @@ def Iso.plugUnivSet (C M : FinVertexLabeledGraph L) : (C.plug Set.univ M).Iso (C
 
 theorem Iso.plugUnivSet_def (C M : FinVertexLabeledGraph L) :
     Iso.plugUnivSet C M = Iso.ofEq (plug_univ_set C M) := rfl
+
 theorem Iso.plugUnivSet_apply (C M : FinVertexLabeledGraph L)
     (v : Fin (C.card + M.card)) : Iso.plugUnivSet C M v = v := rfl
+
 theorem Iso.plugUnivSet_symm_apply (C M : FinVertexLabeledGraph L)
     (v : Fin (C.card + M.card)) : (Iso.plugUnivSet C M).symm v = v := rfl
 
@@ -878,7 +932,9 @@ noncomputable def lexSize (G : FinVertexLabeledGraph L) : ℕ × ℕ :=
   (G.card, G.complEdgeCount)
 
 theorem lexSize_def (G : FinVertexLabeledGraph L) : G.lexSize = (G.card, G.complEdgeCount) := rfl
+
 @[simp] theorem lexSize_fst (G : FinVertexLabeledGraph L) : G.lexSize.1 = G.card := rfl
+
 @[simp] theorem lexSize_snd (G : FinVertexLabeledGraph L) : G.lexSize.2 = G.complEdgeCount := rfl
 
 /-- Isomorphic finite vertex-labeled graphs have the same lexicographic size. -/
@@ -891,6 +947,7 @@ def LexLT (G H : FinVertexLabeledGraph L) : Prop :=
 
 theorem lexLT_def (G H : FinVertexLabeledGraph L) :
     LexLT G H = (G.card < H.card ∨ (G.card = H.card ∧ G.complEdgeCount < H.complEdgeCount)) := rfl
+
 @[grind =] theorem lexLT_iff :
     LexLT G H ↔ G.card < H.card ∨ (G.card = H.card ∧ G.complEdgeCount < H.complEdgeCount) :=
   Iff.rfl

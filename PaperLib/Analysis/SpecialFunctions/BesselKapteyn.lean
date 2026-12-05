@@ -31,6 +31,7 @@ namespace Real
 
 private lemma continuous_besselJ0 : Continuous (besselJ 0) := by
   simpa using continuous_besselJ_int 0
+
 private lemma abs_besselJ0_le (x : ℝ) : |besselJ 0 x| ≤ 1 := by
   simpa using abs_besselJ_int_le_one 0 x
 

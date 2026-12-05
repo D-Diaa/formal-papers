@@ -48,9 +48,11 @@ variable {V : Type*}
 
 /-- `X` is `2`-independent in `H` if `X ⊆ V(H)` and no two vertices in `X` share an edge. -/
 def IsTwoIndepSet (H : Hypergraph V) (X : Set V) : Prop := X ⊆ V(H) ∧ H.primalGraph.IsIndepSet X
+
 /-- Definitional unfolding of `Hypergraph.IsTwoIndepSet`. -/
 lemma isTwoIndepSet_def (H : Hypergraph V) (X : Set V) :
     H.IsTwoIndepSet X = (X ⊆ V(H) ∧ H.primalGraph.IsIndepSet X) := rfl
+
 /-- Explicit pairwise characterization of `Hypergraph.IsTwoIndepSet`. -/
 @[simp] theorem isTwoIndepSet_iff {H : Hypergraph V} {X : Set V} :
     H.IsTwoIndepSet X ↔
@@ -59,31 +61,39 @@ lemma isTwoIndepSet_def (H : Hypergraph V) (X : Set V) :
   exact and_congr_right fun _ ↦
     ⟨fun h x hx y hy hne e he ⟨hx_e, hy_e⟩ ↦ h hx hy hne ⟨hne, e, he, hx_e, hy_e⟩,
      fun h x hx y hy hne ⟨_, e, he, hx_e, hy_e⟩ ↦ h x hx y hy hne e he ⟨hx_e, hy_e⟩⟩
+
 /-- The empty vertex set is `2`-independent. -/
 theorem isTwoIndepSet_empty (H : Hypergraph V) : H.IsTwoIndepSet ∅ := by simp
+
 /-- Any subset of a `2`-independent set is `2`-independent. -/
 theorem IsTwoIndepSet.subset {H : Hypergraph V} {X Y : Set V} (hYX : Y ⊆ X)
     (hX : H.IsTwoIndepSet X) : H.IsTwoIndepSet Y := ⟨hYX.trans hX.1, hX.2.mono hYX⟩
+
 /-- The `2`-independence number $\alpha_2(H)$ of `H`. -/
 noncomputable def twoIndepNum (H : Hypergraph V) : ℕ :=
   sSup {k : ℕ | ∃ X : Set V, H.IsTwoIndepSet X ∧ X.Finite ∧ X.ncard = k}
+
 /-- Definitional unfolding of `Hypergraph.twoIndepNum`. -/
 lemma twoIndepNum_def (H : Hypergraph V) :
     H.twoIndepNum = sSup {k : ℕ | ∃ X : Set V, H.IsTwoIndepSet X ∧ X.Finite ∧ X.ncard = k} := rfl
+
 /-- Upper bound for `twoIndepNum` when `V(H)` is finite. -/
 theorem bddAbove_twoIndepNum {H : Hypergraph V} (hV : V(H).Finite) :
     BddAbove {k : ℕ | ∃ X : Set V, H.IsTwoIndepSet X ∧ X.Finite ∧ X.ncard = k} :=
   ⟨V(H).ncard, by rintro k ⟨X, hX, _, rfl⟩; exact Set.ncard_le_ncard hX.1 hV⟩
+
 /-- Cardinality of a `2`-independent set is at most `H.twoIndepNum`. -/
 theorem IsTwoIndepSet.ncard_le_twoIndepNum {H : Hypergraph V} (hV : V(H).Finite) {X : Set V}
     (hX : H.IsTwoIndepSet X) : X.ncard ≤ H.twoIndepNum :=
   le_csSup (bddAbove_twoIndepNum hV) ⟨X, hX, hV.subset hX.1, rfl⟩
+
 /-- Attainment of `H.twoIndepNum` when `V(H)` is finite. -/
 theorem exists_isTwoIndepSet_ncard_eq_twoIndepNum {H : Hypergraph V} (hV : V(H).Finite) :
     ∃ X : Set V, H.IsTwoIndepSet X ∧ X.Finite ∧ X.ncard = H.twoIndepNum :=
   Nat.sSup_mem (⟨0, ∅, isTwoIndepSet_empty H, Set.finite_empty, Set.ncard_empty _⟩ :
     {k : ℕ | ∃ X : Set V, H.IsTwoIndepSet X ∧ X.Finite ∧ X.ncard = k}.Nonempty)
     (bddAbove_twoIndepNum hV)
+
 /-- Every finite `2`-independent set has cardinality at most any finite edge cover. -/
 theorem IsTwoIndepSet.ncard_le_of_isEdgeCover {H : Hypergraph V} {X : Set V} {C : Set (Set V)}
     (hX : H.IsTwoIndepSet X) (hXfin : X.Finite) (hC : H.IsEdgeCover C) (hCfin : C.Finite) :
@@ -99,6 +109,7 @@ theorem IsTwoIndepSet.ncard_le_of_isEdgeCover {H : Hypergraph V} {X : Set V} {C 
       (hC.subset_edgeSet (f x).2) ⟨hf_mem x, congrArg Subtype.val hxy ▸ hf_mem y⟩
   have : Finite X := hXfin; have : Finite C := hCfin
   simpa [Set.ncard_coe_finset] using Nat.card_le_card_of_injective f hfinj
+
 /-- Lower bound `(H.twoIndepNum : ℕ∞) ≤ H.edgeCoverNum` when `V(H)` is finite. -/
 theorem twoIndepNum_le_edgeCoverNum {H : Hypergraph V} (hV : V(H).Finite) :
     (H.twoIndepNum : ℕ∞) ≤ H.edgeCoverNum := by
@@ -119,57 +130,74 @@ variable {V : Type*}
 
 /-- A hyperedge `e` of `H` is maximal if `e ∈ E(H)` and no hyperedge properly contains `e`. -/
 def IsMaximalEdge (H : Hypergraph V) (e : Set V) : Prop := e ∈ E(H) ∧ ∀ f ∈ E(H), e ⊆ f → e = f
+
 /-- Definitional unfolding of `Hypergraph.IsMaximalEdge`. -/
 lemma isMaximalEdge_def (H : Hypergraph V) (e : Set V) :
     H.IsMaximalEdge e = (e ∈ E(H) ∧ ∀ f ∈ E(H), e ⊆ f → e = f) := rfl
+
 /-- Characterization of `Hypergraph.IsMaximalEdge`. -/
 @[simp] theorem isMaximalEdge_iff {H : Hypergraph V} {e : Set V} :
     H.IsMaximalEdge e ↔ e ∈ E(H) ∧ ∀ f ∈ E(H), e ⊆ f → e = f := Iff.rfl
+
 /-- The set of inclusion-maximal hyperedges of `H`. -/
 def maximalEdges (H : Hypergraph V) : Set (Set V) := {e : Set V | H.IsMaximalEdge e}
+
 /-- Definitional unfolding of `Hypergraph.maximalEdges`. -/
 lemma maximalEdges_def (H : Hypergraph V) :
     H.maximalEdges = {e : Set V | H.IsMaximalEdge e} := rfl
+
 /-- Membership characterization for `Hypergraph.maximalEdges`. -/
 @[simp] theorem mem_maximalEdges_iff {H : Hypergraph V} {e : Set V} :
     e ∈ H.maximalEdges ↔ H.IsMaximalEdge e := Iff.rfl
+
 /-- Every maximal hyperedge belongs to `E(H)`. -/
 theorem maximalEdges_subset_edgeSet (H : Hypergraph V) : H.maximalEdges ⊆ E(H) := fun _ he ↦ he.1
+
 /-- The set of inclusion-maximal hyperedges of `H` containing `x`. -/
 def strongIncEdges (H : Hypergraph V) (x : V) : Set (Set V) := {e ∈ H.maximalEdges | x ∈ e}
+
 /-- Definitional unfolding of `Hypergraph.strongIncEdges`. -/
 lemma strongIncEdges_def (H : Hypergraph V) (x : V) :
     H.strongIncEdges x = {e ∈ H.maximalEdges | x ∈ e} := rfl
+
 /-- Membership characterization for `Hypergraph.strongIncEdges`. -/
 @[simp] theorem mem_strongIncEdges_iff {H : Hypergraph V} {x : V} {e : Set V} :
     e ∈ H.strongIncEdges x ↔ H.IsMaximalEdge e ∧ x ∈ e := Iff.rfl
+
 /-- Every strongly incident hyperedge is incident to `x`. -/
 theorem strongIncEdges_subset_incEdges (H : Hypergraph V) (x : V) :
     H.strongIncEdges x ⊆ H.incEdges x := fun _ he ↦ ⟨he.1.1, he.2⟩
+
 /-- The strong degree $s_H(x)$ of `x` in `H`. -/
 noncomputable def strongDegree (H : Hypergraph V) (x : V) : ℕ := (H.strongIncEdges x).ncard
+
 /-- Definitional unfolding of `Hypergraph.strongDegree`. -/
 lemma strongDegree_def (H : Hypergraph V) (x : V) : H.strongDegree x = (H.strongIncEdges x).ncard :=
     rfl
+
 /-- Vertices outside `V(H)` have strong degree `0`. -/
 theorem strongDegree_eq_zero_of_notMem {H : Hypergraph V} {x : V} (hx : x ∉ V(H)) :
     H.strongDegree x = 0 := by
   have hempty : H.strongIncEdges x = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ he ↦
     hx (H.mem_vertexSet_of_mem_edgeSet he.1.1 he.2)
   rw [strongDegree_def, hempty, Set.ncard_empty]
+
 /-- Strong degree is at most degree whenever `H.incEdges x` is finite. -/
 theorem strongDegree_le_degree {H : Hypergraph V} {x : V} (hf : (H.incEdges x).Finite) :
     H.strongDegree x ≤ H.degree x := Set.ncard_le_ncard (strongIncEdges_subset_incEdges H x) hf
+
 /-- When `E(H)` is finite, strong degree is at most `E(H).ncard`. -/
 theorem strongDegree_le_edgeSet_ncard {H : Hypergraph V} (hE : E(H).Finite) (x : V) :
     H.strongDegree x ≤ E(H).ncard :=
   Set.ncard_le_ncard ((strongIncEdges_subset_incEdges H x).trans (H.incEdges_subset_edgeSet x)) hE
+
 /-- When `E(H)` is finite, every hyperedge is contained in a maximal hyperedge. -/
 theorem exists_isMaximalEdge_superset {H : Hypergraph V} (hE : E(H).Finite) {e : Set V}
     (he : e ∈ E(H)) : ∃ m : Set V, H.IsMaximalEdge m ∧ e ⊆ m := by
   obtain ⟨m, hm⟩ := (hE.subset (fun _ hf ↦ hf.1) : {f ∈ E(H) | e ⊆ f}.Finite).exists_maximal
     ⟨e, he, Set.Subset.rfl⟩
   exact ⟨m, ⟨hm.prop.1, fun f hf hmf ↦ hm.eq_of_subset ⟨hf, hm.prop.2.trans hmf⟩ hmf⟩, hm.prop.2⟩
+
 /-- When `E(H)` is finite and `H` is edge-covering, every `x ∈ V(H)` has `1 ≤ H.strongDegree x`. -/
 theorem one_le_strongDegree_of_isEdgeCovering {H : Hypergraph V} (hE : E(H).Finite)
     (hcov : H.IsEdgeCovering) {x : V} (hx : x ∈ V(H)) : 1 ≤ H.strongDegree x := by
@@ -177,22 +205,28 @@ theorem one_le_strongDegree_of_isEdgeCovering {H : Hypergraph V} (hE : E(H).Fini
   obtain ⟨m, hm, hem⟩ := exists_isMaximalEdge_superset hE he
   exact (Set.ncard_pos (hE.subset ((strongIncEdges_subset_incEdges H x).trans
     (H.incEdges_subset_edgeSet x)))).mpr ⟨m, hm, hem hxe⟩
+
 /-- The minimum strong degree $s(H)$ of `H`. -/
 noncomputable def minStrongDegree (H : Hypergraph V) : ℕ := sInf (H.strongDegree '' V(H))
+
 /-- Definitional unfolding of `Hypergraph.minStrongDegree`. -/
 lemma minStrongDegree_def (H : Hypergraph V) : H.minStrongDegree = sInf (H.strongDegree '' V(H)) :=
     rfl
+
 /-- Minimum strong degree is at most the strong degree of any vertex in `V(H)`. -/
 theorem minStrongDegree_le_strongDegree {H : Hypergraph V} {x : V} (hx : x ∈ V(H)) :
     H.minStrongDegree ≤ H.strongDegree x := Nat.sInf_le (Set.mem_image_of_mem H.strongDegree hx)
+
 /-- Attainment of `H.minStrongDegree` when `V(H)` is nonempty. -/
 theorem exists_mem_strongDegree_eq_minStrongDegree {H : Hypergraph V} (hne : V(H).Nonempty) :
     ∃ x ∈ V(H), H.strongDegree x = H.minStrongDegree := by
   obtain ⟨x, hx⟩ := hne; exact Nat.sInf_mem ⟨_, Set.mem_image_of_mem H.strongDegree hx⟩
+
 /-- Lower-bound criterion for `H.minStrongDegree`. -/
 theorem le_minStrongDegree {H : Hypergraph V} (hne : V(H).Nonempty) {k : ℕ}
     (h : ∀ x ∈ V(H), k ≤ H.strongDegree x) : k ≤ H.minStrongDegree := by
   obtain ⟨x, hx, hxeq⟩ := exists_mem_strongDegree_eq_minStrongDegree hne; exact hxeq ▸ h x hx
+
 /-- When `E(H)` is finite and `V(H)` is nonempty, `H.minStrongDegree ≤ H.minDegree`. -/
 theorem minStrongDegree_le_minDegree {H : Hypergraph V} (hE : E(H).Finite) (hne : V(H).Nonempty) :
     H.minStrongDegree ≤ H.minDegree := by
@@ -201,54 +235,70 @@ theorem minStrongDegree_le_minDegree {H : Hypergraph V} (hE : E(H).Finite) (hne 
   rw [minDegree_def, ← hx_min]
   exact (minStrongDegree_le_strongDegree hxV).trans
     (strongDegree_le_degree (hE.subset (H.incEdges_subset_edgeSet x)))
+
 /-- The degeneracy $\hat{\delta}(H)$ of `H`. -/
 noncomputable def degeneracy (H : Hypergraph V) : ℕ :=
   sSup {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minDegree = d}
+
 /-- Definitional unfolding of `Hypergraph.degeneracy`. -/
 lemma degeneracy_def (H : Hypergraph V) :
     H.degeneracy = sSup {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minDegree = d} := rfl
+
 /-- The strong degeneracy $\hat{s}(H)$ of `H`. -/
 noncomputable def strongDegeneracy (H : Hypergraph V) : ℕ :=
   sSup {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minStrongDegree = d}
+
 /-- Definitional unfolding of `Hypergraph.strongDegeneracy`. -/
 lemma strongDegeneracy_def (H : Hypergraph V) :
     H.strongDegeneracy =
       sSup {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minStrongDegree = d} := rfl
+
 /-- Vertices of `H` outside `R` and outside every hyperedge meeting `R`. -/
 def strongSubsetOf (H : Hypergraph V) (R : Set V) : Set V :=
   V(H) \ (R ∪ ⋃₀ {e ∈ E(H) | (e ∩ R).Nonempty})
+
 /-- Definitional unfolding of `Hypergraph.strongSubsetOf`. -/
 lemma strongSubsetOf_def (H : Hypergraph V) (R : Set V) :
     H.strongSubsetOf R = V(H) \ (R ∪ ⋃₀ {e ∈ E(H) | (e ∩ R).Nonempty}) := rfl
+
 /-- Membership characterization for `Hypergraph.strongSubsetOf`. -/
 @[simp] theorem mem_strongSubsetOf_iff {H : Hypergraph V} {R : Set V} {v : V} :
     v ∈ H.strongSubsetOf R ↔
       v ∈ V(H) ∧ v ∉ R ∧ ∀ e ∈ E(H), (e ∩ R).Nonempty → v ∉ e := by
   simp [strongSubsetOf_def, not_or]
+
 /-- Removing `∅` yields `V(H)`. -/
 @[simp] theorem strongSubsetOf_empty (H : Hypergraph V) : H.strongSubsetOf ∅ = V(H) := by
   ext v; simp
+
 /-- Every `H.strongSubsetOf R` is a subset of `V(H)`. -/
 theorem strongSubsetOf_subset_vertexSet (H : Hypergraph V) (R : Set V) :
     H.strongSubsetOf R ⊆ V(H) := Set.sdiff_subset
+
 /-- `W` is a strong subset of `H` if `W.Nonempty` and `W = H.strongSubsetOf R` for `R ⊆ V(H)`. -/
 def IsStrongSubset (H : Hypergraph V) (W : Set V) : Prop :=
   W.Nonempty ∧ ∃ R ⊆ V(H), W = H.strongSubsetOf R
+
 /-- Definitional unfolding of `Hypergraph.IsStrongSubset`. -/
 lemma isStrongSubset_def (H : Hypergraph V) (W : Set V) :
     H.IsStrongSubset W = (W.Nonempty ∧ ∃ R ⊆ V(H), W = H.strongSubsetOf R) := rfl
+
 /-- Every strong subset is nonempty. -/
 theorem IsStrongSubset.nonempty {H : Hypergraph V} {W : Set V} (hW : H.IsStrongSubset W) :
     W.Nonempty := hW.1
+
 /-- Every strong subset is contained in `V(H)`. -/
 theorem IsStrongSubset.subset_vertexSet {H : Hypergraph V} {W : Set V} (hW : H.IsStrongSubset W) :
     W ⊆ V(H) := by rcases hW with ⟨_, R, _, rfl⟩; exact strongSubsetOf_subset_vertexSet H R
+
 /-- When `V(H)` is nonempty, `V(H)` is a strong subset of `H`. -/
 theorem isStrongSubset_vertexSet {H : Hypergraph V} (hne : V(H).Nonempty) :
     H.IsStrongSubset V(H) := ⟨hne, ∅, Set.empty_subset _, (strongSubsetOf_empty H).symm⟩
+
 /-- The mighty degeneracy $\hat{m}(H)$ of `H`. -/
 noncomputable def mightyDegeneracy (H : Hypergraph V) : ℕ :=
   sSup {d : ℕ | ∃ W : Set V, H.IsStrongSubset W ∧ (H.trace W).minStrongDegree = d}
+
 /-- Definitional unfolding of `Hypergraph.mightyDegeneracy`. -/
 lemma mightyDegeneracy_def (H : Hypergraph V) :
     H.mightyDegeneracy =
@@ -257,13 +307,16 @@ lemma mightyDegeneracy_def (H : Hypergraph V) :
 private lemma trace_edgeSet_subset_image (H : Hypergraph V) (S : Set V) :
     E(H.trace S) ⊆ (fun e : Set V ↦ e ∩ S) '' E(H) := by
   rintro f hf; obtain ⟨e, he, -, rfl⟩ := (H.mem_trace_edgeSet_iff).mp hf; exact ⟨e, he, rfl⟩
+
 /-- Tracing on `S` cannot increase the number of hyperedges when `E(H)` is finite. -/
 theorem trace_edgeSet_ncard_le {H : Hypergraph V} (hE : E(H).Finite) (S : Set V) :
     E(H.trace S).ncard ≤ E(H).ncard :=
   (Set.ncard_le_ncard (trace_edgeSet_subset_image H S) (hE.image _)).trans (Set.ncard_image_le hE)
+
 /-- Tracing on `S` preserves finiteness of the hyperedge set. -/
 theorem trace_finite_edgeSet {H : Hypergraph V} (hE : E(H).Finite) (S : Set V) :
     E(H.trace S).Finite := (hE.image _).subset (trace_edgeSet_subset_image H S)
+
 /-- When `E(H)` is finite, `(H.trace S).minStrongDegree ≤ E(H).ncard` for nonempty `S ⊆ V(H)`. -/
 theorem minStrongDegree_trace_le {H : Hypergraph V} (hE : E(H).Finite) {S : Set V}
     (hSV : S ⊆ V(H)) (hne : S.Nonempty) : (H.trace S).minStrongDegree ≤ E(H).ncard := by
@@ -271,6 +324,7 @@ theorem minStrongDegree_trace_le {H : Hypergraph V} (hE : E(H).Finite) {S : Set 
   exact (minStrongDegree_le_strongDegree (⟨hSV hxS, hxS⟩ : x ∈ V(H.trace S))).trans
     ((strongDegree_le_edgeSet_ncard (trace_finite_edgeSet hE S) x).trans
       (trace_edgeSet_ncard_le hE S))
+
 /-- Upper bound for `H.degeneracy` when `E(H)` is finite. -/
 theorem bddAbove_degeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     BddAbove {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minDegree = d} :=
@@ -280,20 +334,24 @@ theorem bddAbove_degeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     rw [degree_def]
     exact (Set.ncard_le_ncard ((H.trace S).incEdges_subset_edgeSet x)
       (trace_finite_edgeSet hE S)).trans (trace_edgeSet_ncard_le hE S)⟩
+
 /-- Upper bound for `H.strongDegeneracy` when `E(H)` is finite. -/
 theorem bddAbove_strongDegeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     BddAbove {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minStrongDegree = d} :=
   ⟨E(H).ncard, by rintro d ⟨S, hSV, hne, rfl⟩; exact minStrongDegree_trace_le hE hSV hne⟩
+
 /-- Upper bound for `H.mightyDegeneracy` when `E(H)` is finite. -/
 theorem bddAbove_mightyDegeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     BddAbove {d : ℕ | ∃ W : Set V, H.IsStrongSubset W ∧ (H.trace W).minStrongDegree = d} :=
   ⟨E(H).ncard, by
     rintro d ⟨W, hW, rfl⟩; exact minStrongDegree_trace_le hE hW.subset_vertexSet hW.nonempty⟩
+
 /-- When `E(H)` is finite, `(H.trace S).minStrongDegree ≤ H.strongDegeneracy`. -/
 theorem minStrongDegree_trace_le_strongDegeneracy {H : Hypergraph V} (hE : E(H).Finite)
     {S : Set V} (hSV : S ⊆ V(H)) (hne : S.Nonempty) :
     (H.trace S).minStrongDegree ≤ H.strongDegeneracy :=
   le_csSup (bddAbove_strongDegeneracy hE) ⟨S, hSV, hne, rfl⟩
+
 /-- Upper-bound criterion for `H.strongDegeneracy`. -/
 theorem strongDegeneracy_le {H : Hypergraph V} {k : ℕ}
     (h : ∀ S ⊆ V(H), S.Nonempty → (H.trace S).minStrongDegree ≤ k) :
@@ -301,6 +359,7 @@ theorem strongDegeneracy_le {H : Hypergraph V} {k : ℕ}
   by_cases hne : {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minStrongDegree = d}.Nonempty
   · exact csSup_le hne fun _ ⟨S, hSV, hSne, hEq⟩ ↦ hEq ▸ h S hSV hSne
   · simp [strongDegeneracy_def, Set.not_nonempty_iff_eq_empty.mp hne]
+
 /-- Attainment of `H.strongDegeneracy` when `E(H)` is finite and `V(H)` is nonempty. -/
 theorem exists_trace_minStrongDegree_eq_strongDegeneracy {H : Hypergraph V} (hE : E(H).Finite)
     (hne : V(H).Nonempty) :
@@ -308,11 +367,13 @@ theorem exists_trace_minStrongDegree_eq_strongDegeneracy {H : Hypergraph V} (hE 
   Nat.sSup_mem (⟨(H.trace V(H)).minStrongDegree, V(H), Set.Subset.rfl, hne, rfl⟩ :
     {d : ℕ | ∃ S ⊆ V(H), S.Nonempty ∧ (H.trace S).minStrongDegree = d}.Nonempty)
     (bddAbove_strongDegeneracy hE)
+
 /-- When `E(H)` is finite, `(H.trace W).minStrongDegree ≤ H.mightyDegeneracy` for `W`. -/
 theorem minStrongDegree_trace_le_mightyDegeneracy {H : Hypergraph V} (hE : E(H).Finite)
     {W : Set V} (hW : H.IsStrongSubset W) :
     (H.trace W).minStrongDegree ≤ H.mightyDegeneracy :=
   le_csSup (bddAbove_mightyDegeneracy hE) ⟨W, hW, rfl⟩
+
 /-- Upper-bound criterion for `H.mightyDegeneracy`. -/
 theorem mightyDegeneracy_le {H : Hypergraph V} {k : ℕ}
     (h : ∀ W : Set V, H.IsStrongSubset W → (H.trace W).minStrongDegree ≤ k) :
@@ -321,32 +382,38 @@ theorem mightyDegeneracy_le {H : Hypergraph V} {k : ℕ}
     (H.trace W).minStrongDegree = d}.Nonempty
   · exact csSup_le hne fun _ ⟨W, hW, hEq⟩ ↦ hEq ▸ h W hW
   · simp [mightyDegeneracy_def, Set.not_nonempty_iff_eq_empty.mp hne]
+
 /-- Tracing preserves `IsEdgeCovering`. -/
 theorem isEdgeCovering_trace {H : Hypergraph V} (hcov : H.IsEdgeCovering) (S : Set V) :
     (H.trace S).IsEdgeCovering := by
   rw [isEdgeCovering_iff_forall_mem]; intro x ⟨hxV, hxS⟩
   obtain ⟨e, heH, hxe⟩ := (isEdgeCovering_iff_forall_mem H).mp hcov x hxV
   exact ⟨e ∩ S, (H.mem_trace_edgeSet_iff).mpr ⟨e, heH, ⟨x, hxe, hxS⟩, rfl⟩, ⟨hxe, hxS⟩⟩
+
 /-- When `E(H)` is finite, `(H.trace S).minDegree ≤ H.degeneracy` for nonempty `S ⊆ V(H)`. -/
 theorem minDegree_trace_le_degeneracy {H : Hypergraph V} (hE : E(H).Finite)
     {S : Set V} (hSV : S ⊆ V(H)) (hne : S.Nonempty) :
     (H.trace S).minDegree ≤ H.degeneracy :=
   le_csSup (bddAbove_degeneracy hE) ⟨S, hSV, hne, rfl⟩
+
 /-- Mighty degeneracy is at most strong degeneracy ($\hat{m}(H) \le \hat{s}(H)$). -/
 theorem mightyDegeneracy_le_strongDegeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     H.mightyDegeneracy ≤ H.strongDegeneracy :=
   mightyDegeneracy_le fun _ hW ↦
     minStrongDegree_trace_le_strongDegeneracy hE hW.subset_vertexSet hW.nonempty
+
 /-- Strong degeneracy is at most degeneracy ($\hat{s}(H) \le \hat{\delta}(H)$). -/
 theorem strongDegeneracy_le_degeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     H.strongDegeneracy ≤ H.degeneracy :=
   strongDegeneracy_le fun S hSV hSne ↦
     (minStrongDegree_le_minDegree (trace_finite_edgeSet hE S)
       (hSne.mono fun _ hx ↦ ⟨hSV hx, hx⟩)).trans (minDegree_trace_le_degeneracy hE hSV hSne)
+
 /-- Combined degeneracy chain $\hat{m}(H) \le \hat{s}(H) \le \hat{\delta}(H)$. -/
 theorem mightyDegeneracy_le_strongDegeneracy_le_degeneracy {H : Hypergraph V} (hE : E(H).Finite) :
     H.mightyDegeneracy ≤ H.strongDegeneracy ∧ H.strongDegeneracy ≤ H.degeneracy :=
   ⟨mightyDegeneracy_le_strongDegeneracy hE, strongDegeneracy_le_degeneracy hE⟩
+
 /-- Strong degrees in `H.trace V(H)` equal strong degrees in `H`. -/
 theorem strongDegree_trace_vertexSet (H : Hypergraph V) (x : V) :
     (H.trace V(H)).strongDegree x = H.strongDegree x := by
@@ -367,16 +434,19 @@ theorem strongDegree_trace_vertexSet (H : Hypergraph V) (x : V) :
       rw [Set.inter_eq_left.mpr (H.subset_vertexSet_of_mem_edgeSet hf₀)] at hef ⊢
       exact hmax f₀ hf₀ hef
   simp [strongDegree_def, heq]
+
 /-- Minimum strong degree of `H.trace V(H)` equals `H.minStrongDegree`. -/
 theorem minStrongDegree_trace_vertexSet (H : Hypergraph V) :
     (H.trace V(H)).minStrongDegree = H.minStrongDegree := by
   simp only [minStrongDegree_def, trace_vertexSet, Set.inter_self]
   congr 1; ext d; simp [strongDegree_trace_vertexSet]
+
 /-- When `E(H)` is finite and `V(H)` is nonempty, `H.minStrongDegree ≤ H.mightyDegeneracy`. -/
 theorem minStrongDegree_le_mightyDegeneracy {H : Hypergraph V} (hE : E(H).Finite)
     (hne : V(H).Nonempty) : H.minStrongDegree ≤ H.mightyDegeneracy := by
   rw [← minStrongDegree_trace_vertexSet H]
   exact minStrongDegree_trace_le_mightyDegeneracy hE (isStrongSubset_vertexSet hne)
+
 /-- Iterated trace `(H.trace S).trace W` equals `H.trace W` whenever `W ⊆ S`. -/
 theorem trace_trace_of_subset (H : Hypergraph V) {W S : Set V} (hWS : W ⊆ S) :
     (H.trace S).trace W = H.trace W := by
@@ -389,6 +459,7 @@ theorem trace_trace_of_subset (H : Hypergraph V) {W S : Set V} (hWS : W ⊆ S) :
       refine ⟨e ∩ S, ⟨e, he, hne.mono (Set.inter_subset_inter_right e hWS), rfl⟩, ?_, ?_⟩
       · rwa [Set.inter_assoc, Set.inter_eq_right.mpr hWS]
       · rw [Set.inter_assoc, Set.inter_eq_right.mpr hWS]
+
 /-- Trace monotonicity of strong degree when `E(H)` is finite, `W ⊆ S`, and `x ∈ W`. -/
 theorem strongDegree_trace_le_of_subset {H : Hypergraph V} (hE : E(H).Finite)
     {W S : Set V} (hWS : W ⊆ S) {x : V} (hxW : x ∈ W) :
@@ -422,6 +493,7 @@ theorem strongDegree_trace_le_of_subset {H : Hypergraph V} (hE : E(H).Finite)
   have : Finite ((H.trace S).strongIncEdges x) :=
     hE_S.subset ((strongIncEdges_subset_incEdges _ x).trans ((H.trace S).incEdges_subset_edgeSet x))
   simpa [strongDegree_def, Set.ncard_coe_finset] using Nat.card_le_card_of_injective φ hφinj
+
 /-- Strong-subset peeling invariant for `H.strongSubsetOf (insert x R)`. -/
 theorem strongSubsetOf_insert {H : Hypergraph V} (hE : E(H).Finite) {R : Set V}
     {x : V} (hxW : x ∈ H.strongSubsetOf R) :
@@ -763,15 +835,19 @@ variable {V : Type*}
 /-- Suffix vertex set `{xs[i], xs[i+1], ..., xs[n-1]}` remaining at step `i`. -/
 def peelSuffix (xs : List V) (i : Fin xs.length) : Set V :=
   {v | ∃ j : Fin xs.length, i ≤ j ∧ xs[j] = v}
+
 /-- Definitional unfolding of `Hypergraph.peelSuffix`. -/
 lemma peelSuffix_def (xs : List V) (i : Fin xs.length) :
     peelSuffix xs i = {v | ∃ j : Fin xs.length, i ≤ j ∧ xs[j] = v} := rfl
+
 /-- Membership characterization for `Hypergraph.peelSuffix`. -/
 @[simp] theorem mem_peelSuffix_iff {xs : List V} {i : Fin xs.length} {v : V} :
     v ∈ peelSuffix xs i ↔ ∃ j : Fin xs.length, i ≤ j ∧ xs[j] = v := Iff.rfl
+
 /-- `xs[i]` belongs to `peelSuffix xs i`. -/
 theorem getElem_mem_peelSuffix (xs : List V) (i : Fin xs.length) : xs[i] ∈ peelSuffix xs i :=
   ⟨i, le_rfl, rfl⟩
+
 /-- Every peeling suffix is nonempty. -/
 theorem peelSuffix_nonempty (xs : List V) (i : Fin xs.length) : (peelSuffix xs i).Nonempty :=
   ⟨xs[i], getElem_mem_peelSuffix xs i⟩
@@ -792,16 +868,20 @@ private lemma peelSuffix_cons_succ (x : V) (xs : List V) (i : Fin xs.length) :
 
 /-- `xs` is a peeling order of `H` if `xs.Nodup` and its elements are `V(H)`. -/
 def IsPeelOrder (H : Hypergraph V) (xs : List V) : Prop := xs.Nodup ∧ ∀ v : V, v ∈ xs ↔ v ∈ V(H)
+
 /-- Definitional unfolding of `Hypergraph.IsPeelOrder`. -/
 lemma isPeelOrder_def (H : Hypergraph V) (xs : List V) :
     H.IsPeelOrder xs = (xs.Nodup ∧ ∀ v : V, v ∈ xs ↔ v ∈ V(H)) := rfl
+
 /-- Characterization of `Hypergraph.IsPeelOrder`. -/
 theorem isPeelOrder_iff {H : Hypergraph V} {xs : List V} :
     H.IsPeelOrder xs ↔ xs.Nodup ∧ ∀ v : V, v ∈ xs ↔ v ∈ V(H) := Iff.rfl
+
 /-- Every peeling suffix of a peeling order is a subset of `V(H)`. -/
 theorem IsPeelOrder.peelSuffix_subset_vertexSet {H : Hypergraph V} {xs : List V}
     (hxs : H.IsPeelOrder xs) (i : Fin xs.length) : peelSuffix xs i ⊆ V(H) := by
   rintro v ⟨j, -, rfl⟩; exact (hxs.2 _).mp (List.getElem_mem j.2)
+
 /-- Length of any peeling order equals `V(H).ncard` when `V(H)` is finite. -/
 theorem IsPeelOrder.length_eq_ncard {H : Hypergraph V} (hV : V(H).Finite) {xs : List V}
     (hxs : H.IsPeelOrder xs) : xs.length = V(H).ncard := by
@@ -809,24 +889,29 @@ theorem IsPeelOrder.length_eq_ncard {H : Hypergraph V} (hV : V(H).Finite) {xs : 
   have hset : xs.toFinset = hV.toFinset := by
     ext v; simp only [List.mem_toFinset, Set.Finite.mem_toFinset]; exact hxs.2 v
   rw [← List.toFinset_card_of_nodup hxs.1, hset, Set.ncard_eq_toFinset_card V(H) hV]
+
 /-- Peeling strong degree of `xs` in `H`. -/
 noncomputable def peelStrongDeg (H : Hypergraph V) (xs : List V) : ℕ :=
   Finset.univ.sup fun i : Fin xs.length ↦ (H.trace (peelSuffix xs i)).strongDegree xs[i]
+
 /-- Definitional unfolding of `Hypergraph.peelStrongDeg`. -/
 lemma peelStrongDeg_def (H : Hypergraph V) (xs : List V) :
     H.peelStrongDeg xs =
       Finset.univ.sup fun i : Fin xs.length ↦ (H.trace (peelSuffix xs i)).strongDegree xs[i] :=
   rfl
+
 /-- Each step's strong degree is at most `H.peelStrongDeg xs`. -/
 theorem le_peelStrongDeg (H : Hypergraph V) (xs : List V) (i : Fin xs.length) :
     (H.trace (peelSuffix xs i)).strongDegree xs[i] ≤ H.peelStrongDeg xs :=
   Finset.le_sup (f := fun j : Fin xs.length ↦
     (H.trace (peelSuffix xs j)).strongDegree xs[j]) (Finset.mem_univ i)
+
 /-- Universal upper-bound characterization of `H.peelStrongDeg xs`. -/
 theorem peelStrongDeg_le_iff {H : Hypergraph V} {xs : List V} {k : ℕ} :
     H.peelStrongDeg xs ≤ k ↔
       ∀ i : Fin xs.length, (H.trace (peelSuffix xs i)).strongDegree xs[i] ≤ k :=
   ⟨fun h i ↦ (le_peelStrongDeg H xs i).trans h, fun h ↦ Finset.sup_le fun i _ ↦ h i⟩
+
 /-- For any peeling order `xs` of `H`, `H.strongDegeneracy ≤ H.peelStrongDeg xs`. -/
 theorem strongDegeneracy_le_peelStrongDeg {H : Hypergraph V} (hE : E(H).Finite) {xs : List V}
     (hxs : H.IsPeelOrder xs) : H.strongDegeneracy ≤ H.peelStrongDeg xs := by
@@ -845,6 +930,7 @@ theorem strongDegeneracy_le_peelStrongDeg {H : Hypergraph V} (hE : E(H).Finite) 
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa [hkw] using hwS⟩), hkw⟩
   exact (minStrongDegree_le_strongDegree (⟨hSV hj_mem, hj_mem⟩ : xs[j] ∈ V(H.trace S))).trans
     ((strongDegree_trace_le_of_subset hE hSsub hj_mem).trans (le_peelStrongDeg H xs j))
+
 /-- `xs` is a greedy strong-degree sequence of `H` if `xs` is a peeling order and each `xs[i]`
 attains `(H.trace (peelSuffix xs i)).minStrongDegree`. -/
 def IsGreedyStrongDegSeq (H : Hypergraph V) (xs : List V) : Prop :=
@@ -852,6 +938,7 @@ def IsGreedyStrongDegSeq (H : Hypergraph V) (xs : List V) : Prop :=
     ∀ i : Fin xs.length,
       (H.trace (peelSuffix xs i)).strongDegree xs[i] =
         (H.trace (peelSuffix xs i)).minStrongDegree
+
 /-- Definitional unfolding of `Hypergraph.IsGreedyStrongDegSeq`. -/
 lemma isGreedyStrongDegSeq_def (H : Hypergraph V) (xs : List V) :
     H.IsGreedyStrongDegSeq xs =
@@ -859,6 +946,7 @@ lemma isGreedyStrongDegSeq_def (H : Hypergraph V) (xs : List V) :
         ∀ i : Fin xs.length,
           (H.trace (peelSuffix xs i)).strongDegree xs[i] =
             (H.trace (peelSuffix xs i)).minStrongDegree) := rfl
+
 /-- Characterization of `Hypergraph.IsGreedyStrongDegSeq`. -/
 theorem isGreedyStrongDegSeq_iff {H : Hypergraph V} {xs : List V} :
     H.IsGreedyStrongDegSeq xs ↔
@@ -866,6 +954,7 @@ theorem isGreedyStrongDegSeq_iff {H : Hypergraph V} {xs : List V} :
         ∀ i : Fin xs.length,
           (H.trace (peelSuffix xs i)).strongDegree xs[i] =
             (H.trace (peelSuffix xs i)).minStrongDegree := Iff.rfl
+
 /-- Every hypergraph `H` with finite vertex set `V(H)` admits a greedy strong-degree peeling
 sequence. -/
 theorem exists_isGreedyStrongDegSeq {H : Hypergraph V} (hV : V(H).Finite) :
@@ -905,6 +994,7 @@ theorem exists_isGreedyStrongDegSeq {H : Hypergraph V} (hV : V(H).Finite) :
       exact hmin_r ⟨k, hk'⟩
   · have hSemp : S = ∅ := Set.not_nonempty_iff_eq_empty.mp hSne
     exact ⟨[], List.nodup_nil, fun v ↦ by simp [hSemp], fun i ↦ Fin.elim0 i⟩
+
 /-- Every greedy strong-degree peeling sequence attains `H.strongDegeneracy`. -/
 theorem IsGreedyStrongDegSeq.peelStrongDeg_eq_strongDegeneracy {H : Hypergraph V}
     (hE : E(H).Finite) {xs : List V} (hxs : H.IsGreedyStrongDegSeq xs) :

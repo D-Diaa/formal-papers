@@ -425,9 +425,11 @@ def ofStarAlgEquiv (Φ : A ≃⋆ₐ[ℂ] B) : ElliottInvariantEquiv A B where
 /-- The $K_0$-component of `ofStarAlgEquiv Φ` is `OrderedK0.congrStarAlgEquiv Φ`. -/
 @[simp] theorem ofStarAlgEquiv_k0Equiv (Φ : A ≃⋆ₐ[ℂ] B) :
     (ofStarAlgEquiv Φ).k0Equiv = StarProjection.OrderedK0.congrStarAlgEquiv Φ := rfl
+
 /-- The $K_1$-component of `ofStarAlgEquiv Φ` is `K1Group.congr Φ`. -/
 @[simp] theorem ofStarAlgEquiv_k1Equiv (Φ : A ≃⋆ₐ[ℂ] B) :
     (ofStarAlgEquiv Φ).k1Equiv = K1Group.congr Φ := rfl
+
 /-- The tracial-simplex component of `ofStarAlgEquiv Φ` is `equivOfStarAlgEquiv Φ`. -/
 @[simp] theorem ofStarAlgEquiv_traceEquiv (Φ : A ≃⋆ₐ[ℂ] B) :
     (ofStarAlgEquiv Φ).traceEquiv = TracialStateSpace.equivOfStarAlgEquiv Φ := rfl

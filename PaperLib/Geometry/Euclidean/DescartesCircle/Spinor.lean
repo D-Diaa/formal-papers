@@ -95,47 +95,62 @@ def complexDot (u v : ℂ) : ℝ := (starRingEnd ℂ u * v).re
 def complexCross (u v : ℂ) : ℝ := (starRingEnd ℂ u * v).im
 
 lemma complexDot_def (u v : ℂ) : complexDot u v = (starRingEnd ℂ u * v).re := rfl
+
 lemma complexCross_def (u v : ℂ) : complexCross u v = (starRingEnd ℂ u * v).im := rfl
 
 lemma complexDot_re_im (u v : ℂ) : complexDot u v = u.re * v.re + u.im * v.im := by
   simp [complexDot, Complex.mul_re]
+
 lemma complexCross_re_im (u v : ℂ) : complexCross u v = u.re * v.im - u.im * v.re := by
   simp [complexCross, Complex.mul_im]; ring
+
 lemma complexDot_comm (u v : ℂ) : complexDot u v = complexDot v u := by
   simp only [complexDot_re_im]; ring
+
 lemma complexCross_anticomm (u v : ℂ) : complexCross u v = -complexCross v u := by
   simp only [complexCross_re_im]; ring
 
 @[simp] lemma complexDot_self (u : ℂ) : complexDot u u = Complex.normSq u := by
   rw [complexDot_re_im, Complex.normSq_apply]
+
 @[simp] lemma complexCross_self (u : ℂ) : complexCross u u = 0 := by
   rw [complexCross_re_im, mul_comm, sub_self]
+
 @[simp] lemma complexDot_I_mul_self (u : ℂ) : complexDot (Complex.I * u) u = 0 := by
   rw [complexDot_re_im]; simp [mul_comm]
+
 @[simp] lemma complexCross_I_mul_self (u : ℂ) :
     complexCross (Complex.I * u) u = -Complex.normSq u := by
   rw [complexCross_re_im, Complex.normSq_apply]; simp; ring
 
 lemma complexDot_add_left (u₁ u₂ v : ℂ) :
     complexDot (u₁ + u₂) v = complexDot u₁ v + complexDot u₂ v := by simp [complexDot, add_mul]
+
 lemma complexDot_add_right (u v₁ v₂ : ℂ) :
     complexDot u (v₁ + v₂) = complexDot u v₁ + complexDot u v₂ := by simp [complexDot, mul_add]
+
 lemma complexDot_neg_left (u v : ℂ) : complexDot (-u) v = -complexDot u v := by simp [complexDot]
+
 lemma complexDot_neg_right (u v : ℂ) : complexDot u (-v) = -complexDot u v := by simp [complexDot]
+
 lemma complexCross_add_left (u₁ u₂ v : ℂ) :
     complexCross (u₁ + u₂) v = complexCross u₁ v + complexCross u₂ v := by
   simp [complexCross, add_mul]
+
 lemma complexCross_add_right (u v₁ v₂ : ℂ) :
     complexCross u (v₁ + v₂) = complexCross u v₁ + complexCross u v₂ := by
   simp [complexCross, mul_add]
+
 lemma complexCross_neg_left (u v : ℂ) :
     complexCross (-u) v = -complexCross u v := by simp [complexCross]
+
 lemma complexCross_neg_right (u v : ℂ) :
     complexCross u (-v) = -complexCross u v := by simp [complexCross]
 
 lemma complexNormSq_add_eq (u v : ℂ) :
     Complex.normSq (u + v) = Complex.normSq u + Complex.normSq v + 2 * complexDot u v := by
   simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, complexDot_re_im]; ring
+
 lemma complexNormSq_sub_eq (u v : ℂ) :
     Complex.normSq (u - v) = Complex.normSq u + Complex.normSq v - 2 * complexDot u v := by
   simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, complexDot_re_im]; ring

@@ -66,10 +66,12 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 `α (μ x y) = μ (α x) (α y)` for all `x, y : A`. -/
 def IsMultiplicative (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   ∀ x y : A, α (μ x y) = μ (α x) (α y)
+
 /-- Definitional unfolding of `HomAlgebra.IsMultiplicative`. -/
 theorem isMultiplicative_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsMultiplicative μ α = ∀ x y : A, α (μ x y) = μ (α x) (α y) :=
   rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsMultiplicative`. -/
 @[simp, grind =]
 theorem isMultiplicative_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
@@ -109,9 +111,11 @@ theorem IsMultiplicative.symm {μ : A →ₗ[R] A →ₗ[R] A} {α : A ≃ₗ[R]
 /-- An `R`-bilinear operation `μ` on `A` is commutative if `μ x y = μ y x` for all `x, y : A`. -/
 def IsCommBilin (μ : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∀ x y : A, μ x y = μ y x
+
 /-- Definitional unfolding of `HomAlgebra.IsCommBilin`. -/
 theorem isCommBilin_def (μ : A →ₗ[R] A →ₗ[R] A) :
     IsCommBilin μ = ∀ x y : A, μ x y = μ y x := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsCommBilin`. -/
 @[simp, grind =] theorem isCommBilin_iff {μ : A →ₗ[R] A →ₗ[R] A} :
     IsCommBilin μ ↔ ∀ x y : A, μ x y = μ y x := Iff.rfl
@@ -120,9 +124,11 @@ theorem isCommBilin_def (μ : A →ₗ[R] A →ₗ[R] A) :
 `bracket x y = -bracket y x` for all `x, y : A`. -/
 def IsSkewBilin (bracket : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∀ x y : A, bracket x y = -bracket y x
+
 /-- Definitional unfolding of `HomAlgebra.IsSkewBilin`. -/
 theorem isSkewBilin_def (bracket : A →ₗ[R] A →ₗ[R] A) :
     IsSkewBilin bracket = ∀ x y : A, bracket x y = -bracket y x := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsSkewBilin`. -/
 @[simp, grind =] theorem isSkewBilin_iff {bracket : A →ₗ[R] A →ₗ[R] A} :
     IsSkewBilin bracket ↔ ∀ x y : A, bracket x y = -bracket y x := Iff.rfl
@@ -157,9 +163,11 @@ theorem isSkewBilin_of_apply_self_eq_zero {bracket : A →ₗ[R] A →ₗ[R] A}
 `D (μ x y) = μ (D x) y + μ x (D y)` for all `x, y : A`. -/
 def IsBilinDerivation (μ : A →ₗ[R] A →ₗ[R] A) (D : Module.End R A) : Prop :=
   ∀ x y : A, D (μ x y) = μ (D x) y + μ x (D y)
+
 /-- Definitional unfolding of `HomAlgebra.IsBilinDerivation`. -/
 theorem isBilinDerivation_def (μ : A →ₗ[R] A →ₗ[R] A) (D : Module.End R A) :
     IsBilinDerivation μ D = ∀ x y : A, D (μ x y) = μ (D x) y + μ x (D y) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsBilinDerivation`. -/
 @[simp, grind =] theorem isBilinDerivation_iff {μ : A →ₗ[R] A →ₗ[R] A} {D : Module.End R A} :
     IsBilinDerivation μ D ↔ ∀ x y : A, D (μ x y) = μ (D x) y + μ x (D y) := Iff.rfl
@@ -202,9 +210,11 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 (Makhlouf--Silvestrov) if `μ (α x) (μ y z) = μ (μ x y) (α z)` for all `x, y, z : A`. -/
 def IsHomAssoc (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   ∀ x y z : A, μ (α x) (μ y z) = μ (μ x y) (α z)
+
 /-- Definitional unfolding of `HomAlgebra.IsHomAssoc`. -/
 theorem isHomAssoc_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsHomAssoc μ α = ∀ x y z : A, μ (α x) (μ y z) = μ (μ x y) (α z) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsHomAssoc`. -/
 @[simp, grind =] theorem isHomAssoc_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     IsHomAssoc μ α ↔ ∀ x y z : A, μ (α x) (μ y z) = μ (μ x y) (α z) := Iff.rfl
@@ -217,9 +227,11 @@ theorem isHomAssoc_id_iff (μ : A →ₗ[R] A →ₗ[R] A) :
 respect to `μ`. -/
 def IsMultiplicativeHomAssoc (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   IsHomAssoc μ α ∧ IsMultiplicative μ α
+
 /-- Definitional unfolding of `HomAlgebra.IsMultiplicativeHomAssoc`. -/
 theorem isMultiplicativeHomAssoc_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsMultiplicativeHomAssoc μ α = (IsHomAssoc μ α ∧ IsMultiplicative μ α) := rfl
+
 /-- Characterization of `HomAlgebra.IsMultiplicativeHomAssoc`. -/
 @[simp, grind =] theorem isMultiplicativeHomAssoc_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {α : Module.End R A} :
@@ -236,9 +248,11 @@ theorem IsMultiplicativeHomAssoc.isMultiplicative {μ : A →ₗ[R] A →ₗ[R] 
 /-- A Hom-associative algebra `(μ, α)` is commutative if `μ` is commutative. -/
 def IsCommHomAssoc (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   IsHomAssoc μ α ∧ IsCommBilin μ
+
 /-- Definitional unfolding of `HomAlgebra.IsCommHomAssoc`. -/
 theorem isCommHomAssoc_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsCommHomAssoc μ α = (IsHomAssoc μ α ∧ IsCommBilin μ) := rfl
+
 /-- Characterization of `HomAlgebra.IsCommHomAssoc`. -/
 @[simp, grind =] theorem isCommHomAssoc_iff {μ : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     IsCommHomAssoc μ α ↔ IsHomAssoc μ α ∧ IsCommBilin μ := Iff.rfl
@@ -286,11 +300,13 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 def HomJacobi (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   ∀ x y z : A,
     bracket (bracket x y) (α z) + bracket (bracket z x) (α y) + bracket (bracket y z) (α x) = 0
+
 /-- Definitional unfolding of `HomAlgebra.HomJacobi`. -/
 theorem homJacobi_def (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     HomJacobi bracket α = ∀ x y z : A,
       bracket (bracket x y) (α z) + bracket (bracket z x) (α y) +
         bracket (bracket y z) (α x) = 0 := rfl
+
 /-- Pointwise characterization of `HomAlgebra.HomJacobi`. -/
 @[simp, grind =] theorem homJacobi_iff {bracket : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     HomJacobi bracket α ↔ ∀ x y z : A,
@@ -302,9 +318,11 @@ theorem homJacobi_def (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A
 `HomJacobi bracket α`. -/
 def IsHomLie (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : Prop :=
   IsSkewBilin bracket ∧ HomJacobi bracket α
+
 /-- Definitional unfolding of `HomAlgebra.IsHomLie`. -/
 theorem isHomLie_def (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     IsHomLie bracket α = (IsSkewBilin bracket ∧ HomJacobi bracket α) := rfl
+
 /-- Characterization of `HomAlgebra.IsHomLie`. -/
 @[simp, grind =] theorem isHomLie_iff {bracket : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A} :
     IsHomLie bracket α ↔ IsSkewBilin bracket ∧ HomJacobi bracket α := Iff.rfl
@@ -383,10 +401,12 @@ section LieBilinBridge
 def lieBilin (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L] : L →ₗ[R] L →ₗ[R] L :=
   LinearMap.mk₂ R (fun x y ↦ ⁅x, y⁆) (fun x y z ↦ add_lie x y z) (fun r x y ↦ smul_lie r x y)
     (fun x y z ↦ lie_add x y z) (fun r x y ↦ lie_smul r x y)
+
 /-- Definitional unfolding of `HomAlgebra.lieBilin`. -/
 theorem lieBilin_def (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L] :
     lieBilin R L = LinearMap.mk₂ R (fun x y ↦ ⁅x, y⁆) (fun x y z ↦ add_lie x y z)
       (fun r x y ↦ smul_lie r x y) (fun x y z ↦ lie_add x y z) (fun r x y ↦ lie_smul r x y) := rfl
+
 /-- Pointwise evaluation of `HomAlgebra.lieBilin`. -/
 @[simp, grind =]
 theorem lieBilin_apply {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L] (x y : L) :
@@ -426,8 +446,10 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 /-- The commutator bracket `commBilin μ x y = μ x y - μ y x` associated to an `R`-bilinear
 operation `μ`. -/
 def commBilin (μ : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A := μ - μ.flip
+
 /-- Definitional unfolding of `HomAlgebra.commBilin`. -/
 theorem commBilin_def (μ : A →ₗ[R] A →ₗ[R] A) : commBilin μ = μ - μ.flip := rfl
+
 /-- Pointwise evaluation of `HomAlgebra.commBilin`. -/
 @[simp, grind =] theorem commBilin_apply (μ : A →ₗ[R] A →ₗ[R] A) (x y : A) :
     commBilin μ x y = μ x y - μ y x := rfl
@@ -471,9 +493,11 @@ theorem IsHomAssoc.isHomLie_commBilin {μ : A →ₗ[R] A →ₗ[R] A} {α : Mod
 `twistBilin μ α x y = α (μ x y)`. -/
 def twistBilin (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) : A →ₗ[R] A →ₗ[R] A :=
   LinearMap.compr₂ μ α
+
 /-- Definitional unfolding of `HomAlgebra.twistBilin`. -/
 theorem twistBilin_def (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) :
     twistBilin μ α = LinearMap.compr₂ μ α := rfl
+
 /-- Pointwise evaluation `twistBilin μ α x y = α (μ x y)`. -/
 @[simp, grind =] theorem twistBilin_apply (μ : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A) (x y : A) :
     twistBilin μ α x y = α (μ x y) := rfl
@@ -636,9 +660,11 @@ theorem homLieLowerCentralSeries_antitone (bracket : A →ₗ[R] A →ₗ[R] A) 
 `homLieLowerCentralSeries bracket i = ⊥`. -/
 def IsStepNilpotentHomLie (bracket : A →ₗ[R] A →ₗ[R] A) (i : ℕ) : Prop :=
   homLieLowerCentralSeries bracket i = ⊥
+
 /-- Definitional unfolding of `HomAlgebra.IsStepNilpotentHomLie`. -/
 theorem isStepNilpotentHomLie_def (bracket : A →ₗ[R] A →ₗ[R] A) (i : ℕ) :
     IsStepNilpotentHomLie bracket i = (homLieLowerCentralSeries bracket i = ⊥) := rfl
+
 /-- Characterization of `HomAlgebra.IsStepNilpotentHomLie`. -/
 @[simp, grind =] theorem isStepNilpotentHomLie_iff {bracket : A →ₗ[R] A →ₗ[R] A} {i : ℕ} :
     IsStepNilpotentHomLie bracket i ↔ homLieLowerCentralSeries bracket i = ⊥ := Iff.rfl
@@ -670,9 +696,11 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 `B (μ x y) z = B x (μ y z)` for all `x, y, z : A`. -/
 def IsBilinInvariant (μ : A →ₗ[R] A →ₗ[R] A) (B : LinearMap.BilinForm R A) : Prop :=
   ∀ x y z : A, B (μ x y) z = B x (μ y z)
+
 /-- Definitional unfolding of `HomAlgebra.IsBilinInvariant`. -/
 theorem isBilinInvariant_def (μ : A →ₗ[R] A →ₗ[R] A) (B : LinearMap.BilinForm R A) :
     IsBilinInvariant μ B = ∀ x y z : A, B (μ x y) z = B x (μ y z) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsBilinInvariant`. -/
 @[simp, grind =] theorem isBilinInvariant_iff {μ : A →ₗ[R] A →ₗ[R] A}
     {B : LinearMap.BilinForm R A} :
@@ -691,9 +719,11 @@ theorem IsSkewBilin.isBilinInvariant_iff {bracket : A →ₗ[R] A →ₗ[R] A}
 `B (α x) y = B x (α y)` for all `x, y : A`. -/
 def IsTwistedSelfAdjoint (B : LinearMap.BilinForm R A) (α : Module.End R A) : Prop :=
   ∀ x y : A, B (α x) y = B x (α y)
+
 /-- Definitional unfolding of `HomAlgebra.IsTwistedSelfAdjoint`. -/
 theorem isTwistedSelfAdjoint_def (B : LinearMap.BilinForm R A) (α : Module.End R A) :
     IsTwistedSelfAdjoint B α = ∀ x y : A, B (α x) y = B x (α y) := rfl
+
 /-- Pointwise characterization of `HomAlgebra.IsTwistedSelfAdjoint`. -/
 @[simp, grind =] theorem isTwistedSelfAdjoint_iff {B : LinearMap.BilinForm R A}
     {α : Module.End R A} :
@@ -726,9 +756,11 @@ theorem IsTwistedSelfAdjoint.symm {B : LinearMap.BilinForm R A} {α : A ≃ₗ[R
 /-- Left-twisted bilinear form `twistBilinForm B α x y = B (α x) y`. -/
 def twistBilinForm (B : LinearMap.BilinForm R A) (α : Module.End R A) : LinearMap.BilinForm R A :=
   B.compLeft α
+
 /-- Definitional unfolding of `HomAlgebra.twistBilinForm`. -/
 theorem twistBilinForm_def (B : LinearMap.BilinForm R A) (α : Module.End R A) :
     twistBilinForm B α = B.compLeft α := rfl
+
 /-- Pointwise evaluation `twistBilinForm B α x y = B (α x) y`. -/
 @[simp, grind =]
 theorem twistBilinForm_apply (B : LinearMap.BilinForm R A) (α : Module.End R A) (x y : A) :
@@ -783,11 +815,13 @@ bilinear form. -/
 def IsQuadraticLie (bracket : A →ₗ[R] A →ₗ[R] A) (B : LinearMap.BilinForm R A) : Prop :=
   IsHomLie bracket LinearMap.id ∧ (∀ x : A, bracket x x = 0) ∧ B.IsSymm ∧ B.Nondegenerate ∧
     IsBilinInvariant bracket B
+
 /-- Definitional unfolding of `HomAlgebra.IsQuadraticLie`. -/
 theorem isQuadraticLie_def (bracket : A →ₗ[R] A →ₗ[R] A) (B : LinearMap.BilinForm R A) :
     IsQuadraticLie bracket B =
       (IsHomLie bracket LinearMap.id ∧ (∀ x : A, bracket x x = 0) ∧ B.IsSymm ∧ B.Nondegenerate ∧
         IsBilinInvariant bracket B) := rfl
+
 /-- Characterization of `HomAlgebra.IsQuadraticLie`. -/
 @[simp, grind =]
 theorem isQuadraticLie_iff {bracket : A →ₗ[R] A →ₗ[R] A} {B : LinearMap.BilinForm R A} :
@@ -802,12 +836,14 @@ def IsQuadraticHomLie (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A
     (B : LinearMap.BilinForm R A) : Prop :=
   IsHomLie bracket α ∧ B.IsSymm ∧ B.Nondegenerate ∧ IsBilinInvariant bracket B ∧
     IsTwistedSelfAdjoint B α
+
 /-- Definitional unfolding of `HomAlgebra.IsQuadraticHomLie`. -/
 theorem isQuadraticHomLie_def (bracket : A →ₗ[R] A →ₗ[R] A) (α : Module.End R A)
     (B : LinearMap.BilinForm R A) :
     IsQuadraticHomLie bracket α B =
       (IsHomLie bracket α ∧ B.IsSymm ∧ B.Nondegenerate ∧ IsBilinInvariant bracket B ∧
         IsTwistedSelfAdjoint B α) := rfl
+
 /-- Characterization of `HomAlgebra.IsQuadraticHomLie`. -/
 @[simp, grind =]
 theorem isQuadraticHomLie_iff {bracket : A →ₗ[R] A →ₗ[R] A} {α : Module.End R A}
@@ -856,6 +892,7 @@ def sepMul : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R) :=
     (fun _ _ _ ↦ by ext ⟨i, hi⟩; match i, hi with | 0, _ | 1, _ | 2, _ => simp [mul_assoc])
     (fun _ _ _ ↦ by ext ⟨i, hi⟩; match i, hi with | 0, _ | 1, _ | 2, _ => simp [mul_add])
     (fun _ _ _ ↦ by ext ⟨i, hi⟩; match i, hi with | 0, _ | 1, _ | 2, _ => simp [mul_left_comm])
+
 /-- Definitional unfolding of `HomAlgebra.sepMul`. -/
 theorem sepMul_def :
     (sepMul (R := R) : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R)) =
@@ -866,10 +903,13 @@ theorem sepMul_def :
         (fun _ _ _ ↦ by ext ⟨i, hi⟩; match i, hi with | 0, _ | 1, _ | 2, _ => simp [mul_add])
         (fun _ _ _ ↦ by
           ext ⟨i, hi⟩; match i, hi with | 0, _ | 1, _ | 2, _ => simp [mul_left_comm]) := rfl
+
 /-- Evaluation of `HomAlgebra.sepMul` at coordinate `0`. -/
 @[simp, grind =] theorem sepMul_apply_zero (x y : Fin 3 → R) : sepMul x y 0 = 0 := rfl
+
 /-- Evaluation of `HomAlgebra.sepMul` at coordinate `1`. -/
 @[simp, grind =] theorem sepMul_apply_one (x y : Fin 3 → R) : sepMul x y 1 = x 0 * y 1 := rfl
+
 /-- Evaluation of `HomAlgebra.sepMul` at coordinate `2`. -/
 @[simp, grind =] theorem sepMul_apply_two (x y : Fin 3 → R) : sepMul x y 2 = x 1 * y 2 := rfl
 
@@ -879,6 +919,7 @@ def sepTwist : Module.End R (Fin 3 → R) where
   toFun x i := match i with | ⟨0, _⟩ => 0 | ⟨1, _⟩ => x 0 | ⟨2, _⟩ => x 2
   map_add' _ _ := by ext ⟨i, hi⟩; match i, hi with | 0, _ => simp | 1, _ | 2, _ => rfl
   map_smul' _ _ := by ext ⟨i, hi⟩; match i, hi with | 0, _ => simp | 1, _ | 2, _ => rfl
+
 /-- Definitional unfolding of `HomAlgebra.sepTwist`. -/
 theorem sepTwist_def :
     (sepTwist (R := R) : Module.End R (Fin 3 → R)) =
@@ -886,10 +927,13 @@ theorem sepTwist_def :
         map_add' := fun _ _ ↦ by ext ⟨i, hi⟩; match i, hi with | 0, _ => simp | 1, _ | 2, _ => rfl
         map_smul' := fun _ _ ↦ by
           ext ⟨i, hi⟩; match i, hi with | 0, _ => simp | 1, _ | 2, _ => rfl } := rfl
+
 /-- Evaluation of `HomAlgebra.sepTwist` at coordinate `0`. -/
 @[simp, grind =] theorem sepTwist_apply_zero (x : Fin 3 → R) : sepTwist x 0 = 0 := rfl
+
 /-- Evaluation of `HomAlgebra.sepTwist` at coordinate `1`. -/
 @[simp, grind =] theorem sepTwist_apply_one (x : Fin 3 → R) : sepTwist x 1 = x 0 := rfl
+
 /-- Evaluation of `HomAlgebra.sepTwist` at coordinate `2`. -/
 @[simp, grind =] theorem sepTwist_apply_two (x : Fin 3 → R) : sepTwist x 2 = x 2 := rfl
 

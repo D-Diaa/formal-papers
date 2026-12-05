@@ -45,19 +45,26 @@ variable {X : Type*}
 
 /-- Vertical slice $P(x) = \{y \in X \mid (x, y) \in P\}$ of $P \subseteq X \times X$. -/
 def diagSlice (P : Set (X × X)) (x : X) : Set X := {y : X | (x, y) ∈ P}
+
 theorem diagSlice_def (P : Set (X × X)) (x : X) : diagSlice P x = {y | (x, y) ∈ P} := by rfl
+
 @[simp, grind =] theorem mem_diagSlice_iff {P : Set (X × X)} {x y : X} :
     y ∈ diagSlice P x ↔ (x, y) ∈ P := by rfl
+
 @[gcongr] theorem diagSlice_mono {P Q : Set (X × X)} (h : P ⊆ Q) (x : X) :
     diagSlice P x ⊆ diagSlice Q x := fun _ hy ↦ mem_diagSlice_iff.mpr (h (mem_diagSlice_iff.mp hy))
 
 /-- Relational image $P(M) = \bigcup_{x \in M} P(x)$ of $M \subseteq X$ under $P$. -/
 def diagImage (P : Set (X × X)) (M : Set X) : Set X := ⋃ x ∈ M, diagSlice P x
+
 theorem diagImage_def (P : Set (X × X)) (M : Set X) :
     diagImage P M = ⋃ x ∈ M, diagSlice P x := by rfl
+
 @[simp, grind =] theorem mem_diagImage_iff {P : Set (X × X)} {M : Set X} {y : X} :
     y ∈ diagImage P M ↔ ∃ x ∈ M, (x, y) ∈ P := by simp [diagImage_def]
+
 @[simp] theorem diagImage_empty_right (P : Set (X × X)) : diagImage P ∅ = ∅ := by ext; simp
+
 @[gcongr] theorem diagImage_mono {P Q : Set (X × X)} {M N : Set X} (hPQ : P ⊆ Q) (hMN : M ⊆ N) :
     diagImage P M ⊆ diagImage Q N :=
   fun _ hy ↦ let ⟨x, hx, hxy⟩ := mem_diagImage_iff.mp hy; mem_diagImage_iff.mpr ⟨x, hMN hx, hPQ hxy⟩
@@ -65,18 +72,23 @@ theorem diagImage_def (P : Set (X × X)) (M : Set X) :
 /-- Subspace restriction $P|_M \subseteq M \times M$ pulled back along `Subtype.val`. -/
 def diagRestrict (P : Set (X × X)) (M : Set X) : Set (M × M) :=
   Prod.map (Subtype.val : M → X) (Subtype.val : M → X) ⁻¹' P
+
 theorem diagRestrict_def (P : Set (X × X)) (M : Set X) :
     diagRestrict P M = Prod.map (Subtype.val : M → X) (Subtype.val : M → X) ⁻¹' P := by rfl
+
 @[simp, grind =] theorem mem_diagRestrict_iff {P : Set (X × X)} {M : Set X} {p : M × M} :
     p ∈ diagRestrict P M ↔ (p.1.1, p.2.1) ∈ P := by rfl
+
 theorem image_diagRestrict (P : Set (X × X)) (M : Set X) :
     Prod.map (Subtype.val : M → X) (Subtype.val : M → X) '' diagRestrict P M = P ∩ M ×ˢ M := by
   ext ⟨x, y⟩; simp only [mem_image, Prod.exists, Subtype.exists, mem_diagRestrict_iff,
     Prod.map_apply, Prod.mk.injEq, mem_inter_iff, mem_prod]
   exact ⟨fun ⟨a, ha, b, hb, hp, h1, h2⟩ ↦ ⟨h1 ▸ h2 ▸ hp, h1 ▸ ha, h2 ▸ hb⟩,
     fun ⟨hp, hx, hy⟩ ↦ ⟨x, hx, y, hy, hp, rfl, rfl⟩⟩
+
 @[simp] theorem diagSlice_diagRestrict (P : Set (X × X)) (M : Set X) (x : M) :
     diagSlice (diagRestrict P M) x = (Subtype.val : M → X) ⁻¹' diagSlice P x.1 := by ext; simp
+
 @[gcongr] theorem diagRestrict_mono {P Q : Set (X × X)} (h : P ⊆ Q) (M : Set X) :
     diagRestrict P M ⊆ diagRestrict Q M :=
   fun _ hp ↦ mem_diagRestrict_iff.mpr (h (mem_diagRestrict_iff.mp hp))
@@ -84,22 +96,29 @@ theorem image_diagRestrict (P : Set (X × X)) (M : Set X) :
 /-- Relational composition
 $P \circ Q = \{(x, y) \mid \exists z,\; (x, z) \in P \land (z, y) \in Q\}$. -/
 def diagComp (P Q : Set (X × X)) : Set (X × X) := SetRel.comp P Q
+
 theorem diagComp_def (P Q : Set (X × X)) : diagComp P Q = SetRel.comp P Q := by rfl
+
 @[simp, grind =] theorem mem_diagComp_iff {P Q : Set (X × X)} {p : X × X} :
     p ∈ diagComp P Q ↔ ∃ z : X, (p.1, z) ∈ P ∧ (z, p.2) ∈ Q := by rfl
+
 theorem diagComp_assoc (P Q R : Set (X × X)) :
     diagComp (diagComp P Q) R = diagComp P (diagComp Q R) := by
   simp [diagComp_def, SetRel.comp_assoc]
+
 @[gcongr] theorem diagComp_mono {P₁ P₂ Q₁ Q₂ : Set (X × X)} (hP : P₁ ⊆ P₂) (hQ : Q₁ ⊆ Q₂) :
     diagComp P₁ Q₁ ⊆ diagComp P₂ Q₂ :=
   fun _ hp ↦ let ⟨z, h1, h2⟩ := mem_diagComp_iff.mp hp; mem_diagComp_iff.mpr ⟨z, hP h1, hQ h2⟩
+
 theorem diagSlice_diagComp (P Q : Set (X × X)) (x : X) :
     diagSlice (diagComp P Q) x = diagImage Q (diagSlice P x) := by ext; simp
+
 theorem diagImage_diagComp (P Q : Set (X × X)) (M : Set X) :
     diagImage (diagComp P Q) M = diagImage Q (diagImage P M) := by
   ext y; simp only [mem_diagImage_iff, mem_diagComp_iff]
   exact ⟨fun ⟨x, hx, z, h1, h2⟩ ↦ ⟨z, ⟨x, hx, h1⟩, h2⟩,
     fun ⟨z, ⟨x, hx, h1⟩, h2⟩ ↦ ⟨x, hx, z, h1, h2⟩⟩
+
 theorem diagRestrict_diagComp_subset (P Q : Set (X × X)) (M : Set X) :
     diagComp (diagRestrict P M) (diagRestrict Q M) ⊆ diagRestrict (diagComp P Q) M :=
   fun _ hp ↦ let ⟨z, h1, h2⟩ := mem_diagComp_iff.mp hp; mem_diagRestrict_iff.mpr
@@ -111,46 +130,61 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- Vertical closure $\overline{P}^v = \{(x, y) \mid y \in \overline{P(x)}\}$. -/
 def vertClosure (P : Set (X × X)) : Set (X × X) := {p : X × X | p.2 ∈ closure (diagSlice P p.1)}
+
 theorem vertClosure_def (P : Set (X × X)) :
     vertClosure P = {p | p.2 ∈ closure (diagSlice P p.1)} := by rfl
+
 @[simp, grind =] theorem mem_vertClosure_iff {P : Set (X × X)} {p : X × X} :
     p ∈ vertClosure P ↔ p.2 ∈ closure (diagSlice P p.1) := by rfl
+
 @[simp] theorem diagSlice_vertClosure (P : Set (X × X)) (x : X) :
     diagSlice (vertClosure P) x = closure (diagSlice P x) := by ext; simp
+
 theorem subset_vertClosure (P : Set (X × X)) : P ⊆ vertClosure P :=
   fun _ hp ↦ mem_vertClosure_iff.mpr (subset_closure (mem_diagSlice_iff.mp hp))
+
 theorem vertClosure_subset_closure (P : Set (X × X)) : vertClosure P ⊆ closure P := by
   rintro ⟨x, y⟩ hy; rw [mem_vertClosure_iff, mem_closure_iff] at hy; rw [mem_closure_iff]
   intro W hW hxyW; obtain ⟨U, V, _, hV, hxU, hyV, hUV⟩ := isOpen_prod_iff.mp hW x y hxyW
   obtain ⟨z, hzV, hxzP⟩ := hy V hV hyV; exact ⟨(x, z), hUV ⟨hxU, hzV⟩, mem_diagSlice_iff.mp hxzP⟩
+
 @[gcongr] theorem vertClosure_mono {P Q : Set (X × X)} (h : P ⊆ Q) :
     vertClosure P ⊆ vertClosure Q :=
   fun _ hp ↦ mem_vertClosure_iff.mpr (closure_mono (diagSlice_mono h _) (mem_vertClosure_iff.mp hp))
 
 /-- A relation $P \subseteq X \times X$ is *semi-open* if every vertical slice $P(x)$ is open. -/
 def IsSemiOpenRel (P : Set (X × X)) : Prop := ∀ x : X, IsOpen (diagSlice P x)
+
 theorem isSemiOpenRel_def (P : Set (X × X)) :
     IsSemiOpenRel P = ∀ x, IsOpen (diagSlice P x) := by rfl
+
 @[simp, grind =] theorem isSemiOpenRel_iff {P : Set (X × X)} :
     IsSemiOpenRel P ↔ ∀ x : X, IsOpen (diagSlice P x) := by rfl
+
 theorem IsSemiOpenRel.isOpen_diagImage {P : Set (X × X)} (hP : IsSemiOpenRel P) (M : Set X) :
     IsOpen (diagImage P M) := isOpen_biUnion fun x _ ↦ isSemiOpenRel_iff.mp hP x
 
 /-- A relation $P \subseteq X \times X$ is a *semi-neighborhood of the diagonal* if
 $x \in \mathrm{int}(P(x))$ for every $x \in X$. -/
 def IsSemiNbhdDiag (P : Set (X × X)) : Prop := ∀ x : X, x ∈ interior (diagSlice P x)
+
 theorem isSemiNbhdDiag_def (P : Set (X × X)) :
     IsSemiNbhdDiag P = ∀ x, x ∈ interior (diagSlice P x) := by rfl
+
 theorem isSemiNbhdDiag_iff {P : Set (X × X)} :
     IsSemiNbhdDiag P ↔ ∀ x : X, x ∈ interior (diagSlice P x) := by rfl
+
 theorem isSemiNbhdDiag_iff_mem_nhds {P : Set (X × X)} :
     IsSemiNbhdDiag P ↔ ∀ x : X, diagSlice P x ∈ 𝓝 x := by
   simp [isSemiNbhdDiag_iff, mem_interior_iff_mem_nhds]
+
 theorem IsSemiNbhdDiag.refl {P : Set (X × X)} (hP : IsSemiNbhdDiag P) (x : X) : (x, x) ∈ P :=
   mem_diagSlice_iff.mp (interior_subset (isSemiNbhdDiag_iff.mp hP x))
+
 theorem IsSemiNbhdDiag.mono {P Q : Set (X × X)} (hP : IsSemiNbhdDiag P) (hPQ : P ⊆ Q) :
     IsSemiNbhdDiag Q :=
   isSemiNbhdDiag_iff.mpr fun x ↦ interior_mono (diagSlice_mono hPQ x) (isSemiNbhdDiag_iff.mp hP x)
+
 theorem isSemiNbhdDiag_univ : IsSemiNbhdDiag (univ : Set (X × X)) :=
   isSemiNbhdDiag_iff.mpr fun _ ↦ by simp [diagSlice_def]
 
@@ -173,8 +207,10 @@ theorem IsSemiNbhdDiag.comp {P Q : Set (X × X)} (hP : IsSemiNbhdDiag P) (hQ : I
 
 theorem subset_diagComp_left {P Q : Set (X × X)} (hP : IsSemiNbhdDiag P) : Q ⊆ diagComp P Q :=
   fun ⟨x, _⟩ hxy ↦ mem_diagComp_iff.mpr ⟨x, hP.refl x, hxy⟩
+
 theorem subset_diagComp_right {P Q : Set (X × X)} (hQ : IsSemiNbhdDiag Q) : P ⊆ diagComp P Q :=
   fun ⟨_, y⟩ hxy ↦ mem_diagComp_iff.mpr ⟨y, hxy, hQ.refl y⟩
+
 theorem IsSemiNbhdDiag.diagRestrict {P : Set (X × X)} (hP : IsSemiNbhdDiag P) (M : Set X) :
     IsSemiNbhdDiag (diagRestrict P M) := by
   rw [isSemiNbhdDiag_iff_mem_nhds] at hP ⊢
@@ -183,8 +219,10 @@ theorem IsSemiNbhdDiag.diagRestrict {P : Set (X × X)} (hP : IsSemiNbhdDiag P) (
 variable (X) in
 /-- The family $\mathfrak{S}(X)$ of all semi-neighborhoods of the diagonal of $X$. -/
 def semiNbhdDiagSet : Set (Set (X × X)) := {P : Set (X × X) | IsSemiNbhdDiag P}
+
 variable (X) in
 theorem semiNbhdDiagSet_def : semiNbhdDiagSet X = {P | IsSemiNbhdDiag P} := by rfl
+
 @[simp, grind =] theorem mem_semiNbhdDiagSet_iff {P : Set (X × X)} :
     P ∈ semiNbhdDiagSet X ↔ IsSemiNbhdDiag P := by rfl
 
@@ -221,39 +259,51 @@ section PreorderAndOperators
 
 /-- Refinement preorder $\mathcal{P} \preccurlyeq \mathcal{Q}$ on relation families. -/
 def RelFamilyLE {X : Type*} (ℱ 𝒢 : Set (Set (X × X))) : Prop := ∀ Q ∈ 𝒢, ∃ P ∈ ℱ, P ⊆ Q
+
 theorem relFamilyLE_def {X : Type*} (ℱ 𝒢 : Set (Set (X × X))) :
     RelFamilyLE ℱ 𝒢 = ∀ Q ∈ 𝒢, ∃ P ∈ ℱ, P ⊆ Q := by rfl
+
 theorem relFamilyLE_iff {X : Type*} {ℱ 𝒢 : Set (Set (X × X))} :
     RelFamilyLE ℱ 𝒢 ↔ ∀ Q ∈ 𝒢, ∃ P ∈ ℱ, P ⊆ Q := by rfl
+
 theorem RelFamilyLE.refl {X : Type*} (ℱ : Set (Set (X × X))) : RelFamilyLE ℱ ℱ :=
   fun Q hQ ↦ ⟨Q, hQ, Subset.rfl⟩
+
 theorem RelFamilyLE.trans {X : Type*} {ℱ 𝒢 ℋ : Set (Set (X × X))}
     (h1 : RelFamilyLE ℱ 𝒢) (h2 : RelFamilyLE 𝒢 ℋ) : RelFamilyLE ℱ ℋ :=
   fun R hR ↦ let ⟨Q, hQ, hQR⟩ := h2 R hR; let ⟨P, hP, hPQ⟩ := h1 Q hQ; ⟨P, hP, hPQ.trans hQR⟩
+
 theorem relFamilyLE_of_superset {X : Type*} {ℱ 𝒢 : Set (Set (X × X))} (h : 𝒢 ⊆ ℱ) :
     RelFamilyLE ℱ 𝒢 := fun Q hQ ↦ ⟨Q, h hQ, Subset.rfl⟩
 
 /-- Mutual refinement equivalence $\mathcal{P} \sim \mathcal{Q}$ on relation families. -/
 def RelFamilyEquiv {X : Type*} (ℱ 𝒢 : Set (Set (X × X))) : Prop :=
   RelFamilyLE ℱ 𝒢 ∧ RelFamilyLE 𝒢 ℱ
+
 theorem relFamilyEquiv_def {X : Type*} (ℱ 𝒢 : Set (Set (X × X))) :
     RelFamilyEquiv ℱ 𝒢 = (RelFamilyLE ℱ 𝒢 ∧ RelFamilyLE 𝒢 ℱ) := by rfl
+
 @[simp, grind =] theorem relFamilyEquiv_iff {X : Type*} {ℱ 𝒢 : Set (Set (X × X))} :
     RelFamilyEquiv ℱ 𝒢 ↔ RelFamilyLE ℱ 𝒢 ∧ RelFamilyLE 𝒢 ℱ := by rfl
 
 /-- Identity operator $\mathsf{P}(\mathcal{P}) = \mathcal{P}$ on relation families. -/
 def diagId {X : Type*} (ℱ : Set (Set (X × X))) : Set (Set (X × X)) := ℱ
+
 theorem diagId_def {X : Type*} (ℱ : Set (Set (X × X))) : diagId ℱ = ℱ := by rfl
+
 @[simp] theorem diagId_apply {X : Type*} (ℱ : Set (Set (X × X))) : diagId ℱ = ℱ := by rfl
 
 /-- Subspace restriction $\mathcal{P}|_Y = \{P|_Y \mid P \in \mathcal{P}\}$ of a relation family. -/
 def diagFamilyRestrict {X : Type*} (ℱ : Set (Set (X × X))) (Y : Set X) : Set (Set (Y × Y)) :=
   (fun P ↦ diagRestrict P Y) '' ℱ
+
 theorem diagFamilyRestrict_def {X : Type*} (ℱ : Set (Set (X × X))) (Y : Set X) :
     diagFamilyRestrict ℱ Y = (fun P ↦ diagRestrict P Y) '' ℱ := by rfl
+
 @[simp, grind =] theorem mem_diagFamilyRestrict_iff {X : Type*} {ℱ : Set (Set (X × X))}
     {Y : Set X} {Q : Set (Y × Y)} :
     Q ∈ diagFamilyRestrict ℱ Y ↔ ∃ P ∈ ℱ, diagRestrict P Y = Q := by rfl
+
 theorem relFamilyLE_diagFamilyRestrict {X : Type*} {ℱ 𝒢 : Set (Set (X × X))}
     (h : RelFamilyLE ℱ 𝒢) (Y : Set X) :
     RelFamilyLE (diagFamilyRestrict ℱ Y) (diagFamilyRestrict 𝒢 Y) := by
@@ -264,16 +314,20 @@ private noncomputable def diagGenSeqEval {X : Type u} (cl : Set (X × X) → Set
     (γ : Ordinal.{u}) (S : Ordinal.{u} → Set (X × X)) : Set (X × X) :=
   Ordinal.limitRecOn γ ∅ (fun β acc ↦ if β = 0 then cl (S 0) else cl (diagComp acc (S β)))
     (fun β _ ih ↦ cl (⋃ α : {α : Ordinal.{u} // α < β}, ih α.1 α.2))
+
 private lemma diagGenSeqEval_zero {X : Type u} (cl : Set (X × X) → Set (X × X))
     (S : Ordinal.{u} → Set (X × X)) : diagGenSeqEval cl 0 S = ∅ := by simp [diagGenSeqEval]
+
 private lemma diagGenSeqEval_one {X : Type u} (cl : Set (X × X) → Set (X × X))
     (S : Ordinal.{u} → Set (X × X)) : diagGenSeqEval cl 1 S = cl (S 0) := by
   rw [(zero_add (1 : Ordinal.{u})).symm]; dsimp only [diagGenSeqEval]
   rw [Ordinal.limitRecOn_add_one]; simp
+
 private lemma diagGenSeqEval_add_one_of_ne_zero {X : Type u} (cl : Set (X × X) → Set (X × X))
     {β : Ordinal.{u}} (hβ : β ≠ 0) (S : Ordinal.{u} → Set (X × X)) :
     diagGenSeqEval cl (β + 1) S = cl (diagComp (diagGenSeqEval cl β S) (S β)) := by
   simp [diagGenSeqEval, hβ]
+
 private lemma diagGenSeqEval_of_isSuccLimit {X : Type u} (cl : Set (X × X) → Set (X × X))
     {β : Ordinal.{u}} (hβ : Order.IsSuccLimit β) (S : Ordinal.{u} → Set (X × X)) :
     diagGenSeqEval cl β S = cl (⋃ α : {α : Ordinal.{u} // α < β}, diagGenSeqEval cl α.1 S) := by
@@ -316,21 +370,27 @@ private lemma diagGenSeqEval_mono_ord {X : Type u} [TopologicalSpace X]
 /-- Transfinite sequence evaluation $\mathsf{p}_\gamma(S)$. -/
 noncomputable def diagSeqEval {X : Type u} (γ : Ordinal.{u})
     (S : Ordinal.{u} → Set (X × X)) : Set (X × X) := diagGenSeqEval id γ S
+
 @[simp] theorem diagSeqEval_zero {X : Type u} (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval 0 S = ∅ := diagGenSeqEval_zero id S
+
 @[simp] theorem diagSeqEval_one {X : Type u} (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval 1 S = S 0 := diagGenSeqEval_one id S
+
 theorem diagSeqEval_add_one_of_ne_zero {X : Type u} {β : Ordinal.{u}} (hβ : β ≠ 0)
     (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval (β + 1) S = diagComp (diagSeqEval β S) (S β) :=
   diagGenSeqEval_add_one_of_ne_zero id hβ S
+
 theorem diagSeqEval_of_isSuccLimit {X : Type u} {β : Ordinal.{u}} (hβ : Order.IsSuccLimit β)
     (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval β S = ⋃ α : {α : Ordinal.{u} // α < β}, diagSeqEval α.1 S :=
   diagGenSeqEval_of_isSuccLimit id hβ S
+
 @[simp] theorem diagSeqEval_two {X : Type u} (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval 2 S = diagComp (S 0) (S 1) := by
   rw [← one_add_one_eq_two, diagSeqEval_add_one_of_ne_zero one_ne_zero, diagSeqEval_one]
+
 theorem diagSeqEval_mono {X : Type u} {γ : Ordinal.{u}}
     {S T : Ordinal.{u} → Set (X × X)} (h : ∀ α < γ, S α ⊆ T α) :
     diagSeqEval γ S ⊆ diagSeqEval γ T := diagGenSeqEval_mono monotone_id h
@@ -338,15 +398,18 @@ theorem diagSeqEval_mono {X : Type u} {γ : Ordinal.{u}}
 private def diagGenIter {X : Type u} (cl : Set (X × X) → Set (X × X))
     (γ : Ordinal.{u}) (ℱ : Set (Set (X × X))) : Set (Set (X × X)) :=
   {R : Set (X × X) | ∃ S, (∀ α < γ, S α ∈ ℱ) ∧ diagGenSeqEval cl γ S = R}
+
 private lemma diagGenIter_zero {X : Type u} (cl : Set (X × X) → Set (X × X))
     (ℱ : Set (Set (X × X))) : diagGenIter cl 0 ℱ = {∅} := by
   ext R; simp only [diagGenIter, Set.mem_ofPred_eq, diagGenSeqEval_zero, mem_singleton_iff]
   exact ⟨fun ⟨_, _, hR⟩ ↦ hR.symm, fun hR ↦ ⟨fun _ ↦ ∅, fun _ hα ↦ (not_lt_bot hα).elim, hR.symm⟩⟩
+
 private lemma diagGenIter_one {X : Type u} (cl : Set (X × X) → Set (X × X))
     (ℱ : Set (Set (X × X))) : diagGenIter cl 1 ℱ = cl '' ℱ := by
   ext R; simp only [diagGenIter, Set.mem_ofPred_eq, diagGenSeqEval_one, mem_image]
   exact ⟨fun ⟨S, hS, hR⟩ ↦ ⟨S 0, hS 0 zero_lt_one, hR⟩,
     fun ⟨P, hP, hR⟩ ↦ ⟨fun _ ↦ P, fun _ _ ↦ hP, hR⟩⟩
+
 private lemma diagGenIter_two {X : Type u} (cl : Set (X × X) → Set (X × X))
     (ℱ : Set (Set (X × X))) :
     diagGenIter cl 2 ℱ = {R | ∃ P ∈ ℱ, ∃ Q ∈ ℱ, cl (diagComp (cl P) Q) = R} := by
@@ -357,6 +420,7 @@ private lemma diagGenIter_two {X : Type u} (cl : Set (X × X) → Set (X × X))
   refine ⟨fun ⟨S, hS, hR⟩ ↦ ⟨S 0, hS 0 (zero_lt_one.trans one_lt_two), S 1, hS 1 one_lt_two, hR⟩,
     fun ⟨P, hP, Q, hQ, hR⟩ ↦ ⟨fun α ↦ if α = 0 then P else Q, fun α _ ↦ ?_, by simpa using hR⟩⟩
   dsimp only; split_ifs <;> assumption
+
 private lemma relFamilyLE_diagGenIter_mono {X : Type u} {cl : Set (X × X) → Set (X × X)}
     (hcl : Monotone cl) (γ : Ordinal.{u}) {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagGenIter cl γ ℱ) (diagGenIter cl γ 𝒢) := by
@@ -372,17 +436,23 @@ private lemma relFamilyLE_diagGenIter_mono {X : Type u} {cl : Set (X × X) → S
 $\mathsf{P}_\gamma(\mathcal{P}) = \{\mathsf{p}_\gamma(S) \mid S \in \mathcal{P}^\gamma\}$. -/
 def diagIter {X : Type u} (γ : Ordinal.{u}) (ℱ : Set (Set (X × X))) : Set (Set (X × X)) :=
   diagGenIter id γ ℱ
+
 theorem diagIter_def {X : Type u} (γ : Ordinal.{u}) (ℱ : Set (Set (X × X))) :
     diagIter γ ℱ = {R | ∃ S, (∀ α < γ, S α ∈ ℱ) ∧ diagSeqEval γ S = R} := by rfl
+
 @[simp, grind =] theorem mem_diagIter_iff {X : Type u} {γ : Ordinal.{u}}
     {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagIter γ ℱ ↔ ∃ S, (∀ α < γ, S α ∈ ℱ) ∧ diagSeqEval γ S = R := by rfl
+
 @[simp] theorem diagIter_zero {X : Type u} (ℱ : Set (Set (X × X))) : diagIter 0 ℱ = {∅} :=
   diagGenIter_zero id ℱ
+
 @[simp] theorem diagIter_one {X : Type u} (ℱ : Set (Set (X × X))) : diagIter 1 ℱ = ℱ :=
   (diagGenIter_one id ℱ).trans (image_id ℱ)
+
 theorem diagIter_two {X : Type u} (ℱ : Set (Set (X × X))) :
     diagIter 2 ℱ = {R : Set (X × X) | ∃ P ∈ ℱ, ∃ Q ∈ ℱ, diagComp P Q = R} := diagGenIter_two id ℱ
+
 theorem relFamilyLE_diagIter_mono {X : Type u} (γ : Ordinal.{u})
     {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagIter γ ℱ) (diagIter γ 𝒢) := relFamilyLE_diagGenIter_mono monotone_id γ h
@@ -393,15 +463,19 @@ variable {X : Type u} [TopologicalSpace X]
 /-- Upper closure $\mathsf{P}^e(\mathcal{P})$ in $\mathfrak{S}(X)$. -/
 def diagUpper (ℱ : Set (Set (X × X))) : Set (Set (X × X)) :=
   {R ∈ semiNbhdDiagSet X | ∃ P ∈ ℱ, P ⊆ R}
+
 theorem diagUpper_def (ℱ : Set (Set (X × X))) :
     diagUpper ℱ = {R ∈ semiNbhdDiagSet X | ∃ P ∈ ℱ, P ⊆ R} := by rfl
+
 @[simp, grind =] theorem mem_diagUpper_iff {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagUpper ℱ ↔ IsSemiNbhdDiag R ∧ ∃ P ∈ ℱ, P ⊆ R := by rfl
+
 theorem relFamilyLE_iff_diagUpper_superset {ℱ 𝒢 : Set (Set (X × X))}
     (h𝒢 : 𝒢 ⊆ semiNbhdDiagSet X) : RelFamilyLE ℱ 𝒢 ↔ diagUpper 𝒢 ⊆ diagUpper ℱ :=
   ⟨fun h _ hR ↦ let ⟨hRn, Q, hQ, hQR⟩ := mem_diagUpper_iff.mp hR
     let ⟨P, hP, hPQ⟩ := h Q hQ; mem_diagUpper_iff.mpr ⟨hRn, P, hP, hPQ.trans hQR⟩,
    fun h _ hQ ↦ (mem_diagUpper_iff.mp (h (mem_diagUpper_iff.mpr ⟨h𝒢 hQ, _, hQ, Subset.rfl⟩))).2⟩
+
 theorem relFamilyEquiv_iff_diagUpper_eq {ℱ 𝒢 : Set (Set (X × X))}
     (hℱ : ℱ ⊆ semiNbhdDiagSet X) (h𝒢 : 𝒢 ⊆ semiNbhdDiagSet X) :
     RelFamilyEquiv ℱ 𝒢 ↔ diagUpper ℱ = diagUpper 𝒢 := by
@@ -411,13 +485,17 @@ theorem relFamilyEquiv_iff_diagUpper_eq {ℱ 𝒢 : Set (Set (X × X))}
 /-- Left semi-neighborhood composition operator $\mathsf{P}_+(\mathcal{P})$. -/
 def diagPlus (ℱ : Set (Set (X × X))) : Set (Set (X × X)) :=
   {R : Set (X × X) | ∃ Q ∈ semiNbhdDiagSet X, ∃ P ∈ ℱ, diagComp Q P = R}
+
 theorem diagPlus_def (ℱ : Set (Set (X × X))) :
     diagPlus ℱ = {R | ∃ Q ∈ semiNbhdDiagSet X, ∃ P ∈ ℱ, diagComp Q P = R} := by rfl
+
 theorem mem_diagPlus_iff {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagPlus ℱ ↔ ∃ Q ∈ semiNbhdDiagSet X, ∃ P ∈ ℱ, diagComp Q P = R := by rfl
+
 theorem diagPlus_semiNbhdDiagSet_eq_diagIter_two :
     diagPlus (semiNbhdDiagSet X) = diagIter 2 (semiNbhdDiagSet X) := by
   rw [diagPlus_def, diagIter_two]
+
 theorem relFamilyLE_diagPlus_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagPlus ℱ) (diagPlus 𝒢) := by
   rintro _ ⟨Q, hQ, G, hG, rfl⟩; obtain ⟨F, hF, hFG⟩ := h G hG
@@ -426,9 +504,12 @@ theorem relFamilyLE_diagPlus_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamily
 /-- Vertical closure operator
 $\mathsf{P}^v(\mathcal{P}) = \{\overline{P}^v \mid P \in \mathcal{P}\}$. -/
 def diagVert (ℱ : Set (Set (X × X))) : Set (Set (X × X)) := vertClosure '' ℱ
+
 theorem diagVert_def (ℱ : Set (Set (X × X))) : diagVert ℱ = vertClosure '' ℱ := by rfl
+
 @[simp, grind =] theorem mem_diagVert_iff {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagVert ℱ ↔ ∃ P ∈ ℱ, vertClosure P = R := by rfl
+
 theorem relFamilyLE_diagVert_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagVert ℱ) (diagVert 𝒢) := by
   rintro _ ⟨G, hG, rfl⟩; obtain ⟨F, hF, hFG⟩ := h G hG
@@ -437,9 +518,12 @@ theorem relFamilyLE_diagVert_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamily
 /-- Product closure operator
 $\mathsf{P}^c(\mathcal{P}) = \{\overline{P} \mid P \in \mathcal{P}\}$. -/
 def diagClos (ℱ : Set (Set (X × X))) : Set (Set (X × X)) := closure '' ℱ
+
 theorem diagClos_def (ℱ : Set (Set (X × X))) : diagClos ℱ = closure '' ℱ := by rfl
+
 @[simp, grind =] theorem mem_diagClos_iff {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagClos ℱ ↔ ∃ P ∈ ℱ, closure P = R := by rfl
+
 theorem relFamilyLE_diagClos_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagClos ℱ) (diagClos 𝒢) := by
   rintro _ ⟨G, hG, rfl⟩; obtain ⟨F, hF, hFG⟩ := h G hG
@@ -448,14 +532,17 @@ theorem relFamilyLE_diagClos_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamily
 /-- Combined composition and vertical closure operator
 $\mathsf{P}_+^c(\mathcal{P}) = \mathsf{P}^v(\mathsf{P}_+(\mathcal{P}))$. -/
 def diagPlusClos (ℱ : Set (Set (X × X))) : Set (Set (X × X)) := diagVert (diagPlus ℱ)
+
 theorem diagPlusClos_def (ℱ : Set (Set (X × X))) :
     diagPlusClos ℱ = diagVert (diagPlus ℱ) := by rfl
+
 theorem mem_diagPlusClos_iff {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagPlusClos ℱ ↔
       ∃ Q ∈ semiNbhdDiagSet X, ∃ P ∈ ℱ, vertClosure (diagComp Q P) = R := by
   rw [diagPlusClos_def]; simp only [mem_diagVert_iff, mem_diagPlus_iff]
   exact ⟨fun ⟨_, ⟨Q, hQ, P, hP, hPQ⟩, hR⟩ ↦ ⟨Q, hQ, P, hP, hPQ ▸ hR⟩,
     fun ⟨Q, hQ, P, hP, hR⟩ ↦ hR ▸ ⟨diagComp Q P, ⟨Q, hQ, P, hP, rfl⟩, rfl⟩⟩
+
 theorem relFamilyLE_diagPlusClos_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagPlusClos ℱ) (diagPlusClos 𝒢) := by
   rw [diagPlusClos_def, diagPlusClos_def]
@@ -465,14 +552,18 @@ theorem relFamilyLE_diagPlusClos_mono {ℱ 𝒢 : Set (Set (X × X))} (h : RelFa
 and $\mathsf{P}_+^c$. -/
 theorem relFamilyLE_diagPlus (ℱ : Set (Set (X × X))) : RelFamilyLE ℱ (diagPlus ℱ) := by
   rintro _ ⟨Q, hQ, P, hP, rfl⟩; exact ⟨P, hP, subset_diagComp_left (mem_semiNbhdDiagSet_iff.mp hQ)⟩
+
 theorem relFamilyLE_diagPlus_diagPlusClos (ℱ : Set (Set (X × X))) :
     RelFamilyLE (diagPlus ℱ) (diagPlusClos ℱ) := by
   rw [diagPlusClos_def]; rintro _ ⟨R, hR, rfl⟩; exact ⟨R, hR, subset_vertClosure R⟩
+
 theorem relFamilyLE_diagVert (ℱ : Set (Set (X × X))) : RelFamilyLE ℱ (diagVert ℱ) := by
   rintro _ ⟨P, hP, rfl⟩; exact ⟨P, hP, subset_vertClosure P⟩
+
 theorem relFamilyLE_diagVert_diagClos (ℱ : Set (Set (X × X))) :
     RelFamilyLE (diagVert ℱ) (diagClos ℱ) := by
   rintro _ ⟨P, hP, rfl⟩; exact ⟨vertClosure P, ⟨P, hP, rfl⟩, vertClosure_subset_closure P⟩
+
 theorem relFamilyLE_diagClos_diagPlusClos (ℱ : Set (Set (X × X))) :
     RelFamilyLE (diagClos ℱ) (diagPlusClos ℱ) := by
   intro R hR; obtain ⟨Q, hQ, P, hP, rfl⟩ := mem_diagPlusClos_iff.mp hR
@@ -482,25 +573,32 @@ theorem relFamilyLE_diagClos_diagPlusClos (ℱ : Set (Set (X × X))) :
 /-- Transfinite closed sequence evaluation $\mathsf{p}_\gamma^c(S)$. -/
 noncomputable def diagClosSeqEval (γ : Ordinal.{u})
     (S : Ordinal.{u} → Set (X × X)) : Set (X × X) := diagGenSeqEval closure γ S
+
 @[simp] theorem diagClosSeqEval_zero (S : Ordinal.{u} → Set (X × X)) :
     diagClosSeqEval 0 S = ∅ := diagGenSeqEval_zero closure S
+
 @[simp] theorem diagClosSeqEval_one (S : Ordinal.{u} → Set (X × X)) :
     diagClosSeqEval 1 S = closure (S 0) := diagGenSeqEval_one closure S
+
 theorem diagClosSeqEval_add_one_of_ne_zero {β : Ordinal.{u}} (hβ : β ≠ 0)
     (S : Ordinal.{u} → Set (X × X)) :
     diagClosSeqEval (β + 1) S = closure (diagComp (diagClosSeqEval β S) (S β)) :=
   diagGenSeqEval_add_one_of_ne_zero closure hβ S
+
 theorem diagClosSeqEval_of_isSuccLimit {β : Ordinal.{u}} (hβ : Order.IsSuccLimit β)
     (S : Ordinal.{u} → Set (X × X)) : diagClosSeqEval β S =
       closure (⋃ α : {α : Ordinal.{u} // α < β}, diagClosSeqEval α.1 S) :=
   diagGenSeqEval_of_isSuccLimit closure hβ S
+
 @[simp] theorem diagClosSeqEval_two (S : Ordinal.{u} → Set (X × X)) :
     diagClosSeqEval 2 S = closure (diagComp (closure (S 0)) (S 1)) := by
   rw [← one_add_one_eq_two, diagClosSeqEval_add_one_of_ne_zero one_ne_zero, diagClosSeqEval_one]
+
 theorem diagClosSeqEval_mono {γ : Ordinal.{u}}
     {S T : Ordinal.{u} → Set (X × X)} (h : ∀ α < γ, S α ⊆ T α) :
     diagClosSeqEval γ S ⊆ diagClosSeqEval γ T :=
   diagGenSeqEval_mono (fun _ _ hAB ↦ closure_mono hAB) h
+
 theorem diagSeqEval_subset_diagClosSeqEval (γ : Ordinal.{u}) (S : Ordinal.{u} → Set (X × X)) :
     diagSeqEval γ S ⊆ diagClosSeqEval γ S := by
   induction γ using Ordinal.limitRecOn with
@@ -518,18 +616,24 @@ theorem diagSeqEval_subset_diagClosSeqEval (γ : Ordinal.{u}) (S : Ordinal.{u} �
 $\mathsf{P}_\gamma^c(\mathcal{P}) = \{\mathsf{p}_\gamma^c(S) \mid S \in \mathcal{P}^\gamma\}$. -/
 def diagClosIter (γ : Ordinal.{u}) (ℱ : Set (Set (X × X))) : Set (Set (X × X)) :=
   diagGenIter closure γ ℱ
+
 theorem diagClosIter_def (γ : Ordinal.{u}) (ℱ : Set (Set (X × X))) :
     diagClosIter γ ℱ = {R | ∃ S, (∀ α < γ, S α ∈ ℱ) ∧ diagClosSeqEval γ S = R} := by rfl
+
 @[simp, grind =] theorem mem_diagClosIter_iff {γ : Ordinal.{u}}
     {ℱ : Set (Set (X × X))} {R : Set (X × X)} :
     R ∈ diagClosIter γ ℱ ↔ ∃ S, (∀ α < γ, S α ∈ ℱ) ∧ diagClosSeqEval γ S = R := by rfl
+
 @[simp] theorem diagClosIter_zero (ℱ : Set (Set (X × X))) : diagClosIter 0 ℱ = {∅} :=
   diagGenIter_zero closure ℱ
+
 @[simp] theorem diagClosIter_one (ℱ : Set (Set (X × X))) : diagClosIter 1 ℱ = diagClos ℱ :=
   diagGenIter_one closure ℱ
+
 theorem diagClosIter_two (ℱ : Set (Set (X × X))) :
     diagClosIter 2 ℱ = {R | ∃ P ∈ ℱ, ∃ Q ∈ ℱ, closure (diagComp (closure P) Q) = R} :=
   diagGenIter_two closure ℱ
+
 theorem relFamilyLE_diagClosIter_mono (γ : Ordinal.{u})
     {ℱ 𝒢 : Set (Set (X × X))} (h : RelFamilyLE ℱ 𝒢) :
     RelFamilyLE (diagClosIter γ ℱ) (diagClosIter γ 𝒢) :=
@@ -540,6 +644,7 @@ theorem relFamilyLE_diagPlus_diagIter_two {ℱ : Set (Set (X × X))} (hℱ : ℱ
     RelFamilyLE (diagPlus ℱ) (diagIter 2 ℱ) := by
   rw [diagIter_two]; rintro _ ⟨P, hP, Q, hQ, rfl⟩
   exact ⟨diagComp P Q, ⟨P, hℱ hP, Q, hQ, rfl⟩, Subset.rfl⟩
+
 theorem relFamilyLE_diagIter_of_le {α β : Ordinal.{u}} (hα0 : 0 < α) (hαβ : α ≤ β)
     {ℱ : Set (Set (X × X))} (hℱ : ℱ ⊆ semiNbhdDiagSet X) :
     RelFamilyLE (diagIter α ℱ) (diagIter β ℱ) := by
@@ -547,10 +652,12 @@ theorem relFamilyLE_diagIter_of_le {α β : Ordinal.{u}} (hα0 : 0 < α) (hαβ 
   exact ⟨diagSeqEval α S, ⟨S, fun δ hδ ↦ hS δ (hδ.trans_le hαβ), rfl⟩,
     diagGenSeqEval_mono_ord (fun _ ↦ Subset.rfl) hα0 hαβ
       fun δ hδ ↦ mem_semiNbhdDiagSet_iff.mp (hℱ (hS δ hδ))⟩
+
 theorem relFamilyLE_diagIter_diagClosIter (β : Ordinal.{u}) (ℱ : Set (Set (X × X))) :
     RelFamilyLE (diagIter β ℱ) (diagClosIter β ℱ) := by
   rintro _ ⟨S, hS, rfl⟩
   exact ⟨diagSeqEval β S, ⟨S, hS, rfl⟩, diagSeqEval_subset_diagClosSeqEval β S⟩
+
 theorem relFamilyLE_diagClosIter_of_le {α β : Ordinal.{u}} (hα0 : 0 < α) (hαβ : α ≤ β)
     {ℱ : Set (Set (X × X))} (hℱ : ℱ ⊆ semiNbhdDiagSet X) :
     RelFamilyLE (diagClosIter α ℱ) (diagClosIter β ℱ) := by
@@ -558,6 +665,7 @@ theorem relFamilyLE_diagClosIter_of_le {α β : Ordinal.{u}} (hα0 : 0 < α) (h�
   exact ⟨diagClosSeqEval α S, ⟨S, fun δ hδ ↦ hS δ (hδ.trans_le hαβ), rfl⟩,
     diagGenSeqEval_mono_ord (fun _ ↦ subset_closure) hα0 hαβ
       fun δ hδ ↦ mem_semiNbhdDiagSet_iff.mp (hℱ (hS δ hδ))⟩
+
 theorem relFamilyLE_diagPlusClos_diagClosIter_two {ℱ : Set (Set (X × X))}
     (hℱ : ℱ ⊆ semiNbhdDiagSet X) : RelFamilyLE (diagPlusClos ℱ) (diagClosIter 2 ℱ) := by
   rw [diagClosIter_two]; rintro _ ⟨P, hP, Q, hQ, rfl⟩
@@ -620,11 +728,13 @@ theorem relFamilyLE_diagVert_diagFamilyRestrict (ℱ : Set (Set (X × X))) (Y : 
     mem_diagRestrict_iff.mpr (mem_vertClosure_iff.mpr
       (continuous_subtype_val.closure_preimage_subset _
         (by simpa [mem_vertClosure_iff, diagSlice_diagRestrict] using hxy)))⟩
+
 theorem relFamilyLE_diagClos_diagFamilyRestrict (ℱ : Set (Set (X × X))) (Y : Set X) :
     RelFamilyLE (diagClos (diagFamilyRestrict ℱ Y)) (diagFamilyRestrict (diagClos ℱ) Y) := by
   rintro _ ⟨_, ⟨P, hP, rfl⟩, rfl⟩
   exact ⟨closure (diagRestrict P Y), ⟨diagRestrict P Y, ⟨P, hP, rfl⟩, rfl⟩,
     (continuous_subtype_val.prodMap continuous_subtype_val).closure_preimage_subset P⟩
+
 theorem relFamilyLE_diagPlus_diagFamilyRestrict (ℱ : Set (Set (X × X))) (Y : Set X) :
     RelFamilyLE (diagPlus (diagFamilyRestrict ℱ Y)) (diagFamilyRestrict (diagPlus ℱ) Y) := by
   rintro _ ⟨_, ⟨Q, hQ, P, hP, rfl⟩, rfl⟩
@@ -632,6 +742,7 @@ theorem relFamilyLE_diagPlus_diagFamilyRestrict (ℱ : Set (Set (X × X))) (Y : 
     ⟨diagRestrict Q Y,
       mem_semiNbhdDiagSet_iff.mpr ((mem_semiNbhdDiagSet_iff.mp hQ).diagRestrict Y),
       diagRestrict P Y, ⟨P, hP, rfl⟩, rfl⟩, diagRestrict_diagComp_subset Q P Y⟩
+
 theorem relFamilyLE_diagPlusClos_diagFamilyRestrict (ℱ : Set (Set (X × X))) (Y : Set X) :
     RelFamilyLE (diagPlusClos (diagFamilyRestrict ℱ Y))
       (diagFamilyRestrict (diagPlusClos ℱ) Y) := by
@@ -668,6 +779,7 @@ theorem relFamilyLE_diagIter_diagFamilyRestrict (γ : Ordinal.{u})
   exact ⟨diagSeqEval γ (fun α ↦ diagRestrict (S α) Y),
     ⟨_, fun α hα ↦ ⟨S α, hS α hα, rfl⟩, rfl⟩,
     diagGenSeqEval_diagRestrict_subset (fun _ ↦ Subset.rfl) monotone_id γ S⟩
+
 theorem relFamilyLE_diagClosIter_diagFamilyRestrict (γ : Ordinal.{u})
     (ℱ : Set (Set (X × X))) (Y : Set X) :
     RelFamilyLE (diagClosIter γ (diagFamilyRestrict ℱ Y))
@@ -683,10 +795,12 @@ theorem relFamilyLE_diagClosIter_diagFamilyRestrict (γ : Ordinal.{u})
 private def diagExtend (clopen : Bool) (U : Set X) (Q : Set (U × U)) : Set (X × X) :=
   {p : X × X | ∃ hx : p.1 ∈ U, ∃ hy : p.2 ∈ U, (⟨p.1, hx⟩, ⟨p.2, hy⟩) ∈ Q} ∪
     {p : X × X | p.1 ∉ U ∧ (clopen → p.2 ∉ U)}
+
 omit [TopologicalSpace X] in
 private lemma diagRestrict_diagExtend (clopen : Bool) (U : Set X) (Q : Set (U × U)) :
     diagRestrict (diagExtend clopen U Q) U = Q := by
   ext ⟨⟨x, hx⟩, ⟨y, hy⟩⟩; simp [diagExtend, hx, hy]
+
 private lemma isSemiNbhdDiag_diagExtend {clopen : Bool} {U : Set X}
     (hU : if clopen then IsClopen U else IsOpen U) {Q : Set (U × U)} (hQ : IsSemiNbhdDiag Q) :
     IsSemiNbhdDiag (diagExtend clopen U Q) := by
@@ -701,6 +815,7 @@ private lemma isSemiNbhdDiag_diagExtend {clopen : Bool} {U : Set X}
     · simp only [ite_true] at hU
       exact Filter.mem_of_superset (hU.1.isOpen_compl.mem_nhds hx) fun y hyn ↦
         mem_diagSlice_iff.mpr (Or.inr ⟨hx, fun _ ↦ hyn⟩)
+
 private lemma diagRestrict_closure_open {U : Set X} (hU : IsOpen U) (A : Set (X × X)) :
     diagRestrict (closure A) U = closure (diagRestrict A U) := by
   have hopen := hU.isOpenEmbedding_subtypeVal.prodMap hU.isOpenEmbedding_subtypeVal
@@ -710,6 +825,7 @@ private lemma diagRestrict_closure_open {U : Set X} (hU : IsOpen U) (A : Set (X 
       obtain ⟨z, hzW, hzA⟩ := h (W ∩ U ×ˢ U) (hW.inter (hU.prod hU)) ⟨hxy, hx, hy⟩
       exact ⟨z, hzW.1, hzA, hzW.2⟩,
     fun h W hW hxy ↦ by obtain ⟨z, hzW, hzAU⟩ := h W hW hxy; exact ⟨z, hzW, hzAU.1⟩⟩
+
 omit [TopologicalSpace X] in
 private lemma diagGenSeqEval_diagExtend_eq {clopen : Bool} {clX : Set (X × X) → Set (X × X)}
     {U : Set X} {clU : Set (U × U) → Set (U × U)}

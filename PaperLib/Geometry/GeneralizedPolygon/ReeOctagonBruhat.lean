@@ -95,8 +95,11 @@ end CharTwoAndSuzukiNorm
 section SparseCharTwoMatrices
 
 private abbrev Mon4 := ℕ × ℕ × ℕ × ℕ
+
 private abbrev Poly4 := List Mon4
+
 private abbrev SRow := List (Fin 26 × Poly4)
+
 private abbrev SMat := List SRow
 
 private def monLt (m₁ m₂ : Mon4) : Bool :=
@@ -127,9 +130,13 @@ private def mulPoly4 (p q : Poly4) : Poly4 :=
   if p.length ≤ q.length then mulPoly4Aux p q else mulPoly4Aux q p
 
 private def pOne : Poly4 := [(0, 0, 0, 0)]
+
 private def pV0 : Poly4 := [(1, 0, 0, 0)]
+
 private def pV1 : Poly4 := [(0, 1, 0, 0)]
+
 private def pV2 : Poly4 := [(0, 0, 1, 0)]
+
 private def pV3 : Poly4 := [(0, 0, 0, 1)]
 
 private def powPoly4 (p : Poly4) : ℕ → Poly4
@@ -486,8 +493,11 @@ private def smatW2 : SMat := smatConst
    [12, 13], [17], [10], [20], [14], [19], [18], [16], [22], [21], [23], [25], [24]]
 
 private lemma smatSW1_eq : matEq (smatSimpleWeyl 1) smatSW1 = true := by decide +kernel
+
 private lemma smatSW2_eq : matEq (smatSimpleWeyl 2) smatSW2 = true := by decide +kernel
+
 private lemma smatW1_eq : matEq smatWeylOne smatW1 = true := by decide +kernel
+
 private lemma smatW2_eq : matEq smatWeylTwo smatW2 = true := by decide +kernel
 
 private lemma evalSMat_smatSW1 {A : Type*} [CommRing A] [Algebra (ZMod 2) A] (v₀ v₁ v₂ v₃ : A) :
@@ -565,13 +575,18 @@ private lemma evalSMat_smatStep {A : Type*} [CommRing A] [Algebra (ZMod 2) A]
 
 private def edgesR0 : List (Fin 26 × Fin 26) :=
   [(3, 4), (5, 6), (7, 9), (16, 18), (19, 20), (21, 22)]
+
 private def edgesR1 : List (Fin 26 × Fin 26) :=
   [(2, 3), (6, 8), (9, 11), (14, 16), (17, 19), (22, 23)]
+
 private def edgesR2 : List (Fin 26 × Fin 26) :=
   [(1, 2), (3, 5), (4, 6), (8, 10), (11, 13), (12, 14), (15, 17), (19, 21), (20, 22), (23, 24)]
+
 private def edgesR3 : List (Fin 26 × Fin 26) :=
   [(0, 1), (5, 7), (6, 9), (8, 11), (10, 12), (13, 15), (14, 17), (16, 19), (18, 20), (24, 25)]
+
 private def edgesR2Sq : List (Fin 26 × Fin 26) := [(11, 14)]
+
 private def edgesR3Sq : List (Fin 26 × Fin 26) := [(10, 15)]
 
 private lemma edges_raise_spec :
@@ -780,11 +795,15 @@ section BruhatDecompositions
 
 private def pF : Poly4 :=
   addPoly4 (addPoly4 (mulPoly4 (mulPoly4 pV0 pV0) pV2) (mulPoly4 pV0 pV1)) pV3
+
 private def pTf : Poly4 :=
   addPoly4 (addPoly4 (mulPoly4 (mulPoly4 pV0 pV0) (mulPoly4 pV2 pV2)) (mulPoly4 pV2 pV3))
     (mulPoly4 pV1 pV1)
+
 private def pF2 : Poly4 := mulPoly4 pF pF
+
 private def pNum1 : Poly4 := addPoly4 (mulPoly4 pV0 pV2) pV1
+
 private def pNum2 : Poly4 := addPoly4 (mulPoly4 (mulPoly4 pV0 pV0) pV2) pV3
 
 private def smatTorusOne : SMat :=
@@ -793,10 +812,14 @@ private def smatTorusOne : SMat :=
 
 private def smatR0 : SMat :=
   smatRootZeroScaled pV0 pOne pV2 pOne (addPoly4 (mulPoly4 pV0 pV2) pV1) pOne pV3 pOne
+
 private def smatR02Inv : SMat := smatRootZeroScaled pV1 pF pV3 pTf pV0 pF pNum2 pF2
+
 private def smatR01 : SMat := smatRootZeroScaled pNum1 pF pNum2 pTf pV0 pF pV3 pF2
+
 private def smatBruhatOneLHS : SMat :=
   matMul (smatScale (mulPoly4 pF2 pTf) (matMul (matMul smatW1 smatR0) smatW1)) smatR02Inv
+
 private def smatBruhatOneRHS : SMat := matMul (matMul smatR01 smatTorusOne) smatW1
 
 private lemma smatBruhatOne_check : matEq smatBruhatOneLHS smatBruhatOneRHS = true := by

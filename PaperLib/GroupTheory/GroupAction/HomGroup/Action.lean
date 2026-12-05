@@ -178,8 +178,11 @@ variable {X : Type*} {β : Equiv.Perm X}
   right_inv _ := rfl
 
 @[simp] lemma toPerm_mk (σ : Equiv.Perm X) : (mk (β := β) σ).toPerm = σ := rfl
+
 @[simp] lemma mk_toPerm (σ : TwistedPerm β) : mk (β := β) σ.toPerm = σ := rfl
+
 @[simp, grind =] lemma equiv_apply (σ : Equiv.Perm X) : equiv (β := β) σ = mk σ := rfl
+
 @[simp, grind =]
 lemma equiv_symm_apply (σ : TwistedPerm β) : (equiv (β := β)).symm σ = σ.toPerm := rfl
 

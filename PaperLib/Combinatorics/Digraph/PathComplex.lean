@@ -62,11 +62,14 @@ namespace ElementaryPath
 
 /-- The elementary `0`-path `(v)` consisting of a single vertex `v`. -/
 def singleton (v : V) : ElementaryPath V 0 := fun _ ↦ v
+
 theorem singleton_def (v : V) : singleton v = fun _ ↦ v := by rfl
+
 @[simp, grind =] theorem singleton_apply (v : V) (k : Fin 1) : singleton v k = v := by rfl
 
 /-- `ElementaryPath.singleton` is injective. -/
 theorem singleton_injective : Function.Injective (singleton (V := V)) := fun _ _ h ↦ congrFun h 0
+
 @[simp] theorem singleton_inj {u v : V} : singleton u = singleton v ↔ u = v :=
   singleton_injective.eq_iff
 
@@ -76,8 +79,11 @@ theorem eq_singleton (γ : ElementaryPath V 0) : γ = singleton (γ 0) := by
 
 /-- The elementary `1`-path `(u, v)` from `u` to `v`. -/
 def pair (u v : V) : ElementaryPath V 1 := Fin.cons u (singleton v)
+
 theorem pair_def (u v : V) : pair u v = Fin.cons u (singleton v) := by rfl
+
 @[simp, grind =] theorem pair_zero (u v : V) : pair u v 0 = u := by rfl
+
 @[simp, grind =] theorem pair_one (u v : V) : pair u v 1 = v := by rfl
 
 /-- Every elementary `1`-path equals `pair (γ 0) (γ 1)`. -/
@@ -86,27 +92,35 @@ theorem eq_pair (γ : ElementaryPath V 1) : γ = pair (γ 0) (γ 1) := by ext k;
 /-- Delete the vertex at index `q : Fin (p + 2)` from an elementary `(p + 1)`-path. -/
 def deleteAt {p : ℕ} (q : Fin (p + 2)) (γ : ElementaryPath V (p + 1)) : ElementaryPath V p :=
   γ ∘ q.succAbove
+
 theorem deleteAt_def {p : ℕ} (q : Fin (p + 2)) (γ : ElementaryPath V (p + 1)) :
     γ.deleteAt q = γ ∘ q.succAbove := by rfl
+
 @[simp, grind =] theorem deleteAt_apply {p : ℕ} (q : Fin (p + 2))
     (γ : ElementaryPath V (p + 1)) (k : Fin (p + 1)) :
     γ.deleteAt q k = γ (q.succAbove k) := by rfl
 
 /-- Drop the final vertex of an elementary `(p + 1)`-path. -/
 def dropLast {p : ℕ} (γ : ElementaryPath V (p + 1)) : ElementaryPath V p := fun k ↦ γ k.castSucc
+
 theorem dropLast_def {p : ℕ} (γ : ElementaryPath V (p + 1)) :
     γ.dropLast = fun k ↦ γ k.castSucc := by rfl
+
 @[simp, grind =] theorem dropLast_apply {p : ℕ} (γ : ElementaryPath V (p + 1))
     (k : Fin (p + 1)) : γ.dropLast k = γ k.castSucc := by rfl
 
 /-- Drop the initial vertex of an elementary `(p + 1)`-path. -/
 def dropFirst {p : ℕ} (γ : ElementaryPath V (p + 1)) : ElementaryPath V p := fun k ↦ γ k.succ
+
 theorem dropFirst_def {p : ℕ} (γ : ElementaryPath V (p + 1)) :
     γ.dropFirst = fun k ↦ γ k.succ := by rfl
+
 @[simp, grind =] theorem dropFirst_apply {p : ℕ} (γ : ElementaryPath V (p + 1))
     (k : Fin (p + 1)) : γ.dropFirst k = γ k.succ := by rfl
+
 @[simp, grind =] theorem deleteAt_zero {p : ℕ} (γ : ElementaryPath V (p + 1)) :
     γ.deleteAt 0 = γ.dropFirst := by ext k; simp
+
 @[simp, grind =] theorem deleteAt_last {p : ℕ} (γ : ElementaryPath V (p + 1)) :
     γ.deleteAt (Fin.last (p + 1)) = γ.dropLast := by ext k; simp
 
@@ -128,16 +142,21 @@ theorem deleteAt_deleteAt {p : ℕ} {q r : Fin (p + 2)} (hqr : q ≤ r)
 /-- Insert a vertex `x : V` at index `q : Fin (p + 2)` into an elementary `p`-path `γ`. -/
 def insertAt {p : ℕ} (q : Fin (p + 2)) (x : V) (γ : ElementaryPath V p) :
     ElementaryPath V (p + 1) := q.insertNth x γ
+
 theorem insertAt_def {p : ℕ} (q : Fin (p + 2)) (x : V) (γ : ElementaryPath V p) :
     γ.insertAt q x = q.insertNth x γ := by rfl
+
 @[simp, grind =] theorem insertAt_self {p : ℕ} (q : Fin (p + 2)) (x : V)
     (γ : ElementaryPath V p) : γ.insertAt q x q = x :=
   Fin.insertNth_apply_same (α := fun _ ↦ V) q x γ
+
 @[simp, grind =] theorem insertAt_succAbove {p : ℕ} (q : Fin (p + 2)) (x : V)
     (γ : ElementaryPath V p) (k : Fin (p + 1)) : γ.insertAt q x (q.succAbove k) = γ k :=
   Fin.insertNth_apply_succAbove (α := fun _ ↦ V) q x γ k
+
 @[simp, grind =] theorem deleteAt_insertAt_self {p : ℕ} (q : Fin (p + 2)) (x : V)
     (γ : ElementaryPath V p) : (γ.insertAt q x).deleteAt q = γ := by ext k; simp
+
 @[simp, grind =] theorem insertAt_deleteAt_self {p : ℕ} (q : Fin (p + 2))
     (δ : ElementaryPath V (p + 1)) : (δ.deleteAt q).insertAt q (δ q) = δ :=
   Fin.insertNth_self_removeNth (α := fun _ ↦ V) q δ
@@ -160,20 +179,27 @@ theorem setOf_deleteAt_eq {p : ℕ} (q : Fin (p + 2)) (γ : ElementaryPath V p) 
 
 /-- Push an elementary `p`-path forward along `f : V → W`. -/
 def map {p : ℕ} (f : V → W) (γ : ElementaryPath V p) : ElementaryPath W p := f ∘ γ
+
 theorem map_def {p : ℕ} (f : V → W) (γ : ElementaryPath V p) : γ.map f = f ∘ γ := by rfl
+
 @[simp, grind =] theorem map_apply {p : ℕ} (f : V → W) (γ : ElementaryPath V p)
     (k : Fin (p + 1)) : γ.map f k = f (γ k) := by rfl
+
 @[simp] theorem deleteAt_map {p : ℕ} (f : V → W) (q : Fin (p + 2))
     (γ : ElementaryPath V (p + 1)) : (γ.map f).deleteAt q = (γ.deleteAt q).map f := by rfl
+
 @[simp] theorem dropLast_map {p : ℕ} (f : V → W) (γ : ElementaryPath V (p + 1)) :
     (γ.map f).dropLast = γ.dropLast.map f := by rfl
+
 @[simp] theorem dropFirst_map {p : ℕ} (f : V → W) (γ : ElementaryPath V (p + 1)) :
     (γ.map f).dropFirst = γ.dropFirst.map f := by rfl
 
 /-- An elementary `p`-path is regular if no two consecutive vertices coincide. -/
 def IsRegular {p : ℕ} (γ : ElementaryPath V p) : Prop := ∀ k : Fin p, γ k.castSucc ≠ γ k.succ
+
 theorem isRegular_def {p : ℕ} (γ : ElementaryPath V p) :
     γ.IsRegular = ∀ k : Fin p, γ k.castSucc ≠ γ k.succ := by rfl
+
 @[grind =] theorem isRegular_iff {p : ℕ} {γ : ElementaryPath V p} :
     γ.IsRegular ↔ ∀ k : Fin p, γ k.castSucc ≠ γ k.succ := by rfl
 
@@ -184,7 +210,9 @@ instance instDecidableIsRegular [DecidableEq V] {p : ℕ} (γ : ElementaryPath V
 
 /-- Every elementary `0`-path is regular. -/
 @[simp] theorem isRegular_zero (γ : ElementaryPath V 0) : γ.IsRegular := fun k ↦ Fin.elim0 k
+
 theorem isRegular_singleton (v : V) : (singleton v).IsRegular := isRegular_zero _
+
 @[simp] theorem isRegular_pair_iff {u v : V} : (pair u v).IsRegular ↔ u ≠ v := by
   rw [isRegular_iff]; exact ⟨fun h ↦ h 0, fun h k ↦ by fin_cases k; exact h⟩
 
@@ -222,10 +250,13 @@ abbrev PathSpace (R : Type*) (V : Type*) [Zero R] (p : ℕ) : Type _ := Elementa
 /-- Standard basis element $e_\gamma \in \Lambda_p(V; R)$ of an elementary `p`-path `γ`. -/
 noncomputable def pathBasisElem (R : Type*) [Semiring R] {V : Type*} {p : ℕ}
     (γ : ElementaryPath V p) : PathSpace R V p := Finsupp.single γ 1
+
 theorem pathBasisElem_def (R : Type*) [Semiring R] {p : ℕ} (γ : ElementaryPath V p) :
     pathBasisElem R γ = Finsupp.single γ 1 := by rfl
+
 @[simp] theorem pathBasisElem_self [Semiring R] {p : ℕ} (γ : ElementaryPath V p) :
     pathBasisElem R γ γ = 1 := Finsupp.single_eq_same
+
 theorem pathBasisElem_of_ne [Semiring R] {p : ℕ} {γ δ : ElementaryPath V p} (h : γ ≠ δ) :
     pathBasisElem R γ δ = 0 := Finsupp.single_eq_of_ne h.symm
 
@@ -234,6 +265,7 @@ noncomputable def pathBoundary (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     PathSpace R V (p + 1) →ₗ[R] PathSpace R V p :=
   Finsupp.linearCombination R fun γ ↦
     ∑ q : Fin (p + 2), (-1 : R) ^ (q : ℕ) • pathBasisElem R (γ.deleteAt q)
+
 theorem pathBoundary_def (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     pathBoundary R V p = Finsupp.linearCombination R fun γ ↦
       ∑ q : Fin (p + 2), (-1 : R) ^ (q : ℕ) • pathBasisElem R (γ.deleteAt q) := by rfl
@@ -451,22 +483,29 @@ theorem ext {p : ℕ} {α β : RegularPath V p} (h : ∀ k : Fin (p + 1), α.1 k
 /-- Regular `0`-path consisting of a single vertex `v`. -/
 def singleton (v : V) : RegularPath V 0 :=
   ⟨ElementaryPath.singleton v, ElementaryPath.isRegular_singleton v⟩
+
 theorem singleton_def (v : V) :
     singleton v = ⟨ElementaryPath.singleton v, ElementaryPath.isRegular_singleton v⟩ := by rfl
+
 @[simp, grind =] theorem singleton_coe (v : V) :
     (singleton v).1 = ElementaryPath.singleton v := by rfl
+
 theorem singleton_injective : Function.Injective (singleton (V := V)) :=
   fun _ _ h ↦ ElementaryPath.singleton_injective (congrArg Subtype.val h)
+
 @[simp] theorem singleton_inj {u v : V} : singleton u = singleton v ↔ u = v :=
   singleton_injective.eq_iff
+
 theorem eq_singleton (γ : RegularPath V 0) : γ = singleton (γ.1 0) :=
   Subtype.ext (ElementaryPath.eq_singleton γ.1)
 
 /-- Regular `1`-path `(u, v)` for `u ≠ v`. -/
 def pair {u v : V} (h : u ≠ v) : RegularPath V 1 :=
   ⟨ElementaryPath.pair u v, ElementaryPath.isRegular_pair_iff.mpr h⟩
+
 theorem pair_def {u v : V} (h : u ≠ v) :
     pair h = ⟨ElementaryPath.pair u v, ElementaryPath.isRegular_pair_iff.mpr h⟩ := by rfl
+
 @[simp, grind =] theorem pair_coe {u v : V} (h : u ≠ v) :
     (pair h).1 = ElementaryPath.pair u v := by rfl
 
@@ -477,16 +516,20 @@ theorem eq_pair (γ : RegularPath V 1) :
 
 /-- Drop the final vertex of a regular `(p + 1)`-path. -/
 def dropLast {p : ℕ} (γ : RegularPath V (p + 1)) : RegularPath V p := ⟨γ.1.dropLast, γ.2.dropLast⟩
+
 theorem dropLast_def {p : ℕ} (γ : RegularPath V (p + 1)) :
     γ.dropLast = ⟨γ.1.dropLast, γ.2.dropLast⟩ := by rfl
+
 @[simp, grind =] theorem dropLast_coe {p : ℕ} (γ : RegularPath V (p + 1)) :
     (γ.dropLast).1 = γ.1.dropLast := by rfl
 
 /-- Drop the initial vertex of a regular `(p + 1)`-path. -/
 def dropFirst {p : ℕ} (γ : RegularPath V (p + 1)) : RegularPath V p :=
   ⟨γ.1.dropFirst, γ.2.dropFirst⟩
+
 theorem dropFirst_def {p : ℕ} (γ : RegularPath V (p + 1)) :
     γ.dropFirst = ⟨γ.1.dropFirst, γ.2.dropFirst⟩ := by rfl
+
 @[simp, grind =] theorem dropFirst_coe {p : ℕ} (γ : RegularPath V (p + 1)) :
     (γ.dropFirst).1 = γ.1.dropFirst := by rfl
 
@@ -499,10 +542,13 @@ def mapEquiv {p : ℕ} (e : V ≃ W) : RegularPath V p ≃ RegularPath W p where
 
 @[simp, grind =] theorem mapEquiv_coe {p : ℕ} (e : V ≃ W) (γ : RegularPath V p) :
     (mapEquiv e γ).1 = γ.1.map e := by rfl
+
 @[simp, grind =] theorem mapEquiv_symm {p : ℕ} (e : V ≃ W) :
     (mapEquiv e (p := p)).symm = mapEquiv e.symm := by rfl
+
 @[simp] theorem mapEquiv_symm_mapEquiv {p : ℕ} (e : V ≃ W) (γ : RegularPath V p) :
     mapEquiv e.symm (mapEquiv e γ) = γ := (mapEquiv e).symm_apply_apply γ
+
 @[simp] theorem mapEquiv_mapEquiv_symm {p : ℕ} (e : V ≃ W) (γ : RegularPath W p) :
     mapEquiv e (mapEquiv e.symm γ) = γ := (mapEquiv e).apply_symm_apply γ
 
@@ -514,10 +560,13 @@ abbrev RegularPathSpace (R : Type*) (V : Type*) [Zero R] (p : ℕ) : Type _ := R
 /-- Standard basis element $e_\gamma \in \mathcal{R}_p(V; R)$ of a regular `p`-path `γ`. -/
 noncomputable def regBasisElem (R : Type*) [Semiring R] {V : Type*} {p : ℕ}
     (γ : RegularPath V p) : RegularPathSpace R V p := Finsupp.single γ 1
+
 theorem regBasisElem_def (R : Type*) [Semiring R] {p : ℕ} (γ : RegularPath V p) :
     regBasisElem R γ = Finsupp.single γ 1 := by rfl
+
 @[simp] theorem regBasisElem_self [Semiring R] {p : ℕ} (γ : RegularPath V p) :
     regBasisElem R γ γ = 1 := Finsupp.single_eq_same
+
 theorem regBasisElem_of_ne [Semiring R] {p : ℕ} {γ δ : RegularPath V p} (h : γ ≠ δ) :
     regBasisElem R γ δ = 0 := Finsupp.single_eq_of_ne h.symm
 
@@ -525,16 +574,20 @@ theorem regBasisElem_of_ne [Semiring R] {p : ℕ} {γ δ : RegularPath V p} (h :
 noncomputable def toRegularPathSpace (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     PathSpace R V p →ₗ[R] RegularPathSpace R V p :=
   Finsupp.lcomapDomain Subtype.val Subtype.val_injective
+
 theorem toRegularPathSpace_def (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     toRegularPathSpace R V p = Finsupp.lcomapDomain Subtype.val Subtype.val_injective := by rfl
+
 @[simp, grind =] theorem toRegularPathSpace_apply [CommRing R] {p : ℕ} (v : PathSpace R V p)
     (γ : RegularPath V p) : toRegularPathSpace R V p v γ = v γ.1 := by rfl
 
 /-- Linear inclusion $\mathcal{R}_p(V; R) \hookrightarrow \Lambda_p(V; R)$ extending by zero. -/
 noncomputable def ofRegularPathSpace (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     RegularPathSpace R V p →ₗ[R] PathSpace R V p := Finsupp.lmapDomain R R Subtype.val
+
 theorem ofRegularPathSpace_def (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     ofRegularPathSpace R V p = Finsupp.lmapDomain R R Subtype.val := by rfl
+
 @[simp, grind =] theorem ofRegularPathSpace_regBasisElem [CommRing R] {p : ℕ}
     (γ : RegularPath V p) : ofRegularPathSpace R V p (regBasisElem R γ) = pathBasisElem R γ.1 :=
   Finsupp.mapDomain_single
@@ -582,6 +635,7 @@ theorem ofRegularPathSpace_apply [CommRing R] [DecidableEq V] {p : ℕ}
 noncomputable def regularBoundary (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     RegularPathSpace R V (p + 1) →ₗ[R] RegularPathSpace R V p :=
   (toRegularPathSpace R V p).comp ((pathBoundary R V p).comp (ofRegularPathSpace R V (p + 1)))
+
 theorem regularBoundary_def (R : Type*) [CommRing R] (V : Type*) (p : ℕ) :
     regularBoundary R V p = (toRegularPathSpace R V p).comp
       ((pathBoundary R V p).comp (ofRegularPathSpace R V (p + 1))) := by rfl
@@ -659,6 +713,7 @@ noncomputable def quotientIrregularEquiv (R : Type*) [CommRing R] (V : Type*) (p
 
 @[simp, grind =] theorem quotientIrregularEquiv_mk [CommRing R] {p : ℕ} (v : PathSpace R V p) :
     quotientIrregularEquiv R V p (Submodule.Quotient.mk v) = toRegularPathSpace R V p v := by rfl
+
 @[simp, grind =] theorem quotientIrregularEquiv_symm_apply [CommRing R] {p : ℕ}
     (v : RegularPathSpace R V p) :
     (quotientIrregularEquiv R V p).symm v =
@@ -795,8 +850,10 @@ theorem allowed_zero_nonempty (P : PathComplex V) : (P.allowed 0).Nonempty :=
 
 /-- Underlying vertex set `{v : V | RegularPath.singleton v ∈ P.allowed 0}`. -/
 def vertexSet (P : PathComplex V) : Set V := {v : V | RegularPath.singleton v ∈ P.allowed 0}
+
 theorem vertexSet_def (P : PathComplex V) :
     P.vertexSet = {v : V | RegularPath.singleton v ∈ P.allowed 0} := by rfl
+
 @[simp, grind =] theorem mem_vertexSet_iff (P : PathComplex V) {v : V} :
     v ∈ P.vertexSet ↔ RegularPath.singleton v ∈ P.allowed 0 := by rfl
 
@@ -807,8 +864,10 @@ theorem vertexSet_nonempty (P : PathComplex V) : P.vertexSet.Nonempty := by
 
 /-- `P` contains all vertices of `V` if every singleton `0`-path is allowed. -/
 def HasAllVertices (P : PathComplex V) : Prop := ∀ v : V, RegularPath.singleton v ∈ P.allowed 0
+
 theorem hasAllVertices_def (P : PathComplex V) :
     P.HasAllVertices = ∀ v : V, RegularPath.singleton v ∈ P.allowed 0 := by rfl
+
 @[grind =] theorem hasAllVertices_iff (P : PathComplex V) :
     P.HasAllVertices ↔ P.vertexSet = Set.univ := by simp [HasAllVertices, Set.eq_univ_iff_forall]
 
@@ -829,8 +888,10 @@ def truncate (P : PathComplex V) (N : ℕ) : PathComplex V where
 
 @[simp, grind =] theorem truncate_allowed_of_le (P : PathComplex V) {p N : ℕ} (hp : p ≤ N) :
     (P.truncate N).allowed p = P.allowed p := ite_eq_left_iff.mpr fun h ↦ absurd hp h
+
 @[simp, grind =] theorem truncate_allowed_of_gt (P : PathComplex V) {p N : ℕ} (hp : N < p) :
     (P.truncate N).allowed p = ∅ := ite_eq_right_iff.mpr fun h ↦ absurd h (not_le_of_gt hp)
+
 @[simp] theorem hasAllVertices_truncate_iff (P : PathComplex V) (N : ℕ) :
     (P.truncate N).HasAllVertices ↔ P.HasAllVertices := by simp [HasAllVertices]
 
@@ -939,6 +1000,7 @@ def pathComplexAllowedOneEquiv [Nonempty V] (G : Digraph V) (hG : G.IsLoopless) 
 @[simp] theorem pathComplexAllowedOneEquiv_apply_coe [Nonempty V] (G : Digraph V)
     (hG : G.IsLoopless) (γ : (G.pathComplex hG).allowed 1) :
     (G.pathComplexAllowedOneEquiv hG γ).1 = (γ.1.1 0, γ.1.1 1) := by rfl
+
 @[simp] theorem pathComplexAllowedOneEquiv_symm_coe [Nonempty V] (G : Digraph V)
     (hG : G.IsLoopless) (e : {e : V × V // G.Adj e.1 e.2}) :
     ((G.pathComplexAllowedOneEquiv hG).symm e).1 =

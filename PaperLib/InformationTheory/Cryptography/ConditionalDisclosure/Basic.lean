@@ -130,36 +130,46 @@ variable {α β : Type*} (G : CDSInstance α β)
 theorem qualified_adj_ne_isLeft {u v : α ⊕ β} (h : G.qualifiedGraph.Adj u v) :
     u.isLeft ≠ v.isLeft := by
   rcases G.qualified_bipartite h with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;> simp_all
+
 /-- Adjacent vertices in `G.unqualifiedGraph` lie on opposite sides of the bipartition `α ⊕ β`. -/
 theorem unqualified_adj_ne_isLeft {u v : α ⊕ β} (h : G.unqualifiedGraph.Adj u v) :
     u.isLeft ≠ v.isLeft := by
   rcases G.unqualified_bipartite h with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;> simp_all
+
 /-- Adjacent vertices in `G.qualifiedGraph` have distinct `isRight` flags. -/
 theorem qualified_adj_ne_isRight {u v : α ⊕ β} (h : G.qualifiedGraph.Adj u v) :
     u.isRight ≠ v.isRight := by
   rcases G.qualified_bipartite h with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;> simp_all
+
 /-- Adjacent vertices in `G.unqualifiedGraph` have distinct `isRight` flags. -/
 theorem unqualified_adj_ne_isRight {u v : α ⊕ β} (h : G.unqualifiedGraph.Adj u v) :
     u.isRight ≠ v.isRight := by
   rcases G.unqualified_bipartite h with ⟨hu, hv⟩ | ⟨hu, hv⟩ <;> simp_all
+
 /-- No two left vertices are adjacent in `G.qualifiedGraph`. -/
 @[simp] theorem not_qualified_adj_inl_inl (x x' : α) :
     ¬ G.qualifiedGraph.Adj (Sum.inl x) (Sum.inl x') := fun h ↦ G.qualified_adj_ne_isLeft h rfl
+
 /-- No two right vertices are adjacent in `G.qualifiedGraph`. -/
 @[simp] theorem not_qualified_adj_inr_inr (y y' : β) :
     ¬ G.qualifiedGraph.Adj (Sum.inr y) (Sum.inr y') := fun h ↦ G.qualified_adj_ne_isRight h rfl
+
 /-- No two left vertices are adjacent in `G.unqualifiedGraph`. -/
 @[simp] theorem not_unqualified_adj_inl_inl (x x' : α) :
     ¬ G.unqualifiedGraph.Adj (Sum.inl x) (Sum.inl x') := fun h ↦ G.unqualified_adj_ne_isLeft h rfl
+
 /-- No two right vertices are adjacent in `G.unqualifiedGraph`. -/
 @[simp] theorem not_unqualified_adj_inr_inr (y y' : β) :
     ¬ G.unqualifiedGraph.Adj (Sum.inr y) (Sum.inr y') := fun h ↦ G.unqualified_adj_ne_isRight h rfl
+
 /-- Symmetry of adjacency in `G.qualifiedGraph`. -/
 theorem qualified_adj_comm {u v : α ⊕ β} :
     G.qualifiedGraph.Adj u v ↔ G.qualifiedGraph.Adj v u := G.qualifiedGraph.adj_comm u v
+
 /-- Symmetry of adjacency in `G.unqualifiedGraph`. -/
 theorem unqualified_adj_comm {u v : α ⊕ β} :
     G.unqualifiedGraph.Adj u v ↔ G.unqualifiedGraph.Adj v u := G.unqualifiedGraph.adj_comm u v
+
 /-- An edge of `G.qualifiedGraph` cannot also be an edge of `G.unqualifiedGraph`. -/
 theorem not_unqualified_adj_of_qualified_adj {u v : α ⊕ β} (h : G.qualifiedGraph.Adj u v) :
     ¬ G.unqualifiedGraph.Adj u v := by
@@ -167,31 +177,38 @@ theorem not_unqualified_adj_of_qualified_adj {u v : α ⊕ β} (h : G.qualifiedG
   have hinf : (G.qualifiedGraph ⊓ G.unqualifiedGraph).Adj u v := ⟨h, hu⟩
   rw [G.disjoint_edges.eq_bot] at hinf
   exact hinf
+
 /-- An edge of `G.unqualifiedGraph` cannot also be an edge of `G.qualifiedGraph`. -/
 theorem not_qualified_adj_of_unqualified_adj {u v : α ⊕ β} (h : G.unqualifiedGraph.Adj u v) :
     ¬ G.qualifiedGraph.Adj u v := fun hq ↦ G.not_unqualified_adj_of_qualified_adj hq h
+
 /-- The edge sets of `G.qualifiedGraph` and `G.unqualifiedGraph` are disjoint. -/
 theorem disjoint_edgeSet : Disjoint G.qualifiedGraph.edgeSet G.unqualifiedGraph.edgeSet := by
   rw [Set.disjoint_left]
   intro e hq hu
   induction e using Sym2.ind with
   | _ u v => exact G.not_unqualified_adj_of_qualified_adj hq hu
+
 /-- Canonical `Bool` two-coloring of `G.qualifiedGraph` via `Sum.isLeft`. -/
 def qualifiedColoring : G.qualifiedGraph.Coloring Bool :=
   SimpleGraph.Coloring.mk Sum.isLeft fun h ↦ G.qualified_adj_ne_isLeft h
+
 /-- Canonical `Bool` two-coloring of `G.unqualifiedGraph` via `Sum.isLeft`. -/
 def unqualifiedColoring : G.unqualifiedGraph.Coloring Bool :=
   SimpleGraph.Coloring.mk Sum.isLeft fun h ↦ G.unqualified_adj_ne_isLeft h
+
 /-- `G.qualifiedGraph` is bipartite. -/
 theorem qualifiedGraph_isBipartite : G.qualifiedGraph.IsBipartite :=
   ⟨SimpleGraph.Coloring.mk (fun u ↦ if u.isLeft then 0 else 1) fun {u v} h ↦ by
     have hne := G.qualified_adj_ne_isLeft h
     cases hu : u.isLeft <;> cases hv : v.isLeft <;> simp_all⟩
+
 /-- `G.unqualifiedGraph` is bipartite. -/
 theorem unqualifiedGraph_isBipartite : G.unqualifiedGraph.IsBipartite :=
   ⟨SimpleGraph.Coloring.mk (fun u ↦ if u.isLeft then 0 else 1) fun {u v} h ↦ by
     have hne := G.unqualified_adj_ne_isLeft h
     cases hu : u.isLeft <;> cases hv : v.isLeft <;> simp_all⟩
+
 /-- Construct a `CDSInstance α β` from a promise domain `I : Set (α × β)` and a Boolean predicate
 `f : α → β → Bool`: pairs `(x, y) ∈ I` with `f x y = true` form `qualifiedGraph`, while pairs
 `(x, y) ∈ I` with `f x y = false` form `unqualifiedGraph`. -/
@@ -218,6 +235,7 @@ def ofFunction {α β : Type*} (I : Set (α × β)) (f : α → β → Bool) : C
       rcases hu huv with ⟨x', y', _, hf, h'⟩ <;>
       rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
       cases h1 <;> cases h2 <;> simp [ht] at hf
+
 /-- Characterization of `(ofFunction I f).qualifiedGraph.Adj (Sum.inl x) (Sum.inr y)`. -/
 @[simp, grind =]
 theorem ofFunction_qualifiedGraph_adj_inl_inr (I : Set (α × β)) (f : α → β → Bool)
@@ -229,12 +247,14 @@ theorem ofFunction_qualifiedGraph_adj_inl_inr (I : Set (α × β)) (f : α → �
   rintro ⟨x', y', hI, hf, ⟨h1, h2⟩ | ⟨h1, _⟩⟩
   · cases h1; cases h2; exact ⟨hI, hf⟩
   · cases h1
+
 /-- Characterization of `(ofFunction I f).qualifiedGraph.Adj (Sum.inr y) (Sum.inl x)`. -/
 @[simp, grind =]
 theorem ofFunction_qualifiedGraph_adj_inr_inl (I : Set (α × β)) (f : α → β → Bool)
     (y : β) (x : α) :
     (ofFunction I f).qualifiedGraph.Adj (Sum.inr y) (Sum.inl x) ↔
       (x, y) ∈ I ∧ f x y = true := by rw [qualified_adj_comm, ofFunction_qualifiedGraph_adj_inl_inr]
+
 /-- Characterization of `(ofFunction I f).unqualifiedGraph.Adj (Sum.inl x) (Sum.inr y)`. -/
 @[simp, grind =]
 theorem ofFunction_unqualifiedGraph_adj_inl_inr (I : Set (α × β)) (f : α → β → Bool)
@@ -246,6 +266,7 @@ theorem ofFunction_unqualifiedGraph_adj_inl_inr (I : Set (α × β)) (f : α →
   rintro ⟨x', y', hI, hf, ⟨h1, h2⟩ | ⟨h1, _⟩⟩
   · cases h1; cases h2; exact ⟨hI, hf⟩
   · cases h1
+
 /-- Characterization of `(ofFunction I f).unqualifiedGraph.Adj (Sum.inr y) (Sum.inl x)`. -/
 @[simp, grind =]
 theorem ofFunction_unqualifiedGraph_adj_inr_inl (I : Set (α × β)) (f : α → β → Bool)
@@ -264,26 +285,32 @@ variable {α β : Type*} (G : CDSInstance α β)
 
 /-- A walk in `G.qualifiedGraph` is a qualified path when it is a simple path (`p.IsPath`). -/
 def IsQualifiedPath {u v : α ⊕ β} (p : G.qualifiedGraph.Walk u v) : Prop := p.IsPath
+
 /-- Equivalence characterization of `CDSInstance.IsQualifiedPath`. -/
 @[simp] theorem isQualifiedPath_iff {u v : α ⊕ β} (p : G.qualifiedGraph.Walk u v) :
     G.IsQualifiedPath p ↔ p.IsPath := Iff.rfl
+
 /-- A walk in `G.unqualifiedGraph` is an unqualified path when it is a simple path (`p.IsPath`). -/
 def IsUnqualifiedPath {u v : α ⊕ β} (p : G.unqualifiedGraph.Walk u v) : Prop := p.IsPath
+
 /-- Equivalence characterization of `CDSInstance.IsUnqualifiedPath`. -/
 @[simp] theorem isUnqualifiedPath_iff {u v : α ⊕ β} (p : G.unqualifiedGraph.Walk u v) :
     G.IsUnqualifiedPath p ↔ p.IsPath := Iff.rfl
+
 /-- An edge `e : Sym2 (α ⊕ β)` is an *internal qualified edge* of an unqualified walk `p` if `e`
 belongs to `G.qualifiedGraph.edgeSet`, `p` is a path in `G.unqualifiedGraph`, and both endpoints
 of `e` lie on `p.support`. -/
 def IsInternalQualifiedEdge (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
     (p : G.unqualifiedGraph.Walk u v) : Prop :=
   e ∈ G.qualifiedGraph.edgeSet ∧ p.IsPath ∧ ∃ a b, e = s(a, b) ∧ a ∈ p.support ∧ b ∈ p.support
+
 /-- Definitional unfolding of `CDSInstance.IsInternalQualifiedEdge`. -/
 theorem isInternalQualifiedEdge_def (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
     (p : G.unqualifiedGraph.Walk u v) :
     G.IsInternalQualifiedEdge e p =
       (e ∈ G.qualifiedGraph.edgeSet ∧ p.IsPath ∧
         ∃ a b, e = s(a, b) ∧ a ∈ p.support ∧ b ∈ p.support) := by rfl
+
 /-- A finite edge set `M : Finset (Sym2 (α ⊕ β))` is a *connected edge cover* for `(e, p)` if:
 (1) every edge in `M` belongs to `G.qualifiedGraph.edgeSet`,
 (2) `e ∈ M`,
@@ -297,6 +324,7 @@ def IsConnectedEdgeCover (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
   (∀ x y, (∃ ex ∈ M, x ∈ ex) → (∃ ey ∈ M, y ∈ ey) →
     (SimpleGraph.fromEdgeSet (M : Set (Sym2 (α ⊕ β)))).Reachable x y) ∧
   (∀ w ∈ p.support, ∃ e' ∈ M, w ∈ e')
+
 /-- Definitional unfolding of `CDSInstance.IsConnectedEdgeCover`. -/
 theorem isConnectedEdgeCover_def (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
     (p : G.unqualifiedGraph.Walk u v) (M : Finset (Sym2 (α ⊕ β))) :
@@ -306,22 +334,26 @@ theorem isConnectedEdgeCover_def (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
         (∀ x y, (∃ ex ∈ M, x ∈ ex) → (∃ ey ∈ M, y ∈ ey) →
           (SimpleGraph.fromEdgeSet (M : Set (Sym2 (α ⊕ β)))).Reachable x y) ∧
         (∀ w ∈ p.support, ∃ e' ∈ M, w ∈ e')) := by rfl
+
 /-- The *pair cover number* of `(e, p)` in `G`, defined as the infimum in `WithTop ℕ` of `M.card`
 over all connected edge covers `M` for `(e, p)`. -/
 def pairCoverNumber (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
     (p : G.unqualifiedGraph.Walk u v) : WithTop ℕ :=
   sInf {k : WithTop ℕ | ∃ M, G.IsConnectedEdgeCover e p M ∧ k = (M.card : WithTop ℕ)}
+
 /-- Definitional unfolding of `CDSInstance.pairCoverNumber`. -/
 theorem pairCoverNumber_def (e : Sym2 (α ⊕ β)) {u v : α ⊕ β}
     (p : G.unqualifiedGraph.Walk u v) :
     G.pairCoverNumber e p =
       sInf {k : WithTop ℕ | ∃ M, G.IsConnectedEdgeCover e p M ∧ k = (M.card : WithTop ℕ)} := by rfl
+
 /-- The *minimum cover number* of `G`, defined as the infimum in `WithTop ℕ` of
 `G.pairCoverNumber e p` over all internal qualified edges `e` of unqualified paths `p` in `G`. -/
 def minCoverNumber : WithTop ℕ :=
   sInf {k : WithTop ℕ | ∃ (e : Sym2 (α ⊕ β)) (u v : α ⊕ β)
     (p : G.unqualifiedGraph.Walk u v),
     G.IsInternalQualifiedEdge e p ∧ k = G.pairCoverNumber e p}
+
 /-- Definitional unfolding of `CDSInstance.minCoverNumber`. -/
 theorem minCoverNumber_def :
     G.minCoverNumber =
@@ -530,6 +562,7 @@ theorem five_le_pairCoverNumber {e : Sym2 (α ⊕ β)} {u v : α ⊕ β}
     {p : G.unqualifiedGraph.Walk u v} (he : G.IsInternalQualifiedEdge e p) :
     (5 : WithTop ℕ) ≤ G.pairCoverNumber e p :=
   le_sInf fun _ ⟨_, hcov, hk⟩ ↦ hk ▸ Nat.cast_le.2 (G.five_le_card_of_isConnectedEdgeCover he hcov)
+
 /-- The minimum cover number `G.minCoverNumber` of any CDS characteristic graph `G` is at least
 `5`. -/
 theorem five_le_minCoverNumber : (5 : WithTop ℕ) ≤ G.minCoverNumber :=
@@ -571,30 +604,38 @@ def probMeasure [Fintype F] [Nonempty F] [MeasurableSpace F]
     (S : EntropicCDSScheme α β F) :
     Measure ((Fin S.L → F) × (Fin S.LZ → F)) :=
   (PMF.uniformFintype ((Fin S.L → F) × (Fin S.LZ → F))).toMeasure
+
 /-- Definitional unfolding of `EntropicCDSScheme.probMeasure`. -/
 lemma probMeasure_def [Fintype F] [Nonempty F] [MeasurableSpace F]
     (S : EntropicCDSScheme α β F) :
     S.probMeasure = (PMF.uniformFintype ((Fin S.L → F) × (Fin S.LZ → F))).toMeasure := by rfl
+
 /-- `S.probMeasure` is a probability measure. -/
 instance instIsProbabilityMeasureProbMeasure [Fintype F] [Nonempty F] [MeasurableSpace F]
     (S : EntropicCDSScheme α β F) : IsProbabilityMeasure S.probMeasure :=
   PMF.toMeasure.isProbabilityMeasure _
+
 /-- The secret random variable extracting the `Fin S.L → F` component from `(s, z)`. -/
 def secretRV (S : EntropicCDSScheme α β F) :
     (Fin S.L → F) × (Fin S.LZ → F) → (Fin S.L → F) := Prod.fst
+
 /-- Definitional unfolding of `EntropicCDSScheme.secretRV`. -/
 lemma secretRV_def (S : EntropicCDSScheme α β F) : S.secretRV = Prod.fst := by rfl
+
 /-- The shared randomness (noise) random variable extracting the `Fin S.LZ → F` component from
 `(s, z)`. -/
 def noiseRV (S : EntropicCDSScheme α β F) :
     (Fin S.L → F) × (Fin S.LZ → F) → (Fin S.LZ → F) := Prod.snd
+
 /-- Definitional unfolding of `EntropicCDSScheme.noiseRV`. -/
 lemma noiseRV_def (S : EntropicCDSScheme α β F) : S.noiseRV = Prod.snd := by rfl
+
 /-- The joint transcript random variable `(S.encodeA x s z, S.encodeB y s z)` observed for input
 pair `(x, y) : α × β`. -/
 def jointSignalRV (S : EntropicCDSScheme α β F) (x : α) (y : β) :
     (Fin S.L → F) × (Fin S.LZ → F) → (Fin S.N → F) × (Fin S.N → F) :=
   fun ω ↦ (S.encodeA x ω.1 ω.2, S.encodeB y ω.1 ω.2)
+
 /-- Definitional unfolding of `EntropicCDSScheme.jointSignalRV`. -/
 lemma jointSignalRV_def (S : EntropicCDSScheme α β F) (x : α) (y : β) :
     S.jointSignalRV x y = fun ω ↦ (S.encodeA x ω.1 ω.2, S.encodeB y ω.1 ω.2) := by rfl
@@ -650,6 +691,7 @@ theorem secretRV_indepFun_noiseRV [Fintype F] [Nonempty F] [MeasurableSpace F]
   rw [← secretRV_def S, ← noiseRV_def S, map_secretRV_probMeasure, map_noiseRV_probMeasure,
     probMeasure_def, ← toMeasure_uniformFintype_prod]
   exact Measure.map_id
+
 /-- The real-valued discrete Shannon entropy of `S.secretRV` under `S.probMeasure` equals
 `S.L * Real.log (Fintype.card F)`. -/
 theorem shannonEntropyRVReal_secretRV [Fintype F] [Nonempty F] [MeasurableSpace F]
@@ -658,6 +700,7 @@ theorem shannonEntropyRVReal_secretRV [Fintype F] [Nonempty F] [MeasurableSpace 
   rw [shannonEntropyRVReal_def, map_secretRV_probMeasure, shannonEntropyReal_toMeasure,
     (pmfShannonEntropyReal_eq_log_card_iff _).2 rfl, Fintype.card_fun, Fintype.card_fin,
     Nat.cast_pow, Real.log_pow]
+
 /-- The real-valued discrete Shannon entropy of `S.noiseRV` under `S.probMeasure` equals
 `S.LZ * Real.log (Fintype.card F)`. -/
 theorem shannonEntropyRVReal_noiseRV [Fintype F] [Nonempty F] [MeasurableSpace F]
@@ -666,6 +709,7 @@ theorem shannonEntropyRVReal_noiseRV [Fintype F] [Nonempty F] [MeasurableSpace F
   rw [shannonEntropyRVReal_def, map_noiseRV_probMeasure, shannonEntropyReal_toMeasure,
     (pmfShannonEntropyReal_eq_log_card_iff _).2 rfl, Fintype.card_fun, Fintype.card_fin,
     Nat.cast_pow, Real.log_pow]
+
 /-- The joint signal `S.jointSignalRV x y` is a deterministic function of `(S.secretRV, S.noiseRV)`,
 so its conditional Shannon entropy given `id` vanishes. -/
 theorem condEntropyRVReal_jointSignalRV_self [Fintype F] [Nonempty F] [MeasurableSpace F]
@@ -673,6 +717,7 @@ theorem condEntropyRVReal_jointSignalRV_self [Fintype F] [Nonempty F] [Measurabl
     condEntropyRVReal (S.jointSignalRV x y) id S.probMeasure = 0 := by
   change condEntropyRVReal ((S.jointSignalRV x y) ∘ id) id S.probMeasure = 0
   exact condEntropyRVReal_comp_self (measurable_of_finite_singleton _) aemeasurable_id
+
 /-- Correctness and security of an entropic CDS scheme `S` for a characteristic graph instance `G`:
 (1) for every qualified pair `(x, y)`, `H(secret | jointSignal x y) = 0` (correctness), and
 (2) for every unqualified pair `(x, y)`, `H(secret | jointSignal x y) = H(secret)` (security). -/
@@ -683,6 +728,7 @@ def IsCDSScheme [Fintype F] [Nonempty F] [MeasurableSpace F]
   (∀ x y, G.unqualifiedGraph.Adj (Sum.inl x) (Sum.inr y) →
     condEntropyRVReal S.secretRV (S.jointSignalRV x y) S.probMeasure =
       shannonEntropyRVReal S.secretRV S.probMeasure)
+
 /-- Definitional unfolding of `EntropicCDSScheme.IsCDSScheme`. -/
 lemma isCDSScheme_def [Fintype F] [Nonempty F] [MeasurableSpace F]
     (S : EntropicCDSScheme α β F) (G : CDSInstance α β) :
@@ -692,6 +738,7 @@ lemma isCDSScheme_def [Fintype F] [Nonempty F] [MeasurableSpace F]
       (∀ x y, G.unqualifiedGraph.Adj (Sum.inl x) (Sum.inr y) →
         condEntropyRVReal S.secretRV (S.jointSignalRV x y) S.probMeasure =
           shannonEntropyRVReal S.secretRV S.probMeasure)) := by rfl
+
 /-- For an unqualified pair `(x, y)`, security of `S` is equivalent to statistical independence
 `S.secretRV ⟂ᵢ[S.probMeasure] S.jointSignalRV x y`. -/
 theorem IsCDSScheme.indepFun_of_unqualified [Fintype F] [Nonempty F] [MeasurableSpace F]
@@ -701,11 +748,14 @@ theorem IsCDSScheme.indepFun_of_unqualified [Fintype F] [Nonempty F] [Measurable
     S.secretRV ⟂ᵢ[S.probMeasure] S.jointSignalRV x y :=
   (condEntropyRVReal_eq_shannonEntropyRVReal_iff measurable_fst.aemeasurable
     (measurable_of_finite_singleton _).aemeasurable).1 (hS.2 x y hadj)
+
 /-- The communication rate `S.L / (2 * S.N)` (secret symbols per total communicated symbol) of
 an entropic CDS scheme `S`. -/
 def rate (S : EntropicCDSScheme α β F) : ℝ := (S.L : ℝ) / (2 * S.N)
+
 /-- Definitional unfolding of `EntropicCDSScheme.rate`. -/
 lemma rate_def (S : EntropicCDSScheme α β F) : S.rate = (S.L : ℝ) / (2 * S.N) := by rfl
+
 /-- The communication rate `S.rate` of any entropic CDS scheme is nonnegative. -/
 theorem rate_nonneg (S : EntropicCDSScheme α β F) : 0 ≤ S.rate := by rw [rate_def]; positivity
 
@@ -725,26 +775,32 @@ def AchievableEntropicRate (R : ℝ) : Prop :=
   0 ≤ R ∧ ∃ (F : Type) (_ : Field F) (_ : Fintype F)
     (_ : MeasurableSpace F) (_ : MeasurableSingletonClass F)
     (S : EntropicCDSScheme α β F), S.IsCDSScheme G ∧ R ≤ S.rate
+
 /-- Definitional unfolding of `CDSInstance.AchievableEntropicRate`. -/
 lemma achievableEntropicRate_def (R : ℝ) :
     G.AchievableEntropicRate R =
       (0 ≤ R ∧ ∃ (F : Type) (_ : Field F) (_ : Fintype F)
         (_ : MeasurableSpace F) (_ : MeasurableSingletonClass F)
         (S : EntropicCDSScheme α β F), S.IsCDSScheme G ∧ R ≤ S.rate) := by rfl
+
 /-- Downward closure of `CDSInstance.AchievableEntropicRate` on `[0, ∞)`. -/
 theorem achievableEntropicRate_of_le {G : CDSInstance α β} {R₁ R₂ : ℝ} (h0 : 0 ≤ R₁)
     (h12 : R₁ ≤ R₂) (h2 : G.AchievableEntropicRate R₂) : G.AchievableEntropicRate R₁ := by
   obtain ⟨_, F, _, _, _, _, S, hS, hR₂⟩ := h2
   exact ⟨h0, F, inferInstance, inferInstance, inferInstance, inferInstance, S, hS, h12.trans hR₂⟩
+
 /-- The *entropic CDS capacity* of `G`, defined as the supremum of all achievable entropic CDS
 rates. -/
 def entropicCapacity : ℝ := sSup {R : ℝ | G.AchievableEntropicRate R}
+
 /-- Definitional unfolding of `CDSInstance.entropicCapacity`. -/
 lemma entropicCapacity_def :
     G.entropicCapacity = sSup {R : ℝ | G.AchievableEntropicRate R} := by rfl
+
 /-- The entropic CDS capacity of any characteristic graph instance `G` is nonnegative. -/
 theorem entropicCapacity_nonneg : 0 ≤ G.entropicCapacity :=
   Real.sSup_nonneg fun _ hR ↦ hR.1
+
 /-- Whenever `G.qualifiedGraph` has at least one edge `(Sum.inl x, Sum.inr y)`, every valid
 entropic CDS scheme `S` satisfies `S.rate ≤ 1`. -/
 theorem rate_le_one_of_isCDSScheme {F : Type*} [Field F] [Fintype F] [MeasurableSpace F]
@@ -774,6 +830,7 @@ theorem rate_le_one_of_isCDSScheme {F : Type*} [Field F] [Fintype F] [Measurable
   have hN_pos : (0 : ℝ) < S.N := Nat.cast_pos.2 S.N_pos
   rw [S.rate_def, div_le_one (by positivity)]
   exact hLN
+
 /-- Whenever `G.qualifiedGraph` has at least one edge, `G.entropicCapacity ≤ 1`. -/
 theorem entropicCapacity_le_one_of_qualified_adj {G : CDSInstance α β} {x : α} {y : β}
     (hadj : G.qualifiedGraph.Adj (Sum.inl x) (Sum.inr y)) :
@@ -784,6 +841,7 @@ theorem entropicCapacity_le_one_of_qualified_adj {G : CDSInstance α β} {x : α
     rintro R ⟨_, F, _, _, _, _, S, hS, hR⟩
     exact hR.trans (rate_le_one_of_isCDSScheme hS hadj)
   · rw [Set.not_nonempty_iff_eq_empty.1 hne, Real.sSup_empty]; norm_num
+
 /-- Whenever `G.qualifiedGraph` has an edge and `S.IsCDSScheme G`, `S.rate ≤ G.entropicCapacity`. -/
 theorem le_entropicCapacity_of_isCDSScheme {F : Type} [Field F] [Fintype F] [MeasurableSpace F]
     [MeasurableSingletonClass F] {G : CDSInstance α β} {S : EntropicCDSScheme α β F}
@@ -803,9 +861,11 @@ section Witness
 /-- A single-edge bipartite CDS instance on `Unit ⊕ Unit`: `(Sum.inl (), Sum.inr ())` is a
 qualified edge and `unqualifiedGraph` is empty. -/
 def trivialSingleEdge : CDSInstance Unit Unit := ofFunction Set.univ (fun _ _ ↦ true)
+
 /-- The unique pair `(Sum.inl (), Sum.inr ())` is adjacent in `trivialSingleEdge.qualifiedGraph`. -/
 @[simp] theorem trivialSingleEdge_qualifiedGraph_adj (x y : Unit) :
     trivialSingleEdge.qualifiedGraph.Adj (Sum.inl x) (Sum.inr y) := by simp [trivialSingleEdge]
+
 /-- `trivialSingleEdge.unqualifiedGraph` has no edges. -/
 @[simp] theorem not_trivialSingleEdge_unqualifiedGraph_adj (u v : Unit ⊕ Unit) :
     ¬ trivialSingleEdge.unqualifiedGraph.Adj u v := by
@@ -818,6 +878,7 @@ path `Sum.inl 0 — Sum.inr 0 — Sum.inl 1 — Sum.inr 1` with internal qualifi
 def fiveEdgeWitness : CDSInstance (Fin 3) (Fin 3) :=
   ofFunction Set.univ fun x y : Fin 3 ↦
     !((x == 0 && y == 0) || (x == 1 && y == 0) || (x == 1 && y == 1))
+
 /-- The length-`3` unqualified path `Sum.inl 0 — Sum.inr 0 — Sum.inl 1 — Sum.inr 1` in
 `CDSInstance.fiveEdgeWitness`. -/
 def fiveEdgeWitnessPath :
@@ -826,12 +887,15 @@ def fiveEdgeWitnessPath :
     (SimpleGraph.Walk.cons (v := Sum.inl 1) (by simp [fiveEdgeWitness])
       (SimpleGraph.Walk.cons (v := Sum.inr 1) (by simp [fiveEdgeWitness])
         SimpleGraph.Walk.nil))
+
 /-- The internal qualified edge `s(Sum.inl 0, Sum.inr 1)` of `CDSInstance.fiveEdgeWitnessPath`. -/
 def fiveEdgeWitnessEdge : Sym2 (Fin 3 ⊕ Fin 3) := s(Sum.inl 0, Sum.inr 1)
+
 /-- The `5`-edge connected qualified cover of `(fiveEdgeWitnessEdge, fiveEdgeWitnessPath)`. -/
 def fiveEdgeWitnessCover : Finset (Sym2 (Fin 3 ⊕ Fin 3)) :=
   {s(Sum.inl 0, Sum.inr 1), s(Sum.inl 2, Sum.inr 0), s(Sum.inl 1, Sum.inr 2),
     s(Sum.inl 2, Sum.inr 2), s(Sum.inl 2, Sum.inr 1)}
+
 /-- `CDSInstance.fiveEdgeWitnessEdge` is an internal qualified edge of
 `CDSInstance.fiveEdgeWitnessPath`. -/
 theorem fiveEdgeWitnessEdge_isInternal :
@@ -841,6 +905,7 @@ theorem fiveEdgeWitnessEdge_isInternal :
   · rw [SimpleGraph.Walk.isPath_def]; dsimp only [fiveEdgeWitnessPath]; simp
   · simp [fiveEdgeWitnessPath]
   · simp [fiveEdgeWitnessPath]
+
 /-- `CDSInstance.fiveEdgeWitnessCover` is a connected qualified edge cover of cardinality `5` for
 `(fiveEdgeWitnessEdge, fiveEdgeWitnessPath)`. -/
 theorem fiveEdgeWitnessCover_isConnectedEdgeCover :
@@ -877,6 +942,7 @@ theorem fiveEdgeWitnessCover_isConnectedEdgeCover :
     · exact ⟨s(Sum.inl 2, Sum.inr 0), by simp [fiveEdgeWitnessCover], by simp⟩
     · exact ⟨s(Sum.inl 1, Sum.inr 2), by simp [fiveEdgeWitnessCover], by simp⟩
     · exact ⟨s(Sum.inl 0, Sum.inr 1), by simp [fiveEdgeWitnessCover], by simp⟩
+
 /-- Sharpness of `five_le_minCoverNumber`: `CDSInstance.fiveEdgeWitness.minCoverNumber = 5`. -/
 theorem fiveEdgeWitness_minCoverNumber : fiveEdgeWitness.minCoverNumber = 5 := by
   have hpair : fiveEdgeWitness.pairCoverNumber fiveEdgeWitnessEdge fiveEdgeWitnessPath = 5 :=
@@ -907,9 +973,11 @@ def trivialSingleEdge : EntropicCDSScheme Unit Unit (ZMod 2) where
   N_pos := Nat.one_pos
   encodeA := fun _ s _ ↦ s
   encodeB := fun _ _ _ ↦ 0
+
 /-- The communication rate of `EntropicCDSScheme.trivialSingleEdge` is `1 / 2`. -/
 theorem trivialSingleEdge_rate : trivialSingleEdge.rate = 1 / 2 := by
   rw [rate_def]; norm_num [trivialSingleEdge]
+
 /-- `EntropicCDSScheme.trivialSingleEdge` is a valid entropic CDS scheme for
 `CDSInstance.trivialSingleEdge`. -/
 theorem trivialSingleEdge_isCDSScheme :
@@ -919,6 +987,7 @@ theorem trivialSingleEdge_isCDSScheme :
     ext ω i; rfl
   rw [hsec]
   exact condEntropyRVReal_comp_self measurable_fst (measurable_of_finite_singleton _).aemeasurable
+
 /-- Rate `1 / 2` is achievable for `CDSInstance.trivialSingleEdge`. -/
 theorem achievableEntropicRate_trivialSingleEdge :
     CDSInstance.trivialSingleEdge.AchievableEntropicRate (1 / 2) :=
@@ -935,9 +1004,11 @@ def eqTwoBitScheme : EntropicCDSScheme Bool Bool (ZMod 2) where
   N_pos := Nat.one_pos
   encodeA := fun x s z ↦ if x then s + z else z
   encodeB := fun y s z ↦ if y then z else s + z
+
 /-- `EntropicCDSScheme.eqTwoBitScheme` has communication rate `1 / 2`. -/
 theorem eqTwoBitScheme_rate : eqTwoBitScheme.rate = 1 / 2 := by
   rw [rate_def]; norm_num [eqTwoBitScheme]
+
 /-- `EntropicCDSScheme.eqTwoBitScheme` realizes `CDSInstance.eqTwoBitWitness`, witnessing joint
 non-vacuity of both qualified correctness and unqualified security. -/
 theorem eqTwoBitScheme_isCDSScheme :

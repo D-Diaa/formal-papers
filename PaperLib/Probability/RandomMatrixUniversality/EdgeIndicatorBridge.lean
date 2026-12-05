@@ -36,24 +36,31 @@ def edgeCutoff (t : ℝ) : ℝ := 1 - Real.smoothTransition (4 * t - 1)
 /-- At `0`, `edgeCutoff` equals `1`. -/
 @[simp] theorem edgeCutoff_zero : edgeCutoff 0 = 1 := by
   rw [edgeCutoff, Real.smoothTransition.zero_of_nonpos (by norm_num), sub_zero]
+
 /-- At `1`, `edgeCutoff` equals `0`. -/
 @[simp] theorem edgeCutoff_one : edgeCutoff 1 = 0 := by
   rw [edgeCutoff, Real.smoothTransition.one_of_one_le (by norm_num), sub_self]
+
 /-- `edgeCutoff` is always nonnegative. -/
 theorem edgeCutoff_nonneg (t : ℝ) : 0 ≤ edgeCutoff t :=
   sub_nonneg.mpr (Real.smoothTransition.le_one _)
+
 /-- `edgeCutoff` is always bounded above by `1`. -/
 theorem edgeCutoff_le_one (t : ℝ) : edgeCutoff t ≤ 1 :=
   sub_le_self 1 (Real.smoothTransition.nonneg _)
+
 /-- `edgeCutoff t = 1` for all `t ≤ 1 / 4`. -/
 theorem edgeCutoff_eq_one_of_le {t : ℝ} (ht : t ≤ 1 / 4) : edgeCutoff t = 1 := by
   rw [edgeCutoff, Real.smoothTransition.zero_of_nonpos (by linarith), sub_zero]
+
 /-- `edgeCutoff t = 0` for all `t ≥ 1 / 2`. -/
 theorem edgeCutoff_eq_zero_of_ge {t : ℝ} (ht : 1 / 2 ≤ t) : edgeCutoff t = 0 := by
   rw [edgeCutoff, Real.smoothTransition.one_of_one_le (by linarith), sub_self]
+
 /-- `edgeCutoff` is antitone on `ℝ`. -/
 theorem antitone_edgeCutoff : Antitone edgeCutoff := fun _ _ h ↦
   sub_le_sub_left (Real.smoothTransition.monotone (by linarith)) 1
+
 /-- `edgeCutoff` is `C^∞` on `ℝ`. -/
 theorem contDiff_edgeCutoff : ContDiff ℝ (⊤ : ℕ∞) edgeCutoff :=
   contDiff_const.sub <| (Real.smoothTransition.contDiff (n := (⊤ : ℕ∞))).comp <|
@@ -113,21 +120,26 @@ def edgeProductTestPartial (k : ℕ) (r : Fin k) (x : Fin k → ℝ) : ℝ :=
 /-- For `k = 0`, `edgeProductTest 0` is identically `1`. -/
 @[simp] theorem edgeProductTest_zero (x : Fin 0 → ℝ) : edgeProductTest 0 x = 1 := by
   simp [edgeProductTest]
+
 /-- `edgeProductTest k x` is always nonnegative. -/
 theorem edgeProductTest_nonneg (k : ℕ) (x : Fin k → ℝ) : 0 ≤ edgeProductTest k x :=
   Finset.prod_nonneg fun _ _ ↦ edgeCutoff_nonneg _
+
 /-- `edgeProductTest k x` is always bounded above by `1`. -/
 theorem edgeProductTest_le_one (k : ℕ) (x : Fin k → ℝ) : edgeProductTest k x ≤ 1 :=
   Finset.prod_le_one₀ (fun _ _ ↦ edgeCutoff_nonneg _) (fun _ _ ↦ edgeCutoff_le_one _)
+
 /-- `edgeProductTest k x = 1` whenever every coordinate satisfies `x r ≤ r + 1 / 4`. -/
 theorem edgeProductTest_eq_one_of_le {k : ℕ} {x : Fin k → ℝ}
     (hx : ∀ r : Fin k, x r ≤ (r.val : ℝ) + 1 / 4) : edgeProductTest k x = 1 :=
   Finset.prod_eq_one fun r _ ↦ edgeCutoff_eq_one_of_le (by linarith [hx r])
+
 /-- `edgeProductTest k x = 0` whenever some coordinate satisfies `r + 1 / 2 ≤ x r`. -/
 theorem edgeProductTest_eq_zero_of_ge {k : ℕ} {x : Fin k → ℝ}
     (hx : ∃ r : Fin k, (r.val : ℝ) + 1 / 2 ≤ x r) : edgeProductTest k x = 0 := by
   obtain ⟨r, hr⟩ := hx
   exact Finset.prod_eq_zero (Finset.mem_univ r) (edgeCutoff_eq_zero_of_ge (by linarith))
+
 /-- `edgeProductTest k` is `C^∞` on `Fin k → ℝ`. -/
 theorem contDiff_edgeProductTest (k : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (edgeProductTest k) := by
   unfold edgeProductTest
@@ -942,9 +954,11 @@ local instance instNormedAlgebraRealMatrixComplexBridge (n : Type*) [Fintype n] 
 
 private lemma coe_smul_matrix_eq_real_smul {N : ℕ} (t : ℝ) (B : Matrix (Fin N) (Fin N) ℂ) :
     (t : ℂ) • B = t • B := by ext i j; simp [Complex.real_smul]
+
 private lemma isHermitian_add_real_smul {N : ℕ} {A B : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (t : ℝ) : (A + t • B).IsHermitian :=
   hA.add <| by rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, star_trivial, hB.eq]
+
 private lemma contDiff_infty_of_differentiable_iteratedDeriv {f : ℝ → ℝ}
     (hf : ∀ k : ℕ, Differentiable ℝ (iteratedDeriv k f)) : ContDiff ℝ (⊤ : ℕ∞) f := by
   rw [contDiff_infty]
@@ -958,6 +972,7 @@ private lemma contDiff_infty_of_differentiable_iteratedDeriv {f : ℝ → ℝ}
         exact ⟨by simpa [iteratedDeriv_zero] using hg 0, by simp,
           ih (deriv g) fun k ↦ by simpa [iteratedDeriv_succ'] using hg (k + 1)⟩
   exact fun n ↦ haux n f hf
+
 private lemma continuous_resolvent_E {N : ℕ} {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) {η : ℝ} (hη : 0 < η) :
     Continuous (fun E : ℝ ↦
@@ -1061,6 +1076,7 @@ theorem iteratedDeriv_smoothedEdgeCount_add_smul {N : ℕ}
     | succ k ih => intro x; rw [iteratedDeriv_succ, funext ih]
                    exact (hasDerivAt_integral_iteratedDeriv_trace_im hA hB E₁ E₂ hη k x).deriv
   unfold smoothedEdgeCount; rw [iteratedDeriv_const_mul_field, hI m t]
+
 /-- Exact `m`-th derivative of `t ↦ smoothedEdgeCount (A + t • B) E₁ E₂ η` at `t = 0`. -/
 theorem iteratedDeriv_smoothedEdgeCount_add_smul_zero {N : ℕ}
     {A B : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
@@ -1070,6 +1086,7 @@ theorem iteratedDeriv_smoothedEdgeCount_add_smul_zero {N : ℕ}
         ((A + (s : ℂ) • B - ((E : ℂ) + Complex.I * (η : ℂ)) •
           (1 : Matrix (Fin N) (Fin N) ℂ))⁻¹.trace)) 0).im :=
   iteratedDeriv_smoothedEdgeCount_add_smul hA hB E₁ E₂ hη m 0
+
 /-- Smoothness (`C^∞`) of `t ↦ smoothedEdgeCount (A + t • B) E₁ E₂ η` for Hermitian `A, B` and
 `η > 0`. -/
 theorem contDiff_smoothedEdgeCount_add_smul {N : ℕ}
@@ -1088,6 +1105,7 @@ private lemma measurable_hermitian_subtype {Ω : Type*} [MeasurableSpace Ω] {N 
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) :
     Measurable (fun ω ↦ (⟨H ω, hH ω⟩ : {M : Matrix (Fin N) (Fin N) ℂ // M.IsHermitian})) :=
   (Matrix.measurable_iff.mpr hmeas).subtype_mk
+
 private lemma measurable_eigenvalues₀_apply_bridge {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {H : Ω → Matrix (Fin N) (Fin N) ℂ} (hH : ∀ ω, (H ω).IsHermitian)
     (hmeas : ∀ i j : Fin N, Measurable fun ω ↦ H ω i j) (k : Fin (Fintype.card (Fin N))) :
@@ -1116,6 +1134,7 @@ theorem continuous_smoothedEdgeCount_hermitian {N : ℕ} (E₁ E₂ : ℝ) {η :
   exact continuous_const.mul <|
     (Real.continuous_arctan.comp ((continuous_const.sub hlam).div_const η)).sub
       (Real.continuous_arctan.comp ((continuous_const.sub hlam).div_const η))
+
 /-- Measurability of `ω ↦ smoothedEdgeCount (H ω) E₁ E₂ η` for a measurable Hermitian random
 matrix `H`. -/
 theorem measurable_smoothedEdgeCount {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
@@ -1125,6 +1144,7 @@ theorem measurable_smoothedEdgeCount {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
   simpa only [Function.comp_def] using
     (continuous_smoothedEdgeCount_hermitian E₁ E₂ hη).measurable.comp
       (measurable_hermitian_subtype hH hmeas)
+
 /-- Measurability of the `k`-variate smoothed edge observable
 `ω ↦ edgeProductTest k (fun r ↦ smoothedEdgeCount (H ω) (E₁ r) E₂ η)`. -/
 theorem measurable_edgeProductTest_smoothedEdgeCount {Ω : Type*} [MeasurableSpace Ω] {N k : ℕ}
@@ -1134,6 +1154,7 @@ theorem measurable_edgeProductTest_smoothedEdgeCount {Ω : Type*} [MeasurableSpa
     Measurable fun ω ↦ edgeProductTest k (fun r ↦ smoothedEdgeCount (H ω) (E₁ r) E₂ η) :=
   (contDiff_edgeProductTest k).continuous.measurable.comp <|
     measurable_pi_iff.mpr fun r ↦ measurable_smoothedEdgeCount hH hmeas (E₁ r) E₂ hη
+
 /-- Integrability of `ω ↦ edgeProductTest k (fun r ↦ smoothedEdgeCount (H ω) (E₁ r) E₂ η)` on any
 finite measure space (since it is measurable and bounded in `[0, 1]`). -/
 theorem integrable_edgeProductTest_smoothedEdgeCount {Ω : Type*} [MeasurableSpace Ω]

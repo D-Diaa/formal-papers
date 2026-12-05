@@ -33,60 +33,82 @@ variable {E : Type*} {N : ℕ} [NeZero N]
 /-- Pointwise minimum $\hat{h}(x) = \min_{i \in \mathrm{Fin}\,N} h_i(x)$. -/
 @[expose] noncomputable def pointwiseMin (h : Fin N → E → ℝ) (x : E) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun i ↦ h i x)
+
 lemma pointwiseMin_def (h : Fin N → E → ℝ) (x : E) :
     pointwiseMin h x = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ h i x) := rfl
+
 lemma pointwiseMin_le (h : Fin N → E → ℝ) (x : E) (i : Fin N) : pointwiseMin h x ≤ h i x :=
   Finset.inf'_le (fun j ↦ h j x) (Finset.mem_univ i)
+
 @[simp, grind =] lemma le_pointwiseMin_iff (h : Fin N → E → ℝ) (x : E) (c : ℝ) :
     c ≤ pointwiseMin h x ↔ ∀ i : Fin N, c ≤ h i x := by simp [pointwiseMin]
+
 lemma exists_eq_pointwiseMin (h : Fin N → E → ℝ) (x : E) :
     ∃ i : Fin N, h i x = pointwiseMin h x :=
   let ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun j ↦ h j x); ⟨i, hi.symm⟩
+
 /-- Active index set $\mathcal{A}(x) = \{i \in \mathrm{Fin}\,N \mid h_i(x) = \hat{h}(x)\}$. -/
 @[expose] noncomputable def activeSet (h : Fin N → E → ℝ) (x : E) : Finset (Fin N) := by
   classical exact Finset.univ.filter (fun i ↦ h i x = pointwiseMin h x)
+
 lemma activeSet_def (h : Fin N → E → ℝ) (x : E) : activeSet h x =
     @Finset.filter (Fin N) (fun i ↦ h i x = pointwiseMin h x)
       (Classical.decPred _) Finset.univ := by classical rfl
+
 /-- Inactive index set $\mathcal{P}(x) = \mathrm{Fin}\,N \setminus \mathcal{A}(x)$. -/
 @[expose] noncomputable def inactiveSet (h : Fin N → E → ℝ) (x : E) : Finset (Fin N) :=
   Finset.univ \ activeSet h x
+
 lemma inactiveSet_def (h : Fin N → E → ℝ) (x : E) :
     inactiveSet h x = Finset.univ \ activeSet h x := rfl
+
 lemma activeSet_nonempty (h : Fin N → E → ℝ) (x : E) : (activeSet h x).Nonempty := by
   classical obtain ⟨i, hi⟩ := exists_eq_pointwiseMin h x
   exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩
+
 @[simp, grind =] lemma mem_activeSet_iff (h : Fin N → E → ℝ) (x : E) (i : Fin N) :
     i ∈ activeSet h x ↔ h i x = pointwiseMin h x := by classical simp [activeSet]
+
 @[simp, grind =] lemma mem_inactiveSet_iff (h : Fin N → E → ℝ) (x : E) (j : Fin N) :
     j ∈ inactiveSet h x ↔ h j x ≠ pointwiseMin h x := by simp [inactiveSet, mem_activeSet_iff]
+
 lemma disjoint_activeSet_inactiveSet (h : Fin N → E → ℝ) (x : E) :
     Disjoint (activeSet h x) (inactiveSet h x) := by
       rw [inactiveSet]; exact disjoint_sdiff_self_right
+
 @[simp] lemma activeSet_union_inactiveSet (h : Fin N → E → ℝ) (x : E) :
     activeSet h x ∪ inactiveSet h x = Finset.univ := by
   rw [inactiveSet]; exact Finset.union_sdiff_of_subset (Finset.subset_univ _)
+
 /-- Constraint gap $\delta_j(x) = h_j(x) - \hat{h}(x)$ relative to the pointwise minimum. -/
 @[expose] noncomputable def constraintGap (h : Fin N → E → ℝ) (j : Fin N) (x : E) : ℝ :=
   h j x - pointwiseMin h x
+
 lemma constraintGap_def (h : Fin N → E → ℝ) (j : Fin N) (x : E) :
     constraintGap h j x = h j x - pointwiseMin h x := rfl
+
 @[grind =] lemma constraintGap_apply (h : Fin N → E → ℝ) (j : Fin N) (x : E) :
     constraintGap h j x = h j x - pointwiseMin h x := rfl
+
 lemma constraintGap_nonneg (h : Fin N → E → ℝ) (j : Fin N) (x : E) : 0 ≤ constraintGap h j x :=
   sub_nonneg.mpr (pointwiseMin_le h x j)
+
 @[simp] lemma constraintGap_eq_zero_iff (h : Fin N → E → ℝ) (j : Fin N) (x : E) :
     constraintGap h j x = 0 ↔ j ∈ activeSet h x := by
       rw [constraintGap, sub_eq_zero, mem_activeSet_iff]
+
 @[simp] lemma constraintGap_pos_iff_mem_inactiveSet (h : Fin N → E → ℝ) (j : Fin N) (x : E) :
     0 < constraintGap h j x ↔ j ∈ inactiveSet h x := by
   rw [constraintGap, sub_pos, mem_inactiveSet_iff, ne_comm]
   exact ⟨ne_of_lt, fun hne ↦ lt_of_le_of_ne (pointwiseMin_le h x j) hne⟩
+
 /-- The $\varepsilon$-tube $\{x \mid 0 \le \hat{h}(x) \le \varepsilon\}$. -/
 @[expose] noncomputable def epsTube (h : Fin N → E → ℝ) (ε : ℝ) : Set E :=
   {x | 0 ≤ pointwiseMin h x ∧ pointwiseMin h x ≤ ε}
+
 lemma epsTube_def (h : Fin N → E → ℝ) (ε : ℝ) :
     epsTube h ε = {x | 0 ≤ pointwiseMin h x ∧ pointwiseMin h x ≤ ε} := rfl
+
 @[simp, grind =] lemma mem_epsTube_iff (h : Fin N → E → ℝ) (ε : ℝ) (x : E) :
     x ∈ epsTube h ε ↔ 0 ≤ pointwiseMin h x ∧ pointwiseMin h x ≤ ε := Iff.rfl
 end PointwiseMinBasic
@@ -95,13 +117,17 @@ variable {E : Type*} [TopologicalSpace E] {N : ℕ} [NeZero N]
 @[fun_prop] lemma continuous_pointwiseMin {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i)) :
     Continuous (pointwiseMin h) := by
   unfold pointwiseMin; exact Continuous.finset_inf'_apply Finset.univ_nonempty fun i _ ↦ hh i
+
 lemma isClosed_pointwiseSafeSet {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i)) :
     IsClosed (safeSet (pointwiseMin h)) := isClosed_safeSet (continuous_pointwiseMin hh)
+
 @[fun_prop] lemma continuous_constraintGap {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i))
     (j : Fin N) : Continuous (constraintGap h j) := (hh j).sub (continuous_pointwiseMin hh)
+
 lemma isClosed_epsTube {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i)) (ε : ℝ) :
     IsClosed (epsTube h ε) := (isClosed_le continuous_const (continuous_pointwiseMin hh)).inter
   (isClosed_le (continuous_pointwiseMin hh) continuous_const)
+
 lemma isCompact_epsTube {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i))
     (hK : IsCompact (safeSet (pointwiseMin h))) (ε : ℝ) : IsCompact (epsTube h ε) :=
   hK.of_isClosed_subset (isClosed_epsTube hh ε) fun _ hx ↦ hx.1
@@ -112,22 +138,29 @@ variable {E : Type*} {N : ℕ}
 $\tilde{h}_\theta(x) = -\frac{1}{\theta} \log \sum_i \exp(-\theta h_i(x))$. -/
 @[expose] noncomputable def softMin (h : Fin N → E → ℝ) (θ : ℝ) (x : E) : ℝ :=
   Finset.univ.softmin θ (fun i ↦ h i x)
+
 lemma softMin_eq_finset_softmin (h : Fin N → E → ℝ) (θ : ℝ) (x : E) :
     softMin h θ x = Finset.univ.softmin θ (fun i ↦ h i x) := rfl
+
 lemma softMin_def (h : Fin N → E → ℝ) (θ : ℝ) (x : E) :
     softMin h θ x = -(1 / θ) * Real.log (∑ i : Fin N, Real.exp (-θ * h i x)) := by
   simp only [softMin, Finset.softmin_def, Finset.logSumExp_def, neg_mul]; ring
+
 @[simp, grind =] lemma softMin_apply (h : Fin N → E → ℝ) (θ : ℝ) (x : E) :
     softMin h θ x = -(1 / θ) * Real.log (∑ i : Fin N, Real.exp (-θ * h i x)) := softMin_def h θ x
+
 /-- Normalized exponential weight
 $w_{\theta,i}(x) = \exp(-\theta h_i(x)) / \sum_j \exp(-\theta h_j(x))$. -/
 @[expose] noncomputable def softMinWeight (h : Fin N → E → ℝ) (θ : ℝ) (i : Fin N) (x : E) : ℝ :=
   Finset.univ.softmax (fun j ↦ -(θ * h j x)) i
+
 lemma softMinWeight_eq_finset_softmax (h : Fin N → E → ℝ) (θ : ℝ) (i : Fin N) (x : E) :
     softMinWeight h θ i x = Finset.univ.softmax (fun j ↦ -(θ * h j x)) i := rfl
+
 lemma softMinWeight_def (h : Fin N → E → ℝ) (θ : ℝ) (i : Fin N) (x : E) :
     softMinWeight h θ i x = Real.exp (-θ * h i x) / ∑ j : Fin N, Real.exp (-θ * h j x) := by
   simp only [softMinWeight, Finset.softmax_apply, neg_mul]
+
 @[grind =] lemma softMinWeight_apply (h : Fin N → E → ℝ) (θ : ℝ) (i : Fin N) (x : E) :
     softMinWeight h θ i x = Real.exp (-θ * h i x) / ∑ j : Fin N, Real.exp (-θ * h j x) :=
   softMinWeight_def h θ i x
@@ -135,28 +168,35 @@ variable [NeZero N]
 private lemma sum_exp_pos (h : Fin N → E → ℝ) (θ : ℝ) (x : E) :
     0 < ∑ j : Fin N, Real.exp (-θ * h j x) :=
   Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty
+
 lemma softMinWeight_pos (h : Fin N → E → ℝ) (θ : ℝ) (i : Fin N) (x : E) :
     0 < softMinWeight h θ i x := Finset.softmax_pos Finset.univ_nonempty (fun j ↦ -(θ * h j x)) i
+
 @[simp] lemma sum_softMinWeight_eq_one (h : Fin N → E → ℝ) (θ : ℝ) (x : E) :
     ∑ i : Fin N, softMinWeight h θ i x = 1 :=
   Finset.sum_softmax Finset.univ_nonempty (fun j ↦ -(θ * h j x))
+
 lemma softMinWeight_le_exp_neg_mul_constraintGap (θ : ℝ) (h : Fin N → E → ℝ) (j : Fin N) (x : E) :
     softMinWeight h θ j x ≤ Real.exp (-θ * constraintGap h j x) := by
   rw [softMinWeight_eq_finset_softmax, constraintGap_def, pointwiseMin_def]
   simpa [neg_mul] using Finset.softmax_neg_mul_le_exp_neg Finset.univ_nonempty θ (fun k ↦ h k x) j
+
 /-- For `θ > 0`, `pointwiseMin h x - Real.log N / θ ≤ softMin h θ x`. -/
 theorem pointwiseMin_sub_log_div_le_softMin {θ : ℝ} (hθ : 0 < θ) (h : Fin N → E → ℝ) (x : E) :
     pointwiseMin h x - Real.log N / θ ≤ softMin h θ x := by
   rw [softMin_eq_finset_softmin, pointwiseMin_def]
   simpa using Finset.inf'_sub_log_card_div_le_softmin Finset.univ_nonempty hθ (fun i ↦ h i x)
+
 /-- For `θ > 0`, `softMin h θ x ≤ pointwiseMin h x`. -/
 theorem softMin_le_pointwiseMin {θ : ℝ} (hθ : 0 < θ) (h : Fin N → E → ℝ) (x : E) :
     softMin h θ x ≤ pointwiseMin h x :=
   Finset.softmin_le_inf' Finset.univ_nonempty hθ (fun i ↦ h i x)
+
 /-- For `θ > 0`, `safeSet (softMin h θ) ⊆ safeSet (pointwiseMin h)`. -/
 theorem softMinSet_subset_pointwiseSafeSet {θ : ℝ} (hθ : 0 < θ) (h : Fin N → E → ℝ) :
     safeSet (softMin h θ) ⊆ safeSet (pointwiseMin h) :=
   fun x hx ↦ le_trans hx (softMin_le_pointwiseMin hθ h x)
+
 lemma mem_epsTube_of_softMin_eq_zero {h : Fin N → E → ℝ} {ε θ : ℝ} {x : E}
     (hε : 0 < ε) (hθ : 0 < θ) (hθ_lb : Real.log N / ε ≤ θ) (hx : softMin h θ x = 0) :
     x ∈ epsTube h ε :=
@@ -173,6 +213,7 @@ variable {E : Type*} [TopologicalSpace E] {N : ℕ} [NeZero N]
     funext (softMin_def h θ)]
   exact continuous_const.mul ((continuous_finsetSum Finset.univ fun i _ ↦
     Real.continuous_exp.comp (continuous_const.mul (hh i))).log fun x ↦ (sum_exp_pos h θ x).ne')
+
 @[fun_prop] lemma continuous_softMinWeight {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i))
     (θ : ℝ) (i : Fin N) : Continuous (softMinWeight h θ i) := by
   rw [show softMinWeight h θ i =
@@ -181,6 +222,7 @@ variable {E : Type*} [TopologicalSpace E] {N : ℕ} [NeZero N]
   exact (Real.continuous_exp.comp (continuous_const.mul (hh i))).div
     (continuous_finsetSum Finset.univ fun j _ ↦ Real.continuous_exp.comp
       (continuous_const.mul (hh j))) fun x ↦ (sum_exp_pos h θ x).ne'
+
 /-- Frontier inclusion `frontier (safeSet (softMin h θ)) ⊆ epsTube h ε`. -/
 theorem frontier_softMinSet_subset_epsTube {h : Fin N → E → ℝ} (hh : ∀ i, Continuous (h i))
     {ε θ : ℝ} (hε : 0 < ε) (hθ : 0 < θ) (hθ_lb : Real.log N / ε ≤ θ) :
@@ -193,31 +235,40 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- Mangasarian--Fromovitz constraint qualification on `frontier (safeSet (pointwiseMin h))`. -/
 @[expose] def SatisfiesMFCQ (h : Fin N → E → ℝ) : Prop := ∀ x ∈ frontier (safeSet (pointwiseMin h)),
   ∃ v : E, ∀ i ∈ activeSet h x, 0 < ⟪gradient (h i) x, v⟫_ℝ
+
 lemma satisfiesMFCQ_def (h : Fin N → E → ℝ) : SatisfiesMFCQ h =
     (∀ x ∈ frontier (safeSet (pointwiseMin h)),
       ∃ v : E, ∀ i ∈ activeSet h x, 0 < ⟪gradient (h i) x, v⟫_ℝ) := rfl
+
 @[grind =] lemma satisfiesMFCQ_iff (h : Fin N → E → ℝ) : SatisfiesMFCQ h ↔
     ∀ x ∈ frontier (safeSet (pointwiseMin h)),
       ∃ v : E, ∀ i ∈ activeSet h x, 0 < ⟪gradient (h i) x, v⟫_ℝ := Iff.rfl
+
 /-- Strict Lie derivative boundary condition along `F` on `frontier (safeSet (pointwiseMin h))`. -/
 @[expose] def StrictLieBoundary (h : Fin N → E → ℝ) (F : E → E) : Prop :=
   ∀ x ∈ frontier (safeSet (pointwiseMin h)), ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x
+
 omit [FiniteDimensional ℝ E] in lemma strictLieBoundary_def (h : Fin N → E → ℝ) (F : E → E) :
     StrictLieBoundary h F = (∀ x ∈ frontier (safeSet (pointwiseMin h)),
       ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x) := rfl
+
 omit [FiniteDimensional ℝ E] in @[grind =] lemma strictLieBoundary_iff (h : Fin N → E → ℝ)
     (F : E → E) : StrictLieBoundary h F ↔ ∀ x ∈ frontier (safeSet (pointwiseMin h)),
       ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x := Iff.rfl
+
 /-- Strict positive Lie derivative condition on `{x | pointwiseMin h x = 0}` for active indices. -/
 @[expose] def StrictLieBoundaryOnZeroSet (h : Fin N → E → ℝ) (F : E → E) : Prop :=
   ∀ x : E, pointwiseMin h x = 0 → ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x
+
 omit [FiniteDimensional ℝ E] in
 lemma strictLieBoundaryOnZeroSet_def (h : Fin N → E → ℝ) (F : E → E) :
     StrictLieBoundaryOnZeroSet h F =
       ∀ x : E, pointwiseMin h x = 0 → ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x := rfl
+
 omit [FiniteDimensional ℝ E] in @[grind =] lemma strictLieBoundaryOnZeroSet_iff
     {h : Fin N → E → ℝ} {F : E → E} : StrictLieBoundaryOnZeroSet h F ↔
       ∀ x : E, pointwiseMin h x = 0 → ∀ i ∈ activeSet h x, 0 < lieDeriv F (h i) x := Iff.rfl
+
 /-- For `θ ≠ 0`, `softMin h θ` has gradient `∑ i, softMinWeight h θ i x • gradient (h i) x`. -/
 theorem hasGradientAt_softMin {h : Fin N → E → ℝ} {θ : ℝ} (hθ : θ ≠ 0) {x : E}
     (hx : ∀ i : Fin N, DifferentiableAt ℝ (h i) x) :
@@ -232,6 +283,7 @@ theorem hasGradientAt_softMin {h : Fin N → E → ℝ} {θ : ℝ} (hθ : θ ≠
   rw [map_sum]; simp only [map_smul]; rw [Finset.smul_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [smul_smul, smul_smul]; congr 1; rw [softMinWeight_def, div_eq_mul_inv]; field_simp [hθ]
+
 /-- For `θ ≠ 0`, `softMin h θ` is `C¹` whenever every `h i` is `C¹`. -/
 theorem contDiff_softMin {h : Fin N → E → ℝ} (hh : ∀ i, ContDiff ℝ 1 (h i)) {θ : ℝ}
     (hθ : θ ≠ 0) : ContDiff ℝ 1 (softMin h θ) := by
@@ -241,11 +293,13 @@ theorem contDiff_softMin {h : Fin N → E → ℝ} (hh : ∀ i, ContDiff ℝ 1 (
   exact (toDual ℝ E).continuous.comp <| continuous_finsetSum Finset.univ fun i _ ↦
     (continuous_softMinWeight (fun j ↦ (hh j).continuous) θ i).smul
       ((toDual ℝ E).symm.continuous.comp ((hh i).continuous_fderiv one_ne_zero))
+
 /-- Gradient formula for `softMin h θ` when `θ ≠ 0` and each `h i` is differentiable at `x`. -/
 theorem gradient_softMin {h : Fin N → E → ℝ} {θ : ℝ} (hθ : θ ≠ 0) {x : E}
     (hx : ∀ i : Fin N, DifferentiableAt ℝ (h i) x) :
     gradient (softMin h θ) x = ∑ i : Fin N, softMinWeight h θ i x • gradient (h i) x :=
   (hasGradientAt_softMin hθ hx).gradient
+
 /-- Active/inactive decomposition of `⟪gradient (softMin h θ) x, v⟫_ℝ`. -/
 theorem inner_gradient_softMin_decomp {h : Fin N → E → ℝ} {θ : ℝ} (hθ : θ ≠ 0) {x : E}
     (hx : ∀ i : Fin N, DifferentiableAt ℝ (h i) x) (v : E) :
@@ -338,6 +392,7 @@ theorem strictlyInside_Ioc_of_lieDeriv_pos_zeroSet {g : E → ℝ} {F : E → E}
       have := mul_neg_of_pos_of_neg ((half_pos hd_pos).trans hsl) (sub_neg.mpr hu_lt)
       rwa [div_mul_cancel₀ _ (sub_ne_zero.mpr hu_lt.ne)] at this
     exact not_lt_of_ge (csInf_le hS_bdd ⟨⟨hu_pos, hu_lt.le.trans hsstar_le⟩, hneg_u.le⟩) hu_lt
+
 /-- **Trajectory strict-interior invariance**: every global solution starting in `safeSet g` stays
 in `interior (safeSet g)` for all `t > 0`. -/
 theorem strictlyInside_of_lieDeriv_pos_zeroSet {g : E → ℝ} {F : E → E}
@@ -347,6 +402,7 @@ theorem strictlyInside_of_lieDeriv_pos_zeroSet {g : E → ℝ} {F : E → E}
   rw [interior_safeSet_eq hg (isRegularValue_zero_of_lieDeriv_pos_zeroSet hpos)]
   exact strictlyInside_Ioc_of_lieDeriv_pos_zeroSet hg hpos hx₀
     (hx_sol.restrict_Icc ht.le) t ⟨ht, le_rfl⟩
+
 /-- **Strict safety on compact barrier sets**. -/
 theorem isStrictlySafe_of_isCompact_of_lieDeriv_pos_zeroSet {g : E → ℝ} {F : E → E}
     (hF : LocallyLipschitz F) (hg : ContDiff ℝ 1 g) (hcomp : IsCompact (safeSet g))
@@ -364,18 +420,23 @@ section CompactThreshold
 /-- Core uniform threshold $\theta^*_{\mathrm{core}} = \frac{1}{d} \log \frac{N(r + M)}{r}$. -/
 @[expose] noncomputable def thetaStarCore (N : ℕ) (r M d : ℝ) : ℝ :=
   (1 / d) * Real.log (((N : ℝ) * (r + M)) / r)
+
 lemma thetaStarCore_def (N : ℕ) (r M d : ℝ) :
     thetaStarCore N r M d = (1 / d) * Real.log (((N : ℝ) * (r + M)) / r) := rfl
+
 lemma thetaStarCore_pos {N : ℕ} (hN : 1 ≤ N) {r M d : ℝ}
     (hr : 0 < r) (hM : 0 < M) (hd : 0 < d) : 0 < thetaStarCore N r M d := by
   have hN_ge : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   exact mul_pos (one_div_pos.mpr hd) (Real.log_pos (by rw [one_lt_div hr]; nlinarith))
+
 /-- Compact smoothing threshold
 $\theta^* = \max\{\frac{\log N}{\varepsilon}, \theta^*_{\mathrm{core}}\}$. -/
 @[expose] noncomputable def thetaStarCompact (N : ℕ) (ε r M d : ℝ) : ℝ :=
   max (Real.log N / ε) (thetaStarCore N r M d)
+
 lemma thetaStarCompact_def (N : ℕ) (ε r M d : ℝ) :
     thetaStarCompact N ε r M d = max (Real.log N / ε) (thetaStarCore N r M d) := rfl
+
 lemma thetaStarCompact_pos {N : ℕ} (hN : 1 ≤ N) {ε r M d : ℝ}
     (hr : 0 < r) (hM : 0 < M) (hd : 0 < d) : 0 < thetaStarCompact N ε r M d :=
   lt_max_of_lt_right (thetaStarCore_pos hN hr hM hd)
@@ -428,6 +489,7 @@ theorem lieDeriv_softMin_pos_of_partitionBounds {N : ℕ} [NeZero N]
       div_lt_iff₀ (Real.exp_pos _)]
     linarith
   rw [hw_part] at hI_lower; linarith
+
 omit [FiniteDimensional ℝ E] in
 /-- **Tube partition bounds** on compact safe sets under `StrictLieBoundaryOnZeroSet`. -/
 theorem exists_epsTube_partitionBounds {N : ℕ} [NeZero N]
@@ -536,6 +598,7 @@ theorem exists_epsTube_partitionBounds {N : ℕ} [NeZero N]
       fun j hj ↦ ⟨hM_bound x ⟨hx.1, hx.2.trans hε_le_one⟩ j, hd_le.trans (le_of_lt (hx_b.2 j hj))⟩⟩
     linarith [(constraintGap_eq_zero_iff h i x).mpr hi, lt_of_lt_of_le hd_pos
       (hd_le.trans (le_of_lt (hx_b.2 i (Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, hi_not⟩))))]
+
 /-- **Threshold CBF certification from tube partition bounds**. -/
 theorem isCBF_softMin_of_partitionBounds {N : ℕ} [NeZero N]
     {h : Fin N → E → ℝ} {F : E → E} {ε M r d : ℝ}
@@ -560,6 +623,7 @@ theorem isCBF_softMin_of_partitionBounds {N : ℕ} [NeZero N]
   have hss := isStrictlySafe_of_isCompact_of_lieDeriv_pos_zeroSet hF hsoft_c1 hsoft_comp hlie_zero
   exact converse_compact hsoft_comp hsoft_c1 (isRegularValue_zero_of_lieDeriv_pos_zeroSet hlie_zero)
     (fun _ ↦ ()) (fun _ _ ↦ mem_univ ()) hF.continuous.continuousOn hss.isLocalSafe
+
 /-- **Uniform compact soft-min CBF certification (closed-loop)**. -/
 theorem isCBF_softMin_compact {N : ℕ} [NeZero N]
     {h : Fin N → E → ℝ} {F : E → E} (hF : LocallyLipschitz F) (hh : ∀ i : Fin N, ContDiff ℝ 1 (h i))
@@ -570,6 +634,7 @@ theorem isCBF_softMin_compact {N : ℕ} [NeZero N]
   exact ⟨thetaStarCompact N ε r M d,
     thetaStarCompact_pos (Nat.succ_le_of_lt (NeZero.pos N)) hr hM hd,
     isCBF_softMin_of_partitionBounds hF hh hcomp hε hM hr hd hbounds⟩
+
 /-- **Uniform compact soft-min CBF certification (open-loop control system)**. -/
 theorem isCBF_softMin_compact_openLoop {U : Type*} {N : ℕ} [NeZero N]
     {f : E → U → E} {Uset : Set U} {k : E → U} {h : Fin N → E → ℝ}
@@ -603,6 +668,7 @@ private lemma inner_grad_one_sub_normSq (x v : EuclideanSpace ℝ (Fin 2)) :
         (by ext w; simp only [smul_apply, smul_eq_mul, hp1_eq]; ring)
     exact ((hasFDerivAt_const (1 : ℝ) x).sub (hd0.add hd1)).congr_fderiv (by ext w; simp [p0, p1])
   rw [hd.fderiv]; simp [p0, p1]
+
 /-- **Non-degenerate witness for `isCBF_softMin_compact`** on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem witness_softMin_compact_fin2 :
     let h : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ :=

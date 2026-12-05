@@ -46,20 +46,26 @@ namespace Bifurcation
 section NormalFormAndPotential
 /-- The **canonical cusp normal form** (imperfect pitchfork map) `h + r * w - w ^ 3`. -/
 def cuspNormalForm (h r w : ℝ) : ℝ := h + r * w - w ^ 3
+
 /-- Function-level definitional formula for `Bifurcation.cuspNormalForm`. -/
 theorem cuspNormalForm_def (h r : ℝ) : cuspNormalForm h r = fun w ↦ h + r * w - w ^ 3 := by rfl
+
 @[simp, grind =] theorem cuspNormalForm_apply (h r w : ℝ) :
     cuspNormalForm h r w = h + r * w - w ^ 3 := by rfl
+
 /-- Joint reflection symmetry `f_{-h, r}(-w) = -f_{h, r}(w)` of `Bifurcation.cuspNormalForm`. -/
 theorem cuspNormalForm_neg (h r w : ℝ) : cuspNormalForm (-h) r (-w) = -cuspNormalForm h r w := by
   simp [cuspNormalForm]; ring
+
 /-- `cuspNormalForm h r` is smooth of arbitrary order `n`. -/
 theorem contDiff_cuspNormalForm {n : ℕ∞ω} (h r : ℝ) : ContDiff ℝ n (cuspNormalForm h r) := by
   rw [cuspNormalForm_def]; fun_prop
+
 /-- The uncurried three-variable cusp normal form `((h, r), w) ↦ h + r * w - w ^ 3` is smooth. -/
 theorem contDiff_cuspNormalForm_uncurry {n : ℕ∞ω} :
     ContDiff ℝ n (fun p : (ℝ × ℝ) × ℝ ↦ cuspNormalForm p.1.1 p.1.2 p.2) := by
   change ContDiff ℝ n fun p : (ℝ × ℝ) × ℝ ↦ p.1.1 + p.1.2 * p.2 - p.2 ^ 3; fun_prop
+
 /-- Pointwise spatial derivative `HasDerivAt` of `Bifurcation.cuspNormalForm`. -/
 theorem hasDerivAt_cuspNormalForm (h r w : ℝ) :
     HasDerivAt (cuspNormalForm h r) (r - 3 * w ^ 2) w := by
@@ -68,9 +74,11 @@ theorem hasDerivAt_cuspNormalForm (h r w : ℝ) :
       (0 + r * 1 - (3 : ℕ) * w ^ (3 - 1)) w :=
     ((hasDerivAt_const w h).add ((hasDerivAt_id w).const_mul r)).sub (hasDerivAt_pow 3 w)
   exact hd.congr_deriv (by norm_num)
+
 /-- First spatial derivative of `Bifurcation.cuspNormalForm`: `r - 3 * w ^ 2`. -/
 @[simp] theorem deriv_cuspNormalForm (h r w : ℝ) :
     deriv (cuspNormalForm h r) w = r - 3 * w ^ 2 := (hasDerivAt_cuspNormalForm h r w).deriv
+
 /-- Second spatial derivative of `Bifurcation.cuspNormalForm`: `-6 * w`. -/
 @[simp] theorem deriv_deriv_cuspNormalForm (h r w : ℝ) :
     deriv (deriv (cuspNormalForm h r)) w = -6 * w := by
@@ -78,24 +86,31 @@ theorem hasDerivAt_cuspNormalForm (h r w : ℝ) :
   have hd : HasDerivAt (fun y : ℝ ↦ r - 3 * y ^ 2) (0 - 3 * ((2 : ℕ) * w ^ (2 - 1))) w :=
     (hasDerivAt_const w r).sub ((hasDerivAt_pow 2 w).const_mul 3)
   exact (hd.congr_deriv (by ring)).deriv
+
 /-- Third spatial derivative of `Bifurcation.cuspNormalForm`: `-6`. -/
 @[simp] theorem deriv_deriv_deriv_cuspNormalForm (h r w : ℝ) :
     deriv (deriv (deriv (cuspNormalForm h r))) w = -6 := by
   rw [funext (deriv_deriv_cuspNormalForm h r)]
   exact (((hasDerivAt_id w).const_mul (-6)).congr_deriv (by ring)).deriv
+
 /-- The **quartic catastrophe potential** `w ^ 4 / 4 - r * w ^ 2 / 2 - h * w`. -/
 noncomputable def cuspPotential (h r w : ℝ) : ℝ := w ^ 4 / 4 - r * w ^ 2 / 2 - h * w
+
 /-- Function-level definitional formula for `Bifurcation.cuspPotential`. -/
 theorem cuspPotential_def (h r : ℝ) :
     cuspPotential h r = fun w ↦ w ^ 4 / 4 - r * w ^ 2 / 2 - h * w := by rfl
+
 @[simp, grind =] theorem cuspPotential_apply (h r w : ℝ) :
     cuspPotential h r w = w ^ 4 / 4 - r * w ^ 2 / 2 - h * w := by rfl
+
 /-- Joint reflection invariance `V_{-h, r}(-w) = V_{h, r}(w)` of `Bifurcation.cuspPotential`. -/
 theorem cuspPotential_neg (h r w : ℝ) : cuspPotential (-h) r (-w) = cuspPotential h r w := by
   simp [cuspPotential]; ring
+
 /-- `cuspPotential h r` is smooth of arbitrary order `n`. -/
 theorem contDiff_cuspPotential {n : ℕ∞ω} (h r : ℝ) : ContDiff ℝ n (cuspPotential h r) := by
   rw [cuspPotential_def]; fun_prop
+
 /-- Gradient-flow identity: `V_{h, r}'(w) = -f_{h, r}(w)`. -/
 theorem hasDerivAt_cuspPotential (h r w : ℝ) :
     HasDerivAt (cuspPotential h r) (-cuspNormalForm h r w) w := by
@@ -105,45 +120,56 @@ theorem hasDerivAt_cuspPotential (h r w : ℝ) :
     (((hasDerivAt_pow 4 w).div_const 4).sub
       (((hasDerivAt_pow 2 w).const_mul r).div_const 2)).sub ((hasDerivAt_id w).const_mul h)
   exact hd.congr_deriv (by ring)
+
 /-- First derivative of `Bifurcation.cuspPotential`: `-cuspNormalForm h r w`. -/
 theorem deriv_cuspPotential (h r w : ℝ) : deriv (cuspPotential h r) w = -cuspNormalForm h r w :=
   (hasDerivAt_cuspPotential h r w).deriv
+
 /-- Second derivative of `Bifurcation.cuspPotential`: `3 * w ^ 2 - r`. -/
 @[simp] theorem deriv_deriv_cuspPotential (h r w : ℝ) :
     deriv (deriv (cuspPotential h r)) w = 3 * w ^ 2 - r := by
   rw [funext (deriv_cuspPotential h r), deriv.fun_neg, deriv_cuspNormalForm]; ring
+
 /-- The **scaled depressed cubic** `g_{c; h, r}(s) = h + r * s - c * s ^ 3`. -/
 def scaledDepressedCubic (c h r s : ℝ) : ℝ := h + r * s - c * s ^ 3
+
 /-- Function-level definitional formula for `Bifurcation.scaledDepressedCubic`. -/
 theorem scaledDepressedCubic_def (c h r : ℝ) :
     scaledDepressedCubic c h r = fun s ↦ h + r * s - c * s ^ 3 := by rfl
+
 @[simp, grind =] theorem scaledDepressedCubic_apply (c h r s : ℝ) :
     scaledDepressedCubic c h r s = h + r * s - c * s ^ 3 := by rfl
+
 /-- Pointwise spatial derivative `HasDerivAt` of `Bifurcation.scaledDepressedCubic`. -/
 theorem hasDerivAt_scaledDepressedCubic (c h r s : ℝ) :
     HasDerivAt (scaledDepressedCubic c h r) (r - 3 * c * s ^ 2) s := by
   rw [scaledDepressedCubic_def]
   exact (((hasDerivAt_const s h).add ((hasDerivAt_id s).const_mul r)).sub
     ((hasDerivAt_pow 3 s).const_mul c)).congr_deriv (by ring)
+
 /-- First spatial derivative of `Bifurcation.scaledDepressedCubic`: `r - 3 * c * s ^ 2`. -/
 @[simp] theorem deriv_scaledDepressedCubic (c h r s : ℝ) :
     deriv (scaledDepressedCubic c h r) s = r - 3 * c * s ^ 2 :=
   (hasDerivAt_scaledDepressedCubic c h r s).deriv
+
 /-- Second spatial derivative of `Bifurcation.scaledDepressedCubic`: `-6 * c * s`. -/
 @[simp] theorem deriv_deriv_scaledDepressedCubic (c h r s : ℝ) :
     deriv (deriv (scaledDepressedCubic c h r)) s = -6 * c * s := by
   rw [funext (deriv_scaledDepressedCubic c h r)]
   exact (((hasDerivAt_const s r).sub ((hasDerivAt_pow 2 s).const_mul (3 * c))).congr_deriv
     (by ring)).deriv
+
 /-- Third spatial derivative of `Bifurcation.scaledDepressedCubic`: `-6 * c`. -/
 @[simp] theorem deriv_deriv_deriv_scaledDepressedCubic (c h r s : ℝ) :
     deriv (deriv (deriv (scaledDepressedCubic c h r))) s = -6 * c := by
   rw [funext (deriv_deriv_scaledDepressedCubic c h r)]
   exact (((hasDerivAt_id s).const_mul (-6 * c)).congr_deriv (by ring)).deriv
+
 /-- Exact parameter-division rescaling `g_{c; h, r}(s) = c * f_{h / c, r / c}(s)` for `c ≠ 0`. -/
 theorem scaledDepressedCubic_eq_mul_cuspNormalForm {c : ℝ} (hc : c ≠ 0) (h r s : ℝ) :
     scaledDepressedCubic c h r s = c * cuspNormalForm (h / c) (r / c) s := by
   simp only [scaledDepressedCubic_apply, cuspNormalForm_apply]; field_simp
+
 /-- Spatial normalization `√c * g_{c; h, r}(s) = f_{√c * h, r}(√c * s)` for `0 < c`. -/
 theorem sqrt_mul_scaledDepressedCubic {c : ℝ} (hc : 0 < c) (h r s : ℝ) :
     √c * scaledDepressedCubic c h r s = cuspNormalForm (√c * h) r (√c * s) := by
@@ -152,22 +178,28 @@ theorem sqrt_mul_scaledDepressedCubic {c : ℝ} (hc : 0 < c) (h r s : ℝ) :
   calc √c * (h + r * s - c * s ^ 3) = √c * h + r * (√c * s) - √c * √c ^ 2 * s ^ 3 := by
         rw [hsq]; ring
     _ = √c * h + r * (√c * s) - (√c * s) ^ 3 := by ring
+
 /-- Zero-set equivalence between `scaledDepressedCubic c h r` and `cuspNormalForm (h / c) (r / c)`
 for `0 < c`. -/
 theorem scaledDepressedCubic_eq_zero_iff_cuspNormalForm_eq_zero {c : ℝ} (hc : 0 < c) (h r s : ℝ) :
     scaledDepressedCubic c h r s = 0 ↔ cuspNormalForm (h / c) (r / c) s = 0 := by
   rw [scaledDepressedCubic_eq_mul_cuspNormalForm hc.ne', mul_eq_zero]; exact or_iff_right hc.ne'
+
 /-- The **Tschirnhaus translation shift** `-b / (3 * a)` eliminating the `s ^ 2` term. -/
 noncomputable def tschirnhausShift (a b : ℝ) : ℝ := -b / (3 * a)
+
 /-- Definitional formula for `Bifurcation.tschirnhausShift`. -/
 theorem tschirnhausShift_def (a b : ℝ) : tschirnhausShift a b = -b / (3 * a) := by rfl
+
 @[simp, grind =] theorem tschirnhausShift_apply (a b : ℝ) :
     tschirnhausShift a b = -b / (3 * a) := by rfl
+
 /-- Expansion of `a * (s + k) ^ 3 + b * (s + k) ^ 2 + c₀ * (s + k) + d₀` in powers of `s`. -/
 theorem cubic_add_shift_expansion (a b c₀ d₀ k s : ℝ) :
     a * (s + k) ^ 3 + b * (s + k) ^ 2 + c₀ * (s + k) + d₀ =
       a * s ^ 3 + (3 * a * k + b) * s ^ 2 + (3 * a * k ^ 2 + 2 * b * k + c₀) * s +
         (a * k ^ 3 + b * k ^ 2 + c₀ * k + d₀) := by ring
+
 /-- Degree-`2` polynomial coefficient of `a * (X + k) ^ 3 + b * (X + k) ^ 2 + c₀ * (X + k) + d₀`. -/
 theorem coeff_two_cubic_comp_add (a b c₀ d₀ k : ℝ) :
     (C a * (X + C k) ^ 3 + C b * (X + C k) ^ 2 + C c₀ * (X + C k) + C d₀ : ℝ[X]).coeff 2 =
@@ -177,6 +209,7 @@ theorem coeff_two_cubic_comp_add (a b c₀ d₀ k : ℝ) :
         a * k ^ 3 + b * k ^ 2 + c₀ * k + d₀⟩ : Cubic ℝ).toPoly := by
     simp only [Cubic.toPoly, C_add, C_mul, C_pow, C_ofNat]; ring
   rw [hexp, Cubic.coeff_eq_b]
+
 /-- **Uniqueness of the Tschirnhaus shift:** for `a ≠ 0`, `x = s + k` eliminates the `s ^ 2`
 term of `a * x ^ 3 + b * x ^ 2 + c₀ * x + d₀` if and only if `k = tschirnhausShift a b`. -/
 theorem coeff_two_cubic_comp_add_eq_zero_iff {a : ℝ} (ha : a ≠ 0) (b c₀ d₀ k : ℝ) :
@@ -185,6 +218,7 @@ theorem coeff_two_cubic_comp_add_eq_zero_iff {a : ℝ} (ha : a ≠ 0) (b c₀ d�
   rw [coeff_two_cubic_comp_add, tschirnhausShift_apply]
   have h3a : 3 * a ≠ 0 := mul_ne_zero (by norm_num) ha
   exact ⟨fun hk ↦ by rw [eq_div_iff h3a]; linarith, fun h ↦ by rw [h]; field_simp; ring⟩
+
 /-- Substituting `x = s + tschirnhausShift a b` (`a ≠ 0`) reduces any general real cubic directly
 to `Bifurcation.scaledDepressedCubic`. -/
 theorem cubic_add_tschirnhausShift_eq_scaledDepressedCubic {a : ℝ} (ha : a ≠ 0) (b c₀ d₀ s : ℝ) :
@@ -199,21 +233,27 @@ end NormalFormAndPotential
 section DiscriminantAndSyzygy
 /-- The **depressed cubic discriminant** `Δ(h, r) = 4 * r ^ 3 - 27 * h ^ 2`. -/
 def cuspDiscriminant (h r : ℝ) : ℝ := 4 * r ^ 3 - 27 * h ^ 2
+
 /-- Definitional formula for `Bifurcation.cuspDiscriminant`. -/
 theorem cuspDiscriminant_def (h r : ℝ) : cuspDiscriminant h r = 4 * r ^ 3 - 27 * h ^ 2 := by rfl
+
 @[simp, grind =] theorem cuspDiscriminant_apply (h r : ℝ) :
     cuspDiscriminant h r = 4 * r ^ 3 - 27 * h ^ 2 := by rfl
+
 /-- Evenness of `Bifurcation.cuspDiscriminant` in the asymmetry parameter `h`. -/
 theorem cuspDiscriminant_neg_left (h r : ℝ) : cuspDiscriminant (-h) r = cuspDiscriminant h r := by
   simp [cuspDiscriminant]
+
 /-- Bridge between `Bifurcation.cuspDiscriminant` and `Cubic.discr` on `w ^ 3 - r * w - h`. -/
 theorem cuspDiscriminant_eq_cubic_discr (h r : ℝ) :
     cuspDiscriminant h r = Cubic.discr ⟨1, 0, -r, -h⟩ := by
   simp only [cuspDiscriminant_apply, Cubic.discr]; ring
+
 /-- Linear-quadratic factorization of `cuspNormalForm h r w` around any root `w₀`. -/
 theorem cuspNormalForm_factor_of_eq_zero {h r w₀ : ℝ} (hw₀ : cuspNormalForm h r w₀ = 0) (w : ℝ) :
     cuspNormalForm h r w = -(w - w₀) * (w ^ 2 + w₀ * w + (w₀ ^ 2 - r)) := by
   simp only [cuspNormalForm_apply] at hw₀ ⊢; linear_combination hw₀
+
 /-- Exact potential-increment identity around any equilibrium `w₀` of `cuspNormalForm h r`. -/
 theorem cuspPotential_sub_of_cuspNormalForm_eq_zero {h r w₀ : ℝ}
     (hw₀ : cuspNormalForm h r w₀ = 0) (w : ℝ) :
@@ -221,6 +261,7 @@ theorem cuspPotential_sub_of_cuspNormalForm_eq_zero {h r w₀ : ℝ}
       (w - w₀) ^ 2 / 4 * ((w + w₀) ^ 2 + 2 * (w₀ ^ 2 - r)) := by
   simp only [cuspNormalForm_apply] at hw₀; simp only [cuspPotential_apply]
   linear_combination -(w - w₀) * hw₀
+
 /-- **Root-discriminant polynomial syzygy:** at any equilibrium `cuspNormalForm h r w₀ = 0`,
 `cuspDiscriminant h r = (r - 3 * w₀ ^ 2) ^ 2 * (4 * r - 3 * w₀ ^ 2)`. -/
 theorem cuspDiscriminant_eq_of_cuspNormalForm_eq_zero {h r w₀ : ℝ}
@@ -228,16 +269,21 @@ theorem cuspDiscriminant_eq_of_cuspNormalForm_eq_zero {h r w₀ : ℝ}
     cuspDiscriminant h r = (r - 3 * w₀ ^ 2) ^ 2 * (4 * r - 3 * w₀ ^ 2) := by
   simp only [cuspNormalForm_apply] at hw₀; simp only [cuspDiscriminant_apply]
   linear_combination -27 * (h + r * w₀ - w₀ ^ 3 - 2 * r * w₀ + 2 * w₀ ^ 3) * hw₀
+
 /-- The **scaled cusp discriminant** `4 * (r / c) ^ 3 - 27 * (h / c) ^ 2`. -/
 noncomputable def scaledCuspDiscriminant (c h r : ℝ) : ℝ := 4 * (r / c) ^ 3 - 27 * (h / c) ^ 2
+
 /-- Definitional formula for `Bifurcation.scaledCuspDiscriminant`. -/
 theorem scaledCuspDiscriminant_def (c h r : ℝ) :
     scaledCuspDiscriminant c h r = 4 * (r / c) ^ 3 - 27 * (h / c) ^ 2 := by rfl
+
 @[simp, grind =] theorem scaledCuspDiscriminant_apply (c h r : ℝ) :
     scaledCuspDiscriminant c h r = 4 * (r / c) ^ 3 - 27 * (h / c) ^ 2 := by rfl
+
 /-- Parameter-division formula `scaledCuspDiscriminant c h r = cuspDiscriminant (h / c) (r / c)`. -/
 theorem scaledCuspDiscriminant_eq_cuspDiscriminant (c h r : ℝ) :
     scaledCuspDiscriminant c h r = cuspDiscriminant (h / c) (r / c) := by rfl
+
 /-- Spatial-normalization discriminant relation for `0 < c`:
 `cuspDiscriminant (√c * h) r = c ^ 3 * scaledCuspDiscriminant c h r`. -/
 theorem cuspDiscriminant_sqrt_eq_pow_mul_scaledCuspDiscriminant {c : ℝ} (hc : 0 < c) (h r : ℝ) :
@@ -265,10 +311,12 @@ theorem exists_cuspNormalForm_eq_zero (h r : ℝ) : ∃ w : ℝ, cuspNormalForm 
   obtain ⟨w, -, hw⟩ := intermediate_value_Icc' (by linarith : -M ≤ M)
     (contDiff_cuspNormalForm (n := 0) h r).continuous.continuousOn ⟨hpos, hneg⟩
   exact ⟨w, hw⟩
+
 private lemma cuspPotential_taylor_at_root {h r w₀ : ℝ} (hw₀ : cuspNormalForm h r w₀ = 0) (w : ℝ) :
     cuspPotential h r w - cuspPotential h r w₀ =
       (w - w₀) ^ 2 * (-deriv (cuspNormalForm h r) w₀ / 2 + w₀ * (w - w₀) + (w - w₀) ^ 2 / 4) := by
   rw [cuspPotential_sub_of_cuspNormalForm_eq_zero hw₀, deriv_cuspNormalForm]; ring
+
 /-- Any linearly stable equilibrium (`deriv < 0`) of `cuspNormalForm h r` is a local minimum of
 `cuspPotential h r`. -/
 theorem isLocalMin_cuspPotential_of_deriv_neg {h r w₀ : ℝ}
@@ -281,6 +329,7 @@ theorem isLocalMin_cuspPotential_of_deriv_neg {h r w₀ : ℝ}
   have hdiff : cuspPotential h r w - cuspPotential h r w₀ = (w - w₀) ^ 2 * q w :=
     cuspPotential_taylor_at_root hw₀ w
   linarith [mul_nonneg (sq_nonneg (w - w₀)) hw.le]
+
 /-- Any linearly unstable equilibrium (`0 < deriv`) of `cuspNormalForm h r` is a local maximum of
 `cuspPotential h r`. -/
 theorem isLocalMax_cuspPotential_of_deriv_pos {h r w₀ : ℝ}
@@ -293,15 +342,18 @@ theorem isLocalMax_cuspPotential_of_deriv_pos {h r w₀ : ℝ}
   have hdiff : cuspPotential h r w - cuspPotential h r w₀ = (w - w₀) ^ 2 * q w :=
     cuspPotential_taylor_at_root hw₀ w
   linarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg (w - w₀)) hw.le]
+
 private lemma four_mul_sub_three_sq_neg_of_neg {h r w₀ : ℝ} (hΔ : cuspDiscriminant h r < 0)
     (hw₀ : cuspNormalForm h r w₀ = 0) : 4 * r - 3 * w₀ ^ 2 < 0 := by
   rw [cuspDiscriminant_eq_of_cuspNormalForm_eq_zero hw₀] at hΔ
   by_contra hge; push Not at hge; linarith [mul_nonneg (sq_nonneg (r - 3 * w₀ ^ 2)) hge]
+
 /-- **Monostable linear stability (`cuspDiscriminant h r < 0`):** `deriv < 0` at `w₀`. -/
 theorem deriv_cuspNormalForm_neg_of_neg {h r w₀ : ℝ} (hΔ : cuspDiscriminant h r < 0)
     (hw₀ : cuspNormalForm h r w₀ = 0) : deriv (cuspNormalForm h r) w₀ < 0 := by
   have h4r := four_mul_sub_three_sq_neg_of_neg hΔ hw₀
   rw [deriv_cuspNormalForm]; nlinarith [sq_nonneg w₀]
+
 /-- **Monostable global restoring sign (`cuspDiscriminant h r < 0`):** `(w - w₀) * f_{h, r}(w) < 0`
 for all `w ≠ w₀`. -/
 theorem mul_cuspNormalForm_neg_of_neg {h r w₀ w : ℝ} (hΔ : cuspDiscriminant h r < 0)
@@ -311,6 +363,7 @@ theorem mul_cuspNormalForm_neg_of_neg {h r w₀ w : ℝ} (hΔ : cuspDiscriminant
   have hQ : 0 < w ^ 2 + w₀ * w + (w₀ ^ 2 - r) := by nlinarith [sq_nonneg (w + w₀ / 2)]
   rw [cuspNormalForm_factor_of_eq_zero hw₀ w]
   nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr hne)]
+
 /-- **Monostable uniqueness (`cuspDiscriminant h r < 0`):** unique real equilibrium. -/
 theorem existsUnique_cuspNormalForm_eq_zero_of_neg {h r : ℝ} (hΔ : cuspDiscriminant h r < 0) :
     ∃! w₀ : ℝ, cuspNormalForm h r w₀ = 0 := by
@@ -318,6 +371,7 @@ theorem existsUnique_cuspNormalForm_eq_zero_of_neg {h r : ℝ} (hΔ : cuspDiscri
   refine ⟨w₀, hw₀, fun w hw ↦ ?_⟩; dsimp only at hw; by_contra hne
   have hlt := mul_cuspNormalForm_neg_of_neg hΔ hw₀ hne
   rw [hw, mul_zero] at hlt; exact lt_irrefl 0 hlt
+
 /-- **Monostable strict global potential minimum (`cuspDiscriminant h r < 0`):**
 `cuspPotential h r w₀ < cuspPotential h r w` for all `w ≠ w₀`. -/
 theorem cuspPotential_lt_of_neg {h r w₀ w : ℝ} (hΔ : cuspDiscriminant h r < 0)
@@ -330,12 +384,14 @@ theorem cuspPotential_lt_of_neg {h r w₀ w : ℝ} (hΔ : cuspDiscriminant h r <
     div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hne)) (by norm_num)
   have hpos2 : 0 < (w + w₀) ^ 2 + 2 * (w₀ ^ 2 - r) := by nlinarith [sq_nonneg (w + w₀)]
   linarith [mul_pos hpos1 hpos2]
+
 /-- In the monostable regime `cuspDiscriminant h r < 0`, the equilibrium set has cardinality `1`. -/
 theorem ncard_cuspNormalForm_eq_zero_of_neg {h r : ℝ} (hΔ : cuspDiscriminant h r < 0) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 1 := by
   obtain ⟨w₀, hw₀, huniq⟩ := existsUnique_cuspNormalForm_eq_zero_of_neg hΔ
   rw [show {w : ℝ | cuspNormalForm h r w = 0} = {w₀} from
     Set.ext fun w ↦ ⟨fun hw ↦ huniq w hw, fun hw ↦ hw ▸ hw₀⟩, ncard_singleton]
+
 private lemma deriv_cubic_three_roots {h r w₁ w₂ w₃ : ℝ}
     (hfac : ∀ w : ℝ, cuspNormalForm h r w = -(w - w₁) * (w - w₂) * (w - w₃)) :
     deriv (cuspNormalForm h r) w₁ = -(w₁ - w₂) * (w₁ - w₃) ∧
@@ -346,6 +402,7 @@ private lemma deriv_cubic_three_roots {h r w₁ w₂ w₃ : ℝ}
     simp only [cuspNormalForm_apply] at h0 h1 hm1 h2; constructor <;> linarith
   have hw₃ : w₃ = -(w₁ + w₂) := by linarith [hr_eq.2]
   simp only [deriv_cuspNormalForm, hr_eq.1, hw₃]; exact ⟨by ring, by ring, by ring⟩
+
 /-- **Bistable classification (`0 < cuspDiscriminant h r`):** three ordered real equilibria
 `w₁ < w₂ < w₃` with alternating linearized stabilities (`< 0`, `> 0`, `< 0`) and local potential
 minima at `w₁, w₃` separated by a local potential maximum at `w₂`. -/
@@ -392,11 +449,13 @@ theorem exists_three_cuspNormalForm_eq_zero_of_pos {h r : ℝ} (hΔ : 0 < cuspDi
     isLocalMin_cuspPotential_of_deriv_neg (by rw [hfac]; ring) hd₁,
     isLocalMax_cuspPotential_of_deriv_pos (by rw [hfac]; ring) hd₂,
     isLocalMin_cuspPotential_of_deriv_neg (by rw [hfac]; ring) hd₃⟩
+
 /-- In the bistable regime `0 < cuspDiscriminant h r`, the equilibrium set has cardinality `3`. -/
 theorem ncard_cuspNormalForm_eq_zero_of_pos {h r : ℝ} (hΔ : 0 < cuspDiscriminant h r) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 3 := by
   obtain ⟨w₁, w₂, w₃, hw₁₂, hw₂₃, hset, -⟩ := exists_three_cuspNormalForm_eq_zero_of_pos hΔ
   rw [hset, ncard_insert_of_notMem, ncard_pair hw₂₃.ne]; simp [hw₁₂.ne, (hw₁₂.trans hw₂₃).ne]
+
 /-- **Fold pleat curves (`cuspDiscriminant h r = 0` and `0 < r`):** explicit double saddle-node
 equilibrium `w_sn = -3 * h / (2 * r) ≠ 0` and simple stable equilibrium `-2 * w_sn`. -/
 theorem cuspFold_saddleNode_and_stable {h r : ℝ} (hΔ : cuspDiscriminant h r = 0) (hr : 0 < r) :
@@ -433,12 +492,14 @@ theorem cuspFold_saddleNode_and_stable {h r : ℝ} (hΔ : cuspDiscriminant h r =
   · ext w; simp only [Set.mem_ofPred_eq, mem_insert_iff, mem_singleton_iff, hfac w, mul_eq_zero,
       neg_eq_zero, sq_eq_zero_iff, sub_eq_zero]
     exact ⟨fun h ↦ h.elim Or.inl fun hw2 ↦ Or.inr (by linarith), by rintro (rfl | rfl) <;> simp⟩
+
 /-- Along the fold pleat curves (`cuspDiscriminant h r = 0` and `0 < r`), `ncard = 2`. -/
 theorem ncard_cuspNormalForm_eq_zero_of_eq_zero_of_pos {h r : ℝ}
     (hΔ : cuspDiscriminant h r = 0) (hr : 0 < r) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 2 := by
   obtain ⟨hwsn_ne, -, -, -, -, -, -, -, -, hset⟩ := cuspFold_saddleNode_and_stable hΔ hr
   rw [hset, ncard_pair]; intro heq; apply hwsn_ne; linarith
+
 /-- Local smooth saddle-node turning-point curve `h' = hCurve w` at `w_sn = -3 * h / (2 * r)` along
 either fold pleat (`cuspDiscriminant h r = 0`, `0 < r`), via `exists_saddleNode_branch`. -/
 theorem exists_cuspFold_saddleNode_branch {h r : ℝ}
@@ -463,6 +524,7 @@ theorem exists_cuspFold_saddleNode_branch {h r : ℝ}
       deriv (fun h' ↦ cuspNormalForm h' r w_sn) h = 6 * w_sn
     rw [hxx_val, hμ_val]; ring
   exact ⟨ε, hε, η, hη, hCurve, hhC, hhC0, hiff, hd1, hd2_eq, hd2_ne⟩
+
 /-- **Cusp origin (`cuspDiscriminant h r = 0` and `r ≤ 0`):** `h = 0 ∧ r = 0` and root set `{0}`. -/
 theorem cuspOrigin_of_eq_zero_of_nonpos {h r : ℝ} (hΔ : cuspDiscriminant h r = 0) (hr : r ≤ 0) :
     h = 0 ∧ r = 0 ∧ {w : ℝ | cuspNormalForm h r w = 0} = {0} := by
@@ -472,6 +534,7 @@ theorem cuspOrigin_of_eq_zero_of_nonpos {h r : ℝ} (hΔ : cuspDiscriminant h r 
   have hh0 : h = 0 := (pow_eq_zero_iff two_ne_zero).mp hh2
   have hr0 : r = 0 := (pow_eq_zero_iff (by norm_num)).mp (by linarith : r ^ 3 = 0)
   refine ⟨hh0, hr0, ?_⟩; subst hh0 hr0; ext w; simp [cuspNormalForm]
+
 /-- For every `(h, r) ∈ ℝ × ℝ`, `{w | cuspNormalForm h r w = 0}` is finite. -/
 theorem finite_cuspNormalForm_eq_zero (h r : ℝ) : {w : ℝ | cuspNormalForm h r w = 0}.Finite := by
   rcases lt_trichotomy (cuspDiscriminant h r) 0 with hneg | hzero | hpos
@@ -484,6 +547,7 @@ theorem finite_cuspNormalForm_eq_zero (h r : ℝ) : {w : ℝ | cuspNormalForm h 
       exact (finite_singleton _).insert _
   · obtain ⟨w₁, w₂, w₃, -, -, hset, -⟩ := exists_three_cuspNormalForm_eq_zero_of_pos hpos
     rw [hset]; exact ((finite_singleton _).insert _).insert _
+
 /-- Exact characterization of cardinality `1` for `{w | cuspNormalForm h r w = 0}`. -/
 theorem ncard_cuspNormalForm_eq_zero_eq_one_iff (h r : ℝ) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 1 ↔ cuspDiscriminant h r < 0 ∨ (h = 0 ∧ r = 0) := by
@@ -498,6 +562,7 @@ theorem ncard_cuspNormalForm_eq_zero_eq_one_iff (h r : ℝ) :
   · rw [ncard_cuspNormalForm_eq_zero_of_pos hpos]
     exact ⟨fun h3 ↦ by norm_num at h3,
       fun hd ↦ hd.elim (fun hlt ↦ by linarith) fun ⟨hh0, hr0⟩ ↦ by subst hh0 hr0; simp at hpos⟩
+
 /-- Exact characterization of cardinality `2` for `{w | cuspNormalForm h r w = 0}`. -/
 theorem ncard_cuspNormalForm_eq_zero_eq_two_iff (h r : ℝ) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 2 ↔ cuspDiscriminant h r = 0 ∧ 0 < r := by
@@ -511,6 +576,7 @@ theorem ncard_cuspNormalForm_eq_zero_eq_two_iff (h r : ℝ) :
       exact ⟨fun _ ↦ ⟨hzero, hr⟩, fun _ ↦ rfl⟩
   · rw [ncard_cuspNormalForm_eq_zero_of_pos hpos]
     exact ⟨fun h3 ↦ by norm_num at h3, fun ⟨hz, _⟩ ↦ absurd hz hpos.ne'⟩
+
 /-- Exact characterization of cardinality `3` for `{w | cuspNormalForm h r w = 0}`. -/
 theorem ncard_cuspNormalForm_eq_zero_eq_three_iff (h r : ℝ) :
     {w : ℝ | cuspNormalForm h r w = 0}.ncard = 3 ↔ 0 < cuspDiscriminant h r := by
@@ -523,18 +589,22 @@ theorem ncard_cuspNormalForm_eq_zero_eq_three_iff (h r : ℝ) :
     · rw [ncard_cuspNormalForm_eq_zero_of_eq_zero_of_pos hzero hr]
       exact ⟨fun h2 ↦ by norm_num at h2, fun hp ↦ by linarith⟩
   · rw [ncard_cuspNormalForm_eq_zero_of_pos hpos]; exact ⟨fun _ ↦ hpos, fun _ ↦ rfl⟩
+
 private lemma deriv_scaledDepressedCubic_eq_mul {c : ℝ} (hc : c ≠ 0) (h r s : ℝ) :
     deriv (scaledDepressedCubic c h r) s = c * deriv (cuspNormalForm (h / c) (r / c)) s := by
   rw [deriv_scaledDepressedCubic, deriv_cuspNormalForm]; field_simp
+
 private lemma zeroSet_scaledDepressedCubic_eq {c : ℝ} (hc : 0 < c) (h r : ℝ) :
     {s : ℝ | scaledDepressedCubic c h r s = 0} =
       {s : ℝ | cuspNormalForm (h / c) (r / c) s = 0} := by
   ext s; exact scaledDepressedCubic_eq_zero_iff_cuspNormalForm_eq_zero hc h r s
+
 /-- Existence of at least one real root for `scaledDepressedCubic c h r` when `0 < c`. -/
 theorem exists_scaledDepressedCubic_eq_zero {c : ℝ} (hc : 0 < c) (h r : ℝ) :
     ∃ s : ℝ, scaledDepressedCubic c h r s = 0 := by
   obtain ⟨s, hs⟩ := exists_cuspNormalForm_eq_zero (h / c) (r / c)
   exact ⟨s, (scaledDepressedCubic_eq_zero_iff_cuspNormalForm_eq_zero hc h r s).mpr hs⟩
+
 /-- Monostable uniqueness for `scaledDepressedCubic c h r` (`0 < c`, `Δ_c < 0`). -/
 theorem existsUnique_scaledDepressedCubic_eq_zero_of_neg {c h r : ℝ} (hc : 0 < c)
     (hΔ : scaledCuspDiscriminant c h r < 0) :
@@ -542,6 +612,7 @@ theorem existsUnique_scaledDepressedCubic_eq_zero_of_neg {c h r : ℝ} (hc : 0 <
   rw [scaledCuspDiscriminant_eq_cuspDiscriminant] at hΔ
   simpa only [scaledDepressedCubic_eq_zero_iff_cuspNormalForm_eq_zero hc h r] using
     existsUnique_cuspNormalForm_eq_zero_of_neg hΔ
+
 /-- Complete monostable properties for `scaledDepressedCubic c h r` (`0 < c`, `Δ_c < 0`). -/
 theorem scaledDepressedCubic_monostable_of_neg {c h r s₀ : ℝ} (hc : 0 < c)
     (hΔ : scaledCuspDiscriminant c h r < 0) (hs₀ : scaledDepressedCubic c h r s₀ = 0) :
@@ -556,6 +627,7 @@ theorem scaledDepressedCubic_monostable_of_neg {c h r s₀ : ℝ} (hc : 0 < c)
   · rw [scaledDepressedCubic_eq_mul_cuspNormalForm hc.ne']
     nlinarith [mul_cuspNormalForm_neg_of_neg hΔ hs₀' hne]
   · rw [zeroSet_scaledDepressedCubic_eq hc, ncard_cuspNormalForm_eq_zero_of_neg hΔ]
+
 /-- Bistable classification for `scaledDepressedCubic c h r` (`0 < c`, `0 < Δ_c`). -/
 theorem exists_three_scaledDepressedCubic_eq_zero_of_pos {c h r : ℝ} (hc : 0 < c)
     (hΔ : 0 < scaledCuspDiscriminant c h r) :
@@ -570,6 +642,7 @@ theorem exists_three_scaledDepressedCubic_eq_zero_of_pos {c h r : ℝ} (hc : 0 <
   · rw [deriv_scaledDepressedCubic_eq_mul hc.ne']; exact mul_neg_of_pos_of_neg hc hd₁
   · rw [deriv_scaledDepressedCubic_eq_mul hc.ne']; exact mul_pos hc hd₂
   · rw [deriv_scaledDepressedCubic_eq_mul hc.ne']; exact mul_neg_of_pos_of_neg hc hd₃
+
 /-- Fold-pleat classification for `scaledDepressedCubic c h r` (`0 < c`, `Δ_c = 0`, `0 < r`). -/
 theorem scaledDepressedCubic_fold_of_eq_zero_of_pos {c h r : ℝ} (hc : 0 < c)
     (hΔ : scaledCuspDiscriminant c h r = 0) (hr : 0 < r) :
@@ -595,6 +668,7 @@ theorem scaledDepressedCubic_fold_of_eq_zero_of_pos {c h r : ℝ} (hc : 0 < c)
     by rwa [zeroSet_scaledDepressedCubic_eq hc],
     by rw [zeroSet_scaledDepressedCubic_eq hc,
       ncard_cuspNormalForm_eq_zero_of_eq_zero_of_pos hΔ hrc]⟩
+
 /-- Cusp-origin classification for `scaledDepressedCubic c h r` (`0 < c`, `Δ_c = 0`, `r ≤ 0`). -/
 theorem scaledDepressedCubic_origin_of_eq_zero_of_nonpos {c h r : ℝ} (hc : 0 < c)
     (hΔ : scaledCuspDiscriminant c h r = 0) (hr : r ≤ 0) :
@@ -604,18 +678,21 @@ theorem scaledDepressedCubic_origin_of_eq_zero_of_nonpos {c h r : ℝ} (hc : 0 <
     cuspOrigin_of_eq_zero_of_nonpos hΔ (div_nonpos_of_nonpos_of_nonneg hr hc.le)
   exact ⟨(div_eq_zero_iff.mp hhc).resolve_right hc.ne',
     (div_eq_zero_iff.mp hrc).resolve_right hc.ne', by rwa [zeroSet_scaledDepressedCubic_eq hc]⟩
+
 /-- Exact cardinality-`1` characterization for `scaledDepressedCubic c h r` (`0 < c`). -/
 theorem ncard_scaledDepressedCubic_eq_zero_eq_one_iff {c : ℝ} (hc : 0 < c) (h r : ℝ) :
     {s : ℝ | scaledDepressedCubic c h r s = 0}.ncard = 1 ↔
       scaledCuspDiscriminant c h r < 0 ∨ (h = 0 ∧ r = 0) := by
   rw [zeroSet_scaledDepressedCubic_eq hc, ncard_cuspNormalForm_eq_zero_eq_one_iff,
     scaledCuspDiscriminant_eq_cuspDiscriminant, div_eq_zero_iff, div_eq_zero_iff]; simp [hc.ne']
+
 /-- Exact cardinality-`2` characterization for `scaledDepressedCubic c h r` (`0 < c`). -/
 theorem ncard_scaledDepressedCubic_eq_zero_eq_two_iff {c : ℝ} (hc : 0 < c) (h r : ℝ) :
     {s : ℝ | scaledDepressedCubic c h r s = 0}.ncard = 2 ↔
       scaledCuspDiscriminant c h r = 0 ∧ 0 < r := by
   rw [zeroSet_scaledDepressedCubic_eq hc, ncard_cuspNormalForm_eq_zero_eq_two_iff,
     scaledCuspDiscriminant_eq_cuspDiscriminant, div_pos_iff_of_pos_right hc]
+
 /-- Exact cardinality-`3` characterization for `scaledDepressedCubic c h r` (`0 < c`). -/
 theorem ncard_scaledDepressedCubic_eq_zero_eq_three_iff {c : ℝ} (hc : 0 < c) (h r : ℝ) :
     {s : ℝ | scaledDepressedCubic c h r s = 0}.ncard = 3 ↔ 0 < scaledCuspDiscriminant c h r := by
@@ -634,6 +711,7 @@ def IsCuspSingularityAt (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ × ℝ) (x
         deriv (fun μ₂ ↦ deriv (fun x ↦ F ((p₀.1, μ₂), x)) x₀) p₀.2 -
       deriv (fun μ₂ ↦ F ((p₀.1, μ₂), x₀)) p₀.2 *
         deriv (fun μ₁ ↦ deriv (fun x ↦ F ((μ₁, p₀.2), x)) x₀) p₀.1 ≠ 0
+
 /-- Definitional unfolding of `Bifurcation.IsCuspSingularityAt`. -/
 theorem isCuspSingularityAt_def (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ × ℝ) (x₀ : ℝ) :
     IsCuspSingularityAt F p₀ x₀ = (F (p₀, x₀) = 0 ∧ deriv (fun x ↦ F (p₀, x)) x₀ = 0 ∧
@@ -642,6 +720,7 @@ theorem isCuspSingularityAt_def (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ ×
           deriv (fun μ₂ ↦ deriv (fun x ↦ F ((p₀.1, μ₂), x)) x₀) p₀.2 -
         deriv (fun μ₂ ↦ F ((p₀.1, μ₂), x₀)) p₀.2 *
           deriv (fun μ₁ ↦ deriv (fun x ↦ F ((μ₁, p₀.2), x)) x₀) p₀.1 ≠ 0) := by rfl
+
 @[simp, grind =] theorem isCuspSingularityAt_iff (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ × ℝ) (x₀ : ℝ) :
     IsCuspSingularityAt F p₀ x₀ ↔ F (p₀, x₀) = 0 ∧ deriv (fun x ↦ F (p₀, x)) x₀ = 0 ∧
       deriv (deriv (fun x ↦ F (p₀, x))) x₀ = 0 ∧ deriv (deriv (deriv (fun x ↦ F (p₀, x)))) x₀ ≠ 0 ∧
@@ -649,6 +728,7 @@ theorem isCuspSingularityAt_def (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ ×
           deriv (fun μ₂ ↦ deriv (fun x ↦ F ((p₀.1, μ₂), x)) x₀) p₀.2 -
         deriv (fun μ₂ ↦ F ((p₀.1, μ₂), x₀)) p₀.2 *
           deriv (fun μ₁ ↦ deriv (fun x ↦ F ((μ₁, p₀.2), x)) x₀) p₀.1 ≠ 0 := by rfl
+
 /-- Equivalent formulation of `Bifurcation.IsCuspSingularityAt` via `iteratedDeriv`. -/
 theorem isCuspSingularityAt_iff_iteratedDeriv (F : (ℝ × ℝ) × ℝ → ℝ) (p₀ : ℝ × ℝ) (x₀ : ℝ) :
     IsCuspSingularityAt F p₀ x₀ ↔ F (p₀, x₀) = 0 ∧ iteratedDeriv 1 (fun x ↦ F (p₀, x)) x₀ = 0 ∧
@@ -658,6 +738,7 @@ theorem isCuspSingularityAt_iff_iteratedDeriv (F : (ℝ × ℝ) × ℝ → ℝ) 
         deriv (fun μ₂ ↦ F ((p₀.1, μ₂), x₀)) p₀.2 *
           deriv (fun μ₁ ↦ deriv (fun x ↦ F ((μ₁, p₀.2), x)) x₀) p₀.1 ≠ 0 := by
   simp only [isCuspSingularityAt_iff, iteratedDeriv_succ, iteratedDeriv_zero]
+
 private lemma fderiv_planar_apply_eq {g : ℝ × ℝ → ℝ} {p₀ : ℝ × ℝ}
     (hg : DifferentiableAt ℝ g p₀) (u : ℝ × ℝ) : fderiv ℝ g p₀ u =
       deriv (fun μ₁ ↦ g (μ₁, p₀.2)) p₀.1 * u.1 + deriv (fun μ₂ ↦ g (p₀.1, μ₂)) p₀.2 * u.2 := by
@@ -667,6 +748,7 @@ private lemma fderiv_planar_apply_eq {g : ℝ × ℝ → ℝ} {p₀ : ℝ × ℝ
     (TauCeti.hasDerivAt_timeSlice_uncurry (u := fun μ₁ μ₂ ↦ g (μ₁, μ₂)) hg).deriv.symm
   conv_lhs => rw [show u = u.1 • ((1 : ℝ), (0 : ℝ)) + u.2 • ((0 : ℝ), (1 : ℝ)) by ext <;> simp]
   rw [map_add, map_smul, map_smul, hg₁, hg₂]; simp [mul_comm]
+
 private lemma isInvertible_planar_clm {L : (ℝ × ℝ) →L[ℝ] ℝ × ℝ} {a₁₁ a₁₂ a₂₁ a₂₂ : ℝ}
     (hL : ∀ u : ℝ × ℝ, L u = (a₁₁ * u.1 + a₁₂ * u.2, a₂₁ * u.1 + a₂₂ * u.2))
     (hdet : a₁₁ * a₂₂ - a₁₂ * a₂₁ ≠ 0) : L.IsInvertible := by
@@ -681,6 +763,7 @@ private lemma isInvertible_planar_clm {L : (ℝ × ℝ) →L[ℝ] ℝ × ℝ} {a
   · ext <;> simp only [invL, fstL, sndL, ContinuousLinearMap.prod_apply, sub_apply, add_apply,
       smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul] <;>
       (field_simp; dsimp only [det]; ring)
+
 private lemma cusp_fold_curve_jets {Ψ : ℝ × (ℝ × ℝ) → ℝ × ℝ} {pCurve : ℝ → ℝ × ℝ}
     {x₀ : ℝ} {p₀ : ℝ × ℝ} {d₃ : ℝ} (hΨAt : ContDiffAt ℝ 2 Ψ (x₀, p₀))
     (hpCAt : ContDiffAt ℝ 2 pCurve x₀) (hpC0 : pCurve x₀ = p₀)
@@ -739,6 +822,7 @@ private lemma cusp_fold_curve_jets {Ψ : ℝ × (ℝ × ℝ) → ℝ × ℝ} {pC
   rw [← hcomp_γ₀] at hcomp_γ
   intro hz_dd; rw [hz_dd, Prod.mk_zero_zero, Prod.mk_zero_zero, map_zero, add_zero] at hcomp_γ
   exact hd₃ (Prod.mk.inj hcomp_γ).2.symm
+
 /-- **Local cuspidal fold-locus curve (`C^3` family):** if `F` is `C^3` on an open neighborhood `Ω`
 of `(p₀, x₀)` and satisfies `IsCuspSingularityAt F p₀ x₀`, the local fold locus
 `{F = 0 ∧ ∂_x F = 0}` is uniquely parametrized by a `C^2` curve `pCurve : (x₀ - ε, x₀ + ε) → ℝ × ℝ`
@@ -862,6 +946,7 @@ theorem exists_cusp_fold_curve {F : (ℝ × ℝ) × ℝ → ℝ} {Ω : Set ((ℝ
   · rw [hIoo] at hx; have hmem_pair := @hAB (x, p) ⟨(hε_sub hx).1.2, hB_sub hp⟩
     have hFx_px : Fx (p, x) = deriv (fun y ↦ F (p, y)) x := hFx_eq (p, x) hmem_pair.1
     simpa [Ψ, hFx_px, Prod.ext_iff, eq_comm] using hmem_pair.2
+
 /-- For every `c ≠ 0`, `((h, r), s) ↦ scaledDepressedCubic c h r s` has a codimension-two cusp
 singularity at `((0, 0), 0)`. -/
 theorem isCuspSingularityAt_scaledDepressedCubic {c : ℝ} (hc : c ≠ 0) :
@@ -884,6 +969,7 @@ theorem isCuspSingularityAt_scaledDepressedCubic {c : ℝ} (hc : c ≠ 0) :
     _ * deriv (fun μ₂ ↦ deriv (scaledDepressedCubic c 0 μ₂) 0) 0 -
       _ * deriv (fun μ₁ ↦ deriv (scaledDepressedCubic c μ₁ 0) 0) 0 ≠ 0
   rw [hd_h, hd_rx, hd_r, hd_hx]; simp [hc]
+
 /-- **Canonical cusp normal-form verification:** `((h, r), w) ↦ cuspNormalForm h r w` has a
 codimension-two cusp singularity at `((0, 0), 0)`. -/
 theorem isCuspSingularityAt_cuspNormalForm :
@@ -891,6 +977,7 @@ theorem isCuspSingularityAt_cuspNormalForm :
   have h1 := isCuspSingularityAt_scaledDepressedCubic one_ne_zero
   rwa [show (fun p : (ℝ × ℝ) × ℝ ↦ scaledDepressedCubic 1 p.1.1 p.1.2 p.2) =
     fun p ↦ cuspNormalForm p.1.1 p.1.2 p.2 by ext p; simp] at h1
+
 /-- Jet calculation on the quartic unfolding `h + r * w - w ^ 4` at `((0, 0), 0)`. -/
 theorem quartic_unfolding_jets_at_zero :
     let F : (ℝ × ℝ) × ℝ → ℝ := fun p ↦ p.1.1 + p.1.2 * p.2 - p.2 ^ 4
@@ -921,11 +1008,13 @@ theorem quartic_unfolding_jets_at_zero :
     exact deriv_const 0 0
   refine ⟨by simp [F], by rw [hd1 0]; ring, by rw [hd2]; ring, by rw [hd3]; ring, ?_⟩
   rw [hd_h, hd_rx, hd_r]; ring
+
 /-- **Sharpness counterexample (cubic non-degeneracy):** `h + r * w - w ^ 4` at `((0, 0), 0)`. -/
 theorem not_isCuspSingularityAt_quartic :
     ¬ IsCuspSingularityAt (fun p : (ℝ × ℝ) × ℝ ↦ p.1.1 + p.1.2 * p.2 - p.2 ^ 4) (0, 0) 0 := by
   rw [isCuspSingularityAt_iff]; obtain ⟨-, -, -, hd3, -⟩ := quartic_unfolding_jets_at_zero
   exact fun ⟨_, _, _, hne, _⟩ ↦ hne hd3
+
 /-- Jet calculation and fold-locus obstruction on `h ^ 2 + r * w - w ^ 3` at `((0, 0), 0)`. -/
 theorem degenerateParam_unfolding_jets_at_zero :
     let F : (ℝ × ℝ) × ℝ → ℝ := fun p ↦ p.1.1 ^ 2 + p.1.2 * p.2 - p.2 ^ 3
@@ -951,6 +1040,7 @@ theorem degenerateParam_unfolding_jets_at_zero :
   · rintro w hw ⟨⟨h, r⟩, hF0, hd0⟩
     rw [h_eq (h, r), deriv_cuspNormalForm] at hd0; simp only [F] at hF0
     nlinarith [pow_pos hw 3, sq_nonneg h]
+
 /-- **Sharpness counterexample (parameter transversality):** `h ^ 2 + r * w - w ^ 3` at
 `((0, 0), 0)`. -/
 theorem not_isCuspSingularityAt_degenerateParam :

@@ -120,11 +120,14 @@ lemma f2KerBasisWord_def (i : Fin 4) : f2KerBasisWord i =
 
 /-- Evaluation of `Group.f2KerBasisWord` at index `0`. -/
 @[simp, grind =] lemma f2KerBasisWord_zero : f2KerBasisWord 0 = FreeGroup.of 0 ^ 3 := rfl
+
 /-- Evaluation of `Group.f2KerBasisWord` at index `1`. -/
 @[simp, grind =] lemma f2KerBasisWord_one : f2KerBasisWord 1 = FreeGroup.of 1 := rfl
+
 /-- Evaluation of `Group.f2KerBasisWord` at index `2`. -/
 @[simp, grind =] lemma f2KerBasisWord_two :
     f2KerBasisWord 2 = FreeGroup.of 0 * FreeGroup.of 1 * (FreeGroup.of 0)⁻¹ := rfl
+
 /-- Evaluation of `Group.f2KerBasisWord` at index `3`. -/
 @[simp, grind =] lemma f2KerBasisWord_three :
     f2KerBasisWord 3 = FreeGroup.of 0 ^ 2 * FreeGroup.of 1 * (FreeGroup.of 0 ^ 2)⁻¹ := rfl
@@ -325,26 +328,33 @@ lemma f2FourBasisTwistAut_def : f2FourBasisTwistAut.toMonoidHom =
 @[simp, grind =] lemma f2FourBasisTwistAut_of_zero :
     f2FourBasisTwistAut (FreeGroup.of 0) = FreeGroup.of 2 * (FreeGroup.of 1)⁻¹ := by
   simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut` on generator `1`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_of_one :
     f2FourBasisTwistAut (FreeGroup.of 1) = FreeGroup.of 3 * (FreeGroup.of 1)⁻¹ := by
   simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut` on generator `2`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_of_two :
     f2FourBasisTwistAut (FreeGroup.of 2) = FreeGroup.of 0 := by simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut` on generator `3`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_of_three :
     f2FourBasisTwistAut (FreeGroup.of 3) = FreeGroup.of 1 := by simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut.symm` on generator `0`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_symm_of_zero :
     f2FourBasisTwistAut.symm (FreeGroup.of 0) = FreeGroup.of 2 := by simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut.symm` on generator `1`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_symm_of_one :
     f2FourBasisTwistAut.symm (FreeGroup.of 1) = FreeGroup.of 3 := by simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut.symm` on generator `2`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_symm_of_two :
     f2FourBasisTwistAut.symm (FreeGroup.of 2) = FreeGroup.of 0 * FreeGroup.of 3 := by
   simp [f2FourBasisTwistAut]
+
 /-- Action of `Group.f2FourBasisTwistAut.symm` on generator `3`. -/
 @[simp, grind =] lemma f2FourBasisTwistAut_symm_of_three :
     f2FourBasisTwistAut.symm (FreeGroup.of 3) = FreeGroup.of 1 * FreeGroup.of 3 := by
@@ -363,9 +373,11 @@ def f2ModThreeSwapKerEquiv : f2ModThreeKer ≃* f2ModThreeSwapKer where
 /-- Definitional unfolding of `Group.f2ModThreeSwapKerEquiv` in `FreeGroup (Fin 2)`. -/
 lemma f2ModThreeSwapKerEquiv_def (x : f2ModThreeKer) :
     (f2ModThreeSwapKerEquiv x : FreeGroup (Fin 2)) = f2ModThreeSwapAut x.1 := rfl
+
 /-- Underlying value of `Group.f2ModThreeSwapKerEquiv` under coercion to `FreeGroup (Fin 2)`. -/
 @[simp, grind =] lemma coe_f2ModThreeSwapKerEquiv_apply (x : f2ModThreeKer) :
     (f2ModThreeSwapKerEquiv x : FreeGroup (Fin 2)) = f2ModThreeSwapAut x.1 := rfl
+
 /-- Underlying value of `Group.f2ModThreeSwapKerEquiv.symm` under coercion to
 `FreeGroup (Fin 2)`. -/
 @[simp, grind =] lemma coe_f2ModThreeSwapKerEquiv_symm_apply (y : f2ModThreeSwapKer) :

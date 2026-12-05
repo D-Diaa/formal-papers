@@ -270,12 +270,15 @@ noncomputable def rightWeakBddSup {a b : W}
 /-- Definitional unfolding of `CoxeterSystem.rightWeakBddSup`. -/
 theorem rightWeakBddSup_def {a b : W} (h : ∃ z : W, cs.RightWeakLE a z ∧ cs.RightWeakLE b z) :
     cs.rightWeakBddSup h = (cs.exists_isLUB_rightWeak h).choose := (rfl)
+
 /-- The left argument precedes `cs.rightWeakBddSup h` in the right weak order. -/
 theorem le_rightWeakBddSup_left {a b : W} (h : ∃ z : W, cs.RightWeakLE a z ∧ cs.RightWeakLE b z) :
     cs.RightWeakLE a (cs.rightWeakBddSup h) := (cs.exists_isLUB_rightWeak h).choose_spec.1
+
 /-- The right argument precedes `cs.rightWeakBddSup h` in the right weak order. -/
 theorem le_rightWeakBddSup_right {a b : W} (h : ∃ z : W, cs.RightWeakLE a z ∧ cs.RightWeakLE b z) :
     cs.RightWeakLE b (cs.rightWeakBddSup h) := (cs.exists_isLUB_rightWeak h).choose_spec.2.1
+
 /-- `cs.rightWeakBddSup h` precedes every common right-weak upper bound of `a` and `b`. -/
 theorem rightWeakBddSup_le {a b w : W} (h : ∃ z : W, cs.RightWeakLE a z ∧ cs.RightWeakLE b z)
     (haw : cs.RightWeakLE a w) (hbw : cs.RightWeakLE b w) :
@@ -304,12 +307,15 @@ noncomputable def leftWeakBddSup {a b : W}
 /-- Definitional unfolding of `CoxeterSystem.leftWeakBddSup`. -/
 theorem leftWeakBddSup_def {a b : W} (h : ∃ z : W, cs.LeftWeakLE a z ∧ cs.LeftWeakLE b z) :
     cs.leftWeakBddSup h = (cs.exists_isLUB_leftWeak h).choose := (rfl)
+
 /-- The left argument precedes `cs.leftWeakBddSup h` in the left weak order. -/
 theorem le_leftWeakBddSup_left {a b : W} (h : ∃ z : W, cs.LeftWeakLE a z ∧ cs.LeftWeakLE b z) :
     cs.LeftWeakLE a (cs.leftWeakBddSup h) := (cs.exists_isLUB_leftWeak h).choose_spec.1
+
 /-- The right argument precedes `cs.leftWeakBddSup h` in the left weak order. -/
 theorem le_leftWeakBddSup_right {a b : W} (h : ∃ z : W, cs.LeftWeakLE a z ∧ cs.LeftWeakLE b z) :
     cs.LeftWeakLE b (cs.leftWeakBddSup h) := (cs.exists_isLUB_leftWeak h).choose_spec.2.1
+
 /-- `cs.leftWeakBddSup h` precedes every common left-weak upper bound of `a` and `b`. -/
 theorem leftWeakBddSup_le {a b w : W} (h : ∃ z : W, cs.LeftWeakLE a z ∧ cs.LeftWeakLE b z)
     (haw : cs.LeftWeakLE a w) (hbw : cs.LeftWeakLE b w) :
@@ -378,12 +384,15 @@ noncomputable def rightWeakInf (x y : W) : W := (cs.exists_isGLB_rightWeak x y).
 /-- Definitional unfolding of `CoxeterSystem.rightWeakInf`. -/
 theorem rightWeakInf_def (x y : W) :
     cs.rightWeakInf x y = (cs.exists_isGLB_rightWeak x y).choose := (rfl)
+
 /-- `cs.rightWeakInf x y` precedes `x` in the right weak order. -/
 theorem rightWeakInf_le_left (x y : W) : cs.RightWeakLE (cs.rightWeakInf x y) x :=
   (cs.exists_isGLB_rightWeak x y).choose_spec.1
+
 /-- `cs.rightWeakInf x y` precedes `y` in the right weak order. -/
 theorem rightWeakInf_le_right (x y : W) : cs.RightWeakLE (cs.rightWeakInf x y) y :=
   (cs.exists_isGLB_rightWeak x y).choose_spec.2.1
+
 /-- Any common right-weak lower bound of `x` and `y` precedes `cs.rightWeakInf x y`. -/
 theorem le_rightWeakInf {u x y : W} (hx : cs.RightWeakLE u x) (hy : cs.RightWeakLE u y) :
     cs.RightWeakLE u (cs.rightWeakInf x y) :=
@@ -420,6 +429,7 @@ theorem rightWeakInf_eq_iff {d x y : W} :
 theorem rightWeakInf_comm (x y : W) : cs.rightWeakInf x y = cs.rightWeakInf y x :=
   (cs.le_rightWeakInf (cs.rightWeakInf_le_right x y) (cs.rightWeakInf_le_left x y)).antisymm
     (cs.le_rightWeakInf (cs.rightWeakInf_le_right y x) (cs.rightWeakInf_le_left y x))
+
 /-- Associativity of the right-weak meet. -/
 theorem rightWeakInf_assoc (x y z : W) :
     cs.rightWeakInf (cs.rightWeakInf x y) z = cs.rightWeakInf x (cs.rightWeakInf y z) :=
@@ -447,12 +457,15 @@ noncomputable def leftWeakInf (x y : W) : W := (cs.exists_isGLB_leftWeak x y).ch
 /-- Definitional unfolding of `CoxeterSystem.leftWeakInf`. -/
 theorem leftWeakInf_def (x y : W) :
     cs.leftWeakInf x y = (cs.exists_isGLB_leftWeak x y).choose := (rfl)
+
 /-- `cs.leftWeakInf x y` precedes `x` in the left weak order. -/
 theorem leftWeakInf_le_left (x y : W) : cs.LeftWeakLE (cs.leftWeakInf x y) x :=
   (cs.exists_isGLB_leftWeak x y).choose_spec.1
+
 /-- `cs.leftWeakInf x y` precedes `y` in the left weak order. -/
 theorem leftWeakInf_le_right (x y : W) : cs.LeftWeakLE (cs.leftWeakInf x y) y :=
   (cs.exists_isGLB_leftWeak x y).choose_spec.2.1
+
 /-- Any common left-weak lower bound of `x` and `y` precedes `cs.leftWeakInf x y`. -/
 theorem le_leftWeakInf {u x y : W} (hx : cs.LeftWeakLE u x) (hy : cs.LeftWeakLE u y) :
     cs.LeftWeakLE u (cs.leftWeakInf x y) :=
@@ -489,6 +502,7 @@ theorem leftWeakInf_eq_iff {d x y : W} :
 theorem leftWeakInf_comm (x y : W) : cs.leftWeakInf x y = cs.leftWeakInf y x :=
   (cs.le_leftWeakInf (cs.leftWeakInf_le_right x y) (cs.leftWeakInf_le_left x y)).antisymm
     (cs.le_leftWeakInf (cs.leftWeakInf_le_right y x) (cs.leftWeakInf_le_left y x))
+
 /-- Associativity of the left-weak meet. -/
 theorem leftWeakInf_assoc (x y z : W) :
     cs.leftWeakInf (cs.leftWeakInf x y) z = cs.leftWeakInf x (cs.leftWeakInf y z) :=
@@ -756,12 +770,15 @@ noncomputable def rightWeakSup [Finite W] (x y : W) : W :=
 theorem rightWeakSup_def [Finite W] (x y : W) :
     cs.rightWeakSup x y = cs.rightWeakBddSup
       ⟨cs.longestElement, cs.rightWeakLE_longestElement x, cs.rightWeakLE_longestElement y⟩ := (rfl)
+
 /-- `x` precedes `cs.rightWeakSup x y` in the right weak order. -/
 theorem le_rightWeakSup_left [Finite W] (x y : W) : cs.RightWeakLE x (cs.rightWeakSup x y) :=
   cs.le_rightWeakBddSup_left _
+
 /-- `y` precedes `cs.rightWeakSup x y` in the right weak order. -/
 theorem le_rightWeakSup_right [Finite W] (x y : W) : cs.RightWeakLE y (cs.rightWeakSup x y) :=
   cs.le_rightWeakBddSup_right _
+
 /-- `cs.rightWeakSup x y` precedes every common right-weak upper bound of `x` and `y`. -/
 theorem rightWeakSup_le [Finite W] {x y w : W}
     (hx : cs.RightWeakLE x w) (hy : cs.RightWeakLE y w) :
@@ -810,6 +827,7 @@ theorem rightWeakSup_eq_iff [Finite W] {u x y : W} :
 theorem rightWeakSup_comm [Finite W] (x y : W) : cs.rightWeakSup x y = cs.rightWeakSup y x :=
   (cs.rightWeakSup_le (cs.le_rightWeakSup_right y x) (cs.le_rightWeakSup_left y x)).antisymm
     (cs.rightWeakSup_le (cs.le_rightWeakSup_right x y) (cs.le_rightWeakSup_left x y))
+
 /-- Associativity of the right-weak join. -/
 theorem rightWeakSup_assoc [Finite W] (x y z : W) :
     cs.rightWeakSup (cs.rightWeakSup x y) z = cs.rightWeakSup x (cs.rightWeakSup y z) :=
@@ -829,12 +847,15 @@ noncomputable def leftWeakSup [Finite W] (x y : W) : W :=
 theorem leftWeakSup_def [Finite W] (x y : W) :
     cs.leftWeakSup x y = cs.leftWeakBddSup
       ⟨cs.longestElement, cs.leftWeakLE_longestElement x, cs.leftWeakLE_longestElement y⟩ := (rfl)
+
 /-- `x` precedes `cs.leftWeakSup x y` in the left weak order. -/
 theorem le_leftWeakSup_left [Finite W] (x y : W) : cs.LeftWeakLE x (cs.leftWeakSup x y) :=
   cs.le_leftWeakBddSup_left _
+
 /-- `y` precedes `cs.leftWeakSup x y` in the left weak order. -/
 theorem le_leftWeakSup_right [Finite W] (x y : W) : cs.LeftWeakLE y (cs.leftWeakSup x y) :=
   cs.le_leftWeakBddSup_right _
+
 /-- `cs.leftWeakSup x y` precedes every common left-weak upper bound of `x` and `y`. -/
 theorem leftWeakSup_le [Finite W] {x y w : W}
     (hx : cs.LeftWeakLE x w) (hy : cs.LeftWeakLE y w) :
@@ -882,6 +903,7 @@ theorem leftWeakSup_eq_iff [Finite W] {u x y : W} :
 theorem leftWeakSup_comm [Finite W] (x y : W) : cs.leftWeakSup x y = cs.leftWeakSup y x :=
   (cs.leftWeakSup_le (cs.le_leftWeakSup_right y x) (cs.le_leftWeakSup_left y x)).antisymm
     (cs.leftWeakSup_le (cs.le_leftWeakSup_right x y) (cs.le_leftWeakSup_left x y))
+
 /-- Associativity of the left-weak join. -/
 theorem leftWeakSup_assoc [Finite W] (x y z : W) :
     cs.leftWeakSup (cs.leftWeakSup x y) z = cs.leftWeakSup x (cs.leftWeakSup y z) :=

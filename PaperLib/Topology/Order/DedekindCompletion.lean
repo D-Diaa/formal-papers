@@ -38,16 +38,24 @@ variable {α : Type*} [LT α]
 
 /-- Setwise strict order $A <_s B$: every element of $A$ is strictly below every element of $B$. -/
 def LtSet (A B : Set α) : Prop := ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → a < b
+
 lemma ltSet_def (A B : Set α) : LtSet A B = ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → a < b := rfl
+
 @[simp, grind =] lemma ltSet_iff {A B : Set α} :
     LtSet A B ↔ ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ B → a < b := Iff.rfl
+
 lemma LtSet.lt {A B : Set α} (h : LtSet A B) {a b : α} (ha : a ∈ A) (hb : b ∈ B) : a < b := h ha hb
+
 lemma LtSet.mono {A A' B B' : Set α} (h : LtSet A B) (hA : A' ⊆ A) (hB : B' ⊆ B) : LtSet A' B' :=
   fun _ ha _ hb ↦ h (hA ha) (hB hb)
+
 lemma LtSet.empty_left (B : Set α) : LtSet (∅ : Set α) B := fun _ ha ↦ False.elim ha
+
 lemma LtSet.empty_right (A : Set α) : LtSet A (∅ : Set α) := fun _ _ _ hb ↦ False.elim hb
+
 lemma ltSet_singleton_left {a : α} {B : Set α} : LtSet {a} B ↔ ∀ ⦃b⦄, b ∈ B → a < b :=
   ⟨fun h _ hb ↦ h rfl hb, fun h _ ha _ hb ↦ ha ▸ h hb⟩
+
 lemma ltSet_singleton_right {A : Set α} {b : α} : LtSet A {b} ↔ ∀ ⦃a⦄, a ∈ A → a < b :=
   ⟨fun h _ ha ↦ h ha rfl, fun h _ ha _ hb ↦ hb ▸ h ha⟩
 end
@@ -57,14 +65,19 @@ variable {α : Type*} [Preorder α]
 lemma LtSet.image_of_strictMono {β : Type*} [Preorder β] {f : α → β} (hf : StrictMono f)
     {A B : Set α} (h : LtSet A B) : LtSet (f '' A) (f '' B) := by
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩; exact hf (h ha hb)
+
 lemma LtSet.disjoint {A B : Set α} (h : LtSet A B) : Disjoint A B :=
   disjoint_left.mpr fun _ ha hb ↦ lt_irrefl _ (h ha hb)
+
 lemma LtSet.trans {A B C : Set α} (hAB : LtSet A B) (hBC : LtSet B C) (hB : B.Nonempty) :
     LtSet A C := let ⟨_, hb⟩ := hB; fun _ ha _ hc ↦ (hAB ha hb).trans (hBC hb hc)
+
 lemma LtSet.irrefl {A : Set α} (hA : A.Nonempty) : ¬ LtSet A A :=
   let ⟨a, ha⟩ := hA; fun h ↦ lt_irrefl a (h ha ha)
+
 lemma LtSet.asymm {A B : Set α} (hA : A.Nonempty) (hB : B.Nonempty) (hAB : LtSet A B) :
     ¬ LtSet B A := fun hBA ↦ LtSet.irrefl hA (hAB.trans hBA hB)
+
 lemma _root_.OrderIso.ltSet_image_iff {β : Type*} [Preorder β] (e : α ≃o β) {A B : Set α} :
     LtSet (e '' A) (e '' B) ↔ LtSet A B :=
   ⟨fun h _ ha _ hb ↦ e.lt_iff_lt.mp (h (mem_image_of_mem e ha) (mem_image_of_mem e hb)),

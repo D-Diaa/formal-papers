@@ -79,30 +79,41 @@ namespace WithOrderTopology
 
 /-- `Preorder` transported along `WithOrderTopology`. -/
 instance instPreorder {α : Type u} [Preorder α] : Preorder (WithOrderTopology α) := ‹_›
+
 /-- `PartialOrder` transported along `WithOrderTopology`. -/
 instance instPartialOrder {α : Type u} [PartialOrder α] : PartialOrder (WithOrderTopology α) := ‹_›
+
 /-- `LinearOrder` transported along `WithOrderTopology`. -/
 instance instLinearOrder {α : Type u} [LinearOrder α] : LinearOrder (WithOrderTopology α) := ‹_›
+
 /-- `DenselyOrdered` transported along `WithOrderTopology`. -/
 instance instDenselyOrdered {α : Type u} [Preorder α] [DenselyOrdered α] :
     DenselyOrdered (WithOrderTopology α) := ‹_›
+
 /-- `NoMinOrder` transported along `WithOrderTopology`. -/
 instance instNoMinOrder {α : Type u} [Preorder α] [NoMinOrder α] :
     NoMinOrder (WithOrderTopology α) := ‹_›
+
 /-- `NoMaxOrder` transported along `WithOrderTopology`. -/
 instance instNoMaxOrder {α : Type u} [Preorder α] [NoMaxOrder α] :
     NoMaxOrder (WithOrderTopology α) := ‹_›
+
 /-- `Inhabited` transported along `WithOrderTopology`. -/
 instance instInhabited {α : Type u} [Inhabited α] : Inhabited (WithOrderTopology α) := ‹_›
+
 /-- `Nonempty` transported along `WithOrderTopology`. -/
 instance instNonempty {α : Type u} [Nonempty α] : Nonempty (WithOrderTopology α) := ‹_›
+
 /-- `Nontrivial` transported along `WithOrderTopology`. -/
 instance instNontrivial {α : Type u} [Nontrivial α] : Nontrivial (WithOrderTopology α) := ‹_›
+
 /-- `Countable` transported along `WithOrderTopology`. -/
 instance instCountable {α : Type u} [Countable α] : Countable (WithOrderTopology α) := ‹_›
+
 /-- The intrinsic order topology `Preorder.topology` on `WithOrderTopology α`. -/
 instance instTopologicalSpace {α : Type u} [Preorder α] :
     TopologicalSpace (WithOrderTopology α) := Preorder.topology (WithOrderTopology α)
+
 /-- `WithOrderTopology α` carries its intrinsic `OrderTopology`. -/
 instance instOrderTopology {α : Type u} [Preorder α] : OrderTopology (WithOrderTopology α) := ⟨rfl⟩
 
@@ -119,22 +130,29 @@ end WithOrderTopology
 /-- The inverse of `toWithOrderTopology` is `ofWithOrderTopology`. -/
 lemma toWithOrderTopology_symm_eq {α : Type u} [Preorder α] :
     (toWithOrderTopology (α := α)).symm = ofWithOrderTopology := rfl
+
 /-- The inverse of `ofWithOrderTopology` is `toWithOrderTopology`. -/
 lemma ofWithOrderTopology_symm_eq {α : Type u} [Preorder α] :
     (ofWithOrderTopology (α := α)).symm = toWithOrderTopology := rfl
+
 @[simp, grind =] lemma toWithOrderTopology_ofWithOrderTopology {α : Type u} [Preorder α]
     (x : WithOrderTopology α) : toWithOrderTopology (ofWithOrderTopology x) = x := rfl
+
 @[simp, grind =] lemma ofWithOrderTopology_toWithOrderTopology {α : Type u} [Preorder α] (x : α) :
     ofWithOrderTopology (toWithOrderTopology x) = x := rfl
+
 /-- `OrderTopology.toWithOrderTopology` is bijective. -/
 lemma toWithOrderTopology_bijective {α : Type u} [Preorder α] :
     Function.Bijective (toWithOrderTopology (α := α)) := toWithOrderTopology.bijective
+
 /-- `OrderTopology.ofWithOrderTopology` is bijective. -/
 lemma ofWithOrderTopology_bijective {α : Type u} [Preorder α] :
     Function.Bijective (ofWithOrderTopology (α := α)) := ofWithOrderTopology.bijective
+
 /-- Preimage of an open lower ray under `OrderTopology.toWithOrderTopology`. -/
 lemma preimage_Iio_toWithOrderTopology {α : Type u} [Preorder α] (a : WithOrderTopology α) :
     toWithOrderTopology ⁻¹' Iio a = Iio (ofWithOrderTopology a) := rfl
+
 /-- Preimage of an open upper ray under `OrderTopology.toWithOrderTopology`. -/
 lemma preimage_Ioi_toWithOrderTopology {α : Type u} [Preorder α] (a : WithOrderTopology α) :
     toWithOrderTopology ⁻¹' Ioi a = Ioi (ofWithOrderTopology a) := rfl
@@ -183,6 +201,7 @@ theorem continuous_toWithOrderTopology_of_isOpen_rays {α : Type u} [Preorder α
 @[simp, grind =] lemma homeomorphWithOrderTopology_apply {α : Type u} [Preorder α]
     [TopologicalSpace α] [OrderTopology α] (x : α) :
     homeomorphWithOrderTopology x = toWithOrderTopology x := rfl
+
 @[simp, grind =] lemma homeomorphWithOrderTopology_symm_apply {α : Type u} [Preorder α]
     [TopologicalSpace α] [OrderTopology α] (x : WithOrderTopology α) :
     homeomorphWithOrderTopology.symm x = ofWithOrderTopology x := rfl
@@ -424,27 +443,35 @@ variable {X : Type u} [LinearOrder X] [TopologicalSpace X]
 /-- Every generalized ordered space is `T5Space`. -/
 theorem IsGeneralizedOrderedSpace.t5Space (hX : IsGeneralizedOrderedSpace X) : T5Space X :=
   let ⟨_, _, _, _, _, he⟩ := hX.exists_orderEmbedding_isEmbedding; he.t5Space
+
 /-- Every generalized ordered space is `CompletelyNormalSpace`. -/
 theorem IsGeneralizedOrderedSpace.completelyNormalSpace (hX : IsGeneralizedOrderedSpace X) :
     CompletelyNormalSpace X := by have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `T4Space`. -/
 theorem IsGeneralizedOrderedSpace.t4Space (hX : IsGeneralizedOrderedSpace X) : T4Space X := by
   have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `NormalSpace`. -/
 theorem IsGeneralizedOrderedSpace.normalSpace (hX : IsGeneralizedOrderedSpace X) :
     NormalSpace X := by have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `CompletelyRegularSpace`. -/
 theorem IsGeneralizedOrderedSpace.completelyRegularSpace (hX : IsGeneralizedOrderedSpace X) :
     CompletelyRegularSpace X := by have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `RegularSpace`. -/
 theorem IsGeneralizedOrderedSpace.regularSpace (hX : IsGeneralizedOrderedSpace X) :
     RegularSpace X := by have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `T3Space`. -/
 theorem IsGeneralizedOrderedSpace.t3Space (hX : IsGeneralizedOrderedSpace X) : T3Space X := by
   have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `T2Space`. -/
 theorem IsGeneralizedOrderedSpace.t2Space (hX : IsGeneralizedOrderedSpace X) : T2Space X := by
   have := hX.t5Space; exact inferInstance
+
 /-- Every generalized ordered space is `T1Space`. -/
 theorem IsGeneralizedOrderedSpace.t1Space (hX : IsGeneralizedOrderedSpace X) : T1Space X := by
   have := hX.t5Space; exact inferInstance

@@ -204,7 +204,9 @@ def Iso.compl (e : G ≃g H) : Gᶜ ≃g Hᶜ where
     rw [compl_adj, compl_adj, e.injective.ne_iff, e.map_adj_iff]
 
 @[simp] theorem Iso.compl_apply (e : G ≃g H) (x : V) : e.compl x = e x := rfl
+
 @[simp] theorem Iso.compl_symm (e : G ≃g H) : e.compl.symm = e.symm.compl := rfl
+
 @[simp] theorem Iso.compl_symm_apply (e : G ≃g H) (y : W) : e.compl.symm y = e.symm y := rfl
 
 end Definitions

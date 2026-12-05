@@ -139,7 +139,9 @@ theorem sSup_norm_image_pi_eq_frontier
     rw [h1, h2]
 
 private noncomputable def threeToPi (p : ℂ × ℂ × ℂ) : Fin 3 → ℂ := ![p.1, p.2.1, p.2.2]
+
 private noncomputable def piToThree (x : Fin 3 → ℂ) : ℂ × ℂ × ℂ := (x 0, x 1, x 2)
+
 private noncomputable def threeSet (A B C : Set ℂ) : Fin 3 → Set ℂ := ![A, B, C]
 
 private lemma mem_univ_pi_threeSet_iff {A B C : Set ℂ} {x : Fin 3 → ℂ} :

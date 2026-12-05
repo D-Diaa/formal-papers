@@ -89,23 +89,35 @@ private def moduleIsoToLinearEquiv {R : Type*} [Ring R] {M N : ModuleCat.{0} R} 
   right_inv y := ConcreteCategory.congr_hom e.inv_hom_id y
 
 private abbrev R₂ : ModuleCat.{0} (ZMod 2) := ModuleCat.of (ZMod 2) (ZMod 2)
+
 private abbrev R₀ : ModuleCat.{0} (ZMod 2) := 𝟙_ (ModuleCat.{0} (ZMod 2))
+
 private def r2Inv : R₂ ⟶ R₂ ⊗ R₂ := (λ_ R₀).inv
+
 private def r2Hom : R₂ ⊗ R₂ ⟶ R₂ := (λ_ R₀).hom
+
 private abbrev subVal {X : Type*} [TopologicalSpace X] (U : Set X) := ContinuousMap.subtypeVal U
+
 private abbrev coneObj {X : Type} [TopologicalSpace X] (U : Set X) :=
   TopCat.of (MappingCone (subVal U))
+
 private abbrev cylObj {X : Type} [TopologicalSpace X] (U : Set X) :=
   TopCat.of (MappingCylinder (subVal U))
+
 private abbrev fromCyl {X : Type} [TopologicalSpace X] (U : Set X) :=
   MappingCone.fromMappingCylinder (subVal U)
+
 private abbrev pTop {X : Type} [TopologicalSpace X] (A : Set X) :=
   TopPair.ofSubset (X := TopCat.of X) A
+
 private abbrev cohMap₂ {A B : TopCat.{0}} (f : A ⟶ B) (m : ℕ) :=
   TopCat.singularCohomologyMap (R := R₂) (k := ZMod 2) (M := R₂) f m
+
 private abbrev pairπ₂ (P : TopPair.{0}) (n : ℕ) := P.singularCohomologyπ R₂ (ZMod 2) R₂ n
+
 private abbrev pairMap₂ {P Q : TopPair.{0}} (f : P ⟶ Q) (n : ℕ) :=
   TopPair.singularCohomologyMap (R := R₂) (k := ZMod 2) (M := R₂) f n
+
 private abbrev cohMap₀ {A B : TopCat.{0}} (f : A ⟶ B) (m : ℕ) :=
   TopCat.singularCohomologyMap (R := R₀) (k := ZMod 2) (M := R₀) f m
 

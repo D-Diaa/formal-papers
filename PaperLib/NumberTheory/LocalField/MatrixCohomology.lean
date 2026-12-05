@@ -79,6 +79,7 @@ private def galoisLinearAction {F K m : Type*} [Field F] [Field K] [Algebra F K]
       simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
     change ((c (σ * τ) : Matrix m m K) *ᵥ fun j ↦ σ (τ (v j))) i = _
     rw [hc σ τ, coe_mul, ← Matrix.mulVec_mulVec, hmap]; rfl
+
 private instance galoisLinearAction_isSemilinear {F K m : Type*} [Field F] [Field K]
     [Algebra F K] [Fintype m] [DecidableEq m] (c : (K ≃ₐ[F] K) → GL m K)
     (hc : ∀ σ τ : K ≃ₐ[F] K, c (σ * τ) = c σ * map (σ : K →+* K) (c τ)) :
@@ -159,12 +160,14 @@ private def twistedProd {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (σ : R →+* R) (A : GL m R) : ℕ → GL m R
   | 0 => 1
   | n + 1 => A * map σ (twistedProd σ A n)
+
 private lemma map_iterate_mul {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (σ : R →+* R) (n : ℕ) (A B : GL m R) :
     (map σ)^[n] (A * B) = (map σ)^[n] A * (map σ)^[n] B := by
   induction n with
   | zero => rfl
   | succ n ih => simp only [Function.iterate_succ_apply', ih, map_mul]
+
 private lemma twistedProd_add {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (σ : R →+* R) (A : GL m R) (a b : ℕ) :
     twistedProd σ A (a + b) = twistedProd σ A a * (map σ)^[a] (twistedProd σ A b) := by
@@ -173,6 +176,7 @@ private lemma twistedProd_add {R m : Type*} [CommRing R] [Fintype m] [DecidableE
   | succ a ih =>
     rw [Nat.succ_add, twistedProd, ih, map_mul, ← mul_assoc, ← twistedProd,
       Function.iterate_succ_apply']
+
 private lemma twistedProd_mul {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (σ : R →+* R) (A : GL m R) (d k : ℕ) (hfix : (map σ)^[d] A = A) :
     twistedProd σ A (d * k) = twistedProd σ A d ^ k := by
@@ -189,6 +193,7 @@ private lemma twistedProd_mul {R m : Type*} [CommRing R] [Fintype m] [DecidableE
     induction k with
     | zero => rfl
     | succ k ihk => rw [Nat.mul_succ, Function.iterate_add_apply, hfixT d, ihk]
+
 private lemma map_iterate_algEquiv {F K m : Type*} [CommSemiring F] [CommRing K] [Algebra F K]
     [Fintype m] [DecidableEq m] (σ : K ≃ₐ[F] K) (n : ℕ) (A : GL m K) :
     (map (σ : K →+* K))^[n] A = map ((σ ^ n : K ≃ₐ[F] K) : K →+* K) A := by
@@ -196,12 +201,14 @@ private lemma map_iterate_algEquiv {F K m : Type*} [CommSemiring F] [CommRing K]
   | zero => ext i j; simp
   | succ n ih =>
     rw [Function.iterate_succ_apply', ih (A := A)]; ext i j; simp [AlgEquiv.mul_apply, pow_succ']
+
 private lemma algEquiv_pow_apply {F K : Type*} [CommSemiring F] [CommSemiring K] [Algebra F K]
     (σ : K ≃ₐ[F] K) (k : ℕ) (x : K) : (σ ^ k) x = (σ^[k]) x := by
   induction k with
   | zero => rfl
   | succ k ih =>
     rw [pow_succ', AlgEquiv.mul_apply, Function.iterate_succ', Function.comp_apply, ih]
+
 private def liftGLSubfield {Ω m : Type*} [Field Ω] [Fintype m] [DecidableEq m]
     (E : Subfield Ω) (A : GL m Ω) (hA : ∀ i j, (A : Matrix m m Ω) i j ∈ E) : GL m E :=
   mkOfDetNeZero (Matrix.of fun i j ↦ ⟨(A : Matrix m m Ω) i j, hA i j⟩) fun hdet ↦
@@ -463,11 +470,13 @@ private lemma groupCohomology_isZero_of_homotopy {k G : Type u} [CommRing k] [Gr
   simp only [_root_.HomologicalComplex.shortComplexFunctor'_obj_f,
     _root_.CochainComplex.of_d]
   exact ⟨_, TauCeti.inhomogeneousCochains.d_smul_of_d_comp_eq hd hf⟩
+
 private noncomputable def repEquiv {k G A : Type u} [Ring k] [Monoid G] [AddCommGroup A]
     [Module k A] [DistribMulAction G A] [SMulCommClass G k A] :
     (Rep.ofDistribMulAction k G A : Type u) ≃ₗ[k] A :=
   { toFun := fun x ↦ x, invFun := fun x ↦ x, map_add' := fun _ _ ↦ rfl
     map_smul' := fun _ _ ↦ rfl, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 private noncomputable def traceHomotopyOp {k G R A : Type u} [CommRing k] [Group G] [Fintype G]
     [CommRing R] [Algebra k R] [MulSemiringAction G R] [SMulCommClass G k R]
     [AddCommGroup A] [Module k A] [Module R A] [IsScalarTower k R A]
@@ -488,6 +497,7 @@ private noncomputable def traceHomotopyOp {k G R A : Type u} [CommRing k] [Group
         rw [← map_smul repEquiv.symm, Finset.smul_sum]
         refine congrArg _ (Finset.sum_congr rfl fun g _ ↦ ?_)
         rw [← algebraMap_smul R r, smul_smul, mul_comm, ← smul_smul, algebraMap_smul] }
+
 private lemma trace_contraction_identity {k G R A : Type u} [CommRing k] [Group G] [Fintype G]
     [CommRing R] [Algebra k R] [MulSemiringAction G R] [SMulCommClass G k R]
     [AddCommGroup A] [Module k A] [Module R A] [IsScalarTower k R A]
@@ -590,6 +600,7 @@ theorem groupCohomology_isZero_of_sum_smul_eq_one {k G R A : Type u} [CommRing k
     TauCeti.MulSemiringAction.smulCommClass_of_smulDistribClass k R G A
   exact groupCohomology_isZero_of_homotopy _ n (traceHomotopyOp e)
     (trace_contraction_identity he n)
+
 private lemma exists_trace_eq_one {K L : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] [Field L] [ValuativeRel L]
     [TopologicalSpace L] [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]
@@ -641,6 +652,7 @@ private lemma smul_mem_maximalIdeal_pow {K L : Type*} [Field K] [ValuativeRel K]
     exact hπ.not_isUnit
   rw [hπ.maximalIdeal_eq, Ideal.mem_span_singleton] at hπm
   exact dvd_mul_of_dvd_left (pow_dvd_pow_of_dvd hπm k) (σ • q)
+
 private lemma isUnit_det_of_sub_one_mem {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] {k : ℕ} (hk : 1 ≤ k) (M : Matrix m m R)
     (hM : ∀ i j, (M - 1) i j ∈ maximalIdeal R ^ k) : IsUnit M.det := by
@@ -652,6 +664,7 @@ private lemma isUnit_det_of_sub_one_mem {R m : Type*} [CommRing R] [IsLocalRing 
     rw [h0, Matrix.one_apply, Matrix.one_apply]; split_ifs <;> simp
   exact (residue_ne_zero_iff_isUnit M.det).mp
     (by rw [RingHom.map_det, hres, Matrix.det_one]; exact one_ne_zero)
+
 private noncomputable def liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (Xbar : GL m (ResidueField R)) : GL m R :=
   let liftM : m → m → R := fun i j ↦
@@ -663,16 +676,19 @@ private noncomputable def liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing 
         (residue_surjective (R := R) ((Xbar : Matrix m m (ResidueField R)) i j))
     change residue R (Matrix.of liftM).det ≠ 0
     rw [RingHom.map_det, hres]; exact det_ne_zero Xbar))
+
 private lemma map_liftGLResidue {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (Xbar : GL m (ResidueField R)) :
     map (residue R) (liftGLResidue Xbar) = Xbar :=
   ext fun i j ↦ Classical.choose_spec
     (residue_surjective (R := R) ((Xbar : Matrix m m (ResidueField R)) i j))
+
 private lemma mat_mul_mem_ideal_pow {R m : Type*} [CommRing R] [Fintype m] (I : Ideal R)
     {k l : ℕ} (A B : Matrix m m R) (hA : ∀ i j, A i j ∈ I ^ k) (hB : ∀ i j, B i j ∈ I ^ l) :
     ∀ i j, (A * B) i j ∈ I ^ (k + l) := fun i j ↦ by
   rw [Matrix.mul_apply, pow_add]
   exact Submodule.sum_mem _ fun r _ ↦ Ideal.mul_mem_mul (hA i r) (hB r j)
+
 private lemma mul_sub_one_mem_pow {R m : Type*} [CommRing R] [Fintype m] [DecidableEq m]
     (I : Ideal R) {n : ℕ} (hn : 1 ≤ n) (U W : GL m R)
     (hU : ∀ i j, ((U : Matrix m m R) - 1) i j ∈ I ^ n)
@@ -684,6 +700,7 @@ private lemma mul_sub_one_mem_pow {R m : Type*} [CommRing R] [Fintype m] [Decida
     Matrix.add_apply, Matrix.add_apply]
   exact Submodule.add_mem _ (Submodule.add_mem _ (hU i j) (hW i j))
     (Ideal.pow_le_pow_right (by omega) (mat_mul_mem_ideal_pow I _ _ hU hW i j))
+
 private lemma map_residue_coboundary_sub_one_mem {R m : Type*} [CommRing R] [IsLocalRing R]
     [Fintype m] [DecidableEq m] (σ : R →+* R) (σbar : ResidueField R →+* ResidueField R)
     (hcomm : σbar.comp (residue R) = (residue R).comp σ)
@@ -702,12 +719,14 @@ private lemma map_residue_coboundary_sub_one_mem {R m : Type*} [CommRing R] [IsL
   change residue R (((X₀ * A * (map σ X₀)⁻¹ : GL m R) : Matrix m m R) i j -
     (1 : Matrix m m R) i j) = 0
   rw [RingHom.map_sub, h0, Matrix.one_apply, Matrix.one_apply]; split_ifs <;> simp
+
 private lemma integerRingEquiv_comp {K L : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] [Field L] [ValuativeRel L]
     [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] (σ τ : L ≃ₐ[K] L) :
     (AlgEquiv.integerRingEquiv σ).toRingHom.comp (AlgEquiv.integerRingEquiv τ).toRingHom =
       (AlgEquiv.integerRingEquiv (σ * τ)).toRingHom := by
   ext x; simp
+
 private lemma cong_step_lift {K L m : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] [Field L] [ValuativeRel L]
     [TopologicalSpace L] [IsNonarchimedeanLocalField L] [Algebra K L] [ValuativeExtension K L]

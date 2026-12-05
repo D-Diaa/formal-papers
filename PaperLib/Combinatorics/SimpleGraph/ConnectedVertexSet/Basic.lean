@@ -86,8 +86,10 @@ variable {V : Type*}
 
 /-- A subset `U : Set V` is a connected vertex set of `G` if `G.induce U` is connected. -/
 def IsConnectedSet (G : SimpleGraph V) (U : Set V) : Prop := (G.induce U).Connected
+
 theorem isConnectedSet_def (G : SimpleGraph V) (U : Set V) :
     (IsConnectedSet G) U = (G.induce U).Connected := by rfl
+
 @[simp, grind =] theorem isConnectedSet_iff {G : SimpleGraph V} {U : Set V} :
     (IsConnectedSet G) U ↔ (G.induce U).Connected := by rfl
 
@@ -113,11 +115,14 @@ variable {V : Type*} [Fintype V]
 noncomputable def connectedSets (G : SimpleGraph V) : Finset (Finset V) :=
   @Finset.filter _ (fun U : Finset V ↦ (G.induce (U : Set V)).Connected)
     (Classical.decPred _) Finset.univ
+
 theorem connectedSets_def (G : SimpleGraph V) :
     (connectedSets G) = @Finset.filter _ (fun U : Finset V ↦ (G.induce (U : Set V)).Connected)
       (Classical.decPred _) Finset.univ := by rfl
+
 @[simp, grind =] theorem mem_connectedSets {G : SimpleGraph V} {U : Finset V} :
     U ∈ connectedSets G ↔ (G.induce (U : Set V)).Connected := by simp [connectedSets_def]
+
 theorem mem_connectedSets_iff_isConnectedSet {G : SimpleGraph V} {U : Finset V} :
     U ∈ connectedSets G ↔ IsConnectedSet G (U : Set V) := by simp
 
@@ -140,23 +145,27 @@ theorem univ_mem_connectedSets_iff {G : SimpleGraph V} :
 
 /-- The number `N(G) = |𝒞(G)|` of connected vertex sets of `G`. -/
 noncomputable def connectedSetCount (G : SimpleGraph V) : ℕ := (connectedSets G).card
+
 theorem connectedSetCount_def (G : SimpleGraph V) :
     connectedSetCount G = (connectedSets G).card := by rfl
 
 /-- The total size `S(G) = ∑_{U ∈ 𝒞(G)} |U|` of all connected vertex sets of `G`. -/
 noncomputable def connectedSetSizeSum (G : SimpleGraph V) : ℕ := ∑ U ∈ connectedSets G, U.card
+
 theorem connectedSetSizeSum_def (G : SimpleGraph V) :
     (connectedSetSizeSum G) = ∑ U ∈ connectedSets G, U.card := by rfl
 
 /-- The average connected vertex set size `A(G) = S(G) / N(G)` of `G` (`0` when `V` is empty). -/
 noncomputable def averageConnectedSetSize (G : SimpleGraph V) : ℝ :=
   (connectedSetSizeSum G : ℝ) / (connectedSetCount G : ℝ)
+
 theorem averageConnectedSetSize_def (G : SimpleGraph V) :
     (averageConnectedSetSize G) = (connectedSetSizeSum G : ℝ) / (connectedSetCount G : ℝ) := by rfl
 
 /-- The normalized connected vertex set density `D(G) = A(G) / |V|` (`0` when `V` is empty). -/
 noncomputable def connectedSetDensity (G : SimpleGraph V) : ℝ :=
   (averageConnectedSetSize G) / (Fintype.card V : ℝ)
+
 theorem connectedSetDensity_def (G : SimpleGraph V) :
     (connectedSetDensity G) = averageConnectedSetSize G / (Fintype.card V : ℝ) := by rfl
 
@@ -169,42 +178,52 @@ theorem connectedSetDensity_eq_div_mul (G : SimpleGraph V) :
 @[simp] theorem connectedSets_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : connectedSets G = ∅ :=
   Finset.eq_empty_of_forall_notMem fun _ hU ↦
     let ⟨v, _⟩ := nonempty_of_mem_connectedSets hU; IsEmpty.false v
+
 @[simp] theorem connectedSetCount_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     (connectedSetCount G) = 0 := by simp [connectedSetCount_def]
+
 @[simp] theorem connectedSetSizeSum_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     (connectedSetSizeSum G) = 0 := by simp [connectedSetSizeSum_def]
+
 @[simp] theorem averageConnectedSetSize_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     (averageConnectedSetSize G) = 0 := by simp [averageConnectedSetSize_def]
+
 @[simp] theorem connectedSetDensity_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     (connectedSetDensity G) = 0 := by simp [connectedSetDensity_def]
 
 /-- The finite family `𝒞(G, i) = {U ∈ 𝒞(G) : i ∈ U}` of connected vertex sets rooted at `i`. -/
 noncomputable def rootedConnectedSets (G : SimpleGraph V) (i : V) : Finset (Finset V) :=
   @Finset.filter _ (i ∈ ·) (Classical.decPred _) (connectedSets G)
+
 theorem rootedConnectedSets_def (G : SimpleGraph V) (i : V) :
     rootedConnectedSets G i =
       @Finset.filter _ (i ∈ ·) (Classical.decPred _) (connectedSets G) := by rfl
+
 @[simp, grind =] theorem mem_rootedConnectedSets {G : SimpleGraph V} {i : V} {U : Finset V} :
     U ∈ rootedConnectedSets G i ↔ (G.induce (U : Set V)).Connected ∧ i ∈ U := by
   simp [rootedConnectedSets_def]
+
 theorem mem_rootedConnectedSets_iff_mem_connectedSets {G : SimpleGraph V} {i : V} {U : Finset V} :
     U ∈ rootedConnectedSets G i ↔ U ∈ connectedSets G ∧ i ∈ U := by simp
 
 /-- The number `N(G, i) = |𝒞(G, i)|` of connected vertex sets of `G` containing `i`. -/
 noncomputable def rootedConnectedSetCount (G : SimpleGraph V) (i : V) : ℕ :=
   (rootedConnectedSets G i).card
+
 theorem rootedConnectedSetCount_def (G : SimpleGraph V) (i : V) :
     (rootedConnectedSetCount G) i = (rootedConnectedSets G i).card := by rfl
 
 /-- The total size `S(G, i) = ∑_{U ∈ 𝒞(G, i)} |U|` of connected vertex sets containing `i`. -/
 noncomputable def rootedConnectedSetSizeSum (G : SimpleGraph V) (i : V) : ℕ :=
   ∑ U ∈ rootedConnectedSets G i, U.card
+
 theorem rootedConnectedSetSizeSum_def (G : SimpleGraph V) (i : V) :
     (rootedConnectedSetSizeSum G) i = ∑ U ∈ rootedConnectedSets G i, U.card := by rfl
 
 /-- The rooted average connected vertex set size `A(G, i) = S(G, i) / N(G, i)` at `i`. -/
 noncomputable def rootedAverageConnectedSetSize (G : SimpleGraph V) (i : V) : ℝ :=
   (rootedConnectedSetSizeSum G i : ℝ) / (rootedConnectedSetCount G i : ℝ)
+
 theorem rootedAverageConnectedSetSize_def (G : SimpleGraph V) (i : V) :
     (rootedAverageConnectedSetSize G) i =
       (rootedConnectedSetSizeSum G i : ℝ) / (rootedConnectedSetCount G i : ℝ) := by rfl
@@ -250,8 +269,10 @@ noncomputable def connectedSetsEquiv (φ : G ≃g G') : connectedSets G ≃ (con
 
 @[simp] theorem connectedSetsEquiv_apply (φ : G ≃g G') (U : connectedSets G) :
     (Iso.connectedSetsEquiv φ U).1 = U.1.map φ.toEquiv.toEmbedding := by rfl
+
 @[simp] theorem connectedSetsEquiv_symm_apply (φ : G ≃g G') (U : connectedSets G') :
     ((Iso.connectedSetsEquiv φ).symm U).1 = U.1.map φ.symm.toEquiv.toEmbedding := by rfl
+
 theorem card_connectedSetsEquiv (φ : G ≃g G') (U : connectedSets G) :
     (Iso.connectedSetsEquiv φ U).1.card = U.1.card := Finset.card_map _
 
@@ -280,9 +301,11 @@ noncomputable def rootedConnectedSetsEquiv (φ : G ≃g G') (i : V) :
 
 @[simp] theorem rootedConnectedSetsEquiv_apply (φ : G ≃g G') (i : V) (U : rootedConnectedSets G i) :
     (Iso.rootedConnectedSetsEquiv φ i U).1 = U.1.map φ.toEquiv.toEmbedding := by rfl
+
 @[simp] theorem rootedConnectedSetsEquiv_symm_apply (φ : G ≃g G') (i : V)
     (U : rootedConnectedSets G' (φ i)) :
     ((Iso.rootedConnectedSetsEquiv φ i).symm U).1 = U.1.map φ.symm.toEquiv.toEmbedding := by rfl
+
 theorem card_rootedConnectedSetsEquiv (φ : G ≃g G') (i : V) (U : rootedConnectedSets G i) :
     (Iso.rootedConnectedSetsEquiv φ i U).1.card = U.1.card := Finset.card_map _
 
@@ -493,6 +516,7 @@ noncomputable def connectedSetsInduceEquiv :
 
 @[simp] theorem connectedSetsInduceEquiv_apply_coe (U : connectedSets (G.induce W)) :
     (connectedSetsInduceEquiv G W U).1 = U.1.map (Function.Embedding.subtype _) := by rfl
+
 theorem card_connectedSetsInduceEquiv (U : connectedSets (G.induce W)) :
     (connectedSetsInduceEquiv G W U).1.card = U.1.card := Finset.card_map _
 
@@ -518,6 +542,7 @@ noncomputable def rootedConnectedSetsInduceEquiv (i : W) :
 @[simp] theorem rootedConnectedSetsInduceEquiv_apply_coe (i : W)
     (U : rootedConnectedSets (G.induce W) i) :
     (rootedConnectedSetsInduceEquiv G W i U).1 = U.1.map (Function.Embedding.subtype _) := by rfl
+
 theorem card_rootedConnectedSetsInduceEquiv (i : W) (U : rootedConnectedSets (G.induce W) i) :
     (rootedConnectedSetsInduceEquiv G W i U).1.card = U.1.card := Finset.card_map _
 end InduceEquiv
@@ -645,6 +670,7 @@ private lemma connectedSets_bot_eq_map :
 
 @[simp] theorem connectedSetCount_bot : connectedSetCount (⊥ : SimpleGraph V) = Fintype.card V := by
   rw [connectedSetCount_def, connectedSets_bot_eq_map, Finset.card_map, Finset.card_univ]
+
 @[simp] theorem connectedSetSizeSum_bot :
     (connectedSetSizeSum (⊥ : SimpleGraph V)) = Fintype.card V := by
   rw [connectedSetSizeSum_def, connectedSets_bot_eq_map, Finset.sum_map]; simp
@@ -669,10 +695,12 @@ private lemma rootedConnectedSets_bot_eq_singleton (i : V) :
 @[simp] theorem rootedConnectedSetCount_bot (i : V) :
     (rootedConnectedSetCount (⊥ : SimpleGraph V)) i = 1 := by
   rw [rootedConnectedSetCount_def, rootedConnectedSets_bot_eq_singleton, Finset.card_singleton]
+
 @[simp] theorem rootedConnectedSetSizeSum_bot (i : V) :
     (rootedConnectedSetSizeSum (⊥ : SimpleGraph V)) i = 1 := by
   rw [rootedConnectedSetSizeSum_def, rootedConnectedSets_bot_eq_singleton, Finset.sum_singleton,
     Finset.card_singleton]
+
 @[simp] theorem rootedAverageConnectedSetSize_bot (i : V) :
     (rootedAverageConnectedSetSize (⊥ : SimpleGraph V)) i = 1 := by
   simp [rootedAverageConnectedSetSize_def]

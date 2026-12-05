@@ -40,12 +40,14 @@ variable {ι : Type*} [LinearOrder ι] [Fintype ι]
 private lemma leafAddr_cast {s₁ s₂ : ArityTree ι} (h : s₁ = s₂) {k₁ : Fin s₁.numLeaves}
     {k₂ : Fin s₂.numLeaves} (hk : k₁.1 = k₂.1) : s₁.leafAddr k₁ = s₂.leafAddr k₂ := by
   subst h; cases Fin.ext hk; rfl
+
 omit [LinearOrder ι] in
 private lemma numLeaves_eq_numInternal_mul [Nonempty ι] (t : ArityTree ι) :
     t.numLeaves = t.numInternal * (Fintype.card ι - 1) + 1 := by
   have h := t.numLeaves_add_numInternal
   obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le' (Fintype.card_pos (α := ι))
   rw [hd] at h ⊢; simp only [Nat.add_sub_cancel]; nlinarith
+
 private lemma branchOrderEquiv_lt_iff {a b : ι} :
     branchOrderEquiv ι a < branchOrderEquiv ι b ↔ a < b := by
   have hs : StrictMono (branchOrderEquiv ι).symm := fun i j hij ↦ by
@@ -53,6 +55,7 @@ private lemma branchOrderEquiv_lt_iff {a b : ι} :
       (pairwise_orderedAlphabet ι) i.1 j.1 (by rw [length_orderedAlphabet]; exact i.2)
       (by rw [length_orderedAlphabet]; exact j.2) hij
   simpa using (hs.lt_iff_lt (a := branchOrderEquiv ι a) (b := branchOrderEquiv ι b)).symm
+
 private lemma card_filter_lt_eq (a : ι) :
     (Finset.univ.filter (· < a)).card = (branchOrderEquiv ι a).1 := by
   let f : Fin (branchOrderEquiv ι a).1 → ι :=
@@ -63,20 +66,24 @@ private lemma card_filter_lt_eq (a : ι) :
       fun ⟨j, hj⟩ ↦ hj ▸ branchOrderEquiv_lt_iff.mp (by rw [Equiv.apply_symm_apply]; exact j.2)⟩
   rw [heq, Finset.card_image_of_injective _ fun x y h ↦ Fin.ext <| congrArg Fin.val <|
     Fin.castLE_injective _ ((branchOrderEquiv ι).symm.injective h), Finset.card_fin]
+
 private lemma branchOrderEquiv_minBranch [Nonempty ι] :
     (branchOrderEquiv ι (minBranch ι) : ℕ) = 0 := by
   rw [← card_filter_lt_eq]; simp [Finset.filter_eq_empty_iff, minBranch_le]
+
 private lemma branchOrderEquiv_maxBranch [Nonempty ι] :
     (branchOrderEquiv ι (maxBranch ι) : ℕ) = Fintype.card ι - 1 := by
   rw [← card_filter_lt_eq, show Finset.univ.filter (· < maxBranch ι) =
     Finset.univ.erase (maxBranch ι) by ext x; simp [lt_iff_le_and_ne, le_maxBranch],
     Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+
 private lemma coe_nodeLeafEquiv_symm_of_lt_leaf {c : ι → ArityTree ι} {a : ι}
     (h : ∀ b < a, c b = .leaf) (j : Fin (c a).numLeaves) :
     ((nodeLeafEquiv c).symm ⟨a, j⟩ : ℕ) = (branchOrderEquiv ι a).1 + j.1 := by
   rw [coe_nodeLeafEquiv_symm, Finset.sum_congr rfl fun b hb ↦ by
     rw [h b (Finset.mem_filter.mp hb).2, numLeaves_leaf], Finset.sum_const, smul_eq_mul,
     mul_one, card_filter_lt_eq]
+
 private lemma coe_nodeLeafEquiv_symm_of_single_lt {c : ι → ArityTree ι} {a x₀ : ι} (hx₀ : x₀ < a)
     (h : ∀ b < a, b ≠ x₀ → c b = .leaf) (j : Fin (c a).numLeaves) :
     ((nodeLeafEquiv c).symm ⟨a, j⟩ : ℕ) =
@@ -86,6 +93,7 @@ private lemma coe_nodeLeafEquiv_symm_of_single_lt {c : ι → ArityTree ι} {a x
     rw [h b (Finset.mem_filter.mp (Finset.mem_erase.mp hb).2).2 (Finset.mem_erase.mp hb).1,
       numLeaves_leaf], Finset.sum_const, smul_eq_mul, mul_one, Finset.card_erase_of_mem hm,
     card_filter_lt_eq]
+
 private lemma allRightTree_one_eq_corolla [Nonempty ι] :
     allRightTree ι 1 = (corolla : ArityTree ι) := by
   rw [allRightTree_succ, allRightTree_zero, corolla_def]; congr 1; funext a; split_ifs <;> rfl
@@ -107,6 +115,7 @@ private lemma wrapRight_leafAddr_of_lt (t : ArityTree ι) {i : Fin t.wrapRight.n
   refine ⟨ha, ?_⟩
   rw [leafAddr_cast (wrapRight_def t) hp.symm, leafAddr_node_symm,
     leafAddr_cast hca (k₂ := ⟨0, by rw [numLeaves_leaf]; exact Nat.one_pos⟩) rfl, leafAddr_leaf]
+
 private lemma wrapRight_leafAddr_of_ge (t : ArityTree ι) {i : Fin t.wrapRight.numLeaves}
     (hi : Fintype.card ι - 1 ≤ i.1) :
     t.wrapRight.leafAddr i = maxBranch ι :: t.leafAddr ⟨i.1 - (Fintype.card ι - 1),
@@ -131,11 +140,13 @@ private lemma mkTreePair_eq_of_mem_thompsonFn {ι : Type*} [LinearOrder ι] [Fin
     (hm : mkTreePair D R σ ∈ thompsonFn ι) : mkTreePair D R σ = mkTreePair D R (finCongr h) := by
   rw [show σ = finCongr h from Equiv.ext fun i ↦ Fin.ext
     (ThompsonGroupV.isOrderEquiv_iff.mp (mkTreePair_mem_thompsonFn_iff.mp hm) i)]
+
 private lemma mkTreePair_congr {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
     [TopologicalSpace ι] [DiscreteTopology ι] {D₁ D₂ R₁ R₂ : ArityTree ι} (hD : D₁ = D₂)
     (hR : R₁ = R₂) (σ₁ : Fin D₁.numLeaves ≃ Fin R₁.numLeaves) :
     mkTreePair D₁ R₁ σ₁ = mkTreePair D₂ R₂ ((finCongr (congrArg ArityTree.numLeaves hD.symm)).trans
       (σ₁.trans (finCongr (congrArg ArityTree.numLeaves hR)))) := by subst hD; subst hR; rfl
+
 private lemma mkTreePair_congr_mem_thompsonFn {ι : Type*} [LinearOrder ι] [Fintype ι] [Nonempty ι]
     [TopologicalSpace ι] [DiscreteTopology ι] [Nontrivial ι] {D₁ D₂ R₁ R₂ : ArityTree ι}
     (hD : D₁ = D₂) (hR : R₁ = R₂) (hsz : D₂.numLeaves = R₂.numLeaves)
@@ -143,8 +154,10 @@ private lemma mkTreePair_congr_mem_thompsonFn {ι : Type*} [LinearOrder ι] [Fin
     mkTreePair D₁ R₁ σ₁ = mkTreePair D₂ R₂ (finCongr hsz) := by
   rw [mkTreePair_congr hD hR σ₁]
   exact mkTreePair_eq_of_mem_thompsonFn hsz (by rwa [← mkTreePair_congr hD hR σ₁])
+
 private lemma one_le_card_sub_one (ι : Type*) [Fintype ι] [Nontrivial ι] :
     1 ≤ Fintype.card ι - 1 := by have := Fintype.one_lt_card (α := ι); omega
+
 private lemma splitLeaf_cast_eq {ι : Type*} [LinearOrder ι] [Fintype ι] {s₁ s₂ : ArityTree ι}
     (h : s₁ = s₂) {i₁ : Fin s₁.numLeaves} {i₂ : Fin s₂.numLeaves} (hi : i₁.1 = i₂.1) :
     s₁.splitLeaf i₁ = s₂.splitLeaf i₂ := by subst h; cases Fin.ext hi; rfl
@@ -160,12 +173,14 @@ variable (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι]
 private def wrapRightSplitEquiv (t : ArityTree ι) :
     Fin t.wrapRight.numLeaves ≃ Fin (Fintype.card ι - 1) ⊕ Fin t.numLeaves :=
   (finCongr ((numLeaves_wrapRight t).trans (add_comm _ _))).trans finSumFinEquiv.symm
+
 /-- Induced leaf bijection between `D.wrapRight` and `R.wrapRight`. -/
 def wrapRightEquiv (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     Fin D.wrapRight.numLeaves ≃ Fin R.wrapRight.numLeaves :=
   ((finCongr ((numLeaves_wrapRight D).trans (add_comm _ _))).trans finSumFinEquiv.symm).trans
     ((Equiv.sumCongr (Equiv.refl (Fin (Fintype.card ι - 1))) σ).trans
       ((finCongr ((numLeaves_wrapRight R).trans (add_comm _ _))).trans finSumFinEquiv.symm).symm)
+
 /-- Definitional expansion of `ThompsonGroupVn.wrapRightEquiv`. -/
 theorem wrapRightEquiv_def (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     wrapRightEquiv ι D R σ =
@@ -173,6 +188,7 @@ theorem wrapRightEquiv_def (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.
         ((Equiv.sumCongr (Equiv.refl (Fin (Fintype.card ι - 1))) σ).trans
           ((finCongr ((numLeaves_wrapRight R).trans (add_comm _ _))).trans
             finSumFinEquiv.symm).symm) := by rfl
+
 private lemma val_wrapRightEquiv_of_lt {D R : ArityTree ι}
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) {i : Fin D.wrapRight.numLeaves}
     (hi : i.1 < Fintype.card ι - 1) : (wrapRightEquiv ι D R σ i : ℕ) = i.1 := by
@@ -181,6 +197,7 @@ private lemma val_wrapRightEquiv_of_lt {D R : ArityTree ι}
   change ((wrapRightSplitEquiv ι R).symm (Equiv.sumCongr (Equiv.refl _) σ
     (wrapRightSplitEquiv ι D i)) : ℕ) = i.1
   rw [hs]; simp [wrapRightSplitEquiv, finSumFinEquiv_apply_left]
+
 private lemma val_wrapRightEquiv_of_ge {D R : ArityTree ι}
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) {i : Fin D.wrapRight.numLeaves}
     (hi : Fintype.card ι - 1 ≤ i.1) :
@@ -198,6 +215,7 @@ variable [TopologicalSpace ι] [DiscreteTopology ι]
 
 private def shiftRightFun (g : ThompsonGroupVn ι) (x : ℕ → ι) : ℕ → ι
   | 0 => x 0 | n + 1 => if x 0 = maxBranch ι then (g • fun k ↦ x (k + 1)) n else x (n + 1)
+
 private lemma smul_wrapRight (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves)
     (x : ℕ → ι) :
     mkTreePair D.wrapRight R.wrapRight (wrapRightEquiv ι D R σ) • x =
@@ -250,12 +268,14 @@ noncomputable def shiftRightHomVn : ThompsonGroupVn ι →* ThompsonGroupVn ι w
     funext n; cases n with
     | zero => rfl
     | succ n => by_cases hx : x 0 = maxBranch ι <;> simp [shiftRightFun, hx, mul_smul]
+
 /-- Definitional expansion of `ThompsonGroupVn.shiftRightHomVn`. -/
 theorem shiftRightHomVn_def (g : ThompsonGroupVn ι) :
     shiftRightHomVn ι g = mkTreePair (exists_mkTreePair g).choose.wrapRight
       (exists_mkTreePair g).choose_spec.choose.wrapRight (wrapRightEquiv ι
         (exists_mkTreePair g).choose (exists_mkTreePair g).choose_spec.choose
         (exists_mkTreePair g).choose_spec.choose_spec.choose) := by rfl
+
 /-- Action of `shiftRightHomVn` on any tree pair `mkTreePair D R σ`. -/
 @[simp] theorem shiftRightHomVn_mkTreePair (D R : ArityTree ι)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
@@ -264,6 +284,7 @@ theorem shiftRightHomVn_def (g : ThompsonGroupVn ι) :
   Subtype.ext <| Homeomorph.ext fun x ↦ by
     rw [← smul_def, ← smul_def, shiftRightHomVn_def, smul_wrapRight, smul_wrapRight,
       (exists_mkTreePair (mkTreePair D R σ)).choose_spec.choose_spec.choose_spec]
+
 /-- `shiftRightHomVn` preserves `thompsonFn ι`. -/
 theorem shiftRightHomVn_mem_thompsonFn [Nontrivial ι] {g : ThompsonGroupVn ι}
     (hg : g ∈ thompsonFn ι) : shiftRightHomVn ι g ∈ thompsonFn ι := by
@@ -273,16 +294,20 @@ theorem shiftRightHomVn_mem_thompsonFn [Nontrivial ι] {g : ThompsonGroupVn ι}
   by_cases hi : i.1 < Fintype.card ι - 1
   · exact val_wrapRightEquiv_of_lt ι σ hi
   · rw [val_wrapRightEquiv_of_ge ι σ (Nat.le_of_not_lt hi), hσ]; dsimp; omega
+
 /-- Right-shift monoid endomorphism of `thompsonFn ι`, shifting `xGen ι i ↦ xGen ι (i + m)`. -/
 noncomputable def shiftRightHom [Nontrivial ι] : thompsonFn ι →* thompsonFn ι :=
   (shiftRightHomVn ι |>.comp (thompsonFn ι).subtype).codRestrict (thompsonFn ι)
     fun g ↦ shiftRightHomVn_mem_thompsonFn ι g.2
+
 /-- Definitional expansion of `ThompsonGroupVn.shiftRightHom`. -/
 theorem shiftRightHom_def [Nontrivial ι] (g : thompsonFn ι) :
     shiftRightHom ι g = ⟨shiftRightHomVn ι g, shiftRightHomVn_mem_thompsonFn ι g.2⟩ := by rfl
+
 /-- Underlying `ThompsonGroupVn ι` value of `shiftRightHom ι g`. -/
 @[simp] theorem coe_shiftRightHom [Nontrivial ι] (g : thompsonFn ι) :
     (shiftRightHom ι g : ThompsonGroupVn ι) = shiftRightHomVn ι g := by rfl
+
 /-- `shiftRightHom` shifts canonical generators by `Fintype.card ι - 1`. -/
 @[simp] theorem shiftRightHom_xGen [Nontrivial ι] (i : ℕ) :
     shiftRightHom ι (xGen ι i) = xGen ι (i + (Fintype.card ι - 1)) := by
@@ -311,14 +336,17 @@ private lemma nodeLeafEquiv_const_leaf_symm (a : ι) :
       ⟨a, ⟨0, by rw [numLeaves_leaf]; exact Nat.one_pos⟩⟩ : ℕ) = (branchOrderEquiv ι a).1 := by
   simpa using coe_nodeLeafEquiv_symm_of_lt_leaf
     (c := fun _ : ι ↦ (.leaf : ArityTree ι)) (fun _ _ ↦ rfl) ⟨0, by simp⟩
+
 private lemma graftLeaves_cast {t₁ t₂ : ArityTree ι} (ht : t₁ = t₂)
     (f₁ : Fin t₁.numLeaves → ArityTree ι) (f₂ : Fin t₂.numLeaves → ArityTree ι)
     (hf : ∀ p : Fin t₂.numLeaves, f₁ (p.cast (congrArg ArityTree.numLeaves ht.symm)) = f₂ p) :
     t₁.graftLeaves f₁ = t₂.graftLeaves f₂ := by subst ht; congr 1; funext p; exact hf p
+
 private lemma graftLeaves_eq_of_leaf {t : ArityTree ι} (ht : t = .leaf)
     (f : Fin t.numLeaves → ArityTree ι) :
     t.graftLeaves f = f ⟨0, by rw [ht, numLeaves_leaf]; exact Nat.one_pos⟩ := by
   subst ht; exact graftLeaves_leaf f
+
 private lemma corolla_graftLeaves_eq_node
     (h : Fin (corolla : ArityTree ι).numLeaves → ArityTree ι) :
     (corolla : ArityTree ι).graftLeaves h = .node fun y ↦ h ⟨(branchOrderEquiv ι y).1, by
@@ -336,6 +364,7 @@ variable (ι : Type*) [LinearOrder ι] [Fintype ι] [Nonempty ι]
 def toAllRight (T : ArityTree ι) : thompsonFn ι :=
   ⟨mkTreePair T (allRightTree ι T.numInternal) (finCongr (numLeaves_eq_numLeaves_allRightTree T)),
     mkTreePair_mem_thompsonFn_iff.mpr (ThompsonGroupV.isOrderEquiv_iff.mpr fun _ ↦ rfl)⟩
+
 /-- Definitional expansion of `ThompsonGroupVn.toAllRight`. -/
 theorem toAllRight_def (T : ArityTree ι) : toAllRight ι T =
     ⟨mkTreePair T (allRightTree ι T.numInternal) (finCongr (numLeaves_eq_numLeaves_allRightTree T)),
@@ -578,12 +607,14 @@ private lemma numInternal_eq_of_numLeaves_eq {D R : ArityTree ι}
     (h : D.numLeaves = R.numLeaves) : D.numInternal = R.numInternal := by
   rw [numLeaves_eq_numInternal_mul, numLeaves_eq_numInternal_mul] at h
   exact Nat.eq_of_mul_eq_mul_right (one_le_card_sub_one ι) (by omega)
+
 private def midPermOfTreePair (D R : ArityTree ι) (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     Equiv.Perm (Fin (allRightTree ι D.numInternal).numLeaves) :=
   let hk := numInternal_eq_of_numLeaves_eq ι (by simpa using Fintype.card_eq.mpr ⟨σ⟩)
   (finCongr (numLeaves_eq_numLeaves_allRightTree D)).symm.trans (σ.trans ((finCongr
     (numLeaves_eq_numLeaves_allRightTree R)).trans
       (finCongr (congrArg (fun n ↦ (allRightTree ι n).numLeaves) hk.symm))))
+
 private lemma mkTreePair_eq_allRight_conjugate (D R : ArityTree ι)
     (σ : Fin D.numLeaves ≃ Fin R.numLeaves) :
     mkTreePair D R σ = (toAllRight ι R : ThompsonGroupVn ι)⁻¹ *
@@ -600,6 +631,7 @@ private lemma mkTreePair_eq_allRight_conjugate (D R : ArityTree ι)
       (toAllRight ι D : ThompsonGroupVn ι) = mkTreePair D (allRightTree ι D.numInternal)
       ((finCongr (numLeaves_eq_numLeaves_allRightTree D)).trans (midPermOfTreePair ι D R σ)) from
     by dsimp [toAllRight]; exact mkTreePair_mul_same _ _ _ _ _, hq, mkTreePair_mul_same]; congr 1
+
 private lemma eq_inv_toAllRight_mul_of_mem_thompsonFn (g : thompsonFn ι) :
     ∃ D R : ArityTree ι, D.numInternal = numCarets (g : ThompsonGroupVn ι) ∧
       R.numInternal = numCarets (g : ThompsonGroupVn ι) ∧
@@ -651,6 +683,7 @@ theorem closure_finiteGenSetFn_eq_top : Subgroup.closure (finiteGenSetFn ι) = �
     rw [← hL]; exact (Subgroup.closure _).list_prod_mem fun x hxm ↦ by
       obtain ⟨i, _, rfl⟩ := List.mem_map.mp hxm; exact hx i
   rw [hgp]; exact (Subgroup.closure _).mul_mem ((Subgroup.closure _).inv_mem (hmem R)) (hmem D)
+
 /-- The infinite set `infGenSetFn ι = {x_i | i : ℕ}` generates `thompsonFn ι`. -/
 theorem closure_infGenSetFn_eq_top : Subgroup.closure (infGenSetFn ι) = ⊤ :=
   top_le_iff.mp ((closure_finiteGenSetFn_eq_top ι).symm.trans_le
@@ -664,6 +697,7 @@ private lemma wordLength_pow_le_of_mem {G : Type*} [Group G] {S : Set G} {x : G}
     rw [pow_succ]; exact (Group.wordLength_mul_le_of_mem_closure
       ((Subgroup.closure S).pow_mem (Subgroup.subset_closure hx) k)
       (Subgroup.subset_closure hx)).trans (Nat.add_le_add ih (Group.wordLength_le_one_of_mem hx))
+
 private lemma wordLength_mul_inv_le {G : Type*} [Group G] {S : Set G}
     (hS : Subgroup.closure S = ⊤) (a b c : G) :
     Group.wordLength S (a * b * c⁻¹) ≤

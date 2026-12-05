@@ -4,11 +4,25 @@ public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NearMoments
 import PaperLib.Probability.SingularSPDE.MicroscopicLimit.WeakPairing
 
 /-!
-# Near-Stationary Martingale-Problem Limit Identification
+# Near-Stationary Martingale-Problem Preliminaries
 
-Proves that any subsequential weak limit `ν` on $C([0, T], C(\mathbb{R}))$ of the laws of
-`patchedNearTimeInterp T Z N₀ N` satisfies `IsWholeLineSheMartingaleSolution ν
-(coordNearFiltration T) T α lam z₀ id`.
+Provides subsequential limit identification ingredients for `patchedNearTimeInterp T Z N₀ N` on
+$C([0, T], C(\mathbb{R}))$: exponential second-moment growth bounds, initial-condition
+identification, measurability of rescaled box functionals, $L^2$/$L^4$ covariance-error and drift
+pairing estimates under `IsUpgradedMicroscopicHeat`, and spatial linear interpolation pairing
+bounds.
+
+## Main results
+
+* `hasExpGrowthBound_of_tendsto_patchedNearTimeInterp`: exponential second-moment growth bound
+  for subsequential weak limits of `patchedNearTimeInterp`.
+* `init_eq_of_tendsto_patchedNearTimeInterp`: almost-sure initial condition `Z 0 = z₀` for
+  subsequential weak limits under `HasMicroscopicNearStationaryInit`.
+* `covErrorPairing_L2_le_of_upgraded`: $L^2$ bound on the covariance-error pairing.
+* `driftPairing_L4_le_of_upgraded`: $L^4$ bound on the drift pairing.
+* `abs_lineSpatialPairing_spatialLinearInterp_le`,
+  `abs_lineSpatialPairing_spatialLinearInterp_sq_diff_le`: spatial linear interpolation pairing
+  estimates.
 -/
 
 @[expose] public section

@@ -134,6 +134,7 @@ theorem form_smul_right (H : CMHermitianSpace F E σ V) (a : E) (x y : V) :
 
 theorem form_zero_left (H : CMHermitianSpace F E σ V) (y : V) : H.form 0 y = 0 := by
   rw [map_zero, LinearMap.zero_apply]
+
 @[simp] theorem form_zero_right (H : CMHermitianSpace F E σ V) (x : V) : H.form x 0 = 0 :=
   map_zero (H.form x)
 
@@ -502,6 +503,7 @@ def InSameCMHermitianGenus (H : CMHermitianSpace F E σ V) (L₁ L₂ : Submodul
 theorem InSameCMHermitianGenus.refl (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) :
     InSameCMHermitianGenus H L L :=
   fun _ ↦ ⟨LinearEquiv.refl _ _, fun _ ↦ rfl, fun _ ↦ rfl, fun _ ↦ Iff.rfl⟩
+
 theorem InSameCMHermitianGenus.symm {H : CMHermitianSpace F E σ V} {L₁ L₂ : Submodule (𝓞 E) V}
     (h : InSameCMHermitianGenus H L₁ L₂) : InSameCMHermitianGenus H L₂ L₁ := fun 𝔭 ↦ by
   obtain ⟨f𝔭, hcomm, hquad, hlat⟩ := h 𝔭
@@ -513,6 +515,7 @@ theorem InSameCMHermitianGenus.symm {H : CMHermitianSpace F E σ V} {L₁ L₂ :
   · have hz := hlat (f𝔭.symm z)
     rw [f𝔭.apply_symm_apply] at hz
     exact hz.symm
+
 theorem InSameCMHermitianGenus.trans {H : CMHermitianSpace F E σ V}
     {L₁ L₂ L₃ : Submodule (𝓞 E) V} (h₁₂ : InSameCMHermitianGenus H L₁ L₂)
     (h₂₃ : InSameCMHermitianGenus H L₂ L₃) : InSameCMHermitianGenus H L₁ L₃ := fun 𝔭 ↦ by
@@ -563,25 +566,31 @@ theorem IsCMLatticeIsometric.inSameCMHermitianGenus {H : CMHermitianSpace F E σ
 /-- Subtype of `𝓞 E`-lattices in `V` belonging to the CM Hermitian genus of `L`. -/
 abbrev CMHermitianGenus (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) : Type _ :=
   {L' : Submodule (𝓞 E) V // InSameCMHermitianGenus H L L'}
+
 /-- Global-isometry setoid on `CMHermitianGenus H L`. -/
 abbrev cmHermitianGenusSetoid (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) :
     Setoid (CMHermitianGenus H L) where
   r L₁ L₂ := IsCMLatticeIsometric H L₁.1 L₂.1
   iseqv := ⟨fun x ↦ IsCMLatticeIsometric.refl H x.1, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Global isometry classes `[L'] ∈ gen(L)` inside the CM Hermitian genus of `L`. -/
 abbrev CMHermitianGenusClass (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) : Type _ :=
   Quotient (cmHermitianGenusSetoid H L)
+
 private def cmBaseGenusClass (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) :
     CMHermitianGenusClass H L :=
   Quotient.mk (cmHermitianGenusSetoid H L) ⟨L, InSameCMHermitianGenus.refl H L⟩
+
 instance instNonemptyCMHermitianGenusClass (H : CMHermitianSpace F E σ V)
     (L : Submodule (𝓞 E) V) : Nonempty (CMHermitianGenusClass H L) := ⟨cmBaseGenusClass H L⟩
+
 /-- Unitary automorphism group cardinality `|Aut(H, L')|` on genus classes `[L'] ∈ gen(L)`. -/
 @[expose]
 noncomputable def cmGenusClassAutCard (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V) :
     CMHermitianGenusClass H L → ℕ :=
   Quotient.lift (fun L' : CMHermitianGenus H L ↦ Nat.card (CMLatticeAut H L'.1))
     (fun _ _ h ↦ IsCMLatticeIsometric.natCard_cmLatticeAut_eq h)
+
 @[simp] theorem cmGenusClassAutCard_mk (H : CMHermitianSpace F E σ V) (L : Submodule (𝓞 E) V)
     (L' : CMHermitianGenus H L) :
     cmGenusClassAutCard H L (Quotient.mk (cmHermitianGenusSetoid H L) L') =

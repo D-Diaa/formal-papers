@@ -613,6 +613,7 @@ private lemma anisoCauchy_pointwise_step {ν₁ ν₂ ν₃ γ L₁ L₂ h ε R 
     linarith
   rw [hsum_eq]
   linarith
+
 private lemma anisoCauchy_Ep_eq_int {L₁ L₂ h ε δ : ℝ} {N : ℕ}
     {p df : ℝ → AnisoState N} (hcont_p : Continuous p) (hcont_df : Continuous df)
     (hp0 : ∀ i k, p 0 i k = 0)

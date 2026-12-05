@@ -349,14 +349,19 @@ section
 variable (P : NexorTProgram) (target : Fin P.outVecs)
 @[simp] theorem backpropProgram_prog_header : (backpropProgram P target).prog.header = P.header :=
   rfl
+
 @[simp] theorem backpropProgram_prog_outVecs : (backpropProgram P target).prog.outVecs =
     (backpropTail P target P.outVecs P.outScalars le_rfl le_rfl).nv := rfl
+
 @[simp] theorem backpropProgram_prog_outScalars : (backpropProgram P target).prog.outScalars =
     (backpropTail P target P.outVecs P.outScalars le_rfl le_rfl).ns := rfl
+
 @[simp] theorem backpropProgram_prog_body : (backpropProgram P target).prog.body =
     P.body.append (backpropTail P target P.outVecs P.outScalars le_rfl le_rfl).body := rfl
+
 @[simp] theorem backpropProgram_dVec : (backpropProgram P target).dVec =
     (backpropTail P target P.outVecs P.outScalars le_rfl le_rfl).dVec := rfl
+
 @[simp] theorem backpropProgram_dScalar : (backpropProgram P target).dScalar =
     (backpropTail P target P.outVecs P.outScalars le_rfl le_rfl).dScalar := rfl
 end

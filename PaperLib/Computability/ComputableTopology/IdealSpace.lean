@@ -105,14 +105,17 @@ instance instSetLike : SetLike (TransitiveIdeal r) ℕ where
 
 @[simp, grind =] theorem mem_carrier {I : TransitiveIdeal r} {a : ℕ} : a ∈ I.carrier ↔ a ∈ I :=
   Iff.rfl
+
 @[simp, grind =] theorem coe_mk (s : Set ℕ) (hne : s.Nonempty)
     (hlow : ∀ ⦃a b : ℕ⦄, a ∈ s → r b a → b ∈ s)
     (hdir : ∀ ⦃a b : ℕ⦄, a ∈ s → b ∈ s → ∃ c ∈ s, r a c ∧ r b c) :
     ((⟨s, hne, hlow, hdir⟩ : TransitiveIdeal r) : Set ℕ) = s := by rfl
+
 @[simp, grind =] theorem mem_mk {s : Set ℕ} {hne : s.Nonempty}
     {hlow : ∀ ⦃a b : ℕ⦄, a ∈ s → r b a → b ∈ s}
     {hdir : ∀ ⦃a b : ℕ⦄, a ∈ s → b ∈ s → ∃ c ∈ s, r a c ∧ r b c} {a : ℕ} :
     a ∈ (⟨s, hne, hlow, hdir⟩ : TransitiveIdeal r) ↔ a ∈ s := Iff.rfl
+
 @[ext] theorem ext {I₁ I₂ : TransitiveIdeal r} (h : ∀ a : ℕ, a ∈ I₁ ↔ a ∈ I₂) : I₁ = I₂ :=
   SetLike.ext h
 
@@ -627,21 +630,26 @@ instance instEquivLike : EquivLike (ComputableHomeomorph δX δY) X Y where
 
 @[simp, grind =] theorem coe_toHomeomorph (e : ComputableHomeomorph δX δY) :
     (e.toHomeomorph : X → Y) = e := by rfl
+
 @[ext] theorem ext {e₁ e₂ : ComputableHomeomorph δX δY} (h : ∀ x : X, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
 
 /-- Identity computable homeomorphism on `(X, δX)`. -/
 @[refl] def refl (δX : Representation X) : ComputableHomeomorph δX δX :=
   ⟨Homeomorph.refl X, IsComputableMap.id δX, IsComputableMap.id δX⟩
+
 @[simp, grind =] theorem refl_apply (δX : Representation X) (x : X) : refl δX x = x := by rfl
 
 /-- Inverse of a computable homeomorphism. -/
 @[symm] def symm (e : ComputableHomeomorph δX δY) : ComputableHomeomorph δY δX :=
   ⟨e.toHomeomorph.symm, e.isComputableMap_invFun, e.isComputableMap_toFun⟩
+
 @[simp, grind =] theorem symm_apply_apply (e : ComputableHomeomorph δX δY) (x : X) :
     e.symm (e x) = x := e.toHomeomorph.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : ComputableHomeomorph δX δY) (y : Y) :
     e (e.symm y) = y := e.toHomeomorph.apply_symm_apply y
+
 @[simp, grind =] theorem coe_toHomeomorph_symm (e : ComputableHomeomorph δX δY) :
     (e.toHomeomorph.symm : Y → X) = e.symm := by rfl
 
@@ -651,6 +659,7 @@ def trans (e₁ : ComputableHomeomorph δX δY) (e₂ : ComputableHomeomorph δY
   ⟨e₁.toHomeomorph.trans e₂.toHomeomorph,
     e₂.isComputableMap_toFun.comp_total e₁.isComputableMap_toFun,
     e₁.isComputableMap_invFun.comp_total e₂.isComputableMap_invFun⟩
+
 @[simp, grind =] theorem trans_apply (e₁ : ComputableHomeomorph δX δY)
     (e₂ : ComputableHomeomorph δY δZ) (x : X) : e₁.trans e₂ x = e₂ (e₁ x) := by rfl
 
@@ -817,12 +826,15 @@ end EffectivePointclasses
 section EffectivePi02Subspace
 
 private def decodeFinset (n : ℕ) : Finset ℕ := Finset.equivBitIndices n.unpair.1
+
 private def decodeBound (n : ℕ) : ℕ := n.unpair.2
+
 private def encodeFinsetBound (F : Finset ℕ) (k : ℕ) : ℕ :=
   Nat.pair (Finset.equivBitIndices.symm F) k
 
 @[simp] private lemma decodeFinset_encodeFinsetBound (F : Finset ℕ) (k : ℕ) :
     decodeFinset (encodeFinsetBound F k) = F := by simp [decodeFinset, encodeFinsetBound]
+
 @[simp] private lemma decodeBound_encodeFinsetBound (F : Finset ℕ) (k : ℕ) :
     decodeBound (encodeFinsetBound F k) = k := by simp [decodeBound, encodeFinsetBound]
 

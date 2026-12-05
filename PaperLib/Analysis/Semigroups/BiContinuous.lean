@@ -439,17 +439,23 @@ instance instCoeFun : CoeFun (BiContinuousSemigroup S) (fun _ ↦ ℝ≥0 → X 
   ⟨BiContinuousSemigroup.toFun⟩
 
 @[simp] theorem map_zero (T : BiContinuousSemigroup S) : T 0 = .id 𝕜 X := T.map_zero'
+
 theorem map_zero_apply (T : BiContinuousSemigroup S) (x : X) : T 0 x = x := by
   rw [T.map_zero]; rfl
+
 theorem map_add (T : BiContinuousSemigroup S) (t s : ℝ≥0) :
     T (t + s) = (T t).comp (T s) := T.map_add' t s
+
 theorem map_add_apply (T : BiContinuousSemigroup S) (t s : ℝ≥0) (x : X) :
     T (t + s) x = T t (T s x) := by rw [T.map_add]; rfl
+
 theorem commute (T : BiContinuousSemigroup S) (t s : ℝ≥0) :
     (T t).comp (T s) = (T s).comp (T t) := by rw [← T.map_add, add_comm, T.map_add]
+
 theorem continuous_coarse_orbit (T : BiContinuousSemigroup S) (x : X) :
     Continuous (fun t : ℝ≥0 ↦ toWithLinTop 𝕜 S.coarseTopology (T t x)) :=
   T.coarse_strongly_continuous' x
+
 theorem exp_bounded (T : BiContinuousSemigroup S) :
     ∃ M ω : ℝ, 1 ≤ M ∧ ∀ t : ℝ≥0, ‖T t‖ ≤ M * Real.exp (ω * (t : ℝ)) := T.exp_bounded'
 

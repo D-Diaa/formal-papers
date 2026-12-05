@@ -337,15 +337,19 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 theorem isLowerOpBlockTriangular_def {m : ℕ}
     (U : PiLp 2 (fun _ : Fin m ↦ H) →L[𝕜] PiLp 2 (fun _ : Fin m ↦ H)) :
     IsLowerOpBlockTriangular U = (∀ i j : Fin m, i < j → piBlockEntry U i j = 0) := rfl
+
 @[grind =] theorem isLowerOpBlockTriangular_iff {m : ℕ}
     {U : PiLp 2 (fun _ : Fin m ↦ H) →L[𝕜] PiLp 2 (fun _ : Fin m ↦ H)} :
     IsLowerOpBlockTriangular U ↔ ∀ i j : Fin m, i < j → piBlockEntry U i j = 0 := Iff.rfl
+
 @[simp] theorem isLowerOpBlockTriangular_zero (m : ℕ) :
     IsLowerOpBlockTriangular (0 : PiLp 2 (fun _ : Fin m ↦ H) →L[𝕜] PiLp 2 (fun _ : Fin m ↦ H)) := by
   intro i j _; ext x; simp
+
 @[simp] theorem isLowerOpBlockTriangular_id (m : ℕ) :
     IsLowerOpBlockTriangular (_root_.ContinuousLinearMap.id 𝕜 (PiLp 2 (fun _ : Fin m ↦ H))) := by
   intro i j hij; ext x; simp [hij.ne]
+
 @[simp] theorem isLowerOpBlockTriangular_one (m : ℕ) :
     IsLowerOpBlockTriangular (1 : PiLp 2 (fun _ : Fin m ↦ H) →L[𝕜] PiLp 2 (fun _ : Fin m ↦ H)) :=
   isLowerOpBlockTriangular_id m
@@ -1074,8 +1078,10 @@ A pure isometry `V : M →L[𝕜] M` induces a linear isometric equivalence
 
 theorem woldEquiv_def {V : M →L[𝕜] M} (hV : IsPureIsometry V) (u : M) (k : ℕ) :
     woldEquiv hV u k = ⟨wanderingProj V (((V†) ^ k) u), wanderingProj_apply_mem V _⟩ := rfl
+
 @[simp, grind =] theorem coe_woldEquiv_apply {V : M →L[𝕜] M} (hV : IsPureIsometry V)
     (u : M) (k : ℕ) : (woldEquiv hV u k : M) = wanderingProj V (((V†) ^ k) u) := rfl
+
 theorem woldEquiv_symm_def {V : M →L[𝕜] M} (hV : IsPureIsometry V)
     (w : lp (fun _ : ℕ ↦ ↥(wanderingSubspace V)) 2) :
     (woldEquiv hV).symm w = ∑' k : ℕ, (V ^ k) (w k : M) := rfl

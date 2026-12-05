@@ -62,6 +62,7 @@ open Finset TauCeti.EvertsePade
 private lemma finset_sum_coeff {R ι : Type*} [Semiring R] (s : Finset ι) (f : ι → Polynomial R)
     (n : ℕ) : (∑ i ∈ s, f i).coeff n = ∑ i ∈ s, (f i).coeff n :=
   map_sum (Polynomial.lcoeff R n) f s
+
 private lemma eval_finset_sum {R ι : Type*} [CommSemiring R] (s : Finset ι) (f : ι → Polynomial R)
     (x : R) : (∑ i ∈ s, f i).eval x = ∑ i ∈ s, (f i).eval x :=
   map_sum (Polynomial.evalRingHom x) f s
@@ -75,6 +76,7 @@ def halfPoch (z : ℤ) : ℕ → ℤ
 
 /-- Base evaluation `halfPoch z 0 = 1`. -/
 @[simp] lemma halfPoch_zero (z : ℤ) : halfPoch z 0 = 1 := by rfl
+
 /-- Recursive step for `halfPoch z (k + 1)`. -/
 @[simp] lemma halfPoch_succ (z : ℤ) (k : ℕ) :
     halfPoch z (k + 1) = (halfPoch z k * 2 * (z - 2 * k)) / (k + 1) := by rfl
@@ -160,6 +162,7 @@ private lemma two_dvd_halfPoch {a k : ℕ} (hk : 1 ≤ k) :
 /-- Degree-`k` integer coefficient of the `[n₁ / n₂]` Padé numerator `padeP n₁ n₂`. -/
 def padePCoeff (n1 n2 k : ℕ) : ℤ :=
   (-1) ^ k * halfPoch (2 * (n2 : ℤ) + 1) k * (Nat.choose (n1 + n2 - k) (n1 - k) : ℤ)
+
 /-- Unfolding equation for `padePCoeff`. -/
 lemma padePCoeff_def (n1 n2 k : ℕ) : padePCoeff n1 n2 k =
     (-1) ^ k * halfPoch (2 * (n2 : ℤ) + 1) k * (Nat.choose (n1 + n2 - k) (n1 - k) : ℤ) := by rfl
@@ -167,6 +170,7 @@ lemma padePCoeff_def (n1 n2 k : ℕ) : padePCoeff n1 n2 k =
 /-- Degree-`k` integer coefficient of the `[n₁ / n₂]` Padé denominator `padeQ n₁ n₂`. -/
 def padeQCoeff (n1 n2 k : ℕ) : ℤ :=
   (-1) ^ k * halfPoch (2 * (n1 : ℤ) - 1) k * (Nat.choose (n1 + n2 - k) (n2 - k) : ℤ)
+
 /-- Unfolding equation for `padeQCoeff`. -/
 lemma padeQCoeff_def (n1 n2 k : ℕ) : padeQCoeff n1 n2 k =
     (-1) ^ k * halfPoch (2 * (n1 : ℤ) - 1) k * (Nat.choose (n1 + n2 - k) (n2 - k) : ℤ) := by rfl
@@ -174,6 +178,7 @@ lemma padeQCoeff_def (n1 n2 k : ℕ) : padeQCoeff n1 n2 k =
 /-- Numerator polynomial `P_{n₁, n₂}(X) ∈ ℤ[X]` of the `[n₁ / n₂]` Padé approximant. -/
 noncomputable def padeP (n1 n2 : ℕ) : Polynomial ℤ :=
   ∑ k ∈ range (n1 + 1), Polynomial.C (padePCoeff n1 n2 k) * Polynomial.X ^ k
+
 /-- Unfolding equation for `padeP`. -/
 lemma padeP_def (n1 n2 : ℕ) : padeP n1 n2 =
     ∑ k ∈ range (n1 + 1), Polynomial.C (padePCoeff n1 n2 k) * Polynomial.X ^ k := by rfl
@@ -181,6 +186,7 @@ lemma padeP_def (n1 n2 : ℕ) : padeP n1 n2 =
 /-- Denominator polynomial `Q_{n₁, n₂}(X) ∈ ℤ[X]` of the `[n₁ / n₂]` Padé approximant. -/
 noncomputable def padeQ (n1 n2 : ℕ) : Polynomial ℤ :=
   ∑ k ∈ range (n2 + 1), Polynomial.C (padeQCoeff n1 n2 k) * Polynomial.X ^ k
+
 /-- Unfolding equation for `padeQ`. -/
 lemma padeQ_def (n1 n2 : ℕ) : padeQ n1 n2 =
     ∑ k ∈ range (n2 + 1), Polynomial.C (padeQCoeff n1 n2 k) * Polynomial.X ^ k := by rfl

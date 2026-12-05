@@ -71,30 +71,39 @@ instance instSetLike : SetLike (AffineGrassmannian d k) (EuclideanSpace ℝ (Fin
 /-- Coercing `L.toAffineSubspace` to a set agrees with coercing `L` to a set. -/
 @[simp] theorem coe_toAffineSubspace (L : AffineGrassmannian d k) :
     (L.toAffineSubspace : Set (EuclideanSpace ℝ (Fin d))) = L := rfl
+
 /-- Membership in `L.toAffineSubspace` coincides with membership in `L`. -/
 @[simp] theorem mem_toAffineSubspace {L : AffineGrassmannian d k} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ L.toAffineSubspace ↔ x ∈ L := Iff.rfl
+
 /-- Every element of `AffineGrassmannian d k` is nonempty as a subset of `ℝ^d`. -/
 theorem coe_nonempty (L : AffineGrassmannian d k) :
     (L : Set (EuclideanSpace ℝ (Fin d))).Nonempty := L.nonempty
+
 /-- The underlying `AffineSubspace` of `L : AffineGrassmannian d k` is nonempty as a subtype. -/
 theorem nonempty_toAffineSubspace (L : AffineGrassmannian d k) : Nonempty L.toAffineSubspace :=
   L.nonempty.to_subtype
+
 /-- The linear direction subspace `V ⊆ EuclideanSpace ℝ (Fin d)` of `L`. -/
 def direction (L : AffineGrassmannian d k) : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   L.toAffineSubspace.direction
+
 /-- Definitional unfolding of `AffineGrassmannian.direction`. -/
 theorem direction_def (L : AffineGrassmannian d k) :
     L.direction = L.toAffineSubspace.direction := rfl
+
 /-- The direction subspace of `L : AffineGrassmannian d k` has dimension `k`. -/
 @[simp] theorem finrank_direction_eq (L : AffineGrassmannian d k) :
     Module.finrank ℝ L.direction = k := L.finrank_direction
+
 /-- The orthogonal projection onto the direction subspace `L.direction`. -/
 def directionProj (L : AffineGrassmannian d k) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) := L.direction.starProjection
+
 /-- Definitional unfolding of `AffineGrassmannian.directionProj`. -/
 theorem directionProj_def (L : AffineGrassmannian d k) :
     L.directionProj = L.direction.starProjection := rfl
+
 /-- Canonical transfer from a `k`-dimensional subspace `V ⊆ EuclideanSpace ℝ (Fin d)` to
 `TauCeti.finiteGrassmannian.WithGap ℝ k d`. -/
 def toDirectionGrassmannian (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
@@ -103,6 +112,7 @@ def toDirectionGrassmannian (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     ⟨V.comap (WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm.toLinearMap, by
       rw [Submodule.comap_equiv_eq_map_symm, LinearEquiv.symm_symm]
       exact ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).finrank_map_eq V).trans hV⟩
+
 /-- Definitional unfolding of `AffineGrassmannian.toDirectionGrassmannian`. -/
 theorem toDirectionGrassmannian_def (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) :
@@ -111,6 +121,7 @@ theorem toDirectionGrassmannian_def (V : Submodule ℝ (EuclideanSpace ℝ (Fin 
         ⟨V.comap (WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm.toLinearMap, by
           rw [Submodule.comap_equiv_eq_map_symm, LinearEquiv.symm_symm]
           exact ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).finrank_map_eq V).trans hV⟩ := rfl
+
 /-- Transporting `ofWithGap (toDirectionGrassmannian V hV)` back to `EuclideanSpace ℝ (Fin d)`
 recovers `V`. -/
 @[simp, grind =] theorem toEuclidean_ofWithGap_toDirectionGrassmannian
@@ -118,6 +129,7 @@ recovers `V`. -/
     (TauCeti.finiteGrassmannian.ofWithGap (toDirectionGrassmannian V hV)).toEuclidean = V := by
   ext x; rw [TauCeti.finiteGrassmannian.mem_toEuclidean, toDirectionGrassmannian,
     TauCeti.finiteGrassmannian.ofWithGap_toWithGap]; rfl
+
 /-- The Grassmannian projection operator associated to `toDirectionGrassmannian V hV` is
 `V.starProjection`. -/
 @[simp, grind =] theorem starProjectionMap_ofWithGap_toDirectionGrassmannian
@@ -127,6 +139,7 @@ recovers `V`. -/
       V.starProjection := by
   rw [TauCeti.finiteGrassmannian.starProjectionMap_def,
     toEuclidean_ofWithGap_toDirectionGrassmannian]
+
 /-- Equality criterion for `toDirectionGrassmannian`. -/
 theorem toDirectionGrassmannian_eq_iff {V₁ V₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))}
     (h₁ : Module.finrank ℝ V₁ = k) (h₂ : Module.finrank ℝ V₂ = k) :
@@ -134,6 +147,7 @@ theorem toDirectionGrassmannian_eq_iff {V₁ V₂ : Submodule ℝ (EuclideanSpac
   refine ⟨fun h ↦ ?_, fun h ↦ by subst h; rfl⟩
   have h' := congrArg (fun W ↦ (TauCeti.finiteGrassmannian.ofWithGap W).toEuclidean) h
   simpa only [toEuclidean_ofWithGap_toDirectionGrassmannian] using h'
+
 /-- Gap-metric distance between `toDirectionGrassmannian` images equals operator-norm difference
 of orthogonal projections. -/
 theorem dist_toDirectionGrassmannian {V₁ V₂ : Submodule ℝ (EuclideanSpace ℝ (Fin d))}
@@ -143,6 +157,7 @@ theorem dist_toDirectionGrassmannian {V₁ V₂ : Submodule ℝ (EuclideanSpace 
   rw [TauCeti.finiteGrassmannian.dist_withGap, TauCeti.finiteGrassmannian.gapDist_eq_norm_sub,
     starProjectionMap_ofWithGap_toDirectionGrassmannian,
     starProjectionMap_ofWithGap_toDirectionGrassmannian]
+
 /-- Applying `toDirectionGrassmannian` to `(ofWithGap W).toEuclidean` recovers `W`. -/
 @[simp] theorem toDirectionGrassmannian_ofWithGap (W : TauCeti.finiteGrassmannian.WithGap ℝ k d) :
     toDirectionGrassmannian (TauCeti.finiteGrassmannian.ofWithGap W).toEuclidean
@@ -150,18 +165,22 @@ theorem dist_toDirectionGrassmannian {V₁ V₂ : Submodule ℝ (EuclideanSpace 
   apply TauCeti.finiteGrassmannian.ofWithGap.injective
   apply TauCeti.finiteGrassmannian.toEuclidean_injective
   rw [toEuclidean_ofWithGap_toDirectionGrassmannian]
+
 /-- The direction of `L : AffineGrassmannian d k` in `TauCeti.finiteGrassmannian.WithGap ℝ k d`.
 -/
 def directionGrassmannian (L : AffineGrassmannian d k) :
     TauCeti.finiteGrassmannian.WithGap ℝ k d :=
   toDirectionGrassmannian L.direction L.finrank_direction_eq
+
 /-- Definitional unfolding of `AffineGrassmannian.directionGrassmannian`. -/
 theorem directionGrassmannian_def (L : AffineGrassmannian d k) :
     L.directionGrassmannian = toDirectionGrassmannian L.direction L.finrank_direction_eq := rfl
+
 /-- The Euclidean subspace of `ofWithGap L.directionGrassmannian` is `L.direction`. -/
 @[simp, grind =] theorem toEuclidean_ofWithGap_directionGrassmannian (L : AffineGrassmannian d k) :
     (TauCeti.finiteGrassmannian.ofWithGap L.directionGrassmannian).toEuclidean = L.direction :=
   toEuclidean_ofWithGap_toDirectionGrassmannian L.direction L.finrank_direction_eq
+
 /-- The Grassmannian projection operator of `L.directionGrassmannian` equals `L.directionProj`. -/
 @[simp, grind =] theorem starProjectionMap_ofWithGap_directionGrassmannian
     (L : AffineGrassmannian d k) :
@@ -169,16 +188,20 @@ theorem directionGrassmannian_def (L : AffineGrassmannian d k) :
         (TauCeti.finiteGrassmannian.ofWithGap L.directionGrassmannian) = L.directionProj := by
   rw [directionGrassmannian_def, starProjectionMap_ofWithGap_toDirectionGrassmannian,
     directionProj_def]
+
 /-- Two affine `k`-planes have equal `directionGrassmannian` iff they have equal directions. -/
 theorem directionGrassmannian_eq_iff {L₁ L₂ : AffineGrassmannian d k} :
     L₁.directionGrassmannian = L₂.directionGrassmannian ↔ L₁.direction = L₂.direction :=
   toDirectionGrassmannian_eq_iff L₁.finrank_direction_eq L₂.finrank_direction_eq
+
 /-- The canonical orthogonal basepoint `a ∈ L ∩ L.directionᗮ` of `L : AffineGrassmannian d k`. -/
 def basePoint (L : AffineGrassmannian d k) : EuclideanSpace ℝ (Fin d) :=
   L.directionᗮ.starProjection L.nonempty.some
+
 /-- Definitional unfolding of `AffineGrassmannian.basePoint`. -/
 theorem basePoint_def (L : AffineGrassmannian d k) :
     L.basePoint = L.directionᗮ.starProjection L.nonempty.some := rfl
+
 /-- The canonical orthogonal basepoint `L.basePoint` lies on `L`. -/
 theorem basePoint_mem (L : AffineGrassmannian d k) : L.basePoint ∈ L := by
   have hx₀ : L.nonempty.some ∈ L.toAffineSubspace := L.nonempty.some_mem
@@ -188,9 +211,11 @@ theorem basePoint_mem (L : AffineGrassmannian d k) : L.basePoint ∈ L := by
       (-L.direction.starProjection L.nonempty.some) +ᵥ L.nonempty.some ∈ L.toAffineSubspace :=
     AffineSubspace.vadd_mem_of_mem_direction hneg hx₀
   rwa [vadd_eq_add, neg_add_eq_sub, ← Submodule.starProjection_orthogonal_val] at hvadd
+
 /-- The canonical orthogonal basepoint `L.basePoint` lies in `L.directionᗮ`. -/
 theorem basePoint_mem_orthogonal (L : AffineGrassmannian d k) : L.basePoint ∈ L.directionᗮ :=
   L.directionᗮ.starProjection_apply_mem _
+
 /-- Projecting `L.basePoint` onto `L.direction` yields `0`. -/
 @[simp] theorem directionProj_basePoint (L : AffineGrassmannian d k) :
     L.directionProj L.basePoint = 0 := by
@@ -219,6 +244,7 @@ theorem mem_iff_standardForm {L : AffineGrassmannian d k} {x : EuclideanSpace �
     x ∈ L ↔ x - L.basePoint ∈ L.direction := by
   rw [← mem_toAffineSubspace, ← AffineSubspace.vsub_right_mem_direction_iff_mem L.basePoint_mem x,
     vsub_eq_sub, direction_def]
+
 /-- Orthogonal-projection membership characterization:
 `x ∈ L ↔ L.directionᗮ.starProjection x = L.basePoint`. -/
 theorem mem_iff_starProjection_orthogonal {L : AffineGrassmannian d k}
@@ -227,12 +253,14 @@ theorem mem_iff_starProjection_orthogonal {L : AffineGrassmannian d k}
   nth_rw 1 [← Submodule.orthogonal_orthogonal (K := L.direction)]
   rw [← Submodule.starProjection_apply_eq_zero_iff, map_sub, sub_eq_zero,
     Submodule.starProjection_eq_self_iff.mpr L.basePoint_mem_orthogonal]
+
 /-- Standard-form extensionality: two affine `k`-planes with equal direction subspace and equal
 orthogonal basepoint are equal. -/
 theorem ext_standardForm {L₁ L₂ : AffineGrassmannian d k}
     (hdir : L₁.direction = L₂.direction) (hbase : L₁.basePoint = L₂.basePoint) : L₁ = L₂ :=
   AffineGrassmannian.ext <| AffineSubspace.ext_of_direction_eq hdir
     ⟨L₁.basePoint, L₁.basePoint_mem, hbase ▸ L₂.basePoint_mem⟩
+
 /-- Constructs an affine `k`-plane from a `k`-dimensional direction subspace `V` and a point `p`.
 -/
 def mkOfDirectionPoint (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
@@ -240,23 +268,27 @@ def mkOfDirectionPoint (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
   toAffineSubspace := AffineSubspace.mk' p V
   nonempty := AffineSubspace.mk'_nonempty p V
   finrank_direction := by rw [AffineSubspace.direction_mk']; exact hV
+
 /-- Definitional unfolding of `AffineGrassmannian.mkOfDirectionPoint`. -/
 theorem mkOfDirectionPoint_def (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) (p : EuclideanSpace ℝ (Fin d)) :
     mkOfDirectionPoint V hV p =
       ⟨AffineSubspace.mk' p V, AffineSubspace.mk'_nonempty p V, by
         rw [AffineSubspace.direction_mk']; exact hV⟩ := rfl
+
 /-- The direction subspace of `mkOfDirectionPoint V hV p` is `V`. -/
 @[simp, grind =] theorem direction_mkOfDirectionPoint (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) (p : EuclideanSpace ℝ (Fin d)) :
     (mkOfDirectionPoint V hV p).direction = V := by
   rw [direction_def, mkOfDirectionPoint_def, AffineSubspace.direction_mk']
+
 /-- The direction projection of `mkOfDirectionPoint V hV p` is `V.starProjection`. -/
 @[simp, grind =] theorem directionProj_mkOfDirectionPoint
     (V : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (hV : Module.finrank ℝ V = k)
     (p : EuclideanSpace ℝ (Fin d)) :
     (mkOfDirectionPoint V hV p).directionProj = V.starProjection := by
   rw [directionProj_def, direction_mkOfDirectionPoint]
+
 /-- The Grassmannian direction of `mkOfDirectionPoint V hV p` is `toDirectionGrassmannian V hV`.
 -/
 @[simp, grind =] theorem directionGrassmannian_mkOfDirectionPoint
@@ -264,22 +296,26 @@ theorem mkOfDirectionPoint_def (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (p : EuclideanSpace ℝ (Fin d)) :
     (mkOfDirectionPoint V hV p).directionGrassmannian = toDirectionGrassmannian V hV := by
   rw [directionGrassmannian_def, toDirectionGrassmannian_eq_iff, direction_mkOfDirectionPoint]
+
 /-- Membership characterization for `mkOfDirectionPoint V hV p`. -/
 @[simp, grind =] theorem mem_mkOfDirectionPoint_iff (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) (p x : EuclideanSpace ℝ (Fin d)) :
     x ∈ mkOfDirectionPoint V hV p ↔ x - p ∈ V := by
   rw [← mem_toAffineSubspace, mkOfDirectionPoint_def, AffineSubspace.mem_mk', vsub_eq_sub]
+
 /-- The defining point `p` belongs to `mkOfDirectionPoint V hV p`. -/
 theorem point_mem_mkOfDirectionPoint (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) (p : EuclideanSpace ℝ (Fin d)) :
     p ∈ mkOfDirectionPoint V hV p := by
   rw [mem_mkOfDirectionPoint_iff, sub_self]; exact V.zero_mem
+
 /-- The orthogonal basepoint of `mkOfDirectionPoint V hV p` is `Vᗮ.starProjection p`. -/
 @[simp, grind =] theorem basePoint_mkOfDirectionPoint (V : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hV : Module.finrank ℝ V = k) (p : EuclideanSpace ℝ (Fin d)) :
     (mkOfDirectionPoint V hV p).basePoint = Vᗮ.starProjection p := by
   rw [basePoint_eq_starProjection_of_mem (point_mem_mkOfDirectionPoint V hV p),
     direction_mkOfDirectionPoint]
+
 /-- Reconstructing `L` from `L.direction` and `L.basePoint` recovers `L`. -/
 @[simp] theorem mkOfDirectionPoint_standardForm (L : AffineGrassmannian d k) :
     mkOfDirectionPoint L.direction L.finrank_direction_eq L.basePoint = L :=
@@ -319,6 +355,7 @@ instance instMetricSpace : MetricSpace (AffineGrassmannian d k) where
 /-- Distance formula on `AffineGrassmannian d k`. -/
 theorem dist_eq (L₁ L₂ : AffineGrassmannian d k) :
     dist L₁ L₂ = ‖L₁.directionProj - L₂.directionProj‖ + ‖L₁.basePoint - L₂.basePoint‖ := rfl
+
 /-- Distance formula in terms of `TauCeti.finiteGrassmannian.gapDist` and orthogonal basepoints.
 -/
 theorem dist_eq_gapDist_add (L₁ L₂ : AffineGrassmannian d k) :
@@ -330,15 +367,18 @@ theorem dist_eq_gapDist_add (L₁ L₂ : AffineGrassmannian d k) :
   rw [dist_eq, TauCeti.finiteGrassmannian.gapDist_eq_norm_sub,
     starProjectionMap_ofWithGap_directionGrassmannian,
     starProjectionMap_ofWithGap_directionGrassmannian]
+
 /-- The direction distance is bounded above by the `d₁` distance. -/
 theorem dist_directionGrassmannian_le (L₁ L₂ : AffineGrassmannian d k) :
     dist L₁.directionGrassmannian L₂.directionGrassmannian ≤ dist L₁ L₂ := by
   rw [dist_eq_gapDist_add, TauCeti.finiteGrassmannian.dist_withGap]
   exact le_add_of_nonneg_right (norm_nonneg _)
+
 /-- The basepoint distance is bounded above by the `d₁` distance. -/
 theorem dist_basePoint_le (L₁ L₂ : AffineGrassmannian d k) :
     dist L₁.basePoint L₂.basePoint ≤ dist L₁ L₂ := by
   rw [dist_eq, dist_eq_norm]; exact le_add_of_nonneg_left (norm_nonneg _)
+
 /-- The standard-form embedding `L ↦ (L.directionGrassmannian, L.basePoint)` is an isometry
 into the `ℓ¹` sum product metric `@Metric.sumProdMetricSpace` on
 `WithGap ℝ k d × EuclideanSpace ℝ (Fin d)`. -/
@@ -351,6 +391,7 @@ theorem isometry_toProd :
     (Metric.sumProdMetricSpace _ _).toPseudoMetricSpace _ fun L₁ L₂ ↦ ?_
   rw [Metric.sumProdMetricSpace_toPseudoMetricSpace, Metric.sumProdPseudoMetricSpace_dist,
     dist_eq_gapDist_add, TauCeti.finiteGrassmannian.dist_withGap, dist_eq_norm]
+
 /-- The image of `L ↦ (L.directionGrassmannian, L.basePoint)` is the kernel locus
 `{(V, a) | starProjectionMap (ofWithGap V) a = 0}`. -/
 theorem range_toProd_eq :
@@ -369,6 +410,7 @@ theorem range_toProd_eq :
       have haW : W.starProjection a = 0 := by
         rwa [← TauCeti.finiteGrassmannian.starProjectionMap_def]
       rw [haW, sub_zero]
+
 /-- The image of the standard-form embedding is closed in
 `TauCeti.finiteGrassmannian.WithGap ℝ k d × EuclideanSpace ℝ (Fin d)`. -/
 theorem isClosed_range_toProd :
@@ -381,6 +423,7 @@ theorem isClosed_range_toProd :
         (TauCeti.finiteGrassmannian.ofWithGap p.1)) :=
     TauCeti.finiteGrassmannian.isometry_starProjectionMap_withGap.continuous.comp continuous_fst
   exact isClosed_singleton.preimage (hcont_proj.clm_apply continuous_snd)
+
 /-- Every closed ball in `AffineGrassmannian d k` is compact (`ProperSpace`). -/
 noncomputable instance instProperSpace : ProperSpace (AffineGrassmannian d k) where
   isCompact_closedBall L₀ r := by
@@ -415,6 +458,7 @@ noncomputable instance instProperSpace : ProperSpace (AffineGrassmannian d k) wh
       @Isometry.isEmbedding _ _ inferInstance
         (Metric.sumProdMetricSpace _ _).toPseudoEMetricSpace f isometry_toProd
     exact hemb.isCompact_iff.mpr hcompact_img
+
 /-- `AffineGrassmannian d k` is a complete metric space. -/
 instance instCompleteSpace : CompleteSpace (AffineGrassmannian d k) := inferInstance
 end MetricSpace
@@ -430,6 +474,7 @@ def mapLinearIsometryEquiv (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] Euclid
   finrank_direction := by
     rw [AffineSubspace.map_direction]
     exact (U.toLinearEquiv.finrank_map_eq _).trans L.finrank_direction
+
 /-- Membership characterization for `mapLinearIsometryEquiv U L`. -/
 @[simp, grind =] theorem mem_mapLinearIsometryEquiv_iff
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -438,6 +483,7 @@ def mapLinearIsometryEquiv (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] Euclid
   change x ∈ L.toAffineSubspace.map U.toLinearEquiv.toAffineEquiv.toAffineMap ↔ _
   rw [AffineSubspace.mem_map]
   exact ⟨fun ⟨y, hy, hyx⟩ ↦ by subst hyx; simpa using hy, fun hx ↦ ⟨U.symm x, hx, by simp⟩⟩
+
 /-- Direction subspace of `mapLinearIsometryEquiv U L`. -/
 @[simp, grind =] theorem direction_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -446,6 +492,7 @@ def mapLinearIsometryEquiv (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] Euclid
   rw [direction_def]
   change (L.toAffineSubspace.map U.toLinearEquiv.toAffineEquiv.toAffineMap).direction = _
   rw [AffineSubspace.map_direction]; rfl
+
 /-- Direction projection of `mapLinearIsometryEquiv U L` conjugates `L.directionProj` by `U`. -/
 theorem directionProj_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -456,6 +503,7 @@ theorem directionProj_mapLinearIsometryEquiv
   refine ContinuousLinearMap.ext fun y ↦ ?_
   rw [directionProj_def, direction_mapLinearIsometryEquiv]
   exact L.direction.starProjection_map_apply U y
+
 /-- `mapLinearIsometryEquiv U` acts on `directionGrassmannian` by
 `TauCeti.finiteGrassmannian.mapLinearIsometryEquiv U`. -/
 theorem directionGrassmannian_mapLinearIsometryEquiv
@@ -471,6 +519,7 @@ theorem directionGrassmannian_mapLinearIsometryEquiv
     TauCeti.finiteGrassmannian.mapLinearIsometryEquiv_apply,
     TauCeti.finiteGrassmannian.toEuclidean_mapLinearIsometry,
     toEuclidean_ofWithGap_directionGrassmannian, direction_mapLinearIsometryEquiv]; rfl
+
 /-- Orthogonal basepoint of `mapLinearIsometryEquiv U L` equals `U L.basePoint`. -/
 @[simp, grind =] theorem basePoint_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -480,16 +529,19 @@ theorem directionGrassmannian_mapLinearIsometryEquiv
   · rw [direction_mapLinearIsometryEquiv, Submodule.mem_orthogonal]
     rintro _ ⟨y, hy, rfl⟩; change ⟪U y, U L.basePoint⟫_ℝ = 0
     rw [U.inner_map_map]; exact (Submodule.mem_orthogonal _ _).mp L.basePoint_mem_orthogonal y hy
+
 /-- Applying `mapLinearIsometryEquiv` along the identity linear isometry fixes every plane. -/
 @[simp] theorem mapLinearIsometryEquiv_refl (L : AffineGrassmannian d k) :
     mapLinearIsometryEquiv (LinearIsometryEquiv.refl ℝ (EuclideanSpace ℝ (Fin d))) L = L :=
   SetLike.ext fun x ↦ by rw [mem_mapLinearIsometryEquiv_iff]; rfl
+
 /-- Composition law for `mapLinearIsometryEquiv`. -/
 @[simp] theorem mapLinearIsometryEquiv_trans
     (U₁ U₂ : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
     (L : AffineGrassmannian d k) :
     mapLinearIsometryEquiv U₂ (mapLinearIsometryEquiv U₁ L) =
       mapLinearIsometryEquiv (U₁.trans U₂) L := by ext x; simp
+
 /-- `mapLinearIsometryEquiv U` preserves the `d₁` metric on `AffineGrassmannian d k`. -/
 theorem dist_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d))
@@ -501,12 +553,14 @@ theorem dist_mapLinearIsometryEquiv
     TauCeti.finiteGrassmannian.ofWithGap_toWithGap,
     TauCeti.finiteGrassmannian.gapDist_mapLinearIsometryEquiv,
     basePoint_mapLinearIsometryEquiv, basePoint_mapLinearIsometryEquiv, ← map_sub, U.norm_map]
+
 /-- Every Euclidean linear isometry equivalence `U` induces an isometry on
 `AffineGrassmannian d k`. -/
 theorem isometry_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d)) :
     Isometry (mapLinearIsometryEquiv (d := d) (k := k) U) :=
   Isometry.of_dist_eq (dist_mapLinearIsometryEquiv U)
+
 /-- Translation of an affine `k`-plane `L` by a vector `v : EuclideanSpace ℝ (Fin d)`. -/
 def translate (v : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
     AffineGrassmannian d k where
@@ -521,6 +575,7 @@ def translate (v : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
         congrArg LinearEquiv.toLinearMap
           (AffineEquiv.linear_constVAdd ℝ (EuclideanSpace ℝ (Fin d)) v), Submodule.map_id]
     exact L.finrank_direction
+
 /-- Membership characterization for `translate v L`. -/
 @[simp, grind =] theorem mem_translate_iff (v : EuclideanSpace ℝ (Fin d))
     (L : AffineGrassmannian d k) (x : EuclideanSpace ℝ (Fin d)) :
@@ -530,6 +585,7 @@ def translate (v : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
   rw [AffineSubspace.mem_map]
   exact ⟨fun ⟨y, hy, hyx⟩ ↦ by subst hyx; simpa [vadd_eq_add] using hy,
     fun hx ↦ ⟨x - v, hx, by simp [vadd_eq_add]⟩⟩
+
 /-- Translation preserves the direction subspace. -/
 @[simp, grind =] theorem direction_translate (v : EuclideanSpace ℝ (Fin d))
     (L : AffineGrassmannian d k) : (translate v L).direction = L.direction := by
@@ -537,16 +593,19 @@ def translate (v : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
   change (L.toAffineSubspace.map
     (AffineEquiv.constVAdd ℝ (EuclideanSpace ℝ (Fin d)) v).toAffineMap).direction = _
   simp [AffineSubspace.map_direction, direction_def]
+
 /-- Translation preserves the direction projection operator. -/
 @[simp, grind =] theorem directionProj_translate (v : EuclideanSpace ℝ (Fin d))
     (L : AffineGrassmannian d k) : (translate v L).directionProj = L.directionProj := by
   rw [directionProj_def, direction_translate, directionProj_def]
+
 /-- Translation preserves `directionGrassmannian`. -/
 @[simp, grind =] theorem directionGrassmannian_translate (v : EuclideanSpace ℝ (Fin d))
     (L : AffineGrassmannian d k) :
     (translate v L).directionGrassmannian = L.directionGrassmannian := by
   rw [directionGrassmannian_def, directionGrassmannian_def, toDirectionGrassmannian_eq_iff,
     direction_translate]
+
 /-- Orthogonal basepoint of `translate v L` equals `L.basePoint + L.directionᗮ.starProjection v`.
 -/
 @[simp, grind =] theorem basePoint_translate (v : EuclideanSpace ℝ (Fin d))
@@ -556,8 +615,10 @@ def translate (v : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
     rw [mem_translate_iff, add_sub_cancel_right]; exact L.basePoint_mem
   rw [basePoint_eq_starProjection_of_mem hmem, direction_translate, map_add,
     Submodule.starProjection_eq_self_iff.mpr L.basePoint_mem_orthogonal]
+
 /-- Translating by `0` fixes every plane. -/
 @[simp] theorem translate_zero (L : AffineGrassmannian d k) : translate 0 L = L := by ext x; simp
+
 /-- Composition law for translations. -/
 theorem translate_add (v₁ v₂ : EuclideanSpace ℝ (Fin d)) (L : AffineGrassmannian d k) :
     translate (v₁ + v₂) L = translate v₁ (translate v₂ L) := by ext x; simp [sub_sub]

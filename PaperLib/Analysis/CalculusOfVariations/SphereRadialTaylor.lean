@@ -153,7 +153,9 @@ private lemma norm_smul_add_smul_le {E : Type*} [SeminormedAddCommGroup E] [Norm
     (mul_le_mul hc₂ hv (norm_nonneg v) hB₂))
 
 private noncomputable def radialScaleFun (t : ℝ) : ℝ := (1 + t) ^ (-(1 / 2 : ℝ))
+
 private noncomputable def radialScaleDeriv (t : ℝ) : ℝ := -(1 / 2 : ℝ) * (1 + t) ^ (-(3 / 2 : ℝ))
+
 private noncomputable def radialScaleSecond (t : ℝ) : ℝ := (3 / 4 : ℝ) * (1 + t) ^ (-(5 / 2 : ℝ))
 
 private theorem hasDerivAt_radialScaleFun {t : ℝ} (ht : 0 ≤ t) :
@@ -204,8 +206,10 @@ private theorem radialScale_bounds {t : ℝ} (ht : 0 ≤ t) :
     by linarith, by simpa [Real.norm_eq_abs] using hs_abs t ht⟩
 
 private noncomputable def radialCurveScale (a s : ℝ) : ℝ := radialScaleFun (a * s ^ 2)
+
 private noncomputable def radialCurveScale' (a s : ℝ) : ℝ :=
   2 * a * s * radialScaleDeriv (a * s ^ 2)
+
 private noncomputable def radialCurveScale'' (a s : ℝ) : ℝ :=
   2 * a * radialScaleDeriv (a * s ^ 2) + 4 * a ^ 2 * s ^ 2 * radialScaleSecond (a * s ^ 2)
 

@@ -52,13 +52,18 @@ section FrolicherNijenhuisAlpha
 variable {n : ℕ}
 
 private noncomputable abbrev stdVec (i : Fin n) : 𝔼 n := EuclideanSpace.single i (1 : ℝ)
+
 private lemma fin1_eq {α : Type*} (v : Fin 1 → α) : v = ![v 0] := funext fun i ↦ by fin_cases i; rfl
+
 private lemma fin2_eq {α : Type*} (v : Fin 2 → α) : v = ![v 0, v 1] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma vecCons_fin0 {α : Type*} (a : α) (w : Fin 0 → α) : vecCons a w = ![a] :=
   funext fun i ↦ by fin_cases i; rfl
+
 private lemma vecCons_fin1 {α : Type*} (a : α) (w : Fin 1 → α) : vecCons a w = ![a, w 0] :=
   funext fun i ↦ by fin_cases i <;> rfl
+
 private lemma oneFormOfCLM_apply {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (L : V →L[ℝ] ℝ) (v : Fin 1 → V) : oneFormOfCLM L v = L (v 0) := rfl
 
@@ -114,6 +119,7 @@ private lemma poly_finset_sum_coeff {ι : Type*} (s : Finset ι) (f : ι → ℝ
 private lemma hasFDerivAt_prod_left (x y : 𝔼 n) :
     HasFDerivAt (fun z : 𝔼 n ↦ (z, y)) (inl ℝ (𝔼 n) (𝔼 n)) x :=
   (hasFDerivAt_id x).prodMk (hasFDerivAt_const y x)
+
 private lemma hasFDerivAt_prod_right (x y : 𝔼 n) :
     HasFDerivAt (fun w : 𝔼 n ↦ (x, w)) (inr ℝ (𝔼 n) (𝔼 n)) y :=
   (hasFDerivAt_const x y).prodMk (hasFDerivAt_id y)
@@ -929,18 +935,22 @@ private lemma contDiffAt_extDeriv {V : Type*} [NormedAddCommGroup V] [NormedSpac
   ((alternatizeUncurryFinCLM ℝ V ℝ (n := k)).contDiff.contDiffAt.comp p
     (hθ.fderiv_right (m :=
       ∞) (by simp))).congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
+
 private lemma contDiffAt_wedge {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {k l : ℕ} {θ : V → V [⋀^Fin k]→L[ℝ] ℝ} {η : V → V [⋀^Fin l]→L[ℝ] ℝ} {p : V}
     (hθ : ContDiffAt ℝ ∞ θ p) (hη : ContDiffAt ℝ ∞ η p) :
     ContDiffAt ℝ ∞ (fun q ↦ (θ q).wedge (η q)) p := by
   simp_rw [wedge_def]; exact ContDiffAt.pairedWedge contDiffAt_const hθ hη
+
 private lemma contDiffAt_castDeg {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {k l : ℕ} (h : k = l) {θ : V → V [⋀^Fin k]→L[ℝ] ℝ} {p : V} (hθ : ContDiffAt ℝ ∞ θ p) :
     ContDiffAt ℝ ∞ (fun q ↦ castDeg h (θ q)) p := by subst h; exact hθ
+
 private lemma extDeriv_castDeg {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {k l : ℕ} (h : k = l) (θ : V → V [⋀^Fin k]→L[ℝ] ℝ) (p : V) :
     extDeriv (fun q ↦ castDeg h (θ q)) p = castDeg (congrArg (· + 1) h) (extDeriv θ p) := by
   subst h; rfl
+
 private lemma contDiffAt_wedgePow {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {k : ℕ} {η : V → V [⋀^Fin k]→L[ℝ] ℝ} {p : V} (hη : ContDiffAt ℝ ∞ η p) (m : ℕ) :
     ContDiffAt ℝ ∞ (fun q ↦ (η q).wedgePow m) p := by
@@ -950,6 +960,7 @@ private lemma contDiffAt_wedgePow {V : Type*} [NormedAddCommGroup V] [NormedSpac
       ext w; simp [wedgePow_zero_apply]]
     exact contDiffAt_const
   | succ r ih => simp_rw [wedgePow_succ]; exact ContDiffAt.pairedWedge contDiffAt_const ih hη
+
 private lemma extDeriv_wedgePow_eq_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {η : V → V [⋀^Fin 2]→L[ℝ] ℝ} {p : V} (hη : ContDiffAt ℝ ∞ η p)
     (hclosed : extDeriv η p = 0) (m : ℕ) : extDeriv (fun q ↦ (η q).wedgePow m) p = 0 := by

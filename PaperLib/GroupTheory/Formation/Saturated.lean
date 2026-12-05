@@ -62,8 +62,10 @@ section SupersolvableFormation
 
 /-- The group class $\mathfrak{U}$ of all supersolvable groups (`Group.IsSupersolvable`). -/
 def supersolvableClass : GroupClass.{u} := fun G _ ↦ Group.IsSupersolvable G
+
 theorem supersolvableClass_def :
     supersolvableClass.{u} = fun (G : Type u) [Group G] ↦ Group.IsSupersolvable G := by rfl
+
 @[simp, grind =] theorem supersolvableClass_apply (G : Type u) [Group G] :
     supersolvableClass G ↔ Group.IsSupersolvable G := Iff.rfl
 
@@ -73,16 +75,19 @@ theorem isGroupClass_supersolvableClass : IsGroupClass supersolvableClass.{u} :=
     ⟨fun G _ _ ↦ (supersolvableClass_apply G).mpr Group.instIsSupersolvableOfSubsingleton,
       fun e hG ↦ (supersolvableClass_apply _).mpr
         (e.isSupersolvable_iff.mp ((supersolvableClass_apply _).mp hG))⟩
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is subgroup-closed. -/
 theorem isSubgroupClosed_supersolvableClass : IsSubgroupClosed supersolvableClass.{u} :=
   isSubgroupClosed_iff.mpr fun G _ H hG ↦ by
     have : Group.IsSupersolvable G := (supersolvableClass_apply G).mp hG
     exact (supersolvableClass_apply H).mpr (Group.IsSupersolvable.subgroup H)
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is quotient-closed. -/
 theorem isQuotientClosed_supersolvableClass : IsQuotientClosed supersolvableClass.{u} :=
   isQuotientClosed_iff.mpr fun G _ N _ hG ↦ by
     have : Group.IsSupersolvable G := (supersolvableClass_apply G).mp hG
     exact (supersolvableClass_apply (G ⧸ N)).mpr (Group.instIsSupersolvableQuotient N)
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is subdirect-product-closed ($R_0$-closed). -/
 theorem isSubdirectClosed_supersolvableClass : IsSubdirectClosed supersolvableClass.{u} :=
   isSubdirectClosed_iff.mpr fun G _ N₁ N₂ _ _ h₁ h₂ ↦ by
@@ -97,20 +102,25 @@ theorem isSubdirectClosed_supersolvableClass : IsSubdirectClosed supersolvableCl
     let e : G ⧸ (N₁ ⊓ N₂ : Subgroup G) ≃* δ.range :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivRange δ)
     exact (supersolvableClass_apply _).mpr (e.symm.isSupersolvable_iff.mp inferInstance)
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is a formation. -/
 theorem isFormation_supersolvableClass : IsFormation supersolvableClass.{u} :=
   isFormation_iff.mpr ⟨isGroupClass_supersolvableClass, isQuotientClosed_supersolvableClass,
     isSubdirectClosed_supersolvableClass⟩
+
 /-- The bundled formation $\mathfrak{U}$ of all supersolvable groups in universe `u`. -/
 @[expose] def supersolvableFormation : Formation.{u} :=
   ⟨supersolvableClass, isFormation_supersolvableClass⟩
+
 @[simp] theorem coe_supersolvableFormation :
     (supersolvableFormation.{u} : GroupClass.{u}) = supersolvableClass.{u} := rfl
+
 /-- Every supersolvable group is solvable ($\mathfrak{U} \subseteq \mathfrak{S}$). -/
 theorem supersolvableClass_le_solvableClass : supersolvableClass.{u} ≤ solvableClass.{u} :=
   fun G _ hG ↦ by
     have : Group.IsSupersolvable G := (supersolvableClass_apply G).mp hG
     exact (solvableClass_apply G).mpr inferInstance
+
 /-- Inclusion of bundled formations $\mathfrak{U} \le \mathfrak{S}$. -/
 theorem supersolvableFormation_le_solvableFormation :
     supersolvableFormation.{u} ≤ solvableFormation.{u} := supersolvableClass_le_solvableClass
@@ -141,15 +151,20 @@ private noncomputable def quotientFrattiniOfLeMulEquiv {G : Type*} [Group G]
 finite group $G$, $G / \Phi(G) \in \mathfrak{C} \implies G \in \mathfrak{C}$. -/
 def IsSaturated (ℭ : GroupClass.{u}) : Prop :=
   ∀ (G : Type u) [Group G] [Finite G], ℭ (G ⧸ frattini G) → ℭ G
+
 theorem isSaturated_def (ℭ : GroupClass.{u}) :
     IsSaturated ℭ = ∀ (G : Type u) [Group G] [Finite G], ℭ (G ⧸ frattini G) → ℭ G := by rfl
+
 @[simp, grind =] theorem isSaturated_iff :
     IsSaturated ℭ ↔ ∀ (G : Type u) [Group G] [Finite G], ℭ (G ⧸ frattini G) → ℭ G := Iff.rfl
+
 /-- Intersection of two saturated group classes is saturated. -/
 theorem IsSaturated.inf (h₁ : IsSaturated ℭ₁) (h₂ : IsSaturated ℭ₂) : IsSaturated (ℭ₁ ⊓ ℭ₂) :=
   fun G _ _ ⟨hQ₁, hQ₂⟩ ↦ ⟨h₁ G hQ₁, h₂ G hQ₂⟩
+
 /-- The universal group class $\top$ is saturated. -/
 theorem isSaturated_top : IsSaturated (⊤ : GroupClass.{u}) := fun _ _ _ _ ↦ trivial
+
 /-- **Frattini normal-subgroup lifting**: if $\mathfrak{C}$ is saturated and closed under finite
 quotients and finite group isomorphisms, then for any finite group $G$ and normal subgroup
 $N \le \Phi(G)$, $G / N \in \mathfrak{C}$ implies $G \in \mathfrak{C}$. -/
@@ -159,22 +174,30 @@ theorem IsSaturated.of_le_frattini (hSat : IsSaturated ℭ)
     {G : Type u} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
     (hN : N ≤ frattini G) (hQ : ℭ (G ⧸ N)) : ℭ G :=
   hSat G (hEquiv (quotientFrattiniOfLeMulEquiv hN) (hQuot (G ⧸ N) (frattini (G ⧸ N)) hQ))
+
 /-- A group class $\mathfrak{C}$ is a *saturated formation* if it is a formation and saturated. -/
 def IsSaturatedFormation (ℭ : GroupClass.{u}) : Prop := IsFormation ℭ ∧ IsSaturated ℭ
+
 theorem isSaturatedFormation_def (ℭ : GroupClass.{u}) :
     IsSaturatedFormation ℭ = (IsFormation ℭ ∧ IsSaturated ℭ) := by rfl
+
 @[simp, grind =] theorem isSaturatedFormation_iff :
     IsSaturatedFormation ℭ ↔ IsFormation ℭ ∧ IsSaturated ℭ := Iff.rfl
+
 /-- Underlying formation proof of a saturated formation. -/
 theorem IsSaturatedFormation.isFormation (h : IsSaturatedFormation ℭ) : IsFormation ℭ := h.1
+
 /-- Underlying saturation proof of a saturated formation. -/
 theorem IsSaturatedFormation.isSaturated (h : IsSaturatedFormation ℭ) : IsSaturated ℭ := h.2
+
 /-- Intersection of two saturated formations is a saturated formation. -/
 theorem IsSaturatedFormation.inf (h₁ : IsSaturatedFormation ℭ₁) (h₂ : IsSaturatedFormation ℭ₂) :
     IsSaturatedFormation (ℭ₁ ⊓ ℭ₂) := ⟨h₁.1.inf h₂.1, h₁.2.inf h₂.2⟩
+
 /-- The universal group class $\top$ is a saturated formation. -/
 theorem isSaturatedFormation_top : IsSaturatedFormation (⊤ : GroupClass.{u}) :=
   ⟨isFormation_top, isSaturated_top⟩
+
 /-- A group class $\mathfrak{C}$ is a *finite formation* if it contains all subsingleton groups and
 is closed on finite groups under `MulEquiv`, quotients, and binary subdirect quotients. -/
 def IsFiniteFormation (ℭ : GroupClass.{u}) : Prop :=
@@ -183,36 +206,44 @@ def IsFiniteFormation (ℭ : GroupClass.{u}) : Prop :=
     (∀ (G : Type u) [Group G] [Finite G] (N : Subgroup G) [N.Normal], ℭ G → ℭ (G ⧸ N)) ∧
     (∀ (G : Type u) [Group G] [Finite G] (N₁ N₂ : Subgroup G) [N₁.Normal] [N₂.Normal],
       ℭ (G ⧸ N₁) → ℭ (G ⧸ N₂) → ℭ (G ⧸ (N₁ ⊓ N₂ : Subgroup G)))
+
 theorem isFiniteFormation_def (ℭ : GroupClass.{u}) : IsFiniteFormation ℭ =
     ((∀ (G : Type u) [Group G] [Subsingleton G], ℭ G) ∧
       (∀ {G H : Type u} [Group G] [Finite G] [Group H] [Finite H], (G ≃* H) → ℭ G → ℭ H) ∧
       (∀ (G : Type u) [Group G] [Finite G] (N : Subgroup G) [N.Normal], ℭ G → ℭ (G ⧸ N)) ∧
       (∀ (G : Type u) [Group G] [Finite G] (N₁ N₂ : Subgroup G) [N₁.Normal] [N₂.Normal],
         ℭ (G ⧸ N₁) → ℭ (G ⧸ N₂) → ℭ (G ⧸ (N₁ ⊓ N₂ : Subgroup G)))) := by rfl
+
 @[simp, grind =] theorem isFiniteFormation_iff : IsFiniteFormation ℭ ↔
     (∀ (G : Type u) [Group G] [Subsingleton G], ℭ G) ∧
       (∀ {G H : Type u} [Group G] [Finite G] [Group H] [Finite H], (G ≃* H) → ℭ G → ℭ H) ∧
       (∀ (G : Type u) [Group G] [Finite G] (N : Subgroup G) [N.Normal], ℭ G → ℭ (G ⧸ N)) ∧
       (∀ (G : Type u) [Group G] [Finite G] (N₁ N₂ : Subgroup G) [N₁.Normal] [N₂.Normal],
         ℭ (G ⧸ N₁) → ℭ (G ⧸ N₂) → ℭ (G ⧸ (N₁ ⊓ N₂ : Subgroup G))) := Iff.rfl
+
 /-- Every finite formation contains all subsingleton groups. -/
 theorem IsFiniteFormation.of_subsingleton (hℭ : IsFiniteFormation ℭ) (G : Type u) [Group G]
     [Subsingleton G] : ℭ G := hℭ.1 G
+
 /-- A finite formation is preserved under group isomorphisms out of finite groups. -/
 theorem IsFiniteFormation.of_mulEquiv (hℭ : IsFiniteFormation ℭ) {G H : Type u} [Group G]
     [Finite G] [Group H] (e : G ≃* H) (hG : ℭ G) : ℭ H := by
   have : Finite H := Finite.of_equiv G e.toEquiv; exact hℭ.2.1 e hG
+
 /-- Membership in a finite formation is invariant under `MulEquiv` on finite groups. -/
 theorem IsFiniteFormation.congr (hℭ : IsFiniteFormation ℭ) {G H : Type u} [Group G] [Finite G]
     [Group H] (e : G ≃* H) : ℭ G ↔ ℭ H := by
   have : Finite H := Finite.of_equiv G e.toEquiv; exact ⟨hℭ.of_mulEquiv e, hℭ.of_mulEquiv e.symm⟩
+
 /-- Every finite formation is closed under quotients of finite groups. -/
 theorem IsFiniteFormation.quotient (hℭ : IsFiniteFormation ℭ) (G : Type u) [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] (hG : ℭ G) : ℭ (G ⧸ N) := hℭ.2.2.1 G N hG
+
 /-- Every finite formation is closed under binary subdirect quotients of finite groups. -/
 theorem IsFiniteFormation.subdirect (hℭ : IsFiniteFormation ℭ) (G : Type u) [Group G] [Finite G]
     (N₁ N₂ : Subgroup G) [N₁.Normal] [N₂.Normal] (h₁ : ℭ (G ⧸ N₁)) (h₂ : ℭ (G ⧸ N₂)) :
     ℭ (G ⧸ (N₁ ⊓ N₂ : Subgroup G)) := hℭ.2.2.2 G N₁ N₂ h₁ h₂
+
 /-- Intersection of two finite formations is a finite formation. -/
 theorem IsFiniteFormation.inf (h₁ : IsFiniteFormation ℭ₁) (h₂ : IsFiniteFormation ℭ₂) :
     IsFiniteFormation (ℭ₁ ⊓ ℭ₂) :=
@@ -221,10 +252,12 @@ theorem IsFiniteFormation.inf (h₁ : IsFiniteFormation ℭ₁) (h₂ : IsFinite
     fun G _ _ N _ ⟨hG₁, hG₂⟩ ↦ ⟨h₁.quotient G N hG₁, h₂.quotient G N hG₂⟩,
     fun G _ _ N₁ N₂ _ _ ⟨h₁₁, h₁₂⟩ ⟨h₂₁, h₂₂⟩ ↦
       ⟨h₁.subdirect G N₁ N₂ h₁₁ h₂₁, h₂.subdirect G N₁ N₂ h₁₂ h₂₂⟩⟩
+
 /-- The universal group class $\top$ is a finite formation. -/
 theorem isFiniteFormation_top : IsFiniteFormation (⊤ : GroupClass.{u}) :=
   ⟨fun _ _ _ ↦ trivial, fun _ _ ↦ trivial, fun _ _ _ _ _ _ ↦ trivial,
     fun _ _ _ _ _ _ _ _ _ ↦ trivial⟩
+
 /-- Every formation (`IsFormation`) is in particular a finite formation (`IsFiniteFormation`). -/
 theorem isFiniteFormation_of_isFormation (h : IsFormation ℭ) : IsFiniteFormation ℭ := by
   obtain ⟨hG, hQ, hR⟩ := isFormation_iff.mp h
@@ -235,26 +268,34 @@ theorem isFiniteFormation_of_isFormation (h : IsFormation ℭ) : IsFiniteFormati
 /-- A group class $\mathfrak{C}$ is a *finite saturated formation* if it is a finite formation and
 saturated. -/
 def IsFiniteSaturatedFormation (ℭ : GroupClass.{u}) : Prop := IsFiniteFormation ℭ ∧ IsSaturated ℭ
+
 theorem isFiniteSaturatedFormation_def (ℭ : GroupClass.{u}) :
     IsFiniteSaturatedFormation ℭ = (IsFiniteFormation ℭ ∧ IsSaturated ℭ) := by rfl
+
 @[simp, grind =] theorem isFiniteSaturatedFormation_iff :
     IsFiniteSaturatedFormation ℭ ↔ IsFiniteFormation ℭ ∧ IsSaturated ℭ := Iff.rfl
+
 /-- Underlying finite formation proof of a finite saturated formation. -/
 theorem IsFiniteSaturatedFormation.isFiniteFormation (h : IsFiniteSaturatedFormation ℭ) :
     IsFiniteFormation ℭ := h.1
+
 /-- Underlying saturation proof of a finite saturated formation. -/
 theorem IsFiniteSaturatedFormation.isSaturated (h : IsFiniteSaturatedFormation ℭ) :
     IsSaturated ℭ := h.2
+
 /-- Intersection of two finite saturated formations is a finite saturated formation. -/
 theorem IsFiniteSaturatedFormation.inf (h₁ : IsFiniteSaturatedFormation ℭ₁)
     (h₂ : IsFiniteSaturatedFormation ℭ₂) : IsFiniteSaturatedFormation (ℭ₁ ⊓ ℭ₂) :=
   ⟨h₁.1.inf h₂.1, h₁.2.inf h₂.2⟩
+
 /-- The universal group class $\top$ is a finite saturated formation. -/
 theorem isFiniteSaturatedFormation_top : IsFiniteSaturatedFormation (⊤ : GroupClass.{u}) :=
   ⟨isFiniteFormation_top, isSaturated_top⟩
+
 /-- Every saturated formation is a finite saturated formation. -/
 theorem IsSaturatedFormation.isFiniteSaturatedFormation (h : IsSaturatedFormation ℭ) :
     IsFiniteSaturatedFormation ℭ := ⟨isFiniteFormation_of_isFormation h.1, h.2⟩
+
 /-- For a finite saturated formation $\mathfrak{C}$, finite group $G$, and normal subgroup
 $N \le \Phi(G)$, $G / N \in \mathfrak{C}$ implies $G \in \mathfrak{C}$. -/
 theorem IsFiniteSaturatedFormation.of_le_frattini (hF : IsFiniteSaturatedFormation ℭ)
@@ -262,6 +303,7 @@ theorem IsFiniteSaturatedFormation.of_le_frattini (hF : IsFiniteSaturatedFormati
     (hN : N ≤ frattini G) (hQ : ℭ (G ⧸ N)) : ℭ G :=
   hF.isSaturated.of_le_frattini (fun e ↦ hF.isFiniteFormation.of_mulEquiv e)
     hF.isFiniteFormation.quotient hN hQ
+
 /-- For a saturated formation $\mathfrak{C}$, finite group $G$, and normal subgroup
 $N \le \Phi(G)$, $G / N \in \mathfrak{C}$ implies $G \in \mathfrak{C}$. -/
 theorem IsSaturatedFormation.of_le_frattini (hF : IsSaturatedFormation ℭ)
@@ -287,36 +329,45 @@ theorem SaturatedFormation.isFormation (F : SaturatedFormation.{u}) : IsFormatio
 /-- Coercion from a bundled `SaturatedFormation` to its underlying `GroupClass`. -/
 instance instCoeOutSaturatedFormationGroupClass : CoeOut SaturatedFormation.{u} GroupClass.{u} :=
   ⟨fun F ↦ F.carrier⟩
+
 /-- Extensionality for bundled saturated formations via their underlying group classes. -/
 @[ext] theorem SaturatedFormation.ext {F₁ F₂ : SaturatedFormation.{u}}
     (h : (F₁ : GroupClass.{u}) = (F₂ : GroupClass.{u})) : F₁ = F₂ := by
   cases F₁; cases F₂; congr; exact Formation.ext h
+
 /-- Bundled saturated formations are partially ordered by inclusion of underlying group classes. -/
 instance instPartialOrderSaturatedFormation : PartialOrder SaturatedFormation.{u} where
   le F₁ F₂ := F₁.carrier ≤ F₂.carrier
   le_refl _ := le_rfl; le_trans _ _ _ h₁ h₂ := h₁.trans h₂
   le_antisymm _ _ h₁ h₂ := SaturatedFormation.ext (le_antisymm h₁ h₂)
+
 /-- Bundled saturated formations form a meet-semilattice under intersection. -/
 instance instSemilatticeInfSaturatedFormation : SemilatticeInf SaturatedFormation.{u} where
   inf F₁ F₂ := ⟨F₁.toFormation ⊓ F₂.toFormation, F₁.isSaturated.inf F₂.isSaturated⟩
   inf_le_left _ _ := inf_le_left (α := GroupClass.{u})
   inf_le_right _ _ := inf_le_right (α := GroupClass.{u})
   le_inf _ _ _ h₁ h₂ := le_inf (α := GroupClass.{u}) h₁ h₂
+
 /-- The universal saturated formation $\top$ is the top element of `SaturatedFormation`. -/
 instance instOrderTopSaturatedFormation : OrderTop SaturatedFormation.{u} where
   top := ⟨⊤, isSaturated_top⟩; le_top _ _ _ _ := trivial
+
 /-- Pointwise order characterization for bundled saturated formations. -/
 theorem SaturatedFormation.le_iff {F₁ F₂ : SaturatedFormation.{u}} :
     F₁ ≤ F₂ ↔ (F₁ : GroupClass.{u}) ≤ (F₂ : GroupClass.{u}) := Iff.rfl
+
 @[simp] theorem SaturatedFormation.coe_inf (F₁ F₂ : SaturatedFormation.{u}) :
     ((F₁ ⊓ F₂ : SaturatedFormation.{u}) : GroupClass.{u}) =
       (F₁ : GroupClass.{u}) ⊓ (F₂ : GroupClass.{u}) := rfl
+
 @[simp] theorem SaturatedFormation.coe_top :
     ((⊤ : SaturatedFormation.{u}) : GroupClass.{u}) = (⊤ : GroupClass.{u}) := rfl
+
 /-- The underlying group class of a bundled `SaturatedFormation` satisfies
 `IsSaturatedFormation`. -/
 theorem SaturatedFormation.isSaturatedFormation (F : SaturatedFormation.{u}) :
     IsSaturatedFormation (F : GroupClass.{u}) := ⟨F.isFormation, F.isSaturated⟩
+
 /-- Every bundled `SaturatedFormation` satisfies `IsFiniteSaturatedFormation` on its underlying
 group class. -/
 theorem SaturatedFormation.toFiniteSaturatedFormation (F : SaturatedFormation.{u}) :
@@ -334,22 +385,28 @@ theorem isSolvable_of_isSolvable_quotient_frattini {G : Type*} [Group G] [Finite
     (h : Group.IsSolvable (G ⧸ frattini G)) : Group.IsSolvable G := by
   have : Group.IsNilpotent (frattini G) := frattini_nilpotent
   exact @Group.isSolvable_of_subgroup_quotient _ _ (frattini G) _ inferInstance h
+
 /-- A finite group $G$ is solvable if and only if $G / \Phi(G)$ is solvable. -/
 theorem isSolvable_quotient_frattini_iff {G : Type*} [Group G] [Finite G] :
     Group.IsSolvable (G ⧸ frattini G) ↔ Group.IsSolvable G :=
   ⟨isSolvable_of_isSolvable_quotient_frattini, fun _ ↦ inferInstance⟩
+
 /-- The class $\mathfrak{S}$ of solvable groups is saturated. -/
 theorem isSaturated_solvableClass : IsSaturated solvableClass.{u} :=
   fun G _ _ hQ ↦ (solvableClass_apply G).mpr
     (isSolvable_of_isSolvable_quotient_frattini ((solvableClass_apply _).mp hQ))
+
 /-- The class $\mathfrak{S}$ of solvable groups is a saturated formation. -/
 theorem isSaturatedFormation_solvableClass : IsSaturatedFormation solvableClass.{u} :=
   ⟨isFormation_solvableClass, isSaturated_solvableClass⟩
+
 /-- The bundled saturated formation $\mathfrak{S}$ of solvable groups in universe `u`. -/
 @[expose] def solvableSaturatedFormation : SaturatedFormation.{u} :=
   ⟨solvableFormation, isSaturated_solvableClass⟩
+
 @[simp] theorem coe_solvableSaturatedFormation :
     (solvableSaturatedFormation.{u} : GroupClass.{u}) = solvableClass.{u} := rfl
+
 @[simp] theorem solvableSaturatedFormation_toFormation :
     solvableSaturatedFormation.{u}.toFormation = solvableFormation.{u} := rfl
 
@@ -474,11 +531,13 @@ private lemma pow_pred_mem_fittingSubgroup_of_not_dvd_orderOf
     have hfix : (φ.toAdd (Additive.ofMul (⟨f, hf⟩ : F_H))).toMul = ⟨f, hf⟩ := by rw [hφ_one]; rfl
     exact eq_comm.mp (mul_inv_eq_iff_eq_mul.mp (congrArg Subtype.val hfix))
   exact Subgroup.centralizer_fittingSubgroup_le_of_isSolvable hcent
+
 private def vecMulEquiv (d p : ℕ) :
     (Fin d → Multiplicative (ZMod p)) ≃* Multiplicative (Fin d → ZMod p) where
   toFun f := Multiplicative.ofAdd fun i ↦ (f i).toAdd
   invFun v i := Multiplicative.ofAdd (v.toAdd i)
   left_inv _ := rfl; right_inv _ := rfl; map_mul' _ _ := rfl
+
 private lemma list_prod_injective_end {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V] :
     ∀ (l : List (Module.End K V)), (∀ e ∈ l, Function.Injective e) → Function.Injective l.prod
   | [], _ => Function.injective_id
@@ -796,26 +855,33 @@ theorem isSupersolvable_of_isSupersolvable_quotient_frattini {G : Type*} [Group 
     have : IsCyclic ↥(QuotientGroup.mk' N).ker :=
       (MulEquiv.subgroupCongr (QuotientGroup.ker_mk' N)).isCyclic.mpr hCycN
     exact Group.IsSupersolvable.of_isCyclic_ker (f := QuotientGroup.mk' N)
+
 /-- **Huppert's Frattini equivalence**: a finite group $G$ is supersolvable if and only if its
 Frattini quotient $G / \Phi(G)$ is supersolvable. -/
 theorem isSupersolvable_quotient_frattini_iff {G : Type*} [Group G] [Finite G] :
     Group.IsSupersolvable (G ⧸ frattini G) ↔ Group.IsSupersolvable G :=
   ⟨isSupersolvable_of_isSupersolvable_quotient_frattini, fun _ ↦ inferInstance⟩
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is saturated. -/
 theorem isSaturated_supersolvableClass : IsSaturated supersolvableClass.{u} :=
   fun G _ _ hQ ↦ (supersolvableClass_apply G).mpr
     (isSupersolvable_of_isSupersolvable_quotient_frattini
       ((supersolvableClass_apply _).mp hQ))
+
 /-- The class $\mathfrak{U}$ of supersolvable groups is a saturated formation. -/
 theorem isSaturatedFormation_supersolvableClass : IsSaturatedFormation supersolvableClass.{u} :=
   ⟨isFormation_supersolvableClass, isSaturated_supersolvableClass⟩
+
 /-- The bundled saturated formation $\mathfrak{U}$ of supersolvable groups in universe `u`. -/
 @[expose] def supersolvableSaturatedFormation : SaturatedFormation.{u} :=
   ⟨supersolvableFormation, isSaturated_supersolvableClass⟩
+
 @[simp] theorem coe_supersolvableSaturatedFormation :
     (supersolvableSaturatedFormation.{u} : GroupClass.{u}) = supersolvableClass.{u} := rfl
+
 @[simp] theorem supersolvableSaturatedFormation_toFormation :
     supersolvableSaturatedFormation.{u}.toFormation = supersolvableFormation.{u} := rfl
+
 /-- Inclusion of bundled saturated formations $\mathfrak{U} \le \mathfrak{S}$. -/
 theorem supersolvableSaturatedFormation_le_solvableSaturatedFormation :
     supersolvableSaturatedFormation.{u} ≤ solvableSaturatedFormation.{u} :=
@@ -913,6 +979,7 @@ theorem IsFiniteSaturatedFormation.mem_of_normal_prime_card_of_supersolvable_le
   exact hF.isFiniteFormation.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hND_bot).trans QuotientGroup.quotientBot)
     (hF.isFiniteFormation.subdirect G N D hQ (hSup (G ⧸ D) inferInstance))
+
 /-- Specialization of `mem_of_normal_prime_card_of_supersolvable_le` to `IsSaturatedFormation`. -/
 theorem IsSaturatedFormation.mem_of_normal_prime_card_of_supersolvable_le
     {ℭ : GroupClass.{u}} (hF : IsSaturatedFormation ℭ)
@@ -920,6 +987,7 @@ theorem IsSaturatedFormation.mem_of_normal_prime_card_of_supersolvable_le
     {G : Type u} [Group G] [Finite G] {N : Subgroup G} [N.Normal] {p : ℕ}
     (hp : p.Prime) (hcard : Nat.card N = p) (hQ : ℭ (G ⧸ N)) : ℭ G :=
   hF.isFiniteSaturatedFormation.mem_of_normal_prime_card_of_supersolvable_le hSup hp hcard hQ
+
 /-- Specialization of `mem_of_normal_prime_card_of_supersolvable_le` to a bundled
 `SaturatedFormation` containing `supersolvableSaturatedFormation`. -/
 theorem SaturatedFormation.mem_of_normal_prime_card_of_supersolvable_le

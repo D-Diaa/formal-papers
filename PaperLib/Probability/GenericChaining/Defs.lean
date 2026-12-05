@@ -76,42 +76,52 @@ structure IsPseudoQuasiMetric (d : X → X → ℝ) (K : ℝ) : Prop where
         (∀ x y, d x y = d y x) ∧ (∀ x y z, d x z ≤ K * (d x y + d y z)) :=
   ⟨fun h ↦ ⟨h.one_le, h.nonneg, h.self, h.symm, h.triangle⟩,
     fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
+
 /-- Monotonicity of `IsPseudoQuasiMetric` in the constant (`K ≤ K'`). -/
 theorem IsPseudoQuasiMetric.mono_const (h : IsPseudoQuasiMetric d K) {K' : ℝ} (hK : K ≤ K') :
     IsPseudoQuasiMetric d K' :=
   ⟨h.one_le.trans hK, h.nonneg, h.self, h.symm, fun x y z ↦ (h.triangle x y z).trans
     (mul_le_mul_of_nonneg_right hK (add_nonneg (h.nonneg x y) (h.nonneg y z)))⟩
+
 theorem IsPseudoQuasiMetric.pos_const (h : IsPseudoQuasiMetric d K) : 0 < K :=
   lt_of_lt_of_le zero_lt_one h.one_le
+
 theorem IsPseudoQuasiMetric.nonneg_const (h : IsPseudoQuasiMetric d K) : 0 ≤ K := h.pos_const.le
+
 /-- Every point-separating `MeasureTheory.QuasiMetric.IsQuasiMetric` is a pseudo-quasimetric. -/
 theorem _root_.MeasureTheory.QuasiMetric.IsQuasiMetric.toPseudoQuasiMetric
     (h : MeasureTheory.QuasiMetric.IsQuasiMetric d K) : IsPseudoQuasiMetric d K :=
   ⟨h.one_le, h.nonneg, h.self, h.symm, h.triangle⟩
+
 /-- The identically zero distance is a pseudo-`1`-quasimetric. -/
 theorem isPseudoQuasiMetric_zero : IsPseudoQuasiMetric (fun _ _ : X ↦ (0 : ℝ)) 1 :=
   ⟨le_rfl, fun _ _ ↦ le_rfl, fun _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ _ ↦ by norm_num⟩
+
 /-- Every pseudometric space distance `dist` is a pseudo-`1`-quasimetric. -/
 theorem isPseudoQuasiMetric_dist [PseudoMetricSpace X] :
     IsPseudoQuasiMetric (dist : X → X → ℝ) 1 :=
   ⟨le_rfl, fun _ _ ↦ dist_nonneg, dist_self, dist_comm,
     fun x y z ↦ by rw [one_mul]; exact dist_triangle x y z⟩
+
 /-- Every real seminorm `p` induces a pseudo-`1`-quasimetric `fun x y ↦ p (x - y)`. -/
 theorem isPseudoQuasiMetric_seminorm {E : Type*} [AddCommGroup E] [Module ℝ E]
     (p : Seminorm ℝ E) : IsPseudoQuasiMetric (fun x y : E ↦ p (x - y)) 1 :=
   ⟨le_rfl, fun _ _ ↦ apply_nonneg p _, fun _ ↦ by simp, fun _ _ ↦ by rw [← map_neg_eq_map, neg_sub],
     fun x y z ↦ by rw [one_mul, show x - z = (x - y) + (y - z) by abel]; exact map_add_le_add p _ _⟩
+
 /-- Pullback of a pseudo-`K`-quasimetric along `f : Y → X`. -/
 theorem isPseudoQuasiMetric_comp (h : IsPseudoQuasiMetric d K) (f : Y → X) :
     IsPseudoQuasiMetric (fun x y ↦ d (f x) (f y)) K :=
   ⟨h.one_le, fun x y ↦ h.nonneg (f x) (f y), fun x ↦ h.self (f x),
     fun x y ↦ h.symm (f x) (f y), fun x y z ↦ h.triangle (f x) (f y) (f z)⟩
+
 /-- Nonnegative scalar multiples preserve pseudo-`K`-quasimetrics. -/
 theorem isPseudoQuasiMetric_const_mul (h : IsPseudoQuasiMetric d K) {c : ℝ} (hc : 0 ≤ c) :
     IsPseudoQuasiMetric (fun x y ↦ c * d x y) K :=
   ⟨h.one_le, fun x y ↦ mul_nonneg hc (h.nonneg x y), fun x ↦ by rw [h.self, mul_zero],
     fun x y ↦ by rw [h.symm], fun x y z ↦
       (mul_le_mul_of_nonneg_left (h.triangle x y z) hc).trans_eq (by ring)⟩
+
 /-- Pointwise maximum of two pseudo-quasimetrics has constant `max K₁ K₂`. -/
 theorem isPseudoQuasiMetric_max (h₁ : IsPseudoQuasiMetric d₁ K₁)
     (h₂ : IsPseudoQuasiMetric d₂ K₂) :
@@ -123,6 +133,7 @@ theorem isPseudoQuasiMetric_max (h₁ : IsPseudoQuasiMetric d₁ K₁)
           mul_le_mul_of_nonneg_left (add_le_add (le_max_left _ _) (le_max_left _ _)) hK)
         (((h₂.mono_const (le_max_right _ _)).triangle x y z).trans <|
           mul_le_mul_of_nonneg_left (add_le_add (le_max_right _ _) (le_max_right _ _)) hK)⟩
+
 /-- Pointwise sum of two pseudo-quasimetrics has constant `max K₁ K₂`. -/
 theorem isPseudoQuasiMetric_add (h₁ : IsPseudoQuasiMetric d₁ K₁)
     (h₂ : IsPseudoQuasiMetric d₂ K₂) :
@@ -131,6 +142,7 @@ theorem isPseudoQuasiMetric_add (h₁ : IsPseudoQuasiMetric d₁ K₁)
     fun x ↦ by simp [h₁.self, h₂.self], fun x y ↦ by rw [h₁.symm, h₂.symm], fun x y z ↦ by
       linarith [(h₁.mono_const (le_max_left K₁ K₂)).triangle x y z,
         (h₂.mono_const (le_max_right K₁ K₂)).triangle x y z]⟩
+
 /-- Finite nonempty supremum of pseudo-`K`-quasimetrics is a pseudo-`K`-quasimetric. -/
 theorem isPseudoQuasiMetric_finset_sup' {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
     {f : ι → X → X → ℝ} (hf : ∀ i ∈ s, IsPseudoQuasiMetric (f i) K) :
@@ -146,35 +158,50 @@ theorem isPseudoQuasiMetric_finset_sup' {ι : Type*} {s : Finset ι} (hs : s.Non
 
 /-- The closed quasi-ball `{y | d x y ≤ r}` centered at `x` of radius `r`. -/
 def quasiClosedBall (d : X → X → ℝ) (x : X) (r : ℝ) : Set X := {y | d x y ≤ r}
+
 lemma quasiClosedBall_def (d : X → X → ℝ) (x : X) (r : ℝ) :
     quasiClosedBall d x r = {y | d x y ≤ r} := rfl
+
 @[simp, grind =] theorem mem_quasiClosedBall {x y : X} {r : ℝ} :
     y ∈ quasiClosedBall d x r ↔ d x y ≤ r := Iff.rfl
+
 /-- The open quasi-ball `{y | d x y < r}` centered at `x` of radius `r`. -/
 def quasiOpenBall (d : X → X → ℝ) (x : X) (r : ℝ) : Set X := {y | d x y < r}
+
 lemma quasiOpenBall_def (d : X → X → ℝ) (x : X) (r : ℝ) :
     quasiOpenBall d x r = {y | d x y < r} := rfl
+
 @[simp, grind =] theorem mem_quasiOpenBall {x y : X} {r : ℝ} :
     y ∈ quasiOpenBall d x r ↔ d x y < r := Iff.rfl
+
 /-- `quasiOpenBall` coincides with `MeasureTheory.QuasiMetric.qball`. -/
 theorem quasiOpenBall_eq_qball (d : X → X → ℝ) (x : X) (r : ℝ) :
     quasiOpenBall d x r = MeasureTheory.QuasiMetric.qball d x r := rfl
+
 /-- The closed quasi-ball restricted to `T`, `{y ∈ T | d x y ≤ r}`. -/
 def quasiClosedBallOn (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) : Set X := {y ∈ T | d x y ≤ r}
+
 lemma quasiClosedBallOn_def (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) :
     quasiClosedBallOn d T x r = {y ∈ T | d x y ≤ r} := rfl
+
 @[simp, grind =] theorem mem_quasiClosedBallOn {T : Set X} {x y : X} {r : ℝ} :
     y ∈ quasiClosedBallOn d T x r ↔ y ∈ T ∧ d x y ≤ r := Iff.rfl
+
 /-- The open quasi-ball restricted to `T`, `{y ∈ T | d x y < r}`. -/
 def quasiOpenBallOn (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) : Set X := {y ∈ T | d x y < r}
+
 lemma quasiOpenBallOn_def (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) :
     quasiOpenBallOn d T x r = {y ∈ T | d x y < r} := rfl
+
 @[simp, grind =] theorem mem_quasiOpenBallOn {T : Set X} {x y : X} {r : ℝ} :
     y ∈ quasiOpenBallOn d T x r ↔ y ∈ T ∧ d x y < r := Iff.rfl
+
 theorem quasiClosedBallOn_subset (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) :
     quasiClosedBallOn d T x r ⊆ T := fun _ h ↦ h.1
+
 theorem quasiClosedBallOn_subset_quasiClosedBall (d : X → X → ℝ) (T : Set X) (x : X) (r : ℝ) :
     quasiClosedBallOn d T x r ⊆ quasiClosedBall d x r := fun _ h ↦ h.2
+
 /-- On a pseudometric space, `quasiClosedBall dist x r` coincides with `Metric.closedBall x r`. -/
 theorem quasiClosedBall_dist_eq [PseudoMetricSpace X] (x : X) (r : ℝ) :
     quasiClosedBall (dist : X → X → ℝ) x r = Metric.closedBall x r := by
@@ -183,35 +210,48 @@ theorem quasiClosedBall_dist_eq [PseudoMetricSpace X] (x : X) (r : ℝ) :
 /-- Extended nonnegative diameter `⨆ x ∈ A, ⨆ y ∈ A, ENNReal.ofReal (d x y)`. -/
 noncomputable def quasiEDiam (d : X → X → ℝ) (A : Set X) : ℝ≥0∞ :=
   ⨆ x ∈ A, ⨆ y ∈ A, ENNReal.ofReal (d x y)
+
 lemma quasiEDiam_def (d : X → X → ℝ) (A : Set X) :
     quasiEDiam d A = ⨆ x ∈ A, ⨆ y ∈ A, ENNReal.ofReal (d x y) := rfl
+
 /-- Real-valued diameter `(quasiEDiam d A).toReal` (`0` if `quasiEDiam d A = ⊤`). -/
 noncomputable def quasiDiam (d : X → X → ℝ) (A : Set X) : ℝ := (quasiEDiam d A).toReal
+
 lemma quasiDiam_def (d : X → X → ℝ) (A : Set X) : quasiDiam d A = (quasiEDiam d A).toReal := rfl
+
 theorem quasiEDiam_le_iff {A : Set X} {t : ℝ≥0∞} :
     quasiEDiam d A ≤ t ↔ ∀ x ∈ A, ∀ y ∈ A, ENNReal.ofReal (d x y) ≤ t := by
   simp only [quasiEDiam_def, iSup_le_iff]
+
 theorem ofReal_le_quasiEDiam {A : Set X} {x y : X} (hx : x ∈ A) (hy : y ∈ A) :
     ENNReal.ofReal (d x y) ≤ quasiEDiam d A := le_iSup₂_of_le x hx (le_iSup₂_of_le y hy le_rfl)
+
 theorem quasiEDiam_mono {A B : Set X} (h : A ⊆ B) : quasiEDiam d A ≤ quasiEDiam d B :=
   quasiEDiam_le_iff.mpr fun _ hx _ hy ↦ ofReal_le_quasiEDiam (h hx) (h hy)
+
 @[simp, grind =] theorem quasiEDiam_empty (d : X → X → ℝ) :
     quasiEDiam d (∅ : Set X) = 0 := by simp [quasiEDiam_def]
+
 @[simp, grind =] theorem quasiDiam_empty (d : X → X → ℝ) :
     quasiDiam d (∅ : Set X) = 0 := by simp [quasiDiam_def]
+
 theorem quasiEDiam_singleton {x : X} (hx : d x x ≤ 0) : quasiEDiam d {x} = 0 :=
   le_antisymm (quasiEDiam_le_iff.mpr fun _ h1 _ h2 ↦ by
     rw [mem_singleton_iff.mp h1, mem_singleton_iff.mp h2]; exact (ENNReal.ofReal_eq_zero.mpr hx).le)
     bot_le
+
 theorem IsPseudoQuasiMetric.quasiEDiam_singleton (h : IsPseudoQuasiMetric d K) (x : X) :
     quasiEDiam d {x} = 0 := ProbabilityTheory.quasiEDiam_singleton (h.self x).le
+
 theorem quasiEDiam_mono_dist {A : Set X} (h : ∀ x ∈ A, ∀ y ∈ A, d₁ x y ≤ d₂ x y) :
     quasiEDiam d₁ A ≤ quasiEDiam d₂ A :=
   quasiEDiam_le_iff.mpr fun x hx y hy ↦
     (ENNReal.ofReal_le_ofReal (h x hx y hy)).trans (ofReal_le_quasiEDiam hx hy)
+
 theorem quasiEDiam_const_mul (d : X → X → ℝ) (A : Set X) {c : ℝ} (hc : 0 ≤ c) :
     quasiEDiam (fun x y ↦ c * d x y) A = ENNReal.ofReal c * quasiEDiam d A := by
   simp only [quasiEDiam_def, ENNReal.ofReal_mul hc, ENNReal.mul_iSup]
+
 theorem quasiEDiam_image_le {d' : Y → Y → ℝ} {f : X → Y} {A : Set X} {L : ℝ} (hL : 0 ≤ L)
     (hlip : ∀ x ∈ A, ∀ y ∈ A, d' (f x) (f y) ≤ L * d x y) :
     quasiEDiam d' (f '' A) ≤ ENNReal.ofReal L * quasiEDiam d A :=
@@ -219,6 +259,7 @@ theorem quasiEDiam_image_le {d' : Y → Y → ℝ} {f : X → Y} {A : Set X} {L 
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     exact (ENNReal.ofReal_le_ofReal (hlip x hx y hy)).trans <|
       (ENNReal.ofReal_mul hL).trans_le (mul_le_mul_right (ofReal_le_quasiEDiam hx hy) _)
+
 theorem quasiEDiam_lt_top_of_finite {A : Set X} (hA : A.Finite) : quasiEDiam d A < ⊤ := by
   classical
   rcases hA.toFinset.eq_empty_or_nonempty with hE | hNE
@@ -228,21 +269,26 @@ theorem quasiEDiam_lt_top_of_finite {A : Set X} (hA : A.Finite) : quasiEDiam d A
       ENNReal.ofReal_le_ofReal <| Finset.le_sup' (f := fun p : X × X ↦ d p.1 p.2) (b := (x, y))
         (Finset.mem_product.mpr ⟨hA.mem_toFinset.mpr hx, hA.mem_toFinset.mpr hy⟩))
       ENNReal.ofReal_lt_top
+
 /-- On a pseudometric space, `quasiEDiam dist A` coincides with `Metric.ediam A`. -/
 theorem quasiEDiam_dist_eq [PseudoMetricSpace X] (A : Set X) :
     quasiEDiam (dist : X → X → ℝ) A = Metric.ediam A := by
   simp only [quasiEDiam_def, Metric.ediam, ← edist_dist]
+
 theorem quasiDiam_nonneg (d : X → X → ℝ) (A : Set X) : 0 ≤ quasiDiam d A := ENNReal.toReal_nonneg
+
 theorem quasiDiam_le_of_forall {A : Set X} {r : ℝ} (hr : 0 ≤ r)
     (h : ∀ x ∈ A, ∀ y ∈ A, d x y ≤ r) : quasiDiam d A ≤ r :=
   ENNReal.toReal_le_of_le_ofReal hr <|
     quasiEDiam_le_iff.mpr fun x hx y hy ↦ ENNReal.ofReal_le_ofReal (h x hx y hy)
+
 /-- Closed quasi-ball diameter bound: `quasiEDiam d (quasiClosedBall d x r) ≤ 2 * K * r`. -/
 theorem IsPseudoQuasiMetric.quasiEDiam_closedBall_le (h : IsPseudoQuasiMetric d K) (x : X)
     (r : ℝ) : quasiEDiam d (quasiClosedBall d x r) ≤ ENNReal.ofReal (2 * K * r) :=
   quasiEDiam_le_iff.mpr fun y hy z hz ↦ ENNReal.ofReal_le_ofReal <| by
     have h1 : d x y ≤ r := hy; have h2 : d x z ≤ r := hz
     have htri := h.triangle y x z; rw [h.symm y x] at htri; nlinarith [h.nonneg_const]
+
 /-- Restricted closed quasi-ball diameter bound. -/
 theorem IsPseudoQuasiMetric.quasiEDiam_closedBallOn_le (h : IsPseudoQuasiMetric d K) (T : Set X)
     (x : X) (r : ℝ) : quasiEDiam d (quasiClosedBallOn d T x r) ≤ ENNReal.ofReal (2 * K * r) :=
@@ -257,28 +303,37 @@ variable {X : Type*}
 
 /-- Talagrand's admissible cardinality sequence: `N_0 = 1` and `N_{h+1} = 2 ^ (2 ^ (h + 1))`. -/
 def admissibleCard : ℕ → ℕ | 0 => 1 | h + 1 => 2 ^ (2 ^ (h + 1))
+
 @[simp, grind =] theorem admissibleCard_zero : admissibleCard 0 = 1 := rfl
+
 @[simp, grind =] theorem admissibleCard_succ (h : ℕ) :
     admissibleCard (h + 1) = 2 ^ (2 ^ (h + 1)) := rfl
+
 theorem one_le_admissibleCard (h : ℕ) : 1 ≤ admissibleCard h := by
   cases h with | zero => exact le_rfl | succ _ => exact Nat.one_le_two_pow
+
 theorem admissibleCard_pos (h : ℕ) : 0 < admissibleCard h :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_admissibleCard h)
+
 theorem admissibleCard_mono : Monotone admissibleCard :=
   monotone_nat_of_le_succ fun h ↦ by
     cases h with
     | zero => decide
     | succ _ =>
       exact Nat.pow_le_pow_right (by norm_num) (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ _))
+
 theorem admissibleCard_le_two_pow_two_pow (h : ℕ) : admissibleCard h ≤ 2 ^ (2 ^ h) := by
   cases h with | zero => decide | succ _ => exact le_rfl
+
 theorem two_pow_two_pow_sub_one_le_admissibleCard (h : ℕ) :
     2 ^ (2 ^ h - 1) ≤ admissibleCard h := by
   cases h with
   | zero => decide
   | succ _ => exact Nat.pow_le_pow_right (by norm_num) (Nat.sub_le _ 1)
+
 theorem le_admissibleCard (h : ℕ) : h ≤ admissibleCard h := by
   cases h with | zero => decide | succ _ => exact (Nat.lt_two_pow_self.trans Nat.lt_two_pow_self).le
+
 theorem admissibleCard_mul_le (h : ℕ) :
     admissibleCard h * admissibleCard h ≤ admissibleCard (h + 1) := by
   cases h with
@@ -313,8 +368,10 @@ structure IsAdmissiblePartitionSeq (T : Set X) (A : ℕ → Finset (Set X)) : Pr
 /-- Canonical cell of `A h` containing `x`, defined without choice as
 `⋃₀ {S | S ∈ A h ∧ x ∈ S}` (equals `∅` when no cell of `A h` contains `x`). -/
 def cellOf (A : ℕ → Finset (Set X)) (h : ℕ) (x : X) : Set X := ⋃₀ {S : Set X | S ∈ A h ∧ x ∈ S}
+
 lemma cellOf_def (A : ℕ → Finset (Set X)) (h : ℕ) (x : X) :
     cellOf A h x = ⋃₀ {S : Set X | S ∈ A h ∧ x ∈ S} := rfl
+
 @[simp, grind =] theorem mem_cellOf {A : ℕ → Finset (Set X)} {h : ℕ} {x y : X} :
     y ∈ cellOf A h x ↔ ∃ S ∈ A h, x ∈ S ∧ y ∈ S := by
   simp only [cellOf_def, mem_sUnion, mem_ofPred_eq, and_assoc]
@@ -326,6 +383,7 @@ theorem existsUnique_mem (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) {x : X} (
   obtain ⟨S, hS, hxS⟩ := mem_iUnion₂.mp ((hA.biUnion_eq h).symm ▸ hx)
   exact ⟨S, ⟨hS, hxS⟩, fun S' ⟨hS', hxS'⟩ ↦ by_contra fun hne ↦
     Set.disjoint_left.mp (hA.pairwiseDisjoint h hS' hS hne) hxS' hxS⟩
+
 theorem cellOf_eq_of_mem (hA : IsAdmissiblePartitionSeq T A) {h : ℕ} {S : Set X}
     (hS : S ∈ A h) {x : X} (hx : x ∈ S) : cellOf A h x = S := by
   ext y; rw [mem_cellOf]
@@ -333,19 +391,24 @@ theorem cellOf_eq_of_mem (hA : IsAdmissiblePartitionSeq T A) {h : ℕ} {S : Set 
     by_cases heq : S' = S; · exact heq ▸ hyS'
     · exact (Set.disjoint_left.mp (hA.pairwiseDisjoint h hS' hS heq) hxS' hx).elim,
     fun hy ↦ ⟨S, hS, hx, hy⟩⟩
+
 theorem cellOf_mem (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) {x : X} (hx : x ∈ T) :
     cellOf A h x ∈ A h := by
   obtain ⟨S, ⟨hS, hxS⟩, _⟩ := hA.existsUnique_mem h hx; rwa [hA.cellOf_eq_of_mem hS hxS]
+
 theorem mem_cellOf_self (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) {x : X} (hx : x ∈ T) :
     x ∈ cellOf A h x := by
   obtain ⟨S, ⟨hS, hxS⟩, _⟩ := hA.existsUnique_mem h hx; rwa [hA.cellOf_eq_of_mem hS hxS]
+
 theorem cellOf_subset (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) (x : X) :
     cellOf A h x ⊆ T := fun _ hy ↦
   let ⟨S, hS, _, hyS⟩ := mem_cellOf.mp hy; hA.subset_self h S hS hyS
+
 theorem cellOf_eq_empty_of_notMem (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) {x : X}
     (hx : x ∉ T) : cellOf A h x = ∅ := by
   ext y; simp only [mem_cellOf, mem_empty_iff_false, iff_false]
   rintro ⟨S, hS, hxS, _⟩; exact hx (hA.subset_self h S hS hxS)
+
 theorem cellOf_zero (hA : IsAdmissiblePartitionSeq T A) {x : X} (hx : x ∈ T) :
     cellOf A 0 x = T := by
   have hS := hA.cellOf_mem 0 hx
@@ -353,10 +416,12 @@ theorem cellOf_zero (hA : IsAdmissiblePartitionSeq T A) {x : X} (hx : x ∈ T) :
     Finset.card_eq_one.mp (le_antisymm (hA.card_le 0) (Finset.card_pos.mpr ⟨_, hS⟩))
   have heq : cellOf A 0 x = S₀ := by rwa [hS₀, Finset.mem_singleton] at hS
   have hu := hA.biUnion_eq 0; rw [hS₀] at hu; simpa [heq] using hu
+
 theorem cellOf_succ_subset (hA : IsAdmissiblePartitionSeq T A) (h : ℕ) {x : X} (hx : x ∈ T) :
     cellOf A (h + 1) x ⊆ cellOf A h x := by
   obtain ⟨P, hP, hsub⟩ := hA.nested h (cellOf A (h + 1) x) (hA.cellOf_mem (h + 1) hx)
   rw [hA.cellOf_eq_of_mem hP (hsub (hA.mem_cellOf_self (h + 1) hx))]; exact hsub
+
 theorem cellOf_anti (hA : IsAdmissiblePartitionSeq T A) {x : X} (hx : x ∈ T) :
     Antitone (fun h ↦ cellOf A h x) := antitone_nat_of_succ_le fun h ↦ hA.cellOf_succ_subset h hx
 end IsAdmissiblePartitionSeq
@@ -367,10 +432,12 @@ theorem isAdmissiblePartitionSeq_const (T : Set X) :
   ⟨fun h ↦ by simpa using one_le_admissibleCard h, fun _ _ hS ↦ (Finset.mem_singleton.mp hS).le,
     fun _ ↦ by simp, fun _ ↦ by simp,
     fun _ _ hS ↦ ⟨T, Finset.mem_singleton_self T, (Finset.mem_singleton.mp hS).le⟩⟩
+
 /-- The empty partition sequence `h ↦ ∅` is admissible for `∅`. -/
 theorem isAdmissiblePartitionSeq_empty : IsAdmissiblePartitionSeq (∅ : Set X) (fun _ ↦ ∅) :=
   ⟨fun _ ↦ Nat.zero_le _, fun _ _ hS ↦ (Finset.notMem_empty _ hS).elim, fun _ ↦ by simp,
     fun _ ↦ by simp, fun _ _ hS ↦ (Finset.notMem_empty _ hS).elim⟩
+
 /-- Pullback of an admissible partition sequence of `T` along any map `g : Y → X` sending `S` into
 `T`. -/
 theorem IsAdmissiblePartitionSeq.exists_pullback {Y : Type*} {T : Set X} {S : Set Y}
@@ -398,12 +465,14 @@ theorem IsAdmissiblePartitionSeq.exists_pullback {Y : Type*} {T : Set X} {S : Se
     fun _ _ _ _ hz ↦ by
       obtain ⟨_, hV, hyV, hzV⟩ := mem_cellOf.mp hz
       obtain ⟨U, hU, rfl⟩ := Finset.mem_image.mp hV; exact mem_cellOf.mpr ⟨U, hU, hyV.2, hzV.2⟩⟩
+
 /-- Restricting an admissible partition sequence of `T` to any subset `S ⊆ T`. -/
 theorem IsAdmissiblePartitionSeq.exists_restrict {T S : Set X} {A : ℕ → Finset (Set X)}
     (hA : IsAdmissiblePartitionSeq T A) (hST : S ⊆ T) :
     ∃ B : ℕ → Finset (Set X), IsAdmissiblePartitionSeq S B ∧
       ∀ h, ∀ x ∈ S, cellOf B h x ⊆ cellOf A h x :=
   hA.exists_pullback (g := id) fun _ hx ↦ hST hx
+
 /-- Pulling back an admissible partition sequence of a nonempty set `T` along an arbitrary
 (possibly non-injective) map `f : X → Y` via a right-inverse section on `f '' T`. -/
 theorem IsAdmissiblePartitionSeq.exists_image_of_nonempty {Y : Type*} {T : Set X}
@@ -418,6 +487,7 @@ theorem IsAdmissiblePartitionSeq.exists_image_of_nonempty {Y : Type*} {T : Set X
     ∀ y : Y, ∃ x : X, y ∈ f '' T → x ∈ T ∧ f x = y)
   obtain ⟨B, hB, hcell⟩ := hA.exists_pullback (S := f '' T) (g := g) fun y hy ↦ (hg y hy).1
   exact ⟨B, g, hB, hg, hcell⟩
+
 /-- A finite set `T` with `|T| ≤ admissibleCard h₀` admits an admissible partition sequence that
 splits into singletons for all scales `h ≥ h₀`. -/
 theorem exists_isAdmissiblePartitionSeq_singleton_tail_of_le {T : Set X} (hT : T.Finite) {h₀ : ℕ}
@@ -459,6 +529,7 @@ theorem exists_isAdmissiblePartitionSeq_singleton_tail_of_le {T : Set X} (hT : T
   exact ⟨A, hA, fun h hh x hx ↦ hA.cellOf_eq_of_mem (by
     simp only [A, B, Nat.not_lt.mpr hh, ↓reduceIte, Finset.mem_image]
     exact ⟨x, hT.mem_toFinset.mpr hx, rfl⟩) (mem_singleton x)⟩
+
 /-- Every finite set `T` admits an admissible partition sequence splitting into singletons for
 all scales `h ≥ h₀`. -/
 theorem exists_isAdmissiblePartitionSeq_singleton_tail {T : Set X} (hT : T.Finite) :
@@ -476,6 +547,7 @@ variable {X Y : Type*} {d d₁ d₂ : X → X → ℝ}
 
 private lemma two_rpow_half_pos (h : ℕ) : (0 : ℝ) < (2 : ℝ) ^ ((h : ℝ) / 2) :=
   Real.rpow_pos_of_pos zero_lt_two _
+
 private lemma two_rpow_half_succ (h : ℕ) :
     (2 : ℝ) ^ (((h + 1 : ℕ) : ℝ) / 2) = Real.sqrt 2 * (2 : ℝ) ^ ((h : ℝ) / 2) := by
   rw [Nat.cast_add, Nat.cast_one, add_div, Real.rpow_add zero_lt_two,
@@ -485,32 +557,43 @@ private lemma two_rpow_half_succ (h : ℕ) :
 `∑' h : ℕ, ENNReal.ofReal ((2 : ℝ) ^ ((h : ℝ) / 2)) * quasiEDiam d (cellOf A h x)`. -/
 noncomputable def ennrealCellCost (d : X → X → ℝ) (A : ℕ → Finset (Set X)) (x : X) : ℝ≥0∞ :=
   ∑' h : ℕ, ENNReal.ofReal ((2 : ℝ) ^ ((h : ℝ) / 2)) * quasiEDiam d (cellOf A h x)
+
 lemma ennrealCellCost_def (d : X → X → ℝ) (A : ℕ → Finset (Set X)) (x : X) :
     ennrealCellCost d A x =
       ∑' h : ℕ, ENNReal.ofReal ((2 : ℝ) ^ ((h : ℝ) / 2)) * quasiEDiam d (cellOf A h x) := rfl
+
 /-- Extended-real-valued Talagrand generic chaining functional $\gamma_2(T, d)$. -/
 noncomputable def ennrealGamma2 (T : Set X) (d : X → X → ℝ) : ℝ≥0∞ :=
   ⨅ (A : ℕ → Finset (Set X)) (_ : IsAdmissiblePartitionSeq T A), ⨆ x ∈ T, ennrealCellCost d A x
+
 lemma ennrealGamma2_def (T : Set X) (d : X → X → ℝ) :
     ennrealGamma2 T d =
       ⨅ (A : ℕ → Finset (Set X)) (_ : IsAdmissiblePartitionSeq T A),
         ⨆ x ∈ T, ennrealCellCost d A x := rfl
+
 /-- Real-valued Talagrand generic chaining functional `(ennrealGamma2 T d).toReal`
 (`0` when `ennrealGamma2 T d = ⊤`). -/
 noncomputable def gamma2 (T : Set X) (d : X → X → ℝ) : ℝ := (ennrealGamma2 T d).toReal
+
 lemma gamma2_def (T : Set X) (d : X → X → ℝ) : gamma2 T d = (ennrealGamma2 T d).toReal := rfl
+
 theorem gamma2_nonneg (T : Set X) (d : X → X → ℝ) : 0 ≤ gamma2 T d := ENNReal.toReal_nonneg
+
 theorem ennrealGamma2_le_of_isAdmissiblePartitionSeq {T : Set X} {A : ℕ → Finset (Set X)}
     (hA : IsAdmissiblePartitionSeq T A) :
     ennrealGamma2 T d ≤ ⨆ x ∈ T, ennrealCellCost d A x := iInf₂_le A hA
+
 theorem ennrealGamma2_le_of_forall {T : Set X} {A : ℕ → Finset (Set X)}
     (hA : IsAdmissiblePartitionSeq T A) {c : ℝ≥0∞}
     (hc : ∀ x ∈ T, ennrealCellCost d A x ≤ c) : ennrealGamma2 T d ≤ c :=
   (ennrealGamma2_le_of_isAdmissiblePartitionSeq hA).trans (iSup₂_le hc)
+
 @[simp, grind =] theorem ennrealGamma2_empty (d : X → X → ℝ) : ennrealGamma2 (∅ : Set X) d = 0 :=
   le_antisymm (ennrealGamma2_le_of_forall isAdmissiblePartitionSeq_empty fun _ hx ↦ hx.elim) bot_le
+
 @[simp, grind =] theorem gamma2_empty (d : X → X → ℝ) : gamma2 (∅ : Set X) d = 0 := by
   simp [gamma2_def]
+
 theorem ennrealGamma2_singleton {x : X} (hx : d x x ≤ 0) : ennrealGamma2 {x} d = 0 :=
   le_antisymm (ennrealGamma2_le_of_forall (isAdmissiblePartitionSeq_const {x}) fun y hy ↦ by
     rw [mem_singleton_iff.mp hy, ennrealCellCost_def]
@@ -518,10 +601,13 @@ theorem ennrealGamma2_singleton {x : X} (hx : d x x ≤ 0) : ennrealGamma2 {x} d
       (isAdmissiblePartitionSeq_const {x}).cellOf_eq_of_mem (Finset.mem_singleton_self _)
         (mem_singleton x)
     simp [hc, quasiEDiam_singleton hx]) bot_le
+
 theorem gamma2_singleton {x : X} (hx : d x x ≤ 0) : gamma2 {x} d = 0 := by
   simp [gamma2_def, ennrealGamma2_singleton hx]
+
 theorem IsPseudoQuasiMetric.ennrealGamma2_singleton {K : ℝ} (h : IsPseudoQuasiMetric d K)
     (x : X) : ennrealGamma2 {x} d = 0 := ProbabilityTheory.ennrealGamma2_singleton (h.self x).le
+
 theorem IsPseudoQuasiMetric.gamma2_singleton {K : ℝ} (h : IsPseudoQuasiMetric d K) (x : X) :
     gamma2 {x} d = 0 := ProbabilityTheory.gamma2_singleton (h.self x).le
 
@@ -535,9 +621,11 @@ theorem quasiEDiam_le_ennrealGamma2 (T : Set X) (d : X → X → ℝ) :
     · refine le_trans ?_ (le_iSup₂_of_le x₀ hx₀ le_rfl)
       simpa [ennrealCellCost_def, hA.cellOf_zero hx₀] using le_tsum (fun h : ℕ ↦
         ENNReal.ofReal ((2 : ℝ) ^ ((h : ℝ) / 2)) * quasiEDiam d (cellOf A h x₀)) 0
+
 /-- Real-valued diameter lower bound `quasiDiam d T ≤ gamma2 T d`, guarded by finiteness. -/
 theorem quasiDiam_le_gamma2 {T : Set X} (hfin : ennrealGamma2 T d ≠ ⊤) :
     quasiDiam d T ≤ gamma2 T d := ENNReal.toReal_mono hfin (quasiEDiam_le_ennrealGamma2 T d)
+
 /-- Subset monotonicity of `ennrealGamma2`. -/
 theorem ennrealGamma2_mono {S T : Set X} (hST : S ⊆ T) (d : X → X → ℝ) :
     ennrealGamma2 S d ≤ ennrealGamma2 T d :=
@@ -546,9 +634,11 @@ theorem ennrealGamma2_mono {S T : Set X} (hST : S ⊆ T) (d : X → X → ℝ) :
     (ennrealGamma2_le_of_isAdmissiblePartitionSeq hB).trans <| iSup₂_le fun x hx ↦
       (tsum_le_tsum fun h ↦ mul_le_mul_right (quasiEDiam_mono (hsub h x hx)) _).trans
         (le_iSup₂_of_le x (hST hx) le_rfl)
+
 /-- Subset monotonicity of `gamma2`, guarded by finiteness on the ambient set. -/
 theorem gamma2_mono {S T : Set X} (hST : S ⊆ T) (hfin : ennrealGamma2 T d ≠ ⊤) :
     gamma2 S d ≤ gamma2 T d := ENNReal.toReal_mono hfin (ennrealGamma2_mono hST d)
+
 /-- Pointwise distance monotonicity of `ennrealGamma2` on `T`. -/
 theorem ennrealGamma2_mono_dist {T : Set X} (h : ∀ x ∈ T, ∀ y ∈ T, d₁ x y ≤ d₂ x y) :
     ennrealGamma2 T d₁ ≤ ennrealGamma2 T d₂ :=
@@ -556,6 +646,7 @@ theorem ennrealGamma2_mono_dist {T : Set X} (h : ∀ x ∈ T, ∀ y ∈ T, d₁ 
     iSup₂_le fun x hx ↦ (tsum_le_tsum fun k ↦ mul_le_mul_right (quasiEDiam_mono_dist fun u hu v hv ↦
       h u (hA.cellOf_subset k x hu) v (hA.cellOf_subset k x hv)) _).trans
         (le_iSup₂_of_le x hx le_rfl)
+
 /-- Lipschitz contraction inequality for `ennrealGamma2` under an arbitrary map `f : X → Y`. -/
 theorem ennrealGamma2_le_of_lipschitz {d' : Y → Y → ℝ} {T : Set X} {f : X → Y} {L : ℝ}
     (hL : 0 ≤ L) (hlip : ∀ x ∈ T, ∀ y ∈ T, d' (f x) (f y) ≤ L * d x y) :
@@ -587,6 +678,7 @@ theorem ennrealGamma2_le_of_lipschitz {d' : Y → Y → ℝ} {T : Set X} {f : X 
           (ENNReal.ofReal_mul hL).trans_le (mul_le_mul_right
             (ofReal_le_quasiEDiam (hcell h y hy u hu) (hcell h y hy v hv)) _)
     · simp only [hA, iInf_false, ENNReal.mul_top (ENNReal.ofReal_pos.mpr hLpos).ne']; exact le_top
+
 /-- Positive homogeneity of `ennrealGamma2` under nonnegative scalar multiplication `c * d`. -/
 theorem ennrealGamma2_const_mul (T : Set X) (d : X → X → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     ennrealGamma2 T (fun x y ↦ c * d x y) = ENNReal.ofReal c * ennrealGamma2 T d := by
@@ -599,11 +691,13 @@ theorem ennrealGamma2_const_mul (T : Set X) (d : X → X → ℝ) {c : ℝ} (hc 
   exact (mul_le_mul_right hge _).trans_eq <| by
     rw [← mul_assoc, ← ENNReal.ofReal_mul hc, mul_inv_cancel₀ hcpos.ne', ENNReal.ofReal_one,
       one_mul]
+
 /-- Positive homogeneity of `gamma2` under nonnegative scalar multiplication `c * d`. -/
 theorem gamma2_const_mul (T : Set X) (d : X → X → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     gamma2 T (fun x y ↦ c * d x y) = c * gamma2 T d := by
   rw [gamma2_def, gamma2_def, ennrealGamma2_const_mul T d hc, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal hc]
+
 /-- Real-valued Lipschitz contraction inequality for `gamma2`, guarded by finiteness. -/
 theorem gamma2_le_of_lipschitz {d' : Y → Y → ℝ} {T : Set X} {f : X → Y} {L : ℝ}
     (hL : 0 ≤ L) (hlip : ∀ x ∈ T, ∀ y ∈ T, d' (f x) (f y) ≤ L * d x y)
@@ -611,6 +705,7 @@ theorem gamma2_le_of_lipschitz {d' : Y → Y → ℝ} {T : Set X} {f : X → Y} 
   have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
     (ennrealGamma2_le_of_lipschitz hL hlip)
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hL] at h
+
 /-- Every finite set `T` on which `d x x ≤ 0` has finite `ennrealGamma2 T d < ⊤`. -/
 theorem ennrealGamma2_lt_top_of_finite {T : Set X} (hT : T.Finite)
     (hdiag : ∀ x ∈ T, d x x ≤ 0) : ennrealGamma2 T d < ⊤ := by
@@ -625,6 +720,7 @@ theorem ennrealGamma2_lt_top_of_finite {T : Set X} (hT : T.Finite)
   · exact fun h hh ↦ by
       rw [htail h (not_lt.mp (Finset.mem_range.not.mp hh)) x hx,
         quasiEDiam_singleton (hdiag x hx), mul_zero]
+
 /-- On a pseudo-`K`-quasimetric space, every finite set has finite `ennrealGamma2 T d < ⊤`. -/
 theorem IsPseudoQuasiMetric.ennrealGamma2_lt_top_of_finite {K : ℝ}
     (h : IsPseudoQuasiMetric d K) {T : Set X} (hT : T.Finite) : ennrealGamma2 T d < ⊤ :=
@@ -640,38 +736,49 @@ variable {X Y : Type*} {d : X → X → ℝ} {K : ℝ}
 with centers inside `T`. -/
 def HasQuasiCover (T : Set X) (d : X → X → ℝ) (n : ℕ) (r : ℝ) : Prop :=
   ∃ F : Finset X, F.card ≤ n ∧ (F : Set X) ⊆ T ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r
+
 lemma hasQuasiCover_def (T : Set X) (d : X → X → ℝ) (n : ℕ) (r : ℝ) :
     HasQuasiCover T d n r =
       (∃ F : Finset X, F.card ≤ n ∧ (F : Set X) ⊆ T ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r) := rfl
+
 @[simp, grind =] theorem hasQuasiCover_iff {T : Set X} {n : ℕ} {r : ℝ} :
     HasQuasiCover T d n r ↔
       ∃ F : Finset X, F.card ≤ n ∧ (F : Set X) ⊆ T ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r := Iff.rfl
+
 /-- External covering predicate: `T` admits a cover by at most `n` closed `d`-balls of radius `r`
 with centers in the ambient space `X`. -/
 def HasExternalQuasiCover (T : Set X) (d : X → X → ℝ) (n : ℕ) (r : ℝ) : Prop :=
   ∃ F : Finset X, F.card ≤ n ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r
+
 lemma hasExternalQuasiCover_def (T : Set X) (d : X → X → ℝ) (n : ℕ) (r : ℝ) :
     HasExternalQuasiCover T d n r =
       (∃ F : Finset X, F.card ≤ n ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r) := rfl
+
 @[simp, grind =] theorem hasExternalQuasiCover_iff {T : Set X} {n : ℕ} {r : ℝ} :
     HasExternalQuasiCover T d n r ↔
       ∃ F : Finset X, F.card ≤ n ∧ ∀ x ∈ T, ∃ y ∈ F, d x y ≤ r := Iff.rfl
+
 theorem HasQuasiCover.toExternal {T : Set X} {n : ℕ} {r : ℝ} (h : HasQuasiCover T d n r) :
     HasExternalQuasiCover T d n r := let ⟨F, hc, _, hcov⟩ := h; ⟨F, hc, hcov⟩
+
 theorem HasQuasiCover.mono_card {T : Set X} {m n : ℕ} {r : ℝ} (h : HasQuasiCover T d m r)
     (hmn : m ≤ n) : HasQuasiCover T d n r :=
   let ⟨F, hc, hs, hcov⟩ := h; ⟨F, hc.trans hmn, hs, hcov⟩
+
 theorem HasQuasiCover.mono_radius {T : Set X} {n : ℕ} {r₁ r₂ : ℝ} (h : HasQuasiCover T d n r₁)
     (hr : r₁ ≤ r₂) : HasQuasiCover T d n r₂ :=
   let ⟨F, hc, hs, hcov⟩ := h
   ⟨F, hc, hs, fun x hx ↦ let ⟨y, hy, hxy⟩ := hcov x hx; ⟨y, hy, hxy.trans hr⟩⟩
+
 theorem HasExternalQuasiCover.mono_card {T : Set X} {m n : ℕ} {r : ℝ}
     (h : HasExternalQuasiCover T d m r) (hmn : m ≤ n) : HasExternalQuasiCover T d n r :=
   let ⟨F, hc, hcov⟩ := h; ⟨F, hc.trans hmn, hcov⟩
+
 theorem HasExternalQuasiCover.mono_radius {T : Set X} {n : ℕ} {r₁ r₂ : ℝ}
     (h : HasExternalQuasiCover T d n r₁) (hr : r₁ ≤ r₂) : HasExternalQuasiCover T d n r₂ :=
   let ⟨F, hc, hcov⟩ := h
   ⟨F, hc, fun x hx ↦ let ⟨y, hy, hxy⟩ := hcov x hx; ⟨y, hy, hxy.trans hr⟩⟩
+
 /-- Converting an external cover of radius `r` into an internal cover of radius `2 * K * r` in a
 pseudo-`K`-quasimetric space. -/
 theorem HasExternalQuasiCover.toInternal (hd : IsPseudoQuasiMetric d K) {T : Set X} {n : ℕ}
@@ -696,26 +803,34 @@ theorem HasExternalQuasiCover.toInternal (hd : IsPseudoQuasiMetric d K) {T : Set
 /-- Extended internal `n`-th entropy number `e_n(T, d)`. -/
 noncomputable def ennrealEntropyNumber (T : Set X) (d : X → X → ℝ) (n : ℕ) : ℝ≥0∞ :=
   ⨅ (r : ℝ) (_ : 0 ≤ r) (_ : HasQuasiCover T d n r), ENNReal.ofReal r
+
 lemma ennrealEntropyNumber_def (T : Set X) (d : X → X → ℝ) (n : ℕ) :
     ennrealEntropyNumber T d n =
       ⨅ (r : ℝ) (_ : 0 ≤ r) (_ : HasQuasiCover T d n r), ENNReal.ofReal r := rfl
+
 /-- Real-valued internal `n`-th entropy number `(ennrealEntropyNumber T d n).toReal`
 (`0` when `ennrealEntropyNumber T d n = ⊤`). -/
 noncomputable def entropyNumber (T : Set X) (d : X → X → ℝ) (n : ℕ) : ℝ :=
   (ennrealEntropyNumber T d n).toReal
+
 lemma entropyNumber_def (T : Set X) (d : X → X → ℝ) (n : ℕ) :
     entropyNumber T d n = (ennrealEntropyNumber T d n).toReal := rfl
+
 theorem entropyNumber_nonneg (T : Set X) (d : X → X → ℝ) (n : ℕ) : 0 ≤ entropyNumber T d n :=
   ENNReal.toReal_nonneg
+
 @[simp, grind =] theorem ennrealEntropyNumber_empty (d : X → X → ℝ) (n : ℕ) :
     ennrealEntropyNumber (∅ : Set X) d n = 0 :=
   le_antisymm (iInf_le_of_le 0 <| iInf_le_of_le le_rfl <|
     iInf_le_of_le ⟨∅, Nat.zero_le _, by simp, fun _ hx ↦ hx.elim⟩ ENNReal.ofReal_zero.le) bot_le
+
 @[simp, grind =] theorem entropyNumber_empty (d : X → X → ℝ) (n : ℕ) :
     entropyNumber (∅ : Set X) d n = 0 := by simp [entropyNumber_def]
+
 theorem ennrealEntropyNumber_le_of_hasQuasiCover {T : Set X} {n : ℕ} {r : ℝ} (hr : 0 ≤ r)
     (h : HasQuasiCover T d n r) : ennrealEntropyNumber T d n ≤ ENNReal.ofReal r :=
   iInf_le_of_le r (iInf_le_of_le hr (iInf_le_of_le h le_rfl))
+
 theorem ennrealEntropyNumber_anti (T : Set X) (d : X → X → ℝ) :
     Antitone (ennrealEntropyNumber T d) := fun _ _ hmn ↦
   le_iInf fun _ ↦ le_iInf fun hr ↦ le_iInf fun hcov ↦
@@ -743,6 +858,7 @@ theorem ennrealEntropyNumber_one_le_quasiEDiam (T : Set X) (d : X → X → ℝ)
         ⟨{y₀}, le_rfl, by simpa using hy₀, fun x hx ↦ ⟨y₀, Finset.mem_singleton_self _,
           (ENNReal.ofReal_le_iff_le_toReal htop).mp (ofReal_le_quasiEDiam hx hy₀)⟩⟩).trans_eq
         (ENNReal.ofReal_toReal htop)
+
 /-- In a pseudo-`K`-quasimetric space, `quasiEDiam d T ≤ 2 * K * e_1(T, d)`. -/
 theorem IsPseudoQuasiMetric.quasiEDiam_le_two_mul_entropyNumber_one
     (hd : IsPseudoQuasiMetric d K) (T : Set X) :
@@ -756,12 +872,14 @@ theorem IsPseudoQuasiMetric.quasiEDiam_le_two_mul_entropyNumber_one
       refine (quasiEDiam_mono fun x hx ↦ ?_).trans (hd.quasiEDiam_closedBall_le c r)
       obtain ⟨y, hy, hxy⟩ := hF x hx; rw [hc₀, Finset.mem_singleton] at hy; subst hy
       rwa [mem_quasiClosedBall, hd.symm]
+
 /-- Extracting an actual internal cover at any radius strictly larger than `e_n(T, d)`. -/
 theorem hasQuasiCover_of_ennrealEntropyNumber_lt {T : Set X} {n : ℕ} {R : ℝ}
     (hlt : ennrealEntropyNumber T d n < ENNReal.ofReal R) : HasQuasiCover T d n R := by
   by_contra hncov
   exact not_lt_of_ge (le_iInf fun _ ↦ le_iInf fun _ ↦ le_iInf fun hcov ↦ ENNReal.ofReal_le_ofReal <|
     by_contra fun hgt ↦ hncov (hcov.mono_radius (le_of_not_ge hgt))) hlt
+
 /-- Subset comparison of internal entropy numbers in a pseudo-`K`-quasimetric space (factor `2 K`).
 -/
 theorem IsPseudoQuasiMetric.ennrealEntropyNumber_mono_subset (hd : IsPseudoQuasiMetric d K)
@@ -770,6 +888,7 @@ theorem IsPseudoQuasiMetric.ennrealEntropyNumber_mono_subset (hd : IsPseudoQuasi
   le_mul_ennrealEntropyNumber (by linarith [hd.one_le]) fun r hr ⟨F, hc, _, hF⟩ ↦
     ennrealEntropyNumber_le_of_hasQuasiCover (mul_nonneg (by linarith [hd.one_le]) hr)
       (HasExternalQuasiCover.toInternal hd ⟨F, hc, fun x hx ↦ hF x (hST hx)⟩)
+
 /-- Lipschitz bound for `ennrealEntropyNumber` (`0 < L` avoids the `0 * ⊤` degeneracy at `n = 0`).
 -/
 theorem ennrealEntropyNumber_image_le {d' : Y → Y → ℝ} {T : Set X} {f : X → Y} {L : ℝ}
@@ -784,6 +903,7 @@ theorem ennrealEntropyNumber_image_le {d' : Y → Y → ℝ} {T : Set X} {f : X 
         by rintro _ ⟨x, hx, rfl⟩; obtain ⟨y, hy, hxy⟩ := hF x hx
            exact ⟨f y, Finset.mem_image_of_mem f hy,
              (hlip x hx y (hsub hy)).trans (mul_le_mul_of_nonneg_left hxy hL.le)⟩⟩
+
 /-- Scaling law for `ennrealEntropyNumber` under strictly positive scalar multiples `c * d`. -/
 theorem ennrealEntropyNumber_const_mul (T : Set X) (d : X → X → ℝ) (n : ℕ) {c : ℝ}
     (hc : 0 < c) :
@@ -968,6 +1088,7 @@ theorem IsPseudoQuasiMetric.ennrealGamma2_le_quasiEDiam_add_dyadicEntropy
 
 private lemma two_mul_sqrt_two_le_three : 2 * Real.sqrt 2 ≤ 3 := by
   nlinarith [Real.sq_sqrt zero_le_two, Real.sqrt_nonneg 2]
+
 private lemma ennreal_le_add_mul {a d_val S : ℝ≥0∞} {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h1 : a ≤ ENNReal.ofReal x * S) (h2 : d_val ≤ a + ENNReal.ofReal y * S) :
     d_val ≤ ENNReal.ofReal (x + y) * S :=
@@ -1002,6 +1123,7 @@ theorem IsPseudoQuasiMetric.ennrealGamma2_le_dudley (hd : IsPseudoQuasiMetric d 
     ((hd.quasiEDiam_le_two_mul_entropyNumber_one T).trans (mul_le_mul_right h0_le _))
     ((hd.ennrealGamma2_le_quasiEDiam_add_dyadicEntropy T).trans
       (add_le_add_right (mul_le_mul_right hS_mono _) _))
+
 /-- Clean integer-constant **Dudley entropy bound** (`2 + 2√2 ≤ 5`):
 `ennrealGamma2 T d ≤ ENNReal.ofReal (5 * K) * ∑' h, 2^(h/2) * e_{N_h}(T, d)`. -/
 theorem IsPseudoQuasiMetric.ennrealGamma2_le_five_mul_dudley (hd : IsPseudoQuasiMetric d K)
@@ -1025,6 +1147,7 @@ private lemma gamma2_le_of_ennreal_tsum {T : Set X} {c : ℝ} (hc : 0 ≤ c) {N 
       ENNReal.ofReal_toReal (hfin k)]] at hbd
   rw [← ENNReal.ofReal_tsum_of_nonneg hnn hsum, ← ENNReal.ofReal_mul hc] at hbd
   exact ENNReal.toReal_le_of_le_ofReal (mul_nonneg hc (tsum_nonneg hnn)) hbd
+
 /-- Real-valued Dudley entropy bound with explicit finiteness and summability guards. -/
 theorem IsPseudoQuasiMetric.gamma2_le_five_mul_dudley (hd : IsPseudoQuasiMetric d K) (T : Set X)
     (hfin : ∀ h : ℕ, ennrealEntropyNumber T d (admissibleCard h) ≠ ⊤)
@@ -1089,6 +1212,7 @@ theorem ennrealGamma2_seminorm_le_dyadicEntropy (p : Seminorm ℝ E) {T : Set E}
   exact ennreal_le_add_mul (by norm_num) (by positivity)
     ((quasiEDiam_seminorm_le_four_mul_entropyNumber_two p h0 hsym).trans (mul_le_mul_right h0_le _))
     hbd
+
 /-- Clean integer-constant (`4 + 2√2 ≤ 7`) unaugmented dyadic Dudley bound for symmetric sets. -/
 theorem ennrealGamma2_seminorm_le_seven_mul_dyadicEntropy (p : Seminorm ℝ E) {T : Set E}
     (h0 : (0 : E) ∈ T) (hsym : ∀ x ∈ T, -x ∈ T) :
@@ -1097,6 +1221,7 @@ theorem ennrealGamma2_seminorm_le_seven_mul_dyadicEntropy (p : Seminorm ℝ E) {
         ennrealEntropyNumber T (fun x y ↦ p (x - y)) (2 ^ (2 ^ k)) :=
   (ennrealGamma2_seminorm_le_dyadicEntropy p h0 hsym).trans <|
     mul_le_mul_left (ENNReal.ofReal_le_ofReal (by linarith [two_mul_sqrt_two_le_three])) _
+
 /-- Specialization to centered closed balls `Metric.closedBall (0 : F) r` (`0 ≤ r`). -/
 theorem ennrealGamma2_closedBall_seminorm_le_seven_mul_dyadicEntropy
     {F : Type*} [SeminormedAddCommGroup F] [NormedSpace ℝ F] (p : Seminorm ℝ F) {r : ℝ}
@@ -1105,6 +1230,7 @@ theorem ennrealGamma2_closedBall_seminorm_le_seven_mul_dyadicEntropy
         ennrealEntropyNumber (Metric.closedBall (0 : F) r) (fun x y ↦ p (x - y)) (2 ^ (2 ^ k)) :=
   ennrealGamma2_seminorm_le_seven_mul_dyadicEntropy p (Metric.mem_closedBall_self hr) fun _ hx ↦ by
     simpa [Metric.mem_closedBall, dist_zero_right] using hx
+
 /-- Real-valued symmetric-set dyadic Dudley bound with explicit finiteness and summability guards.
 -/
 theorem gamma2_seminorm_le_seven_mul_dyadicEntropy (p : Seminorm ℝ E) {T : Set E}
@@ -1127,18 +1253,22 @@ theorem isPseudoQuasiMetric_sq_sub_two :
     IsPseudoQuasiMetric (fun x y : ℝ ↦ (x - y) ^ 2) 2 :=
   ⟨by norm_num, fun _ _ ↦ sq_nonneg _, fun _ ↦ by ring, fun _ _ ↦ by ring, fun x y z ↦ by
     nlinarith [sq_nonneg ((x - y) - (y - z))]⟩
+
 /-- Squared Euclidean distance on `ℝ` fails the `K = 1` triangle inequality (`4 > 2`). -/
 theorem not_isPseudoQuasiMetric_sq_sub_one :
     ¬ IsPseudoQuasiMetric (fun x y : ℝ ↦ (x - y) ^ 2) 1 := fun h ↦ by
   have := h.triangle 0 1 2; norm_num at this
+
 /-- The zero distance on `ℝ` is a pseudo-`1`-quasimetric that fails point-separation. -/
 theorem not_isQuasiMetric_zero_real :
     ¬ MeasureTheory.QuasiMetric.IsQuasiMetric (fun _ _ : ℝ ↦ (0 : ℝ)) 1 := fun h ↦ by
   have h01 : (0 : ℝ) = 1 := h.eq_zero_iff.mp rfl; norm_num at h01
+
 /-- Asymmetric function on `Fin 2` fails `IsPseudoQuasiMetric` for every `K : ℝ`. -/
 theorem not_isPseudoQuasiMetric_asymm_fin2 (K : ℝ) :
     ¬ IsPseudoQuasiMetric (fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then (1 : ℝ) else 0) K :=
   fun h ↦ by have := h.symm 0 1; norm_num at this
+
 /-- Exact calculation on `Fin 2` with the discrete `0`/`1` metric: `ennrealGamma2 Set.univ d = 1`.
 -/
 theorem ennrealGamma2_univ_fin2_discrete :
@@ -1157,10 +1287,12 @@ theorem ennrealGamma2_univ_fin2_discrete :
   · exact fun h hh ↦ by
       rw [htail h (Nat.one_le_iff_ne_zero.mpr hh) x (mem_univ x),
         quasiEDiam_singleton (by simp), mul_zero]
+
 /-- Exact real-valued calculation on `Fin 2` with the discrete `0`/`1` metric: `gamma2 = 1`. -/
 theorem gamma2_univ_fin2_discrete :
     gamma2 (Set.univ : Set (Fin 2)) (fun i j ↦ if i = j then (0 : ℝ) else 1) = 1 := by
   simp [gamma2_def, ennrealGamma2_univ_fin2_discrete]
+
 /-- Negative witness for `IsAdmissiblePartitionSeq`: a `2`-cell partition at scale `h = 0` violates
 `|A 0| ≤ admissibleCard 0 = 1`. -/
 theorem not_isAdmissiblePartitionSeq_fin2_const_singletons :

@@ -74,9 +74,11 @@ universe u₁ u₂ u₃ v
 `φ : Δ.Idx ≃ Δ'.Idx` preserving arity cardinalities `#(Δ.Arity i) = #(Δ'.Arity (φ i))`. -/
 @[expose] def Equiv (Δ : OpSignature.{u₁, v}) (Δ' : OpSignature.{u₂, v}) : Prop :=
   ∃ φ : Δ.Idx ≃ Δ'.Idx, ∀ i : Δ.Idx, #(Δ.Arity i) = #(Δ'.Arity (φ i))
+
 /-- Definitional unfolding of `OpSignature.Equiv`. -/
 theorem equiv_def (Δ : OpSignature.{u₁, v}) (Δ' : OpSignature.{u₂, v}) :
     Δ.Equiv Δ' = (∃ φ : Δ.Idx ≃ Δ'.Idx, ∀ i : Δ.Idx, #(Δ.Arity i) = #(Δ'.Arity (φ i))) := rfl
+
 /-- Biconditional characterization of `OpSignature.Equiv`. -/
 @[grind =] theorem equiv_iff {Δ : OpSignature.{u₁, v}} {Δ' : OpSignature.{u₂, v}} :
     Δ.Equiv Δ' ↔ ∃ φ : Δ.Idx ≃ Δ'.Idx, ∀ i : Δ.Idx, #(Δ.Arity i) = #(Δ'.Arity (φ i)) := Iff.rfl
@@ -84,11 +86,13 @@ theorem equiv_def (Δ : OpSignature.{u₁, v}) (Δ' : OpSignature.{u₂, v}) :
 /-- Reflexivity of signature equivalence `OpSignature.Equiv`. -/
 @[refl] theorem Equiv.refl (Δ : OpSignature.{u₁, v}) : Δ.Equiv Δ :=
   ⟨_root_.Equiv.refl Δ.Idx, fun _ ↦ rfl⟩
+
 /-- Symmetry of signature equivalence `OpSignature.Equiv`. -/
 @[symm] theorem Equiv.symm {Δ : OpSignature.{u₁, v}} {Δ' : OpSignature.{u₂, v}} (h : Δ.Equiv Δ') :
     Δ'.Equiv Δ :=
   let ⟨φ, hφ⟩ := h
   ⟨φ.symm, fun j ↦ by simpa only [φ.apply_symm_apply] using (hφ (φ.symm j)).symm⟩
+
 /-- Transitivity of signature equivalence `OpSignature.Equiv`. -/
 @[trans] theorem Equiv.trans {Δ₁ : OpSignature.{u₁, v}} {Δ₂ : OpSignature.{u₂, v}}
     {Δ₃ : OpSignature.{u₃, v}} (h₁₂ : Δ₁.Equiv Δ₂) (h₂₃ : Δ₂.Equiv Δ₃) : Δ₁.Equiv Δ₃ :=
@@ -98,6 +102,7 @@ theorem equiv_def (Δ : OpSignature.{u₁, v}) (Δ' : OpSignature.{u₂, v}) :
 /-- `Setoid` structure on `OpSignature.{u₁, v}` given by `OpSignature.Equiv`. -/
 instance instSetoid : Setoid OpSignature.{u₁, v} :=
   ⟨Equiv, ⟨Equiv.refl, Equiv.symm, Equiv.trans⟩⟩
+
 @[simp, grind =] theorem setoid_rel {Δ Δ' : OpSignature.{u₁, v}} : (Δ ≈ Δ') ↔ Δ.Equiv Δ' := Iff.rfl
 
 end Equivalence
@@ -107,22 +112,31 @@ universe u u₁ u₂ v
 
 /-- Empty operational signature with no operation symbols (`Idx = PEmpty`). -/
 @[expose] def empty : OpSignature.{u, v} := ⟨PEmpty.{u + 1}, PEmpty.elim⟩
+
 /-- Definitional unfolding of `OpSignature.empty`. -/
 theorem empty_def : empty.{u, v} = ⟨PEmpty.{u + 1}, PEmpty.elim⟩ := rfl
+
 /-- Pointed operational signature with one nullary constant (`Idx = PUnit`, `Arity _ = PEmpty`). -/
 @[expose] def pointed : OpSignature.{u, v} := ⟨PUnit.{u + 1}, fun _ ↦ PEmpty.{v + 1}⟩
+
 /-- Definitional unfolding of `OpSignature.pointed`. -/
 theorem pointed_def : pointed.{u, v} = ⟨PUnit.{u + 1}, fun _ ↦ PEmpty.{v + 1}⟩ := rfl
+
 /-- Unary operational signature with a single unary operation (`Idx = PUnit`, `Arity _ = PUnit`). -/
 @[expose] def unary : OpSignature.{u, v} := ⟨PUnit.{u + 1}, fun _ ↦ PUnit.{v + 1}⟩
+
 /-- Definitional unfolding of `OpSignature.unary`. -/
 theorem unary_def : unary.{u, v} = ⟨PUnit.{u + 1}, fun _ ↦ PUnit.{v + 1}⟩ := rfl
+
 /-- Binary magma operational signature (`Idx = PUnit`, `Arity _ = Bool`). -/
 @[expose] def magma : OpSignature.{u, 0} := ⟨PUnit.{u + 1}, fun _ ↦ Bool⟩
+
 /-- Definitional unfolding of `OpSignature.magma`. -/
 theorem magma_def : magma.{u} = ⟨PUnit.{u + 1}, fun _ ↦ Bool⟩ := rfl
+
 /-- Countably infinitary operational signature (`Idx = PUnit`, `Arity _ = ULift ℕ`). -/
 @[expose] def countableInfinitary : OpSignature.{u, v} := ⟨PUnit.{u + 1}, fun _ ↦ ULift.{v} ℕ⟩
+
 /-- Definitional unfolding of `OpSignature.countableInfinitary`. -/
 theorem countableInfinitary_def :
     countableInfinitary.{u, v} = ⟨PUnit.{u + 1}, fun _ ↦ ULift.{v} ℕ⟩ := rfl
@@ -176,11 +190,13 @@ theorem InfinitaryAlgebra.ext_of_op_eq {Δ : OpSignature.{u, v}} {A : Type w}
 def InfinitaryAlgebra.comapEquiv (Δ : OpSignature.{u, v}) {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ B] (e : A ≃ B) : InfinitaryAlgebra Δ A where
   op i α := e.symm (InfinitaryAlgebra.op i (e ∘ α))
+
 /-- Definitional unfolding of `InfinitaryAlgebra.comapEquiv`. -/
 theorem InfinitaryAlgebra.comapEquiv_def (Δ : OpSignature.{u, v}) {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ B] (e : A ≃ B) :
     InfinitaryAlgebra.comapEquiv Δ e =
       { op := fun i α ↦ e.symm (InfinitaryAlgebra.op i (e ∘ α)) } := rfl
+
 /-- Operation evaluation in `InfinitaryAlgebra.comapEquiv Δ e`. -/
 theorem InfinitaryAlgebra.comapEquiv_op (Δ : OpSignature.{u, v}) {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ B] (e : A ≃ B) (i : Δ.Idx) (α : Δ.Arity i → A) :
@@ -207,9 +223,12 @@ variable [InfinitaryAlgebra Δ C] [InfinitaryAlgebra Δ D]
 instance instFunLike : FunLike (AlgHom Δ A B) A B where
   coe := toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[simp, grind =] theorem coe_mk (f : A → B) (hf) : ⇑(AlgHom.mk (Δ := Δ) f hf) = f := rfl
+
 /-- Pointwise extensionality for `Δ`-algebra homomorphisms. -/
 @[ext] theorem ext {f g : AlgHom Δ A B} (h : ∀ x, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- Every `AlgHom` commutes with `InfinitaryAlgebra.op`. -/
 @[simp, grind =] theorem map_op (f : AlgHom Δ A B) (i : Δ.Idx) (α : Δ.Arity i → A) :
     f (InfinitaryAlgebra.op i α) = InfinitaryAlgebra.op i (f ∘ α) := f.map_op' i α
@@ -217,22 +236,30 @@ instance instFunLike : FunLike (AlgHom Δ A B) A B where
 variable (Δ A) in
 /-- Identity `Δ`-algebra homomorphism on `A`. -/
 @[expose] def id : AlgHom Δ A A := ⟨fun a ↦ a, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgHom.id`. -/
 theorem id_def : AlgHom.id Δ A = ⟨fun a ↦ a, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem id_apply (x : A) : AlgHom.id Δ A x = x := rfl
+
 /-- `AlgHom Δ A A` is inhabited by `AlgHom.id Δ A`. -/
 instance instInhabited : Inhabited (AlgHom Δ A A) := ⟨AlgHom.id Δ A⟩
 
 /-- Composition `g.comp f` of `Δ`-algebra homomorphisms `f : A → B` and `g : B → C`. -/
 @[expose] def comp (g : AlgHom Δ B C) (f : AlgHom Δ A B) : AlgHom Δ A C :=
   ⟨g ∘ f, fun i α ↦ by rw [Function.comp_apply, f.map_op, g.map_op]; rfl⟩
+
 /-- Definitional unfolding of `AlgHom.comp`. -/
 theorem comp_def (g : AlgHom Δ B C) (f : AlgHom Δ A B) :
     g.comp f = ⟨g ∘ f, fun i α ↦ by rw [Function.comp_apply, f.map_op, g.map_op]; rfl⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (g : AlgHom Δ B C) (f : AlgHom Δ A B) (x : A) :
     g.comp f x = g (f x) := rfl
+
 @[simp, grind =] theorem comp_id (f : AlgHom Δ A B) : f.comp (AlgHom.id Δ A) = f := rfl
+
 @[simp, grind =] theorem id_comp (f : AlgHom Δ A B) : (AlgHom.id Δ B).comp f = f := rfl
+
 @[simp] theorem comp_assoc (h : AlgHom Δ C D) (g : AlgHom Δ B C) (f : AlgHom Δ A B) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
 
@@ -263,27 +290,36 @@ instance instEquivLike : EquivLike (AlgEquiv Δ A B) A B where
   coe e := e.toFun; inv e := e.invFun
   left_inv e := e.left_inv; right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by cases e₁; cases e₂; congr; exact Equiv.ext (congrFun h₁)
+
 @[simp] theorem coe_toEquiv (e : AlgEquiv Δ A B) : ⇑e.toEquiv = ⇑e := rfl
+
 /-- Pointwise extensionality for `Δ`-algebra equivalences. -/
 @[ext] theorem ext {e₁ e₂ : AlgEquiv Δ A B} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Every `AlgEquiv` commutes with `InfinitaryAlgebra.op`. -/
 @[simp, grind =] theorem map_op (e : AlgEquiv Δ A B) (i : Δ.Idx) (α : Δ.Arity i → A) :
     e (InfinitaryAlgebra.op i α) = InfinitaryAlgebra.op i (e ∘ α) := e.map_op' i α
 
 /-- Underlying `AlgHom` of a `Δ`-algebra equivalence. -/
 @[expose] def toAlgHom (e : AlgEquiv Δ A B) : AlgHom Δ A B := ⟨e, e.map_op⟩
+
 /-- Definitional unfolding of `AlgEquiv.toAlgHom`. -/
 theorem toAlgHom_def (e : AlgEquiv Δ A B) : e.toAlgHom = ⟨e, e.map_op⟩ := rfl
+
 @[simp, grind =] theorem coe_toAlgHom (e : AlgEquiv Δ A B) : ⇑e.toAlgHom = ⇑e := rfl
 
 variable (Δ A) in
 /-- Identity `Δ`-algebra equivalence on `A`. -/
 @[expose, refl] def refl : AlgEquiv Δ A A := ⟨Equiv.refl A, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgEquiv.refl`. -/
 theorem refl_def : AlgEquiv.refl Δ A = ⟨Equiv.refl A, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (x : A) : AlgEquiv.refl Δ A x = x := rfl
+
 @[simp] theorem toAlgHom_refl : (AlgEquiv.refl Δ A).toAlgHom = AlgHom.id Δ A := rfl
+
 /-- `AlgEquiv Δ A A` is inhabited by `AlgEquiv.refl Δ A`. -/
 instance instInhabited : Inhabited (AlgEquiv Δ A A) := ⟨AlgEquiv.refl Δ A⟩
 
@@ -298,13 +334,18 @@ instance instInhabited : Inhabited (AlgEquiv Δ A A) := ⟨AlgEquiv.refl Δ A⟩
     rw [hlhs, e.map_op]
     exact congrArg (InfinitaryAlgebra.op i)
       (funext fun k ↦ (e.toEquiv.apply_symm_apply (β k)).symm)
+
 @[simp, grind =] theorem symm_symm (e : AlgEquiv Δ A B) : e.symm.symm = e := rfl
+
 @[simp, grind =] theorem apply_symm_apply (e : AlgEquiv Δ A B) (y : B) : e (e.symm y) = y :=
   e.toEquiv.apply_symm_apply y
+
 @[simp, grind =] theorem symm_apply_apply (e : AlgEquiv Δ A B) (x : A) : e.symm (e x) = x :=
   e.toEquiv.symm_apply_apply x
+
 @[simp] theorem toAlgHom_comp_symm (e : AlgEquiv Δ A B) :
     e.toAlgHom.comp e.symm.toAlgHom = AlgHom.id Δ B := by ext y; exact e.apply_symm_apply y
+
 @[simp] theorem symm_comp_toAlgHom (e : AlgEquiv Δ A B) :
     e.symm.toAlgHom.comp e.toAlgHom = AlgHom.id Δ A := by ext x; exact e.symm_apply_apply x
 
@@ -314,12 +355,17 @@ instance instInhabited : Inhabited (AlgEquiv Δ A A) := ⟨AlgEquiv.refl Δ A⟩
   map_op' i α := by
     change e₂ (e₁ (InfinitaryAlgebra.op i α)) = InfinitaryAlgebra.op i ((e₂ ∘ e₁) ∘ α)
     rw [e₁.map_op, e₂.map_op]; rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : AlgEquiv Δ A B) (e₂ : AlgEquiv Δ B C) (x : A) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem toAlgHom_trans (e₁ : AlgEquiv Δ A B) (e₂ : AlgEquiv Δ B C) :
     (e₁.trans e₂).toAlgHom = e₂.toAlgHom.comp e₁.toAlgHom := rfl
+
 @[simp] theorem refl_trans (e : AlgEquiv Δ A B) : (AlgEquiv.refl Δ A).trans e = e := rfl
+
 @[simp] theorem trans_refl (e : AlgEquiv Δ A B) : e.trans (AlgEquiv.refl Δ B) = e := rfl
+
 @[simp] theorem trans_assoc (e₁ : AlgEquiv Δ A B) (e₂ : AlgEquiv Δ B C) (e₃ : AlgEquiv Δ C D) :
     (e₁.trans e₂).trans e₃ = e₁.trans (e₂.trans e₃) := rfl
 
@@ -327,11 +373,14 @@ instance instInhabited : Inhabited (AlgEquiv Δ A A) := ⟨AlgEquiv.refl Δ A⟩
 @[expose] noncomputable def ofBijective (f : AlgHom Δ A B) (hf : Function.Bijective f) :
     AlgEquiv Δ A B :=
   ⟨Equiv.ofBijective f hf, f.map_op⟩
+
 /-- Definitional unfolding of `AlgEquiv.ofBijective`. -/
 theorem ofBijective_def (f : AlgHom Δ A B) (hf : Function.Bijective f) :
     ofBijective f hf = ⟨Equiv.ofBijective f hf, f.map_op⟩ := rfl
+
 @[simp, grind =] theorem ofBijective_apply (f : AlgHom Δ A B) (hf : Function.Bijective f) (x : A) :
     ofBijective f hf x = f x := rfl
+
 @[simp] theorem toAlgHom_ofBijective (f : AlgHom Δ A B) (hf : Function.Bijective f) :
     (ofBijective f hf).toAlgHom = f := by ext x; rfl
 
@@ -344,10 +393,12 @@ underlying bijection `e`. -/
     @AlgEquiv Δ A B (InfinitaryAlgebra.comapEquiv Δ e) instB :=
   let _ : InfinitaryAlgebra Δ A := InfinitaryAlgebra.comapEquiv Δ e
   ⟨e, fun i α ↦ e.apply_symm_apply (InfinitaryAlgebra.op i (e ∘ α))⟩
+
 @[simp, grind =] theorem ofComapEquiv_apply (Δ : OpSignature.{u, v}) {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ B] (e : A ≃ B) (x : A) :
     (let _ : InfinitaryAlgebra Δ A := InfinitaryAlgebra.comapEquiv Δ e;
       ofComapEquiv Δ e x) = e x := rfl
+
 @[simp, grind =] theorem ofComapEquiv_symm_apply (Δ : OpSignature.{u, v}) {A : Type w₁}
     {B : Type w₂} [InfinitaryAlgebra Δ B] (e : A ≃ B) (y : B) :
     (let _ : InfinitaryAlgebra Δ A := InfinitaryAlgebra.comapEquiv Δ e;
@@ -360,15 +411,18 @@ end AlgEquiv
 /-- Unique `Δ`-algebra structure on the one-element type `PUnit`. -/
 instance instInfinitaryAlgebraPUnit {Δ : OpSignature.{u, v}} :
     InfinitaryAlgebra Δ PUnit.{w + 1} := ⟨fun _ _ ↦ PUnit.unit⟩
+
 @[simp, grind =] theorem punit_op {Δ : OpSignature.{u, v}} (i : Δ.Idx)
     (α : Δ.Arity i → PUnit.{w + 1}) : InfinitaryAlgebra.op i α = PUnit.unit := rfl
 
 /-- Unique terminal `Δ`-algebra homomorphism into `PUnit`. -/
 @[expose] def AlgHom.terminal (Δ : OpSignature.{u, v}) (A : Type w₁) [InfinitaryAlgebra Δ A] :
     AlgHom Δ A PUnit.{w₂ + 1} := ⟨fun _ ↦ PUnit.unit, fun _ _ ↦ rfl⟩
+
 @[simp, grind =] theorem AlgHom.terminal_apply {Δ : OpSignature.{u, v}} {A : Type w₁}
     [InfinitaryAlgebra Δ A] (x : A) :
     (AlgHom.terminal Δ A : AlgHom Δ A PUnit.{w₂ + 1}) x = PUnit.unit := rfl
+
 /-- `AlgHom Δ A PUnit` has a unique inhabitant. -/
 instance AlgHom.instUniquePUnit {Δ : OpSignature.{u, v}} {A : Type w₁} [InfinitaryAlgebra Δ A] :
     Unique (AlgHom Δ A PUnit.{w₂ + 1}) := ⟨⟨AlgHom.terminal Δ A⟩, fun _ ↦ AlgHom.ext fun _ ↦ rfl⟩
@@ -377,6 +431,7 @@ instance AlgHom.instUniquePUnit {Δ : OpSignature.{u, v}} {A : Type w₁} [Infin
 instance instInfinitaryAlgebraProd {Δ : OpSignature.{u, v}} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] : InfinitaryAlgebra Δ (A × B) where
   op i α := (InfinitaryAlgebra.op i (Prod.fst ∘ α), InfinitaryAlgebra.op i (Prod.snd ∘ α))
+
 @[simp, grind =] theorem prod_op {Δ : OpSignature.{u, v}} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] (i : Δ.Idx) (α : Δ.Arity i → A × B) :
     InfinitaryAlgebra.op i α =
@@ -386,6 +441,7 @@ instance instInfinitaryAlgebraProd {Δ : OpSignature.{u, v}} {A : Type w₁} {B 
 instance instInfinitaryAlgebraPi {Δ : OpSignature.{u, v}} {J : Type w₁} {B : J → Type w₂}
     [∀ j, InfinitaryAlgebra Δ (B j)] : InfinitaryAlgebra Δ (∀ j, B j) where
   op i α j := InfinitaryAlgebra.op i fun k ↦ α k j
+
 @[simp, grind =] theorem pi_op_apply {Δ : OpSignature.{u, v}} {J : Type w₁} {B : J → Type w₂}
     [∀ j, InfinitaryAlgebra Δ (B j)] (i : Δ.Idx) (α : Δ.Arity i → ∀ j, B j) (j : J) :
     InfinitaryAlgebra.op i α j = InfinitaryAlgebra.op i (fun k ↦ α k j) := rfl
@@ -398,28 +454,37 @@ variable [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B] [InfinitaryAlgebra Δ
 
 /-- First projection `A × B → A` as a `Δ`-algebra homomorphism. -/
 @[expose] def fst : AlgHom Δ (A × B) A := ⟨Prod.fst, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgHom.fst`. -/
 theorem fst_def : (fst : AlgHom Δ (A × B) A) = ⟨Prod.fst, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem fst_apply (p : A × B) : fst (Δ := Δ) p = p.1 := rfl
 
 /-- Second projection `A × B → B` as a `Δ`-algebra homomorphism. -/
 @[expose] def snd : AlgHom Δ (A × B) B := ⟨Prod.snd, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgHom.snd`. -/
 theorem snd_def : (snd : AlgHom Δ (A × B) B) = ⟨Prod.snd, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem snd_apply (p : A × B) : snd (Δ := Δ) p = p.2 := rfl
 
 /-- Universal pairing homomorphism `C → A × B` built from `f : C → A` and `g : C → B`. -/
 @[expose] def prod (f : AlgHom Δ C A) (g : AlgHom Δ C B) : AlgHom Δ C (A × B) :=
   ⟨fun c ↦ (f c, g c), fun i α ↦ Prod.ext (f.map_op i α) (g.map_op i α)⟩
+
 /-- Definitional unfolding of `AlgHom.prod`. -/
 theorem prod_def (f : AlgHom Δ C A) (g : AlgHom Δ C B) :
     f.prod g = ⟨fun c ↦ (f c, g c), fun i α ↦ Prod.ext (f.map_op i α) (g.map_op i α)⟩ := rfl
+
 @[simp, grind =] theorem prod_apply (f : AlgHom Δ C A) (g : AlgHom Δ C B) (c : C) :
     f.prod g c = (f c, g c) := rfl
+
 @[simp] theorem fst_comp_prod (f : AlgHom Δ C A) (g : AlgHom Δ C B) :
     (fst (Δ := Δ)).comp (f.prod g) = f := rfl
+
 @[simp] theorem snd_comp_prod (f : AlgHom Δ C A) (g : AlgHom Δ C B) :
     (snd (Δ := Δ)).comp (f.prod g) = g := rfl
+
 @[simp] theorem prod_fst_snd :
     (fst (Δ := Δ) (A := A) (B := B)).prod snd = AlgHom.id Δ (A × B) := rfl
 
@@ -427,13 +492,16 @@ theorem prod_def (f : AlgHom Δ C A) (g : AlgHom Δ C B) :
 @[expose] def prodEquiv : AlgHom Δ C (A × B) ≃ AlgHom Δ C A × AlgHom Δ C B :=
   ⟨fun h ↦ (fst.comp h, snd.comp h), fun fg ↦ fg.1.prod fg.2,
     fun _ ↦ ext fun _ ↦ Prod.ext rfl rfl, fun _ ↦ Prod.ext rfl rfl⟩
+
 /-- Definitional unfolding of `AlgHom.prodEquiv`. -/
 theorem prodEquiv_def :
     (prodEquiv : AlgHom Δ C (A × B) ≃ AlgHom Δ C A × AlgHom Δ C B) =
       ⟨fun h ↦ (fst.comp h, snd.comp h), fun fg ↦ fg.1.prod fg.2,
         fun _ ↦ ext fun _ ↦ Prod.ext rfl rfl, fun _ ↦ Prod.ext rfl rfl⟩ := rfl
+
 @[simp, grind =] theorem prodEquiv_apply (h : AlgHom Δ C (A × B)) :
     prodEquiv h = (fst.comp h, snd.comp h) := rfl
+
 @[simp, grind =] theorem prodEquiv_symm_apply (fg : AlgHom Δ C A × AlgHom Δ C B) :
     prodEquiv.symm fg = fg.1.prod fg.2 := rfl
 
@@ -445,33 +513,42 @@ variable [∀ j, InfinitaryAlgebra Δ (B j)] [InfinitaryAlgebra Δ C]
 
 /-- Coordinate projection `(∀ k, B k) → B j` at index `j` as a `Δ`-algebra homomorphism. -/
 @[expose] def piProj (j : J) : AlgHom Δ (∀ k, B k) (B j) := ⟨fun x ↦ x j, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgHom.piProj`. -/
 theorem piProj_def (j : J) :
     (piProj j : AlgHom Δ (∀ k, B k) (B j)) = ⟨fun x ↦ x j, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem piProj_apply (j : J) (x : ∀ k, B k) : piProj (Δ := Δ) j x = x j := rfl
 
 /-- Universal tupling homomorphism `C → ∀ j, B j` induced by `f : ∀ j, AlgHom Δ C (B j)`. -/
 @[expose] def pi (f : ∀ j, AlgHom Δ C (B j)) : AlgHom Δ C (∀ j, B j) :=
   ⟨fun c j ↦ f j c, fun i α ↦ funext fun j ↦ (f j).map_op i α⟩
+
 /-- Definitional unfolding of `AlgHom.pi`. -/
 theorem pi_def (f : ∀ j, AlgHom Δ C (B j)) :
     pi f = ⟨fun c j ↦ f j c, fun i α ↦ funext fun j ↦ (f j).map_op i α⟩ := rfl
+
 @[simp, grind =] theorem pi_apply (f : ∀ j, AlgHom Δ C (B j)) (c : C) (j : J) :
     pi f c j = f j c := rfl
+
 @[simp] theorem piProj_comp_pi (f : ∀ j, AlgHom Δ C (B j)) (j : J) :
     (piProj (Δ := Δ) j).comp (pi f) = f j := rfl
+
 @[simp] theorem pi_piProj :
     pi (fun j ↦ piProj (Δ := Δ) (B := B) j) = AlgHom.id Δ (∀ j, B j) := rfl
 
 /-- Universal tupling equivalence `AlgHom Δ C (∀ j, B j) ≃ ∀ j, AlgHom Δ C (B j)`. -/
 @[expose] def piEquiv : AlgHom Δ C (∀ j, B j) ≃ ∀ j, AlgHom Δ C (B j) :=
   ⟨fun h j ↦ (piProj j).comp h, pi, fun _ ↦ ext fun _ ↦ rfl, fun _ ↦ funext fun _ ↦ rfl⟩
+
 /-- Definitional unfolding of `AlgHom.piEquiv`. -/
 theorem piEquiv_def :
     (piEquiv : AlgHom Δ C (∀ j, B j) ≃ ∀ j, AlgHom Δ C (B j)) =
       ⟨fun h j ↦ (piProj j).comp h, pi, fun _ ↦ ext fun _ ↦ rfl, fun _ ↦ funext fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem piEquiv_apply (h : AlgHom Δ C (∀ j, B j)) (j : J) :
     piEquiv h j = (piProj j).comp h := rfl
+
 @[simp, grind =] theorem piEquiv_symm_apply (f : ∀ j, AlgHom Δ C (B j)) :
     piEquiv.symm f = pi f := rfl
 
@@ -480,9 +557,11 @@ end IndexedPi
 /-- Pointwise evaluation homomorphism `(S → A) → A` at `s : S` on the power algebra `S → A`. -/
 @[expose] def evalAt {Δ : OpSignature.{u, v}} {S : Type w₁} {A : Type w₂} [InfinitaryAlgebra Δ A]
     (s : S) : AlgHom Δ (S → A) A := piProj (B := fun _ ↦ A) s
+
 /-- Definitional unfolding of `AlgHom.evalAt`. -/
 theorem evalAt_def {Δ : OpSignature.{u, v}} {S : Type w₁} {A : Type w₂} [InfinitaryAlgebra Δ A]
     (s : S) : (evalAt s : AlgHom Δ (S → A) A) = piProj (B := fun _ ↦ A) s := rfl
+
 @[simp, grind =] theorem evalAt_apply {Δ : OpSignature.{u, v}} {S : Type w₁} {A : Type w₂}
     [InfinitaryAlgebra Δ A] (s : S) (f : S → A) : evalAt (Δ := Δ) s f = f s := rfl
 
@@ -504,10 +583,13 @@ variable {Δ : OpSignature.{u, v}} {A : Type w} [InfinitaryAlgebra Δ A]
 /-- `SetLike` membership coercion from `Subalgebra Δ A` to `Set A`. -/
 instance instSetLike : SetLike (Subalgebra Δ A) A :=
   ⟨carrier, fun S T h ↦ by cases S; cases T; congr⟩
+
 /-- Inclusion `PartialOrder` on `Subalgebra Δ A`. -/
 instance instPartialOrder : PartialOrder (Subalgebra Δ A) := .ofSetLike (Subalgebra Δ A)
+
 /-- Extensionality for `Δ`-subalgebras by element membership. -/
 @[ext] theorem ext {S T : Subalgebra Δ A} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T := SetLike.ext h
+
 /-- A subalgebra `S` is closed under every operation symbol of `Δ`. -/
 theorem op_mem (S : Subalgebra Δ A) {i : Δ.Idx} {α : Δ.Arity i → A} (hα : ∀ k, α k ∈ S) :
     InfinitaryAlgebra.op i α ∈ S := S.op_mem' i α hα
@@ -515,31 +597,40 @@ theorem op_mem (S : Subalgebra Δ A) {i : Δ.Idx} {α : Δ.Arity i → A} (hα :
 /-- Induced `Δ`-algebra structure on the carrier subtype of `S : Subalgebra Δ A`. -/
 instance instInfinitaryAlgebra (S : Subalgebra Δ A) : InfinitaryAlgebra Δ S where
   op i α := ⟨InfinitaryAlgebra.op i fun k ↦ (α k : A), S.op_mem fun k ↦ (α k).2⟩
+
 @[simp, grind =] theorem coe_op (S : Subalgebra Δ A) (i : Δ.Idx) (α : Δ.Arity i → S) :
     ((InfinitaryAlgebra.op i α : S) : A) = InfinitaryAlgebra.op i (fun k ↦ (α k : A)) := rfl
 
 /-- Canonical subtype inclusion `S → A` as a `Δ`-algebra homomorphism. -/
 @[expose] def subtypeHom (S : Subalgebra Δ A) : AlgHom Δ S A := ⟨Subtype.val, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `Subalgebra.subtypeHom`. -/
 theorem subtypeHom_def (S : Subalgebra Δ A) : S.subtypeHom = ⟨Subtype.val, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem subtypeHom_apply (S : Subalgebra Δ A) (x : S) :
     S.subtypeHom x = (x : A) := rfl
+
 /-- `Subalgebra.subtypeHom` is injective. -/
 theorem subtypeHom_injective (S : Subalgebra Δ A) : Function.Injective S.subtypeHom :=
   Subtype.val_injective
 
 /-- Greatest subalgebra `⊤` equal to all of `A`. -/
 instance instTop : Top (Subalgebra Δ A) := ⟨⟨Set.univ, fun _ _ _ ↦ Set.mem_univ _⟩⟩
+
 /-- `Subalgebra Δ A` is inhabited by `⊤`. -/
 instance instInhabited : Inhabited (Subalgebra Δ A) := ⟨⊤⟩
+
 @[simp] theorem mem_top (x : A) : x ∈ (⊤ : Subalgebra Δ A) := Set.mem_univ x
+
 @[simp, norm_cast] theorem coe_top : ((⊤ : Subalgebra Δ A) : Set A) = Set.univ := rfl
 
 /-- Binary intersection `S ⊓ T` of `Δ`-subalgebras. -/
 instance instMin : Min (Subalgebra Δ A) :=
   ⟨fun S T ↦ ⟨S ∩ T, fun _ _ hα ↦ ⟨S.op_mem fun k ↦ (hα k).1, T.op_mem fun k ↦ (hα k).2⟩⟩⟩
+
 @[simp, norm_cast] theorem coe_inf (S T : Subalgebra Δ A) :
     ((S ⊓ T : Subalgebra Δ A) : Set A) = (S : Set A) ∩ (T : Set A) := rfl
+
 @[simp, grind =] theorem mem_inf {S T : Subalgebra Δ A} {x : A} :
     x ∈ S ⊓ T ↔ x ∈ S ∧ x ∈ T := Iff.rfl
 
@@ -547,8 +638,10 @@ instance instMin : Min (Subalgebra Δ A) :=
 instance instInfSet : InfSet (Subalgebra Δ A) where
   sInf 𝒮 := ⟨⋂ S ∈ 𝒮, (S : Set A), fun _ _ hα ↦
     Set.mem_iInter₂.2 fun S hS ↦ S.op_mem fun k ↦ Set.mem_iInter₂.1 (hα k) S hS⟩
+
 @[simp, norm_cast] theorem coe_sInf (𝒮 : Set (Subalgebra Δ A)) :
     ((sInf 𝒮 : Subalgebra Δ A) : Set A) = ⋂ S ∈ 𝒮, (S : Set A) := rfl
+
 @[simp, grind =] theorem mem_sInf {𝒮 : Set (Subalgebra Δ A)} {x : A} :
     x ∈ sInf 𝒮 ↔ ∀ S ∈ 𝒮, x ∈ S := Set.mem_iInter₂
 
@@ -559,19 +652,24 @@ instance instCompleteLattice : CompleteLattice (Subalgebra Δ A) where
   le := (· ≤ ·); lt := (· < ·); top := ⊤; le_top _ x _ := mem_top x
   inf := (· ⊓ ·); sInf := InfSet.sInf; le_inf _ _ _ h₁ h₂ _ hx := ⟨h₁ hx, h₂ hx⟩
   inf_le_left _ _ _ := And.left; inf_le_right _ _ _ := And.right
+
 @[simp, grind =] theorem mem_iInf {ι : Sort*} {S : ι → Subalgebra Δ A} {x : A} :
     x ∈ ⨅ j, S j ↔ ∀ j, x ∈ S j := by simp only [iInf, mem_sInf, Set.forall_mem_range]
+
 @[simp, norm_cast] theorem coe_iInf {ι : Sort*} (S : ι → Subalgebra Δ A) :
     ((⨅ j, S j : Subalgebra Δ A) : Set A) = ⋂ j, (S j : Set A) := by
   ext x; simp only [SetLike.mem_coe, mem_iInf, Set.mem_iInter]
 
 /-- Least `Δ`-subalgebra `Subalgebra.closure s` of `A` containing a subset `s : Set A`. -/
 @[expose] def closure (s : Set A) : Subalgebra Δ A := sInf {S : Subalgebra Δ A | s ⊆ S}
+
 /-- Definitional unfolding of `Subalgebra.closure`. -/
 theorem closure_def (s : Set A) : closure (Δ := Δ) s = sInf {S : Subalgebra Δ A | s ⊆ S} := rfl
+
 /-- Every generating set `s` is contained in `Subalgebra.closure s`. -/
 @[simp] theorem subset_closure (s : Set A) : s ⊆ (closure (Δ := Δ) s : Set A) :=
   fun _ hx ↦ mem_sInf.2 fun _ hS ↦ hS hx
+
 /-- Universal property of `Subalgebra.closure`: `closure s ≤ S ↔ s ⊆ S`. -/
 @[simp, grind =] theorem closure_le {s : Set A} {S : Subalgebra Δ A} : closure s ≤ S ↔ s ⊆ S :=
   ⟨(subset_closure s).trans, fun h ↦ sInf_le h⟩
@@ -601,25 +699,33 @@ variable [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B]
     choose α hα using hβ
     exact ⟨InfinitaryAlgebra.op i α,
       (f.map_op i α).trans (congrArg (InfinitaryAlgebra.op i) (funext hα))⟩
+
 @[simp, norm_cast] theorem coe_range (f : AlgHom Δ A B) : (f.range : Set B) = Set.range f := rfl
+
 @[simp, grind =] theorem mem_range {f : AlgHom Δ A B} {y : B} :
     y ∈ f.range ↔ ∃ x, f x = y := Iff.rfl
+
 /-- Every value `f x` lies in `f.range`. -/
 theorem apply_mem_range (f : AlgHom Δ A B) (x : A) : f x ∈ f.range := ⟨x, rfl⟩
 
 /-- Corestriction `A → f.range` of `f : AlgHom Δ A B` onto its range subalgebra. -/
 @[expose] def rangeRestrict (f : AlgHom Δ A B) : AlgHom Δ A f.range :=
   ⟨fun x ↦ ⟨f x, ⟨x, rfl⟩⟩, fun i α ↦ Subtype.ext (f.map_op i α)⟩
+
 /-- Definitional unfolding of `AlgHom.rangeRestrict`. -/
 theorem rangeRestrict_def (f : AlgHom Δ A B) :
     f.rangeRestrict = ⟨fun x ↦ ⟨f x, ⟨x, rfl⟩⟩, fun i α ↦ Subtype.ext (f.map_op i α)⟩ := rfl
+
 @[simp, grind =] theorem coe_rangeRestrict_apply (f : AlgHom Δ A B) (x : A) :
     (f.rangeRestrict x : B) = f x := rfl
+
 @[simp] theorem subtypeHom_comp_rangeRestrict (f : AlgHom Δ A B) :
     f.range.subtypeHom.comp f.rangeRestrict = f := by ext x; rfl
+
 /-- `AlgHom.rangeRestrict` is surjective onto `f.range`. -/
 theorem rangeRestrict_surjective (f : AlgHom Δ A B) : Function.Surjective f.rangeRestrict :=
   fun ⟨_, x, hx⟩ ↦ ⟨x, Subtype.ext hx⟩
+
 /-- `AlgHom.rangeRestrict` is bijective whenever `f` is injective. -/
 theorem rangeRestrict_bijective_of_injective {f : AlgHom Δ A B} (hf : Function.Injective f) :
     Function.Bijective f.rangeRestrict :=
@@ -635,12 +741,14 @@ end AlgHom
     {B : Type w₂} [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B]
     (f : AlgHom Δ A B) (hf : Function.Injective f) : AlgEquiv Δ A f.range :=
   AlgEquiv.ofBijective f.rangeRestrict (f.rangeRestrict_bijective_of_injective hf)
+
 /-- Definitional unfolding of `AlgEquiv.ofInjective`. -/
 theorem AlgEquiv.ofInjective_def {Δ : OpSignature.{u, v}} {A : Type w₁} {B : Type w₂}
     [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B]
     (f : AlgHom Δ A B) (hf : Function.Injective f) :
     AlgEquiv.ofInjective f hf =
       AlgEquiv.ofBijective f.rangeRestrict (f.rangeRestrict_bijective_of_injective hf) := rfl
+
 @[simp, grind =] theorem AlgEquiv.coe_ofInjective_apply {Δ : OpSignature.{u, v}}
     {A : Type w₁} {B : Type w₂} [InfinitaryAlgebra Δ A] [InfinitaryAlgebra Δ B]
     (f : AlgHom Δ A B) (hf : Function.Injective f) (x : A) :
@@ -671,8 +779,10 @@ attribute [coe] AlgCat.carrier
 
 /-- Bundle `A : Type w` carrying `[InfinitaryAlgebra Δ A]` as an object of `AlgCat.{w} Δ`. -/
 @[expose] def of (A : Type w) [InfinitaryAlgebra Δ A] : AlgCat.{w} Δ := ⟨A⟩
+
 /-- Definitional unfolding of `AlgCat.of`. -/
 theorem of_def (A : Type w) [InfinitaryAlgebra Δ A] : of (Δ := Δ) A = ⟨A⟩ := rfl
+
 @[simp, grind =] theorem coe_of (A : Type w) [InfinitaryAlgebra Δ A] :
     (of (Δ := Δ) A : Type w) = A := rfl
 
@@ -709,16 +819,22 @@ abbrev ofHom {X Y : Type w} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y]
 /-- Morphism extensionality in `AlgCat.{w} Δ` via equality of underlying `AlgHom`s. -/
 @[ext] theorem hom_ext {A B : AlgCat.{w} Δ} {f g : A ⟶ B} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
+
 /-- Pointwise extensionality for morphisms in `AlgCat.{w} Δ`. -/
 @[ext] theorem ext {A B : AlgCat.{w} Δ} {f g : A ⟶ B} (h : ∀ x : A, f x = g x) : f = g :=
   ConcreteCategory.hom_ext f g h
+
 @[simp] theorem hom_id (A : AlgCat.{w} Δ) : (𝟙 A : A ⟶ A).hom = AlgHom.id Δ A.carrier := rfl
+
 @[simp] theorem hom_comp {A B C : AlgCat.{w} Δ} (f : A ⟶ B) (g : B ⟶ C) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 /-- Pointwise evaluation of `AlgCat.ofHom`. -/
 theorem ofHom_apply {X Y : Type w} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra Δ Y]
     (f : AlgHom Δ X Y) (x : X) : ofHom f x = f x := rfl
+
 @[simp] theorem forget_obj (A : AlgCat.{w} Δ) : (forget (AlgCat.{w} Δ)).obj A = A.carrier := rfl
+
 @[simp] theorem forget_map_apply {A B : AlgCat.{w} Δ} (f : A ⟶ B) (x : A.carrier) :
     (forget (AlgCat.{w} Δ)).map f x = f x := rfl
 
@@ -726,8 +842,10 @@ theorem ofHom_apply {X Y : Type w} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra �
 @[expose] def isoOfEquiv {A B : AlgCat.{w} Δ} (e : AlgEquiv Δ A B) : A ≅ B where
   hom := ConcreteCategory.ofHom e.toAlgHom; inv := ConcreteCategory.ofHom e.symm.toAlgHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x; inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 @[simp, grind =] theorem isoOfEquiv_hom_apply {A B : AlgCat.{w} Δ} (e : AlgEquiv Δ A B) (x : A) :
     (isoOfEquiv e).hom x = e x := rfl
+
 @[simp, grind =] theorem isoOfEquiv_inv_apply {A B : AlgCat.{w} Δ} (e : AlgEquiv Δ A B) (y : B) :
     (isoOfEquiv e).inv y = e.symm y := rfl
 
@@ -737,8 +855,10 @@ theorem ofHom_apply {X Y : Type w} [InfinitaryAlgebra Δ X] [InfinitaryAlgebra �
   left_inv x := ConcreteCategory.congr_hom e.hom_inv_id x
   right_inv y := ConcreteCategory.congr_hom e.inv_hom_id y
   map_op' := e.hom.hom.map_op
+
 @[simp, grind =] theorem equivOfIso_apply {A B : AlgCat.{w} Δ} (e : A ≅ B) (x : A) :
     equivOfIso e x = e.hom x := rfl
+
 @[simp, grind =] theorem equivOfIso_symm_apply {A B : AlgCat.{w} Δ} (e : A ≅ B) (y : B) :
     (equivOfIso e).symm y = e.inv y := rfl
 
@@ -761,13 +881,17 @@ theorem isIso_iff_bijective {A B : AlgCat.{w} Δ} (f : A ⟶ B) :
 variable (Δ) in
 /-- Terminal one-element object `PUnit` in `AlgCat.{w} Δ`. -/
 @[expose] def punitObj : AlgCat.{w, u, v} Δ := of PUnit.{w + 1}
+
 /-- Definitional unfolding of `AlgCat.punitObj`. -/
 theorem punitObj_def (Δ : OpSignature.{u, v}) : punitObj.{w} Δ = of PUnit.{w + 1} := rfl
+
 @[simp, grind =] theorem coe_punitObj : (punitObj.{w} Δ : Type w) = PUnit.{w + 1} := rfl
+
 /-- `AlgCat.punitObj Δ` is a terminal object in `AlgCat.{w} Δ`. -/
 def isTerminalPUnitObj (Δ : OpSignature.{u, v}) : IsTerminal (punitObj.{w} Δ) :=
   IsTerminal.ofUniqueHom (fun A ↦ ConcreteCategory.ofHom (AlgHom.terminal Δ A))
     (fun _ _ ↦ ext fun _ ↦ rfl)
+
 /-- `AlgCat.{w} Δ` is inhabited by `AlgCat.punitObj Δ`. -/
 instance instInhabited : Inhabited (AlgCat.{w} Δ) := ⟨punitObj Δ⟩
 
@@ -934,6 +1058,7 @@ universe u v
 interpreting the `ℕ`-ary operation symbol as countable union `α ↦ ⋃ n, α n`. -/
 instance instInfinitaryAlgebraCountableInfinitarySetNat :
     InfinitaryAlgebra OpSignature.countableInfinitary.{u, v} (Set ℕ) := ⟨fun _ α ↦ ⋃ n, α n⟩
+
 @[simp, grind =] theorem countableInfinitary_setNat_op
     (i : OpSignature.countableInfinitary.{u, v}.Idx)
     (α : OpSignature.countableInfinitary.{u, v}.Arity i → Set ℕ) :
@@ -942,6 +1067,7 @@ instance instInfinitaryAlgebraCountableInfinitarySetNat :
 /-- Standard binary magma structure on `ℕ` over `OpSignature.magma` via addition. -/
 instance instInfinitaryAlgebraMagmaNat :
     InfinitaryAlgebra OpSignature.magma.{u} ℕ := ⟨fun _ α ↦ α false + α true⟩
+
 @[simp, grind =] theorem magma_nat_op (i : OpSignature.magma.{u}.Idx)
     (α : OpSignature.magma.{u}.Arity i → ℕ) :
     InfinitaryAlgebra.op i α = α false + α true := rfl
@@ -949,6 +1075,7 @@ instance instInfinitaryAlgebraMagmaNat :
 /-- Doubling `n ↦ 2 * n` is an injective `OpSignature.magma`-homomorphism `ℕ → ℕ`. -/
 @[expose] def doubleMagmaNatHom : AlgHom OpSignature.magma.{u} ℕ ℕ :=
   ⟨fun n ↦ 2 * n, fun _ α ↦ Nat.mul_add 2 (α false) (α true)⟩
+
 @[simp, grind =] theorem doubleMagmaNatHom_apply (n : ℕ) : doubleMagmaNatHom.{u} n = 2 * n := rfl
 
 /-- Non-vacuity witness on `ℕ` over `OpSignature.magma`: `(doubleMagmaNatHom).range ≠ ⊤`. -/

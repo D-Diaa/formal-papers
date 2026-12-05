@@ -58,12 +58,16 @@ universe u
 
 private noncomputable def toOrd {o : Ordinal.{u}} (x : o.ToType) : Ordinal.{u} :=
   ((Ordinal.ToType.mk (o := o)).symm x).1
+
 private noncomputable abbrev mkOrd {o : Ordinal.{u}} (a : Ordinal.{u}) (ha : a < o) : o.ToType :=
   Ordinal.ToType.mk ⟨a, ha⟩
+
 private lemma toOrd_lt {o : Ordinal.{u}} (x : o.ToType) : toOrd x < o :=
   ((Ordinal.ToType.mk (o := o)).symm x).2
+
 @[simp] private lemma toOrd_mk {o a : Ordinal.{u}} (ha : a < o) :
     toOrd (mkOrd a ha) = a := by simp [toOrd]
+
 private lemma toOrd_injective {o : Ordinal.{u}} : Function.Injective (toOrd (o := o)) :=
   fun _ _ h ↦ (Ordinal.ToType.mk (o := o)).symm.injective (Subtype.ext h)
 
@@ -76,10 +80,12 @@ variable {κ : Cardinal.{u}} {α : Type u} {F : Filter α}
 belongs to `F`. -/
 def IsKappaComplete (κ : Cardinal.{u}) {α : Type u} (F : Filter α) : Prop :=
   ∀ {ι : Type u}, #ι < κ → ∀ f : ι → Set α, (∀ i, f i ∈ F) → (⋂ i, f i) ∈ F
+
 @[grind =] theorem isKappaComplete_iff :
     F.IsKappaComplete κ ↔
       ∀ {ι : Type u}, #ι < κ → ∀ f : ι → Set α,
         (∀ i, f i ∈ F) → (⋂ i, f i) ∈ F := Iff.rfl
+
 /-- If a $\kappa$-complete ultrafilter `U` covers `Set.univ` by `< κ` sets, one piece is in `U`. -/
 theorem IsKappaComplete.exists_mem_of_iUnion_eq_univ {U : Ultrafilter α}
     (hU : (U : Filter α).IsKappaComplete κ) {ι : Type u} (hι : #ι < κ)
@@ -88,11 +94,13 @@ theorem IsKappaComplete.exists_mem_of_iUnion_eq_univ {U : Ultrafilter α}
   have hinter : (⋂ i, (f i)ᶜ) ∈ (U : Filter α) := hU hι (fun i ↦ (f i)ᶜ) fun i ↦
     Ultrafilter.mem_coe.mpr (Ultrafilter.compl_mem_iff_notMem.mpr (hnot i))
   rw [← Set.compl_iUnion, hcov, Set.compl_univ] at hinter; exact U.empty_notMem hinter
+
 /-- Positive witness: `⊤` is $\kappa$-complete for every $\kappa$. -/
 theorem isKappaComplete_top (κ : Cardinal.{u}) {α : Type u} :
     (⊤ : Filter α).IsKappaComplete κ := fun _ _ hf ↦ Filter.mem_top.mpr <|
   Set.eq_univ_iff_forall.mpr fun _ ↦
     Set.mem_iInter.mpr fun i ↦ (Filter.mem_top.mp (hf i)).symm ▸ trivial
+
 /-- Negative witness: `Filter.cofinite` on `ULift.{u} ℕ` is not $\aleph_1$-complete. -/
 theorem not_isKappaComplete_cofinite_aleph_one :
     ¬ (Filter.cofinite : Filter (ULift.{u} ℕ)).IsKappaComplete (Cardinal.aleph 1) := fun h ↦ by
@@ -102,14 +110,18 @@ theorem not_isKappaComplete_cofinite_aleph_one :
   rw [show (⋂ n : ULift.{u} ℕ, ({n}ᶜ : Set (ULift.{u} ℕ))) = ∅ by ext; simp,
     Filter.mem_cofinite, Set.compl_empty] at hinter
   exact Set.infinite_univ.not_finite (by simpa using hinter)
+
 /-- A filter `F` on `α` is *nonprincipal* if the complement of every singleton belongs to `F`. -/
 def IsNonprincipal {α : Type*} (F : Filter α) : Prop := ∀ x : α, ({x} : Set α)ᶜ ∈ F
+
 @[simp, grind =] theorem isNonprincipal_iff {α : Type*} {F : Filter α} :
     F.IsNonprincipal ↔ ∀ x : α, ({x} : Set α)ᶜ ∈ F := Iff.rfl
+
 /-- No singleton belongs to a proper nonprincipal filter. -/
 theorem IsNonprincipal.not_singleton_mem {α : Type*} {F : Filter α} [F.NeBot]
     (hF : F.IsNonprincipal) (x : α) : ({x} : Set α) ∉ F := fun hx ↦
   Filter.empty_notMem F ((Set.inter_compl_self {x}) ▸ Filter.inter_mem hx (hF x))
+
 /-- Pushing forward a nonprincipal filter along an injective map preserves nonprincipality. -/
 theorem IsNonprincipal.map_of_injective {α β : Type*} {F : Filter α}
     (hF : F.IsNonprincipal) {g : α → β} (hg : Function.Injective g) :
@@ -117,6 +129,7 @@ theorem IsNonprincipal.map_of_injective {α β : Type*} {F : Filter α}
   rw [Filter.mem_map]; by_cases hy : ∃ x, g x = y
   · obtain ⟨x, rfl⟩ := hy; exact Filter.mem_of_superset (hF x) fun _ hz hgz ↦ hz (hg hgz)
   · exact Filter.mem_of_superset Filter.univ_mem fun z _ hgz ↦ hy ⟨z, hgz⟩
+
 /-- In a $\kappa$-complete nonprincipal filter, every `< κ` subset has its complement in `F`. -/
 theorem IsKappaComplete.compl_mem_of_card_lt (hcomp : F.IsKappaComplete κ) (hnp : F.IsNonprincipal)
     {S : Set α} (hS : #S < κ) : Sᶜ ∈ F := by
@@ -124,9 +137,11 @@ theorem IsKappaComplete.compl_mem_of_card_lt (hcomp : F.IsKappaComplete κ) (hnp
     ext z; simp only [Set.mem_compl_iff, Set.iInter_coe_set, Set.mem_iInter, Set.mem_singleton_iff]
     exact ⟨fun hz y hy hzy ↦ hz (hzy ▸ hy), fun h hz ↦ h z hz rfl⟩]
   exact hcomp hS (fun x : S ↦ {x.1}ᶜ) fun x ↦ hnp x.1
+
 /-- Positive witness: `Filter.cofinite` is nonprincipal on any type. -/
 theorem isNonprincipal_cofinite {α : Type*} : (Filter.cofinite : Filter α).IsNonprincipal :=
   fun x ↦ by simp [Filter.mem_cofinite]
+
 /-- Negative witness: `pure x` is never nonprincipal. -/
 theorem not_isNonprincipal_pure {α : Type*} (x : α) : ¬ (pure x : Filter α).IsNonprincipal :=
   fun h ↦ h x rfl
@@ -163,12 +178,15 @@ $\kappa$-complete nonprincipal ultrafilter. -/
 def IsMeasurable (κ : Cardinal.{u}) : Prop :=
   ℵ₀ < κ ∧ ∃ U : Ultrafilter κ.ord.ToType,
     (U : Filter κ.ord.ToType).IsKappaComplete κ ∧ (U : Filter κ.ord.ToType).IsNonprincipal
+
 @[grind =] theorem isMeasurable_iff {κ : Cardinal.{u}} :
     κ.IsMeasurable ↔ ℵ₀ < κ ∧ ∃ U : Ultrafilter κ.ord.ToType,
       (U : Filter κ.ord.ToType).IsKappaComplete κ ∧ (U : Filter κ.ord.ToType).IsNonprincipal :=
   Iff.rfl
+
 /-- Every measurable cardinal is uncountable ($\aleph_0 < \kappa$). -/
 theorem IsMeasurable.aleph0_lt {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) : ℵ₀ < κ := hκ.1
+
 /-- Every measurable cardinal is regular. -/
 theorem IsMeasurable.isRegular {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) : κ.IsRegular := by
   obtain ⟨hω, U, hcomp, hnp⟩ := hκ; refine ⟨hω.le, le_of_not_gt fun hcof ↦ ?_⟩
@@ -184,6 +202,7 @@ theorem IsMeasurable.isRegular {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) : κ.
   obtain ⟨c, hcU⟩ := hcomp.exists_mem_of_iUnion_eq_univ hC_lt hcov
   exact U.empty_notMem ((Set.inter_compl_self (Set.Iic c.1)) ▸
     Filter.inter_mem hcU (hcomp.compl_mem_of_card_lt hnp (hIic_lt c.1)))
+
 /-- Every measurable cardinal is a strong limit cardinal ($2^\mu < \kappa$ for $\mu < \kappa$). -/
 theorem IsMeasurable.isStrongLimit {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) :
     κ.IsStrongLimit := by
@@ -205,22 +224,28 @@ theorem IsMeasurable.isStrongLimit {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) :
       (Set.mem_iInter.mp hx i).trans (Set.mem_iInter.mp hy i).symm
   exact hsub.eq_empty_or_singleton.elim (fun h ↦ U.empty_notMem (h ▸ hinter))
     fun ⟨x₀, hx₀⟩ ↦ hnp.not_singleton_mem x₀ (hx₀ ▸ hinter)
+
 /-- Every measurable cardinal is strongly inaccessible (`Cardinal.IsInaccessible`). -/
 theorem IsMeasurable.isInaccessible {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) :
     κ.IsInaccessible :=
   ⟨hκ.aleph0_lt, hκ.isRegular.le_cof_ord, hκ.isStrongLimit.isStrongPrelimit⟩
+
 /-- Negative witness: `0` is not measurable. -/
 theorem not_isMeasurable_zero : ¬ IsMeasurable (0 : Cardinal.{u}) :=
   fun h ↦ (aleph0_pos.trans h.aleph0_lt).false
+
 /-- Negative witness: `ℵ₀` is not measurable. -/
 theorem not_isMeasurable_aleph0 : ¬ IsMeasurable (ℵ₀ : Cardinal.{u}) :=
   fun h ↦ h.aleph0_lt.false
+
 /-- Negative witness: no successor cardinal `Order.succ μ` is measurable. -/
 theorem not_isMeasurable_succ (μ : Cardinal.{u}) : ¬ IsMeasurable (Order.succ μ) :=
   fun h ↦ Order.not_isSuccLimit_succ μ h.isStrongLimit.isSuccLimit
+
 /-- Negative witness: `ℵ₁` is not measurable. -/
 theorem not_isMeasurable_aleph_one : ¬ IsMeasurable (aleph 1 : Cardinal.{u}) :=
   succ_aleph0 ▸ not_isMeasurable_succ ℵ₀
+
 private lemma aleph_nat_lt_of_isStrongLimit_of_aleph0_lt {κ : Cardinal.{u}}
     (hω : ℵ₀ < κ) (hlim : κ.IsStrongLimit) (n : ℕ) :
     aleph (n : Ordinal.{u}) < κ := by
@@ -229,6 +254,7 @@ private lemma aleph_nat_lt_of_isStrongLimit_of_aleph0_lt {κ : Cardinal.{u}}
   | succ k ih =>
     rw [Nat.cast_add_one, ← succ_aleph]
     exact (Order.succ_le_of_lt (cantor _)).trans_lt (hlim.isStrongPrelimit ih)
+
 private lemma aleph_omega0_lt_of_isRegular_isStrongLimit {κ : Cardinal.{u}}
     (hω : ℵ₀ < κ) (hreg : κ.IsRegular) (hlim : κ.IsStrongLimit) :
     aleph Ordinal.omega0 < κ := by
@@ -242,17 +268,21 @@ private lemma aleph_omega0_lt_of_isRegular_isStrongLimit {κ : Cardinal.{u}}
     obtain ⟨n, rfl⟩ := Ordinal.lt_omega0.mp ho
     exact le_ciSup bddAbove_of_small n
   exact hωle.trans_lt hsup
+
 /-- Every measurable cardinal strictly exceeds $\aleph_n$ for all $n \in \mathbb{N}$. -/
 theorem aleph_nat_lt_of_isMeasurable {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) (n : ℕ) :
     aleph (n : Ordinal.{u}) < κ :=
   aleph_nat_lt_of_isStrongLimit_of_aleph0_lt hκ.aleph0_lt hκ.isStrongLimit n
+
 /-- Every measurable cardinal strictly exceeds $\aleph_\omega$. -/
 theorem aleph_omega0_lt_of_isMeasurable {κ : Cardinal.{u}} (hκ : κ.IsMeasurable) :
     aleph Ordinal.omega0 < κ :=
   aleph_omega0_lt_of_isRegular_isStrongLimit hκ.aleph0_lt hκ.isRegular hκ.isStrongLimit
+
 /-- Negative witness: $\aleph_\omega$ is not measurable. -/
 theorem not_isMeasurable_aleph_omega0 : ¬ IsMeasurable (aleph Ordinal.omega0 : Cardinal.{u}) :=
   fun h ↦ (aleph_omega0_lt_of_isMeasurable h).false
+
 /-- Countable suprema below a measurable cardinal $\kappa$ lie strictly below $\kappa$ iff every
 term lies strictly below $\kappa$. -/
 theorem ciSup_lt_iff_of_isMeasurable {δ : ℕ → Cardinal.{u}} {κ : Cardinal.{u}}
@@ -269,24 +299,31 @@ namespace ZFSet
 \kappa.\mathrm{toZFSet}$ of a subset `X : Set κ.ToType`. -/
 noncomputable def ofOrdinalSub (κ : Ordinal.{u}) (X : Set κ.ToType) : ZFSet.{u} :=
   iUnion fun ξ : X ↦ {((Ordinal.ToType.mk (o := κ)).symm ξ.1).1.toZFSet}
+
 theorem ofOrdinalSub_def (κ : Ordinal.{u}) (X : Set κ.ToType) :
     ofOrdinalSub κ X =
       iUnion fun ξ : X ↦ {((Ordinal.ToType.mk (o := κ)).symm ξ.1).1.toZFSet} := rfl
+
 @[simp, grind =] theorem mem_ofOrdinalSub_iff {κ : Ordinal.{u}} {X : Set κ.ToType}
     {z : ZFSet.{u}} : z ∈ ofOrdinalSub κ X ↔
       ∃ ξ ∈ X, z = ((Ordinal.ToType.mk (o := κ)).symm ξ).1.toZFSet := by simp [ofOrdinalSub]
+
 @[simp] theorem ofOrdinalSub_univ (κ : Ordinal.{u}) : ofOrdinalSub κ Set.univ = κ.toZFSet := by
   ext z; rw [mem_ofOrdinalSub_iff, Ordinal.mem_toZFSet_iff]
   exact ⟨fun ⟨ξ, _, hEq⟩ ↦ ⟨_, toOrd_lt ξ, hEq.symm⟩,
     fun ⟨a, ha, hEq⟩ ↦ ⟨mkOrd a ha, trivial, by simpa using hEq.symm⟩⟩
+
 @[simp] theorem ofOrdinalSub_empty (κ : Ordinal.{u}) : ofOrdinalSub κ ∅ = ∅ := by ext z; simp
+
 @[simp] theorem ofOrdinalSub_singleton (κ : Ordinal.{u}) (x : κ.ToType) :
     ofOrdinalSub κ {x} = {((Ordinal.ToType.mk (o := κ)).symm x).1.toZFSet} := by ext z; simp
+
 /-- `ZFSet.ofOrdinalSub κ` is monotone with respect to subset inclusion. -/
 theorem ofOrdinalSub_mono {κ : Ordinal.{u}} {X Y : Set κ.ToType} (hXY : X ⊆ Y) :
     ofOrdinalSub κ X ⊆ ofOrdinalSub κ Y := fun _ hz ↦
   let ⟨ξ, hξ, hEq⟩ := mem_ofOrdinalSub_iff.mp hz
   mem_ofOrdinalSub_iff.mpr ⟨ξ, hXY hξ, hEq⟩
+
 /-- `ZFSet.ofOrdinalSub κ` preserves binary intersections. -/
 theorem ofOrdinalSub_inter (κ : Ordinal.{u}) (X Y : Set κ.ToType) :
     ofOrdinalSub κ (X ∩ Y) = ofOrdinalSub κ X ∩ ofOrdinalSub κ Y := by
@@ -295,6 +332,7 @@ theorem ofOrdinalSub_inter (κ : Ordinal.{u}) (X Y : Set κ.ToType) :
     fun ⟨⟨ξ₁, hx, hEq₁⟩, ⟨_, hy, hEq₂⟩⟩ ↦ ⟨ξ₁,
       ⟨hx, toOrd_injective (Ordinal.toZFSet_injective
         (hEq₁.symm.trans hEq₂)) ▸ hy⟩, hEq₁⟩⟩
+
 /-- `ZFSet.ofOrdinalSub κ` preserves binary unions. -/
 theorem ofOrdinalSub_union (κ : Ordinal.{u}) (X Y : Set κ.ToType) :
     ofOrdinalSub κ (X ∪ Y) = ofOrdinalSub κ X ∪ ofOrdinalSub κ Y := by
@@ -303,6 +341,7 @@ theorem ofOrdinalSub_union (κ : Ordinal.{u}) (X Y : Set κ.ToType) :
       h.imp (fun hx ↦ ⟨ξ, hx, hEq⟩) (fun hy ↦ ⟨ξ, hy, hEq⟩),
     fun h ↦ h.elim (fun ⟨ξ, hx, hEq⟩ ↦ ⟨ξ, .inl hx, hEq⟩)
       (fun ⟨ξ, hy, hEq⟩ ↦ ⟨ξ, .inr hy, hEq⟩)⟩
+
 /-- Every `ZFSet.ofOrdinalSub κ X` is a subset of `κ.toZFSet`. -/
 theorem ofOrdinalSub_subset (κ : Ordinal.{u}) (X : Set κ.ToType) :
     ofOrdinalSub κ X ⊆ κ.toZFSet :=
@@ -316,10 +355,13 @@ open ZFSet (ofOrdinalSub)
 
 private abbrev bv {n : ℕ} (i : Fin n) : Language.set.Term (Empty ⊕ Fin n) :=
   Term.var (Sum.inr i)
+
 private def bdIsSingleton {n : ℕ} (u x : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bv x).bdMem (bv u)) ⊓ bdAll (bv u) ((bv (Fin.last n)).bdEqual (bv x.castSucc))
+
 private lemma isDelta0_bdIsSingleton {n : ℕ} (u x : Fin n) : (bdIsSingleton u x).IsDelta0 :=
   (IsDelta0.mem _ _).inf (IsDelta0.bdAll _ (IsDelta0.equal _ _))
+
 private lemma realize_bdIsSingleton {n : ℕ} (u x : Fin n) (xs : Fin n → ZFSet.{u}) :
     (bdIsSingleton u x).Realize Empty.elim xs ↔ xs u = {xs x} := by
   simp only [bdIsSingleton, bv, realize_inf, Term.realize_bdMem, realize_bdAll, realize_bdEqual,
@@ -328,10 +370,12 @@ private lemma realize_bdIsSingleton {n : ℕ} (u x : Fin n) (xs : Fin n → ZFSe
       ⟨fun hz ↦ ZFSet.mem_singleton.mpr (hall z hz),
        fun hz ↦ ZFSet.mem_singleton.mp hz ▸ hxu⟩,
     fun hEq ↦ hEq ▸ ⟨ZFSet.mem_singleton.mpr rfl, fun _ ↦ ZFSet.mem_singleton.mp⟩⟩
+
 private def bdIsUpair {n : ℕ} (u x y : Fin n) : Language.set.BoundedFormula Empty n :=
   ((bv x).bdMem (bv u)) ⊓ (((bv y).bdMem (bv u)) ⊓
     bdAll (bv u) (((bv (Fin.last n)).bdEqual (bv x.castSucc)) ⊔
       ((bv (Fin.last n)).bdEqual (bv y.castSucc))))
+
 private lemma realize_bdIsUpair {n : ℕ} (u x y : Fin n) (xs : Fin n → ZFSet.{u}) :
     (bdIsUpair u x y).Realize Empty.elim xs ↔ xs u = ({xs x, xs y} : ZFSet.{u}) := by
   simp only [bdIsUpair, bv, realize_inf, Term.realize_bdMem, realize_bdAll, realize_sup,
@@ -343,17 +387,20 @@ private lemma realize_bdIsUpair {n : ℕ} (u x y : Fin n) (xs : Fin n → ZFSet.
     fun hEq ↦ hEq ▸ ⟨ZFSet.mem_insert_iff.mpr (.inl rfl),
       ZFSet.mem_insert_iff.mpr (.inr (ZFSet.mem_singleton.mpr rfl)),
       fun _ hz ↦ by simpa [ZFSet.mem_insert_iff, ZFSet.mem_singleton] using hz⟩⟩
+
 private def bdIsPair {n : ℕ} (p x y : Fin n) : Language.set.BoundedFormula Empty n :=
   (bdEx (bv p) (bdIsSingleton (Fin.last n) x.castSucc)) ⊓
     ((bdEx (bv p) (bdIsUpair (Fin.last n) x.castSucc y.castSucc)) ⊓
       bdAll (bv p) ((bdIsSingleton (Fin.last n) x.castSucc) ⊔
         (bdIsUpair (Fin.last n) x.castSucc y.castSucc)))
+
 private lemma isDelta0_bdIsPair {n : ℕ} (p x y : Fin n) : (bdIsPair p x y).IsDelta0 :=
   have hu (u v w : Fin (n + 1)) : (bdIsUpair u v w).IsDelta0 :=
     (IsDelta0.mem _ _).inf ((IsDelta0.mem _ _).inf
       (IsDelta0.bdAll _ ((IsDelta0.equal _ _).sup (IsDelta0.equal _ _))))
   (IsDelta0.bdEx _ (isDelta0_bdIsSingleton _ _)).inf ((IsDelta0.bdEx _ (hu _ _ _)).inf
     (IsDelta0.bdAll _ ((isDelta0_bdIsSingleton _ _).sup (hu _ _ _))))
+
 private lemma realize_bdIsPair {n : ℕ} (p x y : Fin n) (xs : Fin n → ZFSet.{u}) :
     (bdIsPair p x y).Realize Empty.elim xs ↔ xs p = ZFSet.pair (xs x) (xs y) := by
   simp only [bdIsPair, bv, realize_inf, realize_bdEx, realize_bdAll, realize_sup,
@@ -377,6 +424,7 @@ def IsElementaryEmbedding (M N : ZFClass.{u}) (j : ZFSet.{u} → ZFSet.{u}) : Pr
     ∀ ⦃n : ℕ⦄ (φ : Language.set.BoundedFormula Empty n) (xs : Fin n → M),
       φ.Realize Empty.elim xs ↔
         φ.Realize Empty.elim (fun i ↦ (⟨j (xs i).1, hj (xs i).1 (xs i).2⟩ : N))
+
 @[grind =] theorem isElementaryEmbedding_iff :
     IsElementaryEmbedding M N j ↔
       ∃ hj : ∀ x ∈ M, j x ∈ N,
@@ -384,26 +432,31 @@ def IsElementaryEmbedding (M N : ZFClass.{u}) (j : ZFSet.{u} → ZFSet.{u}) : Pr
           φ.Realize Empty.elim xs ↔
             φ.Realize Empty.elim (fun i ↦ (⟨j (xs i).1, hj (xs i).1 (xs i).2⟩ : N)) :=
   Iff.rfl
+
 /-- Positive witness: the identity map is an elementary embedding on every class `M`. -/
 @[simp] theorem isElementaryEmbedding_id (M : ZFClass.{u}) : IsElementaryEmbedding M M id :=
   ⟨fun _ hx ↦ hx, fun _ _ _ ↦ Iff.rfl⟩
+
 /-- Every elementary embedding is injective on its domain `M`. -/
 theorem IsElementaryEmbedding.map_eq_iff (hj : IsElementaryEmbedding M N j) {x y : ZFSet.{u}}
     (hx : x ∈ M) (hy : y ∈ M) : j x = j y ↔ x = y := by
   have h := hj.2 ((bv (0 : Fin 2)).bdEqual (bv 1)) (![⟨x, hx⟩, ⟨y, hy⟩] : Fin 2 → M)
   simp only [bv, BoundedFormula.realize_bdEqual, Term.realize_var, Sum.elim_inr,
     Matrix.cons_val_zero, Matrix.cons_val_one, Subtype.mk.injEq] at h; exact h.symm
+
 /-- Every elementary embedding preserves and reflects membership on its domain `M`. -/
 theorem IsElementaryEmbedding.map_mem_iff (hj : IsElementaryEmbedding M N j) {x y : ZFSet.{u}}
     (hx : x ∈ M) (hy : y ∈ M) : j x ∈ j y ↔ x ∈ y := by
   have h := hj.2 ((bv (0 : Fin 2)).bdMem (bv 1)) (![⟨x, hx⟩, ⟨y, hy⟩] : Fin 2 → M)
   simp only [bv, Term.realize_bdMem, relMap_memSymb, Term.realize_var, Sum.elim_inr,
     Matrix.cons_val_zero, Matrix.cons_val_one] at h; exact h.symm
+
 /-- Negative witness: the constant empty map is not an elementary embedding on `Set.univ`. -/
 theorem not_isElementaryEmbedding_univ_const_empty :
     ¬ IsElementaryEmbedding (Set.univ : ZFClass.{u}) Set.univ (fun _ ↦ ∅) := fun h ↦
   ZFSet.notMem_empty ∅ (Eq.subst (motive := fun s ↦ (∅ : ZFSet.{u}) ∈ s)
     ((h.map_eq_iff trivial trivial).mp rfl).symm (ZFSet.mem_singleton.mpr rfl))
+
 /-- **$\Delta_0$ transfer**: if `M` is transitive and `j : Set.univ → M` is elementary, then every
 $\Delta_0$ formula holds in `ZFSet` at `xs` iff it holds in `ZFSet` at `j ∘ xs`. -/
 theorem IsElementaryEmbedding.realize_zfSet_iff_of_isDelta0 (hM : M.IsTransitiveClass)
@@ -416,6 +469,7 @@ theorem IsElementaryEmbedding.realize_zfSet_iff_of_isDelta0 (hM : M.IsTransitive
     (fun i ↦ (⟨xs i, trivial⟩ : (Set.univ : ZFClass.{u})))
   have h3 := hφ.realize_subtype_iff hM Empty.elim (fun i ↦ (⟨j (xs i), hj.1 _ trivial⟩ : M))
   rw [he] at h1 h3; exact h1.trans ((hj.2 φ _).trans h3.symm)
+
 /-- An elementary embedding into a transitive class preserves and reflects subset inclusion. -/
 theorem IsElementaryEmbedding.map_subset_iff (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a b : ZFSet.{u}) : j a ⊆ j b ↔ a ⊆ b := by
@@ -423,6 +477,7 @@ theorem IsElementaryEmbedding.map_subset_iff (hM : M.IsTransitiveClass)
     (IsDelta0.bdAll _ (IsDelta0.mem _ _)) ![a, b]
   simp only [bv, realize_bdAll, Term.realize_bdMem, ZFSet.relMap_memSymb, Term.realize_var,
     Sum.elim_inr, Matrix.cons_val_zero, Matrix.cons_val_one, Function.comp_apply] at h; exact h.symm
+
 /-- An elementary embedding into a transitive class preserves `∅`. -/
 theorem IsElementaryEmbedding.map_empty (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) : j ∅ = ∅ := by
@@ -432,6 +487,7 @@ theorem IsElementaryEmbedding.map_empty (hM : M.IsTransitiveClass)
     Sum.elim_inr, Matrix.cons_val_zero, Function.comp_apply] at h
   ext z; exact ⟨fun hz ↦ (h (fun _ hz0 ↦ ZFSet.notMem_empty _ hz0) z hz).elim,
     fun hz ↦ (ZFSet.notMem_empty z hz).elim⟩
+
 /-- An elementary embedding into a transitive class preserves singletons `{a}`. -/
 theorem IsElementaryEmbedding.map_singleton (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a : ZFSet.{u}) : j {a} = {j a} := by
@@ -439,6 +495,7 @@ theorem IsElementaryEmbedding.map_singleton (hM : M.IsTransitiveClass)
     (isDelta0_bdIsSingleton _ _) ![{a}, a]).mp ((realize_bdIsSingleton _ _ _).mpr rfl)
   simpa only [realize_bdIsSingleton, Function.comp_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one] using h
+
 /-- An elementary embedding into a transitive class preserves binary unions `a ∪ b`. -/
 theorem IsElementaryEmbedding.map_union (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a b : ZFSet.{u}) : j (a ∪ b) = j a ∪ j b := by
@@ -453,11 +510,13 @@ theorem IsElementaryEmbedding.map_union (hM : M.IsTransitiveClass)
   have hv := h ⟨fun _ hz ↦ ZFSet.mem_union.mpr (.inl hz),
     fun _ hz ↦ ZFSet.mem_union.mpr (.inr hz), fun _ hz ↦ ZFSet.mem_union.mp hz⟩
   ext z; simp only [ZFSet.mem_union]; exact ⟨hv.2.2 z, fun hz ↦ hz.elim (hv.1 z) (hv.2.1 z)⟩
+
 /-- An elementary embedding into a transitive class preserves `insert`. -/
 theorem IsElementaryEmbedding.map_insert (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a b : ZFSet.{u}) :
     j (insert a b) = insert (j a) (j b) := by
   rw [show insert a b = {a} ∪ b by ext; simp, hj.map_union hM, hj.map_singleton hM]; ext; simp
+
 /-- An elementary embedding into a transitive class preserves binary intersections `a ∩ b`. -/
 theorem IsElementaryEmbedding.map_inter (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a b : ZFSet.{u}) : j (a ∩ b) = j a ∩ j b := by
@@ -472,12 +531,14 @@ theorem IsElementaryEmbedding.map_inter (hM : M.IsTransitiveClass)
   have hv := h ⟨fun _ hz ↦ ZFSet.mem_inter.mp hz,
     fun _ hza hzb ↦ ZFSet.mem_inter.mpr ⟨hza, hzb⟩⟩
   ext z; simp only [ZFSet.mem_inter]; exact ⟨hv.1 z, fun ⟨hza, hzb⟩ ↦ hv.2 z hza hzb⟩
+
 /-- An elementary embedding into a transitive class preserves Kuratowski ordered pairs. -/
 theorem IsElementaryEmbedding.map_pair (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) (a b : ZFSet.{u}) :
     j (ZFSet.pair a b) = ZFSet.pair (j a) (j b) := by
   rw [ZFSet.pair, ZFSet.pair, hj.map_insert hM, hj.map_singleton hM, hj.map_singleton hM,
     hj.map_insert hM, hj.map_singleton hM]
+
 /-- An elementary embedding into a transitive class maps von Neumann ordinals to ordinals. -/
 theorem IsElementaryEmbedding.isOrdinal_map (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) {x : ZFSet.{u}} (hx : x.IsOrdinal) :
@@ -486,6 +547,7 @@ theorem IsElementaryEmbedding.isOrdinal_map (hM : M.IsTransitiveClass)
     ((ZFSet.realize_thetaOrd_zfSet_iff x).mpr hx)
   rwa [show (j ∘ ![x]) = ![j x] from funext (Fin.forall_fin_one.mpr rfl),
     ZFSet.realize_thetaOrd_zfSet_iff] at h
+
 /-- An elementary embedding into a transitive class fixes every finite von Neumann ordinal. -/
 theorem IsElementaryEmbedding.map_natCast_toZFSet (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) :
@@ -494,6 +556,7 @@ theorem IsElementaryEmbedding.map_natCast_toZFSet (hM : M.IsTransitiveClass)
   | n + 1 => by
     rw [Nat.cast_add_one, Ordinal.toZFSet_add_one, hj.map_insert hM,
       hj.map_natCast_toZFSet hM n, ← Ordinal.toZFSet_add_one]
+
 /-- An elementary embedding into a transitive class fixes the von Neumann ordinal $\omega$. -/
 theorem IsElementaryEmbedding.map_omega0_toZFSet (hM : M.IsTransitiveClass)
     (hj : IsElementaryEmbedding Set.univ M j) :
@@ -543,13 +606,16 @@ variable {M : ZFClass.{u}} {j : ZFSet.{u} → ZFSet.{u}} {κ : Ordinal.{u}}
 def HasCriticalPoint (M : ZFClass.{u}) (j : ZFSet.{u} → ZFSet.{u}) (κ : Ordinal.{u}) : Prop :=
   M.IsTransitiveClass ∧ IsElementaryEmbedding Set.univ M j ∧
     (∀ ξ < κ, j ξ.toZFSet = ξ.toZFSet) ∧ κ.toZFSet ∈ j κ.toZFSet
+
 @[simp, grind =] theorem hasCriticalPoint_iff :
     HasCriticalPoint M j κ ↔
       M.IsTransitiveClass ∧ IsElementaryEmbedding Set.univ M j ∧
         (∀ ξ < κ, j ξ.toZFSet = ξ.toZFSet) ∧ κ.toZFSet ∈ j κ.toZFSet := Iff.rfl
+
 /-- Negative witness: the identity map has no critical point. -/
 theorem not_hasCriticalPoint_id (M : ZFClass.{u}) (κ : Ordinal.{u}) :
     ¬ HasCriticalPoint M id κ := fun ⟨_, _, _, hmem⟩ ↦ ZFSet.mem_irrefl _ hmem
+
 /-- Every critical point $\kappa$ of an elementary inner-model embedding satisfies $\omega <
 \kappa$. -/
 theorem HasCriticalPoint.omega0_lt (hc : HasCriticalPoint M j κ) : Ordinal.omega0 < κ := by
@@ -557,6 +623,7 @@ theorem HasCriticalPoint.omega0_lt (hc : HasCriticalPoint M j κ) : Ordinal.omeg
   · exact ZFSet.mem_irrefl _ (hc.2.1.map_omega0_toZFSet hc.1 ▸ hc.2.2.2)
   · obtain ⟨n, rfl⟩ := Ordinal.lt_omega0.mp hlt
     exact ZFSet.mem_irrefl _ (hc.2.1.map_natCast_toZFSet hc.1 n ▸ hc.2.2.2)
+
 private lemma HasCriticalPoint.map_pair_mem_of_mem (hc : HasCriticalPoint M j κ) {a : Ordinal.{u}}
     (ha : a < κ) {S R : ZFSet.{u}} (hsub : ∀ z ∈ S, ZFSet.pair a.toZFSet z ∈ R)
     (hS : κ.toZFSet ∈ j S) : ∃ p ∈ j R, p = ZFSet.pair a.toZFSet κ.toZFSet := by
@@ -569,6 +636,7 @@ private lemma HasCriticalPoint.map_pair_mem_of_mem (hc : HasCriticalPoint M j κ
     Matrix.head_cons, Matrix.tail_cons, Fin.snoc_last, Fin.snoc_castSucc, Function.comp_apply] at h
   have hp := (h fun z hz ↦ ⟨ZFSet.pair a.toZFSet z, hsub z hz, rfl⟩) κ.toZFSet hS
   rwa [hc.2.2.1 a ha] at hp
+
 private lemma HasCriticalPoint.iInter_ofOrdinalSub_mem (hc : HasCriticalPoint M j κ)
     {γ : Ordinal.{u}} (hγ : γ < κ) (g : γ.ToType → Set κ.ToType)
     (hg : ∀ i, κ.toZFSet ∈ j (ofOrdinalSub κ (g i))) :
@@ -604,6 +672,7 @@ private lemma HasCriticalPoint.iInter_ofOrdinalSub_mem (hc : HasCriticalPoint M 
     obtain ⟨ξ, hξ, rfl⟩ := ZFSet.mem_ofOrdinalSub_iff.mp hz
     exact ZFSet.mem_iUnion.mpr ⟨i, ZFSet.mem_iUnion.mpr ⟨⟨ξ, hξ⟩,
       ZFSet.mem_singleton.mpr (by simp [i, toOrd])⟩⟩
+
 /-- The canonical ultrafilter $\{X \subseteq \kappa.\mathrm{ToType} \mid \kappa \in j(X)\}$
 induced at a critical point $\kappa$ of an elementary embedding $j : V \to M$. -/
 noncomputable def HasCriticalPoint.ultrafilter (hc : HasCriticalPoint M j κ) :
@@ -627,8 +696,10 @@ noncomputable def HasCriticalPoint.ultrafilter (hc : HasCriticalPoint M j κ) :
         ZFSet.mem_inter.mpr ⟨hs, hc_mem⟩)⟩
     rw [← hc.2.1.map_union hc.1, ← ZFSet.ofOrdinalSub_union, Set.union_compl_self,
       ZFSet.ofOrdinalSub_univ]; exact hc.2.2.2
+
 @[simp] theorem HasCriticalPoint.mem_ultrafilter_iff (hc : HasCriticalPoint M j κ)
     {X : Set κ.ToType} : X ∈ hc.ultrafilter ↔ κ.toZFSet ∈ j (ofOrdinalSub κ X) := Iff.rfl
+
 /-- The ultrafilter induced by a critical point is nonprincipal. -/
 theorem HasCriticalPoint.isNonprincipal_ultrafilter (hc : HasCriticalPoint M j κ) :
     (hc.ultrafilter : Filter κ.ToType).IsNonprincipal := fun x ↦ by
@@ -636,6 +707,7 @@ theorem HasCriticalPoint.isNonprincipal_ultrafilter (hc : HasCriticalPoint M j �
   rw [Ultrafilter.mem_coe, Ultrafilter.compl_mem_iff_notMem, hc.mem_ultrafilter_iff,
     ZFSet.ofOrdinalSub_singleton, hc.2.1.map_singleton hc.1, hc.2.2.1 _ hlt, ZFSet.mem_singleton]
   exact fun hEq ↦ hlt.ne' (Ordinal.toZFSet_injective hEq)
+
 private lemma HasCriticalPoint.card_lt_of_lt (hc : HasCriticalPoint M j κ) {γ : Ordinal.{u}}
     (hγ : γ < κ) : γ.card < κ.card := by
   by_contra! hle
@@ -652,10 +724,12 @@ private lemma HasCriticalPoint.card_lt_of_lt (hc : HasCriticalPoint M j κ) {γ 
           Set.mem_iInter.mp hx i hi.symm,
       ZFSet.ofOrdinalSub_empty, hc.2.1.map_empty hc.1] at hinter
   exact ZFSet.notMem_empty _ hinter
+
 /-- The critical point $\kappa$ of an elementary inner-model embedding is an initial ordinal. -/
 theorem HasCriticalPoint.ord_card_eq (hc : HasCriticalPoint M j κ) : κ.card.ord = κ :=
   le_antisymm (Cardinal.ord_card_le κ) (le_of_not_gt fun hlt ↦
     (hc.card_lt_of_lt hlt).ne (Cardinal.card_ord κ.card))
+
 /-- Every critical point $\kappa$ of an elementary inner-model embedding has measurable
 cardinality (`Cardinal.IsMeasurable κ.card`). -/
 theorem HasCriticalPoint.isMeasurable_card (hc : HasCriticalPoint M j κ) :
@@ -687,18 +761,23 @@ tuples into `κ.ord.ToType`. -/
 def extenderProj {a b : Finset lam.ToType} (hab : a ⊆ b)
     (u : {v : b → κ.ord.ToType // StrictMono v}) : {v : a → κ.ord.ToType // StrictMono v} :=
   ⟨fun x ↦ u.1 ⟨x.1, hab x.2⟩, fun _ _ hxy ↦ u.2 hxy⟩
+
 theorem extenderProj_def {a b : Finset lam.ToType} (hab : a ⊆ b)
     (u : {v : b → κ.ord.ToType // StrictMono v}) :
     extenderProj hab u = ⟨fun x ↦ u.1 ⟨x.1, hab x.2⟩, fun _ _ hxy ↦ u.2 hxy⟩ := rfl
+
 @[simp] theorem extenderProj_val_apply {a b : Finset lam.ToType} (hab : a ⊆ b)
     (u : {v : b → κ.ord.ToType // StrictMono v}) (x : a) :
     (extenderProj hab u).1 x = u.1 ⟨x.1, hab x.2⟩ := rfl
+
 @[simp] theorem extenderProj_extenderProj {a b c : Finset lam.ToType} (hab : a ⊆ b)
     (hbc : b ⊆ c) (u : {v : c → κ.ord.ToType // StrictMono v}) :
     extenderProj hab (extenderProj hbc u) = extenderProj (hab.trans hbc) u := rfl
+
 @[simp] theorem extenderProj_refl {a : Finset lam.ToType}
     (u : {v : a → κ.ord.ToType // StrictMono v}) :
     extenderProj (Finset.Subset.refl a) u = u := rfl
+
 /-- Direct-limit membership relation on representatives $(a, f)$ of $\mathrm{Ult}(V, E)$. -/
 def ExtenderUltMem
     (E : (a : Finset lam.ToType) → Filter {v : a → κ.ord.ToType // StrictMono v})
@@ -707,12 +786,14 @@ def ExtenderUltMem
   {u : {v : (x.1 ∪ y.1 : Finset lam.ToType) → κ.ord.ToType // StrictMono v} |
     x.2 (extenderProj Finset.subset_union_left u) ∈
       y.2 (extenderProj Finset.subset_union_right u)} ∈ E (x.1 ∪ y.1)
+
 @[simp, grind =] theorem extenderUltMem_iff
     {x y : Σ a : Finset lam.ToType, ({v : a → κ.ord.ToType // StrictMono v} → ZFSet.{u})} :
     ExtenderUltMem E x y ↔
       {u : {v : (x.1 ∪ y.1 : Finset lam.ToType) → κ.ord.ToType // StrictMono v} |
         x.2 (extenderProj Finset.subset_union_left u) ∈
           y.2 (extenderProj Finset.subset_union_right u)} ∈ E (x.1 ∪ y.1) := Iff.rfl
+
 /-- Pressing-down witness predicate for an extender filter family `E` at $a \cup \{\gamma\}$. -/
 def ExtenderPressesDownAt
     (E : (a : Finset lam.ToType) → Filter {v : a → κ.ord.ToType // StrictMono v})
@@ -721,6 +802,7 @@ def ExtenderPressesDownAt
   {u : {v : (a ∪ {γ} : Finset lam.ToType) → κ.ord.ToType // StrictMono v} |
     f (extenderProj Finset.subset_union_left u) =
       u.1 ⟨γ, Finset.subset_union_right (Finset.mem_singleton_self γ)⟩} ∈ E (a ∪ {γ})
+
 @[simp, grind =] theorem extenderPressesDownAt_iff {a : Finset lam.ToType}
     {f : {v : a → κ.ord.ToType // StrictMono v} → κ.ord.ToType} {γ : lam.ToType} :
     ExtenderPressesDownAt E a f γ ↔
@@ -728,6 +810,7 @@ def ExtenderPressesDownAt
         f (extenderProj Finset.subset_union_left u) =
           u.1 ⟨γ, Finset.subset_union_right (Finset.mem_singleton_self γ)⟩}
         ∈ E (a ∪ {γ}) := Iff.rfl
+
 /-- Positive witness: evaluation at $\gamma_0$ presses down at $\gamma_0$ on `⊤` ($\kappa = 2$,
 $\lambda = 1$). -/
 theorem extenderPressesDownAt_top_eval :
@@ -737,6 +820,7 @@ theorem extenderPressesDownAt_top_eval :
       (fun u ↦ u.1 ⟨γ₀, Finset.mem_singleton_self γ₀⟩) γ₀ := by
   intro γ₀; rw [extenderPressesDownAt_iff, Filter.mem_top, Set.eq_univ_iff_forall]
   exact fun _ ↦ Set.mem_ofPred_eq.mpr rfl
+
 /-- Negative witness: constant `0` does not press down at $\gamma_0$ on `⊤` ($\kappa = 2$,
 $\lambda = 1$). -/
 theorem not_extenderPressesDownAt_top_zero :
@@ -776,6 +860,7 @@ def IsExtender (κ : Cardinal.{u}) (lam : Ordinal.{u})
         (fun u : {v : ({kPt} : Finset lam.ToType) → κ.ord.ToType // StrictMono v} ↦
           u.1 ⟨kPt, Finset.mem_singleton_self _⟩) ⁻¹' X ∈ E {kPt} ↔
         κ.ord.toZFSet ∈ j (ZFSet.ofOrdinalSub κ.ord X)
+
 @[grind =] theorem isExtender_iff {κ : Cardinal.{u}} {lam : Ordinal.{u}}
     {E : (a : Finset lam.ToType) → Filter {v : a → κ.ord.ToType // StrictMono v}} :
     IsExtender κ lam E ↔
@@ -798,6 +883,7 @@ def IsExtender (κ : Cardinal.{u}) (lam : Ordinal.{u})
             (fun u : {v : ({kPt} : Finset lam.ToType) → κ.ord.ToType // StrictMono v} ↦
               u.1 ⟨kPt, Finset.mem_singleton_self _⟩) ⁻¹' X ∈ E {kPt} ↔
             κ.ord.toZFSet ∈ j (ZFSet.ofOrdinalSub κ.ord X) := Iff.rfl
+
 /-- Negative witness: the constant bottom filter family is never an extender. -/
 theorem not_isExtender_bot {κ : Cardinal.{u}} {lam : Ordinal.{u}} :
     ¬ IsExtender κ lam (fun _ ↦ ⊥) := by
@@ -812,13 +898,16 @@ ordinal function $f$ on $\delta$. -/
 noncomputable def ordinalFuncGraph (δ : Ordinal.{u}) (f : Ordinal.{u} → Ordinal.{u}) :
     ZFSet.{u} :=
   iUnion fun ξ : Set.Iio δ ↦ {pair ξ.1.toZFSet (f ξ.1).toZFSet}
+
 theorem ordinalFuncGraph_def (δ : Ordinal.{u}) (f : Ordinal.{u} → Ordinal.{u}) :
     ordinalFuncGraph δ f =
       iUnion fun ξ : Set.Iio δ ↦ {pair ξ.1.toZFSet (f ξ.1).toZFSet} := rfl
+
 @[simp, grind =] theorem mem_ordinalFuncGraph_iff {δ : Ordinal.{u}}
     {f : Ordinal.{u} → Ordinal.{u}} {z : ZFSet.{u}} :
     z ∈ ordinalFuncGraph δ f ↔ ∃ ξ < δ, z = pair ξ.toZFSet (f ξ).toZFSet := by
   simp [ordinalFuncGraph]
+
 /-- If `f` maps ordinals `< δ` into `< γ`, then `ordinalFuncGraph δ f` is a set-theoretic
 function `δ → γ` whose ordered-pair membership characterizes `f`. -/
 theorem isFunc_ordinalFuncGraph {δ γ : Ordinal.{u}} {f : Ordinal.{u} → Ordinal.{u}}
@@ -853,6 +942,7 @@ def IsWoodin (δ : Ordinal.{u}) : Prop :=
         ZFClass.HasCriticalPoint M j κ ∧
         ZFSet.pair κ.toZFSet η.toZFSet ∈ j (ZFSet.ordinalFuncGraph δ f) ∧
         ∀ x ∈ ZFSet.vonNeumann η, x ∈ M
+
 @[grind =] theorem isWoodin_iff {δ : Ordinal.{u}} :
     δ.IsWoodin ↔
       ∀ f : Ordinal.{u} → Ordinal.{u}, (∀ ξ < δ, f ξ < δ) →
@@ -861,12 +951,15 @@ def IsWoodin (δ : Ordinal.{u}) : Prop :=
             ZFClass.HasCriticalPoint M j κ ∧
             ZFSet.pair κ.toZFSet η.toZFSet ∈ j (ZFSet.ordinalFuncGraph δ f) ∧
             ∀ x ∈ ZFSet.vonNeumann η, x ∈ M := Iff.rfl
+
 /-- Negative witness: `0` is not a Woodin ordinal. -/
 theorem not_isWoodin_zero : ¬ IsWoodin (0 : Ordinal.{u}) := fun h ↦
   let ⟨κ, hκ, _⟩ := h id fun _ hξ ↦ hξ; (zero_le : (0 : Ordinal.{u}) ≤ κ).not_gt hκ
+
 /-- Every Woodin ordinal $\delta$ is strictly greater than $\omega$. -/
 theorem IsWoodin.omega0_lt {δ : Ordinal.{u}} (hδ : δ.IsWoodin) : omega0 < δ :=
   let ⟨_, hκ, _, _, _, _, hc, _⟩ := hδ id fun _ hξ ↦ hξ; hc.omega0_lt.trans hκ
+
 /-- Every Woodin ordinal $\delta$ is a limit ordinal. -/
 theorem IsWoodin.isSuccLimit {δ : Ordinal.{u}} (hδ : δ.IsWoodin) : Order.IsSuccLimit δ := by
   rw [Order.isSuccLimit_iff]
@@ -875,6 +968,7 @@ theorem IsWoodin.isSuccLimit {δ : Ordinal.{u}} (hδ : δ.IsWoodin) : Order.IsSu
   obtain rfl : δ = Order.succ a := le_antisymm (not_lt.mp hle) (Order.succ_le_of_lt ha)
   obtain ⟨κ, hκ, hcl, _, _, _, hc, -⟩ := hδ (fun _ ↦ a) fun _ _ ↦ Order.lt_succ a
   exact not_lt_of_ge (Order.lt_succ_iff.mp hκ) (hcl 0 (pos_of_gt hc.omega0_lt))
+
 /-- Below any Woodin ordinal $\delta$ and above any $\alpha < \delta$, there exists a critical
 point $\kappa \in (\alpha, \delta)$ of an elementary inner-model embedding. -/
 theorem IsWoodin.exists_gt_lt_and_hasCriticalPoint {δ : Ordinal.{u}} (hδ : δ.IsWoodin)
@@ -889,12 +983,14 @@ theorem IsWoodin.exists_gt_lt_and_hasCriticalPoint {δ : Ordinal.{u}} (hδ : δ.
     · exact pos_of_gt hδ.omega0_lt
   exact ⟨κ, (lt_add_one α).trans (by simpa [f] using hcl 0 (pos_of_gt hc.omega0_lt)),
     hκ, M, j, hc⟩
+
 /-- Every Woodin ordinal $\delta$ is an initial ordinal. -/
 theorem IsWoodin.ord_card_eq {δ : Ordinal.{u}} (hδ : δ.IsWoodin) : δ.card.ord = δ :=
   le_antisymm (Cardinal.ord_card_le δ) (le_of_not_gt fun hlt ↦
     let ⟨_, hκ1, hκ2, _, _, hc⟩ := hδ.exists_gt_lt_and_hasCriticalPoint hlt
     not_lt_of_ge (card_le_card hκ2.le)
       (Cardinal.ord_lt_ord.mp (hc.ord_card_eq.symm ▸ hκ1)))
+
 /-- Every Woodin ordinal $\delta$ is regular ($\mathrm{cof}(\delta) = \delta.\mathrm{card}$). -/
 theorem IsWoodin.cof_eq_card {δ : Ordinal.{u}} (hδ : δ.IsWoodin) : δ.cof = δ.card := by
   refine le_antisymm (cof_le_card δ) (le_of_not_gt fun hcof ↦ ?_); classical
@@ -938,11 +1034,14 @@ end Ordinal
 namespace Cardinal
 /-- A cardinal $\delta$ is *Woodin* if its initial ordinal `δ.ord` satisfies `Ordinal.IsWoodin`. -/
 def IsWoodin (δ : Cardinal.{u}) : Prop := Ordinal.IsWoodin δ.ord
+
 @[simp, grind =] theorem isWoodin_iff {δ : Cardinal.{u}} :
     δ.IsWoodin ↔ Ordinal.IsWoodin δ.ord := Iff.rfl
+
 /-- Every Woodin cardinal $\delta$ is uncountable ($\aleph_0 < \delta$). -/
 theorem IsWoodin.aleph0_lt {δ : Cardinal.{u}} (hδ : δ.IsWoodin) : ℵ₀ < δ := by
   rw [← ord_lt_ord, ord_aleph0]; exact hδ.omega0_lt
+
 /-- Below any Woodin cardinal $\delta$ and above any $\mu < \delta$, there exists a measurable
 cardinal $\kappa \in (\mu, \delta)$. -/
 theorem IsWoodin.exists_isMeasurable {δ : Cardinal.{u}} (hδ : δ.IsWoodin)
@@ -950,17 +1049,21 @@ theorem IsWoodin.exists_isMeasurable {δ : Cardinal.{u}} (hδ : δ.IsWoodin)
   obtain ⟨κ₀, h1, h2, _, _, hc⟩ :=
     Ordinal.IsWoodin.exists_gt_lt_and_hasCriticalPoint hδ (ord_lt_ord.mpr hμ)
   refine ⟨κ₀.card, ?_, ?_, hc.isMeasurable_card⟩ <;> rwa [← ord_lt_ord, hc.ord_card_eq]
+
 /-- Every Woodin cardinal $\delta$ is a strong limit cardinal. -/
 theorem IsWoodin.isStrongLimit {δ : Cardinal.{u}} (hδ : δ.IsWoodin) : δ.IsStrongLimit :=
   ⟨(aleph0_pos.trans hδ.aleph0_lt).ne', fun _ hμ ↦
     let ⟨_, hμκ, hκδ, hm⟩ := hδ.exists_isMeasurable hμ
     (hm.isStrongLimit.isStrongPrelimit hμκ).trans hκδ⟩
+
 /-- Every Woodin cardinal $\delta$ is regular. -/
 theorem IsWoodin.isRegular {δ : Cardinal.{u}} (hδ : δ.IsWoodin) : δ.IsRegular :=
   ⟨hδ.aleph0_lt.le, by rw [Ordinal.IsWoodin.cof_eq_card hδ, card_ord]⟩
+
 /-- Every Woodin cardinal $\delta$ is strongly inaccessible (`Cardinal.IsInaccessible`). -/
 theorem IsWoodin.isInaccessible {δ : Cardinal.{u}} (hδ : δ.IsWoodin) : δ.IsInaccessible :=
   ⟨hδ.aleph0_lt, hδ.isRegular.le_cof_ord, hδ.isStrongLimit.isStrongPrelimit⟩
+
 /-- Every Woodin cardinal $\delta$ equals the supremum of the measurable cardinals below
 $\delta$. -/
 theorem IsWoodin.sSup_measurable_lt_eq {δ : Cardinal.{u}} (hδ : δ.IsWoodin) :
@@ -971,18 +1074,23 @@ theorem IsWoodin.sSup_measurable_lt_eq {δ : Cardinal.{u}} (hδ : δ.IsWoodin) :
     (le_of_forall_lt fun _ hμ ↦ ?_)
   obtain ⟨_, hμκ, hκδ, hm⟩ := hδ.exists_isMeasurable hμ
   exact hμκ.trans_le (le_csSup hbdd ⟨hκδ, hm⟩)
+
 /-- Negative witness: `0` is not a Woodin cardinal. -/
 theorem not_isWoodin_zero : ¬ IsWoodin (0 : Cardinal.{u}) := by
   rw [isWoodin_iff, ord_zero]; exact Ordinal.not_isWoodin_zero
+
 /-- Negative witness: `ℵ₀` is not a Woodin cardinal. -/
 theorem not_isWoodin_aleph0 : ¬ IsWoodin (ℵ₀ : Cardinal.{u}) := fun h ↦ h.aleph0_lt.false
+
 /-- Negative witness: no successor cardinal `Order.succ μ` is a Woodin cardinal. -/
 theorem not_isWoodin_succ (μ : Cardinal.{u}) : ¬ IsWoodin (Order.succ μ) :=
   fun h ↦ Order.not_isSuccLimit_succ μ h.isStrongLimit.isSuccLimit
+
 /-- Every Woodin cardinal strictly exceeds $\aleph_\omega$. -/
 theorem aleph_omega0_lt_of_isWoodin {δ : Cardinal.{u}} (hδ : δ.IsWoodin) :
     aleph Ordinal.omega0 < δ :=
   aleph_omega0_lt_of_isRegular_isStrongLimit hδ.aleph0_lt hδ.isRegular hδ.isStrongLimit
+
 /-- Negative witness: $\aleph_\omega$ is not a Woodin cardinal. -/
 theorem not_isWoodin_aleph_omega0 : ¬ IsWoodin (aleph Ordinal.omega0 : Cardinal.{u}) :=
   fun h ↦ (aleph_omega0_lt_of_isWoodin h).false
@@ -1003,6 +1111,7 @@ def IsModelCompleteUltrafilter (M : ZFClass.{u}) (Ω : Ordinal.{u}) (uSet : ZFSe
   (∀ ξ < Ω, Ω.toZFSet.sep (· ≠ ξ.toZFSet) ∈ uSet) ∧
   ∀ γ < Ω, ∀ f ∈ M, IsFunc Ω.toZFSet γ.toZFSet f →
     ∃ η < γ, Ω.toZFSet.sep (fun α ↦ pair α η.toZFSet ∈ f) ∈ uSet
+
 theorem isModelCompleteUltrafilter_def (M : ZFClass.{u}) (Ω : Ordinal.{u}) (uSet : ZFSet.{u}) :
     M.IsModelCompleteUltrafilter Ω uSet =
       (uSet ∈ M ∧ uSet ⊆ Ω.toZFSet.powerset.sep (· ∈ M) ∧ (∅ : ZFSet.{u}) ∉ uSet ∧
@@ -1012,6 +1121,7 @@ theorem isModelCompleteUltrafilter_def (M : ZFClass.{u}) (Ω : Ordinal.{u}) (uSe
       (∀ ξ < Ω, Ω.toZFSet.sep (· ≠ ξ.toZFSet) ∈ uSet) ∧
       ∀ γ < Ω, ∀ f ∈ M, IsFunc Ω.toZFSet γ.toZFSet f →
         ∃ η < γ, Ω.toZFSet.sep (fun α ↦ pair α η.toZFSet ∈ f) ∈ uSet) := rfl
+
 @[grind =] theorem isModelCompleteUltrafilter_iff {Ω : Ordinal.{u}} {uSet : ZFSet.{u}} :
     M.IsModelCompleteUltrafilter Ω uSet ↔
       uSet ∈ M ∧ uSet ⊆ Ω.toZFSet.powerset.sep (· ∈ M) ∧ (∅ : ZFSet.{u}) ∉ uSet ∧
@@ -1021,41 +1131,51 @@ theorem isModelCompleteUltrafilter_def (M : ZFClass.{u}) (Ω : Ordinal.{u}) (uSe
       (∀ ξ < Ω, Ω.toZFSet.sep (· ≠ ξ.toZFSet) ∈ uSet) ∧
       ∀ γ < Ω, ∀ f ∈ M, IsFunc Ω.toZFSet γ.toZFSet f →
         ∃ η < γ, Ω.toZFSet.sep (fun α ↦ pair α η.toZFSet ∈ f) ∈ uSet := Iff.rfl
+
 /-- Negative witness: `∅` is never a relativized $\Omega$-complete ultrafilter. -/
 @[simp] theorem not_isModelCompleteUltrafilter_empty (M : ZFClass.{u}) (Ω : Ordinal.{u}) :
     ¬ M.IsModelCompleteUltrafilter Ω ∅ := fun h ↦ ZFSet.notMem_empty _ h.2.2.2.1
+
 /-- An ordinal `Ω` is *measurable inside `M`* if $\omega < \Omega$, `Ω` is an `M`-cardinal,
 and there exists an $\Omega$-complete nonprincipal ultrafilter `uSet ∈ M` on `Ω`. -/
 def IsModelMeasurable (M : ZFClass.{u}) (Ω : Ordinal.{u}) : Prop :=
   Ordinal.omega0 < Ω ∧ M.IsInnerModelCardinal Ω ∧
     ∃ uSet : ZFSet.{u}, M.IsModelCompleteUltrafilter Ω uSet
+
 theorem isModelMeasurable_def (M : ZFClass.{u}) (Ω : Ordinal.{u}) :
     M.IsModelMeasurable Ω =
       (Ordinal.omega0 < Ω ∧ M.IsInnerModelCardinal Ω ∧
         ∃ uSet : ZFSet.{u}, M.IsModelCompleteUltrafilter Ω uSet) := rfl
+
 @[grind =] theorem isModelMeasurable_iff {Ω : Ordinal.{u}} :
     M.IsModelMeasurable Ω ↔
       Ordinal.omega0 < Ω ∧ M.IsInnerModelCardinal Ω ∧
         ∃ uSet : ZFSet.{u}, M.IsModelCompleteUltrafilter Ω uSet := Iff.rfl
+
 /-- Negative witness: $\omega$ is never measurable inside `M`. -/
 @[simp] theorem not_isModelMeasurable_omega0 (M : ZFClass.{u}) :
     ¬ M.IsModelMeasurable Ordinal.omega0 := fun h ↦ lt_irrefl _ h.1
+
 private noncomputable def ultrafilterToZFSet {Ω : Cardinal.{u}} (U : Ultrafilter Ω.ord.ToType) :
     ZFSet.{u} :=
   Ω.ord.toZFSet.powerset.sep fun A ↦ {ξ : Ω.ord.ToType | (toOrd ξ).toZFSet ∈ A} ∈ U
+
 private lemma mem_ultrafilterToZFSet_iff {Ω : Cardinal.{u}} {U : Ultrafilter Ω.ord.ToType}
     {A : ZFSet.{u}} : A ∈ ultrafilterToZFSet U ↔
       A ⊆ Ω.ord.toZFSet ∧ {ξ : Ω.ord.ToType | (toOrd ξ).toZFSet ∈ A} ∈ U := by
   simp [ultrafilterToZFSet, ZFSet.mem_sep, ZFSet.mem_powerset]
+
 private lemma mem_ultrafilterToZFSet_of_mem {Ω : Cardinal.{u}} {U : Ultrafilter Ω.ord.ToType}
     {A : ZFSet.{u}} (hA : A ⊆ Ω.ord.toZFSet) {S : Set Ω.ord.ToType} (hS : S ∈ (U : Filter _))
     (h : ∀ ξ ∈ S, (toOrd ξ).toZFSet ∈ A) : A ∈ ultrafilterToZFSet U :=
   mem_ultrafilterToZFSet_iff.mpr ⟨hA, Filter.mem_of_superset hS fun ξ hξ ↦
     Set.mem_ofPred_eq.mpr (h ξ hξ)⟩
+
 private lemma mem_sep_ord {o : Ordinal.{u}} {P : ZFSet.{u} → Prop} {z : ZFSet.{u}}
     (h : z ∈ o.toZFSet.sep P) : ∃ ξ < o, z = ξ.toZFSet ∧ P ξ.toZFSet :=
   let ⟨hz, hP⟩ := ZFSet.mem_sep.mp h
   let ⟨ξ, hξ, hEq⟩ := Ordinal.mem_toZFSet_iff.mp hz; ⟨ξ, hξ, hEq.symm, hEq ▸ hP⟩
+
 private noncomputable def ultrafilterOfModelUltrafilter {Ω : Cardinal.{u}} {uSet : ZFSet.{u}}
     (hu : IsModelCompleteUltrafilter Set.univ Ω.ord uSet) : Ultrafilter Ω.ord.ToType :=
   let F : Filter Ω.ord.ToType :=
@@ -1194,6 +1314,7 @@ def IsWoodinInModel (W : ZFClass.{u}) (δ : Ordinal.{u}) : Prop :=
             (∀ ξ < κ, j ξ.toZFSet = ξ.toZFSet) ∧ κ.toZFSet ∈ j κ.toZFSet ∧
             pair κ.toZFSet η.toZFSet ∈ j (f ∩ θ.toZFSet.prod θ.toZFSet) ∧
             ∀ x ∈ W, x ∈ ZFSet.vonNeumann η → x ∈ M
+
 theorem isWoodinInModel_def (W : ZFClass.{u}) (δ : Ordinal.{u}) :
     W.IsWoodinInModel δ =
       (Ordinal.omega0 < δ ∧ W.IsInnerModelCardinal δ ∧
@@ -1210,6 +1331,7 @@ theorem isWoodinInModel_def (W : ZFClass.{u}) (δ : Ordinal.{u}) :
                 (∀ ξ < κ, j ξ.toZFSet = ξ.toZFSet) ∧ κ.toZFSet ∈ j κ.toZFSet ∧
                 pair κ.toZFSet η.toZFSet ∈ j (f ∩ θ.toZFSet.prod θ.toZFSet) ∧
                 ∀ x ∈ W, x ∈ ZFSet.vonNeumann η → x ∈ M) := rfl
+
 @[grind =] theorem isWoodinInModel_iff {δ : Ordinal.{u}} :
     W.IsWoodinInModel δ ↔
       Ordinal.omega0 < δ ∧ W.IsInnerModelCardinal δ ∧
@@ -1226,12 +1348,15 @@ theorem isWoodinInModel_def (W : ZFClass.{u}) (δ : Ordinal.{u}) :
                 (∀ ξ < κ, j ξ.toZFSet = ξ.toZFSet) ∧ κ.toZFSet ∈ j κ.toZFSet ∧
                 pair κ.toZFSet η.toZFSet ∈ j (f ∩ θ.toZFSet.prod θ.toZFSet) ∧
                 ∀ x ∈ W, x ∈ ZFSet.vonNeumann η → x ∈ M := Iff.rfl
+
 /-- Negative witness: no ordinal is Woodin inside the empty class. -/
 @[simp] theorem not_isWoodinInModel_empty (δ : Ordinal.{u}) :
     ¬ IsWoodinInModel (∅ : ZFClass.{u}) δ := fun h ↦ h.2.1.1
+
 /-- Negative witness: `0` is never Woodin inside any class `W`. -/
 @[simp] theorem not_isWoodinInModel_zero (W : ZFClass.{u}) :
     ¬ W.IsWoodinInModel 0 := fun h ↦ not_lt_of_ge (zero_le (a := Ordinal.omega0)) h.1
+
 /-- Negative witness: $\omega$ is never Woodin inside any class `W`. -/
 @[simp] theorem not_isWoodinInModel_omega0 (W : ZFClass.{u}) :
     ¬ W.IsWoodinInModel Ordinal.omega0 := fun h ↦ lt_irrefl _ h.1

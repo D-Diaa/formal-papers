@@ -96,8 +96,10 @@ noncomputable def distributedMemory (K : ℝ → ℝ) (x : ℝ → E) (t : ℝ) 
 
 theorem distributedMemory_def (K : ℝ → ℝ) (x : ℝ → E) (t : ℝ) :
     distributedMemory K x t = ∫ τ in Set.Ioi (0 : ℝ), K τ • x (t - τ) := rfl
+
 @[simp, grind =] theorem distributedMemory_zero_left (x : ℝ → E) (t : ℝ) :
     distributedMemory 0 x t = 0 := by simp [distributedMemory_def]
+
 @[simp, grind =] theorem distributedMemory_zero_right (K : ℝ → ℝ) (t : ℝ) :
     distributedMemory K (0 : ℝ → E) t = 0 := by simp [distributedMemory_def]
 
@@ -139,8 +141,10 @@ theorem erlangKernel_def (N : ℕ) (T : ℝ) (m : ℕ) (τ : ℝ) :
     erlangKernel N T m τ = if 0 ≤ τ then
       (N : ℝ) ^ m / (((m - 1).factorial : ℝ) * T ^ m) * τ ^ (m - 1) * Real.exp (-(N : ℝ) * τ / T)
     else 0 := rfl
+
 @[simp, grind =] theorem erlangKernel_of_neg {N : ℕ} {T : ℝ} {m : ℕ} {τ : ℝ} (hτ : τ < 0) :
     erlangKernel N T m τ = 0 := by rw [erlangKernel_def, ite_eq_right (not_le.mpr hτ)]
+
 theorem erlangKernel_of_nonneg {N : ℕ} {T : ℝ} {m : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) :
     erlangKernel N T m τ = (N : ℝ) ^ m / (((m - 1).factorial : ℝ) * T ^ m) * τ ^ (m - 1) *
       Real.exp (-(N : ℝ) * τ / T) := by rw [erlangKernel_def, ite_eq_left hτ]
@@ -150,8 +154,10 @@ $[0, \infty)$. -/
 theorem erlangKernel_one_of_nonneg {N : ℕ} {T : ℝ} {τ : ℝ} (hτ : 0 ≤ τ) :
     erlangKernel N T 1 τ = (N : ℝ) / T * Real.exp (-(N : ℝ) * τ / T) := by
   rw [erlangKernel_of_nonneg hτ]; simp
+
 @[simp, grind =] theorem erlangKernel_one_zero (N : ℕ) (T : ℝ) :
     erlangKernel N T 1 0 = (N : ℝ) / T := by rw [erlangKernel_one_of_nonneg le_rfl]; simp
+
 @[simp, grind =] theorem erlangKernel_zero_of_two_le {N : ℕ} {T : ℝ} {m : ℕ} (hm : 2 ≤ m) :
     erlangKernel N T m 0 = 0 := by
   rw [erlangKernel_of_nonneg le_rfl, zero_pow (by omega : m - 1 ≠ 0)]; ring
@@ -187,15 +193,19 @@ noncomputable def delayKernelRelativeWidth (K : ℝ → ℝ) : ℝ :=
 
 theorem delayKernelMean_def (K : ℝ → ℝ) :
     delayKernelMean K = ∫ τ in Set.Ioi (0 : ℝ), τ * K τ := rfl
+
 theorem delayKernelVariance_def (K : ℝ → ℝ) :
     delayKernelVariance K = ∫ τ in Set.Ioi (0 : ℝ), (τ - delayKernelMean K) ^ 2 * K τ := rfl
+
 theorem delayKernelRelativeWidth_def (K : ℝ → ℝ) :
     delayKernelRelativeWidth K = Real.sqrt (delayKernelVariance K) / delayKernelMean K := rfl
 
 @[simp, grind =] theorem delayKernelMean_zero : delayKernelMean 0 = 0 := by
   simp [delayKernelMean_def]
+
 @[simp, grind =] theorem delayKernelVariance_zero : delayKernelVariance 0 = 0 := by
   simp [delayKernelVariance_def]
+
 @[simp, grind =] theorem delayKernelRelativeWidth_zero : delayKernelRelativeWidth 0 = 0 := by
   simp [delayKernelRelativeWidth_def]
 
@@ -891,6 +901,7 @@ def IsBoundedOnPast (z : ℝ → E) : Prop := ∀ b : ℝ, ∃ C : ℝ, 0 ≤ C 
 
 theorem isBoundedOnPast_def (z : ℝ → E) :
     IsBoundedOnPast z = ∀ b : ℝ, ∃ C : ℝ, 0 ≤ C ∧ ∀ s ≤ b, ‖z s‖ ≤ C := rfl
+
 @[grind =] theorem isBoundedOnPast_iff (z : ℝ → E) :
     IsBoundedOnPast z ↔ ∀ b : ℝ, ∃ C : ℝ, 0 ≤ C ∧ ∀ s ≤ b, ‖z s‖ ≤ C := Iff.rfl
 

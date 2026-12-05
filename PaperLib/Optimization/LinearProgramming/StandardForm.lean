@@ -77,8 +77,10 @@ variable {A : Matrix m n R} {b : m → R} {c x x' : n → R}
 
 @[simp, grind =] lemma isPrimalFeasible_iff :
     IsPrimalFeasible A b x ↔ A *ᵥ x = b ∧ ∀ j, 0 ≤ x j := .rfl
+
 /-- A primal feasible vector satisfies the equality constraints `A *ᵥ x = b`. -/
 theorem IsPrimalFeasible.mulVec_eq (hx : IsPrimalFeasible A b x) : A *ᵥ x = b := hx.1
+
 /-- Every coordinate of a primal feasible vector is nonnegative. -/
 theorem IsPrimalFeasible.nonneg (hx : IsPrimalFeasible A b x) (j : n) : 0 ≤ x j := hx.2 j
 
@@ -88,12 +90,16 @@ def IsStrictPrimalFeasible (A : Matrix m n R) (b : m → R) (x : n → R) : Prop
 
 lemma isStrictPrimalFeasible_def (A : Matrix m n R) (b : m → R) (x : n → R) :
     IsStrictPrimalFeasible A b x = (A *ᵥ x = b ∧ ∀ j, 0 < x j) := rfl
+
 @[simp, grind =] lemma isStrictPrimalFeasible_iff :
     IsStrictPrimalFeasible A b x ↔ A *ᵥ x = b ∧ ∀ j, 0 < x j := .rfl
+
 /-- A strictly primal feasible vector satisfies `A *ᵥ x = b`. -/
 theorem IsStrictPrimalFeasible.mulVec_eq (hx : IsStrictPrimalFeasible A b x) : A *ᵥ x = b := hx.1
+
 /-- Every coordinate of a strictly primal feasible vector is strictly positive. -/
 theorem IsStrictPrimalFeasible.pos (hx : IsStrictPrimalFeasible A b x) (j : n) : 0 < x j := hx.2 j
+
 /-- Strict primal feasibility implies primal feasibility. -/
 theorem IsStrictPrimalFeasible.to_isPrimalFeasible (hx : IsStrictPrimalFeasible A b x) :
     IsPrimalFeasible A b x := ⟨hx.mulVec_eq, fun j ↦ (hx.pos j).le⟩
@@ -105,12 +111,15 @@ def IsPrimalOptimal (A : Matrix m n R) (b : m → R) (c : n → R) (x : n → R)
 lemma isPrimalOptimal_def (A : Matrix m n R) (b : m → R) (c : n → R) (x : n → R) :
     IsPrimalOptimal A b c x =
       (IsPrimalFeasible A b x ∧ ∀ x', IsPrimalFeasible A b x' → c ⬝ᵥ x ≤ c ⬝ᵥ x') := rfl
+
 @[simp, grind =] lemma isPrimalOptimal_iff :
     IsPrimalOptimal A b c x ↔
       IsPrimalFeasible A b x ∧ ∀ x', IsPrimalFeasible A b x' → c ⬝ᵥ x ≤ c ⬝ᵥ x' := .rfl
+
 /-- A primal optimal vector is primal feasible. -/
 theorem IsPrimalOptimal.isPrimalFeasible (hx : IsPrimalOptimal A b c x) :
     IsPrimalFeasible A b x := hx.1
+
 /-- A primal optimal vector minimizes `c ⬝ᵥ x` over all primal feasible vectors. -/
 theorem IsPrimalOptimal.le_dotProduct (hx : IsPrimalOptimal A b c x)
     (hx' : IsPrimalFeasible A b x') : c ⬝ᵥ x ≤ c ⬝ᵥ x' := hx.2 x' hx'
@@ -131,6 +140,7 @@ variable {A : Matrix m n R} {b y y' : m → R} {c : n → R}
 
 @[simp, grind =] lemma isDualFeasible_iff :
     IsDualFeasible A c y ↔ ∀ j, (Aᵀ *ᵥ y) j ≤ c j := .rfl
+
 /-- Coordinatewise inequality for a dual feasible vector. -/
 theorem IsDualFeasible.le (hy : IsDualFeasible A c y) (j : n) : (Aᵀ *ᵥ y) j ≤ c j := hy j
 
@@ -141,11 +151,14 @@ def IsDualOptimal (A : Matrix m n R) (b : m → R) (c : n → R) (y : m → R) :
 lemma isDualOptimal_def (A : Matrix m n R) (b : m → R) (c : n → R) (y : m → R) :
     IsDualOptimal A b c y =
       (IsDualFeasible A c y ∧ ∀ y', IsDualFeasible A c y' → b ⬝ᵥ y' ≤ b ⬝ᵥ y) := rfl
+
 @[simp, grind =] lemma isDualOptimal_iff :
     IsDualOptimal A b c y ↔
       IsDualFeasible A c y ∧ ∀ y', IsDualFeasible A c y' → b ⬝ᵥ y' ≤ b ⬝ᵥ y := .rfl
+
 /-- A dual optimal vector is dual feasible. -/
 theorem IsDualOptimal.isDualFeasible (hy : IsDualOptimal A b c y) : IsDualFeasible A c y := hy.1
+
 /-- A dual optimal vector maximizes `b ⬝ᵥ y` over all dual feasible vectors. -/
 theorem IsDualOptimal.dotProduct_le (hy : IsDualOptimal A b c y)
     (hy' : IsDualFeasible A c y') : b ⬝ᵥ y' ≤ b ⬝ᵥ y := hy.2 y' hy'
@@ -160,8 +173,10 @@ def dualSlack (A : Matrix m n R) (c : n → R) (y : m → R) : n → R := c - A�
 
 lemma dualSlack_def (A : Matrix m n R) (c : n → R) (y : m → R) :
     dualSlack A c y = c - Aᵀ *ᵥ y := rfl
+
 @[simp, grind =] lemma dualSlack_apply (A : Matrix m n R) (c : n → R) (y : m → R) (j : n) :
     dualSlack A c y j = c j - (Aᵀ *ᵥ y) j := rfl
+
 /-- Splitting identity `Aᵀ *ᵥ y + dualSlack A c y = c`. -/
 @[simp] theorem transpose_mulVec_add_dualSlack (A : Matrix m n R) (c : n → R) (y : m → R) :
     Aᵀ *ᵥ y + dualSlack A c y = c := add_sub_cancel _ _
@@ -337,26 +352,34 @@ variable {A : Matrix m n R} {b : m → R} {c : n → R} {μ : R} {x xStar s : n 
     IsCentralPathPoint A b c μ x y s ↔
       A *ᵥ x = b ∧ Aᵀ *ᵥ y + s = c ∧ (∀ j, 0 < x j) ∧ (∀ j, 0 < s j) ∧ ∀ j, x j * s j = μ :=
   .rfl
+
 /-- Primal equality constraint for a central-path point. -/
 theorem IsCentralPathPoint.primal_eq (h : IsCentralPathPoint A b c μ x y s) : A *ᵥ x = b := h.1
+
 /-- Dual equality constraint for a central-path point. -/
 theorem IsCentralPathPoint.dual_eq (h : IsCentralPathPoint A b c μ x y s) : Aᵀ *ᵥ y + s = c :=
   h.2.1
+
 /-- Coordinatewise strict positivity of the primal iterate on the central path. -/
 theorem IsCentralPathPoint.primal_pos (h : IsCentralPathPoint A b c μ x y s) (j : n) : 0 < x j :=
   h.2.2.1 j
+
 /-- Coordinatewise strict positivity of the dual slack iterate on the central path. -/
 theorem IsCentralPathPoint.slack_pos (h : IsCentralPathPoint A b c μ x y s) (j : n) : 0 < s j :=
   h.2.2.2.1 j
+
 /-- Perturbed complementarity condition `x j * s j = μ` on the central path. -/
 theorem IsCentralPathPoint.compSlack (h : IsCentralPathPoint A b c μ x y s) (j : n) :
     x j * s j = μ := h.2.2.2.2 j
+
 /-- The dual slack vector `dualSlack A c y` equals `s` on the central path. -/
 theorem IsCentralPathPoint.dualSlack_eq (h : IsCentralPathPoint A b c μ x y s) :
     dualSlack A c y = s := by rw [dualSlack_def, ← h.dual_eq, add_sub_cancel_left]
+
 /-- Every central-path point is strictly primal feasible. -/
 theorem IsCentralPathPoint.to_isStrictPrimalFeasible (h : IsCentralPathPoint A b c μ x y s) :
     IsStrictPrimalFeasible A b x := ⟨h.primal_eq, h.primal_pos⟩
+
 /-- Every central-path point is primal feasible. -/
 theorem IsCentralPathPoint.to_isPrimalFeasible (h : IsCentralPathPoint A b c μ x y s) :
     IsPrimalFeasible A b x := h.to_isStrictPrimalFeasible.to_isPrimalFeasible
@@ -400,11 +423,14 @@ def IsQuadraticResidualSeq (C : ℝ) (e : ℕ → ℝ) : Prop :=
 
 lemma isQuadraticResidualSeq_def (C : ℝ) (e : ℕ → ℝ) :
     IsQuadraticResidualSeq C e = (∀ k, 0 ≤ e k ∧ e (k + 1) ≤ C * e k ^ 2) := rfl
+
 @[simp, grind =] lemma isQuadraticResidualSeq_iff {C : ℝ} {e : ℕ → ℝ} :
     IsQuadraticResidualSeq C e ↔ ∀ k, 0 ≤ e k ∧ e (k + 1) ≤ C * e k ^ 2 := .rfl
+
 /-- Nonnegativity of every term of a quadratic residual sequence. -/
 theorem IsQuadraticResidualSeq.nonneg {C : ℝ} {e : ℕ → ℝ} (h : IsQuadraticResidualSeq C e)
     (k : ℕ) : 0 ≤ e k := (h k).1
+
 /-- One-step quadratic decay inequality `e (k + 1) ≤ C * e k ^ 2`. -/
 theorem IsQuadraticResidualSeq.step_le {C : ℝ} {e : ℕ → ℝ} (h : IsQuadraticResidualSeq C e)
     (k : ℕ) : e (k + 1) ≤ C * e k ^ 2 := (h k).2
@@ -435,8 +461,10 @@ def primalResidual [Fintype n] (A : Matrix m n R) (b : m → R) (x : n → R) : 
 
 lemma primalResidual_def [Fintype n] (A : Matrix m n R) (b : m → R) (x : n → R) :
     primalResidual A b x = A *ᵥ x - b := rfl
+
 @[simp, grind =] lemma primalResidual_apply [Fintype n] (A : Matrix m n R) (b : m → R) (x : n → R)
     (i : m) : primalResidual A b x i = (A *ᵥ x) i - b i := rfl
+
 @[simp] lemma primalResidual_eq_zero_iff [Fintype n] {A : Matrix m n R} {b : m → R} {x : n → R} :
     primalResidual A b x = 0 ↔ A *ᵥ x = b := sub_eq_zero
 
@@ -446,8 +474,10 @@ def dualResidual [Fintype m] (A : Matrix m n R) (c : n → R) (y : m → R) (s :
 
 lemma dualResidual_def [Fintype m] (A : Matrix m n R) (c : n → R) (y : m → R) (s : n → R) :
     dualResidual A c y s = Aᵀ *ᵥ y + s - c := rfl
+
 @[simp, grind =] lemma dualResidual_apply [Fintype m] (A : Matrix m n R) (c : n → R) (y : m → R)
     (s : n → R) (j : n) : dualResidual A c y s j = (Aᵀ *ᵥ y) j + s j - c j := rfl
+
 @[simp] lemma dualResidual_eq_zero_iff [Fintype m] {A : Matrix m n R} {c : n → R} {y : m → R}
     {s : n → R} : dualResidual A c y s = 0 ↔ Aᵀ *ᵥ y + s = c := sub_eq_zero
 
@@ -460,11 +490,14 @@ variable {n R : Type*} [Fintype n] [CommSemiring R]
 def compSlackGap (x s : n → R) : R := x ⬝ᵥ s
 
 lemma compSlackGap_def (x s : n → R) : compSlackGap x s = x ⬝ᵥ s := rfl
+
 @[simp, grind =] lemma compSlackGap_eq_sum (x s : n → R) :
     compSlackGap x s = ∑ j, x j * s j := rfl
+
 /-- Symmetry of the complementarity gap `compSlackGap x s = compSlackGap s x`. -/
 theorem compSlackGap_comm (x s : n → R) : compSlackGap x s = compSlackGap s x :=
   dotProduct_comm x s
+
 /-- Nonnegativity of `compSlackGap x s` when `x` and `s` are coordinatewise nonnegative. -/
 theorem compSlackGap_nonneg [PartialOrder R] [IsOrderedRing R] {x s : n → R}
     (hx : ∀ j, 0 ≤ x j) (hs : ∀ j, 0 ≤ s j) : 0 ≤ compSlackGap x s :=
@@ -514,20 +547,25 @@ variable {A : Matrix m n R} {b : m → R} {c x xStar s : n → R} {y : m → R}
     IsInexactPrimalDualSol A b c εP εD εG x y s ↔
       (∀ j, 0 ≤ x j) ∧ (∀ j, 0 ≤ s j) ∧ (∀ i, |primalResidual A b x i| ≤ εP) ∧
         (∀ j, |dualResidual A c y s j| ≤ εD) ∧ compSlackGap x s ≤ εG := .rfl
+
 /-- Coordinatewise nonnegativity of the primal iterate of an inexact primal–dual solution. -/
 theorem IsInexactPrimalDualSol.primal_nonneg
     (h : IsInexactPrimalDualSol A b c εP εD εG x y s) (j : n) : 0 ≤ x j := h.1 j
+
 /-- Coordinatewise nonnegativity of the dual slack iterate of an inexact primal–dual solution. -/
 theorem IsInexactPrimalDualSol.slack_nonneg
     (h : IsInexactPrimalDualSol A b c εP εD εG x y s) (j : n) : 0 ≤ s j := h.2.1 j
+
 /-- Coordinatewise primal residual bound for an inexact primal–dual solution. -/
 theorem IsInexactPrimalDualSol.abs_primalResidual_le
     (h : IsInexactPrimalDualSol A b c εP εD εG x y s) (i : m) :
     |primalResidual A b x i| ≤ εP := h.2.2.1 i
+
 /-- Coordinatewise dual residual bound for an inexact primal–dual solution. -/
 theorem IsInexactPrimalDualSol.abs_dualResidual_le
     (h : IsInexactPrimalDualSol A b c εP εD εG x y s) (j : n) :
     |dualResidual A c y s j| ≤ εD := h.2.2.2.1 j
+
 /-- Complementarity gap bound for an inexact primal–dual solution. -/
 theorem IsInexactPrimalDualSol.compSlackGap_le
     (h : IsInexactPrimalDualSol A b c εP εD εG x y s) : compSlackGap x s ≤ εG := h.2.2.2.2
@@ -634,26 +672,32 @@ section Witnesses
 theorem exists_isPrimalFeasible_fin2 :
     ∃ x : Fin 2 → ℝ, IsPrimalFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) x :=
   ⟨fun _ ↦ 1, by simp [isPrimalFeasible_iff]⟩
+
 /-- Negative `Fin 2` witness for `IsPrimalFeasible`. -/
 theorem exists_not_isPrimalFeasible_fin2 :
     ∃ x : Fin 2 → ℝ, ¬ IsPrimalFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) x :=
   ⟨fun _ ↦ 0, fun h ↦ by have h0 := congrFun h.mulVec_eq 0; simp at h0⟩
+
 /-- Positive `Fin 2` witness for `IsStrictPrimalFeasible`. -/
 theorem exists_isStrictPrimalFeasible_fin2 :
     ∃ x : Fin 2 → ℝ, IsStrictPrimalFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) x :=
   ⟨fun _ ↦ 1, by simp [isStrictPrimalFeasible_iff]⟩
+
 /-- Negative `Fin 2` witness for `IsStrictPrimalFeasible`. -/
 theorem exists_not_isStrictPrimalFeasible_fin2 :
     ∃ x : Fin 2 → ℝ, ¬ IsStrictPrimalFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) x :=
   ⟨fun _ ↦ 0, fun h ↦ (lt_irrefl (0 : ℝ)) (h.pos 0)⟩
+
 /-- Positive `Fin 2` witness for `IsDualFeasible`. -/
 theorem exists_isDualFeasible_fin2 :
     ∃ y : Fin 2 → ℝ, IsDualFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 2) y :=
   ⟨fun _ ↦ 1, by rw [isDualFeasible_iff]; intro j; simp⟩
+
 /-- Negative `Fin 2` witness for `IsDualFeasible`. -/
 theorem exists_not_isDualFeasible_fin2 :
     ∃ y : Fin 2 → ℝ, ¬ IsDualFeasible (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 2) y :=
   ⟨fun _ ↦ 3, fun h ↦ by have h0 := h.le 0; simp at h0; norm_num at h0⟩
+
 /-- Positive `Fin 2` witness for `IsPrimalOptimal`. -/
 theorem exists_isPrimalOptimal_fin2 :
     ∃ x : Fin 2 → ℝ,
@@ -661,11 +705,13 @@ theorem exists_isPrimalOptimal_fin2 :
   ⟨fun _ ↦ 1, isPrimalOptimal_of_complementary_slackness (y := fun _ ↦ 2)
     (by simp [isPrimalFeasible_iff]) (by simp [isDualFeasible_iff])
     (fun j ↦ by simp [dualSlack_apply])⟩
+
 /-- Negative `Fin 2` witness for `IsPrimalOptimal`. -/
 theorem exists_not_isPrimalOptimal_fin2 :
     ∃ x : Fin 2 → ℝ,
       ¬ IsPrimalOptimal (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) (fun _ ↦ 2) x :=
   ⟨fun _ ↦ 0, fun h ↦ by have h0 := congrFun h.isPrimalFeasible.mulVec_eq 0; simp at h0⟩
+
 /-- Positive `Fin 2` witness for `IsDualOptimal`. -/
 theorem exists_isDualOptimal_fin2 :
     ∃ y : Fin 2 → ℝ,
@@ -673,6 +719,7 @@ theorem exists_isDualOptimal_fin2 :
   ⟨fun _ ↦ 2, isDualOptimal_of_complementary_slackness (x := fun _ ↦ 1)
     (by simp [isPrimalFeasible_iff]) (by simp [isDualFeasible_iff])
     (fun j ↦ by simp [dualSlack_apply])⟩
+
 /-- Negative `Fin 2` witness for `IsDualOptimal` (dual feasible yet strictly suboptimal). -/
 theorem exists_not_isDualOptimal_fin2 :
     ∃ y : Fin 2 → ℝ,
@@ -680,6 +727,7 @@ theorem exists_not_isDualOptimal_fin2 :
   refine ⟨fun _ ↦ 1, fun h ↦ ?_⟩
   have hle := h.dotProduct_le (y' := fun _ ↦ 2) (by simp [isDualFeasible_iff])
   simp [dotProduct] at hle
+
 /-- Positive `Fin 2` witness for `IsCentralPathPoint`. -/
 theorem exists_isCentralPathPoint_fin2 :
     ∃ x y s : Fin 2 → ℝ,
@@ -688,11 +736,13 @@ theorem exists_isCentralPathPoint_fin2 :
     rw [isCentralPathPoint_iff]
     refine ⟨by simp, ?_, fun _ ↦ zero_lt_one, fun _ ↦ zero_lt_one, fun _ ↦ mul_one 1⟩
     ext j; simp; norm_num⟩
+
 /-- Negative `Fin 2` witness for `IsCentralPathPoint`. -/
 theorem exists_not_isCentralPathPoint_fin2 :
     ∃ x y s : Fin 2 → ℝ,
       ¬ IsCentralPathPoint (1 : Matrix (Fin 2) (Fin 2) ℝ) (fun _ ↦ 1) (fun _ ↦ 2) 2 x y s :=
   ⟨fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, fun h ↦ by have h0 := h.compSlack 0; norm_num at h0⟩
+
 /-- Positive `Fin 2` witness for `IsInexactPrimalDualSol`. -/
 theorem exists_isInexactPrimalDualSol_fin2 :
     ∃ x y s : Fin 2 → ℝ,
@@ -700,6 +750,7 @@ theorem exists_isInexactPrimalDualSol_fin2 :
         0 0 2 x y s := by
   obtain ⟨x, y, s, h⟩ := exists_isCentralPathPoint_fin2
   exact ⟨x, y, s, by simpa using h.to_isInexactPrimalDualSol⟩
+
 /-- Negative `Fin 2` witness for `IsInexactPrimalDualSol`. -/
 theorem exists_not_isInexactPrimalDualSol_fin2 :
     ∃ x y s : Fin 2 → ℝ,
@@ -708,11 +759,13 @@ theorem exists_not_isInexactPrimalDualSol_fin2 :
   ⟨fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, fun h ↦ by
     have hgap := h.compSlackGap_le
     simp [compSlackGap_eq_sum] at hgap⟩
+
 /-- Positive witness for `IsQuadraticResidualSeq`. -/
 theorem exists_isQuadraticResidualSeq :
     ∃ (C : ℝ) (e : ℕ → ℝ), IsQuadraticResidualSeq C e := by
   refine ⟨1, fun k ↦ (1 / 2 : ℝ) ^ (2 ^ k), fun k ↦ ⟨by positivity, ?_⟩⟩
   rw [one_mul, ← pow_mul, ← pow_succ]
+
 /-- Negative witness for `IsQuadraticResidualSeq`. -/
 theorem exists_not_isQuadraticResidualSeq :
     ∃ (C : ℝ) (e : ℕ → ℝ), ¬ IsQuadraticResidualSeq C e :=

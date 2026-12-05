@@ -503,8 +503,10 @@ def IsContinuous (μ : RadonSignedMeasure α) : Prop := ∀ x : α, μ {x} = 0
 
 theorem isContinuous_def (μ : RadonSignedMeasure α) : μ.IsContinuous = ∀ x : α, μ {x} = 0 := by
   rfl
+
 @[simp, grind =] theorem isContinuous_iff (μ : RadonSignedMeasure α) :
     μ.IsContinuous ↔ ∀ x : α, μ {x} = 0 := by exact Iff.rfl
+
 theorem isContinuous_iff_isDiffuseSignedMeasure (μ : RadonSignedMeasure α) :
     μ.IsContinuous ↔ IsDiffuseSignedMeasure μ.toSignedMeasure := by
   rw [isContinuous_iff, isDiffuseSignedMeasure_iff]; rfl
@@ -515,6 +517,7 @@ def IsDiscrete (μ : RadonSignedMeasure α) : Prop := IsPurelyAtomicSignedMeasur
 
 theorem isDiscrete_def (μ : RadonSignedMeasure α) :
     μ.IsDiscrete = IsPurelyAtomicSignedMeasure μ.toSignedMeasure := by rfl
+
 @[simp, grind =] theorem isDiscrete_iff (μ : RadonSignedMeasure α) :
     μ.IsDiscrete ↔ ∃ S : Set α, S.Countable ∧ μ.toSignedMeasure.totalVariation Sᶜ = 0 := by
   rw [isDiscrete_def, isPurelyAtomicSignedMeasure_iff]
@@ -529,6 +532,7 @@ def continuousPart (μ : RadonSignedMeasure α) : RadonSignedMeasure α :=
 
 theorem discretePart_def (μ : RadonSignedMeasure α) :
     μ.discretePart = ofSignedMeasure μ.toSignedMeasure.atomicPart := by rfl
+
 theorem continuousPart_def (μ : RadonSignedMeasure α) :
     μ.continuousPart = ofSignedMeasure μ.toSignedMeasure.diffusePart := by rfl
 
@@ -860,14 +864,19 @@ instance instNormedSpace : NormedSpace ℝ (HaarL1Algebra G) :=
 
 @[simp, grind =] theorem toRadonSignedMeasure_zero :
     (0 : HaarL1Algebra G).toRadonSignedMeasure = 0 := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_add (x y : HaarL1Algebra G) :
     (x + y).toRadonSignedMeasure = x.toRadonSignedMeasure + y.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_neg (x : HaarL1Algebra G) :
     (-x).toRadonSignedMeasure = -x.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_sub (x y : HaarL1Algebra G) :
     (x - y).toRadonSignedMeasure = x.toRadonSignedMeasure - y.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_smul (c : ℝ) (x : HaarL1Algebra G) :
     (c • x).toRadonSignedMeasure = c • x.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem norm_toRadonSignedMeasure (x : HaarL1Algebra G) :
     ‖x.toRadonSignedMeasure‖ = ‖x‖ := by rfl
 
@@ -894,6 +903,7 @@ instance instPartialOrder : PartialOrder (HaarL1Algebra G) :=
 
 theorem le_iff {x y : HaarL1Algebra G} :
     x ≤ y ↔ x.toRadonSignedMeasure ≤ y.toRadonSignedMeasure := Iff.rfl
+
 theorem nonneg_iff {x : HaarL1Algebra G} : 0 ≤ x ↔ 0 ≤ x.toRadonSignedMeasure := Iff.rfl
 
 /-- Vector-lattice structure on `HaarL1Algebra G` as an order ideal of `RadonSignedMeasure G`. -/
@@ -909,8 +919,10 @@ instance instLattice : Lattice (HaarL1Algebra G) :=
 
 @[simp, grind =] theorem toRadonSignedMeasure_sup (x y : HaarL1Algebra G) :
     (x ⊔ y).toRadonSignedMeasure = x.toRadonSignedMeasure ⊔ y.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_inf (x y : HaarL1Algebra G) :
     (x ⊓ y).toRadonSignedMeasure = x.toRadonSignedMeasure ⊓ y.toRadonSignedMeasure := by rfl
+
 @[simp, grind =] theorem toRadonSignedMeasure_abs (x : HaarL1Algebra G) :
     |x|.toRadonSignedMeasure = |x.toRadonSignedMeasure| := by rfl
 
@@ -1029,6 +1041,7 @@ def equivLp : Lp ℝ 1 (Measure.haar (G := G)) ≃ₗᵢ[ℝ] HaarL1Algebra G :=
 
 @[simp, grind =] theorem equivLp_apply (f : Lp ℝ 1 (Measure.haar (G := G))) :
     equivLp f = ofLp f := by rw [equivLp]; rfl
+
 @[simp, grind =] theorem equivLp_symm_apply (x : HaarL1Algebra G) :
     equivLp.symm x = toLp x := by rw [equivLp]; rfl
 

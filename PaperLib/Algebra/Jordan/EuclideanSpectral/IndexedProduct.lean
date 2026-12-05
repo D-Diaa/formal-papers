@@ -129,51 +129,75 @@ variable {ι : Type*} {J : ι → Type*} [∀ i, EuclideanJordanAlgebra (J i)]
 
 /-- Zero element of `PiJordan ι J`. -/
 instance instZero : Zero (PiJordan ι J) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `(1)_{i ∈ ι}` of `PiJordan ι J`. -/
 instance instOne : One (PiJordan ι J) := ⟨mkPi fun _ ↦ 1⟩
+
 /-- Coordinatewise addition on `PiJordan ι J`. -/
 instance instAdd : Add (PiJordan ι J) := ⟨fun x y ↦ ⟨x.toLp + y.toLp⟩⟩
+
 /-- Coordinatewise negation on `PiJordan ι J`. -/
 instance instNeg : Neg (PiJordan ι J) := ⟨fun x ↦ ⟨-x.toLp⟩⟩
+
 /-- Coordinatewise subtraction on `PiJordan ι J`. -/
 instance instSub : Sub (PiJordan ι J) := ⟨fun x y ↦ ⟨x.toLp - y.toLp⟩⟩
+
 /-- Coordinatewise Jordan multiplication on `PiJordan ι J`. -/
 instance instMul : Mul (PiJordan ι J) := ⟨fun x y ↦ mkPi fun i ↦ x.coord i * y.coord i⟩
+
 /-- Natural scalar multiplication on `PiJordan ι J`. -/
 instance instSMulNat : SMul ℕ (PiJordan ι J) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Integer scalar multiplication on `PiJordan ι J`. -/
 instance instSMulInt : SMul ℤ (PiJordan ι J) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Real scalar multiplication on `PiJordan ι J`. -/
 instance instSMulReal : SMul ℝ (PiJordan ι J) := ⟨fun a x ↦ ⟨a • x.toLp⟩⟩
+
 /-- Natural cast into `PiJordan ι J`. -/
 instance instNatCast : NatCast (PiJordan ι J) := ⟨fun n ↦ mkPi fun i ↦ (n : J i)⟩
+
 /-- Integer cast into `PiJordan ι J`. -/
 instance instIntCast : IntCast (PiJordan ι J) := ⟨fun n ↦ mkPi fun i ↦ (n : J i)⟩
 
 @[simp] theorem zero_toLp : (0 : PiJordan ι J).toLp = 0 := rfl
+
 @[simp] theorem add_toLp (x y : PiJordan ι J) : (x + y).toLp = x.toLp + y.toLp := rfl
+
 @[simp] theorem neg_toLp (x : PiJordan ι J) : (-x).toLp = -x.toLp := rfl
+
 @[simp] theorem sub_toLp (x y : PiJordan ι J) : (x - y).toLp = x.toLp - y.toLp := rfl
+
 @[simp] theorem smul_toLp (a : ℝ) (x : PiJordan ι J) : (a • x).toLp = a • x.toLp := rfl
 
 @[simp, grind =] theorem zero_coord (i : ι) : (0 : PiJordan ι J).coord i = 0 := rfl
+
 @[simp, grind =] theorem one_coord (i : ι) : (1 : PiJordan ι J).coord i = 1 := rfl
+
 @[simp, grind =]
 theorem add_coord (x y : PiJordan ι J) (i : ι) : (x + y).coord i = x.coord i + y.coord i := rfl
+
 @[simp, grind =]
 theorem neg_coord (x : PiJordan ι J) (i : ι) : (-x).coord i = -x.coord i := rfl
+
 @[simp, grind =]
 theorem sub_coord (x y : PiJordan ι J) (i : ι) : (x - y).coord i = x.coord i - y.coord i := rfl
+
 @[simp, grind =]
 theorem mul_coord (x y : PiJordan ι J) (i : ι) : (x * y).coord i = x.coord i * y.coord i := rfl
+
 @[simp, grind =]
 theorem nsmul_coord (n : ℕ) (x : PiJordan ι J) (i : ι) : (n • x).coord i = n • x.coord i := rfl
+
 @[simp, grind =]
 theorem zsmul_coord (n : ℤ) (x : PiJordan ι J) (i : ι) : (n • x).coord i = n • x.coord i := rfl
+
 @[simp, grind =]
 theorem smul_coord (a : ℝ) (x : PiJordan ι J) (i : ι) : (a • x).coord i = a • x.coord i := rfl
+
 @[simp, grind =]
 theorem natCast_coord (n : ℕ) (i : ι) : ((n : PiJordan ι J)).coord i = (n : J i) := rfl
+
 @[simp, grind =]
 theorem intCast_coord (n : ℤ) (i : ι) : ((n : PiJordan ι J)).coord i = (n : J i) := rfl
 
@@ -237,8 +261,10 @@ variable {ι : Type*} {J : ι → Type*} [Fintype ι] [∀ i, EuclideanJordanAlg
 
 /-- Standard $L^2$ distance on `PiJordan ι J`. -/
 noncomputable instance instDist : Dist (PiJordan ι J) := ⟨fun x y ↦ dist x.toLp y.toLp⟩
+
 /-- Standard $L^2$ norm on `PiJordan ι J`. -/
 noncomputable instance instNorm : Norm (PiJordan ι J) := ⟨fun x ↦ ‖x.toLp‖⟩
+
 /-- Standard $L^2$ inner product on `PiJordan ι J`. -/
 noncomputable instance instInner : Inner ℝ (PiJordan ι J) := ⟨fun x y ↦ ⟪x.toLp, y.toLp⟫_ℝ⟩
 

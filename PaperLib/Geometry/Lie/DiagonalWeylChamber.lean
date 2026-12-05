@@ -844,23 +844,27 @@ def blockHermMatrix {ι : Type*} {m : ι → Type*} [DecidableEq ι] (B : ∀ l,
   ⟨Matrix.blockDiagonal' (fun l ↦ (B l).val), by
     rw [Matrix.IsHermitian, Matrix.blockDiagonal'_conjTranspose]
     exact congrArg Matrix.blockDiagonal' (funext fun l ↦ (B l).isHerm.eq)⟩
+
 /-- Underlying matrix of `Matrix.blockHermMatrix B`. -/
 @[simp]
 theorem val_blockHermMatrix {ι : Type*} {m : ι → Type*} [DecidableEq ι]
     (B : ∀ l, HermMatrix (m l)) :
     (blockHermMatrix B).val = Matrix.blockDiagonal' (fun l ↦ (B l).val) := by
   rw [blockHermMatrix]
+
 /-- Definitional unfolding of `Matrix.blockHermMatrix`. -/
 theorem blockHermMatrix_def {ι : Type*} {m : ι → Type*} [DecidableEq ι]
     (B : ∀ l, HermMatrix (m l)) :
     (blockHermMatrix B).val = Matrix.blockDiagonal' (fun l ↦ (B l).val) :=
   val_blockHermMatrix B
+
 /-- Extract the `l`-th diagonal Hermitian block of `X : HermMatrix (Σ k, m k)`. -/
 def extractBlockHerm {ι : Type*} {m : ι → Type*} (l : ι) (X : HermMatrix (Σ k, m k)) :
     HermMatrix (m l) :=
   ⟨Matrix.of fun i j ↦ X.val ⟨l, i⟩ ⟨l, j⟩, by
     rw [Matrix.IsHermitian]; ext i j
     simpa [Matrix.conjTranspose_apply] using congrFun (congrFun X.isHerm.eq ⟨l, i⟩) ⟨l, j⟩⟩
+
 /-- Underlying matrix entry of `Matrix.extractBlockHerm l X`. -/
 @[simp]
 theorem val_extractBlockHerm {ι : Type*} {m : ι → Type*} (l : ι) (X : HermMatrix (Σ k, m k))
@@ -889,6 +893,7 @@ theorem continuous_extractBlockHerm {ι : Type*} {m : ι → Type*} [Fintype ι]
     exact (continuous_apply (Sigma.mk l j : Σ k, m k)).comp
       ((continuous_apply (Sigma.mk l i : Σ k, m k)).comp
         (HermMatrix.continuous_val (n := Σ k, m k)))
+
 /-- Assembling block-diagonal Hermitian matrices `Matrix.blockHermMatrix` is continuous. -/
 theorem continuous_blockHermMatrix {ι : Type*} {m : ι → Type*} [Fintype ι] [DecidableEq ι]
     [∀ l, Fintype (m l)] :
@@ -1134,6 +1139,7 @@ private lemma blockDiagLiftNormalizer_mul {ι : Type*} (m : ι → Type*) [Finty
   ext r c
   simpa [blockDiagLiftNormalizer, coe_blockDiagGLHom_apply, Matrix.blockDiagonal'_apply_eq] using
     congrFun (congrFun hmat ⟨l, r⟩) ⟨l, c⟩
+
 private def blockDiagToPiHom {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
     [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)] :
     weylNormalizer (blockDiagSubgroup m ℂ) (diagHermSubmodule (Σ l, m l)) →*
@@ -1143,6 +1149,7 @@ private def blockDiagToPiHom {ι : Type*} (m : ι → Type*) [Fintype ι] [Decid
     ext l; rw [blockDiagLiftNormalizer_one, QuotientGroup.mk_one, map_one, Pi.one_apply]
   map_mul' u v := by
     ext l; rw [blockDiagLiftNormalizer_mul, QuotientGroup.mk_mul, map_mul, Pi.mul_apply]
+
 private lemma ker_blockDiagToPiHom {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
     [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)] :
     (blockDiagToPiHom m).ker =
@@ -1165,6 +1172,7 @@ private lemma ker_blockDiagToPiHom {ι : Type*} (m : ι → Type*) [Fintype ι] 
     have hfix := h (blockHermMatrix (singleBlockHerm l A)) hB
     rw [hermConjGL_blockExtract_eq hu_bd (diagHermSubmodule_le_blockDiagHermSubmodule m hB)] at hfix
     simpa [singleBlockHerm, blockDiagLiftNormalizer] using congrArg (extractBlockHerm l) hfix
+
 private def blockDiagPermNormalizer {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
     [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)] (σ : ∀ l, Equiv.Perm (m l)) :
     weylNormalizer (blockDiagSubgroup m ℂ) (diagHermSubmodule (Σ l, m l)) :=
@@ -1181,6 +1189,7 @@ private def blockDiagPermNormalizer {ι : Type*} (m : ι → Type*) [Fintype ι]
        exact blockHermMatrix_diagRealMatrix m (fun ⟨l, i⟩ ↦ p ⟨l, (σ l)⁻¹ i⟩)
      rw [eq_diagRealMatrix_of_mem_diagHermSubmodule hX, hdiag]
      exact diagRealMatrix_mem_diagHermSubmodule _⟩
+
 private lemma blockDiagToPiHom_permUnitary {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
     [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)] (σ : ∀ l, Equiv.Perm (m l)) :
     blockDiagToPiHom m (blockDiagPermNormalizer m σ) = σ := by
@@ -1196,6 +1205,7 @@ private lemma blockDiagToPiHom_permUnitary {ι : Type*} (m : ι → Type*) [Fint
     congrArg (fun u ↦ weylGroupTopDiagEquivPerm (m l) (QuotientGroup.mk u)) hblk
   exact congrArg (fun f : Equiv.Perm (m l) ↦ f _)
     (hact.trans (weylGroupTopDiagEquivPerm_mk_perm (m l) (σ l)))
+
 /-- The Weyl group of `(blockDiagSubgroup m ℂ, diagHermSubmodule (Σ l, m l))` is isomorphic
 to `∀ l, Equiv.Perm (m l)`. -/
 def weylGroupBlockDiagEquivPerm {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
@@ -1205,12 +1215,14 @@ def weylGroupBlockDiagEquivPerm {ι : Type*} (m : ι → Type*) [Fintype ι] [De
   (QuotientGroup.quotientMulEquivOfEq (ker_blockDiagToPiHom m).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (blockDiagToPiHom m)
       fun σ ↦ ⟨blockDiagPermNormalizer m σ, blockDiagToPiHom_permUnitary m σ⟩)
+
 private lemma weylGroupBlockDiagEquivPerm_mk_perm {ι : Type*} (m : ι → Type*) [Fintype ι]
     [DecidableEq ι] [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)]
     (σ : ∀ l, Equiv.Perm (m l)) :
     weylGroupBlockDiagEquivPerm m (QuotientGroup.mk (blockDiagPermNormalizer m σ)) = σ := by
   dsimp only [weylGroupBlockDiagEquivPerm, MulEquiv.trans_apply]
   rw [QuotientGroup.quotientMulEquivOfEq_mk]; exact blockDiagToPiHom_permUnitary m σ
+
 /-- Every block-diagonal permutation matrix `blockDiagGLHom m ℂ (fun l ↦ permUnitaryGL (m l) (σ l))`
 is unitary. -/
 theorem blockDiagGLHom_permUnitaryGL_mem_unitary {ι : Type*} (m : ι → Type*) [Fintype ι]
@@ -1218,6 +1230,7 @@ theorem blockDiagGLHom_permUnitaryGL_mem_unitary {ι : Type*} (m : ι → Type*)
     blockDiagGLHom m ℂ (fun l ↦ permUnitaryGL (m l) (σ l)) ∈
       unitaryMatrixSubgroup (Σ l, m l) :=
   blockDiagGLHom_mem_unitary m fun l ↦ permUnitaryGL_mem_unitaryMatrixSubgroup (σ l)
+
 /-- Inverse of `Matrix.weylGroupBlockDiagEquivPerm` sends `σ` to the coset of the
 block-diagonal permutation unitary `blockDiagGLHom m ℂ (fun l ↦ permUnitaryGL (m l) (σ l))`. -/
 @[simp]
@@ -1241,6 +1254,7 @@ theorem weylGroupBlockDiagEquivPerm_symm_apply {ι : Type*} (m : ι → Type*) [
            exact diagRealMatrix_mem_diagHermSubmodule _⟩ :=
   (MulEquiv.symm_apply_eq (weylGroupBlockDiagEquivPerm m)).mpr
     (weylGroupBlockDiagEquivPerm_mk_perm m σ).symm
+
 /-- `Matrix.weylGroupBlockDiagEquivPerm` sends the coset of the block-diagonal permutation
 unitary `blockDiagGLHom m ℂ (fun l ↦ permUnitaryGL (m l) (σ l))` to `σ`. -/
 @[simp]
@@ -1255,6 +1269,7 @@ theorem weylGroupBlockDiagEquivPerm_mk {ι : Type*} (m : ι → Type*) [Fintype 
       (QuotientGroup.mk ⟨⟨blockDiagGLHom m ℂ (fun l ↦ permUnitaryGL (m l) (σ l)), hK⟩, hN⟩) =
       σ :=
   weylGroupBlockDiagEquivPerm_mk_perm m σ
+
 /-- Action of `(weylGroupBlockDiagEquivPerm m).symm σ` on diagonal Hermitian matrices. -/
 theorem weylGroupBlockDiagEquivPerm_symm_act {ι : Type*} (m : ι → Type*) [Fintype ι]
     [DecidableEq ι] [∀ l, Fintype (m l)] [∀ l, DecidableEq (m l)]
@@ -1268,6 +1283,7 @@ theorem weylGroupBlockDiagEquivPerm_symm_act {ι : Type*} (m : ι → Type*) [Fi
   rw [← blockHermMatrix_diagRealMatrix m p, hermConjGL_blockDiagGLHom]
   simp_rw [hermConjGL_permUnitaryGL_diagRealMatrix]
   exact blockHermMatrix_diagRealMatrix m (fun ⟨l, i⟩ ↦ p ⟨l, (σ l)⁻¹ i⟩)
+
 /-- Action of `w : WeylGroup (blockDiagSubgroup m ℂ) (diagHermSubmodule (Σ l, m l))` via
 `weylGroupBlockDiagEquivPerm`. -/
 theorem weylGroupBlockDiagEquivPerm_apply_act {ι : Type*} (m : ι → Type*) [Fintype ι]
@@ -1278,6 +1294,7 @@ theorem weylGroupBlockDiagEquivPerm_apply_act {ι : Type*} (m : ι → Type*) [F
       diagRealMatrix (fun ⟨l, i⟩ ↦ p ⟨l, (weylGroupBlockDiagEquivPerm m w l)⁻¹ i⟩) := by
   simpa only [MulEquiv.symm_apply_apply] using
     weylGroupBlockDiagEquivPerm_symm_act m (weylGroupBlockDiagEquivPerm m w) p
+
 /-- Unfolding characterization of `Matrix.weylGroupBlockDiagEquivPerm`: `w` corresponds to `σ`
 iff `w` acts on `diagHermSubmodule (Σ l, m l)` by permuting each block `l` via `(σ l)⁻¹`. -/
 theorem weylGroupBlockDiagEquivPerm_def {ι : Type*} (m : ι → Type*) [Fintype ι] [DecidableEq ι]
@@ -1428,23 +1445,27 @@ def blockDiagWeylChamberCrossSection {ι : Type*} (d : ι → ℕ) [Fintype ι] 
   orbit_unique X _ hY :=
     ⟨by rintro ⟨u, hu, rfl⟩; exact blockDiag_orbit_imp_eq_specMap d X hu hY,
      blockDiag_eq_specMap_imp_orbit d X⟩
+
 /-- Underlying chamber of `Matrix.blockDiagWeylChamberCrossSection`. -/
 @[simp]
 theorem blockDiagWeylChamberCrossSection_chamber {ι : Type*} (d : ι → ℕ)
     [Fintype ι] [DecidableEq ι] :
     (blockDiagWeylChamberCrossSection d).chamber = blockDiagSortedChamber d := by
   rw [blockDiagWeylChamberCrossSection]
+
 /-- Evaluation of `blockDiagWeylChamberCrossSection`'s orbit selector. -/
 @[simp]
 theorem blockDiagWeylChamberCrossSection_map {ι : Type*} (d : ι → ℕ) [Fintype ι] [DecidableEq ι]
     (X : hadamardSymmetricHermLieAlg (blockDiagSubgroup (fun l ↦ Fin (d l)) ℂ)) :
     (blockDiagWeylChamberCrossSection d).map X = blockDiagSpecMap d X.1 := by
   rw [blockDiagWeylChamberCrossSection]
+
 /-- Definitional unfolding of `Matrix.blockDiagWeylChamberCrossSection`. -/
 theorem blockDiagWeylChamberCrossSection_def {ι : Type*} (d : ι → ℕ) [Fintype ι] [DecidableEq ι] :
     (blockDiagWeylChamberCrossSection d).chamber = blockDiagSortedChamber d ∧
       (blockDiagWeylChamberCrossSection d).map = fun X ↦ blockDiagSpecMap d X.1 :=
   ⟨blockDiagWeylChamberCrossSection_chamber d, funext (blockDiagWeylChamberCrossSection_map d)⟩
+
 /-- Non-vacuity witness for `DiagonalWeylChamber`: exhibits the Weyl chamber cross-sections for
 `GL(Fin 2)`, `diagMatrixSubgroup (Fin 2) ℂ`, and
 `blockDiagSubgroup (fun l : Fin 2 ↦ Fin (if l.1 = 0 then 2 else 1)) ℂ`. -/

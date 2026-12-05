@@ -350,23 +350,31 @@ variable (P : BadLinePair (𝒜 := 𝒜) (L₁ := L₁) hL₂)
 
 /-- Wire index `0` (representing `L₁`). -/
 public abbrev w0 : Fin P.n := ⟨0, by have := P.hn7; omega⟩
+
 /-- Wire index `1`. -/
 public abbrev w1 : Fin P.n := ⟨1, by have := P.hn7; omega⟩
+
 /-- Wire index `2`. -/
 public abbrev w2 : Fin P.n := ⟨2, by have := P.hn7; omega⟩
+
 /-- Wire index `n - 2`. -/
 public abbrev wn2 : Fin P.n := ⟨P.n - 2, by have := P.hn7; omega⟩
+
 /-- Wire index `n - 1`. -/
 public abbrev wn1 : Fin P.n := ⟨P.n - 1, by have := P.hn7; omega⟩
 
 /-- Numeric index `0` of wire `P.w0`. -/
 @[simp] public lemma w0_val : P.w0.val = 0 := rfl
+
 /-- Numeric index `1` of wire `P.w1`. -/
 @[simp] public lemma w1_val : P.w1.val = 1 := rfl
+
 /-- Numeric index `2` of wire `P.w2`. -/
 @[simp] public lemma w2_val : P.w2.val = 2 := rfl
+
 /-- Numeric index `P.n - 2` of wire `P.wn2`. -/
 @[simp] public lemma wn2_val : P.wn2.val = P.n - 2 := rfl
+
 /-- Numeric index `P.n - 1` of wire `P.wn1`. -/
 @[simp] public lemma wn1_val : P.wn1.val = P.n - 1 := rfl
 

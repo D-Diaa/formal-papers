@@ -53,11 +53,13 @@ with bounded values and bounded derivative. -/
 def HasLocationScore (μ : Measure ℝ) (ρ : Lp ℝ 2 μ) : Prop :=
   IsProbabilityMeasure μ ∧ ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ → (∃ A, ∀ x, |φ x| ≤ A) →
     (∃ B, ∀ x, |deriv φ x| ≤ B) → ∫ x, deriv φ x ∂μ = ∫ x, φ x * ρ x ∂μ
+
 /-- Definitional equality for `HasLocationScore`. -/
 lemma hasLocationScore_def (μ : Measure ℝ) (ρ : Lp ℝ 2 μ) :
     HasLocationScore μ ρ = (IsProbabilityMeasure μ ∧ ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ →
       (∃ A, ∀ x, |φ x| ≤ A) → (∃ B, ∀ x, |deriv φ x| ≤ B) →
         ∫ x, deriv φ x ∂μ = ∫ x, φ x * ρ x ∂μ) := by rfl
+
 /-- Characterization of `HasLocationScore μ ρ` by the probability-measure condition and Stein
 integration by parts against bounded `C¹` test functions with bounded derivative. -/
 @[simp, grind =]
@@ -65,19 +67,23 @@ theorem hasLocationScore_iff {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} :
     HasLocationScore μ ρ ↔ IsProbabilityMeasure μ ∧ ∀ φ : ℝ → ℝ, ContDiff ℝ 1 φ →
       (∃ A, ∀ x, |φ x| ≤ A) → (∃ B, ∀ x, |deriv φ x| ≤ B) →
         ∫ x, deriv φ x ∂μ = ∫ x, φ x * ρ x ∂μ := by rfl
+
 /-- Any measure on `ℝ` admitting a Stein location score is a probability measure. -/
 theorem HasLocationScore.isProbabilityMeasure {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : IsProbabilityMeasure μ := h.1
+
 /-- Stein integration-by-parts identity for a `C¹` bounded-derivative bounded test function `φ`. -/
 theorem HasLocationScore.integral_deriv_eq {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ)
     (hA : ∃ A, ∀ x, |φ x| ≤ A) (hB : ∃ B, ∀ x, |deriv φ x| ≤ B) :
     ∫ x, deriv φ x ∂μ = ∫ x, φ x * ρ x ∂μ := h.2 φ hφ hA hB
+
 /-- The *nonparametric location Fisher information* `J(μ) ∈ [0, ∞]` of a Borel measure `μ` on `ℝ`,
 defined as `‖ρ‖_{L²(μ)}²` when `μ` admits a Stein location score `ρ ∈ L²(μ)`, and `∞` otherwise. -/
 noncomputable def locationFisherInfo (μ : Measure ℝ) : ℝ≥0∞ := by
   classical
   exact if h : ∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ then ENNReal.ofReal (‖h.choose‖ ^ 2) else ∞
+
 /-- Definitional `dite` unfolding of `locationFisherInfo`. -/
 lemma locationFisherInfo_def (μ : Measure ℝ) :
     locationFisherInfo μ = @dite ℝ≥0∞ (∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ)
@@ -92,11 +98,13 @@ private lemma hasDerivAt_cos_mul_sub (t m x : ℝ) :
   have hc := (Real.hasDerivAt_cos (t * (x - m))).comp x
     ((((hasDerivAt_id x).sub_const m).const_mul t).congr_deriv (mul_one t))
   exact (hc : HasDerivAt (fun y ↦ Real.cos (t * (y - m))) _ x).congr_deriv (by ring)
+
 private lemma hasDerivAt_sin_mul_sub (t m x : ℝ) :
     HasDerivAt (fun y ↦ Real.sin (t * (y - m))) (t * Real.cos (t * (x - m))) x := by
   have hs := (Real.hasDerivAt_sin (t * (x - m))).comp x
     ((((hasDerivAt_id x).sub_const m).const_mul t).congr_deriv (mul_one t))
   exact (hs : HasDerivAt (fun y ↦ Real.sin (t * (y - m))) _ x).congr_deriv (by ring)
+
 private lemma integrable_bdd_mul_lp {μ : Measure ℝ} [IsFiniteMeasure μ] {g : ℝ → ℝ}
     (hg : Continuous g) (hg1 : ∀ x, |g x| ≤ 1) (q : Lp ℝ 2 μ) :
     Integrable (fun x ↦ g x * q x) μ :=
@@ -105,6 +113,7 @@ private lemma integrable_bdd_mul_lp {μ : Measure ℝ} [IsFiniteMeasure μ] {g :
     (ae_of_all _ fun x ↦ by
       rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
       exact mul_le_of_le_one_left (abs_nonneg _) (hg1 x))
+
 private lemma integral_cos_mul_sub_score {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) (t m : ℝ) :
     ∫ x, Real.cos (t * (x - m)) * ρ x ∂μ = -t * ∫ x, Real.sin (t * (x - m)) ∂μ := by
@@ -117,6 +126,7 @@ private lemma integral_cos_mul_sub_score {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
       rw [hder, abs_mul, abs_neg]
       exact mul_le_of_le_one_right (abs_nonneg t) (Real.abs_sin_le_one _)⟩).symm
   rwa [hder, integral_const_mul] at hstein
+
 private lemma integral_sin_mul_sub_score {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) (t m : ℝ) :
     ∫ x, Real.sin (t * (x - m)) * ρ x ∂μ = t * ∫ x, Real.cos (t * (x - m)) ∂μ := by
@@ -128,6 +138,7 @@ private lemma integral_sin_mul_sub_score {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     ⟨1, fun _ ↦ Real.abs_sin_le_one _⟩ ⟨|t|, fun x ↦ by
       rw [hder, abs_mul]; exact mul_le_of_le_one_right (abs_nonneg t) (Real.abs_cos_le_one _)⟩).symm
   rwa [hder, integral_const_mul] at hstein
+
 private lemma integral_score_mul_cexp_sub {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (hρ : HasLocationScore μ ρ) (t m : ℝ) :
     ∫ x, (ρ x : ℂ) * Complex.exp (Complex.I * (t : ℂ) * ((x - m : ℝ) : ℂ)) ∂μ =
@@ -156,15 +167,18 @@ private lemma integral_score_mul_cexp_sub {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     integral_complex_ofReal]
   set S : ℝ := ∫ x, Real.sin (t * (x - m)) ∂μ
   push_cast; linear_combination -(t : ℂ) * (S : ℂ) * Complex.I_mul_I
+
 /-- Every Stein location score `ρ ∈ L²(μ)` has expectation zero under `μ`. -/
 theorem HasLocationScore.integral_eq_zero {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : ∫ x, ρ x ∂μ = 0 := by
   simpa using (h.integral_deriv_eq (φ := fun _ ↦ (1 : ℝ)) contDiff_const
     ⟨1, fun _ ↦ by norm_num⟩ ⟨0, fun _ ↦ by simp⟩).symm
+
 /-- Every Stein location score `ρ ∈ L²(μ)` belongs to `MeasureTheory.zeroMeanL2 μ`. -/
 theorem HasLocationScore.mem_zeroMeanL2 {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {ρ : Lp ℝ 2 μ} (h : HasLocationScore μ ρ) : ρ ∈ MeasureTheory.zeroMeanL2 μ :=
   MeasureTheory.mem_zeroMeanL2_iff.mpr h.integral_eq_zero
+
 /-- Uniqueness of the Stein location score in `L²(μ)`: if `ρ₁` and `ρ₂` are both Stein location
 scores of `μ`, then `ρ₁ = ρ₂`. -/
 theorem HasLocationScore.unique {μ : Measure ℝ} {ρ₁ ρ₂ : Lp ℝ 2 μ}
@@ -225,6 +239,7 @@ theorem HasLocationScore.unique {μ : Measure ℝ} {ρ₁ ρ₂ : Lp ℝ 2 μ}
   rw [hz, Pi.zero_apply, ← posPart_sub_negPart (d x)]
   simpa only [w₁, w₂, ENNReal.toReal_ofReal', posPart_def, negPart_def] using
     sub_eq_zero.mpr (congrArg ENNReal.toReal hx)
+
 /-- No probability measure on `ℝ` admits the zero Stein location score: `ρ ≠ 0` in `L²(μ)`. -/
 theorem HasLocationScore.ne_zero {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (h : HasLocationScore μ ρ) :
     ρ ≠ 0 := by
@@ -249,53 +264,64 @@ theorem HasLocationScore.ne_zero {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (h : HasL
     simpa [probReal_univ] using hlim
   exact zero_ne_one
     (tendsto_nhds_unique (by simpa only [hcos_zero] using tendsto_const_nhds) htend_int)
+
 /-- Every Stein location score `ρ ∈ L²(μ)` has strictly positive `L²(μ)` norm. -/
 theorem HasLocationScore.norm_pos {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (h : HasLocationScore μ ρ) :
     0 < ‖ρ‖ := norm_pos_iff.mpr h.ne_zero
+
 /-- When `μ` admits Stein location score `ρ`, `locationFisherInfo μ = ENNReal.ofReal (‖ρ‖ ^ 2)`. -/
 theorem HasLocationScore.locationFisherInfo_eq {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : locationFisherInfo μ = ENNReal.ofReal (‖ρ‖ ^ 2) := by
   rw [locationFisherInfo_def]; split_ifs with hex
   · exact congrArg (fun r : Lp ℝ 2 μ ↦ ENNReal.ofReal (‖r‖ ^ 2)) ((hex.choose_spec).unique h)
   · exact False.elim (hex ⟨ρ, h⟩)
+
 /-- Admitting a Stein location score implies finite location Fisher information. -/
 theorem HasLocationScore.locationFisherInfo_ne_top {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : locationFisherInfo μ ≠ ∞ :=
   h.locationFisherInfo_eq ▸ ENNReal.ofReal_ne_top
+
 /-- Real evaluation `(locationFisherInfo μ).toReal = ‖ρ‖ ^ 2` when `HasLocationScore μ ρ`. -/
 theorem HasLocationScore.toReal_locationFisherInfo {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : (locationFisherInfo μ).toReal = ‖ρ‖ ^ 2 := by
   rw [h.locationFisherInfo_eq, ENNReal.toReal_ofReal (sq_nonneg _)]
+
 /-- Integral representation `(locationFisherInfo μ).toReal = ∫ x, ρ x ^ 2 ∂μ` under Stein score. -/
 theorem HasLocationScore.toReal_locationFisherInfo_eq_integral_sq {μ : Measure ℝ}
     {ρ : Lp ℝ 2 μ} (h : HasLocationScore μ ρ) :
     (locationFisherInfo μ).toReal = ∫ x, ρ x ^ 2 ∂μ := by
   rw [h.toReal_locationFisherInfo, ← Lp.integral_norm_sq_eq_norm_sq]
   simp_rw [Real.norm_eq_abs, sq_abs]
+
 /-- When `μ` admits a Stein location score, `(locationFisherInfo μ).toReal` is strictly positive. -/
 theorem HasLocationScore.toReal_locationFisherInfo_pos {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (h : HasLocationScore μ ρ) : 0 < (locationFisherInfo μ).toReal :=
   h.toReal_locationFisherInfo ▸ pow_pos h.norm_pos 2
+
 /-- When `μ` admits no Stein location score in `L²(μ)`, `locationFisherInfo μ = ∞`. -/
 theorem locationFisherInfo_of_not_exists_hasLocationScore {μ : Measure ℝ}
     (h : ¬ ∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ) : locationFisherInfo μ = ∞ := by
   rw [locationFisherInfo_def]; split_ifs; rfl
+
 /-- `locationFisherInfo μ` is finite if and only if `μ` admits a Stein location score in `L²(μ)`. -/
 theorem locationFisherInfo_ne_top_iff {μ : Measure ℝ} :
     locationFisherInfo μ ≠ ∞ ↔ ∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ :=
   ⟨fun hne ↦ Classical.byContradiction fun hnot ↦
     hne (locationFisherInfo_of_not_exists_hasLocationScore hnot),
     fun ⟨_, hρ⟩ ↦ hρ.locationFisherInfo_ne_top⟩
+
 /-- `locationFisherInfo μ = ∞` if and only if `μ` admits no Stein location score in `L²(μ)`. -/
 theorem locationFisherInfo_eq_top_iff {μ : Measure ℝ} :
     locationFisherInfo μ = ∞ ↔ ¬ ∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ := by
   rw [← not_iff_not, ← ne_eq, locationFisherInfo_ne_top_iff, Classical.not_not]
+
 /-- Unconditional strict positivity: `0 < locationFisherInfo μ` for every Borel measure `μ`. -/
 theorem locationFisherInfo_pos (μ : Measure ℝ) : 0 < locationFisherInfo μ := by
   by_cases h : ∃ ρ : Lp ℝ 2 μ, HasLocationScore μ ρ
   · obtain ⟨ρ, hρ⟩ := h
     exact hρ.locationFisherInfo_eq ▸ ENNReal.ofReal_pos.mpr (pow_pos hρ.norm_pos 2)
   · exact locationFisherInfo_of_not_exists_hasLocationScore h ▸ ENNReal.zero_lt_top
+
 /-- Location Fisher information never vanishes on `ℝ`. -/
 theorem locationFisherInfo_ne_zero (μ : Measure ℝ) : locationFisherInfo μ ≠ 0 :=
   (locationFisherInfo_pos μ).ne'
@@ -313,18 +339,22 @@ theorem memLp_affineLocationScore {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) {a : ℝ
   exact (show (fun y ↦ a⁻¹ * ρ ((y - b) / a)) ∘ (fun x ↦ a * x + b) = fun x ↦ a⁻¹ * ρ x from
     funext fun x ↦ by simp [Function.comp_apply, add_sub_cancel_right, mul_div_cancel_left₀ _ ha]) ▸
       (Lp.memLp ρ).const_mul a⁻¹
+
 /-- The `L²` Stein location score on `μ.map (fun x ↦ a * x + b)` for `a ≠ 0`. -/
 noncomputable def affineLocationScore {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     Lp ℝ 2 (μ.map (fun x ↦ a * x + b)) :=
   (memLp_affineLocationScore ρ ha b).toLp (fun y ↦ a⁻¹ * ρ ((y - b) / a))
+
 /-- Definitional unfolding of `affineLocationScore`. -/
 lemma affineLocationScore_def {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     affineLocationScore ρ ha b =
       (memLp_affineLocationScore ρ ha b).toLp (fun y ↦ a⁻¹ * ρ ((y - b) / a)) := by rfl
+
 /-- Almost-everywhere pointwise formula for `affineLocationScore ρ ha b`. -/
 theorem affineLocationScore_ae_eq {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (affineLocationScore ρ ha b : ℝ → ℝ) =ᵐ[μ.map (fun x ↦ a * x + b)]
       fun y ↦ a⁻¹ * ρ ((y - b) / a) := (memLp_affineLocationScore ρ ha b).coeFn_toLp
+
 private lemma norm_affineLocationScore_sq {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) {a : ℝ} (ha : a ≠ 0)
     (b : ℝ) : ‖affineLocationScore ρ ha b‖ ^ 2 = a⁻¹ ^ 2 * ‖ρ‖ ^ 2 := by
   have hmeas : Measurable (fun y ↦ ‖a⁻¹ * ρ ((y - b) / a)‖ ^ 2) :=
@@ -336,6 +366,7 @@ private lemma norm_affineLocationScore_sq {μ : Measure ℝ} (ρ : Lp ℝ 2 μ) 
     rw [add_sub_cancel_right, mul_div_cancel_left₀ x ha, norm_mul, mul_pow, Real.norm_eq_abs,
       sq_abs]]
   rw [integral_const_mul, Lp.integral_norm_sq_eq_norm_sq]
+
 /-- Affine pushforward equivariance of Stein location scores for `a ≠ 0`. -/
 theorem HasLocationScore.map_affine {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (h : HasLocationScore μ ρ)
     {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
@@ -364,6 +395,7 @@ theorem HasLocationScore.map_affine {μ : Measure ℝ} {ρ : Lp ℝ 2 μ} (h : H
     show ∫ x, φ (a * x + b) * (a⁻¹ * ρ ((a * x + b - b) / a)) ∂μ = a⁻¹ * ∫ x, ψ x * ρ x ∂μ by
       rw [← integral_const_mul]; refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
       dsimp only [ψ]; rw [add_sub_cancel_right, mul_div_cancel_left₀ x ha]; ring, hstein]
+
 /-- Unconditional affine scaling law `J((x ↦ a * x + b)_# μ) = a⁻² J(μ)` for `a ≠ 0`. -/
 theorem locationFisherInfo_map_affine (μ : Measure ℝ) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     locationFisherInfo (μ.map (fun x ↦ a * x + b)) =
@@ -382,12 +414,14 @@ theorem locationFisherInfo_map_affine (μ : Measure ℝ) {a : ℝ} (ha : a ≠ 0
     rw [locationFisherInfo_of_not_exists_hasLocationScore h,
       locationFisherInfo_of_not_exists_hasLocationScore hnot, ENNReal.mul_top]
     exact (ENNReal.ofReal_pos.mpr (sq_pos_of_ne_zero (inv_ne_zero ha))).ne'
+
 /-- Translation invariance of nonparametric location Fisher information. -/
 @[simp]
 theorem locationFisherInfo_map_add_const (μ : Measure ℝ) (b : ℝ) :
     locationFisherInfo (μ.map (fun x ↦ x + b)) = locationFisherInfo μ := by
   rw [show (fun x : ℝ ↦ x + b) = fun x : ℝ ↦ 1 * x + b from funext fun x ↦ by simp,
     locationFisherInfo_map_affine μ one_ne_zero b]; simp
+
 /-- Reflection invariance of nonparametric location Fisher information. -/
 @[simp]
 theorem locationFisherInfo_map_neg (μ : Measure ℝ) :
@@ -404,15 +438,18 @@ private lemma mul_neg_deriv_div_self {f : ℝ → ℝ} (hf_nn : ∀ x, 0 ≤ f x
   by_cases hx : f x = 0
   · rw [hx, (IsLocalMin.deriv_eq_zero (Filter.Eventually.of_forall fun y ↦ hx ▸ hf_nn y))]; simp
   · exact mul_div_cancel₀ (-deriv f x) hx
+
 private lemma mul_sq_neg_deriv_div_self (f : ℝ → ℝ) (x : ℝ) :
     f x * (-deriv f x / f x) ^ 2 = (deriv f x) ^ 2 / f x := by
   by_cases hx : f x = 0 <;> [simp [hx]; field_simp [hx]]
+
 private lemma integrable_mul_of_abs_le {u v : ℝ → ℝ} (hu : Integrable u volume)
     (hum : Measurable u) (hvm : Measurable v) {C : ℝ} (hC : ∀ x, |v x| ≤ C) :
     Integrable (u * v) volume :=
   (hu.norm.const_mul C).mono' (hum.mul hvm).aestronglyMeasurable (ae_of_all _ fun x ↦ by
     rw [Pi.mul_apply, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, mul_comm]
     exact mul_le_mul_of_nonneg_right (hC x) (abs_nonneg _))
+
 /-- Square-integrability of `-deriv f / f` under `volume.withDensity (ENNReal.ofReal ∘ f)`. -/
 theorem memLp_densityLocationScore {f : ℝ → ℝ} (hf_diff : Differentiable ℝ f)
     (hf_nn : ∀ x, 0 ≤ f x) (hJ_int : Integrable (fun x ↦ (deriv f x) ^ 2 / f x) volume) :
@@ -424,22 +461,26 @@ theorem memLp_densityLocationScore {f : ℝ → ℝ} (hf_diff : Differentiable �
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact hJ_int.congr (ae_of_all _ fun x ↦ by
     dsimp only; rw [smul_eq_mul, ENNReal.toReal_ofReal (hf_nn x), mul_sq_neg_deriv_div_self f x])
+
 /-- The `L²` Stein location score `x ↦ -deriv f x / f x` for a differentiable density `f ≥ 0`. -/
 noncomputable def densityLocationScore (f : ℝ → ℝ) (hf_diff : Differentiable ℝ f)
     (hf_nn : ∀ x, 0 ≤ f x) (hJ_int : Integrable (fun x ↦ (deriv f x) ^ 2 / f x) volume) :
     Lp ℝ 2 (volume.withDensity fun x ↦ ENNReal.ofReal (f x)) :=
   (memLp_densityLocationScore hf_diff hf_nn hJ_int).toLp (fun x ↦ -deriv f x / f x)
+
 /-- Definitional unfolding of `densityLocationScore`. -/
 lemma densityLocationScore_def (f : ℝ → ℝ) (hf_diff : Differentiable ℝ f)
     (hf_nn : ∀ x, 0 ≤ f x) (hJ_int : Integrable (fun x ↦ (deriv f x) ^ 2 / f x) volume) :
     densityLocationScore f hf_diff hf_nn hJ_int =
       (memLp_densityLocationScore hf_diff hf_nn hJ_int).toLp (fun x ↦ -deriv f x / f x) := by rfl
+
 /-- Almost-everywhere pointwise formula for `densityLocationScore`. -/
 theorem densityLocationScore_ae_eq {f : ℝ → ℝ} (hf_diff : Differentiable ℝ f)
     (hf_nn : ∀ x, 0 ≤ f x) (hJ_int : Integrable (fun x ↦ (deriv f x) ^ 2 / f x) volume) :
     (densityLocationScore f hf_diff hf_nn hJ_int : ℝ → ℝ) =ᵐ[
         volume.withDensity fun x ↦ ENNReal.ofReal (f x)]
       fun x ↦ -deriv f x / f x := (memLp_densityLocationScore hf_diff hf_nn hJ_int).coeFn_toLp
+
 /-- Smooth Lebesgue density Stein score: if `f : ℝ → ℝ` is differentiable, nonnegative, has unit
 integral, integrable `deriv f`, and integrable `(deriv f)² / f`, then `f dx` has score `-f' / f`. -/
 theorem hasLocationScore_withDensity_of_differentiable {f : ℝ → ℝ}
@@ -475,6 +516,7 @@ theorem hasLocationScore_withDensity_of_differentiable {f : ℝ → ℝ}
     dsimp only; rw [smul_eq_mul, ENNReal.toReal_ofReal (hf_nn x),
       show f x * (φ x * (-deriv f x / f x)) = φ x * (f x * (-deriv f x / f x)) by ring,
       mul_neg_deriv_div_self hf_nn x]; ring)
+
 /-- Classical integral formula `J(f dx) = ∫ (f')² / f` for a differentiable Lebesgue density `f`. -/
 theorem locationFisherInfo_withDensity_of_differentiable {f : ℝ → ℝ}
     (hf_diff : Differentiable ℝ f) (hf_nn : ∀ x, 0 ≤ f x) (hf_mass : ∫ x, f x = 1)
@@ -501,16 +543,20 @@ theorem memLp_gaussianLocationScore (m : ℝ) (v : ℝ≥0) :
     (memLp_id_gaussianReal' (μ := m) (v := v) 2 (by norm_num)).sub (memLp_const m)
   exact (hsub.const_mul (v : ℝ)⁻¹).congr_norm (by fun_prop)
     (ae_of_all _ fun x ↦ by rw [div_eq_inv_mul])
+
 /-- The `L²(gaussianReal m v)` element representing the linear score `x ↦ (x - m) / v`. -/
 noncomputable def gaussianLocationScore (m : ℝ) (v : ℝ≥0) : Lp ℝ 2 (gaussianReal m v) :=
   (memLp_gaussianLocationScore m v).toLp (fun x ↦ (x - m) / (v : ℝ))
+
 /-- Definitional unfolding of `gaussianLocationScore`. -/
 lemma gaussianLocationScore_def (m : ℝ) (v : ℝ≥0) : gaussianLocationScore m v =
     (memLp_gaussianLocationScore m v).toLp (fun x ↦ (x - m) / (v : ℝ)) := by rfl
+
 /-- Almost-everywhere pointwise formula for `gaussianLocationScore m v`. -/
 theorem gaussianLocationScore_ae_eq (m : ℝ) (v : ℝ≥0) :
     (gaussianLocationScore m v : ℝ → ℝ) =ᵐ[gaussianReal m v] fun x ↦ (x - m) / (v : ℝ) :=
   (memLp_gaussianLocationScore m v).coeFn_toLp
+
 /-- For `v ≠ 0`, `gaussianReal m v` admits Stein location score `gaussianLocationScore m v`. -/
 theorem hasLocationScore_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     HasLocationScore (gaussianReal m v) (gaussianLocationScore m v) := by
@@ -530,6 +576,7 @@ theorem hasLocationScore_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
   rw [integral_congr_ae ((gaussianLocationScore_ae_eq m v).mono fun x hx ↦
     show φ x * gaussianLocationScore m v x = (v : ℝ)⁻¹ * ((x - m) * φ x) by rw [hx]; ring),
     integral_const_mul, hibp]; field_simp [hv']
+
 /-- Characterization of Stein location scores of `gaussianReal m v` for `v ≠ 0`. -/
 theorem hasLocationScore_gaussianReal_iff {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     {ρ : Lp ℝ 2 (gaussianReal m v)} :
@@ -538,6 +585,7 @@ theorem hasLocationScore_gaussianReal_iff {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
   ⟨fun hρ ↦ hρ.unique (hasLocationScore_gaussianReal m hv) ▸ gaussianLocationScore_ae_eq m v,
     fun hae ↦ Lp.ext_iff.mpr (hae.trans (gaussianLocationScore_ae_eq m v).symm) ▸
       hasLocationScore_gaussianReal m hv⟩
+
 /-- The Dirac point mass `Measure.dirac m` admits no Stein location score in `L²(δ_m)`. -/
 theorem not_hasLocationScore_dirac (m : ℝ) (ρ : Lp ℝ 2 (Measure.dirac m)) :
     ¬ HasLocationScore (Measure.dirac m) ρ := by
@@ -549,10 +597,12 @@ theorem not_hasLocationScore_dirac (m : ℝ) (ρ : Lp ℝ 2 (Measure.dirac m)) :
     (Real.contDiff_sin.comp (contDiff_id.sub contDiff_const))
     ⟨1, fun _ ↦ Real.abs_sin_le_one _⟩ ⟨1, fun x ↦ by rw [hder]; exact Real.abs_cos_le_one _⟩
   rw [hder, integral_dirac, integral_dirac] at hstein; simp [φ] at hstein
+
 /-- The location Fisher information of any Dirac point mass on `ℝ` is `∞`. -/
 @[simp]
 theorem locationFisherInfo_dirac (m : ℝ) : locationFisherInfo (Measure.dirac m) = ∞ :=
   locationFisherInfo_of_not_exists_hasLocationScore fun ⟨ρ, hρ⟩ ↦ not_hasLocationScore_dirac m ρ hρ
+
 /-- Unconditional Gaussian location Fisher information: `J(N(m, v)) = v⁻¹` for all `v : ℝ≥0`. -/
 @[simp]
 theorem locationFisherInfo_gaussianReal (m : ℝ) (v : ℝ≥0) :
@@ -581,6 +631,7 @@ private lemma abs_arctan_le_abs (u : ℝ) : |Real.arctan u| ≤ |u| := by
     (fun x _ ↦ by rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (by positivity))]
                   exact inv_le_one_of_one_le₀ (by linarith [sq_nonneg x]))
     (Set.mem_univ 0) (Set.mem_univ u)
+
 /-- Centered Stein covariance identity: under `HasLocationScore μ ρ` and `MemLp id 2 μ`,
 `∫ x, (x - ∫ y, y ∂μ) * ρ x ∂μ = 1`. -/
 theorem HasLocationScore.integral_sub_mean_mul_eq_one {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
@@ -644,6 +695,7 @@ theorem HasLocationScore.integral_sub_mean_mul_eq_one {μ : Measure ℝ} {ρ : L
       simp only [Function.comp_apply, zero_add, zero_mul, Real.arctan_zero, sub_zero, smul_eq_mul,
         inv_inv]; dsimp only [ψ]; rw [div_eq_mul_inv, mul_comm (x - m) (R n)⁻¹]
   exact tendsto_nhds_unique hrhs_lim (hlhs_lim.congr fun n ↦ hstein n)
+
 /-- Strictly positive variance `0 < Var[id; μ]` under `HasLocationScore μ ρ` and `MemLp id 2 μ`. -/
 theorem HasLocationScore.variance_id_pos {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (hρ : HasLocationScore μ ρ) (h2 : MemLp id 2 μ) :
@@ -664,6 +716,7 @@ theorem HasLocationScore.variance_id_pos {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
         show (x - m) * ρ x = (0 : ℝ) by rw [sq_eq_zero_iff.mp hx, zero_mul]), integral_zero]
     exact zero_ne_one (hcov0.symm.trans (hρ.integral_sub_mean_mul_eq_one h2))
   · exact hv_pos
+
 /-- Exact `L²(μ)` Fisher–Gaussian defect identity: under `HasLocationScore μ ρ` and `MemLp id 2 μ`,
 `∫ x, (ρ x - (x - m) / Var[id; μ])² ∂μ = (locationFisherInfo μ).toReal - (Var[id; μ])⁻¹`. -/
 theorem HasLocationScore.integral_sub_linear_sq_eq {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
@@ -688,6 +741,7 @@ theorem HasLocationScore.integral_sub_linear_sq_eq {μ : Measure ℝ} {ρ : Lp �
     ← hρ.toReal_locationFisherInfo_eq_integral_sq, hρ.integral_sub_mean_mul_eq_one h2,
     show ∫ x, (x - m) ^ 2 ∂μ = v by simpa [m, v] using (variance_eq_integral h2.aemeasurable).symm]
   field_simp [hv_ne]; ring
+
 /-- Nonparametric location Cramér–Rao inequality: under `HasLocationScore μ ρ` and `MemLp id 2 μ`,
 `1 ≤ (locationFisherInfo μ).toReal * Var[id; μ]`. -/
 theorem HasLocationScore.one_le_locationFisherInfo_mul_variance {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
@@ -697,6 +751,7 @@ theorem HasLocationScore.one_le_locationFisherInfo_mul_variance {μ : Measure �
   have hnn : 0 ≤ (locationFisherInfo μ).toReal - (ProbabilityTheory.variance id μ)⁻¹ :=
     hρ.integral_sub_linear_sq_eq h2 ▸ integral_nonneg fun _ ↦ sq_nonneg _
   simpa [inv_mul_cancel₀ hv_pos.ne'] using mul_le_mul_of_nonneg_right (sub_nonneg.mp hnn) hv_pos.le
+
 private lemma eq_gaussianReal_of_ae_sub_eq_mul_score {μ : Measure ℝ} {ρ : Lp ℝ 2 μ}
     (hρ : HasLocationScore μ ρ) {m v : ℝ} (hv_pos : 0 < v)
     (hsub_int : Integrable (fun x ↦ |x - m|) μ) (hae_xm : ∀ᵐ x ∂μ, x - m = v * ρ x) :
@@ -760,6 +815,7 @@ private lemma eq_gaussianReal_of_ae_sub_eq_mul_score {μ : Measure ℝ} {ρ : Lp
     dsimp only [F]; rw [← Complex.exp_add]; congr 1; push_cast; ring,
     integral_const_mul, show (∫ x, F t x ∂μ) = Φ t from rfl, hΦ_eq t, ← Complex.exp_add]
   congr 1; rw [Real.coe_toNNReal v hv_pos.le]; ring
+
 /-- **Stein's Gaussian rigidity theorem** (equality in the location Cramér–Rao inequality): under
 `HasLocationScore μ ρ` and `MemLp id 2 μ`, `(locationFisherInfo μ).toReal * Var[id; μ] = 1` holds
 if and only if `μ = gaussianReal (∫ x, x ∂μ) v` for some `v ≠ 0`. -/
@@ -801,9 +857,11 @@ section Witnesses
 explicit smooth probability measure with finite Fisher information and strict Cramér–Rao bound. -/
 noncomputable def bimodalGaussianMixture : Measure ℝ :=
   (1 / 2 : ℝ≥0∞) • gaussianReal (-1) 1 + (1 / 2 : ℝ≥0∞) • gaussianReal 1 1
+
 /-- Definitional unfolding of `bimodalGaussianMixture`. -/
 lemma bimodalGaussianMixture_def : bimodalGaussianMixture =
     (1 / 2 : ℝ≥0∞) • gaussianReal (-1) 1 + (1 / 2 : ℝ≥0∞) • gaussianReal 1 1 := by rfl
+
 private lemma bimodalGaussianMixture_eq_withDensity :
     bimodalGaussianMixture = volume.withDensity (fun x ↦
       ENNReal.ofReal (2⁻¹ * gaussianPDFReal (-1) 1 x + 2⁻¹ * gaussianPDFReal 1 1 x)) := by
@@ -818,21 +876,25 @@ private lemma bimodalGaussianMixture_eq_withDensity :
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_add (mul_nonneg (by positivity) (gaussianPDFReal_nonneg _ _ _))
       (mul_nonneg (by positivity) (gaussianPDFReal_nonneg _ _ _))]
+
 /-- `bimodalGaussianMixture` is a probability measure on `ℝ`. -/
 instance isProbabilityMeasure_bimodalGaussianMixture :
     IsProbabilityMeasure bimodalGaussianMixture := ⟨by
   rw [bimodalGaussianMixture_def]
   simp only [add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]; exact ENNReal.add_halves 1⟩
+
 /-- `bimodalGaussianMixture` has finite second moment (`MemLp id 2`). -/
 theorem memLp_id_two_bimodalGaussianMixture : MemLp id 2 bimodalGaussianMixture := by
   rw [memLp_two_iff_integrable_sq aestronglyMeasurable_id, bimodalGaussianMixture_def]
   exact ((TauCeti.integrable_pow_gaussianReal (-1) 1 2).smul_measure (by simp)).add_measure
     ((TauCeti.integrable_pow_gaussianReal 1 1 2).smul_measure (by simp))
+
 private lemma integrable_gaussianPDFReal_smul (m : ℝ) {g : ℝ → ℝ}
     (hg : Integrable g (gaussianReal m 1)) :
     Integrable (fun x ↦ gaussianPDFReal m 1 x • g x) volume :=
   (TauCeti.Probability.integrable_gaussianReal_iff_integrable_gaussianPDFReal_smul
     (μ := m) (v := 1) one_ne_zero).mp hg
+
 /-- `bimodalGaussianMixture` admits a Stein location score in `L²(bimodalGaussianMixture)`. -/
 theorem exists_hasLocationScore_bimodalGaussianMixture :
     ∃ ρ : Lp ℝ 2 bimodalGaussianMixture, HasLocationScore bimodalGaussianMixture ρ := by
@@ -886,10 +948,12 @@ theorem exists_hasLocationScore_bimodalGaussianMixture :
         linarith [mul_nonneg (mul_nonneg hp₁.le hp₂.le) (sq_nonneg ((x + 1) - (x - 1)))]))
   exact bimodalGaussianMixture_eq_withDensity.symm ▸
     ⟨_, hasLocationScore_withDensity_of_differentiable hf_diff hf_nn hf_mass hf'_int hJ_int⟩
+
 /-- `bimodalGaussianMixture` has finite location Fisher information. -/
 theorem locationFisherInfo_bimodalGaussianMixture_ne_top :
     locationFisherInfo bimodalGaussianMixture ≠ ∞ :=
   locationFisherInfo_ne_top_iff.mpr exists_hasLocationScore_bimodalGaussianMixture
+
 /-- Strict location Cramér–Rao inequality for `bimodalGaussianMixture`:
 `1 < (locationFisherInfo bimodalGaussianMixture).toReal * Var[id; bimodalGaussianMixture]`. -/
 theorem one_lt_locationFisherInfo_mul_variance_bimodalGaussianMixture :
@@ -931,18 +995,21 @@ theorem one_lt_locationFisherInfo_mul_variance_bimodalGaussianMixture :
       push_cast; ring
     linear_combination (2⁻¹ : ℂ) * hsum
   exact hcf_rhs (hcf.symm.trans hcf_lhs)
+
 /-- Nontrivial separation witness achieving equality `= 1` in the location Cramér–Rao bound. -/
 theorem exists_hasLocationScore_locationFisherInfo_mul_variance_eq_one :
     ∃ (μ : Measure ℝ) (ρ : Lp ℝ 2 μ), HasLocationScore μ ρ ∧ MemLp id 2 μ ∧
       (locationFisherInfo μ).toReal * ProbabilityTheory.variance id μ = 1 :=
   ⟨gaussianReal 0 1, gaussianLocationScore 0 1, hasLocationScore_gaussianReal 0 one_ne_zero,
     memLp_id_gaussianReal' 2 (by norm_num), by simp [variance_id_gaussianReal]⟩
+
 /-- Nontrivial separation witness with finite second moment and `locationFisherInfo μ = ∞`. -/
 theorem exists_isProbabilityMeasure_memLp_two_locationFisherInfo_eq_top :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ MemLp id 2 μ ∧ locationFisherInfo μ = ∞ :=
   ⟨Measure.dirac 0, inferInstance,
     (memLp_two_iff_integrable_sq aestronglyMeasurable_id).mpr (integrable_dirac (by simp)),
     locationFisherInfo_dirac 0⟩
+
 /-- Nontrivial separation witness achieving `1 < (locationFisherInfo μ).toReal * Var[id; μ]`. -/
 theorem exists_hasLocationScore_one_lt_locationFisherInfo_mul_variance :
     ∃ (μ : Measure ℝ) (ρ : Lp ℝ 2 μ), HasLocationScore μ ρ ∧ MemLp id 2 μ ∧

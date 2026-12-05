@@ -46,67 +46,87 @@ other than `i` on the left and coordinate `i` on the right. -/
 def piSplitRight (i : ι) (α : ι → Type*) :
     (∀ j, α j) ≃ (∀ j : {j : ι // j ≠ i}, α j) × α i :=
   (Equiv.piSplitAt i α).trans (Equiv.prodComm _ _)
+
 /-- Definitional expansion of `Matrix.piSplitRight`. -/
 theorem piSplitRight_def (i : ι) (α : ι → Type*) :
     piSplitRight i α = (Equiv.piSplitAt i α).trans (Equiv.prodComm _ _) := by rfl
+
 @[simp, grind =] theorem piSplitRight_apply_fst (i : ι) (σ : ∀ j, α j) :
     (piSplitRight i α σ).1 = fun j : {j : ι // j ≠ i} ↦ σ j.1 := by rfl
+
 @[simp, grind =] theorem piSplitRight_apply_snd (i : ι) (σ : ∀ j, α j) :
     (piSplitRight i α σ).2 = σ i := by rfl
+
 @[simp, grind =] theorem piSplitRight_symm_apply_self (i : ι)
     (τ : ∀ j : {j : ι // j ≠ i}, α j) (a : α i) :
     (piSplitRight i α).symm (τ, a) i = a := by simp [piSplitRight_def]
+
 @[simp, grind =] theorem piSplitRight_symm_apply_ne {i j : ι} (hj : j ≠ i)
     (τ : ∀ k : {k : ι // k ≠ i}, α k) (a : α i) :
     (piSplitRight i α).symm (τ, a) j = τ ⟨j, hj⟩ := by simp [piSplitRight_def, hj]
+
 /-- Reindex a square matrix on `∀ j, α j` to `(∀ j : {j : ι // j ≠ i}, α j) × α i` by
 isolating site `i` on the right. -/
 def sitePerm {R : Type*} (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) R) :
     Matrix ((∀ j : {j : ι // j ≠ i}, α j) × α i)
       ((∀ j : {j : ι // j ≠ i}, α j) × α i) R :=
   X.submatrix (piSplitRight i α).symm (piSplitRight i α).symm
+
 /-- Definitional expansion of `Matrix.sitePerm`. -/
 theorem sitePerm_def {R : Type*} (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) R) :
     sitePerm i X = X.submatrix (piSplitRight i α).symm (piSplitRight i α).symm := by rfl
+
 @[simp, grind =] theorem sitePerm_apply {R : Type*} (i : ι)
     (X : Matrix (∀ j, α j) (∀ j, α j) R) (p q : (∀ j : {j : ι // j ≠ i}, α j) × α i) :
     sitePerm i X p q = X ((piSplitRight i α).symm p) ((piSplitRight i α).symm q) := by rfl
+
 private lemma sitePerm_injective {R : Type*} (i : ι) :
     Function.Injective (sitePerm (R := R) (α := α) i) := fun _ _ h ↦
   submatrix_injective (piSplitRight i α).symm.surjective (piSplitRight i α).symm.surjective h
+
 @[simp] theorem sitePerm_zero {R : Type*} [Zero R] (i : ι) :
     sitePerm i (0 : Matrix (∀ j, α j) (∀ j, α j) R) = 0 := by ext; simp
+
 @[simp] theorem sitePerm_one {R : Type*} [Zero R] [One R] [Fintype ι] [∀ j, DecidableEq (α j)]
     (i : ι) : sitePerm i (1 : Matrix (∀ j, α j) (∀ j, α j) R) = 1 := by
   ext p q; simp [Matrix.one_apply]
+
 @[simp] theorem sitePerm_add {R : Type*} [Add R] (i : ι)
     (X Y : Matrix (∀ j, α j) (∀ j, α j) R) :
     sitePerm i (X + Y) = sitePerm i X + sitePerm i Y := by ext; simp
+
 @[simp] theorem sitePerm_sub {R : Type*} [Sub R] (i : ι)
     (X Y : Matrix (∀ j, α j) (∀ j, α j) R) :
     sitePerm i (X - Y) = sitePerm i X - sitePerm i Y := by ext; simp
+
 @[simp] theorem sitePerm_smul {S R : Type*} [SMul S R] (i : ι) (c : S)
     (X : Matrix (∀ j, α j) (∀ j, α j) R) :
     sitePerm i (c • X) = c • sitePerm i X := by ext; simp
+
 @[simp] theorem sitePerm_conjTranspose {R : Type*} [Star R] (i : ι)
     (X : Matrix (∀ j, α j) (∀ j, α j) R) : sitePerm i Xᴴ = (sitePerm i X)ᴴ := by ext; simp
+
 theorem sitePerm_mul {R : Type*} [NonUnitalNonAssocSemiring R] [Fintype ι] [∀ j, Fintype (α j)]
     (i : ι) (X Y : Matrix (∀ j, α j) (∀ j, α j) R) :
     sitePerm i (X * Y) = sitePerm i X * sitePerm i Y := by
   ext p q; simp only [sitePerm_apply, Matrix.mul_apply]
   exact (Equiv.sum_comp (piSplitRight i α).symm _).symm
+
 @[simp] theorem trace_sitePerm {R : Type*} [AddCommMonoid R] [Fintype ι] [∀ j, Fintype (α j)]
     (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) R) : (sitePerm i X).trace = X.trace := by
   simp only [trace, diag_apply, sitePerm_apply]
   exact Equiv.sum_comp (piSplitRight i α).symm fun σ ↦ X σ σ
+
 @[simp] theorem isHermitian_sitePerm_iff {R : Type*} [Star R] (i : ι)
     (X : Matrix (∀ j, α j) (∀ j, α j) R) : (sitePerm i X).IsHermitian ↔ X.IsHermitian :=
   ⟨fun h ↦ sitePerm_injective i (by simpa [IsHermitian, sitePerm_conjTranspose] using h),
     fun h ↦ by rw [IsHermitian, ← sitePerm_conjTranspose, h.eq]⟩
+
 @[simp] theorem posSemidef_sitePerm_iff {R : Type*} [Ring R] [PartialOrder R] [StarRing R]
     (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) R) :
     (sitePerm i X).PosSemidef ↔ X.PosSemidef := by
   simpa only [sitePerm_def] using posSemidef_submatrix_equiv (M := X) (piSplitRight i α).symm
+
 @[simp] theorem posDef_sitePerm_iff {R : Type*} [Ring R] [PartialOrder R] [StarRing R]
     (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) R) : (sitePerm i X).PosDef ↔ X.PosDef :=
   ⟨fun h ↦ by simpa only [sitePerm_def, submatrix_submatrix, Equiv.symm_comp_self,
@@ -129,6 +149,7 @@ private lemma exp_submatrix_equiv {m n : Type*} [Fintype m] [DecidableEq m] [Fin
       rw [pow_succ, pow_succ, ih]; ext a b; simp only [submatrix_apply, Matrix.mul_apply]
       exact Equiv.sum_comp e fun j ↦ (X ^ k) (e a) j * X j (e b)
   rw [hpow, submatrix_apply]
+
 private lemma exp_kronecker_one {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (A : Matrix m m 𝕜) :
     exp (A ⊗ₖ (1 : Matrix n n 𝕜)) = exp A ⊗ₖ (1 : Matrix n n 𝕜) := by
@@ -145,11 +166,13 @@ private lemma exp_kronecker_one {m n : Type*} [Fintype m] [DecidableEq m] [Finty
     simp only [hij, ↓reduceIte, mul_one, mul_zero, smul_zero] at hsum ⊢
   · exact hsum.unique (exp_series_hasSum_exp_apply A i₁ j₁)
   · exact hsum.unique hasSum_zero
+
 private lemma exp_one_kronecker {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     [DecidableEq n] (B : Matrix n n 𝕜) :
     exp ((1 : Matrix m m 𝕜) ⊗ₖ B) = (1 : Matrix m m 𝕜) ⊗ₖ exp B := by
   rw [← submatrix_prodComm_kronecker B (1 : Matrix m m 𝕜), exp_submatrix_equiv,
     exp_kronecker_one, submatrix_prodComm_kronecker]
+
 private def sitePermStarAlgEquiv (i : ι) :
     Matrix (∀ j, α j) (∀ j, α j) 𝕜 ≃⋆ₐ[ℝ]
       Matrix ((∀ j : {j : ι // j ≠ i}, α j) × α i)
@@ -160,9 +183,11 @@ private def sitePermStarAlgEquiv (i : ι) :
   map_mul' := sitePerm_mul i; map_add' := sitePerm_add i
   map_smul' c X := by simp
   map_star' X := (sitePerm_conjTranspose i X).symm
+
 /-- The matrix exponential commutes with `Matrix.sitePerm`. -/
 @[simp] theorem exp_sitePerm (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     exp (sitePerm i X) = sitePerm i (exp X) := exp_submatrix_equiv (piSplitRight i α).symm X
+
 /-- The continuous functional calculus commutes with `Matrix.sitePerm`. -/
 @[simp] theorem cfc_sitePerm (i : ι) (f : ℝ → ℝ)
     (X : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
@@ -174,14 +199,17 @@ private def sitePermStarAlgEquiv (i : ι) :
   · have hX' : ¬ IsSelfAdjoint (sitePerm i X) := fun h ↦ hX <| by
       rw [← isHermitian_iff_isSelfAdjoint] at h ⊢; exact (isHermitian_sitePerm_iff i X).mp h
     rw [cfc_apply_of_not_predicate X hX, cfc_apply_of_not_predicate _ hX', sitePerm_zero]
+
 /-- The trace of `cfc f (sitePerm i X)` equals the trace of `cfc f X`. -/
 theorem trace_cfc_sitePerm (i : ι) (f : ℝ → ℝ)
     (X : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     (cfc f (sitePerm i X)).trace = (cfc f X).trace := by rw [cfc_sitePerm, trace_sitePerm]
+
 /-- The real spectrum of `sitePerm i X` coincides with the real spectrum of `X`. -/
 @[simp] theorem spectrum_sitePerm (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     spectrum ℝ (sitePerm i X) = spectrum ℝ X :=
   AlgEquiv.spectrum_eq (reindexAlgEquiv ℝ 𝕜 (piSplitRight i α)) X
+
 /-- `Matrix.sitePerm` preserves the Euclidean `ℓ²` operator norm of `toEuclideanCLM`. -/
 @[simp] theorem l2OpNorm_sitePerm (i : ι) (X : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     ‖toEuclideanCLM (n := (∀ j : {j : ι // j ≠ i}, α j) × α i) (𝕜 := 𝕜)
@@ -213,11 +241,13 @@ def subsystemLift [MulZeroOneClass R] (i : ι) (A : Matrix (α i) (α i) R) :
     Matrix (∀ j, α j) (∀ j, α j) R :=
   ((1 : Matrix (∀ j : {j : ι // j ≠ i}, α j) (∀ j : {j : ι // j ≠ i}, α j) R) ⊗ₖ
     A).submatrix (piSplitRight i α) (piSplitRight i α)
+
 /-- Definitional expansion of `Matrix.subsystemLift`. -/
 theorem subsystemLift_def [MulZeroOneClass R] (i : ι) (A : Matrix (α i) (α i) R) :
     subsystemLift i A =
       ((1 : Matrix (∀ j : {j : ι // j ≠ i}, α j) (∀ j : {j : ι // j ≠ i}, α j) R) ⊗ₖ
         A).submatrix (piSplitRight i α) (piSplitRight i α) := by rfl
+
 @[simp, grind =] theorem subsystemLift_apply [MulZeroOneClass R] (i : ι)
     (A : Matrix (α i) (α i) R) (σ τ : ∀ j, α j) :
     subsystemLift i A σ τ = if ∀ j, j ≠ i → σ j = τ j then A (σ i) (τ i) else 0 := by
@@ -225,6 +255,7 @@ theorem subsystemLift_def [MulZeroOneClass R] (i : ι) (A : Matrix (α i) (α i)
       ∀ j, j ≠ i → σ j = τ j := by
     simp [funext_iff]
   simp [subsystemLift_def, Matrix.one_apply, hfun]
+
 /-- Isolating site `i` of `subsystemLift i A` produces `1 ⊗ₖ A`. -/
 @[simp] theorem sitePerm_subsystemLift_self [MulZeroOneClass R] (i : ι)
     (A : Matrix (α i) (α i) R) :
@@ -232,8 +263,10 @@ theorem subsystemLift_def [MulZeroOneClass R] (i : ι) (A : Matrix (α i) (α i)
       (1 : Matrix (∀ j : {j : ι // j ≠ i}, α j)
         (∀ j : {j : ι // j ≠ i}, α j) R) ⊗ₖ A := by
   ext p q; simp [sitePerm_apply, subsystemLift_def]
+
 @[simp] theorem subsystemLift_zero [MulZeroOneClass R] (i : ι) :
     subsystemLift i (0 : Matrix (α i) (α i) R) = 0 := by ext; simp
+
 @[simp] theorem subsystemLift_one [MulZeroOneClass R] (i : ι) :
     subsystemLift i (1 : Matrix (α i) (α i) R) = 1 := by
   ext σ τ; simp only [subsystemLift_apply, Matrix.one_apply]
@@ -243,29 +276,36 @@ theorem subsystemLift_def [MulZeroOneClass R] (i : ι) (A : Matrix (α i) (α i)
       subst hst; simp
     · simp [hi, show σ ≠ τ from fun heq ↦ hi (congrFun heq i)]
   · simp [h, show σ ≠ τ from fun heq ↦ h fun j _ ↦ congrFun heq j]
+
 @[simp] theorem subsystemLift_add [NonAssocSemiring R] (i : ι) (A B : Matrix (α i) (α i) R) :
     subsystemLift i (A + B) = subsystemLift i A + subsystemLift i B := by
   ext σ τ; by_cases h : ∀ j, j ≠ i → σ j = τ j <;> [simp [eq_true h]; simp [eq_false h]]
+
 @[simp] theorem subsystemLift_sub [Ring R] (i : ι) (A B : Matrix (α i) (α i) R) :
     subsystemLift i (A - B) = subsystemLift i A - subsystemLift i B := by
   ext σ τ; by_cases h : ∀ j, j ≠ i → σ j = τ j <;> [simp [eq_true h]; simp [eq_false h]]
+
 @[simp] theorem subsystemLift_neg [Ring R] (i : ι) (A : Matrix (α i) (α i) R) :
     subsystemLift i (-A) = -subsystemLift i A := by
   ext σ τ; by_cases h : ∀ j, j ≠ i → σ j = τ j <;> [simp [eq_true h]; simp [eq_false h]]
+
 @[simp] theorem subsystemLift_smul {S : Type*} [MulZeroOneClass R] [SMulZeroClass S R]
     (i : ι) (c : S) (A : Matrix (α i) (α i) R) :
     subsystemLift i (c • A) = c • subsystemLift i A := by
   ext σ τ; by_cases h : ∀ j, j ≠ i → σ j = τ j <;> [simp [eq_true h]; simp [eq_false h]]
+
 @[simp] theorem subsystemLift_mul [Semiring R] [∀ j, Fintype (α j)] (i : ι)
     (A B : Matrix (α i) (α i) R) :
     subsystemLift i (A * B) = subsystemLift i A * subsystemLift i B := by
   apply sitePerm_injective i; simp only [sitePerm_mul, sitePerm_subsystemLift_self]
   ext ⟨τ₁, a₁⟩ ⟨τ₂, a₂⟩
   by_cases h : τ₁ = τ₂ <;> simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, h]
+
 @[simp] theorem subsystemLift_conjTranspose [NonAssocSemiring R] [StarRing R] (i : ι)
     (A : Matrix (α i) (α i) R) : subsystemLift i Aᴴ = (subsystemLift i A)ᴴ := by
   ext σ τ; simp only [subsystemLift_apply, conjTranspose_apply, apply_ite star, star_zero]
   congr 1; simp [eq_comm]
+
 private lemma mul_subsystemLift_entry [Semiring R] [∀ j, Fintype (α j)] {i j : ι} (hij : i ≠ j)
     (X : Matrix (α i) (α i) R) (Y : Matrix (α j) (α j) R)
     (σ τ : ∀ k, α k) :
@@ -292,6 +332,7 @@ private lemma mul_subsystemLift_entry [Semiring R] [∀ j, Fintype (α j)] {i j 
       simp [eq_false h2]
     · simp [eq_false h1]
   · simp
+
 /-- Single-site lifts at distinct sites commute over any commutative semiring. -/
 theorem commute_subsystemLift_of_ne [CommSemiring R] [∀ j, Fintype (α j)] {i j : ι}
     (hij : i ≠ j) (A : Matrix (α i) (α i) R) (B : Matrix (α j) (α j) R) :
@@ -302,23 +343,29 @@ theorem commute_subsystemLift_of_ne [CommSemiring R] [∀ j, Fintype (α j)] {i 
   by_cases h : ∀ k, k ≠ i → k ≠ j → σ k = τ k
   · simp [eq_true h, eq_true (hiff.mp h), mul_comm]
   · simp [eq_false h, eq_false (mt hiff.mpr h)]
+
 theorem IsHermitian.subsystemLift [NonAssocSemiring R] [StarRing R] (i : ι)
     {A : Matrix (α i) (α i) R} (hA : A.IsHermitian) :
     (subsystemLift i A).IsHermitian := by rw [IsHermitian, ← subsystemLift_conjTranspose, hA.eq]
+
 theorem PosSemidef.subsystemLift {𝕜 : Type*} [RCLike 𝕜] [∀ j, Finite (α j)] (i : ι)
     {A : Matrix (α i) (α i) 𝕜} (hA : A.PosSemidef) : (subsystemLift i A).PosSemidef := by
   rw [← posSemidef_sitePerm_iff i, sitePerm_subsystemLift_self]; exact PosSemidef.one.kronecker hA
+
 theorem PosDef.subsystemLift {𝕜 : Type*} [RCLike 𝕜] [∀ j, Finite (α j)] (i : ι)
     {A : Matrix (α i) (α i) 𝕜} (hA : A.PosDef) : (subsystemLift i A).PosDef := by
   rw [← posDef_sitePerm_iff i, sitePerm_subsystemLift_self]; exact PosDef.one.kronecker hA
+
 theorem continuous_subsystemLift [MulZeroOneClass R] [TopologicalSpace R] (i : ι) :
     Continuous (subsystemLift (R := R) (α := α) i) := by
   refine continuous_matrix fun σ τ ↦ ?_; simp only [subsystemLift_apply]
   split_ifs <;> [exact continuous_id.matrix_elem _ _; exact continuous_const]
+
 @[simp] theorem exp_subsystemLift {𝕜 : Type*} [RCLike 𝕜] [∀ j, Fintype (α j)] (i : ι)
     (A : Matrix (α i) (α i) 𝕜) : exp (subsystemLift i A) = subsystemLift i (exp A) := by
   apply sitePerm_injective i
   rw [← exp_sitePerm, sitePerm_subsystemLift_self, sitePerm_subsystemLift_self, exp_one_kronecker]
+
 @[simp] theorem cfc_subsystemLift {𝕜 : Type*} [RCLike 𝕜] [∀ j, Fintype (α j)] (i : ι)
     (f : ℝ → ℝ) (A : Matrix (α i) (α i) 𝕜) :
     cfc f (subsystemLift i A) = subsystemLift i (cfc f A) := by
@@ -332,36 +379,46 @@ variable {ι R : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*} [∀ j
 `Γ : Matrix (∀ j, α j) (∀ j, α j) R`, defined as `partialTraceLeft (sitePerm i Γ)`. -/
 def marginal [AddCommMonoid R] (i : ι) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     Matrix (α i) (α i) R := partialTraceLeft (sitePerm i Γ)
+
 /-- Definitional expansion of `Matrix.marginal`. -/
 theorem marginal_def [AddCommMonoid R] (i : ι) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     marginal i Γ = partialTraceLeft (sitePerm i Γ) := by rfl
+
 @[simp, grind =] theorem marginal_apply [AddCommMonoid R] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) (a b : α i) :
     marginal i Γ a b = ∑ τ : ∀ j : {j : ι // j ≠ i}, α j,
       Γ ((piSplitRight i α).symm (τ, a)) ((piSplitRight i α).symm (τ, b)) := by
   simp [marginal_def]
+
 @[simp] theorem marginal_zero [AddCommMonoid R] (i : ι) :
     marginal i (0 : Matrix (∀ j, α j) (∀ j, α j) R) = 0 := by simp [marginal_def]
+
 @[simp] theorem marginal_add [AddCommMonoid R] (i : ι)
     (Γ₁ Γ₂ : Matrix (∀ j, α j) (∀ j, α j) R) :
     marginal i (Γ₁ + Γ₂) = marginal i Γ₁ + marginal i Γ₂ := by simp [marginal_def]
+
 @[simp] theorem marginal_sub [AddCommGroup R] (i : ι)
     (Γ₁ Γ₂ : Matrix (∀ j, α j) (∀ j, α j) R) :
     marginal i (Γ₁ - Γ₂) = marginal i Γ₁ - marginal i Γ₂ := by
   ext a b; simp [Finset.sum_sub_distrib]
+
 @[simp] theorem marginal_smul {S : Type*} [AddCommMonoid R] [DistribSMul S R]
     (i : ι) (c : S) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     marginal i (c • Γ) = c • marginal i Γ := by simp [marginal_def]
+
 @[simp] theorem marginal_conjTranspose [AddCommMonoid R] [StarAddMonoid R] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) : marginal i Γᴴ = (marginal i Γ)ᴴ := by
   simp [marginal_def]
+
 @[simp] theorem trace_marginal [AddCommMonoid R] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) : (marginal i Γ).trace = Γ.trace := by
   rw [marginal_def, trace_partialTraceLeft, trace_sitePerm]
+
 @[simp] theorem marginal_one [NonAssocSemiring R] [∀ j, DecidableEq (α j)] (i : ι) :
     marginal i (1 : Matrix (∀ j, α j) (∀ j, α j) R) =
       (Fintype.card (∀ j : {j : ι // j ≠ i}, α j) : R) • 1 := by
   rw [marginal_def, sitePerm_one, partialTraceLeft_one]
+
 /-- **Exact trace duality** between the `i`-th marginal and single-site lifts (operator on
 right): `Tr (marginal i Γ * A) = Tr (Γ * subsystemLift i A)`. -/
 theorem trace_marginal_mul [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
@@ -369,6 +426,7 @@ theorem trace_marginal_mul [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
     (marginal i Γ * A).trace = (Γ * subsystemLift i A).trace := by
   rw [← trace_sitePerm i (Γ * subsystemLift i A), sitePerm_mul, sitePerm_subsystemLift_self,
     ← trace_partialTraceLeft, partialTraceLeft_mul_one_kronecker, marginal_def]
+
 /-- **Exact trace duality** between the `i`-th marginal and single-site lifts (operator on
 left): `Tr (A * marginal i Γ) = Tr (subsystemLift i A * Γ)`. -/
 theorem trace_mul_marginal [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
@@ -376,24 +434,29 @@ theorem trace_mul_marginal [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
     (A * marginal i Γ).trace = (subsystemLift i A * Γ).trace := by
   rw [← trace_sitePerm i (subsystemLift i A * Γ), sitePerm_mul, sitePerm_subsystemLift_self,
     ← trace_partialTraceLeft, partialTraceLeft_one_kronecker_mul, marginal_def]
+
 /-- Left bimodule property of `Matrix.marginal` with respect to `Matrix.subsystemLift`. -/
 theorem marginal_subsystemLift_mul [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
     (A : Matrix (α i) (α i) R) (Γ : Matrix (∀ j, α j) (∀ j, α j) R) :
     marginal i (subsystemLift i A * Γ) = A * marginal i Γ := by
   rw [marginal_def, sitePerm_mul, sitePerm_subsystemLift_self,
     partialTraceLeft_one_kronecker_mul, marginal_def]
+
 /-- Right bimodule property of `Matrix.marginal` with respect to `Matrix.subsystemLift`. -/
 theorem marginal_mul_subsystemLift [Semiring R] [∀ j, DecidableEq (α j)] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) R) (B : Matrix (α i) (α i) R) :
     marginal i (Γ * subsystemLift i B) = marginal i Γ * B := by
   rw [marginal_def, sitePerm_mul, sitePerm_subsystemLift_self,
     partialTraceLeft_mul_one_kronecker, marginal_def]
+
 theorem IsHermitian.marginal [AddCommMonoid R] [StarAddMonoid R] {i : ι}
     {Γ : Matrix (∀ j, α j) (∀ j, α j) R} (hΓ : Γ.IsHermitian) :
     (marginal i Γ).IsHermitian := by rw [IsHermitian, ← marginal_conjTranspose, hΓ.eq]
+
 theorem PosSemidef.marginal [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
     {i : ι} {Γ : Matrix (∀ j, α j) (∀ j, α j) R} (hΓ : Γ.PosSemidef) :
     (marginal i Γ).PosSemidef := ((posSemidef_sitePerm_iff i Γ).mpr hΓ).partialTraceLeft
+
 theorem PosDef.marginal {𝕜 : Type*} [RCLike 𝕜] [∀ j, Nonempty (α j)] {i : ι}
     {Γ : Matrix (∀ j, α j) (∀ j, α j) 𝕜} (hΓ : Γ.PosDef) : (marginal i Γ).PosDef := by
   have hblock (τ : ∀ j : {j : ι // j ≠ i}, α j) :
@@ -408,15 +471,18 @@ theorem PosDef.marginal {𝕜 : Type*} [RCLike 𝕜] [∀ j, Nonempty (α j)] {i
       exact Finset.sum_congr rfl fun τ _ ↦ (hblock τ).isHermitian.eq) fun x hx ↦ ?_
   simp only [sum_mulVec, dotProduct_sum]
   exact Finset.sum_pos (fun τ _ ↦ (hblock τ).dotProduct_mulVec_pos hx) Finset.univ_nonempty
+
 theorem continuous_marginal [AddCommMonoid R] [TopologicalSpace R] [ContinuousAdd R] (i : ι) :
     Continuous (marginal (R := R) (α := α) i) := by
   refine continuous_matrix fun a b ↦ ?_; simp only [marginal_apply]
   exact continuous_finsetSum _ fun τ _ ↦ continuous_id.matrix_elem _ _
+
 /-- The `i`-th marginal map bundled as a continuous `ℝ`-linear map over `[RCLike 𝕜]`. -/
 def marginalCLM {𝕜 : Type*} [RCLike 𝕜] (i : ι) :
     Matrix (∀ j, α j) (∀ j, α j) 𝕜 →L[ℝ] Matrix (α i) (α i) 𝕜 where
   toFun := marginal i; map_add' := marginal_add i; map_smul' c Γ := by simp
   cont := continuous_marginal i
+
 @[simp, grind =] theorem marginalCLM_apply {𝕜 : Type*} [RCLike 𝕜] (i : ι)
     (Γ : Matrix (∀ j, α j) (∀ j, α j) 𝕜) : marginalCLM i Γ = marginal i Γ := by rfl
 end Marginal
@@ -430,11 +496,14 @@ variable [Fintype ι]
 `M : ∀ i, Matrix (α i) (α i) R`, with entry `(σ, τ) ↦ ∏ i, M i (σ i) (τ i)`. -/
 def piKronecker [CommMonoid R] (M : ∀ i, Matrix (α i) (α i) R) :
     Matrix (∀ i, α i) (∀ i, α i) R := of fun σ τ ↦ ∏ i, M i (σ i) (τ i)
+
 /-- Definitional expansion of `Matrix.piKronecker`. -/
 theorem piKronecker_def [CommMonoid R] (M : ∀ i, Matrix (α i) (α i) R) :
     piKronecker M = of fun σ τ ↦ ∏ i, M i (σ i) (τ i) := by rfl
+
 @[simp, grind =] theorem piKronecker_apply [CommMonoid R] (M : ∀ i, Matrix (α i) (α i) R)
     (σ τ : ∀ i, α i) : piKronecker M σ τ = ∏ i, M i (σ i) (τ i) := by rfl
+
 @[simp] theorem piKronecker_one [CommMonoidWithZero R] [∀ i, DecidableEq (α i)] :
     piKronecker (fun i ↦ (1 : Matrix (α i) (α i) R)) = 1 := by
   classical
@@ -443,18 +512,22 @@ theorem piKronecker_def [CommMonoid R] (M : ∀ i, Matrix (α i) (α i) R) :
   · obtain ⟨i, hi⟩ := Function.ne_iff.mp h
     simpa [piKronecker_apply, Matrix.one_apply, h] using
       Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+
 theorem piKronecker_mul [DecidableEq ι] [CommSemiring R] [∀ i, Fintype (α i)]
     (M N : ∀ i, Matrix (α i) (α i) R) :
     piKronecker M * piKronecker N = piKronecker (fun i ↦ M i * N i) := by
   ext σ τ; simp only [Matrix.mul_apply, piKronecker_apply, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun i k ↦ M i (σ i) k * N i k (τ i)).symm
+
 @[simp] theorem piKronecker_conjTranspose [CommMonoid R] [StarMul R]
     (M : ∀ i, Matrix (α i) (α i) R) :
     (piKronecker M)ᴴ = piKronecker (fun i ↦ (M i)ᴴ) := by ext σ τ; simp [star_prod]
+
 theorem trace_piKronecker [DecidableEq ι] [CommSemiring R] [∀ i, Fintype (α i)]
     (M : ∀ i, Matrix (α i) (α i) R) : (piKronecker M).trace = ∏ i, (M i).trace := by
   simp only [trace, diag_apply, piKronecker_apply]
   exact (Fintype.prod_sum fun i a ↦ M i a a).symm
+
 theorem sitePerm_piKronecker [DecidableEq ι] [CommMonoid R] (i : ι)
     (M : ∀ j, Matrix (α j) (α j) R) :
     sitePerm i (piKronecker M) =
@@ -465,20 +538,25 @@ theorem sitePerm_piKronecker [DecidableEq ι] [CommMonoid R] (i : ι)
     piSplitRight_symm_apply_self, mul_comm]; congr 1
   exact Finset.prod_congr rfl fun j _ ↦ by
     rw [piSplitRight_symm_apply_ne j.2, piSplitRight_symm_apply_ne j.2]
+
 theorem marginal_piKronecker [DecidableEq ι] [CommSemiring R] [∀ j, Fintype (α j)] (i : ι)
     (M : ∀ j, Matrix (α j) (α j) R) :
     marginal i (piKronecker M) = (∏ j : {j : ι // j ≠ i}, (M j.1).trace) • M i := by
   rw [marginal_def, sitePerm_piKronecker, partialTraceLeft_kronecker, trace_piKronecker]
+
 theorem marginal_piKronecker_of_trace_one [DecidableEq ι] [CommSemiring R] [∀ j, Fintype (α j)]
     {i : ι} (M : ∀ j, Matrix (α j) (α j) R) (htr : ∀ j, j ≠ i → (M j).trace = 1) :
     marginal i (piKronecker M) = M i := by
   rw [marginal_piKronecker, Finset.prod_eq_one (fun j _ ↦ htr j.1 j.2), one_smul]
+
 theorem IsHermitian.piKronecker [CommMonoid R] [StarMul R] {M : ∀ i, Matrix (α i) (α i) R}
     (hM : ∀ i, (M i).IsHermitian) : (piKronecker M).IsHermitian := by
   rw [IsHermitian, piKronecker_conjTranspose]; congr 1; funext i; exact (hM i).eq
+
 private lemma piKronecker_eq_one_of_isEmpty [CommMonoidWithZero R] [∀ i, DecidableEq (α i)]
     [IsEmpty ι] (M : ∀ i, Matrix (α i) (α i) R) : piKronecker M = 1 := by
   ext σ τ; simp [show σ = τ from funext fun i ↦ (IsEmpty.false i).elim, Matrix.one_apply]
+
 theorem PosSemidef.piKronecker {𝕜 : Type*} [RCLike 𝕜] [∀ j, Finite (α j)]
     {M : ∀ i, Matrix (α i) (α i) 𝕜} (hM : ∀ i, (M i).PosSemidef) :
     (piKronecker M).PosSemidef := by
@@ -489,6 +567,7 @@ theorem PosSemidef.piKronecker {𝕜 : Type*} [RCLike 𝕜] [∀ j, Finite (α j
     obtain ⟨i₀⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card ι)
     rw [← posSemidef_sitePerm_iff i₀, sitePerm_piKronecker]
     exact (ih (fun j ↦ hM j.1) (by rw [Fintype.card_subtype_compl, hn]; simp)).kronecker (hM i₀)
+
 theorem PosDef.piKronecker {𝕜 : Type*} [RCLike 𝕜] [∀ j, Finite (α j)]
     {M : ∀ i, Matrix (α i) (α i) 𝕜} (hM : ∀ i, (M i).PosDef) : (piKronecker M).PosDef := by
   classical
@@ -506,32 +585,41 @@ variable [Fintype ι] [DecidableEq ι] [∀ j, DecidableEq (α j)]
 `U : ∀ i, Matrix (α i) (α i) R`. -/
 def multiKroneckerSum [NonAssocSemiring R] (U : ∀ i, Matrix (α i) (α i) R) :
     Matrix (∀ i, α i) (∀ i, α i) R := ∑ i, subsystemLift i (U i)
+
 /-- Definitional expansion of `Matrix.multiKroneckerSum`. -/
 theorem multiKroneckerSum_def [NonAssocSemiring R] (U : ∀ i, Matrix (α i) (α i) R) :
     multiKroneckerSum U = ∑ i, subsystemLift i (U i) := by rfl
+
 @[simp] theorem multiKroneckerSum_zero [NonAssocSemiring R] :
     multiKroneckerSum (0 : ∀ i, Matrix (α i) (α i) R) = 0 := by simp [multiKroneckerSum_def]
+
 theorem multiKroneckerSum_add [NonAssocSemiring R] (U V : ∀ i, Matrix (α i) (α i) R) :
     multiKroneckerSum (U + V) = multiKroneckerSum U + multiKroneckerSum V := by
   simp [multiKroneckerSum_def, Finset.sum_add_distrib]
+
 theorem multiKroneckerSum_sub [Ring R] (U V : ∀ i, Matrix (α i) (α i) R) :
     multiKroneckerSum (U - V) = multiKroneckerSum U - multiKroneckerSum V := by
   simp [multiKroneckerSum_def, Finset.sum_sub_distrib]
+
 @[simp] theorem multiKroneckerSum_neg [Ring R] (U : ∀ i, Matrix (α i) (α i) R) :
     multiKroneckerSum (-U) = -multiKroneckerSum U := by
   simp [multiKroneckerSum_def, Finset.sum_neg_distrib]
+
 @[simp] theorem multiKroneckerSum_smul {S : Type*} [NonAssocSemiring R] [DistribSMul S R]
     (c : S) (U : ∀ i, Matrix (α i) (α i) R) :
     multiKroneckerSum (c • U) = c • multiKroneckerSum U := by
   ext σ τ; simp [multiKroneckerSum_def, Matrix.sum_apply, Finset.smul_sum]
+
 @[simp] theorem multiKroneckerSum_conjTranspose [NonAssocSemiring R] [StarRing R]
     (U : ∀ i, Matrix (α i) (α i) R) :
     (multiKroneckerSum U)ᴴ = multiKroneckerSum (fun i ↦ (U i)ᴴ) := by
   simp [multiKroneckerSum_def, conjTranspose_sum]
+
 theorem IsHermitian.multiKroneckerSum [NonAssocSemiring R] [StarRing R]
     {U : ∀ i, Matrix (α i) (α i) R} (hU : ∀ i, (U i).IsHermitian) :
     (multiKroneckerSum U).IsHermitian := by
   rw [IsHermitian, multiKroneckerSum_conjTranspose]; congr 1; funext i; exact (hU i).eq
+
 private lemma sitePerm_subsystemLift_of_ne [MulZeroOneClass R] {i k : ι} (hk : k ≠ i)
     (A : Matrix (α k) (α k) R) :
     sitePerm i (subsystemLift k A) =
@@ -553,6 +641,7 @@ private lemma sitePerm_subsystemLift_of_ne [MulZeroOneClass R] {i k : ι} (hk : 
     · simp only [eq_false hcond, eq_false (mt hiff.mp hcond), ↓reduceIte, zero_mul]
   · simp [ha, eq_false fun h : ∀ j, j ≠ k → (piSplitRight i α).symm (τ₁, a₁) j =
       (piSplitRight i α).symm (τ₂, a₂) j ↦ ha (by simpa using h i hk.symm)]
+
 /-- Isolating site `i` splits `multiKroneckerSum U` as the binary Kronecker sum of
 `multiKroneckerSum (fun j : {j : ι // j ≠ i} ↦ U j.1)` and `U i`. -/
 theorem sitePerm_multiKroneckerSum [Semiring R] (i : ι) (U : ∀ j, Matrix (α j) (α j) R) :
@@ -571,6 +660,7 @@ theorem sitePerm_multiKroneckerSum [Semiring R] (i : ι) (U : ∀ j, Matrix (α 
     (fun _ _ _ _ h ↦ Subtype.ext h)
     (fun k hk ↦ ⟨⟨k, Finset.ne_of_mem_erase hk⟩, Finset.mem_univ _, rfl⟩)
     fun j _ ↦ (sitePerm_subsystemLift_of_ne j.2 (U j.1)).symm).symm
+
 /-- Site-isolation formula for `multiKroneckerSum` with site `i` updated to `V`. -/
 theorem sitePerm_multiKroneckerSum_update [Semiring R] (U : ∀ j, Matrix (α j) (α j) R)
     (i : ι) (V : Matrix (α i) (α i) R) :
@@ -578,6 +668,7 @@ theorem sitePerm_multiKroneckerSum_update [Semiring R] (U : ∀ j, Matrix (α j)
       kroneckerSum (multiKroneckerSum (fun j : {j : ι // j ≠ i} ↦ U j.1)) V := by
   rw [sitePerm_multiKroneckerSum]; simp only [Function.update_self]
   congr 2; ext j; simp [Function.update_of_ne j.2]
+
 /-- Adding scalar multiples `c i • 1` with `∑ i, c i = 0` leaves `multiKroneckerSum`
 unchanged. -/
 theorem multiKroneckerSum_add_smul_one_eq [CommSemiring R] (U : ∀ i, Matrix (α i) (α i) R)
@@ -585,6 +676,7 @@ theorem multiKroneckerSum_add_smul_one_eq [CommSemiring R] (U : ∀ i, Matrix (�
     multiKroneckerSum (fun i ↦ U i + c i • 1) = multiKroneckerSum U := by
   simp only [multiKroneckerSum_def, subsystemLift_add, subsystemLift_smul, subsystemLift_one,
     Finset.sum_add_distrib, ← Finset.sum_smul, hc, zero_smul, add_zero]
+
 /-- Trace of `multiKroneckerSum U * Γ` against a coupling `Γ` with prescribed marginals `γ`. -/
 theorem trace_multiKroneckerSum_mul [Semiring R] [∀ j, Fintype (α j)]
     (U : ∀ i, Matrix (α i) (α i) R) {Γ : Matrix (∀ i, α i) (∀ i, α i) R}
@@ -592,6 +684,7 @@ theorem trace_multiKroneckerSum_mul [Semiring R] [∀ j, Fintype (α j)]
     (multiKroneckerSum U * Γ).trace = ∑ i, (U i * γ i).trace := by
   simp only [multiKroneckerSum_def, Finset.sum_mul, trace_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [← trace_mul_marginal, hmarg i]
+
 /-- Trace of `Γ * multiKroneckerSum U` against a coupling `Γ` with prescribed marginals `γ`. -/
 theorem trace_mul_multiKroneckerSum [Semiring R] [∀ j, Fintype (α j)]
     (U : ∀ i, Matrix (α i) (α i) R) {Γ : Matrix (∀ i, α i) (∀ i, α i) R}
@@ -610,6 +703,7 @@ theorem exp_kroneckerSum {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     exp (kroneckerSum A B) = exp A ⊗ₖ exp B := by
   rw [kroneckerSum_def, Matrix.exp_add_of_commute _ _ (commute_kronecker_one_one_kronecker A B),
     exp_kronecker_one, exp_one_kronecker, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
+
 /-- The matrix exponential of `multiKroneckerSum U` equals `piKronecker (fun i ↦ exp (U i))`. -/
 theorem exp_multiKroneckerSum [Fintype ι] [DecidableEq ι] [∀ j, Fintype (α j)]
     [∀ j, DecidableEq (α j)] (U : ∀ i, Matrix (α i) (α i) 𝕜) :
@@ -624,6 +718,7 @@ theorem exp_multiKroneckerSum [Fintype ι] [DecidableEq ι] [∀ j, Fintype (α 
     apply sitePerm_injective i₀
     rw [← exp_sitePerm, sitePerm_multiKroneckerSum, exp_kroneckerSum,
       ih _ (by rw [Fintype.card_subtype_compl, hn]; simp), sitePerm_piKronecker]
+
 /-- The matrix logarithm of a product of positive definite matrices splits as the multi-factor
 Kronecker sum of their logarithms. -/
 theorem PosDef.cfc_log_piKronecker [Fintype ι] [DecidableEq ι] [∀ j, Fintype (α j)]
@@ -672,6 +767,7 @@ theorem multiKroneckerSum_eq_zero_iff [CommRing R] [Nonempty ι] [∀ i, Nonempt
     ext a b; by_cases hab : a = b <;> simp [hab, hdiag, hoff]
   · rw [funext hW, multiKroneckerSum_def]; simp_rw [subsystemLift_smul, subsystemLift_one]
     rw [← Finset.sum_smul, hc, zero_smul]
+
 /-- Hermitian specialization of `Matrix.multiKroneckerSum_eq_zero_iff` over `[RCLike 𝕜]`,
 yielding real scalars `c : ι → ℝ`. -/
 theorem IsHermitian.multiKroneckerSum_eq_zero_iff {𝕜 : Type*} [RCLike 𝕜] [Nonempty ι]
@@ -697,28 +793,35 @@ variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
 /-- Index type of strictly positive eigenvalues of a positive semidefinite matrix `γ`. -/
 abbrev SupportIdx {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) : Type _ :=
   { k : n // 0 < hγ.isHermitian.eigenvalues k }
+
 /-- Isometric embedding from the support eigenbasis `SupportIdx hγ` into `n`. -/
 def supportIsometry {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) : Matrix n (SupportIdx hγ) 𝕜 :=
   of fun a k ↦ (hγ.isHermitian.eigenvectorUnitary : Matrix n n 𝕜) a k.1
+
 /-- Definitional expansion of `Matrix.supportIsometry`. -/
 theorem supportIsometry_def {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     supportIsometry hγ =
       of fun a k ↦ (hγ.isHermitian.eigenvectorUnitary : Matrix n n 𝕜) a k.1 := by rfl
+
 @[simp, grind =] theorem supportIsometry_apply {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) (a : n)
     (k : SupportIdx hγ) :
     supportIsometry hγ a k = (hγ.isHermitian.eigenvectorUnitary : Matrix n n 𝕜) a k.1 := by rfl
+
 /-- Compression `(supportIsometry hγ)ᴴ * γ * supportIsometry hγ` of a positive semidefinite
 matrix `γ` onto its support subspace `SupportIdx hγ`. -/
 def supportState {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     Matrix (SupportIdx hγ) (SupportIdx hγ) 𝕜 :=
   (supportIsometry hγ)ᴴ * γ * supportIsometry hγ
+
 /-- Definitional expansion of `Matrix.supportState`. -/
 theorem supportState_def {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     supportState hγ = (supportIsometry hγ)ᴴ * γ * supportIsometry hγ := by rfl
+
 @[simp] theorem conjTranspose_mul_supportIsometry {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     (supportIsometry hγ)ᴴ * supportIsometry hγ = 1 := by
   ext k₁ k₂; simpa [Matrix.mul_apply, Matrix.one_apply, Subtype.ext_iff] using
     congr_fun₂ (Unitary.coe_star_mul_self hγ.isHermitian.eigenvectorUnitary) k₁.1 k₂.1
+
 theorem supportState_eq_diagonal {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     supportState hγ = diagonal fun k ↦ (hγ.isHermitian.eigenvalues k.1 : 𝕜) := by
   have hdiag := hγ.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
@@ -729,9 +832,11 @@ theorem supportState_eq_diagonal {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
   simp_rw [Matrix.mul_apply] at h1; simp_rw [supportState_def, Matrix.mul_apply]
   simpa [conjTranspose_apply, supportIsometry_apply, diagonal_apply, Function.comp_apply,
     Subtype.ext_iff] using h1
+
 theorem posDef_supportState {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     (supportState hγ).PosDef := by
   rw [supportState_eq_diagonal, posDef_diagonal_iff]; exact fun k ↦ RCLike.ofReal_pos.mpr k.2
+
 @[simp] theorem supportIsometry_conj_supportState {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     supportIsometry hγ * supportState hγ * (supportIsometry hγ)ᴴ = γ := by
   rw [supportState_eq_diagonal]; ext a b
@@ -741,15 +846,18 @@ theorem posDef_supportState {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
   rw [Finset.sum_eq_zero fun (k : {k : n // ¬ 0 < hγ.isHermitian.eigenvalues k}) _ ↦ by
     simp [le_antisymm (not_lt.mp k.2) (hγ.eigenvalues_nonneg k.1)], add_zero]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
+
 @[simp] theorem trace_supportState {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef) :
     (supportState hγ).trace = γ.trace := by
   conv_rhs => rw [← supportIsometry_conj_supportState hγ]
   rw [trace_mul_cycle, conjTranspose_mul_supportIsometry, Matrix.one_mul]
+
 theorem nonempty_supportIdx_of_ne_zero {γ : Matrix n n 𝕜} (hγ : γ.PosSemidef)
     (hne : γ ≠ 0) : Nonempty (SupportIdx hγ) := by
   obtain ⟨k, hk⟩ :=
     Function.ne_iff.mp fun h0 ↦ hne (hγ.isHermitian.eigenvalues_eq_zero_iff.mp h0)
   exact ⟨⟨k, lt_of_le_of_ne (hγ.eigenvalues_nonneg k) hk.symm⟩⟩
+
 theorem posSemidef_one_sub_supportIsometry_mul_conjTranspose {γ : Matrix n n 𝕜}
     (hγ : γ.PosSemidef) :
     ((1 : Matrix n n 𝕜) - supportIsometry hγ * (supportIsometry hγ)ᴴ).PosSemidef := by
@@ -762,6 +870,7 @@ theorem posSemidef_one_sub_supportIsometry_mul_conjTranspose {γ : Matrix n n �
       sub_mul, mul_sub, mul_sub]
     simp only [Matrix.one_mul, Matrix.mul_one, hPidem, sub_self, sub_zero]]
   exact posSemidef_conjTranspose_mul_self _
+
 @[simp] theorem one_sub_supportIsometry_mul_conjTranspose_mul {γ : Matrix n n 𝕜}
     (hγ : γ.PosSemidef) :
     ((1 : Matrix n n 𝕜) - supportIsometry hγ * (supportIsometry hγ)ᴴ) * γ = 0 := by
@@ -776,22 +885,27 @@ variable {ι : Type*} {α : ι → Type*} [Fintype ι]
 /-- Tensor product `⨂_{i} W i` of rectangular site matrices `W i : Matrix (α i) (β i) R`. -/
 def piIsometry {R : Type*} [CommMonoid R] {β : ι → Type*} (W : ∀ i, Matrix (α i) (β i) R) :
     Matrix (∀ i, α i) (∀ i, β i) R := of fun σ τ ↦ ∏ i, W i (σ i) (τ i)
+
 /-- Definitional expansion of `Matrix.piIsometry`. -/
 theorem piIsometry_def {R : Type*} [CommMonoid R] {β : ι → Type*}
     (W : ∀ i, Matrix (α i) (β i) R) :
     piIsometry W = of fun σ τ ↦ ∏ i, W i (σ i) (τ i) := by rfl
+
 @[simp, grind =] theorem piIsometry_apply {R : Type*} [CommMonoid R] {β : ι → Type*}
     (W : ∀ i, Matrix (α i) (β i) R) (σ : ∀ i, α i) (τ : ∀ i, β i) :
     piIsometry W σ τ = ∏ i, W i (σ i) (τ i) := by rfl
+
 @[simp] theorem piIsometry_conjTranspose {R : Type*} [CommMonoid R] [StarMul R] {β : ι → Type*}
     (W : ∀ i, Matrix (α i) (β i) R) : (piIsometry W)ᴴ = piIsometry (fun i ↦ (W i)ᴴ) := by
   ext τ σ; simp [star_prod]
+
 theorem piIsometry_mul [DecidableEq ι] {R : Type*} [CommSemiring R] {β γ' : ι → Type*}
     [∀ j, Fintype (β j)]
     (W : ∀ i, Matrix (α i) (β i) R) (V : ∀ i, Matrix (β i) (γ' i) R) :
     piIsometry W * piIsometry V = piIsometry (fun i ↦ W i * V i) := by
   ext σ ρ; simp only [Matrix.mul_apply, piIsometry_apply, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun i k ↦ W i (σ i) k * V i k (ρ i)).symm
+
 theorem conjTranspose_mul_piIsometry_of_isometry [DecidableEq ι] [∀ j, Fintype (α j)]
     {R : Type*} [CommSemiring R] [StarRing R] {β : ι → Type*} [∀ j, DecidableEq (β j)]
     (W : ∀ i, Matrix (α i) (β i) R) (hW : ∀ i, (W i)ᴴ * W i = 1) :
@@ -799,10 +913,12 @@ theorem conjTranspose_mul_piIsometry_of_isometry [DecidableEq ι] [∀ j, Fintyp
   rw [piIsometry_conjTranspose, piIsometry_mul, show piIsometry (fun i ↦ (W i)ᴴ * W i) =
       piKronecker (fun i ↦ (1 : Matrix (β i) (β i) R)) by ext τ₁ τ₂; simp [hW],
     piKronecker_one]
+
 theorem piIsometry_mul_conjTranspose_eq_piKronecker [DecidableEq ι] {R : Type*} [CommSemiring R]
     [StarRing R] {β : ι → Type*} [∀ j, Fintype (β j)] (W : ∀ i, Matrix (α i) (β i) R) :
     piIsometry W * (piIsometry W)ᴴ = piKronecker (fun i ↦ W i * (W i)ᴴ) := by
   rw [piIsometry_conjTranspose, piIsometry_mul]; rfl
+
 private lemma piIsometry_split [DecidableEq ι] {R : Type*} [CommMonoid R] {β : ι → Type*}
     (i : ι) (W : ∀ j, Matrix (α j) (β j) R) (τ : ∀ j : {j : ι // j ≠ i}, α j) (a : α i)
     (ν : ∀ j : {j : ι // j ≠ i}, β j) (c : β i) :
@@ -813,6 +929,7 @@ private lemma piIsometry_split [DecidableEq ι] {R : Type*} [CommMonoid R] {β :
     piSplitRight_symm_apply_self]; congr 1
   exact Finset.prod_congr rfl fun j _ ↦ by
     rw [piSplitRight_symm_apply_ne j.2, piSplitRight_symm_apply_ne j.2]
+
 /-- Marginal intertwining for tensor isometries: if each `W j` is an isometry
 (`(W j)ᴴ * W j = 1`), then
 `marginal i (piIsometry W * G * (piIsometry W)ᴴ) = W i * marginal i G * (W i)ᴴ`. -/
@@ -852,6 +969,7 @@ theorem marginal_piIsometry_conj [DecidableEq ι] [∀ j, Fintype (α j)] {R : T
         ∑ c₂, f (ν₁, c₁) (ν₁, c₂) := by simp
   simp_rw [hite]; conv_lhs => arg 2; ext c₁; rw [Finset.sum_comm]
   rw [Finset.sum_comm]
+
 private lemma posSemidef_mul_eq_zero_of_trace_mul_eq_zero {m 𝕜 : Type*} [Fintype m] [RCLike 𝕜]
     {A B : Matrix m m 𝕜} (hA : A.PosSemidef) (hB : B.PosSemidef) (htr : (A * B).trace = 0) :
     A * B = 0 := by
@@ -866,6 +984,7 @@ private lemma posSemidef_mul_eq_zero_of_trace_mul_eq_zero {m 𝕜 : Type*} [Fint
       trace_mul_cycle, hS, hT, htr]
   rw [← hS, ← hT, Matrix.mul_assoc, ← Matrix.mul_assoc S T T, hM0,
     Matrix.zero_mul, Matrix.mul_zero]
+
 private lemma subsystemLift_eq_piKronecker_update [DecidableEq ι] [∀ j, DecidableEq (α j)]
     {R : Type*} [CommMonoidWithZero R] (i : ι) (A : Matrix (α i) (α i) R) :
     subsystemLift i A =
@@ -876,6 +995,7 @@ private lemma subsystemLift_eq_piKronecker_update [DecidableEq ι] [∀ j, Decid
   · push Not at h; obtain ⟨j, hj, hne⟩ := h
     rw [Finset.prod_eq_zero (Finset.mem_univ (⟨j, hj⟩ : {k : ι // k ≠ i}))
       (by simp [Function.update_of_ne hj, hne]), mul_zero]
+
 /-- **Support Localization Theorem**: for any positive semidefinite coupling `Γ` with marginals
 `γ i` (`PosSemidef`), lifting `Γ` to the tensor product of support spaces `SupportIdx (hγ i)`
 via `W := fun i ↦ supportIsometry (hγ i)` preserves `Γ` without loss (`W_⊗ G W_⊗ᴴ = Γ`),

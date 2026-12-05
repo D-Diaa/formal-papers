@@ -60,6 +60,7 @@ theorem intVecSupNorm_le_iff {v : σ → ℤ} {N : ℕ} :
 
 @[simp, grind =] theorem intVecSupNorm_zero : intVecSupNorm (0 : σ → ℤ) = 0 := by
   simp [intVecSupNorm]
+
 @[simp, grind =] theorem intVecSupNorm_neg (v : σ → ℤ) :
     intVecSupNorm (-v) = intVecSupNorm v := by simp [intVecSupNorm]
 
@@ -198,6 +199,7 @@ section GeomIntVec
 def geomIntVec (n b : ℕ) : Fin n → ℤ := fun i ↦ (b : ℤ) ^ (i : ℕ)
 
 theorem geomIntVec_def (n b : ℕ) : geomIntVec n b = fun i : Fin n ↦ (b : ℤ) ^ (i : ℕ) := rfl
+
 @[simp, grind =] theorem geomIntVec_apply (n b : ℕ) (i : Fin n) :
     geomIntVec n b i = (b : ℤ) ^ (i : ℕ) := rfl
 
@@ -387,6 +389,7 @@ def unitAddCircleCurve {σ : Type*} (r : σ → ℤ) : C(UnitAddCircle, UnitAddT
 
 theorem unitAddCircleCurve_def {σ : Type*} (r : σ → ℤ) :
     unitAddCircleCurve r = ⟨fun θ i ↦ r i • θ, by fun_prop⟩ := rfl
+
 @[simp, grind =] theorem unitAddCircleCurve_apply {σ : Type*} (r : σ → ℤ) (θ : UnitAddCircle)
     (i : σ) : unitAddCircleCurve r θ i = r i • θ := rfl
 
@@ -533,8 +536,10 @@ def kroneckerSubst (r : σ → ℕ) : MvPolynomial σ R →ₐ[R] Polynomial R :
 
 theorem kroneckerSubst_def (r : σ → ℕ) :
     kroneckerSubst (R := R) r = MvPolynomial.aeval fun i ↦ Polynomial.X ^ r i := rfl
+
 @[grind =] theorem kroneckerSubst_C (r : σ → ℕ) (a : R) :
     kroneckerSubst r (C a) = Polynomial.C a := by simp [kroneckerSubst]
+
 @[simp, grind =] theorem kroneckerSubst_X (r : σ → ℕ) (i : σ) :
     kroneckerSubst r (X i : MvPolynomial σ R) = Polynomial.X ^ r i := by simp [kroneckerSubst]
 
@@ -577,8 +582,10 @@ def expDiameter (P : MvPolynomial σ R) : ℕ :=
 
 theorem expDiameter_def (P : MvPolynomial σ R) :
     expDiameter P = 2 * P.support.sup fun α ↦ Finset.univ.sup fun i ↦ α i := rfl
+
 @[simp, grind =] theorem expDiameter_zero : expDiameter (0 : MvPolynomial σ R) = 0 := by
   simp [expDiameter]
+
 @[simp, grind =] theorem expDiameter_C (a : R) : expDiameter (C a : MvPolynomial σ R) = 0 := by
   classical by_cases ha : a = 0 <;> simp [expDiameter, support_C, ha]
 

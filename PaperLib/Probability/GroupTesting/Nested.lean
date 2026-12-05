@@ -676,7 +676,9 @@ def ptaExpectedCost (p : ℝ) : ℕ → ℝ
       2 - q ^ 2 + q * ptaExpectedCost p n + (1 - q) * ptaExpectedCost p (n + 1)
 
 @[simp, grind =] lemma ptaExpectedCost_zero (p : ℝ) : ptaExpectedCost p 0 = 0 := rfl
+
 @[simp, grind =] lemma ptaExpectedCost_one (p : ℝ) : ptaExpectedCost p 1 = 1 := rfl
+
 @[simp, grind =] lemma ptaExpectedCost_succ_succ (p : ℝ) (n : ℕ) :
     ptaExpectedCost p (n + 2) =
       2 - (1 - p) ^ 2 + (1 - p) * ptaExpectedCost p n + p * ptaExpectedCost p (n + 1) := by

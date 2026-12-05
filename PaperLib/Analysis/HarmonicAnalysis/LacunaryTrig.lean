@@ -136,28 +136,37 @@ noncomputable def lacunarySin2 (c : ℕ → ℝ) (N : ℕ) (t : ℝ) : ℝ :=
 
 theorem lacunaryCos4_def (c : ℕ → ℝ) (N : ℕ) (t : ℝ) :
     lacunaryCos4 c N t = ∑ k ∈ Finset.Icc 1 N, c k * Real.cos (2 * Real.pi * (4 : ℝ) ^ k * t) := rfl
+
 theorem lacunarySin4_def (c : ℕ → ℝ) (N : ℕ) (t : ℝ) :
     lacunarySin4 c N t = ∑ k ∈ Finset.Icc 1 N, c k * Real.sin (2 * Real.pi * (4 : ℝ) ^ k * t) := rfl
+
 theorem lacunaryCos2_def (c : ℕ → ℝ) (N : ℕ) (t : ℝ) :
     lacunaryCos2 c N t = ∑ k ∈ Finset.Icc 1 N, c k * Real.cos (2 * Real.pi * (2 : ℝ) ^ k * t) := rfl
+
 theorem lacunarySin2_def (c : ℕ → ℝ) (N : ℕ) (t : ℝ) :
     lacunarySin2 c N t = ∑ k ∈ Finset.Icc 1 N, c k * Real.sin (2 * Real.pi * (2 : ℝ) ^ k * t) := rfl
 
 @[simp] theorem lacunaryCos4_zero (c : ℕ → ℝ) (t : ℝ) : lacunaryCos4 c 0 t = 0 := by
   simp [lacunaryCos4_def]
+
 @[simp] theorem lacunarySin4_zero (c : ℕ → ℝ) (t : ℝ) : lacunarySin4 c 0 t = 0 := by
   simp [lacunarySin4_def]
+
 @[simp] theorem lacunaryCos2_zero (c : ℕ → ℝ) (t : ℝ) : lacunaryCos2 c 0 t = 0 := by
   simp [lacunaryCos2_def]
+
 @[simp] theorem lacunarySin2_zero (c : ℕ → ℝ) (t : ℝ) : lacunarySin2 c 0 t = 0 := by
   simp [lacunarySin2_def]
 
 @[fun_prop] theorem continuous_lacunaryCos4 (c : ℕ → ℝ) (N : ℕ) :
     Continuous (lacunaryCos4 c N) := by unfold lacunaryCos4; fun_prop
+
 @[fun_prop] theorem continuous_lacunarySin4 (c : ℕ → ℝ) (N : ℕ) :
     Continuous (lacunarySin4 c N) := by unfold lacunarySin4; fun_prop
+
 @[fun_prop] theorem continuous_lacunaryCos2 (c : ℕ → ℝ) (N : ℕ) :
     Continuous (lacunaryCos2 c N) := by unfold lacunaryCos2; fun_prop
+
 @[fun_prop] theorem continuous_lacunarySin2 (c : ℕ → ℝ) (N : ℕ) :
     Continuous (lacunarySin2 c N) := by unfold lacunarySin2; fun_prop
 

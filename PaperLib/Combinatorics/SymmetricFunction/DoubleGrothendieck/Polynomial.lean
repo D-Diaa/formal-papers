@@ -87,20 +87,26 @@ homomorphism $\varphi : R \to R'$. -/
 @[expose] noncomputable def mapSinglePoly (φ : R →+* R') :
     DoubleGrothSinglePoly R →+* DoubleGrothSinglePoly R' :=
   MvPolynomial.map (mapSingleCoeff φ)
+
 lemma mapSinglePoly_def (φ : R →+* R') : mapSinglePoly φ = MvPolynomial.map (mapSingleCoeff φ) :=
   rfl
+
 @[simp, grind =] lemma mapSinglePoly_C (φ : R →+* R') (c : DoubleGrothSingleCoeff R) :
     mapSinglePoly φ (MvPolynomial.C c) = MvPolynomial.C (mapSingleCoeff φ c) :=
   MvPolynomial.map_C _ _
+
 @[simp, grind =] lemma mapSinglePoly_betaSinglePoly (φ : R →+* R') :
     mapSinglePoly φ (betaSinglePoly R) = betaSinglePoly R' := by
   simp [mapSinglePoly_def, betaSinglePoly_def]
+
 @[simp, grind =] lemma mapSinglePoly_xSinglePoly (φ : R →+* R') (i : ℕ) :
     mapSinglePoly φ (xSinglePoly R i) = xSinglePoly R' i := by
   simp [mapSinglePoly_def, xSinglePoly_def]
+
 @[simp, grind =] lemma mapSinglePoly_tSinglePoly (φ : R →+* R') (j : ℕ) :
     mapSinglePoly φ (tSinglePoly R j) = tSinglePoly R' j := by
   simp [mapSinglePoly_def, tSinglePoly_def]
+
 @[simp, grind =] lemma mapSinglePoly_xSubTSingle (φ : R →+* R') (i j : ℕ) :
     mapSinglePoly φ (xSubTSingle R i j) = xSubTSingle R' i j := by
   rw [xSubTSingle_def, xSubTSingle_def, map_fglSub]; simp
@@ -140,11 +146,13 @@ $\Gamma_n(x; t) = \prod_{i + j < n} (x_i \ominus_\beta t_j) \in \mathcal{A}_R[x]
 @[expose] noncomputable def topDoubleGrothendieck (n : ℕ) : DoubleGrothSinglePoly R :=
   ∏ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p ↦ p.1 + p.2 < n),
     xSubTSingle R p.1 p.2
+
 variable (R) in
 lemma topDoubleGrothendieck_def (n : ℕ) :
     topDoubleGrothendieck R n =
       ∏ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p ↦ p.1 + p.2 < n),
         xSubTSingle R p.1 p.2 := rfl
+
 @[simp, grind =] theorem topDoubleGrothendieck_zero : topDoubleGrothendieck R 0 = 1 := by
   simp [topDoubleGrothendieck_def]
 
@@ -153,10 +161,12 @@ $\Gamma_1(x; t) = x_0 \ominus_\beta t_0$. -/
 theorem topDoubleGrothendieck_one : topDoubleGrothendieck R 1 = xSubTSingle R 0 0 := by
   rw [topDoubleGrothendieck_def, show ((Finset.range 1 ×ˢ Finset.range 1).filter
       (fun p ↦ p.1 + p.2 < 1)) = {(0, 0)} by ext ⟨a, b⟩; simp, Finset.prod_singleton]
+
 /-- Under $\beta = 0$, $\Gamma_n(x; t)$ specializes to $\Delta_n(x; y)$. -/
 theorem betaZeroSinglePolyHom_topDoubleGrothendieck (n : ℕ) :
     betaZeroSinglePolyHom R (topDoubleGrothendieck R n) = topDoubleSchubert R n := by
   simp [topDoubleGrothendieck_def, topDoubleSchubert_def, map_prod]
+
 /-- Base change of `topDoubleGrothendieck` under any ring homomorphism $\varphi : R \to R'$. -/
 theorem mapSinglePoly_topDoubleGrothendieck {R' : Type*} [CommRing R'] (φ : R →+* R') (n : ℕ) :
     mapSinglePoly φ (topDoubleGrothendieck R n) = topDoubleGrothendieck R' n := by
@@ -165,6 +175,7 @@ theorem mapSinglePoly_topDoubleGrothendieck {R' : Type*} [CommRing R'] (φ : R �
 private noncomputable def grothStabFinset (n r : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range (n + 1) ×ˢ Finset.range (n + 1)).filter
     fun p ↦ p.1 + p.2 < n ∨ (r ≤ p.1 ∧ p.1 + p.2 = n)
+
 variable (R) in
 private noncomputable def grothStabProd (n r : ℕ) : DoubleGrothSinglePoly R :=
   ∏ p ∈ grothStabFinset n r, xSubTSingle R p.1 p.2
@@ -245,17 +256,20 @@ $w \in S_{n+1}$. -/
   betaDemazurePerm (DoubleGrothSingleCoeff R) (betaSingle R)
     (w⁻¹ * longestPerm (Classical.choose (exists_mem_symmSubgroup w)))
     (topDoubleGrothendieck R (Classical.choose (exists_mem_symmSubgroup w)))
+
 variable (R) in
 lemma doubleGrothendieck_def (w : SymmInf) :
     doubleGrothendieck R w =
       betaDemazurePerm (DoubleGrothSingleCoeff R) (betaSingle R)
         (w⁻¹ * longestPerm (Classical.choose (exists_mem_symmSubgroup w)))
         (topDoubleGrothendieck R (Classical.choose (exists_mem_symmSubgroup w))) := rfl
+
 variable (R) in
 /-- The single Grothendieck polynomial
 $\mathfrak{G}_w(x) = \mathrm{ev}_{t = 0}(\mathfrak{G}_w(x; t)) \in R[\beta][x]$. -/
 @[expose] noncomputable def singleGrothendieck (w : SymmInf) : MvPolynomial ℕ (Polynomial R) :=
   tZeroSinglePolyHom R (doubleGrothendieck R w)
+
 variable (R) in
 lemma singleGrothendieck_def (w : SymmInf) :
     singleGrothendieck R w = tZeroSinglePolyHom R (doubleGrothendieck R w) := rfl
@@ -279,24 +293,29 @@ theorem doubleGrothendieck_eq_of_mem_symmSubgroup {n : ℕ} {w : SymmInf}
   rw [doubleGrothendieck_eq_of_mem_symmSubgroup (n := 0) (one_mem (symmSubgroup 1)),
     inv_one, one_mul, longestPerm_zero, topDoubleGrothendieck_zero, betaDemazurePerm_one,
     one_apply_eq_self]
+
 /-- Top double Grothendieck identity: $\mathfrak{G}_{w_0(n)}(x; t) = \Gamma_n(x; t)$. -/
 @[simp, grind =] theorem doubleGrothendieck_longestPerm (n : ℕ) :
     doubleGrothendieck R (longestPerm n) = topDoubleGrothendieck R n := by
   rw [doubleGrothendieck_eq_of_mem_symmSubgroup (longestPerm_mem_symmSubgroup n),
     inv_mul_cancel, betaDemazurePerm_one, one_apply_eq_self]
+
 /-- Simple reflection evaluation: $\mathfrak{G}_{s_0}(x; t) = x_0 \ominus_\beta t_0$. -/
 theorem doubleGrothendieck_simpleReflection_zero :
     doubleGrothendieck R (simpleReflection 0) = xSubTSingle R 0 0 := by
   rw [← longestPerm_one, doubleGrothendieck_longestPerm, topDoubleGrothendieck_one]
+
 /-- Normalization of single Grothendieck polynomials at the identity: $\mathfrak{G}_1(x) = 1$. -/
 @[simp, grind =] theorem singleGrothendieck_one : singleGrothendieck R 1 = 1 := by
   rw [singleGrothendieck_def, doubleGrothendieck_one, map_one]
+
 /-- Simple reflection evaluation for single Grothendieck polynomials:
 $\mathfrak{G}_{s_0}(x) = x_0$. -/
 theorem singleGrothendieck_simpleReflection_zero :
     singleGrothendieck R (simpleReflection 0) = MvPolynomial.X 0 := by
   rw [singleGrothendieck_def, doubleGrothendieck_simpleReflection_zero,
     tZeroSinglePolyHom_xSubTSingle]
+
 /-- Base change of `doubleGrothendieck` under any ring homomorphism $\varphi : R \to R'$. -/
 theorem mapSinglePoly_doubleGrothendieck {R' : Type*} [CommRing R'] (φ : R →+* R') (w : SymmInf) :
     mapSinglePoly φ (doubleGrothendieck R w) = doubleGrothendieck R' w := by
@@ -353,6 +372,7 @@ theorem betaDemazure_doubleGrothendieck_of_lt {w : SymmInf} {i : ℕ}
     betaDemazure (DoubleGrothSingleCoeff R) (betaSingle R) i (doubleGrothendieck R w) =
       doubleGrothendieck R (w * simpleReflection i) := by
   rw [betaDemazure_doubleGrothendieck, ite_eq_left h]
+
 /-- Right ascent branch of $\pi_i(\mathfrak{G}_w)$: if $\ell(w) < \ell(w s_i)$, then
 $\pi_i(\mathfrak{G}_w) = (-\beta) \cdot \mathfrak{G}_w$. -/
 theorem betaDemazure_doubleGrothendieck_of_gt {w : SymmInf} {i : ℕ}
@@ -381,6 +401,7 @@ theorem shiftedBetaDemazure_doubleGrothendieck_of_lt {w : SymmInf} {i : ℕ}
     shiftedBetaDemazure (DoubleGrothSingleCoeff R) (betaSingle R) i (doubleGrothendieck R w) =
       doubleGrothendieck R (w * simpleReflection i) + betaSingle R • doubleGrothendieck R w := by
   rw [shiftedBetaDemazure_doubleGrothendieck, ite_eq_left h]
+
 /-- Right ascent branch of $\widehat{\pi}_i(\mathfrak{G}_w)$: if $\ell(w) < \ell(w s_i)$, then
 $\widehat{\pi}_i(\mathfrak{G}_w) = 0$. -/
 theorem shiftedBetaDemazure_doubleGrothendieck_of_gt {w : SymmInf} {i : ℕ}
@@ -636,6 +657,7 @@ theorem leftDemazureSinglePoly_doubleGrothendieck_of_lt {w : SymmInf} {i : ℕ}
     leftDemazureSinglePoly R i (doubleGrothendieck R w) =
       doubleGrothendieck R (simpleReflection i * w) := by
   rw [leftDemazureSinglePoly_doubleGrothendieck, ite_eq_left h]
+
 /-- Left ascent branch of $\varpi_i(\mathfrak{G}_w)$: if $\ell(w) < \ell(s_i w)$, then
 $\varpi_i(\mathfrak{G}_w) = (-\beta) \cdot \mathfrak{G}_w$. -/
 theorem leftDemazureSinglePoly_doubleGrothendieck_of_gt {w : SymmInf} {i : ℕ}
@@ -648,6 +670,7 @@ private lemma inlSinglePolyHom_neg_beta_smul (f : DoubleGrothSinglePoly R) :
     inlSinglePolyHom R ((-betaSingle R) • f) = (-betaCoeff R) • inlSinglePolyHom R f := by
   rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul, map_mul, inlSinglePolyHom_C,
     map_neg, inlSingleHom_betaSingle]
+
 private lemma inrSinglePolyHom_neg_beta_smul (f : DoubleGrothSinglePoly R) :
     inrSinglePolyHom R ((-betaSingle R) • f) = (-betaCoeff R) • inrSinglePolyHom R f := by
   rw [MvPolynomial.smul_eq_C_mul, MvPolynomial.smul_eq_C_mul, map_mul, inrSinglePolyHom_C,
@@ -672,6 +695,7 @@ theorem leftDemazureTPoly_inlSinglePolyHom_doubleGrothendieck_of_lt {w : SymmInf
     leftDemazureTPoly R i (inlSinglePolyHom R (doubleGrothendieck R w)) =
       inlSinglePolyHom R (doubleGrothendieck R (simpleReflection i * w)) := by
   rw [leftDemazureTPoly_inlSinglePolyHom_doubleGrothendieck, ite_eq_left h]
+
 /-- Left ascent branch of `leftDemazureTPoly_inlSinglePolyHom_doubleGrothendieck`. -/
 theorem leftDemazureTPoly_inlSinglePolyHom_doubleGrothendieck_of_gt {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (simpleReflection i * w)) :
@@ -698,6 +722,7 @@ theorem leftDemazureYPoly_inrSinglePolyHom_doubleGrothendieck_of_lt {w : SymmInf
     leftDemazureYPoly R i (inrSinglePolyHom R (doubleGrothendieck R w)) =
       inrSinglePolyHom R (doubleGrothendieck R (simpleReflection i * w)) := by
   rw [leftDemazureYPoly_inrSinglePolyHom_doubleGrothendieck, ite_eq_left h]
+
 /-- Left ascent branch of `leftDemazureYPoly_inrSinglePolyHom_doubleGrothendieck`. -/
 theorem leftDemazureYPoly_inrSinglePolyHom_doubleGrothendieck_of_gt {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (simpleReflection i * w)) :

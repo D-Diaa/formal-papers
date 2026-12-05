@@ -83,6 +83,7 @@ theorem isQFPositive {φ : L.BoundedFormula α n} (h : φ.IsAtomic) : φ.IsQFPos
 end IsAtomic
 
 @[simp] theorem isQFPositive_bot : (⊥ : L.BoundedFormula α n).IsQFPositive := .bot
+
 @[simp] theorem isQFPositive_top : (⊤ : L.BoundedFormula α n).IsQFPositive := .top
 
 namespace IsConjAtoms

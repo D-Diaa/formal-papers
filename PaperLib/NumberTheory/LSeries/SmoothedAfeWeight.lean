@@ -282,12 +282,15 @@ theorem smoothedAfeTailIntegral_def (κ : ℕ) (c : ℝ) (x : ℝ) :
         ∫ u in Ioi x, u ^ ((κ : ℝ) - 1 / 2) * Real.exp (-u ^ 2 / c) := by rfl
 
 private lemma alpha_pos (κ : ℕ) : 0 < 1 / 4 + (κ : ℝ) / 2 := by positivity
+
 private lemma real_gamma_alpha_pos (κ : ℕ) : 0 < Real.Gamma (1 / 4 + (κ : ℝ) / 2) :=
   Real.Gamma_pos_of_pos (alpha_pos κ)
+
 private lemma complex_gamma_alpha_eq (κ : ℕ) :
     Complex.Gamma (1 / 4 + (κ : ℂ) / 2) = (Real.Gamma (1 / 4 + (κ : ℝ) / 2) : ℂ) := by
   simpa [show ((1 / 4 + (κ : ℝ) / 2 : ℝ) : ℂ) = 1 / 4 + (κ : ℂ) / 2 by push_cast; ring] using
     Complex.Gamma_ofReal (1 / 4 + (κ : ℝ) / 2)
+
 private lemma complex_gamma_alpha_ne_zero (κ : ℕ) :
     Complex.Gamma (1 / 4 + (κ : ℂ) / 2) ≠ 0 := by
   rw [complex_gamma_alpha_eq]; exact Complex.ofReal_ne_zero.mpr (real_gamma_alpha_pos κ).ne'

@@ -309,6 +309,7 @@ def hexVertX : HexVertex → ℤ
   | (p, false) => 2 * p.1 - p.2
 
 @[simp] theorem hexVertX_true (p : ℤ × ℤ) : hexVertX (p, true) = 2 * p.1 - p.2 + 1 := rfl
+
 @[simp] theorem hexVertX_false (p : ℤ × ℤ) : hexVertX (p, false) = 2 * p.1 - p.2 := rfl
 
 /-- Reflection of a dual vertex across the vertical line `2 * a - b = s`. -/

@@ -36,16 +36,19 @@ private lemma isIndepSet_insert_set {V : Type*} {G : SimpleGraph V} {v : V} {s :
   intro a ha b hb hab
   rcases Set.mem_insert_iff.mp ha with rfl | ha' <;> rcases Set.mem_insert_iff.mp hb with rfl | hb'
   exacts [(hab rfl).elim, hv b hb', fun h ↦ hv a ha' h.symm, hs ha' hb' hab]
+
 private lemma card_lt_of_isIndepSet {V : Type*} {G : SimpleGraph V} {t : ℕ}
     (hGt : Gᶜ.CliqueFree t) {I : Finset V} (hI : G.IsIndepSet (I : Set V)) : I.card < t := by
   by_contra! hge; obtain ⟨J, hJI, hJcard⟩ := Finset.exists_subset_card_eq hge
   exact hGt J ⟨G.isClique_compl.mpr (hI.mono (Finset.coe_subset.mpr hJI)), hJcard⟩
+
 private lemma card_insert_indep_lt {V : Type*} {G : SimpleGraph V} {t : ℕ}
     (hGt : Gᶜ.CliqueFree t) {v : V} {I : Finset V} (hvI : v ∉ I) (hI : G.IsIndepSet (I : Set V))
     (hv : ∀ x ∈ I, ¬ G.Adj v x) : I.card + 1 < t := by
   classical
   simpa [Finset.card_insert_of_notMem hvI] using card_lt_of_isIndepSet hGt (I := insert v I)
     (by rw [Finset.coe_insert]; exact isIndepSet_insert_set hI fun x hx ↦ hv x hx)
+
 private lemma card_insert₂_indep_lt {V : Type*} {G : SimpleGraph V} {t : ℕ}
     (hGt : Gᶜ.CliqueFree t) {u v : V} {I : Finset V} (huv : u ≠ v) (hnadj : ¬ G.Adj u v)
     (huI : u ∉ I) (hvI : v ∉ I) (hI : G.IsIndepSet (I : Set V)) (hu : ∀ x ∈ I, ¬ G.Adj u x)
@@ -56,9 +59,11 @@ private lemma card_insert₂_indep_lt {V : Type*} {G : SimpleGraph V} {t : ℕ}
   simpa [Finset.card_insert_of_notMem hvI] using card_insert_indep_lt hGt
     (by simp [huv, huI] : u ∉ insert v I) hind1 fun x hx ↦
       (Finset.mem_insert.mp hx).elim (· ▸ hnadj) (hu x)
+
 private lemma isIndepSet_nbrFinset {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG3 : G.CliqueFree 3) (v : V) : G.IsIndepSet (G.neighborFinset v : Set V) := by
   simpa [coe_neighborFinset] using G.isIndepSet_neighborSet_of_triangleFree hG3 v
+
 private lemma mem_compl_nbr {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel Gᶜ.Adj]
     {z x : V} (hx : x ∈ Gᶜ.neighborFinset z) : z ≠ x ∧ ¬ G.Adj z x :=
   (compl_adj G z x).mp ((Gᶜ.mem_neighborFinset z x).mp hx)
@@ -170,6 +175,7 @@ private lemma degree_four_or_five_of_ramsey18 {G : SimpleGraph (Fin 18)} [Decida
   have hlt := degree_lt_of_cliqueFree_three hG3 hGc6 v
   have hgt := card_lt_degree_add_cliqueRamsey_of_cliqueFree_three (by decide : 1 ≤ 6) hG3 hGc6 v
   rw [Fintype.card_fin, cliqueRamsey_three_five] at hgt; omega
+
 private lemma neighborFinset_partition_at {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     {z x : Fin 18} (hnadj : ¬ G.Adj z x) :
     (G.neighborFinset x ∩ G.neighborFinset z).card +
@@ -180,12 +186,14 @@ private lemma neighborFinset_partition_at {G : SimpleGraph (Fin 18)} [DecidableR
       else Or.inr ⟨hxy, fun h ↦ hnadj (h ▸ hxy.symm), hzy⟩⟩
   · exact Finset.disjoint_left.mpr fun y hy1 hy2 ↦ (mem_compl_nbr (Finset.mem_inter.mp hy2).2).2
       ((G.mem_neighborFinset z y).mp (Finset.mem_inter.mp hy1).2)
+
 private lemma neighborFinset_inter_compl_eq_erase {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     (hG3 : G.CliqueFree 3) {z a : Fin 18} (ha : a ∈ G.neighborFinset z) :
     G.neighborFinset a ∩ Gᶜ.neighborFinset z = (G.neighborFinset a).erase z := by
   ext y; simp only [Finset.mem_inter, mem_neighborFinset, compl_adj, Finset.mem_erase]
   exact ⟨fun ⟨hay, hzy, _⟩ ↦ ⟨hzy.symm, hay⟩, fun ⟨hyz, hay⟩ ↦ ⟨hay, hyz.symm, fun hzy ↦
     isIndepSet_nbrFinset hG3 z ha ((G.mem_neighborFinset z y).mpr hzy) hay.ne hay⟩⟩
+
 private lemma card_nbr_inter_compl_le_four {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     (hG3 : G.CliqueFree 3) (hGc6 : Gᶜ.CliqueFree 6) (z x : Fin 18) :
     (G.neighborFinset x ∩ Gᶜ.neighborFinset z).card ≤ 4 := by
@@ -277,53 +285,71 @@ private def inSBool : Fin 5 → Fin 12 → Bool
   | 0, 0 | 0, 4 | 0, 8 | 0, 11 => true | 1, 1 | 1, 5 | 1, 8 | 1, 9 => true
   | 2, 2 | 2, 6 | 2, 9 | 2, 10 => true | 3, 3 | 3, 7 | 3, 10 | 3, 11 => true
   | 4, 4 | 4, 5 | 4, 6 | 4, 7 => true | _, _ => false
+
 private def isDiag5 : Fin 5 → Fin 5 → Bool | 0, 2 | 2, 0 | 1, 3 | 3, 1 => true | _, _ => false
+
 private def edge5 : Fin 10 → Fin 5 × Fin 5
   | 0 => (0, 1) | 1 => (0, 2) | 2 => (0, 3) | 3 => (0, 4) | 4 => (1, 2)
   | 5 => (1, 3) | 6 => (1, 4) | 7 => (2, 3) | 8 => (2, 4) | 9 => (3, 4)
+
 private def edge5Disj (e₁ e₂ : Fin 10) : Bool :=
   let p := edge5 e₁; let q := edge5 e₂; p.1 != q.1 && p.1 != q.2 && p.2 != q.1 && p.2 != q.2
+
 private def permFun (e₁ e₂ : Fin 10) : Fin 5 → Fin 5
   | 0 => (edge5 e₁).1 | 2 => (edge5 e₁).2 | 1 => (edge5 e₂).1 | 3 => (edge5 e₂).2
   | 4 => ⟨(10 - ((edge5 e₁).1.1 + (edge5 e₁).2.1 + (edge5 e₂).1.1 + (edge5 e₂).2.1)) % 5, by omega⟩
+
 private def matchEdge (e₁ e₂ : Fin 10) (a b : Fin 5) (e : Fin 10) : Bool :=
   (permFun e₁ e₂ a == (edge5 e).1 && permFun e₁ e₂ b == (edge5 e).2) ||
   (permFun e₁ e₂ a == (edge5 e).2 && permFun e₁ e₂ b == (edge5 e).1)
+
 private lemma edge5_ne (e : Fin 10) : (edge5 e).1 ≠ (edge5 e).2 := by revert e; decide
+
 private lemma sum_edges_fin5 (F : Finset (Fin 5)) (h1 : 1 ≤ F.card) (h2 : F.card ≤ 2) :
     (∑ e : Fin 10, if (edge5 e).1 ∈ F ∧ (edge5 e).2 ∈ F then 1 else 0) + 1 = F.card := by
   revert F h1 h2; decide
+
 private lemma edge5_not_disj (e₁ e₂ : Fin 10) (hne : e₁ ≠ e₂) (hf : edge5Disj e₁ e₂ = false) :
     ∃ i₀ j₁ j₂ : Fin 5, j₁ ≠ i₀ ∧ j₂ ≠ i₀ ∧ j₁ ≠ j₂ ∧
       ((i₀ = (edge5 e₁).1 ∧ j₁ = (edge5 e₁).2) ∨ (i₀ = (edge5 e₁).2 ∧ j₁ = (edge5 e₁).1)) ∧
       ((i₀ = (edge5 e₂).1 ∧ j₂ = (edge5 e₂).2) ∨ (i₀ = (edge5 e₂).2 ∧ j₂ = (edge5 e₂).1)) := by
   revert e₁ e₂ hne hf; decide
+
 private lemma permFun_inj (e₁ e₂ : Fin 10) (h : edge5Disj e₁ e₂ = true) :
     ∀ x y : Fin 5, permFun e₁ e₂ x = permFun e₁ e₂ y → x = y := by revert e₁ e₂ h; decide
+
 private lemma permFun_inter (e₁ e₂ : Fin 10) (h : edge5Disj e₁ e₂ = true) :
     ∀ a b : Fin 5, a ≠ b → isDiag5 a b = false →
       ∃ e : Fin 10, e ≠ e₁ ∧ e ≠ e₂ ∧ matchEdge e₁ e₂ a b e = true := by revert e₁ e₂ h; decide
+
 private lemma permFun_diag (e₁ e₂ : Fin 10) (h : edge5Disj e₁ e₂ = true) :
     ∀ a b : Fin 5, isDiag5 a b = true →
       ∃ e : Fin 10, (e = e₁ ∨ e = e₂) ∧ matchEdge e₁ e₂ a b e = true := by revert e₁ e₂ h; decide
+
 private lemma inSBool_profile_cases (v : Fin 12) :
     (∃ k d : Fin 5, d ≠ k ∧ isDiag5 k d = true ∧ ∀ j : Fin 5, inSBool j v = decide (j = k)) ∨
     (∃ a b : Fin 5, a ≠ b ∧ isDiag5 a b = false ∧
       ∀ j : Fin 5, inSBool j v = decide (j = a ∨ j = b)) := by revert v; decide
+
 private lemma inSBool_sep :
     ∀ v₁ v₂ : Fin 12, v₁ ≠ v₂ → ∃ j : Fin 5, inSBool j v₁ ≠ inSBool j v₂ := by decide
+
 private lemma inSBool_card_u : ∀ u : Fin 4,
     (Finset.univ.filter fun j : Fin 5 ↦ inSBool j ⟨u.1, by omega⟩ = true).card = 1 := by decide
+
 private lemma inSBool_card_y : ∀ y : Fin 8,
     (Finset.univ.filter fun j : Fin 5 ↦ inSBool j ⟨y.1 + 4, by omega⟩ = true).card = 2 := by decide
+
 private lemma card_erase₂_fin5 (k d : Fin 5) (h : d ≠ k) :
     ((Finset.univ.erase k).erase d).card = 3 := by revert k d h; decide
+
 private lemma cn_le_two_of_ramsey18 {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     (hG3 : G.CliqueFree 3) (hGc6 : Gᶜ.CliqueFree 6) {p q : Fin 18} (hpq : p ≠ q)
     (hnadj : ¬ G.Adj p q) : (G.neighborFinset p ∩ G.neighborFinset q).card ≤ 2 := by
   have h := card_add_inter_neighborFinset_lt_of_cliqueFree_three (by decide) hG3 hGc6 hpq hnadj
   rw [Fintype.card_fin, degree_eq_five_of_ramsey18 hG3 hGc6 p,
     degree_eq_five_of_ramsey18 hG3 hGc6 q, cliqueRamsey_three_four] at h; omega
+
 private lemma card_filter_traces_eq {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     (w : Fin 5 ≃ G.neighborFinset 0) {x : Fin 18} (hx : x ∈ Gᶜ.neighborFinset 0) :
     (Finset.univ.filter fun j : Fin 5 ↦ x ∈ G.neighborFinset (w j).1 ∩ Gᶜ.neighborFinset 0).card =
@@ -332,6 +358,7 @@ private lemma card_filter_traces_eq {G : SimpleGraph (Fin 18)} [DecidableRel G.A
   rw [Finset.card_filter, w.sum_comp f, Finset.inter_comm, ← Finset.filter_mem_eq_inter,
     Finset.card_filter, ← Finset.sum_coe_sort (G.neighborFinset 0)]
   exact Finset.sum_congr rfl fun u _ ↦ by simp [f, hx, mem_neighborFinset, adj_comm G]
+
 private lemma exists_c4_traces {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     (hG3 : G.CliqueFree 3) (hGc6 : Gᶜ.CliqueFree 6) :
     ∃ w : Fin 5 ≃ G.neighborFinset 0, let B := Gᶜ.neighborFinset 0
@@ -441,6 +468,7 @@ private lemma exists_c4_traces {G : SimpleGraph (Fin 18)} [DecidableRel G.Adj]
     change (S₀ (permFun e₁ e₂ a) ∩ S₀ (permFun e₁ e₂ b)).Nonempty
     rcases hme with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
       [rw [h1, h2]; rw [h1, h2, Finset.inter_comm]] <;> exact Finset.nonempty_iff_ne_empty.mpr hemp
+
 private lemma exists_induced_nonNbr_graph {G : SimpleGraph (Fin 18)}
     (hG3 : G.CliqueFree 3) (hGc6 : Gᶜ.CliqueFree 6) :
     ∃ H : SimpleGraph (Fin 12),
@@ -541,38 +569,52 @@ private def yCand : Fin 4 → Fin 5 → Fin 12
   | 0, 0 => 5 | 0, 1 => 6 | 0, 2 => 7 | 0, 3 => 9 | 0, 4 => 10 | 1, 0 => 4 | 1, 1 => 6
   | 1, 2 => 7 | 1, 3 => 10 | 1, 4 => 11 | 2, 0 => 4 | 2, 1 => 5 | 2, 2 => 7 | 2, 3 => 8
   | 2, 4 => 11 | 3, 0 => 4 | 3, 1 => 5 | 3, 2 => 6 | 3, 3 => 8 | 3, 4 => 9
+
 private def bit6 (adjU : Fin 64) (i : Fin 6) : Bool := (adjU.1 / 2 ^ i.1) % 2 == 1
+
 private def bit5 (m : Fin 32) (i : Fin 5) : Bool := (m.1 / 2 ^ i.1) % 2 == 1
+
 private def uAdjU (adjU : Fin 64) : Fin 4 → Fin 4 → Bool
   | 0, 1 | 1, 0 => bit6 adjU 0 | 0, 2 | 2, 0 => bit6 adjU 1 | 0, 3 | 3, 0 => bit6 adjU 2
   | 1, 2 | 2, 1 => bit6 adjU 3 | 1, 3 | 3, 1 => bit6 adjU 4 | 2, 3 | 3, 2 => bit6 adjU 5
   | _, _ => false
+
 private def uAdjY (u : Fin 4) (m : Fin 32) (y : Fin 8) : Bool :=
   let v : Fin 12 := ⟨y.1 + 4, by omega⟩; (bit5 m 0 && yCand u 0 == v) ||
   (bit5 m 1 && yCand u 1 == v) || (bit5 m 2 && yCand u 2 == v) ||
   (bit5 m 3 && yCand u 3 == v) || (bit5 m 4 && yCand u 4 == v)
+
 private def uAdjV (adjU : Fin 64) (u : Fin 4) (m : Fin 32) (v : Fin 12) : Bool :=
   if h : v.1 < 4 then uAdjU adjU u ⟨v.1, h⟩ else uAdjY u m ⟨v.1 - 4, by omega⟩
+
 private def uDeg (adjU : Fin 64) (u : Fin 4) (m : Fin 32) : ℕ :=
   ((List.finRange 12).filter (uAdjV adjU u m)).length
+
 private def uDegInS (adjU : Fin 64) (u : Fin 4) (m : Fin 32) (j : Fin 5) : ℕ :=
   ((List.finRange 12).filter fun v ↦ uAdjV adjU u m v && inSBool j v).length
+
 private def validMask (adjU : Fin 64) (u : Fin 4) (m : Fin 32) : Bool :=
   (uDeg adjU u m == 4) && (List.finRange 5).all fun j ↦
     (j.1 == u.1) || (let d := uDegInS adjU u m j; 1 ≤ d && d ≤ 2)
+
 private def uTriangleFree (adjU : Fin 64) : Bool :=
   !((uAdjU adjU 0 1 && uAdjU adjU 0 2 && uAdjU adjU 1 2) ||
     (uAdjU adjU 0 1 && uAdjU adjU 0 3 && uAdjU adjU 1 3) ||
     (uAdjU adjU 0 2 && uAdjU adjU 0 3 && uAdjU adjU 2 3) ||
     (uAdjU adjU 1 2 && uAdjU adjU 1 3 && uAdjU adjU 2 3))
+
 private def shareY (u1 u2 : Fin 4) (m1 m2 : Fin 32) :=
   (List.finRange 8).any fun y ↦ uAdjY u1 m1 y && uAdjY u2 m2 y
+
 private def shareS (v1 v2 : Fin 12) := (List.finRange 5).any fun j ↦ inSBool j v1 && inSBool j v2
+
 private def yHasU (m0 m1 m2 m3 : Fin 32) (y : Fin 8) : Fin 4 → Bool
   | 0 => uAdjY 0 m0 y | 1 => uAdjY 1 m1 y | 2 => uAdjY 2 m2 y | 3 => uAdjY 3 m3 y
+
 private def allowedPred (m0 m1 m2 m3 : Fin 32) (y y2 : Fin 8) : Bool :=
   (y != y2) && (!shareS ⟨y.1 + 4, by omega⟩ ⟨y2.1 + 4, by omega⟩) &&
   !((List.finRange 4).any fun u ↦ yHasU m0 m1 m2 m3 y u && yHasU m0 m1 m2 m3 y2 u)
+
 private def checkYVert (m0 m1 m2 m3 : Fin 32) (y : Fin 8) : Bool :=
   let degU := ((List.finRange 4).filter (yHasU m0 m1 m2 m3 y)).length
   let need := 3 - degU; let allowed := (List.finRange 8).filter (allowedPred m0 m1 m2 m3 y)
@@ -582,8 +624,11 @@ private def checkYVert (m0 m1 m2 m3 : Fin 32) (y : Fin 8) : Bool :=
       yHasU m0 m1 m2 m3 y u && inSBool j ⟨u.1, by omega⟩).length
     let yCnt := (allowed.filter fun y2 ↦ inSBool j ⟨y2.1 + 4, by omega⟩).length
     (uCnt ≤ 2) && (1 ≤ uCnt + yCnt) && (allowed.length != need || uCnt + yCnt ≤ 2)
+
 private def checkYVerts (m0 m1 m2 m3 : Fin 32) := (List.finRange 8).all (checkYVert m0 m1 m2 m3)
+
 private def cands (adjU : Fin 64) (u : Fin 4) := (List.finRange 32).filter (validMask adjU u)
+
 private def checkStepD : Bool :=
   (List.finRange 64).any fun adjU ↦ uTriangleFree adjU &&
     (cands adjU 0).any fun m0 ↦ (cands adjU 1).any fun m1 ↦
@@ -592,34 +637,44 @@ private def checkStepD : Bool :=
         (cands adjU 3).any fun m3 ↦
           (!(uAdjU adjU 0 3 && shareY 0 3 m0 m3)) && (!(uAdjU adjU 1 3 && shareY 1 3 m1 m3)) &&
           (!(uAdjU adjU 2 3 && shareY 2 3 m2 m3)) && checkYVerts m0 m1 m2 m3
+
 private theorem checkStepD_eq_false : checkStepD = false := by decide
+
 private def pack6 (b0 b1 b2 b3 b4 b5 : Bool) : Fin 64 :=
   ⟨b0.toNat + 2 * b1.toNat + 4 * b2.toNat + 8 * b3.toNat + 16 * b4.toNat + 32 * b5.toNat, by
     cases b0 <;> cases b1 <;> cases b2 <;> cases b3 <;> cases b4 <;> cases b5 <;> decide⟩
+
 private lemma bit6_pack6 (b0 b1 b2 b3 b4 b5 : Bool) : let p := pack6 b0 b1 b2 b3 b4 b5
     bit6 p 0 = b0 ∧ bit6 p 1 = b1 ∧ bit6 p 2 = b2 ∧ bit6 p 3 = b3 ∧ bit6 p 4 = b4 ∧
       bit6 p 5 = b5 := by revert b0 b1 b2 b3 b4 b5; decide
+
 private def pack5 (c0 c1 c2 c3 c4 : Bool) : Fin 32 :=
   ⟨c0.toNat + 2 * c1.toNat + 4 * c2.toNat + 8 * c3.toNat + 16 * c4.toNat, by
     cases c0 <;> cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> decide⟩
+
 private lemma bit5_pack5 (c0 c1 c2 c3 c4 : Bool) : let p := pack5 c0 c1 c2 c3 c4
     bit5 p 0 = c0 ∧ bit5 p 1 = c1 ∧ bit5 p 2 = c2 ∧ bit5 p 3 = c3 ∧ bit5 p 4 = c4 := by
   revert c0 c1 c2 c3 c4; decide
+
 private lemma yCand_cases (u : Fin 4) (y : Fin 8) :
     (inSBool ⟨u.1, by omega⟩ ⟨u.1, by omega⟩ = true ∧
       inSBool ⟨u.1, by omega⟩ ⟨y.1 + 4, by omega⟩ = true ∧
       ∀ i, (yCand u i == (⟨y.1 + 4, by omega⟩ : Fin 12)) = false) ∨
     ∃ i, yCand u i = ⟨y.1 + 4, by omega⟩ ∧
       ∀ i', (yCand u i' == (⟨y.1 + 4, by omega⟩ : Fin 12)) = (i' == i) := by revert u y; decide
+
 private lemma inSBool_u_false (u : Fin 4) (j : Fin 5) (h : j.1 ≠ u.1) :
     inSBool j ⟨u.1, by omega⟩ = false := by revert u j h; decide
+
 private lemma sum_fin12 (g : Fin 12 → ℕ) : ∑ v : Fin 12, g v =
     (g 0 + g 1 + g 2 + g 3) + (g 4 + g 5 + g 6 + g 7 + g 8 + g 9 + g 10 + g 11) := by
   rw [(by decide : (Finset.univ : Finset (Fin 12)) = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11})]
   (repeat rw [Finset.sum_insert (by decide)]); rw [Finset.sum_singleton]; omega
+
 private lemma length_filter_finRange {n : ℕ} (p : Fin n → Bool) :
     ((List.finRange n).filter p).length = (Finset.univ.filter fun x : Fin n ↦ p x = true).card := by
   rw [← List.toFinset_card_of_nodup ((List.nodup_finRange n).filter p)]; congr 1; ext; simp
+
 private lemma card_fin12_split (S : Finset (Fin 12)) :
     S.card = (Finset.univ.filter fun u : Fin 4 ↦ (⟨u.1, by omega⟩ : Fin 12) ∈ S).card +
       (Finset.univ.filter fun y : Fin 8 ↦ (⟨y.1 + 4, by omega⟩ : Fin 12) ∈ S).card := by

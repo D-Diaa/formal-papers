@@ -704,22 +704,32 @@ namespace IsUniformCycleDecomp
 variable {σ : Perm α} {d k : ℕ} {τ : Fin k → Perm α}
 
 theorem two_le (hτ : σ.IsUniformCycleDecomp d τ) : 2 ≤ d := (isUniformCycleDecomp_iff.mp hτ).1
+
 theorem pos (hτ : σ.IsUniformCycleDecomp d τ) : 0 < d := Nat.zero_lt_two.trans_le hτ.two_le
+
 theorem ne_zero (hτ : σ.IsUniformCycleDecomp d τ) : d ≠ 0 := hτ.pos.ne'
+
 theorem isCycle (hτ : σ.IsUniformCycleDecomp d τ) (i : Fin k) : (τ i).IsCycle :=
   (isUniformCycleDecomp_iff.mp hτ).2.1 i
+
 theorem card_support (hτ : σ.IsUniformCycleDecomp d τ) (i : Fin k) : (τ i).support.card = d :=
   (isUniformCycleDecomp_iff.mp hτ).2.2.1 i
+
 theorem orderOf_cycle (hτ : σ.IsUniformCycleDecomp d τ) (i : Fin k) : orderOf (τ i) = d := by
   rw [(hτ.isCycle i).orderOf, hτ.card_support i]
+
 theorem pow_cycle_eq_one (hτ : σ.IsUniformCycleDecomp d τ) (i : Fin k) : τ i ^ d = 1 := by
   rw [← hτ.orderOf_cycle i, pow_orderOf_eq_one]
+
 theorem disjoint (hτ : σ.IsUniformCycleDecomp d τ) : Pairwise (fun i j ↦ (τ i).Disjoint (τ j)) :=
   (isUniformCycleDecomp_iff.mp hτ).2.2.2.1
+
 theorem commute (hτ : σ.IsUniformCycleDecomp d τ) (i j : Fin k) : Commute (τ i) (τ j) := by
   rcases eq_or_ne i j with rfl | hij <;> [exact Commute.refl _; exact (hτ.disjoint hij).commute]
+
 theorem prod_eq (hτ : σ.IsUniformCycleDecomp d τ) : σ = (List.ofFn τ).prod :=
   (isUniformCycleDecomp_iff.mp hτ).2.2.2.2
+
 theorem noncommProd_eq (hτ : σ.IsUniformCycleDecomp d τ) :
     Finset.univ.noncommProd τ (fun _ _ _ _ h ↦ (hτ.disjoint h).commute) = σ :=
   (noncommProd_univ_fin_eq_prod_ofFn τ _).trans hτ.prod_eq.symm

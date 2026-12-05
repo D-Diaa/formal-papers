@@ -43,19 +43,25 @@ namespace Matrix
 private lemma unitary_conj_mul {n R : Type*} [Fintype n] [DecidableEq n] [Ring R] [StarRing R]
     {U : Matrix n n R} (hU : U ∈ unitary (Matrix n n R)) : Uᴴ * U = 1 := by
   simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
+
 private lemma unitary_mul_conj {n R : Type*} [Fintype n] [DecidableEq n] [Ring R] [StarRing R]
     {U : Matrix n n R} (hU : U ∈ unitary (Matrix n n R)) : U * Uᴴ = 1 := by
   simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU
+
 private lemma conjTranspose_mem_unitary' {n R : Type*} [Fintype n] [DecidableEq n]
     [Ring R] [StarRing R] {U : Matrix n n R} (hU : U ∈ unitary (Matrix n n R)) :
     Uᴴ ∈ unitary (Matrix n n R) := by
   simpa [star_eq_conjTranspose] using Unitary.star_mem hU
+
 private lemma coe_quat_comm {S : Type*} [CommRing S] (c : S) (q : ℍ[S]) :
     (c : ℍ[S]) * q = q * (c : ℍ[S]) := Algebra.commutes c q
+
 private lemma fst_dualNumberEquiv_coe {R : Type*} [CommRing R] (z : R[ε]) :
     (Quaternion.dualNumberEquiv (z : ℍ[R[ε]])).fst = (z.fst : ℍ[R]) := by ext <;> simp
+
 private lemma snd_dualNumberEquiv_coe {R : Type*} [CommRing R] (z : R[ε]) :
     (Quaternion.dualNumberEquiv (z : ℍ[R[ε]])).snd = (z.snd : ℍ[R]) := by ext <;> simp
+
 private lemma quatDual_apply_eq_iff {R m₁ n₁ m₂ n₂ : Type*} [CommRing R]
     {A : Matrix m₁ n₁ ℍ[R[ε]]} {B : Matrix m₂ n₂ ℍ[R[ε]]}
     {i₁ : m₁} {j₁ : n₁} {i₂ : m₂} {j₂ : n₂} :
@@ -66,6 +72,7 @@ private lemma quatDual_apply_eq_iff {R m₁ n₁ m₂ n₂ : Type*} [CommRing R]
   apply Quaternion.dualNumberEquiv.injective
   rw [quatDualFst_apply, quatDualFst_apply] at hf; rw [quatDualSnd_apply, quatDualSnd_apply] at hs
   exact TrivSqZeroExt.ext hf hs
+
 private lemma reindex_mul_reindex' {α₁ α₂ α₃ β₁ β₂ β₃ R : Type*} [Fintype α₂] [Fintype β₂]
     [NonUnitalNonAssocSemiring R] (e₁ : α₁ ≃ β₁) (e₂ : α₂ ≃ β₂) (e₃ : α₃ ≃ β₃)
     (A : Matrix α₁ α₂ R) (B : Matrix α₂ α₃ R) :
@@ -81,14 +88,17 @@ theorem isHermitian_quatDual_iff {n : Type*} {A : Matrix n n ℍ[R[ε]]} :
   ⟨fun h ↦ ⟨by rw [IsHermitian, ← quatDualFst_conjTranspose, h.eq],
     by rw [IsHermitian, ← quatDualSnd_conjTranspose, h.eq]⟩,
    fun ⟨hf, hs⟩ ↦ ext_quatDual (by simpa using hf.eq) (by simpa using hs.eq)⟩
+
 /-- Primal quaternionic component of a `R[ε]`-scalar diagonal matrix. -/
 @[simp] theorem quatDualFst_diagonal {n : Type*} [DecidableEq n] (d : n → R[ε]) :
     quatDualFst (diagonal fun i ↦ (d i : ℍ[R[ε]])) = diagonal fun i ↦ ((d i).fst : ℍ[R]) :=
   Matrix.ext fun i j ↦ by by_cases h : i = j <;> simp [h, fst_dualNumberEquiv_coe]
+
 /-- Dual quaternionic component of a `R[ε]`-scalar diagonal matrix. -/
 @[simp] theorem quatDualSnd_diagonal {n : Type*} [DecidableEq n] (d : n → R[ε]) :
     quatDualSnd (diagonal fun i ↦ (d i : ℍ[R[ε]])) = diagonal fun i ↦ ((d i).snd : ℍ[R]) :=
   Matrix.ext fun i j ↦ by by_cases h : i = j <;> simp [h, snd_dualNumberEquiv_coe]
+
 /-- Assembling primal and dual scalar diagonal matrices yields a `R[ε]`-scalar diagonal matrix. -/
 theorem quatDualMk_diagonal {n : Type*} [DecidableEq n] (a b : n → R) :
     quatDualMk (diagonal fun i ↦ (a i : ℍ[R])) (diagonal fun i ↦ (b i : ℍ[R])) =
@@ -98,11 +108,13 @@ theorem quatDualMk_diagonal {n : Type*} [DecidableEq n] (a b : n → R) :
         exact congrArg diagonal (funext fun _ ↦ by simp))
     (by rw [quatDualSnd_quatDualMk, quatDualSnd_diagonal]
         exact congrArg diagonal (funext fun _ ↦ by simp))
+
 /-- Every `R[ε]`-scalar diagonal matrix in `Matrix n n ℍ[R[ε]]` is Hermitian. -/
 theorem isHermitian_diagonal_quatDual {n : Type*} [DecidableEq n] (d : n → R[ε]) :
     (diagonal fun i ↦ (d i : ℍ[R[ε]])).IsHermitian := by
   rw [IsHermitian, diagonal_conjTranspose (fun i ↦ (d i : ℍ[R[ε]]))]
   exact congrArg diagonal (funext fun i ↦ Quaternion.star_coe (d i))
+
 /-- Product of two `R[ε]`-scalar diagonal matrices in `Matrix n n ℍ[R[ε]]`. -/
 theorem diagonal_quatDual_mul_diagonal_quatDual {n : Type*} [Fintype n] [DecidableEq n]
     (d₁ d₂ : n → R[ε]) :
@@ -110,6 +122,7 @@ theorem diagonal_quatDual_mul_diagonal_quatDual {n : Type*} [Fintype n] [Decidab
       diagonal fun i ↦ ((d₁ i * d₂ i : R[ε]) : ℍ[R[ε]]) := by
   rw [diagonal_mul_diagonal]
   exact congrArg diagonal (funext fun i ↦ (Quaternion.coe_mul (d₁ i) (d₂ i)).symm)
+
 /-- Primal quaternionic component of a `R[ε]`-scalar rectangular diagonal matrix. -/
 @[simp] theorem quatDualFst_rectDiagonal {m n r : ℕ} (σ : Fin r → R[ε]) :
     quatDualFst (rectDiagonal m n fun i ↦ (σ i : ℍ[R[ε]])) =
@@ -117,6 +130,7 @@ theorem diagonal_quatDual_mul_diagonal_quatDual {n : Type*} [Fintype n] [Decidab
   Matrix.ext fun i j ↦ by
     simp only [quatDualFst_apply, rectDiagonal_def, of_apply]
     split_ifs <;> simp [fst_dualNumberEquiv_coe]
+
 /-- Dual quaternionic component of a `R[ε]`-scalar rectangular diagonal matrix. -/
 @[simp] theorem quatDualSnd_rectDiagonal {m n r : ℕ} (σ : Fin r → R[ε]) :
     quatDualSnd (rectDiagonal m n fun i ↦ (σ i : ℍ[R[ε]])) =
@@ -124,6 +138,7 @@ theorem diagonal_quatDual_mul_diagonal_quatDual {n : Type*} [Fintype n] [Decidab
   Matrix.ext fun i j ↦ by
     simp only [quatDualSnd_apply, rectDiagonal_def, of_apply]
     split_ifs <;> simp [snd_dualNumberEquiv_coe]
+
 /-- Assembling primal and dual scalar rectangular diagonal matrices over `ℍ[R[ε]]`. -/
 theorem quatDualMk_rectDiagonal {m n r : ℕ} (a b : Fin r → R) :
     quatDualMk (rectDiagonal m n fun i ↦ (a i : ℍ[R]))
@@ -134,6 +149,7 @@ theorem quatDualMk_rectDiagonal {m n r : ℕ} (a b : Fin r → R) :
         exact congrArg (rectDiagonal m n) (funext fun _ ↦ by simp))
     (by rw [quatDualSnd_quatDualMk, quatDualSnd_rectDiagonal]
         exact congrArg (rectDiagonal m n) (funext fun _ ↦ by simp))
+
 /-- Conjugate transpose of a `R[ε]`-scalar rectangular diagonal matrix over `ℍ[R[ε]]`. -/
 @[simp] theorem rectDiagonal_quatDual_conjTranspose {m n r : ℕ} (σ : Fin r → R[ε]) :
     (rectDiagonal m n fun i ↦ (σ i : ℍ[R[ε]]))ᴴ =
@@ -515,6 +531,7 @@ theorem IsHermitian.exists_unitary_mul_diagonal_mul_conjTranspose_quatDual
     _ = (W₀ * W₁) * ((W₀ * W₁)ᴴ * A * (W₀ * W₁)) * (W₀ * W₁)ᴴ := by simp only [Matrix.mul_assoc]
     _ = (W₀ * W₁) * quatDualMk D₀ C₁ * (W₀ * W₁)ᴴ := by rw [hc]
   rw [hW₀₁, hD_mk]; simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 /-- Conjugation form of the Qi–Luo Dual Quaternionic Hermitian Spectral Theorem. -/
 theorem IsHermitian.exists_unitary_conjTranspose_mul_mul_eq_diagonal_quatDual
     {m : ℕ} {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) :
@@ -525,6 +542,7 @@ theorem IsHermitian.exists_unitary_conjTranspose_mul_mul_eq_diagonal_quatDual
   exact ⟨U, d, hU, hd, by
     rw [hAU]; simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, unitary_conj_mul hU,
       Matrix.one_mul, Matrix.mul_one]⟩
+
 /-- **Uniqueness of antitone dual-quaternionic Hermitian eigenvalues**. -/
 theorem eq_of_unitary_diagonal_quatDual {m : ℕ}
     {U₁ U₂ : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} {d₁ d₂ : Fin m → ℝ[ε]}
@@ -611,16 +629,19 @@ theorem eq_of_unitary_diagonal_quatDual {m : ℕ}
 noncomputable def IsHermitian.dualQuatEigenvalues {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) : Fin m → ℝ[ε] :=
   hA.exists_unitary_mul_diagonal_mul_conjTranspose_quatDual.choose_spec.choose
+
 /-- Definitional formula for `Matrix.IsHermitian.dualQuatEigenvalues`. -/
 theorem IsHermitian.dualQuatEigenvalues_def {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) :
     hA.dualQuatEigenvalues =
       hA.exists_unitary_mul_diagonal_mul_conjTranspose_quatDual.choose_spec.choose := rfl
+
 /-- `Matrix.IsHermitian.dualQuatEigenvalues` is lexicographically antitone. -/
 theorem IsHermitian.dualQuatEigenvalues_antitone {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) :
     Antitone hA.dualQuatEigenvalues :=
   hA.exists_unitary_mul_diagonal_mul_conjTranspose_quatDual.choose_spec.choose_spec.2.1
+
 /-- Every Hermitian dual-quaternion matrix unitarily diagonalizes with `dualQuatEigenvalues`. -/
 theorem IsHermitian.exists_unitary_eq_diagonal_dualQuatEigenvalues {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) :
@@ -628,6 +649,7 @@ theorem IsHermitian.exists_unitary_eq_diagonal_dualQuatEigenvalues {m : ℕ}
       A = U * Matrix.diagonal (fun i ↦ (hA.dualQuatEigenvalues i : ℍ[ℝ[ε]])) * Uᴴ := by
   let h := hA.exists_unitary_mul_diagonal_mul_conjTranspose_quatDual
   exact ⟨h.choose, h.choose_spec.choose_spec.1, h.choose_spec.choose_spec.2.2⟩
+
 /-- Any antitone unitary diagonalization of `A` recovers `hA.dualQuatEigenvalues`. -/
 theorem IsHermitian.dualQuatEigenvalues_eq_of_unitary_diagonal {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian)
@@ -638,6 +660,7 @@ theorem IsHermitian.dualQuatEigenvalues_eq_of_unitary_diagonal {m : ℕ}
   obtain ⟨U₀, hU₀, hA₀⟩ := hA.exists_unitary_eq_diagonal_dualQuatEigenvalues
   exact eq_of_unitary_diagonal_quatDual hU₀ hU hA.dualQuatEigenvalues_antitone hd
     (hA₀.symm.trans hAU)
+
 /-- Unitarily similar Hermitian dual-quaternion matrices share the same `dualQuatEigenvalues`. -/
 theorem IsHermitian.dualQuatEigenvalues_unitary_conj {m : ℕ}
     {A B : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) (hB : B.IsHermitian)
@@ -649,6 +672,7 @@ theorem IsHermitian.dualQuatEigenvalues_unitary_conj {m : ℕ}
     hA.dualQuatEigenvalues_antitone ?_).symm
   rw [← hWA]; conv_lhs => rw [hAU]
   simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 /-- Conjugating a Hermitian dual-quaternion matrix by `U ∈ unitary` preserves eigenvalues. -/
 @[simp] theorem IsHermitian.dualQuatEigenvalues_mul_mul_conjTranspose {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian)
@@ -656,6 +680,7 @@ theorem IsHermitian.dualQuatEigenvalues_unitary_conj {m : ℕ}
     (hU : U ∈ unitary (Matrix (Fin m) (Fin m) ℍ[ℝ[ε]])) :
     (isHermitian_mul_mul_conjTranspose U hA).dualQuatEigenvalues = hA.dualQuatEigenvalues :=
   (hA.dualQuatEigenvalues_unitary_conj _ ((isUnitarySimilar_def _ _).mpr ⟨U, hU, rfl⟩)).symm
+
 /-- Standard parts `(hA.dualQuatEigenvalues i).fst` unitarily diagonalize `A.quatDualFst`. -/
 theorem IsHermitian.fst_dualQuatEigenvalues {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} (hA : A.IsHermitian) :
@@ -687,6 +712,7 @@ private lemma col_quatDualFst_eq_zero_of_gram_diag {m n : ℕ}
   exact fun i ↦ Quaternion.normSq_eq_zero.mp
     ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ Quaternion.normSq_nonneg).mp
       (hdot.symm.trans hfst) i (Finset.mem_univ i))
+
 private lemma gram_diag_nonneg_and_zero {m n : ℕ}
     (B : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) (d : Fin n → ℝ[ε])
     (hB : Bᴴ * B = diagonal fun j ↦ (d j : ℍ[ℝ[ε]])) (j : Fin n) :
@@ -1032,6 +1058,7 @@ theorem exists_ordered_svd_quatDual {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℍ[
     simp only [M, Matrix.mul_assoc, ← Matrix.mul_assoc U₁ U₁ᴴ, unitary_mul_conj hU₁,
       Matrix.one_mul, unitary_mul_conj hV₁, Matrix.mul_one]
   rw [hAM, hM_eq]; simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 /-- **Uniqueness of dual-quaternionic singular values**. -/
 theorem eq_of_ordered_svd_quatDual {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]}
     {U₁ U₂ : Matrix (Fin m) (Fin m) ℍ[ℝ[ε]]} {V₁ V₂ : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]}
@@ -1239,22 +1266,27 @@ theorem eq_of_ordered_svd_quatDual {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℍ[�
       (by have := (Nat.lt_min.mp i.2).1; omega) (by have := (Nat.lt_min.mp i.2).2; omega)⟩
     have hrk : (⟨r + k.1, hshift_idx k⟩ : Fin (min m n)) = i := by ext; dsimp [k]; omega
     simpa [τ₁, τ₂, hrk] using congrFun hτ_eq k
+
 /-- Canonical antitone nonnegative `ℝ[ε]`-valued singular value tuple of `A`. -/
 noncomputable def dualQuatSingularValue {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) : Fin (min m n) → ℝ[ε] :=
   (exists_ordered_svd_quatDual A).choose_spec.choose_spec.choose
+
 /-- Definitional formula for `Matrix.dualQuatSingularValue`. -/
 theorem dualQuatSingularValue_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) :
     A.dualQuatSingularValue =
       (exists_ordered_svd_quatDual A).choose_spec.choose_spec.choose := rfl
+
 /-- `Matrix.dualQuatSingularValue A` is lexicographically antitone. -/
 theorem dualQuatSingularValue_antitone {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) :
     Antitone A.dualQuatSingularValue :=
   (exists_ordered_svd_quatDual A).choose_spec.choose_spec.choose_spec.2.2.1
+
 /-- Every dual-quaternionic singular value of `A` is lexicographically nonnegative. -/
 theorem dualQuatSingularValue_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]])
     (i : Fin (min m n)) : 0 ≤ A.dualQuatSingularValue i :=
   (exists_ordered_svd_quatDual A).choose_spec.choose_spec.choose_spec.2.2.2.1 i
+
 /-- Ordered DQSVD with canonical singular value tuple `dualQuatSingularValue`. -/
 theorem exists_unitary_eq_rectDiagonal_dualQuatSingularValue {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) :
@@ -1265,6 +1297,7 @@ theorem exists_unitary_eq_rectDiagonal_dualQuatSingularValue {m n : ℕ}
   let h := exists_ordered_svd_quatDual A
   exact ⟨h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.choose_spec.1,
     h.choose_spec.choose_spec.choose_spec.2.1, h.choose_spec.choose_spec.choose_spec.2.2.2.2⟩
+
 /-- Any ordered DQSVD of `A` has singular value tuple equal to `A.dualQuatSingularValue`. -/
 theorem dualQuatSingularValue_eq_of_ordered_svd {m n : ℕ}
     {A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]}
@@ -1278,6 +1311,7 @@ theorem dualQuatSingularValue_eq_of_ordered_svd {m n : ℕ}
   obtain ⟨U₀, V₀, hU₀, hV₀, hA₀⟩ := exists_unitary_eq_rectDiagonal_dualQuatSingularValue A
   exact eq_of_ordered_svd_quatDual hU₀ hU hV₀ hV A.dualQuatSingularValue_antitone hanti
     A.dualQuatSingularValue_nonneg hnn hA₀ hA
+
 /-- Standard part `(A.dualQuatSingularValue i).fst` equals `A.quatDualFst.quatSingularValue i.1`. -/
 theorem fst_dualQuatSingularValue_eq_quatSingularValue {m n : ℕ}
     (A : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]) (i : Fin (min m n)) :
@@ -1292,11 +1326,13 @@ theorem fst_dualQuatSingularValue_eq_quatSingularValue {m n : ℕ}
     (fun a b hab ↦ DualNumber.fst_mono (A.dualQuatSingularValue_antitone hab))
     (fun a ↦ by simpa using DualNumber.fst_mono (A.dualQuatSingularValue_nonneg a))
     hA₀ i).symm
+
 /-- Every dual-quaternionic singular value of `0` is `0`. -/
 @[simp, grind =] theorem dualQuatSingularValue_zero {m n : ℕ} :
     (0 : Matrix (Fin m) (Fin n) ℍ[ℝ[ε]]).dualQuatSingularValue = 0 :=
   dualQuatSingularValue_eq_of_ordered_svd (one_mem _) (one_mem _)
     (fun _ _ _ ↦ le_rfl) (fun _ ↦ le_rfl) (Matrix.ext fun _ _ ↦ by simp [rectDiagonal_def])
+
 /-- Every dual-quaternionic singular value of `1` is `1`. -/
 @[simp, grind =] theorem dualQuatSingularValue_one {n : ℕ} :
     (1 : Matrix (Fin n) (Fin n) ℍ[ℝ[ε]]).dualQuatSingularValue = 1 := by
@@ -1306,6 +1342,7 @@ theorem fst_dualQuatSingularValue_eq_quatSingularValue {m n : ℕ}
   by_cases hij : i = j
   · subst hij; rw [Matrix.one_apply_eq, rectDiagonal_apply_same n n _ i i rfl (by simp)]; rfl
   · rw [Matrix.one_apply_ne hij, rectDiagonal_apply_ne n n _ (Fin.val_ne_of_ne hij)]
+
 /-- **Moore–Penrose existence criterion for dual-quaternion matrices (Qi–Luo)**: `A` admits a
 Moore–Penrose `{1,2,3,4}`-inverse iff every nonzero singular value of `A` is appreciable. -/
 theorem exists_isMoorePenroseInverse_quatDual_iff {m n : ℕ}

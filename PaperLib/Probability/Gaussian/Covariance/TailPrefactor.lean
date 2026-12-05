@@ -81,9 +81,11 @@ private lemma memLp_two_of_lipschitzWith {ν : Measure (EuclideanSpace ℝ ι)} 
   have hd := hf.dist_le_mul x 0; rw [Real.dist_eq, dist_zero_right] at hd
   simp only [Real.norm_eq_abs, Pi.add_apply, id_eq]
   linarith [abs_sub_abs_le_abs_sub (f x) (f 0)]
+
 private lemma integrable_of_lipschitzWith {ν : Measure (EuclideanSpace ℝ ι)} [IsGaussian ν]
     {K : ℝ≥0} {f : EuclideanSpace ℝ ι → ℝ} (hf : LipschitzWith K f) : Integrable f ν :=
   (memLp_two_of_lipschitzWith hf).integrable one_le_two
+
 private lemma integrable_posPart_of_lipschitzWith {ν : Measure (EuclideanSpace ℝ ι)} [IsGaussian ν]
     {K : ℝ≥0} {f : EuclideanSpace ℝ ι → ℝ} (hf : LipschitzWith K f) :
     Integrable (fun x ↦ max (f x) 0) ν := by
@@ -91,16 +93,20 @@ private lemma integrable_posPart_of_lipschitzWith {ν : Measure (EuclideanSpace 
     (hf.continuous.max continuous_const).aestronglyMeasurable (.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
   exact max_le (le_abs_self _) (abs_nonneg _)
+
 @[fun_prop] private lemma measurable_gradient_comp {α : Type*} [MeasurableSpace α]
     (f : EuclideanSpace ℝ ι → ℝ) {φ : α → EuclideanSpace ℝ ι} (hφ : Measurable φ) :
     Measurable (fun a ↦ gradient f (φ a)) :=
   (TauCeti.measurable_gradient f).comp hφ
+
 private lemma one_toEuclideanLin_apply [DecidableEq ι] (u : EuclideanSpace ℝ ι) :
     (1 : Matrix ι ι ℝ).toEuclideanLin u = u := by simp [Matrix.toEuclideanLin]
+
 private lemma lipschitzWith_sub_const {X : Type*} [PseudoMetricSpace X] {K : ℝ≥0}
     {g : X → ℝ} (hg : LipschitzWith K g) (c : ℝ) : LipschitzWith K (fun z ↦ g z - c) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa only [Real.dist_eq, sub_sub_sub_cancel_right] using hg.dist_le_mul x y
+
 private lemma measurePreserving_add_sqrt_multivariateGaussian [DecidableEq ι]
     (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ} (hS : S.PosSemidef) :
     MeasurePreserving (fun z : EuclideanSpace ℝ ι ↦ μ + (CFC.sqrt S).toEuclideanLin z)
@@ -118,6 +124,7 @@ private lemma measurePreserving_add_sqrt_multivariateGaussian [DecidableEq ι]
     simp only [map_zero, zero_add, Matrix.mul_one, hsym,
       CFC.sqrt_mul_sqrt_self S hS.nonneg] at haff
     simpa only [add_comm _ μ] using haff
+
 private lemma intervalIntegral_unit_le_of_le {J : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hJ : ∀ α ∈ Set.Icc (0 : ℝ) 1, J α ≤ C) : ∫ α in (0 : ℝ)..1, J α ≤ C := by
   by_cases hint : IntervalIntegrable J volume 0 1
@@ -250,6 +257,7 @@ private def bghProfile (V x δ u : ℝ) : ℝ :=
   else if u ≤ x - δ then (u / V) * Real.exp (u ^ 2 / (2 * V))
   else if u ≤ x then ((x - δ) / V) * Real.exp ((x - δ) ^ 2 / (2 * V)) * ((x - u) / δ)
   else 0
+
 private lemma continuous_bghProfile {V x δ : ℝ} (hδ : 0 < δ) (hδx : δ < x) :
     Continuous (bghProfile V x δ) := by
   have hf3 : Continuous (fun u : ℝ ↦
@@ -266,6 +274,7 @@ private lemma continuous_bghProfile {V x δ : ℝ} (hδ : 0 < δ) (hδx : δ < x
       · linarith
   exact Continuous.if_le continuous_const hf2 continuous_id continuous_const fun u hu ↦ by
     rw [hu]; split_ifs <;> first | linarith | simp
+
 private lemma bghProfile_nonneg {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < δ) (hδx : δ < x) (u : ℝ) :
     0 ≤ bghProfile V x δ u := by
   unfold bghProfile; split_ifs with h1 h2 h3
@@ -273,6 +282,7 @@ private lemma bghProfile_nonneg {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < δ) (hδx
   · have hu : 0 < u := not_le.mp h1; positivity
   · have _hxd : 0 < x - δ := sub_pos.mpr hδx; have _hxu : 0 ≤ x - u := sub_nonneg.mpr h3; positivity
   · exact le_rfl
+
 private lemma bghProfile_le_bound {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < δ) (hδx : δ < x) (u : ℝ) :
     bghProfile V x δ u ≤ (x / V) * Real.exp (x ^ 2 / (2 * V)) := by
   have hx : 0 < x := hδ.trans hδx; unfold bghProfile; split_ifs with h1 h2 h3
@@ -288,12 +298,15 @@ private lemma bghProfile_le_bound {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < δ) (h�
         (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (pow_le_pow_left₀ hxd0.le hxd_le 2)
           (by positivity))) (Real.exp_pos _).le (by positivity)
   · positivity
+
 private def bghAntideriv (V x δ u : ℝ) : ℝ := ∫ s in (0 : ℝ)..u, bghProfile V x δ s
+
 private lemma hasDerivAt_bghAntideriv {V x δ : ℝ} (hδ : 0 < δ) (hδx : δ < x) (u : ℝ) :
     HasDerivAt (bghAntideriv V x δ) (bghProfile V x δ u) u := by
   have hcont := continuous_bghProfile (V := V) hδ hδx
   exact intervalIntegral.integral_hasDerivAt_right (hcont.intervalIntegrable 0 u)
     (hcont.stronglyMeasurableAtFilter volume (𝓝 u)) hcont.continuousAt
+
 private lemma lipschitzWith_bghAntideriv {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < δ) (hδx : δ < x) :
     LipschitzWith (Real.toNNReal ((x / V) * Real.exp (x ^ 2 / (2 * V))))
       (bghAntideriv V x δ) := by
@@ -305,11 +318,13 @@ private lemma lipschitzWith_bghAntideriv {V x δ : ℝ} (hV : 0 < V) (hδ : 0 < 
     (hasDerivAt_bghAntideriv hδ hδx u).deriv, Real.norm_eq_abs,
     abs_of_nonneg (bghProfile_nonneg hV hδ hδx u)]
   exact bghProfile_le_bound hV hδ hδx u
+
 private lemma bghAntideriv_of_nonpos {V x δ u : ℝ} (hu : u ≤ 0) :
     bghAntideriv V x δ u = 0 := by
   unfold bghAntideriv
   rw [intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s hs ↦ by
     rw [Set.uIcc_of_ge hu] at hs; simp [bghProfile, hs.2], intervalIntegral.integral_zero]
+
 private lemma bghAntideriv_eq_exp_sub_one {V x δ u : ℝ} (hV : 0 < V) (hu0 : 0 ≤ u)
     (hux : u ≤ x - δ) : bghAntideriv V x δ u = Real.exp (u ^ 2 / (2 * V)) - 1 := by
   unfold bghAntideriv
@@ -327,6 +342,7 @@ private lemma bghAntideriv_eq_exp_sub_one {V x δ u : ℝ} (hV : 0 < V) (hu0 : 0
     simpa only [mul_comm (Real.exp _) (s / V), sub_zero] using hq.exp.sub_const (1 : ℝ)
   simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt (a := (0 : ℝ)) (b := u)
     (fun s _ ↦ hderiv s) (Continuous.intervalIntegrable (by fun_prop) 0 u)
+
 private lemma exp_sub_one_le_bghAntideriv {V x δ u : ℝ} (hV : 0 < V) (hδ : 0 < δ)
     (hδx : δ < x) (hu : x - δ ≤ u) :
     Real.exp ((x - δ) ^ 2 / (2 * V)) - 1 ≤ bghAntideriv V x δ u := by

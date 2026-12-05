@@ -46,33 +46,51 @@ variable {R : Type*} [CommRing R] {B X : Type*}
   {l : B →ₗ[R] X →ₗ[R] X} {r : X →ₗ[R] B →ₗ[R] X}
 /-- Zero element `(0, 0)` of `NonAssocSemidirect B X l r`. -/
 instance : Zero (NonAssocSemidirect B X l r) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `NonAssocSemidirect B X l r`. -/
 instance : Add (NonAssocSemidirect B X l r) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Componentwise negation on `NonAssocSemidirect B X l r`. -/
 instance : Neg (NonAssocSemidirect B X l r) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Componentwise subtraction on `NonAssocSemidirect B X l r`. -/
 instance : Sub (NonAssocSemidirect B X l r) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 /-- Componentwise scalar multiplication on `NonAssocSemidirect B X l r`. -/
 instance {S : Type*} [SMul S B] [SMul S X] : SMul S (NonAssocSemidirect B X l r) :=
   ⟨fun s u ↦ ⟨s • u.fst, s • u.snd⟩⟩
+
 /-- Twisted semidirect product multiplication `(b, x) * (b', x') = (bb', xx' + l b x' + r x b')`. -/
 instance : Mul (NonAssocSemidirect B X l r) :=
   ⟨fun u v ↦ ⟨u.fst * v.fst, u.snd * v.snd + l u.fst v.snd + r u.snd v.fst⟩⟩
+
 @[simp] theorem zero_fst : (0 : NonAssocSemidirect B X l r).fst = 0 := rfl
+
 @[simp] theorem zero_snd : (0 : NonAssocSemidirect B X l r).snd = 0 := rfl
+
 @[simp] theorem add_fst (u v : NonAssocSemidirect B X l r) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp] theorem add_snd (u v : NonAssocSemidirect B X l r) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp] theorem neg_fst (u : NonAssocSemidirect B X l r) : (-u).fst = -u.fst := rfl
+
 @[simp] theorem neg_snd (u : NonAssocSemidirect B X l r) : (-u).snd = -u.snd := rfl
+
 @[simp] theorem sub_fst (u v : NonAssocSemidirect B X l r) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp] theorem sub_snd (u v : NonAssocSemidirect B X l r) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp] theorem smul_fst {S : Type*} [SMul S B] [SMul S X] (s : S)
     (u : NonAssocSemidirect B X l r) : (s • u).fst = s • u.fst := rfl
+
 @[simp] theorem smul_snd {S : Type*} [SMul S B] [SMul S X] (s : S)
     (u : NonAssocSemidirect B X l r) : (s • u).snd = s • u.snd := rfl
+
 @[simp] theorem mul_fst (u v : NonAssocSemidirect B X l r) : (u * v).fst = u.fst * v.fst := rfl
+
 @[simp] theorem mul_snd (u v : NonAssocSemidirect B X l r) :
     (u * v).snd = u.snd * v.snd + l u.fst v.snd + r u.snd v.fst := rfl
+
 /-- `NonUnitalNonAssocRing` structure on `NonAssocSemidirect B X l r`. -/
 instance : NonUnitalNonAssocRing (NonAssocSemidirect B X l r) :=
   { add_assoc := fun _ _ _ ↦ by ext <;> simp [add_assoc],
@@ -83,41 +101,55 @@ instance : NonUnitalNonAssocRing (NonAssocSemidirect B X l r) :=
     left_distrib := fun _ _ _ ↦ by ext <;> simp [mul_add, map_add]; abel,
     right_distrib := fun _ _ _ ↦ by ext <;> simp [add_mul, map_add]; abel,
     zero_mul := fun _ ↦ by ext <;> simp, mul_zero := fun _ ↦ by ext <;> simp }
+
 /-- `Module R` structure on `NonAssocSemidirect B X l r`. -/
 instance : Module R (NonAssocSemidirect B X l r) :=
   { one_smul := fun _ ↦ by ext <;> simp, mul_smul := fun _ _ _ ↦ by ext <;> simp [mul_smul],
     smul_zero := fun _ ↦ by ext <;> simp, smul_add := fun _ _ _ ↦ by ext <;> simp,
     add_smul := fun _ _ _ ↦ by ext <;> simp [add_smul], zero_smul := fun _ ↦ by ext <;> simp }
+
 /-- `IsScalarTower R` on `NonAssocSemidirect B X l r`. -/
 instance : IsScalarTower R (NonAssocSemidirect B X l r) (NonAssocSemidirect B X l r) :=
   ⟨fun _ _ _ ↦ by ext <;> simp [smul_mul_assoc, map_smul, smul_add]⟩
+
 /-- `SMulCommClass R` on `NonAssocSemidirect B X l r`. -/
 instance : SMulCommClass R (NonAssocSemidirect B X l r) (NonAssocSemidirect B X l r) :=
   ⟨fun _ _ _ ↦ by ext <;> simp [mul_smul_comm, map_smul, smul_add]⟩
+
 /-- Canonical projection `NonAssocSemidirect B X l r →ₙₐ[R] B`. -/
 def fstHom (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) : NonAssocSemidirect B X l r →ₙₐ[R] B :=
   { toFun := fun u ↦ u.fst, map_zero' := rfl, map_add' := fun _ _ ↦ rfl,
     map_mul' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Canonical `R`-linear projection `NonAssocSemidirect B X l r →ₗ[R] X` onto the ideal factor. -/
 def sndLinear (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) :
     NonAssocSemidirect B X l r →ₗ[R] X :=
   { toFun := fun u ↦ u.snd, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 /-- Canonical section `B →ₙₐ[R] NonAssocSemidirect B X l r`, `b ↦ (b, 0)`. -/
 def inl (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) : B →ₙₐ[R] NonAssocSemidirect B X l r :=
   { toFun := fun b ↦ ⟨b, 0⟩, map_zero' := rfl, map_add' := fun _ _ ↦ by ext <;> simp,
     map_mul' := fun _ _ ↦ by ext <;> simp, map_smul' := fun _ _ ↦ by ext <;> simp }
+
 /-- Canonical ideal inclusion `X →ₙₐ[R] NonAssocSemidirect B X l r`, `x ↦ (0, x)`. -/
 def inr (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) : X →ₙₐ[R] NonAssocSemidirect B X l r :=
   { toFun := fun x ↦ ⟨0, x⟩, map_zero' := rfl, map_add' := fun _ _ ↦ by ext <;> simp,
     map_mul' := fun _ _ ↦ by ext <;> simp, map_smul' := fun _ _ ↦ by ext <;> simp }
+
 @[simp] theorem fstHom_apply (u : NonAssocSemidirect B X l r) : fstHom l r u = u.fst := rfl
+
 @[simp] theorem sndLinear_apply (u : NonAssocSemidirect B X l r) : sndLinear l r u = u.snd := rfl
+
 @[simp] theorem inl_apply (b : B) : inl l r b = ⟨b, 0⟩ := rfl
+
 @[simp] theorem inr_apply (x : X) : inr l r x = ⟨0, x⟩ := rfl
+
 theorem inl_mul_inr (b : B) (x : X) : inl l r b * inr l r x = inr l r (l b x) := by
   ext <;> simp
+
 theorem inr_mul_inl (x : X) (b : B) : inr l r x * inl l r b = inr l r (r x b) := by
   ext <;> simp
+
 /-- Every element `u` of `B ⋉ X` decomposes as `inl u.fst + inr u.snd`. -/
 theorem eq_inl_add_inr (u : NonAssocSemidirect B X l r) : u = inl l r u.fst + inr l r u.snd := by
   ext <;> simp
@@ -166,6 +198,7 @@ theorem existsUnique_kerRetract (a : S.A) : ∃! x : S.K, S.k x = a - S.s (S.f a
       ConcreteCategory.congr_hom S.sec (S.f a), sub_self]
   obtain ⟨x, hx⟩ := NonAssocAlgCat.exists_ker_lift S.isKernel hfa; have := S.mono_k
   exact ⟨x, hx, fun y hy ↦ NonAssocAlgCat.injective_of_mono S.k (hy.trans hx.symm)⟩
+
 /-- Unique kernel retraction `S.kerRetract : S.A →ₗ[R] S.K` satisfying
 `S.k (S.kerRetract a) = a - S.s (S.f a)`. -/
 noncomputable def kerRetract : S.A →ₗ[R] S.K where
@@ -189,16 +222,20 @@ noncomputable def kerRetract : S.A →ₗ[R] S.K where
       change S.s.hom (S.f.hom (c • a)) = _; rw [map_smul, map_smul]
     change S.k (S.existsUnique_kerRetract (c • a)).choose = S.k (c • _)
     rw [hc, hsmul, h1, hsf, smul_sub]
+
 @[simp] theorem k_kerRetract (a : S.A) : S.k (S.kerRetract a) = a - S.s (S.f a) :=
   (S.existsUnique_kerRetract a).choose_spec.1
+
 @[simp] theorem kerRetract_k (x : S.K) : S.kerRetract (S.k x) = x := by
   have := S.mono_k; refine NonAssocAlgCat.injective_of_mono S.k ?_
   rw [k_kerRetract, show S.f (S.k x) = 0 from ConcreteCategory.congr_hom S.w x]
   change S.k x - S.s.hom 0 = S.k x; rw [map_zero, sub_zero]
+
 @[simp] theorem kerRetract_s (b : S.B) : S.kerRetract (S.s b) = 0 := by
   have := S.mono_k; refine NonAssocAlgCat.injective_of_mono S.k ?_
   rw [k_kerRetract, show S.f (S.s b) = b from ConcreteCategory.congr_hom S.sec b, sub_self]
   exact (map_zero S.k.hom).symm
+
 /-- Left derived action `l : S.B →ₗ[R] S.K →ₗ[R] S.K` given by `k (l b x) = s b * k x`. -/
 noncomputable def derivedLeft : S.B →ₗ[R] S.K →ₗ[R] S.K :=
   { toFun := fun b ↦
@@ -210,6 +247,7 @@ noncomputable def derivedLeft : S.B →ₗ[R] S.K →ₗ[R] S.K :=
       change S.kerRetract (S.s.hom (b₁ + b₂) * S.k x) = _; simp [add_mul],
     map_smul' := fun c b ↦ LinearMap.ext fun x ↦ by
       change S.kerRetract (S.s.hom (c • b) * S.k x) = _; simp [map_smul, smul_mul_assoc] }
+
 /-- Right derived action `r : S.K →ₗ[R] S.B →ₗ[R] S.K` given by `k (r x b) = k x * s b`. -/
 noncomputable def derivedRight : S.K →ₗ[R] S.B →ₗ[R] S.K :=
   { toFun := fun x ↦
@@ -221,18 +259,21 @@ noncomputable def derivedRight : S.K →ₗ[R] S.B →ₗ[R] S.K :=
       change S.kerRetract (S.k.hom (x + y) * S.s b) = _; simp [add_mul],
     map_smul' := fun c x ↦ LinearMap.ext fun b ↦ by
       change S.kerRetract (S.k.hom (c • x) * S.s b) = _; simp [map_smul, smul_mul_assoc] }
+
 @[simp] theorem k_derivedLeft (b : S.B) (x : S.K) : S.k (S.derivedLeft b x) = S.s b * S.k x := by
   change S.k (S.kerRetract (S.s b * S.k x)) = S.s b * S.k x; rw [k_kerRetract]
   have h0 : S.f (S.s b * S.k x) = 0 := by
     change S.f.hom (S.s b * S.k x) = 0
     rw [map_mul, show S.f.hom (S.k x) = 0 from ConcreteCategory.congr_hom S.w x, mul_zero]
   rw [h0]; change S.s b * S.k x - S.s.hom 0 = _; rw [map_zero, sub_zero]
+
 @[simp] theorem k_derivedRight (x : S.K) (b : S.B) : S.k (S.derivedRight x b) = S.k x * S.s b := by
   change S.k (S.kerRetract (S.k x * S.s b)) = S.k x * S.s b; rw [k_kerRetract]
   have h0 : S.f (S.k x * S.s b) = 0 := by
     change S.f.hom (S.k x * S.s b) = 0
     rw [map_mul, show S.f.hom (S.k x) = 0 from ConcreteCategory.congr_hom S.w x, zero_mul]
   rw [h0]; change S.k x * S.s b - S.s.hom 0 = _; rw [map_zero, sub_zero]
+
 /-- Canonical `R`-algebra isomorphism `B ⋉ K ≅ S.A` sending `(b, x) ↦ S.s b + S.k x`. -/
 noncomputable def semidirectIso :
     NonAssocAlgCat.of R (NonAssocSemidirect S.B S.K S.derivedLeft S.derivedRight) ≅ S.A :=
@@ -282,11 +323,14 @@ noncomputable def semidirectIso :
             show S.f.hom (S.k u.snd) = 0 from ConcreteCategory.congr_hom S.w u.snd, add_zero])
       (by simp [map_add]))
     (fun a ↦ by change S.s (S.f a) + S.k (S.kerRetract a) = a; rw [S.k_kerRetract, add_sub_cancel])
+
 @[simp] theorem semidirectIso_hom_apply
     (u : NonAssocSemidirect S.B S.K S.derivedLeft S.derivedRight) :
     S.semidirectIso.hom u = S.s u.fst + S.k u.snd := rfl
+
 @[simp] theorem semidirectIso_inv_apply (a : S.A) :
     S.semidirectIso.inv a = ⟨S.f a, S.kerRetract a⟩ := rfl
+
 /-- Underlying `RingEquiv` of `S.semidirectIso` (`θ(b, x) = s(b) + k(x)`). -/
 noncomputable def semidirectEquiv :
     NonAssocSemidirect S.B S.K S.derivedLeft S.derivedRight ≃+* S.A where
@@ -294,15 +338,19 @@ noncomputable def semidirectEquiv :
   left_inv u := ConcreteCategory.congr_hom S.semidirectIso.hom_inv_id u
   right_inv a := ConcreteCategory.congr_hom S.semidirectIso.inv_hom_id a
   map_mul' := map_mul S.semidirectIso.hom.hom; map_add' := map_add S.semidirectIso.hom.hom
+
 @[simp] theorem semidirectEquiv_apply
     (u : NonAssocSemidirect S.B S.K S.derivedLeft S.derivedRight) :
     S.semidirectEquiv u = S.s u.fst + S.k u.snd := rfl
+
 @[simp] theorem semidirectEquiv_symm_apply (a : S.A) :
     S.semidirectEquiv.symm a = ⟨S.f a, S.kerRetract a⟩ := rfl
+
 /-- `S.semidirectEquiv` is `R`-linear. -/
 theorem semidirectEquiv_map_smul (c : R)
     (u : NonAssocSemidirect S.B S.K S.derivedLeft S.derivedRight) :
     S.semidirectEquiv (c • u) = c • S.semidirectEquiv u := map_smul S.semidirectIso.hom.hom c u
+
 /-- Canonical isomorphism `splitExt S.derivedLeft S.derivedRight ≅ S` fixing `S.K` and `S.B`. -/
 noncomputable def splitExtIso :
     NonAssocSemidirect.splitExt S.derivedLeft S.derivedRight ≅ S where
@@ -327,6 +375,7 @@ noncomputable def splitExtIso :
     (Category.id_comp _)
   inv_hom_id := SplitShortExact.Hom.ext (Category.id_comp _) S.semidirectIso.inv_hom_id
     (Category.id_comp _)
+
 /-- Morphisms of split extensions intertwine left derived actions. -/
 theorem hom_derivedLeft {S₁ S₂ : SplitShortExact (NonAssocAlgCat.{v} R)} (φ : S₁ ⟶ S₂)
     (b : S₁.B) (x : S₁.K) : φ.τK (S₁.derivedLeft b x) = S₂.derivedLeft (φ.τB b) (φ.τK x) := by
@@ -338,6 +387,7 @@ theorem hom_derivedLeft {S₁ S₂ : SplitShortExact (NonAssocAlgCat.{v} R)} (φ
     _ = φ.τA (S₁.s b) * φ.τA (S₁.k x) := by rw [S₁.k_derivedLeft]; exact map_mul φ.τA.hom _ _
     _ = S₂.s (φ.τB b) * S₂.k (φ.τK x) := by rw [hs, hk]
     _ = S₂.k (S₂.derivedLeft (φ.τB b) (φ.τK x)) := (S₂.k_derivedLeft _ _).symm
+
 /-- Morphisms of split extensions intertwine right derived actions. -/
 theorem hom_derivedRight {S₁ S₂ : SplitShortExact (NonAssocAlgCat.{v} R)} (φ : S₁ ⟶ S₂)
     (x : S₁.K) (b : S₁.B) : φ.τK (S₁.derivedRight x b) = S₂.derivedRight (φ.τK x) (φ.τB b) := by
@@ -349,6 +399,7 @@ theorem hom_derivedRight {S₁ S₂ : SplitShortExact (NonAssocAlgCat.{v} R)} (�
     _ = φ.τA (S₁.k x) * φ.τA (S₁.s b) := by rw [S₁.k_derivedRight]; exact map_mul φ.τA.hom _ _
     _ = S₂.k (φ.τK x) * S₂.s (φ.τB b) := by rw [hk, hs]
     _ = S₂.k (S₂.derivedRight (φ.τK x) (φ.τB b)) := (S₂.k_derivedRight _ _).symm
+
 /-- Canonical morphism `S.pullbackAlong φ ⟶ S` induced by `φ : E ⟶ S.B`. -/
 noncomputable def pullbackAlongHom {E : NonAssocAlgCat.{v} R} (φ : E ⟶ S.B) :
     S.pullbackAlong φ ⟶ S :=
@@ -358,9 +409,11 @@ noncomputable def pullbackAlongHom {E : NonAssocAlgCat.{v} R} (φ : E ⟶ S.B) :
     comm_f := pullback.condition,
     comm_s := by
       change φ ≫ S.s = pullback.lift (φ ≫ S.s) (𝟙 E) (by simp [S.sec]) ≫ pullback.fst S.f φ; simp }
+
 @[simp] theorem pullbackAlong_derivedLeft {E : NonAssocAlgCat.{v} R} (φ : E ⟶ S.B)
     (e : E) (x : S.K) : (S.pullbackAlong φ).derivedLeft e x = S.derivedLeft (φ e) x :=
   hom_derivedLeft (S.pullbackAlongHom φ) e x
+
 @[simp] theorem pullbackAlong_derivedRight {E : NonAssocAlgCat.{v} R} (φ : E ⟶ S.B)
     (x : S.K) (e : E) : (S.pullbackAlong φ).derivedRight x e = S.derivedRight x (φ e) :=
   hom_derivedRight (S.pullbackAlongHom φ) x e
@@ -378,9 +431,11 @@ variable {B X : Type v}
 @[simp] theorem splitExt_derivedLeft (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X)
     (b : B) (x : X) : (splitExt l r).derivedLeft b x = l b x :=
   congr_arg NonAssocSemidirect.snd (((splitExt l r).k_derivedLeft b x).trans (inl_mul_inr b x))
+
 @[simp] theorem splitExt_derivedRight (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X)
     (x : X) (b : B) : (splitExt l r).derivedRight x b = r x b :=
   congr_arg NonAssocSemidirect.snd (((splitExt l r).k_derivedRight x b).trans (inr_mul_inl x b))
+
 /-- `(l, r)` is a derived action of `B` on `X` in `NonAssocVarietyCat R I` if it arises from some
 split short exact sequence `0 → X → A ⇄ B → 0` whose middle algebra `A` satisfies `I`. -/
 def IsDerivedAction (I : Set (Σ k : ℕ, FreeNonUnitalNonAssocAlgebra R (Fin k)))
@@ -389,6 +444,7 @@ def IsDerivedAction (I : Set (Σ k : ℕ, FreeNonUnitalNonAssocAlgebra R (Fin k)
     (eB : S.B ≅ NonAssocAlgCat.of R B), SatisfiesIdentities I S.A ∧
     (∀ b x, eK.hom (S.derivedLeft (eB.inv b) (eK.inv x)) = l b x) ∧
     (∀ x b, eK.hom (S.derivedRight (eK.inv x) (eB.inv b)) = r x b)
+
 /-- `(l, r)` is a derived action of `B` on `X` in `I` iff `NonAssocSemidirect B X l r` satisfies
 `I`. -/
 theorem isDerivedAction_iff_satisfiesIdentities
@@ -434,6 +490,7 @@ variable {B' B X : Type v} [NonUnitalNonAssocSemiring B'] [Module R B']
 def pullLeft (φ : B' →ₙₐ[R] B) (l : B →ₗ[R] X →ₗ[R] X) : B' →ₗ[R] X →ₗ[R] X :=
   { toFun := fun b' ↦ l (φ b'), map_add' := fun _ _ ↦ by rw [map_add, map_add],
     map_smul' := fun _ _ ↦ by rw [map_smul, map_smul]; rfl }
+
 /-- Pullback restriction of a right derived action `r` along `φ : B' →ₙₐ[R] B`. -/
 def pullRight (φ : B' →ₙₐ[R] B) (r : X →ₗ[R] B →ₗ[R] X) : X →ₗ[R] B' →ₗ[R] X :=
   { toFun := fun x ↦ { toFun := fun b' ↦ r x (φ b'),
@@ -441,8 +498,10 @@ def pullRight (φ : B' →ₙₐ[R] B) (r : X →ₗ[R] B →ₗ[R] X) : X →�
                        map_smul' := fun _ _ ↦ by rw [map_smul, map_smul]; rfl },
     map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp,
     map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp }
+
 @[simp] theorem pullLeft_apply (φ : B' →ₙₐ[R] B) (l : B →ₗ[R] X →ₗ[R] X) (b' : B') (x : X) :
     pullLeft φ l b' x = l (φ b') x := rfl
+
 @[simp] theorem pullRight_apply (φ : B' →ₙₐ[R] B) (r : X →ₗ[R] B →ₗ[R] X) (x : X) (b' : B') :
     pullRight φ r x b' = r x (φ b') := rfl
 end PullAction
@@ -467,23 +526,34 @@ variable {B X : NonAssocVarietyCat.{v} R I}
 /-- Underlying `SplitShortExact (NonAssocAlgCat R)` of `E : SplitExtOver B X`. -/
 noncomputable def toAlgSplitExt (E : SplitExtOver B X) : SplitShortExact (NonAssocAlgCat.{v} R) :=
   (isSplitShortExact_hom R I E.exact).toSplitShortExact
+
 @[simp] theorem toAlgSplitExt_K (E : SplitExtOver B X) : E.toAlgSplitExt.K = X.obj := rfl
+
 @[simp] theorem toAlgSplitExt_A (E : SplitExtOver B X) : E.toAlgSplitExt.A = E.A.obj := rfl
+
 @[simp] theorem toAlgSplitExt_B (E : SplitExtOver B X) : E.toAlgSplitExt.B = B.obj := rfl
+
 @[simp] theorem toAlgSplitExt_k (E : SplitExtOver B X) : E.toAlgSplitExt.k = E.k.hom := rfl
+
 @[simp] theorem toAlgSplitExt_f (E : SplitExtOver B X) : E.toAlgSplitExt.f = E.f.hom := rfl
+
 @[simp] theorem toAlgSplitExt_s (E : SplitExtOver B X) : E.toAlgSplitExt.s = E.s.hom := rfl
+
 /-- Left derived action `B.obj →ₗ[R] X.obj →ₗ[R] X.obj` of `E : SplitExtOver B X`. -/
 noncomputable def derivedLeft (E : SplitExtOver B X) : B.obj →ₗ[R] X.obj →ₗ[R] X.obj :=
   E.toAlgSplitExt.derivedLeft
+
 /-- Right derived action `X.obj →ₗ[R] B.obj →ₗ[R] X.obj` of `E : SplitExtOver B X`. -/
 noncomputable def derivedRight (E : SplitExtOver B X) : X.obj →ₗ[R] B.obj →ₗ[R] X.obj :=
   E.toAlgSplitExt.derivedRight
+
 /-- Isomorphism relation on `SplitExtOver B X` via `e : E₁.A ≅ E₂.A` fixing `X` and `B`. -/
 def IsIso (E₁ E₂ : SplitExtOver B X) : Prop :=
   ∃ e : E₁.A ≅ E₂.A, E₁.k ≫ e.hom = E₂.k ∧ e.hom ≫ E₂.f = E₁.f ∧ E₁.s ≫ e.hom = E₂.s
+
 theorem isIso_iff (E₁ E₂ : SplitExtOver B X) : IsIso E₁ E₂ ↔
     ∃ e : E₁.A ≅ E₂.A, E₁.k ≫ e.hom = E₂.k ∧ e.hom ≫ E₂.f = E₁.f ∧ E₁.s ≫ e.hom = E₂.s := Iff.rfl
+
 /-- Equivalence relation `Setoid (SplitExtOver B X)` induced by `IsIso`. -/
 def setoid (B X : NonAssocVarietyCat.{v} R I) : Setoid (SplitExtOver B X) where
   r := IsIso
@@ -497,6 +567,7 @@ def setoid (B X : NonAssocVarietyCat.{v} R I) : Setoid (SplitExtOver B X) where
        by rw [Iso.trans_hom, ← Category.assoc, hk₁, hk₂],
        by rw [Iso.trans_hom, Category.assoc, hf₂, hf₁],
        by rw [Iso.trans_hom, ← Category.assoc, hs₁, hs₂]⟩⟩
+
 /-- Construct a `SplitExtOver B X` from a derived action `(l, r)` in `NonAssocVarietyCat R I`. -/
 noncomputable def ofDerivedAction (l : B.obj →ₗ[R] X.obj →ₗ[R] X.obj)
     (r : X.obj →ₗ[R] B.obj →ₗ[R] X.obj) (h : NonAssocSemidirect.IsDerivedAction I l r) :
@@ -507,22 +578,26 @@ noncomputable def ofDerivedAction (l : B.obj →ₗ[R] X.obj →ₗ[R] X.obj)
    homMk R I (NonAssocAlgCat.ofHom (NonAssocSemidirect.fstHom l r)),
    homMk R I (NonAssocAlgCat.ofHom (NonAssocSemidirect.inl l r)),
    isSplitShortExact_of_hom R I (NonAssocSemidirect.splitExt l r).isSplitShortExact⟩
+
 /-- The derived actions `(E.derivedLeft, E.derivedRight)` satisfy `IsDerivedAction I`. -/
 theorem isDerivedAction_derived (E : SplitExtOver B X) :
     NonAssocSemidirect.IsDerivedAction I E.derivedLeft E.derivedRight :=
   ⟨E.toAlgSplitExt, Iso.refl _, Iso.refl _, E.A.property, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 @[simp] theorem ofDerivedAction_derivedLeft (l : B.obj →ₗ[R] X.obj →ₗ[R] X.obj)
     (r : X.obj →ₗ[R] B.obj →ₗ[R] X.obj) (h : NonAssocSemidirect.IsDerivedAction I l r) :
     (ofDerivedAction l r h).derivedLeft = l :=
   LinearMap.ext fun b ↦ LinearMap.ext fun x ↦ congr_arg NonAssocSemidirect.snd
     (((ofDerivedAction l r h).toAlgSplitExt.k_derivedLeft b x).trans
       (NonAssocSemidirect.inl_mul_inr b x))
+
 @[simp] theorem ofDerivedAction_derivedRight (l : B.obj →ₗ[R] X.obj →ₗ[R] X.obj)
     (r : X.obj →ₗ[R] B.obj →ₗ[R] X.obj) (h : NonAssocSemidirect.IsDerivedAction I l r) :
     (ofDerivedAction l r h).derivedRight = r :=
   LinearMap.ext fun x ↦ LinearMap.ext fun b ↦ congr_arg NonAssocSemidirect.snd
     (((ofDerivedAction l r h).toAlgSplitExt.k_derivedRight x b).trans
       (NonAssocSemidirect.inr_mul_inl x b))
+
 /-- Every `E : SplitExtOver B X` is isomorphic to `ofDerivedAction E.derivedLeft E.derivedRight`. -/
 theorem isIso_ofDerivedAction (E : SplitExtOver B X) :
     IsIso (ofDerivedAction E.derivedLeft E.derivedRight E.isDerivedAction_derived) E := by
@@ -537,6 +612,7 @@ theorem isIso_ofDerivedAction (E : SplitExtOver B X) :
     exact h.trans (Category.comp_id _)
   · have h := θ.hom.comm_s; rw [show θ.hom.τB = 𝟙 B.obj from rfl] at h
     exact (Category.id_comp _).symm.trans h |>.symm
+
 /-- Two split extensions of `B` by `X` in `NonAssocVarietyCat R I` are isomorphic iff their derived
 actions coincide. -/
 theorem isIso_iff_derived_eq (E₁ E₂ : SplitExtOver B X) :
@@ -557,12 +633,14 @@ theorem isIso_iff_derived_eq (E₁ E₂ : SplitExtOver B X) :
     exact (setoid B X).iseqv.trans ((setoid B X).iseqv.symm (isIso_ofDerivedAction E₁))
       ((setoid B X).iseqv.trans (aux E₁.isDerivedAction_derived E₂.isDerivedAction_derived hl hr)
         (isIso_ofDerivedAction E₂))
+
 /-- Pullback of `E : SplitExtOver B X` along `φ : B' ⟶ B` in `NonAssocVarietyCat R I`. -/
 noncomputable def pullbackAlong {B' : NonAssocVarietyCat.{v} R I} (φ : B' ⟶ B)
     (E : SplitExtOver B X) : SplitExtOver B' X :=
   ⟨pullback E.f φ, pullback.lift E.k 0 (by simp [E.exact.w]), pullback.snd E.f φ,
     pullback.lift (φ ≫ E.s) (𝟙 B') (by simp [E.exact.sec]),
     (E.exact.toSplitShortExact.pullbackAlong φ).isSplitShortExact⟩
+
 /-- Pulling back `E : SplitExtOver B X` along `φ : B' ⟶ B` precomposes its derived actions with
 `φ`. -/
 theorem derivedAction_pullbackAlong {B' : NonAssocVarietyCat.{v} R I} (φ : B' ⟶ B)
@@ -578,6 +656,7 @@ theorem derivedAction_pullbackAlong {B' : NonAssocVarietyCat.{v} R I} (φ : B' �
         (show φ ≫ E.s = pullback.lift (φ ≫ E.s) (𝟙 B') _ ≫ pullback.fst E.f φ by simp) }
   exact ⟨LinearMap.ext fun b' ↦ LinearMap.ext fun x ↦ SplitShortExact.hom_derivedLeft ψ b' x,
     LinearMap.ext fun x ↦ LinearMap.ext fun b' ↦ SplitShortExact.hom_derivedRight ψ x b'⟩
+
 /-- Natural bijection between isomorphism classes of split extensions of `B` by `X` in
 `NonAssocVarietyCat R I` and derived actions of `B` on `X` in `NonAssocVarietyCat R I`. -/
 noncomputable def equivDerivedAction (B X : NonAssocVarietyCat.{v} R I) :
@@ -591,6 +670,7 @@ noncomputable def equivDerivedAction (B X : NonAssocVarietyCat.{v} R I) :
   left_inv q := Quotient.inductionOn q fun E ↦ Quotient.sound (isIso_ofDerivedAction E)
   right_inv lr := Subtype.ext (Prod.ext (ofDerivedAction_derivedLeft lr.1.1 lr.1.2 lr.2)
     (ofDerivedAction_derivedRight lr.1.1 lr.1.2 lr.2))
+
 /-- Pullback naturality of `equivDerivedAction` along `φ : B' ⟶ B` in `NonAssocVarietyCat R I`. -/
 theorem equivDerivedAction_pullbackAlong {B' : NonAssocVarietyCat.{v} R I} (φ : B' ⟶ B)
     (E : SplitExtOver B X) :
@@ -613,6 +693,7 @@ variable {R : Type*} [CommRing R] {B X : Type*}
 def IsMixedTuple {k : ℕ} (a : Fin k → NonAssocSemidirect B X l r) : Prop :=
   (∀ i, (∃ b : B, a i = inl l r b) ∨ (∃ x : X, a i = inr l r x)) ∧
   (∃ i, ∃ b : B, a i = inl l r b) ∧ (∃ j, ∃ x : X, a j = inr l r x)
+
 @[grind =] theorem isMixedTuple_iff {k : ℕ} {a : Fin k → NonAssocSemidirect B X l r} :
     IsMixedTuple a ↔ (∀ i, (∃ b : B, a i = inl l r b) ∨ (∃ x : X, a i = inr l r x)) ∧
       (∃ i, ∃ b : B, a i = inl l r b) ∧ (∃ j, ∃ x : X, a j = inr l r x) := Iff.rfl
@@ -620,6 +701,7 @@ def IsMixedTuple {k : ℕ} (a : Fin k → NonAssocSemidirect B X l r) : Prop :=
 private def choiceTuple {k : ℕ} (a : Fin k → NonAssocSemidirect B X l r) (c : Fin k → Bool) :
     Fin k → NonAssocSemidirect B X l r :=
   fun i ↦ if c i then inl l r (a i).fst else inr l r (a i).snd
+
 private lemma eval_eq_sum_choiceTuple {k : ℕ} {p : FreeNonUnitalNonAssocAlgebra R (Fin k)}
     (hp : IsMultilinear p) (a : Fin k → NonAssocSemidirect B X l r) :
     eval a p = ∑ c : Fin k → Bool, eval (choiceTuple a c) p := by
@@ -725,6 +807,7 @@ variable (R : Type*) [CommRing R]
 @[ext] structure LambdaMuRules where
   /-- Coefficients `λ₁, …, λ₈` expressing `x * (y * z)`. -/ lam : Fin 8 → R
   /-- Coefficients `μ₁, …, μ₈` expressing `(y * z) * x`. -/ mu : Fin 8 → R
+
 /-- The eight degree-3 monomials `(xy)z, (yx)z, z(xy), z(yx), (xz)y, (zx)y, y(xz), y(zx)`. -/
 noncomputable def lambdaMuBasisTerm : Fin 8 → FreeNonUnitalNonAssocAlgebra R (Fin 3)
   | 0 => (of R 0 * of R 1) * of R 2 | 1 => (of R 1 * of R 0) * of R 2
@@ -736,21 +819,26 @@ variable {R}
 def lambdaMuBasisEval {A : Type*} [Mul A] (x y z : A) : Fin 8 → A
   | 0 => (x * y) * z | 1 => (y * x) * z | 2 => z * (x * y) | 3 => z * (y * x)
   | 4 => (x * z) * y | 5 => (z * x) * y | 6 => y * (x * z) | 7 => y * (z * x)
+
 @[simp] theorem eval_lambdaMuBasisTerm {A : Type*} [NonUnitalNonAssocRing A] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] (a : Fin 3 → A) (j : Fin 8) :
     eval a (lambdaMuBasisTerm R j) = lambdaMuBasisEval (a 0) (a 1) (a 2) j := by
   fin_cases j <;> simp [lambdaMuBasisTerm, lambdaMuBasisEval]
+
 /-- The `λ`-rule polynomial `x * (y * z) - ∑ j, λ_j * term_j(x, y, z)`. -/
 noncomputable def lambdaRulePoly (rules : LambdaMuRules R) :
     FreeNonUnitalNonAssocAlgebra R (Fin 3) :=
   of R 0 * (of R 1 * of R 2) - ∑ j : Fin 8, rules.lam j • lambdaMuBasisTerm R j
+
 /-- The `μ`-rule polynomial `(y * z) * x - ∑ j, μ_j * term_j(x, y, z)`. -/
 noncomputable def muRulePoly (rules : LambdaMuRules R) : FreeNonUnitalNonAssocAlgebra R (Fin 3) :=
   (of R 1 * of R 2) * of R 0 - ∑ j : Fin 8, rules.mu j • lambdaMuBasisTerm R j
+
 /-- The two-element identity set `{λ-rule, μ-rule}` associated with `rules : LambdaMuRules R`. -/
 noncomputable def LambdaMuRules.identities (rules : LambdaMuRules R) :
     Set (Σ k : ℕ, FreeNonUnitalNonAssocAlgebra R (Fin k)) :=
   {⟨3, lambdaRulePoly rules⟩, ⟨3, muRulePoly rules⟩}
+
 private lemma isMultilinear_triple_r (a b c : Fin 3) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     IsMultilinear (of R a * (of R b * of R c)) := by
   have h1 : (of R a : FreeNonUnitalNonAssocAlgebra R (Fin 3)) * (of R b * of R c) =
@@ -759,6 +847,7 @@ private lemma isMultilinear_triple_r (a b c : Fin 3) (hab : a ≠ b) (hac : a �
     simp [MonoidAlgebra.single_mul_single]
   exact h1 ▸ isMultilinear_single
     (fun j ↦ by fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases j <;> simp_all) _
+
 private lemma isMultilinear_triple_l (a b c : Fin 3) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     IsMultilinear ((of R a * of R b) * of R c) := by
   have h1 : ((of R a : FreeNonUnitalNonAssocAlgebra R (Fin 3)) * of R b) * of R c =
@@ -767,6 +856,7 @@ private lemma isMultilinear_triple_l (a b c : Fin 3) (hab : a ≠ b) (hac : a �
     simp [MonoidAlgebra.single_mul_single]
   exact h1 ▸ isMultilinear_single
     (fun j ↦ by fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases j <;> simp_all) _
+
 /-- Each of the eight `λ/μ` basis terms is multilinear. -/
 theorem isMultilinear_lambdaMuBasisTerm (j : Fin 8) : IsMultilinear (lambdaMuBasisTerm R j) := by
   fin_cases j <;> dsimp [lambdaMuBasisTerm]
@@ -778,15 +868,18 @@ theorem isMultilinear_lambdaMuBasisTerm (j : Fin 8) : IsMultilinear (lambdaMuBas
     isMultilinear_triple_l 2 0 1 (by decide) (by decide) (by decide),
     isMultilinear_triple_r 1 0 2 (by decide) (by decide) (by decide),
     isMultilinear_triple_r 1 2 0 (by decide) (by decide) (by decide)]
+
 /-- Every `lambdaRulePoly` is multilinear. -/
 theorem isMultilinear_lambdaRulePoly (rules : LambdaMuRules R) :
     IsMultilinear (lambdaRulePoly rules) :=
   (isMultilinear_triple_r 0 1 2 (by decide) (by decide) (by decide)).sub
     (isMultilinear_sum Finset.univ _ fun j _ ↦ (isMultilinear_lambdaMuBasisTerm j).smul _)
+
 /-- Every `muRulePoly` is multilinear. -/
 theorem isMultilinear_muRulePoly (rules : LambdaMuRules R) : IsMultilinear (muRulePoly rules) :=
   (isMultilinear_triple_l 1 2 0 (by decide) (by decide) (by decide)).sub
     (isMultilinear_sum Finset.univ _ fun j _ ↦ (isMultilinear_lambdaMuBasisTerm j).smul _)
+
 /-- `rules.identities` is an operadic identity set. -/
 theorem isOperadicSet_lambdaMuRules (rules : LambdaMuRules R) : IsOperadicSet rules.identities := by
   rintro x (rfl | rfl); exacts [isMultilinear_lambdaRulePoly rules, isMultilinear_muRulePoly rules]
@@ -801,10 +894,12 @@ theorem satisfiesIdentities_lambdaMuRules_iff {A : Type*} [NonUnitalNonAssocRing
       fun h a ↦ by simp [lambdaRulePoly, h (a 0) (a 1) (a 2)]⟩
     ⟨fun h x y z ↦ by simpa [muRulePoly, sub_eq_zero] using h ![x, y, z],
       fun h a ↦ by simp [muRulePoly, h (a 0) (a 1) (a 2)]⟩
+
 /-- `(anti-)commutative` `ε`-reduced `λ/μ`-rules (`x(yz) = α(xy)z + β(xz)y`). -/
 def LambdaMuRules.ofEpsComm (ε α β : R) : LambdaMuRules R where
   lam | 0 => α | 4 => β | _ => 0
   mu  | 0 => ε * α | 4 => ε * β | _ => 0
+
 theorem satisfiesIdentities_ofEpsComm_iff {A : Type*} [NonUnitalNonAssocRing A] [Module R A]
     [IsScalarTower R A A] [SMulCommClass R A A] (ε α β : R) :
     SatisfiesIdentities (LambdaMuRules.ofEpsComm ε α β).identities A ↔
@@ -812,6 +907,7 @@ theorem satisfiesIdentities_ofEpsComm_iff {A : Type*} [NonUnitalNonAssocRing A] 
       (∀ x y z : A, (y * z) * x = (ε * α) • ((x * y) * z) + (ε * β) • ((x * z) * y)) := by
   rw [satisfiesIdentities_lambdaMuRules_iff]
   simp [LambdaMuRules.ofEpsComm, Fin.sum_univ_eight, lambdaMuBasisEval]
+
 /-- If `y * x = ε • (x * y)` with `ε * ε = 1` and `A` satisfies `rules`, then `A` satisfies
 `LambdaMuRules.ofEpsComm ε α β` with `α = λ₁ + ελ₂ + ελ₃ + λ₄`, `β = λ₅ + ελ₆ + ελ₇ + λ₈`. -/
 theorem satisfiesIdentities_ofEpsComm_of_epsComm {A : Type*} [NonUnitalNonAssocRing A]
@@ -837,6 +933,7 @@ theorem satisfiesIdentities_ofEpsComm_of_epsComm {A : Type*} [NonUnitalNonAssocR
       smul_smul, add_smul] at h0 ⊢
     rw [h0]; simp only [mul_comm ε]; abel
   exact ⟨h1, fun x y z ↦ by rw [hcomm x (y * z), h1 x y z, smul_add, smul_smul, smul_smul]⟩
+
 /-- Commutative specialization (`ε = 1`) of the `λ/μ`-rule reduction. -/
 theorem satisfiesIdentities_ofEpsComm_of_comIdentities {A : Type*} [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
@@ -847,6 +944,7 @@ theorem satisfiesIdentities_ofEpsComm_of_comIdentities {A : Type*} [NonUnitalNon
     SatisfiesIdentities (LambdaMuRules.ofEpsComm 1 α β).identities A := by
   simpa only [one_mul] using satisfiesIdentities_ofEpsComm_of_epsComm (ε := (1 : R)) (one_mul 1)
     (fun x y ↦ by rw [one_smul]; exact satisfiesIdentities_comIdentities_iff.mp hC y x) hR
+
 /-- Anti-commutative specialization (`ε = -1`) of the `λ/μ`-rule reduction. -/
 theorem satisfiesIdentities_ofEpsComm_of_acomIdentities {A : Type*} [NonUnitalNonAssocRing A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A]
@@ -875,9 +973,11 @@ variable {R : Type*} [CommRing R] {B X : Type*}
 /-- Both `lambdaRulePoly rules` and `muRulePoly rules` vanish at `(u, v, w)` in `B ⋉ X`. -/
 def VanishesOnLambdaMu (rules : LambdaMuRules R) (u v w : NonAssocSemidirect B X l r) : Prop :=
   eval ![u, v, w] (lambdaRulePoly rules) = 0 ∧ eval ![u, v, w] (muRulePoly rules) = 0
+
 @[simp, grind =] theorem vanishesOnLambdaMu_iff (rules : LambdaMuRules R)
     (u v w : NonAssocSemidirect B X l r) : VanishesOnLambdaMu rules u v w ↔
       eval ![u, v, w] (lambdaRulePoly rules) = 0 ∧ eval ![u, v, w] (muRulePoly rules) = 0 := Iff.rfl
+
 /-- The 12 mixed `λ/μ`-identities for `(B, X, l, r)` across all six mixed triples. -/
 def SatisfiesSemidirectConditions (rules : LambdaMuRules R)
     (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) : Prop :=
@@ -889,6 +989,7 @@ def SatisfiesSemidirectConditions (rules : LambdaMuRules R)
     VanishesOnLambdaMu rules (inr l r x) (inl l r b) (inl l r b') ∧
     VanishesOnLambdaMu rules (inl l r b) (inl l r b') (inr l r x) ∧
     VanishesOnLambdaMu rules (inl l r b) (inr l r x) (inl l r b'))
+
 theorem satisfiesSemidirectConditions_iff (rules : LambdaMuRules R)
     (l : B →ₗ[R] X →ₗ[R] X) (r : X →ₗ[R] B →ₗ[R] X) :
     SatisfiesSemidirectConditions rules l r ↔
@@ -900,6 +1001,7 @@ theorem satisfiesSemidirectConditions_iff (rules : LambdaMuRules R)
         VanishesOnLambdaMu rules (inr l r x) (inl l r b) (inl l r b') ∧
         VanishesOnLambdaMu rules (inl l r b) (inl l r b') (inr l r x) ∧
         VanishesOnLambdaMu rules (inl l r b) (inr l r x) (inl l r b')) := Iff.rfl
+
 /-- If `B` and `X` satisfy `rules.identities`, then `B ⋉ X` satisfies `rules.identities` iff
 `SatisfiesSemidirectConditions rules l r` holds. -/
 theorem satisfiesIdentities_semidirect_iff (rules : LambdaMuRules R)
@@ -965,6 +1067,7 @@ theorem witness_derivedAction_assoc :
     satisfiesIdentities_assocIdentities_iff, satisfiesIdentities_assocIdentities_iff]
   refine ⟨fun _ _ _ ↦ by ext <;> simp <;> ring, fun h ↦ ?_⟩
   have h1 := congr_arg NonAssocSemidirect.snd (h ⟨0, (1 : R)⟩ ⟨(1 : R), 0⟩ ⟨0, (1 : R)⟩); simp at h1
+
 /-- `![inl 1, inr 1]` is a mixed tuple in `R ⋉ R`, whereas `![inl 1, inl 1]` is not. -/
 theorem witness_isMixedTuple :
     IsMixedTuple (l := LinearMap.mul R R) (r := LinearMap.mul R R)
@@ -974,6 +1077,7 @@ theorem witness_isMixedTuple :
   refine ⟨⟨fun i ↦ by fin_cases i <;> simp, ⟨0, 1, rfl⟩, ⟨1, 1, rfl⟩⟩, fun h ↦ ?_⟩
   rcases h.2.2 with ⟨j, _, hj⟩
   fin_cases j <;> exact one_ne_zero (congr_arg NonAssocSemidirect.fst hj)
+
 /-- Associative `λ/μ`-rules satisfy `SatisfiesSemidirectConditions` for `(mul, mul)` and fail it
 for `(0, mul)`. -/
 theorem witness_satisfiesSemidirectConditions :

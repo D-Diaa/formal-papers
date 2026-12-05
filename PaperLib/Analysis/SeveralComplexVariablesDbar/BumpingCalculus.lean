@@ -1116,7 +1116,7 @@ theorem detQuadFormF_eq_sum_sq {s : ℕ} (φ : ℝ × EuclideanSpace ℂ (Fin 2)
   simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, hswap]
   ring
 
-/-- The core bumping function `B(q) = S(q)^{2M} * ((S(q)^4 - G(q))^2 + (1 / 2) * G(q)^2)`. -/
+/-- Polynomial bump function `B(q) = S(q)^{2M} * ((S(q)^4 - G(q))^2 + (1 / 2) * G(q)^2)`. -/
 noncomputable def bumpFun (M : ℕ) {E : Type*} (S G : E → ℝ) (q : E) : ℝ :=
   S q ^ (2 * M) * ((S q ^ 4 - G q) ^ 2 + (1 / 2) * G q ^ 2)
 

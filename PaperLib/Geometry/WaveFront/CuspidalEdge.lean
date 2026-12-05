@@ -54,37 +54,49 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 /-- First fundamental form coefficient $\tilde{E} = |f_u|^2$ in a first-kind adapted system. -/
 def ceE (f : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (partialU f q) (partialU f q)
+
 /-- First fundamental form coefficient $\tilde{F} = \langle f_u, h \rangle$. -/
 def ceF (f h : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (partialU f q) (h q)
+
 /-- First fundamental form coefficient $\tilde{G} = |h|^2$. -/
 def ceG (h : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (h q) (h q)
+
 /-- Discriminant $\tilde{E}\tilde{G} - \tilde{F}^2$ of the adapted metric. -/
 def ceDet (f h : ℝ² → ℝ³) (q : ℝ²) : ℝ := ceE f q * ceG h q - ceF f h q ^ 2
+
 /-- Second fundamental form coefficient $\tilde{L} = -\langle f_u, \nu_u \rangle$. -/
 def ceL (f ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (partialU f q) (partialU ν q)
+
 /-- Second fundamental form coefficient $\tilde{M} = -\langle h, \nu_u \rangle$. -/
 def ceM (h ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (h q) (partialU ν q)
+
 /-- Second fundamental form coefficient $\tilde{N} = -\langle h, \nu_v \rangle$. -/
 def ceN (h ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (h q) (partialV ν q)
 
 /-- Definitional unfolding of `WaveFront.ceE`. -/
 @[simp, grind =] theorem ceE_def (f : ℝ² → ℝ³) (q : ℝ²) :
     ceE f q = inner ℝ (partialU f q) (partialU f q) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceF`. -/
 @[simp, grind =] theorem ceF_def (f h : ℝ² → ℝ³) (q : ℝ²) :
     ceF f h q = inner ℝ (partialU f q) (h q) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceG`. -/
 @[simp, grind =] theorem ceG_def (h : ℝ² → ℝ³) (q : ℝ²) :
     ceG h q = inner ℝ (h q) (h q) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceDet`. -/
 @[simp, grind =] theorem ceDet_def (f h : ℝ² → ℝ³) (q : ℝ²) :
     ceDet f h q = ceE f q * ceG h q - ceF f h q ^ 2 := rfl
+
 /-- Definitional unfolding of `WaveFront.ceL`. -/
 @[simp, grind =] theorem ceL_def (f ν : ℝ² → ℝ³) (q : ℝ²) :
     ceL f ν q = -inner ℝ (partialU f q) (partialU ν q) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceM`. -/
 @[simp, grind =] theorem ceM_def (h ν : ℝ² → ℝ³) (q : ℝ²) :
     ceM h ν q = -inner ℝ (h q) (partialU ν q) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceN`. -/
 @[simp, grind =] theorem ceN_def (h ν : ℝ² → ℝ³) (q : ℝ²) :
     ceN h ν q = -inner ℝ (h q) (partialV ν q) := rfl
@@ -579,16 +591,20 @@ theorem ceKappaS_def (f h : ℝ² → ℝ³) (q : ℝ²) :
       (2 * partialU (ceF f h) q * ceE f q - ceE f q * partialV (partialV (ceE f)) q -
         partialU (ceE f) q * ceF f h q) /
       (2 * (ceE f q) ^ ((3 : ℝ) / 2) * Real.sqrt (ceDet f h q)) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceKappaNu`. -/
 @[simp, grind =] theorem ceKappaNu_def (f ν : ℝ² → ℝ³) (q : ℝ²) :
     ceKappaNu f ν q = ceL f ν q / ceE f q := rfl
+
 /-- Definitional unfolding of `WaveFront.ceKappaT`. -/
 @[simp, grind =] theorem ceKappaT_def (f h ν : ℝ² → ℝ³) (q : ℝ²) :
     ceKappaT f h ν q =
       (ceE f q * ceM h ν q - ceF f h q * ceL f ν q) / (ceE f q * Real.sqrt (ceDet f h q)) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceKappaC`. -/
 @[simp, grind =] theorem ceKappaC_def (f h ν : ℝ² → ℝ³) (q : ℝ²) :
     ceKappaC f h ν q = 2 * ceN h ν q * (ceE f q / ceDet f h q) ^ ((3 : ℝ) / 4) := rfl
+
 /-- Definitional unfolding of `WaveFront.ceKappaI`. -/
 theorem ceKappaI_def (f : ℝ² → ℝ³) (q : ℝ²) :
     ceKappaI f q =

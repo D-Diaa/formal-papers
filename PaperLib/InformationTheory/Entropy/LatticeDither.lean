@@ -28,52 +28,70 @@ variable {μ ν : Measure ℝ} {a h h' : ℝ}
 /-- A measure `μ` on `ℝ` has *lattice span* `h` if `0 < h` and `μ` concentrates on `a + ℤ h`. -/
 def HasLatticeSpan (μ : Measure ℝ) (h : ℝ) : Prop :=
   0 < h ∧ ∃ a : ℝ, ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)
+
 lemma hasLatticeSpan_def (μ : Measure ℝ) (h : ℝ) : HasLatticeSpan μ h =
     (0 < h ∧ ∃ a : ℝ, ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)) := rfl
+
 @[simp, grind =] theorem hasLatticeSpan_iff : HasLatticeSpan μ h ↔
     0 < h ∧ ∃ a : ℝ, ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h) := Iff.rfl
+
 /-- `μ` has *maximal lattice span* `h` if `h` is greatest in `{h' : ℝ | HasLatticeSpan μ h'}`. -/
 def HasMaximalLatticeSpan (μ : Measure ℝ) (h : ℝ) : Prop := IsGreatest {h' | HasLatticeSpan μ h'} h
+
 lemma hasMaximalLatticeSpan_def (μ : Measure ℝ) (h : ℝ) :
     HasMaximalLatticeSpan μ h = IsGreatest {h' : ℝ | HasLatticeSpan μ h'} h := rfl
+
 @[simp, grind =] theorem hasMaximalLatticeSpan_iff :
     HasMaximalLatticeSpan μ h ↔ HasLatticeSpan μ h ∧ ∀ h' : ℝ, HasLatticeSpan μ h' → h' ≤ h :=
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ hh' ↦ h₂ hh'⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ hh' ↦ h₂ _ hh'⟩⟩
+
 /-- A Borel measure `μ` on `ℝ` is a *real lattice law* if it admits some positive lattice span. -/
 def IsRealLatticeLaw (μ : Measure ℝ) : Prop := ∃ h : ℝ, HasLatticeSpan μ h
+
 lemma isRealLatticeLaw_def (μ : Measure ℝ) : IsRealLatticeLaw μ = ∃ h, HasLatticeSpan μ h := rfl
+
 @[simp, grind =] theorem isRealLatticeLaw_iff : IsRealLatticeLaw μ ↔ ∃ h, HasLatticeSpan μ h :=
   Iff.rfl
+
 /-- Every lattice span is strictly positive. -/
 theorem HasLatticeSpan.pos (hμ : HasLatticeSpan μ h) : 0 < h := hμ.1
+
 /-- Any measure with a lattice span is a real lattice law. -/
 theorem HasLatticeSpan.isRealLatticeLaw (hμ : HasLatticeSpan μ h) : IsRealLatticeLaw μ := ⟨h, hμ⟩
+
 /-- A maximal lattice span is a lattice span. -/
 theorem HasMaximalLatticeSpan.hasLatticeSpan (hm : HasMaximalLatticeSpan μ h) :
     HasLatticeSpan μ h := hm.1
+
 /-- Every maximal lattice span is strictly positive. -/
 theorem HasMaximalLatticeSpan.pos (hm : HasMaximalLatticeSpan μ h) : 0 < h := hm.1.1
+
 /-- A maximal lattice span dominates every lattice span of `μ`. -/
 theorem HasMaximalLatticeSpan.le_of_hasLatticeSpan (hm : HasMaximalLatticeSpan μ h)
     (hh' : HasLatticeSpan μ h') : h' ≤ h := hm.2 hh'
+
 /-- Any measure admitting a maximal lattice span is a real lattice law. -/
 theorem HasMaximalLatticeSpan.isRealLatticeLaw (hm : HasMaximalLatticeSpan μ h) :
     IsRealLatticeLaw μ := ⟨h, hm.1⟩
+
 private lemma isClosed_range_add_intCast_mul (a : ℝ) (hh : h ≠ 0) :
     IsClosed (Set.range fun k : ℤ ↦ a + (k : ℝ) * h) := by
   rw [show (Set.range fun k : ℤ ↦ a + (k : ℝ) * h) = ((Homeomorph.mulRight₀ h hh).trans
     (Homeomorph.addLeft a)) '' Set.range ((↑) : ℤ → ℝ) by ext x; simp [add_comm a]]
   exact (((Homeomorph.mulRight₀ h hh).trans (Homeomorph.addLeft a)).isClosedMap) _
     Real.isClosed_range_intCast
+
 /-- **Topological support characterization** of `HasLatticeSpan`. -/
 theorem hasLatticeSpan_iff_support_subset : HasLatticeSpan μ h ↔
     0 < h ∧ ∃ a : ℝ, μ.support ⊆ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h) :=
   ⟨fun ⟨hh, a, hae⟩ ↦ ⟨hh, a, Measure.support_subset_of_isClosed
       (isClosed_range_add_intCast_mul a hh.ne') hae⟩, fun ⟨hh, a, hsub⟩ ↦ ⟨hh, a,
       ae_iff.2 (measure_mono_null (Set.compl_subset_compl.2 hsub) Measure.support_mem_ae)⟩⟩
+
 private lemma mem_range_of_ae_mem_of_singleton_ne_zero {S : Set ℝ} {x₀ : ℝ}
     (hae : ∀ᵐ x ∂μ, x ∈ S) (hx₀ : μ {x₀} ≠ 0) : x₀ ∈ S := by
   by_contra hnot; exact hx₀ (measure_mono_null (Set.singleton_subset_iff.2 hnot) (ae_iff.1 hae))
+
 /-- **Coset anchor independence**: if `μ` concentrates on `a + ℤ h` and `μ {x₀} ≠ 0`, then
 `a + ℤ h = x₀ + ℤ h`. -/
 theorem range_lattice_eq_of_measure_singleton_ne_zero {x₀ : ℝ}
@@ -82,9 +100,11 @@ theorem range_lattice_eq_of_measure_singleton_ne_zero {x₀ : ℝ}
   obtain ⟨k₀, rfl⟩ := mem_range_of_ae_mem_of_singleton_ne_zero hae hx₀; ext y
   exact ⟨fun ⟨k, hk⟩ ↦ ⟨k - k₀, by rw [← hk]; push_cast; ring⟩,
     fun ⟨k, hk⟩ ↦ ⟨k₀ + k, by rw [← hk]; push_cast; ring⟩⟩
+
 private lemma injective_lattice_map (a : ℝ) (hh : h ≠ 0) :
     Function.Injective (fun k : ℤ ↦ a + (k : ℝ) * h) := fun _ _ heq ↦
   Int.cast_injective (mul_right_cancel₀ hh (add_left_cancel heq))
+
 private lemma measure_eq_sum_dirac_of_ae_mem_range_injective {ι : Type*} [Countable ι]
     {x : ι → ℝ} (hinj : Function.Injective x) (hae : ∀ᵐ z ∂μ, z ∈ Set.range x) :
     μ = Measure.sum (fun i : ι ↦ μ {x i} • Measure.dirac (x i)) := by
@@ -98,15 +118,18 @@ private lemma measure_eq_sum_dirac_of_ae_mem_range_injective {ι : Type*} [Count
       fun z ⟨_, hz₁⟩ ⟨_, hz₂⟩ ↦ hinj.ne hne (hz₁.symm.trans hz₂))
       (fun i ↦ hE.inter (measurableSet_singleton (x i)))]
   exact tsum_congr fun i ↦ by by_cases hxi : x i ∈ E <;> simp [Measure.dirac_apply' _ hE, hxi]
+
 /-- **Pure-point decomposition** of a measure concentrated on `a + ℤ h` (`h ≠ 0`). -/
 theorem measure_eq_sum_dirac_of_ae_mem_range_lattice (hh : h ≠ 0)
     (hae : ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)) :
     μ = Measure.sum (fun k : ℤ ↦ μ {a + (k : ℝ) * h} • Measure.dirac (a + (k : ℝ) * h)) :=
   measure_eq_sum_dirac_of_ae_mem_range_injective (injective_lattice_map a hh) hae
+
 private lemma hasSum_toReal_of_tsum_eq {ι : Type*} {f : ι → ℝ≥0∞} {c : ℝ≥0∞} (hf : ∀ i, f i ≠ ⊤)
     (hc : c ≠ ⊤) (heq : (∑' i, f i) = c) : HasSum (fun i ↦ (f i).toReal) c.toReal :=
   (show (∑' i, (f i).toReal) = c.toReal by rw [← ENNReal.tsum_toReal_eq hf, heq]) ▸
     ENNReal.hasSum_toReal (heq ▸ hc)
+
 /-- For `[IsProbabilityMeasure μ]` on `a + ℤ h` (`h ≠ 0`), atom probabilities sum to `1`. -/
 theorem hasSum_measureReal_lattice_eq_one [IsProbabilityMeasure μ] (hh : h ≠ 0)
     (hae : ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)) :
@@ -117,10 +140,12 @@ theorem hasSum_measureReal_lattice_eq_one [IsProbabilityMeasure μ] (hh : h ≠ 
     Measure.dirac_apply_of_mem (Set.mem_univ _), mul_one] at hu
   simpa only [Measure.real, ENNReal.toReal_one] using
     hasSum_toReal_of_tsum_eq (fun _ ↦ measure_ne_top μ _) ENNReal.one_ne_top hu.symm
+
 /-- For `[IsProbabilityMeasure μ]` on `a + ℤ h` (`h ≠ 0`), `∑' k : ℤ, μ.real {a + k * h} = 1`. -/
 theorem tsum_measureReal_lattice_eq_one [IsProbabilityMeasure μ] (hh : h ≠ 0)
     (hae : ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)) :
     (∑' k : ℤ, μ.real {a + (k : ℝ) * h}) = 1 := (hasSum_measureReal_lattice_eq_one hh hae).tsum_eq
+
 private lemma hasLatticeSpan_of_forall_atom (hlat : IsRealLatticeLaw μ) (hh : 0 < h) (a : ℝ)
     (hatom : ∀ x : ℝ, μ {x} ≠ 0 → x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * h)) :
     HasLatticeSpan μ h := by
@@ -134,6 +159,7 @@ private lemma hasLatticeSpan_of_forall_atom (hlat : IsRealLatticeLaw μ) (hh : 0
   rw [ae_iff]
   refine measure_mono_null (fun x hx ↦ ?_) (measure_union_null (ae_iff.1 hae₀) hdiff_null)
   by_cases hxS : x ∈ S <;> [exact Or.inr ⟨hxS, hx⟩; exact Or.inl hxS]
+
 /-- **Bridge from half-line renewal lattice spans (`TauCeti`)** to `HasLatticeSpan`. -/
 theorem HasLatticeSpan.of_isLatticeSpan {μ₀ : Measure ℝ≥0} {a₀ : ℝ≥0} (h₀ : μ₀.IsLatticeSpan a₀) :
     HasLatticeSpan (μ₀.map (fun x : ℝ≥0 ↦ (x : ℝ))) (a₀ : ℝ) := by
@@ -141,39 +167,49 @@ theorem HasLatticeSpan.of_isLatticeSpan {μ₀ : Measure ℝ≥0} {a₀ : ℝ≥
     (p := (· ∈ Set.range fun k : ℤ ↦ (0 : ℝ) + (k : ℝ) * (a₀ : ℝ))) (by fun_prop)
     (Set.countable_range _).measurableSet).2 ?_⟩
   filter_upwards [h₀.ae_mem_range] with x ⟨n, hn⟩; exact ⟨(n : ℤ), by rw [← hn]; simp⟩
+
 /-- **Bridge from half-line lattice measures (`TauCeti`)** to `IsRealLatticeLaw`. -/
 theorem IsRealLatticeLaw.of_isLattice {μ₀ : Measure ℝ≥0} (h₀ : μ₀.IsLattice) :
     IsRealLatticeLaw (μ₀.map (fun x : ℝ≥0 ↦ (x : ℝ))) :=
   let ⟨a₀, ha₀⟩ := Measure.isLattice_iff.1 h₀; ⟨(a₀ : ℝ), HasLatticeSpan.of_isLatticeSpan ha₀⟩
+
 /-- Maximal lattice spans are unique whenever they exist. -/
 theorem HasMaximalLatticeSpan.unique (h1 : HasMaximalLatticeSpan μ h)
     (h2 : HasMaximalLatticeSpan μ h') : h = h' := IsGreatest.unique h1 h2
+
 private lemma hasLatticeSpan_dirac (c : ℝ) (hh : 0 < h) : HasLatticeSpan (Measure.dirac c) h :=
   ⟨hh, c, by rw [ae_dirac_eq]; exact ⟨0, by simp⟩⟩
+
 /-- Every Dirac measure `δ_c` on `ℝ` is a real lattice law. -/
 theorem isRealLatticeLaw_dirac (c : ℝ) : IsRealLatticeLaw (Measure.dirac c) :=
   ⟨1, hasLatticeSpan_dirac c zero_lt_one⟩
+
 /-- No Dirac measure `δ_c` on `ℝ` admits a maximal lattice span. -/
 theorem not_hasMaximalLatticeSpan_dirac (c h : ℝ) : ¬ HasMaximalLatticeSpan (Measure.dirac c) h :=
   fun hm ↦ by linarith [hm.le_of_hasLatticeSpan (hasLatticeSpan_dirac c (mul_pos two_pos hm.pos)),
     hm.pos]
+
 /-- A measure admitting a maximal lattice span cannot equal any Dirac point mass. -/
 theorem HasMaximalLatticeSpan.ne_dirac (hm : HasMaximalLatticeSpan μ h) (c : ℝ) :
     μ ≠ Measure.dirac c := by rintro rfl; exact not_hasMaximalLatticeSpan_dirac c h hm
+
 /-- Square-integrable probability laws with maximal lattice span have positive variance. -/
 theorem HasMaximalLatticeSpan.variance_pos [IsProbabilityMeasure μ] (hm : HasMaximalLatticeSpan μ h)
     (h2 : MemLp id 2 μ) : 0 < Var[id; μ] := (variance_nonneg id μ).eq_or_lt.elim (fun h0 ↦
   (hm.ne_dirac _ (InformationTheory.eq_dirac_of_variance_id_eq_zero h2 h0.symm)).elim) id
+
 private lemma not_isRealLatticeLaw_of_nullSingletonClass (μ : Measure ℝ) [NullSingletonClass μ]
     [NeZero μ] : ¬ IsRealLatticeLaw μ := fun ⟨h, _, a, hae⟩ ↦
   NeZero.ne μ <| Measure.measure_univ_eq_zero.1 <| by
     rw [← Set.union_compl_self (Set.range fun k : ℤ ↦ a + (k : ℝ) * h)]
     exact measure_union_null ((Set.countable_range _).measure_zero μ) (ae_iff.1 hae)
+
 /-- For `v ≠ 0`, `gaussianReal m v` is not a real lattice law. -/
 theorem not_isRealLatticeLaw_gaussianReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     ¬ IsRealLatticeLaw (gaussianReal m v) :=
   have _ : NullSingletonClass (gaussianReal m v) := nullSingletonClass_gaussianReal hv
   not_isRealLatticeLaw_of_nullSingletonClass (gaussianReal m v)
+
 /-- Symmetric Bernoulli law `(2⁻¹) • δ_0 + (2⁻¹) • δ_1` has maximal lattice span `1`. -/
 theorem hasMaximalLatticeSpan_twoPoint_zero_one :
     HasMaximalLatticeSpan ((2⁻¹ : ℝ≥0∞) • Measure.dirac 0 + (2⁻¹ : ℝ≥0∞) • Measure.dirac 1) 1 := by
@@ -190,6 +226,7 @@ theorem hasMaximalLatticeSpan_twoPoint_zero_one :
   have hk_pos : (0 : ℤ) < k₁ - k₀ := by
     exact_mod_cast pos_of_mul_pos_left (hdiff ▸ zero_lt_one) hh'_pos.le
   nlinarith [(by exact_mod_cast (by omega : (1 : ℤ) ≤ k₁ - k₀) : (1 : ℝ) ≤ ((k₁ - k₀ : ℤ) : ℝ))]
+
 private lemma hasLatticeSpan_map_affine {c : ℝ} (hc : c ≠ 0) (d : ℝ) (hμ : HasLatticeSpan μ h) :
     HasLatticeSpan (μ.map (fun x ↦ c * x + d)) (|c| * h) := by
   obtain ⟨hh, a, hae⟩ := hμ; refine ⟨mul_pos (abs_pos.2 hc) hh, c * a + d, ?_⟩
@@ -198,6 +235,7 @@ private lemma hasLatticeSpan_map_affine {c : ℝ} (hc : c ≠ 0) (d : ℝ) (hμ 
   filter_upwards [hae] with x ⟨k, hk⟩; rcases lt_or_gt_of_ne hc with hc_neg | hc_pos
   · exact ⟨-k, by rw [← hk, abs_of_neg hc_neg]; push_cast; ring⟩
   · exact ⟨k, by rw [← hk, abs_of_pos hc_pos]; ring⟩
+
 /-- **Affine equivariance of `HasLatticeSpan`** for `c ≠ 0` and `d : ℝ`. -/
 theorem hasLatticeSpan_map_affine_iff {c : ℝ} (hc : c ≠ 0) (d : ℝ) :
     HasLatticeSpan (μ.map (fun x ↦ c * x + d)) (|c| * h) ↔ HasLatticeSpan μ h := by
@@ -207,6 +245,7 @@ theorem hasLatticeSpan_map_affine_iff {c : ℝ} (hc : c ≠ 0) (d : ℝ) :
     show ((fun y ↦ c⁻¹ * y + -c⁻¹ * d) ∘ fun x ↦ c * x + d) = id by
       ext x; dsimp; field_simp [hc]; ring,
     Measure.map_id, abs_inv, ← mul_assoc, inv_mul_cancel₀ (abs_ne_zero.2 hc), one_mul] at hinv
+
 /-- **Affine equivariance of `HasMaximalLatticeSpan`** for `c ≠ 0` and `d : ℝ`. -/
 theorem hasMaximalLatticeSpan_map_affine_iff {c : ℝ} (hc : c ≠ 0) (d : ℝ) :
     HasMaximalLatticeSpan (μ.map (fun x ↦ c * x + d)) (|c| * h) ↔ HasMaximalLatticeSpan μ h := by
@@ -218,6 +257,7 @@ theorem hasMaximalLatticeSpan_map_affine_iff {c : ℝ} (hc : c ≠ 0) (d : ℝ) 
   rw [show h'' = |c| * (|c|⁻¹ * h'') by rw [← mul_assoc, mul_inv_cancel₀ hc_pos.ne', one_mul]]
     at hh'' ⊢
   exact mul_le_mul_of_nonneg_left (hmax _ ((hasLatticeSpan_map_affine_iff hc d).1 hh'')) hc_pos.le
+
 /-- **Convolution closure**: if `μ` and `ν` share lattice span `h`, so does `μ ∗ ν`. -/
 theorem HasLatticeSpan.conv [SFinite ν] (hμ : HasLatticeSpan μ h) (hν : HasLatticeSpan ν h) :
     HasLatticeSpan (μ ∗ ν) h := by
@@ -231,15 +271,18 @@ theorem HasLatticeSpan.conv [SFinite ν] (hμ : HasLatticeSpan μ h) (hν : HasL
   refine (lintegral_congr_ae ?_).trans lintegral_zero
   filter_upwards [hb] with y ⟨k₂, hk₂⟩
   simp [show x + y ∈ L from ⟨k₁ + k₂, by rw [← hk₁, ← hk₂]; push_cast; ring⟩]
+
 private lemma exists_atom_of_ae_mem_countable [IsProbabilityMeasure μ] {S : Set ℝ}
     (hS : S.Countable) (hae : ∀ᵐ x ∂μ, x ∈ S) : ∃ x₀ ∈ S, μ {x₀} ≠ 0 := by
   by_contra! hall; have hS0 : μ S = 0 := by
     rw [show S = ⋃ x ∈ S, ({x} : Set ℝ) by ext y; simp, measure_biUnion_null_iff hS]; exact hall
   exact one_ne_zero (measure_univ.symm.trans <| by
     rw [← Set.union_compl_self S]; exact measure_union_null hS0 (ae_iff.1 hae))
+
 private lemma isProb_map {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → α} (hX : AEMeasurable X P) : IsProbabilityMeasure (P.map X) :=
   ⟨by rw [Measure.map_apply_of_aemeasurable hX MeasurableSet.univ]; simp⟩
+
 private lemma measure_sum_range_eq_ne_zero_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ℕ → Ω → ℝ} (hindep : iIndepFun X P) (hident : ∀ i, IdentDistrib (X i) (X 0) P P)
     (m : ℕ) {z : ℕ → ℝ} (hz : ∀ i ∈ Finset.range m, (P.map (X 0)) {z i} ≠ 0) :
@@ -253,6 +296,7 @@ private lemma measure_sum_range_eq_ne_zero_of_iid {Ω : Type*} [MeasurableSpace 
   refine fun h0 ↦ Finset.prod_ne_zero_iff.2 hz (hinter_meas ▸ measure_mono_null (fun ω hω ↦ ?_) h0)
   simp only [Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff] at hω
   exact Finset.sum_congr rfl hω
+
 /-- **Maximal lattice span invariance under i.i.d. partial sums** for `n ≥ 1`. -/
 theorem HasMaximalLatticeSpan.map_sum_range_iid {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} (hindep : iIndepFun X P)
@@ -291,6 +335,7 @@ theorem HasMaximalLatticeSpan.map_sum_range_iid {Ω : Type*} [MeasurableSpace Ω
       fun x hx ↦ ?_)
     obtain ⟨k, hk⟩ := mem_range_of_ae_mem_of_singleton_ne_zero hb_ae (hSn_atom x hx)
     exact ⟨k - k₀, by push_cast; linarith⟩
+
 /-- **Arithmetic `ℤ`-subgroup characterization of unit maximal span**: differences of atom indices
 of a probability law concentrated on `a + ℤ` with maximal span `1` generate `ℤ`. -/
 theorem addSubgroupClosure_atom_diff_eq_top_of_hasMaximalLatticeSpan_one [IsProbabilityMeasure μ]
@@ -328,6 +373,7 @@ theorem addSubgroupClosure_atom_diff_eq_top_of_hasMaximalLatticeSpan_one [IsProb
     obtain ⟨m, hm_eq⟩ := Int.mem_zmultiples_iff.1 hd
     exact ⟨m, by rw [show k = k₀ + m * (g : ℤ) by linarith]; push_cast; ring⟩
   rw [← hi, show g = 1 by omega, Nat.cast_one, Int.zmultiples_one]
+
 /-- **Bézout block-sum adjacent-atom theorem**: for i.i.d. `X` with law `μ` on `a + ℤ` of maximal
 span `1`, some partial sum `∑_{i < m} X_i` (`m ≥ 1`) charges `m * a + K` and `m * a + K + 1`. -/
 theorem exists_iid_sum_adjacent_pos_of_hasMaximalLatticeSpan_one {Ω : Type*} [MeasurableSpace Ω]
@@ -393,6 +439,7 @@ theorem shannonEntropy_map_of_injective [MeasurableSingletonClass β] (μ : Meas
       exact fun hfx ↦ hnot ⟨x, hfx⟩
     exact hy (by simp [Measure.real, Measure.map_apply hf (measurableSet_singleton y), hempty])
   exact (hinj.tsum_eq hsupp).symm.trans (tsum_congr fun x ↦ by rw [hpre x])
+
 /-- **Injective post-processing invariance of random-variable Shannon entropy**. -/
 theorem shannonEntropyRV_comp_of_injective [MeasurableSingletonClass β] {P : Measure Ω}
     {U : Ω → α} (hU : AEMeasurable U P) {f : α → β} (hf : Measurable f)
@@ -400,11 +447,13 @@ theorem shannonEntropyRV_comp_of_injective [MeasurableSingletonClass β] {P : Me
   rw [shannonEntropyRV_def, shannonEntropyRV_def,
     ← AEMeasurable.map_map_of_aemeasurable hf.aemeasurable hU,
     shannonEntropy_map_of_injective (P.map U) hf hinj]
+
 /-- **Affine invariance of discrete Shannon entropy on `ℝ`** for `c ≠ 0`. -/
 theorem shannonEntropy_map_affine (μ : Measure ℝ) {c : ℝ} (hc : c ≠ 0) (d : ℝ) :
     shannonEntropy (μ.map (fun x : ℝ ↦ c * x + d)) = shannonEntropy μ :=
   shannonEntropy_map_of_injective μ (by fun_prop) fun _ _ h ↦
     mul_left_cancel₀ hc (add_right_cancel h)
+
 private lemma sum_ofReal_mul_negMulLog_le {ι : Type*} (F : Finset ι) {p q : ι → ℝ} {s : ℝ}
     (hp_nn : ∀ i ∈ F, 0 ≤ p i) (hq0 : ∀ i ∈ F, 0 ≤ q i) (hq1 : ∀ i ∈ F, q i ≤ 1)
     (hPF_le1 : ∑ i ∈ F, p i ≤ 1) (hSF_le_s : ∑ i ∈ F, p i * q i ≤ s)
@@ -443,6 +492,7 @@ private lemma sum_ofReal_mul_negMulLog_le {ι : Type*} (F : Finset ι) {p q : ι
         ring] at hconc2; simp only [smul_eq_mul] at hconc2
       linarith [mul_nonneg h1PF_pos.le
         (Real.negMulLog_nonneg hqR_nn ((div_le_one h1PF_pos).2 (by linarith)))]
+
 /-- **Finite-event conditioning inequality** for discrete Shannon entropy in `ℝ≥0∞`. -/
 theorem sum_mul_shannonEntropy_cond_le [MeasurableSingletonClass α] [MeasurableSingletonClass β]
     (P : Measure Ω) [IsProbabilityMeasure P] {X : Ω → α} (hX : Measurable X) {W : Ω → β}
@@ -493,6 +543,7 @@ theorem sum_mul_shannonEntropy_cond_le [MeasurableSingletonClass α] [Measurable
     ENNReal.toReal_add (measure_ne_top P _) (measure_ne_top P _)] at htr
   have hunion_le : P.real (U ∪ X ⁻¹' {x}) ≤ 1 := by simp
   simp only [Measure.real] at hunion_le ⊢; linarith
+
 /-- **Real-valued finite-event conditioning inequality** when `shannonEntropy (P.map X) ≠ ⊤`. -/
 theorem sum_mul_toReal_shannonEntropy_cond_le [MeasurableSingletonClass α]
     [MeasurableSingletonClass β] (P : Measure Ω) [IsProbabilityMeasure P] {X : Ω → α}
@@ -505,6 +556,7 @@ theorem sum_mul_toReal_shannonEntropy_cond_le [MeasurableSingletonClass α]
     (lt_of_le_of_lt (Finset.single_le_sum (fun _ _ ↦ bot_le) hw) hsum_lt).ne] at htr
   refine le_trans (le_of_eq (Finset.sum_congr rfl fun w _ ↦ ?_)) htr
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal measureReal_nonneg]
+
 private lemma tsum_ofReal_mul_negMulLog_le {ι : Type*} {p q : ι → ℝ} {s : ℝ}
     (hp_nn : ∀ i, 0 ≤ p i) (hp1 : HasSum p 1) (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∀ i, q i ≤ 1)
     (hs : HasSum (fun i ↦ p i * q i) s) :
@@ -516,6 +568,7 @@ private lemma tsum_ofReal_mul_negMulLog_le {ι : Type*} {p q : ι → ℝ} {s : 
     (sum_le_hasSum F (fun i _ ↦ mul_nonneg (hp_nn i) (hq0 i)) hs)
     (by rw [← Finset.sum_sub_distrib]
         exact sum_le_hasSum F (fun i _ ↦ by nlinarith [hp_nn i, hq1 i]) (hp1.sub hs))
+
 /-- **Countable discrete convolution monotonicity**: if `ν` concentrates on a countable set,
 `shannonEntropy μ ≤ shannonEntropy (μ ∗ ν)`. -/
 theorem shannonEntropy_le_shannonEntropy_conv {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
@@ -564,11 +617,13 @@ theorem shannonEntropy_le_shannonEntropy_conv {μ ν : Measure ℝ} [IsProbabili
     _ ≤ shannonEntropy (μ ∗ ν) := tsum_le_tsum fun z ↦
         tsum_ofReal_mul_negMulLog_le (fun _ ↦ measureReal_nonneg) hp1
           (fun _ ↦ measureReal_nonneg) (fun _ ↦ by simp) (hconv_real z)
+
 /-- Convolution with any real lattice law `ν` cannot decrease discrete Shannon entropy. -/
 theorem shannonEntropy_le_shannonEntropy_conv_of_isRealLatticeLaw {μ ν : Measure ℝ}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hν : IsRealLatticeLaw ν) :
     shannonEntropy μ ≤ shannonEntropy (μ ∗ ν) :=
   let ⟨_, _, _, hae⟩ := hν; shannonEntropy_le_shannonEntropy_conv ⟨_, Set.countable_range _, hae⟩
+
 /-- **Random-variable discrete convolution monotonicity** under independence and countable range. -/
 theorem shannonEntropyRV_le_shannonEntropyRV_add {P : Measure Ω} [IsProbabilityMeasure P]
     {X Y : Ω → ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hindep : IndepFun X Y P)
@@ -580,6 +635,7 @@ theorem shannonEntropyRV_le_shannonEntropyRV_add {P : Measure Ω} [IsProbability
       AEMeasurable.map_map_of_aemeasurable measurable_add.aemeasurable (hX.prodMk hY)]; rfl
   rw [shannonEntropyRV_def, shannonEntropyRV_def, hmap_add]
   exact shannonEntropy_le_shannonEntropy_conv hcnt
+
 /-- **Random-variable discrete convolution monotonicity** when `IsRealLatticeLaw (P.map Y)`. -/
 theorem shannonEntropyRV_le_shannonEntropyRV_add_of_isRealLatticeLaw {P : Measure Ω}
     [IsProbabilityMeasure P] {X Y : Ω → ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y P)
@@ -596,17 +652,22 @@ section UniformCenteredDither
 def uniformCenteredMeasure (δ : ℝ) : Measure ℝ :=
   if 0 < δ then (ENNReal.ofReal δ)⁻¹ • volume.restrict (Set.Ioo (-δ / 2) (δ / 2))
   else Measure.dirac 0
+
 lemma uniformCenteredMeasure_def (δ : ℝ) : uniformCenteredMeasure δ =
     if 0 < δ then (ENNReal.ofReal δ)⁻¹ • volume.restrict (Set.Ioo (-δ / 2) (δ / 2))
     else Measure.dirac 0 := rfl
+
 theorem uniformCenteredMeasure_of_pos {δ : ℝ} (hδ : 0 < δ) :
     uniformCenteredMeasure δ = (ENNReal.ofReal δ)⁻¹ • volume.restrict (Set.Ioo (-δ / 2) (δ / 2)) :=
   by simp only [uniformCenteredMeasure_def, hδ, ↓reduceIte]
+
 @[simp, grind =] theorem uniformCenteredMeasure_of_nonpos {δ : ℝ} (hδ : δ ≤ 0) :
     uniformCenteredMeasure δ = Measure.dirac 0 := by
   simp only [uniformCenteredMeasure_def, not_lt.2 hδ, ↓reduceIte]
+
 @[grind =] theorem uniformCenteredMeasure_zero :
     uniformCenteredMeasure 0 = Measure.dirac 0 := uniformCenteredMeasure_of_nonpos le_rfl
+
 /-- `uniformCenteredMeasure δ` is a probability measure on `ℝ` for every `δ : ℝ`. -/
 instance isProbabilityMeasure_uniformCenteredMeasure (δ : ℝ) :
     IsProbabilityMeasure (uniformCenteredMeasure δ) := by
@@ -616,6 +677,7 @@ instance isProbabilityMeasure_uniformCenteredMeasure (δ : ℝ) :
       show δ / 2 - -δ / 2 = δ by ring,
       ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.2 hδ).ne' ENNReal.ofReal_ne_top]
   · rw [uniformCenteredMeasure_of_nonpos (not_lt.1 hδ)]; infer_instance
+
 /-- `uniformCenteredMeasure δ` is square-integrable (`MemLp id 2`) for every `δ : ℝ`. -/
 theorem memLp_id_two_uniformCenteredMeasure (δ : ℝ) : MemLp id 2 (uniformCenteredMeasure δ) := by
   refine MemLp.of_bound aestronglyMeasurable_id (max (δ / 2) 0) ?_
@@ -626,6 +688,7 @@ theorem memLp_id_two_uniformCenteredMeasure (δ : ℝ) : MemLp id 2 (uniformCent
         exact (abs_le.2 ⟨by linarith [hx.1], by linarith [hx.2]⟩).trans (le_max_left _ _)),
       smul_zero]
   · rw [uniformCenteredMeasure_of_nonpos (not_lt.1 hδ), ae_dirac_eq]; simp
+
 /-- `uniformCenteredMeasure δ` has mean `0` for every `δ : ℝ`. -/
 @[simp] theorem integral_id_uniformCenteredMeasure (δ : ℝ) :
     ∫ x, x ∂uniformCenteredMeasure δ = 0 := by
@@ -637,6 +700,7 @@ theorem memLp_id_two_uniformCenteredMeasure (δ : ℝ) : MemLp id 2 (uniformCent
         (continuous_id.intervalIntegrable (-δ / 2) (δ / 2)),
       show (δ / 2) ^ 2 / 2 - (-δ / 2) ^ 2 / 2 = 0 by ring, smul_zero]
   · rw [uniformCenteredMeasure_of_nonpos (not_lt.1 hδ), integral_dirac]
+
 /-- For `0 < δ`, `uniformCenteredMeasure δ` has variance `δ ^ 2 / 12`. -/
 theorem variance_id_uniformCenteredMeasure {δ : ℝ} (hδ : 0 < δ) :
     Var[id; uniformCenteredMeasure δ] = δ ^ 2 / 12 := by
@@ -649,6 +713,7 @@ theorem variance_id_uniformCenteredMeasure {δ : ℝ} (hδ : 0 < δ) :
       (f' := fun x : ℝ ↦ x ^ 2)
       (fun x _ ↦ by convert (hasDerivAt_pow 3 x).div_const 3 using 1; ring)
       ((continuous_pow 2).intervalIntegrable (-δ / 2) (δ / 2))]; field_simp [hδ.ne']; ring
+
 /-- Linear scaling: `(uniformCenteredMeasure δ).map (c * ·) = uniformCenteredMeasure (|c| * δ)`. -/
 theorem uniformCenteredMeasure_map_const_mul (c δ : ℝ) :
     (uniformCenteredMeasure δ).map (fun x : ℝ ↦ c * x) = uniformCenteredMeasure (|c| * δ) := by
@@ -688,6 +753,7 @@ theorem pairwiseDisjoint_latticeDitherIoo (a : ℝ) (hδ : 0 < δ) : Set.Pairwis
     nlinarith [hy₁.2, hy₂.1, mul_le_mul_of_nonneg_right hle hδ.le]
   · have hle : (k₂ : ℝ) + 1 ≤ (k₁ : ℝ) := by exact_mod_cast Int.add_one_le_iff.2 hgt
     nlinarith [hy₂.2, hy₁.1, mul_le_mul_of_nonneg_right hle hδ.le]
+
 private lemma cellIndicatorSum_spec (a : ℝ) (hδ : 0 < δ) {c : ℤ → ℝ} (hc : ∀ k, 0 ≤ c k) :
     let I : ℤ → Set ℝ := fun k ↦ Set.Ioo (a + (k : ℝ) * δ - δ / 2) (a + (k : ℝ) * δ + δ / 2)
     let F : ℝ → ℝ := fun y ↦ ∑' k : ℤ, (I k).indicator (fun _ ↦ c k) y
@@ -717,6 +783,7 @@ private lemma cellIndicatorSum_spec (a : ℝ) (hδ : 0 < δ) {c : ℤ → ℝ} (
   refine ⟨hsingle, hzero, hnn, hofReal, ?_, hm_enn⟩
   rw [show F = fun y ↦ (ENNReal.ofReal (F y)).toReal from
     funext fun y ↦ (ENNReal.toReal_ofReal (hnn y)).symm]; exact hm_enn.ennreal_toReal
+
 /-- **Lebesgue density representation of `μ ∗ uniformCenteredMeasure δ`** for `μ` on `a + ℤ δ`. -/
 theorem conv_uniformCenteredMeasure_eq_withDensity [IsFiniteMeasure μ] (hδ : 0 < δ)
     (hae : ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * δ)) :
@@ -757,6 +824,7 @@ theorem conv_uniformCenteredMeasure_eq_withDensity [IsFiniteMeasure μ] (hδ : 0
       (fun _ ↦ ((measurable_const.indicator measurableSet_Ioo).mul hφ).aemeasurable)]
   exact lintegral_congr fun y ↦ by
     dsimp only [Pi.mul_apply, I, x] at hofReal ⊢; rw [hofReal y, ENNReal.tsum_mul_right]
+
 /-- Radon–Nikodym derivative of `μ ∗ uniformCenteredMeasure δ` with respect to Lebesgue measure. -/
 theorem rnDeriv_conv_uniformCenteredMeasure_ae_eq [IsFiniteMeasure μ] (hδ : 0 < δ)
     (hae : ∀ᵐ x ∂μ, x ∈ Set.range (fun k : ℤ ↦ a + (k : ℝ) * δ)) :
@@ -767,6 +835,7 @@ theorem rnDeriv_conv_uniformCenteredMeasure_ae_eq [IsFiniteMeasure μ] (hδ : 0 
     (c := fun k ↦ μ.real {a + (k : ℝ) * δ} / δ) (fun _ ↦ div_nonneg measureReal_nonneg hδ.le)
   filter_upwards [conv_uniformCenteredMeasure_eq_withDensity hδ hae ▸
     Measure.rnDeriv_withDensity volume hm_enn] with y hy; rw [hy, ENNReal.toReal_ofReal (hf_nn y)]
+
 /-- **Unconditional extended-real uniform-dithering entropy bridge**: for any probability measure
 `μ` with `HasLatticeSpan μ δ`, `diffEntropy (μ ∗ uniformCenteredMeasure δ) = H(μ) + log δ`. -/
 theorem diffEntropy_conv_uniformCenteredMeasure_eq_ereal [IsProbabilityMeasure μ]
@@ -826,6 +895,7 @@ theorem diffEntropy_conv_uniformCenteredMeasure_eq_ereal [IsProbabilityMeasure �
     hpot_W₁, integral_const_mul, hf_int_one, mul_one,
     EReal.neg_add (Or.inr (EReal.coe_ne_top _)) (Or.inr (EReal.coe_ne_bot _)),
     neg_neg, EReal.coe_neg, sub_eq_add_neg, neg_neg]
+
 private lemma memLp_and_moments_conv_uniformCenteredMeasure [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) (hδ : 0 < δ) : MemLp id 2 (μ ∗ uniformCenteredMeasure δ) ∧
       (∫ z, z ∂(μ ∗ uniformCenteredMeasure δ)) = ∫ x, x ∂μ ∧
@@ -844,6 +914,7 @@ private lemma memLp_and_moments_conv_uniformCenteredMeasure [IsProbabilityMeasur
   · rw [Measure.conv, variance_map measurable_id.aemeasurable measurable_add.aemeasurable,
       Function.id_comp, show (fun p : ℝ × ℝ ↦ p.1 + p.2) = fun p ↦ id p.1 + id p.2 from rfl,
       variance_add_prod h2 hν2, variance_id_uniformCenteredMeasure hδ]
+
 /-- Square-integrable lattice probability laws on `ℝ` have finite discrete Shannon entropy. -/
 theorem shannonEntropy_ne_top_of_hasLatticeSpan_of_memLp_two [IsProbabilityMeasure μ]
     (hμ : HasLatticeSpan μ δ) (h2 : MemLp id 2 μ) : shannonEntropy μ ≠ ⊤ := fun htop ↦ by
@@ -851,6 +922,7 @@ theorem shannonEntropy_ne_top_of_hasLatticeSpan_of_memLp_two [IsProbabilityMeasu
     (memLp_and_moments_conv_uniformCenteredMeasure h2 hμ.pos).1
   rw [diffEntropy_conv_uniformCenteredMeasure_eq_ereal hμ, htop, EReal.coe_ennreal_top,
     EReal.top_add_coe] at hne; exact hne rfl
+
 /-- **Uniform-dithering differential-entropy bridge** under finite second moment. -/
 theorem diffEntropy_conv_uniformCenteredMeasure [IsProbabilityMeasure μ] (hμ : HasLatticeSpan μ δ)
     (h2 : MemLp id 2 μ) : diffEntropy (μ ∗ uniformCenteredMeasure δ) =
@@ -858,11 +930,13 @@ theorem diffEntropy_conv_uniformCenteredMeasure [IsProbabilityMeasure μ] (hμ :
   rw [diffEntropy_conv_uniformCenteredMeasure_eq_ereal hμ,
     ← EReal.coe_ennreal_toReal (shannonEntropy_ne_top_of_hasLatticeSpan_of_memLp_two hμ h2),
     ← EReal.coe_add]
+
 /-- Real-valued form of the uniform-dithering differential-entropy bridge. -/
 theorem toReal_diffEntropy_conv_uniformCenteredMeasure [IsProbabilityMeasure μ]
     (hμ : HasLatticeSpan μ δ) (h2 : MemLp id 2 μ) :
     (diffEntropy (μ ∗ uniformCenteredMeasure δ)).toReal = (shannonEntropy μ).toReal + Real.log δ :=
   by rw [diffEntropy_conv_uniformCenteredMeasure hμ h2, EReal.toReal_coe]
+
 private lemma klDiv_conv_uniformCenteredMeasure_aux [IsProbabilityMeasure μ]
     (hμ : HasLatticeSpan μ δ) (h2 : MemLp id 2 μ) :
     klDiv (μ ∗ uniformCenteredMeasure δ)
@@ -881,11 +955,13 @@ private lemma klDiv_conv_uniformCenteredMeasure_aux [IsProbabilityMeasure μ]
     rw [htop, EReal.coe_ennreal_top, EReal.sub_top] at hpyth; exact EReal.coe_ne_bot _ hpyth
   rw [← EReal.coe_ennreal_toReal hne, ← EReal.coe_sub, EReal.coe_eq_coe_iff] at hpyth
   exact ⟨hne, hpyth⟩
+
 /-- Finiteness of `klDiv (μ ∗ uniformCenteredMeasure δ)` relative to its moment-matched Gaussian. -/
 theorem klDiv_conv_uniformCenteredMeasure_gaussianReal_ne_top [IsProbabilityMeasure μ]
     (hμ : HasLatticeSpan μ δ) (h2 : MemLp id 2 μ) : klDiv (μ ∗ uniformCenteredMeasure δ)
       (gaussianReal (∫ x, x ∂μ) (Var[id; μ] + δ ^ 2 / 12).toNNReal) ≠ ⊤ :=
   (klDiv_conv_uniformCenteredMeasure_aux hμ h2).1
+
 /-- **Exact Gaussian relative-entropy defect identity for uniform-dithered lattice laws**. -/
 theorem toReal_shannonEntropy_add_log_eq_gaussian_sub_klDiv [IsProbabilityMeasure μ]
     (hμ : HasLatticeSpan μ δ) (h2 : MemLp id 2 μ) : (shannonEntropy μ).toReal + Real.log δ =
@@ -893,6 +969,7 @@ theorem toReal_shannonEntropy_add_log_eq_gaussian_sub_klDiv [IsProbabilityMeasur
         (klDiv (μ ∗ uniformCenteredMeasure δ)
           (gaussianReal (∫ x, x ∂μ) (Var[id; μ] + δ ^ 2 / 12).toNNReal)).toReal :=
   (klDiv_conv_uniformCenteredMeasure_aux hμ h2).2
+
 /-- **Massey–Bobkov–Rioul lattice entropy bound**: for square-integrable `μ` with span `δ`,
 `(shannonEntropy μ).toReal + log δ ≤ 2⁻¹ * log (2 * π * e * (Var[id; μ] + δ ^ 2 / 12))`. -/
 theorem toReal_shannonEntropy_add_log_le [IsProbabilityMeasure μ] (hμ : HasLatticeSpan μ δ)
@@ -901,6 +978,7 @@ theorem toReal_shannonEntropy_add_log_le [IsProbabilityMeasure μ] (hμ : HasLat
   rw [toReal_shannonEntropy_add_log_eq_gaussian_sub_klDiv hμ h2]
   linarith [ENNReal.toReal_nonneg (a := klDiv (μ ∗ uniformCenteredMeasure δ)
     (gaussianReal (∫ x, x ∂μ) (Var[id; μ] + δ ^ 2 / 12).toNNReal))]
+
 /-- **Strict Massey–Bobkov–Rioul lattice entropy bound** for square-integrable `μ` with span `δ`. -/
 theorem toReal_shannonEntropy_add_log_lt [IsProbabilityMeasure μ] (hμ : HasLatticeSpan μ δ)
     (h2 : MemLp id 2 μ) : (shannonEntropy μ).toReal + Real.log δ <

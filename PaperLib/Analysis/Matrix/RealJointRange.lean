@@ -344,9 +344,12 @@ private lemma zeroQuadSet_neg_mu {n : ℕ} (μ : Fin n → ℝ) : zeroQuadSet (-
   ext x; simp [zeroQuadSet, neg_mul]
 
 private def sgnUnit (r : ℝ) : ℝ := if 0 ≤ r then 1 else -1
+
 private lemma sgnUnit_sq (r : ℝ) : sgnUnit r ^ 2 = 1 := by dsimp [sgnUnit]; split_ifs <;> norm_num
+
 private lemma mul_sgnUnit_nonneg (r : ℝ) : 0 ≤ r * sgnUnit r := by
   dsimp [sgnUnit]; split_ifs <;> nlinarith
+
 private lemma sgnUnit_mul_abs (r : ℝ) : sgnUnit r * |r| = r := by
   dsimp [sgnUnit]; split_ifs with h <;> [rw [one_mul, abs_of_nonneg h];
     rw [neg_one_mul, abs_of_neg (not_le.mp h), neg_neg]]

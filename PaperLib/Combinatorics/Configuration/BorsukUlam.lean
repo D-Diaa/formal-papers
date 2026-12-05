@@ -45,7 +45,9 @@ open Finset Filter Topology
 section KuhnTriangulation
 
 private abbrev GridPt (d : ℕ) := Fin d → ℤ
+
 private def absSum {d : ℕ} (v : GridPt d) : ℤ := ∑ i : Fin d, |v i|
+
 private def sg (x : ℤ) : ℤ := if 0 ≤ x then 1 else -1
 
 private lemma eq_of_abs_eq_of_mul_nonneg {a b : ℤ} (h : |a| = |b|) (hm : 0 ≤ a * b) : a = b := by
@@ -109,7 +111,9 @@ private def OnCubeBoundary {d : ℕ} (m : ℕ) (v : GridPt d) : Prop :=
   (∀ i, |v i| ≤ (m : ℤ)) ∧ ∃ j : Fin d, |v j| = (m : ℤ)
 
 private def InUpper {n : ℕ} (S : Finset (GridPt (n + 1))) : Prop := ∀ v ∈ S, 0 ≤ v (Fin.last n)
+
 private def InLower {n : ℕ} (S : Finset (GridPt (n + 1))) : Prop := ∀ v ∈ S, v (Fin.last n) ≤ 0
+
 private def OnEquator {n : ℕ} (S : Finset (GridPt (n + 1))) : Prop := ∀ v ∈ S, v (Fin.last n) = 0
 
 private def cubeVerts (d m : ℕ) : Finset (GridPt d) :=

@@ -88,13 +88,18 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 
 theorem one_lt_residueCard_real : (1 : ℝ) < (Nat.card 𝓀[F] : ℝ) := by
   have h1 : 1 < Nat.card 𝓀[F] := Finite.one_lt_card; exact_mod_cast h1
+
 @[simp, grind =] theorem mem_valBall_iff {n : ℤ} {x : F} :
     x ∈ valBall F n ↔ x = 0 ∨ WithZero.exp n ≤ normalizedValuationWithZero F x := by rfl
+
 @[simp, grind =] theorem mem_valSphere_iff {n : ℤ} {x : F} :
     x ∈ valSphere F n ↔ normalizedValuationWithZero F x = WithZero.exp n := by rfl
+
 theorem zero_mem_valBall (n : ℤ) : (0 : F) ∈ valBall F n := Or.inl rfl
+
 theorem zero_notMem_valSphere (n : ℤ) : (0 : F) ∉ valSphere F n := by
   simp only [mem_valSphere_iff, map_zero]; exact WithZero.exp_ne_zero.symm
+
 theorem mem_valBall_iff_le_toAdd {n : ℤ} {x : F} (hx : x ≠ 0) :
     x ∈ valBall F n ↔ n ≤ (normalizedValuation F (Units.mk0 x hx)).toAdd := by
   simp only [mem_valBall_iff, hx, false_or]
@@ -102,6 +107,7 @@ theorem mem_valBall_iff_le_toAdd {n : ℤ} {x : F} (hx : x ≠ 0) :
       (normalizedValuation F (Units.mk0 x hx) : WithZero (Multiplicative ℤ)) := by
     simpa using normalizedValuationWithZero_coe (Units.mk0 x hx)
   rw [h1]; exact WithZero.coe_le_coe
+
 theorem mem_valSphere_iff_toAdd_eq {n : ℤ} {x : F} (hx : x ≠ 0) :
     x ∈ valSphere F n ↔ (normalizedValuation F (Units.mk0 x hx)).toAdd = n := by
   simp only [mem_valSphere_iff]
@@ -113,21 +119,25 @@ theorem mem_valSphere_iff_toAdd_eq {n : ℤ} {x : F} (hx : x ≠ 0) :
       WithZero.coe (Multiplicative.ofAdd n) ↔ _
   rw [WithZero.coe_inj]
   exact ⟨fun h ↦ congrArg Multiplicative.toAdd h, fun h ↦ Multiplicative.toAdd.injective h⟩
+
 @[simp] theorem valBall_zero : valBall F 0 = (𝒪[F] : Set F) := by
   ext x; by_cases hx : x = 0
   · subst hx; simp [(𝒪[F]).zero_mem]
   · rw [mem_valBall_iff_le_toAdd hx]
     simpa using (mem_integer_iff_toAdd_normalizedValuation_nonneg (Units.mk0 x hx)).symm
+
 theorem valBall_subset_of_le {m n : ℤ} (hmn : m ≤ n) : valBall F n ⊆ valBall F m := by
   rintro x (rfl | hle)
   · exact Or.inl rfl
   · exact Or.inr (le_trans (WithZero.coe_le_coe.mpr (Multiplicative.ofAdd_le.mpr hmn)) hle)
+
 theorem valSphere_eq_sdiff (n : ℤ) : valSphere F n = valBall F n \ valBall F (n + 1) := by
   ext x; by_cases hx : x = 0
   · subst hx
     simp only [zero_notMem_valSphere, Set.mem_sdiff, zero_mem_valBall, not_true_eq_false, and_false]
   · rw [Set.mem_sdiff, mem_valSphere_iff_toAdd_eq hx, mem_valBall_iff_le_toAdd hx,
       mem_valBall_iff_le_toAdd hx]; omega
+
 theorem mem_valSphere_iff_normalizedAbsoluteValue_eq {n : ℤ} {x : F} :
     x ∈ valSphere F n ↔ normalizedAbsoluteValue F x = (Nat.card 𝓀[F] : ℚ≥0) ^ (-n) := by
   by_cases hx : x = 0
@@ -138,6 +148,7 @@ theorem mem_valSphere_iff_normalizedAbsoluteValue_eq {n : ℤ} {x : F} :
       have h1 : 1 < Nat.card 𝓀[F] := Finite.one_lt_card; exact_mod_cast h1
     exact ⟨fun h ↦ by rw [h], fun h ↦ by
       have := StrictMono.injective (zpow_right_strictMono₀ hq_gt) h; omega⟩
+
 theorem valBall_eq_smul_integer {ϖ : Fˣ} (hϖ : IsUniformizer F ϖ) (n : ℤ) :
     valBall F n = ((ϖ : F) ^ n) • (𝒪[F] : Set F) := by
   have hϖ_val := (isUniformizer_def (K := F) ϖ).mp hϖ
@@ -162,22 +173,28 @@ theorem valBall_eq_smul_integer {ϖ : Fˣ} (hϖ : IsUniformizer F ϖ) (n : ℤ) 
       have hprod : Units.mk0 ((ϖ : F) ^ n * y) hx = ϖ ^ n * Units.mk0 y hy_ne := by ext; simp
       rw [hprod, map_mul, normalizedValuation_zpow_of_eq_ofAdd_one hϖ_val n, toAdd_mul, toAdd_ofAdd]
       omega
+
 theorem isOpen_valBall (n : ℤ) : IsOpen (valBall F n) := by
   obtain ⟨ϖ, hϖ⟩ := exists_isUniformizer (K := F); rw [valBall_eq_smul_integer hϖ n]
   exact isOpenMap_smul₀ (zpow_ne_zero n ϖ.ne_zero) _ Valuation.isOpen_integer
+
 theorem isCompact_valBall (n : ℤ) : IsCompact (valBall F n) := by
   obtain ⟨ϖ, hϖ⟩ := exists_isUniformizer (K := F); rw [valBall_eq_smul_integer hϖ n]
   exact (isCompact_integer F).smul _
+
 theorem add_mem_valBall {n : ℤ} {x y : F} (hx : x ∈ valBall F n) (hy : y ∈ valBall F n) :
     x + y ∈ valBall F n := by
   obtain ⟨ϖ, hϖ⟩ := exists_isUniformizer (K := F); rw [valBall_eq_smul_integer hϖ n] at hx hy ⊢
   rcases hx with ⟨a, ha, rfl⟩; rcases hy with ⟨b, hb, rfl⟩
   exact ⟨a + b, (𝒪[F]).add_mem ha hb, by simp [smul_eq_mul, mul_add]⟩
+
 theorem neg_mem_valBall {n : ℤ} {x : F} (hx : x ∈ valBall F n) : -x ∈ valBall F n := by
   obtain ⟨ϖ, hϖ⟩ := exists_isUniformizer (K := F); rw [valBall_eq_smul_integer hϖ n] at hx ⊢
   rcases hx with ⟨a, ha, rfl⟩; exact ⟨-a, (𝒪[F]).neg_mem ha, by simp [smul_eq_mul]⟩
+
 theorem sub_mem_valBall {n : ℤ} {x y : F} (hx : x ∈ valBall F n) (hy : y ∈ valBall F n) :
     x - y ∈ valBall F n := by rw [sub_eq_add_neg]; exact add_mem_valBall hx (neg_mem_valBall hy)
+
 theorem mul_mem_valBall {m n : ℤ} {x y : F} (hx : x ∈ valBall F m) (hy : y ∈ valBall F n) :
     x * y ∈ valBall F (m + n) := by
   by_cases hxy : x * y = 0
@@ -187,15 +204,18 @@ theorem mul_mem_valBall {m n : ℤ} {x y : F} (hx : x ∈ valBall F m) (hy : y �
     rw [mem_valBall_iff_le_toAdd hxy]
     have hprod : Units.mk0 (x * y) hxy = Units.mk0 x hx0 * Units.mk0 y hy0 := by ext; rfl
     rw [hprod, map_mul, toAdd_mul]; omega
+
 theorem valBall_natCast_eq_image_maximalIdeal_pow (n : ℕ) :
     valBall F (n : ℤ) = ((↑) : 𝒪[F] → F) '' ((𝓂[F] ^ n : Ideal 𝒪[F]) : Set 𝒪[F]) := by
   obtain ⟨ϖ, hϖ⟩ := exists_isUniformizer (K := F)
   obtain ⟨π, hπ_irr, hπ_eq⟩ := (isUniformizer_iff_exists_irreducible (K := F) ϖ).mp hϖ
   rw [valBall_eq_smul_integer hϖ (n : ℤ), zpow_natCast, ← hπ_eq,
     Irreducible.image_maximalIdeal_pow_eq_smul hπ_irr n]
+
 instance instIsAddHaarMeasureLocalFieldAddHaar [MeasurableSpace F] [BorelSpace F] :
     (localFieldAddHaar F).IsAddHaarMeasure :=
   MeasureTheory.Measure.isAddHaarMeasure_addHaarMeasure (integerPositiveCompacts F)
+
 @[simp] theorem localFieldAddHaar_integer [MeasurableSpace F] [BorelSpace F] :
     localFieldAddHaar F (𝒪[F] : Set F) = 1 := MeasureTheory.Measure.addHaarMeasure_self
 
@@ -291,10 +311,13 @@ def scaleAddChar {F : Type u} [Field F] (a : F) (ψ : AddChar F ℂ) : AddChar F
 
 @[simp, grind =] theorem scaleAddChar_apply {F : Type u} [Field F] (a : F) (ψ : AddChar F ℂ)
     (x : F) : scaleAddChar a ψ x = ψ (a * x) := by rfl
+
 @[simp] theorem scaleAddChar_one {F : Type u} [Field F] (ψ : AddChar F ℂ) :
     scaleAddChar (1 : F) ψ = ψ := by ext x; simp
+
 theorem scaleAddChar_mul {F : Type u} [Field F] (a b : F) (ψ : AddChar F ℂ) :
     scaleAddChar a (scaleAddChar b ψ) = scaleAddChar (b * a) ψ := by ext x; simp [mul_assoc]
+
 @[simp] theorem scaleAddChar_neg_one_eq_inv {F : Type u} [Field F] (ψ : AddChar F ℂ) :
     scaleAddChar (-1 : F) ψ = ψ⁻¹ := by
   ext x; simp only [scaleAddChar_apply, neg_one_mul, AddChar.inv_apply, ψ.map_neg_eq_inv]
@@ -368,10 +391,12 @@ theorem IsSmoothAddChar.exists_cond {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar 
 /-- The conductor $c(\psi) \in \mathbb{Z}$ of a smooth additive character $\psi$. -/
 noncomputable def addCharCond (ψ : AddChar F ℂ) : ℤ := by
   classical exact if h : IsSmoothAddChar ψ then Classical.choose h.exists_cond else 0
+
 theorem addCharCond_spec {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ) :
     (∀ x ∈ valBall F (addCharCond ψ), ψ x = 1) ∧
       ∃ x₀ ∈ valBall F (addCharCond ψ - 1), ψ x₀ ≠ 1 := by
   classical simp only [addCharCond, dite_eq_left hψ]; exact Classical.choose_spec hψ.exists_cond
+
 theorem addCharCond_eq_of_spec {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ) {c : ℤ}
     (htriv : ∀ x ∈ valBall F c, ψ x = 1) (hnontriv : ∃ x₀ ∈ valBall F (c - 1), ψ x₀ ≠ 1) :
     addCharCond ψ = c := by
@@ -380,11 +405,13 @@ theorem addCharCond_eq_of_spec {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ) {
   by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact hx₀_ne (h1 x₀ (valBall_subset_of_le (by omega) hx₀_mem))
   · exact hx₁_ne (htriv x₁ (valBall_subset_of_le (by omega) hx₁_mem))
+
 theorem isSmoothAddChar_scaleAddChar {a : F} (ha : a ≠ 0) {ψ : AddChar F ℂ}
     (hψ : IsSmoothAddChar ψ) : IsSmoothAddChar (scaleAddChar a ψ) := by
   rcases hψ with ⟨hcont, hnorm, x, hx⟩
   exact ⟨hcont.comp (continuous_const_mul a), fun y ↦ hnorm (a * y), a⁻¹ * x,
     by simpa [mul_inv_cancel_left₀ ha] using hx⟩
+
 theorem isSmoothAddChar_inv {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ) : IsSmoothAddChar ψ⁻¹ := by
   rw [← scaleAddChar_neg_one_eq_inv]
   exact isSmoothAddChar_scaleAddChar (neg_ne_zero.mpr one_ne_zero) hψ
@@ -405,12 +432,14 @@ theorem addCharCond_scaleAddChar (a : Fˣ) {ψ : AddChar F ℂ} (hψ : IsSmoothA
     have h := mul_mem_valBall hainv hx₀_mem
     rwa [show -(normalizedValuation F a).toAdd + (addCharCond ψ - 1) =
         addCharCond ψ - (normalizedValuation F a).toAdd - 1 by ring] at h
+
 @[simp] theorem addCharCond_inv {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ) :
     addCharCond ψ⁻¹ = addCharCond ψ := by
   rw [← scaleAddChar_neg_one_eq_inv]
   have hv : (normalizedValuation F (-1 : Fˣ)).toAdd = 0 := by
     rw [normalizedValuation_neg, map_one, toAdd_one]
   simpa [hv] using addCharCond_scaleAddChar (-1 : Fˣ) hψ
+
 theorem mem_valBall_addCharCond_of_forall_integer {ψ : AddChar F ℂ} (hψ : IsSmoothAddChar ψ)
     {a : F} (h : ∀ x ∈ (𝒪[F] : Set F), ψ (a * x) = 1) : a ∈ valBall F (addCharCond ψ) := by
   by_cases ha : a = 0
@@ -435,44 +464,57 @@ variable {F : Type u} [Field F] [ValuativeRel F] [TopologicalSpace F]
 
 private lemma norm_one_conj_eq_inv {z : ℂ} (hz : ‖z‖ = 1) : starRingEnd ℂ z = z⁻¹ :=
   eq_inv_of_mul_eq_one_right (by rw [Complex.mul_conj, ← Complex.sq_norm, hz, one_pow]; simp)
+
 private lemma circle_coe_ne_zero (z : Circle) : (z : ℂ) ≠ 0 := fun h0 ↦ by
   have := Circle.norm_coe z; rw [h0, norm_zero] at this; norm_num at this
 
 /-- A character $\chi \in \widehat{F^\times}$ is unramified if it is trivial on $U_F^{(0)}$. -/
 def IsUnramifiedChar (χ : PontryaginDual Fˣ) : Prop := ∀ u ∈ unitFiltration F 0, χ u = 1
+
 @[simp, grind =] theorem isUnramifiedChar_iff {χ : PontryaginDual Fˣ} :
     IsUnramifiedChar χ ↔ ∀ u ∈ unitFiltration F 0, χ u = 1 := by rfl
+
 theorem isUnramifiedChar_one : IsUnramifiedChar (1 : PontryaginDual Fˣ) := fun _ _ ↦ rfl
+
 theorem isUnramifiedChar_inv_iff {χ : PontryaginDual Fˣ} :
     IsUnramifiedChar χ⁻¹ ↔ IsUnramifiedChar χ := by
   simp only [isUnramifiedChar_iff]
   exact ⟨fun h u hu ↦ inv_eq_one.mp (h u hu), fun h u hu ↦ by
     change (χ u)⁻¹ = 1; rw [h u hu, inv_one]⟩
+
 theorem isUnramifiedChar_mul {χ₁ χ₂ : PontryaginDual Fˣ}
     (h₁ : IsUnramifiedChar χ₁) (h₂ : IsUnramifiedChar χ₂) : IsUnramifiedChar (χ₁ * χ₂) :=
   fun u hu ↦ by change χ₁ u * χ₂ u = 1; rw [h₁ u hu, h₂ u hu, mul_one]
+
 theorem isUnramifiedChar_pow {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ) (n : ℕ) :
     IsUnramifiedChar (χ ^ n) := by
   induction n with
   | zero => exact isUnramifiedChar_one
   | succ k ih => rw [pow_succ]; exact isUnramifiedChar_mul ih hχ
+
 theorem IsUnramifiedChar.apply_neg_one {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ) :
     χ (-1) = 1 := hχ (-1) (by rw [mem_unitFiltration_zero]; simp)
 
 /-- The Frobenius eigenvalue $\chi(\varpi_F) \in \mathbb{C}$ evaluated at a fixed uniformizer. -/
 noncomputable def frobEigenval (χ : PontryaginDual Fˣ) : ℂ :=
   (χ (Classical.choose (exists_isUniformizer (K := F))) : ℂ)
+
 @[simp] theorem norm_frobEigenval (χ : PontryaginDual Fˣ) : ‖frobEigenval χ‖ = 1 :=
   Circle.norm_coe _
+
 theorem frobEigenval_ne_zero (χ : PontryaginDual Fˣ) : frobEigenval χ ≠ 0 := circle_coe_ne_zero _
+
 @[simp] theorem frobEigenval_one : frobEigenval (1 : PontryaginDual Fˣ) = 1 := by rfl
+
 @[simp] theorem frobEigenval_inv (χ : PontryaginDual Fˣ) :
     frobEigenval χ⁻¹ = (frobEigenval χ)⁻¹ := by
   unfold frobEigenval
   change (((χ (Classical.choose (exists_isUniformizer (K := F))))⁻¹ : Circle) : ℂ) = _
   rw [Circle.coe_inv_eq_conj]; exact norm_one_conj_eq_inv (Circle.norm_coe _)
+
 @[simp] theorem frobEigenval_mul (χ₁ χ₂ : PontryaginDual Fˣ) :
     frobEigenval (χ₁ * χ₂) = frobEigenval χ₁ * frobEigenval χ₂ := by rfl
+
 theorem frobEigenval_eq_apply_uniformizer {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ)
     {ϖ : Fˣ} (hϖ : IsUniformizer F ϖ) : frobEigenval χ = (χ ϖ : ℂ) := by
   set ϖ₀ := Classical.choose (exists_isUniformizer (K := F))
@@ -480,6 +522,7 @@ theorem frobEigenval_eq_apply_uniformizer {χ : PontryaginDual Fˣ} (hχ : IsUnr
     ((isUniformizer_def (K := F) ϖ₀).mp (Classical.choose_spec (exists_isUniformizer (K := F))))
     ((isUniformizer_def (K := F) ϖ).mp hϖ))
   rw [map_mul, map_inv, mul_inv_eq_one] at h1; exact congrArg (fun z : Circle ↦ (z : ℂ)) h1
+
 theorem apply_eq_frobEigenval_zpow {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ) (x : Fˣ) :
     (χ x : ℂ) = frobEigenval χ ^ (normalizedValuation F x).toAdd := by
   set ϖ₀ := Classical.choose (exists_isUniformizer (K := F))
@@ -506,13 +549,16 @@ theorem exists_unitFiltration_le_ker (χ : PontryaginDual Fˣ) :
 /-- The conductor exponent $f(\chi) \in \mathbb{N}$ of $\chi \in \widehat{F^\times}$. -/
 noncomputable def charConductor (χ : PontryaginDual Fˣ) : ℕ := by
   classical exact Nat.find (exists_unitFiltration_le_ker χ)
+
 theorem charConductor_spec (χ : PontryaginDual Fˣ) :
     ∀ u ∈ unitFiltration F (charConductor χ), χ u = 1 := by
   classical exact Nat.find_spec (exists_unitFiltration_le_ker χ)
+
 theorem charConductor_eq_zero_iff (χ : PontryaginDual Fˣ) :
     charConductor χ = 0 ↔ IsUnramifiedChar χ := by
   classical exact ⟨fun h u hu ↦ charConductor_spec χ u (h ▸ hu),
     fun h ↦ Nat.eq_zero_of_le_zero (Nat.find_min' (exists_unitFiltration_le_ker χ) h)⟩
+
 theorem exists_unitFiltration_pred_ne_one {χ : PontryaginDual Fˣ} (hf : 1 ≤ charConductor χ) :
     ∃ u ∈ unitFiltration F (charConductor χ - 1), χ u ≠ 1 := by
   classical
@@ -520,6 +566,7 @@ theorem exists_unitFiltration_pred_ne_one {χ : PontryaginDual Fˣ} (hf : 1 ≤ 
   have hmin : ¬ ∀ u ∈ unitFiltration F (Nat.find (exists_unitFiltration_le_ker χ) - 1), χ u = 1 :=
     Nat.find_min (exists_unitFiltration_le_ker χ) (by omega)
   push Not at hmin; exact hmin
+
 theorem charConductor_eq_of_spec {χ : PontryaginDual Fˣ} {n : ℕ}
     (htriv : ∀ u ∈ unitFiltration F n, χ u = 1)
     (hmin : 1 ≤ n → ∃ u ∈ unitFiltration F (n - 1), χ u ≠ 1) : charConductor χ = n := by
@@ -527,6 +574,7 @@ theorem charConductor_eq_of_spec {χ : PontryaginDual Fˣ} {n : ℕ}
   have hle : charConductor χ ≤ n := Nat.find_min' (exists_unitFiltration_le_ker χ) htriv
   by_contra hne; obtain ⟨u, hu_mem, hu_ne⟩ := hmin (by omega)
   exact hu_ne (charConductor_spec χ u (unitFiltration_antitone (by omega) hu_mem))
+
 @[simp] theorem charConductor_inv (χ : PontryaginDual Fˣ) :
     charConductor χ⁻¹ = charConductor χ := by
   refine charConductor_eq_of_spec (fun u hu ↦ ?_) (fun hf ↦ ?_)
@@ -539,12 +587,15 @@ $\chi$, and $1$ for ramified $\chi$. -/
 noncomputable def tateEulerFactor (χ : PontryaginDual Fˣ) (s : ℂ) : ℂ := by
   classical
   exact if IsUnramifiedChar χ then (1 - frobEigenval χ * (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹ else 1
+
 theorem tateEulerFactor_of_isUnramified {χ : PontryaginDual Fˣ} (hχ : IsUnramifiedChar χ)
     (s : ℂ) : tateEulerFactor χ s = (1 - frobEigenval χ * (Nat.card 𝓀[F] : ℂ) ^ (-s))⁻¹ := by
   classical unfold tateEulerFactor; split_ifs; rfl
+
 theorem tateEulerFactor_of_not_isUnramified {χ : PontryaginDual Fˣ} (hχ : ¬IsUnramifiedChar χ)
     (s : ℂ) : tateEulerFactor χ s = 1 := by
   classical unfold tateEulerFactor; split_ifs; rfl
+
 theorem tateEulerFactor_ne_zero_of_re_pos (χ : PontryaginDual Fˣ) {s : ℂ} (hs : 0 < s.re) :
     tateEulerFactor χ s ≠ 0 := by
   by_cases hχ : IsUnramifiedChar χ
@@ -555,6 +606,7 @@ theorem tateEulerFactor_ne_zero_of_re_pos (χ : PontryaginDual Fˣ) {s : ℂ} (h
     linarith [Real.rpow_lt_one_of_one_lt_of_neg (one_lt_residueCard_real (F := F))
       (show (-s).re < 0 by rw [Complex.neg_re]; linarith)]
   · rw [tateEulerFactor_of_not_isUnramified hχ]; exact one_ne_zero
+
 theorem tateEulerFactor_conj (χ : PontryaginDual Fˣ) (s : ℂ) :
     starRingEnd ℂ (tateEulerFactor χ s) = tateEulerFactor χ⁻¹ (starRingEnd ℂ s) := by
   by_cases hχ : IsUnramifiedChar χ
@@ -570,6 +622,7 @@ theorem tateEulerFactor_conj (χ : PontryaginDual Fˣ) (s : ℂ) :
         ← Complex.exp_conj, map_mul, map_neg, ← Complex.ofReal_log hq.le, Complex.conj_ofReal]
   · rw [tateEulerFactor_of_not_isUnramified hχ,
       tateEulerFactor_of_not_isUnramified (fun h ↦ hχ (isUnramifiedChar_inv_iff.mp h)), map_one]
+
 theorem tateEulerFactor_padic_one (p : ℕ) [Fact p.Prime] (s : ℂ) :
     tateEulerFactor (1 : PontryaginDual ℚ_[p]ˣ) s = (1 - (p : ℂ) ^ (-s))⁻¹ := by
   rw [tateEulerFactor_of_isUnramified isUnramifiedChar_one, frobEigenval_one, one_mul,

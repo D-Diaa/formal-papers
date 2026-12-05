@@ -343,6 +343,7 @@ theorem hom_ext {X Y : TwistedCenter B σ} {g₁ g₂ : X ⟶ Y} (h : g₁.f = g
   Hom.ext h
 
 @[simp] theorem id_f (X : TwistedCenter B σ) : Hom.f (𝟙 X) = 𝟙 X.obj := by rfl
+
 @[simp] theorem comp_f {X Y Z : TwistedCenter B σ} (g : X ⟶ Y) (h : Y ⟶ Z) :
     (g ≫ h).f = g.f ≫ h.f := by rfl
 
@@ -374,6 +375,7 @@ def forget : TwistedCenter B σ ⥤ B where
   map g := g.f
 
 @[simp] theorem forget_obj (X : TwistedCenter B σ) : (forget B σ).obj X = X.obj := by rfl
+
 @[simp] theorem forget_map {X Y : TwistedCenter B σ} (g : X ⟶ Y) :
     (forget B σ).map g = g.f := by rfl
 
@@ -413,9 +415,12 @@ instance instPreadditive : Preadditive (TwistedCenter B σ) where
   comp_add _ _ _ f g h := hom_ext (Preadditive.comp_add _ _ _ f.f g.f h.f)
 
 @[simp] theorem zero_f {X Y : TwistedCenter B σ} : (0 : X ⟶ Y).f = 0 := by rfl
+
 @[simp] theorem add_f {X Y : TwistedCenter B σ} (g h : X ⟶ Y) :
     (g + h).f = g.f + h.f := by rfl
+
 @[simp] theorem neg_f {X Y : TwistedCenter B σ} (g : X ⟶ Y) : (-g).f = -g.f := by rfl
+
 @[simp] theorem sub_f {X Y : TwistedCenter B σ} (g h : X ⟶ Y) :
     (g - h).f = g.f - h.f := by rfl
 
@@ -819,18 +824,25 @@ instance instMonoidalLeftAction : MonoidalLeftAction B (TwistedCenter B σ) wher
 
 @[simp] theorem actionObj_obj (Y : B) (X : TwistedCenter B σ) :
     (Y ⊙ₗ X).obj = Y ⊗ X.obj := by rfl
+
 @[simp] theorem actionObj_halfBraiding (Y : B) (X : TwistedCenter B σ) :
     (Y ⊙ₗ X).halfBraiding = actionHalfBraiding Y X := by rfl
+
 @[simp] theorem actionHomLeft_f {Y Y' : B} (f : Y ⟶ Y') (X : TwistedCenter B σ) :
     (f ⊵ₗ X).f = f ▷ X.obj := by rfl
+
 @[simp] theorem actionHomRight_f (Y : B) {X X' : TwistedCenter B σ} (g : X ⟶ X') :
     (Y ⊴ₗ g).f = Y ◁ g.f := by rfl
+
 @[simp] theorem actionAssocIso_hom_f (Y₁ Y₂ : B) (X : TwistedCenter B σ) :
     (αₗ Y₁ Y₂ X).hom.f = (α_ Y₁ Y₂ X.obj).hom := by rfl
+
 @[simp] theorem actionAssocIso_inv_f (Y₁ Y₂ : B) (X : TwistedCenter B σ) :
     (αₗ Y₁ Y₂ X).inv.f = (α_ Y₁ Y₂ X.obj).inv := by rfl
+
 @[simp] theorem actionUnitIso_hom_f (X : TwistedCenter B σ) :
     (λₗ[B] X).hom.f = (λ_ X.obj).hom := by rfl
+
 @[simp] theorem actionUnitIso_inv_f (X : TwistedCenter B σ) :
     (λₗ[B] X).inv.f = (λ_ X.obj).inv := by rfl
 
@@ -1255,7 +1267,8 @@ theorem twistedInductionMap_comm {X X' : B} (h : X ⟶ X') (U : B) :
       rw [biproduct.map_π, whiskerLeft_comp, ι_twistedIndβHom_π_assoc]
     _ = _ := by simp only [whiskerLeft_comp, assoc]
 
-/-- The twisted induction functor `B ⥤ TwistedCenter B σ`. -/
+/-- The twisted induction functor `B ⥤ TwistedCenter B σ`, sending `X` to
+`twistedIndObj σ X = ⨁ S, S.repr ⊗ X ⊗ (σ S.repr)ᘁ` with `twistedIndHalfBraiding`. -/
 @[expose]
 def twistedInduction : B ⥤ TwistedCenter B σ where
   obj X := ⟨twistedIndObj σ X, twistedIndHalfBraiding (σ := σ) X⟩

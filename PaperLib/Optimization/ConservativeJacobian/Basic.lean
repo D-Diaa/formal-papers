@@ -77,7 +77,9 @@ namespace Optimization
 /-! ### Private Helpers -/
 
 private lemma uIcc_zero_one : uIcc (0 : ℝ) 1 = Icc 0 1 := uIcc_of_le zero_le_one
+
 private lemma inv_add_one_pos (n : ℕ) : (0 : ℝ) < ((n : ℝ) + 1)⁻¹ := by positivity
+
 private lemma tendsto_inv_add_one :
     Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹) atTop (𝓝 (0 : ℝ)) := by
   simpa [one_div] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)

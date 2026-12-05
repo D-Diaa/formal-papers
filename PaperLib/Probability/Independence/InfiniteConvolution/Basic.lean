@@ -54,10 +54,12 @@ variable {α β : Type*} [MeasurableSpace α] [MeasurableSingletonClass α]
 theorem uniformOn_finset_eq_finset_sum_dirac (A : Finset α) :
     uniformOn (A : Set α) = (#A : ℝ≥0∞)⁻¹ • ∑ a ∈ A, Measure.dirac a := by
   rw [Finset.uniformOn_coe_finset_eq_uniformOfFinset, Measure.uniformOfFinset, Finset.smul_sum]
+
 /-- The uniform measure on a nonempty finite set is a probability measure. -/
 theorem isProbabilityMeasure_uniformOn_finset {A : Finset α} (hA : A.Nonempty) :
     IsProbabilityMeasure (uniformOn (A : Set α)) :=
   isProbabilityMeasure_uniformOn A.finite_toSet hA.to_set
+
 /-- Every function into a normed additive commutative group lies in `ℒ^p` against `uniformOn A`. -/
 theorem memLp_uniformOn_finset {F : Type*} [NormedAddCommGroup F] (A : Finset α) (f : α → F)
     (p : ℝ≥0∞) : MemLp f p (uniformOn (A : Set α)) := by
@@ -73,10 +75,12 @@ theorem memLp_uniformOn_finset {F : Type*} [NormedAddCommGroup F] (A : Finset α
     ae_finsetSum_measure_iff]
   intro a ha; refine Measure.ae_smul_measure ?_ _
   rw [ae_dirac_eq]; exact Finset.le_sup' (fun b ↦ ‖f b‖) ha
+
 /-- Pushforward of `uniformOn A` along a map injective on `A` equals `uniformOn (f '' A)`. -/
 theorem map_uniformOn_finset_of_injOn [MeasurableSpace β] [MeasurableSingletonClass β]
     {f : α → β} {A : Finset α} (hf : Set.InjOn f (A : Set α)) :
     (uniformOn (A : Set α)).map f = uniformOn (f '' (A : Set α)) := hf.bijOn_image.map_uniformOn
+
 /-- Characteristic function of `uniformOn A` in a real inner product space (also `A = ∅`). -/
 theorem charFun_uniformOn_finset {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [MeasurableSpace E] [MeasurableSingletonClass E] (A : Finset E) (t : E) :
@@ -104,12 +108,14 @@ theorem uniformOn_finset_prod [MeasurableSpace β] [MeasurableSingletonClass β]
       s.indicator (1 : α → ℝ≥0∞) a * t.indicator (1 : β → ℝ≥0∞) b := by
     by_cases ha : a ∈ s <;> by_cases hb : b ∈ t <;> simp [ha, hb]
   rw [hcard, Finset.sum_product]; simp_rw [hind, ← Finset.mul_sum, ← Finset.sum_mul]; ring
+
 /-- Additive convolution of two finite uniform measures as pushforward of `uniformOn (A ×ˢ B)`. -/
 theorem uniformOn_finset_conv_eq_map_prod {E : Type*} [AddCommMonoid E] [MeasurableSpace E]
     [MeasurableSingletonClass E] (A B : Finset E) :
     (uniformOn (A : Set E)) ∗ (uniformOn (B : Set E)) =
       (uniformOn ((A ×ˢ B : Finset (E × E)) : Set (E × E))).map (fun p : E × E ↦ p.1 + p.2) := by
   rw [Measure.conv, uniformOn_finset_prod]
+
 /-- Explicit Dirac-sum formula for the additive convolution of two finite uniform measures. -/
 theorem uniformOn_finset_conv_eq_sum_dirac {E : Type*} [AddCommMonoid E] [MeasurableSpace E]
     [MeasurableSingletonClass E] [MeasurableAdd₂ E] (A B : Finset E) :
@@ -120,6 +126,7 @@ theorem uniformOn_finset_conv_eq_sum_dirac {E : Type*} [AddCommMonoid E] [Measur
   congr 1; rw [← Measure.sum_coe_finset, Measure.map_sum measurable_add.aemeasurable,
     ← Measure.sum_coe_finset]
   congr 1; funext p; exact Measure.map_dirac' measurable_add p.1
+
 /-- When addition is injective on `A ×ˢ B`, `(uniformOn A) ∗ (uniformOn B)` is `uniformOn` of
 the pairwise-sum image set. -/
 theorem uniformOn_finset_conv_of_injOn_add {E : Type*} [AddCommMonoid E] [MeasurableSpace E]
@@ -131,6 +138,7 @@ theorem uniformOn_finset_conv_of_injOn_add {E : Type*} [AddCommMonoid E] [Measur
   refine map_uniformOn_finset_of_injOn fun p hp q hq hpq ↦ ?_
   rw [Finset.mem_coe, Finset.mem_product] at hp hq
   exact Prod.ext_iff.mpr (hinj p.1 hp.1 p.2 hp.2 q.1 hq.1 q.2 hq.2 hpq)
+
 /-- Finset-image specialization of `uniformOn_finset_conv_of_injOn_add`. -/
 theorem uniformOn_finset_conv_eq_uniformOn_image_add {E : Type*} [AddCommMonoid E]
     [DecidableEq E] [MeasurableSpace E] [MeasurableSingletonClass E] {A B : Finset E}
@@ -152,8 +160,10 @@ def seqConv (η : ℕ → Measure E) : ℕ → Measure E
   | k + 1 => seqConv η k ∗ η k
 
 @[simp, grind =] theorem seqConv_zero (η : ℕ → Measure E) : seqConv η 0 = Measure.dirac 0 := by rfl
+
 @[simp, grind =] theorem seqConv_succ (η : ℕ → Measure E) (k : ℕ) :
     seqConv η (k + 1) = seqConv η k ∗ η k := by rfl
+
 /-- One-step sequential convolution `seqConv η 1 = η 0`. -/
 theorem seqConv_one [MeasurableAdd₂ E] (η : ℕ → Measure E) [SFinite (η 0)] :
     seqConv η 1 = η 0 := by simp [seqConv_succ, seqConv_zero]
@@ -163,17 +173,20 @@ instance instSFiniteSeqConv (η : ℕ → Measure E) [∀ k, SFinite (η k)] :
     ∀ n, SFinite (seqConv η n)
   | 0 => by rw [seqConv_zero]; infer_instance
   | k + 1 => by have := instSFiniteSeqConv η k; rw [seqConv_succ]; infer_instance
+
 /-- Sequential convolution of finite measures is finite. -/
 instance instIsFiniteMeasureSeqConv (η : ℕ → Measure E) [∀ k, IsFiniteMeasure (η k)] :
     ∀ n, IsFiniteMeasure (seqConv η n)
   | 0 => by rw [seqConv_zero]; infer_instance
   | k + 1 => by have := instIsFiniteMeasureSeqConv η k; rw [seqConv_succ]; infer_instance
+
 /-- Sequential convolution of probability measures is a probability measure. -/
 theorem isProbabilityMeasure_seqConv {η : ℕ → Measure E}
     (hη : ∀ k, IsProbabilityMeasure (η k)) : ∀ n, IsProbabilityMeasure (seqConv η n)
   | 0 => by rw [seqConv_zero]; infer_instance
   | k + 1 => by
       have := isProbabilityMeasure_seqConv hη k; have := hη k; rw [seqConv_succ]; infer_instance
+
 /-- Typeclass instance for `isProbabilityMeasure_seqConv`. -/
 instance instIsProbabilityMeasureSeqConv (η : ℕ → Measure E) [∀ k, IsProbabilityMeasure (η k)]
     (n : ℕ) : IsProbabilityMeasure (seqConv η n) := isProbabilityMeasure_seqConv inferInstance n
@@ -184,6 +197,7 @@ instance instIsProbabilityMeasureSeqConv (η : ℕ → Measure E) [∀ k, IsProb
   | 0 => by simp
   | k + 1 => by
       rw [seqConv_succ, seqConv_dirac x k, Finset.sum_range_succ, Measure.dirac_conv_dirac]
+
 /-- Additivity of sequential convolutions: `seqConv η (m + n)` factors at index `m`. -/
 theorem seqConv_add [MeasurableAdd₂ E] (η : ℕ → Measure E) [∀ k, SFinite (η k)] (m : ℕ) :
     ∀ n, seqConv η (m + n) = seqConv η m ∗ seqConv (fun j ↦ η (m + j)) n
@@ -280,16 +294,19 @@ theorem hasInfiniteConv_def (η : ℕ → Measure E) (μ : Measure E) :
 theorem HasInfiniteConv.isProbabilityMeasure_factor {η : ℕ → Measure E} {μ : Measure E}
     (h : HasInfiniteConv η μ) (k : ℕ) : IsProbabilityMeasure (η k) :=
   let ⟨hη, _, _⟩ := hasInfiniteConv_iff.mp h; hη k
+
 /-- The limit measure of a convergent infinite convolution is a probability measure. -/
 theorem HasInfiniteConv.isProbabilityMeasure_limit {η : ℕ → Measure E} {μ : Measure E}
     (h : HasInfiniteConv η μ) : IsProbabilityMeasure μ :=
   let ⟨_, hμ, _⟩ := hasInfiniteConv_iff.mp h; hμ
+
 /-- Weak-convergence characterization of `HasInfiniteConv η μ` given probability instances. -/
 theorem hasInfiniteConv_iff_tendsto {η : ℕ → Measure E} {μ : Measure E}
     [∀ k, IsProbabilityMeasure (η k)] [IsProbabilityMeasure μ] :
     HasInfiniteConv η μ ↔
       Tendsto (fun n ↦ (seqConv η n).toProbabilityMeasure) atTop (𝓝 μ.toProbabilityMeasure) := by
   rw [hasInfiniteConv_iff]; exact ⟨fun ⟨_, _, ht⟩ ↦ ht, fun ht ↦ ⟨inferInstance, inferInstance, ht⟩⟩
+
 /-- Bounded-continuous integral characterization of `HasInfiniteConv`. -/
 theorem hasInfiniteConv_iff_tendsto_integral {η : ℕ → Measure E} {μ : Measure E} :
     HasInfiniteConv η μ ↔
@@ -301,8 +318,10 @@ theorem hasInfiniteConv_iff_tendsto_integral {η : ℕ → Measure E} {μ : Meas
 
 /-- `InfiniteConvExists η` asserts that `seqConv η n` admits a weak limit `μ`. -/
 def InfiniteConvExists (η : ℕ → Measure E) : Prop := ∃ μ, HasInfiniteConv η μ
+
 theorem infiniteConvExists_def (η : ℕ → Measure E) :
     InfiniteConvExists η = ∃ μ, HasInfiniteConv η μ := by rfl
+
 @[simp, grind =] theorem infiniteConvExists_iff {η : ℕ → Measure E} :
     InfiniteConvExists η ↔ ∃ μ, HasInfiniteConv η μ := by rfl
 
@@ -310,21 +329,26 @@ theorem infiniteConvExists_def (η : ℕ → Measure E) :
 def infiniteConv (η : ℕ → Measure E) : Measure E :=
   @dite _ (InfiniteConvExists η) (Classical.propDecidable _)
     (fun h ↦ Classical.choose (infiniteConvExists_iff.mp h)) (fun _ ↦ 0)
+
 theorem infiniteConv_def (η : ℕ → Measure E) :
     infiniteConv η =
       @dite _ (InfiniteConvExists η) (Classical.propDecidable _)
         (fun h ↦ Classical.choose (infiniteConvExists_iff.mp h)) (fun _ ↦ 0) := by rfl
+
 /-- When `InfiniteConvExists η` holds, `infiniteConv η` satisfies `HasInfiniteConv η`. -/
 theorem hasInfiniteConv_infiniteConv {η : ℕ → Measure E} (h : InfiniteConvExists η) :
     HasInfiniteConv η (infiniteConv η) := by
   rw [infiniteConv_def]; split_ifs; exact Classical.choose_spec (infiniteConvExists_iff.mp h)
+
 /-- When `InfiniteConvExists η` fails, `infiniteConv η` defaults to `0`. -/
 theorem infiniteConv_of_not_exists {η : ℕ → Measure E} (h : ¬ InfiniteConvExists η) :
     infiniteConv η = 0 := by rw [infiniteConv_def]; split_ifs; rfl
+
 /-- When `InfiniteConvExists η` holds, `infiniteConv η` is a probability measure. -/
 theorem isProbabilityMeasure_infiniteConv {η : ℕ → Measure E} (h : InfiniteConvExists η) :
     IsProbabilityMeasure (infiniteConv η) :=
   (hasInfiniteConv_infiniteConv h).isProbabilityMeasure_limit
+
 /-- Uniqueness of the infinite convolution when the weak topology is Hausdorff. -/
 theorem HasInfiniteConv.unique [HasOuterApproxClosed E] [BorelSpace E]
     {η : ℕ → Measure E} {μ₁ μ₂ : Measure E}
@@ -332,6 +356,7 @@ theorem HasInfiniteConv.unique [HasOuterApproxClosed E] [BorelSpace E]
   rcases hasInfiniteConv_iff.mp h₁ with ⟨_, _, ht₁⟩
   rcases hasInfiniteConv_iff.mp h₂ with ⟨_, _, ht₂⟩
   exact congrArg ProbabilityMeasure.toMeasure (tendsto_nhds_unique ht₁ ht₂)
+
 /-- Any limit of an infinite convolution equals `infiniteConv η`. -/
 theorem HasInfiniteConv.eq_infiniteConv [HasOuterApproxClosed E] [BorelSpace E]
     {η : ℕ → Measure E} {μ : Measure E} (h : HasInfiniteConv η μ) : μ = infiniteConv η :=
@@ -816,6 +841,7 @@ theorem tvDist_tail_le_two_mul_tsum_measureReal_ne {μ_tail ν_tail : Measure E}
   tvDist_le_two_mul_tsum_measureReal_ne_of_hasInfiniteConv
     (hX_ind.precomp (add_right_injective m)) (hY_ind.precomp (add_right_injective m))
     (fun j ↦ hX_law (m + j)) (fun j ↦ hY_law (m + j)) hμ hν hsummable
+
 /-- Shifted-tail total variation coupling bound directly for `infiniteConv (fun j ↦ η (m + j))`
 and `infiniteConv (fun j ↦ ζ (m + j))`. -/
 theorem tvDist_infiniteConv_tail_le_two_mul_tsum_measureReal_ne (m : ℕ)
@@ -849,10 +875,12 @@ theorem hasInfiniteConv_dirac_geometric (v : E) :
       atTop (𝓝 ((2 : ℝ) • v)) := by simpa only [← Finset.sum_smul] using hgeom.smul_const v
   simp_rw [seqConv_dirac, integral_dirac]
   exact (f.continuous.tendsto ((2 : ℝ) • v)).comp hsum
+
 /-- Explicit evaluation of `infiniteConv` on geometric point masses. -/
 theorem infiniteConv_dirac_geometric [BorelSpace E] (v : E) :
     infiniteConv (fun k : ℕ ↦ Measure.dirac ((2⁻¹ : ℝ) ^ k • v)) = Measure.dirac ((2 : ℝ) • v) :=
   (hasInfiniteConv_dirac_geometric v).eq_infiniteConv.symm
+
 /-- **Negative witness**: constant point masses `Measure.dirac v` at any `v ≠ 0` have no infinite
 convolution. -/
 theorem not_infiniteConvExists_dirac_const {v : E} (hv : v ≠ 0) :
@@ -877,6 +905,7 @@ theorem not_infiniteConvExists_dirac_const {v : E} (hv : v ≠ 0) :
       (tendsto_nhds_unique (hμ.2.2 g) hlim)
   have : (ae μ).NeBot := ae_neBot.mpr (IsProbabilityMeasure.ne_zero μ)
   obtain ⟨x, hx⟩ := hae.exists; exact (hbnd x).1.ne' hx
+
 /-- Non-degenerate positive witness on any nontrivial normed space (`η k ≠ Measure.dirac 0`). -/
 theorem exists_hasInfiniteConv_nontrivial [Nontrivial E] [MeasurableSingletonClass E] :
     ∃ (η : ℕ → Measure E) (μ : Measure E),
@@ -893,6 +922,7 @@ theorem exists_hasInfiniteConv_nontrivial [Nontrivial E] [MeasurableSingletonCla
     rw [Set.indicator_of_notMem (show (2⁻¹ : ℝ) ^ k • v ∉ ({0} : Set E) from hne)] at h0
     exact zero_ne_one h0
   exact hv ((smul_eq_zero.mp heq).resolve_left (by positivity))
+
 /-- Non-degenerate negative witness on any nontrivial normed space. -/
 theorem exists_not_infiniteConvExists_nontrivial [Nontrivial E] :
     ∃ η : ℕ → Measure E, (∀ k, IsProbabilityMeasure (η k)) ∧ ¬ InfiniteConvExists η := by

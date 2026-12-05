@@ -152,18 +152,22 @@ section PositivityAndGrowth
 /-- There is $N_2 = 1$ smooth conic through $5$ general points in $\mathbb{P}^2$. -/
 @[simp] theorem kontsevichCurveCount_two : kontsevichCurveCount 2 = 1 := by
   rw [kontsevichCurveCount_eq_sum le_rfl]; simp
+
 /-- There are $N_3 = 12$ nodal rational cubics through $8$ general points in $\mathbb{P}^2$. -/
 @[simp] theorem kontsevichCurveCount_three : kontsevichCurveCount 3 = 12 := by
   rw [kontsevichCurveCount_eq_sum (by decide : 2 ≤ 3)]
   simp [Finset.sum_Ico_succ_top, kontsevichWeight, Nat.choose]
+
 /-- Zeuthen's count: there are $N_4 = 620$ rational plane quartics through $11$ general points. -/
 @[simp] theorem kontsevichCurveCount_four : kontsevichCurveCount 4 = 620 := by
   rw [kontsevichCurveCount_eq_sum (by decide : 2 ≤ 4)]
   simp [Finset.sum_Ico_succ_top, kontsevichWeight, Nat.choose]
+
 /-- There are $N_5 = 87304$ rational plane quintics through $14$ general points. -/
 theorem kontsevichCurveCount_five : kontsevichCurveCount 5 = 87304 := by
   rw [kontsevichCurveCount_eq_sum (by decide : 2 ≤ 5)]
   simp [Finset.sum_Ico_succ_top, kontsevichWeight, Nat.choose]
+
 /-- There are $N_6 = 26312976$ rational plane sextics through $17$ general points. -/
 theorem kontsevichCurveCount_six : kontsevichCurveCount 6 = 26312976 := by
   rw [kontsevichCurveCount_eq_sum (by decide : 2 ≤ 6)]
@@ -184,6 +188,7 @@ private lemma choose_mul_fac_first {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂
     linear_combination ((3 * d₁ - 1) * (3 * d₂ - 1)) * hch
   simpa only [Nat.cast_mul, show ((3 * d₁ - 1 : ℕ) : ℤ) = 3 * d₁ - 1 by omega,
     show ((3 * d₂ - 1 : ℕ) : ℤ) = 3 * d₂ - 1 by omega] using congrArg (Nat.cast (R := ℤ)) hnat
+
 private lemma choose_mul_fac_second {d₁ d₂ : ℕ} (hd₁ : 1 ≤ d₁) (hd₂ : 1 ≤ d₂) :
     (Nat.choose (3 * (d₁ + d₂) - 4) (3 * d₁ - 1) : ℤ) *
         ((3 * d₁ - 1).factorial : ℤ) * ((3 * d₂ - 1).factorial : ℤ) =
@@ -425,6 +430,7 @@ theorem isPoincareMetric_p2PoincareMetric (R : Type*) [CommRing R] :
 private lemma not_mem_range_mapDomain_succ {n : Fin 3 →₀ ℕ} (hn : n 0 ≠ 0) :
     n ∉ Set.range (Finsupp.mapDomain (Fin.succ : Fin 2 → Fin 3)) := by
   rintro ⟨m, rfl⟩; exact hn (Finsupp.mapDomain_of_notMem_range m (a := 0) (by simp))
+
 private lemma pderiv_zero_rename_succ {S : Type*} [CommSemiring S] (F : MvPowerSeries (Fin 2) S) :
     pderiv 0 (rename Fin.succ F) = 0 := by
   ext n; rw [coeff_pderiv, coeff_rename_eq_zero, zero_mul, coeff_zero]
@@ -453,6 +459,7 @@ private lemma pderiv_succ_rename_succ {S : Type*} [CommSemiring S] (i : Fin 2)
 private lemma pderiv_X_sq {σ S : Type*} [CommSemiring S] (i j : σ) :
     pderiv i ((X j : MvPowerSeries σ S) ^ 2) = 2 * X j * pderiv i (X j) := by
   rw [sq, Derivation.leibniz, smul_eq_mul, two_mul, add_mul]
+
 private lemma sum_antidiagonal_fin2 {M : Type*} [AddCommMonoid M] (n : Fin 2 →₀ ℕ)
     (f : (Fin 2 →₀ ℕ) → (Fin 2 →₀ ℕ) → M) :
     (∑ p ∈ Finset.antidiagonal n, f p.1 p.2) =
@@ -546,9 +553,11 @@ theorem pderiv_succ_pderiv_succ_pderiv_succ_p2Prepotential
 
 private noncomputable def p2C3 (F : MvPowerSeries (Fin 2) R) (a b c : Fin 3) :
     MvPowerSeries (Fin 3) R := pderiv a (pderiv b (pderiv c (p2Prepotential F)))
+
 private noncomputable def p2WDVVSum (F : MvPowerSeries (Fin 2) R) (i j k l : Fin 3) :
     MvPowerSeries (Fin 3) R :=
   ∑ p : Fin 3, ∑ q : Fin 3, p2C3 F i j p * C ((p2PoincareMetric R)⁻¹ p q) * p2C3 F q k l
+
 private lemma p2WDVVSum_eq_three (F : MvPowerSeries (Fin 2) R) (i j k l : Fin 3) :
     p2WDVVSum F i j k l =
       p2C3 F i j 0 * p2C3 F 2 k l + p2C3 F i j 1 * p2C3 F 1 k l + p2C3 F i j 2 * p2C3 F 0 k l := by
@@ -688,6 +697,7 @@ theorem coeff_p2QuantumSeries_three_mul_sub_one (a : ℕ → R) (m : ℕ) {d : �
 private noncomputable def modSeries (r s : ℕ) (b : ℕ → R) : MvPowerSeries (Fin 2) R := fun n ↦
   if n 1 % 3 = r then b (n 1 / 3 + s) * ((n 1 / 3 + s : ℕ) : R) ^ (n 0) *
     algebraMap ℚ R (((n 0).factorial * (n 1).factorial : ℚ)⁻¹) else 0
+
 private lemma coeff_pair_modSeries (r s : ℕ) (b : ℕ → R) (m k : ℕ) :
     coeff (Finsupp.single (0 : Fin 2) m + Finsupp.single 1 k) (modSeries r s b) =
       if k % 3 = r then b (k / 3 + s) * ((k / 3 + s : ℕ) : R) ^ m *
@@ -707,6 +717,7 @@ private lemma inv_succ_fac_left (m k : ℕ) :
     show (((m + 1).factorial * k.factorial : ℚ)⁻¹) * ((m : ℚ) + 1) =
       (m.factorial * k.factorial : ℚ)⁻¹ by
       rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]; field_simp]
+
 private lemma pderiv_zero_modSeries (r s : ℕ) (b : ℕ → R) :
     pderiv 0 (modSeries r s b) = modSeries r s (fun d ↦ b d * (d : R)) := by
   ext n; rw [coeff_pderiv, coeff_apply, coeff_apply]
@@ -715,6 +726,7 @@ private lemma pderiv_zero_modSeries (r s : ℕ) (b : ℕ → R) :
   split_ifs with h
   · rw [pow_succ, mul_assoc, mul_assoc, inv_succ_fac_left]; ring
   · simp
+
 private lemma pderiv_one_modSeries_step {r r' s s' : ℕ} (b : ℕ → R)
     (hmod : ∀ k, (k + 1) % 3 = r ↔ k % 3 = r')
     (hdiv : ∀ k, k % 3 = r' → (k + 1) / 3 + s = k / 3 + s') :
@@ -732,14 +744,17 @@ private lemma pderiv_one_modSeries_step {r r' s s' : ℕ} (b : ℕ → R)
 private lemma pderiv_one_p2QuantumSeries_eq (a : ℕ → R) :
     pderiv 1 (p2QuantumSeries a) = modSeries 1 1 a :=
   pderiv_one_modSeries_step a (fun _ ↦ by omega) (fun _ _ ↦ by omega)
+
 private lemma pderiv_one_two_p2QuantumSeries_eq (a : ℕ → R) :
     pderiv 1 (pderiv 1 (p2QuantumSeries a)) = modSeries 0 1 a :=
   (pderiv_one_p2QuantumSeries_eq a).symm ▸
     pderiv_one_modSeries_step a (fun _ ↦ by omega) (fun _ _ ↦ by omega)
+
 private lemma pderiv_one_three_p2QuantumSeries_eq (a : ℕ → R) :
     pderiv 1 (pderiv 1 (pderiv 1 (p2QuantumSeries a))) = modSeries 2 2 a :=
   (pderiv_one_two_p2QuantumSeries_eq a).symm ▸
     pderiv_one_modSeries_step a (fun _ ↦ by omega) (fun _ _ ↦ by omega)
+
 private lemma pderiv_zero_two_pderiv_one_p2QuantumSeries_eq (a : ℕ → R) :
     pderiv 0 (pderiv 0 (pderiv 1 (p2QuantumSeries a))) =
       modSeries 1 1 (fun d ↦ a d * (d : R) ^ 2) := by
@@ -758,18 +773,21 @@ theorem coeff_pderiv_zero_three_p2QuantumSeries (a : ℕ → R) (n : Fin 2 →�
         ((n 1 / 3 + 1 : ℕ) : R) ^ (n 0) * algebraMap ℚ R (((n 0).factorial * (n 1).factorial : ℚ)⁻¹)
       else 0 := by
   simp only [pderiv_zero_p2QuantumSeries, coeff_p2QuantumSeries]; split_ifs <;> ring
+
 /-- Multi-index coefficients of $\partial_1^2 \partial_2 F_a$. -/
 theorem coeff_pderiv_zero_two_pderiv_one_p2QuantumSeries (a : ℕ → R) (n : Fin 2 →₀ ℕ) :
     coeff n (pderiv 0 (pderiv 0 (pderiv 1 (p2QuantumSeries a)))) =
       if n 1 % 3 = 1 then a (n 1 / 3 + 1) * ((n 1 / 3 + 1 : ℕ) : R) ^ 2 *
         ((n 1 / 3 + 1 : ℕ) : R) ^ (n 0) * algebraMap ℚ R (((n 0).factorial * (n 1).factorial : ℚ)⁻¹)
       else 0 := by rw [pderiv_zero_two_pderiv_one_p2QuantumSeries_eq]; rfl
+
 /-- Multi-index coefficients of $\partial_1 \partial_2^2 F_a$. -/
 theorem coeff_pderiv_zero_pderiv_one_two_p2QuantumSeries (a : ℕ → R) (n : Fin 2 →₀ ℕ) :
     coeff n (pderiv 0 (pderiv 1 (pderiv 1 (p2QuantumSeries a)))) =
       if n 1 % 3 = 0 then a (n 1 / 3 + 1) * ((n 1 / 3 + 1 : ℕ) : R) *
         ((n 1 / 3 + 1 : ℕ) : R) ^ (n 0) * algebraMap ℚ R (((n 0).factorial * (n 1).factorial : ℚ)⁻¹)
       else 0 := by rw [pderiv_one_two_p2QuantumSeries_eq, pderiv_zero_modSeries]; rfl
+
 /-- Multi-index coefficients of $\partial_2^3 F_a$ (degree $d = n_2 / 3 + 2 \ge 2$). -/
 theorem coeff_pderiv_one_three_p2QuantumSeries (a : ℕ → R) (n : Fin 2 →₀ ℕ) :
     coeff n (pderiv 1 (pderiv 1 (pderiv 1 (p2QuantumSeries a)))) =

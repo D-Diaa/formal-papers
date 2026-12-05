@@ -403,14 +403,19 @@ instance instModule : Module R (TableAlgebra c) where
   zero_smul x := ext (funext fun i ↦ zero_mul (x.coords i))
 
 @[simp, grind =] theorem coords_zero (i : ι) : (0 : TableAlgebra c).coords i = 0 := rfl
+
 @[simp, grind =] theorem coords_add (x y : TableAlgebra c) (i : ι) :
     (x + y).coords i = x.coords i + y.coords i := rfl
+
 @[simp, grind =] theorem coords_neg (x : TableAlgebra c) (i : ι) :
     (-x).coords i = -x.coords i := rfl
+
 @[simp, grind =] theorem coords_sub (x y : TableAlgebra c) (i : ι) :
     (x - y).coords i = x.coords i - y.coords i := rfl
+
 @[simp, grind =] theorem coords_smul (r : R) (x : TableAlgebra c) (i : ι) :
     (r • x).coords i = r * x.coords i := rfl
+
 @[simp, grind =] theorem coords_mul (x y : TableAlgebra c) (k : ι) :
     (x * y).coords k = ∑ i : ι, ∑ j : ι, x.coords i * y.coords j * c i j k := rfl
 

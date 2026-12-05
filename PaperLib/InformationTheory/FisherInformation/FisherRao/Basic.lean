@@ -84,10 +84,13 @@ abbrev ProbSimplex (ι : Type*) := Convexity.StdSimplex ℝ ι
 
 theorem probSimplex_weights_nonneg {ι : Type*} (p : ProbSimplex ι) (i : ι) : 0 ≤ p.weights i :=
   p.weights_nonneg i
+
 theorem probSimplex_sum_weights {ι : Type*} [Fintype ι] (p : ProbSimplex ι) :
     ∑ i, p.weights i = 1 := p.total_of_fintype
+
 theorem probSimplex_weights_le_one {ι : Type*} (p : ProbSimplex ι) (i : ι) : p.weights i ≤ 1 :=
   p.weights_apply_le_one i
+
 theorem ProbSimplex.ext {ι : Type*} {p q : ProbSimplex ι} (h : ∀ i, p.weights i = q.weights i) :
     p = q := Convexity.StdSimplex.ext (Finsupp.ext h)
 
@@ -144,10 +147,13 @@ theorem OpenProbSimplex.ofFun_weights {ι : Type*} [Fintype ι] (w : ι → ℝ)
 
 @[simp] theorem openProbSimplex_pos {ι : Type*} (p : OpenProbSimplex ι) (i : ι) :
     0 < p.toProbSimplex.weights i := p.pos i
+
 theorem openProbSimplex_nonneg {ι : Type*} (p : OpenProbSimplex ι) (i : ι) :
     0 ≤ p.toProbSimplex.weights i := (p.pos i).le
+
 theorem openProbSimplex_ne_zero {ι : Type*} (p : OpenProbSimplex ι) (i : ι) :
     p.toProbSimplex.weights i ≠ 0 := (p.pos i).ne'
+
 theorem openProbSimplex_sum_weights {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι) :
     ∑ i, p.toProbSimplex.weights i = 1 := p.toProbSimplex.total_of_fintype
 
@@ -176,6 +182,7 @@ noncomputable def uniformOpenProbSimplex (n : ℕ) [NeZero n] : OpenProbSimplex 
 @[simp, grind =] theorem uniformOpenProbSimplex_weights (n : ℕ) [NeZero n] (i : Fin n) :
     (uniformOpenProbSimplex n).toProbSimplex.weights i = (n : ℝ)⁻¹ := by
   simp [uniformOpenProbSimplex]
+
 theorem nonempty_openProbSimplex_fin (n : ℕ) [NeZero n] : Nonempty (OpenProbSimplex (Fin n)) :=
   ⟨uniformOpenProbSimplex n⟩
 
@@ -192,11 +199,13 @@ def simplexTangent (ι : Type*) [Fintype ι] : Submodule ℝ (ι → ℝ) where
 
 @[simp, grind =] theorem mem_simplexTangent_sum_iff {ι : Type*} [Fintype ι] {v : ι → ℝ} :
     v ∈ simplexTangent ι ↔ ∑ i, v i = 0 := by rfl
+
 @[ext] theorem simplexTangent.ext {ι : Type*} [Fintype ι] {u v : simplexTangent ι}
     (h : ∀ i, u.1 i = v.1 i) : u = v := Subtype.ext (funext h)
 
 /-- Inclusion of coordinate indices `Fin (n - 1)` into `Fin n`. -/
 abbrev coordFin {n : ℕ} (a : Fin (n - 1)) : Fin n := ⟨a.1, Nat.lt_of_lt_of_le a.2 (Nat.sub_le n 1)⟩
+
 /-- The last index `n - 1` of `Fin n` when `[NeZero n]`. -/
 abbrev lastFin (n : ℕ) [NeZero n] : Fin n := ⟨n - 1, Nat.sub_lt (NeZero.pos n) Nat.one_pos⟩
 
@@ -332,6 +341,7 @@ noncomputable def simplexChart (n : ℕ) [NeZero n] :
 @[simp] theorem simplexChart_apply_weights (n : ℕ) [NeZero n] (θ : OpenChartDomain n) (i : Fin n) :
     (simplexChart n θ).toProbSimplex.weights i = simplexChartFun n θ.1 i := by
   simp [simplexChart]
+
 @[simp] theorem simplexChart_symm_apply (n : ℕ) [NeZero n] (p : OpenProbSimplex (Fin n))
     (a : Fin (n - 1)) :
     ((simplexChart n).symm p).1 a =
@@ -628,22 +638,27 @@ lemma fisherRaoInner_def {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι)
 theorem fisherRaoInner_comm {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι)
     (u v : simplexTangent ι) : fisherRaoInner p u v = fisherRaoInner p v u :=
   Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem fisherRaoInner_add_left {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι)
     (u₁ u₂ v : simplexTangent ι) :
     fisherRaoInner p (u₁ + u₂) v = fisherRaoInner p u₁ v + fisherRaoInner p u₂ v := by
   simp only [fisherRaoInner_def, Submodule.coe_add, Pi.add_apply, add_mul, add_div, sum_add_distrib]
+
 theorem fisherRaoInner_smul_left {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι) (c : ℝ)
     (u v : simplexTangent ι) : fisherRaoInner p (c • u) v = c * fisherRaoInner p u v := by
   simp only [fisherRaoInner_def, Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 theorem fisherRaoInner_add_right {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι)
     (u v₁ v₂ : simplexTangent ι) :
     fisherRaoInner p u (v₁ + v₂) = fisherRaoInner p u v₁ + fisherRaoInner p u v₂ := by
   rw [fisherRaoInner_comm, fisherRaoInner_add_left, fisherRaoInner_comm p v₁ u,
     fisherRaoInner_comm p v₂ u]
+
 theorem fisherRaoInner_smul_right {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι) (c : ℝ)
     (u v : simplexTangent ι) : fisherRaoInner p u (c • v) = c * fisherRaoInner p u v := by
   rw [fisherRaoInner_comm, fisherRaoInner_smul_left, fisherRaoInner_comm]
+
 theorem fisherRaoInner_nonneg {ι : Type*} [Fintype ι] (p : OpenProbSimplex ι)
     (u : simplexTangent ι) : 0 ≤ fisherRaoInner p u u :=
   Finset.sum_nonneg fun i _ ↦ div_nonneg (mul_self_nonneg _) (openProbSimplex_nonneg p i)
@@ -774,10 +789,12 @@ noncomputable def paramFisherMatrix {d n : ℕ} (p : (Fin d → ℝ) → Fin n �
 lemma paramFisherMatrix_def {d n : ℕ} (p : (Fin d → ℝ) → Fin n → ℝ) (θ : Fin d → ℝ) :
     paramFisherMatrix p θ =
       Matrix.of fun a b ↦ ∑ i : Fin n, p θ i * paramScore p θ a i * paramScore p θ b i := by rfl
+
 @[simp, grind =] theorem paramFisherMatrix_apply {d n : ℕ} (p : (Fin d → ℝ) → Fin n → ℝ)
     (θ : Fin d → ℝ) (a b : Fin d) :
     paramFisherMatrix p θ a b = ∑ i : Fin n, p θ i * paramScore p θ a i * paramScore p θ b i := by
   rfl
+
 theorem isSymm_paramFisherMatrix {d n : ℕ} (p : (Fin d → ℝ) → Fin n → ℝ) (θ : Fin d → ℝ) :
     (paramFisherMatrix p θ).IsSymm := by
   ext a b; simp only [Matrix.transpose_apply, paramFisherMatrix_apply]

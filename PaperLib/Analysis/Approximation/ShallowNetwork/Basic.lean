@@ -69,7 +69,9 @@ def zero (d N : ℕ) : Params d N where
   weights := 0; dirs := 0; biases := 0
 
 @[simp, grind =] theorem zero_weights (d N : ℕ) : (Params.zero d N).weights = 0 := by rfl
+
 @[simp, grind =] theorem zero_dirs (d N : ℕ) : (Params.zero d N).dirs = 0 := by rfl
+
 @[simp, grind =] theorem zero_biases (d N : ℕ) : (Params.zero d N).biases = 0 := by rfl
 
 /-- Canonical `Inhabited` instance for `Params d N`, witnessed by `Params.zero d N`. -/
@@ -83,12 +85,16 @@ def withWeights (P : Params d N) (w : Fin N → ℝ) : Params d N where
 
 @[simp, grind =] theorem withWeights_weights (P : Params d N) (w : Fin N → ℝ) :
     (P.withWeights w).weights = w := by rfl
+
 @[simp, grind =] theorem withWeights_dirs (P : Params d N) (w : Fin N → ℝ) :
     (P.withWeights w).dirs = P.dirs := by rfl
+
 @[simp, grind =] theorem withWeights_biases (P : Params d N) (w : Fin N → ℝ) :
     (P.withWeights w).biases = P.biases := by rfl
+
 @[simp, grind =] theorem withWeights_self (P : Params d N) :
     P.withWeights P.weights = P := by ext <;> rfl
+
 @[simp, grind =] theorem withWeights_withWeights (P : Params d N) (w₁ w₂ : Fin N → ℝ) :
     (P.withWeights w₁).withWeights w₂ = P.withWeights w₂ := by rfl
 
@@ -98,8 +104,10 @@ def single (c : ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ) : Params d 1 whe
 
 @[simp, grind =] theorem single_weights (c : ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ)
     (i : Fin 1) : (Params.single c w b).weights i = c := by rfl
+
 @[simp, grind =] theorem single_dirs (c : ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ)
     (i : Fin 1) : (Params.single c w b).dirs i = w := by rfl
+
 @[simp, grind =] theorem single_biases (c : ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ)
     (i : Fin 1) : (Params.single c w b).biases i = b := by rfl
 
@@ -112,14 +120,19 @@ def pad (P : Params d M) (N : ℕ) : Params d N where
 
 @[simp, grind =] theorem pad_weights_castLE (P : Params d M) (h : M ≤ N) (i : Fin M) :
     (P.pad N).weights (Fin.castLE h i) = P.weights i := by simp [pad]
+
 @[simp, grind =] theorem pad_weights_of_ge (P : Params d M) {i : Fin N} (hi : M ≤ i.val) :
     (P.pad N).weights i = 0 := by simp [pad, not_lt.mpr hi]
+
 @[simp, grind =] theorem pad_dirs_castLE (P : Params d M) (h : M ≤ N) (i : Fin M) :
     (P.pad N).dirs (Fin.castLE h i) = P.dirs i := by simp [pad]
+
 @[simp, grind =] theorem pad_dirs_of_ge (P : Params d M) {i : Fin N} (hi : M ≤ i.val) :
     (P.pad N).dirs i = 0 := by simp [pad, not_lt.mpr hi]
+
 @[simp, grind =] theorem pad_biases_castLE (P : Params d M) (h : M ≤ N) (i : Fin M) :
     (P.pad N).biases (Fin.castLE h i) = P.biases i := by simp [pad]
+
 @[simp, grind =] theorem pad_biases_of_ge (P : Params d M) {i : Fin N} (hi : M ≤ i.val) :
     (P.pad N).biases i = 0 := by simp [pad, not_lt.mpr hi]
 
@@ -131,16 +144,21 @@ def append (P : Params d M) (Q : Params d N) : Params d (M + N) where
 
 @[simp, grind =] theorem append_weights_castAdd (P : Params d M) (Q : Params d N) (i : Fin M) :
     (P.append Q).weights (Fin.castAdd N i) = P.weights i := by simp [append]
+
 @[simp, grind =] theorem append_weights_natAdd (P : Params d M) (Q : Params d N) (j : Fin N) :
     (P.append Q).weights (Fin.natAdd M j) = Q.weights j :=
   Fin.append_right P.weights Q.weights j
+
 @[simp, grind =] theorem append_dirs_castAdd (P : Params d M) (Q : Params d N) (i : Fin M) :
     (P.append Q).dirs (Fin.castAdd N i) = P.dirs i := by simp [append]
+
 @[simp, grind =] theorem append_dirs_natAdd (P : Params d M) (Q : Params d N) (j : Fin N) :
     (P.append Q).dirs (Fin.natAdd M j) = Q.dirs j :=
   Fin.append_right P.dirs Q.dirs j
+
 @[simp, grind =] theorem append_biases_castAdd (P : Params d M) (Q : Params d N) (i : Fin M) :
     (P.append Q).biases (Fin.castAdd N i) = P.biases i := by simp [append]
+
 @[simp, grind =] theorem append_biases_natAdd (P : Params d M) (Q : Params d N) (j : Fin N) :
     (P.append Q).biases (Fin.natAdd M j) = Q.biases j :=
   Fin.append_right P.biases Q.biases j
@@ -166,15 +184,18 @@ theorem flatten_def (P : Params d N) :
     flatten P (Fin.castAdd (N + N) k) =
       (P.dirs (finProdFinEquiv.symm k).1).ofLp (finProdFinEquiv.symm k).2 := by
   rw [flatten_def, Fin.append_left]
+
 @[simp, grind =] theorem flatten_natAdd_castAdd (P : Params d N) (i : Fin N) :
     flatten P (Fin.natAdd (N * d) (Fin.castAdd N i)) = P.biases i := by
   rw [flatten_def, Fin.append_right, Fin.append_left]
+
 /-- `Fin.natAdd`-indexed output-weight coordinate of `flatten P` (kept out of `@[simp]` because
 `Fin.natAdd_eq_addNat` reduces `Fin.natAdd N i` to `i.addNat N`; use `flatten_natAdd_addNat` for
 `simp` normal form). -/
 @[grind =] theorem flatten_natAdd_natAdd (P : Params d N) (i : Fin N) :
     flatten P (Fin.natAdd (N * d) (Fin.natAdd N i)) = P.weights i := by
   rw [flatten_def, Fin.append_right, Fin.append_right]
+
 @[simp, grind =] theorem flatten_natAdd_addNat (P : Params d N) (i : Fin N) :
     flatten P (Fin.natAdd (N * d) (i.addNat N)) = P.weights i := by
   rw [← Fin.natAdd_eq_addNat]; exact flatten_natAdd_natAdd P i
@@ -192,8 +213,10 @@ def unflatten (θ : Fin (N * d + (N + N)) → ℝ) : Params d N where
 
 @[simp, grind =] theorem unflatten_weights (θ : Fin (N * d + (N + N)) → ℝ) (i : Fin N) :
     (unflatten θ).weights i = θ (Fin.natAdd (N * d) (Fin.natAdd N i)) := by rfl
+
 @[simp, grind =] theorem unflatten_dirs (θ : Fin (N * d + (N + N)) → ℝ) (i : Fin N) (j : Fin d) :
     ((unflatten θ).dirs i).ofLp j = θ (Fin.castAdd (N + N) (finProdFinEquiv (i, j))) := by rfl
+
 @[simp, grind =] theorem unflatten_biases (θ : Fin (N * d + (N + N)) → ℝ) (i : Fin N) :
     (unflatten θ).biases i = θ (Fin.natAdd (N * d) (Fin.castAdd N i)) := by rfl
 
@@ -216,8 +239,10 @@ def flattenEquiv (d N : ℕ) : Params d N ≃ (Fin (N * d + (N + N)) → ℝ) wh
 
 @[simp, grind =] theorem flattenEquiv_apply (P : Params d N) :
     flattenEquiv d N P = flatten P := by rfl
+
 @[simp, grind =] theorem flattenEquiv_symm_apply (θ : Fin (N * d + (N + N)) → ℝ) :
     (flattenEquiv d N).symm θ = unflatten θ := by rfl
+
 @[simp, grind =] theorem flatten_zero (d N : ℕ) : flatten (Params.zero d N) = 0 := by
   funext k
   refine Fin.addCases (fun k₁ ↦ by rw [flatten_castAdd]; simp) (fun k₂ ↦ ?_) k
@@ -243,6 +268,7 @@ theorem ridgeAtom_def (σ : ℝ → ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : �
 
 @[simp, grind =] theorem ridgeAtom_zero_dir (σ : ℝ → ℝ) (b : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     ridgeAtom σ 0 b x = σ b := by simp [ridgeAtom_def]
+
 @[simp, grind =] theorem ridgeAtom_at_zero (σ : ℝ → ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ) :
     ridgeAtom σ w b 0 = σ b := by simp [ridgeAtom_def]
 
@@ -268,19 +294,24 @@ theorem eval_def (σ : ℝ → ℝ) (P : Params d N) (x : EuclideanSpace ℝ (Fi
 
 @[simp, grind =] theorem eval_zero_width (σ : ℝ → ℝ) (P : Params d 0)
     (x : EuclideanSpace ℝ (Fin d)) : eval σ P x = 0 := by simp [eval_def]
+
 @[simp, grind =] theorem eval_zero (σ : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     eval σ (Params.zero d N) x = 0 := by simp [eval_def]
+
 @[simp, grind =] theorem eval_withWeights_zero (σ : ℝ → ℝ) (P : Params d N)
     (x : EuclideanSpace ℝ (Fin d)) : eval σ (P.withWeights 0) x = 0 := by simp [eval_def]
+
 @[simp, grind =] theorem eval_withWeights_smul (σ : ℝ → ℝ) (P : Params d N) (c : ℝ)
     (w : Fin N → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     eval σ (P.withWeights (c • w)) x = c * eval σ (P.withWeights w) x := by
   simp [eval_def, Finset.mul_sum, mul_assoc]
+
 @[simp, grind =] theorem eval_withWeights_add (σ : ℝ → ℝ) (P : Params d N) (w₁ w₂ : Fin N → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     eval σ (P.withWeights (w₁ + w₂)) x =
       eval σ (P.withWeights w₁) x + eval σ (P.withWeights w₂) x := by
   simp [eval_def, add_mul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem eval_single (σ : ℝ → ℝ) (c : ℝ) (w : EuclideanSpace ℝ (Fin d)) (b : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     eval σ (Params.single c w b) x = c * ridgeAtom σ w b x := by simp [eval_def]
@@ -683,6 +714,7 @@ theorem centeredBias_def (w x₀ : EuclideanSpace ℝ (Fin d)) :
 
 @[simp, grind =] theorem centeredBias_zero_left (x₀ : EuclideanSpace ℝ (Fin d)) :
     centeredBias (0 : EuclideanSpace ℝ (Fin d)) x₀ = 0 := by simp [centeredBias_def]
+
 @[simp, grind =] theorem centeredBias_zero_right (w : EuclideanSpace ℝ (Fin d)) :
     centeredBias w 0 = 0 := by simp [centeredBias_def]
 
@@ -768,6 +800,7 @@ end TanhProperties
 section Witnesses
 
 private def e0Fin2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+
 private def e1Fin2 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 1]
 
 private lemma e0Fin2_ne_zero : e0Fin2 ≠ 0 := fun h ↦ by

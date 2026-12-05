@@ -49,6 +49,7 @@ open Filter InnerProductSpace Laplacian MeasureTheory Metric Set Topology Topolo
 open scoped ContDiff Distributions
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable abbrev S₁ := sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 /-! ### Weber Series Coefficients, Error Bounds, and Determinant Non-Vanishing -/
@@ -57,12 +58,15 @@ section WeberCoeff
 /-- Circle-average Weber coefficient `J₀(√c · r) = ∑' m, (-c)^m r^(2m) / (4^m (m!)²)`. -/
 noncomputable def weberCircleCoeff (c r : ℝ) : ℝ :=
   ∑' m : ℕ, (-c) ^ m * r ^ (2 * m) / ((4 : ℝ) ^ m * ((m.factorial : ℝ) ^ 2))
+
 /-- Definitional unfolding of `weberCircleCoeff`. -/
 lemma weberCircleCoeff_def (c r : ℝ) : weberCircleCoeff c r =
     ∑' m : ℕ, (-c) ^ m * r ^ (2 * m) / ((4 : ℝ) ^ m * ((m.factorial : ℝ) ^ 2)) := rfl
+
 /-- Disk-average Weber coefficient `∑' m, (-c)^m r^(2m) / (4^m m! (m+1)!)`. -/
 noncomputable def weberDiskCoeff (c r : ℝ) : ℝ :=
   ∑' m : ℕ, (-c) ^ m * r ^ (2 * m) / ((4 : ℝ) ^ m * (m.factorial : ℝ) * ((m + 1).factorial : ℝ))
+
 /-- Definitional unfolding of `weberDiskCoeff`. -/
 lemma weberDiskCoeff_def (c r : ℝ) : weberDiskCoeff c r = ∑' m : ℕ,
     (-c) ^ m * r ^ (2 * m) / ((4 : ℝ) ^ m * (m.factorial : ℝ) * ((m + 1).factorial : ℝ)) := rfl
@@ -70,6 +74,7 @@ lemma weberDiskCoeff_def (c r : ℝ) : weberDiskCoeff c r = ∑' m : ℕ,
 private lemma factorial_succ_cast (m : ℕ) :
     ((m + 1).factorial : ℝ) = ((m : ℝ) + 1) * (m.factorial : ℝ) := by
   rw [Nat.factorial_succ]; push_cast; ring
+
 private lemma abs_tsum_le_four_thirds {f : ℕ → ℝ} {C : ℝ} (hf : Summable f)
     (hle : ∀ k, ‖f k‖ ≤ C * (1 / 4 : ℝ) ^ k) : |∑' k : ℕ, f k| ≤ C * (4 / 3 : ℝ) := by
   have hg := (summable_geometric_of_lt_one (by norm_num) (by norm_num : (1 / 4 : ℝ) < 1)).mul_left C
@@ -78,6 +83,7 @@ private lemma abs_tsum_le_four_thirds {f : ℕ → ℝ} {C : ℝ} (hf : Summable
     _ ≤ ∑' k, C * (1 / 4 : ℝ) ^ k := Summable.tsum_le_tsum hle hf.norm hg
     _ = C * (4 / 3 : ℝ) := by
       rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]; ring
+
 private lemma weberCircle_coeff_abs (c : ℝ) (m : ℕ) :
     |(-c) ^ m / ((4 : ℝ) ^ m * ((m.factorial : ℝ) ^ 2))| ≤ (|c| / 4) ^ m / (m.factorial : ℝ) := by
   have h1 : (1 : ℝ) ≤ (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
@@ -87,12 +93,14 @@ private lemma weberCircle_coeff_abs (c : ℝ) (m : ℕ) :
   refine div_le_div_of_nonneg_left (by positivity) (by positivity) ?_
   nlinarith [pow_pos (by norm_num : (0 : ℝ) < 4) m,
     le_mul_of_one_le_right (by positivity : 0 ≤ (m.factorial : ℝ)) h1]
+
 private lemma summable_powerSeries {a : ℕ → ℝ} {C M : ℝ}
     (ha : ∀ m, |a m| ≤ C * M ^ m / (m.factorial : ℝ)) (t : ℝ) :
     Summable (fun m : ℕ ↦ a m * t ^ m) := by
   refine .of_norm_bounded ((Real.summable_pow_div_factorial (M * |t|)).mul_left C) fun m ↦ ?_
   rw [Real.norm_eq_abs, abs_mul, abs_pow]
   exact (mul_le_mul_of_nonneg_right (ha m) (by positivity)).trans_eq (by rw [mul_pow]; ring)
+
 private lemma hasDerivAt_powerSeries_sq {a : ℕ → ℝ} {C M : ℝ} (hC : 0 ≤ C) (hM : 0 ≤ M)
     (ha : ∀ m, |a m| ≤ C * M ^ m / (m.factorial : ℝ)) (s : ℝ) :
     HasDerivAt (fun x : ℝ ↦ ∑' m : ℕ, a m * (x ^ 2) ^ m)
@@ -155,14 +163,17 @@ theorem summable_weberDiskCoeff (c r : ℝ) : Summable (fun m : ℕ ↦
 @[simp, grind =] theorem weberCircleCoeff_zero_radius (c : ℝ) : weberCircleCoeff c 0 = 1 := by
   rw [weberCircleCoeff_def, tsum_eq_single 0]; · simp
   · intro m hm; simp [zero_pow (by omega : 2 * m ≠ 0)]
+
 /-- At radius `r = 0`, `weberDiskCoeff c 0 = 1`. -/
 @[simp, grind =] theorem weberDiskCoeff_zero_radius (c : ℝ) : weberDiskCoeff c 0 = 1 := by
   rw [weberDiskCoeff_def, tsum_eq_single 0]; · simp
   · intro m hm; simp [zero_pow (by omega : 2 * m ≠ 0)]
+
 /-- At parameter `c = 0`, `weberCircleCoeff 0 r = 1`. -/
 @[simp, grind =] theorem weberCircleCoeff_zero_param (r : ℝ) : weberCircleCoeff 0 r = 1 := by
   rw [weberCircleCoeff_def, tsum_eq_single 0]; · simp
   · intro m hm; simp [zero_pow hm]
+
 /-- At parameter `c = 0`, `weberDiskCoeff 0 r = 1`. -/
 @[simp, grind =] theorem weberDiskCoeff_zero_param (r : ℝ) : weberDiskCoeff 0 r = 1 := by
   rw [weberDiskCoeff_def, tsum_eq_single 0]; · simp
@@ -232,6 +243,7 @@ private lemma hasDerivAt_weberCircleCoeff (c s : ℝ) :
         rw [weberDiskCoeff_def]; exact tsum_congr fun m ↦ by simp [aD, div_mul_eq_mul_div, pow_mul]]
       ring] at hc
   exact hc
+
 private lemma hasDerivAt_sq_mul_weberDiskCoeff (c s : ℝ) :
     HasDerivAt (fun x : ℝ ↦ x ^ 2 * weberDiskCoeff c x) (2 * s * weberCircleCoeff c s) s := by
   set aD : ℕ → ℝ := fun m ↦ (-c) ^ m / ((4 : ℝ) ^ m * (m.factorial : ℝ) * ((m + 1).factorial : ℝ))
@@ -423,10 +435,12 @@ noncomputable def circleAvg (f : EuclideanSpace ℝ (Fin 2) → F) (x : Euclidea
     (s : ℝ) : F :=
   ⨍ θ : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
     f (x + s • (θ : EuclideanSpace ℝ (Fin 2))) ∂volume.toSphere
+
 /-- Definitional unfolding of `circleAvg`. -/
 lemma circleAvg_def (f : EuclideanSpace ℝ (Fin 2) → F) (x : EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     circleAvg f x s = ⨍ θ : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
       f (x + s • (θ : EuclideanSpace ℝ (Fin 2))) ∂volume.toSphere := rfl
+
 /-- At radius `0`, the circle average equals the center value `f x`. -/
 @[simp, grind =] theorem circleAvg_zero [CompleteSpace F] (f : EuclideanSpace ℝ (Fin 2) → F)
     (x : EuclideanSpace ℝ (Fin 2)) : circleAvg f x 0 = f x := by
@@ -434,6 +448,7 @@ lemma circleAvg_def (f : EuclideanSpace ℝ (Fin 2) → F) (x : EuclideanSpace �
   rw [circleAvg_def]; simp only [zero_smul, add_zero]; exact average_const _ _
 
 private lemma finrank_E₂ : Module.finrank ℝ E₂ = 2 := by simp [E₂]
+
 private lemma volume_real_ball_E₂ (x : E₂) {r : ℝ} (hr : 0 < r) :
     (volume : Measure E₂).real (ball x r) =
       (r ^ 2 / 2) * (volume : Measure E₂).toSphere.real univ := by
@@ -473,6 +488,7 @@ theorem setAverage_ball_eq_integral_circleAvg {f : EuclideanSpace ℝ (Fin 2) �
 
 private lemma cont_shift_smul (x : E₂) (t : ℝ) : Continuous (fun θ : S₁ ↦ x + t • (θ : E₂)) :=
   continuous_const.add (continuous_const.smul (f := fun _ : S₁ ↦ t) continuous_subtype_val)
+
 private lemma continuousOn_circleAvg {f : E₂ → F} {x : E₂} {r : ℝ}
     (hf : ContinuousOn f (closedBall x r)) : ContinuousOn (circleAvg f x) (Icc 0 r) := by
   have hg : ContinuousOn (fun y : E₂ ↦ f (x + y)) (closedBall (0 : E₂) r) :=
@@ -480,6 +496,7 @@ private lemma continuousOn_circleAvg {f : E₂ → F} {x : E₂} {r : ℝ}
       simpa [mem_closedBall, dist_eq_norm] using hy
   exact (continuousOn_const.smul (hg.integral_toSphere_smul (μ := (volume : Measure E₂)))).congr
     fun _ _ ↦ by rw [circleAvg_def, average_eq]; rfl
+
 private lemma hasDerivAt_circleAvg {f : E₂ → F} {U : Set E₂} {x : E₂} {r : ℝ}
     (hsub : closedBall x r ⊆ U) (hf : ContDiffOn ℝ 2 f U) :
     ∃ g : ℝ → F, ContinuousOn g (Ico 0 r) ∧
@@ -530,23 +547,28 @@ private lemma hasDerivAt_circleAvg {f : E₂ → F} {U : Set E₂} {x : E₂} {r
              show g = _ from funext fun _ ↦ average_eq _ _]
          exact hd_int.const_smul invS⟩
   exact ⟨g, fun s hs ↦ (hloc s hs).1.continuousWithinAt, fun s hs ↦ (hloc s hs).2⟩
+
 private lemma hasCompactSupport_Ioo {G : Type*} [Zero G] {r : ℝ} {h : ℝ → G}
     (hs : tsupport h ⊆ Ioo 0 r) : HasCompactSupport h :=
   isCompact_Icc.of_isClosed_subset (isClosed_tsupport _) (hs.trans Ioo_subset_Icc_self)
+
 private lemma integrable_smul_Ioo {r : ℝ} {h : ℝ → ℝ} {g : ℝ → F} (hh : Continuous h)
     (hs : tsupport h ⊆ Ioo 0 r) (hg : ContinuousOn g (Ioo 0 r)) :
     Integrable (fun s : ℝ ↦ h s • g s) volume :=
   have hsub := (tsupport_smul_subset_left h g).trans hs
   ((hh.continuousOn.smul hg).continuous_of_tsupport_subset isOpen_Ioo
     hsub).integrable_of_hasCompactSupport (hasCompactSupport_Ioo hsub)
+
 private lemma tsupport_dmd_subset {K η : ℝ → ℝ} :
     tsupport (deriv (fun t ↦ K t * deriv η t)) ⊆ tsupport η :=
   tsupport_deriv_subset.trans (tsupport_mul_subset_right.trans tsupport_deriv_subset)
+
 private lemma intervalIntegral_eq_integral_of_tsupport {a b : ℝ} (hab : a ≤ b) {h : ℝ → F}
     (hs : tsupport h ⊆ Ioo a b) : ∫ s in a..b, h s = ∫ s : ℝ, h s := by
   rw [intervalIntegral.integral_of_le hab]
   exact setIntegral_eq_integral_of_forall_compl_eq_zero fun s hns ↦
     image_eq_zero_of_notMem_tsupport fun hm ↦ hns (Ioo_subset_Ioc_self (hs hm))
+
 private lemma integral_deriv_mul_deriv_smul_circleAvg {f : E₂ → F} {U : Set E₂}
     {x : E₂} {r : ℝ} (hsub : closedBall x r ⊆ U) (hr : 0 < r) (hf : ContDiffOn ℝ 2 f U)
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψs : tsupport ψ ⊆ Ioo 0 r) :
@@ -626,6 +648,7 @@ private lemma integral_deriv_mul_deriv_smul_circleAvg {f : E₂ → F} {U : Set 
       simp [image_eq_zero_of_notMem_tsupport fun h ↦ hs (hψs h).1],
     integral_smul, integral_smul] at hgreen
   exact smul_right_injective F hS hgreen
+
 private lemma eqOn_const_of_deriv_weight_eq_zero [CompleteSpace F] {r : ℝ} (hr : 0 < r)
     {K : ℝ → ℝ} (hK : ContDiff ℝ ∞ K) (hK0 : K 0 = 0) (hK_pos : ∀ s ∈ Ioo 0 r, 0 < K s)
     {q q' : ℝ → F} (hq : ContinuousOn q (Icc 0 r)) (hq' : ContinuousOn q' (Ico 0 r))

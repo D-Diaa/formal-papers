@@ -70,16 +70,21 @@ variable {R : Type*} [CommRing R]
 
 @[simp] theorem associatorImag_zero_left (b c : imaginary R) : associatorImag 0 b c = 0 :=
   Subtype.ext (associator_zero_left b.1 c.1)
+
 @[simp] theorem associatorImag_zero_middle (a c : imaginary R) : associatorImag a 0 c = 0 :=
   Subtype.ext (associator_zero_middle a.1 c.1)
+
 @[simp] theorem associatorImag_zero_right (a b : imaginary R) : associatorImag a b 0 = 0 :=
   Subtype.ext (associator_zero_right a.1 b.1)
+
 @[simp] theorem associatorImag_neg_left (a b c : imaginary R) :
     associatorImag (-a) b c = -associatorImag a b c :=
   Subtype.ext (by simp [associator_apply]; abel)
+
 @[simp] theorem associatorImag_neg_middle (a b c : imaginary R) :
     associatorImag a (-b) c = -associatorImag a b c :=
   Subtype.ext (by simp [associator_apply]; abel)
+
 @[simp] theorem associatorImag_neg_right (a b c : imaginary R) :
     associatorImag a b (-c) = -associatorImag a b c :=
   Subtype.ext (by simp [associator_apply]; abel)
@@ -88,22 +93,27 @@ variable {R : Type*} [CommRing R]
 theorem associatorImag_add_left (a₁ a₂ b c : imaginary R) :
     associatorImag (a₁ + a₂) b c = associatorImag a₁ b c + associatorImag a₂ b c :=
   Subtype.ext (associator_add_left a₁.1 a₂.1 b.1 c.1)
+
 /-- Middle additivity of `associatorImag`. -/
 theorem associatorImag_add_middle (a b₁ b₂ c : imaginary R) :
     associatorImag a (b₁ + b₂) c = associatorImag a b₁ c + associatorImag a b₂ c :=
   Subtype.ext (associator_add_middle a.1 b₁.1 b₂.1 c.1)
+
 /-- Right additivity of `associatorImag`. -/
 theorem associatorImag_add_right (a b c₁ c₂ : imaginary R) :
     associatorImag a b (c₁ + c₂) = associatorImag a b c₁ + associatorImag a b c₂ :=
   Subtype.ext (associator_add_right a.1 b.1 c₁.1 c₂.1)
+
 /-- Left scalar compatibility of `associatorImag`. -/
 theorem associatorImag_smul_left (r : R) (a b c : imaginary R) :
     associatorImag (r • a) b c = r • associatorImag a b c :=
   Subtype.ext (associator_smul_left r a.1 b.1 c.1)
+
 /-- Middle scalar compatibility of `associatorImag`. -/
 theorem associatorImag_smul_middle (r : R) (a b c : imaginary R) :
     associatorImag a (r • b) c = r • associatorImag a b c :=
   Subtype.ext (associator_smul_middle r a.1 b.1 c.1)
+
 /-- Right scalar compatibility of `associatorImag`. -/
 theorem associatorImag_smul_right (r : R) (a b c : imaginary R) :
     associatorImag a b (r • c) = r • associatorImag a b c :=
@@ -390,11 +400,17 @@ theorem inner_orderGateOp_skew (a b x y : imaginary ℝ) :
   inner_associatorImag_skew a b x y
 
 private def stdE₁ : imaginary ℝ := ⟨⟨⟨0, 1, 0, 0⟩, 0⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₂ : imaginary ℝ := ⟨⟨⟨0, 0, 1, 0⟩, 0⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₃ : imaginary ℝ := ⟨⟨0, 1⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₄ : imaginary ℝ := ⟨⟨⟨0, 0, 0, 1⟩, 0⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₅ : imaginary ℝ := ⟨⟨0, ⟨0, 1, 0, 0⟩⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₆ : imaginary ℝ := ⟨⟨0, ⟨0, 0, 1, 0⟩⟩, mem_imaginary_iff_re.mpr rfl⟩
+
 private def stdE₇ : imaginary ℝ := ⟨⟨0, ⟨0, 0, 0, 1⟩⟩, mem_imaginary_iff_re.mpr rfl⟩
 
 private lemma norm_stdE₁ : ‖stdE₁‖ = 1 := by

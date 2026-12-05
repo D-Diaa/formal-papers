@@ -73,8 +73,10 @@ def SimplicialEquiv.ofMapEq [DecidableEq β] (e : α ≃ β) (h : K.map e = L) :
 
 lemma SimplicialEquiv.ofMapEq_def [DecidableEq β] (e : α ≃ β) (h : K.map e = L) :
     (SimplicialEquiv.ofMapEq e h).toEquiv = e := (rfl)
+
 @[simp, grind =] lemma SimplicialEquiv.ofMapEq_apply [DecidableEq β] (e : α ≃ β) (h : K.map e = L)
     (x : α) : SimplicialEquiv.ofMapEq e h x = e x := (rfl)
+
 @[simp, grind =] lemma SimplicialEquiv.ofMapEq_symm_apply [DecidableEq β] (e : α ≃ β)
     (h : K.map e = L) (y : β) : (SimplicialEquiv.ofMapEq e h).symm y = e.symm y := (rfl)
 
@@ -125,14 +127,17 @@ variable {ι : Type*} [DecidableEq ι]
 
 private lemma image_elim_image_some (v : ι) (σ : Finset ι) :
     (σ.image some).image (Option.elim' v id) = σ := by ext u; simp [image_image]
+
 private lemma image_elim_insert_none_image_some (v : ι) {σ : Finset ι} (hv : v ∈ σ) :
     (insert none (σ.image some)).image (Option.elim' v id) = σ := by
   rw [image_insert, Option.elim'_none, image_elim_image_some, insert_eq_of_mem hv]
+
 private lemma erase_twin_image_some (v : ι) {σ : Finset ι} (hv : v ∉ σ) :
     (((σ.image some).erase none).erase (some v)).image (Option.elim' v id) = σ := by
   have h1 : none ∉ σ.image some := by simp
   have h2 : some v ∉ σ.image some := by simp [hv]
   rw [erase_eq_of_notMem h1, erase_eq_of_notMem h2, image_elim_image_some]
+
 private lemma image_some_image_elim_of_notMem_none (v : ι) {ρ : Finset (Option ι)}
     (hnone : none ∉ ρ) : (ρ.image (Option.elim' v id)).image some = ρ := by
   ext (_ | u); · simp [hnone]
@@ -140,6 +145,7 @@ private lemma image_some_image_elim_of_notMem_none (v : ι) {ρ : Finset (Option
     exact ⟨fun ⟨_, ⟨y, hy, rfl⟩, h⟩ ↦ by cases y with
       | none => exact absurd hy hnone | some _ => exact h ▸ hy,
       fun hu ↦ ⟨u, ⟨some u, hu, rfl⟩, rfl⟩⟩
+
 private lemma eq_insert_none_image_some_elim (v : ι) {S : Finset (Option ι)}
     (h1 : some v ∈ S) (h2 : none ∈ S) :
     S = insert none ((S.image (Option.elim' v id)).image some) := by
@@ -183,6 +189,7 @@ lemma wedge_def (K : PreAbstractSimplicialComplex ι) (v : ι) :
       else ((some v ∈ τ ∨ none ∈ τ) → ({v} : Finset ι) ∈ K) ∧
         (((τ.erase none).erase (some v)).image (Option.elim' v id) = ∅ ∨
           ((τ.erase none).erase (some v)).image (Option.elim' v id) ∈ K)} := (rfl)
+
 @[simp, grind =] theorem mem_wedge_iff {K : PreAbstractSimplicialComplex ι} {v : ι}
     {τ : Finset (Option ι)} :
     τ ∈ K.wedge v ↔ τ.Nonempty ∧
@@ -190,6 +197,7 @@ lemma wedge_def (K : PreAbstractSimplicialComplex ι) (v : ι) :
       else ((some v ∈ τ ∨ none ∈ τ) → ({v} : Finset ι) ∈ K) ∧
         (((τ.erase none).erase (some v)).image (Option.elim' v id) = ∅ ∨
           ((τ.erase none).erase (some v)).image (Option.elim' v id) ∈ K) := (Iff.rfl)
+
 @[grind =] theorem singleton_mem_wedge_iff {K : PreAbstractSimplicialComplex ι} {v : ι}
     (x : Option ι) :
     ({x} : Finset (Option ι)) ∈ K.wedge v ↔ ({Option.elim' v id x} : Finset ι) ∈ K := by
@@ -198,6 +206,7 @@ lemma wedge_def (K : PreAbstractSimplicialComplex ι) (v : ι) :
     · have h1 : some v ∉ ({some u} : Finset (Option ι)) := by simp [Ne.symm huv]
       have h2 : none ∉ ({some u} : Finset (Option ι)) := by simp
       simp [mem_wedge_iff, h1, h2]
+
 @[grind =] theorem pair_twin_mem_wedge_iff {K : PreAbstractSimplicialComplex ι} {v : ι} :
     ({some v, none} : Finset (Option ι)) ∈ K.wedge v ↔ ({v} : Finset ι) ∈ K := by
   simp [mem_wedge_iff]
@@ -299,9 +308,11 @@ lemma wedge_def (K : AbstractSimplicialComplex ι) (v : ι) :
       (K.toPreAbstractSimplicialComplex.wedge v) (fun x ↦
         (PreAbstractSimplicialComplex.singleton_mem_wedge_iff x).mpr
           (K.singleton_mem (Option.elim' v id x))) := (rfl)
+
 @[simp, grind =] theorem wedge_toPreAbstractSimplicialComplex
     (K : AbstractSimplicialComplex ι) (v : ι) :
     (K.wedge v).toPreAbstractSimplicialComplex = K.toPreAbstractSimplicialComplex.wedge v := (rfl)
+
 @[simp, grind =] theorem mem_wedge_iff {K : AbstractSimplicialComplex ι} {v : ι}
     {τ : Finset (Option ι)} :
     τ ∈ K.wedge v ↔ τ.Nonempty ∧
@@ -350,16 +361,22 @@ lemma wedgeSuspensionEquiv_def (v : ι) (x : Bool ⊕ ι) :
     wedgeSuspensionEquiv v x = match x with
       | Sum.inl false => some none | Sum.inl true => some (some v)
       | Sum.inr u => if u = v then none else some (some u) := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_inl_false (v : ι) :
     wedgeSuspensionEquiv v (Sum.inl false) = some none := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_inl_true (v : ι) :
     wedgeSuspensionEquiv v (Sum.inl true) = some (some v) := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_inr (v u : ι) :
     wedgeSuspensionEquiv v (Sum.inr u) = if u = v then none else some (some u) := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_symm_none (v : ι) :
     (wedgeSuspensionEquiv v).symm none = Sum.inr v := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_symm_some_none (v : ι) :
     (wedgeSuspensionEquiv v).symm (some none) = Sum.inl false := (rfl)
+
 @[simp, grind =] lemma wedgeSuspensionEquiv_symm_some_some (v u : ι) :
     (wedgeSuspensionEquiv v).symm (some (some u)) = if u = v then Sum.inl true else Sum.inr u :=
   (rfl)
@@ -745,6 +762,7 @@ def IsWedgePair (K : PreAbstractSimplicialComplex ι) (v w : ι) : Prop :=
 lemma isWedgePair_def (K : PreAbstractSimplicialComplex ι) (v w : ι) :
     K.IsWedgePair v w = (v ≠ w ∧ ({v, w} : Finset ι) ∈ K ∧
       ∀ ⦃σ : Finset ι⦄, K.IsMinimalNonFace σ → ({v, w} ⊆ σ ∨ (v ∉ σ ∧ w ∉ σ))) := (rfl)
+
 @[simp, grind =] lemma isWedgePair_iff {K : PreAbstractSimplicialComplex ι} {v w : ι} :
     K.IsWedgePair v w ↔ v ≠ w ∧ ({v, w} : Finset ι) ∈ K ∧
       ∀ ⦃σ : Finset ι⦄, K.IsMinimalNonFace σ → ({v, w} ⊆ σ ∨ (v ∉ σ ∧ w ∉ σ)) := (Iff.rfl)
@@ -783,6 +801,7 @@ def IsSeedCondition (K : PreAbstractSimplicialComplex ι) : Prop := ∀ v w : ι
 
 lemma isSeedCondition_def (K : PreAbstractSimplicialComplex ι) :
     K.IsSeedCondition = (∀ v w : ι, ¬ K.IsWedgePair v w) := (rfl)
+
 @[simp, grind =] lemma isSeedCondition_iff {K : PreAbstractSimplicialComplex ι} :
     K.IsSeedCondition ↔ ∀ v w : ι, ¬ K.IsWedgePair v w := (Iff.rfl)
 
@@ -824,6 +843,7 @@ def IsWedgePair (K : AbstractSimplicialComplex ι) (v w : ι) : Prop :=
 
 lemma isWedgePair_def (K : AbstractSimplicialComplex ι) (v w : ι) :
     K.IsWedgePair v w = K.toPreAbstractSimplicialComplex.IsWedgePair v w := (rfl)
+
 @[simp, grind =] lemma isWedgePair_iff {K : AbstractSimplicialComplex ι} {v w : ι} :
     K.IsWedgePair v w ↔ v ≠ w ∧ ({v, w} : Finset ι) ∈ K ∧
       ∀ ⦃σ : Finset ι⦄, K.IsMinimalNonFace σ → ({v, w} ⊆ σ ∨ (v ∉ σ ∧ w ∉ σ)) := by
@@ -835,6 +855,7 @@ def IsSeedCondition (K : AbstractSimplicialComplex ι) : Prop := ∀ v w : ι, �
 
 lemma isSeedCondition_def (K : AbstractSimplicialComplex ι) :
     K.IsSeedCondition = (∀ v w : ι, ¬ K.IsWedgePair v w) := (rfl)
+
 @[simp, grind =] lemma isSeedCondition_iff {K : AbstractSimplicialComplex ι} :
     K.IsSeedCondition ↔ ∀ v w : ι, ¬ K.IsWedgePair v w := (Iff.rfl)
 
@@ -879,6 +900,7 @@ lemma unwedge_def (K : AbstractSimplicialComplex ι) {v w : ι} (hvw : K.IsWedge
     (K.unwedge hvw).faces = {σ : Finset {x : ι // x ≠ w} |
       σ.image Subtype.val ∈
         PreAbstractSimplicialComplex.link K.toPreAbstractSimplicialComplex {w}} := (rfl)
+
 @[simp, grind =] theorem mem_unwedge_iff {K : AbstractSimplicialComplex ι} {v w : ι}
     (hvw : K.IsWedgePair v w) {σ : Finset {x : ι // x ≠ w}} :
     σ ∈ K.unwedge hvw ↔ σ.Nonempty ∧ insert w (σ.image Subtype.val) ∈ K := by
@@ -898,11 +920,15 @@ def unwedgeEquiv (w : ι) : Option {x : ι // x ≠ w} ≃ ι where
 
 lemma unwedgeEquiv_def (w : ι) (x : Option {x : ι // x ≠ w}) :
     unwedgeEquiv w x = match x with | none => w | some y => y.1 := (rfl)
+
 @[simp, grind =] lemma unwedgeEquiv_none (w : ι) : unwedgeEquiv w none = w := (rfl)
+
 @[simp, grind =] lemma unwedgeEquiv_some (w : ι) (x : {x : ι // x ≠ w}) :
     unwedgeEquiv w (some x) = x.1 := (rfl)
+
 @[simp, grind =] lemma unwedgeEquiv_symm_self (w : ι) : (unwedgeEquiv w).symm w = none := by
   simp [unwedgeEquiv]
+
 @[simp, grind =] lemma unwedgeEquiv_symm_of_ne {w y : ι} (hy : y ≠ w) :
     (unwedgeEquiv w).symm y = some ⟨y, hy⟩ := by simp [unwedgeEquiv, hy]
 
@@ -1001,8 +1027,10 @@ variable {ι : Type*}
 /-- The finite set of all minimal finite non-faces of `K : AbstractSimplicialComplex ι`. -/
 noncomputable def mnfFinset [Fintype ι] (K : AbstractSimplicialComplex ι) : Finset (Finset ι) :=
   @Finset.filter _ K.IsMinimalNonFace (Classical.decPred _) univ
+
 lemma mnfFinset_def [Fintype ι] (K : AbstractSimplicialComplex ι) :
     K.mnfFinset = @Finset.filter _ K.IsMinimalNonFace (Classical.decPred _) univ := (rfl)
+
 @[simp, grind =] lemma mem_mnfFinset_iff [Fintype ι] {K : AbstractSimplicialComplex ι}
     {S : Finset ι} : S ∈ K.mnfFinset ↔ K.IsMinimalNonFace S := by simp [mnfFinset_def]
 
@@ -1010,10 +1038,12 @@ lemma mnfFinset_def [Fintype ι] (K : AbstractSimplicialComplex ι) :
 `σ.card` of minimal non-faces `σ ∈ K.mnfFinset` containing `v`. -/
 noncomputable def mnfColorSeq [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) : Multiset ℕ :=
   (@Finset.filter _ (fun σ : Finset ι ↦ v ∈ σ) (Classical.decPred _) K.mnfFinset).val.map card
+
 lemma mnfColorSeq_def [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) :
     K.mnfColorSeq v =
       (@Finset.filter _ (fun σ : Finset ι ↦ v ∈ σ) (Classical.decPred _) K.mnfFinset).val.map
         card := (rfl)
+
 @[simp, grind =] lemma mem_mnfColorSeq_iff [Fintype ι] {K : AbstractSimplicialComplex ι}
     {v : ι} {k : ℕ} :
     k ∈ K.mnfColorSeq v ↔ ∃ S : Finset ι, K.IsMinimalNonFace S ∧ v ∈ S ∧ S.card = k := by
@@ -1023,8 +1053,10 @@ lemma mnfColorSeq_def [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) :
 /-- The sorted list representation of `K.mnfColorSeq v` in nondecreasing order. -/
 noncomputable def mnfColorList [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) : List ℕ :=
   (K.mnfColorSeq v).sort (· ≤ ·)
+
 lemma mnfColorList_def [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) :
     K.mnfColorList v = (K.mnfColorSeq v).sort (· ≤ ·) := (rfl)
+
 @[simp, grind =] lemma coe_mnfColorList [Fintype ι] (K : AbstractSimplicialComplex ι) (v : ι) :
     (K.mnfColorList v : Multiset ℕ) = K.mnfColorSeq v := Multiset.sort_eq _ _
 

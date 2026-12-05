@@ -65,17 +65,23 @@ theorem map_comp (g : S →+* T) (f : R →+* S) :
 
 /-- Underlying ring homomorphism of `WittVector.mapEquiv e` is `WittVector.map e.toRingHom`. -/
 theorem mapEquiv_def (e : R ≃+* S) : (mapEquiv (p := p) e).toRingHom = map e.toRingHom := rfl
+
 @[simp, grind =] theorem mapEquiv_apply (e : R ≃+* S) (x : 𝕎 R) :
     mapEquiv (p := p) e x = map e.toRingHom x := rfl
+
 @[simp, grind =] theorem mapEquiv_symm_apply (e : R ≃+* S) (y : 𝕎 S) :
     (mapEquiv (p := p) e).symm y = map e.symm.toRingHom y := rfl
+
 /-- The `n`-th Witt coordinate of `WittVector.mapEquiv e x` is `e (x.coeff n)`. -/
 theorem coeff_mapEquiv (e : R ≃+* S) (x : 𝕎 R) (n : ℕ) :
     (mapEquiv (p := p) e x).coeff n = e (x.coeff n) := rfl
+
 @[simp, grind =] theorem mapEquiv_refl :
     mapEquiv (p := p) (RingEquiv.refl R) = RingEquiv.refl (𝕎 R) := by ext x n; rfl
+
 @[simp, grind =] theorem mapEquiv_symm (e : R ≃+* S) :
     (mapEquiv (p := p) e).symm = mapEquiv (p := p) e.symm := rfl
+
 /-- Transitivity of `WittVector.mapEquiv` along composed ring equivalences. -/
 theorem mapEquiv_trans (e₁ : R ≃+* S) (e₂ : S ≃+* T) :
     (mapEquiv (p := p) e₁).trans (mapEquiv e₂) = mapEquiv (e₁.trans e₂) := by ext x n; rfl
@@ -150,18 +156,24 @@ theorem map_surjective (f : R →+* S) (hf : Function.Surjective f) :
 /-- Underlying ring homomorphism of `TruncatedWittVector.mapEquiv e` is `map e.toRingHom`. -/
 theorem mapEquiv_def (e : R ≃+* S) :
     (mapEquiv (p := p) (n := n) e).toRingHom = map e.toRingHom := rfl
+
 @[simp, grind =] theorem mapEquiv_apply (e : R ≃+* S) (x : TruncatedWittVector p n R) :
     mapEquiv e x = map e.toRingHom x := rfl
+
 @[simp, grind =] theorem mapEquiv_symm_apply (e : R ≃+* S) (y : TruncatedWittVector p n S) :
     (mapEquiv e).symm y = map e.symm.toRingHom y := rfl
+
 /-- The `i`-th Witt coordinate of `TruncatedWittVector.mapEquiv e x` is `e (x.coeff i)`. -/
 theorem coeff_mapEquiv (e : R ≃+* S) (x : TruncatedWittVector p n R) (i : Fin n) :
     (mapEquiv e x).coeff i = e (x.coeff i) := rfl
+
 @[simp, grind =] theorem mapEquiv_refl :
     mapEquiv (p := p) (n := n) (RingEquiv.refl R) = RingEquiv.refl (TruncatedWittVector p n R) := by
   ext x i; rfl
+
 @[simp, grind =] theorem mapEquiv_symm (e : R ≃+* S) :
     (mapEquiv (p := p) (n := n) e).symm = mapEquiv (p := p) (n := n) e.symm := rfl
+
 /-- Transitivity of `TruncatedWittVector.mapEquiv` along composed ring equivalences. -/
 theorem mapEquiv_trans (e₁ : R ≃+* S) (e₂ : S ≃+* T) :
     (mapEquiv (p := p) (n := n) e₁).trans (mapEquiv e₂) = mapEquiv (e₁.trans e₂) := by ext x i; rfl
@@ -178,10 +190,13 @@ theorem mapEquiv_trans (e₁ : R ≃+* S) (e₂ : S ≃+* T) :
 /-- Underlying ring homomorphism of `lengthOneRingEquiv` is `constantCoeff p 1 R`. -/
 theorem lengthOneRingEquiv_def :
     (lengthOneRingEquiv (p := p) (R := R)).toRingHom = constantCoeff p 1 R := rfl
+
 @[simp, grind =] theorem lengthOneRingEquiv_apply (x : TruncatedWittVector p 1 R) :
     lengthOneRingEquiv x = x.coeff 0 := rfl
+
 @[simp, grind =] theorem coeff_lengthOneRingEquiv_symm (r : R) (i : Fin 1) :
     (lengthOneRingEquiv (p := p) (R := R).symm r).coeff i = r := rfl
+
 /-- Compatibility of `lengthOneRingEquiv` with `WittVector.truncate 1`. -/
 @[grind =] theorem lengthOneRingEquiv_wittVector_truncate (x : WittVector p R) :
     lengthOneRingEquiv (WittVector.truncate 1 x) = x.coeff 0 := WittVector.coeff_truncate x 0
@@ -271,6 +286,7 @@ theorem ghostComponent_eq_sum (i : Fin n) (x : TruncatedWittVector p n R) :
 
 /-- Explicit definition of `TruncatedWittVector.ghostMap` as `RingHom.pi ghostComponent`. -/
 theorem ghostMap_def : ghostMap (p := p) (n := n) (R := R) = RingHom.pi ghostComponent := rfl
+
 @[simp, grind =] theorem ghostMap_apply (x : TruncatedWittVector p n R) (i : Fin n) :
     ghostMap x i = ghostComponent i x := rfl
 
@@ -359,8 +375,10 @@ is a ring isomorphism. -/
 /-- Underlying ring homomorphism of `TruncatedWittVector.ghostEquiv` is `ghostMap`. -/
 theorem ghostEquiv_def [Invertible (p : R)] :
     (ghostEquiv (p := p) (n := n) (R := R)).toRingHom = ghostMap := rfl
+
 @[simp, grind =] theorem ghostEquiv_apply [Invertible (p : R)] (x : TruncatedWittVector p n R) :
     ghostEquiv x = ghostMap x := rfl
+
 @[simp, grind =] theorem ghostComponent_ghostEquiv_symm [Invertible (p : R)] (g : Fin n → R)
     (i : Fin n) : ghostComponent i ((ghostEquiv (p := p) (n := n) (R := R)).symm g) = g i :=
   congrFun ((ghostEquiv (p := p) (n := n) (R := R)).apply_symm_apply g) i
@@ -649,11 +667,14 @@ coordinatewise as `x_i ↦ x_i ^ p`. -/
 /-- Explicit definition of `frobeniusEnd` as `TruncatedWittVector.map (_root_.frobenius R p)`. -/
 theorem frobeniusEnd_def :
     frobeniusEnd (p := p) (n := n) (R := R) = map (_root_.frobenius R p) := rfl
+
 @[simp, grind =] theorem coeff_frobeniusEnd (x : TruncatedWittVector p n R) (i : Fin n) :
     (frobeniusEnd x).coeff i = x.coeff i ^ p := rfl
+
 @[simp, grind =] theorem frobeniusEnd_wittVector_truncate (x : WittVector p R) :
     frobeniusEnd (WittVector.truncate n x) = WittVector.truncate n (WittVector.frobenius x) := by
   rw [frobeniusEnd_def, map_wittVector_truncate, ← WittVector.frobenius_eq_map_frobenius]
+
 /-- Truncation `truncate hm` commutes with the characteristic-`p` Frobenius endomorphism
 `frobeniusEnd`. -/
 @[simp, grind =] theorem truncate_frobeniusEnd (hm : n ≤ m) (x : TruncatedWittVector p m R) :
@@ -681,6 +702,7 @@ theorem frobeniusEnd_truncate_succ_eq_frobenius (x : TruncatedWittVector p (n + 
 @[simp, grind =] theorem verschiebung_frobeniusEnd (x : TruncatedWittVector p n R) :
     verschiebung (frobeniusEnd x) = frobeniusEnd (verschiebung x) := by
   rw [frobeniusEnd_def, frobeniusEnd_def, map_verschiebung]
+
 @[simp, grind =] theorem verschiebungIterate_frobeniusEnd (k : ℕ) (x : TruncatedWittVector p n R) :
     verschiebungIterate k (frobeniusEnd x) = frobeniusEnd (verschiebungIterate k x) := by
   rw [frobeniusEnd_def, frobeniusEnd_def, map_verschiebungIterate]
@@ -694,8 +716,10 @@ ring automorphism `W_n(R) ≃+* W_n(R)`. -/
 /-- Explicit definition of `frobeniusEquiv` as `mapEquiv (_root_.frobeniusEquiv R p)`. -/
 theorem frobeniusEquiv_def [PerfectRing R p] :
     frobeniusEquiv (p := p) (n := n) (R := R) = mapEquiv (_root_.frobeniusEquiv R p) := rfl
+
 @[simp, grind =] theorem frobeniusEquiv_apply [PerfectRing R p] (x : TruncatedWittVector p n R) :
     frobeniusEquiv x = frobeniusEnd x := rfl
+
 @[simp, grind =] theorem coeff_frobeniusEquiv_symm [PerfectRing R p]
     (x : TruncatedWittVector p n R) (i : Fin n) :
     ((frobeniusEquiv (p := p) (n := n) (R := R)).symm x).coeff i =

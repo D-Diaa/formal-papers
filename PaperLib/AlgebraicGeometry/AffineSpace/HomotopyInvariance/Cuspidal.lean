@@ -43,6 +43,7 @@ namespace Polynomial
 noncomputable section CuspidalPicard
 
 private abbrev Cusp := Polynomial.cuspidalSubalgebra
+
 private abbrev CuspFrac := FractionRing (Polynomial Cusp)
 
 private def cuspRatToFrac : ℚ[X] →+* CuspFrac :=
@@ -152,10 +153,14 @@ theorem injective_cuspidalPolyToFrac : Function.Injective cuspidalPolyToFrac := 
   exact (mul_eq_zero.mp hcn.symm).resolve_right (pow_ne_zero 2 Polynomial.X_ne_zero)
 
 private abbrev u₁_poly : ℚ[X][X] := 1 + Polynomial.C Polynomial.X * Polynomial.X
+
 private abbrev u₂_poly : ℚ[X][X] := Polynomial.C (Polynomial.X ^ 2)
+
 private abbrev w₁_poly : ℚ[X][X] := 1 - Polynomial.C Polynomial.X * Polynomial.X
+
 private def v₁_poly : ℚ[X][X] :=
   w₁_poly + Polynomial.C (Polynomial.C (1 / 2 : ℚ)) * Polynomial.X ^ 2 * u₂_poly
+
 private def v₂_poly : ℚ[X][X] :=
   Polynomial.C (Polynomial.C (1 / 2 : ℚ)) * Polynomial.X ^ 2 * w₁_poly
 

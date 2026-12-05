@@ -108,6 +108,7 @@ def coeff (a q α β γ δ : ℂ) : ℕ → ℂ
         (n + α) * (n + β) * coeff a q α β γ δ n) / (a * (n + 2 : ℂ) * (n + 1 + γ))
 
 @[simp, grind =] theorem coeff_zero (a q α β γ δ : ℂ) : coeff a q α β γ δ 0 = 1 := by rfl
+
 @[simp, grind =] theorem coeff_one (a q α β γ δ : ℂ) : coeff a q α β γ δ 1 = q / (a * γ) := by rfl
 
 @[simp, grind =]
@@ -747,10 +748,13 @@ private lemma contDiffOn_of_hasDerivAt_clm {E : Type*} [NormedAddCommGroup E] [N
       rw [derivWithin_of_isOpen hU hz, (hw z hz).deriv]
 
 private def anchorPt (a q α β γ δ : ℂ) : ℝ := -(localRadius a q α β γ δ / 2)
+
 private def clampCutoff (a q α β γ δ : ℂ) : ℝ := -(localRadius a q α β γ δ / 4)
+
 private def anchorInit (a q α β γ δ : ℂ) : ℂ × ℂ :=
   (localSeries a q α β γ δ (anchorPt a q α β γ δ : ℂ),
     deriv (localSeries a q α β γ δ) (anchorPt a q α β γ δ : ℂ))
+
 private def propSol (a q α β γ δ : ℂ) (z : ℝ) : ℂ × ℂ :=
   TauCeti.linearPropagator (clampedGen a q α β γ δ (clampCutoff a q α β γ δ))
     z (anchorPt a q α β γ δ) (anchorInit a q α β γ δ)

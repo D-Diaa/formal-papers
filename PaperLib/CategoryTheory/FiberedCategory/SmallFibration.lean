@@ -592,28 +592,45 @@ private noncomputable def idH (D : SmallSpanData p) : D.T ⟶ D.H :=
   D.liftSpan (𝟙 D.T) (𝟙 D.T) (Functor.IsStronglyCartesian.of_isIso p _ (𝟙 D.T))
 
 private lemma idH_s (D : SmallSpanData p) : D.idH ≫ D.s = 𝟙 D.T := D.liftSpan_s _ _ _
+
 private lemma idH_t (D : SmallSpanData p) : D.idH ≫ D.t = 𝟙 D.T := D.liftSpan_t _ _ _
+
 private noncomputable def compDom (D : SmallSpanData p) : 𝒮 := pullback (p.map D.t) (p.map D.s)
+
 private noncomputable def fst (D : SmallSpanData p) : D.compDom ⟶ p.obj D.H :=
   pullback.fst (p.map D.t) (p.map D.s)
+
 private noncomputable def snd (D : SmallSpanData p) : D.compDom ⟶ p.obj D.H :=
   pullback.snd (p.map D.t) (p.map D.s)
+
 private lemma isPullback (D : SmallSpanData p) : IsPullback D.fst D.snd (p.map D.t) (p.map D.s) :=
   IsPullback.of_hasPullback (p.map D.t) (p.map D.s)
+
 private noncomputable def P₁ (D : SmallSpanData p) : 𝒳 := D.c.obj D.fst
+
 private noncomputable def P₂ (D : SmallSpanData p) : 𝒳 := D.c.obj D.snd
+
 private noncomputable def π₁ (D : SmallSpanData p) : D.P₁ ⟶ D.H := D.c.lift D.fst
+
 private noncomputable def π₂ (D : SmallSpanData p) : D.P₂ ⟶ D.H := D.c.lift D.snd
+
 private lemma hP₁ (D : SmallSpanData p) : p.obj D.P₁ = D.compDom := D.c.proj D.fst
+
 private lemma hP₂ (D : SmallSpanData p) : p.obj D.P₂ = D.compDom := D.c.proj D.snd
+
 private lemma π₁_sc (D : SmallSpanData p) : p.IsStronglyCartesian D.fst D.π₁ :=
   D.c.instIsStronglyCartesian D.fst
+
 private lemma π₂_sc (D : SmallSpanData p) : p.IsStronglyCartesian D.snd D.π₂ :=
   D.c.instIsStronglyCartesian D.snd
+
 private lemma π₁_lift (D : SmallSpanData p) : p.IsHomLift D.fst D.π₁ := D.c.instIsHomLift D.fst
+
 private lemma π₂_lift (D : SmallSpanData p) : p.IsHomLift D.snd D.π₂ := D.c.instIsHomLift D.snd
+
 private lemma π₁_fac (D : SmallSpanData p) : p.map D.π₁ = eqToHom D.hP₁ ≫ D.fst := by
   simpa using fac_of_lift p D.π₁_lift
+
 private lemma π₂_fac (D : SmallSpanData p) : p.map D.π₂ = eqToHom D.hP₂ ≫ D.snd := by
   simpa using fac_of_lift p D.π₂_lift
 
@@ -657,14 +674,18 @@ private noncomputable def compH (D : SmallSpanData p) : D.P₁ ⟶ D.H :=
   D.liftSpan (D.π₁ ≫ D.s) (D.θ ≫ D.π₂ ≫ D.t) D.π₁_s_sc
 
 private lemma compH_s (D : SmallSpanData p) : D.compH ≫ D.s = D.π₁ ≫ D.s := D.liftSpan_s _ _ _
+
 private lemma compH_t (D : SmallSpanData p) : D.compH ≫ D.t = D.θ ≫ D.π₂ ≫ D.t := D.liftSpan_t _ _ _
+
 private noncomputable def compMor (D : SmallSpanData p) : D.compDom ⟶ p.obj D.H :=
   eqToHom D.hP₁.symm ≫ p.map D.compH
+
 private lemma compMor_src (D : SmallSpanData p) :
     D.compMor ≫ p.map D.s = D.fst ≫ p.map D.s := by
   dsimp only [compMor]
   rw [Category.assoc, ← p.map_comp, D.compH_s, p.map_comp, D.π₁_fac, ← Category.assoc,
     ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
+
 private lemma compMor_tgt (D : SmallSpanData p) :
     D.compMor ≫ p.map D.t = D.snd ≫ p.map D.t := by
   dsimp only [compMor]
@@ -1176,12 +1197,15 @@ private noncomputable def counitV (D : SmallSpanData p)
 private lemma counitU_s (D : SmallSpanData p)
     (A : InternalCategory.Externalization D.toInternalCategory) :
     D.counitU A ≫ D.s = D.genObj (D.fromExternalization.obj A) := D.liftSpan_s _ _ _
+
 private lemma counitU_t (D : SmallSpanData p)
     (A : InternalCategory.Externalization D.toInternalCategory) :
     D.counitU A ≫ D.t = D.c.lift A.fiber.toHom := D.liftSpan_t _ _ _
+
 private lemma counitV_s (D : SmallSpanData p)
     (A : InternalCategory.Externalization D.toInternalCategory) :
     D.counitV A ≫ D.s = D.c.lift A.fiber.toHom := D.liftSpan_s _ _ _
+
 private lemma counitV_t (D : SmallSpanData p)
     (A : InternalCategory.Externalization D.toInternalCategory) :
     D.counitV A ≫ D.t = D.genObj (D.fromExternalization.obj A) := D.liftSpan_t _ _ _

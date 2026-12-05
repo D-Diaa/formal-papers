@@ -89,8 +89,10 @@ noncomputable instance instModule : Module R (MalvenutoReutenauer R) where
   zero_smul x := congrArg mk (zero_smul R x.toFinsupp)
 
 @[simp] private lemma toFinsupp_zero : (0 : MalvenutoReutenauer R).toFinsupp = 0 := rfl
+
 @[simp] private lemma toFinsupp_add (x y : MalvenutoReutenauer R) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 @[simp] private lemma toFinsupp_smul (r : R) (x : MalvenutoReutenauer R) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
 

@@ -114,7 +114,9 @@ theorem visibleIn_iff_segment_subset {S : Set E} {p q : E} :
   ⟨fun h ↦ h.2.2, fun h ↦ ⟨h (left_mem_segment ℝ p q), h (right_mem_segment ℝ p q), h⟩⟩
 
 theorem visibleIn.mem_left {S : Set E} {p q : E} (h : visibleIn S p q) : p ∈ S := h.1
+
 theorem visibleIn.mem_right {S : Set E} {p q : E} (h : visibleIn S p q) : q ∈ S := h.2.1
+
 theorem visibleIn.segment_subset {S : Set E} {p q : E} (h : visibleIn S p q) :
     segment ℝ p q ⊆ S := h.2.2
 

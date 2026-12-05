@@ -415,10 +415,13 @@ variable {c : ℝ} {g u : ℝ → ℝ} {ν : Measure ℝ}
 
 theorem locallyIntegrable_sol (h : IsDistributionalDampedSecondOrderSol c g ν u) :
     LocallyIntegrable u volume := h.1
+
 theorem locallyIntegrable_drift (h : IsDistributionalDampedSecondOrderSol c g ν u) :
     LocallyIntegrable g volume := h.2.1
+
 theorem isLocallyFiniteMeasure (h : IsDistributionalDampedSecondOrderSol c g ν u) :
     IsLocallyFiniteMeasure ν := h.2.2.1
+
 theorem integral_eq (h : IsDistributionalDampedSecondOrderSol c g ν u)
     {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) (hφ_cs : HasCompactSupport φ) :
     ∫ s, u s * (c * deriv φ s - deriv (deriv φ) s) ∂volume =

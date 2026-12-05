@@ -101,6 +101,7 @@ theorem uniformCellIdx_le_iff_mem_Ico (K : ℕ) {t : ℝ} (ht : t ∈ Set.Ico (0
 
 theorem uniformGridLowerPt_def (K : ℕ) {d : ℕ} (x : Fin d → ℝ) :
     uniformGridLowerPt K x = fun i ↦ ((uniformCellIdx K (x i)).val : ℝ) / ((K + 1 : ℕ) : ℝ) := rfl
+
 @[simp, grind =] theorem uniformGridLowerPt_apply (K : ℕ) {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
     uniformGridLowerPt K x i = ((uniformCellIdx K (x i)).val : ℝ) / ((K + 1 : ℕ) : ℝ) := rfl
 
@@ -184,6 +185,7 @@ private lemma card_filter_cons_false {d : ℕ} (η' : Fin d → Bool) :
 
 private lemma ite_of_true {α : Type*} {p : Prop} [Decidable p] (hp : p) (a b : α) :
     (if p then a else b) = a := by split_ifs; rfl
+
 private lemma ite_of_false {α : Type*} {p : Prop} [Decidable p] (hp : ¬p) (a b : α) :
     (if p then a else b) = b := by split_ifs; rfl
 
@@ -931,7 +933,9 @@ theorem abs_integral_truncParamCube_sub_quadrature_le {J N : ℕ} (hN : 1 ≤ N)
 \subseteq [-1, 1]^J$. -/
 @[expose] noncomputable def haltonSymmSeq (J : ℕ) (n : ℕ) : Fin J → ℝ :=
   unitToSymmCube (haltonSeq J n)
+
 theorem haltonSymmSeq_def (J n : ℕ) : haltonSymmSeq J n = unitToSymmCube (haltonSeq J n) := rfl
+
 @[simp, grind =] theorem haltonSymmSeq_apply (J n : ℕ) (i : Fin J) :
     haltonSymmSeq J n i = 2 * haltonSeq J n i - 1 := rfl
 
@@ -1351,6 +1355,7 @@ theorem spikeMidpoint1D_properties :
 /-- The anti-diagonal simplex indicator $\mathbf{1}_{\{x_0 + x_1 \le 1\}}$ on $\mathbb{R}^2$. -/
 @[expose] noncomputable def simplexIndicator2D (x : Fin 2 → ℝ) : ℝ :=
   if x 0 + x 1 ≤ 1 then 1 else 0
+
 theorem simplexIndicator2D_def (x : Fin 2 → ℝ) :
     simplexIndicator2D x = if x 0 + x 1 ≤ 1 then 1 else 0 := rfl
 

@@ -86,30 +86,39 @@ instance : FunLike (ExtendedHermitianSeminorm V) V ℝ≥0∞ where
 
 @[ext] theorem ext {p q : ExtendedHermitianSeminorm V} (h : ∀ v, p v = q v) : p = q :=
   DFunLike.ext p q h
+
 @[simp] theorem map_zero (p : ExtendedHermitianSeminorm V) : p 0 = 0 := p.map_zero'
+
 @[simp] theorem map_smul (p : ExtendedHermitianSeminorm V) (c : ℂ) (v : V) :
     p (c • v) = (‖c‖₊ : ℝ≥0∞) * p v := p.map_smul' c v
+
 @[simp] theorem map_neg (p : ExtendedHermitianSeminorm V) (v : V) : p (-v) = p v := by
   simpa only [neg_smul, one_smul, nnNorm_neg, nnNorm_one, ENNReal.coe_one, one_mul] using
     p.map_smul (-1 : ℂ) v
+
 /-- Triangle inequality for an extended Hermitian seminorm. -/
 theorem add_le (p : ExtendedHermitianSeminorm V) (u v : V) :
     p (u + v) ≤ p u + p v := p.add_le' u v
+
 /-- Parallelogram identity characterizing an extended Hermitian seminorm. -/
 theorem parallelogram (p : ExtendedHermitianSeminorm V) (u v : V) :
     p (u + v) ^ 2 + p (u - v) ^ 2 = 2 * (p u ^ 2 + p v ^ 2) := p.parallelogram' u v
 
 /-- An extended Hermitian seminorm is **finite** if it never takes the value `⊤`. -/
 def IsFiniteSeminorm (p : ExtendedHermitianSeminorm V) : Prop := ∀ v : V, p v ≠ ⊤
+
 theorem isFiniteSeminorm_def (p : ExtendedHermitianSeminorm V) :
     p.IsFiniteSeminorm ↔ ∀ v : V, p v ≠ ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isFiniteSeminorm_iff {p : ExtendedHermitianSeminorm V} :
     p.IsFiniteSeminorm ↔ ∀ v : V, p v ≠ ⊤ := Iff.rfl
 
 /-- An extended Hermitian seminorm is **definite** if only the zero vector has norm `0`. -/
 def IsDefiniteSeminorm (p : ExtendedHermitianSeminorm V) : Prop := ∀ v : V, p v = 0 → v = 0
+
 theorem isDefiniteSeminorm_def (p : ExtendedHermitianSeminorm V) :
     p.IsDefiniteSeminorm ↔ ∀ v : V, p v = 0 → v = 0 := Iff.rfl
+
 @[simp, grind =] theorem isDefiniteSeminorm_iff {p : ExtendedHermitianSeminorm V} :
     p.IsDefiniteSeminorm ↔ ∀ v : V, p v = 0 → v = 0 := Iff.rfl
 
@@ -121,13 +130,17 @@ def comap (f : W →ₗ[ℂ] V) (p : ExtendedHermitianSeminorm V) :
   map_smul' c w := by rw [_root_.map_smul, p.map_smul]
   add_le' u v := by rw [map_add]; exact p.add_le (f u) (f v)
   parallelogram' u v := by rw [map_add, map_sub]; exact p.parallelogram (f u) (f v)
+
 theorem comap_def (f : W →ₗ[ℂ] V) (p : ExtendedHermitianSeminorm V) (w : W) :
     p.comap f w = p (f w) := rfl
+
 @[simp, grind =] theorem comap_apply (f : W →ₗ[ℂ] V) (p : ExtendedHermitianSeminorm V)
     (w : W) : p.comap f w = p (f w) := rfl
+
 /-- `comap` preserves finiteness of an extended Hermitian seminorm. -/
 theorem IsFiniteSeminorm.comap {p : ExtendedHermitianSeminorm V} (hp : p.IsFiniteSeminorm)
     (f : W →ₗ[ℂ] V) : (p.comap f).IsFiniteSeminorm := fun w ↦ hp (f w)
+
 /-- `comap` along an injective linear map preserves definiteness. -/
 theorem IsDefiniteSeminorm.comap {p : ExtendedHermitianSeminorm V} (hp : p.IsDefiniteSeminorm)
     {f : W →ₗ[ℂ] V} (hf : Function.Injective f) : (p.comap f).IsDefiniteSeminorm :=
@@ -142,14 +155,18 @@ noncomputable def scale (r : ℝ≥0) (p : ExtendedHermitianSeminorm V) :
   add_le' u v := (mul_le_mul_of_nonneg_left (p.add_le u v) (by simp)).trans_eq (mul_add _ _ _)
   parallelogram' u v := by
     rw [mul_pow, mul_pow, ← mul_add, p.parallelogram, mul_left_comm, mul_add, mul_pow, mul_pow]
+
 theorem scale_def (r : ℝ≥0) (p : ExtendedHermitianSeminorm V) (v : V) :
     p.scale r v = (r : ℝ≥0∞) * p v := rfl
+
 @[simp, grind =] theorem scale_apply (r : ℝ≥0) (p : ExtendedHermitianSeminorm V) (v : V) :
     p.scale r v = (r : ℝ≥0∞) * p v := rfl
+
 /-- `scale` preserves finiteness of an extended Hermitian seminorm. -/
 theorem IsFiniteSeminorm.scale {p : ExtendedHermitianSeminorm V} (hp : p.IsFiniteSeminorm)
     (r : ℝ≥0) : (p.scale r).IsFiniteSeminorm :=
   fun v ↦ ENNReal.mul_ne_top ENNReal.coe_ne_top (hp v)
+
 /-- `scale` by a strictly positive scalar preserves definiteness. -/
 theorem IsDefiniteSeminorm.scale {p : ExtendedHermitianSeminorm V} (hp : p.IsDefiniteSeminorm)
     {r : ℝ≥0} (hr : 0 < r) : (p.scale r).IsDefiniteSeminorm := fun v hv ↦
@@ -157,16 +174,21 @@ theorem IsDefiniteSeminorm.scale {p : ExtendedHermitianSeminorm V} (hp : p.IsDef
 
 /-- The `EReal`-valued logarithm `v ↦ ENNReal.log (p v)` of an extended Hermitian seminorm. -/
 noncomputable def logNorm (p : ExtendedHermitianSeminorm V) (v : V) : EReal := ENNReal.log (p v)
+
 theorem logNorm_def (p : ExtendedHermitianSeminorm V) (v : V) :
     p.logNorm v = ENNReal.log (p v) := rfl
+
 @[simp, grind =] theorem logNorm_zero (p : ExtendedHermitianSeminorm V) : p.logNorm 0 = ⊥ := by
   rw [logNorm_def, p.map_zero, ENNReal.log_zero]
+
 @[simp, grind =] theorem logNorm_comap (f : W →ₗ[ℂ] V) (p : ExtendedHermitianSeminorm V)
     (w : W) : (p.comap f).logNorm w = p.logNorm (f w) := rfl
+
 /-- Scaling by `0 < r` shifts `logNorm` additively by `Real.log r`. -/
 theorem logNorm_scale (p : ExtendedHermitianSeminorm V) {r : ℝ≥0} (hr : 0 < r) (v : V) :
     (p.scale r).logNorm v = (Real.log (r : ℝ) : EReal) + p.logNorm v := by
   rw [logNorm_def, scale_apply, ENNReal.log_mul_add, ENNReal.log_of_nnreal hr.ne', logNorm_def]
+
 /-- On a finite seminorm, `logNorm` never takes the value `⊤`. -/
 theorem logNorm_lt_top {p : ExtendedHermitianSeminorm V} (hp : p.IsFiniteSeminorm) (v : V) :
     p.logNorm v < ⊤ := ENNReal.log_lt_top_iff.2 (lt_top_iff_ne_top.2 (hp v))
@@ -185,12 +207,15 @@ noncomputable def ofInnerProductSpace (V : Type*) [SeminormedAddCommGroup V]
       apply NNReal.coe_injective; push_cast
       simpa only [sq] using parallelogram_law_with_norm ℂ u v :
       ‖u + v‖₊ ^ 2 + ‖u - v‖₊ ^ 2 = 2 * (‖u‖₊ ^ 2 + ‖v‖₊ ^ 2))
+
 @[simp, grind =] theorem ofInnerProductSpace_apply {V : Type*} [SeminormedAddCommGroup V]
     [InnerProductSpace ℂ V] (v : V) : ofInnerProductSpace V v = (‖v‖₊ : ℝ≥0∞) := rfl
+
 /-- The seminorm induced by an inner product space is finite everywhere. -/
 theorem isFiniteSeminorm_ofInnerProductSpace (V : Type*) [SeminormedAddCommGroup V]
     [InnerProductSpace ℂ V] :
     (ofInnerProductSpace V).IsFiniteSeminorm := fun _ ↦ ENNReal.coe_ne_top
+
 /-- The seminorm induced by a normed inner product space is definite. -/
 theorem isDefiniteSeminorm_ofInnerProductSpace (V : Type*) [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] : (ofInnerProductSpace V).IsDefiniteSeminorm := fun v hv ↦ by
@@ -200,11 +225,14 @@ theorem isDefiniteSeminorm_ofInnerProductSpace (V : Type*) [NormedAddCommGroup V
 noncomputable def euclideanPi (n : ℕ) : ExtendedHermitianSeminorm (Fin n → ℂ) :=
   (ofInnerProductSpace (EuclideanSpace ℂ (Fin n))).comap
     (EuclideanSpace.equiv (Fin n) ℂ).symm.toLinearMap
+
 @[simp, grind =] theorem euclideanPi_apply (n : ℕ) (v : Fin n → ℂ) :
     euclideanPi n v = (‖WithLp.toLp 2 v‖₊ : ℝ≥0∞) := rfl
+
 /-- `euclideanPi n` is finite everywhere. -/
 theorem isFiniteSeminorm_euclideanPi (n : ℕ) : (euclideanPi n).IsFiniteSeminorm :=
   (isFiniteSeminorm_ofInnerProductSpace _).comap _
+
 /-- `euclideanPi n` is definite. -/
 theorem isDefiniteSeminorm_euclideanPi (n : ℕ) : (euclideanPi n).IsDefiniteSeminorm :=
   (isDefiniteSeminorm_ofInnerProductSpace _).comap (EuclideanSpace.equiv (Fin n) ℂ).symm.injective
@@ -237,8 +265,10 @@ variable {A B : FiniteRankBundleCore ℂ M}
 /-- The `EReal`-valued logarithmic dual norm `x, w ↦ ENNReal.log (h.norm x w)`. -/
 noncomputable def logDualNorm (h : SingularDualMetric A) (x : M) (w : A.dual.core.Fiber x) :
     EReal := (h.norm x).logNorm w
+
 theorem logDualNorm_def (h : SingularDualMetric A) (x : M) (w : A.dual.core.Fiber x) :
     h.logDualNorm x w = ENNReal.log (h.norm x w) := rfl
+
 @[simp, grind =] theorem logDualNorm_zero (h : SingularDualMetric A) (x : M) :
     h.logDualNorm x 0 = ⊥ := (h.norm x).logNorm_zero
 
@@ -249,8 +279,10 @@ noncomputable def scaleFun (h : SingularDualMetric A) (ρ : M → ℝ≥0) (hρ 
   exists_open_dense_smooth_locus :=
     let ⟨U, hU_open, hU_dense, hU⟩ := h.exists_open_dense_smooth_locus
     ⟨U, hU_open, hU_dense, fun x hx ↦ ⟨(hU x hx).1.scale _, (hU x hx).2.scale (hρ x)⟩⟩
+
 @[simp, grind =] theorem scaleFun_norm (h : SingularDualMetric A) (ρ : M → ℝ≥0)
     (hρ : ∀ x, 0 < ρ x) (x : M) : (h.scaleFun ρ hρ).norm x = (h.norm x).scale (ρ x) := rfl
+
 /-- Rescaling shifts `logDualNorm` additively by `Real.log (ρ x)`. -/
 theorem logDualNorm_scaleFun (h : SingularDualMetric A) (ρ : M → ℝ≥0) (hρ : ∀ x, 0 < ρ x)
     (x : M) (w : A.dual.core.Fiber x) :
@@ -268,8 +300,10 @@ def pullback (h : SingularDualMetric A) (ν : C(M', M)) (hν : IsOpenMap ν) :
     obtain ⟨_, ⟨x', hx'V, rfl⟩, hx'U⟩ :=
       dense_iff_inter_open.1 hU_dense (ν '' V) (hν V hV) (hVne.image ν)
     exact ⟨x', hx'V, hx'U⟩
+
 @[simp, grind =] theorem pullback_norm (h : SingularDualMetric A) (ν : C(M', M))
     (hν : IsOpenMap ν) (x' : M') : (h.pullback ν hν).norm x' = h.norm (ν x') := rfl
+
 @[simp, grind =] theorem logDualNorm_pullback (h : SingularDualMetric A) (ν : C(M', M))
     (hν : IsOpenMap ν) (x' : M') (w : (A.pullback ν).dual.core.Fiber x') :
     (h.pullback ν hν).logDualNorm x' w = h.logDualNorm (ν x') w := rfl
@@ -298,11 +332,13 @@ noncomputable def quotientOfGenericallySurjective (h : SingularDualMetric A) (f 
       ⟨(hU₀ x hx₀).1.comap _, (hU₀ x hx₀).2.comap <| by
         change Function.Injective ((dualMap f).fiberMap x); rw [fiberMap_dualMap]
         exact piTranspose_injective_of_surjective (f.fiberMap x) (hU₁ x hx₁)⟩⟩
+
 @[simp, grind =] theorem quotientOfGenericallySurjective_norm (h : SingularDualMetric A)
     (f : A ⟶ B) (hf : ∃ U₁ : Set M, IsOpen U₁ ∧ Dense U₁ ∧
       ∀ x ∈ U₁, Function.Surjective (f.fiberMap x)) (x : M) :
     (h.quotientOfGenericallySurjective f hf).norm x =
       (h.norm x).comap ((dualMap f).fiberMap x).toLinearMap := rfl
+
 @[simp, grind =] theorem logDualNorm_quotientOfGenericallySurjective
     (h : SingularDualMetric A) (f : A ⟶ B) (hf : ∃ U₁ : Set M, IsOpen U₁ ∧ Dense U₁ ∧
       ∀ x ∈ U₁, Function.Surjective (f.fiberMap x)) (x : M) (w : B.dual.core.Fiber x) :
@@ -339,6 +375,7 @@ noncomputable def SingularDualMetric.euclideanTrivial (M : Type*) [TopologicalSp
   exists_open_dense_smooth_locus := ⟨Set.univ, isOpen_univ, dense_univ, fun _ _ ↦
     ⟨ExtendedHermitianSeminorm.isFiniteSeminorm_euclideanPi r,
       ExtendedHermitianSeminorm.isDefiniteSeminorm_euclideanPi r⟩⟩
+
 @[simp, grind =] theorem SingularDualMetric.euclideanTrivial_norm {M : Type*} [TopologicalSpace M]
     (r : ℕ) (x : M) :
     (SingularDualMetric.euclideanTrivial M r).norm x = ExtendedHermitianSeminorm.euclideanPi r :=
@@ -389,12 +426,14 @@ def IsHolomorphicSectionOn (A : FiniteRankBundleCore ℂ M)
     (U : Set M) (s : ∀ x : M, A.core.Fiber x) : Prop :=
   ContMDiffOn 𝓘(ℂ, E) (𝓘(ℂ, E).prod 𝓘(ℂ, Fin A.rank → ℂ)) ∞
     (fun x : M ↦ Bundle.TotalSpace.mk' (Fin A.rank → ℂ) (E := A.core.Fiber) x (s x)) U
+
 theorem isHolomorphicSectionOn_def (A : FiniteRankBundleCore ℂ M)
     (U : Set M) (s : ∀ x : M, A.core.Fiber x) :
     IsHolomorphicSectionOn E A U s ↔
       ContMDiffOn 𝓘(ℂ, E) (𝓘(ℂ, E).prod 𝓘(ℂ, Fin A.rank → ℂ)) ∞
         (fun x : M ↦ Bundle.TotalSpace.mk' (Fin A.rank → ℂ) (E := A.core.Fiber) x (s x)) U :=
   Iff.rfl
+
 @[simp, grind =] theorem isHolomorphicSectionOn_iff {A : FiniteRankBundleCore ℂ M}
     {U : Set M} {s : ∀ x : M, A.core.Fiber x} :
     IsHolomorphicSectionOn E A U s ↔
@@ -423,6 +462,7 @@ def SingularDualMetric.IsPositivelyCurved {A : FiniteRankBundleCore ℂ M}
         ∃ W : Set M, IsOpen W ∧ x ∈ W ∧ W ⊆ U ∩ e.source ∧
           Complex.IsPlurisubharmonicOn
             (fun z : E ↦ h.logDualNorm (e.symm z) (s (e.symm z))) (e '' W)
+
 theorem SingularDualMetric.isPositivelyCurved_def {A : FiniteRankBundleCore ℂ M}
     (h : SingularDualMetric A) :
     h.IsPositivelyCurved E ↔
@@ -438,8 +478,10 @@ variable (E) in
 positively curved singular dual Hermitian metric. -/
 def IsPositivelyCurved (A : FiniteRankBundleCore ℂ M) : Prop :=
   ∃ h : SingularDualMetric A, h.IsPositivelyCurved E
+
 theorem isPositivelyCurved_def (A : FiniteRankBundleCore ℂ M) :
     A.IsPositivelyCurved E ↔ ∃ h : SingularDualMetric A, h.IsPositivelyCurved E := Iff.rfl
+
 @[simp, grind =] theorem isPositivelyCurved_iff {A : FiniteRankBundleCore ℂ M} :
     A.IsPositivelyCurved E ↔ ∃ h : SingularDualMetric A, h.IsPositivelyCurved E := Iff.rfl
 end HolomorphicCore
@@ -468,6 +510,7 @@ def IsFormPsh (h : SingularDualMetric A)
                 (TauCeti.leviForm φ z v v).re) →
             Complex.IsPlurisubharmonicOn
               (fun z : E ↦ h.logDualNorm (e.symm z) (s (e.symm z)) + (φ z : EReal)) (e '' W)
+
 theorem isFormPsh_def (h : SingularDualMetric A)
     (σ : SmoothTwoForm 𝓘(ℝ, E) M) :
     h.IsFormPsh E σ ↔
@@ -758,15 +801,18 @@ theorem isPseudoEffectiveWith_def (A : FiniteRankBundleCore ℂ M)
     A.IsPseudoEffectiveWith E σ ↔ ∀ m : ℕ, 0 < m → ∀ ε : ℝ, 0 < ε →
       ∃ h : SingularDualMetric ((symmetricPower ℂ M m).obj A),
         h.IsFormPsh E (ε • σ) := Iff.rfl
+
 @[simp, grind =] theorem isPseudoEffectiveWith_iff
     {σ : SmoothTwoForm 𝓘(ℝ, E) M} :
     A.IsPseudoEffectiveWith E σ ↔ ∀ m : ℕ, 0 < m → ∀ ε : ℝ, 0 < ε →
       ∃ h : SingularDualMetric ((symmetricPower ℂ M m).obj A),
         h.IsFormPsh E (ε • σ) := Iff.rfl
+
 theorem isPseudoEffective_def (A : FiniteRankBundleCore ℂ M) :
     A.IsPseudoEffective E ↔
       ∃ σ : SmoothTwoForm 𝓘(ℝ, E) M,
         σ.IsHermitian E ∧ A.IsPseudoEffectiveWith E σ := Iff.rfl
+
 @[simp, grind =] theorem isPseudoEffective_iff :
     A.IsPseudoEffective E ↔
       ∃ σ : SmoothTwoForm 𝓘(ℝ, E) M,

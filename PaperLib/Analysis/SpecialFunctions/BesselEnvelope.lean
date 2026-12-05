@@ -419,8 +419,8 @@ theorem two_div_pi_le_liouvilleEnergy {ν x : ℝ} (hν : |ν| ≤ 1 / 2) (hx : 
   filter_upwards [eventually_ge_atTop x] with y hy
   exact antitoneOn_liouvilleEnergy hν hx (hx.trans_le hy) hy
 
-/-- Strict sharpness witness at `ν = 0`: for every `0 < x`, `2 / π < liouvilleEnergy 0 x`, showing
-that the condition `1 / 2 ≤ |ν|` in `Real.liouvilleEnergy_le_two_div_pi` is sharp. -/
+/-- Strict lower bound at `ν = 0`: for every `0 < x`, `2 / π < liouvilleEnergy 0 x`, showing
+that `Real.liouvilleEnergy_le_two_div_pi` does not hold without a lower bound on `|ν|`. -/
 theorem two_div_pi_lt_liouvilleEnergy_zero {x : ℝ} (hx : 0 < x) :
     2 / π < liouvilleEnergy 0 x := by
   refine lt_of_le_of_ne (two_div_pi_le_liouvilleEnergy (by norm_num) hx) fun heq ↦ ?_

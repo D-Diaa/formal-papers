@@ -236,11 +236,15 @@ instance instPartialOrder : PartialOrder (CHyperideal R) := .ofSetLike (CHyperid
 @[simp] lemma toHyperideal_le_iff : I.toHyperideal ≤ J.toHyperideal ↔ I ≤ J := Iff.rfl
 
 lemma zero_mem (I : CHyperideal R) : (0 : R) ∈ I := I.toHyperideal.zero_mem
+
 lemma add_mem (I : CHyperideal R) {a b : R} (ha : a ∈ I) (hb : b ∈ I) : a + b ∈ I :=
   I.toHyperideal.add_mem ha hb
+
 lemma neg_mem (I : CHyperideal R) {a : R} (ha : a ∈ I) : -a ∈ I := I.toHyperideal.neg_mem ha
+
 lemma sub_mem (I : CHyperideal R) {a b : R} (ha : a ∈ I) (hb : b ∈ I) : a - b ∈ I :=
   I.toHyperideal.sub_mem ha hb
+
 lemma sum_mem (I : CHyperideal R) {ι : Type*} {s : Finset ι} {f : ι → R}
     (h : ∀ i ∈ s, f i ∈ I) : ∑ i ∈ s, f i ∈ I := I.toHyperideal.sum_mem h
 
@@ -331,11 +335,16 @@ instance instCompleteLattice : CompleteLattice (CHyperideal R) where
     fun _ hM _ hx ↦ mem_iInter₂.mp hx _ hM⟩
 
 @[simp] lemma coe_top : ((⊤ : CHyperideal R) : Set R) = Set.univ := by rfl
+
 @[simp] lemma mem_top (x : R) : x ∈ (⊤ : CHyperideal R) := trivial
+
 @[simp] lemma toHyperideal_top : (⊤ : CHyperideal R).toHyperideal = ⊤ := by rfl
+
 @[simp] lemma coe_inf (I J : CHyperideal R) :
     ((I ⊓ J : CHyperideal R) : Set R) = (I : Set R) ∩ J := by rfl
+
 @[simp, grind =] lemma mem_inf : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := Iff.rfl
+
 @[simp] lemma toHyperideal_inf (I J : CHyperideal R) :
     (I ⊓ J).toHyperideal = I.toHyperideal ⊓ J.toHyperideal := by rfl
 

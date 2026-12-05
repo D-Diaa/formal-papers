@@ -274,6 +274,7 @@ def graphMap (γ : CurveFragment X) (t : γ.dom) : CurveGraphPoint X :=
   WithLp.toLp 2 ((t : ℝ), γ.toFun t)
 
 @[simp] lemma graphMap_fst (γ : CurveFragment X) (t : γ.dom) : (γ.graphMap t).fst = (t : ℝ) := rfl
+
 @[simp] lemma graphMap_snd (γ : CurveFragment X) (t : γ.dom) : (γ.graphMap t).snd = γ.toFun t := rfl
 
 /-- `CurveFragment.graphMap` is continuous on `γ.dom`. -/

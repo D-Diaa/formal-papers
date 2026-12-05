@@ -57,6 +57,7 @@ open scoped ENNReal NNReal Topology
 private lemma bvOn_Icc {f : ℝ≥0 → ℝ} (hf : LocallyBoundedVariationOn f Set.univ) (a b : ℝ≥0) :
     BoundedVariationOn f (Set.Icc a b) := by
   simpa only [Set.univ_inter] using hf a b (Set.mem_univ _) (Set.mem_univ _)
+
 private lemma eVariationOn_const_mul {f : ℝ≥0 → ℝ} (c : ℝ) (s : Set ℝ≥0) :
     eVariationOn (fun t ↦ c * f t) s = ENNReal.ofReal |c| * eVariationOn f s := by
   have he (x y : ℝ≥0) : edist (c * f x) (c * f y) = ENNReal.ofReal |c| * edist (f x) (f y) := by
@@ -77,30 +78,37 @@ variable {Ω : Type*}
 /-- Pathwise signed total variation process of `X : ℝ≥0 → Ω → ℝ` from `t₀` to `t`. -/
 @[expose] def totalVariationProcess (X : ℝ≥0 → Ω → ℝ) (t₀ t : ℝ≥0) (ω : Ω) : ℝ :=
   _root_.variationOnFromTo (fun s ↦ X s ω) Set.univ t₀ t
+
 /-- Definitional unfolding lemma for `PaperLib.MeasureTheory.totalVariationProcess`. -/
 theorem totalVariationProcess_def (X : ℝ≥0 → Ω → ℝ) :
     totalVariationProcess X =
       fun t₀ t ω ↦ _root_.variationOnFromTo (fun s ↦ X s ω) Set.univ t₀ t := rfl
+
 @[grind =]
 theorem totalVariationProcess_apply (X : ℝ≥0 → Ω → ℝ) (t₀ t : ℝ≥0) (ω : Ω) :
     totalVariationProcess X t₀ t ω = _root_.variationOnFromTo (fun s ↦ X s ω) Set.univ t₀ t := rfl
+
 /-- Total variation from `t₀` to itself vanishes identically. -/
 theorem totalVariationProcess_self (X : ℝ≥0 → Ω → ℝ) (t₀ : ℝ≥0) (ω : Ω) :
     totalVariationProcess X t₀ t₀ ω = 0 := _root_.variationOnFromTo.self (fun s ↦ X s ω) Set.univ t₀
+
 /-- Total variation from `t₀` to `t` is nonnegative whenever `t₀ ≤ t`. -/
 theorem totalVariationProcess_nonneg (X : ℝ≥0 → Ω → ℝ) {t₀ t : ℝ≥0} (ht : t₀ ≤ t) (ω : Ω) :
     0 ≤ totalVariationProcess X t₀ t ω := _root_.variationOnFromTo.nonneg_of_le _ Set.univ ht
+
 /-- For `t₀ ≤ t`, `totalVariationProcess X t₀ t ω` equals `(eVariationOn ... (Icc t₀ t)).toReal`. -/
 theorem totalVariationProcess_eq_toReal_eVariationOn (X : ℝ≥0 → Ω → ℝ) {t₀ t : ℝ≥0}
     (ht : t₀ ≤ t) (ω : Ω) :
     totalVariationProcess X t₀ t ω = (eVariationOn (fun s ↦ X s ω) (Set.Icc t₀ t)).toReal := by
   rw [totalVariationProcess_apply, _root_.variationOnFromTo.eq_of_le _ _ ht, Set.univ_inter]
+
 /-- Monotonicity of `t ↦ totalVariationProcess X t₀ t ω` along locally bounded-variation paths. -/
 theorem totalVariationProcess_mono {X : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hX : LocallyBoundedVariationOn (fun s ↦ X s ω) Set.univ) (t₀ : ℝ≥0)
     {s t : ℝ≥0} (hst : s ≤ t) :
     totalVariationProcess X t₀ s ω ≤ totalVariationProcess X t₀ t ω :=
   _root_.variationOnFromTo.monotoneOn hX (Set.mem_univ t₀) (Set.mem_univ s) (Set.mem_univ t) hst
+
 /-- Scaling a process by `c : ℝ` scales its total variation process by `|c|`. -/
 theorem totalVariationProcess_const_mul (c : ℝ) (X : ℝ≥0 → Ω → ℝ) (t₀ t : ℝ≥0) (ω : Ω) :
     totalVariationProcess (fun s ω' ↦ c * X s ω') t₀ t ω =
@@ -110,6 +118,7 @@ theorem totalVariationProcess_const_mul (c : ℝ) (X : ℝ≥0 → Ω → ℝ) (
       eVariationOn_const_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg c)]
   · simp only [totalVariationProcess_apply, _root_.variationOnFromTo.eq_of_ge _ _ (le_of_not_ge ht),
       eVariationOn_const_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg c), mul_neg]
+
 /-- Triangle inequality for `totalVariationProcess` of a sum on bounded-variation paths. -/
 theorem totalVariationProcess_add_le {X Y : ℝ≥0 → Ω → ℝ} {t₀ t : ℝ≥0} {ω : Ω}
     (ht : t₀ ≤ t) (hX : BoundedVariationOn (fun s ↦ X s ω) (Set.Icc t₀ t))
@@ -121,23 +130,27 @@ theorem totalVariationProcess_add_le {X Y : ℝ≥0 → Ω → ℝ} {t₀ t : �
     totalVariationProcess_eq_toReal_eVariationOn _ ht, ← ENNReal.toReal_add hX hY]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hX, hY⟩)
     (_root_.eVariationOn.add_le (f := fun s ↦ X s ω) (g := fun s ↦ Y s ω) (s := Set.Icc t₀ t))
+
 /-- On `[t₀, t]` of bounded variation, `|X s ω - X t₀ ω| ≤ totalVariationProcess X t₀ t ω`. -/
 theorem abs_sub_le_totalVariationProcess_of_mem_Icc {X : ℝ≥0 → Ω → ℝ} {t₀ s t : ℝ≥0} {ω : Ω}
     (hs : s ∈ Set.Icc t₀ t) (hX : BoundedVariationOn (fun u ↦ X u ω) (Set.Icc t₀ t)) :
     |X s ω - X t₀ ω| ≤ totalVariationProcess X t₀ t ω := by
   rw [totalVariationProcess_eq_toReal_eVariationOn X (hs.1.trans hs.2) ω, ← Real.dist_eq]
   exact hX.dist_le hs ⟨le_rfl, hs.1.trans hs.2⟩
+
 /-- Under bounded variation on `[t₀, t]`, `|X t ω - X t₀ ω| ≤ totalVariationProcess X t₀ t ω`. -/
 theorem abs_sub_le_totalVariationProcess {X : ℝ≥0 → Ω → ℝ} {t₀ t : ℝ≥0} {ω : Ω}
     (ht : t₀ ≤ t) (hX : BoundedVariationOn (fun s ↦ X s ω) (Set.Icc t₀ t)) :
     |X t ω - X t₀ ω| ≤ totalVariationProcess X t₀ t ω :=
   abs_sub_le_totalVariationProcess_of_mem_Icc ⟨ht, le_rfl⟩ hX
+
 /-- The total variation process of a continuous strongly adapted process is strongly adapted. -/
 theorem StronglyAdapted.totalVariationProcess {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} (hX : StronglyAdapted ℱ X)
     (hc : ∀ ω, Continuous (fun t ↦ X t ω)) :
     StronglyAdapted ℱ (fun t ω ↦ PaperLib.MeasureTheory.totalVariationProcess X 0 t ω) :=
   hX.variationOnFromTo hc
+
 /-- The total variation process of a continuous locally BV adapted process is predictable. -/
 theorem StronglyAdapted.isStronglyPredictable_totalVariationProcess {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} (hX : StronglyAdapted ℱ X)
@@ -145,6 +158,7 @@ theorem StronglyAdapted.isStronglyPredictable_totalVariationProcess {mΩ : Measu
     (hv : ∀ ω, LocallyBoundedVariationOn (fun t ↦ X t ω) Set.univ) :
     IsStronglyPredictable ℱ (fun t ω ↦ PaperLib.MeasureTheory.totalVariationProcess X 0 t ω) :=
   hX.isStronglyPredictable_variationOnFromTo hc hv
+
 /-- `totalVariationProcess A 0 T` is `AEStronglyMeasurable` for adapted `P`-a.s. continuous `A`. -/
 theorem aestronglyMeasurable_totalVariationProcess_of_ae_continuous {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {A : ℝ≥0 → Ω → ℝ} (T : ℝ≥0)
@@ -176,24 +190,30 @@ variable {Ω : Type*}
 /-- Discrete-time cumulative total variation of `A : ℕ → Ω → ℝ` up to step `n`. -/
 @[expose] def discreteTotalVariation (A : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   ∑ k ∈ Finset.range n, |A (k + 1) ω - A k ω|
+
 /-- Definitional unfolding lemma for `PaperLib.MeasureTheory.discreteTotalVariation`. -/
 theorem discreteTotalVariation_def (A : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     discreteTotalVariation A n ω = ∑ k ∈ Finset.range n, |A (k + 1) ω - A k ω| := rfl
+
 @[simp, grind =]
 theorem discreteTotalVariation_zero (A : ℕ → Ω → ℝ) (ω : Ω) :
     discreteTotalVariation A 0 ω = 0 := by simp [discreteTotalVariation_def]
+
 /-- Step-recurrence formula for `discreteTotalVariation`. -/
 theorem discreteTotalVariation_succ (A : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     discreteTotalVariation A (n + 1) ω =
       discreteTotalVariation A n ω + |A (n + 1) ω - A n ω| := by
   simp [discreteTotalVariation_def, Finset.sum_range_succ]
+
 /-- Discrete total variation is nonnegative. -/
 theorem discreteTotalVariation_nonneg (A : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     0 ≤ discreteTotalVariation A n ω := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 /-- Discrete total variation is nondecreasing in `n`. -/
 theorem discreteTotalVariation_mono (A : ℕ → Ω → ℝ) {m n : ℕ} (hmn : m ≤ n) (ω : Ω) :
     discreteTotalVariation A m ω ≤ discreteTotalVariation A n ω :=
   Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmn) fun _ _ _ ↦ abs_nonneg _
+
 /-- Discrete increment bound from time `0`: `|A n ω - A 0 ω| ≤ discreteTotalVariation A n ω`. -/
 theorem abs_sub_zero_le_discreteTotalVariation (A : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     |A n ω - A 0 ω| ≤ discreteTotalVariation A n ω := by
@@ -203,6 +223,7 @@ theorem abs_sub_zero_le_discreteTotalVariation (A : ℕ → Ω → ℝ) (n : ℕ
     rw [discreteTotalVariation_succ]
     have htri := abs_add_le (A (k + 1) ω - A k ω) (A k ω - A 0 ω)
     rw [sub_add_sub_cancel] at htri; linarith
+
 /-- Discrete total variation of a strongly adapted process is strongly adapted. -/
 theorem StronglyAdapted.discreteTotalVariation {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {A : ℕ → Ω → ℝ} (hA : StronglyAdapted ℱ A) :
@@ -232,6 +253,7 @@ and `A` is strongly predictable, started at `0`, with pathwise locally bounded v
     (M 0 =ᵐ[P] 0) ∧ IsStronglyPredictable ℱ A ∧ (A 0 =ᵐ[P] 0) ∧
     (∀ ω, LocallyBoundedVariationOn (fun t ↦ A t ω) Set.univ) ∧
     ∀ t ∈ Set.Icc 0 T, X t =ᵐ[P] fun ω ↦ X₀ ω + M t ω + A t ω
+
 @[grind =]
 theorem isSpecialSemimartingaleDecomp_iff :
     IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A ↔
@@ -239,26 +261,33 @@ theorem isSpecialSemimartingaleDecomp_iff :
         (M 0 =ᵐ[P] 0) ∧ IsStronglyPredictable ℱ A ∧ (A 0 =ᵐ[P] 0) ∧
         (∀ ω, LocallyBoundedVariationOn (fun t ↦ A t ω) Set.univ) ∧
         ∀ t ∈ Set.Icc 0 T, X t =ᵐ[P] fun ω ↦ X₀ ω + M t ω + A t ω := Iff.rfl
+
 /-- Initial `ℱ 0`-measurability of `X₀`. -/
 theorem IsSpecialSemimartingaleDecomp.stronglyMeasurable_init
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) : StronglyMeasurable[ℱ 0] X₀ := h.1
+
 /-- Local-martingale component `M`. -/
 theorem IsSpecialSemimartingaleDecomp.locally_martingale
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) :
     Locally (fun Y ↦ Martingale Y ℱ P) ℱ M P := h.2.1
+
 /-- Almost sure vanishing `M 0 =ᵐ[P] 0`. -/
 theorem IsSpecialSemimartingaleDecomp.martingale_zero
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) : M 0 =ᵐ[P] 0 := h.2.2.1
+
 /-- Strong predictability of the drift component `A`. -/
 theorem IsSpecialSemimartingaleDecomp.isStronglyPredictable_drift
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) : IsStronglyPredictable ℱ A := h.2.2.2.1
+
 /-- Almost sure vanishing `A 0 =ᵐ[P] 0`. -/
 theorem IsSpecialSemimartingaleDecomp.drift_zero
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) : A 0 =ᵐ[P] 0 := h.2.2.2.2.1
+
 /-- Pathwise locally bounded variation of `A`. -/
 theorem IsSpecialSemimartingaleDecomp.locallyBoundedVariationOn_drift
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) (ω : Ω) :
     LocallyBoundedVariationOn (fun t ↦ A t ω) Set.univ := h.2.2.2.2.2.1 ω
+
 /-- Almost sure decomposition identity `X t =ᵐ[P] X₀ + M t + A t` on `[0, T]`. -/
 theorem IsSpecialSemimartingaleDecomp.ae_eq_add
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) {t : ℝ≥0} (ht : t ∈ Set.Icc 0 T) :
@@ -275,6 +304,7 @@ theorem IsSpecialSemimartingaleDecomp.ae_eq_add
     (∀ ω, LocallyBoundedVariationOn (fun t ↦ A t ω) Set.univ) ∧
     MemLp (totalVariationProcess A 0 T) 2 P ∧
     ∀ t ∈ Set.Icc 0 T, X t =ᵐ[P] fun ω ↦ X₀ ω + M t ω + A t ω
+
 @[grind =]
 theorem isL2SpecialSemimartingaleDecomp_iff :
     IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A ↔
@@ -284,22 +314,27 @@ theorem isL2SpecialSemimartingaleDecomp_iff :
         (∀ ω, LocallyBoundedVariationOn (fun t ↦ A t ω) Set.univ) ∧
         MemLp (totalVariationProcess A 0 T) 2 P ∧
         ∀ t ∈ Set.Icc 0 T, X t =ᵐ[P] fun ω ↦ X₀ ω + M t ω + A t ω := Iff.rfl
+
 /-- Every `L^2`-special semimartingale decomposition is a special semimartingale decomposition. -/
 theorem isSpecialSemimartingaleDecomp_of_isL2
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) :
     IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A :=
   ⟨h.1, Locally.of_prop h.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1,
     h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2⟩
+
 /-- Square-integrability of `X₀`. -/
 theorem IsL2SpecialSemimartingaleDecomp.memLp_init
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) : MemLp X₀ 2 P := h.2.1
+
 /-- True `(ℱ, P)`-martingality of `M`. -/
 theorem IsL2SpecialSemimartingaleDecomp.martingale
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) : Martingale M ℱ P := h.2.2.1
+
 /-- Square-integrability of `M t` on `[0, T]`. -/
 theorem IsL2SpecialSemimartingaleDecomp.memLp_martingale
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) {t : ℝ≥0} (ht : t ∈ Set.Icc 0 T) :
     MemLp (M t) 2 P := h.2.2.2.1 t ht
+
 /-- Square-integrability of `totalVariationProcess A 0 T`. -/
 theorem IsL2SpecialSemimartingaleDecomp.memLp_totalVariation
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) :
@@ -310,6 +345,7 @@ private lemma locallyBV_const_mul {f : ℝ≥0 → ℝ} {s : Set ℝ≥0} (c : �
   fun a b ha hb ↦ by
     rw [BoundedVariationOn, eVariationOn_const_mul]
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hf a b ha hb)
+
 private lemma locally_martingale_const_mul (c : ℝ)
     (hM : Locally (fun Y ↦ Martingale Y ℱ P) ℱ M P) :
     Locally (fun Y ↦ Martingale Y ℱ P) ℱ (fun t ω ↦ c * M t ω) P := by
@@ -317,6 +353,7 @@ private lemma locally_martingale_const_mul (c : ℝ)
   convert (hM.stoppedProcess_localSeq n).smul c using 1
   ext t ω; simp only [Pi.smul_apply, smul_eq_mul, stoppedProcess_indicator_comm',
     Set.indicator_apply, Set.mem_ofPred_eq, stoppedProcess]; split_ifs <;> simp
+
 private lemma locally_martingale_add_of_continuous [IsFiniteMeasure P] {N : ℝ≥0 → Ω → ℝ}
     (hM_sa : StronglyAdapted ℱ M) (hN_sa : StronglyAdapted ℱ N)
     (hM_cont : ∀ ω, Continuous (fun t ↦ M t ω)) (hN_cont : ∀ ω, Continuous (fun t ↦ N t ω))
@@ -359,6 +396,7 @@ private lemma locally_martingale_add_of_continuous [IsFiniteMeasure P] {N : ℝ�
     rw [h1, h2, Set.indicator_of_mem (hp'.trans_le inf_le_left),
       Set.indicator_of_mem (hp'.trans_le inf_le_right)]; rfl
   · rw [Set.indicator_of_notMem hp, Set.indicator_of_notMem hp]
+
 /-- Scaling a special semimartingale decomposition by `c : ℝ`. -/
 theorem IsSpecialSemimartingaleDecomp.const_mul (c : ℝ)
     (h : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M A) :
@@ -369,6 +407,7 @@ theorem IsSpecialSemimartingaleDecomp.const_mul (c : ℝ)
     h.drift_zero.mono fun _ hω ↦ by simp [hω],
     fun ω ↦ locallyBV_const_mul c (h.locallyBoundedVariationOn_drift ω),
     fun t ht ↦ (h.ae_eq_add ht).mono fun _ hω ↦ by dsimp only; rw [hω]; ring⟩
+
 /-- Adding two continuous-martingale special semimartingale decompositions. -/
 theorem IsSpecialSemimartingaleDecomp.add_of_continuous [IsFiniteMeasure P]
     (h₁ : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M₁ A₁)
@@ -387,6 +426,7 @@ theorem IsSpecialSemimartingaleDecomp.add_of_continuous [IsFiniteMeasure P]
     fun t ht ↦ ?_⟩
   filter_upwards [h₁.ae_eq_add ht, h₂.ae_eq_add ht] with ω hω₁ hω₂
   dsimp only [Pi.add_apply] at hω₁ hω₂ ⊢; linarith
+
 /-- Scaling an `L^2`-special semimartingale decomposition by `c : ℝ`. -/
 theorem IsL2SpecialSemimartingaleDecomp.const_mul (c : ℝ)
     (h : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M A) :
@@ -401,6 +441,7 @@ theorem IsL2SpecialSemimartingaleDecomp.const_mul (c : ℝ)
     fun t ht ↦ (hs.ae_eq_add ht).mono fun _ hω ↦ by dsimp only; rw [hω]; ring⟩
   convert h.memLp_totalVariation.const_mul |c| using 1
   ext ω; exact totalVariationProcess_const_mul c A 0 T ω
+
 /-- Adding two `L^2`-special semimartingale decompositions with `P`-a.s. continuous drifts. -/
 theorem IsL2SpecialSemimartingaleDecomp.add
     (h₁ : IsL2SpecialSemimartingaleDecomp ℱ P T X X₀ M₁ A₁)
@@ -444,24 +485,29 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω}
 @[expose] def IsPredictableDiscrete [TopologicalSpace E] (ℱ : Filtration ℕ mΩ)
     (M : ℕ → Ω → E) : Prop :=
   StronglyMeasurable[ℱ 0] (M 0) ∧ ∀ n, StronglyMeasurable[ℱ n] (M (n + 1))
+
 @[grind =]
 theorem isPredictableDiscrete_iff [TopologicalSpace E] {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → E} :
     IsPredictableDiscrete ℱ M ↔
       StronglyMeasurable[ℱ 0] (M 0) ∧ ∀ n, StronglyMeasurable[ℱ n] (M (n + 1)) := Iff.rfl
+
 /-- `IsPredictableDiscrete` is equivalent to Mathlib's `IsStronglyPredictable` on `ℕ`. -/
 theorem isPredictableDiscrete_iff_isStronglyPredictable [TopologicalSpace E]
     {ℱ : Filtration ℕ mΩ} {M : ℕ → Ω → E} :
     IsPredictableDiscrete ℱ M ↔ IsStronglyPredictable ℱ M :=
   (MeasureTheory.IsStronglyPredictable.iff_measurable_add_one).symm
+
 /-- Any constant discrete-time process is predictable. -/
 theorem isPredictableDiscrete_const [TopologicalSpace E] (ℱ : Filtration ℕ mΩ) (c : E) :
     IsPredictableDiscrete ℱ (fun _ _ ↦ c) :=
   ⟨stronglyMeasurable_const, fun _ ↦ stronglyMeasurable_const⟩
+
 /-- Every discrete predictable process is strongly adapted. -/
 theorem IsPredictableDiscrete.stronglyAdapted [TopologicalSpace E] {ℱ : Filtration ℕ mΩ}
     {M : ℕ → Ω → E} (hM : IsPredictableDiscrete ℱ M) : StronglyAdapted ℱ M
   | 0 => hM.1
   | n + 1 => (hM.2 n).mono (ℱ.mono (Nat.le_succ n))
+
 /-- **Discrete-time predictable martingale vanishing**: every predictable `(ℱ, P)`-martingale
 started at `0` vanishes `P`-almost surely at every step `n`. -/
 theorem ae_eq_zero_of_martingale_of_isPredictableDiscrete
@@ -469,6 +515,7 @@ theorem ae_eq_zero_of_martingale_of_isPredictableDiscrete
     {ℱ : Filtration ℕ mΩ} {P : Measure Ω} [SigmaFiniteFiltration P ℱ] {M : ℕ → Ω → E}
     (hM : Martingale M ℱ P) (hpred : IsPredictableDiscrete ℱ M) (hM0 : M 0 =ᵐ[P] 0) (n : ℕ) :
     M n =ᵐ[P] 0 := (hM.eq_zero_of_predictable hpred.2 n).trans hM0
+
 /-- **Uniqueness of discrete-time Doob–Meyer decompositions**. -/
 theorem ae_eq_of_discrete_semimartingale_decomp
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -522,6 +569,7 @@ theorem locally_martingale_const_min [SigmaFiniteFiltration P ℱ]
       exact congrArg (M · ω) (show min (min t u) T = min (min T t) u by
         rw [min_assoc, min_comm u T, ← min_assoc, min_comm t T])
   · simp
+
 /-- **Continuous bounded-variation local martingale vanishing on `[0, T]`**. -/
 theorem ae_eq_zero_of_locally_martingale_of_continuous_bv_Icc [IsFiniteMeasure P]
     (hM : Locally (fun Y ↦ Martingale Y ℱ P) ℱ (fun t ω ↦ M (min t T) ω) P)
@@ -542,6 +590,7 @@ theorem ae_eq_zero_of_locally_martingale_of_continuous_bv_Icc [IsFiniteMeasure P
   filter_upwards [indist_zero_of_locally_martingale_of_locallyBoundedVariationOn hM
     (by simpa only [min_eq_left zero_le] using hM0) hclamped] with ω hω
   simpa only [min_eq_left ht.2, Pi.zero_apply] using hω t
+
 private lemma ae_eq_init_of_isSpecialSemimartingaleDecomp
     (h₁ : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M₁ A₁)
     (h₂ : IsSpecialSemimartingaleDecomp ℱ P T X X₀' M₂ A₂) : X₀ =ᵐ[P] X₀' := by
@@ -549,6 +598,7 @@ private lemma ae_eq_init_of_isSpecialSemimartingaleDecomp
   filter_upwards [h₁.ae_eq_add h0, h₂.ae_eq_add h0, h₁.martingale_zero, h₂.martingale_zero,
     h₁.drift_zero, h₂.drift_zero] with ω hx1 hx2 hm1 hm2 ha1 ha2
   dsimp only [Pi.zero_apply] at hm1 hm2 ha1 ha2; linarith
+
 /-- **Canonical special semimartingale decomposition uniqueness (true-martingale case)**. -/
 theorem ae_eq_of_isSpecialSemimartingaleDecomp_of_martingale [IsFiniteMeasure P]
     (h₁ : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M₁ A₁)
@@ -581,6 +631,7 @@ theorem ae_eq_of_isSpecialSemimartingaleDecomp_of_martingale [IsFiniteMeasure P]
     dsimp only [B, Pi.sub_apply, Pi.zero_apply] at hba hb; exact sub_eq_zero.mp (hba.trans hb)
   · filter_upwards [hB_zero ht] with ω hb
     dsimp only [B, Pi.sub_apply, Pi.zero_apply] at hb; linarith
+
 /-- **Canonical special semimartingale decomposition uniqueness (continuous case)**. -/
 theorem ae_eq_of_isSpecialSemimartingaleDecomp_of_continuous [IsFiniteMeasure P]
     (h₁ : IsSpecialSemimartingaleDecomp ℱ P T X X₀ M₁ A₁)
@@ -627,6 +678,7 @@ private lemma bddAbove_image_Icc_of_continuousOn {T : ℝ≥0} {g : ℝ≥0 → 
     (hg : ContinuousOn g (Set.Icc 0 T)) : BddAbove (g '' Set.Icc 0 T) := by
   rw [show g '' Set.Icc 0 T = (fun t : Set.Icc (0 : ℝ≥0) T ↦ g t.1) '' Set.univ by ext y; simp]
   exact (isCompact_univ.image (hg.comp_continuous continuous_subtype_val fun t ↦ t.2)).bddAbove
+
 private lemma aestronglyMeasurable_sSup_Icc {P : Measure Ω} (T : ℝ≥0)
     {f : ℝ≥0 → Ω → ℝ} (hf_aem : ∀ t ∈ Set.Icc 0 T, AEMeasurable (f t) P)
     (hf_cont : ∀ᵐ ω ∂P, ContinuousOn (fun t ↦ f t ω) (Set.Icc 0 T))
@@ -758,6 +810,7 @@ theorem memLp_sSup_sum_sq_Icc_of_isL2SpecialSemimartingaleDecomp [Fintype ι]
     (hX_eq : ∀ i, ∀ᵐ ω ∂P, ∀ t ∈ Set.Icc 0 T, X i t ω = X₀ i ω + M i t ω + A i t ω) :
     MemLp (fun ω ↦ sSup ((fun t ↦ ∑ i, (X i t ω) ^ 2) '' Set.Icc 0 T)) 1 P :=
   (memLp_and_integral_sSup_sum_sq_Icc_le hX hM_cont hA_cont hX_eq).1
+
 /-- **Multidimensional $L^2$ supremum bound (`Eq. (10)`)**: Doob's maximal inequality yields the
 explicit `L^1` expectation bound on the running squared Euclidean norm over `Set.Icc 0 T`. -/
 theorem integral_sSup_sum_sq_Icc_le_of_isL2SpecialSemimartingaleDecomp [Fintype ι]
@@ -822,6 +875,7 @@ theorem sum_sq_stoppedProcess_le_of_hittingAfter [Fintype ι] {X : ι → ℝ≥
     have hstop (i : ι) : stoppedProcess (X i) τ t ω = X i u ω := by
       rw [stoppedProcess_eq_of_ge ht.le, show τ ω = u from hu]; rfl
     simp_rw [hstop]; exact sum_sq_le_of_le_hittingAfter hc h0 (show τ ω = u from hu).symm.le
+
 /-- **Prelocalization exhaustion**: along any nondecreasing `c : ℕ → ℝ` with `0 ≤ c n` and
 `Tendsto c atTop atTop`, the closed exit times diverge to `⊤`. -/
 theorem tendsto_hittingAfter_sum_sq_top [Fintype ι] {X : ι → ℝ≥0 → Ω → ℝ} {ω : Ω}

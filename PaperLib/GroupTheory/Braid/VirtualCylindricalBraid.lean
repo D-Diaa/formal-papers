@@ -104,7 +104,9 @@ def relSet (n : ℕ) : Set (FreeGroup (VirtualCylindricalBraidGen n)) :=
 /-- Normal closure of `relSet n` in `FreeGroup (VirtualCylindricalBraidGen n)`. -/
 def relNormal (n : ℕ) : Subgroup (FreeGroup (VirtualCylindricalBraidGen n)) :=
   Subgroup.normalClosure (relSet n)
+
 lemma relNormal_def (n : ℕ) : relNormal n = Subgroup.normalClosure (relSet n) := (rfl)
+
 /-- Normality of `relNormal n` in `FreeGroup (VirtualCylindricalBraidGen n)`. -/
 instance instNormalRelNormal (n : ℕ) : (relNormal n).Normal := Subgroup.normalClosure_normal
 
@@ -123,13 +125,17 @@ section Basic
 /-- Canonical quotient homomorphism into `VirtualCylindricalBraidGroup n`. -/
 def mk (n : ℕ) : FreeGroup (VirtualCylindricalBraidGen n) →* VirtualCylindricalBraidGroup n :=
   QuotientGroup.mk' (relNormal n)
+
 lemma mk_def (n : ℕ) : mk n = QuotientGroup.mk' (relNormal n) := (rfl)
+
 /-- The quotient projection `mk n` is surjective. -/
 theorem mk_surjective (n : ℕ) : Function.Surjective (mk n) :=
   QuotientGroup.mk'_surjective (relNormal n)
+
 /-- Kernel characterization of `mk n` via `relNormal n`. -/
 theorem mk_eq_one_iff {n : ℕ} {x : FreeGroup (VirtualCylindricalBraidGen n)} :
     mk n x = 1 ↔ x ∈ relNormal n := QuotientGroup.eq_one_iff x
+
 /-- Quotient induction principle for `VirtualCylindricalBraidGroup n` via `mk n`. -/
 @[induction_eliminator]
 theorem induction_on {n : ℕ} {P : VirtualCylindricalBraidGroup n → Prop}
@@ -140,15 +146,18 @@ theorem induction_on {n : ℕ} {P : VirtualCylindricalBraidGroup n → Prop}
 /-- The `i`-th classical Artin crossing generator $\sigma_i \in VCB_n$. -/
 def sigma {n : ℕ} (i : Fin (n - 1)) : VirtualCylindricalBraidGroup n :=
   mk n (FreeGroup.of (.sigma i))
+
 lemma sigma_def {n : ℕ} (i : Fin (n - 1)) : sigma i = mk n (FreeGroup.of (.sigma i)) := (rfl)
 
 /-- The `i`-th virtual crossing generator $\tau_i \in VCB_n$. -/
 def tau {n : ℕ} (i : Fin (n - 1)) : VirtualCylindricalBraidGroup n :=
   mk n (FreeGroup.of (.tau i))
+
 lemma tau_def {n : ℕ} (i : Fin (n - 1)) : tau i = mk n (FreeGroup.of (.tau i)) := (rfl)
 
 /-- The cyclic shift generator $\zeta \in VCB_n$. -/
 def zeta {n : ℕ} : VirtualCylindricalBraidGroup n := mk n (FreeGroup.of .zeta)
+
 lemma zeta_def {n : ℕ} : (zeta : VirtualCylindricalBraidGroup n) = mk n (FreeGroup.of .zeta) :=
   (rfl)
 
@@ -156,12 +165,14 @@ lemma zeta_def {n : ℕ} : (zeta : VirtualCylindricalBraidGroup n) = mk n (FreeG
 (`2 ≤ n`). -/
 def sigmaLast {n : ℕ} (hn : 2 ≤ n) : VirtualCylindricalBraidGroup n :=
   zeta * sigma ⟨0, by omega⟩ * zeta⁻¹
+
 lemma sigmaLast_def {n : ℕ} (hn : 2 ≤ n) :
     sigmaLast hn = zeta * sigma ⟨0, by omega⟩ * zeta⁻¹ := (rfl)
 
 /-- The wrap-around virtual crossing $\tau_{\mathrm{last}} = \zeta \tau_0 \zeta^{-1}$ (`2 ≤ n`). -/
 def tauLast {n : ℕ} (hn : 2 ≤ n) : VirtualCylindricalBraidGroup n :=
   zeta * tau ⟨0, by omega⟩ * zeta⁻¹
+
 lemma tauLast_def {n : ℕ} (hn : 2 ≤ n) :
     tauLast hn = zeta * tau ⟨0, by omega⟩ * zeta⁻¹ := (rfl)
 
@@ -229,14 +240,17 @@ def lift {n : ℕ} {G : Type*} [Group G] (fs ft : Fin (n - 1) → G) (fz : G)
     lift fs ft fz h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 (mk n x) =
       FreeGroup.lift
         (fun g ↦ match g with | .sigma i => fs i | .tau i => ft i | .zeta => fz) x := (rfl)
+
 @[simp, grind =] theorem lift_sigma {n : ℕ} {G : Type*} [Group G] (fs ft : Fin (n - 1) → G)
     (fz : G) (h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15) (i : Fin (n - 1)) :
     lift fs ft fz h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 (sigma i) = fs i := by
   rw [sigma_def, lift_mk, FreeGroup.lift_apply_of]
+
 @[simp, grind =] theorem lift_tau {n : ℕ} {G : Type*} [Group G] (fs ft : Fin (n - 1) → G) (fz : G)
     (h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15) (i : Fin (n - 1)) :
     lift fs ft fz h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 (tau i) = ft i := by
   rw [tau_def, lift_mk, FreeGroup.lift_apply_of]
+
 @[simp, grind =] theorem lift_zeta {n : ℕ} {G : Type*} [Group G] (fs ft : Fin (n - 1) → G) (fz : G)
     (h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15) :
     lift fs ft fz h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 zeta = fz := by
@@ -254,6 +268,7 @@ def lift {n : ℕ} {G : Type*} [Group G] (fs ft : Fin (n - 1) → G) (fz : G)
 private lemma eq_one_of_mem_relSet {n : ℕ} {x : FreeGroup (VirtualCylindricalBraidGen n)}
     (h : x ∈ relSet n) : mk n x = 1 :=
   mk_eq_one_iff.mpr (Subgroup.subset_normalClosure h)
+
 private lemma eq_of_mul_inv_mem_relSet {n : ℕ} {a b : FreeGroup (VirtualCylindricalBraidGen n)}
     (h : a * b⁻¹ ∈ relSet n) : mk n a = mk n b := by
   apply eq_of_mul_inv_eq_one; rw [← map_inv, ← map_mul]; exact eq_one_of_mem_relSet h
@@ -265,6 +280,7 @@ theorem sigma_mul_sigma_comm {n : ℕ} {i j : Fin (n - 1)}
     (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) : sigma i * sigma j = sigma j * sigma i :=
   h.elim (fun hij ↦ eq_of_mul_inv_mem_relSet (.inl ⟨i, j, by omega, rfl⟩))
     (fun hji ↦ (eq_of_mul_inv_mem_relSet (.inl ⟨j, i, by omega, rfl⟩)).symm)
+
 /-- Adjacent classical crossings satisfy the Artin braid relation. -/
 theorem sigma_braid {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     sigma i * sigma j * sigma i = sigma j * sigma i * sigma j :=
@@ -276,9 +292,11 @@ theorem zeta_mul_sigma_mul_zeta_inv {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 =
     zeta * sigma j * zeta⁻¹ = sigma i := by
   simpa only [map_mul, map_inv, ← sigma_def, ← zeta_def] using
     eq_of_mul_inv_mem_relSet (.inr (.inr (.inl ⟨i, j, h, rfl⟩)))
+
 /-- Inverse classical interior shift relation $\zeta^{-1} \sigma_i \zeta = \sigma_j$. -/
 theorem zeta_inv_mul_sigma_mul_zeta {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j.1) :
     zeta⁻¹ * sigma i * zeta = sigma j := by rw [← zeta_mul_sigma_mul_zeta_inv h]; group
+
 /-- Classical wrap-around shift relation $\zeta^2 \sigma_0 \zeta^{-2} = \sigma_{n-2}$. -/
 theorem zeta_sq_mul_sigma_zero_mul_zeta_sq_inv {n : ℕ} (h : 0 < n - 1) :
     zeta ^ 2 * sigma ⟨0, h⟩ * (zeta ^ 2)⁻¹ = sigma ⟨n - 2, by omega⟩ := by
@@ -292,6 +310,7 @@ theorem sigmaLast_braid {n : ℕ} (hn : 3 ≤ n) :
   simpa only [map_mul, map_inv, ← sigma_def, ← zeta_def,
     ← sigmaLast_def (n := n) (by omega : 2 ≤ n)] using
     eq_of_mul_inv_mem_relSet (n := n) (.inr (.inr (.inr (.inr (.inl ⟨by omega, rfl⟩)))))
+
 /-- Circular distant commutation between `sigmaLast` and `sigma j` (`1 ≤ j.1 ≤ n - 3`). -/
 theorem sigmaLast_mul_sigma_comm {n : ℕ} (hn : 4 ≤ n) {j : Fin (n - 1)}
     (hj : 1 ≤ j.1 ∧ j.1 ≤ n - 3) :
@@ -304,8 +323,10 @@ theorem sigmaLast_mul_sigma_comm {n : ℕ} (hn : 4 ≤ n) {j : Fin (n - 1)}
 @[simp, grind =] theorem tau_mul_self {n : ℕ} (i : Fin (n - 1)) : tau i * tau i = 1 := by
   simpa only [map_mul, ← tau_def] using
     eq_one_of_mem_relSet (n := n) (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨i, rfl⟩)))))))
+
 @[simp, grind =] theorem tau_inv {n : ℕ} (i : Fin (n - 1)) : (tau i)⁻¹ = tau i :=
   inv_eq_of_mul_eq_one_right (tau_mul_self i)
+
 @[simp, grind =] theorem tau_sq {n : ℕ} (i : Fin (n - 1)) : tau i ^ 2 = 1 := by
   rw [sq, tau_mul_self]
 
@@ -316,6 +337,7 @@ theorem tau_mul_tau_comm {n : ℕ} {i j : Fin (n - 1)}
       (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨i, j, by omega, rfl⟩)))))))))
     (fun hji ↦ (eq_of_mul_inv_mem_relSet
       (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨j, i, by omega, rfl⟩))))))))).symm)
+
 /-- Adjacent virtual crossings satisfy the symmetric-group braid relation. -/
 theorem tau_braid {n : ℕ} {i j : Fin (n - 1)} (h : (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i) :
     tau i * tau j * tau i = tau j * tau i * tau j :=
@@ -329,9 +351,11 @@ theorem zeta_mul_tau_mul_zeta_inv {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j
     zeta * tau j * zeta⁻¹ = tau i := by
   simpa only [map_mul, map_inv, ← tau_def, ← zeta_def] using eq_of_mul_inv_mem_relSet
     (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨i, j, h, rfl⟩))))))))))
+
 /-- Inverse virtual interior shift relation $\zeta^{-1} \tau_i \zeta = \tau_j$. -/
 theorem zeta_inv_mul_tau_mul_zeta {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j.1) :
     zeta⁻¹ * tau i * zeta = tau j := by rw [← zeta_mul_tau_mul_zeta_inv h]; group
+
 /-- Virtual wrap-around shift relation $\zeta^2 \tau_0 \zeta^{-2} = \tau_{n-2}$. -/
 theorem zeta_sq_mul_tau_zero_mul_zeta_sq_inv {n : ℕ} (h : 0 < n - 1) :
     zeta ^ 2 * tau ⟨0, h⟩ * (zeta ^ 2)⁻¹ = tau ⟨n - 2, by omega⟩ := by
@@ -345,6 +369,7 @@ theorem zeta_sq_mul_tau_zero_mul_zeta_sq_inv {n : ℕ} (h : 0 < n - 1) :
     tauLast hn * tauLast hn = zeta * (tau ⟨0, by omega⟩ * tau ⟨0, by omega⟩) * zeta⁻¹ := by
       rw [tauLast_def]; group
     _ = 1 := by rw [tau_mul_self]; group
+
 /-- Circular adjacent virtual braid relation between `tauLast` and `tau 0` for `3 ≤ n`. -/
 theorem tauLast_braid {n : ℕ} (hn : 3 ≤ n) :
     tauLast (n := n) (by omega) * tau ⟨0, by omega⟩ * tauLast (n := n) (by omega) =
@@ -353,6 +378,7 @@ theorem tauLast_braid {n : ℕ} (hn : 3 ≤ n) :
     ← tauLast_def (n := n) (by omega : 2 ≤ n)] using eq_of_mul_inv_mem_relSet (n := n)
       (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
         (.inl ⟨by omega, rfl⟩))))))))))))
+
 /-- Circular distant virtual commutation between `tauLast` and `tau j` (`1 ≤ j.1 ≤ n - 3`). -/
 theorem tauLast_mul_tau_comm {n : ℕ} (hn : 4 ≤ n) {j : Fin (n - 1)}
     (hj : 1 ≤ j.1 ∧ j.1 ≤ n - 3) :
@@ -367,6 +393,7 @@ theorem sigma_mul_tau_comm {n : ℕ} {i j : Fin (n - 1)}
     (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) : sigma i * tau j = tau j * sigma i :=
   eq_of_mul_inv_mem_relSet (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
     (.inr (.inr (.inl ⟨i, j, by omega, rfl⟩))))))))))))))
+
 /-- Symmetric distant commutation `tau i * sigma j = sigma j * tau i` for `|i - j| ≥ 2`. -/
 theorem tau_mul_sigma_comm {n : ℕ} {i j : Fin (n - 1)}
     (h : (i : ℕ) + 2 ≤ j ∨ (j : ℕ) + 2 ≤ i) : tau i * sigma j = sigma j * tau i :=
@@ -377,6 +404,7 @@ theorem mixed_detour {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j.1) :
     tau i * tau j * sigma i = sigma j * tau i * tau j :=
   eq_of_mul_inv_mem_relSet (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr
     (.inr (.inr (.inr ⟨i, j, h, rfl⟩))))))))))))))
+
 /-- Reverse interior mixed detour relation `tau j * tau i * sigma j = sigma i * tau j * tau i`. -/
 theorem mixed_detour_rev {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j.1) :
     tau j * tau i * sigma j = sigma i * tau j * tau i := by
@@ -430,10 +458,12 @@ private lemma zeta_pow_commute_of_shift {n : ℕ}
 theorem zeta_pow_commute_sigma {n : ℕ} (i : Fin (n - 1)) : Commute (zeta ^ n) (sigma i) :=
   zeta_pow_commute_of_shift sigma (fun h ↦ zeta_mul_sigma_mul_zeta_inv h)
     zeta_sq_mul_sigma_zero_mul_zeta_sq_inv i
+
 /-- The `n`-th power `zeta ^ n` commutes with every virtual generator `tau i`. -/
 theorem zeta_pow_commute_tau {n : ℕ} (i : Fin (n - 1)) : Commute (zeta ^ n) (tau i) :=
   zeta_pow_commute_of_shift tau (fun h ↦ zeta_mul_tau_mul_zeta_inv h)
     zeta_sq_mul_tau_zero_mul_zeta_sq_inv i
+
 /-- For every `n : ℕ`, `zeta ^ n` lies in `Subgroup.center (VirtualCylindricalBraidGroup n)`. -/
 theorem zeta_pow_mem_center (n : ℕ) :
     (zeta : VirtualCylindricalBraidGroup n) ^ n ∈
@@ -462,9 +492,11 @@ def ofCylindrical (n : ℕ) : CylindricalBraidGroup n →* VirtualCylindricalBra
     (fun _ {_} hj ↦ by
       simpa only [← sigmaLast_def (n := n) (by omega)] using
         sigmaLast_mul_sigma_comm (by omega) hj)
+
 @[simp, grind =] theorem ofCylindrical_sigma {n : ℕ} (i : Fin (n - 1)) :
     ofCylindrical n (CylindricalBraidGroup.sigma i) = sigma i := by
   rw [ofCylindrical, CylindricalBraidGroup.lift_sigma]
+
 @[simp, grind =] theorem ofCylindrical_zeta (n : ℕ) :
     ofCylindrical n CylindricalBraidGroup.zeta = zeta := by
   rw [ofCylindrical, CylindricalBraidGroup.lift_zeta]
@@ -472,8 +504,10 @@ def ofCylindrical (n : ℕ) : CylindricalBraidGroup n →* VirtualCylindricalBra
 /-- Canonical homomorphism `BraidGroup n →* VirtualCylindricalBraidGroup n`. -/
 def ofBraid (n : ℕ) : BraidGroup n →* VirtualCylindricalBraidGroup n :=
   (ofCylindrical n).comp (CylindricalBraidGroup.ofBraid n)
+
 lemma ofBraid_def (n : ℕ) :
     ofBraid n = (ofCylindrical n).comp (CylindricalBraidGroup.ofBraid n) := (rfl)
+
 @[simp, grind =] theorem ofBraid_sigma {n : ℕ} (i : Fin (n - 1)) :
     ofBraid n (BraidGroup.sigma i) = sigma i := by
   rw [ofBraid_def, MonoidHom.comp_apply, CylindricalBraidGroup.ofBraid_sigma, ofCylindrical_sigma]
@@ -481,9 +515,12 @@ lemma ofBraid_def (n : ℕ) :
 /-- Totalized virtual crossing lookup in `VirtualCylindricalBraidGroup n`. -/
 def tauNat (n k : ℕ) : VirtualCylindricalBraidGroup n :=
   if h : k < n - 1 then tau ⟨k, h⟩ else 1
+
 lemma tauNat_def (n k : ℕ) : tauNat n k = if h : k < n - 1 then tau ⟨k, h⟩ else 1 := (rfl)
+
 @[simp, grind =] theorem tauNat_eq_tau {n k : ℕ} (hk : k < n - 1) :
     tauNat n k = tau ⟨k, hk⟩ := by rw [tauNat_def]; split_ifs; rfl
+
 @[simp, grind =] theorem tauNat_of_le {n k : ℕ} (hk : n - 1 ≤ k) : tauNat n k = 1 := by
   rw [tauNat_def]; split_ifs <;> first | omega | rfl
 
@@ -491,13 +528,17 @@ lemma tauNat_def (n k : ℕ) : tauNat n k = if h : k < n - 1 then tau ⟨k, h⟩
 def tauAscSweep (n start : ℕ) : (len : ℕ) → VirtualCylindricalBraidGroup n
   | 0 => 1
   | len + 1 => tauAscSweep n start len * tauNat n (start + len)
+
 @[simp, grind =] theorem tauAscSweep_zero (n start : ℕ) : tauAscSweep n start 0 = 1 := (rfl)
+
 /-- Right-step recurrence for `tauAscSweep`. -/
 theorem tauAscSweep_succ (n start len : ℕ) :
     tauAscSweep n start (len + 1) = tauAscSweep n start len * tauNat n (start + len) := (rfl)
+
 @[simp, grind =] theorem tauAscSweep_one (n start : ℕ) :
     tauAscSweep n start 1 = tauNat n start := by
   rw [tauAscSweep_succ, tauAscSweep_zero, one_mul, add_zero]
+
 /-- Concatenation formula for ascending virtual sweeps. -/
 theorem tauAscSweep_add (n start l₁ l₂ : ℕ) :
     tauAscSweep n start (l₁ + l₂) = tauAscSweep n start l₁ * tauAscSweep n (start + l₁) l₂ := by
@@ -507,19 +548,25 @@ theorem tauAscSweep_add (n start l₁ l₂ : ℕ) :
 
 /-- The virtual torus element $\Delta_v = \tau_0 \tau_1 \cdots \tau_{n-2} \in VCB_n$. -/
 def deltaV (n : ℕ) : VirtualCylindricalBraidGroup n := tauAscSweep n 0 (n - 1)
+
 lemma deltaV_def (n : ℕ) : deltaV n = tauAscSweep n 0 (n - 1) := (rfl)
+
 @[simp, grind =] theorem deltaV_zero : deltaV 0 = 1 := (rfl)
+
 @[simp, grind =] theorem deltaV_one : deltaV 1 = 1 := (rfl)
+
 @[simp, grind =] theorem deltaV_two : deltaV 2 = tau 0 := by
   rw [deltaV_def, tauAscSweep_one, tauNat_eq_tau (by decide)]; rfl
 
 private abbrev csInv (n : ℕ) : Equiv.Perm (Fin n) := (BraidGroup.cyclicShiftPerm n)⁻¹
+
 private lemma perm_z_shift {n : ℕ} {i j : Fin (n - 1)} (h : i.1 + 1 = j.1) :
     csInv n * BraidGroup.transposition j * (csInv n)⁻¹ = BraidGroup.transposition i := by
   simpa only [map_mul, map_inv, CylindricalBraidGroup.permHom_zeta,
     CylindricalBraidGroup.permHom_sigma] using
     congrArg (CylindricalBraidGroup.permHom n)
       (CylindricalBraidGroup.zeta_mul_sigma_mul_zeta_inv h)
+
 private lemma perm_z_wrap {n : ℕ} (h : 0 < n - 1) :
     csInv n ^ 2 * BraidGroup.transposition ⟨0, h⟩ * (csInv n ^ 2)⁻¹ =
       BraidGroup.transposition ⟨n - 2, by omega⟩ := by
@@ -527,6 +574,7 @@ private lemma perm_z_wrap {n : ℕ} (h : 0 < n - 1) :
     CylindricalBraidGroup.permHom_sigma] using
     congrArg (CylindricalBraidGroup.permHom n)
       (CylindricalBraidGroup.zeta_sq_mul_sigma_zero_mul_zeta_sq_inv h)
+
 private lemma perm_sl_braid {n : ℕ} (h : 1 < n - 1) :
     let sl := csInv n * BraidGroup.transposition ⟨0, by omega⟩ * (csInv n)⁻¹
     sl * BraidGroup.transposition ⟨0, by omega⟩ * sl =
@@ -534,6 +582,7 @@ private lemma perm_sl_braid {n : ℕ} (h : 1 < n - 1) :
   simpa only [CylindricalBraidGroup.sigmaLast_def, map_mul, map_inv,
     CylindricalBraidGroup.permHom_zeta, CylindricalBraidGroup.permHom_sigma] using
     congrArg (CylindricalBraidGroup.permHom n) (CylindricalBraidGroup.sigmaLast_braid (by omega))
+
 private lemma perm_sl_comm {n : ℕ} (h : 2 < n - 1) {j : Fin (n - 1)} (hj : 1 ≤ j.1 ∧ j.1 ≤ n - 3) :
     let sl := csInv n * BraidGroup.transposition ⟨0, by omega⟩ * (csInv n)⁻¹
     sl * BraidGroup.transposition j = BraidGroup.transposition j * sl := by
@@ -553,21 +602,28 @@ def permHom (n : ℕ) : VirtualCylindricalBraidGroup n →* Equiv.Perm (Fin n) :
     perm_z_shift perm_z_wrap perm_sl_braid perm_sl_comm
     (fun h ↦ BraidGroup.transposition_mul_transposition_comm (by omega))
     (fun h ↦ BraidGroup.transposition_braid (Or.inl h))
+
 @[simp, grind =] theorem permHom_sigma {n : ℕ} (i : Fin (n - 1)) :
     permHom n (sigma i) = BraidGroup.transposition i := by rw [permHom, lift_sigma]
+
 @[simp, grind =] theorem permHom_tau {n : ℕ} (i : Fin (n - 1)) :
     permHom n (tau i) = BraidGroup.transposition i := by rw [permHom, lift_tau]
+
 @[simp, grind =] theorem permHom_zeta (n : ℕ) :
     permHom n zeta = (BraidGroup.cyclicShiftPerm n)⁻¹ := by rw [permHom, lift_zeta]
+
 @[simp] theorem permHom_comp_ofCylindrical (n : ℕ) :
     (permHom n).comp (ofCylindrical n) = CylindricalBraidGroup.permHom n :=
   CylindricalBraidGroup.hom_ext (fun _ ↦ by simp) (by simp)
+
 @[simp, grind =] theorem permHom_ofCylindrical (n : ℕ) (w : CylindricalBraidGroup n) :
     permHom n (ofCylindrical n w) = CylindricalBraidGroup.permHom n w := by
   rw [← MonoidHom.comp_apply, permHom_comp_ofCylindrical]
+
 @[simp] theorem permHom_comp_ofBraid (n : ℕ) :
     (permHom n).comp (ofBraid n) = BraidGroup.permHom n :=
   BraidGroup.hom_ext fun _ ↦ by simp
+
 @[simp, grind =] theorem permHom_ofBraid (n : ℕ) (b : BraidGroup n) :
     permHom n (ofBraid n b) = BraidGroup.permHom n b := by
   rw [← MonoidHom.comp_apply, permHom_comp_ofBraid]
@@ -600,14 +656,17 @@ private lemma val_permHom_tauAscSweep_zero {m l : ℕ} (hl : l ≤ m) (x : Fin (
 /-- The pure virtual cylindrical braid subgroup $\ker(\mathrm{permHom}\;n) \trianglelefteq VCB_n$.
 -/
 def pureSubgroup (n : ℕ) : Subgroup (VirtualCylindricalBraidGroup n) := (permHom n).ker
+
 /-- Normality of `pureSubgroup n` in `VirtualCylindricalBraidGroup n`. -/
 instance instNormalPureSubgroup (n : ℕ) : (pureSubgroup n).Normal := (permHom n).normal_ker
+
 @[simp, grind =] theorem mem_pureSubgroup_iff {n : ℕ} {w : VirtualCylindricalBraidGroup n} :
     w ∈ pureSubgroup n ↔ permHom n w = 1 := MonoidHom.mem_ker
 
 /-- The product `deltaV n * zeta` is a pure virtual cylindrical braid for every `n : ℕ`. -/
 theorem deltaV_mul_zeta_mem_pureSubgroup (n : ℕ) : deltaV n * zeta ∈ pureSubgroup n := by
   rw [mem_pureSubgroup_iff, map_mul, permHom_deltaV, permHom_zeta, mul_inv_cancel]
+
 /-- For every `n : ℕ`, `zeta ^ n` belongs to `pureSubgroup n`. -/
 theorem zeta_pow_mem_pureSubgroup (n : ℕ) :
     (zeta : VirtualCylindricalBraidGroup n) ^ n ∈ pureSubgroup n := by
@@ -621,10 +680,13 @@ def zetaWeight (n : ℕ) : VirtualCylindricalBraidGroup n →* Multiplicative �
     (fun _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ ↦ mul_one 1)
     (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 @[simp, grind =] theorem zetaWeight_sigma {n : ℕ} (i : Fin (n - 1)) :
     zetaWeight n (sigma i) = 1 := by rw [zetaWeight, lift_sigma]
+
 @[simp, grind =] theorem zetaWeight_tau {n : ℕ} (i : Fin (n - 1)) :
     zetaWeight n (tau i) = 1 := by rw [zetaWeight, lift_tau]
+
 @[simp, grind =] theorem zetaWeight_zeta (n : ℕ) :
     zetaWeight n zeta = Multiplicative.ofAdd 1 := by rw [zetaWeight, lift_zeta]
 
@@ -636,10 +698,13 @@ def sigmaWeight (n : ℕ) : VirtualCylindricalBraidGroup n →* Multiplicative �
     (fun _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ ↦ mul_one 1)
     (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ by simp) (fun _ ↦ by simp)
     (fun _ ↦ by simp) (fun _ _ ↦ by simp) (fun _ ↦ by simp) (fun _ ↦ by simp)
+
 @[simp, grind =] theorem sigmaWeight_sigma {n : ℕ} (i : Fin (n - 1)) :
     sigmaWeight n (sigma i) = Multiplicative.ofAdd 1 := by rw [sigmaWeight, lift_sigma]
+
 @[simp, grind =] theorem sigmaWeight_tau {n : ℕ} (i : Fin (n - 1)) :
     sigmaWeight n (tau i) = 1 := by rw [sigmaWeight, lift_tau]
+
 @[simp, grind =] theorem sigmaWeight_zeta (n : ℕ) : sigmaWeight n zeta = 1 := by
   rw [sigmaWeight, lift_zeta]
 
@@ -653,9 +718,11 @@ private lemma zpow_ne_one_of_weight {n : ℕ} (φ : VirtualCylindricalBraidGroup
 theorem zeta_zpow_ne_one (n : ℕ) {k : ℤ} (hk : k ≠ 0) :
     (zeta : VirtualCylindricalBraidGroup n) ^ k ≠ 1 :=
   zpow_ne_one_of_weight (zetaWeight n) (zetaWeight_zeta n) hk
+
 /-- For every `n : ℕ`, `zeta` is nontrivial in `VirtualCylindricalBraidGroup n`. -/
 theorem zeta_ne_one (n : ℕ) : (zeta : VirtualCylindricalBraidGroup n) ≠ 1 := by
   simpa using zeta_zpow_ne_one n one_ne_zero
+
 /-- For every `n : ℕ`, `zeta` has infinite order in `VirtualCylindricalBraidGroup n`. -/
 theorem orderOf_zeta (n : ℕ) : orderOf (zeta : VirtualCylindricalBraidGroup n) = 0 :=
   orderOf_eq_zero_iff'.mpr fun k hk h ↦
@@ -664,10 +731,12 @@ theorem orderOf_zeta (n : ℕ) : orderOf (zeta : VirtualCylindricalBraidGroup n)
 /-- Nonzero integer powers of `sigma i` are nontrivial in `VirtualCylindricalBraidGroup n`. -/
 theorem sigma_zpow_ne_one {n : ℕ} (i : Fin (n - 1)) {k : ℤ} (hk : k ≠ 0) : sigma i ^ k ≠ 1 :=
   zpow_ne_one_of_weight (sigmaWeight n) (sigmaWeight_sigma i) hk
+
 /-- Every classical crossing generator `sigma i` is nontrivial in
 `VirtualCylindricalBraidGroup n`. -/
 theorem sigma_ne_one {n : ℕ} (i : Fin (n - 1)) : sigma i ≠ 1 := by
   simpa using sigma_zpow_ne_one i one_ne_zero
+
 /-- Every classical crossing generator `sigma i` has infinite order. -/
 theorem orderOf_sigma {n : ℕ} (i : Fin (n - 1)) : orderOf (sigma i) = 0 :=
   orderOf_eq_zero_iff'.mpr fun k hk h ↦
@@ -682,12 +751,15 @@ private lemma transposition_ne_one {n : ℕ} (i : Fin (n - 1)) :
 /-- Every virtual crossing generator `tau i` is nontrivial in `VirtualCylindricalBraidGroup n`. -/
 theorem tau_ne_one {n : ℕ} (i : Fin (n - 1)) : tau i ≠ 1 := fun h ↦
   transposition_ne_one i (by simpa only [permHom_tau, map_one] using congrArg (permHom n) h)
+
 /-- Every virtual crossing generator `tau i` has exact order `2`. -/
 theorem orderOf_tau {n : ℕ} (i : Fin (n - 1)) : orderOf (tau i) = 2 :=
   orderOf_eq_prime (tau_sq i) (tau_ne_one i)
+
 /-- Every classical crossing generator `sigma i` lies outside `pureSubgroup n`. -/
 theorem sigma_not_mem_pureSubgroup {n : ℕ} (i : Fin (n - 1)) : sigma i ∉ pureSubgroup n := by
   rw [mem_pureSubgroup_iff, permHom_sigma]; exact transposition_ne_one i
+
 /-- Every virtual crossing generator `tau i` lies outside `pureSubgroup n`. -/
 theorem tau_not_mem_pureSubgroup {n : ℕ} (i : Fin (n - 1)) : tau i ∉ pureSubgroup n := by
   rw [mem_pureSubgroup_iff, permHom_tau]; exact transposition_ne_one i

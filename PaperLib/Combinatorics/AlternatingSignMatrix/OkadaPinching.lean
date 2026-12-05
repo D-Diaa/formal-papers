@@ -134,8 +134,10 @@ private abbrev pinchP (n : ℕ) : Type :=
   MvPolynomial (Option (Fin (2 * n))) EisensteinInt
 
 private noncomputable def pinchV₀ (n : ℕ) : pinchP n := MvPolynomial.X none
+
 private noncomputable def pinchZ (n : ℕ) (r : Fin (2 * n)) : pinchP n :=
   MvPolynomial.X (some r)
+
 private noncomputable def pinchω (n : ℕ) : pinchP n := MvPolynomial.C eisensteinOmegaInt
 
 private noncomputable def pinchXs (n : ℕ) (r : Fin (2 * (n + 1))) : pinchP n :=

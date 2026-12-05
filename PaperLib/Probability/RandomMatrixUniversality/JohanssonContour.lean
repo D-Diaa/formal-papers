@@ -1021,10 +1021,12 @@ theorem gaugedFactor_def (t : ℝ) (N : ℕ) (u : ℝ) :
 /-- At `u = 0`, the diagonal gauge factor equals `1`. -/
 @[simp] theorem gaugedFactor_zero (t : ℝ) (N : ℕ) :
     gaugedFactor t N 0 = 1 := by simp [gaugedFactor_def]
+
 /-- Edge-rescaled, diagonally gauged Johansson kernel. -/
 noncomputable def gaugedJohanssonKernel (t : ℝ) {N : ℕ} (a : Fin N → ℝ) (u v : ℝ) : ℝ :=
   (N : ℝ) ^ (-(2 : ℝ) / 3) * (gaugedFactor t N u / gaugedFactor t N v) *
     johanssonKernel t a (2 + (N : ℝ) ^ (-(2 : ℝ) / 3) * u) (2 + (N : ℝ) ^ (-(2 : ℝ) / 3) * v)
+
 /-- Definitional expansion of `ProbabilityTheory.gaugedJohanssonKernel`. -/
 theorem gaugedJohanssonKernel_def (t : ℝ) {N : ℕ} (a : Fin N → ℝ) (u v : ℝ) :
     gaugedJohanssonKernel t a u v =
@@ -1205,12 +1207,14 @@ def exteriorCompact (t : ℝ) : Set ℂ :=
   {z : ℂ | ‖z‖ ≤ 4 / t + 4 ∧
     ∀ x ∈ Set.Icc (-(2 * Real.sqrt (1 - t))) (2 * Real.sqrt (1 - t)),
       t ^ 2 / 32 ≤ ‖z - (x : ℂ)‖}
+
 /-- Definitional expansion of `ProbabilityTheory.exteriorCompact`. -/
 theorem exteriorCompact_def (t : ℝ) :
     exteriorCompact t =
       {z : ℂ | ‖z‖ ≤ 4 / t + 4 ∧
         ∀ x ∈ Set.Icc (-(2 * Real.sqrt (1 - t))) (2 * Real.sqrt (1 - t)),
           t ^ 2 / 32 ≤ ‖z - (x : ℂ)‖} := (rfl)
+
 /-- `exteriorCompact t` is compact for every `t : ℝ`. -/
 theorem isCompact_exteriorCompact (t : ℝ) : IsCompact (exteriorCompact t) := by
   have hsub : exteriorCompact t ⊆ Metric.closedBall (0 : ℂ) (4 / t + 4) := fun z hz ↦ by

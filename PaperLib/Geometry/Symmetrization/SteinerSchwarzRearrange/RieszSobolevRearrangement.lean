@@ -84,6 +84,7 @@ theorem layerCake_symmetricRearrangement_equimeasurable {f : E → ℝ≥0∞} (
   ⟨TauCeti.addHaar_setOf_lt_schwarzRearrangement μ f, layerCake_lintegral_schwarzRearrangement μ hf,
     fun _ hp ↦ TauCeti.lintegral_rpow_schwarzRearrangement μ hf hp,
     TauCeti.eLpNorm_schwarzRearrangement μ hf⟩
+
 private lemma ofReal_rSR_ae {u : E → ℝ} (hu : Integrable u μ) :
     (fun x ↦ ofReal (realSchwarzRearrangement μ u x)) =ᵐ[μ]
       schwarzRearrangement μ (fun y ↦ ofReal (u y)) :=
@@ -111,10 +112,12 @@ end LayerCake
 private lemma ind_lt_flip {α : Type*} (u : α → ℝ≥0∞) (x : α) : (fun r : ℝ ↦
     {a | ofReal r < u a}.indicator (1 : α → ℝ≥0∞) x) = {r : ℝ | ofReal r < u x}.indicator 1 :=
   funext fun r ↦ by by_cases h : ofReal r < u x <;> simp [h]
+
 private lemma meas_ind_lt_r {α : Type*} (u : α → ℝ≥0∞) (x : α) :
     Measurable fun r : ℝ ↦ {a | ofReal r < u a}.indicator (1 : α → ℝ≥0∞) x := by
   rw [ind_lt_flip]
   exact measurable_one.indicator (measurableSet_lt ENNReal.measurable_ofReal measurable_const)
+
 private lemma layerCake_pointwise {α : Type*} (u : α → ℝ≥0∞) (z : α) :
     u z = ∫⁻ r in Ioi (0 : ℝ), {a | ofReal r < u a}.indicator 1 z := by
   have hm : MeasurableSet {r : ℝ | ofReal r < u z} :=
@@ -126,6 +129,7 @@ private lemma layerCake_pointwise {α : Type*} (u : α → ℝ≥0∞) (z : α) 
     ⟨fun ⟨h1, h2⟩ ↦ ⟨h2, (ENNReal.ofReal_lt_ofReal_iff_of_nonneg h2.le).1 (hu.symm ▸ h1)⟩,
       fun ⟨h1, h2⟩ ↦ ⟨hu ▸ (ENNReal.ofReal_lt_ofReal_iff_of_nonneg h1.le).2 h2, h1⟩⟩,
     Real.volume_Ioo, sub_zero, hu]
+
 private lemma lintegral_mul_layerCake {α : Type*} [MeasurableSpace α] {ν : Measure α} [SFinite ν]
     {g F : α → ℝ≥0∞} (hg : Measurable g) (hF : Measurable F) : ∫⁻ x, g x * F x ∂ν =
       ∫⁻ r in Ioi (0 : ℝ), ∫⁻ x, {a | ofReal r < g a}.indicator 1 x * F x ∂ν := by
@@ -187,9 +191,11 @@ theorem lintegral_hinge_schwarzRearrangement_le {f g : E → ℝ≥0∞} (hf : A
     show (fun x ↦ f x - g x - r) = fun x ↦ (f x - (g x + r)) ^ (1 : ℝ) from
       funext fun x ↦ by rw [ENNReal.rpow_one, tsub_tsub]]
   exact TauCeti.lintegral_sub_rpow_schwarzRearrangement_le μ hf (hg.add_const r) le_rfl
+
 private lemma indicator_ae_eq_of_set {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {A A' : Set α} (hA : A =ᵐ[ν] A') : A.indicator (1 : α → ℝ≥0∞) =ᵐ[ν] A'.indicator 1 :=
   hA.mono fun _ hx ↦ by classical simp only [Set.indicator_apply, hx]
+
 private lemma integral_le_of_lintegral_ofReal {α : Type*} [MeasurableSpace α] {ν : Measure α}
     {F G : α → ℝ} (hFm : AEStronglyMeasurable F ν) (hF0 : 0 ≤ᵐ[ν] F) (hGint : Integrable G ν)
     (hG0 : 0 ≤ᵐ[ν] G) (hle : ∫⁻ x, ofReal (F x) ∂ν ≤ ∫⁻ x, ofReal (G x) ∂ν) :
@@ -199,6 +205,7 @@ private lemma integral_le_of_lintegral_ofReal {α : Type*} [MeasurableSpace α] 
     (hF0.mono fun _ hx ↦ Real.eNorm_eq_ofReal hx)]; exact hle.trans_lt (hR ▸ ENNReal.ofReal_lt_top)⟩
   rw [← ofReal_integral_eq_lintegral_ofReal hFint hF0, hR] at hle
   exact (ENNReal.ofReal_le_ofReal_iff (integral_nonneg_of_ae hG0)).1 hle
+
 private lemma lintegral_oneSided_convex_le {u v : E → ℝ} (hu : Integrable u μ)
     (hv : Integrable v μ) (hv₀ : 0 ≤ᵐ[μ] v) {φ : ℝ → ℝ} (hc : ConvexOn ℝ (Ici (0 : ℝ)) φ)
     (h0 : φ 0 = 0) (hnn : ∀ t ≥ 0, 0 ≤ φ t) :
@@ -328,6 +335,7 @@ end ConvexContraction
 private lemma setOf_zero_lt_ind {α : Type*} (Z : Set α) :
     {x : α | (0 : ℝ≥0∞) < Z.indicator (fun _ ↦ (1 : ℝ≥0∞)) x} = Z :=
   ext fun x ↦ by by_cases hx : x ∈ Z <;> simp [hx]
+
 private lemma setOf_zero_lt_schwarz {E : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] (μ : Measure E) (Z : Set E) :
     {x : E | (0 : ℝ≥0∞) < schwarzRearrangement μ (Z.indicator fun _ ↦ (1 : ℝ≥0∞)) x} =
@@ -367,6 +375,7 @@ theorem hardyLittlewood_real_integral_le {u v : E → ℝ} (hu : Integrable u μ
   rw [lintegral_congr_ae (hu₀.mono fun _ h ↦ ENNReal.ofReal_mul h), lintegral_congr_ae hR]
   exact hardyLittlewood_rearrangement_integral_le μ hu.aemeasurable.ennreal_ofReal
     hv.aemeasurable.ennreal_ofReal
+
 private lemma lintegral_schwarz_ind_mul {A B : Set E} :
     ∫⁻ x, schwarzRearrangement μ (B.indicator fun _ ↦ (1 : ℝ≥0∞)) x *
         schwarzRearrangement μ (A.indicator fun _ ↦ (1 : ℝ≥0∞)) x ∂μ = min (μ B) (μ A) := by
@@ -377,6 +386,7 @@ private lemma lintegral_schwarz_ind_mul {A B : Set E} :
   rw [lintegral_ind_mul μ (measurableSet_lt hmb measurable_const) (measurableSet_lt hmb
     measurable_const), ← setOf_zero_lt_schwarz μ B, ← setOf_zero_lt_schwarz μ A,
     TauCeti.addHaar_inter_setOf_lt_schwarzRearrangement, setOf_zero_lt_ind, setOf_zero_lt_ind]
+
 private lemma add_eq_iff_zero {a b c : ℝ≥0∞} (hc : c ≠ ∞) (h : a + b = c) : a = c ↔ b = 0 :=
   ⟨fun heq ↦ by rw [heq] at h; exact (ENNReal.add_right_inj hc).1 (h.trans (add_zero _).symm),
     fun h0 ↦ by rw [h0, add_zero] at h; exact h⟩
@@ -416,6 +426,7 @@ section RieszSobolev1D
 
 private def tripleInt (A B C : Set ℝ) : ℝ≥0∞ :=
   ∫⁻ x : ℝ, ∫⁻ y : ℝ, A.indicator 1 x * B.indicator 1 y * C.indicator 1 (x - y)
+
 private lemma tripleInt_congr_ae {A A' B B' C C' : Set ℝ}
     (hA : A =ᵐ[volume] A') (hB : B =ᵐ[volume] B') (hC : C =ᵐ[volume] C') :
     tripleInt A B C = tripleInt A' B' C' :=
@@ -423,11 +434,13 @@ private lemma tripleInt_congr_ae {A A' B B' C C' : Set ℝ}
     filter_upwards [indicator_ae_eq_of_set hB, (Measure.measurePreserving_sub_left
       (volume : Measure ℝ) x).quasiMeasurePreserving.ae_eq_comp (indicator_ae_eq_of_set hC)]
       with _ hyB hyC; dsimp only [Function.comp_apply] at hyC; rw [hxA, hyB, hyC])
+
 private lemma tripleInt_mono {A A' B B' C C' : Set ℝ} (hA : A ⊆ A') (hB : B ⊆ B') (hC : C ⊆ C') :
     tripleInt A B C ≤ tripleInt A' B' C' := lintegral_mono fun _ ↦ lintegral_mono fun _ ↦
   mul_le_mul' (mul_le_mul' (Set.indicator_le_indicator_of_subset hA (fun _ ↦ zero_le) _)
     (Set.indicator_le_indicator_of_subset hB (fun _ ↦ zero_le) _))
     (Set.indicator_le_indicator_of_subset hC (fun _ ↦ zero_le) _)
+
 private lemma tripleInt_add_of_pt {A B C A₁ B₁ C₁ A₂ B₂ C₂ : Set ℝ} (hA₁ : MeasurableSet A₁)
     (hB₁ : MeasurableSet B₁) (hC₁ : MeasurableSet C₁)
     (hpt : ∀ x y : ℝ, A.indicator (1 : ℝ → ℝ≥0∞) x * B.indicator 1 y * C.indicator 1 (x - y) =
@@ -444,18 +457,22 @@ private lemma tripleInt_add_of_pt {A B C A₁ B₁ C₁ A₂ B₂ C₂ : Set ℝ
       (∫⁻ y : ℝ, A₂.indicator 1 x * B₂.indicator 1 y * C₂.indicator 1 (x - y)) by
     simp_rw [hpt x]; exact lintegral_add_left (hm₁.comp (measurable_const.prodMk measurable_id)) _]
   exact lintegral_add_left hm₁.lintegral_prod_right' _
+
 private lemma tripleInt_union_left {A₁ A₂ B C : Set ℝ} (h1 : MeasurableSet A₁)
     (hB : MeasurableSet B) (hC : MeasurableSet C) (hd : Disjoint A₁ A₂) :
     tripleInt (A₁ ∪ A₂) B C = tripleInt A₁ B C + tripleInt A₂ B C :=
   tripleInt_add_of_pt h1 hB hC fun _ _ ↦ by rw [Set.indicator_union_of_disjoint hd]; dsimp; ring
+
 private lemma tripleInt_union_mid {A B₁ B₂ C : Set ℝ} (hA : MeasurableSet A)
     (h1 : MeasurableSet B₁) (hC : MeasurableSet C) (hd : Disjoint B₁ B₂) :
     tripleInt A (B₁ ∪ B₂) C = tripleInt A B₁ C + tripleInt A B₂ C :=
   tripleInt_add_of_pt hA h1 hC fun _ _ ↦ by rw [Set.indicator_union_of_disjoint hd]; dsimp; ring
+
 private lemma tripleInt_union_right {A B C₁ C₂ : Set ℝ} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (h1 : MeasurableSet C₁) (hd : Disjoint C₁ C₂) :
     tripleInt A B (C₁ ∪ C₂) = tripleInt A B C₁ + tripleInt A B C₂ :=
   tripleInt_add_of_pt hA hB h1 fun _ _ ↦ by rw [Set.indicator_union_of_disjoint hd]; dsimp; ring
+
 private lemma tripleInt_univ_one {A B : Set ℝ} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     tripleInt A B univ = volume A * volume B ∧ tripleInt A univ B = volume A * volume B ∧
       tripleInt univ A B = volume A * volume B := by
@@ -475,6 +492,7 @@ private lemma tripleInt_univ_one {A B : Set ℝ} (hA : MeasurableSet A) (hB : Me
         hn.comp (measurable_id.sub measurable_const)
       rw [lintegral_const_mul _ hmy, (measurePreserving_sub_right volume y).lintegral_comp hn,
         lintegral_indicator_one hB], lintegral_mul_const _ hm, lintegral_indicator_one hA]
+
 private lemma tripleInt_perturb {A A' B B' C C' : Set ℝ} (hA : MeasurableSet A)
     (hA' : MeasurableSet A') (hB : MeasurableSet B) (hB' : MeasurableSet B')
     (hC : MeasurableSet C) (hC' : MeasurableSet C') : tripleInt A B C ≤ tripleInt A' B' C' +
@@ -498,7 +516,9 @@ private lemma tripleInt_perturb {A A' B B' C C' : Set ℝ} (hA : MeasurableSet A
         (tripleInt_univ_one hA' (hC.diff hC')).2.1).trans_eq (mul_comm _ _)) _
   exact ((h1.trans (add_le_add h2 le_rfl)).trans
     (add_le_add (add_le_add h3 le_rfl) le_rfl)).trans_eq (by ring)
+
 private def triKernel (β γ w : ℝ) : ℝ := max 0 (min (min (2 * β) (2 * γ)) (β + γ - |w|))
+
 private lemma tripleInt_Ioo (a b c : ℝ) {α β γ : ℝ} (hα : 0 ≤ α) :
     tripleInt (Ioo (a - α) (a + α)) (Ioo (b - β) (b + β)) (Ioo (c - γ) (c + γ)) =
       ofReal (∫ w in (a - b - c) - α..(a - b - c) + α, triKernel β γ w) := by
@@ -535,6 +555,7 @@ private lemma tripleInt_Ioo (a b c : ℝ) {α β γ : ℝ} (hα : 0 ≤ α) :
     show (fun x : ℝ ↦ triKernel β γ (x - b - c)) = fun x ↦ triKernel β γ (x - (b + c)) from
       funext fun _ ↦ by ring_nf, intervalIntegral.integral_comp_sub_right (triKernel β γ) (b + c)]
   congr 2 <;> ring
+
 private lemma triConv_le_of_abs_le (β γ : ℝ) {α z₁ z₂ : ℝ} (hα : 0 ≤ α) (hz : |z₁| ≤ |z₂|) :
     (∫ w in z₂ - α..z₂ + α, triKernel β γ w) ≤ ∫ w in z₁ - α..z₁ + α, triKernel β γ w := by
   have habs_eq (z : ℝ) : (∫ w in |z| - α..|z| + α, triKernel β γ w) =
@@ -565,8 +586,10 @@ private lemma triConv_le_of_abs_le (β γ : ℝ) {α z₁ z₂ : ℝ} (hα : 0 �
         have hw0 : 0 ≤ w + 2 * α := by linarith [abs_nonneg z₁, hw.1]
         rw [abs_of_nonneg hw0]; exact abs_le.2 ⟨by linarith [abs_nonneg z₁, hw.1], by linarith⟩) _
   change (∫ w in u - α..v - α, triKernel β γ w - triKernel β γ (w + 2 * α)) = _ at hsub; linarith
+
 private def slidePt (t : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 - t * ((p.1 + p.2) / 2), p.2 - t * ((p.1 + p.2) / 2))
+
 private lemma tripleInt_slidePt_le (p q s : ℝ × ℝ) (hp : p.1 < p.2) {t : ℝ} (ht0 : 0 ≤ t)
     (ht1 : t ≤ 1) : tripleInt (Ioo p.1 p.2) (Ioo q.1 q.2) (Ioo s.1 s.2) ≤ tripleInt
       (Ioo (slidePt t p).1 (slidePt t p).2) (Ioo (slidePt t q).1 (slidePt t q).2)
@@ -582,12 +605,16 @@ private lemma tripleInt_slidePt_le (p q s : ℝ × ℝ) (hp : p.1 < p.2) {t : �
       ((s.1 + s.2) / 2) = (1 - t) * ((1 - 0) * ((p.1 + p.2) / 2) - (1 - 0) * ((q.1 + q.2) / 2) -
       (1 - 0) * ((s.1 + s.2) / 2)) by ring, abs_mul, abs_of_nonneg (sub_nonneg.2 ht1)]
   exact mul_le_of_le_one_left (abs_nonneg _) (by linarith)
+
 private def ValidIntervals (L : List (ℝ × ℝ)) : Prop :=
   L.Pairwise (fun p q ↦ p.2 < q.1) ∧ ∀ p ∈ L, p.1 < p.2
+
 private def intervalUnion (L : List (ℝ × ℝ)) : Set ℝ := ⋃ p ∈ L, Ioo p.1 p.2
+
 private lemma measurableSet_intervalUnion (L : List (ℝ × ℝ)) : MeasurableSet (intervalUnion L) := by
   induction L with | nil => simp [intervalUnion] | cons _ _ ih =>
     simpa [intervalUnion] using measurableSet_Ioo.union ih
+
 private lemma fold_intervalUnion (F : Set ℝ → ℝ≥0∞) (h0 : F ∅ = 0)
     (hadd : ∀ U V, MeasurableSet U → MeasurableSet V → Disjoint U V → F (U ∪ V) = F U + F V) :
     ∀ {X : List (ℝ × ℝ)}, X.Pairwise (fun p q ↦ p.2 ≤ q.1) →
@@ -600,6 +627,7 @@ private lemma fold_intervalUnion (F : Set ℝ → ℝ≥0∞) (h0 : F ∅ = 0)
     rw [show intervalUnion (p :: r) = Ioo p.1 p.2 ∪ intervalUnion r by simp [intervalUnion],
       hadd _ _ measurableSet_Ioo (measurableSet_intervalUnion r) hd,
       fold_intervalUnion F h0 hadd hpw.2, List.map_cons, List.sum_cons]
+
 private lemma tripleInt_intervalUnion {A B C : List (ℝ × ℝ)}
     (hA : A.Pairwise (fun p q ↦ p.2 ≤ q.1)) (hB : B.Pairwise (fun p q ↦ p.2 ≤ q.1))
     (hC : C.Pairwise (fun p q ↦ p.2 ≤ q.1)) : tripleInt (intervalUnion A) (intervalUnion B)
@@ -615,11 +643,13 @@ private lemma tripleInt_intervalUnion {A B C : List (ℝ × ℝ)}
   exact congrArg List.sum (List.map_congr_left fun q _ ↦
     fold_intervalUnion (fun X ↦ tripleInt (Ioo p.1 p.2) (Ioo q.1 q.2) X) (by simp [tripleInt])
       (fun _ _ hU _ ↦ tripleInt_union_right measurableSet_Ioo measurableSet_Ioo hU) hC)
+
 private noncomputable def mergeSorted : List (ℝ × ℝ) → List (ℝ × ℝ)
   | [] => [] | [p] => [p]
   | p :: q :: r => if q.1 ≤ p.2 then mergeSorted ((p.1, max p.2 q.2) :: r)
     else p :: mergeSorted (q :: r)
 termination_by L => L.length
+
 private lemma mergeSorted_spec : ∀ L : List (ℝ × ℝ),
     L.Pairwise (fun p q ↦ p.1 ≤ q.1) → (∀ p ∈ L, p.1 < p.2) →
     ValidIntervals (mergeSorted L) ∧ (mergeSorted L).length ≤ L.length ∧
@@ -673,10 +703,12 @@ private lemma mergeSorted_spec : ∀ L : List (ℝ × ℝ),
       · simp only [intervalUnion, List.mem_cons, iUnion_iUnion_eq_or_left] at hae ⊢
         exact EventuallyEqSet.union .rfl hae
 termination_by L => L.length
+
 private def minTouchTime : List (ℝ × ℝ) → ℝ
   | p :: q :: rest => min ((q.1 - p.2) / ((q.1 + q.2) / 2 - (p.1 + p.2) / 2))
       (minTouchTime (q :: rest))
   | _ => 1
+
 private lemma minTouchTime_spec : ∀ {L : List (ℝ × ℝ)}, ValidIntervals L →
     0 < minTouchTime L ∧ minTouchTime L ≤ 1 ∧ (2 ≤ L.length → minTouchTime L < 1)
   | [], _ | [_], _ => by simp [minTouchTime]
@@ -688,6 +720,7 @@ private lemma minTouchTime_spec : ∀ {L : List (ℝ × ℝ)}, ValidIntervals L 
     have ht0 := (div_lt_one hden).2 (by linarith : q.1 - p.2 < (q.1 + q.2) / 2 - (p.1 + p.2) / 2)
     exact ⟨lt_min (div_pos (by linarith) hden) hpos', (min_le_left _ _).trans ht0.le,
       fun _ ↦ lt_of_le_of_lt (min_le_left _ _) ht0⟩
+
 private lemma weak_slide {L : List (ℝ × ℝ)} (hL : ValidIntervals L) {t : ℝ}
     (ht1 : t ≤ minTouchTime L) :
     (L.map (slidePt t)).Pairwise (fun p q ↦ p.2 ≤ q.1) ∧ ∀ r ∈ L.map (slidePt t), r.1 < r.2 := by
@@ -705,6 +738,7 @@ private lemma weak_slide {L : List (ℝ × ℝ)} (hL : ValidIntervals L) {t : �
       rw [List.map_cons, List.pairwise_cons]
       exact ⟨fun r hr ↦ (List.mem_cons.1 hr).elim (· ▸ hgap) fun hrtail ↦ by
         have := (List.pairwise_cons.1 hih).1 r hrtail; dsimp [slidePt] at *; linarith, hih⟩
+
 private lemma not_pairwise_lt_slide : ∀ {L : List (ℝ × ℝ)}, ValidIntervals L → 2 ≤ L.length →
     ¬ (L.map (slidePt (minTouchTime L))).Pairwise (fun p q ↦ p.2 < q.1)
   | [], _, h | [_], _, h => by simp at h
@@ -724,12 +758,15 @@ private lemma not_pairwise_lt_slide : ∀ {L : List (ℝ × ℝ)}, ValidInterval
       rw [show minTouchTime (p :: q :: tail) = t₁ by rw [minTouchTime, min_eq_right hle]] at hV
       exact not_pairwise_lt_slide ⟨hpw.2, fun r hr ↦ hL.2 r (by simp [hr])⟩ htl
         (List.pairwise_cons.1 hV).2
+
 private def centerIoo (S : Set ℝ) : Set ℝ :=
   Ioo (-((volume S).toReal / 2)) ((volume S).toReal / 2)
+
 private lemma list_map_sum_le {α : Type*} (L : List α) (f g : α → ℝ≥0∞) (h : ∀ x ∈ L, f x ≤ g x) :
     (L.map f).sum ≤ (L.map g).sum := by
   induction L with | nil => simp | cons a r ih =>
     exact add_le_add (h a (by simp)) (ih fun x hx ↦ h x (by simp [hx]))
+
 private lemma rieszSobolev_validIntervals : ∀ n : ℕ, ∀ A B C : List (ℝ × ℝ),
     A.length + B.length + C.length = n → ValidIntervals A → ValidIntervals B → ValidIntervals C →
     tripleInt (intervalUnion A) (intervalUnion B) (intervalUnion C) ≤
@@ -805,6 +842,7 @@ private lemma rieszSobolev_validIntervals : ∀ n : ℕ, ∀ A B C : List (ℝ �
           · have := hdropC (h.trans h').symm; omega
       have hih := ih _ hstrict _ _ _ rfl hVA' hVB' hVC'; rw [hcA, hcB, hcC] at hih
       exact hslide_le.trans ((tripleInt_congr_ae haeA.symm haeB.symm haeC.symm).trans_le hih)
+
 private lemma exists_validIntervals_symmDiff_lt {A : Set ℝ} (hA : MeasurableSet A)
     (hfin : volume A ≠ ∞) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ L : List (ℝ × ℝ), ValidIntervals L ∧ volume (symmDiff A (intervalUnion L)) < ε := by
@@ -850,6 +888,7 @@ private lemma exists_validIntervals_symmDiff_lt {A : Set ℝ} (hA : MeasurableSe
   rw [measure_congr (EventuallyEqSet.symmDiff (.rfl : A =ᵐ[volume] A) (hU_eq ▸ hae))]
   exact ((measure_mono hsd).trans (measure_union_le _ _)).trans_lt
     ((ENNReal.add_lt_add hAK hUA).trans_eq (ENNReal.add_halves ε))
+
 private lemma setOf_ball_lt_eq_centerIoo (A : Set ℝ) (hfin : volume A ≠ ∞) :
     {x : ℝ | volume (ball (0 : ℝ) ‖x‖) < volume A} = centerIoo A := by
   ext x; simp only [centerIoo, mem_ofPred_eq, mem_Ioo, Real.norm_eq_abs, Real.ball_eq_Ioo,
@@ -858,6 +897,7 @@ private lemma setOf_ball_lt_eq_centerIoo (A : Set ℝ) (hfin : volume A ≠ ∞)
   rw [ENNReal.ofReal_lt_ofReal_iff_of_nonneg (by positivity)]
   exact ⟨fun h ↦ ⟨by linarith [neg_abs_le x], by linarith [le_abs_self x]⟩,
     fun ⟨h1, h2⟩ ↦ by linarith [abs_lt.2 ⟨h1, h2⟩]⟩
+
 private lemma volume_ball_lt_eq (S : Set ℝ) :
     volume {x : ℝ | volume (ball (0 : ℝ) ‖x‖) < volume S} = volume S := by
   have h := TauCeti.addHaar_setOf_lt_schwarzRearrangement volume (S.indicator fun _ ↦ (1 : ℝ≥0∞)) 0
@@ -955,6 +995,7 @@ theorem rieszSobolev_set_lintegral_le {A B C : Set ℝ}
     exact ((hp1.trans (add_le_add (rieszSobolev_validIntervals _ LA LB LC rfl hLA hLB hLC)
       herr1)).trans (add_le_add hp3 le_rfl)).trans (by
       rw [add_assoc]; exact add_le_add le_rfl ((add_le_add herr2 le_rfl).trans h2εM))
+
 private lemma tripleInt_layerCake {u v w : ℝ → ℝ≥0∞} (hu : Measurable u) (hv : Measurable v)
     (hw : Measurable w) : (∫⁻ x : ℝ, ∫⁻ y : ℝ, u x * v y * w (x - y)) =
       ∫⁻ r in Ioi (0 : ℝ), ∫⁻ s in Ioi (0 : ℝ), ∫⁻ t in Ioi (0 : ℝ),
@@ -1151,26 +1192,31 @@ theorem diam_steinerSymmetrization_le {E : Type*} [NormedAddCommGroup E] [InnerP
       2).trans_eq (Real.sq_sqrt (by linarith [hdiam ha₀ hb₀, sq_nonneg (a₀ - b₀)]))
   rw [dist_eq_norm, show x - y = (q x - q y) + (⟪e, x⟫ - ⟪e, y⟫) • e by rw [hqz x, hqz y]; module]
   exact le_of_sq_le_sq (by rw [horth]; linarith) diam_nonneg
+
 /-- **Minkowski sum inclusion for Steiner symmetrization and open balls.** -/
 theorem steinerSymmetrization_add_ball_subset {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (e : E) (he : ‖e‖ = 1) (s : Set E) (r : ℝ) :
     steinerSymmetrization e he s + ball (0 : E) r ⊆
       steinerSymmetrization e he (s + ball (0 : E) r) := by
   simpa only [add_ball, zero_vadd] using TauCeti.thickening_steinerSymmetrization_subset e he s r
+
 /-- **Volume contraction of outer parallel sets under Steiner symmetrization.** -/
 theorem volume_steinerSymmetrization_add_ball_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (e : E) (he : ‖e‖ = 1) (s : Set E) (r : ℝ) :
     volume (steinerSymmetrization e he s + ball (0 : E) r) ≤ volume (s + ball (0 : E) r) := by
   simpa only [add_ball, zero_vadd] using TauCeti.volume_thickening_steinerSymmetrization_le e he s r
+
 /-- **Outer Minkowski perimeter** of `s : Set E` with respect to `μ`. -/
 def minkowskiPerimeter {E : Type*} [PseudoEMetricSpace E] [MeasurableSpace E] (μ : Measure E)
     (s : Set E) : ℝ≥0∞ := Filter.liminf (fun ε : ℝ ↦ μ (thickening ε s \ s) / ofReal ε) (𝓝[>] 0)
+
 /-- Defining formula for `minkowskiPerimeter`. -/
 theorem minkowskiPerimeter_def {E : Type*} [PseudoEMetricSpace E] [MeasurableSpace E]
     (μ : Measure E) (s : Set E) : minkowskiPerimeter μ s =
       Filter.liminf (fun ε : ℝ ↦ μ (thickening ε s \ s) / ofReal ε) (𝓝[>] 0) := by
   delta minkowskiPerimeter; rfl
+
 /-- **Outer Minkowski perimeter contraction under Steiner symmetrization** in finite dimension. -/
 theorem minkowskiPerimeter_steinerSymmetrization_le {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -1183,7 +1229,9 @@ theorem minkowskiPerimeter_steinerSymmetrization_le {E : Type*} [NormedAddCommGr
     measure_sdiff (self_subset_thickening hε _) hs hfin,
     TauCeti.volume_steinerSymmetrization e he hs]
   exact tsub_le_tsub_right (TauCeti.volume_thickening_steinerSymmetrization_le e he s ε) _
+
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 /-- **Strict diameter and outer-perimeter contraction witness** for Steiner symmetrization. -/
 theorem exists_strict_steiner_diam_and_perimeter_contraction :
     ∃ (K : Set (EuclideanSpace ℝ (Fin 2))) (e : EuclideanSpace ℝ (Fin 2)), ∃ (he : ‖e‖ = 1),

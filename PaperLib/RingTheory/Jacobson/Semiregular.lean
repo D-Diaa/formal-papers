@@ -90,14 +90,17 @@ instance (priority := 100) Ring.IsVonNeumannRegular.instIsSemiregularRing {R : T
       ((Ideal.Quotient.mk_bijective_iff_eq_bot (Ring.jacobson R)).mpr
         Ring.IsVonNeumannRegular.jacobson_eq_bot).1
     exact ⟨f, hinj ((map_mul _ f f).trans he.eq), rfl⟩
+
 /-- Every semiperfect ring is semiregular, since semisimple rings are von Neumann regular. -/
 instance (priority := 100) TauCeti.IsSemiperfectRing.instIsSemiregularRing {R : Type*} [Ring R]
     [TauCeti.IsSemiperfectRing R] : Ring.IsSemiregularRing R where
   isVonNeumannRegular_quotient := inferInstance
   exists_isIdempotentElem_eq := TauCeti.IsSemiperfectRing.exists_isIdempotentElem_eq
+
 /-- Every semiprimary ring is semiregular (via `TauCeti.IsSemiperfectRing.of_isSemiprimaryRing`). -/
 theorem IsSemiprimaryRing.isSemiregularRing {R : Type*} [Ring R] [IsSemiprimaryRing R] :
     Ring.IsSemiregularRing R := inferInstance
+
 /-- Every von Neumann regular ring is a Nicholson exchange ring (`e = x a + (1 - x a) a`). -/
 instance (priority := 100) Ring.IsVonNeumannRegular.instIsExchangeRing {Q : Type*} [Ring Q]
     [Ring.IsVonNeumannRegular Q] : Ring.IsExchangeRing Q where
@@ -120,6 +123,7 @@ instance (priority := 100) Ring.IsVonNeumannRegular.instIsExchangeRing {Q : Type
     exact Ring.isExchangeElem_iff_exists_mul.mpr ⟨e, x + 1 - f, 1 - f, he,
       show (x + 1 - x * a) * a = x * a + (1 - x * a) * a by noncomm_ring,
       show (1 - f) * (1 - a) = 1 - (f + (1 - f) * a) by noncomm_ring⟩
+
 /-- **Nicholson's semiregular exchange theorem**: every semiregular ring is an exchange ring. -/
 instance (priority := 100) Ring.IsSemiregularRing.instIsExchangeRing {R : Type*} [Ring R]
     [Ring.IsSemiregularRing R] : Ring.IsExchangeRing R :=
@@ -137,16 +141,19 @@ noncomputable def RingEquiv.quotientJacobsonRingEquiv {R S : Type*} [Ring R] [Ri
       Ring.jacobson R := by rw [← RingHom.comap_ker, Ideal.mk_ker, hcomap]
   exact (Ideal.quotEquivOfEq hker.symm).trans
     (RingHom.quotientKerEquivOfSurjective (Ideal.Quotient.mk_surjective.comp σ.surjective))
+
 @[simp, grind =] theorem RingEquiv.quotientJacobsonRingEquiv_mk {R S : Type*} [Ring R] [Ring S]
     (σ : R ≃+* S) (r : R) : σ.quotientJacobsonRingEquiv (Ideal.Quotient.mk (Ring.jacobson R) r) =
       Ideal.Quotient.mk (Ring.jacobson S) (σ r) := by
   rw [RingEquiv.quotientJacobsonRingEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk, RingHom.comp_apply, RingEquiv.coe_toRingHom]
+
 @[simp, grind =] theorem RingEquiv.quotientJacobsonRingEquiv_symm_mk {R S : Type*} [Ring R]
     [Ring S] (σ : R ≃+* S) (s : S) :
     σ.quotientJacobsonRingEquiv.symm (Ideal.Quotient.mk (Ring.jacobson S) s) =
       Ideal.Quotient.mk (Ring.jacobson R) (σ.symm s) :=
   (RingEquiv.symm_apply_eq _).mpr (by rw [quotientJacobsonRingEquiv_mk, σ.apply_symm_apply])
+
 /-- Semiregularity is invariant under ring isomorphism. -/
 theorem RingEquiv.isSemiregularRing_iff {R S : Type*} [Ring R] [Ring S] (σ : R ≃+* S) :
     Ring.IsSemiregularRing R ↔ Ring.IsSemiregularRing S := by
@@ -159,6 +166,7 @@ theorem RingEquiv.isSemiregularRing_iff {R S : Type*} [Ring R] [Ring S] (σ : R 
   · obtain ⟨f, hf, hfe⟩ := hlift _ (he.map σ.quotientJacobsonRingEquiv)
     refine ⟨σ.symm f, hf.map σ.symm, σ.quotientJacobsonRingEquiv.injective ?_⟩
     rw [σ.quotientJacobsonRingEquiv_mk, σ.apply_symm_apply, hfe]
+
 /-- The opposite ring of a von Neumann regular ring is von Neumann regular. -/
 instance Ring.IsVonNeumannRegular.mulOpposite {R : Type*} [Ring R] [Ring.IsVonNeumannRegular R] :
     Ring.IsVonNeumannRegular Rᵐᵒᵖ where
@@ -166,6 +174,7 @@ instance Ring.IsVonNeumannRegular.mulOpposite {R : Type*} [Ring R] [Ring.IsVonNe
     obtain ⟨x, hx⟩ := Ring.IsVonNeumannRegular.exists_mul_self A.unop
     exact ⟨MulOpposite.op x, MulOpposite.unop_injective <| by
       simpa only [MulOpposite.unop_mul, MulOpposite.unop_op, mul_assoc] using hx⟩
+
 /-- `Rᵐᵒᵖ` is von Neumann regular if and only if `R` is von Neumann regular. -/
 @[simp] theorem Ring.isVonNeumannRegular_mulOpposite_iff {R : Type*} [Ring R] :
     Ring.IsVonNeumannRegular Rᵐᵒᵖ ↔ Ring.IsVonNeumannRegular R :=
@@ -173,6 +182,7 @@ instance Ring.IsVonNeumannRegular.mulOpposite {R : Type*} [Ring R] [Ring.IsVonNe
     let _ := h
     exact (RingEquiv.opOp R).symm.isVonNeumannRegular_iff.mp
       (inferInstance : Ring.IsVonNeumannRegular Rᵐᵒᵖᵐᵒᵖ), fun _ ↦ inferInstance⟩
+
 /-- The opposite ring of a semiregular ring is semiregular. -/
 instance Ring.IsSemiregularRing.mulOpposite {R : Type*} [Ring R] [Ring.IsSemiregularRing R] :
     Ring.IsSemiregularRing Rᵐᵒᵖ where
@@ -185,6 +195,7 @@ instance Ring.IsSemiregularRing.mulOpposite {R : Type*} [Ring R] [Ring.IsSemireg
       (congrArg MulOpposite.unop (hE.map eqv).eq)
     refine ⟨MulOpposite.op f, hf.op, eqv.injective ?_⟩
     rw [TauCeti.Ring.quotientJacobsonMulOppositeRingEquiv_mk, hfe, MulOpposite.op_unop]
+
 /-- **Left–right symmetry of semiregular rings**: `Rᵐᵒᵖ` is semiregular iff `R` is semiregular. -/
 @[simp] theorem Ring.isSemiregularRing_mulOpposite_iff {R : Type*} [Ring R] :
     Ring.IsSemiregularRing Rᵐᵒᵖ ↔ Ring.IsSemiregularRing R :=
@@ -192,6 +203,7 @@ instance Ring.IsSemiregularRing.mulOpposite {R : Type*} [Ring R] [Ring.IsSemireg
     let _ := h
     exact (RingEquiv.opOp R).symm.isSemiregularRing_iff.mp
       (inferInstance : Ring.IsSemiregularRing Rᵐᵒᵖᵐᵒᵖ), fun _ ↦ inferInstance⟩
+
 private def idealOrderIsoOfRingEquiv {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) :
     Ideal R ≃o Ideal S where
   toFun I := I.comap e.symm.toRingHom
@@ -201,6 +213,7 @@ private def idealOrderIsoOfRingEquiv {R S : Type*} [Semiring R] [Semiring S] (e 
   map_rel_iff' {I₁ I₂} := ⟨fun h x hx ↦ by
     have hy : e.symm (e x) ∈ I₂ := h (by change e.symm (e x) ∈ I₁; rwa [e.symm_apply_apply])
     rwa [e.symm_apply_apply] at hy, fun h _ hy ↦ h hy⟩
+
 private lemma isLeftQuasiDuo_of_ringEquiv {R S : Type*} [Semiring R] [Semiring S] (σ : R ≃+* S)
     (hR : Ring.IsLeftQuasiDuo R) : Ring.IsLeftQuasiDuo S :=
   ⟨fun M hM ↦ by
@@ -213,37 +226,45 @@ private lemma isLeftQuasiDuo_of_ringEquiv {R S : Type*} [Semiring R] [Semiring S
       change σ (σ.symm a) ∈ M; rwa [σ.apply_symm_apply]
     have hmul : σ (σ.symm a * σ.symm b) ∈ M := h2.mul_mem_of_left _ ha'
     rwa [map_mul, σ.apply_symm_apply, σ.apply_symm_apply] at hmul⟩
+
 /-- Being left quasi-duo is invariant under semiring isomorphism. -/
 theorem RingEquiv.isLeftQuasiDuo_iff {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) :
     Ring.IsLeftQuasiDuo R ↔ Ring.IsLeftQuasiDuo S :=
   ⟨isLeftQuasiDuo_of_ringEquiv e, isLeftQuasiDuo_of_ringEquiv e.symm⟩
+
 /-- By definition, `R` is right quasi-duo if and only if `Rᵐᵒᵖ` is left quasi-duo. -/
 theorem Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop {R : Type*} [Semiring R] :
     Ring.IsRightQuasiDuo R ↔ Ring.IsLeftQuasiDuo Rᵐᵒᵖ := by
   rw [Ring.isRightQuasiDuo_iff, Ring.isLeftQuasiDuo_iff]
+
 /-- `Rᵐᵒᵖ` is left quasi-duo if and only if `R` is right quasi-duo. -/
 @[simp] theorem Ring.isLeftQuasiDuo_mop_iff {R : Type*} [Semiring R] :
     Ring.IsLeftQuasiDuo Rᵐᵒᵖ ↔ Ring.IsRightQuasiDuo R :=
   Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop.symm
+
 /-- Being right quasi-duo is invariant under semiring isomorphism. -/
 theorem RingEquiv.isRightQuasiDuo_iff {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) :
     Ring.IsRightQuasiDuo R ↔ Ring.IsRightQuasiDuo S := by
   rw [Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop, Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop]
   exact e.op.isLeftQuasiDuo_iff
+
 /-- Being quasi-duo is invariant under semiring isomorphism. -/
 theorem RingEquiv.isQuasiDuo_iff {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) :
     Ring.IsQuasiDuo R ↔ Ring.IsQuasiDuo S := by
   rw [Ring.isQuasiDuo_iff, Ring.isQuasiDuo_iff, e.isLeftQuasiDuo_iff, e.isRightQuasiDuo_iff]
+
 /-- `Rᵐᵒᵖ` is right quasi-duo if and only if `R` is left quasi-duo. -/
 @[simp] theorem Ring.isRightQuasiDuo_mop_iff {R : Type*} [Semiring R] :
     Ring.IsRightQuasiDuo Rᵐᵒᵖ ↔ Ring.IsLeftQuasiDuo R :=
   Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop.trans (RingEquiv.opOp R).symm.isLeftQuasiDuo_iff
+
 /-- The opposite semiring of a quasi-duo semiring is quasi-duo. -/
 instance Ring.instIsQuasiDuoMulOpposite {R : Type*} [Semiring R] [Ring.IsQuasiDuo R] :
     Ring.IsQuasiDuo Rᵐᵒᵖ where
   isTwoSided_of_isMaximal := Ring.IsRightQuasiDuo.isTwoSided_of_isMaximal_mop
   isTwoSided_of_isMaximal_mop :=
     (Ring.isRightQuasiDuo_mop_iff.mpr inferInstance).isTwoSided_of_isMaximal_mop
+
 /-- `Rᵐᵒᵖ` is quasi-duo if and only if `R` is quasi-duo. -/
 @[simp] theorem Ring.isQuasiDuo_mop_iff {R : Type*} [Semiring R] :
     Ring.IsQuasiDuo Rᵐᵒᵖ ↔ Ring.IsQuasiDuo R := by
@@ -271,6 +292,7 @@ theorem exists_central_idempotent_decomp (a : R) :
       sub_self]
   exact ⟨v, e, e - v * a, a - a * e, he, Ring.IsIdempotentCentral.mem_subring_center he, hu, hj,
     (sub_sub_cancel e (v * a)).symm, (add_sub_cancel (a * e) a).symm⟩
+
 /-- **Left nilpotent-power sandwich cancellation** in an abelian semiregular ring `R`. -/
 theorem mul_mem_jacobson_pow_eq_zero_of_sandwich_left {k : ℕ} {a b : R}
     (hb : ∀ y ∈ Ring.jacobson R ^ (k + 1), y * b = 0)
@@ -303,6 +325,7 @@ theorem mul_mem_jacobson_pow_eq_zero_of_sandwich_left {k : ℕ} {a b : R}
       _ = ((v * a + u) * w * a) * b + (w * j) * b := by rw [hwae, he_eq]
       _ = v * (a * w * a * b) + (u * w * a) * b + (w * j) * b := by noncomm_ring
       _ = 0 := by rw [h w hw, mul_zero, hb _ huwa, hb _ hwj, add_zero, add_zero]
+
 /-- **Right nilpotent-power sandwich cancellation** in an abelian semiregular ring `R`. -/
 theorem mul_mem_jacobson_pow_eq_zero_of_sandwich_right {k : ℕ} {a b : R}
     (ha : ∀ y ∈ Ring.jacobson R ^ (k + 1), a * y = 0)
@@ -332,11 +355,14 @@ section QuasiDuoInstances
 /-- Every commutative semiring is left quasi-duo. -/
 instance Ring.instIsLeftQuasiDuoOfCommSemiring (R : Type*) [CommSemiring R] :
     Ring.IsLeftQuasiDuo R := ⟨fun _ _ ↦ inferInstance⟩
+
 /-- Every commutative semiring is right quasi-duo. -/
 instance Ring.instIsRightQuasiDuoOfCommSemiring (R : Type*) [CommSemiring R] :
     Ring.IsRightQuasiDuo R := ⟨fun _ _ ↦ inferInstance⟩
+
 /-- Every commutative semiring is quasi-duo. -/
 instance Ring.instIsQuasiDuoOfCommSemiring (R : Type*) [CommSemiring R] : Ring.IsQuasiDuo R where
+
 /-- Every abelian semiregular ring is left quasi-duo. -/
 instance (priority := 100) Ring.IsSemiregularRing.instIsLeftQuasiDuo {R : Type*} [Ring R]
     [Ring.IsIdempotentCentral R] [Ring.IsSemiregularRing R] : Ring.IsLeftQuasiDuo R where
@@ -352,10 +378,12 @@ instance (priority := 100) Ring.IsSemiregularRing.instIsLeftQuasiDuo {R : Type*}
         _ = a * (e * r) + j * r := by noncomm_ring
         _ = (a * r) * e + j * r := by rw [her, mul_assoc]
     rw [har]; exact M.add_mem (M.mul_mem_left (a * r) heM) (hJM (Ideal.mul_mem_right r _ hj))⟩
+
 /-- Every abelian semiregular ring is right quasi-duo. -/
 instance (priority := 100) Ring.IsSemiregularRing.instIsRightQuasiDuo {R : Type*} [Ring R]
     [Ring.IsIdempotentCentral R] [Ring.IsSemiregularRing R] : Ring.IsRightQuasiDuo R :=
   Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop.mpr inferInstance
+
 /-- **Abelian semiregular quasi-duo theorem**: every abelian semiregular ring is quasi-duo. -/
 instance (priority := 100) Ring.IsSemiregularRing.instIsQuasiDuo {R : Type*} [Ring R]
     [Ring.IsIdempotentCentral R] [Ring.IsSemiregularRing R] : Ring.IsQuasiDuo R where
@@ -369,6 +397,7 @@ noncomputable def Ideal.Quotient.divisionRingOfIsLeftQuasiDuo (M : Ideal R) [M.I
     DivisionRing (R ⧸ M) :=
   let _ : M.IsTwoSided := Ring.IsLeftQuasiDuo.isTwoSided_of_isMaximal M
   Ideal.Quotient.divisionRing M
+
 /-- In a left quasi-duo ring `R`, every maximal left ideal `M` is completely prime. -/
 theorem Ideal.mul_mem_iff_of_isMaximal_of_isLeftQuasiDuo (M : Ideal R) [M.IsMaximal] {a b : R} :
     a * b ∈ M ↔ a ∈ M ∨ b ∈ M := by
@@ -378,6 +407,7 @@ theorem Ideal.mul_mem_iff_of_isMaximal_of_isLeftQuasiDuo (M : Ideal R) [M.IsMaxi
   have h0 : Ideal.Quotient.mk M a * Ideal.Quotient.mk M b = 0 := by
     rw [← map_mul, Ideal.Quotient.eq_zero_iff_mem]; exact hab
   exact (mul_eq_zero.mp h0).imp Ideal.Quotient.eq_zero_iff_mem.mp Ideal.Quotient.eq_zero_iff_mem.mp
+
 /-- In a left quasi-duo ring `R`, every maximal left ideal `M` is two-sided prime. -/
 theorem Ideal.isTwoSidedPrime_of_isMaximal_of_isLeftQuasiDuo (M : Ideal R) [M.IsMaximal] :
     M.IsTwoSidedPrime := by
@@ -397,13 +427,17 @@ def Submodule.opIdeal (M : Submodule Rᵐᵒᵖ R) : Ideal Rᵐᵒᵖ where
   smul_mem' c x hx := SetLike.mem_coe.mpr <| by
     change (c * x).unop ∈ M
     rw [MulOpposite.unop_mul, ← MulOpposite.smul_eq_mul_unop]; exact M.smul_mem c hx
+
 theorem Submodule.coe_opIdeal (M : Submodule Rᵐᵒᵖ R) :
     (M.opIdeal : Set Rᵐᵒᵖ) = MulOpposite.unop ⁻¹' (M : Set R) := by rfl
+
 @[simp, grind =] theorem Submodule.mem_opIdeal_iff {M : Submodule Rᵐᵒᵖ R} {x : Rᵐᵒᵖ} :
     x ∈ M.opIdeal ↔ x.unop ∈ M := by rfl
+
 /-- An `op`-element `MulOpposite.op r` belongs to `M.opIdeal` iff `r ∈ M`. -/
 @[grind =] theorem Submodule.op_mem_opIdeal_iff {M : Submodule Rᵐᵒᵖ R} {r : R} :
     MulOpposite.op r ∈ M.opIdeal ↔ r ∈ M := by rfl
+
 variable (R) in
 /-- Order isomorphism identifying right ideals `Submodule Rᵐᵒᵖ R` with left ideals `Ideal Rᵐᵒᵖ`. -/
 def Submodule.opIdealOrderIso : Submodule Rᵐᵒᵖ R ≃o Ideal Rᵐᵒᵖ where
@@ -418,14 +452,18 @@ def Submodule.opIdealOrderIso : Submodule Rᵐᵒᵖ R ≃o Ideal Rᵐᵒᵖ whe
   left_inv M := by ext x; rfl
   right_inv I := by ext x; change MulOpposite.op x.unop ∈ I ↔ x ∈ I; rw [MulOpposite.op_unop]
   map_rel_iff' {M₁ M₂} := ⟨fun h x hx ↦ h (x := MulOpposite.op x) hx, fun h _ hx ↦ h hx⟩
+
 @[simp, grind =] theorem Submodule.opIdealOrderIso_apply (M : Submodule Rᵐᵒᵖ R) :
     Submodule.opIdealOrderIso R M = M.opIdeal := by rfl
+
 @[simp, grind =] theorem Submodule.mem_opIdealOrderIso_symm_iff {I : Ideal Rᵐᵒᵖ} {r : R} :
     r ∈ (Submodule.opIdealOrderIso R).symm I ↔ MulOpposite.op r ∈ I := by rfl
+
 /-- `Submodule.opIdeal M` is maximal in `Rᵐᵒᵖ` if and only if `IsCoatom M` in `Submodule Rᵐᵒᵖ R`. -/
 @[simp, grind =] theorem Submodule.isMaximal_opIdeal_iff {M : Submodule Rᵐᵒᵖ R} :
     M.opIdeal.IsMaximal ↔ IsCoatom M :=
   Ideal.isMaximal_def.trans ((Submodule.opIdealOrderIso R).isCoatom_iff M)
+
 /-- In a right quasi-duo semiring `R`, every maximal right ideal `M` satisfies `R M ⊆ M`. -/
 theorem Submodule.mul_mem_left_of_isCoatom_of_isRightQuasiDuo [Ring.IsRightQuasiDuo R]
     {M : Submodule Rᵐᵒᵖ R} (hM : IsCoatom M) (r : R) {m : R} (hm : m ∈ M) : r * m ∈ M := by
@@ -434,6 +472,7 @@ theorem Submodule.mul_mem_left_of_isCoatom_of_isRightQuasiDuo [Ring.IsRightQuasi
     @Ring.IsRightQuasiDuo.isTwoSided_of_isMaximal_mop R _ _ M.opIdeal hmax
   exact Submodule.op_mem_opIdeal_iff.mp
     (h2.mul_mem_of_left (MulOpposite.op r) (Submodule.op_mem_opIdeal_iff.mpr hm))
+
 /-- Two-sided `Ideal R` induced by a maximal right ideal `M` of a right quasi-duo semiring `R`. -/
 def Submodule.toIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R] (M : Submodule Rᵐᵒᵖ R)
     (hM : IsCoatom M) : Ideal R where
@@ -441,11 +480,14 @@ def Submodule.toIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R] (M : Submodule R
   add_mem' := M.add_mem
   zero_mem' := M.zero_mem
   smul_mem' r _ hm := Submodule.mul_mem_left_of_isCoatom_of_isRightQuasiDuo hM r hm
+
 theorem Submodule.coe_toIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R] (M : Submodule Rᵐᵒᵖ R)
     (hM : IsCoatom M) : (M.toIdealOfIsRightQuasiDuo hM : Set R) = (M : Set R) := by rfl
+
 @[simp, grind =] theorem Submodule.mem_toIdealOfIsRightQuasiDuo_iff [Ring.IsRightQuasiDuo R]
     {M : Submodule Rᵐᵒᵖ R} {hM : IsCoatom M} {x : R} :
     x ∈ M.toIdealOfIsRightQuasiDuo hM ↔ x ∈ M := by rfl
+
 /-- `Submodule.toIdealOfIsRightQuasiDuo M hM` is a two-sided ideal of `R`. -/
 instance Submodule.instIsTwoSidedToIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R]
     (M : Submodule Rᵐᵒᵖ R) (hM : IsCoatom M) : (M.toIdealOfIsRightQuasiDuo hM).IsTwoSided :=
@@ -467,12 +509,14 @@ theorem Ring.mem_jacobson_iff_forall_isCoatom_rightIdeal {x : R} :
   have hco : IsCoatom ((Submodule.opIdealOrderIso R).symm I) :=
     ((Submodule.opIdealOrderIso R).symm.isCoatom_iff I).mpr (Ideal.isMaximal_def.mp hI)
   exact Submodule.mem_opIdealOrderIso_symm_iff.mp (h _ hco)
+
 private lemma toIdealOfIsRightQuasiDuo_ne_top [Ring.IsRightQuasiDuo R] (M : Submodule Rᵐᵒᵖ R)
     (hM : IsCoatom M) : M.toIdealOfIsRightQuasiDuo hM ≠ ⊤ := fun htop ↦
   hM.1 <| eq_top_iff.mpr fun r _ ↦ by
     have h1I : (1 : R) ∈ M.toIdealOfIsRightQuasiDuo hM := by rw [htop]; exact Submodule.mem_top
     simpa only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul] using
       M.smul_mem (MulOpposite.op r) (Submodule.mem_toIdealOfIsRightQuasiDuo_iff.mp h1I)
+
 /-- In a right quasi-duo ring `R`, `R ⧸ M.toIdealOfIsRightQuasiDuo hM` is a division ring. -/
 @[instance_reducible]
 noncomputable def Submodule.divisionRingQuotientOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R]
@@ -505,6 +549,7 @@ noncomputable def Submodule.divisionRingQuotientOfIsRightQuasiDuo [Ring.IsRightQ
         hy]
     · rw [Units.inv_mul, sub_self]
     · rw [Units.mul_inv, sub_self]
+
 /-- In a right quasi-duo ring `R`, every maximal right ideal `M` is completely prime. -/
 theorem Submodule.mul_mem_iff_of_isCoatom_of_isRightQuasiDuo [Ring.IsRightQuasiDuo R]
     {M : Submodule Rᵐᵒᵖ R} (hM : IsCoatom M) {a b : R} : a * b ∈ M ↔ a ∈ M ∨ b ∈ M := by
@@ -513,6 +558,7 @@ theorem Submodule.mul_mem_iff_of_isCoatom_of_isRightQuasiDuo [Ring.IsRightQuasiD
   rw [← Submodule.op_mem_opIdeal_iff, MulOpposite.op_mul,
     Ideal.mul_mem_iff_of_isMaximal_of_isLeftQuasiDuo M.opIdeal,
     Submodule.op_mem_opIdeal_iff, Submodule.op_mem_opIdeal_iff, or_comm]
+
 /-- In a right quasi-duo ring `R`, `M.toIdealOfIsRightQuasiDuo hM` is two-sided prime. -/
 theorem Submodule.isTwoSidedPrime_toIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo R]
     (M : Submodule Rᵐᵒᵖ R) (hM : IsCoatom M) : (M.toIdealOfIsRightQuasiDuo hM).IsTwoSidedPrime := by
@@ -522,6 +568,7 @@ theorem Submodule.isTwoSidedPrime_toIdealOfIsRightQuasiDuo [Ring.IsRightQuasiDuo
     Submodule.mem_toIdealOfIsRightQuasiDuo_iff.mp (by simpa only [mul_one] using hab 1)
   simpa only [Submodule.mem_toIdealOfIsRightQuasiDuo_iff] using
     (Submodule.mul_mem_iff_of_isCoatom_of_isRightQuasiDuo hM).mp hab1
+
 variable (R) in
 /-- `Ring.jacobson R` equals the infimum of `M.toIdealOfIsRightQuasiDuo hM` over maximal right
 ideals `M` of a right quasi-duo ring `R`. -/
@@ -544,6 +591,7 @@ private lemma submodule_sum_eq_iSup_subtype {S M : Type*} [Semiring S] [AddCommM
   rw [hsup, Finset.sup_eq_iSup]
   exact le_antisymm (iSup₂_le fun i hi ↦ le_iSup (fun j : s ↦ f j.1) ⟨i, hi⟩)
     (iSup_le fun j ↦ le_iSup₂ (f := fun i (_ : i ∈ s) ↦ f i) j.1 j.2)
+
 private lemma submodule_exists_sum_of_mem_sum {S M : Type*} [Semiring S] [AddCommMonoid M]
     [Module S M] {ι : Type*} (s : Finset ι) (f : ι → Submodule S M) {x : M}
     (hx : x ∈ ∑ i ∈ s, f i) : ∃ y : ι → M, (∀ i ∈ s, y i ∈ f i) ∧ ∑ i ∈ s, y i = x := by
@@ -562,6 +610,7 @@ private lemma submodule_exists_sum_of_mem_sum {S M : Type*} [Semiring S] [AddCom
       · simpa only [Function.update_of_ne (ne_of_mem_of_not_mem his has)] using hy i his
     · rw [Finset.sum_insert has, Function.update_self,
         Finset.sum_congr rfl fun i hi ↦ Function.update_of_ne (ne_of_mem_of_not_mem hi has) u y]
+
 /-- **Two-sided comaximal span descent (left quasi-duo)**: `⨆ i, R (a i) R = ⊤ → ⨆ i, R (a i) = ⊤`.
 -/
 theorem Ideal.iSup_span_singleton_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
@@ -575,6 +624,7 @@ theorem Ideal.iSup_span_singleton_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
       h2.mul_mem_of_left y (hleM (le_iSup (fun j ↦ Ideal.span {a j}) i hx))
   rw [h] at htop_le
   exact hMmax.ne_top (top_le_iff.mp htop_le)
+
 /-- Finite-sum form of two-sided comaximal span descent in a left quasi-duo ring `R`. -/
 theorem Ideal.sum_span_singleton_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
     [Ring.IsLeftQuasiDuo R] {ι : Type*} (s : Finset ι) {a : ι → R}
@@ -582,6 +632,7 @@ theorem Ideal.sum_span_singleton_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
     (∑ i ∈ s, Ideal.span {a i}) = ⊤ := by
   rw [submodule_sum_eq_iSup_subtype] at h ⊢
   exact Ideal.iSup_span_singleton_eq_top_of_twoSided_eq_top h
+
 /-- Elementwise Bézout identity from finite two-sided comaximality in a left quasi-duo ring `R`. -/
 theorem Ideal.exists_sum_mul_eq_one_of_twoSided_eq_top {R : Type*} [Ring R]
     [Ring.IsLeftQuasiDuo R] {ι : Type*} (s : Finset ι) {a : ι → R}
@@ -594,6 +645,7 @@ theorem Ideal.exists_sum_mul_eq_one_of_twoSided_eq_top {R : Type*} [Ring R]
   choose c hc using fun i : s ↦ Ideal.mem_span_singleton'.mp (hy_mem i.1 i.2)
   refine ⟨fun i ↦ if hi : i ∈ s then c ⟨i, hi⟩ else 0, ?_⟩
   rw [← hy_sum]; exact Finset.sum_congr rfl fun i hi ↦ by simp only [hi, ↓reduceDIte, hc ⟨i, hi⟩]
+
 private lemma opIdeal_span_singleton {R : Type*} [Semiring R] (r : R) :
     (Submodule.span Rᵐᵒᵖ ({r} : Set R)).opIdeal = Ideal.span {MulOpposite.op r} := by
   refine le_antisymm (fun x hx ↦ ?_) ?_
@@ -602,6 +654,7 @@ private lemma opIdeal_span_singleton {R : Type*} [Semiring R] (r : R) :
     simpa only [MulOpposite.unop_mul, MulOpposite.unop_op, MulOpposite.smul_eq_mul_unop] using hc
   · rw [Ideal.span_singleton_le_iff_mem, Submodule.op_mem_opIdeal_iff]
     exact Submodule.mem_span_singleton_self r
+
 private lemma iSup_op_span_twoSided_eq_top {R : Type*} [Ring R] {ι : Type*} {a : ι → R}
     (h : (⨆ i, Ideal.span {a i} * (⊤ : Ideal R)) = ⊤) :
     (⨆ i, Ideal.span {MulOpposite.op (a i)} * (⊤ : Ideal Rᵐᵒᵖ)) = ⊤ := by
@@ -630,6 +683,7 @@ private lemma iSup_op_span_twoSided_eq_top {R : Type*} [Ring R] {ι : Type*} {a 
       exact le_iSup (fun j ↦ Ideal.span {MulOpposite.op (a j)} * (⊤ : Ideal Rᵐᵒᵖ)) i
         (Submodule.mul_mem_mul (Ideal.mem_span_singleton'.mpr ⟨MulOpposite.op y, rfl⟩) trivial)
   rw [h] at hleK; exact (Ideal.eq_top_iff_one L).mpr (hleK Submodule.mem_top)
+
 /-- **Two-sided comaximal span descent (right quasi-duo)**. -/
 theorem Submodule.iSup_span_singleton_right_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
     [Ring.IsRightQuasiDuo R] {ι : Type*} {a : ι → R}
@@ -640,6 +694,7 @@ theorem Submodule.iSup_span_singleton_right_eq_top_of_twoSided_eq_top {R : Type*
   apply (Submodule.opIdealOrderIso R).injective
   rw [(Submodule.opIdealOrderIso R).map_iSup, (Submodule.opIdealOrderIso R).map_top, ← hop]
   exact iSup_congr fun i ↦ opIdeal_span_singleton (a i)
+
 /-- Finite-sum form of two-sided comaximal span descent in a right quasi-duo ring `R`. -/
 theorem Submodule.sum_span_singleton_right_eq_top_of_twoSided_eq_top {R : Type*} [Ring R]
     [Ring.IsRightQuasiDuo R] {ι : Type*} (s : Finset ι) {a : ι → R}
@@ -647,6 +702,7 @@ theorem Submodule.sum_span_singleton_right_eq_top_of_twoSided_eq_top {R : Type*}
     (∑ i ∈ s, Submodule.span Rᵐᵒᵖ ({a i} : Set R)) = ⊤ := by
   rw [submodule_sum_eq_iSup_subtype] at h ⊢
   exact Submodule.iSup_span_singleton_right_eq_top_of_twoSided_eq_top h
+
 /-- Elementwise right Bézout identity from finite two-sided comaximality in a right quasi-duo ring.
 -/
 theorem Submodule.exists_sum_mul_right_eq_one_of_twoSided_eq_top {R : Type*} [Ring R]
@@ -669,6 +725,7 @@ section NilpotentKernelHelpers
 private lemma surjective_of_comp_eq_id {T R : Type*} [Semiring T] [Semiring R] (π : T →+* R)
     (ι : R →+* T) (hπι : π.comp ι = RingHom.id R) : Function.Surjective π :=
   fun r ↦ ⟨ι r, RingHom.congr_fun hπι r⟩
+
 private lemma map_mem_jacobson_pow {A B : Type*} [Ring A] [Ring B] (φ : A →+* B)
     (hφ : ∀ a ∈ Ring.jacobson A, φ a ∈ Ring.jacobson B) (k : ℕ) {x : A}
     (hx : x ∈ Ring.jacobson A ^ k) : φ x ∈ Ring.jacobson B ^ k := by
@@ -679,6 +736,7 @@ private lemma map_mem_jacobson_pow {A B : Type*} [Ring A] [Ring B] (φ : A →+*
     refine Submodule.mul_induction_on hx (fun a ha b hb ↦ ?_) (fun u v hu hv ↦ ?_)
     · rw [map_mul]; exact Submodule.mul_mem_mul (ih ha) (hφ b hb)
     · rw [map_add]; exact Submodule.add_mem _ hu hv
+
 private lemma ideal_pow_mono {A : Type*} [Semiring A] {I K : Ideal A} (hIK : I ≤ K) (m : ℕ) :
     I ^ m ≤ K ^ m := by
   induction m with
@@ -686,11 +744,13 @@ private lemma ideal_pow_mono {A : Type*} [Semiring A] {I K : Ideal A} (hIK : I �
   | succ m ih =>
     rw [Submodule.pow_succ, Submodule.pow_succ]
     exact Ideal.mul_le.mpr fun _ hx _ hy ↦ Submodule.mul_mem_mul (ih hx) (hIK hy)
+
 private lemma ideal_pow_mul {A : Type*} [Semiring A] (I : Ideal A) [I.IsTwoSided] (n m : ℕ) :
     I ^ (n * m) = (I ^ n) ^ m := by
   induction m with
   | zero => rw [Nat.mul_zero, Submodule.pow_zero, Submodule.pow_zero]
   | succ m ih => rw [Nat.mul_succ, Ideal.IsTwoSided.pow_add, ih, Submodule.pow_succ]
+
 /-- For commuting idempotents `E, D` in `T`, `(E - D) ^ (2 * m + 1) = E - D` for all `m : ℕ`. -/
 theorem IsIdempotentElem.sub_pow_two_mul_add_one {T : Type*} [Ring T] {E D : T}
     (hE : IsIdempotentElem E) (hD : IsIdempotentElem D) (hcomm : Commute E D) (m : ℕ) :
@@ -731,6 +791,7 @@ theorem RingHom.comap_jacobson_of_retract_of_isNilpotent_ker (hπι : π.comp ι
   let _ : RingHomSurjective π := ⟨hsurj⟩
   exact Module.comap_jacobson_of_ker_le (f := π.toSemilinearMap) hsurj
     (π.ker_le_jacobson_of_isNilpotent_ker hker)
+
 /-- Canonical ring isomorphism `T ⧸ Ring.jacobson T ≃+* R ⧸ Ring.jacobson R` induced by a split
 retraction `π : T →+* R` (`π.comp ι = RingHom.id R`) with nilpotent kernel. -/
 noncomputable def RingHom.quotientJacobsonRingEquivOfRetract (hπι : π.comp ι = RingHom.id R)
@@ -741,12 +802,14 @@ noncomputable def RingHom.quotientJacobsonRingEquivOfRetract (hπι : π.comp ι
     exact π.comap_jacobson_of_retract_of_isNilpotent_ker ι hπι hker
   exact (Ideal.quotEquivOfEq hker_comp.symm).trans (RingHom.quotientKerEquivOfSurjective
     (Ideal.Quotient.mk_surjective.comp (surjective_of_comp_eq_id π ι hπι)))
+
 @[simp, grind =] theorem RingHom.quotientJacobsonRingEquivOfRetract_mk
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) (t : T) :
     π.quotientJacobsonRingEquivOfRetract ι hπι hker (Ideal.Quotient.mk (Ring.jacobson T) t) =
       Ideal.Quotient.mk (Ring.jacobson R) (π t) := by
   rw [RingHom.quotientJacobsonRingEquivOfRetract, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk, RingHom.comp_apply]
+
 @[simp, grind =] theorem RingHom.quotientJacobsonRingEquivOfRetract_symm_mk
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) (r : R) :
     (π.quotientJacobsonRingEquivOfRetract ι hπι hker).symm
@@ -754,6 +817,7 @@ noncomputable def RingHom.quotientJacobsonRingEquivOfRetract (hπι : π.comp ι
   (RingEquiv.symm_apply_eq _).mpr <| by
     rw [quotientJacobsonRingEquivOfRetract_mk]
     exact congrArg (Ideal.Quotient.mk (Ring.jacobson R)) (RingHom.congr_fun hπι r).symm
+
 /-- **Semiregular invariance along nilpotent-kernel split retracts**. -/
 theorem RingHom.isSemiregularRing_iff_of_retract_of_isNilpotent_ker
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) :
@@ -768,6 +832,7 @@ theorem RingHom.isSemiregularRing_iff_of_retract_of_isNilpotent_ker
     refine ⟨ι f, hf.map ι, eqv.injective ?_⟩
     rw [π.quotientJacobsonRingEquivOfRetract_mk ι hπι hker (ι f),
       show π (ι f) = f from RingHom.congr_fun hπι f, hfe]
+
 /-- **Semiperfect invariance along nilpotent-kernel split retracts**. -/
 theorem RingHom.isSemiperfectRing_iff_of_retract_of_isNilpotent_ker
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) :
@@ -783,6 +848,7 @@ theorem RingHom.isSemiperfectRing_iff_of_retract_of_isNilpotent_ker
     refine ⟨ι f, hf.map ι, eqv.injective ?_⟩
     rw [π.quotientJacobsonRingEquivOfRetract_mk ι hπι hker (ι f),
       show π (ι f) = f from RingHom.congr_fun hπι f, hfe]
+
 /-- **Nilpotence of `Ring.jacobson` along nilpotent-kernel split retracts**. -/
 theorem RingHom.isNilpotent_jacobson_iff_of_retract_of_isNilpotent_ker
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) :
@@ -803,6 +869,7 @@ theorem RingHom.isNilpotent_jacobson_iff_of_retract_of_isNilpotent_ker
     refine ⟨n * m, ?_⟩
     rw [Submodule.zero_eq_bot, eq_bot_iff, ideal_pow_mul, ← Submodule.zero_eq_bot, ← hm]
     exact ideal_pow_mono hle_ker m
+
 /-- **Semiprimary invariance along nilpotent-kernel split retracts**. -/
 theorem RingHom.isSemiprimaryRing_iff_of_retract_of_isNilpotent_ker
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π)) :
@@ -810,6 +877,7 @@ theorem RingHom.isSemiprimaryRing_iff_of_retract_of_isNilpotent_ker
   rw [isSemiprimaryRing_iff, isSemiprimaryRing_iff,
     (π.quotientJacobsonRingEquivOfRetract ι hπι hker).isSemisimpleRing_iff,
     π.isNilpotent_jacobson_iff_of_retract_of_isNilpotent_ker ι hπι hker]
+
 /-- **Abelian invariance along center-preserving nilpotent-kernel split retracts**. -/
 theorem RingHom.isIdempotentCentral_iff_of_retract_of_isNilpotent_ker
     (hπι : π.comp ι = RingHom.id R) (hker : IsNilpotent (RingHom.ker π))
@@ -842,17 +910,21 @@ end NilpotentKernelRetract
 section SeparationWitnesses
 /-- The countable product `ℕ → ℚ` is semiregular. -/
 theorem Ring.isSemiregularRing_nat_fun_rat : Ring.IsSemiregularRing (ℕ → ℚ) := inferInstance
+
 /-- The countable product `ℕ → ℚ` is quasi-duo. -/
 theorem Ring.isQuasiDuo_nat_fun_rat : Ring.IsQuasiDuo (ℕ → ℚ) := inferInstance
+
 /-- The countable product `ℕ → ℚ` is not semiperfect. -/
 theorem Ring.not_isSemiperfectRing_nat_fun_rat : ¬ TauCeti.IsSemiperfectRing (ℕ → ℚ) :=
   fun hsp ↦ Ring.not_isSemisimpleRing_nat_fun_rat <|
     (isSemisimpleRing_iff_isSemiperfectRing_and_jacobson_eq_bot (ℕ → ℚ)).mpr
       ⟨hsp, Ring.jacobson_nat_fun_rat_eq_bot⟩
+
 /-- The countable product `ℕ → ℚ` is not semiprimary. -/
 theorem Ring.not_isSemiprimaryRing_nat_fun_rat : ¬ IsSemiprimaryRing (ℕ → ℚ) :=
   fun hprim ↦ Ring.not_isSemiperfectRing_nat_fun_rat
     (@TauCeti.IsSemiperfectRing.of_isSemiprimaryRing (ℕ → ℚ) _ hprim)
+
 /-- `[Nontrivial]` witness `ℕ → ℚ`: von Neumann regular and semiregular, not semiperfect. -/
 theorem Ring.semiregular_not_semiperfect_witness_nat_fun_rat :
     Nontrivial (ℕ → ℚ) ∧ Ring.IsIdempotentCentral (ℕ → ℚ) ∧ Ring.IsQuasiDuo (ℕ → ℚ) ∧
@@ -860,10 +932,13 @@ theorem Ring.semiregular_not_semiperfect_witness_nat_fun_rat :
       ¬ TauCeti.IsSemiperfectRing (ℕ → ℚ) ∧ ¬ IsSemiprimaryRing (ℕ → ℚ) :=
   ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     Ring.not_isSemiperfectRing_nat_fun_rat, Ring.not_isSemiprimaryRing_nat_fun_rat⟩
+
 /-- The finite ring `ZMod 4` is semiregular. -/
 theorem Ring.isSemiregularRing_zmod_four : Ring.IsSemiregularRing (ZMod 4) := inferInstance
+
 /-- The finite ring `ZMod 4` is quasi-duo. -/
 theorem Ring.isQuasiDuo_zmod_four : Ring.IsQuasiDuo (ZMod 4) := inferInstance
+
 /-- `[Nontrivial]` witness `ZMod 4`: abelian semiprimary and semiregular, not regular. -/
 theorem Ring.semiregular_not_vonNeumannRegular_witness_zmod_four :
     Nontrivial (ZMod 4) ∧ Ring.IsIdempotentCentral (ZMod 4) ∧ Ring.IsQuasiDuo (ZMod 4) ∧
@@ -872,19 +947,24 @@ theorem Ring.semiregular_not_vonNeumannRegular_witness_zmod_four :
   have : Fact (1 < 4) := ⟨by decide⟩
   ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     Ring.not_isVonNeumannRegular_zmod_four⟩
+
 /-- The ring of integers `ℤ` is quasi-duo. -/
 theorem Ring.isQuasiDuo_int : Ring.IsQuasiDuo ℤ := inferInstance
+
 /-- The ring of integers `ℤ` is not semiregular. -/
 theorem Int.not_isSemiregularRing : ¬ Ring.IsSemiregularRing ℤ :=
   fun hsr ↦ Int.not_isExchangeRing (@Ring.IsSemiregularRing.instIsExchangeRing ℤ _ hsr)
+
 /-- `[Nontrivial]` witness `ℤ`: commutative and quasi-duo, neither exchange nor semiregular. -/
 theorem Ring.quasiDuo_not_semiregular_witness_int :
     Nontrivial ℤ ∧ Ring.IsIdempotentCentral ℤ ∧ Ring.IsQuasiDuo ℤ ∧
       ¬ Ring.IsExchangeRing ℤ ∧ ¬ Ring.IsSemiregularRing ℤ :=
   ⟨inferInstance, inferInstance, inferInstance, Int.not_isExchangeRing, Int.not_isSemiregularRing⟩
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is semiregular. -/
 theorem Matrix.isSemiregularRing_fin_two_rat :
     Ring.IsSemiregularRing (Matrix (Fin 2) (Fin 2) ℚ) := inferInstance
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is not left quasi-duo. -/
 theorem Matrix.not_isLeftQuasiDuo_fin_two_rat :
     ¬ Ring.IsLeftQuasiDuo (Matrix (Fin 2) (Fin 2) ℚ) := fun hlqd ↦ by
@@ -908,20 +988,24 @@ theorem Matrix.not_isLeftQuasiDuo_fin_two_rat :
     ext i j; fin_cases i <;> fin_cases j <;> simp [E₀₀]
   have h1M : (1 : Matrix (Fin 2) (Fin 2) ℚ) ∈ M := by rw [← hsum]; exact M.add_mem hE₀₀ hE₁₁
   exact hMmax.ne_top ((Ideal.eq_top_iff_one M).mpr h1M)
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is not abelian. -/
 theorem Matrix.not_isIdempotentCentral_fin_two_rat :
     ¬ Ring.IsIdempotentCentral (Matrix (Fin 2) (Fin 2) ℚ) :=
   fun hab ↦ Matrix.not_isLeftQuasiDuo_fin_two_rat
     (@Ring.IsSemiregularRing.instIsLeftQuasiDuo _ _ hab inferInstance)
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is not right quasi-duo. -/
 theorem Matrix.not_isRightQuasiDuo_fin_two_rat :
     ¬ Ring.IsRightQuasiDuo (Matrix (Fin 2) (Fin 2) ℚ) := by
   rw [Ring.isRightQuasiDuo_iff_isLeftQuasiDuo_mop,
     ← (Matrix.transposeRingEquiv (Fin 2) ℚ).isLeftQuasiDuo_iff]
   exact Matrix.not_isLeftQuasiDuo_fin_two_rat
+
 /-- The `2 × 2` rational matrix ring `Matrix (Fin 2) (Fin 2) ℚ` is not quasi-duo. -/
 theorem Matrix.not_isQuasiDuo_fin_two_rat : ¬ Ring.IsQuasiDuo (Matrix (Fin 2) (Fin 2) ℚ) :=
   fun hqd ↦ Matrix.not_isLeftQuasiDuo_fin_two_rat hqd.toIsLeftQuasiDuo
+
 /-- `[Nontrivial]` witness `Matrix (Fin 2) (Fin 2) ℚ`: semisimple and semiregular, not quasi-duo. -/
 theorem Matrix.semisimple_not_quasiDuo_witness_fin_two_rat :
     Nontrivial (Matrix (Fin 2) (Fin 2) ℚ) ∧ IsSemisimpleRing (Matrix (Fin 2) (Fin 2) ℚ) ∧

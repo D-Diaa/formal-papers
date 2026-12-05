@@ -464,10 +464,13 @@ theorem finiteMag_eq_metricMagnitude_of_isUnit [DecidableEq M] {F : Finset M}
 /-! ### Empty, singleton, and pair magnitude formulas -/
 @[simp] theorem hasMetricMagAt_empty (t : ℝ) : HasMetricMagAt (∅ : Finset M) t :=
   Matrix.hasMagnitude_of_isEmpty _
+
 @[simp] theorem finiteMagAt_empty (t : ℝ) : finiteMagAt (∅ : Finset M) t = 0 :=
   Matrix.magnitude_of_isEmpty _
+
 /-- The empty finite subset has unit-scale metric magnitude. -/
 theorem hasMetricMag_empty : HasMetricMag (∅ : Finset M) := hasMetricMagAt_empty 1
+
 /-- The unit-scale metric magnitude of the empty finite subset is `0`. -/
 theorem finiteMag_empty : finiteMag (∅ : Finset M) = 0 := finiteMagAt_empty 1
 
@@ -481,11 +484,14 @@ private lemma singleton_isWeightingVector (x : M) (t : ℝ) :
 
 @[simp] theorem hasMetricMagAt_singleton (x : M) (t : ℝ) : HasMetricMagAt ({x} : Finset M) t :=
   (hasMetricMagAt_iff_exists_isWeightingVector _ _).mpr ⟨_, singleton_isWeightingVector x t⟩
+
 @[simp] theorem finiteMagAt_singleton (x : M) (t : ℝ) : finiteMagAt ({x} : Finset M) t = 1 := by
   rw [finiteMagAt_eq_sum_of_isWeightingVector (singleton_isWeightingVector x t)]; simp
+
 /-- Any singleton finite subset has unit-scale metric magnitude. -/
 theorem hasMetricMag_singleton (x : M) : HasMetricMag ({x} : Finset M) :=
   hasMetricMagAt_singleton x 1
+
 /-- The unit-scale metric magnitude of any singleton finite subset is `1`. -/
 theorem finiteMag_singleton (x : M) : finiteMag ({x} : Finset M) = 1 :=
   finiteMagAt_singleton x 1

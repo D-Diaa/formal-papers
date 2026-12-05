@@ -8,11 +8,21 @@ import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
-# Local Residue/Length Identification and Main Horizontal Multiplicity Identity
+# Local Residue and Length Identification
 
-Proves `horizontal_multiplicity_identity`: on chart `U₁ = D(s₁)`, the sum of `K`-dimensions
-`Module.finrank K (Q₁ ⧸ 𝔪.asIdeal ^ n)` over maximal ideals `𝔪` of `Q₁` whose reduction center
-lies on a top-dimensional special-fiber component `η` equals `mult(η) * (M · V_η)`.
+Local residue-field and length lemmas on the affine chart `U₁ = D(s₁)` for a top-dimensional
+special-fiber point `η` mapping to the Gauss point of `ℙ¹_R`.
+
+## Main results
+
+* `kv_tensor_unique_max_over_prime`: uniqueness of the maximal ideal `𝔮₀` of `κ(V_m) ⊗[C] D`
+  lying over `p_η`, and a `κ(V_m)`-algebra equivalence between `(κ(V_m) ⊗[C] D) ⧸ 𝔮₀ ^ n₂`
+  and `L_η ⧸ I_η`.
+* `local_fiberMultiplicity_mul_residueDegree`: identifies the `κ(V_m)`-dimension of `L_η ⧸ I_η`
+  with the product of `fiberMultiplicity η` and `specialFiberComponentDeg`.
+* `kv_tensor_unique_max_and_finrank`: combines the above to express
+  `Module.finrank κ(V_m) ((κ(V_m) ⊗[C] D) ⧸ 𝔮₀ ^ n₂)` as the product of the fiber multiplicity
+  at `η` and the special-fiber component degree.
 -/
 
 public section

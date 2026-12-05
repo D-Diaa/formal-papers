@@ -13,31 +13,21 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Reduction of Mutation-1-Bounded Matrices to Dynkin Trees
+# Chordless Cycles in Mutation-1-Bounded Matrices
 
-Completes the forward direction of the Fomin--Zelevinsky finite-type classification for connected,
-skew-symmetric exchange matrices by proving that every connected, skew-symmetric,
-mutation-1-bounded matrix is mutation-equivalent to a tree, and hence to a quiver orientation of a
-valid simply-laced Dynkin diagram.
+Proves that every chordless cycle of length `≥ 3` in a skew-symmetric, mutation-1-bounded integer
+exchange matrix is cyclically oriented (Fomin--Zelevinsky 2003, Lemma 9.7), along with basic
+helpers for skew-symmetric matrix mutation.
 
 ## Main results
 
 * `PaperLib.ClusterAlgebra.chordless_cycle_cyclic`: every chordless cycle of length `≥ 3` in a
-  skew-symmetric mutation-1-bounded matrix is cyclically oriented.
-* `PaperLib.ClusterAlgebra.linear_span_of_tree_extension`: when removing a vertex `v₀` leaves a
-  tree `T`, the minimal subtree of `T` spanning the neighborhood of `v₀` is a path with
-  alternating attachment signs and cyclically oriented subpaths.
-* `PaperLib.ClusterAlgebra.exists_tree_of_isMutationOneBounded`: every connected, skew-symmetric,
-  mutation-1-bounded integer matrix on a nonempty finite type is mutation-equivalent to a tree.
-* `PaperLib.ClusterAlgebra.exists_dynkin_of_clusterVariables_finite`: if a skew-symmetric,
-  connected, algebraically independent cluster seed over a characteristic-zero field has finitely
-  many cluster variables, its exchange matrix is mutation-equivalent to a quiver orientation of a
-  valid simply-laced Dynkin diagram.
+  skew-symmetric, mutation-1-bounded integer matrix is cyclically oriented.
 
 ## References
 
 * S. Fomin and A. Zelevinsky, *Cluster algebras. II. Finite type classification*, Invent. Math.
-  **154** (2003), no. 1, 63–121, Theorem 1.8 and Section 9 (Lemma 9.7).
+  **154** (2003), no. 1, 63–121, Section 9 (Lemma 9.7).
   DOI: `10.1007/s00222-003-0302-y`.
 -/
 

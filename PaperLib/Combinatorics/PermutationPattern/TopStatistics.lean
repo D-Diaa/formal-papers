@@ -56,25 +56,34 @@ section Patterns2143And1243
 
 /-- The permutation `2143` of size `4` (`0 ↦ 1, 1 ↦ 0, 2 ↦ 3, 3 ↦ 2`). -/
 def perm2143 : PatternPerm := ofList [2, 1, 4, 3] (by decide) (by decide) (by decide)
+
 /-- The permutation `1243` of size `4` (`0 ↦ 0, 1 ↦ 1, 2 ↦ 3, 3 ↦ 2`). -/
 def perm1243 : PatternPerm := ofList [1, 2, 4, 3] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm2143 : perm2143.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm1243 : perm1243.size = 4 := rfl
 
 /-- Entry values of the pattern `perm2143`. -/
 theorem val_perm_perm2143 (i : Fin 4) :
     (perm2143.perm i).val = ([1, 0, 3, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm1243`. -/
 theorem val_perm_perm1243 (i : Fin 4) :
     (perm1243.perm i).val = ([0, 1, 3, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem reverse_perm3412 : perm3412.reverse = perm2143 := by decide
+
 @[simp, grind =] theorem reverse_perm2143 : perm2143.reverse = perm3412 := by decide
+
 @[simp, grind =] theorem complement_perm3412 : perm3412.complement = perm2143 := by decide
+
 @[simp, grind =] theorem complement_perm2143 : perm2143.complement = perm3412 := by decide
+
 @[simp, grind =] theorem reverse_perm3421 : perm3421.reverse = perm1243 := by decide
+
 @[simp, grind =] theorem reverse_perm1243 : perm1243.reverse = perm3421 := by decide
+
 @[simp, grind =] theorem inv_perm2143 : perm2143.inv = perm2143 := by decide
 
 /-- `2143` is contained in `π` iff there exist `i < j < k < l` with
@@ -128,30 +137,37 @@ theorem containsPattern_perm2143_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm2143 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω j < ω i ∧ ω i < ω l ∧ ω l < ω k :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm2143_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm2143_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm2143 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω j < ω i ∧ ω i < ω l ∧ ω l < ω k) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm2143_iff ω).not.trans not_exists_quad)
+
 theorem containsPattern_perm1243_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.ContainsPattern PatternPerm.perm1243 ↔
       ∃ i j k l : Fin n, i < j ∧ j < k ∧ k < l ∧ ω i < ω j ∧ ω j < ω l ∧ ω l < ω k :=
   containsPattern_lift_exists fun hn ↦ PatternPerm.perm1243_le_iff (PatternPerm.ofPerm hn ω)
+
 theorem avoidsPattern_perm1243_iff {n : ℕ} (ω : Perm (Fin n)) :
     ω.AvoidsPattern PatternPerm.perm1243 ↔
       ∀ i j k l : Fin n, i < j → j < k → k < l → ¬ (ω i < ω j ∧ ω j < ω l ∧ ω l < ω k) :=
   (avoidsPattern_iff _ _).trans ((containsPattern_perm1243_iff ω).not.trans not_exists_quad)
+
 /-- Reversing `ω` avoids `3412` iff `ω` avoids `2143`. -/
 theorem avoidsPattern_mul_revPerm_perm3412 {n : ℕ} (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).AvoidsPattern PatternPerm.perm3412 ↔ ω.AvoidsPattern PatternPerm.perm2143 :=
   by rw [avoidsPattern_mul_revPerm_iff, PatternPerm.reverse_perm3412]
+
 /-- Reversing `ω` avoids `2143` iff `ω` avoids `3412`. -/
 theorem avoidsPattern_mul_revPerm_perm2143 {n : ℕ} (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).AvoidsPattern PatternPerm.perm2143 ↔ ω.AvoidsPattern PatternPerm.perm3412 :=
   by rw [avoidsPattern_mul_revPerm_iff, PatternPerm.reverse_perm2143]
+
 /-- Reversing `ω` avoids `3421` iff `ω` avoids `1243`. -/
 theorem avoidsPattern_mul_revPerm_perm3421 {n : ℕ} (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).AvoidsPattern PatternPerm.perm3421 ↔ ω.AvoidsPattern PatternPerm.perm1243 :=
   by rw [avoidsPattern_mul_revPerm_iff, PatternPerm.reverse_perm3421]
+
 /-- Reversing `ω` avoids `1243` iff `ω` avoids `3421`. -/
 theorem avoidsPattern_mul_revPerm_perm1243 {n : ℕ} (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).AvoidsPattern PatternPerm.perm1243 ↔ ω.AvoidsPattern PatternPerm.perm3421 :=
@@ -176,8 +192,10 @@ def IsDescentTop (w : List α) (v : α) : Prop :=
 
 theorem isDescentTop_def (w : List α) (v : α) :
     w.IsDescentTop v ↔ ∃ (k : ℕ) (h : k + 1 < w.length), w[k] = v ∧ w[k + 1] < w[k] := Iff.rfl
+
 @[simp] theorem not_isDescentTop_nil (v : α) : ¬ ([] : List α).IsDescentTop v :=
   fun ⟨_, h, _⟩ ↦ Nat.not_lt_zero _ h
+
 @[simp] theorem not_isDescentTop_singleton (a v : α) : ¬ [a].IsDescentTop v := by
   rintro ⟨_, h, _⟩; simp at h
 
@@ -188,8 +206,10 @@ def IsAscentTop (w : List α) (v : α) : Prop :=
 
 theorem isAscentTop_def (w : List α) (v : α) :
     w.IsAscentTop v ↔ ∃ (k : ℕ) (h : k + 1 < w.length), w[k + 1] = v ∧ w[k] < w[k + 1] := Iff.rfl
+
 @[simp] theorem not_isAscentTop_nil (v : α) : ¬ ([] : List α).IsAscentTop v :=
   fun ⟨_, h, _⟩ ↦ Nat.not_lt_zero _ h
+
 @[simp] theorem not_isAscentTop_singleton (a v : α) : ¬ [a].IsAscentTop v := by
   rintro ⟨_, h, _⟩; simp at h
 
@@ -223,7 +243,9 @@ theorem peakWord_def (w : List α) :
     w.peakWord =
       ((List.finRange w.length).filter (fun i ↦ decide (w.IsPeakAt i.val))).map
         (fun i ↦ w[i.val]) := rfl
+
 @[simp, grind =] theorem peakWord_nil : ([] : List α).peakWord = [] := rfl
+
 @[simp, grind =] theorem peakWord_singleton (a : α) : [a].peakWord = [] := by
   simp [peakWord_def, List.finRange_succ]
 
@@ -331,14 +353,19 @@ variable {n : ℕ}
 def toWord (ω : Perm (Fin n)) : List (Fin n) := (List.finRange n).map ω
 
 theorem toWord_def (ω : Perm (Fin n)) : ω.toWord = (List.finRange n).map ω := rfl
+
 @[simp, grind =] theorem length_toWord (ω : Perm (Fin n)) : ω.toWord.length = n := by
   simp [toWord_def]
+
 @[simp, grind =] theorem getElem_toWord (ω : Perm (Fin n)) (i : ℕ) (hi : i < ω.toWord.length) :
     ω.toWord[i] = ω ⟨i, ω.length_toWord ▸ hi⟩ := by simp [toWord_def]
+
 /-- The one-line word `ω.toWord` is duplicate-free. -/
 theorem nodup_toWord (ω : Perm (Fin n)) : ω.toWord.Nodup := (List.nodup_finRange n).map ω.injective
+
 @[simp] theorem mem_toWord (ω : Perm (Fin n)) (x : Fin n) : x ∈ ω.toWord := by
   rw [toWord_def, List.mem_map]; exact ⟨ω.symm x, List.mem_finRange _, ω.apply_symm_apply x⟩
+
 /-- The one-line word `ω.toWord` is a list permutation of `List.finRange n`. -/
 theorem perm_toWord_finRange (ω : Perm (Fin n)) : ω.toWord.Perm (List.finRange n) :=
   (List.perm_ext_iff_of_nodup ω.nodup_toWord (List.nodup_finRange n)).mpr fun _ ↦ by
@@ -373,14 +400,17 @@ def ofWord (w : List (Fin n)) (hw : w.Perm (List.finRange n)) : Perm (Fin n) :=
 @[simp, grind =] theorem ofWord_apply (w : List (Fin n)) (hw : w.Perm (List.finRange n))
     (i : Fin n) :
     ofWord w hw i = w[i.val]'(i.isLt.trans_eq (hw.length_eq.trans List.length_finRange).symm) := rfl
+
 @[simp, grind =] theorem toWord_ofWord (w : List (Fin n)) (hw : w.Perm (List.finRange n)) :
     (ofWord w hw).toWord = w := by
   have hlen : w.length = n := hw.length_eq.trans List.length_finRange
   refine List.ext_getElem (by simp [hlen]) fun i hi _ ↦ ?_
   rw [getElem_toWord, ofWord_apply]
+
 @[simp, grind =] theorem ofWord_toWord (ω : Perm (Fin n)) :
     ofWord ω.toWord ω.perm_toWord_finRange = ω :=
   toWord_injective (toWord_ofWord ω.toWord ω.perm_toWord_finRange)
+
 /-- Index-wise equality `(ofWord w hw).toWord[i] = w[i]` for `i < n`. -/
 theorem getElem_toWord_ofWord (w : List (Fin n)) (hw : w.Perm (List.finRange n))
     (i : ℕ) (hi : i < n) :
@@ -397,6 +427,7 @@ def wordEquivPerm (n : ℕ) : Perm (Fin n) ≃ {w : List (Fin n) // w.Perm (List
 
 @[simp, grind =] theorem wordEquivPerm_apply (n : ℕ) (ω : Perm (Fin n)) :
     (wordEquivPerm n ω).1 = ω.toWord := rfl
+
 @[simp, grind =] theorem wordEquivPerm_symm_apply (n : ℕ)
     (w : {w : List (Fin n) // w.Perm (List.finRange n)}) :
     (wordEquivPerm n).symm w = ofWord w.1 w.2 := rfl
@@ -423,16 +454,21 @@ instance instDecidablePredIsAscentAt (ω : Perm (Fin n)) (i : Fin n) : Decidable
 def ascentSet (ω : Perm (Fin n)) : Finset (Fin n) := Finset.univ.filter ω.IsAscentAt
 
 theorem ascentSet_def (ω : Perm (Fin n)) : ω.ascentSet = Finset.univ.filter ω.IsAscentAt := rfl
+
 @[simp, grind =] theorem mem_ascentSet_iff (ω : Perm (Fin n)) (i : Fin n) :
     i ∈ ω.ascentSet ↔ ω.IsAscentAt i := by simp [ascentSet_def]
+
 @[simp, grind =] theorem ascentSet_zero (ω : Perm (Fin 0)) : ω.ascentSet = ∅ :=
   Finset.eq_empty_of_isEmpty _
+
 @[simp, grind =] theorem ascentSet_one (ω : Perm (Fin 1)) : ω.ascentSet = ∅ := by
   ext i; simp only [mem_ascentSet_iff, isAscentAt_iff, Finset.notMem_empty, iff_false, not_exists]
   intro h; omega
+
 /-- The final position `Fin.last n` is never an ascent position. -/
 theorem not_mem_ascentSet_last (ω : Perm (Fin (n + 1))) : Fin.last n ∉ ω.ascentSet := by
   simp [Fin.val_last]
+
 theorem castSucc_mem_ascentSet_iff (ω : Perm (Fin (n + 1))) (j : Fin n) :
     j.castSucc ∈ ω.ascentSet ↔ ω j.castSucc < ω j.succ := by
   simp only [mem_ascentSet_iff, isAscentAt_iff, Fin.val_castSucc]
@@ -442,8 +478,10 @@ theorem castSucc_mem_ascentSet_iff (ω : Perm (Fin (n + 1))) (j : Fin n) :
 def ascentCount (ω : Perm (Fin n)) : ℕ := ω.ascentSet.card
 
 theorem ascentCount_def (ω : Perm (Fin n)) : ω.ascentCount = ω.ascentSet.card := rfl
+
 @[simp, grind =] theorem ascentCount_zero (ω : Perm (Fin 0)) : ω.ascentCount = 0 := by
   simp [ascentCount_def]
+
 @[simp, grind =] theorem ascentCount_one (ω : Perm (Fin 1)) : ω.ascentCount = 0 := by
   simp [ascentCount_def]
 
@@ -452,6 +490,7 @@ theorem ascentCount_def (ω : Perm (Fin n)) : ω.ascentCount = ω.ascentSet.card
 def descentTopSet (ω : Perm (Fin n)) : Finset (Fin n) := ω.descentSet.image ω
 
 theorem descentTopSet_def (ω : Perm (Fin n)) : ω.descentTopSet = ω.descentSet.image ω := rfl
+
 @[simp, grind =] theorem mem_descentTopSet_iff (ω : Perm (Fin n)) (v : Fin n) :
     v ∈ ω.descentTopSet ↔
       ∃ (i : Fin n) (h : i.val + 1 < n), ω i = v ∧ ω ⟨i.val + 1, h⟩ < ω i := by
@@ -470,8 +509,10 @@ theorem mem_descentTopSet_iff_toWord (ω : Perm (Fin n)) (v : Fin n) :
 
 @[simp, grind =] theorem descentTopSet_zero (ω : Perm (Fin 0)) : ω.descentTopSet = ∅ :=
   Finset.eq_empty_of_isEmpty _
+
 @[simp, grind =] theorem descentTopSet_one (ω : Perm (Fin 1)) : ω.descentTopSet = ∅ := by
   simp [descentTopSet_def]
+
 /-- The number of descent tops equals the descent count. -/
 theorem card_descentTopSet (ω : Perm (Fin n)) : ω.descentTopSet.card = ω.descentCount := by
   rw [descentTopSet_def, Finset.card_image_of_injective _ ω.injective, descentCount_def]
@@ -486,6 +527,7 @@ theorem ascentTopSet_def (ω : Perm (Fin n)) :
     ω.ascentTopSet =
       Finset.univ.filter fun v : Fin n ↦
         ∃ (i : Fin n) (h : i.val + 1 < n), ω ⟨i.val + 1, h⟩ = v ∧ ω i < ω ⟨i.val + 1, h⟩ := rfl
+
 @[simp, grind =] theorem mem_ascentTopSet_iff (ω : Perm (Fin n)) (v : Fin n) :
     v ∈ ω.ascentTopSet ↔
       ∃ (i : Fin n) (h : i.val + 1 < n), ω ⟨i.val + 1, h⟩ = v ∧ ω i < ω ⟨i.val + 1, h⟩ := by
@@ -503,6 +545,7 @@ theorem mem_ascentTopSet_iff_toWord (ω : Perm (Fin n)) (v : Fin n) :
 
 @[simp, grind =] theorem ascentTopSet_zero (ω : Perm (Fin 0)) : ω.ascentTopSet = ∅ :=
   Finset.eq_empty_of_isEmpty _
+
 @[simp, grind =] theorem ascentTopSet_one (ω : Perm (Fin 1)) : ω.ascentTopSet = ∅ := by
   ext v; simp only [mem_ascentTopSet_iff, Finset.notMem_empty, iff_false, not_exists]
   intro i h; omega
@@ -550,6 +593,7 @@ def peakValSet (ω : Perm (Fin n)) : Finset (Fin n) := (Finset.univ.filter ω.Is
 
 theorem peakValSet_def (ω : Perm (Fin n)) :
     ω.peakValSet = (Finset.univ.filter ω.IsPeakAt).image ω := rfl
+
 @[simp, grind =] theorem mem_peakValSet_iff (ω : Perm (Fin n)) (v : Fin n) :
     v ∈ ω.peakValSet ↔ ∃ i : Fin n, ω.IsPeakAt i ∧ ω i = v := by simp [peakValSet_def]
 
@@ -575,9 +619,11 @@ theorem peakWord_eq_toWord_peakWord (ω : Perm (Fin n)) : ω.peakWord = ω.toWor
 
 @[simp, grind =] theorem toFinset_peakWord (ω : Perm (Fin n)) :
     ω.peakWord.toFinset = ω.peakValSet := by ext v; simp [peakWord_def, peakValSet_def]
+
 /-- The peak word of a permutation is duplicate-free. -/
 theorem nodup_peakWord (ω : Perm (Fin n)) : ω.peakWord.Nodup := by
   rw [peakWord_eq_toWord_peakWord]; exact List.nodup_peakWord ω.nodup_toWord
+
 /-- The peak value set of a permutation equals the intersection of its descent-top and ascent-top
 sets. -/
 theorem peakValSet_eq_descentTopSet_inter_ascentTopSet (ω : Perm (Fin n)) :
@@ -586,21 +632,25 @@ theorem peakValSet_eq_descentTopSet_inter_ascentTopSet (ω : Perm (Fin n)) :
   rw [← toFinset_peakWord, List.mem_toFinset, peakWord_eq_toWord_peakWord,
     List.mem_peakWord_iff_of_nodup ω.nodup_toWord, Finset.mem_inter,
     mem_descentTopSet_iff_toWord, mem_ascentTopSet_iff_toWord]
+
 /-- Reversal sends the descent-top set of `ω * Fin.revPerm` to the ascent-top set of `ω`. -/
 @[simp, grind =] theorem descentTopSet_mul_revPerm (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).descentTopSet = ω.ascentTopSet := by
   ext v; rw [mem_descentTopSet_iff_toWord, toWord_mul_revPerm, List.isDescentTop_reverse_iff,
     ← mem_ascentTopSet_iff_toWord]
+
 /-- Reversal sends the ascent-top set of `ω * Fin.revPerm` to the descent-top set of `ω`. -/
 @[simp, grind =] theorem ascentTopSet_mul_revPerm (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).ascentTopSet = ω.descentTopSet := by
   ext v; rw [mem_ascentTopSet_iff_toWord, toWord_mul_revPerm, List.isAscentTop_reverse_iff,
     ← mem_descentTopSet_iff_toWord]
+
 /-- Reversal preserves the peak value set. -/
 @[simp, grind =] theorem peakValSet_mul_revPerm (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).peakValSet = ω.peakValSet := by
   rw [peakValSet_eq_descentTopSet_inter_ascentTopSet, descentTopSet_mul_revPerm,
     ascentTopSet_mul_revPerm, Finset.inter_comm, ← peakValSet_eq_descentTopSet_inter_ascentTopSet]
+
 /-- Reversal reverses the peak word. -/
 @[simp, grind =] theorem peakWord_mul_revPerm (ω : Perm (Fin n)) :
     (ω * Fin.revPerm).peakWord = ω.peakWord.reverse := by
@@ -629,9 +679,12 @@ theorem isWilfEquivalent_def (σ τ : PatternPerm) :
       ∀ n : ℕ,
         (Finset.univ.filter (fun ω : Equiv.Perm (Fin n) ↦ ω.AvoidsPattern σ)).card =
           (Finset.univ.filter (fun ω : Equiv.Perm (Fin n) ↦ ω.AvoidsPattern τ)).card := Iff.rfl
+
 @[refl] theorem IsWilfEquivalent.refl (σ : PatternPerm) : IsWilfEquivalent σ σ := fun _ ↦ rfl
+
 @[symm] theorem IsWilfEquivalent.symm {σ τ : PatternPerm} (h : IsWilfEquivalent σ τ) :
     IsWilfEquivalent τ σ := fun n ↦ (h n).symm
+
 @[trans] theorem IsWilfEquivalent.trans {σ τ ρ : PatternPerm} (h1 : IsWilfEquivalent σ τ)
     (h2 : IsWilfEquivalent τ ρ) : IsWilfEquivalent σ ρ := fun n ↦ (h1 n).trans (h2 n)
 
@@ -659,11 +712,14 @@ theorem isStatWilfEquivalent_def {α : ℕ → Type*} (st : ∀ n, Equiv.Perm (F
       ∀ (n : ℕ) (a : α n),
         Nat.card {ω : Equiv.Perm (Fin n) // ω.AvoidsPattern σ ∧ st n ω = a} =
           Nat.card {ω : Equiv.Perm (Fin n) // ω.AvoidsPattern τ ∧ st n ω = a} := Iff.rfl
+
 @[refl] theorem IsStatWilfEquivalent.refl {α : ℕ → Type*} (st : ∀ n, Equiv.Perm (Fin n) → α n)
     (σ : PatternPerm) : IsStatWilfEquivalent st σ σ := fun _ _ ↦ rfl
+
 @[symm] theorem IsStatWilfEquivalent.symm {α : ℕ → Type*}
     {st : ∀ n, Equiv.Perm (Fin n) → α n} {σ τ : PatternPerm}
     (h : IsStatWilfEquivalent st σ τ) : IsStatWilfEquivalent st τ σ := fun n a ↦ (h n a).symm
+
 @[trans] theorem IsStatWilfEquivalent.trans {α : ℕ → Type*}
     {st : ∀ n, Equiv.Perm (Fin n) → α n} {σ τ ρ : PatternPerm}
     (h1 : IsStatWilfEquivalent st σ τ) (h2 : IsStatWilfEquivalent st τ ρ) :
@@ -782,6 +838,7 @@ def dumontFirstKindAvoiding (n : ℕ) (τ : PatternPerm) : Finset (Perm (Fin (2 
 theorem dumontFirstKindAvoiding_def (n : ℕ) (τ : PatternPerm) :
     dumontFirstKindAvoiding n τ =
       Finset.univ.filter (fun ω ↦ ω.IsDumontFirstKind ∧ ω.AvoidsPattern τ) := rfl
+
 @[simp, grind =] theorem mem_dumontFirstKindAvoiding_iff (n : ℕ) (τ : PatternPerm)
     (ω : Perm (Fin (2 * n))) :
     ω ∈ dumontFirstKindAvoiding n τ ↔ ω.IsDumontFirstKind ∧ ω.AvoidsPattern τ := by
@@ -825,6 +882,7 @@ def dumontFirstKindAvoidingEquivOfEquiv :
     (ω : {ω : Perm (Fin (2 * n)) // ω ∈ dumontFirstKindAvoiding n σ}) :
     (dumontFirstKindAvoidingEquivOfEquiv e he ω).1 =
       (e ⟨ω.1, ((mem_dumontFirstKindAvoiding_iff n σ ω.1).mp ω.2).2⟩).1 := rfl
+
 @[simp] theorem dumontFirstKindAvoidingEquivOfEquiv_symm_apply
     (ω : {ω : Perm (Fin (2 * n)) // ω ∈ dumontFirstKindAvoiding n τ}) :
     ((dumontFirstKindAvoidingEquivOfEquiv e he).symm ω).1 =

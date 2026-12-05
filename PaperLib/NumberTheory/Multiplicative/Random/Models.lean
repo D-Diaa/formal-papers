@@ -43,41 +43,55 @@ namespace RandomMultiplicative
 
 private lemma measurableSet_intUnits (s : Set ℤˣ) : MeasurableSet s :=
   ⟨Units.val '' s, MeasurableSet.of_discrete, Units.val_injective.preimage_image s⟩
+
 private lemma measurable_of_intUnits {α : Type*} [MeasurableSpace α] (g : ℤˣ → α) :
     Measurable g := fun s _ ↦ measurableSet_intUnits (g ⁻¹' s)
+
 private lemma measurable_intUnits_castComplex : Measurable (fun u : ℤˣ ↦ ((u : ℤ) : ℂ)) :=
   Measurable.of_discrete.comp (measurable_iff_comap_le.mpr le_rfl : Measurable (Units.val : ℤˣ → ℤ))
+
 private def circleRetract (z : ℂ) : Circle :=
   if hz : ‖z‖ = 1 then ⟨z, mem_sphere_zero_iff_norm.mpr hz⟩ else 1
+
 private lemma measurable_circleRetract : Measurable circleRetract := by
   rw [Circle.measurable_iff, show (fun z : ℂ ↦ (circleRetract z : ℂ)) =
     fun z ↦ if ‖z‖ = 1 then z else 1 from funext fun z ↦ by
       by_cases hz : ‖z‖ = 1 <;> simp [circleRetract, hz]]
   exact Measurable.ite (measurable_norm (measurableSet_singleton 1)) measurable_id measurable_const
+
 private lemma circleRetract_coe (u : Circle) : circleRetract (u : ℂ) = u :=
   Circle.ext (by simp [circleRetract])
+
 private def nthPrime (k : ℕ) : ℕ := Nat.nth Nat.Prime k
+
 private lemma prime_nthPrime (k : ℕ) : (nthPrime k).Prime :=
   Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime k
+
 private lemma nthPrime_strictMono : StrictMono nthPrime :=
   Nat.nth_strictMono Nat.infinite_setOfPred_prime
+
 private lemma nthPrime_subtype_inj : Function.Injective
     (fun k : ℕ ↦ (⟨nthPrime k, prime_nthPrime k⟩ : {p : ℕ // p.Prime})) :=
   fun _ _ h ↦ nthPrime_strictMono.injective (Subtype.ext_iff.mp h)
+
 private def primeExpFinsupp (n : ℕ) : ℕ →₀ ℤ :=
   (n.factorization.comapDomain nthPrime nthPrime_strictMono.injective.injOn).mapRange Int.ofNat rfl
+
 private def steinhausChar (n : ℕ) : PontryaginDual (ℕ → Circle) :=
   PontryaginDual.piCircleMonomial (primeExpFinsupp n)
+
 private lemma steinhausChar_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     steinhausChar (a * b) = steinhausChar a * steinhausChar b := by
   simp [steinhausChar, show primeExpFinsupp (a * b) = primeExpFinsupp a + primeExpFinsupp b by
     ext k; simp [primeExpFinsupp, Nat.factorization_mul ha hb]]
+
 private lemma steinhausChar_nthPrime_apply (k : ℕ) (z : ℕ → Circle) :
     steinhausChar (nthPrime k) z = z k := by
   simp [steinhausChar, show primeExpFinsupp (nthPrime k) = Finsupp.single k 1 by
     ext j; by_cases hkj : k = j
     · subst hkj; simp [primeExpFinsupp, (prime_nthPrime k).factorization]
     · simp [primeExpFinsupp, (prime_nthPrime k).factorization, hkj]]
+
 private lemma steinhausChar_coe_eq_prod (n : ℕ) (z : ℕ → Circle) :
     (steinhausChar n z : ℂ) =
       ∏ p ∈ n.primeFactors, (z (Nat.count Nat.Prime p) : ℂ) ^ n.factorization p := by
@@ -96,6 +110,7 @@ private lemma steinhausChar_coe_eq_prod (n : ℕ) (z : ℕ → Circle) :
       Nat.nth_count (Nat.prime_of_mem_primeFactors hp)⟩) fun k _ ↦ ?_
   simp [primeExpFinsupp, zpow_natCast, Circle.coe_pow, nthPrime,
     Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime]
+
 private lemma factorization_le_one_of_squarefree {n : ℕ} (hn : Squarefree n) (p : ℕ) :
     n.factorization p ≤ 1 := by
   by_cases hp : p.Prime
@@ -117,12 +132,14 @@ def IsSteinhausRandomMult (μ : Measure Ω) (f : ℕ → Ω → ℂ) : Prop :=
     ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ ∧
     (∀ p : {p : ℕ // p.Prime},
       Measure.map (f p.1) μ = Measure.map ((↑) : Circle → ℂ) (TauCeti.haarProb Circle))
+
 theorem isSteinhausRandomMult_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) :
     IsSteinhausRandomMult μ f = ((∀ n, Measurable (f n)) ∧ (∀ ω, f 0 ω = 0) ∧ (∀ ω, f 1 ω = 1) ∧
       (∀ m n ω, f (m * n) ω = f m ω * f n ω) ∧ (∀ p, p.Prime → ∀ ω, ‖f p ω‖ = 1) ∧
       ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ ∧
       (∀ p : {p : ℕ // p.Prime}, Measure.map (f p.1) μ =
         Measure.map ((↑) : Circle → ℂ) (TauCeti.haarProb Circle))) := by rfl
+
 @[simp, grind =] theorem isSteinhausRandomMult_iff {μ : Measure Ω} {f : ℕ → Ω → ℂ} :
     IsSteinhausRandomMult μ f ↔ (∀ n, Measurable (f n)) ∧ (∀ ω, f 0 ω = 0) ∧ (∀ ω, f 1 ω = 1) ∧
       (∀ m n ω, f (m * n) ω = f m ω * f n ω) ∧ (∀ p, p.Prime → ∀ ω, ‖f p ω‖ = 1) ∧
@@ -139,6 +156,7 @@ def IsRademacherRandomMult (μ : Measure Ω) (f : ℕ → Ω → ℂ) : Prop :=
     ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ ∧
     (∀ p : {p : ℕ // p.Prime},
       μ {ω | f p.1 ω = 1} = (1 / 2 : ℝ≥0∞) ∧ μ {ω | f p.1 ω = -1} = (1 / 2 : ℝ≥0∞))
+
 theorem isRademacherRandomMult_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) :
     IsRademacherRandomMult μ f = ((∀ n, Measurable (f n)) ∧ (∀ ω, f 0 ω = 0) ∧ (∀ ω, f 1 ω = 1) ∧
       (∀ m n, Nat.Coprime m n → ∀ ω, f (m * n) ω = f m ω * f n ω) ∧
@@ -146,6 +164,7 @@ theorem isRademacherRandomMult_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) :
       ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ ∧
       (∀ p : {p : ℕ // p.Prime},
         μ {ω | f p.1 ω = 1} = (1 / 2 : ℝ≥0∞) ∧ μ {ω | f p.1 ω = -1} = (1 / 2 : ℝ≥0∞))) := by rfl
+
 @[simp, grind =] theorem isRademacherRandomMult_iff {μ : Measure Ω} {f : ℕ → Ω → ℂ} :
     IsRademacherRandomMult μ f ↔ (∀ n, Measurable (f n)) ∧ (∀ ω, f 0 ω = 0) ∧ (∀ ω, f 1 ω = 1) ∧
       (∀ m n, Nat.Coprime m n → ∀ ω, f (m * n) ω = f m ω * f n ω) ∧
@@ -158,34 +177,46 @@ theorem isRademacherRandomMult_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) :
 function under $\mu$. -/
 def IsRandomMultiplicative (μ : Measure Ω) (f : ℕ → Ω → ℂ) : Prop :=
   IsSteinhausRandomMult μ f ∨ IsRademacherRandomMult μ f
+
 theorem isRandomMultiplicative_def (μ : Measure Ω) (f : ℕ → Ω → ℂ) :
     IsRandomMultiplicative μ f = (IsSteinhausRandomMult μ f ∨ IsRademacherRandomMult μ f) := by
   rfl
+
 @[simp, grind =] theorem isRandomMultiplicative_iff {μ : Measure Ω} {f : ℕ → Ω → ℂ} :
     IsRandomMultiplicative μ f ↔ IsSteinhausRandomMult μ f ∨ IsRademacherRandomMult μ f := by rfl
 
 namespace IsSteinhausRandomMult
 variable {μ : Measure Ω} {f : ℕ → Ω → ℂ}
 theorem measurable (hf : IsSteinhausRandomMult μ f) (n : ℕ) : Measurable (f n) := hf.1 n
+
 theorem apply_zero (hf : IsSteinhausRandomMult μ f) (ω : Ω) : f 0 ω = 0 := hf.2.1 ω
+
 theorem apply_one (hf : IsSteinhausRandomMult μ f) (ω : Ω) : f 1 ω = 1 := hf.2.2.1 ω
+
 theorem map_mul (hf : IsSteinhausRandomMult μ f) (m n : ℕ) (ω : Ω) :
     f (m * n) ω = f m ω * f n ω := hf.2.2.2.1 m n ω
+
 theorem norm_prime (hf : IsSteinhausRandomMult μ f) {p : ℕ} (hp : p.Prime) (ω : Ω) :
     ‖f p ω‖ = 1 := hf.2.2.2.2.1 p hp ω
+
 theorem iIndepFun_prime (hf : IsSteinhausRandomMult μ f) :
     ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ := hf.2.2.2.2.2.1
+
 theorem map_prime (hf : IsSteinhausRandomMult μ f) {p : ℕ} (hp : p.Prime) :
     Measure.map (f p) μ = Measure.map ((↑) : Circle → ℂ) (TauCeti.haarProb Circle) :=
   hf.2.2.2.2.2.2 ⟨p, hp⟩
+
 theorem isRandomMultiplicative (hf : IsSteinhausRandomMult μ f) : IsRandomMultiplicative μ f :=
   Or.inl hf
+
 theorem isProbabilityMeasure (hf : IsSteinhausRandomMult μ f) : IsProbabilityMeasure μ :=
   hf.iIndepFun_prime.isProbabilityMeasure
+
 theorem map_pow (hf : IsSteinhausRandomMult μ f) (n k : ℕ) (ω : Ω) : f (n ^ k) ω = f n ω ^ k := by
   induction k with
   | zero => simp [hf.apply_one]
   | succ k ih => rw [pow_succ, hf.map_mul, ih, pow_succ]
+
 theorem map_prod {ι : Type*} (hf : IsSteinhausRandomMult μ f) (s : Finset ι) (g : ι → ℕ) (ω : Ω) :
     f (∏ i ∈ s, g i) ω = ∏ i ∈ s, f (g i) ω := by
   classical
@@ -236,26 +267,38 @@ end IsSteinhausRandomMult
 namespace IsRademacherRandomMult
 variable {μ : Measure Ω} {f : ℕ → Ω → ℂ}
 theorem measurable (hf : IsRademacherRandomMult μ f) (n : ℕ) : Measurable (f n) := hf.1 n
+
 theorem apply_zero (hf : IsRademacherRandomMult μ f) (ω : Ω) : f 0 ω = 0 := hf.2.1 ω
+
 theorem apply_one (hf : IsRademacherRandomMult μ f) (ω : Ω) : f 1 ω = 1 := hf.2.2.1 ω
+
 theorem map_mul_of_coprime (hf : IsRademacherRandomMult μ f) {m n : ℕ} (hmn : Nat.Coprime m n)
     (ω : Ω) : f (m * n) ω = f m ω * f n ω := hf.2.2.2.1 m n hmn ω
+
 theorem apply_of_not_squarefree (hf : IsRademacherRandomMult μ f) {n : ℕ} (hn : ¬ Squarefree n)
     (ω : Ω) : f n ω = 0 := hf.2.2.2.2.1 n hn ω
+
 theorem prime_eq_one_or_neg_one (hf : IsRademacherRandomMult μ f) {p : ℕ} (hp : p.Prime) (ω : Ω) :
     f p ω = 1 ∨ f p ω = -1 := hf.2.2.2.2.2.1 p hp ω
+
 theorem norm_prime (hf : IsRademacherRandomMult μ f) {p : ℕ} (hp : p.Prime) (ω : Ω) :
     ‖f p ω‖ = 1 := by rcases hf.prime_eq_one_or_neg_one hp ω with h | h <;> simp [h]
+
 theorem sq_prime (hf : IsRademacherRandomMult μ f) {p : ℕ} (hp : p.Prime) (ω : Ω) :
     f p ω ^ 2 = 1 := by rcases hf.prime_eq_one_or_neg_one hp ω with h | h <;> simp [h]
+
 theorem iIndepFun_prime (hf : IsRademacherRandomMult μ f) :
     ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ := hf.2.2.2.2.2.2.1
+
 theorem measure_prime_eq_one (hf : IsRademacherRandomMult μ f) {p : ℕ} (hp : p.Prime) :
     μ {ω | f p ω = 1} = (1 / 2 : ℝ≥0∞) := (hf.2.2.2.2.2.2.2 ⟨p, hp⟩).1
+
 theorem measure_prime_eq_neg_one (hf : IsRademacherRandomMult μ f) {p : ℕ} (hp : p.Prime) :
     μ {ω | f p ω = -1} = (1 / 2 : ℝ≥0∞) := (hf.2.2.2.2.2.2.2 ⟨p, hp⟩).2
+
 theorem isRandomMultiplicative (hf : IsRademacherRandomMult μ f) : IsRandomMultiplicative μ f :=
   Or.inr hf
+
 theorem isProbabilityMeasure (hf : IsRademacherRandomMult μ f) : IsProbabilityMeasure μ :=
   hf.iIndepFun_prime.isProbabilityMeasure
 
@@ -330,26 +373,35 @@ namespace IsRandomMultiplicative
 variable {μ : Measure Ω} {f : ℕ → Ω → ℂ}
 theorem measurable (hf : IsRandomMultiplicative μ f) (n : ℕ) : Measurable (f n) :=
   hf.elim (fun h ↦ h.measurable n) (fun h ↦ h.measurable n)
+
 theorem apply_zero (hf : IsRandomMultiplicative μ f) (ω : Ω) : f 0 ω = 0 :=
   hf.elim (fun h ↦ h.apply_zero ω) (fun h ↦ h.apply_zero ω)
+
 theorem apply_one (hf : IsRandomMultiplicative μ f) (ω : Ω) : f 1 ω = 1 :=
   hf.elim (fun h ↦ h.apply_one ω) (fun h ↦ h.apply_one ω)
+
 theorem map_mul_of_coprime (hf : IsRandomMultiplicative μ f) {m n : ℕ} (hmn : Nat.Coprime m n)
     (ω : Ω) : f (m * n) ω = f m ω * f n ω :=
   hf.elim (fun h ↦ h.map_mul m n ω) (fun h ↦ h.map_mul_of_coprime hmn ω)
+
 theorem norm_prime (hf : IsRandomMultiplicative μ f) {p : ℕ} (hp : p.Prime) (ω : Ω) :
     ‖f p ω‖ = 1 := hf.elim (fun h ↦ h.norm_prime hp ω) (fun h ↦ h.norm_prime hp ω)
+
 theorem norm_le_one (hf : IsRandomMultiplicative μ f) (n : ℕ) (ω : Ω) : ‖f n ω‖ ≤ 1 :=
   hf.elim (fun h ↦ h.norm_le_one n ω) (fun h ↦ h.norm_le_one n ω)
+
 theorem iIndepFun_prime (hf : IsRandomMultiplicative μ f) :
     ProbabilityTheory.iIndepFun (fun p : {p : ℕ // p.Prime} ↦ f p.1) μ :=
   hf.elim (fun h ↦ h.iIndepFun_prime) (fun h ↦ h.iIndepFun_prime)
+
 theorem isProbabilityMeasure (hf : IsRandomMultiplicative μ f) : IsProbabilityMeasure μ :=
   hf.elim (fun h ↦ h.isProbabilityMeasure) (fun h ↦ h.isProbabilityMeasure)
+
 /-- Integrability of `f n` under `μ` in either model. -/
 theorem integrable (hf : IsRandomMultiplicative μ f) (n : ℕ) : Integrable (f n) μ := by
   have := hf.isProbabilityMeasure; exact Integrable.of_bound
     (hf.measurable n).aestronglyMeasurable 1 (Eventually.of_forall fun ω ↦ hf.norm_le_one n ω)
+
 /-- Mean zero $\int f(p)\,d\mu = 0$ at every prime $p$ in either model. -/
 theorem integral_prime_eq_zero (hf : IsRandomMultiplicative μ f) {p : ℕ} (hp : p.Prime) :
     ∫ ω, f p ω ∂μ = 0 :=
@@ -385,10 +437,12 @@ private lemma prime_count_injective :
 /-- Canonical Steinhaus random multiplicative function on `ℕ → Circle`. -/
 def canonicalSteinhaus (n : ℕ) (z : ℕ → Circle) : ℂ :=
   if n = 0 then 0 else (steinhausChar n z : ℂ)
+
 theorem canonicalSteinhaus_def (n : ℕ) (z : ℕ → Circle) :
     canonicalSteinhaus n z = if n = 0 then 0
       else ∏ p ∈ n.primeFactors, (z (Nat.count Nat.Prime p) : ℂ) ^ n.factorization p := by
   by_cases hn : n = 0 <;> simp [canonicalSteinhaus, hn, steinhausChar_coe_eq_prod n]
+
 @[simp, grind =] theorem canonicalSteinhaus_apply (n : ℕ) (z : ℕ → Circle) :
     canonicalSteinhaus n z = if n = 0 then 0
       else ∏ p ∈ n.primeFactors, (z (Nat.count Nat.Prime p) : ℂ) ^ n.factorization p :=
@@ -432,6 +486,7 @@ theorem isSteinhausRandomMult_canonicalSteinhaus :
 /-- Symmetric Rademacher probability measure $\frac{1}{2}(\delta_1 + \delta_{-1})$ on `ℤˣ`. -/
 def rademacherUnitMeasure : Measure ℤˣ :=
   (1 / 2 : ℝ≥0∞) • (Measure.dirac (1 : ℤˣ) + Measure.dirac (-1 : ℤˣ))
+
 theorem rademacherUnitMeasure_def : rademacherUnitMeasure =
     (1 / 2 : ℝ≥0∞) • (Measure.dirac (1 : ℤˣ) + Measure.dirac (-1 : ℤˣ)) := by rfl
 
@@ -491,6 +546,7 @@ theorem rademacherUnitMeasure_map_mul_left (u : ℤˣ) :
 /-- Infinite product Rademacher probability measure on `ℕ → ℤˣ`. -/
 def rademacherMeasure : Measure (ℕ → ℤˣ) :=
   Measure.infinitePi (fun _ : ℕ ↦ rademacherUnitMeasure)
+
 theorem rademacherMeasure_def :
     rademacherMeasure = Measure.infinitePi (fun _ : ℕ ↦ rademacherUnitMeasure) := by rfl
 
@@ -522,9 +578,11 @@ theorem rademacherMeasure_map_eval (k : ℕ) :
 /-- Canonical Rademacher random multiplicative function on `ℕ → ℤˣ`. -/
 def canonicalRademacher (n : ℕ) (ε : ℕ → ℤˣ) : ℂ :=
   if Squarefree n then ∏ p ∈ n.primeFactors, ((ε (Nat.count Nat.Prime p) : ℤ) : ℂ) else 0
+
 theorem canonicalRademacher_def (n : ℕ) (ε : ℕ → ℤˣ) : canonicalRademacher n ε =
     if Squarefree n then ∏ p ∈ n.primeFactors, ((ε (Nat.count Nat.Prime p) : ℤ) : ℂ) else 0 := by
   rfl
+
 @[simp, grind =] theorem canonicalRademacher_apply (n : ℕ) (ε : ℕ → ℤˣ) : canonicalRademacher n ε =
     if Squarefree n then ∏ p ∈ n.primeFactors, ((ε (Nat.count Nat.Prime p) : ℤ) : ℂ) else 0 :=
   canonicalRademacher_def n ε
@@ -604,7 +662,9 @@ theorem canonicalRademacher_mul_update_neg_one {n : ℕ} (hn : Squarefree n) {p 
 
 /-- Sequence-space evaluation map `ω ↦ (n ↦ f n ω)` into `ℕ → ℂ`. -/
 def seqMap {Ω : Type*} (f : ℕ → Ω → ℂ) (ω : Ω) : ℕ → ℂ := fun n ↦ f n ω
+
 theorem seqMap_def {Ω : Type*} (f : ℕ → Ω → ℂ) (ω : Ω) : seqMap f ω = fun n ↦ f n ω := by rfl
+
 @[simp, grind =] theorem seqMap_apply {Ω : Type*} (f : ℕ → Ω → ℂ) (ω : Ω) (n : ℕ) :
     seqMap f ω n = f n ω := by rfl
 

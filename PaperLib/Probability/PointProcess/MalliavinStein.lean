@@ -71,44 +71,56 @@ namespace InPoissonSobolev
 variable {Λ : Measure X} [SigmaFinite Λ] {F G : Measure X → ℝ}
 /-- Measurability of `F ∈ InPoissonSobolev Λ`. -/
 theorem measurable (hF : InPoissonSobolev Λ F) : Measurable F := hF.1
+
 /-- `L²(Λ.poissonLaw)` membership of `F ∈ InPoissonSobolev Λ`. -/
 theorem memLp (hF : InPoissonSobolev Λ F) : MemLp F 2 Λ.poissonLaw := hF.2.1
+
 /-- `L²(Λ.prod Λ.poissonLaw)` membership of `addOneDiff F`. -/
 theorem memLp_addOneDiff (hF : InPoissonSobolev Λ F) :
     MemLp (fun p : X × Measure X ↦ addOneDiff F p.1 p.2) 2 (Λ.prod Λ.poissonLaw) := hF.2.2
+
 /-- `L¹(Λ.poissonLaw)` integrability of `F ∈ InPoissonSobolev Λ`. -/
 theorem integrable (hF : InPoissonSobolev Λ F) : Integrable F Λ.poissonLaw :=
   hF.memLp.integrable one_le_two
+
 /-- Product integrability of `(addOneDiff F)²`. -/
 theorem integrable_addOneDiff_sq (hF : InPoissonSobolev Λ F) :
     Integrable (fun p : X × Measure X ↦ addOneDiff F p.1 p.2 ^ 2) (Λ.prod Λ.poissonLaw) :=
   hF.memLp_addOneDiff.integrable_sq
+
 /-- Zero belongs to `InPoissonSobolev`. -/
 theorem zero : InPoissonSobolev Λ 0 := ⟨measurable_const, MemLp.zero, by simp⟩
+
 /-- Every constant functional belongs to `InPoissonSobolev`. -/
 theorem const (c : ℝ) : InPoissonSobolev Λ (fun _ ↦ c) :=
   ⟨measurable_const, memLp_const c, by simp⟩
+
 /-- Closure of `InPoissonSobolev` under addition. -/
 theorem add (hF : InPoissonSobolev Λ F) (hG : InPoissonSobolev Λ G) :
     InPoissonSobolev Λ (fun μ ↦ F μ + G μ) :=
   ⟨hF.1.add hG.1, hF.2.1.add hG.2.1, (hF.2.2.add hG.2.2).ae_eq
     (Filter.Eventually.of_forall fun p ↦ (addOneDiff_add F G p.1 p.2).symm)⟩
+
 /-- Closure of `InPoissonSobolev` under negation. -/
 theorem neg (hF : InPoissonSobolev Λ F) : InPoissonSobolev Λ (fun μ ↦ -F μ) :=
   ⟨hF.1.neg, hF.2.1.neg, hF.2.2.neg.ae_eq
     (Filter.Eventually.of_forall fun p ↦ (addOneDiff_neg F p.1 p.2).symm)⟩
+
 /-- Closure of `InPoissonSobolev` under subtraction. -/
 theorem sub (hF : InPoissonSobolev Λ F) (hG : InPoissonSobolev Λ G) :
     InPoissonSobolev Λ (fun μ ↦ F μ - G μ) :=
   ⟨hF.1.sub hG.1, hF.2.1.sub hG.2.1, (hF.2.2.sub hG.2.2).ae_eq
     (Filter.Eventually.of_forall fun p ↦ (addOneDiff_sub F G p.1 p.2).symm)⟩
+
 /-- Closure of `InPoissonSobolev` under scalar multiplication. -/
 theorem smul (hF : InPoissonSobolev Λ F) (c : ℝ) : InPoissonSobolev Λ (c • F) :=
   ⟨hF.1.const_smul c, hF.2.1.const_smul c, (hF.2.2.const_smul c).ae_eq
     (Filter.Eventually.of_forall fun p ↦ (addOneDiff_smul c F p.1 p.2).symm)⟩
+
 /-- Closure of `InPoissonSobolev` under constant left multiplication. -/
 theorem const_mul (hF : InPoissonSobolev Λ F) (c : ℝ) : InPoissonSobolev Λ (fun μ ↦ c * F μ) :=
   hF.smul c
+
 /-- Closure of `InPoissonSobolev` under post-composition with any Lipschitz map `φ : ℝ → ℝ`. -/
 theorem comp_lipschitzWith (hF : InPoissonSobolev Λ F) {K : ℝ≥0} {φ : ℝ → ℝ}
     (hφ : LipschitzWith K φ) : InPoissonSobolev Λ (fun μ ↦ φ (F μ)) := by
@@ -198,6 +210,7 @@ variable {Λ : Measure X} [SigmaFinite Λ] {F : Measure X → ℝ}
 theorem steinIndicatorSol (hF : InPoissonSobolev Λ F) (z : ℝ) :
     InPoissonSobolev Λ (fun μ ↦ ProbabilityTheory.steinIndicatorSol z (F μ)) :=
   hF.comp_lipschitzWith (lipschitzWith_steinIndicatorSol z)
+
 /-- `μ ↦ F μ * steinIndicatorSol z (F μ)` belongs to `InPoissonSobolev Λ`. -/
 theorem mul_steinIndicatorSol (hF : InPoissonSobolev Λ F) (z : ℝ) :
     InPoissonSobolev Λ (fun μ ↦ F μ * ProbabilityTheory.steinIndicatorSol z (F μ)) :=
@@ -808,12 +821,14 @@ variable {Λ : Measure X} [SigmaFinite Λ] {u u' : X × Measure X → ℝ} {K K'
 /-- Every Skorokhod divergence has zero expectation under `Λ.poissonLaw`. -/
 theorem integral_eq_zero (h : HasPoissonSkorokhodDiv Λ u K) : ∫ μ, K μ ∂Λ.poissonLaw = 0 := by
   simpa [addOneDiff_const] using (h.2.2.2.2 (fun _ ↦ 1) (InPoissonSobolev.const 1)).symm
+
 /-- Almost-everywhere congruence in `u` for `HasPoissonSkorokhodDiv`. -/
 theorem congr_u (h : HasPoissonSkorokhodDiv Λ u K) (hu' : Measurable u')
     (hae : u =ᵐ[Λ.prod Λ.poissonLaw] u') : HasPoissonSkorokhodDiv Λ u' K :=
   ⟨hu', h.2.1.ae_eq hae, h.2.2.1, h.2.2.2.1, fun G hG ↦ by
     rw [← h.2.2.2.2 G hG]
     exact integral_congr_ae (hae.symm.mono fun p hp ↦ by dsimp only; rw [hp])⟩
+
 /-- Almost-everywhere congruence in `K` for `HasPoissonSkorokhodDiv`. -/
 theorem congr_K (h : HasPoissonSkorokhodDiv Λ u K) (hK' : Measurable K')
     (hae : K =ᵐ[Λ.poissonLaw] K') : HasPoissonSkorokhodDiv Λ u K' :=

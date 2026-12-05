@@ -41,12 +41,17 @@ variable {p : ℕ}
 
 /-- Multi-index total order `|α| = ∑ i : Fin p, α i`. -/
 def multiIdxOrder (α : Fin p → ℕ) : ℕ := ∑ i : Fin p, α i
+
 theorem multiIdxOrder_def : (multiIdxOrder : (Fin p → ℕ) → ℕ) = fun α ↦ ∑ i : Fin p, α i := by rfl
+
 @[simp, grind =] theorem multiIdxOrder_apply (α : Fin p → ℕ) :
     multiIdxOrder α = ∑ i : Fin p, α i := by rfl
+
 theorem multiIdxOrder_zero (p : ℕ) : multiIdxOrder (0 : Fin p → ℕ) = 0 := by simp
+
 theorem multiIdxOrder_add (α β : Fin p → ℕ) :
     multiIdxOrder (α + β) = multiIdxOrder α + multiIdxOrder β := by simp [Finset.sum_add_distrib]
+
 theorem multiIdxOrder_single (i : Fin p) (n : ℕ) : multiIdxOrder (Pi.single i n) = n := by simp
 
 private def multiIdxList (α : Fin p → ℕ) : List (Fin p → ℝ) :=
@@ -59,9 +64,11 @@ private theorem multiIdxList_length (α : Fin p → ℕ) :
 /-- Deterministic tuple of coordinate basis vectors matching multi-index `α`. -/
 def multiIdxBasis (α : Fin p → ℕ) (m : Fin (multiIdxOrder α)) : Fin p → ℝ :=
   ((List.finRange p).flatMap fun i ↦ List.replicate (α i) (Pi.single i (1 : ℝ))).getD m.1 0
+
 theorem multiIdxBasis_def (α : Fin p → ℕ) : multiIdxBasis α = fun m : Fin (multiIdxOrder α) ↦
     ((List.finRange p).flatMap fun i ↦ List.replicate (α i) (Pi.single i (1 : ℝ))).getD m.1 0 :=
   by rfl
+
 @[simp, grind =] theorem multiIdxBasis_apply (α : Fin p → ℕ) (m : Fin (multiIdxOrder α)) :
     multiIdxBasis α m = ((List.finRange p).flatMap fun i ↦
       List.replicate (α i) (Pi.single i (1 : ℝ))).getD m.1 0 := by rfl
@@ -85,9 +92,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Parameter multi-index derivative `∂_μ^α f(μ)` within `O`. -/
 def multiIdxDeriv (O : Set (Fin p → ℝ)) (α : Fin p → ℕ) (f : (Fin p → ℝ) → E)
     (μ : Fin p → ℝ) : E := iteratedFDerivWithin ℝ (multiIdxOrder α) f O μ (multiIdxBasis α)
+
 theorem multiIdxDeriv_def (O : Set (Fin p → ℝ)) (α : Fin p → ℕ) (f : (Fin p → ℝ) → E) :
     multiIdxDeriv O α f = fun μ ↦
       iteratedFDerivWithin ℝ (multiIdxOrder α) f O μ (multiIdxBasis α) := by rfl
+
 @[simp, grind =] theorem multiIdxDeriv_apply (O : Set (Fin p → ℝ)) (α : Fin p → ℕ)
     (f : (Fin p → ℝ) → E) (μ : Fin p → ℝ) : multiIdxDeriv O α f μ =
       iteratedFDerivWithin ℝ (multiIdxOrder α) f O μ (multiIdxBasis α) := by rfl
@@ -119,24 +128,30 @@ end DerivOps
 /-- Finset of multi-indices `β ≤ α`. -/
 def multiIdxLe (α : Fin p → ℕ) : Finset (Fin p → ℕ) :=
   Fintype.piFinset fun j ↦ Finset.Iic (α j)
+
 theorem multiIdxLe_def (α : Fin p → ℕ) :
     multiIdxLe α = Fintype.piFinset fun j ↦ Finset.Iic (α j) := by rfl
+
 @[simp, grind =] theorem mem_multiIdxLe {α β : Fin p → ℕ} : β ∈ multiIdxLe α ↔ β ≤ α := by
   simp [multiIdxLe, Pi.le_def]
 
 /-- Multi-index binomial coefficient `∏ j, (α j).choose (β j)`. -/
 def multiIdxChoose (α β : Fin p → ℕ) : ℕ := ∏ j : Fin p, Nat.choose (α j) (β j)
+
 theorem multiIdxChoose_def (α β : Fin p → ℕ) :
     multiIdxChoose α β = ∏ j : Fin p, Nat.choose (α j) (β j) := by rfl
+
 @[simp, grind =] theorem multiIdxChoose_apply (α β : Fin p → ℕ) :
     multiIdxChoose α β = ∏ j : Fin p, Nat.choose (α j) (β j) := by rfl
 
 /-- Finset of multi-indices `α : Fin p → ℕ` with `multiIdxOrder α ≤ q`. -/
 def multiIdxSet (q : ℕ) : Finset (Fin p → ℕ) :=
   (Fintype.piFinset fun _ : Fin p ↦ Finset.range (q + 1)).filter fun α ↦ multiIdxOrder α ≤ q
+
 theorem multiIdxSet_def (q : ℕ) : multiIdxSet (p := p) q =
     (Fintype.piFinset fun _ : Fin p ↦ Finset.range (q + 1)).filter
       fun α ↦ multiIdxOrder α ≤ q := by rfl
+
 @[simp, grind =] theorem mem_multiIdxSet {q : ℕ} {α : Fin p → ℕ} :
     α ∈ multiIdxSet q ↔ multiIdxOrder α ≤ q := by
   simp only [multiIdxSet, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range,

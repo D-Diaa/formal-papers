@@ -154,24 +154,34 @@ theorem zmod2Prod_def (a b : ZMod 2 × ZMod 2) :
 
 /-- Explicit evaluation of `zmod2Prod` on `(0, 0)` in the left argument. -/
 theorem zmod2Prod_zero_zero_left (b : ZMod 2 × ZMod 2) : zmod2Prod (0, 0) b = 1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` on `(0, 0)` in the right argument. -/
 theorem zmod2Prod_zero_zero_right (a : ZMod 2 × ZMod 2) : zmod2Prod a (0, 0) = 1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 0), (1, 0))`. -/
 theorem zmod2Prod_one_zero_one_zero : zmod2Prod (1, 0) (1, 0) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 0), (0, 1))`. -/
 theorem zmod2Prod_one_zero_zero_one : zmod2Prod (1, 0) (0, 1) = 1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 0), (1, 1))`. -/
 theorem zmod2Prod_one_zero_one_one : zmod2Prod (1, 0) (1, 1) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((0, 1), (1, 0))`. -/
 theorem zmod2Prod_zero_one_one_zero : zmod2Prod (0, 1) (1, 0) = 1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((0, 1), (0, 1))`. -/
 theorem zmod2Prod_zero_one_zero_one : zmod2Prod (0, 1) (0, 1) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((0, 1), (1, 1))`. -/
 theorem zmod2Prod_zero_one_one_one : zmod2Prod (0, 1) (1, 1) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 1), (1, 0))`. -/
 theorem zmod2Prod_one_one_one_zero : zmod2Prod (1, 1) (1, 0) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 1), (0, 1))`. -/
 theorem zmod2Prod_one_one_zero_one : zmod2Prod (1, 1) (0, 1) = -1 := by simp
+
 /-- Explicit evaluation of `zmod2Prod` at `((1, 1), (1, 1))`. -/
 theorem zmod2Prod_one_one_one_one : zmod2Prod (1, 1) (1, 1) = 1 := by simp
 
@@ -221,42 +231,53 @@ variable {Γ A : Type*} [AddCommGroup Γ] [Ring A]
 /-- The `ε`-color bracket `x * y - ε a b • (y * x)` of ring elements `x, y : A` assigned degrees
 `a, b : Γ`. -/
 def colorBracket (ε : CommutationFactor Γ) (a b : Γ) (x y : A) : A := x * y - ε a b • (y * x)
+
 /-- Definitional unfolding of `colorBracket ε a b x y`. -/
 theorem colorBracket_def (ε : CommutationFactor Γ) (a b : Γ) (x y : A) :
     colorBracket ε a b x y = x * y - ε a b • (y * x) := rfl
+
 /-- When `ε a b = 1`, `colorBracket ε a b x y` is the commutator `x * y - y * x`. -/
 theorem colorBracket_eq_commutator {ε : CommutationFactor Γ} {a b : Γ} (h : ε a b = 1) (x y : A) :
     colorBracket ε a b x y = x * y - y * x := by rw [colorBracket_def, h, one_smul]
+
 /-- When `ε a b = -1`, `colorBracket ε a b x y` is the anticommutator `x * y + y * x`. -/
 theorem colorBracket_eq_anticommutator {ε : CommutationFactor Γ} {a b : Γ} (h : ε a b = -1)
     (x y : A) : colorBracket ε a b x y = x * y + y * x := by
   rw [colorBracket_def, h, Units.neg_smul, one_smul, sub_neg_eq_add]
+
 /-- The color bracket vanishes when its left argument is `0`. -/
 @[simp, grind =] theorem colorBracket_zero_arg_left (ε : CommutationFactor Γ) (a b : Γ) (y : A) :
     colorBracket ε a b (0 : A) y = 0 := by simp [colorBracket_def]
+
 /-- The color bracket vanishes when its right argument is `0`. -/
 @[simp, grind =] theorem colorBracket_zero_arg_right (ε : CommutationFactor Γ) (a b : Γ) (x : A) :
     colorBracket ε a b x (0 : A) = 0 := by simp [colorBracket_def]
+
 /-- Left additivity of `colorBracket` for fixed degrees `a, b : Γ`. -/
 theorem colorBracket_add_left (ε : CommutationFactor Γ) (a b : Γ) (x₁ x₂ y : A) :
     colorBracket ε a b (x₁ + x₂) y = colorBracket ε a b x₁ y + colorBracket ε a b x₂ y := by
   rw [colorBracket_def, colorBracket_def, colorBracket_def, add_mul, mul_add, smul_add]; abel
+
 /-- Right additivity of `colorBracket` for fixed degrees `a, b : Γ`. -/
 theorem colorBracket_add_right (ε : CommutationFactor Γ) (a b : Γ) (x y₁ y₂ : A) :
     colorBracket ε a b x (y₁ + y₂) = colorBracket ε a b x y₁ + colorBracket ε a b x y₂ := by
   rw [colorBracket_def, colorBracket_def, colorBracket_def, mul_add, add_mul, smul_add]; abel
+
 /-- Left negation law for `colorBracket`. -/
 theorem colorBracket_neg_left (ε : CommutationFactor Γ) (a b : Γ) (x y : A) :
     colorBracket ε a b (-x) y = -colorBracket ε a b x y := by
   rw [colorBracket_def, colorBracket_def, neg_mul, mul_neg, smul_neg]; abel
+
 /-- Right negation law for `colorBracket`. -/
 theorem colorBracket_neg_right (ε : CommutationFactor Γ) (a b : Γ) (x y : A) :
     colorBracket ε a b x (-y) = -colorBracket ε a b x y := by
   rw [colorBracket_def, colorBracket_def, mul_neg, neg_mul, smul_neg]; abel
+
 /-- Left subtraction law for `colorBracket`. -/
 theorem colorBracket_sub_left (ε : CommutationFactor Γ) (a b : Γ) (x₁ x₂ y : A) :
     colorBracket ε a b (x₁ - x₂) y = colorBracket ε a b x₁ y - colorBracket ε a b x₂ y := by
   rw [sub_eq_add_neg, colorBracket_add_left, colorBracket_neg_left, ← sub_eq_add_neg]
+
 /-- Right subtraction law for `colorBracket`. -/
 theorem colorBracket_sub_right (ε : CommutationFactor Γ) (a b : Γ) (x y₁ y₂ : A) :
     colorBracket ε a b x (y₁ - y₂) = colorBracket ε a b x y₁ - colorBracket ε a b x y₂ := by

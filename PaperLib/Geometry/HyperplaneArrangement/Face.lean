@@ -59,7 +59,9 @@ variable {ι ι' : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Signed evaluation of an affine hyperplane `(f, c)` at `x : V`, given by `f x - c`. -/
 def eval (h : (V →ₗ[ℝ] ℝ) × ℝ) (x : V) : ℝ := h.1 x - h.2
+
 lemma eval_def (h : (V →ₗ[ℝ] ℝ) × ℝ) (x : V) : eval h x = h.1 x - h.2 := rfl
+
 @[simp, grind =] lemma eval_mk (f : V →ₗ[ℝ] ℝ) (c : ℝ) (x : V) : eval (f, c) x = f x - c := rfl
 
 lemma eval_add_smul (h : (V →ₗ[ℝ] ℝ) × ℝ) (x v : V) (t : ℝ) :
@@ -138,6 +140,7 @@ lemma mem_faceOfPoint_iff (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (x y : V) :
     y ∈ faceOfPoint A x ↔ signVector A y = signVector A x := Iff.rfl
 
 lemma self_mem_faceOfPoint (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (x : V) : x ∈ faceOfPoint A x := rfl
+
 lemma faceOfPoint_nonempty (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (x : V) : (faceOfPoint A x).Nonempty :=
   ⟨x, self_mem_faceOfPoint A x⟩
 
@@ -237,6 +240,7 @@ noncomputable instance instFintypeFace [Finite ι] (A : ι → (V →ₗ[ℝ] �
 
 /-- The affine dimension of a subset `F ⊆ V`, defined as the `ℝ`-finrank of its `vectorSpan`. -/
 noncomputable def faceDim (F : Set V) : ℕ := Module.finrank ℝ (vectorSpan ℝ F)
+
 lemma faceDim_def (F : Set V) : faceDim F = Module.finrank ℝ (vectorSpan ℝ F) := rfl
 
 lemma faceDim_mono [FiniteDimensional ℝ V] {F₁ F₂ : Set V} (h : F₁ ⊆ F₂) :
@@ -432,6 +436,7 @@ variable {ι ι' : Type*} {V : Type*} [AddCommGroup V] [Module ℝ V]
 /-- The unique face of the sub-arrangement `A ∘ f` containing a face `F : Face A`. -/
 noncomputable def coarsenFace (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (f : ι' → ι) (F : Face A) :
     Face (A ∘ f) := faceAt (A ∘ f) F.2.1.choose
+
 lemma coarsenFace_def (A : ι → (V →ₗ[ℝ] ℝ) × ℝ) (f : ι' → ι) (F : Face A) :
     coarsenFace A f F = faceAt (A ∘ f) F.2.1.choose := rfl
 
@@ -580,9 +585,11 @@ def braidArrangement (n : ℕ) :
     {p : Fin n × Fin n // p.1 < p.2} → ((Fin n → ℝ) →ₗ[ℝ] ℝ) × ℝ :=
   fun p ↦ (LinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) p.1.1 -
     LinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) p.1.2, 0)
+
 lemma braidArrangement_def (n : ℕ) :
     braidArrangement n = fun p ↦ (LinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) p.1.1 -
       LinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) p.1.2, 0) := rfl
+
 @[simp, grind =]
 lemma eval_braidArrangement (n : ℕ) (p : {p : Fin n × Fin n // p.1 < p.2}) (x : Fin n → ℝ) :
     eval (braidArrangement n p) x = x p.1.1 - x p.1.2 := by simp [braidArrangement_def, eval_def]

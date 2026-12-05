@@ -66,9 +66,11 @@ variable {ι : Type*} [Fintype ι]
 /-- A square real matrix `M : Matrix ι ι ℝ` is **monotone** (positive semidefinite, not
 necessarily symmetric) if `0 ≤ x ⬝ᵥ (M *ᵥ x)` for every `x : ι → ℝ`. -/
 def IsMonotoneMatrix (M : Matrix ι ι ℝ) : Prop := ∀ x : ι → ℝ, 0 ≤ x ⬝ᵥ (M *ᵥ x)
+
 /-- Definitional expansion of `Complementarity.IsMonotoneMatrix`. -/
 theorem isMonotoneMatrix_def (M : Matrix ι ι ℝ) :
     IsMonotoneMatrix M ↔ ∀ x : ι → ℝ, 0 ≤ x ⬝ᵥ (M *ᵥ x) := Iff.rfl
+
 /-- Logical equivalence unfolding `Complementarity.IsMonotoneMatrix`. -/
 @[simp, grind =] theorem isMonotoneMatrix_iff {M : Matrix ι ι ℝ} :
     IsMonotoneMatrix M ↔ ∀ x : ι → ℝ, 0 ≤ x ⬝ᵥ (M *ᵥ x) := Iff.rfl
@@ -164,10 +166,12 @@ theorem isUnit_det_diagonal_add_diagonal_mul_of_isMonotoneMatrix {ι : Type*} [F
 /-- The primal search-direction component `(diagonal s + diagonal x * M)⁻¹ *ᵥ a`. -/
 noncomputable def lcpSearchDirX {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) : ι → ℝ := (diagonal s + diagonal x * M)⁻¹ *ᵥ a
+
 /-- Definitional expansion of `Complementarity.lcpSearchDirX`. -/
 theorem lcpSearchDirX_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) :
     lcpSearchDirX M x s a = (diagonal s + diagonal x * M)⁻¹ *ᵥ a := rfl
+
 /-- Coordinatewise evaluation of `Complementarity.lcpSearchDirX`. -/
 @[simp, grind =] theorem lcpSearchDirX_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) (i : ι) :
@@ -176,10 +180,12 @@ theorem lcpSearchDirX_def {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The dual search-direction component `M *ᵥ lcpSearchDirX M x s a`. -/
 noncomputable def lcpSearchDirS {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) : ι → ℝ := M *ᵥ lcpSearchDirX M x s a
+
 /-- Definitional expansion of `Complementarity.lcpSearchDirS`. -/
 theorem lcpSearchDirS_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) :
     lcpSearchDirS M x s a = M *ᵥ lcpSearchDirX M x s a := rfl
+
 /-- Coordinatewise evaluation of `Complementarity.lcpSearchDirS`. -/
 @[simp, grind =] theorem lcpSearchDirS_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (x s a : ι → ℝ) (i : ι) :
@@ -413,6 +419,7 @@ private lemma weightedCentralPath_box_bounds {ι : Type*} [Fintype ι]
 
 private noncomputable def complementarityMap {ι : Type*} [Fintype ι]
     (M : Matrix ι ι ℝ) (q x : ι → ℝ) (i : ι) : ℝ := x i * (M *ᵥ x + q) i
+
 private noncomputable def complementarityFDerivCLM {ι : Type*} [Fintype ι]
     (M : Matrix ι ι ℝ) (x s : ι → ℝ) : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
   LinearMap.toContinuousLinearMap
@@ -461,6 +468,7 @@ private lemma continuous_mulVec_add {ι : Type*} [Fintype ι] (M : Matrix ι ι 
     Continuous (fun x : ι → ℝ ↦ M *ᵥ x + q) :=
   continuous_pi fun _ ↦ (continuous_finsetSum Finset.univ fun j _ ↦
     continuous_const.mul (continuous_apply j)).add continuous_const
+
 private lemma isOpen_inter_forall_pos {ι α : Type*} [Finite ι] [TopologicalSpace α]
     {U : Set α} (hU : IsOpen U) {g : α → ι → ℝ} (hg : ContinuousOn g U) :
     IsOpen (U ∩ {y | ∀ i, 0 < g y i}) := by
@@ -669,10 +677,13 @@ theorem isUnit_det_submatrix_posSupport_of_unique_strictComp {ι : Type*} [Finty
 
 private abbrev blkBB {ι : Type*} (M : Matrix ι ι ℝ) (B : Set ι) :=
   M.submatrix (Subtype.val : {i // i ∈ B} → ι) (Subtype.val : {i // i ∈ B} → ι)
+
 private abbrev blkBN {ι : Type*} (M : Matrix ι ι ℝ) (B : Set ι) :=
   M.submatrix (Subtype.val : {i // i ∈ B} → ι) (Subtype.val : {i // i ∉ B} → ι)
+
 private abbrev blkNB {ι : Type*} (M : Matrix ι ι ℝ) (B : Set ι) :=
   M.submatrix (Subtype.val : {i // i ∉ B} → ι) (Subtype.val : {i // i ∈ B} → ι)
+
 private abbrev blkNN {ι : Type*} (M : Matrix ι ι ℝ) (B : Set ι) :=
   M.submatrix (Subtype.val : {i // i ∉ B} → ι) (Subtype.val : {i // i ∉ B} → ι)
 
@@ -688,6 +699,7 @@ noncomputable def principalPivotTransform {ι : Type*} [Fintype ι] [DecidableEq
   let M_NN := M.submatrix (Subtype.val : {i // i ∉ B} → ι) (Subtype.val : {i // i ∉ B} → ι)
   (fromBlocks M_BB⁻¹ (-M_BB⁻¹ * M_BN) (M_NB * M_BB⁻¹)
     (M_NN - M_NB * M_BB⁻¹ * M_BN)).submatrix e.symm e.symm
+
 /-- Definitional expansion of `Complementarity.principalPivotTransform`. -/
 theorem principalPivotTransform_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℝ) (B : Set ι) [DecidablePred (· ∈ B)] :

@@ -38,15 +38,19 @@ section CyclicIndexing
 
 /-- Cyclic successor on `Fin t`: `(i + 1) mod t`. -/
 def finCyclicSucc {t : ℕ} (i : Fin t) : Fin t := ⟨(i.val + 1) % t, Nat.mod_lt _ i.pos⟩
+
 /-- Cyclic predecessor on `Fin t`: `(i + t - 1) mod t`. -/
 def finCyclicPred {t : ℕ} (i : Fin t) : Fin t := ⟨(i.val + t - 1) % t, Nat.mod_lt _ i.pos⟩
 
 lemma finCyclicSucc_def {t : ℕ} (i : Fin t) :
     finCyclicSucc i = ⟨(i.val + 1) % t, Nat.mod_lt _ i.pos⟩ := rfl
+
 lemma finCyclicPred_def {t : ℕ} (i : Fin t) :
     finCyclicPred i = ⟨(i.val + t - 1) % t, Nat.mod_lt _ i.pos⟩ := rfl
+
 @[simp, grind =] lemma val_finCyclicSucc {t : ℕ} (i : Fin t) :
     (finCyclicSucc i).val = (i.val + 1) % t := rfl
+
 @[simp, grind =] lemma val_finCyclicPred {t : ℕ} (i : Fin t) :
     (finCyclicPred i).val = (i.val + t - 1) % t := rfl
 
@@ -68,13 +72,16 @@ lemma finCyclicPred_def {t : ℕ} (i : Fin t) :
 lemma finCyclicSucc_bijective (t : ℕ) : Function.Bijective (finCyclicSucc (t := t)) :=
   Function.bijective_iff_has_inverse.mpr
     ⟨finCyclicPred, finCyclicPred_finCyclicSucc, finCyclicSucc_finCyclicPred⟩
+
 /-- `finCyclicSucc` is injective on `Fin t`. -/
 lemma finCyclicSucc_injective (t : ℕ) : Function.Injective (finCyclicSucc (t := t)) :=
   (finCyclicSucc_bijective t).injective
+
 /-- `finCyclicPred` is bijective on `Fin t`. -/
 lemma finCyclicPred_bijective (t : ℕ) : Function.Bijective (finCyclicPred (t := t)) :=
   Function.bijective_iff_has_inverse.mpr
     ⟨finCyclicSucc, finCyclicSucc_finCyclicPred, finCyclicPred_finCyclicSucc⟩
+
 /-- `finCyclicPred` is injective on `Fin t`. -/
 lemma finCyclicPred_injective (t : ℕ) : Function.Injective (finCyclicPred (t := t)) :=
   (finCyclicPred_bijective t).injective
@@ -86,10 +93,13 @@ lemma finCyclicPred_injective (t : ℕ) : Function.Injective (finCyclicPred (t :
   · rw [show i.val + 1 = t by omega, Nat.mod_self] at hval; omega
 
 @[simp] lemma finCyclicSucc_last (t : ℕ) : finCyclicSucc (Fin.last t) = 0 := by ext; simp
+
 @[simp] lemma finCyclicSucc_castSucc {t : ℕ} (i : Fin t) : finCyclicSucc i.castSucc = i.succ := by
   ext; simp [Nat.mod_eq_of_lt (by omega : i.val + 1 < t + 1)]
+
 @[simp] lemma finCyclicPred_zero (t : ℕ) : finCyclicPred (0 : Fin (t + 1)) = Fin.last t := by
   ext; simp [Nat.mod_eq_of_lt (by omega : t < t + 1)]
+
 @[simp] lemma finCyclicPred_succ {t : ℕ} (i : Fin t) : finCyclicPred i.succ = i.castSucc := by
   rw [← finCyclicSucc_castSucc, finCyclicPred_finCyclicSucc]
 
@@ -120,60 +130,88 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- A walk is *even* if its length is even. -/
 def IsEven {u v : V} (p : G.Walk u v) : Prop := Even p.length
+
 /-- A walk is *odd* if its length is odd. -/
 def IsOdd {u v : V} (p : G.Walk u v) : Prop := Odd p.length
+
 /-- A closed walk at `u` is an *even closed walk* if its length is even and positive. -/
 def IsEvenClosed {u : V} (p : G.Walk u u) : Prop := p.IsEven ∧ 0 < p.length
+
 /-- A closed walk at `u` is an *even circuit* if it is a circuit of even length. -/
 def IsEvenCircuit {u : V} (p : G.Walk u u) : Prop := p.IsCircuit ∧ p.IsEven
+
 /-- A closed walk at `u` is an *even cycle* if it is a simple cycle of even length. -/
 def IsEvenCycle {u : V} (p : G.Walk u u) : Prop := p.IsCycle ∧ p.IsEven
 
 lemma isEven_def {u v : V} (p : G.Walk u v) : p.IsEven = Even p.length := rfl
+
 lemma isOdd_def {u v : V} (p : G.Walk u v) : p.IsOdd = Odd p.length := rfl
+
 lemma isEvenClosed_def {u : V} (p : G.Walk u u) : p.IsEvenClosed = (p.IsEven ∧ 0 < p.length) := rfl
+
 lemma isEvenCircuit_def {u : V} (p : G.Walk u u) : p.IsEvenCircuit = (p.IsCircuit ∧ p.IsEven) := rfl
+
 lemma isEvenCycle_def {u : V} (p : G.Walk u u) : p.IsEvenCycle = (p.IsCycle ∧ p.IsEven) := rfl
+
 @[simp, grind =] lemma isEven_iff {u v : V} (p : G.Walk u v) : p.IsEven ↔ Even p.length := .rfl
+
 @[simp, grind =] lemma isOdd_iff {u v : V} (p : G.Walk u v) : p.IsOdd ↔ Odd p.length := .rfl
+
 @[simp, grind =] lemma isEvenClosed_iff {u : V} (p : G.Walk u u) :
     p.IsEvenClosed ↔ p.IsEven ∧ 0 < p.length := .rfl
+
 @[simp, grind =] lemma isEvenCircuit_iff {u : V} (p : G.Walk u u) :
     p.IsEvenCircuit ↔ p.IsCircuit ∧ p.IsEven := .rfl
+
 @[simp, grind =] lemma isEvenCycle_iff {u : V} (p : G.Walk u u) :
     p.IsEvenCycle ↔ p.IsCycle ∧ p.IsEven := .rfl
+
 /-- A walk is even if and only if it is not odd. -/
 lemma isEven_iff_not_isOdd {u v : V} (p : G.Walk u v) : p.IsEven ↔ ¬ p.IsOdd := by
   simp [Nat.not_odd_iff_even]
+
 /-- A walk is odd if and only if it is not even. -/
 lemma isOdd_iff_not_isEven {u v : V} (p : G.Walk u v) : p.IsOdd ↔ ¬ p.IsEven := by
   simp [Nat.not_even_iff_odd]
+
 lemma isEven_nil {u : V} : (nil : G.Walk u u).IsEven := by simp
+
 lemma not_isOdd_nil {u : V} : ¬ (nil : G.Walk u u).IsOdd := by simp
+
 lemma isEven_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
     (cons h p).IsEven ↔ p.IsOdd := by simp [Nat.even_add_one, Nat.not_even_iff_odd]
+
 lemma isOdd_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
     (cons h p).IsOdd ↔ p.IsEven := by simp [Nat.odd_add_one, Nat.not_odd_iff_even]
+
 lemma IsEven.append {u v w : V} {p : G.Walk u v} {q : G.Walk v w}
     (hp : p.IsEven) (hq : q.IsEven) : (p.append q).IsEven := by simpa using hp.add hq
+
 lemma isEven_reverse {u v : V} (p : G.Walk u v) : p.reverse.IsEven ↔ p.IsEven := by simp
+
 lemma isOdd_reverse {u v : V} (p : G.Walk u v) : p.reverse.IsOdd ↔ p.IsOdd := by simp
+
 /-- Every even cycle is an even circuit. -/
 lemma IsEvenCycle.isEvenCircuit {u : V} {p : G.Walk u u} (h : p.IsEvenCycle) : p.IsEvenCircuit :=
   ⟨h.1.isCircuit, h.2⟩
+
 /-- Every even circuit is an even closed walk. -/
 lemma IsEvenCircuit.isEvenClosed {u : V} {p : G.Walk u u} (h : p.IsEvenCircuit) : p.IsEvenClosed :=
   ⟨h.2, Walk.not_nil_iff_lt_length.mp h.1.not_nil⟩
+
 /-- Every even closed walk has length at least `2`. -/
 lemma IsEvenClosed.two_le_length {u : V} {p : G.Walk u u} (h : p.IsEvenClosed) : 2 ≤ p.length := by
   rcases h with ⟨⟨t, ht⟩, hpos⟩; omega
+
 /-- Every even closed walk has length `2 * t` for some integer `t ≥ 1`. -/
 lemma IsEvenClosed.exists_length_eq_two_mul {u : V} {p : G.Walk u u} (h : p.IsEvenClosed) :
     ∃ t : ℕ, 1 ≤ t ∧ p.length = 2 * t := by
   rcases h with ⟨⟨t, ht⟩, hpos⟩; exact ⟨t, by omega, by omega⟩
+
 /-- Every even circuit has length at least `4`. -/
 lemma IsEvenCircuit.four_le_length {u : V} {p : G.Walk u u} (h : p.IsEvenCircuit) :
     4 ≤ p.length := by have := h.1.three_le_length; rcases h.2 with ⟨t, ht⟩; omega
+
 /-- Every even cycle has length at least `4`. -/
 lemma IsEvenCycle.four_le_length {u : V} {p : G.Walk u u} (h : p.IsEvenCycle) : 4 ≤ p.length :=
   h.isEvenCircuit.four_le_length
@@ -205,30 +243,46 @@ variable {V : Type*} {G : SimpleGraph V} {t : ℕ} (W : G.EvenClosedWalk t)
 
 /-- The `i`-th odd edge `{x_i, y_i}` of an indexed even closed walk `W`. -/
 def oddEdge (i : Fin t) : Sym2 V := s(W.x i, W.y i)
+
 /-- The `i`-th even edge `{y_i, x_{(i+1) mod t}}` of an indexed even closed walk `W`. -/
 def evenEdge (i : Fin t) : Sym2 V := s(W.y i, W.x (finCyclicSucc i))
+
 /-- The `i`-th odd edge of `W` as an element of `G.edgeSet`. -/
 def oddEdgeElem (i : Fin t) : G.edgeSet := ⟨W.oddEdge i, W.adj_odd i⟩
+
 /-- The `i`-th even edge of `W` as an element of `G.edgeSet`. -/
 def evenEdgeElem (i : Fin t) : G.edgeSet := ⟨W.evenEdge i, W.adj_even i⟩
+
 /-- The set of odd-indexed edges of `W`. -/
 def oddEdges : Set (Sym2 V) := Set.range W.oddEdge
+
 /-- The set of even-indexed edges of `W`. -/
 def evenEdges : Set (Sym2 V) := Set.range W.evenEdge
+
 /-- The total edge set `oddEdges W ∪ evenEdges W` of `W`. -/
 def edgeSet : Set (Sym2 V) := W.oddEdges ∪ W.evenEdges
 
 lemma oddEdge_def (i : Fin t) : W.oddEdge i = s(W.x i, W.y i) := rfl
+
 lemma evenEdge_def (i : Fin t) : W.evenEdge i = s(W.y i, W.x (finCyclicSucc i)) := rfl
+
 lemma oddEdgeElem_def (i : Fin t) : W.oddEdgeElem i = ⟨W.oddEdge i, W.adj_odd i⟩ := rfl
+
 lemma evenEdgeElem_def (i : Fin t) : W.evenEdgeElem i = ⟨W.evenEdge i, W.adj_even i⟩ := rfl
+
 @[simp, grind =] lemma coe_oddEdgeElem (i : Fin t) : (W.oddEdgeElem i : Sym2 V) = W.oddEdge i := rfl
+
 @[simp, grind =] lemma coe_evenEdgeElem (i : Fin t) :
     (W.evenEdgeElem i : Sym2 V) = W.evenEdge i := rfl
+
 @[simp] lemma oddEdge_mem_edgeSet_graph (i : Fin t) : W.oddEdge i ∈ G.edgeSet := W.adj_odd i
+
 @[simp] lemma evenEdge_mem_edgeSet_graph (i : Fin t) : W.evenEdge i ∈ G.edgeSet := W.adj_even i
+
 @[simp] lemma oddEdge_mem_edgeSet (i : Fin t) : W.oddEdge i ∈ W.edgeSet := Or.inl ⟨i, rfl⟩
+
 @[simp] lemma evenEdge_mem_edgeSet (i : Fin t) : W.evenEdge i ∈ W.edgeSet := Or.inr ⟨i, rfl⟩
+
 lemma edgeSet_subset_graph_edgeSet : W.edgeSet ⊆ G.edgeSet := by
   rintro _ (⟨i, rfl⟩ | ⟨i, rfl⟩); exacts [W.adj_odd i, W.adj_even i]
 
@@ -236,14 +290,21 @@ lemma edgeSet_subset_graph_edgeSet : W.edgeSet ⊆ G.edgeSet := by
 def swap : G.EvenClosedWalk t where
   x := W.y; y i := W.x (finCyclicSucc i)
   adj_odd := W.adj_even; adj_even i := W.adj_odd (finCyclicSucc i)
+
 @[simp, grind =] lemma swap_x (i : Fin t) : W.swap.x i = W.y i := rfl
+
 @[simp, grind =] lemma swap_y (i : Fin t) : W.swap.y i = W.x (finCyclicSucc i) := rfl
+
 @[simp, grind =] lemma oddEdge_swap (i : Fin t) : W.swap.oddEdge i = W.evenEdge i := rfl
+
 @[simp, grind =] lemma evenEdge_swap (i : Fin t) :
     W.swap.evenEdge i = W.oddEdge (finCyclicSucc i) := rfl
+
 @[simp] lemma oddEdges_swap : W.swap.oddEdges = W.evenEdges := rfl
+
 @[simp] lemma evenEdges_swap : W.swap.evenEdges = W.oddEdges :=
   (finCyclicSucc_bijective t).surjective.range_comp W.oddEdge
+
 @[simp] lemma edgeSet_swap : W.swap.edgeSet = W.edgeSet := by
   rw [edgeSet, oddEdges_swap, evenEdges_swap, Set.union_comm, edgeSet]
 
@@ -252,25 +313,34 @@ def reverse : G.EvenClosedWalk t where
   x i := W.x i.rev; y i := W.y (finCyclicPred i.rev)
   adj_odd i := by simpa using (W.adj_even (finCyclicPred i.rev)).symm
   adj_even i := by rw [rev_finCyclicSucc]; exact (W.adj_odd (finCyclicPred i.rev)).symm
+
 @[simp, grind =] lemma reverse_x (i : Fin t) : W.reverse.x i = W.x i.rev := rfl
+
 @[simp, grind =] lemma reverse_y (i : Fin t) : W.reverse.y i = W.y (finCyclicPred i.rev) := rfl
+
 /-- Reversing an indexed even closed walk twice recovers the original walk. -/
 @[simp] lemma reverse_reverse : W.reverse.reverse = W := by ext i <;> simp
+
 @[simp, grind =] lemma oddEdge_reverse (i : Fin t) :
     W.reverse.oddEdge i = W.evenEdge (finCyclicPred i.rev) := by
   simp [oddEdge, evenEdge, Sym2.eq_swap]
+
 @[simp, grind =] lemma evenEdge_reverse (i : Fin t) :
     W.reverse.evenEdge i = W.oddEdge (finCyclicPred i.rev) := by
   simp [evenEdge, oddEdge, Sym2.eq_swap]
+
 private lemma finCyclicPred_comp_rev_bijective (t : ℕ) :
     Function.Bijective (fun i : Fin t ↦ finCyclicPred i.rev) :=
   (finCyclicPred_bijective t).comp Fin.rev_bijective
+
 @[simp] lemma oddEdges_reverse : W.reverse.oddEdges = W.evenEdges := by
   rw [oddEdges, funext W.oddEdge_reverse]
   exact (finCyclicPred_comp_rev_bijective t).surjective.range_comp W.evenEdge
+
 @[simp] lemma evenEdges_reverse : W.reverse.evenEdges = W.oddEdges := by
   rw [evenEdges, funext W.evenEdge_reverse]
   exact (finCyclicPred_comp_rev_bijective t).surjective.range_comp W.oddEdge
+
 @[simp] lemma edgeSet_reverse : W.reverse.edgeSet = W.edgeSet := by
   rw [edgeSet, oddEdges_reverse, evenEdges_reverse, Set.union_comm, edgeSet]
 
@@ -287,6 +357,7 @@ private lemma finRotateIdx_bijective (t k : ℕ) :
     rw [Nat.mod_add_mod, show j.val + t - k % t + k = j.val + t + (k - k % t) by omega,
       show k - k % t = t * (k / t) by have := Nat.div_add_mod k t; omega,
       Nat.add_mul_mod_self_left, Nat.add_mod_right, Nat.mod_eq_of_lt hj]
+
 private lemma finRotateIdx_succ_eq {t : ℕ} (k : ℕ) (i : Fin t) :
     (⟨((finCyclicSucc i).val + k) % t, Nat.mod_lt _ (finCyclicSucc i).pos⟩ : Fin t) =
       finCyclicSucc ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩ := by
@@ -299,21 +370,29 @@ def rotate (k : ℕ) : G.EvenClosedWalk t where
   adj_odd i := W.adj_odd ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩
   adj_even i := by
     rw [finRotateIdx_succ_eq k i]; exact W.adj_even ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩
+
 @[simp, grind =] lemma rotate_x (k : ℕ) (i : Fin t) :
     (W.rotate k).x i = W.x ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩ := rfl
+
 @[simp, grind =] lemma rotate_y (k : ℕ) (i : Fin t) :
     (W.rotate k).y i = W.y ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩ := rfl
+
 @[simp] lemma rotate_zero : W.rotate 0 = W := by ext i <;> simp [Nat.mod_eq_of_lt i.isLt]
+
 @[simp, grind =] lemma oddEdge_rotate (k : ℕ) (i : Fin t) :
     (W.rotate k).oddEdge i = W.oddEdge ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩ := rfl
+
 @[simp, grind =] lemma evenEdge_rotate (k : ℕ) (i : Fin t) :
     (W.rotate k).evenEdge i = W.evenEdge ⟨(i.val + k) % t, Nat.mod_lt _ i.pos⟩ := by
   simp only [evenEdge, rotate_y, rotate_x, ← finRotateIdx_succ_eq]
+
 @[simp] lemma oddEdges_rotate (k : ℕ) : (W.rotate k).oddEdges = W.oddEdges :=
   (finRotateIdx_bijective t k).surjective.range_comp W.oddEdge
+
 @[simp] lemma evenEdges_rotate (k : ℕ) : (W.rotate k).evenEdges = W.evenEdges := by
   rw [evenEdges, funext (W.evenEdge_rotate k)]
   exact (finRotateIdx_bijective t k).surjective.range_comp W.evenEdge
+
 @[simp] lemma edgeSet_rotate (k : ℕ) : (W.rotate k).edgeSet = W.edgeSet := by
   rw [edgeSet, oddEdges_rotate, evenEdges_rotate, edgeSet]
 
@@ -326,6 +405,7 @@ variable {V : Type*} {G : SimpleGraph V} {t : ℕ}
 private lemma length_flatMap_pair {α β : Type*} (l : List α) (f g : α → β) :
     (l.flatMap fun a ↦ [f a, g a]).length = 2 * l.length := by
   induction l with | nil => simp | cons _ _ ih => simp [ih]; omega
+
 private lemma getElem_flatMap_pair {α β : Type*} :
     ∀ (l : List α) (f g : α → β) (k : ℕ) (hk : k < l.length),
       ((l.flatMap fun a ↦ [f a, g a])[2 * k]'(by rw [length_flatMap_pair]; omega) = f l[k]) ∧
@@ -336,6 +416,7 @@ private lemma getElem_flatMap_pair {α β : Type*} :
     have ih := getElem_flatMap_pair tl f g k (by simpa using hk)
     exact ⟨by simpa [show 2 * (k + 1) = 2 * k + 2 by omega] using ih.1,
       by simpa [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by omega] using ih.2⟩
+
 private lemma getElem_flatMap_pair_finRange {β : Type*} (f g : Fin t → β) (i : Fin t) :
     (((List.finRange t).flatMap fun a ↦ [f a, g a])[2 * i.val]'(by
       rw [length_flatMap_pair, List.length_finRange]; omega) = f i) ∧
@@ -384,19 +465,23 @@ lemma support_toWalk (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     (W.toWalk ht).support =
       ((List.finRange t).flatMap fun i : Fin t ↦ [W.x i, W.y i]) ++ [W.x ⟨0, by omega⟩] := by
   simp [toWalk]
+
 /-- The walk `W.toWalk ht` has length `2 * t`. -/
 @[simp, grind =] lemma length_toWalk (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     (W.toWalk ht).length = 2 * t := by
   have h := (W.toWalk ht).length_support
   rw [support_toWalk, List.length_append, length_flatMap_pair] at h; simp at h; omega
+
 /-- The walk `W.toWalk ht` is an even closed walk. -/
 lemma isEvenClosed_toWalk (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     (W.toWalk ht).IsEvenClosed := ⟨⟨t, by rw [length_toWalk]; omega⟩, by rw [length_toWalk]; omega⟩
+
 @[simp] lemma getVert_toWalk_two_mul (W : G.EvenClosedWalk t) (ht : 1 ≤ t) (i : Fin t) :
     (W.toWalk ht).getVert (2 * i.val) = W.x i := by
   rw [Walk.getVert_eq_support_getElem _ (by rw [length_toWalk]; omega)]; simp only [support_toWalk]
   rw [List.getElem_append_left (by rw [length_flatMap_pair]; simp)]
   exact (getElem_flatMap_pair_finRange W.x W.y i).1
+
 @[simp] lemma getVert_toWalk_two_mul_add_one (W : G.EvenClosedWalk t) (ht : 1 ≤ t) (i : Fin t) :
     (W.toWalk ht).getVert (2 * i.val + 1) = W.y i := by
   rw [Walk.getVert_eq_support_getElem _ (by rw [length_toWalk]; omega)]; simp only [support_toWalk]
@@ -444,14 +529,18 @@ def ofWalk {u : V} (p : G.Walk u u) (hp : p.length = 2 * t) : G.EvenClosedWalk t
     · simpa [finCyclicSucc, Nat.mod_eq_of_lt hlt, Nat.mul_add] using hadj
     · simpa [finCyclicSucc, show i.val + 1 = t by omega, Nat.mod_self,
         show 2 * i.val + 2 = p.length by omega] using hadj
+
 @[simp, grind =] lemma ofWalk_x {u : V} (p : G.Walk u u) (hp : p.length = 2 * t) (i : Fin t) :
     (ofWalk p hp).x i = p.getVert (2 * i.val) := rfl
+
 @[simp, grind =] lemma ofWalk_y {u : V} (p : G.Walk u u) (hp : p.length = 2 * t) (i : Fin t) :
     (ofWalk p hp).y i = p.getVert (2 * i.val + 1) := rfl
+
 /-- Converting an indexed even closed walk to a graph walk and back recovers the indexed walk. -/
 @[simp] lemma ofWalk_toWalk (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     ofWalk (W.toWalk ht) (W.length_toWalk ht) = W := by
   ext i; exacts [W.getVert_toWalk_two_mul ht i, W.getVert_toWalk_two_mul_add_one ht i]
+
 /-- Converting a closed graph walk of length `2 * t` (`t ≥ 1`) to an indexed even closed walk and
 back recovers the original graph walk up to endpoint identification. -/
 @[simp] lemma toWalk_ofWalk {u : V} (p : G.Walk u u) (hp : p.length = 2 * t) (ht : 1 ≤ t) :
@@ -480,12 +569,15 @@ variable {V : Type*} {G : SimpleGraph V} {t : ℕ}
 
 /-- An indexed even closed walk `W` is *primitive* if `W.x` and `W.y` are injective. -/
 def IsPrimitive (W : G.EvenClosedWalk t) : Prop := Function.Injective W.x ∧ Function.Injective W.y
+
 /-- An indexed even closed walk `W` is an *even circuit* if its odd and even edge maps are
 injective with disjoint ranges. -/
 def IsCircuit (W : G.EvenClosedWalk t) : Prop :=
   Function.Injective W.oddEdge ∧ Function.Injective W.evenEdge ∧ Disjoint W.oddEdges W.evenEdges
+
 /-- An indexed even closed walk `W` is *walk-splice indecomposable* if it is a primitive circuit. -/
 def IsWalkSpliceIndecomposable (W : G.EvenClosedWalk t) : Prop := W.IsCircuit ∧ W.IsPrimitive
+
 /-- An indexed even closed walk `W` is *edge-set indecomposable* if it is an even circuit whose
 edge set cannot be partitioned into the edge sets of two nonempty indexed even circuits. -/
 def IsEdgeSetIndecomposable (W : G.EvenClosedWalk t) : Prop :=
@@ -493,6 +585,7 @@ def IsEdgeSetIndecomposable (W : G.EvenClosedWalk t) : Prop :=
     (W₁ : G.EvenClosedWalk t₁) (W₂ : G.EvenClosedWalk t₂),
     W₁.IsCircuit ∧ W₂.IsCircuit ∧ Disjoint W₁.edgeSet W₂.edgeSet ∧
     W.edgeSet = W₁.edgeSet ∪ W₂.edgeSet
+
 /-- An indexed even closed walk `W` is an *even cycle* if `t ≥ 2` and `W.x`, `W.y` are injective
 with disjoint images. -/
 def IsCycle (W : G.EvenClosedWalk t) : Prop :=
@@ -501,16 +594,20 @@ def IsCycle (W : G.EvenClosedWalk t) : Prop :=
 
 @[simp, grind =] lemma isPrimitive_iff (W : G.EvenClosedWalk t) :
     W.IsPrimitive ↔ Function.Injective W.x ∧ Function.Injective W.y := .rfl
+
 @[simp, grind =] lemma isCircuit_iff (W : G.EvenClosedWalk t) :
     W.IsCircuit ↔ Function.Injective W.oddEdge ∧ Function.Injective W.evenEdge ∧
       Disjoint W.oddEdges W.evenEdges := .rfl
+
 @[simp, grind =] lemma isWalkSpliceIndecomposable_iff (W : G.EvenClosedWalk t) :
     W.IsWalkSpliceIndecomposable ↔ W.IsCircuit ∧ W.IsPrimitive := .rfl
+
 @[simp, grind =] lemma isEdgeSetIndecomposable_iff (W : G.EvenClosedWalk t) :
     W.IsEdgeSetIndecomposable ↔ W.IsCircuit ∧ ¬ ∃ (t₁ t₂ : ℕ) (_ : 1 ≤ t₁) (_ : 1 ≤ t₂)
       (W₁ : G.EvenClosedWalk t₁) (W₂ : G.EvenClosedWalk t₂),
       W₁.IsCircuit ∧ W₂.IsCircuit ∧ Disjoint W₁.edgeSet W₂.edgeSet ∧
       W.edgeSet = W₁.edgeSet ∪ W₂.edgeSet := .rfl
+
 @[simp, grind =] lemma isCycle_iff (W : G.EvenClosedWalk t) :
     W.IsCycle ↔ 2 ≤ t ∧ Function.Injective W.x ∧ Function.Injective W.y ∧
       Disjoint (Set.range W.x) (Set.range W.y) := .rfl
@@ -561,6 +658,7 @@ theorem isCircuit_iff_toWalk_isCircuit (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     intro h; have hlen := congrArg Walk.length h; rw [length_toWalk] at hlen; simp at hlen; omega
   rw [Walk.isCircuit_def, Walk.isTrail_def, and_iff_left hne, edges_toWalk,
     nodup_flatMap_pair_finRange_iff, isCircuit_iff, oddEdges, evenEdges]
+
 /-- For `t ≥ 1`, `W` is an indexed even circuit iff `W.toWalk ht` is an even graph circuit. -/
 theorem isCircuit_iff_toWalk_isEvenCircuit (W : G.EvenClosedWalk t) (ht : 1 ≤ t) :
     W.IsCircuit ↔ (W.toWalk ht).IsEvenCircuit := by
@@ -578,9 +676,11 @@ theorem IsCycle.isCircuit {W : G.EvenClosedWalk t} (hW : W.IsCycle) : W.IsCircui
   · rintro _ ⟨i, rfl⟩ ⟨j, hj⟩; rcases Sym2.eq_iff.mp hj.symm with ⟨h1, _⟩ | ⟨h1, h2⟩
     exacts [Set.disjoint_left.mp hdisj ⟨i, rfl⟩ ⟨j, h1.symm⟩,
       finCyclicSucc_ne_self ht j ((hx h1).symm.trans (hy h2))]
+
 /-- Every indexed even cycle is primitive. -/
 theorem IsCycle.isPrimitive {W : G.EvenClosedWalk t} (hW : W.IsCycle) : W.IsPrimitive :=
   ⟨hW.2.1, hW.2.2.1⟩
+
 /-- Every indexed even cycle is walk-splice indecomposable. -/
 theorem IsCycle.isWalkSpliceIndecomposable {W : G.EvenClosedWalk t} (hW : W.IsCycle) :
     W.IsWalkSpliceIndecomposable := ⟨hW.isCircuit, hW.isPrimitive⟩
@@ -607,8 +707,10 @@ theorem IsCircuit.two_le {W : G.EvenClosedWalk t} (hW : W.IsCircuit) (ht : 1 ≤
 
 private lemma finite_range_fin {β : Type*} (f : Fin t → β) : (Set.range f).Finite := by
   rw [← Set.image_univ]; exact Set.finite_univ.image f
+
 lemma finite_edgeSet (W : G.EvenClosedWalk t) : W.edgeSet.Finite :=
   (finite_range_fin W.oddEdge).union (finite_range_fin W.evenEdge)
+
 /-- Every indexed even circuit `W` has `|E(W)| = 2 * t` edges. -/
 theorem IsCircuit.ncard_edgeSet {W : G.EvenClosedWalk t} (hW : W.IsCircuit) :
     W.edgeSet.ncard = 2 * t := by
@@ -622,18 +724,22 @@ private lemma inj_comp_iff {α β γ : Type*} {e : α → β} (he : Function.Bij
   ⟨fun h x y hxy ↦ by
     obtain ⟨a, rfl⟩ := he.2 x; obtain ⟨b, rfl⟩ := he.2 y; exact congrArg e (h hxy),
    fun h ↦ h.comp he.1⟩
+
 lemma isCircuit_swap (W : G.EvenClosedWalk t) : W.swap.IsCircuit ↔ W.IsCircuit := by
   rw [isCircuit_iff, isCircuit_iff, oddEdges_swap, evenEdges_swap, disjoint_comm]
   change Function.Injective W.evenEdge ∧ Function.Injective (W.oddEdge ∘ finCyclicSucc) ∧ _ ↔ _
   rw [inj_comp_iff (finCyclicSucc_bijective t)]; tauto
+
 lemma isEdgeSetIndecomposable_swap (W : G.EvenClosedWalk t) :
     W.swap.IsEdgeSetIndecomposable ↔ W.IsEdgeSetIndecomposable := by
   rw [IsEdgeSetIndecomposable, IsEdgeSetIndecomposable, isCircuit_swap, edgeSet_swap]
+
 lemma isCircuit_rotate (W : G.EvenClosedWalk t) (k : ℕ) :
     (W.rotate k).IsCircuit ↔ W.IsCircuit := by
   rw [isCircuit_iff, isCircuit_iff, funext (W.evenEdge_rotate k), oddEdges_rotate, evenEdges_rotate]
   change Function.Injective (W.oddEdge ∘ _) ∧ Function.Injective (W.evenEdge ∘ _) ∧ _ ↔ _
   rw [inj_comp_iff (finRotateIdx_bijective t k), inj_comp_iff (finRotateIdx_bijective t k)]
+
 lemma isEdgeSetIndecomposable_rotate (W : G.EvenClosedWalk t) (k : ℕ) :
     (W.rotate k).IsEdgeSetIndecomposable ↔ W.IsEdgeSetIndecomposable := by
   rw [IsEdgeSetIndecomposable, IsEdgeSetIndecomposable, isCircuit_rotate, edgeSet_rotate]
@@ -828,6 +934,7 @@ private lemma fin_isCircuit_of_forall {n t : ℕ} (W : (⊤ : SimpleGraph (Fin n
     (h2 : ∀ i j : Fin t, W.evenEdge i = W.evenEdge j → i = j)
     (h3 : ∀ i j : Fin t, W.oddEdge i ≠ W.evenEdge j) : W.IsCircuit :=
   ⟨h1, h2, Set.disjoint_left.mpr fun _ ⟨i, hi⟩ ⟨j, hj⟩ ↦ h3 i j (hi.trans hj.symm)⟩
+
 private lemma fin_isCycle_of_forall {n t : ℕ} (W : (⊤ : SimpleGraph (Fin n)).EvenClosedWalk t)
     (ht : 2 ≤ t) (h1 : ∀ i j : Fin t, W.x i = W.x j → i = j)
     (h2 : ∀ i j : Fin t, W.y i = W.y j → i = j)
@@ -837,9 +944,11 @@ private lemma fin_isCycle_of_forall {n t : ℕ} (W : (⊤ : SimpleGraph (Fin n))
 /-- The canonical $4$-cycle `0 - 1 - 2 - 3 - 0` in `K₄` as an indexed even closed walk. -/
 def fourCycleEvenClosedWalk : (⊤ : SimpleGraph (Fin 4)).EvenClosedWalk 2 :=
   ⟨fun i ↦ if i.val = 0 then 0 else 2, fun i ↦ if i.val = 0 then 1 else 3, by decide, by decide⟩
+
 /-- `fourCycleEvenClosedWalk` is an even cycle (hence edge-set and walk-splice indecomposable). -/
 theorem fourCycleEvenClosedWalk_isCycle : fourCycleEvenClosedWalk.IsCycle :=
   fin_isCycle_of_forall _ (by omega) (by decide) (by decide) (by decide)
+
 /-- For `t ≥ 1`, the edgeless graph `⊥` on any vertex type admits no indexed even closed walk. -/
 theorem not_exists_evenClosedWalk_bot {V : Type*} {t : ℕ} (ht : 1 ≤ t) :
     ¬ Nonempty ((⊥ : SimpleGraph V).EvenClosedWalk t) := by
@@ -850,6 +959,7 @@ yet not a simple cycle. -/
 def bowtieSixEvenCircuit : (⊤ : SimpleGraph (Fin 5)).EvenClosedWalk 3 :=
   ⟨fun i ↦ match i.val with | 0 => 0 | 1 => 2 | _ => 3,
    fun i ↦ match i.val with | 0 => 1 | 1 => 0 | _ => 4, by decide, by decide⟩
+
 /-- `bowtieSixEvenCircuit` is edge-set indecomposable and not an even cycle. -/
 theorem bowtieSixEvenCircuit_isEdgeSetIndecomposable_and_not_isCycle :
     bowtieSixEvenCircuit.IsEdgeSetIndecomposable ∧ ¬ bowtieSixEvenCircuit.IsCycle := by
@@ -862,9 +972,11 @@ indecomposability from edge-set indecomposability. -/
 def eightCircuitK6 : (⊤ : SimpleGraph (Fin 6)).EvenClosedWalk 4 :=
   ⟨fun i ↦ match i.val with | 0 => 0 | 1 => 2 | 2 => 3 | _ => 4,
    fun i ↦ match i.val with | 0 => 1 | 1 => 0 | 2 => 2 | _ => 5, by decide, by decide⟩
+
 /-- `eightCircuitK6` is walk-splice indecomposable (both an even circuit and primitive). -/
 theorem eightCircuitK6_isWalkSpliceIndecomposable : eightCircuitK6.IsWalkSpliceIndecomposable :=
   ⟨fin_isCircuit_of_forall _ (by decide) (by decide) (by decide), by decide, by decide⟩
+
 /-- `eightCircuitK6` is not edge-set indecomposable: its edge set partitions into two edge-disjoint
 $4$-cycles `(0, 1, 2, 3)` and `(0, 2, 4, 5)` in `K₆`. -/
 theorem not_eightCircuitK6_isEdgeSetIndecomposable : ¬ eightCircuitK6.IsEdgeSetIndecomposable := by
@@ -892,6 +1004,7 @@ with even parity (`x 0 = x 2 = 0`). -/
 def nonPrimitiveEightCircuitK6 : (⊤ : SimpleGraph (Fin 6)).EvenClosedWalk 4 :=
   ⟨fun i ↦ match i.val with | 0 => 0 | 1 => 2 | 2 => 0 | _ => 4,
    fun i ↦ match i.val with | 0 => 1 | 1 => 3 | 2 => 2 | _ => 5, by decide, by decide⟩
+
 /-- `nonPrimitiveEightCircuitK6` is an even circuit that is not primitive. -/
 theorem nonPrimitiveEightCircuitK6_isCircuit_and_not_isPrimitive :
     nonPrimitiveEightCircuitK6.IsCircuit ∧ ¬ nonPrimitiveEightCircuitK6.IsPrimitive :=

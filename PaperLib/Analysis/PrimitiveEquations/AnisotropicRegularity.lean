@@ -560,7 +560,7 @@ theorem anisoLocalSol_rhs_h1_int {ν₁ ν₂ ν₃ γ L₁ L₂ h ε T : ℝ}
 
 /-- Unified weighted energy identity and dissipation-convection splitting for any
 `IsSpectralAnisoLocalSol` and any non-negative Fourier multiplier `0 ≤ W k ≤ C_W * modeWeight 2 k`.
-Covers all four regularity stages (`W = 1`, `horizFreqSq`, `ξ₂²`, `modeWeight 2`) at once. -/
+Applies in particular to `W = 1`, `horizFreqSq`, `ξ₂²`, and `modeWeight 2`. -/
 theorem anisoLocalSol_weighted_energy_id {ν₁ ν₂ ν₃ γ L₁ L₂ h ε T C_W : ℝ}
     (hν₁ : 0 < ν₁) (hν₂ : 0 < ν₂) (hν₃ : 0 < ν₃)
     (hL₁ : 0 < L₁) (hL₂ : 0 < L₂) (hh : 0 < h) (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hCW : 0 ≤ C_W)

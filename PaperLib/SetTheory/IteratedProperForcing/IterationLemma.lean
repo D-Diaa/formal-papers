@@ -141,13 +141,17 @@ private inductive EnvItem (Idx : Type (max u v)) : Type (max u v)
 
 private lemma envItem_idx_inj {Idx : Type (max u v)} :
     Function.Injective (EnvItem.idx (I := I) (Idx := Idx)) := fun _ _ h ↦ by cases h; rfl
+
 private lemma envItem_cond_inj {Idx : Type (max u v)} :
     Function.Injective (EnvItem.cond (I := I) (Idx := Idx)) := fun _ _ h ↦ by cases h; rfl
+
 private lemma envItem_stage_inj {Idx : Type (max u v)} :
     Function.Injective (EnvItem.stage (I := I) (Idx := Idx)) := fun _ _ h ↦ by cases h; rfl
+
 private lemma envItem_denseLt_inj {Idx : Type (max u v)} (b : α) :
     Function.Injective (fun D ↦ EnvItem.denseLt (I := I) (Idx := Idx) ⟨b, D⟩) :=
   fun _ _ h ↦ by cases h; rfl
+
 private lemma envItem_denseLe_inj {Idx : Type (max u v)} (a : α) :
     Function.Injective (fun E ↦ EnvItem.denseLe (I := I) (Idx := Idx) ⟨a, E⟩) :=
   fun _ _ h ↦ by cases h; rfl
@@ -328,6 +332,7 @@ private lemma shelah_case_greatest (hmix : I.HasStageAntichainMixing)
   exact ⟨⟨qLe.1, fun c hc ↦ qLe.2 c (hγβ.trans_le hc)⟩,
     masterLt_of_masterLe I hγβ hsupp hgap hproj_mem hproj_wit hqLe_master, hq_tr_β₀,
     I.shelah_greatest_le hβ₀γ hγβ hgap hpStar_supp hqγ_le (hyStar_le qγ)⟩
+
 private lemma isAntichain_range_spliceLt {b a : α} (hba : b ≤ a) {A : Set (I.InitialLt b)}
     (hanti : IsAntichain Compat A) (cur : I.InitialLt a) :
     IsAntichain Compat (Set.range fun w : A ↦ I.spliceLt hba w.1 cur) := by
@@ -909,9 +914,11 @@ private noncomputable def skolemIterStep {Idx : Type (max u v)}
 private lemma forall_mem_pair {X : Type*} {p : X → Prop} {x₁ x₂ : X} (h₁ : p x₁) (h₂ : p x₂) :
     ∀ x ∈ ([x₁, x₂] : List X), p x :=
   List.forall_mem_cons.mpr ⟨h₁, List.forall_mem_singleton.mpr h₂⟩
+
 private lemma forall_mem_triple {X : Type*} {p : X → Prop} {x₁ x₂ x₃ : X}
     (h₁ : p x₁) (h₂ : p x₂) (h₃ : p x₃) : ∀ x ∈ ([x₁, x₂, x₃] : List X), p x :=
   List.forall_mem_cons.mpr ⟨h₁, forall_mem_pair h₂ h₃⟩
+
 private lemma forall_mem_quad {X : Type*} {p : X → Prop} {x₁ x₂ x₃ x₄ : X}
     (h₁ : p x₁) (h₂ : p x₂) (h₃ : p x₃) (h₄ : p x₄) : ∀ x ∈ ([x₁, x₂, x₃, x₄] : List X), p x :=
   List.forall_mem_cons.mpr ⟨h₁, forall_mem_triple h₂ h₃ h₄⟩

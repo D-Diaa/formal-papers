@@ -8,11 +8,13 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Moments.Basic
 
 /-!
-# Exponential Moment, Wraparound, and Small-Interval Bounds for KPZ Renormalization
+# Scaling and Sub-Gaussian MGF Bounds for KPZ Renormalization
 
-This module establishes the quantitative probabilistic estimates for the renormalized
-Feynman–Kac weight $\Phi_\varepsilon(t, B) = \exp(Q_\varepsilon(t, B) - c_\varepsilon t)$
-under standard Brownian motion `gluedWienerPath` on `stdWienerInfinitePi`.
+This module establishes elementary moment bounds, even/odd block splitting MGF estimates,
+reflection and Brownian-scaling identities, and uniform sub-Gaussian MGF bounds for the
+centered $Z$-integral associated with the unperiodized quadratic functional
+$Q_\varepsilon^{\mathbb{R}}(t, B)$ under standard Brownian motion `gluedWienerPath` on
+`stdWienerInfinitePi`.
 
 ## Main results
 
@@ -20,17 +22,13 @@ under standard Brownian motion `gluedWienerPath` on `stdWienerInfinitePi`.
   sub-Gaussian bound for bounded mean-zero random variables.
 * `ProbabilityTheory.KpzColeHopf.integral_exp_sum_shift_blocks_le`: even/odd block splitting
   MGF bound via `integral_prod_disjoint_blocks`.
-* `ProbabilityTheory.KpzColeHopf.abs_pathQuadReal_sub_scaled_kpzZ_le`: Brownian-scaling
+* `ProbabilityTheory.KpzColeHopf.pathQuadReal_eq_scaled_upper` and
+  `ProbabilityTheory.KpzColeHopf.abs_pathQuadReal_sub_scaled_kpzZ_le`: Brownian-scaling
   reduction from $Q_\varepsilon^{\mathbb{R}}(t, \gamma)$ to $\varepsilon \int_0^{t/\varepsilon^2}
   Z_s(\tilde{\gamma})\,\mathrm{d}s$ with explicit boundary remainder.
-* `ProbabilityTheory.KpzColeHopf.integral_exp_scaled_kpzZ_sub_c0_le`: sharp uniform sub-Gaussian
-  MGF bound for the centered scaled $Z$-integral.
-* `ProbabilityTheory.KpzColeHopf.wraparound_exp_moment_le`: unified all-$\lambda$ exponential
-  moment bound for the torus-wraparound error $|Q_\varepsilon - Q_\varepsilon^{\mathbb{R}}|$.
-* `ProbabilityTheory.KpzColeHopf.exists_uniform_Lp_renormFactor` and
-  `ProbabilityTheory.KpzColeHopf.exists_small_interval_renormFactor_fourth`: uniform $L^p$
-  bounds and small-interval fourth-moment estimate $\mathbb{E}[(\Phi_\varepsilon(\delta, B)
-  - 1)^4] \le C_T \delta^2$.
+* `ProbabilityTheory.KpzColeHopf.integral_exp_kpzZ_sub_c0_le` and
+  `ProbabilityTheory.KpzColeHopf.integral_exp_scaled_kpzZ_sub_c0_le`: sharp uniform sub-Gaussian
+  MGF bounds for the centered $Z$-integral and its Brownian-scaled counterpart.
 -/
 
 open MeasureTheory Filter Set Topology ProbabilityTheory

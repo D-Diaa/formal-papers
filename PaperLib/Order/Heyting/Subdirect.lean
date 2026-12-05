@@ -200,15 +200,22 @@ instance instCompleteLattice : CompleteLattice (PFilter P) where
     exact hF hG
 
 @[simp] lemma dual_top : (⊤ : PFilter P).dual = ⊤ := rfl
+
 @[simp] lemma dual_sup (F G : PFilter P) : (F ⊔ G).dual = F.dual ⊔ G.dual := rfl
+
 @[simp] lemma dual_inf (F G : PFilter P) : (F ⊓ G).dual = F.dual ⊓ G.dual := rfl
+
 @[simp] lemma dual_sInf (S : Set (PFilter P)) : (sInf S).dual = sInf (dual '' S) := rfl
+
 @[simp] lemma dual_sSup (S : Set (PFilter P)) : (sSup S).dual = sSup (dual '' S) := rfl
 
 @[simp, norm_cast] lemma coe_top : ((⊤ : PFilter P) : Set P) = Set.univ := rfl
+
 @[simp] lemma mem_top (a : P) : a ∈ (⊤ : PFilter P) := trivial
+
 @[simp, norm_cast] lemma coe_inf (F G : PFilter P) :
     ((F ⊓ G : PFilter P) : Set P) = (F : Set P) ∩ G := rfl
+
 @[simp] lemma mem_inf {F G : PFilter P} {a : P} : a ∈ F ⊓ G ↔ a ∈ F ∧ a ∈ G := Iff.rfl
 
 @[simp, norm_cast] lemma coe_sInf (S : Set (PFilter P)) :

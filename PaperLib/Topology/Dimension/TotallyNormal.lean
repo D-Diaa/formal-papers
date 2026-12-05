@@ -36,6 +36,7 @@ section PointFiniteAndMetacompact
 section PointFiniteAPI
 /-- Positive witness on `ℝ`: the two-element cover `![Iio 1, Ioi 0]` is point-finite. -/
 theorem pointFinite_real_pair : PointFinite ![Iio (1 : ℝ), Ioi 0] := pointFinite_of_finite _
+
 /-- Negative witness on `ℝ`: the constant `ℕ`-indexed cover `fun _ ↦ univ` is not point-finite. -/
 theorem not_pointFinite_real_univ_nat : ¬ PointFinite fun _ : ℕ ↦ (univ : Set ℝ) :=
   fun h ↦ infinite_univ (by simpa using h (0 : ℝ))
@@ -61,6 +62,7 @@ end MetacompactAPI
 
 /-- Positive witness on `ℝ`: the real line is metacompact (weakly paracompact). -/
 theorem metacompactSpace_real : MetacompactSpace ℝ := inferInstance
+
 /-- Negative witness: `ZeroPointNat` is not metacompact (weakly paracompact). -/
 theorem not_metacompactSpace_zeroPointNat : ¬ MetacompactSpace ZeroPointNat :=
   fun _ ↦ by
@@ -104,6 +106,7 @@ theorem exists_pointFinite_open_closure_subset_of_isClosed {ι : Type*} {S : Set
     exists_subset_iUnion_closure_subset hS hU_open (fun x _ ↦ hU_pf x) hS_sub
   ⟨V, hVo, hU_pf.subset fun i ↦ subset_closure.trans (hVcl i), hSV,
     fun i ↦ subset_closure.trans (hVcl i), hVcl⟩
+
 /-- **Lefschetz's point-finite shrinking lemma** on a normal space $X$. -/
 theorem exists_pointFinite_open_closure_subset {ι : Type*} {U : ι → Set X}
     (hU_open : ∀ i, IsOpen (U i)) (hU_pf : PointFinite U) (hU_cov : ⋃ i, U i = univ) :
@@ -112,6 +115,7 @@ theorem exists_pointFinite_open_closure_subset {ι : Type*} {U : ι → Set X}
   let ⟨V, hVo, hVpf, hSV, hVU, hVcl⟩ :=
     exists_pointFinite_open_closure_subset_of_isClosed isClosed_univ hU_open hU_pf hU_cov.ge
   ⟨V, hVo, hVpf, univ_subset_iff.1 hSV, hVU, hVcl⟩
+
 /-- Closure-shrinking characterization of `HasCoveringDimLT` on normal spaces. -/
 theorem hasCoveringDimLT_iff_exists_closure_shrinking {m : ℕ} : HasCoveringDimLT X m ↔
     ∀ (k : ℕ) (U : Fin k → Set X), (∀ i, IsOpen (U i)) → (⋃ i, U i) = univ →
@@ -127,6 +131,7 @@ theorem hasCoveringDimLT_iff_exists_closure_shrinking {m : ℕ} : HasCoveringDim
     exact ⟨V, hVo, fun i ↦ subset_closure.trans (hVcl i), hVc, fun x ↦ (Set.ncard_le_ncard
       (s := {i | x ∈ V i}) (t := {i | x ∈ closure (V i)})
         fun _ hx ↦ subset_closure hx).trans (hVcard x)⟩
+
 /-- **Finite closed swelling lemma** on normal spaces. -/
 theorem exists_open_swelling_of_isClosed {ι : Type*} [Finite ι] {C U : ι → Set X}
     (hC : ∀ i, IsClosed (C i)) (hU : ∀ i, IsOpen (U i)) (hCU : ∀ i, C i ⊆ U i) {m : ℕ}
@@ -180,6 +185,7 @@ theorem exists_open_swelling_of_isClosed {ι : Type*} [Finite ι] {C U : ι → 
       fun i ↦ (hVu i (Finset.mem_univ i)).2.2, hVcl, fun x ↦ (Set.ncard_le_ncard
         (s := {i | x ∈ V i}) (t := {i | x ∈ closure (V i)})
           fun _ hx ↦ subset_closure hx).trans (hVcl x)⟩
+
 /-- **Dowker's closed-complement reduction** (`HasCoveringDimLT` form). -/
 theorem hasCoveringDimLT_of_isClosed_of_forall_isClosed_compl {A : Set X} (hA : IsClosed A) {m : ℕ}
     (hAdim : HasCoveringDimLT A m)
@@ -202,11 +208,13 @@ theorem hasCoveringDimLT_of_isClosed_of_forall_isClosed_compl {A : Set X} (hA : 
     exact (Set.ncard_le_ncard (s := {i | x ∈ V i}) (t := {i | x ∈ closure (B i)})
       fun i hi ↦ subset_closure (hVB i hi)).trans hx
   · exact hVK x hx
+
 /-- **Dowker's closed-complement reduction** (`HasCoveringDimLE` form). -/
 theorem hasCoveringDimLE_of_isClosed_of_forall_isClosed_compl {A : Set X} (hA : IsClosed A) {n : ℕ}
     (hAdim : HasCoveringDimLE A n)
     (hcompl : ∀ K : Set X, IsClosed K → K ⊆ Aᶜ → HasCoveringDimLE K n) : HasCoveringDimLE X n :=
   hasCoveringDimLT_of_isClosed_of_forall_isClosed_compl hA hAdim hcompl
+
 private lemma isClosed_step_hasCoveringDimLT {A B : Set X} (hA : IsClosed A) (hB : IsClosed B)
     (hBA : B ⊆ A) {m : ℕ} (hBdim : HasCoveringDimLT B m)
     (hsdiff : ∀ K : Set X, IsClosed K → K ⊆ A \ B → HasCoveringDimLT K m) :
@@ -220,6 +228,7 @@ private lemma isClosed_step_hasCoveringDimLT {A B : Set X} (hA : IsClosed A) (hB
     fun K' hK'c hK'sub ↦ (Set.subtypeImageHomeomorph K').hasCoveringDimLT m |>.2 <|
       hsdiff _ (hA.isClosedEmbedding_subtypeVal.isClosedMap K' hK'c)
         (by rintro _ ⟨x, hxK', rfl⟩; exact ⟨x.2, hK'sub hxK'⟩)
+
 /-- **Countable closed sum theorem** (`HasCoveringDimLT` form). -/
 theorem hasCoveringDimLT_of_countable_isClosed_cover {ι : Type*} [Countable ι] {F : ι → Set X}
     (hF_closed : ∀ a, IsClosed (F a)) (hF_cov : ⋃ a, F a = univ) {m : ℕ}
@@ -291,11 +300,13 @@ theorem hasCoveringDimLT_of_countable_isClosed_cover {ι : Type*} [Countable ι]
       fun i hi ↦ subset_closure ?_).trans ((seq r₀).2.2.2.2 x (subset_closure hxM₀))
     obtain ⟨r, hxW, hxM⟩ := mem_iUnion.1 hi
     exact (le_total r r₀).elim (fun hle ↦ (hW_stab hle x hxM i).2 hxW) (fun hge ↦ hW_sub hge i hxW)
+
 /-- **Countable closed sum theorem** (`HasCoveringDimLE` form). -/
 theorem hasCoveringDimLE_of_countable_isClosed_cover {ι : Type*} [Countable ι] {F : ι → Set X}
     (hF_closed : ∀ a, IsClosed (F a)) (hF_cov : ⋃ a, F a = univ) {n : ℕ}
     (hF_dim : ∀ a, HasCoveringDimLE (F a) n) : HasCoveringDimLE X n :=
   hasCoveringDimLT_of_countable_isClosed_cover hF_closed hF_cov hF_dim
+
 /-- **Countable closed sum theorem** (`iSup` equality form): $\dim X = \sup_a \dim(F_a)$. -/
 theorem coveringDim_eq_iSup_of_countable_isClosed_cover {ι : Type*} [Countable ι] {F : ι → Set X}
     (hF_closed : ∀ a, IsClosed (F a)) (hF_cov : ⋃ a, F a = univ) :
@@ -307,6 +318,7 @@ theorem coveringDim_eq_iSup_of_countable_isClosed_cover {ι : Type*} [Countable 
   obtain ⟨a, hxa⟩ := mem_iUnion.1 (hF_cov ▸ mem_univ x)
   exact (coveringDim_eq_bot_iff.1 (le_bot_iff.1
     ((le_iSup (fun b ↦ coveringDim (F b)) a).trans_eq hb))).false ⟨x, hxa⟩
+
 /-- On a normal space $X$, $\dim X \le \max(\dim F, \dim(F^c))$ for closed $F \subseteq X$. -/
 theorem coveringDim_le_max_of_isClosed {F : Set X} (hF : IsClosed F) :
     coveringDim X ≤ max (coveringDim F) (coveringDim (Fᶜ : Set X)) := by
@@ -317,6 +329,7 @@ theorem coveringDim_le_max_of_isClosed {F : Set X} (hF : IsClosed F) :
   · exact hasCoveringDimLE_of_isClosed_of_forall_isClosed_compl hF
       (coveringDim_le_iff.1 ((le_max_left _ _).trans_eq hn)) fun K hK hKF ↦
       hK.hasCoveringDimLE_of_subset hKF (coveringDim_le_iff.1 ((le_max_right _ _).trans_eq hn))
+
 /-- On a normal space $X$, $\dim X \le \max(\dim U, \dim(U^c))$ for open $U \subseteq X$. -/
 theorem coveringDim_le_max_of_isOpen {U : Set X} (hU : IsOpen U) :
     coveringDim X ≤ max (coveringDim U) (coveringDim (Uᶜ : Set X)) := by
@@ -324,12 +337,14 @@ theorem coveringDim_le_max_of_isOpen {U : Set X} (hU : IsOpen U) :
       coveringDim_le_max_of_isClosed hU.isClosed_compl
     _ = max (coveringDim U) (coveringDim (Uᶜ : Set X)) := by
       rw [max_comm, (Homeomorph.setCongr (compl_compl U)).coveringDim_congr]
+
 private lemma hasCoveringDimLT_of_nat_filtration {A : ℕ → Set X} (hAc : ∀ r, IsClosed (A r))
     (hA0 : IsEmpty (A 0)) (hsub : ∀ r, A r ⊆ A (r + 1)) (hcov : ⋃ r, A r = univ) {m : ℕ}
     (hstep : ∀ r (K : Set X), IsClosed K → K ⊆ A (r + 1) \ A r → HasCoveringDimLT K m) :
     HasCoveringDimLT X m := hasCoveringDimLT_of_countable_isClosed_cover hAc hcov fun r ↦
     Nat.rec (hasCoveringDimLT_of_isEmpty _ m)
       (fun r ih ↦ isClosed_step_hasCoveringDimLT (hAc (r + 1)) (hAc r) (hsub r) ih (hstep r)) r
+
 /-- **Dowker's point-finite open cover theorem** on a normal space $X$. -/
 theorem PointFinite.hasCoveringDimLT_of_isOpen_cover {ι : Type*} {O : ι → Set X}
     (hO_pf : PointFinite O) (hO_open : ∀ i, IsOpen (O i)) (hO_cov : ⋃ i, O i = univ) {m : ℕ}
@@ -377,6 +392,7 @@ theorem PointFinite.hasCoveringDimLT_of_isOpen_cover {ι : Type*} {O : ι → Se
   exact (Set.subtypeImageHomeomorph (D S)).hasCoveringDimLT m |>.2 <|
     hO_dim i₀ _ (hKc.isClosedEmbedding_subtypeVal.isClosedMap _ hDc)
       (by rintro _ ⟨x, hxD, rfl⟩; exact mem_iInter₂.1 hxD i₀ hi₀)
+
 /-- **Dowker's open cover theorem** on metacompact (weakly paracompact) normal spaces. -/
 theorem hasCoveringDimLT_of_isOpen_cover_of_metacompact [MetacompactSpace X]
     {ι : Type*} {O : ι → Set X} (hO_open : ∀ i, IsOpen (O i)) (hO_cov : ⋃ i, O i = univ) {m : ℕ}
@@ -384,12 +400,14 @@ theorem hasCoveringDimLT_of_isOpen_cover_of_metacompact [MetacompactSpace X]
     HasCoveringDimLT X m :=
   let ⟨_, hVo, hVc, hVpf, hVO⟩ := MetacompactSpace.precise_refinement O hO_open hO_cov
   hVpf.hasCoveringDimLT_of_isOpen_cover hVo hVc fun i K hK hKV ↦ hO_dim i K hK (hKV.trans (hVO i))
+
 /-- Closure-bound corollary of `PointFinite.hasCoveringDimLT_of_isOpen_cover`. -/
 theorem PointFinite.hasCoveringDimLT_of_isOpen_cover_closure {ι : Type*} {O : ι → Set X}
     (hO_pf : PointFinite O) (hO_open : ∀ i, IsOpen (O i)) (hO_cov : ⋃ i, O i = univ) {m : ℕ}
     (hO_dim : ∀ i, HasCoveringDimLT (closure (O i)) m) : HasCoveringDimLT X m :=
   hO_pf.hasCoveringDimLT_of_isOpen_cover hO_open hO_cov fun i _ hK hKO ↦
     hK.hasCoveringDimLT_of_subset (hKO.trans subset_closure) (hO_dim i)
+
 /-- Closure-bound corollary of `hasCoveringDimLT_of_isOpen_cover_of_metacompact`. -/
 theorem hasCoveringDimLT_of_isOpen_cover_closure_of_metacompact [MetacompactSpace X]
     {ι : Type*} {O : ι → Set X} (hO_open : ∀ i, IsOpen (O i)) (hO_cov : ⋃ i, O i = univ) {m : ℕ}
@@ -420,6 +438,7 @@ private lemma exists_pairwiseDisjoint_isOpen_of_finite {X : Type*} [TopologicalS
   · refine ⟨mem_iInter₂.2 fun y _ ↦ ?_, mem_iInter₂.2 fun y _ ↦ ?_⟩
     · split_ifs with h <;> [exact mem_univ x; exact (hAB x y h).1]
     · split_ifs with h <;> [exact mem_univ x; exact (hAB y x h).2.1]
+
 private lemma preimage_eq_of_sheet {X Y : Type*} {f : X → Y} (hf_fin : ∀ z : Y, (f ⁻¹' {z}).Finite)
     {y : Y} {k : ℕ} (hy : (f ⁻¹' {y}).ncard = k) {W : X → Set X}
     (hW_disj : (f ⁻¹' {y}).PairwiseDisjoint W) {y' : Y}
@@ -464,6 +483,7 @@ theorem IsOpenMap.isOpen_setOf_le_ncard_preimage [T2Space X] (hf_open : IsOpenMa
         Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_coe]
     _ ≤ (f ⁻¹' {y'}).ncard :=
       Set.ncard_le_ncard (by rintro _ ⟨x, rfl⟩; exact hgf x.1 x.2) (hf_fin y')
+
 /-- For open finite-to-one $f : X \to Y$ ($X$ $T_2$), $\{y \mid |f^{-1}(y)| \le k\}$ is closed. -/
 theorem IsOpenMap.isClosed_setOf_ncard_preimage_le [T2Space X] (hf_open : IsOpenMap f)
     (hf_fin : ∀ y : Y, (f ⁻¹' {y}).Finite) (k : ℕ) : IsClosed {y : Y | (f ⁻¹' {y}).ncard ≤ k} := by
@@ -494,13 +514,16 @@ noncomputable def IsOpenMap.sheetHomeomorph : (W x₀ ∩ f ⁻¹' C : Set X) �
     rw [himg]; exact (hf_open _ (hUo.inter hWx₀)).preimage continuous_subtype_val
   exact (Equiv.ofBijective F hbij).toHomeomorphOfContinuousOpen
     ((hf_cont.comp continuous_subtype_val).subtype_mk _) hopen
+
 /-- Forward evaluation of `IsOpenMap.sheetHomeomorph` applies $f$. -/
 @[simp, grind =] theorem IsOpenMap.sheetHomeomorph_coe_apply (z : (W x₀ ∩ f ⁻¹' C : Set X)) :
     ((hf_open.sheetHomeomorph hf_cont hf_fin hy hx₀ hWx₀ hW_disj hC z : C) : Y) = f z.1 := by rfl
+
 /-- The inverse of `IsOpenMap.sheetHomeomorph` lands inside $W_{x_0}$. -/
 @[simp] theorem IsOpenMap.sheetHomeomorph_symm_mem_left (c : C) :
     ((hf_open.sheetHomeomorph hf_cont hf_fin hy hx₀ hWx₀ hW_disj hC).symm c : X) ∈ W x₀ :=
   ((hf_open.sheetHomeomorph hf_cont hf_fin hy hx₀ hWx₀ hW_disj hC).symm c).2.1
+
 /-- The inverse of `IsOpenMap.sheetHomeomorph` is a section of $f$ over $C$. -/
 theorem IsOpenMap.sheetHomeomorph_apply_symm_coe (c : C) :
     f ((hf_open.sheetHomeomorph hf_cont hf_fin hy hx₀ hWx₀ hW_disj hC).symm c : X) = c.1 := by
@@ -523,6 +546,7 @@ theorem IsOpenMap.isClosed_sheet_inter_preimage (hf_cont : Continuous f)
       by_cases hxx₀ : x = x₀ <;>
         [exact hxx₀ ▸ hzx; exact False.elim (hzU (mem_iUnion₂.2 ⟨x, ⟨hx, hxx₀⟩, hzx⟩))], hzC⟩⟩
   rw [heq]; exact (hC_closed.preimage hf_cont).sdiff (isOpen_biUnion fun x hx ↦ hW_open x hx.1)
+
 /-- Existence of pairwise disjoint open sheet neighborhoods over a fiber of cardinality $k$. -/
 theorem IsOpenMap.exists_sheet_nhds_of_ncard_preimage_eq [T2Space X] (hf_cont : Continuous f)
     (hf_open : IsOpenMap f) (hf_fin : ∀ z : Y, (f ⁻¹' {z}).Finite) {y : Y} {k : ℕ}
@@ -578,6 +602,7 @@ theorem IsOpenMap.hasCoveringDimLT_of_finite_preimage [T2Space X] [MetacompactSp
   obtain ⟨⟨e⟩, hWc⟩ := hsheet p (fun z hz ↦ ⟨(hCsub hz).2, (hPsub (hCsub hz).1).1⟩)
     (hp_ne p).some (hp_ne p).some_mem
   exact e.hasCoveringDimLT m |>.1 ((hWc hCc).hasCoveringDimLT hX)
+
 /-- Continuous open finite-to-one maps from metacompact $T_4$ to regular pull back `dim`. -/
 theorem IsOpenMap.hasCoveringDimLT_domain_of_finite_preimage [MetacompactSpace X] [T4Space X]
     [RegularSpace Y] (hf_cont : Continuous f) (hf_open : IsOpenMap f)
@@ -607,6 +632,7 @@ theorem IsOpenMap.hasCoveringDimLT_domain_of_finite_preimage [MetacompactSpace X
   exact hKc.hasCoveringDimLT_of_subset (M := W q q.1 ∩ f ⁻¹' (D q ∩ F (k + 1)))
     (fun z hz ↦ ⟨(hKsub hz).2.1, interior_subset (hKsub hz).2.2, (hQsub (hKsub hz).1).1⟩)
     (e.hasCoveringDimLT m |>.2 (((hDc q).inter (hFc (k + 1))).hasCoveringDimLT hY))
+
 /-- Open finite-to-one continuous surjections on metacompact $T_4$ spaces preserve `dim`. -/
 theorem IsOpenMap.hasCoveringDimLT_iff_of_finite_preimage [MetacompactSpace X] [T4Space X]
     [MetacompactSpace Y] [T4Space Y] (hf_cont : Continuous f) (hf_open : IsOpenMap f)
@@ -614,6 +640,7 @@ theorem IsOpenMap.hasCoveringDimLT_iff_of_finite_preimage [MetacompactSpace X] [
     HasCoveringDimLT X m ↔ HasCoveringDimLT Y m :=
   ⟨hf_open.hasCoveringDimLT_of_finite_preimage hf_cont hf_surj hf_fin,
     hf_open.hasCoveringDimLT_domain_of_finite_preimage hf_cont hf_fin⟩
+
 /-- Continuous open finite-to-one surjections on metacompact $T_4$ spaces preserve $\dim$. -/
 theorem IsOpenMap.coveringDim_eq_of_finite_preimage [MetacompactSpace X] [T4Space X]
     [MetacompactSpace Y] [T4Space Y] (hf_cont : Continuous f) (hf_open : IsOpenMap f)
@@ -631,6 +658,7 @@ class TotallyNormalSpace (X : Type u) [TopologicalSpace X] : Prop extends Normal
   exists_isOpen_fsigma_locallyFinite : ∀ G : Set X, IsOpen G → ∃ (ι : Type u) (H : ι → Set X),
     (∀ a, IsOpen (H a)) ∧ (∀ a, ∃ F : ℕ → Set X, (∀ n, IsClosed (F n)) ∧ ⋃ n, F n = H a) ∧
       ⋃ a, H a = G ∧ LocallyFinite (fun a ↦ (Subtype.val : G → X) ⁻¹' H a)
+
 /-- Equivalence characterization of `TotallyNormalSpace`. -/
 @[grind =] theorem totallyNormalSpace_iff {X : Type u} [TopologicalSpace X] :
     TotallyNormalSpace X ↔ NormalSpace X ∧
@@ -638,6 +666,7 @@ class TotallyNormalSpace (X : Type u) [TopologicalSpace X] : Prop extends Normal
         (∀ a, IsOpen (H a)) ∧ (∀ a, ∃ F : ℕ → Set X, (∀ n, IsClosed (F n)) ∧ ⋃ n, F n = H a) ∧
           ⋃ a, H a = G ∧ LocallyFinite (fun a ↦ (Subtype.val : G → X) ⁻¹' H a) :=
   ⟨fun h ↦ ⟨h.toNormalSpace, h.exists_isOpen_fsigma_locallyFinite⟩, fun ⟨_, h⟩ ↦ ⟨h⟩⟩
+
 /-- Cozero characterization of `TotallyNormalSpace` via continuous maps $f_a : X \to \mathbb{R}$. -/
 theorem totallyNormalSpace_iff_cozero {X : Type u} [TopologicalSpace X] :
     TotallyNormalSpace X ↔ NormalSpace X ∧
@@ -756,6 +785,7 @@ instance (priority := 100) toTotallyNormalSpace {X : Type u}
 end PerfectlyNormalSpace
 /-- Positive witness on `ℝ`: the real line is totally normal. -/
 theorem totallyNormalSpace_real : TotallyNormalSpace ℝ := inferInstance
+
 /-- Negative witness: `FinThreeWedge` is not totally normal. -/
 theorem not_totallyNormalSpace_finThreeWedge : ¬ TotallyNormalSpace FinThreeWedge := fun h ↦ by
   let _ : NormalSpace FinThreeWedge := h.toNormalSpace
@@ -800,34 +830,42 @@ private lemma hasCoveringDimLT_isOpen_of_totallyNormalSpace {G : Set X} (hG : Is
       exact ⟨⟨⟨⟨x, hxG⟩, hxDa⟩, hxCa, hxF⟩, rfl⟩⟩
   exact (heK.toHomeomorph.trans (Homeomorph.setCongr hrng)).hasCoveringDimLT m |>.2
     ((hCac.inter (hFc a n)).hasCoveringDimLT hX)
+
 /-- **Dowker's subspace monotonicity theorem** (`coveringDim` form): $\dim M \le \dim X$. -/
 theorem coveringDim_subtype_le (M : Set X) : coveringDim M ≤ coveringDim X :=
   (forall_set_coveringDim_le_iff_forall_isOpen.2 fun _ hG ↦ coveringDim_le_of_isEmpty_of_forall_nat
     (fun hb ↦ ⟨fun x ↦ (coveringDim_eq_bot_iff.1 hb).false x.1⟩) fun _ hn ↦
     hasCoveringDimLT_isOpen_of_totallyNormalSpace hG (coveringDim_le_iff.1 hn.le)) M
+
 /-- **Dowker's subspace monotonicity theorem** (`HasCoveringDimLT` form). -/
 theorem hasCoveringDimLT_subtype (M : Set X) {m : ℕ} (h : HasCoveringDimLT X m) :
     HasCoveringDimLT M m :=
   coveringDim_lt_iff.1 ((coveringDim_subtype_le M).trans_lt (coveringDim_lt_iff.2 h))
+
 /-- **Dowker's subspace monotonicity theorem** (`HasCoveringDimLE` form). -/
 theorem hasCoveringDimLE_subtype (M : Set X) {n : ℕ} (h : HasCoveringDimLE X n) :
     HasCoveringDimLE M n := hasCoveringDimLT_subtype M h
+
 /-- Topological embeddings into totally normal spaces pull back `HasCoveringDimLT`. -/
 theorem Topology.IsEmbedding.hasCoveringDimLT {e : Z → X} (he : IsEmbedding e) {m : ℕ}
     (h : HasCoveringDimLT X m) : HasCoveringDimLT Z m :=
   (he.toHomeomorph.hasCoveringDimLT m).2 (hasCoveringDimLT_subtype (range e) h)
+
 /-- Topological embeddings into totally normal spaces pull back `HasCoveringDimLE`. -/
 theorem Topology.IsEmbedding.hasCoveringDimLE {e : Z → X} (he : IsEmbedding e) {n : ℕ}
     (h : HasCoveringDimLE X n) : HasCoveringDimLE Z n := he.hasCoveringDimLT h
+
 /-- Topological embeddings into totally normal spaces do not increase `coveringDim`. -/
 theorem Topology.IsEmbedding.coveringDim_le {e : Z → X} (he : IsEmbedding e) :
     coveringDim Z ≤ coveringDim X :=
   he.toHomeomorph.coveringDim_congr.trans_le (coveringDim_subtype_le (range e))
+
 /-- On totally normal $X$, $\dim X = \max(\dim F, \dim(F^c))$ for closed $F \subseteq X$. -/
 theorem coveringDim_eq_max_of_isClosed {F : Set X} (hF : IsClosed F) :
     coveringDim X = max (coveringDim F) (coveringDim (Fᶜ : Set X)) :=
   (coveringDim_le_max_of_isClosed hF).antisymm
     (max_le (coveringDim_subtype_le F) (coveringDim_subtype_le Fᶜ))
+
 /-- On totally normal $X$, $\dim X = \max(\dim U, \dim(U^c))$ for open $U \subseteq X$. -/
 theorem coveringDim_eq_max_of_isOpen {U : Set X} (hU : IsOpen U) :
     coveringDim X = max (coveringDim U) (coveringDim (Uᶜ : Set X)) :=

@@ -726,15 +726,23 @@ section Core
 variable {ι : Type*} {w : ι → ℝ}
 
 instance : Zero (WithLInfWeight w) := ⟨⟨0⟩⟩
+
 instance : Add (WithLInfWeight w) := ⟨fun x y ↦ ⟨x.toFun + y.toFun⟩⟩
+
 instance : Neg (WithLInfWeight w) := ⟨fun x ↦ ⟨-x.toFun⟩⟩
+
 instance : Sub (WithLInfWeight w) := ⟨fun x y ↦ ⟨x.toFun - y.toFun⟩⟩
+
 instance : SMul ℝ (WithLInfWeight w) := ⟨fun c x ↦ ⟨c • x.toFun⟩⟩
 
 @[simp] theorem toFun_zero : (0 : WithLInfWeight w).toFun = 0 := rfl
+
 @[simp] theorem toFun_add (x y : WithLInfWeight w) : (x + y).toFun = x.toFun + y.toFun := rfl
+
 @[simp] theorem toFun_neg (x : WithLInfWeight w) : (-x).toFun = -x.toFun := rfl
+
 @[simp] theorem toFun_sub (x y : WithLInfWeight w) : (x - y).toFun = x.toFun - y.toFun := rfl
+
 @[simp] theorem toFun_smul (c : ℝ) (x : WithLInfWeight w) : (c • x).toFun = c • x.toFun := rfl
 
 instance : AddCommGroup (WithLInfWeight w) where

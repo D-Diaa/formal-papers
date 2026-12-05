@@ -129,9 +129,13 @@ instance instNormedAddCommGroup : NormedAddCommGroup (CoordAlg fr) :=
       rw [show -u.val + v.val = -(u.val - v.val) by abel, norm_neg] }
 
 @[simp] theorem val_zero : (0 : CoordAlg fr).val = 0 := by rfl
+
 @[simp] theorem val_add (u v : CoordAlg fr) : (u + v).val = u.val + v.val := by rfl
+
 @[simp] theorem val_neg (u : CoordAlg fr) : (-u).val = -u.val := by rfl
+
 @[simp] theorem val_sub (u v : CoordAlg fr) : (u - v).val = u.val - v.val := by rfl
+
 theorem norm_def (u : CoordAlg fr) : ‖u‖ = ‖u.val‖ := by rfl
 
 instance instNormedSpace : NormedSpace ℝ (CoordAlg fr) where

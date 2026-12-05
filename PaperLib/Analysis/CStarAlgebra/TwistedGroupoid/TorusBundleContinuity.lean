@@ -12,21 +12,20 @@ import Mathlib.Topology.ContinuousMap.Ideals
 import TauCeti.Analysis.CStarAlgebra.Quotient
 
 /-!
-# Continuous Fiber Norms, Bundle Separation, and ELPW Path-Independence
+# Continuous Fiber Norms and Bundle Separation
 
 Proves density of $C(X)$-trigonometric polynomials, fiber norm separation on compact Hausdorff
 bases (via irreducible GNS representations and Schur lemma), continuity of fiber norms
 $x \mapsto \|\mathrm{ev}_x(b)\|$ (upper semicontinuity via fiber quotients and lower
-semicontinuity via finitely supported $\ell^2$-vectors), the `IsNoncommutativeTorusBundle`
-structure over $[0, 1]$, and path-independence of ELPW parallel transport between any two
-continuous alternating paths with matching endpoints.
+semicontinuity via finitely supported $\ell^2$-vectors), and the `IsNoncommutativeTorusBundle`
+structure over $[0, 1]$.
 
 ## Main declarations
 
-- `CStarAlgebra.TwistedTorusBundle.eq_zero_of_eval_eq_zero`,
+- `CStarAlgebra.TwistedTorusBundle.span_center_weyl_dense`,
+  `CStarAlgebra.TwistedTorusBundle.eq_zero_of_eval_eq_zero`,
   `CStarAlgebra.TwistedTorusBundle.continuous_norm_eval`,
-  `CStarAlgebra.twistedTorusBundle_isNoncommutativeTorusBundle`,
-  `CStarAlgebra.elpwParallelTransport_eq_of_endpoints`.
+  `CStarAlgebra.twistedTorusBundle_isNoncommutativeTorusBundle`.
 -/
 
 @[expose] public section

@@ -26,26 +26,28 @@ import TauCeti.NumberTheory.ArithmeticDirichletSeries.Prime.PrimeIdealTheorem
 import TauCeti.NumberTheory.LSeries.BoundaryConvergence.Basic
 
 /-!
-# Uniform 1-Line Convergence of Hecke Logarithmic Derivatives and Abel Summation
+# Uniform 1-Line Convergence of Hecke Logarithmic Derivatives
 
-This module establishes the uniform 1-line convergence of the von Mangoldt partial sums
-`∑_{N(A) ≤ x} χ(A) Λ_K(A) / N(A)^{1 + it}` (Theorem B.7.1.2 input) and applies discrete Abel
-summation by `1 / log n` to derive **Theorem B.7.2.1** (tail Abel summation on the 1-line) for
-every number field `K` and every unitary Hecke character `χ : HeckeCharacter K` (`χ.shift = 0`):
+This module establishes the canonical continuation of finite Hecke `L`-functions and the uniform
+1-line convergence of the von Mangoldt partial sums `∑_{N(A) ≤ x} χ(A) Λ_K(A) / N(A)^{1 + it}`
+(Theorem B.7.1.2) for every number field `K` and every unitary Hecke character
+`χ : HeckeCharacter K` (`χ.shift = 0`):
 
-1. **Holomorphic continuation of the logarithmic derivative**:
-   - When `χ` is nontrivial on `C_K¹`, `L_f(s, χ)` extends holomorphically to `{s | 0 < s.re}` with
-     no zeros on `{s | 1 ≤ s.re}`, so `-L_f'/L_f` is holomorphic on an open neighborhood of
-     `{s | 1 ≤ s.re}`.
-   - For the Dedekind zeta function `ζ_K`, `(s - 1) ζ_K(s)` extends holomorphically to
-     `{s | 1 - 1/[K:ℚ] < s.re}` with no zeros on `{s | 1 ≤ s.re}`, so `-ζ_K'/ζ_K - 1/(s - 1)` is
-     holomorphic on an open neighborhood of `{s | 1 ≤ s.re}`.
-2. **Uniform 1-line von Mangoldt convergence** via
-   `UniformNewman.tendstoUniformlyOn_newmanLaplace_integral` and
+1. **Canonical finite Hecke L-function continuation `unitaryHeckeLFunction`** on `{s | 0 < s.re}`
+   (for `χ|_{C_K¹} ≠ 1`) and `{s | 1 - 1/[K:ℚ] < s.re} \ {1 + i t₀}` (for `χ = |·|^{-i t₀}`),
+   nonvanishing on `{s | 1 ≤ s.re}` (resp. `{s | 1 ≤ s.re} \ {1 + i t₀}`).
+2. **Holomorphic continuation of the logarithmic derivative**:
+   - When `χ` is nontrivial on `C_K¹`, `-L_f'/L_f` is holomorphic on an open neighborhood of
+     `{s | 1 ≤ s.re}` (`exists_isOpen_differentiableOn_neg_logDeriv_unitaryHeckeLFunction`).
+   - For the Dedekind zeta function `ζ_K`, `-ζ_K'/ζ_K - 1/(s - 1)` extends holomorphically to an
+     open neighborhood of `{s | 1 ≤ s.re}`
+     (`exists_isOpen_differentiableOn_neg_logDeriv_dedekindZeta_sub`).
+3. **Uniform 1-line von Mangoldt convergence** on compact subsets of `ℝ` (resp. `ℝ \ {0}` for
+   `ζ_K`) via `UniformNewman.tendstoUniformlyOn_newmanLaplace_integral` and
    `UnitaryHeckePNT.isLittleO_idealSummatory_vonMangoldtTransform_unitaryHeckeWeight` /
-   `TauCeti.primeIdealTheorem`.
-3. **Canonical finite Hecke L-function continuation `unitaryHeckeLFunction`** on `{s | 1 ≤ s.re}`
-   (for `χ|_{C_K¹} ≠ 1`) and `{s | 1 ≤ s.re} \ {1 + i t₀}` (for `χ = |·|^{-i t₀}`).
+   `TauCeti.primeIdealTheorem`
+   (`tendstoUniformlyOn_vonMangoldt_one_add_mul_I_of_nontrivial`,
+   `tendstoUniformlyOn_vonMangoldt_dedekindZeta_one_add_mul_I`).
 -/
 
 public noncomputable section

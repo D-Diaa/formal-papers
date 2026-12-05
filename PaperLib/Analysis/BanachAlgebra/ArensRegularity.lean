@@ -524,19 +524,27 @@ theorem toStrongDual_injective :
   fun _ _ ↦ ArensLeftBidual.ext
 
 instance : Zero (ArensLeftBidual 𝕜 A) := ⟨⟨0⟩⟩
+
 instance : Add (ArensLeftBidual 𝕜 A) := ⟨fun x y ↦ ⟨x.toStrongDual + y.toStrongDual⟩⟩
+
 instance : Neg (ArensLeftBidual 𝕜 A) := ⟨fun x ↦ ⟨-x.toStrongDual⟩⟩
+
 instance : Sub (ArensLeftBidual 𝕜 A) := ⟨fun x y ↦ ⟨x.toStrongDual - y.toStrongDual⟩⟩
+
 instance {R : Type*} [SMul R (StrongDual 𝕜 (StrongDual 𝕜 A))] : SMul R (ArensLeftBidual 𝕜 A) :=
   ⟨fun c x ↦ ⟨c • x.toStrongDual⟩⟩
 
 @[simp, grind =] theorem toStrongDual_zero : (0 : ArensLeftBidual 𝕜 A).toStrongDual = 0 := rfl
+
 @[simp, grind =] theorem toStrongDual_add (x y : ArensLeftBidual 𝕜 A) :
     (x + y).toStrongDual = x.toStrongDual + y.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_neg (x : ArensLeftBidual 𝕜 A) :
     (-x).toStrongDual = -x.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_sub (x y : ArensLeftBidual 𝕜 A) :
     (x - y).toStrongDual = x.toStrongDual - y.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_smul {R : Type*} [SMul R (StrongDual 𝕜 (StrongDual 𝕜 A))]
     (c : R) (x : ArensLeftBidual 𝕜 A) :
     (c • x).toStrongDual = c • x.toStrongDual := rfl
@@ -646,19 +654,27 @@ theorem toStrongDual_injective :
   fun _ _ ↦ ArensRightBidual.ext
 
 instance : Zero (ArensRightBidual 𝕜 A) := ⟨⟨0⟩⟩
+
 instance : Add (ArensRightBidual 𝕜 A) := ⟨fun x y ↦ ⟨x.toStrongDual + y.toStrongDual⟩⟩
+
 instance : Neg (ArensRightBidual 𝕜 A) := ⟨fun x ↦ ⟨-x.toStrongDual⟩⟩
+
 instance : Sub (ArensRightBidual 𝕜 A) := ⟨fun x y ↦ ⟨x.toStrongDual - y.toStrongDual⟩⟩
+
 instance {R : Type*} [SMul R (StrongDual 𝕜 (StrongDual 𝕜 A))] : SMul R (ArensRightBidual 𝕜 A) :=
   ⟨fun c x ↦ ⟨c • x.toStrongDual⟩⟩
 
 @[simp, grind =] theorem toStrongDual_zero : (0 : ArensRightBidual 𝕜 A).toStrongDual = 0 := rfl
+
 @[simp, grind =] theorem toStrongDual_add (x y : ArensRightBidual 𝕜 A) :
     (x + y).toStrongDual = x.toStrongDual + y.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_neg (x : ArensRightBidual 𝕜 A) :
     (-x).toStrongDual = -x.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_sub (x y : ArensRightBidual 𝕜 A) :
     (x - y).toStrongDual = x.toStrongDual - y.toStrongDual := rfl
+
 @[simp, grind =] theorem toStrongDual_smul {R : Type*} [SMul R (StrongDual 𝕜 (StrongDual 𝕜 A))]
     (c : R) (x : ArensRightBidual 𝕜 A) :
     (c • x).toStrongDual = c • x.toStrongDual := rfl

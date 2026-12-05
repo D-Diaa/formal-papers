@@ -721,14 +721,19 @@ def stdSU3ComplexJ : EuclideanSpace ℝ (Fin 6) →ₗ[ℝ] EuclideanSpace ℝ (
 
 @[simp] theorem stdSU3ComplexJ_apply_zero (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 0 = -x 1 := by rfl
+
 @[simp] theorem stdSU3ComplexJ_apply_one (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 1 = x 0 := by rfl
+
 @[simp] theorem stdSU3ComplexJ_apply_two (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 2 = -x 3 := by rfl
+
 @[simp] theorem stdSU3ComplexJ_apply_three (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 3 = x 2 := by rfl
+
 @[simp] theorem stdSU3ComplexJ_apply_four (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 4 = -x 5 := by rfl
+
 @[simp] theorem stdSU3ComplexJ_apply_five (x : EuclideanSpace ℝ (Fin 6)) :
     stdSU3ComplexJ x 5 = x 4 := by rfl
 

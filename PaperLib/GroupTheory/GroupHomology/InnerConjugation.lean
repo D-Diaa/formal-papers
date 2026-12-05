@@ -65,29 +65,36 @@ noncomputable def innerConjResHom (A : Rep.{u} k G) (g : G) :
   Rep.ofHom ⟨A.ρ g, fun x ↦ by
     ext a; simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
       ← Rep.ρ_mul]; congr 2; group⟩
+
 /-- Defining expression for `innerConjResHom`. -/
 theorem innerConjResHom_def (A : Rep.{u} k G) (g : G) : innerConjResHom A g =
     Rep.ofHom ⟨A.ρ g, fun x ↦ by
       ext a; simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
         ← Rep.ρ_mul]; congr 2; group⟩ := (rfl)
+
 @[simp] theorem innerConjResHom_hom_toLinearMap (A : Rep.{u} k G) (g : G) :
     (dsimp% only (innerConjResHom A g).hom.toLinearMap) = A.ρ g := (rfl)
+
 /-- `innerConjResHom A g` evaluates at `a : A` to `A.ρ g a`. -/
 @[simp, grind =] theorem innerConjResHom_hom_apply (A : Rep.{u} k G) (g : G) (a : A) :
     (dsimp% only ((innerConjResHom A g).hom a)) = A.ρ g a := (rfl)
+
 /-- Conjugated covariant compatible coefficient morphism `A ⟶ Res((MulAut.conj h).comp f)(B)`
 acting on vectors as `a ↦ B.ρ h (φ a)` for `f : G →* H` and `φ : A ⟶ Res(f)(B)`. -/
 noncomputable def conjResHom {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : G →* H) (φ : A ⟶ Rep.res f B) (h : H) :
     A ⟶ Rep.res ((MulAut.conj h).toMonoidHom.comp f) B :=
   φ ≫ (Rep.resFunctor f).map (innerConjResHom B h)
+
 /-- Defining factorization of `conjResHom` through `innerConjResHom`. -/
 theorem conjResHom_def {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : G →* H) (φ : A ⟶ Rep.res f B) (h : H) :
     conjResHom f φ h = φ ≫ (Rep.resFunctor f).map (innerConjResHom B h) := (rfl)
+
 @[simp] theorem conjResHom_hom_toLinearMap {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : G →* H) (φ : A ⟶ Rep.res f B) (h : H) :
     (dsimp% only (conjResHom f φ h).hom.toLinearMap) = B.ρ h ∘ₗ φ.hom.toLinearMap := (rfl)
+
 /-- `conjResHom f φ h` evaluates at `a : A` to `B.ρ h (φ.hom a)`. -/
 @[simp, grind =] theorem conjResHom_hom_apply {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : G →* H) (φ : A ⟶ Rep.res f B) (h : H) (a : A) :
@@ -101,16 +108,19 @@ noncomputable def barRightMulHom (g : G) (n : ℕ) :
     Rep.free k G (Fin n → G) ⟶ Rep.free k G (Fin n → G) :=
   Rep.freeLift k G (Rep.free k G (Fin n → G)) fun x ↦
     Finsupp.single ((MulAut.conj g).toMonoidHom ∘ x) (MonoidAlgebra.single g⁻¹ 1)
+
 variable (k G) in
 /-- Defining expression for `barRightMulHom`. -/
 theorem barRightMulHom_def (g : G) (n : ℕ) : barRightMulHom k G g n =
     Rep.freeLift k G (Rep.free k G (Fin n → G)) fun x ↦
       Finsupp.single ((MulAut.conj g).toMonoidHom ∘ x) (MonoidAlgebra.single g⁻¹ 1) := (rfl)
+
 /-- `barRightMulHom k G g n` conjugates the tuple by `g` and right-multiplies `h` by `g⁻¹`. -/
 @[simp] theorem barRightMulHom_single (g : G) (n : ℕ) (x : Fin n → G) (h : G) (r : k) :
     (dsimp% only ((barRightMulHom k G g n).hom (Finsupp.single x (MonoidAlgebra.single h r)))) =
       Finsupp.single ((MulAut.conj g).toMonoidHom ∘ x) (MonoidAlgebra.single (h * g⁻¹) r) := by
   simp [barRightMulHom]
+
 /-- Conjugated right translation `barRightMulHom` commutes with the bar differentials. -/
 theorem d_comp_barRightMulHom (g : G) (n : ℕ) :
     Rep.barComplex.d k G n ≫ barRightMulHom k G g n =
@@ -132,15 +142,18 @@ theorem d_comp_barRightMulHom (g : G) (n : ℕ) :
   · simp [Function.comp_def, mul_assoc]
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [barRightMulHom_single, one_mul, Fin.comp_contractNth _ _ (map_mul _)]; simp
+
 variable (k G) in
 /-- `k[G]`-linear chain endomorphism of `Rep.barComplex k G` via `barRightMulHom k G g`. -/
 noncomputable def barRightMul (g : G) : Rep.barComplex k G ⟶ Rep.barComplex k G where
   f n := barRightMulHom k G g n
   comm' i j (hij : j + 1 = i) := by
     subst hij; simpa [Rep.barComplex.d_def] using (d_comp_barRightMulHom (k := k) g j).symm
+
 /-- Degree-`n` component of `barRightMul`. -/
 @[simp] theorem barRightMul_f (g : G) (n : ℕ) :
     (barRightMul k G g).f n = barRightMulHom k G g n := (rfl)
+
 @[reassoc (attr := simp)] theorem barRightMulHom_zero_comp_π (g : G) :
     barRightMulHom k G g 0 ≫ (Rep.barResolution k G).π.f 0 = (Rep.barResolution k G).π.f 0 := by
   refine Rep.free_ext _ _ _ _ _ fun x ↦ ?_
@@ -149,10 +162,12 @@ noncomputable def barRightMul (g : G) : Rep.barComplex k G ⟶ Rep.barComplex k 
   exact (congrArg ((Rep.barResolution k G).π.f 0).hom h1).trans
     ((TauCeti.Rep.barResolution_π_f_zero_single _ g⁻¹ 1).trans
       (TauCeti.Rep.barResolution_π_f_zero_single x 1 1).symm)
+
 /-- `barRightMul k G g` preserves `(Rep.barResolution k G).π` in degree `0`. -/
 @[reassoc] theorem barRightMul_zero_comp_π (g : G) :
     (barRightMul k G g).f 0 ≫ (Rep.barResolution k G).π.f 0 = (Rep.barResolution k G).π.f 0 :=
   barRightMulHom_zero_comp_π g
+
 variable (k G) in
 /-- `k[G]`-linear chain homotopy from `barRightMul k G g` to `𝟙 (Rep.barComplex k G)`. -/
 noncomputable def barRightMulHomotopyId (g : G) :
@@ -162,6 +177,7 @@ noncomputable def barRightMulHomotopyId (g : G) :
       change (barRightMul k G g).f 0 ≫ (Rep.barResolution k G).π.f 0 =
         𝟙 _ ≫ (Rep.barResolution k G).π.f 0
       rw [barRightMul_zero_comp_π, Category.id_comp])
+
 /-- On bar coinvariants `(A ⊗ B_•(G))_G`, the inner-conjugation chain map induced by
 `(MulAut.conj g, innerConjResHom A g)` coincides with `(id_A ⊗ barRightMul k G g)_G`. -/
 theorem barCoinvariantsMap_innerConj (A : Rep.{u} k G) (g : G) :
@@ -197,6 +213,7 @@ theorem barCoinvariantsMap_innerConj (A : Rep.{u} k G) (g : G) :
       simp [mul_assoc]
     rw [← hact, Coinvariants.mk_tmul_inv]
   exact LinearMap.congr_fun hlin c
+
 /-- `k`-linear chain homotopy on `(Rep.barComplex k G).coinvariantsTensorObj A` from the chain map
 induced by `(MulAut.conj g, innerConjResHom A g)` to the identity chain map. -/
 noncomputable def innerConjBarCoinvariantsHomotopyId (A : Rep.{u} k G) (g : G) :
@@ -205,6 +222,7 @@ noncomputable def innerConjBarCoinvariantsHomotopyId (A : Rep.{u} k G) (g : G) :
   (Homotopy.ofEq (barCoinvariantsMap_innerConj A g)).trans <|
     (((Rep.coinvariantsTensor k G).obj A).mapHomotopy (barRightMulHomotopyId k G g)).trans <|
       Homotopy.ofEq (CategoryTheory.Functor.map_id _ _)
+
 /-- Inner automorphisms act trivially on group homology in every degree `n : ℕ`: for any `g : G`
 and `A : Rep k G`, `(MulAut.conj g, innerConjResHom A g)` induces `𝟙 (groupHomology A n)`. -/
 theorem map_innerConj_eq_id (A : Rep.{u} k G) (g : G) (n : ℕ) :
@@ -225,6 +243,7 @@ theorem map_innerConj_eq_id (A : Rep.{u} k G) (g : G) (n : ℕ) :
       by simp [← HomologicalComplex.homologyMap_comp]⟩⟩
   exact (cancel_mono (HomologicalComplex.homologyMap (inhomogeneousChainsIso A).hom n)).1 <|
     hnat.symm.trans (Category.id_comp _).symm
+
 /-- Conjugating `(f, φ)` by `h : H` via `conjResHom f φ h` preserves `Hₙ(G, A) ⟶ Hₙ(H, B)`. -/
 theorem map_conjResHom {A : Rep.{u} k G} {B : Rep.{u} k H}
     (f : G →* H) (φ : A ⟶ Rep.res f B) (h : H) (n : ℕ) :
@@ -233,6 +252,7 @@ theorem map_conjResHom {A : Rep.{u} k G} {B : Rep.{u} k H}
   rw [conjResHom_def, groupHomology.map_comp]
   exact (congrArg (groupHomology.map f φ n ≫ ·) (map_innerConj_eq_id B h n)).trans
     (Category.comp_id _)
+
 /-- General conjugation invariance of group homology in every degree `n : ℕ`. -/
 theorem map_eq_of_conj {A : Rep.{u} k G} {B : Rep.{u} k H}
     {f f' : G →* H} {φ : A ⟶ Rep.res f B} {φ' : A ⟶ Rep.res f' B} (h : H)
@@ -247,28 +267,33 @@ theorem map_eq_of_conj {A : Rep.{u} k G} {B : Rep.{u} k H}
 theorem innerConjResHom_sub_eq_d₁₀_single (A : Rep.{u} k G) (g : G) (a : A) :
     (innerConjResHom A g).hom a - a = (d₁₀ A).hom (Finsupp.single g⁻¹ a) := by
   change A.ρ g a - a = d₁₀ A (Finsupp.single g⁻¹ a); rw [d₁₀_single, inv_inv]
+
 /-- In degree `0`, `(innerConjResHom A g).hom a - a` lies in `Coinvariants.ker A.ρ`. -/
 theorem innerConjResHom_sub_mem_coinvariantsKer (A : Rep.{u} k G) (g : G) (a : A) :
     (innerConjResHom A g).hom a - a ∈ Coinvariants.ker A.ρ := by
   rw [innerConjResHom_sub_eq_d₁₀_single, ← range_d₁₀_eq_coinvariantsKer]
   exact ⟨Finsupp.single g⁻¹ a, rfl⟩
+
 /-- Explicit `k`-linear degree-`1` chain homotopy `(G →₀ A) →ₗ[k] (G × G →₀ A)` for `g : G`. -/
 noncomputable def innerConjChainHomotopy₁ (A : Rep.{u} k G) (g : G) :
     (G →₀ A) →ₗ[k] (G × G →₀ A) :=
   Finsupp.lsum k fun x ↦
     (Finsupp.lsingle (g, g⁻¹) ∘ₗ A.ρ g - Finsupp.lsingle (x, g⁻¹)) -
       Finsupp.lsingle (g, x * g⁻¹) ∘ₗ A.ρ g + Finsupp.lsingle (1, 1) ∘ₗ A.ρ g
+
 /-- Defining expression for `innerConjChainHomotopy₁`. -/
 theorem innerConjChainHomotopy₁_def (A : Rep.{u} k G) (g : G) :
     innerConjChainHomotopy₁ A g = Finsupp.lsum k fun x ↦
       (Finsupp.lsingle (g, g⁻¹) ∘ₗ A.ρ g - Finsupp.lsingle (x, g⁻¹)) -
         Finsupp.lsingle (g, x * g⁻¹) ∘ₗ A.ρ g + Finsupp.lsingle (1, 1) ∘ₗ A.ρ g := (rfl)
+
 /-- Value of `innerConjChainHomotopy₁ A g` on a single generator `Finsupp.single x a`. -/
 @[simp, grind =] theorem innerConjChainHomotopy₁_single (A : Rep.{u} k G) (g x : G) (a : A) :
     innerConjChainHomotopy₁ A g (Finsupp.single x a) =
       Finsupp.single (g, g⁻¹) (A.ρ g a) - Finsupp.single (x, g⁻¹) a -
         Finsupp.single (g, x * g⁻¹) (A.ρ g a) + Finsupp.single (1, 1) (A.ρ g a) := by
   simp [innerConjChainHomotopy₁]
+
 /-- On all inhomogeneous `1`-chains `w : G →₀ A`, inner conjugation satisfies
 `C₁(γ_g, j_g)(w) - w = ∂₂(h_g(w)) + (∂₁(w)) · [g⁻¹]`. -/
 theorem chainsMap₁_innerConj_sub (A : Rep.{u} k G) (g : G) (w : G →₀ A) :
@@ -293,12 +318,14 @@ theorem chainsMap₁_innerConj_sub (A : Rep.{u} k G) (g : G) (w : G →₀ A) :
       map_one, one_apply_eq_self, mul_one]
     rw [show g * (x * g⁻¹) = g * x * g⁻¹ by group]; abel
   exact LinearMap.congr_fun hlin w
+
 /-- On `1`-cycles `z`, inner conjugation differs by `(d₂₁ A) (innerConjChainHomotopy₁ A g z.1)`. -/
 theorem coe_mapCycles₁_innerConj_sub (A : Rep.{u} k G) (g : G) (z : cycles₁ A) :
     (mapCycles₁ (MulAut.conj g).toMonoidHom (innerConjResHom A g) z).1 - z.1 =
       (d₂₁ A).hom (innerConjChainHomotopy₁ A g z.1) := by
   rw [coe_mapCycles₁, chainsMap₁_innerConj_sub, show (d₁₀ A).hom z.1 = 0 from z.2,
     Finsupp.single_zero, add_zero]
+
 /-- On `1`-cycles `z : cycles₁ A`, `(mapCycles₁ ... z).1 - z.1` lies in `boundaries₁ A`. -/
 theorem coe_mapCycles₁_innerConj_sub_mem_boundaries₁ (A : Rep.{u} k G) (g : G) (z : cycles₁ A) :
     (mapCycles₁ (MulAut.conj g).toMonoidHom (innerConjResHom A g) z).1 - z.1 ∈ boundaries₁ A := by
@@ -315,17 +342,22 @@ variable {G : Type u} [Group G]
 /-- Conjugation `x ↦ g * x * g⁻¹` on a normal subgroup `N : Subgroup G` as `N →* N`. -/
 def normalConjHom (N : Subgroup G) [N.Normal] (g : G) : N →* N :=
   (MulAut.conjNormal g).toMonoidHom
+
 /-- Defining expression for `normalConjHom`. -/
 theorem normalConjHom_def (N : Subgroup G) [N.Normal] (g : G) :
     normalConjHom N g = (MulAut.conjNormal g).toMonoidHom := (rfl)
+
 /-- `normalConjHom N g` sends `x : N` to the element of `N` with ambient coercion `g * x * g⁻¹`. -/
 @[simp, grind =] theorem coe_normalConjHom_apply (N : Subgroup G) [N.Normal] (g : G) (x : N) :
     (normalConjHom N g x : G) = g * (x : G) * g⁻¹ := by simp [normalConjHom]
+
 @[simp, grind =] theorem normalConjHom_one (N : Subgroup G) [N.Normal] :
     normalConjHom N (1 : G) = MonoidHom.id N := by ext x; simp
+
 @[simp, grind =] theorem normalConjHom_mul (N : Subgroup G) [N.Normal] (g h : G) :
     normalConjHom N (g * h) = (normalConjHom N g).comp (normalConjHom N h) := by
   ext x; simp [mul_assoc]
+
 @[simp] theorem subtype_comp_normalConjHom (N : Subgroup G) [N.Normal] (g : G) :
     N.subtype.comp (normalConjHom N g) = (MulAut.conj g).toMonoidHom.comp N.subtype := by
   ext x; simp
@@ -342,48 +374,59 @@ noncomputable def normalConjResHom (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
   Rep.ofHom ⟨A.ρ g, fun x ↦ by
     ext a; simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, coe_normalConjHom_apply,
       ← Rep.ρ_mul]; congr 2; group⟩
+
 /-- Defining expression for `normalConjResHom`. -/
 theorem normalConjResHom_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g : G) :
     normalConjResHom A N g = Rep.ofHom ⟨A.ρ g, fun x ↦ by
       ext a; simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, coe_normalConjHom_apply,
         ← Rep.ρ_mul]; congr 2; group⟩ := (rfl)
+
 @[simp] theorem normalConjResHom_hom_toLinearMap (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (g : G) : (dsimp% only (normalConjResHom A N g).hom.toLinearMap) = A.ρ g := (rfl)
+
 /-- `normalConjResHom A N g` evaluates at `a : A` to `A.ρ g a`. -/
 @[simp, grind =] theorem normalConjResHom_hom_apply (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (g : G) (a : A) : (dsimp% only ((normalConjResHom A N g).hom a)) = A.ρ g a := (rfl)
+
 /-- Endomorphism of `Hₙ(N, Res_N A)` induced by conjugation by `g : G` on `N` and `A.ρ g` on `A`. -/
 noncomputable def conjActMap (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g : G) (n : ℕ) :
     groupHomology (Rep.res N.subtype A) n ⟶ groupHomology (Rep.res N.subtype A) n :=
   groupHomology.map (normalConjHom N g) (normalConjResHom A N g) n
+
 /-- Defining expression for `conjActMap`. -/
 theorem conjActMap_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g : G) (n : ℕ) :
     conjActMap A N g n = groupHomology.map (normalConjHom N g) (normalConjResHom A N g) n := (rfl)
+
 /-- Conjugation by `1 : G` acts as the identity on `Hₙ(N, Res_N A)`. -/
 @[simp, grind =] theorem conjActMap_one (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     conjActMap A N 1 n = 𝟙 (groupHomology (Rep.res N.subtype A) n) := by
   rw [conjActMap_def, ← groupHomology.map_id (G := N) (A := Rep.res N.subtype A) n]
   refine groupHomology.map_congr (normalConjHom_one N) ?_ n
   rw [normalConjResHom_hom_toLinearMap, map_one, Module.End.one_eq_id]; rfl
+
 /-- Left-action composition law for normal-subgroup conjugation on homology. -/
 @[reassoc] theorem conjActMap_mul (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g h : G) (n : ℕ) :
     conjActMap A N (g * h) n = conjActMap A N h n ≫ conjActMap A N g n := by
   rw [conjActMap_def, conjActMap_def, conjActMap_def, ← groupHomology.map_comp]
   exact groupHomology.map_congr (normalConjHom_mul N g h) (by ext a; simp) n
+
 @[simp, grind =] theorem conjActMap_mul_apply (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (g h : G) (n : ℕ) (x : groupHomology (Rep.res N.subtype A) n) :
     (conjActMap A N (g * h) n).hom x =
       (conjActMap A N g n).hom ((conjActMap A N h n).hom x) := by
   rw [conjActMap_mul, ModuleCat.hom_comp, LinearMap.comp_apply]
+
 /-- Every element `g ∈ N` acts trivially on `Hₙ(N, Res_N A)` under `conjActMap`. -/
 theorem conjActMap_eq_id_of_mem (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     {g : G} (hg : g ∈ N) (n : ℕ) :
     conjActMap A N g n = 𝟙 (groupHomology (Rep.res N.subtype A) n) := by
   rw [conjActMap_def, ← groupHomology.map_id (G := N) (A := Rep.res N.subtype A) n]
   exact map_eq_of_conj (⟨g, hg⟩ : N) (fun y ↦ by ext; simp) (fun _ ↦ rfl) n
+
 @[simp, grind =] theorem conjActMap_coe (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (x : N)
     (n : ℕ) : conjActMap A N (x : G) n = 𝟙 (groupHomology (Rep.res N.subtype A) n) :=
   conjActMap_eq_id_of_mem A N x.2 n
+
 /-- Conjugation by `g : G` on `Hₙ(N, Res_N A)` as a `k`-linear automorphism. -/
 noncomputable def conjActLinearEquiv (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g : G) (n : ℕ) :
     groupHomology (Rep.res N.subtype A) n ≃ₗ[k] groupHomology (Rep.res N.subtype A) n :=
@@ -392,73 +435,91 @@ noncomputable def conjActLinearEquiv (A : Rep.{u} k G) (N : Subgroup G) [N.Norma
       ModuleCat.hom_id])
     (by rw [← ModuleCat.hom_comp, ← conjActMap_mul, inv_mul_cancel, conjActMap_one,
       ModuleCat.hom_id])
+
 /-- Defining expression for `conjActLinearEquiv`. -/
 theorem conjActLinearEquiv_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g : G) (n : ℕ) :
     (conjActLinearEquiv A N g n).toLinearMap = (conjActMap A N g n).hom := (rfl)
+
 @[simp, grind =] theorem conjActLinearEquiv_apply (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (g : G) (n : ℕ) (x : groupHomology (Rep.res N.subtype A) n) :
     conjActLinearEquiv A N g n x = (conjActMap A N g n).hom x := (rfl)
+
 @[simp, grind =] theorem conjActLinearEquiv_symm (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (g : G) (n : ℕ) :
     (conjActLinearEquiv A N g n).symm = conjActLinearEquiv A N g⁻¹ n := LinearEquiv.ext fun _ ↦ rfl
+
 /-- Conjugation by `1 : G` induces the identity `k`-linear equivalence on `Hₙ(N, Res_N A)`. -/
 @[simp, grind =] theorem conjActLinearEquiv_one (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) :
     conjActLinearEquiv A N 1 n = LinearEquiv.refl k (groupHomology (Rep.res N.subtype A) n) := by
   ext x; simp
+
 /-- Group multiplication law for `conjActLinearEquiv`. -/
 theorem conjActLinearEquiv_mul (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (g h : G) (n : ℕ) :
     conjActLinearEquiv A N (g * h) n =
       (conjActLinearEquiv A N h n).trans (conjActLinearEquiv A N g n) := by ext x; simp
+
 /-- Elements of `N` induce the identity `k`-linear automorphism on `Hₙ(N, Res_N A)`. -/
 theorem conjActLinearEquiv_of_mem (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     {g : G} (hg : g ∈ N) (n : ℕ) :
     conjActLinearEquiv A N g n = LinearEquiv.refl k (groupHomology (Rep.res N.subtype A) n) := by
   ext x; simp [conjActMap_eq_id_of_mem A N hg n]
+
 /-- Group homomorphism `G →* (Hₙ(N, Res_N A) ≃ₗ[k] Hₙ(N, Res_N A))` via `conjActLinearEquiv`. -/
 noncomputable def conjActLinearEquivHom (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     G →* (groupHomology (Rep.res N.subtype A) n ≃ₗ[k] groupHomology (Rep.res N.subtype A) n) :=
   { toFun g := conjActLinearEquiv A N g n, map_one' := conjActLinearEquiv_one A N n,
     map_mul' g h := conjActLinearEquiv_mul A N g h n }
+
 @[simp, grind =] theorem conjActLinearEquivHom_apply (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) (g : G) (x : groupHomology (Rep.res N.subtype A) n) :
     conjActLinearEquivHom A N n g x = (conjActMap A N g n).hom x := (rfl)
+
 /-- The `k`-linear representation of `G` on `Hₙ(N, Res_N A)` defined by `conjActMap`. -/
 noncomputable def homologyConjRepresentation (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     Representation k G (groupHomology (Rep.res N.subtype A) n) where
   toFun g := (conjActMap A N g n).hom
   map_one' := by rw [conjActMap_one, ModuleCat.hom_id, Module.End.one_eq_id]
   map_mul' g h := by rw [conjActMap_mul, ModuleCat.hom_comp, Module.End.mul_eq_comp]
+
 @[simp, grind =] theorem homologyConjRepresentation_apply (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (n : ℕ) (g : G) (x : groupHomology (Rep.res N.subtype A) n) :
     homologyConjRepresentation A N n g x = (conjActMap A N g n).hom x := (rfl)
+
 /-- The restriction of `homologyConjRepresentation A N n` to `N` is trivial. -/
 instance instIsTrivialCompHomologyConjRepresentation (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (n : ℕ) :
     Representation.IsTrivial ((homologyConjRepresentation A N n).comp N.subtype) where
   out x := by ext y; simp
+
 /-- Representation of `G ⧸ N` on `Hₙ(N, Res_N A)` descended from `homologyConjRepresentation`. -/
 noncomputable abbrev quotientHomologyRep (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     Rep.{u} k (G ⧸ N) := Rep.of ((homologyConjRepresentation A N n).ofQuotient N)
+
 /-- On `(g : G ⧸ N)`, `quotientHomologyRep A N n` acts as `(conjActMap A N g n).hom`. -/
 @[simp, grind =] theorem quotientHomologyRep_ρ_mk (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) (g : G) :
     (dsimp% only ((quotientHomologyRep A N n).ρ (g : G ⧸ N))) = (conjActMap A N g n).hom :=
   LinearMap.ext (Representation.ofQuotient_coe_apply (homologyConjRepresentation A N n) N g)
+
 /-- The conjugation coinvariant `k`-module `Hₙ(N, A)_{G/N}` of `Hₙ(N, Res_N A)` under `G ⧸ N`. -/
 @[expose] noncomputable def conjCoinvariants (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) : Type u := (quotientHomologyRep A N n).ρ.Coinvariants
+
 /-- Additive group structure on `conjCoinvariants A N n`. -/
 noncomputable instance instAddCommGroupConjCoinvariants (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (n : ℕ) : AddCommGroup (conjCoinvariants A N n) :=
   inferInstanceAs <| AddCommGroup (quotientHomologyRep A N n).ρ.Coinvariants
+
 /-- `k`-module structure on `conjCoinvariants A N n`. -/
 noncomputable instance instModuleConjCoinvariants (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) : Module k (conjCoinvariants A N n) :=
   inferInstanceAs <| Module k (quotientHomologyRep A N n).ρ.Coinvariants
+
 /-- Defining expression for `conjCoinvariants`. -/
 theorem conjCoinvariants_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     conjCoinvariants A N n = (quotientHomologyRep A N n).ρ.Coinvariants := rfl
+
 /-- Equality of the coinvariant kernels on `Hₙ(N, Res_N A)` under `G ⧸ N` and under `G`. -/
 theorem conjCoinvariantsKer_eq (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     Coinvariants.ker (quotientHomologyRep A N n).ρ =
@@ -467,18 +528,22 @@ theorem conjCoinvariantsKer_eq (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n 
   · rintro _ ⟨⟨q, z⟩, rfl⟩; obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
     exact Coinvariants.mem_ker_of_eq g z _ (by simp)
   · rintro _ ⟨⟨g, z⟩, rfl⟩; exact Coinvariants.mem_ker_of_eq (g : G ⧸ N) z _ (by simp)
+
 /-- Quotient projection morphism `Hₙ(N, Res_N A) ⟶ Hₙ(N, A)_{G/N}` in `ModuleCat k`. -/
 noncomputable def conjCoinvariantsMk (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     groupHomology (Rep.res N.subtype A) n ⟶ ModuleCat.of k (conjCoinvariants A N n) :=
   ModuleCat.ofHom (Coinvariants.mk (quotientHomologyRep A N n).ρ)
+
 /-- Defining expression for `conjCoinvariantsMk`. -/
 theorem conjCoinvariantsMk_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     conjCoinvariantsMk A N n =
       ModuleCat.ofHom (Coinvariants.mk (quotientHomologyRep A N n).ρ) := (rfl)
+
 /-- `conjCoinvariantsMk A N n` is an epimorphism in `ModuleCat k`. -/
 instance epi_conjCoinvariantsMk (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     Epi (conjCoinvariantsMk A N n) :=
   (ModuleCat.epi_iff_surjective _).2 (Coinvariants.mk_surjective (quotientHomologyRep A N n).ρ)
+
 @[simp, reassoc] theorem conjActMap_comp_conjCoinvariantsMk (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (g : G) (n : ℕ) :
     conjActMap A N g n ≫ conjCoinvariantsMk A N n = conjCoinvariantsMk A N n := by
@@ -486,18 +551,21 @@ instance epi_conjCoinvariantsMk (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n
   change Coinvariants.mk (quotientHomologyRep A N n).ρ ((conjActMap A N g n).hom z) =
     Coinvariants.mk (quotientHomologyRep A N n).ρ z
   rw [← quotientHomologyRep_ρ_mk, Coinvariants.mk_self_apply]
+
 /-- Equality of `conjCoinvariantsMk` images via `Coinvariants.ker` under `G`. -/
 theorem conjCoinvariantsMk_eq_iff (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ)
     {x y : groupHomology (Rep.res N.subtype A) n} :
     (conjCoinvariantsMk A N n).hom x = (conjCoinvariantsMk A N n).hom y ↔
       x - y ∈ Coinvariants.ker (homologyConjRepresentation A N n) :=
   (Coinvariants.mk_eq_iff (quotientHomologyRep A N n).ρ).trans (by rw [conjCoinvariantsKer_eq A N])
+
 /-- Vanishing of `conjCoinvariantsMk` via `Coinvariants.ker (homologyConjRepresentation A N n)`. -/
 @[simp, grind =] theorem conjCoinvariantsMk_eq_zero_iff (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (n : ℕ) {x : groupHomology (Rep.res N.subtype A) n} :
     (conjCoinvariantsMk A N n).hom x = 0 ↔
       x ∈ Coinvariants.ker (homologyConjRepresentation A N n) :=
   (Coinvariants.mk_eq_zero (quotientHomologyRep A N n).ρ).trans (by rw [conjCoinvariantsKer_eq A N])
+
 /-- Corestriction `Hₙ(N, Res_N A) ⟶ Hₙ(G, A)` is invariant under `conjActMap`. -/
 @[reassoc (attr := simp)] theorem conjActMap_comp_map_subtype (A : Rep.{u} k G) (N : Subgroup G)
     [N.Normal] (g : G) (n : ℕ) :
@@ -505,6 +573,7 @@ theorem conjCoinvariantsMk_eq_iff (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] 
       groupHomology.map N.subtype (𝟙 (Rep.res N.subtype A)) n := by
   rw [conjActMap_def, ← groupHomology.map_comp]
   exact map_eq_of_conj g (fun y ↦ by simp) (fun _ ↦ rfl) n
+
 /-- Coinvariant corestriction `Hₙ(N, A)_{G/N} ⟶ Hₙ(G, A)` descended from corestriction. -/
 noncomputable def coresFromConjCoinvariants (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     ModuleCat.of k (conjCoinvariants A N n) ⟶ groupHomology A n :=
@@ -512,22 +581,26 @@ noncomputable def coresFromConjCoinvariants (A : Rep.{u} k G) (N : Subgroup G) [
     (groupHomology.map N.subtype (𝟙 (Rep.res N.subtype A)) n).hom fun q ↦ by
       obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
       ext z; exact congr(($(conjActMap_comp_map_subtype A N g n)).hom z)
+
 /-- Defining expression for `coresFromConjCoinvariants`. -/
 theorem coresFromConjCoinvariants_def (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     (coresFromConjCoinvariants A N n).hom = Coinvariants.lift (quotientHomologyRep A N n).ρ
       (groupHomology.map N.subtype (𝟙 (Rep.res N.subtype A)) n).hom (fun q ↦ by
         obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
         ext z; exact congr(($(conjActMap_comp_map_subtype A N g n)).hom z)) := (rfl)
+
 /-- Composing `conjCoinvariantsMk A N n` with `coresFromConjCoinvariants A N n` is corestriction. -/
 @[reassoc (attr := simp)] theorem conjCoinvariantsMk_comp_coresFromConjCoinvariants
     (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ) :
     conjCoinvariantsMk A N n ≫ coresFromConjCoinvariants A N n =
       groupHomology.map N.subtype (𝟙 (Rep.res N.subtype A)) n :=
   ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem coresFromConjCoinvariants_mk (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     (n : ℕ) (z : groupHomology (Rep.res N.subtype A) n) :
     (coresFromConjCoinvariants A N n).hom ((conjCoinvariantsMk A N n).hom z) =
       (groupHomology.map N.subtype (𝟙 (Rep.res N.subtype A)) n).hom z := (rfl)
+
 /-- Uniqueness of the descended coinvariant corestriction `coresFromConjCoinvariants A N n`. -/
 theorem coresFromConjCoinvariants_unique (A : Rep.{u} k G) (N : Subgroup G) [N.Normal] (n : ℕ)
     {f : ModuleCat.of k (conjCoinvariants A N n) ⟶ groupHomology A n}
@@ -546,6 +619,7 @@ theorem coresFromConjCoinvariants_unique (A : Rep.{u} k G) (N : Subgroup G) [N.N
       normalConjResHom A N g ≫
         (Rep.resFunctor (normalConjHom N g)).map ((Rep.resFunctor N.subtype).map ψ) := by
   ext a; exact (Rep.hom_comm_apply ψ g a).symm
+
 /-- Naturality of `conjActMap` with respect to a `G`-equivariant morphism `ψ : A ⟶ B`. -/
 @[reassoc] theorem conjActMap_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] (g : G) (n : ℕ) :
@@ -556,6 +630,7 @@ theorem coresFromConjCoinvariants_unique (A : Rep.{u} k G) (N : Subgroup G) [N.N
   rw [conjActMap_def, conjActMap_def, ← groupHomology.map_comp, ← groupHomology.map_comp]
   refine groupHomology.map_congr (by ext x; rfl) ?_ n
   simpa using congrArg (fun f ↦ f.hom.toLinearMap) (normalConjResHom_naturality ψ N g)
+
 /-- `(G ⧸ N)`-equivariant map `quotientHomologyRep A N n ⟶ quotientHomologyRep B N n` from `ψ`. -/
 noncomputable def quotientHomologyRepMap {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] (n : ℕ) : quotientHomologyRep A N n ⟶ quotientHomologyRep B N n :=
@@ -564,23 +639,28 @@ noncomputable def quotientHomologyRepMap {A B : Rep.{u} k G} (ψ : A ⟶ B) (N :
       isIntertwining' q := by
         obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
         ext x; simpa using congr(($(conjActMap_naturality ψ N g n)).hom x).symm }
+
 /-- Underlying linear map of `groupHomology.quotientHomologyRepMap`. -/
 theorem quotientHomologyRepMap_def {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G) [N.Normal]
     (n : ℕ) : (quotientHomologyRepMap ψ N n).hom.toLinearMap =
       (groupHomology.map (MonoidHom.id N) ((Rep.resFunctor N.subtype).map ψ) n).hom := (rfl)
+
 @[simp, grind =] theorem quotientHomologyRepMap_hom_apply {A B : Rep.{u} k G} (ψ : A ⟶ B)
     (N : Subgroup G) [N.Normal] (n : ℕ) (x : groupHomology (Rep.res N.subtype A) n) :
     (quotientHomologyRepMap ψ N n).hom x =
       (groupHomology.map (MonoidHom.id N) ((Rep.resFunctor N.subtype).map ψ) n).hom x := (rfl)
+
 /-- Induced `k`-linear morphism `Hₙ(N, A)_{G/N} ⟶ Hₙ(N, B)_{G/N}` from `ψ : A ⟶ B`. -/
 noncomputable def conjCoinvariantsMap {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] (n : ℕ) :
     ModuleCat.of k (conjCoinvariants A N n) ⟶ ModuleCat.of k (conjCoinvariants B N n) :=
   (Rep.coinvariantsFunctor k (G ⧸ N)).map (quotientHomologyRepMap ψ N n)
+
 /-- Defining expression for `conjCoinvariantsMap`. -/
 theorem conjCoinvariantsMap_def {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G) [N.Normal]
     (n : ℕ) : conjCoinvariantsMap ψ N n =
       (Rep.coinvariantsFunctor k (G ⧸ N)).map (quotientHomologyRepMap ψ N n) := (rfl)
+
 /-- Naturality of `conjCoinvariantsMk` with respect to `ψ : A ⟶ B`. -/
 @[reassoc] theorem conjCoinvariantsMk_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] (n : ℕ) :
@@ -588,11 +668,13 @@ theorem conjCoinvariantsMap_def {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup
         conjCoinvariantsMk B N n =
       conjCoinvariantsMk A N n ≫ conjCoinvariantsMap ψ N n :=
   ModuleCat.hom_ext <| LinearMap.ext fun _ ↦ rfl
+
 @[simp, grind =] theorem conjCoinvariantsMap_mk {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup G)
     [N.Normal] (n : ℕ) (x : groupHomology (Rep.res N.subtype A) n) :
     (conjCoinvariantsMap ψ N n).hom ((conjCoinvariantsMk A N n).hom x) =
       (conjCoinvariantsMk B N n).hom
         ((groupHomology.map (MonoidHom.id N) ((Rep.resFunctor N.subtype).map ψ) n).hom x) := (rfl)
+
 /-- Naturality of `coresFromConjCoinvariants` with respect to `ψ : A ⟶ B`. -/
 @[reassoc] theorem coresFromConjCoinvariants_naturality {A B : Rep.{u} k G} (ψ : A ⟶ B)
     (N : Subgroup G) [N.Normal] (n : ℕ) :
@@ -604,6 +686,7 @@ theorem conjCoinvariantsMap_def {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup
     conjCoinvariantsMk_comp_coresFromConjCoinvariants, ← groupHomology.map_comp,
     ← groupHomology.map_comp]
   exact groupHomology.map_congr rfl (by ext a; rfl) n
+
 /-- For `N`-trivial `A`, `conjActMap` maps `mkH1OfIsTrivial ... x a` to `[g x g⁻¹] ⊗ A.ρ g a`. -/
 @[simp] theorem conjActMap_mkH1OfIsTrivial (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     [(Rep.res N.subtype A).IsTrivial] (g : G) (x : Additive (Group.Abelianization N)) (a : A) :
@@ -612,6 +695,7 @@ theorem conjCoinvariantsMap_def {A B : Rep.{u} k G} (ψ : A ⟶ B) (N : Subgroup
         ((Group.Abelianization.map (normalConjHom N g)).toAdditive x) (A.ρ g a) := by
   rw [conjActMap_def]
   exact TauCeti.groupHomology.map_mkH1OfIsTrivial (normalConjHom N g) (normalConjResHom A N g) x a
+
 /-- For `N`-trivial `A`, `H1AddEquivOfIsTrivial` carries `conjActMap` to `c_g^{ab} ⊗ A.ρ g`. -/
 theorem H1AddEquivOfIsTrivial_conjActMap (A : Rep.{u} k G) (N : Subgroup G) [N.Normal]
     [(Rep.res N.subtype A).IsTrivial] (g : G) (y : groupHomology (Rep.res N.subtype A) 1) :
@@ -666,10 +750,12 @@ def normalMulEquiv : normalSubgroup ≃* Multiplicative (ZMod 3) where
     apply Multiplicative.toAdd.injective
     simp only [toAdd_ofAdd, toAdd_mul, Subgroup.coe_mul, SemidirectProduct.mul_left, hx, map_one,
       MulAut.one_apply, mul_add]
+
 /-- `normalMulEquiv` maps `rotGen` to `Multiplicative.ofAdd 1`. -/
 @[simp] theorem normalMulEquiv_rotGen : normalMulEquiv rotGen = Multiplicative.ofAdd 1 := by
   change Multiplicative.ofAdd (rotGen.1.left.toAdd * rotGen.1.left.toAdd) = _
   rw [rotGen_left_toAdd_mul_self]
+
 /-- Canonical additive isomorphism `Additive (Abelianization normalSubgroup) ≃+ ZMod 3`. -/
 def normalAbelianizationAddEquiv : Additive (Group.Abelianization normalSubgroup) ≃+ ZMod 3 where
   toFun x := (Group.Abelianization.lift normalMulEquiv.toMonoidHom x.toMul).toAdd
@@ -683,6 +769,7 @@ def normalAbelianizationAddEquiv : Additive (Group.Abelianization normalSubgroup
   map_add' x y := by
     change (Group.Abelianization.lift normalMulEquiv.toMonoidHom (x.toMul * y.toMul)).toAdd = _
     rw [map_mul]; rfl
+
 private def zmodThreeTensorLinearEquiv : (ZMod 3 ⊗[ℤ] ZMod 3) ≃ₗ[ℤ] ZMod 3 :=
   LinearEquiv.ofLinearMap (TensorProduct.lift (LinearMap.mul ℤ (ZMod 3)))
     (TensorProduct.mk ℤ (ZMod 3) (ZMod 3) 1) (LinearMap.ext fun z ↦ one_mul z)
@@ -693,6 +780,7 @@ private def zmodThreeTensorLinearEquiv : (ZMod 3 ⊗[ℤ] ZMod 3) ≃ₗ[ℤ] ZM
       have hab : a * b = (a.val : ℤ) • b := by
         rw [zsmul_eq_mul, Int.cast_natCast, ZMod.natCast_zmod_val]
       rw [hab, TensorProduct.tmul_smul, TensorProduct.smul_tmul', ← ha])
+
 /-- Explicit `ℤ`-linear isomorphism `H₁(C₃, Res_{C₃} (ZMod 3)) ≃ₗ[ℤ] ZMod 3`. -/
 noncomputable def dihedralThreeH1LinearEquiv :
     groupHomology (Rep.res normalSubgroup.subtype trivialRep) 1 ≃ₗ[ℤ] ZMod 3 :=
@@ -700,6 +788,7 @@ noncomputable def dihedralThreeH1LinearEquiv :
     (H1AddEquivOfIsTrivial (Rep.res normalSubgroup.subtype trivialRep))).trans
     (TensorProduct.congr (AddEquiv.toIntLinearEquiv normalAbelianizationAddEquiv)
       (LinearEquiv.refl ℤ (ZMod 3)))).trans zmodThreeTensorLinearEquiv
+
 @[simp] theorem dihedralThreeH1LinearEquiv_mkH1 (n : normalSubgroup) (z : ZMod 3) :
     dihedralThreeH1LinearEquiv
       (mkH1OfIsTrivial (Rep.res normalSubgroup.subtype trivialRep)
@@ -710,11 +799,14 @@ noncomputable def dihedralThreeH1LinearEquiv :
         (H1AddEquivOfIsTrivial (Rep.res normalSubgroup.subtype trivialRep)
           (H1π _ ((cycles₁IsoOfIsTrivial _).inv (Finsupp.single n z))))) = _
   rw [H1AddEquivOfIsTrivial_single]; rfl
+
 /-- Canonical generator `z₀ ∈ H₁(C₃, Res_{C₃} (ZMod 3))` mapped to `1 : ZMod 3`. -/
 noncomputable def h1Gen : groupHomology (Rep.res normalSubgroup.subtype trivialRep) 1 :=
   dihedralThreeH1LinearEquiv.symm 1
+
 @[simp] theorem dihedralThreeH1LinearEquiv_h1Gen : dihedralThreeH1LinearEquiv h1Gen = 1 :=
   dihedralThreeH1LinearEquiv.apply_symm_apply 1
+
 /-- Explicit cycle formula `h1Gen = mkH1OfIsTrivial ... [rotGen] 1`. -/
 theorem h1Gen_eq_mkH1 : h1Gen =
     mkH1OfIsTrivial (Rep.res normalSubgroup.subtype trivialRep)
@@ -722,13 +814,16 @@ theorem h1Gen_eq_mkH1 : h1Gen =
   apply dihedralThreeH1LinearEquiv.injective
   rw [dihedralThreeH1LinearEquiv_h1Gen, dihedralThreeH1LinearEquiv_mkH1, normalMulEquiv_rotGen,
     toAdd_ofAdd, mul_one]
+
 /-- The generator `h1Gen` of `H₁(C₃, Res_{C₃} (ZMod 3))` is nonzero. -/
 theorem h1Gen_ne_zero : h1Gen ≠ 0 := fun h ↦ by
   have h1 := congrArg dihedralThreeH1LinearEquiv h; simp at h1
+
 /-- `H₁(C₃, Res_{C₃} (ZMod 3))` is a nontrivial module. -/
 instance instNontrivialH1 :
     Nontrivial (groupHomology (Rep.res normalSubgroup.subtype trivialRep) 1) :=
   ⟨h1Gen, 0, h1Gen_ne_zero⟩
+
 /-- Conjugation by the reflection `reflElem` acts as negation on `H₁(C₃, Res_{C₃} (ZMod 3))`. -/
 @[simp] theorem conjActMap_reflElem_apply
     (z : groupHomology (Rep.res normalSubgroup.subtype trivialRep) 1) :
@@ -750,20 +845,24 @@ instance instNontrivialH1 :
       groupCohomology.DihedralThree.reflElem_conj_rotElem
     simpa [mul_assoc] using h.symm
   rw [hconj, Rep.trivial_ρ_apply, map_inv, toAdd_inv, neg_mul]
+
 /-- Conjugation by `reflElem` sends `h1Gen` to `-h1Gen`. -/
 theorem conjActMap_reflElem_h1Gen :
     (conjActMap trivialRep normalSubgroup reflElem 1).hom h1Gen = -h1Gen :=
   conjActMap_reflElem_apply h1Gen
+
 /-- Conjugation by `reflElem` moves `h1Gen` (`α_{s, 1}(z₀) ≠ z₀`). -/
 theorem conjActMap_reflElem_h1Gen_ne :
     (conjActMap trivialRep normalSubgroup reflElem 1).hom h1Gen ≠ h1Gen := by
   rw [conjActMap_reflElem_h1Gen]; intro h
   have h1 := congrArg dihedralThreeH1LinearEquiv h
   rw [map_neg, dihedralThreeH1LinearEquiv_h1Gen] at h1; revert h1; decide
+
 /-- Conjugation by the non-identity normal generator `rotElem ∈ normalSubgroup` fixes `h1Gen`. -/
 theorem conjActMap_rotElem_h1Gen :
     (conjActMap trivialRep normalSubgroup rotElem 1).hom h1Gen = h1Gen := by
   rw [conjActMap_eq_id_of_mem _ _ rotElem_mem_normalSubgroup 1, ModuleCat.id_apply]
+
 /-- On `C₃ ⋊ C₂` with trivial `ZMod 3` coefficients, `Coinvariants.ker = ⊤`. -/
 @[simp] theorem conjCoinvariantsKer_eq_top :
     Coinvariants.ker (homologyConjRepresentation trivialRep normalSubgroup 1) = ⊤ := by
@@ -777,6 +876,7 @@ theorem conjActMap_rotElem_h1Gen :
   have hz : z = (3 : ℕ) • z + (-z - z) := by
     change z = ((2 + 1 : ℕ) • z) + (-z - z); rw [succ_nsmul, two_nsmul]; abel
   rw [hz, h3, zero_add]; exact hmem
+
 /-- `conjCoinvariants trivialRep normalSubgroup 1` is a subsingleton (`H₁(C₃, ZMod 3)_{C₂} = 0`). -/
 instance instSubsingletonConjCoinvariants :
     Subsingleton (conjCoinvariants trivialRep normalSubgroup 1) :=
@@ -796,6 +896,7 @@ theorem exists_conjActMap_ne_self :
     groupCohomology.DihedralThree.normalSubgroup, inferInstance,
     groupCohomology.DihedralThree.trivialRep, groupCohomology.DihedralThree.reflElem,
     DihedralThree.h1Gen, DihedralThree.conjActMap_reflElem_h1Gen_ne⟩
+
 /-- Witness: `H₁(N, Res_N A)` nontrivial while `conjCoinvariants A N 1` is a subsingleton. -/
 theorem exists_nontrivial_H1_and_subsingleton_conjCoinvariants :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G) (N : Subgroup G) (_ : N.Normal) (A : Rep ℤ G),
@@ -804,6 +905,7 @@ theorem exists_nontrivial_H1_and_subsingleton_conjCoinvariants :
   ⟨groupCohomology.DihedralThree, inferInstance, inferInstance,
     groupCohomology.DihedralThree.normalSubgroup, inferInstance,
     groupCohomology.DihedralThree.trivialRep, inferInstance, inferInstance⟩
+
 /-- Non-vacuity witness for inner-automorphism triviality on `C₃ ⋊ C₂`. -/
 theorem exists_nontrivial_innerConj_eq_id :
     ∃ (G : Type) (_ : Group G) (_ : Nontrivial G) (N : Subgroup G) (_ : N.Normal)

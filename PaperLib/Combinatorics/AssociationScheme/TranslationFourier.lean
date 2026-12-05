@@ -1288,9 +1288,12 @@ private lemma neg_one_pow_eq_ite (m : ℕ) : (-1 : ℂ) ^ m = if m % 2 = 0 then 
   rcases Nat.mod_two_eq_zero_or_one m with h | h <;> simp [h]
 
 private lemma zmod2_eq : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+
 private lemma fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
+
 private lemma fin3_ne : (1 : Fin 3) ≠ 0 ∧ (2 : Fin 3) ≠ 0 ∧ (2 : Fin 3) ≠ 1 ∧
     (0 : Fin 3) ≠ 1 ∧ (0 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ 2 := by decide
+
 private lemma zmod2SqClass_vals : zmod2SqClass (0, 0) = 0 ∧ zmod2SqClass (1, 0) = 1 ∧
     zmod2SqClass (0, 1) = 1 ∧ zmod2SqClass (1, 1) = 2 := by decide
 

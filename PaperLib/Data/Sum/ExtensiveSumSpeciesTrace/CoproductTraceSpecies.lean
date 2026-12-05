@@ -64,19 +64,24 @@ universe u v w
 @[local simp]
 private theorem mem_bind_pfun_iff {α β : Type*} {p : Part α} {f : α →. β} {b : β} :
     b ∈ p.bind f ↔ ∃ a ∈ p, b ∈ f a := Part.mem_bind_iff
+
 @[local simp]
 private theorem bind_some_pfun {α β : Type*} (a : α) (f : α →. β) :
     (Part.some a).bind f = f a := Part.bind_some a f
+
 @[local simp]
 private theorem bind_map_pfun {α β γ : Type*} (g : α → β) (p : Part α) (f : β →. γ) :
     (p.map g).bind f = p.bind fun y ↦ f (g y) := Part.bind_map g p f
+
 private theorem bind_assoc_pfun {α β γ : Type*} (p : Part α) (f : α →. β) (g : β → Part γ) :
     (p.bind f).bind g = p.bind fun x ↦ (f x).bind g := Part.bind_assoc p f g
+
 private theorem bind_assoc_pfun₂ {α β γ : Type*} (p : Part α) (f : α → Part β) (g : β →. γ) :
     (p.bind f).bind g = p.bind fun x ↦ (f x).bind g := Part.bind_assoc p f g
 
 private lemma mem_comp_pfun {α β γ : Type*} {g : β →. γ} {f : α →. β} {a : α} {c : γ} :
     c ∈ g.comp f a ↔ ∃ b ∈ f a, c ∈ g b := by rw [PFun.comp_apply, mem_bind_pfun_iff]
+
 private lemma mem_elim_inl {α β : Type*} {f : α → Part β} {b b' : β}
     (h : b ∈ Sum.elim Part.some f (.inl b')) : b = b' := Part.mem_some_iff.mp h
 
@@ -84,59 +89,77 @@ section SumPFunCombinators
 /-- Coproduct functoriality on partial functions `A ⊕ C →. B ⊕ D`. -/
 def sumMapPFun {A B C D : Type*} (f : A →. B) (g : C →. D) : A ⊕ C →. B ⊕ D :=
   Sum.elim (fun a ↦ (f a).map Sum.inl) (fun c ↦ (g c).map Sum.inr)
+
 /-- Definitional unfolding of `sumMapPFun`. -/
 theorem sumMapPFun_def {A B C D : Type*} (f : A →. B) (g : C →. D) : sumMapPFun f g =
     Sum.elim (fun a ↦ (f a).map Sum.inl) (fun c ↦ (g c).map Sum.inr) := by rfl
+
 /-- Evaluation of `sumMapPFun` on `Sum.inl`. -/
 @[simp, grind =] theorem sumMapPFun_inl {A B C D : Type*} (f : A →. B) (g : C →. D) (a : A) :
     sumMapPFun f g (.inl a) = (f a).map .inl := by rfl
+
 /-- Evaluation of `sumMapPFun` on `Sum.inr`. -/
 @[simp, grind =] theorem sumMapPFun_inr {A B C D : Type*} (f : A →. B) (g : C →. D) (c : C) :
     sumMapPFun f g (.inr c) = (g c).map .inr := by rfl
+
 /-- `sumMapPFun` agrees with `Sum.map` on coerced total functions. -/
 theorem sumMapPFun_coe {A B C D : Type*} (f : A → B) (g : C → D) : sumMapPFun (f : A →. B)
     (g : C →. D) = ((Sum.map f g : A ⊕ C → B ⊕ D) : A ⊕ C →. B ⊕ D) := by
   ext (_ | _) (_ | _) <;> simp
+
 /-- Coproduct symmetry braiding as a partial function `A ⊕ B →. B ⊕ A`. -/
 def sumSwapPFun {A B : Type*} : A ⊕ B →. B ⊕ A :=
   ((Equiv.sumComm A B : A ⊕ B → B ⊕ A) : A ⊕ B →. B ⊕ A)
+
 /-- Definitional unfolding of `sumSwapPFun`. -/
 theorem sumSwapPFun_def {A B : Type*} : (sumSwapPFun : A ⊕ B →. B ⊕ A) =
     ((Equiv.sumComm A B : A ⊕ B → B ⊕ A) : A ⊕ B →. B ⊕ A) := by rfl
+
 /-- Evaluation of `sumSwapPFun` on `Sum.inl`. -/
 @[simp, grind =] theorem sumSwapPFun_inl {A B : Type*} (a : A) :
     (sumSwapPFun : A ⊕ B →. B ⊕ A) (.inl a) = Part.some (.inr a) := by rfl
+
 /-- Evaluation of `sumSwapPFun` on `Sum.inr`. -/
 @[simp, grind =] theorem sumSwapPFun_inr {A B : Type*} (b : B) :
     (sumSwapPFun : A ⊕ B →. B ⊕ A) (.inr b) = Part.some (.inl b) := by rfl
+
 /-- Left-to-right coproduct associator `(A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)`. -/
 def sumAssocPFun {A B C : Type*} : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C) :=
   ((Equiv.sumAssoc A B C : (A ⊕ B) ⊕ C → A ⊕ (B ⊕ C)) : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C))
+
 /-- Definitional unfolding of `sumAssocPFun`. -/
 theorem sumAssocPFun_def {A B C : Type*} : (sumAssocPFun : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)) =
     ((Equiv.sumAssoc A B C : (A ⊕ B) ⊕ C → A ⊕ (B ⊕ C)) : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)) := by rfl
+
 /-- Evaluation of `sumAssocPFun` on `Sum.inl (Sum.inl a)`. -/
 @[simp, grind =] theorem sumAssocPFun_inl_inl {A B C : Type*} (a : A) :
     (sumAssocPFun : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)) (.inl (.inl a)) = Part.some (.inl a) := by rfl
+
 /-- Evaluation of `sumAssocPFun` on `Sum.inl (Sum.inr b)`. -/
 @[simp, grind =] theorem sumAssocPFun_inl_inr {A B C : Type*} (b : B) : (sumAssocPFun :
     (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)) (.inl (.inr b)) = Part.some (.inr (.inl b)) := by rfl
+
 /-- Evaluation of `sumAssocPFun` on `Sum.inr c`. -/
 @[simp, grind =] theorem sumAssocPFun_inr {A B C : Type*} (c : C) :
     (sumAssocPFun : (A ⊕ B) ⊕ C →. A ⊕ (B ⊕ C)) (.inr c) = Part.some (.inr (.inr c)) := by rfl
+
 /-- Right-to-left coproduct associator `A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C`. -/
 def sumAssocSymmPFun {A B C : Type*} : A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C :=
   (((Equiv.sumAssoc A B C).symm : A ⊕ (B ⊕ C) → (A ⊕ B) ⊕ C) : A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C)
+
 /-- Definitional unfolding of `sumAssocSymmPFun`. -/
 theorem sumAssocSymmPFun_def {A B C : Type*} : (sumAssocSymmPFun : A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C) =
     (((Equiv.sumAssoc A B C).symm : A ⊕ (B ⊕ C) → (A ⊕ B) ⊕ C) :
       A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C) := by rfl
+
 /-- Evaluation of `sumAssocSymmPFun` on `Sum.inl a`. -/
 @[simp, grind =] theorem sumAssocSymmPFun_inl {A B C : Type*} (a : A) : (sumAssocSymmPFun :
     A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C) (.inl a) = Part.some (.inl (.inl a)) := by rfl
+
 /-- Evaluation of `sumAssocSymmPFun` on `Sum.inr (Sum.inl b)`. -/
 @[simp, grind =] theorem sumAssocSymmPFun_inr_inl {A B C : Type*} (b : B) : (sumAssocSymmPFun :
     A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C) (.inr (.inl b)) = Part.some (.inl (.inr b)) := by rfl
+
 /-- Evaluation of `sumAssocSymmPFun` on `Sum.inr (Sum.inr c)`. -/
 @[simp, grind =] theorem sumAssocSymmPFun_inr_inr {A B C : Type*} (c : C) :
     (sumAssocSymmPFun : A ⊕ (B ⊕ C) →. (A ⊕ B) ⊕ C) (.inr (.inr c)) = Part.some (.inr c) := by rfl
@@ -146,13 +169,16 @@ section CoproductTraceDef
 /-- Coproduct feedback trace on partial functions `A ⊕ U →. B ⊕ U` via `PFun.fix`. -/
 noncomputable def coproductTrace {A B U : Type*} (f : A ⊕ U →. B ⊕ U) : A →. B :=
   fun a ↦ (f (.inl a)).bind (Sum.elim Part.some (PFun.fix fun u ↦ f (.inr u)))
+
 /-- Definitional unfolding of `coproductTrace`. -/
 theorem coproductTrace_def {A B U : Type*} (f : A ⊕ U →. B ⊕ U) : coproductTrace f =
     fun a ↦ (f (.inl a)).bind (Sum.elim Part.some (PFun.fix fun u ↦ f (.inr u))) := by rfl
+
 /-- Pointwise evaluation of `coproductTrace`. -/
 @[simp, grind =] theorem coproductTrace_apply {A B U : Type*} (f : A ⊕ U →. B ⊕ U) (a : A) :
     coproductTrace f a =
       (f (.inl a)).bind (Sum.elim Part.some (PFun.fix fun u ↦ f (.inr u))) := by rfl
+
 /-- Membership characterization for `coproductTrace`. -/
 theorem mem_coproductTrace_iff {A B U : Type*} (f : A ⊕ U →. B ⊕ U) (a : A) (b : B) :
     b ∈ coproductTrace f a ↔ Sum.inl b ∈ f (.inl a) ∨
@@ -162,12 +188,15 @@ theorem mem_coproductTrace_iff {A B U : Type*} (f : A ⊕ U →. B ⊕ U) (a : A
     exacts [Or.inl (mem_elim_inl hb ▸ hy), Or.inr ⟨u, hy, hb⟩]
   · rintro (h | ⟨u, hu, hb⟩)
     exacts [⟨.inl b, h, Part.mem_some b⟩, ⟨.inr u, hu, hb⟩]
+
 /-- Total-function coproduct feedback trace `A ⊕ U → B ⊕ U` producing `A →. B`. -/
 noncomputable def coproductTotalTrace {A B U : Type*} (f : A ⊕ U → B ⊕ U) : A →. B :=
   coproductTrace (f : A ⊕ U →. B ⊕ U)
+
 /-- Definitional unfolding of `coproductTotalTrace`. -/
 theorem coproductTotalTrace_def {A B U : Type*} (f : A ⊕ U → B ⊕ U) :
     coproductTotalTrace f = coproductTrace (f : A ⊕ U →. B ⊕ U) := by rfl
+
 /-- Pointwise evaluation of `coproductTotalTrace`. -/
 @[simp, grind =] theorem coproductTotalTrace_apply {A B U : Type*} (f : A ⊕ U → B ⊕ U) (a : A) :
     coproductTotalTrace f a = coproductTrace (f : A ⊕ U →. B ⊕ U) a := by rfl
@@ -190,6 +219,7 @@ private theorem fix_postcomp_left {B B' U : Type*} (k : U →. B ⊕ U) (h : B �
       (fun _ hu₀ ↦ PFun.fix_stop (mem_comp_pfun.mpr ⟨.inl b, hu₀, by simp [hb']⟩))
       fun _ u₁ _ hu₀ ih ↦ PFun.mem_fix_iff.mpr
         (Or.inr ⟨u₁, mem_comp_pfun.mpr ⟨.inr u₁, hu₀, by simp⟩, ih⟩)
+
 /-- Left tightening (left naturality) of `coproductTrace` on partial functions. -/
 theorem coproductTrace_tightening_left {A A' B U : Type*} (f : A ⊕ U →. B ⊕ U) (g : A' →. A) :
     coproductTrace (f.comp (sumMapPFun g (PFun.id U))) = (coproductTrace f).comp g := by
@@ -197,6 +227,7 @@ theorem coproductTrace_tightening_left {A A' B U : Type*} (f : A ⊕ U →. B �
       fun u ↦ f (.inr u) := funext fun u ↦ by simp [PFun.comp_apply]
   ext a' b; rw [coproductTrace_apply, hstep, PFun.comp_apply, sumMapPFun_inl, bind_map_pfun]
   simp [PFun.comp_apply, coproductTrace_apply, Part.bind_assoc]
+
 /-- Right tightening (right naturality) of `coproductTrace` on partial functions. -/
 theorem coproductTrace_tightening_right {A B B' U : Type*} (f : A ⊕ U →. B ⊕ U) (h : B →. B') :
     coproductTrace ((sumMapPFun h (PFun.id U)).comp f) = h.comp (coproductTrace f) := by
@@ -207,6 +238,7 @@ theorem coproductTrace_tightening_right {A B B' U : Type*} (f : A ⊕ U →. B �
   · rw [sumMapPFun_inl, Part.bind_map]
     change (h b).bind Part.some = (Part.some b).bind h; rw [Part.bind_some_right, bind_some_pfun]
   · rw [sumMapPFun_inr, PFun.id_apply, Part.map_some, Part.bind_some]; rfl
+
 private theorem sliding_fwd {B U V : Type*} (step : U →. B ⊕ V) (k : V →. U) (u : U) (b : B)
     (hb : b ∈ PFun.fix (fun x ↦ (sumMapPFun (PFun.id B) k).comp step x) u) :
     ∃ y ∈ step u, b ∈ Sum.elim Part.some (PFun.fix fun v ↦ (k v).bind step) y := by
@@ -219,6 +251,7 @@ private theorem sliding_fwd {B U V : Type*} (step : U →. B ⊕ V) (k : V →. 
     refine ⟨.inr v₀, hs, ?_⟩; rcases ih with ⟨_ | v₁, hs₁, hb'⟩
     · cases mem_elim_inl hb'; exact PFun.fix_stop (mem_bind_pfun_iff.mpr ⟨u₁, hu₁, hs₁⟩)
     · exact PFun.mem_fix_iff.mpr (Or.inr ⟨v₁, mem_bind_pfun_iff.mpr ⟨u₁, hu₁, hs₁⟩, hb'⟩)
+
 private theorem sliding_bwd {B U V : Type*} (step : U →. B ⊕ V) (k : V →. U) (v : V) (b : B)
     (hb : b ∈ PFun.fix (fun x ↦ (k x).bind step) v) :
     ∃ u ∈ k v, b ∈ PFun.fix (fun x ↦ (sumMapPFun (PFun.id B) k).comp step x) u := by
@@ -227,6 +260,7 @@ private theorem sliding_bwd {B U V : Type*} (step : U →. B ⊕ V) (k : V →. 
     fun _ v₁ _ hv₀ ⟨u₁, hkv₁, hfix⟩ ↦ let ⟨u₀, hkv₀, hs⟩ := mem_bind_pfun_iff.mp hv₀
       ⟨u₀, hkv₀, PFun.mem_fix_iff.mpr (Or.inr
         ⟨u₁, mem_comp_pfun.mpr ⟨.inr v₁, hs, by simp [hkv₁]⟩, hfix⟩)⟩
+
 /-- Sliding (dinaturality) of `coproductTrace` on partial functions. -/
 theorem coproductTrace_sliding {A B U V : Type*} (f : A ⊕ U →. B ⊕ V) (k : V →. U) :
     coproductTrace ((sumMapPFun (PFun.id B) k).comp f) =
@@ -251,6 +285,7 @@ theorem coproductTrace_sliding {A B U V : Type*} (f : A ⊕ U →. B ⊕ V) (k :
     · exact Or.inl (mem_comp_pfun.mpr ⟨.inl b, h, by simp⟩)
     · rcases sliding_bwd (fun x ↦ f (.inr x)) k v b hfix with ⟨u, huk, hfix_u⟩
       exact Or.inr ⟨u, mem_comp_pfun.mpr ⟨.inr v, hv, by simp [huk]⟩, hfix_u⟩
+
 /-- Vanishing at an empty feedback type (`[IsEmpty w]`) for `coproductTrace`. -/
 theorem coproductTrace_vanishing_pempty {A B : Type*} {w : Type _} [IsEmpty w]
     (f : A ⊕ w →. B ⊕ w) : coproductTrace f = ((Equiv.sumEmpty B w : B ⊕ w → B) :
@@ -260,11 +295,14 @@ theorem coproductTrace_vanishing_pempty {A B : Type*} {w : Type _} [IsEmpty w]
     Part.mem_some_iff]; constructor
   · rintro (h | ⟨u, _, _⟩); exacts [⟨.inl b, h, rfl⟩, isEmptyElim u]
   · rintro ⟨_ | u, hfa, heq⟩; exacts [Or.inl (by simpa using heq ▸ hfa), isEmptyElim u]
+
 private noncomputable def vanishingStep {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V)
     (g : V →. (B ⊕ U) ⊕ V) : U ⊕ V →. B ⊕ (U ⊕ V) :=
   Sum.elim (fun u ↦ (f u).map (Equiv.sumAssoc B U V)) (fun v ↦ (g v).map (Equiv.sumAssoc B U V))
+
 private noncomputable def nestedStep {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V)
     (g : V →. (B ⊕ U) ⊕ V) : U →. B ⊕ U := fun x ↦ (f x).bind (Sum.elim Part.some (PFun.fix g))
+
 private theorem vanishing_sum_fwd {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V) (g : V →. (B ⊕ U) ⊕ V)
     (uv : U ⊕ V) (b : B) (hb : b ∈ PFun.fix (vanishingStep f g) uv) : Sum.elim
       (fun u ↦ b ∈ PFun.fix (nestedStep f g) u)
@@ -285,6 +323,7 @@ private theorem vanishing_sum_fwd {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V) (
     · exact Part.mem_bind_iff.mpr ⟨.inr u', PFun.fix_stop hfg, ih⟩
     · dsimp at ih ⊢; rw [Part.mem_bind_iff] at ih ⊢; rcases ih with ⟨y, hgv', hby⟩
       exact ⟨y, PFun.mem_fix_iff.mpr (Or.inr ⟨v', hfg, hgv'⟩), hby⟩
+
 private theorem vanishing_sum_bwd_inner {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V)
     (g : V →. (B ⊕ U) ⊕ V) (v : V) (y : B ⊕ U) (hy : y ∈ PFun.fix g v) (b : B)
     (hb : b ∈ Sum.elim Part.some (fun u ↦ PFun.fix (vanishingStep f g) (.inl u)) y) :
@@ -295,6 +334,7 @@ private theorem vanishing_sum_bwd_inner {B U V : Type*} (f : U →. (B ⊕ U) �
   rcases y with _ | u'
   · cases mem_elim_inl hb; exact PFun.fix_stop (by simp [vanishingStep, hv₀])
   · exact PFun.mem_fix_iff.mpr (Or.inr ⟨.inl u', by simp [vanishingStep, hv₀], hb⟩)
+
 private theorem vanishing_sum_bwd_outer {B U V : Type*} (f : U →. (B ⊕ U) ⊕ V)
     (g : V →. (B ⊕ U) ⊕ V) (u : U) (b : B) (hb : b ∈ PFun.fix (nestedStep f g) u) :
     b ∈ PFun.fix (vanishingStep f g) (.inl u) := by
@@ -311,6 +351,7 @@ private theorem vanishing_sum_bwd_outer {B U V : Type*} (f : U →. (B ⊕ U) �
       exact PFun.mem_fix_iff.mpr (Or.inr ⟨.inl u₁, by simp [vanishingStep, hf], ih⟩)
     · exact PFun.mem_fix_iff.mpr (Or.inr ⟨.inr v', by simp [vanishingStep, hf],
         vanishing_sum_bwd_inner f g v' (.inr u₁) h b ih⟩)
+
 /-- Vanishing on coproducts (`U ⊕ V`) for `coproductTrace`. -/
 theorem coproductTrace_vanishing_sum {A B U V : Type*} (f : (A ⊕ U) ⊕ V →. (B ⊕ U) ⊕ V) :
     coproductTrace (coproductTrace f) =
@@ -340,14 +381,17 @@ theorem coproductTrace_vanishing_sum {A B U V : Type*} (f : (A ⊕ U) ⊕ V →.
       dsimp at hbv; rw [Part.mem_bind_iff] at hbv; rcases hbv with ⟨_ | u, hfv, hbu⟩
       · cases mem_elim_inl hbu; exact Or.inl (Or.inr ⟨v₀, hfaa, hfv⟩)
       · exact Or.inr ⟨u, Or.inr ⟨v₀, hfaa, hfv⟩, hbu⟩
+
 private def sumRightSwapPFun {X Y Z : Type*} : (X ⊕ Y) ⊕ Z →. (X ⊕ Z) ⊕ Y :=
   sumAssocSymmPFun.comp ((sumMapPFun (PFun.id X) sumSwapPFun).comp sumAssocPFun)
+
 private lemma sumRightSwap_postcomp_inl {B D U : Type*} (p : Part (B ⊕ U)) :
     (p.bind fun y ↦ (sumRightSwapPFun : (B ⊕ U) ⊕ D →. (B ⊕ D) ⊕ U) (.inl y)) =
       p.map (Sum.map Sum.inl id) := by
   rw [show (fun y ↦ (sumRightSwapPFun : (B ⊕ U) ⊕ D →. (B ⊕ D) ⊕ U) (.inl y)) =
       fun y ↦ Part.some (Sum.map Sum.inl id y) from funext fun y ↦ by
         cases y <;> simp [sumRightSwapPFun, PFun.comp_apply], Part.bind_some_eq_map]
+
 private lemma sumRightSwap_comp_left {A B C D U : Type*} (f : A ⊕ U →. B ⊕ U) (g : C →. D)
     (x : A ⊕ U) : (sumRightSwapPFun.comp ((sumMapPFun f g).comp sumRightSwapPFun))
       (Sum.elim (fun a ↦ .inl (.inl a)) .inr x) =
@@ -357,6 +401,7 @@ private lemma sumRightSwap_comp_left {A B C D U : Type*} (f : A ⊕ U →. B ⊕
     rcases x with a | u <;> simp [sumRightSwapPFun, PFun.comp_apply]
   rw [PFun.comp_apply, PFun.comp_apply, hsr, bind_some_pfun, sumMapPFun_inl, bind_map_pfun,
     sumRightSwap_postcomp_inl]
+
 private theorem fix_map_inl {B D U : Type*} (k : U →. B ⊕ U) (u : U) :
     PFun.fix (fun x ↦ (k x).map (Sum.map (Sum.inl : B → B ⊕ D) id)) u =
       (PFun.fix k u).map Sum.inl := by
@@ -364,6 +409,7 @@ private theorem fix_map_inl {B D U : Type*} (k : U →. B ⊕ U) (u : U) :
       fun x ↦ (sumMapPFun ((Sum.inl : B → B ⊕ D) : B →. B ⊕ D) (PFun.id U)).comp k x :=
     funext fun x ↦ by ext z; simp [PFun.comp_apply, eq_comm]
   rw [hk, fix_postcomp_left]; ext z; simp [PFun.comp_apply, eq_comm]
+
 /-- Superposing (tensoring) of `coproductTrace` with an untraced partial function `g : C →. D`. -/
 theorem coproductTrace_superposing {A B C D U : Type*} (f : A ⊕ U →. B ⊕ U) (g : C →. D) :
     coproductTrace
@@ -396,6 +442,7 @@ theorem coproductTrace_superposing {A B C D U : Type*} (f : A ⊕ U →. B ⊕ U
     simp only [Part.mem_map_iff]; constructor
     · rintro (⟨d, hgc, heq⟩ | ⟨_, ⟨d, hgc, heq⟩, _⟩) <;> cases heq; exact ⟨d, hgc, rfl⟩
     · rintro ⟨d, hgc, rfl⟩; exact Or.inl ⟨d, hgc, rfl⟩
+
 /-- Yanking axiom of `coproductTrace` on the coproduct symmetry `sumSwapPFun`. -/
 theorem coproductTrace_yanking (A : Type*) :
     coproductTrace (sumSwapPFun : A ⊕ A →. A ⊕ A) = PFun.id A := by
@@ -416,6 +463,7 @@ theorem coproductTotalTrace_sliding {A B U V : Type*} (f : A ⊕ U → B ⊕ V) 
     coproductTotalTrace (Sum.map id k ∘ f) = coproductTotalTrace (f ∘ Sum.map id k) := by
   simp only [coproductTotalTrace_def, PFun.coe_comp, ← sumMapPFun_coe, PFun.coe_id]
   exact coproductTrace_sliding _ _
+
 /-- Headline JSV traced symmetric monoidal category axiom package for both partial functions
 `A ⊕ U →. B ⊕ U` and total functions `A ⊕ U → B ⊕ U` (via `coproductTotalTrace`). -/
 theorem coproduct_joyalTrace_yankingVanishing {A A' B B' C D U V : Type*} :
@@ -486,6 +534,7 @@ private theorem fix_dom_of_wellFounded {A B U : Type*} {f : A ⊕ U →. B ⊕ U
     · exact Part.dom_iff_mem.mpr ⟨b, PFun.fix_stop ⟨hdom u, e⟩⟩
     · obtain ⟨b, hb⟩ := Part.dom_iff_mem.mp (ih u' ⟨hdom u, e⟩)
       exact Part.dom_iff_mem.mpr ⟨b, PFun.mem_fix_iff.mpr (Or.inr ⟨u', ⟨hdom u, e⟩, hb⟩)⟩
+
 /-- Well-founded internal feedback and total `f` yield `(coproductTrace f).Dom = Set.univ`. -/
 theorem coproductTrace_dom_eq_univ_of_wellFounded {A B U : Type*} {f : A ⊕ U →. B ⊕ U}
     (hwf : WellFounded (fun u' u : U ↦ Sum.inr u' ∈ f (.inr u)))
@@ -494,17 +543,20 @@ theorem coproductTrace_dom_eq_univ_of_wellFounded {A B U : Type*} {f : A ⊕ U �
   · exact Part.dom_iff_mem.mpr ⟨b, (mem_coproductTrace_iff f a b).mpr (Or.inl ⟨hdom _, e⟩)⟩
   · obtain ⟨b, hb⟩ := Part.dom_iff_mem.mp (fix_dom_of_wellFounded hwf (fun x ↦ hdom (.inr x)) u)
     exact Part.dom_iff_mem.mpr ⟨b, (mem_coproductTrace_iff f a b).mpr (Or.inr ⟨u, ⟨hdom _, e⟩, hb⟩)⟩
+
 /-- Total internal feedback resolver extracted from `PFun.fix` under well-foundedness. -/
 noncomputable def coproductFixTotal {A B U : Type*} (f : A ⊕ U →. B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ Sum.inr u' ∈ f (.inr u)))
     (hdom : ∀ x : A ⊕ U, (f x).Dom) (u : U) : B :=
   (PFun.fix (fun x ↦ f (.inr x)) u).get (fix_dom_of_wellFounded hwf (fun y ↦ hdom (.inr y)) u)
+
 /-- Total traced map `A → B` extracted from `coproductTrace f` under well-foundedness. -/
 noncomputable def coproductTraceTotal {A B U : Type*} (f : A ⊕ U →. B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ Sum.inr u' ∈ f (.inr u)))
     (hdom : ∀ x : A ⊕ U, (f x).Dom) (a : A) : B :=
   (coproductTrace f a).get
     ((Set.ext_iff.mp (coproductTrace_dom_eq_univ_of_wellFounded hwf hdom) a).mpr trivial)
+
 /-- `coproductFixTotal` satisfies the internal feedback fixed-point equation. -/
 theorem coproductFixTotal_eq_sum_elim {A B U : Type*} (f : A ⊕ U →. B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ Sum.inr u' ∈ f (.inr u)))
@@ -514,6 +566,7 @@ theorem coproductFixTotal_eq_sum_elim {A B U : Type*} (f : A ⊕ U →. B ⊕ U)
   rcases e : (f (.inr u)).get (hdom (.inr u)) with b | u'
   exacts [Part.mem_unique hm (PFun.fix_stop ⟨hdom _, e⟩),
     Part.mem_unique hm (PFun.mem_fix_iff.mpr (Or.inr ⟨u', ⟨hdom _, e⟩, Part.get_mem _⟩))]
+
 /-- `coproductTraceTotal` satisfies the external feedback fixed-point equation. -/
 theorem coproductTraceTotal_eq_sum_elim {A B U : Type*} (f : A ⊕ U →. B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ Sum.inr u' ∈ f (.inr u)))
@@ -524,19 +577,23 @@ theorem coproductTraceTotal_eq_sum_elim {A B U : Type*} (f : A ⊕ U →. B ⊕ 
   exacts [Part.mem_unique hm ((mem_coproductTrace_iff f a b).mpr (Or.inl ⟨hdom _, e⟩)),
     Part.mem_unique hm ((mem_coproductTrace_iff f a _).mpr (Or.inr ⟨u, ⟨hdom _, e⟩,
       Part.get_mem _⟩))]
+
 private lemma wf_of_total {A B U : Type*} {f : A ⊕ U → B ⊕ U}
     (hwf : WellFounded (fun u' u : U ↦ f (.inr u) = .inr u')) :
     WellFounded (fun u' u : U ↦ Sum.inr u' ∈ (f : A ⊕ U →. B ⊕ U) (.inr u)) :=
   Subrelation.wf (fun h ↦ (Part.mem_some_iff.mp h).symm) hwf
+
 /-- Total map with well-founded feedback has `(coproductTotalTrace f).Dom = Set.univ`. -/
 theorem coproductTotalTrace_dom_eq_univ_of_wellFounded {A B U : Type*} {f : A ⊕ U → B ⊕ U}
     (hwf : WellFounded (fun u' u : U ↦ f (.inr u) = .inr u')) :
     (coproductTotalTrace f).Dom = Set.univ :=
   coproductTrace_dom_eq_univ_of_wellFounded (wf_of_total hwf) (fun _ ↦ trivial)
+
 /-- Total function `A → B` extracted from a well-founded total feedback map `A ⊕ U → B ⊕ U`. -/
 noncomputable def coproductTotalTraceTotal {A B U : Type*} (f : A ⊕ U → B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ f (.inr u) = .inr u')) (a : A) : B :=
   coproductTraceTotal (f : A ⊕ U →. B ⊕ U) (wf_of_total hwf) (fun _ ↦ trivial) a
+
 /-- Fixed-point characterization of `coproductTotalTraceTotal` for total feedback maps. -/
 theorem coproductTotalTraceTotal_eq {A B U : Type*} (f : A ⊕ U → B ⊕ U)
     (hwf : WellFounded (fun u' u : U ↦ f (.inr u) = .inr u')) :
@@ -547,9 +604,11 @@ theorem coproductTotalTraceTotal_eq {A B U : Type*} (f : A ⊕ U → B ⊕ U)
       coproductTraceTotal_eq_sum_elim _ (wf_of_total hwf) (fun _ ↦ trivial) a,
     fun u ↦ by simpa [PFun.coe_val] using
       coproductFixTotal_eq_sum_elim _ (wf_of_total hwf) (fun _ ↦ trivial) u⟩
+
 /-- Terminating feedback witness on `Bool ⊕ Fin 2`. -/
 def sampleTerminatingFeedback : Bool ⊕ Fin 2 → Bool ⊕ Fin 2
   | .inl true => .inl true | .inl false => .inr 0 | .inr 0 => .inr 1 | .inr 1 => .inl false
+
 /-- Well-foundedness of `sampleTerminatingFeedback`. -/
 theorem sampleTerminatingFeedback_wf :
     WellFounded (fun u' u : Fin 2 ↦ sampleTerminatingFeedback (.inr u) = .inr u') :=
@@ -558,6 +617,7 @@ theorem sampleTerminatingFeedback_wf :
       ⟨1, fun _ hv ↦ by simp [sampleTerminatingFeedback] at hv⟩
     fin_cases u; exacts [⟨0, fun _ hv ↦ by
       simp only [sampleTerminatingFeedback, Sum.inr.injEq] at hv; subst hv; exact h1⟩, h1]⟩
+
 /-- Termination and concrete output evaluation of `sampleTerminatingFeedback`. -/
 theorem sampleTerminatingFeedback_spec :
     (coproductTotalTrace sampleTerminatingFeedback).Dom = Set.univ ∧
@@ -568,9 +628,11 @@ theorem sampleTerminatingFeedback_spec :
     (mem_coproductTrace_iff _ _ _).mpr (Or.inr ⟨0, by simp [sampleTerminatingFeedback],
       PFun.mem_fix_iff.mpr (Or.inr ⟨1, by simp [sampleTerminatingFeedback],
         PFun.fix_stop (by simp [sampleTerminatingFeedback])⟩)⟩)⟩
+
 /-- Non-terminating feedback witness on `Bool ⊕ Fin 2`: `inl _ ↦ inr 0 ↔ inr 1`. -/
 def sampleLoopingFeedback : Bool ⊕ Fin 2 → Bool ⊕ Fin 2
   | .inl _ => .inr 0 | .inr 0 => .inr 1 | .inr 1 => .inr 0
+
 /-- Divergence and non-well-foundedness of `sampleLoopingFeedback`. -/
 theorem sampleLoopingFeedback_diverges :
     (∀ a : Bool, ¬ (coproductTotalTrace sampleLoopingFeedback a).Dom) ∧
@@ -609,34 +671,43 @@ attribute [simp] FiniteLabelSpecies.mapEquiv_refl
 /-- Canonical `Fintype` instance on `F.Obj I`. -/
 instance instFintypeSpeciesObj (F : FiniteLabelSpecies.{v}) (I : Type) [Fintype I] :
     Fintype (F.Obj I) := F.fintypeObj I
+
 /-- Transporting along `e` then `e.symm` recovers the structure. -/
 @[simp] theorem mapEquiv_symm_mapEquiv (F : FiniteLabelSpecies.{v}) {I I' : Type} [Fintype I]
     [Fintype I'] (e : I ≃ I') (s : F.Obj I) : F.mapEquiv e.symm (F.mapEquiv e s) = s := by
   rw [← F.mapEquiv_trans, Equiv.self_trans_symm, F.mapEquiv_refl]
+
 /-- Transporting along `e.symm` then `e` recovers the structure. -/
 @[simp] theorem mapEquiv_mapEquiv_symm (F : FiniteLabelSpecies.{v}) {I I' : Type} [Fintype I]
     [Fintype I'] (e : I ≃ I') (s : F.Obj I') : F.mapEquiv e (F.mapEquiv e.symm s) = s := by
   rw [← F.mapEquiv_trans, Equiv.symm_trans_self, F.mapEquiv_refl]
+
 /-- Equivalence `F.Obj I ≃ F.Obj I'` induced by `e : I ≃ I'`. -/
 def transport (F : FiniteLabelSpecies.{v}) {I I' : Type} [Fintype I] [Fintype I']
     (e : I ≃ I') : F.Obj I ≃ F.Obj I' :=
   ⟨F.mapEquiv e, F.mapEquiv e.symm, mapEquiv_symm_mapEquiv F e, mapEquiv_mapEquiv_symm F e⟩
+
 /-- Evaluation of `transport F e`. -/
 @[simp, grind =] theorem transport_apply (F : FiniteLabelSpecies.{v}) {I I' : Type} [Fintype I]
     [Fintype I'] (e : I ≃ I') (s : F.Obj I) : transport F e s = F.mapEquiv e s := by rfl
+
 /-- Evaluation of `(transport F e).symm`. -/
 @[simp, grind =] theorem transport_symm_apply (F : FiniteLabelSpecies.{v}) {I I' : Type}
     [Fintype I] [Fintype I'] (e : I ≃ I') (s : F.Obj I') :
     (transport F e).symm s = F.mapEquiv e.symm s := by rfl
+
 /-- Cardinality `|F[n]|` of `F`-structures on `Fin n`. -/
 def card (F : FiniteLabelSpecies.{v}) (n : ℕ) : ℕ := Fintype.card (F.Obj (Fin n))
+
 /-- Definitional unfolding of `card`. -/
 theorem card_def (F : FiniteLabelSpecies.{v}) (n : ℕ) :
     card F n = Fintype.card (F.Obj (Fin n)) := by rfl
+
 /-- Equivalent label sets carry equinumerous sets of `F`-structures. -/
 theorem card_eq_of_equiv (F : FiniteLabelSpecies.{v}) {I J : Type} [Fintype I] [Fintype J]
     (e : I ≃ J) : Fintype.card (F.Obj I) = Fintype.card (F.Obj J) :=
   Fintype.card_congr (transport F e)
+
 /-- Cardinality of `F.Obj I` depends only on `Fintype.card I`. -/
 theorem card_obj_eq_card (F : FiniteLabelSpecies.{v}) (I : Type) [Fintype I] :
     Fintype.card (F.Obj I) = card F (Fintype.card I) := card_eq_of_equiv F (Fintype.equivFin I)
@@ -646,22 +717,27 @@ section SpeciesConstructors
 /-- Empty species `0`. -/
 def speciesZero : FiniteLabelSpecies.{0} :=
   ⟨fun _ _ ↦ Empty, fun _ _ ↦ inferInstance, fun _ x ↦ x, fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Unit species `1`. -/
 def speciesOne : FiniteLabelSpecies.{0} :=
   ⟨fun I _ ↦ { _u : Unit // Fintype.card I = 0 }, fun _ _ ↦ inferInstance,
    fun e x ↦ ⟨x.1, (Fintype.card_congr e).symm.trans x.2⟩, fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Singleton species `X`. -/
 def speciesX : FiniteLabelSpecies.{0} :=
   ⟨fun I _ ↦ { _x : I // Fintype.card I = 1 }, fun _ _ ↦ inferInstance,
    fun e x ↦ ⟨e x.1, (Fintype.card_congr e).symm.trans x.2⟩, fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Uniform species of sets `E`. -/
 def speciesSet : FiniteLabelSpecies.{0} :=
   ⟨fun _ _ ↦ Unit, fun _ _ ↦ inferInstance, fun _ x ↦ x, fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 /-- Species of permutations `S`, with conjugation transport. -/
 noncomputable def speciesPerm : FiniteLabelSpecies.{0} :=
   ⟨fun I _ ↦ Equiv.Perm I, fun I _ ↦ by let _ := Classical.decEq I; exact inferInstance,
    fun e π ↦ e.symm.trans (π.trans e), fun _ ↦ Equiv.ext fun _ ↦ rfl,
    fun _ _ _ ↦ Equiv.ext fun _ ↦ rfl⟩
+
 /-- Combinatorial sum `F + G` given by `F[I] ⊕ G[I]`. -/
 def speciesAdd (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
     FiniteLabelSpecies.{max u v} :=
@@ -672,19 +748,23 @@ def speciesAdd (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
 @[instance_reducible] private noncomputable def complFintype {I : Type} [Fintype I]
     (A : Finset I) : Fintype { x : I // x ∉ A } :=
   @Subtype.fintype I (fun x ↦ x ∉ A) (fun _ ↦ Classical.propDecidable _) inferInstance
+
 @[instance_reducible] private noncomputable def complSumUnitFintype {I : Type} [Fintype I]
     (A : Finset I) : Fintype ({ x : I // x ∉ A } ⊕ Unit) :=
   @instFintypeSum _ Unit (complFintype A) inferInstance
+
 private noncomputable def finsetMapEquiv {I I' : Type} (e : I ≃ I') (A : Finset I) :
     A ≃ A.map e.toEmbedding :=
   ⟨fun x ↦ ⟨e x.1, Finset.mem_map.mpr ⟨x.1, x.2, rfl⟩⟩,
    fun y ↦ ⟨e.symm y.1, Finset.mem_map_equiv.mp y.2⟩,
    fun x ↦ Subtype.ext (e.symm_apply_apply x.1), fun y ↦ Subtype.ext (e.apply_symm_apply y.1)⟩
+
 private def finsetComplMapEquiv {I I' : Type} (e : I ≃ I') (A : Finset I) :
     { x : I // x ∉ A } ≃ { y : I' // y ∉ A.map e.toEmbedding } :=
   ⟨fun x ↦ ⟨e x.1, fun h ↦ x.2 (by simpa using Finset.mem_map_equiv.mp h)⟩,
    fun y ↦ ⟨e.symm y.1, fun h ↦ y.2 (Finset.mem_map_equiv.mpr (by simpa using h))⟩,
    fun x ↦ Subtype.ext (e.symm_apply_apply x.1), fun y ↦ Subtype.ext (e.apply_symm_apply y.1)⟩
+
 private lemma speciesMul_sigma_eq {I : Type} [Fintype I]
     {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     {A₁ A₂ : Finset I} (hA : A₁ = A₂) {f₁ : F.Obj A₁} {f₂ : F.Obj A₂}
@@ -698,6 +778,7 @@ private lemma speciesMul_sigma_eq {I : Type} [Fintype I]
   subst hA; rw [show Equiv.subtypeEquiv (Equiv.refl I) (fun _ ↦ Iff.rfl) = Equiv.refl _ from
     Equiv.ext fun _ ↦ rfl] at hf hg
   rw [F.mapEquiv_refl] at hf; rw [@G.mapEquiv_refl _ (complFintype A₁)] at hg; subst hf hg; rfl
+
 /-- Combinatorial product `F * G` partitioning `I` into `(A, I \ A)`. -/
 noncomputable def speciesMul (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
     FiniteLabelSpecies.{max u v} where
@@ -722,27 +803,35 @@ noncomputable def speciesMul (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecie
     (by rw [← F.mapEquiv_trans, ← F.mapEquiv_trans]; congr 1)
     (by rw [← @G.mapEquiv_trans _ _ _ (complFintype _) (complFintype _) (complFintype _),
       ← @G.mapEquiv_trans _ _ _ (complFintype _) (complFintype _) (complFintype _)]; congr 1)
+
 /-- Pointed derivative species `∂F` given by `F[I ⊕ Unit]`. -/
 def speciesDeriv (F : FiniteLabelSpecies.{u}) : FiniteLabelSpecies.{u} where
   Obj I _ := F.Obj (I ⊕ Unit); fintypeObj _ _ := inferInstance
   mapEquiv e := F.mapEquiv (Equiv.sumCongr e (Equiv.refl Unit))
   mapEquiv_refl _ := by rw [Equiv.sumCongr_refl, F.mapEquiv_refl]
   mapEquiv_trans e₁ e₂ _ := by rw [← F.mapEquiv_trans, Equiv.sumCongr_trans, Equiv.refl_trans]
+
 /-- Fiber description of `speciesZero`. -/
 theorem speciesZero_Obj_def (I : Type) [Fintype I] : speciesZero.Obj I = Empty := by rfl
+
 /-- Fiber description of `speciesOne`. -/
 theorem speciesOne_Obj_def (I : Type) [Fintype I] :
     speciesOne.Obj I = { _u : Unit // Fintype.card I = 0 } := by rfl
+
 /-- Fiber description of `speciesX`. -/
 theorem speciesX_Obj_def (I : Type) [Fintype I] :
     speciesX.Obj I = { _x : I // Fintype.card I = 1 } := by rfl
+
 /-- Fiber description of `speciesSet`. -/
 theorem speciesSet_Obj_def (I : Type) [Fintype I] : speciesSet.Obj I = Unit := by rfl
+
 /-- Fiber description of `speciesPerm`. -/
 theorem speciesPerm_Obj_def (I : Type) [Fintype I] : speciesPerm.Obj I = Equiv.Perm I := by rfl
+
 /-- Fiber description of `speciesAdd`. -/
 theorem speciesAdd_Obj_def (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v})
     (I : Type) [Fintype I] : (speciesAdd F G).Obj I = (F.Obj I ⊕ G.Obj I) := by rfl
+
 /-- Fiber description of `speciesDeriv`. -/
 theorem speciesDeriv_Obj_def (F : FiniteLabelSpecies.{u}) (I : Type) [Fintype I] :
     (speciesDeriv F).Obj I = F.Obj (I ⊕ Unit) := by rfl
@@ -755,26 +844,31 @@ structure SpeciesEquiv (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v})
   /-- Naturality with respect to label bijections `I ≃ I'`. -/
   naturality : ∀ {I I' : Type} [Fintype I] [Fintype I'] (e : I ≃ I') (s : F.Obj I),
     equiv I' (F.mapEquiv e s) = G.mapEquiv e (equiv I s)
+
 /-- Componentwise extensionality for natural equivalences of finite-label species. -/
 @[ext] theorem SpeciesEquiv.ext {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     {α β : SpeciesEquiv F G}
     (h : ∀ (I : Type) [Fintype I] (s : F.Obj I), α.equiv I s = β.equiv I s) : α = β := by
   cases α; cases β; congr 1
   funext I _; exact Equiv.ext (h I)
+
 /-- Reflexivity of `SpeciesEquiv`. -/
 def SpeciesEquiv.refl (F : FiniteLabelSpecies.{u}) : SpeciesEquiv F F :=
   ⟨fun I _ ↦ Equiv.refl (F.Obj I), fun _ _ ↦ rfl⟩
+
 /-- Symmetry of `SpeciesEquiv`. -/
 def SpeciesEquiv.symm {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     (α : SpeciesEquiv F G) : SpeciesEquiv G F :=
   ⟨fun I _ ↦ (α.equiv I).symm, fun {I I'} _ _ e s ↦ (α.equiv I').injective
     (by rw [Equiv.apply_symm_apply, α.naturality, Equiv.apply_symm_apply])⟩
+
 /-- Transitivity of `SpeciesEquiv`. -/
 def SpeciesEquiv.trans {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     {H : FiniteLabelSpecies.{w}} (α : SpeciesEquiv F G) (β : SpeciesEquiv G H) :
     SpeciesEquiv F H :=
   ⟨fun I _ ↦ (α.equiv I).trans (β.equiv I),
    fun e s ↦ by simp only [Equiv.trans_apply, α.naturality, β.naturality]⟩
+
 /-- Equivalent species have equal cardinality sequences. -/
 theorem SpeciesEquiv.card_eq {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     (α : SpeciesEquiv F G) (n : ℕ) : card F n = card G n := Fintype.card_congr (α.equiv (Fin n))
@@ -924,22 +1018,29 @@ end CategorySpeciesBridge
 section CombinatorialLeibniz
 private noncomputable def preimageInl {I : Type} (A : Finset (I ⊕ Unit)) : Finset I :=
   A.preimage Sum.inl Sum.inl_injective.injOn
+
 @[local simp]
 private lemma mem_preimageInl {I : Type} (A : Finset (I ⊕ Unit)) (i : I) :
     i ∈ preimageInl A ↔ Sum.inl i ∈ A := Finset.mem_preimage
+
 private def finsetLiftInl {I : Type} (A₀ : Finset I) : Finset (I ⊕ Unit) :=
   A₀.map ⟨Sum.inl, Sum.inl_injective⟩
+
 @[local simp]
 private lemma mem_finsetLiftInl {I : Type} (A₀ : Finset I) (i : I) :
     Sum.inl i ∈ finsetLiftInl A₀ ↔ i ∈ A₀ := by simp [finsetLiftInl]
+
 @[local simp]
 private lemma not_mem_finsetLiftInl_inr {I : Type} (A₀ : Finset I) :
     Sum.inr () ∉ finsetLiftInl A₀ := by simp [finsetLiftInl]
+
 private def finsetLiftInlWithUnit {I : Type} (A₀ : Finset I) : Finset (I ⊕ Unit) :=
   Finset.cons (Sum.inr ()) (finsetLiftInl A₀) (not_mem_finsetLiftInl_inr A₀)
+
 @[local simp]
 private lemma mem_finsetLiftInlWithUnit_inl {I : Type} (A₀ : Finset I) (i : I) :
     Sum.inl i ∈ finsetLiftInlWithUnit A₀ ↔ i ∈ A₀ := by simp [finsetLiftInlWithUnit]
+
 @[local simp]
 private lemma mem_finsetLiftInlWithUnit_inr {I : Type} (A₀ : Finset I) :
     Sum.inr () ∈ finsetLiftInlWithUnit A₀ := by simp [finsetLiftInlWithUnit]
@@ -949,6 +1050,7 @@ private def sumSubtypeWithInr {I : Type} (P : I ⊕ Unit → Prop) (Q : I → Pr
   ⟨fun | ⟨.inl i, hi⟩ => .inl ⟨i, (hQ i).mp hi⟩ | ⟨.inr (), _⟩ => .inr (),
    fun | .inl ⟨i, hi⟩ => ⟨.inl i, (hQ i).mpr hi⟩ | .inr () => ⟨.inr (), hr⟩,
    fun | ⟨.inl _, _⟩ => rfl | ⟨.inr (), _⟩ => rfl, fun | .inl _ | .inr () => rfl⟩
+
 private def sumSubtypeWithoutInr {I : Type} (P : I ⊕ Unit → Prop) (Q : I → Prop)
     (hQ : ∀ i, P (.inl i) ↔ Q i) (hr : ¬ P (.inr ())) : { x // P x } ≃ { i // Q i } :=
   ⟨fun | ⟨.inl i, hi⟩ => ⟨i, (hQ i).mp hi⟩ | ⟨.inr (), h⟩ => absurd h hr,
@@ -969,6 +1071,7 @@ private noncomputable def leibnizToFun (F : FiniteLabelSpecies.{u}) (G : FiniteL
       (fun i ↦ (mem_preimageInl s.1 i).symm) h) s.2.1, @G.mapEquiv _ _ (complFintype s.1)
       (complSumUnitFintype (preimageInl s.1)) (sumSubtypeWithInr (· ∉ s.1) (· ∉ preimageInl s.1)
         (fun i ↦ not_congr (mem_preimageInl s.1 i).symm) h) s.2.2⟩
+
 private noncomputable def leibnizInvFun (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v})
     (I : Type) [Fintype I] :
     (speciesAdd (speciesMul (speciesDeriv F) G) (speciesMul F (speciesDeriv G))).Obj I →
@@ -985,6 +1088,7 @@ private noncomputable def leibnizInvFun (F : FiniteLabelSpecies.{u}) (G : Finite
     @G.mapEquiv _ _ (complSumUnitFintype s.1) (complFintype (finsetLiftInl s.1))
       (sumSubtypeWithInr (· ∉ finsetLiftInl s.1) (· ∉ s.1)
         (fun i ↦ not_congr (mem_finsetLiftInl s.1 i)) (not_mem_finsetLiftInl_inr s.1)).symm s.2.2⟩
+
 private lemma preimageInl_map_sumCongr {I I' : Type} (e : I ≃ I') (A : Finset (I ⊕ Unit)) :
     preimageInl (A.map (Equiv.sumCongr e (Equiv.refl Unit)).toEmbedding) =
       (preimageInl A).map e.toEmbedding := by
@@ -992,12 +1096,14 @@ private lemma preimageInl_map_sumCongr {I I' : Type} (e : I ≃ I') (A : Finset 
   · rintro ⟨x | ⟨⟩, hx, he⟩ <;> [skip; simp at he]
     simp only [Equiv.sumCongr_apply, Sum.map_inl, Sum.inl.injEq] at he; exact ⟨x, hx, he⟩
   · rintro ⟨i, hi, rfl⟩; exact ⟨.inl i, hi, rfl⟩
+
 private lemma mapEquiv_tri_refl (F : FiniteLabelSpecies.{u}) {I J K : Type}
     {instI : Fintype I} {instJ : Fintype J} {instK : Fintype K}
     (e₁ : I ≃ J) (e₂ : J ≃ K) (e₃ : K ≃ I) (h : ∀ x, e₃ (e₂ (e₁ x)) = x) (s : F.Obj I) :
     F.mapEquiv e₃ (F.mapEquiv e₂ (F.mapEquiv e₁ s)) = s := by
   rw [← F.mapEquiv_trans, ← F.mapEquiv_trans,
     show e₁.trans (e₂.trans e₃) = Equiv.refl I from Equiv.ext h, F.mapEquiv_refl]
+
 private lemma mapEquiv_quad_eq (F : FiniteLabelSpecies.{u}) {I J K L M : Type}
     {instI : Fintype I} {instJ : Fintype J} {instK : Fintype K} {instL : Fintype L}
     {instM : Fintype M} (e₁ : I ≃ J) (e₂ : J ≃ K) (e₃ : K ≃ M) (f₁ : I ≃ L) (f₂ : L ≃ M)
@@ -1005,6 +1111,7 @@ private lemma mapEquiv_quad_eq (F : FiniteLabelSpecies.{u}) {I J K L M : Type}
     F.mapEquiv e₃ (F.mapEquiv e₂ (F.mapEquiv e₁ s)) = F.mapEquiv f₂ (F.mapEquiv f₁ s) := by
   rw [← F.mapEquiv_trans, ← F.mapEquiv_trans, ← F.mapEquiv_trans,
     show e₁.trans (e₂.trans e₃) = f₁.trans f₂ from Equiv.ext h]
+
 /-- Combinatorial Leibniz isomorphism `∂(F * G) ≃ (∂F) * G + F * (∂G)`. -/
 noncomputable def speciesDerivMulEquiv (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
     SpeciesEquiv (speciesDeriv (speciesMul F G))
@@ -1058,28 +1165,34 @@ section CardinalityAndEGF
 /-- Cardinality of `speciesZero` at size `n` is `0`. -/
 @[simp] theorem card_speciesZero (n : ℕ) : card speciesZero n = 0 :=
   (Fintype.card_congr (Equiv.cast (speciesZero_Obj_def (Fin n)))).trans Fintype.card_empty
+
 /-- Cardinality of `speciesOne` at size `n` is `if n = 0 then 1 else 0`. -/
 @[simp] theorem card_speciesOne (n : ℕ) : card speciesOne n = if n = 0 then 1 else 0 := by
   rw [card_def, Fintype.card_congr ((Equiv.cast (speciesOne_Obj_def (Fin n))).trans
     (Equiv.subtypeEquivRight (q := fun _ ↦ n = 0) fun _ ↦ by simp))]
   by_cases hn : n = 0 <;> simp [hn]
+
 /-- Cardinality of `speciesX` at size `n` is `if n = 1 then 1 else 0`. -/
 @[simp] theorem card_speciesX (n : ℕ) : card speciesX n = if n = 1 then 1 else 0 := by
   rw [card_def, Fintype.card_congr ((Equiv.cast (speciesX_Obj_def (Fin n))).trans
     (Equiv.subtypeEquivRight (q := fun _ ↦ n = 1) fun _ ↦ by simp))]
   by_cases hn : n = 1 <;> simp [hn]
+
 /-- Cardinality of `speciesSet` at size `n` is `1`. -/
 @[simp] theorem card_speciesSet (n : ℕ) : card speciesSet n = 1 :=
   (Fintype.card_congr (Equiv.cast (speciesSet_Obj_def (Fin n)))).trans Fintype.card_unit
+
 /-- Cardinality of `speciesPerm` at size `n` is `n!`. -/
 @[simp] theorem card_speciesPerm (n : ℕ) : card speciesPerm n = n.factorial := by
   rw [card_def, Fintype.card_congr (Equiv.cast (speciesPerm_Obj_def (Fin n))),
     Fintype.card_perm, Fintype.card_fin]
+
 /-- Cardinality of `speciesAdd F G` at size `n` is `card F n + card G n`. -/
 @[simp] theorem card_speciesAdd (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v})
     (n : ℕ) : card (speciesAdd F G) n = card F n + card G n := by
   rw [card_def, Fintype.card_congr (Equiv.cast (speciesAdd_Obj_def F G (Fin n))),
     Fintype.card_sum, card_def, card_def]
+
 /-- Cardinality of `speciesMul F G` at size `n` is the binomial convolution over
 `Finset.antidiagonal n`. -/
 theorem card_speciesMul (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) (n : ℕ) :
@@ -1109,57 +1222,70 @@ theorem card_speciesMul (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}
       Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
       ← mul_assoc],
     ← Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun k m ↦ n.choose k * card F k * card G m)]
+
 /-- Cardinality of `speciesDeriv F` at size `n` is `card F (n + 1)`. -/
 @[simp] theorem card_speciesDeriv (F : FiniteLabelSpecies.{u}) (n : ℕ) :
     card (speciesDeriv F) n = card F (n + 1) := by
   rw [card_def, card_def]; exact Fintype.card_congr
     ((Equiv.cast (speciesDeriv_Obj_def F (Fin n))).trans
       (transport F (Fintype.equivFinOfCardEq (by simp))))
+
 /-- Exponential generating series `∑_{n ≥ 0} (|F[n]| / n!) X^n` of `F` via `PowerSeries.mk`. -/
 noncomputable def speciesEgf (R : Type*) [CommRing R] [Algebra ℚ R]
     (F : FiniteLabelSpecies.{v}) : PowerSeries R :=
   PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / n.factorial) * (card F n : R)
+
 /-- Definitional unfolding of `speciesEgf`. -/
 theorem speciesEgf_def (R : Type*) [CommRing R] [Algebra ℚ R] (F : FiniteLabelSpecies.{v}) :
     speciesEgf R F =
       PowerSeries.mk fun n ↦ algebraMap ℚ R (1 / n.factorial) * (card F n : R) := by rfl
+
 /-- The `n`-th coefficient of `speciesEgf R F`. -/
 @[simp, grind =] theorem coeff_speciesEgf (R : Type*) [CommRing R] [Algebra ℚ R]
     (F : FiniteLabelSpecies.{v}) (n : ℕ) : PowerSeries.coeff n (speciesEgf R F) =
       algebraMap ℚ R (1 / n.factorial) * (card F n : R) := by
   rw [speciesEgf_def, PowerSeries.coeff_mk]
+
 /-- The constant coefficient of `speciesEgf R F`. -/
 @[simp, grind =] theorem constantCoeff_speciesEgf (R : Type*) [CommRing R] [Algebra ℚ R]
     (F : FiniteLabelSpecies.{v}) : PowerSeries.constantCoeff (speciesEgf R F) = (card F 0 : R) := by
   rw [speciesEgf_def, PowerSeries.constantCoeff_mk]; simp
+
 /-- Natural equivalence of species preserves exponential generating series. -/
 theorem SpeciesEquiv.egf_eq {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     (α : SpeciesEquiv F G) (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R F = speciesEgf R G := by ext n; simp [α.card_eq n]
+
 /-- Exponential generating series of `speciesZero` is `0`. -/
 @[simp] theorem speciesEgf_speciesZero (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R speciesZero = 0 := by ext n; simp
+
 /-- Exponential generating series of `speciesOne` is `1`. -/
 @[simp] theorem speciesEgf_speciesOne (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R speciesOne = 1 := by ext n; rcases n with _ | n <;> simp
+
 /-- Exponential generating series of `speciesX` is `PowerSeries.X`. -/
 @[simp] theorem speciesEgf_speciesX (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R speciesX = PowerSeries.X := by
   ext n; rcases n with _ | _ | n <;> simp [PowerSeries.coeff_X]
+
 /-- Exponential generating series of `speciesSet` is `PowerSeries.exp R`. -/
 @[simp] theorem speciesEgf_speciesSet (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R speciesSet = PowerSeries.exp R := by ext n; simp [PowerSeries.coeff_exp]
+
 /-- Exponential generating series of `speciesPerm` is `PowerSeries.mk 1`. -/
 @[simp] theorem speciesEgf_speciesPerm (R : Type*) [CommRing R] [Algebra ℚ R] :
     speciesEgf R speciesPerm = PowerSeries.mk 1 := by
   ext n; rw [coeff_speciesEgf, card_speciesPerm, PowerSeries.coeff_mk, Pi.one_apply,
     ← map_natCast (algebraMap ℚ R) n.factorial, ← map_mul,
     one_div_mul_cancel (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)), map_one]
+
 /-- Exponential generating series preserves `speciesAdd`. -/
 theorem speciesEgf_speciesAdd (R : Type*) [CommRing R] [Algebra ℚ R]
     (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
     speciesEgf R (speciesAdd F G) = speciesEgf R F + speciesEgf R G := by
   ext n; simp [mul_add]
+
 /-- Exponential generating series preserves `speciesMul`. -/
 theorem speciesEgf_speciesMul (R : Type*) [CommRing R] [Algebra ℚ R]
     (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v}) :
@@ -1192,6 +1318,7 @@ theorem speciesEgf_speciesMul (R : Type*) [CommRing R] [Algebra ℚ R]
           ((card F ij.1 : R) * (card G ij.2 : R)) := by rw [hbinom_R]
     _ = (algebraMap ℚ R (1 / ij.1.factorial) * (card F ij.1 : R)) *
           (algebraMap ℚ R (1 / ij.2.factorial) * (card G ij.2 : R)) := by ring
+
 open scoped PowerSeries in
 /-- Exponential generating series sends `speciesDeriv F` to `d⁄dX (speciesEgf R F)`. -/
 theorem speciesEgf_speciesDeriv (R : Type*) [CommRing R] [Algebra ℚ R]
@@ -1211,6 +1338,7 @@ theorem speciesEgf_speciesDeriv (R : Type*) [CommRing R] [Algebra ℚ R]
           rw [hfac]
     _ = (algebraMap ℚ R (1 / ↑(n + 1).factorial) * (card F (n + 1) : R)) * (n + 1 : R) := by
           ring
+
 open scoped PowerSeries in
 /-- Headline exponential generating series homomorphism for finite-label species. -/
 theorem speciesSum_prod_egfHomomorphism (R : Type*) [CommRing R] [Algebra ℚ R]
@@ -1231,19 +1359,23 @@ section SymmetricActionAndBurnside
 instance instMulActionPermSpeciesObj (F : FiniteLabelSpecies.{v}) (I : Type) [Fintype I] :
     MulAction (Equiv.Perm I) (F.Obj I) where
   smul σ s := F.mapEquiv σ s; one_smul := F.mapEquiv_refl; mul_smul τ σ := F.mapEquiv_trans σ τ
+
 /-- Evaluation of the symmetric-group scalar action on `F.Obj I`. -/
 @[simp] theorem perm_smul_speciesObj_def (F : FiniteLabelSpecies.{v}) (I : Type) [Fintype I]
     (σ : Equiv.Perm I) (s : F.Obj I) : σ • s = F.mapEquiv σ s := by rfl
+
 /-- Number of `F`-structures on `Fin n` fixed by `σ : Equiv.Perm (Fin n)`. -/
 noncomputable def speciesFixedCount (F : FiniteLabelSpecies.{v}) {n : ℕ}
     (σ : Equiv.Perm (Fin n)) : ℕ := @Fintype.card { s : F.Obj (Fin n) // F.mapEquiv σ s = s }
       (@Subtype.fintype _ _ (fun _ ↦ Classical.propDecidable _) (F.fintypeObj (Fin n)))
+
 /-- Definitional characterization of `speciesFixedCount` via `Nat.card`. -/
 theorem speciesFixedCount_eq_natCard (F : FiniteLabelSpecies.{v}) {n : ℕ}
     (σ : Equiv.Perm (Fin n)) : speciesFixedCount F σ =
       Nat.card { s : F.Obj (Fin n) // F.mapEquiv σ s = s } := by
   classical
   rw [speciesFixedCount, Nat.card_eq_fintype_card]
+
 /-- Naturally equivalent species have equal fixed-point counts. -/
 theorem SpeciesEquiv.fixedCount_eq {F : FiniteLabelSpecies.{u}} {G : FiniteLabelSpecies.{v}}
     (α : SpeciesEquiv F G) {n : ℕ} (σ : Equiv.Perm (Fin n)) :
@@ -1251,6 +1383,7 @@ theorem SpeciesEquiv.fixedCount_eq {F : FiniteLabelSpecies.{u}} {G : FiniteLabel
   simp only [speciesFixedCount_eq_natCard]
   refine Nat.card_congr (Equiv.subtypeEquiv (α.equiv (Fin n)) fun s ↦ ?_)
   rw [← α.naturality]; exact ⟨fun h ↦ by rw [h], fun h ↦ (α.equiv (Fin n)).injective h⟩
+
 /-- Fixed-point counts are invariant under conjugation in `Equiv.Perm (Fin n)`. -/
 theorem speciesFixedCount_conj (F : FiniteLabelSpecies.{v}) {n : ℕ}
     (σ τ : Equiv.Perm (Fin n)) : speciesFixedCount F (τ * σ * τ⁻¹) = speciesFixedCount F σ := by
@@ -1259,6 +1392,7 @@ theorem speciesFixedCount_conj (F : FiniteLabelSpecies.{v}) {n : ℕ}
   rw [transport_apply, show τ.symm = τ⁻¹ from rfl, ← perm_smul_speciesObj_def,
     ← perm_smul_speciesObj_def, ← perm_smul_speciesObj_def, mul_smul, mul_smul]
   exact ⟨fun h ↦ by rw [← inv_smul_smul τ (σ • τ⁻¹ • s), h], fun h ↦ by rw [h, smul_inv_smul]⟩
+
 /-- Fixed-point counts are additive under `speciesAdd`. -/
 theorem speciesFixedCount_speciesAdd (F : FiniteLabelSpecies.{u}) (G : FiniteLabelSpecies.{v})
     {n : ℕ} (σ : Equiv.Perm (Fin n)) :
@@ -1271,12 +1405,14 @@ theorem speciesFixedCount_speciesAdd (F : FiniteLabelSpecies.{u}) (G : FiniteLab
      fun | ⟨.inl s, hs⟩ => .inl ⟨s, by simpa [speciesAdd] using hs⟩
          | ⟨.inr t, ht⟩ => .inr ⟨t, by simpa [speciesAdd] using ht⟩,
      fun | .inl _ | .inr _ => rfl, fun | ⟨.inl _, _⟩ => rfl | ⟨.inr _, _⟩ => rfl⟩)
+
 /-- Fixed-point count at the identity permutation equals `card F n`. -/
 @[simp] theorem speciesFixedCount_one (F : FiniteLabelSpecies.{v}) (n : ℕ) :
     speciesFixedCount F (1 : Equiv.Perm (Fin n)) = card F n := by
   classical
   rw [speciesFixedCount_eq_natCard, Nat.card_eq_fintype_card, card_def]
   exact Fintype.card_congr ⟨Subtype.val, fun s ↦ ⟨s, F.mapEquiv_refl s⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Burnside orbit-counting identity for a finite-label species `F`. -/
 theorem sum_speciesFixedCount_eq_factorial_mul_card_orbits (F : FiniteLabelSpecies.{v}) (n : ℕ) :
     (∑ σ : Equiv.Perm (Fin n), speciesFixedCount F σ) = n.factorial *
@@ -1290,6 +1426,7 @@ theorem sum_speciesFixedCount_eq_factorial_mul_card_orbits (F : FiniteLabelSpeci
     exact Fintype.card_congr ⟨fun x ↦ ⟨x.1, x.2⟩, fun x ↦ ⟨x.1, x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩]
     at hburn
   rw [hburn, Fintype.card_perm, Fintype.card_fin, Nat.card_eq_fintype_card, mul_comm]
+
 /-- Non-vacuity witness: `speciesSet` has fixed count `1` and `1` orbit at every size `n`. -/
 theorem speciesSet_fixedCount_and_orbits (n : ℕ) :
     (∀ σ : Equiv.Perm (Fin n), speciesFixedCount speciesSet σ = 1) ∧
@@ -1301,6 +1438,7 @@ theorem speciesSet_fixedCount_and_orbits (n : ℕ) :
   simp only [hfix, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
     smul_eq_mul, mul_one] at hburn
   exact ⟨hfix, Nat.eq_of_mul_eq_mul_left (Nat.factorial_pos n) (by simpa using hburn.symm)⟩
+
 /-- Non-vacuity witness: pointed sets `speciesMul speciesX speciesSet`. -/
 theorem pointedSet_card_and_egf (R : Type*) [CommRing R] [Algebra ℚ R] (n : ℕ) :
     card (speciesMul speciesX speciesSet) n = n ∧
@@ -1311,6 +1449,7 @@ theorem pointedSet_card_and_egf (R : Type*) [CommRing R] [Algebra ℚ R] (n : �
   simp only [card_speciesX, card_speciesSet, mul_one]; rcases n with _ | n; · simp
   rw [Finset.sum_eq_single 1 (fun k _ hk ↦ by simp [hk])
     (fun hm ↦ absurd (Finset.mem_range.mpr (by omega)) hm)]; simp
+
 /-- Non-vacuity witness: `speciesPerm` at size `2` has 2 structures and 2 conjugacy orbits. -/
 theorem speciesPerm_two_orbits : card speciesPerm 2 = 2 ∧
     speciesFixedCount speciesPerm (1 : Equiv.Perm (Fin 2)) = 2 ∧

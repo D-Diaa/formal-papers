@@ -54,10 +54,12 @@ theorem integral_mul_abs_inner_eq {G : E → ℝ} (hG : IsRadialKernel G) {e₀ 
           rw [real_inner_smul_right, abs_mul, abs_of_nonneg (norm_nonneg v)]; ring
     rw [hfun, integral_const_mul, ← nonlocalDirectionalIntegral_def,
       nonlocalDirectionalIntegral_eq_of_unit hG he₀ hu, mul_comm]
+
 omit [BorelSpace E] [μ.IsAddHaarMeasure] in
 private theorem local_fin_of_lt_top {Ω : Opens E} {u : E → ℝ} (hfin : totalVariationOn μ Ω u < ⊤) :
     ∀ K, IsCompact K → K ⊆ Ω → ∃ U : Opens E, K ⊆ (U : Set E) ∧ totalVariationOn μ U u ≠ ⊤ :=
   fun _ _ hKΩ ↦ ⟨Ω, hKΩ, hfin.ne⟩
+
 omit [μ.IsAddHaarMeasure] in
 /-- When $u \in L^1_{\mathrm{loc}}(\Omega)$ has finite total variation on $\Omega$, the pairing $y
 \mapsto |\langle h, \sigma_u(y)\rangle|$ is integrable with respect to $|Du|$. -/
@@ -71,6 +73,7 @@ theorem integrable_abs_inner_polarDensity {Ω : Opens E} {u : E → ℝ} (hu : L
     measurable_polarDensity).aestronglyMeasurable ‖h‖ ?_
   filter_upwards [ae_norm_polarDensity_eq_one hu hloc] with y hy
   rw [Real.norm_eq_abs, abs_abs]; exact (abs_real_inner_le_norm h _).trans_eq (by rw [hy, mul_one])
+
 private theorem integral_comp_add_sub_mul_eq_polarDensity {V Ω : Opens E} {h : E} {u : E → ℝ} (hu
     : LocallyIntegrableOn u Ω μ) (hfin : totalVariationOn μ Ω u < ⊤) (hVΩ : ∀ t ∈ Icc (0 : ℝ) 1,
     MapsTo (· + t • h) (V : Set E) (Ω : Set E)) (g : 𝓓(V, ℝ)) (hg : ∀ x, ‖g x‖ ≤ 1) : ∫ x, (u (x +
@@ -107,6 +110,7 @@ private theorem integral_comp_add_sub_mul_eq_polarDensity {V Ω : Opens E} {h : 
     rw [abs_mul, ← Real.norm_eq_abs (Φ y)]; exact mul_le_of_le_one_left (abs_nonneg _) (hΦ1 y)
   exact integral_mono (hint_rhs.mono' hmeas_lhs (.of_forall fun y ↦ (Real.norm_eq_abs _).trans_le
     (hbd y))) hint_rhs fun y ↦ (le_abs_self _).trans (hbd y)
+
 /-- **Sharp directional translation estimate via the polar density.** Whenever $V + [0, 1] h
 \subseteq \Omega$ and $|Du|(\Omega) < \infty$, $\int_V |u(x + h) - u(x)| \, d\mu(x) \le
 \int_\Omega |\langle h, \sigma_u(y)\rangle| \, d|Du|(y)$. -/
@@ -132,6 +136,7 @@ theorem integral_abs_sub_shift_le_polarDensity {V Ω : Opens E} {h : E} {u : E �
     simpa only [Real.norm_eq_abs] using integral_norm_eq_lintegral_eNorm hw.aestronglyMeasurable]
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hlint).trans_eq (ENNReal.toReal_ofReal
     (integral_nonneg fun _ ↦ abs_nonneg _))
+
 private theorem integral_polarDensity_kernel_eq {G : E → ℝ} (hG : IsRadialKernel G) (hG_nn : ∀ z,
     0 ≤ G z) (hG_int : Integrable G μ) (hG_one : ∫ z, G z ∂μ = 1) (hG_mom : Integrable (fun z ↦ G
     z * ‖z‖) μ) {e₀ : E} (he₀ : ‖e₀‖ = 1) {Ω : Opens E} {u : E → ℝ} (hu : LocallyIntegrableOn u Ω
@@ -165,6 +170,7 @@ private theorem integral_polarDensity_kernel_eq {G : E → ℝ} (hG : IsRadialKe
     rw [integral_mul_abs_inner_eq hG he₀ (polarDensity μ Ω u y), hy, mul_one]),
     integral_const, smul_eq_mul, Measure.real_def, hν_univ, nonlocalConstant_def]
   field_simp [(nonlocalDirectionalIntegral_pos hG_nn hG_int hG_one hG_mom he₀).ne']
+
 /-- **Global nonlocal perimeter bound on convex domains.** On any convex open set $\Omega
 \subseteq E$, every $u \in L^1(\Omega) \cap \mathrm{BV}(\Omega)$ satisfies $C_G(e_0)
 \mathcal{P}_{G, \varepsilon, \Omega}(u) \le |Du|(\Omega)$ for all $\varepsilon > 0$. -/
@@ -240,6 +246,7 @@ theorem isBoundedLipschitzDomain_ball_fin_one (x₀ : EuclideanSpace ℝ (Fin 1)
       hchart _ (-1) (Or.inr rfl) (fun y ↦ by simp) (by linarith)⟩
   · exact ⟨⟨z, LinearIsometryEquiv.refl ℝ _, fun _ ↦ 0⟩, rfl, rfl, fun a b ↦ by
       simp [hsub0 (a - b)], hchart _ 1 (Or.inl rfl) (fun y ↦ by rw [one_mul]; rfl) (by linarith)⟩
+
 private theorem setIntegral_abs_sub_shift_le_mul_totalVariationOn {E : Type*} [NormedAddCommGroup
     E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ :
     Measure E} [μ.IsAddHaarMeasure] {V W : Opens E} {h : E} {u : E → ℝ} (hu : LocallyIntegrableOn
@@ -260,6 +267,7 @@ private theorem setIntegral_abs_sub_shift_le_mul_totalVariationOn {E : Type*} [N
     simpa only [Real.norm_eq_abs] using integral_norm_eq_lintegral_eNorm hw.aestronglyMeasurable]
   exact (ENNReal.toReal_mono htop.ne hlint).trans_eq <| by
     rw [ENNReal.toReal_mul, ← ofReal_norm, ENNReal.toReal_ofReal (norm_nonneg h)]
+
 private theorem mem_domain_of_ball_and_gt_profile {d : ℕ} (C : BoundaryGraphChart d) {r₀ M : ℝ} {Ω
     : Set (EuclideanSpace ℝ (Fin d))} (hr₀ : 0 < r₀) (hM : 0 ≤ M) (hC : C.MatchesCylinder r₀ M Ω)
     {p : EuclideanSpace ℝ (Fin d)} (hp : p ∈ ball C.center r₀) : p ∈ Ω ↔ C.profile
@@ -274,6 +282,7 @@ private theorem mem_domain_of_ball_and_gt_profile {d : ℕ} (C : BoundaryGraphCh
         {y | y ∈ boundaryCylinder d r₀ M ∧ C.profile (tangentialCoord y) < verticalCoord y} :=
       ⟨hcyl, hlt⟩
     rw [← hC.1] at hmem; exact hmem.1
+
 /-- Sharp interior polar-density plus boundary-strip remainder bound on a Lipschitz domain. -/
 private theorem lipschitz_domain_sharp_shift_bound {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d)))) {u : EuclideanSpace ℝ
@@ -522,6 +531,7 @@ private theorem lipschitz_domain_sharp_shift_bound {d : ℕ} {Ω : Opens (Euclid
     _ ≤ C_Ω * ‖h‖ * (variationMeasure volume Ω u ((↑) ⁻¹' ((Ω : Set _) \ K_in))).toReal :=
         mul_le_mul (mul_le_mul_of_nonneg_right (by dsimp [C_Ω]; linarith) (norm_nonneg h))
           htv_le ENNReal.toReal_nonneg (by positivity)
+
 /-- **Eventual asymptotic nonlocal perimeter upper bound on bounded Lipschitz domains.** For every
 bounded Lipschitz domain $\Omega \subseteq \mathbb{R}^d$, $u \in L^1(\Omega)$ with $|Du|(\Omega) <
 \infty$, and $\eta > 0$, one has $C_G(e_0) \mathcal{P}_{G, \varepsilon, \Omega}(u) \le
@@ -666,6 +676,7 @@ theorem eventually_nonlocalPerimeter_le_add_of_isBoundedLipschitzDomain {d : ℕ
         mul_le_mul_of_nonneg_left (by linarith [hint_le, hMaj_eval, hn₀, hfar_lt]) hC_pos.le
     _ = (totalVariationOn volume Ω u).toReal + η := by
         rw [mul_add, hpol_eq]; dsimp only [η']; field_simp [hC_pos.ne']
+
 /-- **Asymptotic nonlocal perimeter $\limsup$ bound on bounded Lipschitz domains.** On any bounded
 Lipschitz domain $\Omega \subseteq \mathbb{R}^d$, every $u \in L^1(\Omega)$ with $|Du|(\Omega) <
 \infty$ satisfies $\limsup_{\varepsilon \to 0^+} C_G(e_0) \mathcal{P}_{G, \varepsilon, \Omega}(u)
@@ -686,6 +697,7 @@ theorem limsup_nonlocalPerimeter_le_of_isBoundedLipschitzDomain {d : ℕ} {Ω : 
   exact le_of_forall_pos_le_add fun η hη ↦ limsup_le_of_le hcobdd
     (eventually_nonlocalPerimeter_le_add_of_isBoundedLipschitzDomain hΩ hG hG_nn hG_int hG_one
     hG_mom he₀ hu hfin hη)
+
 /-- **One-dimensional step-jump witness on $B(0, 1) \subset \mathbb{R}^1$** instantiating convex
 and bounded-Lipschitz nonlocal perimeter upper bounds. -/
 theorem nonlocalPerimeter_directional_bound_witness :

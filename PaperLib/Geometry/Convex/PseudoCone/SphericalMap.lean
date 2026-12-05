@@ -891,6 +891,7 @@ private noncomputable def vecFinTwo (a b : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![a, b]
 
 @[simp] private lemma vecFinTwo_zero (a b : ℝ) : vecFinTwo a b 0 = a := rfl
+
 @[simp] private lemma vecFinTwo_one (a b : ℝ) : vecFinTwo a b 1 = b := rfl
 
 private lemma norm_vecFinTwo (a b : ℝ) : ‖vecFinTwo a b‖ = Real.sqrt (a ^ 2 + b ^ 2) := by

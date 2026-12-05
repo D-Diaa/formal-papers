@@ -533,7 +533,9 @@ private instance instIsPerfPairMulRat : (LinearMap.mul ℚ ℚ).IsPerfPair where
       fun φ ↦ ⟨φ 1, LinearMap.ext fun y ↦ by simp⟩⟩
 
 private def rankOneRatSign : Fin 2 → ℚ | 0 => 1 | 1 => -1
+
 @[simp] private lemma rankOneRatSign_zero : rankOneRatSign 0 = 1 := rfl
+
 @[simp] private lemma rankOneRatSign_one : rankOneRatSign 1 = -1 := rfl
 
 private def rankOneRatRoot : Fin 2 ↪ ℚ where
@@ -545,6 +547,7 @@ private def rankOneRatCoroot : Fin 2 ↪ ℚ where
   inj' i j h := by fin_cases i <;> fin_cases j <;> simp_all <;> norm_num at h
 
 @[simp] private lemma rankOneRatRoot_apply (i : Fin 2) : rankOneRatRoot i = rankOneRatSign i := rfl
+
 @[simp] private lemma rankOneRatCoroot_apply (i : Fin 2) :
     rankOneRatCoroot i = 2 * rankOneRatSign i := rfl
 
@@ -561,10 +564,13 @@ def rankOneRatRootPairing : RootPairing (Fin 2) ℚ ℚ ℚ where
 
 @[simp] private lemma root_rankOneRat (i : Fin 2) :
     rankOneRatRootPairing.root i = rankOneRatSign i := (rfl)
+
 @[simp] private lemma coroot_rankOneRat (i : Fin 2) :
     rankOneRatRootPairing.coroot i = 2 * rankOneRatSign i := (rfl)
+
 @[simp] private lemma toLinearMap_rankOneRat (x y : ℚ) :
     rankOneRatRootPairing.toLinearMap x y = x * y := (rfl)
+
 private lemma reflectionPerm_rankOneRat (i : Fin 2) :
     rankOneRatRootPairing.reflectionPerm i = Equiv.swap 0 1 := (rfl)
 

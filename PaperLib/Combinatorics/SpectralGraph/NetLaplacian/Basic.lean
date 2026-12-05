@@ -65,12 +65,17 @@ variable {V : Type*} (Γ : SignedSimpleGraph V) {u v : V} {e : Sym2 V}
 def toSimpleGraph : SimpleGraph V := Γ.pos ⊔ Γ.neg
 
 theorem toSimpleGraph_def : Γ.toSimpleGraph = Γ.pos ⊔ Γ.neg := rfl
+
 @[simp, grind =] theorem toSimpleGraph_adj (u v : V) :
     Γ.toSimpleGraph.Adj u v ↔ Γ.pos.Adj u v ∨ Γ.neg.Adj u v := Iff.rfl
+
 theorem pos_le_toSimpleGraph : Γ.pos ≤ Γ.toSimpleGraph := le_sup_left
+
 theorem neg_le_toSimpleGraph : Γ.neg ≤ Γ.toSimpleGraph := le_sup_right
+
 @[simp] theorem edgeSet_toSimpleGraph :
     Γ.toSimpleGraph.edgeSet = Γ.pos.edgeSet ∪ Γ.neg.edgeSet := SimpleGraph.edgeSet_sup Γ.pos Γ.neg
+
 /-- Positive and negative edge sets of `Γ` are disjoint. -/
 theorem disjoint_edgeSet : Disjoint Γ.pos.edgeSet Γ.neg.edgeSet :=
   SimpleGraph.disjoint_edgeSet.mpr Γ.disjoint
@@ -93,8 +98,10 @@ theorem edgeSign_def (e : Sym2 V) :
 noncomputable def adjSign (u v : V) : ℤ := Γ.edgeSign s(u, v)
 
 theorem adjSign_def (u v : V) : Γ.adjSign u v = Γ.edgeSign s(u, v) := rfl
+
 theorem adjSign_symm (u v : V) : Γ.adjSign u v = Γ.adjSign v u := by
   simp [adjSign_def, Sym2.eq_swap]
+
 @[simp] theorem adjSign_self (v : V) : Γ.adjSign v v = 0 := by
   classical simp [adjSign_def, edgeSign_def]
 
@@ -132,10 +139,14 @@ theorem edgeSign_sq_eq_one (he : e ∈ Γ.toSimpleGraph.edgeSet) : Γ.edgeSign e
 
 theorem edgeSign_ne_zero_iff : Γ.edgeSign e ≠ 0 ↔ e ∈ Γ.toSimpleGraph.edgeSet :=
   edgeSign_eq_zero_iff.not.trans not_not
+
 theorem adjSign_ne_zero_iff : Γ.adjSign u v ≠ 0 ↔ Γ.toSimpleGraph.Adj u v := by
   simpa [adjSign_def] using edgeSign_ne_zero_iff (Γ := Γ) (e := s(u, v))
+
 theorem adjSign_eq_one_iff : Γ.adjSign u v = 1 ↔ Γ.pos.Adj u v := edgeSign_eq_one_iff
+
 theorem adjSign_eq_neg_one_iff : Γ.adjSign u v = -1 ↔ Γ.neg.Adj u v := edgeSign_eq_neg_one_iff
+
 theorem adjSign_eq_zero_iff : Γ.adjSign u v = 0 ↔ ¬Γ.toSimpleGraph.Adj u v := edgeSign_eq_zero_iff
 
 end Core
@@ -160,6 +171,7 @@ def ofSign (G : SimpleGraph V) (σ : Sym2 V → ℤ) : SignedSimpleGraph V where
 
 @[simp, grind =] theorem ofSign_pos_adj (G : SimpleGraph V) (σ : Sym2 V → ℤ) (u v : V) :
     (ofSign G σ).pos.Adj u v ↔ G.Adj u v ∧ σ s(u, v) = 1 := Iff.rfl
+
 @[simp, grind =] theorem ofSign_neg_adj (G : SimpleGraph V) (σ : Sym2 V → ℤ) (u v : V) :
     (ofSign G σ).neg.Adj u v ↔ G.Adj u v ∧ σ s(u, v) = -1 := Iff.rfl
 
@@ -189,16 +201,23 @@ def allNeg (G : SimpleGraph V) : SignedSimpleGraph V where
   pos := ⊥; neg := G; disjoint := disjoint_bot_left
 
 @[simp, grind =] theorem pos_allPos (G : SimpleGraph V) : (allPos G).pos = G := rfl
+
 @[simp, grind =] theorem neg_allPos_field (G : SimpleGraph V) : (allPos G).neg = ⊥ := rfl
+
 @[simp, grind =] theorem pos_allNeg (G : SimpleGraph V) : (allNeg G).pos = ⊥ := rfl
+
 @[simp, grind =] theorem neg_allNeg_field (G : SimpleGraph V) : (allNeg G).neg = G := rfl
+
 @[simp] theorem toSimpleGraph_allPos (G : SimpleGraph V) : (allPos G).toSimpleGraph = G :=
   sup_bot_eq G
+
 @[simp] theorem toSimpleGraph_allNeg (G : SimpleGraph V) : (allNeg G).toSimpleGraph = G :=
   bot_sup_eq G
+
 @[simp] theorem edgeSign_allPos (G : SimpleGraph V) (e : Sym2 V) :
     (allPos G).edgeSign e = by classical exact if e ∈ G.edgeSet then 1 else 0 := by
   classical by_cases h : e ∈ G.edgeSet <;> simp [edgeSign_def, h]
+
 @[simp] theorem edgeSign_allNeg (G : SimpleGraph V) (e : Sym2 V) :
     (allNeg G).edgeSign e = by classical exact if e ∈ G.edgeSet then -1 else 0 := by
   classical by_cases h : e ∈ G.edgeSet <;> simp [edgeSign_def, h]
@@ -208,8 +227,11 @@ instance : Neg (SignedSimpleGraph V) where
   neg Γ := ⟨Γ.neg, Γ.pos, Γ.disjoint.symm⟩
 
 @[simp, grind =] theorem pos_neg (Γ : SignedSimpleGraph V) : (-Γ).pos = Γ.neg := rfl
+
 @[simp, grind =] theorem neg_neg_field (Γ : SignedSimpleGraph V) : (-Γ).neg = Γ.pos := rfl
+
 @[simp] theorem neg_neg (Γ : SignedSimpleGraph V) : -(-Γ) = Γ := rfl
+
 @[simp] theorem toSimpleGraph_neg (Γ : SignedSimpleGraph V) :
     (-Γ).toSimpleGraph = Γ.toSimpleGraph :=
   sup_comm Γ.neg Γ.pos
@@ -229,7 +251,9 @@ theorem edgeSign_neg (Γ : SignedSimpleGraph V) (e : Sym2 V) :
 @[simp] theorem adjSign_neg (Γ : SignedSimpleGraph V) (u v : V) :
     (-Γ).adjSign u v = -Γ.adjSign u v :=
   Γ.edgeSign_neg s(u, v)
+
 theorem neg_allPos (G : SimpleGraph V) : -allPos G = allNeg G := rfl
+
 theorem neg_allNeg (G : SimpleGraph V) : -allNeg G = allPos G := rfl
 
 end Constructors
@@ -268,12 +292,16 @@ def restrictGraph (Γ : SignedSimpleGraph V) (H : SimpleGraph V) : SignedSimpleG
 
 theorem restrictGraph_def (Γ : SignedSimpleGraph V) (H : SimpleGraph V) :
     Γ.restrictGraph H = ⟨Γ.pos ⊓ H, Γ.neg ⊓ H, Γ.disjoint.mono inf_le_left inf_le_left⟩ := rfl
+
 @[simp, grind =] theorem pos_restrictGraph (Γ : SignedSimpleGraph V) (H : SimpleGraph V) :
     (Γ.restrictGraph H).pos = Γ.pos ⊓ H := rfl
+
 @[simp, grind =] theorem neg_restrictGraph (Γ : SignedSimpleGraph V) (H : SimpleGraph V) :
     (Γ.restrictGraph H).neg = Γ.neg ⊓ H := rfl
+
 theorem restrictGraph_le (Γ : SignedSimpleGraph V) (H : SimpleGraph V) : Γ.restrictGraph H ≤ Γ :=
   ⟨inf_le_left, inf_le_left⟩
+
 /-- Restricting `Γ` to a subgraph `H ≤ Γ.toSimpleGraph` recovers `H` as underlying graph. -/
 theorem toSimpleGraph_restrictGraph_of_le {Γ : SignedSimpleGraph V} {H : SimpleGraph V}
     (h : H ≤ Γ.toSimpleGraph) : (Γ.restrictGraph H).toSimpleGraph = H := by
@@ -294,19 +322,25 @@ def deleteEdges (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) : SignedSimpleGrap
 theorem deleteEdges_def (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) :
     Γ.deleteEdges E = ⟨Γ.pos.deleteEdges E, Γ.neg.deleteEdges E,
       Γ.disjoint.mono (SimpleGraph.deleteEdges_le E) (SimpleGraph.deleteEdges_le E)⟩ := rfl
+
 @[simp, grind =] theorem pos_deleteEdges (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) :
     (Γ.deleteEdges E).pos = Γ.pos.deleteEdges E := rfl
+
 @[simp, grind =] theorem neg_deleteEdges (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) :
     (Γ.deleteEdges E).neg = Γ.neg.deleteEdges E := rfl
+
 @[simp] theorem toSimpleGraph_deleteEdges (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) :
     (Γ.deleteEdges E).toSimpleGraph = Γ.toSimpleGraph.deleteEdges E := by
   rw [toSimpleGraph_def, pos_deleteEdges, neg_deleteEdges, toSimpleGraph_def,
     SimpleGraph.deleteEdges_sup]
+
 theorem deleteEdges_le (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) : Γ.deleteEdges E ≤ Γ :=
   ⟨SimpleGraph.deleteEdges_le E, SimpleGraph.deleteEdges_le E⟩
+
 theorem edgeSign_deleteEdges_of_notMem {Γ : SignedSimpleGraph V} {E : Set (Sym2 V)} {e : Sym2 V}
     (he : e ∉ E) : (Γ.deleteEdges E).edgeSign e = Γ.edgeSign e := by
   classical simp [edgeSign_def, SimpleGraph.edgeSet_deleteEdges, he]
+
 theorem neg_deleteEdges_eq (Γ : SignedSimpleGraph V) (E : Set (Sym2 V)) :
     -(Γ.deleteEdges E) = (-Γ).deleteEdges E := rfl
 
@@ -319,12 +353,16 @@ def induce (Γ : SignedSimpleGraph V) (S : Set V) : SignedSimpleGraph S where
 theorem induce_def (Γ : SignedSimpleGraph V) (S : Set V) :
     Γ.induce S = ⟨Γ.pos.induce S, Γ.neg.induce S, SimpleGraph.disjoint_left.mpr
       fun _ _ hp hn ↦ SimpleGraph.disjoint_left.mp Γ.disjoint _ _ hp hn⟩ := rfl
+
 @[simp, grind =] theorem pos_induce (Γ : SignedSimpleGraph V) (S : Set V) :
     (Γ.induce S).pos = Γ.pos.induce S := rfl
+
 @[simp, grind =] theorem neg_induce (Γ : SignedSimpleGraph V) (S : Set V) :
     (Γ.induce S).neg = Γ.neg.induce S := rfl
+
 @[simp] theorem toSimpleGraph_induce (Γ : SignedSimpleGraph V) (S : Set V) :
     (Γ.induce S).toSimpleGraph = Γ.toSimpleGraph.induce S := by ext x y; simp [toSimpleGraph_adj]
+
 theorem edgeSign_induce (Γ : SignedSimpleGraph V) (S : Set V) (e : Sym2 S) :
     (Γ.induce S).edgeSign e = Γ.edgeSign (e.map Subtype.val) := by
   classical induction e using Sym2.ind with | _ x y => simp [edgeSign_def]
@@ -339,12 +377,17 @@ variable {V : Type*} (Γ : SignedSimpleGraph V) [Fintype V]
 
 /-- The positive degree `d_Γ⁺(v)` of vertex `v`. -/
 noncomputable def posDegree (v : V) : ℕ := by classical exact Γ.pos.degree v
+
 theorem posDegree_def (v : V) : Γ.posDegree v = by classical exact Γ.pos.degree v := rfl
+
 /-- The negative degree `d_Γ⁻(v)` of vertex `v`. -/
 noncomputable def negDegree (v : V) : ℕ := by classical exact Γ.neg.degree v
+
 theorem negDegree_def (v : V) : Γ.negDegree v = by classical exact Γ.neg.degree v := rfl
+
 /-- The net degree `d_Γ^±(v) = d_Γ⁺(v) - d_Γ⁻(v)` of vertex `v` in `Γ`. -/
 noncomputable def netDegree (v : V) : ℤ := (Γ.posDegree v : ℤ) - (Γ.negDegree v : ℤ)
+
 theorem netDegree_def (v : V) :
     Γ.netDegree v = (Γ.posDegree v : ℤ) - (Γ.negDegree v : ℤ) := rfl
 
@@ -363,7 +406,9 @@ theorem negDegree_eq_degree [DecidableRel Γ.neg.Adj] (v : V) :
     Fintype.card_eq_nat_card]
 
 @[simp] theorem posDegree_neg (v : V) : (-Γ).posDegree v = Γ.negDegree v := rfl
+
 @[simp] theorem negDegree_neg (v : V) : (-Γ).negDegree v = Γ.posDegree v := rfl
+
 @[simp] theorem netDegree_neg (v : V) : (-Γ).netDegree v = -Γ.netDegree v := by
   simp only [netDegree_def, posDegree_neg, negDegree_neg]; omega
 
@@ -423,21 +468,28 @@ variable {V : Type*} (Γ : SignedSimpleGraph V) (E : Finset (Sym2 V))
 /-- The number `m⁺(E)` of positive edges of `Γ` in a finset `E`. -/
 noncomputable def posEdgeCount : ℕ := by
   classical exact (E.filter fun e ↦ e ∈ Γ.pos.edgeSet).card
+
 theorem posEdgeCount_def :
     Γ.posEdgeCount E = by classical exact (E.filter fun e ↦ e ∈ Γ.pos.edgeSet).card := rfl
+
 /-- The number `m⁻(E)` of negative edges of `Γ` in a finset `E`. -/
 noncomputable def negEdgeCount : ℕ := by
   classical exact (E.filter fun e ↦ e ∈ Γ.neg.edgeSet).card
+
 theorem negEdgeCount_def :
     Γ.negEdgeCount E = by classical exact (E.filter fun e ↦ e ∈ Γ.neg.edgeSet).card := rfl
+
 /-- The sign `σ(E) = ∏ e ∈ E, Γ.edgeSign e` of a finite edge set `E`. -/
 noncomputable def edgeSetSign : ℤ := ∏ e ∈ E, Γ.edgeSign e
+
 theorem edgeSetSign_def : Γ.edgeSetSign E = ∏ e ∈ E, Γ.edgeSign e := rfl
 
 @[simp] theorem posEdgeCount_neg : (-Γ).posEdgeCount E = Γ.negEdgeCount E := by
   classical simp [posEdgeCount_def, negEdgeCount_def]
+
 @[simp] theorem negEdgeCount_neg : (-Γ).negEdgeCount E = Γ.posEdgeCount E := by
   classical simp [posEdgeCount_def, negEdgeCount_def]
+
 @[simp] theorem edgeSetSign_empty : Γ.edgeSetSign ∅ = 1 := by simp [edgeSetSign_def]
 
 variable {Γ E}
@@ -533,13 +585,17 @@ instance : EquivLike (Γ₁ ≃ₛ Γ₂) V₁ V₂ where
 
 @[ext] theorem ext {e₁ e₂ : Γ₁ ≃ₛ Γ₂} (h : ∀ v : V₁, e₁ v = e₂ v) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 @[simp] theorem coe_toEquiv (e : Γ₁ ≃ₛ Γ₂) : ⇑e.toEquiv = ⇑e := rfl
+
 @[simp] theorem coe_mk (e : V₁ ≃ V₂)
     (hp : ∀ {u v : V₁}, Γ₂.pos.Adj (e u) (e v) ↔ Γ₁.pos.Adj u v)
     (hn : ∀ {u v : V₁}, Γ₂.neg.Adj (e u) (e v) ↔ Γ₁.neg.Adj u v) :
     ⇑(Iso.mk e hp hn : Γ₁ ≃ₛ Γ₂) = ⇑e := rfl
+
 @[simp] theorem map_pos_iff (e : Γ₁ ≃ₛ Γ₂) {u v : V₁} :
     Γ₂.pos.Adj (e u) (e v) ↔ Γ₁.pos.Adj u v := e.map_pos_iff'
+
 @[simp] theorem map_neg_iff (e : Γ₁ ≃ₛ Γ₂) {u v : V₁} :
     Γ₂.neg.Adj (e u) (e v) ↔ Γ₁.neg.Adj u v := e.map_neg_iff'
 
@@ -561,9 +617,12 @@ def symm (e : Γ₁ ≃ₛ Γ₂) : Γ₂ ≃ₛ Γ₁ where
 
 @[simp, grind =] theorem symm_apply_apply (e : Γ₁ ≃ₛ Γ₂) (v : V₁) : e.symm (e v) = v :=
   e.toEquiv.symm_apply_apply v
+
 @[simp, grind =] theorem apply_symm_apply (e : Γ₁ ≃ₛ Γ₂) (w : V₂) : e (e.symm w) = w :=
   e.toEquiv.apply_symm_apply w
+
 @[simp] theorem symm_symm (e : Γ₁ ≃ₛ Γ₂) : e.symm.symm = e := Iso.ext fun _ ↦ rfl
+
 @[simp] theorem symm_refl (Γ : SignedSimpleGraph V₁) : (refl Γ).symm = refl Γ := Iso.ext fun _ ↦ rfl
 
 /-- Composition `e₁.trans e₂` of signed graph isomorphisms (`v ↦ e₂ (e₁ v)`). -/
@@ -574,7 +633,9 @@ def trans (e₁ : Γ₁ ≃ₛ Γ₂) (e₂ : Γ₂ ≃ₛ Γ₃) : Γ₁ ≃ₛ
 
 @[simp, grind =] theorem trans_apply (e₁ : Γ₁ ≃ₛ Γ₂) (e₂ : Γ₂ ≃ₛ Γ₃) (v : V₁) :
     e₁.trans e₂ v = e₂ (e₁ v) := rfl
+
 @[simp] theorem refl_trans (e : Γ₁ ≃ₛ Γ₂) : (refl Γ₁).trans e = e := Iso.ext fun _ ↦ rfl
+
 @[simp] theorem trans_refl (e : Γ₁ ≃ₛ Γ₂) : e.trans (refl Γ₂) = e := Iso.ext fun _ ↦ rfl
 
 /-- Sign reversal induces an isomorphism `(-Γ₁) ≃ₛ (-Γ₂)`. -/
@@ -588,6 +649,7 @@ def toSimpleGraphIso (e : Γ₁ ≃ₛ Γ₂) : Γ₁.toSimpleGraph ≃g Γ₂.t
   toEquiv := e.toEquiv; map_rel_iff' := by simp [toSimpleGraph_adj]
 
 @[simp] theorem coe_toSimpleGraphIso (e : Γ₁ ≃ₛ Γ₂) : ⇑e.toSimpleGraphIso = ⇑e := rfl
+
 @[simp] theorem toSimpleGraphIso_symm (e : Γ₁ ≃ₛ Γ₂) :
     (Iso.symm e).toSimpleGraphIso = e.toSimpleGraphIso.symm := rfl
 

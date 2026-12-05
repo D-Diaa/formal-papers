@@ -99,6 +99,7 @@ theorem periodicHilbertLpBoundedness_cosModeSpan :
       ← circleHilbertTransform_def, circleHilbertTransform_cosMode one_pos]
   refine ⟨hH ▸ (memLp_sinMode 1 p).const_smul c, ?_⟩
   rw [hH, one_mul, lpNorm_const_smul, lpNorm_const_smul, lpNorm_sinMode_one_eq_lpNorm_cosMode_one]
+
 private lemma abs_sin_nat_mul_le (k : ℕ) (β : ℝ) :
     |Real.sin ((k : ℝ) * β)| ≤ (k : ℝ) * |Real.sin β| := by
   induction k with
@@ -112,6 +113,7 @@ private lemma abs_sin_nat_mul_le (k : ℕ) (β : ℝ) :
       _ ≤ ((k : ℝ) * |Real.sin β|) * 1 + 1 * |Real.sin β| := by
           gcongr <;> exact Real.abs_cos_le_one _
       _ = ((k + 1 : ℕ) : ℝ) * |Real.sin β| := by push_cast; ring
+
 private lemma two_sin_mul_sum_sin (m : ℕ) (α : ℝ) :
     2 * Real.sin α * ∑ j ∈ Finset.range m, Real.sin (((j + 1 : ℕ) : ℝ) * (2 * α)) =
       Real.cos α - Real.cos (((2 * m + 1 : ℕ) : ℝ) * α) := by
@@ -125,6 +127,7 @@ private lemma two_sin_mul_sum_sin (m : ℕ) (α : ℝ) :
     rw [show ((2 * m + 2 : ℕ) : ℝ) * α + α = ((2 * (m + 1) + 1 : ℕ) : ℝ) * α by push_cast; ring]
       at h2
     rw [show ((m + 1 : ℕ) : ℝ) * (2 * α) = ((2 * m + 2 : ℕ) : ℝ) * α by push_cast; ring]; linarith
+
 private lemma abel_sum_diff_identity (D : ℕ → ℝ) (M K : ℕ) :
     (∑ j ∈ Finset.Ico M (M + K), ((j + 1 : ℝ))⁻¹ * (D (j + 1) - D j)) =
       ((M + K + 1 : ℝ))⁻¹ * D (M + K) - ((M + 1 : ℝ))⁻¹ * D M +
@@ -134,6 +137,7 @@ private lemma abel_sum_diff_identity (D : ℕ → ℝ) (M K : ℕ) :
   | succ K ih =>
     rw [← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right M K),
       Finset.sum_Ico_succ_top (Nat.le_add_right M K), ih]; push_cast; ring
+
 private lemma abs_sawtooth_sum_le_four (N : ℕ) (α : ℝ) :
     |∑ j ∈ Finset.range N, ((j + 1 : ℝ))⁻¹ * Real.sin (((j + 1 : ℕ) : ℝ) * (2 * α))| ≤ 4 := by
   by_cases hs : Real.sin α = 0
@@ -215,6 +219,7 @@ private lemma abs_sawtooth_sum_le_four (N : ℕ) (α : ℝ) :
           2 / (((M + 1 : ℕ) : ℝ) * |Real.sin α|) by push_cast; field_simp [hpos.ne']; ring] at h1
         exact h1.trans (div_le_self zero_le_two hM_gt.le)
       exact (abs_add_le _ _).trans (by linarith [hhead M le_rfl, htail])
+
 private lemma sawtooth_hilbert_package (N : ℕ) :
     let fN : UnitAddCircle → ℝ := ∑ j ∈ Finset.range N, ((j + 1 : ℝ))⁻¹ • sinMode ((j + 1 : ℕ) : ℤ)
     SummableCircleMultiplier hilbertTransformSymbol fN ∧ Continuous fN ∧ circleHilbertTransform fN =
@@ -315,6 +320,7 @@ theorem KenigPonceVegaPeriodicLeibnizStatement.periodicKatoPonceLeibnizAt
     [IsKatoPonceExponents r p₁ q₁ p₂ q₂] (hs : 0 < s) :
     PeriodicKatoPonceLeibnizAt Set.univ s r p₁ q₁ p₂ q₂ :=
   (kenigPonceVegaPeriodicLeibnizStatement_iff.mp hKP).periodicKatoPonceLeibnizAt hs
+
 private lemma circleFracLaplacian_cosMode_one_sq (s a b : ℝ) (hs : s ≠ 0) :
     circleFracLaplacian s ((a • cosMode 1) * (b • cosMode 1)) =
       ((a * b / 2) * fracLaplacianSymbol s 2) • cosMode 2 := by
@@ -392,6 +398,7 @@ theorem periodicKatoPonceLeibniz_cosModeSpan : PeriodicKatoPonceLeibniz cosModeS
               lpNorm (b • cosMode 1) q₂ volume) :=
         (mul_le_mul_of_nonneg_right (by linarith) hterm1_nn).trans
           (mul_le_mul_of_nonneg_left (by linarith) hC_nn)
+
 private lemma paraproduct_neg_one_low_bound {n : ℤ} (hn : 0 < n) :
     MemCircleMultiplierDomain
       (fun k ↦ (fracLaplacianSymbol (-1) k : ℂ)) (cosMode n * cosMode (n + 1)) ∧
@@ -713,6 +720,7 @@ theorem periodicFractionalSobolevEmbedding_cosModeSpan :
     _ = Real.sqrt 2 * (|c| * 1 * (Real.sqrt 2)⁻¹) := by field_simp
     _ ≤ Real.sqrt 2 * (|c| * fracLaplacianSymbol (1 / 2 - 1 / q) 1 * (Real.sqrt 2)⁻¹) := by
           gcongr
+
 private lemma half_le_lpNorm_cosMode_one {n : ℤ} (hn : n ≠ 0) :
     (1 : ℝ) / 2 ≤ lpNorm (cosMode n) 1 volume := by
   rw [lpNorm_one_eq_integral_norm (continuous_cosMode n).aestronglyMeasurable,

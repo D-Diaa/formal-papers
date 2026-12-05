@@ -182,9 +182,12 @@ instance : SMul A (L2 I A E) where
     exact (φ.hasSum x.summable_inner.hasSum).summable⟩
 
 @[simp, grind =] lemma zero_apply (i : I) : (0 : L2 I A E) i = 0 := rfl
+
 @[simp, grind =] lemma neg_apply (x : L2 I A E) (i : I) : (-x) i = -x i := rfl
+
 @[simp, grind =] lemma smul_complex_apply (c : ℂ) (x : L2 I A E) (i : I) :
     (c • x) i = c • x i := rfl
+
 @[simp, grind =] lemma smul_op_apply (a : A) (x : L2 I A E) (i : I) :
     (a • x) i = a • x i := rfl
 
@@ -228,6 +231,7 @@ instance : Sub (L2 I A E) where
       ((summable_inner_cross y x).sub y.summable_inner)⟩
 
 @[simp, grind =] lemma add_apply (x y : L2 I A E) (i : I) : (x + y) i = x i + y i := rfl
+
 @[simp, grind =] lemma sub_apply (x y : L2 I A E) (i : I) : (x - y) i = x i - y i := rfl
 
 instance instAddCommGroup : AddCommGroup (L2 I A E) :=

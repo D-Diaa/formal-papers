@@ -82,11 +82,13 @@ private lemma exists_fin_seq_of_altChain {X : Type*} {R S : X → X → Prop} :
     refine ⟨q, by simp [q, hq0], by simp [q],
       fun i hi ↦ by simpa only [hi, ↓reduceIte] using hstep i, fun i hi ↦ ?_⟩
     simpa only [Nat.not_even_iff_odd.mpr hi, ↓reduceIte] using hstep i
+
 private def finFreeHom {L : Language.{u, v}}
     (K : Set (Bundled.{max u w} L.Structure)) {k : ℕ} (r : ℕ) (τ : Fin k → Fin r) :
     FreeAlgebra K (ULift.{max u w} (Fin k)) →[L] FreeAlgebra K (ULift.{max u w} (Fin r)) :=
   FreeAlgebra.lift (fun _ _ ht ↦ FreeAlgebra.satisfiesEquation_of_equationalCongruence _ ht)
     (FreeAlgebra.iot K _ ∘ fun i ↦ ULift.up (τ i.down))
+
 private lemma satisfiesEquation_of_quotMk_eq {L : Language.{u, v}}
     {K : Set (Bundled.{max u w} L.Structure)} {k : ℕ} {s₁ s₂ : L.Term (ULift.{max u w} (Fin k))}
     {A : Bundled.{max u w} L.Structure} (hA : A ∈ K)
@@ -95,6 +97,7 @@ private lemma satisfiesEquation_of_quotMk_eq {L : Language.{u, v}}
     SatisfiesEquation A (s₁.relabel ULift.down) (s₂.relabel ULift.down) :=
   satisfiesEquation_iff.mpr fun ν ↦ by
     simpa only [Term.realize_relabel] using FreeAlgebra.quotMk_eq_iff.mp h A hA (ν ∘ ULift.down)
+
 private lemma satisfiesEquation_relabel_of_ker {L : Language.{u, v}}
     {K : Set (Bundled.{max u w} L.Structure)} {k r : ℕ} (τ : Fin k → Fin r)
     {s₁ s₂ : L.Term (ULift.{max u w} (Fin k))} {A : Bundled.{max u w} L.Structure} (hA : A ∈ K)
@@ -108,6 +111,7 @@ private lemma satisfiesEquation_relabel_of_ker {L : Language.{u, v}}
   exact satisfiesEquation_iff.mpr fun ν ↦ by
     simpa only [Term.realize_relabel, Function.comp_def] using
       FreeAlgebra.quotMk_eq_iff.mp h A hA (ν ∘ ULift.down)
+
 private lemma forall_finEqs_classHSP {L : Language.{u, v}} {E : Set L.FinEquation}
     {K : Set (Bundled.{w} L.Structure)} (hK : ∀ A ∈ K, ∀ e ∈ E, SatisfiesEquation A e.2.1 e.2.2)
     {B : Bundled.{w} L.Structure} (hB : B ∈ classHSP K) :
@@ -129,6 +133,7 @@ def IsDayTermSeqOn (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (m i.castSucc).realize ![x, x, w, w] = (m i.succ).realize ![x, x, w, w]) ∧
   (∀ (i : Fin n), Odd i.1 → ∀ x y w : M,
     (m i.castSucc).realize ![x, y, y, w] = (m i.succ).realize ![x, y, y, w])
+
 /-- Definitional unfolding of `IsDayTermSeqOn L M m`. -/
 theorem isDayTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (m : Fin (n + 1) → L.Term (Fin 4)) : IsDayTermSeqOn L M m =
@@ -139,6 +144,7 @@ theorem isDayTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M] {n
          (m i.castSucc).realize ![x, x, w, w] = (m i.succ).realize ![x, x, w, w]) ∧
        (∀ (i : Fin n), Odd i.1 → ∀ x y w : M,
          (m i.castSucc).realize ![x, y, y, w] = (m i.succ).realize ![x, y, y, w])) := rfl
+
 /-- Equational characterization of a Day shifting term sequence `IsDayTermSeqOn L M m`. -/
 @[grind =] theorem isDayTermSeqOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M] {n : ℕ}
     {m : Fin (n + 1) → L.Term (Fin 4)} : IsDayTermSeqOn L M m ↔
@@ -149,12 +155,15 @@ theorem isDayTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M] {n
         (m i.castSucc).realize ![x, x, w, w] = (m i.succ).realize ![x, x, w, w]) ∧
       (∀ (i : Fin n), Odd i.1 → ∀ x y w : M,
         (m i.castSucc).realize ![x, y, y, w] = (m i.succ).realize ![x, y, y, w]) := Iff.rfl
+
 /-- `m` is a *Day term sequence* across `K` if `IsDayTermSeqOn L A m` holds for every `A ∈ K`. -/
 def IsDayTermSeq {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (m : Fin (n + 1) → L.Term (Fin 4)) : Prop := ∀ A ∈ K, IsDayTermSeqOn L A m
+
 /-- Definitional unfolding of `IsDayTermSeq K m`. -/
 theorem isDayTermSeq_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (m : Fin (n + 1) → L.Term (Fin 4)) : IsDayTermSeq K m = ∀ A ∈ K, IsDayTermSeqOn L A m := rfl
+
 /-- Pointwise characterization of `IsDayTermSeq K m` across members `A ∈ K`. -/
 @[simp, grind =] theorem isDayTermSeq_iff {L : Language.{u, v}} {K : Set (Bundled.{w} L.Structure)}
     {n : ℕ} {m : Fin (n + 1) → L.Term (Fin 4)} :
@@ -168,6 +177,7 @@ private def dayFinEqs {L : Language.{u, v}} {n : ℕ}
     e = ⟨2, (m i.castSucc).relabel ![0, 0, 1, 1], (m i.succ).relabel ![0, 0, 1, 1]⟩} ∪
   {e | ∃ (i : Fin n) (_ : Odd i.1),
     e = ⟨3, (m i.castSucc).relabel ![0, 1, 1, 2], (m i.succ).relabel ![0, 1, 1, 2]⟩}
+
 private lemma isDayTermSeqOn_iff_dayFinEqs {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {n : ℕ} {m : Fin (n + 1) → L.Term (Fin 4)} :
     IsDayTermSeqOn L M m ↔ ∀ e ∈ dayFinEqs m, SatisfiesEquation M e.2.1 e.2.2 := by
@@ -207,34 +217,42 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {n : ℕ}
 /-- Day boundary law (D1, left endpoint): `(m 0).realize ![x, y, z, w] = x`. -/
 theorem zero_realize (hm : IsDayTermSeqOn L M m) (x y z w : M) : (m 0).realize ![x, y, z, w] = x :=
   hm.1 x y z w
+
 /-- Day boundary law (D1, right endpoint): `(m (Fin.last n)).realize ![x, y, z, w] = w`. -/
 theorem last_realize (hm : IsDayTermSeqOn L M m) (x y z w : M) :
     (m (Fin.last n)).realize ![x, y, z, w] = w := hm.2.1 x y z w
+
 /-- Day diagonal law (D2): `(m i).realize ![x, y, y, x] = x`. -/
 theorem diag_realize (hm : IsDayTermSeqOn L M m) (i : Fin (n + 1)) (x y : M) :
     (m i).realize ![x, y, y, x] = x := hm.2.2.1 i x y
+
 /-- Day even-step law (D3) at `i : Fin n` with `Even i.1`. -/
 theorem even_step (hm : IsDayTermSeqOn L M m) (i : Fin n) (hi : Even i.1) (x w : M) :
     (m i.castSucc).realize ![x, x, w, w] = (m i.succ).realize ![x, x, w, w] := hm.2.2.2.1 i hi x w
+
 /-- Day odd-step law (D4) at `i : Fin n` with `Odd i.1`. -/
 theorem odd_step (hm : IsDayTermSeqOn L M m) (i : Fin n) (hi : Odd i.1) (x y w : M) :
     (m i.castSucc).realize ![x, y, y, w] = (m i.succ).realize ![x, y, y, w] :=
   hm.2.2.2.2 i hi x y w
+
 /-- `IsDayTermSeqOn` pushes forward along surjective `L`-homomorphisms. -/
 theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N}
     (hφ : Function.Surjective φ) (hm : IsDayTermSeqOn L M m) : IsDayTermSeqOn L N m :=
   isDayTermSeqOn_iff_dayFinEqs.mpr fun e he ↦
     (isDayTermSeqOn_iff_dayFinEqs.mp hm e he).of_surjective φ hφ
+
 /-- `IsDayTermSeqOn` restricts from `M` to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (hm : IsDayTermSeqOn L M m) :
     IsDayTermSeqOn L S m :=
   isDayTermSeqOn_iff_dayFinEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isDayTermSeqOn_iff_dayFinEqs.mp hm e he)
+
 /-- Binary direct products preserve `IsDayTermSeqOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsDayTermSeqOn L M m)
     (hN : IsDayTermSeqOn L N m) : IsDayTermSeqOn L (M × N) m :=
   isDayTermSeqOn_iff_dayFinEqs.mpr fun e he ↦
     (isDayTermSeqOn_iff_dayFinEqs.mp hM e he).prod (isDayTermSeqOn_iff_dayFinEqs.mp hN e he)
+
 /-- **Day's Shifting Lemma**: given Day shifting terms `m` on `M`, congruences `β, γ`, and a
 reflexive, symmetric, `4`-ary term-compatible relation `ρ` with `ρ ∩ β ⊆ γ`, if `ρ a b`, `ρ c d`,
 `β b c`, `γ b c`, and `β a d`, then `γ a d`. -/
@@ -268,6 +286,7 @@ theorem shiftRel (hm : IsDayTermSeqOn L M m) {ρ : M → M → Prop} {β γ : L.
     Fin.induction (γ.refl _) fun i ih ↦ γ.trans ih (hstep i)
   have hlast := hchain (Fin.last n)
   rwa [hm.zero_realize a b c d, hm.last_realize a b c d] at hlast
+
 private lemma stepChain_inf_le (hm : IsDayTermSeqOn L M m) {α β θ : L.Congruence M}
     (hθβ : θ ≤ β) (hinf : α ⊓ β ≤ θ) :
     ∀ {k : ℕ} ⦃a d : M⦄, Congruence.StepChain α θ k a d → β a d → θ a d
@@ -276,6 +295,7 @@ private lemma stepChain_inf_le (hm : IsDayTermSeqOn L M m) {α β θ : L.Congrue
     hm.shiftRel (Congruence.stepChain_refl α θ k) (Congruence.stepChain_symm α θ)
       (fun t _ _ ↦ Congruence.stepChain_realize_term α θ t)
       (hm.stepChain_inf_le hθβ hinf (k := k)) hab hcd (hθβ hbc) hbc hadβ
+
 /-- Every `L`-structure `M` admitting Day shifting terms is congruence-modular. -/
 theorem isCongruenceModular (hm : IsDayTermSeqOn L M m) : IsCongruenceModular L M := by
   refine ⟨fun {γ} α {β} hγβ x z ⟨hsup, hxzβ⟩ ↦ ?_⟩
@@ -292,6 +312,7 @@ theorem IsDayTermSeq.isDayTermSeqOn_of_mem_classHSP {L : Language.{u, v}}
     IsDayTermSeqOn L B m :=
   isDayTermSeqOn_iff_dayFinEqs.mpr
     (forall_finEqs_classHSP (fun A hA ↦ isDayTermSeqOn_iff_dayFinEqs.mp (hm A hA)) hB)
+
 /-- **Day's Maltsev Theorem**: over an algebraic language `L`, `classHSP K` is congruence-modular
 if and only if `K` admits a Day term sequence `m : Fin (n + 1) → L.Term (Fin 4)`. -/
 theorem isCongruenceModularClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
@@ -335,6 +356,7 @@ theorem isCongruenceModularClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebra
       ((ht₀ i.castSucc).symm ▸ (ht₀ i.succ).symm ▸ (hqe i hi).1)
   · exact satisfiesEquation_relabel_of_ker ![0, 1, 1, 2] hA
       ((ht₀ i.castSucc).symm ▸ (ht₀ i.succ).symm ▸ hqo i hi)
+
 /-- Day's Maltsev characterization specialized to an equational variety `V`. -/
 theorem IsEquationalVariety.isCongruenceModularClass_iff {L : Language.{u, v}} [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
@@ -357,6 +379,7 @@ def IsJonssonTermSeqOn (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : �
     (d i.castSucc).realize ![x, x, z] = (d i.succ).realize ![x, x, z]) ∧
   (∀ (i : Fin n), Odd i.1 → ∀ x z : M,
     (d i.castSucc).realize ![x, z, z] = (d i.succ).realize ![x, z, z])
+
 /-- Definitional unfolding of `IsJonssonTermSeqOn L M d`. -/
 theorem isJonssonTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (d : Fin (n + 1) → L.Term (Fin 3)) : IsJonssonTermSeqOn L M d =
@@ -367,6 +390,7 @@ theorem isJonssonTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M
          (d i.castSucc).realize ![x, x, z] = (d i.succ).realize ![x, x, z]) ∧
        (∀ (i : Fin n), Odd i.1 → ∀ x z : M,
          (d i.castSucc).realize ![x, z, z] = (d i.succ).realize ![x, z, z])) := rfl
+
 /-- Equational characterization of a Jónsson term sequence `IsJonssonTermSeqOn L M d`. -/
 @[grind =] theorem isJonssonTermSeqOn_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {n : ℕ} {d : Fin (n + 1) → L.Term (Fin 3)} : IsJonssonTermSeqOn L M d ↔
@@ -377,13 +401,16 @@ theorem isJonssonTermSeqOn_def (L : Language.{u, v}) (M : Type w) [L.Structure M
         (d i.castSucc).realize ![x, x, z] = (d i.succ).realize ![x, x, z]) ∧
       (∀ (i : Fin n), Odd i.1 → ∀ x z : M,
         (d i.castSucc).realize ![x, z, z] = (d i.succ).realize ![x, z, z]) := Iff.rfl
+
 /-- `d` is a *Jónsson term sequence* across `K` if `IsJonssonTermSeqOn L A d` holds on `K`. -/
 def IsJonssonTermSeq {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (d : Fin (n + 1) → L.Term (Fin 3)) : Prop := ∀ A ∈ K, IsJonssonTermSeqOn L A d
+
 /-- Definitional unfolding of `IsJonssonTermSeq K d`. -/
 theorem isJonssonTermSeq_def {L : Language.{u, v}} (K : Set (Bundled.{w} L.Structure)) {n : ℕ}
     (d : Fin (n + 1) → L.Term (Fin 3)) :
     IsJonssonTermSeq K d = ∀ A ∈ K, IsJonssonTermSeqOn L A d := rfl
+
 /-- Pointwise characterization of `IsJonssonTermSeq K d` across members `A ∈ K`. -/
 @[simp, grind =] theorem isJonssonTermSeq_iff {L : Language.{u, v}}
     {K : Set (Bundled.{w} L.Structure)} {n : ℕ} {d : Fin (n + 1) → L.Term (Fin 3)} :
@@ -397,6 +424,7 @@ private def jonssonFinEqs {L : Language.{u, v}} {n : ℕ}
     e = ⟨2, (d i.castSucc).relabel ![0, 0, 1], (d i.succ).relabel ![0, 0, 1]⟩} ∪
   {e | ∃ (i : Fin n) (_ : Odd i.1),
     e = ⟨2, (d i.castSucc).relabel ![0, 1, 1], (d i.succ).relabel ![0, 1, 1]⟩}
+
 private lemma isJonssonTermSeqOn_iff_jonssonFinEqs {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {n : ℕ} {d : Fin (n + 1) → L.Term (Fin 3)} :
     IsJonssonTermSeqOn L M d ↔ ∀ e ∈ jonssonFinEqs d, SatisfiesEquation M e.2.1 e.2.2 := by
@@ -442,34 +470,42 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M] {n : ℕ}
 /-- Jónsson boundary law (J1, left endpoint): `(d 0).realize ![x, y, z] = x`. -/
 theorem zero_realize (hd : IsJonssonTermSeqOn L M d) (x y z : M) : (d 0).realize ![x, y, z] = x :=
   hd.1 x y z
+
 /-- Jónsson boundary law (J1, right endpoint): `(d (Fin.last n)).realize ![x, y, z] = z`. -/
 theorem last_realize (hd : IsJonssonTermSeqOn L M d) (x y z : M) :
     (d (Fin.last n)).realize ![x, y, z] = z := hd.2.1 x y z
+
 /-- Jónsson majority-diagonal law (J2): `(d i).realize ![x, y, x] = x`. -/
 theorem diag_realize (hd : IsJonssonTermSeqOn L M d) (i : Fin (n + 1)) (x y : M) :
     (d i).realize ![x, y, x] = x := hd.2.2.1 i x y
+
 /-- Jónsson even-step law (J3) at `i : Fin n` with `Even i.1`. -/
 theorem even_step (hd : IsJonssonTermSeqOn L M d) (i : Fin n) (hi : Even i.1) (x z : M) :
     (d i.castSucc).realize ![x, x, z] = (d i.succ).realize ![x, x, z] := hd.2.2.2.1 i hi x z
+
 /-- Jónsson odd-step law (J4) at `i : Fin n` with `Odd i.1`. -/
 theorem odd_step (hd : IsJonssonTermSeqOn L M d) (i : Fin n) (hi : Odd i.1) (x z : M) :
     (d i.castSucc).realize ![x, z, z] = (d i.succ).realize ![x, z, z] := hd.2.2.2.2 i hi x z
+
 /-- `IsJonssonTermSeqOn` pushes forward along surjective `L`-homomorphisms. -/
 theorem of_surjective {N : Type w'} [L.Structure N] {φ : M →[L] N}
     (hφ : Function.Surjective φ) (hd : IsJonssonTermSeqOn L M d) : IsJonssonTermSeqOn L N d :=
   isJonssonTermSeqOn_iff_jonssonFinEqs.mpr fun e he ↦
     (isJonssonTermSeqOn_iff_jonssonFinEqs.mp hd e he).of_surjective φ hφ
+
 /-- `IsJonssonTermSeqOn` restricts from `M` to any `L`-substructure `S : L.Substructure M`. -/
 theorem restrictSubstructure {S : L.Substructure M} (hd : IsJonssonTermSeqOn L M d) :
     IsJonssonTermSeqOn L S d :=
   isJonssonTermSeqOn_iff_jonssonFinEqs.mpr fun e he ↦
     S.subtype.satisfiesEquation (isJonssonTermSeqOn_iff_jonssonFinEqs.mp hd e he)
+
 /-- Binary direct products preserve `IsJonssonTermSeqOn`. -/
 theorem prod {N : Type w'} [L.Structure N] (hM : IsJonssonTermSeqOn L M d)
     (hN : IsJonssonTermSeqOn L N d) : IsJonssonTermSeqOn L (M × N) d :=
   isJonssonTermSeqOn_iff_jonssonFinEqs.mpr fun e he ↦
     (isJonssonTermSeqOn_iff_jonssonFinEqs.mp hM e he).prod
       (isJonssonTermSeqOn_iff_jonssonFinEqs.mp hN e he)
+
 /-- Every `L`-structure `M` admitting Jónsson terms is congruence-distributive. -/
 theorem isCongruenceDistributive (hd : IsJonssonTermSeqOn L M d) :
     IsCongruenceDistributive L M := by
@@ -503,6 +539,7 @@ theorem isCongruenceDistributive (hd : IsJonssonTermSeqOn L M d) :
     Fin.induction (θ.refl _) fun i ih ↦ θ.trans ih (hstep i)
   have hlast := hchain (Fin.last n)
   rwa [hd.zero_realize x x z, hd.last_realize x x z] at hlast
+
 /-- **Jónsson's Commutator–Meet Theorem**: on any `L`-structure `M` admitting Jónsson terms `d`,
 the congruence commutator coincides with the lattice meet: `α.commutator β = α ⊓ β`. -/
 theorem commutator_eq_inf (hd : IsJonssonTermSeqOn L M d) (α β : L.Congruence M) :
@@ -542,6 +579,7 @@ theorem IsJonssonTermSeq.isJonssonTermSeqOn_of_mem_classHSP {L : Language.{u, v}
     IsJonssonTermSeqOn L B d :=
   isJonssonTermSeqOn_iff_jonssonFinEqs.mpr
     (forall_finEqs_classHSP (fun A hA ↦ isJonssonTermSeqOn_iff_jonssonFinEqs.mp (hd A hA)) hB)
+
 /-- **Jónsson's Maltsev Theorem**: over an algebraic language `L`, `classHSP K` is
 congruence-distributive iff `K` admits Jónsson terms `d : Fin (n + 1) → L.Term (Fin 3)`. -/
 theorem isCongruenceDistributiveClass_classHSP_iff {L : Language.{u, v}} [L.IsAlgebraic]
@@ -580,6 +618,7 @@ theorem isCongruenceDistributiveClass_classHSP_iff {L : Language.{u, v}} [L.IsAl
       ((ht₀ i.castSucc).symm ▸ (ht₀ i.succ).symm ▸ (hqe i hi).2)
   · exact satisfiesEquation_relabel_of_ker ![0, 1, 1] hA
       ((ht₀ i.castSucc).symm ▸ (ht₀ i.succ).symm ▸ (hqo i hi).2)
+
 /-- Jónsson's Maltsev characterization specialized to an equational variety `V`. -/
 theorem IsEquationalVariety.isCongruenceDistributiveClass_iff {L : Language.{u, v}} [L.IsAlgebraic]
     {V : Set (Bundled.{max u w} L.Structure)} (hV : IsEquationalVariety V) :
@@ -587,6 +626,7 @@ theorem IsEquationalVariety.isCongruenceDistributiveClass_iff {L : Language.{u, 
       ∃ (n : ℕ) (d : Fin (n + 1) → L.Term (Fin 3)), IsJonssonTermSeq V d := by
   conv_lhs => rw [isEquationalVariety_iff_eq_classHSP.mp hV]
   exact isCongruenceDistributiveClass_classHSP_iff V
+
 /-- **Commutator–Meet Identity in Congruence-Distributive Varieties**: over an algebraic language
 `L`, if `classHSP K` is congruence-distributive, then `α.commutator β = α ⊓ β` holds on `B`. -/
 theorem commutator_eq_inf_of_isCongruenceDistributiveClass {L : Language.{u, v}} [L.IsAlgebraic]
@@ -606,11 +646,14 @@ inductive LatOp : ℕ → Type
   | inf : LatOp 2
   /-- Binary join symbol of arity `2`. -/
   | sup : LatOp 2
+
 /-- Algebraic first-order language `latLanguage` generated by two binary lattice operations. -/
 def latLanguage : Language.{0, 0} := ⟨LatOp, fun _ ↦ Empty⟩
+
 /-- `latLanguage` has empty relation types at every arity and is therefore algebraic. -/
 instance instIsAlgebraicLatLanguage : latLanguage.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
+
 /-- Two-element distributive lattice carrier equipping `Bool` with `&&` and `||`. -/
 @[ext] structure BoolLat : Type where
   /-- Construct an element of `BoolLat` from `Bool`. -/
@@ -622,23 +665,29 @@ namespace BoolLat
 /-- Decidable equality on `BoolLat`. -/
 instance instDecidableEq : DecidableEq BoolLat :=
   fun a b ↦ decidable_of_iff (a.toBool = b.toBool) BoolLat.ext_iff.symm
+
 /-- Explicit two-element `Fintype` instance on `BoolLat`. -/
 instance instFintype : Fintype BoolLat := ⟨{⟨false⟩, ⟨true⟩}, by rintro ⟨_ | _⟩ <;> simp⟩
+
 /-- `BoolLat` has two distinct elements `⟨false⟩` and `⟨true⟩`. -/
 instance instNontrivial : Nontrivial BoolLat :=
   ⟨⟨false⟩, ⟨true⟩, fun h ↦ Bool.false_ne_true (congrArg BoolLat.toBool h)⟩
+
 /-- `latLanguage`-structure on `BoolLat` interpreting meet as `&&` and join as `||`. -/
 instance instStructure : latLanguage.Structure BoolLat where
   funMap f x := match f with
     | .inf => ⟨(x 0).toBool && (x 1).toBool⟩
     | .sup => ⟨(x 0).toBool || (x 1).toBool⟩
   RelMap r _ := Empty.elim r
+
 /-- Evaluation of the meet symbol `LatOp.inf` on `BoolLat` as Boolean conjunction. -/
 @[simp, grind =] theorem funMap_inf (x : Fin 2 → BoolLat) :
     Structure.funMap (L := latLanguage) LatOp.inf x = ⟨(x 0).toBool && (x 1).toBool⟩ := rfl
+
 /-- Evaluation of the join symbol `LatOp.sup` on `BoolLat` as Boolean disjunction. -/
 @[simp, grind =] theorem funMap_sup (x : Fin 2 → BoolLat) :
     Structure.funMap (L := latLanguage) LatOp.sup x = ⟨(x 0).toBool || (x 1).toBool⟩ := rfl
+
 /-- Eta reduction for `BoolLat.ofBool` and `BoolLat.toBool`. -/
 @[simp] theorem mk_toBool (x : BoolLat) : ofBool x.toBool = x := rfl
 end BoolLat
@@ -646,9 +695,11 @@ end BoolLat
 /-- Binary meet term constructor `t₁ ⊓ t₂` over `latLanguage`. -/
 def latInfTerm {α : Type*} (t₁ t₂ : latLanguage.Term α) : latLanguage.Term α :=
   Term.func (L := latLanguage) LatOp.inf (Fin.cases t₁ fun _ ↦ t₂)
+
 /-- Binary join term constructor `t₁ ⊔ t₂` over `latLanguage`. -/
 def latSupTerm {α : Type*} (t₁ t₂ : latLanguage.Term α) : latLanguage.Term α :=
   Term.func (L := latLanguage) LatOp.sup (Fin.cases t₁ fun _ ↦ t₂)
+
 /-- Length-`2` Jónsson term sequence `(x₀, median(x₀, x₁, x₂), x₂)` over `latLanguage`. -/
 def boolLatJonssonTerms : Fin 3 → latLanguage.Term (Fin 3)
   | 0 => Term.var 0
@@ -656,6 +707,7 @@ def boolLatJonssonTerms : Fin 3 → latLanguage.Term (Fin 3)
       (latSupTerm (latInfTerm (Term.var 0) (Term.var 1)) (latInfTerm (Term.var 1) (Term.var 2)))
       (latInfTerm (Term.var 2) (Term.var 0))
   | 2 => Term.var 2
+
 /-- `boolLatJonssonTerms` satisfies Jónsson identities (J1)–(J4) on `BoolLat`. -/
 theorem isJonssonTermSeqOn_boolLat :
     IsJonssonTermSeqOn latLanguage BoolLat boolLatJonssonTerms := by
@@ -671,6 +723,7 @@ theorem isJonssonTermSeqOn_boolLat :
   · fin_cases i
     exacts [(Nat.not_odd_zero hi).elim, BoolLat.ext <|
       (by decide : ∀ a c : Bool, (((a && c) || (c && c)) || (c && a)) = c) x z]
+
 /-- The variety `classHSP {Bundled.of BoolLat}` is congruence-distributive. -/
 theorem isCongruenceDistributiveClass_classHSP_boolLat :
     IsCongruenceDistributiveClass (classHSP {Bundled.of (c := latLanguage.Structure) BoolLat}) :=
@@ -680,11 +733,13 @@ theorem isCongruenceDistributiveClass_classHSP_boolLat :
 /-- Binary operation term constructor `t₁ * t₂` over `binLanguage`. -/
 def binMulTerm {α : Type*} (t₁ t₂ : binLanguage.Term α) : binLanguage.Term α :=
   Term.func binOp (Fin.cases t₁ fun _ ↦ t₂)
+
 /-- Length-`2` Day shifting terms `(x₀, (x₁ * x₂) * x₃, x₃)` over `binLanguage`. -/
 def boolXorDayTerms : Fin 3 → binLanguage.Term (Fin 4)
   | 0 => Term.var 0
   | 1 => binMulTerm (binMulTerm (Term.var 1) (Term.var 2)) (Term.var 3)
   | 2 => Term.var 3
+
 /-- `boolXorDayTerms` satisfies Day shifting identities (D1)–(D4) on `BoolXor`. -/
 theorem isDayTermSeqOn_boolXor : IsDayTermSeqOn binLanguage BoolXor boolXorDayTerms := by
   refine ⟨fun _ _ _ _ ↦ rfl, fun _ _ _ _ ↦ rfl, fun i ⟨x⟩ ⟨y⟩ ↦ ?_, fun i hi ⟨x⟩ ⟨w⟩ ↦ ?_,
@@ -697,11 +752,13 @@ theorem isDayTermSeqOn_boolXor : IsDayTermSeqOn binLanguage BoolXor boolXorDayTe
   · fin_cases i
     exacts [(Nat.not_odd_zero hi).elim,
       BoolXor.ext <| (by decide : ∀ b d : Bool, ((b != b) != d) = d) y w]
+
 /-- The variety `classHSP {Bundled.of BoolXor}` is congruence-modular. -/
 theorem isCongruenceModularClass_classHSP_boolXor :
     IsCongruenceModularClass (classHSP {Bundled.of (c := binLanguage.Structure) BoolXor}) :=
   (isCongruenceModularClass_classHSP_iff.{0, 0, 0} _).mpr
     ⟨2, boolXorDayTerms, by rintro A rfl; exact isDayTermSeqOn_boolXor⟩
+
 /-- `BoolXor × BoolXor` is not congruence-distributive: `ker fst`, `ker snd`, and
 `ker boolXorAddHom` form a copy of the diamond lattice `M₃`. -/
 theorem not_isCongruenceDistributive_boolXor_prod :
@@ -730,6 +787,7 @@ theorem not_isCongruenceDistributive_boolXor_prod :
         revert h a₁ b₁ a₂ b₂; decide)
   exact Bool.false_ne_true (congrArg (fun p : BoolXor × BoolXor ↦ p.1.toBool)
     (Congruence.bot_rel.mp (hle hmem)))
+
 /-- `{Bundled.of BoolXor}` admits no Jónsson term sequence of any length. -/
 theorem not_isJonssonTermSeq_boolXor {n : ℕ} (d : Fin (n + 1) → binLanguage.Term (Fin 3)) :
     ¬ IsJonssonTermSeq {Bundled.of (c := binLanguage.Structure) BoolXor} d := fun hd ↦
@@ -743,10 +801,13 @@ theorem not_isJonssonTermSeq_boolXor {n : ℕ} (d : Fin (n + 1) → binLanguage.
 /-- Canonical `Language.empty`-structure on `Fin 4` with empty function and relation maps. -/
 instance instEmptyLanguageStructureFin4 : Language.empty.Structure (Fin 4) :=
   ⟨fun f _ ↦ Empty.elim f, fun r _ ↦ Empty.elim r⟩
+
 private def emptyHomOfFn {A B : Type*} [Language.empty.Structure A] [Language.empty.Structure B]
     (f : A → B) : A →[Language.empty] B := ⟨f, fun g _ ↦ Empty.elim g, fun r _ ↦ Empty.elim r⟩
+
 private lemma emptyHomOfFn_apply {A B : Type*} [Language.empty.Structure A]
     [Language.empty.Structure B] (f : A → B) (x : A) : emptyHomOfFn f x = f x := rfl
+
 /-- Over `Language.empty`, `Fin 4` is not congruence-modular, witnessed by embedding `N₅`. -/
 theorem not_isCongruenceModular_empty_fin4 : ¬ IsCongruenceModular Language.empty (Fin 4) := by
   intro hmod
@@ -769,6 +830,7 @@ theorem not_isCongruenceModular_empty_fin4 : ¬ IsCongruenceModular Language.emp
   have h23_γ : (if (2 : Fin 4) = 1 then (0 : Fin 4) else 2) =
       (if (3 : Fin 4) = 1 then (0 : Fin 4) else 3) := (Congruence.ker_rel _).mp hmod_step
   revert h23_γ; decide
+
 /-- Over `Language.empty`, `Fin 4` admits no Day shifting term sequence of any length. -/
 theorem not_isDayTermSeqOn_empty_fin4 {n : ℕ} (m : Fin (n + 1) → Language.empty.Term (Fin 4)) :
     ¬ IsDayTermSeqOn Language.empty (Fin 4) m :=

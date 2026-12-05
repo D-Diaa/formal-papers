@@ -62,16 +62,19 @@ variable [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional �
 def hsNormSq (A : E →ₗ[𝕜] F) : ℝ :=
   have _ := FiniteDimensional.completeSpace 𝕜 E; have _ := FiniteDimensional.completeSpace 𝕜 F
   RCLike.re (trace 𝕜 E (A.adjoint ∘ₗ A))
+
 /-- The squared Hilbert–Schmidt norm of the zero linear map is `0`. -/
 @[simp] theorem hsNormSq_zero : hsNormSq (0 : E →ₗ[𝕜] F) = 0 := by
   have _ := FiniteDimensional.completeSpace 𝕜 E; have _ := FiniteDimensional.completeSpace 𝕜 F
   rw [hsNormSq, map_zero, LinearMap.zero_comp, map_zero, map_zero]
+
 omit [FiniteDimensional 𝕜 E] in
 private lemma trace_eq_sum_orthonormal {ι₀ : Type*} [Fintype ι₀] (b : OrthonormalBasis ι₀ 𝕜 E)
     (f : E →ₗ[𝕜] E) : trace 𝕜 E f = ∑ k : ι₀, inner 𝕜 (b k) (f (b k)) := by classical
   rw [trace_eq_matrix_trace 𝕜 b.toBasis f]
   refine sum_congr rfl fun k _ ↦ ?_; change toMatrix b.toBasis b.toBasis f k k = _
   rw [toMatrix_apply, b.coe_toBasis, b.coe_toBasis_repr_apply, b.repr_apply_apply]
+
 /-- Orthonormal-basis formula $\lVert A \rVert_{\mathrm{HS}}^2 = \sum_k \lVert A b_k \rVert^2$. -/
 theorem hsNormSq_eq_sum_norm_sq {ι₀ : Type*} [Fintype ι₀] (b : OrthonormalBasis ι₀ 𝕜 E)
     (A : E →ₗ[𝕜] F) : hsNormSq A = ∑ k : ι₀, ‖A (b k)‖ ^ 2 := by
@@ -79,9 +82,11 @@ theorem hsNormSq_eq_sum_norm_sq {ι₀ : Type*} [Fintype ι₀] (b : Orthonormal
   rw [hsNormSq, trace_eq_sum_orthonormal b, map_sum]
   exact sum_congr rfl fun k _ ↦ by
     rw [LinearMap.comp_apply, adjoint_inner_right, norm_sq_eq_re_inner (𝕜 := 𝕜)]
+
 /-- Nonnegativity of `hsNormSq`. -/
 lemma hsNormSq_nonneg (A : E →ₗ[𝕜] F) : 0 ≤ hsNormSq A := by classical
   rw [hsNormSq_eq_sum_norm_sq (stdOrthonormalBasis 𝕜 E)]; exact sum_nonneg fun _ _ ↦ sq_nonneg _
+
 /-- Adjoint invariance of `hsNormSq`. -/
 lemma hsNormSq_adjoint (A : E →ₗ[𝕜] F) :
     let _ : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
@@ -89,6 +94,7 @@ lemma hsNormSq_adjoint (A : E →ₗ[𝕜] F) :
     hsNormSq A.adjoint = hsNormSq A := by
   have _ := FiniteDimensional.completeSpace 𝕜 E; have _ := FiniteDimensional.completeSpace 𝕜 F
   dsimp only; rw [hsNormSq, hsNormSq, adjoint_adjoint, trace_comp_comm']
+
 private lemma re_trace_adjoint_comp_le (A B : E →ₗ[𝕜] F) :
     RCLike.re (trace 𝕜 E (A.adjoint ∘ₗ B)) ≤ sqrt (hsNormSq A) * sqrt (hsNormSq B) := by classical
   let b := stdOrthonormalBasis 𝕜 E
@@ -98,20 +104,24 @@ private lemma re_trace_adjoint_comp_le (A B : E →ₗ[𝕜] F) :
       exact (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)).trans
     ((le_sqrt_of_sq_le (sum_mul_sq_le_sq_mul_sq univ (fun k ↦ ‖A (b k)‖)
       (fun k ↦ ‖B (b k)‖))).trans_eq (sqrt_mul (sum_nonneg fun _ _ ↦ sq_nonneg _) _))
+
 private lemma adjoint_starProjection_lm (S : Submodule 𝕜 E) [CompleteSpace S] :
     S.starProjection.toLinearMap.adjoint = S.starProjection.toLinearMap :=
   LinearMap.ext fun y ↦ ext_inner_left 𝕜 fun x ↦ by
     rw [adjoint_inner_right]; exact S.inner_starProjection_left_eq_right x y
+
 omit [FiniteDimensional 𝕜 E] in
 private lemma starProjection_lm_comp_self (S : Submodule 𝕜 E) [CompleteSpace S] :
     S.starProjection.toLinearMap ∘ₗ S.starProjection.toLinearMap = S.starProjection.toLinearMap :=
   LinearMap.ext fun x ↦ S.starProjection_eq_self_iff.mpr (S.starProjection_apply_mem x)
+
 private lemma re_trace_starProjection (S : Submodule 𝕜 E) [CompleteSpace S] :
     RCLike.re (trace 𝕜 E S.starProjection.toLinearMap) = (finrank 𝕜 S : ℝ) := by
   rw [show S.starProjection.toLinearMap = S.subtype.comp S.orthogonalProjectionOnto.toLinearMap
       from rfl, trace_comp_comm', show S.orthogonalProjectionOnto.toLinearMap.comp S.subtype =
       LinearMap.id from LinearMap.ext fun u ↦ Subtype.ext (S.starProjection_eq_self_iff.mpr u.2),
     trace_id, RCLike.natCast_re]
+
 private lemma hsNormSq_starProjection (S : Submodule 𝕜 E) [CompleteSpace S] :
     hsNormSq S.starProjection.toLinearMap = (finrank 𝕜 S : ℝ) := by
   rw [hsNormSq, adjoint_starProjection_lm, starProjection_lm_comp_self, re_trace_starProjection]
@@ -126,12 +136,14 @@ def frameOp : F →ₗ[𝕜] F :=
   have _ : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
   ∑ i : ι, have _ : CompleteSpace (H i) := FiniteDimensional.completeSpace 𝕜 (H i)
     T i ∘ₗ (T i).adjoint
+
 /-- Normalized diagonal Hilbert–Schmidt Gram defect
 $N^{-1} \sum_i \lVert T_i^* T_i - I_{H_i} \rVert_{\mathrm{HS}}^2$. -/
 def diagGramDefect : ℝ :=
   (∑ i : ι, have _ : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
     have _ : CompleteSpace (H i) := FiniteDimensional.completeSpace 𝕜 (H i)
     hsNormSq ((T i).adjoint ∘ₗ T i - LinearMap.id)) / (finrank 𝕜 F : ℝ)
+
 /-- Normalized off-diagonal squared Hilbert–Schmidt Gram defect
 $N^{-1} \sum_{i \ne j} \lVert T_i^* T_j \rVert_{\mathrm{HS}}^2$. -/
 def offDiagGramDefectSq : ℝ := by classical
@@ -139,6 +151,7 @@ def offDiagGramDefectSq : ℝ := by classical
     have _ : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
     have _ : CompleteSpace (H i) := FiniteDimensional.completeSpace 𝕜 (H i)
     hsNormSq ((T i).adjoint ∘ₗ T j)) / (finrank 𝕜 F : ℝ)
+
 /-- Orthogonal-complement share of `Mᗮ` inside `(⨆ i, range (T i))ᗮ`:
 $\lVert P_{M^\perp} (I - \Pi_{\mathrm{span}}) \rVert_{\mathrm{HS}}^2 / \dim M^\perp$. -/
 def orthComplShare (M : Submodule 𝕜 F) : ℝ :=
@@ -146,6 +159,7 @@ def orthComplShare (M : Submodule 𝕜 F) : ℝ :=
   have _ : CompleteSpace Mᗮ := FiniteDimensional.completeSpace 𝕜 _
   have _ : CompleteSpace Uᗮ := FiniteDimensional.completeSpace 𝕜 _
   hsNormSq (Mᗮ.starProjection.toLinearMap ∘ₗ Uᗮ.starProjection.toLinearMap) / (finrank 𝕜 Mᗮ : ℝ)
+
 /-- For contractions, the diagonal Gram defect is bounded by the diagonal trace defect
 $N^{-1}\sum_i (\dim H_i - \lVert T_i \rVert_{\mathrm{HS}}^2)$. -/
 theorem diagGramDefect_le_traceDefect_of_opNorm_le_one (hcontr : ∀ i (x : H i), ‖T i x‖ ≤ ‖x‖) :
@@ -171,6 +185,7 @@ theorem diagGramDefect_le_traceDefect_of_opNorm_le_one (hcontr : ∀ i (x : H i)
           rw [RCLike.ofReal_sub, RCLike.ofReal_one, sub_smul, one_smul],
         norm_smul, RCLike.norm_ofReal, b.orthonormal.1 k, mul_one, sq_abs], ← hμ_eq]
   nlinarith [hμ_eq ▸ sq_nonneg ‖T i (b k)‖]
+
 private lemma hsNormSq_proj_sub_frameOp_bounds
     (hN : 0 < finrank 𝕜 F) {e η : ℝ} (he : diagGramDefect T ≤ e)
     (hη : offDiagGramDefectSq T ≤ η ^ 2) :
@@ -237,6 +252,7 @@ private lemma hsNormSq_proj_sub_frameOp_bounds
   rw [diagGramDefect, div_le_iff₀ (Nat.cast_pos.mpr hN)] at he
   rw [offDiagGramDefectSq, div_le_iff₀ (Nat.cast_pos.mpr hN)] at hη
   exact ⟨by linarith [hsNormSq_nonneg (PU - S₀)], by linarith [hsNormSq_nonneg (PU - S₀)]⟩
+
 private lemma re_trace_proj_frameOp_le (M : Submodule 𝕜 F) [CompleteSpace Mᗮ] {e : ℝ}
     (hN : 0 < finrank 𝕜 F) (he : diagGramDefect T ≤ e) :
     let P := Mᗮ.starProjection.toLinearMap
@@ -289,6 +305,7 @@ private lemma re_trace_proj_frameOp_le (M : Submodule 𝕜 F) [CompleteSpace M�
     (sum_nonneg fun _ _ ↦ Nat.cast_nonneg _)))).trans_eq
     (sqrt_mul (sum_nonneg fun _ _ ↦ Nat.cast_nonneg _) _)
   linarith
+
 /-- **Hilbert–Schmidt Near-Parseval Frame Corank Bound**:
 $\dim M^\perp \le (1 - \delta)^{-1} (\eta + 4\alpha + 4\sqrt{e})\,\dim F$. -/
 theorem hilbertSchmidt_frame_corank_le (M : Submodule 𝕜 F) {δ η e α : ℝ} (hN : 0 < finrank 𝕜 F)
@@ -429,6 +446,7 @@ theorem abstract_frame_bost_threshold_corank_le (s u τ δ η e : ℝ) (hN : 0 <
     (hdimF.symm ▸ hN) hδ0 hδ1 hη0 he0 (div_nonneg hu (by linarith))
     ((div_le_one (by linarith)).mpr (by linarith)) hδ hη he
     (by simp_rw [hdimQ M, hdimH]; exact hQ_markov)
+
 /-- **Abstract Multi-Source Frame Bost–Arakelov Evaluation Slope Theorem**. -/
 theorem abstract_frame_bost_slope_ge (s u H δ η e : ℝ) (hN : 0 < finrank K W)
     (hR : 0 < ∑ i : ι, (finrank K (V i) : ℝ)) (hdimF : finrank 𝕜 F = finrank K W)
@@ -490,6 +508,7 @@ private lemma finrank_ker_placeFiberMap {𝕜 A B : Type*} [RCLike 𝕜] (φ : K
           (Submodule.subtype_injective _).comp f.quotKerEquivRange.injective)
         (h.trans (map_zero _).symm), fun h ↦ by rw [h, map_zero]⟩,
     finrank_range_of_inj (placeFiberMap_injective φ S.subtype_injective), finrank_placeFiber]
+
 private lemma hermitian_bost_quotient_transfer {V : Type*} [AddCommGroup V] [Module K V]
     [Module (𝓞 K) V] [IsScalarTower (𝓞 K) K V] (E : HermitianLattice K V) (F : HermitianLattice K W)
     (B : V →ₗ[K] W) (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
@@ -519,6 +538,7 @@ private lemma hermitian_bost_quotient_transfer {V : Type*} [AddCommGroup V] [Mod
     quotientArakelovSlope E.subspaceDegree (ker (M.mkQ.comp B)) ⊤ - hB ≤
       arakelovSlope (quotientArakelovDegree F.subspaceDegree M) Q).trans
     (arakelovSlope_le_maximalArakelovSlope hQ_ne le_top)
+
 omit [Module (𝓞 K) W] [IsScalarTower (𝓞 K) K W] in
 private lemma finrank_range_orthProj_fiber {𝕜 V : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -563,6 +583,7 @@ private lemma hermitian_frame_bost_hyp
   ⟨fun i _ hM hker ↦ hermitian_bost_quotient_transfer (E i) F (B i) (I i) (hint i) (hh i) hM hker,
     by simpa [HermitianLattice.rank_def, arakelovSlope_subspaceDegree_top] using hmean,
     fun i hi ↦ by simpa [muMax_def] using hspread i (by rwa [HermitianLattice.rank_def])⟩
+
 omit [Fintype ι] in
 private lemma realFiber_orthProj_rank (w : {w : InfinitePlace K // w.IsReal}) (M : Submodule K W)
     (i : ι) : let _ : Module.Finite K W := Module.Finite.of_isFullLattice F.lattice
@@ -576,6 +597,7 @@ private lemma realFiber_orthProj_rank (w : {w : InfinitePlace K // w.IsReal}) (M
     (ArchRealFiber.linearEquiv (E i).metric w) _ M (B i) _ fun x ↦ by
       rw [mem_quotientRealSub_iff, ArchRealFiber.linearEquiv_apply, ContinuousLinearMap.coe_coe,
         realFiberCLM_apply]
+
 /-- **Hermitian Multi-Source Frame Threshold Corank Bound** (at a real infinite place `w`). -/
 theorem hermitian_frame_bost_threshold_corank_le_of_isReal
     (hint : ∀ i, ∀ v ∈ (E i).lattice,
@@ -611,6 +633,7 @@ theorem hermitian_frame_bost_threshold_corank_le_of_isReal
     (fun i ↦ (ArchRealFiber.linearEquiv (E i).metric w).finrank_eq.trans (finrank_placeFiber _))
     (fun M ↦ finrank_quotientRealSub F.metric M w) (realFiber_orthProj_rank E F B w)
     hb hm hu hs hτ hδ0 hδ1 hη0 he0 hδ hη he
+
 /-- **Multi-Source Near-Parseval Frame Bost–Arakelov Evaluation Slope Theorem** (real place). -/
 theorem hermitian_frame_bost_slope_ge_of_isReal
     (hint : ∀ i, ∀ v ∈ (E i).lattice,
@@ -644,6 +667,7 @@ theorem hermitian_frame_bost_slope_ge_of_isReal
     (fun i ↦ (ArchRealFiber.linearEquiv (E i).metric w).finrank_eq.trans (finrank_placeFiber _))
     (fun M ↦ finrank_quotientRealSub F.metric M w) (realFiber_orthProj_rank E F B w)
     hb hm hu hs (by rwa [minimalArakelovSlope_subspaceDegree]) hδ0 hδ1 hη0 he0 hδ hη he
+
 /-- **Multi-Source Near-Parseval Frame Bost–Arakelov Evaluation Slope Theorem** (complex place). -/
 theorem hermitian_frame_bost_slope_ge_of_isComplex
     (hint : ∀ i, ∀ v ∈ (E i).lattice,
@@ -680,6 +704,7 @@ theorem hermitian_frame_bost_slope_ge_of_isComplex
         rw [mem_quotientComplexSub_iff, ArchComplexFiber.linearEquiv_apply,
           ContinuousLinearMap.coe_coe, complexFiberCLM_apply])
     hb hm hu hs (by rwa [minimalArakelovSlope_subspaceDegree]) hδ0 hδ1 hη0 he0 hδ hη he
+
 /-- **Zero-Spread (`u = 0`) Specialization** dropping the `u * log(1 + H / u)` term cleanly. -/
 theorem hermitian_frame_bost_slope_ge_zero_spread
     (hint : ∀ i, ∀ v ∈ (E i).lattice,
@@ -704,6 +729,7 @@ theorem hermitian_frame_bost_slope_ge_zero_spread
     s - (1 - δ)⁻¹ * ((η + 4 * sqrt e) * H) ≤ F.muHat := by
   simpa using hermitian_frame_bost_slope_ge_of_isReal E F B I hint h hh w s 0 H δ η e
     hN hR hmean le_rfl (by simpa using hspread) hH hδ0 hδ1 hη0 he0 hδ hη he
+
 /-- **Field-Normalized Multi-Source Frame Bost–Arakelov Evaluation Slope Theorem** (real). -/
 theorem hermitian_frame_bost_normMuHat_ge_of_isReal
     (hint : ∀ i, ∀ v ∈ (E i).lattice,
@@ -759,6 +785,7 @@ section ConcreteRealizationsAndSharpness
 private lemma starProjection_lm_congr {𝕜 F : Type*} [RCLike 𝕜] [NormedAddCommGroup F]
     [InnerProductSpace 𝕜 F] {S₁ S₂ : Submodule 𝕜 F} [CompleteSpace S₁] [CompleteSpace S₂]
     (h : S₁ = S₂) : S₁.starProjection.toLinearMap = S₂.starProjection.toLinearMap := by subst h; rfl
+
 private lemma orthComplShare_zero_of_span {𝕜 ι F : Type*} [RCLike 𝕜] [Fintype ι]
     [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
     {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace 𝕜 (H i)]
@@ -769,6 +796,7 @@ private lemma orthComplShare_zero_of_span {𝕜 ι F : Type*} [RCLike 𝕜] [Fin
       rw [starProjection_lm_congr (by rw [hspan, top_orthogonal_eq_bot] : _ = ⊥)]
       exact LinearMap.ext fun x ↦ (mem_bot 𝕜).mp ((⊥ : Submodule 𝕜 F).starProjection_apply_mem x),
     comp_zero, hsNormSq_zero, zero_div]
+
 private lemma orthonormal_frame_defects_zero {𝕜 ι F : Type*} [RCLike 𝕜] [Fintype ι]
     [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
     {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace 𝕜 (H i)]
@@ -789,6 +817,7 @@ private lemma orthonormal_frame_defects_zero {𝕜 ι F : Type*} [RCLike 𝕜] [
     by rw [offDiagGramDefectSq, sum_eq_zero fun i _ ↦ sum_eq_zero fun j hj ↦ by
       rw [hij i j (@Finset.ne_of_mem_erase _ _ _ _ _ hj).symm, hsNormSq_zero], zero_div],
     orthComplShare_zero_of_span T hspan⟩
+
 private lemma norm_le_of_inner_eq {𝕜 A B : Type*} [RCLike 𝕜] [NormedAddCommGroup A]
     [InnerProductSpace 𝕜 A] [NormedAddCommGroup B] [InnerProductSpace 𝕜 B] {x : A} {y : B}
     (h : inner 𝕜 y y = inner 𝕜 x x) : ‖y‖ ≤ 1 * ‖x‖ := by
@@ -802,28 +831,34 @@ private lemma placeFiberProd_inl {𝕜 : Type*} [RCLike 𝕜] (φ : K →+* 𝕜
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, inl_apply, placeFiberProd_tmul, TensorProduct.tmul_zero]
   | add _ _ ha hb => rw [map_add, map_add, ha, hb, Prod.mk_add_mk, add_zero]
+
 private lemma placeFiberProd_inr {𝕜 : Type*} [RCLike 𝕜] (φ : K →+* 𝕜) (z : PlaceFiber φ V₂) :
     placeFiberProd φ (placeFiberMap φ (inr K V₁ V₂) z) = (0, z) := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, inr_apply, placeFiberProd_tmul, TensorProduct.tmul_zero]
   | add _ _ ha hb => rw [map_add, map_add, ha, hb, Prod.mk_add_mk, add_zero]
+
 private lemma placeFiberMap_fst {𝕜 : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     (z : PlaceFiber φ (V₁ × V₂)) : placeFiberMap φ (fst K V₁ V₂) z = (placeFiberProd φ z).1 := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, placeFiberProd_tmul]; rfl
   | add _ _ ha hb => rw [map_add, map_add, ha, hb]; rfl
+
 private lemma placeFiberMap_snd {𝕜 : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     (z : PlaceFiber φ (V₁ × V₂)) : placeFiberMap φ (snd K V₁ V₂) z = (placeFiberProd φ z).2 := by
   induction z using TensorProduct.inductionOn with
   | tmul _ _ => rw [placeFiberMap_tmul, placeFiberProd_tmul]; rfl
   | add _ _ ha hb => rw [map_add, map_add, ha, hb]; rfl
+
 private lemma placeFiberProd_decomp {𝕜 : Type*} [RCLike 𝕜] (φ : K →+* 𝕜)
     (z : PlaceFiber φ (V₁ × V₂)) : z = placeFiberMap φ (inl K V₁ V₂) (placeFiberProd φ z).1 +
       placeFiberMap φ (inr K V₁ V₂) (placeFiberProd φ z).2 :=
   (placeFiberProd φ).injective (by
     rw [map_add, placeFiberProd_inl, placeFiberProd_inr, Prod.mk_add_mk, add_zero, zero_add])
+
 private lemma core_inner_zero_left {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     (c : InnerProductSpace.Core 𝕜 F) (y : F) : c.inner 0 y = 0 := by simpa using c.smul_left 0 y 0
+
 private lemma core_inner_zero_right {𝕜 F : Type*} [RCLike 𝕜] [AddCommGroup F] [Module 𝕜 F]
     (c : InnerProductSpace.Core 𝕜 F) (x : F) : c.inner x 0 = 0 := by
   have h := congrArg (starRingEnd 𝕜) (c.conj_inner_symm 0 x)
@@ -847,6 +882,7 @@ private lemma inner_realFiber_orthSum (w : {w : InfinitePlace K // w.IsReal}) :
   fun ⟨x⟩ ⟨y⟩ ↦ by rw [realFiberCLM_apply, realFiberCLM_apply, ArchRealFiber.inner_of_eq,
       orthSum_metric, orthSum_realCore_inner, placeFiberProd_inl, placeFiberProd_inr]; exact
       (congrArg₂ (· + ·) (core_inner_zero_right _ _) (core_inner_zero_left _ _)).trans (add_zero _)⟩
+
 private lemma inner_complexFiber_orthSum (w : {w : InfinitePlace K // w.IsComplex}) :
     (∀ x y, inner ℂ (E₁.complexFiberCLM (E₁.orthSum E₂) (inl K V₁ V₂) w x)
         (E₁.complexFiberCLM (E₁.orthSum E₂) (inl K V₁ V₂) w y) = inner ℂ x y) ∧
@@ -863,6 +899,7 @@ private lemma inner_complexFiber_orthSum (w : {w : InfinitePlace K // w.IsComple
   fun ⟨x⟩ ⟨y⟩ ↦ by rw [complexFiberCLM_apply, complexFiberCLM_apply, ArchComplexFiber.inner_of_eq,
       orthSum_metric, orthSum_complexCore_inner, placeFiberProd_inl, placeFiberProd_inr]; exact
       (congrArg₂ (· + ·) (core_inner_zero_right _ _) (core_inner_zero_left _ _)).trans (add_zero _)⟩
+
 private lemma opNormAt_orthSum_in_le (w : InfinitePlace K) :
     E₁.opNormAt (E₁.orthSum E₂) (inl K V₁ V₂) w ≤ 1 ∧
       E₂.opNormAt (E₁.orthSum E₂) (inr K V₁ V₂) w ≤ 1 :=
@@ -872,6 +909,7 @@ private lemma opNormAt_orthSum_in_le (w : InfinitePlace K) :
   E₂.opNormAt_le_of_bound (E₁.orthSum E₂) (inr K V₁ V₂) (fun _ ↦ zero_le_one)
     (fun _ _ ↦ norm_le_of_inner_eq ((inner_realFiber_orthSum E₁ E₂ _).2.1 _ _))
     (fun _ _ ↦ norm_le_of_inner_eq ((inner_complexFiber_orthSum E₁ E₂ _).2.1 _ _)) w⟩
+
 private lemma span_range_inl_inr_real (w : {w : InfinitePlace K // w.IsReal}) :
     range (E₁.realFiberCLM (E₁.orthSum E₂) (inl K V₁ V₂) w).toLinearMap ⊔
       range (E₂.realFiberCLM (E₁.orthSum E₂) (inr K V₁ V₂) w).toLinearMap = ⊤ :=
@@ -880,6 +918,7 @@ private lemma span_range_inl_inr_real (w : {w : InfinitePlace K // w.IsReal}) :
         ⟨(placeFiberProd _ z).1⟩ + E₂.realFiberCLM _ _ w ⟨(placeFiberProd _ z).2⟩ by
       rw [realFiberCLM_apply, realFiberCLM_apply]
       exact ArchRealFiber.ext (placeFiberProd_decomp _ z)]; exact add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩
+
 private lemma span_range_inl_inr_complex (w : {w : InfinitePlace K // w.IsComplex}) :
     range (E₁.complexFiberCLM (E₁.orthSum E₂) (inl K V₁ V₂) w).toLinearMap ⊔
       range (E₂.complexFiberCLM (E₁.orthSum E₂) (inr K V₁ V₂) w).toLinearMap = ⊤ :=
@@ -902,10 +941,12 @@ private lemma arakelovHeight_le_zero_of_opNormAt_le_one (E : HermitianLattice K 
   simp only [Units.val_one, FractionalIdeal.absNorm_one, Rat.cast_one, log_one, sub_zero]
   exact sum_nonpos fun w _ ↦ mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _)
     (log_nonpos (E.opNormAt_nonneg F φ w) (h w))
+
 private lemma htMap_nonpos_of_arakelovHeight_nonpos {E : HermitianLattice K V}
     {F : HermitianLattice K W} {φ : V →ₗ[K] W} {d : ℝ} (h : E.arakelovHeight F φ d ≤ 0) :
     E.htMap F φ d ≤ 0 := by
   rw [htMap_def]; exact mul_nonpos_of_nonneg_of_nonpos (by positivity) h
+
 omit [NumberField K] in
 private lemma mem_one_smul_lattice (Λ : Submodule (𝓞 K) W) {x : W} (hx : x ∈ Λ) :
     x ∈ ((1 : (FractionalIdeal (𝓞 K)⁰ K)ˣ) : FractionalIdeal (𝓞 K)⁰ K).coeToSubmodule • Λ := by
@@ -919,6 +960,7 @@ private lemma trivial_slope_data (K : Type*) [Field K] [NumberField K] :
     rw [HermitianLattice.rank_def, finrank_self]
   ⟨hrk, by rw [muHat_def, arakelovDeg_trivial, zero_div],
     by rw [muMax_of_rank_one _ hrk, arakelovDeg_trivial]⟩
+
 /-- Every infinite place of `ℚ` is real. -/
 theorem rat_infinitePlace_isReal (w : InfinitePlace ℚ) : w.IsReal := by
   have hsum : ∑ u : InfinitePlace ℚ, u.mult = 1 := by rw [sum_mult_eq, finrank_self]
@@ -927,6 +969,7 @@ theorem rat_infinitePlace_isReal (w : InfinitePlace ℚ) : w.IsReal := by
   rcases w.isReal_or_isComplex with hr | hc
   · exact hr
   · have hm : w.mult = 2 := mult_isComplex ⟨w, hc⟩; omega
+
 /-- Every infinite place of `ℚ(i) = CyclotomicField 4 ℚ` is complex. -/
 theorem cyclotomicFour_isComplex (w : InfinitePlace (CyclotomicField 4 ℚ)) : w.IsComplex := by
   rw [← not_isReal_iff_isComplex]; intro hw
@@ -940,6 +983,7 @@ theorem cyclotomicFour_isComplex (w : InfinitePlace (CyclotomicField 4 ℚ)) : w
     eq_neg_of_add_eq_zero_left
   have hφ : (w.embedding_of_isReal hw ζ) ^ 2 = -1 := by rw [← map_pow, hsq, map_neg, map_one]
   nlinarith [sq_nonneg (w.embedding_of_isReal hw ζ)]
+
 /-- **(Sec 4a — Rank-2 over `ℚ`)**: Orthonormal 2-source frame into `trivial ℚ ⊕ trivial ℚ`
 achieving `u = η = e = δ = 0` and exact tight equality `0 = F.muHat` in the Bost frame theorem. -/
 theorem orthonormal_rankTwo_rat_frame_tight (w : InfinitePlace ℚ) :
@@ -977,6 +1021,7 @@ theorem orthonormal_rankTwo_rat_frame_tight (w : InfinitePlace ℚ) :
     (by rw [muHat_def, arakelovDeg_orthSum, arakelovDeg_trivial, add_zero, zero_div]) htight
   exact ⟨hrank, hmu, by rw [normMuHat_def, hmu, mul_zero],
     fun b ↦ htMap_nonpos_of_arakelovHeight_nonpos (hht b), hdef.1, hdef.2.1, hdef.2.2⟩
+
 /-- **(Sec 4a — Rank-3 over `ℚ`)**: Orthonormal 3-source frame into
 `trivial ℚ ⊕ (trivial ℚ ⊕ trivial ℚ)` achieving `u = η = e = δ = 0` and exact `0 = F.muHat`. -/
 theorem orthonormal_rankThree_rat_frame_tight (w : InfinitePlace ℚ) :
@@ -1038,6 +1083,7 @@ theorem orthonormal_rankThree_rat_frame_tight (w : InfinitePlace ℚ) :
     arakelovDeg_trivial, add_zero, add_zero, zero_div]) htight
   exact ⟨hrank, hmu, by rw [normMuHat_def, hmu, mul_zero],
     fun i ↦ htMap_nonpos_of_arakelovHeight_nonpos (hht i), hdef.1, hdef.2.1, hdef.2.2⟩
+
 /-- **(Sec 4a — Rank-2 over `ℚ(i)`)**: Orthonormal 2-source frame over `CyclotomicField 4 ℚ` at a
 complex infinite place achieving `u = η = e = δ = 0` and exact tight equality `0 = F.muHat`. -/
 theorem orthonormal_rankTwo_gaussian_frame_tight (w : InfinitePlace (CyclotomicField 4 ℚ)) :
@@ -1077,6 +1123,7 @@ theorem orthonormal_rankTwo_gaussian_frame_tight (w : InfinitePlace (CyclotomicF
     (by rw [muHat_def, arakelovDeg_orthSum, arakelovDeg_trivial, add_zero, zero_div]) htight
   exact ⟨hrank, hmu, by rw [normMuHat_def, hmu, mul_zero],
     fun b ↦ htMap_nonpos_of_arakelovHeight_nonpos (hht b), hdef.1, hdef.2.1, hdef.2.2⟩
+
 /-- **(Sec 4b — Drop-Horizon Sharpness)**: When $H < s - \widehat{\mu}_{\min}(\overline{F})$, the
 truncated Harder–Narasimhan layer-cake upper bound fails strictly on `diagRankTwo ℚ (1/2) 2`. -/
 theorem drop_horizon_sharpness_rat :
@@ -1123,6 +1170,7 @@ theorem drop_horizon_sharpness_rat :
   exact ⟨hH0, by dsimp only [s]; rw [hmuMin]; ring, by dsimp only [s, H]; rw [hmuMin]; linarith,
     hint_eq, by rw [hrk, hmu]; dsimp only [s]; norm_num, by
       rw [hint_eq, hrk, hmu]; dsimp only [s]; norm_num; linarith⟩
+
 /-- **(Sec 4c — Drop-Spanning Sharpness)**: A rank-1 source (`u = η = e = 0`, `h = 0`, `s = 0`)
 with orthogonal-complement share `δ = 1` on `M = range inl` gives arbitrarily negative `F.muHat`. -/
 theorem drop_spanning_sharpness_rat (w : InfinitePlace ℚ) (B : ℝ) :
@@ -1197,6 +1245,7 @@ private lemma opNormAt_orthSum_proj_le_rat (v : InfinitePlace ℚ) :
     rw [RCLike.re_to_real] at h; rw [placeFiberMap_fst]; linarith
   · have h := (E₁.metric.realCore vR).re_inner_nonneg (placeFiberProd _ z).1
     rw [RCLike.re_to_real] at h; rw [placeFiberMap_snd]; linarith
+
 private lemma muMax_orthSum_le_rat {c : ℝ} (hc0 : 0 ≤ c) (h₁ : E₁.muMax ≤ c) (h₂ : E₂.muMax ≤ c)
     (hrk : 0 < (E₁.orthSum E₂).rank) : (E₁.orthSum E₂).muMax ≤ c := by
   let A := E₁.orthSum E₂; have _ : Module.Finite ℚ V₁ := Module.Finite.of_isFullLattice E₁.lattice
@@ -1337,6 +1386,7 @@ private lemma drop_spread_of_rank32 {W : Type} [AddCommGroup W] [Module ℚ W] [
       (by dsimp [u]; positivity) (fun _ _ ↦ by simpa using hE_max) hmaxH.le le_rfl zero_lt_one
       le_rfl (by norm_num [e]) (fun _ _ _ ↦ (hδ _).le)
       (by rw [zero_pow two_ne_zero]; exact hoff.le) hdiag.le⟩
+
 /-- **(Sec 4d — Drop-Spread Sharpness)**: Rank-32 depth-5 `orthSum` counterexample to Theorem 3's
 zero-spread bound (`δ = 0`, `η = 0`, `e = 1/32`, `4√e < 1`, `s = H = (log 2)/33`,
 `u = (32/33) log 2`), where zero-spread fails while `4u log(1 + H/u)` recovers validity. -/

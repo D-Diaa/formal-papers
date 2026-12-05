@@ -51,7 +51,9 @@ open scoped ENNReal RealInnerProductSpace
 namespace PaperLib.Analysis.PDE.MultiSpeciesBoltzmann
 
 private abbrev Euc (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
 private abbrev CollTriple (d : ℕ) := (Euc d × Euc d) × Euc d
+
 private noncomputable abbrev collMeasure (d : ℕ) : Measure (CollTriple d) :=
   (volume.prod volume).prod (sphereSurfaceMeasure d)
 
@@ -60,14 +62,17 @@ private noncomputable abbrev collMeasure (d : ℕ) : Measure (CollTriple d) :=
 /-- Multi-species Boltzmann $H$-functional $\sum_{p \in \iota} \int f_p(v) \log f_p(v) \, dv$. -/
 noncomputable def multiBoltzmannHFunctional {ι : Type*} [Fintype ι] {d : ℕ}
     (f : ι → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := ∑ p : ι, ∫ v, f p v * Real.log (f p v)
+
 /-- Unfolding identity for `multiBoltzmannHFunctional`. -/
 theorem multiBoltzmannHFunctional_def {ι : Type*} [Fintype ι] {d : ℕ} :
     multiBoltzmannHFunctional (ι := ι) (d := d) = fun f ↦ ∑ p : ι, ∫ v, f p v * Real.log (f p v) :=
   by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannHFunctional`. -/
 @[simp, grind =] lemma multiBoltzmannHFunctional_apply {ι : Type*} [Fintype ι] {d : ℕ}
     (f : ι → EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannHFunctional f = ∑ p : ι, ∫ v, f p v * Real.log (f p v) := by rfl
+
 /-- Two-species unfolding of `multiBoltzmannHFunctional` on `Fin 2`. -/
 lemma multiBoltzmannHFunctional_fin_two {d : ℕ} (f : Fin 2 → EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannHFunctional f =
@@ -83,6 +88,7 @@ noncomputable def binaryBoltzmannDissipationIntegrand {d : ℕ} (m₁ m₂ : ℝ
     g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2) - f q.1.1 * g q.1.2) * Real.log
     ((f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
       g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) / (f q.1.1 * g q.1.2))
+
 /-- Unfolding identity for `binaryBoltzmannDissipationIntegrand`. -/
 theorem binaryBoltzmannDissipationIntegrand_def {d : ℕ} (m₁ m₂ : ℝ)
     (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -92,6 +98,7 @@ theorem binaryBoltzmannDissipationIntegrand_def {d : ℕ} (m₁ m₂ : ℝ)
         g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2) - f q.1.1 * g q.1.2) * Real.log
       ((f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
         g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) / (f q.1.1 * g q.1.2)) := by rfl
+
 /-- Pointwise evaluation formula for `binaryBoltzmannDissipationIntegrand`. -/
 @[simp, grind =] lemma binaryBoltzmannDissipationIntegrand_apply {d : ℕ} (m₁ m₂ : ℝ)
     (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -112,6 +119,7 @@ noncomputable def binaryBoltzmannEntropyDissipation {d : ℕ} (m₁ m₂ : ℝ)
     ((f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
       g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) / (f q.1.1 * g q.1.2))
     ∂((volume.prod volume).prod (sphereSurfaceMeasure d))
+
 /-- Unfolding identity for `binaryBoltzmannEntropyDissipation`. -/
 theorem binaryBoltzmannEntropyDissipation_def {d : ℕ} (m₁ m₂ : ℝ)
     (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) :
@@ -121,6 +129,7 @@ theorem binaryBoltzmannEntropyDissipation_def {d : ℕ} (m₁ m₂ : ℝ)
       ((f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
         g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) / (f q.1.1 * g q.1.2))
       ∂((volume.prod volume).prod (sphereSurfaceMeasure d)) := by rfl
+
 /-- Pointwise evaluation formula for `binaryBoltzmannEntropyDissipation`. -/
 @[simp, grind =] lemma binaryBoltzmannEntropyDissipation_apply {d : ℕ} (m₁ m₂ : ℝ)
     (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -131,6 +140,7 @@ theorem binaryBoltzmannEntropyDissipation_def {d : ℕ} (m₁ m₂ : ℝ)
       ((f (multiSigmaPostVel m₁ m₂ q.1.1 q.1.2 q.2) *
         g (multiSigmaPostVelStar m₁ m₂ q.1.1 q.1.2 q.2)) / (f q.1.1 * g q.1.2))
       ∂((volume.prod volume).prod (sphereSurfaceMeasure d)) := by rfl
+
 /-- Expressing `binaryBoltzmannEntropyDissipation` via `binaryBoltzmannDissipationIntegrand`. -/
 lemma binaryBoltzmannEntropyDissipation_eq_half_integral {d : ℕ} (m₁ m₂ : ℝ)
     (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -144,17 +154,20 @@ noncomputable def multiBoltzmannEntropyDissipation {ι : Type*} [Fintype ι] {d 
     (B : ι → ι → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (f : ι → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ p : ι, ∑ q : ι, binaryBoltzmannEntropyDissipation (m p) (m q) (B p q) (f p) (f q)
+
 /-- Unfolding identity for `multiBoltzmannEntropyDissipation`. -/
 theorem multiBoltzmannEntropyDissipation_def {ι : Type*} [Fintype ι] {d : ℕ} (m : ι → ℝ)
     (B : ι → ι → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannEntropyDissipation m B = fun f ↦ (1 / 2 : ℝ) * ∑ p : ι, ∑ q : ι,
       binaryBoltzmannEntropyDissipation (m p) (m q) (B p q) (f p) (f q) := by rfl
+
 /-- Pointwise evaluation formula for `multiBoltzmannEntropyDissipation`. -/
 @[simp, grind =] lemma multiBoltzmannEntropyDissipation_apply {ι : Type*} [Fintype ι] {d : ℕ}
     (m : ι → ℝ) (B : ι → ι → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (f : ι → EuclideanSpace ℝ (Fin d) → ℝ) :
     multiBoltzmannEntropyDissipation m B f = (1 / 2 : ℝ) * ∑ p : ι, ∑ q : ι,
       binaryBoltzmannEntropyDissipation (m p) (m q) (B p q) (f p) (f q) := by rfl
+
 /-- Two-species unfolding of `multiBoltzmannEntropyDissipation` on `Fin 2`. -/
 lemma multiBoltzmannEntropyDissipation_fin_two {d : ℕ} (m : Fin 2 → ℝ)
     (B : Fin 2 → Fin 2 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -171,6 +184,7 @@ private lemma sub_mul_log_div_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   · have := Real.log_neg (div_pos ha hb) ((div_lt_one hb).mpr hab); nlinarith
   · simp
   · have := Real.log_pos ((one_lt_div hb).mpr hba); nlinarith
+
 private lemma sub_mul_log_div_eq_zero_iff {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (a - b) * Real.log (a / b) = 0 ↔ a = b := by
   refine ⟨fun h ↦ ?_, by rintro rfl; simp⟩
@@ -187,6 +201,7 @@ theorem binaryBoltzmannEntropyDissipation_nonneg {d : ℕ} {m₁ m₂ : ℝ}
   rw [binaryBoltzmannEntropyDissipation_apply]
   refine mul_nonneg (by positivity) (integral_nonneg fun q ↦ ?_); rw [mul_assoc]
   exact mul_nonneg (hB _ _) (sub_mul_log_div_nonneg (mul_pos (hf _) (hg _)) (mul_pos (hf _) (hg _)))
+
 /-- Non-negativity $\mathcal{D}(f) \ge 0$ of multi-species Boltzmann entropy dissipation. -/
 theorem multiBoltzmannEntropyDissipation_nonneg {ι : Type*} [Fintype ι] {d : ℕ} {m : ι → ℝ}
     {B : ι → ι → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -228,6 +243,7 @@ private lemma multiSigmaPostVel_of_involutive {d : ℕ} {m₁ m₂ : ℝ} {q : C
         (multiSigmaTransform m₁ m₂ q).1.2 (multiSigmaTransform m₁ m₂ q).2 = q.1.2 :=
   ⟨by simpa [multiSigmaTransform_apply] using congrArg (·.1.1) hinv,
    by simpa [multiSigmaTransform_apply] using congrArg (·.1.2) hinv⟩
+
 private lemma integral_mul_log_div_eq_neg_dissipation {d : ℕ} (hd : 1 ≤ d) {m₁ m₂ : ℝ}
     (hm : m₁ + m₂ ≠ 0) {B : Euc d → Euc d → ℝ}
     (hB_trans : ∀ᵐ q ∂collMeasure d, B ((multiSigmaTransform m₁ m₂ q).1.1 -
@@ -262,6 +278,7 @@ private lemma integral_mul_log_div_eq_neg_dissipation {d : ℕ} (hd : 1 ≤ d) {
       ← integral_neg]
     congr 1; exact integral_congr_ae (Filter.Eventually.of_forall fun q ↦ by dsimp [L₀, L₁]; ring)
   change ∫ q, L₀ q ∂collMeasure d = _; rw [hdiss, integral_add hInt hInt_L₁, hInt_eq]; ring
+
 private lemma integrable_sub_of_gain_loss {d : ℕ} (hd : 1 ≤ d) {m₁ m₂ : ℝ} (hm : m₁ + m₂ ≠ 0)
     {B : Euc d → Euc d → ℝ} (hB_trans : ∀ᵐ q ∂collMeasure d, B ((multiSigmaTransform m₁ m₂ q).1.1 -
       (multiSigmaTransform m₁ m₂ q).1.2) (multiSigmaTransform m₁ m₂ q).2 = B (q.1.1 - q.1.2) q.2)
@@ -453,6 +470,7 @@ theorem sum_integral_multiBoltzmannCollisionOp_mul_log_eq :
       _ = ∑ p : ι, ∑ q : ι, (I p q + I q p) := by simp_rw [← Finset.sum_add_distrib]
       _ = _ := by simp_rw [hpair]
   simp_rw [Finset.sum_neg_distrib] at hdouble; rw [multiBoltzmannEntropyDissipation_apply]; linarith
+
 /-- $M$-species Boltzmann $H$-theorem inequality:
 $\sum_{p, q \in \iota} \int Q_{pq}(f_p, f_q)(v) \log f_p(v) \, dv \le 0$. -/
 theorem sum_integral_multiBoltzmannCollisionOp_mul_log_nonpos
@@ -468,6 +486,7 @@ end MultiSpeciesEntropyProduction
 /-- Continuity of `multiMaxwellian m n u T` on $\mathbb{R}^d$. -/
 theorem continuous_multiMaxwellian {d : ℕ} (m n : ℝ) (u : EuclideanSpace ℝ (Fin d)) (T : ℝ) :
     Continuous (multiMaxwellian m n u T) := by rw [multiMaxwellian_def]; fun_prop
+
 /-- Parameter uniqueness for strictly positive multi-species Maxwellians in dimension $d \ge 1$. -/
 theorem multiMaxwellian_eq_iff {d : ℕ} (hd : 1 ≤ d) {m n₁ n₂ T₁ T₂ : ℝ}
     {u₁ u₂ : EuclideanSpace ℝ (Fin d)} (hm : 0 < m) (hn₁ : 0 < n₁) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) :
@@ -484,6 +503,7 @@ theorem multiMaxwellian_eq_iff {d : ℕ} (hd : 1 ≤ d) {m n₁ n₂ T₁ T₂ :
   have hdn_ne : (d : ℝ) * n₁ ≠ 0 := (mul_pos (Nat.cast_pos.mpr (by omega)) hn₁).ne'
   refine ⟨rfl, rfl, mul_left_cancel₀ hdn_ne ?_⟩
   have := congrArg (· * m) hE; simpa [div_mul_cancel₀ _ hm.ne', mul_assoc] using this
+
 /-- Pointwise vanishing $Q_{12}(M_{m_1, n_1, u, T}, M_{m_2, n_2, u, T}) = 0$ for $m_1 + m_2 \neq 0$.
 -/
 theorem multiBoltzmannCollisionOp_multiMaxwellian_eq_zero {d : ℕ} {m₁ m₂ : ℝ} (hm : m₁ + m₂ ≠ 0)
@@ -501,6 +521,7 @@ theorem multiBoltzmannCollisionOp_multiMaxwellian_eq_zero {d : ℕ} {m₁ m₂ :
     filter_upwards [ae_norm_eq_one_sphereSurfaceMeasure (d := d)] with σ hσ
     rw [mul_assoc, multiMaxwellian_mul_multiSigmaPostVel_eq m₁ m₂ hm n₁ n₂ u T v vStar hσ]; ring
   simp_rw [hinner, integral_const_mul, sub_self]
+
 /-- Vanishing of binary entropy dissipation at equal-velocity, equal-temperature Maxwellians. -/
 theorem binaryBoltzmannEntropyDissipation_multiMaxwellian_eq_zero {d : ℕ} {m₁ m₂ : ℝ}
     (hm : m₁ + m₂ ≠ 0) (B : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -516,6 +537,7 @@ theorem binaryBoltzmannEntropyDissipation_multiMaxwellian_eq_zero {d : ℕ} {m�
   simp only [Pi.zero_apply, binaryBoltzmannDissipationIntegrand_apply,
     multiMaxwellian_mul_multiSigmaPostVel_eq m₁ m₂ hm n₁ n₂ u T q.1.1 q.1.2 hσ, sub_self,
     mul_zero, zero_mul]
+
 /-- Vanishing of multi-species entropy dissipation at any global Maxwellian mixture ($m_p > 0$). -/
 theorem multiBoltzmannEntropyDissipation_multiMaxwellian_eq_zero {ι : Type*} [Fintype ι] {d : ℕ}
     {m : ι → ℝ} (hm : ∀ p, 0 < m p)
@@ -534,6 +556,7 @@ private lemma continuous_multiSigmaPostVel_pair {d : ℕ} (m₁ m₂ : ℝ) :
       Continuous (fun r : CollTriple d ↦ multiSigmaPostVelStar m₁ m₂ r.1.1 r.1.2 r.2) := by
   constructor <;> (simp only [multiSigmaPostVel_apply, multiSigmaPostVelStar_apply,
     collCenterOfMass_def]; fun_prop)
+
 private lemma pointwise_omega_detailed_balance_of_ae {d : ℕ} {m₁ m₂ : ℝ} (hm : m₁ + m₂ ≠ 0)
     {f g : Euc d → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hae : ∀ᵐ r ∂collMeasure d, f (multiSigmaPostVel m₁ m₂ r.1.1 r.1.2 r.2) *
@@ -565,6 +588,7 @@ private lemma pointwise_omega_detailed_balance_of_ae {d : ℕ} {m₁ m₂ : ℝ}
         continuous_subtype_val))).mp hae_ν
     exact congrFun heq
       ((v, vStar), ⟨_, mem_sphere_zero_iff_norm.mpr (norm_collSigmaOfOmega v vStar hvv hω)⟩)
+
 private lemma neg_quad_coeff_of_integrable_exp {d : ℕ} (hd : 1 ≤ d) {a c : ℝ} {b : Euc d}
     (hint : Integrable (fun v : Euc d ↦ Real.exp (a + inner ℝ b v + c * ‖v‖ ^ 2)) volume) :
     c < 0 := by
@@ -590,6 +614,7 @@ private lemma neg_quad_coeff_of_integrable_exp {d : ℕ} (hd : 1 ≤ d) {a c : �
     simp only [Real.volume_univ, Finset.prod_const, Finset.card_fin,
       ENNReal.top_pow (by omega : d ≠ 0)] at he
     exact (@measure_lt_top _ _ (volume : Measure (Euc d)) hfin Set.univ).ne he
+
 private lemma exists_multiMaxwellian_of_exp_quadratic {d : ℕ} {m : ℝ} (hm : 0 < m)
     {f : Euc d → ℝ} {a c : ℝ} {b : Euc d} (hc : c < 0)
     (hf : ∀ v, f v = Real.exp (a + inner ℝ b v + c * ‖v‖ ^ 2)) :
@@ -606,6 +631,7 @@ private lemma exists_multiMaxwellian_of_exp_quadratic {d : ℕ} {m : ℝ} (hm : 
       dsimp only [u]; rw [real_inner_smul_right, real_inner_comm]; field_simp [hc.ne]
     linarith
   dsimp only [n]; rw [div_mul_cancel₀ _ hpref_pos.ne', hcT, ← Real.exp_add, hquad]
+
 private lemma eq_params_of_cross_detailed_balance {d : ℕ} (hd : 1 ≤ d)
     {m₁ m₂ n₁ n₂ T₁ T₂ : ℝ} {u₁ u₂ : Euc d}
     (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂)
@@ -736,6 +762,7 @@ private lemma abs_norm_sub_sq_sub_le {d : ℕ} (x y u : Euc d) :
   have h2 : ‖y - u‖ ^ 2 ≤ 2 * ‖y‖ ^ 2 + 2 * ‖u‖ ^ 2 := by
     have := norm_sub_le y u; nlinarith [sq_nonneg (‖y‖ - ‖u‖), norm_nonneg (y - u)]
   rw [abs_le]; constructor <;> nlinarith [sq_nonneg ‖x - u‖, sq_nonneg ‖y - u‖]
+
 /-- Integrability of `binaryBoltzmannDissipationIntegrand` for any bounded measurable kernel $B$
 and any pair of strictly positive local Maxwellians in dimension $d \ge 1$. -/
 theorem integrable_binaryBoltzmannDissipationIntegrand_multiMaxwellian_of_le
@@ -852,6 +879,7 @@ theorem integrable_binaryBoltzmannDissipationIntegrand_multiMaxwellian_of_le
       ≤ C * (a q + b q) * |Real.log (a q / b q)| :=
         mul_le_mul_of_nonneg_right (mul_le_mul (hB_le _ _) hab (abs_nonneg _) hC) (abs_nonneg _)
     _ = C * (H' q + H q) := by dsimp only [H', H]; ring
+
 /-- Integrability of `binaryBoltzmannDissipationIntegrand` for `constBoltzmannKernel d` and any
 pair of strictly positive local Maxwellians in dimension $d \ge 1$. -/
 theorem integrable_binaryBoltzmannDissipationIntegrand_constBoltzmannKernel_multiMaxwellian
@@ -863,6 +891,7 @@ theorem integrable_binaryBoltzmannDissipationIntegrand_constBoltzmannKernel_mult
   integrable_binaryBoltzmannDissipationIntegrand_multiMaxwellian_of_le hd hm₁ hm₂ hn₁ hn₂ hT₁ hT₂
     zero_le_one (isBoltzmannCollisionKernel_constBoltzmannKernel d).measurable
     (fun _ _ ↦ by simp [constBoltzmannKernel_apply])
+
 /-- Strict positivity of two-species Boltzmann entropy dissipation for local Maxwellians with
 distinct bulk velocities ($u_1 \neq u_2$) or distinct temperatures ($T_1 \neq T_2$) ($d \ge 2$). -/
 theorem multiBoltzmannEntropyDissipation_constBoltzmannKernel_multiMaxwellian_pos

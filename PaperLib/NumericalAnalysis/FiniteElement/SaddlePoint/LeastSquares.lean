@@ -635,16 +635,22 @@ private lemma FormTrialSubspace.toSub_injective {a : V →L[ℝ] V →L[ℝ] ℝ
 
 private instance instZeroFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     Zero (FormTrialSubspace a V_h) := ⟨⟨0⟩⟩
+
 private instance instAddFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     Add (FormTrialSubspace a V_h) := ⟨fun x y ↦ ⟨x.toSub + y.toSub⟩⟩
+
 private instance instNegFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     Neg (FormTrialSubspace a V_h) := ⟨fun x ↦ ⟨-x.toSub⟩⟩
+
 private instance instSubFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     Sub (FormTrialSubspace a V_h) := ⟨fun x y ↦ ⟨x.toSub - y.toSub⟩⟩
+
 private instance instSMulRealFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     SMul ℝ (FormTrialSubspace a V_h) := ⟨fun c x ↦ ⟨c • x.toSub⟩⟩
+
 private instance instSMulNatFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     SMul ℕ (FormTrialSubspace a V_h) := ⟨fun n x ↦ ⟨n • x.toSub⟩⟩
+
 private instance instSMulIntFormTrial (a : V →L[ℝ] V →L[ℝ] ℝ) (V_h : Submodule ℝ V) :
     SMul ℤ (FormTrialSubspace a V_h) := ⟨fun n x ↦ ⟨n • x.toSub⟩⟩
 

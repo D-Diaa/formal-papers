@@ -277,6 +277,7 @@ theorem expCharLp_def (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
 theorem coeFn_expCharLp (μ : Measure ℝ) [IsFiniteMeasure μ] (t : ℝ) :
     (expCharLp μ t : ℝ → ℂ) =ᵐ[μ] fun lam : ℝ ↦ Complex.exp (Complex.I * (lam : ℂ) * (t : ℂ)) :=
   MemLp.coeFn_toLp _
+
 private theorem ae_eq_zero_of_forall_integral_exp_mul_real_eq_zero {μ : Measure ℝ}
     {h : ℝ → ℝ} (hh : Integrable h μ)
     (hfourier : ∀ t : ℝ,
@@ -413,6 +414,7 @@ theorem contSpectralControlMeasure_eq_bochnerRealMeasure
 instance isFiniteMeasure_contSpectralControlMeasure (hY : IsMultiWideSenseStationaryCont Y P)
     (k : Fin q) : IsFiniteMeasure (contSpectralControlMeasure hY k) := by
   rw [contSpectralControlMeasure_def]; infer_instance
+
 private theorem inner_expCharLp (μ : Measure ℝ) [IsFiniteMeasure μ] (s t : ℝ) :
     ⟪expCharLp μ s, expCharLp μ t⟫_ℂ =
       ∫ lam : ℝ, Complex.exp (Complex.I * (lam : ℂ) * ((t - s : ℝ) : ℂ)) ∂μ := by
@@ -479,10 +481,12 @@ private theorem contLinearCombAutocorr_eq_formula (hY : IsMultiWideSenseStationa
     inner_smul_left, inner_smul_left, inner_smul_right, inner_smul_right,
     hY.inner_toLp k k 0 τ, hY.inner_toLp r k 0 τ, hY.inner_toLp k r 0 τ, hY.inner_toLp r r 0 τ,
     sub_zero]; ring
+
 private theorem continuous_contLinearCombAutocorr (hY : IsMultiWideSenseStationaryCont Y P)
     (k r : Fin q) (c : ℂ) : Continuous (contLinearCombAutocorr hY k r c) := by
   rw [funext (contLinearCombAutocorr_def hY k r c)]
   exact continuous_const.inner ((hY.continuous_toLp k).add ((hY.continuous_toLp r).const_smul c))
+
 private theorem inner_contLinearComb_toLp_eq (hY : IsMultiWideSenseStationaryCont Y P)
     (k r : Fin q) (c : ℂ) (t s : ℝ) :
     ⟪(hY.memLp k s).toLp (Y k s) + c • (hY.memLp r s).toLp (Y r s),
@@ -492,6 +496,7 @@ private theorem inner_contLinearComb_toLp_eq (hY : IsMultiWideSenseStationaryCon
     inner_smul_left, inner_smul_left, inner_smul_right, inner_smul_right,
     hY.inner_toLp k k s t, hY.inner_toLp r k s t, hY.inner_toLp k r s t, hY.inner_toLp r r s t]
   ring
+
 private theorem isPositiveDefiniteSub_contLinearCombAutocorr
     (hY : IsMultiWideSenseStationaryCont Y P) (k r : Fin q) (c : ℂ) :
     TauCeti.IsPositiveDefiniteSub (contLinearCombAutocorr hY k r c) := by
@@ -528,6 +533,7 @@ instance isFiniteMeasure_variation_contSpectralDistMatrix
     (hY : IsMultiWideSenseStationaryCont Y P) (k r : Fin q) :
     IsFiniteMeasure (contSpectralDistMatrix hY k r).variation := by
   rw [contSpectralDistMatrix_def]; infer_instance
+
 private theorem polarization_stationaryContCorrMatrix (hY : IsMultiWideSenseStationaryCont Y P)
     (k r : Fin q) (τ : ℝ) :
     4⁻¹ * (contLinearCombAutocorr hY k r 1 τ - contLinearCombAutocorr hY k r (-1) τ +
@@ -538,6 +544,7 @@ private theorem polarization_stationaryContCorrMatrix (hY : IsMultiWideSenseStat
   linear_combination
     (2⁻¹ * (stationaryContCorrMatrix Y P τ r k - stationaryContCorrMatrix Y P τ k r)) *
       Complex.I_mul_I
+
 private theorem polarized_integral_exp_eq_stationaryContCorrMatrix
     (hY : IsMultiWideSenseStationaryCont Y P) (k r : Fin q) (τ : ℝ) :
     let J := fun c ↦ ∫ lam : ℝ, Complex.exp (Complex.I * (lam : ℂ) * (τ : ℂ))
@@ -559,6 +566,7 @@ theorem stationaryContCorrMatrix_eq_integral_contSpectralDistMatrix
     integral_polarizedComplexMeasure _ _ _ _ (by fun_prop)
       ⟨1, fun lam ↦ (norm_exp_I_mul_real lam τ).le⟩]
   exact (polarized_integral_exp_eq_stationaryContCorrMatrix hY k r τ).symm
+
 private noncomputable def lpMonoCLM {μ ν : Measure ℝ} (hle : μ ≤ ν) : Lp ℂ 2 ν →L[ℂ] Lp ℂ 2 μ :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ ((Lp.memLp f).mono_measure hle).toLp f
@@ -573,11 +581,13 @@ private noncomputable def lpMonoCLM {μ ν : Measure ℝ} (hle : μ ≤ ν) : Lp
     1 fun f ↦ by
       dsimp only [LinearMap.coe_mk, AddHom.coe_mk]; rw [one_mul, Lp.norm_toLp, Lp.norm_def]
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_mono_measure (⇑f) hle)
+
 private theorem lpMonoCLM_toLp {μ ν : Measure ℝ} (hle : μ ≤ ν) {g : ℝ → ℂ}
     (hgν : MemLp g 2 ν) (hgμ : MemLp g 2 μ) : lpMonoCLM hle (hgν.toLp g) = hgμ.toLp g := by
   ext1; exact (MemLp.coeFn_toLp ((Lp.memLp (hgν.toLp g)).mono_measure hle)).trans
     (((Measure.absolutelyContinuous_of_le hle).ae_eq (MemLp.coeFn_toLp hgν)).trans
       (MemLp.coeFn_toLp hgμ).symm)
+
 private theorem norm_sum_smul_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (S : Finset ℝ) (w : ℝ → ℂ) (Z : ℝ → E) :
     ‖∑ t ∈ S, w t • Z t‖ ^ 2 = (∑ s ∈ S, ∑ t ∈ S, conj (w s) * w t * ⟪Z s, Z t⟫_ℂ).re := by

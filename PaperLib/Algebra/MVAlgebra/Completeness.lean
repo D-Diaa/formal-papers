@@ -297,6 +297,7 @@ section MVAlgebraBridges
 
 /-- Nonnegativity fact `0 ≤ (1 : ℝ)` for standard real unit-interval MV-algebras. -/
 instance MVAlgebra.instFactZeroLeOneReal : Fact ((0 : ℝ) ≤ 1) := ⟨zero_le_one⟩
+
 /-- Nonnegativity fact `0 ≤ (1 : ℚ)` for standard rational unit-interval MV-algebras. -/
 instance MVAlgebra.instFactZeroLeOneRat : Fact ((0 : ℚ) ≤ 1) := ⟨zero_le_one⟩
 
@@ -311,21 +312,29 @@ instance instMVAlgebra : MVAlgebra (UnitIntervalPseudoMV G u) :=
     ext (by rw [val_add, val_add, add_comm])
 
 @[simp, grind =] lemma val_mvZero : (mvZero : UnitIntervalPseudoMV G u).val = 0 := rfl
+
 @[simp, grind =] lemma val_mvOne : (mvOne : UnitIntervalPseudoMV G u).val = u := sub_zero u
+
 @[simp, grind =] lemma val_mvNeg (x : UnitIntervalPseudoMV G u) : (mvNeg x).val = u - x.val := rfl
+
 @[simp, grind =] lemma val_mvAdd (x y : UnitIntervalPseudoMV G u) :
     (mvAdd x y).val = (x.val + y.val) ⊓ u := rfl
 
 /-- Canonical MV-homomorphism `UnitIntervalPseudoMV G u → Set.Icc (0 : G) u`. -/
 def iccMVHom : MVHom (UnitIntervalPseudoMV G u) (Set.Icc (0 : G) u) :=
   ⟨iccEquiv, Subtype.ext rfl, fun _ ↦ Subtype.ext rfl, fun _ _ ↦ Subtype.ext rfl⟩
+
 /-- Inverse MV-homomorphism `Set.Icc (0 : G) u → UnitIntervalPseudoMV G u`. -/
 def ofIccMVHom : MVHom (Set.Icc (0 : G) u) (UnitIntervalPseudoMV G u) :=
   ⟨iccEquiv.symm, ext rfl, fun _ ↦ ext rfl, fun _ _ ↦ ext rfl⟩
+
 lemma iccMVHom_def : ⇑(iccMVHom (G := G) (u := u)) = iccEquiv := rfl
+
 lemma ofIccMVHom_def : ⇑(ofIccMVHom (G := G) (u := u)) = iccEquiv.symm := rfl
+
 @[simp, grind =] lemma iccMVHom_apply (x : UnitIntervalPseudoMV G u) :
     iccMVHom x = iccEquiv x := rfl
+
 @[simp, grind =] lemma ofIccMVHom_apply (x : Set.Icc (0 : G) u) :
     ofIccMVHom x = iccEquiv.symm x := rfl
 end UnitIntervalPseudoMV
@@ -350,12 +359,17 @@ instance instMVAlgebra : MVAlgebra (ULift.{u} A) where
 variable (A) in
 /-- Canonical `MVHom` embedding `A → ULift.{u} A`. -/
 def mvHomUp : MVHom A (ULift.{u} A) := ⟨ULift.up, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 variable (A) in
 /-- Canonical `MVHom` projection `ULift.{u} A → A`. -/
 def mvHomDown : MVHom (ULift.{u} A) A := ⟨ULift.down, rfl, fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+
 lemma mvHomUp_def : ⇑(mvHomUp.{u} A) = ULift.up := rfl
+
 lemma mvHomDown_def : ⇑(mvHomDown.{u} A) = ULift.down := rfl
+
 @[simp, grind =] lemma mvHomUp_apply (x : A) : mvHomUp.{u} A x = ULift.up x := rfl
+
 @[simp, grind =] lemma mvHomDown_apply (x : ULift.{u} A) : mvHomDown.{u} A x = x.down := rfl
 
 /-- `ULift.{u} A` is an MV-chain if and only if `A` is an MV-chain. -/
@@ -485,6 +499,7 @@ variable {V W U A : Type*} [MVAlgebra A]
 
 /-- Derived top constant term `1 := ¬ 0`. -/
 def one : MVTerm V := .neg .zero
+
 lemma one_def : (one : MVTerm V) = .neg .zero := rfl
 
 /-- Evaluate an `MVTerm V` in an `MVAlgebra A` under a variable assignment `v : V → A`. -/
@@ -501,11 +516,15 @@ theorem eval_def (v : V → A) (t : MVTerm V) :
   | add _ _ i₁ i₂ => exact congrArg₂ mvAdd i₁ i₂
 
 @[simp, grind =] theorem eval_var (v : V → A) (x : V) : (var x).eval v = v x := rfl
+
 @[simp, grind =] theorem eval_zero (v : V → A) : (zero : MVTerm V).eval v = mvZero := rfl
+
 @[simp, grind =] theorem eval_neg (v : V → A) (t : MVTerm V) : (neg t).eval v = mvNeg (t.eval v) :=
   rfl
+
 @[simp, grind =] theorem eval_add (v : V → A) (t₁ t₂ : MVTerm V) :
     (add t₁ t₂).eval v = mvAdd (t₁.eval v) (t₂.eval v) := rfl
+
 @[simp, grind =] theorem eval_one (v : V → A) : (one : MVTerm V).eval v = mvOne := rfl
 
 /-- Rename variables in an `MVTerm V` along `f : V → W`. -/
@@ -514,10 +533,14 @@ def map (f : V → W) : MVTerm V → MVTerm W
   | .neg t => .neg (t.map f) | .add t₁ t₂ => .add (t₁.map f) (t₂.map f)
 
 @[simp, grind =] theorem map_var (f : V → W) (x : V) : (var x).map f = .var (f x) := rfl
+
 @[simp, grind =] theorem map_zero (f : V → W) : (zero : MVTerm V).map f = .zero := rfl
+
 @[simp, grind =] theorem map_neg (f : V → W) (t : MVTerm V) : (neg t).map f = .neg (t.map f) := rfl
+
 @[simp, grind =] theorem map_add (f : V → W) (t₁ t₂ : MVTerm V) :
     (add t₁ t₂).map f = .add (t₁.map f) (t₂.map f) := rfl
+
 @[simp, grind =] theorem map_id (t : MVTerm V) : t.map id = t := by
   induction t with | var _ | zero => rfl | neg _ ih => simp [ih] | add _ _ i₁ i₂ => simp [i₁, i₂]
 
@@ -536,9 +559,12 @@ def bind (σ : V → MVTerm W) : MVTerm V → MVTerm W
   | .neg t => .neg (t.bind σ) | .add t₁ t₂ => .add (t₁.bind σ) (t₂.bind σ)
 
 @[simp, grind =] theorem bind_var (σ : V → MVTerm W) (x : V) : (var x).bind σ = σ x := rfl
+
 @[simp, grind =] theorem bind_zero (σ : V → MVTerm W) : (zero : MVTerm V).bind σ = .zero := rfl
+
 @[simp, grind =] theorem bind_neg (σ : V → MVTerm W) (t : MVTerm V) :
     (neg t).bind σ = .neg (t.bind σ) := rfl
+
 @[simp, grind =] theorem bind_add (σ : V → MVTerm W) (t₁ t₂ : MVTerm V) :
     (add t₁ t₂).bind σ = .add (t₁.bind σ) (t₂.bind σ) := rfl
 
@@ -570,11 +596,14 @@ private def vars {V : Type*} : MVTerm V → List V
   | .var x => [x] | .zero => [] | .neg t => vars t | .add t₁ t₂ => vars t₁ ++ vars t₂
 
 private def basisVec {m : ℕ} (k : Fin m) : Fin m → ℤ := fun i ↦ if i = k then 1 else 0
+
 private lemma sum_basisVec {G : Type*} [AddCommGroup G] {m : ℕ} (k : Fin m) (x : Fin m → G) :
     ∑ i : Fin m, basisVec k i • x i = x k := by simp [basisVec]
+
 private lemma sum_add {G : Type*} [AddCommGroup G] {m : ℕ} (a b : Fin m → ℤ) (x : Fin m → G) :
     ∑ i : Fin m, (a + b) i • x i = ∑ i, a i • x i + ∑ i, b i • x i := by
   simp only [Pi.add_apply, add_zsmul, Finset.sum_add_distrib]
+
 private lemma sum_sub {G : Type*} [AddCommGroup G] {m : ℕ} (a b : Fin m → ℤ) (x : Fin m → G) :
     ∑ i : Fin m, (a - b) i • x i = ∑ i, a i • x i - ∑ i, b i • x i := by
   have h (i : Fin m) : (a - b) i • x i = a i • x i - b i • x i := by

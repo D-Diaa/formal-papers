@@ -395,6 +395,7 @@ theorem map_surfComm {H K : Type*} [Group H] [Group K] (f : H →* K) (x y : H) 
     f (surfComm x y) = surfComm (f x) (f y) := by simp [surfComm]
 
 abbrev F2 := FreeGroup (Fin 2)
+
 def f2Comm : F2 := surfComm (.of 0) (.of 1)
 
 def heisF2 : F2 →* TauCeti.HeisenbergGroup ℤ :=
@@ -612,10 +613,15 @@ theorem isFullyResiduallyFree_two_zero :
     (pushoutToCExt_injective.comp orientableTwoZeroEquivPushout.injective)
 
 abbrev aS (n : ℕ) := a (n + 1) 0
+
 abbrev bS (n : ℕ) := b (n + 1) 0
+
 abbrev al (n : ℕ) := a (n + 1) 0 (Fin.last n)
+
 abbrev bl (n : ℕ) := b (n + 1) 0 (Fin.last n)
+
 def genS (n : ℕ) : Bool → Fin (n + 1) → Orientable (n + 1) 0 | false => aS n | true => bS n
+
 def hComm (n : ℕ) (k : Fin n) : Orientable (n + 1) 0 := surfComm (aS n k.castSucc) (bS n k.castSucc)
 
 theorem coverHom_injective (n : ℕ) (hn : 2 ≤ n) :

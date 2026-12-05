@@ -166,10 +166,13 @@ theorem pseudospectrum_two_smul (A : Matrix ι ι ℂ) (ε : ℝ) :
 
 private def fstEuclidean {κ : Type*} (x : EuclideanSpace ℂ (ι ⊕ κ)) : EuclideanSpace ℂ ι :=
   WithLp.toLp 2 (x.ofLp ∘ Sum.inl)
+
 private def sndEuclidean {κ : Type*} (x : EuclideanSpace ℂ (ι ⊕ κ)) : EuclideanSpace ℂ κ :=
   WithLp.toLp 2 (x.ofLp ∘ Sum.inr)
+
 private def inlEuclidean (κ : Type*) (u : EuclideanSpace ℂ ι) : EuclideanSpace ℂ (ι ⊕ κ) :=
   WithLp.toLp 2 (Sum.elim u.ofLp 0)
+
 private def inrEuclidean (ι : Type*) {κ : Type*} (v : EuclideanSpace ℂ κ) :
     EuclideanSpace ℂ (ι ⊕ κ) := WithLp.toLp 2 (Sum.elim 0 v.ofLp)
 

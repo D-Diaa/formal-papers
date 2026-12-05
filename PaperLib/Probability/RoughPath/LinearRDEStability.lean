@@ -91,23 +91,29 @@ private lemma exists_uniform_subdivision_step {a b : ℝ} (hab : a ≤ b)
 
 private noncomputable def uniformGrid (a b : ℝ) (m k : ℕ) : ℝ :=
   a + (k : ℝ) * ((b - a) / ((m + 1 : ℕ) : ℝ))
+
 private lemma le_uniformGrid {a b : ℝ} (hab : a ≤ b) (m k : ℕ) : a ≤ uniformGrid a b m k := by
   have : 0 ≤ (b - a) / ((m + 1 : ℕ) : ℝ) := div_nonneg (sub_nonneg.mpr hab) (by positivity)
   dsimp [uniformGrid]; nlinarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma uniformGrid_le {a b : ℝ} (hab : a ≤ b) {m k : ℕ} (hk : k ≤ m + 1) :
     uniformGrid a b m k ≤ b := by
   have h1 := mul_le_mul_of_nonneg_right (show (k : ℝ) ≤ ((m + 1 : ℕ) : ℝ) by exact_mod_cast hk)
     (div_nonneg (sub_nonneg.mpr hab) (by positivity : (0 : ℝ) ≤ ((m + 1 : ℕ) : ℝ)))
   rw [mul_div_cancel₀ _ (by positivity)] at h1; dsimp [uniformGrid]; linarith
+
 private lemma uniformGrid_succ_sub (a b : ℝ) (m k : ℕ) :
     uniformGrid a b m (k + 1) - uniformGrid a b m k = (b - a) / ((m + 1 : ℕ) : ℝ) := by
   dsimp [uniformGrid]; push_cast; ring
+
 private lemma uniformGrid_mono {a b : ℝ} (hab : a ≤ b) (m k : ℕ) :
     uniformGrid a b m k ≤ uniformGrid a b m (k + 1) := by
   have : 0 ≤ (b - a) / ((m + 1 : ℕ) : ℝ) := div_nonneg (sub_nonneg.mpr hab) (by positivity)
   linarith [uniformGrid_succ_sub a b m k]
+
 private lemma uniformGrid_last (a b : ℝ) (m : ℕ) : uniformGrid a b m (m + 1) = b := by
   dsimp [uniformGrid]; rw [mul_div_cancel₀ _ (by positivity)]; ring
+
 private lemma sub_uniformGrid_last (a b : ℝ) (m : ℕ) :
     b - uniformGrid a b m m = (b - a) / ((m + 1 : ℕ) : ℝ) := by
   have h := uniformGrid_succ_sub a b m m
@@ -953,17 +959,21 @@ theorem existsUnique_isLinearRDESolution :
     ∃! Y : ControlledPath α a b hab X.1.1 E, IsLinearRDESolution hab X Λ L y₀ Y :=
   let ⟨Y, hY⟩ := exists_isLinearRDESolution hab X Λ hΛ hα L y₀
   ⟨Y, hY, fun _ hY' ↦ hY'.unique hΛ hα hY⟩
+
 /-- Canonical global controlled solution of $\mathrm{d}Y = L(Y)\,\mathrm{d}\mathbf{X}$. -/
 noncomputable def linearRDESolution : ControlledPath α a b hab X.1.1 E :=
   (existsUnique_isLinearRDESolution hab X Λ hΛ hα L y₀).choose
+
 /-- `RoughPath.linearRDESolution` solves `RoughPath.IsLinearRDESolution`. -/
 theorem linearRDESolution_spec :
     IsLinearRDESolution hab X Λ L y₀ (linearRDESolution hab X Λ hΛ hα L y₀) :=
   (existsUnique_isLinearRDESolution hab X Λ hΛ hα L y₀).choose_spec.1
+
 /-- Initial value `(linearRDESolution ...).path (controlledBasepoint hab) = y₀`. -/
 @[simp, grind =] theorem linearRDESolution_path_basepoint :
     (linearRDESolution hab X Λ hΛ hα L y₀).path (controlledBasepoint hab) = y₀ :=
   (linearRDESolution_spec hab X Λ hΛ hα L y₀).path_basepoint
+
 /-- Initial derivative `(linearRDESolution ...).deriv (controlledBasepoint hab) = L y₀`. -/
 @[simp, grind =] theorem linearRDESolution_deriv_basepoint :
     (linearRDESolution hab X Λ hΛ hα L y₀).deriv (controlledBasepoint hab) = L y₀ :=

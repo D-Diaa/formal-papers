@@ -94,8 +94,10 @@ theorem isBMTWeight_iff (ω : ℝ → ℝ) :
 /-- Subadditivity of `ω : ℝ → ℝ` on `[0, ∞)`. -/
 def IsSubadditiveOn (ω : ℝ → ℝ) : Prop :=
   ∀ s ≥ (0 : ℝ), ∀ t ≥ (0 : ℝ), ω (s + t) ≤ ω s + ω t
+
 theorem isSubadditiveOn_def (ω : ℝ → ℝ) :
     IsSubadditiveOn ω = (∀ s ≥ (0 : ℝ), ∀ t ≥ (0 : ℝ), ω (s + t) ≤ ω s + ω t) := rfl
+
 @[simp, grind =]
 theorem isSubadditiveOn_iff (ω : ℝ → ℝ) :
     IsSubadditiveOn ω ↔ ∀ s ≥ (0 : ℝ), ∀ t ≥ (0 : ℝ), ω (s + t) ≤ ω s + ω t := Iff.rfl
@@ -103,8 +105,10 @@ theorem isSubadditiveOn_iff (ω : ℝ → ℝ) :
 /-- Quasianalyticity of a BMT weight `ω`: divergence of `∫_1^∞ ω(t) / t^2 dt`. -/
 def IsQuasianalyticBMTWeight (ω : ℝ → ℝ) : Prop :=
   ¬ IntegrableOn (fun t ↦ ω t / t ^ 2) (Set.Ici 1)
+
 theorem isQuasianalyticBMTWeight_def (ω : ℝ → ℝ) :
     IsQuasianalyticBMTWeight ω = ¬ IntegrableOn (fun t ↦ ω t / t ^ 2) (Set.Ici 1) := rfl
+
 @[simp, grind =]
 theorem isQuasianalyticBMTWeight_iff (ω : ℝ → ℝ) :
     IsQuasianalyticBMTWeight ω ↔ ¬ IntegrableOn (fun t ↦ ω t / t ^ 2) (Set.Ici 1) := Iff.rfl
@@ -116,7 +120,9 @@ theorem not_isQuasianalyticBMTWeight_iff (ω : ℝ → ℝ) :
 
 /-- BMT weight comparison preorder `σ ≼ ω`, defined as `ω =O[atTop] σ`. -/
 def bmtWeightPreceq (σ ω : ℝ → ℝ) : Prop := ω =O[atTop] σ
+
 theorem bmtWeightPreceq_def (σ ω : ℝ → ℝ) : bmtWeightPreceq σ ω = (ω =O[atTop] σ) := rfl
+
 @[simp, grind =]
 theorem bmtWeightPreceq_iff (σ ω : ℝ → ℝ) : bmtWeightPreceq σ ω ↔ ω =O[atTop] σ := Iff.rfl
 

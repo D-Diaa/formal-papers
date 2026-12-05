@@ -148,8 +148,10 @@ theorem halfPlaneBlochENorm_congr_on_uhp {f g : ℂ → ℂ}
 
 @[simp] theorem halfPlaneBlochENorm_zero : halfPlaneBlochENorm (0 : ℂ → ℂ) = 0 := by
   simp [halfPlaneBlochENorm_def]
+
 @[simp] theorem halfPlaneBlochENorm_neg (f : ℂ → ℂ) :
     halfPlaneBlochENorm (-f) = halfPlaneBlochENorm f := by simp [halfPlaneBlochENorm_def]
+
 @[simp] theorem halfPlaneBlochENorm_const_smul (c : ℂ) (f : ℂ → ℂ) :
     halfPlaneBlochENorm (c • f) = ‖c‖ₑ * halfPlaneBlochENorm f := by
   simp [halfPlaneBlochENorm_def, mul_add]
@@ -202,6 +204,7 @@ theorem isBlochUHP_iff_halfPlaneBlochESeminorm_lt_top {f : ℂ → ℂ} :
 
 lemma IsBlochUHP.halfPlaneBlochESeminorm_lt_top {f : ℂ → ℂ} (hf : IsBlochUHP f) :
     halfPlaneBlochESeminorm f < ⊤ :=  (isBlochUHP_iff_halfPlaneBlochESeminorm_lt_top.mp hf).2
+
 lemma IsBlochUHP.halfPlaneBlochENorm_lt_top {f : ℂ → ℂ} (hf : IsBlochUHP f) :
     halfPlaneBlochENorm f < ⊤ :=
   ENNReal.add_lt_top.mpr ⟨eNorm_lt_top, hf.halfPlaneBlochESeminorm_lt_top⟩
@@ -215,10 +218,13 @@ theorem IsBlochUHP.congr {f g : ℂ → ℂ} (hf : IsBlochUHP f)
 
 lemma isBlochUHP_zero : IsBlochUHP (0 : ℂ → ℂ) :=
   isBlochUHP_iff_halfPlaneBlochESeminorm_lt_top.mpr ⟨differentiableOn_const 0, by simp⟩
+
 lemma IsBlochUHP.neg {f : ℂ → ℂ} (hf : IsBlochUHP f) : IsBlochUHP (-f) := by
   rw [isBlochUHP_iff_halfPlaneBlochESeminorm_lt_top] at hf ⊢; exact ⟨hf.1.neg, by simpa using hf.2⟩
+
 lemma IsBlochUHP.sub {f g : ℂ → ℂ} (hf : IsBlochUHP f) (hg : IsBlochUHP g) : IsBlochUHP (f - g) :=
   (hf.add hg.neg).congr fun _ _ ↦ by simp [sub_eq_add_neg]
+
 lemma IsBlochUHP.smul (c : ℂ) {f : ℂ → ℂ} (hf : IsBlochUHP f) : IsBlochUHP (c • f) :=
   hf.const_mul c
 end ExtendedSeminorm
@@ -246,8 +252,10 @@ instance instFunLike : FunLike HalfPlaneBlochSpace ℂ ℂ where
   coe_injective f g h := by cases f; cases g; cases h; rfl
 
 @[simp, grind =] lemma toFun_eq_coe (f : HalfPlaneBlochSpace) : f.toFun = (f : ℂ → ℂ) := rfl
+
 @[ext] theorem ext {f g : HalfPlaneBlochSpace} (h : ∀ z : ℂ, f z = g z) : f = g :=
   DFunLike.ext f g h
+
 @[simp, grind =] lemma apply_eq_zero_of_notMem (f : HalfPlaneBlochSpace) {z : ℂ}
     (hz : z ∉ UpperHalfPlane.upperHalfPlaneSet) : f z = 0 := f.eq_zero_of_notMem' z hz
 
@@ -260,15 +268,20 @@ theorem ext_on_uhp {f g : HalfPlaneBlochSpace}
 
 lemma differentiableOn (f : HalfPlaneBlochSpace) :
     DifferentiableOn ℂ f UpperHalfPlane.upperHalfPlaneSet := f.differentiableOn'
+
 lemma differentiableAt (f : HalfPlaneBlochSpace) {z : ℂ} (hz : 0 < z.im) :
     DifferentiableAt ℂ f z :=
   f.differentiableOn.differentiableAt (UpperHalfPlane.isOpen_upperHalfPlaneSet.mem_nhds hz)
+
 lemma analyticOnNhd (f : HalfPlaneBlochSpace) :
     AnalyticOnNhd ℂ f UpperHalfPlane.upperHalfPlaneSet :=
   f.differentiableOn.analyticOnNhd UpperHalfPlane.isOpen_upperHalfPlaneSet
+
 lemma isBlochUHP (f : HalfPlaneBlochSpace) : IsBlochUHP f := f.isBlochUHP'
+
 lemma halfPlaneBlochESeminorm_lt_top (f : HalfPlaneBlochSpace) :
     halfPlaneBlochESeminorm f < ⊤ := f.isBlochUHP.halfPlaneBlochESeminorm_lt_top
+
 lemma halfPlaneBlochENorm_lt_top (f : HalfPlaneBlochSpace) :
     halfPlaneBlochENorm f < ⊤ := f.isBlochUHP.halfPlaneBlochENorm_lt_top
 
@@ -327,7 +340,9 @@ noncomputable def seminorm (f : HalfPlaneBlochSpace) : ℝ :=
 
 lemma seminorm_def (f : HalfPlaneBlochSpace) :
     f.seminorm = (halfPlaneBlochESeminorm f).toReal := rfl
+
 lemma seminorm_nonneg (f : HalfPlaneBlochSpace) : 0 ≤ f.seminorm := ENNReal.toReal_nonneg
+
 lemma ofReal_seminorm (f : HalfPlaneBlochSpace) :
     ENNReal.ofReal f.seminorm = halfPlaneBlochESeminorm f :=
   ENNReal.ofReal_toReal f.halfPlaneBlochESeminorm_lt_top.ne
@@ -379,13 +394,18 @@ noncomputable instance instSMulComplex : SMul ℂ HalfPlaneBlochSpace where
 noncomputable instance instSMulReal : SMul ℝ HalfPlaneBlochSpace where smul r f := (r : ℂ) • f
 
 @[simp, grind =] lemma zero_apply (z : ℂ) : (0 : HalfPlaneBlochSpace) z = 0 := rfl
+
 @[simp, grind =] lemma add_apply (f g : HalfPlaneBlochSpace) (z : ℂ) :
     (f + g) z = f z + g z := rfl
+
 @[simp, grind =] lemma neg_apply (f : HalfPlaneBlochSpace) (z : ℂ) : (-f) z = -f z := rfl
+
 @[simp, grind =] lemma sub_apply (f g : HalfPlaneBlochSpace) (z : ℂ) :
     (f - g) z = f z - g z := rfl
+
 @[simp, grind =] lemma smul_apply (c : ℂ) (f : HalfPlaneBlochSpace) (z : ℂ) :
     (c • f) z = c * f z := rfl
+
 @[simp, grind =] lemma real_smul_apply (r : ℝ) (f : HalfPlaneBlochSpace) (z : ℂ) :
     (r • f) z = (r : ℂ) * f z := rfl
 
@@ -492,6 +512,7 @@ theorem coe_norm_eq_halfPlaneBlochENorm (f : HalfPlaneBlochSpace) :
 
 lemma norm_apply_I_le (f : HalfPlaneBlochSpace) : ‖f Complex.I‖ ≤ ‖f‖ := by
   rw [norm_def]; linarith [f.seminorm_nonneg]
+
 lemma seminorm_le_norm (f : HalfPlaneBlochSpace) : f.seminorm ≤ ‖f‖ := by
   rw [norm_def]; linarith [norm_nonneg (f Complex.I)]
 
@@ -667,12 +688,15 @@ noncomputable def const (c : ℂ) : HalfPlaneBlochSpace :=
 
 lemma const_def (c : ℂ) (z : ℂ) :
     const c z = by classical exact if z ∈ UpperHalfPlane.upperHalfPlaneSet then c else 0 := rfl
+
 @[simp, grind =] lemma const_apply_of_mem (c : ℂ) {z : ℂ}
     (hz : z ∈ UpperHalfPlane.upperHalfPlaneSet) : const c z = c :=
   mkOfDifferentiableOn_of_mem _ _ _ hz
+
 @[simp] lemma seminorm_const (c : ℂ) : (const c).seminorm = 0 := by
   refine le_antisymm ((seminorm_le_iff _).mpr fun z hz ↦ ?_) (seminorm_nonneg _)
   rw [const, deriv_mkOfDifferentiableOn_of_mem _ _ _ hz]; simp
+
 @[simp] lemma norm_const (c : ℂ) : ‖const c‖ = ‖c‖ := by
   have hI : Complex.I ∈ UpperHalfPlane.upperHalfPlaneSet := by change 0 < Complex.I.im; simp
   rw [norm_def, const_apply_of_mem c hI, seminorm_const, add_zero]
@@ -691,6 +715,7 @@ noncomputable def evalCLM {z : ℂ} (hz : 0 < z.im) : HalfPlaneBlochSpace →L[�
     (1 + ‖z - Complex.I‖ / min 1 z.im) (fun f ↦ f.norm_apply_le hz)
 
 lemma evalCLM_def {z : ℂ} (hz : 0 < z.im) (f : HalfPlaneBlochSpace) : evalCLM hz f = f z := rfl
+
 @[simp, grind =] lemma evalCLM_apply {z : ℂ} (hz : 0 < z.im) (f : HalfPlaneBlochSpace) :
     evalCLM hz f = f z := rfl
 
@@ -704,6 +729,7 @@ noncomputable def derivEvalCLM {z : ℂ} (hz : 0 < z.im) : HalfPlaneBlochSpace �
 
 lemma derivEvalCLM_def {z : ℂ} (hz : 0 < z.im) (f : HalfPlaneBlochSpace) :
     derivEvalCLM hz f = deriv f z := rfl
+
 @[simp, grind =] lemma derivEvalCLM_apply {z : ℂ} (hz : 0 < z.im) (f : HalfPlaneBlochSpace) :
     derivEvalCLM hz f = deriv f z := rfl
 end HalfPlaneBlochSpace

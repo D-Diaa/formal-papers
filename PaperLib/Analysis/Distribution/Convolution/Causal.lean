@@ -1005,10 +1005,13 @@ theorem toDistribution_mul (t s : CausalPosDistribution) :
       ((toNonnegFun t * toNonnegFun s : CausalNonnegDistribution) : 𝓓'((⊤ : Opens ℝ), ℂ)) := by rfl
 
 @[simp] private theorem toNonnegFun_zero : toNonnegFun 0 = 0 := by ext; rfl
+
 @[simp] private theorem toNonnegFun_add (t s : CausalPosDistribution) :
     toNonnegFun (t + s) = toNonnegFun t + toNonnegFun s := by ext; rfl
+
 @[simp] private theorem toNonnegFun_smul (c : ℂ) (t : CausalPosDistribution) :
     toNonnegFun (c • t) = c • toNonnegFun t := by ext; rfl
+
 @[simp] private theorem toNonnegFun_mul (t s : CausalPosDistribution) :
     toNonnegFun (t * s) = toNonnegFun t * toNonnegFun s := by
   apply CausalNonnegDistribution.ext; simp [toNonnegFun]

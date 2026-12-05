@@ -127,13 +127,21 @@ theorem discrete_def (C : Type u) [Category.{v} C] :
         isPullback_μ := (discrete C).isPullback_μ } := rfl
 
 @[simp] theorem discrete_T (C : Type u) [Category.{v} C] : (discrete C).T = 𝟭 C := rfl
+
 @[simp] theorem discrete_p (C : Type u) [Category.{v} C] : (discrete C).p = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_zero (C : Type u) [Category.{v} C] : (discrete C).zero = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_T₂ (C : Type u) [Category.{v} C] : (discrete C).T₂ = 𝟭 C := rfl
+
 @[simp] theorem discrete_π₀ (C : Type u) [Category.{v} C] : (discrete C).π₀ = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_π₁ (C : Type u) [Category.{v} C] : (discrete C).π₁ = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_add (C : Type u) [Category.{v} C] : (discrete C).add = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_ℓ (C : Type u) [Category.{v} C] : (discrete C).ℓ = 𝟙 (𝟭 C) := rfl
+
 @[simp] theorem discrete_c (C : Type u) [Category.{v} C] : (discrete C).c = 𝟙 (𝟭 C) := rfl
 
 /-- The discrete tangent structure on a `CartesianMonoidalCategory` is Cartesian. -/
@@ -209,6 +217,7 @@ theorem diagEndofunctor_def (C : Type u) [Category.{v} C] [CartesianMonoidalCate
 
 @[simp] theorem diagEndofunctor_obj {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     (X : C) : (diagEndofunctor C).obj X = X ⊗ X := rfl
+
 @[simp] theorem diagEndofunctor_map {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
     {X Y : C} (f : X ⟶ Y) : (diagEndofunctor C).map f = f ⊗ₘ f := rfl
 
@@ -216,15 +225,22 @@ section
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
 private def diagFst {X : C} : (diagEndofunctor C).obj X ⟶ X := fst X X
+
 private def diagSnd {X : C} : (diagEndofunctor C).obj X ⟶ X := snd X X
+
 private def diagLift {W X : C} (f g : W ⟶ X) : W ⟶ (diagEndofunctor C).obj X := lift f g
+
 private lemma diagLift_fst {W X : C} (f g : W ⟶ X) : diagLift f g ≫ diagFst = f := lift_fst f g
+
 private lemma diagLift_snd {W X : C} (f g : W ⟶ X) : diagLift f g ≫ diagSnd = g := lift_snd f g
+
 private lemma diag_hom_ext {W X : C} {f g : W ⟶ (diagEndofunctor C).obj X}
     (h1 : f ≫ diagFst = g ≫ diagFst) (h2 : f ≫ diagSnd = g ≫ diagSnd) : f = g := by
   dsimp only [diagEndofunctor, diagFst, diagSnd] at h1 h2 ⊢; apply hom_ext <;> assumption
+
 private lemma diag_map_fst {X Y : C} (f : X ⟶ Y) :
     (diagEndofunctor C).map f ≫ diagFst = diagFst ≫ f := tensorHom_fst f f
+
 private lemma diag_map_snd {X Y : C} (f : X ⟶ Y) :
     (diagEndofunctor C).map f ≫ diagSnd = diagSnd ≫ f := tensorHom_snd f f
 
@@ -282,8 +298,10 @@ section Helpers
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
 
 private def vecPow (X : C) : ℕ → C | 0 => 𝟙_ C | n + 1 => X ⊗ vecPow X n
+
 private def vecProj (X : C) : ∀ {n : ℕ}, Fin n → (vecPow X n ⟶ X)
   | 0 => Fin.elim0 | _ + 1 => Fin.cases (fst X _) (fun i ↦ snd X _ ≫ vecProj X i)
+
 private def vecTuple {W X : C} : ∀ {n : ℕ}, (Fin n → (W ⟶ X)) → (W ⟶ vecPow X n)
   | 0, _ => toUnit W | _ + 1, f => lift (f 0) (vecTuple fun i ↦ f i.succ)
 
@@ -326,14 +344,19 @@ private noncomputable def diagWidePullbackIsLimit (n : ℕ) (X : C) :
         simp only [Category.assoc, lift_snd] at hi; rw [Category.assoc, hi, vecTuple_proj])
 
 private abbrev dZero [Preadditive C] (X : C) : X ⟶ X ⊗ X := lift (𝟙 X) 0
+
 private abbrev dPi0 (X : C) : X ⊗ (X ⊗ X) ⟶ X ⊗ X :=
   lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ fst X X)
+
 private abbrev dPi1 (X : C) : X ⊗ (X ⊗ X) ⟶ X ⊗ X :=
   lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ snd X X)
+
 private abbrev dAdd [Preadditive C] (X : C) : X ⊗ (X ⊗ X) ⟶ X ⊗ X :=
   lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ fst X X + snd X (X ⊗ X) ≫ snd X X)
+
 private abbrev dEll [Preadditive C] (X : C) : X ⊗ X ⟶ (X ⊗ X) ⊗ (X ⊗ X) :=
   lift (lift (fst X X) 0) (lift 0 (snd X X))
+
 private abbrev dSwap (X : C) : (X ⊗ X) ⊗ (X ⊗ X) ⟶ (X ⊗ X) ⊗ (X ⊗ X) :=
   lift (lift (fst (X ⊗ X) (X ⊗ X) ≫ fst X X) (snd (X ⊗ X) (X ⊗ X) ≫ fst X X))
     (lift (fst (X ⊗ X) (X ⊗ X) ≫ snd X X) (snd (X ⊗ X) (X ⊗ X) ≫ snd X X))
@@ -547,22 +570,29 @@ variable (C : Type u) [Category.{v} C] [Preadditive C] [CartesianMonoidalCategor
 
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_T :
     (TangentCategory.ofPreadditiveCartesian C).T = diagEndofunctor C := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_p_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).p.app X = fst X X := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_zero_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).zero.app X = lift (𝟙 X) 0 := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_π₀_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).π₀.app X =
       lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ fst X X) := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_π₁_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).π₁.app X =
       lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ snd X X) := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_add_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).add.app X =
       lift (fst X (X ⊗ X)) (snd X (X ⊗ X) ≫ fst X X + snd X (X ⊗ X) ≫ snd X X) := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_ℓ_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).ℓ.app X =
       lift (lift (fst X X) 0) (lift 0 (snd X X)) := rfl
+
 @[simp] theorem TangentCategory.ofPreadditiveCartesian_c_app (X : C) :
     (TangentCategory.ofPreadditiveCartesian C).c.app X =
       lift (lift (fst (X ⊗ X) (X ⊗ X) ≫ fst X X) (snd (X ⊗ X) (X ⊗ X) ≫ fst X X))

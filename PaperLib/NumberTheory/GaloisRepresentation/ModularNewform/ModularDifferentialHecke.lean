@@ -22,31 +22,30 @@ import TauCeti.NumberTheory.ModularForms.HeckeSlash.Trace
 import TauCeti.RingTheory.LaurentSeries.KaehlerDifferential.Expansion
 
 /-!
-# Hecke and Diamond Pullback Linearity on Kodaira–Spencer Regular Differentials
+# Weil Differential Trace, Diamond Equivariance, and the Hecke Correspondence Curve
 
-This module establishes the compatibility of the Kodaira–Spencer embedding
-`cuspFormToRegularDiff : S₂(Γ₁(M)) →ₗ[ℂ] Ω(ℳ(X₁(M)) / ℂ)` (`M ≥ 5`) with diamond operators,
-Hecke correspondences `T_n` (`n ≥ 1`), and the integral prime-to-`M ℓ` Hecke algebra
-`primeToLevelEllHeckeAlgebraInt M ℓ`, under standard Lean axioms:
+This module develops three ingredients for studying diamond and Hecke operators on
+Kodaira–Spencer regular differentials via `cuspFormToRegularDiff` (`M ≥ 5`):
 
-1. **Intrinsic Weil differential trace (`weilDifferentialTrace`)**: for any finite separable
-   extension `F' / F` of algebraic function fields over `k`, pulling back along repartition
-   inclusion defines `Tr_{F'/F} : Ω_{F'} →ₗ[k] Ω_F` preserving everywhere-regular differentials
-   (`weilDifferentialTrace_mem_weilDifferentialFiltration_zero`) and satisfying the projection
-   formula `Tr_{F'/F}(h • Cotr_{F'/F}(ω)) = (Tr_{F'/F} h) • ω`
-   (`weilDifferentialTrace_weilDifferentialSpaceMul_cotrace`).
+1. **Intrinsic Weil differential trace (`weilDifferentialTrace`)**: for any finite extension
+   `F' / F` of fields over `k`, pulling back along repartition inclusion defines
+   `Tr_{F'/F} : Ω_{F'} →ₗ[k] Ω_F` preserving everywhere-regular differentials
+   (`weilDifferentialTrace_mem_weilDifferentialFiltration_zero`). When `F' / F` is separable
+   between algebraic function fields over `k`, it satisfies the projection formula
+   `Tr_{F'/F}(h • Cotr_{F'/F}(ω)) = (Tr_{F'/F} h) • ω`
+   (`weilDifferentialTrace_weilDifferentialSpaceMul_cotrace`), the composition identity
+   `Tr_{F'/F} ∘ Cotr_{F'/F} = [F' : F] • id` (`weilDifferentialTrace_weilDifferentialCotrace`),
+   and automorphism invariance of cotrace (`weilDifferentialRepresentation_cotrace_eq_self`).
 2. **Diamond operator equivariance (`diamondDiffOp_cuspFormToRegularDiff`)**: for every
    `u ∈ (ZMod M)ˣ`, the automorphism `diamondAlgEquivX1 M u` of `ℳ(X₁(M))` fixes `jFuncX1 M`
-   and acts on regular differentials via `diamondDiffOp hM u` so that
-   `⟨u⟩^* ω_F = ω_{⟨u⟩ F}`.
-3. **Hecke correspondence equivariance (`cotrace_cuspFormToRegularDiff`)**: for every `n ≥ 1`
-   (in particular every prime `q ∤ M`), the correspondence `X_Δ → X₁(M) × X₁(M)` attached to
-   `Γ₁(M) ∩ α_n⁻¹ Γ₁(M) α_n` (`α_n = diag(1, n)`) induces `heckeDiffOp hM n := Tr_{π₁} ∘ Cotr_{π₂}`
-   preserving regular differentials and satisfying `T_n^* ω_F = ω_{T_n F}`.
-4. **Ring-level Hecke linearity (`heckeAlgebraInt_cuspFormToRegularDiff`)**: every element
-   `E₁ ∈ primeToLevelEllHeckeAlgebraInt M ℓ` lifts to a `ℤ`-algebra combination of
-   `{heckeDiffOp hM q}_{q ∤ M ℓ}` and `{diamondDiffOp hM u}` intertwining `cuspFormToRegularDiff`;
-   in particular, `E₁(f_M) = N₁ • f_M` implies `E₁^*(ω_{f_M}) = N₁ • ω_{f_M}`.
+   and acts on regular differentials via `diamondDiffOp M u` (`diamondDiffOp_mem_regular`) so
+   that `⟨u⟩^* ω_F = ω_{⟨u⟩ F}`.
+3. **Hecke correspondence curve (`X1Cor`)**: for every `M ≥ 5` and `n ≥ 1`, the compactified
+   curve `X_Δ = X1Cor M n` attached to `gamma1InterUpper M n` (`Γ₁(M) ∩ Γ⁰(n)`) carries the two
+   projection pullbacks `corComapLeft M n` and `corComapRight M n` from `ℳ(X₁(M))` to `ℳ(X_Δ)`.
+   Its function field `ℳ(X_Δ)` is an algebraic function field over `ℂ` (`isFunctionField_X1Cor`)
+   and is finite-dimensional over `ℳ(X₁(M))` along both projections
+   (`finiteDimensional_corComapLeft`, `finiteDimensional_corComapRight`).
 
 ## References
 
@@ -570,7 +569,7 @@ theorem diamondDiffOp_cuspFormToRegularDiff {M : ℕ} (hM : 5 ≤ M) (u : (ZMod 
 
 end DiamondPullback
 
-/-! ### 3. Hecke Correspondence `X_Δ → X₁(M) × X₁(M)` and Pullback Equivariance -/
+/-! ### 3. Hecke Correspondence `X_Δ → X₁(M) × X₁(M)` -/
 
 section HeckeCorrespondence
 

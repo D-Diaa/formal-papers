@@ -37,14 +37,18 @@ open scoped ArithmeticFunction.zeta
 
 /-- Three-fold divisor function $\tau_3(d) := (\zeta^3)(d)$. -/
 def tauThree (d : ℕ) : ℕ := ((ζ : ArithmeticFunction ℕ) ^ 3) d
+
 /-- Definitional unfolding of `Nat.tauThree`. -/
 lemma tauThree_def (d : ℕ) : tauThree d = ((ζ : ArithmeticFunction ℕ) ^ 3) d := rfl
+
 /-- Multiplicativity of $\zeta^3$. -/
 lemma isMultiplicative_zeta_pow_three :
     ArithmeticFunction.IsMultiplicative ((ζ : ArithmeticFunction ℕ) ^ 3) :=
   ArithmeticFunction.isMultiplicative_zeta.pow
+
 /-- Evaluation of `Nat.tauThree` at $0$. -/
 @[simp, grind =] lemma tauThree_zero : tauThree 0 = 0 := ArithmeticFunction.map_zero
+
 /-- Evaluation of `Nat.tauThree` at $1$. -/
 @[simp, grind =] lemma tauThree_one : tauThree 1 = 1 := isMultiplicative_zeta_pow_three.map_one
 
@@ -52,6 +56,7 @@ lemma isMultiplicative_zeta_pow_three :
 theorem tauThree_mul_of_coprime {m n : ℕ} (hcop : m.Coprime n) :
     tauThree (m * n) = tauThree m * tauThree n :=
   isMultiplicative_zeta_pow_three.map_mul_of_coprime hcop
+
 /-- Divisor-sum expansion $\tau_3(d) = \sum_{a \in \mathrm{divisors}(d)} |\mathrm{divisors}(a)|$. -/
 theorem tauThree_eq_sum_divisors_card (d : ℕ) :
     tauThree d = ∑ a ∈ d.divisors, a.divisors.card := by
@@ -186,6 +191,7 @@ namespace BoundingSieve
 /-- Strict Selberg denominator $V(y) := \sum_{l \mid P,\, (l : \mathbb{R}) < y} h(l)$. -/
 noncomputable def selbergStrictSum (s : BoundingSieve) (y : ℝ) : ℝ :=
   ∑ l ∈ s.prodPrimes.divisors.filter fun l : ℕ ↦ (l : ℝ) < y, s.selbergTerms l
+
 /-- Definitional unfolding of `BoundingSieve.selbergStrictSum`. -/
 lemma selbergStrictSum_def (s : BoundingSieve) (y : ℝ) : s.selbergStrictSum y =
     ∑ l ∈ s.prodPrimes.divisors.filter fun l : ℕ ↦ (l : ℝ) < y, s.selbergTerms l := rfl
@@ -196,9 +202,11 @@ lemma selbergStrictSum_def (s : BoundingSieve) (y : ℝ) : s.selbergStrictSum y 
   rw [selbergStrictSum_def, Finset.sum_eq_zero]; intro l hl
   linarith [show (1 : ℝ) ≤ l by exact_mod_cast Nat.pos_of_mem_divisors (Finset.mem_filter.mp hl).1,
     (Finset.mem_filter.mp hl).2]
+
 /-- At cutoff $y = 0$, `BoundingSieve.selbergStrictSum` vanishes. -/
 lemma selbergStrictSum_zero (s : BoundingSieve) : s.selbergStrictSum 0 = 0 :=
   s.selbergStrictSum_of_le_one zero_le_one
+
 /-- Lower bound $1 \le V(y)$ for $y > 1$. -/
 theorem one_le_selbergStrictSum (s : BoundingSieve) {y : ℝ} (hy : 1 < y) :
     1 ≤ s.selbergStrictSum y := by
@@ -273,6 +281,7 @@ private noncomputable def mkProdPrimeFactors (A : Finset ℕ) {a : ℕ → ℝ} 
   nu_lt_one_of_prime p hp hpP := by
     rw [ArithmeticFunction.prodPrimeFactors_apply hp.ne_zero, hp.primeFactors,
       Finset.prod_singleton]; exact hg_lt p hp hpP
+
 private lemma mkProdPrimeFactors_selbergTerms (A : Finset ℕ) {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n)
     {P : ℕ} (hP : Squarefree P) (X : ℝ) {g : ℕ → ℝ}
     (hg_pos : ∀ p, p.Prime → p ∣ P → 0 < g p) (hg_lt : ∀ p, p.Prime → p ∣ P → g p < 1)
@@ -362,10 +371,12 @@ and exponent $\theta > 1$ outside $S$. -/
 def HasSelbergPrimeDensity (S : Finset ℕ) (g : ℕ → ℝ) (κ C θ : ℝ) : Prop :=
   0 ≤ C ∧ 1 < θ ∧ ∀ p : ℕ, p.Prime → p ∉ S →
     0 < g p ∧ g p < 1 ∧ |g p - κ / (p : ℝ)| ≤ C / (p : ℝ) ^ θ
+
 /-- Logical characterization of `Nat.HasSelbergPrimeDensity`. -/
 @[simp, grind =] lemma hasSelbergPrimeDensity_iff {S : Finset ℕ} {g : ℕ → ℝ} {κ C θ : ℝ} :
     HasSelbergPrimeDensity S g κ C θ ↔ 0 ≤ C ∧ 1 < θ ∧ ∀ p : ℕ, p.Prime → p ∉ S →
       0 < g p ∧ g p < 1 ∧ |g p - κ / (p : ℝ)| ≤ C / (p : ℝ) ^ θ := Iff.rfl
+
 /-- Concrete $\kappa = 1$ witness: $g(n) = 1 / n$ outside $\{2\}$. -/
 lemma hasSelbergPrimeDensity_inv_nat :
     HasSelbergPrimeDensity {2} (fun n : ℕ ↦ 1 / (n : ℝ)) 1 0 2 :=
@@ -379,19 +390,23 @@ lemma hasSelbergPrimeDensity_two_div_nat :
   have := Finset.notMem_singleton.mp hp2; have := hp.two_le
   exact ⟨_root_.div_pos two_pos (by exact_mod_cast hp.pos),
     (div_lt_one (by exact_mod_cast hp.pos)).mpr (by exact_mod_cast (by omega)), by simp⟩
+
 /-- Satisfiability witness for `Nat.HasSelbergPrimeDensity`. -/
 lemma exists_hasSelbergPrimeDensity : ∃ g : ℕ → ℝ, HasSelbergPrimeDensity {2} g 1 0 2 :=
   ⟨fun n ↦ 1 / (n : ℝ), hasSelbergPrimeDensity_inv_nat⟩
+
 /-- Negative witness: $0$ never satisfies `Nat.HasSelbergPrimeDensity`. -/
 lemma not_hasSelbergPrimeDensity_zero (S : Finset ℕ) (κ C θ : ℝ) :
     ¬ HasSelbergPrimeDensity S (fun _ ↦ 0) κ C θ := fun h ↦ by
   rcases Nat.exists_infinite_primes (S.sup id + 2) with ⟨p, hp_ge, hp_prime⟩
   exact lt_irrefl 0 (h.2.2 p hp_prime fun hm ↦ by
     have : p ≤ S.sup id := Finset.le_sup (f := id) hm; omega).1
+
 /-- Non-tautology witness for `Nat.HasSelbergPrimeDensity`. -/
 lemma exists_not_hasSelbergPrimeDensity (S : Finset ℕ) (κ C θ : ℝ) :
     ∃ g : ℕ → ℝ, ¬ HasSelbergPrimeDensity S g κ C θ :=
   ⟨fun _ ↦ 0, not_hasSelbergPrimeDensity_zero S κ C θ⟩
+
 /-- Summable-tail bound $|\kappa / p - g(p) / (1 - g(p))| \le C_1 / p^{\min(\theta, 2)}$. -/
 lemma HasSelbergPrimeDensity.exists_abs_div_sub_selbergFactor_le
     {S : Finset ℕ} {g : ℕ → ℝ} {κ C θ : ℝ} (hg : HasSelbergPrimeDensity S g κ C θ)
@@ -697,6 +712,7 @@ theorem prod_one_sub_inv_mul_sum_Ico_le_sum_Ico_coprime (S : Finset ℕ)
   rw [show (Finset.Ico 1 ⌈z⌉₊).filter (fun n : ℕ ↦ ∀ p ∈ Finset.cons q T hqT, ¬ p ∣ n) =
     A.filter (¬ q ∣ ·) by ext n; simp only [A, Finset.mem_filter, Finset.forall_mem_cons]; tauto]
   linarith
+
 private lemma sum_divisors_card_div_mul_prod_inv_sub_one {m : ℕ} (hm_sq : Squarefree m) :
     (∑ g ∈ m.divisors, ((m / g).divisors.card : ℝ) * (∏ p ∈ g.primeFactors, (1 / ((p : ℝ) - 1)))) =
       ∏ p ∈ m.primeFactors, (1 / ((p : ℝ) - 1) + 2) := by
@@ -727,6 +743,7 @@ private lemma sum_divisors_card_div_mul_prod_inv_sub_one {m : ℕ} (hm_sq : Squa
     have := hsq_rem.natFactorization_le_one p; omega
   rw [hdiv_T, hcard, Nat.cast_pow, Nat.cast_ofNat, Finset.prod_const,
     Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (hsubT hp), mul_comm]
+
 private lemma sum_lcm_eq_prod_two_mul_sub_one_div_sq {m : ℕ} (hm_sq : Squarefree m) :
     (∑ q ∈ (m.divisors ×ˢ m.divisors).filter (fun q : ℕ × ℕ ↦ q.1.lcm q.2 = m),
       (∏ p ∈ q.1.primeFactors, (1 / ((p : ℝ) - 1))) *

@@ -53,12 +53,15 @@ def IsProperPotential {E : Type*} (φ : E → EReal) : Prop := (∀ z, φ z ≠ 
 /-- Definitional unfolding of `IsProperPotential`. -/
 theorem isProperPotential_def {E : Type*} (φ : E → EReal) :
     IsProperPotential φ = ((∀ z, φ z ≠ ⊥) ∧ ∃ z₀, φ z₀ ≠ ⊤) := rfl
+
 /-- Logical equivalence characterizing `IsProperPotential`. -/
 @[simp, grind =] theorem isProperPotential_iff {E : Type*} {φ : E → EReal} :
     IsProperPotential φ ↔ (∀ z, φ z ≠ ⊥) ∧ ∃ z₀, φ z₀ ≠ ⊤ := Iff.rfl
+
 /-- A proper potential never takes the value $-\infty$. -/
 theorem IsProperPotential.ne_bot {E : Type*} {φ : E → EReal}
     (hφ : IsProperPotential φ) (z : E) : φ z ≠ ⊥ := hφ.1 z
+
 /-- A proper potential has nonempty effective domain. -/
 theorem IsProperPotential.exists_ne_top {E : Type*} {φ : E → EReal}
     (hφ : IsProperPotential φ) : ∃ z₀, φ z₀ ≠ ⊤ := hφ.2
@@ -68,6 +71,7 @@ theorem exists_nontrivial_isProperPotential (E : Type*) [Nontrivial E] :
     ∃ (φ : E → EReal) (a b : E), a ≠ b ∧ φ a ≠ φ b ∧ IsProperPotential φ := by
   obtain ⟨a, b, hab⟩ := exists_pair_ne E
   exact ⟨charIndicator {a}, a, b, hab, by simp [hab.symm], charIndicator_ne_bot {a}, a, by simp⟩
+
 /-- On any nontrivial type $E$, there exists a non-constant non-proper functional. -/
 theorem exists_nontrivial_not_isProperPotential (E : Type*) [Nontrivial E] :
     ∃ (φ : E → EReal) (a b : E), a ≠ b ∧ φ a ≠ φ b ∧ ¬ IsProperPotential φ := by
@@ -75,6 +79,7 @@ theorem exists_nontrivial_not_isProperPotential (E : Type*) [Nontrivial E] :
   obtain ⟨a, b, hab⟩ := exists_pair_ne E
   refine ⟨fun z ↦ if z = a then 0 else ⊥, a, b, hab, by simp [hab.symm], ?_⟩
   rintro ⟨hbot, -⟩; exact hbot b (by simp [hab.symm])
+
 /-- Unconstrained Fermat optimality rule for proper potentials over $(E, F, B)$:
 $0 \in \partial_B \varphi(x)$ if and only if $x$ globally minimizes $\varphi$. -/
 theorem zero_mem_subdifferential_iff_isMinOn {E F : Type*} [AddCommGroup E] [Module ℝ E]
@@ -85,6 +90,7 @@ theorem zero_mem_subdifferential_iff_isMinOn {E F : Type*} [AddCommGroup E] [Mod
   refine ⟨fun h z ↦ by simpa using h.2.2 z, fun hmin ↦ ⟨hφ.ne_bot x, ?_, fun z ↦ ?_⟩⟩
   · obtain ⟨z₀, hz₀⟩ := hφ.exists_ne_top; exact ne_top_of_le_ne_top hz₀ (hmin z₀)
   · simpa using hmin z
+
 /-- The *proximal operator* $\mathrm{prox}_{\tau \varphi} : H \to H$ selecting an element of
 $J_\tau \varphi(x)$ when nonempty and returning $x$ otherwise. -/
 noncomputable def proximalOp {H : Type*} [PseudoEMetricSpace H]
@@ -96,27 +102,32 @@ theorem proximalOp_def {H : Type*} [PseudoEMetricSpace H] (φ : H → EReal) (τ
     proximalOp φ τ x =
       (by classical exact if h : (TauCeti.moreauYosidaResolvent φ τ x).Nonempty then h.some else x)
     := rfl
+
 /-- When $J_\tau \varphi(x)$ is nonempty, `proximalOp φ τ x` belongs to $J_\tau \varphi(x)$. -/
 theorem proximalOp_mem_moreauYosidaResolvent_of_nonempty {H : Type*} [PseudoEMetricSpace H]
     {φ : H → EReal} {τ : ℝ≥0} {x : H} (h : (TauCeti.moreauYosidaResolvent φ τ x).Nonempty) :
     proximalOp φ τ x ∈ TauCeti.moreauYosidaResolvent φ τ x := by
   rw [proximalOp_def]; classical simp only [h, ↓reduceDIte]; exact h.some_mem
+
 /-- If $J_\tau \varphi(x) = \{p\}$, then $\mathrm{prox}_{\tau \varphi}(x) = p$. -/
 theorem proximalOp_eq_of_moreauYosidaResolvent_eq_singleton {H : Type*} [PseudoEMetricSpace H]
     {φ : H → EReal} {τ : ℝ≥0} {x p : H} (h : TauCeti.moreauYosidaResolvent φ τ x = {p}) :
     proximalOp φ τ x = p := by
   have hmem := proximalOp_mem_moreauYosidaResolvent_of_nonempty (h ▸ singleton_nonempty p)
   rwa [h, mem_singleton_iff] at hmem
+
 /-- For any proper potential $\varphi$, $\varphi(\mathrm{prox}_{\tau \varphi}(x)) \neq -\infty$. -/
 theorem apply_proximalOp_ne_bot {H : Type*} [PseudoEMetricSpace H] {φ : H → EReal}
     (hφ : IsProperPotential φ) (τ : ℝ≥0) (x : H) : φ (proximalOp φ τ x) ≠ ⊥ :=
   hφ.ne_bot (proximalOp φ τ x)
+
 /-- Global infimum preservation: $\inf_{x} e_\tau \varphi(x) = \inf_{x} \varphi(x)$. -/
 theorem iInf_moreauYosida {X : Type*} [PseudoEMetricSpace X] (φ : X → EReal) (τ : ℝ≥0) :
     (⨅ x, TauCeti.moreauYosida φ τ x) = ⨅ x, φ x :=
   le_antisymm (iInf_mono fun x ↦ TauCeti.moreauYosida_le_self φ τ x)
     (le_iInf fun _ ↦ TauCeti.le_moreauYosida_iff.2 fun y _ ↦
       (iInf_le φ y).trans (le_add_of_nonneg_right (EReal.coe_ennreal_nonneg _)))
+
 /-- On a pseudometric space, $e_\tau \varphi(x) \neq +\infty$ for proper $\varphi$ ($\tau > 0$). -/
 theorem moreauYosida_ne_top {X : Type*} [PseudoMetricSpace X] {φ : X → EReal} {τ : ℝ≥0}
     (hφ : IsProperPotential φ) (hτ : 0 < τ) (x : X) : TauCeti.moreauYosida φ τ x ≠ ⊤ := by
@@ -432,16 +443,19 @@ private lemma exists_mem_moreauYosidaResolvent (x : H) :
     (hev_φ.and (((tendsto_order.1 hqp_lim).1 (qp - ε / 3) (by linarith)).and hev_n)).exists
   rw [← EReal.coe_toReal (hz_top n) (hφ.ne_bot (z n)), EReal.coe_lt_coe_iff] at hn_φ
   linarith [hz_real n]
+
 /-- **Existence and uniqueness of the Moreau–Yosida resolvent in Hilbert space**. -/
 theorem existsUnique_mem_moreauYosidaResolvent (x : H) :
     ∃! p : H, p ∈ TauCeti.moreauYosidaResolvent φ τ x :=
   let ⟨p, hp⟩ := exists_mem_moreauYosidaResolvent hφ hconv hlsc hτ x
   ⟨p, hp, fun _ hy ↦ subsingleton_moreauYosidaResolvent hτ hφ.ne_bot hconv hφ.exists_ne_top x hy hp⟩
+
 /-- On a Hilbert space, $\mathrm{prox}_{\tau \varphi}(x) \in J_\tau \varphi(x)$. -/
 theorem proximalOp_mem_moreauYosidaResolvent (x : H) :
     proximalOp φ τ x ∈ TauCeti.moreauYosidaResolvent φ τ x :=
   proximalOp_mem_moreauYosidaResolvent_of_nonempty
     (exists_mem_moreauYosidaResolvent hφ hconv hlsc hτ x)
+
 /-- On a Hilbert space, $J_\tau \varphi(x) = \{\mathrm{prox}_{\tau \varphi}(x)\}$. -/
 theorem moreauYosidaResolvent_eq_singleton_proximalOp (x : H) :
     TauCeti.moreauYosidaResolvent φ τ x = {proximalOp φ τ x} := by
@@ -449,24 +463,29 @@ theorem moreauYosidaResolvent_eq_singleton_proximalOp (x : H) :
   ext y; rw [mem_singleton_iff]
   exact ⟨fun hy ↦ subsingleton_moreauYosidaResolvent hτ hφ.ne_bot hconv hφ.exists_ne_top x hy hprox,
     fun h ↦ h ▸ hprox⟩
+
 /-- Characterization of $\mathrm{prox}_{\tau \varphi}(x)$ via membership in $J_\tau \varphi(x)$. -/
 theorem eq_proximalOp_iff_mem_moreauYosidaResolvent {x p : H} :
     p = proximalOp φ τ x ↔ p ∈ TauCeti.moreauYosidaResolvent φ τ x := by
   rw [moreauYosidaResolvent_eq_singleton_proximalOp hφ hconv hlsc hτ x, mem_singleton_iff]
+
 /-- **Subdifferential resolvent characterization of the proximal operator**. -/
 theorem eq_proximalOp_iff_mem_subdifferential {x p : H} :
     p = proximalOp φ τ x ↔ (τ : ℝ)⁻¹ • (x - p) ∈ TauCeti.subdifferential (innerₗ H) φ p := by
   rw [eq_proximalOp_iff_mem_moreauYosidaResolvent hφ hconv hlsc hτ,
     mem_moreauYosidaResolvent_iff_mem_subdifferential hτ hφ.ne_bot hconv hφ.exists_ne_top]
+
 /-- Euler–Lagrange subgradient inclusion for $\mathrm{prox}_{\tau \varphi}(x)$. -/
 theorem smul_sub_proximalOp_mem_subdifferential (x : H) :
     (τ : ℝ)⁻¹ • (x - proximalOp φ τ x) ∈
       TauCeti.subdifferential (innerₗ H) φ (proximalOp φ τ x) :=
   (eq_proximalOp_iff_mem_subdifferential hφ hconv hlsc hτ).mp rfl
+
 /-- The potential value $\varphi(\mathrm{prox}_{\tau \varphi}(x))$ is strictly below $+\infty$. -/
 theorem apply_proximalOp_ne_top (x : H) : φ (proximalOp φ τ x) ≠ ⊤ :=
   TauCeti.ne_top_of_mem_subdifferential (innerₗ H)
     (smul_sub_proximalOp_mem_subdifferential hφ hconv hlsc hτ x)
+
 /-- Exact attainment of the Moreau–Yosida envelope at $\mathrm{prox}_{\tau \varphi}(x)$. -/
 theorem moreauYosida_eq_apply_proximalOp_add (x : H) :
     TauCeti.moreauYosida φ τ x =
@@ -474,6 +493,7 @@ theorem moreauYosida_eq_apply_proximalOp_add (x : H) :
   have hmem := (TauCeti.mem_moreauYosidaResolvent_iff_eq_moreauYosida.1
     (proximalOp_mem_moreauYosidaResolvent hφ hconv hlsc hτ x)).2
   rw [TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hτ, dist_eq_norm] at hmem; exact hmem.symm
+
 /-- Real-valued evaluation formula for the Moreau–Yosida envelope at $x \in H$. -/
 theorem toReal_moreauYosida_eq (x : H) :
     (TauCeti.moreauYosida φ τ x).toReal =
@@ -497,13 +517,16 @@ theorem isFirmlyNonexpansive_proximalOp : IsFirmlyNonexpansive (proximalOp φ τ
     rw [← inner_sub_right, show (x - px) - (y - py) = (x - y) - (px - py) by abel,
       inner_sub_right, real_inner_self_eq_norm_sq]
   linarith
+
 /-- Firm nonexpansiveness of the proximal complement $I - \mathrm{prox}_{\tau \varphi}$. -/
 theorem isFirmlyNonexpansive_id_sub_proximalOp :
     IsFirmlyNonexpansive (fun x ↦ x - proximalOp φ τ x) :=
   isFirmlyNonexpansive_sub_id_iff.mpr (isFirmlyNonexpansive_proximalOp hφ hconv hlsc hτ)
+
 /-- Nonexpansiveness ($1$-Lipschitz continuity) of $\mathrm{prox}_{\tau \varphi}$. -/
 theorem lipschitzWith_one_proximalOp : LipschitzWith 1 (proximalOp φ τ) :=
   (isFirmlyNonexpansive_proximalOp hφ hconv hlsc hτ).lipschitzWith_one
+
 /-- Monotonicity of the proximal operator $\mathrm{prox}_{\tau \varphi}$. -/
 theorem isMonotoneOperator_proximalOp : IsMonotoneOperator (proximalOp φ τ) :=
   (isFirmlyNonexpansive_proximalOp hφ hconv hlsc hτ).isMonotoneOperator
@@ -512,10 +535,12 @@ theorem isMonotoneOperator_proximalOp : IsMonotoneOperator (proximalOp φ τ) :=
 theorem proximalOp_eq_self_iff_zero_mem_subdifferential {x : H} :
     proximalOp φ τ x = x ↔ (0 : H) ∈ TauCeti.subdifferential (innerₗ H) φ x := by
   rw [eq_comm, eq_proximalOp_iff_mem_subdifferential hφ hconv hlsc hτ, sub_self, smul_zero]
+
 /-- Fixed points of $\mathrm{prox}_{\tau \varphi}$ coincide with global minimizers of $\varphi$. -/
 theorem proximalOp_eq_self_iff_isMinOn {x : H} : proximalOp φ τ x = x ↔ IsMinOn φ Set.univ x :=
   (proximalOp_eq_self_iff_zero_mem_subdifferential hφ hconv hlsc hτ).trans
     (zero_mem_subdifferential_iff_isMinOn (innerₗ H) hφ)
+
 /-- **Three-way fixed-point optimality equivalence** for $\mathrm{prox}_{\tau \varphi}(x)$. -/
 theorem proximalOp_eq_self_tfae (x : H) :
     List.TFAE [proximalOp φ τ x = x, (0 : H) ∈ TauCeti.subdifferential (innerₗ H) φ x,
@@ -525,6 +550,7 @@ theorem proximalOp_eq_self_tfae (x : H) :
   · exact Iff.rfl
   · exact (proximalOp_eq_self_iff_zero_mem_subdifferential hφ hconv hlsc hτ).symm
   · exact (proximalOp_eq_self_iff_isMinOn hφ hconv hlsc hτ).symm
+
 /-- The fixed-point set of $\mathrm{prox}_{\tau \varphi}$ equals $\arg\min_H \varphi$. -/
 theorem fixedPoints_proximalOp :
     Function.fixedPoints (proximalOp φ τ) = {x : H | IsMinOn φ Set.univ x} :=
@@ -550,12 +576,14 @@ private lemma eq_proximalOp_fenchelConjugate_inv (x : H) :
     dsimp only [q]; rw [NNReal.coe_inv, inv_inv, ← smul_sub, smul_smul, mul_inv_cancel₀ hτ_ne,
       one_smul, sub_sub_cancel]
   rwa [hp_eq]
+
 /-- **Moreau's proximal decomposition** at step size $\tau > 0$. -/
 theorem moreau_decomposition_proximalOp (x : H) :
     x = proximalOp φ τ x +
       (τ : ℝ) • proximalOp (TauCeti.fenchelConjugate (innerₗ H) φ) τ⁻¹ ((τ : ℝ)⁻¹ • x) := by
   rw [← eq_proximalOp_fenchelConjugate_inv hφ hconv hlsc hτ x, smul_smul,
     mul_inv_cancel₀ (NNReal.coe_pos.2 hτ).ne', one_smul, add_sub_cancel]
+
 /-- **Moreau's envelope decomposition**: $\mathrm{re}(e_\tau \varphi(x)) +
 \mathrm{re}(e_{\tau^{-1}} \varphi^\star(\tau^{-1} x)) = \frac{\|x\|^2}{2\tau}$. -/
 theorem toReal_moreauYosida_add_fenchelConjugate (x : H) :
@@ -586,6 +614,7 @@ theorem toReal_moreauYosida_add_fenchelConjugate (x : H) :
   rw [hxp, hxq, NNReal.coe_inv, norm_smul, norm_smul, Real.norm_of_nonneg hτ_pos.le,
     Real.norm_of_nonneg (inv_nonneg.2 hτ_pos.le), mul_pow, mul_pow, hx_norm]
   field_simp [hτ_pos.ne']; linear_combination 2 * (τ : ℝ) * hfy
+
 /-- Global minimizer preservation for $\mathrm{re}(e_\tau \varphi)$ and $\varphi$. -/
 theorem isMinOn_toReal_moreauYosida_iff {x : H} :
     IsMinOn (fun z ↦ (TauCeti.moreauYosida φ τ z).toReal) Set.univ x ↔ IsMinOn φ Set.univ x := by
@@ -609,12 +638,14 @@ theorem isMinOn_toReal_moreauYosida_iff {x : H} :
     have hφ_le := EReal.toReal_le_toReal (isMinOn_univ_iff.mp hmin (proximalOp φ τ y))
       (hφ.ne_bot x) (apply_proximalOp_ne_top hφ hconv hlsc hτ y)
     linarith [show (0 : ℝ) ≤ ‖y - proximalOp φ τ y‖ ^ 2 / (2 * τ) by positivity]
+
 /-- Equality of global minimizer sets $\arg\min_H \mathrm{re}(e_\tau \varphi) = \arg\min_H
 \varphi$. -/
 theorem setOf_isMinOn_toReal_moreauYosida :
     {x : H | IsMinOn (fun z ↦ (TauCeti.moreauYosida φ τ z).toReal) Set.univ x} =
       {x : H | IsMinOn φ Set.univ x} :=
   Set.ext fun _ ↦ isMinOn_toReal_moreauYosida_iff hφ hconv hlsc hτ
+
 private lemma isCocoercive_smul_sub_proximalOp :
     IsCocoercive (τ : ℝ) (fun z : H ↦ (τ : ℝ)⁻¹ • (z - proximalOp φ τ z)) := by
   have hτ_pos : (0 : ℝ) < τ := NNReal.coe_pos.2 hτ
@@ -627,6 +658,7 @@ private lemma isCocoercive_smul_sub_proximalOp :
   have hcoef : (τ : ℝ) * (((τ : ℝ)⁻¹) ^ 2 * ‖sx - sy‖ ^ 2) =
       (τ : ℝ)⁻¹ * (1 * ‖sx - sy‖ ^ 2) := by field_simp [hτ_pos.ne']
   rw [hcoef]; exact mul_le_mul_of_nonneg_left (hc1 x y) (inv_nonneg.2 hτ_pos.le)
+
 private lemma toReal_moreauYosida_sub_le (x y : H) :
     (TauCeti.moreauYosida φ τ y).toReal - (TauCeti.moreauYosida φ τ x).toReal -
         ⟪(τ : ℝ)⁻¹ • (x - proximalOp φ τ x), y - x⟫_ℝ ≤ ‖y - x‖ ^ 2 / (2 * τ) := by
@@ -647,6 +679,7 @@ private lemma toReal_moreauYosida_sub_le (x y : H) :
     rw [hnorm, real_inner_smul_left]; field_simp [hτ_pos.ne']
   linarith [show (TauCeti.moreauYosida φ τ y).toReal - (TauCeti.moreauYosida φ τ x).toReal ≤
     (‖y - px‖ ^ 2 - ‖x - px‖ ^ 2) / (2 * τ) by rw [sub_div]; dsimp only [px] at *; linarith]
+
 /-- **Fréchet differentiability and gradient formula of the Moreau–Yosida envelope**:
 $\nabla M_\tau(x) = \tau^{-1}(x - \mathrm{prox}_{\tau \varphi}(x))$. -/
 theorem hasGradientAt_toReal_moreauYosida (x : H) :
@@ -671,16 +704,19 @@ theorem hasGradientAt_toReal_moreauYosida (x : H) :
   calc |M y - M x - ⟪g x, y - x⟫_ℝ| ≤ C * ‖y - x‖ ^ 2 := hsand y
     _ = (C * ‖y - x‖) * ‖y - x‖ := by ring
     _ ≤ c * ‖y - x‖ := mul_le_mul_of_nonneg_right (((lt_div_iff₀' hC).1 hy).le) (norm_nonneg _)
+
 /-- Pointwise formula for `gradient` of the real Moreau–Yosida envelope. -/
 theorem gradient_toReal_moreauYosida (x : H) :
     gradient (fun z ↦ (TauCeti.moreauYosida φ τ z).toReal) x =
       (τ : ℝ)⁻¹ • (x - proximalOp φ τ x) :=
   (hasGradientAt_toReal_moreauYosida hφ hconv hlsc hτ x).gradient
+
 /-- **$\tau$-cocoercivity of the Moreau envelope gradient** $\nabla M_\tau$. -/
 theorem isCocoercive_gradient_toReal_moreauYosida :
     IsCocoercive (τ : ℝ) (gradient (fun z ↦ (TauCeti.moreauYosida φ τ z).toReal)) := by
   rw [funext (gradient_toReal_moreauYosida hφ hconv hlsc hτ)]
   exact isCocoercive_smul_sub_proximalOp hφ hconv hlsc hτ
+
 /-- **$\tau^{-1}$-Lipschitz continuity ($C^{1,1}$ smoothness) of the Moreau envelope gradient**. -/
 theorem lipschitzWith_gradient_toReal_moreauYosida :
     LipschitzWith τ⁻¹ (gradient (fun z ↦ (TauCeti.moreauYosida φ τ z).toReal)) := by
@@ -699,6 +735,7 @@ include hφ hconv hlsc
 theorem moreau_decomposition_proximalOp_one (x : H) :
     x = proximalOp φ 1 x + proximalOp (TauCeti.fenchelConjugate (innerₗ H) φ) 1 x := by
   simpa using moreau_decomposition_proximalOp hφ hconv hlsc zero_lt_one x
+
 /-- Unit-step ($\tau = 1$) Moreau envelope decomposition. -/
 theorem toReal_moreauYosida_add_fenchelConjugate_one (x : H) :
     (TauCeti.moreauYosida φ 1 x).toReal +
@@ -722,6 +759,7 @@ theorem krasnoselskiiMann_two_smul_sub_id {F : Type*} [AddCommGroup F] [Module �
   ext n; induction n with
   | zero => rw [krasnoselskiiMann_zero, krasnoselskiiMann_zero]
   | succ n ih => rw [krasnoselskiiMann_succ, krasnoselskiiMann_succ, ← ih]; module
+
 private lemma krasnoselskiiMann_const_one {F : Type*} [AddCommGroup F] [Module ℝ F]
     (T : F → F) (x₀ : F) (n : ℕ) : krasnoselskiiMann T (fun _ ↦ 1) x₀ n = T^[n] x₀ := by
   induction n with
@@ -729,6 +767,7 @@ private lemma krasnoselskiiMann_const_one {F : Type*} [AddCommGroup F] [Module �
   | succ n ih =>
     rw [krasnoselskiiMann_succ, sub_self, zero_smul, zero_add, one_smul, ih,
       Function.iterate_succ_apply']
+
 private lemma fixedPoints_two_smul_sub_id {F : Type*} [AddCommGroup F] [Module ℝ F] (T : F → F) :
     Function.fixedPoints (fun x ↦ (2 : ℝ) • T x - x) = Function.fixedPoints T := by
   ext z; change (2 : ℝ) • T z - z = z ↔ T z = z
@@ -737,11 +776,13 @@ private lemma fixedPoints_two_smul_sub_id {F : Type*} [AddCommGroup F] [Module �
     calc (2 : ℝ) • (T z - z) = ((2 : ℝ) • T z - z) - z := by module
       _ = 0 := by rw [h, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_left two_ne_zero)
+
 private lemma not_summable_mul_two_sub_of_mul_one_sub {α : ℕ → ℝ}
     (hα : ∀ n, α n ∈ Set.Icc 0 1) (hdiv : ¬ Summable (fun n ↦ α n * (1 - α n))) :
     ¬ Summable (fun n ↦ α n * (2 - α n)) := fun hsum ↦ hdiv <|
   Summable.of_nonneg_of_le (fun n ↦ mul_nonneg (hα n).1 (sub_nonneg.2 (hα n).2))
     (fun n ↦ mul_le_mul_of_nonneg_left (by linarith) (hα n).1) hsum
+
 private lemma not_summable_const_one_two_sub :
     ¬ Summable (fun _ : ℕ ↦ (1 : ℝ) * (2 - 1)) := fun hsum ↦ by
   have hlim := hsum.tendsto_atTop_zero
@@ -764,6 +805,7 @@ private lemma isFejerMonotone_krasnoselskiiMann_proximalOp {α : ℕ → ℝ}
     (fun n ↦ by linarith [(hα n).2]) x₀
   rwa [← krasnoselskiiMann_two_smul_sub_id (proximalOp φ τ) α x₀, fixedPoints_two_smul_sub_id,
     fixedPoints_proximalOp hφ hconv hlsc hτ] at hf
+
 /-- **Asymptotic regularity of relaxed proximal point iterations**. -/
 theorem tendsto_norm_sub_krasnoselskiiMann_proximalOp {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Set.Icc 0 1)
     (hdiv : ¬ Summable (fun n ↦ α n * (2 - α n))) (hmin : ∃ z, IsMinOn φ Set.univ z) (x₀ : H) :
@@ -784,6 +826,7 @@ theorem tendsto_norm_sub_krasnoselskiiMann_proximalOp {α : ℕ → ℝ} (hα : 
   refine hhalf.congr fun n ↦ ?_; set un := krasnoselskiiMann T α x₀ n
   rw [show un - R un = (2 : ℝ) • (un - T un) by dsimp only [R]; module, norm_smul, Real.norm_ofNat]
   ring
+
 /-- **Martinet–Rockafellar weak convergence of relaxed proximal point iterations** to a unique
 global minimizer $u_\star \in \arg\min_H \varphi$. -/
 theorem existsUnique_tendsto_toWeakSpace_krasnoselskiiMann_proximalOp {α : ℕ → ℝ}
@@ -809,6 +852,7 @@ theorem tendsto_norm_sub_krasnoselskiiMann_proximalOp_of_mul_one_sub {α : ℕ �
       proximalOp φ τ (krasnoselskiiMann (proximalOp φ τ) α x₀ n)‖) atTop (𝓝 0) :=
   tendsto_norm_sub_krasnoselskiiMann_proximalOp hφ hconv hlsc hτ hα
     (not_summable_mul_two_sub_of_mul_one_sub hα hdiv) hmin x₀
+
 /-- Weak convergence of Krasnoselskii–Mann proximal sequences under
 $\sum_{n=0}^\infty \alpha_n(1 - \alpha_n) = +\infty$. -/
 theorem existsUnique_tendsto_toWeakSpace_proximalOp_of_mul_one_sub {α : ℕ → ℝ}
@@ -819,6 +863,7 @@ theorem existsUnique_tendsto_toWeakSpace_proximalOp_of_mul_one_sub {α : ℕ →
         atTop (𝓝 (toWeakSpace ℝ H u_star)) :=
   existsUnique_tendsto_toWeakSpace_krasnoselskiiMann_proximalOp hφ hconv hlsc hτ hα
     (not_summable_mul_two_sub_of_mul_one_sub hα hdiv) hmin x₀
+
 /-- **Asymptotic regularity of the exact proximal point algorithm**. -/
 theorem tendsto_norm_sub_iterate_proximalOp (hmin : ∃ z, IsMinOn φ Set.univ z) (x₀ : H) :
     Tendsto (fun n ↦ ‖(proximalOp φ τ)^[n] x₀ - proximalOp φ τ ((proximalOp φ τ)^[n] x₀)‖)
@@ -826,6 +871,7 @@ theorem tendsto_norm_sub_iterate_proximalOp (hmin : ∃ z, IsMinOn φ Set.univ z
   simpa only [krasnoselskiiMann_const_one] using
     tendsto_norm_sub_krasnoselskiiMann_proximalOp hφ hconv hlsc hτ
       (α := fun _ ↦ 1) (fun _ ↦ ⟨zero_le_one, le_rfl⟩) not_summable_const_one_two_sub hmin x₀
+
 /-- **Martinet–Rockafellar weak convergence of the exact proximal point algorithm**. -/
 theorem existsUnique_tendsto_toWeakSpace_iterate_proximalOp
     (hmin : ∃ z, IsMinOn φ Set.univ z) (x₀ : H) :
@@ -850,6 +896,7 @@ private lemma convex_epigraph_coe_norm :
     (norm_add_le _ _).trans_eq <| by
       simp only [smul_eq_mul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]⟩
   convert hconv_on.convex_epigraph using 1; ext ⟨z, r⟩; simp [EReal.coe_le_coe_iff]
+
 /-- Closed-form Moreau–Yosida resolvent of the Hilbert norm $z \mapsto \|z\|$ ($\tau > 0$). -/
 theorem moreauYosidaResolvent_norm (hτ : 0 < τ) (x : H) :
     TauCeti.moreauYosidaResolvent (fun z : H ↦ (‖z‖ : EReal)) τ x =
@@ -885,14 +932,17 @@ theorem moreauYosidaResolvent_norm (hτ : 0 < τ) (x : H) :
   have hsubsing := subsingleton_moreauYosidaResolvent (φ := fun z : H ↦ (‖z‖ : EReal)) hτ
     (fun _ ↦ EReal.coe_ne_bot _) convex_epigraph_coe_norm ⟨0, EReal.coe_ne_top _⟩ x
   ext y; rw [mem_singleton_iff]; exact ⟨fun hy ↦ hsubsing hy hp_mem, fun h ↦ h ▸ hp_mem⟩
+
 /-- **Block soft-thresholding of the Hilbert norm** ($\tau > 0$). -/
 theorem proximalOp_norm (hτ : 0 < τ) (x : H) :
     proximalOp (fun z : H ↦ (‖z‖ : EReal)) τ x =
       if ‖x‖ ≤ τ then 0 else (1 - (τ : ℝ) / ‖x‖) • x :=
   proximalOp_eq_of_moreauYosidaResolvent_eq_singleton (moreauYosidaResolvent_norm hτ x)
+
 /-- Dead-zone vanishing of block soft-thresholding when $\|x\| \le \tau$ ($\tau > 0$). -/
 theorem proximalOp_norm_of_norm_le (hτ : 0 < τ) {x : H} (hx : ‖x‖ ≤ τ) :
     proximalOp (fun z : H ↦ (‖z‖ : EReal)) τ x = 0 := by simp [proximalOp_norm hτ x, hx]
+
 /-- Radial shrinkage formula for block soft-thresholding when $\|x\| > \tau$ ($\tau > 0$). -/
 theorem proximalOp_norm_of_lt_norm (hτ : 0 < τ) {x : H} (hx : (τ : ℝ) < ‖x‖) :
     proximalOp (fun z : H ↦ (‖z‖ : EReal)) τ x = (1 - (τ : ℝ) / ‖x‖) • x := by

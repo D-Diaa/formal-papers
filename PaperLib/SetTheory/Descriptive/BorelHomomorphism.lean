@@ -78,6 +78,7 @@ def IsBorelHom (E : Setoid X) (F : Setoid Y) (f : X → Y) : Prop :=
 
 lemma isBorelHom_def (E : Setoid X) (F : Setoid Y) (f : X → Y) :
     E.IsBorelHom F f = (Measurable f ∧ ∀ ⦃x₁ x₂ : X⦄, E x₁ x₂ → F (f x₁) (f x₂)) := rfl
+
 @[simp, grind =] lemma isBorelHom_iff {E : Setoid X} {F : Setoid Y} {f : X → Y} :
     E.IsBorelHom F f ↔ Measurable f ∧ ∀ ⦃x₁ x₂ : X⦄, E x₁ x₂ → F (f x₁) (f x₂) := Iff.rfl
 
@@ -143,6 +144,7 @@ def BorelStrictlyReducible (E : Setoid X) (F : Setoid Y) : Prop :=
 
 lemma borelStrictlyReducible_def (E : Setoid X) (F : Setoid Y) :
     E.BorelStrictlyReducible F = (E.BorelReducible F ∧ ¬ F.BorelReducible E) := rfl
+
 @[simp, grind =] lemma borelStrictlyReducible_iff {E : Setoid X} {F : Setoid Y} :
     E.BorelStrictlyReducible F ↔ E.BorelReducible F ∧ ¬ F.BorelReducible E := Iff.rfl
 
@@ -203,6 +205,7 @@ def IsPrimeTo (E : Setoid X) (F : Setoid Y) : Prop :=
 lemma isPrimeTo_def (E : Setoid X) (F : Setoid Y) :
     E.IsPrimeTo F = (∀ ⦃f : X → Y⦄, E.IsBorelHom F f →
       ∃ y : Y, E.BorelReducible (E.comap (Subtype.val : {x : X | F (f x) y} → X))) := rfl
+
 @[simp, grind =] lemma isPrimeTo_iff {E : Setoid X} {F : Setoid Y} :
     E.IsPrimeTo F ↔ ∀ ⦃f : X → Y⦄, E.IsBorelHom F f →
       ∃ y : Y, E.BorelReducible (E.comap (Subtype.val : {x : X | F (f x) y} → X)) := Iff.rfl
@@ -224,6 +227,7 @@ lemma isPrimeBorel_def (E : Setoid X) :
     E.IsPrimeBorel =
       (∀ ⦃Y : Type u⦄ [TopologicalSpace Y] [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y]
         (F : Setoid Y), F.IsBorel → E.BorelReducible F ∨ E.IsPrimeTo F) := rfl
+
 lemma isPrimeBorel_iff {E : Setoid X} :
     E.IsPrimeBorel ↔
       ∀ ⦃Y : Type u⦄ [TopologicalSpace Y] [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y]
@@ -240,6 +244,7 @@ lemma isRegularBorel_def (E : Setoid X) :
     E.IsRegularBorel =
       (∀ ⦃Y : Type u⦄ [TopologicalSpace Y] [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y]
         (F : Setoid Y), F.IsBorel → F.BorelStrictlyReducible E → E.IsPrimeTo F) := rfl
+
 lemma isRegularBorel_iff {E : Setoid X} :
     E.IsRegularBorel ↔
       ∀ ⦃Y : Type u⦄ [TopologicalSpace Y] [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y]
@@ -322,6 +327,7 @@ instance instFunLike : FunLike (BitFlip X) X Bool where
   coe_injective := fun _ _ ↦ BitFlip.ext
 
 @[simp] lemma toFun_eq_coe (g : BitFlip X) : g.toFun = ⇑g := rfl
+
 @[simp] lemma mk_apply (f : X → Bool) (hf : {x : X | f x = true}.Finite) (x : X) :
     (⟨f, hf⟩ : BitFlip X) x = f x := rfl
 
@@ -333,10 +339,13 @@ noncomputable def ofSet {s : Set X} (hs : s.Finite) : BitFlip X where
   toFun x := @decide (x ∈ s) (Classical.propDecidable (x ∈ s))
   finite_support := hs.subset fun x hx ↦
     @of_decide_eq_true (x ∈ s) (Classical.propDecidable (x ∈ s)) hx
+
 lemma ofSet_def {s : Set X} (hs : s.Finite) (x : X) :
     ofSet hs x = @decide (x ∈ s) (Classical.propDecidable (x ∈ s)) := rfl
+
 @[simp, grind =] lemma ofSet_eq_true_iff {s : Set X} (hs : s.Finite) {x : X} :
     ofSet hs x = true ↔ x ∈ s := by classical simp [ofSet_def]
+
 @[simp, grind =] lemma ofSet_eq_false_iff {s : Set X} (hs : s.Finite) {x : X} :
     ofSet hs x = false ↔ x ∉ s := by classical simp [ofSet_def]
 
@@ -363,14 +372,19 @@ instance instCommGroup : CommGroup (BitFlip X) where
     change Bool.xor (a x) (b x) = Bool.xor (b x) (a x); cases a x <;> cases b x <;> rfl
 
 @[simp, grind =] lemma one_apply (x : X) : (1 : BitFlip X) x = false := rfl
+
 @[simp, grind =] lemma mul_apply (g h : BitFlip X) (x : X) : (g * h) x = Bool.xor (g x) (h x) := rfl
+
 @[simp, grind =] lemma inv_eq_self (g : BitFlip X) : g⁻¹ = g := rfl
+
 @[simp, grind =] lemma mul_self (g : BitFlip X) : g * g = 1 := inv_mul_cancel g
 
 /-- Discrete topology on `BitFlip X`. -/
 instance instTopologicalSpace : TopologicalSpace (BitFlip X) := ⊥
+
 /-- `BitFlip X` carries the discrete topology. -/
 instance instDiscreteTopology : DiscreteTopology (BitFlip X) := ⟨rfl⟩
+
 /-- `BitFlip X` with the discrete topology is a topological group. -/
 instance instIsTopologicalGroup : IsTopologicalGroup (BitFlip X) where
   continuous_mul := continuous_of_discreteTopology
@@ -390,6 +404,7 @@ instance instPolishSpace [Countable X] : PolishSpace (BitFlip X) := PolishSpace.
 
 /-- Coordinatewise scalar action of `BitFlip X` on `X → Bool` via `Bool.xor`. -/
 instance instSMul : SMul (BitFlip X) (X → Bool) := ⟨fun g z x ↦ Bool.xor (g x) (z x)⟩
+
 @[simp, grind =] lemma smul_apply (g : BitFlip X) (z : X → Bool) (x : X) :
     (g • z) x = Bool.xor (g x) (z x) := rfl
 
@@ -426,6 +441,7 @@ end BitFlip
 /-- Verification of joint continuity for `Y → BitFlip X` acting on `Y → X → Bool`. -/
 theorem continuousSMul_pi_bitFlip (X Y : Type*) :
     ContinuousSMul (Y → BitFlip X) (Y → X → Bool) := inferInstance
+
 /-- Verification that `Y → BitFlip X` is a Polish space when `X` and `Y` are countable. -/
 theorem polishSpace_pi_bitFlip (X Y : Type*) [Countable X] [Countable Y] :
     PolishSpace (Y → BitFlip X) := inferInstance
@@ -440,8 +456,10 @@ def finSuppBitFlip (X Y : Type*) : Subgroup (Y → BitFlip X) where
     · exact Or.inr fun hhy ↦ hy (by simp [hgy, hhy])
     · exact Or.inl hgy
   inv_mem' {g} hg := by simpa using hg
+
 lemma finSuppBitFlip_def (X Y : Type*) :
     (finSuppBitFlip X Y : Set (Y → BitFlip X)) = {g | {y : Y | g y ≠ 1}.Finite} := rfl
+
 @[simp, grind =] lemma mem_finSuppBitFlip_iff {X Y : Type*} {g : Y → BitFlip X} :
     g ∈ finSuppBitFlip X Y ↔ {y : Y | g y ≠ 1}.Finite := Iff.rfl
 
@@ -533,26 +551,34 @@ def eZeroPow (I : Type*) : Setoid (I → ℕ → Bool) where
   r x y := ∀ i : I, TauCeti.eZero (x i) (y i)
   iseqv := ⟨fun _ _ ↦ TauCeti.eZero.refl _, fun h i ↦ TauCeti.eZero.symm (h i),
     fun h₁ h₂ i ↦ TauCeti.eZero.trans (h₁ i) (h₂ i)⟩
+
 lemma eZeroPow_def (I : Type*) :
     eZeroPow I = @piSetoid I (fun _ ↦ ℕ → Bool) (fun _ ↦ TauCeti.eZero) := rfl
+
 @[simp, grind =] lemma eZeroPow_rel {I : Type*} {x y : I → ℕ → Bool} :
     eZeroPow I x y ↔ ∀ i : I, TauCeti.eZero (x i) (y i) := Iff.rfl
 
 /-- Finite `k`-fold power `Descriptive.eZeroFin k` ($E_0^k$) on `Fin k → ℕ → Bool`. -/
 def eZeroFin (k : ℕ) : Setoid (Fin k → ℕ → Bool) := eZeroPow (Fin k)
+
 lemma eZeroFin_def (k : ℕ) : eZeroFin k = eZeroPow (Fin k) := rfl
+
 @[simp, grind =] lemma eZeroFin_rel {k : ℕ} {x y : Fin k → ℕ → Bool} :
     eZeroFin k x y ↔ ∀ i : Fin k, TauCeti.eZero (x i) (y i) := Iff.rfl
 
 /-- Countable infinite power `Descriptive.eZeroNat` ($E_0^{\mathbb{N}}$) on `ℕ → ℕ → Bool`. -/
 def eZeroNat : Setoid (ℕ → ℕ → Bool) := eZeroPow ℕ
+
 lemma eZeroNat_def : eZeroNat = eZeroPow ℕ := rfl
+
 @[simp, grind =] lemma eZeroNat_rel {x y : ℕ → ℕ → Bool} :
     eZeroNat x y ↔ ∀ i : ℕ, TauCeti.eZero (x i) (y i) := Iff.rfl
 
 /-- Prefix projection `Descriptive.eZeroProj k : (ℕ → ℕ → Bool) → (Fin k → ℕ → Bool)`. -/
 def eZeroProj (k : ℕ) (x : ℕ → ℕ → Bool) (i : Fin k) : ℕ → Bool := x i.1
+
 lemma eZeroProj_def (k : ℕ) : eZeroProj k = fun x i ↦ x i.1 := rfl
+
 @[simp, grind =] lemma eZeroProj_apply (k : ℕ) (x : ℕ → ℕ → Bool) (i : Fin k) :
     eZeroProj k x i = x i.1 := rfl
 
@@ -628,9 +654,11 @@ def eZeroFinHomeomorph {k : ℕ} (hk : 0 < k) : (Fin k → ℕ → Bool) ≃ₜ 
 lemma eZeroFinHomeomorph_def {k : ℕ} (hk : 0 < k) :
     (eZeroFinHomeomorph hk : (Fin k → ℕ → Bool) → ℕ → Bool) =
       fun u m ↦ u ⟨m % k, Nat.mod_lt m hk⟩ (m / k) := rfl
+
 @[simp, grind =] lemma eZeroFinHomeomorph_apply {k : ℕ} (hk : 0 < k)
     (u : Fin k → ℕ → Bool) (m : ℕ) :
     eZeroFinHomeomorph hk u m = u ⟨m % k, Nat.mod_lt m hk⟩ (m / k) := rfl
+
 @[simp, grind =] lemma eZeroFinHomeomorph_symm_apply {k : ℕ} (hk : 0 < k)
     (z : ℕ → Bool) (i : Fin k) (n : ℕ) :
     (eZeroFinHomeomorph hk).symm z i n = z (k * n + i.1) := rfl

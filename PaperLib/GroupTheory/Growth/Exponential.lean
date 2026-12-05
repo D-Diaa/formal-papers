@@ -64,59 +64,78 @@ variable {M : Type*} [Monoid M]
 /-- Evaluation of a binary word `w : List Bool` on a pair of monoid elements `a, b : M`, mapping
 `true ↦ a` and `false ↦ b` and multiplying in list order. -/
 def boolWordEval (a b : M) (w : List Bool) : M := (w.map fun bit ↦ cond bit a b).prod
+
 /-- Definitional unfolding of `Monoid.boolWordEval`. -/
 theorem boolWordEval_def (a b : M) (w : List Bool) :
     boolWordEval a b w = (w.map fun bit ↦ cond bit a b).prod := by rfl
+
 @[simp, grind =] theorem boolWordEval_nil (a b : M) : boolWordEval a b [] = 1 := by rfl
+
 @[simp, grind =] theorem boolWordEval_cons (a b : M) (bit : Bool) (w : List Bool) :
     boolWordEval a b (bit :: w) = cond bit a b * boolWordEval a b w := by simp [boolWordEval_def]
+
 /-- Binary-word evaluation is multiplicative under list concatenation. -/
 theorem boolWordEval_append (a b : M) (w₁ w₂ : List Bool) :
     boolWordEval a b (w₁ ++ w₂) = boolWordEval a b w₁ * boolWordEval a b w₂ := by
   simp [boolWordEval_def]
+
 private lemma boolWordEval_map_not (a b : M) :
     ∀ w : List Bool, boolWordEval a b (w.map Bool.not) = boolWordEval b a w
   | [] => rfl
   | bit :: w => by cases bit <;> simp [boolWordEval_map_not a b w]
+
 /-- Fixed-length binary-word evaluation `(Fin n → Bool) → M` on `a, b : M`, defined as
 `boolWordEval a b (List.ofFn w)`. -/
 def finBoolWordEval (a b : M) {n : ℕ} (w : Fin n → Bool) : M := boolWordEval a b (List.ofFn w)
+
 /-- Definitional unfolding of `Monoid.finBoolWordEval`. -/
 theorem finBoolWordEval_def (a b : M) {n : ℕ} (w : Fin n → Bool) :
     finBoolWordEval a b w = boolWordEval a b (List.ofFn w) := by rfl
+
 @[simp, grind =] theorem finBoolWordEval_zero (a b : M) (w : Fin 0 → Bool) :
     finBoolWordEval a b w = 1 := by simp [finBoolWordEval_def]
+
 /-- Head-tail decomposition of `Monoid.finBoolWordEval` on `Fin (n + 1) → Bool`. -/
 theorem finBoolWordEval_succ (a b : M) {n : ℕ} (w : Fin (n + 1) → Bool) :
     finBoolWordEval a b w = cond (w 0) a b * finBoolWordEval a b (fun i ↦ w i.succ) := by
   rw [finBoolWordEval_def, List.ofFn_succ, boolWordEval_cons, ← finBoolWordEval_def]
+
 /-- Two elements `a, b : M` form a **free subsemigroup pair** if `Monoid.boolWordEval a b` is
 injective across all finite binary words `List Bool`. -/
 def IsFreeSubsemigroupPair (a b : M) : Prop := Function.Injective (boolWordEval a b)
+
 /-- Definitional unfolding of `Monoid.IsFreeSubsemigroupPair`. -/
 theorem isFreeSubsemigroupPair_def (a b : M) :
     IsFreeSubsemigroupPair a b = Function.Injective (boolWordEval a b) := by rfl
+
 @[simp, grind =] theorem isFreeSubsemigroupPair_iff {a b : M} :
     IsFreeSubsemigroupPair a b ↔ Function.Injective (boolWordEval a b) := by rfl
+
 /-- Two elements `a, b : M` form a **uniform free pair** if for every fixed length `n : ℕ`,
 `Monoid.finBoolWordEval a b` is injective on `Fin n → Bool`. -/
 def IsUniformFreePair (a b : M) : Prop :=
   ∀ n : ℕ, Function.Injective (@finBoolWordEval M _ a b n)
+
 /-- Definitional unfolding of `Monoid.IsUniformFreePair`. -/
 theorem isUniformFreePair_def (a b : M) :
     IsUniformFreePair a b = ∀ n : ℕ, Function.Injective (@finBoolWordEval M _ a b n) := by rfl
+
 @[simp, grind =] theorem isUniformFreePair_iff {a b : M} :
     IsUniformFreePair a b ↔ ∀ n : ℕ, Function.Injective (@finBoolWordEval M _ a b n) := by rfl
+
 /-- Every free subsemigroup pair in `M` is a uniform free pair. -/
 theorem IsFreeSubsemigroupPair.isUniformFreePair {a b : M} (h : IsFreeSubsemigroupPair a b) :
     IsUniformFreePair a b := fun _ _ _ heq ↦ List.ofFn_injective (h heq)
+
 private lemma bool_not_injective : Function.Injective Bool.not :=
   fun b₁ b₂ h ↦ by cases b₁ <;> cases b₂ <;> simp at h ⊢
+
 /-- Symmetry of `Monoid.IsFreeSubsemigroupPair`. -/
 theorem IsFreeSubsemigroupPair.symm {a b : M} (h : IsFreeSubsemigroupPair a b) :
     IsFreeSubsemigroupPair b a := fun w₁ w₂ heq ↦
   List.map_injective_iff.mpr bool_not_injective
     (h ((boolWordEval_map_not a b w₁).trans (heq.trans (boolWordEval_map_not a b w₂).symm)))
+
 /-- Symmetry of `Monoid.IsUniformFreePair`. -/
 theorem IsUniformFreePair.symm {a b : M} (h : IsUniformFreePair a b) :
     IsUniformFreePair b a := by
@@ -125,14 +144,17 @@ theorem IsUniformFreePair.symm {a b : M} (h : IsUniformFreePair a b) :
     fun w ↦ by rw [finBoolWordEval_def, finBoolWordEval_def, ← List.map_ofFn, boolWordEval_map_not]
   have hnot := h n ((hmap w₁).trans (heq.trans (hmap w₂).symm))
   exact funext fun i ↦ bool_not_injective (congrFun hnot i)
+
 /-- The two elements of a uniform free pair are distinct. -/
 theorem IsUniformFreePair.ne {a b : M} (h : IsUniformFreePair a b) : a ≠ b := fun hab ↦ by
   have heq : finBoolWordEval a b (fun _ : Fin 1 ↦ true) =
       finBoolWordEval a b (fun _ : Fin 1 ↦ false) := by simp [finBoolWordEval_succ, hab]
   exact Bool.noConfusion (congrFun (h 1 heq) 0)
+
 /-- The two elements of a free subsemigroup pair are distinct. -/
 theorem IsFreeSubsemigroupPair.ne {a b : M} (h : IsFreeSubsemigroupPair a b) : a ≠ b :=
   h.isUniformFreePair.ne
+
 /-- Commuting elements never form a uniform free pair (length-`2` words `(true, false)` and
 `(false, true)` evaluate to `a * b = b * a`). -/
 theorem not_isUniformFreePair_commute {a b : M} (hab : Commute a b) : ¬ IsUniformFreePair a b := by
@@ -144,6 +166,7 @@ theorem not_isUniformFreePair_commute {a b : M} (hab : Commute a b) : ¬ IsUnifo
       finBoolWordEval_succ, finBoolWordEval_succ, finBoolWordEval_zero, mul_one]
     exact hab.eq
   exact Bool.noConfusion (congrFun (h 2 heval) 0)
+
 /-- Commuting elements never form a free subsemigroup pair. -/
 theorem not_isFreeSubsemigroupPair_commute {a b : M} (hab : Commute a b) :
     ¬ IsFreeSubsemigroupPair a b := fun h ↦ not_isUniformFreePair_commute hab h.isUniformFreePair
@@ -161,6 +184,7 @@ private lemma boolWordEval_smul_mem_union {M X : Type*} [Monoid M] [MulAction M 
   | false :: u => Or.inl (Or.inr (by
       rw [boolWordEval_cons, Bool.cond_false, mul_smul]
       exact hb _ (boolWordEval_smul_mem_union ha hb u)))
+
 private lemma boolWordEval_cons_smul_mem {M X : Type*} [Monoid M] [MulAction M X]
     {a b : M} {U_a U_b : Set X} {x₀ : X} (ha : ∀ x ∈ U_a ∪ U_b ∪ {x₀}, a • x ∈ U_a)
     (hb : ∀ x ∈ U_a ∪ U_b ∪ {x₀}, b • x ∈ U_b) (bit : Bool) (u : List Bool) :
@@ -169,6 +193,7 @@ private lemma boolWordEval_cons_smul_mem {M X : Type*} [Monoid M] [MulAction M X
   cases bit
   · rw [boolWordEval_cons, Bool.cond_false, Bool.cond_false, mul_smul]; exact hb _ hu
   · rw [boolWordEval_cons, Bool.cond_true, Bool.cond_true, mul_smul]; exact ha _ hu
+
 /-- **Klein's semigroup ping-pong lemma**: if a left-cancellative monoid `M` acts on `X` and
 `a, b : M` map `U_a ∪ U_b ∪ {x₀}` into disjoint subsets `U_a, U_b` avoiding `x₀`, then `(a, b)`
 is a free subsemigroup pair in `M`. -/
@@ -216,6 +241,7 @@ private lemma finBoolWordEval_mem_wordBall [DecidableEq G] (a b : G) :
     rw [Monoid.finBoolWordEval_succ, hball]
     refine Finset.mul_mem_mul ?_ (finBoolWordEval_mem_wordBall a b (fun i ↦ w i.succ))
     apply subset_symmUnitFinset; cases w 0 <;> simp
+
 /-- If `(a, b)` is a uniform free pair in `G`, then `2 ^ n ≤ wordGrowth {a, b} n` for every
 `n : ℕ`. -/
 theorem two_pow_le_wordGrowth_of_isUniformFreePair [DecidableEq G] {a b : G}
@@ -226,6 +252,7 @@ theorem two_pow_le_wordGrowth_of_isUniformFreePair [DecidableEq G] {a b : G}
   calc 2 ^ n = (Finset.univ.map emb).card := by simp
     _ ≤ (wordBall ({a, b} : Finset G) n).card := Finset.card_le_card hsub
     _ = wordGrowth ({a, b} : Finset G) n := card_wordBall _ n
+
 /-- If `(a, b)` is a uniform free pair in `G`, then `2 ≤ growthRate {a, b}`. -/
 theorem two_le_growthRate_of_isUniformFreePair [DecidableEq G] {a b : G}
     (h : Monoid.IsUniformFreePair a b) : 2 ≤ growthRate ({a, b} : Finset G) := by
@@ -238,6 +265,7 @@ theorem two_le_growthRate_of_isUniformFreePair [DecidableEq G] {a b : G}
     _ ≤ (wordGrowth ({a, b} : Finset G) n : ℝ) ^ (n : ℝ)⁻¹ :=
         Real.rpow_le_rpow (by positivity)
           (by exact_mod_cast two_pow_le_wordGrowth_of_isUniformFreePair h n) (by positivity)
+
 /-- Quantitative lower bound on `Group.growthRate S` from a uniform free pair `(a, b)` of word
 length at most `k ≥ 1` over `S`: `(2 : ℝ) ^ (k : ℝ)⁻¹ ≤ growthRate S`. -/
 theorem rpow_two_inv_le_growthRate_of_isUniformFreePair {S : Finset G} {k : ℕ} (hk : 1 ≤ k)
@@ -258,6 +286,7 @@ theorem rpow_two_inv_le_growthRate_of_isUniformFreePair {S : Finset G} {k : ℕ}
         rw [← Real.rpow_natCast (growthRate S) k,
           ← Real.rpow_mul (zero_le_one.trans (one_le_growthRate S)),
           mul_inv_cancel₀ hk_pos.ne', Real.rpow_one]
+
 /-- Every finitely generated group admitting a uniform free pair has exponential word growth. -/
 theorem HasExponentialGrowth.of_isUniformFreePair [Group.FG G] {a b : G}
     (h : Monoid.IsUniformFreePair a b) : HasExponentialGrowth G := by
@@ -274,6 +303,7 @@ theorem HasExponentialGrowth.of_isUniformFreePair [Group.FG G] {a b : G}
   exact hasExponentialGrowth_iff_exists.mpr ⟨S, hS,
     (Real.one_lt_rpow (by norm_num) (inv_pos.mpr hk_pos)).trans_le
       (rpow_two_inv_le_growthRate_of_isUniformFreePair hk ha hb h)⟩
+
 /-- Every finitely generated group admitting a free subsemigroup pair has exponential growth. -/
 theorem HasExponentialGrowth.of_isFreeSubsemigroupPair [Group.FG G] {a b : G}
     (h : Monoid.IsFreeSubsemigroupPair a b) : HasExponentialGrowth G :=
@@ -325,6 +355,7 @@ theorem isFreeSubsemigroupPair_transvection {ι : Type*} [Fintype ι] [Decidable
     rw [transvection_smul_apply_self, transvection_smul_apply_of_ne hij (1 : ℤ) v hij.symm]; omega
   · obtain ⟨hvi, hvj⟩ := hpos v hv; dsimp [U_b]
     rw [transvection_smul_apply_self, transvection_smul_apply_of_ne hij.symm (1 : ℤ) v hij]; omega
+
 /-- For `2 ≤ n`, the unit elementary transvections at `(0, 1)` and `(1, 0)` form a free
 subsemigroup pair in `Matrix.SpecialLinearGroup (Fin n) ℤ`. -/
 theorem isFreeSubsemigroupPair_transvection_fin {n : ℕ} (hn : 2 ≤ n) :
@@ -332,6 +363,7 @@ theorem isFreeSubsemigroupPair_transvection_fin {n : ℕ} (hn : 2 ≤ n) :
       (transvection (show (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ by simp) (1 : ℤ))
       (transvection (show (⟨1, by omega⟩ : Fin n) ≠ ⟨0, by omega⟩ by simp) (1 : ℤ)) :=
   isFreeSubsemigroupPair_transvection (show (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ by simp)
+
 private lemma weylRot_smul {ι : Type*} [Fintype ι] [DecidableEq ι] {i j : ι} (hij : i ≠ j)
     (v : ι → ℤ) :
     ((transvection hij (1 : ℤ) * (transvection hij.symm (1 : ℤ))⁻¹ *
@@ -356,11 +388,13 @@ private lemma weylRot_smul {ι : Type*} [Fintype ι] [DecidableEq ι] {i j : ι}
     · rw [ite_eq_right hkj]; dsimp [v₂, v₁]
       rw [transvection_smul_apply_of_ne hij.symm (-1) _ hkj,
         transvection_smul_apply_of_ne hij 1 v hki]
+
 private lemma eq_one_of_forall_smul_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     {g : SpecialLinearGroup ι ℤ} (hg : ∀ v : ι → ℤ, g • v = v) : g = 1 :=
   Subtype.ext (Matrix.ext fun a b ↦ by
     simpa [SpecialLinearGroup.smul_def, Matrix.mulVec, dotProduct, Matrix.one_apply,
       Pi.single_apply] using congrFun (hg (Pi.single b (1 : ℤ))) a)
+
 /-- For `2 ≤ n`, `Matrix.SpecialLinearGroup (Fin n) ℤ` contains an explicit element
 `(E₀₁ E₁₀⁻¹ E₀₁)` of finite order `4`, hence is not torsion-free. -/
 theorem exists_orderOf_eq_four_int {n : ℕ} (hn : 2 ≤ n) :
@@ -390,6 +424,7 @@ theorem exists_orderOf_eq_four_int {n : ℕ} (hn : 2 ≤ n) :
   have hne2 : orderOf w ≠ 2 := fun h ↦ hndvd (h ▸ dvd_rfl)
   have hne3 : orderOf w ≠ 3 := fun h ↦ absurd (h ▸ hdvd) (by decide)
   exact ⟨w, by omega⟩
+
 /-- For `2 ≤ n`, `Matrix.SpecialLinearGroup (Fin n) ℤ` is not multiplicatively torsion-free. -/
 theorem not_isMulTorsionFree_int {n : ℕ} (hn : 2 ≤ n) :
     ¬ IsMulTorsionFree (SpecialLinearGroup (Fin n) ℤ) := fun htf ↦ by
@@ -397,6 +432,7 @@ theorem not_isMulTorsionFree_int {n : ℕ} (hn : 2 ≤ n) :
   have h1 : g = 1 := @IsMulTorsionFree.eq_of_pow_eq_pow_of_commute _ _ htf 4 (by decide) g 1
     (Commute.one_right g) (by rw [one_pow, ← hg, pow_orderOf_eq_one])
   subst h1; simp at hg
+
 private lemma subsingleton_int_of_le_one {n : ℕ} (hn : n ≤ 1) :
     Subsingleton (SpecialLinearGroup (Fin n) ℤ) := by
   rcases Nat.eq_zero_or_pos n with rfl | hpos
@@ -419,6 +455,7 @@ theorem hasExponentialGrowth_specialLinearGroup_int_iff {n : ℕ} :
   by_contra! hlt
   have := Matrix.SpecialLinearGroup.subsingleton_int_of_le_one (by omega : n ≤ 1)
   exact HasPolynomialGrowth.not_hasExponentialGrowth hexp
+
 /-- **Polynomial word-growth dichotomy for `SL_n(ℤ)`**: `Matrix.SpecialLinearGroup (Fin n) ℤ` has
 polynomial word growth if and only if `n ≤ 1`. -/
 theorem hasPolynomialGrowth_specialLinearGroup_int_iff {n : ℕ} :
@@ -439,20 +476,26 @@ section SphericalAndSeries
 constructed via `Finset.univ.map` without requiring `[DecidableEq α]`. -/
 def stdGenFinset (α : Type*) [Fintype α] : Finset (FreeGroup α) :=
   Finset.univ.map ⟨FreeGroup.of, FreeGroup.of_injective⟩
+
 /-- Definitional unfolding of `FreeGroup.stdGenFinset`. -/
 theorem stdGenFinset_def (α : Type*) [Fintype α] :
     stdGenFinset α = Finset.univ.map ⟨FreeGroup.of, FreeGroup.of_injective⟩ := by rfl
+
 @[simp, grind =] theorem mem_stdGenFinset_iff {α : Type*} [Fintype α] {x : FreeGroup α} :
     x ∈ stdGenFinset α ↔ ∃ a : α, FreeGroup.of a = x := by simp [stdGenFinset_def]
+
 @[simp] theorem coe_stdGenFinset (α : Type*) [Fintype α] :
     ((stdGenFinset α : Finset (FreeGroup α)) : Set (FreeGroup α)) = Set.range FreeGroup.of := by
   ext x; simp
+
 @[simp] theorem card_stdGenFinset (α : Type*) [Fintype α] :
     (stdGenFinset α).card = Fintype.card α := by simp [stdGenFinset_def]
+
 /-- The standard finite generating finset `FreeGroup.stdGenFinset α` generates `FreeGroup α`. -/
 theorem closure_stdGenFinset_eq_top (α : Type*) [Fintype α] :
     Subgroup.closure (stdGenFinset α : Set (FreeGroup α)) = ⊤ := by
   simpa only [coe_stdGenFinset, basisGenerators_val] using (basisGenerators α).closure_eq_top
+
 /-- Word length on `FreeGroup α` with respect to `Set.range FreeGroup.of` equals the length of
 the unique reduced word `x.toWord`. -/
 @[simp, grind =]
@@ -460,11 +503,13 @@ theorem wordLength_range_of {α : Type*} [DecidableEq α] (x : FreeGroup α) :
     Group.wordLength (Set.range (FreeGroup.of : α → FreeGroup α)) x = x.toWord.length := by
   rw [← basisGenerators_val, ← Group.Generators.wordLength_eq_groupWordLength]
   exact wordLength_basisGenerators x
+
 /-- Word length on `FreeGroup α` with respect to `FreeGroup.stdGenFinset α` equals the length of
 the unique reduced word `x.toWord`. -/
 theorem wordLength_stdGenFinset {α : Type*} [Fintype α] [DecidableEq α] (x : FreeGroup α) :
     Group.wordLength (stdGenFinset α : Set (FreeGroup α)) x = x.toWord.length := by
   rw [coe_stdGenFinset, wordLength_range_of]
+
 private lemma sphericalGrowth_stdGenFinset_one {α : Type*} [Fintype α] :
     Group.sphericalGrowth (stdGenFinset α) 1 = 2 * Fintype.card α := by
   classical
@@ -482,6 +527,7 @@ private lemma sphericalGrowth_stdGenFinset_one {α : Type*} [Fintype α] :
       subst htl; exact ⟨p, by rw [← hw, mk_toWord]⟩
   rw [← Group.card_wordSphereFinset, hset, Finset.card_image_of_injective _ hinj,
     Finset.card_univ, Fintype.card_prod, Fintype.card_bool, mul_comm]
+
 private lemma sphericalGrowth_stdGenFinset_step {α : Type*} [Fintype α]
     (hα : 1 ≤ Fintype.card α) (n : ℕ) :
     Group.sphericalGrowth (stdGenFinset α) (n + 2) =
@@ -559,6 +605,7 @@ private lemma sphericalGrowth_stdGenFinset_step {α : Type*} [Fintype α]
   rw [← Group.card_wordSphereFinset, ← Group.card_wordSphereFinset, hbiUnion,
     Finset.card_biUnion hdisj, Finset.sum_congr rfl hcard_ext, Finset.sum_const, smul_eq_mul,
     mul_comm]
+
 /-- **Spherical enumeration of `FreeGroup α`**: for `1 ≤ Fintype.card α` and every `n : ℕ`,
 `sphericalGrowth (stdGenFinset α) (n + 1) = 2 * |α| * (2 * |α| - 1) ^ n`. -/
 theorem sphericalGrowth_stdGenFinset_succ {α : Type*} [Fintype α] (hα : 1 ≤ Fintype.card α)
@@ -567,6 +614,7 @@ theorem sphericalGrowth_stdGenFinset_succ {α : Type*} [Fintype α] (hα : 1 ≤
   induction n with
   | zero => simp [sphericalGrowth_stdGenFinset_one]
   | succ n ih => rw [sphericalGrowth_stdGenFinset_step hα n, ih, pow_succ]; ring
+
 /-- **Rational spherical growth series of `FreeGroup α`** in `PowerSeries ℤ`:
 `(1 - (2 |α| - 1) X) Σ_{S_α}(X) = 1 + X` for `1 ≤ Fintype.card α`. -/
 theorem one_sub_mul_sphericalGrowthSeries_stdGenFinset {α : Type*} [Fintype α]
@@ -595,6 +643,7 @@ theorem one_sub_mul_sphericalGrowthSeries_stdGenFinset {α : Type*} [Fintype α]
     change (((2 * r - 1) * Group.sphericalGrowth (stdGenFinset α) (m + 1) : ℕ) : ℤ) -
       (2 * (r : ℤ) - 1) * (Group.sphericalGrowth (stdGenFinset α) (m + 1) : ℤ) = 0
     rw [Nat.cast_mul, Nat.cast_sub hr]; push_cast; ring
+
 /-- **Rational cumulative ball growth series of `FreeGroup α`** in `PowerSeries ℤ`:
 `(1 - X) (1 - (2 |α| - 1) X) B_{S_α}(X) = 1 + X` for `1 ≤ Fintype.card α`. -/
 theorem one_sub_X_mul_one_sub_mul_ballGrowthSeries_stdGenFinset {α : Type*} [Fintype α]
@@ -603,6 +652,7 @@ theorem one_sub_X_mul_one_sub_mul_ballGrowthSeries_stdGenFinset {α : Type*} [Fi
         Group.ballGrowthSeries (stdGenFinset α) = 1 + PowerSeries.X := by
   rw [mul_comm (1 - PowerSeries.X), mul_assoc, Group.one_sub_X_mul_ballGrowthSeries,
     one_sub_mul_sphericalGrowthSeries_stdGenFinset hα]
+
 private lemma two_mul_sum_geom_lt {q : ℕ} (hq : 3 ≤ q) :
     ∀ n : ℕ, 2 * ∑ k ∈ Finset.range n, q ^ k < q ^ n
   | 0 => by simp
@@ -611,6 +661,7 @@ private lemma two_mul_sum_geom_lt {q : ℕ} (hq : 3 ≤ q) :
     have ih := two_mul_sum_geom_lt hq n
     have hq_pos : 1 ≤ q ^ n := Nat.one_le_pow n q (by omega)
     nlinarith
+
 private lemma growthLe_wordGrowth_stdGenFinset_of_card_eq_one {α : Type*} [Fintype α]
     (h1 : Fintype.card α = 1) :
     Group.GrowthLe (Group.wordGrowth (stdGenFinset α)) (fun n ↦ n ^ 1) := by
@@ -621,6 +672,7 @@ private lemma growthLe_wordGrowth_stdGenFinset_of_card_eq_one {α : Type*} [Fint
     | succ n ih =>
       rw [Group.wordGrowth_succ, ih, sphericalGrowth_stdGenFinset_succ hα n, h1]; ring
   exact Group.growthLe_iff.mpr ⟨3, by decide, fun n hn ↦ by rw [heq n, pow_one]; omega⟩
+
 /-- **Fekete exponential growth rate of `FreeGroup α`**: for `1 ≤ Fintype.card α`,
 `Group.growthRate (FreeGroup.stdGenFinset α) = 2 * |α| - 1`. -/
 theorem growthRate_stdGenFinset {α : Type*} [Fintype α] (hα : 1 ≤ Fintype.card α) :
@@ -696,6 +748,7 @@ theorem hasExponentialGrowth_freeGroup_iff {α : Type*} [Finite α] :
           FreeGroup.growthLe_wordGrowth_stdGenFinset_of_card_eq_one (by omega)⟩
       exact @HasPolynomialGrowth.not_hasExponentialGrowth _ _ hpoly hexp
   · have : Nontrivial α := Fintype.one_lt_card_iff_nontrivial.mp (by omega); infer_instance
+
 /-- **Polynomial word-growth dichotomy for finite-rank free groups**: for `[Finite α]`,
 `FreeGroup α` has polynomial word growth if and only if `Nat.card α ≤ 1`. -/
 theorem hasPolynomialGrowth_freeGroup_iff {α : Type*} [Finite α] :
@@ -757,6 +810,7 @@ theorem not_isPolycyclic {A Γ I : Type*} [Group A] [Group Γ] [MulAction Γ I]
     (SemidirectProduct.inl : RestrictedBase A I →* RestrictedWreathProduct A Γ I).range
   let e : RestrictedBase A I ≃* B := MonoidHom.ofInjective SemidirectProduct.inl_injective
   exact RestrictedBase.not_fg (Group.fg_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
+
 /-- When both `A` and `Γ` are commutative groups, `RestrictedWreathProduct A Γ I` is metabelian
 (`Subgroup.derivedSeries _ 2 = ⊥`). -/
 theorem derivedSeries_two_eq_bot_of_isMulCommutative {A Γ I : Type*} [Group A] [Group Γ]
@@ -777,6 +831,7 @@ theorem derivedSeries_two_eq_bot_of_isMulCommutative {A Γ I : Type*} [Group A] 
   rw [eq_bot_iff, Subgroup.derivedSeries_succ, Subgroup.commutator_le]
   intro x hx y hy; rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact hcomm_B x (hder1 hx) y (hder1 hy)
+
 /-- When both `A` and `Γ` are commutative groups, `RestrictedWreathProduct A Γ I` is solvable. -/
 instance instIsSolvableOfIsMulCommutative {A Γ I : Type*} [Group A] [Group Γ] [MulAction Γ I]
     [IsMulCommutative A] [IsMulCommutative Γ] :
@@ -816,12 +871,15 @@ instance instFG {A Γ : Type*} [Group A] [Group Γ] [Group.FG A] [Group.FG Γ] :
       exact hsingle γ a
     rw [RestrictedBase.iSup_range_single] at hle; exact hle (Subgroup.mem_top f)
   rw [← SemidirectProduct.inl_left_mul_inr_right w]; exact H.mul_mem (hinl w.left) (hinr w.right)
+
 private abbrev shiftElem (A : Type*) [Group A] :
     StandardRestrictedWreathProduct A (Multiplicative ℤ) :=
   SemidirectProduct.inr (Multiplicative.ofAdd (1 : ℤ))
+
 private noncomputable abbrev lampShiftElem {A : Type*} [Group A] (a : A) :
     StandardRestrictedWreathProduct A (Multiplicative ℤ) :=
   RestrictedWreathProduct.single (1 : Multiplicative ℤ) a * shiftElem A
+
 private lemma shift_mul_left_eq_prev {A : Type*} [Group A]
     (w : StandardRestrictedWreathProduct A (Multiplicative ℤ)) (m : ℤ) :
     ((shiftElem A * w).left : Multiplicative ℤ → A) (Multiplicative.ofAdd m) =
@@ -830,6 +888,7 @@ private lemma shift_mul_left_eq_prev {A : Type*} [Group A]
   change (1 : A) * (w.left : Multiplicative ℤ → A)
     ((Multiplicative.ofAdd (1 : ℤ))⁻¹ * Multiplicative.ofAdd m) = _
   rw [one_mul, ← ofAdd_neg, ← ofAdd_add]
+
 private lemma boolWordEval_left_neg_eq_one {A : Type*} [Group A] (a : A) :
     ∀ (w : List Bool) (m : ℤ), m < 0 →
       ((Monoid.boolWordEval (lampShiftElem a) (shiftElem A) w).left :
@@ -850,6 +909,7 @@ private lemma boolWordEval_left_neg_eq_one {A : Type*} [Group A] (a : A) :
       rw [mul_assoc δa, RestrictedWreathProduct.mul_left_apply,
         RestrictedWreathProduct.left_single, RestrictedWreathProduct.right_single, inv_one,
         one_smul, RestrictedBase.single_apply_of_ne hne, one_mul, hshift]
+
 private lemma boolWordEval_cons_left_zero {A : Type*} [Group A] (a : A) (bit : Bool)
     (u : List Bool) :
     ((Monoid.boolWordEval (lampShiftElem a) (shiftElem A) (bit :: u)).left :
@@ -867,6 +927,7 @@ private lemma boolWordEval_cons_left_zero {A : Type*} [Group A] (a : A) (bit : B
     rw [mul_assoc δa, RestrictedWreathProduct.mul_left_apply, RestrictedWreathProduct.left_single,
       RestrictedWreathProduct.right_single, inv_one, one_smul, RestrictedBase.single_apply_self,
       show (1 : Multiplicative ℤ) = Multiplicative.ofAdd 0 from rfl, hshift, mul_one]
+
 private lemma toAdd_right_boolWordEval {A : Type*} [Group A] (a : A) :
     ∀ w : List Bool,
       Multiplicative.toAdd ((Monoid.boolWordEval (lampShiftElem a) (shiftElem A) w).right) =
@@ -876,6 +937,7 @@ private lemma toAdd_right_boolWordEval {A : Type*} [Group A] (a : A) :
     rw [Monoid.boolWordEval_cons, SemidirectProduct.mul_right, toAdd_mul,
       toAdd_right_boolWordEval a u, List.length_cons, Nat.cast_add, Nat.cast_one]
     cases bit <;> simp [lampShiftElem, shiftElem, add_comm]
+
 /-- In `StandardRestrictedWreathProduct A (Multiplicative ℤ)`, for `a ≠ 1` in `A`, the
 lamp-and-shift `single 1 a * inr (ofAdd 1)` and pure shift `inr (ofAdd 1)` form a free
 subsemigroup pair. -/
@@ -911,6 +973,7 @@ theorem isFreeSubsemigroupPair_single_mul_shift {A : Type*} [Group A] {a : A} (h
         · rfl
       subst hbit; rw [Monoid.boolWordEval_cons, Monoid.boolWordEval_cons] at heq
       exact congrArg (List.cons bit₁) (ih (mul_left_cancel heq))
+
 /-- For every finitely generated nontrivial group `A`, the standard restricted wreath product
 `StandardRestrictedWreathProduct A (Multiplicative ℤ)` has exponential word growth. -/
 instance instHasExponentialGrowthInt {A : Type*} [Group A] [Group.FG A] [Nontrivial A] :
@@ -923,14 +986,17 @@ section Lamplighter
 /-- The lamplighter group `(ℤ/2ℤ) ≀ ℤ` is solvable (metabelian of derived length at most `2`). -/
 instance instIsSolvableLamplighter : Group.IsSolvable
     (StandardRestrictedWreathProduct (Multiplicative (ZMod 2)) (Multiplicative ℤ)) := inferInstance
+
 /-- The lamplighter group `(ℤ/2ℤ) ≀ ℤ` is elementary amenable. -/
 theorem isElementaryAmenable_lamplighter : Group.IsElementaryAmenable
     (StandardRestrictedWreathProduct (Multiplicative (ZMod 2)) (Multiplicative ℤ)) :=
   Group.IsElementaryAmenable.of_isSolvable
+
 /-- The lamplighter group `(ℤ/2ℤ) ≀ ℤ` is not polycyclic. -/
 theorem not_isPolycyclic_lamplighter : ¬ Group.IsPolycyclic
     (StandardRestrictedWreathProduct (Multiplicative (ZMod 2)) (Multiplicative ℤ)) :=
   RestrictedWreathProduct.not_isPolycyclic
+
 /-- **Lamplighter group growth and structure package**:
 `StandardRestrictedWreathProduct (Multiplicative (ZMod 2)) (Multiplicative ℤ)` is finitely
 generated, metabelian (`derivedSeries _ 2 = ⊥`), solvable, elementary amenable, not polycyclic,

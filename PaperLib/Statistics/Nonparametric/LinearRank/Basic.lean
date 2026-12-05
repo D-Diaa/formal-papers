@@ -79,15 +79,19 @@ noncomputable def tupleRank {N : ℕ} (z : Fin N → ℝ) : Equiv.Perm (Fin N) :
 
 /-- Definitional expansion of `ProbabilityTheory.tupleRank` as `(Tuple.sort z).symm`. -/
 theorem tupleRank_def {N : ℕ} (z : Fin N → ℝ) : tupleRank z = (Tuple.sort z).symm := rfl
+
 /-- The inverse equivalence of `ProbabilityTheory.tupleRank z` is `Tuple.sort z`. -/
 @[simp, grind =] theorem symm_tupleRank {N : ℕ} (z : Fin N → ℝ) :
     (tupleRank z).symm = Tuple.sort z := rfl
+
 /-- Evaluating `tupleRank z` at the $r$-th sorted index `Tuple.sort z r` returns $r$. -/
 @[simp, grind =] theorem tupleRank_sort_apply {N : ℕ} (z : Fin N → ℝ) (r : Fin N) :
     tupleRank z (Tuple.sort z r) = r := (Tuple.sort z).symm_apply_apply r
+
 /-- Evaluating `Tuple.sort z` at the rank `tupleRank z i` returns the original index $i$. -/
 @[simp, grind =] theorem sort_tupleRank_apply {N : ℕ} (z : Fin N → ℝ) (i : Fin N) :
     Tuple.sort z (tupleRank z i) = i := (Tuple.sort z).apply_symm_apply i
+
 /-- The tuple rank permutation of $z$ is `1` if and only if $z$ is monotone. -/
 theorem tupleRank_eq_one_iff_monotone {N : ℕ} {z : Fin N → ℝ} :
     tupleRank z = 1 ↔ Monotone z := by
@@ -104,12 +108,14 @@ theorem tupleRank_lt_iff_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Functi
   simpa only [Function.comp_apply, sort_tupleRank_apply] using
     ((strictMono_comp_sort_of_injective hz).lt_iff_lt (a := tupleRank z i)
       (b := tupleRank z j)).symm
+
 /-- When $z$ has pairwise distinct entries, `tupleRank z` preserves and reflects `≤`. -/
 theorem tupleRank_le_iff_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Function.Injective z)
     {i j : Fin N} : tupleRank z i ≤ tupleRank z j ↔ z i ≤ z j := by
   simpa only [Function.comp_apply, sort_tupleRank_apply] using
     ((strictMono_comp_sort_of_injective hz).le_iff_le (a := tupleRank z i)
       (b := tupleRank z j)).symm
+
 /-- When $z : \mathrm{Fin}\,N \to \mathbb{R}$ is injective, the 0-based rank `(tupleRank z i : ℕ)`
 equals the number of coordinates $j$ with $z_j < z_i$. -/
 theorem val_tupleRank_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Function.Injective z)
@@ -120,6 +126,7 @@ theorem val_tupleRank_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Function.
   have hio : ({r : Fin N | r < tupleRank z i} : Finset (Fin N)) = Finset.Iio (tupleRank z i) := by
     ext r; simp
   rw [hcard, hio, Fin.card_Iio]
+
 /-- Right-multiplication equivariance of `ProbabilityTheory.tupleRank` on injective tuples:
 for $\sigma \in \mathrm{Perm}(\mathrm{Fin}\,N)$, `tupleRank (z ∘ σ) = tupleRank z * σ`. -/
 theorem tupleRank_comp_perm_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Function.Injective z)
@@ -130,6 +137,7 @@ theorem tupleRank_comp_perm_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Fun
     Equiv.Perm.ext (congrFun (hz.comp_left hcomp))
   rw [tupleRank_def, tupleRank_def, ← Equiv.Perm.inv_def, ← Equiv.Perm.inv_def,
     eq_inv_mul_iff_mul_eq.mpr hsort, mul_inv_rev, inv_inv]
+
 /-- Pointwise evaluation of `ProbabilityTheory.tupleRank` on an injective tuple permuted by
 $\sigma \in \mathrm{Perm}(\mathrm{Fin}\,N)$. -/
 theorem tupleRank_comp_perm_apply_of_injective {N : ℕ} {z : Fin N → ℝ} (hz : Function.Injective z)
@@ -150,14 +158,17 @@ theorem tupleRank_comp_strictMonoOn {N : ℕ} {s : Set ℝ} {z : Fin N → ℝ} 
 theorem tupleRank_comp_strictMono {N : ℕ} {g : ℝ → ℝ} (hg : StrictMono g) (z : Fin N → ℝ) :
     tupleRank (g ∘ z) = tupleRank z :=
   tupleRank_comp_strictMonoOn (hg.strictMonoOn Set.univ) fun _ ↦ Set.mem_univ _
+
 /-- Adding a constant shift $z_i \mapsto z_i + c$ leaves `ProbabilityTheory.tupleRank` unchanged. -/
 @[simp] theorem tupleRank_add_const {N : ℕ} (z : Fin N → ℝ) (c : ℝ) :
     tupleRank (fun i ↦ z i + c) = tupleRank z :=
   tupleRank_comp_strictMono (fun _ _ h ↦ add_lt_add_left h c) z
+
 /-- Multiplying every coordinate of $z$ by $c > 0$ leaves `tupleRank` unchanged. -/
 theorem tupleRank_const_mul_of_pos {N : ℕ} {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
     tupleRank (fun i ↦ c * z i) = tupleRank z :=
   tupleRank_comp_strictMono (strictMono_mul_left_of_pos hc) z
+
 /-- Borel measurability of `tupleRank` from $\mathbb{R}^N$ into $\mathrm{Perm}(\mathrm{Fin}\,N)$. -/
 @[fun_prop] theorem measurable_tupleRank {N : ℕ} :
     Measurable (tupleRank : (Fin N → ℝ) → Equiv.Perm (Fin N)) := by
@@ -200,31 +211,38 @@ noncomputable def linearRankStat {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin 
 /-- Definitional expansion of `ProbabilityTheory.linearRankStat`. -/
 theorem linearRankStat_def {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N)) (z : Fin N → ℝ) :
     linearRankStat a S z = ∑ i ∈ S, a (tupleRank z i) := rfl
+
 @[simp, grind =] theorem linearRankStat_empty {N : ℕ} (a : Fin N → ℝ) (z : Fin N → ℝ) :
     linearRankStat a ∅ z = 0 := by simp [linearRankStat_def]
+
 /-- Summing scores over `Finset.univ` recovers $\sum_{r : \mathrm{Fin}\,N} a_r$ for every $z$. -/
 @[simp, grind =] theorem linearRankStat_univ {N : ℕ} (a : Fin N → ℝ) (z : Fin N → ℝ) :
     linearRankStat a Finset.univ z = ∑ r : Fin N, a r :=
   Fintype.sum_equiv (tupleRank z) _ _ fun _ ↦ rfl
+
 /-- Invariance of `linearRankStat` under a map strictly increasing on all entries of $z$. -/
 theorem linearRankStat_comp_strictMonoOn {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N))
     {s : Set ℝ} {z : Fin N → ℝ} {g : ℝ → ℝ} (hg : StrictMonoOn g s) (hz : ∀ i, z i ∈ s) :
     linearRankStat a S (g ∘ z) = linearRankStat a S z := by
   simp only [linearRankStat_def, tupleRank_comp_strictMonoOn hg hz]
+
 /-- Invariance of `linearRankStat` under a strictly increasing map $g : \mathbb{R} \to
 \mathbb{R}$. -/
 theorem linearRankStat_comp_strictMono {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N))
     {g : ℝ → ℝ} (hg : StrictMono g) (z : Fin N → ℝ) :
     linearRankStat a S (g ∘ z) = linearRankStat a S z := by
   simp only [linearRankStat_def, tupleRank_comp_strictMono hg z]
+
 @[simp] theorem linearRankStat_add_const {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N))
     (z : Fin N → ℝ) (c : ℝ) : linearRankStat a S (fun i ↦ z i + c) = linearRankStat a S z := by
   simp only [linearRankStat_def, tupleRank_add_const]
+
 /-- Positive scale invariance of `ProbabilityTheory.linearRankStat` for $c > 0$. -/
 theorem linearRankStat_const_mul_of_pos {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N))
     {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
     linearRankStat a S (fun i ↦ c * z i) = linearRankStat a S z := by
   simp only [linearRankStat_def, tupleRank_const_mul_of_pos hc z]
+
 /-- Borel measurability of `ProbabilityTheory.linearRankStat a S`. -/
 @[fun_prop] theorem measurable_linearRankStat {N : ℕ} (a : Fin N → ℝ) (S : Finset (Fin N)) :
     Measurable (linearRankStat a S) :=
@@ -265,20 +283,24 @@ theorem twoSampleRankStat_comp_strictMonoOn (m n : ℕ) (a : Fin (m + n) → ℝ
     {s : Set ℝ} {z : Fin (m + n) → ℝ} {g : ℝ → ℝ} (hg : StrictMonoOn g s) (hz : ∀ i, z i ∈ s) :
     twoSampleRankStat m n a (g ∘ z) = twoSampleRankStat m n a z := by
   simp only [twoSampleRankStat_def, tupleRank_comp_strictMonoOn hg hz]
+
 /-- Invariance of `twoSampleRankStat` under a strictly increasing map $g : \mathbb{R} \to
 \mathbb{R}$. -/
 theorem twoSampleRankStat_comp_strictMono (m n : ℕ) (a : Fin (m + n) → ℝ)
     {g : ℝ → ℝ} (hg : StrictMono g) (z : Fin (m + n) → ℝ) :
     twoSampleRankStat m n a (g ∘ z) = twoSampleRankStat m n a z := by
   simp only [twoSampleRankStat_def, tupleRank_comp_strictMono hg z]
+
 @[simp] theorem twoSampleRankStat_add_const (m n : ℕ) (a : Fin (m + n) → ℝ) (z : Fin (m + n) → ℝ)
     (c : ℝ) : twoSampleRankStat m n a (fun i ↦ z i + c) = twoSampleRankStat m n a z := by
   simp only [twoSampleRankStat_def, tupleRank_add_const]
+
 /-- Positive scale invariance of `ProbabilityTheory.twoSampleRankStat` for $c > 0$. -/
 theorem twoSampleRankStat_const_mul_of_pos (m n : ℕ) (a : Fin (m + n) → ℝ) {c : ℝ} (hc : 0 < c)
     (z : Fin (m + n) → ℝ) :
     twoSampleRankStat m n a (fun i ↦ c * z i) = twoSampleRankStat m n a z := by
   simp only [twoSampleRankStat_def, tupleRank_const_mul_of_pos hc z]
+
 /-- Linearity of `ProbabilityTheory.twoSampleRankStat` under scalar multiplication of scores. -/
 theorem twoSampleRankStat_score_const_mul (m n : ℕ) (c : ℝ) (a : Fin (m + n) → ℝ)
     (z : Fin (m + n) → ℝ) :
@@ -329,18 +351,22 @@ noncomputable def linearRankMean {N : ℕ} (m : ℕ) (a : Fin N → ℝ) : ℝ :
 /-- Definitional expansion of `ProbabilityTheory.linearRankMean`. -/
 theorem linearRankMean_def {N : ℕ} (m : ℕ) (a : Fin N → ℝ) :
     linearRankMean m a = (m : ℝ) * (∑ r : Fin N, a r) / (N : ℝ) := rfl
+
 @[simp, grind =] theorem linearRankMean_zero_left {N : ℕ} (a : Fin N → ℝ) :
     linearRankMean 0 a = 0 := by simp [linearRankMean_def]
+
 /-- Homogeneity of `ProbabilityTheory.linearRankMean` in the score array. -/
 theorem linearRankMean_score_const_mul {N : ℕ} (m : ℕ) (c : ℝ) (a : Fin N → ℝ) :
     linearRankMean m (fun r ↦ c * a r) = c * linearRankMean m a := by
   rw [linearRankMean_def, linearRankMean_def, ← Finset.mul_sum]; ring
+
 /-- The exact finite-population sampling variance
 $\sigma_{m,n}^2(a) = \frac{mn}{(m+n)(m+n-1)} \sum_{r=0}^{m+n-1} (a_r - \bar{a})^2$ of the
 two-sample linear rank statistic without replacement. -/
 noncomputable def linearRankVar (m n : ℕ) (a : Fin (m + n) → ℝ) : ℝ :=
   (m : ℝ) * (n : ℝ) / (((m + n : ℕ) : ℝ) * (((m + n : ℕ) : ℝ) - 1)) *
     ∑ r : Fin (m + n), (a r - (∑ s : Fin (m + n), a s) / ((m + n : ℕ) : ℝ)) ^ 2
+
 /-- Definitional expansion of `ProbabilityTheory.linearRankVar`. -/
 theorem linearRankVar_def (m n : ℕ) (a : Fin (m + n) → ℝ) :
     linearRankVar m n a =
@@ -349,8 +375,10 @@ theorem linearRankVar_def (m n : ℕ) (a : Fin (m + n) → ℝ) :
 
 @[simp, grind =] theorem linearRankVar_zero_left (n : ℕ) (a : Fin (0 + n) → ℝ) :
     linearRankVar 0 n a = 0 := by simp [linearRankVar_def]
+
 @[simp, grind =] theorem linearRankVar_zero_right (m : ℕ) (a : Fin (m + 0) → ℝ) :
     linearRankVar m 0 a = 0 := by simp [linearRankVar_def]
+
 @[simp] theorem linearRankVar_const (m n : ℕ) (c : ℝ) :
     linearRankVar m n (fun _ : Fin (m + n) ↦ c) = 0 := by
   rcases Nat.eq_zero_or_pos (m + n) with h0 | hpos
@@ -431,25 +459,30 @@ noncomputable def linearRankZStat (m n : ℕ) (a : Fin (m + n) → ℝ) (z : Fin
 theorem linearRankZStat_def (m n : ℕ) (a : Fin (m + n) → ℝ) (z : Fin (m + n) → ℝ) :
     linearRankZStat m n a z =
       (twoSampleRankStat m n a z - linearRankMean m a) / √(linearRankVar m n a) := rfl
+
 /-- Invariance of `linearRankZStat` under a map strictly increasing on all entries of $z$. -/
 theorem linearRankZStat_comp_strictMonoOn (m n : ℕ) (a : Fin (m + n) → ℝ)
     {s : Set ℝ} {z : Fin (m + n) → ℝ} {g : ℝ → ℝ} (hg : StrictMonoOn g s) (hz : ∀ i, z i ∈ s) :
     linearRankZStat m n a (g ∘ z) = linearRankZStat m n a z := by
   simp only [linearRankZStat_def, twoSampleRankStat_comp_strictMonoOn m n a hg hz]
+
 /-- Invariance of `linearRankZStat` under a strictly increasing map $g : \mathbb{R} \to
 \mathbb{R}$. -/
 theorem linearRankZStat_comp_strictMono (m n : ℕ) (a : Fin (m + n) → ℝ)
     {g : ℝ → ℝ} (hg : StrictMono g) (z : Fin (m + n) → ℝ) :
     linearRankZStat m n a (g ∘ z) = linearRankZStat m n a z := by
   simp only [linearRankZStat_def, twoSampleRankStat_comp_strictMono m n a hg z]
+
 @[simp] theorem linearRankZStat_add_const (m n : ℕ) (a : Fin (m + n) → ℝ) (z : Fin (m + n) → ℝ)
     (c : ℝ) : linearRankZStat m n a (fun i ↦ z i + c) = linearRankZStat m n a z := by
   simp only [linearRankZStat_def, twoSampleRankStat_add_const]
+
 /-- Positive scale invariance of `linearRankZStat` in the observations ($c > 0$). -/
 theorem linearRankZStat_const_mul_of_pos (m n : ℕ) (a : Fin (m + n) → ℝ) {c : ℝ} (hc : 0 < c)
     (z : Fin (m + n) → ℝ) :
     linearRankZStat m n a (fun i ↦ c * z i) = linearRankZStat m n a z := by
   simp only [linearRankZStat_def, twoSampleRankStat_const_mul_of_pos m n a hc z]
+
 /-- Positive scale invariance of `linearRankZStat` in the score array ($c > 0$). -/
 theorem linearRankZStat_score_const_mul_of_pos (m n : ℕ) {c : ℝ} (hc : 0 < c)
     (a : Fin (m + n) → ℝ) (z : Fin (m + n) → ℝ) :
@@ -457,6 +490,7 @@ theorem linearRankZStat_score_const_mul_of_pos (m n : ℕ) {c : ℝ} (hc : 0 < c
   rw [linearRankZStat_def, linearRankZStat_def, twoSampleRankStat_score_const_mul,
     linearRankMean_score_const_mul, linearRankVar_score_const_mul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq hc.le, ← mul_sub, mul_div_mul_left _ _ hc.ne']
+
 /-- Borel measurability of `ProbabilityTheory.linearRankZStat m n a`. -/
 @[fun_prop] theorem measurable_linearRankZStat (m n : ℕ) (a : Fin (m + n) → ℝ) :
     Measurable (linearRankZStat m n a) :=
@@ -821,6 +855,7 @@ theorem hasLaw_twoSampleRankStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measurab
         fun σ : Equiv.Perm (Fin (m + n)) ↦ ∑ i : Fin m, a (σ (Fin.castAdd n i))) P :=
   (hasLaw_map (measurable_of_countable
     fun σ : Equiv.Perm (Fin (m + n)) ↦ ∑ i : Fin m, a (σ (Fin.castAdd n i))).aemeasurable).comp hZ
+
 /-- Pushforward law of `linearRankZStat m n a ∘ Z` when `tupleRank ∘ Z` follows
 `Equiv.Perm.uniformMeasure (Fin (m + n))`. -/
 theorem hasLaw_linearRankZStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -844,6 +879,7 @@ theorem integral_twoSampleRankStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measur
   change (∫ ω, (g ∘ fun ω' ↦ tupleRank (Z ω')) ω ∂P) = linearRankMean m a
   rw [hZ.integral_comp (measurable_of_countable g).aestronglyMeasurable,
     integral_sum_castAdd_uniformMeasure hmn a]
+
 /-- Exact null expectation $\mathbb{E}[T_{m,n}(X; a)] = \mu_m(a)$ ($0 < m + n$) for mutually
 independent coordinates with a common atomless real law $\mu$. -/
 theorem integral_twoSampleRankStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]
@@ -853,6 +889,7 @@ theorem integral_twoSampleRankStat_of_iIndepFun_noAtoms {Ω : Type*} [Measurable
     (∫ ω, twoSampleRankStat m n a (fun i ↦ X i ω) ∂P) = linearRankMean m a :=
   integral_twoSampleRankStat_of_hasLaw_uniformMeasure hmn a
     (hasLaw_tupleRank_of_iIndepFun_noAtoms h_indep h_law)
+
 /-- Exact null variance $\mathrm{Var}(T_{m,n}(Z; a)) = \sigma_{m,n}^2(a)$ ($1 < m + n$) whenever
 `tupleRank ∘ Z` follows `Equiv.Perm.uniformMeasure (Fin (m + n))`. -/
 theorem variance_twoSampleRankStat_of_hasLaw_uniformMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -863,6 +900,7 @@ theorem variance_twoSampleRankStat_of_hasLaw_uniformMeasure {Ω : Type*} [Measur
   change variance (g ∘ fun ω ↦ tupleRank (Z ω)) P = linearRankVar m n a
   rw [← variance_map (hZ.map_eq ▸ (measurable_of_countable g).aemeasurable) hZ.aemeasurable,
     hZ.map_eq, variance_sum_castAdd_uniformMeasure hmn a]
+
 /-- Exact null variance $\mathrm{Var}(T_{m,n}(X; a)) = \sigma_{m,n}^2(a)$ ($1 < m + n$) for
 mutually independent coordinates with a common atomless real law $\mu$. -/
 theorem variance_twoSampleRankStat_of_iIndepFun_noAtoms {Ω : Type*} [MeasurableSpace Ω]

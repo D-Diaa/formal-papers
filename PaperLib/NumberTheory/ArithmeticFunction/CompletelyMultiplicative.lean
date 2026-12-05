@@ -72,19 +72,24 @@ variable {R M : Type*}
 `f 1 = 1` and `f (m * n) = f m * f n` for all `m n : ℕ`. -/
 def IsCompletelyMultiplicative [MonoidWithZero R] (f : ArithmeticFunction R) : Prop :=
   f 1 = 1 ∧ ∀ m n : ℕ, f (m * n) = f m * f n
+
 /-- Definitional unfolding of `ArithmeticFunction.IsCompletelyMultiplicative`. -/
 theorem isCompletelyMultiplicative_def [MonoidWithZero R] (f : ArithmeticFunction R) :
     f.IsCompletelyMultiplicative = (f 1 = 1 ∧ ∀ m n : ℕ, f (m * n) = f m * f n) := by rfl
+
 /-- Characterization of `ArithmeticFunction.IsCompletelyMultiplicative`. -/
 @[simp, grind =]
 theorem isCompletelyMultiplicative_iff [MonoidWithZero R] {f : ArithmeticFunction R} :
     f.IsCompletelyMultiplicative ↔ f 1 = 1 ∧ ∀ m n : ℕ, f (m * n) = f m * f n := by rfl
+
 /-- A completely multiplicative arithmetic function maps `1` to `1`. -/
 theorem IsCompletelyMultiplicative.map_one [MonoidWithZero R] {f : ArithmeticFunction R}
     (hf : f.IsCompletelyMultiplicative) : f 1 = 1 := hf.1
+
 /-- A completely multiplicative arithmetic function preserves all products in `ℕ`. -/
 theorem IsCompletelyMultiplicative.map_mul [MonoidWithZero R] {f : ArithmeticFunction R}
     (hf : f.IsCompletelyMultiplicative) (m n : ℕ) : f (m * n) = f m * f n := hf.2 m n
+
 /-- Complete multiplicativity on `ℕ` is equivalent to `f 1 = 1` together with
 `f (m * n) = f m * f n` for all nonzero `m, n`. -/
 theorem IsCompletelyMultiplicative.iff_ne_zero [MonoidWithZero R] {f : ArithmeticFunction R} :
@@ -96,48 +101,59 @@ theorem IsCompletelyMultiplicative.iff_ne_zero [MonoidWithZero R] {f : Arithmeti
   rcases eq_or_ne n 0 with rfl | hn
   · simp
   exact h hm hn
+
 /-- An arithmetic function `f` valued in an additive monoid `M` is additive if `f 1 = 0` and
 `f (m * n) = f m + f n` for all nonzero coprime `m, n : ℕ`. -/
 def IsAdditive [AddMonoid M] (f : ArithmeticFunction M) : Prop :=
   f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → m.Coprime n → f (m * n) = f m + f n
+
 /-- Definitional unfolding of `ArithmeticFunction.IsAdditive`. -/
 theorem isAdditive_def [AddMonoid M] (f : ArithmeticFunction M) :
     f.IsAdditive =
       (f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → m.Coprime n → f (m * n) = f m + f n) := by rfl
+
 /-- Characterization of `ArithmeticFunction.IsAdditive`. -/
 @[simp, grind =]
 theorem isAdditive_iff [AddMonoid M] {f : ArithmeticFunction M} :
     f.IsAdditive ↔
       f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → m.Coprime n → f (m * n) = f m + f n := by rfl
+
 /-- An additive arithmetic function vanishes at `1`. -/
 theorem IsAdditive.map_one [AddMonoid M] {f : ArithmeticFunction M} (hf : f.IsAdditive) :
     f 1 = 0 := hf.1
+
 /-- An additive arithmetic function sends a product of nonzero coprime natural numbers to the sum
 of their values. -/
 theorem IsAdditive.map_mul_of_coprime [AddMonoid M] {f : ArithmeticFunction M} (hf : f.IsAdditive)
     {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) (hmn : m.Coprime n) : f (m * n) = f m + f n :=
   hf.2 hm hn hmn
+
 /-- An arithmetic function `f` valued in an additive monoid `M` is completely additive if
 `f 1 = 0` and `f (m * n) = f m + f n` for all nonzero `m, n : ℕ`. -/
 def IsCompletelyAdditive [AddMonoid M] (f : ArithmeticFunction M) : Prop :=
   f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → f (m * n) = f m + f n
+
 /-- Definitional unfolding of `ArithmeticFunction.IsCompletelyAdditive`. -/
 theorem isCompletelyAdditive_def [AddMonoid M] (f : ArithmeticFunction M) :
     f.IsCompletelyAdditive = (f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → f (m * n) = f m + f n) := by
   rfl
+
 /-- Characterization of `ArithmeticFunction.IsCompletelyAdditive`. -/
 @[simp, grind =]
 theorem isCompletelyAdditive_iff [AddMonoid M] {f : ArithmeticFunction M} :
     f.IsCompletelyAdditive ↔ f 1 = 0 ∧ ∀ {m n : ℕ}, m ≠ 0 → n ≠ 0 → f (m * n) = f m + f n := by
   rfl
+
 /-- A completely additive arithmetic function vanishes at `1`. -/
 theorem IsCompletelyAdditive.map_one [AddMonoid M] {f : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) : f 1 = 0 := hf.1
+
 /-- A completely additive arithmetic function sends a product of nonzero natural numbers to the
 sum of their values. -/
 theorem IsCompletelyAdditive.map_mul [AddMonoid M] {f : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0) :
     f (m * n) = f m + f n := hf.2 hm hn
+
 /-- Requiring `f (m * n) = f m + f n` without the nonzero guards `m ≠ 0` and `n ≠ 0` forces an
 arithmetic function valued in an additive monoid to vanish identically. -/
 theorem eq_zero_of_forall_map_mul_add [AddMonoid M] {f : ArithmeticFunction M}
@@ -157,6 +173,7 @@ def completelyMultiplicativeEquivMonoidWithZeroHom (R : Type*) [MonoidWithZero R
   invFun fn := ⟨⟨fn, fn.map_zero⟩, isCompletelyMultiplicative_iff.mpr ⟨fn.map_one, fn.map_mul⟩⟩
   left_inv _ := Subtype.ext (ext fun _ ↦ rfl)
   right_inv _ := MonoidWithZeroHom.ext fun _ ↦ rfl
+
 /-- Definitional unfolding of
 `ArithmeticFunction.completelyMultiplicativeEquivMonoidWithZeroHom`. -/
 theorem completelyMultiplicativeEquivMonoidWithZeroHom_def (R : Type*) [MonoidWithZero R] :
@@ -168,12 +185,14 @@ theorem completelyMultiplicativeEquivMonoidWithZeroHom_def (R : Type*) [MonoidWi
           ⟨⟨fn, fn.map_zero⟩, isCompletelyMultiplicative_iff.mpr ⟨fn.map_one, fn.map_mul⟩⟩
         left_inv := fun _ ↦ Subtype.ext (ext fun _ ↦ rfl)
         right_inv := fun _ ↦ MonoidWithZeroHom.ext fun _ ↦ rfl } := by rfl
+
 /-- Pointwise evaluation of the forward map of
 `completelyMultiplicativeEquivMonoidWithZeroHom`. -/
 @[simp, grind =]
 theorem completelyMultiplicativeEquivMonoidWithZeroHom_apply_apply {R : Type*} [MonoidWithZero R]
     (f : {f : ArithmeticFunction R // f.IsCompletelyMultiplicative}) (n : ℕ) :
     completelyMultiplicativeEquivMonoidWithZeroHom R f n = f.1 n := by rfl
+
 /-- Pointwise evaluation of the inverse map of
 `completelyMultiplicativeEquivMonoidWithZeroHom`. -/
 @[simp, grind =]
@@ -181,22 +200,26 @@ theorem completelyMultiplicativeEquivMonoidWithZeroHom_symm_apply_apply {R : Typ
     [MonoidWithZero R] (fn : ℕ →*₀ R) (n : ℕ) :
     ((completelyMultiplicativeEquivMonoidWithZeroHom R).symm fn : ArithmeticFunction R) n =
       fn n := by rfl
+
 /-- Every completely multiplicative arithmetic function is multiplicative. -/
 theorem IsCompletelyMultiplicative.isMultiplicative {R : Type*} [MonoidWithZero R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) : f.IsMultiplicative :=
   ⟨hf.map_one, fun _ ↦ hf.map_mul _ _⟩
+
 /-- Every completely multiplicative arithmetic function preserves natural powers:
 `f (n ^ k) = f n ^ k` for all `n, k : ℕ`. -/
 theorem IsCompletelyMultiplicative.map_pow {R : Type*} [MonoidWithZero R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) (n k : ℕ) :
     f (n ^ k) = f n ^ k :=
   _root_.map_pow (completelyMultiplicativeEquivMonoidWithZeroHom R ⟨f, hf⟩) n k
+
 /-- Over a commutative monoid with zero, a completely multiplicative arithmetic function preserves
 arbitrary finite products in `ℕ`. -/
 theorem IsCompletelyMultiplicative.map_prod {ι R : Type*} [CommMonoidWithZero R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) (g : ι → ℕ) (s : Finset ι) :
     f (∏ i ∈ s, g i) = ∏ i ∈ s, f (g i) :=
   _root_.map_prod (completelyMultiplicativeEquivMonoidWithZeroHom R ⟨f, hf⟩) g s
+
 /-- Over a commutative monoid with zero, a multiplicative arithmetic function `f` is completely
 multiplicative if and only if `f (p ^ k) = f p ^ k` for every prime `p` and every `k : ℕ`. -/
 theorem IsMultiplicative.isCompletelyMultiplicative_iff_prime_pow {R : Type*}
@@ -217,16 +240,20 @@ theorem isCompletelyMultiplicative_one {R : Type*} [MonoidWithZero R] :
   refine ⟨one_one, fun m n ↦ ?_⟩
   simp only [ArithmeticFunction.one_apply, mul_eq_one]
   by_cases hm : m = 1 <;> by_cases hn : n = 1 <;> simp [hm, hn]
+
 /-- The arithmetic function `ζ` (`ζ 0 = 0`, `ζ n = 1` for `n ≥ 1`) is completely multiplicative. -/
 theorem isCompletelyMultiplicative_zeta : IsCompletelyMultiplicative ζ :=
   IsCompletelyMultiplicative.iff_ne_zero.mpr
     ⟨by simp, fun hm hn ↦ by simp [mul_ne_zero hm hn, hm, hn]⟩
+
 /-- The identity arithmetic function `ArithmeticFunction.id` is completely multiplicative. -/
 theorem isCompletelyMultiplicative_id : ArithmeticFunction.id.IsCompletelyMultiplicative :=
   ⟨rfl, fun _ _ ↦ rfl⟩
+
 /-- Liouville's function `λ(n) = (-1) ^ Ω(n)` (`n ≥ 1`) is completely multiplicative. -/
 theorem isCompletelyMultiplicative_liouville : liouville.IsCompletelyMultiplicative :=
   ⟨liouville_apply_one, liouville_apply_mul⟩
+
 /-- Complete multiplicativity is preserved under pointwise multiplication `pmul` over a
 commutative monoid with zero. -/
 theorem IsCompletelyMultiplicative.pmul {R : Type*} [CommMonoidWithZero R]
@@ -234,16 +261,19 @@ theorem IsCompletelyMultiplicative.pmul {R : Type*} [CommMonoidWithZero R]
     (hg : g.IsCompletelyMultiplicative) : (f.pmul g).IsCompletelyMultiplicative :=
   ⟨by simp [hf.map_one, hg.map_one], fun m n ↦ by
     simp only [pmul_apply, hf.map_mul, hg.map_mul, mul_mul_mul_comm]⟩
+
 /-- Complete multiplicativity is preserved under canonical casts from `ArithmeticFunction ℕ` into
 `ArithmeticFunction R` for any semiring `R`. -/
 theorem IsCompletelyMultiplicative.natCast {R : Type*} [Semiring R] {f : ArithmeticFunction ℕ}
     (hf : f.IsCompletelyMultiplicative) : (f : ArithmeticFunction R).IsCompletelyMultiplicative :=
   ⟨by simp [hf.map_one], fun m n ↦ by simp [hf.map_mul]⟩
+
 /-- Complete multiplicativity is preserved under canonical casts from `ArithmeticFunction ℤ` into
 `ArithmeticFunction R` for any ring `R`. -/
 theorem IsCompletelyMultiplicative.intCast {R : Type*} [Ring R] {f : ArithmeticFunction ℤ}
     (hf : f.IsCompletelyMultiplicative) : (f : ArithmeticFunction R).IsCompletelyMultiplicative :=
   ⟨by simp [hf.map_one], fun m n ↦ by simp [hf.map_mul]⟩
+
 /-- Complete multiplicativity is preserved under pointwise powers `ppow` over a commutative
 semiring. -/
 theorem IsCompletelyMultiplicative.ppow {R : Type*} [CommSemiring R] {f : ArithmeticFunction R}
@@ -251,6 +281,7 @@ theorem IsCompletelyMultiplicative.ppow {R : Type*} [CommSemiring R] {f : Arithm
   induction k with
   | zero => simpa only [ppow_zero] using isCompletelyMultiplicative_zeta.natCast
   | succ k ih => rw [ppow_succ']; exact hf.pmul ih
+
 /-- Complete multiplicativity is preserved under pointwise division `pdiv` over a commutative
 group with zero. -/
 theorem IsCompletelyMultiplicative.pdiv {R : Type*} [CommGroupWithZero R]
@@ -258,9 +289,11 @@ theorem IsCompletelyMultiplicative.pdiv {R : Type*} [CommGroupWithZero R]
     (hg : g.IsCompletelyMultiplicative) : (f.pdiv g).IsCompletelyMultiplicative :=
   ⟨by simp [hf.map_one, hg.map_one], fun m n ↦ by
     simp only [pdiv_apply, hf.map_mul, hg.map_mul, mul_div_mul_comm]⟩
+
 /-- The `k`-th power arithmetic function `pow k` is completely multiplicative for every `k : ℕ`. -/
 theorem isCompletelyMultiplicative_pow (k : ℕ) : (pow k).IsCompletelyMultiplicative :=
   isCompletelyMultiplicative_id.ppow k
+
 /-- Over any nontrivial ring `R`, the Möbius function cast to `ArithmeticFunction R` is not
 completely multiplicative because `μ 4 = 0 ≠ 1 = μ 2 * μ 2`. -/
 theorem not_isCompletelyMultiplicative_moebius {R : Type*} [Ring R] [Nontrivial R] :
@@ -272,11 +305,13 @@ theorem not_isCompletelyMultiplicative_moebius {R : Type*} [Ring R] [Nontrivial 
   simp only [intCoe_apply, h4, moebius_apply_prime Nat.prime_two, Int.cast_zero, Int.cast_neg,
     Int.cast_one, neg_mul_neg, mul_one] at h22
   exact zero_ne_one h22
+
 /-- The integer-valued Möbius function `μ : ArithmeticFunction ℤ` is not completely
 multiplicative. -/
 theorem not_isCompletelyMultiplicative_moebius_int :
     ¬ (μ : ArithmeticFunction ℤ).IsCompletelyMultiplicative := by
   simpa only [intCoe_int] using not_isCompletelyMultiplicative_moebius (R := ℤ)
+
 /-- Over any nontrivial commutative ring `R`, there exists a completely multiplicative arithmetic
 function distinct from the Dirichlet identity `1` (namely `ζ`). -/
 theorem exists_isCompletelyMultiplicative (R : Type*) [CommRing R] [Nontrivial R] :
@@ -286,6 +321,7 @@ theorem exists_isCompletelyMultiplicative (R : Type*) [CommRing R] [Nontrivial R
   simp only [natCoe_apply, zeta_apply, OfNat.ofNat_ne_zero, ↓reduceIte, Nat.cast_one,
     one_apply_ne (by decide : (2 : ℕ) ≠ 1)] at h2
   exact one_ne_zero h2
+
 /-- Over any nontrivial commutative ring `R`, there exists a multiplicative arithmetic function
 that is not completely multiplicative (namely `μ`). -/
 theorem exists_not_isCompletelyMultiplicative (R : Type*) [CommRing R] [Nontrivial R] :
@@ -315,6 +351,7 @@ section Additive
 theorem IsCompletelyAdditive.isAdditive {M : Type*} [AddMonoid M] {f : ArithmeticFunction M}
     (hf : f.IsCompletelyAdditive) : f.IsAdditive :=
   ⟨hf.map_one, fun hm hn _ ↦ hf.map_mul hm hn⟩
+
 /-- Every completely additive arithmetic function satisfies `f (n ^ k) = k • f n` for all nonzero
 `n : ℕ` and all `k : ℕ`. -/
 theorem IsCompletelyAdditive.map_pow {M : Type*} [AddMonoid M] {f : ArithmeticFunction M}
@@ -323,6 +360,7 @@ theorem IsCompletelyAdditive.map_pow {M : Type*} [AddMonoid M] {f : ArithmeticFu
   induction k with
   | zero => simp [hf.map_one]
   | succ k ih => rw [_root_.pow_succ, hf.map_mul (pow_ne_zero k hn) hn, ih, succ_nsmul]
+
 open scoped Function in
 /-- Over an additive commutative monoid, an additive arithmetic function sends a finite product of
 pairwise coprime nonzero natural numbers to the sum of their values. -/
@@ -342,6 +380,7 @@ theorem IsAdditive.map_prod {ι M : Type*} [AddCommMonoid M] {f : ArithmeticFunc
       Nat.Coprime.prod_right fun i hi ↦ hcop.2 i hi (ne_of_mem_of_not_mem hi has).symm
     rw [prod_insert has, sum_insert has, hf.map_mul_of_coprime ha0 hprod0 hcop_prod,
       ih hs0 hcop.1]
+
 /-- Every additive arithmetic function valued in an additive commutative monoid expands at any
 nonzero `n` as the sum over prime factors `p` of `f (p ^ n.factorization p)`. -/
 theorem IsAdditive.sum_primeFactors {M : Type*} [AddCommMonoid M] {f : ArithmeticFunction M}
@@ -353,6 +392,7 @@ theorem IsAdditive.sum_primeFactors {M : Type*} [AddCommMonoid M] {f : Arithmeti
     (fun p hp ↦ pow_ne_zero _ (prime_of_mem_primeFactors hp).ne_zero) fun p hp q hq hpq ↦ ?_
   exact ((Nat.coprime_primes (prime_of_mem_primeFactors hp)
     (prime_of_mem_primeFactors hq)).mpr hpq).pow _ _
+
 /-- Every completely additive arithmetic function valued in an additive commutative monoid expands
 at any nonzero `n` as `∑ p ∈ n.primeFactors, n.factorization p • f p`. -/
 theorem IsCompletelyAdditive.sum_primeFactors {M : Type*} [AddCommMonoid M]
@@ -360,6 +400,7 @@ theorem IsCompletelyAdditive.sum_primeFactors {M : Type*} [AddCommMonoid M]
     f n = ∑ p ∈ n.primeFactors, n.factorization p • f p := by
   rw [hf.isAdditive.sum_primeFactors hn]
   exact sum_congr rfl fun p hp ↦ hf.map_pow (prime_of_mem_primeFactors hp).ne_zero _
+
 /-- Two additive arithmetic functions valued in an additive commutative monoid are equal if and
 only if they agree on all prime powers `p ^ k` with `p` prime and `k ≠ 0`. -/
 theorem IsAdditive.eq_iff_eq_on_prime_powers {M : Type*} [AddCommMonoid M]
@@ -372,6 +413,7 @@ theorem IsAdditive.eq_iff_eq_on_prime_powers {M : Type*} [AddCommMonoid M]
   exact sum_congr rfl fun p hp ↦
     h p (n.factorization p) (prime_of_mem_primeFactors hp)
       (Finsupp.mem_support_iff.mp (Nat.support_factorization n ▸ hp))
+
 /-- Two completely additive arithmetic functions valued in an additive commutative monoid are
 equal if and only if they agree on all primes. -/
 theorem IsCompletelyAdditive.eq_iff_eq_on_primes {M : Type*} [AddCommMonoid M]
@@ -382,19 +424,23 @@ theorem IsCompletelyAdditive.eq_iff_eq_on_primes {M : Type*} [AddCommMonoid M]
   · simp
   rw [IsCompletelyAdditive.sum_primeFactors hf hn, IsCompletelyAdditive.sum_primeFactors hg hn]
   exact sum_congr rfl fun p hp ↦ by rw [h p (prime_of_mem_primeFactors hp)]
+
 /-- Additivity is preserved under canonical casts from `ArithmeticFunction ℕ` into
 `ArithmeticFunction R` for any `AddMonoidWithOne R`. -/
 theorem IsAdditive.natCast {R : Type*} [AddMonoidWithOne R] {f : ArithmeticFunction ℕ}
     (hf : f.IsAdditive) : (f : ArithmeticFunction R).IsAdditive :=
   ⟨by simp [hf.map_one], fun hm hn hcop ↦ by simp [hf.map_mul_of_coprime hm hn hcop]⟩
+
 /-- Complete additivity is preserved under canonical casts from `ArithmeticFunction ℕ` into
 `ArithmeticFunction R` for any `AddMonoidWithOne R`. -/
 theorem IsCompletelyAdditive.natCast {R : Type*} [AddMonoidWithOne R] {f : ArithmeticFunction ℕ}
     (hf : f.IsCompletelyAdditive) : (f : ArithmeticFunction R).IsCompletelyAdditive :=
   ⟨by simp [hf.map_one], fun hm hn ↦ by simp [hf.map_mul hm hn]⟩
+
 /-- The distinct-prime-factor count `ω` is an additive arithmetic function. -/
 theorem isAdditive_cardDistinctFactors : IsAdditive ω :=
   ⟨cardDistinctFactors_one, fun _ _ hmn ↦ cardDistinctFactors_mul hmn⟩
+
 /-- The distinct-prime-factor count `ω : ArithmeticFunction ℕ` is not completely additive because
 `ω 4 = 1 ≠ 2 = ω 2 + ω 2`. -/
 theorem not_isCompletelyAdditive_cardDistinctFactors : ¬ IsCompletelyAdditive ω := by
@@ -404,6 +450,7 @@ theorem not_isCompletelyAdditive_cardDistinctFactors : ¬ IsCompletelyAdditive �
     cardDistinctFactors_apply_prime_pow Nat.prime_two (by decide : 2 ≠ 0)
   have h2 : ω 2 = 1 := cardDistinctFactors_apply_prime Nat.prime_two
   omega
+
 /-- The cast `(ω : ArithmeticFunction ℤ)` is not completely additive. -/
 theorem not_isCompletelyAdditive_coe_cardDistinctFactors_int :
     ¬ (ω : ArithmeticFunction ℤ).IsCompletelyAdditive := by
@@ -414,20 +461,24 @@ theorem not_isCompletelyAdditive_coe_cardDistinctFactors_int :
   have h2 : ω 2 = 1 := cardDistinctFactors_apply_prime Nat.prime_two
   simp only [natCoe_apply, h4, h2] at h22
   omega
+
 /-- The prime-factor count with multiplicity `Ω` is completely additive. -/
 theorem isCompletelyAdditive_cardFactors : IsCompletelyAdditive Ω :=
   ⟨cardFactors_one, fun hm hn ↦ cardFactors_mul hm hn⟩
+
 /-- The real logarithm arithmetic function `ArithmeticFunction.log` (`log 0 = 0`,
 `log n = Real.log n`) is completely additive. -/
 theorem isCompletelyAdditive_log : ArithmeticFunction.log.IsCompletelyAdditive := by
   refine ⟨by simp, fun {m n} hm hn ↦ ?_⟩
   simp only [log_apply, Nat.cast_mul]
   exact Real.log_mul (Nat.cast_ne_zero.mpr hm) (Nat.cast_ne_zero.mpr hn)
+
 /-- On `ArithmeticFunction ℤ`, there exists an arithmetic function that is additive but not
 completely additive (namely `(ω : ArithmeticFunction ℤ)`). -/
 theorem exists_isAdditive_and_not_isCompletelyAdditive :
     ∃ f : ArithmeticFunction ℤ, f.IsAdditive ∧ ¬ f.IsCompletelyAdditive :=
   ⟨ω, isAdditive_cardDistinctFactors.natCast, not_isCompletelyAdditive_coe_cardDistinctFactors_int⟩
+
 /-- On `ArithmeticFunction ℤ`, there exists a nonzero completely additive arithmetic function
 (namely `(Ω : ArithmeticFunction ℤ)`). -/
 theorem exists_isCompletelyAdditive :
@@ -435,11 +486,13 @@ theorem exists_isCompletelyAdditive :
   refine ⟨Ω, isCompletelyAdditive_cardFactors.natCast, fun h ↦ ?_⟩
   have h2 := DFunLike.congr_fun h 2
   simp [cardFactors_apply_prime Nat.prime_two] at h2
+
 /-- Over any nontrivial semiring `R`, the cast `(ζ : ArithmeticFunction R)` is not additive
 because `ζ 1 = 1 ≠ 0`. -/
 theorem not_isAdditive_zeta {R : Type*} [Semiring R] [Nontrivial R] :
     ¬ (ζ : ArithmeticFunction R).IsAdditive := fun h ↦ by
   simpa using h.map_one
+
 /-- On `ArithmeticFunction ℤ`, there exists an arithmetic function that is not additive (namely
 `(ζ : ArithmeticFunction ℤ)`). -/
 theorem exists_not_isAdditive : ∃ f : ArithmeticFunction ℤ, ¬ f.IsAdditive :=
@@ -454,25 +507,32 @@ vanishing everywhere when `n = 0`). -/
 def single {R : Type*} [Zero R] (n : ℕ) (c : R) : ArithmeticFunction R where
   toFun x := if n ≠ 0 ∧ x = n then c else 0
   map_zero' := ite_eq_right fun h ↦ h.1 h.2.symm
+
 /-- Definitional unfolding of `ArithmeticFunction.single`. -/
 theorem single_def {R : Type*} [Zero R] (n : ℕ) (c : R) :
     single n c =
       ⟨fun x ↦ if n ≠ 0 ∧ x = n then c else 0, ite_eq_right fun h ↦ h.1 h.2.symm⟩ := by rfl
+
 /-- Pointwise evaluation of `ArithmeticFunction.single n c` at `x : ℕ`. -/
 @[simp, grind =]
 theorem single_apply {R : Type*} [Zero R] (n : ℕ) (c : R) (x : ℕ) :
     single n c x = if n ≠ 0 ∧ x = n then c else 0 := by rfl
+
 /-- At index `0`, `ArithmeticFunction.single 0 c` is the zero arithmetic function. -/
 theorem single_zero {R : Type*} [Zero R] (c : R) : single 0 c = 0 := by ext x; simp
+
 /-- At a nonzero index `n`, `single n c n = c`. -/
 theorem single_apply_self {R : Type*} [Zero R] {n : ℕ} (hn : n ≠ 0) (c : R) :
     single n c n = c := by simp [hn]
+
 /-- Away from `n`, `single n c x = 0`. -/
 theorem single_apply_of_ne {R : Type*} [Zero R] {n x : ℕ} (hx : x ≠ n) (c : R) :
     single n c x = 0 := by simp [hx]
+
 /-- The indicator `single 1 1` is the multiplicative identity `1` of `ArithmeticFunction R`. -/
 theorem single_one_one {R : Type*} [Zero R] [One R] : single 1 (1 : R) = 1 := by
   ext x; simp [ArithmeticFunction.one_apply]
+
 /-- Pointwise left multiplication by `h` scales `single n c` to `single n (h n * c)`. -/
 theorem pmul_single {R : Type*} [MulZeroClass R] (h : ArithmeticFunction R) (n : ℕ) (c : R) :
     h.pmul (single n c) = single n (h n * c) := by
@@ -480,6 +540,7 @@ theorem pmul_single {R : Type*} [MulZeroClass R] (h : ArithmeticFunction R) (n :
   by_cases hnx : n ≠ 0 ∧ x = n
   · rcases hnx with ⟨hn, rfl⟩; simp [hn]
   · simp [hnx]
+
 /-- Dirichlet convolution of basis indicators satisfies
 `single m a * single n b = single (m * n) (a * b)` for all `m, n : ℕ` and `a, b : R`. -/
 theorem single_mul {R : Type*} [Semiring R] (m n : ℕ) (a b : R) :
@@ -508,6 +569,7 @@ theorem single_mul {R : Type*} [Semiring R] (m n : ℕ) (a b : R) :
       have hvn : v ≠ n := fun hvn ↦ hx (hvn ▸ huv_eq.symm)
       simp [hvn]
     · simp [hum]
+
 /-- Dirichlet convolution of unit indicators satisfies
 `single m 1 * single n 1 = single (m * n) 1`. -/
 theorem single_mul_single {R : Type*} [Semiring R] (m n : ℕ) :
@@ -517,9 +579,11 @@ section TwistEndomorphism
 /-- Pointwise multiplication distributes over addition on the right. -/
 theorem pmul_add {R : Type*} [NonUnitalNonAssocSemiring R] (h f g : ArithmeticFunction R) :
     h.pmul (f + g) = h.pmul f + h.pmul g := by ext n; simp [mul_add]
+
 /-- Pointwise multiplication commutes with scalar multiplication over a commutative semiring. -/
 theorem pmul_smul {R : Type*} [CommSemiring R] (h : ArithmeticFunction R) (c : R)
     (f : ArithmeticFunction R) : h.pmul (c • f) = c • h.pmul f := by ext n; simp [mul_left_comm]
+
 /-- Pointwise multiplication by a completely multiplicative function fixes the Dirichlet identity
 `1`. -/
 theorem IsCompletelyMultiplicative.pmul_one {R : Type*} [MonoidWithZero R]
@@ -528,6 +592,7 @@ theorem IsCompletelyMultiplicative.pmul_one {R : Type*} [MonoidWithZero R]
   by_cases hn : n = 1
   · subst hn; simp [hh.map_one]
   · simp [hn]
+
 /-- Over a commutative semiring, pointwise multiplication by a completely multiplicative function
 distributes over Dirichlet convolution. -/
 theorem IsCompletelyMultiplicative.pmul_mul {R : Type*} [CommSemiring R]
@@ -538,6 +603,7 @@ theorem IsCompletelyMultiplicative.pmul_mul {R : Type*} [CommSemiring R]
   refine Finset.sum_congr rfl fun ⟨a, b⟩ hab ↦ ?_
   rw [← (Nat.mem_divisorsAntidiagonal.mp hab).1, hh.map_mul, pmul_apply, pmul_apply,
     mul_mul_mul_comm]
+
 /-- Pointwise multiplication `f ↦ h.pmul f` by a completely multiplicative arithmetic function `h`
 bundled as a unital ring endomorphism of `ArithmeticFunction R`. -/
 def IsCompletelyMultiplicative.pmulRingHom {R : Type*} [CommSemiring R]
@@ -548,17 +614,20 @@ def IsCompletelyMultiplicative.pmulRingHom {R : Type*} [CommSemiring R]
   map_mul' := hh.pmul_mul
   map_zero' := by ext; simp
   map_add' := pmul_add h
+
 /-- Definitional unfolding of `ArithmeticFunction.IsCompletelyMultiplicative.pmulRingHom`. -/
 theorem IsCompletelyMultiplicative.pmulRingHom_def {R : Type*} [CommSemiring R]
     (h : ArithmeticFunction R) (hh : h.IsCompletelyMultiplicative) :
     IsCompletelyMultiplicative.pmulRingHom h hh =
       { toFun := h.pmul, map_one' := hh.pmul_one, map_mul' := hh.pmul_mul,
         map_zero' := by ext; simp, map_add' := pmul_add h } := by rfl
+
 /-- Application of `IsCompletelyMultiplicative.pmulRingHom h hh` to `f` is `h.pmul f`. -/
 @[simp, grind =]
 theorem IsCompletelyMultiplicative.pmulRingHom_apply {R : Type*} [CommSemiring R]
     (h : ArithmeticFunction R) (hh : h.IsCompletelyMultiplicative) (f : ArithmeticFunction R) :
     IsCompletelyMultiplicative.pmulRingHom h hh f = h.pmul f := by rfl
+
 /-- Pointwise multiplication `f ↦ h.pmul f` by a completely multiplicative arithmetic function `h`
 bundled as an `R`-algebra endomorphism of `ArithmeticFunction R`. -/
 def IsCompletelyMultiplicative.pmulAlgHom {R : Type*} [CommSemiring R]
@@ -570,6 +639,7 @@ def IsCompletelyMultiplicative.pmulAlgHom {R : Type*} [CommSemiring R]
   map_zero' := by ext; simp
   map_add' := pmul_add h
   commutes' c := by rw [Algebra.algebraMap_eq_smul_one, pmul_smul, hh.pmul_one]
+
 /-- Definitional unfolding of `ArithmeticFunction.IsCompletelyMultiplicative.pmulAlgHom`. -/
 theorem IsCompletelyMultiplicative.pmulAlgHom_def {R : Type*} [CommSemiring R]
     (h : ArithmeticFunction R) (hh : h.IsCompletelyMultiplicative) :
@@ -578,11 +648,13 @@ theorem IsCompletelyMultiplicative.pmulAlgHom_def {R : Type*} [CommSemiring R]
         map_zero' := by ext; simp, map_add' := pmul_add h,
         commutes' := fun c ↦ by
           rw [Algebra.algebraMap_eq_smul_one, pmul_smul, hh.pmul_one] } := by rfl
+
 /-- Application of `IsCompletelyMultiplicative.pmulAlgHom h hh` to `f` is `h.pmul f`. -/
 @[simp, grind =]
 theorem IsCompletelyMultiplicative.pmulAlgHom_apply {R : Type*} [CommSemiring R]
     (h : ArithmeticFunction R) (hh : h.IsCompletelyMultiplicative) (f : ArithmeticFunction R) :
     IsCompletelyMultiplicative.pmulAlgHom h hh f = h.pmul f := by rfl
+
 /-- Conversely, if `h 1 = 1` and pointwise multiplication by `h` preserves Dirichlet convolution,
 then `h` is completely multiplicative. -/
 theorem isCompletelyMultiplicative_of_pmul_mul {R : Type*} [Semiring R]
@@ -595,6 +667,7 @@ theorem isCompletelyMultiplicative_of_pmul_mul {R : Type*} [Semiring R]
   rw [single_mul_single, pmul_single, pmul_single, pmul_single, mul_one, mul_one, mul_one,
     single_mul, single_apply_self hmn, single_apply_self hmn] at heq
   exact heq
+
 /-- Over a commutative semiring, an arithmetic function `h` is completely multiplicative if and
 only if `h 1 = 1` and `h.pmul` preserves Dirichlet convolution. -/
 theorem isCompletelyMultiplicative_iff_pmul_mul {R : Type*} [CommSemiring R]
@@ -641,6 +714,7 @@ private lemma sum_divisorsAntidiagonal_mul_of_coprime {α : Type*} [AddCommMonoi
     ext <;> dsimp only
     · rw [← hcop.gcd_mul u, ← hz.1, Nat.gcd_eq_left (dvd_mul_right u v)]
     · rw [← hcop.gcd_mul v, ← hz.1, Nat.gcd_eq_left (dvd_mul_left v u)]
+
 /-- Over a commutative ring, if `f` is multiplicative and `f * g = 1` in `ArithmeticFunction R`,
 then `g` is multiplicative. -/
 theorem IsMultiplicative.of_mul_eq_one {R : Type*} [CommRing R] {f g : ArithmeticFunction R}
@@ -695,17 +769,20 @@ theorem IsMultiplicative.of_mul_eq_one {R : Type*} [CommRing R] {f g : Arithmeti
         rw [hf.map_mul_of_coprime hcop_a, ih (b₁ * b₂) hlt b₁ b₂ rfl hb₁0 hb₂0 hcop_b]
         ring
       · exact fun hnotmem ↦ (hnotmem (by simp [hm, hn])).elim
+
 /-- Over a commutative ring, every multiplicative arithmetic function is a unit in the Dirichlet
 convolution ring `ArithmeticFunction R`. -/
 theorem IsMultiplicative.isUnit {R : Type*} [CommRing R] {f : ArithmeticFunction R}
     (hf : f.IsMultiplicative) : IsUnit f :=
   isUnit_iff_isUnit_apply_one.mpr (hf.map_one ▸ isUnit_one)
+
 /-- Over a commutative ring, the Dirichlet inverse of a multiplicative arithmetic function is
 multiplicative. -/
 theorem IsMultiplicative.dirichletInverse {R : Type*} [CommRing R] {f : ArithmeticFunction R}
     (hf : f.IsMultiplicative) (hinv : Invertible (f 1)) :
     (ArithmeticFunction.dirichletInverse f hinv).IsMultiplicative :=
   hf.of_mul_eq_one (self_mul_dirichletInverse f hinv)
+
 /-- Canonical bundling of a multiplicative arithmetic function `f` over a commutative ring `R` as
 a unit `(ArithmeticFunction R)ˣ` with inverse given by `ArithmeticFunction.dirichletInverse`. -/
 def IsMultiplicative.toUnit {R : Type*} [CommRing R] {f : ArithmeticFunction R}
@@ -713,10 +790,12 @@ def IsMultiplicative.toUnit {R : Type*} [CommRing R] {f : ArithmeticFunction R}
   let hinv : Invertible (f 1) := ⟨1, by rw [hf.map_one, one_mul], by rw [hf.map_one, mul_one]⟩
   ⟨f, ArithmeticFunction.dirichletInverse f hinv, self_mul_dirichletInverse f hinv,
     dirichletInverse_mul_self f hinv⟩
+
 /-- The underlying arithmetic function of the unit `hf.toUnit` is `f`. -/
 @[simp, grind =]
 theorem IsMultiplicative.val_toUnit {R : Type*} [CommRing R] {f : ArithmeticFunction R}
     (hf : f.IsMultiplicative) : (hf.toUnit : ArithmeticFunction R) = f := by rfl
+
 /-- The inverse unit `hf.toUnit⁻¹` coerces to `ArithmeticFunction.dirichletInverse f hinv` for
 any `Invertible (f 1)` witness `hinv`. -/
 theorem IsMultiplicative.val_inv_toUnit {R : Type*} [CommRing R] {f : ArithmeticFunction R}
@@ -732,12 +811,14 @@ theorem IsMultiplicative.val_inv_toUnit {R : Type*} [CommRing R] {f : Arithmetic
           (hf.toUnit : ArithmeticFunction R)) *
           ArithmeticFunction.dirichletInverse f hinv := by rw [hf.val_toUnit, mul_assoc]
     _ = ArithmeticFunction.dirichletInverse f hinv := by rw [Units.inv_mul, one_mul]
+
 /-- The inverse unit `(hf.toUnit⁻¹ : ArithmeticFunction R)` of a multiplicative arithmetic
 function is multiplicative. -/
 theorem IsMultiplicative.isMultiplicative_val_inv_toUnit {R : Type*} [CommRing R]
     {f : ArithmeticFunction R} (hf : f.IsMultiplicative) :
     ((hf.toUnit⁻¹ : (ArithmeticFunction R)ˣ) : ArithmeticFunction R).IsMultiplicative :=
   hf.of_mul_eq_one hf.toUnit.val_inv
+
 /-- The subgroup `𝓜(R) ≤ (ArithmeticFunction R)ˣ` of multiplicative arithmetic functions over a
 commutative ring `R`. -/
 def multiplicativeSubgroup (R : Type*) [CommRing R] : Subgroup (ArithmeticFunction R)ˣ where
@@ -745,17 +826,20 @@ def multiplicativeSubgroup (R : Type*) [CommRing R] : Subgroup (ArithmeticFuncti
   one_mem' := isMultiplicative_one
   mul_mem' hu hv := hu.mul hv
   inv_mem' {u} hu := hu.of_mul_eq_one u.val_inv
+
 /-- Definitional unfolding of `ArithmeticFunction.multiplicativeSubgroup`. -/
 theorem multiplicativeSubgroup_def (R : Type*) [CommRing R] :
     multiplicativeSubgroup R =
       { carrier := {u | (u : ArithmeticFunction R).IsMultiplicative},
         one_mem' := isMultiplicative_one, mul_mem' := fun hu hv ↦ hu.mul hv,
         inv_mem' := fun {u} hu ↦ hu.of_mul_eq_one u.val_inv } := by rfl
+
 /-- A unit `u : (ArithmeticFunction R)ˣ` lies in `multiplicativeSubgroup R` iff its coercion is
 multiplicative. -/
 @[simp, grind =]
 theorem mem_multiplicativeSubgroup_iff {R : Type*} [CommRing R] {u : (ArithmeticFunction R)ˣ} :
     u ∈ multiplicativeSubgroup R ↔ (u : ArithmeticFunction R).IsMultiplicative := by rfl
+
 /-- Over a commutative ring, every completely multiplicative arithmetic function `f` has right
 Dirichlet inverse `(μ : ArithmeticFunction R).pmul f`. -/
 theorem IsCompletelyMultiplicative.mul_moebius_pmul {R : Type*} [CommRing R]
@@ -764,12 +848,14 @@ theorem IsCompletelyMultiplicative.mul_moebius_pmul {R : Type*} [CommRing R]
   have h := hf.pmul_mul (ζ : ArithmeticFunction R) (μ : ArithmeticFunction R)
   rw [coe_zeta_mul_coe_moebius, hf.pmul_one, pmul_zeta, pmul_comm f] at h
   exact h.symm
+
 /-- Over a commutative ring, every completely multiplicative arithmetic function `f` has left
 Dirichlet inverse `(μ : ArithmeticFunction R).pmul f`. -/
 theorem IsCompletelyMultiplicative.moebius_pmul_mul {R : Type*} [CommRing R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) :
     (μ : ArithmeticFunction R).pmul f * f = 1 := by
   rw [mul_comm, hf.mul_moebius_pmul]
+
 /-- Over a commutative ring, a multiplicative arithmetic function `f` is completely multiplicative
 if and only if `f * (μ : ArithmeticFunction R).pmul f = 1`. -/
 theorem IsMultiplicative.isCompletelyMultiplicative_iff_mul_moebius_pmul {R : Type*} [CommRing R]
@@ -805,6 +891,7 @@ theorem IsMultiplicative.isCompletelyMultiplicative_iff_mul_moebius_pmul {R : Ty
       push_cast; ring
     rw [hsum] at h0
     rw [sub_eq_zero.mp h0, ih, _root_.pow_succ']
+
 /-- Over a commutative ring, a multiplicative arithmetic function `f` is completely multiplicative
 if and only if its Dirichlet inverse unit equals `(μ : ArithmeticFunction R).pmul f`. -/
 theorem IsMultiplicative.isCompletelyMultiplicative_iff_inv_toUnit_eq_moebius_pmul {R : Type*}
@@ -828,6 +915,7 @@ theorem IsMultiplicative.isCompletelyMultiplicative_iff_inv_toUnit_eq_moebius_pm
             ((hf.toUnit⁻¹ : (ArithmeticFunction R)ˣ) : ArithmeticFunction R) := by
           rw [hf.val_toUnit, h]
       _ = 1 := Units.mul_inv hf.toUnit
+
 /-- Over a commutative ring, the Dirichlet inverse unit of a completely multiplicative arithmetic
 function `f` equals `(μ : ArithmeticFunction R).pmul f`. -/
 theorem IsCompletelyMultiplicative.val_inv_toUnit {R : Type*} [CommRing R]
@@ -835,6 +923,7 @@ theorem IsCompletelyMultiplicative.val_inv_toUnit {R : Type*} [CommRing R]
     ((hf.isMultiplicative.toUnit⁻¹ : (ArithmeticFunction R)ˣ) : ArithmeticFunction R) =
       (μ : ArithmeticFunction R).pmul f :=
   (hf.isMultiplicative.isCompletelyMultiplicative_iff_inv_toUnit_eq_moebius_pmul).mp hf
+
 /-- Over a commutative semiring, a multiplicative arithmetic function `f` is completely
 multiplicative if and only if pointwise multiplication by `f` distributes over Dirichlet
 convolution. -/
@@ -844,6 +933,7 @@ theorem IsMultiplicative.isCompletelyMultiplicative_iff_pmul_mul {R : Type*} [Co
       ∀ g u : ArithmeticFunction R, f.pmul (g * u) = f.pmul g * f.pmul u := by
   rw [ArithmeticFunction.isCompletelyMultiplicative_iff_pmul_mul]
   exact and_iff_right hf.map_one
+
 /-- Apostol's five-way equivalence characterizing completely multiplicative functions inside the
 multiplicative arithmetic functions over a commutative ring `R`. -/
 theorem IsMultiplicative.isCompletelyMultiplicative_tfae {R : Type*} [CommRing R]
@@ -863,18 +953,21 @@ theorem IsMultiplicative.isCompletelyMultiplicative_tfae {R : Type*} [CommRing R
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hP hQ
   rcases hP with rfl | rfl | rfl | rfl | rfl <;>
     rcases hQ with rfl | rfl | rfl | rfl | rfl <;> tauto
+
 /-- Over a commutative ring, convolving `f * g` on the right with
 `(μ : ArithmeticFunction R).pmul f` recovers `g` whenever `f` is completely multiplicative. -/
 theorem IsCompletelyMultiplicative.mul_right_moebius_pmul_cancel {R : Type*} [CommRing R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) (g : ArithmeticFunction R) :
     (f * g) * (μ : ArithmeticFunction R).pmul f = g := by
   rw [mul_right_comm, hf.mul_moebius_pmul, one_mul]
+
 /-- Every completely multiplicative arithmetic function valued in a ring `R` satisfies the
 homogeneous two-step prime-power recurrence `HasPrimePowerRec f 0`. -/
 theorem IsCompletelyMultiplicative.hasPrimePowerRec_zero {R : Type*} [Ring R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyMultiplicative) :
     HasPrimePowerRec f 0 := fun p _ r ↦ by
   rw [_root_.pow_succ', hf.map_mul, Pi.zero_apply, zero_mul, sub_zero]
+
 /-- Over a commutative ring without zero divisors, any injective family of completely
 multiplicative arithmetic functions is `R`-linearly independent. -/
 theorem IsCompletelyMultiplicative.linearIndependent {ι R : Type*} [CommRing R]
@@ -894,17 +987,21 @@ def additiveVonMangoldt {M : Type*} [Zero M] (f : ArithmeticFunction M) :
     ArithmeticFunction M where
   toFun n := if IsPrimePow n then f n.minFac else 0
   map_zero' := ite_eq_right not_isPrimePow_zero
+
 /-- Definitional unfolding of `ArithmeticFunction.additiveVonMangoldt`. -/
 theorem additiveVonMangoldt_def {M : Type*} [Zero M] (f : ArithmeticFunction M) :
     additiveVonMangoldt f =
       ⟨fun n ↦ if IsPrimePow n then f n.minFac else 0, ite_eq_right not_isPrimePow_zero⟩ := by rfl
+
 /-- Pointwise evaluation of `ArithmeticFunction.additiveVonMangoldt f` at `n : ℕ`. -/
 @[simp, grind =]
 theorem additiveVonMangoldt_apply {M : Type*} [Zero M] (f : ArithmeticFunction M) (n : ℕ) :
     additiveVonMangoldt f n = if IsPrimePow n then f n.minFac else 0 := by rfl
+
 /-- At `1`, `additiveVonMangoldt f 1 = 0`. -/
 theorem additiveVonMangoldt_apply_one {M : Type*} [Zero M] (f : ArithmeticFunction M) :
     additiveVonMangoldt f 1 = 0 := by simp [not_isPrimePow_one]
+
 /-- At any positive power `p ^ k` (`k ≠ 0`) of a prime `p`,
 `additiveVonMangoldt f (p ^ k) = f p`. -/
 theorem additiveVonMangoldt_apply_prime_pow {M : Type*} [Zero M] (f : ArithmeticFunction M)
@@ -912,11 +1009,13 @@ theorem additiveVonMangoldt_apply_prime_pow {M : Type*} [Zero M] (f : Arithmetic
     additiveVonMangoldt f (p ^ k) = f p := by
   rw [additiveVonMangoldt_apply, ite_eq_left (hp.isPrimePow.pow hk), Nat.pow_minFac hk,
     hp.minFac_eq]
+
 /-- At any prime `p`, `additiveVonMangoldt f p = f p`. -/
 theorem additiveVonMangoldt_apply_prime {M : Type*} [Zero M] (f : ArithmeticFunction M)
     {p : ℕ} (hp : p.Prime) :
     additiveVonMangoldt f p = f p := by
   simpa only [_root_.pow_one] using additiveVonMangoldt_apply_prime_pow f hp one_ne_zero
+
 /-- For any completely additive arithmetic function `f` valued in an additive commutative monoid,
 summing `additiveVonMangoldt f` over the divisors of `n` recovers `f n`. -/
 theorem IsCompletelyAdditive.sum_divisors_additiveVonMangoldt {M : Type*} [AddCommMonoid M]
@@ -933,12 +1032,14 @@ theorem IsCompletelyAdditive.sum_divisors_additiveVonMangoldt {M : Type*} [AddCo
     rw [Nat.mul_divisors_filter_prime_pow hab, Finset.filter_union,
       Finset.sum_union (Nat.disjoint_divisors_filter_isPrimePow hab), iha, ihb,
       hf.map_mul (by omega) (by omega)]
+
 /-- Over a semiring `R`, every completely additive arithmetic function `f` satisfies
 `additiveVonMangoldt f * ζ = f`. -/
 theorem IsCompletelyAdditive.additiveVonMangoldt_mul_zeta {R : Type*} [Semiring R]
     {f : ArithmeticFunction R} (hf : f.IsCompletelyAdditive) :
     additiveVonMangoldt f * ζ = f := by
   ext n; rw [coe_mul_zeta_apply, hf.sum_divisors_additiveVonMangoldt]
+
 /-- Over a ring `R`, every completely additive arithmetic function `f` satisfies
 `f * μ = additiveVonMangoldt f`. -/
 theorem IsCompletelyAdditive.mul_moebius_eq_additiveVonMangoldt {R : Type*} [Ring R]
@@ -948,11 +1049,13 @@ theorem IsCompletelyAdditive.mul_moebius_eq_additiveVonMangoldt {R : Type*} [Rin
     f * μ = additiveVonMangoldt f * ζ * μ := by rw [hf.additiveVonMangoldt_mul_zeta]
     _ = additiveVonMangoldt f * (ζ * μ) := mul_assoc _ _ _
     _ = additiveVonMangoldt f := by rw [coe_zeta_mul_coe_moebius, mul_one]
+
 /-- Applied to `ArithmeticFunction.log`, `additiveVonMangoldt` recovers the classical von Mangoldt
 function `ArithmeticFunction.vonMangoldt`. -/
 theorem additiveVonMangoldt_log_eq_vonMangoldt :
     additiveVonMangoldt ArithmeticFunction.log = ArithmeticFunction.vonMangoldt := by
   ext n; rw [additiveVonMangoldt_apply, vonMangoldt_apply]; rfl
+
 /-- Convolving the prime-factor multiplicity function `(Ω : ArithmeticFunction ℤ)` with `μ` yields
 the prime-power indicator function. -/
 theorem cardFactors_mul_moebius_apply (n : ℕ) :

@@ -126,12 +126,16 @@ def SL2Triple.map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (t : S
 
 @[simp] theorem SL2Triple.map_X {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (t : SL2Triple R) : (t.map f).X = Matrix.SpecialLinearGroup.map f t.X := rfl
+
 @[simp] theorem SL2Triple.map_Y {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (t : SL2Triple R) : (t.map f).Y = Matrix.SpecialLinearGroup.map f t.Y := rfl
+
 @[simp] theorem SL2Triple.map_Z {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (t : SL2Triple R) : (t.map f).Z = Matrix.SpecialLinearGroup.map f t.Z := rfl
+
 @[simp] theorem SL2Triple.map_id {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.map (RingHom.id R) = t := by ext1 <;> simp
+
 @[simp] theorem SL2Triple.map_comp {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (f : R →+* S) (g : S →+* T) (t : SL2Triple R) :
     (t.map f).map g = t.map (g.comp f) := by ext1 <;> simp [← MonoidHom.comp_apply]
@@ -142,10 +146,13 @@ def SL2Triple.invTriple {R : Type*} [CommRing R] (t : SL2Triple R) : SL2Triple R
 
 @[simp] theorem SL2Triple.invTriple_X {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.invTriple.X = t.X⁻¹ := rfl
+
 @[simp] theorem SL2Triple.invTriple_Y {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.invTriple.Y = t.Y⁻¹ := rfl
+
 @[simp] theorem SL2Triple.invTriple_Z {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.invTriple.Z = t.Y * t.X := rfl
+
 @[simp] theorem SL2Triple.invTriple_invTriple {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.invTriple.invTriple = t := by ext1 <;> simp [t.z_eq_inv_mul]
 
@@ -165,8 +172,10 @@ instance instMulActionGLSL2Triple {R : Type*} [CommRing R] :
 
 @[simp] theorem SL2Triple.smul_X {R : Type*} [CommRing R] (P : GL (Fin 2) R) (t : SL2Triple R) :
     (P • t).X = conjGL P t.X := rfl
+
 @[simp] theorem SL2Triple.smul_Y {R : Type*} [CommRing R] (P : GL (Fin 2) R) (t : SL2Triple R) :
     (P • t).Y = conjGL P t.Y := rfl
+
 @[simp] theorem SL2Triple.smul_Z {R : Type*} [CommRing R] (P : GL (Fin 2) R) (t : SL2Triple R) :
     (P • t).Z = conjGL P t.Z := rfl
 
@@ -180,8 +189,10 @@ theorem SL2Triple.toGL_smul {R : Type*} [CommRing R] (g : SL(2, R)) (t : SL2Trip
 
 @[simp] theorem SL2Triple.sl_smul_X {R : Type*} [CommRing R] (g : SL(2, R)) (t : SL2Triple R) :
     (g • t).X = g * t.X * g⁻¹ := conjGL_toGL g t.X
+
 @[simp] theorem SL2Triple.sl_smul_Y {R : Type*} [CommRing R] (g : SL(2, R)) (t : SL2Triple R) :
     (g • t).Y = g * t.Y * g⁻¹ := conjGL_toGL g t.Y
+
 @[simp] theorem SL2Triple.sl_smul_Z {R : Type*} [CommRing R] (g : SL(2, R)) (t : SL2Triple R) :
     (g • t).Z = g * t.Z * g⁻¹ := conjGL_toGL g t.Z
 
@@ -574,10 +585,13 @@ def SL2Triple.basisFamily {R : Type*} [CommRing R] (t : SL2Triple R) :
 
 @[simp] theorem SL2Triple.basisFamily_zero {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.basisFamily 0 = 1 := rfl
+
 @[simp] theorem SL2Triple.basisFamily_one {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.basisFamily 1 = (t.X : Matrix (Fin 2) (Fin 2) R) := rfl
+
 @[simp] theorem SL2Triple.basisFamily_two {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.basisFamily 2 = (t.Y : Matrix (Fin 2) (Fin 2) R) := rfl
+
 @[simp] theorem SL2Triple.basisFamily_three {R : Type*} [CommRing R] (t : SL2Triple R) :
     t.basisFamily 3 = ((t.X * t.Y : SL(2, R)) : Matrix (Fin 2) (Fin 2) R) := rfl
 

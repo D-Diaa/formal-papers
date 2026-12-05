@@ -218,12 +218,15 @@ theorem ext {u v : AlgebraicCircle} (h : (u : ℂ) = (v : ℂ)) : u = v :=
 
 @[simp, grind =] theorem toSubfield_one : (1 : AlgebraicCircle).toSubfield = 1 := by
   apply Subtype.ext; simp [toSubfield]
+
 @[simp, grind =] theorem toSubfield_mul (u v : AlgebraicCircle) :
     (u * v).toSubfield = u.toSubfield * v.toSubfield := by
   apply Subtype.ext; simp [toSubfield]
+
 @[simp, grind =] theorem toSubfield_inv (u : AlgebraicCircle) :
     (u⁻¹).toSubfield = u.toSubfield⁻¹ := by
   apply Subtype.ext; simp [toSubfield]
+
 @[simp, grind =] theorem coe_complex_one : ((1 : AlgebraicCircle) : ℂ) = 1 := by
   rw [← coe_toSubfield, toSubfield_one]; rfl
 

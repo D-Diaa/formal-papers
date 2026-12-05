@@ -60,6 +60,7 @@ def leftPower : ℕ → Submodule R A
   | k + 2 => mulSubmodule R ⊤ (leftPower (k + 1))
 
 @[simp, grind =] theorem leftPower_one : leftPower R A 1 = ⊤ := rfl
+
 @[simp, grind =] theorem leftPower_succ {k : ℕ} (hk : 1 ≤ k) :
     leftPower R A (k + 1) = mulSubmodule R ⊤ (leftPower R A k) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rfl
@@ -79,7 +80,9 @@ theorem leftPower_le_lowerPower {k : ℕ} (hk : 1 ≤ k) :
 /-- A non-associative `R`-algebra `A` is left-nilpotent if `leftPower R A k = ⊥` for some
 `k ≥ 1`. -/
 def IsLeftNilpotent : Prop := ∃ k ≥ 1, leftPower R A k = ⊥
+
 theorem isLeftNilpotent_def : IsLeftNilpotent R A = (∃ k ≥ 1, leftPower R A k = ⊥) := rfl
+
 @[simp, grind =] theorem isLeftNilpotent_iff :
     IsLeftNilpotent R A ↔ ∃ k ≥ 1, leftPower R A k = ⊥ := Iff.rfl
 
@@ -117,6 +120,7 @@ def subDerivedSeries (S : Submodule R A) : ℕ → Submodule R A
 
 @[simp, grind =] theorem subDerivedSeries_zero (S : Submodule R A) :
     subDerivedSeries R S 0 = S := rfl
+
 @[simp, grind =] theorem subDerivedSeries_succ (S : Submodule R A) (m : ℕ) :
     subDerivedSeries R S (m + 1) =
       mulSubmodule R (subDerivedSeries R S m) (subDerivedSeries R S m) := rfl
@@ -152,8 +156,10 @@ def subRightPower (S : Submodule R A) : ℕ → Submodule R A
 
 @[simp, grind =] theorem subRightPower_zero (S : Submodule R A) :
     subRightPower R S 0 = S := rfl
+
 @[simp, grind =] theorem subRightPower_one (S : Submodule R A) :
     subRightPower R S 1 = S := rfl
+
 @[simp, grind =] theorem subRightPower_succ (S : Submodule R A) {k : ℕ} (hk : 1 ≤ k) :
     subRightPower R S (k + 1) = mulSubmodule R (subRightPower R S k) S := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rfl
@@ -201,8 +207,10 @@ def subLeftPower (S : Submodule R A) : ℕ → Submodule R A
 
 @[simp, grind =] theorem subLeftPower_zero (S : Submodule R A) :
     subLeftPower R S 0 = S := rfl
+
 @[simp, grind =] theorem subLeftPower_one (S : Submodule R A) :
     subLeftPower R S 1 = S := rfl
+
 @[simp, grind =] theorem subLeftPower_succ (S : Submodule R A) {k : ℕ} (hk : 1 ≤ k) :
     subLeftPower R S (k + 1) = mulSubmodule R S (subLeftPower R S k) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rfl
@@ -255,8 +263,10 @@ decreasing_by all_goals omega
 
 @[simp, grind =] theorem subLowerPower_zero (S : Submodule R A) :
     subLowerPower R S 0 = S := by rw [subLowerPower]
+
 @[simp, grind =] theorem subLowerPower_one (S : Submodule R A) :
     subLowerPower R S 1 = S := by rw [subLowerPower]
+
 @[simp, grind =] theorem subLowerPower_two (S : Submodule R A) :
     subLowerPower R S 2 = mulSubmodule R S S := by
   rw [subLowerPower]

@@ -67,6 +67,7 @@ theorem colL1Norm_eq_rowL1Norm_transpose [Fintype ι] [Norm α] (A : Matrix ι �
 
 @[simp, grind =] theorem rowL1Norm_transpose [Fintype ι] [Norm α] (A : Matrix ι κ α) (j : κ) :
     rowL1Norm Aᵀ j = colL1Norm A j := rfl
+
 @[simp, grind =] theorem colL1Norm_transpose [Fintype κ] [Norm α] (A : Matrix ι κ α) (i : ι) :
     colL1Norm Aᵀ i = rowL1Norm A i := rfl
 
@@ -86,10 +87,13 @@ theorem colL1Norm_nonneg [Fintype ι] (A : Matrix ι κ α) (j : κ) : 0 ≤ col
 
 @[simp, grind =] theorem rowL1Norm_zero [Fintype κ] (i : ι) :
     rowL1Norm (0 : Matrix ι κ α) i = 0 := by simp [rowL1Norm_def]
+
 @[simp, grind =] theorem colL1Norm_zero [Fintype ι] (j : κ) :
     colL1Norm (0 : Matrix ι κ α) j = 0 := by simp [colL1Norm_def]
+
 @[simp, grind =] theorem rowL1Norm_neg [Fintype κ] (A : Matrix ι κ α) (i : ι) :
     rowL1Norm (-A) i = rowL1Norm A i := by simp [rowL1Norm_def]
+
 @[simp, grind =] theorem colL1Norm_neg [Fintype ι] (A : Matrix ι κ α) (j : κ) :
     colL1Norm (-A) j = colL1Norm A j := by simp [colL1Norm_def]
 
@@ -107,13 +111,16 @@ theorem colL1Norm_add_le [Fintype ι] (A B : Matrix ι κ α) (j : κ) :
     [NormSMulClass R α] [Fintype κ] (c : R) (A : Matrix ι κ α) (i : ι) :
     rowL1Norm (c • A) i = ‖c‖ * rowL1Norm A i := by
   simp [rowL1Norm_def, norm_smul, Finset.mul_sum]
+
 @[simp, grind =] theorem colL1Norm_smul {R : Type*} [SeminormedRing R] [Module R α]
     [NormSMulClass R α] [Fintype ι] (c : R) (A : Matrix ι κ α) (j : κ) :
     colL1Norm (c • A) j = ‖c‖ * colL1Norm A j := by
   simp [colL1Norm_def, norm_smul, Finset.mul_sum]
+
 @[simp, grind =] theorem rowL1Norm_conjTranspose [StarAddMonoid α] [NormedStarGroup α] [Fintype ι]
     (A : Matrix ι κ α) (j : κ) : rowL1Norm Aᴴ j = colL1Norm A j := by
   simp [rowL1Norm_def, colL1Norm_def]
+
 @[simp, grind =] theorem colL1Norm_conjTranspose [StarAddMonoid α] [NormedStarGroup α] [Fintype κ]
     (A : Matrix ι κ α) (i : ι) : colL1Norm Aᴴ i = rowL1Norm A i := by
   simp [rowL1Norm_def, colL1Norm_def]
@@ -149,10 +156,13 @@ theorem maxColL1Norm_def (A : Matrix ι κ α) :
 
 @[simp] theorem maxRowL1Norm_of_isEmpty [IsEmpty ι] (A : Matrix ι κ α) : maxRowL1Norm A = 0 := by
   simp [maxRowL1Norm_def]
+
 @[simp] theorem maxColL1Norm_of_isEmpty [IsEmpty κ] (A : Matrix ι κ α) : maxColL1Norm A = 0 := by
   simp [maxColL1Norm_def]
+
 @[simp] theorem maxRowL1Norm_nonneg (A : Matrix ι κ α) : 0 ≤ maxRowL1Norm A :=
   maxRowL1Norm_def A ▸ NNReal.coe_nonneg _
+
 @[simp] theorem maxColL1Norm_nonneg (A : Matrix ι κ α) : 0 ≤ maxColL1Norm A :=
   maxColL1Norm_def A ▸ NNReal.coe_nonneg _
 
@@ -200,11 +210,14 @@ theorem maxColL1Norm_eq_maxRowL1Norm_transpose (A : Matrix ι κ α) :
 
 @[simp, grind =] theorem maxRowL1Norm_transpose (A : Matrix ι κ α) :
     maxRowL1Norm Aᵀ = maxColL1Norm A := rfl
+
 @[simp, grind =] theorem maxColL1Norm_transpose (A : Matrix ι κ α) :
     maxColL1Norm Aᵀ = maxRowL1Norm A := rfl
+
 @[simp, grind =] theorem maxRowL1Norm_conjTranspose [StarAddMonoid α] [NormedStarGroup α]
     (A : Matrix ι κ α) : maxRowL1Norm Aᴴ = maxColL1Norm A := by
   simp only [maxRowL1Norm_def, maxColL1Norm_def, rowL1Norm_conjTranspose]
+
 @[simp, grind =] theorem maxColL1Norm_conjTranspose [StarAddMonoid α] [NormedStarGroup α]
     (A : Matrix ι κ α) : maxColL1Norm Aᴴ = maxRowL1Norm A := by
   simp only [maxRowL1Norm_def, maxColL1Norm_def, colL1Norm_conjTranspose]
@@ -216,10 +229,13 @@ theorem maxColL1Norm_eq_maxRowL1Norm_conjTranspose [StarAddMonoid α] [NormedSta
 
 @[simp, grind =] theorem maxRowL1Norm_zero : maxRowL1Norm (0 : Matrix ι κ α) = 0 :=
   le_antisymm ((maxRowL1Norm_le_iff _).mpr ⟨le_rfl, fun _ ↦ by simp⟩) (maxRowL1Norm_nonneg _)
+
 @[simp, grind =] theorem maxColL1Norm_zero : maxColL1Norm (0 : Matrix ι κ α) = 0 :=
   le_antisymm ((maxColL1Norm_le_iff _).mpr ⟨le_rfl, fun _ ↦ by simp⟩) (maxColL1Norm_nonneg _)
+
 @[simp, grind =] theorem maxRowL1Norm_neg (A : Matrix ι κ α) :
     maxRowL1Norm (-A) = maxRowL1Norm A := by simp only [maxRowL1Norm_def, rowL1Norm_neg]
+
 @[simp, grind =] theorem maxColL1Norm_neg (A : Matrix ι κ α) :
     maxColL1Norm (-A) = maxColL1Norm A := by simp only [maxColL1Norm_def, colL1Norm_neg]
 
@@ -420,14 +436,19 @@ theorem leftJacobiIter_apply (M : Matrix ι ι K) (i j : ι) :
 
 @[simp, grind =] theorem rightJacobiIter_apply_diag {M : Matrix ι ι K} {j : ι} (h : M j j ≠ 0) :
     rightJacobiIter M j j = 0 := by simp [rightJacobiIter_apply, mul_inv_cancel₀ h]
+
 @[simp, grind =] theorem rightJacobiIter_apply_ne (M : Matrix ι ι K) {i j : ι} (h : i ≠ j) :
     rightJacobiIter M i j = -(M i j) * (M j j)⁻¹ := by simp [rightJacobiIter_apply, h]
+
 @[simp, grind =] theorem leftJacobiIter_apply_diag {M : Matrix ι ι K} {i : ι} (h : M i i ≠ 0) :
     leftJacobiIter M i i = 0 := by simp [leftJacobiIter_apply, inv_mul_cancel₀ h]
+
 @[simp, grind =] theorem leftJacobiIter_apply_ne (M : Matrix ι ι K) {i j : ι} (h : i ≠ j) :
     leftJacobiIter M i j = -(M i i)⁻¹ * M i j := by simp [leftJacobiIter_apply, h]
+
 @[simp, grind =] theorem transpose_rightJacobiIter {F : Type*} [Field F] (M : Matrix ι ι F) :
     (rightJacobiIter M)ᵀ = leftJacobiIter Mᵀ := by simp [rightJacobiIter_def, leftJacobiIter_def]
+
 @[simp, grind =] theorem transpose_leftJacobiIter {F : Type*} [Field F] (M : Matrix ι ι F) :
     (leftJacobiIter M)ᵀ = rightJacobiIter Mᵀ := by simp [rightJacobiIter_def, leftJacobiIter_def]
 

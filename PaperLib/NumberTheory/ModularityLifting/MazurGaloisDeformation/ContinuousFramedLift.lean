@@ -94,9 +94,11 @@ variable {O : Type u} [CommRing O] {k : Type v} [Field k] [Algebra O k]
 theorem isNilpotent_maximalIdeal (A : ArtinLocalAlg O k) :
     IsNilpotent (maximalIdeal A.obj.left) :=
   IsLocalRing.ringJacobson_eq_maximalIdeal A.obj.left ▸ IsArtinianRing.isNilpotent_jacobson _
+
 /-- For every `A : ArtinLocalAlg O k`, some power `maximalIdeal A.obj.left ^ N` vanishes. -/
 theorem exists_maximalIdeal_pow_eq_bot (A : ArtinLocalAlg O k) :
     ∃ N : ℕ, maximalIdeal A.obj.left ^ N = ⊥ := isNilpotent_maximalIdeal A
+
 /-- Whenever `I ^ N = ⊥` in a commutative ring `R`, `I.adicTopology` equals `⊥` (discrete). -/
 theorem adicTopology_eq_bot_of_pow_eq_bot {R : Type*} [CommRing R] {I : Ideal R} {N : ℕ}
     (hN : I ^ N = ⊥) : I.adicTopology = ⊥ := by
@@ -105,16 +107,19 @@ theorem adicTopology_eq_bot_of_pow_eq_bot {R : Type*} [CommRing R] {I : Ideal R}
     (I.hasBasis_nhds_adic x).mem_iff.mpr ⟨N, trivial, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   simpa [Ideal.mem_bot.mp (hN ▸ hy)] using hx
+
 /-- On every `A : ArtinLocalAlg O k`, `(maximalIdeal A.obj.left).adicTopology` equals `⊥`. -/
 theorem maximalIdeal_adicTopology_eq_bot (A : ArtinLocalAlg O k) :
     (maximalIdeal A.obj.left).adicTopology = ⊥ :=
   let ⟨_, hN⟩ := exists_maximalIdeal_pow_eq_bot A
   adicTopology_eq_bot_of_pow_eq_bot hN
+
 /-- Equipped with `(maximalIdeal A.obj.left).adicTopology`, `A.obj.left` is discrete. -/
 theorem discreteTopology_maximalIdeal_adicTopology (A : ArtinLocalAlg O k) :
     @DiscreteTopology A.obj.left (maximalIdeal A.obj.left).adicTopology :=
   @DiscreteTopology.mk A.obj.left (maximalIdeal A.obj.left).adicTopology
     (maximalIdeal_adicTopology_eq_bot A)
+
 /-- In a topological group `G`, any subgroup `H` containing an open subgroup `U ≤ H` is open. -/
 theorem isOpen_subgroup_of_le_isOpen {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {U H : Subgroup G} (hU : IsOpen (U : Set G)) (hUH : U ≤ H) :
@@ -126,6 +131,7 @@ theorem isOpen_subgroup_of_le_isOpen {G : Type*} [Group G] [TopologicalSpace G]
       simpa using H.mul_mem hh (hUH hmul)⟩
   rw [hcov]
   exact isOpen_biUnion fun _ _ ↦ hU.preimage (continuous_const.mul continuous_id)
+
 /-- Every open subgroup of a topological group is also closed. -/
 theorem isClosed_of_isOpen_subgroup {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {U : Subgroup G} (hU : IsOpen (U : Set G)) : IsClosed (U : Set G) := by
@@ -137,6 +143,7 @@ theorem isClosed_of_isOpen_subgroup {G : Type*} [Group G] [TopologicalSpace G]
       simpa using U.mul_mem hy (U.inv_mem hxy)⟩
   rw [hcov]
   exact isOpen_biUnion fun _ _ ↦ hU.preimage (continuous_const.mul continuous_id)
+
 /-- A homomorphism from a topological group `G` into discrete `H` is continuous iff `f.ker` is open.
 -/
 theorem continuous_monoidHom_iff_isOpen_ker {G H : Type*} [Group G] [TopologicalSpace G]
@@ -154,14 +161,17 @@ theorem continuous_monoidHom_iff_isOpen_ker {G H : Type*} [Group G] [Topological
     exact hpre ▸ hker.preimage (continuous_const.mul continuous_id)
   · have hpre : f ⁻¹' {y} = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun g hg ↦ hy ⟨g, hg⟩
     exact hpre ▸ isOpen_empty
+
 /-- Open-kernel continuity predicate `IsOpen (ρ.ker : Set G)` on `ρ : G →* GL_n(R)`. -/
 def IsOpenKerRep {G : Type*} [Group G] [TopologicalSpace G] {n : Type*} [Fintype n] [DecidableEq n]
     {R : Type*} [CommRing R] (ρ : G →* Matrix.GeneralLinearGroup n R) : Prop :=
   IsOpen (ρ.ker : Set G)
+
 /-- Equivalence characterization of `IsOpenKerRep`. -/
 @[simp, grind =] theorem isOpenKerRep_iff {G : Type*} [Group G] [TopologicalSpace G] {n : Type*}
     [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
     {ρ : G →* Matrix.GeneralLinearGroup n R} : IsOpenKerRep ρ ↔ IsOpen (ρ.ker : Set G) := Iff.rfl
+
 /-- The trivial representation `1 : G →* GL_n(R)` has open kernel `⊤`. -/
 theorem isOpenKerRep_one {G : Type*} [Group G] [TopologicalSpace G] {n : Type*} [Fintype n]
     [DecidableEq n] {R : Type*} [CommRing R] :
@@ -170,16 +180,19 @@ theorem isOpenKerRep_one {G : Type*} [Group G] [TopologicalSpace G] {n : Type*} 
   convert isOpen_univ (X := G)
   ext
   simp
+
 /-- On a discrete group `G`, every representation `ρ : G →* GL_n(R)` satisfies `IsOpenKerRep ρ`. -/
 theorem isOpenKerRep_of_discrete {G : Type*} [Group G] [TopologicalSpace G] [DiscreteTopology G]
     {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
     (ρ : G →* Matrix.GeneralLinearGroup n R) : IsOpenKerRep ρ := isOpen_discrete _
+
 /-- For discrete `R`, `ρ : G →* Matrix.GeneralLinearGroup n R` is continuous iff `IsOpenKerRep ρ`.
 -/
 theorem continuous_iff_isOpenKerRep {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {n : Type*} [Fintype n] [DecidableEq n] {R : Type*} [CommRing R]
     [TopologicalSpace R] [DiscreteTopology R] (ρ : G →* Matrix.GeneralLinearGroup n R) :
     Continuous ρ ↔ IsOpenKerRep ρ := continuous_monoidHom_iff_isOpen_ker ρ
+
 /-- Under `(maximalIdeal A.obj.left).adicTopology`, `ρ : G →* GL_n(A)` is continuous iff
 `IsOpenKerRep ρ`. -/
 theorem continuous_adicTopology_iff_isOpenKerRep {G : Type*} [Group G] [TopologicalSpace G]
@@ -206,31 +219,38 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] {n : Type un} [Fintype n] 
 /-- Every `ρ₀ : ContinuousResidualRep G n k` satisfies `IsOpenKerRep ρ₀.hom`. -/
 theorem ContinuousResidualRep.isOpenKerRep (ρ₀ : ContinuousResidualRep G n k) :
     IsOpenKerRep ρ₀.hom := ρ₀.isOpen_ker
+
 /-- When `G` is a topological group and `k` is discrete, `ρ₀.hom` is continuous. -/
 theorem ContinuousResidualRep.continuous_hom [IsTopologicalGroup G] [TopologicalSpace k]
     [DiscreteTopology k] (ρ₀ : ContinuousResidualRep G n k) :
     Continuous ρ₀.hom := (continuous_iff_isOpenKerRep ρ₀.hom).mpr ρ₀.isOpen_ker
+
 /-- In a topological group `G`, `ρ₀.hom.ker` is clopen (hence closed). -/
 theorem ContinuousResidualRep.isClosed_ker [IsTopologicalGroup G]
     (ρ₀ : ContinuousResidualRep G n k) : IsClosed (ρ₀.hom.ker : Set G) :=
   isClosed_of_isOpen_subgroup ρ₀.isOpen_ker
+
 /-- Construct a `ContinuousResidualRep` from any group homomorphism on a discrete group `G`. -/
 def ContinuousResidualRep.ofDiscrete [DiscreteTopology G]
     (hom : G →* Matrix.GeneralLinearGroup n k) : ContinuousResidualRep G n k :=
   ⟨hom, isOpen_discrete _⟩
+
 /-- Underlying homomorphism of `ContinuousResidualRep.ofDiscrete`. -/
 @[simp, grind =] theorem ContinuousResidualRep.ofDiscrete_hom [DiscreteTopology G]
     (hom : G →* Matrix.GeneralLinearGroup n k) :
     (ContinuousResidualRep.ofDiscrete hom).hom = hom := rfl
+
 /-- Construct a `ContinuousResidualRep` from a continuous homomorphism into discrete `GL_n(k)`. -/
 def ContinuousResidualRep.ofContinuous [TopologicalSpace k] [DiscreteTopology k]
     (hom : G →* Matrix.GeneralLinearGroup n k) (hcont : Continuous hom) :
     ContinuousResidualRep G n k :=
   ⟨hom, (isOpen_discrete ({1} : Set (Matrix.GeneralLinearGroup n k))).preimage hcont⟩
+
 /-- Underlying homomorphism of `ContinuousResidualRep.ofContinuous`. -/
 @[simp, grind =] theorem ContinuousResidualRep.ofContinuous_hom [TopologicalSpace k]
     [DiscreteTopology k] (hom : G →* Matrix.GeneralLinearGroup n k) (hcont : Continuous hom) :
     (ContinuousResidualRep.ofContinuous hom hcont).hom = hom := rfl
+
 variable (G n k) in
 /-- The trivial continuous residual representation `1 : G →* GL_n(k)`. -/
 def trivialResidualRep : ContinuousResidualRep G n k :=
@@ -238,16 +258,20 @@ def trivialResidualRep : ContinuousResidualRep G n k :=
     convert isOpen_univ (X := G)
     ext
     simp⟩
+
 /-- Underlying homomorphism of `trivialResidualRep` is `1`. -/
 @[simp, grind =] theorem trivialResidualRep_hom : (trivialResidualRep G n k).hom = 1 := rfl
+
 /-- Restriction of a `ContinuousResidualRep` along a continuous group homomorphism `ι : H →* G`. -/
 def ContinuousResidualRep.restrict {H : Type uG} [Group H] [TopologicalSpace H] {ι : H →* G}
     (hι : Continuous ι) (ρ₀ : ContinuousResidualRep G n k) : ContinuousResidualRep H n k :=
   ⟨ρ₀.hom.comp ι, ρ₀.isOpen_ker.preimage hι⟩
+
 /-- Underlying homomorphism of `ContinuousResidualRep.restrict`. -/
 @[simp, grind =] theorem ContinuousResidualRep.restrict_hom {H : Type uG} [Group H]
     [TopologicalSpace H] {ι : H →* G} (hι : Continuous ι) (ρ₀ : ContinuousResidualRep G n k) :
     (ρ₀.restrict hι).hom = ρ₀.hom.comp ι := rfl
+
 /-- Over a finite residue field `k`, `ρ₀.hom.ker` has finite index in `G`. -/
 scoped instance ContinuousResidualRep.instFiniteIndexKer
     [Finite k] (ρ₀ : ContinuousResidualRep G n k) :
@@ -277,20 +301,25 @@ variable {ρ₀ : ContinuousResidualRep G n k} {A B C : ArtinLocalAlg O k}
 theorem ContFramedLift.toFramedLift_injective :
     Function.Injective (ContFramedLift.toFramedLift (O := O) (ρ₀ := ρ₀) (A := A)) :=
   fun _ _ h ↦ ContFramedLift.ext (congrArg GaloisDeformation.FramedLift.hom h)
+
 /-- Equality of continuous framed lifts via `toFramedLift`. -/
 @[simp, grind =] theorem ContFramedLift.toFramedLift_eq_iff {ρ₁ ρ₂ : ContFramedLift ρ₀ A} :
     ρ₁.toFramedLift = ρ₂.toFramedLift ↔ ρ₁ = ρ₂ := ContFramedLift.toFramedLift_injective.eq_iff
+
 /-- Applying `GL_n(A.augmentation)` to `ρ.hom g` recovers `ρ₀.hom g`. -/
 @[grind =] theorem ContFramedLift.map_augmentation_hom (ρ : ContFramedLift ρ₀ A) (g : G) :
     Matrix.GeneralLinearGroup.map (A.augmentation : A.obj.left →+* k) (ρ.hom g) = ρ₀.hom g :=
   ρ.augmentation_map g
+
 /-- Every `ρ : ContFramedLift ρ₀ A` satisfies `IsOpenKerRep ρ.hom`. -/
 theorem ContFramedLift.isOpenKerRep (ρ : ContFramedLift ρ₀ A) :
     IsOpenKerRep ρ.hom := ρ.isOpen_ker
+
 /-- Under `(maximalIdeal A.obj.left).adicTopology`, `ρ.hom` is continuous. -/
 theorem ContFramedLift.continuous_hom [IsTopologicalGroup G] (ρ : ContFramedLift ρ₀ A) :
     let _ : TopologicalSpace A.obj.left := (maximalIdeal A.obj.left).adicTopology
     Continuous ρ.hom := (continuous_adicTopology_iff_isOpenKerRep A ρ.hom).mpr ρ.isOpen_ker
+
 /-- Functorial pushforward of a continuous framed lift along `f : A ⟶ B` in `ArtinLocalAlg O k`. -/
 def ContFramedLift.map [IsTopologicalGroup G] (f : A ⟶ B) (ρ : ContFramedLift ρ₀ A) :
     ContFramedLift ρ₀ B where
@@ -298,19 +327,23 @@ def ContFramedLift.map [IsTopologicalGroup G] (f : A ⟶ B) (ρ : ContFramedLift
   isOpen_ker := isOpen_subgroup_of_le_isOpen ρ.isOpen_ker fun _ hg ↦ by
     simp only [MonoidHom.mem_ker] at hg ⊢
     rw [GaloisDeformation.FramedLift.map_hom_apply, hg, map_one]
+
 /-- Underlying discrete framed lift of `ContFramedLift.map f ρ`. -/
 @[simp, grind =] theorem ContFramedLift.toFramedLift_map [IsTopologicalGroup G] (f : A ⟶ B)
     (ρ : ContFramedLift ρ₀ A) :
     (ContFramedLift.map f ρ).toFramedLift = GaloisDeformation.FramedLift.map f ρ.toFramedLift := rfl
+
 /-- Evaluating `(ContFramedLift.map f ρ).hom` at `g` applies `Matrix.GeneralLinearGroup.map`. -/
 @[grind =] theorem ContFramedLift.map_hom_apply [IsTopologicalGroup G] (f : A ⟶ B)
     (ρ : ContFramedLift ρ₀ A) (g : G) : (ContFramedLift.map f ρ).hom g =
       Matrix.GeneralLinearGroup.map f.hom.left.hom.toRingHom (ρ.hom g) :=
   GaloisDeformation.FramedLift.map_hom_apply f ρ.toFramedLift g
+
 /-- Pushforward of a continuous framed lift along `𝟙 A` is the identity. -/
 @[simp] theorem ContFramedLift.map_id [IsTopologicalGroup G] (ρ : ContFramedLift ρ₀ A) :
     ContFramedLift.map (𝟙 A) ρ = ρ :=
   ContFramedLift.toFramedLift_injective (GaloisDeformation.FramedLift.map_id ρ.toFramedLift)
+
 /-- Pushforward of continuous framed lifts respects composition in `ArtinLocalAlg O k`. -/
 @[simp] theorem ContFramedLift.map_comp [IsTopologicalGroup G] (f : A ⟶ B) (f' : B ⟶ C)
     (ρ : ContFramedLift ρ₀ A) :
@@ -328,6 +361,7 @@ omit [TopologicalSpace G] in
   simp only [MonoidHom.mem_ker, GaloisDeformation.FramedLift.smul_hom_apply]
   refine ⟨fun h ↦ mul_left_cancel (a := u.1) ?_, fun h ↦ by simp [h]⟩
   simpa using mul_inv_eq_iff_eq_mul.mp h
+
 /-- Conjugation action `(u • ρ)(g) = u ρ(g) u⁻¹` of `kerAugmentationGL n A` on `ContFramedLift`. -/
 scoped instance instMulActionKerAugmentationGLContFramedLift (ρ₀ : ContinuousResidualRep G n k)
     (A : ArtinLocalAlg O k) :
@@ -342,55 +376,67 @@ variable {ρ₀ : ContinuousResidualRep G n k} {A B : ArtinLocalAlg O k}
 @[simp, grind =] theorem ContFramedLift.toFramedLift_smul
     (u : GaloisDeformation.kerAugmentationGL n A) (ρ : ContFramedLift ρ₀ A) :
     (u • ρ).toFramedLift = u • ρ.toFramedLift := rfl
+
 /-- Evaluating `(u • ρ).hom` at `g` conjugates `ρ.hom g` by `u.1`. -/
 @[grind =] theorem ContFramedLift.smul_hom_apply
     (u : GaloisDeformation.kerAugmentationGL n A) (ρ : ContFramedLift ρ₀ A) (g : G) :
     (u • ρ).hom g = u.1 * ρ.hom g * u.1⁻¹ :=
   GaloisDeformation.FramedLift.smul_hom_apply u ρ.toFramedLift g
+
 /-- Conjugating a continuous framed lift by `u : kerAugmentationGL n A` preserves its kernel. -/
 theorem ContFramedLift.ker_smul (u : GaloisDeformation.kerAugmentationGL n A)
     (ρ : ContFramedLift ρ₀ A) : (u • ρ).hom.ker = ρ.hom.ker := ker_smul_framedLift u ρ.toFramedLift
+
 /-- Pushforward along `f : A ⟶ B` is equivariant with respect to `mapKerAugmentationGL f`. -/
 @[simp, grind =] theorem ContFramedLift.map_smul [IsTopologicalGroup G] (f : A ⟶ B)
     (u : GaloisDeformation.kerAugmentationGL n A) (ρ : ContFramedLift ρ₀ A) :
     ContFramedLift.map f (u • ρ) =
       GaloisDeformation.mapKerAugmentationGL f u • ContFramedLift.map f ρ :=
   ContFramedLift.toFramedLift_injective (GaloisDeformation.FramedLift.map_smul f u ρ.toFramedLift)
+
 /-- Scalar congruence elements `(1 + m) I_n` act trivially on every continuous framed lift. -/
 @[scoped simp] theorem ContFramedLift.scalarOneAddMaximal_smul (m : A.obj.left)
     (hm : m ∈ maximalIdeal A.obj.left) (ρ : ContFramedLift ρ₀ A) :
     GaloisDeformation.scalarOneAddMaximal (n := n) A m hm • ρ = ρ :=
   ContFramedLift.toFramedLift_injective
     (GaloisDeformation.FramedLift.scalarOneAddMaximal_smul m hm ρ.toFramedLift)
+
 /-- Strict equivalence of continuous framed lifts under `kerAugmentationGL n A` conjugation. -/
 def AreContStrictlyEquivalent (ρ₁ ρ₂ : ContFramedLift ρ₀ A) : Prop :=
   GaloisDeformation.AreStrictlyEquivalent ρ₁.toFramedLift ρ₂.toFramedLift
+
 /-- `AreContStrictlyEquivalent` agrees definitionally with discrete `AreStrictlyEquivalent`. -/
 @[simp, grind =] theorem areContStrictlyEquivalent_iff_toFramedLift
     {ρ₁ ρ₂ : ContFramedLift ρ₀ A} : AreContStrictlyEquivalent ρ₁ ρ₂ ↔
       GaloisDeformation.AreStrictlyEquivalent ρ₁.toFramedLift ρ₂.toFramedLift := Iff.rfl
+
 /-- Intrinsic conjugation characterization of `AreContStrictlyEquivalent` on `ContFramedLift`. -/
 theorem areContStrictlyEquivalent_iff {ρ₁ ρ₂ : ContFramedLift ρ₀ A} :
     AreContStrictlyEquivalent ρ₁ ρ₂ ↔
       ∃ u : GaloisDeformation.kerAugmentationGL n A, u • ρ₁ = ρ₂ := by
   rw [areContStrictlyEquivalent_iff_toFramedLift, GaloisDeformation.areStrictlyEquivalent_iff]
   exact exists_congr fun u ↦ ContFramedLift.toFramedLift_eq_iff (ρ₁ := u • ρ₁) (ρ₂ := ρ₂)
+
 /-- `AreContStrictlyEquivalent` is reflexive. -/
 theorem AreContStrictlyEquivalent.refl (ρ : ContFramedLift ρ₀ A) :
     AreContStrictlyEquivalent ρ ρ := GaloisDeformation.AreStrictlyEquivalent.refl ρ.toFramedLift
+
 /-- Conjugating any `ρ : ContFramedLift ρ₀ A` by `u : kerAugmentationGL n A` yields a strictly
 equivalent lift `u • ρ`. -/
 theorem AreContStrictlyEquivalent.smul_right (u : GaloisDeformation.kerAugmentationGL n A)
     (ρ : ContFramedLift ρ₀ A) : AreContStrictlyEquivalent ρ (u • ρ) :=
   areContStrictlyEquivalent_iff.mpr ⟨u, rfl⟩
+
 /-- `AreContStrictlyEquivalent` is symmetric. -/
 theorem AreContStrictlyEquivalent.symm {ρ₁ ρ₂ : ContFramedLift ρ₀ A}
     (h : AreContStrictlyEquivalent ρ₁ ρ₂) : AreContStrictlyEquivalent ρ₂ ρ₁ :=
   GaloisDeformation.AreStrictlyEquivalent.symm h
+
 /-- `AreContStrictlyEquivalent` is transitive. -/
 theorem AreContStrictlyEquivalent.trans {ρ₁ ρ₂ ρ₃ : ContFramedLift ρ₀ A}
     (h₁₂ : AreContStrictlyEquivalent ρ₁ ρ₂) (h₂₃ : AreContStrictlyEquivalent ρ₂ ρ₃) :
     AreContStrictlyEquivalent ρ₁ ρ₃ := GaloisDeformation.AreStrictlyEquivalent.trans h₁₂ h₂₃
+
 /-- Morphisms in `ArtinLocalAlg O k` preserve `AreContStrictlyEquivalent`. -/
 theorem AreContStrictlyEquivalent.map [IsTopologicalGroup G] (f : A ⟶ B)
     {ρ₁ ρ₂ : ContFramedLift ρ₀ A} (h : AreContStrictlyEquivalent ρ₁ ρ₂) :
@@ -405,10 +451,12 @@ def contStrictEquivSetoid (ρ₀ : ContinuousResidualRep G n k) (A : ArtinLocalA
     ⟨AreContStrictlyEquivalent.refl,
      AreContStrictlyEquivalent.symm,
      AreContStrictlyEquivalent.trans⟩⟩
+
 /-- Underlying relation of `contStrictEquivSetoid ρ₀ A` is `AreContStrictlyEquivalent`. -/
 @[simp] theorem contStrictEquivSetoid_rel {ρ₀ : ContinuousResidualRep G n k} {A : ArtinLocalAlg O k}
     {ρ₁ ρ₂ : ContFramedLift ρ₀ A} :
     contStrictEquivSetoid ρ₀ A ρ₁ ρ₂ ↔ AreContStrictlyEquivalent ρ₁ ρ₂ := Iff.rfl
+
 /-- Continuous unframed Galois deformations `D_{ρ₀}(A)`: continuous framed lifts modulo strict
 equivalence. -/
 def ContDeformation (ρ₀ : ContinuousResidualRep G n k) (A : ArtinLocalAlg O k) : Type _ :=
@@ -419,31 +467,38 @@ variable {ρ₀ : ContinuousResidualRep G n k} {A B C : ArtinLocalAlg O k}
 /-- Strict equivalence class of a continuous framed lift in `ContDeformation ρ₀ A`. -/
 def ContDeformation.mk (ρ : ContFramedLift ρ₀ A) : ContDeformation ρ₀ A :=
   Quotient.mk (contStrictEquivSetoid ρ₀ A) ρ
+
 /-- Every element of `ContDeformation ρ₀ A` is represented by a `ContFramedLift`. -/
 theorem ContDeformation.mk_surjective :
     Function.Surjective (ContDeformation.mk (O := O) (ρ₀ := ρ₀) (A := A)) := Quotient.mk_surjective
+
 /-- Quotient induction principle for `ContDeformation ρ₀ A`. -/
 @[elab_as_elim] theorem ContDeformation.ind {motive : ContDeformation ρ₀ A → Prop}
     (mk : ∀ ρ : ContFramedLift ρ₀ A, motive (ContDeformation.mk ρ)) (x : ContDeformation ρ₀ A) :
     motive x := Quotient.ind mk x
+
 /-- Two continuous framed lifts define the same deformation iff they are strictly equivalent. -/
 @[simp, grind =] theorem ContDeformation.mk_eq_mk_iff {ρ₁ ρ₂ : ContFramedLift ρ₀ A} :
     ContDeformation.mk ρ₁ = ContDeformation.mk ρ₂ ↔ AreContStrictlyEquivalent ρ₁ ρ₂ := Quotient.eq
+
 /-- Conjugating a continuous framed lift by `kerAugmentationGL n A` preserves its deformation class.
 -/
 @[simp, grind =] theorem ContDeformation.mk_smul (u : GaloisDeformation.kerAugmentationGL n A)
     (ρ : ContFramedLift ρ₀ A) : ContDeformation.mk (u • ρ) = ContDeformation.mk ρ :=
   ContDeformation.mk_eq_mk_iff.mpr (areContStrictlyEquivalent_iff.mpr ⟨u⁻¹, inv_smul_smul u ρ⟩)
+
 /-- Forgetful map from `ContDeformation ρ₀ A` to discrete `GaloisDeformation.Deformation ρ₀.hom A`.
 -/
 def ContDeformation.toDeformation (x : ContDeformation ρ₀ A) :
     GaloisDeformation.Deformation ρ₀.hom A :=
   Quotient.map ContFramedLift.toFramedLift
     (fun _ _ h ↦ GaloisDeformation.strictEquivSetoid_rel.mpr h) x
+
 /-- Evaluating `ContDeformation.toDeformation` on `ContDeformation.mk ρ`. -/
 @[simp, grind =] theorem ContDeformation.toDeformation_mk (ρ : ContFramedLift ρ₀ A) :
     (ContDeformation.mk ρ).toDeformation = GaloisDeformation.Deformation.mk ρ.toFramedLift :=
   (GaloisDeformation.Deformation.mk_def ρ.toFramedLift).symm
+
 /-- Forgetting continuity from `ContDeformation ρ₀ A` to `GaloisDeformation.Deformation ρ₀.hom A` is
 injective. -/
 theorem ContDeformation.toDeformation_injective :
@@ -453,27 +508,32 @@ theorem ContDeformation.toDeformation_injective :
   obtain ⟨ρ₂, rfl⟩ := ContDeformation.mk_surjective x₂
   rw [ContDeformation.toDeformation_mk, ContDeformation.toDeformation_mk] at h
   exact ContDeformation.mk_eq_mk_iff.mpr (GaloisDeformation.Deformation.mk_eq_mk_iff.mp h)
+
 /-- Functorial pushforward of continuous deformations along `f : A ⟶ B` in `ArtinLocalAlg O k`. -/
 def ContDeformation.map [IsTopologicalGroup G] (f : A ⟶ B) :
     ContDeformation ρ₀ A → ContDeformation ρ₀ B :=
   Quotient.map (ContFramedLift.map f) fun _ _ h ↦ h.map f
+
 /-- Pushing `ContDeformation.mk ρ` along `f` equals `ContDeformation.mk (ContFramedLift.map f ρ)`.
 -/
 @[simp, grind =] theorem ContDeformation.map_mk [IsTopologicalGroup G] (f : A ⟶ B)
     (ρ : ContFramedLift ρ₀ A) :
     ContDeformation.map f (ContDeformation.mk ρ) = ContDeformation.mk (ContFramedLift.map f ρ) :=
   rfl
+
 /-- Pushing a continuous deformation along `𝟙 A` fixes it. -/
 @[simp] theorem ContDeformation.map_id [IsTopologicalGroup G] (x : ContDeformation ρ₀ A) :
     ContDeformation.map (𝟙 A) x = x := by
   obtain ⟨ρ, rfl⟩ := ContDeformation.mk_surjective x
   simp
+
 /-- Pushing continuous deformations forward respects composition in `ArtinLocalAlg O k`. -/
 @[simp] theorem ContDeformation.map_comp [IsTopologicalGroup G] (f : A ⟶ B) (f' : B ⟶ C)
     (x : ContDeformation ρ₀ A) :
     ContDeformation.map (f ≫ f') x = ContDeformation.map f' (ContDeformation.map f x) := by
   obtain ⟨ρ, rfl⟩ := ContDeformation.mk_surjective x
   simp
+
 /-- Forgetting continuity commutes with functorial pushforward of deformations. -/
 @[simp] theorem ContDeformation.toDeformation_map [IsTopologicalGroup G] (f : A ⟶ B)
     (x : ContDeformation ρ₀ A) : (ContDeformation.map f x).toDeformation =
@@ -491,13 +551,16 @@ def contFramedDeformationFunctor : ArtinLocalAlg O k ⥤ Type _ where
   map f := TypeCat.ofHom (ContFramedLift.map f)
   map_id _ := ConcreteCategory.hom_ext _ _ ContFramedLift.map_id
   map_comp f f' := ConcreteCategory.hom_ext _ _ (ContFramedLift.map_comp f f')
+
 /-- Object evaluation of `contFramedDeformationFunctor O ρ₀`. -/
 @[scoped simp, grind =] theorem contFramedDeformationFunctor_obj (A : ArtinLocalAlg O k) :
     (contFramedDeformationFunctor O ρ₀).obj A = ContFramedLift ρ₀ A := (rfl)
+
 /-- Morphism evaluation of `contFramedDeformationFunctor O ρ₀`. -/
 @[scoped simp, grind =] theorem contFramedDeformationFunctor_map_apply {A B : ArtinLocalAlg O k}
     (f : A ⟶ B) (ρ : ContFramedLift ρ₀ A) :
     (contFramedDeformationFunctor O ρ₀).map f ρ = ContFramedLift.map f ρ := (rfl)
+
 /-- Mazur's covariant continuous unframed Galois deformation functor
 `D_{ρ₀} : ArtinLocalAlg O k ⥤ Type _`. -/
 def contDeformationFunctor : ArtinLocalAlg O k ⥤ Type _ where
@@ -505,41 +568,51 @@ def contDeformationFunctor : ArtinLocalAlg O k ⥤ Type _ where
   map f := TypeCat.ofHom (ContDeformation.map f)
   map_id _ := ConcreteCategory.hom_ext _ _ ContDeformation.map_id
   map_comp f f' := ConcreteCategory.hom_ext _ _ (ContDeformation.map_comp f f')
+
 /-- Object evaluation of `contDeformationFunctor O ρ₀`. -/
 @[scoped simp, grind =] theorem contDeformationFunctor_obj (A : ArtinLocalAlg O k) :
     (contDeformationFunctor O ρ₀).obj A = ContDeformation ρ₀ A := (rfl)
+
 /-- Morphism evaluation of `contDeformationFunctor O ρ₀`. -/
 @[scoped simp, grind =] theorem contDeformationFunctor_map_apply {A B : ArtinLocalAlg O k}
     (f : A ⟶ B) (x : ContDeformation ρ₀ A) :
     (contDeformationFunctor O ρ₀).map f x = ContDeformation.map f x :=
   (rfl)
+
 /-- Natural framing quotient transformation `π^□ : D^□_{ρ₀} ⟶ D_{ρ₀}`. -/
 def toContDeformationNatTrans :
     contFramedDeformationFunctor O ρ₀ ⟶ contDeformationFunctor O ρ₀ where
   app _ := TypeCat.ofHom ContDeformation.mk
+
 /-- Componentwise evaluation of `toContDeformationNatTrans O ρ₀`. -/
 @[scoped simp, grind =] theorem toContDeformationNatTrans_app_apply (A : ArtinLocalAlg O k)
     (ρ : ContFramedLift ρ₀ A) : (toContDeformationNatTrans O ρ₀).app A ρ = ContDeformation.mk ρ :=
   (rfl)
+
 /-- Every component of `toContDeformationNatTrans O ρ₀` is surjective. -/
 theorem toContDeformationNatTrans_app_surjective (A : ArtinLocalAlg O k) :
     Function.Surjective ((toContDeformationNatTrans O ρ₀).app A) := ContDeformation.mk_surjective
+
 /-- Forgetful natural transformation into `GaloisDeformation.framedDeformationFunctor ρ₀.hom`. -/
 def forgetContFramedNatTrans : contFramedDeformationFunctor O ρ₀ ⟶
     GaloisDeformation.framedDeformationFunctor (Λ := O) ρ₀.hom where
   app _ := TypeCat.ofHom ContFramedLift.toFramedLift
+
 /-- Componentwise evaluation of `forgetContFramedNatTrans O ρ₀`. -/
 @[scoped simp, grind =] theorem forgetContFramedNatTrans_app_apply (A : ArtinLocalAlg O k)
     (ρ : ContFramedLift ρ₀ A) : (forgetContFramedNatTrans O ρ₀).app A ρ = ρ.toFramedLift := (rfl)
+
 /-- Forgetful natural transformation into `GaloisDeformation.deformationFunctor ρ₀.hom`. -/
 def forgetContDeformationNatTrans : contDeformationFunctor O ρ₀ ⟶
     GaloisDeformation.deformationFunctor (Λ := O) ρ₀.hom where
   app _ := TypeCat.ofHom ContDeformation.toDeformation
   naturality _ _ f := ConcreteCategory.hom_ext _ _ (ContDeformation.toDeformation_map f)
+
 /-- Componentwise evaluation of `forgetContDeformationNatTrans O ρ₀`. -/
 @[scoped simp, grind =] theorem forgetContDeformationNatTrans_app_apply (A : ArtinLocalAlg O k)
     (x : ContDeformation ρ₀ A) : (forgetContDeformationNatTrans O ρ₀).app A x = x.toDeformation :=
   (rfl)
+
 /-- Commutativity of quotienting by strict equivalence with forgetting continuity. -/
 @[scoped simp] theorem toContDeformationNatTrans_comp_forget :
     toContDeformationNatTrans O ρ₀ ≫ forgetContDeformationNatTrans O ρ₀ =
@@ -550,6 +623,7 @@ def forgetContDeformationNatTrans : contDeformationFunctor O ρ₀ ⟶
     rw [NatTrans.comp_app_apply, NatTrans.comp_app_apply]
     exact (ContDeformation.toDeformation_mk ρ').trans
       (GaloisDeformation.toDeformationNatTrans_app_apply (Λ := O) ρ₀.hom A ρ'.toFramedLift).symm
+
 /-- Continuous framed lifts as a `CategoryTheory.Subfunctor` of the discrete framed lift functor. -/
 def contFramedSubfunctor :
     Subfunctor (GaloisDeformation.framedDeformationFunctor (Λ := O) ρ₀.hom) where
@@ -560,10 +634,12 @@ def contFramedSubfunctor :
     change ((GaloisDeformation.framedDeformationFunctor (Λ := O) ρ₀.hom).map f ρ').hom g = 1
     rw [GaloisDeformation.framedDeformationFunctor_map_apply,
       GaloisDeformation.FramedLift.map_hom_apply, hg', map_one]
+
 /-- Membership characterization for `contFramedSubfunctor O ρ₀`. -/
 @[scoped simp] theorem mem_contFramedSubfunctor_iff {A : ArtinLocalAlg O k}
     {ρ : GaloisDeformation.FramedLift ρ₀.hom A} :
     ρ ∈ (contFramedSubfunctor O ρ₀).obj A ↔ IsOpen (ρ.hom.ker : Set G) := Iff.rfl
+
 /-- Natural isomorphism `contFramedDeformationFunctor O ρ₀ ≅ (contFramedSubfunctor O ρ₀).toFunctor`.
 -/
 def contFramedDeformationFunctorIsoSubfunctor :
@@ -589,32 +665,38 @@ def residueContFramedLift (ρ₀ : ContinuousResidualRep G n k) :
   isOpen_ker := by
     rw [MonoidHom.ext (GaloisDeformation.residueFramedLift_hom_apply (Λ := O) ρ₀.hom)]
     exact ρ₀.isOpen_ker
+
 variable (O) in
 /-- Evaluating `(residueContFramedLift O ρ₀).hom` at `g` returns `ρ₀.hom g`. -/
 @[scoped simp, grind =] theorem residueContFramedLift_hom_apply
     (ρ₀ : ContinuousResidualRep G n k) (g : G) :
     (residueContFramedLift O ρ₀).hom g = ρ₀.hom g :=
   GaloisDeformation.residueFramedLift_hom_apply ρ₀.hom g
+
 /-- `residueContFramedLift O ρ₀` is the unique continuous framed lift over `residue O k`. -/
 scoped instance instUniqueResidueContFramedLift (ρ₀ : ContinuousResidualRep G n k) :
     Unique (ContFramedLift ρ₀ (ArtinLocalAlg.residue O k)) :=
   ⟨⟨residueContFramedLift O ρ₀⟩, fun _ ↦
     ContFramedLift.toFramedLift_injective (Subsingleton.elim _ _)⟩
+
 /-- Pushing any continuous framed lift along `toResidue A` yields `residueContFramedLift O ρ₀`. -/
 @[simp] theorem ContFramedLift.map_toResidue [IsTopologicalGroup G]
     {ρ₀ : ContinuousResidualRep G n k} {A : ArtinLocalAlg O k} (ρ : ContFramedLift ρ₀ A) :
     ContFramedLift.map (ArtinLocalAlg.toResidue A) ρ = residueContFramedLift O ρ₀ :=
   Subsingleton.elim _ _
+
 variable (O) in
 /-- The canonical continuous unframed deformation of `ρ₀` over `ArtinLocalAlg.residue O k`. -/
 def residueContDeformation (ρ₀ : ContinuousResidualRep G n k) :
     ContDeformation ρ₀ (ArtinLocalAlg.residue O k) :=
   ContDeformation.mk (residueContFramedLift O ρ₀)
+
 /-- `residueContDeformation O ρ₀` is the unique continuous deformation over `residue O k`. -/
 scoped instance instUniqueResidueContDeformation (ρ₀ : ContinuousResidualRep G n k) :
     Unique (ContDeformation ρ₀ (ArtinLocalAlg.residue O k)) :=
   ⟨⟨residueContDeformation O ρ₀⟩, fun _ ↦
     ContDeformation.toDeformation_injective (Subsingleton.elim _ _)⟩
+
 /-- Pushing any continuous deformation along `toResidue A` yields `residueContDeformation O ρ₀`. -/
 @[simp] theorem ContDeformation.map_toResidue [IsTopologicalGroup G]
     {ρ₀ : ContinuousResidualRep G n k} {A : ArtinLocalAlg O k} (x : ContDeformation ρ₀ A) :
@@ -644,9 +726,11 @@ variable [IsTopologicalGroup G] (ρ₀ : ContinuousResidualRep G n k)
 /-- Unconditional Schlessinger condition $(H_0)$ for `contFramedDeformationFunctor O ρ₀`. -/
 scoped instance instHasSchlessingerH0ContFramedDeformationFunctor :
     HasSchlessingerH0 (contFramedDeformationFunctor O ρ₀) := ⟨⟨instUniqueResidueContFramedLift ρ₀⟩⟩
+
 /-- Unconditional Schlessinger condition $(H_0)$ for `contDeformationFunctor O ρ₀`. -/
 scoped instance instHasSchlessingerH0ContDeformationFunctor :
     HasSchlessingerH0 (contDeformationFunctor O ρ₀) := ⟨⟨instUniqueResidueContDeformation ρ₀⟩⟩
+
 /-- A discrete framed lift over `ArtinLocalAlg.pullback f g hg` has open kernel iff both projections
 do. -/
 theorem isOpen_ker_pullback_iff {ρ₁ : G →* Matrix.GeneralLinearGroup n k}
@@ -661,6 +745,7 @@ theorem isOpen_ker_pullback_iff {ρ₁ : G →* Matrix.GeneralLinearGroup n k}
   rw [ker_framedLift_pullback_eq_inf f g hg z, Subgroup.coe_inf]
   exact ⟨fun hz ↦ ⟨isOpen_subgroup_of_le_isOpen hz inf_le_left,
     isOpen_subgroup_of_le_isOpen hz inf_le_right⟩, fun ⟨h₁, h₂⟩ ↦ h₁.inter h₂⟩
+
 /-- Strong subfunctor descent for `contFramedSubfunctor O ρ₀` along surjective pullbacks. -/
 theorem mem_contFramedSubfunctor_pullback_iff {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A)
     (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom)
@@ -671,6 +756,7 @@ theorem mem_contFramedSubfunctor_pullback_iff {A' A'' A : ArtinLocalAlg O k} (f 
       GaloisDeformation.FramedLift.map (ArtinLocalAlg.pullbackSnd f g hg) z ∈
         (contFramedSubfunctor O ρ₀).obj A'' :=
   isOpen_ker_pullback_iff f g hg z
+
 /-- Bijection between continuous framed lifts over `ArtinLocalAlg.pullback f g hg` and compatible
 pairs `(ρ', ρ'')` over `A'` and `A''`. -/
 def contFramedPullbackEquiv {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A) (g : A'' ⟶ A)
@@ -710,12 +796,14 @@ def contFramedPullbackEquiv {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A) (g : A
       (GaloisDeformation.framedPullbackEquiv_symm_fst ρ₀.hom f g hg _))
     (ContFramedLift.toFramedLift_injective
       (GaloisDeformation.framedPullbackEquiv_symm_snd ρ₀.hom f g hg _))
+
 /-- Applying `contFramedPullbackEquiv` agrees with `schlessingerPullbackMap`. -/
 @[simp] theorem contFramedPullbackEquiv_apply {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A)
     (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom)
     (z : ContFramedLift ρ₀ (ArtinLocalAlg.pullback f g hg)) :
     contFramedPullbackEquiv ρ₀ f g hg z =
       schlessingerPullbackMap (contFramedDeformationFunctor O ρ₀) f g hg z := rfl
+
 /-- Pushing `(contFramedPullbackEquiv ρ₀ f g hg).symm p` along `pullbackFst` recovers `p.1.1`. -/
 @[simp] theorem contFramedPullbackEquiv_symm_fst {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A)
     (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom)
@@ -724,6 +812,7 @@ def contFramedPullbackEquiv {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A) (g : A
     ContFramedLift.map (ArtinLocalAlg.pullbackFst f g hg)
       ((contFramedPullbackEquiv ρ₀ f g hg).symm p) = p.1.1 :=
   congrArg (fun q ↦ q.1.1) ((contFramedPullbackEquiv ρ₀ f g hg).apply_symm_apply p)
+
 /-- Pushing `(contFramedPullbackEquiv ρ₀ f g hg).symm p` along `pullbackSnd` recovers `p.1.2`. -/
 @[simp] theorem contFramedPullbackEquiv_symm_snd {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A)
     (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom)
@@ -732,6 +821,7 @@ def contFramedPullbackEquiv {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A) (g : A
     ContFramedLift.map (ArtinLocalAlg.pullbackSnd f g hg)
       ((contFramedPullbackEquiv ρ₀ f g hg).symm p) = p.1.2 :=
   congrArg (fun q ↦ q.1.2) ((contFramedPullbackEquiv ρ₀ f g hg).apply_symm_apply p)
+
 /-- `schlessingerPullbackMap` for `contFramedDeformationFunctor O ρ₀` is bijective along every
 surjective `g` in `ArtinLocalAlg O k`. -/
 theorem bijective_schlessingerPullbackMap_contFramedDeformationFunctor
@@ -739,21 +829,26 @@ theorem bijective_schlessingerPullbackMap_contFramedDeformationFunctor
     (hg : Function.Surjective g.hom.left.hom) :
     Function.Bijective (schlessingerPullbackMap (contFramedDeformationFunctor O ρ₀) f g hg) :=
   (contFramedPullbackEquiv ρ₀ f g hg).bijective
+
 /-- Unconditional `PreservesSchlessingerPullbacks` instance for `contFramedDeformationFunctor O ρ₀`
 (supplying `HasSchlessingerH1`, `HasSchlessingerH2`, and `HasSchlessingerH4`). -/
 scoped instance instPreservesSchlessingerPullbacksContFramedDeformationFunctor :
     PreservesSchlessingerPullbacks (contFramedDeformationFunctor O ρ₀) :=
   ⟨fun f g hg ↦ bijective_schlessingerPullbackMap_contFramedDeformationFunctor ρ₀ f g hg⟩
+
 /-- Explicit theorem form of `HasSchlessingerH1` for `contFramedDeformationFunctor O ρ₀`. -/
 theorem hasSchlessingerH1_contFramedDeformationFunctor :
     HasSchlessingerH1 (contFramedDeformationFunctor O ρ₀) := inferInstance
+
 /-- Explicit theorem form of `HasSchlessingerH2` for `contFramedDeformationFunctor O ρ₀`. -/
 theorem hasSchlessingerH2_contFramedDeformationFunctor :
     HasSchlessingerH2 (contFramedDeformationFunctor O ρ₀) := inferInstance
+
 /-- Explicit theorem form of unconditional `HasSchlessingerH4` for `contFramedDeformationFunctor`.
 -/
 theorem hasSchlessingerH4_contFramedDeformationFunctor :
     HasSchlessingerH4 (contFramedDeformationFunctor O ρ₀) := inferInstance
+
 /-- `toContDeformationNatTrans O ρ₀` is unconditionally formally smooth. -/
 scoped instance instIsFormallySmoothNatTransToContDeformation :
     IsFormallySmoothNatTrans (toContDeformationNatTrans O ρ₀) where
@@ -767,6 +862,7 @@ scoped instance instIsFormallySmoothNatTransToContDeformation :
     refine ⟨u' • ρ', Subtype.ext <| Prod.ext ?_ (ContDeformation.mk_smul u' ρ')⟩
     change ContFramedLift.map p (u' • ρ') = ρ
     rw [ContFramedLift.map_smul, hu', hu]
+
 /-- Unconditional surjectivity of `schlessingerPullbackMap` for `contDeformationFunctor O ρ₀` along
 every surjective `g` in `ArtinLocalAlg O k`. -/
 theorem surjective_schlessingerPullbackMap_contDeformationFunctor {A' A'' A : ArtinLocalAlg O k}
@@ -788,11 +884,13 @@ theorem surjective_schlessingerPullbackMap_contDeformationFunctor {A' A'' A : Ar
   · change ContDeformation.map (ArtinLocalAlg.pullbackSnd f g hg) (ContDeformation.mk z) =
       ContDeformation.mk ρ''
     rw [ContDeformation.map_mk, contFramedPullbackEquiv_symm_snd, ContDeformation.mk_smul]
+
 /-- Unconditional Schlessinger condition $(H_1)$ for `contDeformationFunctor O ρ₀`. -/
 scoped instance instHasSchlessingerH1ContDeformationFunctor :
     HasSchlessingerH1 (contDeformationFunctor O ρ₀) where
   surjective_pullback_of_isSmallExtension f g hg :=
     surjective_schlessingerPullbackMap_contDeformationFunctor ρ₀ f g hg.surjective
+
 /-- Pullback injectivity on discrete `GaloisDeformation.Deformation` implies pullback bijectivity
 for `contDeformationFunctor O ρ₀`. -/
 theorem bijective_schlessingerPullbackMap_contDeformationFunctor_of_discrete_injective
@@ -811,6 +909,7 @@ theorem bijective_schlessingerPullbackMap_contDeformationFunctor_of_discrete_inj
       ((congrArg ContDeformation.toDeformation h₁).trans (ContDeformation.toDeformation_map _ x₂)))
     ((ContDeformation.toDeformation_map _ x₁).symm.trans
       ((congrArg ContDeformation.toDeformation h₂).trans (ContDeformation.toDeformation_map _ x₂)))
+
 /-- Centralizer-lifting criterion for pullback bijectivity of `contDeformationFunctor O ρ₀`. -/
 theorem bijective_schlessingerPullbackMap_contDeformationFunctor_of_centralizer_surj
     {A' A'' A : ArtinLocalAlg O k} (f : A' ⟶ A) (g : A'' ⟶ A)
@@ -860,6 +959,7 @@ theorem bijective_schlessingerPullbackMap_contDeformationFunctor_of_centralizer_
       ContFramedLift.map (ArtinLocalAlg.pullbackSnd f g hg) z₂
     rw [ContFramedLift.map_smul, GaloisDeformation.mapKerAugmentationGL_pullbackSnd_symm,
       hu''tilde]
+
 /-- Over `residue O k`, `schlessingerPullbackMap` for `contDeformationFunctor O ρ₀` is bijective. -/
 theorem bijective_schlessingerPullbackMap_contDeformationFunctor_residue
     (A' A'' : ArtinLocalAlg O k) :
@@ -871,12 +971,14 @@ theorem bijective_schlessingerPullbackMap_contDeformationFunctor_residue
     (ArtinLocalAlg.toResidue A') (ArtinLocalAlg.toResidue A'')
     (ArtinLocalAlg.toResidue_surjective A'')
     (GaloisDeformation.deformationResiduePullbackBijective ρ₀.hom A' A'').1
+
 /-- Unconditional Schlessinger condition $(H_2)$ for `contDeformationFunctor O ρ₀`. -/
 scoped instance instHasSchlessingerH2ContDeformationFunctor :
     HasSchlessingerH2 (contDeformationFunctor O ρ₀) where
   bijective_pullback_dualNumbers A' :=
     bijective_schlessingerPullbackMap_contDeformationFunctor_residue ρ₀ A'
       (ArtinLocalAlg.dualNumbers O k)
+
 /-- Bridge: `contFramedDeformationFunctor O ρ₀` satisfies `IsPredeformationFunctor` and
 `PreservesSurjectivePullbacks` (hence `SatisfiesH1`, `SatisfiesH2`, and `SatisfiesH4`). -/
 theorem isPredeformationFunctor_and_preservesSurjectivePullbacks_contFramed :
@@ -885,6 +987,7 @@ theorem isPredeformationFunctor_and_preservesSurjectivePullbacks_contFramed :
   ⟨⟨⟨residueContFramedLift O ρ₀⟩,
     ⟨fun _ _ ↦ Subsingleton.elim (α := ContFramedLift ρ₀ (ArtinLocalAlg.residue O k)) _ _⟩⟩,
    ⟨fun f g hg ↦ bijective_schlessingerPullbackMap_contFramedDeformationFunctor ρ₀ f g hg⟩⟩
+
 /-- Bridge: `contDeformationFunctor O ρ₀` satisfies `IsPredeformationFunctor`,
 `HasSurjectivePullbackLifting` (hence `SatisfiesH1`), and `SatisfiesH2`. -/
 theorem isPredeformationFunctor_and_satisfiesH1_H2_contDeformation :
@@ -902,6 +1005,7 @@ end TopologicalPullbacks
 def contFramedLiftDiscreteEquiv [DiscreteTopology G] (ρ₀ : ContinuousResidualRep G n k)
     (A : ArtinLocalAlg O k) : ContFramedLift ρ₀ A ≃ GaloisDeformation.FramedLift ρ₀.hom A :=
   ⟨ContFramedLift.toFramedLift, fun ρ ↦ ⟨ρ, isOpen_discrete _⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 variable (O) in
 /-- Natural isomorphism `contFramedDeformationFunctor O ρ₀ ≅ framedDeformationFunctor ρ₀.hom` for
 discrete `G`. -/
@@ -910,12 +1014,14 @@ def contFramedDeformationFunctorIsoOfDiscrete
     contFramedDeformationFunctor O ρ₀ ≅
       GaloisDeformation.framedDeformationFunctor (Λ := O) ρ₀.hom :=
   NatIso.ofComponents (fun A ↦ Equiv.toIso (contFramedLiftDiscreteEquiv ρ₀ A)) (fun _ ↦ rfl)
+
 variable (O) in
 /-- Forward morphism of `contFramedDeformationFunctorIsoOfDiscrete` is `forgetContFramedNatTrans`.
 -/
 @[scoped simp] theorem contFramedDeformationFunctorIsoOfDiscrete_hom
     [IsTopologicalGroup G] [DiscreteTopology G] (ρ₀ : ContinuousResidualRep G n k) :
     (contFramedDeformationFunctorIsoOfDiscrete O ρ₀).hom = forgetContFramedNatTrans O ρ₀ := rfl
+
 /-- When `G` carries the discrete topology, `ContDeformation ρ₀ A ≃ Deformation ρ₀.hom A`. -/
 def contDeformationDiscreteEquiv [DiscreteTopology G] (ρ₀ : ContinuousResidualRep G n k)
     (A : ArtinLocalAlg O k) : ContDeformation ρ₀ A ≃ GaloisDeformation.Deformation ρ₀.hom A where
@@ -931,6 +1037,7 @@ def contDeformationDiscreteEquiv [DiscreteTopology G] (ρ₀ : ContinuousResidua
     rw [GaloisDeformation.Deformation.mk_def]
     exact (ContDeformation.toDeformation_mk ⟨ρ, isOpen_discrete _⟩).trans
       (GaloisDeformation.Deformation.mk_def ρ)
+
 variable (O) in
 /-- Natural isomorphism `contDeformationFunctor O ρ₀ ≅ deformationFunctor ρ₀.hom` for discrete `G`.
 -/
@@ -939,6 +1046,7 @@ def contDeformationFunctorIsoOfDiscrete
     contDeformationFunctor O ρ₀ ≅ GaloisDeformation.deformationFunctor (Λ := O) ρ₀.hom :=
   NatIso.ofComponents (fun A ↦ Equiv.toIso (contDeformationDiscreteEquiv ρ₀ A)) fun f ↦
     ConcreteCategory.hom_ext _ _ (ContDeformation.toDeformation_map f)
+
 variable (O) in
 /-- Forward morphism of `contDeformationFunctorIsoOfDiscrete` is `forgetContDeformationNatTrans`. -/
 @[scoped simp] theorem contDeformationFunctorIsoOfDiscrete_hom
@@ -972,6 +1080,7 @@ def unipotentUpperGL2 {R : Type*} [CommRing R] (a : R) :
             by simp [Matrix.mul_apply, Fin.sum_univ_two]⟩,
            ⟨by simp [Matrix.mul_apply, Fin.sum_univ_two],
             by simp [Matrix.mul_apply, Fin.sum_univ_two]⟩⟩
+
 /-- Multiplicativity `unipotentUpperGL2 (a + b) = unipotentUpperGL2 a * unipotentUpperGL2 b`. -/
 theorem unipotentUpperGL2_add {R : Type*} [CommRing R] (a b : R) :
     unipotentUpperGL2 (a + b) = unipotentUpperGL2 a * unipotentUpperGL2 b := by
@@ -983,6 +1092,7 @@ theorem unipotentUpperGL2_add {R : Type*} [CommRing R] (a b : R) :
           by simp [unipotentUpperGL2, Matrix.mul_apply, Fin.sum_univ_two, add_comm]⟩,
          ⟨by simp [unipotentUpperGL2, Matrix.mul_apply, Fin.sum_univ_two],
           by simp [unipotentUpperGL2, Matrix.mul_apply, Fin.sum_univ_two]⟩⟩
+
 /-- Identity evaluation `unipotentUpperGL2 0 = 1`. -/
 @[simp] theorem unipotentUpperGL2_zero {R : Type*} [CommRing R] :
     unipotentUpperGL2 (0 : R) = 1 := by
@@ -1059,6 +1169,7 @@ noncomputable def padicToZModMulHom (p : ℕ) [Fact p.Prime] :
     rw [toAdd_one, map_zero, ofAdd_zero]
   map_mul' g h := by
     rw [toAdd_mul, map_add, ofAdd_add]
+
 /-- The kernel of `padicToZModMulHom p` is open in `Multiplicative ℤ_[p]`. -/
 theorem isOpen_ker_padicToZModMulHom (p : ℕ) [Fact p.Prime] :
     IsOpen ((padicToZModMulHom p).ker : Set (Multiplicative ℤ_[p])) := by
@@ -1086,6 +1197,7 @@ theorem isOpen_ker_padicToZModMulHom (p : ℕ) [Fact p.Prime] :
   rw [toAdd_mul, toAdd_inv, map_add, map_neg, hg0, neg_zero, zero_add] at hdiff
   change Multiplicative.ofAdd (PadicInt.toZMod (Multiplicative.toAdd h)) = 1
   rw [hdiff, ofAdd_zero]
+
 /-- The profinite group `Multiplicative ℤ_[p]` does not carry the discrete topology. -/
 theorem not_discreteTopology_multiplicative_padicInt (p : ℕ) [hp : Fact p.Prime] :
     ¬ DiscreteTopology (Multiplicative ℤ_[p]) := by
@@ -1110,6 +1222,7 @@ theorem not_discreteTopology_multiplicative_padicInt (p : ℕ) [hp : Fact p.Prim
   have hp0 : ((p : ℤ_[p]) ^ (m + 1)) = 0 :=
     Multiplicative.ofAdd.injective ((hball hpm_mem).trans ofAdd_zero.symm)
   exact pow_ne_zero (m + 1) (Nat.cast_ne_zero.mpr hp.out.ne_zero) hp0
+
 /-- Non-trivial rank-two unipotent continuous residual representation
 `x ↦ [[1, toZMod x], [0, 1]]` of `Multiplicative ℤ_[p]` over `ZMod p`. -/
 noncomputable def padicUnipotentResidualRep (p : ℕ) [Fact p.Prime] :
@@ -1125,17 +1238,20 @@ noncomputable def padicUnipotentResidualRep (p : ℕ) [Fact p.Prime] :
       simpa [padicToZModMulHom] using congrArg Multiplicative.toAdd hg
     change unipotentUpperGL2 (PadicInt.toZMod (Multiplicative.toAdd g)) = 1
     rw [hg0, unipotentUpperGL2_zero]
+
 /-- Concrete non-discrete profinite ground witness: `padicUnipotentResidualRep p` satisfies
 `IsOpenKerRep` on `Multiplicative ℤ_[p]`. -/
 theorem isOpenKerRep_padicUnipotentResidualRep (p : ℕ) [Fact p.Prime] :
     IsOpenKerRep (padicUnipotentResidualRep p).hom :=
   (padicUnipotentResidualRep p).isOpen_ker
+
 /-- Concrete profinite ground witness on `G = ℕ → Multiplicative (ZMod 2)`: the trivial rank-one
 representation over `ZMod 2` satisfies `IsOpenKerRep`. -/
 theorem isOpenKerRep_trivial_pi_zmod_two :
     IsOpenKerRep
       (1 : (ℕ → Multiplicative (ZMod 2)) →* Matrix.GeneralLinearGroup (Fin 1) (ZMod 2)) :=
   isOpenKerRep_one
+
 /-- On `Multiplicative ℤ_[p]`, `padicUnipotentResidualRep p` is nontrivial and admits two distinct
 strictly equivalent continuous framed lifts over `ArtinLocalAlg.dualNumbers ℤ (ZMod p)`. -/
 theorem exists_padicInt_areContStrictlyEquivalent_and_ne (p : ℕ) [Fact p.Prime] :
@@ -1212,6 +1328,7 @@ theorem exists_padicInt_areContStrictlyEquivalent_and_ne (p : ℕ) [Fact p.Prime
     rw [show U₁ 0 0 = 1 from rfl, show U₁ 0 1 = 1 from rfl, h01', h11, mul_zero, mul_one, zero_add]
   have heq : (1 : (ZMod p)[ε]) + DualNumber.eps = 1 := hL.symm.trans (h01.trans hR)
   exact DualNumber.eps_ne_zero (add_eq_left.mp heq)
+
 /-- On `Multiplicative ℤ_[p]`, `trivialResidualRep` in rank two over `ZMod p` admits two
 non-strictly-equivalent continuous framed lifts over `ArtinLocalAlg.dualNumbers ℤ (ZMod p)`. -/
 theorem exists_padicInt_not_areContStrictlyEquivalent (p : ℕ) [Fact p.Prime] :
@@ -1255,10 +1372,12 @@ theorem exists_padicInt_not_areContStrictlyEquivalent (p : ℕ) [Fact p.Prime] :
 private noncomputable def hyperZModTwoVal (x : ℕ → Multiplicative (ZMod 2)) : ZMod 2 := by
   classical
   exact if {i : ℕ | Multiplicative.toAdd (x i) = 1} ∈ Filter.hyperfilter ℕ then 1 else 0
+
 private lemma zmod_two_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
   fin_cases z
   · exact Or.inl rfl
   · exact Or.inr rfl
+
 private lemma eventually_eq_hyperZModTwoVal (x : ℕ → Multiplicative (ZMod 2)) :
     {i : ℕ | Multiplicative.toAdd (x i) = hyperZModTwoVal x} ∈ Filter.hyperfilter ℕ := by
   classical
@@ -1270,6 +1389,7 @@ private lemma eventually_eq_hyperZModTwoVal (x : ℕ → Multiplicative (ZMod 2)
     rcases zmod_two_eq_zero_or_one (Multiplicative.toAdd (x i)) with h0 | h1'
     · exact h0
     · exact False.elim (hi h1')
+
 private noncomputable def hyperZModTwoHom :
     (ℕ → Multiplicative (ZMod 2)) →* Multiplicative (ZMod 2) where
   toFun x := Multiplicative.ofAdd (hyperZModTwoVal x)
@@ -1305,6 +1425,7 @@ private noncomputable def hyperZModTwoHom :
     · rw [h1] at hxy ⊢
       dsimp only [hyperZModTwoVal]
       exact ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot hxy)
+
 private lemma not_isOpen_ker_hyperZModTwoHom :
     ¬ IsOpen (hyperZModTwoHom.ker : Set (ℕ → Multiplicative (ZMod 2))) := by
   classical
@@ -1324,6 +1445,7 @@ private lemma not_isOpen_ker_hyperZModTwoHom :
     dsimp only [hyperZModTwoVal]
     exact ite_eq_left_iff.mpr fun hnot ↦ False.elim (hnot h1mem)
   exact one_ne_zero (hval1.symm.trans hker)
+
 /-- Sharpness counterexample on `G = ℕ → Multiplicative (ZMod 2)` (product topology): for every
 nonempty finite index set `n`, there exists a discrete framed lift over
 `ArtinLocalAlg.dualNumbers (ZMod 2) (ZMod 2)` whose kernel is NOT open in `G`. -/
@@ -1335,6 +1457,7 @@ theorem exists_discontinuous_framedLift_pi_zmod_two (n : Type*) [Fintype n] [Dec
       ¬ IsOpen (ρ.hom.ker : Set (ℕ → Multiplicative (ZMod 2))) :=
   ⟨dualScalarFramedLift (ZMod 2) n hyperZModTwoHom,
     ker_dualScalarFramedLift (ZMod 2) n hyperZModTwoHom ▸ not_isOpen_ker_hyperZModTwoHom⟩
+
 /-- Explicit rank-one (`GL_1(𝔽_2[ε])`) discontinuous framed lift witness on
 `G = ℕ → Multiplicative (ZMod 2)`, proving `forgetContFramedNatTrans` is not surjective. -/
 theorem exists_discontinuous_framedLift_pi_zmod_two_gl1 :
@@ -1349,6 +1472,7 @@ theorem exists_discontinuous_framedLift_pi_zmod_two_gl1 :
   obtain ⟨ρ, hρ⟩ := exists_discontinuous_framedLift_pi_zmod_two (Fin 1)
   exact ⟨ρ, hρ, fun hsurj ↦ let ⟨ρc, hρc⟩ := hsurj ρ
     hρ (hρc ▸ ρc.isOpen_ker)⟩
+
 /-- On `G = ℕ → Multiplicative (ZMod 2)` with the product topology, `contFramedSubfunctor` is a
 strictly proper subfunctor (`< ⊤`) of the discrete framed deformation functor. -/
 theorem contFramedSubfunctor_pi_zmod_two_lt_top (n : Type*) [Fintype n] [DecidableEq n]

@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
-# CbD Cyclic Binary Systems, Kujala--Dzhafarov Parity Criterion, and Sharp Bounds
+# CbD Cyclic Binary Systems, Kujala--Dzhafarov Parity Criterion, and Rank-2 Systems
 
 This module develops the Contextuality-by-Default (CbD) theory of cyclic binary systems of
 arbitrary rank `n ≥ 2` on `ZMod n`, where each context `j : ZMod n` jointly measures the pair of
@@ -37,12 +37,6 @@ dichotomous (`Bool`) contents `(j, j + 1)` with numeric values `true ↦ +1` and
   `ProbabilityTheory.cyclicRankTwo_contextualityDegree_eq`,
   `ProbabilityTheory.cyclicRankTwo_isContextual_iff`: closed-form rank-2 (`ZMod 2`) characterization
   of minimum total disagreement, contextuality degree, and contextuality.
-* `ProbabilityTheory.cyclic_contextualityDegree_le`,
-  `ProbabilityTheory.cyclic_contextualityDegree_le_one`,
-  `ProbabilityTheory.cyclicPRBox`, `ProbabilityTheory.cyclicPRBox_contextualityDegree_eq`:
-  Markov-gluing upper bound `contextualityDegree ≤ 1 - couplingDist` (`≤ 1`) for every cyclic
-  binary system of rank `n ≥ 2`, and exact saturation `contextualityDegree = 1` by the canonical
-  anti-periodic Popescu--Rohrlich / Liar cycle `cyclicPRBox`.
 -/
 
 public section

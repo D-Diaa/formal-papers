@@ -183,7 +183,9 @@ variable (A) in
 
 /-- Unfolding equation for `PaperLib.Order.SupSemigroup.equiv`. -/
 theorem equiv_def (A : Type*) : equiv A = ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : SupSemigroup A) : equiv A x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (a : A) : (equiv A).symm a = ⟨a⟩ := rfl
 end TypeWrapper
 
@@ -195,8 +197,11 @@ instance instCommSemigroup : CommSemigroup (SupSemigroup A) where
   mul x y := ⟨x.val ⊔ y.val⟩
   mul_assoc x y z := SupSemigroup.ext (sup_assoc x.val y.val z.val)
   mul_comm x y := SupSemigroup.ext (sup_comm x.val y.val)
+
 @[simp, grind =] theorem mul_val (x y : SupSemigroup A) : (x * y).val = x.val ⊔ y.val := rfl
+
 @[simp, grind =] theorem mk_mul_mk (a b : A) : (⟨a⟩ : SupSemigroup A) * ⟨b⟩ = ⟨a ⊔ b⟩ := rfl
+
 @[simp] theorem mul_self (x : SupSemigroup A) : x * x = x := SupSemigroup.ext (sup_idem x.val)
 end SemilatticeSup
 
@@ -208,8 +213,10 @@ instance instCommMonoid : CommMonoid (SupSemigroup A) where
   one := ⟨⊥⟩
   one_mul x := SupSemigroup.ext (bot_sup_eq x.val)
   mul_one x := SupSemigroup.ext (sup_bot_eq x.val)
+
 /-- Unfolding equation for `1 : PaperLib.Order.SupSemigroup A`. -/
 theorem one_def : (1 : SupSemigroup A) = ⟨⊥⟩ := rfl
+
 @[simp, grind =] theorem one_val : (1 : SupSemigroup A).val = ⊥ := rfl
 end OrderBot
 
@@ -239,9 +246,12 @@ variable (A) in
   invFun := mk
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Unfolding equation for `PaperLib.Order.MeetSemigroup.equiv`. -/
 theorem equiv_def (A : Type*) : equiv A = ⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 @[simp, grind =] theorem equiv_apply (x : MeetSemigroup A) : equiv A x = x.val := rfl
+
 @[simp, grind =] theorem equiv_symm_apply (a : A) : (equiv A).symm a = ⟨a⟩ := rfl
 end TypeWrapper
 
@@ -253,8 +263,11 @@ instance instCommSemigroup : CommSemigroup (MeetSemigroup A) where
   mul x y := ⟨x.val ⊓ y.val⟩
   mul_assoc x y z := MeetSemigroup.ext (inf_assoc x.val y.val z.val)
   mul_comm x y := MeetSemigroup.ext (inf_comm x.val y.val)
+
 @[simp, grind =] theorem mul_val (x y : MeetSemigroup A) : (x * y).val = x.val ⊓ y.val := rfl
+
 @[simp, grind =] theorem mk_mul_mk (a b : A) : (⟨a⟩ : MeetSemigroup A) * ⟨b⟩ = ⟨a ⊓ b⟩ := rfl
+
 @[simp] theorem mul_self (x : MeetSemigroup A) : x * x = x := MeetSemigroup.ext (inf_idem x.val)
 end SemilatticeInf
 
@@ -266,8 +279,10 @@ instance instCommMonoid : CommMonoid (MeetSemigroup A) where
   one := ⟨⊤⟩
   one_mul x := MeetSemigroup.ext (top_inf_eq x.val)
   mul_one x := MeetSemigroup.ext (inf_top_eq x.val)
+
 /-- Unfolding equation for `1 : PaperLib.Order.MeetSemigroup A`. -/
 theorem one_def : (1 : MeetSemigroup A) = ⟨⊤⟩ := rfl
+
 @[simp, grind =] theorem one_val : (1 : MeetSemigroup A).val = ⊤ := rfl
 end OrderTop
 
@@ -726,6 +741,7 @@ theorem principal_sup_principal {A : Type*} [SemilatticeSup A]
 /-- Unfolding equation for the carrier of `PaperLib.Order.Ideal.comapOrderIso`. -/
 theorem comapOrderIso_def {A B : Type*} [Preorder A] [Preorder B] (e : A ≃o B)
     (J : _root_.Order.Ideal B) : (comapOrderIso e J : Set A) = {x : A | e x ∈ J} := rfl
+
 @[simp, grind =] theorem mem_comapOrderIso_iff {A B : Type*} [Preorder A] [Preorder B]
     (e : A ≃o B) {J : _root_.Order.Ideal B} {x : A} :
     x ∈ comapOrderIso e J ↔ e x ∈ J := Iff.rfl
@@ -936,9 +952,11 @@ theorem mapOrderIso_def {A B : Type*} [Preorder A] [Preorder B] (e : A ≃o B) :
         _root_.Order.CompactElements.ofIsCompactElement (e k)
           (PaperLib.IsCompactElement.map_orderIso k.isCompactElement e) :=
   rfl
+
 @[simp, norm_cast, grind =] theorem coe_mapOrderIso_apply {A B : Type*} [Preorder A] [Preorder B]
     (e : A ≃o B) (k : _root_.Order.CompactElements A) :
     ((mapOrderIso e k : _root_.Order.CompactElements B) : B) = e k := rfl
+
 @[simp, norm_cast, grind =] theorem coe_mapOrderIso_symm_apply {A B : Type*}
     [Preorder A] [Preorder B] (e : A ≃o B) (m : _root_.Order.CompactElements B) :
     (((mapOrderIso e).symm m : _root_.Order.CompactElements A) : A) = e.symm m := rfl

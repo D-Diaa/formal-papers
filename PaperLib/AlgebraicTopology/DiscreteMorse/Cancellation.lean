@@ -24,27 +24,32 @@ namespace Trajectory
 def unpairedListAux {q} {β₀ β₁ : K.RealizationCell q} :
     K.Trajectory V β₀ β₁ → Face K → List K.FacePair
   | .nil, τ => [(τ, β₀.1)] | .cons (β₀ := b₀) α _ _ _ _ r, τ => (α, b₀.1) :: r.unpairedListAux τ
+
 /-- Prefix trajectory from `β₀` to `T.upperCells[s]` for `s ≤ T.length`. -/
 def prefixAt {q} : ∀ {β₀ β₁ : K.RealizationCell q} (T : K.Trajectory V β₀ β₁) (s : ℕ)
     (_ : s ≤ T.length), K.Trajectory V β₀ (T.upperCells[s]'(by simp; omega))
   | _, _, .nil, 0, _ | _, _, .cons .., 0, _ => .nil
   | _, _, .nil, s + 1, hs => absurd hs (Nat.not_succ_le_zero s)
   | _, _, .cons α hs hc hu hp r, _ + 1, h => .cons α hs hc hu hp (r.prefixAt _ (Nat.pred_le_pred h))
+
 /-- Suffix trajectory from `T.upperCells[s]` to `β₁` for `s ≤ T.length`. -/
 def suffixAt {q} : ∀ {β₀ β₁ : K.RealizationCell q} (T : K.Trajectory V β₀ β₁) (s : ℕ)
     (_ : s ≤ T.length), K.Trajectory V (T.upperCells[s]'(by simp; omega)) β₁
   | _, _, .nil, 0, _ => .nil | _, _, .nil, s + 1, hs => absurd hs (Nat.not_succ_le_zero s)
   | _, _, T@(.cons ..), 0, _ => T
   | _, _, .cons _ _ _ _ _ r, _ + 1, h => r.suffixAt _ (Nat.le_of_succ_le_succ h)
+
 private theorem len_prefixAt {q} {b₀ b₁ : K.RealizationCell q} : ∀ (T : K.Trajectory V b₀ b₁)
     (s) (hs : s ≤ T.length), (T.prefixAt s hs).length = s
   | .nil, 0, _ | .cons .., 0, _ => rfl | .nil, _ + 1, hs => absurd hs (Nat.not_succ_le_zero _)
   | .cons _ _ _ _ _ r, _ + 1, h => congrArg (· + 1) (len_prefixAt r _ (Nat.le_of_succ_le_succ h))
+
 private theorem pre_app_suf {q} {b₀ b₁ : K.RealizationCell q} : ∀ (T : K.Trajectory V b₀ b₁)
     (s) (hs : s ≤ T.length), (T.prefixAt s hs).append (T.suffixAt s hs) = T
   | .nil, 0, _ | .cons .., 0, _ => rfl | .nil, _ + 1, hs => absurd hs (Nat.not_succ_le_zero _)
   | .cons α hs hc hu hp r, _ + 1, h =>
     congrArg (cons α hs hc hu hp) (pre_app_suf r _ (Nat.le_of_succ_le_succ h))
+
 private theorem exists_seg {q} {b₀ b₁ : K.RealizationCell q} : ∀ (T : K.Trajectory V b₀ b₁)
     {a b : ℕ} (_ : b ≤ T.length) (_ : a ≤ b), Nonempty
       (K.Trajectory V (T.upperCells[a]'(by simp; omega)) (T.upperCells[b]'(by simp; omega)))
@@ -54,10 +59,12 @@ private theorem exists_seg {q} {b₀ b₁ : K.RealizationCell q} : ∀ (T : K.Tr
     ⟨.cons α hs hc hu hp (r.prefixAt b (Nat.le_of_succ_le_succ hb))⟩
   | .cons _ _ _ _ _ r, _ + 1, _ + 1, hb, h =>
     exists_seg r (Nat.le_of_succ_le_succ hb) (Nat.le_of_succ_le_succ h)
+
 private theorem stepPairs_append {q} {b₀ b₁ b₂ : K.RealizationCell q} (T₁ : K.Trajectory V b₀ b₁)
     (T₂ : K.Trajectory V b₁ b₂) : (T₁.append T₂).stepPairs = T₁.stepPairs ++ T₂.stepPairs := by
   induction T₁ with
   | nil => rfl | cons _ _ _ _ _ _ ih => rw [cons_append]; exact congrArg (_ :: ·) (ih T₂)
+
 /-- Transport a `q`-dimensional trajectory across vector fields agreeing on `q`-faces. -/
 def mapOfEq {V₁ V₂ : Set K.FacePair} {q : ℕ}
     (heq : ∀ p : K.FacePair, p.1.1.card = q → (p ∈ V₁ ↔ p ∈ V₂))
@@ -65,6 +72,7 @@ def mapOfEq {V₁ V₂ : Set K.FacePair} {q : ℕ}
   | .nil => .nil
   | .cons (β₀ := c₀) α hs hc hu hp r => have h : α.1.card = q := by have := c₀.2; omega
     .cons α hs hc ((heq _ h).not.mp hu) ((heq _ h).mp hp) (r.mapOfEq heq)
+
 /-- `Trajectory.mapOfEq` preserves ordered step pairs. -/
 @[simp] theorem stepPairs_mapOfEq {V₁ V₂ : Set K.FacePair} {q : ℕ}
     (heq : ∀ p : K.FacePair, p.1.1.card = q → (p ∈ V₁ ↔ p ∈ V₂)) {β₀ β₁ : K.RealizationCell q}
@@ -75,22 +83,29 @@ namespace StepTrajectory
 variable {k : ℕ} {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k}
 private theorem st_len_lo (P : K.StepTrajectory V σ₀ τ₀) : P.lowerFaces.length = P.length + 1 := by
   change (P.init.lowerFaces ++ [τ₀.1]).length = P.init.length + 1; simp
+
 private theorem st_lo_app {b₀ b₁ : K.RealizationCell (k + 1)} (T : K.Trajectory V b₀ b₁)
     (S : K.StepTrajectory V b₁ τ₀) : (T.appendStep S).lowerFaces = T.lowerFaces ++ S.lowerFaces :=
   (congrArg (· ++ [τ₀.1]) (T.lowerFaces_append S.init)).trans (List.append_assoc _ _ _)
+
 /-- Set of `V`-pairs `(α_i, β_{i + 1})` traversed along `P₀.init`. -/
 def pairedSet (P₀ : K.StepTrajectory V σ₀ τ₀) : Set K.FacePair := {p | p ∈ P₀.init.stepPairs}
+
 /-- Ordered list of `r + 1` unpaired downward steps along `P₀`, ending with `(τ₀, lastUpper)`. -/
 def unpairedList (P₀ : K.StepTrajectory V σ₀ τ₀) : List K.FacePair := P₀.init.unpairedListAux τ₀.1
+
 /-- Set of the `r + 1` unpaired downward face pairs along `P₀`. -/
 def unpairedSet (P₀ : K.StepTrajectory V σ₀ τ₀) : Set K.FacePair := {p | p ∈ P₀.unpairedList}
+
 /-- Set of all `(k + 1)`- and `k`-faces visited along `P₀`. -/
 def allFacesSet (P₀ : K.StepTrajectory V σ₀ τ₀) : Set (Face K) :=
   {γ | ∃ β ∈ P₀.upperCells, β.1 = γ} ∪ {γ | γ ∈ P₀.lowerFaces}
+
 /-- The `s`-th `(k + 1)`-dimensional upper cell along `P₀`. -/
 def upperGet (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     K.RealizationCell (k + 1) :=
   P₀.init.upperCells[s.1]'(by rw [Trajectory.length_upperCells]; exact s.2)
+
 /-- The `s`-th `k`-dimensional lower cell along `P₀`. -/
 def lowerGet (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) : K.RealizationCell k :=
   have hb : s.1 < (P₀.init.lowerFaces ++ [τ₀.1]).length := by
@@ -101,29 +116,36 @@ def lowerGet (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1))
       (List.mem_cons.mp h).elim (· ▸ Nat.succ.inj (hc.symm.trans c₀.2)) (lfc r)
   ⟨(P₀.init.lowerFaces ++ [τ₀.1])[s.1]'hb, (List.mem_append.mp (List.getElem_mem hb)).elim
     (lfc P₀.init) fun h ↦ (List.mem_singleton.mp h).symm ▸ τ₀.2⟩
+
 /-- The initial upper cell of `P₀` is `σ₀`. -/
 @[simp] theorem upperGet_zero (P₀ : K.StepTrajectory V σ₀ τ₀) : P₀.upperGet 0 = σ₀ := by
   rcases P₀ with ⟨_, i, _, _⟩; cases i <;> rfl
+
 /-- The final lower cell of `P₀` is `τ₀`. -/
 @[simp] theorem lowerGet_last (P₀ : K.StepTrajectory V σ₀ τ₀) :
     P₀.lowerGet (Fin.last P₀.length) = τ₀ := Subtype.ext <| by
   dsimp only [lowerGet]
   rw [List.getElem_append_right (by rw [Trajectory.length_lowerFaces, Fin.val_last]; rfl)]; simp
+
 /-- Prefix `V`-trajectory of `P₀` from `σ₀` to `P₀.upperGet s`. -/
 def prefixTrajectory (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     K.Trajectory V σ₀ (P₀.upperGet s) := P₀.init.prefixAt s.1 (Nat.le_of_lt_succ s.2)
+
 /-- Suffix `StepTrajectory` of `P₀` from `P₀.upperGet s` to `τ₀`. -/
 def suffixStepTrajectory (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     K.StepTrajectory V (P₀.upperGet s) τ₀ :=
   ⟨P₀.lastUpper, P₀.init.suffixAt s.1 (Nat.le_of_lt_succ s.2), P₀.subset_last, P₀.unpaired_last⟩
+
 /-- Concatenating the `s`-th prefix and suffix reconstructs `P₀`. -/
 @[simp] theorem prefixTrajectory_appendStep_suffixStepTrajectory (P₀ : K.StepTrajectory V σ₀ τ₀)
     (s : Fin (P₀.length + 1)) :
     (P₀.prefixTrajectory s).appendStep (P₀.suffixStepTrajectory s) = P₀ := by
   rcases P₀ with ⟨_, i, _, _⟩; exact congrArg (StepTrajectory.mk _ · _ _) (i.pre_app_suf _ _)
+
 /-- Length of `P₀.prefixTrajectory s` equals `s`. -/
 @[simp] theorem length_prefixTrajectory (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     (P₀.prefixTrajectory s).length = s.1 := P₀.init.len_prefixAt s.1 (Nat.le_of_lt_succ s.2)
+
 private theorem mem_unp (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair} : p ∈ P₀.unpairedSet ↔
     ∃ s : Fin (P₀.length + 1), p = ((P₀.lowerGet s).1, (P₀.upperGet s).1) := by
   have ul {b₀ b₁ : K.RealizationCell (k + 1)} (T : K.Trajectory V b₀ b₁) (τ) : (T.unpairedListAux
@@ -136,6 +158,7 @@ private theorem mem_unp (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair}
   simp only [unpairedSet, unpairedList, Set.mem_ofPred_eq, List.mem_iff_getElem, ul]
   exact ⟨fun ⟨i, hi, e⟩ ↦ ⟨⟨i, hi⟩, e.symm.trans (ug _ _ i hi)⟩,
     fun ⟨⟨i, hi⟩, e⟩ ↦ ⟨i, hi, (ug _ _ i hi).trans e.symm⟩⟩
+
 private theorem mem_prd (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair} : p ∈ P₀.pairedSet ↔
     ∃ (s : ℕ) (hs : s < P₀.length), p = ((P₀.lowerGet ⟨s, Nat.lt_succ_of_lt hs⟩).1,
       (P₀.upperGet ⟨s + 1, Nat.succ_lt_succ hs⟩).1) := by
@@ -147,6 +170,7 @@ private theorem mem_prd (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair}
   simp only [pairedSet, Set.mem_ofPred_eq, List.mem_iff_getElem, Trajectory.length_stepPairs]
   exact ⟨fun ⟨s, hs, e⟩ ↦ ⟨s, hs, e.symm.trans (sg _ τ₀.1 s hs)⟩,
     fun ⟨s, hs, e⟩ ↦ ⟨s, hs, (sg _ τ₀.1 s hs).trans e.symm⟩⟩
+
 private theorem mem_all (P₀ : K.StepTrajectory V σ₀ τ₀) {γ : Face K} : γ ∈ P₀.allFacesSet ↔
     (∃ s, (P₀.upperGet s).1 = γ) ∨ (∃ s, (P₀.lowerGet s).1 = γ) := by
   refine or_congr ?_ ?_ <;> simp only [Set.mem_ofPred_eq, List.mem_iff_getElem]
@@ -154,6 +178,7 @@ private theorem mem_all (P₀ : K.StepTrajectory V σ₀ τ₀) {γ : Face K} : 
       fun ⟨⟨s, hs⟩, h⟩ ↦ ⟨_, ⟨s, P₀.init.length_upperCells.symm ▸ hs, rfl⟩, h⟩⟩
   · exact ⟨fun ⟨s, hs, h⟩ ↦ ⟨⟨s, st_len_lo P₀ ▸ hs⟩, h⟩,
       fun ⟨⟨s, hs⟩, h⟩ ↦ ⟨s, (st_len_lo P₀).symm ▸ hs, h⟩⟩
+
 /-- Every pair in `P₀.pairedSet` belongs to `V`. -/
 theorem pairedSet_subset (P₀ : K.StepTrajectory V σ₀ τ₀) : P₀.pairedSet ⊆ V :=
   let rec sub {q} {b₀ b₁ : K.RealizationCell q} :
@@ -161,6 +186,7 @@ theorem pairedSet_subset (P₀ : K.StepTrajectory V σ₀ τ₀) : P₀.pairedSe
     | .nil, _, h => by cases h
     | .cons _ _ _ _ hp₀ r, _, hp => (List.mem_cons.mp hp).elim (· ▸ hp₀) (sub r)
   fun _ hp ↦ sub P₀.init hp
+
 private theorem unp_spec (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair}
     (hp : p ∈ P₀.unpairedSet) : p.1.1 ⊆ p.2.1 ∧ p.2.1.card = p.1.1.card + 1 ∧ p ∉ V ∧
       p.1.1.card = k + 1 ∧ p.1 ∈ P₀.allFacesSet ∧ p.2 ∈ P₀.allFacesSet := by
@@ -172,45 +198,55 @@ private theorem unp_spec (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair
   obtain ⟨s, rfl⟩ := P₀.mem_unp.mp hp
   exact ⟨hsub, by rw [(P₀.upperGet s).2, (P₀.lowerGet s).2], hnV, (P₀.lowerGet s).2,
     P₀.mem_all.mpr (.inr ⟨s, rfl⟩), P₀.mem_all.mpr (.inl ⟨s, rfl⟩)⟩
+
 private theorem prd_spec (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair} (hp : p ∈ P₀.pairedSet) :
     p ∈ V ∧ p.1.1.card = k + 1 ∧ p.1 ∈ P₀.allFacesSet ∧ p.2 ∈ P₀.allFacesSet := by
   obtain ⟨s, _, rfl⟩ := P₀.mem_prd.mp hp; exact ⟨P₀.pairedSet_subset hp, (P₀.lowerGet ⟨s, _⟩).2,
     P₀.mem_all.mpr (.inr ⟨_, rfl⟩), P₀.mem_all.mpr (.inl ⟨_, rfl⟩)⟩
+
 /-- `P₀.pairedSet` and `P₀.unpairedSet` are disjoint. -/
 theorem disjoint_pairedSet_unpairedSet (P₀ : K.StepTrajectory V σ₀ τ₀) :
     Disjoint P₀.pairedSet P₀.unpairedSet :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ (P₀.unp_spec h₂).2.2.1 (P₀.pairedSet_subset h₁)
+
 /-- `V \ P₀.pairedSet` and `P₀.unpairedSet` are disjoint. -/
 theorem disjoint_sdiff_unpairedSet (P₀ : K.StepTrajectory V σ₀ τ₀) :
     Disjoint (V \ P₀.pairedSet) P₀.unpairedSet :=
   Set.disjoint_left.mpr fun _ h₁ h₂ ↦ (P₀.unp_spec h₂).2.2.1 h₁.1
+
 private theorem up_inj (hV : K.IsGradientVectorField V) (P₀ : K.StepTrajectory V σ₀ τ₀) :
     Function.Injective P₀.upperGet := fun ⟨i, hi⟩ ⟨j, hj⟩ e ↦ Fin.ext (Fin.mk.inj
   ((List.nodup_iff_injective_getElem.mp (hV.nodup_upperCells P₀.init))
     (a₁ := ⟨i, P₀.init.length_upperCells ▸ hi⟩) (a₂ := ⟨j, P₀.init.length_upperCells ▸ hj⟩) e))
+
 private theorem lo_inj (hV : K.IsGradientVectorField V) (P₀ : K.StepTrajectory V σ₀ τ₀) :
     Function.Injective (fun s ↦ (P₀.lowerGet s).1) := fun ⟨i, hi⟩ ⟨j, hj⟩ e ↦ Fin.ext (Fin.mk.inj
   ((List.nodup_iff_injective_getElem.mp (hV.nodup_lowerFaces_stepTrajectory P₀))
     (a₁ := ⟨i, st_len_lo P₀ ▸ hi⟩) (a₂ := ⟨j, st_len_lo P₀ ▸ hj⟩) e))
+
 private theorem lo_or_eq (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     (∃ hs : s.1 < P₀.length, ((P₀.lowerGet s).1, (P₀.upperGet ⟨s.1 + 1,
       Nat.succ_lt_succ hs⟩).1) ∈ P₀.pairedSet) ∨ (P₀.lowerGet s).1 = τ₀.1 :=
   if hs : s.1 < P₀.length then .inl ⟨hs, P₀.mem_prd.mpr ⟨s.1, hs, rfl⟩⟩ else
     .inr ((Fin.ext (by simp; omega) : s = Fin.last _) ▸ congrArg Subtype.val P₀.lowerGet_last)
+
 private theorem up_or_eq (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) :
     (∃ (m : ℕ) (hm : m < P₀.length), ((P₀.lowerGet ⟨m, Nat.lt_succ_of_lt hm⟩).1,
       (P₀.upperGet s).1) ∈ P₀.pairedSet) ∨ (P₀.upperGet s).1 = σ₀.1 := match s with
   | ⟨0, _⟩ => .inr (congrArg Subtype.val P₀.upperGet_zero)
   | ⟨m + 1, hm⟩ => .inl ⟨m, Nat.lt_of_succ_lt_succ hm, P₀.mem_prd.mpr ⟨m, by omega, rfl⟩⟩
+
 private theorem prd_of_r (hV : K.IsDiscreteVectorField V) (hσ₀ : K.IsFieldCritical V σ₀.1)
     (P₀ : K.StepTrajectory V σ₀ τ₀) {s : Fin (P₀.length + 1)} {δ : Face K}
     (hp : (δ, (P₀.upperGet s).1) ∈ V) : (δ, (P₀.upperGet s).1) ∈ P₀.pairedSet :=
   (P₀.up_or_eq s).elim (fun ⟨_, _, h⟩ ↦ hV.eq_of_mem_right hp (P₀.pairedSet_subset h) ▸ h)
     fun e ↦ absurd (e ▸ hp) (hσ₀.2 δ)
+
 private theorem no_r_lo (hV : K.IsDiscreteVectorField V) (hτ₀ : K.IsFieldCritical V τ₀.1)
     (P₀ : K.StepTrajectory V σ₀ τ₀) (s : Fin (P₀.length + 1)) (δ : Face K) :
     (δ, (P₀.lowerGet s).1) ∉ V := (P₀.lo_or_eq s).elim
   (fun ⟨_, h⟩ ↦ hV.not_mem_right_of_mem_left (P₀.pairedSet_subset h)) fun e ↦ e ▸ hτ₀.2 δ
+
 private theorem tail_st (P₀ : K.StepTrajectory V σ₀ τ₀) {c : K.RealizationCell (k + 1)}
     {u : Fin (P₀.length + 1)} (E : K.StepTrajectory V c (P₀.lowerGet u)) :
     ∃ T : K.StepTrajectory V c τ₀, T.lowerFaces.head? = E.lowerFaces.head? := by
@@ -225,6 +261,7 @@ private theorem tail_st (P₀ : K.StepTrajectory V σ₀ τ₀) {c : K.Realizati
       congrArg Subtype.val hτ ▸ E.unpaired_last⟩, ?_⟩
     change (E.init.lowerFaces ++ [_]).head? = (E.init.lowerFaces ++ [_]).head?
     cases E.init.lowerFaces <;> simp [hτ]
+
 /-- Bijection between codimension-one step trajectories when two fields agree on `(q + 1)`-faces. -/
 def equivOfEq {V₁ V₂ : Set K.FacePair} {q : ℕ} (heq : ∀ p : K.FacePair, p.1.1.card = q + 1 →
     (p ∈ V₁ ↔ p ∈ V₂)) (β : K.RealizationCell (q + 1)) (α : K.RealizationCell q) :
@@ -233,6 +270,7 @@ def equivOfEq {V₁ V₂ : Set K.FacePair} {q : ℕ} (heq : ∀ p : K.FacePair, 
    fun S ↦ ⟨S.lastUpper, S.init.mapOfEq fun p hc ↦ (heq p hc).symm, S.subset_last,
      (heq _ α.2).not.mpr S.unpaired_last⟩,
    fun _ ↦ StepTrajectory.ext_stepPairs (by simp), fun _ ↦ StepTrajectory.ext_stepPairs (by simp)⟩
+
 /-- `StepTrajectory.equivOfEq` preserves algebraic trajectory weights. -/
 @[simp] theorem weight_equivOfEq [LinearOrder ι] (R : Type v) [Ring R] {V₁ V₂ : Set K.FacePair}
     {q : ℕ} (heq : ∀ p : K.FacePair, p.1.1.card = q + 1 → (p ∈ V₁ ↔ p ∈ V₂))
@@ -246,6 +284,7 @@ end StepTrajectory
 def reverseAlong (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k} (P₀ : K.StepTrajectory V σ₀ τ₀) :
     Set K.FacePair := (V \ P₀.pairedSet) ∪ P₀.unpairedSet
+
 theorem reverseAlong_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k} (P₀ : K.StepTrajectory V σ₀ τ₀) :
     K.reverseAlong V P₀ = (V \ P₀.pairedSet) ∪ P₀.unpairedSet := rfl
@@ -253,16 +292,19 @@ section ReverseAlongProps
 variable {k : ℕ} {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k}
 @[simp] theorem mem_reverseAlong_iff {P₀ : K.StepTrajectory V σ₀ τ₀} {p : K.FacePair} :
     p ∈ K.reverseAlong V P₀ ↔ (p ∈ V ∧ p ∉ P₀.pairedSet) ∨ p ∈ P₀.unpairedSet := Iff.rfl
+
 /-- Face pairs with lower face cardinality `≠ k + 1` are unchanged by `reverseAlong`. -/
 theorem mem_reverseAlong_iff_of_card_ne (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair}
     (hc : p.1.1.card ≠ k + 1) : p ∈ K.reverseAlong V P₀ ↔ p ∈ V := ⟨fun h ↦ h.elim And.left
   fun hU ↦ absurd (P₀.unp_spec hU).2.2.2.1 hc, fun hV ↦ .inl ⟨hV, fun hP ↦ hc (P₀.prd_spec hP).2.1⟩⟩
+
 /-- Face pairs not contained in `P₀.allFacesSet` are unchanged by `reverseAlong`. -/
 theorem mem_reverseAlong_iff_of_not_mem_allFacesSet (P₀ : K.StepTrajectory V σ₀ τ₀) {p : K.FacePair}
     (h : p.1 ∉ P₀.allFacesSet ∨ p.2 ∉ P₀.allFacesSet) : p ∈ K.reverseAlong V P₀ ↔ p ∈ V :=
   ⟨fun hr ↦ hr.elim And.left fun hu ↦
     absurd (P₀.unp_spec hu).2.2.2.2 (fun ⟨h₁, h₂⟩ ↦ h.elim (· h₁) (· h₂)), fun hV ↦ .inl ⟨hV,
     fun hp ↦ h.elim (· (P₀.prd_spec hp).2.2.1) (· (P₀.prd_spec hp).2.2.2)⟩⟩
+
 /-- Reversing a gradient vector field along `P₀` between critical cells yields a discrete field. -/
 theorem isDiscreteVectorField_reverseAlong (hV : K.IsGradientVectorField V)
     (hσ₀ : K.IsFieldCritical V σ₀.1) (hτ₀ : K.IsFieldCritical V τ₀.1)
@@ -285,6 +327,7 @@ theorem isDiscreteVectorField_reverseAlong (hV : K.IsGradientVectorField V)
     rcases hp₁.2 with rfl | rfl <;> rcases hp₂.2 with h | h <;> first
       | (cases P₀.lo_inj hV h.symm; rfl) | (cases P₀.up_inj hV (Subtype.ext h.symm); rfl)
       | exact absurd (card_eq_of_cell_eq h) (by omega)]
+
 /-- Critical-face characterization after reversing `V` along `P₀`. -/
 theorem isCritical_reverseAlong_iff (P₀ : K.StepTrajectory V σ₀ τ₀) (γ : Face K) :
     K.IsFieldCritical (K.reverseAlong V P₀) γ ↔ K.IsFieldCritical V γ ∧ γ ≠ σ₀.1 ∧ γ ≠ τ₀.1 :=
@@ -307,21 +350,26 @@ def IsCancellablePair (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k
     (σ₀ : K.RealizationCell (k + 1)) (τ₀ : K.RealizationCell k) : Prop :=
   K.IsFieldCritical V σ₀.1 ∧ K.IsFieldCritical V τ₀.1 ∧
     ∃ P : K.StepTrajectory V σ₀ τ₀, ∀ P' : K.StepTrajectory V σ₀ τ₀, P' = P
+
 theorem isCancellablePair_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     (σ₀ : K.RealizationCell (k + 1)) (τ₀ : K.RealizationCell k) : K.IsCancellablePair V σ₀ τ₀ ↔
       K.IsFieldCritical V σ₀.1 ∧ K.IsFieldCritical V τ₀.1 ∧
         ∃ P : K.StepTrajectory V σ₀ τ₀, ∀ P' : K.StepTrajectory V σ₀ τ₀, P' = P := Iff.rfl
+
 @[simp] theorem isCancellablePair_iff {k : ℕ} {σ₀ : K.RealizationCell (k + 1)}
     {τ₀ : K.RealizationCell k} : K.IsCancellablePair V σ₀ τ₀ ↔ K.IsFieldCritical V σ₀.1 ∧
       K.IsFieldCritical V τ₀.1 ∧ ∃ P : K.StepTrajectory V σ₀ τ₀, ∀ P', P' = P := Iff.rfl
 namespace IsCancellablePair
 variable {k : ℕ} {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k}
 theorem isCritical_upper (hpair : K.IsCancellablePair V σ₀ τ₀) : K.IsFieldCritical V σ₀.1 := hpair.1
+
 theorem isCritical_lower (hpair : K.IsCancellablePair V σ₀ τ₀) : K.IsFieldCritical V τ₀.1 :=
     hpair.2.1
+
 /-- The unique `StepTrajectory` from `σ₀` to `τ₀` of a cancellable pair. -/
 def uniqueTrajectory (hpair : K.IsCancellablePair V σ₀ τ₀) : K.StepTrajectory V σ₀ τ₀ :=
   hpair.2.2.choose
+
 theorem eq_uniqueTrajectory (hpair : K.IsCancellablePair V σ₀ τ₀) (P : K.StepTrajectory V σ₀ τ₀) :
     P = hpair.uniqueTrajectory := hpair.2.2.choose_spec P
 end IsCancellablePair
@@ -330,9 +378,11 @@ def cancelPair (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k}
     (hpair : K.IsCancellablePair V σ₀ τ₀) : Set K.FacePair :=
   K.reverseAlong V hpair.uniqueTrajectory
+
 theorem cancelPair_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {k : ℕ}
     {σ₀ : K.RealizationCell (k + 1)} {τ₀ : K.RealizationCell k} (hpair : K.IsCancellablePair V σ₀
       τ₀) : K.cancelPair V hpair = K.reverseAlong V hpair.uniqueTrajectory := rfl
+
 /-- Hersh simultaneously cancellable (acyclic) family of critical pairs indexed by `J`. -/
 def IsSimultaneouslyCancellable (K : AbstractSimplicialComplex ι) (V : Set K.FacePair)
     {J : Type w} (deg : J → ℕ) (σ : (j : J) → K.RealizationCell (deg j + 1))
@@ -340,22 +390,26 @@ def IsSimultaneouslyCancellable (K : AbstractSimplicialComplex ι) (V : Set K.Fa
   Disjoint (Set.range fun j ↦ (σ j).1) (Set.range fun j ↦ (τ j).1) ∧
     (∀ j : J, K.IsCancellablePair V (σ j) (τ j)) ∧ ¬ ∃ π : Equiv.Perm J, π ≠ 1 ∧
       ∀ j : J, ∃ h : deg j = deg (π j), Nonempty (K.StepTrajectory V (σ j) (h ▸ τ (π j)))
+
 theorem isSimultaneouslyCancellable_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair)
     {J : Type w} (deg : J → ℕ) (σ : (j : J) → K.RealizationCell (deg j + 1))
     (τ : (j : J) → K.RealizationCell (deg j)) : K.IsSimultaneouslyCancellable V deg σ τ ↔
       Disjoint (Set.range fun j ↦ (σ j).1) (Set.range fun j ↦ (τ j).1) ∧
         (∀ j : J, K.IsCancellablePair V (σ j) (τ j)) ∧ ¬ ∃ π : Equiv.Perm J, π ≠ 1 ∧ ∀ j : J,
           ∃ h : deg j = deg (π j), Nonempty (K.StepTrajectory V (σ j) (h ▸ τ (π j))) := Iff.rfl
+
 @[simp] theorem isSimultaneouslyCancellable_iff {J : Type w} {deg : J → ℕ}
     {σ : (j : J) → K.RealizationCell (deg j + 1)} {τ : (j : J) → K.RealizationCell (deg j)} :
     K.IsSimultaneouslyCancellable V deg σ τ ↔
       Disjoint (Set.range fun j ↦ (σ j).1) (Set.range fun j ↦ (τ j).1) ∧
         (∀ j : J, K.IsCancellablePair V (σ j) (τ j)) ∧ ¬ ∃ π : Equiv.Perm J, π ≠ 1 ∧ ∀ j : J,
           ∃ h : deg j = deg (π j), Nonempty (K.StepTrajectory V (σ j) (h ▸ τ (π j))) := Iff.rfl
+
 private theorem step_of_eq_upper {q₁ q₂ : ℕ} {b₁ : K.RealizationCell (q₁ + 1)}
     {b₂ : K.RealizationCell (q₂ + 1)} {a : K.RealizationCell q₂} (hb : b₁.1 = b₂.1)
     (P : K.StepTrajectory V b₂ a) : ∃ h : q₁ = q₂, Nonempty (K.StepTrajectory V b₁ (h ▸ a)) := by
   obtain rfl := Nat.succ.inj (card_eq_of_cell_eq hb); cases Subtype.ext hb; exact ⟨rfl, ⟨P⟩⟩
+
 private theorem step_of_eq_lower {q₁ q₂ : ℕ} {b : K.RealizationCell (q₁ + 1)}
     {a₁ : K.RealizationCell q₁} {a₂ : K.RealizationCell q₂} (ha : a₁.1 = a₂.1)
     (P : K.StepTrajectory V b a₁) : ∃ h : q₁ = q₂, Nonempty (K.StepTrajectory V b (h ▸ a₂)) := by
@@ -365,13 +419,17 @@ variable {J : Type w} {deg : J → ℕ} {σ : (j : J) → K.RealizationCell (deg
   {τ : (j : J) → K.RealizationCell (deg j)}
 private abbrev uTraj (hsim : K.IsSimultaneouslyCancellable V deg σ τ) (j : J) :=
   (hsim.2.1 j).uniqueTrajectory
+
 theorem disjoint_ranges (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
     Disjoint (Set.range fun j ↦ (σ j).1) (Set.range fun j ↦ (τ j).1) := hsim.1
+
 theorem cancellable (hsim : K.IsSimultaneouslyCancellable V deg σ τ) (j : J) :
     K.IsCancellablePair V (σ j) (τ j) := hsim.2.1 j
+
 theorem not_exists_perm (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
     ¬ ∃ π : Equiv.Perm J, π ≠ 1 ∧ ∀ j : J, ∃ h : deg j = deg (π j),
       Nonempty (K.StepTrajectory V (σ j) (h ▸ τ (π j))) := hsim.2.2
+
 private theorem swap_witness (hsim : K.IsSimultaneouslyCancellable V deg σ τ) {u v : J}
     (huv : u ≠ v) (h₁ : ∃ h : deg u = deg v, Nonempty (K.StepTrajectory V (σ u) (h ▸ τ v)))
     (h₂ : ∃ h : deg v = deg u, Nonempty (K.StepTrajectory V (σ v) (h ▸ τ u))) : False := by
@@ -381,14 +439,17 @@ private theorem swap_witness (hsim : K.IsSimultaneouslyCancellable V deg σ τ) 
   by_cases hju : j = u; · subst hju; rw [Equiv.swap_apply_left]; exact h₁
   by_cases hjv : j = v; · subst hjv; rw [Equiv.swap_apply_right]; exact h₂
   rw [Equiv.swap_apply_of_ne_of_ne hju hjv]; exact ⟨rfl, ⟨hsim.uTraj j⟩⟩
+
 /-- Upper critical faces `(σ j).1` of a simultaneously cancellable family are distinct. -/
 theorem injective_upper (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
     Function.Injective (fun j ↦ (σ j).1) := fun _ _ e ↦ by_contra fun h ↦
   hsim.swap_witness h (step_of_eq_upper e (hsim.uTraj _)) (step_of_eq_upper e.symm (hsim.uTraj _))
+
 /-- Lower critical faces `(τ j).1` of a simultaneously cancellable family are distinct. -/
 theorem injective_lower (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
     Function.Injective (fun j ↦ (τ j).1) := fun _ _ e ↦ by_contra fun h ↦
   hsim.swap_witness h (step_of_eq_lower e (hsim.uTraj _)) (step_of_eq_lower e.symm (hsim.uTraj _))
+
 /-- Unique step trajectories of a simultaneously cancellable family are pairwise face-disjoint. -/
 theorem pairwise_disjoint_allFacesSet (hV : K.IsGradientVectorField V)
     (hsim : K.IsSimultaneouslyCancellable V deg σ τ) : Pairwise fun j₁ j₂ ↦
@@ -422,6 +483,7 @@ def simultaneousCancel (K : AbstractSimplicialComplex ι) (V : Set K.FacePair) {
     {τ : (j : J) → K.RealizationCell (deg j)} (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
     Set K.FacePair := (V \ ⋃ j, (hsim.cancellable j).uniqueTrajectory.pairedSet) ∪
   ⋃ j, (hsim.cancellable j).uniqueTrajectory.unpairedSet
+
 theorem simultaneousCancel_def (K : AbstractSimplicialComplex ι) (V : Set K.FacePair)
     {J : Type w} {deg : J → ℕ} {σ : (j : J) → K.RealizationCell (deg j + 1)}
     {τ : (j : J) → K.RealizationCell (deg j)} (hsim : K.IsSimultaneouslyCancellable V deg σ τ) :
@@ -431,6 +493,7 @@ namespace IsSimultaneouslyCancellable
 variable {J : Type w} {deg : J → ℕ} {σ : (j : J) → K.RealizationCell (deg j + 1)}
   {τ : (j : J) → K.RealizationCell (deg j)}
 private abbrev simC (hsim : K.IsSimultaneouslyCancellable V deg σ τ) := K.simultaneousCancel V hsim
+
 private theorem local_sim (hV : K.IsGradientVectorField V) (hsim : K.IsSimultaneouslyCancellable
     V deg σ τ) (γ : Face K) : (∃ j₀, γ ∈ (hsim.uTraj j₀).allFacesSet ∧ ∀ p, (p.1 = γ ∨ p.2 = γ)
     → (p ∈ hsim.simC ↔ p ∈ K.reverseAlong V (hsim.uTraj j₀))) ∨ ((∀ j,
@@ -451,6 +514,7 @@ private theorem local_sim (hV : K.IsGradientVectorField V) (hsim : K.IsSimultane
   · refine .inr ⟨fun j hj ↦ hex ⟨j, hj⟩, fun p hpγ ↦ ⟨fun h ↦ h.elim And.left fun hU ↦
       let ⟨j, hj⟩ := Set.mem_iUnion.mp hU; absurd ⟨j, inc hpγ (.inr hj)⟩ hex, fun hpV ↦
       .inl ⟨hpV, fun hP ↦ let ⟨j, hj⟩ := Set.mem_iUnion.mp hP; hex ⟨j, inc hpγ (.inl hj)⟩⟩⟩⟩
+
 /-- Critical-face characterization after Hersh simultaneous cancellation. -/
 theorem isCritical_simultaneousCancel_iff (hV : K.IsGradientVectorField V)
     (hsim : K.IsSimultaneouslyCancellable V deg σ τ) (γ : Face K) :
@@ -471,6 +535,7 @@ theorem isCritical_simultaneousCancel_iff (hV : K.IsGradientVectorField V)
       fun ⟨hcV, hσ, hτ⟩ ↦ ⟨hcV, hσ j₀, hτ j₀⟩⟩
   · rw [cgr hloc]; exact ⟨fun hcV ↦ ⟨hcV, fun j hj ↦ hno j (hj ▸ hσm j),
       fun j hj ↦ hno j (hj ▸ hτm j)⟩, And.left⟩
+
 private theorem sim_dvd (hV : K.IsGradientVectorField V)
     (hsim : K.IsSimultaneouslyCancellable V deg σ τ) : K.IsDiscreteVectorField hsim.simC :=
   ⟨fun _ hp ↦ hp.elim (fun h ↦ hV.1.1 _ h.1) fun h ↦
@@ -479,6 +544,7 @@ private theorem sim_dvd (hV : K.IsGradientVectorField V)
     (isDiscreteVectorField_reverseAlong hV (hsim.2.1 j₀).1 (hsim.2.1 j₀).2.1 _).2 γ
       ⟨(hl p₁ hp₁.2).mp hp₁.1, hp₁.2⟩ ⟨(hl p₂ hp₂.2).mp hp₂.1, hp₂.2⟩)
     fun ⟨_, hl⟩ ↦ hV.1.2 γ ⟨(hl p₁ hp₁.2).mp hp₁.1, hp₁.2⟩ ⟨(hl p₂ hp₂.2).mp hp₂.1, hp₂.2⟩⟩
+
 private theorem v_bad (hV : K.IsGradientVectorField V)
     (hsim : K.IsSimultaneouslyCancellable V deg σ τ) {d} {c₀ c₁ : K.RealizationCell d} {α : Face K}
     (huW : (α, c₀.1) ∉ hsim.simC) (hpW : (α, c₁.1) ∈ hsim.simC) (hαV : (α, c₀.1) ∈ V) :
@@ -491,6 +557,7 @@ private theorem v_bad (hV : K.IsGradientVectorField V)
       (hsim.uTraj a).unpairedSet := (hsim.uTraj a).mem_unp.mpr ⟨⟨s, _⟩, Prod.ext hα rfl⟩
   exact ⟨a, s, hs, hα, congrArg Prod.snd e,
     ((hsim.sim_dvd hV).eq_of_mem_left hpW (.inr (Set.mem_iUnion.mpr ⟨a, hU⟩))).symm ▸ hU⟩
+
 private theorem splitW_unpaired (hsim : K.IsSimultaneouslyCancellable V deg σ τ) {d} :
     ∀ {b₀ b₁ : K.RealizationCell d} (T : K.Trajectory hsim.simC b₀ b₁) {j₀ p₀}, p₀ ∈ T.stepPairs →
       p₀ ∈ (hsim.uTraj j₀).unpairedSet → ∃ (hd : d = deg j₀ + 1) (u : Fin ((hsim.uTraj j₀).length
@@ -506,6 +573,7 @@ private theorem splitW_unpaired (hsim : K.IsSimultaneouslyCancellable V deg σ �
       exact ⟨rfl, u, c₀, .nil, r, hα ▸ hs, hα ▸ huW, congrArg (· :: _) (Prod.ext hα rfl)⟩
     · obtain ⟨hd, u, c, T₁, T₂, hs', hu', hsp⟩ := splitW_unpaired hsim r hm hU
       exact ⟨hd, u, c, .cons α hs hc huW hpW T₁, T₂, hs', hu', congrArg (_ :: ·) hsp⟩
+
 private theorem excVis (hV : K.IsGradientVectorField V)
     (hsim : K.IsSimultaneouslyCancellable V deg σ τ) {k₀} :
     ∀ {c₀ c₁ : K.RealizationCell (k₀ + 1)} (S : K.Trajectory hsim.simC c₀ c₁), (∃ j, ∃ p ∈
@@ -531,6 +599,7 @@ private theorem excVis (hV : K.IsGradientVectorField V)
       exact ⟨ℓ, rfl, u, .consCell ⟨γ, Nat.succ.inj (hc'.symm.trans d₀.2)⟩ hs' (fun h ↦
         let ⟨a, _, _, _, _, hU⟩ := hsim.v_bad hV huW' hpW' h; hpU' ⟨a, hU⟩) hpS.1 T',
         ⟨p, .tail _ hpR, hpU⟩, rfl⟩
+
 /-- Hersh's simultaneous cancellation theorem: simultaneously reversing an acyclic family of
 Forman cancellable critical pairs preserves `IsGradientVectorField`. -/
 theorem isGradientVectorField_simultaneousCancel [Finite J] (hV : K.IsGradientVectorField V)
@@ -654,10 +723,12 @@ theorem isGradientVectorField_cancelPair (hV : K.IsGradientVectorField V)
   (show K.simultaneousCancel V hsim = K.cancelPair V hpair by ext; simp [simultaneousCancel,
     cancelPair, reverseAlong, hpair.eq_uniqueTrajectory (hsim.cancellable ()).uniqueTrajectory]) ▸
     hsim.isGradientVectorField_simultaneousCancel hV
+
 /-- Critical-face characterization after single-pair cancellation. -/
 theorem isCritical_cancelPair_iff (hpair : K.IsCancellablePair V σ₀ τ₀) (γ : Face K) :
     K.IsFieldCritical (K.cancelPair V hpair) γ ↔ K.IsFieldCritical V γ ∧ γ ≠ σ₀.1 ∧ γ ≠ τ₀.1 :=
   isCritical_reverseAlong_iff hpair.uniqueTrajectory γ
+
 /-- Critical-cell bijection in degrees `q ≠ k, k + 1` after single-pair cancellation. -/
 def criticalCellEquivOfNe (hpair : K.IsCancellablePair V σ₀ τ₀) {q : ℕ} (hq₁ : q ≠ k)
     (hq₂ : q ≠ k + 1) : K.FieldCriticalCell (K.cancelPair V hpair) q ≃ K.FieldCriticalCell V q :=
@@ -665,6 +736,7 @@ def criticalCellEquivOfNe (hpair : K.IsCancellablePair V σ₀ τ₀) {q : ℕ} 
     (hpair.isCritical_cancelPair_iff c.1.1).mpr ⟨c.2, fun h ↦ absurd ((c.1.2.symm.trans
       (congrArg (·.1.card) h)).trans σ₀.2) (by omega), fun h ↦ absurd ((c.1.2.symm.trans
       (congrArg (·.1.card) h)).trans τ₀.2) (by omega)⟩⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Critical `(k + 1)`-cell bijection removing `σ₀` after single-pair cancellation. -/
 def criticalCellUpperEquiv (hpair : K.IsCancellablePair V σ₀ τ₀) :
     K.FieldCriticalCell (K.cancelPair V hpair) (k + 1) ≃ {c : K.FieldCriticalCell V (k + 1) // c.1 ≠
@@ -674,6 +746,7 @@ def criticalCellUpperEquiv (hpair : K.IsCancellablePair V σ₀ τ₀) :
    fun c ↦ ⟨c.1.1, (hpair.isCritical_cancelPair_iff _).mpr ⟨c.1.2, fun h ↦ c.2 (Subtype.ext h),
      fun h ↦ absurd ((c.1.1.2.symm.trans (congrArg (·.1.card) h)).trans τ₀.2) (by omega)⟩⟩,
    fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Critical `k`-cell bijection removing `τ₀` after single-pair cancellation. -/
 def criticalCellLowerEquiv (hpair : K.IsCancellablePair V σ₀ τ₀) :
     K.FieldCriticalCell (K.cancelPair V hpair) k ≃ {c : K.FieldCriticalCell V k // c.1 ≠ τ₀} :=
@@ -682,11 +755,13 @@ def criticalCellLowerEquiv (hpair : K.IsCancellablePair V σ₀ τ₀) :
    fun c ↦ ⟨c.1.1, (hpair.isCritical_cancelPair_iff c.1.1.1).mpr ⟨c.1.2,
       fun h ↦ absurd ((c.1.1.2.symm.trans (congrArg (·.1.card) h)).trans σ₀.2) (by omega),
       fun h ↦ c.2 (Subtype.ext h)⟩⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Off-degree (`q ≠ k`) step-trajectory bijection between `K.cancelPair V hpair` and `V`. -/
 def stepTrajectoryEquivOfNe (hpair : K.IsCancellablePair V σ₀ τ₀) {q : ℕ} (hq : q ≠ k)
     (β : K.RealizationCell (q + 1)) (α : K.RealizationCell q) :
     K.StepTrajectory (K.cancelPair V hpair) β α ≃ K.StepTrajectory V β α := StepTrajectory.equivOfEq
   (fun _ _ ↦ mem_reverseAlong_iff_of_card_ne hpair.uniqueTrajectory (by omega)) β α
+
 /-- `IsCancellablePair.stepTrajectoryEquivOfNe` preserves algebraic trajectory weights. -/
 @[simp] theorem weight_stepTrajectoryEquivOfNe [LinearOrder ι] (R : Type v) [Ring R]
     (hpair : K.IsCancellablePair V σ₀ τ₀) {q : ℕ} (hq : q ≠ k) (β : K.RealizationCell (q + 1))
@@ -695,13 +770,16 @@ def stepTrajectoryEquivOfNe (hpair : K.IsCancellablePair V σ₀ τ₀) {q : ℕ
   StepTrajectory.weight_equivOfEq R _ β α S
 end IsCancellablePair
 private abbrev K3 : AbstractSimplicialComplex (Fin 3) := ⊤
+
 private def cell3 (q : ℕ) (s : Finset (Fin 3)) (h : s.Nonempty := by decide)
     (hc : s.card = q + 1 := by decide) : K3.RealizationCell q :=
   ⟨⟨s, TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr h⟩, hc⟩
+
 private theorem single_unique_empty {k : ℕ} {σ : K.RealizationCell (k + 1)}
     {τ : K.RealizationCell k} (hs : τ.1.1 ⊆ σ.1.1) : K.IsCancellablePair ∅ σ τ :=
   ⟨K.isFieldCritical_empty σ.1, K.isFieldCritical_empty τ.1, .single σ τ hs (Set.notMem_empty _),
     fun | ⟨_, .nil, _, _⟩ => rfl | ⟨_, .cons _ _ _ _ hp _, _, _⟩ => False.elim hp⟩
+
 /-- Positive `Fin 3` witness: two cancellable pairs yielding a nonempty gradient field. -/
 theorem exists_isSimultaneouslyCancellable_fin_three :
     ∃ (σ : Fin 2 → (⊤ : AbstractSimplicialComplex (Fin 3)).RealizationCell 1)
@@ -721,6 +799,7 @@ theorem exists_isSimultaneouslyCancellable_fin_three :
   exact ⟨σ, τ, hsim, ⟨((τ 0).1, (σ 0).1), .inr (Set.mem_iUnion.mpr ⟨0,
     (hsim.2.1 0).eq_uniqueTrajectory (.single _ _ (by decide) (by simp)) ▸ List.Mem.head _⟩)⟩,
     hsim.isGradientVectorField_simultaneousCancel K3.isGradientVectorField_empty⟩
+
 /-- Negative `Fin 3` witness: three individually cancellable pairs forming a `3`-cycle. -/
 theorem exists_cancellable_not_isSimultaneouslyCancellable_fin_three :
     ∃ (σ : Fin 3 → (⊤ : AbstractSimplicialComplex (Fin 3)).RealizationCell 1)

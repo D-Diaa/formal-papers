@@ -970,6 +970,7 @@ theorem domainHyperbolicDist_ball_zero_one {z w : ℂ}
     (le_iInf fun v ↦ by have hvw : (v : ℂ) = w := v.2.2; rw [hvw])
 
 private noncomputable def rhpToBall (R : ℝ) (z : ℂ) : ℂ := (z - R - 1) / (z - R + 1)
+
 private noncomputable def ballToRhp (R : ℝ) (u : ℂ) : ℂ := (R : ℂ) + (1 + u) / (1 - u)
 
 private lemma rhpToBall_mapsTo (R : ℝ) :

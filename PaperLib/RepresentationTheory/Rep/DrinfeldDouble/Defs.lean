@@ -377,13 +377,18 @@ instance instSMulIntHom (V W : DrinfeldDoubleRep k G) : SMul ℤ (V ⟶ W) where
         rw [map_zsmul, φ.comm_proj_apply] }
 
 @[simp] theorem zero_f {V W : DrinfeldDoubleRep k G} : (0 : V ⟶ W).f = 0 := rfl
+
 @[simp] theorem add_f {V W : DrinfeldDoubleRep k G} (φ ψ : V ⟶ W) :
     (φ + ψ).f = φ.f + ψ.f := rfl
+
 @[simp] theorem neg_f {V W : DrinfeldDoubleRep k G} (φ : V ⟶ W) : (-φ).f = -φ.f := rfl
+
 @[simp] theorem sub_f {V W : DrinfeldDoubleRep k G} (φ ψ : V ⟶ W) :
     (φ - ψ).f = φ.f - ψ.f := rfl
+
 @[simp] theorem nsmul_f {V W : DrinfeldDoubleRep k G} (n : ℕ) (φ : V ⟶ W) :
     (n • φ).f = n • φ.f := rfl
+
 @[simp] theorem zsmul_f {V W : DrinfeldDoubleRep k G} (n : ℤ) (φ : V ⟶ W) :
     (n • φ).f = n • φ.f := rfl
 

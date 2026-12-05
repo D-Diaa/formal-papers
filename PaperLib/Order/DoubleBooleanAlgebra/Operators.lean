@@ -129,10 +129,13 @@ $\mathbf{C}(\bot \sqcup \bot) = \bot \sqcup \bot$. -/
 
 /-- The dual interior operator $\mathbf{I}^d(x) := \neg\mathbf{I}(\neg x)$. -/
 @[expose] def dualI (x : D) : D := neg (opI (neg x))
+
 /-- Unfolding lemma for `dualI`. -/
 theorem dualI_def (x : D) : dualI x = neg (opI (neg x)) := rfl
+
 /-- The dual closure operator $\mathbf{C}^d(x) := \lrcorner\mathbf{C}(\lrcorner x)$. -/
 @[expose] def dualC (x : D) : D := opp (opC (opp x))
+
 /-- Unfolding lemma for `dualC`. -/
 theorem dualC_def (x : D) : dualC x = opp (opC (opp x)) := rfl
 
@@ -140,6 +143,7 @@ theorem dualC_def (x : D) : dualC x = opp (opC (opp x)) := rfl
 $\mathbf{I}^d(x) \sqcap \mathbf{I}^d(x) = \mathbf{I}^d(x)$. -/
 @[simp, grind =] theorem dualI_idem_inf (x : D) : dualI x ⊓ dualI x = dualI x := by
   rw [dualI_def, neg_inf_neg_self]
+
 /-- Values of $\mathbf{C}^d$ are join-idempotent:
 $\mathbf{C}^d(x) \sqcup \mathbf{C}^d(x) = \mathbf{C}^d(x)$. -/
 @[simp, grind =] theorem dualC_idem_sup (x : D) : dualC x ⊔ dualC x = dualC x := by
@@ -148,20 +152,25 @@ $\mathbf{C}^d(x) \sqcup \mathbf{C}^d(x) = \mathbf{C}^d(x)$. -/
 /-- Intertwining of $\mathbf{I}$ and $\neg$: $\mathbf{I}(\neg x) = \neg\mathbf{I}^d(x)$. -/
 theorem opI_neg (x : D) : opI (neg x) = neg (dualI x) := by
   rw [dualI_def, neg_neg_eq_inf_self, opI_idem_inf]
+
 /-- Intertwining of $\mathbf{I}^d$ and $\neg$: $\mathbf{I}^d(\neg x) = \neg\mathbf{I}(x)$. -/
 theorem dualI_neg (x : D) : dualI (neg x) = neg (opI x) := by
   rw [dualI_def, neg_neg_eq_inf_self, opI_inf_self]
+
 /-- Recovering $\mathbf{I}$ from $\mathbf{I}^d$: $\neg\mathbf{I}^d(\neg x) = \mathbf{I}(x)$. -/
 theorem neg_dualI_neg (x : D) : neg (dualI (neg x)) = opI x := by
   rw [dualI_neg, neg_neg_eq_inf_self, opI_idem_inf]
+
 /-- Intertwining of $\mathbf{C}$ and $\lrcorner$:
 $\mathbf{C}(\lrcorner x) = \lrcorner\mathbf{C}^d(x)$. -/
 theorem opC_opp (x : D) : opC (opp x) = opp (dualC x) := by
   rw [dualC_def, opp_opp_eq_sup_self, opC_idem_sup]
+
 /-- Intertwining of $\mathbf{C}^d$ and $\lrcorner$:
 $\mathbf{C}^d(\lrcorner x) = \lrcorner\mathbf{C}(x)$. -/
 theorem dualC_opp (x : D) : dualC (opp x) = opp (opC x) := by
   rw [dualC_def, opp_opp_eq_sup_self, opC_sup_self]
+
 /-- Recovering $\mathbf{C}$ from $\mathbf{C}^d$:
 $\lrcorner\mathbf{C}^d(\lrcorner x) = \mathbf{C}(x)$. -/
 theorem opp_dualC_opp (x : D) : opp (dualC (opp x)) = opC x := by
@@ -174,6 +183,7 @@ theorem dualI_mono : ∀ ⦃x y : D⦄, x ⊑ y → dualI x ⊑ dualI y := by
   have hop : opI (neg y) ⊑ opI (neg x) := opI_mono hneg
   rw [dualI_def, dualI_def]
   exact ((dbaLE_iff_neg_and_opp (opI (neg y)) (opI (neg x))).mp hop).1
+
 /-- Monotonicity of $\mathbf{C}^d$ with respect to `⊑`. -/
 theorem dualC_mono : ∀ ⦃x y : D⦄, x ⊑ y → dualC x ⊑ dualC y := by
   intro x y hxy
@@ -185,18 +195,23 @@ theorem dualC_mono : ∀ ⦃x y : D⦄, x ⊑ y → dualC x ⊑ dualC y := by
 /-- $\mathbf{I}^d$ respects the meet-projection: $\mathbf{I}^d(x \sqcap x) = \mathbf{I}^d(x)$. -/
 @[simp, grind =] theorem dualI_inf_self (x : D) : dualI (x ⊓ x) = dualI x := by
   rw [dualI_def, neg_inf_self, dualI_def]
+
 /-- $\mathbf{C}^d$ respects the join-projection: $\mathbf{C}^d(x \sqcup x) = \mathbf{C}^d(x)$. -/
 @[simp, grind =] theorem dualC_sup_self (x : D) : dualC (x ⊔ x) = dualC x := by
   rw [dualC_def, opp_sup_self, dualC_def]
+
 /-- $\mathbf{I}^d$ distributes over derived Boolean join `bSup`. -/
 theorem dualI_bSup (x y : D) : dualI (bSup x y) = bSup (dualI x) (dualI y) := by
   rw [dualI_def, neg_bSup, opI_inf, bSup_def, ← opI_neg, ← opI_neg]
+
 /-- $\mathbf{C}^d$ distributes over derived Boolean meet `bInf`. -/
 theorem dualC_bInf (x y : D) : dualC (bInf x y) = bInf (dualC x) (dualC y) := by
   rw [dualC_def, opp_bInf, opC_sup, bInf_def, ← opC_opp, ← opC_opp]
+
 /-- $\mathbf{I}^d$ fixes $\bot$: $\mathbf{I}^d(\bot) = \bot$. -/
 @[simp, grind =] theorem dualI_bot : dualI (⊥ : D) = ⊥ := by
   rw [dualI_def, opI_neg_bot, neg_neg_eq_inf_self, inf_bot]
+
 /-- $\mathbf{C}^d$ fixes $\top$: $\mathbf{C}^d(\top) = \top$. -/
 @[simp, grind =] theorem dualC_top : dualC (⊤ : D) = ⊤ := by
   rw [dualC_def, opC_opp_top, opp_opp_eq_sup_self, sup_top]
@@ -349,9 +364,12 @@ theorem toDoubleBooleanHom_injective :
 
 @[simp, grind =] theorem coe_toDoubleBooleanHom (f : DoubleBooleanOpHom D M) :
     (f.toDoubleBooleanHom : D → M) = f := rfl
+
 @[simp, grind =] theorem toDoubleBooleanHom_apply (f : DoubleBooleanOpHom D M) (x : D) :
     f.toDoubleBooleanHom x = f x := rfl
+
 @[simp, grind =] theorem toFun_eq_coe (f : DoubleBooleanOpHom D M) : f.toFun = f := rfl
+
 @[simp, grind =] theorem coe_mk (f : DoubleBooleanHom D M) (hi hc) (x : D) :
     (⟨f, hi, hc⟩ : DoubleBooleanOpHom D M) x = f x := rfl
 
@@ -361,27 +379,38 @@ theorem toDoubleBooleanHom_injective :
 
 @[simp, grind =] theorem map_inf (f : DoubleBooleanOpHom D M) (x y : D) :
     f (x ⊓ y) = f x ⊓ f y := f.toDoubleBooleanHom.map_inf x y
+
 @[simp, grind =] theorem map_sup (f : DoubleBooleanOpHom D M) (x y : D) :
     f (x ⊔ y) = f x ⊔ f y := f.toDoubleBooleanHom.map_sup x y
+
 @[simp, grind =] theorem map_neg (f : DoubleBooleanOpHom D M) (x : D) :
     f (neg x) = neg (f x) := f.toDoubleBooleanHom.map_neg x
+
 @[simp, grind =] theorem map_opp (f : DoubleBooleanOpHom D M) (x : D) :
     f (opp x) = opp (f x) := f.toDoubleBooleanHom.map_opp x
+
 @[simp, grind =] theorem map_top (f : DoubleBooleanOpHom D M) : f ⊤ = ⊤ :=
   f.toDoubleBooleanHom.map_top
+
 @[simp, grind =] theorem map_bot (f : DoubleBooleanOpHom D M) : f ⊥ = ⊥ :=
   f.toDoubleBooleanHom.map_bot
+
 @[simp, grind =] theorem map_bSup (f : DoubleBooleanOpHom D M) (x y : D) :
     f (bSup x y) = bSup (f x) (f y) := f.toDoubleBooleanHom.map_bSup x y
+
 @[simp, grind =] theorem map_bInf (f : DoubleBooleanOpHom D M) (x y : D) :
     f (bInf x y) = bInf (f x) (f y) := f.toDoubleBooleanHom.map_bInf x y
+
 @[simp, grind =] theorem map_opI (f : DoubleBooleanOpHom D M) (x : D) :
     f (opI x) = opI (f x) := f.map_opI' x
+
 @[simp, grind =] theorem map_opC (f : DoubleBooleanOpHom D M) (x : D) :
     f (opC x) = opC (f x) := f.map_opC' x
+
 @[simp, grind =] theorem map_dualI (f : DoubleBooleanOpHom D M) (x : D) :
     f (dualI x) = dualI (f x) := by
   rw [dualI_def, dualI_def, map_neg, map_opI, map_neg]
+
 @[simp, grind =] theorem map_dualC (f : DoubleBooleanOpHom D M) (x : D) :
     f (dualC x) = dualC (f x) := by
   rw [dualC_def, dualC_def, map_opp, map_opC, map_opp]
@@ -452,8 +481,10 @@ theorem toDoubleBooleanIso_injective :
 
 @[simp, grind =] theorem coe_toDoubleBooleanIso (e : DoubleBooleanOpIso D M) :
     (e.toDoubleBooleanIso : D → M) = e := rfl
+
 @[simp, grind =] theorem toDoubleBooleanIso_apply (e : DoubleBooleanOpIso D M) (x : D) :
     e.toDoubleBooleanIso x = e x := rfl
+
 @[simp, grind =] theorem toEquiv_apply (e : DoubleBooleanOpIso D M) (x : D) :
     e.toEquiv x = e x := rfl
 
@@ -463,18 +494,25 @@ theorem toDoubleBooleanIso_injective :
 
 @[simp, grind =] theorem map_inf (e : DoubleBooleanOpIso D M) (x y : D) :
     e (x ⊓ y) = e x ⊓ e y := e.toDoubleBooleanIso.map_inf x y
+
 @[simp, grind =] theorem map_sup (e : DoubleBooleanOpIso D M) (x y : D) :
     e (x ⊔ y) = e x ⊔ e y := e.toDoubleBooleanIso.map_sup x y
+
 @[simp, grind =] theorem map_neg (e : DoubleBooleanOpIso D M) (x : D) :
     e (neg x) = neg (e x) := e.toDoubleBooleanIso.map_neg x
+
 @[simp, grind =] theorem map_opp (e : DoubleBooleanOpIso D M) (x : D) :
     e (opp x) = opp (e x) := e.toDoubleBooleanIso.map_opp x
+
 @[simp, grind =] theorem map_top (e : DoubleBooleanOpIso D M) : e ⊤ = ⊤ :=
   e.toDoubleBooleanIso.map_top
+
 @[simp, grind =] theorem map_bot (e : DoubleBooleanOpIso D M) : e ⊥ = ⊥ :=
   e.toDoubleBooleanIso.map_bot
+
 @[simp, grind =] theorem map_opI (e : DoubleBooleanOpIso D M) (x : D) :
     e (opI x) = opI (e x) := e.map_opI' x
+
 @[simp, grind =] theorem map_opC (e : DoubleBooleanOpIso D M) (x : D) :
     e (opC x) = opC (e x) := e.map_opC' x
 
@@ -485,8 +523,10 @@ theorem toDoubleBooleanIso_injective :
   map_opC' := e.map_opC'
 
 @[simp, grind =] theorem toHom_apply (e : DoubleBooleanOpIso D M) (x : D) : e.toHom x = e x := rfl
+
 @[simp, grind =] theorem map_dualI (e : DoubleBooleanOpIso D M) (x : D) :
     e (dualI x) = dualI (e x) := e.toHom.map_dualI x
+
 @[simp, grind =] theorem map_dualC (e : DoubleBooleanOpIso D M) (x : D) :
     e (dualC x) = dualC (e x) := e.toHom.map_dualC x
 
@@ -513,8 +553,10 @@ variable (D) in
 
 @[simp, grind =] theorem symm_apply_apply (e : DoubleBooleanOpIso D M) (x : D) :
     symm e (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : DoubleBooleanOpIso D M) (y : M) :
     e (symm e y) = y := e.right_inv y
+
 @[simp, grind =] theorem symm_symm (e : DoubleBooleanOpIso D M) :
     symm (symm e) = e := rfl
 
@@ -541,6 +583,7 @@ variable (D) in
 
 @[simp, grind =] theorem ofBijective_apply (f : DoubleBooleanOpHom D M)
     (hf : Function.Bijective f) (x : D) : ofBijective f hf x = f x := rfl
+
 @[simp, grind =] theorem map_dbaLE_iff (e : DoubleBooleanOpIso D M) (x y : D) :
     e x ⊑ e y ↔ x ⊑ y :=
   e.toDoubleBooleanIso.map_dbaLE_iff x y
@@ -575,12 +618,15 @@ def trivialProjectionOperators (D : Type*) [DoubleBooleanAlgebra D] : DoubleBool
 
 @[simp, grind =] theorem trivialProjectionOperators_opI {D : Type*} [DoubleBooleanAlgebra D]
     (x : D) : @opI D _ (trivialProjectionOperators D) x = x ⊓ x := rfl
+
 @[simp, grind =] theorem trivialProjectionOperators_opC {D : Type*} [DoubleBooleanAlgebra D]
     (x : D) : @opC D _ (trivialProjectionOperators D) x = x ⊔ x := rfl
+
 @[simp, grind =] theorem trivialProjectionOperators_dualI {D : Type*} [DoubleBooleanAlgebra D]
     (x : D) : @dualI D _ (trivialProjectionOperators D) x = x ⊓ x := by
   let _ : DoubleBooleanOperators D := trivialProjectionOperators D
   rw [dualI_def, trivialProjectionOperators_opI, neg_inf_neg_self, neg_neg_eq_inf_self]
+
 @[simp, grind =] theorem trivialProjectionOperators_dualC {D : Type*} [DoubleBooleanAlgebra D]
     (x : D) : @dualC D _ (trivialProjectionOperators D) x = x ⊔ x := by
   let _ : DoubleBooleanOperators D := trivialProjectionOperators D
@@ -616,6 +662,7 @@ def booleanAlgebraOperators (B : Type*) [BooleanAlgebra B] :
 
 @[simp, grind =] theorem booleanAlgebraOperators_opI {B : Type*} [BooleanAlgebra B] (x : B) :
     @opI B BooleanAlgebra.toDoubleBooleanAlgebra (booleanAlgebraOperators B) x = x := rfl
+
 @[simp, grind =] theorem booleanAlgebraOperators_opC {B : Type*} [BooleanAlgebra B] (x : B) :
     @opC B BooleanAlgebra.toDoubleBooleanAlgebra (booleanAlgebraOperators B) x = x := rfl
 
@@ -700,16 +747,19 @@ theorem indiscreteSetOperators_opI_of_eq_univ (α : Type*) {A : Set α} (hA : A 
       Set.univ := by
   change @ite _ (A = Set.univ) (Classical.propDecidable _) Set.univ ∅ = Set.univ
   exact ite_eq_left_iff.mpr fun h ↦ False.elim (h hA)
+
 /-- On any proper subset `A ≠ Set.univ`, `indiscreteSetOperators α` evaluates `opI` to `∅`. -/
 theorem indiscreteSetOperators_opI_of_ne_univ (α : Type*) {A : Set α} (hA : A ≠ Set.univ) :
     @opI (Set α) BooleanAlgebra.toDoubleBooleanAlgebra (indiscreteSetOperators α) A = ∅ := by
   change @ite _ (A = Set.univ) (Classical.propDecidable _) Set.univ ∅ = ∅
   exact ite_eq_right_iff.mpr fun h ↦ False.elim (hA h)
+
 /-- On `∅`, `indiscreteSetOperators α` evaluates `opC` to `∅`. -/
 theorem indiscreteSetOperators_opC_of_eq_empty (α : Type*) {A : Set α} (hA : A = ∅) :
     @opC (Set α) BooleanAlgebra.toDoubleBooleanAlgebra (indiscreteSetOperators α) A = ∅ := by
   change @ite _ (A = ∅) (Classical.propDecidable _) ∅ Set.univ = ∅
   exact ite_eq_left_iff.mpr fun h ↦ False.elim (h hA)
+
 /-- On any nonempty subset `A ≠ ∅`, `indiscreteSetOperators α` evaluates `opC` to `Set.univ`. -/
 theorem indiscreteSetOperators_opC_of_ne_empty (α : Type*) {A : Set α} (hA : A ≠ ∅) :
     @opC (Set α) BooleanAlgebra.toDoubleBooleanAlgebra (indiscreteSetOperators α) A =

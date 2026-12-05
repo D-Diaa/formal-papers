@@ -62,15 +62,20 @@ variable {R : Type u} {C : Type v} {M : Type w} [CommSemiring R]
 satisfies `L.toSubmodule ⊓ N.toSubmodule ≠ ⊥`. -/
 def IsEssential (N : Subcomodule R C M) : Prop :=
   ∀ L : Subcomodule R C M, L ≠ ⊥ → (L.toSubmodule ⊓ N.toSubmodule) ≠ ⊥
+
 theorem isEssential_def (N : Subcomodule R C M) :
     N.IsEssential = (∀ L : Subcomodule R C M, L ≠ ⊥ → (L.toSubmodule ⊓ N.toSubmodule) ≠ ⊥) := rfl
+
 @[grind =] theorem isEssential_iff {N : Subcomodule R C M} :
     N.IsEssential ↔ ∀ L : Subcomodule R C M, L ≠ ⊥ → (L.toSubmodule ⊓ N.toSubmodule) ≠ ⊥ := Iff.rfl
+
 theorem isEssential_iff_eq_bot {N : Subcomodule R C M} :
     N.IsEssential ↔ ∀ L : Subcomodule R C M, L.toSubmodule ⊓ N.toSubmodule = ⊥ → L = ⊥ :=
   ⟨fun h L hLN ↦ by_contra fun hL ↦ h L hL hLN, fun h L hL hLN ↦ hL (h L hLN)⟩
+
 @[simp] theorem isEssential_top : (⊤ : Subcomodule R C M).IsEssential := fun L hL ↦ by
   rwa [top_toSubmodule, inf_top_eq, ne_eq, toSubmodule_eq_bot]
+
 @[simp] theorem isEssential_bot_iff : (⊥ : Subcomodule R C M).IsEssential ↔ Subsingleton M := by
   rw [isEssential_iff_eq_bot]
   refine ⟨fun h ↦ ⟨fun x y ↦ ?_⟩, fun hSub L _ ↦ ext fun m ↦ ?_⟩
@@ -88,19 +93,25 @@ theorem IsEssential.mono {K N : Subcomodule R C M} (hK : K.IsEssential) (hKN : K
 subcomodule `L ≤ N` satisfies `L.toSubmodule ⊓ K.toSubmodule ≠ ⊥`. -/
 def IsEssentialIn (K N : Subcomodule R C M) : Prop :=
   K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L ≠ ⊥ → (L.toSubmodule ⊓ K.toSubmodule) ≠ ⊥
+
 theorem isEssentialIn_def (K N : Subcomodule R C M) : K.IsEssentialIn N =
     (K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L ≠ ⊥ → (L.toSubmodule ⊓ K.toSubmodule) ≠ ⊥) := rfl
+
 @[grind =] theorem isEssentialIn_iff {K N : Subcomodule R C M} : K.IsEssentialIn N ↔
     K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L ≠ ⊥ → (L.toSubmodule ⊓ K.toSubmodule) ≠ ⊥ := Iff.rfl
+
 theorem isEssentialIn_iff_eq_bot {K N : Subcomodule R C M} : K.IsEssentialIn N ↔
     K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L.toSubmodule ⊓ K.toSubmodule = ⊥ → L = ⊥ :=
   ⟨fun ⟨hle, h⟩ ↦ ⟨hle, fun L hLN hLK ↦ by_contra fun hL ↦ h L hLN hL hLK⟩,
    fun ⟨hle, h⟩ ↦ ⟨hle, fun L hLN hL hLK ↦ hL (h L hLN hLK)⟩⟩
+
 @[simp] theorem isEssentialIn_self (N : Subcomodule R C M) : N.IsEssentialIn N :=
   ⟨le_rfl, fun L hLN hL ↦ by
     rwa [inf_of_le_left (toSubmodule_le_toSubmodule.mpr hLN), ne_eq, toSubmodule_eq_bot]⟩
+
 @[simp] theorem isEssentialIn_top_iff {K : Subcomodule R C M} : K.IsEssentialIn ⊤ ↔ K.IsEssential :=
   ⟨fun h L hL ↦ h.2 L le_top hL, fun h ↦ ⟨le_top, fun L _ hL ↦ h L hL⟩⟩
+
 @[simp] theorem bot_isEssentialIn_iff {N : Subcomodule R C M} :
     (⊥ : Subcomodule R C M).IsEssentialIn N ↔ N = ⊥ :=
   ⟨fun h ↦ by_contra fun hN ↦ h.2 N le_rfl hN (by simp), fun h ↦ h ▸ isEssentialIn_self N⟩
@@ -118,18 +129,24 @@ theorem IsEssentialIn.mono_right {K N₁ N₂ : Subcomodule R C M}
 
 /-- A subcomodule `N` is **closed** in `M` if it admits no proper relative essential extension. -/
 def IsClosed (N : Subcomodule R C M) : Prop := ∀ N' : Subcomodule R C M, N.IsEssentialIn N' → N = N'
+
 theorem isClosed_def (N : Subcomodule R C M) :
     N.IsClosed = (∀ N' : Subcomodule R C M, N.IsEssentialIn N' → N = N') := rfl
+
 @[grind =] theorem isClosed_iff {N : Subcomodule R C M} :
     N.IsClosed ↔ ∀ N' : Subcomodule R C M, N.IsEssentialIn N' → N = N' := Iff.rfl
+
 @[simp] theorem isClosed_bot : (⊥ : Subcomodule R C M).IsClosed :=
   fun _ h ↦ (bot_isEssentialIn_iff.mp h).symm
+
 @[simp] theorem isClosed_top : (⊤ : Subcomodule R C M).IsClosed := fun _ h ↦ (top_unique h.1).symm
 
 /-- `N'` is a **closure** of `N` in `M` when `N'` is closed in `M` and `N.IsEssentialIn N'`. -/
 def IsClosureOf (N' N : Subcomodule R C M) : Prop := N'.IsClosed ∧ N.IsEssentialIn N'
+
 theorem isClosureOf_def (N' N : Subcomodule R C M) :
     N'.IsClosureOf N = (N'.IsClosed ∧ N.IsEssentialIn N') := rfl
+
 @[simp, grind =] theorem isClosureOf_iff {N' N : Subcomodule R C M} :
     N'.IsClosureOf N ↔ N'.IsClosed ∧ N.IsEssentialIn N' := Iff.rfl
 
@@ -137,12 +154,16 @@ theorem isClosureOf_def (N' N : Subcomodule R C M) :
 subcomodule `K'` whose underlying submodule is complementary to `K.toSubmodule`. -/
 def IsSummand (K : Subcomodule R C M) : Prop :=
   ∃ K' : Subcomodule R C M, IsCompl K.toSubmodule K'.toSubmodule
+
 theorem isSummand_def (K : Subcomodule R C M) :
     K.IsSummand = (∃ K' : Subcomodule R C M, IsCompl K.toSubmodule K'.toSubmodule) := rfl
+
 @[grind =] theorem isSummand_iff {K : Subcomodule R C M} :
     K.IsSummand ↔ ∃ K' : Subcomodule R C M, IsCompl K.toSubmodule K'.toSubmodule := Iff.rfl
+
 @[simp] theorem isSummand_bot : (⊥ : Subcomodule R C M).IsSummand :=
   ⟨⊤, by simpa only [bot_toSubmodule, top_toSubmodule] using isCompl_bot_top⟩
+
 @[simp] theorem isSummand_top : (⊤ : Subcomodule R C M).IsSummand :=
   ⟨⊥, by simpa only [top_toSubmodule, bot_toSubmodule] using isCompl_top_bot⟩
 
@@ -163,9 +184,11 @@ class IsUniformComodule : Prop where
   nontrivial : Nontrivial M
   /-- Every nonzero subcomodule of a uniform comodule is essential. -/
   isEssential_of_ne_bot : ∀ A : Subcomodule R C M, A ≠ ⊥ → A.IsEssential
+
 @[grind =] theorem isUniformComodule_iff :
     IsUniformComodule R C M ↔ Nontrivial M ∧ ∀ A : Subcomodule R C M, A ≠ ⊥ → A.IsEssential :=
   ⟨fun h ↦ ⟨h.nontrivial, h.isEssential_of_ne_bot⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩
+
 variable (R C M) in
 theorem isUniformComodule_def :
     IsUniformComodule R C M = (Nontrivial M ∧ ∀ A : Subcomodule R C M, A ≠ ⊥ → A.IsEssential) :=
@@ -198,12 +221,15 @@ variable {R : Type u} {C : Type v} {M : Type w} [CommRing R]
 theorem isEssential_iff_inf_eq_bot {N : Subcomodule R C M} :
     N.IsEssential ↔ ∀ L : Subcomodule R C M, L ⊓ N = ⊥ → L = ⊥ := by
   simp only [isEssential_iff_eq_bot, ← toSubmodule_eq_bot, inf_toSubmodule]
+
 private theorem isEssentialIn_iff_inf_ne_bot {K N : Subcomodule R C M} :
     K.IsEssentialIn N ↔ K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L ≠ ⊥ → L ⊓ K ≠ ⊥ := by
   simp only [isEssentialIn_iff, ne_eq, ← toSubmodule_eq_bot, inf_toSubmodule]
+
 theorem isEssentialIn_iff_inf_eq_bot {K N : Subcomodule R C M} :
     K.IsEssentialIn N ↔ K ≤ N ∧ ∀ L : Subcomodule R C M, L ≤ N → L ⊓ K = ⊥ → L = ⊥ := by
   simp only [isEssentialIn_iff_eq_bot, ← toSubmodule_eq_bot, inf_toSubmodule]
+
 @[simp] theorem comap_inf {P : Type x} [AddCommMonoid P] [Module R P] [Comodule R C P]
     (A B : Subcomodule R C P) (f : Comodule.Hom R C M P) :
     (A ⊓ B).comap f = A.comap f ⊓ B.comap f := rfl
@@ -211,21 +237,26 @@ theorem isEssentialIn_iff_inf_eq_bot {K N : Subcomodule R C M} :
 /-- Mapping any subcomodule of `N` along `N.subtype` lands inside `N`. -/
 theorem map_subtype_le (N : Subcomodule R C M) (L' : Subcomodule R C N) : L'.map N.subtype ≤ N :=
   map_le_iff.mpr fun x _ ↦ by rw [subtype_apply]; exact x.2
+
 @[simp] theorem comap_map_subtype (N : Subcomodule R C M) (L' : Subcomodule R C N) :
     (L'.map N.subtype).comap N.subtype = L' := by
   ext x; simp only [mem_comap, mem_map, subtype_apply]
   exact ⟨fun ⟨y, hy, hxy⟩ ↦ Subtype.ext hxy ▸ hy, fun hx ↦ ⟨x, hx, rfl⟩⟩
+
 @[simp] theorem map_comap_subtype_of_le {L N : Subcomodule R C M} (hLN : L ≤ N) :
     (L.comap N.subtype).map N.subtype = L := by
   ext m; simp only [mem_map, mem_comap, subtype_apply]
   exact ⟨fun ⟨x, hxL, hxm⟩ ↦ hxm ▸ hxL, fun hm ↦ ⟨⟨m, hLN hm⟩, hm, rfl⟩⟩
+
 @[simp] theorem comap_subtype_self (N : Subcomodule R C M) : N.comap N.subtype = ⊤ := by
   ext x; simp [x.2]
+
 @[simp] theorem comap_subtype_eq_bot_iff {L N : Subcomodule R C M} (hLN : L ≤ N) :
     L.comap N.subtype = ⊥ ↔ L = ⊥ :=
   ⟨fun h ↦ by rw [← map_comap_subtype_of_le hLN, h, map_bot],
    fun h ↦ eq_bot_iff.mpr fun x hx ↦ mem_bot.mpr (Subtype.ext (mem_bot.mp
      (by simpa only [h, mem_comap, subtype_apply] using hx)))⟩
+
 @[simp] theorem map_subtype_eq_bot_iff (N : Subcomodule R C M) (L' : Subcomodule R C N) :
     L'.map N.subtype = ⊥ ↔ L' = ⊥ :=
   ⟨fun h ↦ by rw [← comap_map_subtype N L', h, comap_subtype_eq_bot_iff bot_le],
@@ -242,9 +273,11 @@ noncomputable def subcomoduleOrderIso (N : Subcomodule R C M) :
   map_rel_iff' {A B} := ⟨fun h x hx ↦ by
     obtain ⟨y, hy, hxy⟩ := mem_map.mp (h (mem_map_of_mem N.subtype hx))
     exact Subtype.ext (by simpa only [subtype_apply] using hxy) ▸ hy, map_mono N.subtype⟩
+
 @[simp, grind =] theorem subcomoduleOrderIso_apply (N : Subcomodule R C M)
     (L' : Subcomodule R C N) :
     subcomoduleOrderIso N L' = ⟨L'.map N.subtype, map_subtype_le N L'⟩ := rfl
+
 @[simp, grind =] theorem subcomoduleOrderIso_symm_apply (N : Subcomodule R C M)
     (L : {L : Subcomodule R C M // L ≤ N}) :
     (subcomoduleOrderIso N).symm L = L.1.comap N.subtype := rfl
@@ -306,6 +339,7 @@ theorem isEssential_iff_isEssentialIn_and_isEssential {K N : Subcomodule R C M} 
     K.IsEssential ↔ K.IsEssentialIn N ∧ N.IsEssential := by
   rw [← isEssentialIn_top_iff (K := K), ← isEssentialIn_top_iff (K := N),
     isEssentialIn_iff_isEssentialIn_and_isEssentialIn hKN le_top]
+
 theorem isEssential_iff_comap_subtype_and_isEssential {K N : Subcomodule R C M} (hKN : K ≤ N) :
     K.IsEssential ↔ (K.comap N.subtype).IsEssential ∧ N.IsEssential := by
   rw [isEssential_iff_isEssentialIn_and_isEssential hKN, isEssentialIn_iff_comap_subtype hKN]
@@ -501,8 +535,10 @@ variable (R : Type u) (C : Type v) (M : Type w) [CommSemiring R]
 `K` of `M`. -/
 def HasCM1 : Prop :=
   ∀ A : Subcomodule R C M, ∃ K : Subcomodule R C M, K.IsSummand ∧ A.IsEssentialIn K
+
 theorem hasCM1_def : HasCM1 R C M =
     (∀ A : Subcomodule R C M, ∃ K : Subcomodule R C M, K.IsSummand ∧ A.IsEssentialIn K) := rfl
+
 @[grind =] theorem hasCM1_iff : HasCM1 R C M ↔
     ∀ A : Subcomodule R C M, ∃ K : Subcomodule R C M, K.IsSummand ∧ A.IsEssentialIn K := Iff.rfl
 
@@ -510,8 +546,10 @@ theorem hasCM1_def : HasCM1 R C M =
 direct summand of `M`. -/
 def HasCM3 : Prop :=
   ∀ N₁ N₂ : Subcomodule R C M, N₁.IsSummand → N₂.IsSummand → Disjoint N₁ N₂ → (N₁ ⊔ N₂).IsSummand
+
 theorem hasCM3_def : HasCM3 R C M = (∀ N₁ N₂ : Subcomodule R C M,
     N₁.IsSummand → N₂.IsSummand → Disjoint N₁ N₂ → (N₁ ⊔ N₂).IsSummand) := rfl
+
 @[grind =] theorem hasCM3_iff : HasCM3 R C M ↔ ∀ N₁ N₂ : Subcomodule R C M,
     N₁.IsSummand → N₂.IsSummand → Disjoint N₁ N₂ → (N₁ ⊔ N₂).IsSummand := Iff.rfl
 
@@ -519,17 +557,21 @@ theorem hasCM3_def : HasCM3 R C M = (∀ N₁ N₂ : Subcomodule R C M,
 class IsCSComodule : Prop where
   /-- Every subcomodule of `M` is relatively essential in a direct summand of `M`. -/
   hasCM1 : HasCM1 R C M
+
 @[grind =] theorem isCSComodule_iff : IsCSComodule R C M ↔ HasCM1 R C M :=
   ⟨fun h ↦ h.hasCM1, fun h ↦ ⟨h⟩⟩
+
 theorem isCSComodule_def : IsCSComodule R C M = HasCM1 R C M := propext (isCSComodule_iff R C M)
 
 /-- A right `C`-comodule `M` is **quasi-continuous** if it satisfies `(CM₁)` and `(CM₃)`. -/
 class IsQuasiContinuousComodule : Prop extends IsCSComodule R C M where
   /-- Binary internal direct sums of disjoint direct summands remain direct summands. -/
   hasCM3 : HasCM3 R C M
+
 @[grind =] theorem isQuasiContinuousComodule_iff :
     IsQuasiContinuousComodule R C M ↔ HasCM1 R C M ∧ HasCM3 R C M :=
   ⟨fun h ↦ ⟨h.hasCM1, h.hasCM3⟩, fun ⟨h1, h3⟩ ↦ { hasCM1 := h1, hasCM3 := h3 }⟩
+
 theorem isQuasiContinuousComodule_def :
     IsQuasiContinuousComodule R C M = (HasCM1 R C M ∧ HasCM3 R C M) :=
   propext (isQuasiContinuousComodule_iff R C M)
@@ -538,8 +580,10 @@ theorem isQuasiContinuousComodule_def :
 `C`-comodule to a direct summand `K` of `M` is itself a direct summand of `M`. -/
 def HasCM2 [Module.Flat R C] : Prop :=
   ∀ A K : Subcomodule R C M, K.IsSummand → Nonempty (Equiv R C A K) → A.IsSummand
+
 theorem hasCM2_def [Module.Flat R C] : HasCM2 R C M =
     (∀ A K : Subcomodule R C M, K.IsSummand → Nonempty (Equiv R C A K) → A.IsSummand) := rfl
+
 @[grind =] theorem hasCM2_iff [Module.Flat R C] : HasCM2 R C M ↔
     ∀ A K : Subcomodule R C M, K.IsSummand → Nonempty (Equiv R C A K) → A.IsSummand := Iff.rfl
 
@@ -548,9 +592,11 @@ theorem hasCM2_def [Module.Flat R C] : HasCM2 R C M =
 class IsContinuousComodule [Module.Flat R C] : Prop extends IsCSComodule R C M where
   /-- Every subcomodule isomorphic to a direct summand of `M` is a direct summand of `M`. -/
   hasCM2 : HasCM2 R C M
+
 @[grind =] theorem isContinuousComodule_iff [Module.Flat R C] :
     IsContinuousComodule R C M ↔ HasCM1 R C M ∧ HasCM2 R C M :=
   ⟨fun h ↦ ⟨h.hasCM1, h.hasCM2⟩, fun ⟨h1, h2⟩ ↦ { hasCM1 := h1, hasCM2 := h2 }⟩
+
 theorem isContinuousComodule_def [Module.Flat R C] :
     IsContinuousComodule R C M = (HasCM1 R C M ∧ HasCM2 R C M) :=
   propext (isContinuousComodule_iff R C M)
@@ -589,9 +635,11 @@ theorem IsCompletelyReducible.isContinuousComodule [Module.Flat R C]
 /-- Order-isomorphism on subcomodule lattices induced by `Comodule.Equiv`. -/
 def Equiv.subcomoduleOrderIso (e : Equiv R C M N) : Subcomodule R C M ≃o Subcomodule R C N :=
   Subcomodule.mapOrderIso e.toHom e.symm.toHom e.symm_comp_toHom e.toHom_comp_symm
+
 @[simp] theorem Equiv.subcomoduleOrderIso_apply (e : Equiv R C M N) (A : Subcomodule R C M) :
     e.subcomoduleOrderIso A = A.map e.toHom :=
   Subcomodule.mapOrderIso_apply e.toHom e.symm.toHom e.symm_comp_toHom e.toHom_comp_symm A
+
 @[simp] theorem Equiv.subcomoduleOrderIso_symm_apply (e : Equiv R C M N) (B : Subcomodule R C N) :
     e.subcomoduleOrderIso.symm B = B.map e.symm.toHom :=
   Subcomodule.mapOrderIso_symm_apply e.toHom e.symm.toHom e.symm_comp_toHom e.toHom_comp_symm B
@@ -678,6 +726,7 @@ is quasi-continuous. -/
 instance IsContinuousComodule.toIsQuasiContinuousComodule [h : IsContinuousComodule R C M] :
     IsQuasiContinuousComodule R C M where
   hasCM1 := h.hasCM1; hasCM3 := h.hasCM2.hasCM3
+
 theorem IsContinuousComodule.isQuasiContinuousComodule [IsContinuousComodule R C M] :
     IsQuasiContinuousComodule R C M := inferInstance
 
@@ -879,12 +928,14 @@ instance instSubsingletonSelfCoalgebra : Subsingleton (Comodule R R M) where
 /-- Over `C = R`, every `R`-linear map between right `R`-comodules is automatically colinear. -/
 def Hom.ofSelfCoalg [Comodule R R M] [Comodule R R N] (f : M →ₗ[R] N) : Hom R R M N where
   toLinearMap := f; map_coact := LinearMap.ext fun m ↦ by simp [coact_self_eq_tmul_one]
+
 @[simp, grind =] theorem Hom.ofSelfCoalg_apply [Comodule R R M] [Comodule R R N]
     (f : M →ₗ[R] N) (m : M) : Hom.ofSelfCoalg f m = f m := rfl
 
 /-- Over `C = R`, every `R`-linear equivalence lifts to a right `R`-comodule equivalence. -/
 def Equiv.ofSelfCoalg [Comodule R R M] [Comodule R R N] (e : M ≃ₗ[R] N) : Equiv R R M N where
   toLinearEquiv := e; map_coact' := (Hom.ofSelfCoalg e.toLinearMap).map_coact
+
 @[simp, grind =] theorem Equiv.ofSelfCoalg_apply [Comodule R R M] [Comodule R R N]
     (e : M ≃ₗ[R] N) (m : M) : Equiv.ofSelfCoalg e m = e m := rfl
 
@@ -906,10 +957,13 @@ def selfCoalgOrderIso : Subcomodule R R M ≃o Submodule R M where
   left_inv _ := ext fun _ ↦ Iff.rfl
   right_inv _ := rfl
   map_rel_iff' := toSubmodule_le_toSubmodule
+
 @[simp, grind =] theorem selfCoalgOrderIso_apply (A : Subcomodule R R M) :
     selfCoalgOrderIso A = A.toSubmodule := rfl
+
 @[simp, grind =] theorem selfCoalgOrderIso_symm_toSubmodule (S : Submodule R M) :
     ((selfCoalgOrderIso (R := R) (M := M)).symm S).toSubmodule = S := rfl
+
 @[simp] theorem mem_selfCoalgOrderIso_symm {S : Submodule R M} {m : M} :
     m ∈ (selfCoalgOrderIso (R := R) (M := M)).symm S ↔ m ∈ S := Iff.rfl
 

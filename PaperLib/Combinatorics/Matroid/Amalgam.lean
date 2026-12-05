@@ -66,7 +66,9 @@ def IsAmalgam (M M₁ M₂ : Matroid α) : Prop :=
     M.IsAmalgam M₁ M₂ ↔ M.E = M₁.E ∪ M₂.E ∧ M ↾ M₁.E = M₁ ∧ M ↾ M₂.E = M₂ := Iff.rfl
 
 lemma IsAmalgam.ground_eq (h : M.IsAmalgam M₁ M₂) : M.E = M₁.E ∪ M₂.E := h.1
+
 lemma IsAmalgam.restrict_left (h : M.IsAmalgam M₁ M₂) : M ↾ M₁.E = M₁ := h.2.1
+
 lemma IsAmalgam.restrict_right (h : M.IsAmalgam M₁ M₂) : M ↾ M₂.E = M₂ := h.2.2
 
 /-- Symmetry of the amalgam relation in the two component matroids. -/

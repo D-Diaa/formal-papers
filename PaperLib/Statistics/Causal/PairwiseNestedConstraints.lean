@@ -42,14 +42,19 @@ namespace ProbabilityTheory
 
 private noncomputable def setFinset {V : Type*} [Fintype V] (R : Set V) : Finset V :=
   @Finset.filter V (· ∈ R) (Classical.decPred _) Finset.univ
+
 @[simp] private lemma mem_setFinset {V : Type*} [Fintype V] {R : Set V} {u : V} :
     u ∈ setFinset R ↔ u ∈ R := by simp [setFinset]
+
 @[simp] private lemma coe_setFinset {V : Type*} [Fintype V] (R : Set V) :
     ((setFinset R : Finset V) : Set V) = R := by ext u; simp
+
 @[simp] private lemma setFinset_univ {V : Type*} [Fintype V] :
     setFinset (Set.univ : Set V) = Finset.univ := by ext u; simp
+
 private lemma setFinset_insert {V : Type*} [DecidableEq V] [Fintype V] (r : V) (R : Set V) :
     setFinset (insert r R) = insert r (setFinset R) := by ext u; simp
+
 private lemma setFinset_sdiff_singleton {V : Type*} [DecidableEq V] [Fintype V] (R : Set V)
     (r : V) : setFinset (R \ {r}) = (setFinset R).erase r := by ext u; simp [and_comm]
 
@@ -58,9 +63,11 @@ variable {V : Type*} [Fintype V] {α : V → Type*}
 
 private noncomputable def subsetProdKernel (ν : ∀ v, α v → ℝ) (R : Set V) (x : ∀ v, α v) : ℝ :=
   ∏ v ∈ setFinset R, ν v (x v)
+
 private lemma dependsOn_subsetProdKernel (ν : ∀ v, α v → ℝ) (R : Set V) :
     DependsOn (subsetProdKernel ν R) R :=
   fun _ _ hxy ↦ Finset.prod_congr rfl fun v hv ↦ by rw [hxy v (mem_setFinset.mp hv)]
+
 private lemma subsetProdKernel_insert (ν : ∀ v, α v → ℝ) {R : Set V} {r : V} (hr : r ∉ R)
     (x : ∀ v, α v) :
     subsetProdKernel ν (insert r R) x = ν r (x r) * subsetProdKernel ν R x := by
@@ -178,15 +185,20 @@ end CylinderPairHelpers
 section PairDistributions
 
 private def margLeft (p_vw : Bool × Bool → ℝ) (b₁ : Bool) : ℝ := p_vw (b₁, true) + p_vw (b₁, false)
+
 private def margRight (p_vw : Bool × Bool → ℝ) (b₂ : Bool) : ℝ := p_vw (true, b₂) + p_vw (false, b₂)
+
 private lemma margLeft_pos {p_vw : Bool × Bool → ℝ} (hpos : ∀ b, 0 < p_vw b) (b₁ : Bool) :
     0 < margLeft p_vw b₁ := add_pos (hpos _) (hpos _)
+
 private lemma margRight_pos {p_vw : Bool × Bool → ℝ} (hpos : ∀ b, 0 < p_vw b) (b₂ : Bool) :
     0 < margRight p_vw b₂ := add_pos (hpos _) (hpos _)
+
 private lemma sum_margLeft {p_vw : Bool × Bool → ℝ} (hp : IsProbDist p_vw) :
     ∑ b₁ : Bool, margLeft p_vw b₁ = 1 := by
   have h := hp.sum_eq_one; simp only [Fintype.sum_prod_type, Fintype.sum_bool] at h ⊢
   dsimp only [margLeft]; linarith
+
 private lemma sum_margRight {p_vw : Bool × Bool → ℝ} (hp : IsProbDist p_vw) :
     ∑ b₂ : Bool, margRight p_vw b₂ = 1 := by
   have h := hp.sum_eq_one; simp only [Fintype.sum_prod_type, Fintype.sum_bool] at h ⊢
@@ -242,9 +254,11 @@ variable {V : Type*} [Fintype V]
 independent uniform `(1 / 2)` weights to the remaining `Fintype.card V - 2` coordinates. -/
 noncomputable def indepPairDist (v w : V) (p_vw : Bool × Bool → ℝ) (x : V → Bool) : ℝ :=
   p_vw (x v, x w) * (1 / 2 : ℝ) ^ (Fintype.card V - 2)
+
 theorem indepPairDist_def (v w : V) (p_vw : Bool × Bool → ℝ) :
     indepPairDist v w p_vw =
       fun x ↦ p_vw (x v, x w) * (1 / 2 : ℝ) ^ (Fintype.card V - 2) := by rfl
+
 @[simp, grind =] theorem indepPairDist_apply (v w : V) (p_vw : Bool × Bool → ℝ) (x : V → Bool) :
     indepPairDist v w p_vw x = p_vw (x v, x w) * (1 / 2 : ℝ) ^ (Fintype.card V - 2) := by rfl
 
@@ -392,9 +406,11 @@ theorem indepPairDist_pos (v w : V) {p_vw : Bool × Bool → ℝ} (hpos : ∀ b,
 /-- Strictly positive correlated binary bivariate distribution (`3 / 8` equal, `1 / 8` unequal). -/
 noncomputable def correlatedBoolPairDist (b : Bool × Bool) : ℝ :=
   if b.1 = b.2 then 3 / 8 else 1 / 8
+
 theorem correlatedBoolPairDist_def :
     correlatedBoolPairDist = fun b : Bool × Bool ↦ if b.1 = b.2 then (3 / 8 : ℝ) else 1 / 8 := by
   rfl
+
 @[simp, grind =] theorem correlatedBoolPairDist_apply (b : Bool × Bool) :
     correlatedBoolPairDist b = if b.1 = b.2 then 3 / 8 else 1 / 8 := by rfl
 
@@ -418,6 +434,7 @@ variable {V : Type*}
 
 private lemma induce_dir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).dir.Adj x y ↔ G.dir.Adj x.1 y.1 := by rw [dir_induce, Digraph.induce_adj]
+
 private lemma induce_bidir_adj {G : MixedGraph V} {S : Set V} {x y : S} :
     (G.induce S).bidir.Adj x y ↔ G.bidir.Adj x.1 y.1 := by rw [bidir_induce]; rfl
 
@@ -482,18 +499,22 @@ private lemma prod_inducedDistricts_setFinset (G : MixedGraph V) (R : Set V) (f 
 def HasNestedConstraint (G : MixedGraph V) (v w : V) : Prop :=
   v ≠ w ∧ ∃ p_vw : Bool × Bool → ℝ,
     IsProbDist p_vw ∧ (∀ b, 0 < p_vw b) ∧ ¬ G.IsNestedMarkov (indepPairDist v w p_vw)
+
 theorem hasNestedConstraint_def (G : MixedGraph V) (v w : V) :
     G.HasNestedConstraint v w =
       (v ≠ w ∧ ∃ p_vw : Bool × Bool → ℝ,
         IsProbDist p_vw ∧ (∀ b, 0 < p_vw b) ∧ ¬ G.IsNestedMarkov (indepPairDist v w p_vw)) := by
   rfl
+
 @[grind =] theorem hasNestedConstraint_iff {G : MixedGraph V} {v w : V} :
     G.HasNestedConstraint v w ↔
       v ≠ w ∧ ∃ p_vw : Bool × Bool → ℝ,
         IsProbDist p_vw ∧ (∀ b, 0 < p_vw b) ∧ ¬ G.IsNestedMarkov (indepPairDist v w p_vw) := by
   rfl
+
 theorem HasNestedConstraint.ne {G : MixedGraph V} {v w : V} (h : G.HasNestedConstraint v w) :
     v ≠ w := h.1
+
 @[simp] theorem not_hasNestedConstraint_self (G : MixedGraph V) (v : V) :
     ¬ G.HasNestedConstraint v v := fun h ↦ h.1 rfl
 
@@ -633,6 +654,7 @@ private noncomputable def bidirPairKernel (v w : V) (p_vw : Bool × Bool → ℝ
     (x : V → Bool) : ℝ := by
   classical exact if v ∈ R ∨ w ∉ R then dirPairKernel v w p_vw R x
     else dirPairKernel w v (p_vw ∘ Prod.swap) R x
+
 private lemma bidirPairKernel_of_left {v w : V} {p_vw : Bool × Bool → ℝ} {R : Set V}
     (h : v ∈ R ∨ w ∉ R) : bidirPairKernel v w p_vw R = dirPairKernel v w p_vw R := by
   ext x; classical simp [bidirPairKernel, h]
@@ -918,9 +940,11 @@ theorem IsADMG.hasNestedConstraint_aridProjection_iff {G : MixedGraph V} (hG : G
 /-- Strictly positive correlated binary distribution on `Fin 2 → Bool` (`3 / 8` vs `1 / 8`). -/
 noncomputable def correlatedFinTwoDist (x : Fin 2 → Bool) : ℝ :=
   if x 0 = x 1 then 3 / 8 else 1 / 8
+
 theorem correlatedFinTwoDist_def :
     correlatedFinTwoDist = fun x : Fin 2 → Bool ↦ if x 0 = x 1 then (3 / 8 : ℝ) else 1 / 8 := by
   rfl
+
 @[simp, grind =] theorem correlatedFinTwoDist_apply (x : Fin 2 → Bool) :
     correlatedFinTwoDist x = if x 0 = x 1 then 3 / 8 else 1 / 8 := by rfl
 

@@ -321,10 +321,13 @@ theorem stepPermStar_iff {t u : Term} :
   reflTransGen_quotRel_alphaSetoid_mk_iff
 
 theorem StepPermStar.refl (t : Term) : StepPermStar t t := Relation.ReflTransGen.refl
+
 theorem StepPermStar.of_alphaEq {t u : Term} (h : AlphaEq t u) : StepPermStar t u :=
   stepPermStar_iff.mpr (Or.inl h)
+
 theorem StepPermStar.of_reflTransGen {t u : Term} (h : Relation.ReflTransGen StepPerm t u) :
     StepPermStar t u := Relation.reflTransGen_quotRel_of_reflTransGen h
+
 theorem StepPermStar.trans {t u v : Term} (h₁ : StepPermStar t u) (h₂ : StepPermStar u v) :
     StepPermStar t v := Relation.ReflTransGen.trans h₁ h₂
 
@@ -521,6 +524,7 @@ def level : CutObj → ℕ
   | .dist k => k
 
 @[simp] theorem level_esub (k n : ℕ) : (CutObj.esub k n).level = k := by rfl
+
 @[simp] theorem level_dist (k : ℕ) : (CutObj.dist k).level = k := by rfl
 
 /-- Boolean test recognizing explicit-substitution objects `a(k, n)`. -/
@@ -529,6 +533,7 @@ def isEsub : CutObj → Bool
   | .dist _ => false
 
 @[simp] theorem isEsub_esub (k n : ℕ) : (CutObj.esub k n).isEsub = true := by rfl
+
 @[simp] theorem isEsub_dist (k : ℕ) : (CutObj.dist k).isEsub = false := by rfl
 
 /-- Boolean test recognizing distributor objects `b(k)`. -/
@@ -537,6 +542,7 @@ def isDist : CutObj → Bool
   | .dist _ => true
 
 @[simp] theorem isDist_esub (k n : ℕ) : (CutObj.esub k n).isDist = false := by rfl
+
 @[simp] theorem isDist_dist (k : ℕ) : (CutObj.dist k).isDist = true := by rfl
 
 /-- Shifting the level component of a cut-measure object by `p`. -/
@@ -545,7 +551,9 @@ def shift (p : ℕ) : CutObj → CutObj
   | .dist k => .dist (p + k)
 
 @[simp] theorem shift_esub (p k n : ℕ) : CutObj.shift p (.esub k n) = .esub (p + k) n := by rfl
+
 @[simp] theorem shift_dist (p k : ℕ) : CutObj.shift p (.dist k) = .dist (p + k) := by rfl
+
 @[simp] theorem shift_zero (o : CutObj) : CutObj.shift 0 o = o := by cases o <;> simp
 
 theorem shift_shift (p q : ℕ) (o : CutObj) :
@@ -562,10 +570,13 @@ def lt : CutObj → CutObj → Prop
 
 @[simp] theorem lt_esub_esub (k₁ n₁ k₂ n₂ : ℕ) :
     CutObj.lt (.esub k₁ n₁) (.esub k₂ n₂) ↔ k₁ < k₂ ∨ (k₁ = k₂ ∧ n₁ < n₂) := Iff.rfl
+
 @[simp] theorem lt_esub_dist (k₁ n₁ k₂ : ℕ) :
     CutObj.lt (.esub k₁ n₁) (.dist k₂) ↔ k₁ ≤ k₂ := Iff.rfl
+
 @[simp] theorem lt_dist_esub (k₁ k₂ n₂ : ℕ) :
     CutObj.lt (.dist k₁) (.esub k₂ n₂) ↔ k₁ < k₂ := Iff.rfl
+
 @[simp] theorem lt_dist_dist (k₁ k₂ : ℕ) :
     CutObj.lt (.dist k₁) (.dist k₂) ↔ k₁ < k₂ := Iff.rfl
 
@@ -605,6 +616,7 @@ instance instPartialOrder : PartialOrder CutObj where
       · exact h
 
 theorem lt_iff {a b : CutObj} : a < b ↔ CutObj.lt a b := Iff.rfl
+
 theorem le_iff {a b : CutObj} : a ≤ b ↔ a = b ∨ CutObj.lt a b := Iff.rfl
 
 /-- Shifting by `p` is strictly monotone on `CutObj`. -/
@@ -696,14 +708,18 @@ def cutMeasure : Term → Multiset CutObj
       {CutObj.dist (t.level x)}
 
 @[simp] theorem cutMeasure_var (x : ℕ) : (Term.var x).cutMeasure = 0 := by rfl
+
 @[simp] theorem cutMeasure_lam (x : ℕ) (t : Term) : (Term.lam x t).cutMeasure = t.cutMeasure := by
   rfl
+
 @[simp] theorem cutMeasure_app (t u : Term) :
     (Term.app t u).cutMeasure = t.cutMeasure + u.cutMeasure := by rfl
+
 @[simp] theorem cutMeasure_esub (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .esub t x u).cutMeasure =
       t.cutMeasure + CutObj.shiftMultiset (t.level x + 1) u.cutMeasure +
         {CutObj.esub (t.level x + 1) u.size} := by rfl
+
 @[simp] theorem cutMeasure_dist (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .dist t x u).cutMeasure =
       t.cutMeasure + CutObj.shiftMultiset (t.level x) u.cutMeasure +
@@ -757,6 +773,7 @@ namespace Term
 def IsValue (t : Term) : Prop := ∃ x p, t = .lam x p ∧ p.IsPure
 
 theorem isValue_def (t : Term) : t.IsValue = (∃ x p, t = .lam x p ∧ p.IsPure) := by rfl
+
 theorem isValue_iff {t : Term} : t.IsValue ↔ ∃ x p, t = .lam x p ∧ p.IsPure := Iff.rfl
 
 theorem IsValue.isPure {t : Term} (h : t.IsValue) : t.IsPure := by
@@ -857,11 +874,15 @@ def ndv : Term → Finset ℕ
   | .cut .dist t x _ => t.ndv.erase x
 
 @[simp] theorem ndv_var (x : ℕ) : (Term.var x).ndv = {x} := by rfl
+
 @[simp] theorem ndv_lam (x : ℕ) (t : Term) : (Term.lam x t).ndv = ∅ := by rfl
+
 @[simp] theorem ndv_app (t u : Term) : (Term.app t u).ndv = t.ndv := by rfl
+
 @[simp] theorem ndv_esub (t : Term) (y : ℕ) (u : Term) :
     (Term.cut .esub t y u).ndv =
       if y ∈ t.ndv then t.ndv.erase y ∪ u.ndv else t.ndv := by rfl
+
 @[simp] theorem ndv_dist (t : Term) (x : ℕ) (u : Term) :
     (Term.cut .dist t x u).ndv = t.ndv.erase x := by rfl
 
@@ -1042,9 +1063,12 @@ def holes : NaryPureCtx → ℕ
   | .app c₁ c₂ => c₁.holes + c₂.holes
 
 @[simp] theorem holes_hole : NaryPureCtx.hole.holes = 1 := by rfl
+
 @[simp] theorem holes_var (x : ℕ) : (NaryPureCtx.var x).holes = 0 := by rfl
+
 @[simp] theorem holes_lam (x : ℕ) (c : NaryPureCtx) : (NaryPureCtx.lam x c).holes = c.holes := by
   rfl
+
 @[simp] theorem holes_app (c₁ c₂ : NaryPureCtx) :
     (NaryPureCtx.app c₁ c₂).holes = c₁.holes + c₂.holes := by rfl
 
@@ -1058,9 +1082,12 @@ def plug : NaryPureCtx → List Term → Term
 
 @[simp] theorem plug_hole_cons (t : Term) (ts : List Term) :
     NaryPureCtx.hole.plug (t :: ts) = t := by rfl
+
 @[simp] theorem plug_var (x : ℕ) (ts : List Term) : (NaryPureCtx.var x).plug ts = .var x := by rfl
+
 @[simp] theorem plug_lam (x : ℕ) (c : NaryPureCtx) (ts : List Term) :
     (NaryPureCtx.lam x c).plug ts = .lam x (c.plug ts) := by rfl
+
 @[simp] theorem plug_app (c₁ c₂ : NaryPureCtx) (ts : List Term) :
     (NaryPureCtx.app c₁ c₂).plug ts =
       .app (c₁.plug (ts.take c₁.holes)) (c₂.plug (ts.drop c₁.holes)) := by rfl
@@ -1099,13 +1126,16 @@ def thetaSkeleton (θ : Finset ℕ) : Term → NaryPureCtx
 
 @[simp] theorem thetaSkeleton_var (θ : Finset ℕ) (x : ℕ) :
     thetaSkeleton θ (.var x) = if Disjoint θ {x} then .hole else .var x := by rfl
+
 @[simp] theorem thetaSkeleton_lam (θ : Finset ℕ) (x : ℕ) (p : Term) :
     thetaSkeleton θ (.lam x p) =
       if Disjoint θ (p.fv.erase x) then .hole else .lam x (thetaSkeleton (insert x θ) p) := by rfl
+
 @[simp] theorem thetaSkeleton_app (θ : Finset ℕ) (p₁ p₂ : Term) :
     thetaSkeleton θ (.app p₁ p₂) =
       if Disjoint θ (p₁.fv ∪ p₂.fv) then .hole
       else .app (thetaSkeleton θ p₁) (thetaSkeleton θ p₂) := by rfl
+
 @[simp] theorem thetaSkeleton_cut (θ : Finset ℕ) (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     thetaSkeleton θ (.cut k t x u) = .hole := by rfl
 
@@ -1130,12 +1160,15 @@ def mfeList (θ : Finset ℕ) : Term → List Term
 
 @[simp] theorem mfeList_var (θ : Finset ℕ) (x : ℕ) :
     mfeList θ (.var x) = if Disjoint θ {x} then [.var x] else [] := by rfl
+
 @[simp] theorem mfeList_lam (θ : Finset ℕ) (x : ℕ) (p : Term) :
     mfeList θ (.lam x p) =
       if Disjoint θ (p.fv.erase x) then [.lam x p] else mfeList (insert x θ) p := by rfl
+
 @[simp] theorem mfeList_app (θ : Finset ℕ) (p₁ p₂ : Term) :
     mfeList θ (.app p₁ p₂) =
       if Disjoint θ (p₁.fv ∪ p₂.fv) then [.app p₁ p₂] else mfeList θ p₁ ++ mfeList θ p₂ := by rfl
+
 @[simp] theorem mfeList_cut (θ : Finset ℕ) (k : CutKind) (t : Term) (x : ℕ) (u : Term) :
     mfeList θ (.cut k t x u) = [.cut k t x u] := by rfl
 

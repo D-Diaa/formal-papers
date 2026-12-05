@@ -266,13 +266,16 @@ theorem posSemidef_iidSampleCovariance [Finite ι] {n : ℕ} (X : Fin n → Ω �
 
 private def sumCovDet {α : Type*} (s : Finset α) (c : ℝ) (v : α → EuclideanSpace ℝ ι) :
     Matrix ι ι ℝ := c • ∑ k ∈ s, sampleMat (v k)
+
 private lemma posSemidef_sumCovDet {α : Type*} [Finite ι] (s : Finset α) {c : ℝ} (hc : 0 ≤ c)
     (v : α → EuclideanSpace ℝ ι) : (sumCovDet s c v).PosSemidef :=
   (posSemidef_finset_sum s _ fun k _ ↦ posSemidef_vecMulVec_self (v k).ofLp).smul hc
+
 private lemma sumCovDet_split {α : Type*} [DecidableEq α] {s : Finset α} {k : α} (hk : k ∈ s)
     (c : ℝ) (v : α → EuclideanSpace ℝ ι) :
     sumCovDet s c v = sumCovDet (s.erase k) c v + c • sampleMat (v k) := by
   simp only [sumCovDet]; rw [← Finset.add_sum_erase _ _ hk, smul_add, add_comm]
+
 private lemma posSemidef_leaveOne_and_split [Finite ι] {n : ℕ}
     (X : Fin n → Ω → EuclideanSpace ℝ ι) (k0 : Fin n) (ω : Ω) :
     (sumCovDet (Finset.univ.erase k0) (n : ℝ)⁻¹ (fun j ↦ X j ω)).PosSemidef ∧
@@ -280,11 +283,13 @@ private lemma posSemidef_leaveOne_and_split [Finite ι] {n : ℕ}
       sumCovDet (Finset.univ.erase k0) (n : ℝ)⁻¹ (fun j ↦ X j ω) + (n : ℝ)⁻¹ • sampleMat (X k0 ω) :=
   ⟨posSemidef_sumCovDet _ (inv_nonneg.mpr (Nat.cast_nonneg n)) _,
    sumCovDet_split (Finset.mem_univ k0) (n : ℝ)⁻¹ (fun j ↦ X j ω)⟩
+
 private lemma continuous_quadForm_pair [Fintype ι] :
     Continuous fun p : Matrix ι ι ℝ × EuclideanSpace ℝ ι ↦ p.2.ofLp ⬝ᵥ (p.1 *ᵥ p.2.ofLp) := by
   classical
   exact (show (fun p : Matrix ι ι ℝ × EuclideanSpace ℝ ι ↦ p.2.ofLp ⬝ᵥ (p.1 *ᵥ p.2.ofLp)) =
     fun p ↦ ∑ i : ι, p.2.ofLp i * ∑ j : ι, evalMatCLM i j p.1 * p.2.ofLp j from rfl) ▸ by fun_prop
+
 private lemma continuous_trace_mul_const [Fintype ι] (S : Matrix ι ι ℝ) (c : ℝ) :
     Continuous fun B : Matrix ι ι ℝ ↦ c * (S * B).trace := by
   classical
@@ -296,21 +301,25 @@ variable [Fintype ι] [DecidableEq ι]
 
 private abbrev resSum {n : ℕ} (s : Finset (Fin n)) (X : Fin n → Ω → EuclideanSpace ℝ ι) (z : ℝ)
     (ω : Ω) : Matrix ι ι ℝ := (1 - z • sumCovDet s (n : ℝ)⁻¹ (fun j ↦ X j ω))⁻¹
+
 private lemma resolvent_mul_sub_one {S : Matrix ι ι ℝ} (hS : S.PosSemidef) {z : ℝ} (hz : z ≤ 0) :
     z • (S * (1 - z • S)⁻¹) = (1 - z • S)⁻¹ - 1 := by
   have hmul := Matrix.mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 (hS.isUnit_one_sub_smul hz))
   rw [Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul] at hmul
   exact eq_sub_of_add_eq (by rw [add_comm]; exact (eq_add_of_sub_eq hmul).symm)
+
 private lemma one_le_one_sub_mul_dotProduct_inv {S : Matrix ι ι ℝ} (hS : S.PosSemidef) {z c : ℝ}
     (hz : z ≤ 0) (hc : 0 ≤ c) (v : ι → ℝ) : 1 ≤ 1 - z * c * (v ⬝ᵥ ((1 - z • S)⁻¹ *ᵥ v)) := by
   nlinarith [mul_nonneg (mul_nonneg (neg_nonneg.mpr hz) hc) (show 0 ≤ v ⬝ᵥ ((1 - z • S)⁻¹ *ᵥ v) by
     simpa using (hS.posDef_one_sub_smul hz).inv.posSemidef.dotProduct_mulVec_nonneg v)]
+
 private lemma continuous_inner_toEuclideanLin (a : EuclideanSpace ℝ ι) :
     Continuous fun p : Matrix ι ι ℝ × EuclideanSpace ℝ ι ↦ ⟪p.1.toEuclideanLin a, p.2⟫_ℝ := by
   rw [show (fun p : Matrix ι ι ℝ × EuclideanSpace ℝ ι ↦ ⟪p.1.toEuclideanLin a, p.2⟫_ℝ) =
       fun p ↦ ∑ i : ι, (∑ j : ι, evalMatCLM i j p.1 * a.ofLp j) * p.2.ofLp i by
     ext ⟨B, y⟩; simp only [PiLp.inner_apply, RCLike.inner_apply', conj_trivial,
       Matrix.toLpLin_apply, mulVec, dotProduct]; rfl]; fun_prop
+
 private lemma measurable_inv_one_sub_smul_sumCovDet {α : Type*} (s : Finset α) (c z : ℝ) :
     Measurable fun v : α → EuclideanSpace ℝ ι ↦ (1 - z • sumCovDet s c v)⁻¹ := by
   refine TauCeti.measurable_matrix_inv.comp <| Matrix.measurable_iff.mpr fun i j ↦ ?_
@@ -320,6 +329,7 @@ private lemma measurable_inv_one_sub_smul_sumCovDet {α : Type*} (s : Finset α)
     (PiLp.continuous_apply 2 (fun _ : ι ↦ ℝ) r).measurable.comp (measurable_pi_apply k)
   exact measurable_const.sub (measurable_const.mul (measurable_const.mul
     (Finset.measurable_sum s fun k _ ↦ (hc k i).mul (hc k j))))
+
 private lemma l2_opNorm_le_of_forall_inner_le (A : Matrix ι ι ℝ) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ u v : EuclideanSpace ℝ ι, ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → |⟪u, A.toEuclideanLin v⟫_ℝ| ≤ C) :
     ‖A‖ ≤ C := by
@@ -337,11 +347,13 @@ private lemma l2_opNorm_le_of_forall_inner_le (A : Matrix ι ι ℝ) {C : ℝ} (
     field_simp [hv_pos.ne', hw_pos.ne']
   have hbd := h (‖w‖⁻¹ • w) (‖v‖⁻¹ • v) (hunit hw_pos) (hunit hv_pos)
   rwa [hinner, abs_of_nonneg (div_nonneg hw_pos.le hv_pos.le), div_le_iff₀ hv_pos] at hbd
+
 private lemma l2_opNorm_vecMulVec_self_le (v : EuclideanSpace ℝ ι) : ‖sampleMat v‖ ≤ ‖v‖ ^ 2 :=
   l2_opNorm_le_of_forall_inner_le _ (sq_nonneg _) fun a b ha hb ↦ by
     rw [vecMulVec_toEuclideanLin, real_inner_smul_right, abs_mul, real_inner_comm b v]
     exact (mul_le_mul (abs_inner_le_of_norm_le_one hb) (abs_inner_le_of_norm_le_one ha)
       (abs_nonneg _) (norm_nonneg _)).trans_eq (sq _).symm
+
 private lemma abs_trace_mul_sub_inv_le (A : Matrix ι ι ℝ) {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
     {z c : ℝ} (hz : z ≤ 0) (hc : 0 ≤ c) (v : EuclideanSpace ℝ ι) :
     |(A * (1 - z • S)⁻¹).trace - (A * (1 - z • (S + c • sampleMat v))⁻¹).trace| ≤
@@ -363,6 +375,7 @@ private lemma abs_trace_mul_sub_inv_le (A : Matrix ι ι ℝ) {S : Matrix ι ι 
   exact (mul_le_mul (div_le_self (by positivity) hden_ge) ((abs_dotProduct_mulVec_le A w).trans
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg w) hw_norm 2) (norm_nonneg A)))
     (abs_nonneg _) (by positivity)).trans_eq (by ring)
+
 private lemma norm_trace_mul_inv_le (S : Matrix ι ι ℝ) {T : Matrix ι ι ℝ} (hT : T.PosSemidef)
     {z : ℝ} (hz : z ≤ 0) (n : ℕ) :
     ‖(n : ℝ)⁻¹ * (S * (1 - z • T)⁻¹).trace‖ ≤ (n : ℝ)⁻¹ * ((Fintype.card ι : ℝ) * ‖S‖) := by
@@ -372,6 +385,7 @@ private lemma norm_trace_mul_inv_le (S : Matrix ι ι ℝ) {T : Matrix ι ι ℝ
       ((mul_le_mul_of_nonneg_left (hT.l2_opNorm_inv_one_sub_smul_le_one hz)
         (norm_nonneg S)).trans_eq (mul_one _))) (Nat.cast_nonneg _)))
     (inv_nonneg.mpr (Nat.cast_nonneg n))
+
 private lemma lipschitzWith_one_div_one_sub_mul_max {z : ℝ} (hz : z ≤ 0) :
     LipschitzWith 1 (fun t : ℝ ↦ t / (1 - z * max t 0)) := by
   refine LipschitzWith.of_dist_le_mul fun a b ↦ ?_
@@ -461,6 +475,7 @@ private lemma memLp_two_quadForm_resolvent {n : ℕ} (s : Finset (Fin n)) (k : F
   exact mul_le_mul_of_nonneg_left ((abs_dotProduct_mulVec_le _ (X k ω)).trans
     ((mul_le_mul_of_nonneg_right ((posSemidef_sumCovDet s hc0 (fun j ↦ X j ω))
       |>.l2_opNorm_inv_one_sub_smul_le_one hz) (sq_nonneg _)).trans_eq (one_mul _))) hc0
+
 private lemma indepFun_head_leaveOne {n : ℕ} {X : Fin n → Ω → EuclideanSpace ℝ ι}
     (hX_meas : ∀ k, AEMeasurable (X k) P) (hindep : iIndepFun X P) (k0 : Fin n) (z : ℝ) :
     IndepFun (X k0) (resSum (Finset.univ.erase k0) X z) P := by
@@ -471,10 +486,12 @@ private lemma indepFun_head_leaveOne {n : ℕ} {X : Fin n → Ω → EuclideanSp
       (.of_forall fun _ ↦ rfl) (.of_forall fun ω ↦ ?_)
   simp only [Function.comp_apply, resSum, sumCovDet, S]; congr 4
   exact Finset.sum_attach (Finset.univ.erase k0) fun r ↦ sampleMat (X r ω)
+
 private lemma ae_norm_le_one_map {A : Ω → Matrix ι ι ℝ} (hA_meas : AEMeasurable A P)
     (hA_bd : ∀ ω, ‖A ω‖ ≤ 1) : ∀ᵐ B ∂P.map A, ‖B‖ ≤ 1 := by
   rw [ae_map_iff hA_meas (isClosed_le continuous_norm continuous_const).measurableSet]
   exact .of_forall hA_bd
+
 private lemma integrable_coord_mul_entry {x : Ω → EuclideanSpace ℝ ι} {A : Ω → Matrix ι ι ℝ}
     (hx : MemLp x 2 P) (hA_int : Integrable A P) (hA_bd : ∀ ω, ‖A ω‖ ≤ 1) (i k j : ι) :
     Integrable (fun ω ↦ (x ω).ofLp i * (x ω).ofLp k * A ω k j) P := by
@@ -485,11 +502,13 @@ private lemma integrable_coord_mul_entry {x : Ω → EuclideanSpace ℝ ι} {A :
   rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
   exact mul_le_of_le_one_right (abs_nonneg _)
     ((Matrix.norm_apply_le_l2_opNorm (A ω) k j).trans (hA_bd ω))
+
 private lemma integrable_vecMulVec_mul_bounded {x : Ω → EuclideanSpace ℝ ι} {A : Ω → Matrix ι ι ℝ}
     (hx : MemLp x 2 P) (hA_int : Integrable A P) (hA_bd : ∀ ω, ‖A ω‖ ≤ 1) :
     Integrable (fun ω ↦ sampleMat (x ω) * A ω) P := integrable_matrix_of_entries fun i j ↦ by
   simp only [Matrix.mul_apply, sampleMat, Matrix.vecMulVec_apply]
   exact integrable_finsetSum _ fun k _ ↦ integrable_coord_mul_entry hx hA_int hA_bd i k j
+
 private lemma integral_vecMulVec_mul_indep {x : Ω → EuclideanSpace ℝ ι} {A : Ω → Matrix ι ι ℝ}
     (hx : MemLp x 2 P) (hA_int : Integrable A P) (hA_bd : ∀ ω, ‖A ω‖ ≤ 1) (hind : IndepFun x A P) :
     ∫ ω, sampleMat (x ω) * A ω ∂P = (∫ ω, sampleMat (x ω) ∂P) * (∫ ω, A ω ∂P) := by
@@ -507,6 +526,7 @@ private lemma integral_vecMulVec_mul_indep {x : Ω → EuclideanSpace ℝ ι} {A
       (integrable_matrix_entry hA_int k j).aestronglyMeasurable,
     integral_matrix_apply hx_int i k, integral_matrix_apply hA_int k j]
   simp only [sampleMat, Matrix.vecMulVec_apply]
+
 private lemma integral_swap_k0 {n : ℕ} (hn : 0 < n) {X : Fin n → Ω → EuclideanSpace ℝ ι}
     (hX_meas : ∀ k, AEMeasurable (X k) P) (hindep : iIndepFun X P)
     (hident : ∀ k, IdentDistrib (X k) (X ⟨0, hn⟩) P P)
@@ -538,6 +558,7 @@ private lemma integrable_resolvent_sum {n : ℕ} (s : Finset (Fin n))
     (aemeasurable_pi_iff.2 hX_meas)).aestronglyMeasurable) 1 (.of_forall fun ω ↦
     (posSemidef_sumCovDet s (inv_nonneg.mpr (Nat.cast_nonneg n))
       (fun j ↦ X j ω)).l2_opNorm_inv_one_sub_smul_le_one hz)
+
 private lemma leaveOne_setup {n : ℕ} (hn : 0 < n) {X : Fin n → Ω → EuclideanSpace ℝ ι}
     (hindep : iIndepFun X P) (hident : ∀ k, IdentDistrib (X k) (X ⟨0, hn⟩) P P) {z : ℝ}
     (hz : z ≤ 0) :
@@ -549,6 +570,7 @@ private lemma leaveOne_setup {n : ℕ} (hn : 0 < n) {X : Fin n → Ω → Euclid
   exact ⟨hX, integrable_resolvent_sum Finset.univ hX hz, integrable_resolvent_sum _ hX hz,
     fun ω ↦ (posSemidef_leaveOne_and_split X ⟨0, hn⟩ ω).1.l2_opNorm_inv_one_sub_smul_le_one hz,
     indepFun_head_leaveOne hX hindep ⟨0, hn⟩ z⟩
+
 private lemma integral_indep_le_const {x : Ω → EuclideanSpace ℝ ι} {A : Ω → Matrix ι ι ℝ}
     (hx_meas : AEMeasurable x P) (hA_meas : AEMeasurable A P) (hA_bd : ∀ ω, ‖A ω‖ ≤ 1)
     (hind : IndepFun x A P) {F : Matrix ι ι ℝ × EuclideanSpace ℝ ι → ℝ} (hF_cont : Continuous F)
@@ -572,6 +594,7 @@ private lemma integral_indep_le_const {x : Ω → EuclideanSpace ℝ ι} {A : Ω
     change ∫ y, F (B, y) ∂(P.map x) ≤ C; rw [integral_map hx_meas hFc]; exact hC B hB
   exact (integral_mono_ae hF_prod.integral_prod_left (integrable_const _) hae).trans_eq
     (by rw [integral_const, probReal_univ, one_smul])
+
 private lemma inner_H0_sq_le_opNorm {x : Ω → EuclideanSpace ℝ ι} (hx : MemLp x 4 P)
     {A : Ω → Matrix ι ι ℝ} (hA_meas : AEMeasurable A P) (hA_bd : ∀ ω, ‖A ω‖ ≤ 1)
     (hind : IndepFun x A P) {a : EuclideanSpace ℝ ι} (ha : ‖a‖ ≤ 1) :

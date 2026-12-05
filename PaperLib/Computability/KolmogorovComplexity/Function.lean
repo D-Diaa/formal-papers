@@ -355,7 +355,9 @@ theorem natCard_funPrefixComplexity_le_two_pow_succ_sub_one {α β : Type*}
 def encodeBitList (ws : List (List Bool)) : List Bool := ws.flatMap selfDelim
 
 lemma encodeBitList_def (ws : List (List Bool)) : encodeBitList ws = ws.flatMap selfDelim := rfl
+
 @[simp, grind =] lemma encodeBitList_nil : encodeBitList [] = [] := rfl
+
 lemma encodeBitList_cons (w : List Bool) (ws : List (List Bool)) :
     encodeBitList (w :: ws) = selfDelim w ++ encodeBitList ws := rfl
 
@@ -446,6 +448,7 @@ lemma primrec_decodeBitList : Primrec decodeBitList := by
       (Primrec.id.pair (Primrec.const ([] : List (List Bool)))) (hstep.comp Primrec.snd).to₂))
 
 lemma computable_encodeBitList : Computable encodeBitList := primrec_encodeBitList.to_comp
+
 lemma computable_decodeBitList : Computable decodeBitList := primrec_decodeBitList.to_comp
 
 /-- Parametric discrete evaluator upper bound: `funPrefixComplexity encα encβ (eval w) ≤

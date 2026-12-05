@@ -104,27 +104,34 @@ section CheckLoss
 /-- Koenker's check (pinball) loss $f_p(u) = \max(p u, (p - 1) u)$ for weight level
 $p \in \mathbb{R}$ and scalar residual $u \in \mathbb{R}$. -/
 @[expose] def checkLoss (p u : ℝ) : ℝ := max (p * u) ((p - 1) * u)
+
 lemma checkLoss_def (p u : ℝ) : checkLoss p u = max (p * u) ((p - 1) * u) := rfl
 
 /-- Check loss vanishes at zero residual for every parameter $p \in \mathbb{R}$. -/
 @[simp, grind =] theorem checkLoss_zero (p : ℝ) : checkLoss p 0 = 0 := by simp [checkLoss_def]
+
 /-- At the lower boundary $p = 0$, check loss equals the negative part $\max(-u, 0)$. -/
 @[simp, grind =] theorem checkLoss_zero_left (u : ℝ) : checkLoss 0 u = max (-u) 0 := by
   rw [checkLoss_def, zero_mul, zero_sub, neg_one_mul, max_comm]
+
 /-- At the upper boundary $p = 1$, check loss equals the positive part $\max(u, 0)$. -/
 @[simp, grind =] theorem checkLoss_one_left (u : ℝ) : checkLoss 1 u = max u 0 := by
   rw [checkLoss_def, one_mul, sub_self, zero_mul]
 
 /-- The positive-residual branch $p u$ lower-bounds `checkLoss p u`. -/
 theorem mul_le_checkLoss (p u : ℝ) : p * u ≤ checkLoss p u := le_max_left _ _
+
 /-- The negative-residual branch $(p - 1) u$ lower-bounds `checkLoss p u`. -/
 theorem sub_one_mul_le_checkLoss (p u : ℝ) : (p - 1) * u ≤ checkLoss p u := le_max_right _ _
+
 /-- Upper-bound characterization of `checkLoss p u` by its two linear branches. -/
 theorem checkLoss_le_iff {p u c : ℝ} : checkLoss p u ≤ c ↔ p * u ≤ c ∧ (p - 1) * u ≤ c :=
   max_le_iff
+
 /-- On nonnegative residuals $u \ge 0$, `checkLoss p u = p * u`. -/
 theorem checkLoss_of_nonneg {p u : ℝ} (hu : 0 ≤ u) : checkLoss p u = p * u :=
   max_eq_left (by linarith)
+
 /-- On nonpositive residuals $u \le 0$, `checkLoss p u = (p - 1) * u`. -/
 theorem checkLoss_of_nonpos {p u : ℝ} (hu : u ≤ 0) : checkLoss p u = (p - 1) * u :=
   max_eq_right (by linarith)
@@ -271,24 +278,29 @@ variable {ι α : Type*} [Fintype ι]
 /-- Finite linear combination $\hat{q}_{b,\beta}(a) = \sum_{j \in \iota} \beta_j b_j(a)$ of basis
 functions $b : \iota \to \alpha \to \mathbb{R}$ weighted by $\beta : \iota \to \mathbb{R}$. -/
 @[expose] def basisLinearComb (b : ι → α → ℝ) (β : ι → ℝ) (a : α) : ℝ := ∑ j : ι, β j * b j a
+
 lemma basisLinearComb_def (b : ι → α → ℝ) (β : ι → ℝ) (a : α) :
     basisLinearComb b β a = ∑ j : ι, β j * b j a := rfl
 
 /-- Zero parameter vector produces the identically zero predictor. -/
 @[simp, grind =] theorem basisLinearComb_zero (b : ι → α → ℝ) (a : α) :
     basisLinearComb b 0 a = 0 := by simp [basisLinearComb_def]
+
 /-- Additivity of `basisLinearComb` in the parameter vector $\beta$. -/
 theorem basisLinearComb_add (b : ι → α → ℝ) (β₁ β₂ : ι → ℝ) (a : α) :
     basisLinearComb b (β₁ + β₂) a = basisLinearComb b β₁ a + basisLinearComb b β₂ a := by
   simp only [basisLinearComb_def, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
 /-- Negation equivariance of `basisLinearComb` in the parameter vector $\beta$. -/
 theorem basisLinearComb_neg (b : ι → α → ℝ) (β : ι → ℝ) (a : α) :
     basisLinearComb b (-β) a = -basisLinearComb b β a := by
   simp only [basisLinearComb_def, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+
 /-- Subtraction preservation of `basisLinearComb` in the parameter vector $\beta$. -/
 theorem basisLinearComb_sub (b : ι → α → ℝ) (β₁ β₂ : ι → ℝ) (a : α) :
     basisLinearComb b (β₁ - β₂) a = basisLinearComb b β₁ a - basisLinearComb b β₂ a := by
   simp only [basisLinearComb_def, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
+
 /-- Scalar-multiplication homogeneity of `basisLinearComb` in the parameter vector $\beta$. -/
 theorem basisLinearComb_smul (b : ι → α → ℝ) (c : ℝ) (β : ι → ℝ) (a : α) :
     basisLinearComb b (c • β) a = c * basisLinearComb b β a := by
@@ -300,8 +312,10 @@ $(\iota \to \mathbb{R}) \toₗ[\mathbb{R}] (\alpha \to \mathbb{R})$. -/
   toFun := basisLinearComb b
   map_add' β₁ β₂ := funext (basisLinearComb_add b β₁ β₂)
   map_smul' c β := funext (basisLinearComb_smul b c β)
+
 lemma basisLinearCombLM_def (b : ι → α → ℝ) (β : ι → ℝ) :
     basisLinearCombLM b β = basisLinearComb b β := rfl
+
 @[simp, grind =] lemma basisLinearCombLM_apply (b : ι → α → ℝ) (β : ι → ℝ) (a : α) :
     basisLinearCombLM b β a = basisLinearComb b β a := rfl
 
@@ -499,16 +513,21 @@ theorem convex_setOf_isQuantileLPFeasible (b : ι → α → ℝ) (t : κ → α
 /-- Canonical positive slack $u^+_k(\beta) = \max(x_k - \hat{q}_{b,\beta}(t_k), 0)$. -/
 @[expose] def quantilePosSlack (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) : ℝ :=
   max (x k - basisLinearComb b β (t k)) 0
+
 lemma quantilePosSlack_def (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) :
     quantilePosSlack b t x β k = max (x k - basisLinearComb b β (t k)) 0 := rfl
+
 /-- Canonical negative slack $u^-_k(\beta) = \max(-(x_k - \hat{q}_{b,\beta}(t_k)), 0)$. -/
 @[expose] def quantileNegSlack (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) : ℝ :=
   max (-(x k - basisLinearComb b β (t k))) 0
+
 lemma quantileNegSlack_def (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) :
     quantileNegSlack b t x β k = max (-(x k - basisLinearComb b β (t k))) 0 := rfl
+
 /-- Nonnegativity of the canonical positive slack `quantilePosSlack`. -/
 theorem quantilePosSlack_nonneg (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) :
     0 ≤ quantilePosSlack b t x β k := le_max_right _ _
+
 /-- Nonnegativity of the canonical negative slack `quantileNegSlack`. -/
 theorem quantileNegSlack_nonneg (b : ι → α → ℝ) (t : κ → α) (x : κ → ℝ) (β : ι → ℝ) (k : κ) :
     0 ≤ quantileNegSlack b t x β k := le_max_right _ _

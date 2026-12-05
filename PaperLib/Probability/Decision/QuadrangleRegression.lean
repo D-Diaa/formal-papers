@@ -673,8 +673,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 
 /-- Mean-based (`L²`) error functional `E(X) = ‖X‖² = ∫ ω, (X ω)² ∂P` on `Lp ℝ 2 P`. -/
 noncomputable def l2MeanQuadrangleError (X : Lp ℝ 2 P) : EReal := ((‖X‖ ^ 2 : ℝ) : EReal)
+
 theorem l2MeanQuadrangleError_def :
     l2MeanQuadrangleError P = fun X : Lp ℝ 2 P ↦ ((‖X‖ ^ 2 : ℝ) : EReal) := by rfl
+
 @[simp, grind =]
 theorem l2MeanQuadrangleError_apply (X : Lp ℝ 2 P) :
     l2MeanQuadrangleError P X = ((‖X‖ ^ 2 : ℝ) : EReal) := by rfl

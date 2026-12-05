@@ -120,12 +120,15 @@ theorem abramowitzStegunG4_apply (x : ℝ) :
 /-- Odd symmetry of `abramowitzStegunG1`. -/
 theorem abramowitzStegunG1_neg (x : ℝ) : abramowitzStegunG1 (-x) = -abramowitzStegunG1 x := by
   simp only [abramowitzStegunG1_apply]; ring
+
 /-- Odd symmetry of `abramowitzStegunG2`. -/
 theorem abramowitzStegunG2_neg (x : ℝ) : abramowitzStegunG2 (-x) = -abramowitzStegunG2 x := by
   simp only [abramowitzStegunG2_apply]; ring
+
 /-- Odd symmetry of `abramowitzStegunG3`. -/
 theorem abramowitzStegunG3_neg (x : ℝ) : abramowitzStegunG3 (-x) = -abramowitzStegunG3 x := by
   simp only [abramowitzStegunG3_apply]; ring
+
 /-- Odd symmetry of `abramowitzStegunG4`. -/
 theorem abramowitzStegunG4_neg (x : ℝ) : abramowitzStegunG4 (-x) = -abramowitzStegunG4 x := by
   simp only [abramowitzStegunG4_apply]; ring

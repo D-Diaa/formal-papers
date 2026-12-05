@@ -45,6 +45,7 @@ open Polynomial
 /-- The plane cusp subalgebra `(ZMod p)[X^2, X^3] ⊆ (ZMod p)[X]` over `ZMod p`. -/
 noncomputable def planeCuspSubalgebra (p : ℕ) : Subalgebra (ZMod p) (ZMod p)[X] :=
   Algebra.adjoin (ZMod p) {(X : (ZMod p)[X]) ^ 2, X ^ 3}
+
 /-- Definitional formula for `Ring.planeCuspSubalgebra`. -/
 theorem planeCuspSubalgebra_def (p : ℕ) :
     planeCuspSubalgebra p = Algebra.adjoin (ZMod p) {(X : (ZMod p)[X]) ^ 2, X ^ 3} := rfl
@@ -177,15 +178,20 @@ noncomputable def fermatCubicSevenZSq : FermatCubicSeven := fermatCubicSevenVar 
 theorem fermatCubicSevenZSq_def : fermatCubicSevenZSq = fermatCubicSevenVar 2 ^ 2 := rfl
 
 private abbrev Base7 := MvPolynomial (Fin 2) (ZMod 7)
+
 private noncomputable def fermatCubicAdjoinPoly : Polynomial Base7 :=
   Polynomial.X ^ 3 - Polynomial.C (X 0 ^ 3 + X 1 ^ 3)
+
 private lemma monic_fermatCubicAdjoinPoly : fermatCubicAdjoinPoly.Monic :=
   Polynomial.monic_X_pow_sub_C _ (by decide)
+
 private lemma degree_fermatCubicAdjoinPoly : fermatCubicAdjoinPoly.degree = 3 :=
   Polynomial.degree_X_pow_sub_C (by decide) _
+
 private noncomputable def shiftEquivSeven : Base7 ≃+* Base7 :=
   (AlgEquiv.ofAlgHom (aeval ![X 0 - X 1, X 1]) (aeval ![X 0 + X 1, X 1])
     (by ext i; fin_cases i <;> simp) (by ext i; fin_cases i <;> simp)).toRingEquiv
+
 private lemma shiftEquivSeven_sum_cubes :
     shiftEquivSeven (X 0 ^ 3 + X 1 ^ 3) = X 0 * (X 0 ^ 2 - 3 * X 0 * X 1 + 3 * X 1 ^ 2) := by
   change aeval ![X 0 - X 1, X 1] (X 0 ^ 3 + X 1 ^ 3 : Base7) = _
@@ -285,9 +291,11 @@ private noncomputable def fermatCubicEquivAdjoinRoot :
 private lemma fermatCubicEquivAdjoinRoot_var_zero :
     fermatCubicEquivAdjoinRoot (fermatCubicSevenVar 0) = AdjoinRoot.of _ (X 0) := by
   change fermatCubicToAdjoin (X 0) = _; simp [fermatCubicToAdjoin]
+
 private lemma fermatCubicEquivAdjoinRoot_var_one :
     fermatCubicEquivAdjoinRoot (fermatCubicSevenVar 1) = AdjoinRoot.of _ (X 1) := by
   change fermatCubicToAdjoin (X 1) = _; simp [fermatCubicToAdjoin]
+
 private lemma fermatCubicEquivAdjoinRoot_var_two :
     fermatCubicEquivAdjoinRoot (fermatCubicSevenVar 2) = AdjoinRoot.root _ := by
   change fermatCubicToAdjoin (X 2) = _; simp [fermatCubicToAdjoin]
@@ -315,12 +323,15 @@ private lemma fermatCubicSeven_cube_eq :
     fermatCubicSevenVar 2 ^ 3 = fermatCubicSevenVar 0 ^ 3 + fermatCubicSevenVar 1 ^ 3 := by
   simp only [fermatCubicSevenVar_def, ← map_pow, ← map_add]
   exact (Ideal.Quotient.eq.mpr (Ideal.subset_span rfl)).symm
+
 private lemma dvd_seven_pow_sub_one (e : ℕ) : 3 ∣ 7 ^ e - 1 := by
   induction e with
   | zero => decide
   | succ e ih =>
     rcases ih with ⟨k, hk⟩; have := Nat.one_le_pow e 7 (by decide); exact ⟨7 * k + 2, by omega⟩
+
 private def mExpSeven (e : ℕ) : ℕ := (2 * 7 ^ e + 1) / 3
+
 private lemma three_mul_mExpSeven_add_one (e : ℕ) : 3 * mExpSeven e + 1 = 2 * 7 ^ e + 2 := by
   rcases dvd_seven_pow_sub_one e with ⟨k, hk⟩; have := Nat.one_le_pow e 7 (by decide)
   rw [mExpSeven]; omega
@@ -384,9 +395,11 @@ theorem fermatCubicSevenZSq_mem_tightClosure :
       rw [hterm]; exact Ideal.mul_mem_left _ _ (Ideal.subset_span (by simp))
 
 private def qExpSeven (e : ℕ) : ℕ := 2 * (7 ^ e - 1) / 3
+
 private lemma qExpSeven_succ (e : ℕ) : qExpSeven (e + 1) = 7 * qExpSeven e + 4 := by
   rcases dvd_seven_pow_sub_one e with ⟨k, hk⟩; have := Nat.one_le_pow e 7 (by decide)
   rw [qExpSeven, qExpSeven, pow_succ]; omega
+
 private lemma three_mul_qExpSeven_add_two (e : ℕ) : 3 * qExpSeven e + 2 = 2 * 7 ^ e := by
   induction e with | zero => rfl | succ e ih => rw [qExpSeven_succ, pow_succ]; omega
 

@@ -136,7 +136,9 @@ def id : TwoFunctor C C where
   map₂ := fun α => α
 
 @[simp, grind =] lemma id_obj (A : C) : (id C).obj A = A := rfl
+
 @[simp, grind =] lemma id_map {A B : C} (f : A ⟶ B) : (id C).map f = f := rfl
+
 @[simp, grind =] lemma id_map₂ {A B : C} {f g : A ⟶ B} (α : f ⟶ g) : (id C).map₂ α = α := rfl
 
 /-- Composition of strict $2$-functors, defined directly by function composition so identity and
@@ -160,13 +162,17 @@ def comp (F : TwoFunctor C D) (G : TwoFunctor D E) : TwoFunctor C E where
 
 @[simp, grind =] lemma comp_obj (F : TwoFunctor C D) (G : TwoFunctor D E) (A : C) :
     (F.comp G).obj A = G.obj (F.obj A) := rfl
+
 @[simp, grind =] lemma comp_map (F : TwoFunctor C D) (G : TwoFunctor D E) {A B : C} (f : A ⟶ B) :
     (F.comp G).map f = G.map (F.map f) := rfl
+
 @[simp, grind =] lemma comp_map₂ (F : TwoFunctor C D) (G : TwoFunctor D E)
     {A B : C} {f g : A ⟶ B} (α : f ⟶ g) : (F.comp G).map₂ α = G.map₂ (F.map₂ α) := rfl
 
 lemma id_comp (F : TwoFunctor C D) : (id C).comp F = F := rfl
+
 lemma comp_id (F : TwoFunctor C D) : F.comp (id D) = F := rfl
+
 lemma comp_assoc {K : Type*} [TwoCategory K]
     (F : TwoFunctor C D) (G : TwoFunctor D E) (H : TwoFunctor E K) :
     (F.comp G).comp H = F.comp (G.comp H) := rfl
@@ -234,12 +240,16 @@ def toOplaxFunctor (F : TwoFunctor C D) :
 
 @[simp] lemma toOplaxFunctor_obj (F : TwoFunctor C D) (A : C) :
     F.toOplaxFunctor.obj A = F.obj A := rfl
+
 @[simp] lemma toOplaxFunctor_map (F : TwoFunctor C D) {A B : C} (f : A ⟶ B) :
     F.toOplaxFunctor.map f = F.map f := rfl
+
 @[simp] lemma toOplaxFunctor_map₂ (F : TwoFunctor C D) {A B : C} {f g : A ⟶ B} (α : f ⟶ g) :
     F.toOplaxFunctor.map₂ α = F.map₂ α := rfl
+
 @[simp] lemma toOplaxFunctor_mapId (F : TwoFunctor C D) (A : C) :
     F.toOplaxFunctor.mapId A = eqToHom (F.map_id A) := rfl
+
 @[simp] lemma toOplaxFunctor_mapComp (F : TwoFunctor C D) {A B E' : C} (f : A ⟶ B) (g : B ⟶ E') :
     F.toOplaxFunctor.mapComp f g = eqToHom (F.map_comp f g) := rfl
 
@@ -269,6 +279,7 @@ instance instCoeSort : CoeSort TwoCat.{u} (Type u) := ⟨TwoCat.Carrier⟩
 def of (C : Type u) [TwoCategory.{u, u} C] : TwoCat.{u} := ⟨C⟩
 
 lemma of_def (C : Type u) [TwoCategory.{u, u} C] : of C = ⟨C⟩ := rfl
+
 @[simp, grind =] lemma of_carrier (C : Type u) [TwoCategory.{u, u} C] : (of C).Carrier = C := rfl
 
 /-- Non-global `TwoCategory` instance on `ULift.{u} PUnit.{1}` used by `TwoCat.terminal`. -/
@@ -309,6 +320,7 @@ def ofStrictBicat (B : StrictBicat.{u}) : TwoCat.{u} :=
 
 @[simp] lemma toStrictBicat_carrier (C : TwoCat.{u}) :
     (toStrictBicat C).Carrier = C.Carrier := rfl
+
 @[simp] lemma ofStrictBicat_carrier (B : StrictBicat.{u}) :
     (ofStrictBicat B).Carrier = B.Carrier := rfl
 
@@ -423,14 +435,19 @@ instance instCategoryTwoCat : Category.{u} TwoCat.{u} where
   assoc _ _ _ := rfl
 
 @[simp, grind =] lemma id_obj (C : TwoCat.{u}) (A : C) : (𝟙 C : C ⟶ C).obj A = A := rfl
+
 @[simp, grind =] lemma id_map (C : TwoCat.{u}) {A B : C} (f : A ⟶ B) :
     (𝟙 C : C ⟶ C).map f = f := rfl
+
 @[simp, grind =] lemma id_map₂ (C : TwoCat.{u}) {A B : C} {f g : A ⟶ B} (α : f ⟶ g) :
     (𝟙 C : C ⟶ C).map₂ α = α := rfl
+
 @[simp, grind =] lemma comp_obj {C D E : TwoCat.{u}} (F : C ⟶ D) (G : D ⟶ E) (A : C) :
     (F ≫ G).obj A = G.obj (F.obj A) := rfl
+
 @[simp, grind =] lemma comp_map {C D E : TwoCat.{u}} (F : C ⟶ D) (G : D ⟶ E) {A B : C}
     (f : A ⟶ B) : (F ≫ G).map f = G.map (F.map f) := rfl
+
 @[simp, grind =] lemma comp_map₂ {C D E : TwoCat.{u}} (F : C ⟶ D) (G : D ⟶ E)
     {A B : C} {f g : A ⟶ B} (α : f ⟶ g) : (F ≫ G).map₂ α = G.map₂ (F.map₂ α) := rfl
 

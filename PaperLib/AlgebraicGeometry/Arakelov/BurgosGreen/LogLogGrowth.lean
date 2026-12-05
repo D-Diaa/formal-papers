@@ -76,20 +76,26 @@ public noncomputable def logLogInvWeight (t : ℝ) : ℝ := Real.log (logInvWeig
 
 /-- Strict positivity `0 < llThreshold`. -/
 public theorem llThreshold_pos : 0 < llThreshold := Real.exp_pos (-Real.exp 1)
+
 /-- Strict upper bound `llThreshold < 1`. -/
 public theorem llThreshold_lt_one : llThreshold < 1 :=
   Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (Real.exp_pos 1))
+
 /-- The radial shrink threshold lies in `Set.Ioo 0 1` (`lem:burgos-ll-threshold-bounds`). -/
 public theorem llThreshold_mem_Ioo : llThreshold ∈ Set.Ioo (0 : ℝ) 1 :=
   ⟨llThreshold_pos, llThreshold_lt_one⟩
+
 /-- Rewrite `logInvWeight t` as `-Real.log t`. -/
 public theorem logInvWeight_eq_neg_log (t : ℝ) : logInvWeight t = -Real.log t := by
   rw [logInvWeight, one_div, Real.log_inv]
+
 @[scoped simp] public theorem logInvWeight_one : logInvWeight 1 = 0 := by
   rw [logInvWeight_eq_neg_log, Real.log_one, neg_zero]
+
 /-- Exact normalization `ℓ₁(r_ll) = exp 1` (`lem:burgos-ll-threshold-bounds`). -/
 @[scoped simp] public theorem logInvWeight_llThreshold : logInvWeight llThreshold = Real.exp 1 := by
   rw [logInvWeight_eq_neg_log, llThreshold, Real.log_exp, neg_neg]
+
 /-- Exact normalization `ℓ₂(r_ll) = 1` (`lem:burgos-ll-threshold-bounds`). -/
 @[scoped simp] public theorem logLogInvWeight_llThreshold : logLogInvWeight llThreshold = 1 := by
   rw [logLogInvWeight, logInvWeight_llThreshold, Real.log_exp]
@@ -150,12 +156,15 @@ public theorem one_le_logLogInvWeight {t : ℝ} (ht₀ : 0 < t) (ht₁ : t ≤ l
 /-- Strict positivity `0 < ℓ₂(t)` on `(0, r_ll]`. -/
 public theorem logLogInvWeight_pos {t : ℝ} (ht₀ : 0 < t) (ht₁ : t ≤ llThreshold) :
     0 < logLogInvWeight t := zero_lt_one.trans_le (one_le_logLogInvWeight ht₀ ht₁)
+
 /-- Nonnegativity `0 ≤ ℓ₂(t)` on `(0, r_ll]`. -/
 public theorem logLogInvWeight_nonneg {t : ℝ} (ht₀ : 0 < t) (ht₁ : t ≤ llThreshold) :
     0 ≤ logLogInvWeight t := (logLogInvWeight_pos ht₀ ht₁).le
+
 /-- Uniform lower bound `1 ≤ ℓ₂(t)^N` on `(0, r_ll]`. -/
 public theorem one_le_logLogInvWeight_pow {t : ℝ} (ht₀ : 0 < t) (ht₁ : t ≤ llThreshold)
     (N : ℕ) : 1 ≤ logLogInvWeight t ^ N := one_le_pow₀ (one_le_logLogInvWeight ht₀ ht₁)
+
 /-- Exponent monotonicity `ℓ₂(t)^{N₁} ≤ ℓ₂(t)^{N₂}` when `N₁ ≤ N₂` on `(0, r_ll]`. -/
 public theorem logLogInvWeight_pow_mono {t : ℝ} (ht₀ : 0 < t) (ht₁ : t ≤ llThreshold)
     {N₁ N₂ : ℕ} (hN : N₁ ≤ N₂) : logLogInvWeight t ^ N₁ ≤ logLogInvWeight t ^ N₂ :=
@@ -273,15 +282,18 @@ public theorem mem_puncturedPolydisc_iff {d r : ℕ} {ρ : ℝ} {z : Fin d → �
 
 @[scoped simp] public theorem mem_boundaryIndices_iff {d r : ℕ} {j : Fin d} :
     j ∈ boundaryIndices d r ↔ j.1 < r := by simp [boundaryIndices]
+
 @[scoped simp] public theorem boundaryIndices_zero (d : ℕ) : boundaryIndices d 0 = ∅ := by
   ext j
   simp
+
 /-- When `d ≤ r`, every coordinate belongs to `boundaryIndices d r`. -/
 public theorem boundaryIndices_of_le {d r : ℕ} (hdr : d ≤ r) :
     boundaryIndices d r = Finset.univ := by
   ext j
   simp only [mem_boundaryIndices_iff, Finset.mem_univ, iff_true]
   exact j.isLt.trans_le hdr
+
 /-- Strict positivity `0 < ‖z j‖` on punctured coordinates `j.1 < r`. -/
 public theorem norm_pos_of_mem_puncturedPolydisc {d r : ℕ} {ρ : ℝ} {z : Fin d → ℂ}
     (hz : z ∈ PuncturedPolydisc d r ρ) {j : Fin d} (hj : j.1 < r) : 0 < ‖z j‖ := (hz.1 j hj).1
@@ -349,12 +361,15 @@ public noncomputable def multiLogWeight (d r M : ℕ) (z : Fin d → ℂ) : ℝ 
 @[scoped simp]
 public theorem multiLogLogWeight_zero_order (d r : ℕ) (z : Fin d → ℂ) :
     multiLogLogWeight d r 0 z = 1 := by simp [multiLogLogWeight]
+
 @[scoped simp]
 public theorem multiLogLogWeight_zero_branches (d N : ℕ) (z : Fin d → ℂ) :
     multiLogLogWeight d 0 N z = 1 := by simp [multiLogLogWeight]
+
 @[scoped simp]
 public theorem multiLogWeight_zero_order (d r : ℕ) (z : Fin d → ℂ) :
     multiLogWeight d r 0 z = 1 := by simp [multiLogWeight]
+
 @[scoped simp]
 public theorem multiLogWeight_zero_branches (d M : ℕ) (z : Fin d → ℂ) :
     multiLogWeight d 0 M z = 1 := by simp [multiLogWeight]
@@ -708,9 +723,11 @@ public instance instStarLogLogFunctionElem (d r : ℕ) (ρ : ℝ) :
 @[scoped simp]
 public theorem LogLogFunctionElem.val_zero (d r : ℕ) (ρ : ℝ) :
     (0 : LogLogFunctionElem d r ρ).val = 0 := rfl
+
 @[scoped simp]
 public theorem LogLogFunctionElem.val_one (d r : ℕ) (ρ : ℝ) :
     (1 : LogLogFunctionElem d r ρ).val = 1 := rfl
+
 @[scoped simp]
 public theorem LogLogFunctionElem.val_mul {d r : ℕ} {ρ : ℝ}
     (f g : LogLogFunctionElem d r ρ) : (f * g).val = f.val * g.val := rfl

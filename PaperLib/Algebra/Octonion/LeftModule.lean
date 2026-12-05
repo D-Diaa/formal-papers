@@ -608,7 +608,9 @@ theorem assocProj_smul_fanoBasis_of_ne_zero {i : Fin 8} (hi : i ≠ 0) {m : M}
     | exact killA (by decide) (by decide) (by decide)
 
 private def fanoBitA : Fin 8 → Bool | 0 | 1 | 2 | 3 => true | _ => false
+
 private def fanoBitB : Fin 8 → Bool | 0 | 1 | 4 | 5 => true | _ => false
+
 private def fanoBitC : Fin 8 → Bool | 0 | 2 | 4 | 6 => true | _ => false
 
 private noncomputable def flipSign (b : Bool) (X : Module.End R M) : Module.End R M :=

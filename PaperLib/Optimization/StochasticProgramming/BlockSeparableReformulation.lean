@@ -1221,7 +1221,9 @@ end Corollaries
 section Witness
 
 private abbrev witnessΞ : Fin 2 → Type := fun _ ↦ Fin 2
+
 private abbrev witnessZ : Fin 3 → Type := fun _ ↦ ℝ
+
 private abbrev witnessY : Fin 2 → Type := fun _ ↦ ℝ
 
 private abbrev wNode0 (ξ : Fin 2) : ScenarioNode witnessΞ 1 (Nat.le_of_lt Nat.one_lt_two) :=

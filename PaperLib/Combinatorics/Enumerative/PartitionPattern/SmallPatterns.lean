@@ -97,8 +97,10 @@ namespace SetPartitionPattern
 
 @[simp, grind =] theorem size_allOnesPattern (k : ℕ) (hk : 0 < k) :
     (allOnesPattern k hk).size = k := rfl
+
 @[grind =] theorem rgf_allOnesPattern_apply (k : ℕ) (hk : 0 < k) (i : Fin k) :
     (allOnesPattern k hk).rgf i = 1 := by simp only [allOnesPattern, rgf_ofRgf]; rfl
+
 @[simp, grind =] theorem numBlocks_allOnesPattern (k : ℕ) (hk : 0 < k) :
     (allOnesPattern k hk).numBlocks = 1 := by
   rw [← numBlocks_rgf]
@@ -260,6 +262,7 @@ theorem not_isWilfEquivalent_pattern1_pattern11 : ¬ IsWilfEquivalent {pattern1}
 
 /-- The size-3 set partition pattern with RGF `111`. -/
 @[expose] def pattern111 : SetPartitionPattern := allOnesPattern 3 (by omega)
+
 /-- The size-3 set partition pattern with RGF `112`. -/
 @[expose] def pattern112 : SetPartitionPattern :=
   ofRgf (by omega : 0 < 3)
@@ -267,6 +270,7 @@ theorem not_isWilfEquivalent_pattern1_pattern11 : ¬ IsWilfEquivalent {pattern1}
       exists_lt_eq := fun i _ _ h ↦ by
         split_ifs at h; · omega
         · exact ⟨⟨0, by omega⟩, by change 0 < i.1; omega, by dsimp; omega⟩ }
+
 /-- The size-3 set partition pattern with RGF `121`. -/
 @[expose] def pattern121 : SetPartitionPattern :=
   ofRgf (by omega : 0 < 3)
@@ -275,6 +279,7 @@ theorem not_isWilfEquivalent_pattern1_pattern11 : ¬ IsWilfEquivalent {pattern1}
         split_ifs at h
         · exact ⟨⟨0, by omega⟩, by change 0 < i.1; omega, by dsimp; omega⟩
         · omega }
+
 /-- The size-3 set partition pattern with RGF `122`. -/
 @[expose] def pattern122 : SetPartitionPattern :=
   ofRgf (by omega : 0 < 3)
@@ -282,6 +287,7 @@ theorem not_isWilfEquivalent_pattern1_pattern11 : ¬ IsWilfEquivalent {pattern1}
       exists_lt_eq := fun i _ _ h ↦ by
         split_ifs at h; · omega
         · exact ⟨⟨0, by omega⟩, by change 0 < i.1; omega, by dsimp; omega⟩ }
+
 /-- The size-3 set partition pattern with RGF `123`. -/
 @[expose] def pattern123 : SetPartitionPattern :=
   ofRgf (by omega : 0 < 3)
@@ -293,23 +299,39 @@ private lemma rgf_mk {n : ℕ} (hn : 0 < n) (w : RestrictedGrowth n) (i : Fin n)
     (ofRgf hn w).rgf i = w.toFun i := congrArg (· i) (rgf_ofRgf hn w)
 
 @[simp, grind =] theorem size_pattern111 : pattern111.size = 3 := rfl
+
 @[simp, grind =] theorem size_pattern112 : pattern112.size = 3 := rfl
+
 @[simp, grind =] theorem size_pattern121 : pattern121.size = 3 := rfl
+
 @[simp, grind =] theorem size_pattern122 : pattern122.size = 3 := rfl
+
 @[simp, grind =] theorem size_pattern123 : pattern123.size = 3 := rfl
+
 @[grind =] theorem rgf_pattern111_apply (i : Fin 3) : pattern111.rgf i = 1 :=
   rgf_allOnesPattern_apply 3 (by omega) i
+
 @[grind =] theorem rgf_pattern112_zero : pattern112.rgf (0 : Fin 3) = 1 := rgf_mk _ _ 0
+
 @[grind =] theorem rgf_pattern112_one : pattern112.rgf (1 : Fin 3) = 1 := rgf_mk _ _ 1
+
 @[grind =] theorem rgf_pattern112_two : pattern112.rgf (2 : Fin 3) = 2 := rgf_mk _ _ 2
+
 @[grind =] theorem rgf_pattern121_zero : pattern121.rgf (0 : Fin 3) = 1 := rgf_mk _ _ 0
+
 @[grind =] theorem rgf_pattern121_one : pattern121.rgf (1 : Fin 3) = 2 := rgf_mk _ _ 1
+
 @[grind =] theorem rgf_pattern121_two : pattern121.rgf (2 : Fin 3) = 1 := rgf_mk _ _ 2
+
 @[grind =] theorem rgf_pattern122_zero : pattern122.rgf (0 : Fin 3) = 1 := rgf_mk _ _ 0
+
 @[grind =] theorem rgf_pattern122_one : pattern122.rgf (1 : Fin 3) = 2 := rgf_mk _ _ 1
+
 @[grind =] theorem rgf_pattern122_two : pattern122.rgf (2 : Fin 3) = 2 := rgf_mk _ _ 2
+
 @[grind =] theorem rgf_pattern123_apply (i : Fin 3) : pattern123.rgf i = i.1 + 1 :=
   rgf_mk _ _ i
+
 @[simp, grind =] theorem numBlocks_pattern111 : pattern111.numBlocks = 1 :=
   numBlocks_allOnesPattern 3 (by omega)
 
@@ -325,16 +347,19 @@ private lemma card_image_size3 {m : ℕ} (hm : m = 3) (f : Fin m → ℕ) :
   change #({pattern112.rgf (0 : Fin 3), pattern112.rgf (1 : Fin 3),
     pattern112.rgf (2 : Fin 3)} : Finset ℕ) = 2
   rw [rgf_pattern112_zero, rgf_pattern112_one, rgf_pattern112_two]; decide
+
 @[simp, grind =] theorem numBlocks_pattern121 : pattern121.numBlocks = 2 := by
   rw [← numBlocks_rgf, RestrictedGrowth.numBlocks_def, card_image_size3 size_pattern121]
   change #({pattern121.rgf (0 : Fin 3), pattern121.rgf (1 : Fin 3),
     pattern121.rgf (2 : Fin 3)} : Finset ℕ) = 2
   rw [rgf_pattern121_zero, rgf_pattern121_one, rgf_pattern121_two]; decide
+
 @[simp, grind =] theorem numBlocks_pattern122 : pattern122.numBlocks = 2 := by
   rw [← numBlocks_rgf, RestrictedGrowth.numBlocks_def, card_image_size3 size_pattern122]
   change #({pattern122.rgf (0 : Fin 3), pattern122.rgf (1 : Fin 3),
     pattern122.rgf (2 : Fin 3)} : Finset ℕ) = 2
   rw [rgf_pattern122_zero, rgf_pattern122_one, rgf_pattern122_two]; decide
+
 @[simp, grind =] theorem numBlocks_pattern123 : pattern123.numBlocks = 3 := by
   rw [← numBlocks_rgf, RestrictedGrowth.numBlocks_def, card_image_size3 size_pattern123]
   change #({pattern123.rgf (0 : Fin 3), pattern123.rgf (1 : Fin 3),
@@ -499,6 +524,7 @@ def avoidPattern123Equiv {n : ℕ} (hn : 1 ≤ n) :
       AvoidsPattern P SetPartitionPattern.pattern123}) (i : Fin (n - 1)) :
     i ∈ avoidPattern123Equiv hn P ↔ rgf P.1 ⟨i.1 + 1, by omega⟩ = 2 := by
   simp [avoidPattern123Equiv]
+
 @[simp, grind =] theorem rgf_avoidPattern123Equiv_symm_succ {n : ℕ} (hn : 1 ≤ n)
     (S : Finset (Fin (n - 1))) (i : Fin (n - 1)) :
     rgf ((avoidPattern123Equiv hn).symm S).1 ⟨i.1 + 1, by omega⟩ = if i ∈ S then 2 else 1 := by
@@ -678,24 +704,29 @@ def avoidPattern122Equiv {n : ℕ} (hn : 1 ≤ n) :
       AvoidsPattern P SetPartitionPattern.pattern122}) (i : Fin (n - 1)) :
     i ∈ avoidPattern122Equiv hn P ↔ 2 ≤ rgf P.1 ⟨i.1 + 1, by omega⟩ := by
   simp [avoidPattern122Equiv]
+
 /-- The RGF of `(avoidPattern122Equiv hn).symm S` evaluates to `1` at `0`. -/
 theorem rgf_avoidPattern122Equiv_symm_zero {n : ℕ} (hn : 1 ≤ n) (S : Finset (Fin (n - 1))) :
     rgf ((avoidPattern122Equiv hn).symm S).1 ⟨0, hn⟩ = 1 := RestrictedGrowth.toFun_zero _ hn
+
 @[simp, grind =] theorem rgf_avoidPattern122Equiv_symm_succ {n : ℕ} (hn : 1 ≤ n)
     (S : Finset (Fin (n - 1))) (i : Fin (n - 1)) :
     rgf ((avoidPattern122Equiv hn).symm S).1 ⟨i.1 + 1, by omega⟩ =
       if i ∈ S then 2 + #(S.filter (· < i)) else 1 := by
   simp only [avoidPattern122Equiv, Equiv.coe_fn_symm_mk, rgf_toFinpartition, rgfOfSubset122_succ]
+
 /-- Outside `S`, `(avoidPattern122Equiv hn).symm S` assigns RGF label `1`. -/
 theorem rgf_avoidPattern122Equiv_symm_succ_of_notMem {n : ℕ} (hn : 1 ≤ n)
     {S : Finset (Fin (n - 1))} {i : Fin (n - 1)} (hi : i ∉ S) :
     rgf ((avoidPattern122Equiv hn).symm S).1 ⟨i.1 + 1, by omega⟩ = 1 := by
   rw [rgf_avoidPattern122Equiv_symm_succ, ite_eq_right_iff.mpr fun h ↦ absurd h hi]
+
 /-- On `S`, `(avoidPattern122Equiv hn).symm S` assigns RGF labels at least `2`. -/
 theorem two_le_rgf_avoidPattern122Equiv_symm_succ_of_mem {n : ℕ} (hn : 1 ≤ n)
     {S : Finset (Fin (n - 1))} {i : Fin (n - 1)} (hi : i ∈ S) :
     2 ≤ rgf ((avoidPattern122Equiv hn).symm S).1 ⟨i.1 + 1, by omega⟩ := by
   rw [rgf_avoidPattern122Equiv_symm_succ, ite_eq_left_iff.mpr fun h ↦ absurd hi h]; omega
+
 /-- On `S`, the RGF of `(avoidPattern122Equiv hn).symm S` is strictly increasing. -/
 theorem rgf_avoidPattern122Equiv_symm_strictMono_on {n : ℕ} (hn : 1 ≤ n)
     (S : Finset (Fin (n - 1))) {i j : Fin (n - 1)} (hi : i ∈ S) (hj : j ∈ S) (hij : i < j) :
@@ -747,6 +778,7 @@ def ofComposition121 {n : ℕ} (a : Composition n) : RestrictedGrowth n where
 
 @[simp, grind =] theorem ofComposition121_apply {n : ℕ} (a : Composition n) (i : Fin n) :
     ofComposition121 a i = (a.index i).1 + 1 := by rfl
+
 @[simp, grind =] theorem numBlocks_ofComposition121 {n : ℕ} (a : Composition n) :
     (ofComposition121 a).numBlocks = a.length :=
   numBlocks_eq_of_bounds _ (fun i ↦ by rw [ofComposition121_apply]; exact (a.index i).2)
@@ -837,14 +869,19 @@ private lemma le_sizeUpTo_of_le {n : ℕ} (a : Composition n) : ∀ k ≤ a.leng
   | k + 1, hk => by
     have := le_sizeUpTo_of_le a k (Nat.le_of_succ_le hk); have := a.one_le_blocks' hk
     rw [a.sizeUpTo_succ hk]; omega
+
 private def tailSum {n : ℕ} (a : Composition n) (k : ℕ) : ℕ := a.sizeUpTo k - k
+
 private lemma tailSum_zero {n : ℕ} (a : Composition n) : tailSum a 0 = 0 := by simp [tailSum]
+
 private lemma tailSum_succ {n : ℕ} (a : Composition n) (k : Fin a.length) :
     tailSum a (k.1 + 1) = tailSum a k.1 + (a.blocksFun k - 1) := by
   simp only [tailSum, a.sizeUpTo_succ']
   have := le_sizeUpTo_of_le a k.1 k.2.le; have := a.one_le_blocksFun k; omega
+
 private lemma tailSum_length {n : ℕ} (a : Composition n) :
     tailSum a a.length = n - a.length := by simp [tailSum, a.sizeUpTo_length]
+
 private lemma tailSum_mono {n : ℕ} (a : Composition n) :
     ∀ {p q : ℕ}, p ≤ q → q ≤ a.length → tailSum a p ≤ tailSum a q
   | _, 0, hpq, _ => by rw [Nat.eq_zero_of_le_zero hpq]
@@ -852,8 +889,10 @@ private lemma tailSum_mono {n : ℕ} (a : Composition n) :
     rcases eq_or_lt_of_le hpq with rfl | hlt; · exact le_rfl
     · exact (tailSum_mono a (Nat.lt_succ_iff.mp hlt) (Nat.le_of_succ_le hq)).trans
         ((Nat.le_add_right _ _).trans_eq (tailSum_succ a ⟨q, hq⟩).symm)
+
 private def tailIdx {n : ℕ} (a : Composition n) (j : ℕ) : ℕ :=
   #(Finset.univ.filter fun r : Fin a.length ↦ tailSum a (r.1 + 1) ≤ j)
+
 private lemma lt_tailIdx_iff {n : ℕ} (a : Composition n) (j : ℕ) (r : Fin a.length) :
     r.1 < tailIdx a j ↔ tailSum a (r.1 + 1) ≤ j := by
   refine ⟨fun hlt ↦ le_of_not_gt fun hgt ↦ ?_, fun hle ↦ ?_⟩
@@ -868,16 +907,19 @@ private lemma lt_tailIdx_iff {n : ℕ} (a : Composition n) (j : ℕ) (r : Fin a.
         (tailSum_mono a (Nat.add_le_add_right (Fin.le_def.mp (Finset.mem_Iic.mp hs)) 1) r.2).trans
           hle⟩
     exact Nat.lt_of_succ_le ((Fin.card_Iic r).symm.trans_le (Finset.card_le_card hsub))
+
 private lemma tailIdx_lt {n : ℕ} (a : Composition n) {j : ℕ} (hj : j < n - a.length) :
     tailIdx a j < a.length := by
   have hm : 0 < a.length := a.length_pos_iff.mpr (by omega)
   refine lt_of_not_ge fun hge ↦ not_le_of_gt hj ?_
   have h := (lt_tailIdx_iff a j ⟨a.length - 1, by omega⟩).mp (by dsimp; omega)
   dsimp at h; rwa [Nat.sub_add_cancel hm, tailSum_length] at h
+
 private lemma tailIdx_mono {n : ℕ} (a : Composition n) {j₁ j₂ : ℕ} (h : j₁ ≤ j₂) :
     tailIdx a j₁ ≤ tailIdx a j₂ :=
   Finset.card_le_card fun _ hr ↦ Finset.mem_filter.mpr
     ⟨Finset.mem_univ _, (Finset.mem_filter.mp hr).2.trans h⟩
+
 private lemma tailIdx_eq_iff {n : ℕ} (a : Composition n) (j : ℕ) (k : Fin a.length) :
     tailIdx a j = k.1 ↔ tailSum a k.1 ≤ j ∧ j < tailSum a (k.1 + 1) := by
   have hub := not_congr (lt_tailIdx_iff a j k)
@@ -900,15 +942,18 @@ def ofComposition112 {n : ℕ} (a : Composition n) : RestrictedGrowth n where
 @[simp, grind =] theorem ofComposition112_apply_lt {n : ℕ} (a : Composition n) (i : Fin n)
     (hi : i.1 < a.length) : ofComposition112 a i = i.1 + 1 :=
   ite_eq_left_iff.mpr fun h ↦ absurd hi h
+
 private lemma ofComposition112_apply_ge {n : ℕ} (a : Composition n) (i : Fin n)
     (hi : ¬ i.1 < a.length) : ofComposition112 a i = tailIdx a (n - 1 - i.1) + 1 :=
   ite_eq_right_iff.mpr fun h ↦ absurd h hi
+
 /-- On positions `≥ a.length`, `ofComposition112 a` is antitone. -/
 theorem ofComposition112_anti_ge {n : ℕ} (a : Composition n) {i j : Fin n}
     (hi : a.length ≤ i.1) (hij : i ≤ j) : ofComposition112 a j ≤ ofComposition112 a i := by
   rw [ofComposition112_apply_ge a j (not_lt_of_ge (hi.trans hij)),
     ofComposition112_apply_ge a i (not_lt_of_ge hi)]
   exact Nat.add_le_add_right (tailIdx_mono a (by have : i.1 ≤ j.1 := hij; omega)) 1
+
 @[simp, grind =] theorem numBlocks_ofComposition112 {n : ℕ} (a : Composition n) :
     (ofComposition112 a).numBlocks = a.length :=
   numBlocks_eq_of_bounds _
@@ -976,10 +1021,13 @@ theorem avoidsPattern_pattern121_iff {n : ℕ} (P : Finpartition (Finset.univ : 
 /-- The `121`-avoiding partition of `Fin n` associated to `a : Composition n`. -/
 def ofComposition121 {n : ℕ} (a : Composition n) : Finpartition (Finset.univ : Finset (Fin n)) :=
   (RestrictedGrowth.ofComposition121 a).toFinpartition
+
 theorem ofComposition121_def {n : ℕ} (a : Composition n) :
     ofComposition121 a = (RestrictedGrowth.ofComposition121 a).toFinpartition := by rfl
+
 @[simp, grind =] theorem rgf_ofComposition121 {n : ℕ} (a : Composition n) :
     rgf (ofComposition121 a) = RestrictedGrowth.ofComposition121 a := rgf_toFinpartition _
+
 /-- Every partition `ofComposition121 a` avoids `121`. -/
 theorem avoidsPattern_ofComposition121 {n : ℕ} (a : Composition n) :
     AvoidsPattern (ofComposition121 a) SetPartitionPattern.pattern121 := by
@@ -1029,9 +1077,11 @@ def avoidPattern121Equiv (n : ℕ) :
 
 @[simp, grind =] theorem avoidPattern121Equiv_apply (n : ℕ) (a : Composition n) :
     (avoidPattern121Equiv n a).1 = ofComposition121 a := by rfl
+
 /-- `ofComposition121` is injective on `Composition n`. -/
 theorem ofComposition121_injective {n : ℕ} : Function.Injective (ofComposition121 (n := n)) :=
   fun _ _ h ↦ (avoidPattern121Equiv n).injective (Subtype.ext h)
+
 /-- For every `n : ℕ`, `avoidCount n {121} = 2 ^ (n - 1)` (`1` at `n = 0`). -/
 theorem avoidCount_pattern121 (n : ℕ) :
     avoidCount n {SetPartitionPattern.pattern121} = 2 ^ (n - 1) := by
@@ -1057,10 +1107,13 @@ theorem avoidsPattern_pattern112_iff {n : ℕ} (P : Finpartition (Finset.univ : 
 /-- The `112`-avoiding partition of `Fin n` associated to `a : Composition n`. -/
 def ofComposition112 {n : ℕ} (a : Composition n) : Finpartition (Finset.univ : Finset (Fin n)) :=
   (RestrictedGrowth.ofComposition112 a).toFinpartition
+
 theorem ofComposition112_def {n : ℕ} (a : Composition n) :
     ofComposition112 a = (RestrictedGrowth.ofComposition112 a).toFinpartition := by rfl
+
 @[simp, grind =] theorem rgf_ofComposition112 {n : ℕ} (a : Composition n) :
     rgf (ofComposition112 a) = RestrictedGrowth.ofComposition112 a := rgf_toFinpartition _
+
 /-- Every partition `ofComposition112 a` avoids `112`. -/
 theorem avoidsPattern_ofComposition112 {n : ℕ} (a : Composition n) :
     AvoidsPattern (ofComposition112 a) SetPartitionPattern.pattern112 := by
@@ -1123,9 +1176,11 @@ def avoidPattern112Equiv (n : ℕ) :
 
 @[simp, grind =] theorem avoidPattern112Equiv_apply (n : ℕ) (a : Composition n) :
     (avoidPattern112Equiv n a).1 = ofComposition112 a := by rfl
+
 /-- `ofComposition112` is injective on `Composition n`. -/
 theorem ofComposition112_injective {n : ℕ} : Function.Injective (ofComposition112 (n := n)) :=
   fun _ _ h ↦ (avoidPattern112Equiv n).injective (Subtype.ext h)
+
 /-- For every `n : ℕ`, `avoidCount n {112} = 2 ^ (n - 1)` (`1` at `n = 0`). -/
 theorem avoidCount_pattern112 (n : ℕ) :
     avoidCount n {SetPartitionPattern.pattern112} = 2 ^ (n - 1) := by

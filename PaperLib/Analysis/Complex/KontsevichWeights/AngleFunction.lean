@@ -285,6 +285,7 @@ def reStep (x : ℂ) (q : ℝ) : ℝ := if q < x.re then 1 else 0
 theorem reStep_def (x : ℂ) (q : ℝ) : reStep x q = if q < x.re then 1 else 0 := rfl
 
 @[simp] theorem reSign_self (x : ℂ) : reSign x x = 0 := by simp [reSign_def]
+
 @[simp] theorem reStep_self (x : ℂ) : reStep x x.re = 0 := by simp [reStep_def]
 
 /-- Antisymmetry `[x; y] = -[y; x]`. -/

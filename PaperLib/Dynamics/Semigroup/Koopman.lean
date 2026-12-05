@@ -78,9 +78,11 @@ lemma isSemiflow_def (Φ : ℝ → X → X) : IsSemiflow Φ =
 variable {Φ : ℝ → X → X}
 /-- At time $t = 0$, a semiflow acts as the identity. -/
 lemma IsSemiflow.map_zero (hΦ : IsSemiflow Φ) (x : X) : Φ 0 x = x := hΦ.1 x
+
 /-- Semigroup cocycle law $\Phi_{s + t}(x) = \Phi_s(\Phi_t(x))$ for $s, t \ge 0$. -/
 lemma IsSemiflow.map_add (hΦ : IsSemiflow Φ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : X) :
     Φ (s + t) x = Φ s (Φ t x) := hΦ.2 hs ht x
+
 /-- Maps of a one-parameter semiflow at nonnegative times commute. -/
 lemma IsSemiflow.map_comm (hΦ : IsSemiflow Φ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x : X) :
     Φ s (Φ t x) = Φ t (Φ s x) := by rw [← hΦ.map_add hs ht, add_comm, hΦ.map_add ht hs]
@@ -167,18 +169,25 @@ variable {X F : Type*}
 
 /-- Continuous-time Koopman composition operator $(K_\Phi^t g)(x) = g(\Phi_t(x))$. -/
 def koopmanOp (Φ : ℝ → X → X) (t : ℝ) (g : X → F) : X → F := fun x ↦ g (Φ t x)
+
 lemma koopmanOp_def (Φ : ℝ → X → X) (t : ℝ) (g : X → F) : koopmanOp Φ t g = fun x ↦ g (Φ t x) := rfl
+
 @[simp, grind =] lemma koopmanOp_apply (Φ : ℝ → X → X) (t : ℝ) (g : X → F) (x : X) :
     koopmanOp Φ t g x = g (Φ t x) := rfl
 
 /-- Discrete-time Koopman composition operator $(U_T g)(x) = g(T(x))$. -/
 def discreteKoopmanOp (T : X → X) (g : X → F) : X → F := g ∘ T
+
 lemma discreteKoopmanOp_def (T : X → X) (g : X → F) : discreteKoopmanOp T g = g ∘ T := rfl
+
 @[simp, grind =] lemma discreteKoopmanOp_apply (T : X → X) (g : X → F) (x : X) :
     discreteKoopmanOp T g x = g (T x) := rfl
+
 lemma koopmanOp_eq_discreteKoopmanOp (Φ : ℝ → X → X) (t : ℝ) (g : X → F) :
     koopmanOp Φ t g = discreteKoopmanOp (Φ t) g := rfl
+
 @[simp] lemma discreteKoopmanOp_id (g : X → F) : discreteKoopmanOp id g = g := rfl
+
 /-- Contravariant functoriality: $U_{S \circ T}(g) = U_T(U_S(g))$. -/
 lemma discreteKoopmanOp_comp (S T : X → X) (g : X → F) :
     discreteKoopmanOp (S ∘ T) g = discreteKoopmanOp T (discreteKoopmanOp S g) := rfl
@@ -197,17 +206,21 @@ variable {Φ : ℝ → X → X}
 /-- For a semiflow $\Phi$, the time-$0$ Koopman operator acts as the identity. -/
 lemma IsSemiflow.koopmanOp_zero (hΦ : IsSemiflow Φ) (g : X → F) : koopmanOp Φ 0 g = g := by
   ext x; exact congrArg g (hΦ.map_zero x)
+
 /-- For a semiflow $\Phi$, `koopmanOp Φ 0 = id`. -/
 lemma IsSemiflow.koopmanOp_zero_eq_id (hΦ : IsSemiflow Φ) :
     koopmanOp (F := F) Φ 0 = id := funext hΦ.koopmanOp_zero
+
 /-- For a semiflow $\Phi$, $K_\Phi^{s + t}(g) = K_\Phi^t(K_\Phi^s(g))$ for $s, t \ge 0$. -/
 theorem IsSemiflow.koopmanOp_add (hΦ : IsSemiflow Φ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (g : X → F) : koopmanOp Φ (s + t) g = koopmanOp Φ t (koopmanOp Φ s g) := by
   ext x; exact congrArg g (hΦ.map_add hs ht x)
+
 /-- For a semiflow $\Phi$, Koopman operators at nonnegative times commute. -/
 theorem IsSemiflow.koopmanOp_comm (hΦ : IsSemiflow Φ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (g : X → F) : koopmanOp Φ s (koopmanOp Φ t g) = koopmanOp Φ t (koopmanOp Φ s g) := by
   ext x; exact congrArg g (hΦ.map_comm ht hs x)
+
 /-- For a semiflow $\Phi$, $K_\Phi^{n t}(g) = (U_{\Phi_t})^{[n]}(g)$ for $n \in \mathbb{N}$ and
 $t \ge 0$. -/
 theorem IsSemiflow.koopmanOp_nsmul (hΦ : IsSemiflow Φ) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) (g : X → F) :
@@ -217,14 +230,20 @@ end SemiflowKoopman
 
 @[simp] lemma koopmanOp_zero_fun [Zero F] (Φ : ℝ → X → X) (t : ℝ) :
     koopmanOp Φ t (0 : X → F) = 0 := rfl
+
 @[simp] lemma koopmanOp_add_fun [Add F] (Φ : ℝ → X → X) (t : ℝ) (f g : X → F) :
     koopmanOp Φ t (f + g) = koopmanOp Φ t f + koopmanOp Φ t g := rfl
+
 @[simp] lemma koopmanOp_smul_fun {R : Type*} [SMul R F] (Φ : ℝ → X → X) (t : ℝ) (c : R)
     (g : X → F) : koopmanOp Φ t (c • g) = c • koopmanOp Φ t g := rfl
+
 @[simp] lemma koopmanOp_one [One F] (Φ : ℝ → X → X) (t : ℝ) : koopmanOp Φ t (1 : X → F) = 1 := rfl
+
 @[simp] lemma koopmanOp_mul [Mul F] (Φ : ℝ → X → X) (t : ℝ) (f g : X → F) :
     koopmanOp Φ t (f * g) = koopmanOp Φ t f * koopmanOp Φ t g := rfl
+
 @[simp] lemma discreteKoopmanOp_one [One F] (T : X → X) : discreteKoopmanOp T (1 : X → F) = 1 := rfl
+
 @[simp] lemma discreteKoopmanOp_mul [Mul F] (T : X → X) (f g : X → F) :
     discreteKoopmanOp T (f * g) = discreteKoopmanOp T f * discreteKoopmanOp T g := rfl
 
@@ -234,8 +253,10 @@ variable (𝕜 : Type*) [Semiring 𝕜] [AddCommMonoid F] [Module 𝕜 F]
 /-- Discrete-time Koopman operator bundled as a `𝕜`-linear endomorphism on $X \to F$. -/
 def discreteKoopmanLinearMap (T : X → X) : (X → F) →ₗ[𝕜] (X → F) where
   toFun := discreteKoopmanOp T; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 lemma discreteKoopmanLinearMap_def (T : X → X) (g : X → F) :
     discreteKoopmanLinearMap 𝕜 T g = discreteKoopmanOp T g := rfl
+
 @[simp, grind =] lemma discreteKoopmanLinearMap_apply (T : X → X) (g : X → F) (x : X) :
     discreteKoopmanLinearMap 𝕜 T g x = g (T x) := rfl
 
@@ -243,13 +264,17 @@ lemma discreteKoopmanLinearMap_def (T : X → X) (g : X → F) :
 $X \to F$. -/
 def koopmanLinearMap (Φ : ℝ → X → X) (t : ℝ) : (X → F) →ₗ[𝕜] (X → F) where
   toFun := koopmanOp Φ t; map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 lemma koopmanLinearMap_def (Φ : ℝ → X → X) (t : ℝ) (g : X → F) :
     koopmanLinearMap 𝕜 Φ t g = koopmanOp Φ t g := rfl
+
 @[simp, grind =] lemma koopmanLinearMap_apply (Φ : ℝ → X → X) (t : ℝ) (g : X → F) (x : X) :
     koopmanLinearMap 𝕜 Φ t g x = g (Φ t x) := rfl
+
 /-- For a semiflow $\Phi$, `koopmanLinearMap 𝕜 Φ 0` is the identity linear map. -/
 lemma IsSemiflow.koopmanLinearMap_zero {Φ : ℝ → X → X} (hΦ : IsSemiflow Φ) :
     koopmanLinearMap 𝕜 (F := F) Φ 0 = LinearMap.id := by ext g x; exact congrArg g (hΦ.map_zero x)
+
 /-- For a semiflow $\Phi$, $K_\Phi^{s + t} = K_\Phi^t \circ K_\Phi^s$ as `𝕜`-linear maps. -/
 theorem IsSemiflow.koopmanLinearMap_add {Φ : ℝ → X → X} (hΦ : IsSemiflow Φ) {s t : ℝ} (hs : 0 ≤ s)
     (ht : 0 ≤ t) : koopmanLinearMap 𝕜 (F := F) Φ (s + t) =
@@ -264,8 +289,10 @@ variable (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
 def discreteKoopmanAlgHom (T : X → X) : (X → A) →ₐ[R] (X → A) where
   toFun := discreteKoopmanOp T
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 lemma discreteKoopmanAlgHom_def (T : X → X) (g : X → A) :
     discreteKoopmanAlgHom R A T g = discreteKoopmanOp T g := rfl
+
 @[simp, grind =] lemma discreteKoopmanAlgHom_apply (T : X → X) (g : X → A) (x : X) :
     discreteKoopmanAlgHom R A T g x = g (T x) := rfl
 
@@ -273,8 +300,10 @@ lemma discreteKoopmanAlgHom_def (T : X → X) (g : X → A) :
 def koopmanAlgHom (Φ : ℝ → X → X) (t : ℝ) : (X → A) →ₐ[R] (X → A) where
   toFun := koopmanOp Φ t
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 lemma koopmanAlgHom_def (Φ : ℝ → X → X) (t : ℝ) (g : X → A) :
     koopmanAlgHom R A Φ t g = koopmanOp Φ t g := rfl
+
 @[simp, grind =] lemma koopmanAlgHom_apply (Φ : ℝ → X → X) (t : ℝ) (g : X → A) (x : X) :
     koopmanAlgHom R A Φ t g x = g (Φ t x) := rfl
 end BundledAlg
@@ -289,9 +318,11 @@ open Set NormedSpace
 $t \mapsto g(\Phi_t(x))$ is continuous on $[0, \infty)$ for every $x \in X$. -/
 def HasContinuousKoopmanOrbit {X F : Type*} [TopologicalSpace F] (Φ : ℝ → X → X) (g : X → F) :
     Prop := ∀ x : X, ContinuousOn (fun t : ℝ ↦ g (Φ t x)) (Ici (0 : ℝ))
+
 lemma hasContinuousKoopmanOrbit_def {X F : Type*} [TopologicalSpace F] (Φ : ℝ → X → X)
     (g : X → F) : HasContinuousKoopmanOrbit Φ g =
       ∀ x : X, ContinuousOn (fun t : ℝ ↦ g (Φ t x)) (Ici (0 : ℝ)) := rfl
+
 @[simp, grind =] lemma hasContinuousKoopmanOrbit_iff {X F : Type*} [TopologicalSpace F]
     {Φ : ℝ → X → X} {g : X → F} : HasContinuousKoopmanOrbit Φ g ↔
       ∀ x : X, ContinuousOn (fun t : ℝ ↦ g (Φ t x)) (Ici (0 : ℝ)) := Iff.rfl
@@ -302,9 +333,11 @@ and equals $L(x)$. -/
 def HasKoopmanGenerator {X F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Φ : ℝ → X → X) (g L : X → F) : Prop :=
   ∀ x : X, HasDerivWithinAt (fun t : ℝ ↦ g (Φ t x)) (L x) (Ici (0 : ℝ)) 0
+
 lemma hasKoopmanGenerator_def {X F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (Φ : ℝ → X → X) (g L : X → F) : HasKoopmanGenerator Φ g L =
       ∀ x : X, HasDerivWithinAt (fun t : ℝ ↦ g (Φ t x)) (L x) (Ici (0 : ℝ)) 0 := rfl
+
 @[simp, grind =] lemma hasKoopmanGenerator_iff {X F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {Φ : ℝ → X → X} {g L : X → F} : HasKoopmanGenerator Φ g L ↔
       ∀ x : X, HasDerivWithinAt (fun t : ℝ ↦ g (Φ t x)) (L x) (Ici (0 : ℝ)) 0 := Iff.rfl
@@ -316,36 +349,44 @@ variable {X F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Constant observables have zero infinitesimal Koopman generator. -/
 theorem hasKoopmanGenerator_const (Φ : ℝ → X → X) (c : F) : HasKoopmanGenerator Φ (fun _ ↦ c) 0 :=
   fun _ ↦ hasDerivWithinAt_const (0 : ℝ) (Ici (0 : ℝ)) c
+
 /-- Additivity of the infinitesimal Koopman generator. -/
 theorem HasKoopmanGenerator.add (hf : HasKoopmanGenerator Φ f L₁)
     (hg : HasKoopmanGenerator Φ g L₂) :
     HasKoopmanGenerator Φ (f + g) (L₁ + L₂) := fun x ↦ (hf x).add (hg x)
+
 /-- Negation rule for the infinitesimal Koopman generator. -/
 theorem HasKoopmanGenerator.neg (hg : HasKoopmanGenerator Φ g L) :
     HasKoopmanGenerator Φ (-g) (-L) := fun x ↦ (hg x).neg
+
 /-- Subtraction rule for the infinitesimal Koopman generator. -/
 theorem HasKoopmanGenerator.sub (hf : HasKoopmanGenerator Φ f L₁)
     (hg : HasKoopmanGenerator Φ g L₂) :
     HasKoopmanGenerator Φ (f - g) (L₁ - L₂) := fun x ↦ (hf x).sub (hg x)
+
 /-- Scalar homogeneity of the infinitesimal Koopman generator. -/
 theorem HasKoopmanGenerator.smul {R : Type*} [Semiring R] [Module R F] [SMulCommClass ℝ R F]
     [ContinuousConstSMul R F] (c : R) (hg : HasKoopmanGenerator Φ g L) :
     HasKoopmanGenerator Φ (c • g) (c • L) := fun x ↦ (hg x).const_smul c
+
 /-- Composing an observable with a continuous linear map commutes with the generator. -/
 theorem HasKoopmanGenerator.comp_clm (B : F →L[ℝ] G) (hg : HasKoopmanGenerator Φ g L) :
     HasKoopmanGenerator Φ (fun x ↦ B (g x)) (fun x ↦ B (L x)) :=
   fun x ↦ B.hasFDerivAt.comp_hasDerivWithinAt (0 : ℝ) (hg x)
+
 /-- Uniqueness of the infinitesimal Koopman generator image on $[0, \infty)$. -/
 theorem HasKoopmanGenerator.unique (h₁ : HasKoopmanGenerator Φ g L₁)
     (h₂ : HasKoopmanGenerator Φ g L₂) : L₁ = L₂ := by
   ext x; exact ((h₁ x).derivWithin (uniqueDiffWithinAt_Ici (0 : ℝ))).symm.trans
     ((h₂ x).derivWithin (uniqueDiffWithinAt_Ici (0 : ℝ)))
+
 /-- Leibniz product rule for the infinitesimal Koopman generator on normed $\mathbb{R}$-algebras
 along a semiflow $\Phi$. -/
 theorem HasKoopmanGenerator.mul {A : Type*} [NormedRing A] [NormedAlgebra ℝ A] (hΦ : IsSemiflow Φ)
     {f g L₁ L₂ : X → A} (hf : HasKoopmanGenerator Φ f L₁) (hg : HasKoopmanGenerator Φ g L₂) :
     HasKoopmanGenerator Φ (f * g) (L₁ * g + f * L₂) := by
   intro x; have h := (hf x).mul (hg x); rw [hΦ.map_zero] at h; exact h
+
 /-- Right-derivative shift along forward orbits of a semiflow: if $g$ has generator $L$, then at
 every $t \ge 0$, $s \mapsto g(\Phi_s(x))$ has right derivative $L(\Phi_t(x))$ at $t$. -/
 theorem IsSemiflow.hasDerivWithinAt_of_hasKoopmanGenerator (hΦ : IsSemiflow Φ)
@@ -431,10 +472,13 @@ is a Koopman generator eigenfunction of $\Phi$ with eigenvalue $c \in \mathbb{K}
 infinitesimal generator image is $c \cdot g$. -/
 def IsKoopmanGenEigenfunction {𝕜 : Type*} [RCLike 𝕜] (Φ : ℝ → X → X) (g : X → 𝕜) (c : 𝕜) : Prop :=
   HasKoopmanGenerator Φ g (c • g)
+
 lemma isKoopmanGenEigenfunction_def {𝕜 : Type*} [RCLike 𝕜] (Φ : ℝ → X → X) (g : X → 𝕜) (c : 𝕜) :
     IsKoopmanGenEigenfunction Φ g c = HasKoopmanGenerator Φ g (c • g) := rfl
+
 lemma isKoopmanGenEigenfunction_iff {𝕜 : Type*} [RCLike 𝕜] {g : X → 𝕜} {c : 𝕜} :
     IsKoopmanGenEigenfunction Φ g c ↔ HasKoopmanGenerator Φ g (c • g) := Iff.rfl
+
 @[simp, grind =] lemma isKoopmanGenEigenfunction_iff_forall {𝕜 : Type*} [RCLike 𝕜] {g : X → 𝕜}
     {c : 𝕜} : IsKoopmanGenEigenfunction Φ g c ↔
       ∀ x : X, HasDerivWithinAt (fun t : ℝ ↦ g (Φ t x)) (c * g x) (Ici (0 : ℝ)) 0 := Iff.rfl
@@ -629,6 +673,7 @@ if $\|f \circ T\|_{L^2(\mu)} \le C \|f\|_{L^2(\mu)}$ in $[0, \infty]$ for every 
 $f : X \to \mathbb{R}$. Formulated via `eLpNorm` to avoid Bochner integral junk values. -/
 def HasBoundedKoopmanPullback (μ : Measure X) (T : X → X) (C : ℝ) : Prop :=
   0 ≤ C ∧ Measurable T ∧ ∀ f : X → ℝ, eLpNorm (f ∘ T) 2 μ ≤ ENNReal.ofReal C * eLpNorm f 2 μ
+
 lemma hasBoundedKoopmanPullback_def (μ : Measure X) (T : X → X) (C : ℝ) :
     HasBoundedKoopmanPullback μ T C = (0 ≤ C ∧ Measurable T ∧
       ∀ f : X → ℝ, eLpNorm (f ∘ T) 2 μ ≤ ENNReal.ofReal C * eLpNorm f 2 μ) := rfl
@@ -637,9 +682,12 @@ variable {μ : Measure X} {T : X → X} {C : ℝ}
 @[simp, grind =] lemma hasBoundedKoopmanPullback_iff : HasBoundedKoopmanPullback μ T C ↔
     0 ≤ C ∧ Measurable T ∧ ∀ f : X → ℝ, eLpNorm (f ∘ T) 2 μ ≤ ENNReal.ofReal C * eLpNorm f 2 μ :=
   Iff.rfl
+
 lemma HasBoundedKoopmanPullback.nonneg (h : HasBoundedKoopmanPullback μ T C) : 0 ≤ C := h.1
+
 lemma HasBoundedKoopmanPullback.measurable (h : HasBoundedKoopmanPullback μ T C) : Measurable T :=
   h.2.1
+
 /-- Monotonicity of `HasBoundedKoopmanPullback` in the constant $C$. -/
 lemma HasBoundedKoopmanPullback.mono {C' : ℝ} (h : HasBoundedKoopmanPullback μ T C)
     (hCC' : C ≤ C') : HasBoundedKoopmanPullback μ T C' :=

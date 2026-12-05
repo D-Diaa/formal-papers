@@ -30,44 +30,59 @@ section PlanarModelTwo
 /-- The open planar three-holed sphere
 `(-6, 6) × (-2, 2) \ ([-3, -1] × [-1, 1] ∪ [1, 3] × [-1, 1])`. -/
 def rectModelTwo : Set ℂ := rectOpen 0 6 2 \ (rectClosed (-2) 1 1 ∪ rectClosed 2 1 1)
+
 /-- Inner sub-ribbon inside `rectModelTwo`, deleting `rectClosed (±2) (5/4) (5/4)`. -/
 def rectModelTwoInner : Set ℂ :=
   rectOpen 0 6 2 \ (rectClosed (-2) (5 / 4) (5 / 4) ∪ rectClosed 2 (5 / 4) (5 / 4))
+
 /-- Open rectangular collar `rectOpen c (5/4) (5/4) \ rectClosed c 1 1` around a hole `c`. -/
 def rectModelTwoCollar (c : ℂ) : Set ℂ := rectOpen c (5 / 4) (5 / 4) \ rectClosed c 1 1
+
 /-- Rectangular scale function `max (|z.re| / 3) |z.im|`. -/
 def rectScale (z : ℂ) : ℝ := max (|z.re| / 3) |z.im|
+
 /-- Unit-interval arclength parameter along the right U-turn of `rectBoundary 0 3 1`. -/
 def uTurnParam (u v : ℝ) : ℝ := (if 0 ≤ v then u - v else 6 - u - v) / 6
 
 @[simp] theorem rectScale_zero : rectScale 0 = 0 := by simp [rectScale]
+
 @[simp] theorem rectScale_neg (z : ℂ) : rectScale (-z) = rectScale z := by simp [rectScale]
 
 theorem continuous_rectScale : Continuous rectScale :=
   ((continuous_abs.comp Complex.continuous_re).div_const 3).max
     (continuous_abs.comp Complex.continuous_im)
+
 theorem rectScale_nonneg (z : ℂ) : 0 ≤ rectScale z := le_max_of_le_right (abs_nonneg _)
+
 theorem isOpen_rectModelTwo : IsOpen rectModelTwo :=
   (isOpen_rectOpen 0 (by norm_num) (by norm_num)).sdiff
     ((isClosed_rectClosed (-2) (by norm_num) (by norm_num)).union
       (isClosed_rectClosed 2 (by norm_num) (by norm_num)))
+
 theorem isOpen_rectModelTwoInner : IsOpen rectModelTwoInner :=
   (isOpen_rectOpen 0 (by norm_num) (by norm_num)).sdiff
     ((isClosed_rectClosed (-2) (by norm_num) (by norm_num)).union
       (isClosed_rectClosed 2 (by norm_num) (by norm_num)))
+
 theorem isOpen_rectModelTwoCollar (c : ℂ) : IsOpen (rectModelTwoCollar c) :=
   (isOpen_rectOpen c (by norm_num) (by norm_num)).sdiff
     (isClosed_rectClosed c (by norm_num) (by norm_num))
+
 private lemma isConnected_rectOpen (c : ℂ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IsConnected (rectOpen c a b) := by
   rw [← jordanInside_rectBoundary c ha hb]
   exact (isJordanCurve_rectBoundary c ha hb).isConnected_jordanInside
+
 theorem rectScale_def (z : ℂ) : rectScale z = max (|z.re| / 3) |z.im| := rfl
+
 theorem uTurnParam_def (u v : ℝ) : uTurnParam u v = (if 0 ≤ v then u - v else 6 - u - v) / 6 := rfl
+
 theorem mem_rectOpen_iff {c z : ℂ} {a b : ℝ} :
     z ∈ rectOpen c a b ↔ |z.re - c.re| < a ∧ |z.im - c.im| < b := Iff.rfl
+
 theorem mem_rectClosed_iff {c z : ℂ} {a b : ℝ} :
     z ∈ rectClosed c a b ↔ |z.re - c.re| ≤ a ∧ |z.im - c.im| ≤ b := Iff.rfl
+
 theorem mem_rectBoundary_iff {c z : ℂ} {a b : ℝ} :
     z ∈ rectBoundary c a b ↔ max (|z.re - c.re| / a) (|z.im - c.im| / b) = 1 := Iff.rfl
 
@@ -573,69 +588,87 @@ variable {g : ℕ} {hg : 2 ≤ g} {γA γB : PSL(2, ℝ)}
 /-- Axis frame of the first closed geodesic `γA`. -/
 abbrev hA (_ : TwoCrossRibbon hg hγA hneA hγB hneB U_avoid δ₁ δ₂ hne₁ hint₁ hne₂ hint₂) :=
   hyperbolicAxisFrame g hg γA hγA hneA
+
 /-- Axis frame of the second closed geodesic `γB`. -/
 abbrev hB (_ : TwoCrossRibbon hg hγA hneA hγB hneB U_avoid δ₁ δ₂ hne₁ hint₁ hne₂ hint₂) :=
   hyperbolicAxisFrame g hg γB hγB hneB
+
 /-- Translation length of `γA`. -/
 abbrev ℓA (_ : TwoCrossRibbon hg hγA hneA hγB hneB U_avoid δ₁ δ₂ hne₁ hint₁ hne₂ hint₂) :=
   hyperbolicTranslationLength g hg γA hγA hneA
+
 /-- Translation length of `γB`. -/
 abbrev ℓB (_ : TwoCrossRibbon hg hγA hneA hγB hneB U_avoid δ₁ δ₂ hne₁ hint₁ hne₂ hint₂) :=
   hyperbolicTranslationLength g hg γB hγB hneB
+
 /-- Global crossing coordinate chart at the first intersection `δ₁`. -/
 abbrev Φ₁ := crossCoordsHomeo ctx.hA (δ₁ * ctx.hB) hne₁ hint₁
+
 /-- Global crossing coordinate chart at the second intersection `δ₂`. -/
 abbrev Φ₂ := crossCoordsHomeo ctx.hA (δ₂ * ctx.hB) hne₂ hint₂
+
 /-- `A`-longitudinal coordinate at the first crossing chart `Φ₁`. -/
 abbrev sA1 (r ρ : ℝ) := geodesicCoordS ctx.hA (ctx.Φ₁ (r, ρ))
+
 /-- `A`-longitudinal coordinate at the second crossing chart `Φ₂`. -/
 abbrev sA2 (r ρ : ℝ) := geodesicCoordS ctx.hA (ctx.Φ₂ (r, ρ))
+
 /-- `B`-longitudinal coordinate at the first crossing chart `Φ₁`. -/
 abbrev sB1 (r ρ : ℝ) := geodesicCoordS (δ₁ * ctx.hB) (ctx.Φ₁ (r, ρ))
+
 /-- `B`-longitudinal coordinate at the second crossing chart `Φ₂`. -/
 abbrev sB2 (r ρ : ℝ) := geodesicCoordS (δ₂ * ctx.hB) (ctx.Φ₂ (r, ρ))
 
 /-- Signed transverse coordinate `±ε (2 - rectScale z)` on the outer annulus. -/
 def rVal (pos : Bool) (z : ℂ) : ℝ := (if pos then 1 else -1) * ctx.ε * (2 - rectScale z)
+
 theorem rVal_def (pos : Bool) (z : ℂ) :
     ctx.rVal pos z = (if pos then 1 else -1) * ctx.ε * (2 - rectScale z) := rfl
+
 /-- Longitudinal `A`-coordinate on the outer region `1 ≤ rectScale z`. -/
 def sAOuter (r u v : ℝ) : ℝ :=
   if u ≤ -1 then
     (1 - uTurnParam (-u) (-v)) * ctx.sA2 r ctx.δ + uTurnParam (-u) (-v) * (ctx.sA1 r ctx.δ + ctx.ℓA)
   else if u ≤ 1 then (if 0 ≤ v then ctx.sA1 r (-ctx.δ * u) else ctx.sA2 r (-ctx.δ * u))
   else (1 - uTurnParam u v) * ctx.sA1 r (-ctx.δ) + uTurnParam u v * ctx.sA2 r (-ctx.δ)
+
 theorem sAOuter_def (r u v : ℝ) : ctx.sAOuter r u v =
     if u ≤ -1 then (1 - uTurnParam (-u) (-v)) * ctx.sA2 r ctx.δ +
       uTurnParam (-u) (-v) * (ctx.sA1 r ctx.δ + ctx.ℓA)
     else if u ≤ 1 then (if 0 ≤ v then ctx.sA1 r (-ctx.δ * u) else ctx.sA2 r (-ctx.δ * u))
     else (1 - uTurnParam u v) * ctx.sA1 r (-ctx.δ) + uTurnParam u v * ctx.sA2 r (-ctx.δ) := rfl
+
 /-- Continuous branch of `sAOuter` shifted by `+ℓA` on the left half `u ≤ 0`. -/
 def sAOuterJ1 (r u v : ℝ) : ℝ :=
   if u ≤ -1 then
     (1 - uTurnParam (-u) (-v)) * ctx.sA2 r ctx.δ + uTurnParam (-u) (-v) * (ctx.sA1 r ctx.δ + ctx.ℓA)
   else if 0 ≤ v then ctx.sA1 r (-ctx.δ * u) + ctx.ℓA else ctx.sA2 r (-ctx.δ * u)
+
 theorem sAOuterJ1_def (r u v : ℝ) : ctx.sAOuterJ1 r u v =
     if u ≤ -1 then (1 - uTurnParam (-u) (-v)) * ctx.sA2 r ctx.δ +
       uTurnParam (-u) (-v) * (ctx.sA1 r ctx.δ + ctx.ℓA)
     else if 0 ≤ v then ctx.sA1 r (-ctx.δ * u) + ctx.ℓA else ctx.sA2 r (-ctx.δ * u) := rfl
+
 /-- Longitudinal `B`-coordinate on the bridge `rectScale z ≤ 1`. -/
 def sBBridge (pos : Bool) (x y : ℝ) : ℝ :=
   if pos then
     (1 - (1 - y) / 2) * ctx.sB1 ctx.ε (-ctx.δ * x) + ((1 - y) / 2) * ctx.sB2 ctx.ε (-ctx.δ * x)
   else (1 - (y + 1) / 2) * ctx.sB2 (-ctx.ε) (-ctx.δ * x) +
     ((y + 1) / 2) * (ctx.sB1 (-ctx.ε) (-ctx.δ * x) + ctx.ℓB)
+
 theorem sBBridge_def (pos : Bool) (x y : ℝ) : ctx.sBBridge pos x y =
     if pos then
       (1 - (1 - y) / 2) * ctx.sB1 ctx.ε (-ctx.δ * x) + ((1 - y) / 2) * ctx.sB2 ctx.ε (-ctx.δ * x)
     else (1 - (y + 1) / 2) * ctx.sB2 (-ctx.ε) (-ctx.δ * x) +
       ((y + 1) / 2) * (ctx.sB1 (-ctx.ε) (-ctx.δ * x) + ctx.ℓB) := rfl
+
 /-- Unified ribbon map from `rectModelTwo` to the `±` half of the collar union. -/
 def psi (pos : Bool) (z : ℂ) : HyperbolicSurface g hg :=
   if rectScale z ≤ 1 then
     hyperbolicSurfaceProj g hg (geodesicCoordInv ctx.hB (ctx.sBBridge pos z.re z.im, -ctx.δ * z.re))
   else hyperbolicSurfaceProj g hg (geodesicCoordInv ctx.hA
     (ctx.sAOuter (ctx.rVal pos z) (z.re / rectScale z) (z.im / rectScale z), ctx.rVal pos z))
+
 theorem psi_def (pos : Bool) (z : ℂ) : ctx.psi pos z =
     if rectScale z ≤ 1 then
       hyperbolicSurfaceProj g hg
@@ -690,22 +723,26 @@ theorem eq_of_proj_collarA {z₁ z₂ : ℍ} (h1 : |geodesicCoordR ctx.hA z₁| 
     geodesicCoordR ctx.hA z₁ = geodesicCoordR ctx.hA z₂ ∧
       ∃ n : ℤ, geodesicCoordS ctx.hA z₁ = geodesicCoordS ctx.hA z₂ + (n : ℝ) * ctx.ℓA :=
   eq_of_proj_collar_aux hg hγA hneA ctx.hembA h1 h2 hp
+
 theorem eq_of_proj_collarB {w₁ w₂ : ℍ} (h1 : |geodesicCoordR ctx.hB w₁| < 2 * ctx.δ)
     (h2 : |geodesicCoordR ctx.hB w₂| < 2 * ctx.δ)
     (hp : hyperbolicSurfaceProj g hg w₁ = hyperbolicSurfaceProj g hg w₂) :
     geodesicCoordR ctx.hB w₁ = geodesicCoordR ctx.hB w₂ ∧
       ∃ n : ℤ, geodesicCoordS ctx.hB w₁ = geodesicCoordS ctx.hB w₂ + (n : ℝ) * ctx.ℓB :=
   eq_of_proj_collar_aux hg hγB hneB ctx.hembB h1 h2 hp
+
 theorem coordInv_A1 (r ρ : ℝ) : geodesicCoordInv ctx.hA (ctx.sA1 r ρ, r) = ctx.Φ₁ (r, ρ) := by
   rw [show (ctx.sA1 r ρ, r) = (geodesicCoordS ctx.hA (ctx.Φ₁ (r, ρ)),
       geodesicCoordR ctx.hA (ctx.Φ₁ (r, ρ))) from
     Prod.ext rfl (geodesicCoordR_crossCoordsHomeo_left hne₁ hint₁ (r, ρ)).symm]
   exact geodesicCoordInv_geodesicCoord ctx.hA _
+
 theorem coordInv_A2 (r ρ : ℝ) : geodesicCoordInv ctx.hA (ctx.sA2 r ρ, r) = ctx.Φ₂ (r, ρ) := by
   rw [show (ctx.sA2 r ρ, r) = (geodesicCoordS ctx.hA (ctx.Φ₂ (r, ρ)),
       geodesicCoordR ctx.hA (ctx.Φ₂ (r, ρ))) from
     Prod.ext rfl (geodesicCoordR_crossCoordsHomeo_left hne₂ hint₂ (r, ρ)).symm]
   exact geodesicCoordInv_geodesicCoord ctx.hA _
+
 theorem smul_coordInv_B1 (r ρ : ℝ) :
     δ₁ • geodesicCoordInv ctx.hB (ctx.sB1 r ρ, ρ) = ctx.Φ₁ (r, ρ) :=
   (geodesicCoordsHomeo (δ₁ * ctx.hB)).injective <| Prod.ext
@@ -714,6 +751,7 @@ theorem smul_coordInv_B1 (r ρ : ℝ) :
     (by change geodesicCoordR (δ₁ * ctx.hB) _ = geodesicCoordR (δ₁ * ctx.hB) (ctx.Φ₁ (r, ρ))
         rw [geodesicCoordR_mul_smul, geodesicCoordR_geodesicCoordInv,
           geodesicCoordR_crossCoordsHomeo_right])
+
 theorem smul_coordInv_B2 (r ρ : ℝ) :
     δ₂ • geodesicCoordInv ctx.hB (ctx.sB2 r ρ, ρ) = ctx.Φ₂ (r, ρ) :=
   (geodesicCoordsHomeo (δ₂ * ctx.hB)).injective <| Prod.ext
@@ -722,12 +760,14 @@ theorem smul_coordInv_B2 (r ρ : ℝ) :
     (by change geodesicCoordR (δ₂ * ctx.hB) _ = geodesicCoordR (δ₂ * ctx.hB) (ctx.Φ₂ (r, ρ))
         rw [geodesicCoordR_mul_smul, geodesicCoordR_geodesicCoordInv,
           geodesicCoordR_crossCoordsHomeo_right])
+
 theorem sA_sep {r ρ₁ ρ₂ : ℝ} (hr : |r| ≤ 2 * ctx.ε)
     (hρ₁ : |ρ₁| ≤ 2 * ctx.δ) (hρ₂ : |ρ₂| ≤ 2 * ctx.δ) :
     ctx.sA1 r ρ₁ < ctx.sA2 r ρ₂ ∧ ctx.sA2 r ρ₂ < ctx.sA1 r ρ₁ + ctx.ℓA := by
   have h1 := abs_lt.mp (ctx.hosc₁ (r, ρ₁) hr hρ₁).1
   have h2 := abs_lt.mp (ctx.hosc₂ (r, ρ₂) hr hρ₂).1
   exact ⟨by linarith [ctx.hdA_le1], by linarith [ctx.hdA_le2]⟩
+
 theorem sB_sep {r₁ r₂ ρ : ℝ} (hr₁ : |r₁| ≤ 2 * ctx.ε) (hr₂ : |r₂| ≤ 2 * ctx.ε)
     (hρ : |ρ| ≤ 2 * ctx.δ) :
     ctx.sB1 r₁ ρ < ctx.sB2 r₂ ρ ∧ ctx.sB2 r₂ ρ < ctx.sB1 r₁ ρ + ctx.ℓB := by
@@ -1092,22 +1132,29 @@ private lemma abs_im_eq_rectScale {z : ℂ} (hre : |z.re| ≤ rectScale z) (hs :
     |z.im| = rectScale z := by
   unfold rectScale at hre hs ⊢
   exact (max_eq_iff.mp rfl).elim (fun ⟨h, _⟩ ↦ by linarith) And.left
+
 private lemma rectScale_of_im_zero {z : ℂ} (h0 : z.im = 0) : rectScale z = |z.re| / 3 := by
   unfold rectScale; rw [h0, abs_zero, max_eq_left (div_nonneg (abs_nonneg _) (by norm_num))]
+
 private lemma cont_sA1 : Continuous (fun p : ℝ × ℝ ↦ ctx.sA1 p.1 p.2) :=
   (continuous_fst.comp (geodesicCoordsHomeo ctx.hA).continuous).comp ctx.Φ₁.continuous
+
 private lemma cont_sA2 : Continuous (fun p : ℝ × ℝ ↦ ctx.sA2 p.1 p.2) :=
   (continuous_fst.comp (geodesicCoordsHomeo ctx.hA).continuous).comp ctx.Φ₂.continuous
+
 private lemma cont_rVal (pos : Bool) : Continuous (ctx.rVal pos) :=
   continuous_const.mul (continuous_const.sub continuous_rectScale)
+
 private lemma contOn_re_div :
     ContinuousOn (fun z : ℂ ↦ z.re / rectScale z) {z : ℂ | 1 ≤ rectScale z} :=
   Complex.continuous_re.continuousOn.div continuous_rectScale.continuousOn
     fun _ hz ↦ (lt_of_lt_of_le zero_lt_one hz).ne'
+
 private lemma contOn_im_div :
     ContinuousOn (fun z : ℂ ↦ z.im / rectScale z) {z : ℂ | 1 ≤ rectScale z} :=
   Complex.continuous_im.continuousOn.div continuous_rectScale.continuousOn
     fun _ hz ↦ (lt_of_lt_of_le zero_lt_one hz).ne'
+
 private lemma contOn_comb {s : Set ℂ} {f g h : ℂ → ℝ} (hf : ContinuousOn f s)
     (hg : ContinuousOn g s) (hh : ContinuousOn h s) :
     ContinuousOn (fun z ↦ (1 - f z) * g z + f z * h z) s :=

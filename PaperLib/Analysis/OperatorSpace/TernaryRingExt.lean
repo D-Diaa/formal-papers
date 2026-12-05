@@ -143,9 +143,11 @@ def bot : ConcreteTRO H₁ H₂ :=
       rw [Submodule.mem_bot] at hX ⊢; simp [hX] }
 
 instance instTop : Top (ConcreteTRO H₁ H₂) := ⟨top⟩
+
 instance instBot : Bot (ConcreteTRO H₁ H₂) := ⟨bot⟩
 
 @[simp] theorem mem_top (X : H₁ →L[ℂ] H₂) : X ∈ (⊤ : ConcreteTRO H₁ H₂) := trivial
+
 @[simp] theorem mem_bot (X : H₁ →L[ℂ] H₂) : X ∈ (⊥ : ConcreteTRO H₁ H₂) ↔ X = 0 :=
   Submodule.mem_bot ℂ
 
@@ -543,6 +545,7 @@ def bot : ConcreteWStarTRO H where
     rw [heq]; exact isClosed_singleton
 
 @[simp] theorem mem_top (X : H →L[ℂ] H) : X ∈ (top : ConcreteWStarTRO H) := trivial
+
 @[simp] theorem mem_bot (X : H →L[ℂ] H) : X ∈ (bot : ConcreteWStarTRO H) ↔ X = 0 :=
   Submodule.mem_bot ℂ
 

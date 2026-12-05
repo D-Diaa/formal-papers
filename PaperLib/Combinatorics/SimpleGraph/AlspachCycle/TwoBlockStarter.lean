@@ -525,20 +525,26 @@ private lemma maxEndZigZag_step {t : ℕ → ℕ} (L i : ℕ) :
   unfold maxEndZigZag; rw [zigZagVertex_succ]; split_ifs <;> [left; right; right; left] <;> ring
 
 private def tbBr (a : ℕ) : ℕ := if a % 2 = 1 then 0 else 1
+
 private def tbQStart (d : ℕ → ℕ) (b₀ a : ℕ) (c₀ : ℤ) : ℤ :=
   let u₀ := maxEndZigZag d b₀ b₀
   if a % 2 = 1 then u₀ + c₀ + ((a - 1 : ℕ) : ℤ) - (((a - 1) / 2 : ℕ) : ℤ)
   else if a = 0 then 0 else u₀ + c₀ + ((a - 1 : ℕ) : ℤ) - ((a / 2 : ℕ) : ℤ)
+
 private def tbX0 (d : ℕ → ℕ) (b₀ r : ℕ) : ℤ :=
   if r < b₀ then maxEndZigZag d b₀ r else maxEndZigZag d b₀ b₀ + ((r - b₀ : ℕ) : ℤ)
+
 private def tbY1 (d e : ℕ → ℕ) (b₀ b₁ a : ℕ) (c₀ : ℤ) (r : ℕ) : ℤ :=
   if r < (a + 1) / 2 then maxEndZigZag d b₀ b₀ + c₀ + ((a - 1 : ℕ) : ℤ) - (r : ℤ)
   else tbQStart d b₀ a c₀ +
     (maxEndZigZag e b₁ (b₁ - (r - (a + 1) / 2 + (1 - tbBr a))) - maxEndZigZag e b₁ b₁)
+
 private def tbIdx0 (b₀ i : ℕ) : ℕ := if i < b₀ then i else b₀ + (i - b₀) / 2
+
 private def tbIdx1 (b₀ a i : ℕ) : ℕ :=
   if i ≤ b₀ + a then (i - b₀) / 2
   else (a + 1) / 2 + (i - (b₀ + a + 2 * tbBr a)) - (1 - tbBr a)
+
 private def tbOv {H : Type*} {m s : ℕ} (hs : 1 ≤ s) (d e : ℕ → ℕ) (b₀ b₁ a : ℕ) (c₀ : ℤ)
     (h : Fin s → H) (i : Fin (b₀ + a + b₁ + 1 + 2 * tbBr a)) : H ⊕ Fin 2 × ZMod m :=
   if i.val < b₀ then .inr (0, (tbX0 d b₀ (tbIdx0 b₀ i.val) : ZMod m))
@@ -547,6 +553,7 @@ private def tbOv {H : Type*} {m s : ℕ} (hs : 1 ≤ s) (d e : ℕ → ℕ) (b�
     else .inr (1, (tbY1 d e b₀ b₁ a c₀ (tbIdx1 b₀ a i.val) : ZMod m))
   else if i.val < b₀ + a + 2 * tbBr a then .inl (h ⟨0, by omega⟩)
   else .inr (1, (tbY1 d e b₀ b₁ a c₀ (tbIdx1 b₀ a i.val) : ZMod m))
+
 private def tbFOpen {H : Type*} {m s : ℕ} (hs : 1 ≤ s) (d e : ℕ → ℕ) (b₀ b₁ a : ℕ)
     (c : ZMod m) (h : Fin s → H) (i : ℕ) : CyclicOrbit H 2 m :=
   if i < b₀ then .diag 0 (d i)

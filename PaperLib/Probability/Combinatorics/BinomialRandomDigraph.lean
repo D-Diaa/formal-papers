@@ -95,15 +95,19 @@ section MeasureFoundations
 
 /-- The set of all non-diagonal ordered vertex pairs `(u, v)` with `u ≠ v` on `V`. -/
 def offDiagSet (V : Type*) : Set (V × V) := {p : V × V | p.1 ≠ p.2}
+
 /-- Definitional unfolding of `Digraph.offDiagSet`. -/
 theorem offDiagSet_def (V : Type*) : offDiagSet V = {p : V × V | p.1 ≠ p.2} := rfl
+
 /-- Membership characterization for `Digraph.offDiagSet`. -/
 @[simp, grind =]
 theorem mem_offDiagSet_iff {V : Type*} {p : V × V} : p ∈ offDiagSet V ↔ p.1 ≠ p.2 := .rfl
+
 /-- On a subsingleton vertex type, `offDiagSet V` is empty. -/
 @[simp]
 theorem offDiagSet_of_subsingleton (V : Type*) [Subsingleton V] : offDiagSet V = ∅ := by
   ext ⟨u, v⟩; simp [Subsingleton.elim u v]
+
 /-- Realizing `offDiagSet V` as a digraph yields the loopless complete digraph
 `(⊤ : Digraph V).loopless`. -/
 @[simp]
@@ -115,10 +119,12 @@ measurable. -/
 theorem measurable_iff_adj {Ω V : Type*} {m : MeasurableSpace Ω} {D : Ω → Digraph V} :
     Measurable D ↔ ∀ u v, Measurable fun ω ↦ (D ω).Adj u v := by
   simp [measurable_comap_iff, measurable_pi_iff]
+
 /-- Reading the adjacency relation `Digraph.Adj` on `Digraph V` is measurable. -/
 @[fun_prop]
 theorem measurable_adj {V : Type*} : Measurable (Adj : Digraph V → V → V → Prop) :=
   comap_measurable _
+
 /-- For any fixed vertex pair `(u, v)`, the single-arc event `{D : Digraph V | D.Adj u v}` is
 measurable. -/
 theorem measurableSet_adj {V : Type*} (u v : V) : MeasurableSet {D : Digraph V | D.Adj u v} := by
@@ -126,16 +132,19 @@ theorem measurableSet_adj {V : Type*} (u v : V) : MeasurableSet {D : Digraph V |
   have heq : {D : Digraph V | D.Adj u v} = (fun D : Digraph V ↦ D.Adj u v) ⁻¹' {True} := by
     ext D; simp
   rw [heq]; exact hm MeasurableSet.of_discrete
+
 /-- Realizing an arc set as a digraph via `Digraph.ofArcSet` is measurable. -/
 @[fun_prop]
 theorem measurable_ofArcSet {V : Type*} : Measurable (ofArcSet : Set (V × V) → Digraph V) := by
   refine measurable_iff_adj.mpr fun u v ↦ ?_
   simp only [ofArcSet_adj]; exact measurable_set_mem (u, v)
+
 /-- Extracting the arc set `Digraph.arcSet` of a digraph is measurable. -/
 @[fun_prop]
 theorem measurable_arcSet {V : Type*} : Measurable (arcSet : Digraph V → Set (V × V)) := by
   refine measurable_set_iff.mpr fun ⟨u, v⟩ ↦ ?_
   simp only [mem_arcSet_iff]; exact measurable_iff_adj.mp measurable_id u v
+
 /-- Transporting a digraph along a vertex bijection `e : V ≃ W` via `Digraph.mapEquiv` is
 measurable. -/
 @[fun_prop]
@@ -149,25 +158,30 @@ arbitrary (possibly uncountable) vertex type `V` and arc probability `p : unitIn
 the pushforward of `setBer(offDiagSet V, p)` along `Digraph.ofArcSet`. -/
 noncomputable def binomialRandomMeasure (V : Type*) (p : unitInterval) : Measure (Digraph V) :=
   setBer(offDiagSet V, p).map ofArcSet
+
 /-- Definitional unfolding of `Digraph.binomialRandomMeasure`. -/
 theorem binomialRandomMeasure_def (V : Type*) (p : unitInterval) :
     binomialRandomMeasure V p = setBer(offDiagSet V, p).map ofArcSet := rfl
+
 /-- Evaluation of `binomialRandomMeasure V p` on a measurable digraph event `S`. -/
 theorem binomialRandomMeasure_apply {V : Type*} (p : unitInterval) {S : Set (Digraph V)}
     (hS : MeasurableSet S) :
     binomialRandomMeasure V p S = setBer(offDiagSet V, p) (ofArcSet ⁻¹' S) :=
   Measure.map_apply measurable_ofArcSet hS
+
 /-- `binomialRandomMeasure V p` is a probability measure over any vertex type `V`. -/
 instance instIsProbabilityMeasureBinomialRandomMeasure (V : Type*) (p : unitInterval) :
     IsProbabilityMeasure (binomialRandomMeasure V p) :=
   ⟨by rw [binomialRandomMeasure_def, Measure.map_apply measurable_ofArcSet .univ,
         Set.preimage_univ, measure_univ]⟩
+
 /-- At `p = 0`, `binomialRandomMeasure V 0` is the Dirac point mass at the empty digraph `⊥`. -/
 @[simp, grind =]
 theorem binomialRandomMeasure_zero (V : Type*) :
     binomialRandomMeasure V 0 = Measure.dirac ⊥ := by
   rw [binomialRandomMeasure_def, setBernoulli_zero, Measure.map_dirac' measurable_ofArcSet,
     ofArcSet_empty]
+
 /-- At `p = 1`, `binomialRandomMeasure V 1` is the Dirac point mass at `(⊤ : Digraph V).loopless`.
 -/
 @[simp, grind =]
@@ -175,6 +189,7 @@ theorem binomialRandomMeasure_one (V : Type*) :
     binomialRandomMeasure V 1 = Measure.dirac (⊤ : Digraph V).loopless := by
   rw [binomialRandomMeasure_def, setBernoulli_one, Measure.map_dirac' measurable_ofArcSet,
     ofArcSet_offDiagSet]
+
 /-- When `V` has at most one vertex (`[Subsingleton V]`), `binomialRandomMeasure V p` is the Dirac
 point mass at `⊥` for all `p : unitInterval`. -/
 @[simp]
@@ -406,24 +421,30 @@ theorem binomialRandomMeasure_real_singleton_of_not_isLoopless {V : Type*} [Coun
 /-- Natural-number indicator of the directed arc `(e.1, e.2)` in `D`. -/
 noncomputable def arcNatIndicator {V : Type*} (e : V × V) (D : Digraph V) : ℕ := by
   classical exact if D.Adj e.1 e.2 then 1 else 0
+
 /-- Definitional unfolding of `Digraph.arcNatIndicator`. -/
 theorem arcNatIndicator_def {V : Type*} (e : V × V) (D : Digraph V) :
     arcNatIndicator e D = by classical exact if D.Adj e.1 e.2 then 1 else 0 := rfl
+
 /-- Evaluation of `arcNatIndicator e D` when `(e.1, e.2)` is an arc of `D`. -/
 @[simp, grind =]
 theorem arcNatIndicator_of_adj {V : Type*} {e : V × V} {D : Digraph V} (h : D.Adj e.1 e.2) :
     arcNatIndicator e D = 1 := by classical simp [arcNatIndicator_def, h]
+
 /-- Evaluation of `arcNatIndicator e D` when `(e.1, e.2)` is not an arc of `D`. -/
 @[simp, grind =]
 theorem arcNatIndicator_of_not_adj {V : Type*} {e : V × V} {D : Digraph V} (h : ¬ D.Adj e.1 e.2) :
     arcNatIndicator e D = 0 := by classical simp [arcNatIndicator_def, h]
+
 /-- `arcNatIndicator e` coincides with the set indicator of `{D : Digraph V | D.Adj e.1 e.2}`. -/
 theorem arcNatIndicator_eq_indicator {V : Type*} (e : V × V) :
     arcNatIndicator e = {D : Digraph V | D.Adj e.1 e.2}.indicator (1 : Digraph V → ℕ) := by
   ext D; by_cases h : D.Adj e.1 e.2 <;> simp [h]
+
 /-- `arcNatIndicator e D` is bounded above by `1`. -/
 theorem arcNatIndicator_le_one {V : Type*} (e : V × V) (D : Digraph V) :
     arcNatIndicator e D ≤ 1 := by by_cases h : D.Adj e.1 e.2 <;> simp [h]
+
 /-- `arcNatIndicator e` is measurable on `Digraph V`. -/
 @[fun_prop]
 theorem measurable_arcNatIndicator {V : Type*} (e : V × V) :
@@ -433,28 +454,35 @@ theorem measurable_arcNatIndicator {V : Type*} (e : V × V) :
 /-- Real-valued indicator of the directed arc `(e.1, e.2)` in `D`. -/
 noncomputable def arcIndicator {V : Type*} (e : V × V) (D : Digraph V) : ℝ := by
   classical exact if D.Adj e.1 e.2 then 1 else 0
+
 /-- Definitional unfolding of `Digraph.arcIndicator`. -/
 theorem arcIndicator_def {V : Type*} (e : V × V) (D : Digraph V) :
     arcIndicator e D = by classical exact if D.Adj e.1 e.2 then 1 else 0 := rfl
+
 /-- Evaluation of `arcIndicator e D` when `(e.1, e.2)` is an arc of `D`. -/
 @[simp, grind =]
 theorem arcIndicator_of_adj {V : Type*} {e : V × V} {D : Digraph V} (h : D.Adj e.1 e.2) :
     arcIndicator e D = 1 := by classical simp [arcIndicator_def, h]
+
 /-- Evaluation of `arcIndicator e D` when `(e.1, e.2)` is not an arc of `D`. -/
 @[simp, grind =]
 theorem arcIndicator_of_not_adj {V : Type*} {e : V × V} {D : Digraph V} (h : ¬ D.Adj e.1 e.2) :
     arcIndicator e D = 0 := by classical simp [arcIndicator_def, h]
+
 /-- `arcIndicator e` coincides with the set indicator of `{D : Digraph V | D.Adj e.1 e.2}`. -/
 theorem arcIndicator_eq_indicator {V : Type*} (e : V × V) :
     arcIndicator e = {D : Digraph V | D.Adj e.1 e.2}.indicator (1 : Digraph V → ℝ) := by
   ext D; by_cases h : D.Adj e.1 e.2 <;> simp [h]
+
 /-- Casting `arcNatIndicator e D` to `ℝ` equals `arcIndicator e D`. -/
 @[simp]
 theorem arcNatIndicator_cast {V : Type*} (e : V × V) (D : Digraph V) :
     (arcNatIndicator e D : ℝ) = arcIndicator e D := by by_cases h : D.Adj e.1 e.2 <;> simp [h]
+
 /-- `arcIndicator e D` always lies in `[0, 1]`. -/
 theorem arcIndicator_mem_Icc {V : Type*} (e : V × V) (D : Digraph V) :
     arcIndicator e D ∈ Set.Icc (0 : ℝ) 1 := by by_cases h : D.Adj e.1 e.2 <;> simp [h]
+
 /-- `arcIndicator e` is measurable on `Digraph V`. -/
 @[fun_prop]
 theorem measurable_arcIndicator {V : Type*} (e : V × V) :
@@ -558,20 +586,25 @@ section TriangularCounts
 -/
 def upperTriangularPairs (V : Type*) [Fintype V] [LinearOrder V] : Finset (V × V) :=
   (Finset.univ : Finset (V × V)).filter (fun e ↦ e.1 < e.2)
+
 /-- Definitional unfolding of `Digraph.upperTriangularPairs`. -/
 theorem upperTriangularPairs_def (V : Type*) [Fintype V] [LinearOrder V] :
     upperTriangularPairs V = (Finset.univ : Finset (V × V)).filter (fun e ↦ e.1 < e.2) := rfl
+
 /-- Membership characterization for `Digraph.upperTriangularPairs`. -/
 @[simp, grind =]
 theorem mem_upperTriangularPairs_iff {V : Type*} [Fintype V] [LinearOrder V] {e : V × V} :
     e ∈ upperTriangularPairs V ↔ e.1 < e.2 := by simp [upperTriangularPairs_def]
+
 /-- Lower-triangular vertex pairs `{(u, v) | v < u}` on a finite linearly ordered vertex type `V`.
 -/
 def lowerTriangularPairs (V : Type*) [Fintype V] [LinearOrder V] : Finset (V × V) :=
   (Finset.univ : Finset (V × V)).filter (fun e ↦ e.2 < e.1)
+
 /-- Definitional unfolding of `Digraph.lowerTriangularPairs`. -/
 theorem lowerTriangularPairs_def (V : Type*) [Fintype V] [LinearOrder V] :
     lowerTriangularPairs V = (Finset.univ : Finset (V × V)).filter (fun e ↦ e.2 < e.1) := rfl
+
 /-- Membership characterization for `Digraph.lowerTriangularPairs`. -/
 @[simp, grind =]
 theorem mem_lowerTriangularPairs_iff {V : Type*} [Fintype V] [LinearOrder V] {e : V × V} :

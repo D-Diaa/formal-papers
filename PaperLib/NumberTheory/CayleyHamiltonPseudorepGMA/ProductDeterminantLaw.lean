@@ -30,8 +30,6 @@ Bellaïche–Chenevier 2009, Proposition 1.3.1), proved under standard Lean axio
 
 ## Main Results
 
-* `PolynomialLaw.DeterminantLaw.charpoly_ofMatrixRep` and `charpolyRev_ofMatrixRep`:
-  characteristic and reverse characteristic polynomials of `ofMatrixRep`.
 * `PolynomialLaw.DeterminantLaw.ext_ground_of_infinite`: over an infinite integral domain,
   a determinant law is uniquely determined by its ground map.
 * `PolynomialLaw.DeterminantLaw.isCoatom_ker_of_surjective_isSimpleRing`,

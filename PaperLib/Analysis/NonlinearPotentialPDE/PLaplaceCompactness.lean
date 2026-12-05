@@ -1123,6 +1123,7 @@ end WeakLimitStability
 section Witnesses
 
 private abbrev e₀FinOne : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
+
 private def finOneCoord : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := innerSL ℝ e₀FinOne
 
 private lemma finOneCoord_apply (x : EuclideanSpace ℝ (Fin 1)) : finOneCoord x = x 0 := by

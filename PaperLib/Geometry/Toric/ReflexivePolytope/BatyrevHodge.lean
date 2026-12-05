@@ -1207,18 +1207,23 @@ variable {N V : Type*} [AddZeroClass N]
 /-- Compatibility alias for `Toric.BatyrevHodge.latticePointCount`. -/
 noncomputable abbrev latticePointCount [AddZeroClass V] (i : N →+ V) (S : Set V) : ℕ :=
   Toric.BatyrevHodge.latticePointCount i S
+
 theorem latticePointCount_def [AddZeroClass V] (i : N →+ V) (S : Set V) :
     latticePointCount i S = Set.ncard {n : N | i n ∈ S} :=
   Toric.BatyrevHodge.latticePointCount_def i S
+
 /-- Compatibility alias for `Toric.BatyrevHodge.interiorLatticePointCount`. -/
 noncomputable abbrev interiorLatticePointCount [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (i : N →+ V) (S : Set V) : ℕ := Toric.BatyrevHodge.interiorLatticePointCount i S
+
 theorem interiorLatticePointCount_def [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (i : N →+ V) (S : Set V) :
     interiorLatticePointCount i S = latticePointCount i (intrinsicInterior ℝ S) :=
   Toric.BatyrevHodge.interiorLatticePointCount_def i S
+
 theorem latticePointCount_empty [AddZeroClass V] (i : N →+ V) :
     latticePointCount i (∅ : Set V) = 0 := Toric.BatyrevHodge.latticePointCount_empty i
+
 theorem interiorLatticePointCount_empty [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
     (i : N →+ V) : interiorLatticePointCount i (∅ : Set V) = 0 :=
   Toric.BatyrevHodge.interiorLatticePointCount_empty i
@@ -1239,11 +1244,14 @@ include hi
 
 theorem finite_preimage_lattice_of_isBounded {S : Set V} (hS : Bornology.IsBounded S) :
     {n : N | i n ∈ S}.Finite := Toric.BatyrevHodge.finite_preimage_lattice_of_isBounded hi hS
+
 theorem latticePointCount_singleton_zero : latticePointCount i ({0} : Set V) = 1 :=
   Toric.BatyrevHodge.latticePointCount_singleton_zero hi
+
 theorem interiorLatticePointCount_singleton_zero :
     interiorLatticePointCount i ({0} : Set V) = 1 :=
   Toric.BatyrevHodge.interiorLatticePointCount_singleton_zero hi
+
 theorem latticePointCount_primalReflexive_eq_one_add_boundary {P : Set V}
     (hP : IsPrimalReflexivePolytope hi P) :
     latticePointCount i P = 1 + latticePointCount i (P \ interior P) :=
@@ -1252,35 +1260,45 @@ section CompatShimsDelta
 variable (Δ : Set (StrongDual ℝ V))
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevH11`. -/
 noncomputable abbrev batyrevH11 : ℤ := Toric.BatyrevHodge.batyrevH11 hi Δ
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevHDual1`. -/
 noncomputable abbrev batyrevHDual1 : ℤ := Toric.BatyrevHodge.batyrevHDual1 hi Δ
+
 theorem batyrevH11_eq_of_rank_le_one (hd : latticeRank i ≤ 1) :
     batyrevH11 hi Δ = (latticePointCount i (dualPolar Δ) : ℤ) - (latticeRank i : ℤ) - 1 -
       ∑' Γ : {G : Set V //
           IsExposed ℝ (dualPolar Δ) G ∧ G.Nonempty ∧ affineDim G + 1 = latticeRank i},
         (interiorLatticePointCount i Γ.1 : ℤ) :=
   Toric.BatyrevHodge.batyrevH11_eq_of_rank_le_one hi Δ hd
+
 theorem batyrevH11_of_rank_zero (hd : latticeRank i = 0) :
     batyrevH11 hi Δ = (latticePointCount i (dualPolar Δ) : ℤ) - 1 :=
   Toric.BatyrevHodge.batyrevH11_of_rank_zero hi Δ hd
+
 theorem batyrevHDual1_of_rank_zero (hd : latticeRank i = 0) :
     batyrevHDual1 hi Δ = (latticePointCount (dualCharacter hi) Δ : ℤ) - 1 :=
   Toric.BatyrevHodge.batyrevHDual1_of_rank_zero hi Δ hd
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevH12Fourfold`. -/
 noncomputable abbrev batyrevH12Fourfold : ℤ := Toric.BatyrevHodge.batyrevH12Fourfold hi Δ
+
 theorem batyrevH12Fourfold_def : batyrevH12Fourfold hi Δ =
     ∑' Θ : {G : Set V //
         IsExposed ℝ (dualPolar Δ) G ∧ G.Nonempty ∧ affineDim G + 3 = latticeRank i},
       (interiorLatticePointCount i Θ.1 : ℤ) *
         (interiorLatticePointCount (dualCharacter hi) (primalFace Δ Θ.1) : ℤ) :=
   Toric.BatyrevHodge.batyrevH12Fourfold_def hi Δ
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevH22Fourfold`. -/
 noncomputable abbrev batyrevH22Fourfold : ℤ := Toric.BatyrevHodge.batyrevH22Fourfold hi Δ
+
 theorem batyrevH22Fourfold_def : batyrevH22Fourfold hi Δ =
     44 + 4 * batyrevH11 hi Δ - 2 * batyrevH12Fourfold hi Δ + 4 * batyrevHDual1 hi Δ :=
   Toric.BatyrevHodge.batyrevH22Fourfold_def hi Δ
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevEulerFourfold`. -/
 noncomputable abbrev batyrevEulerFourfold : ℤ := Toric.BatyrevHodge.batyrevEulerFourfold hi Δ
+
 theorem batyrevEulerFourfold_def : batyrevEulerFourfold hi Δ =
     48 + 6 * batyrevH11 hi Δ - 6 * batyrevH12Fourfold hi Δ + 6 * batyrevHDual1 hi Δ :=
   Toric.BatyrevHodge.batyrevEulerFourfold_def hi Δ
@@ -1288,24 +1306,31 @@ end CompatShimsDelta
 /-- Compatibility alias for `Toric.BatyrevHodge.reflexivePolytopeSetoid`. -/
 abbrev reflexivePolytopeSetoid : Setoid {Δ : Set (StrongDual ℝ V) // IsReflexivePolytope hi Δ} :=
   Toric.BatyrevHodge.reflexivePolytopeSetoid hi
+
 /-- Compatibility alias for `Toric.BatyrevHodge.ReflexivePolytopeClass`. -/
 abbrev ReflexivePolytopeClass : Type _ := Toric.BatyrevHodge.ReflexivePolytopeClass hi
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevH11Class`. -/
 noncomputable abbrev batyrevH11Class : ReflexivePolytopeClass hi → ℤ :=
   Toric.BatyrevHodge.batyrevH11Class hi
+
 theorem batyrevH11Class_mk (Δ : {Δ : Set (StrongDual ℝ V) // IsReflexivePolytope hi Δ}) :
     batyrevH11Class hi (Quotient.mk (reflexivePolytopeSetoid hi) Δ) = batyrevH11 hi Δ.1 :=
   Toric.BatyrevHodge.batyrevH11Class_mk hi Δ
+
 /-- Compatibility alias for `Toric.BatyrevHodge.batyrevHDual1Class`. -/
 noncomputable abbrev batyrevHDual1Class : ReflexivePolytopeClass hi → ℤ :=
   Toric.BatyrevHodge.batyrevHDual1Class hi
+
 theorem batyrevHDual1Class_mk (Δ : {Δ : Set (StrongDual ℝ V) // IsReflexivePolytope hi Δ}) :
     batyrevHDual1Class hi (Quotient.mk (reflexivePolytopeSetoid hi) Δ) = batyrevHDual1 hi Δ.1 :=
   Toric.BatyrevHodge.batyrevHDual1Class_mk hi Δ
+
 /-- Compatibility alias for `Toric.BatyrevHodge.polarReflexivePolytopeClassEquiv`. -/
 noncomputable abbrev polarReflexivePolytopeClassEquiv :
     ReflexivePolytopeClass hi ≃ ReflexivePolytopeClass (isIntegralLattice_dualCharacter hi) :=
   Toric.BatyrevHodge.polarReflexivePolytopeClassEquiv hi
+
 theorem batyrevH11Class_polarReflexivePolytopeClassEquiv (c : ReflexivePolytopeClass hi) :
     batyrevH11Class (isIntegralLattice_dualCharacter hi) (polarReflexivePolytopeClassEquiv hi c) =
       batyrevHDual1Class hi c :=
@@ -1316,9 +1341,11 @@ include hΔ
 theorem batyrevH11_polar : batyrevH11 (isIntegralLattice_dualCharacter hi)
     (let _ := hi.finiteDimensional; evalStrongDual V '' dualPolar Δ) = batyrevHDual1 hi Δ :=
   Toric.BatyrevHodge.batyrevH11_polar hi hΔ
+
 theorem batyrevHDual1_polar : batyrevHDual1 (isIntegralLattice_dualCharacter hi)
     (let _ := hi.finiteDimensional; evalStrongDual V '' dualPolar Δ) = batyrevH11 hi Δ :=
   Toric.BatyrevHodge.batyrevHDual1_polar hi hΔ
+
 theorem batyrevH11_eq_sum : ∃ (facets : Finset {G : Set V //
       IsExposed ℝ (dualPolar Δ) G ∧ G.Nonempty ∧ affineDim G + 1 = latticeRank i})
     (codim2 : Finset {G : Set V //
@@ -1329,6 +1356,7 @@ theorem batyrevH11_eq_sum : ∃ (facets : Finset {G : Set V //
       + ∑ Θ ∈ codim2, (interiorLatticePointCount i Θ.1 : ℤ) *
           (interiorLatticePointCount (dualCharacter hi) (primalFace Δ Θ.1) : ℤ) :=
   Toric.BatyrevHodge.batyrevH11_eq_sum hi hΔ
+
 theorem batyrevHDual1_eq_sum : ∃ (facets : Finset {F : Set (StrongDual ℝ V) //
       IsExposed ℝ Δ F ∧ F.Nonempty ∧ affineDim F + 1 = latticeRank i})
     (codim2 : Finset {F : Set (StrongDual ℝ V) //
@@ -1339,6 +1367,7 @@ theorem batyrevHDual1_eq_sum : ∃ (facets : Finset {F : Set (StrongDual ℝ V) 
       + ∑ E ∈ codim2, (interiorLatticePointCount (dualCharacter hi) E.1 : ℤ) *
           (interiorLatticePointCount i (dualFace (dualPolar Δ) E.1) : ℤ) :=
   Toric.BatyrevHodge.batyrevHDual1_eq_sum hi hΔ
+
 theorem batyrevH12Fourfold_eq_sum : ∃ (codim3 : Finset {G : Set V //
       IsExposed ℝ (dualPolar Δ) G ∧ G.Nonempty ∧ affineDim G + 3 = latticeRank i}),
     (∀ Θ, Θ ∈ codim3) ∧ batyrevH12Fourfold hi Δ =
@@ -1351,9 +1380,11 @@ include hd
 theorem batyrevH12Fourfold_polar : batyrevH12Fourfold (isIntegralLattice_dualCharacter hi)
     (let _ := hi.finiteDimensional; evalStrongDual V '' dualPolar Δ) = batyrevH12Fourfold hi Δ :=
   Toric.BatyrevHodge.batyrevH12Fourfold_polar hi hΔ hd
+
 theorem batyrevH22Fourfold_polar : batyrevH22Fourfold (isIntegralLattice_dualCharacter hi)
     (let _ := hi.finiteDimensional; evalStrongDual V '' dualPolar Δ) = batyrevH22Fourfold hi Δ :=
   Toric.BatyrevHodge.batyrevH22Fourfold_polar hi hΔ hd
+
 theorem batyrevEulerFourfold_polar : batyrevEulerFourfold (isIntegralLattice_dualCharacter hi)
     (let _ := hi.finiteDimensional; evalStrongDual V '' dualPolar Δ) = batyrevEulerFourfold hi Δ :=
   Toric.BatyrevHodge.batyrevEulerFourfold_polar hi hΔ hd
@@ -1370,6 +1401,7 @@ theorem latticePointCount_congr (f : N₁ ≃+ N₂) (e : V₁ ≃ₗ[ℝ] V₂)
     (hfe : ∀ n, e (i₁ n) = i₂ (f n)) (S : Set V₁) :
     latticePointCount i₂ (e '' S) = latticePointCount i₁ S :=
   Toric.BatyrevHodge.latticePointCount_congr f e hfe S
+
 theorem interiorLatticePointCount_congr (hi₁ : IsIntegralLattice i₁) (hi₂ : IsIntegralLattice i₂)
     (f : N₁ ≃+ N₂) (e : V₁ ≃ₗ[ℝ] V₂) (hfe : ∀ n, e (i₁ n) = i₂ (f n)) (S : Set V₁) :
     interiorLatticePointCount i₂ (e '' S) = interiorLatticePointCount i₁ S :=
@@ -1381,15 +1413,19 @@ include hi₁ hi₂ f e hfe Δ₂
 theorem batyrevH11_congr : batyrevH11 hi₂ Δ₂ =
     batyrevH11 hi₁ {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
   Toric.BatyrevHodge.batyrevH11_congr hi₁ hi₂ f e hfe Δ₂
+
 theorem batyrevHDual1_congr : batyrevHDual1 hi₂ Δ₂ =
     batyrevHDual1 hi₁ {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
   Toric.BatyrevHodge.batyrevHDual1_congr hi₁ hi₂ f e hfe Δ₂
+
 theorem batyrevH12Fourfold_congr : batyrevH12Fourfold hi₂ Δ₂ =
     batyrevH12Fourfold hi₁ {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
   Toric.BatyrevHodge.batyrevH12Fourfold_congr hi₁ hi₂ f e hfe Δ₂
+
 theorem batyrevH22Fourfold_congr : batyrevH22Fourfold hi₂ Δ₂ =
     batyrevH22Fourfold hi₁ {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
   Toric.BatyrevHodge.batyrevH22Fourfold_congr hi₁ hi₂ f e hfe Δ₂
+
 theorem batyrevEulerFourfold_congr : batyrevEulerFourfold hi₂ Δ₂ =
     batyrevEulerFourfold hi₁ {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
   Toric.BatyrevHodge.batyrevEulerFourfold_congr hi₁ hi₂ f e hfe Δ₂
@@ -1404,10 +1440,12 @@ section CompatShimsEquivArgs
 variable (i₁ : N₁ →+ V₁) (Δ₁ : Set (StrongDual ℝ V₁)) (i₂ : N₂ →+ V₂) (Δ₂ : Set (StrongDual ℝ V₂))
 /-- Compatibility alias for `Toric.BatyrevHodge.IsLatticeEquivReflexive`. -/
 abbrev IsLatticeEquivReflexive : Prop := Toric.BatyrevHodge.IsLatticeEquivReflexive i₁ Δ₁ i₂ Δ₂
+
 theorem isLatticeEquivReflexive_def : IsLatticeEquivReflexive i₁ Δ₁ i₂ Δ₂ =
     (∃ (f : N₁ ≃+ N₂) (e : V₁ ≃ₗ[ℝ] V₂), (∀ n, e (i₁ n) = i₂ (f n)) ∧
       Δ₁ = {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)}) :=
   Toric.BatyrevHodge.isLatticeEquivReflexive_def i₁ Δ₁ i₂ Δ₂
+
 theorem isLatticeEquivReflexive_iff : IsLatticeEquivReflexive i₁ Δ₁ i₂ Δ₂ ↔
     ∃ (f : N₁ ≃+ N₂) (e : V₁ ≃ₗ[ℝ] V₂), (∀ n, e (i₁ n) = i₂ (f n)) ∧
       Δ₁ = {x₁ : StrongDual ℝ V₁ | ∃ x₂ ∈ Δ₂, ∀ v₁ : V₁, x₁ v₁ = x₂ (e v₁)} :=
@@ -1415,10 +1453,12 @@ theorem isLatticeEquivReflexive_iff : IsLatticeEquivReflexive i₁ Δ₁ i₂ Δ
 end CompatShimsEquivArgs
 theorem IsLatticeEquivReflexive.refl (i₁ : N₁ →+ V₁) (Δ₁ : Set (StrongDual ℝ V₁)) :
     IsLatticeEquivReflexive i₁ Δ₁ i₁ Δ₁ := Toric.BatyrevHodge.IsLatticeEquivReflexive.refl i₁ Δ₁
+
 theorem IsLatticeEquivReflexive.symm [FiniteDimensional ℝ V₁]
     {i₁ : N₁ →+ V₁} {Δ₁ : Set (StrongDual ℝ V₁)} {i₂ : N₂ →+ V₂} {Δ₂ : Set (StrongDual ℝ V₂)}
     (h : IsLatticeEquivReflexive i₁ Δ₁ i₂ Δ₂) : IsLatticeEquivReflexive i₂ Δ₂ i₁ Δ₁ :=
   Toric.BatyrevHodge.IsLatticeEquivReflexive.symm h
+
 theorem IsLatticeEquivReflexive.trans [FiniteDimensional ℝ V₂]
     {i₁ : N₁ →+ V₁} {Δ₁ : Set (StrongDual ℝ V₁)} {i₂ : N₂ →+ V₂} {Δ₂ : Set (StrongDual ℝ V₂)}
     {i₃ : N₃ →+ V₃} {Δ₃ : Set (StrongDual ℝ V₃)}
@@ -1429,18 +1469,21 @@ end CompatShimsEquiv
 section CompatShimsConjecture
 /-- Compatibility alias for `Toric.BatyrevHodge.BerglundHeH11OneConjecture`. -/
 abbrev BerglundHeH11OneConjecture : Prop := Toric.BatyrevHodge.BerglundHeH11OneConjecture
+
 theorem berglundHeH11OneConjecture_def : BerglundHeH11OneConjecture =
     (∀ {N V : Type} [AddCommGroup N] [NormedAddCommGroup V] [NormedSpace ℝ V] {i : N →+ V}
       (hi : IsIntegralLattice i), latticeRank i = 5 →
       {c : ReflexivePolytopeClass hi | batyrevH11Class hi c = 1}.Finite ∧
         Set.ncard {c : ReflexivePolytopeClass hi | batyrevH11Class hi c = 1} = 15) :=
   Toric.BatyrevHodge.berglundHeH11OneConjecture_def
+
 theorem berglundHeH11OneConjecture_iff : BerglundHeH11OneConjecture ↔
     ∀ {N V : Type} [AddCommGroup N] [NormedAddCommGroup V] [NormedSpace ℝ V] {i : N →+ V}
       (hi : IsIntegralLattice i), latticeRank i = 5 →
       {c : ReflexivePolytopeClass hi | batyrevH11Class hi c = 1}.Finite ∧
         Set.ncard {c : ReflexivePolytopeClass hi | batyrevH11Class hi c = 1} = 15 :=
   Toric.BatyrevHodge.berglundHeH11OneConjecture_iff
+
 theorem BerglundHeH11OneConjecture.ncard_batyrevHDual1Class_eq_fifteen
     (hConj : BerglundHeH11OneConjecture) {N V : Type} [AddCommGroup N] [NormedAddCommGroup V]
     [NormedSpace ℝ V] {i : N →+ V} (hi : IsIntegralLattice i) (hd : latticeRank i = 5) :

@@ -53,8 +53,11 @@ abbrev KleinFourProd : Type := Multiplicative (ZMod 2 × ZMod 2)
 abbrev CyclicTwo : Type := Multiplicative (ZMod 2)
 
 private abbrev v4g₁ : KleinFourProd := Multiplicative.ofAdd (1, 0)
+
 private abbrev v4g₂ : KleinFourProd := Multiplicative.ofAdd (0, 1)
+
 private abbrev v4g₃ : KleinFourProd := Multiplicative.ofAdd (1, 1)
+
 private abbrev v4c : CyclicTwo := Multiplicative.ofAdd (1 : ZMod 2)
 
 /-- First canonical inclusion `C₂ →* V₄`, `a ↦ (a, 0)`. -/

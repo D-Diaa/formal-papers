@@ -48,6 +48,7 @@ def equivStrictPartition : ShiftedYoungDiagram ≃ {μ : YoungDiagram // μ.IsSt
 
 @[simp, grind =] theorem coe_equivStrictPartition_apply (S : ShiftedYoungDiagram) :
     (equivStrictPartition S).1 = S.shape := (rfl)
+
 @[simp, grind =] theorem equivStrictPartition_symm_shape
     (μ : {μ : YoungDiagram // μ.IsStrictPartition}) :
     (equivStrictPartition.symm μ).shape = μ.1 := (rfl)
@@ -61,6 +62,7 @@ def shiftCellEmb : (ℕ × ℕ) ↪ (ℕ × ℕ) :=
 
 /-- Finite set of shifted cells `(i, i + k)` for `(i, k) ∈ S.shape`. -/
 def cells (S : ShiftedYoungDiagram) : Finset (ℕ × ℕ) := S.shape.cells.map shiftCellEmb
+
 theorem cells_def (S : ShiftedYoungDiagram) : S.cells = S.shape.cells.map shiftCellEmb := (rfl)
 
 /-- `SetLike` membership of grid coordinates `(i, j) ∈ ℕ × ℕ` in a `ShiftedYoungDiagram`. -/
@@ -81,7 +83,9 @@ instance instOrderBot : OrderBot ShiftedYoungDiagram where
     simp [cells_def] at hx
 
 @[simp] theorem shape_bot : (⊥ : ShiftedYoungDiagram).shape = ⊥ := (rfl)
+
 @[simp] theorem cells_bot : (⊥ : ShiftedYoungDiagram).cells = ∅ := by simp [cells_def]
+
 @[simp] theorem notMem_bot (c : ℕ × ℕ) : c ∉ (⊥ : ShiftedYoungDiagram) := by
   change c ∉ (⊥ : ShiftedYoungDiagram).cells; simp
 
@@ -117,13 +121,17 @@ theorem up_left_mem (S : ShiftedYoungDiagram) {i₁ i₂ j₁ j₂ : ℕ}
 
 /-- Number of non-empty rows of `S`. -/
 def numRows (S : ShiftedYoungDiagram) : ℕ := S.shape.colLen 0
+
 theorem numRows_def (S : ShiftedYoungDiagram) : S.numRows = S.shape.colLen 0 := (rfl)
+
 @[simp] theorem numRows_bot : (⊥ : ShiftedYoungDiagram).numRows = 0 := by
   rw [numRows_def, shape_bot, YoungDiagram.colLen_bot]
 
 /-- Number of cells in row `i` of `S`. -/
 def rowLen (S : ShiftedYoungDiagram) (i : ℕ) : ℕ := S.shape.rowLen i
+
 theorem rowLen_def (S : ShiftedYoungDiagram) (i : ℕ) : S.rowLen i = S.shape.rowLen i := (rfl)
+
 @[simp] theorem rowLen_bot (i : ℕ) : (⊥ : ShiftedYoungDiagram).rowLen i = 0 := by
   rw [rowLen_def, shape_bot, YoungDiagram.rowLen_bot]
 
@@ -166,8 +174,10 @@ theorem rowLen_eq_card_filter (S : ShiftedYoungDiagram) (i : ℕ) :
 
 /-- Number of cells in column `j` of `S`. -/
 def colLen (S : ShiftedYoungDiagram) (j : ℕ) : ℕ := (S.cells.filter fun c ↦ c.2 = j).card
+
 theorem colLen_def (S : ShiftedYoungDiagram) (j : ℕ) :
     S.colLen j = (S.cells.filter fun c ↦ c.2 = j).card := (rfl)
+
 @[simp] theorem colLen_bot (j : ℕ) : (⊥ : ShiftedYoungDiagram).colLen j = 0 := by
   rw [colLen_def, cells_bot, Finset.filter_empty, Finset.card_empty]
 
@@ -203,9 +213,12 @@ theorem colLen_le_succ (S : ShiftedYoungDiagram) (j : ℕ) : S.colLen j ≤ j + 
 
 /-- Total number of cells `|S|` of a `ShiftedYoungDiagram`. -/
 def card (S : ShiftedYoungDiagram) : ℕ := S.cells.card
+
 theorem card_def (S : ShiftedYoungDiagram) : S.card = S.cells.card := (rfl)
+
 @[simp] theorem card_eq_shape_card (S : ShiftedYoungDiagram) : S.card = S.shape.card := by
   rw [card_def, cells_def, Finset.card_map]
+
 theorem card_bot : (⊥ : ShiftedYoungDiagram).card = 0 := by
   rw [card_def, cells_bot, Finset.card_empty]
 
@@ -300,10 +313,12 @@ def empty : ColumnStrictShiftedPP :=
 instance instInhabited : Inhabited ColumnStrictShiftedPP := ⟨empty⟩
 
 @[simp] theorem empty_shape : empty.shape = ⊥ := (rfl)
+
 @[simp] theorem empty_entry (i j : ℕ) : empty.entry i j = 0 := (rfl)
 
 theorem entry_pos (P : ColumnStrictShiftedPP) {i j : ℕ} (h : (i, j) ∈ P.shape) :
     0 < P.entry i j := P.entry_pos' h
+
 theorem zeros (P : ColumnStrictShiftedPP) {i j : ℕ} (h : (i, j) ∉ P.shape) :
     P.entry i j = 0 := P.zeros' h
 
@@ -331,19 +346,25 @@ theorem col_strict (P : ColumnStrictShiftedPP) {i₁ i₂ j : ℕ} (hi : i₁ < 
 
 /-- Number of non-empty rows of `P`. -/
 def numRows (P : ColumnStrictShiftedPP) : ℕ := P.shape.numRows
+
 theorem numRows_def (P : ColumnStrictShiftedPP) : P.numRows = P.shape.numRows := (rfl)
+
 @[simp] theorem empty_numRows : empty.numRows = 0 := by
   rw [numRows_def, empty_shape, ShiftedYoungDiagram.numRows_bot]
 
 /-- Length of row `i` of `P`. -/
 def rowLen (P : ColumnStrictShiftedPP) (i : ℕ) : ℕ := P.shape.rowLen i
+
 theorem rowLen_def (P : ColumnStrictShiftedPP) (i : ℕ) : P.rowLen i = P.shape.rowLen i := (rfl)
+
 @[simp] theorem empty_rowLen (i : ℕ) : empty.rowLen i = 0 := by
   rw [rowLen_def, empty_shape, ShiftedYoungDiagram.rowLen_bot]
 
 /-- First (diagonal) entry `P.entry i i` of row `i` of `P`. -/
 def firstPart (P : ColumnStrictShiftedPP) (i : ℕ) : ℕ := P.entry i i
+
 theorem firstPart_def (P : ColumnStrictShiftedPP) (i : ℕ) : P.firstPart i = P.entry i i := (rfl)
+
 @[simp] theorem empty_firstPart (i : ℕ) : empty.firstPart i = 0 := by
   rw [firstPart_def, empty_entry]
 
@@ -389,6 +410,7 @@ theorem entry_le_firstPart_zero (P : ColumnStrictShiftedPP) (i j : ℕ) :
 
 /-- Every entry of `P` is at most `n`. -/
 def IsBounded (n : ℕ) (P : ColumnStrictShiftedPP) : Prop := ∀ i j : ℕ, P.entry i j ≤ n
+
 @[simp, grind =] theorem isBounded_iff {n : ℕ} {P : ColumnStrictShiftedPP} :
     P.IsBounded n ↔ ∀ i j : ℕ, P.entry i j ≤ n := Iff.rfl
 
@@ -490,6 +512,7 @@ def singleEntry (v : ℕ) : ColumnStrictShiftedPP where
 
 @[simp] theorem singleEntry_rowLen_zero (v : ℕ) : (singleEntry v).rowLen 0 = 1 :=
   ShiftedYoungDiagram.singleCell_rowLen_zero
+
 @[simp] theorem singleEntry_numRows (v : ℕ) : (singleEntry v).numRows = 1 :=
   ShiftedYoungDiagram.singleCell_numRows
 
@@ -829,10 +852,12 @@ def empty : RowStrictShiftedPP :=
 instance instInhabited : Inhabited RowStrictShiftedPP := ⟨empty⟩
 
 @[simp] theorem empty_shape : empty.shape = ⊥ := (rfl)
+
 @[simp] theorem empty_entry (i j : ℕ) : empty.entry i j = 0 := (rfl)
 
 theorem entry_pos (L : RowStrictShiftedPP) {i j : ℕ} (h : (i, j) ∈ L.shape) :
     0 < L.entry i j := L.entry_pos' h
+
 theorem zeros (L : RowStrictShiftedPP) {i j : ℕ} (h : (i, j) ∉ L.shape) :
     L.entry i j = 0 := L.zeros' h
 
@@ -865,6 +890,7 @@ theorem entry_le_top_left (L : RowStrictShiftedPP) (i j : ℕ) : L.entry i j ≤
 
 /-- Every entry of `L` is at most `n`. -/
 def IsBounded (n : ℕ) (L : RowStrictShiftedPP) : Prop := ∀ i j : ℕ, L.entry i j ≤ n
+
 @[simp, grind =] theorem isBounded_iff {n : ℕ} {L : RowStrictShiftedPP} :
     L.IsBounded n ↔ ∀ i j : ℕ, L.entry i j ≤ n := Iff.rfl
 

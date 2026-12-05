@@ -225,22 +225,29 @@ variable {V W : Type*}
 
 @[simp] private lemma preimage_inl_insert_inl (u : V) (S : Set (V ⊕ W)) :
     Sum.inl ⁻¹' (insert (.inl u) S) = insert u (Sum.inl ⁻¹' S) := by ext; simp
+
 @[simp] private lemma preimage_inr_insert_inl (u : V) (S : Set (V ⊕ W)) :
     Sum.inr ⁻¹' (insert (.inl u) S) = Sum.inr ⁻¹' S := by ext; simp
+
 @[simp] private lemma preimage_inl_insert_inr (w : W) (S : Set (V ⊕ W)) :
     Sum.inl ⁻¹' (insert (.inr w) S) = Sum.inl ⁻¹' S := by ext; simp
+
 @[simp] private lemma preimage_inr_insert_inr (w : W) (S : Set (V ⊕ W)) :
     Sum.inr ⁻¹' (insert (.inr w) S) = insert w (Sum.inr ⁻¹' S) := by ext; simp
+
 private lemma preimage_inl_sumComm_image {G : SimpleGraph V} {H : SimpleGraph W}
     (S : Set (V ⊕ W)) : Sum.inl ⁻¹' ((Iso.sumComm : G ⊕g H ≃g H ⊕g G) '' S) = Sum.inr ⁻¹' S := by
   ext; simp [Iso.sumComm]
+
 private lemma preimage_inr_sumComm_image {G : SimpleGraph V} {H : SimpleGraph W}
     (S : Set (V ⊕ W)) : Sum.inr ⁻¹' ((Iso.sumComm : G ⊕g H ≃g H ⊕g G) '' S) = Sum.inl ⁻¹' S := by
   ext; simp [Iso.sumComm]
+
 private lemma preimage_inl_sumComm_symm_image {G : SimpleGraph V} {H : SimpleGraph W}
     (S : Set (W ⊕ V)) :
     Sum.inl ⁻¹' ((Iso.sumComm : G ⊕g H ≃g H ⊕g G).symm '' S) = Sum.inr ⁻¹' S := by
   ext; simp [Iso.sumComm]
+
 private lemma preimage_inr_sumComm_symm_image {G : SimpleGraph V} {H : SimpleGraph W}
     (S : Set (W ⊕ V)) :
     Sum.inr ⁻¹' ((Iso.sumComm : G ⊕g H ≃g H ⊕g G).symm '' S) = Sum.inl ⁻¹' S := by
@@ -840,10 +847,12 @@ theorem mbdOutcome_boxProd_eq_D [Finite V] [Finite W] {G : SimpleGraph V} {H : S
 @[simp] theorem mbdNumber_of_isEmpty [Fintype V] [IsEmpty V] (G : SimpleGraph V) :
     G.mbdNumber = 0 :=
   nonpos_iff_eq_zero.mp ((G.mbdNumber_le_natCast_iff 0).mpr (G.isDominatingSet_empty_iff.mpr ‹_›))
+
 @[simp] theorem mbdSecondNumber_of_isEmpty [Fintype V] [IsEmpty V] (G : SimpleGraph V) :
     G.mbdSecondNumber = 0 :=
   nonpos_iff_eq_zero.mp ((G.mbdSecondNumber_le_natCast_iff 0).mpr
     (.of_isDominatingSet (G.isDominatingSet_empty_iff.mpr ‹_›) 0))
+
 @[simp] theorem mbdOutcome_of_isEmpty [IsEmpty V] (G : SimpleGraph V) :
     G.mbdOutcome = .D :=
   (G.mbdOutcome_eq_D_iff_sGame).mpr
@@ -873,12 +882,14 @@ theorem mbdOutcome_boxProd_eq_D [Finite V] [Finite W] {G : SimpleGraph V} {H : S
   let _ : Fintype V := Fintype.ofSubsingleton default
   rw [smbdNumber_eq_top_iff, stallerWinsDGame_iff_not_dominatorWinsDGame, not_not,
     ← mbdNumber_ne_top_iff]; simp
+
 @[simp] theorem smbdSecondNumber_of_unique [Unique V] (G : SimpleGraph V) :
     G.smbdSecondNumber = 1 := by
   refine le_antisymm ?_ (one_le_smbdSecondNumber G)
   have hwin : G.IsStallerWinningSet (insert default ∅) :=
     ⟨default, fun u _ ↦ Set.mem_insert_iff.mpr (Or.inl (Unique.eq_default u))⟩
   exact (G.smbdSecondNumber_le_natCast_iff 1).mpr (Or.inr ⟨by simp, default, by simp, Or.inl hwin⟩)
+
 @[simp] theorem mbdOutcome_of_unique [Unique V] (G : SimpleGraph V) :
     G.mbdOutcome = .N := by
   let _ : Fintype V := Fintype.ofSubsingleton default
@@ -902,6 +913,7 @@ theorem mbd_bot_fin_one :
 @[simp] theorem mbdNumber_pathGraph_two : (pathGraph 2).mbdNumber = 1 :=
   le_antisymm ((pathGraph 2).mbdNumber_le_mbdSecondNumber.trans_eq mbdSecondNumber_pathGraph_two)
     (one_le_mbdNumber (pathGraph 2))
+
 @[simp] theorem mbdOutcome_pathGraph_two : (pathGraph 2).mbdOutcome = .D :=
   ((pathGraph 2).mbdOutcome_eq_D_iff_mbdSecondNumber_ne_top).mpr (by simp)
 

@@ -309,9 +309,13 @@ lemma isLinearlyDegenerateField_iff {lam : (Fin n → ℝ) → ℝ} {r : (Fin n 
 /-! #### Private non-vacuity and sharpness checks on `Fin 2 → ℝ` -/
 
 private def diagSpeeds : Fin 2 → ℝ := ![1, 2]
+
 private def diagMatrix : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal diagSpeeds
+
 private def diagBasis (i : Fin 2) : Fin 2 → ℝ := Pi.single i 1
+
 private def diagLinearFlux (u : Fin 2 → ℝ) : Fin 2 → ℝ := diagMatrix.mulVec u
+
 private def diagTravelingWave (t x : ℝ) : Fin 2 → ℝ := fun i ↦ x - diagSpeeds i * t
 
 private lemma diagBasis_ne_zero (i : Fin 2) : diagBasis i ≠ 0 := fun h ↦ by

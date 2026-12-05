@@ -112,9 +112,11 @@ path `X : Fin (n + 1) → C` in Keller's composable input order `(aₙ, …, a�
 @[expose]
 def pathEndpoints {n : ℕ} (X : Fin (n + 1) → C) : Fin n → C × C :=
   fun i ↦ (X i.rev.castSucc, X i.rev.succ)
+
 /-- Definitional formula for `pathEndpoints`. -/
 theorem pathEndpoints_def {n : ℕ} (X : Fin (n + 1) → C) :
     pathEndpoints X = fun i ↦ (X i.rev.castSucc, X i.rev.succ) := by rfl
+
 @[simp, grind =]
 theorem pathEndpoints_apply {n : ℕ} (X : Fin (n + 1) → C) (i : Fin n) :
     pathEndpoints X i = (X i.rev.castSucc, X i.rev.succ) := by rfl
@@ -125,9 +127,11 @@ step. -/
 @[expose]
 def IsComposableTuple {n : ℕ} (p : Fin n → C × C) : Prop :=
   ∀ (i j : Fin n), (j : ℕ) = i + 1 → (p j).2 = (p i).1
+
 /-- Definitional characterization of `IsComposableTuple`. -/
 theorem isComposableTuple_def {n : ℕ} (p : Fin n → C × C) :
     IsComposableTuple p ↔ ∀ (i j : Fin n), (j : ℕ) = i + 1 → (p j).2 = (p i).1 := Iff.rfl
+
 @[grind =]
 theorem isComposableTuple_iff {n : ℕ} {p : Fin n → C × C} :
     IsComposableTuple p ↔ ∀ (i j : Fin n), (j : ℕ) = i + 1 → (p j).2 = (p i).1 := Iff.rfl
@@ -147,13 +151,16 @@ final object from the target of step `0`. -/
 @[expose]
 def pathOfEndpoints {n : ℕ} (hn : 0 < n) (p : Fin n → C × C) : Fin (n + 1) → C :=
   Fin.snoc (fun k : Fin n ↦ (p k.rev).1) (p ⟨0, hn⟩).2
+
 /-- Definitional formula for `pathOfEndpoints`. -/
 theorem pathOfEndpoints_def {n : ℕ} (hn : 0 < n) (p : Fin n → C × C) :
     pathOfEndpoints hn p = Fin.snoc (fun k : Fin n ↦ (p k.rev).1) (p ⟨0, hn⟩).2 := by rfl
+
 @[simp, grind =]
 theorem pathOfEndpoints_castSucc {n : ℕ} (hn : 0 < n) (p : Fin n → C × C) (k : Fin n) :
     pathOfEndpoints hn p k.castSucc = (p k.rev).1 := by
   rw [pathOfEndpoints_def, Fin.snoc_castSucc]
+
 @[simp, grind =]
 theorem pathOfEndpoints_last {n : ℕ} (hn : 0 < n) (p : Fin n → C × C) :
     pathOfEndpoints hn p (Fin.last n) = (p ⟨0, hn⟩).2 := by
@@ -228,6 +235,7 @@ abbrev PathFamily (φ : C → D) :=
     MultilinearMap (RingHom.id R)
       (fun i : Fin n.1 ↦ homModule (R := R) (X i.rev.castSucc) (X i.rev.succ))
       (homModule (R := R) (φ (X 0)) (φ (X (Fin.last n.1))))
+
 private noncomputable def multilinearOfPathFamily {φ : C → D} (P : PathFamily R φ)
     (n : {n : ℕ // 0 < n}) :
     MultilinearMap (RingHom.id R) (fun _ : Fin n.1 ↦ TotalHom R C) (TotalHom R D) := by
@@ -240,6 +248,7 @@ private noncomputable def multilinearOfPathFamily {φ : C → D} (P : PathFamily
           homProjection (R := R) (X i.rev.castSucc) (X i.rev.succ) ∘ₗ
             homInclusion (R := R) (p i).1 (p i).2)
     else 0
+
 private theorem multilinearOfPathFamily_path {φ : C → D} (P : PathFamily R φ)
     (n : {n : ℕ // 0 < n}) (Y : Fin (n.1 + 1) → C)
     (y : ∀ i : Fin n.1, homModule (R := R) (Y i.rev.castSucc) (Y i.rev.succ)) :
@@ -258,6 +267,7 @@ private theorem multilinearOfPathFamily_path {φ : C → D} (P : PathFamily R φ
   change evalAt (pathOfEndpoints n.2 (pathEndpoints Y)) = _
   rw [pathOfEndpoints_pathEndpoints]
   simp [evalAt]
+
 private theorem multilinearOfPathFamily_of_not_composable {φ : C → D} (P : PathFamily R φ)
     (n : {n : ℕ // 0 < n}) (s t : Fin n.1 → C) (x : ∀ i : Fin n.1, homModule (R := R) (s i) (t i))
     (h : ¬ IsComposableTuple fun i ↦ (s i, t i)) :
@@ -267,6 +277,7 @@ private theorem multilinearOfPathFamily_of_not_composable {φ : C → D} (P : Pa
   rw [MultilinearMap.fromDirectSumEquiv_lof (κ := fun _ ↦ C × C)
     (M := fun _ q ↦ homModule (R := R) q.1 q.2) _ (fun i ↦ (s i, t i)) x, ite_eq_right h]
   rfl
+
 private theorem isPathCompatible_multilinearOfPathFamily {φ : C → D} (P : PathFamily R φ)
     (n : {n : ℕ // 0 < n}) : IsPathCompatible φ (multilinearOfPathFamily P n) where
   mem_range_homInclusion Y y := by
@@ -292,6 +303,7 @@ noncomputable def ofComponents {φ : C → D} (P : PathFamily R φ) : WordPathCo
         PiTensorProduct.lift.tprod]
     rw [hcomp]
     exact isPathCompatible_multilinearOfPathFamily P ⟨n, hn⟩⟩
+
 private theorem coe_ofComponents {φ : C → D} (P : PathFamily R φ) :
     (ofComponents P).val = DirectSum.toModule R {n : ℕ // 0 < n} (TotalHom R D) fun n ↦
       PiTensorProduct.lift (multilinearOfPathFamily P n) := rfl
@@ -335,23 +347,29 @@ noncomputable def componentLinearEquiv (φ : C → D) :
   right_inv P := funext fun n ↦ funext fun X ↦ component_ofComponents P n.2 X
   map_add' F G := funext fun n ↦ funext fun X ↦ component_add F G n.2 X
   map_smul' r F := funext fun n ↦ funext fun X ↦ component_smul r F n.2 X
+
 /-- Definitional forward formula for `componentLinearEquiv`. -/
 theorem componentLinearEquiv_def (φ : C → D) (F : WordPathCochain (R := R) φ) :
     componentLinearEquiv (R := R) φ F = fun n X ↦ F.component n.2 X := by rfl
+
 @[simp, grind =]
 theorem componentLinearEquiv_apply (φ : C → D) (F : WordPathCochain (R := R) φ)
     (n : {n : ℕ // 0 < n}) (X : Fin (n.1 + 1) → C) :
     componentLinearEquiv (R := R) φ F n X = F.component n.2 X := by rfl
+
 @[simp, grind =]
 theorem componentLinearEquiv_symm_apply (φ : C → D) (P : PathFamily R φ) :
     (componentLinearEquiv (R := R) φ).symm P = ofComponents P := by rfl
+
 @[simp]
 theorem ofComponents_zero {φ : C → D} : ofComponents (0 : PathFamily R φ) = 0 :=
   map_zero (componentLinearEquiv (R := R) φ).symm
+
 @[simp]
 theorem ofComponents_add {φ : C → D} (P Q : PathFamily R φ) :
     ofComponents (P + Q) = ofComponents P + ofComponents Q :=
   map_add (componentLinearEquiv (R := R) φ).symm P Q
+
 @[simp]
 theorem ofComponents_smul {φ : C → D} (r : R) (P : PathFamily R φ) :
     ofComponents (r • P) = r • ofComponents P :=
@@ -368,11 +386,13 @@ the identity object map `id : C → C`. -/
 @[expose]
 noncomputable def letter : WordPathCochain (R := R) (id : C → C) :=
   ⟨ReducedTensorWords.letter R (TotalHom R C), mem_wordPathCochains.mpr isWordPathCompatible_letter⟩
+
 /-- Definitional construction of `WordPathCochain.letter`. -/
 theorem letter_def :
     (letter : WordPathCochain (R := R) (id : C → C)) =
       ⟨ReducedTensorWords.letter R (TotalHom R C),
         mem_wordPathCochains.mpr isWordPathCompatible_letter⟩ := by rfl
+
 @[simp, grind =]
 theorem coe_letter :
     (letter (R := R) (C := C)).val = ReducedTensorWords.letter R (TotalHom R C) := by rfl
@@ -421,12 +441,14 @@ def homogeneousSubmodule (φ : C → D) (c p : ℤ) : Submodule R (WordPathCocha
   zero_mem' := LinearMap.isHomogeneous_zero _ _ p
   add_mem' hF hG := hF.add hG
   smul_mem' r _ hF := hF.smul r
+
 /-- Definitional carrier of `homogeneousSubmodule`. -/
 theorem homogeneousSubmodule_def (φ : C → D) (c p : ℤ) :
     (homogeneousSubmodule (R := R) φ c p).carrier =
       {F | LinearMap.IsHomogeneous F.val
         (ReducedTensorWords.gradedPiece ((totalGrading R C).shift c))
         ((totalGrading R D).shift c).piece p} := by rfl
+
 /-- Membership in `homogeneousSubmodule φ c p` is shifted degree-`p` homogeneity of the underlying
 Taylor map. -/
 @[simp, grind =]
@@ -563,6 +585,7 @@ noncomputable def homogeneousPathOperationEquiv (c p : ℤ) :
   map_smul' r F := by
     funext n X; dsimp only [RingHom.id_apply, Pi.smul_apply]; rw [← map_smul]
     exact congrArg (pathOperationEquiv R X _) (Subtype.ext (component_smul r F.val n.2 X))
+
 /-- Definitional forward formula for `homogeneousPathOperationEquiv`. -/
 theorem homogeneousPathOperationEquiv_def (c p : ℤ)
     (F : homogeneousSubmodule (R := R) (id : C → C) c p)
@@ -571,6 +594,7 @@ theorem homogeneousPathOperationEquiv_def (c p : ℤ)
       pathOperationEquiv R X (p + (1 - (n.1 : ℤ)) * c)
         ⟨F.val.component n.2 X,
           (mem_homogeneousSubmodule_iff_component.mp F.property) n.1 n.2 X⟩ := by rfl
+
 @[simp, grind =]
 theorem coe_homogeneousPathOperationEquiv_apply (c p : ℤ)
     (F : homogeneousSubmodule (R := R) (id : C → C) c p)
@@ -581,6 +605,7 @@ theorem coe_homogeneousPathOperationEquiv_apply (c p : ℤ)
       F.val.component n.2 X
         (fun i ↦ (x i : homModule (R := R) (X i.rev.castSucc) (X i.rev.succ))) := by
   rw [homogeneousPathOperationEquiv_def, coe_pathOperationEquiv_apply]
+
 @[simp, grind =]
 theorem component_homogeneousPathOperationEquiv_symm (c p : ℤ)
     (P : ∀ (n : {n : ℕ // 0 < n}) (X : Fin (n.1 + 1) → C),
@@ -589,6 +614,7 @@ theorem component_homogeneousPathOperationEquiv_symm (c p : ℤ)
     ((homogeneousPathOperationEquiv c p).symm P).val.component n.2 X =
       ((pathOperationEquiv R X (p + (1 - (n.1 : ℤ)) * c)).symm (P n X)).val :=
   component_ofComponents _ n.2 X
+
 /-- Evaluating the path cochain assembled by `(homogeneousPathOperationEquiv c p).symm` on
 homogeneous morphisms recovers the given `PathOperation`. -/
 theorem component_homogeneousPathOperationEquiv_symm_apply (c p : ℤ)
@@ -599,8 +625,10 @@ theorem component_homogeneousPathOperationEquiv_symm_apply (c p : ℤ)
     ((homogeneousPathOperationEquiv c p).symm P).val.component n.2 X
         (fun i ↦ (x i : homModule (R := R) (X i.rev.castSucc) (X i.rev.succ))) =
       (P n X d x : homModule (R := R) (X 0) (X (Fin.last n.1))) := by simp
+
 private theorem two_sub_eq_one_add_one_sub_mul_one (n : ℕ) :
     1 + (1 - (n : ℤ)) * 1 = 2 - (n : ℤ) := by ring
+
 private noncomputable def pathOperationShiftOneOneEquiv {n : ℕ} (X : Fin (n + 1) → C) :
     PathOperation R X (1 + (1 - (n : ℤ)) * 1) ≃ₗ[R] PathOperation R X (2 - (n : ℤ)) :=
   (pathOperationEquiv R X (1 + (1 - (n : ℤ)) * 1)).symm.trans
@@ -619,6 +647,7 @@ noncomputable def suspendedPathOperationEquiv :
   (homogeneousPathOperationEquiv (R := R) (C := C) 1 1).trans
     (LinearEquiv.piCongrRight fun n ↦ LinearEquiv.piCongrRight fun (X : Fin (n.1 + 1) → C) ↦
       (pathOperationShiftOneOneEquiv (R := R) X).trans (pathSuspensionEquiv R X))
+
 @[simp, grind =]
 theorem coe_suspendedPathOperationEquiv_apply
     (F : homogeneousSubmodule (R := R) (id : C → C) 1 1)
@@ -631,6 +660,7 @@ theorem coe_suspendedPathOperationEquiv_apply
   simp only [suspendedPathOperationEquiv, pathOperationShiftOneOneEquiv, LinearEquiv.trans_apply,
     LinearEquiv.piCongrRight_apply, coe_pathSuspensionEquiv_apply, coe_pathOperationEquiv_apply,
     LinearEquiv.coe_ofEq_apply, homogeneousPathOperationEquiv_def, LinearEquiv.symm_apply_apply]
+
 /-- Explicit characterization of `suspendedPathOperationEquiv` via `pathSuspensionEquiv` and
 `pathOperationEquiv`. -/
 theorem suspendedPathOperationEquiv_def (F : homogeneousSubmodule (R := R) (id : C → C) 1 1)
@@ -642,6 +672,7 @@ theorem suspendedPathOperationEquiv_def (F : homogeneousSubmodule (R := R) (id :
   funext d; ext x
   rw [coe_suspendedPathOperationEquiv_apply, coe_pathSuspensionEquiv_apply,
     coe_pathOperationEquiv_apply]
+
 @[simp, grind =]
 theorem component_suspendedPathOperationEquiv_symm
     (B : ∀ (n : {n : ℕ // 0 < n}) (X : Fin (n.1 + 1) → C), SuspendedPathOperation R X)
@@ -657,6 +688,7 @@ theorem component_suspendedPathOperationEquiv_symm
   simp only [P', pathOperationShiftOneOneEquiv, LinearEquiv.symm_trans_apply,
     LinearEquiv.symm_symm, LinearEquiv.symm_apply_apply]
   rfl
+
 /-- Unsuspending a family of `SuspendedPathOperation`s via `suspendedPathOperationEquiv.symm`
 multiplies by the Koszul suspension sign on homogeneous inputs. -/
 theorem component_suspendedPathOperationEquiv_symm_apply
@@ -688,11 +720,13 @@ noncomputable def gerstenhaberBracket (c p q : ℤ) :
     (fun _ _ _ ↦ Subtype.ext (ReducedTensorWords.gerstenhaberBracket_smul_left ..))
     (fun _ _ _ ↦ Subtype.ext (ReducedTensorWords.gerstenhaberBracket_add_right ..))
     (fun _ _ _ ↦ Subtype.ext (ReducedTensorWords.gerstenhaberBracket_smul_right ..))
+
 /-- Definitional formula for `WordPathCochain.gerstenhaberBracket`. -/
 theorem gerstenhaberBracket_def (c p q : ℤ) (F G : WordPathCochain (R := R) (id : C → C)) :
     gerstenhaberBracket c p q F G =
       ⟨ReducedTensorWords.gerstenhaberBracket ((totalGrading R C).shift c) p q F.val G.val,
         gerstenhaberBracket_mem_wordPathCochains F.property G.property c p q⟩ := by rfl
+
 @[simp, grind =]
 theorem coe_gerstenhaberBracket (c p q : ℤ) (F G : WordPathCochain (R := R) (id : C → C)) :
     (gerstenhaberBracket c p q F G).val =
@@ -768,12 +802,15 @@ is valid over arbitrary commutative rings including characteristic `2`. -/
 @[expose]
 def IsMaurerCartan (c q : ℤ) (F : WordPathCochain (R := R) (id : C → C)) : Prop :=
   brace c q F F = 0
+
 /-- Definitional characterization of `IsMaurerCartan`. -/
 theorem isMaurerCartan_def (c q : ℤ) (F : WordPathCochain (R := R) (id : C → C)) :
     IsMaurerCartan c q F ↔ brace c q F F = 0 := Iff.rfl
+
 @[simp, grind =]
 theorem isMaurerCartan_iff {c q : ℤ} {F : WordPathCochain (R := R) (id : C → C)} :
     IsMaurerCartan c q F ↔ brace c q F F = 0 := Iff.rfl
+
 /-- The zero path cochain trivially satisfies the Maurer–Cartan equation at every shift and twist
 parameter. -/
 theorem isMaurerCartan_zero (c q : ℤ) :
@@ -845,22 +882,29 @@ theorem boolQuiver_def (R : Type w) [Ring R] :
 variable {R : Type w} [CommRing R]
 variable (R) in
 private noncomputable abbrev boolHom : Type w := ⨁ _ : ℤ, (ModuleCat.of R R : Type w)
+
 private noncomputable def boolLof (p : ℤ) : R →ₗ[R] boolHom R :=
   DirectSum.lof R ℤ (fun _ ↦ (ModuleCat.of R R : Type w)) p
+
 private noncomputable def boolComp (p : ℤ) : boolHom R →ₗ[R] R :=
   DirectSum.component R ℤ (fun _ ↦ (ModuleCat.of R R : Type w)) p
+
 private theorem boolComp_boolLof_self (p : ℤ) (r : R) : boolComp p (boolLof p r) = r := by
   rw [boolComp, boolLof]
   exact DirectSum.component.lof_self (R := R) (M := fun _ : ℤ ↦ (ModuleCat.of R R : Type w)) p r
+
 private noncomputable def liftBoolEnd (f : boolHom R →ₗ[R] boolHom R) :
     TotalHom R Bool →ₗ[R] TotalHom R Bool := DirectSum.lmap fun _ : Bool × Bool ↦ f
+
 private theorem liftBoolEnd_homInclusion (f : boolHom R →ₗ[R] boolHom R) (X Y : Bool)
     (u : homModule (R := R) X Y) :
     liftBoolEnd f (homInclusion X Y u) = homInclusion X Y (f u) := by
   rw [homInclusion_eq_lof, liftBoolEnd, DirectSum.lmap_lof]
+
 private theorem liftBoolEnd_comp (f g : boolHom R →ₗ[R] boolHom R) :
     liftBoolEnd f ∘ₗ liftBoolEnd g = liftBoolEnd (f ∘ₗ g) := by
   rw [liftBoolEnd, liftBoolEnd, ← DirectSum.lmap_comp]; rfl
+
 private theorem isWordPathCompatible_liftBoolEnd_comp_letter (f : boolHom R →ₗ[R] boolHom R) :
     IsWordPathCompatible (id : Bool → Bool)
       (liftBoolEnd f ∘ₗ ReducedTensorWords.letter R (TotalHom R Bool)) where
@@ -871,10 +915,12 @@ private theorem isWordPathCompatible_liftBoolEnd_comp_letter (f : boolHom R →�
   eq_zero_of_mem_nonComposableWords hw := by
     rw [LinearMap.comp_apply, isWordPathCompatible_letter.eq_zero_of_mem_nonComposableWords hw,
       map_zero]
+
 private noncomputable def unaryBoolCochain (f : boolHom R →ₗ[R] boolHom R) :
     WordPathCochain (R := R) (id : Bool → Bool) :=
   ⟨liftBoolEnd f ∘ₗ ReducedTensorWords.letter R (TotalHom R Bool),
     mem_wordPathCochains.mpr (isWordPathCompatible_liftBoolEnd_comp_letter f)⟩
+
 private theorem unaryBoolCochain_mem_homogeneousSubmodule_one (f : boolHom R →ₗ[R] boolHom R)
     (hf : ∀ p : ℤ, ∀ r : R, f (boolLof p r) ∈ LinearMap.range (boolLof (R := R) (p + 1))) :
     unaryBoolCochain f ∈ homogeneousSubmodule (id : Bool → Bool) 1 1 := by
@@ -907,6 +953,7 @@ private theorem unaryBoolCochain_mem_homogeneousSubmodule_one (f : boolHom R →
     (ReducedTensorWords.gradedPiece ((totalGrading R Bool).shift 1))
     ((totalGrading R Bool).shift 1).piece 1
   simpa only [zero_add] using hL.comp hlet
+
 private theorem coe_brace_unaryBoolCochain (f : boolHom R →ₗ[R] boolHom R) :
     (brace 1 1 (unaryBoolCochain f) (unaryBoolCochain f)).val =
       liftBoolEnd (f ∘ₗ f) ∘ₗ ReducedTensorWords.letter R (TotalHom R Bool) := by

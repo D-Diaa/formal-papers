@@ -90,6 +90,7 @@ variable {R S T : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring T]
 
 private theorem ofCoeff_zero_eq {δ : R} {k : ℕ} : (ofCoeff 0 : BrauerAlgebra R δ k) = 0 :=
   ext coeff_zero.symm
+
 private theorem ofCoeff_add_eq {δ : R} {k : ℕ} (f g : BrauerDiagram k →₀ R) :
     (ofCoeff (f + g) : BrauerAlgebra R δ k) = ofCoeff f + ofCoeff g :=
   ext (by rw [BrauerAlgebra.coeff_add, coeff_ofCoeff, coeff_ofCoeff, coeff_ofCoeff])

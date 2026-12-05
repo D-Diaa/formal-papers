@@ -959,8 +959,10 @@ def threeSixWitnessF : Fin 3 ⊕ Fin 6 → ℝ :=
 /-- Definitional equation for `PreAbstractSimplicialComplex.threeSixWitnessF`. -/
 theorem threeSixWitnessF_def :
     threeSixWitnessF = Sum.elim ![0, 0, 10] ![(-1 : ℝ), 1, -2, 2, -3, 3] := rfl
+
 @[simp, grind =] theorem threeSixWitnessF_inl (r : Fin 3) :
     threeSixWitnessF (Sum.inl r) = (![0, 0, 10] : Fin 3 → ℝ) r := rfl
+
 @[simp, grind =] theorem threeSixWitnessF_inr (i : Fin 6) :
     threeSixWitnessF (Sum.inr i) = (![(-1 : ℝ), 1, -2, 2, -3, 3] : Fin 6 → ℝ) i := rfl
 
@@ -970,8 +972,10 @@ def threeSixWitnessG : Fin 3 ⊕ Fin 6 → ℝ := Sum.elim ![0, 1, 1] ![10, 11, 
 /-- Definitional equation for `PreAbstractSimplicialComplex.threeSixWitnessG`. -/
 theorem threeSixWitnessG_def :
     threeSixWitnessG = Sum.elim ![0, 1, 1] ![10, 11, 12, 13, 14, 15] := rfl
+
 @[simp, grind =] theorem threeSixWitnessG_inl (r : Fin 3) :
     threeSixWitnessG (Sum.inl r) = (![0, 1, 1] : Fin 3 → ℝ) r := rfl
+
 @[simp, grind =] theorem threeSixWitnessG_inr (i : Fin 6) :
     threeSixWitnessG (Sum.inr i) = (![10, 11, 12, 13, 14, 15] : Fin 6 → ℝ) i := rfl
 
@@ -1439,6 +1443,7 @@ theorem threeSixJoin_witness (ord : LinearOrder (Fin 3 ⊕ Fin 6)) (𝔽 : Type*
     · fin_cases i <;> simp [mem_threeSixJoin_inl_zero_inr, hm0i]
   exact ⟨isPLGenericAt_threeSixJoin_witness, hm01, hm02, hm0i, hsum,
     by rw [hadj_set, Set.ncard_coe_finset]; decide⟩
+
 /-- Existential formulation of the `3`-dimensional `C₃ * C₆ ≅ S³` witness exhibiting generic `f, g`
 with multiplicity-`2` edge `{inl 0, inl 1}`, even weighted degree `6`, and odd unweighted degree
 `5`. -/

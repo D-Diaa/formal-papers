@@ -45,24 +45,31 @@ variable {V W : Type*}
 
 /-- A simple graph is locally finite if every vertex has a finite neighbor set. -/
 def IsLocallyFinite (G : SimpleGraph V) : Prop := ∀ v : V, (G.neighborSet v).Finite
+
 theorem isLocallyFinite_def (G : SimpleGraph V) :
     G.IsLocallyFinite = ∀ v : V, (G.neighborSet v).Finite := rfl
+
 @[simp, grind =] theorem isLocallyFinite_iff {G : SimpleGraph V} :
     G.IsLocallyFinite ↔ ∀ v : V, (G.neighborSet v).Finite := Iff.rfl
+
 /-- `Prop`-valued local finiteness is equivalent to nonemptiness of `SimpleGraph.LocallyFinite`. -/
 theorem isLocallyFinite_iff_nonempty_locallyFinite {G : SimpleGraph V} :
     G.IsLocallyFinite ↔ Nonempty G.LocallyFinite :=
   ⟨fun h ↦ ⟨fun v ↦ (h v).fintype⟩,
     fun ⟨h⟩ v ↦ @Set.toFinite _ (G.neighborSet v) (@Finite.of_fintype _ (h v))⟩
+
 /-- A graph with a `SimpleGraph.LocallyFinite` instance satisfies `SimpleGraph.IsLocallyFinite`. -/
 theorem IsLocallyFinite.of_locallyFinite {G : SimpleGraph V} [G.LocallyFinite] :
     G.IsLocallyFinite := isLocallyFinite_iff_nonempty_locallyFinite.mpr ⟨inferInstance⟩
+
 /-- Any simple graph on a finite vertex type is locally finite. -/
 theorem IsLocallyFinite.of_finite [Finite V] (G : SimpleGraph V) : G.IsLocallyFinite :=
   fun v ↦ Set.toFinite (G.neighborSet v)
+
 /-- Local finiteness is downward closed under the subgraph relation. -/
 theorem IsLocallyFinite.mono {G H : SimpleGraph V} (hle : G ≤ H) (hH : H.IsLocallyFinite) :
     G.IsLocallyFinite := fun v ↦ (hH v).subset fun _ hu ↦ hle hu
+
 /-- A graph admitting a `SimpleGraph.Copy` into a locally finite graph is locally finite. -/
 theorem Copy.isLocallyFinite {G : SimpleGraph V} {H : SimpleGraph W} (f : G.Copy H)
     (hH : H.IsLocallyFinite) : G.IsLocallyFinite := fun v ↦ by
@@ -70,13 +77,16 @@ theorem Copy.isLocallyFinite {G : SimpleGraph V} {H : SimpleGraph W} (f : G.Copy
   have _ : Finite (G.neighborSet v) :=
     Finite.of_injective (f.mapNeighborSet v) (f.mapNeighborSet v).injective
   exact Set.toFinite (G.neighborSet v)
+
 /-- Graph isomorphisms preserve `SimpleGraph.IsLocallyFinite`. -/
 theorem Iso.isLocallyFinite_iff {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     G.IsLocallyFinite ↔ H.IsLocallyFinite :=
   ⟨fun hG ↦ e.symm.toCopy.isLocallyFinite hG, fun hH ↦ e.toCopy.isLocallyFinite hH⟩
+
 /-- Every induced subgraph of a locally finite graph is locally finite. -/
 theorem IsLocallyFinite.induce {G : SimpleGraph V} (hG : G.IsLocallyFinite) (s : Set V) :
     (G.induce s).IsLocallyFinite := (Copy.induce G s).isLocallyFinite hG
+
 /-- Closed metric balls are monotone in the radius. -/
 theorem closedBallSet_mono (G : SimpleGraph V) (v : V) {k r : ℕ} (hkr : k ≤ r) :
     G.closedBallSet v k ⊆ G.closedBallSet v r :=
@@ -161,12 +171,16 @@ variable {V : Type*}
 /-- The induced simple graph on the closed `r`-ball around `v` in `G`. -/
 def closedBallGraph (G : SimpleGraph V) (v : V) (r : ℕ) : SimpleGraph (G.closedBallSet v r) :=
   G.induce (G.closedBallSet v r)
+
 /-- The center `v` viewed as a vertex of `G.closedBallSet v r`. -/
 def closedBallRoot (G : SimpleGraph V) (v : V) (r : ℕ) : G.closedBallSet v r := ⟨v, by simp⟩
+
 theorem closedBallGraph_def (G : SimpleGraph V) (v : V) (r : ℕ) :
     G.closedBallGraph v r = G.induce (G.closedBallSet v r) := rfl
+
 @[simp, grind =] theorem closedBallGraph_adj {G : SimpleGraph V} {v : V} {r : ℕ}
     {x y : G.closedBallSet v r} : (G.closedBallGraph v r).Adj x y ↔ G.Adj x.1 y.1 := Iff.rfl
+
 @[simp, grind =] theorem closedBallRoot_val (G : SimpleGraph V) (v : V) (r : ℕ) :
     (G.closedBallRoot v r : V) = v := rfl
 
@@ -239,25 +253,36 @@ variable {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W} {K : SimpleGrap
 /-- `FunLike` instance viewing a `PointedCopy` as a function on vertex types. -/
 instance instFunLike : FunLike (PointedCopy G v H w) V W where
   coe f := f.toCopy; coe_injective _ _ h := PointedCopy.ext (DFunLike.coe_injective h)
+
 @[simp] theorem coe_toCopy (f : PointedCopy G v H w) (x : V) : f.toCopy x = f x := rfl
+
 @[simp, grind =] theorem map_root (f : PointedCopy G v H w) : f v = w := f.map_root'
+
 /-- The underlying map of a `PointedCopy` is injective. -/
 theorem injective (f : PointedCopy G v H w) : Function.Injective f := f.toCopy.injective
+
 /-- A `PointedCopy` preserves adjacency. -/
 theorem map_adj (f : PointedCopy G v H w) {x y : V} (h : G.Adj x y) : H.Adj (f x) (f y) :=
   f.toCopy.toHom.map_rel h
+
 /-- The identity `PointedCopy` on a rooted simple graph. -/
 def refl (G : SimpleGraph V) (v : V) : PointedCopy G v G v := ⟨Copy.id G, rfl⟩
+
 @[simp, grind =] theorem refl_apply (G : SimpleGraph V) (v x : V) : refl G v x = x := rfl
+
 /-- Composition of `PointedCopy`s. -/
 def comp (g : PointedCopy H w K z) (f : PointedCopy G v H w) : PointedCopy G v K z :=
   ⟨g.toCopy.comp f.toCopy, by simp [f.map_root', g.map_root']⟩
+
 @[simp, grind =] theorem comp_apply (g : PointedCopy H w K z) (f : PointedCopy G v H w) (x : V) :
     (g.comp f) x = g (f x) := rfl
+
 /-- Construct a `PointedCopy` from a root-preserving graph embedding. -/
 def ofEmbedding (f : G ↪g H) (hf : f v = w) : PointedCopy G v H w := ⟨f.toCopy, hf⟩
+
 @[simp, grind =] theorem ofEmbedding_apply (f : G ↪g H) (hf : f v = w) (x : V) :
     ofEmbedding f hf x = f x := rfl
+
 /-- Any `PointedCopy` maps the closed `r`-ball around `v` into the closed `r`-ball around `w`. -/
 theorem mapsTo_closedBallSet (f : PointedCopy G v H w) (r : ℕ) :
     Set.MapsTo f (G.closedBallSet v r) (H.closedBallSet w r) := fun u hu ↦ by
@@ -277,35 +302,48 @@ variable {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W} {K : SimpleGrap
 /-- `FunLike` instance viewing a `PointedEmbedding` as a function on vertex types. -/
 instance instFunLike : FunLike (PointedEmbedding G v H w) V W where
   coe f := f.toEmbedding; coe_injective _ _ h := PointedEmbedding.ext (DFunLike.coe_injective h)
+
 @[simp] theorem coe_toEmbedding (f : PointedEmbedding G v H w) (x : V) :
     f.toEmbedding x = f x := rfl
+
 @[simp, grind =] theorem map_root (f : PointedEmbedding G v H w) : f v = w := f.map_root'
+
 /-- The underlying map of a `PointedEmbedding` is injective. -/
 theorem injective (f : PointedEmbedding G v H w) : Function.Injective f := f.toEmbedding.injective
+
 @[simp] theorem map_adj_iff (f : PointedEmbedding G v H w) {x y : V} :
     H.Adj (f x) (f y) ↔ G.Adj x y := f.toEmbedding.map_adj_iff
+
 /-- The identity `PointedEmbedding` on a rooted simple graph. -/
 def refl (G : SimpleGraph V) (v : V) : PointedEmbedding G v G v := ⟨Embedding.refl, rfl⟩
+
 @[simp, grind =] theorem refl_apply (G : SimpleGraph V) (v x : V) : refl G v x = x := rfl
+
 /-- Composition of `PointedEmbedding`s. -/
 def comp (g : PointedEmbedding H w K z) (f : PointedEmbedding G v H w) :
     PointedEmbedding G v K z :=
   ⟨g.toEmbedding.comp f.toEmbedding, by simp [f.map_root', g.map_root']⟩
+
 @[simp, grind =] theorem comp_apply (g : PointedEmbedding H w K z) (f : PointedEmbedding G v H w)
     (x : V) : (g.comp f) x = g (f x) := rfl
+
 /-- Forget the induced-subgraph condition to obtain a `PointedCopy`. -/
 def toPointedCopy (f : PointedEmbedding G v H w) : PointedCopy G v H w :=
   PointedCopy.ofEmbedding f.toEmbedding f.map_root'
+
 @[simp, grind =] theorem toPointedCopy_apply (f : PointedEmbedding G v H w) (x : V) :
     f.toPointedCopy x = f x := rfl
+
 /-- For `k ≤ r`, the canonical root-preserving inclusion embedding from the closed `k`-ball
 into the closed `r`-ball. -/
 def closedBallOfLe (G : SimpleGraph V) (v : V) {k r : ℕ} (hkr : k ≤ r) :
     PointedEmbedding (G.closedBallGraph v k) (G.closedBallRoot v k)
       (G.closedBallGraph v r) (G.closedBallRoot v r) :=
   ⟨G.induceHomOfLE (closedBallSet_mono G v hkr), rfl⟩
+
 @[simp, grind =] theorem closedBallOfLe_apply_val (G : SimpleGraph V) (v : V) {k r : ℕ}
     (hkr : k ≤ r) (u : G.closedBallSet v k) : (closedBallOfLe G v hkr u : V) = u.1 := rfl
+
 /-- The image of `closedBallOfLe` is the closed `k`-ball inside `G.closedBallGraph v r`. -/
 theorem range_closedBallOfLe (G : SimpleGraph V) (v : V) {k r : ℕ} (hkr : k ≤ r) :
     Set.range (closedBallOfLe G v hkr) =
@@ -326,37 +364,53 @@ variable {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W} {K : SimpleGrap
 /-- `FunLike` instance viewing a `PointedIso` as a function on vertex types. -/
 instance instFunLike : FunLike (PointedIso G v H w) V W where
   coe e := e.toIso; coe_injective _ _ h := PointedIso.ext (DFunLike.coe_injective h)
+
 @[simp] theorem coe_toIso (e : PointedIso G v H w) (x : V) : e.toIso x = e x := rfl
+
 @[simp, grind =] theorem map_root (e : PointedIso G v H w) : e v = w := e.map_root'
+
 @[simp] theorem map_adj_iff (e : PointedIso G v H w) {x y : V} :
     H.Adj (e x) (e y) ↔ G.Adj x y := e.toIso.map_adj_iff
+
 /-- The identity `PointedIso` on a rooted simple graph. -/
 def refl (G : SimpleGraph V) (v : V) : PointedIso G v G v := ⟨Iso.refl, rfl⟩
+
 @[simp, grind =] theorem refl_apply (G : SimpleGraph V) (v x : V) : refl G v x = x := rfl
+
 /-- The inverse of a `PointedIso`. -/
 def symm (e : PointedIso G v H w) : PointedIso H w G v :=
   ⟨e.toIso.symm, e.toIso.symm_apply_eq.mpr e.map_root'.symm⟩
+
 @[simp, grind =] theorem symm_apply_apply (e : PointedIso G v H w) (x : V) :
     e.symm (e x) = x := e.toIso.symm_apply_apply x
+
 @[simp, grind =] theorem apply_symm_apply (e : PointedIso G v H w) (y : W) :
     e (e.symm y) = y := e.toIso.apply_symm_apply y
+
 @[simp] theorem symm_symm (e : PointedIso G v H w) : e.symm.symm = e :=
   PointedIso.ext (RelIso.symm_symm e.toIso)
+
 /-- Transitivity (composition) of `PointedIso`s. -/
 def trans (e₁ : PointedIso G v H w) (e₂ : PointedIso H w K z) : PointedIso G v K z :=
   ⟨e₁.toIso.trans e₂.toIso, by change e₂.toIso (e₁.toIso v) = z; rw [e₁.map_root', e₂.map_root']⟩
+
 @[simp, grind =] theorem trans_apply (e₁ : PointedIso G v H w) (e₂ : PointedIso H w K z)
     (x : V) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 /-- View a `PointedIso` as a `PointedEmbedding`. -/
 def toPointedEmbedding (e : PointedIso G v H w) : PointedEmbedding G v H w :=
   ⟨e.toIso.toEmbedding, e.map_root'⟩
+
 @[simp, grind =] theorem toPointedEmbedding_apply (e : PointedIso G v H w) (x : V) :
     e.toPointedEmbedding x = e x := rfl
+
 /-- View a `PointedIso` as a `PointedCopy`. -/
 def toPointedCopy (e : PointedIso G v H w) : PointedCopy G v H w :=
   e.toPointedEmbedding.toPointedCopy
+
 @[simp, grind =] theorem toPointedCopy_apply (e : PointedIso G v H w) (x : V) :
     e.toPointedCopy x = e x := rfl
+
 /-- Restrict a `PointedIso` to the induced closed `r`-balls around the roots. -/
 def restrictClosedBall (e : PointedIso G v H w) (r : ℕ) :
     PointedIso (G.closedBallGraph v r) (G.closedBallRoot v r)
@@ -365,8 +419,10 @@ def restrictClosedBall (e : PointedIso G v H w) (r : ℕ) :
        fun u ↦ ⟨e.symm u.1, e.symm.toPointedCopy.mapsTo_closedBallSet r u.2⟩,
        fun u ↦ Subtype.ext (e.symm_apply_apply u.1), fun u ↦ Subtype.ext (e.apply_symm_apply u.1)⟩
      map_rel_iff' := fun {_ _} ↦ e.map_adj_iff }, Subtype.ext e.map_root'⟩
+
 @[simp, grind =] theorem restrictClosedBall_apply_val (e : PointedIso G v H w) (r : ℕ)
     (u : G.closedBallSet v r) : (e.restrictClosedBall r u : W) = e u.1 := rfl
+
 @[simp, grind =] theorem restrictClosedBall_symm_apply_val (e : PointedIso G v H w) (r : ℕ)
     (u : H.closedBallSet w r) : ((e.restrictClosedBall r).symm u : V) = e.symm u.1 := rfl
 end PointedIso
@@ -374,19 +430,25 @@ end PointedIso
 /-- Two rooted simple graphs are pointed-isomorphic when `PointedIso G v H w` is nonempty. -/
 def IsPointedIso (G : SimpleGraph V) (v : V) (H : SimpleGraph W) (w : W) : Prop :=
   Nonempty (PointedIso G v H w)
+
 theorem isPointedIso_def (G : SimpleGraph V) (v : V) (H : SimpleGraph W) (w : W) :
     IsPointedIso G v H w = Nonempty (PointedIso G v H w) := rfl
+
 @[simp, grind =] theorem isPointedIso_iff {G : SimpleGraph V} {v : V} {H : SimpleGraph W}
     {w : W} : IsPointedIso G v H w ↔ Nonempty (PointedIso G v H w) := Iff.rfl
+
 /-- Lift an explicit `PointedIso` to `IsPointedIso`. -/
 theorem IsPointedIso.of_iso {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W}
     (e : PointedIso G v H w) : IsPointedIso G v H w := ⟨e⟩
+
 /-- Reflexivity of `SimpleGraph.IsPointedIso`. -/
 theorem IsPointedIso.refl (G : SimpleGraph V) (v : V) : IsPointedIso G v G v :=
   ⟨PointedIso.refl G v⟩
+
 /-- Symmetry of `SimpleGraph.IsPointedIso`. -/
 theorem IsPointedIso.symm {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W}
     (h : IsPointedIso G v H w) : IsPointedIso H w G v := h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `SimpleGraph.IsPointedIso`. -/
 theorem IsPointedIso.trans {G : SimpleGraph V} {v : V} {H : SimpleGraph W} {w : W}
     {K : SimpleGraph X} {z : X} (h₁ : IsPointedIso G v H w) (h₂ : IsPointedIso H w K z) :
@@ -405,10 +467,12 @@ def nestedClosedBallPointedIso (G : SimpleGraph V) (v : V) {k r : ℕ}
          (edist_closedBallGraph_root G v r _).trans_le u.2⟩,
        fun _ ↦ Subtype.ext (Subtype.ext rfl), fun _ ↦ Subtype.ext rfl⟩
      map_rel_iff' := fun {_ _} ↦ Iff.rfl }, Subtype.ext rfl⟩
+
 @[simp, grind =] theorem nestedClosedBallPointedIso_apply_val (G : SimpleGraph V)
     (v : V) {k r : ℕ} (hkr : k ≤ r)
     (u : (G.closedBallGraph v r).closedBallSet (G.closedBallRoot v r) k) :
     (nestedClosedBallPointedIso G v hkr u : V) = u.1.1 := rfl
+
 @[simp, grind =] theorem nestedClosedBallPointedIso_symm_apply_val
     (G : SimpleGraph V) (v : V) {k r : ℕ} (hkr : k ≤ r) (u : G.closedBallSet v k) :
     (((nestedClosedBallPointedIso G v hkr).symm u : G.closedBallSet v r) : V) =
@@ -629,22 +693,31 @@ namespace CountableGraph
 /-- Extensionality for `CountableGraph`. -/
 @[ext] theorem ext {G H : CountableGraph} (hv : G.verts = H.verts) (hg : HEq G.graph H.graph) :
     G = H := by cases G; cases H; simp only at hv hg; subst hv; subst hg; rfl
+
 /-- Local finiteness of a `CountableGraph`. -/
 def IsLocallyFinite (G : CountableGraph) : Prop := G.graph.IsLocallyFinite
+
 theorem isLocallyFinite_def (G : CountableGraph) :
     G.IsLocallyFinite = G.graph.IsLocallyFinite := rfl
+
 @[simp, grind =] theorem isLocallyFinite_iff {G : CountableGraph} :
     G.IsLocallyFinite ↔ G.graph.IsLocallyFinite := Iff.rfl
+
 /-- Graph isomorphism relation on `CountableGraph`. -/
 def IsIso (G H : CountableGraph) : Prop := Nonempty (G.graph ≃g H.graph)
+
 theorem isIso_def (G H : CountableGraph) : G.IsIso H = Nonempty (G.graph ≃g H.graph) := rfl
+
 @[simp, grind =] theorem isIso_iff {G H : CountableGraph} :
     G.IsIso H ↔ Nonempty (G.graph ≃g H.graph) := Iff.rfl
+
 /-- Reflexivity of `CountableGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (G : CountableGraph) : G.IsIso G := ⟨Iso.refl⟩
+
 /-- Symmetry of `CountableGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {G H : CountableGraph} (h : G.IsIso H) : H.IsIso G :=
   h.elim fun e ↦ ⟨e.symm⟩
+
 /-- Transitivity of `CountableGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {G H K : CountableGraph} (h₁ : G.IsIso H) (h₂ : H.IsIso K) :
     G.IsIso K := h₁.elim fun e₁ ↦ h₂.elim fun e₂ ↦ ⟨e₁.trans e₂⟩
@@ -680,68 +753,90 @@ namespace RootedCountableGraph
 @[ext] theorem ext {x y : RootedCountableGraph} (hb : x.toCountableGraph = y.toCountableGraph)
     (hr : HEq x.root y.root) : x = y := by
   cases x; cases y; simp only at hb hr; subst hb; subst hr; rfl
+
 /-- The induced closed `r`-ball graph around the root of a `RootedCountableGraph`. -/
 def ballGraph (x : RootedCountableGraph) (r : ℕ) :
     SimpleGraph (x.graph.closedBallSet x.root r) := x.graph.closedBallGraph x.root r
+
 theorem ballGraph_def (x : RootedCountableGraph) (r : ℕ) :
     x.ballGraph r = x.graph.closedBallGraph x.root r := rfl
+
 @[simp, grind =] theorem ballGraph_adj (x : RootedCountableGraph) (r : ℕ)
     (u v : x.graph.closedBallSet x.root r) :
     (x.ballGraph r).Adj u v ↔ x.graph.Adj u.1 v.1 := Iff.rfl
+
 /-- The root vertex inside `x.ballGraph r`. -/
 def ballRoot (x : RootedCountableGraph) (r : ℕ) : x.graph.closedBallSet x.root r :=
   x.graph.closedBallRoot x.root r
+
 theorem ballRoot_def (x : RootedCountableGraph) (r : ℕ) :
     x.ballRoot r = x.graph.closedBallRoot x.root r := rfl
+
 @[simp, grind =] theorem ballRoot_val (x : RootedCountableGraph) (r : ℕ) :
     (x.ballRoot r : x.verts) = x.root := rfl
+
 /-- Root-preserving isomorphism relation on `RootedCountableGraph`. -/
 def IsIso (x y : RootedCountableGraph) : Prop := IsPointedIso x.graph x.root y.graph y.root
+
 theorem isIso_def (x y : RootedCountableGraph) :
     x.IsIso y = IsPointedIso x.graph x.root y.graph y.root := rfl
+
 @[simp, grind =] theorem isIso_iff {x y : RootedCountableGraph} :
     x.IsIso y ↔ IsPointedIso x.graph x.root y.graph y.root := Iff.rfl
+
 /-- Reflexivity of `RootedCountableGraph.IsIso`. -/
 @[refl] theorem IsIso.refl (x : RootedCountableGraph) : x.IsIso x :=
   IsPointedIso.refl x.graph x.root
+
 /-- Symmetry of `RootedCountableGraph.IsIso`. -/
 @[symm] theorem IsIso.symm {x y : RootedCountableGraph} (h : x.IsIso y) : y.IsIso x :=
   IsPointedIso.symm h
+
 /-- Transitivity of `RootedCountableGraph.IsIso`. -/
 @[trans] theorem IsIso.trans {x y z : RootedCountableGraph} (h₁ : x.IsIso y) (h₂ : y.IsIso z) :
     x.IsIso z := IsPointedIso.trans h₁ h₂
+
 /-- `RootedCountableGraph.IsIso` is an equivalence relation. -/
 theorem IsIso.equivalence : Equivalence IsIso :=
   ⟨IsIso.refl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+
 /-- Root-preserving isomorphisms preserve local finiteness. -/
 theorem IsIso.isLocallyFinite_iff {x y : RootedCountableGraph} (h : x.IsIso y) :
     x.IsLocallyFinite ↔ y.IsLocallyFinite := h.elim fun e ↦ e.toIso.isLocallyFinite_iff
+
 /-- Realize any rooted connected graph on a countable vertex type as a `RootedCountableGraph`. -/
 noncomputable def ofCountable {V : Type*} [Countable V] (G : SimpleGraph V) (hconn : G.Connected)
     (v : V) : RootedCountableGraph :=
   ⟨CountableGraph.ofCountable G hconn, CountableGraph.ofCountableIso G hconn v⟩
+
 /-- The canonical `PointedIso` from `(G, v)` to `RootedCountableGraph.ofCountable G hconn v`. -/
 noncomputable def ofCountablePointedIso {V : Type*} [Countable V] (G : SimpleGraph V)
     (hconn : G.Connected) (v : V) :
     PointedIso G v (ofCountable G hconn v).graph (ofCountable G hconn v).root :=
   ⟨CountableGraph.ofCountableIso G hconn, rfl⟩
+
 /-- The closed `r`-ball around `x.root` realized as a `RootedCountableGraph`. -/
 noncomputable def closedBall (x : RootedCountableGraph) (r : ℕ) : RootedCountableGraph :=
   ofCountable (x.ballGraph r) (x.graph.connected_closedBallGraph x.root r) (x.ballRoot r)
+
 /-- Canonical `PointedIso` identifying `x.closedBall r` with `(x.ballGraph r, x.ballRoot r)`. -/
 noncomputable def closedBallPointedIso (x : RootedCountableGraph) (r : ℕ) :
     PointedIso (x.closedBall r).graph (x.closedBall r).root (x.ballGraph r) (x.ballRoot r) :=
   (ofCountablePointedIso (x.ballGraph r)
     (x.graph.connected_closedBallGraph x.root r) (x.ballRoot r)).symm
+
 /-- Root-preserving isomorphisms induce isomorphisms of closed `r`-balls. -/
 theorem IsIso.closedBall {x y : RootedCountableGraph} (h : x.IsIso y) (r : ℕ) :
     (x.closedBall r).IsIso (y.closedBall r) :=
   h.elim fun e ↦
     ⟨(x.closedBallPointedIso r).trans
       ((e.restrictClosedBall r).trans (y.closedBallPointedIso r).symm)⟩
+
 /-- Setoid of `RootedCountableGraph` under root-preserving graph isomorphism. -/
 def isoSetoid : Setoid RootedCountableGraph := ⟨IsIso, IsIso.equivalence⟩
+
 theorem isoSetoid_def : isoSetoid = ⟨IsIso, IsIso.equivalence⟩ := rfl
+
 @[simp, grind =] theorem isoSetoid_r_iff {x y : RootedCountableGraph} :
     isoSetoid.r x y ↔ x.IsIso y := Iff.rfl
 end RootedCountableGraph
@@ -753,33 +848,44 @@ namespace RootedCountableClass
 /-- Quotient map sending a `RootedCountableGraph` to its rooted isomorphism class. -/
 def mk (x : RootedCountableGraph) : RootedCountableClass :=
   Quotient.mk RootedCountableGraph.isoSetoid x
+
 theorem mk_def (x : RootedCountableGraph) :
     mk x = Quotient.mk RootedCountableGraph.isoSetoid x := rfl
+
 theorem mk_eq_iff {x y : RootedCountableGraph} : mk x = mk y ↔ x.IsIso y :=
   Quotient.eq (r := RootedCountableGraph.isoSetoid)
+
 /-- Induction principle for `RootedCountableClass`. -/
 theorem ind {p : RootedCountableClass → Prop} (h : ∀ x : RootedCountableGraph, p (mk x))
     (c : RootedCountableClass) : p c := Quotient.ind h c
+
 /-- Lift a rooted-isomorphism-invariant function from `RootedCountableGraph` to
 `RootedCountableClass`. -/
 def lift {α : Sort*} (f : RootedCountableGraph → α)
     (hf : ∀ x y, x.IsIso y → f x = f y) : RootedCountableClass → α := Quotient.lift f hf
+
 @[simp, grind =] theorem lift_mk {α : Sort*} (f : RootedCountableGraph → α)
     (hf : ∀ x y, x.IsIso y → f x = f y) (x : RootedCountableGraph) :
     lift f hf (mk x) = f x := rfl
+
 /-- Every rooted countable isomorphism class has a representative. -/
 theorem exists_rep (c : RootedCountableClass) : ∃ x : RootedCountableGraph, mk x = c :=
   Quotient.exists_rep c
+
 /-- Local finiteness lifted to rooted countable isomorphism classes. -/
 def IsLocallyFinite : RootedCountableClass → Prop :=
   lift (fun x ↦ x.IsLocallyFinite) (fun _ _ h ↦ propext h.isLocallyFinite_iff)
+
 @[simp, grind =] theorem isLocallyFinite_mk (x : RootedCountableGraph) :
     (mk x).IsLocallyFinite ↔ x.IsLocallyFinite := Iff.rfl
+
 /-- The rooted isomorphism class of the closed `r`-ball around the root. -/
 noncomputable def ballClass (r : ℕ) : RootedCountableClass → RootedCountableClass :=
   lift (fun x ↦ mk (x.closedBall r)) (fun _ _ h ↦ mk_eq_iff.mpr (h.closedBall r))
+
 @[simp, grind =] theorem ballClass_mk (r : ℕ) (x : RootedCountableGraph) :
     ballClass r (mk x) = mk (x.closedBall r) := rfl
+
 /-- Taking the closed `k`-ball of a closed `r`-ball (`k ≤ r`) recovers the closed `k`-ball. -/
 theorem ballClass_ballClass (c : RootedCountableClass) {k r : ℕ} (hkr : k ≤ r) :
     ballClass k (ballClass r c) = ballClass k c := by

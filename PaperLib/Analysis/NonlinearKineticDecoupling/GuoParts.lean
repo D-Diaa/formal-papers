@@ -6,11 +6,21 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Phase-Space Integration by Parts and Sobolev Inner Products
+# Phase-Space Integration by Parts
 
 Integration by parts on $\mathbb{T}^d \times \mathbb{R}^d$ for `torusDeriv`, `velDeriv`,
-and `transportOp`, together with $L^2$ inner-product helpers for `phasePartialDeriv` and
-`phaseSobolevNorm`.
+and `transportOp`.
+
+## Main results
+
+* `MeasureTheory.integral_torusDeriv_eq_zero`: the phase-space integral of `torusDeriv i h`
+  vanishes for $C^1$ functions with integrable derivative.
+* `MeasureTheory.integral_velDeriv_eq_zero`: the phase-space integral of `velDeriv i h`
+  vanishes for integrable $C^1$ functions with integrable derivative.
+* `MeasureTheory.integral_torusDeriv_mul_eq_neg` and `MeasureTheory.integral_velDeriv_mul_eq_neg`:
+  integration-by-parts identities for `torusDeriv` and `velDeriv`.
+* `MeasureTheory.integral_transportOp_mul_self_eq_zero`: skew-symmetry identity
+  $\iint (v \cdot \nabla_x h) \, h = 0$ for `transportOp`.
 -/
 
 @[expose] public section

@@ -211,17 +211,23 @@ instance {S : Type*} [SMul S R] : SMul S (QUBO ι R) :=
   ⟨fun a Q ↦ ⟨a • Q.quad, a • Q.lin, a • Q.const⟩⟩
 
 @[simp] theorem zero_quad [Zero R] : (0 : QUBO ι R).quad = 0 := by rfl
+
 @[simp] theorem zero_lin [Zero R] : (0 : QUBO ι R).lin = 0 := by rfl
+
 @[simp] theorem zero_const [Zero R] : (0 : QUBO ι R).const = 0 := by rfl
 
 @[simp] theorem add_quad [Add R] (P Q : QUBO ι R) : (P + Q).quad = P.quad + Q.quad := by rfl
+
 @[simp] theorem add_lin [Add R] (P Q : QUBO ι R) : (P + Q).lin = P.lin + Q.lin := by rfl
+
 @[simp] theorem add_const [Add R] (P Q : QUBO ι R) : (P + Q).const = P.const + Q.const := by rfl
 
 @[simp] theorem smul_quad {S : Type*} [SMul S R] (a : S) (Q : QUBO ι R) :
     (a • Q).quad = a • Q.quad := by rfl
+
 @[simp] theorem smul_lin {S : Type*} [SMul S R] (a : S) (Q : QUBO ι R) :
     (a • Q).lin = a • Q.lin := by rfl
+
 @[simp] theorem smul_const {S : Type*} [SMul S R] (a : S) (Q : QUBO ι R) :
     (a • Q).const = a • Q.const := by rfl
 

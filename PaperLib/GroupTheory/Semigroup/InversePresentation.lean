@@ -43,16 +43,22 @@ variable {α : Type u}
 /-- Formal word involution on `FreeMonoid (α × Bool)`, reversing and flipping every polarity bit. -/
 def signedStar (w : FreeMonoid (α × Bool)) : FreeMonoid (α × Bool) :=
   ofList (FreeGroup.invRev w.toList)
+
 lemma signedStar_def (w : FreeMonoid (α × Bool)) :
     w.signedStar = ofList (FreeGroup.invRev w.toList) := rfl
+
 @[simp, grind =] lemma toList_signedStar (w : FreeMonoid (α × Bool)) :
     w.signedStar.toList = FreeGroup.invRev w.toList := rfl
+
 @[simp, grind =] lemma signedStar_one : signedStar (1 : FreeMonoid (α × Bool)) = 1 := rfl
+
 @[simp, grind =] lemma signedStar_of (p : α × Bool) :
     (of p).signedStar = of (p.1, !p.2) := by simp [signedStar_def, FreeGroup.invRev]
+
 @[simp, grind =] lemma signedStar_mul (u v : FreeMonoid (α × Bool)) :
     (u * v).signedStar = v.signedStar * u.signedStar := by
   simp only [signedStar_def, toList_mul, FreeGroup.invRev_append, ofList_append]
+
 @[simp, grind =] lemma signedStar_signedStar (w : FreeMonoid (α × Bool)) :
     w.signedStar.signedStar = w := by simp [signedStar_def, FreeGroup.invRev_invRev]
 
@@ -60,10 +66,13 @@ lemma signedStar_def (w : FreeMonoid (α × Bool)) :
 `(a, false) ↦ a⁻¹`. -/
 def signedToFreeGroup : FreeMonoid (α × Bool) →* FreeGroup α where
   toFun w := FreeGroup.mk w.toList; map_one' := rfl; map_mul' _ _ := rfl
+
 lemma signedToFreeGroup_def (w : FreeMonoid (α × Bool)) :
     w.signedToFreeGroup = FreeGroup.mk w.toList := rfl
+
 @[simp, grind =] lemma signedToFreeGroup_of (a : α) (b : Bool) :
     (of (a, b)).signedToFreeGroup = cond b (FreeGroup.of a) (FreeGroup.of a)⁻¹ := by cases b <;> rfl
+
 @[simp, grind =] lemma toFreeGroup_signedStar (w : FreeMonoid (α × Bool)) :
     w.signedStar.signedToFreeGroup = w.signedToFreeGroup⁻¹ := rfl
 
@@ -88,6 +97,7 @@ theorem wagnerRel_iff {α : Type u} {x y : FreeMonoid (α × Bool)} :
 
 /-- The Wagner congruence `conGen (wagnerRel α)` on `FreeMonoid (α × Bool)`. -/
 def wagnerCon (α : Type u) : Con (FreeMonoid (α × Bool)) := conGen (wagnerRel α)
+
 lemma wagnerCon_def (α : Type u) : wagnerCon α = conGen (wagnerRel α) := rfl
 
 /-- The Wagner congruence is invariant under `FreeMonoid.signedStar`. -/
@@ -116,6 +126,7 @@ namespace FreeInverseMonoid
 variable {α : Type u}
 
 lemma def_eq (α : Type u) : FreeInverseMonoid α = (wagnerCon α).Quotient := rfl
+
 /-- Auxiliary `Monoid` instance on `FreeInverseMonoid α`. -/
 @[instance_reducible] def instMonoidAux (α : Type u) : Monoid (FreeInverseMonoid α) :=
   inferInstanceAs (Monoid (wagnerCon α).Quotient)
@@ -123,17 +134,22 @@ attribute [local instance] instMonoidAux
 
 /-- The canonical quotient homomorphism `FreeMonoid (α × Bool) →* FreeInverseMonoid α`. -/
 def mk : FreeMonoid (α × Bool) →* FreeInverseMonoid α := (wagnerCon α).mk'
+
 lemma mk_def : (mk : FreeMonoid (α × Bool) →* FreeInverseMonoid α) = (wagnerCon α).mk' := rfl
+
 /-- Surjectivity of `FreeInverseMonoid.mk`. -/
 theorem surjective_mk : Function.Surjective (mk : FreeMonoid (α × Bool) → FreeInverseMonoid α) :=
   Quotient.mk_surjective
+
 /-- Induction principle for `FreeInverseMonoid α`. -/
 @[elab_as_elim, induction_eliminator]
 theorem inductionOn {motive : FreeInverseMonoid α → Prop} (x : FreeInverseMonoid α)
     (h : ∀ w : FreeMonoid (α × Bool), motive (mk w)) : motive x := by
   obtain ⟨w, rfl⟩ := surjective_mk x; exact h w
+
 @[simp, grind =] theorem mk_eq_mk_iff {u v : FreeMonoid (α × Bool)} :
     mk u = mk v ↔ wagnerCon α u v := (wagnerCon α).eq
+
 /-- Relation membership implies equality in `FreeInverseMonoid α`. -/
 theorem mk_eq_mk_of_rel {u v : FreeMonoid (α × Bool)} (h : wagnerRel α u v) : mk u = mk v :=
   mk_eq_mk_iff.mpr (ConGen.Rel.of u v h)
@@ -188,13 +204,18 @@ attribute [local instance] instStarMulAux
 /-- Canonical `InverseMonoid` structure on `FreeInverseMonoid α`. -/
 instance instInverseMonoid : InverseMonoid (FreeInverseMonoid α) :=
   { instMonoidAux α, instInverseSemigroupAux α with }
+
 instance instInhabited : Inhabited (FreeInverseMonoid α) := ⟨1⟩
 
 @[simp, grind =] lemma star_mk (w : FreeMonoid (α × Bool)) : star (mk w) = mk w.signedStar := rfl
+
 /-- The canonical injection `α → FreeInverseMonoid α` sending `a` to `(a, true)`. -/
 def of (a : α) : FreeInverseMonoid α := mk (FreeMonoid.of (a, true))
+
 lemma of_def (a : α) : of a = mk (FreeMonoid.of (a, true)) := rfl
+
 @[simp, grind =] lemma mk_of_true (a : α) : mk (FreeMonoid.of (a, true)) = of a := rfl
+
 @[simp, grind =] lemma mk_of_false (a : α) : mk (FreeMonoid.of (a, false)) = star (of a) := by
   rw [of_def, star_mk, FreeMonoid.signedStar_of]; rfl
 
@@ -224,22 +245,29 @@ variable {M : Type v}
 /-- Evaluation of a signed word `w : FreeMonoid (α × Bool)` under `f : α → M`. -/
 def evalSignedWord [Monoid M] [Star M] (f : α → M) (w : FreeMonoid (α × Bool)) : M :=
   FreeMonoid.lift (fun p : α × Bool ↦ cond p.2 (f p.1) (star (f p.1))) w
+
 lemma evalSignedWord_def [Monoid M] [Star M] (f : α → M) (w : FreeMonoid (α × Bool)) :
     evalSignedWord f w =
       FreeMonoid.lift (fun p : α × Bool ↦ cond p.2 (f p.1) (star (f p.1))) w := rfl
+
 /-- `evalSignedWord f` as a monoid homomorphism `FreeMonoid (α × Bool) →* M`. -/
 def evalSignedWordHom [Monoid M] [Star M] (f : α → M) : FreeMonoid (α × Bool) →* M :=
   FreeMonoid.lift (fun p : α × Bool ↦ cond p.2 (f p.1) (star (f p.1)))
+
 lemma evalSignedWordHom_def [Monoid M] [Star M] (f : α → M) : evalSignedWordHom f =
     FreeMonoid.lift (fun p : α × Bool ↦ cond p.2 (f p.1) (star (f p.1))) := rfl
+
 @[simp, grind =] lemma evalSignedWord_one [Monoid M] [Star M] (f : α → M) :
     evalSignedWord f 1 = 1 := (evalSignedWordHom f).map_one
+
 @[simp, grind =] lemma evalSignedWord_mul [Monoid M] [Star M] (f : α → M)
     (u v : FreeMonoid (α × Bool)) :
     evalSignedWord f (u * v) = evalSignedWord f u * evalSignedWord f v :=
   (evalSignedWordHom f).map_mul u v
+
 @[simp, grind =] lemma evalSignedWord_of_true [Monoid M] [Star M] (f : α → M) (a : α) :
     evalSignedWord f (FreeMonoid.of (a, true)) = f a := rfl
+
 @[simp, grind =] lemma evalSignedWord_of_false [Monoid M] [Star M] (f : α → M) (a : α) :
     evalSignedWord f (FreeMonoid.of (a, false)) = star (f a) := rfl
 
@@ -278,13 +306,18 @@ theorem evalSignedWord_wagnerCon (f : α → M) : wagnerCon α ≤ Con.ker (eval
 /-- Universal lift `(α → M) → (FreeInverseMonoid α →* M)` for any `[InverseMonoid M]`. -/
 def lift (f : α → M) : FreeInverseMonoid α →* M :=
   (wagnerCon α).lift (evalSignedWordHom f) (evalSignedWord_wagnerCon f)
+
 lemma lift_def (f : α → M) :
     lift f = (wagnerCon α).lift (evalSignedWordHom f) (evalSignedWord_wagnerCon f) := rfl
+
 @[simp, grind =] theorem lift_mk (f : α → M) (w : FreeMonoid (α × Bool)) :
     lift f (mk w) = evalSignedWord f w := rfl
+
 @[simp, grind =] theorem lift_of (f : α → M) (a : α) : lift f (of a) = f a := rfl
+
 @[simp, grind =] theorem lift_star (f : α → M) (x : FreeInverseMonoid α) :
     lift f (star x) = star (lift f x) := InverseSemigroup.map_star (lift f).toMulHom x
+
 /-- Uniqueness of `FreeInverseMonoid.lift`. -/
 theorem lift_unique (f : α → M) (φ : FreeInverseMonoid α →* M) (hφ : ∀ a : α, φ (of a) = f a) :
     φ = lift f := hom_ext fun a ↦ by rw [hφ, lift_of]
@@ -293,8 +326,10 @@ theorem lift_unique (f : α → M) (φ : FreeInverseMonoid α →* M) (hφ : ∀
 def liftEquiv : (FreeInverseMonoid α →* M) ≃ (α → M) where
   toFun φ a := φ (of a); invFun := lift
   left_inv φ := (lift_unique _ φ fun _ ↦ rfl).symm; right_inv _ := rfl
+
 @[simp, grind =] lemma liftEquiv_apply (φ : FreeInverseMonoid α →* M) (a : α) :
     liftEquiv φ a = φ (of a) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply (f : α → M) : liftEquiv.symm f = lift f := rfl
 
 end EvalLift
@@ -308,11 +343,15 @@ theorem toFreeGroup_wagnerCon : wagnerCon α ≤ Con.ker (FreeMonoid.signedToFre
 /-- The canonical projection `FreeInverseMonoid α →* FreeGroup α` onto the free group. -/
 def toFreeGroup : FreeInverseMonoid α →* FreeGroup α :=
   (wagnerCon α).lift FreeMonoid.signedToFreeGroup toFreeGroup_wagnerCon
+
 lemma toFreeGroup_def : (toFreeGroup : FreeInverseMonoid α →* FreeGroup α) =
     (wagnerCon α).lift FreeMonoid.signedToFreeGroup toFreeGroup_wagnerCon := rfl
+
 @[simp, grind =] lemma toFreeGroup_mk (w : FreeMonoid (α × Bool)) :
     toFreeGroup (mk w) = w.signedToFreeGroup := rfl
+
 @[simp, grind =] lemma toFreeGroup_of (a : α) : toFreeGroup (of a) = FreeGroup.of a := rfl
+
 @[simp, grind =] lemma toFreeGroup_star (x : FreeInverseMonoid α) :
     toFreeGroup (star x) = (toFreeGroup x)⁻¹ := by
   induction x with | h w => simp only [star_mk, toFreeGroup_mk, FreeMonoid.toFreeGroup_signedStar]
@@ -330,9 +369,11 @@ namespace PresentedInverseMonoid
 variable {α : Type u} (rels : FreeInverseMonoid α → FreeInverseMonoid α → Prop)
 
 lemma def_eq : PresentedInverseMonoid rels = (conGen rels).Quotient := rfl
+
 /-- Auxiliary `Monoid` instance on `PresentedInverseMonoid rels`. -/
 @[instance_reducible] def instMonoidAux : Monoid (PresentedInverseMonoid rels) :=
   inferInstanceAs (Monoid (conGen rels).Quotient)
+
 /-- Auxiliary `InverseSemigroup` instance on `PresentedInverseMonoid rels`. -/
 @[instance_reducible] def instInverseSemigroupAux :
     InverseSemigroup (PresentedInverseMonoid rels) := Con.instInverseSemigroupQuotient (conGen rels)
@@ -340,30 +381,39 @@ lemma def_eq : PresentedInverseMonoid rels = (conGen rels).Quotient := rfl
 /-- Canonical `InverseMonoid` structure on `PresentedInverseMonoid rels`. -/
 instance instInverseMonoid : InverseMonoid (PresentedInverseMonoid rels) :=
   { instMonoidAux rels, instInverseSemigroupAux rels with }
+
 instance instInhabited : Inhabited (PresentedInverseMonoid rels) := ⟨1⟩
 
 /-- The canonical quotient homomorphism `FreeInverseMonoid α →* PresentedInverseMonoid rels`. -/
 def mk : FreeInverseMonoid α →* PresentedInverseMonoid rels := (conGen rels).mk'
+
 lemma mk_def :
     (mk rels : FreeInverseMonoid α →* PresentedInverseMonoid rels) = (conGen rels).mk' := rfl
+
 /-- The canonical quotient homomorphism `FreeMonoid (α × Bool) →* PresentedInverseMonoid rels`. -/
 def mkWord : FreeMonoid (α × Bool) →* PresentedInverseMonoid rels :=
   (mk rels).comp FreeInverseMonoid.mk
+
 lemma mkWord_def : mkWord rels = (mk rels).comp FreeInverseMonoid.mk := rfl
+
 /-- The canonical generator map `α → PresentedInverseMonoid rels`. -/
 def of (a : α) : PresentedInverseMonoid rels := mk rels (FreeInverseMonoid.of a)
+
 lemma of_def (a : α) : of rels a = mk rels (FreeInverseMonoid.of a) := rfl
 
 /-- Surjectivity of `PresentedInverseMonoid.mk`. -/
 theorem surjective_mk : Function.Surjective (mk rels) := Quotient.mk_surjective
+
 /-- Surjectivity of `PresentedInverseMonoid.mkWord`. -/
 theorem surjective_mkWord : Function.Surjective (mkWord rels) :=
   (surjective_mk rels).comp FreeInverseMonoid.surjective_mk
+
 /-- Induction principle for `PresentedInverseMonoid rels`. -/
 @[elab_as_elim, induction_eliminator]
 theorem inductionOn {motive : PresentedInverseMonoid rels → Prop}
     (x : PresentedInverseMonoid rels) (h : ∀ u : FreeInverseMonoid α, motive (mk rels u)) :
     motive x := by obtain ⟨u, rfl⟩ := surjective_mk rels x; exact h u
+
 /-- Word induction principle for `PresentedInverseMonoid rels`. -/
 theorem inductionOnWord {motive : PresentedInverseMonoid rels → Prop}
     (x : PresentedInverseMonoid rels) (h : ∀ w : FreeMonoid (α × Bool), motive (mkWord rels w)) :
@@ -371,15 +421,21 @@ theorem inductionOnWord {motive : PresentedInverseMonoid rels → Prop}
 
 @[simp, grind =] lemma mk_star (u : FreeInverseMonoid α) :
     mk rels (star u) = star (mk rels u) := rfl
+
 @[simp, grind =] lemma mkWord_signedStar (w : FreeMonoid (α × Bool)) :
     mkWord rels w.signedStar = star (mkWord rels w) := rfl
+
 @[simp, grind =] lemma mk_of (a : α) : mk rels (FreeInverseMonoid.of a) = of rels a := rfl
+
 @[simp, grind =] lemma mkWord_of_true (a : α) :
     mkWord rels (FreeMonoid.of (a, true)) = of rels a := rfl
+
 @[simp, grind =] lemma mkWord_of_false (a : α) :
     mkWord rels (FreeMonoid.of (a, false)) = star (of rels a) := rfl
+
 @[simp, grind =] theorem mk_eq_mk_iff {u v : FreeInverseMonoid α} :
     mk rels u = mk rels v ↔ conGen rels u v := (conGen rels).eq
+
 /-- Defining relations hold in `PresentedInverseMonoid rels`. -/
 theorem mk_eq_mk_of_rel {u v : FreeInverseMonoid α} (h : rels u v) : mk rels u = mk rels v :=
   (mk_eq_mk_iff rels).mpr (ConGen.Rel.of u v h)
@@ -397,27 +453,33 @@ def lift {M : Type v} [InverseMonoid M] {f : α → M}
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v) :
     PresentedInverseMonoid rels →* M :=
   (conGen rels).lift (FreeInverseMonoid.lift f) (Con.conGen_le.mpr hf)
+
 lemma lift_def {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v) :
     lift rels hf = (conGen rels).lift (FreeInverseMonoid.lift f) (Con.conGen_le.mpr hf) := rfl
+
 @[simp, grind =] theorem lift_mk {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v) (u : FreeInverseMonoid α) :
     lift rels hf (mk rels u) = FreeInverseMonoid.lift f u := rfl
+
 @[simp, grind =] theorem lift_mkWord {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v) (w : FreeMonoid (α × Bool)) :
     lift rels hf (mkWord rels w) = FreeInverseMonoid.evalSignedWord f w := rfl
+
 @[simp, grind =] theorem lift_of {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v) (a : α) :
     lift rels hf (of rels a) = f a := rfl
+
 @[simp, grind =] theorem lift_star {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v)
     (x : PresentedInverseMonoid rels) : lift rels hf (star x) = star (lift rels hf x) :=
   InverseSemigroup.map_star (lift rels hf).toMulHom x
+
 /-- Uniqueness of `PresentedInverseMonoid.lift`. -/
 theorem lift_unique {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
@@ -437,9 +499,11 @@ def liftEquiv {M : Type v} [InverseMonoid M] : (PresentedInverseMonoid rels →*
   invFun f := lift rels f.2
   left_inv φ := (lift_unique rels _ φ fun _ ↦ rfl).symm
   right_inv _ := rfl
+
 @[simp, grind =] lemma liftEquiv_apply {M : Type v} [InverseMonoid M]
     (φ : PresentedInverseMonoid rels →* M) (a : α) :
     (liftEquiv rels φ : α → M) a = φ (of rels a) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply {M : Type v} [InverseMonoid M]
     (f : {f : α → M // ∀ ⦃u v : FreeInverseMonoid α⦄, rels u v →
       FreeInverseMonoid.lift f u = FreeInverseMonoid.lift f v}) :
@@ -451,6 +515,7 @@ end PresentedInverseMonoid
 def specialInverseRel {α : Type u} (W : Set (FreeMonoid (α × Bool))) :
     FreeInverseMonoid α → FreeInverseMonoid α → Prop :=
   fun u v ↦ ∃ w ∈ W, u = FreeInverseMonoid.mk w ∧ v = 1
+
 lemma specialInverseRel_def {α : Type u} (W : Set (FreeMonoid (α × Bool)))
     (u v : FreeInverseMonoid α) :
     specialInverseRel W u v ↔ ∃ w ∈ W, u = FreeInverseMonoid.mk w ∧ v = 1 := Iff.rfl
@@ -463,52 +528,68 @@ namespace SpecialInverseMonoid
 variable {α : Type u} (W : Set (FreeMonoid (α × Bool)))
 
 lemma def_eq : SpecialInverseMonoid W = PresentedInverseMonoid (specialInverseRel W) := rfl
+
 /-- Canonical `InverseMonoid` structure on `SpecialInverseMonoid W`. -/
 instance instInverseMonoid : InverseMonoid (SpecialInverseMonoid W) :=
   PresentedInverseMonoid.instInverseMonoid (specialInverseRel W)
+
 instance instInhabited : Inhabited (SpecialInverseMonoid W) := ⟨1⟩
 
 /-- The canonical quotient homomorphism `FreeInverseMonoid α →* SpecialInverseMonoid W`. -/
 def mk : FreeInverseMonoid α →* SpecialInverseMonoid W :=
   PresentedInverseMonoid.mk (specialInverseRel W)
+
 lemma mk_def : (mk W : FreeInverseMonoid α →* SpecialInverseMonoid W) =
     PresentedInverseMonoid.mk (specialInverseRel W) := rfl
+
 /-- The canonical quotient homomorphism `FreeMonoid (α × Bool) →* SpecialInverseMonoid W`. -/
 def mkWord : FreeMonoid (α × Bool) →* SpecialInverseMonoid W :=
   PresentedInverseMonoid.mkWord (specialInverseRel W)
+
 lemma mkWord_def : (mkWord W : FreeMonoid (α × Bool) →* SpecialInverseMonoid W) =
     PresentedInverseMonoid.mkWord (specialInverseRel W) := rfl
+
 /-- The canonical generator map `α → SpecialInverseMonoid W`. -/
 def of (a : α) : SpecialInverseMonoid W := PresentedInverseMonoid.of (specialInverseRel W) a
+
 lemma of_def (a : α) : of W a = PresentedInverseMonoid.of (specialInverseRel W) a := rfl
 
 /-- Surjectivity of `SpecialInverseMonoid.mk`. -/
 theorem surjective_mk : Function.Surjective (mk W) :=
   PresentedInverseMonoid.surjective_mk (specialInverseRel W)
+
 /-- Surjectivity of `SpecialInverseMonoid.mkWord`. -/
 theorem surjective_mkWord : Function.Surjective (mkWord W) :=
   PresentedInverseMonoid.surjective_mkWord (specialInverseRel W)
+
 /-- Induction principle for `SpecialInverseMonoid W`. -/
 @[elab_as_elim, induction_eliminator]
 theorem inductionOn {motive : SpecialInverseMonoid W → Prop} (x : SpecialInverseMonoid W)
     (h : ∀ u : FreeInverseMonoid α, motive (mk W u)) : motive x :=
   PresentedInverseMonoid.inductionOn (specialInverseRel W) x h
+
 /-- Word induction principle for `SpecialInverseMonoid W`. -/
 theorem inductionOnWord {motive : SpecialInverseMonoid W → Prop} (x : SpecialInverseMonoid W)
     (h : ∀ w : FreeMonoid (α × Bool), motive (mkWord W w)) : motive x :=
   PresentedInverseMonoid.inductionOnWord (specialInverseRel W) x h
 
 @[simp, grind =] lemma mk_star (u : FreeInverseMonoid α) : mk W (star u) = star (mk W u) := rfl
+
 @[simp, grind =] lemma mkWord_signedStar (w : FreeMonoid (α × Bool)) :
     mkWord W w.signedStar = star (mkWord W w) := rfl
+
 @[simp, grind =] lemma mk_of (a : α) : mk W (FreeInverseMonoid.of a) = of W a := rfl
+
 @[simp, grind =] lemma mkWord_of_true (a : α) : mkWord W (FreeMonoid.of (a, true)) = of W a := rfl
+
 @[simp, grind =] lemma mkWord_of_false (a : α) :
     mkWord W (FreeMonoid.of (a, false)) = star (of W a) := rfl
+
 /-- Every defining relator `w ∈ W` equals `1` in `SpecialInverseMonoid W`. -/
 @[simp, grind =] theorem mkWord_eq_one_of_mem {w : FreeMonoid (α × Bool)} (hw : w ∈ W) :
     mkWord W w = 1 :=
   PresentedInverseMonoid.mk_eq_mk_of_rel (specialInverseRel W) ⟨w, hw, rfl, rfl⟩
+
 /-- Two monoid homomorphisms out of `SpecialInverseMonoid W` agree iff they agree on `of W`. -/
 @[ext] theorem hom_ext {M : Type v} [InverseMonoid M] {f g : SpecialInverseMonoid W →* M}
     (h : ∀ a : α, f (of W a) = g (of W a)) : f = g :=
@@ -526,21 +607,27 @@ theorem lift_con {M : Type v} [InverseMonoid M] {f : α → M}
 def lift {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) : SpecialInverseMonoid W →* M :=
   (conGen (specialInverseRel W)).lift (FreeInverseMonoid.lift f) (lift_con W hf)
+
 lemma lift_def {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) : lift W hf =
     (conGen (specialInverseRel W)).lift (FreeInverseMonoid.lift f) (lift_con W hf) := rfl
+
 @[simp, grind =] theorem lift_mk {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) (u : FreeInverseMonoid α) :
     lift W hf (mk W u) = FreeInverseMonoid.lift f u := rfl
+
 @[simp, grind =] theorem lift_mkWord {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) (w : FreeMonoid (α × Bool)) :
     lift W hf (mkWord W w) = FreeInverseMonoid.evalSignedWord f w := rfl
+
 @[simp, grind =] theorem lift_of {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) (a : α) :
     lift W hf (of W a) = f a := rfl
+
 @[simp, grind =] theorem lift_star {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1) (x : SpecialInverseMonoid W) :
     lift W hf (star x) = star (lift W hf x) := InverseSemigroup.map_star (lift W hf).toMulHom x
+
 /-- Uniqueness of `SpecialInverseMonoid.lift`. -/
 theorem lift_unique {M : Type v} [InverseMonoid M] {f : α → M}
     (hf : ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1)
@@ -564,8 +651,10 @@ def liftEquiv {M : Type v} [InverseMonoid M] : (SpecialInverseMonoid W →* M) �
   invFun f := lift W f.2
   left_inv φ := (lift_unique W _ φ fun _ ↦ rfl).symm
   right_inv _ := rfl
+
 @[simp, grind =] lemma liftEquiv_apply {M : Type v} [InverseMonoid M]
     (φ : SpecialInverseMonoid W →* M) (a : α) : (liftEquiv W φ : α → M) a = φ (of W a) := rfl
+
 @[simp, grind =] lemma liftEquiv_symm_apply {M : Type v} [InverseMonoid M]
     (f : {f : α → M // ∀ w ∈ W, FreeInverseMonoid.evalSignedWord f w = 1}) :
     (liftEquiv W).symm f = lift W f.2 := rfl
@@ -586,16 +675,20 @@ def toGroup {G : Type v} [Group G] {f : α → G}
     (hf : ∀ w ∈ W, FreeGroup.lift f w.signedToFreeGroup = 1) : SpecialInverseMonoid W →* G :=
   (conGen (specialInverseRel W)).lift
     ((FreeGroup.lift f).comp FreeInverseMonoid.toFreeGroup) (toGroup_con W hf)
+
 lemma toGroup_def {G : Type v} [Group G] {f : α → G}
     (hf : ∀ w ∈ W, FreeGroup.lift f w.signedToFreeGroup = 1) :
     toGroup W hf = (conGen (specialInverseRel W)).lift
       ((FreeGroup.lift f).comp FreeInverseMonoid.toFreeGroup) (toGroup_con W hf) := rfl
+
 @[simp, grind =] theorem toGroup_mkWord {G : Type v} [Group G] {f : α → G}
     (hf : ∀ w ∈ W, FreeGroup.lift f w.signedToFreeGroup = 1) (w : FreeMonoid (α × Bool)) :
     toGroup W hf (mkWord W w) = FreeGroup.lift f w.signedToFreeGroup := rfl
+
 @[simp, grind =] theorem toGroup_of {G : Type v} [Group G] {f : α → G}
     (hf : ∀ w ∈ W, FreeGroup.lift f w.signedToFreeGroup = 1) (a : α) :
     toGroup W hf (of W a) = f a := FreeGroup.lift_apply_of
+
 @[simp, grind =] theorem toGroup_star {G : Type v} [Group G] {f : α → G}
     (hf : ∀ w ∈ W, FreeGroup.lift f w.signedToFreeGroup = 1) (x : SpecialInverseMonoid W) :
     toGroup W hf (star x) = (toGroup W hf x)⁻¹ := by
@@ -621,15 +714,19 @@ theorem toPresentedGroup_rel :
 def toPresentedGroup :
     SpecialInverseMonoid W →* PresentedGroup (FreeMonoid.signedToFreeGroup '' W) :=
   toGroup W (toPresentedGroup_rel W)
+
 lemma toPresentedGroup_def : toPresentedGroup W = toGroup W (toPresentedGroup_rel W) := rfl
+
 @[simp, grind =] theorem toPresentedGroup_of (a : α) :
     toPresentedGroup W (of W a) = PresentedGroup.of a := by
   rw [toPresentedGroup_def]; exact toGroup_of W (toPresentedGroup_rel W) a
+
 @[simp, grind =] theorem toPresentedGroup_mkWord (w : FreeMonoid (α × Bool)) :
     toPresentedGroup W (mkWord W w) =
       FreeGroup.lift (PresentedGroup.of (rels := FreeMonoid.signedToFreeGroup '' W))
         w.signedToFreeGroup := by
   rw [toPresentedGroup_def]; exact toGroup_mkWord W (toPresentedGroup_rel W) w
+
 @[simp, grind =] theorem toPresentedGroup_star (x : SpecialInverseMonoid W) :
     toPresentedGroup W (star x) = (toPresentedGroup W x)⁻¹ := by
   rw [toPresentedGroup_def]; exact toGroup_star W (toPresentedGroup_rel W) x
@@ -922,6 +1019,7 @@ section BicyclicWitnesses
 /-- The defining one-relator special inverse relation `p * star p = 1` for the bicyclic monoid. -/
 def bicyclicSpecialRel : Set (FreeMonoid (Unit × Bool)) :=
   {FreeMonoid.of ((), true) * FreeMonoid.of ((), false)}
+
 lemma bicyclicSpecialRel_def :
     bicyclicSpecialRel = {FreeMonoid.of ((), true) * FreeMonoid.of ((), false)} := rfl
 

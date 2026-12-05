@@ -55,16 +55,21 @@ lemma isQuadNonresidue_iff {m : ℕ} {x : ZMod m} :
 
 /-- Every unit quadratic residue in $\mathbb{Z}/m\mathbb{Z}$ is a unit. -/
 lemma IsQuadResidue.isUnit {m : ℕ} {x : ZMod m} (hx : x.IsQuadResidue) : IsUnit x := hx.1
+
 /-- Every unit quadratic residue in $\mathbb{Z}/m\mathbb{Z}$ is a square. -/
 lemma IsQuadResidue.isSquare {m : ℕ} {x : ZMod m} (hx : x.IsQuadResidue) : IsSquare x := hx.2
+
 /-- Every unit quadratic nonresidue in $\mathbb{Z}/m\mathbb{Z}$ is a unit. -/
 lemma IsQuadNonresidue.isUnit {m : ℕ} {x : ZMod m} (hx : x.IsQuadNonresidue) : IsUnit x := hx.1
+
 /-- No unit quadratic nonresidue in $\mathbb{Z}/m\mathbb{Z}$ is a square. -/
 lemma IsQuadNonresidue.not_isSquare {m : ℕ} {x : ZMod m} (hx : x.IsQuadNonresidue) :
     ¬ IsSquare x := hx.2
+
 /-- A unit quadratic residue in $\mathbb{Z}/m\mathbb{Z}$ is not a unit quadratic nonresidue. -/
 lemma IsQuadResidue.not_isQuadNonresidue {m : ℕ} {x : ZMod m} (hx : x.IsQuadResidue) :
     ¬ x.IsQuadNonresidue := fun h ↦ h.2 hx.2
+
 /-- A unit quadratic nonresidue in $\mathbb{Z}/m\mathbb{Z}$ is not a unit quadratic residue. -/
 lemma IsQuadNonresidue.not_isQuadResidue {m : ℕ} {x : ZMod m} (hx : x.IsQuadNonresidue) :
     ¬ x.IsQuadResidue := fun h ↦ hx.2 h.2
@@ -78,9 +83,11 @@ theorem isUnit_iff_isQuadResidue_or_isQuadNonresidue {m : ℕ} {x : ZMod m} :
 /-- In $\mathbb{Z}/m\mathbb{Z}$, $1$ is a unit quadratic residue. -/
 @[grind .]
 theorem isQuadResidue_one (m : ℕ) : (1 : ZMod m).IsQuadResidue := ⟨isUnit_one, IsSquare.one⟩
+
 /-- In a nontrivial $\mathbb{Z}/m\mathbb{Z}$, $0$ is not a unit quadratic residue. -/
 theorem not_isQuadResidue_zero {m : ℕ} [Nontrivial (ZMod m)] : ¬ (0 : ZMod m).IsQuadResidue :=
   fun h ↦ not_isUnit_zero h.1
+
 /-- In a nontrivial $\mathbb{Z}/m\mathbb{Z}$, $0$ is not a unit quadratic nonresidue. -/
 theorem not_isQuadNonresidue_zero {m : ℕ} [Nontrivial (ZMod m)] : ¬ (0 : ZMod m).IsQuadNonresidue :=
   fun h ↦ not_isUnit_zero h.1
@@ -123,6 +130,7 @@ private lemma isUnit_iff_val_coprime {m : ℕ} [NeZero m] (x : ZMod m) :
 instance instDecidableIsQuadResidue {m : ℕ} [NeZero m] (x : ZMod m) : Decidable x.IsQuadResidue :=
   decidable_of_iff (x.val.Coprime m ∧ ∃ y : ZMod m, x = y * y)
     (by rw [isQuadResidue_iff, isUnit_iff_val_coprime, IsSquare])
+
 /-- Decidability of `ZMod.IsQuadNonresidue` for nonzero moduli. -/
 instance instDecidableIsQuadNonresidue {m : ℕ} [NeZero m] (x : ZMod m) :
     Decidable x.IsQuadNonresidue :=
@@ -131,10 +139,13 @@ instance instDecidableIsQuadNonresidue {m : ℕ} [NeZero m] (x : ZMod m) :
 
 /-- In $\mathbb{Z}/3\mathbb{Z}$, $1$ is a unit quadratic residue. -/
 theorem isQuadResidue_one_zmod_three : (1 : ZMod 3).IsQuadResidue := isQuadResidue_one 3
+
 /-- In $\mathbb{Z}/3\mathbb{Z}$, $2$ is not a unit quadratic residue. -/
 theorem not_isQuadResidue_two_zmod_three : ¬ (2 : ZMod 3).IsQuadResidue := by decide
+
 /-- In $\mathbb{Z}/3\mathbb{Z}$, $2$ is a unit quadratic nonresidue. -/
 theorem isQuadNonresidue_two_zmod_three : (2 : ZMod 3).IsQuadNonresidue := by decide
+
 /-- In $\mathbb{Z}/3\mathbb{Z}$, $1$ is not a unit quadratic nonresidue. -/
 theorem not_isQuadNonresidue_one_zmod_three : ¬ (1 : ZMod 3).IsQuadNonresidue :=
   (isQuadResidue_one 3).not_isQuadNonresidue
@@ -143,14 +154,17 @@ theorem not_isQuadNonresidue_one_zmod_three : ¬ (1 : ZMod 3).IsQuadNonresidue :
 theorem exists_isQuadResidue_nontrivial :
     ∃ (m : ℕ) (_ : Nontrivial (ZMod m)) (x : ZMod m), x.IsQuadResidue :=
   ⟨3, inferInstance, 1, isQuadResidue_one_zmod_three⟩
+
 /-- Negative non-tautology witness for `ZMod.IsQuadResidue` on a nontrivial carrier. -/
 theorem exists_not_isQuadResidue_nontrivial :
     ∃ (m : ℕ) (_ : Nontrivial (ZMod m)) (x : ZMod m), ¬ x.IsQuadResidue :=
   ⟨3, inferInstance, 2, not_isQuadResidue_two_zmod_three⟩
+
 /-- Positive non-vacuity witness for `ZMod.IsQuadNonresidue` on a nontrivial carrier. -/
 theorem exists_isQuadNonresidue_nontrivial :
     ∃ (m : ℕ) (_ : Nontrivial (ZMod m)) (x : ZMod m), x.IsQuadNonresidue :=
   ⟨3, inferInstance, 2, isQuadNonresidue_two_zmod_three⟩
+
 /-- Negative non-tautology witness for `ZMod.IsQuadNonresidue` on a nontrivial carrier. -/
 theorem exists_not_isQuadNonresidue_nontrivial :
     ∃ (m : ℕ) (_ : Nontrivial (ZMod m)) (x : ZMod m), ¬ x.IsQuadNonresidue :=
@@ -195,13 +209,16 @@ def quadNonresidues (m : ℕ) [NeZero m] : Finset (ZMod m) := Finset.univ.filter
 /-- Definitional unfolding of `ZMod.quadResidues`. -/
 lemma quadResidues_def (m : ℕ) [NeZero m] :
     quadResidues m = Finset.univ.filter IsQuadResidue := by rfl
+
 /-- Definitional unfolding of `ZMod.quadNonresidues`. -/
 lemma quadNonresidues_def (m : ℕ) [NeZero m] :
     quadNonresidues m = Finset.univ.filter IsQuadNonresidue := by rfl
+
 /-- Membership in `ZMod.quadResidues m` ($m \ne 0$) is equivalent to `ZMod.IsQuadResidue`. -/
 @[simp, grind =]
 lemma mem_quadResidues {m : ℕ} [NeZero m] {x : ZMod m} :
     x ∈ quadResidues m ↔ x.IsQuadResidue := by simp [quadResidues]
+
 /-- Membership in `ZMod.quadNonresidues m` ($m \ne 0$) is equivalent to
 `ZMod.IsQuadNonresidue`. -/
 @[simp, grind =]
@@ -211,6 +228,7 @@ lemma mem_quadNonresidues {m : ℕ} [NeZero m] {x : ZMod m} :
 /-- Every unit quadratic residue modulo $m$ ($m \ne 0$) belongs to `ZMod.unitFinset m`. -/
 lemma quadResidues_subset_unitFinset (m : ℕ) [NeZero m] :
     quadResidues m ⊆ unitFinset m := fun _ hx ↦ mem_unitFinset.mpr (mem_quadResidues.mp hx).isUnit
+
 /-- Every unit quadratic nonresidue modulo $m$ ($m \ne 0$) belongs to `ZMod.unitFinset m`. -/
 lemma quadNonresidues_subset_unitFinset (m : ℕ) [NeZero m] :
     quadNonresidues m ⊆ unitFinset m :=
@@ -325,16 +343,19 @@ theorem IsQuadResidue.mul_isQuadNonresidue {p : ℕ} [Fact p.Prime] {x y : ZMod 
   rw [isQuadResidue_iff_pow_totient_div_two_eq_one hp2] at hx
   rw [isQuadNonresidue_iff_pow_totient_div_two_eq_neg_one hp2] at hy ⊢
   rw [mul_pow, hx, hy, one_mul]
+
 /-- At any prime $p$, $x \in N_p$ and $y \in R_p$ imply $x y \in N_p$. -/
 theorem IsQuadNonresidue.mul_isQuadResidue {p : ℕ} [Fact p.Prime] {x y : ZMod p}
     (hx : x.IsQuadNonresidue) (hy : y.IsQuadResidue) : (x * y).IsQuadNonresidue :=
   mul_comm x y ▸ hy.mul_isQuadNonresidue hx
+
 /-- At any prime $p$, $x, y \in N_p$ imply $x y \in R_p$. -/
 theorem IsQuadNonresidue.mul_isQuadNonresidue {p : ℕ} [Fact p.Prime] {x y : ZMod p}
     (hx : x.IsQuadNonresidue) (hy : y.IsQuadNonresidue) : (x * y).IsQuadResidue := by
   have hp2 : p ≠ 2 := by rintro rfl; revert x hx; decide
   rw [isQuadNonresidue_iff_pow_totient_div_two_eq_neg_one hp2] at hx hy
   rw [isQuadResidue_iff_pow_totient_div_two_eq_one hp2, mul_pow, hx, hy, neg_mul_neg, one_mul]
+
 /-- At any prime $p$, $x \in N_p$ implies $x^{-1} \in N_p$. -/
 theorem IsQuadNonresidue.inv {p : ℕ} [Fact p.Prime] {x : ZMod p} (hx : x.IsQuadNonresidue) :
     (x⁻¹).IsQuadNonresidue := by
@@ -349,6 +370,7 @@ theorem IsQuadNonresidue.inv {p : ℕ} [Fact p.Prime] {x : ZMod p} (hx : x.IsQua
 theorem isQuadNonresidue_neg_one_of_mod_four_eq_three {p : ℕ} [Fact p.Prime] (hp4 : p % 4 = 3) :
     (-1 : ZMod p).IsQuadNonresidue :=
   ⟨isUnit_one.neg, by rw [exists_sq_eq_neg_one_iff]; exact not_not.mpr hp4⟩
+
 /-- When $p \equiv 3 \pmod 4$, $-x \in R_p \iff x \in N_p$ for $x \in \mathbb{Z}/p\mathbb{Z}$. -/
 theorem isQuadResidue_neg_iff_isQuadNonresidue {p : ℕ} [Fact p.Prime] (hp4 : p % 4 = 3)
     (x : ZMod p) : (-x).IsQuadResidue ↔ x.IsQuadNonresidue := by
@@ -356,6 +378,7 @@ theorem isQuadResidue_neg_iff_isQuadNonresidue {p : ℕ} [Fact p.Prime] (hp4 : p
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have h' := hm1.mul_isQuadResidue h; rwa [neg_one_mul, neg_neg] at h'
   · have h' := hm1.mul_isQuadNonresidue h; rwa [neg_one_mul] at h'
+
 /-- When $p \equiv 3 \pmod 4$, $-x \in N_p \iff x \in R_p$ for $x \in \mathbb{Z}/p\mathbb{Z}$. -/
 theorem isQuadNonresidue_neg_iff_isQuadResidue {p : ℕ} [Fact p.Prime] (hp4 : p % 4 = 3)
     (x : ZMod p) : (-x).IsQuadNonresidue ↔ x.IsQuadResidue := by
@@ -465,16 +488,19 @@ $a \bmod p^s \in R_{p^s} \iff a \bmod p \in R_p$. -/
 theorem isQuadResidue_intCast_prime_pow_iff {p s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s)
     (a : ℤ) : (a : ZMod (p ^ s)).IsQuadResidue ↔ (a : ZMod p).IsQuadResidue := by
   rw [isQuadResidue_iff_castHom_prime_pow hp hp2 hs, map_intCast]
+
 /-- For an odd prime $p$, $s \ge 1$, and $a \in \mathbb{Z}$,
 $a \bmod p^s \in N_{p^s} \iff a \bmod p \in N_p$. -/
 theorem isQuadNonresidue_intCast_prime_pow_iff {p s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s)
     (a : ℤ) : (a : ZMod (p ^ s)).IsQuadNonresidue ↔ (a : ZMod p).IsQuadNonresidue := by
   rw [isQuadNonresidue_iff_castHom_prime_pow hp hp2 hs, map_intCast]
+
 /-- For an odd prime $p$, $s \ge 1$, and $n \in \mathbb{N}$,
 $n \bmod p^s \in R_{p^s} \iff n \bmod p \in R_p$. -/
 theorem isQuadResidue_natCast_prime_pow_iff {p s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s)
     (n : ℕ) : (n : ZMod (p ^ s)).IsQuadResidue ↔ (n : ZMod p).IsQuadResidue := by
   simpa using isQuadResidue_intCast_prime_pow_iff hp hp2 hs (n : ℤ)
+
 /-- For an odd prime $p$, $s \ge 1$, and $n \in \mathbb{N}$,
 $n \bmod p^s \in N_{p^s} \iff n \bmod p \in N_p$. -/
 theorem isQuadNonresidue_natCast_prime_pow_iff {p s : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hs : 1 ≤ s)
@@ -532,6 +558,7 @@ theorem injOn_quadResidues_prime_pow_lift {p k : ℕ} [NeZero p] (hk : 1 ≤ k) 
       ((quadResidues p ×ˢ Finset.range (p ^ (k - 1)) : Finset (ZMod p × ℕ)) : Set (ZMod p × ℕ)) :=
   (injOn_prime_pow_add_lift hk).mono fun _ hz ↦ by
     simp only [Finset.mem_coe, Finset.mem_product] at hz ⊢; exact ⟨Finset.mem_univ _, hz.2⟩
+
 /-- Injectivity of $(x, \lambda) \mapsto \widetilde{x} + p\lambda \bmod p^k$ on
 $N_p \times \{0, \dots, p^{k - 1} - 1\}$ ($p \ne 0$, $k \ge 1$). -/
 theorem injOn_quadNonresidues_prime_pow_lift {p k : ℕ} [NeZero p] (hk : 1 ≤ k) :
@@ -611,16 +638,19 @@ theorem card_quadResidues_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
   have hsum := card_quadResidues_add_card_quadNonresidues p
   rw [← card_quadResidues_eq_card_quadNonresidues_prime hp2, Nat.totient_prime Fact.out] at hsum
   omega
+
 /-- For an odd prime $p$, $|N_p| = (p - 1)/2$. -/
 theorem card_quadNonresidues_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     #(quadNonresidues p) = (p - 1) / 2 := by
   rw [← card_quadResidues_eq_card_quadNonresidues_prime hp2, card_quadResidues_prime hp2]
+
 /-- For an odd prime $p$ and $k \ge 1$, $|R_{p^k}| = \frac{p - 1}{2} p^{k - 1}$. -/
 theorem card_quadResidues_prime_pow_eq_mul {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k) :
     #(quadResidues (p ^ k)) = (p - 1) / 2 * p ^ (k - 1) := by
   rw [quadResidues_prime_pow_eq_image hp2 hk,
     Finset.card_image_of_injOn (injOn_quadResidues_prime_pow_lift hk),
     Finset.card_product, Finset.card_range, card_quadResidues_prime hp2]
+
 /-- For an odd prime $p$ and $k \ge 1$, $|R_{p^k}| = \varphi(p^k)/2$. -/
 theorem card_quadResidues_prime_pow {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k) :
     #(quadResidues (p ^ k)) = (p ^ k).totient / 2 := by
@@ -630,12 +660,14 @@ theorem card_quadResidues_prime_pow {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (
   have hsub : 2 * m + 1 - 1 = 2 * m := by omega
   rw [hsub, Nat.mul_div_cancel_left _ zero_lt_two, mul_comm ((2 * m + 1) ^ (k - 1)),
     mul_assoc, Nat.mul_div_cancel_left _ zero_lt_two]
+
 /-- For an odd prime $p$ and $k \ge 1$, $|N_{p^k}| = \frac{p - 1}{2} p^{k - 1}$. -/
 theorem card_quadNonresidues_prime_pow_eq_mul {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k) :
     #(quadNonresidues (p ^ k)) = (p - 1) / 2 * p ^ (k - 1) := by
   rw [quadNonresidues_prime_pow_eq_image hp2 hk,
     Finset.card_image_of_injOn (injOn_quadNonresidues_prime_pow_lift hk),
     Finset.card_product, Finset.card_range, card_quadNonresidues_prime hp2]
+
 /-- For an odd prime $p$ and $k \ge 1$, $|N_{p^k}| = \varphi(p^k)/2$. -/
 theorem card_quadNonresidues_prime_pow {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k) :
     #(quadNonresidues (p ^ k)) = (p ^ k).totient / 2 := by
@@ -717,6 +749,7 @@ section GaussianQuadraticPeriods
 nonzero modulus $p$. -/
 def quadPeriodRes {K : Type*} [CommRing K] (p : ℕ) [NeZero p] (β : K) : K :=
   ∑ r ∈ quadResidues p, β ^ r.val
+
 /-- The **Gaussian quadratic nonresidue period** $\mathscr{N}(\beta) = \sum_{n \in N_p}
 \beta^{\widetilde{n}}$ associated with $\beta \in K$ and a nonzero modulus $p$. -/
 def quadPeriodNonres {K : Type*} [CommRing K] (p : ℕ) [NeZero p] (β : K) : K :=
@@ -725,6 +758,7 @@ def quadPeriodNonres {K : Type*} [CommRing K] (p : ℕ) [NeZero p] (β : K) : K 
 /-- Definitional unfolding of `ZMod.quadPeriodRes`. -/
 lemma quadPeriodRes_def {K : Type*} [CommRing K] (p : ℕ) [NeZero p] (β : K) :
     quadPeriodRes p β = ∑ r ∈ quadResidues p, β ^ r.val := by rfl
+
 /-- Definitional unfolding of `ZMod.quadPeriodNonres`. -/
 lemma quadPeriodNonres_def {K : Type*} [CommRing K] (p : ℕ) [NeZero p] (β : K) :
     quadPeriodNonres p β = ∑ n ∈ quadNonresidues p, β ^ n.val := by rfl
@@ -737,6 +771,7 @@ theorem quadPeriodRes_zero {K : Type*} [CommRing K] (p : ℕ) [NeZero p] [Nontri
   refine Finset.sum_eq_zero fun x hx ↦ zero_pow fun hval ↦ ?_
   exact not_isQuadResidue_zero
     ((by rw [← x.natCast_zmod_val, hval, Nat.cast_zero] : x = 0) ▸ mem_quadResidues.mp hx)
+
 /-- At $\beta = 0$, `ZMod.quadPeriodNonres p 0 = 0` for any nonzero modulus $p$. -/
 @[simp, grind =]
 theorem quadPeriodNonres_zero {K : Type*} [CommRing K] (p : ℕ) [NeZero p] :
@@ -750,6 +785,7 @@ theorem quadPeriodNonres_zero {K : Type*} [CommRing K] (p : ℕ) [NeZero p] :
 @[simp, grind =]
 theorem quadPeriodRes_one {K : Type*} [CommRing K] (p : ℕ) [NeZero p] :
     quadPeriodRes p (1 : K) = (#(quadResidues p) : K) := by simp [quadPeriodRes_def]
+
 /-- At $\beta = 1$, `ZMod.quadPeriodNonres p 1` equals the cast of `#(quadNonresidues p)`. -/
 @[simp, grind =]
 theorem quadPeriodNonres_one {K : Type*} [CommRing K] (p : ℕ) [NeZero p] :

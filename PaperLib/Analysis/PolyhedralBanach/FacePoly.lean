@@ -355,8 +355,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
 /-- The **number of `k`-faces** $f_k(Q)$ of a subset `Q`: the cardinality of the set of all
 nonempty faces of `Q` of affine dimension `k`. -/
 noncomputable def faceCount (Q : Set E) (k : ℕ) : ℕ := Nat.card {F : Set E // IsKFace Q k F}
+
 theorem faceCount_def (Q : Set E) (k : ℕ) :
     faceCount Q k = Nat.card {F : Set E // IsKFace Q k F} := rfl
+
 @[simp] theorem faceCount_empty (k : ℕ) : faceCount (∅ : Set E) k = 0 := by
   rw [faceCount_def]
   have : IsEmpty {F : Set E // IsKFace (∅ : Set E) k F} :=
@@ -375,15 +377,19 @@ theorem faceCount_eq_zero_of_gt [FiniteDimensional ℝ E] {Q : Set E} {k : ℕ}
 subset `Q`. -/
 noncomputable def facePoly (Q : Set E) : ℤ[X] :=
   ∑ k ∈ Finset.range (affineDim Q + 1), Polynomial.C (faceCount Q k : ℤ) * Polynomial.X ^ k
+
 theorem facePoly_def (Q : Set E) :
     facePoly Q =
       ∑ k ∈ Finset.range (affineDim Q + 1), Polynomial.C (faceCount Q k : ℤ) * Polynomial.X ^ k :=
   rfl
+
 @[simp] theorem facePoly_empty : facePoly (∅ : Set E) = 0 := by simp [facePoly_def]
+
 @[simp, grind =] theorem coeff_facePoly_of_le {Q : Set E} {k : ℕ} (hk : k ≤ affineDim Q) :
     (facePoly Q).coeff k = (faceCount Q k : ℤ) := by
   rw [facePoly_def, Polynomial.finsetSum_coeff]; simp only [Polynomial.coeff_C_mul_X_pow]
   rw [Finset.sum_ite_eq _ k (fun j ↦ (faceCount Q j : ℤ))]; simp [Nat.lt_succ_of_le hk]
+
 theorem coeff_facePoly_of_gt {Q : Set E} {k : ℕ} (hk : affineDim Q < k) :
     (facePoly Q).coeff k = 0 := by
   rw [facePoly_def, Polynomial.finsetSum_coeff]; simp only [Polynomial.coeff_C_mul_X_pow]
@@ -411,10 +417,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The finite set of all nonempty faces of a convex polytope `Q`. -/
 noncomputable def IsPolytope.nonemptyFacesFinset {Q : Set E} (hQ : IsPolytope Q) : Finset (Set E) :=
   (hQ.finite_faces.subset (t := {F : Set E | IsFace Q F ∧ F.Nonempty}) fun _ h ↦ h.1).toFinset
+
 theorem IsPolytope.nonemptyFacesFinset_def {Q : Set E} (hQ : IsPolytope Q) :
     hQ.nonemptyFacesFinset =
       (hQ.finite_faces.subset (t := {F : Set E | IsFace Q F ∧ F.Nonempty})
         fun _ h ↦ h.1).toFinset := rfl
+
 @[simp, grind =] theorem IsPolytope.mem_nonemptyFacesFinset_iff {Q F : Set E} (hQ : IsPolytope Q) :
     F ∈ hQ.nonemptyFacesFinset ↔ IsFace Q F ∧ F.Nonempty := by
   rw [IsPolytope.nonemptyFacesFinset_def, Set.Finite.mem_toFinset]; rfl
@@ -654,12 +662,17 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- The **pyramid** over a base set `Q` with apex `o`: `convexHull ℝ (insert o Q)`. -/
 def pyramid (Q : Set E) (o : E) : Set E := convexHull ℝ (insert o Q)
+
 theorem pyramid_def (Q : Set E) (o : E) : pyramid Q o = convexHull ℝ (insert o Q) := rfl
+
 theorem subset_pyramid (Q : Set E) (o : E) : Q ⊆ pyramid Q o :=
   (subset_insert o Q).trans (subset_convexHull ℝ _)
+
 theorem apex_mem_pyramid (Q : Set E) (o : E) : o ∈ pyramid Q o :=
   subset_convexHull ℝ _ (mem_insert o Q)
+
 theorem convex_pyramid (Q : Set E) (o : E) : Convex ℝ (pyramid Q o) := convex_convexHull ℝ _
+
 @[simp] theorem pyramid_empty (o : E) : pyramid (∅ : Set E) o = {o} := by
   rw [pyramid_def, insert_empty_eq, convexHull_singleton]
 

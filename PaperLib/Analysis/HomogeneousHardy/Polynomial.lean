@@ -62,14 +62,20 @@ namespace HomogMultiIndex
 variable {n : ℕ}
 
 instance instZero : Zero (HomogMultiIndex n) := ⟨⟨0, 0, 0⟩⟩
+
 instance instAdd : Add (HomogMultiIndex n) :=
   ⟨fun J K ↦ ⟨J.hol + K.hol, J.anti + K.anti, J.vert + K.vert⟩⟩
 
 @[simp] theorem zero_hol : (0 : HomogMultiIndex n).hol = 0 := rfl
+
 @[simp] theorem zero_anti : (0 : HomogMultiIndex n).anti = 0 := rfl
+
 @[simp] theorem zero_vert : (0 : HomogMultiIndex n).vert = 0 := rfl
+
 @[simp] theorem add_hol (J K : HomogMultiIndex n) : (J + K).hol = J.hol + K.hol := rfl
+
 @[simp] theorem add_anti (J K : HomogMultiIndex n) : (J + K).anti = J.anti + K.anti := rfl
+
 @[simp] theorem add_vert (J K : HomogMultiIndex n) : (J + K).vert = J.vert + K.vert := rfl
 
 /-- Homogeneous degree $h(J) = |j^{(1)}| + |j^{(2)}| + 2 j^{(0)}$. -/

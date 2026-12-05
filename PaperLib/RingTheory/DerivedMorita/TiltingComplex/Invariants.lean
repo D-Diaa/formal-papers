@@ -57,14 +57,17 @@ section GrothendieckGroupInvariance
       ExactK0.{u} (finiteProjectiveModulesExactStructure A) :=
   ExactK0.fromSplitEquiv.{u} fun {S} hS ↦ by
     rwa [finiteProjectiveModulesExactStructure_eq_split, ExactStructure.split_conflation] at hS
+
 theorem splitToExactProjectiveK0Equiv_def (A : Type u) [Ring A] :
     splitToExactProjectiveK0Equiv A = ExactK0.fromSplitEquiv.{u} (fun {S} hS ↦ by
       rwa [finiteProjectiveModulesExactStructure_eq_split,
         ExactStructure.split_conflation] at hS) := rfl
+
 @[simp, grind =] theorem splitToExactProjectiveK0Equiv_of {A : Type u} [Ring A]
     (P : (finiteProjectiveModules A).FullSubcategory) :
     splitToExactProjectiveK0Equiv A (SplitK0.of P) = ExactK0.of P := by
   rw [splitToExactProjectiveK0Equiv_def, ExactK0.fromSplitEquiv_apply, ExactK0.fromSplit_of]
+
 @[simp, grind =] theorem splitToExactProjectiveK0Equiv_symm_of {A : Type u} [Ring A]
     (P : (finiteProjectiveModules A).FullSubcategory) :
     (splitToExactProjectiveK0Equiv A).symm (ExactK0.of P) = SplitK0.of P := by
@@ -88,12 +91,14 @@ variable {R : Type w} [CommSemiring R] {A : Type u} [Ring A] [Algebra R A]
   (SplitK0.boundedHomotopyEquiv.{u} (finiteProjectiveModules A).FullSubcategory).trans
     ((TriangulatedK0.mapEquiv.{u, u'} E.eqv).trans
       (SplitK0.boundedHomotopyEquiv.{u'} (finiteProjectiveModules B).FullSubcategory).symm)
+
 theorem splitK0Equiv_def (E : DerivedMoritaEquivalence R A B) :
     E.splitK0Equiv =
       (SplitK0.boundedHomotopyEquiv.{u} (finiteProjectiveModules A).FullSubcategory).trans
         ((TriangulatedK0.mapEquiv.{u, u'} E.eqv).trans
           (SplitK0.boundedHomotopyEquiv.{u'} (finiteProjectiveModules B).FullSubcategory).symm) :=
   rfl
+
 @[simp, grind =] theorem splitK0Equiv_of (E : DerivedMoritaEquivalence R A B)
     (P : (finiteProjectiveModules A).FullSubcategory) :
     E.splitK0Equiv (SplitK0.of P) =
@@ -110,6 +115,7 @@ theorem splitK0Equiv_def (E : DerivedMoritaEquivalence R A B) :
       ExactK0.{u'} (finiteProjectiveModulesExactStructure B) :=
   (splitToExactProjectiveK0Equiv A).symm.trans (E.splitK0Equiv.trans
     (splitToExactProjectiveK0Equiv B))
+
 theorem exactK0Equiv_def (E : DerivedMoritaEquivalence R A B) :
     E.exactK0Equiv = (splitToExactProjectiveK0Equiv A).symm.trans
       (E.splitK0Equiv.trans (splitToExactProjectiveK0Equiv B)) := rfl
@@ -124,6 +130,7 @@ theorem nonempty_splitK0Equiv (h : IsDerivedMoritaEquivalent R A B) :
     Nonempty (SplitK0.{u} (finiteProjectiveModules A).FullSubcategory ≃+
       SplitK0.{u'} (finiteProjectiveModules B).FullSubcategory) :=
   h.map DerivedMoritaEquivalence.splitK0Equiv
+
 /-- Derived Morita equivalent algebras have isomorphic exact projective Grothendieck groups. -/
 theorem nonempty_exactK0Equiv (h : IsDerivedMoritaEquivalent R A B) :
     Nonempty (ExactK0.{u} (finiteProjectiveModulesExactStructure A) ≃+
@@ -146,6 +153,7 @@ private instance instCommShiftOneSubCatCenter {T : Type*} [Category* T] [Preaddi
       (𝟙 (X⟦n⟧) - ε.app (X⟦n⟧)) ≫ ((𝟭 T).commShiftIso n).hom.app X
     rw [(shiftFunctor T n).map_sub, (shiftFunctor T n).map_id, Preadditive.comp_sub,
       Preadditive.sub_comp, hε]; simp
+
 private lemma eq_zero_of_commShift_idempotent_boundedProjective {A : Type u} [Ring A]
     (ε : CatCenter (HomotopyCategory.Bounded (finiteProjectiveModules A).FullSubcategory))
     (hIdem : IsIdempotentElem ε) [NatTrans.CommShift ε.asHom ℤ]
@@ -219,6 +227,7 @@ private lemma exists_linearMap_apply_eq_of_divisionRing {E : Type u'} [DivisionR
   refine ⟨(LinearMap.toSpanSingleton E W w₀).comp r, ?_⟩
   have hrv : r (g 1) = 1 := LinearMap.congr_fun hr 1
   rw [show g 1 = v₀ from one_smul E v₀] at hrv; simp [hrv]
+
 private lemma single_degree_of_isPretilting_zero_diff {E : Type u'} [DivisionRing E]
     (L : CochainComplex (ModuleCat.{u'} E) ℤ) (hd : ∀ i j : ℤ, L.d i j = 0)
     (hPre : IsPretilting ((HomotopyCategory.quotient (ModuleCat.{u'} E) (.up ℤ)).obj L))
@@ -257,6 +266,7 @@ private lemma single_degree_of_isPretilting_zero_diff {E : Type u'} [DivisionRin
   have hαm0 : α.f m₀ = ModuleCat.ofHom φ_lin ≫ eShift.inv := by simp [α]
   rw [hαm0, ← zero_comp (f := eShift.inv), cancel_mono] at hc
   exact hw₀ (hφv.symm.trans (DFunLike.congr_fun (ModuleCat.hom_ext_iff.mp hc) v₀))
+
 private noncomputable def zeroDiffIsoSingle {C : Type*} [Category* C] [Preadditive C]
     [HasZeroObject C] (L : CochainComplex C ℤ) (hd : ∀ i j : ℤ, L.d i j = 0)
     (m₀ : ℤ) (hm : ∀ m : ℤ, m ≠ m₀ → IsZero (L.X m)) :
@@ -269,6 +279,7 @@ private noncomputable def zeroDiffIsoSingle {C : Type*} [Category* C] [Preadditi
           eqToIso (congrArg ((CochainComplex.singleFunctor C m₀).obj (L.X m₀)).X hi.symm)
       else (hm i hi).iso (HomologicalComplex.isZero_single_obj_X (.up ℤ) m₀ (L.X m₀) i hi))
     fun i j _ ↦ by rw [hd i j, CochainComplex.singleFunctor_obj_d, comp_zero, zero_comp]
+
 private lemma span_singleton_eq_top_of_domain_end {E : Type u'} [DivisionRing E]
     {W : Type u'} [AddCommGroup W] [Module E W]
     [IsDomain (CategoryTheory.End (ModuleCat.of E W))] {w₀ : W} (hw₀ : w₀ ≠ 0) :

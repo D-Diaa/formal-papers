@@ -72,54 +72,79 @@ def mulVecComplex [Fintype ι] (R : Matrix ι ι ℝ) (N : ι → ℂ) : ι → 
   (R.map Complex.ofReal).mulVec N
 
 @[simp] lemma reVec_apply (N : ι → ℂ) (i : ι) : reVec N i = (N i).re := rfl
+
 @[simp] lemma imVec_apply (N : ι → ℂ) (i : ι) : imVec N i = (N i).im := rfl
+
 @[simp] lemma conjVec_apply (N : ι → ℂ) (i : ι) : conjVec N i = starRingEnd ℂ (N i) := rfl
+
 @[simp] lemma ofRealVec_apply (v : ι → ℝ) (i : ι) : ofRealVec v i = (v i : ℂ) := rfl
+
 @[simp] lemma mulVecComplex_apply [Fintype ι] (R : Matrix ι ι ℝ) (N : ι → ℂ) (i : ι) :
     mulVecComplex R N i = ∑ j, (R i j : ℂ) * N j := rfl
 
 @[simp] lemma reVec_zero : reVec (0 : ι → ℂ) = 0 := by ext i; simp
+
 @[simp] lemma imVec_zero : imVec (0 : ι → ℂ) = 0 := by ext i; simp
+
 @[simp] lemma conjVec_zero : conjVec (0 : ι → ℂ) = 0 := by ext i; simp
+
 @[simp] lemma ofRealVec_zero : ofRealVec (0 : ι → ℝ) = 0 := by ext i; simp
 
 @[simp] lemma reVec_add (M N : ι → ℂ) : reVec (M + N) = reVec M + reVec N := by ext i; simp
+
 @[simp] lemma imVec_add (M N : ι → ℂ) : imVec (M + N) = imVec M + imVec N := by ext i; simp
+
 @[simp] lemma conjVec_add (M N : ι → ℂ) : conjVec (M + N) = conjVec M + conjVec N := by ext i; simp
+
 @[simp] lemma ofRealVec_add (u v : ι → ℝ) : ofRealVec (u + v) = ofRealVec u + ofRealVec v := by
   ext i; simp
 
 @[simp] lemma reVec_sub (M N : ι → ℂ) : reVec (M - N) = reVec M - reVec N := by ext i; simp
+
 @[simp] lemma imVec_sub (M N : ι → ℂ) : imVec (M - N) = imVec M - imVec N := by ext i; simp
+
 @[simp] lemma conjVec_sub (M N : ι → ℂ) : conjVec (M - N) = conjVec M - conjVec N := by ext i; simp
+
 @[simp] lemma ofRealVec_sub (u v : ι → ℝ) : ofRealVec (u - v) = ofRealVec u - ofRealVec v := by
   ext i; simp
 
 @[simp] lemma reVec_neg (N : ι → ℂ) : reVec (-N) = -reVec N := by ext i; simp
+
 @[simp] lemma imVec_neg (N : ι → ℂ) : imVec (-N) = -imVec N := by ext i; simp
+
 @[simp] lemma conjVec_neg (N : ι → ℂ) : conjVec (-N) = -conjVec N := by ext i; simp
+
 @[simp] lemma ofRealVec_neg (v : ι → ℝ) : ofRealVec (-v) = -ofRealVec v := by ext i; simp
 
 @[simp] lemma reVec_real_smul (r : ℝ) (N : ι → ℂ) : reVec (r • N) = r • reVec N := by ext i; simp
+
 @[simp] lemma imVec_real_smul (r : ℝ) (N : ι → ℂ) : imVec (r • N) = r • imVec N := by ext i; simp
+
 @[simp] lemma conjVec_real_smul (r : ℝ) (N : ι → ℂ) : conjVec (r • N) = r • conjVec N := by
   ext i; simp [Complex.real_smul]
+
 @[simp] lemma ofRealVec_smul (r : ℝ) (v : ι → ℝ) : ofRealVec (r • v) = r • ofRealVec v := by
   ext i; simp [Complex.real_smul]
 
 @[simp] lemma reVec_smul (c : ℂ) (N : ι → ℂ) : reVec (c • N) = c.re • reVec N - c.im • imVec N := by
   ext i; simp [Complex.mul_re]
+
 @[simp] lemma imVec_smul (c : ℂ) (N : ι → ℂ) : imVec (c • N) = c.re • imVec N + c.im • reVec N := by
   ext i; simp [Complex.mul_im]
+
 @[simp] lemma conjVec_smul (c : ℂ) (N : ι → ℂ) :
     conjVec (c • N) = starRingEnd ℂ c • conjVec N := by ext i; simp
 
 @[simp] lemma reVec_conjVec (N : ι → ℂ) : reVec (conjVec N) = reVec N := by ext i; simp
+
 @[simp] lemma imVec_conjVec (N : ι → ℂ) : imVec (conjVec N) = -imVec N := by ext i; simp
+
 @[simp] lemma conjVec_conjVec (N : ι → ℂ) : conjVec (conjVec N) = N := by ext i; simp
 
 @[simp] lemma reVec_ofRealVec (v : ι → ℝ) : reVec (ofRealVec v) = v := by ext i; simp
+
 @[simp] lemma imVec_ofRealVec (v : ι → ℝ) : imVec (ofRealVec v) = 0 := by ext i; simp
+
 @[simp] lemma conjVec_ofRealVec (v : ι → ℝ) : conjVec (ofRealVec v) = ofRealVec v := by ext i; simp
 
 @[simp] lemma ofRealVec_reVec_add_I_smul_imVec (N : ι → ℂ) :
@@ -157,19 +182,25 @@ variable [Fintype ι]
 
 @[simp] lemma reVec_mulVecComplex (R : Matrix ι ι ℝ) (N : ι → ℂ) :
     reVec (mulVecComplex R N) = R.mulVec (reVec N) := by ext i; simp [Matrix.mulVec, dotProduct]
+
 @[simp] lemma imVec_mulVecComplex (R : Matrix ι ι ℝ) (N : ι → ℂ) :
     imVec (mulVecComplex R N) = R.mulVec (imVec N) := by ext i; simp [Matrix.mulVec, dotProduct]
+
 @[simp] lemma mulVecComplex_one [DecidableEq ι] (N : ι → ℂ) :
     mulVecComplex (1 : Matrix ι ι ℝ) N = N := by
   rw [mulVecComplex, Matrix.map_one Complex.ofReal Complex.ofReal_zero Complex.ofReal_one,
     Matrix.one_mulVec]
+
 @[simp] lemma mulVecComplex_add (R : Matrix ι ι ℝ) (M N : ι → ℂ) :
     mulVecComplex R (M + N) = mulVecComplex R M + mulVecComplex R N := Matrix.mulVec_add _ M N
+
 @[simp] lemma mulVecComplex_sub (R : Matrix ι ι ℝ) (M N : ι → ℂ) :
     mulVecComplex R (M - N) = mulVecComplex R M - mulVecComplex R N := Matrix.mulVec_sub _ M N
+
 @[simp] lemma mulVecComplex_neg (R : Matrix ι ι ℝ) (N : ι → ℂ) :
     mulVecComplex R (-N) = -mulVecComplex R N := by
   ext i; simp [mulVecComplex, Matrix.mulVec, dotProduct]
+
 @[simp] lemma mulVecComplex_smul (R : Matrix ι ι ℝ) (c : ℂ) (N : ι → ℂ) :
     mulVecComplex R (c • N) = c • mulVecComplex R N := Matrix.mulVec_smul _ c N
 
@@ -769,8 +800,10 @@ lemma imVec_normalTimeRHS (a t : ℝ) (ψ ψ_x : ℂ) (T : Fin 3 → ℝ) (N : F
 
 @[simp] lemma tangentSpaceRHS_zero_left (N : Fin 3 → ℂ) : tangentSpaceRHS 0 N = 0 := by
   ext i; simp [tangentSpaceRHS]
+
 @[simp] lemma normalSpaceRHS_zero_left (T : Fin 3 → ℝ) : normalSpaceRHS 0 T = 0 := by
   ext i; simp [normalSpaceRHS]
+
 @[simp] lemma tangentTimeRHS_zero_left (N : Fin 3 → ℂ) : tangentTimeRHS 0 N = 0 := by
   ext i; simp [tangentTimeRHS]
 
@@ -910,8 +943,10 @@ lemma binormalFlowRHS_def (χ_x χ_xx : Fin 3 → ℝ) : binormalFlowRHS χ_x χ
 
 @[simp] lemma binormalFlowRHS_zero_left (χ_xx : Fin 3 → ℝ) : binormalFlowRHS 0 χ_xx = 0 := by
   rw [binormalFlowRHS_def, LinearMap.map_zero₂]
+
 @[simp] lemma binormalFlowRHS_zero_right (χ_x : Fin 3 → ℝ) : binormalFlowRHS χ_x 0 = 0 := by
   rw [binormalFlowRHS_def, LinearMap.map_zero]
+
 @[simp] lemma binormalFlowRHS_self (v : Fin 3 → ℝ) : binormalFlowRHS v v = 0 := by
   rw [binormalFlowRHS_def, cross_self]
 
@@ -1011,6 +1046,7 @@ lemma traceNormalRHS_def (a : ℝ) (f_hat : ℝ → ℂ) (x : ℝ) (T₀ : Fin 3
 
 @[simp] lemma traceCurvatureCoeff_zero (a x : ℝ) : traceCurvatureCoeff a (fun _ ↦ 0) x = 0 := by
   simp [traceCurvatureCoeff]
+
 @[simp] lemma traceCurvatureCoeff_zero_left (f_hat : ℝ → ℂ) (x : ℝ) :
     traceCurvatureCoeff 0 f_hat x = starRingEnd ℂ (f_hat (x / 2)) := by
   simp [traceCurvatureCoeff]

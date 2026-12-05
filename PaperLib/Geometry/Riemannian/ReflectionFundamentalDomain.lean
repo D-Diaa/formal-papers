@@ -141,7 +141,9 @@ end ReflectionCorollaries
 section Witness
 
 private abbrev Plane2 := EuclideanSpace ℝ (Fin 2)
+
 private def plane2E0 : Plane2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private def plane2AxisY : Submodule ℝ Plane2 := (ℝ ∙ plane2E0)ᗮ
 
 @[instance_reducible]

@@ -71,74 +71,99 @@ variable {n : ℕ}
 
 /-- Torus coweight of $\mathrm{GL}_n$, represented as $\mathrm{Fin}\,n \to \mathbb{Z}$. -/
 abbrev Coweight (n : ℕ) : Type := Fin n → ℤ
+
 /-- A coweight $\lambda$ is dominant for the upper Borel of $\mathrm{GL}_n$ when `Antitone lam`. -/
 @[expose] def IsDominantCoweight (lam : Fin n → ℤ) : Prop := Antitone lam
+
 /-- Unfolding equivalence for `IsDominantCoweight`. -/
 theorem isDominantCoweight_def (lam : Fin n → ℤ) : IsDominantCoweight lam ↔ Antitone lam := Iff.rfl
+
 /-- Explicit coordinatewise characterization of `IsDominantCoweight`. -/
 theorem isDominantCoweight_iff_forall_le (lam : Fin n → ℤ) :
     IsDominantCoweight lam ↔ ∀ i j : Fin n, i ≤ j → lam j ≤ lam i :=
   ⟨fun h _ _ hij ↦ h hij, fun h _ _ hij ↦ h _ _ hij⟩
+
 /-- Computable decidability of `IsDominantCoweight` over `Fin n`. -/
 scoped instance instDecidableIsDominantCoweight (lam : Fin n → ℤ) :
     Decidable (IsDominantCoweight lam) :=
   decidable_of_iff (∀ i j : Fin n, i ≤ j → lam j ≤ lam i)
     (isDominantCoweight_iff_forall_le lam).symm
+
 /-- A coweight $\lambda$ is effective when $\lambda_i \ge 0$ for all $i$. -/
 @[expose] def IsEffectiveCoweight (lam : Fin n → ℤ) : Prop := ∀ i : Fin n, 0 ≤ lam i
+
 /-- Unfolding equivalence for `IsEffectiveCoweight`. -/
 theorem isEffectiveCoweight_def (lam : Fin n → ℤ) :
     IsEffectiveCoweight lam ↔ ∀ i : Fin n, 0 ≤ lam i := Iff.rfl
+
 /-- Computable decidability of `IsEffectiveCoweight` over `Fin n`. -/
 scoped instance instDecidableIsEffectiveCoweight (lam : Fin n → ℤ) :
     Decidable (IsEffectiveCoweight lam) :=
   decidable_of_iff (∀ i : Fin n, 0 ≤ lam i) (isEffectiveCoweight_def lam).symm
+
 /-- Central translation $\tau_c(\lambda)_i = \lambda_i + c$ of a coweight by $c(1, \dots, 1)$. -/
 @[expose] def shiftCoweight (c : ℤ) (lam : Fin n → ℤ) : Fin n → ℤ := fun i ↦ lam i + c
+
 /-- Unfolding formula for `shiftCoweight`. -/
 theorem shiftCoweight_def (c : ℤ) (lam : Fin n → ℤ) :
     shiftCoweight c lam = fun i ↦ lam i + c := rfl
+
 @[simp] theorem shiftCoweight_apply (c : ℤ) (lam : Fin n → ℤ) (i : Fin n) :
     shiftCoweight c lam i = lam i + c := rfl
+
 /-- The contragredient coweight $\lambda^\vee_i = -\lambda_{n-1-i}$ via `Fin.rev`. -/
 @[expose] def contragredientCoweight (lam : Fin n → ℤ) : Fin n → ℤ := fun i ↦ -lam (Fin.rev i)
+
 /-- Unfolding formula for `contragredientCoweight`. -/
 theorem contragredientCoweight_def (lam : Fin n → ℤ) :
     contragredientCoweight lam = fun i ↦ -lam (Fin.rev i) := rfl
+
 @[simp] theorem contragredientCoweight_apply (lam : Fin n → ℤ) (i : Fin n) :
     contragredientCoweight lam i = -lam (Fin.rev i) := rfl
+
 @[simp] theorem contragredientCoweight_contragredientCoweight (lam : Fin n → ℤ) :
     contragredientCoweight (contragredientCoweight lam) = lam := by
   ext i
   simp [contragredientCoweight]
+
 /-- The $k$-th fundamental (minuscule) coweight $\omega_k = (1^k, 0^{n-k})$ on $\mathrm{GL}_n$. -/
 @[expose] def fundamentalCoweight (k : ℕ) : Fin n → ℤ := fun i ↦ if (i : ℕ) < k then 1 else 0
+
 @[simp] theorem fundamentalCoweight_apply (k : ℕ) (i : Fin n) :
     fundamentalCoweight k i = if (i : ℕ) < k then 1 else 0 := rfl
+
 /-- The single-row symmetric-power coweight $(d, 0, \dots, 0)$ of degree $d \in \mathbb{N}$. -/
 @[expose] def singleRowCoweight (d : ℕ) : Fin n → ℤ := fun i ↦ if (i : ℕ) = 0 then (d : ℤ) else 0
+
 @[simp] theorem singleRowCoweight_apply (d : ℕ) (i : Fin n) :
     singleRowCoweight d i = if (i : ℕ) = 0 then (d : ℤ) else 0 := rfl
+
 /-- Total degree $|\lambda| = \sum_{i=0}^{n-1} \lambda_i$ of $\lambda \in \mathbb{Z}^n$. -/
 @[expose] def coweightSum (lam : Fin n → ℤ) : ℤ := ∑ i : Fin n, lam i
+
 /-- Unfolding formula for `coweightSum`. -/
 theorem coweightSum_def (lam : Fin n → ℤ) : coweightSum lam = ∑ i : Fin n, lam i := rfl
+
 /-- Shifting every coordinate of $\lambda \in \mathbb{Z}^n$ by $c$ shifts `coweightSum` by $n c$. -/
 @[simp] theorem coweightSum_shiftCoweight (c : ℤ) (lam : Fin n → ℤ) :
     coweightSum (shiftCoweight c lam) = coweightSum lam + (n : ℤ) * c := by
   simp [coweightSum, shiftCoweight, Finset.sum_add_distrib]
+
 /-- Computable permutation of `Fin n` given by order reversal `Fin.rev`. -/
 @[expose] def revPerm (n : ℕ) : Equiv.Perm (Fin n) where
   toFun := Fin.rev
   invFun := Fin.rev
   left_inv := Fin.rev_rev
   right_inv := Fin.rev_rev
+
 @[simp] theorem revPerm_apply (i : Fin n) : revPerm n i = Fin.rev i := rfl
+
 /-- `coweightSum` negates under the contragredient involution. -/
 @[simp] theorem coweightSum_contragredientCoweight (lam : Fin n → ℤ) :
     coweightSum (contragredientCoweight lam) = -coweightSum lam := by
   rw [coweightSum_def, coweightSum_def, ← Finset.sum_neg_distrib]
   exact Equiv.Perm.sum_comp (revPerm n) univ (fun i ↦ -lam i) (by simp)
+
 /-- For $k \le n$, the $k$-th fundamental coweight $\omega_k$ has `coweightSum` equal to $k$. -/
 theorem coweightSum_fundamentalCoweight {k : ℕ} (hk : k ≤ n) :
     coweightSum (fundamentalCoweight (n := n) k) = (k : ℤ) := by
@@ -154,20 +179,25 @@ theorem coweightSum_fundamentalCoweight {k : ℕ} (hk : k ≤ n) :
 
 /-- The zero coweight is dominant in every rank. -/
 theorem isDominantCoweight_zero : IsDominantCoweight (0 : Fin n → ℤ) := fun _ _ _ ↦ le_rfl
+
 /-- Dominant coweights are closed under entrywise addition. -/
 theorem IsDominantCoweight.add {lam mu : Fin n → ℤ}
     (hlam : IsDominantCoweight lam) (hmu : IsDominantCoweight mu) :
     IsDominantCoweight (lam + mu) := fun _ _ hij ↦ add_le_add (hlam hij) (hmu hij)
+
 /-- Dominant coweights are closed under `ℕ`-scaling. -/
 theorem IsDominantCoweight.nsmul {lam : Fin n → ℤ} (m : ℕ) (hlam : IsDominantCoweight lam) :
     IsDominantCoweight (m • lam) := fun _ _ hij ↦ nsmul_le_nsmul_right (hlam hij) m
+
 /-- Dominant coweights are closed under central translation `shiftCoweight`. -/
 theorem IsDominantCoweight.shift {lam : Fin n → ℤ} (c : ℤ) (hlam : IsDominantCoweight lam) :
     IsDominantCoweight (shiftCoweight c lam) := fun _ _ hij ↦ add_le_add_left (hlam hij) c
+
 /-- Contragredient duality preserves dominance. -/
 theorem IsDominantCoweight.contragredient {lam : Fin n → ℤ} (hlam : IsDominantCoweight lam) :
     IsDominantCoweight (contragredientCoweight lam) :=
   fun _ _ hij ↦ neg_le_neg (hlam (Fin.rev_le_rev.mpr hij))
+
 /-- A coweight's contragredient is dominant if and only if the coweight itself is dominant. -/
 @[simp] theorem isDominantCoweight_contragredientCoweight_iff (lam : Fin n → ℤ) :
     IsDominantCoweight (contragredientCoweight lam) ↔ IsDominantCoweight lam :=
@@ -183,6 +213,7 @@ theorem isDominantCoweight_fundamentalCoweight (k : ℕ) :
   · exact absurd (lt_of_le_of_lt (Fin.le_def.mp hij) hjk) hik
   · exact zero_le_one
   · exact le_rfl
+
 /-- Every single-row coweight $(d, 0, \dots, 0)$ ($d \in \mathbb{N}$) is dominant. -/
 theorem isDominantCoweight_singleRowCoweight (d : ℕ) :
     IsDominantCoweight (singleRowCoweight (n := n) d) := by
@@ -193,8 +224,10 @@ theorem isDominantCoweight_singleRowCoweight (d : ℕ) :
   · exact absurd (Nat.eq_zero_of_le_zero (hj0 ▸ Fin.le_def.mp hij)) hi0
   · exact Int.natCast_nonneg d
   · exact le_rfl
+
 /-- The zero coweight is effective in every rank. -/
 theorem isEffectiveCoweight_zero : IsEffectiveCoweight (0 : Fin n → ℤ) := fun _ ↦ le_rfl
+
 /-- Every fundamental coweight $\omega_k$ is effective. -/
 theorem isEffectiveCoweight_fundamentalCoweight (k : ℕ) :
     IsEffectiveCoweight (fundamentalCoweight (n := n) k) := by
@@ -203,6 +236,7 @@ theorem isEffectiveCoweight_fundamentalCoweight (k : ℕ) :
   split_ifs
   · exact zero_le_one
   · exact le_rfl
+
 /-- Every single-row coweight $(d, 0, \dots, 0)$ is effective. -/
 theorem isEffectiveCoweight_singleRowCoweight (d : ℕ) :
     IsEffectiveCoweight (singleRowCoweight (n := n) d) := by
@@ -223,11 +257,14 @@ variable {n : ℕ}
 /-- Weyl $2\rho$ pairing $\langle 2\rho, \lambda \rangle = \sum_i (n - 1 - 2 i)\lambda_i$. -/
 @[expose] def weylTwoRhoExponent (lam : Fin n → ℤ) : ℤ :=
   ∑ i : Fin n, ((n : ℤ) - 1 - 2 * (i : ℤ)) * lam i
+
 /-- Unfolding formula for `weylTwoRhoExponent`. -/
 theorem weylTwoRhoExponent_def (lam : Fin n → ℤ) :
     weylTwoRhoExponent lam = ∑ i : Fin n, ((n : ℤ) - 1 - 2 * (i : ℤ)) * lam i := rfl
+
 @[simp] theorem weylTwoRhoExponent_zero : weylTwoRhoExponent (0 : Fin n → ℤ) = 0 := by
   simp [weylTwoRhoExponent]
+
 /-- Additivity of `weylTwoRhoExponent` under entrywise coweight addition. -/
 theorem weylTwoRhoExponent_add (lam mu : Fin n → ℤ) :
     weylTwoRhoExponent (lam + mu) = weylTwoRhoExponent lam + weylTwoRhoExponent mu := by
@@ -367,33 +404,41 @@ variable {n : ℕ}
 /-- Algebraic Borel half-modulus $q_{1/2}^{-\langle 2\rho, \lambda \rangle} \in R^\times$. -/
 @[expose] def algBorelHalfModulus {R : Type*} [CommMonoid R] (q_half : Rˣ) (lam : Fin n → ℤ) : Rˣ :=
   q_half ^ (-weylTwoRhoExponent lam)
+
 /-- Unfolding formula for `algBorelHalfModulus`. -/
 theorem algBorelHalfModulus_def {R : Type*} [CommMonoid R] (q_half : Rˣ) (lam : Fin n → ℤ) :
     algBorelHalfModulus q_half lam = q_half ^ (-weylTwoRhoExponent lam) := rfl
+
 /-- Algebraic Borel modulus $\delta_B(q_{1/2}, \lambda) = (\delta_B^{1/2}(q_{1/2}, \lambda))^2$. -/
 @[expose] def algBorelModulus {R : Type*} [CommMonoid R] (q_half : Rˣ) (lam : Fin n → ℤ) : Rˣ :=
   (algBorelHalfModulus q_half lam) ^ 2
+
 /-- Unfolding formula for `algBorelModulus`. -/
 theorem algBorelModulus_def {R : Type*} [CommMonoid R] (q_half : Rˣ) (lam : Fin n → ℤ) :
     algBorelModulus q_half lam = (algBorelHalfModulus q_half lam) ^ 2 := rfl
+
 @[simp] theorem algBorelHalfModulus_zero {R : Type*} [CommMonoid R] (q_half : Rˣ) :
     algBorelHalfModulus q_half (0 : Fin n → ℤ) = 1 := by simp [algBorelHalfModulus]
+
 /-- Multiplicativity of `algBorelHalfModulus` under coweight addition. -/
 theorem algBorelHalfModulus_add {R : Type*} [CommMonoid R] (q_half : Rˣ) (lam mu : Fin n → ℤ) :
     algBorelHalfModulus q_half (lam + mu) =
       algBorelHalfModulus q_half lam * algBorelHalfModulus q_half mu := by
   rw [algBorelHalfModulus_def, algBorelHalfModulus_def, algBorelHalfModulus_def,
     weylTwoRhoExponent_add, neg_add, zpow_add]
+
 /-- Central-shift invariance of `algBorelHalfModulus`. -/
 @[simp] theorem algBorelHalfModulus_shiftCoweight {R : Type*} [CommMonoid R]
     (q_half : Rˣ) (c : ℤ) (lam : Fin n → ℤ) :
     algBorelHalfModulus q_half (shiftCoweight c lam) = algBorelHalfModulus q_half lam := by
   simp [algBorelHalfModulus]
+
 /-- Contragredient invariance of `algBorelHalfModulus`. -/
 @[simp] theorem algBorelHalfModulus_contragredientCoweight {R : Type*} [CommMonoid R]
     (q_half : Rˣ) (lam : Fin n → ℤ) :
     algBorelHalfModulus q_half (contragredientCoweight lam) = algBorelHalfModulus q_half lam := by
   simp [algBorelHalfModulus]
+
 /-- Algebraic Haar Jacobian cancellation $\delta_B^{1/2}\delta_B^{1/2}\delta_B^{-1} = 1$. -/
 theorem algBorelHalfModulus_mul_self_mul_inv_modulus {R : Type*} [CommMonoid R]
     (q_half : Rˣ) (lam : Fin n → ℤ) :
@@ -407,15 +452,19 @@ theorem algBorelHalfModulus_mul_self_mul_inv_modulus {R : Type*} [CommMonoid R]
 /-- Real Borel half-modulus $q^{-\langle 2\rho, \lambda \rangle / 2}$. -/
 @[expose] noncomputable def realBorelHalfModulus (q : ℝ) (lam : Fin n → ℤ) : ℝ :=
   q ^ (-(weylTwoRhoExponent lam : ℝ) / 2)
+
 /-- Unfolding formula for `realBorelHalfModulus`. -/
 theorem realBorelHalfModulus_def (q : ℝ) (lam : Fin n → ℤ) :
     realBorelHalfModulus q lam = q ^ (-(weylTwoRhoExponent lam : ℝ) / 2) := rfl
+
 /-- Real Borel modulus $q^{-\langle 2\rho, \lambda \rangle}$. -/
 @[expose] noncomputable def realBorelModulus (q : ℝ) (lam : Fin n → ℤ) : ℝ :=
   q ^ (-(weylTwoRhoExponent lam : ℝ))
+
 /-- Unfolding formula for `realBorelModulus`. -/
 theorem realBorelModulus_def (q : ℝ) (lam : Fin n → ℤ) :
     realBorelModulus q lam = q ^ (-(weylTwoRhoExponent lam : ℝ)) := rfl
+
 /-- Multiplicativity of `realBorelHalfModulus` for $q > 0$. -/
 theorem realBorelHalfModulus_add {q : ℝ} (hq : 0 < q) (lam mu : Fin n → ℤ) :
     realBorelHalfModulus q (lam + mu) =
@@ -424,6 +473,7 @@ theorem realBorelHalfModulus_add {q : ℝ} (hq : 0 < q) (lam mu : Fin n → ℤ)
     weylTwoRhoExponent_add, Int.cast_add, ← Real.rpow_add hq]
   congr 1
   ring
+
 /-- Exact real Haar Jacobian cancellation for $q > 0$. -/
 theorem realBorelHalfModulus_mul_self_mul_inv_modulus {q : ℝ} (hq : 0 < q) (lam : Fin n → ℤ) :
     realBorelHalfModulus q lam * realBorelHalfModulus q lam *
@@ -434,6 +484,7 @@ theorem realBorelHalfModulus_mul_self_mul_inv_modulus {q : ℝ} (hq : 0 < q) (la
     ring
   rw [hsq]
   exact mul_inv_cancel₀ (Real.rpow_pos_of_pos hq _).ne'
+
 /-- Modulus decay: when $q \ge 1$ and $\lambda$ is dominant, $\delta_{B,\mathbb{R}}^{1/2} \le 1$. -/
 theorem realBorelHalfModulus_le_one {q : ℝ} (hq : 1 ≤ q)
     {lam : Fin n → ℤ} (hlam : IsDominantCoweight lam) :
@@ -457,12 +508,16 @@ private theorem youngDiagram_eq_bot_of_colLen_le_zero {μ : YoungDiagram} (h : �
 /-- Minimum (last) coordinate $\lambda_{n-1}$ of a coweight when $n > 0$, and $0$ when $n = 0$. -/
 @[expose] def minEntry {n : ℕ} (lam : Fin n → ℤ) : ℤ :=
   if h : 0 < n then lam ⟨n - 1, Nat.sub_lt h Nat.one_pos⟩ else 0
+
 @[simp] theorem minEntry_succ {n : ℕ} (lam : Fin (n + 1) → ℤ) :
     minEntry lam = lam (Fin.last n) := by simp [minEntry, Fin.last]
+
 /-- Formula for `minEntry` in positive rank $n > 0$. -/
 theorem minEntry_of_pos {n : ℕ} (hn : 0 < n) (lam : Fin n → ℤ) :
     minEntry lam = lam ⟨n - 1, Nat.sub_lt hn Nat.one_pos⟩ := by simp [minEntry, hn]
+
 @[simp] theorem minEntry_zero {n : ℕ} : minEntry (0 : Fin n → ℤ) = 0 := by simp [minEntry]
+
 /-- For a dominant coweight $\lambda$, `minEntry lam` bounds every coordinate from below. -/
 theorem minEntry_le {n : ℕ} {lam : Fin n → ℤ} (hlam : IsDominantCoweight lam) (i : Fin n) :
     minEntry lam ≤ lam i := by
@@ -473,10 +528,12 @@ theorem minEntry_le {n : ℕ} {lam : Fin n → ℤ} (hlam : IsDominantCoweight l
   simp only
   have hi : (i : ℕ) < n := i.isLt
   omega
+
 /-- Central translation adds $c$ to `minEntry` when $n > 0$. -/
 theorem minEntry_shiftCoweight_of_pos {n : ℕ} (hn : 0 < n) (c : ℤ) (lam : Fin n → ℤ) :
     minEntry (shiftCoweight c lam) = minEntry lam + c := by
   rw [minEntry_of_pos hn, minEntry_of_pos hn, shiftCoweight_apply]
+
 /-- On `contragredientCoweight lam` for $n > 0$, `minEntry` equals $-\lambda_0$. -/
 theorem minEntry_contragredientCoweight_of_pos {n : ℕ} (hn : 0 < n) (lam : Fin n → ℤ) :
     minEntry (contragredientCoweight lam) = -lam ⟨0, hn⟩ := by
@@ -491,13 +548,16 @@ theorem minEntry_contragredientCoweight_of_pos {n : ℕ} (hn : 0 < n) (lam : Fin
     YoungDiagram :=
   YoungDiagram.ofRowLensFin (fun i : Fin n ↦ (lam i - m).toNat)
     (fun _ _ hij ↦ Int.toNat_le_toNat (sub_le_sub_right (hlam hij) m))
+
 @[simp] theorem rowLen_shiftedDiagram {n : ℕ} (lam : Fin n → ℤ) (hlam : IsDominantCoweight lam)
     (m : ℤ) (i : Fin n) : (shiftedDiagram lam hlam m).rowLen i = (lam i - m).toNat :=
   YoungDiagram.rowLen_ofRowLensFin _ _ i
+
 @[simp] theorem rowLen_shiftedDiagram_eq_zero_of_le {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) (m : ℤ) {i : ℕ} (hi : n ≤ i) :
     (shiftedDiagram lam hlam m).rowLen i = 0 :=
   YoungDiagram.rowLen_ofRowLensFin_eq_zero_of_le _ _ hi
+
 /-- First-column height bound $\mathrm{colLen}_0(\Delta(\lambda, m)) \le n$. -/
 theorem colLen_zero_shiftedDiagram_le {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) (m : ℤ) : (shiftedDiagram lam hlam m).colLen 0 ≤ n :=
@@ -507,8 +567,10 @@ theorem colLen_zero_shiftedDiagram_le {n : ℕ} (lam : Fin n → ℤ)
 @[expose]
 def effectiveDiagram {n : ℕ} (lam : Fin n → ℤ) (hlam : IsDominantCoweight lam) : YoungDiagram :=
   shiftedDiagram lam hlam 0
+
 @[simp] theorem rowLen_effectiveDiagram {n : ℕ} (lam : Fin n → ℤ) (hlam : IsDominantCoweight lam)
     (i : Fin n) : (effectiveDiagram lam hlam).rowLen i = (lam i).toNat := by simp [effectiveDiagram]
+
 @[simp] theorem rowLen_effectiveDiagram_eq_zero_of_le {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) {i : ℕ} (hi : n ≤ i) :
     (effectiveDiagram lam hlam).rowLen i = 0 := rowLen_shiftedDiagram_eq_zero_of_le lam hlam 0 hi
@@ -517,23 +579,28 @@ def effectiveDiagram {n : ℕ} (lam : Fin n → ℤ) (hlam : IsDominantCoweight 
 @[expose]
 def coweightBaseDiagram {n : ℕ} (lam : Fin n → ℤ) (hlam : IsDominantCoweight lam) : YoungDiagram :=
   shiftedDiagram lam hlam (minEntry lam)
+
 @[simp] theorem rowLen_coweightBaseDiagram {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) (i : Fin n) :
     (coweightBaseDiagram lam hlam).rowLen i = (lam i - minEntry lam).toNat :=
   rowLen_shiftedDiagram lam hlam (minEntry lam) i
+
 @[simp] theorem rowLen_coweightBaseDiagram_eq_zero_of_le {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) {i : ℕ} (hi : n ≤ i) :
     (coweightBaseDiagram lam hlam).rowLen i = 0 :=
   rowLen_shiftedDiagram_eq_zero_of_le lam hlam (minEntry lam) hi
+
 /-- Integer cast of the $i$-th row length of `coweightBaseDiagram`. -/
 theorem natCast_rowLen_coweightBaseDiagram {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) (i : Fin n) :
     ((coweightBaseDiagram lam hlam).rowLen i : ℤ) = lam i - minEntry lam := by
   rw [rowLen_coweightBaseDiagram, Int.toNat_of_nonneg (sub_nonneg.mpr (minEntry_le hlam i))]
+
 /-- Coarse height bound $\mathrm{colLen}_0(\Delta_0(\lambda)) \le n$. -/
 theorem colLen_zero_coweightBaseDiagram_le {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) : (coweightBaseDiagram lam hlam).colLen 0 ≤ n :=
   colLen_zero_shiftedDiagram_le lam hlam (minEntry lam)
+
 /-- Sharp height bound $\mathrm{colLen}_0(\Delta_0(\lambda)) \le n - 1$ (row $n - 1$ vanishes). -/
 theorem colLen_zero_coweightBaseDiagram_le_pred {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) : (coweightBaseDiagram lam hlam).colLen 0 ≤ n - 1 := by
@@ -547,6 +614,7 @@ theorem colLen_zero_coweightBaseDiagram_le_pred {n : ℕ} (lam : Fin n → ℤ)
       rw [rowLen_coweightBaseDiagram, minEntry_succ, sub_self, Int.toNat_zero]
     simp only [Fin.val_last] at hlast
     omega
+
 @[simp] theorem coweightBaseDiagram_zero {n : ℕ} :
     coweightBaseDiagram (0 : Fin n → ℤ) isDominantCoweight_zero = ⊥ := by
   refine YoungDiagram.rowLen_injective (funext fun i ↦ ?_)
@@ -554,6 +622,7 @@ theorem colLen_zero_coweightBaseDiagram_le_pred {n : ℕ} (lam : Fin n → ℤ)
   · simpa using rowLen_coweightBaseDiagram (0 : Fin n → ℤ) isDominantCoweight_zero ⟨i, hi⟩
   · simpa using rowLen_coweightBaseDiagram_eq_zero_of_le (0 : Fin n → ℤ)
       isDominantCoweight_zero (Nat.le_of_not_lt hi)
+
 /-- Central translation preserves `coweightBaseDiagram`. -/
 @[simp] theorem coweightBaseDiagram_shiftCoweight {n : ℕ} (c : ℤ) (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) :
@@ -568,6 +637,7 @@ theorem colLen_zero_coweightBaseDiagram_le_pred {n : ℕ} (lam : Fin n → ℤ)
     omega
   · rw [rowLen_coweightBaseDiagram_eq_zero_of_le _ _ (Nat.le_of_not_lt hi),
       rowLen_coweightBaseDiagram_eq_zero_of_le _ _ (Nat.le_of_not_lt hi)]
+
 /-- Number of boxes of `coweightBaseDiagram` equals $|\lambda| - n \cdot m_{\min}(\lambda)$. -/
 theorem natCast_card_coweightBaseDiagram {n : ℕ} (lam : Fin n → ℤ)
     (hlam : IsDominantCoweight lam) :
@@ -579,6 +649,7 @@ theorem natCast_card_coweightBaseDiagram {n : ℕ} (lam : Fin n → ℤ)
       = ∑ i : Fin n, (lam i - minEntry lam) :=
           Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (sub_nonneg.mpr (minEntry_le hlam i))
     _ = coweightSum lam - (n : ℤ) * minEntry lam := by simp [coweightSum, Finset.sum_sub_distrib]
+
 /-- Canonical bijection ($n \ge 1$) between dominant coweights and `{μ // colLen 0 ≤ n - 1} × ℤ`. -/
 @[expose] def dominantCoweightEquivDiagramShift {n : ℕ} (hn : 0 < n) :
     {lam : Fin n → ℤ // IsDominantCoweight lam} ≃
@@ -616,6 +687,7 @@ $\lambda \in \mathbb{Z}^n$ at Satake parameters $\alpha : \mathrm{Fin}\,n \to R^
   (((∏ i : Fin n, alpha i) ^ minEntry lam : Rˣ) : R) *
     MvPolynomial.eval (fun i ↦ (alpha i : R))
       (TauCeti.diagramSchurPoly n R (coweightBaseDiagram lam hlam))
+
 /-- Unfolding formula for `laurentSchur`. -/
 theorem laurentSchur_def (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) (hlam : IsDominantCoweight lam) :
     laurentSchur alpha lam hlam =
@@ -626,10 +698,12 @@ theorem laurentSchur_def (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) (hlam : I
 /-- Totalized Laurent–Schur character on $\mathbb{Z}^n$ (`0` outside the dominant cone). -/
 @[expose] noncomputable def dominantSchurOrZero (alpha : Fin n → Rˣ) (lam : Fin n → ℤ) : R :=
   if h : IsDominantCoweight lam then laurentSchur alpha lam h else 0
+
 @[simp] theorem dominantSchurOrZero_of_dominant (alpha : Fin n → Rˣ) {lam : Fin n → ℤ}
     (hlam : IsDominantCoweight lam) :
     dominantSchurOrZero alpha lam = laurentSchur alpha lam hlam := by
   simp [dominantSchurOrZero, hlam]
+
 @[simp] theorem dominantSchurOrZero_of_not_dominant (alpha : Fin n → Rˣ) {lam : Fin n → ℤ}
     (hlam : ¬IsDominantCoweight lam) :
     dominantSchurOrZero alpha lam = 0 := by simp [dominantSchurOrZero, hlam]
@@ -1037,6 +1111,7 @@ section LowRankEvaluations
 /-- Every coweight in rank $1$ is automatically dominant. -/
 theorem isDominantCoweight_fin_one (lam : Fin 1 → ℤ) : IsDominantCoweight lam :=
   fun i j _ ↦ by rw [Subsingleton.elim i j]
+
 /-- Rank-$1$ Laurent–Schur evaluation: $s_{(\lambda_0)}(\alpha_0) = \alpha_0^{\lambda_0}$. -/
 theorem laurentSchur_fin_one {R : Type*} [CommRing R]
     (alpha : Fin 1 → Rˣ) (lam : Fin 1 → ℤ) :
@@ -1047,6 +1122,7 @@ theorem laurentSchur_fin_one {R : Type*} [CommRing R]
       (colLen_zero_coweightBaseDiagram_le_pred lam (isDominantCoweight_fin_one lam))
   rw [laurentSchur_def, hbot, TauCeti.diagramSchurPoly_bot, map_one, mul_one,
     Fin.prod_univ_one, minEntry_succ, Fin.last_zero]
+
 /-- Explicit rank-$2$ Weyl $2\rho$ formula $\langle 2\rho, (a, b) \rangle = a - b$. -/
 theorem weylTwoRhoExponent_fin_two (a b : ℤ) :
     weylTwoRhoExponent (![a, b] : Fin 2 → ℤ) = a - b := by
@@ -1095,26 +1171,32 @@ theorem laurentSchur_fin_two {R : Type*} [CommRing R]
 /-- Non-effective dominant witness $\lambda = (2, -1)$ on $\mathrm{GL}_2$. -/
 theorem isDominantCoweight_two_neg_one : IsDominantCoweight (![2, -1] : Fin 2 → ℤ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+
 /-- Effective dominant witness $\lambda = (2, 1)$ on $\mathrm{GL}_2$. -/
 private theorem witness_isDominantCoweight_gl2_eff :
     IsDominantCoweight (![2, 1] : Fin 2 → ℤ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+
 /-- Effectiveness witness $\lambda = (2, 1)$ on $\mathrm{GL}_2$. -/
 private theorem witness_isEffectiveCoweight_gl2 :
     IsEffectiveCoweight (![2, 1] : Fin 2 → ℤ) := by
   intro i; fin_cases i <;> simp
+
 /-- Staircase effective dominant witness $\lambda = (2, 1, 0)$ on $\mathrm{GL}_3$. -/
 private theorem witness_isDominantCoweight_gl3_stair :
     IsDominantCoweight (![2, 1, 0] : Fin 3 → ℤ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+
 /-- Staircase effectiveness witness $\lambda = (2, 1, 0)$ on $\mathrm{GL}_3$. -/
 private theorem witness_isEffectiveCoweight_gl3_stair :
     IsEffectiveCoweight (![2, 1, 0] : Fin 3 → ℤ) := by
   intro i; fin_cases i <;> simp
+
 /-- Self-contragredient adjoint dominant witness $\theta = (1, 0, -1)$ on $\mathrm{GL}_3$. -/
 theorem isDominantCoweight_one_zero_neg_one :
     IsDominantCoweight (![1, 0, -1] : Fin 3 → ℤ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
+
 /-- Factored Laurent–Schur evaluation of $\lambda = (2, -1)$ on $\mathrm{GL}_2$. -/
 theorem laurentSchur_gl2_two_neg_one {R : Type*} [CommRing R] (alpha : Fin 2 → Rˣ) :
     laurentSchur alpha (![2, -1] : Fin 2 → ℤ) isDominantCoweight_two_neg_one =
@@ -1126,6 +1208,7 @@ theorem laurentSchur_gl2_two_neg_one {R : Type*} [CommRing R] (alpha : Fin 2 →
   rw [htoNat, zpow_neg_one]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   ring
+
 /-- Expanded sum $\alpha_0^2\alpha_1^{-1} + \alpha_0 + \alpha_1 + \alpha_0^{-1}\alpha_1^2$. -/
 theorem laurentSchur_gl2_two_neg_one_expanded {R : Type*} [CommRing R] (alpha : Fin 2 → Rˣ) :
     laurentSchur alpha (![2, -1] : Fin 2 → ℤ) isDominantCoweight_two_neg_one =
@@ -1208,10 +1291,12 @@ section SharpnessCounterexamples
 theorem not_isDominantCoweight_zero_one : ¬IsDominantCoweight (![0, 1] : Fin 2 → ℤ) := fun h ↦ by
   have h01 := h (show (0 : Fin 2) ≤ 1 by simp)
   simp at h01
+
 /-- Sharpness (a2): `dominantSchurOrZero` vanishes on the non-dominant coweight $(0, 1)$. -/
 theorem dominantSchurOrZero_zero_one_eq_zero {R : Type*} [CommRing R] (alpha : Fin 2 → Rˣ) :
     dominantSchurOrZero alpha (![0, 1] : Fin 2 → ℤ) = 0 :=
   dominantSchurOrZero_of_not_dominant alpha not_isDominantCoweight_zero_one
+
 /-- Sharpness (a3): without dominance, $\langle 2\rho, (0, 1) \rangle = -1 < 0$. -/
 theorem weylTwoRhoExponent_zero_one_lt_zero :
     weylTwoRhoExponent (![0, 1] : Fin 2 → ℤ) = -1 ∧
@@ -1224,6 +1309,7 @@ theorem weylTwoRhoExponent_zero_one_lt_zero :
 /-- Single-column Young diagram $C_h$ of height $h \in \mathbb{N}$. -/
 @[expose] def tallColumnDiagram (h : ℕ) : YoungDiagram :=
   YoungDiagram.ofRowLensFin (fun _ : Fin h ↦ 1) (fun _ _ _ ↦ le_rfl)
+
 @[simp] theorem colLen_zero_tallColumnDiagram (h : ℕ) : (tallColumnDiagram h).colLen 0 = h := by
   have hle : (tallColumnDiagram h).colLen 0 ≤ h := YoungDiagram.colLen_zero_ofRowLensFin_le _ _
   have hge : h ≤ (tallColumnDiagram h).colLen 0 := by
@@ -1244,6 +1330,7 @@ theorem diagramSchurPoly_tallColumnDiagram_eq_zero (n : ℕ) (R : Type*) [CommSe
   apply TauCeti.diagramSchurPoly_eq_zero_of_lt_colLen
   rw [colLen_zero_tallColumnDiagram]
   exact Nat.lt_succ_self n
+
 /-- Sharpness (b2): $\nu.\mathrm{colLen}_0 > n$ breaks the full-column shift over $\mathbb{Z}$. -/
 theorem tallColumnDiagram_fullColumn_shift_counterexample (n : ℕ) :
     (∀ j < n, (tallColumnDiagram (n + 1)).rowLen j = (⊥ : YoungDiagram).rowLen j + 1) ∧

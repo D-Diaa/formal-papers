@@ -82,20 +82,26 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 Defined directly to avoid scoped `Norm (Matrix ι κ ℝ)` instance diamonds. -/
 def frobNorm (A : Matrix ι κ ℝ) : ℝ :=
   Real.sqrt (∑ i : ι, ∑ j : κ, (A i j) ^ 2)
+
 /-- Definitional unfolding of `frobNorm`. -/
 theorem frobNorm_def (A : Matrix ι κ ℝ) :
     frobNorm A = Real.sqrt (∑ i : ι, ∑ j : κ, (A i j) ^ 2) := by rfl
+
 /-- `frobNorm A` is always nonnegative. -/
 @[simp] theorem frobNorm_nonneg (A : Matrix ι κ ℝ) : 0 ≤ frobNorm A := Real.sqrt_nonneg _
+
 /-- Squared Frobenius norm equals the sum of squared entries. -/
 @[simp, grind =]
 theorem frobNorm_sq (A : Matrix ι κ ℝ) : frobNorm A ^ 2 = ∑ i : ι, ∑ j : κ, (A i j) ^ 2 :=
   Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- The Frobenius norm of the zero matrix vanishes. -/
 @[simp] theorem frobNorm_zero : frobNorm (0 : Matrix ι κ ℝ) = 0 := by simp [frobNorm_def]
+
 /-- Negation preserves the Frobenius norm. -/
 @[simp]
 theorem frobNorm_neg (A : Matrix ι κ ℝ) : frobNorm (-A) = frobNorm A := by simp [frobNorm_def]
+
 /-- Triangle inequality for the Frobenius norm. -/
 theorem frobNorm_add_le (A B : Matrix ι κ ℝ) : frobNorm (A + B) ≤ frobNorm A + frobNorm B := by
   have hcs : ∑ i : ι, ∑ j : κ, A i j * B i j ≤ frobNorm A * frobNorm B := by
@@ -115,9 +121,11 @@ theorem frobNorm_add_le (A B : Matrix ι κ ℝ) : frobNorm (A + B) ≤ frobNorm
     linarith
   simpa only [Real.sqrt_sq (frobNorm_nonneg _),
     Real.sqrt_sq (add_nonneg (frobNorm_nonneg A) (frobNorm_nonneg B))] using Real.sqrt_le_sqrt hsq
+
 /-- Subadditivity of `frobNorm` under matrix subtraction. -/
 theorem frobNorm_sub_le (A B : Matrix ι κ ℝ) : frobNorm (A - B) ≤ frobNorm A + frobNorm B := by
   simpa only [sub_eq_add_neg, frobNorm_neg] using frobNorm_add_le A (-B)
+
 /-- Every matrix entry has absolute value bounded by the Frobenius norm. -/
 theorem abs_entry_le_frobNorm (A : Matrix ι κ ℝ) (i : ι) (j : κ) : |A i j| ≤ frobNorm A := by
   have hsq : (A i j) ^ 2 ≤ frobNorm A ^ 2 := by
@@ -127,12 +135,14 @@ theorem abs_entry_le_frobNorm (A : Matrix ι κ ℝ) (i : ι) (j : κ) : |A i j|
       (Finset.single_le_sum (f := fun i' : ι ↦ ∑ j' : κ, (A i' j') ^ 2)
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i))
   simpa only [Real.sqrt_sq_eq_abs, Real.sqrt_sq (frobNorm_nonneg A)] using Real.sqrt_le_sqrt hsq
+
 /-- Each column's squared Euclidean norm is bounded by `frobNorm A ^ 2`. -/
 theorem sum_col_sq_le_frobNorm_sq (A : Matrix ι κ ℝ) (j : κ) :
     ∑ i : ι, (A i j) ^ 2 ≤ frobNorm A ^ 2 := by
   rw [frobNorm_sq]
   exact Finset.sum_le_sum fun i _ ↦ Finset.single_le_sum (f := fun j' : κ ↦ (A i j') ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)
+
 /-- Operator-norm domination by Frobenius norm: `‖toLp 2 (A *ᵥ x.ofLp)‖ ≤ frobNorm A * ‖x‖`. -/
 theorem norm_mulVec_le (A : Matrix ι κ ℝ) (x : EuclideanSpace ℝ κ) :
     ‖WithLp.toLp 2 (A.mulVec x.ofLp)‖ ≤ frobNorm A * ‖x‖ := by

@@ -88,6 +88,7 @@ instance instCategoryStruct : CategoryStruct (TwoCellOp B) where
   comp f g := ⟨f.unco ≫ g.unco⟩
 
 @[simp] lemma id_unco (a : TwoCellOp B) : (𝟙 a : a ⟶ a).unco = 𝟙 a.as := rfl
+
 @[simp] lemma comp_unco {a b c : TwoCellOp B} (f : a ⟶ b) (g : b ⟶ c) :
     (f ≫ g).unco = f.unco ≫ g.unco := rfl
 
@@ -111,6 +112,7 @@ instance instCategoryHom (a b : TwoCellOp B) : Category.{w} (a ⟶ b) where
 
 @[simp] lemma id_unco₂ {a b : TwoCellOp B} (f : a ⟶ b) :
     (𝟙 f : f ⟶ f).unco₂ = 𝟙 f.unco := rfl
+
 @[simp] lemma comp_unco₂ {a b : TwoCellOp B} {f g h : a ⟶ b} (η : f ⟶ g) (θ : g ⟶ h) :
     (η ≫ θ).unco₂ = θ.unco₂ ≫ η.unco₂ := rfl
 
@@ -184,18 +186,25 @@ abbrev toHom₂ {a b : TwoCellOp B} {f g : a ⟶ b} (η : f ⟶ g) : toHom g ⟶
 
 @[simp] lemma whiskerLeft_unco₂ {a b c : TwoCellOp B} (f : a ⟶ b) {g h : b ⟶ c} (η : g ⟶ h) :
     (f ◁ η).unco₂ = f.unco ◁ η.unco₂ := rfl
+
 @[simp] lemma whiskerRight_unco₂ {a b c : TwoCellOp B} {f g : a ⟶ b} (η : f ⟶ g) (h : b ⟶ c) :
     (η ▷ h).unco₂ = η.unco₂ ▷ h.unco := rfl
+
 @[simp] lemma associator_hom_unco₂ {a b c d : TwoCellOp B} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
     (α_ f g h).hom.unco₂ = (α_ f.unco g.unco h.unco).inv := rfl
+
 @[simp] lemma associator_inv_unco₂ {a b c d : TwoCellOp B} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
     (α_ f g h).inv.unco₂ = (α_ f.unco g.unco h.unco).hom := rfl
+
 @[simp] lemma leftUnitor_hom_unco₂ {a b : TwoCellOp B} (f : a ⟶ b) :
     (λ_ f).hom.unco₂ = (λ_ f.unco).inv := rfl
+
 @[simp] lemma leftUnitor_inv_unco₂ {a b : TwoCellOp B} (f : a ⟶ b) :
     (λ_ f).inv.unco₂ = (λ_ f.unco).hom := rfl
+
 @[simp] lemma rightUnitor_hom_unco₂ {a b : TwoCellOp B} (f : a ⟶ b) :
     (ρ_ f).hom.unco₂ = (ρ_ f.unco).inv := rfl
+
 @[simp] lemma rightUnitor_inv_unco₂ {a b : TwoCellOp B} (f : a ⟶ b) :
     (ρ_ f).inv.unco₂ = (ρ_ f.unco).hom := rfl
 

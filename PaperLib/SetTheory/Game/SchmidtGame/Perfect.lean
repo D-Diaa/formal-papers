@@ -58,11 +58,14 @@ section PrivateHelpers
 
 private def snocI {n : ℕ} (f : Fin n → Interval) (x : Interval) : Fin (n + 1) → Interval :=
   fun i ↦ if h : i.val < n then f ⟨i.val, h⟩ else x
+
 private lemma snocI_of_lt {n : ℕ} (f : Fin n → Interval) (x : Interval)
     (i : Fin (n + 1)) (hi : i.val < n) : snocI f x i = f ⟨i.val, hi⟩ := by
   simp only [snocI, hi, ↓reduceDIte]
+
 private lemma snocI_castSucc {n : ℕ} (f : Fin n → Interval) (x : Interval) (i : Fin n) :
     snocI f x i.castSucc = f i := snocI_of_lt f x i.castSucc i.isLt
+
 private lemma snocI_last {n : ℕ} (f : Fin n → Interval) (x : Interval) :
     snocI f x (Fin.last n) = x := by
   simp only [snocI, Fin.val_last, lt_self_iff_false, ↓reduceDIte]
@@ -70,9 +73,11 @@ private lemma snocI_last {n : ℕ} (f : Fin n → Interval) (x : Interval) :
 private def flushMove : Bool → ℝ → Interval → Interval
   | false, r, I => ⟨I.left, I.left + r * I.length⟩
   | true, r, I => ⟨I.right - r * I.length, I.right⟩
+
 private lemma length_flushMove (side : Bool) (r : ℝ) (I : Interval) :
     (flushMove side r I).length = r * I.length := by
   cases side <;> (rw [Interval.length_def]; dsimp only [flushMove]; ring)
+
 private lemma isLegalMove_flushMove (side : Bool) {r : ℝ} {I : Interval}
     (hr0 : 0 < r) (hr1 : r ≤ 1) (hI : IsPosInterval I) : IsLegalMove r I (flushMove side r I) := by
   rw [isLegalMove_iff, isPosInterval_iff, length_flushMove]
@@ -160,6 +165,7 @@ private lemma exists_flushPush_steps {a b : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hb
   linarith
 
 private def bitPrefix (s : ℕ → Bool) (n : ℕ) : Fin n → Bool := fun i ↦ s i.val
+
 private lemma bitPrefix_succ (s : ℕ → Bool) (n : ℕ) :
     bitPrefix s (n + 1) = Fin.snoc (bitPrefix s n) (s n) := funext fun i ↦
   Fin.lastCases (by simp [bitPrefix, Fin.snoc_last])
@@ -536,10 +542,12 @@ private def aliceTree (β : ℝ) (τ : AliceStrategy) (M : ℕ) (B₀ : Interval
     (k : ℕ) → (Fin k → Bool) → (Fin (M * k + 1) → Interval)
   | 0, _ => fun _ ↦ B₀
   | k + 1, w => alicePush β τ (w (Fin.last k)) M (aliceTree β τ M B₀ k (Fin.init w))
+
 private lemma aliceTree_snoc (β : ℝ) (τ : AliceStrategy) (M : ℕ) (B₀ : Interval)
     (k : ℕ) (w : Fin k → Bool) (b : Bool) :
     aliceTree β τ M B₀ (k + 1) (Fin.snoc w b) = alicePush β τ b M (aliceTree β τ M B₀ k w) := by
   simp only [aliceTree, Fin.snoc_last, Fin.init_snoc]
+
 private lemma aliceTree_prefix_eq (β : ℝ) (τ : AliceStrategy) (M : ℕ) (B₀ : Interval)
     (s : ℕ → Bool) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (j : Fin (M * k₁ + 1)) :
     aliceTree β τ M B₀ k₂ (bitPrefix s k₂)
@@ -558,10 +566,12 @@ private def bobTree (α : ℝ) (σ : BobStrategy) (M : ℕ) :
     (k : ℕ) → (Fin k → Bool) → (Fin (M * k) → Interval)
   | 0, _ => Fin.elim0
   | k + 1, w => bobPush α σ (w (Fin.last k)) M (bobTree α σ M k (Fin.init w))
+
 private lemma bobTree_snoc (α : ℝ) (σ : BobStrategy) (M : ℕ)
     (k : ℕ) (w : Fin k → Bool) (b : Bool) :
     bobTree α σ M (k + 1) (Fin.snoc w b) = bobPush α σ b M (bobTree α σ M k w) := by
   simp only [bobTree, Fin.snoc_last, Fin.init_snoc]
+
 private lemma bobTree_prefix_eq (α : ℝ) (σ : BobStrategy) (M : ℕ)
     (s : ℕ → Bool) {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (j : Fin (M * k₁)) :
     bobTree α σ M k₂ (bitPrefix s k₂)

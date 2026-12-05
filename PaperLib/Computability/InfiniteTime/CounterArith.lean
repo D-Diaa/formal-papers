@@ -40,6 +40,7 @@ variable {K : ℕ}
 def zeroReg (r : Fin K) : RegProg K := .whileDec r .skip
 
 lemma zeroReg_def (r : Fin K) : zeroReg r = .whileDec r .skip := rfl
+
 /-- Evaluation of `zeroReg r`: clears `r` to `0` and preserves all other registers. -/
 theorem eval_zeroReg (r : Fin K) (regs : Fin K → ℕ) :
     (zeroReg r).Eval regs (Function.update regs r 0) := by
@@ -63,6 +64,7 @@ lemma addConst_def (r : Fin K) (n : ℕ) :
   cases n <;> rfl
 
 @[simp, grind =] lemma addConst_zero (r : Fin K) : addConst r 0 = .skip := rfl
+
 @[simp, grind =] lemma addConst_succ (r : Fin K) (n : ℕ) :
     addConst r (n + 1) = .seq (addConst r n) (.inc r) := rfl
 
@@ -78,6 +80,7 @@ theorem eval_addConst (r : Fin K) (n : ℕ) (regs : Fin K → ℕ) :
 
 /-- Sets register `r` to the constant `n : ℕ`, leaving all other registers unchanged. -/
 def setReg (r : Fin K) (n : ℕ) : RegProg K := .seq (zeroReg r) (addConst r n)
+
 lemma setReg_def (r : Fin K) (n : ℕ) : setReg r n = .seq (zeroReg r) (addConst r n) := rfl
 
 /-- Evaluation of `setReg r n`: assigns `n` to register `r` and preserves all other registers. -/

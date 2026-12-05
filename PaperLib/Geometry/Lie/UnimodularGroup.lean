@@ -1117,8 +1117,10 @@ noncomputable instance : Group RealAffineGroup where
       ring
 
 @[simp] theorem one_toPair : ((1 : RealAffineGroup).toPair) = (1, 0) := rfl
+
 @[simp] theorem mul_toPair (g h : RealAffineGroup) :
     (g * h).toPair = (g.toPair.1 * h.toPair.1, g.toPair.2 + g.toPair.1 * h.toPair.2) := rfl
+
 @[simp] theorem inv_toPair (g : RealAffineGroup) :
     g⁻¹.toPair = (g.toPair.1⁻¹, -g.toPair.1⁻¹ * g.toPair.2) := rfl
 

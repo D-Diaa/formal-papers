@@ -140,9 +140,11 @@ variable {k G V : Type*} [CommSemiring k] [AddCommMonoid V] [Module k V]
 /-- Contragredient (dual) projective lift on `Module.Dual k V`, acting via `(ρ g).symm`. -/
 def dualProjectiveRep (ρ : G → V ≃ₗ[k] V) (g : G) : Module.Dual k V ≃ₗ[k] Module.Dual k V :=
   ((ρ g).symm).dualMap
+
 /-- Definitional unfolding of `dualProjectiveRep`. -/
 theorem dualProjectiveRep_def (ρ : G → V ≃ₗ[k] V) (g : G) :
     dualProjectiveRep ρ g = ((ρ g).symm).dualMap := (rfl)
+
 /-- Pointwise evaluation of `dualProjectiveRep ρ g` on `φ : Module.Dual k V` and `v : V`. -/
 @[simp, grind =] theorem dualProjectiveRep_apply (ρ : G → V ≃ₗ[k] V) (g : G)
     (φ : Module.Dual k V) (v : V) : dualProjectiveRep ρ g φ v = φ ((ρ g).symm v) := (rfl)
@@ -197,9 +199,11 @@ variable {k G V : Type*} [Semiring k] [AddCommMonoid V] [Module k V] {ρ : G →
 `g : G` and `w ∈ W`. -/
 def IsProjectiveSubmodule (ρ : G → V ≃ₗ[k] V) (W : Submodule k V) : Prop :=
   ∀ g : G, ∀ w ∈ W, ρ g w ∈ W
+
 /-- Definitional unfolding of `IsProjectiveSubmodule`. -/
 theorem isProjectiveSubmodule_def (ρ : G → V ≃ₗ[k] V) (W : Submodule k V) :
     IsProjectiveSubmodule ρ W = ∀ g : G, ∀ w ∈ W, ρ g w ∈ W := (rfl)
+
 /-- Pointwise membership characterization of `IsProjectiveSubmodule ρ W`. -/
 @[grind =] theorem isProjectiveSubmodule_iff {W : Submodule k V} :
     IsProjectiveSubmodule ρ W ↔ ∀ g : G, ∀ w ∈ W, ρ g w ∈ W := Iff.rfl
@@ -213,6 +217,7 @@ private theorem isProjectiveSubmodule_iff_map_le {W : Submodule k V} :
 @[simp] theorem isProjectiveSubmodule_bot (ρ : G → V ≃ₗ[k] V) :
     IsProjectiveSubmodule ρ (⊥ : Submodule k V) := by
   intro g w hw; rw [Submodule.mem_bot] at hw ⊢; rw [hw, map_zero]
+
 /-- The whole module `⊤` is invariant under every lift `ρ`. -/
 @[simp] theorem isProjectiveSubmodule_top (ρ : G → V ≃ₗ[k] V) :
     IsProjectiveSubmodule ρ (⊤ : Submodule k V) := fun _ _ _ ↦ Submodule.mem_top
@@ -276,30 +281,37 @@ instance instCompleteLatticeIsProjectiveSubmodule (ρ : G → V ≃ₗ[k] V) :
 /-- Coercion of `⊥` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}` to `Submodule k V`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_bot (ρ : G → V ≃ₗ[k] V) :
     ((⊥ : {W : Submodule k V // IsProjectiveSubmodule ρ W}) : Submodule k V) = ⊥ := (rfl)
+
 /-- Coercion of `⊤` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}` to `Submodule k V`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_top (ρ : G → V ≃ₗ[k] V) :
     ((⊤ : {W : Submodule k V // IsProjectiveSubmodule ρ W}) : Submodule k V) = ⊤ := (rfl)
+
 /-- Coercion of `W₁ ⊔ W₂` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_sup
     (W₁ W₂ : {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
     ((W₁ ⊔ W₂ : {W // IsProjectiveSubmodule ρ W}) : Submodule k V) = W₁.1 ⊔ W₂.1 := (rfl)
+
 /-- Coercion of `W₁ ⊓ W₂` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_inf
     (W₁ W₂ : {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
     ((W₁ ⊓ W₂ : {W // IsProjectiveSubmodule ρ W}) : Submodule k V) = W₁.1 ⊓ W₂.1 := (rfl)
+
 /-- Coercion of `sSup S` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_sSup
     (S : Set {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
     ((sSup S : {W // IsProjectiveSubmodule ρ W}) : Submodule k V) = sSup (Subtype.val '' S) := (rfl)
+
 /-- Coercion of `sInf S` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_sInf
     (S : Set {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
     ((sInf S : {W // IsProjectiveSubmodule ρ W}) : Submodule k V) = sInf (Subtype.val '' S) := (rfl)
+
 /-- Coercion of `⨆ i, W i` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_iSup {ι : Sort*}
     (W : ι → {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
     ((⨆ i, W i : {W // IsProjectiveSubmodule ρ W}) : Submodule k V) = ⨆ i, (W i).1 := by
   rw [iSup, coe_sSup, ← Set.range_comp]; rfl
+
 /-- Coercion of `⨅ i, W i` in `{W : Submodule k V // IsProjectiveSubmodule ρ W}`. -/
 @[simp] theorem IsProjectiveSubmodule.coe_iInf {ι : Sort*}
     (W : ι → {W : Submodule k V // IsProjectiveSubmodule ρ W}) :
@@ -344,9 +356,11 @@ via `Module.compHom V hρ.toAlgHom.toRingHom`. -/
 @[instance_reducible] noncomputable def IsProjectiveRep.toTwistedModule (hρ : IsProjectiveRep ρ α) :
     let := hρ.isFactorSet; Module (twistedMonoidAlgebra k G α) V :=
   let := hρ.isFactorSet; Module.compHom V hρ.toAlgHom.toRingHom
+
 /-- Definitional unfolding of `IsProjectiveRep.toTwistedModule`. -/
 theorem IsProjectiveRep.toTwistedModule_def (hρ : IsProjectiveRep ρ α) : let := hρ.isFactorSet
     hρ.toTwistedModule = Module.compHom V hρ.toAlgHom.toRingHom := (rfl)
+
 /-- Scalar multiplication under `hρ.toTwistedModule` acts via `hρ.toAlgHom`. -/
 @[simp] theorem IsProjectiveRep.toTwistedModule_smul (hρ : IsProjectiveRep ρ α) :
     let := hρ.isFactorSet; let := hρ.toTwistedModule
@@ -375,14 +389,17 @@ noncomputable def IsProjectiveRep.twistedSubmoduleOrderIso (hρ : IsProjectiveRe
     let := hρ.isFactorSet
     ∀ (M : @Submodule (twistedMonoidAlgebra k G α) V _ _ hρ.toTwistedModule) (v : V),
       v ∈ (hρ.twistedSubmoduleOrderIso M : Submodule k V) ↔ v ∈ M := fun _ _ ↦ Iff.rfl
+
 /-- Carrier set of `hρ.twistedSubmoduleOrderIso M`. -/
 @[simp] theorem IsProjectiveRep.coe_twistedSubmoduleOrderIso_apply (hρ : IsProjectiveRep ρ α) :
     let := hρ.isFactorSet; ∀ M : @Submodule (twistedMonoidAlgebra k G α) V _ _ hρ.toTwistedModule,
       ((hρ.twistedSubmoduleOrderIso M : Submodule k V) : Set V) = (M : Set V) := fun _ ↦ rfl
+
 /-- Membership in `hρ.twistedSubmoduleOrderIso.symm W` coincides with membership in `W`. -/
 @[simp] theorem IsProjectiveRep.mem_twistedSubmoduleOrderIso_symm_apply (hρ : IsProjectiveRep ρ α)
     (W : {W : Submodule k V // IsProjectiveSubmodule ρ W}) (v : V) : let := hρ.isFactorSet
     v ∈ hρ.twistedSubmoduleOrderIso.symm W ↔ v ∈ (W : Submodule k V) := Iff.rfl
+
 /-- Carrier set of `hρ.twistedSubmoduleOrderIso.symm W`. -/
 @[simp] theorem IsProjectiveRep.coe_twistedSubmoduleOrderIso_symm_apply (hρ : IsProjectiveRep ρ α)
     (W : {W : Submodule k V // IsProjectiveSubmodule ρ W}) : let := hρ.isFactorSet
@@ -421,14 +438,17 @@ def projectiveSubrep (hρ : IsProjectiveRep ρ α) (hW : IsProjectiveSubmodule �
   invFun w := ⟨(ρ g).symm w, hW.symm_mem hρ g w.2⟩
   left_inv w := Subtype.ext ((ρ g).symm_apply_apply w)
   right_inv w := Subtype.ext ((ρ g).apply_symm_apply w)
+
 /-- Underlying linear map of `projectiveSubrep hρ hW g`. -/
 theorem projectiveSubrep_def (hρ : IsProjectiveRep ρ α) (hW : IsProjectiveSubmodule ρ W) (g : G) :
     (projectiveSubrep hρ hW g).toLinearMap =
       (ρ g : V →ₗ[k] V).restrict (isProjectiveSubmodule_iff.mp hW g) := (rfl)
+
 /-- Coercion to `V` of `projectiveSubrep hρ hW g w`. -/
 @[simp, grind =] theorem coe_projectiveSubrep_apply (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (w : W) :
     (projectiveSubrep hρ hW g w : V) = ρ g w := (rfl)
+
 /-- Coercion to `V` of `(projectiveSubrep hρ hW g).symm w`. -/
 @[simp, grind =] theorem coe_projectiveSubrep_symm_apply (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (w : W) :
@@ -457,23 +477,28 @@ def projectiveQuotient (hρ : IsProjectiveRep ρ α) (hW : IsProjectiveSubmodule
     (W.mapQ W ((ρ g).symm : V →ₗ[k] V) (fun w hw ↦ hW.symm_mem hρ g hw))
     (by apply Submodule.linearMap_qext; ext v; simp)
     (by apply Submodule.linearMap_qext; ext v; simp)
+
 /-- Underlying linear map of `projectiveQuotient hρ hW g`. -/
 theorem projectiveQuotient_def (hρ : IsProjectiveRep ρ α) (hW : IsProjectiveSubmodule ρ W) (g : G) :
     (projectiveQuotient hρ hW g).toLinearMap =
       W.mapQ W (ρ g : V →ₗ[k] V) (fun w hw ↦ isProjectiveSubmodule_iff.mp hW g w hw) := (rfl)
+
 /-- Action of `projectiveQuotient hρ hW g` on a quotient class `Submodule.Quotient.mk v`. -/
 @[simp, grind =] theorem projectiveQuotient_mk (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (v : V) :
     projectiveQuotient hρ hW g (Submodule.Quotient.mk v) = Submodule.Quotient.mk (ρ g v) := (rfl)
+
 /-- Action of `(projectiveQuotient hρ hW g).symm` on `Submodule.Quotient.mk v`. -/
 @[simp, grind =] theorem projectiveQuotient_symm_mk (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (v : V) :
     (projectiveQuotient hρ hW g).symm (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk ((ρ g).symm v) := (rfl)
+
 /-- Action of `projectiveQuotient hρ hW g` on `W.mkQ v`. -/
 @[grind =] theorem projectiveQuotient_mkQ (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (v : V) :
     projectiveQuotient hρ hW g (W.mkQ v) = W.mkQ (ρ g v) := (rfl)
+
 /-- Action of `(projectiveQuotient hρ hW g).symm` on `W.mkQ v`. -/
 @[grind =] theorem projectiveQuotient_symm_mkQ (hρ : IsProjectiveRep ρ α)
     (hW : IsProjectiveSubmodule ρ W) (g : G) (v : V) :
@@ -506,10 +531,12 @@ variable {k G V₁ V₂ V₃ : Type*} [Semiring k] [AddCommMonoid V₁] [Module 
 `f (ρ₁ g x) = ρ₂ g (f x)` for all `g : G` and `x : V₁`. -/
 def IsProjectiveIntertwining (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂)
     (f : V₁ →ₗ[k] V₂) : Prop := ∀ (g : G) (x : V₁), f (ρ₁ g x) = ρ₂ g (f x)
+
 /-- Definitional unfolding of `IsProjectiveIntertwining`. -/
 theorem isProjectiveIntertwining_def (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂)
     (f : V₁ →ₗ[k] V₂) :
     IsProjectiveIntertwining ρ₁ ρ₂ f = ∀ (g : G) (x : V₁), f (ρ₁ g x) = ρ₂ g (f x) := (rfl)
+
 /-- Pointwise characterization of `IsProjectiveIntertwining ρ₁ ρ₂ f`. -/
 @[grind =] theorem isProjectiveIntertwining_iff {f : V₁ →ₗ[k] V₂} :
     IsProjectiveIntertwining ρ₁ ρ₂ f ↔ ∀ (g : G) (x : V₁), f (ρ₁ g x) = ρ₂ g (f x) := Iff.rfl
@@ -553,6 +580,7 @@ variable {k G V V₁ V₂ : Type*} [Ring k] [AddCommGroup V] [Module k V]
 /-- Negation of a projective intertwining map is intertwining. -/
 theorem IsProjectiveIntertwining.neg {f : V₁ →ₗ[k] V₂} (hf : IsProjectiveIntertwining ρ₁ ρ₂ f) :
     IsProjectiveIntertwining ρ₁ ρ₂ (-f) := fun g x ↦ by simp [hf g x]
+
 /-- Difference of two projective intertwining maps is intertwining. -/
 theorem IsProjectiveIntertwining.sub {f₁ f₂ : V₁ →ₗ[k] V₂}
     (h₁ : IsProjectiveIntertwining ρ₁ ρ₂ f₁) (h₂ : IsProjectiveIntertwining ρ₁ ρ₂ f₂) :
@@ -564,10 +592,12 @@ def projectiveIntertwiningEndSubring (ρ : G → V ≃ₗ[k] V) : Subring (Modul
   one_mem' := isProjectiveIntertwining_id ρ; mul_mem' hf₁ hf₂ := hf₁.comp hf₂
   zero_mem' := isProjectiveIntertwining_zero ρ ρ; add_mem' hf₁ hf₂ := hf₁.add hf₂
   neg_mem' hf := hf.neg
+
 /-- Carrier set of `projectiveIntertwiningEndSubring ρ`. -/
 theorem projectiveIntertwiningEndSubring_def (ρ : G → V ≃ₗ[k] V) :
     (projectiveIntertwiningEndSubring ρ : Set (Module.End k V)) =
       {f | IsProjectiveIntertwining ρ ρ f} := (rfl)
+
 /-- Membership in `projectiveIntertwiningEndSubring ρ` is `IsProjectiveIntertwining ρ ρ`. -/
 @[simp, grind =] theorem mem_projectiveIntertwiningEndSubring {ρ : G → V ≃ₗ[k] V}
     {f : Module.End k V} :
@@ -592,10 +622,12 @@ def projectiveIntertwiningSubmodule (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ :
   carrier := {f | IsProjectiveIntertwining ρ₁ ρ₂ f}
   zero_mem' := isProjectiveIntertwining_zero ρ₁ ρ₂
   add_mem' h₁ h₂ := h₁.add h₂; smul_mem' c _ hf := hf.smul c
+
 /-- Carrier set of `projectiveIntertwiningSubmodule ρ₁ ρ₂`. -/
 theorem projectiveIntertwiningSubmodule_def (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂) :
     (projectiveIntertwiningSubmodule ρ₁ ρ₂ : Set (V₁ →ₗ[k] V₂)) =
       {f | IsProjectiveIntertwining ρ₁ ρ₂ f} := (rfl)
+
 /-- Membership in `projectiveIntertwiningSubmodule ρ₁ ρ₂` is `IsProjectiveIntertwining ρ₁ ρ₂`. -/
 @[simp, grind =] theorem mem_projectiveIntertwiningSubmodule {f : V₁ →ₗ[k] V₂} :
     f ∈ projectiveIntertwiningSubmodule ρ₁ ρ₂ ↔ IsProjectiveIntertwining ρ₁ ρ₂ f := Iff.rfl
@@ -604,10 +636,12 @@ theorem projectiveIntertwiningSubmodule_def (ρ₁ : G → V₁ ≃ₗ[k] V₁) 
 def projectiveIntertwiningEndSubalgebra (ρ : G → V ≃ₗ[k] V) : Subalgebra k (Module.End k V) :=
   Submodule.toSubalgebra (projectiveIntertwiningSubmodule ρ ρ)
     (isProjectiveIntertwining_id ρ) fun _ _ hf₁ hf₂ ↦ hf₁.comp hf₂
+
 /-- Carrier set of `projectiveIntertwiningEndSubalgebra ρ`. -/
 theorem projectiveIntertwiningEndSubalgebra_def (ρ : G → V ≃ₗ[k] V) :
     (projectiveIntertwiningEndSubalgebra ρ : Set (Module.End k V)) =
       {f | IsProjectiveIntertwining ρ ρ f} := (rfl)
+
 /-- Membership in `projectiveIntertwiningEndSubalgebra ρ` is `IsProjectiveIntertwining ρ ρ`. -/
 @[simp, grind =] theorem mem_projectiveIntertwiningEndSubalgebra {ρ : G → V ≃ₗ[k] V}
     {f : Module.End k V} :
@@ -640,9 +674,11 @@ instance instEquivLike : EquivLike (ProjectiveLinearEquiv ρ₁ ρ₂) V₁ V₂
   coe e := e.toLinearEquiv; inv e := e.toLinearEquiv.symm
   left_inv e := e.toLinearEquiv.left_inv; right_inv e := e.toLinearEquiv.right_inv
   coe_injective' _ _ h _ := toLinearEquiv_injective (DFunLike.coe_injective h)
+
 /-- `LinearEquivClass` instance on `ProjectiveLinearEquiv ρ₁ ρ₂`. -/
 instance instLinearEquivClass : LinearEquivClass (ProjectiveLinearEquiv ρ₁ ρ₂) k V₁ V₂ where
   map_add e := map_add e.toLinearEquiv; map_smulₛₗ e := map_smulₛₗ e.toLinearEquiv
+
 /-- Coercion from `ProjectiveLinearEquiv ρ₁ ρ₂` to `V₁ ≃ₗ[k] V₂`. -/
 instance instCoeOutLinearEquiv : CoeOut (ProjectiveLinearEquiv ρ₁ ρ₂) (V₁ ≃ₗ[k] V₂) :=
   ⟨toLinearEquiv⟩
@@ -650,13 +686,17 @@ instance instCoeOutLinearEquiv : CoeOut (ProjectiveLinearEquiv ρ₁ ρ₂) (V�
 /-- Pointwise extensionality for `ProjectiveLinearEquiv`. -/
 @[ext] theorem ext {e₁ e₂ : ProjectiveLinearEquiv ρ₁ ρ₂} (h : ∀ x : V₁, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Coercion of `e.toLinearEquiv` to a function coincides with `e`. -/
 @[simp] theorem coe_toLinearEquiv (e : ProjectiveLinearEquiv ρ₁ ρ₂) : ⇑e.toLinearEquiv = e := (rfl)
+
 /-- Coercion of `ProjectiveLinearEquiv.mk` to a function. -/
 @[simp] theorem coe_mk (e : V₁ ≃ₗ[k] V₂) (h) : ⇑(⟨e, h⟩ : ProjectiveLinearEquiv ρ₁ ρ₂) = e := (rfl)
+
 /-- Pointwise equivariance of `e : ProjectiveLinearEquiv ρ₁ ρ₂`. -/
 theorem map_apply (e : ProjectiveLinearEquiv ρ₁ ρ₂) (g : G) (x : V₁) :
     e (ρ₁ g x) = ρ₂ g (e x) := e.map_apply' g x
+
 /-- The underlying `k`-linear map of a `ProjectiveLinearEquiv` intertwines `ρ₁` and `ρ₂`. -/
 theorem isProjectiveIntertwining_toLinearMap (e : ProjectiveLinearEquiv ρ₁ ρ₂) :
     IsProjectiveIntertwining ρ₁ ρ₂ e.toLinearEquiv.toLinearMap := e.map_apply
@@ -665,8 +705,10 @@ variable (ρ₁) in
 /-- Identity `ProjectiveLinearEquiv` on `ρ₁`. -/
 @[refl] def refl : ProjectiveLinearEquiv ρ₁ ρ₁ where
   toLinearEquiv := LinearEquiv.refl k V₁; map_apply' _ _ := rfl
+
 /-- Evaluation of `ProjectiveLinearEquiv.refl`. -/
 @[simp, grind =] theorem refl_apply (x : V₁) : refl ρ₁ x = x := (rfl)
+
 /-- Underlying `LinearEquiv` of `ProjectiveLinearEquiv.refl`. -/
 @[simp] theorem toLinearEquiv_refl : (refl ρ₁).toLinearEquiv = LinearEquiv.refl k V₁ := (rfl)
 
@@ -675,15 +717,19 @@ variable (ρ₁) in
   toLinearEquiv := e.toLinearEquiv.symm
   map_apply' g y := e.toLinearEquiv.injective <| by
     simpa using (e.map_apply' g (e.toLinearEquiv.symm y)).symm
+
 /-- Underlying `LinearEquiv` of `e.symm`. -/
 @[simp] theorem toLinearEquiv_symm (e : ProjectiveLinearEquiv ρ₁ ρ₂) :
     e.symm.toLinearEquiv = e.toLinearEquiv.symm := (rfl)
+
 /-- Left inverse law for `ProjectiveLinearEquiv.symm`. -/
 @[simp, grind =] theorem symm_apply_apply (e : ProjectiveLinearEquiv ρ₁ ρ₂) (x : V₁) :
     e.symm (e x) = x := e.toLinearEquiv.symm_apply_apply x
+
 /-- Right inverse law for `ProjectiveLinearEquiv.symm`. -/
 @[simp, grind =] theorem apply_symm_apply (e : ProjectiveLinearEquiv ρ₁ ρ₂) (y : V₂) :
     e (e.symm y) = y := e.toLinearEquiv.apply_symm_apply y
+
 /-- Double symmetry of `ProjectiveLinearEquiv`. -/
 @[simp] theorem symm_symm (e : ProjectiveLinearEquiv ρ₁ ρ₂) : e.symm.symm = e := (rfl)
 
@@ -693,9 +739,11 @@ variable (ρ₁) in
   toLinearEquiv := e₁₂.toLinearEquiv.trans e₂₃.toLinearEquiv
   map_apply' g x := by
     change e₂₃ (e₁₂ (ρ₁ g x)) = ρ₃ g (e₂₃ (e₁₂ x)); rw [e₁₂.map_apply, e₂₃.map_apply]
+
 /-- Evaluation of `ProjectiveLinearEquiv.trans`. -/
 @[simp, grind =] theorem trans_apply (e₁₂ : ProjectiveLinearEquiv ρ₁ ρ₂)
     (e₂₃ : ProjectiveLinearEquiv ρ₂ ρ₃) (x : V₁) : e₁₂.trans e₂₃ x = e₂₃ (e₁₂ x) := (rfl)
+
 /-- Underlying `LinearEquiv` of `ProjectiveLinearEquiv.trans`. -/
 @[simp] theorem toLinearEquiv_trans (e₁₂ : ProjectiveLinearEquiv ρ₁ ρ₂)
     (e₂₃ : ProjectiveLinearEquiv ρ₂ ρ₃) :
@@ -705,6 +753,7 @@ variable (ρ₁) in
 noncomputable def ofBijective (f : V₁ →ₗ[k] V₂) (hf : IsProjectiveIntertwining ρ₁ ρ₂ f)
     (hbij : Function.Bijective f) : ProjectiveLinearEquiv ρ₁ ρ₂ where
   toLinearEquiv := LinearEquiv.ofBijective f hbij; map_apply' g x := hf g x
+
 /-- Evaluation of `ProjectiveLinearEquiv.ofBijective`. -/
 @[simp, grind =] theorem ofBijective_apply (f : V₁ →ₗ[k] V₂) (hf : IsProjectiveIntertwining ρ₁ ρ₂ f)
     (hbij : Function.Bijective f) (x : V₁) : ofBijective f hf hbij x = f x := (rfl)
@@ -716,22 +765,28 @@ variable {ρ₁ : G → V₁ ≃ₗ[k] V₁} {ρ₂ : G → V₂ ≃ₗ[k] V₂}
 /-- Existence of a bundled `ProjectiveLinearEquiv` between `ρ₁` and `ρ₂`. -/
 def IsLinearlyProjectiveEquiv (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂) : Prop :=
   Nonempty (ProjectiveLinearEquiv ρ₁ ρ₂)
+
 /-- Definitional unfolding of `IsLinearlyProjectiveEquiv`. -/
 theorem isLinearlyProjectiveEquiv_def (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂) :
     IsLinearlyProjectiveEquiv ρ₁ ρ₂ = Nonempty (ProjectiveLinearEquiv ρ₁ ρ₂) := (rfl)
+
 /-- Characterization of `IsLinearlyProjectiveEquiv ρ₁ ρ₂` via `Nonempty`. -/
 @[simp, grind =] theorem isLinearlyProjectiveEquiv_iff :
     IsLinearlyProjectiveEquiv ρ₁ ρ₂ ↔ Nonempty (ProjectiveLinearEquiv ρ₁ ρ₂) := Iff.rfl
+
 /-- Reflexivity of `IsLinearlyProjectiveEquiv`. -/
 @[refl] theorem IsLinearlyProjectiveEquiv.refl (ρ₁ : G → V₁ ≃ₗ[k] V₁) :
     IsLinearlyProjectiveEquiv ρ₁ ρ₁ := ⟨ProjectiveLinearEquiv.refl ρ₁⟩
+
 /-- Symmetry of `IsLinearlyProjectiveEquiv`. -/
 @[symm] theorem IsLinearlyProjectiveEquiv.symm (h : IsLinearlyProjectiveEquiv ρ₁ ρ₂) :
     IsLinearlyProjectiveEquiv ρ₂ ρ₁ := let ⟨e⟩ := h; ⟨e.symm⟩
+
 /-- Transitivity of `IsLinearlyProjectiveEquiv`. -/
 @[trans] theorem IsLinearlyProjectiveEquiv.trans (h₁₂ : IsLinearlyProjectiveEquiv ρ₁ ρ₂)
     (h₂₃ : IsLinearlyProjectiveEquiv ρ₂ ρ₃) : IsLinearlyProjectiveEquiv ρ₁ ρ₃ :=
   let ⟨e₁₂⟩ := h₁₂; let ⟨e₂₃⟩ := h₂₃; ⟨e₁₂.trans e₂₃⟩
+
 /-- `IsLinearlyProjectiveEquiv` is an equivalence relation on lifts on a fixed module `V₁`. -/
 theorem IsLinearlyProjectiveEquiv.equivalence :
     Equivalence (IsLinearlyProjectiveEquiv (k := k) (G := G) (V₁ := V₁) (V₂ := V₁)) where
@@ -779,10 +834,12 @@ isomorphism `e : V₁ ≃ₗ[k] V₂` and normalized unit scalars `c : G → kˣ
 def AreProjectivelyEquiv (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂) : Prop :=
   ∃ (e : V₁ ≃ₗ[k] V₂) (c : G → kˣ),
     c 1 = 1 ∧ ∀ (g : G) (x : V₁), e (ρ₁ g x) = (c g : k) • ρ₂ g (e x)
+
 /-- Definitional unfolding of `AreProjectivelyEquiv`. -/
 theorem areProjectivelyEquiv_def (ρ₁ : G → V₁ ≃ₗ[k] V₁) (ρ₂ : G → V₂ ≃ₗ[k] V₂) :
     AreProjectivelyEquiv ρ₁ ρ₂ = ∃ (e : V₁ ≃ₗ[k] V₂) (c : G → kˣ),
       c 1 = 1 ∧ ∀ (g : G) (x : V₁), e (ρ₁ g x) = (c g : k) • ρ₂ g (e x) := (rfl)
+
 /-- Explicit witness characterization of `AreProjectivelyEquiv ρ₁ ρ₂`. -/
 @[grind =] theorem areProjectivelyEquiv_iff : AreProjectivelyEquiv ρ₁ ρ₂ ↔
     ∃ (e : V₁ ≃ₗ[k] V₂) (c : G → kˣ),
@@ -848,15 +905,19 @@ variable [Semiring k] [AddCommMonoid V] [Module k V] {ρ : G → V ≃ₗ[k] V}
 `ρ`-invariant submodules of `V` are `⊥` and `⊤`. -/
 def IsIrreducibleProjectiveRep (ρ : G → V ≃ₗ[k] V) : Prop :=
   Nontrivial V ∧ ∀ W : Submodule k V, IsProjectiveSubmodule ρ W → W = ⊥ ∨ W = ⊤
+
 /-- Definitional unfolding of `IsIrreducibleProjectiveRep`. -/
 theorem isIrreducibleProjectiveRep_def (ρ : G → V ≃ₗ[k] V) : IsIrreducibleProjectiveRep ρ =
     (Nontrivial V ∧ ∀ W : Submodule k V, IsProjectiveSubmodule ρ W → W = ⊥ ∨ W = ⊤) := (rfl)
+
 /-- Explicit characterization of `IsIrreducibleProjectiveRep ρ`. -/
 @[grind =] theorem isIrreducibleProjectiveRep_iff : IsIrreducibleProjectiveRep ρ ↔
     Nontrivial V ∧ ∀ W : Submodule k V, IsProjectiveSubmodule ρ W → W = ⊥ ∨ W = ⊤ := Iff.rfl
+
 /-- An irreducible projective lift acts on a nontrivial module. -/
 theorem IsIrreducibleProjectiveRep.nontrivial (hρ : IsIrreducibleProjectiveRep ρ) : Nontrivial V :=
   hρ.1
+
 /-- Every invariant submodule of an irreducible projective lift is `⊥` or `⊤`. -/
 theorem IsIrreducibleProjectiveRep.eq_bot_or_eq_top (hρ : IsIrreducibleProjectiveRep ρ)
     {W : Submodule k V} (hW : IsProjectiveSubmodule ρ W) : W = ⊥ ∨ W = ⊤ := hρ.2 W hW

@@ -52,29 +52,37 @@ namespace Combinatorics
 /-- Nonempty finite sums `FS[(a_n)] = {∑ n ∈ F, a n | F ⊆ ℕ+ finite nonempty}` of `a : ℕ+ → M`. -/
 def finSumSet {M : Type*} [AddCommMonoid M] (a : ℕ+ → M) : Set M :=
   {x | ∃ F : Finset ℕ+, F.Nonempty ∧ ∑ n ∈ F, a n = x}
+
 /-- Explicit set-comprehension definition of `Combinatorics.finSumSet`. -/
 lemma finSumSet_def {M : Type*} [AddCommMonoid M] (a : ℕ+ → M) :
     finSumSet a = {x | ∃ F : Finset ℕ+, F.Nonempty ∧ ∑ n ∈ F, a n = x} := by rfl
+
 /-- Membership characterization for `Combinatorics.finSumSet`. -/
 @[simp] lemma mem_finSumSet_iff {M : Type*} [AddCommMonoid M] {a : ℕ+ → M} {x : M} :
     x ∈ finSumSet a ↔ ∃ F : Finset ℕ+, F.Nonempty ∧ ∑ n ∈ F, a n = x := Iff.rfl
+
 /-- Every term `a n` lies in `Combinatorics.finSumSet a`. -/
 lemma apply_mem_finSumSet {M : Type*} [AddCommMonoid M] (a : ℕ+ → M) (n : ℕ+) :
     a n ∈ finSumSet a := ⟨{n}, Finset.singleton_nonempty n, Finset.sum_singleton a n⟩
+
 /-- Every nonempty finite sum of `a` lies in `Combinatorics.finSumSet a`. -/
 lemma sum_mem_finSumSet {M : Type*} [AddCommMonoid M] (a : ℕ+ → M) {F : Finset ℕ+}
     (hF : F.Nonempty) : (∑ n ∈ F, a n) ∈ finSumSet a := ⟨F, hF, rfl⟩
+
 /-- The sum of two disjoint nonempty finite sums of `a` lies in `Combinatorics.finSumSet a`. -/
 lemma add_mem_finSumSet_of_disjoint {M : Type*} [AddCommMonoid M] (a : ℕ+ → M)
     {F₁ F₂ : Finset ℕ+} (hF₁ : F₁.Nonempty) (hd : Disjoint F₁ F₂) :
     (∑ n ∈ F₁, a n) + (∑ n ∈ F₂, a n) ∈ finSumSet a :=
   ⟨F₁ ∪ F₂, hF₁.mono Finset.subset_union_left, Finset.sum_union hd⟩
+
 /-- For every sequence `a : ℕ+ → M`, `Combinatorics.finSumSet a` is nonempty. -/
 lemma finSumSet_nonempty {M : Type*} [AddCommMonoid M] (a : ℕ+ → M) : (finSumSet a).Nonempty :=
   ⟨a 1, apply_mem_finSumSet a 1⟩
+
 /-- Concrete membership witness: `1 ∈ finSumSet (fun n : ℕ+ ↦ (n : ℕ))`. -/
 lemma one_mem_finSumSet_pnatCast : (1 : ℕ) ∈ finSumSet (fun n : ℕ+ ↦ (n : ℕ)) :=
   apply_mem_finSumSet (fun n : ℕ+ ↦ (n : ℕ)) 1
+
 /-- Concrete non-membership witness: `0 ∉ finSumSet (fun n : ℕ+ ↦ (n : ℕ))`. -/
 lemma zero_notMem_finSumSet_pnatCast : (0 : ℕ) ∉ finSumSet (fun n : ℕ+ ↦ (n : ℕ)) := by
   rintro ⟨F, ⟨n, hn⟩, hsum⟩
@@ -91,39 +99,49 @@ namespace Ultrafilter
 `Add` instance: `s ∈ ultraAdd p q ↔ {x | {y | x + y ∈ s} ∈ q} ∈ p`. -/
 def ultraAdd {α : Type*} [Add α] (p q : Ultrafilter α) : Ultrafilter α :=
   p.bind fun x ↦ q.map (x + ·)
+
 /-- Explicit monadic-bind definition of `Ultrafilter.ultraAdd`. -/
 lemma ultraAdd_def {α : Type*} [Add α] (p q : Ultrafilter α) :
     ultraAdd p q = p.bind fun x ↦ q.map (x + ·) := by rfl
+
 /-- Membership characterization for `Ultrafilter.ultraAdd`. -/
 @[simp] lemma mem_ultraAdd {α : Type*} [Add α] {p q : Ultrafilter α} {s : Set α} :
     s ∈ ultraAdd p q ↔ {x | {y | x + y ∈ s} ∈ q} ∈ p := Filter.mem_bind'
+
 /-- Left principal ultrafilter action for `Ultrafilter.ultraAdd`. -/
 @[simp] lemma ultraAdd_pure_left {α : Type*} [Add α] (x : α) (q : Ultrafilter α) :
     ultraAdd (pure x) q = q.map (x + ·) := Ultrafilter.ext fun _ ↦ Iff.rfl
+
 /-- On principal ultrafilters, `Ultrafilter.ultraAdd` agrees with addition in `α`. -/
 lemma ultraAdd_pure_pure {α : Type*} [Add α] (x y : α) :
     ultraAdd (pure x) (pure y) = pure (x + y) := by rw [ultraAdd_pure_left, Ultrafilter.map_pure]
+
 /-- Associativity of `Ultrafilter.ultraAdd` for any additive semigroup `α`. -/
 lemma ultraAdd_assoc {α : Type*} [AddSemigroup α] (p q r : Ultrafilter α) :
     ultraAdd (ultraAdd p q) r = ultraAdd p (ultraAdd q r) :=
   Ultrafilter.ext fun _ ↦ by simp only [mem_ultraAdd, mem_ofPred_eq, add_assoc]
+
 /-- Right-translation `p ↦ ultraAdd p q` is continuous on `Ultrafilter α`. -/
 theorem continuous_ultraAdd_left {α : Type*} [Add α] (q : Ultrafilter α) :
     Continuous (fun p : Ultrafilter α ↦ ultraAdd p q) :=
   continuous_generateFrom_iff.mpr fun _ ⟨s, hs⟩ ↦
     hs ▸ ultrafilter_isOpen_basic {x | {y | x + y ∈ s} ∈ q}
+
 /-- Left-translation by a principal ultrafilter `q ↦ ultraAdd (pure x) q` is continuous. -/
 theorem continuous_ultraAdd_pure {α : Type*} [Add α] (x : α) :
     Continuous (fun q : Ultrafilter α ↦ ultraAdd (pure x) q) := by
   refine continuous_generateFrom_iff.mpr ?_
   rintro _ ⟨s, rfl⟩; convert ultrafilter_isOpen_basic ((x + ·) ⁻¹' s) using 1; ext q; simp
+
 /-- Predicate that `L` is a nonempty closed left ideal of `K` under `Ultrafilter.ultraAdd`. -/
 def IsClosedLeftIdeal {α : Type*} [Add α] (K L : Set (Ultrafilter α)) : Prop :=
   IsClosed L ∧ L.Nonempty ∧ L ⊆ K ∧ ∀ x ∈ K, ∀ y ∈ L, ultraAdd x y ∈ L
+
 /-- Explicit unfolding of `Ultrafilter.IsClosedLeftIdeal`. -/
 lemma isClosedLeftIdeal_def {α : Type*} [Add α] (K L : Set (Ultrafilter α)) :
     IsClosedLeftIdeal K L =
       (IsClosed L ∧ L.Nonempty ∧ L ⊆ K ∧ ∀ x ∈ K, ∀ y ∈ L, ultraAdd x y ∈ L) := by rfl
+
 /-- Characterization of `Ultrafilter.IsClosedLeftIdeal`. -/
 @[simp] lemma isClosedLeftIdeal_iff {α : Type*} [Add α] {K L : Set (Ultrafilter α)} :
     IsClosedLeftIdeal K L ↔
@@ -261,6 +279,7 @@ def rationalBlockEval (Cneg Vneg Cpos Vpos : Finset ℤ) (d : ℤ →₀ ℕ) (k
     (k₁ : ℚ) * (∑ t ∈ Vneg, Rat.factorialBasis t) +
     (∑ t ∈ Cpos, (d t : ℚ) * Rat.factorialBasis t) +
     (k₂ : ℚ) * (∑ t ∈ Vpos, Rat.factorialBasis t)
+
 /-- Explicit sum definition of `Combinatorics.rationalBlockEval`. -/
 lemma rationalBlockEval_def (Cneg Vneg Cpos Vpos : Finset ℤ) (d : ℤ →₀ ℕ) (k₁ k₂ : ℕ) :
     rationalBlockEval Cneg Vneg Cpos Vpos d k₁ k₂ =
@@ -268,6 +287,7 @@ lemma rationalBlockEval_def (Cneg Vneg Cpos Vpos : Finset ℤ) (d : ℤ →₀ �
         (k₁ : ℚ) * (∑ t ∈ Vneg, Rat.factorialBasis t) +
         (∑ t ∈ Cpos, (d t : ℚ) * Rat.factorialBasis t) +
         (k₂ : ℚ) * (∑ t ∈ Vpos, Rat.factorialBasis t) := by rfl
+
 /-- When `d.support = Cneg ∪ Cpos` with `Disjoint Cneg Cpos`, `Combinatorics.rationalBlockEval`
 splits as `Rat.factorialDigitsEval d` plus the two unit-digit multiples. -/
 lemma rationalBlockEval_eq_factorialDigitsEval_add {Cneg Vneg Cpos Vpos : Finset ℤ} {d : ℤ →₀ ℕ}
@@ -411,6 +431,7 @@ section RationalPartitionProof
 private def tailRat (M : ℕ) : Set ℚ :=
   {q : ℚ | q.factorialDomNeg.Nonempty ∧ q.factorialDomPos.Nonempty ∧
     ∀ t ∈ q.factorialDom, M < t.natAbs}
+
 private lemma tailRat_antitone {M₁ M₂ : ℕ} (h : M₁ ≤ M₂) : tailRat M₂ ⊆ tailRat M₁ :=
   fun _ ⟨hn, hp, hgt⟩ ↦ ⟨hn, hp, fun t ht ↦ lt_of_le_of_lt h (hgt t ht)⟩
 
@@ -428,16 +449,25 @@ private structure BlockData where
 namespace BlockData
 
 private def totalSupp (B : BlockData) : Finset ℤ := B.Cneg ∪ B.Vneg ∪ B.Cpos ∪ B.Vpos
+
 private def suppBound (B : BlockData) : ℕ := B.totalSupp.sup Int.natAbs
+
 private def eval (B : BlockData) (k₁ k₂ : ℕ) : ℚ :=
   rationalBlockEval B.Cneg B.Vneg B.Cpos B.Vpos B.d k₁ k₂
+
 private def Above (B : BlockData) (M : ℕ) : Prop := ∀ t ∈ B.totalSupp, M < t.natAbs
+
 private lemma hCn (B : BlockData) : ∀ t ∈ B.Cneg, t < 0 := fun _ h ↦ B.hsign.1 _ (by simp [h])
+
 private lemma hVn (B : BlockData) : ∀ t ∈ B.Vneg, t < 0 := fun _ h ↦ B.hsign.1 _ (by simp [h])
+
 private lemma hCp (B : BlockData) : ∀ t ∈ B.Cpos, 0 < t := fun _ h ↦ B.hsign.2 _ (by simp [h])
+
 private lemma hVp (B : BlockData) : ∀ t ∈ B.Vpos, 0 < t := fun _ h ↦ B.hsign.2 _ (by simp [h])
+
 private lemma disj_C (B : BlockData) : Disjoint B.Cneg B.Cpos :=
   Finset.disjoint_left.mpr fun t h1 h2 ↦ by have := B.hCn t h1; have := B.hCp t h2; omega
+
 private lemma above_of_le {B : BlockData} {M₁ M₂ : ℕ}
     (h : M₁ ≤ M₂) (hB : B.Above M₂) : B.Above M₁ := fun t ht ↦ lt_of_le_of_lt h (hB t ht)
 
@@ -495,6 +525,7 @@ private lemma add_mem_tailRat {M : ℕ} {x : ℚ} (hx : x ∈ tailRat M) :
   exact ht.elim (hx.2.2 t) fun hty ↦ lt_of_le_of_lt (le_max_left _ _) (hy.2.2 t hty)
 
 private def tailUltrafilters : Set (Ultrafilter ℚ) := ⋂ M : ℕ, {p : Ultrafilter ℚ | tailRat M ∈ p}
+
 private lemma isClosed_tailUltrafilters : IsClosed tailUltrafilters :=
   isClosed_iInter fun M ↦ ultrafilter_isClosed_basic (tailRat M)
 

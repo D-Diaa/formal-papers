@@ -100,9 +100,11 @@ theorem cloneGen_cloneGen_iff (G : ∀ k : ℕ, Set ((Fin k → ZMod 2) → ZMod
 positive arity `n + 1` lies in `BooleanFunction.CloneGen G`. -/
 def IsFunctionallyComplete (G : ∀ k : ℕ, Set ((Fin k → ZMod 2) → ZMod 2)) : Prop :=
   ∀ (n : ℕ) (f : (Fin (n + 1) → ZMod 2) → ZMod 2), CloneGen G f
+
 lemma isFunctionallyComplete_def (G : ∀ k : ℕ, Set ((Fin k → ZMod 2) → ZMod 2)) :
     IsFunctionallyComplete G =
       (∀ (n : ℕ) (f : (Fin (n + 1) → ZMod 2) → ZMod 2), CloneGen G f) := rfl
+
 @[simp, grind =]
 lemma isFunctionallyComplete_iff_forall (G : ∀ k : ℕ, Set ((Fin k → ZMod 2) → ZMod 2)) :
     IsFunctionallyComplete G ↔
@@ -112,17 +114,22 @@ lemma isFunctionallyComplete_iff_forall (G : ∀ k : ℕ, Set ((Fin k → ZMod 2
 def binaryOpFamily (S : Set ((Fin 2 → ZMod 2) → ZMod 2)) (k : ℕ) :
     Set ((Fin k → ZMod 2) → ZMod 2) :=
   if h : k = 2 then h ▸ S else ∅
+
 lemma binaryOpFamily_def (S : Set ((Fin 2 → ZMod 2) → ZMod 2)) (k : ℕ) :
     binaryOpFamily S k = if h : k = 2 then h ▸ S else ∅ := rfl
+
 /-- At arity `2`, `binaryOpFamily S 2` equals `S`. -/
 lemma binaryOpFamily_two (S : Set ((Fin 2 → ZMod 2) → ZMod 2)) : binaryOpFamily S 2 = S := by
   simp [binaryOpFamily_def]
+
 /-- At every arity `k ≠ 2`, `binaryOpFamily S k` is empty. -/
 lemma binaryOpFamily_of_ne (S : Set ((Fin 2 → ZMod 2) → ZMod 2)) {k : ℕ} (hk : k ≠ 2) :
     binaryOpFamily S k = ∅ := by simp [binaryOpFamily_def, hk]
+
 @[simp, grind =] lemma mem_binaryOpFamily_two {S : Set ((Fin 2 → ZMod 2) → ZMod 2)}
     {f : (Fin 2 → ZMod 2) → ZMod 2} : f ∈ binaryOpFamily S 2 ↔ f ∈ S := by
   simp [binaryOpFamily_def]
+
 @[simp] lemma notMem_binaryOpFamily_of_ne {S : Set ((Fin 2 → ZMod 2) → ZMod 2)} {k : ℕ}
     (hk : k ≠ 2) (f : (Fin k → ZMod 2) → ZMod 2) : f ∉ binaryOpFamily S k := by
   simp [binaryOpFamily_def, hk]
@@ -132,28 +139,35 @@ other arities. -/
 def binaryUnaryOpFamily (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
     (S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)) (k : ℕ) : Set ((Fin k → ZMod 2) → ZMod 2) :=
   if h₂ : k = 2 then h₂ ▸ S₂ else if h₁ : k = 1 then h₁ ▸ S₁ else ∅
+
 lemma binaryUnaryOpFamily_def (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
     (S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)) (k : ℕ) :
     binaryUnaryOpFamily S₂ S₁ k =
       if h₂ : k = 2 then h₂ ▸ S₂ else if h₁ : k = 1 then h₁ ▸ S₁ else ∅ := rfl
+
 /-- At arity `2`, `binaryUnaryOpFamily S₂ S₁ 2` equals `S₂`. -/
 lemma binaryUnaryOpFamily_two (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
     (S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)) : binaryUnaryOpFamily S₂ S₁ 2 = S₂ := by
   simp [binaryUnaryOpFamily_def]
+
 /-- At arity `1`, `binaryUnaryOpFamily S₂ S₁ 1` equals `S₁`. -/
 lemma binaryUnaryOpFamily_one (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
     (S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)) : binaryUnaryOpFamily S₂ S₁ 1 = S₁ := by
   simp [binaryUnaryOpFamily_def]
+
 /-- At every arity `k ∉ {1, 2}`, `binaryUnaryOpFamily S₂ S₁ k` is empty. -/
 lemma binaryUnaryOpFamily_of_ne (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
     (S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)) {k : ℕ} (hk₂ : k ≠ 2) (hk₁ : k ≠ 1) :
     binaryUnaryOpFamily S₂ S₁ k = ∅ := by simp [binaryUnaryOpFamily_def, hk₂, hk₁]
+
 @[simp, grind =] lemma mem_binaryUnaryOpFamily_two {S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2)}
     {S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)} {f : (Fin 2 → ZMod 2) → ZMod 2} :
     f ∈ binaryUnaryOpFamily S₂ S₁ 2 ↔ f ∈ S₂ := by simp [binaryUnaryOpFamily_def]
+
 @[simp, grind =] lemma mem_binaryUnaryOpFamily_one {S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2)}
     {S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)} {f : (Fin 1 → ZMod 2) → ZMod 2} :
     f ∈ binaryUnaryOpFamily S₂ S₁ 1 ↔ f ∈ S₁ := by simp [binaryUnaryOpFamily_def]
+
 @[simp] lemma notMem_binaryUnaryOpFamily_of_ne {S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2)}
     {S₁ : Set ((Fin 1 → ZMod 2) → ZMod 2)} {k : ℕ} (hk₂ : k ≠ 2) (hk₁ : k ≠ 1)
     (f : (Fin k → ZMod 2) → ZMod 2) : f ∉ binaryUnaryOpFamily S₂ S₁ k := by
@@ -161,64 +175,86 @@ lemma binaryUnaryOpFamily_of_ne (S₂ : Set ((Fin 2 → ZMod 2) → ZMod 2))
 
 /-- Unary Boolean negation `x ↦ x 0 + 1` over `ZMod 2`. -/
 def boolNotOp : (Fin 1 → ZMod 2) → ZMod 2 := fun x ↦ x 0 + 1
+
 lemma boolNotOp_def : boolNotOp = fun x ↦ x 0 + 1 := rfl
+
 @[simp, grind =] lemma boolNotOp_apply (x : Fin 1 → ZMod 2) : boolNotOp x = x 0 + 1 := rfl
 
 /-- Binary Boolean conjunction `x ↦ x 0 * x 1` over `ZMod 2`. -/
 def boolAndOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 * x 1
+
 lemma boolAndOp_def : boolAndOp = fun x ↦ x 0 * x 1 := rfl
+
 @[simp, grind =] lemma boolAndOp_apply (x : Fin 2 → ZMod 2) : boolAndOp x = x 0 * x 1 := rfl
 
 /-- Binary Boolean disjunction `x ↦ x 0 * x 1 + x 0 + x 1` over `ZMod 2`. -/
 def boolOrOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 * x 1 + x 0 + x 1
+
 lemma boolOrOp_def : boolOrOp = fun x ↦ x 0 * x 1 + x 0 + x 1 := rfl
+
 @[simp, grind =] lemma boolOrOp_apply (x : Fin 2 → ZMod 2) :
     boolOrOp x = x 0 * x 1 + x 0 + x 1 := rfl
 
 /-- Binary Boolean material implication `x ↦ x 0 * (x 1 + 1) + 1` over `ZMod 2`. -/
 def boolImpOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 * (x 1 + 1) + 1
+
 lemma boolImpOp_def : boolImpOp = fun x ↦ x 0 * (x 1 + 1) + 1 := rfl
+
 @[simp, grind =] lemma boolImpOp_apply (x : Fin 2 → ZMod 2) :
     boolImpOp x = x 0 * (x 1 + 1) + 1 := rfl
 
 /-- Binary Boolean converse implication `x ↦ (x 0 + 1) * x 1 + 1` over `ZMod 2`. -/
 def boolConvImpOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ (x 0 + 1) * x 1 + 1
+
 lemma boolConvImpOp_def : boolConvImpOp = fun x ↦ (x 0 + 1) * x 1 + 1 := rfl
+
 @[simp, grind =] lemma boolConvImpOp_apply (x : Fin 2 → ZMod 2) :
     boolConvImpOp x = (x 0 + 1) * x 1 + 1 := rfl
 
 /-- Binary Boolean nonimplication `x ↦ x 0 * (x 1 + 1)` over `ZMod 2`. -/
 def boolNimpOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 * (x 1 + 1)
+
 lemma boolNimpOp_def : boolNimpOp = fun x ↦ x 0 * (x 1 + 1) := rfl
+
 @[simp, grind =] lemma boolNimpOp_apply (x : Fin 2 → ZMod 2) :
     boolNimpOp x = x 0 * (x 1 + 1) := rfl
 
 /-- Binary Boolean converse nonimplication `x ↦ (x 0 + 1) * x 1` over `ZMod 2`. -/
 def boolConvNimpOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ (x 0 + 1) * x 1
+
 lemma boolConvNimpOp_def : boolConvNimpOp = fun x ↦ (x 0 + 1) * x 1 := rfl
+
 @[simp, grind =] lemma boolConvNimpOp_apply (x : Fin 2 → ZMod 2) :
     boolConvNimpOp x = (x 0 + 1) * x 1 := rfl
 
 /-- Binary Boolean biconditional `x ↦ x 0 + x 1 + 1` over `ZMod 2`. -/
 def boolIffOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 + x 1 + 1
+
 lemma boolIffOp_def : boolIffOp = fun x ↦ x 0 + x 1 + 1 := rfl
+
 @[simp, grind =] lemma boolIffOp_apply (x : Fin 2 → ZMod 2) :
     boolIffOp x = x 0 + x 1 + 1 := rfl
 
 /-- Binary Boolean exclusive-or `x ↦ x 0 + x 1` over `ZMod 2`. -/
 def boolXorOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 + x 1
+
 lemma boolXorOp_def : boolXorOp = fun x ↦ x 0 + x 1 := rfl
+
 @[simp, grind =] lemma boolXorOp_apply (x : Fin 2 → ZMod 2) : boolXorOp x = x 0 + x 1 := rfl
 
 /-- Binary Sheffer stroke (NAND) `x ↦ x 0 * x 1 + 1` over `ZMod 2`. -/
 def boolNandOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ x 0 * x 1 + 1
+
 lemma boolNandOp_def : boolNandOp = fun x ↦ x 0 * x 1 + 1 := rfl
+
 @[simp, grind =] lemma boolNandOp_apply (x : Fin 2 → ZMod 2) :
     boolNandOp x = x 0 * x 1 + 1 := rfl
 
 /-- Binary Peirce arrow (NOR) `x ↦ (x 0 + 1) * (x 1 + 1)` over `ZMod 2`. -/
 def boolNorOp : (Fin 2 → ZMod 2) → ZMod 2 := fun x ↦ (x 0 + 1) * (x 1 + 1)
+
 lemma boolNorOp_def : boolNorOp = fun x ↦ (x 0 + 1) * (x 1 + 1) := rfl
+
 @[simp, grind =] lemma boolNorOp_apply (x : Fin 2 → ZMod 2) :
     boolNorOp x = (x 0 + 1) * (x 1 + 1) := rfl
 
@@ -256,16 +292,20 @@ private lemma zero_le_one_coord (n : ℕ) (i : Fin n) :
 /-- A Boolean function `f : (Fin n → ZMod 2) → ZMod 2` is zero-preserving (Post class $T_0$) if
 `f 0 = 0`. -/
 def IsZeroPreserving {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop := f 0 = 0
+
 lemma isZeroPreserving_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsZeroPreserving f = (f 0 = 0) := rfl
+
 @[simp, grind =] lemma isZeroPreserving_iff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsZeroPreserving f ↔ f 0 = 0 := Iff.rfl
 
 /-- A Boolean function `f : (Fin n → ZMod 2) → ZMod 2` is one-preserving (Post class $T_1$) if
 `f 1 = 1`. -/
 def IsOnePreserving {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop := f 1 = 1
+
 lemma isOnePreserving_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsOnePreserving f = (f 1 = 1) := rfl
+
 @[simp, grind =] lemma isOnePreserving_iff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsOnePreserving f ↔ f 1 = 1 := Iff.rfl
 
@@ -273,8 +313,10 @@ lemma isOnePreserving_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
 complementing all inputs complements the output: `∀ x, f (x + 1) = f x + 1`. -/
 def IsSelfDualBoolFun {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ x : Fin n → ZMod 2, f (x + 1) = f x + 1
+
 lemma isSelfDualBoolFun_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsSelfDualBoolFun f = ∀ x : Fin n → ZMod 2, f (x + 1) = f x + 1 := rfl
+
 @[simp, grind =] lemma isSelfDualBoolFun_iff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsSelfDualBoolFun f ↔ ∀ x : Fin n → ZMod 2, f (x + 1) = f x + 1 := Iff.rfl
 
@@ -285,10 +327,12 @@ def IsMonotoneBoolFun {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∀ x y : Fin n → ZMod 2,
     (∀ i : Fin n, boolEquivZMod2.symm (x i) ≤ boolEquivZMod2.symm (y i)) →
       boolEquivZMod2.symm (f x) ≤ boolEquivZMod2.symm (f y)
+
 lemma isMonotoneBoolFun_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsMonotoneBoolFun f = ∀ x y : Fin n → ZMod 2,
       (∀ i : Fin n, boolEquivZMod2.symm (x i) ≤ boolEquivZMod2.symm (y i)) →
         boolEquivZMod2.symm (f x) ≤ boolEquivZMod2.symm (f y) := rfl
+
 @[simp, grind =] lemma isMonotoneBoolFun_iff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsMonotoneBoolFun f ↔ ∀ x y : Fin n → ZMod 2,
       (∀ i : Fin n, boolEquivZMod2.symm (x i) ≤ boolEquivZMod2.symm (y i)) →
@@ -299,9 +343,11 @@ $L$) if `f x = (∑ i, a i * x i) + b` for some coefficients `a : Fin n → ZMod
 `b : ZMod 2`. -/
 def IsAffineBoolFun {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) : Prop :=
   ∃ (a : Fin n → ZMod 2) (b : ZMod 2), ∀ x : Fin n → ZMod 2, f x = (∑ i : Fin n, a i * x i) + b
+
 lemma isAffineBoolFun_def {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsAffineBoolFun f = ∃ (a : Fin n → ZMod 2) (b : ZMod 2),
       ∀ x : Fin n → ZMod 2, f x = (∑ i : Fin n, a i * x i) + b := rfl
+
 @[simp, grind =] lemma isAffineBoolFun_iff {n : ℕ} (f : (Fin n → ZMod 2) → ZMod 2) :
     IsAffineBoolFun f ↔ ∃ (a : Fin n → ZMod 2) (b : ZMod 2),
       ∀ x : Fin n → ZMod 2, f x = (∑ i : Fin n, a i * x i) + b := Iff.rfl

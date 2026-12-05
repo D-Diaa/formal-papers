@@ -111,7 +111,9 @@ theorem coeff_monicRescale_of_gt (f : R[X]) {i : ℕ} (hi : f.natDegree < i) :
     simp [lcoeff_apply, coeff_monomial, ((Finset.mem_range.mp hj).trans hi).ne]
 
 @[simp] theorem monicRescale_zero : (0 : R[X]).monicRescale = 1 := by simp [monicRescale_def]
+
 @[simp] theorem monicRescale_one : (1 : R[X]).monicRescale = 1 := by simp [monicRescale_def]
+
 @[simp] theorem monicRescale_C (a : R) : (C a).monicRescale = 1 := by simp [monicRescale_def]
 
 /-- `f.monicRescale` has the same natural degree as `f`. -/

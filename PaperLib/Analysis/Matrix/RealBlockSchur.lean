@@ -275,10 +275,13 @@ theorem conformalBlock2_def (a b : ℝ) :
 
 @[simp, grind =] theorem conformalBlock2_zero_zero (a b : ℝ) : conformalBlock2 a b 0 0 = a := by
   simp [conformalBlock2]
+
 @[simp, grind =] theorem conformalBlock2_zero_one (a b : ℝ) : conformalBlock2 a b 0 1 = -b := by
   simp [conformalBlock2]
+
 @[simp, grind =] theorem conformalBlock2_one_zero (a b : ℝ) : conformalBlock2 a b 1 0 = b := by
   simp [conformalBlock2]
+
 @[simp, grind =] theorem conformalBlock2_one_one (a b : ℝ) : conformalBlock2 a b 1 1 = a := by
   simp [conformalBlock2]
 

@@ -55,6 +55,7 @@ private lemma nat_div2_sum (d : ℕ) : d * (d + 1) / 2 + d * (d - 1) / 2 = d * d
   rcases d with _ | n; · simp
   simp only [Nat.add_sub_cancel] at h2 ⊢
   exact Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (by rw [Nat.mul_add, h1, h2]; ring)
+
 private lemma nat_div2_ne (d : ℕ) [NeZero d] : d * (d + 1) / 2 ≠ d * (d - 1) / 2 := by
   have h1 := Nat.mul_div_cancel' (Nat.even_mul_succ_self d).two_dvd
   have h2 := Nat.mul_div_cancel' (Nat.even_mul_pred_self d).two_dvd
@@ -62,6 +63,7 @@ private lemma nat_div2_ne (d : ℕ) [NeZero d] : d * (d + 1) / 2 ≠ d * (d - 1)
   rcases d with _ | n; · exact NeZero.ne 0 rfl
   simp only [Nat.add_sub_cancel] at h3
   exact (Nat.mul_lt_mul_of_pos_left (by omega) (Nat.succ_pos n)).ne h3
+
 private lemma card_lt_fin_prod (d : ℕ) :
     Fintype.card {p : Fin d × Fin d // p.1 < p.2} = d * (d - 1) / 2 := by
   let e : {p : Fin d × Fin d // p.1 < p.2} ≃ Σ j : Fin d, Fin j.1 :=
@@ -125,9 +127,11 @@ section AdjointClassification
 attribute [local instance] starRingOfComm
 local instance instTrivialStarAdjointClass {R : Type*} [CommSemiring R] : TrivialStar R :=
   ⟨fun _ ↦ rfl⟩
+
 private def transposeAntiAut (R : Type*) [CommSemiring R] (n : Type*) [Fintype n] [DecidableEq n] :
     Matrix n n R ≃ₐ[R] (Matrix n n R)ᵐᵒᵖ :=
   let _ : StarModule R R := ⟨fun _ _ ↦ rfl⟩; (AlgEquiv.ofStarAlg R R).antiAutMatrix n
+
 private lemma unop_transposeAntiAut_apply {R : Type*} [CommSemiring R] {n : Type*} [Fintype n]
     [DecidableEq n] (X : Matrix n n R) : (transposeAntiAut R n X).unop = Xᵀ := by
   ext; rw [transposeAntiAut, AlgEquiv.unop_antiAutMatrix_apply, AlgEquiv.unop_ofStarAlg_apply]; rfl
@@ -336,6 +340,7 @@ def symplecticUnit (R : Type*) [Ring R] (m : ℕ) : (Matrix (Fin (2 * m)) (Fin (
   ⟨symplecticMatrix R m, -symplecticMatrix R m,
    by rw [mul_neg, symplecticMatrix_mul_self, neg_neg],
    by rw [neg_mul, symplecticMatrix_mul_self, neg_neg]⟩
+
 /-- Underlying matrix of `PaperLib.Matrix.symplecticUnit R m` is
 `PaperLib.Matrix.symplecticMatrix R m`. -/
 @[simp, grind =] theorem val_symplecticUnit (R : Type*) [Ring R] (m : ℕ) :
@@ -460,29 +465,37 @@ section ClassificationAndBaseChange
 attribute [local instance] starRingOfComm
 local instance instTrivialStarBaseChange {R : Type*} [CommSemiring R] : TrivialStar R :=
   ⟨fun _ ↦ rfl⟩
+
 private def selfAdjointIncl (K A : Type*) [CommSemiring K] [Ring A] [Algebra K A]
     [StarRing A] [StarModule K A] : selfAdjoint A →ₗ[K] A :=
   { toFun := Subtype.val, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private def skewAdjointIncl (K A : Type*) [CommSemiring K] [Ring A] [Algebra K A]
     [StarRing A] [StarModule K A] : skewAdjoint A →ₗ[K] A :=
   { toFun := Subtype.val, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 private lemma selfAdjointIncl_apply {K A : Type*} [CommSemiring K] [Ring A] [Algebra K A]
     [StarRing A] [StarModule K A] (x : selfAdjoint A) : selfAdjointIncl K A x = (x : A) := rfl
+
 private lemma skewAdjointIncl_apply {K A : Type*} [CommSemiring K] [Ring A] [Algebra K A]
     [StarRing A] [StarModule K A] (x : skewAdjoint A) : skewAdjointIncl K A x = (x : A) := rfl
+
 private lemma selfAdjointPart_comp_selfAdjointIncl {K A : Type*} [Field K]
     [Invertible (2 : K)] [Ring A] [Algebra K A] [StarRing A] [StarModule K A] :
     (selfAdjointPart K).comp (selfAdjointIncl K A) = LinearMap.id :=
   LinearMap.ext fun x ↦ x.2.selfAdjointPart_apply K
+
 private lemma skewAdjointPart_comp_selfAdjointIncl {K A : Type*} [Field K]
     [Invertible (2 : K)] [Ring A] [Algebra K A] [StarRing A] [StarModule K A] :
     (skewAdjointPart K).comp (selfAdjointIncl K A) = 0 :=
   LinearMap.ext fun x ↦ x.2.skewAdjointPart_apply K
+
 private lemma selfAdjointPart_comp_skewAdjointIncl {K A : Type*} [Field K]
     [Invertible (2 : K)] [Ring A] [Algebra K A] [StarRing A] [StarModule K A] :
     (selfAdjointPart K).comp (skewAdjointIncl K A) = 0 :=
   LinearMap.ext fun x ↦ Subtype.ext <| by
     change (⅟2 : K) • ((x : A) + star (x : A)) = 0; rw [x.2, add_neg_cancel, smul_zero]
+
 private lemma skewAdjointPart_comp_skewAdjointIncl {K A : Type*} [Field K]
     [Invertible (2 : K)] [Ring A] [Algebra K A] [StarRing A] [StarModule K A] :
     (skewAdjointPart K).comp (skewAdjointIncl K A) = LinearMap.id :=
@@ -854,6 +867,7 @@ theorem finrank_selfAdjoint_tensorProduct (K A₁ A₂ : Type*) [Field K] (h2 : 
     inferInstanceAs (FiniteDimensional K (skewAdjoint.submodule K A₂))
   rw [(selfAdjointTensorEquiv K A₁ A₂ h2).finrank_eq, Module.finrank_prod,
     Module.finrank_tensorProduct, Module.finrank_tensorProduct]
+
 private lemma tensor_sym_arith (d₁ d₂ : ℕ) :
     ((d₁ * (d₁ + 1) / 2) * (d₂ * (d₂ + 1) / 2) + (d₁ * (d₁ - 1) / 2) * (d₂ * (d₂ - 1) / 2) =
         (d₁ * d₂) * (d₁ * d₂ + 1) / 2) ∧
@@ -1020,6 +1034,7 @@ section UnitaryGaloisDescent
 attribute [local instance] starRingOfComm
 local instance instTrivialStarGaloisDescent {R : Type*} [CommSemiring R] : TrivialStar R :=
   ⟨fun _ ↦ rfl⟩
+
 private def unitaryDescentLinearMap (K L : Type*) [Field K] [Field L] [Algebra K L]
     (ι : L ≃ₐ[K] L) (B : Type*) [Ring B] [Algebra K B] [Algebra L B] [IsScalarTower K L B]
     [StarRing B] [IsUnitaryInvolution K L ι B] : L ⊗[K] selfAdjoint B →ₗ[L] B :=
@@ -1027,6 +1042,7 @@ private def unitaryDescentLinearMap (K L : Type*) [Field K] [Field L] [Algebra K
     ⟨⟨fun l ↦ ⟨⟨fun x ↦ l • (x : B), fun x y ↦ smul_add l x.1 y.1⟩, fun k x ↦ smul_comm l k x.1⟩,
       fun l₁ l₂ ↦ LinearMap.ext fun x ↦ add_smul l₁ l₂ x.1⟩,
      fun l₁ l₂ ↦ LinearMap.ext fun x ↦ mul_smul l₁ l₂ x.1⟩
+
 private theorem unitaryDescentLinearMap_bijective (K L : Type*) [Field K] [Field L]
     [Algebra K L] [IsGalois K L] (hdeg : Module.finrank K L = 2) {ι : L ≃ₐ[K] L}
     (hι : ι ≠ AlgEquiv.refl) (B : Type*) [Ring B] [Algebra K B] [Algebra L B]
@@ -1130,6 +1146,7 @@ section ComplexHermitianWitness
 scoped instance instIsUnitaryInvolutionComplexMatrix (d : ℕ) :
     IsUnitaryInvolution ℝ ℂ Complex.conjAe (Matrix (Fin d) (Fin d) ℂ) where
   star_smul_apply z M := by ext i j; simp [_root_.Matrix.star_eq_conjTranspose]
+
 private lemma complex_conjAe_ne_refl : Complex.conjAe ≠ AlgEquiv.refl := fun h ↦ by
   have hI : (starRingEnd ℂ) Complex.I = Complex.I := AlgEquiv.congr_fun h Complex.I
   rw [Complex.conj_I] at hI

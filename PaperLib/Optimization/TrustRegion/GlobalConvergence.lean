@@ -312,21 +312,27 @@ variable {L : E → ℝ} {g : E → E} {B : ℕ → (E →L[ℝ] E)}
 /-- Cauchy-decrease constant `c₁` is positive. -/
 lemma IsTrustRegionSequence.c₁_pos (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β) :
     0 < c₁ := h.1
+
 /-- Step-radius multiplier `c₂` is positive. -/
 lemma IsTrustRegionSequence.c₂_pos (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β) :
     0 < c₂ := h.2.1
+
 /-- Model-curvature bound `β` is positive. -/
 lemma IsTrustRegionSequence.β_pos (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β) :
     0 < β := h.2.2.2.2.2.2.2.2.1
+
 /-- Initial trust-region radius `Δ 0` is positive. -/
 lemma IsTrustRegionSequence.Δ_zero_pos (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β) :
     0 < Δ 0 := h.2.2.2.2.2.2.2.2.2.1
+
 /-- Uniform operator-norm bound `‖B k‖ ≤ β`. -/
 lemma IsTrustRegionSequence.opNorm_le (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β)
     (k : ℕ) : ‖B k‖ ≤ β := h.2.2.2.2.2.2.2.2.2.2.1 k
+
 /-- Step-norm bound `‖s k‖ ≤ c₂ * Δ k`. -/
 lemma IsTrustRegionSequence.step_norm_le (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β)
     (k : ℕ) : ‖s k‖ ≤ c₂ * Δ k := h.2.2.2.2.2.2.2.2.2.2.2.1 k
+
 /-- Per-step Cauchy-decrease lower bound on predicted reduction. -/
 lemma IsTrustRegionSequence.cauchy_decrease
     (h : IsTrustRegionSequence L g B x s Δ c₁ c₂ η η₂ γ₁ γ₂ β) (k : ℕ) :

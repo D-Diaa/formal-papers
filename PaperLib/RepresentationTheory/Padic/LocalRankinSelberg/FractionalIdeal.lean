@@ -336,14 +336,19 @@ instance instLE : LE LaurentFractionalIdeal := ⟨fun I J ↦ ∀ ⦃f⦄, f ∈
   SetLike.ext h
 
 theorem zero_mem (I : LaurentFractionalIdeal) : (0 : RatFunc ℂ) ∈ I := I.zero_mem'
+
 theorem add_mem (I : LaurentFractionalIdeal) {f g : RatFunc ℂ} (hf : f ∈ I) (hg : g ∈ I) :
     f + g ∈ I := I.add_mem' hf hg
+
 theorem laurent_mul_mem (I : LaurentFractionalIdeal) {a f : RatFunc ℂ}
     (ha : a ∈ laurentSubring) (hf : f ∈ I) : a * f ∈ I := I.laurent_mul_mem' ha hf
+
 theorem neg_mem (I : LaurentFractionalIdeal) {f : RatFunc ℂ} (hf : f ∈ I) : -f ∈ I := by
   simpa using I.laurent_mul_mem (laurentSubring.neg_mem laurentSubring.one_mem) hf
+
 theorem sub_mem (I : LaurentFractionalIdeal) {f g : RatFunc ℂ} (hf : f ∈ I) (hg : g ∈ I) :
     f - g ∈ I := by rw [sub_eq_add_neg]; exact I.add_mem hf (I.neg_mem hg)
+
 theorem smul_mem (I : LaurentFractionalIdeal) (c : ℂ) {f : RatFunc ℂ} (hf : f ∈ I) :
     RatFunc.C c * f ∈ I := I.laurent_mul_mem (ratFuncC_mem_laurentSubring c) hf
 
@@ -488,44 +493,55 @@ end LaurentFractionalIdeal
 a fractional $\mathbb{C}[X, X^{-1}]$-ideal $I \ni 1$. -/
 noncomputable def normalizedEulerPoly (I : LaurentFractionalIdeal) : Polynomial ℂ :=
   (I.existsUnique_normalizedEulerPoly).choose
+
 @[simp, grind =] theorem eval_zero_normalizedEulerPoly (I : LaurentFractionalIdeal) :
     (normalizedEulerPoly I).eval 0 = 1 :=
   (I.existsUnique_normalizedEulerPoly).choose_spec.1.1
+
 theorem normalizedEulerPoly_ne_zero (I : LaurentFractionalIdeal) :
     normalizedEulerPoly I ≠ 0 := fun h ↦ by
   have := eval_zero_normalizedEulerPoly I; simp [h] at this
+
 theorem mem_iff_mul_normalizedEulerPoly (I : LaurentFractionalIdeal) (f : RatFunc ℂ) :
     f ∈ I ↔
       algebraMap (Polynomial ℂ) (RatFunc ℂ) (normalizedEulerPoly I) * f ∈ laurentSubring :=
   (I.existsUnique_normalizedEulerPoly).choose_spec.1.2 f
+
 theorem normalizedEulerPoly_eq_of_spec (I : LaurentFractionalIdeal) {P : Polynomial ℂ}
     (hP0 : P.eval 0 = 1)
     (hP : ∀ f : RatFunc ℂ, f ∈ I ↔
       algebraMap (Polynomial ℂ) (RatFunc ℂ) P * f ∈ laurentSubring) :
     normalizedEulerPoly I = P :=
   ((I.existsUnique_normalizedEulerPoly).choose_spec.2 P ⟨hP0, hP⟩).symm
+
 /-- The canonical GCD local $L$-factor as a rational function $P_I(X)^{-1} \in \mathbb{C}(X)$. -/
 @[expose] noncomputable def localLFactorRatFunc (I : LaurentFractionalIdeal) : RatFunc ℂ :=
   (algebraMap (Polynomial ℂ) (RatFunc ℂ) (normalizedEulerPoly I))⁻¹
+
 theorem localLFactorRatFunc_def (I : LaurentFractionalIdeal) :
     localLFactorRatFunc I =
       (algebraMap (Polynomial ℂ) (RatFunc ℂ) (normalizedEulerPoly I))⁻¹ := rfl
+
 /-- The canonical GCD local $L$-factor evaluated at $s \in \mathbb{C}$:
 $L(s, I) = P_I(q^{-s})^{-1}$. -/
 @[expose] noncomputable def localLFactor (q : ℝ) (I : LaurentFractionalIdeal) (s : ℂ) : ℂ :=
   ((normalizedEulerPoly I).eval ((q : ℂ) ^ (-s)))⁻¹
+
 theorem localLFactor_def (q : ℝ) (I : LaurentFractionalIdeal) (s : ℂ) :
     localLFactor q I s = ((normalizedEulerPoly I).eval ((q : ℂ) ^ (-s)))⁻¹ := rfl
+
 theorem localLFactorRatFunc_mem (I : LaurentFractionalIdeal) :
     localLFactorRatFunc I ∈ I := by
   rw [mem_iff_mul_normalizedEulerPoly, localLFactorRatFunc_def,
     mul_inv_cancel₀ (RatFunc.algebraMap_ne_zero (normalizedEulerPoly_ne_zero I))]
   exact laurentSubring.one_mem
+
 theorem evalRatFunc_localLFactorRatFunc {q : ℝ} (I : LaurentFractionalIdeal) {s : ℂ}
     (hne : (normalizedEulerPoly I).eval ((q : ℂ) ^ (-s)) ≠ 0) :
     evalRatFunc (localLFactorRatFunc I) ((q : ℂ) ^ (-s)) = localLFactor q I s := by
   rw [localLFactorRatFunc_def, ← one_div, ← map_one (algebraMap (Polynomial ℂ) (RatFunc ℂ)),
     evalRatFunc_div_algebraMap hne, Polynomial.eval_one, one_div, localLFactor_def]
+
 /-- Monotonicity: $I_1 \subseteq I_2 \implies P_{I_1} \mid P_{I_2}$. -/
 theorem normalizedEulerPoly_dvd_of_le {I₁ I₂ : LaurentFractionalIdeal} (hle : I₁ ≤ I₂) :
     normalizedEulerPoly I₁ ∣ normalizedEulerPoly I₂ := by
@@ -533,6 +549,7 @@ theorem normalizedEulerPoly_dvd_of_le {I₁ I₂ : LaurentFractionalIdeal} (hle 
   have hmem : localLFactorRatFunc I₁ ∈ I₂ := hle (localLFactorRatFunc_mem I₁)
   rw [mem_iff_mul_normalizedEulerPoly] at hmem
   simpa [localLFactorRatFunc_def, div_eq_mul_inv] using hmem
+
 /-- Two fractional ideals are equal iff they have the same normalized Euler polynomial. -/
 theorem eq_iff_normalizedEulerPoly_eq (I₁ I₂ : LaurentFractionalIdeal) :
     I₁ = I₂ ↔ normalizedEulerPoly I₁ = normalizedEulerPoly I₂ := by

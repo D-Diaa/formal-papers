@@ -69,11 +69,14 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E] [TopologicalSpace E]
 
 /-- The *polar future covector cone* `C°_+ = {p : E →L[ℝ] ℝ | ∀ v ∈ C, 0 < p v}` of `C`. -/
 @[expose] def polarFutureCone (C : Set E) : Set (E →L[ℝ] ℝ) := {p : E →L[ℝ] ℝ | ∀ v ∈ C, 0 < p v}
+
 /-- Definitional formula for `LorentzFinsler.polarFutureCone`. -/
 theorem polarFutureCone_def (C : Set E) : polarFutureCone C = {p | ∀ v ∈ C, 0 < p v} := rfl
+
 /-- A covector `p` belongs to `polarFutureCone C` iff `0 < p v` for every `v ∈ C`. -/
 @[grind =] theorem mem_polarFutureCone_iff {C : Set E} {p : E →L[ℝ] ℝ} :
     p ∈ polarFutureCone C ↔ ∀ v ∈ C, 0 < p v := Iff.rfl
+
 /-- The polar future covector cone of the empty set is `Set.univ`. -/
 @[simp, grind =] theorem polarFutureCone_empty : polarFutureCone (∅ : Set E) = Set.univ := by
   ext p; simp [mem_polarFutureCone_iff]
@@ -104,13 +107,16 @@ theorem polarFutureCone_antitone : Antitone (polarFutureCone (E := E)) :=
 '' C)`. -/
 @[expose] noncomputable def lorentzMinimaxDual (C : Set E) (L : E → ℝ) (p : E →L[ℝ] ℝ) : ℝ :=
   sInf ((fun v : E ↦ (p v) ^ 2 / (4 * L v)) '' C)
+
 /-- Definitional formula for `LorentzFinsler.lorentzMinimaxDual`. -/
 theorem lorentzMinimaxDual_def (C : Set E) (L : E → ℝ) (p : E →L[ℝ] ℝ) :
     lorentzMinimaxDual C L p = sInf ((fun v : E ↦ (p v) ^ 2 / (4 * L v)) '' C) := rfl
+
 /-- On the empty set `∅`, `lorentzMinimaxDual ∅ L p` evaluates to `0`. -/
 @[simp, grind =] theorem lorentzMinimaxDual_empty (L : E → ℝ) (p : E →L[ℝ] ℝ) :
     lorentzMinimaxDual (∅ : Set E) L p = 0 := by
   rw [lorentzMinimaxDual_def, image_empty, Real.sInf_empty]
+
 /-- At the zero covector `0`, `lorentzMinimaxDual C L 0` evaluates to `0` for any `C` and `L`. -/
 @[simp, grind =] theorem lorentzMinimaxDual_zero (C : Set E) (L : E → ℝ) :
     lorentzMinimaxDual C L 0 = 0 := by
@@ -153,8 +159,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The *conic Legendre map* (fiber derivative) `ℓ_L(v) = fderiv ℝ L v : E →L[ℝ] ℝ`. -/
 @[expose] noncomputable def conicLegendreMap (L : E → ℝ) (v : E) : E →L[ℝ] ℝ := fderiv ℝ L v
+
 /-- Definitional formula `conicLegendreMap L v = fderiv ℝ L v`. -/
 theorem conicLegendreMap_def (L : E → ℝ) (v : E) : conicLegendreMap L v = fderiv ℝ L v := rfl
+
 /-- Pointwise evaluation `conicLegendreMap L v w = fderiv ℝ L v w`. -/
 @[simp, grind =] theorem conicLegendreMap_apply (L : E → ℝ) (v w : E) :
     conicLegendreMap L v w = fderiv ℝ L v w := rfl
@@ -617,14 +625,17 @@ theorem conicLegendreOpenPartialHomeomorph_def {C : Set E} {L : E → ℝ}
       ((injOn_conicLegendreMap hL hC).toPartialEquiv (conicLegendreMap L) C)
       (contDiffOn_conicLegendreMap hL).continuousOn
       (isOpenMap_domRestrict_conicLegendreMap hL) hL.isOpen := rfl
+
 /-- Applying `conicLegendreOpenPartialHomeomorph hL hC` to `v` gives `conicLegendreMap L v`. -/
 @[simp, grind =] theorem conicLegendreOpenPartialHomeomorph_apply {C : Set E} {L : E → ℝ}
     (hL : IsLorentzFinslerConeLagrangian C L) (hC : Convex ℝ C) (v : E) :
     conicLegendreOpenPartialHomeomorph hL hC v = conicLegendreMap L v := rfl
+
 /-- The source of `conicLegendreOpenPartialHomeomorph hL hC` is `C`. -/
 @[simp, grind =] theorem conicLegendreOpenPartialHomeomorph_source {C : Set E} {L : E → ℝ}
     (hL : IsLorentzFinslerConeLagrangian C L) (hC : Convex ℝ C) :
     (conicLegendreOpenPartialHomeomorph hL hC).source = C := rfl
+
 /-- The target of `conicLegendreOpenPartialHomeomorph hL hC` is `conicLegendreMap L '' C`. -/
 @[simp, grind =] theorem conicLegendreOpenPartialHomeomorph_target {C : Set E} {L : E → ℝ}
     (hL : IsLorentzFinslerConeLagrangian C L) (hC : Convex ℝ C) :
@@ -685,6 +696,7 @@ variable {E₀ : Type*} [NormedAddCommGroup E₀] [NormedSpace ℝ E₀]
 /-- Definitional formula for `LorentzFinsler.minkowskiDualCone E₀`. -/
 theorem minkowskiDualCone_def :
     minkowskiDualCone E₀ = {p | ‖p.comp (ContinuousLinearMap.inr ℝ ℝ E₀)‖ < p (1, 0)} := rfl
+
 /-- A covector `p` lies in `minkowskiDualCone E₀` iff `‖p.comp (.inr ℝ ℝ E₀)‖ < p (1, 0)`. -/
 @[simp, grind =] theorem mem_minkowskiDualCone_iff {p : (ℝ × E₀) →L[ℝ] ℝ} :
     p ∈ minkowskiDualCone E₀ ↔ ‖p.comp (ContinuousLinearMap.inr ℝ ℝ E₀)‖ < p (1, 0) := Iff.rfl

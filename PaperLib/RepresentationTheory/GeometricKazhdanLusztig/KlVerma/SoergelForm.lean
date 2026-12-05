@@ -561,6 +561,7 @@ def regToRing (r : regularBimodule F N) : soergelRing F N := r
 def ringToReg (r : soergelRing F N) : regularBimodule F N := r
 
 @[simp] theorem regToRing_ringToReg (r : soergelRing F N) : regToRing (ringToReg r) = r := rfl
+
 @[simp] theorem ringToReg_regToRing (r : regularBimodule F N) : ringToReg (regToRing r) = r := rfl
 
 theorem ringToReg_add (r s : soergelRing F N) :

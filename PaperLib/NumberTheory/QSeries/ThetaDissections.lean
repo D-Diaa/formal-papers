@@ -863,6 +863,7 @@ private lemma dissect_X_pow_eq {R : Type*} [CommRing R] {m r : ℕ} (hr : r < m)
         add_zero], fun h ↦ by subst h; rw [← h1, Nat.div_add_mod]⟩
   · simp only [h1, ↓reduceIte, map_zero, ite_eq_right_iff]
     intro h2; exact absurd (by rw [← h2, Nat.mul_add_mod, Nat.mod_eq_of_lt hr]) h1
+
 private lemma sum_Icc_odd_mul {M : Type*} [AddCommMonoid M] (f : ℤ → M) {p : ℕ}
     (hp : p % 2 = 1) (N : ℕ) :
     ∑ k ∈ Finset.Icc (-((p : ℤ) * N + ((p - 1) / 2 : ℕ))) (p * N + ((p - 1) / 2 : ℕ)), f k =

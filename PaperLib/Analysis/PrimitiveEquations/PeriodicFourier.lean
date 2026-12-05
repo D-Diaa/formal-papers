@@ -62,7 +62,9 @@ def boxFourierCoeff (L₁ L₂ h : ℝ) (f : EuclideanSpace ℝ (Fin 3) → ℝ)
   boxFourierCoeffC L₁ L₂ h (fun x ↦ (f x : ℂ)) k
 
 @[simp] theorem perBoxPeriod_zero (L₁ L₂ h : ℝ) : perBoxPeriod L₁ L₂ h 0 = L₁ := rfl
+
 @[simp] theorem perBoxPeriod_one (L₁ L₂ h : ℝ) : perBoxPeriod L₁ L₂ h 1 = L₂ := rfl
+
 @[simp] theorem perBoxPeriod_two (L₁ L₂ h : ℝ) : perBoxPeriod L₁ L₂ h 2 = 2 * h := rfl
 
 theorem boxVol_def (L₁ L₂ h : ℝ) : boxVol L₁ L₂ h = L₁ * L₂ * (2 * h) := rfl
@@ -160,7 +162,9 @@ theorem freqVec_sq_mul_sobolevWeight_le (L₁ L₂ h : ℝ) (m : ℕ) (k : Fin 3
   linarith
 
 @[simp] theorem flipZ_zero_apply (k : Fin 3 → ℤ) : flipZ k 0 = k 0 := rfl
+
 @[simp] theorem flipZ_one_apply (k : Fin 3 → ℤ) : flipZ k 1 = k 1 := rfl
+
 @[simp] theorem flipZ_two_apply (k : Fin 3 → ℤ) : flipZ k 2 = -k 2 := rfl
 
 @[simp] theorem flipZ_flipZ (k : Fin 3 → ℤ) : flipZ (flipZ k) = k := by

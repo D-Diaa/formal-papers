@@ -22,10 +22,9 @@ Lean axioms, built directly on `Dynamics.IsPositiveInvariantSet`:
    monotonicity in `𝕏`, closedness under continuous maps, compactness in `T2Space`, convexity under
    affine maps `x ↦ Φ x + c`, and algebraic rewriting of affine closed-loop feedback steps on
    `EuclideanSpace ℝ n` (plus a `Matrix.mulVec` form over arbitrary rings).
-3. **Normed-space scaling theorems and `EuclideanSpace ℝ (Fin 2)` examples**: general scalar
-   scaling results `x ↦ c • x` on `Metric.closedBall 0 r` (yielding `closedBall 0 r` when
-   `|c| ≤ 1` and collapsing to `{0}` when `1 < |c|` and `0 ≤ r`), together with concrete
-   contracting (`c = 1 / 2`) and expanding (`c = 2`) specializations on `EuclideanSpace ℝ (Fin 2)`.
+3. **Concrete `EuclideanSpace ℝ (Fin 2)` examples**: contracting (`s ↦ (1 / 2 : ℝ) • s`, yielding
+   `Metric.closedBall 0 1`) and expanding (`s ↦ (2 : ℝ) • s`, collapsing to `{0}`) witnesses on
+   the closed unit ball `Metric.closedBall 0 1` in `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main definitions
 
@@ -57,10 +56,7 @@ Lean axioms, built directly on `Dynamics.IsPositiveInvariantSet`:
   `PaperLib.Dynamics.affine_closedLoop_step_eq`,
   `PaperLib.Dynamics.isCompact_maxPositiveInvariantSet_affine_closedLoop`,
   `PaperLib.Dynamics.convex_maxPositiveInvariantSet_affine_closedLoop`.
-- `PaperLib.Dynamics.maxPositiveInvariantSet_smul_closedBall_of_abs_le_one`,
-  `PaperLib.Dynamics.exists_iterate_smul_not_mem_closedBall`,
-  `PaperLib.Dynamics.maxPositiveInvariantSet_smul_closedBall_of_one_lt_abs`,
-  `PaperLib.Dynamics.maxPositiveInvariantSet_contracting_fin_two`,
+- `PaperLib.Dynamics.maxPositiveInvariantSet_contracting_fin_two`,
   `PaperLib.Dynamics.maxPositiveInvariantSet_expanding_fin_two`.
 
 ## References

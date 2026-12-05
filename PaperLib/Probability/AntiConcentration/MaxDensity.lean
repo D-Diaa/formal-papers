@@ -43,6 +43,7 @@ private lemma le_eLpNormEssSup_of_ae_mem {f : ℝ → ℝ≥0∞} {s : Set ℝ} 
   by_contra! hlt; refine hs.ne' (measure_mono_null (fun _ hx ↦ ?_) (ae_iff.mp
     ((eNorm_ae_le_eLpNormEssSup f volume).and hc)))
   exact fun h ↦ hlt.not_ge ((h.2 hx).trans (by simpa using h.1))
+
 private lemma isProb_map {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} (hX : AEMeasurable X P) : IsProbabilityMeasure (P.map X) :=
   ⟨by rw [Measure.map_apply_of_aemeasurable hX .univ, preimage_univ, measure_univ]⟩
@@ -50,15 +51,19 @@ namespace MeasureTheory.Measure
 /-- Maximum of density of `μ` on `ℝ`, equal to `‖μ.rnDeriv volume‖_∞` if `μ ≪ volume`, else `⊤`. -/
 def maxDensity (μ : Measure ℝ) : ℝ≥0∞ :=
   by classical exact if μ ≪ volume then eLpNormEssSup (μ.rnDeriv volume) volume else ⊤
+
 /-- Definitional unfolding of `MeasureTheory.Measure.maxDensity`. -/
 theorem maxDensity_def (μ : Measure ℝ) : μ.maxDensity =
     by classical exact if μ ≪ volume then eLpNormEssSup (μ.rnDeriv volume) volume else ⊤ := by rfl
+
 /-- When `μ ≪ volume`, `μ.maxDensity` equals `eLpNormEssSup (μ.rnDeriv volume) volume`. -/
 theorem maxDensity_of_absolutelyContinuous {μ : Measure ℝ} (h : μ ≪ volume) :
     μ.maxDensity = eLpNormEssSup (μ.rnDeriv volume) volume := by classical simp [maxDensity, h]
+
 /-- When `¬ μ ≪ volume`, `μ.maxDensity = ⊤`. -/
 theorem maxDensity_of_not_absolutelyContinuous {μ : Measure ℝ} (h : ¬ μ ≪ volume) :
     μ.maxDensity = ⊤ := by classical simp [maxDensity, h]
+
 /-- Characterization of `μ.maxDensity ≤ M` for finite thresholds `M ≠ ⊤`. -/
 theorem maxDensity_le_iff {μ : Measure ℝ} {M : ℝ≥0∞} (hM : M ≠ ⊤) :
     μ.maxDensity ≤ M ↔ μ ≪ volume ∧ ∀ᵐ x ∂volume, μ.rnDeriv volume x ≤ M := by
@@ -66,16 +71,19 @@ theorem maxDensity_le_iff {μ : Measure ℝ} {M : ℝ≥0∞} (hM : M ≠ ⊤) :
     ⟨fun hle ↦ (eNorm_ae_le_eLpNormEssSup _ _).mono fun _ hx ↦ by simpa using hx.trans hle,
       fun hae ↦ eLpNormEssSup_le_of_ae_eNorm_bound (hae.mono fun _ hx ↦ by simpa using hx)⟩)
   (· simp [maxDensity_of_not_absolutelyContinuous h, h, hM])
+
 /-- Exact maximum density of `volume.withDensity f` for an a.e.-measurable density `f`. -/
 theorem maxDensity_withDensity {f : ℝ → ℝ≥0∞} (hf : AEMeasurable f volume) : (volume.withDensity
     f).maxDensity = eLpNormEssSup f volume := (maxDensity_of_absolutelyContinuous
     (withDensity_absolutelyContinuous volume f)).trans (eLpNormEssSup_congr_ae (rnDeriv_withDensity₀
     volume hf))
+
 /-- Upper bound on the maximum density of `volume.withDensity (ENNReal.ofReal ∘ ρ)`. -/
 theorem maxDensity_withDensity_ofReal_le {ρ : ℝ → ℝ} (hρ : AEMeasurable ρ volume) {M : ℝ} (hM : ∀ᵐ x
     ∂volume, ρ x ≤ M) : (volume.withDensity fun x ↦ ENNReal.ofReal (ρ x)).maxDensity ≤
     ENNReal.ofReal M := (maxDensity_withDensity hρ.ennreal_ofReal).trans_le <|
     eLpNormEssSup_le_of_ae_eNorm_bound (hM.mono fun _ hx ↦ by simpa using ofReal_le_ofReal hx)
+
 /-- For `a < b`, the uniform probability measure on `(a, b]` has maximum density `(b - a)⁻¹`. -/
 @[simp] theorem maxDensity_uniformMeasure {a b : ℝ} (hab : a < b) :
     (TauCeti.Probability.uniformMeasure a b).maxDensity = ENNReal.ofReal (b - a)⁻¹ := by
@@ -88,9 +96,11 @@ theorem maxDensity_withDensity_ofReal_le {ρ : ℝ → ℝ} (hρ : AEMeasurable 
   rw [eNorm_eq_self, TauCeti.Probability.uniformPDF_eq_ofReal_uniformPDFReal]
   by_cases hx : x ∈ Ioc a b; (· rw [TauCeti.Probability.uniformPDFReal_of_mem hx])
   simp [TauCeti.Probability.uniformPDFReal_of_notMem hx]
+
 /-- Every Dirac point mass on `ℝ` has infinite maximum density (`⊤`). -/
 @[simp] theorem maxDensity_dirac (c : ℝ) : (Measure.dirac c).maxDensity = ⊤ :=
   maxDensity_of_not_absolutelyContinuous fun hac ↦ by simpa using hac (volume_singleton (a := c))
+
 private lemma maxDensity_conv_le_right (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] : (μ ∗ ν).maxDensity ≤ ν.maxDensity := by
   rcases eq_or_ne ν.maxDensity ⊤ with htop | hfin; (· exact htop ▸ le_top); obtain ⟨hν_ac, hν_le⟩
@@ -110,6 +120,7 @@ private lemma maxDensity_conv_le_right (μ ν : Measure ℝ) [IsProbabilityMeasu
   exact (maxDensity_le_iff hfin).mpr ⟨hac, ae_le_of_forall_setLIntegral_le_of_sigmaFinite₀
     (measurable_rnDeriv _ _).aemeasurable fun s hs _ ↦ by
       rw [setLIntegral_rnDeriv hac, setLIntegral_const]; exact hb s hs⟩
+
 /-- Convolution with any probability measure on `ℝ` does not increase `Measure.maxDensity`. -/
 theorem maxDensity_conv_le (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] : (μ
     ∗ ν).maxDensity ≤ min μ.maxDensity ν.maxDensity := le_min (conv_comm μ ν ▸
@@ -121,16 +132,20 @@ variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
 /-- Maximum of density of `X : Ω → ℝ` under `P`, or `⊤` when `¬ HasPDF X P volume`. -/
 def maxDensity (X : Ω → ℝ) (P : Measure Ω) : ℝ≥0∞ :=
   by classical exact if HasPDF X P volume then eLpNormEssSup (pdf X P volume) volume else ⊤
+
 /-- Definitional unfolding of `ProbabilityTheory.maxDensity`. -/
 theorem maxDensity_def (X : Ω → ℝ) (P : Measure Ω) : maxDensity X P =
     by classical exact if HasPDF X P volume then eLpNormEssSup (pdf X P volume) volume else ⊤ :=
   by rfl
+
 /-- When `HasPDF X P volume` holds, `maxDensity X P` is `eLpNormEssSup (pdf X P volume) volume`. -/
 @[simp] theorem maxDensity_of_hasPDF (X : Ω → ℝ) (P : Measure Ω) [h : HasPDF X P volume] :
     maxDensity X P = eLpNormEssSup (pdf X P volume) volume := by classical simp [maxDensity, h]
+
 /-- When `¬ HasPDF X P volume`, `maxDensity X P = ⊤`. -/
 theorem maxDensity_of_not_hasPDF {X : Ω → ℝ} {P : Measure Ω} (h : ¬ HasPDF X P volume) :
     maxDensity X P = ⊤ := by classical simp [maxDensity, h]
+
 /-- Agreement of `maxDensity X P` with `(P.map X).maxDensity` for a.e.-measurable `X`. -/
 theorem maxDensity_eq_map_maxDensity {X : Ω → ℝ} {P : Measure Ω} [IsFiniteMeasure P] (hX :
     AEMeasurable X P) : maxDensity X P = (P.map X).maxDensity := by
@@ -138,15 +153,18 @@ theorem maxDensity_eq_map_maxDensity {X : Ω → ℝ} {P : Measure Ω} [IsFinite
     hX).trans ⟨And.right, fun hac ↦ ⟨inferInstance, hac⟩⟩; by_cases h : HasPDF X P volume
   · rw [maxDensity_of_hasPDF, Measure.maxDensity_of_absolutelyContinuous (hiff.mp h), pdf_def]
   · rw [maxDensity_of_not_hasPDF h, Measure.maxDensity_of_not_absolutelyContinuous (mt hiff.mpr h)]
+
 /-- If `X` has law `μ` under a finite measure `P`, then `maxDensity X P = μ.maxDensity`. -/
 theorem HasLaw.maxDensity_eq {X : Ω → ℝ} {μ : Measure ℝ} {P : Measure Ω} [IsFiniteMeasure P] (h :
     HasLaw X μ P) : maxDensity X P = μ.maxDensity :=
   (maxDensity_eq_map_maxDensity h.aemeasurable).trans (h.map_eq ▸ rfl)
+
 /-- `maxDensity` is invariant under `P`-almost everywhere equality. -/
 theorem maxDensity_congr_ae {X Y : Ω → ℝ} {P : Measure Ω} (hXY : X =ᵐ[P] Y) :
     maxDensity X P = maxDensity Y P := by
   by_cases h : HasPDF X P volume; (· have := HasPDF.congr (μ := volume) hXY; simp [pdf.congr hXY])
   (· rw [maxDensity_of_not_hasPDF h, maxDensity_of_not_hasPDF fun _ ↦ h (HasPDF.congr hXY.symm)])
+
 /-- Identically distributed real random variables have equal `maxDensity`. -/
 theorem maxDensity_congr_identDistrib {X : Ω → ℝ} {Y : Ω' → ℝ} {P : Measure Ω} {P' : Measure Ω'}
     (h : IdentDistrib X Y P P') : maxDensity X P = maxDensity Y P' := by
@@ -154,6 +172,7 @@ theorem maxDensity_congr_identDistrib {X : Ω → ℝ} {Y : Ω' → ℝ} {P : Me
     h.aemeasurable_fst, hasPDF_iff_of_aemeasurable h.aemeasurable_snd, h.map_eq]
   by_cases hX : HasPDF X P volume; (· have := hiff.mp hX; simp [pdf_def, h.map_eq])
   (· rw [maxDensity_of_not_hasPDF hX, maxDensity_of_not_hasPDF (mt hiff.mpr hX)])
+
 /-- Characterization of `maxDensity X P ≤ M` for finite thresholds `M ≠ ⊤`. -/
 theorem maxDensity_le_iff {X : Ω → ℝ} {P : Measure Ω} {M : ℝ≥0∞} (hM : M ≠ ⊤) :
     maxDensity X P ≤ M ↔ HasPDF X P volume ∧ ∀ᵐ x ∂volume, pdf X P volume x ≤ M := by
@@ -161,10 +180,12 @@ theorem maxDensity_le_iff {X : Ω → ℝ} {P : Measure Ω} {M : ℝ≥0∞} (hM
     ⟨fun hle ↦ (eNorm_ae_le_eLpNormEssSup _ _).mono fun _ hx ↦ by simpa using hx.trans hle,
       fun hae ↦ eLpNormEssSup_le_of_ae_eNorm_bound (hae.mono fun _ hx ↦ by simpa using hx)⟩)
   (· simp [maxDensity_of_not_hasPDF h, h, hM])
+
 /-- Characterization of `maxDensity X P ≤ ENNReal.ofReal M` for real `M`. -/
 theorem maxDensity_le_ofReal_iff {X : Ω → ℝ} {P : Measure Ω} {M : ℝ} : maxDensity X P ≤
     ENNReal.ofReal M ↔ HasPDF X P volume ∧ ∀ᵐ x ∂volume, pdf X P volume x ≤ ENNReal.ofReal M :=
   maxDensity_le_iff ofReal_ne_top
+
 /-- Upper bound on `maxDensity` when `X` has law `volume.withDensity (ENNReal.ofReal ∘ ρ)`. -/
 theorem maxDensity_withDensity_ofReal_le {X : Ω → ℝ} {P : Measure Ω} {ρ : ℝ → ℝ} (hρ : AEMeasurable
     ρ volume) (hX : HasLaw X (volume.withDensity fun x ↦ ENNReal.ofReal (ρ x)) P) {M : ℝ} (hM : ∀ᵐ x
@@ -173,6 +194,7 @@ theorem maxDensity_withDensity_ofReal_le {X : Ω → ℝ} {P : Measure Ω} {ρ :
   exact (maxDensity_of_hasPDF X P).trans_le <| (eLpNormEssSup_congr_ae
     (TauCeti.Probability.pdf_eq_of_hasLaw_withDensity hρ.ennreal_ofReal hX)).trans_le <|
     eLpNormEssSup_le_of_ae_eNorm_bound (hM.mono fun _ hx ↦ by simpa using ofReal_le_ofReal hx)
+
 private lemma maxDensity_affine_le {X : Ω → ℝ} {P : Measure Ω} (b : ℝ) {a : ℝ} (ha : a ≠ 0) :
     maxDensity (fun ω ↦ b + a * X ω) P ≤ (ofReal |a|)⁻¹ * maxDensity X P := by
   rcases eq_or_ne (maxDensity X P) ⊤ with htop | hfin
@@ -188,6 +210,7 @@ private lemma maxDensity_affine_le {X : Ω → ℝ} {P : Measure Ω} (b : ℝ) {
   refine eLpNormEssSup_le_of_ae_eNorm_bound ((hqp.tendsto_ae.eventually hle).mono fun y hy ↦ ?_)
   rw [eNorm_eq_self, TauCeti.Probability.affineDensity_apply, ofReal_inv_of_pos (abs_pos.mpr ha)]
   exact mul_le_mul_right hy _
+
 /-- Nondegenerate affine maps `ω ↦ b + a * X ω` (`a ≠ 0`) scale `maxDensity` by `|a|⁻¹`. -/
 theorem maxDensity_affine {X : Ω → ℝ} {P : Measure Ω} (b : ℝ) {a : ℝ} (ha : a ≠ 0) : maxDensity (fun
     ω ↦ b + a * X ω) P = (ENNReal.ofReal |a|)⁻¹ * maxDensity X P := by
@@ -197,19 +220,24 @@ theorem maxDensity_affine {X : Ω → ℝ} {P : Measure Ω} (b : ℝ) {a : ℝ} 
     (inv_ne_zero ha)); rw [abs_inv, ofReal_inv_of_pos (abs_pos.mpr ha), inv_inv] at hrev
   simpa [← mul_assoc, ENNReal.inv_mul_cancel (ofReal_pos.mpr (abs_pos.mpr ha)).ne' ofReal_ne_top]
     using mul_le_mul_right hrev (ofReal |a|)⁻¹
+
 /-- Nonzero scalar multiplication `ω ↦ a * X ω` (`a ≠ 0`) scales `maxDensity` by `|a|⁻¹`. -/
 theorem maxDensity_const_mul {X : Ω → ℝ} {P : Measure Ω} {a : ℝ} (ha : a ≠ 0) : maxDensity (fun ω ↦
     a * X ω) P = (ENNReal.ofReal |a|)⁻¹ * maxDensity X P := by simpa using maxDensity_affine 0 ha
+
 /-- Negation preserves `maxDensity`. -/
 @[simp] theorem maxDensity_neg {X : Ω → ℝ} {P : Measure Ω} : maxDensity (fun ω ↦ -X ω) P =
   maxDensity X P := by simpa using maxDensity_affine (X := X) (P := P) 0 (a := -1) (by norm_num)
+
 /-- Right translation by a constant preserves `maxDensity`. -/
 @[simp] theorem maxDensity_add_const {X : Ω → ℝ} {P : Measure Ω} (c : ℝ) :
     maxDensity (fun ω ↦ X ω + c) P = maxDensity X P := by
   simpa [add_comm] using maxDensity_affine (X := X) (P := P) c (a := 1) one_ne_zero
+
 /-- Subtracting a constant preserves `maxDensity`. -/
 @[simp] theorem maxDensity_sub_const {X : Ω → ℝ} {P : Measure Ω} (c : ℝ) :
     maxDensity (fun ω ↦ X ω - c) P = maxDensity X P := by simp [sub_eq_add_neg]
+
 /-- Adding an independent a.e.-measurable random variable `Y` cannot increase `maxDensity X P`. -/
 theorem IndepFun.maxDensity_add_le_left {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
     (hXY : IndepFun X Y P) (hY : AEMeasurable Y P) : maxDensity (X + Y) P ≤ maxDensity X P := by
@@ -218,10 +246,12 @@ theorem IndepFun.maxDensity_add_le_left {X Y : Ω → ℝ} {P : Measure Ω} [IsP
   rw [maxDensity_eq_map_maxDensity (hmX.add hY), maxDensity_eq_map_maxDensity hmX,
     hXY.map_add_eq_map_conv_map₀ hmX hY]
   exact (Measure.maxDensity_conv_le (P.map X) (P.map Y)).trans (min_le_left _ _)
+
 /-- Adding an independent a.e.-measurable `X` on the left cannot increase `maxDensity Y P`. -/
 theorem IndepFun.maxDensity_add_le_right {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P]
     (hXY : IndepFun X Y P) (hX : AEMeasurable X P) : maxDensity (X + Y) P ≤ maxDensity Y P :=
   add_comm X Y ▸ hXY.symm.maxDensity_add_le_left hX
+
 /-- Convolution monotonicity of `maxDensity` for independent real random variables. -/
 theorem IndepFun.maxDensity_add_le {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] (hXY :
     IndepFun X Y P) (hX : AEMeasurable X P) (hY : AEMeasurable Y P) : maxDensity (X + Y) P ≤ min
@@ -235,22 +265,30 @@ local notation "sRearr" => TauCeti.schwarzRearrangement volume
 local notation "uLaw" => TauCeti.Probability.uniformMeasure
 private def radialMaj (F K : ℝ → ℝ≥0∞) : Prop :=
   ∀ E : Set ℝ, NullMeasurableSet E volume → ∫⁻ x in E, F x ≤ ∫⁻ x in sBall E, K x
+
 private def radialAnti (g : ℝ → ℝ≥0∞) : Prop := ∀ x y : ℝ, |x| ≤ |y| → g y ≤ g x
+
 private lemma radialAnti.even {g : ℝ → ℝ≥0∞} (hg : radialAnti g) (z : ℝ) : g (-z) = g z :=
   le_antisymm (hg _ _ (by simp)) (hg _ _ (by simp))
+
 private def centeredUnif (M : ℝ) : ℝ → ℝ≥0∞ := (ball (0 : ℝ) (2 * M)⁻¹).indicator fun _ ↦ ofReal M
+
 private lemma measurable_centeredUnif (M : ℝ) : Measurable (centeredUnif M) :=
   measurable_const.indicator measurableSet_ball
+
 private lemma radialAnti_centeredUnif (M : ℝ) : radialAnti (centeredUnif M) := fun _ y hxy ↦ by
   by_cases hy : y ∈ ball (0 : ℝ) (2 * M)⁻¹; (· rw [centeredUnif, indicator_of_mem hy,
     indicator_of_mem (by rw [mem_ball_zero_iff, norm_eq_abs] at hy ⊢; exact hxy.trans_lt hy)])
   (· rw [centeredUnif, indicator_of_notMem hy]; exact zero_le)
+
 private lemma lintegral_centeredUnif {M : ℝ} (hM : 0 < M) : ∫⁻ x, centeredUnif M x = 1 := by
   rw [centeredUnif, lintegral_indicator measurableSet_ball, setLIntegral_const, volume_ball,
     ← ENNReal.ofReal_mul hM.le, show M * (2 * (2 * M)⁻¹) = 1 by field_simp, ENNReal.ofReal_one]
+
 private lemma radialMaj_congr_ae {F₁ F₂ K₁ K₂ : ℝ → ℝ≥0∞} (hF : F₁ =ᵐ[volume] F₂) (hK : K₁
     =ᵐ[volume] K₂) (h : radialMaj F₁ K₁) : radialMaj F₂ K₂ := fun E hE ↦ (lintegral_congr_ae
   (ae_restrict_of_ae hF)).symm ▸ (h E hE).trans_eq (lintegral_congr_ae (ae_restrict_of_ae hK))
+
 private lemma ae_eq_sBall_of_radial {S : Set ℝ} (hd : ∀ x y : ℝ, x ∈ S → |y| ≤ |x| → y ∈ S) :
     S =ᵐ[volume] sBall S := by
   have hsub : sBall S ⊆ S := fun y hy ↦ by
@@ -263,12 +301,14 @@ private lemma ae_eq_sBall_of_radial {S : Set ℝ} (hd : ∀ x y : ℝ, x ∈ S �
   · refine ae_eq_set.mpr ⟨?_, measure_mono_null (fun _ hx ↦ hx.2 (hsub hx.1)) measure_empty⟩
     rw [measure_sdiff hsub (measurableSet_symmetrizedBall volume S).nullMeasurableSet
       (by simpa using hfin), measure_symmetrizedBall, tsub_self]
+
 private lemma ae_eq_sBall_ind {S : Set ℝ} (hd : ∀ x y : ℝ, x ∈ S → |y| ≤ |x| → y ∈ S) :
     S.indicator (1 : ℝ → ℝ≥0∞) =ᵐ[volume] (sBall S).indicator 1 := (ae_eq_sBall_of_radial hd).mono
   fun u hu ↦ by
     by_cases h : u ∈ S
     · rw [indicator_of_mem h, indicator_of_mem (hu.mp h)]
     · rw [indicator_of_notMem h, indicator_of_notMem (mt hu.mpr h)]
+
 private lemma radialMaj_centeredUnif {f : ℝ → ℝ≥0∞} {M : ℝ} (hM : 0 < M) (hf_le : ∀ᵐ x ∂volume, f x
     ≤ ofReal M) (hf_int : ∫⁻ x, f x ≤ 1) : radialMaj f (centeredUnif M) := fun E _ ↦ by
   set r : ℝ := (2 * M)⁻¹; have hr : 0 < r := (by positivity); rcases le_or_gt (volume E)
@@ -285,6 +325,7 @@ private lemma radialMaj_centeredUnif {f : ℝ → ℝ≥0∞} {M : ℝ} (hM : 0 
       hM).symm.trans_le ?_)); rw [centeredUnif, lintegral_indicator measurableSet_ball]
     exact (setLIntegral_mono' measurableSet_ball fun _ hx ↦
       (indicator_of_mem hx fun _ ↦ ofReal M).symm.le).trans (lintegral_mono_set hsub)
+
 private lemma lintegral_mul_le_of_radialMaj {H K g : ℝ → ℝ≥0∞} (hH : Measurable H) (hH_fin : ∫⁻ x, H
     x ≠ ⊤) (hK : Measurable K) (hK_fin : ∫⁻ x, K x ≠ ⊤) (hg : Measurable g) (hanti : radialAnti g)
     (hmaj : radialMaj H K) : ∫⁻ x, H x * g x ≤ ∫⁻ x, K x * g x := by
@@ -299,6 +340,7 @@ private lemma lintegral_mul_le_of_radialMaj {H K g : ℝ → ℝ≥0∞} (hH : M
     (measurableSet_lt measurable_const hg).nullMeasurableSet).trans_eq (setLIntegral_congr
     (ae_eq_sBall_of_radial (S := {y | ofReal t < g y}) fun _ _ hx hxy ↦
       lt_of_lt_of_le hx (hanti _ _ hxy)).symm)
+
 private lemma lintegral_sub_add_mul_eq {G : ℝ → ℝ≥0∞} {U : Set ℝ} {t : ℝ≥0∞} (hU : MeasurableSet U)
     (hin : ∀ x ∈ U, t ≤ G x) (hout : ∀ x ∉ U, G x ≤ t) :
     (∫⁻ x, (G x - t)) + t * volume U = ∫⁻ x in U, G x := by
@@ -306,6 +348,7 @@ private lemma lintegral_sub_add_mul_eq {G : ℝ → ℝ≥0∞} {U : Set ℝ} {t
     (measurable_const.indicator hU), ← lintegral_indicator hU]; exact lintegral_congr fun x ↦ by
     by_cases hx : x ∈ U; (· simp [hx, tsub_add_cancel_of_le (hin x hx)])
     (· simp [hx, tsub_eq_zero_of_le (hout x hx)])
+
 private lemma radialMaj_sRearr {F K : ℝ → ℝ≥0∞} (hF : AEMeasurable F volume) (hintF : ∫⁻ x, F x ≠
     ⊤) (hKa : radialAnti K) (hmaj : radialMaj F K) : radialMaj (sRearr F) K := by
   rcases hF with ⟨F₀, hF₀m, hF₀eq⟩; have hmaj₀ := radialMaj_congr_ae hF₀eq .rfl hmaj; have hint₀ :
@@ -349,17 +392,20 @@ private lemma radialMaj_sRearr {F K : ℝ → ℝ≥0∞} (hF : AEMeasurable F v
     le_tsub_add).trans ?_; rw [lintegral_add_right _ measurable_const, setLIntegral_const, ←
     measure_symmetrizedBall volume, ← hK_eq]; exact add_le_add_left ((setLIntegral_le_lintegral E
     _).trans (hFs_hinge.trans hhinge_le)) _
+
 private lemma radialAnti_sBall_ind (E : Set ℝ) : radialAnti ((sBall E).indicator (1 : ℝ → ℝ≥0∞)) :=
     fun _ y hxy ↦ by
   by_cases hy : y ∈ sBall E; swap; (· simp [hy])
   rw [indicator_of_mem hy, indicator_of_mem (mem_symmetrizedBall_iff.mpr <|
     (measure_mono (ball_subset_ball (by simpa using hxy))).trans_lt
       (mem_symmetrizedBall_iff.mp hy))]; exact le_rfl
+
 private lemma lconvolution_congr_ae {g₁ g₂ h₁ h₂ : ℝ → ℝ≥0∞} (hg : g₁ =ᵐ[volume] g₂)
     (hh : h₁ =ᵐ[volume] h₂) (x : ℝ) : (g₁ ⋆ₗ h₁) x = (g₂ ⋆ₗ h₂) x := by
   rw [lconvolution_def, lconvolution_def]; refine lintegral_congr_ae ?_; filter_upwards [hg,
     (Measure.measurePreserving_sub_left (volume : Measure ℝ) x).quasiMeasurePreserving.ae_eq_comp
     hh] with y hyg hyh; simp only [comp_apply, sub_eq_add_neg, add_comm x] at hyh; rw [hyg, hyh]
+
 private lemma lconvolution_sBall_anti (A B : Set ℝ) :
     radialAnti ((sBall A).indicator (1 : ℝ → ℝ≥0∞) ⋆ₗ (sBall B).indicator 1) := fun x y hxy ↦ by
   wlog hAB : volume A ≤ volume B generalizing A B
@@ -384,6 +430,7 @@ private lemma lconvolution_sBall_anti (A B : Set ℝ) :
     · exact (measure_mono (ball_subset_ball (by simpa using h2))).trans_lt
         (mem_symmetrizedBall_iff.mp hu.2)
   simp [hu.1, hu.2, hmem]
+
 private lemma lconvolution_radialAnti {g₁ g₂ : ℝ → ℝ≥0∞} (hg₁ : Measurable g₁) (hg₂ : Measurable
     g₂) (ha₁ : radialAnti g₁) (ha₂ : radialAnti g₂) : radialAnti (g₁ ⋆ₗ g₂) := by
   have hrep : ∀ z : ℝ, (g₁ ⋆ₗ g₂) z = ∫⁻ s in Ioi (0 : ℝ), ∫⁻ t in Ioi (0 : ℝ), ((sBall {u | ofReal
@@ -400,12 +447,14 @@ private lemma lconvolution_radialAnti {g₁ g₂ : ℝ → ℝ≥0∞} (hg₁ : 
       by_cases h1 : ofReal t < g₁ u <;> by_cases h2 : ofReal s < g₂ (-u + z) <;> simp [h1, h2]
   intro x y hxy; rw [hrep x, hrep y]; exact lintegral_mono fun s ↦ lintegral_mono fun t ↦
     lconvolution_sBall_anti _ _ x y hxy
+
 private lemma setLIntegral_conv_eq_riesz {E : Set ℝ} (hE : MeasurableSet E) (F f : ℝ → ℝ≥0∞) :
     ∫⁻ x in E, (F ⋆ₗ f) x = ∫⁻ x, ∫⁻ y, E.indicator 1 x * f (x - y) * F y := by
   rw [← lintegral_indicator hE]; refine lintegral_congr fun x ↦ ?_; by_cases hx : x ∈ E; swap
   · simp [hx]
   simp only [indicator_of_mem hx, lconvolution_def, Pi.one_apply, one_mul]; exact lintegral_congr
     fun y ↦ by rw [show -y + x = x - y by ring, mul_comm]
+
 private lemma setLIntegral_lconvolution_eq {B : Set ℝ} (hB : MeasurableSet B) {a b : ℝ → ℝ≥0∞} (ha
     : Measurable a) (hb : Measurable b) (hbe : ∀ z, b (-z) = b z) : ∫⁻ x in B, (a ⋆ₗ b) x = ∫⁻ y, a
     y * (B.indicator 1 ⋆ₗ b) y := by
@@ -414,6 +463,7 @@ private lemma setLIntegral_lconvolution_eq {B : Set ℝ} (hB : MeasurableSet B) 
     measurable_snd)).aemeasurable]; refine lintegral_congr fun y ↦ ?_; rw [lconvolution_def, ←
     lintegral_const_mul (a y) (f := fun x ↦ B.indicator 1 x * b (-x + y)) (by fun_prop)]
   exact lintegral_congr fun x ↦ by rw [← hbe (x - y), show -(x - y) = -x + y by ring]; ring
+
 private lemma radialMaj_lconvolution {F K f : ℝ → ℝ≥0∞} {M : ℝ} (hF : AEMeasurable F volume) (hintF
     : ∫⁻ x, F x ≠ ⊤) (hKm : Measurable K) (hintK : ∫⁻ x, K x ≠ ⊤) (hKa : radialAnti K) (hmaj :
     radialMaj F K) (hf : AEMeasurable f volume) (hM : 0 < M) (hf_le : ∀ᵐ x ∂volume, f x ≤ ofReal M)
@@ -445,6 +495,7 @@ private lemma radialMaj_lconvolution {F K f : ℝ → ℝ≥0∞} {M : ℝ} (hF 
       (lintegral_centeredUnif hM ▸ one_ne_top) hKm hKa (radialMaj_sRearr hf
         (ne_top_of_le_ne_top one_ne_top hf_int) (radialAnti_centeredUnif M)
         (radialMaj_centeredUnif hM hf_le hf_int))
+
 private lemma eLpNormEssSup_le_of_radialMaj {F K : ℝ → ℝ≥0∞} (hF : AEMeasurable F volume) (hmaj :
     radialMaj F K) : eLpNormEssSup F volume ≤ eLpNormEssSup K volume := by
   rcases eq_or_ne (eLpNormEssSup K volume) ⊤ with htop | _; (· exact htop ▸ le_top); have hK :=
@@ -453,6 +504,7 @@ private lemma eLpNormEssSup_le_of_radialMaj {F K : ℝ → ℝ≥0∞} (hF : AEM
     fun E hE _ ↦ (hmaj E hE.nullMeasurableSet).trans ((lintegral_mono_ae
       (ae_restrict_of_ae hK)).trans_eq (by rw [setLIntegral_const, setLIntegral_const,
         measure_symmetrizedBall]))).mono fun _ hx ↦ by simpa using hx)
+
 private lemma hasLaw_centered_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {η : Ω → ℝ}
     (hη : HasLaw η (uLaw 0 1) P) {M : ℝ} (hM : 0 < M) : HasLaw (fun ω ↦ -(2 * M)⁻¹ + M⁻¹ * η ω)
     (uLaw (-(2 * M)⁻¹) (2 * M)⁻¹) P := by
@@ -462,6 +514,7 @@ private lemma hasLaw_centered_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     AEMeasurable.map_map_of_aemeasurable (by fun_prop) hη.aemeasurable, hη.map_eq]; simpa [show M⁻¹
     = r - -r by dsimp [r]; field_simp; ring] using TauCeti.Probability.map_uniformMeasure_affine
       (show -r < r by linarith)
+
 private lemma hasPDF_and_pdf_centered_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {η :
     Ω → ℝ} (hη : HasLaw η (uLaw 0 1) P) {M : ℝ} (hM : 0 < M) : HasPDF (fun ω ↦ -(2 * M)⁻¹ + M⁻¹ * η
     ω) P volume ∧ pdf (fun ω ↦ -(2 * M)⁻¹ + M⁻¹ * η ω) P volume =ᵐ[volume] centeredUnif M := by
@@ -477,6 +530,7 @@ private lemma hasPDF_and_pdf_centered_uniform {Ω : Type*} [MeasurableSpace Ω] 
     congr 1; dsimp [r]; field_simp; ring
   · rw [TauCeti.Probability.uniformPDFReal_of_notMem fun hc ↦ hmem ⟨hc.1, lt_of_le_of_ne hc.2 hxr⟩,
       ENNReal.ofReal_zero, indicator_of_notMem hmem]
+
 /-- **Rogozin's theorem** (1987): independent bounded-density sums are extremized by uniforms. -/
 theorem maxDensity_sum_le_uniform {ι Ω Ω' : Type*} [Fintype ι] [MeasurableSpace Ω] [MeasurableSpace
     Ω'] {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P'] {X : ι
@@ -528,6 +582,7 @@ theorem maxDensity_sum_le_uniform {ι Ω Ω' : Type*} [Fintype ι] [MeasurableSp
     X i by ext; simp, show (fun ω' ↦ ∑ i, Y i ω') = ∑ i, Y i by ext; simp, maxDensity_of_hasPDF,
     maxDensity_of_hasPDF, eLpNormEssSup_congr_ae hKae]
   exact eLpNormEssSup_le_of_radialMaj (measurable_pdf _ _ _).aemeasurable hmaj
+
 /-- Measure-space specialization of **Rogozin's theorem** against `Measure.pi uniformMeasure`. -/
 theorem maxDensity_sum_le_uniform_pi {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ι → Ω → ℝ} {M : ι → ℝ} (hX : iIndepFun X P) (hM_pos : ∀ i, 0 < M
@@ -584,6 +639,7 @@ theorem le_maxDensity_of_variance_pos {Ω : Type*} [MeasurableSpace Ω] {X : Ω 
       (2 * sqrt 3 * sqrt (variance X P) * M) ^ 2 from (by field_simp : (1 : ℝ) = 12 * M ^ 2 *
         (1 / (12 * M ^ 2))).trans_le ((mul_le_mul_of_nonneg_left hvar_lb (by positivity)).trans_eq
           (by ring_nf; rw [sq_sqrt (by norm_num), sq_sqrt hvar.le]; ring))]
+
 private lemma charFun_uniformMeasure_symm_half (t : ℝ) :
     charFun (uLaw (-(1 / 2)) (1 / 2)) t = sinc (t / 2) := by
   open Complex in
@@ -596,6 +652,7 @@ private lemma charFun_uniformMeasure_symm_half (t : ℝ) :
         ring_nf; simp only [I_sq]; ring,
       ← ofReal_sin, sinc_of_ne_zero (div_ne_zero ht two_ne_zero), ofReal_div]
     push_cast; field_simp [I_ne_zero, ht]; ring
+
 /-- **Ball's linear-form density inequality** (1986): `M(∑ i, a i * η i) ≤ √2` for unit `a`. -/
 theorem maxDensity_linearForm_uniform_le {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {P : Measure
     Ω} [IsProbabilityMeasure P] {η : ι → Ω → ℝ} (hη_indep : iIndepFun η P) (hη_law : ∀ i, HasLaw (η
@@ -677,6 +734,7 @@ theorem maxDensity_linearForm_uniform_le {ι Ω : Type*} [Fintype ι] [Measurabl
         positivity)).trans_eq (by dsimp [C]; field_simp [pi_ne_zero])))
     rw [integral_eq_lintegral_of_nonneg_ae (.of_forall fun _ ↦ norm_nonneg _)
       hcont_cf.norm.aestronglyMeasurable]; exact ENNReal.toReal_le_of_le_ofReal hC_pos.le hlint
+
 /-- Universal unit lower bound for normalized uniform linear forms (`∑ i, (a i)^2 = 1`). -/
 theorem one_le_maxDensity_linearForm_uniform {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {P :
     Measure Ω} [IsProbabilityMeasure P] {η : ι → Ω → ℝ} (hη_indep : iIndepFun η P) (hη_law : ∀ i,
@@ -701,6 +759,7 @@ theorem one_le_maxDensity_linearForm_uniform {ι Ω : Type*} [Fintype ι] [Measu
   rw [hvar, show 2 * sqrt 3 * sqrt (1 / 12) = 1 by
     rw [mul_assoc, ← sqrt_mul (by norm_num), show (3 : ℝ) * (1 / 12) = (1 / 2) ^ 2 by norm_num,
       sqrt_sq (by norm_num)]; norm_num] at hlb; simpa using hlb
+
 /-- Exact attainment of `1` in `one_le_maxDensity_linearForm_uniform` at `m = 1`, `a = ![1]`. -/
 theorem maxDensity_linearForm_uniform_fin1 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {η : Fin 1 → Ω → ℝ} (hη_law : ∀ i, HasLaw (η i)
@@ -708,6 +767,7 @@ theorem maxDensity_linearForm_uniform_fin1 {Ω : Type*} [MeasurableSpace Ω] {P 
     ℝ) i * η i ω) P = 1 := by
   rw [show (fun ω ↦ ∑ i : Fin 1, (![1] : Fin 1 → ℝ) i * η i ω) = η 0 by ext; simp,
     (hη_law 0).maxDensity_eq, Measure.maxDensity_uniformMeasure zero_lt_one]; norm_num
+
 /-- Exact attainment of `√2` in `maxDensity_linearForm_uniform_le` at `a = ![1 / √2, 1 / √2]`. -/
 theorem maxDensity_linearForm_uniform_fin2 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {η : Fin 2 → Ω → ℝ} (hη_indep : iIndepFun η P) (hη_law : ∀ i, HasLaw

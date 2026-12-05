@@ -163,7 +163,9 @@ theorem isCATZeroSpace_of_complete_length_meetsComparison_octahedronGraph {X : T
 /-! ### The Octahedron Comparison Conjecture and Equivalent Formulations -/
 
 private def mkEuc2 (u v : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![u, v]
+
 private lemma mkEuc2_0 (u v : ℝ) : mkEuc2 u v 0 = u := rfl
+
 private lemma mkEuc2_1 (u v : ℝ) : mkEuc2 u v 1 = v := rfl
 
 private lemma dist_euc2_sq (a b : EuclideanSpace ℝ (Fin 2)) :
@@ -620,8 +622,11 @@ private def octExMetricSpace : MetricSpace (Fin 6) where
   eq_of_dist_eq_zero {i j} h := (octExDistNat_eq_zero_iff i j).mp (by exact_mod_cast h)
 
 private def mkEuc3 (u v w : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![u, v, w]
+
 private lemma mkEuc3_0 (u v w : ℝ) : mkEuc3 u v w 0 = u := rfl
+
 private lemma mkEuc3_1 (u v w : ℝ) : mkEuc3 u v w 1 = v := rfl
+
 private lemma mkEuc3_2 (u v w : ℝ) : mkEuc3 u v w 2 = w := rfl
 
 private lemma dist_euc3_eq (a b : EuclideanSpace ℝ (Fin 3)) {r : ℝ} (hr : 0 ≤ r)
@@ -677,7 +682,9 @@ private lemma exists_euc3_orbit_12 :
     simp only [mkEuc3_0, mkEuc3_1, mkEuc3_2]; nlinarith)
 
 private def octSym1 : Fin 6 → Fin 6 | 0 => 0 | 1 => 4 | 2 => 2 | 3 => 3 | 4 => 1 | 5 => 5
+
 private def octSym2 : Fin 6 → Fin 6 | 0 => 0 | 1 => 1 | 2 => 3 | 3 => 2 | 4 => 4 | 5 => 5
+
 private def octSym3 : Fin 6 → Fin 6 | 0 => 5 | 1 => 2 | 2 => 1 | 3 => 4 | 4 => 3 | 5 => 0
 
 private lemma octExDistNat_sym1 (i j : Fin 6) :

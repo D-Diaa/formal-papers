@@ -355,18 +355,24 @@ theorem val_injective {k : ℕ} {ι : Type u} :
 
 /-- Zero element on `SignedSubsetRep k ι`. -/
 instance instZero (k : ℕ) (ι : Type u) : Zero (SignedSubsetRep k ι) := ⟨⟨0⟩⟩
+
 /-- Addition on `SignedSubsetRep k ι`. -/
 instance instAdd (k : ℕ) (ι : Type u) : Add (SignedSubsetRep k ι) := ⟨fun a b ↦ ⟨a.val + b.val⟩⟩
+
 /-- Negation on `SignedSubsetRep k ι`. -/
 instance instNeg (k : ℕ) (ι : Type u) : Neg (SignedSubsetRep k ι) := ⟨fun a ↦ ⟨-a.val⟩⟩
+
 /-- Subtraction on `SignedSubsetRep k ι`. -/
 instance instSub (k : ℕ) (ι : Type u) : Sub (SignedSubsetRep k ι) := ⟨fun a b ↦ ⟨a.val - b.val⟩⟩
+
 /-- Natural-number scalar multiplication on `SignedSubsetRep k ι`. -/
 instance instSMulNat (k : ℕ) (ι : Type u) : SMul ℕ (SignedSubsetRep k ι) :=
   ⟨fun c a ↦ ⟨c • a.val⟩⟩
+
 /-- Integer scalar multiplication on `SignedSubsetRep k ι`. -/
 instance instSMulInt (k : ℕ) (ι : Type u) : SMul ℤ (SignedSubsetRep k ι) :=
   ⟨fun c a ↦ ⟨c • a.val⟩⟩
+
 /-- Real scalar multiplication on `SignedSubsetRep k ι`. -/
 instance instSMulReal (k : ℕ) (ι : Type u) : SMul ℝ (SignedSubsetRep k ι) :=
   ⟨fun c a ↦ ⟨c • a.val⟩⟩

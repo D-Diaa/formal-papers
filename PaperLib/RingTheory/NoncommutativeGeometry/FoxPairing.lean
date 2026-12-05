@@ -81,6 +81,7 @@ variable {R : Type u} {A : Type v} [CommSemiring R] [Semiring A] [Algebra R A]
 
 @[simp] private theorem outerAction_tmul (u v : A) (w : A ⊗[R] A) :
     outerAction R A (u ⊗ₜ[R] v) w = outerLeftMul R A u (outerRightMul R A v w) := (rfl)
+
 @[simp] private theorem innerAction_tmul (u v : A) (w : A ⊗[R] A) :
     innerAction R A (u ⊗ₜ[R] v) w = innerRightMul R A u (innerLeftMul R A v w) := (rfl)
 
@@ -336,19 +337,23 @@ def IsRightFoxDeriv (d : A →ₗ[R] A) : Prop :=
 theorem isLeftFoxDeriv_def (d : A →ₗ[R] A) :
     IsLeftFoxDeriv R d =
       (∀ a b : A, d (a * b) = a * d b + Coalgebra.counit (R := R) b • d a) := (rfl)
+
 theorem isLeftFoxDeriv_iff (d : A →ₗ[R] A) :
     IsLeftFoxDeriv R d ↔
       ∀ a b : A, d (a * b) = a * d b + Coalgebra.counit (R := R) b • d a := Iff.rfl
+
 /-- Definitional unfolding of `IsRightFoxDeriv`. -/
 theorem isRightFoxDeriv_def (d : A →ₗ[R] A) :
     IsRightFoxDeriv R d =
       (∀ a b : A, d (a * b) = d a * b + Coalgebra.counit (R := R) a • d b) := (rfl)
+
 theorem isRightFoxDeriv_iff (d : A →ₗ[R] A) :
     IsRightFoxDeriv R d ↔
       ∀ a b : A, d (a * b) = d a * b + Coalgebra.counit (R := R) a • d b := Iff.rfl
 
 /-- The zero `R`-linear map is a left Fox derivative. -/
 theorem isLeftFoxDeriv_zero : IsLeftFoxDeriv R (0 : A →ₗ[R] A) := fun _ _ ↦ by simp
+
 /-- The zero `R`-linear map is a right Fox derivative. -/
 theorem isRightFoxDeriv_zero : IsRightFoxDeriv R (0 : A →ₗ[R] A) := fun _ _ ↦ by simp
 
@@ -357,6 +362,7 @@ variable {R}
 /-- Left Fox derivative Leibniz rule on a product `a * b`. -/
 theorem IsLeftFoxDeriv.map_mul {d : A →ₗ[R] A} (hd : IsLeftFoxDeriv R d) (a b : A) :
     d (a * b) = a * d b + Coalgebra.counit (R := R) b • d a := hd a b
+
 /-- Right Fox derivative Leibniz rule on a product `a * b`. -/
 theorem IsRightFoxDeriv.map_mul {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) (a b : A) :
     d (a * b) = d a * b + Coalgebra.counit (R := R) a • d b := hd a b
@@ -365,6 +371,7 @@ theorem IsRightFoxDeriv.map_mul {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) (
 theorem IsLeftFoxDeriv.map_one {d : A →ₗ[R] A} (hd : IsLeftFoxDeriv R d) : d 1 = 0 := by
   have h := hd 1 1; simp only [mul_one, one_mul, Bialgebra.counit_one, one_smul] at h
   exact left_eq_add.mp h
+
 /-- Every right Fox derivative vanishes at `1`. -/
 theorem IsRightFoxDeriv.map_one {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) : d 1 = 0 := by
   have h := hd 1 1; simp only [mul_one, Bialgebra.counit_one, one_smul] at h
@@ -374,6 +381,7 @@ theorem IsRightFoxDeriv.map_one {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) :
 theorem IsLeftFoxDeriv.map_algebraMap {d : A →ₗ[R] A} (hd : IsLeftFoxDeriv R d) (r : R) :
     d (algebraMap R A r) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_smul, hd.map_one, smul_zero]
+
 /-- Every right Fox derivative vanishes on `algebraMap R A r`. -/
 theorem IsRightFoxDeriv.map_algebraMap {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) (r : R) :
     d (algebraMap R A r) = 0 := by
@@ -383,10 +391,12 @@ theorem IsRightFoxDeriv.map_algebraMap {d : A →ₗ[R] A} (hd : IsRightFoxDeriv
 theorem IsLeftFoxDeriv.add {d₁ d₂ : A →ₗ[R] A} (h₁ : IsLeftFoxDeriv R d₁)
     (h₂ : IsLeftFoxDeriv R d₂) : IsLeftFoxDeriv R (d₁ + d₂) := fun a b ↦ by
   simp only [LinearMap.add_apply, h₁.map_mul, h₂.map_mul, mul_add, smul_add]; ac_rfl
+
 /-- An `R`-scalar multiple of a left Fox derivative is a left Fox derivative. -/
 theorem IsLeftFoxDeriv.smul {d : A →ₗ[R] A} (r : R) (hd : IsLeftFoxDeriv R d) :
     IsLeftFoxDeriv R (r • d) := fun a b ↦ by
   simp only [LinearMap.smul_apply, hd.map_mul, smul_add, mul_smul_comm, smul_comm r]
+
 /-- The negation of a left Fox derivative is a left Fox derivative. -/
 theorem IsLeftFoxDeriv.neg {d : A →ₗ[R] A} (hd : IsLeftFoxDeriv R d) :
     IsLeftFoxDeriv R (-d) := fun a b ↦ by
@@ -396,10 +406,12 @@ theorem IsLeftFoxDeriv.neg {d : A →ₗ[R] A} (hd : IsLeftFoxDeriv R d) :
 theorem IsRightFoxDeriv.add {d₁ d₂ : A →ₗ[R] A} (h₁ : IsRightFoxDeriv R d₁)
     (h₂ : IsRightFoxDeriv R d₂) : IsRightFoxDeriv R (d₁ + d₂) := fun a b ↦ by
   simp only [LinearMap.add_apply, h₁.map_mul, h₂.map_mul, add_mul, smul_add]; ac_rfl
+
 /-- An `R`-scalar multiple of a right Fox derivative is a right Fox derivative. -/
 theorem IsRightFoxDeriv.smul {d : A →ₗ[R] A} (r : R) (hd : IsRightFoxDeriv R d) :
     IsRightFoxDeriv R (r • d) := fun a b ↦ by
   simp only [LinearMap.smul_apply, hd.map_mul, smul_add, smul_mul_assoc, smul_comm r]
+
 /-- The negation of a right Fox derivative is a right Fox derivative. -/
 theorem IsRightFoxDeriv.neg {d : A →ₗ[R] A} (hd : IsRightFoxDeriv R d) :
     IsRightFoxDeriv R (-d) := fun a b ↦ by
@@ -452,12 +464,14 @@ def IsFoxPairing (ρ : A →ₗ[R] A →ₗ[R] A) : Prop :=
 theorem isFoxPairing_def (ρ : A →ₗ[R] A →ₗ[R] A) :
     IsFoxPairing R ρ =
       ((∀ c : A, IsLeftFoxDeriv R (ρ.flip c)) ∧ (∀ a : A, IsRightFoxDeriv R (ρ a))) := (rfl)
+
 theorem isFoxPairing_iff (ρ : A →ₗ[R] A →ₗ[R] A) :
     IsFoxPairing R ρ ↔
       (∀ a b c : A, ρ (a * b) c = a * ρ b c + Coalgebra.counit (R := R) b • ρ a c) ∧
       (∀ a b c : A, ρ a (b * c) = ρ a b * c + Coalgebra.counit (R := R) b • ρ a c) :=
   ⟨fun ⟨hL, hR⟩ ↦ ⟨fun a b c ↦ hL c a b, fun a b c ↦ hR a b c⟩,
     fun ⟨hL, hR⟩ ↦ ⟨fun c a b ↦ hL a b c, fun a b c ↦ hR a b c⟩⟩
+
 /-- The zero `R`-bilinear pairing is a Fox pairing. -/
 theorem isFoxPairing_zero : IsFoxPairing R (0 : A →ₗ[R] A →ₗ[R] A) :=
   ⟨fun _ ↦ isLeftFoxDeriv_zero R, fun _ ↦ isRightFoxDeriv_zero R⟩
@@ -533,22 +547,28 @@ variable {R}
 /-- Left Fox derivative rule in the first argument of a Fox pairing. -/
 theorem IsFoxPairing.map_mul_left {ρ : A →ₗ[R] A →ₗ[R] A} (hρ : IsFoxPairing R ρ) (a b c : A) :
     ρ (a * b) c = a * ρ b c + Coalgebra.counit (R := R) b • ρ a c := hρ.1 c a b
+
 /-- Right Fox derivative rule in the second argument of a Fox pairing. -/
 theorem IsFoxPairing.map_mul_right {ρ : A →ₗ[R] A →ₗ[R] A} (hρ : IsFoxPairing R ρ) (a b c : A) :
     ρ a (b * c) = ρ a b * c + Coalgebra.counit (R := R) b • ρ a c := hρ.2 a b c
+
 /-- Every Fox pairing vanishes when its first argument is `1`. -/
 theorem IsFoxPairing.map_one_left {ρ : A →ₗ[R] A →ₗ[R] A} (hρ : IsFoxPairing R ρ) (b : A) :
     ρ 1 b = 0 := (hρ.1 b).map_one
+
 /-- Every Fox pairing vanishes when its second argument is `1`. -/
 theorem IsFoxPairing.map_one_right {ρ : A →ₗ[R] A →ₗ[R] A} (hρ : IsFoxPairing R ρ) (a : A) :
     ρ a 1 = 0 := (hρ.2 a).map_one
+
 /-- The sum of two Fox pairings is a Fox pairing. -/
 theorem IsFoxPairing.add {ρ₁ ρ₂ : A →ₗ[R] A →ₗ[R] A} (h₁ : IsFoxPairing R ρ₁)
     (h₂ : IsFoxPairing R ρ₂) : IsFoxPairing R (ρ₁ + ρ₂) :=
   ⟨fun c ↦ (h₁.1 c).add (h₂.1 c), fun a ↦ (h₁.2 a).add (h₂.2 a)⟩
+
 /-- An `R`-scalar multiple of a Fox pairing is a Fox pairing. -/
 theorem IsFoxPairing.smul {ρ : A →ₗ[R] A →ₗ[R] A} (r : R) (hρ : IsFoxPairing R ρ) :
     IsFoxPairing R (r • ρ) := ⟨fun c ↦ (hρ.1 c).smul r, fun a ↦ (hρ.2 a).smul r⟩
+
 /-- The negation of a Fox pairing is a Fox pairing. -/
 theorem IsFoxPairing.neg {ρ : A →ₗ[R] A →ₗ[R] A} (hρ : IsFoxPairing R ρ) :
     IsFoxPairing R (-ρ) := ⟨fun c ↦ (hρ.1 c).neg, fun a ↦ (hρ.2 a).neg⟩
@@ -571,6 +591,7 @@ def foxPairingTranspose (ρ : A →ₗ[R] A →ₗ[R] A) : A →ₗ[R] A →ₗ[
 theorem foxPairingTranspose_def (ρ : A →ₗ[R] A →ₗ[R] A) (a : A) :
     foxPairingTranspose R ρ a = (HopfAlgebra.antipode R).comp
       ((ρ.flip (HopfAlgebra.antipode R a)).comp (HopfAlgebra.antipode R)) := (rfl)
+
 @[simp, grind =] theorem foxPairingTranspose_apply (ρ : A →ₗ[R] A →ₗ[R] A) (a b : A) :
     foxPairingTranspose R ρ a b =
       HopfAlgebra.antipode R (ρ (HopfAlgebra.antipode R b) (HopfAlgebra.antipode R a)) := (rfl)
@@ -599,6 +620,7 @@ def IsSkewFoxPairing (ρ : A →ₗ[R] A →ₗ[R] A) : Prop :=
 /-- Definitional unfolding of `IsSkewFoxPairing`. -/
 theorem isSkewFoxPairing_def (ρ : A →ₗ[R] A →ₗ[R] A) :
     IsSkewFoxPairing R ρ = (IsFoxPairing R ρ ∧ foxPairingTranspose R ρ = -ρ) := (rfl)
+
 theorem isSkewFoxPairing_iff (ρ : A →ₗ[R] A →ₗ[R] A) :
     IsSkewFoxPairing R ρ ↔ IsFoxPairing R ρ ∧ foxPairingTranspose R ρ = -ρ := Iff.rfl
 
@@ -636,6 +658,7 @@ variable (R : Type u) {A : Type v} [CommRing R] [Ring A] [Bialgebra R A]
 private def foxLeftActHom : A ⊗[R] A →ₐ[R] A :=
   Algebra.TensorProduct.lift ((Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A)) (AlgHom.id R A)
     fun x y ↦ Algebra.commutes (Coalgebra.counit (R := R) x) y
+
 private def foxRightActHom : A ⊗[R] A →ₐ[R] A :=
   Algebra.TensorProduct.lift (AlgHom.id R A) ((Algebra.ofId R A).comp (Bialgebra.counitAlgHom R A))
     fun x y ↦ (Algebra.commutes (Coalgebra.counit (R := R) y) x).symm
@@ -643,6 +666,7 @@ private def foxRightActHom : A ⊗[R] A →ₐ[R] A :=
 @[simp] private theorem foxLeftActHom_tmul (f g : A) :
     foxLeftActHom R (f ⊗ₜ[R] g) = Coalgebra.counit (R := R) f • g := by
   change algebraMap R A (Coalgebra.counit f) * g = _; rw [Algebra.smul_def]
+
 @[simp] private theorem foxRightActHom_tmul (h k : A) :
     foxRightActHom R (h ⊗ₜ[R] k) = Coalgebra.counit (R := R) k • h := by
   change h * algebraMap R A (Coalgebra.counit k) = _; rw [← Algebra.commutes, Algebra.smul_def]
@@ -658,12 +682,15 @@ def foxPairingBimoduleRight : A →ₗ[R] (A ⊗[R] A) →ₗ[R] A :=
 @[simp, grind =] theorem foxPairingBimoduleLeft_tmul (f g m : A) :
     foxPairingBimoduleLeft R (f ⊗ₜ[R] g) m = Coalgebra.counit (R := R) f • (g * m) := by
   change foxLeftActHom R (f ⊗ₜ[R] g) * m = _; rw [foxLeftActHom_tmul, smul_mul_assoc]
+
 @[simp, grind =] theorem foxPairingBimoduleRight_tmul (m h k : A) :
     foxPairingBimoduleRight R m (h ⊗ₜ[R] k) = Coalgebra.counit (R := R) k • (m * h) := by
   change m * foxRightActHom R (h ⊗ₜ[R] k) = _; rw [foxRightActHom_tmul, mul_smul_comm]
+
 @[simp, grind =] theorem foxPairingBimoduleLeft_one (m : A) :
     foxPairingBimoduleLeft R (1 : A ⊗[R] A) m = m := by
   change foxLeftActHom R 1 * m = m; rw [map_one, one_mul]
+
 @[simp, grind =] theorem foxPairingBimoduleRight_one (m : A) :
     foxPairingBimoduleRight R m (1 : A ⊗[R] A) = m := by
   change m * foxRightActHom R 1 = m; rw [map_one, mul_one]
@@ -674,12 +701,14 @@ theorem foxPairingBimoduleLeft_mul (z₁ z₂ : A ⊗[R] A) (m : A) :
       foxPairingBimoduleLeft R z₁ (foxPairingBimoduleLeft R z₂ m) := by
   change foxLeftActHom R (z₁ * z₂) * m = foxLeftActHom R z₁ * (foxLeftActHom R z₂ * m)
   rw [map_mul, mul_assoc]
+
 /-- Associativity of the right `(A ⊗[R] A)`-bimodule action on `A`. -/
 theorem foxPairingBimoduleRight_mul (m : A) (z₁ z₂ : A ⊗[R] A) :
     foxPairingBimoduleRight R m (z₁ * z₂) =
       foxPairingBimoduleRight R (foxPairingBimoduleRight R m z₁) z₂ := by
   change m * foxRightActHom R (z₁ * z₂) = m * foxRightActHom R z₁ * foxRightActHom R z₂
   rw [map_mul, mul_assoc]
+
 /-- Commutation of the left and right `(A ⊗[R] A)`-bimodule actions on `A`. -/
 theorem foxPairingBimoduleLeft_right (z₁ : A ⊗[R] A) (m : A) (z₂ : A ⊗[R] A) :
     foxPairingBimoduleLeft R z₁ (foxPairingBimoduleRight R m z₂) =
@@ -733,43 +762,63 @@ variable {R} {ρ : A →ₗ[R] A →ₗ[R] A} {hρ : IsFoxPairing R ρ}
 private theorem cocycle_one_left (hρ : IsFoxPairing R ρ) (z : A ⊗[R] A) :
     foxPairingCocycle R ρ 1 z = 0 := by
   change ρ (foxLeftActHom R 1) (foxRightActHom R z) = 0; rw [map_one, hρ.map_one_left]
+
 private theorem cocycle_one_right (hρ : IsFoxPairing R ρ) (z : A ⊗[R] A) :
     foxPairingCocycle R ρ z 1 = 0 := by
   change ρ (foxLeftActHom R z) (foxRightActHom R 1) = 0; rw [map_one, hρ.map_one_right]
 
 /-- Additive identity `⟨0, 0⟩` on `FoxPairingExt R ρ hρ`. -/
 instance instZero : Zero (FoxPairingExt R ρ hρ) := ⟨⟨0, 0⟩⟩
+
 /-- Multiplicative identity `⟨1, 0⟩` on `FoxPairingExt R ρ hρ`. -/
 instance instOne : One (FoxPairingExt R ρ hρ) := ⟨⟨1, 0⟩⟩
+
 /-- Componentwise addition on `FoxPairingExt R ρ hρ`. -/
 instance instAdd : Add (FoxPairingExt R ρ hρ) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 /-- Componentwise negation on `FoxPairingExt R ρ hρ`. -/
 instance instNeg : Neg (FoxPairingExt R ρ hρ) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 /-- Componentwise subtraction on `FoxPairingExt R ρ hρ`. -/
 instance instSub : Sub (FoxPairingExt R ρ hρ) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 /-- Square-zero extension multiplication on `FoxPairingExt R ρ hρ`, deformed by
 `foxPairingCocycle R ρ`. -/
 instance instMul : Mul (FoxPairingExt R ρ hρ) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst, foxPairingBimoduleLeft R x.fst y.snd +
     foxPairingBimoduleRight R x.snd y.fst + foxPairingCocycle R ρ x.fst y.fst⟩⟩
+
 /-- Componentwise `R`-scalar multiplication on `FoxPairingExt R ρ hρ`. -/
 instance instSMul : SMul R (FoxPairingExt R ρ hρ) := ⟨fun r x ↦ ⟨r • x.fst, r • x.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : FoxPairingExt R ρ hρ).fst = 0 := (rfl)
+
 @[simp, grind =] theorem zero_snd : (0 : FoxPairingExt R ρ hρ).snd = 0 := (rfl)
+
 @[simp, grind =] theorem one_fst : (1 : FoxPairingExt R ρ hρ).fst = 1 := (rfl)
+
 @[simp, grind =] theorem one_snd : (1 : FoxPairingExt R ρ hρ).snd = 0 := (rfl)
+
 @[simp, grind =] theorem add_fst (x y : FoxPairingExt R ρ hρ) : (x + y).fst = x.fst + y.fst := (rfl)
+
 @[simp, grind =] theorem add_snd (x y : FoxPairingExt R ρ hρ) : (x + y).snd = x.snd + y.snd := (rfl)
+
 @[simp, grind =] theorem neg_fst (x : FoxPairingExt R ρ hρ) : (-x).fst = -x.fst := (rfl)
+
 @[simp, grind =] theorem neg_snd (x : FoxPairingExt R ρ hρ) : (-x).snd = -x.snd := (rfl)
+
 @[simp, grind =] theorem sub_fst (x y : FoxPairingExt R ρ hρ) : (x - y).fst = x.fst - y.fst := (rfl)
+
 @[simp, grind =] theorem sub_snd (x y : FoxPairingExt R ρ hρ) : (x - y).snd = x.snd - y.snd := (rfl)
+
 @[simp, grind =] theorem smul_fst (r : R) (x : FoxPairingExt R ρ hρ) :
     (r • x).fst = r • x.fst := (rfl)
+
 @[simp, grind =] theorem smul_snd (r : R) (x : FoxPairingExt R ρ hρ) :
     (r • x).snd = r • x.snd := (rfl)
+
 @[simp, grind =] theorem mul_fst (x y : FoxPairingExt R ρ hρ) : (x * y).fst = x.fst * y.fst := (rfl)
+
 @[simp, grind =] theorem mul_snd (x y : FoxPairingExt R ρ hρ) :
     (x * y).snd = foxPairingBimoduleLeft R x.fst y.snd + foxPairingBimoduleRight R x.snd y.fst +
       foxPairingCocycle R ρ x.fst y.fst := (rfl)
@@ -816,6 +865,7 @@ instance instAlgebra : Algebra R (FoxPairingExt R ρ hρ) where
 
 @[simp, grind =] theorem algebraMap_fst (r : R) :
     (algebraMap R (FoxPairingExt R ρ hρ) r).fst = algebraMap R (A ⊗[R] A) r := (rfl)
+
 @[simp, grind =] theorem algebraMap_snd (r : R) :
     (algebraMap R (FoxPairingExt R ρ hρ) r).snd = 0 := (rfl)
 
@@ -823,6 +873,7 @@ instance instAlgebra : Algebra R (FoxPairingExt R ρ hρ) where
 def fstAlgHom : FoxPairingExt R ρ hρ →ₐ[R] (A ⊗[R] A) where
   toFun := FoxPairingExt.fst
   map_one' := rfl; map_mul' _ _ := rfl; map_zero' := rfl; map_add' _ _ := rfl; commutes' _ := rfl
+
 @[simp, grind =] theorem fstAlgHom_apply (x : FoxPairingExt R ρ hρ) : fstAlgHom x = x.fst := (rfl)
 
 /-- Canonical `R`-linear inclusion `A →ₗ[R] FoxPairingExt R ρ hρ` into the square-zero ideal. -/
@@ -830,8 +881,11 @@ def inr : A →ₗ[R] FoxPairingExt R ρ hρ where
   toFun m := ⟨0, m⟩
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
+
 @[simp, grind =] theorem inr_fst (m : A) : (inr (hρ := hρ) m).fst = 0 := (rfl)
+
 @[simp, grind =] theorem inr_snd (m : A) : (inr (hρ := hρ) m).snd = m := (rfl)
+
 /-- The image of `inr` is a square-zero ideal inside `FoxPairingExt R ρ hρ`. -/
 @[simp, grind =] theorem inr_mul_inr (x y : A) : inr (hρ := hρ) x * inr (hρ := hρ) y = 0 := by
   ext <;> simp

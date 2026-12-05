@@ -70,6 +70,7 @@ private def ppWitTable : ℕ := packWords 273 [
   0x10ec42068aa1d8480d1543b08121aa87610234550ec24086aa1d88410d543b10821a9]
 
 private def ppCls (p : ℕ) : ℕ := (ppWitTable >>> (39 * p)) % 8
+
 private def ppCode (p : ℕ) : ℕ := (ppWitTable >>> (39 * p + 3)) % 68719476736
 
 private def ppRepNat : ℕ → ℕ
@@ -99,9 +100,13 @@ private def ppCnt (c : ℕ) : ℕ :=
   sumPow2 (fun p ↦ if Nat.ble 280 p then 0 else if Nat.beq (ppCls p) c then 1 else 0) 9 0
 
 private lemma ppCnt_0 : ppCnt 0 = 1 := rfl
+
 private lemma ppCnt_1 : ppCnt 1 = 27 := rfl
+
 private lemma ppCnt_2 : ppCnt 2 = 162 := rfl
+
 private lemma ppCnt_3 : ppCnt 3 = 54 := rfl
+
 private lemma ppCnt_4 : ppCnt 4 = 36 := rfl
 
 /-- Pure-Pure sum reduction: all 280 partitions collapse into 5 `Stab(0)`-orbits with sizes
@@ -536,12 +541,16 @@ private lemma checkPMItem_sound {item : ℕ × ℕ × ℕ × ℕ × ℕ} (hok : 
 
 private def pmChunk0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (0, 17, 64, 0, 27), (1, 15, 65, 0, 324)]
+
 private def pmChunk1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (1, 19, 34, 2, 324), (1, 30, 49, 9, 27)]
+
 private def pmChunk2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (11, 24, 31, 5, 54), (11, 27, 52, 4, 648)]
+
 private def pmChunk3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (11, 75, 175, 18, 648), (11, 102, 244, 40, 216)]
+
 private def pmChunk4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (17, 100, 246, 36, 216), (155, 166, 175, 6, 36)]
 
@@ -549,11 +558,17 @@ private def pmAll : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
   pmChunk0 ++ pmChunk1 ++ pmChunk2 ++ pmChunk3 ++ pmChunk4
 
 private lemma pmChunk0_ok : pmChunk0.all checkPMItem = true := rfl
+
 private lemma pmChunk1_ok : pmChunk1.all checkPMItem = true := rfl
+
 private lemma pmChunk2_ok : pmChunk2.all checkPMItem = true := rfl
+
 private lemma pmChunk3_ok : pmChunk3.all checkPMItem = true := rfl
+
 private lemma pmChunk4_ok : pmChunk4.all checkPMItem = true := rfl
+
 private lemma pmAll_sorted : strictSortedKeys pmAll = true := rfl
+
 private lemma pmAll_sum : (pmAll.map fun p ↦ p.2.2.2.2).sum = 2520 := rfl
 
 private lemma pmAll_ok : ∀ item ∈ pmAll, checkPMItem item = true := by

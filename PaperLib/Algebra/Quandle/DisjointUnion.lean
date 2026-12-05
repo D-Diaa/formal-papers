@@ -53,35 +53,45 @@ variable {ι : Type u} {Q : ι → Type v}
 
 /-- Extracting `.val` after `Shelf.DisjointUnion.ofVal` recovers `x`. -/
 @[simp] theorem val_ofVal (x : Σ i, Q i) : (ofVal x : DisjointUnion Q).val = x := rfl
+
 /-- Wrapping `p.val` via `Shelf.DisjointUnion.ofVal` recovers `p`. -/
 @[simp] theorem ofVal_val (p : DisjointUnion Q) : ofVal p.val = p := rfl
 
 variable (Q) in
 /-- Canonical bijection between `Shelf.DisjointUnion Q` and the dependent sum `Σ i, Q i`. -/
 @[expose] def equiv : DisjointUnion Q ≃ Σ i, Q i := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Shelf.DisjointUnion.equiv Q`. -/
 @[simp, grind =] theorem equiv_apply (p : DisjointUnion Q) : equiv Q p = p.val := rfl
+
 /-- Evaluation of `(Shelf.DisjointUnion.equiv Q).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply (x : Σ i, Q i) : (equiv Q).symm x = ofVal x := rfl
 
 /-- `Shelf.DisjointUnion Q` is nonempty whenever `Σ i, Q i` is nonempty. -/
 instance instNonempty [h : Nonempty (Σ i, Q i)] : Nonempty (DisjointUnion Q) := h.map ofVal
+
 /-- `Shelf.DisjointUnion Q` is inhabited whenever `Σ i, Q i` is inhabited. -/
 instance instInhabited [Inhabited (Σ i, Q i)] : Inhabited (DisjointUnion Q) := ⟨ofVal default⟩
+
 /-- `Shelf.DisjointUnion Q` is empty whenever `Σ i, Q i` is empty. -/
 instance instIsEmpty [IsEmpty (Σ i, Q i)] : IsEmpty (DisjointUnion Q) := (equiv Q).isEmpty
+
 /-- `Shelf.DisjointUnion Q` is a subsingleton whenever `Σ i, Q i` is a subsingleton. -/
 instance instSubsingleton [Subsingleton (Σ i, Q i)] : Subsingleton (DisjointUnion Q) :=
   (equiv Q).injective.subsingleton
+
 /-- `Shelf.DisjointUnion Q` is nontrivial whenever `Σ i, Q i` is nontrivial. -/
 instance instNontrivial [Nontrivial (Σ i, Q i)] : Nontrivial (DisjointUnion Q) :=
   (equiv Q).symm.injective.nontrivial
+
 /-- `Shelf.DisjointUnion Q` is finite whenever `Σ i, Q i` is finite. -/
 instance instFinite [Finite (Σ i, Q i)] : Finite (DisjointUnion Q) :=
   Finite.of_equiv (Σ i, Q i) (equiv Q).symm
+
 /-- `Shelf.DisjointUnion Q` carries a canonical `Fintype` structure whenever `Σ i, Q i` does. -/
 instance instFintype [Fintype (Σ i, Q i)] : Fintype (DisjointUnion Q) :=
   Fintype.ofEquiv (Σ i, Q i) (equiv Q).symm
+
 /-- `Shelf.DisjointUnion Q` inherits decidable equality from `Σ i, Q i`. -/
 instance instDecidableEq [DecidableEq (Σ i, Q i)] : DecidableEq (DisjointUnion Q) :=
   (equiv Q).decidableEq
@@ -170,9 +180,11 @@ variable {ι : Type u} {Q : ι → Type v}
 @[expose] noncomputable def inl [∀ i, Shelf (Q i)] (i : ι) : Q i →◃ DisjointUnion Q where
   toFun x := ofVal ⟨i, x⟩
   map_act' {x y} := (act_ofVal_same i x y).symm
+
 /-- Evaluation of the canonical component embedding `Shelf.DisjointUnion.inl i`. -/
 @[simp, grind =] theorem inl_apply [∀ i, Shelf (Q i)] (i : ι) (x : Q i) :
     inl (Q := Q) i x = ofVal ⟨i, x⟩ := rfl
+
 /-- Each canonical component embedding `Shelf.DisjointUnion.inl i` is injective. -/
 theorem inl_injective [∀ i, Shelf (Q i)] (i : ι) : Function.Injective (inl (Q := Q) i) := by
   intro x y h; exact eq_of_heq (Sigma.ext_iff.mp (ofVal.inj h)).2
@@ -194,11 +206,13 @@ theorem hom_ext [∀ i, Shelf (Q i)] {S : Type*} [Shelf S] {f g : DisjointUnion 
     by_cases hij : i = j
     · subst hij; rw [act_ofVal_same]; exact (f i).map_act
     · rw [act_ofVal_ne hij]; exact (hcross hij x y).symm
+
 /-- Evaluation of `Shelf.DisjointUnion.desc f hcross`. -/
 @[simp, grind =] theorem desc_apply [∀ i, Shelf (Q i)] {S : Type*} [Shelf S]
     (f : ∀ i, Q i →◃ S)
     (hcross : ∀ {i j : ι}, i ≠ j → ∀ (x : Q i) (y : Q j), f i x ◃ f j y = f j y)
     (i : ι) (x : Q i) : desc f hcross (ofVal ⟨i, x⟩) = f i x := rfl
+
 /-- Composition of `Shelf.DisjointUnion.desc f hcross` with `Shelf.DisjointUnion.inl i` recovers
 `f i`. -/
 @[simp] theorem desc_comp_inl [∀ i, Shelf (Q i)] {S : Type*} [Shelf S]
@@ -216,6 +230,7 @@ theorem hom_ext [∀ i, Shelf (Q i)] {S : Type*} [Shelf S] {f g : DisjointUnion 
     · subst hij; rw [act_ofVal_same, act_ofVal_same]
       exact congrArg (fun z ↦ ofVal ⟨i, z⟩) (f i).map_act
     · rw [act_ofVal_ne hij, act_ofVal_ne hij]
+
 /-- Evaluation of `Shelf.DisjointUnion.map f`. -/
 @[simp, grind =] theorem map_apply {R : ι → Type*} [∀ i, Shelf (Q i)] [∀ i, Shelf (R i)]
     (f : ∀ i, Q i →◃ R i) (i : ι) (x : Q i) :

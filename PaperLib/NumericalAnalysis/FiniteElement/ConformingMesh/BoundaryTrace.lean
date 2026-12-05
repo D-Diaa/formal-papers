@@ -387,6 +387,7 @@ def gradNorm (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVe
 
 theorem gradNormSq_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVecFE hmesh k) :
     gradNormSq hmesh k u = gradInner hmesh k u u := rfl
+
 theorem gradNorm_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ) (u : ConformingVecFE hmesh k) :
     gradNorm hmesh k u = Real.sqrt (gradNormSq hmesh k u) := rfl
 
@@ -487,6 +488,7 @@ def pressureGradNorm (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ)
 theorem pressureGradNormSq_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ)
     (p : ConformingScalarFE hmesh k) :
     pressureGradNormSq hmesh k p = pressureGradInner hmesh k p p := rfl
+
 theorem pressureGradNorm_def (hmesh : IsConformingMesh Ω mesh σ Q) (k : ℕ)
     (p : ConformingScalarFE hmesh k) :
     pressureGradNorm hmesh k p = Real.sqrt (pressureGradNormSq hmesh k p) := rfl

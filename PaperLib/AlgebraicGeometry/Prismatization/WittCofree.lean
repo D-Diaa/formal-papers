@@ -40,6 +40,7 @@ local notation "𝕎" => WittVector p
 private theorem eq_teichmuller_add_verschiebung_mk_succ (x : 𝕎 R) :
     x = teichmuller p (x.coeff 0) + verschiebung (mk p fun n ↦ x.coeff (n + 1)) := by
   ext (_ | n) <;> simp
+
 variable (p) in
 /-- Joyal's explicit `p`-derivation on `WittVector p R`, defined for `x = [x₀] + V u` with
 `u_n = x_{n + 1}` by `u - p ^ (p - 2) * V (u ^ p) - carry p [x₀] (V u)`. -/
@@ -47,12 +48,14 @@ variable (p) in
   let u : 𝕎 R := mk p fun n ↦ x.coeff (n + 1)
   u - (p : 𝕎 R) ^ (p - 2) * verschiebung (u ^ p) -
     DeltaRing.carry p (teichmuller p (x.coeff 0)) (verschiebung u)
+
 variable (p) in
 /-- Explicit unfolding of `WittVector.wittDelta`. -/
 theorem wittDelta_def (x : 𝕎 R) :
     wittDelta p x = (let u : 𝕎 R := mk p fun n ↦ x.coeff (n + 1)
       u - (p : 𝕎 R) ^ (p - 2) * verschiebung (u ^ p) -
         DeltaRing.carry p (teichmuller p (x.coeff 0)) (verschiebung u)) := rfl
+
 /-- Over any commutative ring `R`, `frobenius x = x ^ p + p * wittDelta p x`. -/
 theorem frobenius_eq_pow_add_p_mul_wittDelta (x : 𝕎 R) :
     frobenius x = x ^ p + (p : 𝕎 R) * wittDelta p x := by
@@ -76,6 +79,7 @@ theorem frobenius_eq_pow_add_p_mul_wittDelta (x : 𝕎 R) :
       (p : 𝕎 R) * (u - (p : 𝕎 R) ^ (p - 2) * verschiebung (u ^ p) -
         DeltaRing.carry p (teichmuller p (x.coeff 0)) (verschiebung u))
   linear_combination hp_pow * verschiebung (u ^ p)
+
 /-- Every ring homomorphism `g : R →+* S` commutes with `WittVector.wittDelta` via `map g`. -/
 @[simp, grind =] theorem map_wittDelta (g : R →+* S) (x : 𝕎 R) :
     map g (wittDelta p x) = wittDelta p (map g x) := by
@@ -84,6 +88,7 @@ theorem frobenius_eq_pow_add_p_mul_wittDelta (x : 𝕎 R) :
   rw [wittDelta_def, wittDelta_def]
   simp only [map_sub, map_mul, map_pow, map_natCast, map_verschiebung, DeltaRing.map_carry,
     map_teichmuller, map_coeff, hu]
+
 private theorem isSMulRegular_p_witt_mvPolynomial (σ : Type*) :
     IsSMulRegular (𝕎 (MvPolynomial σ ℤ)) (p : 𝕎 (MvPolynomial σ ℤ)) := fun x y hxy ↦ by
   have hinj_map : Function.Injective
@@ -98,6 +103,7 @@ private theorem isSMulRegular_p_witt_mvPolynomial (σ : Type*) :
     (map (MvPolynomial.map (Int.castRingHom ℚ))) hxy')) n
   simp only [map_mul, map_natCast, ghostMap_apply] at hn
   exact mul_left_cancel₀ (Nat.cast_ne_zero.mpr hp.out.ne_zero) hn
+
 private theorem wittDelta_laws :
     wittDelta p (0 : 𝕎 R) = 0 ∧ wittDelta p (1 : 𝕎 R) = 0 ∧
     (∀ x y : 𝕎 R, wittDelta p (x + y) = wittDelta p x + wittDelta p y - DeltaRing.carry p x y) ∧
@@ -124,42 +130,52 @@ private theorem wittDelta_laws :
     have hm := congrArg (map q) (@DeltaRing.delta_mul p _ (WittVector p P) _ instP x₀ y₀)
     simpa only [DeltaRing.delta_ofFrobeniusLift, map_wittDelta, map_mul, map_add, map_pow,
       map_natCast] using hm
+
 /-- Value of `WittVector.wittDelta` at `0`. -/
 @[simp, grind =] theorem wittDelta_zero : wittDelta p (0 : 𝕎 R) = 0 := wittDelta_laws.1
+
 /-- Value of `WittVector.wittDelta` at `1`. -/
 @[simp, grind =] theorem wittDelta_one : wittDelta p (1 : 𝕎 R) = 0 := wittDelta_laws.2.1
+
 /-- Additive carry law for `WittVector.wittDelta`. -/
 theorem wittDelta_add (x y : 𝕎 R) :
     wittDelta p (x + y) = wittDelta p x + wittDelta p y - DeltaRing.carry p x y :=
   wittDelta_laws.2.2.1 x y
+
 /-- Multiplicative law for `WittVector.wittDelta`. -/
 theorem wittDelta_mul (x y : 𝕎 R) :
     wittDelta p (x * y) = x ^ p * wittDelta p y + y ^ p * wittDelta p x +
       (p : 𝕎 R) * wittDelta p x * wittDelta p y := wittDelta_laws.2.2.2 x y
+
 variable (p R) in
 /-- Canonical `δ`-ring structure on `WittVector p R` over any commutative ring `R`, with
 `DeltaRing.delta p x = wittDelta p x` and `DeltaRing.frobeniusLift p = WittVector.frobenius`. -/
 noncomputable instance instDeltaRing : DeltaRing p (WittVector p R) :=
   ⟨wittDelta p, wittDelta_zero, wittDelta_one, wittDelta_add, wittDelta_mul⟩
+
 /-- On `WittVector p R`, `DeltaRing.delta p` is definitionally `WittVector.wittDelta p`. -/
 theorem delta_eq_wittDelta (x : 𝕎 R) : DeltaRing.delta p x = wittDelta p x := rfl
+
 /-- The canonical Frobenius lift of `WittVector p R` as a `δ`-ring equals `WittVector.frobenius`. -/
 @[simp, grind =] theorem frobeniusLift_eq_frobenius :
     DeltaRing.frobeniusLift p = (frobenius : 𝕎 R →+* 𝕎 R) := by
   ext x : 1
   rw [DeltaRing.frobeniusLift_apply, delta_eq_wittDelta, frobenius_eq_pow_add_p_mul_wittDelta]
+
 /-- The zeroth Witt coordinate of `DeltaRing.delta p x` is `x.coeff 1`. -/
 @[simp, grind =] theorem delta_coeff_zero (x : 𝕎 R) :
     (DeltaRing.delta p x).coeff 0 = x.coeff 1 := by
   change (constantCoeff (p := p) (R := R)) (wittDelta p x) = x.coeff 1; rw [wittDelta_def]
   simp only [map_sub, map_mul, DeltaRing.map_carry, constantCoeff_apply, verschiebung_coeff_zero,
     mul_zero, DeltaRing.carry_zero_right, sub_zero]
+
 /-- Over an `𝔽_p`-algebra `S`, an element `ξ : WittVector p S` is distinguished in the `δ`-ring
 `WittVector p S` if and only if `ξ.IsDistinguished` (`IsUnit (ξ.coeff 1)`). -/
 @[grind =] theorem deltaRing_isDistinguished_iff [CharP S p] (ξ : 𝕎 S) :
     DeltaRing.IsDistinguished p ξ ↔ ξ.IsDistinguished := by
   rw [DeltaRing.isDistinguished_iff, isUnit_iff_isUnit_coeff_zero, delta_coeff_zero,
     isDistinguished_iff]
+
 variable (p) in
 /-- Functoriality of `WittVector` as a bundled `δ`-ring homomorphism `𝕎 R →δ[p] 𝕎 S`. -/
 @[expose] noncomputable def mapDeltaRingHom (g : R →+* S) :
@@ -169,12 +185,15 @@ variable (p) in
 
 /-- The underlying ring homomorphism of `mapDeltaRingHom p g` is `WittVector.map g`. -/
 theorem mapDeltaRingHom_def (g : R →+* S) : (mapDeltaRingHom p g).toRingHom = map g := rfl
+
 /-- Applying `mapDeltaRingHom p g` to a Witt vector agrees with `WittVector.map g`. -/
 @[simp, grind =] theorem mapDeltaRingHom_apply (g : R →+* S) (x : 𝕎 R) :
     mapDeltaRingHom p g x = map g x := rfl
+
 /-- Functoriality of `mapDeltaRingHom` on the identity ring homomorphism. -/
 @[simp, grind =] theorem mapDeltaRingHom_id :
     mapDeltaRingHom p (RingHom.id R) = DeltaRingHom.id p (𝕎 R) := by ext x; simp
+
 /-- Functoriality of `mapDeltaRingHom` with respect to composition of ring homomorphisms. -/
 @[simp, grind =] theorem mapDeltaRingHom_comp (h : S →+* T) (g : R →+* S) :
     mapDeltaRingHom p (h.comp g) = (mapDeltaRingHom p h).comp (mapDeltaRingHom p g) := by
@@ -197,6 +216,7 @@ private theorem ghostComponent_eq_of_coeff_lt_zero {x : 𝕎 R} {n : ℕ}
     Finset.sum_eq_zero fun i hi ↦ by
       rw [hx i (Finset.mem_range.mp hi), zero_pow (pow_ne_zero _ hp.out.ne_zero), mul_zero]
   rw [hsum, zero_add]
+
 private theorem sub_coeff_eq_of_lt_eq {x y : 𝕎 R} {n : ℕ} (h : ∀ i < n, x.coeff i = y.coeff i) :
     (x - y).coeff n = x.coeff n - y.coeff n := by
   let P := MvPolynomial (Fin 2 × ℕ) ℤ
@@ -235,26 +255,32 @@ private theorem init_eq_iff_coeff_lt {x y : 𝕎 R} {n : ℕ} :
   · simp only [init, select, coeff_mk]; split_ifs with hi
     · exact h i hi
     · rfl
+
 private theorem coeff_lt_verschiebung {x y : 𝕎 R} {n : ℕ} (h : ∀ i < n, x.coeff i = y.coeff i) :
     ∀ i < n + 1, (verschiebung x).coeff i = (verschiebung y).coeff i
   | 0, _ => by simp
   | i + 1, hi => by simpa using h i (Nat.lt_of_succ_lt_succ hi)
+
 private theorem coeff_lt_add {x₁ x₂ y₁ y₂ : 𝕎 R} {n : ℕ}
     (hx : ∀ i < n, x₁.coeff i = x₂.coeff i) (hy : ∀ i < n, y₁.coeff i = y₂.coeff i) :
     ∀ i < n, (x₁ + y₁).coeff i = (x₂ + y₂).coeff i := by
   rw [← init_eq_iff_coeff_lt] at hx hy ⊢; rw [init_add, init_add x₂, hx, hy]
+
 private theorem coeff_lt_sub {x₁ x₂ y₁ y₂ : 𝕎 R} {n : ℕ}
     (hx : ∀ i < n, x₁.coeff i = x₂.coeff i) (hy : ∀ i < n, y₁.coeff i = y₂.coeff i) :
     ∀ i < n, (x₁ - y₁).coeff i = (x₂ - y₂).coeff i := by
   rw [← init_eq_iff_coeff_lt] at hx hy ⊢; rw [init_sub, init_sub x₂, hx, hy]
+
 private theorem coeff_lt_mul {x₁ x₂ y₁ y₂ : 𝕎 R} {n : ℕ}
     (hx : ∀ i < n, x₁.coeff i = x₂.coeff i) (hy : ∀ i < n, y₁.coeff i = y₂.coeff i) :
     ∀ i < n, (x₁ * y₁).coeff i = (x₂ * y₂).coeff i := by
   rw [← init_eq_iff_coeff_lt] at hx hy ⊢; rw [init_mul, init_mul x₂, hx, hy]
+
 private theorem coeff_lt_pow {x₁ x₂ : 𝕎 R} (m : ℕ) {n : ℕ}
     (hx : ∀ i < n, x₁.coeff i = x₂.coeff i) :
     ∀ i < n, (x₁ ^ m).coeff i = (x₂ ^ m).coeff i := by
   rw [← init_eq_iff_coeff_lt] at hx ⊢; rw [init_pow, init_pow m x₂, hx]
+
 private theorem coeff_lt_carry {x₁ x₂ y₁ y₂ : 𝕎 R} {n : ℕ}
     (hx : ∀ i < n, x₁.coeff i = x₂.coeff i) (hy : ∀ i < n, y₁.coeff i = y₂.coeff i) :
     ∀ i < n, (DeltaRing.carry p x₁ y₁).coeff i = (DeltaRing.carry p x₂ y₂).coeff i := by
@@ -270,6 +296,7 @@ private theorem coeff_lt_carry {x₁ x₂ y₁ y₂ : 𝕎 R} {n : ℕ}
       rw [Finset.sum_insert hjt, Finset.sum_insert hjt]
       exact coeff_lt_add hterm ih i hi
   exact hsum _
+
 private theorem wittDelta_sub_coeff {z₁ z₂ : 𝕎 R} {n : ℕ}
     (hz_lt : ∀ i < n + 1, z₁.coeff i = z₂.coeff i) :
     (DeltaRing.delta p z₁).coeff n - (DeltaRing.delta p z₂).coeff n =
@@ -307,6 +334,7 @@ private theorem wittDelta_sub_coeff {z₁ z₂ : 𝕎 R} {n : ℕ}
     (hu_lt i hi).trans (hb_le i (Nat.lt_succ_of_lt hi)).symm
   rw [← sub_coeff_eq_of_lt_eq hlt_d, hdiff_eq, sub_coeff_eq_of_lt_eq hub_lt,
     sub_coeff_eq_of_lt_eq hu, hb_le n (Nat.lt_succ_self n), sub_zero]
+
 private theorem iterate_delta_sub_coeff :
     ∀ (k n : ℕ) {z₁ z₂ : 𝕎 R}, (∀ i < n + k, z₁.coeff i = z₂.coeff i) →
       (∀ i < n, ((DeltaRing.delta p)^[k] z₁).coeff i = ((DeltaRing.delta p)^[k] z₂).coeff i) ∧
@@ -320,6 +348,7 @@ private theorem iterate_delta_sub_coeff :
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
     have hidx : (n + 1) + k = n + (k + 1) := by omega
     exact ⟨hlt_step, by rw [hdiff_step, hcoeff_k, hidx]⟩
+
 private theorem iterate_delta_coeff_zero_decomp (z : 𝕎 R) (k : ℕ) :
     ((DeltaRing.delta p)^[k] z).coeff 0 =
       z.coeff k + ((DeltaRing.delta p)^[k] (init k z)).coeff 0 := by
@@ -330,6 +359,7 @@ private theorem iterate_delta_coeff_zero_decomp (z : 𝕎 R) (k : ℕ) :
   rw [zero_add] at h hcoeff_init
   rw [hcoeff_init, sub_zero] at h
   linear_combination h
+
 variable (p) in
 private noncomputable def deltaLiftApprox (f : A →+* R) (a : A) : ℕ → 𝕎 R
   | 0 => 0
@@ -339,6 +369,7 @@ private noncomputable def deltaLiftApprox (f : A →+* R) (a : A) : ℕ → 𝕎
       if i < k then z.coeff i
       else if i = k then f ((DeltaRing.delta p)^[k] a) - ((DeltaRing.delta p)^[k] z).coeff 0
       else 0
+
 private theorem deltaLiftApprox_coeff_lt (f : A →+* R) (a : A) {i m k : ℕ}
     (him : i < m) (hmk : m ≤ k) :
     (deltaLiftApprox p f a k).coeff i = (deltaLiftApprox p f a m).coeff i := by
@@ -347,6 +378,7 @@ private theorem deltaLiftApprox_coeff_lt (f : A →+* R) (a : A) {i m k : ℕ}
   | succ n hmn ih =>
     have hin : i < n := lt_of_lt_of_le him hmn
     simpa only [deltaLiftApprox, coeff_mk, hin, ↓reduceIte] using ih
+
 private theorem init_deltaLiftApprox_self (f : A →+* R) (a : A) (k : ℕ) :
     init k (deltaLiftApprox p f a k) = deltaLiftApprox p f a k := by
   induction k with
@@ -358,14 +390,17 @@ private theorem init_deltaLiftApprox_self (f : A →+* R) (a : A) (k : ℕ) :
     · have hik : ¬ i < k := by omega
       have hne : i ≠ k := by omega
       rw [ite_eq_right hi, ite_eq_right hik, ite_eq_right hne]
+
 variable (p) in
 private noncomputable def deltaLiftVec (f : A →+* R) (a : A) : 𝕎 R :=
   mk p fun k ↦ (deltaLiftApprox p f a (k + 1)).coeff k
+
 private theorem init_deltaLiftVec (f : A →+* R) (a : A) (k : ℕ) :
     init k (deltaLiftVec p f a) = deltaLiftApprox p f a k := by
   rw [← init_deltaLiftApprox_self f a k, init_eq_iff_coeff_lt]
   intro i hi
   exact (deltaLiftApprox_coeff_lt f a (Nat.lt_succ_self i) hi).symm
+
 private theorem iterate_delta_deltaLiftVec_coeff_zero (f : A →+* R) (a : A) (k : ℕ) :
     ((DeltaRing.delta p)^[k] (deltaLiftVec p f a)).coeff 0 = f ((DeltaRing.delta p)^[k] a) := by
   rw [iterate_delta_coeff_zero_decomp, init_deltaLiftVec]
@@ -373,6 +408,7 @@ private theorem iterate_delta_deltaLiftVec_coeff_zero (f : A →+* R) (a : A) (k
       f ((DeltaRing.delta p)^[k] a) - ((DeltaRing.delta p)^[k] (deltaLiftApprox p f a k)).coeff 0 :=
     by simp [deltaLiftVec, deltaLiftApprox]
   rw [hmk]; abel
+
 private theorem eq_of_iterate_delta_coeff_zero_eq {z₁ z₂ : 𝕎 R}
     (h : ∀ k : ℕ, ((DeltaRing.delta p)^[k] z₁).coeff 0 = ((DeltaRing.delta p)^[k] z₂).coeff 0) :
     z₁ = z₂ := by
@@ -388,6 +424,7 @@ private theorem eq_of_iterate_delta_coeff_zero_eq {z₁ z₂ : 𝕎 R}
       have h2 := iterate_delta_coeff_zero_decomp z₂ i
       have hinit : init i z₁ = init i z₂ := init_eq_iff_coeff_lt.mpr ih
       rw [h i, hinit] at h1; linear_combination -h1 + h2
+
 private theorem deltaLiftVec_laws (f : A →+* R) :
     deltaLiftVec p f 0 = 0 ∧ deltaLiftVec p f 1 = 1 ∧
     (∀ a b : A, deltaLiftVec p f (a + b) = deltaLiftVec p f a + deltaLiftVec p f b) ∧
@@ -422,23 +459,28 @@ private theorem deltaLiftVec_laws (f : A →+* R) :
       (by rw [map_mul, hε_of, hε_of]), map_mul, hfactors a _ (hε_of a), hfactors b _ (hε_of b)]
   · rw [← hfactors (DeltaRing.delta p a) (DeltaRing.delta p (FreeDeltaRing.of p a))
       (by rw [ε.map_delta, hε_of]), φhat.map_delta, hfactors a _ (hε_of a)]
+
 private noncomputable def deltaLiftRingHom (f : A →+* R) : A →+* 𝕎 R :=
   RingHom.mk' ⟨⟨deltaLiftVec p f, (deltaLiftVec_laws f).2.1⟩, (deltaLiftVec_laws f).2.2.2.1⟩
     (deltaLiftVec_laws f).2.2.1
+
 variable (p) in
 /-- **Joyal's cofree `δ`-ring lift**: for any `δ`-ring `A` and ring homomorphism `f : A →+* R`,
 `deltaLift p f : A →δ[p] WittVector p R` is the unique `δ`-ring homomorphism lifting `f` along
 `WittVector.constantCoeff`. -/
 noncomputable def deltaLift (f : A →+* R) : A →δ[p] WittVector p R :=
   ⟨deltaLiftRingHom f, (deltaLiftVec_laws f).2.2.2.2⟩
+
 /-- Zeroth Witt coordinate of `WittVector.deltaLift p f a`. -/
 @[simp, grind =] theorem coeff_zero_deltaLift (f : A →+* R) (a : A) :
     (deltaLift p f a).coeff 0 = f a :=
   iterate_delta_deltaLiftVec_coeff_zero (p := p) f a 0
+
 /-- Post-composing `(deltaLift p f).toRingHom` with `constantCoeff` recovers `f`. -/
 @[simp, grind =] theorem constantCoeff_comp_deltaLift (f : A →+* R) :
     (constantCoeff (p := p) (R := R)).comp (deltaLift p f).toRingHom = f := by
   ext a; exact coeff_zero_deltaLift f a
+
 /-- Uniqueness of the `δ`-ring lift to `WittVector p R`. -/
 theorem eq_deltaLift {g : A →δ[p] 𝕎 R} {f : A →+* R} (hg : ∀ a : A, (g a).coeff 0 = f a) :
     g = deltaLift p f := by
@@ -448,25 +490,31 @@ theorem eq_deltaLift {g : A →δ[p] 𝕎 R} {f : A →+* R} (hg : ∀ a : A, (g
     | zero => rfl
     | succ k ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, g.map_delta]
   rw [hgk, hg]; exact (iterate_delta_deltaLiftVec_coeff_zero f a k).symm
+
 /-- Lifting `(constantCoeff).comp g.toRingHom` recovers `g : A →δ[p] 𝕎 R`. -/
 @[simp, grind =] theorem deltaLift_constantCoeff_comp (g : A →δ[p] 𝕎 R) :
     deltaLift p ((constantCoeff (p := p) (R := R)).comp g.toRingHom) = g :=
   (eq_deltaLift (p := p) (g := g) fun _ ↦ rfl).symm
+
 variable (p A R) in
 /-- **Joyal's Cofree `δ`-Ring Adjunction**: post-composition with `WittVector.constantCoeff`
 defines a canonical bijection `(A →δ[p] WittVector p R) ≃ (A →+* R)` with inverse `deltaLift p`. -/
 @[expose] noncomputable def deltaLiftEquiv : (A →δ[p] WittVector p R) ≃ (A →+* R) :=
   ⟨fun g ↦ (constantCoeff (p := p) (R := R)).comp g.toRingHom,
    fun f ↦ deltaLift p f, deltaLift_constantCoeff_comp, constantCoeff_comp_deltaLift⟩
+
 /-- The forward map of `deltaLiftEquiv` post-composes with `WittVector.constantCoeff`. -/
 @[simp, grind =] theorem deltaLiftEquiv_apply (g : A →δ[p] 𝕎 R) :
     deltaLiftEquiv p A R g = (constantCoeff (p := p) (R := R)).comp g.toRingHom := rfl
+
 /-- Pointwise evaluation of `deltaLiftEquiv p A R g` is `(g a).coeff 0`. -/
 @[grind =] theorem deltaLiftEquiv_apply_apply (g : A →δ[p] 𝕎 R) (a : A) :
     deltaLiftEquiv p A R g a = (g a).coeff 0 := rfl
+
 /-- The inverse map of `deltaLiftEquiv` is `WittVector.deltaLift p`. -/
 @[simp, grind =] theorem deltaLiftEquiv_symm_apply (f : A →+* R) :
     (deltaLiftEquiv p A R).symm f = deltaLift p f := rfl
+
 /-- **Ghost coordinate formula for Joyal's `δ`-lift**: for every `f : A →+* R`, `n : ℕ`, and
 `a : A`, the `n`-th ghost coordinate of `deltaLift p f a` equals `f ((frobeniusLift p)^[n] a)`. -/
 @[simp, grind =] theorem ghostComponent_deltaLift (f : A →+* R) (n : ℕ) (a : A) :
@@ -484,14 +532,17 @@ defines a canonical bijection `(A →δ[p] WittVector p R) ≃ (A →+* R)` with
     | zero => intro z; rw [ghostComponent_apply, wittPolynomial_zero, MvPolynomial.aeval_X]; rfl
     | succ k ih => intro z; rw [← ghostComponent_frobenius, ih, Function.iterate_succ_apply]
   rw [hghost_iter, hcomm, coeff_zero_deltaLift]
+
 /-- Naturality of `deltaLift` in the source `δ`-ring along `h : B →δ[p] A`. -/
 @[simp, grind =] theorem deltaLift_comp_deltaRingHom (f : A →+* R) (h : B →δ[p] A) :
     (deltaLift p f).comp h = deltaLift p (f.comp h.toRingHom) :=
   eq_deltaLift fun b ↦ coeff_zero_deltaLift f (h b)
+
 /-- Naturality of `deltaLift` in the target commutative ring along `g : R →+* S`. -/
 @[simp, grind =] theorem mapDeltaRingHom_comp_deltaLift (g : R →+* S) (f : A →+* R) :
     (mapDeltaRingHom p g).comp (deltaLift p f) = deltaLift p (g.comp f) :=
   eq_deltaLift fun a ↦ by simp
+
 variable (p R) in
 /-- Comultiplication `WittVector p R →δ[p] WittVector p (WittVector p R)` of the Witt comonad,
 defined as Joyal's `δ`-lift of `RingHom.id (WittVector p R)`. -/
@@ -501,16 +552,19 @@ defined as Joyal's `δ`-lift of `RingHom.id (WittVector p R)`. -/
 
 /-- Unfolding of `wittDeltaComul p R` as `deltaLift p (RingHom.id (WittVector p R))`. -/
 theorem wittDeltaComul_def : wittDeltaComul p R = deltaLift p (RingHom.id (𝕎 R)) := rfl
+
 /-- The zeroth Witt coordinate of `wittDeltaComul p R x` is `x`. -/
 @[simp, grind =] theorem coeff_zero_wittComul (x : 𝕎 R) :
     (wittDeltaComul p R x).coeff 0 = x :=
   coeff_zero_deltaLift (RingHom.id (𝕎 R)) x
+
 /-- Right counit identity for the Witt comonad comultiplication `wittDeltaComul`. -/
 @[simp, grind =] theorem mapDeltaRingHom_constantCoeff_comp_wittComul :
     (mapDeltaRingHom p (constantCoeff (p := p) (R := R))).comp (wittDeltaComul p R) =
       DeltaRingHom.id p (𝕎 R) := by
   rw [wittDeltaComul_def, mapDeltaRingHom_comp_deltaLift, RingHom.comp_id]
   exact (eq_deltaLift fun _ ↦ rfl).symm
+
 /-- The `n`-th ghost coordinate of `wittDeltaComul p R x` equals `frobenius^[n] x`. -/
 @[simp, grind =] theorem ghostComponent_wittComul (n : ℕ) (x : 𝕎 R) :
     ghostComponent n (wittDeltaComul p R x) = frobenius^[n] x := by
@@ -537,6 +591,7 @@ theorem exists_nontrivial_deltaLift_zmod :
   have hcast : deltaLift p (Int.castRingHom (ZMod p)) (p : ℤ) = (p : WittVector p (ZMod p)) := by
     simpa only [Int.cast_natCast] using map_intCast (deltaLift p (Int.castRingHom (ZMod p))) p
   refine ⟨this, hcast, by simp, hcast ▸ p_ne_zero p (ZMod p)⟩
+
 /-- Domain-authentic `[Nontrivial]` witness: on `WittVector p (ZMod p)`, `DeltaRing.delta p` sends
 `(p : WittVector p (ZMod p))` to a unit (`coeff 0 = 1`) while sending `0` to `0` (`¬ IsUnit`). -/
 theorem exists_isDistinguished_and_not_witt_zmod :

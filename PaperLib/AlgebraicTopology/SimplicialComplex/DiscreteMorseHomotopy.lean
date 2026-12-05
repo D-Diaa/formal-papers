@@ -1366,6 +1366,7 @@ private def spherePoleTransportZero (p₀ : Metric.sphere (0 : EuclideanSpace �
     ((Set.toFinite ({pT, qT} : Set _)).subset fun z _ ↦ by simpa using hT_eq z).isCompact.isClosed
   exact ⟨{ toEquiv := e, continuous_toFun := hcS, continuous_invFun := hcT },
     by simp [e, pS, pT]; rfl⟩
+
 private def spherePoleTransport : (d : ℕ) → {ep : SphereU.{u} d ≃ₜ ↥(TopCat.sphere.{u} d) //
     ep (spherePoleU.{u} d) = (ULift.up ⟨TauCeti.spherePole.{0} (n := d) (ι := Fin (d + 1))
       (by simp), TauCeti.spherePole_mem_sphere (n := d) (ι := Fin (d + 1)) (by simp)⟩ :
@@ -1385,6 +1386,7 @@ private def spherePoleTransport : (d : ℕ) → {ep : SphereU.{u} d ≃ₜ ↥(T
       ULift.ext (onePointEquivSphere_succ_infty_eq_spherePole m (by simp))
     refine ⟨eS.symm.trans eT, ?_⟩
     change eT (eS.symm pS) = pT; rw [← hS_inf, eS.symm_apply_apply, hT_inf]
+
 /-- Corollary of `homotopyEquiv_wedgeSum_sphere` stated on `TopCat.sphere d`. -/
 theorem homotopyEquiv_wedgeSum_topCatSphere {K : _root_.PreAbstractSimplicialComplex ι}
     {hfin : K.faces.Finite} {M : PartialMatching (K.augmentedFaces hfin)}
@@ -1414,6 +1416,7 @@ private lemma criticalFaces_elementMatchingSeq_zero_eq {F C : Finset (Finset (Fi
   exact ⟨fun ⟨hω, hm⟩ ↦ (h ω).mp ⟨hω, (mem_criticalFaces_elementMatching_iff hω).mp
     (PartialMatching.mem_criticalFaces_iff.mpr ⟨hω, hm⟩)⟩, fun hC ↦ let ⟨hω, hm⟩ := (h ω).mpr hC
       PartialMatching.mem_criticalFaces_iff.mp ((mem_criticalFaces_elementMatching_iff hω).mpr hm)⟩
+
 private theorem nonempty_homotopyEquiv_wedgeSum_of_unique_crit {d : ℕ}
     {K : _root_.PreAbstractSimplicialComplex (Fin 3)} {hfin : K.faces.Finite}
     {M : PartialMatching (K.augmentedFaces hfin)} (hM : M.IsAcyclic)
@@ -1432,6 +1435,7 @@ private theorem nonempty_homotopyEquiv_wedgeSum_of_unique_crit {d : ℕ}
   exact ⟨h.trans (wedgeSumHomeomorphOfPointedEquiv
     (Equiv.ulift.trans ((finCongr hcard).trans Equiv.ulift.symm))
     (ePT.trans Homeomorph.ulift) (congrArg ULift.down hep0)).toHomotopyEquiv⟩
+
 /-- The solid `2`-simplex on `Fin 3` collapses simplicially via iterated element matchings. -/
 theorem collapsible_simplex_fin_three :
     (_root_.PreAbstractSimplicialComplex.simplex ({0, 1, 2} : Finset (Fin 3))).Collapsible := by
@@ -1443,6 +1447,7 @@ theorem collapsible_simplex_fin_three :
   refine (elementMatchingSeq_isAcyclic (K.augmentedFaces hfin)
     [0]).collapsible_of_criticalFaces_eq_empty (haug ▸ criticalFaces_elementMatchingSeq_zero_eq
       fun ω ↦ by fin_cases ω <;> decide)
+
 /-- The boundary `1`-sphere of the `2`-simplex on `Fin 3` is homotopy equivalent to `S¹`. -/
 theorem nonempty_homotopyEquiv_simplexBoundary_fin_three_sphere_one :
     let K := _root_.PreAbstractSimplicialComplex.simplexBoundary ({0, 1, 2} : Finset (Fin 3))
@@ -1460,6 +1465,7 @@ theorem nonempty_homotopyEquiv_simplexBoundary_fin_three_sphere_one :
     (elementMatchingSeq_isAcyclic (K.augmentedFaces hfin) [0])
     (haug ▸ criticalFaces_elementMatchingSeq_zero_eq fun ω ↦ by fin_cases ω <;> decide)
     (by decide) (by decide)
+
 /-- The discrete two-point complex `{0} ⊔ {1}` on `Fin 3` is homotopy equivalent to `S⁰`. -/
 theorem nonempty_homotopyEquiv_twoPoints_fin_three_sphere_zero :
     let K : _root_.PreAbstractSimplicialComplex (Fin 3) :=

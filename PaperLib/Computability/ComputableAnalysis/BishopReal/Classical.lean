@@ -203,12 +203,16 @@ theorem abs_seq_toReal_sub_toReal_le (x : BishopReal) (n : Nat) :
 
 @[simp] theorem toReal_ofRat (q : BishopRat) : (ofRat q).toReal = q.toReal :=
   toReal_eq_of_tendsto tendsto_const_nhds
+
 @[simp] theorem toReal_zero : (0 : BishopReal).toReal = 0 := by
   rw [← ofRat_zero, toReal_ofRat, BishopRat.toReal_zero]
+
 @[simp] theorem toReal_one : (1 : BishopReal).toReal = 1 := by
   rw [← ofRat_one, toReal_ofRat, BishopRat.toReal_one]
+
 @[simp] theorem toReal_natCast (n : Nat) : (n : BishopReal).toReal = (n : ℝ) := by
   rw [← ofRat_natCast, toReal_ofRat, BishopRat.toReal_natCast]
+
 @[simp] theorem toReal_intCast (z : Int) : (z : BishopReal).toReal = (z : ℝ) := by
   rw [← ofRat_intCast, toReal_ofRat, BishopRat.toReal_intCast]
 

@@ -30,6 +30,7 @@ def otherFin2 (i : Fin 2) : Fin 2 :=
   if i = 0 then 1 else 0
 
 @[simp] theorem otherFin2_zero : otherFin2 0 = 1 := rfl
+
 @[simp] theorem otherFin2_one : otherFin2 1 = 0 := rfl
 
 @[simp] theorem otherFin2_otherFin2 (i : Fin 2) : otherFin2 (otherFin2 i) = i := by
@@ -43,6 +44,7 @@ def altIdx (n : ℕ) : Fin 2 :=
   if n % 2 = 0 then 0 else 1
 
 @[simp] theorem altIdx_zero : altIdx 0 = 0 := rfl
+
 @[simp] theorem altIdx_one : altIdx 1 = 1 := rfl
 
 theorem altIdx_succ (n : ℕ) : altIdx (n + 1) = otherFin2 (altIdx n) := by

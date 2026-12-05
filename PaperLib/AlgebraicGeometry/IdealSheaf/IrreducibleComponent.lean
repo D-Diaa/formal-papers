@@ -307,10 +307,12 @@ namespace AlgebraicGeometry.Scheme
 private lemma bijective_ΓSpecIso_inv (R : Type u) [CommRing R] :
     Function.Bijective (Scheme.ΓSpecIso (.of R)).inv.hom :=
   ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of R)).inv
+
 private lemma ideal_top_ofIdealTop_Spec {R : Type u} [CommRing R]
     (K : Ideal Γ(Spec (.of R), ⊤)) :
     (IdealSheafData.ofIdealTop K).ideal ⟨⊤, isAffineOpen_top (Spec (.of R))⟩ = K :=
   IdealSheafData.equivOfIsAffine.apply_symm_apply K
+
 private lemma vanishingIdeal_zeroLocus_Spec {R : Type u} [CommRing R] (J : Ideal R) :
     IdealSheafData.vanishingIdeal
         (⟨PrimeSpectrum.zeroLocus (J : Set R), PrimeSpectrum.isClosed_zeroLocus _⟩ :
@@ -494,15 +496,18 @@ namespace AlgebraicGeometry.Scheme.EmbeddedObstructions
 
 private noncomputable abbrev polySplit : MvPolynomial (Fin 2) ℚ ≃+* (MvPolynomial (Fin 1) ℚ)[X] :=
   (MvPolynomial.finSuccEquiv ℚ 1).toRingEquiv
+
 private lemma mem_span_X0_pow_iff (n : ℕ) (F : MvPolynomial (Fin 2) ℚ) :
     F ∈ (Ideal.span {MvPolynomial.X 0 ^ n} : Ideal (MvPolynomial (Fin 2) ℚ)) ↔
       ∀ d < n, (polySplit F).coeff d = 0 := by
   rw [Ideal.mem_span_singleton, ← map_dvd_iff polySplit, map_pow, AlgEquiv.coe_toRingEquiv,
     MvPolynomial.finSuccEquiv_X_zero,
     Polynomial.X_pow_dvd_iff]
+
 private lemma mem_span_X0_iff (F : MvPolynomial (Fin 2) ℚ) :
     F ∈ (Ideal.span {MvPolynomial.X 0} : Ideal (MvPolynomial (Fin 2) ℚ)) ↔
       (polySplit F).coeff 0 = 0 := by simpa using mem_span_X0_pow_iff 1 F
+
 private lemma mem_span_X0_sq_iff (F : MvPolynomial (Fin 2) ℚ) :
     F ∈ (Ideal.span {MvPolynomial.X 0 ^ 2} : Ideal (MvPolynomial (Fin 2) ℚ)) ↔
       (polySplit F).coeff 0 = 0 ∧ (polySplit F).coeff 1 = 0 :=
@@ -511,6 +516,7 @@ private lemma mem_span_X0_sq_iff (F : MvPolynomial (Fin 2) ℚ) :
 
 private noncomputable def swapVars : MvPolynomial (Fin 2) ℚ ≃+* MvPolynomial (Fin 2) ℚ :=
   (MvPolynomial.renameEquiv ℚ (Equiv.swap (0 : Fin 2) 1)).toRingEquiv
+
 private lemma isPrime_span_X (j : Fin 2) :
     (Ideal.span {MvPolynomial.X j} : Ideal (MvPolynomial (Fin 2) ℚ)).IsPrime := by
   have h0 : (Ideal.span {MvPolynomial.X 0} : Ideal (MvPolynomial (Fin 2) ℚ)).IsPrime := by
@@ -525,6 +531,7 @@ private lemma isPrime_span_X (j : Fin 2) :
   · have hmap : (Ideal.span {MvPolynomial.X 0}).map swapVars.toRingHom =
         Ideal.span {MvPolynomial.X 1} := by simp [Ideal.map_span, swapVars]
     exact hmap ▸ Ideal.map_isPrime_of_equiv swapVars
+
 private lemma X_notMem_span_other :
     MvPolynomial.X 1 ∉ (Ideal.span {MvPolynomial.X 0} : Ideal (MvPolynomial (Fin 2) ℚ)) ∧
       MvPolynomial.X 0 ∉ (Ideal.span {MvPolynomial.X 1} : Ideal (MvPolynomial (Fin 2) ℚ)) := by
@@ -536,11 +543,13 @@ private lemma X_notMem_span_other :
   refine ⟨h10, fun hx ↦ h10 ?_⟩
   rw [Ideal.mem_span_singleton, ← map_dvd_iff swapVars] at hx
   simpa [swapVars, Ideal.mem_span_singleton] using hx
+
 private lemma map_quotientMk_span_X_isPrime {I : Ideal (MvPolynomial (Fin 2) ℚ)} (j : Fin 2)
     (hI : I ≤ Ideal.span {MvPolynomial.X j}) :
     (Ideal.span {Ideal.Quotient.mk I (MvPolynomial.X j)}).IsPrime := by
   have := isPrime_span_X j; rw [← Set.image_singleton, ← Ideal.map_span]
   exact Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by rwa [Ideal.mk_ker])
+
 private lemma comap_quotientMk_span_X {I : Ideal (MvPolynomial (Fin 2) ℚ)} (j : Fin 2)
     (hI : I ≤ Ideal.span {MvPolynomial.X j}) :
     (Ideal.span {Ideal.Quotient.mk I (MvPolynomial.X j)}).comap (Ideal.Quotient.mk I) =
@@ -548,6 +557,7 @@ private lemma comap_quotientMk_span_X {I : Ideal (MvPolynomial (Fin 2) ℚ)} (j 
   rw [← Set.image_singleton, ← Ideal.map_span,
     Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
     ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr hI]
+
 private lemma span_X0_inf_span_X1 :
     (Ideal.span {MvPolynomial.X 0} : Ideal (MvPolynomial (Fin 2) ℚ)) ⊓
       Ideal.span {MvPolynomial.X 1} = Ideal.span {MvPolynomial.X 0 * MvPolynomial.X 1} := by
@@ -560,6 +570,7 @@ private lemma span_X0_inf_span_X1 :
   obtain ⟨H, rfl⟩ := Ideal.mem_span_singleton.mp
     (((isPrime_span_X 1).mem_or_mem hF.2).resolve_left X_notMem_span_other.2)
   exact Ideal.mem_span_singleton.mpr ⟨H, by ring⟩
+
 private lemma not_mem_of_eval_eq_X_sq {I : Ideal (MvPolynomial (Fin 2) ℚ)}
     {p : MvPolynomial (Fin 2) ℚ} (b : ℚ[X])
     (hI : I.map (MvPolynomial.eval₂Hom Polynomial.C ![Polynomial.X, b]) ≤
@@ -576,16 +587,22 @@ private lemma not_mem_of_eval_eq_X_sq {I : Ideal (MvPolynomial (Fin 2) ℚ)}
 /-- The defining ideal `(X²Y, XY²) ⊆ ℚ[X, Y]` of the planar cross with an embedded fat point. -/
 noncomputable abbrev crossRelIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
   Ideal.span {MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1, MvPolynomial.X 0 * MvPolynomial.X 1 ^ 2}
+
 /-- The Noetherian coordinate ring `R₁ = ℚ[X, Y] / (X²Y, XY²)`. -/
 abbrev CrossRing : Type := MvPolynomial (Fin 2) ℚ ⧸ crossRelIdeal
+
 /-- Residue class `x ∈ CrossRing` of `X₀`. -/
 noncomputable abbrev crossX : CrossRing := Ideal.Quotient.mk crossRelIdeal (MvPolynomial.X 0)
+
 /-- Residue class `y ∈ CrossRing` of `X₁`. -/
 noncomputable abbrev crossY : CrossRing := Ideal.Quotient.mk crossRelIdeal (MvPolynomial.X 1)
+
 /-- The minimal prime `(x) ⊆ CrossRing`. -/
 noncomputable abbrev crossPrimeX : Ideal CrossRing := Ideal.span {crossX}
+
 /-- The minimal prime `(y) ⊆ CrossRing`. -/
 noncomputable abbrev crossPrimeY : Ideal CrossRing := Ideal.span {crossY}
+
 private lemma crossRelIdeal_le_span_X (j : Fin 2) :
     crossRelIdeal ≤ Ideal.span {MvPolynomial.X j} := by
   fin_cases j
@@ -606,10 +623,12 @@ theorem isPrime_crossPrimeY : crossPrimeY.IsPrime :=
 
 /-- The coordinate ring `CrossRing` is Noetherian. -/
 theorem isNoetherianRing_crossRing : IsNoetherianRing CrossRing := inferInstance
+
 /-- The coordinate ring `CrossRing` is nontrivial. -/
 instance nontrivial_crossRing : Nontrivial CrossRing :=
   Ideal.Quotient.nontrivial_iff.mpr fun htop ↦
     (isPrime_span_X 0).ne_top (top_le_iff.mp (htop ▸ crossRelIdeal_le_span_X 0))
+
 private lemma cross_notMem_other : crossX ∉ crossPrimeY ∧ crossY ∉ crossPrimeX :=
   ⟨fun hx ↦ X_notMem_span_other.2
       (comap_quotientMk_span_X 1 (crossRelIdeal_le_span_X 1) ▸ Ideal.mem_comap.mpr hx),
@@ -624,6 +643,7 @@ theorem crossPrimeX_ne_crossPrimeY : crossPrimeX ≠ crossPrimeY := fun heq ↦
 instance nontrivial_Spec_crossRing : Nontrivial (Spec (.of CrossRing)) :=
   ⟨⟨crossPrimeX, isPrime_crossPrimeX⟩, ⟨crossPrimeY, isPrime_crossPrimeY⟩, fun h ↦
     crossPrimeX_ne_crossPrimeY (congrArg PrimeSpectrum.asIdeal h)⟩
+
 private lemma prime_ge_crossPrimeX_or_crossPrimeY (q : Ideal CrossRing) [hq : q.IsPrime] :
     crossPrimeX ≤ q ∨ crossPrimeY ≤ q := by
   have hxy2 : crossX ^ 2 * crossY = 0 := by
@@ -648,6 +668,7 @@ theorem minimalPrimes_crossRing : minimalPrimes CrossRing = {crossPrimeX, crossP
     · exact ⟨⟨isPrime_crossPrimeY, bot_le⟩, fun r ⟨_, _⟩ hrle ↦
         (prime_ge_crossPrimeX_or_crossPrimeY r).resolve_left fun hxr ↦
           cross_notMem_other.1 (hrle (hxr (Ideal.subset_span rfl)))⟩
+
 private lemma componentIdeal_eq_self_of_pair {R : Type*} [CommRing R] [IsNoetherianRing R]
     {x y : R} [(Ideal.span {x}).IsPrime]
     (hmin : minimalPrimes R = {Ideal.span {x}, Ideal.span {y}})
@@ -709,6 +730,7 @@ theorem span_crossX_mul_crossY_ne_bot : Ideal.span {crossX * crossY} ≠ ⊥ := 
       (Ideal.mem_bot.mp (hbot ▸ Ideal.subset_span (Set.mem_singleton _)))))
   rw [Ideal.map_span, Ideal.span_le]
   rintro _ ⟨_, rfl | rfl, rfl⟩ <;> exact Ideal.mem_span_singleton.mpr ⟨1, by simp; ring⟩
+
 private lemma iInf_subtype_pair {α β : Type*} [CompleteLattice β] {s : Set α} {a b : α}
     (ha : a ∈ s) (hb : b ∈ s) (hs : s = {a, b}) (f : ∀ x ∈ s, β) :
     (⨅ x : s, f x.1 x.2) = f a ha ⊓ f b hb := by
@@ -773,21 +795,27 @@ theorem iInf_irreducibleComponentIdeal_cross_ne_bot :
 /-- Defining ideal `(X³, X²Y) ⊆ ℚ[X, Y]` of an irreducible line with an embedded prime. -/
 noncomputable abbrev irredEmbeddedRelIdeal : Ideal (MvPolynomial (Fin 2) ℚ) :=
   Ideal.span {MvPolynomial.X 0 ^ 3, MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1}
+
 /-- The Noetherian coordinate ring `R₂ = ℚ[X, Y] / (X³, X²Y)`. -/
 abbrev IrredEmbeddedRing : Type := MvPolynomial (Fin 2) ℚ ⧸ irredEmbeddedRelIdeal
+
 /-- Residue class `u ∈ IrredEmbeddedRing` of `X₀`. -/
 noncomputable abbrev irredU : IrredEmbeddedRing :=
   Ideal.Quotient.mk irredEmbeddedRelIdeal (MvPolynomial.X 0)
+
 /-- Residue class `v ∈ IrredEmbeddedRing` of `X₁`. -/
 noncomputable abbrev irredV : IrredEmbeddedRing :=
   Ideal.Quotient.mk irredEmbeddedRelIdeal (MvPolynomial.X 1)
+
 /-- The unique minimal prime `p = (u) ⊆ IrredEmbeddedRing`. -/
 noncomputable abbrev irredEmbeddedPrime : Ideal IrredEmbeddedRing := Ideal.span {irredU}
+
 private lemma irredEmbeddedRelIdeal_le_span_X0_sq :
     irredEmbeddedRelIdeal ≤ Ideal.span {MvPolynomial.X 0 ^ 2} := by
   rw [Ideal.span_le]; rintro p (rfl | rfl)
   · exact Ideal.mem_span_singleton.mpr ⟨MvPolynomial.X 0, by ring⟩
   · exact Ideal.mem_span_singleton.mpr ⟨MvPolynomial.X 1, by ring⟩
+
 private lemma irredEmbeddedRelIdeal_le_span_X0 :
     irredEmbeddedRelIdeal ≤ Ideal.span {MvPolynomial.X 0} :=
   irredEmbeddedRelIdeal_le_span_X0_sq.trans
@@ -800,10 +828,12 @@ instance isPrime_irredEmbeddedPrime : irredEmbeddedPrime.IsPrime :=
 
 /-- The coordinate ring `IrredEmbeddedRing` is Noetherian. -/
 theorem isNoetherianRing_irredEmbeddedRing : IsNoetherianRing IrredEmbeddedRing := inferInstance
+
 /-- The coordinate ring `IrredEmbeddedRing` is nontrivial. -/
 instance nontrivial_irredEmbeddedRing : Nontrivial IrredEmbeddedRing :=
   Ideal.Quotient.nontrivial_iff.mpr fun htop ↦
     (isPrime_span_X 0).ne_top (top_le_iff.mp (htop ▸ irredEmbeddedRelIdeal_le_span_X0))
+
 private lemma le_irredEmbeddedPrime_of_isPrime (q : Ideal IrredEmbeddedRing) [hq : q.IsPrime] :
     irredEmbeddedPrime ≤ q := by
   rw [Ideal.span_singleton_le_iff_mem]

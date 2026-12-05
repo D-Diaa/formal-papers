@@ -47,7 +47,9 @@ def infSlice (w : ℕ → α) (i n : ℕ) : List α := (range n).map (fun j ↦ 
 
 lemma infSlice_def (w : ℕ → α) (i n : ℕ) :
     infSlice w i n = (range n).map (fun j ↦ w (i + j)) := rfl
+
 @[simp, grind =] lemma infPrefix_zero (w : ℕ → α) : infPrefix w 0 = [] := rfl
+
 @[simp, grind =] lemma infPrefix_one (w : ℕ → α) : infPrefix w 1 = [w 0] := rfl
 
 /-- The prefix of length `n + 1` of `w` equals `infPrefix w n ++ [w n]`. -/
@@ -61,7 +63,9 @@ lemma infPrefix_succ (w : ℕ → α) (n : ℕ) : infPrefix w (n + 1) = infPrefi
 /-- A slice of `w` starting at index `0` equals the corresponding prefix `infPrefix w n`. -/
 @[simp, grind =] lemma infSlice_zero_left (w : ℕ → α) (n : ℕ) :
     infSlice w 0 n = infPrefix w n := by simp only [infSlice, Nat.zero_add, infPrefix]
+
 @[simp, grind =] lemma infSlice_zero_right (w : ℕ → α) (i : ℕ) : infSlice w i 0 = [] := rfl
+
 @[simp, grind =] lemma infSlice_one (w : ℕ → α) (i : ℕ) : infSlice w i 1 = [w i] := rfl
 
 /-- A slice of length `n + 1` starting at `i` is `infSlice w i n ++ [w (i + n)]`. -/
@@ -104,10 +108,13 @@ lemma infSlice_add (w : ℕ → α) (i m n : ℕ) :
 
 @[simp, grind =] lemma infPrefix_eq_nil {w : ℕ → α} {n : ℕ} : infPrefix w n = [] ↔ n = 0 := by
   simp only [infPrefix, map_eq_nil_iff, range_eq_nil]
+
 @[simp, grind =] lemma infSlice_eq_nil {w : ℕ → α} {i n : ℕ} : infSlice w i n = [] ↔ n = 0 := by
   simp only [infSlice, map_eq_nil_iff, range_eq_nil]
+
 @[simp, grind =] lemma mem_infPrefix {w : ℕ → α} {n : ℕ} {a : α} :
     a ∈ infPrefix w n ↔ ∃ j < n, w j = a := by simp only [infPrefix, mem_map, mem_range]
+
 @[simp, grind =] lemma mem_infSlice {w : ℕ → α} {i n : ℕ} {a : α} :
     a ∈ infSlice w i n ↔ ∃ j < n, w (i + j) = a := by simp only [infSlice, mem_map, mem_range]
 
@@ -137,6 +144,7 @@ lemma infSlice_eq_ofFn (w : ℕ → α) (i n : ℕ) :
 @[simp, grind =] lemma infPrefix_take (w : ℕ → α) (n m : ℕ) :
     (infPrefix w n).take m = infPrefix w (min m n) := by
   rw [← infSlice_zero_left, infSlice_take, infSlice_zero_left]
+
 @[simp, grind =] lemma infPrefix_drop (w : ℕ → α) (n m : ℕ) :
     (infPrefix w n).drop m = infSlice w m (n - m) := by
   simp only [← infSlice_zero_left, infSlice_drop, Nat.zero_add]
@@ -608,6 +616,7 @@ def wordsOfLength (α : Type*) [Fintype α] [DecidableEq α] (ℓ : ℕ) : Finse
 
 lemma wordsOfLength_def (α : Type*) [Fintype α] [DecidableEq α] (ℓ : ℕ) :
     wordsOfLength α ℓ = (Finset.univ : Finset (Fin ℓ → α)).image ofFn := rfl
+
 @[simp, grind =] lemma mem_wordsOfLength {α : Type*} [Fintype α] [DecidableEq α]
     {ℓ : ℕ} {w : List α} : w ∈ wordsOfLength α ℓ ↔ w.length = ℓ := by
   rw [wordsOfLength_def, Finset.mem_image]
@@ -625,6 +634,7 @@ def bifixFreeWords (α : Type*) [Fintype α] [DecidableEq α] (ℓ : ℕ) : Fins
 
 lemma bifixFreeWords_def (α : Type*) [Fintype α] [DecidableEq α] (ℓ : ℕ) :
     bifixFreeWords α ℓ = (wordsOfLength α ℓ).filter IsBifixFree := rfl
+
 @[simp, grind =] lemma mem_bifixFreeWords_iff {α : Type*} [Fintype α] [DecidableEq α]
     {ℓ : ℕ} {w : List α} : w ∈ bifixFreeWords α ℓ ↔ w.length = ℓ ∧ IsBifixFree w := by
   rw [bifixFreeWords_def, Finset.mem_filter, mem_wordsOfLength]
@@ -649,8 +659,10 @@ lemma bifixFreeCount_def (q n : ℕ) :
         if (m + 2) % 2 = 0 then q * bifixFreeCount q (m + 1) - bifixFreeCount q ((m + 2) / 2)
         else q * bifixFreeCount q (m + 1) := by
   rcases n with _ | _ | m <;> rw [bifixFreeCount]
+
 @[simp, grind =] lemma bifixFreeCount_zero (q : ℕ) : bifixFreeCount q 0 = 0 := by
   rw [bifixFreeCount]
+
 @[simp, grind =] lemma bifixFreeCount_one (q : ℕ) : bifixFreeCount q 1 = q := by
   rw [bifixFreeCount]
 

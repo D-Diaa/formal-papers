@@ -84,16 +84,21 @@ section ToMatrixDefs
 variable {R P : Type*} [Zero R] [LE P]
 /-- Matrix representation $\mathrm{Mat}(f) \in \mathrm{Mat}_{P \times P}(R)$ of $f \in I(P; R)$. -/
 def toMatrix (f : IncidenceAlgebra R P) : Matrix P P R := Matrix.of fun x y ↦ f x y
+
 /-- Definitional expansion of `PaperLib.IncidenceAlgebra.toMatrix`. -/
 lemma toMatrix_def (f : IncidenceAlgebra R P) : toMatrix f = Matrix.of fun x y ↦ f x y := by
   rw [toMatrix]
+
 @[simp, grind =] lemma toMatrix_apply (f : IncidenceAlgebra R P) (x y : P) :
     toMatrix f x y = f x y := by rw [toMatrix, Matrix.of_apply]
+
 /-- `PaperLib.IncidenceAlgebra.toMatrix` is injective. -/
 theorem toMatrix_injective : Function.Injective (toMatrix (R := R) (P := P)) := fun f g h ↦ by
   ext x y; simpa [toMatrix_apply] using congr_fun (congr_fun h x) y
+
 @[simp, grind =] lemma toMatrix_inj {f g : IncidenceAlgebra R P} :
     toMatrix f = toMatrix g ↔ f = g := toMatrix_injective.eq_iff
+
 @[simp] lemma toMatrix_zero : toMatrix (0 : IncidenceAlgebra R P) = 0 := by
   ext x y; simp [_root_.IncidenceAlgebra.zero_apply]
 end ToMatrixDefs
@@ -103,8 +108,10 @@ variable {R P : Type*}
 @[simp] lemma toMatrix_add [AddZeroClass R] [LE P] (f g : IncidenceAlgebra R P) :
     toMatrix (f + g) = toMatrix f + toMatrix g := by
   ext x y; simp [_root_.IncidenceAlgebra.add_apply]
+
 @[simp] lemma toMatrix_one [Zero R] [One R] [Preorder P] [DecidableEq P] :
     toMatrix (1 : IncidenceAlgebra R P) = 1 := by ext x y; simp [Matrix.one_apply]
+
 /-- Over a finite locally finite partial order, `toMatrix` sends convolution to matrix product. -/
 @[simp] theorem toMatrix_mul [NonUnitalNonAssocSemiring R] [PartialOrder P] [LocallyFiniteOrder P]
     [Fintype P] (f g : IncidenceAlgebra R P) :
@@ -114,11 +121,13 @@ variable {R P : Type*}
   rcases not_and_or.mp (mem_Icc.not.mp hz) with hxz | hzy
   · rw [apply_eq_zero_of_not_le hxz, zero_mul]
   · rw [apply_eq_zero_of_not_le hzy, mul_zero]
+
 /-- `PaperLib.IncidenceAlgebra.toMatrix` bundled as a unital ring homomorphism. -/
 def toMatrixRingHom (R P : Type*) [NonAssocSemiring R] [PartialOrder P] [LocallyFiniteOrder P]
     [Fintype P] [DecidableEq P] : IncidenceAlgebra R P →+* Matrix P P R :=
   { toFun := toMatrix, map_one' := toMatrix_one, map_mul' := toMatrix_mul,
     map_zero' := toMatrix_zero, map_add' := toMatrix_add }
+
 @[simp, grind =] lemma toMatrixRingHom_apply [NonAssocSemiring R] [PartialOrder P]
     [LocallyFiniteOrder P] [Fintype P] [DecidableEq P] (f : IncidenceAlgebra R P) :
     toMatrixRingHom R P f = toMatrix f := by rw [toMatrixRingHom]; rfl
@@ -134,43 +143,54 @@ variable {P R : Type*}
 $x \not\le y$. -/
 def IsPosetUpperTriangular [LE P] [Zero R] (M : Matrix P P R) : Prop :=
   ∀ ⦃x y : P⦄, ¬ x ≤ y → M x y = 0
+
 /-- Definitional expansion of `PaperLib.Matrix.IsPosetUpperTriangular`. -/
 lemma isPosetUpperTriangular_def [LE P] [Zero R] (M : Matrix P P R) :
     IsPosetUpperTriangular M = (∀ ⦃x y : P⦄, ¬ x ≤ y → M x y = 0) := by
   rw [IsPosetUpperTriangular]
+
 @[grind =] lemma isPosetUpperTriangular_iff [LE P] [Zero R] {M : Matrix P P R} :
     IsPosetUpperTriangular M ↔ ∀ ⦃x y : P⦄, ¬ x ≤ y → M x y = 0 := by
   rw [IsPosetUpperTriangular]
+
 /-- $M \in \mathrm{Mat}_{P \times P}(R)$ is poset lower triangular if $M_{x, y} = 0$ for
 $y \not\le x$. -/
 def IsPosetLowerTriangular [LE P] [Zero R] (M : Matrix P P R) : Prop :=
   ∀ ⦃x y : P⦄, ¬ y ≤ x → M x y = 0
+
 /-- Definitional expansion of `PaperLib.Matrix.IsPosetLowerTriangular`. -/
 lemma isPosetLowerTriangular_def [LE P] [Zero R] (M : Matrix P P R) :
     IsPosetLowerTriangular M = (∀ ⦃x y : P⦄, ¬ y ≤ x → M x y = 0) := by
   rw [IsPosetLowerTriangular]
+
 @[grind =] lemma isPosetLowerTriangular_iff [LE P] [Zero R] {M : Matrix P P R} :
     IsPosetLowerTriangular M ↔ ∀ ⦃x y : P⦄, ¬ y ≤ x → M x y = 0 := by
   rw [IsPosetLowerTriangular]
+
 /-- $M \in \mathrm{Mat}_{P \times P}(R)$ is poset upper unitriangular if it is poset upper
 triangular and $M_{x, x} = 1$ for all $x \in P$. -/
 def IsPosetUpperUnitriangular [LE P] [Zero R] [One R] (M : Matrix P P R) : Prop :=
   IsPosetUpperTriangular M ∧ ∀ x : P, M x x = 1
+
 /-- Definitional expansion of `PaperLib.Matrix.IsPosetUpperUnitriangular`. -/
 lemma isPosetUpperUnitriangular_def [LE P] [Zero R] [One R] (M : Matrix P P R) :
     IsPosetUpperUnitriangular M = (IsPosetUpperTriangular M ∧ ∀ x : P, M x x = 1) := by
   rw [IsPosetUpperUnitriangular]
+
 @[grind =] lemma isPosetUpperUnitriangular_iff [LE P] [Zero R] [One R] {M : Matrix P P R} :
     IsPosetUpperUnitriangular M ↔ IsPosetUpperTriangular M ∧ ∀ x : P, M x x = 1 := by
   rw [IsPosetUpperUnitriangular]
+
 /-- $M \in \mathrm{Mat}_{P \times P}(R)$ is poset lower unitriangular if it is poset lower
 triangular and $M_{x, x} = 1$ for all $x \in P$. -/
 def IsPosetLowerUnitriangular [LE P] [Zero R] [One R] (M : Matrix P P R) : Prop :=
   IsPosetLowerTriangular M ∧ ∀ x : P, M x x = 1
+
 /-- Definitional expansion of `PaperLib.Matrix.IsPosetLowerUnitriangular`. -/
 lemma isPosetLowerUnitriangular_def [LE P] [Zero R] [One R] (M : Matrix P P R) :
     IsPosetLowerUnitriangular M = (IsPosetLowerTriangular M ∧ ∀ x : P, M x x = 1) := by
   rw [IsPosetLowerUnitriangular]
+
 @[grind =] lemma isPosetLowerUnitriangular_iff [LE P] [Zero R] [One R] {M : Matrix P P R} :
     IsPosetLowerUnitriangular M ↔ IsPosetLowerTriangular M ∧ ∀ x : P, M x x = 1 := by
   rw [IsPosetLowerUnitriangular]
@@ -184,36 +204,44 @@ variable {P R : Type*}
 theorem isPosetUpperTriangular_iff_isUpperTriangular [LinearOrder P] [Zero R] {M : Matrix P P R} :
     IsPosetUpperTriangular M ↔ M.IsUpperTriangular :=
   ⟨fun h _ _ hyx ↦ h (not_le_of_gt hyx), fun h _ _ hxy ↦ h (lt_of_not_ge hxy)⟩
+
 /-- On a linear order, poset lower triangularity coincides with `Matrix.IsLowerTriangular`. -/
 theorem isPosetLowerTriangular_iff_isLowerTriangular [LinearOrder P] [Zero R] {M : Matrix P P R} :
     IsPosetLowerTriangular M ↔ M.IsLowerTriangular :=
   ⟨fun h _ _ hxy ↦ h (not_le_of_gt hxy), fun h _ _ hyx ↦ h (lt_of_not_ge hyx)⟩
+
 /-- On a linear order, poset upper unitriangularity coincides with `Matrix.IsUpperUnitriangular`. -/
 theorem isPosetUpperUnitriangular_iff_isUpperUnitriangular [LinearOrder P] [Zero R] [One R]
     {M : Matrix P P R} : IsPosetUpperUnitriangular M ↔ M.IsUpperUnitriangular := by
   rw [isPosetUpperUnitriangular_iff, Matrix.isUpperUnitriangular_def,
     isPosetUpperTriangular_iff_isUpperTriangular]
+
 /-- Transposition exchanges poset upper triangularity and poset lower triangularity. -/
 @[simp, grind =] theorem isPosetLowerTriangular_transpose_iff [LE P] [Zero R] {M : Matrix P P R} :
     IsPosetLowerTriangular Mᵀ ↔ IsPosetUpperTriangular M :=
   ⟨fun h _ _ hxy ↦ h hxy, fun h _ _ hyx ↦ h hyx⟩
+
 /-- Transposition exchanges poset lower triangularity and poset upper triangularity. -/
 @[simp, grind =] theorem isPosetUpperTriangular_transpose_iff [LE P] [Zero R] {M : Matrix P P R} :
     IsPosetUpperTriangular Mᵀ ↔ IsPosetLowerTriangular M :=
   ⟨fun h _ _ hyx ↦ h hyx, fun h _ _ hxy ↦ h hxy⟩
+
 /-- Transposition exchanges poset upper unitriangularity and poset lower unitriangularity. -/
 @[simp, grind =] theorem isPosetLowerUnitriangular_transpose_iff [LE P] [Zero R] [One R]
     {M : Matrix P P R} : IsPosetLowerUnitriangular Mᵀ ↔ IsPosetUpperUnitriangular M := by
   simp [isPosetLowerUnitriangular_iff, isPosetUpperUnitriangular_iff]
+
 /-- Transposition exchanges poset lower unitriangularity and poset upper unitriangularity. -/
 @[simp, grind =] theorem isPosetUpperUnitriangular_transpose_iff [LE P] [Zero R] [One R]
     {M : Matrix P P R} : IsPosetUpperUnitriangular Mᵀ ↔ IsPosetLowerUnitriangular M := by
   simp [isPosetUpperUnitriangular_iff, isPosetLowerUnitriangular_iff]
+
 /-- $M$ on $P$ is poset lower triangular iff $M$ reindexed to $P^{\mathrm{op}}$ is poset upper
 triangular. -/
 @[grind =] theorem isPosetLowerTriangular_iff_orderDual [LE P] [Zero R] {M : Matrix P P R} :
     IsPosetLowerTriangular M ↔ IsPosetUpperTriangular (M.reindex toDual toDual) :=
   ⟨fun h _ _ hxy ↦ h hxy, fun h x y hyx ↦ h (x := toDual x) (y := toDual y) hyx⟩
+
 /-- $M$ on $P$ is poset lower unitriangular iff $M$ reindexed to $P^{\mathrm{op}}$ is poset upper
 unitriangular. -/
 @[grind =] theorem isPosetLowerUnitriangular_iff_orderDual [LE P] [Zero R] [One R]
@@ -228,6 +256,7 @@ variable {P R : Type*}
 private lemma isPosetUpperTriangular_one [Preorder P] [DecidableEq P] [Zero R] [One R] :
     IsPosetUpperTriangular (1 : Matrix P P R) :=
   fun _ _ hxy ↦ Matrix.one_apply_ne fun h ↦ hxy h.le
+
 private lemma isPosetUpperTriangular_mul [Preorder P] [Fintype P] [NonUnitalNonAssocSemiring R]
     {M N : Matrix P P R} (hM : IsPosetUpperTriangular M) (hN : IsPosetUpperTriangular N) :
     IsPosetUpperTriangular (M * N) := fun x y hxy ↦ by
@@ -235,15 +264,18 @@ private lemma isPosetUpperTriangular_mul [Preorder P] [Fintype P] [NonUnitalNonA
   by_cases hxz : x ≤ z
   · rw [@hN z y fun hzy ↦ hxy (hxz.trans hzy), mul_zero]
   · rw [@hM x z hxz, zero_mul]
+
 /-- The identity matrix is poset upper unitriangular. -/
 lemma IsPosetUpperUnitriangular.one [Preorder P] [DecidableEq P] [Zero R] [One R] :
     IsPosetUpperUnitriangular (1 : Matrix P P R) :=
   ⟨isPosetUpperTriangular_one, Matrix.one_apply_eq⟩
+
 /-- The identity matrix is poset lower unitriangular. -/
 lemma IsPosetLowerUnitriangular.one [Preorder P] [DecidableEq P] [Zero R] [One R] :
     IsPosetLowerUnitriangular (1 : Matrix P P R) := by
   rw [← isPosetUpperUnitriangular_transpose_iff, Matrix.transpose_one]
   exact IsPosetUpperUnitriangular.one
+
 /-- Poset upper unitriangular matrices over a finite partial order are closed under products. -/
 theorem IsPosetUpperUnitriangular.mul [PartialOrder P] [Fintype P] [NonAssocSemiring R]
     {M N : Matrix P P R} (hM : IsPosetUpperUnitriangular M) (hN : IsPosetUpperUnitriangular N) :
@@ -255,6 +287,7 @@ theorem IsPosetUpperUnitriangular.mul [PartialOrder P] [Fintype P] [NonAssocSemi
     · rw [@hN.1 z x fun h ↦ hzx (le_antisymm h hxz), mul_zero]
     · rw [@hM.1 x z hxz, zero_mul]
   · exact fun h ↦ (h (Finset.mem_univ x)).elim
+
 /-- Poset upper unitriangular matrices over a finite partial order are closed under powers. -/
 theorem IsPosetUpperUnitriangular.pow [PartialOrder P] [Fintype P] [DecidableEq P] [Semiring R]
     {M : Matrix P P R} (hM : IsPosetUpperUnitriangular M) (k : ℕ) :
@@ -262,12 +295,14 @@ theorem IsPosetUpperUnitriangular.pow [PartialOrder P] [Fintype P] [DecidableEq 
   induction k with
   | zero => rw [pow_zero]; exact IsPosetUpperUnitriangular.one
   | succ k ih => rw [pow_succ]; exact ih.mul hM
+
 /-- Poset lower unitriangular matrices over a finite partial order are closed under products. -/
 theorem IsPosetLowerUnitriangular.mul [PartialOrder P] [Fintype P] [NonAssocSemiring R]
     {M N : Matrix P P R} (hM : IsPosetLowerUnitriangular M) (hN : IsPosetLowerUnitriangular N) :
     IsPosetLowerUnitriangular (M * N) := by
   rw [isPosetLowerUnitriangular_iff_orderDual] at hM hN ⊢
   simpa [Matrix.reindex_apply, Matrix.submatrix_mul_equiv] using hM.mul hN
+
 /-- Poset lower unitriangular matrices over a finite partial order are closed under powers. -/
 theorem IsPosetLowerUnitriangular.pow [PartialOrder P] [Fintype P] [DecidableEq P] [Semiring R]
     {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) (k : ℕ) :
@@ -275,6 +310,7 @@ theorem IsPosetLowerUnitriangular.pow [PartialOrder P] [Fintype P] [DecidableEq 
   induction k with
   | zero => rw [pow_zero]; exact IsPosetLowerUnitriangular.one
   | succ k ih => rw [pow_succ]; exact ih.mul hM
+
 /-- The subsemiring of poset upper triangular matrices inside $\mathrm{Mat}_{P \times P}(R)$. -/
 def posetUpperTriangularSubsemiring (P R : Type*) [Preorder P] [Fintype P] [DecidableEq P]
     [NonAssocSemiring R] : Subsemiring (Matrix P P R) where
@@ -283,25 +319,30 @@ def posetUpperTriangularSubsemiring (P R : Type*) [Preorder P] [Fintype P] [Deci
   one_mem' := isPosetUpperTriangular_one
   add_mem' hM hN x y h := by rw [Matrix.add_apply, hM h, hN h, add_zero]
   zero_mem' _ _ _ := rfl
+
 @[simp, grind =] lemma mem_posetUpperTriangularSubsemiring_iff [Preorder P] [Fintype P]
     [DecidableEq P] [NonAssocSemiring R] {M : Matrix P P R} :
     M ∈ posetUpperTriangularSubsemiring P R ↔ IsPosetUpperTriangular M := by
   rw [posetUpperTriangularSubsemiring]; rfl
+
 /-- The subring of poset upper triangular matrices inside $\mathrm{Mat}_{P \times P}(R)$. -/
 def posetUpperTriangularSubring (P R : Type*) [Preorder P] [Fintype P] [DecidableEq P]
     [NonAssocRing R] : Subring (Matrix P P R) where
   __ := posetUpperTriangularSubsemiring P R
   neg_mem' hM x y h := by rw [Matrix.neg_apply, hM h, neg_zero]
+
 @[simp, grind =] lemma mem_posetUpperTriangularSubring_iff [Preorder P] [Fintype P] [DecidableEq P]
     [NonAssocRing R] {M : Matrix P P R} :
     M ∈ posetUpperTriangularSubring P R ↔ IsPosetUpperTriangular M := by
   rw [posetUpperTriangularSubring]; rfl
+
 /-- The $S$-subalgebra of poset upper triangular matrices inside $\mathrm{Mat}_{P \times P}(R)$. -/
 def posetUpperTriangularSubalgebra (S P R : Type*) [Preorder P] [Fintype P] [DecidableEq P]
     [CommSemiring S] [Semiring R] [Algebra S R] : Subalgebra S (Matrix P P R) where
   __ := posetUpperTriangularSubsemiring P R
   algebraMap_mem' r x y h := by
     rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_apply, isPosetUpperTriangular_one h, smul_zero]
+
 @[simp, grind =] lemma mem_posetUpperTriangularSubalgebra_iff {S : Type*} [Preorder P] [Fintype P]
     [DecidableEq P] [CommSemiring S] [Semiring R] [Algebra S R] {M : Matrix P P R} :
     M ∈ posetUpperTriangularSubalgebra S P R ↔ IsPosetUpperTriangular M := by
@@ -317,12 +358,14 @@ variable {S R P : Type*}
 private lemma isPosetUpperTriangular_toMatrix [Zero R] [LE P] (f : IncidenceAlgebra R P) :
     Matrix.IsPosetUpperTriangular (toMatrix f) :=
   fun x y hxy ↦ by rw [toMatrix_apply, apply_eq_zero_of_not_le hxy]
+
 /-- The image of `PaperLib.IncidenceAlgebra.toMatrix` is the set of poset upper triangular
 matrices. -/
 theorem range_toMatrix [Zero R] [LE P] :
     Set.range (toMatrix (R := R) (P := P)) = {M | Matrix.IsPosetUpperTriangular M} := by
   ext M; refine ⟨?_, fun hM ↦ ⟨⟨fun x y ↦ M x y, hM⟩, by ext x y; rw [toMatrix_apply]; rfl⟩⟩
   rintro ⟨f, rfl⟩; exact isPosetUpperTriangular_toMatrix f
+
 /-- $f \in I(P; R)$ is unitriangular iff $\mathrm{Mat}(f)$ is poset upper unitriangular. -/
 @[grind =] theorem isUnitriangular_iff_toMatrix [Zero R] [One R] [LE P]
     {f : IncidenceAlgebra R P} :
@@ -330,6 +373,7 @@ theorem range_toMatrix [Zero R] [LE P] :
   rw [isUnitriangular_iff, Matrix.isPosetUpperUnitriangular_iff]
   exact ⟨fun h ↦ ⟨isPosetUpperTriangular_toMatrix f, fun x ↦ by rw [toMatrix_apply, h x]⟩,
     fun h x ↦ by simpa [toMatrix_apply] using h.2 x⟩
+
 /-- Explicit ring isomorphism between $I(P; R)$ and poset upper triangular matrices. -/
 def toPosetUpperTriangularRingEquiv (R P : Type*) [NonAssocSemiring R] [PartialOrder P]
     [LocallyFiniteOrder P] [Fintype P] [DecidableEq P] :
@@ -341,15 +385,18 @@ def toPosetUpperTriangularRingEquiv (R P : Type*) [NonAssocSemiring R] [PartialO
   right_inv M := Subtype.ext (Matrix.ext fun x y ↦ toMatrix_apply _ x y)
   map_mul' f g := Subtype.ext (toMatrix_mul f g)
   map_add' f g := Subtype.ext (toMatrix_add f g)
+
 @[simp, grind =] lemma toPosetUpperTriangularRingEquiv_apply_coe [NonAssocSemiring R]
     [PartialOrder P] [LocallyFiniteOrder P] [Fintype P] [DecidableEq P] (f : IncidenceAlgebra R P) :
     (toPosetUpperTriangularRingEquiv R P f : Matrix P P R) = toMatrix f := by
   rw [toPosetUpperTriangularRingEquiv]; rfl
+
 @[simp, grind =] lemma toPosetUpperTriangularRingEquiv_symm_apply [NonAssocSemiring R]
     [PartialOrder P] [LocallyFiniteOrder P] [Fintype P] [DecidableEq P]
     (M : Matrix.posetUpperTriangularSubsemiring P R) (x y : P) :
     (toPosetUpperTriangularRingEquiv R P).symm M x y = (M : Matrix P P R) x y := by
   rw [toPosetUpperTriangularRingEquiv]; rfl
+
 /-- Explicit $S$-algebra isomorphism between $I(P; R)$ and poset upper triangular matrices. -/
 def toPosetUpperTriangularAlgEquiv (S R P : Type*) [CommSemiring S] [CommSemiring R]
     [Algebra S R] [PartialOrder P] [LocallyFiniteOrder P] [Fintype P] [DecidableEq P] :
@@ -359,11 +406,13 @@ def toPosetUpperTriangularAlgEquiv (S R P : Type*) [CommSemiring S] [CommSemirin
     (isPosetUpperTriangular_toMatrix f)⟩
   invFun M := ⟨fun x y ↦ M.1 x y, Matrix.mem_posetUpperTriangularSubalgebra_iff.mp M.2⟩
   commutes' r := by ext x y; simp [Algebra.algebraMap_eq_smul_one, Matrix.one_apply]
+
 @[simp, grind =] lemma toPosetUpperTriangularAlgEquiv_apply_coe [CommSemiring S] [CommSemiring R]
     [Algebra S R] [PartialOrder P] [LocallyFiniteOrder P] [Fintype P] [DecidableEq P]
     (f : IncidenceAlgebra R P) :
     (toPosetUpperTriangularAlgEquiv S R P f : Matrix P P R) = toMatrix f := by
   rw [toPosetUpperTriangularAlgEquiv]; rfl
+
 @[simp, grind =] lemma toPosetUpperTriangularAlgEquiv_symm_apply [CommSemiring S] [CommSemiring R]
     [Algebra S R] [PartialOrder P] [LocallyFiniteOrder P] [Fintype P] [DecidableEq P]
     (M : Matrix.posetUpperTriangularSubalgebra S P R) (x y : P) :
@@ -381,6 +430,7 @@ section PosetUnitriangularInversion
 variable {P R : Type*} [PartialOrder P] [Fintype P] [DecidableEq P] [Ring R]
 private noncomputable def toFintypeIncidence {M : Matrix P P R}
     (hM : IsPosetUpperTriangular M) : @IncidenceAlgebra R P _ _ := ⟨fun x y ↦ M x y, hM⟩
+
 /-- Two-sided poset upper unitriangular inverse of $M$ over a ring $R$, constructed via recursive
 unitriangular inversion in $I(P; R)$. -/
 noncomputable def IsPosetUpperUnitriangular.invMatrix
@@ -388,6 +438,7 @@ noncomputable def IsPosetUpperUnitriangular.invMatrix
   let _ : DecidableLE P := Classical.decRel _; let _ : DecidableLT P := Classical.decRel _
   let _ : LocallyFiniteOrder P := Fintype.toLocallyFiniteOrder
   IncidenceAlgebra.toMatrix (IncidenceAlgebra.unitriangularInv (toFintypeIncidence hM.1))
+
 /-- Left inverse identity $M^{-1} M = I_P$ for `IsPosetUpperUnitriangular.invMatrix`. -/
 @[simp] theorem IsPosetUpperUnitriangular.invMatrix_mul
     {M : Matrix P P R} (hM : IsPosetUpperUnitriangular M) : hM.invMatrix * M = 1 := by
@@ -404,6 +455,7 @@ noncomputable def IsPosetUpperUnitriangular.invMatrix
         IncidenceAlgebra.toMatrix f := by rw [hM_eq]
     _ = 1 := by
       rw [← IncidenceAlgebra.toMatrix_mul, hf.unitriangularInv_mul, IncidenceAlgebra.toMatrix_one]
+
 /-- Right inverse identity $M M^{-1} = I_P$ for `IsPosetUpperUnitriangular.invMatrix`. -/
 @[simp] theorem IsPosetUpperUnitriangular.mul_invMatrix
     {M : Matrix P P R} (hM : IsPosetUpperUnitriangular M) : M * hM.invMatrix = 1 := by
@@ -420,6 +472,7 @@ noncomputable def IsPosetUpperUnitriangular.invMatrix
         IncidenceAlgebra.toMatrix (IncidenceAlgebra.unitriangularInv f) := by rw [hM_eq]
     _ = 1 := by
       rw [← IncidenceAlgebra.toMatrix_mul, hf.mul_unitriangularInv, IncidenceAlgebra.toMatrix_one]
+
 /-- `hM.invMatrix` is poset upper unitriangular. -/
 theorem IsPosetUpperUnitriangular.isPosetUpperUnitriangular_invMatrix
     {M : Matrix P P R} (hM : IsPosetUpperUnitriangular M) :
@@ -429,14 +482,17 @@ theorem IsPosetUpperUnitriangular.isPosetUpperUnitriangular_invMatrix
   rw [IsPosetUpperUnitriangular.invMatrix]
   exact IncidenceAlgebra.isUnitriangular_iff_toMatrix.mp
     (IncidenceAlgebra.IsUnitriangular.unitriangularInv (f := toFintypeIncidence hM.1))
+
 /-- Left-inverse uniqueness for poset upper unitriangular matrices. -/
 theorem IsPosetUpperUnitriangular.eq_invMatrix_of_mul_eq_one_left {M N : Matrix P P R}
     (hM : IsPosetUpperUnitriangular M) (hNM : N * M = 1) : N = hM.invMatrix :=
   left_inv_eq_right_inv hNM hM.mul_invMatrix
+
 /-- Right-inverse uniqueness for poset upper unitriangular matrices. -/
 theorem IsPosetUpperUnitriangular.eq_invMatrix_of_mul_eq_one_right {M N : Matrix P P R}
     (hM : IsPosetUpperUnitriangular M) (hMN : M * N = 1) : N = hM.invMatrix :=
   (left_inv_eq_right_inv hM.invMatrix_mul hMN).symm
+
 /-- `IsPosetUpperUnitriangular.invMatrix` agrees with $\mathrm{Mat}(f^{\langle -1 \rangle})$. -/
 theorem IsPosetUpperUnitriangular.invMatrix_eq_toMatrix_unitriangularInv [LocallyFiniteOrder P]
     {f : IncidenceAlgebra R P} (hf : IncidenceAlgebra.IsUnitriangular f) :
@@ -445,14 +501,17 @@ theorem IsPosetUpperUnitriangular.invMatrix_eq_toMatrix_unitriangularInv [Locall
   refine ((IncidenceAlgebra.isUnitriangular_iff_toMatrix.mp hf).eq_invMatrix_of_mul_eq_one_left
     ?_).symm
   rw [← IncidenceAlgebra.toMatrix_mul, hf.unitriangularInv_mul, IncidenceAlgebra.toMatrix_one]
+
 /-- Every poset upper unitriangular matrix over a ring is a matrix unit. -/
 theorem IsPosetUpperUnitriangular.isUnit {M : Matrix P P R} (hM : IsPosetUpperUnitriangular M) :
     IsUnit M := ⟨⟨M, hM.invMatrix, hM.mul_invMatrix, hM.invMatrix_mul⟩, rfl⟩
+
 /-- Two-sided poset lower unitriangular inverse of $M$ over an associative unital ring $R$,
 constructed via `OrderDual` unitriangular inversion in $I(P^{\mathrm{op}}; R)$. -/
 noncomputable def IsPosetLowerUnitriangular.invMatrix
     {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) : Matrix P P R :=
   ((isPosetLowerUnitriangular_iff_orderDual.mp hM).invMatrix).reindex ofDual ofDual
+
 /-- `hM.invMatrix` is poset lower unitriangular. -/
 theorem IsPosetLowerUnitriangular.isPosetLowerUnitriangular_invMatrix
     {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) :
@@ -463,26 +522,31 @@ theorem IsPosetLowerUnitriangular.isPosetLowerUnitriangular_invMatrix
       (isPosetLowerUnitriangular_iff_orderDual.mp hM).invMatrix := by ext x y; rfl
   rw [hEq]
   exact (isPosetLowerUnitriangular_iff_orderDual.mp hM).isPosetUpperUnitriangular_invMatrix
+
 /-- Left inverse identity $M^{-1} M = I_P$ for `IsPosetLowerUnitriangular.invMatrix`. -/
 @[simp] theorem IsPosetLowerUnitriangular.invMatrix_mul
     {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) : hM.invMatrix * M = 1 := by
   have hre := congrArg (Matrix.reindexRingEquiv R ofDual)
     (isPosetLowerUnitriangular_iff_orderDual.mp hM).invMatrix_mul
   rw [map_mul, map_one] at hre; exact hre
+
 /-- Right inverse identity $M M^{-1} = I_P$ for `IsPosetLowerUnitriangular.invMatrix`. -/
 @[simp] theorem IsPosetLowerUnitriangular.mul_invMatrix
     {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) : M * hM.invMatrix = 1 := by
   have hre := congrArg (Matrix.reindexRingEquiv R ofDual)
     (isPosetLowerUnitriangular_iff_orderDual.mp hM).mul_invMatrix
   rw [map_mul, map_one] at hre; exact hre
+
 /-- Left-inverse uniqueness for poset lower unitriangular matrices. -/
 theorem IsPosetLowerUnitriangular.eq_invMatrix_of_mul_eq_one_left {M N : Matrix P P R}
     (hM : IsPosetLowerUnitriangular M) (hNM : N * M = 1) : N = hM.invMatrix :=
   left_inv_eq_right_inv hNM hM.mul_invMatrix
+
 /-- Right-inverse uniqueness for poset lower unitriangular matrices. -/
 theorem IsPosetLowerUnitriangular.eq_invMatrix_of_mul_eq_one_right {M N : Matrix P P R}
     (hM : IsPosetLowerUnitriangular M) (hMN : M * N = 1) : N = hM.invMatrix :=
   (left_inv_eq_right_inv hM.invMatrix_mul hMN).symm
+
 /-- Every poset lower unitriangular matrix over a ring is a matrix unit. -/
 theorem IsPosetLowerUnitriangular.isUnit {M : Matrix P P R} (hM : IsPosetLowerUnitriangular M) :
     IsUnit M := ⟨⟨M, hM.invMatrix, hM.mul_invMatrix, hM.invMatrix_mul⟩, rfl⟩
@@ -499,22 +563,27 @@ theorem IsPosetUpperTriangular.det_eq_prod_diag {M : Matrix P P R}
     exact hM fun hij ↦ not_le_of_gt hji (hσ.le_of_le hij)
   rw [← Matrix.det_reindex_self σ.symm M, Matrix.det_of_isUpperTriangular htri]
   exact σ.prod_comp (fun x ↦ M x x)
+
 /-- Over a commutative ring, $\det(M) = \prod_{x \in P} M_{x, x}$ for poset lower triangular $M$. -/
 theorem IsPosetLowerTriangular.det_eq_prod_diag {M : Matrix P P R}
     (hM : IsPosetLowerTriangular M) : M.det = ∏ x : P, M x x := by
   rw [← Matrix.det_transpose]; exact (isPosetUpperTriangular_transpose_iff.mpr hM).det_eq_prod_diag
+
 /-- Every poset upper unitriangular matrix over a commutative ring has determinant $1$. -/
 @[simp] theorem IsPosetUpperUnitriangular.det_eq_one {M : Matrix P P R}
     (hM : IsPosetUpperUnitriangular M) : M.det = 1 := by
   rw [hM.1.det_eq_prod_diag]; exact Finset.prod_eq_one fun x _ ↦ hM.2 x
+
 /-- Every poset lower unitriangular matrix over a commutative ring has determinant $1$. -/
 theorem IsPosetLowerUnitriangular.det_eq_one {M : Matrix P P R}
     (hM : IsPosetLowerUnitriangular M) : M.det = 1 := by
   rw [hM.1.det_eq_prod_diag]; exact Finset.prod_eq_one fun x _ ↦ hM.2 x
+
 /-- Over a commutative ring, $M^{-1}$ equals `hM.invMatrix` for poset upper unitriangular $M$. -/
 theorem IsPosetUpperUnitriangular.nonsing_inv_eq_invMatrix {M : Matrix P P R}
     (hM : IsPosetUpperUnitriangular M) : M⁻¹ = hM.invMatrix :=
   Matrix.inv_eq_left_inv hM.invMatrix_mul
+
 /-- Over a commutative ring, $M^{-1}$ equals `hM.invMatrix` for poset lower unitriangular $M$. -/
 theorem IsPosetLowerUnitriangular.nonsing_inv_eq_invMatrix {M : Matrix P P R}
     (hM : IsPosetLowerUnitriangular M) : M⁻¹ = hM.invMatrix :=
@@ -529,82 +598,104 @@ variable {Λ R : Type*}
 unitriangular. -/
 def IsQuasiHereditaryFactorPair [LE Λ] [Zero R] [One R] (D U : Matrix Λ Λ R) : Prop :=
   IsPosetUpperUnitriangular D ∧ IsPosetUpperUnitriangular U
+
 /-- Definitional expansion of `PaperLib.Matrix.IsQuasiHereditaryFactorPair`. -/
 lemma isQuasiHereditaryFactorPair_def [LE Λ] [Zero R] [One R] (D U : Matrix Λ Λ R) :
     IsQuasiHereditaryFactorPair D U =
       (IsPosetUpperUnitriangular D ∧ IsPosetUpperUnitriangular U) := by
   rw [IsQuasiHereditaryFactorPair]
+
 @[grind =] lemma isQuasiHereditaryFactorPair_iff [LE Λ] [Zero R] [One R] {D U : Matrix Λ Λ R} :
     IsQuasiHereditaryFactorPair D U ↔
       IsPosetUpperUnitriangular D ∧ IsPosetUpperUnitriangular U := by
   rw [IsQuasiHereditaryFactorPair]
+
 /-- First poset upper unitriangular factor of an upper quasi-hereditary factor pair. -/
 lemma IsQuasiHereditaryFactorPair.left [LE Λ] [Zero R] [One R] {D U : Matrix Λ Λ R}
     (h : IsQuasiHereditaryFactorPair D U) : IsPosetUpperUnitriangular D := h.1
+
 /-- Second poset upper unitriangular factor of an upper quasi-hereditary factor pair. -/
 lemma IsQuasiHereditaryFactorPair.right [LE Λ] [Zero R] [One R] {D U : Matrix Λ Λ R}
     (h : IsQuasiHereditaryFactorPair D U) : IsPosetUpperUnitriangular U := h.2
+
 /-- The quasi-hereditary Cartan matrix $\mathrm{Cartan}(D, U) := D U^{\mathsf{T}}$. -/
 def quasiHereditaryCartan [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D U : Matrix Λ Λ R) : Matrix Λ Λ R := D * Uᵀ
+
 /-- Definitional expansion of `PaperLib.Matrix.quasiHereditaryCartan`. -/
 lemma quasiHereditaryCartan_def [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D U : Matrix Λ Λ R) : quasiHereditaryCartan D U = D * Uᵀ := by rw [quasiHereditaryCartan]
+
 @[simp, grind =] lemma quasiHereditaryCartan_apply [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D U : Matrix Λ Λ R) (i j : Λ) : quasiHereditaryCartan D U i j = ∑ k : Λ, D i k * U j k := by
   rw [quasiHereditaryCartan, Matrix.mul_apply]; rfl
+
 /-- $C$ admits an upper quasi-hereditary Cartan factorization if $C = D U^{\mathsf{T}}$ for some
 upper quasi-hereditary factor pair $(D, U)$. -/
 def AdmitsQuasiHereditaryFactorization [LE Λ] [Fintype Λ] [AddCommMonoid R] [One R] [Mul R]
     (C : Matrix Λ Λ R) : Prop :=
   ∃ D U : Matrix Λ Λ R, IsQuasiHereditaryFactorPair D U ∧ D * Uᵀ = C
+
 /-- Definitional expansion of `PaperLib.Matrix.AdmitsQuasiHereditaryFactorization`. -/
 lemma admitsQuasiHereditaryFactorization_def [LE Λ] [Fintype Λ] [AddCommMonoid R] [One R] [Mul R]
     (C : Matrix Λ Λ R) : AdmitsQuasiHereditaryFactorization C =
       (∃ D U : Matrix Λ Λ R, IsQuasiHereditaryFactorPair D U ∧ D * Uᵀ = C) := by
   rw [AdmitsQuasiHereditaryFactorization]
+
 @[grind =] lemma admitsQuasiHereditaryFactorization_iff [LE Λ] [Fintype Λ] [AddCommMonoid R]
     [One R] [Mul R] {C : Matrix Λ Λ R} : AdmitsQuasiHereditaryFactorization C ↔
       ∃ D U : Matrix Λ Λ R, IsQuasiHereditaryFactorPair D U ∧ D * Uᵀ = C := by
   rw [AdmitsQuasiHereditaryFactorization]
+
 /-- $C$ is BGG-symmetric over $(\Lambda, \le)$ if $C = D D^{\mathsf{T}}$ for some poset upper
 unitriangular matrix $D$. -/
 def IsBGGSymmetricCartan [LE Λ] [Fintype Λ] [AddCommMonoid R] [One R] [Mul R]
     (C : Matrix Λ Λ R) : Prop :=
   ∃ D : Matrix Λ Λ R, IsPosetUpperUnitriangular D ∧ D * Dᵀ = C
+
 /-- Definitional expansion of `PaperLib.Matrix.IsBGGSymmetricCartan`. -/
 lemma isBGGSymmetricCartan_def [LE Λ] [Fintype Λ] [AddCommMonoid R] [One R] [Mul R]
     (C : Matrix Λ Λ R) :
     IsBGGSymmetricCartan C = (∃ D : Matrix Λ Λ R, IsPosetUpperUnitriangular D ∧ D * Dᵀ = C) := by
   rw [IsBGGSymmetricCartan]
+
 @[grind =] lemma isBGGSymmetricCartan_iff [LE Λ] [Fintype Λ] [AddCommMonoid R] [One R] [Mul R]
     {C : Matrix Λ Λ R} :
     IsBGGSymmetricCartan C ↔ ∃ D : Matrix Λ Λ R, IsPosetUpperUnitriangular D ∧ D * Dᵀ = C := by
   rw [IsBGGSymmetricCartan]
+
 /-- Tilting standard composition matrix $T^{\Delta}(D, E) := D E$. -/
 def tiltingStdComp [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D E : Matrix Λ Λ R) : Matrix Λ Λ R := D * E
+
 /-- Definitional expansion of `PaperLib.Matrix.tiltingStdComp`. -/
 lemma tiltingStdComp_def [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D E : Matrix Λ Λ R) : tiltingStdComp D E = D * E := by rw [tiltingStdComp]
+
 @[simp, grind =] lemma tiltingStdComp_apply [Fintype Λ] [Mul R] [AddCommMonoid R]
     (D E : Matrix Λ Λ R) (i j : Λ) : tiltingStdComp D E i j = ∑ k : Λ, D i k * E k j := by
   rw [tiltingStdComp, Matrix.mul_apply]
+
 /-- Tilting costandard composition matrix $T^{\nabla}(U, F) := U F$. -/
 def tiltingCostdComp [Fintype Λ] [Mul R] [AddCommMonoid R]
     (U F : Matrix Λ Λ R) : Matrix Λ Λ R := U * F
+
 /-- Definitional expansion of `PaperLib.Matrix.tiltingCostdComp`. -/
 lemma tiltingCostdComp_def [Fintype Λ] [Mul R] [AddCommMonoid R]
     (U F : Matrix Λ Λ R) : tiltingCostdComp U F = U * F := by rw [tiltingCostdComp]
+
 @[simp, grind =] lemma tiltingCostdComp_apply [Fintype Λ] [Mul R] [AddCommMonoid R]
     (U F : Matrix Λ Λ R) (i j : Λ) : tiltingCostdComp U F i j = ∑ k : Λ, U i k * F k j := by
   rw [tiltingCostdComp, Matrix.mul_apply]
+
 /-- Ringel dual Cartan matrix $C^{\mathrm{R}}(E, F) := E^{\mathsf{T}} F$. -/
 def ringelDualCartan [Fintype Λ] [Mul R] [AddCommMonoid R]
     (E F : Matrix Λ Λ R) : Matrix Λ Λ R := Eᵀ * F
+
 /-- Definitional expansion of `PaperLib.Matrix.ringelDualCartan`. -/
 lemma ringelDualCartan_def [Fintype Λ] [Mul R] [AddCommMonoid R]
     (E F : Matrix Λ Λ R) : ringelDualCartan E F = Eᵀ * F := by rw [ringelDualCartan]
+
 @[simp, grind =] lemma ringelDualCartan_apply [Fintype Λ] [Mul R] [AddCommMonoid R]
     (E F : Matrix Λ Λ R) (i j : Λ) : ringelDualCartan E F i j = ∑ k : Λ, E k i * F k j := by
   rw [ringelDualCartan, Matrix.mul_apply]; rfl
@@ -625,6 +716,7 @@ private lemma mul_transpose_apply_eq_add_sum_gt [DecidableLT Λ]
   rw [Matrix.mul_apply, ← hsub, Finset.sum_insert (by simp), Matrix.transpose_apply, hU.2 μ,
     mul_one]
   exact congrArg (D α μ + ·) (Finset.sum_congr rfl fun _ _ ↦ rfl)
+
 private lemma mul_transpose_row_apply_eq_add_sum_gt [DecidableLT Λ]
     [NonAssocSemiring R] {D U : Matrix Λ Λ R} (hD : IsPosetUpperUnitriangular D) (μ α : Λ) :
     (D * Uᵀ) μ α = U α μ + ∑ κ ∈ Finset.univ.filter (μ < ·), D μ κ * U α κ := by
@@ -637,6 +729,7 @@ private lemma mul_transpose_row_apply_eq_add_sum_gt [DecidableLT Λ]
   rw [Matrix.mul_apply, ← hsub, Finset.sum_insert (by simp), Matrix.transpose_apply, hD.2 μ,
     one_mul]
   exact congrArg (U α μ + ·) (Finset.sum_congr rfl fun _ _ ↦ rfl)
+
 /-- *Exact downward-inductive uniqueness of quasi-hereditary factor pairs*: over any non-associative
 semiring with cancellative addition, $D_1 U_1^{\mathsf{T}} = D_2 U_2^{\mathsf{T}}$ holds iff
 $D_1 = D_2$ and $U_1 = U_2$. -/
@@ -667,12 +760,14 @@ theorem IsQuasiHereditaryFactorPair.cartan_eq_iff [NonAssocSemiring R] [IsCancel
             rw [(ih κ (Finset.mem_filter.mp hκ).2).1 μ, (ih κ (Finset.mem_filter.mp hκ).2).2 α]
         exact add_right_cancel (hsum ▸ he)⟩
   exact ⟨Matrix.ext fun α μ ↦ (hcol μ).1 α, Matrix.ext fun α μ ↦ (hcol μ).2 α⟩
+
 /-- `quasiHereditaryCartan`-form of `IsQuasiHereditaryFactorPair.cartan_eq_iff`. -/
 theorem IsQuasiHereditaryFactorPair.quasiHereditaryCartan_eq_iff
     [NonAssocSemiring R] [IsCancelAdd R] {D₁ U₁ D₂ U₂ : Matrix Λ Λ R}
     (h₁ : IsQuasiHereditaryFactorPair D₁ U₁) (h₂ : IsQuasiHereditaryFactorPair D₂ U₂) :
     quasiHereditaryCartan D₁ U₁ = quasiHereditaryCartan D₂ U₂ ↔ D₁ = D₂ ∧ U₁ = U₂ := by
   rw [quasiHereditaryCartan_def, quasiHereditaryCartan_def, h₁.cartan_eq_iff h₂]
+
 /-- Over a commutative semiring with cancellative addition, $(D U^{\mathsf{T}})^{\mathsf{T}} =
 D U^{\mathsf{T}}$ holds for an upper quasi-hereditary factor pair $(D, U)$ iff $D = U$. -/
 theorem IsQuasiHereditaryFactorPair.transpose_cartan_eq_iff [CommSemiring R] [IsCancelAdd R]
@@ -680,6 +775,7 @@ theorem IsQuasiHereditaryFactorPair.transpose_cartan_eq_iff [CommSemiring R] [Is
   have hswap : IsQuasiHereditaryFactorPair U D := ⟨h.right, h.left⟩
   rw [Matrix.transpose_mul, Matrix.transpose_transpose, hswap.cartan_eq_iff h]
   exact ⟨fun ⟨hUD, _⟩ ↦ hUD.symm, fun hDU ↦ ⟨hDU.symm, hDU⟩⟩
+
 /-- Over a commutative semiring with cancellative addition, $C$ is BGG-symmetric iff $C$ admits an
 upper quasi-hereditary Cartan factorization and $C^{\mathsf{T}} = C$. -/
 theorem isBGGSymmetricCartan_iff_admits_and_isSymm [CommSemiring R] [IsCancelAdd R]
@@ -688,6 +784,7 @@ theorem isBGGSymmetricCartan_iff_admits_and_isSymm [CommSemiring R] [IsCancelAdd
   refine ⟨fun ⟨D, hD, hEq⟩ ↦ ⟨⟨D, D, ⟨hD, hD⟩, hEq⟩, ?_⟩, fun ⟨⟨D, U, hDU, hEq⟩, hsymm⟩ ↦ ?_⟩
   · subst hEq; rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_transpose]
   · subst hEq; obtain rfl : D = U := hDU.transpose_cartan_eq_iff.mp hsymm; exact ⟨D, hDU.left, rfl⟩
+
 /-- At any maximal element $m \in \Lambda$, $(D U^{\mathsf{T}})_{m, m} = 1$. -/
 theorem IsQuasiHereditaryFactorPair.cartan_apply_of_isMax [NonAssocSemiring R]
     {D U : Matrix Λ Λ R} (h : IsQuasiHereditaryFactorPair D U) {m : Λ} (hm : IsMax m) :
@@ -709,6 +806,7 @@ theorem IsQuasiHereditaryFactorPair.inv_mul_cartan {R : Type*} [DecidableEq Λ] 
   change (L * h.left.invMatrix) * (D * Uᵀ) = 1
   rw [Matrix.mul_assoc L, ← Matrix.mul_assoc h.left.invMatrix, h.left.invMatrix_mul, Matrix.one_mul]
   exact (isPosetLowerUnitriangular_transpose_iff.mpr h.right).invMatrix_mul
+
 /-- Right Euler inverse identity $(D U^{\mathsf{T}}) ((U^{\mathsf{T}})^{-1} D^{-1}) = I_\Lambda$
 over any associative unital ring. -/
 theorem IsQuasiHereditaryFactorPair.cartan_mul_inv {R : Type*} [DecidableEq Λ] [Ring R]
@@ -721,16 +819,19 @@ theorem IsQuasiHereditaryFactorPair.cartan_mul_inv {R : Type*} [DecidableEq Λ] 
   rw [Matrix.mul_assoc D, ← Matrix.mul_assoc Uᵀ,
     (isPosetLowerUnitriangular_transpose_iff.mpr h.right).mul_invMatrix, Matrix.one_mul,
     h.left.mul_invMatrix]
+
 /-- Over any associative unital ring, $D U^{\mathsf{T}}$ is a two-sided unit in
 $\mathrm{Mat}_{\Lambda \times \Lambda}(R)$. -/
 theorem IsQuasiHereditaryFactorPair.isUnit_cartan {R : Type*} [DecidableEq Λ] [Ring R]
     {D U : Matrix Λ Λ R} (h : IsQuasiHereditaryFactorPair D U) : IsUnit (D * Uᵀ) :=
   ⟨⟨D * Uᵀ, (isPosetLowerUnitriangular_transpose_iff.mpr h.right).invMatrix * h.left.invMatrix,
     h.cartan_mul_inv, h.inv_mul_cartan⟩, rfl⟩
+
 /-- Over a commutative unital ring, $\det(D U^{\mathsf{T}}) = 1$. -/
 theorem IsQuasiHereditaryFactorPair.det_cartan_eq_one {R : Type*} [DecidableEq Λ] [CommRing R]
     {D U : Matrix Λ Λ R} (h : IsQuasiHereditaryFactorPair D U) : (D * Uᵀ).det = 1 := by
   rw [Matrix.det_mul, Matrix.det_transpose, h.left.det_eq_one, h.right.det_eq_one, one_mul]
+
 /-- Over a commutative unital ring, $(D U^{\mathsf{T}})^{-1} = (U^{-1})^{\mathsf{T}} D^{-1}$. -/
 theorem IsQuasiHereditaryFactorPair.nonsing_inv_cartan {R : Type*} [DecidableEq Λ] [CommRing R]
     {D U : Matrix Λ Λ R} (h : IsQuasiHereditaryFactorPair D U) : (D * Uᵀ)⁻¹ = U⁻¹ᵀ * D⁻¹ := by
@@ -739,6 +840,7 @@ theorem IsQuasiHereditaryFactorPair.nonsing_inv_cartan {R : Type*} [DecidableEq 
     (isPosetLowerUnitriangular_transpose_iff.mpr h.right).nonsing_inv_eq_invMatrix,
     h.left.nonsing_inv_eq_invMatrix]
   exact h.inv_mul_cartan
+
 /-- Diagonal decomposition $(D D^{\mathsf{T}})_{i, i} = 1 + \sum_{j > i} D_{i, j}^2$ for poset
 upper unitriangular $D$. -/
 theorem IsPosetUpperUnitriangular.mul_transpose_self_diag_eq {R : Type*} [DecidableLT Λ]
@@ -747,6 +849,7 @@ theorem IsPosetUpperUnitriangular.mul_transpose_self_diag_eq {R : Type*} [Decida
   classical
   rw [mul_transpose_apply_eq_add_sum_gt hD i i, hD.2 i]
   exact congrArg (1 + ·) (Finset.sum_congr (by ext; simp) fun _ _ ↦ by rw [sq])
+
 /-- Over a linearly ordered commutative ring, $1 \le (D D^{\mathsf{T}})_{i, i}$. -/
 theorem IsPosetUpperUnitriangular.one_le_mul_transpose_self_diag {R : Type*}
     [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
@@ -754,6 +857,7 @@ theorem IsPosetUpperUnitriangular.one_le_mul_transpose_self_diag {R : Type*}
   classical
   rw [hD.mul_transpose_self_diag_eq i]
   exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 /-- *BGG diagonal rigidity*: over a linearly ordered commutative ring, for poset upper unitriangular
 $D$, $D = I_\Lambda$, $D D^{\mathsf{T}} = I_\Lambda$, $\forall i,\, (D D^{\mathsf{T}})_{i, i} = 1$,
 and $\mathrm{tr}(D D^{\mathsf{T}}) = |\Lambda|$ are equivalent. -/
@@ -795,6 +899,7 @@ theorem isQuasiHereditaryFactorPair_transpose_of_lower [LE Λ] [Zero R] [One R]
     (hE : IsPosetLowerUnitriangular E) (hF : IsPosetLowerUnitriangular F) :
     IsQuasiHereditaryFactorPair Eᵀ Fᵀ :=
   ⟨isPosetUpperUnitriangular_transpose_iff.mpr hE, isPosetUpperUnitriangular_transpose_iff.mpr hF⟩
+
 /-- $\mathrm{Cartan}(E^{\mathsf{T}}, F^{\mathsf{T}}) = C^{\mathrm{R}}(E, F)$. -/
 @[simp] theorem quasiHereditaryCartan_transpose_eq_ringelDualCartan [Fintype Λ] [Mul R]
     [AddCommMonoid R] (E F : Matrix Λ Λ R) :
@@ -810,6 +915,7 @@ theorem det_ringelDualCartan_eq_one {E F : Matrix Λ Λ R}
     (ringelDualCartan E F).det = 1 := by
   rw [← quasiHereditaryCartan_transpose_eq_ringelDualCartan, quasiHereditaryCartan_def]
   exact (isQuasiHereditaryFactorPair_transpose_of_lower hE hF).det_cartan_eq_one
+
 /-- Over a commutative ring, $((D U^{\mathsf{T}})^{\mathsf{T}})^{-1} = (D^{\mathsf{T}})^{-1}
 U^{-1}$. -/
 theorem IsQuasiHereditaryFactorPair.nonsing_inv_transpose_cartan
@@ -818,6 +924,7 @@ theorem IsQuasiHereditaryFactorPair.nonsing_inv_transpose_cartan
   have hUD : IsQuasiHereditaryFactorPair U D := ⟨h.right, h.left⟩
   rw [quasiHereditaryCartan_def, Matrix.transpose_mul, Matrix.transpose_transpose,
     hUD.nonsing_inv_cartan, Matrix.transpose_nonsing_inv]
+
 /-- *Homological Euler congruence*:
 $(T^{\Delta})^{\mathsf{T}} (C^{\mathsf{T}})^{-1} T^{\nabla} = C^{\mathrm{R}}(E, F)$. -/
 theorem IsQuasiHereditaryFactorPair.euler_congruence_ringelDualCartan
@@ -834,6 +941,7 @@ theorem IsQuasiHereditaryFactorPair.euler_congruence_ringelDualCartan
     _ = Eᵀ * F := by
       rw [Matrix.mul_nonsing_inv Dᵀ hDt, Matrix.nonsing_inv_mul U hU, Matrix.mul_one,
         Matrix.mul_one]
+
 /-- *Ringel dual Cartan reconstruction*:
 $T^{\Delta} ((C^{\mathrm{R}}(E, F))^{\mathsf{T}})^{-1} (T^{\nabla})^{\mathsf{T}} = C$. -/
 theorem IsQuasiHereditaryFactorPair.reconstruct_from_ringelDualCartan
@@ -860,9 +968,11 @@ end RingelDuality
 section SeparationWitnesses
 private def upperShearFinTwo : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ if i ≤ j then 1 else 0
+
 private lemma isPosetUpperUnitriangular_upperShearFinTwo :
     IsPosetUpperUnitriangular upperShearFinTwo :=
   ⟨fun _ _ hij ↦ by simp [upperShearFinTwo, hij], fun _ ↦ by simp [upperShearFinTwo]⟩
+
 /-- On $\mathrm{Fin}\, 2$ over $\mathbb{Z}$, there exists an upper quasi-hereditary Cartan matrix
 that is not BGG-symmetric. -/
 theorem exists_admitsQuasiHereditaryFactorization_and_not_isBGGSymmetricCartan_fin_two :
@@ -874,6 +984,7 @@ theorem exists_admitsQuasiHereditaryFactorization_and_not_isBGGSymmetricCartan_f
   rw [isBGGSymmetricCartan_iff_admits_and_isSymm]; rintro ⟨_, hsymm⟩
   have h01 : upperShearFinTwoᵀ 1 0 = upperShearFinTwo 1 0 := congr_fun (congr_fun hsymm 1) 0
   simp [upperShearFinTwo] at h01
+
 /-- On $\mathrm{Fin}\, 2$ over $\mathbb{Z}$, there exists a BGG-symmetric Cartan matrix $C_2 \ne
 I_2$. -/
 theorem exists_isBGGSymmetricCartan_and_ne_one_fin_two :
@@ -882,6 +993,7 @@ theorem exists_isBGGSymmetricCartan_and_ne_one_fin_two :
     ⟨upperShearFinTwo, isPosetUpperUnitriangular_upperShearFinTwo, rfl⟩, fun h ↦ ?_⟩
   have h00 := congr_fun (congr_fun h 0) 0
   rw [Matrix.mul_apply, Fin.sum_univ_two] at h00; simp [upperShearFinTwo] at h00
+
 /-- On $\mathrm{Fin}\, 2$ over $\mathbb{Z}$, there exists $C_3$ with $\det C_3 = 1$ admitting no
 upper quasi-hereditary Cartan factorization. -/
 theorem exists_det_eq_one_and_not_admitsQuasiHereditaryFactorization_fin_two :
@@ -893,6 +1005,7 @@ theorem exists_det_eq_one_and_not_admitsQuasiHereditaryFactorization_fin_two :
   refine ⟨C₃, by rw [Matrix.det_fin_two]; simp [C₃], fun ⟨D, U, hDU, hEq⟩ ↦ ?_⟩
   have h11 := hDU.cartan_apply_of_isMax (m := (1 : Fin 2)) fun x _ ↦ Fin.le_last x
   rw [hEq] at h11; simp [C₃] at h11
+
 /-- On $\mathrm{Bool} \times \mathrm{Bool}$ over $\mathbb{Z}$, there exists a matrix vanishing for
 $y < x$ and lexicographically upper unitriangular that is not poset upper triangular. -/
 theorem exists_isUpperUnitriangular_lex_and_not_isPosetUpperTriangular_bool_prod :

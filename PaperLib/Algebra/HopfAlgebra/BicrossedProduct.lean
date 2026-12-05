@@ -42,12 +42,14 @@ private lemma sum_right_counit_smul {R C ι : Type*} [CommSemiring R] [AddCommMo
     ∑ i ∈ r.index, Coalgebra.counit (R := R) (r.right i) • r.left i = x := by
   simpa only [map_sum, _root_.TensorProduct.rid_tmul, one_smul] using
     congrArg (_root_.TensorProduct.rid R C) (Coalgebra.sum_tmul_counit_eq (R := R) r)
+
 private lemma sum_counit_mul_counit {R C ι : Type*} [CommSemiring R] [AddCommMonoid C]
     [Module R C] [Coalgebra R C] {x : C} (r : Coalgebra.Repr R x ι) :
     ∑ i ∈ r.index, Coalgebra.counit (R := R) (r.left i) *
       Coalgebra.counit (R := R) (r.right i) = Coalgebra.counit (R := R) x := by
   have h := congrArg (Coalgebra.counit (R := R) (A := C)) (Coalgebra.sum_counit_smul (R := R) r)
   simpa only [map_sum, map_smul, smul_eq_mul] using h
+
 private lemma comul_tmul_repr_eq_sum {R H A ι κ : Type*} [CommSemiring R]
     [Semiring H] [Bialgebra R H] [Semiring A] [Bialgebra R A]
     {u : H} {a : A} (ru : Coalgebra.Repr R u ι) (ra : Coalgebra.Repr R a κ) :
@@ -93,6 +95,7 @@ private noncomputable def mkLin4 {R C M : Type*} [CommSemiring R] [AddCommMonoid
       h1a x y a b c
     map_smul' := fun r x ↦ LinearMap.ext fun a ↦ LinearMap.ext fun b ↦ LinearMap.ext fun c ↦
       h1s r x a b c }
+
 private lemma sum_coassoc_repr {R C M ι : Type*} [CommSemiring R] [AddCommMonoid C] [Module R C]
     [Coalgebra R C] [AddCommMonoid M] [Module R M]
     (F : C →ₗ[R] C →ₗ[R] C →ₗ[R] M) {x : C} (r : Coalgebra.Repr R x ι)
@@ -111,6 +114,7 @@ private lemma sum_coassoc_repr {R C M ι : Type*} [CommSemiring R] [AddCommMonoi
   have h := congrArg T (Coalgebra.sum_tmul_tmul_eq r rL rR)
   simpa only [T, liftF, map_sum, _root_.TensorProduct.lift.tmul, LinearMap.coe_mk,
     AddHom.coe_mk] using h
+
 private lemma sum_coassoc_apply {R C M : Type*} [CommSemiring R] [AddCommMonoid C] [Module R C]
     [Coalgebra R C] [AddCommMonoid M] [Module R M]
     (F : C →ₗ[R] C →ₗ[R] C →ₗ[R] M) (x : C) :
@@ -121,6 +125,7 @@ private lemma sum_coassoc_apply {R C M : Type*} [CommSemiring R] [AddCommMonoid 
       F ((ℛ R x).left i) ((ℛ R ((ℛ R x).right i)).left j)
         ((ℛ R ((ℛ R x).right i)).right j) :=
   sum_coassoc_repr F (ℛ R x) (fun i ↦ ℛ R ((ℛ R x).left i)) (fun i ↦ ℛ R ((ℛ R x).right i))
+
 private lemma reassoc_four {R C M : Type*} [CommSemiring R] [AddCommMonoid C] [Module R C]
     [Coalgebra R C] [AddCommMonoid M] [Module R M]
     (F : C →ₗ[R] C →ₗ[R] C →ₗ[R] C →ₗ[R] M) (x : C) :
@@ -195,10 +200,13 @@ def bowtie (a : A) (u : H) : BicrossedProduct mp := ⟨a ⊗ₜ[R] u⟩
 
 /-- Unfolding equation for `Bialgebra.BicrossedProduct.bowtie`. -/
 theorem bowtie_def (a : A) (u : H) : bowtie (mp := mp) a u = ⟨a ⊗ₜ[R] u⟩ := rfl
+
 @[simp, grind =]
 theorem toTensor_bowtie (a : A) (u : H) : (bowtie (mp := mp) a u).toTensor = a ⊗ₜ[R] u := rfl
+
 @[simp]
 theorem mk_toTensor (x : BicrossedProduct mp) : mk x.toTensor = x := rfl
+
 @[simp]
 theorem toTensor_mk (t : A ⊗[R] H) : (mk (mp := mp) t).toTensor = t := rfl
 
@@ -223,19 +231,27 @@ instance instModule : Module R (BicrossedProduct mp) where
   smul_add _ _ _ := ext (smul_add _ _ _)
   add_smul _ _ _ := ext (add_smul _ _ _)
   zero_smul _ := ext (zero_smul R _)
+
 @[simp, grind =] theorem toTensor_zero : (0 : BicrossedProduct mp).toTensor = 0 := rfl
+
 @[simp, grind =] theorem toTensor_add (x y : BicrossedProduct mp) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp, grind =] theorem toTensor_smul (r : R) (x : BicrossedProduct mp) :
     (r • x).toTensor = r • x.toTensor := rfl
+
 @[simp, grind =] theorem mk_zero : mk (mp := mp) 0 = 0 := rfl
+
 @[simp, grind =] theorem mk_add (t₁ t₂ : A ⊗[R] H) : mk (mp := mp) (t₁ + t₂) = mk t₁ + mk t₂ := rfl
+
 @[simp, grind =] theorem mk_smul (r : R) (t : A ⊗[R] H) : mk (mp := mp) (r • t) = r • mk t := rfl
+
 @[simp, grind =]
 theorem toTensor_sum {ι : Type*} (s : Finset ι) (f : ι → BicrossedProduct mp) :
     (∑ i ∈ s, f i).toTensor = ∑ i ∈ s, (f i).toTensor :=
   map_sum ({ toFun := toTensor, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } :
     BicrossedProduct mp →+ A ⊗[R] H) f s
+
 @[simp, grind =]
 theorem mk_sum {ι : Type*} (s : Finset ι) (f : ι → A ⊗[R] H) :
     mk (mp := mp) (∑ i ∈ s, f i) = ∑ i ∈ s, mk (f i) := ext (by simp)
@@ -254,9 +270,11 @@ def toTensorLinearEquiv : BicrossedProduct mp ≃ₗ[R] A ⊗[R] H where
 theorem toTensorLinearEquiv_def :
     (toTensorLinearEquiv mp : BicrossedProduct mp →ₗ[R] A ⊗[R] H) =
       ⟨⟨toTensor, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 @[simp, grind =]
 theorem toTensorLinearEquiv_apply (x : BicrossedProduct mp) :
     toTensorLinearEquiv mp x = x.toTensor := rfl
+
 @[simp, grind =]
 theorem toTensorLinearEquiv_symm_apply (t : A ⊗[R] H) :
     (toTensorLinearEquiv mp).symm t = mk t := rfl
@@ -294,16 +312,21 @@ theorem linearMap_ext {M : Type*} [AddCommMonoid M] [Module R M]
 @[simp, grind =] theorem bowtie_add (a : A) (u v : H) :
     bowtie (mp := mp) a (u + v) = bowtie a u + bowtie a v :=
   ext (_root_.TensorProduct.tmul_add a u v)
+
 @[simp, grind =] theorem add_bowtie (a b : A) (u : H) :
     bowtie (mp := mp) (a + b) u = bowtie a u + bowtie b u :=
   ext (_root_.TensorProduct.add_tmul a b u)
+
 @[simp, grind =] theorem zero_bowtie (u : H) : bowtie (mp := mp) (0 : A) u = 0 := by
   simp [bowtie_def]
+
 @[simp, grind =] theorem bowtie_zero (a : A) : bowtie (mp := mp) a (0 : H) = 0 := by
   simp [bowtie_def]
+
 @[simp, grind =] theorem smul_bowtie (r : R) (a : A) (u : H) :
     r • bowtie (mp := mp) a u = bowtie (r • a) u :=
   ext (_root_.TensorProduct.smul_tmul' r a u).symm
+
 @[simp, grind =] theorem bowtie_smul (a : A) (r : R) (u : H) :
     bowtie (mp := mp) a (r • u) = bowtie (r • a) u :=
   ext (_root_.TensorProduct.tmul_smul r a u)
@@ -1307,6 +1330,7 @@ noncomputable def includeRight : H →ₐc[R] BicrossedProduct mp where
     simp [reprOne]
 
 @[simp, grind =] theorem includeLeft_apply (a : A) : includeLeft mp a = bowtie a 1 := rfl
+
 @[simp, grind =] theorem includeRight_apply (u : H) : includeRight mp u = bowtie 1 u := rfl
 
 @[grind =]

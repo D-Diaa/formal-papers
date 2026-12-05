@@ -11,10 +11,12 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Topology.Instances.Matrix
 
 /-!
-# Uniform and Difference `L^s` Bounds for Twice-Differentiated Chart PDE RHS
+# Building Blocks for `L^s` Bounds of the Twice-Differentiated Chart PDE RHS
 
-Proves matrix-inverse, chart-composition, and uniform / difference `L^s(halfBallOpen m r)` RHS
-bounds for `tangential_mongeAmpere_twice_pde_identity` (`W4sTangentialPde`).
+Defines `tangentialTwiceFullRhs` and proves matrix-inverse, chart-composition, pointwise and
+difference estimates, continuity of `tangentialTwiceRhsLow`, and `L^s(halfBallOpen m r)` bounds
+for bounded functions and the `D²g` composition term used for
+`tangential_mongeAmpere_twice_pde_identity` (`W4sTangentialPde`).
 -/
 
 open PaperLib.PDE (mongeAmpereDet mongeAmpereHessian mongeAmpereHessian_apply

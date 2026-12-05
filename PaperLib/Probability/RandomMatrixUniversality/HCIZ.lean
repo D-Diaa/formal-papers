@@ -61,7 +61,9 @@ namespace ProbabilityTheory
 
 private abbrev diagℂ {N : ℕ} (a : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.diagonal fun i ↦ (a i : ℂ)
+
 private abbrev UMat (N : ℕ) := Matrix (Fin N) (Fin N) ℂ
+
 private abbrev UGroup (N : ℕ) := Matrix.unitaryGroup (Fin N) ℂ
 
 /-- The trace of a product of two Hermitian complex matrices has zero imaginary part. -/
@@ -195,9 +197,11 @@ theorem hcizIntegral_pos {N : ℕ} (a b : Fin N → ℝ) : 0 < hcizIntegral a b 
 /-- Evaluating `hcizIntegral` at `a = 0` gives `1`. -/
 @[simp] theorem hcizIntegral_zero_left {N : ℕ} (b : Fin N → ℝ) :
     hcizIntegral 0 b = 1 := by simp [hcizIntegral_def]
+
 /-- Evaluating `hcizIntegral` at `b = 0` gives `1`. -/
 @[simp] theorem hcizIntegral_zero_right {N : ℕ} (a : Fin N → ℝ) :
     hcizIntegral a 0 = 1 := by simp [hcizIntegral_def]
+
 /-- Base case `N = 0`: the `U(0)` HCIZ orbital integral equals `1`. -/
 @[simp] theorem hcizIntegral_fin_zero (a b : Fin 0 → ℝ) :
     hcizIntegral a b = 1 := by simp [hcizIntegral_def, Matrix.trace]

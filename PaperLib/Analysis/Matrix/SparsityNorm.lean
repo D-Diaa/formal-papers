@@ -61,14 +61,19 @@ theorem mem_nonzeroRowFinset_iff_row_ne_zero (A : Matrix m n R) (i : m) :
 @[simp, norm_cast] theorem coe_nonzeroRowFinset (A : Matrix m n R) :
     (A.nonzeroRowFinset : Set m) = Function.support A.row := by
   ext i; simp only [Finset.mem_coe, mem_nonzeroRowFinset_iff_row_ne_zero, Function.mem_support]
+
 @[simp] theorem nonzeroColFinset_transpose (A : Matrix m n R) :
     Aᵀ.nonzeroColFinset = A.nonzeroRowFinset := by rfl
+
 @[simp] theorem nonzeroRowFinset_zero : (0 : Matrix m n R).nonzeroRowFinset = ∅ := by ext i; simp
+
 theorem nonzeroRowFinset_eq_empty_iff (A : Matrix m n R) : A.nonzeroRowFinset = ∅ ↔ A = 0 := by
   rw [nonzeroRowFinset_def, nonzeroColFinset_eq_empty_iff, transpose_eq_zero]
+
 /-- The number of nonzero rows of `A` is at most the total number of rows `|m|`. -/
 theorem card_nonzeroRowFinset_le (A : Matrix m n R) : A.nonzeroRowFinset.card ≤ Fintype.card m :=
   Finset.card_le_univ _
+
 @[simp] theorem nonzeroRowFinset_one [DecidableEq m] [One R] [NeZero (1 : R)] :
     (1 : Matrix m m R).nonzeroRowFinset = Finset.univ := by
   rw [nonzeroRowFinset_def, transpose_one, nonzeroColFinset_one]
@@ -98,6 +103,7 @@ section NonzeroRowSupportAlgebra
 @[simp] theorem nonzeroRowFinset_transpose {m n R : Type*} [Fintype n] [Zero R]
     (A : Matrix m n R) : Aᵀ.nonzeroRowFinset = A.nonzeroColFinset := by
   rw [nonzeroRowFinset_def, transpose_transpose]
+
 @[simp] theorem nonzeroRowFinset_neg {m n R : Type*} [Fintype m] [AddGroup R]
     (A : Matrix m n R) : (-A).nonzeroRowFinset = A.nonzeroRowFinset := by ext i; simp
 
@@ -135,6 +141,7 @@ def colL2Norm {m n : Type*} [Fintype m] (A : Matrix m n ℝ) (j : n) : ℝ := A�
 
 theorem rowL2Norm_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (i : m) :
     A.rowL2Norm i = Real.sqrt (∑ j : n, A i j ^ 2) := by rfl
+
 theorem colL2Norm_def {m n : Type*} [Fintype m] (A : Matrix m n ℝ) (j : n) :
     A.colL2Norm j = Aᵀ.rowL2Norm j := by rfl
 
@@ -158,10 +165,13 @@ theorem rowL2Norm_eq_norm_toLp (A : Matrix m n ℝ) (i : m) :
   rw [rowL2Norm_def, Real.sqrt_eq_zero (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
     Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)]
   simp [funext_iff]
+
 @[simp] theorem rowL2Norm_zero (i : m) : (0 : Matrix m n ℝ).rowL2Norm i = 0 := by
   simp [rowL2Norm_def]
+
 @[simp] theorem rowL2Norm_neg (A : Matrix m n ℝ) (i : m) : (-A).rowL2Norm i = A.rowL2Norm i := by
   simp [rowL2Norm_def]
+
 @[simp] theorem rowL2Norm_smul (c : ℝ) (A : Matrix m n ℝ) (i : m) :
     (c • A).rowL2Norm i = |c| * A.rowL2Norm i := by
   rw [rowL2Norm_def, rowL2Norm_def]
@@ -193,22 +203,30 @@ variable {m n : Type*} [Fintype m]
 /-- Explicit square-root formula for the Euclidean norm of column `j` of `A`. -/
 theorem colL2Norm_eq_sqrt_sum (A : Matrix m n ℝ) (j : n) :
     A.colL2Norm j = Real.sqrt (∑ i : m, A i j ^ 2) := by rfl
+
 theorem colL2Norm_nonneg (A : Matrix m n ℝ) (j : n) : 0 ≤ A.colL2Norm j := Aᵀ.rowL2Norm_nonneg j
+
 /-- Squared Euclidean column norm: $\|A_{\cdot j}\|_2^2 = \sum_i A_{ij}^2$. -/
 theorem colL2Norm_sq (A : Matrix m n ℝ) (j : n) : A.colL2Norm j ^ 2 = ∑ i : m, A i j ^ 2 :=
   Aᵀ.rowL2Norm_sq j
+
 @[simp] theorem colL2Norm_eq_zero_iff (A : Matrix m n ℝ) (j : n) :
     A.colL2Norm j = 0 ↔ A.col j = 0 := Aᵀ.rowL2Norm_eq_zero_iff j
+
 @[simp] theorem colL2Norm_zero (j : n) : (0 : Matrix m n ℝ).colL2Norm j = 0 := by
   simp [colL2Norm_def]
+
 @[simp] theorem colL2Norm_neg (A : Matrix m n ℝ) (j : n) : (-A).colL2Norm j = A.colL2Norm j := by
   simp [colL2Norm_def]
+
 @[simp] theorem colL2Norm_smul (c : ℝ) (A : Matrix m n ℝ) (j : n) :
     (c • A).colL2Norm j = |c| * A.colL2Norm j := by simp [colL2Norm_def]
+
 /-- Triangle inequality for the Euclidean column norm. -/
 theorem colL2Norm_add_le (A B : Matrix m n ℝ) (j : n) :
     (A + B).colL2Norm j ≤ A.colL2Norm j + B.colL2Norm j := by
   simpa only [colL2Norm_def, transpose_add] using Aᵀ.rowL2Norm_add_le Bᵀ j
+
 @[simp] theorem rowL2Norm_transpose (A : Matrix m n ℝ) (j : n) :
     Aᵀ.rowL2Norm j = A.colL2Norm j := by rfl
 
@@ -545,19 +563,25 @@ def entrySum {m n R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R] (A : Matr
 
 theorem entrySum_def {m n R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R]
     (A : Matrix m n R) : A.entrySum = ∑ i : m, ∑ j : n, A i j := by rfl
+
 @[simp] theorem entrySum_zero {m n R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R] :
     (0 : Matrix m n R).entrySum = 0 := by simp [entrySum_def]
+
 @[simp] theorem entrySum_add {m n R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R]
     (A B : Matrix m n R) : (A + B).entrySum = A.entrySum + B.entrySum := by
   simp [entrySum_def, Finset.sum_add_distrib]
+
 @[simp] theorem entrySum_neg {m n R : Type*} [Fintype m] [Fintype n] [AddCommGroup R]
     (A : Matrix m n R) : (-A).entrySum = -A.entrySum := by simp [entrySum_def]
+
 @[simp] theorem entrySum_sub {m n R : Type*} [Fintype m] [Fintype n] [AddCommGroup R]
     (A B : Matrix m n R) : (A - B).entrySum = A.entrySum - B.entrySum := by
   simp [entrySum_def, Finset.sum_sub_distrib]
+
 @[simp] theorem entrySum_smul {m n S R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R]
     [Monoid S] [DistribMulAction S R] (c : S) (A : Matrix m n R) :
     (c • A).entrySum = c • A.entrySum := by simp [entrySum_def, Finset.smul_sum]
+
 @[simp] theorem entrySum_transpose {m n R : Type*} [Fintype m] [Fintype n] [AddCommMonoid R]
     (A : Matrix m n R) : Aᵀ.entrySum = A.entrySum := by
   rw [entrySum_def, entrySum_def]; simp only [transpose_apply]; exact Finset.sum_comm
@@ -625,20 +649,28 @@ def rowL2L1Norm (A : Matrix m n ℝ) : ℝ := ∑ i : m, A.rowL2Norm i
 def colL2L1Norm (A : Matrix m n ℝ) : ℝ := Aᵀ.rowL2L1Norm
 
 theorem rowL2L1Norm_def (A : Matrix m n ℝ) : A.rowL2L1Norm = ∑ i : m, A.rowL2Norm i := by rfl
+
 theorem colL2L1Norm_def (A : Matrix m n ℝ) : A.colL2L1Norm = Aᵀ.rowL2L1Norm := by rfl
+
 /-- The mixed $(2,1)$ column norm equals the sum of Euclidean column norms. -/
 theorem colL2L1Norm_eq_sum_colL2Norm (A : Matrix m n ℝ) :
     A.colL2L1Norm = ∑ j : n, A.colL2Norm j := by rfl
+
 theorem rowL2L1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.rowL2L1Norm :=
   Finset.sum_nonneg fun i _ ↦ A.rowL2Norm_nonneg i
+
 @[simp] theorem rowL2L1Norm_zero : (0 : Matrix m n ℝ).rowL2L1Norm = 0 := by simp [rowL2L1Norm_def]
+
 @[simp] theorem rowL2L1Norm_eq_zero_iff (A : Matrix m n ℝ) : A.rowL2L1Norm = 0 ↔ A = 0 := by
   rw [rowL2L1Norm_def, Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ A.rowL2Norm_nonneg i)]
   simp [funext_iff, ← Matrix.ext_iff]
+
 @[simp] theorem rowL2L1Norm_neg (A : Matrix m n ℝ) : (-A).rowL2L1Norm = A.rowL2L1Norm := by
   simp [rowL2L1Norm_def]
+
 @[simp] theorem rowL2L1Norm_smul (c : ℝ) (A : Matrix m n ℝ) :
     (c • A).rowL2L1Norm = |c| * A.rowL2L1Norm := by simp [rowL2L1Norm_def, Finset.mul_sum]
+
 @[simp] theorem rowL2L1Norm_transpose (A : Matrix m n ℝ) : Aᵀ.rowL2L1Norm = A.colL2L1Norm := by rfl
 
 /-- Triangle inequality for `Matrix.rowL2L1Norm`. -/
@@ -676,9 +708,12 @@ theorem tendsto_rowL2L1Norm_cocompact :
   tendsto_cocompact_of_abs_entry_le abs_entry_le_rowL2L1Norm
 
 theorem colL2L1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.colL2L1Norm := Aᵀ.rowL2L1Norm_nonneg
+
 @[simp] theorem colL2L1Norm_zero : (0 : Matrix m n ℝ).colL2L1Norm = 0 := by simp [colL2L1Norm_def]
+
 @[simp] theorem colL2L1Norm_eq_zero_iff (A : Matrix m n ℝ) : A.colL2L1Norm = 0 ↔ A = 0 := by
   rw [colL2L1Norm_def, rowL2L1Norm_eq_zero_iff, transpose_eq_zero]
+
 @[simp] theorem colL2L1Norm_transpose (A : Matrix m n ℝ) : Aᵀ.colL2L1Norm = A.rowL2L1Norm := by rfl
 
 /-- Left multiplication by an orthogonal matrix preserves `Matrix.colL2L1Norm`. -/
@@ -705,9 +740,12 @@ theorem tendsto_colL2L1Norm_cocompact :
 def entryL1Norm (A : Matrix m n ℝ) : ℝ := ∑ i : m, ∑ j : n, |A i j|
 
 theorem entryL1Norm_def (A : Matrix m n ℝ) : A.entryL1Norm = ∑ i : m, ∑ j : n, |A i j| := by rfl
+
 theorem entryL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.entryL1Norm :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp] theorem entryL1Norm_zero : (0 : Matrix m n ℝ).entryL1Norm = 0 := by simp [entryL1Norm_def]
+
 @[simp] theorem entryL1Norm_eq_zero_iff (A : Matrix m n ℝ) : A.entryL1Norm = 0 ↔ A = 0 := by
   rw [entryL1Norm_def,
     Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)]
@@ -715,10 +753,13 @@ theorem entryL1Norm_nonneg (A : Matrix m n ℝ) : 0 ≤ A.entryL1Norm :=
   have hrow (i : m) : (∑ j : n, |A i j|) = 0 ↔ ∀ j : n, A i j = 0 := by
     rw [Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)]; simp
   simp [hrow, ← Matrix.ext_iff]
+
 @[simp] theorem entryL1Norm_neg (A : Matrix m n ℝ) : (-A).entryL1Norm = A.entryL1Norm := by
   simp [entryL1Norm_def]
+
 @[simp] theorem entryL1Norm_smul (c : ℝ) (A : Matrix m n ℝ) :
     (c • A).entryL1Norm = |c| * A.entryL1Norm := by simp [entryL1Norm_def, abs_mul, Finset.mul_sum]
+
 @[simp] theorem entryL1Norm_transpose (A : Matrix m n ℝ) : Aᵀ.entryL1Norm = A.entryL1Norm := by
   rw [entryL1Norm_def, entryL1Norm_def]; simp only [transpose_apply]; exact Finset.sum_comm
 
@@ -794,16 +835,20 @@ noncomputable def entryZeroNorm (A : Matrix m n R) : ℕ :=
 
 theorem entryZeroNorm_def (A : Matrix m n R) :
     A.entryZeroNorm = (Set.toFinite {p : m × n | A p.1 p.2 ≠ 0}).toFinset.card := by rfl
+
 /-- Under a decidable nonzero predicate, `entryZeroNorm` equals the filtered cardinality. -/
 theorem entryZeroNorm_eq_card_filter (A : Matrix m n R)
     [DecidablePred fun p : m × n ↦ A p.1 p.2 ≠ 0] :
     A.entryZeroNorm = (Finset.univ.filter fun p : m × n ↦ A p.1 p.2 ≠ 0).card := by
   rw [entryZeroNorm_def]; congr 1; ext p; simp
+
 @[simp] theorem entryZeroNorm_zero : (0 : Matrix m n R).entryZeroNorm = 0 := by
   rw [entryZeroNorm_def, Finset.card_eq_zero]; ext p; simp
+
 @[simp] theorem entryZeroNorm_eq_zero_iff (A : Matrix m n R) : A.entryZeroNorm = 0 ↔ A = 0 := by
   rw [entryZeroNorm_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
   simp [← Matrix.ext_iff]
+
 @[simp] theorem entryZeroNorm_transpose (A : Matrix m n R) :
     Aᵀ.entryZeroNorm = A.entryZeroNorm := by
   rw [entryZeroNorm_def, entryZeroNorm_def]

@@ -56,9 +56,11 @@ and `f x` is the limit of `f (u k)` along a sequence `u k → x` of continuity p
 def IsStronglyLowerSemicontinuousAt (f : E → ℝ) (x : E) : Prop :=
   LowerSemicontinuousAt f x ∧ ∃ u : ℕ → E, Tendsto u atTop (𝓝 x) ∧
     (∀ k : ℕ, ContinuousAt f (u k)) ∧ Tendsto (fun k ↦ f (u k)) atTop (𝓝 (f x))
+
 /-- `f : E → ℝ` is **strongly lower semicontinuous on `s`** if strongly lsc at every `x ∈ s`. -/
 def IsStronglyLowerSemicontinuousOn (f : E → ℝ) (s : Set E) : Prop :=
   ∀ x ∈ s, IsStronglyLowerSemicontinuousAt f x
+
 /-- `f : E → ℝ` is **strongly lower semicontinuous** if strongly lsc at every `x : E`. -/
 def IsStronglyLowerSemicontinuous (f : E → ℝ) : Prop := ∀ x : E, IsStronglyLowerSemicontinuousAt f x
 
@@ -67,68 +69,86 @@ theorem isStronglyLowerSemicontinuousAt_def (f : E → ℝ) (x : E) :
     IsStronglyLowerSemicontinuousAt f x = (LowerSemicontinuousAt f x ∧ ∃ u : ℕ → E,
       Tendsto u atTop (𝓝 x) ∧ (∀ k : ℕ, ContinuousAt f (u k)) ∧
       Tendsto (fun k ↦ f (u k)) atTop (𝓝 (f x))) := rfl
+
 /-- Definitional unfolding of `IsStronglyLowerSemicontinuousOn`. -/
 theorem isStronglyLowerSemicontinuousOn_def (f : E → ℝ) (s : Set E) :
     IsStronglyLowerSemicontinuousOn f s = ∀ x ∈ s, IsStronglyLowerSemicontinuousAt f x := rfl
+
 /-- Definitional unfolding of `IsStronglyLowerSemicontinuous`. -/
 theorem isStronglyLowerSemicontinuous_def (f : E → ℝ) :
     IsStronglyLowerSemicontinuous f = ∀ x : E, IsStronglyLowerSemicontinuousAt f x := rfl
+
 /-- Characterization of `IsStronglyLowerSemicontinuousAt`. -/
 @[simp low, grind =] theorem isStronglyLowerSemicontinuousAt_iff {f : E → ℝ} {x : E} :
     IsStronglyLowerSemicontinuousAt f x ↔ LowerSemicontinuousAt f x ∧ ∃ u : ℕ → E,
       Tendsto u atTop (𝓝 x) ∧ (∀ k : ℕ, ContinuousAt f (u k)) ∧
       Tendsto (fun k ↦ f (u k)) atTop (𝓝 (f x)) := Iff.rfl
+
 /-- Characterization of `IsStronglyLowerSemicontinuousOn`. -/
 @[simp low, grind =] theorem isStronglyLowerSemicontinuousOn_iff {f : E → ℝ} {s : Set E} :
     IsStronglyLowerSemicontinuousOn f s ↔ ∀ x ∈ s, IsStronglyLowerSemicontinuousAt f x := Iff.rfl
+
 /-- Characterization of `IsStronglyLowerSemicontinuous`. -/
 @[simp low, grind =] theorem isStronglyLowerSemicontinuous_iff {f : E → ℝ} :
     IsStronglyLowerSemicontinuous f ↔ ∀ x : E, IsStronglyLowerSemicontinuousAt f x := Iff.rfl
+
 /-- Global strong lower semicontinuity equals pointwise strong lower semicontinuity. -/
 theorem isStronglyLowerSemicontinuous_iff_forall {f : E → ℝ} :
     IsStronglyLowerSemicontinuous f ↔ ∀ x : E, IsStronglyLowerSemicontinuousAt f x := Iff.rfl
+
 /-- Strong lower semicontinuity at `x` implies classical lower semicontinuity at `x`. -/
 theorem IsStronglyLowerSemicontinuousAt.lowerSemicontinuousAt {f : E → ℝ} {x : E}
     (hf : IsStronglyLowerSemicontinuousAt f x) : LowerSemicontinuousAt f x := hf.1
+
 /-- Strong lower semicontinuity on `s` implies classical lower semicontinuity on `s`. -/
 theorem IsStronglyLowerSemicontinuousOn.lowerSemicontinuousOn {f : E → ℝ} {s : Set E}
     (hf : IsStronglyLowerSemicontinuousOn f s) : LowerSemicontinuousOn f s :=
   fun x hx ↦ (hf x hx).lowerSemicontinuousAt.lowerSemicontinuousWithinAt s
+
 /-- Global strong lower semicontinuity implies global classical lower semicontinuity. -/
 theorem IsStronglyLowerSemicontinuous.lowerSemicontinuous {f : E → ℝ}
     (hf : IsStronglyLowerSemicontinuous f) : LowerSemicontinuous f :=
   fun x ↦ (hf x).lowerSemicontinuousAt
+
 /-- Global strong lower semicontinuity implies pointwise strong lower semicontinuity. -/
 theorem IsStronglyLowerSemicontinuous.isStronglyLowerSemicontinuousAt {f : E → ℝ}
     (hf : IsStronglyLowerSemicontinuous f) (x : E) : IsStronglyLowerSemicontinuousAt f x := hf x
+
 /-- Global strong lower semicontinuity implies strong lower semicontinuity on `s`. -/
 theorem IsStronglyLowerSemicontinuous.isStronglyLowerSemicontinuousOn {f : E → ℝ}
     (hf : IsStronglyLowerSemicontinuous f) (s : Set E) : IsStronglyLowerSemicontinuousOn f s :=
   fun x _ ↦ hf x
+
 /-- Monotonicity of `IsStronglyLowerSemicontinuousOn` under subset inclusion. -/
 theorem IsStronglyLowerSemicontinuousOn.mono {f : E → ℝ} {s t : Set E}
     (hf : IsStronglyLowerSemicontinuousOn f s) (hts : t ⊆ s) :
     IsStronglyLowerSemicontinuousOn f t := fun x hx ↦ hf x (hts hx)
+
 /-- Strong lower semicontinuity on `Set.univ` equals global strong lower semicontinuity. -/
 @[simp] theorem isStronglyLowerSemicontinuousOn_univ_iff {f : E → ℝ} :
     IsStronglyLowerSemicontinuousOn f Set.univ ↔ IsStronglyLowerSemicontinuous f := by
   simp only [isStronglyLowerSemicontinuousOn_iff, mem_univ, forall_const]; rfl
+
 /-- Every function continuous at `x` is strongly lower semicontinuous at `x`. -/
 theorem IsStronglyLowerSemicontinuousAt.of_continuousAt {f : E → ℝ} {x : E}
     (hf : ContinuousAt f x) : IsStronglyLowerSemicontinuousAt f x :=
   ⟨hf.lowerSemicontinuousAt, ⟨fun _ ↦ x, tendsto_const_nhds, fun _ ↦ hf, tendsto_const_nhds⟩⟩
+
 /-- Every globally continuous function is strongly lower semicontinuous. -/
 theorem IsStronglyLowerSemicontinuous.of_continuous {f : E → ℝ} (hf : Continuous f) :
     IsStronglyLowerSemicontinuous f :=
   fun _ ↦ IsStronglyLowerSemicontinuousAt.of_continuousAt hf.continuousAt
+
 /-- Constant functions are strongly lower semicontinuous at any point `x`. -/
 theorem isStronglyLowerSemicontinuousAt_const {c : ℝ} {x : E} :
     IsStronglyLowerSemicontinuousAt (fun _ : E ↦ c) x :=
   IsStronglyLowerSemicontinuousAt.of_continuousAt continuousAt_const
+
 /-- Constant functions are strongly lower semicontinuous on any subset `s`. -/
 theorem isStronglyLowerSemicontinuousOn_const {c : ℝ} {s : Set E} :
     IsStronglyLowerSemicontinuousOn (fun _ : E ↦ c) s :=
   fun _ _ ↦ isStronglyLowerSemicontinuousAt_const
+
 /-- Constant functions are globally strongly lower semicontinuous. -/
 theorem isStronglyLowerSemicontinuous_const {c : ℝ} :
     IsStronglyLowerSemicontinuous (fun _ : E ↦ c) := fun _ ↦ isStronglyLowerSemicontinuousAt_const
@@ -145,15 +165,18 @@ theorem IsStronglyLowerSemicontinuousAt.add_eventually_continuousAt {f g : E →
     fun k ↦ (hu_cont (k + K)).add (hK (k + K) (Nat.le_add_left K k)),
     (hfu_lim.comp (tendsto_add_atTop_nat K)).add
       ((hgx.tendsto.comp hu_lim).comp (tendsto_add_atTop_nat K))⟩
+
 /-- Adding a globally continuous function preserves strong lower semicontinuity at `x`. -/
 theorem IsStronglyLowerSemicontinuousAt.add_continuous {f g : E → ℝ} {x : E}
     (hf : IsStronglyLowerSemicontinuousAt f x) (hg : Continuous g) :
     IsStronglyLowerSemicontinuousAt (fun z ↦ f z + g z) x :=
   hf.add_eventually_continuousAt (Eventually.of_forall fun _ ↦ hg.continuousAt)
+
 /-- Adding a globally continuous function preserves strong lower semicontinuity on `s`. -/
 theorem IsStronglyLowerSemicontinuousOn.add_continuous {f g : E → ℝ} {s : Set E}
     (hf : IsStronglyLowerSemicontinuousOn f s) (hg : Continuous g) :
     IsStronglyLowerSemicontinuousOn (fun z ↦ f z + g z) s := fun x hx ↦ (hf x hx).add_continuous hg
+
 /-- Adding a globally continuous function preserves global strong lower semicontinuity. -/
 theorem IsStronglyLowerSemicontinuous.add_continuous {f g : E → ℝ}
     (hf : IsStronglyLowerSemicontinuous f) (hg : Continuous g) :
@@ -173,11 +196,13 @@ theorem IsStronglyLowerSemicontinuousAt.comp_continuous_monotone {f : E → ℝ}
   · obtain ⟨u, hu_lim, hu_cont, hfu_lim⟩ := hf.2
     exact ⟨u, hu_lim, fun k ↦ hφ_cont.continuousAt.comp (hu_cont k),
       (hφ_cont.tendsto (f x)).comp hfu_lim⟩
+
 /-- Postcomposing with continuous monotone `φ : ℝ → ℝ` preserves strong lsc on `s`. -/
 theorem IsStronglyLowerSemicontinuousOn.comp_continuous_monotone {f : E → ℝ} {φ : ℝ → ℝ}
     {s : Set E} (hf : IsStronglyLowerSemicontinuousOn f s) (hφ_cont : Continuous φ)
     (hφ_mono : Monotone φ) : IsStronglyLowerSemicontinuousOn (φ ∘ f) s :=
   fun x hx ↦ (hf x hx).comp_continuous_monotone hφ_cont hφ_mono
+
 /-- Postcomposing with continuous monotone `φ : ℝ → ℝ` preserves global strong lsc. -/
 theorem IsStronglyLowerSemicontinuous.comp_continuous_monotone {f : E → ℝ} {φ : ℝ → ℝ}
     (hf : IsStronglyLowerSemicontinuous f) (hφ_cont : Continuous φ) (hφ_mono : Monotone φ) :
@@ -197,29 +222,36 @@ def IsMollifierFamily (ψ : ℝ → E → ℝ) : Prop :=
   (∀ θ : ℝ, 0 < θ → ∫ z : E, ψ θ z = 1) ∧
   (∀ ε : ℝ, 0 < ε →
     Tendsto (fun θ : ℝ ↦ ∫ z in Metric.closedBall (0 : E) ε, ψ θ z) (𝓝[>] 0) (𝓝 1))
+
 /-- Definitional unfolding of `IsMollifierFamily`. -/
 theorem isMollifierFamily_def (ψ : ℝ → E → ℝ) : IsMollifierFamily ψ =
     ((∀ θ : ℝ, 0 < θ → ∀ z : E, 0 ≤ ψ θ z) ∧ (∀ θ : ℝ, 0 < θ → Integrable (ψ θ)) ∧
      (∀ θ : ℝ, 0 < θ → ∫ z : E, ψ θ z = 1) ∧ (∀ ε : ℝ, 0 < ε →
        Tendsto (fun θ : ℝ ↦ ∫ z in Metric.closedBall (0 : E) ε, ψ θ z) (𝓝[>] 0) (𝓝 1))) := rfl
+
 /-- Characterization of `IsMollifierFamily`. -/
 @[simp low, grind =] theorem isMollifierFamily_iff {ψ : ℝ → E → ℝ} : IsMollifierFamily ψ ↔
     (∀ θ : ℝ, 0 < θ → ∀ z : E, 0 ≤ ψ θ z) ∧ (∀ θ : ℝ, 0 < θ → Integrable (ψ θ)) ∧
     (∀ θ : ℝ, 0 < θ → ∫ z : E, ψ θ z = 1) ∧ (∀ ε : ℝ, 0 < ε →
       Tendsto (fun θ : ℝ ↦ ∫ z in Metric.closedBall (0 : E) ε, ψ θ z) (𝓝[>] 0) (𝓝 1)) := Iff.rfl
+
 /-- Nonnegativity of `ψ θ` for `θ > 0` in a normalized mollifier family. -/
 theorem IsMollifierFamily.nonneg {ψ : ℝ → E → ℝ} (hψ : IsMollifierFamily ψ) {θ : ℝ}
     (hθ : 0 < θ) (z : E) : 0 ≤ ψ θ z := hψ.1 θ hθ z
+
 /-- Integrability of `ψ θ` for `θ > 0` in a normalized mollifier family. -/
 theorem IsMollifierFamily.integrable {ψ : ℝ → E → ℝ} (hψ : IsMollifierFamily ψ) {θ : ℝ}
     (hθ : 0 < θ) : Integrable (ψ θ) := hψ.2.1 θ hθ
+
 /-- Unit total integral `∫ z, ψ θ z = 1` for `θ > 0` in a normalized mollifier family. -/
 theorem IsMollifierFamily.integral_eq_one {ψ : ℝ → E → ℝ} (hψ : IsMollifierFamily ψ) {θ : ℝ}
     (hθ : 0 < θ) : ∫ z : E, ψ θ z = 1 := hψ.2.2.1 θ hθ
+
 /-- Concentration of mass in `Metric.closedBall (0 : E) ε` as `θ → 0⁺`. -/
 theorem IsMollifierFamily.tendsto_closedBall {ψ : ℝ → E → ℝ} (hψ : IsMollifierFamily ψ) {ε : ℝ}
     (hε : 0 < ε) : Tendsto (fun θ ↦ ∫ z in Metric.closedBall (0 : E) ε, ψ θ z) (𝓝[>] 0) (𝓝 1) :=
   hψ.2.2.2 ε hε
+
 /-- Tail mass outside `Metric.closedBall (0 : E) ε` vanishes as `θ → 0⁺`. -/
 theorem IsMollifierFamily.tendsto_compl_closedBall_zero [BorelSpace E] {ψ : ℝ → E → ℝ}
     (hψ : IsMollifierFamily ψ) {ε : ℝ} (hε : 0 < ε) :
@@ -239,9 +271,11 @@ variable {E : Type*} [Add E] [MeasureSpace E]
 /-- The **mollified average** `mollifyKernel f ψ θ x = ∫ z, f (x + z) * ψ θ z`. -/
 noncomputable def mollifyKernel (f : E → ℝ) (ψ : ℝ → E → ℝ) (θ : ℝ) (x : E) : ℝ :=
   ∫ z : E, f (x + z) * ψ θ z
+
 /-- Definitional unfolding of `mollifyKernel`. -/
 theorem mollifyKernel_def (f : E → ℝ) (ψ : ℝ → E → ℝ) (θ : ℝ) :
     mollifyKernel f ψ θ = fun x : E ↦ ∫ z : E, f (x + z) * ψ θ z := rfl
+
 /-- Pointwise evaluation of `mollifyKernel`. -/
 @[simp, grind =] theorem mollifyKernel_apply (f : E → ℝ) (ψ : ℝ → E → ℝ) (θ : ℝ) (x : E) :
     mollifyKernel f ψ θ x = ∫ z : E, f (x + z) * ψ θ z := rfl

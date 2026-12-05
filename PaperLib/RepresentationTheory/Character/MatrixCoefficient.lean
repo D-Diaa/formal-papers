@@ -36,10 +36,13 @@ section GroupOppAndSymmetry
 
 /-- The opposite function $f^\circ(x) = f(x^{-1})$ on a type with inversion. -/
 def groupOpp {G R : Type*} [Inv G] (f : G → R) : G → R := fun x ↦ f x⁻¹
+
 /-- Unfolding formula for `TauCeti.groupOpp`. -/
 theorem groupOpp_def {G R : Type*} [Inv G] (f : G → R) : groupOpp f = fun x ↦ f x⁻¹ := (rfl)
+
 @[simp, grind =] theorem groupOpp_apply {G R : Type*} [Inv G] (f : G → R) (x : G) :
     groupOpp f x = f x⁻¹ := (rfl)
+
 @[simp, grind =] theorem groupOpp_groupOpp {G R : Type*} [InvolutiveInv G] (f : G → R) :
     groupOpp (groupOpp f) = f := by funext x; simp [groupOpp_apply]
 
@@ -63,16 +66,21 @@ theorem isProbDist_groupOpp {μ : G → ℝ} (hμ : ProbabilityTheory.IsProbDist
 all $x \in G$. -/
 def IsSymmetricProb (μ : G → ℝ) : Prop :=
   ProbabilityTheory.IsProbDist μ ∧ ∀ x : G, μ x⁻¹ = μ x
+
 /-- Unfolding formula for `TauCeti.IsSymmetricProb`. -/
 theorem isSymmetricProb_def (μ : G → ℝ) :
     IsSymmetricProb μ = (ProbabilityTheory.IsProbDist μ ∧ ∀ x : G, μ x⁻¹ = μ x) := (rfl)
+
 @[simp, grind =] theorem isSymmetricProb_iff {μ : G → ℝ} :
     IsSymmetricProb μ ↔ ProbabilityTheory.IsProbDist μ ∧ ∀ x : G, μ x⁻¹ = μ x := (Iff.rfl)
+
 /-- Underlying probability distribution witness of `TauCeti.IsSymmetricProb`. -/
 theorem IsSymmetricProb.isProbDist {μ : G → ℝ} (hμ : IsSymmetricProb μ) :
     ProbabilityTheory.IsProbDist μ := hμ.1
+
 /-- Inversion invariance of a symmetric probability distribution. -/
 theorem IsSymmetricProb.inv_eq {μ : G → ℝ} (hμ : IsSymmetricProb μ) (x : G) : μ x⁻¹ = μ x := hμ.2 x
+
 /-- The opposite distribution of a symmetric probability distribution equals itself. -/
 theorem IsSymmetricProb.groupOpp_eq {μ : G → ℝ} (hμ : IsSymmetricProb μ) :
     groupOpp μ = μ := funext hμ.2
@@ -128,8 +136,10 @@ def symGroupConvPow [Semiring R] (f : G → R) : ℕ → G → R
 
 @[simp, grind =] theorem symGroupConvPow_zero [Semiring R] (f : G → R) :
     symGroupConvPow f 0 = Pi.single 1 1 := (rfl)
+
 @[simp, grind =] theorem symGroupConvPow_one [Semiring R] (f : G → R) :
     symGroupConvPow f 1 = groupOpp f := by simp [symGroupConvPow]
+
 @[simp, grind =] theorem symGroupConvPow_two [Semiring R] (f : G → R) :
     symGroupConvPow f 2 = groupConv (groupOpp f) f := by simp [symGroupConvPow]
 
@@ -217,9 +227,11 @@ section UniformSubgroupProb
 /-- Uniform probability measure $\mu_H(x) = |H|^{-1} \mathbf{1}_{x \in H}$ on a subgroup $H$. -/
 noncomputable def uniformSubgroupProb {G : Type*} [Group G] (H : Subgroup G) : G → ℝ :=
   Set.indicator (H : Set G) fun _ ↦ (Nat.card H : ℝ)⁻¹
+
 /-- Unfolding formula for `TauCeti.uniformSubgroupProb`. -/
 theorem uniformSubgroupProb_def {G : Type*} [Group G] (H : Subgroup G) :
     uniformSubgroupProb H = Set.indicator (H : Set G) fun _ ↦ (Nat.card H : ℝ)⁻¹ := (rfl)
+
 @[simp, grind =] theorem uniformSubgroupProb_apply {G : Type*} [Group G] (H : Subgroup G) (x : G) :
     uniformSubgroupProb H x = Set.indicator (H : Set G) (fun _ ↦ (Nat.card H : ℝ)⁻¹) x := (rfl)
 

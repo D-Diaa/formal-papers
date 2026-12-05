@@ -52,11 +52,14 @@ section FrameAlgRate
 
 /-- Spectral contraction factor `max |1 - α * A| |1 - α * B|` of the linear frame algorithm. -/
 def frameAlgRate (A B α : ℝ) : ℝ := max |1 - α * A| |1 - α * B|
+
 /-- Definitional equation for `InnerProductSpace.frameAlgRate`. -/
 theorem frameAlgRate_def (A B α : ℝ) : frameAlgRate A B α = max |1 - α * A| |1 - α * B| := by rfl
+
 /-- Zero step size gives contraction factor `1`. -/
 @[simp, grind =] theorem frameAlgRate_zero_right (A B : ℝ) : frameAlgRate A B 0 = 1 := by
   simp [frameAlgRate_def]
+
 /-- Nonnegativity of `frameAlgRate A B α` for all `A, B, α : ℝ`. -/
 theorem frameAlgRate_nonneg (A B α : ℝ) : 0 ≤ frameAlgRate A B α :=
   le_max_of_le_left (abs_nonneg _)
@@ -81,6 +84,7 @@ theorem frameAlgRate_two_div_eq {A B S : ℝ} (hAB : A ≤ B) (hS : 0 < S) (hsum
   have hmul : (2 / S) * (A + B) ≤ (2 / S) * S := mul_le_mul_of_nonneg_left hsum hα
   rw [div_mul_cancel₀ 2 hS.ne'] at hmul
   rw [frameAlgRate_eq_max_of_le hAB hα, max_eq_left (by linarith)]; ring
+
 /-- Sub-interval specialization at ambient step size `2 / (A + B)`. -/
 theorem frameAlgRate_two_div_add_of_le {A' B' A B : ℝ} (hA'B' : A' ≤ B') (hA : A' ≤ A)
     (hB : B' ≤ B) (hAB : 0 < A + B) :
@@ -104,6 +108,7 @@ theorem frameAlgRate_opt {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
     frameAlgRate A B (2 / (A + B)) = (B - A) / (B + A) := by
   rw [frameAlgRate_two_div_eq hAB (by linarith) le_rfl]
   field_simp [(by linarith : A + B ≠ 0), (by linarith : B + A ≠ 0)]; ring
+
 /-- Optimal contraction rate written with denominator `A + B`: `(B - A) / (A + B)`. -/
 theorem frameAlgRate_opt_add {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
     frameAlgRate A B (2 / (A + B)) = (B - A) / (A + B) := by
@@ -117,6 +122,7 @@ theorem opt_le_frameAlgRate {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) (α : ℝ) 
   have h2 : α * B - 1 ≤ frameAlgRate A B α :=
     (neg_le_abs (1 - α * B) |>.trans_eq' (by ring)).trans (le_max_right _ _)
   rw [div_le_iff₀ (by linarith : 0 < B + A)]; nlinarith
+
 /-- For `0 < A ≤ B`, `frameAlgRate A B α = (B - A) / (B + A)` iff `α = 2 / (A + B)`. -/
 theorem frameAlgRate_eq_opt_iff {A B α : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
     frameAlgRate A B α = (B - A) / (B + A) ↔ α = 2 / (A + B) := by
@@ -129,6 +135,7 @@ theorem frameAlgRate_eq_opt_iff {A B α : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
   have h2 : (α * B - 1) * (B + A) ≤ B - A := (le_div_iff₀ hsum').mp
     (((neg_le_abs (1 - α * B) |>.trans_eq' (by ring)).trans (le_max_right _ _)).trans_eq h)
   exact eq_div_of_mul_eq hsum.ne' (by nlinarith : α * (A + B) = 2)
+
 /-- `(B - A) / (B + A)` is the least element of `Set.range (frameAlgRate A B)` for `0 < A ≤ B`. -/
 theorem isLeast_frameAlgRate {A B : ℝ} (hA : 0 < A) (hAB : A ≤ B) :
     IsLeast (Set.range (frameAlgRate A B)) ((B - A) / (B + A)) :=
@@ -150,9 +157,11 @@ def IsBesselFamily.frameAlgSeq {v : ι → H} {B : ℝ} (hv : IsBesselFamily �
     ℕ → H
   | 0 => 0
   | k + 1 => let y := hv.frameAlgSeq α x k; y + (α : 𝕜) • hv.frameCLM (x - y)
+
 /-- Initial iterate `y_0 = 0` of the Duffin–Schaeffer frame algorithm. -/
 @[simp, grind =] theorem IsBesselFamily.frameAlgSeq_zero {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) (α : ℝ) (x : H) : hv.frameAlgSeq α x 0 = 0 := by rfl
+
 /-- Recursive step `y_{k+1} = y_k + (α : 𝕜) • S_v (x - y_k)` of the frame algorithm. -/
 @[simp, grind =] theorem IsBesselFamily.frameAlgSeq_succ {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) (α : ℝ) (x : H) (k : ℕ) :
@@ -165,6 +174,7 @@ theorem IsBesselFamily.frameAlgSeq_succ_eq_synthesisCLM {v : ι → H} {B : ℝ}
     hv.frameAlgSeq α x (k + 1) = hv.frameAlgSeq α x k +
       (α : 𝕜) • hv.synthesisCLM (hv.analysisCLM x - hv.analysisCLM (hv.frameAlgSeq α x k)) := by
   rw [hv.frameAlgSeq_succ, hv.frameCLM_apply, map_sub]
+
 /-- Unconditional series expansion of the increment `y_{k+1} - y_k` in `H`. -/
 theorem IsBesselFamily.hasSum_frameAlgSeq_succ {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B)
     (α : ℝ) (x : H) (k : ℕ) :
@@ -174,12 +184,14 @@ theorem IsBesselFamily.hasSum_frameAlgSeq_succ {v : ι → H} {B : ℝ} (hv : Is
   have h :=
     (hv.hasSum_synthesisCLM (hv.analysisCLM (x - hv.frameAlgSeq α x k))).const_smul (α : 𝕜)
   simp_rw [hv.analysisCLM_apply, smul_smul] at h; exact h
+
 /-- Explicit finite-sum formula for `y_{k+1}` when the index type `ι` is finite. -/
 theorem IsBesselFamily.frameAlgSeq_succ_fintype [Fintype ι] {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) (α : ℝ) (x : H) (k : ℕ) :
     hv.frameAlgSeq α x (k + 1) =
       hv.frameAlgSeq α x k + ∑ j, ((α : 𝕜) * ⟪v j, x - hv.frameAlgSeq α x k⟫_𝕜) • v j :=
   eq_add_of_sub_eq' ((hv.hasSum_frameAlgSeq_succ α x k).unique (hasSum_fintype _))
+
 /-- Exact operator-power residual formula `x - y_k = (1 - (α : 𝕜) • S_v)^k x`. -/
 theorem IsBesselFamily.sub_frameAlgSeq_eq_pow {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B)
     (α : ℝ) (x : H) (k : ℕ) :
@@ -234,6 +246,7 @@ theorem IsHilbertFrame.norm_sub_frameAlgSeq_succ_le {v : ι → H} {A B : ℝ}
   rw [hstep]; exact (le_opNorm _ _).trans (mul_le_mul_of_nonneg_right
     (hf.isBesselFamily.norm_one_sub_smul_frameCLM_le (fun u ↦ (hbounds u).2.1)
       (fun u ↦ (hbounds u).2.2) α) (norm_nonneg _))
+
 /-- Geometric residual bound `‖x - y_k‖ ≤ (frameAlgRate A B α)^k * ‖x‖` for a Hilbert frame. -/
 theorem IsHilbertFrame.norm_sub_frameAlgSeq_le {v : ι → H} {A B : ℝ}
     (hf : IsHilbertFrame 𝕜 v A B) (α : ℝ) (x : H) (k : ℕ) :
@@ -244,6 +257,7 @@ theorem IsHilbertFrame.norm_sub_frameAlgSeq_le {v : ι → H} {A B : ℝ}
     exact (hf.norm_sub_frameAlgSeq_succ_le α x k).trans
       ((mul_le_mul_of_nonneg_left ih (frameAlgRate_nonneg A B α)).trans_eq
         (by rw [pow_succ', mul_assoc]))
+
 /-- Strong convergence `y_k → x` of the Duffin–Schaeffer frame algorithm on `(0, 2 / B)`. -/
 theorem IsHilbertFrame.tendsto_frameAlgSeq {v : ι → H} {A B α : ℝ} (hf : IsHilbertFrame 𝕜 v A B)
     (hα₀ : 0 < α) (hαB : α < 2 / B) (x : H) :
@@ -264,6 +278,7 @@ theorem isHilbertFrame_unit_sqrtSix : IsHilbertFrame ℝ (fun _ : Unit ↦ (√6
     simp only [RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
     rw [mul_pow, Real.sq_sqrt (by norm_num), mul_comm]
   exact ⟨h.ge, h.le⟩
+
 /-- Sharpness of `α < 2 / B`: on `ℝ` with `fun _ : Unit ↦ √6` (`A = B = 6`), `α = 1 / 2` satisfies
 `0 < α < B / 2 = 3` yet `α > 2 / B = 1 / 3`, and the iterates for `x = 1` diverge. -/
 theorem not_tendsto_frameAlgSeq_unit_sqrtSix :
@@ -311,14 +326,17 @@ variable (𝕜) in
 /-- Optimal lower frame bound `inf_{‖u‖ = 1} ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2` of `v : ι → H`. -/
 def optimalLowerBound (v : ι → H) : ℝ :=
   sInf ((fun u : H ↦ ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2) '' Metric.sphere (0 : H) 1)
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.optimalLowerBound`. -/
 theorem optimalLowerBound_def (v : ι → H) : optimalLowerBound 𝕜 v =
     sInf ((fun u : H ↦ ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2) '' Metric.sphere (0 : H) 1) := by rfl
+
 variable (𝕜) in
 /-- Optimal upper frame (Bessel) bound `sup_{‖u‖ = 1} ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2` of `v : ι → H`. -/
 def optimalUpperBound (v : ι → H) : ℝ :=
   sSup ((fun u : H ↦ ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2) '' Metric.sphere (0 : H) 1)
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.optimalUpperBound`. -/
 theorem optimalUpperBound_def (v : ι → H) : optimalUpperBound 𝕜 v =
@@ -329,6 +347,7 @@ private lemma unitNormalize_mem_sphere {x : H} (hx : x ≠ 0) :
     ((‖x‖ : 𝕜)⁻¹) • x ∈ Metric.sphere (0 : H) 1 := by
   rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, RCLike.norm_ofReal, abs_norm,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
+
 variable (𝕜) in
 private lemma tsum_norm_inner_unitNormalize_sq (v : ι → H) {x : H} :
     (∑' j, ‖⟪v j, ((‖x‖ : 𝕜)⁻¹) • x⟫_𝕜‖ ^ 2) = (‖x‖ ^ 2)⁻¹ * ∑' j, ‖⟪v j, x⟫_𝕜‖ ^ 2 := by
@@ -340,6 +359,7 @@ variable (𝕜) in
 theorem bddBelow_image_sphere_tsum (v : ι → H) :
     BddBelow ((fun u : H ↦ ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2) '' Metric.sphere (0 : H) 1) :=
   ⟨0, by rintro _ ⟨u, _, rfl⟩; exact tsum_nonneg fun _ ↦ sq_nonneg _⟩
+
 /-- For a `B`-Bessel family `v`, the unit-sphere quadratic values are bounded above by `B`. -/
 theorem IsBesselFamily.bddAbove_image_sphere_tsum {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) :
@@ -350,6 +370,7 @@ variable (𝕜) in
 private lemma optimalLowerBound_le_tsum (v : ι → H) {u : H} (hu : u ∈ Metric.sphere (0 : H) 1) :
     optimalLowerBound 𝕜 v ≤ ∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2 :=
   csInf_le (bddBelow_image_sphere_tsum 𝕜 v) ⟨u, hu, rfl⟩
+
 private lemma tsum_le_optimalUpperBound {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B) {u : H}
     (hu : u ∈ Metric.sphere (0 : H) 1) : (∑' j, ‖⟪v j, u⟫_𝕜‖ ^ 2) ≤ optimalUpperBound 𝕜 v :=
   le_csSup hv.bddAbove_image_sphere_tsum ⟨u, hu, rfl⟩
@@ -359,12 +380,14 @@ variable (𝕜) in
 theorem optimalLowerBound_nonneg (v : ι → H) : 0 ≤ optimalLowerBound 𝕜 v := by
   rw [optimalLowerBound_def]
   exact Real.sInf_nonneg (by rintro _ ⟨u, _, rfl⟩; exact tsum_nonneg fun _ ↦ sq_nonneg _)
+
 /-- Ordering `optimalLowerBound 𝕜 v ≤ optimalUpperBound 𝕜 v` for any Bessel family `v`. -/
 theorem IsBesselFamily.optimalLowerBound_le_optimalUpperBound {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) : optimalLowerBound 𝕜 v ≤ optimalUpperBound 𝕜 v := by
   rcases (Metric.sphere (0 : H) 1).eq_empty_or_nonempty with hemp | ⟨u, hu⟩
   · simp [optimalLowerBound_def, optimalUpperBound_def, hemp]
   · exact (optimalLowerBound_le_tsum 𝕜 v hu).trans (tsum_le_optimalUpperBound hv hu)
+
 /-- Any Bessel bound `B` dominates `optimalUpperBound 𝕜 v`. -/
 theorem IsBesselFamily.optimalUpperBound_le {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B) :
     optimalUpperBound 𝕜 v ≤ B := by
@@ -385,6 +408,7 @@ theorem optimalLowerBound_mul_norm_sq_le (v : ι → H) (x : H) :
     have hle := optimalLowerBound_le_tsum 𝕜 v (unitNormalize_mem_sphere 𝕜 hx)
     rw [tsum_norm_inner_unitNormalize_sq 𝕜] at hle
     rw [mul_comm]; exact (le_inv_mul_iff₀ hpos).mp hle
+
 /-- Homogeneous upper quadratic bound `(∑' j, ‖⟪v j, x⟫_𝕜‖ ^ 2) ≤ optimalUpperBound 𝕜 v * ‖x‖ ^ 2`
 for any Bessel family `v`. -/
 theorem IsBesselFamily.tsum_le_optimalUpperBound_mul_norm_sq {v : ι → H} {B : ℝ}
@@ -396,6 +420,7 @@ theorem IsBesselFamily.tsum_le_optimalUpperBound_mul_norm_sq {v : ι → H} {B :
     have hle := tsum_le_optimalUpperBound hv (unitNormalize_mem_sphere 𝕜 hx)
     rw [tsum_norm_inner_unitNormalize_sq 𝕜] at hle
     rw [mul_comm (optimalUpperBound 𝕜 v)]; exact (inv_mul_le_iff₀ hpos).mp hle
+
 /-- Every Bessel family has Bessel bound `optimalUpperBound 𝕜 v`. -/
 theorem IsBesselFamily.isBesselFamily_optimalUpperBound {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) : IsBesselFamily 𝕜 v (optimalUpperBound 𝕜 v) :=
@@ -413,9 +438,11 @@ theorem IsHilbertFrame.le_optimalLowerBound {v : ι → H} {A B : ℝ} (hf : IsH
   obtain ⟨_, _, hbounds⟩ := isHilbertFrame_iff.mp hf
   rw [optimalLowerBound_def]; refine le_csInf ((nonempty_sphere_zero_one 𝕜).image _) ?_
   rintro _ ⟨u, hu, rfl⟩; simpa [mem_sphere_zero_iff_norm.mp hu] using (hbounds u).2.1
+
 /-- Strict positivity `0 < optimalLowerBound 𝕜 v` for a Hilbert frame on a nontrivial space. -/
 theorem IsHilbertFrame.optimalLowerBound_pos {v : ι → H} {A B : ℝ} (hf : IsHilbertFrame 𝕜 v A B) :
     0 < optimalLowerBound 𝕜 v := (isHilbertFrame_iff.mp hf).1.trans_le hf.le_optimalLowerBound
+
 /-- On a nontrivial space, every Hilbert frame has optimal bounds
 `(optimalLowerBound 𝕜 v, optimalUpperBound 𝕜 v)`. -/
 theorem IsHilbertFrame.isHilbertFrame_optimalBounds' {v : ι → H} {A B : ℝ}
@@ -425,12 +452,14 @@ theorem IsHilbertFrame.isHilbertFrame_optimalBounds' {v : ι → H} {A B : ℝ}
     hf.isBesselFamily.optimalLowerBound_le_optimalUpperBound,
     fun x ↦ ⟨hf.isBesselFamily.summable x, optimalLowerBound_mul_norm_sq_le 𝕜 v x,
       hf.isBesselFamily.tsum_le_optimalUpperBound_mul_norm_sq x⟩⟩
+
 /-- `optimalLowerBound 𝕜 v` is the greatest lower frame bound of `v` on a nontrivial space. -/
 theorem IsHilbertFrame.isGreatest_optimalLowerBound {v : ι → H} {A B : ℝ}
     (hf : IsHilbertFrame 𝕜 v A B) :
     IsGreatest {A' : ℝ | ∃ B', IsHilbertFrame 𝕜 v A' B'} (optimalLowerBound 𝕜 v) :=
   ⟨⟨optimalUpperBound 𝕜 v, hf.isHilbertFrame_optimalBounds'⟩,
     by rintro A' ⟨B', hf'⟩; exact hf'.le_optimalLowerBound⟩
+
 /-- `optimalUpperBound 𝕜 v` is the least upper frame bound of `v` on a nontrivial space. -/
 theorem IsHilbertFrame.isLeast_optimalUpperBound {v : ι → H} {A B : ℝ}
     (hf : IsHilbertFrame 𝕜 v A B) :
@@ -450,6 +479,7 @@ private lemma optimalLowerBound_le_of_forall {ι₁ ι₂ : Type*} (v₁ : ι₁
   · simp [optimalLowerBound_def, hemp]
   · rw [optimalLowerBound_def]; refine le_csInf (hne.image _) ?_
     rintro _ ⟨u, hu, rfl⟩; exact (optimalLowerBound_le_tsum 𝕜 v₁ hu).trans (h u hu)
+
 private lemma optimalUpperBound_le_of_forall {ι₁ ι₂ : Type*} (v₁ : ι₁ → H) {v₂ : ι₂ → H} {B : ℝ}
     (hv₂ : IsBesselFamily 𝕜 v₂ B)
     (h : ∀ u ∈ Metric.sphere (0 : H) 1, (∑' j, ‖⟪v₁ j, u⟫_𝕜‖ ^ 2) ≤ ∑' j, ‖⟪v₂ j, u⟫_𝕜‖ ^ 2) :
@@ -458,11 +488,13 @@ private lemma optimalUpperBound_le_of_forall {ι₁ ι₂ : Type*} (v₁ : ι₁
   · simp [optimalUpperBound_def, hemp]
   · rw [optimalUpperBound_def]; refine csSup_le (hne.image _) ?_
     rintro _ ⟨u, hu, rfl⟩; exact (h u hu).trans (tsum_le_optimalUpperBound hv₂ hu)
+
 private lemma tsum_subtype_le_of_subset {f : ι → ℝ} (hf_nonneg : ∀ i, 0 ≤ f i) (hf : Summable f)
     {S T : Set ι} (hST : S ⊆ T) : (∑' j : S, f j) ≤ ∑' j : T, f j := by
   rw [tsum_subtype S f, tsum_subtype T f]
   exact (hf.indicator S).tsum_le_tsum
     (fun i ↦ Set.indicator_le_indicator_of_subset hST hf_nonneg i) (hf.indicator T)
+
 private lemma tsum_subtype_le_ambient {f : ι → ℝ} (hf_nonneg : ∀ i, 0 ≤ f i) (hf : Summable f)
     (S : Set ι) : (∑' j : S, f j) ≤ ∑' i : ι, f i := by
   classical rw [tsum_subtype S f]
@@ -475,18 +507,21 @@ theorem IsBesselFamily.subtype {v : ι → H} {B : ℝ} (hv : IsBesselFamily �
   isBesselFamily_iff.mpr ⟨hv.nonneg, fun x ↦
     ⟨(hv.summable x).comp_injective Subtype.val_injective,
       (tsum_subtype_le_ambient (fun _ ↦ sq_nonneg _) (hv.summable x) S).trans (hv.tsum_le x)⟩⟩
+
 /-- Subset monotonicity of `optimalLowerBound` for any Bessel family and `S ⊆ T : Set ι`. -/
 theorem IsBesselFamily.optimalLowerBound_subtype_mono {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) {S T : Set ι} (hST : S ⊆ T) :
     optimalLowerBound 𝕜 (fun j : S ↦ v j) ≤ optimalLowerBound 𝕜 (fun j : T ↦ v j) :=
   optimalLowerBound_le_of_forall 𝕜 _ _ fun u _ ↦
     tsum_subtype_le_of_subset (fun _ ↦ sq_nonneg _) (hv.summable u) hST
+
 /-- Subset monotonicity of `optimalUpperBound` for any Bessel family and `S ⊆ T : Set ι`. -/
 theorem IsBesselFamily.optimalUpperBound_subtype_mono {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) {S T : Set ι} (hST : S ⊆ T) :
     optimalUpperBound 𝕜 (fun j : S ↦ v j) ≤ optimalUpperBound 𝕜 (fun j : T ↦ v j) :=
   optimalUpperBound_le_of_forall _ (hv.subtype T) fun u _ ↦
     tsum_subtype_le_of_subset (fun _ ↦ sq_nonneg _) (hv.summable u) hST
+
 /-- Every subfamily `S : Set ι` of a Bessel family has `optimalUpperBound` at most that of `v`. -/
 theorem IsBesselFamily.optimalUpperBound_subtype_le {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) (S : Set ι) :
@@ -499,19 +534,23 @@ variable (𝕜) in
 `v j` by `(√(γ j) : 𝕜)` outside `S₀`. -/
 def weightedUnionFamily (v : ι → H) (S₀ S₁ : Set ι) (γ : ι → ℝ) (j : ↥(S₀ ∪ S₁)) : H :=
   S₀.indicator v j + S₀ᶜ.indicator (fun i ↦ (√(γ i) : 𝕜) • v i) j
+
 variable (𝕜) in
 /-- Definitional equation for `InnerProductSpace.weightedUnionFamily`. -/
 theorem weightedUnionFamily_def (v : ι → H) (S₀ S₁ : Set ι) (γ : ι → ℝ) :
     weightedUnionFamily 𝕜 v S₀ S₁ γ =
       fun j : ↥(S₀ ∪ S₁) ↦ S₀.indicator v j + S₀ᶜ.indicator (fun i ↦ (√(γ i) : 𝕜) • v i) j := by
   rfl
+
 /-- Pointwise evaluation of `InnerProductSpace.weightedUnionFamily`. -/
 @[simp, grind =] theorem weightedUnionFamily_apply (v : ι → H) (S₀ S₁ : Set ι) (γ : ι → ℝ)
     (j : ↥(S₀ ∪ S₁)) : weightedUnionFamily 𝕜 v S₀ S₁ γ j =
       S₀.indicator v j + S₀ᶜ.indicator (fun i ↦ (√(γ i) : 𝕜) • v i) j := by rfl
+
 /-- Evaluation of `weightedUnionFamily` on an index belonging to `S₀`. -/
 theorem weightedUnionFamily_of_mem_left (v : ι → H) {S₀ S₁ : Set ι} (γ : ι → ℝ)
     {j : ↥(S₀ ∪ S₁)} (hj : (j : ι) ∈ S₀) : weightedUnionFamily 𝕜 v S₀ S₁ γ j = v j := by simp [hj]
+
 /-- Evaluation of `weightedUnionFamily` on an index belonging to `S₁` when `Disjoint S₀ S₁`. -/
 theorem weightedUnionFamily_of_mem_right (v : ι → H) {S₀ S₁ : Set ι} (hdisj : Disjoint S₀ S₁)
     (γ : ι → ℝ) {j : ↥(S₀ ∪ S₁)} (hj : (j : ι) ∈ S₁) :
@@ -564,6 +603,7 @@ private lemma summable_weighted_subtype {v : ι → H} {B : ℝ} (hv : IsBesselF
     Summable (fun j : S₁ ↦ γ j * ‖⟪v j, x⟫_𝕜‖ ^ 2) :=
   Summable.of_nonneg_of_le (fun j ↦ mul_nonneg (hγ₀ (j : ι) j.2) (sq_nonneg _))
     (fun j ↦ mul_le_of_le_one_left (sq_nonneg _) (hγ₁ (j : ι) j.2)) ((hv.subtype S₁).summable x)
+
 private lemma tsum_weightedUnionFamily_le_union {v : ι → H} {B : ℝ} (hv : IsBesselFamily 𝕜 v B)
     {S₀ S₁ : Set ι} (hdisj : Disjoint S₀ S₁) {γ : ι → ℝ} (hγ₀ : ∀ j ∈ S₁, 0 ≤ γ j)
     (hγ₁ : ∀ j ∈ S₁, γ j ≤ 1) (x : H) :
@@ -592,6 +632,7 @@ theorem IsBesselFamily.isBesselFamily_weightedUnionFamily {v : ι → H} {B : �
       exact mul_le_of_le_one_left (sq_nonneg _) (hγ₁ (j : ι) hj₁)
   · exact (tsum_weightedUnionFamily_le_union hv hdisj hγ₀ hγ₁ x).trans
       ((hv.subtype (S₀ ∪ S₁)).tsum_le x)
+
 /-- Upper-bound domination `optimalUpperBound 𝕜 w ≤ optimalUpperBound 𝕜 (v|_{S₀ ∪ S₁})`. -/
 theorem IsBesselFamily.optimalUpperBound_weightedUnionFamily_le {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) {S₀ S₁ : Set ι} (hdisj : Disjoint S₀ S₁) {γ : ι → ℝ}
@@ -600,6 +641,7 @@ theorem IsBesselFamily.optimalUpperBound_weightedUnionFamily_le {v : ι → H} {
       optimalUpperBound 𝕜 (fun j : ↥(S₀ ∪ S₁) ↦ v j) :=
   optimalUpperBound_le_of_forall _ (hv.subtype (S₀ ∪ S₁)) fun u _ ↦
     tsum_weightedUnionFamily_le_union hv hdisj hγ₀ hγ₁ u
+
 /-- Upper-bound domination `optimalUpperBound 𝕜 w ≤ optimalUpperBound 𝕜 v`. -/
 theorem IsBesselFamily.optimalUpperBound_weightedUnionFamily_le_ambient {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) {S₀ S₁ : Set ι} (hdisj : Disjoint S₀ S₁) {γ : ι → ℝ}
@@ -607,6 +649,7 @@ theorem IsBesselFamily.optimalUpperBound_weightedUnionFamily_le_ambient {v : ι 
     optimalUpperBound 𝕜 (weightedUnionFamily 𝕜 v S₀ S₁ γ) ≤ optimalUpperBound 𝕜 v :=
   (hv.optimalUpperBound_weightedUnionFamily_le hdisj hγ₀ hγ₁).trans
     (hv.optimalUpperBound_subtype_le (S₀ ∪ S₁))
+
 /-- Lower-bound domination `optimalLowerBound 𝕜 w ≤ optimalLowerBound 𝕜 (v|_{S₀ ∪ S₁})`. -/
 theorem IsBesselFamily.optimalLowerBound_weightedUnionFamily_le {v : ι → H} {B : ℝ}
     (hv : IsBesselFamily 𝕜 v B) {S₀ S₁ : Set ι} (hdisj : Disjoint S₀ S₁) {γ : ι → ℝ}

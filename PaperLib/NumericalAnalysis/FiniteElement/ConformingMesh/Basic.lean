@@ -171,9 +171,11 @@ namespace IsConformingMesh
 variable {Ω : Set Euc[d]} {mesh : Finset MeshSimplex[d]} {σ Q : ℝ}
 
 theorem Q_pos (h : IsConformingMesh Ω mesh σ Q) : 0 < Q := by linarith [h.one_le_Q]
+
 theorem closedInterior_subset_closure (h : IsConformingMesh Ω mesh σ Q) {T : MeshSimplex[d]}
     (hT : T ∈ mesh) : T.closedInterior ⊆ closure Ω :=
   h.iUnion_closedInterior ▸ subset_biUnion_of_mem hT
+
 theorem two_le_σ [NeZero d] (h : IsConformingMesh Ω mesh σ Q) : 2 ≤ σ :=
   let ⟨_, hT⟩ := h.nonempty; two_le_of_isShapeRegularSimplex (h.isShapeRegularSimplex hT)
 
@@ -836,25 +838,34 @@ instance instFunLike : FunLike (ConformingFE hmesh V) Euc[d] G where
   coe_injective f g h := by cases f; cases g; congr
 
 @[simp, grind =] theorem toFun_eq_coe (f : ConformingFE hmesh V) : f.toFun = ⇑f := rfl
+
 @[simp, grind =] theorem coe_mk (f : Euc[d] → G) (hf : f ∈ V) (hz : ∀ x ∉ closure Ω, f x = 0) :
     ⇑(⟨f, hf, hz⟩ : ConformingFE hmesh V) = f := rfl
+
 theorem mem_submodule (f : ConformingFE hmesh V) : (f : Euc[d] → G) ∈ V := f.mem_submodule'
+
 theorem apply_eq_zero_of_notMem_closure (f : ConformingFE hmesh V) {x : Euc[d]}
     (hx : x ∉ closure Ω) : f x = 0 := f.eq_zero_of_notMem' x hx
 
 instance instZero : Zero (ConformingFE hmesh V) := ⟨⟨0, V.zero_mem, fun _ _ ↦ rfl⟩⟩
+
 instance instAdd : Add (ConformingFE hmesh V) := ⟨fun f g ↦ ⟨f + g, V.add_mem f.2 g.2,
   fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx, g.apply_eq_zero_of_notMem_closure hx]⟩⟩
+
 instance instNeg : Neg (ConformingFE hmesh V) := ⟨fun f ↦
   ⟨-f, V.neg_mem f.2, fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx]⟩⟩
+
 instance instSub : Sub (ConformingFE hmesh V) := ⟨fun f g ↦ ⟨f - g, V.sub_mem f.2 g.2,
   fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx, g.apply_eq_zero_of_notMem_closure hx]⟩⟩
+
 instance instSMulNat : SMul ℕ (ConformingFE hmesh V) := ⟨fun n f ↦ ⟨n • f,
   AddSubmonoid.nsmul_mem V.toAddSubmonoid f.2 n,
   fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx]⟩⟩
+
 instance instSMulInt : SMul ℤ (ConformingFE hmesh V) := ⟨fun n f ↦ ⟨n • f,
   AddSubgroup.zsmul_mem V.toAddSubgroup f.2 n,
   fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx]⟩⟩
+
 instance instSMulReal : SMul ℝ (ConformingFE hmesh V) := ⟨fun c f ↦
   ⟨c • f, V.smul_mem c f.2, fun _ hx ↦ by simp [f.apply_eq_zero_of_notMem_closure hx]⟩⟩
 
@@ -867,9 +878,13 @@ instance instModule : Module ℝ (ConformingFE hmesh V) :=
     { toFun := DFunLike.coe, map_zero' := rfl, map_add' := fun _ _ ↦ rfl } fun _ _ ↦ rfl
 
 @[simp, grind =] theorem coe_zero : ⇑(0 : ConformingFE hmesh V) = 0 := rfl
+
 @[simp, grind =] theorem coe_add (f g : ConformingFE hmesh V) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp, grind =] theorem coe_neg (f : ConformingFE hmesh V) : ⇑(-f) = -⇑f := rfl
+
 @[simp, grind =] theorem coe_sub (f g : ConformingFE hmesh V) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp, grind =] theorem coe_smul (c : ℝ) (f : ConformingFE hmesh V) : ⇑(c • f) = c • ⇑f := rfl
 
 /-- Forgetful linear map `ConformingFE hmesh V →ₗ[ℝ] V`. -/

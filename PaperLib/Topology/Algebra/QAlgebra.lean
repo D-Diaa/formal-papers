@@ -698,6 +698,7 @@ noncomputable instance instSemiring : Semiring (CoeffwisePolynomial R) where
   npow_succ _ _ := ext (pow_succ _ _)
 
 @[simp, grind =] theorem toPoly_zero : (0 : CoeffwisePolynomial R).toPoly = 0 := rfl
+
 @[simp, grind =] theorem toPoly_one : (1 : CoeffwisePolynomial R).toPoly = 1 := rfl
 
 @[simp, grind =]

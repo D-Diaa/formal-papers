@@ -259,9 +259,11 @@ noncomputable def linkedTrianglePresEquiv
 def friendlinessTreeIdempotents (p₀ : projections S) (T : SimpleGraph (DProjection p₀)) :
     Set (DIdempotent ⟨p₀.1, p₀.2.1⟩) :=
   {e | ∃ (p q : DProjection p₀), T.Adj p q ∧ e.val.val = p.1 * q.1}
+
 lemma friendlinessTreeIdempotents_def (p₀ : projections S) (T : SimpleGraph (DProjection p₀)) :
     friendlinessTreeIdempotents p₀ T = {e : DIdempotent ⟨p₀.1, p₀.2.1⟩ |
       ∃ (p q : DProjection p₀), T.Adj p q ∧ e.val.val = p.1 * q.1} := rfl
+
 @[simp, grind =] theorem mem_friendlinessTreeIdempotents_iff (p₀ : projections S)
     (T : SimpleGraph (DProjection p₀)) {e : DIdempotent ⟨p₀.1, p₀.2.1⟩} :
     e ∈ friendlinessTreeIdempotents p₀ T ↔
@@ -271,10 +273,12 @@ lemma friendlinessTreeIdempotents_def (p₀ : projections S) (T : SimpleGraph (D
 def linkedSquareAtomRels (e₀ : IdempotentPoset S) : Set (FreeGroup (DIdempotent e₀)) :=
   {r | ∃ (e f g h : DIdempotent e₀), IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
     r = (FreeGroup.of e)⁻¹ * FreeGroup.of f * ((FreeGroup.of g)⁻¹ * FreeGroup.of h)⁻¹}
+
 lemma linkedSquareAtomRels_def (e₀ : IdempotentPoset S) :
     linkedSquareAtomRels e₀ = {r | ∃ (e f g h : DIdempotent e₀),
       IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
       r = (FreeGroup.of e)⁻¹ * FreeGroup.of f * ((FreeGroup.of g)⁻¹ * FreeGroup.of h)⁻¹} := rfl
+
 @[simp, grind =] theorem mem_linkedSquareAtomRels_iff {e₀ : IdempotentPoset S}
     {r : FreeGroup (DIdempotent e₀)} : r ∈ linkedSquareAtomRels e₀ ↔
       ∃ (e f g h : DIdempotent e₀), IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
@@ -285,8 +289,10 @@ lemma linkedSquareAtomRels_def (e₀ : IdempotentPoset S) :
 \mathcal{R}_{\mathrm{LkSq}}(D)$ on `DIdempotent e₀`. -/
 def linkedSquareRels (e₀ : IdempotentPoset S) (K : Set (DIdempotent e₀)) :
     Set (FreeGroup (DIdempotent e₀)) := oneRels K ∪ invRels e₀ ∪ linkedSquareAtomRels e₀
+
 lemma linkedSquareRels_def (e₀ : IdempotentPoset S) (K : Set (DIdempotent e₀)) :
     linkedSquareRels e₀ K = oneRels K ∪ invRels e₀ ∪ linkedSquareAtomRels e₀ := rfl
+
 @[simp, grind =] theorem mem_linkedSquareRels_iff {e₀ : IdempotentPoset S}
     {K : Set (DIdempotent e₀)} {r : FreeGroup (DIdempotent e₀)} :
     r ∈ linkedSquareRels e₀ K ↔
@@ -298,10 +304,12 @@ $\begin{pmatrix} e & f \\ g & h \end{pmatrix}$ with $e \in P_D$ (`co:lkdp1`(2)).
 def linkedTriangleIdemAtomRels (e₀ : IdempotentPoset S) : Set (FreeGroup (DIdempotent e₀)) :=
   {r | ∃ (e f g h : DIdempotent e₀), IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
     e ∈ DProj e₀ ∧ r = FreeGroup.of g * FreeGroup.of f * (FreeGroup.of h)⁻¹}
+
 lemma linkedTriangleIdemAtomRels_def (e₀ : IdempotentPoset S) :
     linkedTriangleIdemAtomRels e₀ = {r | ∃ (e f g h : DIdempotent e₀),
       IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
       e ∈ DProj e₀ ∧ r = FreeGroup.of g * FreeGroup.of f * (FreeGroup.of h)⁻¹} := rfl
+
 @[simp, grind =] theorem mem_linkedTriangleIdemAtomRels_iff {e₀ : IdempotentPoset S}
     {r : FreeGroup (DIdempotent e₀)} : r ∈ linkedTriangleIdemAtomRels e₀ ↔
       ∃ (e f g h : DIdempotent e₀), IsLinkedSquare e.val.val f.val.val g.val.val h.val.val ∧
@@ -310,8 +318,10 @@ lemma linkedTriangleIdemAtomRels_def (e₀ : IdempotentPoset S) :
 /-- Full linked-triangle relator set on `DIdempotent e₀`. -/
 def linkedTriangleIdemRels (e₀ : IdempotentPoset S) (K : Set (DIdempotent e₀)) :
     Set (FreeGroup (DIdempotent e₀)) := oneRels K ∪ invRels e₀ ∪ linkedTriangleIdemAtomRels e₀
+
 lemma linkedTriangleIdemRels_def (e₀ : IdempotentPoset S) (K : Set (DIdempotent e₀)) :
     linkedTriangleIdemRels e₀ K = oneRels K ∪ invRels e₀ ∪ linkedTriangleIdemAtomRels e₀ := rfl
+
 @[simp, grind =] theorem mem_linkedTriangleIdemRels_iff {e₀ : IdempotentPoset S}
     {K : Set (DIdempotent e₀)} {r : FreeGroup (DIdempotent e₀)} :
     r ∈ linkedTriangleIdemRels e₀ K ↔
@@ -852,6 +862,7 @@ noncomputable instance instRegularStarSemigroup :
 
 lemma mul_zero (a : AdjacencySemigroup P Γ) : a * .zero = .zero := by
   cases a <;> simp [HMul.hMul, Mul.mul]
+
 lemma zero_mul (a : AdjacencySemigroup P Γ) : .zero * a = .zero := by
   cases a <;> simp [HMul.hMul, Mul.mul]
 
@@ -866,6 +877,7 @@ lemma pair_mul_pair_of_not_adj {p q r s : P} (h : ¬ (q = r ∨ Γ.Adj q r)) :
   simp [HMul.hMul, Mul.mul, h]
 
 @[simp, grind =] lemma star_zero : star (.zero : AdjacencySemigroup P Γ) = .zero := rfl
+
 @[simp, grind =] lemma star_pair (p q : P) :
     star (pair p q : AdjacencySemigroup P Γ) = pair q p := rfl
 

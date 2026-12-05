@@ -80,26 +80,31 @@ variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 def infoRateDistortion (P : Measure α) (d : α → β → ℝ) (D : ℝ) : ℝ≥0∞ :=
   sInf { r : ℝ≥0∞ | ∃ ρ : Measure (α × β), IsProbabilityMeasure ρ ∧ ρ.fst = P ∧
     Integrable (fun z ↦ d z.1 z.2) ρ ∧ (∫ z, d z.1 z.2 ∂ρ) ≤ D ∧ r = mutualInfo ρ }
+
 /-- Definitional unfolding of `InformationTheory.infoRateDistortion`. -/
 lemma infoRateDistortion_def (P : Measure α) (d : α → β → ℝ) (D : ℝ) :
     infoRateDistortion P d D =
       sInf { r : ℝ≥0∞ | ∃ ρ : Measure (α × β), IsProbabilityMeasure ρ ∧ ρ.fst = P ∧
         Integrable (fun z ↦ d z.1 z.2) ρ ∧ (∫ z, d z.1 z.2 ∂ρ) ≤ D ∧ r = mutualInfo ρ } := rfl
+
 /-- The **information distortion-rate function** $D(R)$ of $(P, d)$. -/
 def infoDistortionRate (P : Measure α) (d : α → β → ℝ) (R : ℝ) : ℝ :=
   sInf { D : ℝ | ∃ ρ : Measure (α × β), IsProbabilityMeasure ρ ∧ ρ.fst = P ∧
     Integrable (fun z ↦ d z.1 z.2) ρ ∧ mutualInfo ρ ≤ ENNReal.ofReal R ∧
     D = ∫ z, d z.1 z.2 ∂ρ }
+
 /-- Definitional unfolding of `InformationTheory.infoDistortionRate`. -/
 lemma infoDistortionRate_def (P : Measure α) (d : α → β → ℝ) (R : ℝ) :
     infoDistortionRate P d R =
       sInf { D : ℝ | ∃ ρ : Measure (α × β), IsProbabilityMeasure ρ ∧ ρ.fst = P ∧
         Integrable (fun z ↦ d z.1 z.2) ρ ∧ mutualInfo ρ ≤ ENNReal.ofReal R ∧
         D = ∫ z, d z.1 z.2 ∂ρ } := rfl
+
 /-- `infoRateDistortion P d` is antitone in the distortion threshold `D`. -/
 theorem infoRateDistortion_anti (P : Measure α) (d : α → β → ℝ) {D₁ D₂ : ℝ} (hD : D₁ ≤ D₂) :
     infoRateDistortion P d D₂ ≤ infoRateDistortion P d D₁ :=
   sInf_le_sInf fun _ ⟨ρ, hρ, hfst, hint, hle, h_eq⟩ ↦ ⟨ρ, hρ, hfst, hint, hle.trans hD, h_eq⟩
+
 /-- `infoDistortionRate P d` is antitone in `R` when feasible at `R₁` and bounded below at `R₂`.
 -/
 theorem infoDistortionRate_anti {P : Measure α} {d : α → β → ℝ} {R₁ R₂ : ℝ} (hR : R₁ ≤ R₂)
@@ -156,6 +161,7 @@ theorem infoDistortionRate_anti_of_nonneg {P : Measure α} [IsProbabilityMeasure
   refine infoDistortionRate_anti hR ⟨P.prod (Measure.dirac b₀), inferInstance, by simp,
     integrable_prod_dirac_of_singleton P hb₀_meas hb₀, by simp⟩ ⟨0, ?_⟩
   rintro _ ⟨ρ, _, _, _, _, h_eq⟩; subst h_eq; exact integral_nonneg fun z ↦ hd z.1 z.2
+
 /-- Measurable-distortion variant of `infoDistortionRate_anti_of_nonneg`. -/
 theorem infoDistortionRate_anti_of_measurable_nonneg {P : Measure α} [IsProbabilityMeasure P]
     {d : α → β → ℝ} (hd_meas : Measurable (Function.uncurry d)) (hd : ∀ x y, 0 ≤ d x y)
@@ -164,6 +170,7 @@ theorem infoDistortionRate_anti_of_measurable_nonneg {P : Measure α} [IsProbabi
   refine infoDistortionRate_anti hR ⟨P.prod (Measure.dirac b₀), inferInstance, by simp,
     integrable_prod_dirac_of_measurable P hd_meas hb₀, by simp⟩ ⟨0, ?_⟩
   rintro _ ⟨ρ, _, _, _, _, h_eq⟩; subst h_eq; exact integral_nonneg fun z ↦ hd z.1 z.2
+
 /-- When `d ≥ 0` everywhere, `infoDistortionRate P d R` is nonnegative for every `R : ℝ`. -/
 theorem infoDistortionRate_nonneg (P : Measure α) {d : α → β → ℝ} (hd : ∀ x y, 0 ≤ d x y)
     (R : ℝ) : 0 ≤ infoDistortionRate P d R := by
@@ -185,18 +192,22 @@ variable {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β] [Measurabl
 $(\alpha \times \gamma) \times \beta$. -/
 def remoteJointMeasure (P : Measure (α × γ)) (κ : ProbabilityTheory.Kernel γ β) :
     Measure ((α × γ) × β) := P ⊗ₘ (κ.comap Prod.snd measurable_snd)
+
 /-- Definitional unfolding of `InformationTheory.remoteJointMeasure`. -/
 lemma remoteJointMeasure_def (P : Measure (α × γ)) (κ : ProbabilityTheory.Kernel γ β) :
     remoteJointMeasure P κ = P ⊗ₘ (κ.comap Prod.snd measurable_snd) := rfl
+
 /-- `remoteJointMeasure P κ` is a probability measure whenever `P` and `κ` are normalized. -/
 instance isProbabilityMeasure_remoteJointMeasure (P : Measure (α × γ)) [IsProbabilityMeasure P]
     (κ : ProbabilityTheory.Kernel γ β) [IsMarkovKernel κ] :
     IsProbabilityMeasure (remoteJointMeasure P κ) := by
   rw [remoteJointMeasure_def]; infer_instance
+
 /-- The first marginal of `remoteJointMeasure P κ` is `P`. -/
 @[simp] lemma fst_remoteJointMeasure (P : Measure (α × γ)) [SFinite P]
     (κ : ProbabilityTheory.Kernel γ β) [IsMarkovKernel κ] :
     (remoteJointMeasure P κ).fst = P := by rw [remoteJointMeasure_def, Measure.fst_compProd]
+
 /-- For a constant kernel `Kernel.const γ ν`, `remoteJointMeasure P (Kernel.const γ ν) = P.prod ν`.
 -/
 @[simp] lemma remoteJointMeasure_const (P : Measure (α × γ)) [SFinite P] (ν : Measure β)
@@ -204,12 +215,14 @@ instance isProbabilityMeasure_remoteJointMeasure (P : Measure (α × γ)) [IsPro
   have hconst : (ProbabilityTheory.Kernel.const γ ν).comap Prod.snd measurable_snd =
       ProbabilityTheory.Kernel.const (α × γ) ν := by ext x s hs; rfl
   rw [remoteJointMeasure_def, hconst, Measure.compProd_const]
+
 /-- The **remote information rate-distortion function** $R_{\mathrm{rem}}(D)$. -/
 def remoteInfoRateDistortion (P : Measure (α × γ)) (d : α → β → ℝ) (D : ℝ) : ℝ≥0∞ :=
   sInf { r : ℝ≥0∞ | ∃ κ : ProbabilityTheory.Kernel γ β, IsMarkovKernel κ ∧
     Integrable (fun z : (α × γ) × β ↦ d z.1.1 z.2) (remoteJointMeasure P κ) ∧
     (∫ z : (α × γ) × β, d z.1.1 z.2 ∂(remoteJointMeasure P κ)) ≤ D ∧
     r = mutualInfo (P.snd ⊗ₘ κ) }
+
 /-- Definitional unfolding of `InformationTheory.remoteInfoRateDistortion`. -/
 lemma remoteInfoRateDistortion_def (P : Measure (α × γ)) (d : α → β → ℝ) (D : ℝ) :
     remoteInfoRateDistortion P d D =
@@ -217,12 +230,14 @@ lemma remoteInfoRateDistortion_def (P : Measure (α × γ)) (d : α → β → �
         Integrable (fun z : (α × γ) × β ↦ d z.1.1 z.2) (remoteJointMeasure P κ) ∧
         (∫ z : (α × γ) × β, d z.1.1 z.2 ∂(remoteJointMeasure P κ)) ≤ D ∧
         r = mutualInfo (P.snd ⊗ₘ κ) } := rfl
+
 /-- The **remote information distortion-rate function** $D_{\mathrm{rem}}(R)$. -/
 def remoteInfoDistortionRate (P : Measure (α × γ)) (d : α → β → ℝ) (R : ℝ) : ℝ :=
   sInf { D : ℝ | ∃ κ : ProbabilityTheory.Kernel γ β, IsMarkovKernel κ ∧
     Integrable (fun z : (α × γ) × β ↦ d z.1.1 z.2) (remoteJointMeasure P κ) ∧
     mutualInfo (P.snd ⊗ₘ κ) ≤ ENNReal.ofReal R ∧
     D = ∫ z : (α × γ) × β, d z.1.1 z.2 ∂(remoteJointMeasure P κ) }
+
 /-- Definitional unfolding of `InformationTheory.remoteInfoDistortionRate`. -/
 lemma remoteInfoDistortionRate_def (P : Measure (α × γ)) (d : α → β → ℝ) (R : ℝ) :
     remoteInfoDistortionRate P d R =
@@ -230,10 +245,12 @@ lemma remoteInfoDistortionRate_def (P : Measure (α × γ)) (d : α → β → �
         Integrable (fun z : (α × γ) × β ↦ d z.1.1 z.2) (remoteJointMeasure P κ) ∧
         mutualInfo (P.snd ⊗ₘ κ) ≤ ENNReal.ofReal R ∧
         D = ∫ z : (α × γ) × β, d z.1.1 z.2 ∂(remoteJointMeasure P κ) } := rfl
+
 /-- `remoteInfoRateDistortion P d` is antitone in the distortion threshold `D`. -/
 theorem remoteInfoRateDistortion_anti (P : Measure (α × γ)) (d : α → β → ℝ) {D₁ D₂ : ℝ}
     (hD : D₁ ≤ D₂) : remoteInfoRateDistortion P d D₂ ≤ remoteInfoRateDistortion P d D₁ :=
   sInf_le_sInf fun _ ⟨κ, hκ, hint, hle, h_eq⟩ ↦ ⟨κ, hκ, hint, hle.trans hD, h_eq⟩
+
 /-- `remoteInfoDistortionRate P d` is antitone in `R` when feasible at `R₁` and bounded below at
 `R₂`. -/
 theorem remoteInfoDistortionRate_anti {P : Measure (α × γ)} {d : α → β → ℝ} {R₁ R₂ : ℝ}
@@ -251,6 +268,7 @@ theorem remoteInfoDistortionRate_anti {P : Measure (α × γ)} {d : α → β �
     ⟨∫ z : (α × γ) × β, d z.1.1 z.2 ∂(remoteJointMeasure P κ), κ, hκ, hint, hmi, rfl⟩ ?_
   rintro D ⟨η, hη, hηint, hηmi, rfl⟩
   exact ⟨η, hη, hηint, hηmi.trans (ENNReal.ofReal_le_ofReal hR), rfl⟩
+
 /-- When `P` is a probability measure, `d ≥ 0`, and some `b₀` has `MeasurableSet {b₀}` and
 `P`-integrable `d ·.1 b₀`, `remoteInfoDistortionRate P d` is antitone on `ℝ`. -/
 theorem remoteInfoDistortionRate_anti_of_nonneg {P : Measure (α × γ)} [IsProbabilityMeasure P]
@@ -263,6 +281,7 @@ theorem remoteInfoDistortionRate_anti_of_nonneg {P : Measure (α × γ)} [IsProb
   · rw [remoteJointMeasure_const]; exact integrable_prod_dirac_of_singleton P hb₀_meas hb₀
   · simp [κ₀]
   · rintro _ ⟨κ, _, _, _, h_eq⟩; subst h_eq; exact integral_nonneg fun z ↦ hd z.1.1 z.2
+
 /-- Measurable-distortion variant of `remoteInfoDistortionRate_anti_of_nonneg`. -/
 theorem remoteInfoDistortionRate_anti_of_measurable_nonneg {P : Measure (α × γ)}
     [IsProbabilityMeasure P] {d : α → β → ℝ} (hd_meas : Measurable (Function.uncurry d))
@@ -276,6 +295,7 @@ theorem remoteInfoDistortionRate_anti_of_measurable_nonneg {P : Measure (α × �
       (hd_meas.comp (measurable_fst.comp measurable_fst |>.prodMk measurable_snd)) hb₀
   · simp [κ₀]
   · rintro _ ⟨κ, _, _, _, h_eq⟩; subst h_eq; exact integral_nonneg fun z ↦ hd z.1.1 z.2
+
 /-- When `d ≥ 0` everywhere, `remoteInfoDistortionRate P d R` is nonnegative for every `R : ℝ`. -/
 theorem remoteInfoDistortionRate_nonneg (P : Measure (α × γ)) {d : α → β → ℝ}
     (hd : ∀ x y, 0 ≤ d x y) (R : ℝ) : 0 ≤ remoteInfoDistortionRate P d R := by
@@ -310,12 +330,14 @@ def avgBlockDistortion {α β : Type*} [MeasurableSpace α] {S M : ℕ}
     (P : Measure α) (d : α → β → ℝ) (C : RateDistortionCode α β S M) : ℝ :=
   ∫ x : Fin S → α, (∑ i : Fin S, d (x i) (C.decoder (C.encoder x) i)) / (S : ℝ)
     ∂(Measure.pi fun _ : Fin S ↦ P)
+
 /-- Definitional unfolding of `InformationTheory.avgBlockDistortion`. -/
 lemma avgBlockDistortion_def {α β : Type*} [MeasurableSpace α] {S M : ℕ}
     (P : Measure α) (d : α → β → ℝ) (C : RateDistortionCode α β S M) :
     avgBlockDistortion P d C =
       ∫ x : Fin S → α, (∑ i : Fin S, d (x i) (C.decoder (C.encoder x) i)) / (S : ℝ)
         ∂(Measure.pi fun _ : Fin S ↦ P) := rfl
+
 /-- Per-letter average block distortion of a remote rate-distortion code `C` observing the second
 coordinate $\gamma^S$ under $P^{\otimes S}$ on $(\alpha \times \gamma)^S$. -/
 def remoteAvgBlockDistortion {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
@@ -323,6 +345,7 @@ def remoteAvgBlockDistortion {α β γ : Type*} [MeasurableSpace α] [Measurable
   ∫ z : Fin S → α × γ,
     (∑ i : Fin S, d (z i).1 (C.decoder (C.encoder fun j ↦ (z j).2) i)) / (S : ℝ)
     ∂(Measure.pi fun _ : Fin S ↦ P)
+
 /-- Definitional unfolding of `InformationTheory.remoteAvgBlockDistortion`. -/
 lemma remoteAvgBlockDistortion_def {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     {S M : ℕ} (P : Measure (α × γ)) (d : α → β → ℝ) (C : RateDistortionCode γ β S M) :
@@ -330,16 +353,19 @@ lemma remoteAvgBlockDistortion_def {α β γ : Type*} [MeasurableSpace α] [Meas
       ∫ z : Fin S → α × γ,
         (∑ i : Fin S, d (z i).1 (C.decoder (C.encoder fun j ↦ (z j).2) i)) / (S : ℝ)
         ∂(Measure.pi fun _ : Fin S ↦ P) := rfl
+
 /-- When `d ≥ 0` everywhere, `avgBlockDistortion P d C` is nonnegative. -/
 theorem avgBlockDistortion_nonneg {α β : Type*} [MeasurableSpace α] {S M : ℕ}
     (P : Measure α) {d : α → β → ℝ} (hd : ∀ x y, 0 ≤ d x y)
     (C : RateDistortionCode α β S M) : 0 ≤ avgBlockDistortion P d C :=
   integral_nonneg fun _ ↦ div_nonneg (Finset.sum_nonneg fun _ _ ↦ hd _ _) (Nat.cast_nonneg S)
+
 /-- When `d ≥ 0` everywhere, `remoteAvgBlockDistortion P d C` is nonnegative. -/
 theorem remoteAvgBlockDistortion_nonneg {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     {S M : ℕ} (P : Measure (α × γ)) {d : α → β → ℝ} (hd : ∀ x y, 0 ≤ d x y)
     (C : RateDistortionCode γ β S M) : 0 ≤ remoteAvgBlockDistortion P d C :=
   integral_nonneg fun _ ↦ div_nonneg (Finset.sum_nonneg fun _ _ ↦ hd _ _) (Nat.cast_nonneg S)
+
 /-- Operational achievability of a remote rate-distortion pair `(R, D)` (with rate `R` in bits per
 source symbol) for `(P, d)`. -/
 def IsAchievableRemoteRD {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
@@ -347,6 +373,7 @@ def IsAchievableRemoteRD {α β γ : Type*} [MeasurableSpace α] [MeasurableSpac
   0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ S, RateDistortionCode γ β S (M S)),
     (∀ S, 1 ≤ S → 1 ≤ M S ∧ Real.logb 2 (M S) / (S : ℝ) ≤ R) ∧
       ∀ ε > 0, ∀ᶠ S in Filter.atTop, remoteAvgBlockDistortion P d (C S) ≤ D + ε
+
 /-- Definitional unfolding of `InformationTheory.IsAchievableRemoteRD`. -/
 lemma isAchievableRemoteRD_def {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (R D : ℝ) :
@@ -354,6 +381,7 @@ lemma isAchievableRemoteRD_def {α β γ : Type*} [MeasurableSpace α] [Measurab
       (0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ S, RateDistortionCode γ β S (M S)),
         (∀ S, 1 ≤ S → 1 ≤ M S ∧ Real.logb 2 (M S) / (S : ℝ) ≤ R) ∧
           ∀ ε > 0, ∀ᶠ S in Filter.atTop, remoteAvgBlockDistortion P d (C S) ≤ D + ε) := rfl
+
 /-- Equivalence characterization of `InformationTheory.IsAchievableRemoteRD`. -/
 @[simp, grind =] theorem isAchievableRemoteRD_iff {α β γ : Type*} [MeasurableSpace α]
     [MeasurableSpace γ] {P : Measure (α × γ)} {d : α → β → ℝ} {R D : ℝ} :
@@ -361,12 +389,14 @@ lemma isAchievableRemoteRD_def {α β γ : Type*} [MeasurableSpace α] [Measurab
       0 ≤ R ∧ ∃ (M : ℕ → ℕ) (C : ∀ S, RateDistortionCode γ β S (M S)),
         (∀ S, 1 ≤ S → 1 ≤ M S ∧ Real.logb 2 (M S) / (S : ℝ) ≤ R) ∧
           ∀ ε > 0, ∀ᶠ S in Filter.atTop, remoteAvgBlockDistortion P d (C S) ≤ D + ε := Iff.rfl
+
 /-- Upward monotonicity of `IsAchievableRemoteRD` in `R`. -/
 theorem IsAchievableRemoteRD.mono_rate {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     {P : Measure (α × γ)} {d : α → β → ℝ} {R R' D : ℝ}
     (h : IsAchievableRemoteRD P d R D) (hRR' : R ≤ R') : IsAchievableRemoteRD P d R' D := by
   obtain ⟨hR0, M, C, hM, hdist⟩ := h
   exact ⟨hR0.trans hRR', M, C, fun S hS ↦ ⟨(hM S hS).1, (hM S hS).2.trans hRR'⟩, hdist⟩
+
 /-- Upward monotonicity of `IsAchievableRemoteRD` in `D`. -/
 theorem IsAchievableRemoteRD.mono_distortion {α β γ : Type*} [MeasurableSpace α]
     [MeasurableSpace γ] {P : Measure (α × γ)} {d : α → β → ℝ} {R D D' : ℝ}
@@ -375,6 +405,7 @@ theorem IsAchievableRemoteRD.mono_distortion {α β γ : Type*} [MeasurableSpace
   refine ⟨hR0, M, C, hM, fun ε hε ↦ ?_⟩
   filter_upwards [hdist ε hε] with S hS
   linarith
+
 /-- Diagonalization criterion for `IsAchievableRemoteRD`. -/
 theorem isAchievableRemoteRD_of_forall_pos {α β γ : Type*} [MeasurableSpace α]
     [MeasurableSpace γ] {P : Measure (α × γ)} {d : α → β → ℝ} {R D : ℝ} (hR0 : 0 ≤ R)
@@ -417,22 +448,27 @@ theorem isAchievableRemoteRD_of_forall_pos {α β γ : Type*} [MeasurableSpace �
     hN₀ (idx S) S hN_idx
   have h2 : (1 : ℝ) / ((idx S : ℝ) + 1) ≤ 1 / ((k : ℝ) + 1) := by gcongr
   linarith
+
 /-- The **operational remote rate-distortion function** $R_{\mathrm{rem}}^{\mathrm{op}}(D)$. -/
 def remoteOpRateDistortion {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (D : ℝ) : ℝ :=
   sInf { R : ℝ | IsAchievableRemoteRD P d R D }
+
 /-- Definitional unfolding of `InformationTheory.remoteOpRateDistortion`. -/
 lemma remoteOpRateDistortion_def {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (D : ℝ) :
     remoteOpRateDistortion P d D = sInf { R : ℝ | IsAchievableRemoteRD P d R D } := rfl
+
 /-- The **operational remote distortion-rate function** $D_{\mathrm{rem}}^{\mathrm{op}}(R)$. -/
 def remoteOpDistortionRate {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (R : ℝ) : ℝ :=
   sInf { D : ℝ | IsAchievableRemoteRD P d R D }
+
 /-- Definitional unfolding of `InformationTheory.remoteOpDistortionRate`. -/
 lemma remoteOpDistortionRate_def {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (R : ℝ) :
     remoteOpDistortionRate P d R = sInf { D : ℝ | IsAchievableRemoteRD P d R D } := rfl
+
 /-- `remoteOpRateDistortion P d D` is nonnegative for every `D : ℝ`. -/
 theorem remoteOpRateDistortion_nonneg {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) (D : ℝ) : 0 ≤ remoteOpRateDistortion P d D := by
@@ -441,12 +477,14 @@ theorem remoteOpRateDistortion_nonneg {α β γ : Type*} [MeasurableSpace α] [M
   rcases S.eq_empty_or_nonempty with hS | hS
   · rw [hS, Real.sInf_empty]
   · exact le_csInf hS fun _ hR ↦ hR.1
+
 /-- `remoteOpRateDistortion P d` is antitone in `D` whenever nonempty at `D₁`. -/
 theorem remoteOpRateDistortion_anti {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) (d : α → β → ℝ) {D₁ D₂ : ℝ} (hD : D₁ ≤ D₂)
     (hne : ∃ R : ℝ, IsAchievableRemoteRD P d R D₁) :
     remoteOpRateDistortion P d D₂ ≤ remoteOpRateDistortion P d D₁ :=
   csInf_le_csInf ⟨0, fun _ hR ↦ hR.1⟩ hne fun _ hR ↦ hR.mono_distortion hD
+
 /-- When `d ≥ 0` everywhere, `remoteOpDistortionRate P d R` is nonnegative for every `R : ℝ`. -/
 theorem remoteOpDistortionRate_nonneg {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
     (P : Measure (α × γ)) {d : α → β → ℝ} (hd : ∀ x y, 0 ≤ d x y) (R : ℝ) :
@@ -460,6 +498,7 @@ theorem remoteOpDistortionRate_nonneg {α β γ : Type*} [MeasurableSpace α] [M
     refine le_of_forall_pos_le_add fun ε hε ↦ ?_
     obtain ⟨n, hn⟩ := (hdist ε hε).exists
     exact (remoteAvgBlockDistortion_nonneg P hd (C n)).trans hn
+
 /-- `remoteOpDistortionRate P d` is antitone in `R` when nonempty at `R₁` and bounded below at
 `R₂`. -/
 theorem remoteOpDistortionRate_anti {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
@@ -468,6 +507,7 @@ theorem remoteOpDistortionRate_anti {α β γ : Type*} [MeasurableSpace α] [Mea
     (hbdd : BddBelow { D : ℝ | IsAchievableRemoteRD P d R₂ D }) :
     remoteOpDistortionRate P d R₂ ≤ remoteOpDistortionRate P d R₁ :=
   csInf_le_csInf hbdd hne fun _ hD ↦ hD.mono_rate hR
+
 /-- When `d ≥ 0` everywhere and `R₁ ≤ R₂` with some distortion achievable at `R₁`,
 `remoteOpDistortionRate P d R₂ ≤ remoteOpDistortionRate P d R₁`. -/
 theorem remoteOpDistortionRate_anti_of_nonneg {α β γ : Type*} [MeasurableSpace α]
@@ -487,20 +527,25 @@ section ScalarQuantizers
 /-- The **uniform real scalar quantizer**
 $Q_\Delta(x) = \Delta \lfloor x / \Delta + 1/2 \rfloor$. -/
 def uniformScalarQuantizer (Δ x : ℝ) : ℝ := Δ * (⌊x / Δ + 1 / 2⌋ : ℝ)
+
 /-- Definitional unfolding of `InformationTheory.uniformScalarQuantizer`. -/
 lemma uniformScalarQuantizer_def (Δ x : ℝ) :
     uniformScalarQuantizer Δ x = Δ * (⌊x / Δ + 1 / 2⌋ : ℝ) := rfl
+
 /-- A zero step size collapses `uniformScalarQuantizer` to `0`. -/
 @[simp] theorem uniformScalarQuantizer_zero_step (x : ℝ) :
     uniformScalarQuantizer 0 x = 0 := by simp [uniformScalarQuantizer_def]
+
 /-- `uniformScalarQuantizer Δ` fixes `0` for every step size `Δ`. -/
 @[simp] theorem uniformScalarQuantizer_zero (Δ : ℝ) : uniformScalarQuantizer Δ 0 = 0 := by
   rw [uniformScalarQuantizer_def, zero_div, zero_add]
   have hfloor : ⌊(1 / 2 : ℝ)⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by norm_num, by norm_num⟩
   rw [hfloor]; simp
+
 /-- `uniformScalarQuantizer Δ` is Borel measurable for every step size `Δ : ℝ`. -/
 @[fun_prop] theorem measurable_uniformScalarQuantizer (Δ : ℝ) :
     Measurable (uniformScalarQuantizer Δ) := by unfold uniformScalarQuantizer; fun_prop
+
 /-- Worst-case scalar quantization error bound: `|uniformScalarQuantizer Δ x - x| ≤ Δ / 2` for
 `0 < Δ`. -/
 theorem abs_uniformScalarQuantizer_sub_le {Δ : ℝ} (hΔ : 0 < Δ) (x : ℝ) :
@@ -515,26 +560,33 @@ theorem abs_uniformScalarQuantizer_sub_le {Δ : ℝ} (hΔ : 0 < Δ) (x : ℝ) :
     _ = Δ * |(⌊x / Δ + 1 / 2⌋ : ℝ) - x / Δ| := by rw [abs_mul, abs_of_pos hΔ]
     _ ≤ Δ * (1 / 2) := mul_le_mul_of_nonneg_left habs hΔ.le
     _ = Δ / 2 := by ring
+
 /-- The **uniform complex scalar quantizer** $Q_\Delta^{\mathbb{C}}(z) =
 Q_\Delta(\mathrm{Re}\, z) + i Q_\Delta(\mathrm{Im}\, z)$. -/
 def complexScalarQuantizer (Δ : ℝ) (z : ℂ) : ℂ :=
   ⟨uniformScalarQuantizer Δ z.re, uniformScalarQuantizer Δ z.im⟩
+
 /-- Definitional unfolding of `InformationTheory.complexScalarQuantizer`. -/
 lemma complexScalarQuantizer_def (Δ : ℝ) (z : ℂ) :
     complexScalarQuantizer Δ z =
       ⟨uniformScalarQuantizer Δ z.re, uniformScalarQuantizer Δ z.im⟩ := rfl
+
 /-- Real part of `complexScalarQuantizer Δ z`. -/
 @[simp] lemma complexScalarQuantizer_re (Δ : ℝ) (z : ℂ) :
     (complexScalarQuantizer Δ z).re = uniformScalarQuantizer Δ z.re := rfl
+
 /-- Imaginary part of `complexScalarQuantizer Δ z`. -/
 @[simp] lemma complexScalarQuantizer_im (Δ : ℝ) (z : ℂ) :
     (complexScalarQuantizer Δ z).im = uniformScalarQuantizer Δ z.im := rfl
+
 /-- A zero step size collapses `complexScalarQuantizer` to `0`. -/
 @[simp] theorem complexScalarQuantizer_zero_step (z : ℂ) :
     complexScalarQuantizer 0 z = 0 := by apply Complex.ext <;> simp
+
 /-- `complexScalarQuantizer Δ` fixes `0` for every step size `Δ`. -/
 @[simp] theorem complexScalarQuantizer_zero (Δ : ℝ) :
     complexScalarQuantizer Δ 0 = 0 := by apply Complex.ext <;> simp
+
 /-- `complexScalarQuantizer Δ` is Borel measurable for every step size `Δ : ℝ`. -/
 @[fun_prop] theorem measurable_complexScalarQuantizer (Δ : ℝ) :
     Measurable (complexScalarQuantizer Δ) := by
@@ -543,6 +595,7 @@ lemma complexScalarQuantizer_def (Δ : ℝ) (z : ℂ) :
     ((measurable_uniformScalarQuantizer Δ).comp Complex.continuous_re.measurable).prodMk
       ((measurable_uniformScalarQuantizer Δ).comp Complex.continuous_im.measurable)
   exact Complex.equivRealProdCLM.symm.continuous.measurable.comp hpair
+
 /-- Worst-case complex squared quantization error bound:
 `‖complexScalarQuantizer Δ z - z‖ ^ 2 ≤ Δ ^ 2 / 2` for `0 < Δ`. -/
 theorem norm_complexScalarQuantizer_sub_sq_le {Δ : ℝ} (hΔ : 0 < Δ) (z : ℂ) :
@@ -565,48 +618,60 @@ section ReverseWaterFilling
 \sum_i \max(0, \log_2(\lambda_i / \gamma))$ (in bits). -/
 def reverseWaterfillRate {ι : Type*} [Fintype ι] (lam : ι → ℝ) (γ : ℝ) : ℝ :=
   ∑ i : ι, max 0 (Real.logb 2 (lam i / γ))
+
 /-- Definitional unfolding of `InformationTheory.reverseWaterfillRate`. -/
 lemma reverseWaterfillRate_def {ι : Type*} [Fintype ι] (lam : ι → ℝ) (γ : ℝ) :
     reverseWaterfillRate lam γ = ∑ i : ι, max 0 (Real.logb 2 (lam i / γ)) := rfl
+
 /-- The **reverse water-filling distortion** $D_{\mathrm{rw}}(\lambda, \gamma) =
 \sum_i \min(\gamma, \lambda_i)$. -/
 def reverseWaterfillDist {ι : Type*} [Fintype ι] (lam : ι → ℝ) (γ : ℝ) : ℝ :=
   ∑ i : ι, min γ (lam i)
+
 /-- Definitional unfolding of `InformationTheory.reverseWaterfillDist`. -/
 lemma reverseWaterfillDist_def {ι : Type*} [Fintype ι] (lam : ι → ℝ) (γ : ℝ) :
     reverseWaterfillDist lam γ = ∑ i : ι, min γ (lam i) := rfl
+
 /-- The **reverse water-filling level** $\gamma(\lambda, D_q) =
 \sup \{ \gamma \ge 0 : D_{\mathrm{rw}}(\lambda, \gamma) \le D_q \}$. -/
 def reverseWaterfillLevel {ι : Type*} [Fintype ι] (lam : ι → ℝ) (Dq : ℝ) : ℝ :=
   sSup { γ : ℝ | 0 ≤ γ ∧ reverseWaterfillDist lam γ ≤ Dq }
+
 /-- Definitional unfolding of `InformationTheory.reverseWaterfillLevel`. -/
 lemma reverseWaterfillLevel_def {ι : Type*} [Fintype ι] (lam : ι → ℝ) (Dq : ℝ) :
     reverseWaterfillLevel lam Dq = sSup { γ : ℝ | 0 ≤ γ ∧ reverseWaterfillDist lam γ ≤ Dq } := rfl
+
 /-- The **Gaussian rate-distortion function** $R_{\mathrm{G}}(\lambda, D_q) =
 R_{\mathrm{rw}}(\lambda, \gamma(\lambda, D_q))$ (in bits). -/
 def gaussianRateDistortion {ι : Type*} [Fintype ι] (lam : ι → ℝ) (Dq : ℝ) : ℝ :=
   reverseWaterfillRate lam (reverseWaterfillLevel lam Dq)
+
 /-- Definitional unfolding of `InformationTheory.gaussianRateDistortion`. -/
 lemma gaussianRateDistortion_def {ι : Type*} [Fintype ι] (lam : ι → ℝ) (Dq : ℝ) :
     gaussianRateDistortion lam Dq = reverseWaterfillRate lam (reverseWaterfillLevel lam Dq) := rfl
+
 /-- The **Gaussian distortion-rate function** $D_{\mathrm{G}}(\lambda, R)$. -/
 def gaussianDistortionRate {ι : Type*} [Fintype ι] (lam : ι → ℝ) (R : ℝ) : ℝ :=
   if R ≤ 0 then ∑ i : ι, max 0 (lam i)
   else reverseWaterfillDist lam (sInf { γ : ℝ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R })
+
 /-- Definitional unfolding of `InformationTheory.gaussianDistortionRate`. -/
 lemma gaussianDistortionRate_def {ι : Type*} [Fintype ι] (lam : ι → ℝ) (R : ℝ) :
     gaussianDistortionRate lam R =
       if R ≤ 0 then ∑ i : ι, max 0 (lam i)
       else reverseWaterfillDist lam
         (sInf { γ : ℝ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R }) := rfl
+
 /-- Continuity of `reverseWaterfillDist lam` on `ℝ`. -/
 @[continuity, fun_prop] theorem continuous_reverseWaterfillDist {ι : Type*} [Fintype ι]
     (lam : ι → ℝ) : Continuous (reverseWaterfillDist lam) := by
   unfold reverseWaterfillDist; fun_prop
+
 /-- Monotonicity of `reverseWaterfillDist lam` on `ℝ`. -/
 theorem reverseWaterfillDist_mono {ι : Type*} [Fintype ι] (lam : ι → ℝ) :
     Monotone (reverseWaterfillDist lam) := fun _ _ hγ ↦
   Finset.sum_le_sum fun i _ ↦ min_le_min_right (lam i) hγ
+
 /-- Strict monotonicity of `reverseWaterfillDist lam` on `(-∞, max_i lam i]` when `ι` is nonempty.
 -/
 theorem reverseWaterfillDist_strictMonoOn {ι : Type*} [Fintype ι] [Nonempty ι] (lam : ι → ℝ) :
@@ -619,15 +684,18 @@ theorem reverseWaterfillDist_strictMonoOn {ι : Type*} [Fintype ι] [Nonempty ι
     ⟨i₀, Finset.mem_univ i₀, ?_⟩
   rw [min_eq_left (hγ.le.trans hγ₂'), min_eq_left hγ₂']
   exact hγ
+
 /-- Evaluation of `reverseWaterfillDist lam` at `0` when all variances are nonnegative. -/
 @[simp] lemma reverseWaterfillDist_zero {ι : Type*} [Fintype ι] {lam : ι → ℝ}
     (hlam : ∀ i, 0 ≤ lam i) : reverseWaterfillDist lam 0 = 0 := by
   simp [reverseWaterfillDist_def, fun i ↦ min_eq_left (hlam i)]
+
 /-- Above `max_i lam i`, `reverseWaterfillDist lam γ` equals `∑ i, lam i`. -/
 lemma reverseWaterfillDist_of_sup_le {ι : Type*} [Fintype ι] [Nonempty ι] (lam : ι → ℝ)
     {γ : ℝ} (hγ : Finset.univ.sup' Finset.univ_nonempty lam ≤ γ) :
     reverseWaterfillDist lam γ = ∑ i, lam i :=
   Finset.sum_congr rfl fun i _ ↦ min_eq_right ((Finset.le_sup' lam (Finset.mem_univ i)).trans hγ)
+
 /-- Existence and uniqueness of `γ > 0` solving `reverseWaterfillDist lam γ = Dq` for
 `0 < Dq < ∑ i, lam i` when `∀ i, 0 < lam i`. -/
 theorem existsUnique_reverseWaterfillDist_eq {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -653,6 +721,7 @@ theorem existsUnique_reverseWaterfillDist_eq {ι : Type*} [Fintype ι] [Nonempty
     have hgt := reverseWaterfillDist_of_sup_le lam (not_le.mp hlt).le
     linarith
   exact (reverseWaterfillDist_strictMonoOn lam).injOn hγ'M hγM (hγ'eq.trans hγeq.symm)
+
 /-- When `0 < γ` and `reverseWaterfillDist lam γ = Dq < ∑ i, lam i`, `reverseWaterfillLevel lam Dq`
 equals `γ`. -/
 theorem reverseWaterfillLevel_eq_of_eq {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -674,6 +743,7 @@ theorem reverseWaterfillLevel_eq_of_eq {ι : Type*} [Fintype ι] [Nonempty ι]
     have hstrict := reverseWaterfillDist_strictMonoOn lam hγM hxM (not_le.mp hlt)
     linarith
   rw [reverseWaterfillLevel_def, hgreat.csSup_eq]
+
 /-- Exact inversion of `reverseWaterfillDist` by `reverseWaterfillLevel` on
 `0 ≤ Dq < ∑ i, lam i`. -/
 theorem reverseWaterfillDist_reverseWaterfillLevel {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -694,12 +764,14 @@ theorem reverseWaterfillDist_reverseWaterfillLevel {ι : Type*} [Fintype ι] [No
       reverseWaterfillDist_zero fun i ↦ (hlam i).le]
   · obtain ⟨γ, ⟨hγ0, hγeq⟩, _⟩ := existsUnique_reverseWaterfillDist_eq hlam hpos hDq
     rw [reverseWaterfillLevel_eq_of_eq hγ0 hγeq hDq, hγeq]
+
 /-- Positivity of `reverseWaterfillLevel lam Dq` for `0 < Dq < ∑ i, lam i`. -/
 theorem reverseWaterfillLevel_pos {ι : Type*} [Fintype ι] [Nonempty ι]
     {lam : ι → ℝ} (hlam : ∀ i, 0 < lam i) {Dq : ℝ} (hDq0 : 0 < Dq)
     (hDq : Dq < ∑ i, lam i) : 0 < reverseWaterfillLevel lam Dq := by
   obtain ⟨γ, ⟨hγ0, hγeq⟩, _⟩ := existsUnique_reverseWaterfillDist_eq hlam hDq0 hDq
   rwa [reverseWaterfillLevel_eq_of_eq hγ0 hγeq hDq]
+
 /-- When `∑ i, lam i ≤ Dq`, `reverseWaterfillLevel lam Dq = 0`. -/
 lemma reverseWaterfillLevel_eq_zero_of_sum_le {ι : Type*} [Fintype ι]
     {lam : ι → ℝ} {Dq : ℝ} (hDq : ∑ i, lam i ≤ Dq) : reverseWaterfillLevel lam Dq = 0 := by
@@ -709,6 +781,7 @@ lemma reverseWaterfillLevel_eq_zero_of_sum_le {ι : Type*} [Fintype ι]
     intro _
     exact (Finset.sum_le_sum fun i _ ↦ min_le_right γ (lam i)).trans hDq
   rw [reverseWaterfillLevel_def, hset, Real.sSup_of_not_bddAbove (not_bddAbove_Ici (0 : ℝ))]
+
 /-- Continuity of `reverseWaterfillRate lam` on `(0, ∞)`. -/
 theorem continuousOn_reverseWaterfillRate {ι : Type*} [Fintype ι] (lam : ι → ℝ) :
     ContinuousOn (reverseWaterfillRate lam) (Set.Ioi 0) := by
@@ -721,6 +794,7 @@ theorem continuousOn_reverseWaterfillRate {ι : Type*} [Fintype ι] (lam : ι �
     exact (Real.continuousAt_log (div_ne_zero hi (ne_of_gt hγ))).continuousWithinAt.comp
       (continuousAt_const.div continuousAt_id (ne_of_gt hγ)).continuousWithinAt
       (Set.mapsTo_univ _ _)
+
 /-- Antitonicity of `reverseWaterfillRate lam` on `(0, ∞)`. -/
 theorem reverseWaterfillRate_antiOn {ι : Type*} [Fintype ι] (lam : ι → ℝ) :
     AntitoneOn (reverseWaterfillRate lam) (Set.Ioi 0) := by
@@ -732,6 +806,7 @@ theorem reverseWaterfillRate_antiOn {ι : Type*} [Fintype ι] (lam : ι → ℝ)
       abs_of_pos hγ₁, abs_of_pos hγ₂]
     exact Real.logb_le_logb_of_le one_lt_two (div_pos (abs_pos.mpr hi) hγ₂)
       (div_le_div_of_nonneg_left (abs_nonneg _) hγ₁ hγ)
+
 /-- Strict antitonicity of `reverseWaterfillRate lam` on `(0, max_i lam i]` when `ι` is nonempty
 and `∀ i, 0 < lam i`. -/
 theorem reverseWaterfillRate_strictAntiOn {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -753,9 +828,11 @@ theorem reverseWaterfillRate_strictAntiOn {ι : Type*} [Fintype ι] [Nonempty ι
       (div_lt_div_of_pos_left (hlam i₀) hγ₁0 hγ)
   rw [max_eq_right h1, max_eq_right (h1.trans hlt.le)]
   exact hlt
+
 /-- At `γ = 0`, `reverseWaterfillRate lam 0 = 0`. -/
 @[simp] lemma reverseWaterfillRate_zero {ι : Type*} [Fintype ι] (lam : ι → ℝ) :
     reverseWaterfillRate lam 0 = 0 := by simp [reverseWaterfillRate_def]
+
 /-- For `γ ≥ max_i lam i` with `∀ i, 0 < lam i`, `reverseWaterfillRate lam γ = 0`. -/
 lemma reverseWaterfillRate_of_sup_le {ι : Type*} [Fintype ι] [Nonempty ι]
     {lam : ι → ℝ} (hlam : ∀ i, 0 < lam i)
@@ -768,6 +845,7 @@ lemma reverseWaterfillRate_of_sup_le {ι : Type*} [Fintype ι] [Nonempty ι]
   rw [← Real.logb_one (b := 2)]
   exact Real.logb_le_logb_of_le one_lt_two (div_pos (hlam i) hγ_pos)
     ((div_le_one hγ_pos).mpr ((Finset.le_sup' lam (Finset.mem_univ i)).trans hγ))
+
 /-- Existence and uniqueness of `γ' > 0` solving `reverseWaterfillRate lam γ' = R` for `0 < R`
 when `ι` is nonempty and `∀ i, 0 < lam i`. -/
 theorem existsUnique_reverseWaterfillRate_eq {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -805,6 +883,7 @@ theorem existsUnique_reverseWaterfillRate_eq {ι : Type*} [Fintype ι] [Nonempty
     linarith
   exact (reverseWaterfillRate_strictAntiOn hlam).injOn ⟨hγ''_pos, hγ''_M⟩ ⟨hγ'_pos, hγ'_M⟩
     (hγ''eq.trans hγ'eq.symm)
+
 /-- Identification of the infimum in `gaussianDistortionRate` with the unique solution `γ' > 0`
 of `reverseWaterfillRate lam γ' = R` when `0 < R`. -/
 theorem sInf_reverseWaterfillRate_le_eq {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -823,6 +902,7 @@ theorem sInf_reverseWaterfillRate_le_eq {ι : Type*} [Fintype ι] [Nonempty ι]
       ⟨hγ0, (not_le.mp hlt).le.trans hγ'M⟩ ⟨hγ', hγ'M⟩ (not_le.mp hlt)
     linarith
   exact hleast.csInf_eq
+
 /-- For `0 < R`, `reverseWaterfillRate lam` at `sInf { γ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R }`
 equals `R`. -/
 theorem reverseWaterfillRate_sInf_eq {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -830,21 +910,25 @@ theorem reverseWaterfillRate_sInf_eq {ι : Type*} [Fintype ι] [Nonempty ι]
     reverseWaterfillRate lam (sInf { γ : ℝ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R }) = R := by
   obtain ⟨γ', ⟨hγ'0, hγ'eq⟩, _⟩ := existsUnique_reverseWaterfillRate_eq hlam hR
   rwa [sInf_reverseWaterfillRate_le_eq hlam hγ'0 hγ'eq hR]
+
 /-- For `0 < R`, `0 < sInf { γ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R }`. -/
 theorem sInf_reverseWaterfillRate_le_pos {ι : Type*} [Fintype ι] [Nonempty ι]
     {lam : ι → ℝ} (hlam : ∀ i, 0 < lam i) {R : ℝ} (hR : 0 < R) :
     0 < sInf { γ : ℝ | 0 < γ ∧ reverseWaterfillRate lam γ ≤ R } := by
   obtain ⟨γ', ⟨hγ'0, hγ'eq⟩, _⟩ := existsUnique_reverseWaterfillRate_eq hlam hR
   rwa [sInf_reverseWaterfillRate_le_eq hlam hγ'0 hγ'eq hR]
+
 /-- For `∑ i, lam i ≤ Dq`, `gaussianRateDistortion lam Dq = 0`. -/
 lemma gaussianRateDistortion_eq_zero_of_sum_le {ι : Type*} [Fintype ι]
     {lam : ι → ℝ} {Dq : ℝ} (hDq : ∑ i, lam i ≤ Dq) : gaussianRateDistortion lam Dq = 0 := by
   rw [gaussianRateDistortion_def, reverseWaterfillLevel_eq_zero_of_sum_le hDq,
     reverseWaterfillRate_zero]
+
 /-- For `R ≤ 0`, `gaussianDistortionRate lam R = ∑ i, max 0 (lam i)`. -/
 lemma gaussianDistortionRate_nonpos {ι : Type*} [Fintype ι] (lam : ι → ℝ) {R : ℝ}
     (hR : R ≤ 0) : gaussianDistortionRate lam R = ∑ i, max 0 (lam i) := by
   rw [gaussianDistortionRate_def]; split_ifs; rfl
+
 /-- First inverse identity: `gaussianDistortionRate lam (gaussianRateDistortion lam Dq) = Dq`
 for all `0 < Dq ≤ ∑ i, lam i` when `ι` is nonempty and `∀ i, 0 < lam i`. -/
 theorem gaussianDistortionRate_gaussianRateDistortion {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -869,6 +953,7 @@ theorem gaussianDistortionRate_gaussianRateDistortion {ι : Type*} [Fintype ι] 
     split_ifs with hle
     · linarith
     · rw [sInf_reverseWaterfillRate_le_eq hlam hγ0 rfl hrate_pos, hγeq]
+
 /-- Second inverse identity: `gaussianRateDistortion lam (gaussianDistortionRate lam R) = R`
 for all `0 ≤ R` when `ι` is nonempty and `∀ i, 0 < lam i`. -/
 theorem gaussianRateDistortion_gaussianDistortionRate {ι : Type*} [Fintype ι] [Nonempty ι]
@@ -894,11 +979,13 @@ theorem gaussianRateDistortion_gaussianDistortionRate {ι : Type*} [Fintype ι] 
     split_ifs with hle
     · linarith
     · rw [hsInf, gaussianRateDistortion_def, reverseWaterfillLevel_eq_of_eq hγ'0 rfl hDq_lt, hγ'eq]
+
 /-- Below the smallest eigenvalue (`∀ i, γ ≤ lam i`), `reverseWaterfillDist lam γ` equals
 `(Fintype.card ι : ℝ) * γ`. -/
 theorem reverseWaterfillDist_of_forall_le {ι : Type*} [Fintype ι] (lam : ι → ℝ) {γ : ℝ}
     (hγ : ∀ i, γ ≤ lam i) : reverseWaterfillDist lam γ = (Fintype.card ι : ℝ) * γ := by
   rw [reverseWaterfillDist_def]; simp [min_eq_left (hγ _)]
+
 /-- For `0 < γ` with `∀ i, γ ≤ lam i`, `reverseWaterfillRate lam γ` equals
 `∑ i, Real.logb 2 (lam i / γ)`. -/
 theorem reverseWaterfillRate_of_forall_le {ι : Type*} [Fintype ι] (lam : ι → ℝ) {γ : ℝ}
@@ -907,6 +994,7 @@ theorem reverseWaterfillRate_of_forall_le {ι : Type*} [Fintype ι] (lam : ι �
   refine Finset.sum_congr rfl fun i _ ↦ max_eq_right ?_
   rw [← Real.logb_one (b := 2)]
   exact Real.logb_le_logb_of_le one_lt_two zero_lt_one ((one_le_div hγ0).mpr (hγ i))
+
 /-- Small-distortion evaluation of `reverseWaterfillLevel`. -/
 theorem reverseWaterfillLevel_of_le_card_mul_inf' {ι : Type*} [Fintype ι] [Nonempty ι]
     {lam : ι → ℝ} {Dq : ℝ} (hDq0 : 0 < Dq)
@@ -921,6 +1009,7 @@ theorem reverseWaterfillLevel_of_le_card_mul_inf' {ι : Type*} [Fintype ι] [Non
   have hdist : reverseWaterfillDist lam γ = Dq := by
     rw [reverseWaterfillDist_of_forall_le lam hγ_le, mul_div_cancel₀ _ hcard_pos.ne']
   exact reverseWaterfillLevel_eq_of_eq hγ0 hdist hDq_lt
+
 /-- Small-distortion closed-form evaluation of `gaussianRateDistortion` for
 `0 < Dq ≤ (Fintype.card ι : ℝ) * Finset.univ.inf' Finset.univ_nonempty lam`. -/
 theorem gaussianRateDistortion_of_le_card_mul_inf' {ι : Type*} [Fintype ι] [Nonempty ι]

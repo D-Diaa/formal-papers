@@ -249,11 +249,16 @@ lemma val_infAux (p q : IntervalDoubling L a b) : (infAux p q).val = p.val ⊓ q
   dsimp [infAux]; split_ifs <;> rfl
 
 private lemma bool_le_or_left (i j : Bool) : i ≤ (i || j) := by cases i <;> cases j <;> decide
+
 private lemma bool_le_or_right (i j : Bool) : j ≤ (i || j) := by cases i <;> cases j <;> decide
+
 private lemma bool_or_le {i j k : Bool} (hi : i ≤ k) (hj : j ≤ k) : (i || j) ≤ k := by
   cases i <;> cases j <;> cases k <;> simp_all
+
 private lemma bool_and_le_left (i j : Bool) : (i && j) ≤ i := by cases i <;> cases j <;> decide
+
 private lemma bool_and_le_right (i j : Bool) : (i && j) ≤ j := by cases i <;> cases j <;> decide
+
 private lemma bool_le_and {i j k : Bool} (hi : k ≤ i) (hj : k ≤ j) : k ≤ (i && j) := by
   cases i <;> cases j <;> cases k <;> simp_all
 

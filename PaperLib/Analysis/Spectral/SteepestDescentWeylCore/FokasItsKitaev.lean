@@ -51,22 +51,28 @@ namespace RiemannHilbert
 /-- The real-line Cauchy transform `(2 * π * I)⁻¹ * ∫ t : ℝ, f t / ((t : ℂ) - z)`. -/
 def cauchyTransformR (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ t : ℝ, f t / ((t : ℂ) - z)
+
 /-- Definitional unfolding of `RiemannHilbert.cauchyTransformR`. -/
 theorem cauchyTransformR_def (f : ℝ → ℂ) (z : ℂ) : cauchyTransformR f z =
     (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ t : ℝ, f t / ((t : ℂ) - z) := by rfl
+
 /-- The Cauchy transform of the zero function vanishes identically. -/
 @[simp, grind =] theorem cauchyTransformR_zero (z : ℂ) : cauchyTransformR 0 z = 0 := by
   simp [cauchyTransformR_def]
+
 /-- Scalar homogeneity of the real-line Cauchy transform. -/
 theorem cauchyTransformR_smul (c : ℂ) (f : ℝ → ℂ) (z : ℂ) :
     cauchyTransformR (c • f) z = c * cauchyTransformR f z := by
   simp only [cauchyTransformR_def, Pi.smul_apply, smul_eq_mul, mul_div_assoc,
     integral_const_mul]; ring
+
 private lemma abs_im_le_norm_sub_real (t : ℝ) (z : ℂ) : |z.im| ≤ ‖(t : ℂ) - z‖ := by
   simpa [sub_im, abs_neg] using Complex.abs_im_le_norm ((t : ℂ) - z)
+
 private lemma sub_real_ne_zero {z : ℂ} (hz : z.im ≠ 0) (t : ℝ) : (t : ℂ) - z ≠ 0 := fun h0 ↦ by
   have hle := abs_im_le_norm_sub_real t z; rw [h0, norm_zero] at hle
   exact hz (abs_eq_zero.mp (le_antisymm hle (abs_nonneg _)))
+
 private lemma integrable_div_sub {f : ℝ → ℂ} (hf : Integrable f) {z : ℂ} (hz : z.im ≠ 0) :
     Integrable (fun t : ℝ ↦ f t / ((t : ℂ) - z)) := (hf.norm.const_mul |z.im|⁻¹).mono' (by
     simp_rw [div_eq_mul_inv]
@@ -74,16 +80,19 @@ private lemma integrable_div_sub {f : ℝ → ℂ} (hf : Integrable f) {z : ℂ}
       (sub_real_ne_zero hz)).aestronglyMeasurable) (Eventually.of_forall fun t ↦ by
     rw [norm_div, div_eq_inv_mul]; exact mul_le_mul_of_nonneg_right
       (inv_anti₀ (abs_pos.mpr hz) (abs_im_le_norm_sub_real t z)) (norm_nonneg _))
+
 private lemma tendsto_inv_mul_const_zero {α : Type*} {l : Filter α} {g : α → ℝ}
     (hg : Tendsto g l atTop) (c d : ℝ) : Tendsto (fun a ↦ (c * g a)⁻¹ * d) l (𝓝 0) := by
   have h0 := (tendsto_inv_atTop_zero.comp hg).const_mul (c⁻¹ * d)
   rw [mul_zero] at h0; exact h0.congr fun a ↦ by dsimp only [Function.comp_def]; rw [mul_inv]; ring
+
 /-- Additivity of the real-line Cauchy transform off `ℝ`. -/
 theorem cauchyTransformR_add {f g : ℝ → ℂ} {z : ℂ} (hz : z.im ≠ 0) (hf : Integrable f)
     (hg : Integrable g) : cauchyTransformR (f + g) z =
       cauchyTransformR f z + cauchyTransformR g z := by
   simp only [cauchyTransformR_def, Pi.add_apply, add_div]
   rw [integral_add (integrable_div_sub hf hz) (integrable_div_sub hg hz), mul_add]
+
 /-- Norm bound for the real-line Cauchy transform off `ℝ`. -/
 theorem norm_cauchyTransformR_le {f : ℝ → ℂ} (hf : Integrable f) {z : ℂ} (hz : z.im ≠ 0) :
     ‖cauchyTransformR f z‖ ≤ (2 * Real.pi * |z.im|)⁻¹ * ∫ t : ℝ, ‖f t‖ := by
@@ -95,6 +104,7 @@ theorem norm_cauchyTransformR_le {f : ℝ → ℂ} (hf : Integrable f) {z : ℂ}
         (inv_anti₀ (abs_pos.mpr hz) (abs_im_le_norm_sub_real t z)) (norm_nonneg _)).trans_eq
       (integral_const_mul _ _))
   exact (mul_le_mul_of_nonneg_left hint (by positivity)).trans_eq (by rw [mul_inv, mul_inv]; ring)
+
 /-- Complex differentiability of `cauchyTransformR f` off `ℝ`. -/
 theorem hasDerivAt_cauchyTransformR {f : ℝ → ℂ} (hf : Integrable f) {z : ℂ} (hz : z.im ≠ 0) :
     HasDerivAt (cauchyTransformR f)
@@ -125,6 +135,7 @@ theorem hasDerivAt_cauchyTransformR {f : ℝ → ℂ} (hf : Integrable f) {z : �
           (sub_real_ne_zero (hbne w hw) t)).const_mul (f t))).2
   exact (show cauchyTransformR f = fun w ↦ (2 * (Real.pi : ℂ) * Complex.I)⁻¹ *
       ∫ t : ℝ, f t / ((t : ℂ) - w) from funext fun w ↦ cauchyTransformR_def f w) ▸ hd.const_mul _
+
 /-- `cauchyTransformR f` is holomorphic on `ℂ \ ℝ = {z | z.im ≠ 0}` for every integrable `f`. -/
 theorem differentiableOn_cauchyTransformR {f : ℝ → ℂ} (hf : Integrable f) :
     DifferentiableOn ℂ (cauchyTransformR f) {z : ℂ | z.im ≠ 0} :=
@@ -135,6 +146,7 @@ private lemma inv_sub_eq_neg_sum_add (t z : ℂ) (hz : z ≠ 0) (htz : t - z ≠
   induction m with | zero => simp | succ m ih =>
     rw [Finset.sum_range_succ, neg_add, ih]
     field_simp [hz, pow_ne_zero m hz, pow_ne_zero (m + 1) hz, htz]; ring
+
 /-- Exact algebraic moment expansion of the real-line Cauchy transform to order `m`. -/
 theorem cauchyTransformR_eq_sum_moments_add {f : ℝ → ℂ} {m : ℕ}
     (hf : ∀ j ≤ m, Integrable (fun t : ℝ ↦ (t : ℂ) ^ j * f t)) {z : ℂ} (hz : z.im ≠ 0) :
@@ -154,6 +166,7 @@ theorem cauchyTransformR_eq_sum_moments_add {f : ℝ → ℂ} {m : ℕ}
       · rw [div_div, mul_comm ((t : ℂ) - z)]; ring,
     integral_add hs ((integrable_div_sub (hf m le_rfl) hz).div_const _),
     integral_neg, integral_finsetSum _ hj, integral_div]; simp_rw [integral_div]; ring
+
 /-- Orthogonality remainder formula when the first `n` moments of `f` vanish. -/
 theorem cauchyTransformR_eq_div_pow_of_moments_zero {f : ℝ → ℂ} {n : ℕ}
     (hf : ∀ j ≤ n, Integrable (fun t : ℝ ↦ (t : ℂ) ^ j * f t))
@@ -161,6 +174,7 @@ theorem cauchyTransformR_eq_div_pow_of_moments_zero {f : ℝ → ℂ} {n : ℕ}
     cauchyTransformR f z = cauchyTransformR (fun t ↦ (t : ℂ) ^ n * f t) z / z ^ n := by
   rw [cauchyTransformR_eq_sum_moments_add hf hz, Finset.sum_eq_zero fun j hj ↦ by
     rw [h0 j (Finset.mem_range.mp hj), zero_div], mul_zero, zero_add]
+
 private lemma integral_inv_one_add_sq_univ : ∫ t : ℝ, (1 + t ^ 2)⁻¹ = Real.pi := by
   have hsub : Tendsto (fun R : ℝ ↦ Real.arctan R - Real.arctan (-R)) atTop (𝓝 Real.pi) := by
     simpa [sub_neg_eq_add, add_halves] using (Real.tendsto_arctan_atTop.mono_right
@@ -168,6 +182,7 @@ private lemma integral_inv_one_add_sq_univ : ∫ t : ℝ, (1 + t ^ 2)⁻¹ = Rea
         tendsto_neg_atTop_atBot)
   exact tendsto_nhds_unique (intervalIntegral_tendsto_integral integrable_inv_one_add_sq
     tendsto_neg_atTop_atBot tendsto_id) (hsub.congr fun R ↦ by simp)
+
 private lemma integral_poisson_kernel (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∫ t : ℝ, Real.pi⁻¹ * (ε / ((t - x) ^ 2 + ε ^ 2)) = 1 := by
   rw [integral_const_mul, MeasureTheory.integral_sub_right_eq_self (fun u ↦ ε / (u ^ 2 + ε ^ 2)) x]
@@ -178,6 +193,7 @@ private lemma integral_poisson_kernel (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     integral_const_mul] at hs
   rw [mul_left_cancel₀ (inv_ne_zero hε.ne') hs.symm, integral_inv_one_add_sq_univ,
     inv_mul_cancel₀ Real.pi_ne_zero]
+
 private lemma integrable_poisson_kernel (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     Integrable (fun t : ℝ ↦ Real.pi⁻¹ * (ε / ((t - x) ^ 2 + ε ^ 2))) :=
   (((integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero hε.ne')).comp_sub_right x).const_mul
@@ -185,6 +201,7 @@ private lemma integrable_poisson_kernel (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
       have h1 : (t - x) ^ 2 + ε ^ 2 ≠ 0 := by positivity
       have h2 : 1 + (ε⁻¹ * (t - x)) ^ 2 ≠ 0 := by positivity
       field_simp [hε.ne', h1, h2]; ring)
+
 private lemma cauchyTransformR_sub_conj_eq_poisson {f : ℝ → ℂ} (hf : Integrable f)
     (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     cauchyTransformR f ((x : ℂ) + (ε : ℂ) * Complex.I) -
@@ -203,6 +220,7 @@ private lemma cauchyTransformR_sub_conj_eq_poisson {f : ℝ → ℂ} (hf : Integ
       ((t : ℂ) - ((x : ℂ) + (ε : ℂ) * Complex.I)) * f t = f t * (2 * (ε : ℂ) * Complex.I) by ring]
   field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero, Complex.I_ne_zero,
     Complex.ofReal_ne_zero.mpr (by positivity : (t - x) ^ 2 + ε ^ 2 ≠ 0)]
+
 /-- **Sokhotski--Plemelj Jump Theorem**: `C f (x + i ε) - C f (x - i ε) → f x` as `ε → 0⁺`. -/
 theorem tendsto_cauchyTransformR_sub_conj {f : ℝ → ℂ} (hf : Integrable f) {x : ℝ}
     (hcont : ContinuousAt f x) :
@@ -274,6 +292,7 @@ def fokasItsKitaevMatrix (w : ℝ → ℝ) (P : ℕ → ℝ[X]) (h : ℕ → ℝ
       cauchyTransformR (fun t ↦ (((P n).eval t * w t : ℝ) : ℂ)) z;
     c * ((P (n - 1)).map Complex.ofRealHom).eval z,
       c * cauchyTransformR (fun t ↦ (((P (n - 1)).eval t * w t : ℝ) : ℂ)) z]
+
 /-- Definitional unfolding of `RiemannHilbert.fokasItsKitaevMatrix`. -/
 theorem fokasItsKitaevMatrix_def (w : ℝ → ℝ) (P : ℕ → ℝ[X]) (h : ℕ → ℝ) (n : ℕ) (z : ℂ) :
     fokasItsKitaevMatrix w P h n z = if n = 0 then 1 else
@@ -282,35 +301,46 @@ theorem fokasItsKitaevMatrix_def (w : ℝ → ℝ) (P : ℕ → ℝ[X]) (h : ℕ
           cauchyTransformR (fun t ↦ (((P n).eval t * w t : ℝ) : ℂ)) z;
         c * ((P (n - 1)).map Complex.ofRealHom).eval z,
           c * cauchyTransformR (fun t ↦ (((P (n - 1)).eval t * w t : ℝ) : ℂ)) z] := by rfl
+
 /-- At `n = 0`, `fokasItsKitaevMatrix` is the identity matrix. -/
 @[simp, grind =] theorem fokasItsKitaevMatrix_zero (w : ℝ → ℝ) (P : ℕ → ℝ[X]) (h : ℕ → ℝ) (z : ℂ) :
     fokasItsKitaevMatrix w P h 0 z = 1 := by rfl
+
 /-- The upper-triangular jump matrix `J(x) = !![1, w(x); 0, 1]` on `ℝ`. -/
 def fokasItsKitaevJump (w : ℝ → ℝ) (x : ℝ) : Matrix (Fin 2) (Fin 2) ℂ := !![1, (w x : ℂ); 0, 1]
+
 /-- Definitional unfolding of `RiemannHilbert.fokasItsKitaevJump`. -/
 theorem fokasItsKitaevJump_def (w : ℝ → ℝ) (x : ℝ) :
     fokasItsKitaevJump w x = !![1, (w x : ℂ); 0, 1] := by rfl
+
 /-- The Fokas--Its--Kitaev jump matrix has unit determinant. -/
 @[simp, grind =] theorem det_fokasItsKitaevJump (w : ℝ → ℝ) (x : ℝ) :
     (fokasItsKitaevJump w x).det = 1 := by simp [fokasItsKitaevJump_def, Matrix.det_fin_two]
 section FIK
 variable {w : ℝ → ℝ} {P : ℕ → ℝ[X]} {h : ℕ → ℝ}
 private abbrev cpoly (Q : ℝ[X]) (z : ℂ) : ℂ := (Q.map Complex.ofRealHom).eval z
+
 private abbrev cw (w : ℝ → ℝ) (Q : ℝ[X]) (t : ℝ) : ℂ := ((Q.eval t * w t : ℝ) : ℂ)
+
 private abbrev fikC (r : ℝ) : ℂ := -2 * (Real.pi : ℂ) * Complex.I * (r : ℂ)⁻¹
+
 private lemma cpoly_ofReal (Q : ℝ[X]) (u : ℝ) : cpoly Q (u : ℂ) = ((Q.eval u : ℝ) : ℂ) :=
   Polynomial.eval_map_apply Complex.ofRealHom u
+
 private lemma integrable_cw (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) (Q : ℝ[X]) :
     Integrable (cw w Q) :=
   Complex.ofRealCLM.integrable_comp (integrableOn_univ.mp (hO.integrableOn_eval_mul_weight Q))
+
 private lemma integrable_pow_cw (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h)
     (Q : ℝ[X]) (j : ℕ) : Integrable (fun t : ℝ ↦ (t : ℂ) ^ j * cw w Q t) :=
   (show cw w (X ^ j * Q) = fun t : ℝ ↦ (t : ℂ) ^ j * cw w Q t from
     funext fun t ↦ by simp [cw, Polynomial.eval_mul, Polynomial.eval_pow, mul_assoc]) ▸
     integrable_cw hO (X ^ j * Q)
+
 private lemma integral_pow_cw (w : ℝ → ℝ) (Q : ℝ[X]) (j : ℕ) :
     ∫ t : ℝ, (t : ℂ) ^ j * cw w Q t = (((∫ t : ℝ, t ^ j * Q.eval t * w t : ℝ)) : ℂ) := by
   simpa [cw, mul_assoc] using integral_ofReal (𝕜 := ℂ) (f := fun t : ℝ ↦ t ^ j * Q.eval t * w t)
+
 private lemma christoffelDarboux_complex (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h)
     (m : ℕ) (z ζ : ℂ) :
     (z - ζ) * ∑ j ∈ Finset.range (m + 1), cpoly (P j) z * cpoly (P j) ζ / (h j : ℂ) =
@@ -337,6 +367,7 @@ private lemma christoffelDarboux_complex (hO : Polynomial.IsMonicOrthogonalOn Se
       linear_combination cpoly (P (m + 1)) ζ * hz - cpoly (P (m + 1)) z * hζ]
     field_simp [Complex.ofReal_ne_zero.mpr (hO.normSq_ne_zero m),
       Complex.ofReal_ne_zero.mpr (hO.normSq_ne_zero (m + 1))]; ring
+
 /-- Entrywise holomorphy of `fokasItsKitaevMatrix w P h n` on `{z | z.im ≠ 0}`. -/
 theorem differentiableOn_fokasItsKitaevMatrix
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n) (i j : Fin 2) :
@@ -348,6 +379,7 @@ theorem differentiableOn_fokasItsKitaevMatrix
   fin_cases i <;> fin_cases j <;>
     simp only [fokasItsKitaevMatrix_def, Nat.ne_of_gt hn, ↓reduceIte, Matrix.of_apply]
   exacts [hp n, hc n, (hp (n - 1)).const_mul _, (hc (n - 1)).const_mul _]
+
 /-- Exact unit determinant of the Fokas--Its--Kitaev matrix off `ℝ`. -/
 theorem det_fokasItsKitaevMatrix (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h)
     {n : ℕ} (hn : 1 ≤ n) {z : ℂ} (hz : z.im ≠ 0) : (fokasItsKitaevMatrix w P h n z).det = 1 := by
@@ -397,6 +429,7 @@ theorem det_fokasItsKitaevMatrix (hO : Polynomial.IsMonicOrthogonalOn Set.univ w
           exact div_mul_cancel₀ 1 (Complex.ofReal_ne_zero.mpr (hO.normSq_ne_zero 0))
         · simp only [Ne.symm hj0, ↓reduceIte] at h0; rw [h0, Complex.ofReal_zero, mul_zero]
     rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']; simp
+
 /-- Boundary jump theorem for `fokasItsKitaevMatrix` at points of continuity of `w`. -/
 theorem tendsto_fokasItsKitaevMatrix_jump (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h)
     {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hw : ContinuousAt w x) :
@@ -438,6 +471,7 @@ theorem tendsto_fokasItsKitaevMatrix_jump (hO : Polynomial.IsMonicOrthogonalOn S
     rw [mul_zero] at h1; exact h1.congr fun ε ↦ by dsimp only [cpoly, fikC]; ring
   · have h1 := (hjump (n - 1)).const_mul (fikC (h (n - 1)))
     rw [mul_zero] at h1; exact h1.congr fun ε ↦ by dsimp only [fikC]; ring
+
 /-- Explicit `O(|z.im|⁻¹)` bound for the `(0, 1)` entry of `Y_n(z) * diag(z⁻ⁿ, zⁿ)`. -/
 theorem norm_fokasItsKitaevMatrix_entry01_mul_pow_le
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n)
@@ -450,6 +484,7 @@ theorem norm_fokasItsKitaevMatrix_entry01_mul_pow_le
                      rw [setIntegral_univ] at ho; simp [ho]) hz,
     div_mul_cancel₀ _ (pow_ne_zero n fun h0 ↦ hz (by simp [h0]))]
   exact norm_cauchyTransformR_le (integrable_pow_cw hO (P n) n) hz
+
 /-- Explicit `O(|z.im|⁻¹)` bound for the `(1, 1)` entry of `Y_n(z) * diag(z⁻ⁿ, zⁿ) - 1`. -/
 theorem norm_fokasItsKitaevMatrix_entry11_mul_pow_sub_one_le
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n)
@@ -484,6 +519,7 @@ theorem norm_fokasItsKitaevMatrix_entry11_mul_pow_sub_one_le
       (norm_cauchyTransformR_le (integrable_pow_cw hO (P m) (m + 1)) hz)
       (by have := hO.normSq_pos m; positivity)).trans_eq
       (by field_simp [Real.pi_ne_zero, hO.normSq_ne_zero m, abs_ne_zero.mpr hz])
+
 private lemma tendsto_poly_mul_inv_pow {Q : ℝ[X]} {n : ℕ} (hdeg : Q.natDegree ≤ n)
     {l : Filter ℂ} (hl : Tendsto (fun z : ℂ ↦ ‖z‖) l atTop) :
     Tendsto (fun z : ℂ ↦ cpoly Q z * z⁻¹ ^ n) l (𝓝 ((Q.coeff n : ℂ))) := by
@@ -507,6 +543,7 @@ private lemma tendsto_poly_mul_inv_pow {Q : ℝ[X]} {n : ℕ} (hdeg : Q.natDegre
     set d := n - j; have hs : n = j + d :=
       (Nat.add_sub_of_le (le_of_lt (Finset.mem_range.mp hj))).symm
     conv_lhs => rw [hs, pow_add, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ hz0, one_pow, one_mul]
+
 /-- Asymptotic normalization of `fokasItsKitaevMatrix` along any filter where `|z.im| → ∞`. -/
 theorem tendsto_fokasItsKitaevMatrix_mul_diag_of_tendsto_abs_im
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n)
@@ -541,6 +578,7 @@ theorem tendsto_fokasItsKitaevMatrix_mul_diag_of_tendsto_abs_im
       simpa [Real.norm_of_nonneg (norm_nonneg _)] using
         norm_fokasItsKitaevMatrix_entry11_mul_pow_sub_one_le hO hn (abs_pos.mp hz))
       (tendsto_inv_mul_const_zero hl _ _)
+
 /-- Vertical-ray asymptotic normalization of `fokasItsKitaevMatrix` as `|y| → ∞`. -/
 theorem tendsto_fokasItsKitaevMatrix_mul_diag_im
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
@@ -568,6 +606,7 @@ theorem fokasItsKitaevMatrix_inv_mul_entry10
       fokasItsKitaevMatrix_def, Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     rw [mul_assoc (2 * (Real.pi : ℂ) * Complex.I), christoffelDarboux_complex hO m z ζ]; ring
+
 /-- Real-line Christoffel--Darboux kernel recovery from the first column of `Y_n`. -/
 theorem christoffelDarbouxKernel_eq_fokasItsKitaev
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n)
@@ -588,6 +627,7 @@ theorem christoffelDarbouxKernel_eq_fokasItsKitaev
     field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero, Complex.I_ne_zero,
       sub_ne_zero.mpr (Complex.ofReal_injective.ne hxy),
         hm]; linear_combination (eq_div_iff hm).mp hcd
+
 /-- Exact recovery of the symmetrized weighted Christoffel--Darboux kernel from the
 Fokas--Its--Kitaev matrix. -/
 theorem weightedChristoffelDarbouxKernel_eq_fokasItsKitaev
@@ -598,6 +638,7 @@ theorem weightedChristoffelDarbouxKernel_eq_fokasItsKitaev
         (fokasItsKitaevMatrix w P h n (y : ℂ) 0 0 * fokasItsKitaevMatrix w P h n (x : ℂ) 1 0 -
           fokasItsKitaevMatrix w P h n (y : ℂ) 1 0 * fokasItsKitaevMatrix w P h n (x : ℂ) 0 0) := by
   rw [Complex.ofReal_mul, christoffelDarbouxKernel_eq_fokasItsKitaev hO hn hxy, ← mul_assoc]
+
 /-- **Liouville Uniqueness** for the Fokas--Its--Kitaev Riemann--Hilbert problem. -/
 theorem fokasItsKitaevMatrix_unique_of_entire_ratio
     (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h) {n : ℕ} (hn : 1 ≤ n)
@@ -620,6 +661,7 @@ theorem fokasItsKitaevMatrix_unique_of_entire_ratio
   rw [← Matrix.mul_one (M z), ← Matrix.nonsing_inv_mul _
     (by rw [det_fokasItsKitaevMatrix hO hn hz]; exact isUnit_one), ← Matrix.mul_assoc, hME z hz,
     hE1, Matrix.one_mul]
+
 /-- **Converse FIK Characterization**: monic `Q` of degree `n` with `C(Q w)(I y) * (I y)^n → 0`
 equals `P n`. -/
 theorem eq_of_fokasItsKitaev_asymptotics (hO : Polynomial.IsMonicOrthogonalOn Set.univ w P h)
@@ -772,6 +814,7 @@ theorem fokasItsKitaevMatrix_half_sq_witness :
   exact ⟨hO, fun _ hn _ hz ↦ det_fokasItsKitaevMatrix hO hn hz, fun _ hn _ ↦
     tendsto_fokasItsKitaevMatrix_jump hO hn hcont.continuousAt,
     fun _ hn _ _ hxy ↦ christoffelDarbouxKernel_eq_fokasItsKitaev hO hn hxy⟩
+
 /-- Sharpness witness: scaling row 1 of the Gaussian FIK matrix by `2` gives `det = 2 ≠ 1`. -/
 theorem not_det_eq_one_misscaled_witness :
     let w : ℝ → ℝ := fun x ↦ Real.exp (-(x ^ 2 / 2))

@@ -131,25 +131,33 @@ variable {A R : Type*} [CommRing A] [CommRing R] [Algebra A R] {F : FormalGroup 
 
 /-- The scalar `0 : A` acts by the zero endomorphism of `F`. -/
 @[simp, grind =] theorem action_zero : M.action 0 = 0 := map_zero M.action
+
 /-- The scalar `1 : A` acts by the identity endomorphism of `F`. -/
 @[simp, grind =] theorem action_one : M.action 1 = 1 := map_one M.action
+
 /-- Addition in `A` maps to formal addition of endomorphisms of `F`. -/
 @[simp, grind =] theorem action_add (a b : A) :
     M.action (a + b) = M.action a + M.action b := map_add M.action a b
+
 /-- Negation in `A` maps to formal negation of endomorphisms of `F`. -/
 @[simp, grind =] theorem action_neg (a : A) : M.action (-a) = -M.action a := map_neg M.action a
+
 /-- Subtraction in `A` maps to formal subtraction of endomorphisms of `F`. -/
 @[simp, grind =] theorem action_sub (a b : A) :
     M.action (a - b) = M.action a - M.action b := map_sub M.action a b
+
 /-- Multiplication in `A` maps to composition of endomorphisms of `F`. -/
 @[simp, grind =] theorem action_mul (a b : A) :
     M.action (a * b) = M.action a * M.action b := map_mul M.action a b
+
 /-- Powers in `A` map to iterated composition of endomorphisms of `F`. -/
 @[simp, grind =] theorem action_pow (a : A) (n : ℕ) :
     M.action (a ^ n) = M.action a ^ n := map_pow M.action a n
+
 /-- Natural-number casts in `A` act by `F.nsmulHom`. -/
 @[grind =] theorem action_natCast (n : ℕ) :
     M.action n = F.nsmulHom n := map_natCast M.action n
+
 /-- Integer casts in `A` act by `F.zsmulHom`. -/
 @[grind =] theorem action_intCast (z : ℤ) :
     M.action z = F.zsmulHom z := map_intCast M.action z

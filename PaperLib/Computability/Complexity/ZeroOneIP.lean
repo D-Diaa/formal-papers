@@ -177,6 +177,7 @@ lemma zeroOneIPTokens_def (I : ZeroOneIPInstance) :
 /-- Canonical prefix-free unary bit-string encoding of `I : ZeroOneIPInstance`. -/
 def encodeZeroOneIP (I : ZeroOneIPInstance) : List Bool :=
   (zeroOneIPTokens I).flatMap encodeUnaryNat
+
 lemma encodeZeroOneIP_def (I : ZeroOneIPInstance) :
     encodeZeroOneIP I = (zeroOneIPTokens I).flatMap encodeUnaryNat := rfl
 
@@ -327,20 +328,27 @@ def rhsNeg (I : ZeroOneIPInstance) (i : ℕ) : ℕ :=
 
 lemma matrixPos_def (I : ZeroOneIPInstance) (i j : ℕ) : I.matrixPos i j =
     if h : i < I.numRows ∧ j < I.numVars then (I.matrix ⟨i, h.1⟩ ⟨j, h.2⟩).toNat else 0 := rfl
+
 lemma matrixNeg_def (I : ZeroOneIPInstance) (i j : ℕ) : I.matrixNeg i j =
     if h : i < I.numRows ∧ j < I.numVars then (-(I.matrix ⟨i, h.1⟩ ⟨j, h.2⟩)).toNat else 0 := rfl
+
 lemma rhsPos_def (I : ZeroOneIPInstance) (i : ℕ) :
     I.rhsPos i = if h : i < I.numRows then (I.rhs ⟨i, h⟩).toNat else 0 := rfl
+
 lemma rhsNeg_def (I : ZeroOneIPInstance) (i : ℕ) :
     I.rhsNeg i = if h : i < I.numRows then (-(I.rhs ⟨i, h⟩)).toNat else 0 := rfl
+
 @[simp, grind =] lemma matrixPos_of_lt {I : ZeroOneIPInstance} {i j : ℕ}
     (hi : i < I.numRows) (hj : j < I.numVars) :
     I.matrixPos i j = (I.matrix ⟨i, hi⟩ ⟨j, hj⟩).toNat := dite_eq_left ⟨hi, hj⟩
+
 @[simp, grind =] lemma matrixNeg_of_lt {I : ZeroOneIPInstance} {i j : ℕ}
     (hi : i < I.numRows) (hj : j < I.numVars) :
     I.matrixNeg i j = (-(I.matrix ⟨i, hi⟩ ⟨j, hj⟩)).toNat := dite_eq_left ⟨hi, hj⟩
+
 @[simp, grind =] lemma rhsPos_of_lt {I : ZeroOneIPInstance} {i : ℕ} (hi : i < I.numRows) :
     I.rhsPos i = (I.rhs ⟨i, hi⟩).toNat := dite_eq_left hi
+
 @[simp, grind =] lemma rhsNeg_of_lt {I : ZeroOneIPInstance} {i : ℕ} (hi : i < I.numRows) :
     I.rhsNeg i = (-(I.rhs ⟨i, hi⟩)).toNat := dite_eq_left hi
 end ZeroOneIPInstance
@@ -621,9 +629,11 @@ private lemma lit_sum_eq {n : ℕ} (v₀ : Fin n) (pol : Bool) (τ : Fin n → B
 
 private lemma row_lt (Φ : ThreeSATInstance) (i : Fin (threeSATToZeroOneIP Φ).numRows) :
     i.1 < Φ.clauses.length := i.2
+
 private lemma slk0_lt (Φ : ThreeSATInstance) (i : Fin (threeSATToZeroOneIP Φ).numRows) :
     Φ.numVars + 2 * i.1 < (threeSATToZeroOneIP Φ).numVars := by
   have := row_lt Φ i; change Φ.numVars + 2 * i.1 < Φ.numVars + 2 * Φ.clauses.length; omega
+
 private lemma slk1_lt (Φ : ThreeSATInstance) (i : Fin (threeSATToZeroOneIP Φ).numRows) :
     Φ.numVars + 2 * i.1 + 1 < (threeSATToZeroOneIP Φ).numVars := by
   have := row_lt Φ i; change Φ.numVars + 2 * i.1 + 1 < Φ.numVars + 2 * Φ.clauses.length; omega
@@ -969,6 +979,7 @@ theorem inP_zeroOneIPLanguage_iff_eq :
 theorem threeSATToZeroOneIP_satWitness_mem :
     threeSATToZeroOneIP satWitnessThreeSAT ∈ zeroOneIPLanguage :=
   (threeSATToZeroOneIP_mem_iff satWitnessThreeSAT).mpr satWitnessThreeSAT_mem
+
 /-- No-instance witness under Karp's reduction. -/
 theorem threeSATToZeroOneIP_unsatWitness_not_mem :
     threeSATToZeroOneIP unsatWitnessThreeSAT ∉ zeroOneIPLanguage := fun h ↦

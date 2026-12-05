@@ -10,10 +10,11 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoOpTame
 /-!
 # Picard Estimates in Weighted Phase-Space Norms
 
-Establishes weighted-derivative $H^m$ and $\nu$-dissipation norms (`wPhaseNormSq`,
-`wPhaseNuNormSq`, `wPhaseNuInvNormSq`), uniform-on-$[0, 1]$ bounds for `guoS`, kernel-weighted
-inhomogeneous Duhamel bounds, `guoLinearK` finite-rank/commutator bounds, and $H^N$ ($N \ge d + 2$)
-$L^2$ and $\nu^{-1} L^2$ bilinear bounds for $\Gamma^{\theta_R}$.
+Establishes velocity-derivative-weighted $H^m$, $\nu$-dissipation, and $\nu^{-1}$-dissipation
+norms (`wPhaseNormSq`, `wPhaseNuNormSq`, `wPhaseNuInvNormSq`) together with comparison and
+addition bounds, uniform-on-$[0, 1]$ weighted phase-space bounds for `guoS`
+(`exists_guoS_wPhase_bounds`), and preservation of `IsDuhamelForcing` under `guoDuhamel`
+(`isDuhamelForcing_guoDuhamel`).
 -/
 
 @[expose] public section

@@ -102,6 +102,7 @@ def ghZeroSetoid : Setoid NonemptyMetricSpace.{u} where
 
 /-- Quotient of nonempty metric spaces in universe `u` modulo zero Gromov–Hausdorff distance. -/
 def GHZeroClass : Type (u + 1) := Quotient ghZeroSetoid.{u}
+
 /-- `GHZeroClass` is inhabited by the class of `ULift PUnit`. -/
 instance instInhabitedGHZeroClass : Inhabited GHZeroClass.{u} :=
   ⟨Quotient.mk ghZeroSetoid.{u} ⟨ULift.{u} PUnit⟩⟩
@@ -187,8 +188,10 @@ def mkOfFinite (M : Type u) [MetricSpace M] [Nonempty M]
 
 /-- Canonical basepoint $[X_0] \in \mathrm{GHCloud}(X_0)$. -/
 def basepoint [Nonempty X₀] : GHCloud X₀ := mkOfFinite X₀ (by simp)
+
 /-- Equational unfolding of `Metric.GHCloud.basepoint`. -/
 theorem basepoint_def [Nonempty X₀] : (basepoint : GHCloud X₀) = mkOfFinite X₀ (by simp) := rfl
+
 /-- `GHCloud X₀` is inhabited by `GHCloud.basepoint` when `X₀` is nonempty. -/
 instance instInhabited [Nonempty X₀] : Inhabited (GHCloud X₀) := ⟨basepoint⟩
 

@@ -51,11 +51,13 @@ $\mathrm{ang}(b, a, c) = \pi / 2$. -/
 def ArePerpendicular (L : Set (Set P)) (ang : P → P → P → ℝ) (l₁ l₂ : Set P) : Prop :=
   l₁ ∈ L ∧ l₂ ∈ L ∧ l₁ ≠ l₂ ∧
     ∃ a ∈ l₁ ∩ l₂, ∃ b ∈ l₁ \ {a}, ∃ c ∈ l₂ \ {a}, ang b a c = Real.pi / 2
+
 /-- Definitional unfolding of `BirkhoffGeometry.ArePerpendicular`. -/
 lemma arePerpendicular_def (L : Set (Set P)) (ang : P → P → P → ℝ) (l₁ l₂ : Set P) :
     ArePerpendicular L ang l₁ l₂ =
       (l₁ ∈ L ∧ l₂ ∈ L ∧ l₁ ≠ l₂ ∧
         ∃ a ∈ l₁ ∩ l₂, ∃ b ∈ l₁ \ {a}, ∃ c ∈ l₂ \ {a}, ang b a c = Real.pi / 2) := rfl
+
 /-- Characterization of `BirkhoffGeometry.ArePerpendicular` via distinct intersecting lines
 forming a right angle. -/
 @[simp, grind =] lemma arePerpendicular_iff {L : Set (Set P)} {ang : P → P → P → ℝ}
@@ -63,18 +65,23 @@ forming a right angle. -/
     ArePerpendicular L ang l₁ l₂ ↔
       l₁ ∈ L ∧ l₂ ∈ L ∧ l₁ ≠ l₂ ∧
         ∃ a ∈ l₁ ∩ l₂, ∃ b ∈ l₁ \ {a}, ∃ c ∈ l₂ \ {a}, ang b a c = Real.pi / 2 := Iff.rfl
+
 /-- The left line in a perpendicular pair belongs to $L$. -/
 lemma ArePerpendicular.mem_left {L : Set (Set P)} {ang : P → P → P → ℝ} {l₁ l₂ : Set P}
     (h : ArePerpendicular L ang l₁ l₂) : l₁ ∈ L := (arePerpendicular_iff.mp h).1
+
 /-- The right line in a perpendicular pair belongs to $L$. -/
 lemma ArePerpendicular.mem_right {L : Set (Set P)} {ang : P → P → P → ℝ} {l₁ l₂ : Set P}
     (h : ArePerpendicular L ang l₁ l₂) : l₂ ∈ L := (arePerpendicular_iff.mp h).2.1
+
 /-- Perpendicular lines are distinct ($l_1 \neq l_2$). -/
 theorem ArePerpendicular.ne {L : Set (Set P)} {ang : P → P → P → ℝ} {l₁ l₂ : Set P}
     (h : ArePerpendicular L ang l₁ l₂) : l₁ ≠ l₂ := (arePerpendicular_iff.mp h).2.2.1
+
 /-- Irreflexivity of line perpendicularity: no subset $l$ satisfies $l \perp l$. -/
 theorem ArePerpendicular.irrefl (L : Set (Set P)) (ang : P → P → P → ℝ) (l : Set P) :
     ¬ ArePerpendicular L ang l l := fun h ↦ h.ne rfl
+
 /-- Symmetry of `BirkhoffGeometry.ArePerpendicular` whenever $\mathrm{ang}$ is symmetric in its
 outer arguments. -/
 theorem ArePerpendicular.symm {L : Set (Set P)} {ang : P → P → P → ℝ}
@@ -83,23 +90,28 @@ theorem ArePerpendicular.symm {L : Set (Set P)} {ang : P → P → P → ℝ}
   obtain ⟨hl₁, hl₂, hne, a, ⟨ha₁, ha₂⟩, b, hb, c, hc, hang⟩ := arePerpendicular_iff.mp h
   exact arePerpendicular_iff.mpr
     ⟨hl₂, hl₁, hne.symm, a, ⟨ha₂, ha₁⟩, c, hc, b, hb, (hsym c a b).trans hang⟩
+
 /-- Point $q \in P$ is an *orthogonal foot* of $p$ on $l$ if $l \in L$, $q \in l$, and either
 $p = q$ or $p \neq q$ with $\overleftrightarrow{pq} \perp l$. -/
 def IsPerpFoot (L : Set (Set P)) (ang : P → P → P → ℝ) (p : P) (l : Set P) (q : P) : Prop :=
   l ∈ L ∧ q ∈ l ∧ (p = q ∨ p ≠ q ∧ ArePerpendicular L ang (lineThrough L p q) l)
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsPerpFoot`. -/
 lemma isPerpFoot_def (L : Set (Set P)) (ang : P → P → P → ℝ) (p : P) (l : Set P) (q : P) :
     IsPerpFoot L ang p l q =
       (l ∈ L ∧ q ∈ l ∧ (p = q ∨ p ≠ q ∧ ArePerpendicular L ang (lineThrough L p q) l)) := rfl
+
 /-- Characterization of `BirkhoffGeometry.IsPerpFoot` via incidence on $l$ and either equality or
 perpendicularity of $\overleftrightarrow{pq}$ to $l$. -/
 @[simp, grind =] lemma isPerpFoot_iff {L : Set (Set P)} {ang : P → P → P → ℝ}
     {p : P} {l : Set P} {q : P} :
     IsPerpFoot L ang p l q ↔
       l ∈ L ∧ q ∈ l ∧ (p = q ∨ p ≠ q ∧ ArePerpendicular L ang (lineThrough L p q) l) := Iff.rfl
+
 /-- The target line $l$ of an orthogonal foot belongs to $L$. -/
 lemma IsPerpFoot.line_mem {L : Set (Set P)} {ang : P → P → P → ℝ} {p : P} {l : Set P} {q : P}
     (h : IsPerpFoot L ang p l q) : l ∈ L := (isPerpFoot_iff.mp h).1
+
 /-- An orthogonal foot $q$ of $p$ on $l$ belongs to $l$. -/
 lemma IsPerpFoot.mem {L : Set (Set P)} {ang : P → P → P → ℝ} {p : P} {l : Set P} {q : P}
     (h : IsPerpFoot L ang p l q) : q ∈ l := (isPerpFoot_iff.mp h).2.1
@@ -144,6 +156,7 @@ lemma lineThrough_eq_of_metricBetween (hL : IsIncidenceGeometry L) {a b c : P}
     lineThrough L a b = lineThrough L a c ∧ lineThrough L b c = lineThrough L a c := by
   have hm := lineThrough_eq_of_metricBetween_mid hL habc
   exact ⟨(lineThrough_comm L a b).trans (hm.2.trans hm.1.symm), hm.1.symm⟩
+
 private lemma lineThrough_eq_of_mem_metricRay_sdiff (hL : IsIncidenceGeometry L) {a c q : P}
     (hac : a ≠ c) (hq : q ∈ metricRay L d a c \ {a}) :
     lineThrough L a q = lineThrough L a c := by
@@ -152,6 +165,7 @@ private lemma lineThrough_eq_of_mem_metricRay_sdiff (hL : IsIncidenceGeometry L)
     (mem_lineThrough_right L a c) hac hq.1
   exact (eq_lineThrough_of_mem hL haq (lineThrough_mem hL hac)
     (mem_lineThrough_left L a c) hql).symm
+
 private lemma not_areCollinear_of_lineThrough_eq (hL : IsIncidenceGeometry L) {a b c x : P}
     (hnc : ¬ AreCollinear L a b c) (hax : a ≠ x) (heq : lineThrough L a x = lineThrough L a c) :
     ¬ AreCollinear L a b x := fun hcol ↦ by
@@ -159,6 +173,7 @@ private lemma not_areCollinear_of_lineThrough_eq (hL : IsIncidenceGeometry L) {a
     heq ▸ (areCollinear_iff_mem_lineThrough hL hax b).mp hcol.perm₂₃
   exact hnc ((areCollinear_iff_mem_lineThrough hL
     (ne₁₃_of_not_areCollinear hL hnc) b).mpr hb_ac).perm₂₃
+
 /-- Extending a segment beyond $y$ by any positive length $r > 0$ produces a point $z$ with
 $x * y * z$ and $d(y, z) = r$. -/
 lemma exists_metricBetween_dist_eq (hM : IsMetricGeometry L d) {x y : P} (hxy : x ≠ y)
@@ -168,6 +183,7 @@ lemma exists_metricBetween_dist_eq (hM : IsMetricGeometry L d) {x y : P} (hxy : 
     (by positivity : 0 ≤ d x y + r)
   have hxyz := hM.metricBetween_of_mem_metricRay_of_dist_gt hxy hz_ray (by linarith)
   exact ⟨z, hxyz, by linarith [(metricBetween_iff.mp hxyz).2.2.2.2]⟩
+
 /-- Replacing one side endpoint $c$ of $\angle bac$ by a point $m$ strictly between $a$ and $c$
 preserves the angle measure $\mathrm{ang}(b, a, m) = \mathrm{ang}(b, a, c)$. -/
 lemma ang_eq_of_metricBetween_mid (hG : IsProtractorGeometry L d ang) {a b m c : P}
@@ -175,6 +191,7 @@ lemma ang_eq_of_metricBetween_mid (hG : IsProtractorGeometry L d ang) {a b m c :
   obtain ⟨ham, _, hac, _, _⟩ := metricBetween_iff.mp hamc
   exact (hG.ang_eq_of_mem_metricRay hab hac (right_mem_metricRay_sdiff hab)
     ⟨mem_metricRay_iff.mpr (Or.inr (Or.inr (Or.inl hamc))), fun h ↦ ham h.symm⟩).symm
+
 /-- Every line $l \in L$ in a metric geometry contains a point distinct from any given point $p$. -/
 lemma exists_mem_line_sdiff (hM : IsMetricGeometry L d) {l : Set P} (hl : l ∈ L) (p : P) :
     ∃ q : P, q ∈ l \ {p} := by
@@ -184,6 +201,7 @@ lemma exists_mem_line_sdiff (hM : IsMetricGeometry L d) {l : Set P} (hl : l ∈ 
   · exact ⟨x₁, x₁.2, fun h1 ↦ by
       linarith [congrArg f (Subtype.ext (h0.trans (Set.mem_singleton_iff.mp h1).symm))]⟩
   · exact ⟨x₀, x₀.2, h0⟩
+
 private lemma mem_ray_or_metricBetween_of_mem_line_sdiff (hM : IsMetricGeometry L d)
     {l : Set P} (hl : l ∈ L) {a b x : P} (ha : a ∈ l) (hb : b ∈ l \ {a}) (hx : x ∈ l \ {a}) :
     x ∈ metricRay L d a b \ {a} ∨ MetricBetween L d x a b := by
@@ -211,6 +229,7 @@ private lemma mem_ray_or_metricBetween_of_mem_line_sdiff (hM : IsMetricGeometry 
     · exact Or.inr ⟨h2, lt_of_le_of_ne hle hfne⟩
     · linarith
   · exact Or.inl ⟨hxb, hx.2⟩
+
 /-- **Exterior Angle Inequality (Left Remote Interior Angle)**: for non-collinear $(a, b, c)$ and
 $b * c * e$, $\mathrm{ang}(b, a, c) < \mathrm{ang}(a, c, e)$. -/
 theorem IsNeutralGeometry.ang_lt_exterior_left (hN : IsNeutralGeometry L d ang) {a b c e : P}
@@ -274,6 +293,7 @@ theorem IsNeutralGeometry.ang_lt_exterior_left (hN : IsNeutralGeometry L d ang) 
   linarith [(hasProtractorAdditionLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.2).1
     c a e f hnc_cae hf_int, hG.ang_pos_of_not_areCollinear
     (hL.ne_and_not_areCollinear_of_mem_angleInterior hnc_cae hf_int).2.2]
+
 /-- **Exterior Angle Inequality (Right Remote Interior Angle)**: for non-collinear $(a, b, c)$ and
 $b * c * e$, $\mathrm{ang}(a, b, c) < \mathrm{ang}(a, c, e)$. -/
 theorem IsNeutralGeometry.ang_lt_exterior_right (hN : IsNeutralGeometry L d ang) {a b c e : P}
@@ -290,6 +310,7 @@ theorem IsNeutralGeometry.ang_lt_exterior_right (hN : IsNeutralGeometry L d ang)
   rw [hG.ang_eq_of_metricBetween_vertical hnc_cbe' hbce (hace'.symm hM.isDistanceFunction),
     hG.ang_comm e c a] at hlt
   exact hlt
+
 /-- **Two-Angle Sum Inequality**: in any neutral geometry, the sum of any two interior angles of a
 non-collinear triangle is strictly less than $\pi$. -/
 theorem IsNeutralGeometry.ang_add_ang_lt_pi (hN : IsNeutralGeometry L d ang) {a b c : P}
@@ -301,6 +322,7 @@ theorem IsNeutralGeometry.ang_add_ang_lt_pi (hN : IsNeutralGeometry L d ang) {a 
   have hsupp := hG.ang_add_ang_eq_pi_of_metricBetween hbce (fun h ↦ hnc h.perm₁₃)
   rw [hG.ang_comm b c a] at hsupp
   linarith [hN.ang_lt_exterior_right hnc hbce]
+
 /-- **Angle-Angle-Side (AAS) Congruence** for non-collinear triangles in a neutral geometry. -/
 theorem IsNeutralGeometry.areCongruentTriangles_of_aas (hN : IsNeutralGeometry L d ang)
     {a b c a' b' c' : P} (hnc : ¬ AreCollinear L a b c) (hnc' : ¬ AreCollinear L a' b' c')
@@ -337,6 +359,7 @@ theorem IsNeutralGeometry.areCongruentTriangles_of_aas (hN : IsNeutralGeometry L
   · exact (huniq c ⟨right_mem_metricRay L d a c, heq_d.symm.trans hdaq⟩).symm
   · exact False.elim (hnot_btw hnc_abq
       (hM.metricBetween_of_mem_metricRay_of_dist_gt hac hq_ray hgt) hang_aqb_eq.symm)
+
 /-- **Scalene Inequality (Forward)**: if $d(a, c) < d(a, b)$ in a non-collinear triangle
 $\triangle abc$, then $\mathrm{ang}(a, b, c) < \mathrm{ang}(a, c, b)$. -/
 theorem IsNeutralGeometry.ang_lt_ang_of_dist_lt_dist (hN : IsNeutralGeometry L d ang) {a b c : P}
@@ -363,6 +386,7 @@ theorem IsNeutralGeometry.ang_lt_ang_of_dist_lt_dist (hN : IsNeutralGeometry L d
   linarith [(hasProtractorAdditionLaws_iff.mp (isProtractorGeometry_iff.mp hG).2.2).1
     c a b w hnc_cab hw_int, hG.ang_pos_of_not_areCollinear
     (hL.ne_and_not_areCollinear_of_mem_angleInterior hnc_cab hw_int).2.2]
+
 /-- **Scalene Inequality**: in any non-collinear triangle $\triangle abc$, $d(a, c) < d(a, b)$
 holds if and only if $\mathrm{ang}(a, b, c) < \mathrm{ang}(a, c, b)$. -/
 theorem IsNeutralGeometry.dist_lt_dist_iff_ang_lt_ang (hN : IsNeutralGeometry L d ang) {a b c : P}
@@ -372,6 +396,7 @@ theorem IsNeutralGeometry.dist_lt_dist_iff_ang_lt_ang (hN : IsNeutralGeometry L 
   · exact hlt
   · exact False.elim (ne_of_lt hang ((hN.dist_eq_iff_ang_eq hnc).mp heq.symm))
   · exact False.elim (lt_asymm hang (hN.ang_lt_ang_of_dist_lt_dist (fun h ↦ hnc h.perm₂₃) hgt))
+
 /-- **Strict Non-Collinear Triangle Inequality**: for every non-collinear triple $(a, b, c)$,
 $d(a, c) < d(a, b) + d(b, c)$. -/
 theorem IsNeutralGeometry.dist_lt_add_of_not_areCollinear (hN : IsNeutralGeometry L d ang)
@@ -400,6 +425,7 @@ theorem IsNeutralGeometry.dist_lt_add_of_not_areCollinear (hN : IsNeutralGeometr
     c a e b hnc_cae hb_int
   have hd_lt := (hN.dist_lt_dist_iff_ang_lt_ang hnc_aec).mpr (by linarith)
   linarith
+
 /-- **Global Metric Triangle Inequality**: in any neutral geometry, $d(p, r) \le d(p, q) + d(q, r)$
 for all $p, q, r \in P$. -/
 theorem IsNeutralGeometry.dist_triangle (hN : IsNeutralGeometry L d ang) (p q r : P) :
@@ -412,6 +438,7 @@ theorem IsNeutralGeometry.dist_triangle (hN : IsNeutralGeometry L d ang) (p q r 
       ← hf.abs_sub_eq ⟨q, hq⟩ ⟨r, hr⟩]
     exact abs_sub_le (f ⟨p, hp⟩) (f ⟨q, hq⟩) (f ⟨r, hr⟩)
   · exact (hN.dist_lt_add_of_not_areCollinear hcol).le
+
 /-- **Triangle Inequality Equality Criterion**: in any neutral geometry,
 $d(p, r) = d(p, q) + d(q, r)$ holds if and only if $p = q$, $q = r$, or $p * q * r$. -/
 theorem IsNeutralGeometry.dist_eq_add_iff (hN : IsNeutralGeometry L d ang) {p q r : P} :
@@ -429,20 +456,24 @@ theorem IsNeutralGeometry.dist_eq_add_iff (hN : IsNeutralGeometry L d ang) {p q 
     · rw [hd.self, zero_add]
     · rw [hd.self, add_zero]
     · exact (metricBetween_iff.mp hpqr).2.2.2.2.symm
+
 /-- Symmetry of `BirkhoffGeometry.ArePerpendicular` in any protractor geometry. -/
 theorem IsProtractorGeometry.arePerpendicular_comm (hG : IsProtractorGeometry L d ang)
     {l₁ l₂ : Set P} : ArePerpendicular L ang l₁ l₂ ↔ ArePerpendicular L ang l₂ l₁ :=
   ⟨fun h ↦ h.symm hG.ang_comm, fun h ↦ h.symm hG.ang_comm⟩
+
 /-- Perpendicular lines in any protractor geometry are distinct. -/
 theorem IsProtractorGeometry.ne_of_arePerpendicular (hG : IsProtractorGeometry L d ang)
     {l₁ l₂ : Set P} (h : ArePerpendicular L ang l₁ l₂) : l₁ ≠ l₂ :=
   (hG.arePerpendicular_comm.mp h).ne.symm
+
 /-- Any two perpendicular lines in an incidence geometry intersect in a unique point. -/
 theorem IsIncidenceGeometry.existsUnique_mem_inter_of_arePerpendicular
     (hL : IsIncidenceGeometry L) {l₁ l₂ : Set P} (h : ArePerpendicular L ang l₁ l₂) :
     ∃! a : P, a ∈ l₁ ∩ l₂ := by
   obtain ⟨hl₁, hl₂, hne, a, ha, _, _, _, _, _⟩ := arePerpendicular_iff.mp h
   exact ⟨a, ha, fun x hx ↦ subsingleton_inter_of_mem_ne hL hl₁ hl₂ hne hx ha⟩
+
 /-- **Universal Right-Angle Property of Perpendicular Lines**: in a protractor geometry, if
 $l_1 \perp l_2$ and $a \in l_1 \cap l_2$, then $\mathrm{ang}(b, a, c) = \pi / 2$ for every
 $b \in l_1 \setminus \{a\}$ and every $c \in l_2 \setminus \{a\}$. -/
@@ -475,6 +506,7 @@ theorem IsProtractorGeometry.ang_eq_pi_div_two_of_arePerpendicular
       exact hb.2 (subsingleton_inter_of_mem_ne hL hl₁ hl₂ hne ⟨hb.1, hb_l₂⟩ ha)
     have hsupp := hG.ang_add_ang_eq_pi_of_metricBetween hbtw hnc
     rw [hG.ang_comm c a b, hang_b_c₀] at hsupp; linarith
+
 /-- **Unique Erected Perpendicular**: in any protractor geometry, for every line $l \in L$ and
 every point $p \in l$, there exists a unique line $m$ containing $p$ with $l \perp m$. -/
 theorem IsProtractorGeometry.existsUnique_arePerpendicular_mem
@@ -527,6 +559,7 @@ theorem IsProtractorGeometry.existsUnique_arePerpendicular_mem
         (oppositeSide_iff.mp hopp).2.1 : x' ∈ h ∪ h').resolve_right
         fun hx'_h' ↦ hnss (Or.inr ⟨hxh', hx'_h'⟩)
     exact hmem_ray ⟨hl_px' ▸ mem_lineThrough_right L p x', fun h ↦ hpx' h.symm⟩ hx'_h
+
 /-- **Unique Dropped Perpendicular**: in any neutral geometry, for every line $l \in L$ and every
 external point $p \notin l$, there exists a unique line $m$ containing $p$ with $m \perp l$. -/
 theorem IsNeutralGeometry.existsUnique_arePerpendicular_notMem
@@ -612,6 +645,7 @@ theorem IsNeutralGeometry.existsUnique_arePerpendicular_notMem
         ⟨hql, Ne.symm hqq'⟩,
       hG.ang_eq_pi_div_two_of_arePerpendicular hperp_pq ⟨mem_lineThrough_right L p q, hql⟩
         ⟨mem_lineThrough_left L p q, hpq⟩ ⟨hq'_l, hqq'⟩]
+
 /-- **Existence and Uniqueness of Orthogonal Foot**: in any neutral geometry, every point $p \in P$
 admits a unique orthogonal foot $q$ on any line $l \in L$. -/
 theorem IsNeutralGeometry.existsUnique_isPerpFoot (hN : IsNeutralGeometry L d ang) {l : Set P}
@@ -631,31 +665,38 @@ theorem IsNeutralGeometry.existsUnique_isPerpFoot (hN : IsNeutralGeometry L d an
     · exact False.elim (hp hq'l)
     · have hm'_eq := huniq_m (lineThrough L p q') ⟨mem_lineThrough_left L p q', hperp'⟩
       exact huniq_q q' ⟨hm'_eq ▸ mem_lineThrough_right L p q', hq'l⟩
+
 /-- The canonical orthogonal foot of $p \in P$ on $l \in L$ in a neutral geometry. -/
 noncomputable def IsNeutralGeometry.perpFoot (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (p : P) : P :=
   (hN.existsUnique_isPerpFoot hl p).choose
+
 /-- Definitional unfolding of `BirkhoffGeometry.IsNeutralGeometry.perpFoot`. -/
 lemma IsNeutralGeometry.perpFoot_def (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     (p : P) : hN.perpFoot hl p = (hN.existsUnique_isPerpFoot hl p).choose := rfl
+
 /-- `hN.perpFoot hl p` satisfies `BirkhoffGeometry.IsPerpFoot`. -/
 theorem IsNeutralGeometry.perpFoot_spec (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     (p : P) : IsPerpFoot L ang p l (hN.perpFoot hl p) :=
   (hN.existsUnique_isPerpFoot hl p).choose_spec.1
+
 /-- Uniqueness of `hN.perpFoot hl p`: any orthogonal foot of $p$ on $l$ equals
 `hN.perpFoot hl p`. -/
 theorem IsNeutralGeometry.perpFoot_unique (hN : IsNeutralGeometry L d ang) {l : Set P} (hl : l ∈ L)
     {p q : P} (hq : IsPerpFoot L ang p l q) : q = hN.perpFoot hl p :=
   (hN.existsUnique_isPerpFoot hl p).choose_spec.2 q hq
+
 /-- The orthogonal foot `hN.perpFoot hl p` always belongs to $l$. -/
 @[simp] theorem IsNeutralGeometry.perpFoot_mem (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) (p : P) : hN.perpFoot hl p ∈ l :=
   (hN.perpFoot_spec hl p).mem
+
 /-- The orthogonal foot `hN.perpFoot hl p` equals $p$ if and only if $p \in l$. -/
 @[simp] theorem IsNeutralGeometry.perpFoot_eq_self_iff (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {p : P} : hN.perpFoot hl p = p ↔ p ∈ l :=
   ⟨fun h ↦ h ▸ hN.perpFoot_mem hl p,
     fun hp ↦ (hN.perpFoot_unique hl (isPerpFoot_iff.mpr ⟨hl, hp, Or.inl rfl⟩)).symm⟩
+
 /-- For $p \notin l$, the line joining $p$ to `hN.perpFoot hl p` is perpendicular to $l$. -/
 theorem IsNeutralGeometry.arePerpendicular_lineThrough_perpFoot (hN : IsNeutralGeometry L d ang)
     {l : Set P} (hl : l ∈ L) {p : P} (hp : p ∉ l) :
@@ -663,6 +704,7 @@ theorem IsNeutralGeometry.arePerpendicular_lineThrough_perpFoot (hN : IsNeutralG
   rcases (isPerpFoot_iff.mp (hN.perpFoot_spec hl p)).2.2 with heq | ⟨_, hperp⟩
   · exact False.elim (hp (heq ▸ hN.perpFoot_mem hl p))
   · exact hperp
+
 /-- **Orthogonal Foot Distance Minimization**: if $p \notin l$ and $\overleftrightarrow{pq} \perp l$
 at $q \in l$, then $d(p, q) < d(p, x)$ for every $x \in l \setminus \{q\}$. -/
 theorem IsNeutralGeometry.dist_lt_of_arePerpendicular (hN : IsNeutralGeometry L d ang) {l : Set P}
@@ -678,12 +720,14 @@ theorem IsNeutralGeometry.dist_lt_of_arePerpendicular (hN : IsNeutralGeometry L 
     ⟨mem_lineThrough_right L p q, hq⟩ ⟨mem_lineThrough_left L p q, hpq⟩ ⟨hx, hqx.symm⟩
   exact (hN.dist_lt_dist_iff_ang_lt_ang (fun h ↦ hnc_pqx h.perm₂₃)).mpr
     (by linarith [hN.ang_add_ang_lt_pi hnc_pqx])
+
 /-- For $p \notin l$, `hN.perpFoot hl p` strictly minimizes distance from $p$ to points of $l$. -/
 theorem IsNeutralGeometry.dist_perpFoot_lt (hN : IsNeutralGeometry L d ang) {l : Set P}
     (hl : l ∈ L) {p x : P} (hp : p ∉ l) (hx : x ∈ l) (hne : hN.perpFoot hl p ≠ x) :
     d p (hN.perpFoot hl p) < d p x :=
   hN.dist_lt_of_arePerpendicular hl hp (hN.perpFoot_mem hl p) hx hne
     (hN.arePerpendicular_lineThrough_perpFoot hl hp)
+
 /-- **Hypotenuse-Leg (HL) Congruence**: in any neutral geometry, non-collinear right triangles
 $\triangle abc$ and $\triangle a'b'c'$ with right angles at $b$ and $b'$, equal hypotenuses
 $d(a, c) = d(a', c')$, and equal legs $d(a, b) = d(a', b')$ are congruent. -/
@@ -721,6 +765,7 @@ theorem IsNeutralGeometry.areCongruentTriangles_of_hl (hN : IsNeutralGeometry L 
   exact (hN.areCongruentTriangles_of_aas (fun h ↦ hnc h.perm₁₂) (fun h ↦ hnc' h.perm₁₂)
     (hb.trans hb'.symm) (by rw [hG.ang_comm b c a, hang_acb, hG.ang_comm a' c' b'])
     (by rw [hd.comm b a, hd.comm b' a', hdab])).perm₁₂ hd hG.ang_comm
+
 /-- **Alternate Interior Angles Theorem**: if $l_1, l_2 \in L$, $p \in l_1$, $q \in l_2$ with
 $p \neq q$, and $a \in l_1 \setminus \{p\}$, $b \in l_2 \setminus \{q\}$ lie on opposite sides of
 $\overleftrightarrow{pq}$ with $\mathrm{ang}(a, p, q) = \mathrm{ang}(b, q, p)$, then $l_1$ and
@@ -775,6 +820,7 @@ theorem IsNeutralGeometry.areDisjointParallel_of_alternateInterior_eq
         hb_not_pq (hbtw₂.symm hd)
       exact (hP.oppositeSide_iff_not_sameSide hlt ha_not_pq hb_not_pq).mp hopp
         (hP.sameSide_of_oppositeSide_of_oppositeSide hlt hopp_ar (hopp_br.symm hd))
+
 /-- **Common Perpendiculars Theorem**: in any neutral geometry, any two distinct lines
 $l_1 \neq l_2$ both perpendicular to a common line $t$ are disjointly parallel. -/
 theorem IsNeutralGeometry.areDisjointParallel_of_arePerpendicular
@@ -788,6 +834,7 @@ theorem IsNeutralGeometry.areDisjointParallel_of_arePerpendicular
   · exact (hG.existsUnique_arePerpendicular_mem h₁.mem_right hpt).unique
       ⟨hp₁, h₁.symm hG.ang_comm⟩ ⟨hp₂, h₂.symm hG.ang_comm⟩
   · exact (hN.existsUnique_arePerpendicular_notMem h₁.mem_right hpt).unique ⟨hp₁, h₁⟩ ⟨hp₂, h₂⟩
+
 /-- **Universal Existence of Disjoint Parallels**: in any neutral geometry, for every line
 $l \in L$ and every external point $p \notin l$, there exists a line $m$ containing $p$ that is
 disjointly parallel to $l$. -/

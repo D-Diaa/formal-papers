@@ -7,18 +7,15 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Lower `4/3`-Estimate of `T` and `2`-Convexity of the Finite-Dimensional Dual Norm
 
-Proves the `2`-concavity of the Figiel–Johnson Tsirelson norm `tNorm` and its consequences for
-arbitrary unconditional bases of `TsirelsonConvexified 𝕜 2`, completely elementarily (without
+Establishes the lower `4/3`-estimate for the Figiel–Johnson Tsirelson norm `tNorm` and the
+`2`-convexity of its finite-dimensional dual norm `tDualNorm F`, completely elementarily (without
 measure theory, integrals, or Hahn–Banach):
 1. Basic `tNorm` seminorm lemmas and `norm_sq_eq_tNorm` for `TsirelsonConvexified 𝕜 2`,
 2. Lower `4/3`-estimate of `T` on `[1, ∞)` (`lower_four_thirds_estimate_T`, constant `72`),
-3. Finite-dimensional dual norm `tDualNorm F`, its upper `4`-estimate, `⋁`-bound, and
-   `2`-convexity (`tDualNorm_two_convex`, constant `1080`) via a finite discrete Pareto averaging
-   argument on `Fin m → Fin (2 * m)`,
-4. `2`-concavity of `T` (`tNorm_two_concave`, constant `1081`) via `tENorm_eq_iSup_kPlus`,
-5. Rademacher `2`nd and `4`th moments over `A → Bool`, square-function equivalence
-   (`tNorm_sqFunc_le`, `norm_sq_le_tNorm_sqFunc`), and the column-sum bound
-   (`sum_norm_sq_coord_le`).
+3. Finite-dimensional dual norm `tDualNorm F`, its upper `4`-estimate
+   (`tDualNorm_upper_four_estimate`), `⋁`-bound (`tDualNorm_sup_le`), and `2`-convexity
+   (`tDualNorm_two_convex`, constant `1080`) via a finite discrete Pareto averaging argument on
+   `Fin m → Fin (2 * m)`.
 -/
 
 @[expose] public section

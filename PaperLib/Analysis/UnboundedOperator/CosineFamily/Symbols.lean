@@ -628,7 +628,7 @@ theorem sinBorelSymbol_apply (t r : ℝ) : sinBorelSymbol t r = (Real.sin (t * r
 
 end Symbols
 
-/-! ### 3. Symbol Calculus and PVM/Bochner Integration Utilities -/
+/-! ### 3. Symbol Calculus and Integral Identities -/
 
 section SymbolCalculus
 

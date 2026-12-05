@@ -54,9 +54,11 @@ theorem IsDistanceRegularGraph.exists_isEdgeRegularWith (h : G.IsDistanceRegular
   have := h.nonempty
   obtain ⟨k, l, hreg, hcn⟩ := h.exists_isRegularOfDegree_and_card_commonNeighbors
   exact ⟨Fintype.card V, k, l, isEdgeRegularWith_iff.mpr ⟨rfl, Fintype.card_pos, hreg, hcn⟩⟩
+
 /-- Every finite distance-regular graph is edge-regular. -/
 theorem IsDistanceRegularGraph.isEdgeRegular (h : G.IsDistanceRegularGraph) : G.IsEdgeRegular :=
   isEdgeRegular_iff.mpr h.exists_isEdgeRegularWith
+
 /-- Every finite distance-regular graph of diameter `d` is edge-regular. -/
 theorem IsDistanceRegularOfDiam.isEdgeRegular {d : ℕ} (h : G.IsDistanceRegularOfDiam d) :
     G.IsEdgeRegular := h.isDistanceRegularGraph.isEdgeRegular
@@ -109,22 +111,30 @@ variable {G : SimpleGraph V}
 /-- Distance-regularity of diameter `3` projection from `IsTaylorGraph`. -/
 theorem IsTaylorGraph.isDistanceRegularOfDiam (h : G.IsTaylorGraph) :
     G.IsDistanceRegularOfDiam 3 := h.1
+
 /-- Distance-regularity projection from `IsTaylorGraph`. -/
 theorem IsTaylorGraph.isDistanceRegularGraph (h : G.IsTaylorGraph) : G.IsDistanceRegularGraph :=
   h.1.isDistanceRegularGraph
+
 /-- `2`-antipodality of diameter `3` projection from `IsTaylorGraph`. -/
 theorem IsTaylorGraph.isAntipodalWith (h : G.IsTaylorGraph) : G.IsAntipodalWith 3 2 := h.2
+
 /-- Nonemptiness of the vertex set of a Taylor graph. -/
 theorem IsTaylorGraph.nonempty (h : G.IsTaylorGraph) : Nonempty V := h.2.nonempty
+
 /-- Every Taylor graph is connected. -/
 theorem IsTaylorGraph.connected (h : G.IsTaylorGraph) : G.Connected := h.2.connected
+
 /-- Every Taylor graph has extended diameter `3`. -/
 theorem IsTaylorGraph.ediam_eq (h : G.IsTaylorGraph) : G.ediam = 3 := h.1.ediam_eq
+
 /-- Every Taylor graph has diameter `3`. -/
 theorem IsTaylorGraph.diam_eq (h : G.IsTaylorGraph) : G.diam = 3 := h.1.diam_eq
+
 /-- Every Taylor graph is edge-regular. -/
 theorem IsTaylorGraph.isEdgeRegular [DecidableRel G.Adj] (h : G.IsTaylorGraph) :
     G.IsEdgeRegular := h.isDistanceRegularGraph.isEdgeRegular
+
 /-- No Taylor graph is strongly regular. -/
 theorem IsTaylorGraph.not_isStronglyRegular [DecidableRel G.Adj] (h : G.IsTaylorGraph) :
     ¬ G.IsStronglyRegular := h.isAntipodalWith.not_isStronglyRegular
@@ -151,34 +161,41 @@ theorem IsTaylorGraph.existsUnique_edist_eq_three (h : G.IsTaylorGraph) (x : V) 
 /-- The unique antipode of a vertex `x` at distance `3` in a Taylor graph `G`. -/
 noncomputable def IsTaylorGraph.antipode (h : G.IsTaylorGraph) (x : V) : V :=
   Classical.choose (h.existsUnique_edist_eq_three x)
+
 /-- Definitional unfolding of `SimpleGraph.IsTaylorGraph.antipode`. -/
 theorem IsTaylorGraph.antipode_def (h : G.IsTaylorGraph) (x : V) :
     h.antipode x = Classical.choose (h.existsUnique_edist_eq_three x) := rfl
+
 /-- The antipode of `x` in a Taylor graph is at extended distance `3` from `x`. -/
 @[simp]
 theorem IsTaylorGraph.edist_antipode (h : G.IsTaylorGraph) (x : V) :
     G.edist x (h.antipode x) = 3 := (Classical.choose_spec (h.existsUnique_edist_eq_three x)).1
+
 /-- Every vertex in a Taylor graph is distinct from its antipode. -/
 theorem IsTaylorGraph.antipode_ne (h : G.IsTaylorGraph) (x : V) : h.antipode x ≠ x := fun heq ↦ by
   have hdist := h.edist_antipode x; rw [heq, edist_self] at hdist
   exact (by decide : (0 : ℕ∞) ≠ 3) hdist
+
 /-- Taking the antipode in a Taylor graph is an involution. -/
 @[simp]
 theorem IsTaylorGraph.antipode_antipode (h : G.IsTaylorGraph) (x : V) :
     h.antipode (h.antipode x) = x :=
   ((Classical.choose_spec (h.existsUnique_edist_eq_three (h.antipode x))).2 x
     (edist_comm.trans (h.edist_antipode x))).symm
+
 /-- Characterization of the antipode in a Taylor graph via distance `3`. -/
 theorem IsTaylorGraph.antipode_eq_iff (h : G.IsTaylorGraph) {x y : V} :
     h.antipode x = y ↔ G.edist x y = 3 :=
   ⟨fun heq ↦ heq ▸ h.edist_antipode x,
    fun hdist ↦ ((Classical.choose_spec (h.existsUnique_edist_eq_three x)).2 y hdist).symm⟩
+
 /-- In a Taylor graph, the antipodal fibre of `x` is the unordered pair `{x, h.antipode x}`. -/
 theorem IsTaylorGraph.antipodalFibre_eq_pair [DecidableEq V] (h : G.IsTaylorGraph) (x : V) :
     G.antipodalFibre 3 x = {x, h.antipode x} := by
   ext y
   simp only [mem_antipodalFibre_iff, antipodalRelAt_iff, Nat.cast_ofNat, ← h.antipode_eq_iff,
     Finset.mem_insert, Finset.mem_singleton, eq_comm (a := x), eq_comm (a := h.antipode x)]
+
 /-- No vertex in a Taylor graph is adjacent to its antipode. -/
 theorem IsTaylorGraph.not_adj_antipode (h : G.IsTaylorGraph) (x : V) :
     ¬ G.Adj x (h.antipode x) := fun hadj ↦
@@ -664,13 +681,16 @@ theorem isAntipodalWith_icosahedronGraph : icosahedronGraph.IsAntipodalWith 3 2 
 theorem isTaylorGraph_icosahedronGraph : icosahedronGraph.IsTaylorGraph :=
   isTaylorGraph_iff.mpr
     ⟨isDistanceRegularOfDiam_icosahedronGraph, isAntipodalWith_icosahedronGraph⟩
+
 /-- Negative `[Nontrivial]` witness: `(⊤ : SimpleGraph Bool)` is not a Taylor graph. -/
 theorem not_isTaylorGraph_top_bool : ¬ (⊤ : SimpleGraph Bool).IsTaylorGraph := fun h ↦ by
   have hnat : (1 : ℕ) = 3 := Nat.cast_injective (ediam_top.symm.trans h.ediam_eq); omega
+
 /-- Positive `[Nontrivial]` existence witness for `SimpleGraph.IsTaylorGraph`. -/
 theorem exists_isTaylorGraph :
     ∃ (V : Type) (_ : Fintype V) (_ : Nontrivial V) (G : SimpleGraph V), G.IsTaylorGraph :=
   ⟨Fin 3 → Bool, inferInstance, inferInstance, hypercubeGraph 3, isTaylorGraph_hypercubeGraph_three⟩
+
 /-- Negative `[Nontrivial]` existence witness: a connected graph that is not a Taylor graph. -/
 theorem exists_not_isTaylorGraph :
     ∃ (V : Type) (_ : Fintype V) (_ : Nontrivial V) (G : SimpleGraph V),

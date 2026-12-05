@@ -12,9 +12,10 @@ import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 
 This module develops the multiplicative degree tower law for ring homomorphisms between fields,
 finiteness and positivity of the extension degree of algebra endomorphisms on field extensions
-essentially of finite type, separating degree witnesses on univariate rational function fields, and
+essentially of finite type, separating degree witnesses on univariate rational function fields,
 spreading out of generic-stalk isomorphisms along dominant morphisms of integral schemes to
-dense-open and birational over-isomorphisms.
+dense-open and birational over-isomorphisms, and a pentagon-relation criterion forcing a dominant
+endomorphism to induce a generic-stalk isomorphism.
 
 ## Main definitions
 

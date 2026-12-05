@@ -128,6 +128,7 @@ def topFinTwoComplementaryPrismIsoPathGraphFour :
     topFinTwoComplementaryPrismIsoPathGraphFour x =
       match x with | .inr 0 => 0 | .inl 0 => 1 | .inl 1 => 2 | .inr 1 => 3 := by
   rcases x with a | a <;> fin_cases a <;> rfl
+
 @[simp, grind =] theorem topFinTwoComplementaryPrismIsoPathGraphFour_symm_apply (i : Fin 4) :
     topFinTwoComplementaryPrismIsoPathGraphFour.symm i =
       match i with | 0 => .inr 0 | 1 => .inl 0 | 2 => .inl 1 | 3 => .inr 1 := by
@@ -262,79 +263,105 @@ section EigenvalueFunctions
 
 /-- Upper adjacency eigenvalue branch `(-1 + √((2θ + 1)^2 + 4)) / 2`. -/
 noncomputable def prismAdjAlphaPos (θ : ℝ) : ℝ := (-1 + Real.sqrt ((2 * θ + 1) ^ 2 + 4)) / 2
+
 theorem prismAdjAlphaPos_def (θ : ℝ) :
     prismAdjAlphaPos θ = (-1 + Real.sqrt ((2 * θ + 1) ^ 2 + 4)) / 2 := by rfl
+
 /-- Lower adjacency eigenvalue branch `(-1 - √((2θ + 1)^2 + 4)) / 2`. -/
 noncomputable def prismAdjAlphaNeg (θ : ℝ) : ℝ := (-1 - Real.sqrt ((2 * θ + 1) ^ 2 + 4)) / 2
+
 theorem prismAdjAlphaNeg_def (θ : ℝ) :
     prismAdjAlphaNeg θ = (-1 - Real.sqrt ((2 * θ + 1) ^ 2 + 4)) / 2 := by rfl
+
 /-- Upper all-ones-plane adjacency eigenvalue `(n - 1 + √((n - 1 - 2k)^2 + 4)) / 2`. -/
 noncomputable def prismAdjBetaPos (n k : ℕ) : ℝ :=
   ((n : ℝ) - 1 + Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 4)) / 2
+
 theorem prismAdjBetaPos_def (n k : ℕ) : prismAdjBetaPos n k =
     ((n : ℝ) - 1 + Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 4)) / 2 := by rfl
+
 /-- Lower all-ones-plane adjacency eigenvalue `(n - 1 - √((n - 1 - 2k)^2 + 4)) / 2`. -/
 noncomputable def prismAdjBetaNeg (n k : ℕ) : ℝ :=
   ((n : ℝ) - 1 - Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 4)) / 2
+
 theorem prismAdjBetaNeg_def (n k : ℕ) : prismAdjBetaNeg n k =
     ((n : ℝ) - 1 - Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 4)) / 2 := by rfl
+
 /-- Upper Laplacian eigenvalue branch `(n + 2 + √((n - 2θ)^2 + 4)) / 2`. -/
 noncomputable def prismLapAlphaPos (n : ℕ) (θ : ℝ) : ℝ :=
   ((n : ℝ) + 2 + Real.sqrt (((n : ℝ) - 2 * θ) ^ 2 + 4)) / 2
+
 theorem prismLapAlphaPos_def (n : ℕ) (θ : ℝ) :
     prismLapAlphaPos n θ = ((n : ℝ) + 2 + Real.sqrt (((n : ℝ) - 2 * θ) ^ 2 + 4)) / 2 := by rfl
+
 /-- Lower Laplacian eigenvalue branch `(n + 2 - √((n - 2θ)^2 + 4)) / 2`. -/
 noncomputable def prismLapAlphaNeg (n : ℕ) (θ : ℝ) : ℝ :=
   ((n : ℝ) + 2 - Real.sqrt (((n : ℝ) - 2 * θ) ^ 2 + 4)) / 2
+
 theorem prismLapAlphaNeg_def (n : ℕ) (θ : ℝ) :
     prismLapAlphaNeg n θ = ((n : ℝ) + 2 - Real.sqrt (((n : ℝ) - 2 * θ) ^ 2 + 4)) / 2 := by rfl
+
 /-- Upper signless Laplacian eigenvalue branch `(n + √((n - 2(θ + 1))^2 + 4)) / 2`. -/
 noncomputable def prismSignlessAlphaPos (n : ℕ) (θ : ℝ) : ℝ :=
   ((n : ℝ) + Real.sqrt (((n : ℝ) - 2 * (θ + 1)) ^ 2 + 4)) / 2
+
 theorem prismSignlessAlphaPos_def (n : ℕ) (θ : ℝ) : prismSignlessAlphaPos n θ =
     ((n : ℝ) + Real.sqrt (((n : ℝ) - 2 * (θ + 1)) ^ 2 + 4)) / 2 := by rfl
+
 /-- Lower signless Laplacian eigenvalue branch `(n - √((n - 2(θ + 1))^2 + 4)) / 2`. -/
 noncomputable def prismSignlessAlphaNeg (n : ℕ) (θ : ℝ) : ℝ :=
   ((n : ℝ) - Real.sqrt (((n : ℝ) - 2 * (θ + 1)) ^ 2 + 4)) / 2
+
 theorem prismSignlessAlphaNeg_def (n : ℕ) (θ : ℝ) : prismSignlessAlphaNeg n θ =
     ((n : ℝ) - Real.sqrt (((n : ℝ) - 2 * (θ + 1)) ^ 2 + 4)) / 2 := by rfl
+
 /-- Upper all-ones-plane signless Laplacian eigenvalue `n + √((n - 1 - 2k)^2 + 1)`. -/
 noncomputable def prismSignlessBetaPos (n k : ℕ) : ℝ :=
   (n : ℝ) + Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 1)
+
 theorem prismSignlessBetaPos_def (n k : ℕ) :
     prismSignlessBetaPos n k = (n : ℝ) + Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 1) := by rfl
+
 /-- Lower all-ones-plane signless Laplacian eigenvalue `n - √((n - 1 - 2k)^2 + 1)`. -/
 noncomputable def prismSignlessBetaNeg (n k : ℕ) : ℝ :=
   (n : ℝ) - Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 1)
+
 theorem prismSignlessBetaNeg_def (n k : ℕ) :
     prismSignlessBetaNeg n k = (n : ℝ) - Real.sqrt (((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 1) := by rfl
+
 /-- Strict separation `prismAdjAlphaNeg θ < prismAdjAlphaPos θ`. -/
 theorem prismAdjAlphaNeg_lt_prismAdjAlphaPos (θ : ℝ) : prismAdjAlphaNeg θ < prismAdjAlphaPos θ := by
   linarith [prismAdjAlphaNeg_def θ, prismAdjAlphaPos_def θ,
     Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < (2 * θ + 1) ^ 2 + 4)]
+
 /-- `prismAdjAlphaPos θ` is strictly positive. -/
 theorem prismAdjAlphaPos_pos (θ : ℝ) : 0 < prismAdjAlphaPos θ := by
   linarith [prismAdjAlphaPos_def θ,
     Real.le_sqrt_of_sq_le (by nlinarith : (2 : ℝ) ^ 2 ≤ (2 * θ + 1) ^ 2 + 4)]
+
 /-- `prismAdjAlphaNeg θ` is strictly less than `-1`. -/
 theorem prismAdjAlphaNeg_lt_neg_one (θ : ℝ) : prismAdjAlphaNeg θ < -1 := by
   linarith [prismAdjAlphaNeg_def θ,
     Real.le_sqrt_of_sq_le (by nlinarith : (2 : ℝ) ^ 2 ≤ (2 * θ + 1) ^ 2 + 4)]
+
 /-- Strict separation `prismAdjBetaNeg n k < prismAdjBetaPos n k`. -/
 theorem prismAdjBetaNeg_lt_prismAdjBetaPos (n k : ℕ) :
     prismAdjBetaNeg n k < prismAdjBetaPos n k := by
   linarith [prismAdjBetaNeg_def n k, prismAdjBetaPos_def n k,
     Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < ((n : ℝ) - 1 - 2 * (k : ℝ)) ^ 2 + 4)]
+
 /-- Strict separation `prismLapAlphaNeg n θ < prismLapAlphaPos n θ`. -/
 theorem prismLapAlphaNeg_lt_prismLapAlphaPos (n : ℕ) (θ : ℝ) :
     prismLapAlphaNeg n θ < prismLapAlphaPos n θ := by
   linarith [prismLapAlphaNeg_def n θ, prismLapAlphaPos_def n θ,
     Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < ((n : ℝ) - 2 * θ) ^ 2 + 4)]
+
 /-- Strict separation `prismSignlessAlphaNeg n θ < prismSignlessAlphaPos n θ`. -/
 theorem prismSignlessAlphaNeg_lt_prismSignlessAlphaPos (n : ℕ) (θ : ℝ) :
     prismSignlessAlphaNeg n θ < prismSignlessAlphaPos n θ := by
   linarith [prismSignlessAlphaNeg_def n θ, prismSignlessAlphaPos_def n θ,
     Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < ((n : ℝ) - 2 * (θ + 1)) ^ 2 + 4)]
+
 /-- Strict separation `prismSignlessBetaNeg n k < prismSignlessBetaPos n k`. -/
 theorem prismSignlessBetaNeg_lt_prismSignlessBetaPos (n k : ℕ) :
     prismSignlessBetaNeg n k < prismSignlessBetaPos n k := by
@@ -347,6 +374,7 @@ end EigenvalueFunctions
 section BlockPlaneEngine
 
 private noncomputable def blockRootPos (p q : ℝ) : ℝ := (p + q + Real.sqrt ((p - q) ^ 2 + 4)) / 2
+
 private noncomputable def blockRootNeg (p q : ℝ) : ℝ := (p + q - Real.sqrt ((p - q) ^ 2 + 4)) / 2
 
 private lemma blockRoot_sub_mul_sub (p q : ℝ) :
@@ -1008,6 +1036,7 @@ private lemma blockRoot_signless_alpha (n : ℕ) (θ : ℝ) :
   have hsq : ((θ + 1) - ((n : ℝ) - 1 - θ)) ^ 2 = ((n : ℝ) - 2 * (θ + 1)) ^ 2 := by ring
   dsimp [blockRootPos, blockRootNeg, prismSignlessAlphaPos, prismSignlessAlphaNeg]
   rw [hsq]; exact ⟨by ring, by ring⟩
+
 private lemma blockRoot_signless_beta (n k : ℕ) :
     blockRootPos (2 * (k : ℝ) + 1) (2 * (n : ℝ) - 2 * (k : ℝ) - 1) = prismSignlessBetaPos n k ∧
       blockRootNeg (2 * (k : ℝ) + 1) (2 * (n : ℝ) - 2 * (k : ℝ) - 1) =
@@ -1017,6 +1046,7 @@ private lemma blockRoot_signless_beta (n k : ℕ) :
   dsimp [blockRootPos, blockRootNeg, prismSignlessBetaPos, prismSignlessBetaNeg]
   rw [hrad, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
   exact ⟨by ring, by ring⟩
+
 private lemma signless_blocks_mulVec (G : SimpleGraph V) [DecidableRel G.Adj] {u : V → ℝ} {θ : ℝ}
     (hu1 : u ⬝ᵥ (1 : V → ℝ) = 0) (hu : G.signlessLapMatrix ℝ *ᵥ u = θ • u) :
     (G.signlessLapMatrix ℝ + 1) *ᵥ u = (θ + 1) • u ∧
@@ -1102,6 +1132,7 @@ private lemma signlessLapMatrix_add_one_mulVec_one_of_regular {G : SimpleGraph V
     [DecidableRel G.Adj] {k : ℕ} (hreg : G.IsRegularOfDegree k) :
     (G.signlessLapMatrix ℝ + 1) *ᵥ (1 : V → ℝ) = (2 * (k : ℝ) + 1) • (1 : V → ℝ) := by
   rw [Matrix.add_mulVec, hreg.signlessLapMatrix_mulVec_one ℝ, Matrix.one_mulVec, add_smul, one_smul]
+
 private lemma signlessLapMatrix_compl_add_one_mulVec_one_of_regular {G : SimpleGraph V}
     [DecidableRel G.Adj] {k : ℕ} (hreg : G.IsRegularOfDegree k) :
     (Gᶜ.signlessLapMatrix ℝ + 1) *ᵥ (1 : V → ℝ) =

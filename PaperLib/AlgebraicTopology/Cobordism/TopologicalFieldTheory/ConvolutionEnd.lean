@@ -209,6 +209,7 @@ variable {B : C} [MonObj B] [ComonObj B]
 @[expose] def of (f : B ⟶ B) : FrobConvEnd B := ⟨f⟩
 
 @[simp, grind =] theorem hom_of (f : B ⟶ B) : (of f).hom = f := rfl
+
 @[simp, grind =] theorem of_hom (f : FrobConvEnd B) : of f.hom = f := rfl
 
 /-- Convolution multiplication $(f * g).\mathrm{hom} = \Delta_B \gg (f \otimes g) \gg \mu_B$. -/
@@ -231,10 +232,15 @@ instance instAddCommGroup : AddCommGroup (FrobConvEnd B) :=
   (Equiv.mk FrobConvEnd.hom FrobConvEnd.of (fun _ ↦ rfl) (fun _ ↦ rfl)).addCommGroup
 
 @[simp, grind =] theorem zero_hom : (0 : FrobConvEnd B).hom = 0 := rfl
+
 @[simp, grind =] theorem add_hom (f g : FrobConvEnd B) : (f + g).hom = f.hom + g.hom := rfl
+
 @[simp, grind =] theorem neg_hom (f : FrobConvEnd B) : (-f).hom = -f.hom := rfl
+
 @[simp, grind =] theorem sub_hom (f g : FrobConvEnd B) : (f - g).hom = f.hom - g.hom := rfl
+
 @[simp, grind =] theorem nsmul_hom (n : ℕ) (f : FrobConvEnd B) : (n • f).hom = n • f.hom := rfl
+
 @[simp, grind =] theorem zsmul_hom (z : ℤ) (f : FrobConvEnd B) : (z • f).hom = z • f.hom := rfl
 
 @[simp, grind =]
@@ -335,6 +341,7 @@ def homLinearEquiv (k : Type w) [Semiring k] [Linear k C] : FrobConvEnd B ≃ₗ
 
 @[simp, grind =] theorem homLinearEquiv_apply [Semiring k] [Linear k C] (f : FrobConvEnd B) :
     homLinearEquiv k f = f.hom := rfl
+
 @[simp, grind =] theorem homLinearEquiv_symm_apply [Semiring k] [Linear k C] (f : B ⟶ B) :
     (homLinearEquiv k).symm f = of f := rfl
 

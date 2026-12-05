@@ -1123,6 +1123,7 @@ theorem exists_sharpness_unboundedGradients :
   simp at hsnd_val; linarith
 
 private def sharpG2 (t : Set.Ioo (0 : ℝ) 1) (x : ℝ × ℝ) : ℝ := x.1 + (t.1)⁻¹ * x.2 ^ 3
+
 private def sharpG2' (_ : Set.Ioo (0 : ℝ) 1) : StrongDual ℝ (ℝ × ℝ) := ContinuousLinearMap.fst ℝ ℝ ℝ
 
 private lemma indexedConicHull_const_eq_unit {α E : Type*} [AddCommGroup E] [Module ℝ E]

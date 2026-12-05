@@ -56,10 +56,13 @@ section QueueStateSpace
 
 private lemma natAbs_min_zero_of_nonpos {n : ℤ} (hn : n ≤ 0) :
     Int.natAbs (min n 0) = Int.natAbs n := by rw [min_eq_left hn]
+
 private lemma natAbs_min_zero_of_nonneg {n : ℤ} (hn : 0 ≤ n) :
     Int.natAbs (min n 0) = 0 := by rw [min_eq_right hn, Int.natAbs_zero]
+
 private lemma natAbs_max_zero_of_nonpos {n : ℤ} (hn : n ≤ 0) :
     Int.natAbs (max n 0) = 0 := by rw [max_eq_right hn, Int.natAbs_zero]
+
 private lemma natAbs_max_zero_of_nonneg {n : ℤ} (hn : 0 ≤ n) :
     Int.natAbs (max n 0) = Int.natAbs n := by rw [max_eq_left hn]
 
@@ -110,62 +113,77 @@ def doubleEndedQueueBoxEquiv (K₀ K₁ : ℕ) :
 
 instance (K₀ K₁ : ℕ) : Fintype (DoubleEndedQueueState K₀ K₁) :=
   Fintype.ofEquiv _ (doubleEndedQueueBoxEquiv K₀ K₁)
+
 instance (K₀ K₁ : ℕ) : Inhabited (DoubleEndedQueueState K₀ K₁) where
   default := ⟨(0, 0, 0, 0), by simp⟩
+
 instance (K₀ K₁ : ℕ) : Nonempty (DoubleEndedQueueState K₀ K₁) := ⟨default⟩
 
 @[simp] private lemma queueState_mk_val {K₀ K₁ : ℕ} (x : ℤ × ℕ × ℕ × ℕ) (h) :
     (⟨x, h⟩ : DoubleEndedQueueState K₀ K₁).1 = x := rfl
+
 @[simp] private lemma queueState_default_val {K₀ K₁ : ℕ} :
     (default : DoubleEndedQueueState K₀ K₁).1 = (0, 0, 0, 0) := rfl
 
 /-- Net queue imbalance `n : ℤ` (`n < 0` for queue `0`, `n > 0` for queue `1`). -/
 def netQueue {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℤ := s.1.1
+
 /-- Definitional expansion of `ProbabilityTheory.netQueue`. -/
 theorem netQueue_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : netQueue s = s.1.1 := rfl
+
 /-- Evaluation of `ProbabilityTheory.netQueue` on a subtype constructor. -/
 @[simp, grind =] theorem netQueue_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     netQueue (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) = n := rfl
+
 /-- Evaluation of `ProbabilityTheory.netQueue` at `default`. -/
 @[simp, grind =] theorem netQueue_default {K₀ K₁ : ℕ} :
     netQueue (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
 
 /-- Number `mₚ` of matched item pairs undergoing pairing completion. -/
 def pairingCount {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℕ := s.1.2.1
+
 /-- Definitional expansion of `ProbabilityTheory.pairingCount`. -/
 theorem pairingCount_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     pairingCount s = s.1.2.1 := rfl
+
 /-- Evaluation of `ProbabilityTheory.pairingCount` on a subtype constructor. -/
 @[simp, grind =] theorem pairingCount_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     pairingCount (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) = mₚ := rfl
+
 /-- Evaluation of `ProbabilityTheory.pairingCount` at `default`. -/
 @[simp, grind =] theorem pairingCount_default {K₀ K₁ : ℕ} :
     pairingCount (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
 
 /-- Number `m₀` of queue-`0` slots undergoing reset completion. -/
 def resetCount0 {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℕ := s.1.2.2.1
+
 /-- Definitional expansion of `ProbabilityTheory.resetCount0`. -/
 theorem resetCount0_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     resetCount0 s = s.1.2.2.1 := rfl
+
 /-- Evaluation of `ProbabilityTheory.resetCount0` on a subtype constructor. -/
 @[simp, grind =] theorem resetCount0_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     resetCount0 (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) = m₀ := rfl
+
 /-- Evaluation of `ProbabilityTheory.resetCount0` at `default`. -/
 @[simp, grind =] theorem resetCount0_default {K₀ K₁ : ℕ} :
     resetCount0 (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
 
 /-- Number `m₁` of queue-`1` slots undergoing reset completion. -/
 def resetCount1 {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℕ := s.1.2.2.2
+
 /-- Definitional expansion of `ProbabilityTheory.resetCount1`. -/
 theorem resetCount1_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     resetCount1 s = s.1.2.2.2 := rfl
+
 /-- Evaluation of `ProbabilityTheory.resetCount1` on a subtype constructor. -/
 @[simp, grind =] theorem resetCount1_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     resetCount1 (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) = m₁ := rfl
+
 /-- Evaluation of `ProbabilityTheory.resetCount1` at `default`. -/
 @[simp, grind =] theorem resetCount1_default {K₀ K₁ : ℕ} :
     resetCount1 (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
@@ -173,19 +191,24 @@ theorem resetCount1_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) 
 /-- Total queue-`0` occupancy `max 0 (-n) + mₚ + m₀` in `ℕ`. -/
 def occ0 {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℕ :=
   Int.natAbs (min s.1.1 0) + s.1.2.1 + s.1.2.2.1
+
 /-- Definitional expansion of `ProbabilityTheory.occ0`. -/
 theorem occ0_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     occ0 s = Int.natAbs (min s.1.1 0) + s.1.2.1 + s.1.2.2.1 := rfl
+
 /-- Evaluation of `ProbabilityTheory.occ0` on a subtype constructor. -/
 @[simp, grind =] theorem occ0_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     occ0 (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) =
       Int.natAbs (min n 0) + mₚ + m₀ := rfl
+
 /-- Evaluation of `ProbabilityTheory.occ0` at `default`. -/
 @[simp, grind =] theorem occ0_default {K₀ K₁ : ℕ} :
     occ0 (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
+
 /-- Queue-`0` occupancy never exceeds capacity `K₀`. -/
 theorem occ0_le {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : occ0 s ≤ K₀ := s.2.1
+
 /-- Integer identity `(occ0 s : ℤ) = max 0 (-netQueue s) + pairingCount s + resetCount0 s`. -/
 theorem occ0_eq_max {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     (occ0 s : ℤ) = max 0 (-netQueue s) + pairingCount s + resetCount0 s := by
@@ -197,19 +220,24 @@ theorem occ0_eq_max {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
 /-- Total queue-`1` occupancy `max 0 n + mₚ + m₁` in `ℕ`. -/
 def occ1 {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : ℕ :=
   Int.natAbs (max s.1.1 0) + s.1.2.1 + s.1.2.2.2
+
 /-- Definitional expansion of `ProbabilityTheory.occ1`. -/
 theorem occ1_def {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     occ1 s = Int.natAbs (max s.1.1 0) + s.1.2.1 + s.1.2.2.2 := rfl
+
 /-- Evaluation of `ProbabilityTheory.occ1` on a subtype constructor. -/
 @[simp, grind =] theorem occ1_mk {K₀ K₁ : ℕ} (n : ℤ) (mₚ m₀ m₁ : ℕ)
     (h : Int.natAbs (min n 0) + mₚ + m₀ ≤ K₀ ∧ Int.natAbs (max n 0) + mₚ + m₁ ≤ K₁) :
     occ1 (⟨(n, mₚ, m₀, m₁), h⟩ : DoubleEndedQueueState K₀ K₁) =
       Int.natAbs (max n 0) + mₚ + m₁ := rfl
+
 /-- Evaluation of `ProbabilityTheory.occ1` at `default`. -/
 @[simp, grind =] theorem occ1_default {K₀ K₁ : ℕ} :
     occ1 (default : DoubleEndedQueueState K₀ K₁) = 0 := rfl
+
 /-- Queue-`1` occupancy never exceeds capacity `K₁`. -/
 theorem occ1_le {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) : occ1 s ≤ K₁ := s.2.2
+
 /-- Integer identity `(occ1 s : ℤ) = max 0 (netQueue s) + pairingCount s + resetCount1 s`. -/
 theorem occ1_eq_max {K₀ K₁ : ℕ} (s : DoubleEndedQueueState K₀ K₁) :
     (occ1 s : ℤ) = max 0 (netQueue s) + pairingCount s + resetCount1 s := by
@@ -453,11 +481,14 @@ theorem isMarkovGenerator_doubleEndedQueueGenerator (K₀ K₁ : ℕ) (lam₀ la
 
 private def HasPathZero {S : Type*} [Fintype S] [DecidableEq S]
     (A : Matrix S S ℝ) (s t : S) : Prop := s = t ∨ Matrix.HasAccess A s t
+
 private lemma hasPathZero_refl {S : Type*} [Fintype S] [DecidableEq S]
     (A : Matrix S S ℝ) (s : S) : HasPathZero A s s := Or.inl rfl
+
 private lemma hasPathZero_of_pos {S : Type*} [Fintype S] [DecidableEq S]
     {A : Matrix S S ℝ} {s t : S} (h : 0 < A s t) : HasPathZero A s t :=
   Or.inr (Matrix.hasAccess_of_pos h)
+
 private lemma hasPathZero_trans {S : Type*} [Fintype S] [DecidableEq S]
     {A : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j) {s u t : S}
     (h1 : HasPathZero A s u) (h2 : HasPathZero A u t) : HasPathZero A s t := by
@@ -466,21 +497,25 @@ private lemma hasPathZero_trans {S : Type*} [Fintype S] [DecidableEq S]
   · rcases h2 with rfl | h2
     · exact Or.inr h1
     · exact Or.inr (h1.trans hA h2)
+
 private lemma hasPathZero_trans_hasAccess {S : Type*} [Fintype S] [DecidableEq S]
     {A : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j) {s u t : S}
     (h1 : HasPathZero A s u) (h2 : Matrix.HasAccess A u t) : Matrix.HasAccess A s t := by
   rcases h1 with rfl | h1
   · exact h2
   · exact h1.trans hA h2
+
 private lemma hasAccess_trans_hasPathZero {S : Type*} [Fintype S] [DecidableEq S]
     {A : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j) {s u t : S}
     (h1 : Matrix.HasAccess A s u) (h2 : HasPathZero A u t) : Matrix.HasAccess A s t := by
   rcases h2 with rfl | h2
   · exact h1
   · exact h1.trans hA h2
+
 private lemma offDiagPart_pos_of_ne {S : Type*} [DecidableEq S] {Q : Matrix S S ℝ}
     {s t : S} (hst : s ≠ t) (h : 0 < Q s t) : 0 < Q.offDiagPart s t := by
   rwa [Matrix.offDiagPart_apply_of_ne Q hst]
+
 private lemma nat_chain {S : Type*} [Fintype S] [DecidableEq S]
     (A : Matrix S S ℝ) (hA : ∀ i j, 0 ≤ A i j) (N : ℕ) (f : ∀ k ≤ N, S)
     (hstep : ∀ (k : ℕ) (hk : k < N), 0 < A (f k (by omega)) (f (k + 1) hk)) :

@@ -55,23 +55,28 @@ def cofiniteResidualIdeal : Ideal A where
   add_mem' ha hb I hI hfin := I.add_mem (ha I hI hfin) (hb I hI hfin)
   zero_mem' I _ _ := I.zero_mem
   smul_mem' c _ ha I hI hfin := I.mul_mem_left c (ha I hI hfin)
+
 /-- Underlying-set characterization of `Algebra.cofiniteResidualIdeal`. -/
 theorem cofiniteResidualIdeal_def :
     (cofiniteResidualIdeal K A : Set A) =
       {a | ∀ I : Ideal A, I.IsTwoSided → FiniteDimensional K (A ⧸ I) → a ∈ I} := (rfl)
+
 variable {K A} in
 /-- Membership criterion for `Algebra.cofiniteResidualIdeal`. -/
 @[simp, grind =]
 theorem mem_cofiniteResidualIdeal {a : A} :
     a ∈ cofiniteResidualIdeal K A ↔
       ∀ I : Ideal A, I.IsTwoSided → FiniteDimensional K (A ⧸ I) → a ∈ I := (Iff.rfl)
+
 /-- The cofinite residual radical of `A` is a two-sided ideal. -/
 instance instIsTwoSidedCofiniteResidualIdeal : (cofiniteResidualIdeal K A).IsTwoSided where
   mul_mem_of_left b ha I hI hfin := by have := hI; exact Ideal.mul_mem_right b I (ha I hI hfin)
+
 /-- Infimum formula for `Algebra.cofiniteResidualIdeal` over cofinite two-sided ideals. -/
 theorem cofiniteResidualIdeal_eq_iInf :
     cofiniteResidualIdeal K A =
       ⨅ (I : Ideal A) (_ : I.IsTwoSided) (_ : FiniteDimensional K (A ⧸ I)), I := by ext a; simp
+
 /-- An associative `K`-algebra `A` is **residually finite-dimensional** over `K` if its cofinite
 residual radical `Algebra.cofiniteResidualIdeal K A` vanishes. -/
 @[mk_iff]
@@ -84,6 +89,7 @@ theorem isResiduallyFiniteDim_of_finiteDimensional [FiniteDimensional K A] :
     IsResiduallyFiniteDim K A where
   cofiniteResidualIdeal_eq_bot := le_bot_iff.mp fun _ ha ↦
     ha ⊥ inferInstance (Module.Finite.equiv (AlgEquiv.quotientBot K A).toLinearEquiv.symm)
+
 variable {K A} in
 /-- Along an injective `K`-algebra map `φ : A₁ →ₐ[K] A`, residual finite-dimensionality descends. -/
 theorem isResiduallyFiniteDim_of_injective {A₁ : Type w} [Ring A₁] [Algebra K A₁]
@@ -98,6 +104,7 @@ theorem isResiduallyFiniteDim_of_injective {A₁ : Type w} [Ring A₁] [Algebra 
     exact Ideal.Quotient.eq_zero_iff_mem.mp <| RingHom.mem_ker.mp <| ha (RingHom.ker f)
       inferInstance (FiniteDimensional.of_injective (Ideal.kerLiftAlg f).toLinearMap
         (Ideal.kerLiftAlg_injective f))
+
 variable {K A} in
 /-- In a residually finite-dimensional `K`-algebra `A`, every finite-dimensional `K`-subspace
 `W ≤ A` is disjoint from a single cofinite two-sided ideal. -/
@@ -137,16 +144,19 @@ variable (R : Type u) (L : Type v) (V : Type w) [CommRing R] [LieRing L] [LieAlg
 enveloping-algebra representation `TauCeti.UniversalEnvelopingAlgebra.representation R L V`. -/
 noncomputable def envelopingAnnihilator : Ideal (UniversalEnvelopingAlgebra R L) :=
   RingHom.ker (TauCeti.UniversalEnvelopingAlgebra.representation R L V).toRingHom
+
 /-- Defining equation for `LieModule.envelopingAnnihilator`. -/
 theorem envelopingAnnihilator_def :
     envelopingAnnihilator R L V =
       RingHom.ker (TauCeti.UniversalEnvelopingAlgebra.representation R L V).toRingHom := (rfl)
+
 variable {R L V} in
 /-- Membership criterion for `LieModule.envelopingAnnihilator`. -/
 @[simp, grind =]
 theorem mem_envelopingAnnihilator {u : UniversalEnvelopingAlgebra R L} :
     u ∈ envelopingAnnihilator R L V ↔
       TauCeti.UniversalEnvelopingAlgebra.representation R L V u = 0 := RingHom.mem_ker
+
 /-- The enveloping annihilator of any Lie module is a two-sided ideal. -/
 instance instIsTwoSidedEnvelopingAnnihilator : (envelopingAnnihilator R L V).IsTwoSided := by
   rw [envelopingAnnihilator_def]; infer_instance
@@ -203,12 +213,14 @@ theorem notMem_cofiniteResidualIdeal_tfae (u : UniversalEnvelopingAlgebra K L) :
     Algebra.mem_cofiniteResidualIdeal.mp hu (RingHom.ker (lift K τ)) inferInstance
       (TauCeti.UniversalEnvelopingAlgebra.finite_quotient_ker_lift K τ)
   tfae_finish
+
 /-- Pairwise equivalence `(1) ↔ (2)` from `notMem_cofiniteResidualIdeal_tfae`. -/
 theorem notMem_cofiniteResidualIdeal_iff_exists_algHom (u : UniversalEnvelopingAlgebra K L) :
     u ∉ Algebra.cofiniteResidualIdeal K (UniversalEnvelopingAlgebra K L) ↔
       ∃ (B : Type (max u v)) (_ : Ring B) (_ : Algebra K B) (_ : FiniteDimensional K B)
         (q : UniversalEnvelopingAlgebra K L →ₐ[K] B), q u ≠ 0 :=
   (notMem_cofiniteResidualIdeal_tfae K L u).out 1 2
+
 /-- Pairwise equivalence `(1) ↔ (3)` from `notMem_cofiniteResidualIdeal_tfae`. -/
 theorem notMem_cofiniteResidualIdeal_iff_exists_representation
     (u : UniversalEnvelopingAlgebra K L) :
@@ -216,6 +228,7 @@ theorem notMem_cofiniteResidualIdeal_iff_exists_representation
       ∃ (V : Type (max u v)) (_ : AddCommGroup V) (_ : Module K V) (_ : FiniteDimensional K V)
         (σ : L →ₗ⁅K⁆ Module.End K V), UniversalEnvelopingAlgebra.lift K σ u ≠ 0 :=
   (notMem_cofiniteResidualIdeal_tfae K L u).out 1 3
+
 /-- Pairwise equivalence `(1) ↔ (4)` from `notMem_cofiniteResidualIdeal_tfae`. -/
 theorem notMem_cofiniteResidualIdeal_iff_exists_matrix_representation
     (u : UniversalEnvelopingAlgebra K L) :
@@ -232,8 +245,11 @@ open MvPolynomial TauCeti.UniversalEnvelopingAlgebra TauCeti.SymmetricAlgebra
 variable (K : Type u) [Field K] [CharZero K] (n : ℕ)
 local notation "P" => MvPolynomial (Fin n × Fin n) K
 private abbrev Mat := Matrix (Fin n) (Fin n) K
+
 private abbrev UMat := UniversalEnvelopingAlgebra K (Mat K n)
+
 private abbrev HomSym (d : ℕ) := homogeneousSubmodule K (Mat K n) d
+
 private lemma exists_finsupp_pow_of_mem_homSym (d : ℕ) (p : HomSym K n d) :
     ∃ f : Mat K n →₀ K,
       (p : SymmetricAlgebra K (Mat K n)) =
@@ -266,12 +282,15 @@ private lemma exists_finsupp_pow_of_mem_homSym (d : ℕ) (p : HomSym K n d) :
   rw [hp', Finsupp.sum, map_sum, Finset.sum_congr rfl fun x _ ↦ by
     rw [map_smul, hterm, ← map_smul (Submodule.mkQ PPrev)], ← map_sum (Submodule.mkQ PPrev)]
   exact congrArg (Submodule.mkQ PPrev) (Subtype.ext (by simp [Finsupp.sum]))
+
 omit [CharZero K] in
 private noncomputable def matDerivFun (A : Mat K n) (ij : Fin n × Fin n) : P :=
   C (A ij.1 ij.2) + ∑ k : Fin n, C (A k ij.2) * MvPolynomial.X (ij.1, k)
+
 omit [CharZero K] in
 private noncomputable def matDeriv (A : Mat K n) : Derivation K P P :=
   mkDerivation K (matDerivFun K n A)
+
 omit [CharZero K] in
 private lemma matDeriv_commutator (A₁ A₂ : Mat K n) :
     ⁅matDeriv K n A₁, matDeriv K n A₂⁆ = matDeriv K n ⁅A₁, A₂⁆ := by
@@ -296,6 +315,7 @@ private lemma matDeriv_commutator (A₁ A₂ : Mat K n) :
         exact Finset.sum_congr rfl fun x _ ↦ by rw [← mul_assoc, ← map_mul, mul_comm (B₂ x ij.2)]⟩
   rw [(hentry A₁ A₂).1, (hentry A₂ A₁).1, (hentry A₁ A₂).2, (hentry A₂ A₁).2]
   simp only [Ring.lie_def, Matrix.sub_apply, map_sub, sub_mul, Finset.sum_sub_distrib]; abel
+
 omit [CharZero K] in
 private lemma matDeriv_mem_restrictTotalDegree (A : Mat K n) (M : ℕ) {p : P}
     (hp : p ∈ restrictTotalDegree (Fin n × Fin n) K M) :
@@ -333,6 +353,7 @@ private lemma matDeriv_mem_restrictTotalDegree (A : Mat K n) (M : ℕ) {p : P}
           have hx : (MvPolynomial.X a ^ (s a - 1) * matDeriv K n A (MvPolynomial.X a)).totalDegree ≤
               s a := by have := hd a; exact (totalDegree_mul _ _).trans (by omega)
           omega
+
 omit [CharZero K] in
 private noncomputable def matTruncRep (M : ℕ) :
     Mat K n →ₗ⁅K⁆ Module.End K (restrictTotalDegree (Fin n × Fin n) K M) where
@@ -355,6 +376,7 @@ private noncomputable def matTruncRep (M : ℕ) :
     change ((matDeriv K n ⁅A₁, A₂⁆) (q : P)) =
       matDeriv K n A₁ (matDeriv K n A₂ (q : P)) - matDeriv K n A₂ (matDeriv K n A₁ (q : P))
     rw [← matDeriv_commutator, Derivation.commutator_apply]
+
 omit [CharZero K] in
 private lemma coe_lift_matTruncRep_ι_pow (M : ℕ) (A : Mat K n) (d : ℕ)
     (q : restrictTotalDegree (Fin n × Fin n) K M) :
@@ -367,22 +389,28 @@ private lemma coe_lift_matTruncRep_ι_pow (M : ℕ) (A : Mat K n) (d : ℕ)
       change matDeriv K n A ((matTruncRep K n M A ^ d) q).1 =
         matDeriv K n A (((matDeriv K n A).toLinearMap ^ d) q.1)
       congr 1; simpa [map_pow, lift_ι_apply] using ih q
+
 omit [CharZero K] in
 private abbrev JetQuot (N : ℕ) :=
   Polynomial K ⧸ Ideal.span ({Polynomial.X ^ (N + 1)} : Set (Polynomial K))
+
 omit [CharZero K] in
 private noncomputable def jetSubstFun (N : ℕ) (A : Mat K n) (ij : Fin n × Fin n) : Polynomial K :=
   ∑ k ∈ Finset.Icc 1 N, Polynomial.C ((k.factorial : K)⁻¹ * (A ^ k) ij.1 ij.2) * Polynomial.X ^ k
+
 omit [CharZero K] in
 private noncomputable def jetSubst (N : ℕ) (A : Mat K n) : P →ₐ[K] Polynomial K :=
   MvPolynomial.aeval (jetSubstFun K n N A)
+
 omit [CharZero K] in
 private noncomputable def jetQuotMk (N : ℕ) : Polynomial K →ₐ[K] JetQuot K N :=
   Ideal.Quotient.mkₐ K (Ideal.span ({Polynomial.X ^ (N + 1)} : Set (Polynomial K)))
+
 omit [CharZero K] in
 private lemma finset_sum_coeff {ι : Type*} (s : Finset ι) (f : ι → Polynomial K) (m : ℕ) :
     (∑ i ∈ s, f i).coeff m = ∑ i ∈ s, (f i).coeff m := by
   simp [← Polynomial.lcoeff_apply]
+
 omit [CharZero K] in
 private lemma coeff_sum_C_mul_X_pow (N : ℕ) (g : ℕ → K) {d : ℕ} (hd : d ≤ N) :
     (∑ s ∈ Finset.range (N + 1), Polynomial.C (g s) * Polynomial.X ^ s).coeff d = g d := by
@@ -390,6 +418,7 @@ private lemma coeff_sum_C_mul_X_pow (N : ℕ) (g : ℕ → K) {d : ℕ} (hd : d 
   · simp
   · intro s _ hne; simp [hne.symm]
   · exact fun hnot ↦ absurd (Finset.mem_range.mpr (by omega)) hnot
+
 private lemma coeff_derivative_jetSubstFun (N : ℕ) (A : Matrix (Fin n) (Fin n) K)
     (ij : Fin n × Fin n) {m : ℕ} (hm : m < N) :
     (Polynomial.derivative (jetSubstFun K n N A ij)).coeff m =
@@ -429,6 +458,7 @@ private lemma coeff_derivative_jetSubstFun (N : ℕ) (A : Matrix (Fin n) (Fin n)
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         ite_eq_right_iff.mpr fun h ↦ absurd h.symm hne, mul_zero]
     · exact fun hnot ↦ absurd (Finset.mem_Icc.mpr ⟨by omega, by omega⟩) hnot
+
 private lemma eval_zero_matDeriv_pow (N : ℕ) (A : Mat K n) (q : P) {d : ℕ} (hd : d ≤ N) :
     MvPolynomial.eval 0 (((matDeriv K n A).toLinearMap ^ d) q) =
       (d.factorial : K) * (jetSubst K n N A q).coeff d := by
@@ -477,12 +507,15 @@ private lemma eval_zero_matDeriv_pow (N : ℕ) (A : Mat K n) (q : P) {d : ℕ} (
   rw [hev, hpow q (by omega : 0 + d ≤ N), pow_apply_eq_iterate,
     Polynomial.coeff_iterate_derivative, zero_add, Nat.descFactorial_self,
     ← Nat.cast_smul_eq_nsmul K, smul_eq_mul]
+
 omit [CharZero K] in
 private noncomputable def varMat : Matrix (Fin n) (Fin n) P :=
   Matrix.of fun i j ↦ MvPolynomial.X (i, j)
+
 omit [CharZero K] in
 private noncomputable def logVarMat (N : ℕ) : Matrix (Fin n) (Fin n) P :=
   ∑ r ∈ Finset.range (N + 1), ((-1 : K) ^ (r + 1) / (r : K)) • (varMat K n) ^ r
+
 omit [CharZero K] in
 private noncomputable def testPoly (N : ℕ) (ℓ : Module.Dual K (Mat K n)) :
     restrictTotalDegree (Fin n × Fin n) K (N * N) :=
@@ -506,6 +539,7 @@ private noncomputable def testPoly (N : ℕ) (ℓ : Module.Dual K (Mat K n)) :
       (mem_restrictTotalDegree _ _ _).mpr <| (totalDegree_pow _ _).trans <|
         Nat.mul_le_mul (Nat.lt_succ_iff.mp (Finset.mem_range.mp hs))
           ((mem_restrictTotalDegree _ _ _).mp hL)⟩
+
 private lemma coeff_jetSubst_testPoly (N : ℕ) (ℓ : Module.Dual K (Mat K n))
     (A : Matrix (Fin n) (Fin n) K) {d : ℕ} (hd : d ≤ N) :
     (jetSubst K n N A (testPoly K n N ℓ).1).coeff d = (d.factorial : K)⁻¹ * (ℓ A) ^ d := by
@@ -602,6 +636,7 @@ private lemma coeff_jetSubst_testPoly (N : ℕ) (ℓ : Module.Dual K (Mat K n))
   have hce : (jetSubst K n N A (testPoly K n N ℓ).1).coeff d = target.coeff d :=
     sub_eq_zero.mp (by simpa [Polynomial.coeff_sub] using hraw d (by omega))
   rw [hce, coeff_sum_C_mul_X_pow K N _ hd]
+
 private lemma eq_zero_of_pure_pow_eval (N : ℕ) {E : UMat K n →ₗ[K] (Module.Dual K (Mat K n) → K)}
     (hE : ∀ (d : ℕ), d ≤ N → ∀ (A : Mat K n) (ℓ : Module.Dual K (Mat K n)),
       E (ι K A ^ d) ℓ = (ℓ A) ^ d)
@@ -689,6 +724,7 @@ private lemma eq_zero_of_pure_pow_eval (N : ℕ) {E : UMat K n →ₗ[K] (Module
             exact (TauCeti.Algebra.wordFiltration.mem_previousRestricted_iff _ _ _).mp
               ((Submodule.Quotient.mk_eq_zero _).mp hpt.symm)) hEw
   exact (step N le_rfl).2 hu hEu
+
 private lemma isResiduallyFiniteDim_matrix : Algebra.IsResiduallyFiniteDim K (UMat K n) where
   cofiniteResidualIdeal_eq_bot := le_bot_iff.mp fun u hu ↦ (Submodule.mem_bot _).mpr <| by
     obtain ⟨N, huN⟩ := exists_mem_pbwFiltration K (Mat K n) u
@@ -720,7 +756,9 @@ theorem isResiduallyFiniteDim_of_charZero (K : Type u) (L : Type v) [Field K] [C
   exact Algebra.isResiduallyFiniteDim_of_injective
     (TauCeti.UniversalEnvelopingAlgebra.map K f)
     (TauCeti.UniversalEnvelopingAlgebra.map_injective K f hf)
+
 /-! ### 4. Harish-Chandra's theorem over arbitrary fields -/
+
 /-- **Harish-Chandra's theorem (residual finite-dimensionality form)** over an arbitrary field. -/
 instance instIsResiduallyFiniteDim (K : Type u) (L : Type v) [Field K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] :
@@ -735,12 +773,14 @@ instance instIsResiduallyFiniteDim (K : Type u) (L : Type v) [Field K]
         K L (ringChar K) m)
   · rw [CharP.ringChar_zero_iff_CharZero] at hzero
     exact isResiduallyFiniteDim_of_charZero K L
+
 /-- Explicit equation form of Harish-Chandra's theorem: `cofiniteResidualIdeal = ⊥`. -/
 @[simp]
 theorem cofiniteResidualIdeal_eq_bot (K : Type u) (L : Type v) [Field K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] :
     Algebra.cofiniteResidualIdeal K (UniversalEnvelopingAlgebra K L) = ⊥ :=
   Algebra.IsResiduallyFiniteDim.cofiniteResidualIdeal_eq_bot
+
 /-- **Harish-Chandra's theorem (pointwise representation separation)** over an arbitrary field. -/
 theorem exists_finiteDimensional_representation_ne_zero (K : Type u) (L : Type v) [Field K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
@@ -749,6 +789,7 @@ theorem exists_finiteDimensional_representation_ne_zero (K : Type u) (L : Type v
       (ρ : L →ₗ⁅K⁆ Module.End K V), UniversalEnvelopingAlgebra.lift K ρ u ≠ 0 := by
   apply (notMem_cofiniteResidualIdeal_iff_exists_representation K L u).mp
   rwa [cofiniteResidualIdeal_eq_bot K L, Submodule.mem_bot]
+
 /-- **Harish-Chandra's theorem (simultaneous finite-subspace separation)** over any field. -/
 theorem exists_finiteDimensional_representation_injOn (K : Type u) (L : Type v) [Field K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
@@ -787,6 +828,7 @@ variable {K : Type u} [CommRing K]
 @[ext]
 theorem ext {x y : PolynomialAffine K} (h₁ : x.fst = y.fst) (h₂ : x.snd = y.snd) : x = y := by
   cases x; cases y; congr
+
 /-- Underlying additive group structure on `PolynomialAffine K`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (PolynomialAffine K) where
   add x y := ⟨x.fst + y.fst, x.snd + y.snd⟩
@@ -806,6 +848,7 @@ noncomputable instance instAddCommGroup : AddCommGroup (PolynomialAffine K) wher
   sub_eq_add_neg _ _ := ext (sub_eq_add_neg _ _) (sub_eq_add_neg _ _)
   neg_add_cancel _ := ext (neg_add_cancel _) (neg_add_cancel _)
   add_comm _ _ := ext (add_comm _ _) (add_comm _ _)
+
 /-- Underlying `K`-module structure on `PolynomialAffine K`. -/
 noncomputable instance instModule : Module K (PolynomialAffine K) where
   smul c x := ⟨c • x.fst, c • x.snd⟩
@@ -815,47 +858,63 @@ noncomputable instance instModule : Module K (PolynomialAffine K) where
   smul_add _ _ _ := ext (smul_add _ _ _) (smul_add _ _ _)
   add_smul _ _ _ := ext (add_smul _ _ _) (add_smul _ _ _)
   zero_smul _ := ext (zero_smul _ _) (zero_smul _ _)
+
 /-- First coordinate of `0 : PolynomialAffine K`. -/
 @[simp, grind =] theorem fst_zero : (0 : PolynomialAffine K).fst = 0 := (rfl)
+
 /-- Second coordinate of `0 : PolynomialAffine K`. -/
 @[simp, grind =] theorem snd_zero : (0 : PolynomialAffine K).snd = 0 := (rfl)
+
 /-- First coordinate of a sum in `PolynomialAffine K`. -/
 @[simp, grind =] theorem fst_add (x y : PolynomialAffine K) : (x + y).fst = x.fst + y.fst := (rfl)
+
 /-- Second coordinate of a sum in `PolynomialAffine K`. -/
 @[simp, grind =] theorem snd_add (x y : PolynomialAffine K) : (x + y).snd = x.snd + y.snd := (rfl)
+
 /-- First coordinate of a negation in `PolynomialAffine K`. -/
 @[simp, grind =] theorem fst_neg (x : PolynomialAffine K) : (-x).fst = -x.fst := (rfl)
+
 /-- Second coordinate of a negation in `PolynomialAffine K`. -/
 @[simp, grind =] theorem snd_neg (x : PolynomialAffine K) : (-x).snd = -x.snd := (rfl)
+
 /-- First coordinate of a difference in `PolynomialAffine K`. -/
 @[simp, grind =] theorem fst_sub (x y : PolynomialAffine K) : (x - y).fst = x.fst - y.fst := (rfl)
+
 /-- Second coordinate of a difference in `PolynomialAffine K`. -/
 @[simp, grind =] theorem snd_sub (x y : PolynomialAffine K) : (x - y).snd = x.snd - y.snd := (rfl)
+
 /-- First coordinate of a scalar multiple in `PolynomialAffine K`. -/
 @[simp, grind =] theorem fst_smul (c : K) (x : PolynomialAffine K) :
     (c • x).fst = c • x.fst := (rfl)
+
 /-- Second coordinate of a scalar multiple in `PolynomialAffine K`. -/
 @[simp, grind =] theorem snd_smul (c : K) (x : PolynomialAffine K) :
     (c • x).snd = c • x.snd := (rfl)
+
 /-- Derivation action `(a, b) • p = -a • (X * derivative p) + b • derivative p`. -/
 noncomputable def action (u : TauCeti.LieAlgebra.AffineLine K) (p : Polynomial K) :
     Polynomial K :=
   -u.1 • (Polynomial.X * Polynomial.derivative p) + u.2 • Polynomial.derivative p
+
 /-- Explicit formula for `PolynomialAffine.action`. -/
 theorem action_def (u : TauCeti.LieAlgebra.AffineLine K) (p : Polynomial K) :
     action u p = -u.1 • (Polynomial.X * Polynomial.derivative p) + u.2 • Polynomial.derivative p :=
   (rfl)
+
 /-- Semidirect Lie bracket on `PolynomialAffine K`. -/
 noncomputable instance instBracket : Bracket (PolynomialAffine K) (PolynomialAffine K) :=
   ⟨fun x y ↦ ⟨action x.snd y.fst - action y.snd x.fst, ⁅x.snd, y.snd⁆⟩⟩
+
 /-- First coordinate of the Lie bracket on `PolynomialAffine K`. -/
 @[simp, grind =]
 theorem fst_lie (x y : PolynomialAffine K) :
     (⁅x, y⁆ : PolynomialAffine K).fst = action x.snd y.fst - action y.snd x.fst := (rfl)
+
 /-- Second coordinate of the Lie bracket on `PolynomialAffine K`. -/
 @[simp, grind =]
 theorem snd_lie (x y : PolynomialAffine K) :
     (⁅x, y⁆ : PolynomialAffine K).snd = ⁅x.snd, y.snd⁆ := (rfl)
+
 /-- Lie ring structure on `PolynomialAffine K`. -/
 noncomputable instance instLieRing : LieRing (PolynomialAffine K) where
   add_lie x y z := ext (by ext n; simp [action_def, mul_add]; ring) (add_lie x.snd y.snd z.snd)
@@ -864,19 +923,25 @@ noncomputable instance instLieRing : LieRing (PolynomialAffine K) where
   leibniz_lie x y z := ext
     (by ext n; simp [action_def, Polynomial.derivative_mul, mul_add, mul_sub]; ring)
     (leibniz_lie x.snd y.snd z.snd)
+
 /-- `K`-Lie algebra structure on `PolynomialAffine K`. -/
 noncomputable instance instLieAlgebra : LieAlgebra K (PolynomialAffine K) where
   lie_smul c x y := ext (by ext n; simp [action_def]; ring) (lie_smul c x.snd y.snd)
+
 variable (K) in
 /-- The distinguished constant-polynomial element `z = (1, 0)` of `PolynomialAffine K`. -/
 noncomputable def constOne : PolynomialAffine K := ⟨1, 0⟩
+
 variable (K) in
 /-- Defining equation for `PolynomialAffine.constOne`. -/
 theorem constOne_def : constOne K = ⟨1, 0⟩ := (rfl)
+
 /-- First coordinate of `PolynomialAffine.constOne`. -/
 @[simp, grind =] theorem fst_constOne : (constOne K).fst = 1 := (rfl)
+
 /-- Second coordinate of `PolynomialAffine.constOne`. -/
 @[simp, grind =] theorem snd_constOne : (constOne K).snd = 0 := (rfl)
+
 variable (K) in
 /-- Over any nontrivial commutative ring `K`, `constOne K = (1, 0)` is nonzero. -/
 theorem constOne_ne_zero [Nontrivial K] : constOne K ≠ 0 := fun h ↦
@@ -888,6 +953,7 @@ variable (K : Type u) [Field K]
 theorem ι_constOne_ne_zero : UniversalEnvelopingAlgebra.ι K (constOne K) ≠ 0 := fun h ↦
   constOne_ne_zero K (TauCeti.UniversalEnvelopingAlgebra.ι_injective K (PolynomialAffine K)
     (h.trans (map_zero _).symm))
+
 /-- Over a characteristic-zero field `K`, every finite-dimensional representation of
 `PolynomialAffine K` annihilates `constOne K`. -/
 theorem apply_constOne_eq_zero_of_finiteDimensional [CharZero K]
@@ -920,6 +986,7 @@ theorem apply_constOne_eq_zero_of_finiteDimensional [CharZero K]
       Nat.descFactorial_self, Nat.sub_self, pow_zero, smul_smul, inv_mul_cancel₀ hmf, one_smul]
   rw [← hw, show ρ ((ad K (PolynomialAffine K) y_elem ^ m) w) =
     (ad K (Module.End K V) (ρ y_elem) ^ m) (ρ w) by simp, hm, LinearMap.zero_apply]
+
 /-- Over a characteristic-zero field `K`, `ι K (constOne K)` lies in `cofiniteResidualIdeal`. -/
 theorem ι_constOne_mem_cofiniteResidualIdeal [CharZero K] :
     UniversalEnvelopingAlgebra.ι K (constOne K) ∈
@@ -930,12 +997,14 @@ theorem ι_constOne_mem_cofiniteResidualIdeal [CharZero K] :
       (PolynomialAffine K) (UniversalEnvelopingAlgebra.ι K (constOne K))).mp hnot
   rw [UniversalEnvelopingAlgebra.lift_ι_apply] at hσ
   exact hσ (apply_constOne_eq_zero_of_finiteDimensional K σ)
+
 /-- **Infinite-dimensional failure of Harish-Chandra's theorem** in characteristic zero. -/
 theorem not_isResiduallyFiniteDim_universalEnvelopingAlgebra [CharZero K] :
     ¬ Algebra.IsResiduallyFiniteDim K (UniversalEnvelopingAlgebra K (PolynomialAffine K)) := by
   intro hres; have hmem := ι_constOne_mem_cofiniteResidualIdeal K
   rw [Algebra.IsResiduallyFiniteDim.cofiniteResidualIdeal_eq_bot, Submodule.mem_bot] at hmem
   exact ι_constOne_ne_zero K hmem
+
 /-- **Infinite-dimensional failure of Ado's theorem** in characteristic zero. -/
 theorem not_exists_injective_finiteDimensional_representation [CharZero K] :
     ¬ ∃ (V : Type v) (_ : AddCommGroup V) (_ : Module K V) (_ : FiniteDimensional K V)
@@ -952,6 +1021,7 @@ theorem exists_nontrivial_isResiduallyFiniteDim :
     ∃ (A : Type) (_ : Ring A) (_ : Algebra ℚ A), Nontrivial A ∧ IsResiduallyFiniteDim ℚ A :=
   ⟨UniversalEnvelopingAlgebra ℚ (TauCeti.LieAlgebra.AffineLine ℚ),
     inferInstance, inferInstance, inferInstance, inferInstance⟩
+
 /-- Negative `[Nontrivial]` witness for `Algebra.IsResiduallyFiniteDim` over `ℚ`. -/
 theorem exists_nontrivial_not_isResiduallyFiniteDim :
     ∃ (A : Type) (_ : Ring A) (_ : Algebra ℚ A), Nontrivial A ∧ ¬ IsResiduallyFiniteDim ℚ A :=

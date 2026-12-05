@@ -267,15 +267,18 @@ noncomputable def monodromyGradedComplexEquiv (r : ℕ) :
       (ℂ ⊗[ℚ] weightGradedRat mhs.WQ (w - (r : ℤ))) :=
   LinearEquiv.baseChange ℚ ℂ (weightGradedRat mhs.WQ (w + (r : ℤ)))
     (weightGradedRat mhs.WQ (w - (r : ℤ))) (hW.monodromyGradedEquiv r)
+
 theorem monodromyGradedComplexEquiv_def (r : ℕ) :
     mhs.monodromyGradedComplexEquiv hW r =
       LinearEquiv.baseChange ℚ ℂ (weightGradedRat mhs.WQ (w + (r : ℤ)))
         (weightGradedRat mhs.WQ (w - (r : ℤ))) (hW.monodromyGradedEquiv r) := (rfl)
+
 @[simp, grind =] theorem monodromyGradedComplexEquiv_toLinearMap (r : ℕ) :
     (mhs.monodromyGradedComplexEquiv hW r).toLinearMap =
       (LinearMap.monodromyGradedMap mhs.WQ Nℚ hW.map_mem w r).baseChange ℂ := by
   rw [monodromyGradedComplexEquiv_def, baseChange_equiv_toLinearMap,
     LinearMap.IsMonodromyWeightFiltration.monodromyGradedEquiv_toLinearMap]
+
 @[simp, grind =] theorem monodromyGradedComplexEquiv_tmul (r : ℕ) (z : ℂ)
     (q : weightGradedRat mhs.WQ (w + (r : ℤ))) :
     mhs.monodromyGradedComplexEquiv hW r (z ⊗ₜ[ℚ] q) =
@@ -300,11 +303,13 @@ noncomputable def monodromyPieceLinearEquiv
     (mhs.gradedHodgeStructure (w + (r : ℤ))).piece p ≃ₗ[ℂ]
       (mhs.gradedHodgeStructure (w - (r : ℤ))).piece (p - (r : ℤ)) :=
   (mhs.isTypedMorphism_monodromyGradedComplexEquiv hW hGriff r).pieceLinearEquiv p
+
 theorem monodromyPieceLinearEquiv_def
     (hGriff : ∀ p : ℤ, ∀ x ∈ mhs.F p, rationalMapToComplex hℚ hℂ hℚ hℂ Nℚ x ∈ mhs.F (p - 1))
     (r : ℕ) (p : ℤ) :
     mhs.monodromyPieceLinearEquiv hW hGriff r p =
       (mhs.isTypedMorphism_monodromyGradedComplexEquiv hW hGriff r).pieceLinearEquiv p := (rfl)
+
 @[simp, grind =] theorem coe_monodromyPieceLinearEquiv_apply
     (hGriff : ∀ p : ℤ, ∀ x ∈ mhs.F p, rationalMapToComplex hℚ hℂ hℚ hℂ Nℚ x ∈ mhs.F (p - 1))
     (r : ℕ) (p : ℤ) (x : (mhs.gradedHodgeStructure (w + (r : ℤ))).piece p) :
@@ -335,6 +340,7 @@ abbrev tatePairRatBaseChange :
     IsBaseChange ℚ ((Algebra.linearMap ℤ ℚ).prodMap (Algebra.linearMap ℤ ℚ)) :=
   IsBaseChange.prodMap (Algebra.linearMap ℤ ℚ) (Algebra.linearMap ℤ ℚ)
     (IsBaseChange.linearMap ℤ ℚ) (IsBaseChange.linearMap ℤ ℚ)
+
 /-- Canonical `ℂ`-base-change witness on the rank-`2` lattice `ℤ × ℤ → ℂ × ℂ`. -/
 abbrev tatePairComplexBaseChange :
     IsBaseChange ℂ (tateLatticeMap.prodMap tateLatticeMap) :=
@@ -344,25 +350,32 @@ abbrev tatePairComplexBaseChange :
 /-- Nonzero nilpotent monodromy endomorphism `(x, y) ↦ (y, 0)` on `ℚ × ℚ`. -/
 def tateDegenerationNℚ : (ℚ × ℚ) →ₗ[ℚ] (ℚ × ℚ) :=
   (LinearMap.inl ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ ℚ)
+
 theorem tateDegenerationNℚ_def :
     tateDegenerationNℚ = (LinearMap.inl ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ ℚ) := (rfl)
+
 @[simp, grind =] theorem tateDegenerationNℚ_apply (x : ℚ × ℚ) :
     tateDegenerationNℚ x = (x.2, 0) := (rfl)
+
 /-- The rational monodromy endomorphism `tateDegenerationNℚ` on `ℚ × ℚ` is nonzero. -/
 theorem tateDegenerationNℚ_ne_zero : tateDegenerationNℚ ≠ 0 := fun h ↦ by
   have h01 := congrArg Prod.fst (DFunLike.congr_fun h (0, 1)); norm_num at h01
+
 /-- The monodromy endomorphism `tateDegenerationNℚ` has square zero. -/
 @[simp] theorem tateDegenerationNℚ_sq_eq_zero : tateDegenerationNℚ ^ 2 = 0 :=
   LinearMap.ext fun _ ↦ by simp [sq]
+
 /-- The monodromy endomorphism `tateDegenerationNℚ` is nilpotent. -/
 theorem isNilpotent_tateDegenerationNℚ : IsNilpotent tateDegenerationNℚ :=
   ⟨2, tateDegenerationNℚ_sq_eq_zero⟩
+
 /-- The range of `tateDegenerationNℚ` is the first-factor line `ℚ × 0`. -/
 theorem range_tateDegenerationNℚ :
     LinearMap.range tateDegenerationNℚ = (⊤ : Submodule ℚ ℚ).prod ⊥ := by
   ext ⟨x, y⟩; simp only [LinearMap.mem_range, tateDegenerationNℚ_apply, Prod.mk.injEq,
     Submodule.mem_prod, Submodule.mem_top, Submodule.mem_bot, true_and]
   exact ⟨fun ⟨_, _, hy⟩ ↦ hy.symm, fun hy ↦ ⟨(0, x), rfl, hy.symm⟩⟩
+
 /-- The kernel of `tateDegenerationNℚ` is the first-factor line `ℚ × 0`. -/
 theorem ker_tateDegenerationNℚ :
     LinearMap.ker tateDegenerationNℚ = (⊤ : Submodule ℚ ℚ).prod ⊥ := by
@@ -374,6 +387,7 @@ noncomputable def tateDegenerationMHS :
   (MixedHodgeStructure.ofPure (IsBaseChange.linearMap ℤ ℚ) isBaseChange_tateLatticeMap
     (tate 0)).prod (MixedHodgeStructure.ofPure (IsBaseChange.linearMap ℤ ℚ)
       isBaseChange_tateLatticeMap (tate (-1)))
+
 theorem tateDegenerationMHS_def :
     tateDegenerationMHS =
       (MixedHodgeStructure.ofPure (IsBaseChange.linearMap ℤ ℚ) isBaseChange_tateLatticeMap

@@ -41,116 +41,150 @@ namespace AlgebraicGeometry.Scheme
 instance instHasOfPostcompPropertyIsOpenImmersion :
     MorphismProperty.HasOfPostcompProperty @IsOpenImmersion @IsOpenImmersion where
   of_postcomp f g hg hfg := @IsOpenImmersion.of_comp _ _ _ f g hg hfg
+
 /-- The small Zariski category $(\mathrm{Sch}/S)_{\mathrm{open}}$ of open immersions into $S$. -/
 def SmallZariski (S : Scheme.{u}) : Type (u + 1) := MorphismProperty.Over @IsOpenImmersion ⊤ S
 deriving Category, HasPullbacks, HasFiniteLimits
+
 /-- Definitional expansion of `SmallZariski`. -/
 lemma SmallZariski_def (S : Scheme.{u}) :
     S.SmallZariski = MorphismProperty.Over @IsOpenImmersion ⊤ S := rfl
+
 /-- Constructor for objects of `S.SmallZariski` from an open immersion $f : Y \to S$. -/
 abbrev SmallZariski.mk {S Y : Scheme.{u}} (f : Y ⟶ S) [IsOpenImmersion f] : S.SmallZariski :=
   MorphismProperty.Over.mk ⊤ f inferInstance
+
 /-- The forgetful functor from `S.SmallZariski` to `Over S`. -/
 def SmallZariski.forget (S : Scheme.{u}) : S.SmallZariski ⥤ Over S :=
   MorphismProperty.Over.forget @IsOpenImmersion ⊤ S
+
 /-- Definitional expansion of `SmallZariski.forget`. -/
 lemma SmallZariski.forget_def (S : Scheme.{u}) :
     SmallZariski.forget S = MorphismProperty.Over.forget @IsOpenImmersion ⊤ S := rfl
+
 /-- `SmallZariski.forget S` is fully faithful. -/
 def SmallZariski.forgetFullyFaithful (S : Scheme.{u}) : (SmallZariski.forget S).FullyFaithful :=
   MorphismProperty.Comma.forgetFullyFaithful _ _ _
+
 /-- `SmallZariski.forget S` is full. -/
 instance instFullSmallZariskiForget (S : Scheme.{u}) : (SmallZariski.forget S).Full :=
   (SmallZariski.forgetFullyFaithful S).full
+
 /-- `SmallZariski.forget S` is faithful. -/
 instance instFaithfulSmallZariskiForget (S : Scheme.{u}) : (SmallZariski.forget S).Faithful :=
   (SmallZariski.forgetFullyFaithful S).faithful
+
 /-- Every object of `S.SmallZariski` has an open immersion as its structure morphism to $S$. -/
 instance instIsOpenImmersionSmallZariskiHom (S : Scheme.{u}) (Y : S.SmallZariski) :
     dsimp% IsOpenImmersion Y.hom := Y.prop
+
 /-- The structure morphism of `(SmallZariski.forget S).obj Y` is an open immersion. -/
 instance instIsOpenImmersionSmallZariskiForgetHom (S : Scheme.{u}) (Y : S.SmallZariski) :
     IsOpenImmersion ((SmallZariski.forget S).obj Y).hom := Y.prop
+
 /-- Every morphism in `S.SmallZariski` has an open immersion as its underlying scheme morphism. -/
 instance instIsOpenImmersionSmallZariskiLeft {S : Scheme.{u}} {Z Y : S.SmallZariski}
     (f : Z ⟶ Y) : IsOpenImmersion f.left :=
   @IsOpenImmersion.of_comp _ _ _ f.left ((SmallZariski.forget S).obj Y).hom Y.prop <| by
     change IsOpenImmersion (((SmallZariski.forget S).map f).left ≫ _)
     rw [CategoryTheory.Over.w ((SmallZariski.forget S).map f)]; exact Z.prop
+
 /-- `SmallZariski.forget S` preserves all finite limits. -/
 instance instPreservesFiniteLimitsSmallZariskiForget (S : Scheme.{u}) :
     PreservesFiniteLimits (SmallZariski.forget S) :=
   inferInstanceAs (PreservesFiniteLimits (MorphismProperty.Over.forget @IsOpenImmersion ⊤ S))
+
 /-- `SmallZariski.forget S` creates all finite limits. -/
 instance instCreatesFiniteLimitsSmallZariskiForget (S : Scheme.{u}) :
     CreatesFiniteLimits (SmallZariski.forget S) :=
   inferInstanceAs (CreatesFiniteLimits (MorphismProperty.Over.forget @IsOpenImmersion ⊤ S))
+
 /-- Forgetting the open immersion property on `SmallZariski.mk f` yields `Over.mk f`. -/
 @[simp, grind =] lemma SmallZariski.forget_mk {S Y : Scheme.{u}} (f : Y ⟶ S) [IsOpenImmersion f] :
     (SmallZariski.forget S).obj (SmallZariski.mk f) = Over.mk f := rfl
+
 /-- The underlying scheme of `(SmallZariski.forget S).obj Y` is `Y.left`. -/
 @[simp, grind =] lemma SmallZariski.forget_obj_left (S : Scheme.{u}) (Y : S.SmallZariski) :
     ((SmallZariski.forget S).obj Y).left = Y.left := rfl
+
 /-- The structure morphism of `(SmallZariski.forget S).obj Y` is `Y.hom`. -/
 @[simp, grind =] lemma SmallZariski.forget_obj_hom (S : Scheme.{u}) (Y : S.SmallZariski) :
     ((SmallZariski.forget S).obj Y).hom = Y.hom := rfl
+
 /-- The underlying scheme morphism of `(SmallZariski.forget S).map f` is `f.left`. -/
 @[simp, grind =] lemma SmallZariski.forget_map_left {S : Scheme.{u}} {Y Z : S.SmallZariski}
     (f : Y ⟶ Z) : ((SmallZariski.forget S).map f).left = f.left := rfl
+
 /-- The small Zariski Grothendieck topology on `S.SmallZariski`. -/
 def smallZariskiTopology (S : Scheme.{u}) : GrothendieckTopology S.SmallZariski :=
   S.smallGrothendieckTopology (P := @IsOpenImmersion)
+
 /-- Definitional expansion of `smallZariskiTopology`. -/
 lemma smallZariskiTopology_def (S : Scheme.{u}) :
     S.smallZariskiTopology = S.smallGrothendieckTopology (P := @IsOpenImmersion) := rfl
+
 /-- Small Zariski open-subscheme functor $\zeta_S$ into `S.SmallZariski`. -/
 def opensToSmallZariski (S : Scheme.{u}) : S.Opens ⥤ S.SmallZariski :=
   MorphismProperty.Comma.lift S.restrictFunctor
     (fun U ↦ inferInstanceAs (IsOpenImmersion U.ι)) (fun _ ↦ trivial) (fun _ ↦ trivial)
+
 /-- Definitional expansion of `opensToSmallZariski`. -/
 lemma opensToSmallZariski_def (S : Scheme.{u}) : S.opensToSmallZariski =
     MorphismProperty.Comma.lift S.restrictFunctor (fun U ↦ inferInstanceAs (IsOpenImmersion U.ι))
       (fun _ ↦ trivial) (fun _ ↦ trivial) := rfl
+
 /-- The underlying scheme of `S.opensToSmallZariski.obj U` is `U.toScheme`. -/
 @[simp, grind =] lemma opensToSmallZariski_obj_left (S : Scheme.{u}) (U : S.Opens) :
     (S.opensToSmallZariski.obj U).left = U.toScheme := rfl
+
 /-- Applying `SmallZariski.forget S` to `S.opensToSmallZariski.obj U` yields `Over.mk U.ι`. -/
 @[simp, grind =] lemma opensToSmallZariski_forget_obj (S : Scheme.{u}) (U : S.Opens) :
     (SmallZariski.forget S).obj (S.opensToSmallZariski.obj U) = Over.mk U.ι := rfl
+
 /-- The underlying scheme morphism of `S.opensToSmallZariski.map i` is `S.homOfLE i.le`. -/
 @[simp, grind =] lemma opensToSmallZariski_map_left (S : Scheme.{u}) {U V : S.Opens} (i : U ⟶ V) :
     (S.opensToSmallZariski.map i).left = S.homOfLE i.le := rfl
+
 /-- Composing `S.opensToSmallZariski` with `SmallZariski.forget S` recovers `S.restrictFunctor`. -/
 @[simp, grind =] theorem opensToSmallZariski_comp_forget (S : Scheme.{u}) :
     S.opensToSmallZariski ⋙ SmallZariski.forget S = S.restrictFunctor := rfl
+
 /-- Small étale open-subscheme functor $\varepsilon_S : \mathrm{Opens}(S) \to S_{\text{ét}}$. -/
 def opensToEtale (S : Scheme.{u}) : S.Opens ⥤ S.Etale :=
   MorphismProperty.Comma.lift S.restrictFunctor
     (fun U ↦ inferInstanceAs (Etale U.ι)) (fun _ ↦ trivial) (fun _ ↦ trivial)
+
 /-- Definitional expansion of `opensToEtale`. -/
 lemma opensToEtale_def (S : Scheme.{u}) : S.opensToEtale =
     MorphismProperty.Comma.lift S.restrictFunctor (fun U ↦ inferInstanceAs (Etale U.ι))
       (fun _ ↦ trivial) (fun _ ↦ trivial) := rfl
+
 /-- The underlying scheme of `S.opensToEtale.obj U` is `U.toScheme`. -/
 @[simp, grind =] lemma opensToEtale_obj_left (S : Scheme.{u}) (U : S.Opens) :
     (S.opensToEtale.obj U).left = U.toScheme := rfl
+
 /-- Applying `Etale.forget S` to `S.opensToEtale.obj U` yields `Over.mk U.ι`. -/
 @[simp, grind =] lemma opensToEtale_forget_obj (S : Scheme.{u}) (U : S.Opens) :
     (Etale.forget S).obj (S.opensToEtale.obj U) = Over.mk U.ι := rfl
+
 /-- The underlying scheme morphism of `S.opensToEtale.map i` is `S.homOfLE i.le`. -/
 @[simp, grind =] lemma opensToEtale_map_left (S : Scheme.{u}) {U V : S.Opens} (i : U ⟶ V) :
     (S.opensToEtale.map i).left = S.homOfLE i.le := rfl
+
 /-- Composing `S.opensToEtale` with `Etale.forget S` recovers `S.restrictFunctor`. -/
 @[simp, grind =] theorem opensToEtale_comp_forget (S : Scheme.{u}) :
     S.opensToEtale ⋙ Etale.forget S = S.restrictFunctor := rfl
+
 /-- Quasi-inverse $(\mathrm{Sch}/S)_{\mathrm{open}} \to \mathrm{Opens}(S)$ via open range. -/
 def smallZariskiToOpens (S : Scheme.{u}) : S.SmallZariski ⥤ S.Opens where
   obj Y := ((SmallZariski.forget S).obj Y).hom.opensRange
   map f := homOfLE fun _ ⟨y, hy⟩ ↦ ⟨((SmallZariski.forget S).map f).left y,
     (congrArg (fun h ↦ h y) (CategoryTheory.Over.w ((SmallZariski.forget S).map f))).trans hy⟩
+
 /-- `S.smallZariskiToOpens` sends `Y` to the open range of its structure morphism. -/
 @[simp, grind =] lemma smallZariskiToOpens_obj (S : Scheme.{u}) (Y : S.SmallZariski) :
     S.smallZariskiToOpens.obj Y = ((SmallZariski.forget S).obj Y).hom.opensRange := rfl
+
 /-- Equivalence $\mathrm{Opens}(S) \xrightarrow{\sim} (\mathrm{Sch}/S)_{\mathrm{open}}$. -/
 def opensEquivSmallZariski (S : Scheme.{u}) : S.Opens ≌ S.SmallZariski :=
   CategoryTheory.Equivalence.mk S.opensToSmallZariski S.smallZariskiToOpens
@@ -178,31 +212,40 @@ def opensEquivSmallZariski (S : Scheme.{u}) : S.Opens ≌ S.SmallZariski :=
           Scheme.Hom.isoOpensRange_inv_comp, Scheme.homOfLE_ι,
           CategoryTheory.Over.w ((SmallZariski.forget S).map f),
           Scheme.Hom.isoOpensRange_inv_comp]))
+
 /-- The forward functor of `S.opensEquivSmallZariski` is `S.opensToSmallZariski`. -/
 @[simp, grind =] lemma opensEquivSmallZariski_functor (S : Scheme.{u}) :
     S.opensEquivSmallZariski.functor = S.opensToSmallZariski := rfl
+
 /-- The inverse functor of `S.opensEquivSmallZariski` is `S.smallZariskiToOpens`. -/
 @[simp, grind =] lemma opensEquivSmallZariski_inverse (S : Scheme.{u}) :
     S.opensEquivSmallZariski.inverse = S.smallZariskiToOpens := rfl
+
 /-- `S.opensToSmallZariski` is an equivalence of categories. -/
 instance instIsEquivalenceOpensToSmallZariski (S : Scheme.{u}) :
     S.opensToSmallZariski.IsEquivalence := S.opensEquivSmallZariski.isEquivalence_functor
+
 /-- `S.smallZariskiToOpens` is an equivalence of categories. -/
 instance instIsEquivalenceSmallZariskiToOpens (S : Scheme.{u}) :
     S.smallZariskiToOpens.IsEquivalence := S.opensEquivSmallZariski.isEquivalence_inverse
+
 /-- `S.restrictFunctor : S.Opens ⥤ Over S` is full. -/
 instance instFullRestrictFunctor (S : Scheme.{u}) : S.restrictFunctor.Full :=
   opensToSmallZariski_comp_forget S ▸ inferInstance
+
 /-- `S.restrictFunctor : S.Opens ⥤ Over S` is faithful. -/
 instance instFaithfulRestrictFunctor (S : Scheme.{u}) : S.restrictFunctor.Faithful :=
   opensToSmallZariski_comp_forget S ▸ inferInstance
+
 /-- `S.restrictFunctor : S.Opens ⥤ Over S` preserves all finite limits. -/
 instance instPreservesFiniteLimitsRestrictFunctor (S : Scheme.{u}) :
     PreservesFiniteLimits S.restrictFunctor :=
   opensToSmallZariski_comp_forget S ▸ comp_preservesFiniteLimits _ _
+
 /-- `S.restrictFunctor : S.Opens ⥤ Over S` is representably flat. -/
 instance instRepresentablyFlatRestrictFunctor (S : Scheme.{u}) :
     RepresentablyFlat S.restrictFunctor := flat_of_preservesFiniteLimits _
+
 /-- `S.restrictFunctor` is cover-preserving into `zariskiTopology.over S`. -/
 theorem coverPreserving_restrictFunctor (S : Scheme.{u}) :
     CoverPreserving (Opens.grothendieckTopology S) (zariskiTopology.over S) S.restrictFunctor where
@@ -222,11 +265,13 @@ theorem coverPreserving_restrictFunctor (S : Scheme.{u}) :
         Over.homMk (𝟙 i.1.toScheme) hw ≫ S.restrictFunctor.map i.2.1 := by
       ext1; dsimp [𝒰]; exact (Category.id_comp _).symm
     rw [heq]; exact Sieve.downward_closed _ (Sieve.image_mem_functorPushforward _ R i.2.2) _
+
 /-- `S.restrictFunctor` is continuous into `zariskiTopology.over S`. -/
 instance instIsContinuousRestrictFunctor (S : Scheme.{u}) :
     S.restrictFunctor.IsContinuous (Opens.grothendieckTopology S) (zariskiTopology.over S) :=
   Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
     (coverPreserving_restrictFunctor S)
+
 /-- `S.restrictFunctor` is cocontinuous into `zariskiTopology.over S`. -/
 instance instIsCocontinuousRestrictFunctor (S : Scheme.{u}) :
     S.restrictFunctor.IsCocontinuous (Opens.grothendieckTopology S) (zariskiTopology.over S) where
@@ -247,6 +292,7 @@ instance instIsCocontinuousRestrictFunctor (S : Scheme.{u}) :
       exact (Scheme.Hom.isoOpensRange_inv_comp (fiU ≫ U'.ι)).symm
     change R (S.restrictFunctor.map (homOfLE hVU))
     rw [hfac]; exact R.downward_closed ((Sieve.overEquiv_iff R (𝒰.f i)).mp (hle _ _ ⟨i⟩)) _
+
 /-- `SmallZariski.forget S` is continuous into `zariskiTopology.over S`. -/
 instance instIsContinuousSmallZariskiForget (S : Scheme.{u}) :
     (SmallZariski.forget S).IsContinuous S.smallZariskiTopology (zariskiTopology.over S) :=
@@ -254,18 +300,21 @@ instance instIsContinuousSmallZariskiForget (S : Scheme.{u}) :
   Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
     (@Functor.coverPreserving_restrictedTopology _ _ _ _ (SmallZariski.forget S) _
       (locallyCoverDense_of_le (P := @IsOpenImmersion) (Q := @IsOpenImmersion) S le_rfl) _ _)
+
 /-- `SmallZariski.forget S` is cocontinuous into `zariskiTopology.over S`. -/
 instance instIsCocontinuousSmallZariskiForget (S : Scheme.{u}) :
     (SmallZariski.forget S).IsCocontinuous S.smallZariskiTopology (zariskiTopology.over S) :=
   inferInstanceAs <| (MorphismProperty.Over.forget @IsOpenImmersion ⊤ S).IsCocontinuous
     ((MorphismProperty.Over.forget @IsOpenImmersion ⊤ S).restrictedTopology
       (zariskiTopology.over S)) (zariskiTopology.over S)
+
 /-- `S.opensToSmallZariski` is cover-preserving into `S.smallZariskiTopology`. -/
 theorem coverPreserving_opensToSmallZariski (S : Scheme.{u}) :
     CoverPreserving (Opens.grothendieckTopology S) S.smallZariskiTopology S.opensToSmallZariski :=
   CoverPreserving.of_comp_of_isCocontinuous (J := Opens.grothendieckTopology S)
     (K := S.smallZariskiTopology) (L := zariskiTopology.over S) (SmallZariski.forget S)
     (coverPreserving_restrictFunctor S)
+
 /-- `S.opensToSmallZariski` is cocontinuous into `S.smallZariskiTopology`. -/
 instance instIsCocontinuousOpensToSmallZariski (S : Scheme.{u}) :
     S.opensToSmallZariski.IsCocontinuous (Opens.grothendieckTopology S)
@@ -278,12 +327,14 @@ instance instIsCocontinuousOpensToSmallZariski (S : Scheme.{u}) :
     (S.restrictFunctor.cover_lift (Opens.grothendieckTopology S) (zariskiTopology.over S)
       ((CoverPreserving.of_isContinuous (SmallZariski.forget S) S.smallZariskiTopology
         (zariskiTopology.over S)).cover_preserve hR))
+
 /-- `S.smallZariskiToOpens` is cocontinuous into `Opens.grothendieckTopology S`. -/
 instance instIsCocontinuousSmallZariskiToOpens (S : Scheme.{u}) :
     S.smallZariskiToOpens.IsCocontinuous S.smallZariskiTopology (Opens.grothendieckTopology S) :=
   (S.opensEquivSmallZariski.symm.toAdjunction.isCocontinuous_iff_coverPreserving
     S.smallZariskiTopology (Opens.grothendieckTopology S)).mpr
     (coverPreserving_opensToSmallZariski S)
+
 /-- `S.opensEquivSmallZariski.inverse` exhibits `S.SmallZariski` as a dense subsite of `S.Opens`. -/
 instance instIsDenseSubsiteSmallZariskiToOpens (S : Scheme.{u}) :
     S.opensEquivSmallZariski.inverse.IsDenseSubsite S.smallZariskiTopology
@@ -291,39 +342,47 @@ instance instIsDenseSubsiteSmallZariskiToOpens (S : Scheme.{u}) :
   @Equivalence.isDenseSubsite_inverse_of_isCocontinuous _ _ (Opens.grothendieckTopology S) _ _
     S.smallZariskiTopology S.opensEquivSmallZariski
     (instIsCocontinuousOpensToSmallZariski S) (instIsCocontinuousSmallZariskiToOpens S)
+
 /-- `S.opensToSmallZariski` exhibits `S.Opens` as a dense subsite of `S.SmallZariski`. -/
 instance instIsDenseSubsiteOpensToSmallZariski (S : Scheme.{u}) :
     S.opensToSmallZariski.IsDenseSubsite (Opens.grothendieckTopology S) S.smallZariskiTopology :=
   inferInstanceAs <| S.opensEquivSmallZariski.functor.IsDenseSubsite
     (Opens.grothendieckTopology S) S.smallZariskiTopology
+
 /-- `S.opensToSmallZariski` is continuous into `S.smallZariskiTopology`. -/
 instance instIsContinuousOpensToSmallZariski (S : Scheme.{u}) :
     S.opensToSmallZariski.IsContinuous (Opens.grothendieckTopology S) S.smallZariskiTopology :=
   inferInstance
+
 /-- `S.smallZariskiToOpens` is continuous into `Opens.grothendieckTopology S`. -/
 instance instIsContinuousSmallZariskiToOpens (S : Scheme.{u}) :
     S.smallZariskiToOpens.IsContinuous S.smallZariskiTopology (Opens.grothendieckTopology S) :=
   have : S.smallZariskiToOpens.IsDenseSubsite S.smallZariskiTopology
     (Opens.grothendieckTopology S) := instIsDenseSubsiteSmallZariskiToOpens S; inferInstance
+
 /-- Sheaf equivalence $\mathrm{Sh}(\mathrm{Opens}(S), \mathcal{A}) \simeq
 \mathrm{Sh}(S.\mathrm{SmallZariski}, \mathcal{A})$. -/
 def sheafOpensEquivSmallZariski (S : Scheme.{u}) (A : Type*) [Category* A] :
     Sheaf (Opens.grothendieckTopology S) A ≌ Sheaf S.smallZariskiTopology A :=
   S.opensEquivSmallZariski.sheafCongr (Opens.grothendieckTopology S) S.smallZariskiTopology A
+
 /-- Definitional expansion of `sheafOpensEquivSmallZariski`. -/
 lemma sheafOpensEquivSmallZariski_def (S : Scheme.{u}) (A : Type*) [Category* A] :
     S.sheafOpensEquivSmallZariski A = S.opensEquivSmallZariski.sheafCongr
       (Opens.grothendieckTopology S) S.smallZariskiTopology A := rfl
+
 /-- The inverse functor of `S.sheafOpensEquivSmallZariski A` is continuous pushforward along
 `S.opensToSmallZariski`. -/
 @[simp, grind =] lemma sheafOpensEquivSmallZariski_inverse (S : Scheme.{u}) (A : Type*)
     [Category* A] : (S.sheafOpensEquivSmallZariski A).inverse = (S.opensToSmallZariski
       |>.sheafPushforwardContinuous A (Opens.grothendieckTopology S) S.smallZariskiTopology) := rfl
+
 /-- The forward functor of `S.sheafOpensEquivSmallZariski A` is continuous pushforward along
 `S.smallZariskiToOpens`. -/
 @[simp, grind =] lemma sheafOpensEquivSmallZariski_functor (S : Scheme.{u}) (A : Type*)
     [Category* A] : (S.sheafOpensEquivSmallZariski A).functor = (S.smallZariskiToOpens
       |>.sheafPushforwardContinuous A S.smallZariskiTopology (Opens.grothendieckTopology S)) := rfl
+
 private lemma isSheafFor_opens_of_isSheaf_top {C : Type*} [Category* C] {P : Cᵒᵖ ⥤ Type v}
     {X : Scheme.{u}} (Φ : X.Opens ⥤ C) {T : C} (eTop : Φ.obj ⊤ ≅ T)
     (hP : Presieve.IsSheaf (Opens.grothendieckTopology X) (Φ.op ⋙ P))
@@ -349,6 +408,7 @@ private lemma isSheafFor_opens_of_isSheaf_top {C : Type*} [Category* C] {P : C�
       rw [← Functor.map_comp_apply, ← op_comp, hf i]; exact hs' i
     calc s' = P.map (eTop.inv ≫ eTop.hom).op s' := by rw [eTop.inv_hom_id, op_id, P.map_id]; rfl
       _ = P.map eTop.inv.op s₀' := by rw [op_comp, Functor.map_comp_apply, hs'₀]
+
 /-- Big-versus-small Zariski sheaf criterion on `Scheme.{u}`. -/
 theorem isSheaf_zariskiTopology_iff_forall_opens (F : Scheme.{u}ᵒᵖ ⥤ Type v) :
     Presieve.IsSheaf zariskiTopology F ↔ ∀ X : Scheme.{u},
@@ -371,6 +431,7 @@ theorem isSheaf_zariskiTopology_iff_forall_opens (F : Scheme.{u}ᵒᵖ ⥤ Type 
     exact (Presieve.isSheafFor_ofArrows_comp_iff (fun i ↦ (U i).ι) e).mpr <|
       isSheafFor_opens_of_isSheaf_top (X.restrictFunctor ⋙ Over.forget X) X.topIso (hF X) U hU _
         fun i ↦ by change X.homOfLE (le_top : U i ≤ ⊤) ≫ X.topIso.hom = (U i).ι; simp
+
 /-- Big-versus-small Zariski sheaf criterion on `Over S`. -/
 theorem isSheaf_over_zariskiTopology_iff_forall_opens {S : Scheme.{u}}
     (G : (Over S)ᵒᵖ ⥤ Type v) :
@@ -397,22 +458,27 @@ theorem isSheaf_over_zariskiTopology_iff_forall_opens {S : Scheme.{u}}
       isSheafFor_opens_of_isSheaf_top (T.left.restrictFunctor ⋙ Over.map T.hom)
         (Over.isoMk T.left.topIso (by simp)) (hG T) U hU _ fun i ↦ by
           ext1; change T.left.homOfLE (le_top : U i ≤ ⊤) ≫ T.left.topIso.hom = (U i).ι; simp
+
 /-- `X.opensToEtale : X.Opens ⥤ X.Etale` is full. -/
 instance instFullOpensToEtale (X : Scheme.{u}) : X.opensToEtale.Full :=
   (Functor.FullyFaithful.ofCompFaithful (G := Etale.forget X)
     (by rw [opensToEtale_comp_forget]; exact Functor.FullyFaithful.ofFullyFaithful _)).full
+
 /-- `X.opensToEtale : X.Opens ⥤ X.Etale` is faithful. -/
 instance instFaithfulOpensToEtale (X : Scheme.{u}) : X.opensToEtale.Faithful :=
   Functor.Faithful.of_comp X.opensToEtale (Etale.forget X)
+
 /-- `X.opensToEtale : X.Opens ⥤ X.Etale` preserves all finite limits. -/
 instance instPreservesFiniteLimitsOpensToEtale (X : Scheme.{u}) :
     PreservesFiniteLimits X.opensToEtale := ⟨fun J _ _ ↦ by
   have : PreservesLimitsOfShape J (X.opensToEtale ⋙ Etale.forget X) := by
     rw [opensToEtale_comp_forget]; infer_instance
   exact preservesLimitsOfShape_of_reflects_of_preserves X.opensToEtale (Etale.forget X)⟩
+
 /-- `X.opensToEtale : X.Opens ⥤ X.Etale` is representably flat. -/
 instance instRepresentablyFlatOpensToEtale (X : Scheme.{u}) :
     RepresentablyFlat X.opensToEtale := flat_of_preservesFiniteLimits _
+
 /-- `X.opensToEtale` is cover-preserving into `X.smallNisnevichTopology`. -/
 theorem coverPreserving_opensToEtale_smallNisnevich (X : Scheme.{u}) :
     CoverPreserving (Opens.grothendieckTopology X) X.smallNisnevichTopology X.opensToEtale where
@@ -429,94 +495,114 @@ theorem coverPreserving_opensToEtale_smallNisnevich (X : Scheme.{u}) :
       ((ofArrows_mem_smallNisnevichTopology_iff g).mpr (isNisnevichCovering_of_zariski hzar))
     rw [Sieve.ofArrows, Sieve.generate_le_iff]
     rintro W h ⟨i⟩; exact Sieve.image_mem_functorPushforward X.opensToEtale R i.2.2
+
 /-- `X.opensToEtale` is continuous into `X.smallNisnevichTopology`. -/
 instance instIsContinuousOpensToEtaleSmallNisnevich (X : Scheme.{u}) :
     X.opensToEtale.IsContinuous (Opens.grothendieckTopology X) X.smallNisnevichTopology :=
   Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
     (coverPreserving_opensToEtale_smallNisnevich X)
+
 /-- `𝟭 X.Etale` is cover-preserving from `X.smallNisnevichTopology` to `X.smallEtaleTopology`. -/
 theorem coverPreserving_id_smallNisnevich_smallEtale (X : Scheme.{u}) :
     CoverPreserving X.smallNisnevichTopology X.smallEtaleTopology (𝟭 X.Etale) :=
   ⟨fun {U R} hR ↦ by simpa using (smallNisnevichTopology_le_smallEtaleTopology X U hR : R ∈ _)⟩
+
 /-- `𝟭 X.Etale` is continuous from `X.smallNisnevichTopology` to `X.smallEtaleTopology`. -/
 instance instIsContinuousIdSmallNisnevichSmallEtale (X : Scheme.{u}) :
     (𝟭 X.Etale).IsContinuous X.smallNisnevichTopology X.smallEtaleTopology :=
   Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
     (coverPreserving_id_smallNisnevich_smallEtale X)
+
 /-- `X.opensToEtale` is cover-preserving into `X.smallEtaleTopology`. -/
 theorem coverPreserving_opensToEtale_smallEtale (X : Scheme.{u}) :
     CoverPreserving (Opens.grothendieckTopology X) X.smallEtaleTopology X.opensToEtale :=
   CoverPreserving.comp (Opens.grothendieckTopology X) X.smallNisnevichTopology
     (coverPreserving_opensToEtale_smallNisnevich X)
     (coverPreserving_id_smallNisnevich_smallEtale X)
+
 /-- `X.opensToEtale` is continuous into `X.smallEtaleTopology`. -/
 instance instIsContinuousOpensToEtaleSmallEtale (X : Scheme.{u}) :
     X.opensToEtale.IsContinuous (Opens.grothendieckTopology X) X.smallEtaleTopology :=
   Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
     (coverPreserving_opensToEtale_smallEtale X)
+
 /-- Direct-image functor $\pi_*$ from small étale to small Nisnevich sheaves. -/
 def smallEtaleToNisnevichPushforward (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     Sheaf X.smallEtaleTopology A ⥤ Sheaf X.smallNisnevichTopology A :=
   (𝟭 X.Etale).sheafPushforwardContinuous A X.smallNisnevichTopology X.smallEtaleTopology
+
 /-- Definitional expansion of `smallEtaleToNisnevichPushforward`. -/
 lemma smallEtaleToNisnevichPushforward_def (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     X.smallEtaleToNisnevichPushforward A =
       (𝟭 X.Etale).sheafPushforwardContinuous A X.smallNisnevichTopology X.smallEtaleTopology := rfl
+
 /-- Direct-image functor $\varepsilon_{X,*}^{\mathrm{Nis}}$ from small Nisnevich to opens. -/
 def smallNisnevichToOpensPushforward (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     Sheaf X.smallNisnevichTopology A ⥤ Sheaf (Opens.grothendieckTopology X) A :=
   X.opensToEtale.sheafPushforwardContinuous A (Opens.grothendieckTopology X)
     X.smallNisnevichTopology
+
 /-- Definitional expansion of `smallNisnevichToOpensPushforward`. -/
 lemma smallNisnevichToOpensPushforward_def (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     X.smallNisnevichToOpensPushforward A = X.opensToEtale.sheafPushforwardContinuous A
       (Opens.grothendieckTopology X) X.smallNisnevichTopology := rfl
+
 /-- Direct-image functor $\varepsilon_{X,*}$ from small étale to Zariski sheaves. -/
 def smallEtaleToOpensPushforward (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     Sheaf X.smallEtaleTopology A ⥤ Sheaf (Opens.grothendieckTopology X) A :=
   X.opensToEtale.sheafPushforwardContinuous A (Opens.grothendieckTopology X) X.smallEtaleTopology
+
 /-- Definitional expansion of `smallEtaleToOpensPushforward`. -/
 lemma smallEtaleToOpensPushforward_def (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     X.smallEtaleToOpensPushforward A = X.opensToEtale.sheafPushforwardContinuous A
       (Opens.grothendieckTopology X) X.smallEtaleTopology := rfl
+
 /-- Natural isomorphism $\varepsilon_{X,*}^{\mathrm{Nis}} \circ \pi_* \cong \varepsilon_{X,*}$. -/
 def smallEtaleToOpensPushforwardCompIso (X : Scheme.{u}) (A : Type u₁) [Category* A] :
     X.smallEtaleToNisnevichPushforward A ⋙ X.smallNisnevichToOpensPushforward A ≅
       X.smallEtaleToOpensPushforward A :=
   Functor.sheafPushforwardContinuousComp' X.opensToEtale.rightUnitor A
     (Opens.grothendieckTopology X) X.smallNisnevichTopology X.smallEtaleTopology
+
 private def idSheafPullbackAux {C : Type*} [Category* C] {A : Type*} [Category* A]
     (J K : GrothendieckTopology C) [HasWeakSheafify K A] :
     Sheaf J A ⥤ Sheaf K A := sheafToPresheaf J A ⋙ presheafToSheaf K A
+
 private def idSheafAdjunctionAux {C : Type*} [Category* C] {A : Type*} [Category* A]
     (J K : GrothendieckTopology C) [(𝟭 C).IsContinuous J K] [HasWeakSheafify K A] :
     idSheafPullbackAux J K ⊣ (𝟭 C).sheafPushforwardContinuous A J K :=
   (sheafificationAdjunction K A).restrictFullyFaithful
     (fullyFaithfulSheafToPresheaf J A) (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)
+
 /-- Pushforward along `𝟭 C` is a right adjoint when `K` admits weak sheafification. -/
 scoped instance instIsRightAdjointIdSheafPushforwardContinuous {C : Type*} [Category* C]
     (A : Type*) [Category* A] (J K : GrothendieckTopology C) [(𝟭 C).IsContinuous J K]
     [HasWeakSheafify K A] : ((𝟭 C).sheafPushforwardContinuous A J K).IsRightAdjoint :=
   (idSheafAdjunctionAux J K).isRightAdjoint
+
 /-- `X.smallEtaleToNisnevichPushforward A` is a right adjoint under weak sheafification. -/
 instance instIsRightAdjointSmallEtaleToNisnevichPushforward (X : Scheme.{u}) (A : Type u₁)
     [Category* A] [HasWeakSheafify X.smallEtaleTopology A] :
     (X.smallEtaleToNisnevichPushforward A).IsRightAdjoint :=
   instIsRightAdjointIdSheafPushforwardContinuous A X.smallNisnevichTopology X.smallEtaleTopology
+
 /-- Inverse-image left adjoint $\pi^*$ from small Nisnevich to small étale sheaves. -/
 def smallNisnevichToEtalePullback (X : Scheme.{u}) (A : Type u₁) [Category* A]
     [HasWeakSheafify X.smallEtaleTopology A] :
     Sheaf X.smallNisnevichTopology A ⥤ Sheaf X.smallEtaleTopology A :=
   (𝟭 X.Etale).sheafPullback A X.smallNisnevichTopology X.smallEtaleTopology
+
 /-- Definitional expansion of `smallNisnevichToEtalePullback`. -/
 lemma smallNisnevichToEtalePullback_def (X : Scheme.{u}) (A : Type u₁) [Category* A]
     [HasWeakSheafify X.smallEtaleTopology A] : X.smallNisnevichToEtalePullback A =
       (𝟭 X.Etale).sheafPullback A X.smallNisnevichTopology X.smallEtaleTopology := rfl
+
 /-- Adjunction $\pi^* \dashv \pi_*$ between small Nisnevich and small étale sheaves. -/
 def smallNisnevichToEtaleAdjunction (X : Scheme.{u}) (A : Type u₁) [Category* A]
     [HasWeakSheafify X.smallEtaleTopology A] :
     X.smallNisnevichToEtalePullback A ⊣ X.smallEtaleToNisnevichPushforward A :=
   (𝟭 X.Etale).sheafAdjunctionContinuous A X.smallNisnevichTopology X.smallEtaleTopology
+
 /-- $\pi^*$ preserves finite limits when `A` has finite limits and sheafification. -/
 instance instPreservesFiniteLimitsSmallNisnevichToEtalePullback (X : Scheme.{u}) (A : Type u₁)
     [Category* A] [HasFiniteLimits A] [HasSheafify X.smallEtaleTopology A] :
@@ -526,6 +612,7 @@ instance instPreservesFiniteLimitsSmallNisnevichToEtalePullback (X : Scheme.{u})
   preservesFiniteLimits_of_natIso (Adjunction.leftAdjointUniq
     (X.smallNisnevichToEtaleAdjunction A)
     (idSheafAdjunctionAux X.smallNisnevichTopology X.smallEtaleTopology)).symm
+
 /-- Pointwise left Kan extensions along `X.opensToEtale.op` exist for `[Category.{u} A]` with
 `u`-small colimits. -/
 instance instHasPointwiseLeftKanExtensionOpensToEtaleOp (X : Scheme.{u}) {A : Type u₁}
@@ -535,11 +622,13 @@ instance instHasPointwiseLeftKanExtensionOpensToEtaleOp (X : Scheme.{u}) {A : Ty
     essentiallySmall_of_small_of_locallySmall _
   have := hasColimitsOfShape_of_essentiallySmall (CostructuredArrow X.opensToEtale.op Z) A
   inferInstance
+
 /-- Left Kan extensions along `X.opensToEtale.op` exist for `[Category.{u} A]` with `u`-small
 colimits. -/
 instance instHasLeftKanExtensionOpensToEtaleOp (X : Scheme.{u}) {A : Type u₁}
     [Category.{u} A] [HasColimitsOfSize.{u, u} A] (F : X.Opensᵒᵖ ⥤ A) :
     X.opensToEtale.op.HasLeftKanExtension F := inferInstance
+
 /-- `X.opensToEtale.op.lan` preserves finite limits for a concrete `[Category.{u} A]` with finite
 limits and `u`-small colimits whose forgetful functor preserves finite limits and filtered colimits
 and reflects isomorphisms. -/
@@ -595,36 +684,44 @@ instance instIsRightAdjointSmallNisnevichToOpensPushforward
     (X.smallNisnevichToOpensPushforward A).IsRightAdjoint :=
   inferInstanceAs <| (X.opensToEtale.sheafPushforwardContinuous A (Opens.grothendieckTopology X)
     X.smallNisnevichTopology).IsRightAdjoint
+
 /-- `X.smallEtaleToOpensPushforward A` is a right adjoint when weak sheafification holds. -/
 instance instIsRightAdjointSmallEtaleToOpensPushforward [HasWeakSheafify X.smallEtaleTopology A] :
     (X.smallEtaleToOpensPushforward A).IsRightAdjoint :=
   inferInstanceAs <| (X.opensToEtale.sheafPushforwardContinuous A (Opens.grothendieckTopology X)
     X.smallEtaleTopology).IsRightAdjoint
+
 /-- Inverse-image left adjoint $\varepsilon_X^{\mathrm{Nis},*}$ into small Nisnevich sheaves. -/
 def opensToSmallNisnevichPullback [HasWeakSheafify X.smallNisnevichTopology A] :
     Sheaf (Opens.grothendieckTopology X) A ⥤ Sheaf X.smallNisnevichTopology A :=
   X.opensToEtale.sheafPullback A (Opens.grothendieckTopology X) X.smallNisnevichTopology
+
 /-- Definitional expansion of `opensToSmallNisnevichPullback`. -/
 lemma opensToSmallNisnevichPullback_def [HasWeakSheafify X.smallNisnevichTopology A] :
     X.opensToSmallNisnevichPullback A =
       X.opensToEtale.sheafPullback A (Opens.grothendieckTopology X) X.smallNisnevichTopology := rfl
+
 /-- Adjunction $\varepsilon_X^{\mathrm{Nis},*} \dashv \varepsilon_{X,*}^{\mathrm{Nis}}$. -/
 def opensToSmallNisnevichAdjunction [HasWeakSheafify X.smallNisnevichTopology A] :
     X.opensToSmallNisnevichPullback A ⊣ X.smallNisnevichToOpensPushforward A :=
   X.opensToEtale.sheafAdjunctionContinuous A (Opens.grothendieckTopology X)
     X.smallNisnevichTopology
+
 /-- Inverse-image left adjoint $\varepsilon_X^*$ into small étale sheaves. -/
 def opensToSmallEtalePullback [HasWeakSheafify X.smallEtaleTopology A] :
     Sheaf (Opens.grothendieckTopology X) A ⥤ Sheaf X.smallEtaleTopology A :=
   X.opensToEtale.sheafPullback A (Opens.grothendieckTopology X) X.smallEtaleTopology
+
 /-- Definitional expansion of `opensToSmallEtalePullback`. -/
 lemma opensToSmallEtalePullback_def [HasWeakSheafify X.smallEtaleTopology A] :
     X.opensToSmallEtalePullback A =
       X.opensToEtale.sheafPullback A (Opens.grothendieckTopology X) X.smallEtaleTopology := rfl
+
 /-- Adjunction $\varepsilon_X^* \dashv \varepsilon_{X,*}$. -/
 def opensToSmallEtaleAdjunction [HasWeakSheafify X.smallEtaleTopology A] :
     X.opensToSmallEtalePullback A ⊣ X.smallEtaleToOpensPushforward A :=
   X.opensToEtale.sheafAdjunctionContinuous A (Opens.grothendieckTopology X) X.smallEtaleTopology
+
 /-- Natural isomorphism $\pi^* \circ \varepsilon_X^{\mathrm{Nis},*} \cong \varepsilon_X^*$. -/
 def opensToSmallEtalePullbackCompIso [HasWeakSheafify X.smallNisnevichTopology A]
     [HasWeakSheafify X.smallEtaleTopology A] :
@@ -633,6 +730,7 @@ def opensToSmallEtalePullbackCompIso [HasWeakSheafify X.smallNisnevichTopology A
   Adjunction.leftAdjointUniq
     ((X.opensToSmallNisnevichAdjunction A).comp (X.smallNisnevichToEtaleAdjunction A))
     ((X.opensToSmallEtaleAdjunction A).ofNatIsoRight (X.smallEtaleToOpensPushforwardCompIso A).symm)
+
 private lemma preservesFiniteLimits_opensToEtale_sheafPullback
     [PreservesFiniteLimits (X.opensToEtale.op.lan : (X.Opensᵒᵖ ⥤ A) ⥤ X.Etaleᵒᵖ ⥤ A)]
     [HasFiniteLimits A] (K : GrothendieckTopology X.Etale)
@@ -645,6 +743,7 @@ private lemma preservesFiniteLimits_opensToEtale_sheafPullback
     (Opens.grothendieckTopology X) K) := comp_preservesFiniteLimits _ _
   preservesFiniteLimits_of_natIso (Functor.sheafPullbackConstruction.sheafPullbackIso
     X.opensToEtale A (Opens.grothendieckTopology X) K).symm
+
 /-- $\varepsilon_X^{\mathrm{Nis},*}$ preserves finite limits when `lan` and sheafification do. -/
 instance instPreservesFiniteLimitsOpensToSmallNisnevichPullback
     [PreservesFiniteLimits (X.opensToEtale.op.lan : (X.Opensᵒᵖ ⥤ A) ⥤ X.Etaleᵒᵖ ⥤ A)]
@@ -652,6 +751,7 @@ instance instPreservesFiniteLimitsOpensToSmallNisnevichPullback
     [PreservesFiniteLimits (presheafToSheaf X.smallNisnevichTopology A)] :
     PreservesFiniteLimits (X.opensToSmallNisnevichPullback A) :=
   preservesFiniteLimits_opensToEtale_sheafPullback X A X.smallNisnevichTopology
+
 /-- $\varepsilon_X^*$ preserves finite limits when `lan` and sheafification do. -/
 instance instPreservesFiniteLimitsOpensToSmallEtalePullback
     [PreservesFiniteLimits (X.opensToEtale.op.lan : (X.Opensᵒᵖ ⥤ A) ⥤ X.Etaleᵒᵖ ⥤ A)]
@@ -664,60 +764,75 @@ section AffineLineSeparation
 /-- The coordinate element $u = \mathrm{algebraMap}(X) \in K[u, u^{-1}]$. -/
 def affineLinePuncturedCoord (K : Type u) [CommRing K] : Localization.Away (Polynomial.X : K[X]) :=
   algebraMap K[X] (Localization.Away (Polynomial.X : K[X])) Polynomial.X
+
 /-- Definitional expansion of `affineLinePuncturedCoord`. -/
 lemma affineLinePuncturedCoord_def (K : Type u) [CommRing K] : affineLinePuncturedCoord K =
     algebraMap K[X] (Localization.Away (Polynomial.X : K[X])) Polynomial.X := rfl
+
 /-- The $K$-algebra ring homomorphism $K[t] \to K[u, u^{-1}]$ sending $t \mapsto u^2 - 1$. -/
 def affineLineDoubleCoverRingHom (K : Type u) [CommRing K] :
     K[X] →+* Localization.Away (Polynomial.X : K[X]) :=
   (Polynomial.aeval (affineLinePuncturedCoord K ^ 2 - 1) :
     K[X] →ₐ[K] Localization.Away (Polynomial.X : K[X])).toRingHom
+
 /-- Definitional expansion of `affineLineDoubleCoverRingHom`. -/
 lemma affineLineDoubleCoverRingHom_def (K : Type u) [CommRing K] : affineLineDoubleCoverRingHom K =
     (Polynomial.aeval (affineLinePuncturedCoord K ^ 2 - 1) :
       K[X] →ₐ[K] Localization.Away (Polynomial.X : K[X])).toRingHom := rfl
+
 /-- `affineLineDoubleCoverRingHom K` sends the polynomial indeterminate `X` to $u^2 - 1$. -/
 @[simp, grind =] lemma affineLineDoubleCoverRingHom_X (K : Type u) [CommRing K] :
     affineLineDoubleCoverRingHom K Polynomial.X = affineLinePuncturedCoord K ^ 2 - 1 := by
   simp [affineLineDoubleCoverRingHom]
+
 /-- `affineLineDoubleCoverRingHom K` sends constants `C c` to their image in the localization. -/
 @[simp, grind =] lemma affineLineDoubleCoverRingHom_C (K : Type u) [CommRing K] (c : K) :
     affineLineDoubleCoverRingHom K (Polynomial.C c) =
       algebraMap K[X] (Localization.Away (Polynomial.X : K[X])) (Polynomial.C c) := by
   simp [affineLineDoubleCoverRingHom,
     IsScalarTower.algebraMap_apply K K[X] (Localization.Away (Polynomial.X : K[X]))]
+
 /-- Principal open immersion $j : \mathrm{Spec}(K[t, t^{-1}]) \hookrightarrow \mathbb{A}^1_K$. -/
 def affineLineOpenImmersion (K : Type u) [CommRing K] :
     Spec (.of (Localization.Away (Polynomial.X : K[X]))) ⟶ Spec (.of K[X]) :=
   Spec.map (CommRingCat.ofHom (algebraMap K[X] (Localization.Away (Polynomial.X : K[X]))))
+
 /-- Definitional expansion of `affineLineOpenImmersion`. -/
 lemma affineLineOpenImmersion_def (K : Type u) [CommRing K] : affineLineOpenImmersion K =
     Spec.map (CommRingCat.ofHom (algebraMap K[X] (Localization.Away (Polynomial.X : K[X])))) := rfl
+
 /-- `affineLineOpenImmersion K` is an open immersion of schemes. -/
 scoped instance instIsOpenImmersionAffineLineOpenImmersion (K : Type u) [CommRing K] :
     IsOpenImmersion (affineLineOpenImmersion K) :=
   IsOpenImmersion.of_isLocalization (Polynomial.X : K[X])
+
 /-- Morphism $g : \mathrm{Spec}(K[u, u^{-1}]) \to \mathbb{A}^1_K$ given by $t \mapsto u^2 - 1$. -/
 def affineLineDoubleCover (K : Type u) [CommRing K] :
     Spec (.of (Localization.Away (Polynomial.X : K[X]))) ⟶ Spec (.of K[X]) :=
   Spec.map (CommRingCat.ofHom (affineLineDoubleCoverRingHom K))
+
 /-- Definitional expansion of `affineLineDoubleCover`. -/
 lemma affineLineDoubleCover_def (K : Type u) [CommRing K] :
     affineLineDoubleCover K = Spec.map (CommRingCat.ofHom (affineLineDoubleCoverRingHom K)) := rfl
+
 /-- The two-element covering family $\{j, g\}$ of $\mathbb{A}^1_K = \mathrm{Spec}(K[t])$. -/
 def affineLineNisnevichFamily (K : Type u) [CommRing K] :
     Bool → (Spec (.of (Localization.Away (Polynomial.X : K[X]))) ⟶ Spec (.of K[X])) :=
   Bool.rec (affineLineOpenImmersion K) (affineLineDoubleCover K)
+
 /-- Definitional expansion of `affineLineNisnevichFamily`. -/
 lemma affineLineNisnevichFamily_def (K : Type u) [CommRing K] (b : Bool) :
     affineLineNisnevichFamily K b =
       Bool.rec (affineLineOpenImmersion K) (affineLineDoubleCover K) b := rfl
+
 /-- The `false` branch of `affineLineNisnevichFamily K` is `affineLineOpenImmersion K`. -/
 @[simp, grind =] lemma affineLineNisnevichFamily_false (K : Type u) [CommRing K] :
     affineLineNisnevichFamily K false = affineLineOpenImmersion K := rfl
+
 /-- The `true` branch of `affineLineNisnevichFamily K` is `affineLineDoubleCover K`. -/
 @[simp, grind =] lemma affineLineNisnevichFamily_true (K : Type u) [CommRing K] :
     affineLineNisnevichFamily K true = affineLineDoubleCover K := rfl
+
 private lemma affineLineDoubleCoverRingHom_etale (K : Type u) [Field K] [CharZero K] :
     (affineLineDoubleCoverRingHom K).Etale := by
   have hc2 : (2 : K[X]) * Polynomial.C (2 : K)⁻¹ = 1 := by
@@ -783,10 +898,12 @@ private lemma affineLineDoubleCoverRingHom_etale (K : Type u) [Field K] [CharZer
   have : Algebra.IsStandardEtale K[X] (Localization.Away (Polynomial.X : K[X])) :=
     ⟨⟨{ P := P, x := affineLinePuncturedCoord K, hasMap := hP, lift_bijective := hbij }⟩⟩
   infer_instance
+
 /-- Over any field $K$ of characteristic zero, `affineLineDoubleCover K` is étale. -/
 scoped instance instEtaleAffineLineDoubleCover (K : Type u) [Field K] [CharZero K] :
     Etale (affineLineDoubleCover K) :=
   (HasRingHomProperty.Spec_iff (P := @Etale)).mpr (affineLineDoubleCoverRingHom_etale K)
+
 /-- Over any characteristic-zero field $K$, `{j, g}` is a Nisnevich covering of $\mathbb{A}^1_K$. -/
 theorem isNisnevichCovering_affineLineNisnevichFamily (K : Type u) [Field K] [CharZero K] :
     IsNisnevichCovering (affineLineNisnevichFamily K) where
@@ -839,6 +956,7 @@ theorem isNisnevichCovering_affineLineNisnevichFamily (K : Type u) [Field K] [Ch
       obtain ⟨q, hq⟩ := hp; let q' : Spec (.of (Localization.Away (Polynomial.X : K[X]))) := q
       exact ⟨false, q', hq,
         inferInstanceAs (IsIso ((affineLineOpenImmersion K).residueFieldMap q'))⟩
+
 private lemma notMem_zariskiTopology_of_no_sq_four_mul_add_three (K : Type u) [Field K]
     [CharZero K] (hno : ∀ (m : ℕ) (r : K), r ^ 2 ≠ 4 * (m : K) + 3) :
     Sieve.ofArrows (fun _ : Bool ↦ Spec (.of (Localization.Away (Polynomial.X : K[X]))))
@@ -900,6 +1018,7 @@ private lemma notMem_zariskiTopology_of_no_sq_four_mul_add_three (K : Type u) [F
     have hr_sq : φ_cat.hom (affineLinePuncturedCoord K) ^ 2 - 1 = 4 * (m : K) + 2 := by
       simpa using hX
     exact hno m (φ_cat.hom (affineLinePuncturedCoord K)) (by linear_combination hr_sq)
+
 private lemma rat_sq_ne_four_mul_add_three (m : ℕ) (r : ℚ) : r ^ 2 ≠ 4 * (m : ℚ) + 3 := fun hr ↦ by
   have hden : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.pos.ne'
   rw [r.num_div_den.symm, div_pow, div_eq_iff (pow_ne_zero 2 hden)] at hr
@@ -923,17 +1042,20 @@ private lemma rat_sq_ne_four_mul_add_three (m : ℕ) (r : ℚ) : r ^ 2 ≠ 4 * (
     have : ((4 * (m : ℤ) + 3) * (r.den : ℤ) ^ 2) % 4 = 3 := by
       rw [Int.mul_emod, sq, Int.mul_emod (r.den : ℤ)]; rcases hb4 with h | h <;> rw [h] <;> omega
     omega
+
 /-- On $\mathbb{A}^1_{\mathbb{Q}}$, the sieve of $\{j, g\}$ is not in `zariskiTopology`. -/
 theorem sieve_affineLineNisnevichFamily_notMem_zariskiTopology_rat :
     Sieve.ofArrows (fun _ : Bool ↦ Spec (.of (Localization.Away (Polynomial.X : ℚ[X]))))
       (affineLineNisnevichFamily ℚ) ∉ zariskiTopology (Spec (.of ℚ[X])) :=
   notMem_zariskiTopology_of_no_sq_four_mul_add_three ℚ rat_sq_ne_four_mul_add_three
+
 /-- On $\mathbb{A}^1_{\mathbb{Q}}$, the sieve of $\{j, g\}$ belongs to `nisnevichTopology`. -/
 theorem sieve_affineLineNisnevichFamily_mem_nisnevichTopology_rat :
     Sieve.ofArrows (fun _ : Bool ↦ Spec (.of (Localization.Away (Polynomial.X : ℚ[X]))))
       (affineLineNisnevichFamily ℚ) ∈ nisnevichTopology (Spec (.of ℚ[X])) :=
   Precoverage.generate_mem_toGrothendieck
     (ofArrows_mem_nisnevichPrecoverage_iff.mpr (isNisnevichCovering_affineLineNisnevichFamily ℚ))
+
 /-- On `Scheme.{u}` in any universe `u`, $\tau_{\mathrm{Zar}} < \tau_{\mathrm{Nis}}$. -/
 theorem zariskiTopology_lt_nisnevichTopology :
     zariskiTopology.{u} < nisnevichTopology.{u} := by

@@ -147,10 +147,13 @@ theorem η_φ (S : LorentzianAlmostParacontactStructure V) (v : V) : S.η (S.φ 
 
 theorem negPhi_def (S : LorentzianAlmostParacontactStructure V) :
     S.negPhi = ⟨-S.φ, S.ξ, S.η, S.η_ξ, fun v ↦ by simp⟩ := rfl
+
 @[simp, grind =] theorem negPhi_φ (S : LorentzianAlmostParacontactStructure V) :
     S.negPhi.φ = -S.φ := rfl
+
 @[simp, grind =] theorem negPhi_ξ (S : LorentzianAlmostParacontactStructure V) :
     S.negPhi.ξ = S.ξ := rfl
+
 @[simp, grind =] theorem negPhi_η (S : LorentzianAlmostParacontactStructure V) :
     S.negPhi.η = S.η := rfl
 
@@ -160,18 +163,25 @@ theorem negPhi_def (S : LorentzianAlmostParacontactStructure V) :
 
 theorem horizProj_def (S : LorentzianAlmostParacontactStructure V) :
     S.horizProj = LinearMap.id + S.η.smulRight S.ξ := rfl
+
 @[simp, grind =] theorem horizProj_apply (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.horizProj u = u + S.η u • S.ξ := rfl
+
 theorem horizProj_eq_φ_φ (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.horizProj u = S.φ (S.φ u) := (S.φ_apply_φ u).symm
+
 @[grind =] theorem horizProj_ξ (S : LorentzianAlmostParacontactStructure V) :
     S.horizProj S.ξ = 0 := by simp
+
 @[grind =] theorem η_horizProj (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.η (S.horizProj u) = 0 := by simp
+
 theorem horizProj_mem_ker_η (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.horizProj u ∈ LinearMap.ker S.η := LinearMap.mem_ker.mpr (S.η_horizProj u)
+
 @[grind =] theorem φ_horizProj (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.φ (S.horizProj u) = S.φ u := by simp
+
 theorem horizProj_sub_smul_ξ (S : LorentzianAlmostParacontactStructure V) (u : V) :
     S.horizProj u - S.η u • S.ξ = u := by simp
 
@@ -210,10 +220,13 @@ theorem isCompl_ker_η_span_ξ (S : LorentzianAlmostParacontactStructure V) :
 theorem toParacontactStructure_def (S : LorentzianAlmostParacontactStructure V) :
     S.toParacontactStructure = ⟨S.φ, S.ξ, -S.η, by simp, fun v ↦ by simp [sub_neg_eq_add]⟩ :=
   rfl
+
 @[simp, grind =] theorem toParacontactStructure_φ (S : LorentzianAlmostParacontactStructure V) :
     S.toParacontactStructure.φ = S.φ := rfl
+
 @[simp, grind =] theorem toParacontactStructure_ξ (S : LorentzianAlmostParacontactStructure V) :
     S.toParacontactStructure.ξ = S.ξ := rfl
+
 @[simp, grind =] theorem toParacontactStructure_η (S : LorentzianAlmostParacontactStructure V) :
     S.toParacontactStructure.η = -S.η := rfl
 
@@ -225,14 +238,19 @@ paracontact structure `(φ, ξ, -η)` (`(-η) ξ = -1`). -/
 
 theorem ofParacontactStructure_def (S : ParacontactStructure V) :
     ofParacontactStructure S = ⟨S.φ, S.ξ, -S.η, by simp, fun v ↦ by simp [sub_eq_add_neg]⟩ := rfl
+
 @[simp, grind =] theorem ofParacontactStructure_φ (S : ParacontactStructure V) :
     (ofParacontactStructure S).φ = S.φ := rfl
+
 @[simp, grind =] theorem ofParacontactStructure_ξ (S : ParacontactStructure V) :
     (ofParacontactStructure S).ξ = S.ξ := rfl
+
 @[simp, grind =] theorem ofParacontactStructure_η (S : ParacontactStructure V) :
     (ofParacontactStructure S).η = -S.η := rfl
+
 @[simp] theorem toParacontactStructure_ofParacontactStructure (S : ParacontactStructure V) :
     (ofParacontactStructure S).toParacontactStructure = S := by ext <;> simp
+
 @[simp] theorem ofParacontactStructure_toParacontactStructure
     (S : LorentzianAlmostParacontactStructure V) :
     ofParacontactStructure S.toParacontactStructure = S := by ext <;> simp
@@ -271,9 +289,12 @@ namespace IsCompatibleMetric
 variable {S : LorentzianAlmostParacontactStructure V} {g : LinearMap.BilinForm ℝ V}
 
 theorem isSymm (hg : S.IsCompatibleMetric g) : g.IsSymm := hg.1
+
 theorem nondegenerate (hg : S.IsCompatibleMetric g) : g.Nondegenerate := hg.2.1
+
 theorem apply_φ_φ (hg : S.IsCompatibleMetric g) (u v : V) :
     g (S.φ u) (S.φ v) = g u v + S.η u * S.η v := hg.2.2 u v
+
 theorem apply_comm (hg : S.IsCompatibleMetric g) (u v : V) : g u v = g v u := hg.isSymm.eq u v
 
 /-- Metric duality `g(u, ξ) = η(u)`. -/
@@ -288,8 +309,10 @@ theorem apply_comm (hg : S.IsCompatibleMetric g) (u v : V) : g u v = g v u := hg
 /-- The characteristic vector `ξ` has Lorentzian unit timelike norm `g(ξ, ξ) = -1`. -/
 @[grind =] theorem apply_ξ_ξ (hg : S.IsCompatibleMetric g) : g S.ξ S.ξ = -1 := by
   rw [hg.apply_ξ_right, S.η_ξ]
+
 @[grind =] theorem apply_φ_ξ (hg : S.IsCompatibleMetric g) (u : V) :
     g (S.φ u) S.ξ = 0 := by rw [hg.apply_ξ_right, S.η_φ]
+
 @[grind =] theorem apply_ξ_φ (hg : S.IsCompatibleMetric g) (u : V) :
     g S.ξ (S.φ u) = 0 := by rw [hg.apply_ξ_left, S.η_φ]
 
@@ -302,6 +325,7 @@ theorem apply_φ_left (hg : S.IsCompatibleMetric g) (u v : V) : g (S.φ u) v = g
 
 theorem apply_φ_right (hg : S.IsCompatibleMetric g) (u v : V) :
     g u (S.φ v) = g (S.φ u) v := (hg.apply_φ_left u v).symm
+
 theorem apply_φ_comm (hg : S.IsCompatibleMetric g) (u v : V) :
     g (S.φ u) v = g (S.φ v) u := by rw [hg.apply_φ_left, hg.apply_comm]
 
@@ -490,9 +514,13 @@ variable
 @[expose] def ηCLM (x : M) : TangentSpace I x →L[ℝ] ℝ := S.metric x (S.ξ x)
 
 theorem φ_def (x : M) : S.φ x = (S.toLorentzianParacontact x).φ := rfl
+
 theorem ξ_def (x : M) : S.ξ x = (S.toLorentzianParacontact x).ξ := rfl
+
 theorem η_def (x : M) : S.η x = (S.toLorentzianParacontact x).η := rfl
+
 theorem φCLM_def (x : M) : S.φCLM x = (S.toLorentzianParacontact x).φ.toContinuousLinearMap := rfl
+
 theorem ηCLM_def (x : M) : S.ηCLM x = S.metric x (S.ξ x) := rfl
 
 /-- Two Lorentzian almost paracontact metric structures with the same `(φ, ξ, η, g)` are
@@ -512,26 +540,34 @@ theorem isCompatibleMetric (x : M) :
   ⟨S.metric.symm x, S.metric.nondegenerate x, S.metric_φ_φ x⟩
 
 @[simp, grind =] theorem φCLM_apply (x : M) (u : TangentSpace I x) : S.φCLM x u = S.φ x u := rfl
+
 @[simp, grind =] theorem φ_apply_φ (x : M) (u : TangentSpace I x) :
     S.φ x (S.φ x u) = u + S.η x u • S.ξ x := (S.toLorentzianParacontact x).φ_apply_φ u
+
 @[simp, grind =] theorem η_ξ (x : M) : S.η x (S.ξ x) = -1 := (S.toLorentzianParacontact x).η_ξ
+
 @[simp, grind =] theorem φ_ξ (x : M) : S.φ x (S.ξ x) = 0 := (S.toLorentzianParacontact x).φ_ξ
+
 @[simp, grind =] theorem η_φ (x : M) (u : TangentSpace I x) : S.η x (S.φ x u) = 0 :=
   (S.toLorentzianParacontact x).η_φ u
 
 @[simp, grind =] theorem metric_ξ_right (x : M) (u : TangentSpace I x) :
     S.metric x u (S.ξ x) = S.η x u := (S.isCompatibleMetric x).apply_ξ_right u
+
 @[simp, grind =] theorem metric_ξ_left (x : M) (u : TangentSpace I x) :
     S.metric x (S.ξ x) u = S.η x u := (S.isCompatibleMetric x).apply_ξ_left u
+
 @[grind =] theorem metric_ξ_ξ (x : M) : S.metric x (S.ξ x) (S.ξ x) = -1 :=
   (S.isCompatibleMetric x).apply_ξ_ξ
 
 theorem metric_φ_left (x : M) (u v : TangentSpace I x) :
     S.metric x (S.φ x u) v = S.metric x u (S.φ x v) :=
   (S.isCompatibleMetric x).apply_φ_left u v
+
 theorem metric_φ_right (x : M) (u v : TangentSpace I x) :
     S.metric x u (S.φ x v) = S.metric x (S.φ x u) v :=
   (S.isCompatibleMetric x).apply_φ_right u v
+
 theorem metric_φ_φ' (x : M) (u v : TangentSpace I x) :
     S.metric x (S.φ x u) (S.φ x v) = S.metric x u v + S.η x u * S.η x v := S.metric_φ_φ x u v
 
@@ -603,10 +639,13 @@ theorem mdifferentiableAt_η_apply {Y : Π x : M, TangentSpace I x} {x : M}
   S.metric.leviCivitaConnection
 
 theorem cov_def : S.cov = S.metric.leviCivitaConnection := rfl
+
 theorem isLeviCivitaConnection : S.metric.IsLeviCivitaConnection S.cov :=
   S.metric.isLeviCivitaConnection_leviCivitaConnection
+
 theorem isMetricCompatible : S.metric.IsMetricCompatible S.cov :=
   S.isLeviCivitaConnection.isMetricCompatible
+
 instance instContMDiffCovariantDerivative : ContMDiffCovariantDerivative S.cov ∞ :=
   S.isLeviCivitaConnection.contMDiffCovariantDerivative le_rfl
 
@@ -988,7 +1027,9 @@ theorem warped3Metric_apply (p : Warped3Space) (u v : TangentSpace 𝓘(ℝ, E2 
 
 private def warped3PhiCLM : (E2 × ℝ) →L[ℝ] (E2 × ℝ) :=
   (ContinuousLinearMap.inl ℝ E2 ℝ).comp (ContinuousLinearMap.fst ℝ E2 ℝ)
+
 private def warped3EtaCLM : (E2 × ℝ) →L[ℝ] ℝ := -(ContinuousLinearMap.snd ℝ E2 ℝ)
+
 private theorem warped3EtaCLM_apply (v : E2 × ℝ) : warped3EtaCLM v = -v.2 := rfl
 
 private def warped3Pointwise (p : Warped3Space) :
@@ -1023,8 +1064,10 @@ private def warped3Pointwise (p : Warped3Space) :
     tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p ((warped3Pointwise p).φ v) =
       ((tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p v).1, 0) :=
   (tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p).apply_symm_apply _
+
 @[simp] private theorem warped3Pointwise_η (p : Warped3Space) (v : TangentSpace 𝓘(ℝ, E2 × ℝ) p) :
     (warped3Pointwise p).η v = -(tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p v).2 := rfl
+
 @[simp] private theorem warped3Pointwise_ξ (p : Warped3Space) :
     tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p (warped3Pointwise p).ξ = (0, 1) := by
   change tangentSpaceCastModel 𝓘(ℝ, E2 × ℝ) p
@@ -1185,8 +1228,10 @@ section Minkowski5Witness
 local notation "E5" => EuclideanSpace ℝ (Fin 5)
 
 private def minkowski5Sign (i : Fin 5) : ℝ := if i = 0 then -1 else 1
+
 private theorem minkowski5Sign_ne_zero (i : Fin 5) : minkowski5Sign i ≠ 0 := by
   fin_cases i <;> norm_num [minkowski5Sign]
+
 private def minkowski5Bilin : E5 →L[ℝ] E5 →L[ℝ] ℝ :=
   TauCeti.SemidirectProdR.diagSignBilin minkowski5Sign
 
@@ -1197,6 +1242,7 @@ private theorem minkowski5Bilin_apply (u v : E5) :
 
 private theorem minkowski5Bilin_isSymm : minkowski5Bilin.toBilinForm.IsSymm :=
   TauCeti.SemidirectProdR.isSymm_diagSignBilin minkowski5Sign
+
 private theorem minkowski5Bilin_nondegenerate : minkowski5Bilin.toBilinForm.Nondegenerate :=
   TauCeti.SemidirectProdR.nondegenerate_diagSignBilin minkowski5Sign_ne_zero
 
@@ -1246,7 +1292,9 @@ private theorem minkowski5PhiCLM_coord (u : E5) :
     smul_eq_mul]; norm_num
 
 private def minkowski5XiVec : E5 := EuclideanSpace.single (0 : Fin 5) 1
+
 private def minkowski5EtaCLM : E5 →L[ℝ] ℝ := -(EuclideanSpace.proj (0 : Fin 5))
+
 private theorem minkowski5EtaCLM_apply (u : E5) : minkowski5EtaCLM u = -u 0 := rfl
 
 private def minkowski5Pointwise (x : E5) :
@@ -1280,8 +1328,10 @@ private def minkowski5Pointwise (x : E5) :
     tangentSpaceCastModel 𝓘(ℝ, E5) x ((minkowski5Pointwise x).φ v) =
       minkowski5PhiCLM (tangentSpaceCastModel 𝓘(ℝ, E5) x v) :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).apply_symm_apply _
+
 @[simp] private theorem minkowski5Pointwise_η (x : E5) (v : TangentSpace 𝓘(ℝ, E5) x) :
     (minkowski5Pointwise x).η v = -(tangentSpaceCastModel 𝓘(ℝ, E5) x v 0) := rfl
+
 @[simp] private theorem minkowski5Pointwise_ξ (x : E5) :
     tangentSpaceCastModel 𝓘(ℝ, E5) x (minkowski5Pointwise x).ξ = minkowski5XiVec :=
   (tangentSpaceCastModel 𝓘(ℝ, E5) x).apply_symm_apply _

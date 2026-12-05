@@ -76,6 +76,7 @@ private lemma one_le_time {n : ℕ} (p : hyperboloid (EuclideanSpace ℝ (Fin n)
 noncomputable def kleinCoord {n : ℕ} (p : hyperboloid (EuclideanSpace ℝ (Fin n))) :
     EuclideanSpace ℝ (Fin n) :=
   ((p : ℝ × EuclideanSpace ℝ (Fin n)).1)⁻¹ • (p : ℝ × EuclideanSpace ℝ (Fin n)).2
+
 lemma kleinCoord_def {n : ℕ} (p : hyperboloid (EuclideanSpace ℝ (Fin n))) :
     kleinCoord p =
       ((p : ℝ × EuclideanSpace ℝ (Fin n)).1)⁻¹ • (p : ℝ × EuclideanSpace ℝ (Fin n)).2 := by rfl
@@ -107,12 +108,15 @@ theorem one_sub_norm_kleinCoord_sq {n : ℕ} (p : hyperboloid (EuclideanSpace �
 ball `Metric.ball 0 1` in `EuclideanSpace ℝ (Fin n)`, extended by `0` outside. -/
 noncomputable def kleinVolumeDensity (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if ‖x‖ < 1 then (1 - ‖x‖ ^ 2) ^ (-(n + 1 : ℝ) / 2) else 0
+
 lemma kleinVolumeDensity_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     kleinVolumeDensity n x =
       if ‖x‖ < 1 then (1 - ‖x‖ ^ 2) ^ (-(n + 1 : ℝ) / 2) else 0 := by rfl
+
 @[simp] lemma kleinVolumeDensity_of_lt_one {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (hx : ‖x‖ < 1) :
     kleinVolumeDensity n x = (1 - ‖x‖ ^ 2) ^ (-(n + 1 : ℝ) / 2) := by
   simp [kleinVolumeDensity_def, hx]
+
 @[simp] lemma kleinVolumeDensity_of_one_le {n : ℕ} {x : EuclideanSpace ℝ (Fin n)} (hx : 1 ≤ ‖x‖) :
     kleinVolumeDensity n x = 0 := by simp [kleinVolumeDensity_def, not_lt.mpr hx]
 
@@ -148,9 +152,11 @@ theorem measurable_kleinVolumeDensity (n : ℕ) : Measurable (kleinVolumeDensity
 /-- The Beltrami–Klein hyperbolic volume measure on `EuclideanSpace ℝ (Fin n)`. -/
 noncomputable def kleinVolumeMeasure (n : ℕ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   volume.withDensity fun x ↦ ENNReal.ofReal (kleinVolumeDensity n x)
+
 lemma kleinVolumeMeasure_def (n : ℕ) :
     kleinVolumeMeasure n = volume.withDensity fun x ↦ ENNReal.ofReal (kleinVolumeDensity n x) := by
   rfl
+
 lemma kleinVolumeMeasure_apply {n : ℕ} {s : Set (EuclideanSpace ℝ (Fin n))}
     (hs : MeasurableSet s) :
     kleinVolumeMeasure n s = ∫⁻ x in s, ENNReal.ofReal (kleinVolumeDensity n x) := by
@@ -161,6 +167,7 @@ variable {n : ℕ} (v : Fin (n + 1) → hyperboloid (EuclideanSpace ℝ (Fin n))
 /-- The Euclidean convex hull of the Beltrami–Klein vertices of a hyperbolic `n`-simplex `v`. -/
 noncomputable def kleinSimplexHull : Set (EuclideanSpace ℝ (Fin n)) :=
   convexHull ℝ (Set.range fun i ↦ kleinCoord (v i))
+
 lemma kleinSimplexHull_def :
     kleinSimplexHull v = convexHull ℝ (Set.range fun i ↦ kleinCoord (v i)) := by rfl
 
@@ -182,6 +189,7 @@ theorem kleinSimplexHull_comp_perm (σ : Equiv.Perm (Fin (n + 1))) :
 
 /-- The intrinsic hyperbolic volume of a compact `n`-simplex `v` in the Beltrami–Klein model. -/
 noncomputable def simplexVolume : ℝ := (kleinVolumeMeasure n).real (kleinSimplexHull v)
+
 lemma simplexVolume_def :
     simplexVolume v = (kleinVolumeMeasure n).real (kleinSimplexHull v) := by rfl
 
@@ -197,12 +205,15 @@ variable {n : ℕ} (v : Fin (n + 1) → hyperboloid (EuclideanSpace ℝ (Fin n))
 `u : Fin n → ℝ`. -/
 def projectiveLift (u : Fin n → ℝ) : ℝ × EuclideanSpace ℝ (Fin n) :=
   ∑ i, baryCoord u i • (v i : ℝ × EuclideanSpace ℝ (Fin n))
+
 lemma projectiveLift_def (u : Fin n → ℝ) :
     projectiveLift v u = ∑ i, baryCoord u i • (v i : ℝ × EuclideanSpace ℝ (Fin n)) := by rfl
+
 @[simp, grind =] lemma projectiveLift_fst (u : Fin n → ℝ) :
     (projectiveLift v u).1 =
       ∑ i, baryCoord u i * (v i : ℝ × EuclideanSpace ℝ (Fin n)).1 := by
   rw [projectiveLift_def, Prod.fst_sum]; simp [Prod.smul_fst]
+
 @[simp, grind =] lemma projectiveLift_snd (u : Fin n → ℝ) :
     (projectiveLift v u).2 =
       ∑ i, baryCoord u i • (v i : ℝ × EuclideanSpace ℝ (Fin n)).2 := by
@@ -259,6 +270,7 @@ theorem minkowskiNormSq_projectiveLift (u : Fin n → ℝ) :
 `stdSimplexSet n`. -/
 noncomputable def projectiveMap (u : Fin n → ℝ) : EuclideanSpace ℝ (Fin n) :=
   ((projectiveLift v u).1)⁻¹ • (projectiveLift v u).2
+
 lemma projectiveMap_def (u : Fin n → ℝ) :
     projectiveMap v u = ((projectiveLift v u).1)⁻¹ • (projectiveLift v u).2 := by rfl
 

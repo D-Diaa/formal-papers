@@ -580,22 +580,30 @@ lemma ext {f g : IharaLie} (h : f.val = g.val) : f = g := by
 
 /-- Zero element of `IharaLie`. -/
 instance instZero : Zero IharaLie := ⟨⟨0, rfl⟩⟩
+
 /-- Addition in `IharaLie`. -/
 instance instAdd : Add IharaLie :=
   ⟨fun f g ↦ ⟨f.val + g.val, by simp [f.coeff_nil, g.coeff_nil]⟩⟩
+
 /-- Negation in `IharaLie`. -/
 instance instNeg : Neg IharaLie := ⟨fun f ↦ ⟨-f.val, by simp [f.coeff_nil]⟩⟩
+
 /-- Subtraction in `IharaLie`. -/
 instance instSub : Sub IharaLie :=
   ⟨fun f g ↦ ⟨f.val - g.val, by simp [f.coeff_nil, g.coeff_nil]⟩⟩
+
 /-- Scalar multiplication on `IharaLie`. -/
 instance instSMul {S : Type*} [SMulZeroClass S ℚ] : SMul S IharaLie :=
   ⟨fun c f ↦ ⟨c • f.val, by simp [f.coeff_nil]⟩⟩
 
 @[simp] lemma val_zero : (0 : IharaLie).val = 0 := rfl
+
 @[simp] lemma val_add (f g : IharaLie) : (f + g).val = f.val + g.val := rfl
+
 @[simp] lemma val_neg (f : IharaLie) : (-f).val = -f.val := rfl
+
 @[simp] lemma val_sub (f g : IharaLie) : (f - g).val = f.val - g.val := rfl
+
 @[simp] lemma val_smul {S : Type*} [SMulZeroClass S ℚ] (c : S) (f : IharaLie) :
     (c • f).val = c • f.val := rfl
 

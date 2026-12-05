@@ -667,49 +667,74 @@ def turingY {α : Type u} : LTerm α :=
 
 /-- Every standard combinator (`kLam` through `turingY`) is pure (`IsPure`). -/
 @[simp] theorem isPure_kLam {α : Type u} : (kLam : LTerm α).IsPure := trivial
+
 @[simp] theorem isPure_sLam {α : Type u} : (sLam : LTerm α).IsPure := by simp [sLam]
+
 @[simp] theorem isPure_kbarLam {α : Type u} : (kbarLam : LTerm α).IsPure := trivial
+
 @[simp] theorem isPure_pLam {α : Type u} : (pLam : LTerm α).IsPure := by simp [pLam]
+
 @[simp] theorem isPure_p1Lam {α : Type u} : (p1Lam : LTerm α).IsPure := by simp [p1Lam]
+
 @[simp] theorem isPure_p2Lam {α : Type u} : (p2Lam : LTerm α).IsPure := by simp [p2Lam]
+
 @[simp] theorem isPure_j1Lam {α : Type u} : (j1Lam : LTerm α).IsPure := by simp [j1Lam]
+
 @[simp] theorem isPure_j2Lam {α : Type u} : (j2Lam : LTerm α).IsPure := by simp [j2Lam]
+
 @[simp] theorem isPure_eLam {α : Type u} : (eLam : LTerm α).IsPure := by simp [eLam]
+
 @[simp] theorem isPure_turingY {α : Type u} : (turingY : LTerm α).IsPure := by simp [turingY]
 
 lemma kLam_def {α : Type u} : (kLam : LTerm α) = .lam (.lam (.var 1)) := rfl
+
 lemma sLam_def {α : Type u} :
     (sLam : LTerm α) =
       .lam (.lam (.lam (.app (.app (.var 2) (.var 0)) (.app (.var 1) (.var 0))))) :=
   rfl
+
 lemma kbarLam_def {α : Type u} : (kbarLam : LTerm α) = .lam (.lam (.var 0)) := rfl
+
 lemma pLam_def {α : Type u} :
     (pLam : LTerm α) = .lam (.lam (.lam (.app (.app (.var 0) (.var 2)) (.var 1)))) := rfl
+
 lemma p1Lam_def {α : Type u} : (p1Lam : LTerm α) = .lam (.app (.var 0) kLam) := rfl
+
 lemma p2Lam_def {α : Type u} : (p2Lam : LTerm α) = .lam (.app (.var 0) kbarLam) := rfl
+
 lemma j1Lam_def {α : Type u} :
     (j1Lam : LTerm α) = .lam (.lam (.lam (.app (.var 1) (.var 2)))) := rfl
+
 lemma j2Lam_def {α : Type u} :
     (j2Lam : LTerm α) = .lam (.lam (.lam (.app (.var 0) (.var 2)))) := rfl
+
 lemma eLam_def {α : Type u} :
     (eLam : LTerm α) = .lam (.lam (.lam (.app (.app (.var 2) (.var 1)) (.var 0)))) := rfl
 
 @[simp] theorem paramsIn_kLam {α : Type u} (S : Set α) : (kLam : LTerm α).ParamsIn S :=
   isPure_kLam.paramsIn S
+
 @[simp] theorem paramsIn_sLam {α : Type u} (S : Set α) : (sLam : LTerm α).ParamsIn S :=
   isPure_sLam.paramsIn S
+
 @[simp] theorem paramsIn_kbarLam {α : Type u} (S : Set α) : (kbarLam : LTerm α).ParamsIn S :=
   isPure_kbarLam.paramsIn S
+
 @[simp] theorem paramsIn_pLam {α : Type u} (S : Set α) : (pLam : LTerm α).ParamsIn S :=
   isPure_pLam.paramsIn S
+
 @[simp] theorem paramsIn_p1Lam {α : Type u} (S : Set α) : (p1Lam : LTerm α).ParamsIn S :=
   isPure_p1Lam.paramsIn S
+
 @[simp] theorem paramsIn_p2Lam {α : Type u} (S : Set α) : (p2Lam : LTerm α).ParamsIn S :=
   isPure_p2Lam.paramsIn S
+
 @[simp] theorem paramsIn_j1Lam {α : Type u} (S : Set α) : (j1Lam : LTerm α).ParamsIn S :=
   isPure_j1Lam.paramsIn S
+
 @[simp] theorem paramsIn_j2Lam {α : Type u} (S : Set α) : (j2Lam : LTerm α).ParamsIn S :=
   isPure_j2Lam.paramsIn S
+
 @[simp] theorem paramsIn_eLam {α : Type u} (S : Set α) : (eLam : LTerm α).ParamsIn S :=
   isPure_eLam.paramsIn S
 

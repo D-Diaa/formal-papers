@@ -101,7 +101,9 @@ instance instMulEquivClass : MulEquivClass (GEquiv ιH ιK) H K where
   map_mul e := e.map_mul'
 
 @[simp, grind =] theorem toMulEquiv_eq_coe (e : GEquiv ιH ιK) : e.toMulEquiv = (e : H ≃* K) := (rfl)
+
 @[simp, grind =] theorem coe_toMulEquiv (e : GEquiv ιH ιK) : ⇑(e : H ≃* K) = e := (rfl)
+
 @[simp, grind =] theorem coe_mk (e : H ≃* K) (h : ∀ g : G, e.toFun (ιH g) = ιK g) :
     ⇑(⟨e, h⟩ : GEquiv ιH ιK) = e := (rfl)
 
@@ -124,6 +126,7 @@ variable (ιH) in
 protected def refl : GEquiv ιH ιH := ⟨.refl H, fun _ ↦ rfl⟩
 
 @[simp, grind =] theorem coe_refl : ⇑(GEquiv.refl ιH) = id := (rfl)
+
 @[simp, grind =] theorem refl_toGHom : (GEquiv.refl ιH).toGHom = GHom.id ιH := by ext; simp
 
 /-- The inverse of a `G`-isomorphism, constructed computably from `e.toMulEquiv.symm`. -/
@@ -132,9 +135,12 @@ def symm (e : GEquiv ιH ιK) : GEquiv ιK ιH :=
 
 /-- Coercion of `e.symm` coincides with the inverse of the underlying multiplicative equivalence. -/
 theorem coe_symm (e : GEquiv ιH ιK) : ⇑e.symm = ⇑(e : H ≃* K).symm := (rfl)
+
 @[simp, grind =] theorem symm_symm (e : GEquiv ιH ιK) : e.symm.symm = e := (rfl)
+
 @[simp, grind =] theorem apply_symm_apply (e : GEquiv ιH ιK) (y : K) : e (e.symm y) = y :=
   e.toMulEquiv.apply_symm_apply y
+
 @[simp, grind =] theorem symm_apply_apply (e : GEquiv ιH ιK) (x : H) : e.symm (e x) = x :=
   e.toMulEquiv.symm_apply_apply x
 
@@ -147,10 +153,13 @@ def trans (e₁ : GEquiv ιH ιK) (e₂ : GEquiv ιK ιL) : GEquiv ιH ιL :=
 
 @[simp, grind =] theorem coe_trans (e₁ : GEquiv ιH ιK) (e₂ : GEquiv ιK ιL) :
     ⇑(e₁.trans e₂) = e₂ ∘ e₁ := (rfl)
+
 @[simp, grind =] theorem trans_toGHom (e₁ : GEquiv ιH ιK) (e₂ : GEquiv ιK ιL) :
     (e₁.trans e₂).toGHom = e₂.toGHom.comp e₁.toGHom := by ext; simp
+
 @[simp, grind =] theorem toGHom_comp_symm_toGHom (e : GEquiv ιH ιK) :
     e.toGHom.comp e.symm.toGHom = GHom.id ιK := by ext; simp
+
 @[simp, grind =] theorem symm_toGHom_comp_toGHom (e : GEquiv ιH ιK) :
     e.symm.toGHom.comp e.toGHom = GHom.id ιH := by ext; simp
 
@@ -160,6 +169,7 @@ noncomputable def ofBijective (φ : GHom ιH ιK) (hφ : Function.Bijective φ) 
 
 @[simp, grind =] theorem coe_ofBijective (φ : GHom ιH ιK) (hφ : Function.Bijective φ) :
     ⇑(ofBijective φ hφ) = φ := (rfl)
+
 @[simp, grind =] theorem ofBijective_toGHom (φ : GHom ιH ιK) (hφ : Function.Bijective φ) :
     (ofBijective φ hφ).toGHom = φ := by ext; rfl
 
@@ -188,6 +198,7 @@ def vEquiv (e : GEquiv ιH ιK) (S : Set (GX G X)) : V ιH S ≃ V ιK S :=
 
 @[simp, grind =] theorem vEquiv_apply_coe (e : GEquiv ιH ιK) (S : Set (GX G X)) (v : V ιH S) :
     (e.vEquiv S v : X → K) = e ∘ v.1 := (rfl)
+
 @[simp, grind =] theorem vEquiv_symm (e : GEquiv ιH ιK) (S : Set (GX G X)) :
     (e.vEquiv S).symm = e.symm.vEquiv S := by ext : 1; rfl
 
@@ -218,6 +229,7 @@ def coordGroupGEquiv (e : GEquiv ιH ιK) (S : Set (GX G X)) :
 
 @[simp, grind =] theorem coordGroupGEquiv_mk (e : GEquiv ιH ιK) (S : Set (GX G X)) (w : GX G X) :
     e.coordGroupGEquiv S (w : CoordGroup ιH S) = (w : CoordGroup ιK S) := (rfl)
+
 @[simp, grind =] theorem coordGroupGEquiv_symm (e : GEquiv ιH ιK) (S : Set (GX G X)) :
     (e.coordGroupGEquiv S).symm = e.symm.coordGroupGEquiv S := by
   ext q; obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q; rfl
@@ -234,6 +246,7 @@ def zariskiHomeomorph (e : GEquiv ιH ιK) (X : Type*) :
 
 @[simp, grind =] theorem zariskiHomeomorph_apply (e : GEquiv ιH ιK) (v : X → H) :
     e.zariskiHomeomorph X v = e ∘ v := (rfl)
+
 @[simp, grind =] theorem zariskiHomeomorph_symm (e : GEquiv ιH ιK) (X : Type*) :
     @Homeomorph.symm (X → H) (X → K) (zariskiTopology ιH X) (zariskiTopology ιK X)
       (e.zariskiHomeomorph X) = e.symm.zariskiHomeomorph X := by
@@ -298,12 +311,14 @@ noncomputable def CoordGroup.gEquivOfCoordinateChange (ι : G →* H)
     (S : Set (GX G X)) (w : GX G Y) :
     CoordGroup.gEquivOfCoordinateChange ι σ hσ S (w : CoordGroup ι (σ ⁻¹' S)) =
       (σ w : CoordGroup ι S) := CoordGroup.equivOfCoordinateChange_mk ι σ hσ S w
+
 @[simp, grind =] theorem CoordGroup.gEquivOfCoordinateChange_symm_mk (ι : G →* H)
     (σ : GHom (inl : G →* GX G Y) (inl : G →* GX G X)) (hσ : Function.Bijective σ)
     (S : Set (GX G X)) (w : GX G X) :
     (CoordGroup.gEquivOfCoordinateChange ι σ hσ S).symm (w : CoordGroup ι S) =
       ((σ.symmOfBijective hσ) w : CoordGroup ι (σ ⁻¹' S)) :=
   CoordGroup.equivOfCoordinateChange_symm_mk ι σ hσ S w
+
 @[simp, grind =] theorem CoordGroup.gEquivOfCoordinateChange_toGHom (ι : G →* H)
     (σ : GHom (inl : G →* GX G Y) (inl : G →* GX G X)) (hσ : Function.Bijective σ)
     (S : Set (GX G X)) :
@@ -326,6 +341,7 @@ theorem isAlgebraicSet_def (ι : G →* H) (A : Set (X → H)) :
     IsAlgebraicSet ι A ↔ ∃ S : Set (GX G X), A = V ι S := Iff.rfl
 
 @[simp] theorem isAlgebraicSet_V (S : Set (GX G X)) : IsAlgebraicSet ι (V ι S) := ⟨S, rfl⟩
+
 @[simp] theorem isAlgebraicSet_univ : IsAlgebraicSet ι (Set.univ : Set (X → H)) := ⟨∅, V_empty.symm⟩
 
 /-- A subset `A ⊆ H^X` is algebraic if and only if it is fixed by `V ι ∘ I ι`. -/
@@ -401,6 +417,7 @@ instance instFunLike : FunLike (PolyHom ι S T) (V ι S) (V ι T) where
 @[simp, grind =] theorem coe_mk (f : V ι S → V ι T)
     (hf : ∃ w : Y → GX G X, ∀ v : V ι S, (f v : Y → H) = wordMap ι w v.1) :
     ⇑(⟨f, hf⟩ : PolyHom ι S T) = f := (rfl)
+
 /-- Two polynomial morphisms with the same values on every point of `V ι S` are equal. -/
 @[ext] theorem ext {f g : PolyHom ι S T} (h : ∀ v : V ι S, (f v : Y → H) = (g v : Y → H)) :
     f = g := DFunLike.ext f g fun v ↦ Subtype.ext (h v)
@@ -458,11 +475,15 @@ def comp (g : PolyHom ι T R) (f : PolyHom ι S T) : PolyHom ι S R where
 
 @[simp, grind =] theorem coe_comp (g : PolyHom ι T R) (f : PolyHom ι S T) :
     ⇑(g.comp f) = g ∘ f := (rfl)
+
 /-- Pointwise evaluation of a composite polynomial morphism. -/
 theorem comp_apply (g : PolyHom ι T R) (f : PolyHom ι S T) (v : V ι S) :
     g.comp f v = g (f v) := (rfl)
+
 @[simp, grind =] theorem id_comp (f : PolyHom ι S T) : (PolyHom.id ι T).comp f = f := by ext; rfl
+
 @[simp, grind =] theorem comp_id (f : PolyHom ι S T) : f.comp (PolyHom.id ι S) = f := by ext; rfl
+
 /-- Associativity of composition for polynomial morphisms. -/
 theorem comp_assoc (h : PolyHom ι R Q) (g : PolyHom ι T R) (f : PolyHom ι S T) :
     (h.comp g).comp f = h.comp (g.comp f) := by ext; rfl
@@ -518,6 +539,7 @@ def ofCoordHom (φ : GHom (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) : Pol
 @[simp, grind =] theorem ofCoordHom_apply (φ : GHom (CoordGroup.coeff ι T) (CoordGroup.coeff ι S))
     (v : V ι S) : ofCoordHom φ v = CoordGroup.homEquiv ι T ((CoordGroup.evalGHom v.1 v.2).comp φ) :=
   (rfl)
+
 @[simp, grind =] theorem ofCoordHom_toCoordHom (f : PolyHom ι S T) : ofCoordHom f.toCoordHom = f :=
   by ext v : 1; exact congrArg Subtype.val (f.homEquiv_comp_toCoordHom v)
 
@@ -538,9 +560,11 @@ noncomputable def coordHomEquiv :
 
 @[simp, grind =] theorem coordHomEquiv_apply (f : PolyHom ι S T) :
     coordHomEquiv ι S T f = f.toCoordHom := (rfl)
+
 @[simp, grind =] theorem coordHomEquiv_symm_apply
     (φ : GHom (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) :
     (coordHomEquiv ι S T).symm φ = ofCoordHom φ := (rfl)
+
 @[simp, grind =] theorem toCoordHom_id :
     (PolyHom.id ι S).toCoordHom = GHom.id (CoordGroup.coeff ι S) :=
   (coordHomEquiv ι S S).symm.injective (by ext; simp)
@@ -559,6 +583,7 @@ noncomputable def coordHomEquiv :
 @[simp, grind =] theorem ofCoordHom_id :
     ofCoordHom (GHom.id (CoordGroup.coeff ι S)) = PolyHom.id ι S :=
   (coordHomEquiv ι S S).injective (by simp)
+
 @[simp, grind =] theorem ofCoordHom_comp (ψ : GHom (CoordGroup.coeff ι T) (CoordGroup.coeff ι S))
     (φ : GHom (CoordGroup.coeff ι R) (CoordGroup.coeff ι T)) :
     ofCoordHom (ψ.comp φ) = (ofCoordHom φ).comp (ofCoordHom ψ) :=
@@ -593,6 +618,7 @@ instance instEquivLike : EquivLike (PolyEquiv ι S T) (V ι S) (V ι T) where
 
 @[simp, grind =] theorem toEquiv_eq_coe (e : PolyEquiv ι S T) : e.toEquiv = (e : V ι S ≃ V ι T) :=
   (rfl)
+
 /-- Two polynomial isomorphisms with the same underlying map on `V ι S` are equal. -/
 @[ext] theorem ext {e₁ e₂ : PolyEquiv ι S T} (h : ∀ v : V ι S, (e₁ v : Y → H) = (e₂ v : Y → H)) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ fun v ↦ Subtype.ext (h v)
@@ -602,6 +628,7 @@ add_decl_doc PolyEquiv.ext_iff
 
 /-- Underlying forward polynomial morphism of a polynomial isomorphism. -/
 def toPolyHom (e : PolyEquiv ι S T) : PolyHom ι S T := ⟨e, e.exists_wordMap'⟩
+
 @[simp, grind =] theorem coe_toPolyHom (e : PolyEquiv ι S T) : ⇑e.toPolyHom = e := (rfl)
 
 /-- Underlying inverse polynomial morphism of a polynomial isomorphism. -/
@@ -616,6 +643,7 @@ def ofPolyHom (f : PolyHom ι S T) (g : PolyHom ι T S)
 @[simp, grind =] theorem coe_ofPolyHom (f : PolyHom ι S T) (g : PolyHom ι T S)
     (hgf : g.comp f = PolyHom.id ι S) (hfg : f.comp g = PolyHom.id ι T) :
     ⇑(ofPolyHom f g hgf hfg) = f := (rfl)
+
 @[simp, grind =] theorem toPolyHom_ofPolyHom (f : PolyHom ι S T) (g : PolyHom ι T S)
     (hgf : g.comp f = PolyHom.id ι S) (hfg : f.comp g = PolyHom.id ι T) :
     (ofPolyHom f g hgf hfg).toPolyHom = f := by ext; rfl
@@ -626,6 +654,7 @@ protected def refl : PolyEquiv ι S S :=
   ⟨.refl (V ι S), (PolyHom.id ι S).exists_wordMap, (PolyHom.id ι S).exists_wordMap⟩
 
 @[simp, grind =] theorem coe_refl : ⇑(PolyEquiv.refl ι S) = _root_.id := (rfl)
+
 @[simp, grind =] theorem refl_toPolyHom : (PolyEquiv.refl ι S).toPolyHom = PolyHom.id ι S := by
   ext; rfl
 
@@ -635,11 +664,15 @@ def symm (e : PolyEquiv ι S T) : PolyEquiv ι T S :=
 
 /-- Coercion of `e.symm` coincides with the inverse of the underlying equivalence. -/
 theorem coe_symm (e : PolyEquiv ι S T) : ⇑e.symm = ⇑e.toEquiv.symm := (rfl)
+
 @[simp, grind =] theorem symm_symm (e : PolyEquiv ι S T) : e.symm.symm = e := (rfl)
+
 @[simp, grind =] theorem apply_symm_apply (e : PolyEquiv ι S T) (u : V ι T) : e (e.symm u) = u :=
   e.toEquiv.apply_symm_apply u
+
 @[simp, grind =] theorem symm_apply_apply (e : PolyEquiv ι S T) (v : V ι S) : e.symm (e v) = v :=
   e.toEquiv.symm_apply_apply v
+
 @[simp, grind =] theorem symmToPolyHom_eq_symm_toPolyHom (e : PolyEquiv ι S T) :
     e.symmToPolyHom = e.symm.toPolyHom := by ext; rfl
 
@@ -650,10 +683,13 @@ def trans (e₁ : PolyEquiv ι S T) (e₂ : PolyEquiv ι T R) : PolyEquiv ι S R
 
 @[simp, grind =] theorem coe_trans (e₁ : PolyEquiv ι S T) (e₂ : PolyEquiv ι T R) :
     ⇑(e₁.trans e₂) = e₂ ∘ e₁ := (rfl)
+
 @[simp, grind =] theorem trans_toPolyHom (e₁ : PolyEquiv ι S T) (e₂ : PolyEquiv ι T R) :
     (e₁.trans e₂).toPolyHom = e₂.toPolyHom.comp e₁.toPolyHom := by ext; rfl
+
 @[simp, grind =] theorem symm_toPolyHom_comp_toPolyHom (e : PolyEquiv ι S T) :
     e.symm.toPolyHom.comp e.toPolyHom = PolyHom.id ι S := by ext; simp
+
 @[simp, grind =] theorem toPolyHom_comp_symm_toPolyHom (e : PolyEquiv ι S T) :
     e.toPolyHom.comp e.symm.toPolyHom = PolyHom.id ι T := by ext; simp
 
@@ -671,6 +707,7 @@ noncomputable def toCoordGEquiv (e : PolyEquiv ι S T) :
 
 @[simp, grind =] theorem toCoordGEquiv_toGHom (e : PolyEquiv ι S T) :
     e.toCoordGEquiv.toGHom = e.toPolyHom.toCoordHom := by ext; rfl
+
 @[simp, grind =] theorem toCoordGEquiv_symm (e : PolyEquiv ι S T) :
     e.toCoordGEquiv.symm = e.symm.toCoordGEquiv := by ext; rfl
 
@@ -684,6 +721,7 @@ def ofCoordGEquiv (φ : GEquiv (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) 
 @[simp, grind =] theorem ofCoordGEquiv_toPolyHom
     (φ : GEquiv (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) :
     (ofCoordGEquiv φ).toPolyHom = PolyHom.ofCoordHom φ.toGHom := by ext; rfl
+
 @[simp, grind =] theorem ofCoordGEquiv_symm
     (φ : GEquiv (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) :
     (ofCoordGEquiv φ).symm = ofCoordGEquiv φ.symm := by ext; rfl
@@ -705,6 +743,7 @@ noncomputable def coordGEquiv :
 
 @[simp, grind =] theorem coordGEquiv_apply (e : PolyEquiv ι S T) :
     coordGEquiv ι S T e = e.toCoordGEquiv := (rfl)
+
 @[simp, grind =] theorem coordGEquiv_symm_apply
     (φ : GEquiv (CoordGroup.coeff ι T) (CoordGroup.coeff ι S)) :
     (coordGEquiv ι S T).symm φ = ofCoordGEquiv φ := (rfl)
@@ -742,14 +781,19 @@ theorem inrGX_def :
 
 @[simp, grind =] theorem inlGX_inl (g : G) : (inlGX (inl g) : GX G (X ⊕ Y)) = inl g := by
   simp [inlGX]
+
 @[simp, grind =] theorem inlGX_inr_of (x : X) :
     (inlGX (inr (FreeGroup.of x)) : GX G (X ⊕ Y)) = inr (FreeGroup.of (.inl x)) := by simp [inlGX]
+
 @[simp, grind =] theorem inrGX_inl (g : G) : (inrGX (inl g) : GX G (X ⊕ Y)) = inl g := by
   simp [inrGX]
+
 @[simp, grind =] theorem inrGX_inr_of (y : Y) :
     (inrGX (inr (FreeGroup.of y)) : GX G (X ⊕ Y)) = inr (FreeGroup.of (.inr y)) := by simp [inrGX]
+
 @[simp, grind =] theorem eval_inlGX (ι : G →* H) (p : X ⊕ Y → H) (s : GX G X) :
     eval ι p (inlGX s) = eval ι (p ∘ Sum.inl) s := by simp [inlGX]
+
 @[simp, grind =] theorem eval_inrGX (ι : G →* H) (p : X ⊕ Y → H) (t : GX G Y) :
     eval ι p (inrGX t) = eval ι (p ∘ Sum.inr) t := by simp [inrGX]
 
@@ -785,8 +829,10 @@ def prodVEquiv : V ι S × V ι T ≃ V ι (prodSystem S T) :=
 
 @[simp, grind =] theorem prodVEquiv_apply_coe (uv : V ι S × V ι T) :
     (prodVEquiv ι S T uv : X ⊕ Y → H) = Sum.elim uv.1.1 uv.2.1 := (rfl)
+
 @[simp, grind =] theorem prodVEquiv_symm_fst_coe (p : V ι (prodSystem S T)) :
     (((prodVEquiv ι S T).symm p).1 : X → H) = p.1 ∘ Sum.inl := (rfl)
+
 @[simp, grind =] theorem prodVEquiv_symm_snd_coe (p : V ι (prodSystem S T)) :
     (((prodVEquiv ι S T).symm p).2 : Y → H) = p.1 ∘ Sum.inr := (rfl)
 
@@ -830,10 +876,13 @@ def prodMk (f : PolyHom ι R S) (g : PolyHom ι R T) : PolyHom ι R (prodSystem 
 
 @[simp, grind =] theorem prodMk_apply_coe (f : PolyHom ι R S) (g : PolyHom ι R T) (q : V ι R) :
     (f.prodMk g q : X ⊕ Y → H) = Sum.elim (f q).1 (g q).1 := (rfl)
+
 @[simp, grind =] theorem fstPolyHom_comp_prodMk (f : PolyHom ι R S) (g : PolyHom ι R T) :
     (fstPolyHom ι S T).comp (f.prodMk g) = f := by ext; simp
+
 @[simp, grind =] theorem sndPolyHom_comp_prodMk (f : PolyHom ι R S) (g : PolyHom ι R T) :
     (sndPolyHom ι S T).comp (f.prodMk g) = g := by ext; simp
+
 @[simp, grind =] theorem prodMk_fstPolyHom_sndPolyHom (h : PolyHom ι R (prodSystem S T)) :
     ((fstPolyHom ι S T).comp h).prodMk ((sndPolyHom ι S T).comp h) = h := by ext; simp [comp_apply]
 
@@ -847,6 +896,7 @@ def prodEquiv : PolyHom ι R (prodSystem S T) ≃ PolyHom ι R S × PolyHom ι R
 
 @[simp, grind =] theorem prodEquiv_apply (h : PolyHom ι R (prodSystem S T)) :
     prodEquiv ι S T R h = ((fstPolyHom ι S T).comp h, (sndPolyHom ι S T).comp h) := (rfl)
+
 @[simp, grind =] theorem prodEquiv_symm_apply (fg : PolyHom ι R S × PolyHom ι R T) :
     (prodEquiv ι S T R).symm fg = fg.1.prodMk fg.2 := (rfl)
 
@@ -972,6 +1022,7 @@ def shearPolyEquiv (H : Type*) [Group H] :
 @[simp, grind =] theorem shearPolyEquiv_apply_zero {H : Type*} [Group H]
     (v : V (.id H) (∅ : Set (GX H (Fin 2)))) :
     (shearPolyEquiv H v : Fin 2 → H) 0 = v.1 0 * v.1 1 := by simp [shearPolyEquiv, shearWord]
+
 @[simp, grind =] theorem shearPolyEquiv_apply_one {H : Type*} [Group H]
     (v : V (.id H) (∅ : Set (GX H (Fin 2)))) :
     (shearPolyEquiv H v : Fin 2 → H) 1 = v.1 1 := by simp [shearPolyEquiv, shearWord]

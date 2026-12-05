@@ -303,13 +303,16 @@ def stdModuleFiltration (F : ℕ → Submodule R A) (s : Finset M) : ℕ → Sub
 theorem stdModuleFiltration_apply (F : ℕ → Submodule R A) (s : Finset M) (n : ℕ) :
     stdModuleFiltration F s n =
       ⨆ m ∈ s, (F n).map ((LinearMap.toSpanSingleton A M m).restrictScalars R) := by rfl
+
 private lemma smul_mem_stdModuleFiltration (F : ℕ → Submodule R A) {s : Finset M} {n : ℕ}
     {a : A} {m : M} (ha : a ∈ F n) (hm : m ∈ s) : a • m ∈ stdModuleFiltration F s n :=
   (le_iSup₂ (f := fun x (_ : x ∈ s) ↦
     (F n).map ((LinearMap.toSpanSingleton A M x).restrictScalars R)) m hm) ⟨a, ha, rfl⟩
+
 private lemma mem_zero_stdModuleFiltration (F : ℕ → Submodule R A) [IsRingFiltration F (prev F)]
     {s : Finset M} {m : M} (hm : m ∈ s) : m ∈ stdModuleFiltration F s 0 := by
   simpa only [one_smul] using smul_mem_stdModuleFiltration F (SetLike.one_mem_graded F) hm
+
 /-- `SetLike.GradedSMul` instance on `stdModuleFiltration F s`. -/
 instance instGradedSMulStdModuleFiltration (F : ℕ → Submodule R A) [IsRingFiltration F (prev F)]
     (s : Finset M) : SetLike.GradedSMul F (stdModuleFiltration F s) where
@@ -321,6 +324,7 @@ instance instGradedSMulStdModuleFiltration (F : ℕ → Submodule R A) [IsRingFi
         change a • (b • m) ∈ stdModuleFiltration F s (p + q); rw [← mul_smul]
         exact smul_mem_stdModuleFiltration F (SetLike.mul_mem_graded ha hb) hm
     exact hle hx
+
 /-- `IsModuleFiltration` instance on `stdModuleFiltration F s`. -/
 instance instIsModuleFiltrationStdModuleFiltration (F : ℕ → Submodule R A)
     [IsRingFiltration F (prev F)] (s : Finset M) :

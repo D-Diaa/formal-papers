@@ -47,8 +47,10 @@ variable (ℳ : ZMod 2 → Submodule R M) [DirectSum.Decomposition ℳ]
 
 /-- A submodule `S` of `(M, ℳ)` is graded if it is preserved by every `proj ℳ i`. -/
 def IsGradedSubmodule (S : Submodule R M) : Prop := ∀ (i : ZMod 2), ∀ x ∈ S, proj ℳ i x ∈ S
+
 theorem isGradedSubmodule_def (S : Submodule R M) :
     IsGradedSubmodule ℳ S = (∀ (i : ZMod 2), ∀ x ∈ S, proj ℳ i x ∈ S) := rfl
+
 @[simp, grind =] theorem isGradedSubmodule_iff {S : Submodule R M} :
     IsGradedSubmodule ℳ S ↔ ∀ (i : ZMod 2), ∀ x ∈ S, proj ℳ i x ∈ S := Iff.rfl
 
@@ -67,8 +69,10 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 /-- The induced `ZMod 2`-grading `i ↦ (ℳ i).comap S.subtype` on a submodule `S ≤ M`. -/
 def subGrading (ℳ : ZMod 2 → Submodule R M) (S : Submodule R M) (i : ZMod 2) : Submodule R ↥S :=
   (ℳ i).comap S.subtype
+
 theorem subGrading_def (ℳ : ZMod 2 → Submodule R M) (S : Submodule R M) (i : ZMod 2) :
     subGrading ℳ S i = (ℳ i).comap S.subtype := rfl
+
 @[simp, grind =] theorem mem_subGrading_iff {ℳ : ZMod 2 → Submodule R M} {S : Submodule R M}
     {i : ZMod 2} {x : ↥S} : x ∈ subGrading ℳ S i ↔ (x : M) ∈ ℳ i := Iff.rfl
 
@@ -125,15 +129,18 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 def IsHomogeneousBilinearMap (ℳ : ZMod 2 → Submodule R M) (γ : ZMod 2)
     (φ : M →ₗ[R] M →ₗ[R] M) : Prop :=
   ∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄, x ∈ ℳ i → y ∈ ℳ j → φ x y ∈ ℳ (i + j + γ)
+
 theorem isHomogeneousBilinearMap_def (ℳ : ZMod 2 → Submodule R M) (γ : ZMod 2)
     (φ : M →ₗ[R] M →ₗ[R] M) :
     IsHomogeneousBilinearMap ℳ γ φ =
       (∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄, x ∈ ℳ i → y ∈ ℳ j → φ x y ∈ ℳ (i + j + γ)) := rfl
+
 @[simp, grind =] theorem isHomogeneousBilinearMap_iff {ℳ : ZMod 2 → Submodule R M} {γ : ZMod 2}
     {φ : M →ₗ[R] M →ₗ[R] M} :
     IsHomogeneousBilinearMap ℳ γ φ ↔
       ∀ (i j : ZMod 2) (x y : M), x ∈ ℳ i → y ∈ ℳ j → φ x y ∈ ℳ (i + j + γ) :=
   ⟨fun h _ _ _ _ hx hy ↦ h hx hy, fun h _ _ _ _ hx hy ↦ h _ _ _ _ hx hy⟩
+
 /-- The zero bilinear map is homogeneous of every parity `γ : ZMod 2`. -/
 theorem IsHomogeneousBilinearMap.zero (ℳ : ZMod 2 → Submodule R M) (γ : ZMod 2) :
     IsHomogeneousBilinearMap ℳ γ (0 : M →ₗ[R] M →ₗ[R] M) := fun _ _ _ _ _ _ ↦ by simp
@@ -143,10 +150,12 @@ variable {ℳ : ZMod 2 → Submodule R M} {γ : ZMod 2} {φ ψ : M →ₗ[R] M �
 /-- Apply a homogeneous bilinear map of parity `γ` to homogeneous inputs. -/
 theorem IsHomogeneousBilinearMap.apply_mem (hφ : IsHomogeneousBilinearMap ℳ γ φ)
     {i j : ZMod 2} {x y : M} (hx : x ∈ ℳ i) (hy : y ∈ ℳ j) : φ x y ∈ ℳ (i + j + γ) := hφ hx hy
+
 /-- Sum of two homogeneous bilinear maps of parity `γ`. -/
 theorem IsHomogeneousBilinearMap.add (hφ : IsHomogeneousBilinearMap ℳ γ φ)
     (hψ : IsHomogeneousBilinearMap ℳ γ ψ) : IsHomogeneousBilinearMap ℳ γ (φ + ψ) :=
   fun _ _ _ _ hx hy ↦ by simpa only [LinearMap.add_apply] using add_mem (hφ hx hy) (hψ hx hy)
+
 /-- Scalar multiple of a homogeneous bilinear map of parity `γ`. -/
 theorem IsHomogeneousBilinearMap.smul (hφ : IsHomogeneousBilinearMap ℳ γ φ) (r : R) :
     IsHomogeneousBilinearMap ℳ γ (r • φ) := fun _ _ _ _ hx hy ↦ by
@@ -161,6 +170,7 @@ variable {ℳ : ZMod 2 → Submodule R M} {γ : ZMod 2} {φ ψ : M →ₗ[R] M �
 theorem IsHomogeneousBilinearMap.neg (hφ : IsHomogeneousBilinearMap ℳ γ φ) :
     IsHomogeneousBilinearMap ℳ γ (-φ) := fun _ _ _ _ hx hy ↦ by
   simpa only [LinearMap.neg_apply] using neg_mem (hφ hx hy)
+
 /-- Difference of two homogeneous bilinear maps of parity `γ`. -/
 theorem IsHomogeneousBilinearMap.sub (hφ : IsHomogeneousBilinearMap ℳ γ φ)
     (hψ : IsHomogeneousBilinearMap ℳ γ ψ) : IsHomogeneousBilinearMap ℳ γ (φ - ψ) := by
@@ -188,6 +198,7 @@ def bilinearHomogeneousPart (γ : ZMod 2) (φ : M →ₗ[R] M →ₗ[R] M) : M �
     (fun _ _ _ ↦ by simp only [map_smul, LinearMap.smul_apply, smul_add])
     (fun _ _ _ ↦ by simp only [map_add]; ac_rfl)
     (fun _ _ _ ↦ by simp only [map_smul, smul_add])
+
 theorem bilinearHomogeneousPart_apply (γ : ZMod 2) (φ : M →ₗ[R] M →ₗ[R] M) (x y : M) :
     bilinearHomogeneousPart ℳ γ φ x y =
       proj ℳ (0 + 0 + γ) (φ (proj ℳ 0 x) (proj ℳ 0 y)) +
@@ -403,6 +414,7 @@ superalgebra structure on `purelyEvenGrading R G`. -/
     rcases eq_zero_or_eq_one i with rfl | rfl <;> rcases eq_zero_or_eq_one j with rfl | rfl
     · simp only [LinearMap.mk₂_apply, koszulSign_zero_left, one_smul]; exact leibniz_lie x y z
     all_goals simp_all
+
 @[simp, grind =] theorem ofLieAlgebra_bracket_apply (R G : Type*) [CommRing R] [LieRing G]
     [LieAlgebra R G] (x y : G) : (ofLieAlgebra R G).bracket x y = ⁅x, y⁆ := rfl
 
@@ -481,6 +493,7 @@ structure on `subGrading ℒ S`. -/
           ((koszulSign i j • (⟨bracket ℒ (y : L) (bracket ℒ (x : L) (z : L)),
               hbr _ y.2 _ (hbr _ x.2 _ z.2)⟩ : ↥S) : ↥S) : L)
       rw [coe_units_smul]; exact bracket_jacobi (z : L) hx hy }
+
 @[simp, grind =] theorem coe_subalgebra_bracket {R L : Type*} [CommRing R] [AddCommGroup L]
     [Module R L] (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSuperalgebra R ℒ]
     {S : Submodule R L} (hS : IsGradedSubmodule ℒ S)
@@ -497,8 +510,10 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 
 /-- The derived submodule `[L, L]` spanned by all superbrackets `bracket ℒ x y`. -/
 def derivedSubmodule : Submodule R L := Submodule.span R {z | ∃ x y : L, bracket ℒ x y = z}
+
 theorem derivedSubmodule_def :
     derivedSubmodule ℒ = Submodule.span R {z | ∃ x y : L, bracket ℒ x y = z} := rfl
+
 @[simp, grind =] theorem derivedSubmodule_le_iff {T : Submodule R L} :
     derivedSubmodule ℒ ≤ T ↔ ∀ x y : L, bracket ℒ x y ∈ T := by
   rw [derivedSubmodule_def, Submodule.span_le]
@@ -532,11 +547,14 @@ def centralizerSubmodule (S : Set L) : Submodule R L where
   zero_mem' _ _ := by simp
   add_mem' hx₁ hx₂ y hy := by rw [map_add, LinearMap.add_apply, hx₁ y hy, hx₂ y hy, add_zero]
   smul_mem' r _ hx y hy := by rw [map_smul, LinearMap.smul_apply, hx y hy, smul_zero]
+
 @[simp, grind =] theorem mem_centralizerSubmodule_iff {S : Set L} {x : L} :
     x ∈ centralizerSubmodule ℒ S ↔ ∀ y ∈ S, bracket ℒ x y = 0 := Iff.rfl
+
 /-- `centralizerSubmodule ℒ` is antitone in the subset `S`. -/
 theorem centralizerSubmodule_anti {S T : Set L} (h : S ⊆ T) :
     centralizerSubmodule ℒ T ≤ centralizerSubmodule ℒ S := fun _ hx y hy ↦ hx y (h hy)
+
 @[simp, grind =] theorem centralizerSubmodule_span (S : Set L) :
     centralizerSubmodule ℒ (Submodule.span R S : Set L) = centralizerSubmodule ℒ S :=
   le_antisymm (centralizerSubmodule_anti ℒ Submodule.subset_span) fun x hx _ hy ↦
@@ -565,15 +583,19 @@ theorem isGradedSubmodule_centralizerSubmodule {S : Submodule R L} (hS : IsGrade
 
 /-- The center submodule `centralizerSubmodule ℒ Set.univ` of a Lie superalgebra. -/
 def centerSubmodule : Submodule R L := centralizerSubmodule ℒ Set.univ
+
 theorem centerSubmodule_def : centerSubmodule ℒ = centralizerSubmodule ℒ Set.univ := rfl
+
 @[simp, grind =] theorem mem_centerSubmodule_iff {x : L} :
     x ∈ centerSubmodule ℒ ↔ ∀ y : L, bracket ℒ x y = 0 :=
   ⟨fun hx y ↦ hx y trivial, fun hx y _ ↦ hx y⟩
+
 /-- The center submodule of a Lie superalgebra is a graded submodule. -/
 theorem isGradedSubmodule_centerSubmodule : IsGradedSubmodule ℒ (centerSubmodule ℒ) := by
   have htop : IsGradedSubmodule ℒ (⊤ : Submodule R L) := fun _ _ _ ↦ trivial
   simpa only [Submodule.top_coe, ← centerSubmodule_def] using
     isGradedSubmodule_centralizerSubmodule ℒ htop
+
 /-- For a perfect Lie superalgebra (`derivedSubmodule ℒ = ⊤`), the centralizer of the derived
 submodule coincides with the center. -/
 theorem centralizerSubmodule_derivedSubmodule_eq_centerSubmodule (h : derivedSubmodule ℒ = ⊤) :
@@ -582,16 +604,21 @@ theorem centralizerSubmodule_derivedSubmodule_eq_centerSubmodule (h : derivedSub
 
 /-- A submodule `T ≤ L` is an abelian subalgebra if the superbracket vanishes on `T × T`. -/
 def IsAbelianSubalgebra (T : Submodule R L) : Prop := ∀ x ∈ T, ∀ y ∈ T, bracket ℒ x y = 0
+
 theorem isAbelianSubalgebra_def (T : Submodule R L) :
     IsAbelianSubalgebra ℒ T = (∀ x ∈ T, ∀ y ∈ T, bracket ℒ x y = 0) := rfl
+
 @[simp, grind =] theorem isAbelianSubalgebra_iff {T : Submodule R L} :
     IsAbelianSubalgebra ℒ T ↔ ∀ x ∈ T, ∀ y ∈ T, bracket ℒ x y = 0 := Iff.rfl
+
 /-- A submodule `T` is an abelian subalgebra iff it is contained in its own centralizer. -/
 theorem isAbelianSubalgebra_iff_le_centralizerSubmodule {T : Submodule R L} :
     IsAbelianSubalgebra ℒ T ↔ T ≤ centralizerSubmodule ℒ (T : Set L) := Iff.rfl
+
 /-- The trivial submodule `⊥` is an abelian subalgebra. -/
 theorem isAbelianSubalgebra_bot : IsAbelianSubalgebra ℒ ⊥ := fun _ hx _ hy ↦ by
   simp only [Submodule.mem_bot] at hx hy; simp [hx, hy]
+
 /-- The center submodule `centerSubmodule ℒ` is an abelian subalgebra. -/
 theorem isAbelianSubalgebra_centerSubmodule : IsAbelianSubalgebra ℒ (centerSubmodule ℒ) :=
   fun _ hx y _ ↦ (mem_centerSubmodule_iff ℒ).mp hx y
@@ -611,17 +638,20 @@ def IsLieSuperderivation (d : ZMod 2) (D : L →ₗ[R] L) : Prop :=
   TauCeti.LinearMap.IsHomogeneous D ℒ ℒ d ∧
     ∀ ⦃i : ZMod 2⦄ ⦃x : L⦄, x ∈ ℒ i → ∀ y : L,
       D (bracket ℒ x y) = bracket ℒ (D x) y + koszulSign d i • bracket ℒ x (D y)
+
 theorem isLieSuperderivation_def (d : ZMod 2) (D : L →ₗ[R] L) :
     IsLieSuperderivation ℒ d D =
       (TauCeti.LinearMap.IsHomogeneous D ℒ ℒ d ∧
         ∀ ⦃i : ZMod 2⦄ ⦃x : L⦄, x ∈ ℒ i → ∀ y : L,
           D (bracket ℒ x y) = bracket ℒ (D x) y + koszulSign d i • bracket ℒ x (D y)) := rfl
+
 @[simp, grind =] theorem isLieSuperderivation_iff {d : ZMod 2} {D : L →ₗ[R] L} :
     IsLieSuperderivation ℒ d D ↔
       TauCeti.LinearMap.IsHomogeneous D ℒ ℒ d ∧
         ∀ (i : ZMod 2) (x : L), x ∈ ℒ i → ∀ y : L,
           D (bracket ℒ x y) = bracket ℒ (D x) y + koszulSign d i • bracket ℒ x (D y) :=
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ hx y ↦ h₂ hx y⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ hx y ↦ h₂ _ _ hx y⟩⟩
+
 /-- The zero endomorphism is a Lie superderivation of every parity `d : ZMod 2`. -/
 theorem isLieSuperderivation_zero (d : ZMod 2) : IsLieSuperderivation ℒ d (0 : L →ₗ[R] L) :=
   (isLieSuperderivation_iff ℒ).mpr
@@ -635,29 +665,35 @@ variable {d d₁ d₂ : ZMod 2} {D D₁ D₂ : L →ₗ[R] L}
 /-- Homogeneity of a Lie superderivation of parity `d`. -/
 theorem IsLieSuperderivation.isHomogeneous (hD : IsLieSuperderivation ℒ d D) :
     TauCeti.LinearMap.IsHomogeneous D ℒ ℒ d := hD.1
+
 /-- A Lie superderivation of parity `d` maps `ℒ i` into `ℒ (i + d)`. -/
 theorem IsLieSuperderivation.map_mem (hD : IsLieSuperderivation ℒ d D) {i : ZMod 2} {x : L}
     (hx : x ∈ ℒ i) : D x ∈ ℒ (i + d) := hD.1.map_mem hx
+
 /-- Graded Leibniz rule for a Lie superderivation on a homogeneous left argument. -/
 theorem IsLieSuperderivation.leibniz (hD : IsLieSuperderivation ℒ d D) {i : ZMod 2} {x : L}
     (hx : x ∈ ℒ i) (y : L) :
     D (bracket ℒ x y) = bracket ℒ (D x) y + koszulSign d i • bracket ℒ x (D y) := hD.2 hx y
+
 /-- Sum of two Lie superderivations of parity `d`. -/
 theorem IsLieSuperderivation.add (hD₁ : IsLieSuperderivation ℒ d D₁)
     (hD₂ : IsLieSuperderivation ℒ d D₂) : IsLieSuperderivation ℒ d (D₁ + D₂) := by
   rw [isLieSuperderivation_iff]
   refine ⟨hD₁.isHomogeneous.add hD₂.isHomogeneous, fun i x hx y ↦ ?_⟩
   simp only [LinearMap.add_apply, hD₁.leibniz hx y, hD₂.leibniz hx y, map_add, smul_add]; abel
+
 /-- Negation of a Lie superderivation of parity `d`. -/
 theorem IsLieSuperderivation.neg (hD : IsLieSuperderivation ℒ d D) :
     IsLieSuperderivation ℒ d (-D) := by
   rw [isLieSuperderivation_iff]
   refine ⟨hD.isHomogeneous.neg, fun i x hx y ↦ ?_⟩
   simp only [LinearMap.neg_apply, hD.leibniz hx y, map_neg, smul_neg]; abel
+
 /-- Difference of two Lie superderivations of parity `d`. -/
 theorem IsLieSuperderivation.sub (hD₁ : IsLieSuperderivation ℒ d D₁)
     (hD₂ : IsLieSuperderivation ℒ d D₂) : IsLieSuperderivation ℒ d (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using hD₁.add hD₂.neg
+
 /-- Scalar multiple of a Lie superderivation of parity `d`. -/
 theorem IsLieSuperderivation.smul (hD : IsLieSuperderivation ℒ d D) (r : R) :
     IsLieSuperderivation ℒ d (r • D) := by
@@ -712,12 +748,14 @@ def lieSuperderivationSubmodule (d : ZMod 2) : Submodule R (L →ₗ[R] L) where
   zero_mem' := isLieSuperderivation_zero ℒ d
   add_mem' hD₁ hD₂ := hD₁.add hD₂
   smul_mem' r _ hD := hD.smul r
+
 @[simp, grind =] theorem mem_lieSuperderivationSubmodule_iff {d : ZMod 2} {D : L →ₗ[R] L} :
     D ∈ lieSuperderivationSubmodule ℒ d ↔ IsLieSuperderivation ℒ d D := Iff.rfl
 
 /-- The total `R`-submodule `Der₀(L) ⊔ Der₁(L)` of Lie superderivations of `(L, ℒ)`. -/
 def totalLieSuperderivationSubmodule : Submodule R (L →ₗ[R] L) :=
   lieSuperderivationSubmodule ℒ 0 ⊔ lieSuperderivationSubmodule ℒ 1
+
 theorem totalLieSuperderivationSubmodule_def :
     totalLieSuperderivationSubmodule ℒ =
       lieSuperderivationSubmodule ℒ 0 ⊔ lieSuperderivationSubmodule ℒ 1 := rfl
@@ -749,6 +787,7 @@ variable (R G : Type*) [CommRing R] [LieRing G] [LieAlgebra R G]
 /-- The inner Lie biderivation `(x, y) ↦ c • ⁅x, y⁆` associated to a scalar `c : R`. -/
 def innerBiderivation (c : R) : G →ₗ[R] G →ₗ[R] G :=
   c • LinearMap.mk₂ R (fun x y ↦ ⁅x, y⁆) add_lie smul_lie lie_add lie_smul
+
 theorem innerBiderivation_def (c : R) : innerBiderivation R G c =
     c • LinearMap.mk₂ R (fun x y ↦ ⁅x, y⁆) add_lie smul_lie lie_add lie_smul := rfl
 
@@ -762,9 +801,11 @@ both its right and left arguments. -/
 def IsBiderivation (φ : G →ₗ[R] G →ₗ[R] G) : Prop :=
   (∀ x y z : G, φ x ⁅y, z⁆ = ⁅φ x y, z⁆ + ⁅y, φ x z⁆) ∧
     (∀ x y z : G, φ ⁅x, y⁆ z = ⁅φ x z, y⁆ + ⁅x, φ y z⁆)
+
 theorem isBiderivation_def (φ : G →ₗ[R] G →ₗ[R] G) : IsBiderivation φ =
     ((∀ x y z : G, φ x ⁅y, z⁆ = ⁅φ x y, z⁆ + ⁅y, φ x z⁆) ∧
       (∀ x y z : G, φ ⁅x, y⁆ z = ⁅φ x z, y⁆ + ⁅x, φ y z⁆)) := rfl
+
 @[simp, grind =] theorem isBiderivation_iff {φ : G →ₗ[R] G →ₗ[R] G} : IsBiderivation φ ↔
     (∀ x y z : G, φ x ⁅y, z⁆ = ⁅φ x y, z⁆ + ⁅y, φ x z⁆) ∧
       (∀ x y z : G, φ ⁅x, y⁆ z = ⁅φ x z, y⁆ + ⁅x, φ y z⁆) := Iff.rfl
@@ -774,14 +815,17 @@ def IsBiderivation.toLieDerivationLeft {φ : G →ₗ[R] G →ₗ[R] G}
     (hφ : IsBiderivation φ) (x : G) : LieDerivation R G G where
   toLinearMap := φ x
   leibniz' a b := by rw [hφ.1 x a b, add_comm, sub_eq_add_neg, lie_skew]
+
 @[simp, grind =] theorem IsBiderivation.toLieDerivationLeft_apply {φ : G →ₗ[R] G →ₗ[R] G}
     (hφ : IsBiderivation φ) (x y : G) : hφ.toLieDerivationLeft x y = φ x y := rfl
 
 /-- A Lie biderivation `φ` is skew-symmetric if `φ x y = -φ y x` for all `x, y : G`. -/
 def IsSkewSymmetricBiderivation (φ : G →ₗ[R] G →ₗ[R] G) : Prop :=
   IsBiderivation φ ∧ ∀ x y : G, φ x y = -φ y x
+
 theorem isSkewSymmetricBiderivation_def (φ : G →ₗ[R] G →ₗ[R] G) :
     IsSkewSymmetricBiderivation φ = (IsBiderivation φ ∧ ∀ x y : G, φ x y = -φ y x) := rfl
+
 @[simp, grind =] theorem isSkewSymmetricBiderivation_iff {φ : G →ₗ[R] G →ₗ[R] G} :
     IsSkewSymmetricBiderivation φ ↔ IsBiderivation φ ∧ ∀ x y : G, φ x y = -φ y x := Iff.rfl
 
@@ -855,6 +899,7 @@ def diagonalProdBilinearMap : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) :=
     (fun _ _ _ ↦ Prod.ext (smul_mul_assoc _ _ _) (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Prod.ext (mul_add _ _ _) (mul_add _ _ _))
     (fun _ _ _ ↦ Prod.ext (mul_smul_comm _ _ _) (mul_smul_comm _ _ _))
+
 @[simp, grind =] theorem diagonalProdBilinearMap_apply (x y : R × R) :
     diagonalProdBilinearMap R x y = (x.1 * y.1, x.1 * y.1) := rfl
 
@@ -935,6 +980,7 @@ def affineNonSkewBiderivation : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) :
     (fun _ _ _ ↦ Prod.ext (by simp) (smul_mul_assoc _ _ _))
     (fun _ _ _ ↦ Prod.ext (by simp) (mul_add _ _ _))
     (fun _ _ _ ↦ Prod.ext (by simp) (mul_smul_comm _ _ _))
+
 @[simp, grind =] theorem affineNonSkewBiderivation_apply (x y : R × R) :
     affineNonSkewBiderivation R x y = (0, x.1 * y.2) := rfl
 

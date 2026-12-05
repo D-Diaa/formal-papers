@@ -49,38 +49,47 @@ section SpaceTimeGenerator
 (\mathcal{A}_{b(t, \cdot), \sigma(t, \cdot)} u(t, \cdot))(x)$. -/
 noncomputable def spaceTimeItoGenerator (b σ u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   deriv (fun s ↦ u s x) t + itoGenerator (b t) (σ t) (u t) x
+
 /-- Definitional equality for `spaceTimeItoGenerator`. -/
 lemma spaceTimeItoGenerator_def (b σ u : ℝ → ℝ → ℝ) : spaceTimeItoGenerator b σ u =
     fun t x ↦ deriv (fun s ↦ u s x) t + itoGenerator (b t) (σ t) (u t) x := rfl
+
 /-- Pointwise evaluation of `spaceTimeItoGenerator` at $(t, x)$. -/
 @[simp, grind =] lemma spaceTimeItoGenerator_apply (b σ u : ℝ → ℝ → ℝ) (t x : ℝ) :
     spaceTimeItoGenerator b σ u t x =
       deriv (fun s ↦ u s x) t + itoGenerator (b t) (σ t) (u t) x := rfl
+
 /-- The space-time Itô generator vanishes on the zero profile. -/
 @[simp] lemma spaceTimeItoGenerator_zero_right (b σ : ℝ → ℝ → ℝ) :
     spaceTimeItoGenerator b σ 0 = 0 := by
   ext t x; simp [spaceTimeItoGenerator_apply, deriv_const t (0 : ℝ)]
+
 /-- Space-time constants have identically zero space-time Itô generator. -/
 @[simp] theorem spaceTimeItoGenerator_const (b σ : ℝ → ℝ → ℝ) (c : ℝ) :
     spaceTimeItoGenerator b σ (fun _ _ ↦ c) = 0 := by
   ext t x; simp [spaceTimeItoGenerator_apply, deriv_const]
+
 /-- Sign invariance of `ProbabilityTheory.spaceTimeItoGenerator` under negating $\sigma$. -/
 @[simp] theorem spaceTimeItoGenerator_neg_vol (b σ u : ℝ → ℝ → ℝ) :
     spaceTimeItoGenerator b (-σ) u = spaceTimeItoGenerator b σ u := by
   ext t x; simp [spaceTimeItoGenerator_apply]
+
 /-- Scalar homogeneity of `ProbabilityTheory.spaceTimeItoGenerator` in the profile argument. -/
 theorem spaceTimeItoGenerator_const_mul (b σ : ℝ → ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
     spaceTimeItoGenerator b σ (fun s y ↦ c * u s y) t x = c * spaceTimeItoGenerator b σ u t x := by
   rw [spaceTimeItoGenerator_apply, spaceTimeItoGenerator_apply, deriv_const_mul_field,
     itoGenerator_const_mul]; ring
+
 /-- Scalar multiplication homogeneity of `spaceTimeItoGenerator` in the profile argument. -/
 lemma spaceTimeItoGenerator_smul (b σ : ℝ → ℝ → ℝ) (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
     spaceTimeItoGenerator b σ (c • u) t x = c * spaceTimeItoGenerator b σ u t x :=
   spaceTimeItoGenerator_const_mul b σ c u t x
+
 /-- Negation linearity of `spaceTimeItoGenerator` in the profile argument. -/
 @[simp] theorem spaceTimeItoGenerator_neg (b σ u : ℝ → ℝ → ℝ) :
     spaceTimeItoGenerator b σ (-u) = -spaceTimeItoGenerator b σ u := by
   ext t x; have h := spaceTimeItoGenerator_smul b σ (-1) u t x; rwa [neg_one_smul, neg_one_mul] at h
+
 /-- Local $C^{1, 2}$ additivity of `ProbabilityTheory.spaceTimeItoGenerator` at $(t, x)$. -/
 theorem spaceTimeItoGenerator_add (b σ : ℝ → ℝ → ℝ) {u₁ u₂ : ℝ → ℝ → ℝ} {t x : ℝ}
     (ht₁ : DifferentiableAt ℝ (fun s ↦ u₁ s x) t) (ht₂ : DifferentiableAt ℝ (fun s ↦ u₂ s x) t)
@@ -101,6 +110,7 @@ theorem spaceTimeItoGenerator_add (b σ : ℝ → ℝ → ℝ) {u₁ u₂ : ℝ 
   rw [spaceTimeItoGenerator_apply, spaceTimeItoGenerator_apply, spaceTimeItoGenerator_apply,
     itoGenerator_apply, itoGenerator_apply, itoGenerator_apply, hdt, hdx_ev.self_of_nhds,
     hdxx.deriv]; ring
+
 /-- Local $C^{1, 2}$ subtraction linearity of `ProbabilityTheory.spaceTimeItoGenerator` at
 $(t, x)$. -/
 theorem spaceTimeItoGenerator_sub (b σ : ℝ → ℝ → ℝ) {u₁ u₂ : ℝ → ℝ → ℝ} {t x : ℝ}
@@ -110,15 +120,18 @@ theorem spaceTimeItoGenerator_sub (b σ : ℝ → ℝ → ℝ) {u₁ u₂ : ℝ 
       spaceTimeItoGenerator b σ u₁ t x - spaceTimeItoGenerator b σ u₂ t x := by
   rw [sub_eq_add_neg, spaceTimeItoGenerator_add b σ ht₁ ht₂.neg hx₁ hx₂.neg,
     spaceTimeItoGenerator_neg, Pi.neg_apply, Pi.neg_apply, sub_eq_add_neg]
+
 /-- Time-independent observable reduction to `itoGenerator (b t) (σ t) f x`. -/
 theorem spaceTimeItoGenerator_timeIndependent (b σ : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (t x : ℝ) :
     spaceTimeItoGenerator b σ (fun _ y ↦ f y) t x = itoGenerator (b t) (σ t) f x := by
   simp [spaceTimeItoGenerator_apply, deriv_const]
+
 /-- Autonomous generator reduction $\mathcal{G}_{b_0, \sigma_0}(f)(t, x) =
 (\mathcal{A}_{b_0, \sigma_0} f)(x)$. -/
 theorem spaceTimeItoGenerator_autonomous (b₀ σ₀ f : ℝ → ℝ) (t x : ℝ) :
     spaceTimeItoGenerator (fun _ ↦ b₀) (fun _ ↦ σ₀) (fun _ y ↦ f y) t x = itoGenerator b₀ σ₀ f x :=
   spaceTimeItoGenerator_timeIndependent (fun _ ↦ b₀) (fun _ ↦ σ₀) f t x
+
 /-- Exact decomposition of `ProbabilityTheory.bsdeSemilinearResidual` into
 `ProbabilityTheory.spaceTimeItoGenerator` plus the Markovian driver. -/
 theorem bsdeSemilinearResidual_eq_spaceTimeItoGenerator_add (b σ : ℝ → ℝ → ℝ)
@@ -136,26 +149,32 @@ noncomputable def spaceTimeDynkinProcess (b σ : ℝ → ℝ → ℝ) (X : ℝ�
     (u : ℝ → ℝ → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   u (t : ℝ) (X t ω) - u 0 (X 0 ω) -
     ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)
+
 /-- Definitional equality for `spaceTimeDynkinProcess`. -/
 lemma spaceTimeDynkinProcess_def (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (u : ℝ → ℝ → ℝ) :
     spaceTimeDynkinProcess b σ X u = fun (t : ℝ≥0) (ω : Ω) ↦ u (t : ℝ) (X t ω) - u 0 (X 0 ω) -
       ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω) := rfl
+
 /-- Pointwise evaluation of `spaceTimeDynkinProcess` at $(t, \omega)$. -/
 @[simp, grind =] lemma spaceTimeDynkinProcess_apply (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (u : ℝ → ℝ → ℝ) (t : ℝ≥0) (ω : Ω) :
     spaceTimeDynkinProcess b σ X u t ω = u (t : ℝ) (X t ω) - u 0 (X 0 ω) -
       ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω) := rfl
+
 /-- At time $t = 0$, the space-time Dynkin process vanishes identically. -/
 lemma spaceTimeDynkinProcess_zero (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (u : ℝ → ℝ → ℝ) (ω : Ω) : spaceTimeDynkinProcess b σ X u 0 ω = 0 := by
   simp [spaceTimeDynkinProcess_apply]
+
 /-- The space-time Dynkin process vanishes for the zero profile. -/
 @[simp] lemma spaceTimeDynkinProcess_zero_right (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) :
     spaceTimeDynkinProcess b σ X 0 = 0 := by ext t ω; simp [spaceTimeDynkinProcess_apply]
+
 /-- The space-time Dynkin process vanishes for any space-time constant profile. -/
 @[simp] lemma spaceTimeDynkinProcess_const (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (c : ℝ) :
     spaceTimeDynkinProcess b σ X (fun _ _ ↦ c) = 0 := by
   ext t ω; simp [spaceTimeDynkinProcess_apply]
+
 /-- Pathwise increment identity for `ProbabilityTheory.spaceTimeDynkinProcess` over $[r, t]$. -/
 theorem spaceTimeDynkinProcess_sub (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (u : ℝ → ℝ → ℝ)
     {r t : ℝ≥0} {ω : Ω} (hr : IntervalIntegrable
@@ -167,6 +186,7 @@ theorem spaceTimeDynkinProcess_sub (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 →
         ∫ s in (r : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω) := by
   rw [spaceTimeDynkinProcess_apply, spaceTimeDynkinProcess_apply,
     ← intervalIntegral.integral_add_adjacent_intervals hr hrt]; ring
+
 /-- Scalar homogeneity of `ProbabilityTheory.spaceTimeDynkinProcess` in the profile argument. -/
 theorem spaceTimeDynkinProcess_const_mul (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (c : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ≥0) (ω : Ω) :
@@ -174,16 +194,19 @@ theorem spaceTimeDynkinProcess_const_mul (b σ : ℝ → ℝ → ℝ) (X : ℝ�
       c * spaceTimeDynkinProcess b σ X u t ω := by
   rw [spaceTimeDynkinProcess_apply, spaceTimeDynkinProcess_apply]
   simp_rw [spaceTimeItoGenerator_const_mul, intervalIntegral.integral_const_mul]; ring
+
 /-- Scalar multiplication homogeneity of `spaceTimeDynkinProcess` in the profile argument. -/
 lemma spaceTimeDynkinProcess_smul (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (c : ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ≥0) (ω : Ω) :
     spaceTimeDynkinProcess b σ X (c • u) t ω = c * spaceTimeDynkinProcess b σ X u t ω :=
   spaceTimeDynkinProcess_const_mul b σ X c u t ω
+
 /-- Negation linearity of `spaceTimeDynkinProcess` in the profile argument. -/
 @[simp] theorem spaceTimeDynkinProcess_neg (b σ : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (u : ℝ → ℝ → ℝ) : spaceTimeDynkinProcess b σ X (-u) = -spaceTimeDynkinProcess b σ X u := by
   ext t ω; have h := spaceTimeDynkinProcess_smul b σ X (-1) u t ω
   rwa [neg_one_smul, neg_one_mul] at h
+
 /-- Exact autonomous coincidence with `ProbabilityTheory.dynkinProcess`. -/
 @[simp] theorem spaceTimeDynkinProcess_autonomous (b₀ σ₀ : ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (f : ℝ → ℝ) :
     spaceTimeDynkinProcess (fun _ ↦ b₀) (fun _ ↦ σ₀) X (fun _ x ↦ f x) =
@@ -205,6 +228,7 @@ def SolvesSpaceTimeDynkinOn (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration ℝ�
       Integrable (fun ω ↦
         ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) P) ∧
     Martingale (fun t ω ↦ spaceTimeDynkinProcess b σ X u (min t T) ω) ℱ P
+
 /-- Explicit definitional equivalence for `SolvesSpaceTimeDynkinOn`. -/
 lemma solvesSpaceTimeDynkinOn_def (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (T : ℝ≥0) (X : ℝ≥0 → Ω → ℝ) (u : ℝ → ℝ → ℝ) :
@@ -214,6 +238,7 @@ lemma solvesSpaceTimeDynkinOn_def (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration
         Integrable (fun ω ↦
           ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) P) ∧
       Martingale (fun t ω ↦ spaceTimeDynkinProcess b σ X u (min t T) ω) ℱ P := Iff.rfl
+
 /-- Simp characterization of `SolvesSpaceTimeDynkinOn`. -/
 @[simp, grind =] lemma solvesSpaceTimeDynkinOn_iff {b σ : ℝ → ℝ → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
     {P : Measure Ω} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {u : ℝ → ℝ → ℝ} :
@@ -223,6 +248,7 @@ lemma solvesSpaceTimeDynkinOn_def (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration
         Integrable (fun ω ↦
           ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) P) ∧
       Martingale (fun t ω ↦ spaceTimeDynkinProcess b σ X u (min t T) ω) ℱ P := Iff.rfl
+
 /-- Every process satisfies `SolvesSpaceTimeDynkinOn` for the zero observable. -/
 theorem solvesSpaceTimeDynkinOn_zero (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (T : ℝ≥0) (X : ℝ≥0 → Ω → ℝ) : SolvesSpaceTimeDynkinOn b σ ℱ P T X 0 :=
@@ -230,6 +256,7 @@ theorem solvesSpaceTimeDynkinOn_zero (b σ : ℝ → ℝ → ℝ) (ℱ : Filtrat
     simp only [spaceTimeItoGenerator_zero_right, Pi.zero_apply, intervalIntegral.integral_zero]
     exact ⟨.of_forall fun _ ↦ IntervalIntegrable.zero, integrable_zero _ _ _⟩, by
     simp only [spaceTimeDynkinProcess_zero_right, Pi.zero_apply]; exact martingale_zero ℝ ℱ P⟩
+
 /-- On a finite measure space, every process satisfies `SolvesSpaceTimeDynkinOn` for constants. -/
 theorem solvesSpaceTimeDynkinOn_const (b σ : ℝ → ℝ → ℝ) (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     [IsFiniteMeasure P] (T : ℝ≥0) (X : ℝ≥0 → Ω → ℝ) (c : ℝ) :
@@ -244,6 +271,7 @@ private lemma ae_restrict_uIoc_mem_Ioo {a b : ℝ} (hab : a ≤ b) :
     ∀ᵐ s ∂(volume.restrict (uIoc a b)), s ∈ Ioo a b := by
   rw [uIoc_of_le hab, ae_restrict_iff' measurableSet_Ioc]
   filter_upwards [Ioo_ae_eq_Ioc (μ := volume) (a := a) (b := b)] with _ hs hm using hs.mpr hm
+
 private lemma ae_restrict_Icc_mem_Ioo (a b : ℝ) :
     ∀ᵐ s ∂(volume.restrict (Icc a b)), s ∈ Ioo a b := by
   rw [ae_restrict_iff' measurableSet_Icc]
@@ -255,17 +283,21 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {b σ : ℝ → ℝ → ℝ}
 /-- The composed process $t \mapsto u(t, X_t)$ is strongly $\mathcal{F}$-adapted. -/
 lemma stronglyAdapted (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     StronglyAdapted ℱ (fun t ω ↦ u (t : ℝ) (X t ω)) := h.1.1
+
 /-- Strong $\mathcal{F}_t$-measurability of $\omega \mapsto u(t, X_t(\omega))$. -/
 lemma stronglyMeasurable (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) (t : ℝ≥0) :
     StronglyMeasurable[ℱ t] (fun ω ↦ u (t : ℝ) (X t ω)) := h.1.1 t
+
 /-- For each $t \le T$, $\omega \mapsto u(t, X_t(\omega))$ is $P$-integrable. -/
 lemma integrable_eval (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : ℝ≥0} (ht : t ≤ T) :
     Integrable (fun ω ↦ u (t : ℝ) (X t ω)) P := h.1.2 t ht
+
 /-- Pathwise $P$-a.e. interval-integrability of $\mathcal{G}_{b, \sigma}(u)(s, X_s)$ on $[0, t]$. -/
 lemma ae_intervalIntegrable (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂P, IntervalIntegrable
       (fun s : ℝ ↦ spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) volume 0 (t : ℝ) :=
   (h.2.1 t ht).1
+
 /-- Pathwise $P$-a.e. `IntegrableOn` regularity of $\mathcal{G}_{b, \sigma}(u)(s, X_s)$ on
 $[0, t]$. -/
 lemma ae_integrableOn_Icc (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : ℝ≥0} (ht : t ≤ T) :
@@ -273,6 +305,7 @@ lemma ae_integrableOn_Icc (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : �
       (fun s : ℝ ↦ spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) (Icc 0 (t : ℝ)) volume :=
   (h.ae_intervalIntegrable ht).mono fun _ hω ↦
     (intervalIntegrable_zero_coe_iff_integrableOn_Icc _ t).mp hω
+
 /-- Pathwise $P$-a.e. interval-integrability of $\mathcal{G}_{b, \sigma}(u)(s, X_s)$ on
 $[r, t]$ for $r \le t \le T$. -/
 lemma ae_intervalIntegrable_of_le_of_le (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u)
@@ -281,11 +314,13 @@ lemma ae_intervalIntegrable_of_le_of_le (h : SolvesSpaceTimeDynkinOn b σ ℱ P 
   (h.ae_integrableOn_Icc htT).mono fun _ hω ↦
     (intervalIntegrable_iff_integrableOn_Icc_of_le (NNReal.coe_le_coe.mpr hrt)).mpr
       (hω.mono_set (Icc_subset_Icc_left r.coe_nonneg))
+
 /-- $L^1(P)$ integrability of the time-integrated generator over $[0, t]$ for $t \le T$. -/
 lemma integrable_generator_integral (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u)
     {t : ℝ≥0} (ht : t ≤ T) : Integrable (fun ω ↦
       ∫ s in (0 : ℝ)..(t : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω)) P :=
   (h.2.1 t ht).2
+
 /-- $L^1(P)$ integrability of the time-integrated generator over $[r, t]$ for $r \le t \le T$. -/
 lemma integrable_generator_integral_of_le_of_le (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u)
     {r t : ℝ≥0} (hrt : r ≤ t) (htT : t ≤ T) : Integrable (fun ω ↦
@@ -295,10 +330,12 @@ lemma integrable_generator_integral_of_le_of_le (h : SolvesSpaceTimeDynkinOn b �
   filter_upwards [h.ae_intervalIntegrable (hrt.trans htT),
     h.ae_intervalIntegrable_of_le_of_le hrt htT] with _ h₁ h₂
   simp only [Pi.sub_apply]; rw [← intervalIntegral.integral_add_adjacent_intervals h₁ h₂]; ring
+
 /-- The stopped space-time Dynkin process $t \mapsto M^{b, \sigma, X, u}_{\min(t, T)}$ is an
 $\mathcal{F}$-martingale under $P$. -/
 lemma martingale (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     Martingale (fun t ω ↦ spaceTimeDynkinProcess b σ X u (min t T) ω) ℱ P := h.2.2
+
 /-- Mean-zero property of `spaceTimeDynkinProcess` on $[0, T]$ under a finite measure. -/
 theorem integral_spaceTimeDynkinProcess_eq_zero [IsFiniteMeasure P]
     (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : ℝ≥0} (ht : t ≤ T) :
@@ -306,6 +343,7 @@ theorem integral_spaceTimeDynkinProcess_eq_zero [IsFiniteMeasure P]
   have heq := h.martingale.setIntegral_eq (zero_le (a := t)) MeasurableSet.univ
   rw [min_eq_left zero_le, min_eq_left ht] at heq
   simpa only [Measure.restrict_univ, spaceTimeDynkinProcess_zero, integral_zero] using heq.symm
+
 /-- Space-time Dynkin expectation identity on a finite measure space for $t \le T$. -/
 theorem integral_eval_sub_eq [IsFiniteMeasure P]
     (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {t : ℝ≥0} (ht : t ≤ T) :
@@ -319,6 +357,7 @@ theorem integral_eval_sub_eq [IsFiniteMeasure P]
     (integral_sub (hut.sub hu0) (h.integrable_generator_integral ht)).trans
       (congrArg (· - _) (integral_sub hut hu0))
   linarith
+
 /-- Horizon monotonicity under a $\sigma$-finite filtration for $r \le T$. -/
 theorem restrict_horizon [SigmaFiniteFiltration P ℱ]
     (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) {r : ℝ≥0} (hr : r ≤ T) :
@@ -329,6 +368,7 @@ theorem restrict_horizon [SigmaFiniteFiltration P ℱ]
   have hmin : ∀ t : ℝ≥0, min (min r t) T = min t r :=
     fun t ↦ by rw [min_comm r t, min_eq_left ((min_le_right t r).trans hr)]
   simpa only [hmin] using h.martingale.const_min r
+
 /-- Scalar multiplication closure for `ProbabilityTheory.SolvesSpaceTimeDynkinOn`. -/
 theorem const_mul (c : ℝ) (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     SolvesSpaceTimeDynkinOn b σ ℱ P T X (fun t x ↦ c * u t x) := by
@@ -339,12 +379,15 @@ theorem const_mul (c : ℝ) (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
       by simpa only [spaceTimeItoGenerator_const_mul, intervalIntegral.integral_const_mul] using
         (h.integrable_generator_integral ht).const_mul c⟩, ?_⟩
   simpa only [Pi.smul_def, smul_eq_mul, spaceTimeDynkinProcess_const_mul] using h.martingale.smul c
+
 /-- Scalar-action closure for `SolvesSpaceTimeDynkinOn`. -/
 lemma smul (c : ℝ) (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     SolvesSpaceTimeDynkinOn b σ ℱ P T X (c • u) := h.const_mul c
+
 /-- Negation closure for `ProbabilityTheory.SolvesSpaceTimeDynkinOn`. -/
 theorem neg (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     SolvesSpaceTimeDynkinOn b σ ℱ P T X (-u) := by simpa only [neg_one_smul] using h.smul (-1)
+
 /-- Addition closure for locally $C^{1, 2}$ profiles with pathwise interval-integrable generator
 trajectories on $[0, T]$. -/
 theorem add (h₁ : SolvesSpaceTimeDynkinOn b σ ℱ P T X u₁)
@@ -381,6 +424,7 @@ theorem add (h₁ : SolvesSpaceTimeDynkinOn b σ ℱ P T X u₁)
         fun t ω ↦ spaceTimeDynkinProcess b σ X u₂ (min t T) ω from funext₂ fun t ω ↦ by
       simp only [Pi.add_apply, spaceTimeDynkinProcess_apply, hint_eq (min_le_right t T) ω]; ring]
   exact h₁.martingale.add h₂.martingale
+
 /-- Subtraction closure for `ProbabilityTheory.SolvesSpaceTimeDynkinOn`. -/
 theorem sub (h₁ : SolvesSpaceTimeDynkinOn b σ ℱ P T X u₁)
     (h₂ : SolvesSpaceTimeDynkinOn b σ ℱ P T X u₂) (hi₁ : ∀ t ≤ T, ∀ ω, IntervalIntegrable
@@ -413,6 +457,7 @@ theorem IsMartingaleProblemSolution.solvesSpaceTimeDynkinOn {b₀ σ₀ : ℝ �
       ⟨hX.intervalIntegrable hf t, hX.integrable_intervalIntegral hf (hint t ht) (hint 0 zero_le)⟩,
     by simpa only [spaceTimeDynkinProcess_autonomous, min_comm T] using
       (hX.martingale_dynkinProcess hf).const_min T⟩
+
 /-- Space-time heat-polynomial Brownian realization for $(t, x) \mapsto x^2 - t$ on $[0, T]$. -/
 theorem solvesSpaceTimeDynkinOn_preBrownian_sq_sub_time {W : ℝ≥0 → Ω → ℝ}
     (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (T : ℝ≥0) :
@@ -443,6 +488,7 @@ theorem solvesSpaceTimeDynkinOn_preBrownian_sq_sub_time {W : ℝ≥0 → Ω → 
         rw [spaceTimeDynkinProcess_apply, Pi.sub_apply, Pi.sub_apply]
         simp only [hgen, intervalIntegral.integral_zero, sub_zero]]
     exact hM_stop.sub hM0
+
 /-- Constant-coefficient affine space-time wave realization along $X_t = x_0 + b_0 t + \sigma_0
 W_t$ for any real pre-Brownian motion $W$ relative to $\mathcal{F}$. -/
 theorem solvesSpaceTimeDynkinOn_affine_preBrownian_affine {W : ℝ≥0 → Ω → ℝ}
@@ -483,6 +529,7 @@ theorem solvesSpaceTimeDynkinOn_affine_preBrownian_affine {W : ℝ≥0 → Ω �
         simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul, hgen,
           intervalIntegral.integral_const, sub_zero, NNReal.coe_zero]; ring]
     exact (hM_stop.sub hM0).smul (c₁ * σ₀)
+
 /-- Separating non-example: no real pre-Brownian motion $W$ relative to $\mathcal{F}$ satisfies the
 zero-volatility space-time Dynkin relation for $(t, x) \mapsto x^2$ on $[0, 1]$. -/
 theorem not_solvesSpaceTimeDynkinOn_preBrownian_sq_zero_vol {W : ℝ≥0 → Ω → ℝ}
@@ -542,55 +589,68 @@ variable {Ω : Type*}
 /-- Stopped Markov BSDE value process $Y^u_t(\omega) = u(\min(t, T), X_{\min(t, T)}(\omega))$. -/
 def bsdeMarkovValue (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω)
+
 /-- Definitional equality for `bsdeMarkovValue`. -/
 lemma bsdeMarkovValue_def (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) :
     bsdeMarkovValue T u X = fun t ω ↦ u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω) := rfl
+
 /-- Pointwise evaluation of `bsdeMarkovValue` at $(t, \omega)$. -/
 @[simp, grind =] lemma bsdeMarkovValue_apply (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) : bsdeMarkovValue T u X t ω = u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω) := rfl
+
 /-- For $t \le T$, `bsdeMarkovValue` evaluates directly to $u(t, X_t(\omega))$. -/
 lemma bsdeMarkovValue_of_le {T t : ℝ≥0} (ht : t ≤ T) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     bsdeMarkovValue T u X t ω = u (t : ℝ) (X t ω) := by rw [bsdeMarkovValue_apply, min_eq_left ht]
+
 /-- At maturity $t = T$, `bsdeMarkovValue` evaluates to $u(T, X_T(\omega))$. -/
 lemma bsdeMarkovValue_at_horizon (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     bsdeMarkovValue T u X T ω = u (T : ℝ) (X T ω) := by simp [bsdeMarkovValue_apply]
+
 /-- Stopped Markov BSDE volatility-gradient control process
 $Z^u_t(\omega) = \mathcal{Z}_\sigma(u)(\min(t, T), X_{\min(t, T)}(\omega))$. -/
 noncomputable def bsdeMarkovControl (σ : ℝ → ℝ → ℝ) (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ)
     (t : ℝ≥0) (ω : Ω) : ℝ := bsdeVolGrad σ u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω)
+
 /-- Definitional equality for `bsdeMarkovControl`. -/
 lemma bsdeMarkovControl_def (σ : ℝ → ℝ → ℝ) (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) :
     bsdeMarkovControl σ T u X =
       fun t ω ↦ bsdeVolGrad σ u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω) := rfl
+
 /-- Pointwise evaluation of `bsdeMarkovControl` at $(t, \omega)$. -/
 @[simp, grind =] lemma bsdeMarkovControl_apply (σ : ℝ → ℝ → ℝ) (T : ℝ≥0) (u : ℝ → ℝ → ℝ)
     (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : bsdeMarkovControl σ T u X t ω =
       bsdeVolGrad σ u ((min t T : ℝ≥0) : ℝ) (X (min t T) ω) := rfl
+
 /-- For $t \le T$, `bsdeMarkovControl` evaluates to $\mathcal{Z}_\sigma(u)(t, X_t(\omega))$. -/
 lemma bsdeMarkovControl_of_le (σ : ℝ → ℝ → ℝ) {T t : ℝ≥0} (ht : t ≤ T) (u : ℝ → ℝ → ℝ)
     (X : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     bsdeMarkovControl σ T u X t ω = bsdeVolGrad σ u (t : ℝ) (X t ω) := by
   rw [bsdeMarkovControl_apply, min_eq_left ht]
+
 /-- At maturity $t = T$, `bsdeMarkovControl` evaluates to
 $\mathcal{Z}_\sigma(u)(T, X_T(\omega))$. -/
 lemma bsdeMarkovControl_at_horizon (σ : ℝ → ℝ → ℝ) (T : ℝ≥0) (u : ℝ → ℝ → ℝ)
     (X : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     bsdeMarkovControl σ T u X T ω = bsdeVolGrad σ u (T : ℝ) (X T ω) := by
   simp [bsdeMarkovControl_apply]
+
 /-- Pathwise-coupled Markovian BSDE driver
 $\hat{g}_u(s, \omega, y) = g(s, X_s(\omega), y, Z^u_s(\omega))$. -/
 noncomputable def bsdePathwiseCoupledDriver (σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) (T : ℝ≥0)
     (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) (y : ℝ) : ℝ :=
   g (s : ℝ) (X s ω) y (bsdeMarkovControl σ T u X s ω)
+
 /-- Definitional equality for `bsdePathwiseCoupledDriver`. -/
 lemma bsdePathwiseCoupledDriver_def (σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) (T : ℝ≥0)
     (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) : bsdePathwiseCoupledDriver σ g T u X =
       fun (s : ℝ≥0) (ω : Ω) (y : ℝ) ↦ g (s : ℝ) (X s ω) y (bsdeMarkovControl σ T u X s ω) := rfl
+
 /-- Pointwise evaluation of `bsdePathwiseCoupledDriver` at $(s, \omega, y)$. -/
 @[simp, grind =] lemma bsdePathwiseCoupledDriver_apply (σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ)
     (T : ℝ≥0) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) (ω : Ω) (y : ℝ) :
     bsdePathwiseCoupledDriver σ g T u X s ω y =
       g (s : ℝ) (X s ω) y (bsdeMarkovControl σ T u X s ω) := rfl
+
 /-- Evaluation of `bsdePathwiseCoupledDriver` along `bsdeMarkovValue` for $s \le T$. -/
 lemma bsdePathwiseCoupledDriver_eval_of_le (σ : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ → ℝ) {T s : ℝ≥0}
     (hs : s ≤ T) (u : ℝ → ℝ → ℝ) (X : ℝ≥0 → Ω → ℝ) (ω : Ω) :
@@ -608,6 +668,7 @@ $\mathcal{F}$-adaptedness from `SolvesSpaceTimeDynkinOn`. -/
 theorem stronglyAdapted_bsdeMarkovValue (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u) :
     StronglyAdapted ℱ (bsdeMarkovValue T u X) :=
   fun t ↦ (h.stronglyAdapted (min t T)).mono (ℱ.mono (min_le_left t T))
+
 /-- **Direct nonlinear Pardoux–Peng Feynman–Kac BSDE representation** (trajectory-a.e. form). -/
 theorem isBSDEMartingaleSolution {g : ℝ → ℝ → ℝ → ℝ → ℝ} {Φ : ℝ → ℝ}
     (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u)
@@ -650,6 +711,7 @@ theorem isBSDEMartingaleSolution {g : ℝ → ℝ → ℝ → ℝ → ℝ} {Φ :
         (bsdeMarkovValue T u X (Real.toNNReal s) ω)) =
         -∫ s in (t : ℝ)..(T : ℝ), spaceTimeItoGenerator b σ u s (X (Real.toNNReal s) ω) := hIω
     rw [bsdeMarkovValue_of_le ht, min_self, min_eq_left ht, hIω', ← hTω]; linarith
+
 /-- **Direct nonlinear Pardoux–Peng Feynman–Kac BSDE representation for classical PDE solutions**
 `IsClassicalBSDESolution b σ g Φ (T : ℝ) u`. -/
 theorem isBSDEMartingaleSolution_of_isClassicalBSDESolution {g : ℝ → ℝ → ℝ → ℝ → ℝ}
@@ -661,6 +723,7 @@ theorem isBSDEMartingaleSolution_of_isClassicalBSDESolution {g : ℝ → ℝ →
   h.isBSDEMartingaleSolution (.of_forall fun ω ↦ hu.terminal_eq (X T ω))
     (.of_forall fun _ ↦ (ae_restrict_Icc_mem_Ioo 0 (T : ℝ)).mono
       fun _ hs ↦ hu.residual_eq_zero hs _)
+
 /-- **Nonlinear Feynman–Kac conditional expectation formula** (trajectory-a.e. form). -/
 theorem condExp_bsde_ae_eq [SigmaFiniteFiltration P ℱ] {g : ℝ → ℝ → ℝ → ℝ → ℝ} {Φ : ℝ → ℝ}
     (h : SolvesSpaceTimeDynkinOn b σ ℱ P T X u)
@@ -684,6 +747,7 @@ theorem condExp_bsde_ae_eq [SigmaFiniteFiltration P ℱ] {g : ℝ → ℝ → �
         Real.coe_toNNReal s (t.coe_nonneg.trans hs.1)])
   rwa [show bsdeMarkovValue T u X t = fun ω ↦ u (t : ℝ) (X t ω) from
     funext fun ω ↦ bsdeMarkovValue_of_le ht u X ω, hrhs_eq] at hcond
+
 /-- **Nonlinear Feynman–Kac conditional expectation formula for classical PDE solutions**
 `IsClassicalBSDESolution b σ g Φ (T : ℝ) u`. -/
 theorem condExp_bsde_ae_eq_of_isClassicalBSDESolution [SigmaFiniteFiltration P ℱ]
@@ -722,6 +786,7 @@ theorem spaceTimeItoGenerator_sq_sub_two_mul (b σ u : ℝ → ℝ → ℝ) {s x
     ((hx_ev.self_of_nhds.hasDerivAt.const_mul 2).mul hxx.hasDerivAt)
   rw [spaceTimeItoGenerator_apply, spaceTimeItoGenerator_apply, itoGenerator_apply,
     itoGenerator_apply, bsdeVolGrad_apply, hdt.deriv, hdx_ev.self_of_nhds, hdxx.deriv]; ring
+
 /-- Trajectory carré du champ identity on $(0, T)$ yielding $(Z^u_s(\omega))^2$. -/
 theorem spaceTimeItoGenerator_sq_sub_two_mul_along_trajectory {Ω : Type*}
     (b σ u : ℝ → ℝ → ℝ) {T : ℝ≥0} (X : ℝ≥0 → Ω → ℝ) (ω : Ω) {s : ℝ}
@@ -774,6 +839,7 @@ theorem integral_sq_sub_eq_control_sq [IsFiniteMeasure P]
   have hcarre := spaceTimeItoGenerator_sq_sub_two_mul_along_trajectory b σ u X ω hs_Ioo
     (hx hs_Ioo _) (ht_diff hs_Ioo _)
   rw [hω s hs_Ioo, mul_zero, sub_zero] at hcarre; exact hcarre
+
 /-- **Expanded quadratic-variation energy identity for $Z^u$** (without requiring $Z^u \in
 L^2([0, t] \times \Omega)$ or $0 < T$): $\int (u_t - u_0)^2\,\mathrm{d}P + 2\int u_0(u_t - u_0)\,
 \mathrm{d}P = \int (\int_0^t (Z^u_s)^2\,\mathrm{d}s)\,\mathrm{d}P$. -/
@@ -798,6 +864,7 @@ theorem integral_sub_sq_add_two_mul_eq_control_sq [IsFiniteMeasure P]
       ← integral_sub hsq_t hsq_0]
     exact integral_congr_ae (.of_forall fun _ ↦ by dsimp only; ring)
   rw [halg]; exact hu2.integral_sq_sub_eq_control_sq hx ht_diff hGu ht
+
 /-- **Martingale-increment variance / orthogonality energy identity for $Z^u$** (without requiring
 $Z^u \in L^2([0, t] \times \Omega)$ or $0 < T$): $\int (u(t, X_t) - u(0, X_0))^2\,\mathrm{d}P =
 \int (\int_0^t (Z^u_s)^2\,\mathrm{d}s)\,\mathrm{d}P$. -/
@@ -864,6 +931,7 @@ theorem bsdeSemilinearResidual_eq_zero_of_ae_eq_zero_along_process
     (F := Function.uncurry (bsdeSemilinearResidual b σ g u) ∘ Prod.swap) (G := fun _ ↦ (0 : ℝ)) ht₀
     (hcont.comp continuous_swap.continuousOn fun _ hq ↦ ⟨hq.2, hq.1⟩) continuousOn_const hX_cont
     (.of_forall fun _ _ ht ↦ ⟨trivial, ht⟩) hX_start hX_res
+
 /-- **Converse trajectory-to-PDE principle on $[0, T) \times \mathbb{R}$**: if
 $\mathcal{R}_{b, \sigma, g}(u)$ is continuous on $[0, T) \times \mathbb{R}$ and vanishes
 $(\mathrm{Leb}_{[t_0, T)} \otimes P)$-a.e. along a $P$-a.s. continuous process on $[t_0, T)$ started
@@ -887,15 +955,19 @@ theorem bsdeSemilinearResidual_eq_zero_on_Ico_of_ae_eq_zero_along_family
 $g_{\mathrm{BS}}(t, s, y, z) = -r y - \frac{\mu - r}{\sigma_0} z$. -/
 noncomputable def blackScholesHedgingDriver (μ σ₀ r : ℝ) : ℝ → ℝ → ℝ → ℝ → ℝ :=
   fun _ _ y z ↦ -r * y - ((μ - r) / σ₀) * z
+
 /-- Definitional equality for `blackScholesHedgingDriver`. -/
 lemma blackScholesHedgingDriver_def (μ σ₀ r : ℝ) :
     blackScholesHedgingDriver μ σ₀ r = fun _ _ y z ↦ -r * y - ((μ - r) / σ₀) * z := rfl
+
 /-- Pointwise evaluation of `blackScholesHedgingDriver` at $(t, s, y, z)$. -/
 @[simp, grind =] lemma blackScholesHedgingDriver_apply (μ σ₀ r t s y z : ℝ) :
     blackScholesHedgingDriver μ σ₀ r t s y z = -r * y - ((μ - r) / σ₀) * z := rfl
+
 /-- Under risk-neutral spot drift $\mu = r$, `blackScholesHedgingDriver` reduces to $-r y$. -/
 theorem blackScholesHedgingDriver_self_rate (r σ₀ t s y z : ℝ) :
     blackScholesHedgingDriver r σ₀ r t s y z = -r * y := by simp [blackScholesHedgingDriver_apply]
+
 /-- Physical-drift cancellation identity for `blackScholesHedgingDriver` when $\sigma_0 \ne 0$. -/
 theorem bsdeSemilinearResidual_blackScholesHedgingDriver {μ σ₀ r : ℝ} (hσ₀ : σ₀ ≠ 0)
     (V : ℝ → ℝ → ℝ) (t s : ℝ) : bsdeSemilinearResidual (fun _ x ↦ μ * x) (fun _ x ↦ σ₀ * x)
@@ -904,6 +976,7 @@ theorem bsdeSemilinearResidual_blackScholesHedgingDriver {μ σ₀ r : ℝ} (hσ
         r * (s * deriv (V t) s - V t s) := by
   rw [bsdeSemilinearResidual_apply, itoGenerator_apply, blackScholesHedgingDriver_apply,
     bsdeVolGrad_apply]; field_simp; ring
+
 /-- **Black–Scholes hedging BSDE–PDE equivalence** for $\sigma_0 \ne 0$. -/
 theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_iff {μ σ₀ r : ℝ} (hσ₀ : σ₀ ≠ 0)
     (V : ℝ → ℝ → ℝ) (t s : ℝ) : SolvesBSDESemilinearAt (fun _ x ↦ μ * x) (fun _ x ↦ σ₀ * x)
@@ -911,6 +984,7 @@ theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_iff {μ σ₀ r : ℝ} 
       deriv (fun u ↦ V u s) t + (1 / 2 : ℝ) * σ₀ ^ 2 * s ^ 2 * deriv (deriv (V t)) s +
         r * (s * deriv (V t) s - V t s) = 0 := by
   rw [solvesBSDESemilinearAt_iff, bsdeSemilinearResidual_blackScholesHedgingDriver hσ₀]
+
 /-- Physical-drift invariance under `blackScholesHedgingDriver` for $\sigma_0 \ne 0$. -/
 theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_congr_drift {μ₁ μ₂ σ₀ r : ℝ}
     (hσ₀ : σ₀ ≠ 0) (V : ℝ → ℝ → ℝ) (t s : ℝ) :
@@ -920,6 +994,7 @@ theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_congr_drift {μ₁ μ�
         (blackScholesHedgingDriver μ₂ σ₀ r) V t s := by
   rw [solvesBSDESemilinearAt_blackScholesHedgingDriver_iff hσ₀,
     solvesBSDESemilinearAt_blackScholesHedgingDriver_iff hσ₀]
+
 /-- Bridge to `TauCeti.BlackScholes.itoDrift_eq_hedgeDrift_iff_pde` for $\sigma_0 \ne 0$ and
 $\beta \ne 0$. -/
 theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_iff_hedgeDrift {μ σ₀ r β : ℝ}
@@ -932,6 +1007,7 @@ theorem solvesBSDESemilinearAt_blackScholesHedgingDriver_iff_hedgeDrift {μ σ�
     itoGenerator_apply]
   convert (TauCeti.BlackScholes.itoDrift_eq_hedgeDrift_iff_pde
     (fun x u ↦ V u x) μ σ₀ r s t hβ).symm using 2 <;> ring
+
 /-- For every physical drift $\mu \in \mathbb{R}$, $s > 0$, $K > 0$, $\sigma_0 \ne 0$, and $t < T$,
 `TauCeti.BlackScholes.callPrice` solves the physical-measure hedging BSDE PDE at $(t, s)$. -/
 theorem solvesBSDESemilinearAt_callPrice (μ r : ℝ) {s σ₀ K T t : ℝ}
@@ -940,6 +1016,7 @@ theorem solvesBSDESemilinearAt_callPrice (μ r : ℝ) {s σ₀ K T t : ℝ}
       (fun u x ↦ TauCeti.BlackScholes.callPrice x r σ₀ K (T - u)) t s := by
   rw [solvesBSDESemilinearAt_blackScholesHedgingDriver_iff hσ₀]
   linarith [TauCeti.BlackScholes.callPrice_pde (r := r) (σ := σ₀) hs hK ht]
+
 /-- For every physical drift $\mu \in \mathbb{R}$, $s > 0$, $K > 0$, $\sigma_0 \ne 0$, and $t < T$,
 `TauCeti.BlackScholes.putPrice` solves the physical-measure hedging BSDE PDE at $(t, s)$. -/
 theorem solvesBSDESemilinearAt_putPrice (μ r : ℝ) {s σ₀ K T t : ℝ}

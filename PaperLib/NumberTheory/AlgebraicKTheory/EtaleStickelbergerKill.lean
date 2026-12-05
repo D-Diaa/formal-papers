@@ -749,8 +749,8 @@ abbrev padicPowSubmodule (p n : ℕ) [Fact p.Prime] (G : Type*) [CommGroup G]
   LinearMap.range
     (LinearMap.lsmul (MonoidAlgebra ℤ_[p] G) H ((p : ℤ_[p]) ^ n • (1 : MonoidAlgebra ℤ_[p] G)))
 
-/-- Étale Stickelberger descent tower for $(p, f, m, \alpha, H)$, encoding layer reciprocity,
-weight-$1$ Stickelberger annihilation on $A_n^-$, surjective Kummer / Poitou–Tate descent
+/-- Abstract cyclotomic descent tower for $(p, f, m, \alpha, H)$, packaging layer reciprocity,
+weight-$1$ Stickelberger annihilation on $A_n^-$, surjective equivariant descent
 $A_n^-(\chi_n^{m - 1}) \twoheadrightarrow H / p^n H$, and $p$-adic separation. -/
 structure EtaleStickelbergerTower (p : ℕ) [Fact p.Prime] (f m : ℕ) [NeZero f]
     {G : Type*} [CommGroup G] [Finite G] (α : (ZMod f)ˣ →* G)
@@ -816,8 +816,8 @@ attribute [scoped instance]
   EtaleStickelbergerTower.instModuleGroupRingClass EtaleStickelbergerTower.instIsScalarTowerClass
 
 /-- **Coates–Sinnott–Kurihara Higher Stickelberger Annihilation**: for every odd prime $p \neq 2$,
-weight $m \ge 2$, étale Stickelberger tower $\mathcal{T}$ for $(p, f, m, \alpha, H)$, and integer
-$c \ge 1$ with $\gcd(c, f p) = 1$, $\Theta_{m - 1, p}(f, \alpha, c)$ annihilates $H$. -/
+weight $m \ge 2$, an `EtaleStickelbergerTower` $\mathcal{T}$ for $(p, f, m, \alpha, H)$, and
+integer $c \ge 1$ with $\gcd(c, f p) = 1$, $\Theta_{m - 1, p}(f, \alpha, c)$ annihilates $H$. -/
 theorem etaleStickelbergerTower_twistedStickelbergerPadic_smul_eq_zero
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {f m : ℕ} [NeZero f] (hm : 2 ≤ m)
     {G : Type*} [CommGroup G] [Finite G] {α : (ZMod f)ˣ →* G}
@@ -1146,8 +1146,8 @@ private lemma padicPowSubmodule_modEight_eq_bot {n : ℕ} (hn : 1 ≤ n) :
     rw [map_ofNat, map_ofNat, show (3 : ZMod 3) = 0 by decide, zero_pow (by omega)]
   rw [h0, zero_mul]
 
-/-- Concrete `0`-axiom ground producer 2 for `EtaleStickelbergerTower`: nontrivial $3$-primary
-imaginary-quadratic split tower ($p = 3$, $f = 8$, $m = 3$, $\mathbb{Q}(\sqrt{-2})/\mathbb{Q}$). -/
+/-- Concrete instance of `EtaleStickelbergerTower` at $p = 3, f = 8, m = 3$ on the synthetic
+nontrivial mod-$3$ module `CharacterLine ℤ_[3] modEightPadicAug` associated with $\chi_{-8}$. -/
 def imaginaryQuadraticModEightTower :
     EtaleStickelbergerTower 3 8 3 (MonoidHom.id (ZMod 8)ˣ)
       (CharacterLine ℤ_[3] modEightPadicAug) where
@@ -1297,7 +1297,7 @@ def imaginaryQuadraticModEightTower :
     have h1 := hx 1 (le_refl 1)
     rwa [padicPowSubmodule_modEight_eq_bot (le_refl 1), Submodule.mem_bot] at h1
 
-/-- Instantiated Coates–Sinnott–Kurihara annihilation on the nontrivial ground module
+/-- Instantiated higher Stickelberger annihilation on the synthetic nontrivial mod-$3$ module
 `CharacterLine ℤ_[3] modEightPadicAug`. -/
 theorem imaginaryQuadraticModEightTower_annihilation {c : ℕ} (hc_pos : 1 ≤ c)
     (hc : c.Coprime (8 * 3)) :

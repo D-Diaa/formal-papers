@@ -107,12 +107,15 @@ theorem isRealFrameFunction_iff
 /-! ### Private Euclidean `ℝ³` and `S²` Geometry Helpers -/
 
 private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
 private abbrev S2 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 
 private def mkVec (x y z : ℝ) : E3 := WithLp.toLp 2 ![x, y, z]
 
 private lemma mkVec_zero (x y z : ℝ) : mkVec x y z 0 = x := rfl
+
 private lemma mkVec_one (x y z : ℝ) : mkVec x y z 1 = y := rfl
+
 private lemma mkVec_two (x y z : ℝ) : mkVec x y z 2 = z := rfl
 
 private lemma norm_sq_eq_coords (u : E3) :
@@ -174,7 +177,9 @@ private def negS2 (u : S2) : S2 :=
 private lemma negS2_apply (u : S2) (i : Fin 3) : (negS2 u).1 i = -u.1 i := rfl
 
 private def e0 : S2 := mkS2 1 0 0 (by ring)
+
 private def e1 : S2 := mkS2 0 1 0 (by ring)
+
 private def e2 : S2 := mkS2 0 0 1 (by ring)
 
 /-- Quarter-turn rotation around the north pole `e₂ = (0, 0, 1)`. -/

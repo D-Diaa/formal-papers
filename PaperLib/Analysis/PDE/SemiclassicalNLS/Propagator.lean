@@ -53,6 +53,7 @@ namespace TauCeti.PDE
 
 /-- Positivity of the period `2π`. -/
 local instance instFactTwoPiPosSemiclassicalProp : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
+
 /-- Sobolev threshold `1/2 < 1` for 1D circle algebra. -/
 local instance instFactHalfLtOneSemiclassicalProp : Fact ((1 / 2 : ℝ) < 1) := ⟨by norm_num⟩
 
@@ -342,14 +343,19 @@ theorem norm_circleConj (a : CircleSobolev s ℂ) : ‖circleConj a‖ = ‖a‖
     (h1.unique ((Equiv.neg ℤ).hasSum_iff.2 (hasSum_sq_weight_mul_norm_coeff a)))
 
 @[simp] theorem circleConj_zero : circleConj (0 : CircleSobolev s ℂ) = 0 := by ext k; simp
+
 @[simp] theorem circleConj_add (a b : CircleSobolev s ℂ) :
     circleConj (a + b) = circleConj a + circleConj b := by ext k; simp
+
 @[simp] theorem circleConj_sub (a b : CircleSobolev s ℂ) :
     circleConj (a - b) = circleConj a - circleConj b := by ext k; simp
+
 @[simp] theorem circleConj_neg (a : CircleSobolev s ℂ) : circleConj (-a) = -circleConj a := by
   ext k; simp
+
 @[simp] theorem circleConj_smul_real (r : ℝ) (a : CircleSobolev s ℂ) :
     circleConj (r • a) = r • circleConj a := by ext k; simp [Complex.real_smul]
+
 @[simp] theorem inclusion_circleConj (h : t ≤ s) (a : CircleSobolev s ℂ) :
     inclusion h (circleConj a) = circleConj (inclusion h a) := by ext k; simp
 

@@ -99,6 +99,7 @@ variable {G : Type w} {L : Type v} [Monoid G] [CommRing L] [MulSemiringAction G 
 
 @[simp, grind =] theorem toFun_one_left (f : WeakTwoCocycle G L) (τ : G) : f.toFun 1 τ = 1 :=
   f.map_one_left' τ
+
 @[simp, grind =] theorem toFun_one_right (f : WeakTwoCocycle G L) (σ : G) : f.toFun σ 1 = 1 :=
   f.map_one_right' σ
 
@@ -126,8 +127,10 @@ instance : Pow (WeakTwoCocycle G L) ℕ where
     fun σ τ ρ ↦ by rw [← mul_pow, f.cocycle, mul_pow, smul_pow']⟩
 
 @[simp, grind =] theorem toFun_one (σ τ : G) : (1 : WeakTwoCocycle G L).toFun σ τ = 1 := (rfl)
+
 @[simp, grind =] theorem toFun_mul (f g : WeakTwoCocycle G L) (σ τ : G) :
     (f * g).toFun σ τ = f.toFun σ τ * g.toFun σ τ := (rfl)
+
 @[simp, grind =] theorem toFun_pow (f : WeakTwoCocycle G L) (n : ℕ) (σ τ : G) :
     (f ^ n).toFun σ τ = f.toFun σ τ ^ n := (rfl)
 
@@ -138,24 +141,30 @@ instance : CommMonoid (WeakTwoCocycle G L) :=
 
 /-- A weak `2`-cocycle `f` is **nowhere-zero** (`IsNonzero`) if `f(σ, τ) ≠ 0` for all `σ, τ : G`. -/
 def IsNonzero (f : WeakTwoCocycle G L) : Prop := ∀ σ τ : G, f.toFun σ τ ≠ 0
+
 theorem isNonzero_def (f : WeakTwoCocycle G L) :
     f.IsNonzero = (∀ σ τ : G, f.toFun σ τ ≠ 0) := (rfl)
+
 @[grind =] theorem isNonzero_iff (f : WeakTwoCocycle G L) :
     f.IsNonzero ↔ ∀ σ τ : G, f.toFun σ τ ≠ 0 := Iff.rfl
 
 /-- A weak `2`-cocycle `f` is **unit-valued** (`IsUnitValued`) if `IsUnit (f(σ, τ))` for all
 `σ, τ : G`. -/
 def IsUnitValued (f : WeakTwoCocycle G L) : Prop := ∀ σ τ : G, IsUnit (f.toFun σ τ)
+
 theorem isUnitValued_def (f : WeakTwoCocycle G L) :
     f.IsUnitValued = (∀ σ τ : G, IsUnit (f.toFun σ τ)) := (rfl)
+
 @[grind =] theorem isUnitValued_iff (f : WeakTwoCocycle G L) :
     f.IsUnitValued ↔ ∀ σ τ : G, IsUnit (f.toFun σ τ) := Iff.rfl
 
 /-- A weak `2`-cocycle `f` is **idempotent** (`IsIdempotent`) if every value `f(σ, τ)` is `0` or
 `1`. -/
 def IsIdempotent (f : WeakTwoCocycle G L) : Prop := ∀ σ τ : G, f.toFun σ τ = 0 ∨ f.toFun σ τ = 1
+
 theorem isIdempotent_def (f : WeakTwoCocycle G L) :
     f.IsIdempotent = (∀ σ τ : G, f.toFun σ τ = 0 ∨ f.toFun σ τ = 1) := (rfl)
+
 theorem isIdempotent_iff (f : WeakTwoCocycle G L) :
     f.IsIdempotent ↔ ∀ σ τ : G, f.toFun σ τ = 0 ∨ f.toFun σ τ = 1 := Iff.rfl
 
@@ -168,6 +177,7 @@ theorem IsIdempotent.mul_self {f : WeakTwoCocycle G L} (hf : f.IsIdempotent) : f
   ext σ τ; rcases hf σ τ with h | h <;> simp [h]
 
 @[simp] theorem isIdempotent_one : (1 : WeakTwoCocycle G L).IsIdempotent := fun _ _ ↦ Or.inr rfl
+
 @[simp] theorem isUnitValued_one : (1 : WeakTwoCocycle G L).IsUnitValued := fun _ _ ↦ isUnit_one
 
 /-- Pointwise products of unit-valued weak `2`-cocycles are unit-valued. -/
@@ -186,6 +196,7 @@ end Monoid
 section Nontrivial
 variable {G : Type w} {L : Type v} [Monoid G] [CommRing L] [Nontrivial L] [MulSemiringAction G L]
 @[simp] theorem isNonzero_one : (1 : WeakTwoCocycle G L).IsNonzero := fun _ _ ↦ one_ne_zero
+
 /-- Over a nontrivial coefficient ring `L`, every unit-valued weak `2`-cocycle is nowhere-zero. -/
 theorem IsUnitValued.isNonzero {f : WeakTwoCocycle G L} (hf : f.IsUnitValued) : f.IsNonzero :=
   fun σ τ ↦ (hf σ τ).ne_zero
@@ -318,8 +329,10 @@ theorem comap_def (f : WeakTwoCocycle G L) :
         rw [← map_mul φ, ← map_mul φ] at h; simpa only [map_mul, hφ] using h⟩ := (rfl)
 
 @[simp] theorem comap_one : (1 : WeakTwoCocycle G L).comap φ ι hφ = 1 := by ext; simp
+
 @[simp] theorem comap_mul (f g : WeakTwoCocycle G L) :
     (f * g).comap φ ι hφ = f.comap φ ι hφ * g.comap φ ι hφ := by ext; simp
+
 @[simp] theorem comap_pow (f : WeakTwoCocycle G L) (n : ℕ) :
     (f ^ n).comap φ ι hφ = f.comap φ ι hφ ^ n := by ext; simp
 
@@ -370,11 +383,14 @@ theorem restrict_def (M : Subgroup G) (f : WeakTwoCocycle G L) :
 
 @[simp, grind =] theorem restrict_toFun (M : Subgroup G) (f : WeakTwoCocycle G L) (σ τ : M) :
     (f.restrict M).toFun σ τ = f.toFun σ τ := (rfl)
+
 @[simp] theorem restrict_one (M : Subgroup G) : (1 : WeakTwoCocycle G L).restrict M = 1 :=
   comap_one M.subtype (RingHom.id L) (fun _ _ ↦ rfl)
+
 @[simp] theorem restrict_mul (M : Subgroup G) (f g : WeakTwoCocycle G L) :
     (f * g).restrict M = f.restrict M * g.restrict M :=
   comap_mul M.subtype (RingHom.id L) (fun _ _ ↦ rfl) f g
+
 @[simp] theorem restrict_pow (M : Subgroup G) (f : WeakTwoCocycle G L) (n : ℕ) :
     (f ^ n).restrict M = f.restrict M ^ n :=
   comap_pow M.subtype (RingHom.id L) (fun _ _ ↦ rfl) f n
@@ -414,6 +430,7 @@ def ofTwoCocycle (c : TwoCocycle K L) (hc : c.toFun 1 1 = 1) : WeakTwoCocycle (L
 
 @[simp, grind =] theorem ofTwoCocycle_toFun (c : TwoCocycle K L) (hc : c.toFun 1 1 = 1)
     (σ τ : L ≃ₐ[K] L) : (ofTwoCocycle c hc).toFun σ τ = c.toFun σ τ := (rfl)
+
 theorem ofTwoCocycle_def (c : TwoCocycle K L) (hc : c.toFun 1 1 = 1) :
     ofTwoCocycle c hc = ⟨fun σ τ ↦ c.toFun σ τ,
       fun _ ↦ by rw [c.toFun_one_left, hc, Units.val_one],
@@ -426,6 +443,7 @@ theorem isUnitValued_ofTwoCocycle (c : TwoCocycle K L) (hc : c.toFun 1 1 = 1) :
 
 @[simp] theorem ofTwoCocycle_one (hc : (1 : TwoCocycle K L).toFun 1 1 = 1) :
     ofTwoCocycle (1 : TwoCocycle K L) hc = 1 := by ext; simp
+
 @[simp] theorem ofTwoCocycle_mul (c d : TwoCocycle K L)
     (hc : c.toFun 1 1 = 1) (hd : d.toFun 1 1 = 1) (hcd : (c * d).toFun 1 1 = 1) :
     ofTwoCocycle (c * d) hcd = ofTwoCocycle c hc * ofTwoCocycle d hd := by ext; simp
@@ -443,23 +461,30 @@ noncomputable def toTwoCocycle (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.Is
 @[simp, grind =] theorem coe_toTwoCocycle_toFun (f : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) (σ τ : L ≃ₐ[K] L) :
     ((f.toTwoCocycle hf).toFun σ τ : L) = f.toFun σ τ := (hf σ τ).unit_spec
+
 theorem toTwoCocycle_def (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.IsUnitValued)
     (σ τ : L ≃ₐ[K] L) :
     (f.toTwoCocycle hf).toFun σ τ = ((f.isUnitValued_iff.mp hf) σ τ).unit := (rfl)
+
 @[simp] theorem toTwoCocycle_toFun_one_one (f : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) : (f.toTwoCocycle hf).toFun 1 1 = 1 := Units.ext (by simp)
+
 theorem toTwoCocycle_toFun_one_right (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.IsUnitValued)
     (σ : L ≃ₐ[K] L) : (f.toTwoCocycle hf).toFun σ 1 = 1 := Units.ext (by simp)
+
 @[simp] theorem toTwoCocycle_one (h1 : (1 : WeakTwoCocycle (L ≃ₐ[K] L) L).IsUnitValued) :
     (1 : WeakTwoCocycle (L ≃ₐ[K] L) L).toTwoCocycle h1 = 1 :=
   TwoCocycle.ext (funext₂ fun _ _ ↦ Units.ext (by simp))
+
 @[simp] theorem toTwoCocycle_mul (f g : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) (hg : g.IsUnitValued) (hfg : (f * g).IsUnitValued) :
     (f * g).toTwoCocycle hfg = f.toTwoCocycle hf * g.toTwoCocycle hg :=
   TwoCocycle.ext (funext₂ fun _ _ ↦ Units.ext (by simp))
+
 @[simp] theorem ofTwoCocycle_toTwoCocycle (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.IsUnitValued)
     (hc : (f.toTwoCocycle hf).toFun 1 1 = 1) :
     ofTwoCocycle (f.toTwoCocycle hf) hc = f := by ext; simp
+
 @[simp] theorem toTwoCocycle_ofTwoCocycle (c : TwoCocycle K L) (hc : c.toFun 1 1 = 1)
     (hf : (ofTwoCocycle c hc).IsUnitValued) :
     (ofTwoCocycle c hc).toTwoCocycle hf = c :=
@@ -498,17 +523,22 @@ noncomputable instance : AddCommGroup (WeakCrossedProduct K L G f) :=
 /-- Additive equivalence between `WeakCrossedProduct K L G f` and its coordinate module `G →₀ L`. -/
 def equivFinsupp : WeakCrossedProduct K L G f ≃+ (G →₀ L) :=
   ⟨⟨toFinsupp, ofFinsupp, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 theorem equivFinsupp_def :
     equivFinsupp K f = ⟨⟨toFinsupp, ofFinsupp, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩ := (rfl)
+
 @[simp, grind =] theorem equivFinsupp_apply (a : WeakCrossedProduct K L G f) :
     equivFinsupp K f a = a.toFinsupp := (rfl)
+
 @[simp, grind =] theorem equivFinsupp_symm_apply (x : G →₀ L) :
     (equivFinsupp K f).symm x = ofFinsupp x := (rfl)
 
 /-- Left `L`-module structure on `WeakCrossedProduct K L G f` transported from `G →₀ L`. -/
 noncomputable instance : Module L (WeakCrossedProduct K L G f) := (equivFinsupp K f).module L
+
 /-- `K`-module structure on `WeakCrossedProduct K L G f` transported from `G →₀ L`. -/
 noncomputable instance : Module K (WeakCrossedProduct K L G f) := (equivFinsupp K f).module K
+
 /-- Scalar tower compatibility between `K`, `L`, and `WeakCrossedProduct K L G f`. -/
 instance : IsScalarTower K L (WeakCrossedProduct K L G f) where
   smul_assoc r x a := (equivFinsupp K f).injective (smul_assoc r x a.toFinsupp)
@@ -516,6 +546,7 @@ instance : IsScalarTower K L (WeakCrossedProduct K L G f) where
 /-- The canonical left `L`-basis `u_σ` (`σ : G`) of `WeakCrossedProduct K L G f`. -/
 noncomputable def basis : Module.Basis G L (WeakCrossedProduct K L G f) :=
   .ofRepr ((equivFinsupp K f).linearEquiv L)
+
 theorem basis_def : basis K f = .ofRepr ((equivFinsupp K f).linearEquiv L) := (rfl)
 
 /-- Multiplication on `WeakCrossedProduct K L G f`:
@@ -532,7 +563,9 @@ variable {K f}
 theorem mul_def (a b : WeakCrossedProduct K L G f) :
     a * b = ((basis K f).repr a).sum fun σ x ↦ ((basis K f).repr b).sum fun τ y ↦
       (x * (σ • y) * f.toFun σ τ) • basis K f (σ * τ) := (rfl)
+
 theorem one_def : (1 : WeakCrossedProduct K L G f) = basis K f 1 := (rfl)
+
 @[simp] theorem smul_basis_mul_smul_basis (σ τ : G) (x y : L) :
     (x • basis K f σ) * (y • basis K f τ) =
       (x * (σ • y) * f.toFun σ τ) • basis K f (σ * τ) := by simp [mul_def, Finsupp.smul_single]
@@ -669,9 +702,11 @@ theorem smul_def (x : L) (a : WeakCrossedProduct K L G f) : x • a = inc K f x 
   | smul_basis σ y => simp [inc_apply, smul_smul]
 
 @[simp] theorem basis_one : basis K f 1 = 1 := one_def.symm
+
 @[simp] theorem basis_mul_inc (σ : G) (x : L) :
     basis K f σ * inc K f x = inc K f (σ • x) * basis K f σ := by
   rw [← smul_def, inc_apply, ← one_smul L (basis K f σ), smul_basis_mul_smul_basis]; simp
+
 @[simp] theorem basis_mul_basis (σ τ : G) :
     basis K f σ * basis K f τ = inc K f (f.toFun σ τ) * basis K f (σ * τ) := by
   rw [← smul_def, ← one_smul L (basis K f σ), ← one_smul L (basis K f τ),
@@ -731,8 +766,10 @@ theorem lift_def (a : WeakCrossedProduct K L G f) :
 
 @[simp] theorem lift_smul_basis (σ : G) (x : L) :
     lift φ u hφ hu hu₁ (x • basis K f σ) = φ x * u σ := by simp [lift]
+
 @[simp] theorem lift_basis (σ : G) : lift φ u hφ hu hu₁ (basis K f σ) = u σ := by
   rw [← one_smul L (basis K f σ), lift_smul_basis, map_one, one_mul]
+
 @[simp] theorem lift_inc (x : L) : lift φ u hφ hu hu₁ (inc K f x) = φ x := by
   rw [inc_apply, lift_smul_basis, hu₁, mul_one]
 
@@ -758,10 +795,13 @@ end Lift
 /-- Over a nontrivial coefficient ring `L`, `WeakCrossedProduct K L G f` is nontrivial. -/
 instance [Nontrivial L] : Nontrivial (WeakCrossedProduct K L G f) :=
   Function.Injective.nontrivial (f := inc K f) inc_injective
+
 /-- `WeakCrossedProduct K L G f` is a free left `L`-module with basis `basis K f`. -/
 instance : Module.Free L (WeakCrossedProduct K L G f) := .of_basis (basis K f)
+
 /-- When `G` is finite, `WeakCrossedProduct K L G f` is a finitely generated left `L`-module. -/
 instance [Finite G] : Module.Finite L (WeakCrossedProduct K L G f) := .of_basis (basis K f)
+
 /-- When `L` is finitely generated over `K` and `G` is finite, `WeakCrossedProduct K L G f` is a
 finitely generated `K`-module. -/
 instance [Module.Finite K L] [Finite G] : Module.Finite K (WeakCrossedProduct K L G f) :=
@@ -822,6 +862,7 @@ noncomputable def basisUnit (σ : G) (hσ : IsUnit (f.toFun σ σ⁻¹)) :
 
 @[simp, grind =] theorem val_basisUnit (σ : G) (hσ : IsUnit (f.toFun σ σ⁻¹)) :
     (basisUnit K f σ hσ : WeakCrossedProduct K L G f) = basis K f σ := (rfl)
+
 @[simp, grind =] theorem val_inv_basisUnit (σ : G) (hσ : IsUnit (f.toFun σ σ⁻¹)) :
     (↑(basisUnit K f σ hσ)⁻¹ : WeakCrossedProduct K L G f) =
       (σ⁻¹ • (↑hσ.unit⁻¹ : L)) • basis K f σ⁻¹ := (rfl)
@@ -902,22 +943,27 @@ noncomputable def equivCrossedProduct
     (σ : L ≃ₐ[K] L) :
     equivCrossedProduct f hf (basis K f σ) = CrossedProduct.basis (f.toTwoCocycle hf) σ := by
   change toCrossedProduct f hf _ = _; rw [toCrossedProduct, lift_basis]
+
 @[simp] theorem equivCrossedProduct_inc (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.IsUnitValued)
     (x : L) :
     equivCrossedProduct f hf (inc K f x) = CrossedProduct.inc (f.toTwoCocycle hf) x := by
   change toCrossedProduct f hf _ = _; rw [toCrossedProduct, lift_inc]
+
 @[simp] theorem equivCrossedProduct_smul (f : WeakTwoCocycle (L ≃ₐ[K] L) L) (hf : f.IsUnitValued)
     (x : L) (a : WeakCrossedProduct K L (L ≃ₐ[K] L) f) :
     equivCrossedProduct f hf (x • a) = x • equivCrossedProduct f hf a := by
   rw [smul_def, map_mul, equivCrossedProduct_inc, CrossedProduct.smul_def]
+
 @[simp] theorem equivCrossedProduct_symm_basis (f : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) (σ : L ≃ₐ[K] L) :
     (equivCrossedProduct f hf).symm (CrossedProduct.basis (f.toTwoCocycle hf) σ) = basis K f σ := by
   change fromCrossedProduct f hf _ = _; rw [fromCrossedProduct, CrossedProduct.lift_basis]
+
 @[simp] theorem equivCrossedProduct_symm_inc (f : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) (x : L) :
     (equivCrossedProduct f hf).symm (CrossedProduct.inc (f.toTwoCocycle hf) x) = inc K f x := by
   change fromCrossedProduct f hf _ = _; rw [fromCrossedProduct, CrossedProduct.lift_inc]
+
 @[simp] theorem equivCrossedProduct_symm_smul (f : WeakTwoCocycle (L ≃ₐ[K] L) L)
     (hf : f.IsUnitValued) (x : L) (a : CrossedProduct (f.toTwoCocycle hf)) :
     (equivCrossedProduct f hf).symm (x • a) = x • (equivCrossedProduct f hf).symm a := by
@@ -968,6 +1014,7 @@ theorem WeakTwoCocycle.isIdempotent_complexConjIdempotent :
 @[simp] theorem WeakTwoCocycle.complexConjIdempotent_toFun_conjAe :
     WeakTwoCocycle.complexConjIdempotent.toFun Complex.conjAe Complex.conjAe = 0 := by
   classical simp [WeakTwoCocycle.complexConjIdempotent_toFun, complex_conjAe_ne_one]
+
 @[simp] theorem WeakTwoCocycle.inertialSubgroup_complexConjIdempotent :
     WeakTwoCocycle.complexConjIdempotent.inertialSubgroup = ⊥ := by
   classical ext σ

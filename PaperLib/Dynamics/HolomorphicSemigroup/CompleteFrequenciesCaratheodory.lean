@@ -69,6 +69,7 @@ namespace Complex
 section WeakStarPointwiseLimit
 
 private instance instFactZeroLtOneCar : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+
 private instance instFactOneLeOneCar : Fact (1 ≤ (1 : ℝ)) := ⟨le_rfl⟩
 
 private lemma integrable_mul_of_ae_norm_le'' {a u : AddCircle (1 : ℝ) → ℂ} {B : ℝ}

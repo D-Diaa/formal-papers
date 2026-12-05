@@ -90,10 +90,13 @@ noncomputable def hittingProbStep (d : ℕ) : ℕ → ℕ → (Fin (d - 1) → �
 
 @[simp] theorem hittingProbStep_zero_zero (d : ℕ) (x : Fin (d - 1) → ℤ) :
     hittingProbStep d 0 0 x = if x = 0 then 1 else 0 := (rfl)
+
 @[simp] theorem hittingProbStep_zero_succ (d z : ℕ) (x : Fin (d - 1) → ℤ) :
     hittingProbStep d 0 (z + 1) x = 0 := (rfl)
+
 @[simp] theorem hittingProbStep_succ_zero (d n : ℕ) (x : Fin (d - 1) → ℤ) :
     hittingProbStep d (n + 1) 0 x = 0 := (rfl)
+
 @[simp] theorem hittingProbStep_succ_succ (d n z : ℕ) (x : Fin (d - 1) → ℤ) :
     hittingProbStep d (n + 1) (z + 1) x =
       (1 / (2 * (d : ℝ))) *

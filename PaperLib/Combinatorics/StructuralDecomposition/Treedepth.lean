@@ -32,26 +32,33 @@ variable {V : Type*} {F : SimpleGraph V} {roots : Set V}
 /-- Vertex `u` is an ancestor of `v` in `(F, roots)` if an iterate of `forestParent` hits `u`. -/
 def IsForestAncestor (hF : F.IsRootedForest roots) (u v : V) : Prop :=
   ∃ k : ℕ, (hF.forestParent)^[k] v = u
+
 /-- Dot-notation projection alias for `SimpleGraph.IsForestAncestor` on `IsRootedForest`. -/
 abbrev IsRootedForest.IsForestAncestor (hF : F.IsRootedForest roots) (u v : V) : Prop :=
   SimpleGraph.IsForestAncestor hF u v
+
 /-- Definitional unfolding of `SimpleGraph.IsForestAncestor`. -/
 lemma isForestAncestor_def (hF : F.IsRootedForest roots) (u v : V) :
     IsForestAncestor hF u v = (∃ k : ℕ, (hF.forestParent)^[k] v = u) := by rfl
+
 /-- Equivalence unfolding `SimpleGraph.IsForestAncestor`. -/
 @[simp, grind =] lemma isForestAncestor_iff {hF : F.IsRootedForest roots} {u v : V} :
     IsForestAncestor hF u v ↔ ∃ k : ℕ, (hF.forestParent)^[k] v = u := by rfl
+
 private lemma rootOf_forestParent (hF : F.IsRootedForest roots) (v : V) :
     hF.rootOf (hF.forestParent v) = hF.rootOf v := by
   by_cases hv : v ∈ roots; · rw [hF.forestParent_of_mem_roots hv]
   exact (hF.rootOf_eq_of_adj (hF.adj_forestParent_of_notMem_roots hv)).symm
+
 private lemma rootOf_iterate_forestParent (hF : F.IsRootedForest roots) (k : ℕ) (v : V) :
     hF.rootOf ((hF.forestParent)^[k] v) = hF.rootOf v := by
   induction k with
   | zero => rfl | succ k ih => rw [Function.iterate_succ_apply', rootOf_forestParent, ih]
+
 private lemma eq_of_reachable_of_dist_eq_zero {G : SimpleGraph V} {u v : V}
     (hr : G.Reachable u v) (hd : G.dist u v = 0) : u = v :=
   Walk.eq_of_length_eq_zero (hr.exists_walk_length_eq_dist.choose_spec.trans hd)
+
 private lemma dist_iterate_forestParent (hF : F.IsRootedForest roots) (k : ℕ) (v : V) :
     F.dist ((hF.forestParent)^[k] v) (hF.rootOf v) = F.dist v (hF.rootOf v) - k := by
   induction k with
@@ -63,34 +70,41 @@ private lemma dist_iterate_forestParent (hF : F.IsRootedForest roots) (k : ℕ) 
       have hd0 : F.dist u (hF.rootOf v) = 0 := by rw [hueq, dist_self]
       rw [hF.forestParent_of_mem_roots hu]; omega
     · have hd := hF.dist_forestParent_add_one hu; rw [hru] at hd; omega
+
 private lemma iterate_forestParent_dist (hF : F.IsRootedForest roots) (v : V) :
     (hF.forestParent)^[F.dist v (hF.rootOf v)] v = hF.rootOf v := by
   set u := (hF.forestParent)^[F.dist v (hF.rootOf v)] v
   have hru : hF.rootOf u = hF.rootOf v := rootOf_iterate_forestParent hF _ v
   have hd : F.dist u (hF.rootOf u) = 0 := by rw [hru, dist_iterate_forestParent, Nat.sub_self]
   exact (eq_of_reachable_of_dist_eq_zero (hF.reachable_rootOf u) hd).trans hru
+
 private lemma iterate_forestParent_of_mem_roots (hF : F.IsRootedForest roots) {r : V}
     (hr : r ∈ roots) (k : ℕ) : (hF.forestParent)^[k] r = r := by
   induction k with
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', ih, hF.forestParent_of_mem_roots hr]
+
 /-- Every vertex is an ancestor of itself in a rooted forest. -/
 theorem isForestAncestor_self (hF : F.IsRootedForest roots) (v : V) :
     hF.IsForestAncestor v v := ⟨0, rfl⟩
+
 /-- Transitivity of the ancestor relation in a rooted forest. -/
 theorem IsForestAncestor.trans {hF : F.IsRootedForest roots} {u v w : V}
     (huv : hF.IsForestAncestor u v) (hvw : hF.IsForestAncestor v w) :
     hF.IsForestAncestor u w := by
   rcases huv with ⟨k₁, rfl⟩; rcases hvw with ⟨k₂, rfl⟩
   exact ⟨k₁ + k₂, Function.iterate_add_apply _ k₁ k₂ w⟩
+
 /-- Ancestor-comparable vertices share the same component root. -/
 theorem IsForestAncestor.rootOf_eq {hF : F.IsRootedForest roots} {u v : V}
     (h : hF.IsForestAncestor u v) : hF.rootOf u = hF.rootOf v := by
   rcases h with ⟨k, rfl⟩; exact rootOf_iterate_forestParent hF k v
+
 /-- Every ancestor `u` of `v` lies no farther from `hF.rootOf v` than `v`. -/
 theorem IsForestAncestor.dist_le {hF : F.IsRootedForest roots} {u v : V}
     (h : hF.IsForestAncestor u v) : F.dist u (hF.rootOf v) ≤ F.dist v (hF.rootOf v) := by
   rcases h with ⟨k, rfl⟩; rw [dist_iterate_forestParent]; exact Nat.sub_le _ _
+
 private lemma IsForestAncestor.iterate_dist_sub_eq {hF : F.IsRootedForest roots} {u v : V}
     (h : hF.IsForestAncestor u v) :
     (hF.forestParent)^[F.dist v (hF.rootOf v) - F.dist u (hF.rootOf v)] v = u := by
@@ -101,11 +115,13 @@ private lemma IsForestAncestor.iterate_dist_sub_eq {hF : F.IsRootedForest roots}
     conv_rhs => rw [show k = (k - F.dist v (hF.rootOf v)) + F.dist v (hF.rootOf v) by omega,
       Function.iterate_add_apply, iterate_forestParent_dist]
     exact (iterate_forestParent_of_mem_roots hF (hF.rootOf_mem_roots v) _).symm
+
 /-- Antisymmetry of the ancestor relation in a rooted forest. -/
 theorem IsForestAncestor.antisymm {hF : F.IsRootedForest roots} {u v : V}
     (huv : hF.IsForestAncestor u v) (hvu : hF.IsForestAncestor v u) : u = v := by
   have hdeq := le_antisymm huv.dist_le (huv.rootOf_eq ▸ hvu.dist_le)
   have hit := huv.iterate_dist_sub_eq; rw [hdeq, Nat.sub_self] at hit; exact hit.symm
+
 /-- Linearity of the ancestors of any fixed vertex `v` in a rooted forest. -/
 theorem IsForestAncestor.total {hF : F.IsRootedForest roots} {u₁ u₂ v : V}
     (h₁ : hF.IsForestAncestor u₁ v) (h₂ : hF.IsForestAncestor u₂ v) :
@@ -113,9 +129,11 @@ theorem IsForestAncestor.total {hF : F.IsRootedForest roots} {u₁ u₂ v : V}
   rcases h₁ with ⟨k₁, rfl⟩; rcases h₂ with ⟨k₂, rfl⟩; rcases le_total k₁ k₂ with hle | hle
   · exact .inr ⟨k₂ - k₁, by rw [← Function.iterate_add_apply, Nat.sub_add_cancel hle]⟩
   · exact .inl ⟨k₁ - k₂, by rw [← Function.iterate_add_apply, Nat.sub_add_cancel hle]⟩
+
 /-- The component root `hF.rootOf v` is an ancestor of `v` in `(F, roots)`. -/
 theorem IsRootedForest.isForestAncestor_rootOf (hF : F.IsRootedForest roots) (v : V) :
     hF.IsForestAncestor (hF.rootOf v) v := ⟨_, iterate_forestParent_dist hF v⟩
+
 private noncomputable def walkToRootOfDist (hF : F.IsRootedForest roots) :
     ∀ (d : ℕ) (v : V), F.dist v (hF.rootOf v) = d →
       {q : F.Walk v (hF.rootOf v) // q.IsPath ∧ q.length = d ∧
@@ -146,31 +164,37 @@ private noncomputable def walkToRootOfDist (hF : F.IsRootedForest roots) :
       rw [Walk.support_copy, hqmem']; intro hanc; have hle := hanc.dist_le; rw [hroot] at *; omega
     exact ⟨q, Walk.IsPath.cons ((Walk.isPath_copy q' rfl hroot).mpr hqp') hv_not,
       by simp [q, hqlen'], hmem⟩
+
 private lemma eq_walkToRoot_reverse (hF : F.IsRootedForest roots) {v : V}
     {p : F.Walk (hF.rootOf v) v} (hp : p.IsPath) :
     p = (walkToRootOfDist hF (F.dist v (hF.rootOf v)) v rfl).1.reverse := by
   have _ := hF.isAcyclic.subsingleton_path (hF.rootOf v) v
   exact congrArg Subtype.val (Subsingleton.elim (⟨p, hp⟩ : F.Path _ _)
     ⟨_, (walkToRootOfDist hF _ v rfl).2.1.reverse⟩)
+
 /-- Vertex `u` is an ancestor of `v` iff `u` lies on the unique path from `hF.rootOf v` to `v`. -/
 theorem IsRootedForest.isForestAncestor_iff_mem_path (hF : F.IsRootedForest roots) {u v : V}
     {p : F.Walk (hF.rootOf v) v} (hp : p.IsPath) : hF.IsForestAncestor u v ↔ u ∈ p.support := by
   rw [eq_walkToRoot_reverse hF hp, Walk.support_reverse, List.mem_reverse,
     (walkToRootOfDist hF _ v rfl).2.2.2]
+
 /-- Comparability *closure* of `(F, roots)` making distinct comparable vertices adjacent. -/
 def rootedForestClosure (hF : F.IsRootedForest roots) : SimpleGraph V where
   Adj u v := u ≠ v ∧ (hF.IsForestAncestor u v ∨ hF.IsForestAncestor v u)
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, h.symm⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
+
 /-- Definitional unfolding of `SimpleGraph.rootedForestClosure`. -/
 lemma rootedForestClosure_def (hF : F.IsRootedForest roots) : rootedForestClosure hF =
     { Adj := fun u v ↦ u ≠ v ∧ (hF.IsForestAncestor u v ∨ hF.IsForestAncestor v u)
       symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, h.symm⟩⟩
       loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩ } := by rfl
+
 /-- Adjacency characterization in `SimpleGraph.rootedForestClosure`. -/
 @[simp, grind =] lemma rootedForestClosure_adj (hF : F.IsRootedForest roots) {u v : V} :
     (rootedForestClosure hF).Adj u v ↔
       u ≠ v ∧ (hF.IsForestAncestor u v ∨ hF.IsForestAncestor v u) := by rfl
+
 /-- Every rooted forest is a spanning subgraph of its ancestor closure. -/
 theorem le_rootedForestClosure (hF : F.IsRootedForest roots) : F ≤ rootedForestClosure hF := by
   intro u v huv; refine ⟨huv.ne, ?_⟩; let w := hF.edgeEquivNonRoot ⟨s(u, v), huv⟩
@@ -178,13 +202,16 @@ theorem le_rootedForestClosure (hF : F.IsRootedForest roots) : F ≤ rootedFores
     rw [← hF.edgeEquivNonRoot_symm_apply w, Equiv.symm_apply_apply]
   exact (Sym2.eq_iff.mp hsym).imp (fun ⟨hwv, hpu⟩ ↦ ⟨1, hwv ▸ hpu⟩)
     (fun ⟨hwu, hp⟩ ↦ ⟨1, hwu ▸ hp⟩) |>.symm
+
 /-- `(F, roots)` is a *treedepth decomposition* of `G` when `G ≤ rootedForestClosure hF`. -/
 def IsTreedepthDecomposition (G F : SimpleGraph V) (roots : Set V) : Prop :=
   ∃ hF : F.IsRootedForest roots, G ≤ rootedForestClosure hF
+
 /-- Definitional unfolding of `SimpleGraph.IsTreedepthDecomposition`. -/
 lemma isTreedepthDecomposition_def (G F : SimpleGraph V) (roots : Set V) :
     G.IsTreedepthDecomposition F roots =
       (∃ hF : F.IsRootedForest roots, G ≤ rootedForestClosure hF) := by rfl
+
 /-- Equivalence unfolding `SimpleGraph.IsTreedepthDecomposition`. -/
 @[simp, grind =] lemma isTreedepthDecomposition_iff {G F : SimpleGraph V} {roots : Set V} :
     G.IsTreedepthDecomposition F roots ↔
@@ -197,19 +224,23 @@ variable {V : Type u} {W : Type*}
 /-- Depth `⨆ v : V, (F.dist v (hF.rootOf v) + 1)` of a finite rooted forest `(F, roots)`. -/
 @[nolint unusedArguments] noncomputable def rootedForestDepth [Finite V] {F : SimpleGraph V}
     {roots : Set V} (hF : F.IsRootedForest roots) : ℕ := ⨆ v : V, (F.dist v (hF.rootOf v) + 1)
+
 /-- Definitional unfolding of `SimpleGraph.rootedForestDepth`. -/
 lemma rootedForestDepth_def [Finite V] {F : SimpleGraph V} {roots : Set V}
     (hF : F.IsRootedForest roots) :
     rootedForestDepth hF = ⨆ v : V, (F.dist v (hF.rootOf v) + 1) := by rfl
+
 /-- On an empty vertex type, every rooted forest has depth `0`. -/
 @[simp] theorem rootedForestDepth_of_isEmpty [IsEmpty V] {F : SimpleGraph V} {roots : Set V}
     (hF : F.IsRootedForest roots) : rootedForestDepth hF = 0 := by simp [rootedForestDepth_def]
+
 /-- Every vertex `v` satisfies `F.dist v (hF.rootOf v) + 1 ≤ rootedForestDepth hF`. -/
 theorem dist_rootOf_add_one_le_rootedForestDepth [Finite V] {F : SimpleGraph V} {roots : Set V}
     (hF : F.IsRootedForest roots) (v : V) :
     F.dist v (hF.rootOf v) + 1 ≤ rootedForestDepth hF := by
   rw [rootedForestDepth_def]
   exact le_ciSup (f := fun w : V ↦ F.dist w (hF.rootOf w) + 1) (Set.toFinite _).bddAbove v
+
 /-- Depth of a finite rooted forest as supremum of vertex counts of simple paths from `roots`. -/
 theorem rootedForestDepth_eq_sSup_path_length [Finite V] {F : SimpleGraph V} {roots : Set V}
     (hF : F.IsRootedForest roots) : rootedForestDepth hF =
@@ -239,29 +270,36 @@ theorem rootedForestDepth_eq_sSup_path_length [Finite V] {F : SimpleGraph V} {ro
         _ = _ := by rw [hp_eq, Walk.support_reverse, List.length_reverse, Walk.length_support,
           (walkToRootOfDist hF _ v rfl).2.2.1]
     rw [hlen, ← rootedForestDepth_def]; exact dist_rootOf_add_one_le_rootedForestDepth hF v
+
 /-- `G` has *treedepth at most `d`* if some `(F, roots)` covers `G` with depth at most `d`. -/
 def HasTreedepthLe [Finite V] (G : SimpleGraph V) (d : ℕ) : Prop :=
   ∃ (F : SimpleGraph V) (roots : Set V) (hF : F.IsRootedForest roots),
     G ≤ rootedForestClosure hF ∧ rootedForestDepth hF ≤ d
+
 /-- Definitional unfolding of `SimpleGraph.HasTreedepthLe`. -/
 lemma hasTreedepthLe_def [Finite V] (G : SimpleGraph V) (d : ℕ) : G.HasTreedepthLe d =
     (∃ (F : SimpleGraph V) (roots : Set V) (hF : F.IsRootedForest roots),
       G ≤ rootedForestClosure hF ∧ rootedForestDepth hF ≤ d) := by rfl
+
 /-- Equivalence unfolding `SimpleGraph.HasTreedepthLe`. -/
 @[simp, grind =] lemma hasTreedepthLe_iff [Finite V] {G : SimpleGraph V} {d : ℕ} :
     G.HasTreedepthLe d ↔ ∃ (F : SimpleGraph V) (roots : Set V) (hF : F.IsRootedForest roots),
       G ≤ rootedForestClosure hF ∧ rootedForestDepth hF ≤ d := by rfl
+
 /-- Upward monotonicity of `SimpleGraph.HasTreedepthLe` in `d`. -/
 theorem HasTreedepthLe.mono [Finite V] {G : SimpleGraph V} {d₁ d₂ : ℕ} (h : G.HasTreedepthLe d₁)
     (hd : d₁ ≤ d₂) : G.HasTreedepthLe d₂ :=
   let ⟨F, R, hF, hle, hdepth⟩ := h; ⟨F, R, hF, hle, hdepth.trans hd⟩
+
 /-- Spanning-subgraph antitonicity of `SimpleGraph.HasTreedepthLe`. -/
 theorem HasTreedepthLe.anti [Finite V] {G₁ G₂ : SimpleGraph V} {d : ℕ} (hle : G₁ ≤ G₂)
     (h : G₂.HasTreedepthLe d) : G₁.HasTreedepthLe d :=
   let ⟨F, R, hF, hle₂, hdepth⟩ := h; ⟨F, R, hF, hle.trans hle₂, hdepth⟩
+
 private lemma forestParent_congr_roots {U : Type*} {F : SimpleGraph U} {R₁ R₂ : Set U}
     (h₁ : F.IsRootedForest R₁) (h₂ : F.IsRootedForest R₂) (hR : R₁ = R₂) :
     h₁.forestParent = h₂.forestParent := by subst hR; congr!
+
 private lemma exists_isRootedForest_of_rank_step {U : Type*} {p : U → U} {rank : U → ℕ}
     (hrank : ∀ v : U, p v = v ∨ rank (p v) + 1 ≤ rank v) :
     ∃ hFp : (graphOfParentMap p).IsRootedForest {r : U | p r = r},
@@ -314,6 +352,7 @@ private lemma exists_isRootedForest_of_rank_step {U : Type*} {p : U → U} {rank
         have hst_w := hFp.dist_forestParent_add_one hpw_ne
         rw [hpar_w, hp_rev, hdw, hroot_w, hd] at hst_w; omega
   exact ⟨hFp, funext fun v ↦ (hstep_all _ v rfl).1, fun v ↦ (hstep_all _ v rfl).2⟩
+
 private lemma isForestAncestor_map_of_parent_comm {V₁ V₂ : Type*}
     {F₁ : SimpleGraph V₁} {R₁ : Set V₁} {F₂ : SimpleGraph V₂} {R₂ : Set V₂}
     (hF₁ : F₁.IsRootedForest R₁) (hF₂ : F₂.IsRootedForest R₂) (f : V₁ → V₂) {a b : V₁}
@@ -331,6 +370,7 @@ private lemma isForestAncestor_map_of_parent_comm {V₁ V₂ : Type*}
         rw [← rootOf_iterate_forestParent hF₁ j b, hF₁.rootOf_eq_of_mem_roots hzR, dist_self]
       rw [dist_iterate_forestParent] at hdz; omega
   exact ⟨m, by rw [hit m le_rfl, hab.iterate_dist_sub_eq]⟩
+
 private lemma Iso.hasTreedepthLe_imp [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) {d : ℕ} (h : H.HasTreedepthLe d) : G.HasTreedepthLe d := by
   rcases h with ⟨F, roots, hF, hle, hdepth⟩
@@ -349,14 +389,17 @@ private lemma Iso.hasTreedepthLe_imp [Finite V] [Finite W] {G : SimpleGraph V} {
   rcases isEmpty_or_nonempty V with _ | _; · simp
   rw [rootedForestDepth_def]; refine (ciSup_le fun v ↦ ?_).trans hdepth
   exact (Nat.add_le_add_right (hdist v) 1).trans (dist_rootOf_add_one_le_rootedForestDepth hF _)
+
 /-- Graph isomorphism invariance of `SimpleGraph.HasTreedepthLe`. -/
 theorem Iso.hasTreedepthLe_iff [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) {d : ℕ} : G.HasTreedepthLe d ↔ H.HasTreedepthLe d :=
   ⟨e.symm.hasTreedepthLe_imp, e.hasTreedepthLe_imp⟩
+
 private lemma isTree_isForestAncestor_root {U : Type*} {T : SimpleGraph U} (hT : T.IsTree)
     (v y : U) : (hT.isRootedForest_singleton v).IsForestAncestor v y :=
   let hFT := hT.isRootedForest_singleton v
   ⟨_, (iterate_forestParent_dist hFT y).trans (Set.mem_singleton_iff.mp (hFT.rootOf_mem_roots y))⟩
+
 private lemma exists_tree_above_compl_singleton {U : Type*} (v : U)
     {F' : SimpleGraph ({v}ᶜ : Set U)} {R' : Set ({v}ᶜ : Set U)} (hF' : F'.IsRootedForest R') :
     ∃ (T : SimpleGraph U) (hT : T.IsTree),
@@ -406,6 +449,7 @@ private lemma exists_tree_above_compl_singleton {U : Type*} (v : U)
   · refine isForestAncestor_map_of_parent_comm hF' (hT.isRootedForest_singleton v) Subtype.val hab
       fun z hzR ↦ ?_
     have hzv : z.1 ≠ v := z.2; rw [hFT_par]; simp [p, hzv, hzR]
+
 private lemma hasTreedepthLe_of_induce_compl_singleton {U : Type*} [Finite U] (G : SimpleGraph U)
     (v : U) {d : ℕ} (h : (G.induce ({v}ᶜ : Set U)).HasTreedepthLe d) :
     G.HasTreedepthLe (d + 1) := by
@@ -422,6 +466,7 @@ private lemma hasTreedepthLe_of_induce_compl_singleton {U : Type*} [Finite U] (G
     by_cases hxv : x = v; · subst hxv; simp
     have h1 : T.dist x v ≤ F'.dist ⟨x, hxv⟩ (hF'.rootOf ⟨x, hxv⟩) + 1 := hdist ⟨x, hxv⟩
     have h2 := (dist_rootOf_add_one_le_rootedForestDepth hF' ⟨x, hxv⟩).trans hd'; omega
+
 /-- Every simple graph on a finite vertex type `V` has treedepth at most `Nat.card V`. -/
 theorem hasTreedepthLe_natCard [Finite V] (G : SimpleGraph V) :
     G.HasTreedepthLe (Nat.card V) := by
@@ -434,35 +479,43 @@ theorem hasTreedepthLe_natCard [Finite V] (G : SimpleGraph V) :
         hn ▸ Finite.card_subtype_lt (Set.notMem_compl_iff.mpr (Set.mem_singleton v))
       exact (hasTreedepthLe_of_induce_compl_singleton H v (ih _ hlt _ _ rfl)).mono (by omega)
   exact haux (Nat.card V) V G rfl
+
 /-- The *treedepth* `G.treedepth` of a finite graph `G` is `sInf {d | G.HasTreedepthLe d}`. -/
 noncomputable def treedepth [Finite V] (G : SimpleGraph V) : ℕ :=
   sInf {d : ℕ | G.HasTreedepthLe d}
+
 /-- Definitional unfolding of `SimpleGraph.treedepth`. -/
 lemma treedepth_def [Finite V] (G : SimpleGraph V) :
     G.treedepth = sInf {d : ℕ | G.HasTreedepthLe d} := by rfl
+
 /-- Every finite simple graph attains a treedepth decomposition of depth at most `G.treedepth`. -/
 theorem hasTreedepthLe_treedepth [Finite V] (G : SimpleGraph V) :
     G.HasTreedepthLe G.treedepth := by
   rw [treedepth_def]
   exact Nat.sInf_mem (⟨Nat.card V, G.hasTreedepthLe_natCard⟩ : {d | G.HasTreedepthLe d}.Nonempty)
+
 /-- On a finite vertex type, `G.treedepth ≤ d` if and only if `G.HasTreedepthLe d`. -/
 theorem treedepth_le_iff [Finite V] {G : SimpleGraph V} {d : ℕ} :
     G.treedepth ≤ d ↔ G.HasTreedepthLe d :=
   ⟨G.hasTreedepthLe_treedepth.mono, fun hd ↦ by rw [treedepth_def]; exact Nat.sInf_le hd⟩
+
 /-- On an empty vertex type, every simple graph has treedepth `0`. -/
 @[simp] theorem treedepth_of_isEmpty [IsEmpty V] (G : SimpleGraph V) : G.treedepth = 0 :=
   Nat.eq_zero_of_le_zero <| treedepth_le_iff.mpr
     ⟨⊥, ∅, isRootedForest_empty, fun u ↦ isEmptyElim u, by simp⟩
+
 /-- Every finite simple graph on a nonempty vertex type has treedepth at least `1`. -/
 theorem one_le_treedepth [Finite V] [Nonempty V] (G : SimpleGraph V) : 1 ≤ G.treedepth := by
   let ⟨v₀⟩ := ‹Nonempty V›
   obtain ⟨F, roots, hF, _, hdepth⟩ := hasTreedepthLe_iff.mp G.hasTreedepthLe_treedepth
   exact (Nat.le_add_left 1 _).trans
     ((dist_rootOf_add_one_le_rootedForestDepth hF v₀).trans hdepth)
+
 /-- A finite simple graph has treedepth `0` if and only if its vertex type is empty. -/
 theorem treedepth_eq_zero_iff [Finite V] (G : SimpleGraph V) : G.treedepth = 0 ↔ IsEmpty V := by
   refine ⟨fun h0 ↦ ?_, fun _ ↦ G.treedepth_of_isEmpty⟩
   by_contra hne; have _ : Nonempty V := not_isEmpty_iff.mp hne; have := G.one_le_treedepth; omega
+
 /-- A finite simple graph has treedepth at most `1` if and only if it is edgeless (`G = ⊥`). -/
 theorem treedepth_le_one_iff_eq_bot [Finite V] {G : SimpleGraph V} : G.treedepth ≤ 1 ↔ G = ⊥ := by
   refine ⟨fun hle ↦ ?_, fun hbot ↦ ?_⟩
@@ -482,24 +535,30 @@ theorem treedepth_le_one_iff_eq_bot [Finite V] {G : SimpleGraph V} : G.treedepth
     refine ⟨⊥, Set.univ, hbotF, bot_le, ?_⟩; rcases isEmpty_or_nonempty V with _ | _; · simp
     rw [rootedForestDepth_def]; refine ciSup_le fun v ↦ ?_
     rw [hbotF.rootOf_eq_of_mem_roots (Set.mem_univ v), dist_self]
+
 /-- On a finite nonempty vertex type, the edgeless graph `⊥` has treedepth `1`. -/
 @[simp] theorem treedepth_bot_of_nonempty [Finite V] [Nonempty V] :
     (⊥ : SimpleGraph V).treedepth = 1 :=
   le_antisymm (treedepth_le_one_iff_eq_bot.mpr rfl) (one_le_treedepth ⊥)
+
 /-- Every finite simple graph with at least one edge (`G ≠ ⊥`) has treedepth at least `2`. -/
 theorem two_le_treedepth_of_ne_bot [Finite V] {G : SimpleGraph V} (hG : G ≠ ⊥) :
     2 ≤ G.treedepth := by by_contra hlt; exact hG (treedepth_le_one_iff_eq_bot.mp (by omega))
+
 /-- For every finite simple graph `G`, `G.treedepth ≤ Nat.card V`. -/
 theorem treedepth_le_natCard [Finite V] (G : SimpleGraph V) : G.treedepth ≤ Nat.card V :=
   treedepth_le_iff.mpr G.hasTreedepthLe_natCard
+
 /-- Spanning-subgraph monotonicity: if `G₁ ≤ G₂`, then `G₁.treedepth ≤ G₂.treedepth`. -/
 theorem treedepth_mono [Finite V] {G₁ G₂ : SimpleGraph V} (hle : G₁ ≤ G₂) :
     G₁.treedepth ≤ G₂.treedepth := treedepth_le_iff.mpr (G₂.hasTreedepthLe_treedepth.anti hle)
+
 /-- Graph isomorphism invariance of `SimpleGraph.treedepth`. -/
 theorem Iso.treedepth_eq [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) : G.treedepth = H.treedepth :=
   le_antisymm (treedepth_le_iff.mpr (e.hasTreedepthLe_iff.mpr H.hasTreedepthLe_treedepth))
     (treedepth_le_iff.mpr (e.hasTreedepthLe_iff.mp G.hasTreedepthLe_treedepth))
+
 private lemma induce_rootedForest_of_set {U : Type*} {F : SimpleGraph U} {roots : Set U}
     (hF : F.IsRootedForest roots) (S : Set U) :
     ∃ (FS : SimpleGraph S) (RS : Set S) (hFS : FS.IsRootedForest RS),
@@ -546,6 +605,7 @@ private lemma induce_rootedForest_of_set {U : Type*} {F : SimpleGraph U} {roots 
   exact ⟨graphOfParentMap pS, {r | pS r = r}, hFS, fun x y ⟨m, hm⟩ ↦ hanc_lift m x y hm,
     fun x ↦ (hdistS x).trans (Nat.sub_le _ _),
     fun x hrS ↦ by have h := hdistS x; simpa [rankS, hrS] using h⟩
+
 /-- Induced-subgraph monotonicity of `SimpleGraph.treedepth`. -/
 theorem treedepth_induce_le [Finite V] (G : SimpleGraph V) (S : Set V) :
     (G.induce S).treedepth ≤ G.treedepth := by
@@ -557,6 +617,7 @@ theorem treedepth_induce_le [Finite V] (G : SimpleGraph V) (S : Set V) :
   rcases isEmpty_or_nonempty S with _ | _; · simp
   rw [rootedForestDepth_def]; refine (ciSup_le fun x ↦ ?_).trans hdepth
   exact (Nat.add_le_add_right (hdist x) 1).trans (dist_rootOf_add_one_le_rootedForestDepth hF x.1)
+
 /-- Monotonicity of `SimpleGraph.treedepth` along a subgraph copy (`SimpleGraph.Copy`). -/
 theorem Copy.treedepth_le [Finite V] [Finite W] {H : SimpleGraph W} {G : SimpleGraph V}
     (f : H.Copy G) : H.treedepth ≤ G.treedepth := by
@@ -564,12 +625,15 @@ theorem Copy.treedepth_le [Finite V] [Finite W] {H : SimpleGraph W} {G : SimpleG
     G.induce (Set.range f) := ⟨Equiv.ofInjective f f.injective, Iff.rfl⟩
   exact (treedepth_mono fun _ _ huv ↦ f.toHom.map_adj huv).trans
     (iso.treedepth_eq.le.trans (G.treedepth_induce_le _))
+
 /-- Induced-embedding monotonicity of `SimpleGraph.treedepth`. -/
 theorem Embedding.treedepth_le [Finite V] [Finite W] {H : SimpleGraph W} {G : SimpleGraph V}
     (f : H ↪g G) : H.treedepth ≤ G.treedepth := f.toCopy.treedepth_le
+
 /-- Subgraph-containment monotonicity of `SimpleGraph.treedepth`. -/
 theorem IsContained.treedepth_le [Finite V] [Finite W] {H : SimpleGraph W} {G : SimpleGraph V}
     (h : H ⊑ G) : H.treedepth ≤ G.treedepth := let ⟨f⟩ := h; f.treedepth_le
+
 /-- The treedepth of a disjoint sum `G ⊕g H` equals `max G.treedepth H.treedepth`. -/
 @[simp] theorem treedepth_sum [Finite V] [Finite W] (G : SimpleGraph V) (H : SimpleGraph W) :
     (G ⊕g H).treedepth = max G.treedepth H.treedepth := by
@@ -603,6 +667,7 @@ theorem IsContained.treedepth_le [Finite V] [Finite W] {H : SimpleGraph W} {G : 
         (((dist_rootOf_add_one_le_rootedForestDepth hF₁ v).trans hd₁).trans (le_max_left _ _))
     · exact (Nat.add_le_add_right (hdist (.inr w)) 1).trans
         (((dist_rootOf_add_one_le_rootedForestDepth hF₂ w).trans hd₂).trans (le_max_right _ _))
+
 private lemma glue_component_forests {U : Type*} (K : SimpleGraph U)
     (FC : ∀ C : K.ConnectedComponent, SimpleGraph C) (RC : ∀ C : K.ConnectedComponent, Set C)
     (hFC : ∀ C : K.ConnectedComponent, (FC C).IsRootedForest (RC C)) :
@@ -644,6 +709,7 @@ private lemma glue_component_forests {U : Type*} (K : SimpleGraph U)
         hap (congrArg Subtype.val ((hFC _).forestParent_of_mem_roots h)).symm
       exact hle _ ((hFC _).adj_forestParent_of_notMem_roots haR)
     exact hor.elim (fun h ↦ h ▸ hp_adj u (h ▸ hne)) (fun h ↦ (h ▸ hp_adj v (h ▸ hne.symm)).symm)
+
 /-- Treedepth of a finite graph as supremum of the treedepths of its connected components. -/
 theorem treedepth_eq_iSup_connectedComponent [Finite V] (G : SimpleGraph V) :
     G.treedepth = ⨆ C : G.ConnectedComponent, C.toSimpleGraph.treedepth := by
@@ -675,6 +741,7 @@ theorem treedepth_eq_iSup_connectedComponent [Finite V] (G : SimpleGraph V) :
       exact (Nat.add_le_add_right (hdist C x) 1).trans
         ((dist_rootOf_add_one_le_rootedForestDepth _ x).trans
           (hex C).choose_spec.choose_spec.choose_spec.2)
+
 /-- Deleting all isolated vertices from a finite graph with `G ≠ ⊥` preserves `G.treedepth`. -/
 theorem treedepth_induce_not_isIsolated [Finite V] {G : SimpleGraph V} (hG : G ≠ ⊥) :
     (G.induce {v : V | ¬ G.IsIsolated v}).treedepth = G.treedepth := by
@@ -698,11 +765,13 @@ theorem treedepth_induce_not_isIsolated [Finite V] {G : SimpleGraph V} (hG : G �
         ((ConnectedComponent.mem_supp_iff _ _).mp haC).symm)
       cases w with | nil => exact hx_iso b hab | cons hxy _ => exact hx_iso _ hxy
     exact (treedepth_le_one_iff_eq_bot.mpr hbotC).trans (by omega)
+
 /-- Deleting a single vertex `v` reduces treedepth by at most `1`. -/
 theorem treedepth_le_induce_compl_singleton_add_one [Finite V] (G : SimpleGraph V) (v : V) :
     G.treedepth ≤ (G.induce {v}ᶜ).treedepth + 1 :=
   treedepth_le_iff.mpr
     (hasTreedepthLe_of_induce_compl_singleton G v (G.induce {v}ᶜ).hasTreedepthLe_treedepth)
+
 /-- Deleting a vertex subset `S` reduces treedepth by at most `S.ncard`. -/
 theorem treedepth_le_induce_compl_add_ncard [Finite V] (G : SimpleGraph V) (S : Set V) :
     G.treedepth ≤ (G.induce Sᶜ).treedepth + S.ncard := by
@@ -727,6 +796,7 @@ theorem treedepth_le_induce_compl_add_ncard [Finite V] (G : SimpleGraph V) (S : 
       rw [iso.treedepth_eq] at hstep; rw [Finset.card_cons]; omega
   have hs := hfin S.toFinite.toFinset
   rwa [Set.Finite.coe_toFinset, ← Set.ncard_eq_toFinset_card S S.toFinite] at hs
+
 private lemma exists_root_treedepth_induce_compl_le_sub_one {U : Type*} [Finite U]
     {G : SimpleGraph U} (hconn : G.Connected) :
     ∃ r : U, (G.induce ({r}ᶜ : Set U)).treedepth ≤ G.treedepth - 1 := by
@@ -749,9 +819,11 @@ private lemma exists_root_treedepth_induce_compl_le_sub_one {U : Type*} [Finite 
     by_contra h0; exact x.2 ((eq_of_reachable_of_dist_eq_zero (hF.reachable_rootOf x.1)
       (by omega)).trans (hroot_all x.1))
   omega
+
 /-- For every finite simple graph `G`, `G.cliqueNum ≤ G.pathwidth + 1`. -/
 theorem cliqueNum_le_pathwidth_add_one [Finite V] (G : SimpleGraph V) :
     G.cliqueNum ≤ G.pathwidth + 1 := by have := G.cliqueNum_sub_one_le_pathwidth; omega
+
 /-- For every finite graph `G` on a nonempty vertex type, `G.pathwidth + 1 ≤ G.treedepth`. -/
 theorem pathwidth_add_one_le_treedepth [Finite V] [Nonempty V] (G : SimpleGraph V) :
     G.pathwidth + 1 ≤ G.treedepth := by
@@ -781,17 +853,20 @@ theorem pathwidth_add_one_le_treedepth [Finite V] [Nonempty V] (G : SimpleGraph 
           omega
       omega
   exact haux (Nat.card V) V G rfl
+
 /-- For every finite simple graph `G`, `G.pathwidth ≤ G.treedepth`. -/
 theorem pathwidth_le_treedepth [Finite V] (G : SimpleGraph V) : G.pathwidth ≤ G.treedepth := by
   rcases isEmpty_or_nonempty V with _ | _
   · rw [Subsingleton.elim G ⊥, pathwidth_bot]; exact Nat.zero_le _
   · exact (Nat.le_succ _).trans G.pathwidth_add_one_le_treedepth
+
 /-- The treedepth of the complete graph `⊤` on a finite vertex type `V` equals `Nat.card V`. -/
 @[simp] theorem treedepth_top [Finite V] : (⊤ : SimpleGraph V).treedepth = Nat.card V := by
   rcases isEmpty_or_nonempty V with _ | _; · simp
   have h := (⊤ : SimpleGraph V).pathwidth_add_one_le_treedepth
   have hc := Nat.card_pos (α := V); have ht := treedepth_le_natCard (⊤ : SimpleGraph V)
   rw [pathwidth_top] at h; omega
+
 private lemma exists_spanning_rooted_tree_closure :
     ∀ (n : ℕ) {U : Type u} [Finite U] {H : SimpleGraph U},
       Nat.card U ≤ n → H.Connected → ∀ r₀ : U,
@@ -840,6 +915,7 @@ private lemma exists_spanning_rooted_tree_closure :
     have hwC : (⟨w, hwr⟩ : S) ∈ C.supp := C.mem_supp_of_adj_mem_supp huC huw'
     exact ((hspec C).2.2 (show C.toSimpleGraph.Adj ⟨⟨u, hur⟩, huC⟩ ⟨⟨w, hwr⟩, hwC⟩ from huw')).2
       |>.imp (fun h ↦ hanc _ _ (hanc' C _ _ h)) (fun h ↦ hanc _ _ (hanc' C _ _ h))
+
 /-- For every finite simple graph `G`, `G.treedepth ≤ G.pathNumber`. -/
 theorem treedepth_le_pathNumber [Finite V] (G : SimpleGraph V) : G.treedepth ≤ G.pathNumber := by
   rcases isEmpty_or_nonempty V with _ | hNE; · simp
@@ -855,9 +931,11 @@ theorem treedepth_le_pathNumber [Finite V] (G : SimpleGraph V) : G.treedepth ≤
   have hlen : (q.mapLe hTC).support.length = T.dist v (hFT.rootOf v) + 1 := by
     rw [Walk.length_support, Walk.length_map, hqlen]
   exact (hlen ▸ (hqp.mapLe hTC).length_support_le_pathNumber).trans (G.pathNumber_induce_le _)
+
 /-- For every finite simple graph `G`, `G.pathwidth ≤ G.pathNumber`. -/
 theorem pathwidth_le_pathNumber [Finite V] (G : SimpleGraph V) : G.pathwidth ≤ G.pathNumber :=
   G.pathwidth_le_treedepth.trans G.treedepth_le_pathNumber
+
 /-- For every finite simple graph `G`, `G.pathNumber ≤ 2 ^ G.treedepth - 1`. -/
 theorem pathNumber_le_two_pow_treedepth_sub_one [Finite V] (G : SimpleGraph V) :
     G.pathNumber ≤ 2 ^ G.treedepth - 1 := by

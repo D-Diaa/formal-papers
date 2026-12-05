@@ -1099,8 +1099,11 @@ def finFourGrayEquiv : Fin 4 ≃ Bool × Bool where
   right_inv p := by rcases p with ⟨⟨⟩, ⟨⟩⟩ <;> rfl
 
 @[simp, grind =] theorem finFourGrayEquiv_zero : finFourGrayEquiv 0 = (false, false) := rfl
+
 @[simp, grind =] theorem finFourGrayEquiv_one : finFourGrayEquiv 1 = (false, true) := rfl
+
 @[simp, grind =] theorem finFourGrayEquiv_two : finFourGrayEquiv 2 = (true, true) := rfl
+
 @[simp, grind =] theorem finFourGrayEquiv_three : finFourGrayEquiv 3 = (true, false) := rfl
 
 /-- Under `finFourGrayEquiv`, adjacency in `cycleGraph 4` holds if and only if the two 2-bit

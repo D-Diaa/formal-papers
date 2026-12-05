@@ -67,15 +67,19 @@ variable {V M : Type*} [Monoid M]
 def walkProd (G : SimpleGraph V) (w : V → V → M) : ∀ {u v : V}, G.Walk u v → M
   | _, _, .nil => 1
   | _, _, @Walk.cons _ _ u y _ _ p => w u y * G.walkProd w p
+
 /-- The walk product of `.nil` is `1`. -/
 @[simp] theorem walkProd_nil (G : SimpleGraph V) (w : V → V → M) (u : V) :
     G.walkProd w (.nil : G.Walk u u) = 1 := rfl
+
 /-- Consing `(u, v)` onto a walk left-multiplies its walk product by `w u v`. -/
 @[simp] theorem walkProd_cons (G : SimpleGraph V) (w : V → V → M) {u v x : V}
     (h : G.Adj u v) (p : G.Walk v x) : G.walkProd w (.cons h p) = w u v * G.walkProd w p := rfl
+
 private lemma walkProd_copy (G : SimpleGraph V) (w : V → V → M) {u v u' v' : V}
     (p : G.Walk u v) (hu : u = u') (hv : v = v') :
     G.walkProd w (p.copy hu hv) = G.walkProd w p := by subst hu hv; rfl
+
 /-- Walk products are multiplicative under `Walk.append`. -/
 @[simp] theorem walkProd_append (G : SimpleGraph V) (w : V → V → M) {u v x : V}
     (p : G.Walk u v) (q : G.Walk v x) :
@@ -113,15 +117,18 @@ theorem walkProd_mul_walkProd_reverse (hw : ∀ ⦃u v : V⦄, G.Adj u v → w u
     calc (w u y * G.walkProd w q) * (G.walkProd w q.reverse * w y u)
         = w u y * (G.walkProd w q * G.walkProd w q.reverse) * w y u := by simp only [mul_assoc]
       _ = 1 := by rw [ih, mul_one, hw h]
+
 /-- Under reciprocal edge weights `w u v * w v u = 1`, `walkProd w p.reverse * walkProd w p = 1`. -/
 theorem walkProd_reverse_mul_walkProd (hw : ∀ ⦃u v : V⦄, G.Adj u v → w u v * w v u = 1)
     {u v : V} (p : G.Walk u v) : G.walkProd w p.reverse * G.walkProd w p = 1 := by
   simpa using walkProd_mul_walkProd_reverse hw p.reverse
+
 /-- Under reciprocal edge weights on `G`, every `G.walkProd w p` is a unit in `M`. -/
 theorem isUnit_walkProd (hw : ∀ ⦃u v : V⦄, G.Adj u v → w u v * w v u = 1) {u v : V}
     (p : G.Walk u v) : IsUnit (G.walkProd w p) :=
   ⟨⟨G.walkProd w p, G.walkProd w p.reverse,
     walkProd_mul_walkProd_reverse hw p, walkProd_reverse_mul_walkProd hw p⟩, rfl⟩
+
 /-- **Cycle reduction for multiplicative walk cohomology**: under `w u v * w v u = 1`, every closed
 walk in `G` has walk product `1` if and only if every simple cycle in `G` has walk product `1`. -/
 theorem forall_walk_walkProd_eq_one_iff_forall_isCycle
@@ -166,6 +173,7 @@ theorem forall_walk_walkProd_eq_one_iff_forall_isCycle
       change G.walkProd w (Walk.cons h₁ q) = 1
       rw [hqeq, walkProd_cons, walkProd_append, walkProd_append, hq₂one, one_mul,
         ← walkProd_append, ← walkProd_cons]; exact hp'one
+
 /-- Walk-independence of `walkProd` when all closed walks have product `1`. -/
 theorem walkProd_eq_of_forall_closed_walk (hw : ∀ ⦃u v : V⦄, G.Adj u v → w u v * w v u = 1)
     (hclosed : ∀ ⦃u : V⦄ (p : G.Walk u u), G.walkProd w p = 1) {u v : V} (p₁ p₂ : G.Walk u v) :
@@ -176,6 +184,7 @@ theorem walkProd_eq_of_forall_closed_walk (hw : ∀ ⦃u v : V⦄, G.Adj u v →
           rw [walkProd_reverse_mul_walkProd hw p₂, mul_one]
     _ = (G.walkProd w p₁ * G.walkProd w p₂.reverse) * G.walkProd w p₂ := (mul_assoc _ _ _).symm
     _ = G.walkProd w p₂ := by rw [hloop, one_mul]
+
 /-- **Rooted multiplicative potential on connected simple graphs**: if `G` is connected, `w` has
 reciprocal edge weights, and every simple cycle has walk product `1`, then any root `r : V` yields
 `s : V → M` with `s r = 1`, walk-inverse identity, and coboundary law `s v = s u * w u v`. -/
@@ -191,6 +200,7 @@ theorem Connected.exists_walkProd_potential (hconn : G.Connected)
   have heq := walkProd_eq_of_forall_closed_walk hw hclosed (hconn.preconnected r v).some
     ((hconn.preconnected r u).some.append (.cons huv .nil))
   rwa [walkProd_append, walkProd_cons, walkProd_nil, mul_one] at heq
+
 /-- **Componentwise multiplicative potential on arbitrary simple graphs**: if `w` has reciprocal
 edge weights and every simple cycle has walk product `1`, then there exists `s : V → M` realized by
 walks in `G` satisfying `s v = s u * w u v` on every edge. -/
@@ -219,43 +229,52 @@ section UnitaryDiagonal
 variable {V : Type*} [Fintype V] [DecidableEq V]
 private lemma star_mul_self_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : star z * z = 1 := by
   rw [mul_comm, Complex.star_def, Complex.mul_conj', hz, Complex.ofReal_one, one_pow]
+
 private lemma mul_star_self_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : z * star z = 1 := by
   rw [Complex.star_def, Complex.mul_conj', hz, Complex.ofReal_one, one_pow]
+
 /-- Unitary relation `(diagonal s)ᴴ * diagonal s = 1` for unimodular `s : V → ℂ`. -/
 theorem conjTranspose_diagonal_mul_diagonal {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1) :
     (diagonal s)ᴴ * diagonal s = 1 := by
   rw [diagonal_conjTranspose, diagonal_mul_diagonal]; ext u v; by_cases huv : u = v
   · subst huv; simpa using star_mul_self_of_norm_eq_one (hs u)
   · simp [huv]
+
 /-- Unitary relation `diagonal s * (diagonal s)ᴴ = 1` for unimodular `s : V → ℂ`. -/
 theorem diagonal_mul_conjTranspose_diagonal {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1) :
     diagonal s * (diagonal s)ᴴ = 1 := by
   rw [diagonal_conjTranspose, diagonal_mul_diagonal]; ext u v; by_cases huv : u = v
   · subst huv; simpa using mul_star_self_of_norm_eq_one (hs u)
   · simp [huv]
+
 /-- Entrywise evaluation of `((diagonal s)ᴴ * B * diagonal s) u v`. -/
 theorem conjTranspose_diagonal_mul_mul_diagonal_apply (s : V → ℂ) (B : Matrix V V ℂ)
     (u v : V) : ((diagonal s)ᴴ * B * diagonal s) u v = star (s u) * B u v * s v := by
   rw [diagonal_conjTranspose, mul_diagonal, diagonal_mul, Pi.star_apply]
+
 /-- Unitary diagonal conjugation preserves `Matrix.charpoly`. -/
 theorem charpoly_conjTranspose_diagonal_mul_mul_diagonal {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1)
     (B : Matrix V V ℂ) : ((diagonal s)ᴴ * B * diagonal s).charpoly = B.charpoly := by
   rw [charpoly_mul_comm, ← Matrix.mul_assoc, diagonal_mul_conjTranspose_diagonal hs, Matrix.one_mul]
+
 /-- Unitary diagonal conjugation preserves `spectrum ℂ`. -/
 theorem spectrum_conjTranspose_diagonal_mul_mul_diagonal {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1)
     (B : Matrix V V ℂ) : spectrum ℂ ((diagonal s)ᴴ * B * diagonal s) = spectrum ℂ B := by
   ext z; simp only [mem_spectrum_iff_isRoot_charpoly,
     charpoly_conjTranspose_diagonal_mul_mul_diagonal hs]
+
 /-- Diagonal star-conjugation preserves `Matrix.IsHermitian`. -/
 theorem IsHermitian.conjTranspose_diagonal_mul_mul_diagonal {B : Matrix V V ℂ}
     (hB : B.IsHermitian) (s : V → ℂ) : ((diagonal s)ᴴ * B * diagonal s).IsHermitian :=
   isHermitian_conjTranspose_mul_mul (diagonal s) hB
+
 /-- Unitary diagonal conjugation preserves sorted eigenvalues `eigenvalues₀`. -/
 theorem IsHermitian.eigenvalues₀_conjTranspose_diagonal_mul_mul_diagonal {B : Matrix V V ℂ}
     (hB : B.IsHermitian) {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1) :
     (hB.conjTranspose_diagonal_mul_mul_diagonal s).eigenvalues₀ = hB.eigenvalues₀ := by
   rw [← List.ofFn_inj, ← sort_roots_charpoly_eq_eigenvalues₀,
     ← sort_roots_charpoly_eq_eigenvalues₀, charpoly_conjTranspose_diagonal_mul_mul_diagonal hs]
+
 /-- Unitary diagonal conjugation preserves indexed eigenvalues `eigenvalues`. -/
 theorem IsHermitian.eigenvalues_conjTranspose_diagonal_mul_mul_diagonal {B : Matrix V V ℂ}
     (hB : B.IsHermitian) {s : V → ℂ} (hs : ∀ v, ‖s v‖ = 1) :
@@ -304,6 +323,7 @@ end SimpleGraph
 namespace MixedGraph
 private lemma star_mul_self_unit {z : ℂ} (hz : ‖z‖ = 1) : star z * z = 1 := by
   rw [mul_comm, Complex.star_def, Complex.mul_conj', hz, Complex.ofReal_one, one_pow]
+
 private lemma mul_star_self_unit {z : ℂ} (hz : ‖z‖ = 1) : z * star z = 1 := by
   rw [Complex.star_def, Complex.mul_conj', hz, Complex.ofReal_one, one_pow]
 
@@ -316,35 +336,43 @@ digons, `α` to forward arcs, `star α` to backward arcs, and `0` to non-edges. 
 noncomputable def hermitianAdjMatrix : Matrix V V ℂ :=
   Matrix.of fun u v ↦
     if X.digon.Adj u v then 1 else if X.arc u v then α else if X.arc v u then star α else 0
+
 /-- Definitional unfolding of `MixedGraph.hermitianAdjMatrix`. -/
 lemma hermitianAdjMatrix_def : X.hermitianAdjMatrix α = Matrix.of fun u v ↦
     if X.digon.Adj u v then 1 else if X.arc u v then α else if X.arc v u then star α else 0 := rfl
+
 /-- Entrywise evaluation of `X.hermitianAdjMatrix α`. -/
 @[simp] theorem hermitianAdjMatrix_apply (u v : V) : X.hermitianAdjMatrix α u v =
     if X.digon.Adj u v then 1 else if X.arc u v then α else if X.arc v u then star α else 0 := rfl
+
 /-- Every diagonal entry of `X.hermitianAdjMatrix α` is `0`. -/
 theorem hermitianAdjMatrix_diag (v : V) : X.hermitianAdjMatrix α v v = 0 := by simp
+
 /-- At `α = 1`, `X.hermitianAdjMatrix 1` equals `X.underlyingGraph.adjMatrix ℂ`. -/
 theorem hermitianAdjMatrix_one : X.hermitianAdjMatrix 1 = X.underlyingGraph.adjMatrix ℂ := by
   ext u v; simp only [hermitianAdjMatrix_apply, star_one, SimpleGraph.adjMatrix_apply,
     underlyingGraph_adj]
   by_cases hd : X.digon.Adj u v <;> by_cases ha : X.arc u v <;> by_cases ha' : X.arc v u <;>
     simp [hd, ha, ha']
+
 /-- Reversing all arcs of `X` replaces `α` by `star α` in `hermitianAdjMatrix`. -/
 theorem hermitianAdjMatrix_reverse :
     X.reverse.hermitianAdjMatrix α = X.hermitianAdjMatrix (star α) := by
   ext u v; simp only [hermitianAdjMatrix_apply, reverse_digon, reverse_arc, star_star]
   by_cases hd : X.digon.Adj u v; · simp [hd]
   by_cases ha : X.arc u v <;> simp_all [X.arc_asymm]
+
 /-- Reversing all arcs of `X` transposes `X.hermitianAdjMatrix α`. -/
 theorem hermitianAdjMatrix_reverse_eq_transpose :
     X.reverse.hermitianAdjMatrix α = (X.hermitianAdjMatrix α)ᵀ := by
   ext u v; simp only [hermitianAdjMatrix_apply, reverse_digon, reverse_arc, Matrix.transpose_apply]
   by_cases hd : X.digon.Adj u v; · simp [hd, hd.symm]
   have hd' : ¬ X.digon.Adj v u := fun h ↦ hd h.symm; simp [hd, hd']
+
 /-- Replacing `α` by `star α` transposes `X.hermitianAdjMatrix α`. -/
 theorem hermitianAdjMatrix_star : X.hermitianAdjMatrix (star α) = (X.hermitianAdjMatrix α)ᵀ := by
   rw [← hermitianAdjMatrix_reverse, hermitianAdjMatrix_reverse_eq_transpose]
+
 /-- **Unconditional Hermiticity**: `X.hermitianAdjMatrix α` is Hermitian for every `α : ℂ`. -/
 theorem isHermitian_hermitianAdjMatrix : (X.hermitianAdjMatrix α).IsHermitian := by
   ext u v; simp only [Matrix.conjTranspose_apply, hermitianAdjMatrix_apply]
@@ -352,15 +380,18 @@ theorem isHermitian_hermitianAdjMatrix : (X.hermitianAdjMatrix α).IsHermitian :
   have hd' : ¬ X.digon.Adj v u := fun h ↦ hd h.symm
   by_cases ha : X.arc u v; · simp [hd, hd', ha, X.arc_asymm ha]
   by_cases ha' : X.arc v u <;> simp [hd, hd', ha, ha']
+
 /-- Entrywise complex conjugation of `X.hermitianAdjMatrix α` yields
 `X.hermitianAdjMatrix (star α)`. -/
 theorem hermitianAdjMatrix_map_star :
     (X.hermitianAdjMatrix α).map star = X.hermitianAdjMatrix (star α) := by
   rw [hermitianAdjMatrix_star]
   ext u v; simpa using (X.isHermitian_hermitianAdjMatrix α).apply v u
+
 private lemma hermitianAdjMatrix_symm (u v : V) :
     X.hermitianAdjMatrix α v u = star (X.hermitianAdjMatrix α u v) :=
   ((X.isHermitian_hermitianAdjMatrix α).apply v u).symm
+
 private lemma norm_sq_hermitianAdjMatrix_apply (u v : V) :
     ‖X.hermitianAdjMatrix α u v‖ ^ 2 = (if X.digon.Adj u v then (1 : ℝ) else 0) +
       (if X.arc u v then ‖α‖ ^ 2 else 0) + (if X.arc v u then ‖α‖ ^ 2 else 0) := by
@@ -374,16 +405,20 @@ variable {X : MixedGraph V} [DecidableRel X.digon.Adj] [DecidableRel X.arc]
 /-- Digon entries of `X.hermitianAdjMatrix α` equal `1`. -/
 theorem hermitianAdjMatrix_of_digon (α : ℂ) {u v : V} (h : X.digon.Adj u v) :
     X.hermitianAdjMatrix α u v = 1 := by simp [h]
+
 /-- Forward arc entries of `X.hermitianAdjMatrix α` equal `α`. -/
 theorem hermitianAdjMatrix_of_arc (α : ℂ) {u v : V} (h : X.arc u v) :
     X.hermitianAdjMatrix α u v = α := by simp [X.not_digon_of_arc h, h]
+
 /-- Backward arc entries of `X.hermitianAdjMatrix α` equal `star α`. -/
 theorem hermitianAdjMatrix_of_arc_symm (α : ℂ) {u v : V} (h : X.arc v u) :
     X.hermitianAdjMatrix α u v = star α := by simp [X.not_digon_of_arc_symm h, X.arc_asymm h, h]
+
 /-- Non-edge entries of `X.hermitianAdjMatrix α` equal `0`. -/
 theorem hermitianAdjMatrix_of_not_adj (α : ℂ) {u v : V} (h : ¬ X.underlyingGraph.Adj u v) :
     X.hermitianAdjMatrix α u v = 0 := by
   rw [underlyingGraph_adj] at h; push Not at h; simp [h.1, h.2.1, h.2.2]
+
 /-- When `‖α‖ = 1`, every edge of `X.underlyingGraph` has unit-modulus entry in `H_α(X)`. -/
 theorem norm_hermitianAdjMatrix_apply_of_adj {α : ℂ} (hα : ‖α‖ = 1) {u v : V}
     (h : X.underlyingGraph.Adj u v) : ‖X.hermitianAdjMatrix α u v‖ = 1 := by
@@ -391,6 +426,7 @@ theorem norm_hermitianAdjMatrix_apply_of_adj {α : ℂ} (hα : ‖α‖ = 1) {u 
   · rw [X.hermitianAdjMatrix_of_digon α hd, norm_one]
   · rw [X.hermitianAdjMatrix_of_arc α ha, hα]
   · rw [X.hermitianAdjMatrix_of_arc_symm α ha', norm_star, hα]
+
 /-- For any `α : ℂ`, every edge of `X.underlyingGraph` has `‖H_α(X) u v‖ ≤ max 1 ‖α‖`. -/
 theorem norm_hermitianAdjMatrix_apply_le_max_one_norm (α : ℂ) {u v : V}
     (h : X.underlyingGraph.Adj u v) : ‖X.hermitianAdjMatrix α u v‖ ≤ max 1 ‖α‖ := by
@@ -398,6 +434,7 @@ theorem norm_hermitianAdjMatrix_apply_le_max_one_norm (α : ℂ) {u v : V}
   · rw [X.hermitianAdjMatrix_of_digon α hd, norm_one]; exact le_max_left 1 ‖α‖
   · rw [X.hermitianAdjMatrix_of_arc α ha]; exact le_max_right 1 ‖α‖
   · rw [X.hermitianAdjMatrix_of_arc_symm α ha', norm_star]; exact le_max_right 1 ‖α‖
+
 /-- When `‖α‖ = 1`, opposite entries across any edge of `X.underlyingGraph` multiply to `1`. -/
 theorem hermitianAdjMatrix_mul_symm_of_adj {α : ℂ} (hα : ‖α‖ = 1) {u v : V}
     (h : X.underlyingGraph.Adj u v) :
@@ -413,9 +450,11 @@ theorem hermitianAdjMatrix_congr {X Y : MixedGraph V} (α : ℂ)
     [DecidableRel Y.digon.Adj] [DecidableRel Y.arc] (h : X = Y) :
     X.hermitianAdjMatrix α = Y.hermitianAdjMatrix α := by
   subst h; ext u v; simp only [hermitianAdjMatrix_apply]; congr!
+
 /-- The $\alpha$-Hermitian adjacency matrix of `⊥` is `0`. -/
 @[simp] theorem hermitianAdjMatrix_bot (α : ℂ) : (⊥ : MixedGraph V).hermitianAdjMatrix α = 0 := by
   ext; simp
+
 /-- On `ofSimpleGraph G`, `hermitianAdjMatrix α` equals `G.adjMatrix ℂ` for all `α : ℂ`. -/
 @[simp] theorem hermitianAdjMatrix_ofSimpleGraph (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℂ) :
     (ofSimpleGraph G).hermitianAdjMatrix α = G.adjMatrix ℂ := by
@@ -436,15 +475,19 @@ variable (X : MixedGraph V) (α : ℂ) [DecidableRel X.digon.Adj] [DecidableRel 
 /-- Decreasingly sorted real eigenvalues of `X.hermitianAdjMatrix α` on `Fin (Fintype.card V)`. -/
 noncomputable def hermitianEigenvalues₀ : Fin (Fintype.card V) → ℝ :=
   (X.isHermitian_hermitianAdjMatrix α).eigenvalues₀
+
 /-- Definitional unfolding of `MixedGraph.hermitianEigenvalues₀`. -/
 lemma hermitianEigenvalues₀_def :
     X.hermitianEigenvalues₀ α = (X.isHermitian_hermitianAdjMatrix α).eigenvalues₀ := rfl
+
 /-- `X.hermitianEigenvalues₀ α` is antitone. -/
 theorem hermitianEigenvalues₀_antitone : Antitone (X.hermitianEigenvalues₀ α) :=
   (X.isHermitian_hermitianAdjMatrix α).eigenvalues₀_antitone
+
 /-- Vertex-indexed real eigenvalues of `X.hermitianAdjMatrix α`. -/
 noncomputable def hermitianEigenvalues : V → ℝ :=
   (X.isHermitian_hermitianAdjMatrix α).eigenvalues
+
 /-- Definitional unfolding of `MixedGraph.hermitianEigenvalues`. -/
 lemma hermitianEigenvalues_def :
     X.hermitianEigenvalues α = (X.isHermitian_hermitianAdjMatrix α).eigenvalues := rfl
@@ -453,23 +496,28 @@ lemma hermitianEigenvalues_def :
 of real eigenvalues counted with algebraic multiplicity. -/
 noncomputable def alphaSpectrum : Multiset ℝ :=
   Multiset.map (X.hermitianEigenvalues₀ α) Finset.univ.val
+
 /-- Definitional unfolding of `MixedGraph.alphaSpectrum`. -/
 lemma alphaSpectrum_def :
     X.alphaSpectrum α = Multiset.map (X.hermitianEigenvalues₀ α) Finset.univ.val := rfl
+
 /-- The $\alpha$-spectrum multiset of `X` has cardinality `Fintype.card V`. -/
 @[simp] theorem card_alphaSpectrum : (X.alphaSpectrum α).card = Fintype.card V := by
   simp [alphaSpectrum_def]
+
 /-- The complex characteristic polynomial roots of `X.hermitianAdjMatrix α` coincide with
 `(X.alphaSpectrum α).map Complex.ofReal`. -/
 theorem roots_charpoly_hermitianAdjMatrix_eq_map_alphaSpectrum :
     (X.hermitianAdjMatrix α).charpoly.roots = (X.alphaSpectrum α).map Complex.ofReal := by
   rw [alphaSpectrum_def, Multiset.map_map]
   exact (X.isHermitian_hermitianAdjMatrix α).roots_charpoly_eq_eigenvalues₀
+
 /-- Taking real parts of the complex roots of `(X.hermitianAdjMatrix α).charpoly` recovers
 `X.alphaSpectrum α`. -/
 theorem map_re_roots_charpoly_hermitianAdjMatrix :
     (X.hermitianAdjMatrix α).charpoly.roots.map Complex.re = X.alphaSpectrum α := by
   rw [roots_charpoly_hermitianAdjMatrix_eq_map_alphaSpectrum, Multiset.map_map]; simp
+
 /-- A real scalar `r` belongs to `X.alphaSpectrum α` if and only if `(r : ℂ)` lies in
 `spectrum ℂ (X.hermitianAdjMatrix α)`. -/
 theorem mem_alphaSpectrum_iff_mem_spectrum {r : ℝ} :
@@ -478,29 +526,35 @@ theorem mem_alphaSpectrum_iff_mem_spectrum {r : ℝ} :
     ← Polynomial.mem_roots (Matrix.charpoly_monic _).ne_zero,
     roots_charpoly_hermitianAdjMatrix_eq_map_alphaSpectrum,
     Multiset.mem_map_of_injective Complex.ofReal_injective]
+
 /-- Arc reversal preserves `(X.hermitianAdjMatrix α).charpoly`. -/
 @[simp] theorem charpoly_hermitianAdjMatrix_reverse :
     (X.reverse.hermitianAdjMatrix α).charpoly = (X.hermitianAdjMatrix α).charpoly := by
   rw [hermitianAdjMatrix_reverse_eq_transpose, Matrix.charpoly_transpose]
+
 /-- Complex conjugation of `α` preserves `(X.hermitianAdjMatrix α).charpoly`. -/
 theorem charpoly_hermitianAdjMatrix_star :
     (X.hermitianAdjMatrix (star α)).charpoly = (X.hermitianAdjMatrix α).charpoly := by
   rw [hermitianAdjMatrix_star, Matrix.charpoly_transpose]
+
 /-- Arc reversal preserves the decreasingly sorted eigenvalues `X.hermitianEigenvalues₀ α`. -/
 @[simp] theorem hermitianEigenvalues₀_reverse :
     X.reverse.hermitianEigenvalues₀ α = X.hermitianEigenvalues₀ α := by
   rw [hermitianEigenvalues₀_def, hermitianEigenvalues₀_def, ← List.ofFn_inj,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀, charpoly_hermitianAdjMatrix_reverse]
+
 /-- Complex conjugation of `α` preserves `X.hermitianEigenvalues₀ α`. -/
 theorem hermitianEigenvalues₀_star :
     X.hermitianEigenvalues₀ (star α) = X.hermitianEigenvalues₀ α := by
   rw [hermitianEigenvalues₀_def, hermitianEigenvalues₀_def, ← List.ofFn_inj,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀, charpoly_hermitianAdjMatrix_star]
+
 /-- Arc reversal preserves `X.alphaSpectrum α`. -/
 @[simp] theorem alphaSpectrum_reverse : X.reverse.alphaSpectrum α = X.alphaSpectrum α := by
   rw [alphaSpectrum_def, alphaSpectrum_def, hermitianEigenvalues₀_reverse]
+
 /-- Complex conjugation of `α` preserves `X.alphaSpectrum α`. -/
 theorem alphaSpectrum_star : X.alphaSpectrum (star α) = X.alphaSpectrum α := by
   rw [alphaSpectrum_def, alphaSpectrum_def, hermitianEigenvalues₀_star]
@@ -536,6 +590,7 @@ private lemma trace_pow_hermitianAdjMatrix_eq_sum_pow (k : ℕ) :
   have h := X.trace_pow_hermitianAdjMatrix_eq_sum_pow α 1
   rw [pow_one, trace_hermitianAdjMatrix] at h
   exact Complex.ofReal_injective (by simpa using h.symm)
+
 /-- **Second trace moment**: `tr(H_α(X)^2) = 2 * digonCount + 2 * arcCount * ‖α‖^2`. -/
 theorem trace_sq_hermitianAdjMatrix :
     (X.hermitianAdjMatrix α ^ 2).trace =
@@ -563,6 +618,7 @@ theorem trace_sq_hermitianAdjMatrix :
     ring
   rw [sq]; change ∑ u : V, (X.hermitianAdjMatrix α * X.hermitianAdjMatrix α) u u = _
   simp_rw [Matrix.mul_apply, hentry]; rw [← hsum_real]; push_cast; rfl
+
 /-- **Second eigenvalue moment**: `∑ i, μᵢ^2 = 2 * digonCount + 2 * arcCount * ‖α‖^2`. -/
 theorem sum_sq_hermitianEigenvalues₀ :
     ∑ i, X.hermitianEigenvalues₀ α i ^ 2 =
@@ -570,6 +626,7 @@ theorem sum_sq_hermitianEigenvalues₀ :
   refine Complex.ofReal_injective ?_
   rw [Complex.ofReal_sum]; simp_rw [Complex.ofReal_pow]
   rw [← X.trace_pow_hermitianAdjMatrix_eq_sum_pow α 2, X.trace_sq_hermitianAdjMatrix α]
+
 /-- **Third trace moment**: `tr(H_α(X)^3)` equals the triple vertex sum of cyclic entry products
 `H_α(X) u v * H_α(X) v w * H_α(X) w u`. -/
 theorem trace_cube_hermitianAdjMatrix :
@@ -581,11 +638,13 @@ theorem trace_cube_hermitianAdjMatrix :
       (X.hermitianAdjMatrix α * (X.hermitianAdjMatrix α * X.hermitianAdjMatrix α)) u u = _
   refine Finset.sum_congr rfl fun u _ ↦ ?_
   simp only [Matrix.mul_apply, Finset.mul_sum, mul_assoc]
+
 /-- **Third eigenvalue moment (complex trace form)**: `tr(H_α(X)^3) = ↑(∑ i, μᵢ^3)`. -/
 theorem trace_cube_hermitianAdjMatrix_eq_sum_cube :
     (X.hermitianAdjMatrix α ^ 3).trace = ((∑ i, X.hermitianEigenvalues₀ α i ^ 3 : ℝ) : ℂ) := by
   rw [X.trace_pow_hermitianAdjMatrix_eq_sum_pow α 3, Complex.ofReal_sum]
   simp_rw [Complex.ofReal_pow]
+
 /-- **Third eigenvalue moment**: `∑ i, μᵢ^3 = (tr(H_α(X)^3)).re`. -/
 theorem sum_cube_hermitianEigenvalues₀ :
     ∑ i, X.hermitianEigenvalues₀ α i ^ 3 = ((X.hermitianAdjMatrix α ^ 3).trace).re := by
@@ -600,16 +659,19 @@ theorem hermitianEigenvalues₀_ofSimpleGraph_eq_one (G : SimpleGraph V) [Decida
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     hermitianAdjMatrix_ofSimpleGraph, hermitianAdjMatrix_ofSimpleGraph]
+
 /-- On `ofSimpleGraph G`, `alphaSpectrum α` equals `(ofSimpleGraph G).alphaSpectrum 1`. -/
 theorem alphaSpectrum_ofSimpleGraph_eq_one (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℂ) :
     (ofSimpleGraph G).alphaSpectrum α = (ofSimpleGraph G).alphaSpectrum 1 := by
   rw [alphaSpectrum_def, alphaSpectrum_def, hermitianEigenvalues₀_ofSimpleGraph_eq_one]
+
 /-- When `‖α‖ = 1`, `∑ i, X.hermitianEigenvalues₀ α i ^ 2 = 2 * X.edgeCount`. -/
 theorem sum_sq_hermitianEigenvalues₀_of_norm_eq_one {X : MixedGraph V} {α : ℂ}
     [DecidableRel X.digon.Adj] [DecidableRel X.arc] (hα : ‖α‖ = 1) :
     ∑ i, X.hermitianEigenvalues₀ α i ^ 2 = 2 * (X.edgeCount : ℝ) := by
   rw [X.sum_sq_hermitianEigenvalues₀ α, hα, one_pow, mul_one, ← mul_add]
   exact_mod_cast congrArg (2 * ·) X.digonCount_add_arcCount_eq_edgeCount
+
 /-- Equal mixed graphs on `V` have equal sorted eigenvalues regardless of decidability instances. -/
 theorem hermitianEigenvalues₀_congr {X Y : MixedGraph V} (α : ℂ)
     [DecidableRel X.digon.Adj] [DecidableRel X.arc]
@@ -618,6 +680,7 @@ theorem hermitianEigenvalues₀_congr {X Y : MixedGraph V} (α : ℂ)
   rw [hermitianEigenvalues₀_def, hermitianEigenvalues₀_def, ← List.ofFn_inj,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀, hermitianAdjMatrix_congr α h]
+
 /-- Equal mixed graphs on `V` have equal $\alpha$-spectra regardless of decidability instances. -/
 theorem alphaSpectrum_congr {X Y : MixedGraph V} (α : ℂ)
     [DecidableRel X.digon.Adj] [DecidableRel X.arc]
@@ -635,21 +698,26 @@ variable (X : MixedGraph V) (α : ℂ) [DecidableRel X.digon.Adj] [DecidableRel 
 in `X.underlyingGraph`. -/
 noncomputable def walkWeight {u v : V} (W : X.underlyingGraph.Walk u v) : ℂ :=
   X.underlyingGraph.walkProd (fun a b ↦ X.hermitianAdjMatrix α a b) W
+
 /-- Definitional unfolding of `MixedGraph.walkWeight`. -/
 lemma walkWeight_def {u v : V} (W : X.underlyingGraph.Walk u v) :
     X.walkWeight α W = X.underlyingGraph.walkProd (fun a b ↦ X.hermitianAdjMatrix α a b) W := rfl
+
 /-- The walk $\alpha$-weight of `.nil` is `1`. -/
 @[simp] theorem walkWeight_nil (u : V) :
     X.walkWeight α (.nil : X.underlyingGraph.Walk u u) = 1 := rfl
+
 /-- Consing `(u, v)` onto `W` multiplies `X.walkWeight α W` by `X.hermitianAdjMatrix α u v`. -/
 @[simp] theorem walkWeight_cons {u v w : V} (h : X.underlyingGraph.Adj u v)
     (W : X.underlyingGraph.Walk v w) :
     X.walkWeight α (.cons h W) = X.hermitianAdjMatrix α u v * X.walkWeight α W := rfl
+
 /-- Walk $\alpha$-weights are multiplicative under `Walk.append`. -/
 @[simp] theorem walkWeight_append {u v w : V} (W₁ : X.underlyingGraph.Walk u v)
     (W₂ : X.underlyingGraph.Walk v w) :
     X.walkWeight α (W₁.append W₂) = X.walkWeight α W₁ * X.walkWeight α W₂ :=
   X.underlyingGraph.walkProd_append _ W₁ W₂
+
 /-- Reversing a walk conjugates its $\alpha$-weight. -/
 theorem walkWeight_reverse {u v : V} (W : X.underlyingGraph.Walk u v) :
     X.walkWeight α W.reverse = star (X.walkWeight α W) := by
@@ -658,18 +726,23 @@ theorem walkWeight_reverse {u v : V} (W : X.underlyingGraph.Walk u v) :
   | @cons u y _ _ _ ih =>
     rw [SimpleGraph.Walk.reverse_cons, walkWeight_append, walkWeight_cons, walkWeight_nil, mul_one,
       ih, X.hermitianAdjMatrix_symm α u y, walkWeight_cons, star_mul, mul_comm]
+
 /-- `X` is **$\alpha$-monostore** if every simple cycle in `X.underlyingGraph` has weight `1`. -/
 def IsMonostore : Prop :=
   ∀ ⦃u : V⦄ (C : X.underlyingGraph.Walk u u), C.IsCycle → X.walkWeight α C = 1
+
 /-- Definitional unfolding of `MixedGraph.IsMonostore`. -/
 lemma isMonostore_def : X.IsMonostore α =
     ∀ ⦃u : V⦄ (C : X.underlyingGraph.Walk u u), C.IsCycle → X.walkWeight α C = 1 := rfl
+
 /-- Cycle characterization of `MixedGraph.IsMonostore`. -/
 theorem isMonostore_iff : X.IsMonostore α ↔
     ∀ ⦃u : V⦄ (C : X.underlyingGraph.Walk u u), C.IsCycle → X.walkWeight α C = 1 := .rfl
+
 /-- Every mixed forest (`X.underlyingGraph.IsAcyclic`) is $\alpha$-monostore for all `α : ℂ`. -/
 theorem isMonostore_of_isAcyclic (h : X.underlyingGraph.IsAcyclic) : X.IsMonostore α :=
   fun _ C hC ↦ (h C hC).elim
+
 private lemma walkWeight_star_eq_star {u v : V} (W : X.underlyingGraph.Walk u v) :
     X.walkWeight (star α) W = star (X.walkWeight α W) := by
   induction W with
@@ -678,6 +751,7 @@ private lemma walkWeight_star_eq_star {u v : V} (W : X.underlyingGraph.Walk u v)
     have hentry : X.hermitianAdjMatrix (star α) a b = star (X.hermitianAdjMatrix α a b) := by
       rw [hermitianAdjMatrix_star, Matrix.transpose_apply, X.hermitianAdjMatrix_symm α a b]
     rw [walkWeight_cons, walkWeight_cons, hentry, ih, star_mul, mul_comm]
+
 /-- `X` is `(star α)`-monostore if and only if `X` is `α`-monostore. -/
 theorem isMonostore_star_iff : X.IsMonostore (star α) ↔ X.IsMonostore α := by
   refine ⟨fun h u C hC ↦ ?_, fun h u C hC ↦ by rw [walkWeight_star_eq_star, h C hC, star_one]⟩
@@ -699,10 +773,12 @@ private lemma IsMonostore.reverse {X : MixedGraph V} {α : ℂ}
         hermitianAdjMatrix_reverse]; rfl
   intro u C hC; rw [hwalk]
   exact ((isMonostore_star_iff X α).mpr h) _ (hC.map Function.injective_id)
+
 /-- `X.reverse` is `α`-monostore if and only if `X` is `α`-monostore. -/
 @[simp] theorem isMonostore_reverse_iff (X : MixedGraph V) (α : ℂ)
     [DecidableRel X.digon.Adj] [DecidableRel X.arc] : X.reverse.IsMonostore α ↔ X.IsMonostore α :=
   ⟨fun h ↦ h.reverse, fun h ↦ h.reverse⟩
+
 /-- When `‖α‖ = 1`, every walk in `X.underlyingGraph` satisfies `‖X.walkWeight α W‖ = 1`. -/
 theorem norm_walkWeight_eq_one {X : MixedGraph V} {α : ℂ}
     [DecidableRel X.digon.Adj] [DecidableRel X.arc] (hα : ‖α‖ = 1) {u v : V}
@@ -711,6 +787,7 @@ theorem norm_walkWeight_eq_one {X : MixedGraph V} {α : ℂ}
   | nil => simp
   | cons h _ ih =>
     rw [walkWeight_cons, norm_mul, X.norm_hermitianAdjMatrix_apply_of_adj hα h, ih, one_mul]
+
 /-- Every walk in `ofSimpleGraph G` has $\alpha$-weight `1`. -/
 @[simp] theorem walkWeight_ofSimpleGraph (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℂ)
     {u v : V} (W : (ofSimpleGraph G).underlyingGraph.Walk u v) :
@@ -721,6 +798,7 @@ theorem norm_walkWeight_eq_one {X : MixedGraph V} {α : ℂ}
     have hadj : G.Adj a b := by simpa using h
     rw [walkWeight_cons, ih, mul_one, hermitianAdjMatrix_ofSimpleGraph, SimpleGraph.adjMatrix_apply]
     simp [hadj]
+
 /-- Every embedded simple graph `ofSimpleGraph G` is $\alpha$-monostore for all `α : ℂ`. -/
 @[simp] theorem isMonostore_ofSimpleGraph (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℂ) :
     (ofSimpleGraph G).IsMonostore α := fun _ C _ ↦ walkWeight_ofSimpleGraph G α C
@@ -778,6 +856,7 @@ theorem Iso.reindex_hermitianAdjMatrix (φ : X.Iso Y) (α : ℂ) :
     simp [← φ.map_arc_iff, ← Iso.coe_toEquiv]
   by_cases hduv : Y.digon.Adj u v <;> by_cases hauv : Y.arc u v <;> by_cases havu : Y.arc v u <;>
     simp [hd, ha₁, ha₂, hduv, hauv, havu]
+
 private lemma Iso.walkWeight_map (φ : X.Iso Y) (α : ℂ) {u v : V} (W : X.underlyingGraph.Walk u v) :
     Y.walkWeight α (W.map φ.toUnderlyingGraphIso.toHom) = X.walkWeight α W := by
   induction W with
@@ -786,15 +865,18 @@ private lemma Iso.walkWeight_map (φ : X.Iso Y) (α : ℂ) {u v : V} (W : X.unde
     rw [SimpleGraph.Walk.map_cons, walkWeight_cons, walkWeight_cons, ih]
     exact congrArg (· * X.walkWeight α _) (by
       rw [← φ.reindex_hermitianAdjMatrix α]; simp [← Iso.coe_toEquiv])
+
 /-- Mixed-graph isomorphisms preserve and reflect `IsMonostore`. -/
 theorem Iso.isMonostore_iff (φ : X.Iso Y) (α : ℂ) : X.IsMonostore α ↔ Y.IsMonostore α :=
   ⟨fun hX _ C hC ↦ φ.symm.walkWeight_map α C ▸ hX _ (hC.map φ.symm.toUnderlyingGraphIso.injective),
     fun hY _ C hC ↦ φ.walkWeight_map α C ▸ hY _ (hC.map φ.toUnderlyingGraphIso.injective)⟩
+
 /-- Isomorphic finite mixed graphs have identical $\alpha$-Hermitian characteristic polynomials. -/
 theorem Iso.charpoly_hermitianAdjMatrix_eq [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (e : X.Iso Y) (α : ℂ) :
     (X.hermitianAdjMatrix α).charpoly = (Y.hermitianAdjMatrix α).charpoly := by
   rw [← e.reindex_hermitianAdjMatrix α, Matrix.charpoly_reindex]
+
 /-- Isomorphic finite mixed graphs have identical sorted $\alpha$-Hermitian eigenvalues. -/
 theorem Iso.hermitianEigenvalues₀_eq [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (e : X.Iso Y) (α : ℂ) : ∀ i : Fin (Fintype.card V), X.hermitianEigenvalues₀ α i =
@@ -808,6 +890,7 @@ theorem Iso.hermitianEigenvalues₀_eq [Fintype V] [Fintype W] [DecidableEq V] [
   have hget : (List.ofFn (X.hermitianEigenvalues₀ α))[i.val]'(by simp) =
       (List.ofFn (Y.hermitianEigenvalues₀ α))[i.val]'hiW := by simp [hlist]
   simpa [Fin.cast] using hget
+
 /-- Isomorphic finite mixed graphs have equal $\alpha$-spectra (with algebraic multiplicity). -/
 theorem Iso.alphaSpectrum_eq [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     (e : X.Iso Y) (α : ℂ) : X.alphaSpectrum α = Y.alphaSpectrum α := by
@@ -826,6 +909,7 @@ theorem isMonostore_iff_forall_closed_walk {X : MixedGraph V} {α : ℂ}
     X.IsMonostore α ↔ ∀ ⦃u : V⦄ (W : X.underlyingGraph.Walk u u), X.walkWeight α W = 1 :=
   (X.underlyingGraph.forall_walk_walkProd_eq_one_iff_forall_isCycle
     fun _ _ h ↦ X.hermitianAdjMatrix_mul_symm_of_adj hα h).symm
+
 private lemma walkProd_adjMatrix_eq_one (G : SimpleGraph V) [DecidableRel G.Adj]
     {u v : V} (W : G.Walk u v) : G.walkProd (fun a b ↦ G.adjMatrix ℂ a b) W = 1 := by
   induction W with
@@ -846,6 +930,7 @@ private lemma hermitianAdjMatrix_eq_conj_of_potential {s : V → ℂ} (hs : ∀ 
   · simp only [hadj, ↓reduceIte, mul_one, hpot hadj]
     rw [← mul_assoc, star_mul_self_unit (hs u), one_mul]
   · rw [X.hermitianAdjMatrix_of_not_adj α hadj]; simp only [hadj, ↓reduceIte, mul_zero, zero_mul]
+
 /-- **Abudayah–Alomari–Sander unitary diagonal conjugation**: for any finite $\alpha$-monostore
 mixed graph `X` and `‖α‖ = 1`, `X.hermitianAdjMatrix α` is unitarily diagonally conjugate to
 `X.underlyingGraph.adjMatrix ℂ`. -/
@@ -857,11 +942,13 @@ theorem IsMonostore.exists_unitary_diagonal_conj_adjMatrix (hm : X.IsMonostore �
   have hs : ∀ v, ‖s v‖ = 1 := fun v ↦ by
     obtain ⟨_, p, hp⟩ := hswalk v; rw [hp]; exact X.norm_walkWeight_eq_one hα p
   exact ⟨s, hs, hermitianAdjMatrix_eq_conj_of_potential hs hpot⟩
+
 /-- **Abudayah–Alomari–Sander characteristic polynomial theorem** (`‖α‖ = 1`). -/
 theorem IsMonostore.charpoly_hermitianAdjMatrix_eq (hm : X.IsMonostore α) (hα : ‖α‖ = 1) :
     (X.hermitianAdjMatrix α).charpoly = (X.underlyingGraph.adjMatrix ℂ).charpoly := by
   obtain ⟨s, hs, hH⟩ := hm.exists_unitary_diagonal_conj_adjMatrix hα
   rw [hH, Matrix.charpoly_conjTranspose_diagonal_mul_mul_diagonal hs]
+
 /-- **Abudayah–Alomari–Sander sorted eigenvalue theorem** (`‖α‖ = 1`). -/
 theorem IsMonostore.hermitianEigenvalues₀_eq (hm : X.IsMonostore α) (hα : ‖α‖ = 1) :
     X.hermitianEigenvalues₀ α = (ofSimpleGraph X.underlyingGraph).hermitianEigenvalues₀ α := by
@@ -869,20 +956,24 @@ theorem IsMonostore.hermitianEigenvalues₀_eq (hm : X.IsMonostore α) (hα : �
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     ← Matrix.IsHermitian.sort_roots_charpoly_eq_eigenvalues₀,
     hm.charpoly_hermitianAdjMatrix_eq hα, hermitianAdjMatrix_ofSimpleGraph]
+
 /-- If `X` is $\alpha$-monostore and `‖α‖ = 1`, `X.hermitianEigenvalues α` agrees with `Γ(X)`. -/
 theorem IsMonostore.hermitianEigenvalues_eq (hm : X.IsMonostore α) (hα : ‖α‖ = 1) :
     X.hermitianEigenvalues α = (ofSimpleGraph X.underlyingGraph).hermitianEigenvalues α := by
   rw [hermitianEigenvalues_def, hermitianEigenvalues_def,
     Matrix.IsHermitian.eigenvalues_eq_eigenvalues_iff, hm.charpoly_hermitianAdjMatrix_eq hα,
     hermitianAdjMatrix_ofSimpleGraph]
+
 /-- **Abudayah–Alomari–Sander monostore cospectrality** (`‖α‖ = 1`). -/
 theorem IsMonostore.alphaSpectrum_eq_ofSimpleGraph (hm : X.IsMonostore α) (hα : ‖α‖ = 1) :
     X.alphaSpectrum α = (ofSimpleGraph X.underlyingGraph).alphaSpectrum α := by
   rw [alphaSpectrum_def, alphaSpectrum_def, hm.hermitianEigenvalues₀_eq hα]
+
 /-- **Abudayah–Alomari–Sander spectrum theorem** (`X.alphaSpectrum α = ... 1` for `‖α‖ = 1`). -/
 theorem IsMonostore.alphaSpectrum_eq (hm : X.IsMonostore α) (hα : ‖α‖ = 1) :
     X.alphaSpectrum α = (ofSimpleGraph X.underlyingGraph).alphaSpectrum 1 :=
   (hm.alphaSpectrum_eq_ofSimpleGraph hα).trans (alphaSpectrum_ofSimpleGraph_eq_one _ α)
+
 /-- **Global gauge characterization** of $\alpha$-monostoricity (`‖α‖ = 1`). -/
 theorem isMonostore_iff_exists_unitary_diagonal_conj_adjMatrix (hα : ‖α‖ = 1) :
     X.IsMonostore α ↔ ∃ s : V → ℂ, (∀ v, ‖s v‖ = 1) ∧ X.hermitianAdjMatrix α =
@@ -893,10 +984,12 @@ theorem isMonostore_iff_exists_unitary_diagonal_conj_adjMatrix (hα : ‖α‖ =
       ((Matrix.diagonal s)ᴴ * X.underlyingGraph.adjMatrix ℂ * Matrix.diagonal s) a b := by rw [hH]
   rw [walkWeight_def, hfn, SimpleGraph.walkProd_conjTranspose_diagonal_mul_mul_diagonal_closed hs,
     walkProd_adjMatrix_eq_one]
+
 /-- Every finite mixed forest shares the sorted eigenvalues of `Γ(X)` when `‖α‖ = 1`. -/
 theorem hermitianEigenvalues₀_of_isAcyclic (h : X.underlyingGraph.IsAcyclic) (hα : ‖α‖ = 1) :
     X.hermitianEigenvalues₀ α = (ofSimpleGraph X.underlyingGraph).hermitianEigenvalues₀ α :=
   (X.isMonostore_of_isAcyclic α h).hermitianEigenvalues₀_eq hα
+
 /-- Every finite mixed forest has $\alpha$-spectrum equal to that of `Γ(X)` when `‖α‖ = 1`. -/
 theorem alphaSpectrum_of_isAcyclic (h : X.underlyingGraph.IsAcyclic) (hα : ‖α‖ = 1) :
     X.alphaSpectrum α = (ofSimpleGraph X.underlyingGraph).alphaSpectrum 1 :=

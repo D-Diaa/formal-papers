@@ -102,10 +102,15 @@ def signMeet (a b : SignType) : SignType :=
   | _, _ => .zero
 
 theorem signMeet_pos_pos : signMeet .pos .pos = .pos := rfl
+
 theorem signMeet_neg_neg : signMeet .neg .neg = .neg := rfl
+
 theorem signMeet_pos_neg : signMeet .pos .neg = .zero := rfl
+
 theorem signMeet_neg_pos : signMeet .neg .pos = .zero := rfl
+
 theorem signMeet_zero_left (b : SignType) : signMeet .zero b = .zero := by cases b <;> rfl
+
 theorem signMeet_zero_right (a : SignType) : signMeet a .zero = .zero := by cases a <;> rfl
 
 /-- Intersection of two signed half-spaces for `f` corresponds to `signMeet`. -/

@@ -114,11 +114,13 @@ theorem toList_map (f : α → β) (w : FreeSemigroup α) :
   | ih1 a => simp [FreeSemigroup.map_of, FreeSemigroup.toList_of]
   | ih2 a y _ ihy =>
     simp [map_mul, FreeSemigroup.map_of, FreeSemigroup.toList_mul, FreeSemigroup.toList_of, ihy]
+
 /-- `FreeSemigroup.map f` is injective whenever `f` is injective. -/
 theorem map_injective {f : α → β} (hf : Function.Injective f) :
     Function.Injective (FreeSemigroup.map f) := fun u v h ↦
   FreeSemigroup.toList_injective <| (List.map_injective_iff.mpr hf) <| by
     simpa [toList_map] using congrArg FreeSemigroup.toList h
+
 /-- Evaluating `FreeSemigroup.lift f w` in a monoid agrees with `(w.toList.map f).prod`. -/
 theorem lift_eq_prod_toList_map [Monoid M] (f : α → M) (w : FreeSemigroup α) :
     FreeSemigroup.lift f w = (w.toList.map f).prod := by
@@ -130,11 +132,14 @@ end WordHelpers
 /-- Canonical equivalence `FreeSemigroup α ≃ α × List α` sending `w` to `(w.head, w.tail)`. -/
 def equivProdList (α : Type*) : FreeSemigroup α ≃ α × List α :=
   ⟨fun w ↦ (w.head, w.tail), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem equivProdList_def (α : Type*) :
     equivProdList α = ⟨fun w ↦ (w.head, w.tail), fun p ↦ ⟨p.1, p.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ :=
   (rfl)
+
 @[simp, grind =] theorem equivProdList_apply {α : Type*} (w : FreeSemigroup α) :
     equivProdList α w = (w.head, w.tail) := (rfl)
+
 @[simp, grind =] theorem equivProdList_symm_apply {α : Type*} (p : α × List α) :
     (equivProdList α).symm p = ⟨p.1, p.2⟩ := (rfl)
 
@@ -144,20 +149,25 @@ variable {α : Type*} [Primcodable α]
 /-- Canonical `Primcodable` instance on `FreeSemigroup α` transported from `α × List α`. -/
 scoped instance instPrimcodable : Primcodable (FreeSemigroup α) :=
   Primcodable.ofEquiv (α × List α) (equivProdList α)
+
 /-- `FreeSemigroup.of : α → FreeSemigroup α` is primitive recursive. -/
 theorem primrec_of : Primrec (FreeSemigroup.of : α → FreeSemigroup α) :=
   ((Primrec.of_equiv_symm (e := equivProdList α)).comp
     (Primrec.id.pair (Primrec.const ([] : List α)))).of_eq fun _ ↦ rfl
+
 /-- `FreeSemigroup.head : FreeSemigroup α → α` is primitive recursive. -/
 theorem primrec_head : Primrec (FreeSemigroup.head : FreeSemigroup α → α) :=
   (Primrec.fst.comp (Primrec.of_equiv (e := equivProdList α))).of_eq fun _ ↦ rfl
+
 /-- `FreeSemigroup.tail : FreeSemigroup α → List α` is primitive recursive. -/
 theorem primrec_tail : Primrec (FreeSemigroup.tail : FreeSemigroup α → List α) :=
   (Primrec.snd.comp (Primrec.of_equiv (e := equivProdList α))).of_eq fun _ ↦ rfl
+
 /-- `FreeSemigroup.toList : FreeSemigroup α → List α` is primitive recursive. -/
 theorem primrec_toList : Primrec (FreeSemigroup.toList : FreeSemigroup α → List α) :=
   (Primrec.list_cons.comp primrec_head primrec_tail).of_eq fun w ↦
     (FreeSemigroup.toList_def w).symm
+
 /-- Word concatenation on `FreeSemigroup α` is primitive recursive. -/
 theorem primrec₂_mul :
     Primrec₂ ((· * ·) : FreeSemigroup α → FreeSemigroup α → FreeSemigroup α) :=
@@ -165,8 +175,10 @@ theorem primrec₂_mul :
     ((primrec_head.comp Primrec.fst).pair (Primrec.list_append.comp (primrec_tail.comp Primrec.fst)
       (Primrec.list_cons.comp (primrec_head.comp Primrec.snd)
         (primrec_tail.comp Primrec.snd))))).of_eq fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ rfl
+
 /-- The free semigroup on any `Primcodable` alphabet is a computable multiplicative carrier. -/
 scoped instance instIsComputableMul : IsComputableMul (FreeSemigroup α) := ⟨primrec₂_mul.to_comp⟩
+
 /-- Mathlib's canonical embedding `FreeSemigroup.toFreeMonoid` is primitive recursive. -/
 theorem primrec_toFreeMonoid :
     Primrec (FreeSemigroup.toFreeMonoid : FreeSemigroup α → FreeMonoid α) :=
@@ -182,16 +194,22 @@ variable {α : Type*} [Encodable α]
 
 /-- A list `l : List α` is strictly sorted with respect to `Encodable.encode`. -/
 def IsEncodeSorted (l : List α) : Prop := l.Pairwise fun a b ↦ encode a < encode b
+
 theorem isEncodeSorted_def (l : List α) :
     IsEncodeSorted l = l.Pairwise (fun a b ↦ encode a < encode b) := (rfl)
+
 theorem isEncodeSorted_iff {l : List α} :
     IsEncodeSorted l ↔ l.Pairwise (fun a b ↦ encode a < encode b) := Iff.rfl
+
 @[simp, grind .] theorem isEncodeSorted_nil : IsEncodeSorted ([] : List α) := List.Pairwise.nil
+
 @[simp, grind =] theorem isEncodeSorted_cons {a : α} {l : List α} :
     IsEncodeSorted (a :: l) ↔ (∀ b ∈ l, encode a < encode b) ∧ IsEncodeSorted l :=
   List.pairwise_cons
+
 @[grind .] theorem isEncodeSorted_singleton (a : α) : IsEncodeSorted [a] :=
   List.pairwise_singleton _ _
+
 /-- Adjacent-pair characterization of `PaperLib.Finset.IsEncodeSorted` on lists of length at least
 two. -/
 theorem isEncodeSorted_cons_cons {a b : α} {l : List α} :
@@ -201,42 +219,56 @@ theorem isEncodeSorted_cons_cons {a b : α} {l : List α} :
   intro c hc; rcases List.mem_cons.mp hc with rfl | hc'
   · exact hab
   · exact hab.trans (hb c hc')
+
 /-- Every strictly `encode`-sorted list has no duplicate elements. -/
 theorem IsEncodeSorted.nodup {l : List α} (hl : IsEncodeSorted l) : l.Nodup :=
   hl.imp fun hab h ↦ (ne_of_lt hab) (congrArg encode h)
+
 /-- Constructive decidability of `PaperLib.Finset.IsEncodeSorted`. -/
 instance instDecidablePredIsEncodeSorted : DecidablePred (IsEncodeSorted (α := α)) := fun l ↦ by
   rw [isEncodeSorted_def]; infer_instance
 
 private def encodeLe (a b : α) : Prop := encode a ≤ encode b
+
 private instance : DecidableRel (encodeLe (α := α)) := fun a b ↦ Nat.decLe (encode a) (encode b)
+
 private instance : IsTrans α (encodeLe (α := α)) := ⟨fun _ _ _ ↦ le_trans⟩
+
 private instance : Std.Antisymm (encodeLe (α := α)) :=
   ⟨fun _ _ h₁ h₂ ↦ encode_injective (le_antisymm h₁ h₂)⟩
+
 private instance : Std.Total (encodeLe (α := α)) := ⟨fun a b ↦ le_total (encode a) (encode b)⟩
 
 /-- Canonical strictly `Encodable.encode`-sorted list of elements of `s : Finset α`, requiring
 only `[Encodable α]`. -/
 def toEncodeSortedList (s : Finset α) : List α := s.sort (encodeLe (α := α))
+
 theorem toEncodeSortedList_def (s : Finset α) :
     toEncodeSortedList s =
       @Finset.sort α s (fun a b : α ↦ encode a ≤ encode b) (fun _ _ ↦ inferInstance)
         ⟨fun _ _ _ ↦ le_trans⟩ ⟨fun _ _ h₁ h₂ ↦ encode_injective (le_antisymm h₁ h₂)⟩
         ⟨fun a b ↦ le_total (encode a) (encode b)⟩ := (rfl)
+
 @[simp, grind =] theorem mem_toEncodeSortedList {a : α} {s : Finset α} :
     a ∈ toEncodeSortedList s ↔ a ∈ s := Finset.mem_sort (encodeLe (α := α))
+
 @[simp, grind =] theorem length_toEncodeSortedList (s : Finset α) :
     (toEncodeSortedList s).length = s.card := Finset.length_sort (encodeLe (α := α))
+
 @[simp, grind .] theorem nodup_toEncodeSortedList (s : Finset α) : (toEncodeSortedList s).Nodup :=
   Finset.sort_nodup s (encodeLe (α := α))
+
 /-- `toEncodeSortedList s` is strictly `encode`-sorted. -/
 theorem isEncodeSorted_toEncodeSortedList (s : Finset α) : IsEncodeSorted (toEncodeSortedList s) :=
   ((Finset.pairwise_sort s (encodeLe (α := α))).and (nodup_toEncodeSortedList s)).imp
     fun ⟨h₁, h₂⟩ ↦ lt_of_le_of_ne h₁ (encode_injective.ne h₂)
+
 @[simp, grind =] theorem toEncodeSortedList_empty : toEncodeSortedList (∅ : Finset α) = [] :=
   Finset.sort_empty (encodeLe (α := α))
+
 @[simp, grind =] theorem toEncodeSortedList_toFinset [DecidableEq α] (s : Finset α) :
     (toEncodeSortedList s).toFinset = s := by ext a; simp
+
 /-- A strictly `encode`-sorted list is uniquely recovered by `toEncodeSortedList`. -/
 theorem toEncodeSortedList_mk_of_isEncodeSorted {l : List α} (hl : IsEncodeSorted l) :
     toEncodeSortedList (⟨(l : Multiset α), Multiset.coe_nodup.mpr hl.nodup⟩ : Finset α) =
@@ -256,6 +288,7 @@ def equivEncodeSortedList (α : Type*) [Encodable α] :
   invFun l := ⟨(l.1 : Multiset α), Multiset.coe_nodup.mpr l.2.nodup⟩
   left_inv s := by ext a; exact mem_toEncodeSortedList
   right_inv l := Subtype.ext (toEncodeSortedList_mk_of_isEncodeSorted l.2)
+
 theorem equivEncodeSortedList_def (α : Type*) [Encodable α] :
     equivEncodeSortedList α =
       ⟨fun s ↦ ⟨toEncodeSortedList s, isEncodeSorted_toEncodeSortedList s⟩,
@@ -268,11 +301,14 @@ variable {α : Type*} [Encodable α]
 theorem equivEncodeSortedList_apply (s : Finset α) :
     equivEncodeSortedList α s = ⟨toEncodeSortedList s, isEncodeSorted_toEncodeSortedList s⟩ :=
   (rfl)
+
 @[simp, grind =] theorem coe_equivEncodeSortedList (s : Finset α) :
     ((equivEncodeSortedList α s) : List α) = toEncodeSortedList s := (rfl)
+
 @[simp, grind =] theorem equivEncodeSortedList_symm_apply (l : {l : List α // IsEncodeSorted l}) :
     (equivEncodeSortedList α).symm l = ⟨(l.1 : Multiset α), Multiset.coe_nodup.mpr l.2.nodup⟩ :=
   (rfl)
+
 theorem mem_equivEncodeSortedList_symm {a : α}
     {l : {l : List α // IsEncodeSorted l}} :
     a ∈ (equivEncodeSortedList α).symm l ↔ a ∈ l.1 := Iff.rfl
@@ -319,10 +355,12 @@ theorem primrecPred_isEncodeSorted : PrimrecPred (IsEncodeSorted : List α → P
 /-- Canonical `Primcodable` instance on strictly `encode`-sorted lists. -/
 instance instPrimcodableEncodeSortedList : Primcodable {l : List α // IsEncodeSorted l} :=
   Primcodable.subtype primrecPred_isEncodeSorted
+
 /-- Canonical `Primcodable` encoding of `Finset α` via strictly `Encodable.encode`-sorted lists,
 requiring no `[DecidableEq α]` instance. -/
 scoped instance instPrimcodable : Primcodable (Finset α) :=
   Primcodable.ofEquiv {l : List α // IsEncodeSorted l} (equivEncodeSortedList α)
+
 /-- Extracting the canonical `encode`-sorted list `PaperLib.Finset.toEncodeSortedList` is
 primitive recursive. -/
 theorem primrec_toEncodeSortedList : Primrec (toEncodeSortedList : Finset α → List α) :=
@@ -407,61 +445,75 @@ theorem primrec_list_toFinset [DecidableEq α] : Primrec (List.toFinset : List �
   ((Primrec.of_equiv_symm (e := equivEncodeSortedList α)).comp
     (Primrec.subtype_mk (h := isEncodeSorted_encodeSortDedup) primrec_encodeSortDedup)).of_eq
     fun l ↦ by ext a; simp [mem_encodeSortDedup]
+
 /-- Converting a list to its finite set `List.toFinset : List α → Finset α` is computable. -/
 theorem computable_list_toFinset [DecidableEq α] :
     Computable (List.toFinset : List α → Finset α) := primrec_list_toFinset.to_comp
+
 /-- Cardinality `Finset.card : Finset α → ℕ` is primitive recursive. -/
 theorem primrec_card : Primrec (Finset.card : Finset α → ℕ) :=
   (Primrec.list_length.comp primrec_toEncodeSortedList).of_eq length_toEncodeSortedList
+
 /-- Membership `(a, s) ↦ a ∈ s` is a primitive recursive predicate on `α × Finset α`. -/
 theorem primrecPred_mem : PrimrecPred fun p : α × Finset α ↦ p.1 ∈ p.2 :=
   (((Primrec.eq (α := α)).primrecRel.exists_mem_list).comp
     (primrec_toEncodeSortedList.comp Primrec.snd) Primrec.fst).of_eq fun ⟨_, _⟩ ↦ by simp
+
 /-- Nonemptiness `s ↦ s.Nonempty` is a primitive recursive predicate on `Finset α`. -/
 theorem primrecPred_nonempty : PrimrecPred fun s : Finset α ↦ s.Nonempty :=
   (Primrec.nat_lt.comp (Primrec.const 0) primrec_card).of_eq fun _ ↦ by simp [Finset.card_pos]
+
 /-- Taking the image `s ↦ s.image f` under a primitive recursive map `f` is primitive recursive. -/
 theorem primrec_image {β : Type*} [Primcodable β] [DecidableEq β]
     {f : α → β} (hf : Primrec f) : Primrec fun s : Finset α ↦ s.image f :=
   (primrec_list_toFinset.comp
     (Primrec.list_map primrec_toEncodeSortedList (hf.comp Primrec.snd).to₂)).of_eq fun _ ↦ by
       ext; simp
+
 /-- Taking the image `s ↦ s.image f` under a computable map `f` is computable. -/
 theorem computable_image {β : Type*} [Primcodable β] [DecidableEq β]
     {f : α → β} (hf : Computable f) : Computable fun s : Finset α ↦ s.image f :=
   (computable_list_toFinset.comp
     (Computable.list_map primrec_toEncodeSortedList.to_comp
       (hf.comp Computable.snd).to₂)).of_eq fun _ ↦ by ext; simp
+
 /-- Binary union `(· ∪ ·) : Finset α → Finset α → Finset α` is primitive recursive. -/
 theorem primrec₂_union [DecidableEq α] : Primrec₂ ((· ∪ ·) : Finset α → Finset α → Finset α) :=
   Primrec₂.mk <| (primrec_list_toFinset.comp
     (Primrec.list_append.comp (primrec_toEncodeSortedList.comp Primrec.fst)
       (primrec_toEncodeSortedList.comp Primrec.snd))).of_eq fun ⟨_, _⟩ ↦ by ext; simp
+
 /-- Binary union `(· ∪ ·) : Finset α → Finset α → Finset α` is computable. -/
 theorem computable₂_union [DecidableEq α] :
     Computable₂ ((· ∪ ·) : Finset α → Finset α → Finset α) := primrec₂_union.to_comp
+
 /-- Element insertion `insert : α → Finset α → Finset α` is primitive recursive. -/
 theorem primrec₂_insert [DecidableEq α] : Primrec₂ (insert : α → Finset α → Finset α) :=
   Primrec₂.mk <| (primrec_list_toFinset.comp
     (Primrec.list_cons.comp Primrec.fst (primrec_toEncodeSortedList.comp Primrec.snd))).of_eq
     fun ⟨_, _⟩ ↦ by ext; simp
+
 /-- Element insertion `insert : α → Finset α → Finset α` is computable. -/
 theorem computable₂_insert [DecidableEq α] : Computable₂ (insert : α → Finset α → Finset α) :=
   primrec₂_insert.to_comp
+
 /-- Bounded universal quantification `s ↦ ∀ x ∈ s, p x` preserves `PrimrecPred`. -/
 theorem primrecPred_forall_mem {p : α → Prop} (hp : PrimrecPred p) :
     PrimrecPred fun s : Finset α ↦ ∀ x ∈ s, p x :=
   (hp.forall_mem_list.comp primrec_toEncodeSortedList).of_eq fun _ ↦ by simp
+
 /-- Bounded universal quantification `s ↦ ∀ x ∈ s, p x` preserves `ComputablePred`. -/
 theorem computablePred_forall_mem {p : α → Prop} (hp : ComputablePred p) :
     ComputablePred fun s : Finset α ↦ ∀ x ∈ s, p x := by
   classical
   exact (ComputablePred.forall_mem_list primrec_toEncodeSortedList.to_comp
     (hp.decide.comp Computable.snd).computablePred).of_eq fun _ ↦ by simp
+
 /-- Bounded existential quantification `s ↦ ∃ x ∈ s, p x` preserves `PrimrecPred`. -/
 theorem primrecPred_exists_mem {p : α → Prop} (hp : PrimrecPred p) :
     PrimrecPred fun s : Finset α ↦ ∃ x ∈ s, p x :=
   (hp.exists_mem_list.comp primrec_toEncodeSortedList).of_eq fun _ ↦ by simp
+
 /-- Bounded existential quantification `s ↦ ∃ x ∈ s, p x` preserves `ComputablePred`. -/
 theorem computablePred_exists_mem {p : α → Prop} (hp : ComputablePred p) :
     ComputablePred fun s : Finset α ↦ ∃ x ∈ s, p x := by
@@ -478,15 +530,18 @@ variable {m n : ℕ} {α : Type*} [Primcodable α]
 /-- Canonical `Primcodable` encoding of `Matrix (Fin m) (Fin n) α` via iterated `Fin`-arrows. -/
 scoped instance instPrimcodable : Primcodable (Matrix (Fin m) (Fin n) α) :=
   Primcodable.ofEquiv (Fin m → Fin n → α) Matrix.of.symm
+
 /-- Constructing a matrix via `Matrix.of` is primitive recursive. -/
 theorem primrec_of : Primrec (Matrix.of : (Fin m → Fin n → α) → Matrix (Fin m) (Fin n) α) :=
   Primrec.of_equiv_symm (e := (Matrix.of : (Fin m → Fin n → α) ≃ Matrix (Fin m) (Fin n) α).symm)
+
 /-- Extracting the `(i, j)`-entry of a matrix is primitive recursive. -/
 theorem primrec_entry (i : Fin m) (j : Fin n) :
     Primrec fun M : Matrix (Fin m) (Fin n) α ↦ M i j :=
   Primrec.fin_app.comp (Primrec.fin_app.comp
     (Primrec.of_equiv (e := (Matrix.of : (Fin m → Fin n → α) ≃ Matrix (Fin m) (Fin n) α).symm))
     (Primrec.const i)) (Primrec.const j)
+
 /-- A family of matrices `x ↦ Matrix.of (f x)` is primitive recursive whenever every entry
 `x ↦ f x i j` is primitive recursive. -/
 theorem primrec_of_entries {β : Type*} [Primcodable β] {f : β → Fin m → Fin n → α}
@@ -506,13 +561,17 @@ variable {M : Type*} [Semigroup M]
 injective. -/
 def IsFreeOver (S : Set M) : Prop :=
   Function.Injective (FreeSemigroup.lift (Subtype.val : S → M))
+
 theorem isFreeOver_def (S : Set M) :
     IsFreeOver S = Function.Injective (FreeSemigroup.lift (Subtype.val : S → M)) := (rfl)
+
 theorem isFreeOver_iff {S : Set M} :
     IsFreeOver S ↔ Function.Injective (FreeSemigroup.lift (Subtype.val : S → M)) := Iff.rfl
+
 /-- Injectivity of `FreeSemigroup.lift Subtype.val` on a free generating set. -/
 theorem IsFreeOver.lift_injective {S : Set M} (hS : IsFreeOver S) :
     Function.Injective (FreeSemigroup.lift (Subtype.val : S → M)) := hS
+
 /-- `S` is a free generating set iff no two distinct words in `FreeSemigroup S` evaluate equally.
 -/
 theorem isFreeOver_iff_no_nontrivial_relation {S : Set M} :
@@ -525,17 +584,21 @@ theorem isFreeOver_iff_no_nontrivial_relation {S : Set M} :
 /-- Canonical surjective semigroup homomorphism `FreeSemigroup S →ₙ* Subsemigroup.closure S`. -/
 def liftToClosure (S : Set M) : FreeSemigroup S →ₙ* Subsemigroup.closure S :=
   FreeSemigroup.lift fun s : S ↦ ⟨s.1, Subsemigroup.subset_closure s.2⟩
+
 theorem liftToClosure_def (S : Set M) :
     liftToClosure S =
       FreeSemigroup.lift (fun s : S ↦ (⟨s.1, Subsemigroup.subset_closure s.2⟩ :
         Subsemigroup.closure S)) := (rfl)
+
 @[simp, grind =] theorem liftToClosure_of {S : Set M} (s : S) :
     liftToClosure S (FreeSemigroup.of s) = ⟨s.1, Subsemigroup.subset_closure s.2⟩ := (rfl)
+
 @[simp, grind =] theorem val_liftToClosure {S : Set M} (w : FreeSemigroup S) :
     (liftToClosure S w : M) = FreeSemigroup.lift (Subtype.val : S → M) w := by
   induction w using FreeSemigroup.recOnMul with
   | ih1 _ => rfl
   | ih2 _ _ _ ihy => simp [map_mul, ihy]
+
 /-- `PaperLib.Subsemigroup.liftToClosure S` is always surjective onto
 `Subsemigroup.closure S`. -/
 theorem surjective_liftToClosure (S : Set M) : Function.Surjective (liftToClosure S) := by
@@ -545,6 +608,7 @@ theorem surjective_liftToClosure (S : Set M) : Function.Surjective (liftToClosur
   | mul _ _ _ _ ihy ihz =>
     rcases ihy with ⟨u, hu⟩; rcases ihz with ⟨v, hv⟩
     exact ⟨u * v, by rw [map_mul, hu, hv]; rfl⟩
+
 /-- `S` is a free generating set iff `PaperLib.Subsemigroup.liftToClosure S` is bijective. -/
 theorem isFreeOver_iff_bijective_liftToClosure {S : Set M} :
     IsFreeOver S ↔ Function.Bijective (liftToClosure S) := by
@@ -553,9 +617,11 @@ theorem isFreeOver_iff_bijective_liftToClosure {S : Set M} :
     fun ⟨hinj, _⟩ u v h ↦ hinj (Subtype.ext ?_)⟩
   · simpa [val_liftToClosure] using congrArg Subtype.val h
   · simpa [val_liftToClosure] using h
+
 /-- The empty subset of any semigroup is trivially a free generating set. -/
 @[simp, grind .] theorem isFreeOver_empty : IsFreeOver (∅ : Set M) := fun u _ _ ↦
   (Set.notMem_empty u.head.1 u.head.2).elim
+
 /-- Any subset of a free generating set is again a free generating set. -/
 theorem isFreeOver_mono {T S : Set M} (hTS : T ⊆ S) (hS : IsFreeOver S) : IsFreeOver T := by
   rw [isFreeOver_def] at hS ⊢
@@ -614,6 +680,7 @@ theorem isFreeOver_iff_of_mulEquiv_closure {N : Type*} [Semigroup N] {S : Set M}
 theorem IsFreeOver.nonempty_mulEquiv_closure {S : Set M} (hS : IsFreeOver S) :
     Nonempty (FreeSemigroup S ≃* Subsemigroup.closure S) :=
   ⟨MulEquiv.ofBijective (liftToClosure S) (isFreeOver_iff_bijective_liftToClosure.mp hS)⟩
+
 /-- Every element of a free generating set `S` is indecomposable in `Subsemigroup.closure S`. -/
 theorem IsFreeOver.not_exists_mul_eq {S : Set M} (hS : IsFreeOver S) {s : M} (hs : s ∈ S) :
     ¬ ∃ a ∈ Subsemigroup.closure S, ∃ b ∈ Subsemigroup.closure S, a * b = s := by
@@ -757,68 +824,92 @@ variable {A : Type*}
 and second-coordinate concatenations agree in `FreeMonoid A`. -/
 def IsSolution (S : Set (FreeMonoid A × FreeMonoid A)) (w : FreeSemigroup S) : Prop :=
   FreeSemigroup.lift (fun p : S ↦ p.1.1) w = FreeSemigroup.lift (fun p : S ↦ p.1.2) w
+
 theorem isSolution_def (S : Set (FreeMonoid A × FreeMonoid A)) (w : FreeSemigroup S) :
     IsSolution S w =
       (FreeSemigroup.lift (fun p : S ↦ p.1.1) w = FreeSemigroup.lift (fun p : S ↦ p.1.2) w) :=
   (rfl)
+
 theorem isSolution_iff {S : Set (FreeMonoid A × FreeMonoid A)} {w : FreeSemigroup S} :
     IsSolution S w ↔
       FreeSemigroup.lift (fun p : S ↦ p.1.1) w = FreeSemigroup.lift (fun p : S ↦ p.1.2) w :=
   Iff.rfl
+
 @[simp, grind =] theorem isSolution_of_iff {S : Set (FreeMonoid A × FreeMonoid A)} (p : S) :
     IsSolution S (FreeSemigroup.of p) ↔ p.1.1 = p.1.2 := Iff.rfl
+
 /-- An instance `S` of the Post Correspondence Problem **has a solution** if there exists a
 nonempty word `w : FreeSemigroup S` with equal left and right concatenations. -/
 def HasSolution (S : Set (FreeMonoid A × FreeMonoid A)) : Prop :=
   ∃ w : FreeSemigroup S, IsSolution S w
+
 theorem hasSolution_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     HasSolution S = ∃ w : FreeSemigroup S, IsSolution S w := (rfl)
+
 theorem hasSolution_iff {S : Set (FreeMonoid A × FreeMonoid A)} :
     HasSolution S ↔ ∃ w : FreeSemigroup S, IsSolution S w := Iff.rfl
+
 /-- A PCP instance `S` is **nontrivial** if no pair in `S` lies on the diagonal. -/
 def IsNontrivial (S : Set (FreeMonoid A × FreeMonoid A)) : Prop := ∀ p ∈ S, p.1 ≠ p.2
+
 theorem isNontrivial_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     IsNontrivial S = ∀ p ∈ S, p.1 ≠ p.2 := (rfl)
+
 theorem isNontrivial_iff {S : Set (FreeMonoid A × FreeMonoid A)} :
     IsNontrivial S ↔ ∀ p ∈ S, p.1 ≠ p.2 := Iff.rfl
+
 /-- Pairs in a nontrivial PCP instance have distinct coordinates. -/
 theorem IsNontrivial.ne_of_mem {S : Set (FreeMonoid A × FreeMonoid A)} (hN : IsNontrivial S)
     {p : FreeMonoid A × FreeMonoid A} (hp : p ∈ S) : p.1 ≠ p.2 := hN p hp
+
 /-- A PCP instance `S` is **symmetric** if it is closed under swapping coordinates. -/
 def IsSymmetric (S : Set (FreeMonoid A × FreeMonoid A)) : Prop := ∀ p ∈ S, (p.2, p.1) ∈ S
+
 theorem isSymmetric_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     IsSymmetric S = ∀ p ∈ S, (p.2, p.1) ∈ S := (rfl)
+
 theorem isSymmetric_iff {S : Set (FreeMonoid A × FreeMonoid A)} :
     IsSymmetric S ↔ ∀ p ∈ S, (p.2, p.1) ∈ S := Iff.rfl
+
 /-- Membership swap for a symmetric PCP instance. -/
 theorem IsSymmetric.mem_swap {S : Set (FreeMonoid A × FreeMonoid A)} (hSym : IsSymmetric S)
     {p : FreeMonoid A × FreeMonoid A} (hp : p ∈ S) : (p.2, p.1) ∈ S := hSym p hp
+
 /-- The set of all coordinate words appearing in pairs of `S`. -/
 def coordSet (S : Set (FreeMonoid A × FreeMonoid A)) : Set (FreeMonoid A) :=
   {w | ∃ p ∈ S, w = p.1 ∨ w = p.2}
+
 theorem coordSet_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     coordSet S = {w | ∃ p ∈ S, w = p.1 ∨ w = p.2} := (rfl)
+
 @[grind =] theorem mem_coordSet_iff {S : Set (FreeMonoid A × FreeMonoid A)}
     {w : FreeMonoid A} : w ∈ coordSet S ↔ ∃ p ∈ S, w = p.1 ∨ w = p.2 := Iff.rfl
+
 /-- The **diagonal extension** of `S`, adjoining `(w, w)` for every `w ∈ coordSet S`. -/
 def diagExt (S : Set (FreeMonoid A × FreeMonoid A)) : Set (FreeMonoid A × FreeMonoid A) :=
   S ∪ {p | p.1 = p.2 ∧ p.1 ∈ coordSet S}
+
 theorem diagExt_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     diagExt S = S ∪ {p | p.1 = p.2 ∧ p.1 ∈ coordSet S} := (rfl)
+
 @[simp, grind =] theorem mem_diagExt_iff {S : Set (FreeMonoid A × FreeMonoid A)}
     {p : FreeMonoid A × FreeMonoid A} :
     p ∈ diagExt S ↔ p ∈ S ∨ (p.1 = p.2 ∧ p.1 ∈ coordSet S) := Iff.rfl
+
 /-- `S` is contained in its diagonal extension `diagExt S`. -/
 theorem subset_diagExt (S : Set (FreeMonoid A × FreeMonoid A)) : S ⊆ diagExt S :=
   Set.subset_union_left
+
 /-- `S` has a **diagonally augmented solution** if `diagExt S` has a PCP solution using at least
 one pair from `S`. -/
 def HasDiagAugmentedSolution (S : Set (FreeMonoid A × FreeMonoid A)) : Prop :=
   ∃ w : FreeSemigroup (diagExt S), IsSolution (diagExt S) w ∧ ∃ p ∈ w.toList, p.1 ∈ S
+
 theorem hasDiagAugmentedSolution_def (S : Set (FreeMonoid A × FreeMonoid A)) :
     HasDiagAugmentedSolution S =
       ∃ w : FreeSemigroup (diagExt S), IsSolution (diagExt S) w ∧ ∃ p ∈ w.toList, p.1 ∈ S :=
   (rfl)
+
 theorem hasDiagAugmentedSolution_iff {S : Set (FreeMonoid A × FreeMonoid A)} :
     HasDiagAugmentedSolution S ↔
       ∃ w : FreeSemigroup (diagExt S), IsSolution (diagExt S) w ∧ ∃ p ∈ w.toList, p.1 ∈ S :=
@@ -1148,14 +1239,18 @@ section BinaryEncoding
 def bitStringOfNat : ℕ → ℕ → FreeMonoid (Fin 2)
   | 0, _ => 1
   | len + 1, n => FreeMonoid.of ⟨n % 2, Nat.mod_lt n (by decide)⟩ * bitStringOfNat len (n / 2)
+
 @[simp, grind =] theorem bitStringOfNat_zero (n : ℕ) : bitStringOfNat 0 n = 1 := (rfl)
+
 @[simp, grind =] theorem bitStringOfNat_succ (len n : ℕ) :
     bitStringOfNat (len + 1) n =
       FreeMonoid.of ⟨n % 2, Nat.mod_lt n (by decide)⟩ * bitStringOfNat len (n / 2) := (rfl)
+
 /-- `bitStringOfNat len n` always has exact length `len`. -/
 @[simp, grind =] theorem length_toList_bitStringOfNat (len n : ℕ) :
     (bitStringOfNat len n).toList.length = len := by
   induction len generalizing n with | zero => rfl | succ _ ih => simp [bitStringOfNat_succ, ih]
+
 /-- `bitStringOfNat len` is injective on `{n : ℕ | n < 2 ^ len}`. -/
 theorem bitStringOfNat_injOn {len m n : ℕ} (hm : m < 2 ^ len) (hn : n < 2 ^ len)
     (h : bitStringOfNat len m = bitStringOfNat len n) : m = n := by
@@ -1168,6 +1263,7 @@ theorem bitStringOfNat_injOn {len m n : ℕ} (hm : m < 2 ^ len) (hn : n < 2 ^ le
     have hdiv : m / 2 = n / 2 :=
       ih (by rw [pow_succ] at hm; omega) (by rw [pow_succ] at hn; omega) (FreeMonoid.ext hl.2)
     omega
+
 /-- `PaperLib.FreeMonoid.bitStringOfNat` is primitive recursive in both arguments. -/
 theorem primrec₂_bitStringOfNat : Primrec₂ bitStringOfNat := by
   have hbit : Primrec₂ fun (p : ℕ × ℕ) (i : ℕ) ↦
@@ -1197,13 +1293,16 @@ theorem primrec₂_bitStringOfNat : Primrec₂ bitStringOfNat := by
 def fixedLengthBinaryCode {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) (a : A) :
     FreeMonoid (Fin 2) :=
   bitStringOfNat (max (Nat.clog 2 (Fintype.card A)) 1) (e a).1
+
 theorem fixedLengthBinaryCode_def {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) (a : A) :
     fixedLengthBinaryCode e a = bitStringOfNat (max (Nat.clog 2 (Fintype.card A)) 1) (e a).1 :=
   (rfl)
+
 @[simp, grind =] theorem length_fixedLengthBinaryCode {A : Type*} [Fintype A]
     (e : A ≃ Fin (Fintype.card A)) (a : A) :
     (fixedLengthBinaryCode e a).toList.length = max (Nat.clog 2 (Fintype.card A)) 1 :=
   length_toList_bitStringOfNat _ _
+
 /-- `PaperLib.FreeMonoid.fixedLengthBinaryCode e` is injective on `A`. -/
 theorem fixedLengthBinaryCode_injective {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) :
     Function.Injective (fixedLengthBinaryCode e) := fun a b hab ↦ by
@@ -1216,16 +1315,20 @@ theorem fixedLengthBinaryCode_injective {A : Type*} [Fintype A] (e : A ≃ Fin (
 `PaperLib.FreeMonoid.fixedLengthBinaryCode e`. -/
 def fixedLengthBinaryHom {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) :
     FreeMonoid A →* FreeMonoid (Fin 2) := FreeMonoid.lift (fixedLengthBinaryCode e)
+
 theorem fixedLengthBinaryHom_def {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) :
     fixedLengthBinaryHom e = FreeMonoid.lift (fixedLengthBinaryCode e) := (rfl)
+
 @[simp, grind =] theorem fixedLengthBinaryHom_of {A : Type*} [Fintype A]
     (e : A ≃ Fin (Fintype.card A)) (a : A) :
     fixedLengthBinaryHom e (FreeMonoid.of a) = fixedLengthBinaryCode e a := (rfl)
+
 /-- `PaperLib.FreeMonoid.fixedLengthBinaryHom e` is injective. -/
 theorem fixedLengthBinaryHom_injective {A : Type*} [Fintype A] (e : A ≃ Fin (Fintype.card A)) :
     Function.Injective (fixedLengthBinaryHom e) :=
   lift_injective_of_fixed_length (lt_of_lt_of_le Nat.zero_lt_one (le_max_right _ _))
     (length_fixedLengthBinaryCode e) (fixedLengthBinaryCode_injective e)
+
 /-- `PaperLib.FreeMonoid.fixedLengthBinaryHom e` is primitive recursive whenever
 `[Primcodable A]`. -/
 theorem primrec_fixedLengthBinaryHom {A : Type*} [Fintype A] [Primcodable A]
@@ -1236,14 +1339,18 @@ theorem primrec_fixedLengthBinaryHom {A : Type*} [Fintype A] [Primcodable A]
 -/
 def finTwoToAlphaHom {A : Type*} (a₀ a₁ : A) : FreeMonoid (Fin 2) →* FreeMonoid A :=
   FreeMonoid.lift fun i : Fin 2 ↦ if i = 0 then FreeMonoid.of a₀ else FreeMonoid.of a₁
+
 theorem finTwoToAlphaHom_def {A : Type*} (a₀ a₁ : A) :
     finTwoToAlphaHom a₀ a₁ =
       FreeMonoid.lift (fun i : Fin 2 ↦ if i = 0 then FreeMonoid.of a₀ else FreeMonoid.of a₁) :=
   (rfl)
+
 @[simp, grind =] theorem finTwoToAlphaHom_of_zero {A : Type*} (a₀ a₁ : A) :
     finTwoToAlphaHom a₀ a₁ (FreeMonoid.of 0) = FreeMonoid.of a₀ := (rfl)
+
 @[simp, grind =] theorem finTwoToAlphaHom_of_one {A : Type*} (a₀ a₁ : A) :
     finTwoToAlphaHom a₀ a₁ (FreeMonoid.of 1) = FreeMonoid.of a₁ := (rfl)
+
 /-- `PaperLib.FreeMonoid.finTwoToAlphaHom a₀ a₁` is injective whenever `a₀ ≠ a₁`. -/
 theorem finTwoToAlphaHom_injective {A : Type*} {a₀ a₁ : A} (h : a₀ ≠ a₁) :
     Function.Injective (finTwoToAlphaHom a₀ a₁) := by
@@ -1254,6 +1361,7 @@ theorem finTwoToAlphaHom_injective {A : Type*} {a₀ a₁ : A} (h : a₀ ≠ a�
     · exact (h (FreeMonoid.of_injective hij)).elim
     · exact (h (FreeMonoid.of_injective hij).symm).elim
     · rfl
+
 /-- `PaperLib.FreeMonoid.finTwoToAlphaHom a₀ a₁` is primitive recursive whenever
 `[Primcodable A]`. -/
 theorem primrec_finTwoToAlphaHom {A : Type*} [Primcodable A] (a₀ a₁ : A) :
@@ -1266,6 +1374,7 @@ def finFourToFinTwoCode (i : Fin 4) : FreeMonoid (Fin 2) :=
   | 1 => FreeMonoid.of 0 * FreeMonoid.of 1
   | 2 => FreeMonoid.of 1 * FreeMonoid.of 0
   | _ => FreeMonoid.of 1 * FreeMonoid.of 1
+
 theorem finFourToFinTwoCode_def (i : Fin 4) :
     finFourToFinTwoCode i =
       (match i.1 with
@@ -1273,25 +1382,33 @@ theorem finFourToFinTwoCode_def (i : Fin 4) :
         | 1 => FreeMonoid.of 0 * FreeMonoid.of 1
         | 2 => FreeMonoid.of 1 * FreeMonoid.of 0
         | _ => FreeMonoid.of 1 * FreeMonoid.of 1) := (rfl)
+
 /-- Canonical monoid embedding `FreeMonoid (Fin 4) →* FreeMonoid (Fin 2)` sending
 `0 ↦ 00`, `1 ↦ 01`, `2 ↦ 10`, `3 ↦ 11`. -/
 def finFourToFinTwoHom : FreeMonoid (Fin 4) →* FreeMonoid (Fin 2) :=
   FreeMonoid.lift finFourToFinTwoCode
+
 theorem finFourToFinTwoHom_def : finFourToFinTwoHom = FreeMonoid.lift finFourToFinTwoCode := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoHom_of_zero :
     finFourToFinTwoHom (FreeMonoid.of 0) = FreeMonoid.of 0 * FreeMonoid.of 0 := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoHom_of_one :
     finFourToFinTwoHom (FreeMonoid.of 1) = FreeMonoid.of 0 * FreeMonoid.of 1 := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoHom_of_two :
     finFourToFinTwoHom (FreeMonoid.of 2) = FreeMonoid.of 1 * FreeMonoid.of 0 := (rfl)
+
 @[simp, grind =] theorem finFourToFinTwoHom_of_three :
     finFourToFinTwoHom (FreeMonoid.of 3) = FreeMonoid.of 1 * FreeMonoid.of 1 := (rfl)
+
 /-- `PaperLib.FreeMonoid.finFourToFinTwoHom` is injective. -/
 theorem finFourToFinTwoHom_injective : Function.Injective finFourToFinTwoHom := by
   refine lift_injective_of_fixed_length (L := 2) (by decide) (fun i ↦ ?_) (fun i j hij ↦ ?_)
   · fin_cases i <;> rfl
   · fin_cases i <;> fin_cases j <;>
       first | rfl | (have h := congrArg FreeMonoid.toList hij; simp [finFourToFinTwoCode] at h)
+
 /-- `PaperLib.FreeMonoid.finFourToFinTwoHom` is primitive recursive. -/
 theorem primrec_finFourToFinTwoHom : Primrec finFourToFinTwoHom :=
   primrec_lift (Primrec.dom_finite finFourToFinTwoCode)
@@ -1301,10 +1418,13 @@ section ToFreeGroup
 
 /-- Canonical monoid embedding `FreeMonoid A →* FreeGroup A`. -/
 def toFreeGroupHom (A : Type*) : FreeMonoid A →* FreeGroup A := FreeMonoid.lift FreeGroup.of
+
 theorem toFreeGroupHom_def (A : Type*) :
     toFreeGroupHom A = FreeMonoid.lift (FreeGroup.of : A → FreeGroup A) := (rfl)
+
 @[simp, grind =] theorem toFreeGroupHom_of {A : Type*} (a : A) :
     toFreeGroupHom A (FreeMonoid.of a) = FreeGroup.of a := (rfl)
+
 /-- Explicit signed-word representation of `PaperLib.FreeMonoid.toFreeGroupHom`. -/
 theorem toFreeGroupHom_eq_mk {A : Type*} (w : FreeMonoid A) :
     toFreeGroupHom A w = FreeGroup.mk (w.toList.map fun a ↦ (a, true)) := by

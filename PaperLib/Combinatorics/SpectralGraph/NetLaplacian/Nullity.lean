@@ -92,6 +92,7 @@ noncomputable def netAdjMatrix [AddGroupWithOne R] : Matrix V V R :=
 
 theorem netAdjMatrix_def [AddGroupWithOne R] :
     Γ.netAdjMatrix R = Matrix.of fun u v ↦ (Γ.adjSign u v : R) := rfl
+
 @[simp, grind =] theorem netAdjMatrix_apply [AddGroupWithOne R] (u v : V) :
     Γ.netAdjMatrix R u v = (Γ.adjSign u v : R) := rfl
 
@@ -123,8 +124,10 @@ noncomputable def netDegMatrix [AddGroupWithOne R] : Matrix V V R :=
 
 theorem netDegMatrix_def [AddGroupWithOne R] :
     Γ.netDegMatrix R = Matrix.diagonal fun v ↦ (Γ.netDegree v : R) := rfl
+
 @[simp] theorem netDegMatrix_apply_eq [AddGroupWithOne R] (v : V) :
     Γ.netDegMatrix R v v = (Γ.netDegree v : R) := by simp [netDegMatrix_def]
+
 @[simp] theorem netDegMatrix_apply_ne [AddGroupWithOne R] {u v : V} (h : u ≠ v) :
     Γ.netDegMatrix R u v = 0 := by simp [netDegMatrix_def, h]
 
@@ -151,16 +154,21 @@ noncomputable def netLapMatrix [AddGroupWithOne R] : Matrix V V R :=
 
 theorem netLapMatrix_def [AddGroupWithOne R] :
     Γ.netLapMatrix R = Γ.netDegMatrix R - Γ.netAdjMatrix R := rfl
+
 @[simp] theorem netLapMatrix_apply_self [AddGroupWithOne R] (v : V) :
     Γ.netLapMatrix R v v = (Γ.netDegree v : R) := by simp [netLapMatrix_def]
+
 @[simp] theorem netLapMatrix_apply_of_ne [AddGroupWithOne R] {u v : V} (h : u ≠ v) :
     Γ.netLapMatrix R u v = -(Γ.adjSign u v : R) := by simp [netLapMatrix_def, h]
+
 theorem netLapMatrix_apply_of_pos_adj [AddGroupWithOne R] {u v : V} (h : Γ.pos.Adj u v) :
     Γ.netLapMatrix R u v = -1 := by
   rw [netLapMatrix_apply_of_ne Γ R h.ne, Γ.adjSign_eq_one_iff.mpr h, Int.cast_one]
+
 theorem netLapMatrix_apply_of_neg_adj [AddGroupWithOne R] {u v : V} (h : Γ.neg.Adj u v) :
     Γ.netLapMatrix R u v = 1 := by
   simp [netLapMatrix_apply_of_ne Γ R h.ne, Γ.adjSign_eq_neg_one_iff.mpr h]
+
 theorem netLapMatrix_apply_of_not_adj [AddGroupWithOne R] {u v : V} (huv : u ≠ v)
     (h : ¬Γ.toSimpleGraph.Adj u v) : Γ.netLapMatrix R u v = 0 := by
   rw [netLapMatrix_apply_of_ne Γ R huv, Γ.adjSign_eq_zero_iff.mpr h, Int.cast_zero, neg_zero]
@@ -300,6 +308,7 @@ noncomputable def netLapEigenvalues (Γ : SignedSimpleGraph V) : Fin (Fintype.ca
 
 theorem netLapEigenvalues_def (Γ : SignedSimpleGraph V) :
     Γ.netLapEigenvalues = by classical exact (Γ.isHermitian_netLapMatrix ℝ).eigenvalues₀ := rfl
+
 theorem netLapEigenvalues_eq [DecidableEq V] (Γ : SignedSimpleGraph V) :
     Γ.netLapEigenvalues = (Γ.isHermitian_netLapMatrix ℝ).eigenvalues₀ := by
   dsimp only [netLapEigenvalues]
@@ -343,6 +352,7 @@ noncomputable def netLapRank (Γ : SignedSimpleGraph V) : ℕ := by
 
 theorem netLapRank_def (Γ : SignedSimpleGraph V) :
     Γ.netLapRank = by classical exact (Γ.netLapMatrix ℝ).rank := rfl
+
 theorem netLapRank_eq_rank [DecidableEq V] (Γ : SignedSimpleGraph V) :
     Γ.netLapRank = (Γ.netLapMatrix ℝ).rank := by
   dsimp only [netLapRank]
@@ -355,6 +365,7 @@ noncomputable def netLapNullity (Γ : SignedSimpleGraph V) : ℕ := by
 theorem netLapNullity_def (Γ : SignedSimpleGraph V) :
     Γ.netLapNullity = by
       classical exact Module.finrank ℝ (LinearMap.ker (Γ.netLapMatrix ℝ).mulVecLin) := rfl
+
 theorem netLapNullity_eq_finrank_ker [DecidableEq V] (Γ : SignedSimpleGraph V) :
     Γ.netLapNullity = Module.finrank ℝ (LinearMap.ker (Γ.netLapMatrix ℝ).mulVecLin) := by
   dsimp only [netLapNullity]

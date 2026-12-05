@@ -188,6 +188,7 @@ section RationalCriterion
 $F(\delta) := 2 \ln(1 + \sqrt{1 - \delta}) / (-\ln(1 - \delta))$. -/
 noncomputable def nonEqGridKappa2Real (δ : ℝ) : ℝ :=
   2 * Real.log (1 + Real.sqrt (1 - δ)) / (-Real.log (1 - δ))
+
 theorem nonEqGridKappa2Real_def (δ : ℝ) :
     nonEqGridKappa2Real δ = 2 * Real.log (1 + Real.sqrt (1 - δ)) / (-Real.log (1 - δ)) := rfl
 
@@ -218,12 +219,16 @@ theorem nonEqGridKappa_two_eq_iff_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1
 
 /-- Rational lower proxy $u_{\mathrm{lo}}(\delta) = \delta / 4 + \delta^2 / 16$. -/
 noncomputable def kappa2ULo (δ : ℝ) : ℝ := δ / 4 + δ ^ 2 / 16
+
 theorem kappa2ULo_def (δ : ℝ) : kappa2ULo δ = δ / 4 + δ ^ 2 / 16 := rfl
+
 @[simp, grind =] theorem kappa2ULo_zero : kappa2ULo 0 = 0 := by simp [kappa2ULo_def]
 
 /-- Rational upper proxy $u_{\mathrm{hi}}(\delta) = \delta / 4 + \delta^2 / 16 + \delta^3 / 20$. -/
 noncomputable def kappa2UHi (δ : ℝ) : ℝ := δ / 4 + δ ^ 2 / 16 + δ ^ 3 / 20
+
 theorem kappa2UHi_def (δ : ℝ) : kappa2UHi δ = δ / 4 + δ ^ 2 / 16 + δ ^ 3 / 20 := rfl
+
 @[simp, grind =] theorem kappa2UHi_zero : kappa2UHi 0 = 0 := by simp [kappa2UHi_def]
 
 /-- Certified rational lower bound $F_{\mathrm{lo}}(\delta)$ for $F(\delta)$ on $(0, 1/2]$. -/
@@ -231,6 +236,7 @@ noncomputable def kappa2Lower (δ : ℝ) : ℝ :=
   2 * ((693147179 / 1000000000 : ℝ) - kappa2UHi δ - kappa2UHi δ ^ 2 / 2 -
       kappa2UHi δ ^ 3 / (3 * (1 - kappa2UHi δ))) /
     (δ + δ ^ 2 / 2 + δ ^ 3 / (3 * (1 - δ)))
+
 theorem kappa2Lower_def (δ : ℝ) :
     kappa2Lower δ =
       2 * ((693147179 / 1000000000 : ℝ) - kappa2UHi δ - kappa2UHi δ ^ 2 / 2 -
@@ -241,6 +247,7 @@ theorem kappa2Lower_def (δ : ℝ) :
 noncomputable def kappa2Upper (δ : ℝ) : ℝ :=
   2 * ((693147181 / 1000000000 : ℝ) - kappa2ULo δ - kappa2ULo δ ^ 2 / 2) /
     (δ + δ ^ 2 / 2 + δ ^ 3 / 3)
+
 theorem kappa2Upper_def (δ : ℝ) :
     kappa2Upper δ =
       2 * ((693147181 / 1000000000 : ℝ) - kappa2ULo δ - kappa2ULo δ ^ 2 / 2) /
@@ -401,74 +408,92 @@ section ReciprocalBenchmarks
 theorem nonEqGridKappa_two_inv_2 : nonEqGridKappa (1 / 2 : ℝ) 2 = 2 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/3, 2) = 3$. -/
 theorem nonEqGridKappa_two_inv_3 : nonEqGridKappa (1 / 3 : ℝ) 2 = 3 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/4, 2) = 5$. -/
 theorem nonEqGridKappa_two_inv_4 : nonEqGridKappa (1 / 4 : ℝ) 2 = 5 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/5, 2) = 6$. -/
 theorem nonEqGridKappa_two_inv_5 : nonEqGridKappa (1 / 5 : ℝ) 2 = 6 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/6, 2) = 8$. -/
 theorem nonEqGridKappa_two_inv_6 : nonEqGridKappa (1 / 6 : ℝ) 2 = 8 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/7, 2) = 9$. -/
 theorem nonEqGridKappa_two_inv_7 : nonEqGridKappa (1 / 7 : ℝ) 2 = 9 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/8, 2) = 10$. -/
 theorem nonEqGridKappa_two_inv_8 : nonEqGridKappa (1 / 8 : ℝ) 2 = 10 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/9, 2) = 12$. -/
 theorem nonEqGridKappa_two_inv_9 : nonEqGridKappa (1 / 9 : ℝ) 2 = 12 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/10, 2) = 13$. -/
 theorem nonEqGridKappa_two_inv_10 : nonEqGridKappa (1 / 10 : ℝ) 2 = 13 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/11, 2) = 15$. -/
 theorem nonEqGridKappa_two_inv_11 : nonEqGridKappa (1 / 11 : ℝ) 2 = 15 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/12, 2) = 16$. -/
 theorem nonEqGridKappa_two_inv_12 : nonEqGridKappa (1 / 12 : ℝ) 2 = 16 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/13, 2) = 17$. -/
 theorem nonEqGridKappa_two_inv_13 : nonEqGridKappa (1 / 13 : ℝ) 2 = 17 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/14, 2) = 19$. -/
 theorem nonEqGridKappa_two_inv_14 : nonEqGridKappa (1 / 14 : ℝ) 2 = 19 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/15, 2) = 20$. -/
 theorem nonEqGridKappa_two_inv_15 : nonEqGridKappa (1 / 15 : ℝ) 2 = 20 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/16, 2) = 21$. -/
 theorem nonEqGridKappa_two_inv_16 : nonEqGridKappa (1 / 16 : ℝ) 2 = 21 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/17, 2) = 23$. -/
 theorem nonEqGridKappa_two_inv_17 : nonEqGridKappa (1 / 17 : ℝ) 2 = 23 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/18, 2) = 24$. -/
 theorem nonEqGridKappa_two_inv_18 : nonEqGridKappa (1 / 18 : ℝ) 2 = 24 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/19, 2) = 26$. -/
 theorem nonEqGridKappa_two_inv_19 : nonEqGridKappa (1 / 19 : ℝ) 2 = 26 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
     (by norm_num) (by norm_num)
+
 /-- Exact value $\kappa(1/20, 2) = 27$. -/
 theorem nonEqGridKappa_two_inv_20 : nonEqGridKappa (1 / 20 : ℝ) 2 = 27 :=
   nonEqGridKappa_two_eq_of_pow_bounds (by norm_num) (by norm_num) (by omega)
@@ -481,32 +506,39 @@ section TableBenchmarks
 /-- Exact stopping index $\kappa(0.25, 2) = 5$. -/
 theorem nonEqGridKappa_two_0_25 : nonEqGridKappa (0.25 : ℝ) 2 = 5 := by
   rw [show (0.25 : ℝ) = 1 / 4 by norm_num]; exact nonEqGridKappa_two_inv_4
+
 /-- Exact stopping index $\kappa(0.1, 2) = 13$. -/
 theorem nonEqGridKappa_two_0_1 : nonEqGridKappa (0.1 : ℝ) 2 = 13 := by
   rw [show (0.1 : ℝ) = 1 / 10 by norm_num]; exact nonEqGridKappa_two_inv_10
+
 /-- Exact stopping index $\kappa(0.05, 2) = 27$. -/
 theorem nonEqGridKappa_two_0_05 : nonEqGridKappa (0.05 : ℝ) 2 = 27 := by
   rw [show (0.05 : ℝ) = 1 / 20 by norm_num]; exact nonEqGridKappa_two_inv_20
+
 /-- Exact stopping index $\kappa(0.01, 2) = 138$. -/
 theorem nonEqGridKappa_two_0_01 : nonEqGridKappa (0.01 : ℝ) 2 = 138 :=
   nonEqGridKappa_two_eq_of_rational_bounds (by norm_num) (by norm_num) (by omega)
     (by rw [kappa2Lower_def, kappa2UHi_def]; norm_num)
     (by rw [kappa2Upper_def, kappa2ULo_def]; norm_num)
+
 /-- Exact stopping index $\kappa(0.005, 2) = 277$. -/
 theorem nonEqGridKappa_two_0_005 : nonEqGridKappa (0.005 : ℝ) 2 = 277 :=
   nonEqGridKappa_two_eq_of_rational_bounds (by norm_num) (by norm_num) (by omega)
     (by rw [kappa2Lower_def, kappa2UHi_def]; norm_num)
     (by rw [kappa2Upper_def, kappa2ULo_def]; norm_num)
+
 /-- Exact stopping index $\kappa(0.001, 2) = 1386$. -/
 theorem nonEqGridKappa_two_0_001 : nonEqGridKappa (0.001 : ℝ) 2 = 1386 :=
   nonEqGridKappa_two_eq_of_rational_bounds (by norm_num) (by norm_num) (by omega)
     (by rw [kappa2Lower_def, kappa2UHi_def]; norm_num)
     (by rw [kappa2Upper_def, kappa2ULo_def]; norm_num)
+
 /-- Exact stopping index $\kappa(0.0005, 2) = 2772$. -/
 theorem nonEqGridKappa_two_0_0005 : nonEqGridKappa (0.0005 : ℝ) 2 = 2772 :=
   nonEqGridKappa_two_eq_of_rational_bounds (by norm_num) (by norm_num) (by omega)
     (by rw [kappa2Lower_def, kappa2UHi_def]; norm_num)
     (by rw [kappa2Upper_def, kappa2ULo_def]; norm_num)
+
 /-- Exact stopping index $\kappa(0.0001, 2) = 13862$. -/
 theorem nonEqGridKappa_two_0_0001 : nonEqGridKappa (0.0001 : ℝ) 2 = 13862 :=
   nonEqGridKappa_two_eq_of_rational_bounds (by norm_num) (by norm_num) (by omega)
@@ -517,30 +549,37 @@ theorem nonEqGridKappa_two_0_0001 : nonEqGridKappa (0.0001 : ℝ) 2 = 13862 :=
 theorem card_nonEqGridCells_two_0_25 : (nonEqGridCells (0.25 : ℝ) 2).card = 36 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_25
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.1}| = 196$. -/
 theorem card_nonEqGridCells_two_0_1 : (nonEqGridCells (0.1 : ℝ) 2).card = 196 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_1
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.05}| = 784$. -/
 theorem card_nonEqGridCells_two_0_05 : (nonEqGridCells (0.05 : ℝ) 2).card = 784 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_05
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.01}| = 19\,321$. -/
 theorem card_nonEqGridCells_two_0_01 : (nonEqGridCells (0.01 : ℝ) 2).card = 19321 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_01
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.005}| = 77\,284$. -/
 theorem card_nonEqGridCells_two_0_005 : (nonEqGridCells (0.005 : ℝ) 2).card = 77284 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_005
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.001}| = 1\,923\,769$. -/
 theorem card_nonEqGridCells_two_0_001 : (nonEqGridCells (0.001 : ℝ) 2).card = 1923769 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_001
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.0005}| = 7\,689\,529$. -/
 theorem card_nonEqGridCells_two_0_0005 : (nonEqGridCells (0.0005 : ℝ) 2).card = 7689529 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)
     nonEqGridKappa_two_0_0005
+
 /-- Exact grid-cover cardinality $|\mathcal{G}_{0.0001}| = 192\,182\,769$. -/
 theorem card_nonEqGridCells_two_0_0001 : (nonEqGridCells (0.0001 : ℝ) 2).card = 192182769 := by
   simpa using card_nonEqGridCells_two_eq_of_kappa_eq (by norm_num) (by norm_num)

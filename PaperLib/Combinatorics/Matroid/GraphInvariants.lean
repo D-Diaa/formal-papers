@@ -95,12 +95,14 @@ variable {α β : Type*} {M : Matroid α} {P : Matroid β} {C : Set α}
 
 /-- The natural-number girth `natGirth M : ℕ` of `M`, equal to `M.girth.toNat`. -/
 noncomputable def natGirth (M : Matroid α) : ℕ := M.girth.toNat
+
 /-- Unfolded definition of `PaperLib.Matroid.natGirth`. -/
 lemma natGirth_def (M : Matroid α) : natGirth M = M.girth.toNat := by rfl
 
 /-- Bundled matroid isomorphisms preserve natural-number girth. -/
 theorem Iso.natGirth_eq (e : M.Iso P) : natGirth M = natGirth P := by
   rw [natGirth_def, natGirth_def, e.girth_eq]
+
 /-- Propositional matroid isomorphism (`IsIso`) preserves natural-number girth. -/
 theorem IsIso.natGirth_eq (h : M.IsIso P) : natGirth M = natGirth P :=
   let ⟨e⟩ := h; Iso.natGirth_eq e
@@ -237,6 +239,7 @@ variable {α β : Type*} {M : Matroid α} {P : Matroid β} {k : ℕ}
 /-- The number `circuitCount M k` of `k`-element circuits of a matroid `M`. -/
 noncomputable def circuitCount (M : Matroid α) (k : ℕ) : ℕ :=
   {C : Set α | M.IsCircuit C ∧ C.ncard = k}.ncard
+
 /-- Unfolded definition of `PaperLib.Matroid.circuitCount`. -/
 lemma circuitCount_def (M : Matroid α) (k : ℕ) :
     circuitCount M k = {C : Set α | M.IsCircuit C ∧ C.ncard = k}.ncard := by rfl
@@ -251,6 +254,7 @@ theorem Iso.circuitCount_eq (e : M.Iso P) (k : ℕ) : circuitCount M k = circuit
       ⟨(e.symm.isCircuit_image_iff hD.subset_ground).mpr hD,
         by rw [e.symm.ncard_image hD.subset_ground, hcard]⟩,
       e.image_symm_image hD.subset_ground⟩⟩
+
 /-- Propositional matroid isomorphism (`IsIso`) preserves `k`-circuit counts for every `k : ℕ`. -/
 theorem IsIso.circuitCount_eq (h : M.IsIso P) (k : ℕ) : circuitCount M k = circuitCount P k :=
   let ⟨e⟩ := h; Iso.circuitCount_eq e k
@@ -291,12 +295,15 @@ variable {α β : Type*} {M : Matroid α} {P : Matroid β} {H : Set α}
 `sSup (Set.ncard '' {H : Set α | M.IsHyperplane H})` (`0` when `M` has no hyperplanes). -/
 noncomputable def maxHyperplaneCard (M : Matroid α) : ℕ :=
   sSup (Set.ncard '' {H : Set α | M.IsHyperplane H})
+
 /-- The number `hyperplaneCount M k` of `k`-element hyperplanes of a matroid `M`. -/
 noncomputable def hyperplaneCount (M : Matroid α) (k : ℕ) : ℕ :=
   {H : Set α | M.IsHyperplane H ∧ H.ncard = k}.ncard
+
 /-- Unfolded definition of `PaperLib.Matroid.maxHyperplaneCard`. -/
 lemma maxHyperplaneCard_def (M : Matroid α) :
     maxHyperplaneCard M = sSup (Set.ncard '' {H : Set α | M.IsHyperplane H}) := by rfl
+
 /-- Unfolded definition of `PaperLib.Matroid.hyperplaneCount`. -/
 lemma hyperplaneCount_def (M : Matroid α) (k : ℕ) :
     hyperplaneCount M k = {H : Set α | M.IsHyperplane H ∧ H.ncard = k}.ncard := by rfl
@@ -318,6 +325,7 @@ theorem Iso.maxHyperplaneCard_eq (e : M.Iso P) :
     fun ⟨K, hK, hcard⟩ ↦ ⟨e.symm.image K,
       (Iso.isHyperplane_image_iff e.symm hK.subset_ground).mpr hK,
       by rw [e.symm.ncard_image hK.subset_ground, hcard]⟩⟩
+
 /-- Propositional matroid isomorphism (`IsIso`) preserves `maxHyperplaneCard`. -/
 theorem IsIso.maxHyperplaneCard_eq (h : M.IsIso P) :
     maxHyperplaneCard M = maxHyperplaneCard P := let ⟨e⟩ := h; Iso.maxHyperplaneCard_eq e
@@ -334,6 +342,7 @@ theorem Iso.hyperplaneCount_eq (e : M.Iso P) (k : ℕ) :
       ⟨(Iso.isHyperplane_image_iff e.symm hK.subset_ground).mpr hK,
         by rw [e.symm.ncard_image hK.subset_ground, hcard]⟩,
       e.image_symm_image hK.subset_ground⟩⟩
+
 /-- Propositional matroid isomorphism (`IsIso`) preserves `k`-hyperplane counts. -/
 theorem IsIso.hyperplaneCount_eq (h : M.IsIso P) (k : ℕ) :
     hyperplaneCount M k = hyperplaneCount P k := let ⟨e⟩ := h; Iso.hyperplaneCount_eq e k
@@ -376,6 +385,7 @@ theorem isGreatest_maxHyperplaneCard [M.Finite] (hr₁ : 1 ≤ M.rank) :
 theorem exists_isHyperplane_ncard_eq_maxHyperplaneCard [M.Finite] (hr₁ : 1 ≤ M.rank) :
     ∃ H, M.IsHyperplane H ∧ H.ncard = maxHyperplaneCard M := by
   simpa only [mem_image, mem_ofPred_eq] using (isGreatest_maxHyperplaneCard hr₁).1
+
 /-- In a finite matroid `M` of rank at least `1`, `M.rank - 1 ≤ maxHyperplaneCard M`. -/
 theorem rank_sub_one_le_maxHyperplaneCard [M.Finite] (hr₁ : 1 ≤ M.rank) :
     M.rank - 1 ≤ maxHyperplaneCard M := by
@@ -390,6 +400,7 @@ theorem maxHyperplaneCard_le_ncard_sub_one [M.Finite] (hr₁ : 1 ≤ M.rank) :
   obtain ⟨H, hH, hHcard⟩ := exists_isHyperplane_ncard_eq_maxHyperplaneCard hr₁
   have hlt : H.ncard < M.E.ncard := ncard_lt_ncard hH.ssubset_ground M.ground_finite
   omega
+
 /-- In a finite matroid `M` of rank at least `1`, `1 ≤ hyperplaneCount M (maxHyperplaneCard M)`. -/
 theorem one_le_hyperplaneCount_maxHyperplaneCard [M.Finite] (hr₁ : 1 ≤ M.rank) :
     1 ≤ hyperplaneCount M (maxHyperplaneCard M) := by
@@ -520,9 +531,11 @@ noncomputable def girth (G : Graph α β) : ℕ := (egirth G).toNat
 `w : G.Walk u u` based at an actual vertex `u ∈ V(G)`. -/
 def IsCycleSubgraph (G H : Graph α β) : Prop :=
   ∃ u ∈ V(G), ∃ w : G.Walk u u, w.IsCycle ∧ G.walkGraph w = H
+
 /-- The number `cycleCount G k` of cycle subgraphs of `G` having `k` edges. -/
 noncomputable def cycleCount (G : Graph α β) (k : ℕ) : ℕ :=
   {H : Graph α β | IsCycleSubgraph G H ∧ E(H).ncard = k}.ncard
+
 /-- The number `edgeCutCount G k` of `k`-element edge cuts of `G`. -/
 noncomputable def edgeCutCount (G : Graph α β) (k : ℕ) : ℕ :=
   {F : Set β | G.IsEdgeCut F ∧ F.ncard = k}.ncard
@@ -530,14 +543,18 @@ noncomputable def edgeCutCount (G : Graph α β) (k : ℕ) : ℕ :=
 /-- Unfolded definition of `PaperLib.Graph.egirth`. -/
 theorem egirth_def (G : Graph α β) :
     egirth G = ⨅ (u : α) (w : G.Walk u u) (_ : w.IsCycle), (w.length : ℕ∞) := by rfl
+
 /-- Unfolded definition of `PaperLib.Graph.girth`. -/
 theorem girth_def (G : Graph α β) : girth G = (egirth G).toNat := by rfl
+
 /-- Unfolded definition of `PaperLib.Graph.IsCycleSubgraph`. -/
 theorem isCycleSubgraph_def (G H : Graph α β) :
     IsCycleSubgraph G H = (∃ u ∈ V(G), ∃ w : G.Walk u u, w.IsCycle ∧ G.walkGraph w = H) := by rfl
+
 /-- Unfolded definition of `PaperLib.Graph.cycleCount`. -/
 theorem cycleCount_def (G : Graph α β) (k : ℕ) :
     cycleCount G k = {H : Graph α β | IsCycleSubgraph G H ∧ E(H).ncard = k}.ncard := by rfl
+
 /-- Unfolded definition of `PaperLib.Graph.edgeCutCount`. -/
 theorem edgeCutCount_def (G : Graph α β) (k : ℕ) :
     edgeCutCount G k = {F : Set β | G.IsEdgeCut F ∧ F.ncard = k}.ncard := by rfl

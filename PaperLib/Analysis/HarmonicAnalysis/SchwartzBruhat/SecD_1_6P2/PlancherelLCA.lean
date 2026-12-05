@@ -77,9 +77,11 @@ def involutionCc (f : C_c(G, ℂ)) : C_c(G, ℂ) where
 
 /-- Definitional unfolding of `involutionCc`. -/
 theorem involutionCc_def (f : C_c(G, ℂ)) (x : G) : involutionCc f x = star (f x⁻¹) := by rfl
+
 /-- Evaluation formula for `involutionCc`. -/
 @[simp, grind =] theorem involutionCc_apply (f : C_c(G, ℂ)) (x : G) :
     involutionCc f x = star (f x⁻¹) := by rfl
+
 /-- The involution `involutionCc` is involutive. -/
 @[simp] theorem involutionCc_involutionCc (f : C_c(G, ℂ)) : involutionCc (involutionCc f) = f := by
   ext x; simp
@@ -119,6 +121,7 @@ def convCc [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [IsFiniteMeasureO
 theorem convCc_def [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [IsFiniteMeasureOnCompacts μ] (f g : C_c(G, ℂ)) (x : G) :
     convCc μ f g x = ∫ y, f y * g (y⁻¹ * x) ∂μ := by rfl
+
 /-- Evaluation formula for `convCc`. -/
 @[simp, grind =] theorem convCc_apply [MeasurableSpace G] [BorelSpace G] (μ : Measure G)
     [IsFiniteMeasureOnCompacts μ] (f g : C_c(G, ℂ)) (x : G) :

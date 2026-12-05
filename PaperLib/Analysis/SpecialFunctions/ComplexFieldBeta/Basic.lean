@@ -100,8 +100,11 @@ theorem ext_of_fst_snd {α β : FieldExponent} (hfst : α.fst = β.fst) (hsnd : 
   exact Int.cast_injective hdiff
 
 instance : Zero FieldExponent := ⟨⟨0, 0⟩⟩
+
 instance : Add FieldExponent := ⟨fun α β ↦ ⟨α.fst + β.fst, α.diff + β.diff⟩⟩
+
 instance : Neg FieldExponent := ⟨fun α ↦ ⟨-α.fst, -α.diff⟩⟩
+
 instance : Sub FieldExponent := ⟨fun α β ↦ ⟨α.fst - β.fst, α.diff - β.diff⟩⟩
 
 /-- The canonical additive commutative group structure on `FieldExponent`, inherited from

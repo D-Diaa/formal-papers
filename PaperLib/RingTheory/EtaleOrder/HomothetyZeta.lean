@@ -348,24 +348,29 @@ private noncomputable def redHomD (D : ℕ) :
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_apply (D : ℕ) (x : prodIntegerOrder K L) (i : ι) :
     redHomD (K := K) (L := L) D x i = Ideal.Quotient.mk (𝓂[L i] ^ D) ⟨x.1 i, x.2 i⟩ := rfl
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_zero (D : ℕ) : redHomD (K := K) (L := L) D 0 = 0 :=
   (redHomD (K := K) (L := L) D).map_zero'
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_add (D : ℕ) (x y : prodIntegerOrder K L) :
     redHomD (K := K) (L := L) D (x + y) =
       redHomD (K := K) (L := L) D x + redHomD (K := K) (L := L) D y :=
   (redHomD (K := K) (L := L) D).map_add' x y
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_mul (D : ℕ) (x y : prodIntegerOrder K L) :
     redHomD (K := K) (L := L) D (x * y) =
       redHomD (K := K) (L := L) D x * redHomD (K := K) (L := L) D y :=
   (redHomD (K := K) (L := L) D).map_mul' x y
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_sub (D : ℕ) (x y : prodIntegerOrder K L) :
     redHomD (K := K) (L := L) D (x - y) =
       redHomD (K := K) (L := L) D x - redHomD (K := K) (L := L) D y :=
   _root_.funext fun i ↦ (Ideal.Quotient.mk (𝓂[L i] ^ D)).map_sub ⟨x.1 i, x.2 i⟩ ⟨y.1 i, y.2 i⟩
+
 omit [TopologicalSpace K] [IsNonarchimedeanLocalField K] in
 private lemma redHomD_surjective (D : ℕ) : Function.Surjective (redHomD (K := K) (L := L) D) :=
   fun z ↦ by
@@ -393,6 +398,7 @@ private noncomputable def prodUnitEmbed : (∀ i, 𝒪[L i]ˣ) →* (∀ i, L i)
 omit [∀ i, TopologicalSpace (L i)] [∀ i, IsNonarchimedeanLocalField (L i)] in
 private lemma prodUnitEmbed_apply (u : ∀ i, 𝒪[L i]ˣ) (i : ι) :
     (prodUnitEmbed u : ∀ j, L j) i = ((u i : 𝒪[L i]) : L i) := rfl
+
 omit [∀ i, TopologicalSpace (L i)] [∀ i, IsNonarchimedeanLocalField (L i)] in
 private lemma prodUnitEmbed_injective : Function.Injective (prodUnitEmbed (L := L)) :=
   fun _ _ h ↦ _root_.funext fun i ↦ Units.ext (Subtype.ext (congrFun (congrArg Units.val h) i))

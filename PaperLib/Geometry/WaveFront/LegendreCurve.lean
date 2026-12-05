@@ -459,8 +459,10 @@ theorem IsRegularPlaneCurveOn.norm_regularNormal {I : Set ℝ} {γ : ℝ → ℝ
 
 @[simp] theorem inner_regularTangent_regularNormal (I : Set ℝ) (γ : ℝ → ℝ²) (t : ℝ) :
     ⟪regularTangent I γ t, regularNormal I γ t⟫_ℝ = 0 := inner_self_rot90 _
+
 @[simp] theorem inner_regularNormal_regularTangent (I : Set ℝ) (γ : ℝ → ℝ²) (t : ℝ) :
     ⟪regularNormal I γ t, regularTangent I γ t⟫_ℝ = 0 := inner_rot90_self _
+
 @[simp] theorem rot90_regularNormal (I : Set ℝ) (γ : ℝ → ℝ²) (t : ℝ) :
     rot90 (regularNormal I γ t) = -regularTangent I γ t := rot90_rot90 _
 
@@ -683,19 +685,27 @@ theorem IsLegendreCurveOn.isPlanarFrontalOn {I : Set ℝ} {γ ν : ℝ → ℝ²
 noncomputable def legendreMu (ν : ℝ → ℝ²) (t : ℝ) : ℝ² := rot90 (ν t)
 
 theorem legendreMu_def (ν : ℝ → ℝ²) (t : ℝ) : legendreMu ν t = rot90 (ν t) := by rfl
+
 theorem legendreMu_apply (ν : ℝ → ℝ²) (t : ℝ) : legendreMu ν t = rot90 (ν t) := by rfl
+
 @[simp] theorem legendreMu_apply_zero (ν : ℝ → ℝ²) (t : ℝ) :
     legendreMu ν t 0 = -ν t 1 := by simp [legendreMu_def]
+
 @[simp] theorem legendreMu_apply_one (ν : ℝ → ℝ²) (t : ℝ) :
     legendreMu ν t 1 = ν t 0 := by simp [legendreMu_def]
+
 @[simp] theorem norm_legendreMu (ν : ℝ → ℝ²) (t : ℝ) : ‖legendreMu ν t‖ = ‖ν t‖ := by
   rw [legendreMu_def, norm_rot90]
+
 @[simp] theorem inner_legendreMu_self (ν : ℝ → ℝ²) (t : ℝ) :
     ⟪legendreMu ν t, ν t⟫_ℝ = 0 := by rw [legendreMu_def, inner_rot90_self]
+
 @[simp] theorem inner_self_legendreMu (ν : ℝ → ℝ²) (t : ℝ) :
     ⟪ν t, legendreMu ν t⟫_ℝ = 0 := by rw [legendreMu_def, inner_self_rot90]
+
 @[simp] theorem rot90_legendreMu (ν : ℝ → ℝ²) (t : ℝ) : rot90 (legendreMu ν t) = -ν t := by
   rw [legendreMu_def, rot90_rot90]
+
 @[simp] theorem legendreMu_neg (ν : ℝ → ℝ²) (t : ℝ) :
     legendreMu (-ν) t = -legendreMu ν t := by simp [legendreMu_def]
 
@@ -1062,8 +1072,11 @@ theorem IsLegendreCurveOn.legendreL_eq_planarSignedCurvatureOn_mul_abs_beta
 noncomputable def unitCircle (t : ℝ) : ℝ² := WithLp.toLp 2 ![Real.cos t, Real.sin t]
 
 theorem unitCircle_def (t : ℝ) : unitCircle t = WithLp.toLp 2 ![Real.cos t, Real.sin t] := by rfl
+
 @[simp] theorem unitCircle_apply_zero (t : ℝ) : unitCircle t 0 = Real.cos t := by rfl
+
 @[simp] theorem unitCircle_apply_one (t : ℝ) : unitCircle t 1 = Real.sin t := by rfl
+
 @[simp] theorem norm_unitCircle (t : ℝ) : ‖unitCircle t‖ = 1 := by
   refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
   rw [norm_sq_eq_coords]; simp [Real.cos_sq_add_sin_sq]

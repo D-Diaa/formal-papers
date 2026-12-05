@@ -105,10 +105,12 @@ for every non-semi-edge dart `e` of `G` (without requiring linear independence o
 @[expose] def IsCongruentOn (G : SemiEdgeGraph V D) {A : Type*} [CommRing A] (α : D → A)
     (f : V → A) : Prop :=
   ∀ ⦃e : D⦄, ¬ G.IsSemiEdge e → α e ∣ (f (G.inc e) - f (G.term e))
+
 /-- Definitional unfolding of `PaperLib.SemiEdgeGraph.IsCongruentOn`. -/
 theorem isCongruentOn_def (G : SemiEdgeGraph V D) {A : Type*} [CommRing A] (α : D → A)
     (f : V → A) :
     G.IsCongruentOn α f = ∀ ⦃e : D⦄, ¬ G.IsSemiEdge e → α e ∣ (f (G.inc e) - f (G.term e)) := rfl
+
 /-- Characterization of `PaperLib.SemiEdgeGraph.IsCongruentOn`. -/
 theorem isCongruentOn_iff {G : SemiEdgeGraph V D} {A : Type*} [CommRing A]
     {α : D → A} {f : V → A} :
@@ -217,23 +219,28 @@ variable {G S α}
 
 @[simp, grind =] theorem mem_graphCohomology_iff {f : V → A} :
     f ∈ G.graphCohomology S α ↔ G.IsCongruentOn α f := Iff.rfl
+
 @[ext] theorem graphCohomology_ext {f g : G.graphCohomology S α} (h : ∀ v : V, f.1 v = g.1 v) :
     f = g := Subtype.ext (funext h)
 
 /-- Pointwise vertex evaluation `ev_v : H^*(G, α; A) →ₐ[S] A` at `v : V`. -/
 @[expose] def evalAlgHom (v : V) : G.graphCohomology S α →ₐ[S] A :=
   (Pi.evalAlgHom S (fun _ : V ↦ A) v).comp (G.graphCohomology S α).val
+
 theorem evalAlgHom_def (v : V) :
     (evalAlgHom v : G.graphCohomology S α →ₐ[S] A) =
       (Pi.evalAlgHom S (fun _ : V ↦ A) v).comp (G.graphCohomology S α).val := rfl
+
 @[simp, grind =] theorem evalAlgHom_apply (v : V) (f : G.graphCohomology S α) :
     evalAlgHom v f = f.1 v := rfl
 
 /-- The localization `S`-algebra homomorphism `ι_{G, α} : H^*(G, α; A) →ₐ[S] (V → A)` embedding
 graph equivariant cohomology into the product algebra of vertex tuples. -/
 @[expose] def locAlgHom : G.graphCohomology S α →ₐ[S] (V → A) := (G.graphCohomology S α).val
+
 theorem locAlgHom_def :
     (locAlgHom : G.graphCohomology S α →ₐ[S] (V → A)) = (G.graphCohomology S α).val := rfl
+
 @[simp, grind =] theorem locAlgHom_apply (f : G.graphCohomology S α) : locAlgHom f = f.1 := rfl
 
 /-- The localization homomorphism `locAlgHom : H^*(G, α; A) →ₐ[S] (V → A)` is injective. -/
@@ -249,12 +256,16 @@ theorem locAlgHom_injective :
   map_zero' := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
+
 theorem constAlgHom_def (a : A) :
     (constAlgHom a : G.graphCohomology S α).1 = Function.const V a := rfl
+
 @[simp, grind =] theorem constAlgHom_apply_coe (a : A) (v : V) :
     ((constAlgHom a : G.graphCohomology S α) : V → A) v = a := rfl
+
 @[simp] theorem evalAlgHom_comp_constAlgHom (v : V) :
     (evalAlgHom v : G.graphCohomology S α →ₐ[S] A).comp constAlgHom = AlgHom.id S A := by ext; rfl
+
 theorem evalAlgHom_constAlgHom (v : V) (a : A) :
     evalAlgHom v (constAlgHom a : G.graphCohomology S α) = a := rfl
 
@@ -282,10 +293,12 @@ yielding an `S`-algebra homomorphism `H^*(G, α; A) →ₐ[S] H^*(H, α|_{H}; A)
   map_zero' := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
+
 @[simp, grind =] theorem LegSubgraph.restrictGraphCohomology_apply_coe (H : G.LegSubgraph)
     (f : G.graphCohomology S α) (v : H.verts) :
     ((H.restrictGraphCohomology f :
         H.toSemiEdgeGraph.graphCohomology S (α ∘ Subtype.val)) : H.verts → A) v = f.1 v.1 := rfl
+
 theorem LegSubgraph.evalAlgHom_restrictGraphCohomology (H : G.LegSubgraph)
     (f : G.graphCohomology S α) (v : H.verts) :
     evalAlgHom v (H.restrictGraphCohomology f) = evalAlgHom v.1 f := rfl
@@ -404,18 +417,23 @@ theorem IsCongruentOn.comp_ringHom {A B : Type*} [CommRing A] [CommRing B] (φ :
   map_mul' f g := graphCohomology_ext fun v ↦ map_mul φ (f.1 v) (g.1 v)
   map_zero' := graphCohomology_ext fun _ ↦ map_zero φ
   map_add' f g := graphCohomology_ext fun v ↦ map_add φ (f.1 v) (g.1 v)
+
 theorem graphCohomologyMapRingHom_def {A B : Type*} [CommRing A] [CommRing B] (φ : A →+* B)
     (α : D → A) (f : G.graphCohomology ℤ α) : (G.graphCohomologyMapRingHom φ α f).1 = φ ∘ f.1 := rfl
+
 @[simp, grind =] theorem graphCohomologyMapRingHom_apply_coe {A B : Type*} [CommRing A]
     [CommRing B] (φ : A →+* B) (α : D → A) (f : G.graphCohomology ℤ α) (v : V) :
     ((G.graphCohomologyMapRingHom φ α f : G.graphCohomology ℤ (φ ∘ α)) : V → B) v = φ (f.1 v) :=
   rfl
+
 theorem evalAlgHom_graphCohomologyMapRingHom {A B : Type*} [CommRing A] [CommRing B]
     (φ : A →+* B) (α : D → A) (f : G.graphCohomology ℤ α) (v : V) :
     evalAlgHom v (G.graphCohomologyMapRingHom φ α f) = φ (evalAlgHom v f) := rfl
+
 @[simp] theorem graphCohomologyMapRingHom_id {A : Type*} [CommRing A] (α : D → A) :
     G.graphCohomologyMapRingHom (RingHom.id A) α = RingHom.id (G.graphCohomology ℤ α) := by
   ext; rfl
+
 @[simp] theorem graphCohomologyMapRingHom_comp {A B C : Type*} [CommRing A] [CommRing B]
     [CommRing C] (ψ : B →+* C) (φ : A →+* B) (α : D → A) :
     G.graphCohomologyMapRingHom (ψ.comp φ) α =
@@ -432,22 +450,27 @@ homomorphism `φ : A →ₐ[S] B`, sending `f ↦ φ ∘ f`. -/
   map_zero' := graphCohomology_ext fun _ ↦ map_zero φ
   map_add' f g := graphCohomology_ext fun v ↦ map_add φ (f.1 v) (g.1 v)
   commutes' r := graphCohomology_ext fun _ ↦ φ.commutes r
+
 theorem graphCohomologyMapAlgHom_def {S A B : Type*} [CommRing S] [CommRing A] [CommRing B]
     [Algebra S A] [Algebra S B] (φ : A →ₐ[S] B) (α : D → A) (f : G.graphCohomology S α) :
     (G.graphCohomologyMapAlgHom φ α f).1 = φ ∘ f.1 := rfl
+
 @[simp, grind =] theorem graphCohomologyMapAlgHom_apply_coe {S A B : Type*} [CommRing S]
     [CommRing A] [CommRing B] [Algebra S A] [Algebra S B] (φ : A →ₐ[S] B) (α : D → A)
     (f : G.graphCohomology S α) (v : V) :
     ((G.graphCohomologyMapAlgHom φ α f : G.graphCohomology S (φ ∘ α)) : V → B) v = φ (f.1 v) :=
   rfl
+
 theorem evalAlgHom_graphCohomologyMapAlgHom {S A B : Type*} [CommRing S] [CommRing A]
     [CommRing B] [Algebra S A] [Algebra S B] (φ : A →ₐ[S] B) (α : D → A)
     (f : G.graphCohomology S α) (v : V) :
     evalAlgHom v (G.graphCohomologyMapAlgHom φ α f) = φ (evalAlgHom v f) := rfl
+
 @[simp] theorem graphCohomologyMapAlgHom_id {S A : Type*} [CommRing S] [CommRing A] [Algebra S A]
     (α : D → A) :
     G.graphCohomologyMapAlgHom (AlgHom.id S A) α = AlgHom.id S (G.graphCohomology S α) := by
   ext; rfl
+
 @[simp] theorem graphCohomologyMapAlgHom_comp {S A B C : Type*} [CommRing S] [CommRing A]
     [CommRing B] [CommRing C] [Algebra S A] [Algebra S B] [Algebra S C] (ψ : B →ₐ[S] C)
     (φ : A →ₐ[S] B) (α : D → A) :
@@ -597,6 +620,7 @@ endomorphism. -/
     ⟨fun v ↦ _root_.MvPolynomial.homogeneousComponent d (f.1 v), f.2.homogeneousComponent hα d⟩
   map_zero' := graphCohomology_ext fun _ ↦ map_zero _
   map_add' f g := graphCohomology_ext fun v ↦ map_add _ (f.1 v) (g.1 v)
+
 @[simp, grind =] theorem homogeneousGraphClass_apply_coe {G : SemiEdgeGraph V D} (S : Type*)
     [CommRing S] {R ι : Type*} [CommRing R] [Algebra S (_root_.MvPolynomial ι R)]
     {α : D → _root_.MvPolynomial ι R}
@@ -604,6 +628,7 @@ endomorphism. -/
     (f : G.graphCohomology S α) (v : V) :
     ((homogeneousGraphClass S hα d f : G.graphCohomology S α) : V → _root_.MvPolynomial ι R) v =
       _root_.MvPolynomial.homogeneousComponent d (f.1 v) := rfl
+
 theorem evalAlgHom_homogeneousGraphClass {G : SemiEdgeGraph V D} (S : Type*) [CommRing S]
     {R ι : Type*} [CommRing R] [Algebra S (_root_.MvPolynomial ι R)]
     {α : D → _root_.MvPolynomial ι R}
@@ -740,9 +765,11 @@ theorem isCongruentOn_twoValentPolyAxial_iff {f : Bool → _root_.MvPolynomial (
     twoValentLegWitness.graph.graphCohomology ℤ twoValentPolyAxial :=
   ⟨fun b ↦ cond b 0 (_root_.MvPolynomial.X 0),
     mem_graphCohomology_iff.mpr <| isCongruentOn_twoValentPolyAxial_iff.mpr ⟨1, by simp⟩⟩
+
 @[simp] theorem twoValentThomFalse_false :
     (twoValentThomFalse : Bool → _root_.MvPolynomial (Fin 2) ℤ) false =
       _root_.MvPolynomial.X 0 := rfl
+
 @[simp] theorem twoValentThomFalse_true :
     (twoValentThomFalse : Bool → _root_.MvPolynomial (Fin 2) ℤ) true = 0 := rfl
 
@@ -751,8 +778,10 @@ theorem isCongruentOn_twoValentPolyAxial_iff {f : Bool → _root_.MvPolynomial (
     twoValentLegWitness.graph.graphCohomology ℤ twoValentPolyAxial :=
   ⟨fun b ↦ cond b (-_root_.MvPolynomial.X 0) 0,
     mem_graphCohomology_iff.mpr <| isCongruentOn_twoValentPolyAxial_iff.mpr ⟨1, by simp⟩⟩
+
 @[simp] theorem twoValentThomTrue_false :
     (twoValentThomTrue : Bool → _root_.MvPolynomial (Fin 2) ℤ) false = 0 := rfl
+
 @[simp] theorem twoValentThomTrue_true :
     (twoValentThomTrue : Bool → _root_.MvPolynomial (Fin 2) ℤ) true =
       -_root_.MvPolynomial.X 0 := rfl
@@ -761,6 +790,7 @@ theorem isCongruentOn_twoValentPolyAxial_iff {f : Bool → _root_.MvPolynomial (
 @[expose] noncomputable def twoValentResidualClass :
     twoValentLegWitness.graph.graphCohomology ℤ twoValentPolyAxial :=
   constAlgHom (_root_.MvPolynomial.X 1)
+
 @[simp] theorem twoValentResidualClass_apply (b : Bool) :
     (twoValentResidualClass : Bool → _root_.MvPolynomial (Fin 2) ℤ) b =
       _root_.MvPolynomial.X 1 := rfl
@@ -775,12 +805,14 @@ noncomputable def twoValentCotangentClassFalse :
 @[expose] noncomputable def twoValentHalfspaceClass :
     twoValentLegWitness.graph.graphCohomology ℤ twoValentPolyAxial :=
   twoValentResidualClass - twoValentThomTrue - twoValentThomFalse
+
 @[simp] theorem twoValentHalfspaceClass_false :
     (twoValentHalfspaceClass : Bool → _root_.MvPolynomial (Fin 2) ℤ) false =
       _root_.MvPolynomial.X 1 - _root_.MvPolynomial.X 0 := by
   change (_root_.MvPolynomial.X 1 : _root_.MvPolynomial (Fin 2) ℤ) - 0 -
       _root_.MvPolynomial.X 0 =
     _root_.MvPolynomial.X 1 - _root_.MvPolynomial.X 0; ring
+
 @[simp] theorem twoValentHalfspaceClass_true :
     (twoValentHalfspaceClass : Bool → _root_.MvPolynomial (Fin 2) ℤ) true =
       _root_.MvPolynomial.X 1 + _root_.MvPolynomial.X 0 := by

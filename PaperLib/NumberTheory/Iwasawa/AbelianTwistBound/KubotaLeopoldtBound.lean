@@ -28,37 +28,24 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Zero-Factorial Mazur–Kubota–Leopoldt Stickelberger Congruences and Small-Prime Interpolation
+# Stickelberger Floor Sums, Teichmüller Twists, and DVR Fitting-Ideal Length Identities
 
-For an odd prime $\ell$, a conductor $N \ge 1$ with $\gcd(N, \ell) = 1$, a weight $r \ge 2$
-($e = r - 1 \ge 1$), and an $\ell$-adic integer ring $O$ (`PadicIntegerRing O ℓ`), this module
-eliminates both the large-prime restriction $\ell > N + r + 2$ and the $(r + 1)!$ factorial loss
-from Stickelberger–Voronoi congruences and connects them directly to the Kubota–Leopoldt
-$\ell$-adic $L$-function `PadicComplex.padicLFunction` under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`):
+This module provides basic definitions and auxiliary divisibility lemmas for Stickelberger floor
+sums and Teichmüller-twisted Dirichlet characters, together with exact $0$-th Fitting-ideal and
+Jordan–Hölder length theorems over discrete valuation rings and $\mathbb{Z}_\ell$:
 
-1. **Small-prime unit gaps**: via a primitive root modulo $\ell$ and the Chinese Remainder Theorem,
-   for every $\gcd(N, \ell) = 1$ there exists $a \equiv 1 \pmod N$ coprime to $\ell$ making
-   $a^e - 1 \in O^\times$ whenever $(\ell - 1) \nmid e$ (automatic for every odd prime $\ell$ and
-   odd $e$), and simultaneously $a^{e + 1} - 1 \in O^\times$ whenever $(\ell - 1) \nmid (e + 1)$
-   (automatic in the coalescent window $(\ell - 1) \mid 2 e$ for every prime $\ell \ge 5$).
-2. **Hermite floor distribution invariance & zero-factorial Stickelberger–Bernoulli congruence**:
-   combining the Hermite floor identity across $\ell^s$-refinements with
-   `voronoi_congruence_bernoulli` at level $\ell^{k + v_\ell((r + 1)! \, r)}$ cancels the factorial
-   denominator $(r + 1)! \, r$ completely, yielding automatic $\ell$-integrality of
-   $(a^r - 1) L(1 - r, \chi)$ (and of $L(1 - r, \chi)$ itself when $(\ell - 1) \nmid r$) and the
-   exact zero-factorial congruence
-   $$(\ell^k) \mid (a^r - 1) L(1 - r, \chi) + a^{r - 1}
-     \sum_{x = 0}^{N \ell^k - 1} \left\lfloor \frac{a x}{N \ell^k} \right\rfloor x^{r - 1} \psi(x)$$
-   across all $k \in \mathbb{N}$ with zero restriction on the size of $\ell$ relative to $N$ or $r$.
-3. **Kubota–Leopoldt $p$-adic $L$-function interpolation & complementary parity**:
-   proves $L_\ell(1 - r, \chi \omega_\ell^r) = (1 - \chi(\ell) \ell^{r - 1}) (-B_{r, \chi} / r)$
-   for all odd primes $\ell \nmid N$ and $r \ge 2$, shows that the Euler factor
-   $1 - \chi(\ell) \ell^{r - 1}$ is a unit in $O$ (so $(L_\ell(1 - r, \chi \omega_\ell^r)) =
-   (L(1 - r, \chi))$ has identical $O$-colength and $\mathbb{Z}_\ell$-colength), and records the
-   exact complementary-parity phenomenon for odd $e \ge 1$ and odd $\chi(-1) = -1$:
-   $L_\ell(s, \chi \omega_\ell^{e + 1}) = 0$ identically while the shifted even branch
-   $\chi \omega_\ell^e$ interpolates $(1 - \chi(\ell) \ell^{e - 1}) (-B_{e, \chi} / e)$.
+1. **Small-prime divisibility**: shows $(\ell - 1) \nmid e$ for every odd prime $\ell$ and odd
+   $e$, and $(\ell - 1) \nmid (e + 1)$ as well when $\ell \ge 5$ and $(\ell - 1) \mid 2 e$.
+2. **Stickelberger floor sums and Teichmüller twists**: defines the twisted Stickelberger floor
+   sum `stickelbergerFloorSum` at level $N m$ and weight $e$, and the $\mathbb{C}_\ell$-valued
+   Teichmüller-twisted Dirichlet character `teichmullerTwistChar` modulo $N \ell$.
+3. **DVR $0$-th Fitting ideals and Jordan–Hölder lengths**: proves that for a finitely generated
+   finite-length module $M$ over a discrete valuation ring $O$ with uniformizer $\ell$,
+   $\mathrm{Fitt}_0(M) = (\ell^{\mathrm{len}_O(M)})$ and $\ell^{\mathrm{len}_O(M)}$ annihilates
+   $M$; deduces $(\ell^K) \subseteq \mathrm{Fitt}_0(O \otimes_{\mathbb{Z}_\ell} M)$ when
+   $\mathrm{len}_{\mathbb{Z}_\ell}(M) \le K$; proves finite-product factorization of $0$-th
+   Fitting ideals; and disproves a universal finite-length claim for odd-character isotypic
+   submodules.
 
 ## Main definitions
 
@@ -67,15 +54,8 @@ $\ell$-adic $L$-function `PadicComplex.padicLFunction` under standard Lean axiom
 
 ## Main results
 
-* `AbelianTwistBound.exists_modEq_one_isUnit_pow_sub_one_of_not_dvd`
-* `AbelianTwistBound.exists_modEq_one_isUnit_pow_sub_one_pair`
-* `AbelianTwistBound.stickelbergerFloorSum_dvd_sub_of_pow_le`
-* `AbelianTwistBound.exists_integral_kubotaLeopoldt_reg_and_congruence`
-* `AbelianTwistBound.exists_integral_LValue_and_stickelberger_congruence`
-* `AbelianTwistBound.rat_LValue_padic_integrality_and_congruence`
-* `AbelianTwistBound.padicLFunction_teichmullerTwist_eq_euler_mul_LValue`
-* `AbelianTwistBound.padicLFunction_eulerFactor_isUnit_and_colength_eq`
-* `AbelianTwistBound.padicLFunction_odd_twist_eq_zero_and_shifted_even_branch`
+* `AbelianTwistBound.not_pred_dvd_of_odd_prime_odd`
+* `AbelianTwistBound.not_pred_dvd_succ_of_coalescent`
 * `AbelianTwistBound.fittingIdeal_zero_eq_span_pow_length`
 * `AbelianTwistBound.span_pow_le_fittingIdeal_baseChange_of_length_le`
 * `AbelianTwistBound.fittingIdeal_pi_finset_zero`
@@ -83,10 +63,6 @@ $\ell$-adic $L$-function `PadicComplex.padicLFunction` under standard Lean axiom
 
 ## References
 
-* T. Kubota and H.-W. Leopoldt, *Eine $p$-adische Theorie der Zetawerte. I*, J. Reine Angew. Math.
-  **214/215** (1964), 328–339, doi:10.1515/crll.1964.214-215.328.
-* B. Mazur and A. Wiles, *Class fields of abelian extensions of $\mathbb{Q}$*, Invent. Math.
-  **76** (1984), no. 2, 179–330, doi:10.1007/BF01388599.
 * K. Rubin, *Euler Systems*, Annals of Mathematics Studies **147**, Princeton University Press
   (2000), Ch. III–IV, doi:10.1515/9781400865208.
 * L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics
@@ -103,7 +79,7 @@ open scoped BigOperators TensorProduct
 
 namespace PaperLib.NumberTheory.Iwasawa.AbelianTwistBound
 
-/-! ### 1. Small-Prime Unit Gaps and Prime-Order Character Differences -/
+/-! ### 1. Small-Prime Divisibility Lemmas -/
 
 section SmallPrimeUnitGaps
 
@@ -137,7 +113,7 @@ theorem not_pred_dvd_succ_of_coalescent {ℓ e : ℕ} [hℓ : Fact ℓ.Prime] (h
 
 end SmallPrimeUnitGaps
 
-/-! ### 2. Hermite Floor Distribution Invariance and Zero-Factorial Stickelberger Congruence -/
+/-! ### 2. Stickelberger Floor Sum and Auxiliary Lemmas -/
 
 section ZeroFactorialStickelberger
 
@@ -282,7 +258,7 @@ private theorem dvd_sum_pow_mul_char_of_matchingParity {N m e : ℕ} [NeZero N] 
 
 end ZeroFactorialStickelberger
 
-/-! ### 3. Direct Bridge to `PadicComplex.padicLFunction` and Complementary Parity -/
+/-! ### 3. Teichmüller-Twisted Dirichlet Characters -/
 
 section KubotaLeopoldtBridge
 
@@ -407,6 +383,7 @@ private lemma isTorsion_of_length_lt_top_dvr {O M : Type*} [CommRing O] [IsDomai
   have hle : (k : ℕ∞) ≤ Module.length O O := hlen_q ▸ Module.length_le_of_surjective
     (Submodule.mkQ (Ideal.span {(ℓ : O) ^ k})) (Submodule.mkQ_surjective _)
   rw [← ENat.natCast_toNat hO_lt.ne, Nat.cast_le] at hle; omega
+
 private lemma fittingIdeal_pi_quot {O ι : Type*} [CommRing O]
     {ℓ : ℕ} (e : ι → ℕ) (s : Finset ι) :
     TauCeti.fittingIdeal O ((i : s) → (O ⧸ Ideal.span {(ℓ : O) ^ (e i)})) 0 =

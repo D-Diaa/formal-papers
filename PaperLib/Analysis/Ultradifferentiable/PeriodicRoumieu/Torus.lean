@@ -204,13 +204,18 @@ theorem IsSmoothTorus.continuous {n : ℕ} {f : PeriodicTorus n → ℂ} (hf : I
   isOpenQuotientMap_torusCoe.isQuotientMap.continuous_iff.2 (ContDiff.continuous hf)
 
 theorem isSmoothTorus_zero {n : ℕ} : IsSmoothTorus (0 : PeriodicTorus n → ℂ) := contDiff_const
+
 theorem isSmoothTorus_one {n : ℕ} : IsSmoothTorus (1 : PeriodicTorus n → ℂ) := contDiff_const
+
 theorem IsSmoothTorus.add {n : ℕ} {f g : PeriodicTorus n → ℂ} (hf : IsSmoothTorus f)
     (hg : IsSmoothTorus g) : IsSmoothTorus (f + g) := ContDiff.add hf hg
+
 theorem IsSmoothTorus.neg {n : ℕ} {f : PeriodicTorus n → ℂ} (hf : IsSmoothTorus f) :
     IsSmoothTorus (-f) := ContDiff.neg hf
+
 theorem IsSmoothTorus.smul {n : ℕ} {f : PeriodicTorus n → ℂ} (c : ℂ) (hf : IsSmoothTorus f) :
     IsSmoothTorus (c • f) := ContDiff.const_smul c hf
+
 theorem IsSmoothTorus.mul {n : ℕ} {f g : PeriodicTorus n → ℂ} (hf : IsSmoothTorus f)
     (hg : IsSmoothTorus g) : IsSmoothTorus (f * g) := ContDiff.mul hf hg
 

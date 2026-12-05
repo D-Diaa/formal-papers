@@ -42,9 +42,13 @@ private structure IsFiveClasses (P : Fin 5 → Finset (Finset Pt)) : Prop where
     T₁ ∈ P j₁ → T₂ ∈ P j₂ → j₁ ≠ j₂ → #(T₁ ∩ T₂) ≤ 1
 
 private def ptIdx (p : Pt) : ℕ := 2 * p.1.1 + p.2.1
+
 private lemma ptIdx_lt (p : Pt) : ptIdx p < 12 := by dsimp [ptIdx]; omega
+
 private lemma ptIdx_inj : Function.Injective ptIdx := fun p q h ↦ by revert p q h; decide
+
 private def maskOfList (L : List Pt) : ℕ := L.foldr (fun p acc ↦ 2 ^ ptIdx p ||| acc) 0
+
 private noncomputable def maskOf (T : Finset Pt) : ℕ := maskOfList T.toList
 
 private lemma testBit_maskOf (T : Finset Pt) (n : ℕ) :
@@ -61,11 +65,13 @@ private lemma testBit_maskOf (T : Finset Pt) (n : ℕ) :
 private lemma testBit_maskOf_ptIdx (T : Finset Pt) (p : Pt) :
     (maskOf T).testBit (ptIdx p) = true ↔ p ∈ T := by
   rw [testBit_maskOf]; exact ⟨fun ⟨q, hq, hqp⟩ ↦ ptIdx_inj hqp ▸ hq, fun hp ↦ ⟨p, hp, rfl⟩⟩
+
 private lemma maskOf_triple_eq (p q r : Pt) :
     maskOf {p, q, r} = 2 ^ ptIdx p ||| 2 ^ ptIdx q ||| 2 ^ ptIdx r := by
   apply Nat.eq_of_testBit_eq; intro n; rw [Bool.eq_iff_iff, testBit_maskOf]
   simp only [Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true, decide_eq_true_eq,
     mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left]; tauto
+
 private def allTransTriples : List ℕ :=
   (List.finRange 6).flatMap fun i ↦ (List.finRange 6).flatMap fun j ↦
     (List.finRange 6).flatMap fun k ↦ if i < j ∧ j < k then
@@ -73,8 +79,10 @@ private def allTransTriples : List ℕ :=
         ([0, 1] : List (Fin 2)).map fun bk ↦
           2 ^ ptIdx (i, bi) ||| 2 ^ ptIdx (j, bj) ||| 2 ^ ptIdx (k, bk)
     else []
+
 private lemma fin6_sorted_three (I : Finset (Fin 6)) (hI : #I = 3) :
     ∃ i j k : Fin 6, i < j ∧ j < k ∧ I = {i, j, k} := by revert I hI; decide
+
 private lemma maskOf_mem_allTransTriples {T : Finset Pt} (h3 : #T = 3)
     (htr : ∀ i : Fin 6, ¬ ((i, 0) ∈ T ∧ (i, 1) ∈ T)) : maskOf T ∈ allTransTriples := by
   have hinj : Set.InjOn Prod.fst (T : Set Pt) := fun ⟨i, bp⟩ hp ⟨j, bq⟩ hq hpq ↦ by
@@ -99,9 +107,12 @@ private lemma maskOf_mem_allTransTriples {T : Finset Pt} (h3 : #T = 3)
   simp only [allTransTriples, List.mem_flatMap, List.mem_finRange, true_and]
   refine ⟨i', j', k', ?_⟩; simp only [hij, hjk, and_self, ↓reduceIte]
   fin_cases bi <;> fin_cases bj <;> fin_cases bk <;> simp
+
 private def compatMask (m c : ℕ) : Bool := let x := m &&& c; (x &&& (x - 1)) == 0
+
 private lemma two_pow_land_pred_eq_zero (k : Fin 12) : (2 ^ k.1) &&& (2 ^ k.1 - 1) = 0 := by
   revert k; decide
+
 private lemma maskOf_disjoint {T₁ T₂ : Finset Pt} (hd : Disjoint T₁ T₂) :
     maskOf T₁ &&& maskOf T₂ = 0 := by
   apply Nat.eq_of_testBit_eq; intro n
@@ -109,6 +120,7 @@ private lemma maskOf_disjoint {T₁ T₂ : Finset Pt} (hd : Disjoint T₁ T₂) 
   rw [Nat.testBit_and, Bool.and_eq_true, testBit_maskOf, testBit_maskOf] at h
   rcases h with ⟨⟨p, hp₁, rfl⟩, ⟨q, hp₂, hqp⟩⟩
   exact disjoint_left.mp hd hp₁ (ptIdx_inj hqp ▸ hp₂)
+
 private lemma compatMask_of_inter_le_one {T₁ T₂ : Finset Pt} (hle : #(T₁ ∩ T₂) ≤ 1) :
     compatMask (maskOf T₁) (maskOf T₂) = true := by
   dsimp [compatMask]; rw [beq_iff_eq]
@@ -126,8 +138,10 @@ private lemma compatMask_of_inter_le_one {T₁ T₂ : Finset Pt} (hle : #(T₁ �
           (mem_singleton.mp (hsing ▸ mem_inter.mpr ⟨hp₁, ptIdx_inj hqp ▸ hp₂⟩)).symm
       · intro hn; subst hn; exact ⟨⟨p₀, (mem_inter.mp hp₀).1, rfl⟩, ⟨p₀, (mem_inter.mp hp₀).2, rfl⟩⟩
     rw [hx]; exact two_pow_land_pred_eq_zero ⟨ptIdx p₀, ptIdx_lt p₀⟩
+
 private def firstUnset (u : ℕ) : ℕ :=
   ((List.finRange 12).find? fun b ↦ !u.testBit b.1).map Fin.val |>.getD 12
+
 private def checkClasses : List ℕ → List ℕ → Bool
   | [], _ => true
   | u0 :: rest, pool =>
@@ -138,8 +152,10 @@ private def checkClasses : List ℕ → List ℕ → Bool
         let m3 := 4095 ^^^ (u1 ||| m2)
         cands.contains m3 && checkClasses rest
           (pool.filter fun m ↦ compatMask m m1 && compatMask m m2 && compatMask m m3)
+
 private def checkSeed (seed : List ℕ) : Bool :=
   checkClasses seed (allTransTriples.filter fun m ↦ !m.testBit 0 && seed.all (compatMask m))
+
 private lemma checkClasses_complete (pairs : List (Finset (Finset Pt) × Finset Pt)) (pool : List ℕ)
     (hcls : ∀ x ∈ pairs, #x.1 = 4 ∧
       (∀ T ∈ x.1, #T = 3 ∧ ∀ i : Fin 6, ¬ ((i, 0) ∈ T ∧ (i, 1) ∈ T)) ∧
@@ -288,13 +304,17 @@ private def maskLit (i : Fin 6) (bi : Fin 2) (j : Fin 6) (bj : Fin 2) : ℕ :=
 
 private def seedListA : List ℕ :=
   [maskLit 1 0 2 0, maskLit 2 1 3 0, maskLit 3 1 4 0, maskLit 4 1 5 0, maskLit 5 1 1 1]
+
 private def seedListB : List ℕ :=
   [maskLit 1 0 2 0, maskLit 2 1 3 0, maskLit 3 1 1 1, maskLit 4 0 5 0, maskLit 4 1 5 1]
+
 private def seedListB' : List ℕ :=
   [maskLit 1 0 2 0, maskLit 2 1 1 1, maskLit 3 0 4 0, maskLit 4 1 5 0, maskLit 5 1 3 1]
 
 private lemma checkSeed_seedListA : checkSeed seedListA = false := by decide
+
 private lemma checkSeed_seedListB : checkSeed seedListB = false := by decide
+
 private lemma checkSeed_seedListB' : checkSeed seedListB' = false := by decide
 
 private def wreathPerm (σ : Equiv.Perm (Fin 6)) (ψ : Fin 6 → Equiv.Perm (Fin 2)) :
@@ -492,9 +512,13 @@ private lemma exts_norm_slot {S : Fin 5 → Finset Pt} (h : Exts S) (L : Finset 
   exact ⟨S₂, hS₂, fun k hk ↦ (hfix₂ k hk).trans (hfix₁ k (hprev k hk)), hS₂_eq⟩
 
 private lemma lt1_iff (k : Fin 5) : k < 1 ↔ k = 0 := by revert k; decide
+
 private lemma lt2_iff (k : Fin 5) : k < 2 ↔ k = 0 ∨ k = 1 := by revert k; decide
+
 private lemma lt3_iff (k : Fin 5) : k < 3 ↔ k = 0 ∨ k = 1 ∨ k = 2 := by revert k; decide
+
 private lemma finRange5_eq : List.finRange 5 = [0, 1, 2, 3, 4] := by decide
+
 private lemma exts_bit_one {S : Fin 5 → Finset Pt} (h : Exts S) {j₀ k : Fin 5} (hne : j₀ ≠ k)
     (i : Fin 6) (δ : Fin 2) (hi0 : i ≠ 0) (hm0 : (i, 0) ∈ S k) (hmδ : (i, δ) ∈ S j₀) : δ = 1 := by
   rcases δ with ⟨v, hv⟩; interval_cases v

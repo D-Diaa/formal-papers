@@ -69,11 +69,13 @@ $U \le G$, the set of continuous homomorphisms $U \to \mathrm{Multiplicative}(\m
 def SatisfiesMazurPhiP (p : ℕ) (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   ∀ U : Subgroup G, IsOpen (U : Set G) →
     Finite {f : U →* Multiplicative (ZMod p) | Continuous f}
+
 /-- Definitional unfolding of `GaloisDeformation.SatisfiesMazurPhiP`. -/
 theorem satisfiesMazurPhiP_def (p : ℕ) (G : Type*) [Group G] [TopologicalSpace G] :
     SatisfiesMazurPhiP p G =
       (∀ U : Subgroup G, IsOpen (U : Set G) →
         Finite {f : U →* Multiplicative (ZMod p) | Continuous f}) := rfl
+
 /-- Equivalence characterization of `GaloisDeformation.SatisfiesMazurPhiP`. -/
 @[simp, grind =]
 theorem satisfiesMazurPhiP_iff {p : ℕ} {G : Type*} [Group G] [TopologicalSpace G] :
@@ -269,15 +271,18 @@ def framedLiftAlongEquivFramedLift (ρ₀ : G →* GL n k) (A : ArtinLocalAlg Λ
   invFun ρ := ⟨ρ.hom, Matrix.GeneralLinearGroup.isFramedLiftAlong_iff.mpr ρ.augmentation_map⟩
   left_inv _ := rfl
   right_inv _ := rfl
+
 /-- Definitional unfolding of `GaloisDeformation.framedLiftAlongEquivFramedLift`. -/
 theorem framedLiftAlongEquivFramedLift_def (ρ₀ : G →* GL n k) (A : ArtinLocalAlg Λ k)
     (ρ : Matrix.GeneralLinearGroup.FramedLiftAlong (A.augmentation : A.obj.left →+* k) ρ₀) :
     framedLiftAlongEquivFramedLift ρ₀ A ρ = ⟨ρ.1, ρ.2.map_apply⟩ := rfl
+
 /-- The underlying homomorphism of `framedLiftAlongEquivFramedLift ρ₀ A ρ` is `ρ.1`. -/
 @[simp, grind =]
 theorem framedLiftAlongEquivFramedLift_apply_hom (ρ₀ : G →* GL n k) (A : ArtinLocalAlg Λ k)
     (ρ : Matrix.GeneralLinearGroup.FramedLiftAlong (A.augmentation : A.obj.left →+* k) ρ₀) :
     (framedLiftAlongEquivFramedLift ρ₀ A ρ).hom = ρ.1 := rfl
+
 /-- The underlying homomorphism of `(framedLiftAlongEquivFramedLift ρ₀ A).symm ρ` is `ρ.hom`. -/
 @[simp, grind =]
 theorem framedLiftAlongEquivFramedLift_symm_apply_val (ρ₀ : G →* GL n k) (A : ArtinLocalAlg Λ k)
@@ -338,6 +343,7 @@ def unframedDeformationAlongEquivDeformation (ρ₀ : G →* GL n k) (A : ArtinL
   left_inv x := by
     obtain ⟨ρ, rfl⟩ := Matrix.GeneralLinearGroup.UnframedDeformationAlong.mk_surjective x; rfl
   right_inv x := by obtain ⟨ρ, rfl⟩ := Deformation.mk_surjective x; rw [Deformation.mk_def]; rfl
+
 /-- Action of `unframedDeformationAlongEquivDeformation ρ₀ A` on a quotient class. -/
 @[simp, grind =]
 theorem unframedDeformationAlongEquivDeformation_mk (ρ₀ : G →* GL n k) (A : ArtinLocalAlg Λ k)
@@ -345,6 +351,7 @@ theorem unframedDeformationAlongEquivDeformation_mk (ρ₀ : G →* GL n k) (A :
     unframedDeformationAlongEquivDeformation ρ₀ A
         (Matrix.GeneralLinearGroup.UnframedDeformationAlong.mk ρ) =
       Deformation.mk (framedLiftAlongEquivFramedLift ρ₀ A ρ) := by rw [Deformation.mk_def]; rfl
+
 /-- Action of the inverse of `unframedDeformationAlongEquivDeformation ρ₀ A` on a quotient class. -/
 @[simp, grind =]
 theorem unframedDeformationAlongEquivDeformation_symm_mk (ρ₀ : G →* GL n k)
@@ -406,10 +413,12 @@ def slTwoCoordLinearEquiv (E : Type*) [CommRing E] :
         Matrix.cons_val_zero]
       exact (eq_neg_of_add_eq_zero_right htr).symm
   right_inv v := by ext i; fin_cases i <;> simp
+
 /-- Forward coordinate extraction of `slTwoCoordLinearEquiv E`. -/
 @[simp, grind =]
 theorem slTwoCoordLinearEquiv_apply (E : Type*) [CommRing E] (X : sl (Fin 2) E) :
     slTwoCoordLinearEquiv E X = ![X.1 0 0, X.1 0 1, X.1 1 0] := rfl
+
 /-- Inverse matrix reconstruction of `slTwoCoordLinearEquiv E`. -/
 @[simp, grind =]
 theorem slTwoCoordLinearEquiv_symm_apply (E : Type*) [CommRing E] (v : Fin 3 → E) :
@@ -443,11 +452,13 @@ def tracelessAdjointLinearEquivSl (ρ₀ : G →* GL n E) :
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Underlying matrix of `tracelessAdjointLinearEquivSl ρ₀ x`. -/
 @[simp, grind =]
 theorem tracelessAdjointLinearEquivSl_apply (ρ₀ : G →* GL n E)
     (x : tracelessAdjointSubmodule ρ₀) :
     (tracelessAdjointLinearEquivSl ρ₀ x).1 = x.1.toMatrix := rfl
+
 /-- Underlying matrix of `(tracelessAdjointLinearEquivSl ρ₀).symm X`. -/
 @[simp, grind =]
 theorem tracelessAdjointLinearEquivSl_symm_apply (ρ₀ : G →* GL n E)
@@ -541,10 +552,12 @@ noncomputable def patchingAlgEquivOfIsReduced : R ≃ₐ[O] T :=
   AlgEquiv.ofBijective φ ⟨(RingHom.injective_iff_ker_eq_bot (f := φ.toRingHom)).mpr (by
     rw [patching_ker_eq_nilradical π hπ φ hann ι hι hintertwine, nilradical_eq_zero,
       Ideal.zero_eq_bot]), hφ⟩
+
 /-- Forward evaluation of `patchingAlgEquivOfIsReduced` agrees with `φ`. -/
 @[simp, grind =]
 theorem patchingAlgEquivOfIsReduced_apply (r : R) :
     patchingAlgEquivOfIsReduced π hπ φ hφ hann ι hι hintertwine r = φ r := rfl
+
 /-- Inverse evaluation of `patchingAlgEquivOfIsReduced` on `φ r` recovers `r`. -/
 @[simp, grind =]
 theorem patchingAlgEquivOfIsReduced_symm_apply (r : R) :
@@ -562,14 +575,17 @@ variable (E : Type*) [CommRing E] [Algebra O E]
 E \otimes_{\mathcal{O}} \mathbb{T}$ induced by $e : R \simeq_{\mathcal{O}} \mathbb{T}$. -/
 noncomputable def baseChangeAlgEquivOfPatching (e : R ≃ₐ[O] T) : (E ⊗[O] R) ≃ₐ[E] (E ⊗[O] T) :=
   Algebra.TensorProduct.congr (AlgEquiv.refl : E ≃ₐ[E] E) e
+
 /-- Definitional unfolding of `AlgHom.baseChangeAlgEquivOfPatching`. -/
 theorem baseChangeAlgEquivOfPatching_def (e : R ≃ₐ[O] T) :
     baseChangeAlgEquivOfPatching E e =
       Algebra.TensorProduct.congr (AlgEquiv.refl : E ≃ₐ[E] E) e := rfl
+
 /-- Forward action of `baseChangeAlgEquivOfPatching E e` on pure tensors. -/
 @[simp, grind =]
 theorem baseChangeAlgEquivOfPatching_tmul (e : R ≃ₐ[O] T) (a : E) (r : R) :
     baseChangeAlgEquivOfPatching E e (a ⊗ₜ[O] r) = a ⊗ₜ[O] (e r) := rfl
+
 /-- Inverse action of `baseChangeAlgEquivOfPatching E e` on pure tensors. -/
 @[simp, grind =]
 theorem baseChangeAlgEquivOfPatching_symm_tmul (e : R ≃ₐ[O] T) (a : E) (t : T) :
@@ -638,10 +654,12 @@ variable {R : Type*} [CommRing R]
 characteristic polynomial $X^2 - T X + q S$. -/
 def SatisfiesEichlerShimuraCharpoly (M : Matrix (Fin 2) (Fin 2) R) (T q S : R) : Prop :=
   M.charpoly = Polynomial.X ^ 2 - Polynomial.C T * Polynomial.X + Polynomial.C (q * S)
+
 /-- Definitional unfolding of `Matrix.SatisfiesEichlerShimuraCharpoly`. -/
 theorem satisfiesEichlerShimuraCharpoly_def (M : Matrix (Fin 2) (Fin 2) R) (T q S : R) :
     SatisfiesEichlerShimuraCharpoly M T q S =
       (M.charpoly = Polynomial.X ^ 2 - Polynomial.C T * Polynomial.X + Polynomial.C (q * S)) := rfl
+
 /-- Equivalence characterization of `Matrix.SatisfiesEichlerShimuraCharpoly`. -/
 @[simp, grind =]
 theorem satisfiesEichlerShimuraCharpoly_iff {M : Matrix (Fin 2) (Fin 2) R} {T q S : R} :

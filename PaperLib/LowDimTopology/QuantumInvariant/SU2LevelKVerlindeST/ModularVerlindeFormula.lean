@@ -53,22 +53,26 @@ noncomputable def su2SMatrix (r : ℕ) : Matrix (Fin (r - 1)) (Fin (r - 1)) ℂ 
   Matrix.of fun a b ↦
     ((Real.sqrt (2 / (r : ℝ)) *
       Real.sin (π * ((a.val + 1 : ℕ) * (b.val + 1 : ℕ) : ℝ) / (r : ℝ)) : ℝ) : ℂ)
+
 /-- Entry formula for `su2SMatrix`. -/
 @[simp] theorem su2SMatrix_apply (r : ℕ) (a b : Fin (r - 1)) :
     su2SMatrix r a b =
       ((Real.sqrt (2 / (r : ℝ)) *
         Real.sin (π * ((a.val + 1 : ℕ) * (b.val + 1 : ℕ) : ℝ) / (r : ℝ)) : ℝ) : ℂ) := by rfl
+
 /-- The `SU(2)_k` modular $T$-matrix at $r = k + 2$, diagonal with entries
 $T_{a, a} = \exp(\pi i ((a + 1)^2 - 1) / (2 r))$. -/
 noncomputable def su2TMatrix (r : ℕ) : Matrix (Fin (r - 1)) (Fin (r - 1)) ℂ :=
   Matrix.of fun a b ↦
     if a = b then exp (π * I * ((((a.val + 1 : ℕ) : ℤ) ^ 2 - 1 : ℤ) : ℂ) / (2 * (r : ℂ)))
     else 0
+
 /-- Entry formula for `su2TMatrix`. -/
 @[simp] theorem su2TMatrix_apply (r : ℕ) (a b : Fin (r - 1)) :
     su2TMatrix r a b =
       if a = b then exp (π * I * ((((a.val + 1 : ℕ) : ℤ) ^ 2 - 1 : ℤ) : ℂ) / (2 * (r : ℂ)))
       else 0 := by rfl
+
 /-- Truncated Clebsch–Gordan fusion multiplicity $N_{a, b}^c \in \{0, 1\}$ for `SU(2)_k`
 ($r = k + 2$), using 1-based labels $A = a + 1, B = b + 1, C = c + 1$. -/
 def su2Fusion (r : ℕ) (a b c : Fin (r - 1)) : ℕ :=
@@ -77,6 +81,7 @@ def su2Fusion (r : ℕ) (a b c : Fin (r - 1)) : ℕ :=
      (c.val + 1) + (a.val + 1) ≥ (b.val + 1) + 1 ∧
      (a.val + 1) + (b.val + 1) + (c.val + 1) ≤ 2 * r - 1
   then 1 else 0
+
 /-- Defining formula for `su2Fusion`. -/
 theorem su2Fusion_def (r : ℕ) (a b c : Fin (r - 1)) :
     su2Fusion r a b c =
@@ -86,18 +91,23 @@ theorem su2Fusion_def (r : ℕ) (a b c : Fin (r - 1)) :
          (c.val + 1) + (a.val + 1) ≥ (b.val + 1) + 1 ∧
          (a.val + 1) + (b.val + 1) + (c.val + 1) ≤ 2 * r - 1
       then 1 else 0 := by rfl
+
 /-- Fusion matrix $(N_a)_{b, c} = N_{a, b}^c$ for `SU(2)_k`. -/
 def su2FusionMatrix (r : ℕ) (a : Fin (r - 1)) : Matrix (Fin (r - 1)) (Fin (r - 1)) ℕ :=
   Matrix.of fun b c ↦ su2Fusion r a b c
+
 /-- Entry formula for `su2FusionMatrix`. -/
 @[simp] theorem su2FusionMatrix_apply (r : ℕ) (a b c : Fin (r - 1)) :
     su2FusionMatrix r a b c = su2Fusion r a b c := by rfl
+
 /-- Handle-gluing operator $H = \sum_c N_c^2$ on the `SU(2)_k` Verlinde fusion algebra. -/
 def su2HandleMatrix (r : ℕ) : Matrix (Fin (r - 1)) (Fin (r - 1)) ℕ :=
   ∑ c : Fin (r - 1), su2FusionMatrix r c * su2FusionMatrix r c
+
 /-- Defining formula for `su2HandleMatrix`. -/
 theorem su2HandleMatrix_def (r : ℕ) :
     su2HandleMatrix r = ∑ c : Fin (r - 1), su2FusionMatrix r c * su2FusionMatrix r c := by rfl
+
 /-- Jeffrey's quadratic Gauss-sum $\mathrm{SL}_2(\mathbb{Z})$ matrix for `SU(2)_k` ($c > 0$). -/
 noncomputable def jeffreySL2Matrix (r : ℕ) (a c d : ℤ) : Matrix (Fin (r - 1)) (Fin (r - 1)) ℂ :=
   Matrix.of fun j k ↦ (1 / (Real.sqrt (2 * (r : ℝ) * (c : ℝ)) : ℂ)) * ∑ n ∈ range c.toNat,
@@ -107,6 +117,7 @@ noncomputable def jeffreySL2Matrix (r : ℕ) (a c d : ℤ) : Matrix (Fin (r - 1)
      exp (π * I * ((a * (2 * (r : ℤ) * (n : ℤ) + ((j.val + 1 : ℕ) : ℤ)) ^ 2 + 2 *
         (2 * (r : ℤ) * (n : ℤ) + ((j.val + 1 : ℕ) : ℤ)) * ((k.val + 1 : ℕ) : ℤ) +
         d * ((k.val + 1 : ℕ) : ℤ) ^ 2 : ℤ) : ℂ) / (2 * (r : ℂ) * (c : ℂ))))
+
 /-- Entry formula for `jeffreySL2Matrix`. -/
 theorem jeffreySL2Matrix_apply (r : ℕ) (a c d : ℤ) (j k : Fin (r - 1)) :
     jeffreySL2Matrix r a c d j k =
@@ -117,43 +128,55 @@ theorem jeffreySL2Matrix_apply (r : ℕ) (a c d : ℤ) (j k : Fin (r - 1)) :
          exp (π * I * ((a * (2 * (r : ℤ) * (n : ℤ) + ((j.val + 1 : ℕ) : ℤ)) ^ 2 + 2 *
             (2 * (r : ℤ) * (n : ℤ) + ((j.val + 1 : ℕ) : ℤ)) * ((k.val + 1 : ℕ) : ℤ) +
             d * ((k.val + 1 : ℕ) : ℤ) ^ 2 : ℤ) : ℂ) / (2 * (r : ℂ) * (c : ℂ)))) := by rfl
+
 /-- Jeffrey's $(0, 0)$ lens-space quadratic Gauss sum for $L(p, q)$ at level $r - 2$. -/
 noncomputable def jeffreyLensGaussSum (r p : ℕ) (q qInv : ℤ) : ℂ :=
   if h : 3 ≤ r then jeffreySL2Matrix r q (p : ℤ) qInv ⟨0, by omega⟩ ⟨0, by omega⟩ else 0
+
 /-- Simplification of `jeffreyLensGaussSum` for $r \ge 3$. -/
 @[simp] theorem jeffreyLensGaussSum_of_three_le {r : ℕ} (hr : 3 ≤ r) (p : ℕ) (q qInv : ℤ) :
     jeffreyLensGaussSum r p q qInv =
       jeffreySL2Matrix r q (p : ℤ) qInv ⟨0, by omega⟩ ⟨0, by omega⟩ := by
   simp [jeffreyLensGaussSum, hr]
+
 /-- Standard $\mathrm{SL}_2(\mathbb{Z})$ generator $S$ with rows $[0, -1]$ and $[1, 0]$. -/
 def sl2S : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i.val, j.val with | 0, 1 => -1 | 1, 0 => 1 | _, _ => 0
+
 /-- Entry formula for `sl2S`. -/
 @[simp] theorem sl2S_apply (i j : Fin 2) :
     sl2S i j = match i.val, j.val with | 0, 1 => -1 | 1, 0 => 1 | _, _ => 0 := by
   rw [sl2S]; rfl
+
 /-- Standard $\mathrm{SL}_2(\mathbb{Z})$ generator $T$ with rows $[1, 1]$ and $[0, 1]$. -/
 def sl2T : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j ↦ match i.val, j.val with | 0, 0 => 1 | 0, 1 => 1 | 1, 1 => 1 | _, _ => 0
+
 /-- Entry formula for `sl2T`. -/
 @[simp] theorem sl2T_apply (i j : Fin 2) :
     sl2T i j = match i.val, j.val with | 0, 0 => 1 | 0, 1 => 1 | 1, 1 => 1 | _, _ => 0 := by
   rw [sl2T]; rfl
+
 /-- $\mathrm{SL}_2(\mathbb{Z})$ surgery-chain matrix $S T^{a_1} S \cdots S T^{a_m} S$. -/
 def sl2ChainMatrix : List ℕ → Matrix (Fin 2) (Fin 2) ℤ
   | [] => sl2S
   | a :: as => sl2S * (sl2T ^ a) * sl2ChainMatrix as
+
 /-- Base case of `sl2ChainMatrix`. -/
 @[simp] theorem sl2ChainMatrix_nil : sl2ChainMatrix [] = sl2S := by rfl
+
 /-- Recursive step of `sl2ChainMatrix`. -/
 @[simp] theorem sl2ChainMatrix_cons (a : ℕ) (as : List ℕ) :
     sl2ChainMatrix (a :: as) = sl2S * (sl2T ^ a) * sl2ChainMatrix as := by rfl
+
 /-- `SU(2)_k` Witten–Reshetikhin–Turaev surgery-chain matrix $S T^{a_1} S \cdots S T^{a_m} S$. -/
 noncomputable def wrtChainMatrix (r : ℕ) : List ℕ → Matrix (Fin (r - 1)) (Fin (r - 1)) ℂ
   | [] => su2SMatrix r
   | a :: as => su2SMatrix r * (su2TMatrix r ^ a) * wrtChainMatrix r as
+
 /-- Base case of `wrtChainMatrix`. -/
 @[simp] theorem wrtChainMatrix_nil (r : ℕ) : wrtChainMatrix r [] = su2SMatrix r := by rfl
+
 /-- Recursive step of `wrtChainMatrix`. -/
 @[simp] theorem wrtChainMatrix_cons (r a : ℕ) (as : List ℕ) :
     wrtChainMatrix r (a :: as) = su2SMatrix r * (su2TMatrix r ^ a) * wrtChainMatrix r as := by rfl
@@ -161,6 +184,7 @@ noncomputable def wrtChainMatrix (r : ℕ) : List ℕ → Matrix (Fin (r - 1)) (
 /-! ### Private Exponential, Folding, and Analytic Landsberg–Schaar Helpers -/
 private noncomputable def jExp (r : ℕ) (a c d m K s : ℤ) : ℂ :=
   exp (π * I * ((a * m ^ 2 + 2 * s * m * K + d * K ^ 2 : ℤ) : ℂ) / (2 * (r : ℂ) * (c : ℂ)))
+
 private lemma jeffreySL2Matrix_eq_jExp (r : ℕ) (a c d : ℤ) (j k : Fin (r - 1)) :
     jeffreySL2Matrix r a c d j k = (1 / (Real.sqrt (2 * (r : ℝ) * (c : ℝ)) : ℂ)) *
       ∑ n ∈ range c.toNat,
@@ -168,11 +192,14 @@ private lemma jeffreySL2Matrix_eq_jExp (r : ℕ) (a c d : ℤ) (j k : Fin (r - 1
           jExp r a c d (2 * (r : ℤ) * n + ((j.val + 1 : ℕ) : ℤ)) ((k.val + 1 : ℕ) : ℤ) 1) := by
   rw [jeffreySL2Matrix_apply]
   refine congrArg _ (sum_congr rfl fun n _ ↦ ?_); simp only [jExp]; congr 1
+
 private lemma exp_add_two_pi_I_mul_int (z : ℂ) (k : ℤ) : exp (z + 2 * π * I * (k : ℂ)) = exp z := by
   rw [exp_add, show 2 * π * I * (k : ℂ) = (k : ℂ) * (2 * π * I) by ring,
     exp_int_mul_two_pi_mul_I, mul_one]
+
 private lemma exp_two_pi_I_mul_int (k : ℤ) : exp (2 * π * I * (k : ℂ)) = 1 := by
   simpa using exp_add_two_pi_I_mul_int 0 k
+
 private lemma tendsto_sum_range {α : Type*} {l : Filter α} (N : ℕ) (f : ℕ → α → ℂ)
     (g : ℕ → ℂ) (hf : ∀ i ∈ range N, Tendsto (f i) l (𝓝 (g i))) :
     Tendsto (fun x ↦ ∑ i ∈ range N, f i x) l (𝓝 (∑ i ∈ range N, g i)) := by
@@ -180,6 +207,7 @@ private lemma tendsto_sum_range {α : Type*} {l : Filter α} (N : ℕ) (f : ℕ 
     simp_rw [sum_range_succ]
     exact (ih fun i hi ↦ hf i (mem_range.mpr (Nat.lt_succ_of_lt (mem_range.mp hi)))).add
       (hf N (mem_range.mpr (Nat.lt_succ_self N)))
+
 private lemma geom_sum_exp_div_eq_zero {N : ℕ} (hN : 0 < N) {k : ℤ} (hndvd : ¬ (N : ℤ) ∣ k) :
     ∑ m ∈ range N, exp (2 * π * I * (k : ℂ) * (m : ℂ) / (N : ℂ)) = 0 := by
   set ω : ℂ := exp (2 * π * I * (k : ℂ) / (N : ℂ))
@@ -194,17 +222,20 @@ private lemma geom_sum_exp_div_eq_zero {N : ℕ} (hN : 0 < N) {k : ℤ} (hndvd :
     exact hndvd ⟨n, by linarith [(by exact_mod_cast hkn : k = n * (N : ℤ))]⟩
   rw [geom_sum_eq hω_ne, ← exp_nat_mul, show (N : ℂ) * (2 * π * I * (k : ℂ) / (N : ℂ)) =
     2 * π * I * (k : ℂ) by field_simp, exp_two_pi_I_mul_int, sub_self, zero_div]
+
 private lemma sin_pi_mul_div_eq (r : ℕ) (x : ℤ) : ((Real.sin (π * (x : ℝ) / (r : ℝ)) : ℝ) : ℂ) =
     (exp (π * I * (x : ℂ) / (r : ℂ)) - exp (-(π * I * (x : ℂ) / (r : ℂ)))) / (2 * I) := by
   rw [Complex.ofReal_sin, Complex.sin]; push_cast
   rw [show -(π * (x : ℂ) / r) * I = -(π * I * x / r) by ring,
     show (π * (x : ℂ) / r) * I = π * I * x / r by ring]
   field_simp [I_ne_zero]; ring_nf; rw [I_sq]; ring
+
 private lemma sum_range_mul_eq (M N : ℕ) (f : ℕ → ℂ) :
     ∑ m ∈ range (M * N), f m = ∑ i ∈ range M, ∑ j ∈ range N, f (N * i + j) := by
   induction M with | zero => simp | succ M ih =>
     rw [Nat.succ_mul, sum_range_add, sum_range_succ, ih]
     exact congrArg _ (sum_congr rfl fun j _ ↦ by congr 1; ring)
+
 private lemma sum_range_two_mul_mul_even_vanish {r c : ℕ} (hr : 1 ≤ r) (f : ℕ → ℂ)
     (hzero : ∀ q, f (r * q) = 0) (hsym : ∀ m, m < 2 * r * c → f (2 * r * c - m) = f m) :
     ∑ m ∈ range (2 * r * c), f m =
@@ -241,6 +272,7 @@ private lemma sum_range_two_mul_mul_even_vanish {r c : ℕ} (hr : 1 ≤ r) (f : 
       (by rw [mem_range] at hn; omega)) (fun a ha b hb h ↦ by rw [mem_range] at ha hb; omega)
       (fun b hb ↦ ⟨c - 1 - b, mem_range.mpr (by rw [mem_range] at hb; omega),
         by rw [mem_range] at hb; omega⟩) (fun _ _ ↦ rfl), ← two_mul, sum_comm]
+
 private lemma norm_jacobiTheta₂_sub_one_le_of_im_zero {z τ : ℂ} (hz : z.im = 0) (hτ : 0 < τ.im) :
     ‖jacobiTheta₂ z τ - 1‖ ≤ 2 / (1 - Real.exp (-π * τ.im)) * Real.exp (-π * τ.im) := by
   have hsub : HasSum (fun n : ℤ ↦ if n = 0 then (0 : ℂ) else jacobiTheta₂_term n z τ)
@@ -281,6 +313,7 @@ private lemma norm_jacobiTheta₂_sub_one_le_of_im_zero {z τ : ℂ} (hz : z.im 
     · ext n; simp only [one_mul, neg_one_mul]; split_ifs <;> first | omega | ring
     · ring
   exact hsub.norm_le_of_bounded hsum_int hnorm_le
+
 private lemma tendsto_jacobiTheta₂_of_im_zero {x a K : ℝ} (hK : 0 < K) :
     Tendsto (fun ε : ℝ ↦ jacobiTheta₂ (x : ℂ) ((a : ℂ) + I / ((ε : ℂ) * (K : ℂ))))
       (𝓝[>] 0) (𝓝 1) := by
@@ -304,6 +337,7 @@ private lemma tendsto_jacobiTheta₂_of_im_zero {x a K : ℝ} (hK : 0 < K) :
   have hle := norm_jacobiTheta₂_sub_one_le_of_im_zero (z := (x : ℂ)) (by simp)
     (by rw [hτim]; positivity)
   rwa [hτim] at hle
+
 private lemma tsum_int_eq_sum_range_tsum {M : ℕ} (hM : 0 < M) {f : ℤ → ℂ} (hf : Summable f) :
     ∑' n : ℤ, f n = ∑ m ∈ range M, ∑' k : ℤ, f ((M : ℤ) * k + (m : ℤ)) := by
   have hM0 : (M : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hM.ne'
@@ -323,6 +357,7 @@ private lemma tsum_int_eq_sum_range_tsum {M : ℕ} (hM : 0 < M) {f : ℤ → ℂ
   rw [← e.tsum_eq f]; change ∑' c : Fin M × ℤ, (f ∘ e) c = _
   rw [hfe.tsum_prod' (fun m ↦ hfe.comp_injective (Prod.mk_right_injective m)), tsum_fintype]
   exact Fin.sum_univ_eq_sum_range (fun m ↦ ∑' k : ℤ, f ((M : ℤ) * k + (m : ℤ))) M
+
 private lemma cpow_ofReal_pos_mul {ε : ℝ} (hε : 0 < ε) {w : ℂ} (hw : w ≠ 0) (s : ℂ) :
     ((ε : ℂ) * w) ^ s = ((ε : ℂ) ^ s) * (w ^ s) := by
   have hεC : (ε : ℂ) ≠ 0 := ofReal_ne_zero.mpr hε.ne'
@@ -331,6 +366,7 @@ private lemma cpow_ofReal_pos_mul {ε : ℝ} (hε : 0 < ε) {w : ℂ} (hw : w �
   congr 2; rw [Complex.log, Complex.log, Complex.log, norm_mul, norm_real,
     Real.norm_of_nonneg hε.le, Real.log_mul hε.ne' (norm_ne_zero_iff.mpr hw),
     arg_real_mul w hε, arg_ofReal_of_nonneg hε.le]; push_cast; ring
+
 private lemma cpow_half_neg_I_mul_pos {x : ℝ} (hx : 0 < x) :
     ((-I * (x : ℂ)) ^ (1 / 2 : ℂ)) = (Real.sqrt x : ℂ) * exp (-(π * I / 4)) := by
   rw [cpow_def_of_ne_zero (by simp [I_ne_zero, hx.ne']), Complex.log,
@@ -340,6 +376,7 @@ private lemma cpow_half_neg_I_mul_pos {x : ℝ} (hx : 0 < x) :
     show (((Real.log x : ℂ) + ((-(π / 2) : ℝ) : ℂ) * I) * (1 / 2 : ℂ)) =
       (Real.log x / 2 : ℝ) + (-(π * I / 4)) by push_cast; ring, exp_add, ← ofReal_exp]
   congr 1; rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx]; ring_nf
+
 private lemma ls_limit1 {a C0 : ℕ} (hC0_pos : 0 < C0) (B : ℤ) :
     let C : ℕ := 2 * C0
     Tendsto (fun ε : ℝ ↦ (Real.sqrt ε : ℂ) * jacobiTheta₂ ((B : ℂ) / C) ((a : ℂ) / C + ε * I))
@@ -399,6 +436,7 @@ private lemma ls_limit1 {a C0 : ℕ} (hC0_pos : 0 < C0) (B : ℤ) :
     (Tendsto.const_mul (1 / (C : ℂ)) ?_)
   simpa only [mul_one] using tendsto_sum_range C _ _ fun m _ ↦ Tendsto.const_mul _
     (tendsto_jacobiTheta₂_of_im_zero (x := (m : ℝ) / C) (a := 0) (K := (C : ℝ) ^ 2) (by positivity))
+
 private lemma ls_limit2 {a C0 : ℕ} (ha : 0 < a) (hC0_pos : 0 < C0) (B : ℤ) :
     let C : ℕ := 2 * C0
     Tendsto (fun ε : ℝ ↦ (Real.sqrt ε : ℂ) * jacobiTheta₂ ((B : ℂ) / C) ((a : ℂ) / C + ε * I))
@@ -537,6 +575,7 @@ private lemma ls_limit2 {a C0 : ℕ} (ha : 0 < a) (hC0_pos : 0 < C0) (B : ℤ) :
       (a := -(1 / ((a : ℝ) * C))) (K := (C : ℝ) ^ 2) (by positivity)
     convert (((tendsto_const_nhds.mul he1).mul hsq).mul he2).mul hth using 2; ring
   convert (hfac1.mul hfac2).mul hsum_lim using 2; ring
+
 private lemma sum_quad_exp_landsberg_schaar {a r c : ℕ} (ha : 0 < a) (hr : 0 < r) (hc : 0 < c)
     (B : ℤ) :
     ∑ m ∈ range (2 * r * c), exp (π * I * (((a : ℤ) * (m : ℤ) ^ 2 + 2 * B * (m : ℤ) : ℤ) : ℂ) /
@@ -582,10 +621,12 @@ private lemma sum_quad_exp_landsberg_schaar {a r c : ℕ} (ha : 0 < a) (hr : 0 <
 /-- Symmetry of the `SU(2)_k` modular $S$-matrix: $S^{\mathsf{T}} = S$. -/
 theorem su2SMatrix_transpose (r : ℕ) : (su2SMatrix r)ᵀ = su2SMatrix r := by
   ext a b; simp only [Matrix.transpose_apply, su2SMatrix_apply]; congr 3; ring
+
 /-- Hermiticity of the `SU(2)_k` modular $S$-matrix: $S^* = S$. -/
 theorem su2SMatrix_conjTranspose (r : ℕ) : (su2SMatrix r)ᴴ = su2SMatrix r := by
   ext a b; simp only [Matrix.conjTranspose_apply, su2SMatrix_apply, star_def, conj_ofReal]
   congr 3; ring
+
 /-- Involutivity of the `SU(2)_k` modular $S$-matrix: $S^2 = I$. -/
 theorem su2SMatrix_mul_self {r : ℕ} (hr : 3 ≤ r) : su2SMatrix r * su2SMatrix r = 1 := by
   ext a c; have hr0 : (r : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -650,11 +691,13 @@ theorem su2SMatrix_mul_self {r : ℕ} (hr : 3 ≤ r) : su2SMatrix r * su2SMatrix
     rw [hg0 ((A : ℤ) - C) (by omega) (by omega) (by omega),
       hg0 (-(A : ℤ) + C) (by omega) (by omega) (by omega),
       ite_eq_right_iff.mpr (fun h ↦ absurd h hac)]; ring
+
 private lemma star_su2TMatrix_diag (r : ℕ) (x : Fin (r - 1)) :
     star (exp (π * I * ((((x.val + 1 : ℕ) : ℤ) ^ 2 - 1 : ℤ) : ℂ) / (2 * (r : ℂ)))) =
       exp (-(π * I * ((((x.val + 1 : ℕ) : ℤ) ^ 2 - 1 : ℤ) : ℂ) / (2 * (r : ℂ)))) := by
   rw [star_def, ← exp_conj]; congr 1
   simp only [map_div₀, map_mul, map_ofNat, conj_ofReal, conj_I, map_intCast, map_natCast]; ring
+
 /-- Right unitarity of the `SU(2)_k` modular $T$-matrix: $T T^* = I$. -/
 theorem su2TMatrix_mul_conjTranspose (r : ℕ) : su2TMatrix r * (su2TMatrix r)ᴴ = 1 := by
   ext a b; rw [Matrix.mul_apply, Matrix.one_apply]
@@ -663,6 +706,7 @@ theorem su2TMatrix_mul_conjTranspose (r : ℕ) : su2TMatrix r * (su2TMatrix r)�
   by_cases hab : a = b
   · subst hab; simp only [↓reduceIte, star_su2TMatrix_diag, ← exp_add, add_neg_cancel, exp_zero]
   · simp [hab, Ne.symm hab]
+
 /-- Left unitarity of the `SU(2)_k` modular $T$-matrix: $T^* T = I$. -/
 theorem su2TMatrix_conjTranspose_mul (r : ℕ) : (su2TMatrix r)ᴴ * su2TMatrix r = 1 := by
   ext a b; rw [Matrix.mul_apply, Matrix.one_apply]
@@ -671,6 +715,7 @@ theorem su2TMatrix_conjTranspose_mul (r : ℕ) : (su2TMatrix r)ᴴ * su2TMatrix 
   by_cases hab : a = b
   · subst hab; simp only [↓reduceIte, star_su2TMatrix_diag, ← exp_add, neg_add_cancel, exp_zero]
   · simp [hab, Ne.symm hab]
+
 private lemma su2SMatrix_eq_I_smul_jeffrey {r : ℕ} (hr : 3 ≤ r) :
     su2SMatrix r = exp (π * I / 2) • jeffreySL2Matrix r 0 1 0 := by
   have hrpos : (0 : ℝ) < r := Nat.cast_pos.mpr (by omega)
@@ -698,6 +743,7 @@ private lemma su2SMatrix_eq_I_smul_jeffrey {r : ℕ} (hr : 3 ≤ r) :
   have hsne : (Real.sqrt (2 * (r : ℝ)) : ℂ) ≠ 0 :=
     ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by positivity)).ne'
   field_simp [I_ne_zero]; ring_nf; rw [I_sq]; ring
+
 private lemma su2TMatrix_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) (a c d : ℤ) (hc : 0 < c) :
     su2TMatrix r * jeffreySL2Matrix r a c d =
       exp (-(π * I / (2 * (r : ℂ)))) • jeffreySL2Matrix r (a + c) c d := by
@@ -721,6 +767,7 @@ private lemma su2TMatrix_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) (a c d : ℤ) (hc 
         2 * π * I * (((r : ℤ) * (n : ℤ) ^ 2 + n * J : ℤ) : ℂ) by push_cast; field_simp; ring,
       exp_add_two_pi_I_mul_int]
   rw [mul_sub, mul_sub, hshift (-1), hshift 1]
+
 private lemma su2TMatrix_pow_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) (m : ℕ) (a c d : ℤ) (hc : 0 < c) :
     su2TMatrix r ^ m * jeffreySL2Matrix r a c d =
       exp (-(π * I * (m : ℂ) / (2 * (r : ℂ)))) • jeffreySL2Matrix r (a + (m : ℤ) * c) c d := by
@@ -729,6 +776,7 @@ private lemma su2TMatrix_pow_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) (m : ℕ) (a c
   | succ m ih =>
     rw [pow_succ', Matrix.mul_assoc, ih a, Matrix.mul_smul, su2TMatrix_mul_jeffrey hr _ c d hc,
       smul_smul, ← exp_add]; congr 1 <;> (congr 1; push_cast; ring)
+
 private lemma su2SMatrix_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) {a b c d : ℤ} (ha : 0 < a) (hc : 0 < c)
     (hdet : a * d - b * c = 1) : su2SMatrix r * jeffreySL2Matrix r a c d =
       exp (3 * π * I / 4) • jeffreySL2Matrix r (-c) a b := by
@@ -871,6 +919,7 @@ private lemma su2SMatrix_mul_jeffrey {r : ℕ} (hr : 3 ≤ r) {a b c d : ℤ} (h
           (2 * (r : ℤ) * n + 1 * L) K (-1)) - (∑ n ∈ range aN, jExp r (-c) a b
           (2 * (r : ℤ) * n + 1 * L) K 1)) := by field_simp [I_ne_zero]; ring
     _ = _ := by rw [hphase, hsqrt, ← sum_sub_distrib, mul_assoc]; simp only [one_mul, L, K, aN]
+
 /-- Projective $\mathrm{SL}_2(\mathbb{Z})$ relation $(S T)^3 = e^{3\pi i (r - 2)/(4r)} I$
 for `SU(2)_k`. -/
 theorem su2SMatrix_mul_su2TMatrix_cube {r : ℕ} (hr : 3 ≤ r) :
@@ -954,17 +1003,20 @@ theorem su2SMatrix_zero_pos {r : ℕ} (hr : 3 ≤ r) (m : Fin (r - 1)) :
   refine ⟨hsin, ?_⟩; rw [su2SMatrix_apply]
   exact ofReal_ne_zero.mpr (mul_ne_zero (Real.sqrt_pos.mpr (by positivity)).ne'
     (by simpa using hsin.ne'))
+
 /-- Symmetry of `su2Fusion` in the first two arguments: $N_{a, b}^c = N_{b, a}^c$. -/
 theorem su2Fusion_comm {r : ℕ} (a b c : Fin (r - 1)) : su2Fusion r a b c = su2Fusion r b a c := by
   simp only [su2Fusion_def]; congr 1; exact propext <| by
     constructor <;> rintro ⟨h1, _⟩ <;>
       exact ⟨by convert h1 using 1; omega, by omega, by omega, by omega, by omega⟩
+
 /-- Symmetry of `su2Fusion` in the last two arguments: $N_{a, b}^c = N_{a, c}^b$. -/
 theorem su2Fusion_symm_right {r : ℕ} (a b c : Fin (r - 1)) :
     su2Fusion r a b c = su2Fusion r a c b := by
   simp only [su2Fusion_def]; congr 1; exact propext <| by
     constructor <;> rintro ⟨h1, _⟩ <;>
       exact ⟨by convert h1 using 1; omega, by omega, by omega, by omega, by omega⟩
+
 /-- Unit law for `su2Fusion`: $N_{0, b}^c = \delta_{b, c}$. -/
 theorem su2Fusion_zero_left {r : ℕ} (hr : 3 ≤ r) (b c : Fin (r - 1)) :
     su2Fusion r ⟨0, by omega⟩ b c = if b = c then 1 else 0 := by
@@ -974,6 +1026,7 @@ theorem su2Fusion_zero_left {r : ℕ} (hr : 3 ≤ r) (b c : Fin (r - 1)) :
       by omega, by omega⟩)
   · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hbc)]
     exact ite_eq_right_iff.mpr fun ⟨_, _⟩ ↦ False.elim (hbc (Fin.ext (by omega)))
+
 /-- Exact character-product expansion (trigonometric telescoping identity) for `SU(2)_k`:
 $S_{a, m} S_{b, m} / S_{0, m} = \sum_d N_{a, b}^d S_{d, m}$. -/
 theorem su2SMatrix_mul_div_zero {r : ℕ} (hr : 3 ≤ r) (a b m : Fin (r - 1)) :
@@ -1074,6 +1127,7 @@ theorem su2SMatrix_mul_div_zero {r : ℕ} (hr : 3 ≤ r) (a b m : Fin (r - 1)) :
   rw [hS_eq a, hS_eq b, hS0_eq]; simp_rw [hS_eq]
   simpa only [ofReal_div, ofReal_mul, ofReal_sum, ofReal_natCast] using
     congr_arg (fun x : ℝ ↦ (x : ℂ)) hreal_final
+
 /-- **Exact Verlinde formula for `SU(2)_k`**: for every $r \ge 3$ and $a, b, c$,
 $\sum_m S_{a, m} S_{b, m} S_{c, m} / S_{0, m} = N_{a, b}^c$. -/
 theorem verlindeFormula_su2k_clebschGordanExact {r : ℕ} (hr : 3 ≤ r) (a b c : Fin (r - 1)) :
@@ -1091,6 +1145,7 @@ theorem verlindeFormula_su2k_clebschGordanExact {r : ℕ} (hr : 3 ≤ r) (a b c 
     simp_rw [mul_assoc, ← mul_sum]; congr 1
     have h := congr_fun (congr_fun hS2 d) c; rwa [Matrix.mul_apply, Matrix.one_apply] at h
   simp only [hinner, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, ↓reduceIte]
+
 /-- Associativity of the `SU(2)_k` truncated Clebsch–Gordan fusion ring:
 $\sum_e N_{a, b}^e N_{e, c}^d = \sum_e N_{a, e}^d N_{b, c}^e$. -/
 theorem su2Fusion_assoc {r : ℕ} (hr : 3 ≤ r) (a b c d : Fin (r - 1)) :
@@ -1122,7 +1177,9 @@ theorem su2Fusion_assoc {r : ℕ} (hr : 3 ≤ r) (a b c d : Fin (r - 1)) :
       ∑ e : Fin (r - 1), (su2Fusion r b c e : ℂ) * (su2Fusion r e a d : ℂ) from
     sum_congr rfl fun e _ ↦ by rw [su2Fusion_comm e a d, mul_comm], hquad b c a d]
   exact sum_congr rfl fun m _ ↦ by ring
+
 /-! ### Part 3: Verlinde Genus-$g$ TQFT Dimension Closed Form -/
+
 private lemma su2FusionMatrix_map_eq_diag {r : ℕ} (hr : 3 ≤ r) (a : Fin (r - 1)) :
     (su2FusionMatrix r a).map (Nat.cast : ℕ → ℂ) = su2SMatrix r * Matrix.diagonal
       (fun m : Fin (r - 1) ↦ su2SMatrix r a m / su2SMatrix r ⟨0, by omega⟩ m) * su2SMatrix r := by
@@ -1131,6 +1188,7 @@ private lemma su2FusionMatrix_map_eq_diag {r : ℕ} (hr : 3 ≤ r) (a : Fin (r -
   refine sum_congr rfl fun m _ ↦ ?_
   rw [show su2SMatrix r m c = su2SMatrix r c m by
     simpa [Matrix.transpose_apply] using congr_fun (congr_fun (su2SMatrix_transpose r) c) m]; ring
+
 private lemma su2HandleMatrix_map_eq_diag {r : ℕ} (hr : 3 ≤ r) :
     (su2HandleMatrix r).map (Nat.cast : ℕ → ℂ) = su2SMatrix r * Matrix.diagonal
       (fun m : Fin (r - 1) ↦ (su2SMatrix r ⟨0, by omega⟩ m) ^ (-2 : ℤ)) * su2SMatrix r := by
@@ -1160,6 +1218,7 @@ private lemma su2HandleMatrix_map_eq_diag {r : ℕ} (hr : 3 ≤ r) :
     simp_rw [div_pow, ← sum_div, hsum_sq, show (-2 : ℤ) = -((2 : ℕ) : ℤ) from rfl,
       _root_.zpow_neg, zpow_natCast, one_div]
   · simp [hmn]
+
 /-- **Verlinde genus-$g$ TQFT dimension closed form for `SU(2)_k`**: for every $r \ge 3$ and
 genus $g \in \mathbb{N}$,
 $(H^g)_{0, 0} = (r / 2)^{g - 1} \sum_{a = 0}^{r - 2} \sin(\pi (a + 1) / r)^{2 - 2 g}$. -/
@@ -1208,13 +1267,16 @@ theorem verlindeGenusG_su2k_dimensionClosedForm {r : ℕ} (hr : 3 ≤ r) (g : �
   have hC := congr_arg (fun t : ℝ ↦ (t : ℂ)) hreal_entry
   simp only [ofReal_mul, ofReal_pow, ofReal_zpow] at hC
   rw [hsym, su2SMatrix_apply]; simpa [x, y, ofReal_mul, one_mul] using hC
+
 /-- Concrete Verlinde witness at genus $g = 0$: $\dim V_k(S^2) = 1$. -/
 theorem verlindeGenusG_zero {r : ℕ} (hr : 3 ≤ r) :
     (su2HandleMatrix r ^ 0) ⟨0, by omega⟩ ⟨0, by omega⟩ = 1 := by simp
+
 /-- Concrete Verlinde witness at genus $g = 1$: $\dim V_k(T^2) = r - 1 = k + 1$. -/
 theorem verlindeGenusG_one {r : ℕ} (hr : 3 ≤ r) :
     (su2HandleMatrix r ^ 1) ⟨0, by omega⟩ ⟨0, by omega⟩ = r - 1 := by
   apply Nat.cast_injective (R := ℝ); rw [verlindeGenusG_su2k_dimensionClosedForm hr 1]; simp
+
 /-- Concrete Verlinde witness at level $k = 1$ ($r = 3$, $\mathrm{SU}(2)_1$):
 $\dim V_1(\Sigma_g) = 2^g$ for every genus $g \in \mathbb{N}$. -/
 theorem verlindeGenusG_su2_level1 (g : ℕ) :
@@ -1235,7 +1297,9 @@ theorem verlindeGenusG_su2_level1 (g : ℕ) :
       norm_num, show (2 : ℝ) * (2 : ℝ) ^ ((g : ℤ) - 1) = (2 : ℝ) ^ (1 : ℤ) * (2 : ℝ) ^
       ((g : ℤ) - 1) by simp, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), add_sub_cancel,
     zpow_natCast]; push_cast; rfl
+
 /-! ### Part 4: Jeffrey's Lens-Space WRT Gauss-Sum Formula and `L(7, 1) ≠ L(7, 2)` -/
+
 private lemma sl2T_pow_eq (m : ℕ) : (sl2T ^ m) 0 0 = 1 ∧ (sl2T ^ m) 0 1 = (m : ℤ) ∧
     (sl2T ^ m) 1 0 = 0 ∧ (sl2T ^ m) 1 1 = 1 := by
   induction m with
@@ -1243,6 +1307,7 @@ private lemma sl2T_pow_eq (m : ℕ) : (sl2T ^ m) 0 0 = 1 ∧ (sl2T ^ m) 0 1 = (m
   | succ m ih =>
     rcases ih with ⟨h00, h01, h10, h11⟩; rw [pow_succ']
     refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h00, h01, h10, h11]
+
 private lemma jeffreySL2Matrix_neg_eq_neg_conj (r : ℕ) (a c d : ℤ) (j k : Fin (r - 1)) :
     jeffreySL2Matrix r (-a) c (-d) j k = -starRingEnd ℂ (jeffreySL2Matrix r a c d j k) := by
   simp only [jeffreySL2Matrix_eq_jExp, map_mul, map_div₀, map_one, conj_ofReal, map_sum, map_sub]
@@ -1251,6 +1316,7 @@ private lemma jeffreySL2Matrix_neg_eq_neg_conj (r : ℕ) (a c d : ℤ) (j k : Fi
     simp only [jExp, ← exp_conj, map_div₀, map_mul, map_ofNat, conj_ofReal, conj_I, map_intCast,
       map_natCast]; congr 1; push_cast; ring
   rw [hconj _ _ (-1), hconj _ _ 1, neg_neg]; ring
+
 private lemma wrtChainMatrix_eq_phase_jeffrey {r : ℕ} (hr : 3 ≤ r) (as : List ℕ)
     (h1 : ∀ a ∈ as, 1 ≤ a) (h2 : ∀ a ∈ as.dropLast, 2 ≤ a) :
     let M := sl2ChainMatrix as
@@ -1292,6 +1358,7 @@ private lemma wrtChainMatrix_eq_phase_jeffrey {r : ℕ} (hr : 3 ≤ r) (as : Lis
       smul_smul, hM'00, hM'10, hM'11]
     congr 1; · simp only [← exp_add]; congr 1; push_cast; ring
     · congr 1 <;> ring
+
 /-- **Jeffrey's quadratic Gauss-sum formula for `SU(2)_k` lens-space WRT invariants**:
 for every $r \ge 3$ and Hirzebruch–Jung surgery chain $as = [a_1, \dots, a_m]$ ($a_i \ge 1$ and
 $a_i \ge 2$ for $i < m$), with $\mathrm{SL}_2(\mathbb{Z})$ matrix
@@ -1319,6 +1386,7 @@ theorem wrtInvariant_lensSpace_gaussSumExact {r : ℕ} (hr : 3 ≤ r) (as : List
   rw [h00, norm_mul, norm_exp_ofReal_mul_I, one_mul, jeffreyLensGaussSum_of_three_le hr,
     jeffreyLensGaussSum_of_three_le hr, jeffreySL2Matrix_neg_eq_neg_conj r (-M 0 0)
       ((M 1 0).toNat : ℤ) (-M 1 1) ⟨0, by omega⟩ ⟨0, by omega⟩, norm_neg, norm_conj]
+
 private lemma sum_range7_jExp_zero (q d s k c0 : ℤ) (hk : ¬ (7 : ℤ) ∣ k)
     (hlin : q + s = k) (hconst : q + 2 * s + d = 2 * c0) :
     ∑ n ∈ range 7, jExp 7 q 7 d (2 * (7 : ℤ) * n + 1) 1 s = 0 := by
@@ -1333,6 +1401,7 @@ private lemma sum_range7_jExp_zero (q d s k c0 : ℤ) (hk : ¬ (7 : ℤ) ∣ k)
           push_cast; linear_combination (π * I / 98) * h2C + (2 * π * I * (n : ℂ) / 7) * h1C,
       exp_add_two_pi_I_mul_int]
   simp_rw [ht, ← mul_sum]; rw [geom_sum_exp_div_eq_zero (N := 7) (by omega) hk, mul_zero]
+
 /-- **WRT separation of homotopy-equivalent lens spaces $L(7, 1)$ and $L(7, 2)$ at `SU(2)_5`**
 ($r = 7$): the surgery chains $[7]$ (for $L(7, 1)$) and $[4, 2]$ (for $L(7, 2)$) yield
 $\|\tau_7(L(7, 1))\| = 1 / \sqrt{2}$ and $\|\tau_7(L(7, 2))\| = 0$, hence

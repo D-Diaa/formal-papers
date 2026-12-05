@@ -45,13 +45,18 @@ namespace TauCeti.Contour.Cycle
 /-- Total arc length `∑ γ ∈ support C, |coeff γ C| * ∫ t in Ι γ.a γ.b, ‖deriv γ t‖` of `C`. -/
 def length (C : Cycle) : ℝ := ∑ γ ∈ FreeAbelianGroup.support C,
   |(FreeAbelianGroup.coeff γ C : ℝ)| * ∫ t in Ι γ.a γ.b, ‖deriv γ t‖
+
 theorem length_def (C : Cycle) : C.length = ∑ γ ∈ FreeAbelianGroup.support C,
     |(FreeAbelianGroup.coeff γ C : ℝ)| * ∫ t in Ι γ.a γ.b, ‖deriv γ t‖ := by rfl
+
 @[simp, grind =] theorem length_zero : (0 : Cycle).length = 0 := by simp [length_def]
+
 @[simp, grind =] theorem length_neg (C : Cycle) : (-C).length = C.length := by simp [length_def]
+
 /-- The total arc length of any contour cycle is nonnegative. -/
 theorem length_nonneg (C : Cycle) : 0 ≤ C.length :=
   Finset.sum_nonneg fun _ _ ↦ mul_nonneg (abs_nonneg _) (integral_nonneg fun _ ↦ norm_nonneg _)
+
 /-- **Arc-length norm bound:** `‖Cycle.integral f C‖ ≤ C.length * M` when `‖f‖ ≤ M` on `C.trace`. -/
 theorem norm_integral_le_length_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : ℂ → E} {C : Cycle} {M : ℝ} (hM : ∀ z ∈ C.trace, ‖f z‖ ≤ M) :
@@ -69,11 +74,13 @@ private lemma two_pi_I_inv_smul_integral_resolvent' {T : Z →L[ℂ] Z} {C : Cyc
   rw [LinearPMap.rieszProjection_def, LinearPMap.rieszIntegral_def]; congr 1
   exact Cycle.integral_congr fun z hz ↦ by
     rw [one_smul, resolvent_toPMap_top T (Cycle.isIn_iff.mp hC hz)]
+
 private lemma norm_mul_three_le {A B D : Z →L[ℂ] Z} {a d : ℝ} (ha : 0 ≤ a)
     (hA : ‖A‖ ≤ a) (hD : ‖D‖ ≤ d) : ‖A * B * D‖ ≤ a * ‖B‖ * d :=
   ((opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_right (opNorm_comp_le _ _)
     (norm_nonneg _))).trans (mul_le_mul (mul_le_mul_of_nonneg_right hA (norm_nonneg _)) hD
     (norm_nonneg _) (mul_nonneg ha (norm_nonneg _)))
+
 private lemma norm_two_pi_I_inv_smul_cycleIntegral_le {f : ℂ → Z →L[ℂ] Z} {C : Cycle} {B : ℝ}
     (hB : ∀ z ∈ C.trace, ‖f z‖ ≤ B) :
     ‖(2 * (Real.pi : ℂ) * Complex.I)⁻¹ • Cycle.integral f C‖ ≤ C.length / (2 * Real.pi) * B := by
@@ -82,18 +89,23 @@ private lemma norm_two_pi_I_inv_smul_cycleIntegral_le {f : ℂ → Z →L[ℂ] Z
       Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, mul_one]
   rw [norm_smul, hn]; exact (mul_le_mul_of_nonneg_left (Cycle.norm_integral_le_length_mul hB)
     (by positivity)).trans_eq (by ring)
+
 /-- The **Riesz reduced-resolvent commutator inverse** along a contour cycle `C`. -/
 def rieszCommutatorInv (G : Z →L[ℂ] Z) (C : Cycle) (B : Z →L[ℂ] Z) : Z →L[ℂ] Z :=
   -(2 * (Real.pi : ℂ) * Complex.I)⁻¹ • Cycle.integral (fun z ↦ resolvent G z * B * resolvent G z) C
+
 theorem rieszCommutatorInv_def (G : Z →L[ℂ] Z) (C : Cycle) (B : Z →L[ℂ] Z) :
     rieszCommutatorInv G C B = -(2 * (Real.pi : ℂ) * Complex.I)⁻¹ •
       Cycle.integral (fun z ↦ resolvent G z * B * resolvent G z) C := by rfl
+
 @[simp] theorem rieszCommutatorInv_zero_cycle (G B : Z →L[ℂ] Z) :
     rieszCommutatorInv G 0 B = 0 := by simp [rieszCommutatorInv_def]
+
 @[simp] theorem rieszCommutatorInv_zero_right (G : Z →L[ℂ] Z) (C : Cycle) :
     rieszCommutatorInv G C 0 = 0 := by
   rw [rieszCommutatorInv_def, Cycle.integral_congr (g := fun _ : ℂ ↦ (0 : ℂ) • (0 : Z →L[ℂ] Z))
     (fun _ _ ↦ by simp), Cycle.integral_smul, zero_smul, smul_zero]
+
 /-- Scalar homogeneity of `ContinuousLinearMap.rieszCommutatorInv` in `B`. -/
 theorem rieszCommutatorInv_smul (G : Z →L[ℂ] Z) (C : Cycle) (c : ℂ) (B : Z →L[ℂ] Z) :
     rieszCommutatorInv G C (c • B) = c • rieszCommutatorInv G C B := by
@@ -105,14 +117,17 @@ theorem rieszCommutatorInv_smul (G : Z →L[ℂ] Z) (C : Cycle) (c : ℂ) (B : Z
 def IsLocallyContourIsolated {ι : Type*} (G : ℝ → Z →L[ℂ] Z) (P : ι → ℝ → Z →L[ℂ] Z) (s : Set ℝ) :
     Prop := ∀ t₀ ∈ s, ∃ U ∈ 𝓝[s] t₀, ∃ C : ι → Cycle, ∀ t ∈ U, ∀ j,
       (C j).IsIn (resolventSet ℂ (G t)) ∧ P j t = ((G t).toLinearMap.toPMap ⊤).rieszProjection (C j)
+
 @[simp, grind =] theorem isLocallyContourIsolated_iff {ι : Type*} {G : ℝ → Z →L[ℂ] Z}
     {P : ι → ℝ → Z →L[ℂ] Z} {s : Set ℝ} : IsLocallyContourIsolated G P s ↔ ∀ t₀ ∈ s,
       ∃ U ∈ 𝓝[s] t₀, ∃ C : ι → Cycle, ∀ t ∈ U, ∀ j, (C j).IsIn (resolventSet ℂ (G t)) ∧
         P j t = ((G t).toLinearMap.toPMap ⊤).rieszProjection (C j) := by rfl
+
 theorem IsLocallyContourIsolated.def {ι : Type*} {G : ℝ → Z →L[ℂ] Z} {P : ι → ℝ → Z →L[ℂ] Z}
     {s : Set ℝ} : IsLocallyContourIsolated G P s ↔ ∀ t₀ ∈ s, ∃ U ∈ 𝓝[s] t₀, ∃ C : ι → Cycle,
       ∀ t ∈ U, ∀ j, (C j).IsIn (resolventSet ℂ (G t)) ∧
         P j t = ((G t).toLinearMap.toPMap ⊤).rieszProjection (C j) := isLocallyContourIsolated_iff
+
 /-- **Norm bound:** `‖rieszCommutatorInv A C V‖ ≤ C.length / (2 * π) * M ^ 2 * ‖V‖`. -/
 theorem norm_rieszCommutatorInv_le {A : Z →L[ℂ] Z} {C : Cycle} {M : ℝ} (hM : 0 ≤ M)
     (hMA : ∀ z ∈ C.trace, ‖resolvent A z‖ ≤ M) (V : Z →L[ℂ] Z) :
@@ -128,15 +143,18 @@ private lemma continuousOn_resolvent_of_isIn {G : Z →L[ℂ] Z} {C : Cycle}
   ((G.toLinearMap.toPMap ⊤).analyticOnNhd_resolvent.continuousOn.mono
     fun z hz ↦ (mem_resolventSet_toPMap_top_iff G z).mpr (Cycle.isIn_iff.mp hC hz)).congr
     fun _ hz ↦ (resolvent_toPMap_top G (Cycle.isIn_iff.mp hC hz)).symm
+
 /-- When `C` lies in `resolventSet ℂ G`, `rieszCommutatorInv G C B = rosenblumInv G G C B`. -/
 theorem rieszCommutatorInv_eq_rosenblumInv {G : Z →L[ℂ] Z} {C : Cycle}
     (hC : C.IsIn (resolventSet ℂ G)) (B : Z →L[ℂ] Z) :
     rieszCommutatorInv G C B = rosenblumInv G G C B := (rosenblumInv_apply hC hC B).symm
+
 /-- Additivity of `rieszCommutatorInv` in `B` when `C.IsIn (resolventSet ℂ G)`. -/
 theorem rieszCommutatorInv_add {G : Z →L[ℂ] Z} {C : Cycle} (hC : C.IsIn (resolventSet ℂ G))
     (B₁ B₂ : Z →L[ℂ] Z) :
     rieszCommutatorInv G C (B₁ + B₂) = rieszCommutatorInv G C B₁ + rieszCommutatorInv G C B₂ := by
   simp only [rieszCommutatorInv_eq_rosenblumInv hC, map_add]
+
 /-- **Contour Sylvester commutator identity:** `G * R - R * G = B * P - P * B` for `P = P_C(G)`. -/
 theorem mul_rieszCommutatorInv_sub {G : Z →L[ℂ] Z} {C : Cycle}
     (hC : C.IsIn (resolventSet ℂ G)) (B : Z →L[ℂ] Z) :
@@ -165,6 +183,7 @@ theorem mul_rieszCommutatorInv_sub {G : Z →L[ℂ] Z} {C : Cycle}
   rw [hcongr, Cycle.integral_comp_comm (f := resolvent G)
     (fun _ ↦ Cycle.intervalIntegrable_of_mem_support hR) cb, neg_smul, ← cb.map_smul,
     two_pi_I_inv_smul_integral_resolvent' hC, hcb]; abel
+
 /-- **Double-commutator Sylvester identity** for `rieszCommutatorInv G C (B * P - P * B)`. -/
 theorem mul_rieszCommutatorInv_doubleComm_sub {G : Z →L[ℂ] Z} {C : Cycle}
     (hC : C.IsIn (resolventSet ℂ G)) (B : Z →L[ℂ] Z) :
@@ -279,6 +298,7 @@ theorem rieszCommutatorInv_eq_discreteCommutatorInv {ι : Type*} [Fintype ι]
               simp only [mul_sub, sub_mul, mul_assoc]
         _ = 0 := by rw [hcommD, mul_zero, zero_mul]
     exact (smul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr hgmgn)
+
 /-- **Homology invariance of `rieszCommutatorInv`** across spectral cycles isolating `W`. -/
 theorem rieszCommutatorInv_eq_of_isSpectralCycle {G : Z →L[ℂ] Z} {W : Set ℂ} {C₁ C₂ : Cycle}
     (h₁ : (G.toLinearMap.toPMap ⊤).IsSpectralCycle W C₁)
@@ -300,7 +320,9 @@ theorem rieszCommutatorInv_eq_of_isSpectralCycle {G : Z →L[ℂ] Z} {W : Set �
   · have hs' : s ∈ (G.toLinearMap.toPMap ⊤).spectrum \ W := by
       rw [spectrum_toPMap_top]; exact ⟨hs, hsW⟩
     rw [h₁.windingNumber_eq_zero s hs', h₂.windingNumber_eq_zero s hs']
+
 /-! ### Pointwise Gapped Projection Partitions, Smoothness, and Perturbation Bounds -/
+
 /-- Every Riesz projection of `G` along a cycle in `resolventSet ℂ G` commutes with `G`. -/
 theorem rieszProjection_comm {G : Z →L[ℂ] Z} {C : Cycle} (hC : C.IsIn (resolventSet ℂ G)) :
     G * (G.toLinearMap.toPMap ⊤).rieszProjection C =
@@ -308,6 +330,7 @@ theorem rieszProjection_comm {G : Z →L[ℂ] Z} {C : Cycle} (hC : C.IsIn (resol
   have hC' : C.IsIn (G.toLinearMap.toPMap ⊤).resolventSet := Cycle.isIn_iff.mpr fun z hz ↦
     (mem_resolventSet_toPMap_top_iff G z).mpr (Cycle.isIn_iff.mp hC hz)
   ext x; exact ((G.toLinearMap.toPMap ⊤).rieszProjection_apply_comm hC' ⟨x, Submodule.mem_top⟩).symm
+
 /-- **Pointwise gapped spectral-cycle partition** for `spectrum ℂ G = ⋃ j, σ j`. -/
 theorem exists_isSpectralCycle_partition {ι : Type*} [Fintype ι] (G : Z →L[ℂ] Z)
     {σ : ι → Set ℂ} (hcomp : ∀ j, IsCompact (σ j))
@@ -359,6 +382,7 @@ theorem exists_isSpectralCycle_partition {ι : Type*} [Fintype ι] (G : Z →L[�
     simp only [LinearPMap.rieszProjection_def]
     exact (A.rieszIntegral_sum_cycle (fun _ ↦ 1) Finset.univ C).symm]
   exact rieszProjection_spectrum_eq_one (by simpa [← hspec] using hsum_sc .univ)
+
 /-- **Openness of the cycle-resolvent domain `{T | C.IsIn (resolventSet ℂ T)}`.** -/
 theorem isOpen_setOf_isIn_resolventSet (C : Cycle) :
     IsOpen {T : Z →L[ℂ] Z | C.IsIn (resolventSet ℂ T)} := by
@@ -371,6 +395,7 @@ theorem isOpen_setOf_isIn_resolventSet (C : Cycle) :
   exact mem_resolventSet_of_norm_sub_mul_lt (Cycle.isIn_iff.mp hT₀ hz)
     ((hB z hz).trans (le_max_left B 1))
     ((mul_lt_mul_of_pos_right hT hMpos).trans_eq (inv_mul_cancel₀ hMpos.ne'))
+
 private lemma contDiffOn_cycleIntegral_of_contDiffOn {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
     {W : Set (E × ℂ)} (hW : IsOpen W) {Φ : E × ℂ → F} (hΦ : ContDiffOn ℝ ∞ Φ W)
@@ -421,6 +446,7 @@ private lemma contDiffOn_cycleIntegral_of_contDiffOn {E F : Type*}
   let zsmulMap : F →L[ℝ] F := (FreeAbelianGroup.coeff γ C : ℝ) • ContinuousLinearMap.id ℝ F
   exact (zsmulMap.contDiff.comp_contDiffOn hdiff).congr fun _ _ ↦ by
     simp [zsmulMap, Int.cast_smul_eq_zsmul]
+
 private lemma isOpen_and_contDiffOn_resolvent_uncurry :
     IsOpen {p : (Z →L[ℂ] Z) × ℂ | p.2 ∈ resolventSet ℂ p.1} ∧
       ContDiffOn ℝ ∞ (fun p : (Z →L[ℂ] Z) × ℂ ↦ resolvent p.1 p.2)
@@ -438,6 +464,7 @@ private lemma isOpen_and_contDiffOn_resolvent_uncurry :
     simpa only [IsUnit.unit_spec] using contDiffAt_ringInverse (n := ∞) ℝ hpu.unit
   exact ((hinv.comp p subMap.contDiff.contDiffAt).congr_of_eventuallyEq <| .of_forall fun q ↦ by
     change resolvent q.1 q.2 = Ring.inverse (subMap q); rw [hsub]; rfl).contDiffWithinAt
+
 /-- **`C^∞` smoothness of `T ↦ P_C(T)` on `{T | C.IsIn (resolventSet ℂ T)}`.** -/
 theorem contDiffOn_rieszProjection_op (C : Cycle) :
     ContDiffOn ℝ ∞ (fun T : Z →L[ℂ] Z ↦ (T.toLinearMap.toPMap ⊤).rieszProjection C)
@@ -448,6 +475,7 @@ theorem contDiffOn_rieszProjection_op (C : Cycle) :
   exact (((ContinuousLinearMap.lsmul ℂ ℂ (E := Z →L[ℂ] Z)
     (2 * (Real.pi : ℂ) * Complex.I)⁻¹).restrictScalars ℝ).contDiff.comp_contDiffOn hint).congr
     fun _ hT ↦ (two_pi_I_inv_smul_integral_resolvent' hT).symm
+
 /-- **Joint `C^∞` smoothness of `(T, B) ↦ rieszCommutatorInv T C B`.** -/
 theorem contDiffOn_rieszCommutatorInv_op (C : Cycle) :
     ContDiffOn ℝ ∞ (fun p : (Z →L[ℂ] Z) × (Z →L[ℂ] Z) ↦ rieszCommutatorInv p.1 C p.2)
@@ -464,6 +492,7 @@ theorem contDiffOn_rieszCommutatorInv_op (C : Cycle) :
     (U := {T : E | C.IsIn (resolventSet ℂ T)} ×ˢ univ) fun _ hp _ hz ↦ Cycle.isIn_iff.mp hp.1 hz
   exact ((ContinuousLinearMap.lsmul ℂ ℂ (E := E)
     (-(2 * (Real.pi : ℂ) * Complex.I)⁻¹)).restrictScalars ℝ).contDiff.comp_contDiffOn hint
+
 /-- **`C^m` smoothness of `t ↦ P_C(G(t))` along a fixed contour cycle.** -/
 theorem contDiffOn_rieszProjection_cycle {G : ℝ → Z →L[ℂ] Z} {s : Set ℝ} {m : ℕ∞} {C : Cycle}
     (hG : ContDiffOn ℝ m G s) (hC : ∀ t ∈ s, C.IsIn (resolventSet ℂ (G t))) :
@@ -471,6 +500,7 @@ theorem contDiffOn_rieszProjection_cycle {G : ℝ → Z →L[ℂ] Z} {s : Set �
   (((contDiffOn_rieszProjection_op C).of_le (by exact_mod_cast le_top)).comp
     (g := fun T : Z →L[ℂ] Z ↦ (T.toLinearMap.toPMap ⊤).rieszProjection C) (f := G) hG hC).congr
     fun _ _ ↦ rfl
+
 /-- **`C^m` smoothness of `t ↦ rieszCommutatorInv (G t) C (B t)` along a fixed contour cycle.** -/
 theorem contDiffOn_rieszCommutatorInv_cycle {G B : ℝ → Z →L[ℂ] Z} {s : Set ℝ} {m : ℕ∞}
     {C : Cycle} (hG : ContDiffOn ℝ m G s) (hB : ContDiffOn ℝ m B s)
@@ -479,6 +509,7 @@ theorem contDiffOn_rieszCommutatorInv_cycle {G B : ℝ → Z →L[ℂ] Z} {s : S
   (((contDiffOn_rieszCommutatorInv_op C).of_le (by exact_mod_cast le_top)).comp
     (g := fun p : (Z →L[ℂ] Z) × (Z →L[ℂ] Z) ↦ rieszCommutatorInv p.1 C p.2)
     (f := fun t ↦ (G t, B t)) (hG.prodMk hB) fun t ht ↦ ⟨hC t ht, mem_univ _⟩).congr fun _ _ ↦ rfl
+
 /-- **`C^m` smoothness of locally contour-isolated Riesz projection families.** -/
 theorem contDiffOn_of_isLocallyContourIsolated {ι : Type*} {G : ℝ → Z →L[ℂ] Z}
     {P : ι → ℝ → Z →L[ℂ] Z} {s : Set ℝ} {m : ℕ∞}
@@ -490,6 +521,7 @@ theorem contDiffOn_of_isLocallyContourIsolated {ι : Type*} {G : ℝ → Z →L[
     ((isOpen_setOf_isIn_resolventSet (C j)).mem_nhds (hUC t₀ ht₀U j).1)
   refine (hop.comp_contDiffWithinAt t₀ (hG t₀ ht₀)).congr_of_eventuallyEq ?_ (hUC t₀ ht₀U j).2
   filter_upwards [hU] with t ht using (hUC t ht j).2
+
 /-- **Local contour isolation from a uniform spectral gap `Δ > 0`.** -/
 theorem isLocallyContourIsolated_of_uniformGap {ι : Type*} [Finite ι] {G : ℝ → Z →L[ℂ] Z}
     {P : ι → ℝ → Z →L[ℂ] Z} {σ : ι → ℝ → Set ℂ} {s : Set ℝ} {Δ : ℝ} (hΔ : 0 < Δ)
@@ -561,6 +593,7 @@ theorem isLocallyContourIsolated_of_uniformGap {ι : Type*} [Finite ι] {G : ℝ
           rw [spectrum_toPMap_top, hsdiff_eq] at hz; obtain ⟨k, hkj_mem, hzk⟩ := mem_iUnion₂.mp hz
           exact Cycle.isNullHomologous_iff.mp (hC_null j) z
             (disjoint_right.mp (hΩ_disj (Finset.mem_erase.mp hkj_mem).1.symm) (hσ_Ω k hzk)) }⟩
+
 /-- **Second-resolvent `C^0` Riesz-projector perturbation bound.** -/
 theorem norm_rieszProjection_sub_le {A B : Z →L[ℂ] Z} {C : Cycle}
     (hCA : C.IsIn (resolventSet ℂ A)) (hCB : C.IsIn (resolventSet ℂ B)) {M : ℝ} (hM : 0 ≤ M)
@@ -574,6 +607,7 @@ theorem norm_rieszProjection_sub_le {A B : Z →L[ℂ] Z} {C : Cycle}
     (by ring)
   rw [resolvent_sub_resolvent_eq (Cycle.isIn_iff.mp hCA hz) (Cycle.isIn_iff.mp hCB hz)]
   exact (norm_mul_three_le hM (hMA z hz) (hMB z hz)).trans_eq (by ring)
+
 /-- **Second-resolvent perturbation bound for `rieszCommutatorInv`.** -/
 theorem norm_rieszCommutatorInv_sub_le {A B : Z →L[ℂ] Z} {C : Cycle}
     (hCA : C.IsIn (resolventSet ℂ A)) (hCB : C.IsIn (resolventSet ℂ B)) {M : ℝ} (hM : 0 ≤ M)
@@ -601,6 +635,7 @@ theorem norm_rieszCommutatorInv_sub_le {A B : Z →L[ℂ] Z} {C : Cycle}
         resolvent B z * V * (resolvent A z - resolvent B z) +
         resolvent B z * (V - W) * resolvent B z by simp only [sub_mul, mul_sub]; abel]
   exact ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)).trans (by linarith)
+
 /-- **Complex Fréchet derivative of `T ↦ P_C(T)`:** `-rosenblumInv T₀ T₀ C`. -/
 theorem hasFDerivAt_rieszProjection {T₀ : Z →L[ℂ] Z} {C : Cycle}
     (hC : C.IsIn (resolventSet ℂ T₀)) :
@@ -649,6 +684,7 @@ theorem hasFDerivAt_rieszProjection {T₀ : Z →L[ℂ] Z} {C : Cycle}
       (norm_nonneg _) hK_pos.le) (norm_nonneg _)
   exact ((norm_two_pi_I_inv_smul_cycleIntegral_le hbd).trans_eq
     (by simp only [K_bd]; ring)).trans (hle2.trans_eq (by rw [mul_div_cancel₀ c hK_pos.ne']))
+
 /-- **Chain rule for `t ↦ P_C(A(t))` within `s ⊆ ℝ`.** -/
 theorem hasDerivWithinAt_rieszProjection_comp {A : ℝ → Z →L[ℂ] Z} {A' : Z →L[ℂ] Z}
     {s : Set ℝ} {t : ℝ} {C : Cycle} (hA : HasDerivWithinAt A A' s t)
@@ -659,6 +695,7 @@ theorem hasDerivWithinAt_rieszProjection_comp {A : ℝ → Z →L[ℂ] Z} {A' : 
     |>.congr_deriv ?_)
   change (-rosenblumInv (A t) (A t) C) A' = -rieszCommutatorInv (A t) C A'
   rw [neg_apply, rieszCommutatorInv_eq_rosenblumInv hC]
+
 /-- **Explicit formula for `derivWithin` of `t ↦ P_C(A(t))`.** -/
 theorem derivWithin_rieszProjection_comp {A : ℝ → Z →L[ℂ] Z} {s : Set ℝ} {t : ℝ} {C : Cycle}
     (hu : UniqueDiffWithinAt ℝ s t) (hA : DifferentiableWithinAt ℝ A s t)
@@ -666,6 +703,7 @@ theorem derivWithin_rieszProjection_comp {A : ℝ → Z →L[ℂ] Z} {s : Set �
     derivWithin (fun r ↦ ((A r).toLinearMap.toPMap ⊤).rieszProjection C) s t =
       -rieszCommutatorInv (A t) C (derivWithin A s t) :=
   (hasDerivWithinAt_rieszProjection_comp hA.hasDerivWithinAt hC).derivWithin hu
+
 /-- **Second-resolvent `C^1` Riesz-projector difference bound.** -/
 theorem norm_derivWithin_rieszProjection_sub_le {A B : ℝ → Z →L[ℂ] Z} {s : Set ℝ} {t : ℝ}
     {C : Cycle} (hu : UniqueDiffWithinAt ℝ s t) (hA : DifferentiableWithinAt ℝ A s t)
@@ -682,7 +720,9 @@ theorem norm_derivWithin_rieszProjection_sub_le {A B : ℝ → Z →L[ℂ] Z} {s
       -(rieszCommutatorInv (A t) C (derivWithin A s t) -
         rieszCommutatorInv (B t) C (derivWithin B s t)) by abel, norm_neg]
   exact norm_rieszCommutatorInv_sub_le hCA hCB hM hMA hMB (derivWithin A s t) (derivWithin B s t)
+
 /-! ### Infinite-Order Endpoint Flatness -/
+
 private lemma iteratedDerivWithin_Icc_left_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {a c b : ℝ} (hcb : c ≤ b) (f : ℝ → F) (k : ℕ) {x : ℝ} (hx : x < c) :
     iteratedDerivWithin k f (Icc a c) x = iteratedDerivWithin k f (Icc a b) x := by
@@ -696,6 +736,7 @@ private lemma iteratedDerivWithin_Icc_left_eq {F : Type*} [NormedAddCommGroup F]
       filter_upwards [Iio_mem_nhds hx] with y hy using ih hy
     rw [iteratedDerivWithin_succ, iteratedDerivWithin_succ]
     exact hfun.derivWithin_eq_of_nhds.trans (derivWithin_congr_set hset)
+
 /-- **Infinite-order endpoint flatness of `t ↦ P_C(G(t))`** on `[a, b]` (`a < b`). -/
 theorem iteratedDerivWithin_rieszProjection_eq_zero {G : ℝ → Z →L[ℂ] Z} {a b : ℝ} (hab : a < b)
     (hG : ContDiffOn ℝ ∞ G (Icc a b)) {C : Cycle} (hCa : C.IsIn (resolventSet ℂ (G a)))
@@ -724,6 +765,7 @@ theorem iteratedDerivWithin_rieszProjection_eq_zero {G : ℝ → Z →L[ℂ] Z} 
   refine ContinuousMultilinearMap.map_coord_zero _ j₀ ?_
   rw [iteratedDerivWithin_Icc_left_eq had_le G (p.partSize j₀) (by linarith)]
   exact hflat (p.partSize j₀) (p.partSize_pos j₀)
+
 /-- **Infinite-order endpoint flatness of locally contour-isolated Riesz projection families.** -/
 theorem iteratedDerivWithin_of_isLocallyContourIsolated_eq_zero {ι : Type*}
     {G : ℝ → Z →L[ℂ] Z} {P : ι → ℝ → Z →L[ℂ] Z} {a b : ℝ} (hab : a < b)
@@ -736,6 +778,7 @@ theorem iteratedDerivWithin_of_isLocallyContourIsolated_eq_zero {ι : Type*}
     filter_upwards [hU] with t ht using (hUC t ht j).2
   rw [heq.iteratedDerivWithin_eq (hUC a haU j).2]
   exact iteratedDerivWithin_rieszProjection_eq_zero hab hG (hUC a haU j).1 hflat hk
+
 /-- **Infinite-order endpoint vanishing of `katoGenerator P a b`** (for all `k : ℕ`). -/
 theorem iteratedDerivWithin_katoGenerator_eq_zero {ι : Type*} [Fintype ι]
     {G : ℝ → Z →L[ℂ] Z} {P : ι → ℝ → Z →L[ℂ] Z} {a b : ℝ} (hab : a < b)
@@ -809,9 +852,11 @@ theorem isSelfAdjoint_rieszProjection {H : Type*} [NormedAddCommGroup H] [InnerP
     rw [← inner_conj_symm, horth ⟨P v, ⟨v, rfl⟩⟩ ⟨u - P u, hmN u⟩, map_zero]
   rw [inner_sub_right] at h1; rw [inner_sub_left] at h2
   exact (sub_eq_zero.mp h1).trans (sub_eq_zero.mp h2).symm
+
 private lemma diagTwoOp_eq_smul_coordProjFinTwo (c₀ c₁ : ℂ) :
     LinearPMap.diagTwoOp c₀ c₁ = c₀ • coordProjFinTwo 0 + c₁ • coordProjFinTwo 1 := by
   ext v m; fin_cases m <;> simp
+
 private lemma rieszProjection_diagTwoOp_pair {c₀ c₁ : ℂ} (hne : c₀ ≠ c₁) :
     let D := (LinearPMap.diagTwoOp c₀ c₁).toLinearMap.toPMap ⊤
     (∀ C, D.IsSpectralCycle {c₀} C → D.rieszProjection C = coordProjFinTwo 0) ∧
@@ -830,6 +875,7 @@ private lemma rieszProjection_diagTwoOp_pair {c₀ c₁ : ℂ} (hne : c₀ ≠ c
     exact rieszProjection_spectrum_eq_one (hu ▸ hC₀.add hC₁ (Set.disjoint_singleton.mpr hne))
   rw [show A.rieszProjection C₁ = 1 - coordProjFinTwo 0 from
     hleft C₀ hC₀ ▸ eq_sub_of_add_eq' hsum]; ext v m; fin_cases m <;> simp
+
 /-- **Positive witness for `IsLocallyContourIsolated` on `EuclideanSpace ℂ (Fin 2)`.** -/
 theorem isLocallyContourIsolated_diagTwoOp_witness :
     IsLocallyContourIsolated (fun t : ℝ ↦ LinearPMap.diagTwoOp (-((1 + t : ℝ) : ℂ) * Complex.I)
@@ -864,6 +910,7 @@ theorem isLocallyContourIsolated_diagTwoOp_witness :
     fin_cases j
     · exact ((rieszProjection_diagTwoOp_pair hne).1 C hC).symm
     · exact ((rieszProjection_diagTwoOp_pair hne).2 C hC).symm
+
 /-- **Negative crossing witness on `EuclideanSpace ℂ (Fin 2)`.** -/
 theorem not_isLocallyContourIsolated_crossing_witness :
     let G_cross : ℝ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=

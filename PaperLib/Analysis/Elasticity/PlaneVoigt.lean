@@ -79,14 +79,19 @@ theorem voigtStress2_def (σ : Matrix (Fin 2) (Fin 2) ℝ) :
 
 @[simp, grind =] theorem voigtStress2_zero_apply (σ : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStress2 σ 0 = σ 0 0 := by rfl
+
 @[simp, grind =] theorem voigtStress2_one_apply (σ : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStress2 σ 1 = σ 1 1 := by rfl
+
 @[simp, grind =] theorem voigtStress2_two_apply (σ : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStress2 σ 2 = σ 0 1 := by rfl
+
 @[simp, grind =] theorem voigtStress2_zero :
     voigtStress2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by ext i; fin_cases i <;> rfl
+
 theorem voigtStress2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStress2 (A + B) = voigtStress2 A + voigtStress2 B := by ext i; fin_cases i <;> rfl
+
 theorem voigtStress2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStress2 (c • A) = c • voigtStress2 A := by ext i; fin_cases i <;> rfl
 
@@ -100,15 +105,20 @@ theorem voigtStrain2_def (ε : Matrix (Fin 2) (Fin 2) ℝ) :
 
 @[simp, grind =] theorem voigtStrain2_zero_apply (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStrain2 ε 0 = ε 0 0 := by rfl
+
 @[simp, grind =] theorem voigtStrain2_one_apply (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStrain2 ε 1 = ε 1 1 := by rfl
+
 @[simp, grind =] theorem voigtStrain2_two_apply (ε : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStrain2 ε 2 = 2 * ε 0 1 := by rfl
+
 @[simp, grind =] theorem voigtStrain2_zero :
     voigtStrain2 (0 : Matrix (Fin 2) (Fin 2) ℝ) = 0 := by ext i; fin_cases i <;> simp
+
 theorem voigtStrain2_add (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStrain2 (A + B) = voigtStrain2 A + voigtStrain2 B := by
   ext i; fin_cases i <;> simp [voigtStrain2_def, mul_add]
+
 theorem voigtStrain2_smul (c : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) :
     voigtStrain2 (c • A) = c • voigtStrain2 A := by
   ext i; fin_cases i <;> simp [voigtStrain2_def]; ring
@@ -122,10 +132,13 @@ theorem ofVoigtStress2_def (v : Fin 3 → ℝ) :
 
 @[simp, grind =] theorem ofVoigtStress2_apply_00 (v : Fin 3 → ℝ) :
     ofVoigtStress2 v 0 0 = v 0 := by rfl
+
 @[simp, grind =] theorem ofVoigtStress2_apply_01 (v : Fin 3 → ℝ) :
     ofVoigtStress2 v 0 1 = v 2 := by rfl
+
 @[simp, grind =] theorem ofVoigtStress2_apply_10 (v : Fin 3 → ℝ) :
     ofVoigtStress2 v 1 0 = v 2 := by rfl
+
 @[simp, grind =] theorem ofVoigtStress2_apply_11 (v : Fin 3 → ℝ) :
     ofVoigtStress2 v 1 1 = v 1 := by rfl
 
@@ -142,10 +155,13 @@ theorem ofVoigtStrain2_def (v : Fin 3 → ℝ) :
 
 @[simp, grind =] theorem ofVoigtStrain2_apply_00 (v : Fin 3 → ℝ) :
     ofVoigtStrain2 v 0 0 = v 0 := by rfl
+
 @[simp, grind =] theorem ofVoigtStrain2_apply_01 (v : Fin 3 → ℝ) :
     ofVoigtStrain2 v 0 1 = v 2 / 2 := by rfl
+
 @[simp, grind =] theorem ofVoigtStrain2_apply_10 (v : Fin 3 → ℝ) :
     ofVoigtStrain2 v 1 0 = v 2 / 2 := by rfl
+
 @[simp, grind =] theorem ofVoigtStrain2_apply_11 (v : Fin 3 → ℝ) :
     ofVoigtStrain2 v 1 1 = v 1 := by rfl
 
@@ -187,6 +203,7 @@ def voigtStress2LinearEquiv : SymmMatrix2 ≃ₗ[ℝ] (Fin 3 → ℝ) where
 
 @[simp, grind =] theorem voigtStress2LinearEquiv_apply (σ : SymmMatrix2) :
     voigtStress2LinearEquiv σ = voigtStress2 σ.1 := by rfl
+
 @[simp, grind =] theorem voigtStress2LinearEquiv_symm_apply (v : Fin 3 → ℝ) :
     (voigtStress2LinearEquiv.symm v : Matrix (Fin 2) (Fin 2) ℝ) = ofVoigtStress2 v := by rfl
 
@@ -202,6 +219,7 @@ noncomputable def voigtStrain2LinearEquiv : SymmMatrix2 ≃ₗ[ℝ] (Fin 3 → �
 
 @[simp, grind =] theorem voigtStrain2LinearEquiv_apply (ε : SymmMatrix2) :
     voigtStrain2LinearEquiv ε = voigtStrain2 ε.1 := by rfl
+
 @[simp, grind =] theorem voigtStrain2LinearEquiv_symm_apply (v : Fin 3 → ℝ) :
     (voigtStrain2LinearEquiv.symm v : Matrix (Fin 2) (Fin 2) ℝ) = ofVoigtStrain2 v := by rfl
 
@@ -231,8 +249,11 @@ theorem rot2D_def (θ : ℝ) :
     rot2D θ = Matrix.of ![![Real.cos θ, Real.sin θ], ![-Real.sin θ, Real.cos θ]] := by rfl
 
 @[simp, grind =] theorem rot2D_apply_00 (θ : ℝ) : rot2D θ 0 0 = Real.cos θ := by rfl
+
 @[simp, grind =] theorem rot2D_apply_01 (θ : ℝ) : rot2D θ 0 1 = Real.sin θ := by rfl
+
 @[simp, grind =] theorem rot2D_apply_10 (θ : ℝ) : rot2D θ 1 0 = -Real.sin θ := by rfl
+
 @[simp, grind =] theorem rot2D_apply_11 (θ : ℝ) : rot2D θ 1 1 = Real.cos θ := by rfl
 
 @[simp, grind =] theorem rot2D_zero : rot2D 0 = 1 := by
@@ -652,20 +673,28 @@ theorem orthotropicVoigt2D_def (c11 c22 c12 c33 : ℝ) :
 
 @[simp, grind =] theorem orthotropicVoigt2D_apply_00 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 0 0 = c11 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_01 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 0 1 = c12 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_02 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 0 2 = 0 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_10 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 1 0 = c12 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_11 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 1 1 = c22 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_12 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 1 2 = 0 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_20 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 2 0 = 0 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_21 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 2 1 = 0 := by rfl
+
 @[simp, grind =] theorem orthotropicVoigt2D_apply_22 (c11 c22 c12 c33 : ℝ) :
     orthotropicVoigt2D c11 c22 c12 c33 2 2 = c33 := by rfl
 

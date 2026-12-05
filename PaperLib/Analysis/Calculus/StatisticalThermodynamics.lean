@@ -38,9 +38,8 @@ thermodynamic systems.
 * `PaperLib.Thermodynamics.ensembleEnergy`, `PaperLib.Thermodynamics.macroHeatRate`,
   `PaperLib.Thermodynamics.macroWorkRate`, `PaperLib.Thermodynamics.macroWorkFunction`: discrete
   ensemble energy, stochastic heat rate, mechanical work rate, and cumulative macrowork function.
-* `PaperLib.Thermodynamics.IsSingleMinAt`, `PaperLib.Thermodynamics.IsSingleMaxAt`,
-  `PaperLib.Thermodynamics.IsSingleMinAtZero`, `PaperLib.Thermodynamics.IsSingleMaxAtZero`:
-  weakly unimodal extremum predicates (antitone/monotone split around an extremum point).
+* `PaperLib.Thermodynamics.IsSingleMinAtZero`, `PaperLib.Thermodynamics.IsSingleMaxAtZero`:
+  weakly unimodal extremum predicates (antitone/monotone split around $0$).
 * `PaperLib.Thermodynamics.subsystemSplitModuleEquiv`,
   `PaperLib.Thermodynamics.subsystemSplitEquiv`, `PaperLib.Thermodynamics.ramseyHotness`:
   two-subsystem extensive--internal coordinate equivalences and Ramsey's hotness scale.
@@ -56,15 +55,11 @@ thermodynamic systems.
   `PaperLib.Thermodynamics.integral_macroHeatRate_eq_macroWorkRate_of_const`,
   `PaperLib.Thermodynamics.hasDerivAt_macroWorkFunction`: discrete-ensemble statistical first law
   and isoenergetic irreversibility identities.
-* `PaperLib.Thermodynamics.IsSingleMinAt.nonneg_sum`,
-  `PaperLib.Thermodynamics.IsSingleMaxAt.nonneg_sum`,
-  `PaperLib.Thermodynamics.IsSingleMinAtZero.probDist_sum`,
+* `PaperLib.Thermodynamics.IsSingleMinAtZero.probDist_sum`,
   `PaperLib.Thermodynamics.IsSingleMaxAtZero.probDist_sum`,
   `PaperLib.Flow.isFixedPt_of_tendsto_atTop`: stability of weakly unimodal potentials under
-  nonnegative weighted sums and asymptotic stationarity of continuous real flows.
-* `PaperLib.Thermodynamics.hasDerivAt_twoSubsystemEntropy`,
-  `PaperLib.Thermodynamics.hasDerivAt_twoSubsystemInternal`,
-  `PaperLib.Thermodynamics.twoSubsystemEntropyRate`,
+  discrete probability-distribution averages and asymptotic stationarity of continuous real flows.
+* `PaperLib.Thermodynamics.twoSubsystemEntropyRate`,
   `PaperLib.Thermodynamics.twoSubsystemRamseyHeatRate`: additive two-subsystem entropy generation
   and Ramsey hotness heat-rate identities.
 
@@ -367,8 +362,9 @@ theorem IsSingleMaxAtZero.le_of_away_from_zero {f : ℝ → ℝ} (hf : IsSingleM
   · exact hf.2 h0 (h0.trans hle) hle
   · exact hf.1 (hle.trans h0) h0 hle
 
-/-- Any nonnegative finite linear combination (in particular, any `ProbabilityTheory.IsProbDist`
-ensemble average) of functions with a single minimum at $0$ again has a single minimum at $0$. -/
+/-- Any finite ensemble average weighted by a discrete probability distribution
+(`ProbabilityTheory.IsProbDist`) of functions with a single minimum at $0$ again has a single
+minimum at $0$. -/
 theorem IsSingleMinAtZero.probDist_sum {κ : Type*} [Fintype κ] {p : κ → ℝ}
     (hp : ProbabilityTheory.IsProbDist p) {f : κ → ℝ → ℝ}
     (hf : ∀ k, IsSingleMinAtZero (f k)) :
@@ -379,8 +375,9 @@ theorem IsSingleMinAtZero.probDist_sum {κ : Type*} [Fintype κ] {p : κ → ℝ
   · refine Finset.sum_le_sum fun k _ ↦ ?_
     exact mul_le_mul_of_nonneg_left ((hf k).2 hx hy hxy) (hp.nonneg k)
 
-/-- Any nonnegative finite linear combination (in particular, any `ProbabilityTheory.IsProbDist`
-ensemble average) of functions with a single maximum at $0$ again has a single maximum at $0$. -/
+/-- Any finite ensemble average weighted by a discrete probability distribution
+(`ProbabilityTheory.IsProbDist`) of functions with a single maximum at $0$ again has a single
+maximum at $0$. -/
 theorem IsSingleMaxAtZero.probDist_sum {κ : Type*} [Fintype κ] {p : κ → ℝ}
     (hp : ProbabilityTheory.IsProbDist p) {f : κ → ℝ → ℝ}
     (hf : ∀ k, IsSingleMaxAtZero (f k)) :

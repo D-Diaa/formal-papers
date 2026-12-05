@@ -96,6 +96,7 @@ theorem coeff_simpleQuantity_of_notMem {D : Finset G} {g : G} (hg : g ∉ D) :
 
 @[simp] theorem simpleQuantity_empty : simpleQuantity F (∅ : Finset G) = 0 := by
   simp [simpleQuantity]
+
 @[simp] theorem simpleQuantity_singleton (g : G) :
     simpleQuantity F ({g} : Finset G) = MonoidAlgebra.single g 1 := by simp [simpleQuantity]
 
@@ -158,9 +159,13 @@ theorem mem_dual {D : Finset G} {g : G} : g ∈ dual D ↔ g⁻¹ ∈ D := by
   exact ⟨fun ⟨a, ha, h⟩ ↦ by simpa [← h] using ha, fun hg ↦ ⟨g⁻¹, hg, inv_inv g⟩⟩
 
 @[simp] theorem dual_dual (D : Finset G) : dual (dual D) = D := by ext g; simp
+
 @[simp] theorem card_dual (D : Finset G) : (dual D).card = D.card := Finset.card_map _
+
 @[simp] theorem dual_empty : dual (∅ : Finset G) = ∅ := Finset.map_empty _
+
 @[simp] theorem dual_singleton (g : G) : dual ({g} : Finset G) = {g⁻¹} := by simp [dual]
+
 @[simp] theorem dual_nonempty {D : Finset G} : (dual D).Nonempty ↔ D.Nonempty := Finset.map_nonempty
 
 end Dual
@@ -184,15 +189,21 @@ theorem coeff_invMap (α : MonoidAlgebra F G) (g : G) : (invMap α).coeff g = α
   simpa using Finsupp.mapDomain_apply_of_injective inv_injective α.coeff g⁻¹
 
 @[simp] theorem invMap_invMap (α : MonoidAlgebra F G) : invMap (invMap α) = α := by ext g; simp
+
 @[simp] theorem invMap_zero : invMap (0 : MonoidAlgebra F G) = 0 := by ext g; simp
+
 @[simp] theorem invMap_add (α β : MonoidAlgebra F G) : invMap (α + β) = invMap α + invMap β := by
   ext g; simp
+
 @[simp] theorem invMap_smul (c : F) (α : MonoidAlgebra F G) : invMap (c • α) = c • invMap α := by
   ext g; simp
+
 @[simp] theorem invMap_single (g : G) (c : F) :
     invMap (MonoidAlgebra.single g c) = MonoidAlgebra.single g⁻¹ c := MonoidAlgebra.mapDomain_single
+
 @[simp] theorem invMap_simpleQuantity (D : Finset G) :
     invMap (simpleQuantity F D) = simpleQuantity F (dual D) := by classical ext g; simp
+
 @[simp] theorem support_invMap (α : MonoidAlgebra F G) :
     (invMap α).coeff.support = dual α.coeff.support := by ext g; simp [Finsupp.mem_support_iff]
 
@@ -231,7 +242,9 @@ theorem hadamard_def (α β : MonoidAlgebra F G) :
 
 @[simp] theorem coeff_hadamard (α β : MonoidAlgebra F G) (g : G) :
     (hadamard α β).coeff g = α.coeff g * β.coeff g := Finsupp.zipWith_apply (hf := mul_zero _)
+
 @[simp] theorem hadamard_zero_left (α : MonoidAlgebra F G) : hadamard 0 α = 0 := by ext g; simp
+
 @[simp] theorem hadamard_zero_right (α : MonoidAlgebra F G) : hadamard α 0 = 0 := by ext g; simp
 
 /-- Left additivity of the Hadamard product. -/
@@ -613,20 +626,26 @@ theorem simpleQuantity_mem_of_mem_basicSets (A : SchurRing F G) {D : Finset G}
 
 /-- `0` belongs to every Schur ring `A`. -/
 theorem zero_mem (A : SchurRing F G) : (0 : MonoidAlgebra F G) ∈ A := A.toSubalgebra.zero_mem
+
 /-- `1` belongs to every Schur ring `A`. -/
 theorem one_mem (A : SchurRing F G) : (1 : MonoidAlgebra F G) ∈ A := A.toSubalgebra.one_mem
+
 /-- Every Schur ring is closed under addition. -/
 theorem add_mem (A : SchurRing F G) {α β : MonoidAlgebra F G} (hα : α ∈ A) (hβ : β ∈ A) :
     α + β ∈ A := A.toSubalgebra.add_mem hα hβ
+
 /-- Every Schur ring is closed under negation. -/
 theorem neg_mem (A : SchurRing F G) {α : MonoidAlgebra F G} (hα : α ∈ A) : -α ∈ A :=
   A.toSubalgebra.neg_mem hα
+
 /-- Every Schur ring is closed under subtraction. -/
 theorem sub_mem (A : SchurRing F G) {α β : MonoidAlgebra F G} (hα : α ∈ A) (hβ : β ∈ A) :
     α - β ∈ A := A.toSubalgebra.sub_mem hα hβ
+
 /-- Every Schur ring is closed under scalar multiplication by `F`. -/
 theorem smul_mem (A : SchurRing F G) (c : F) {α : MonoidAlgebra F G} (hα : α ∈ A) :
     c • α ∈ A := A.toSubalgebra.smul_mem hα c
+
 /-- Every Schur ring is closed under multiplication. -/
 theorem mul_mem (A : SchurRing F G) {α β : MonoidAlgebra F G} (hα : α ∈ A) (hβ : β ∈ A) :
     α * β ∈ A := A.toSubalgebra.mul_mem hα hβ
@@ -780,6 +799,7 @@ theorem isASet_of_mem_basicSets (A : SchurRing F G) {D : Finset G} (hD : D ∈ A
     A.IsASet (D : Set G) := fun _ hg ↦ by rw [A.basicSet_eq_of_mem hD hg]
 
 @[simp] theorem isASet_empty (A : SchurRing F G) : A.IsASet ∅ := fun _ h ↦ h.elim
+
 @[simp] theorem isASet_univ (A : SchurRing F G) : A.IsASet Set.univ := fun _ _ _ _ ↦ trivial
 
 /-- The union of two `A`-sets is an `A`-set. -/

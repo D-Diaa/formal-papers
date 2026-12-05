@@ -1293,43 +1293,62 @@ theorem validIn_iff_ne_bot : ValidIn n p O val φ ↔ φ.denote n p O val ≠ .b
   exact PaperLib.KleeneThreeChain.mem_tolerantSet_iff _
 
 lemma validAtPoint_def : ValidAtPoint n p val φ = ∀ O, ValidIn n p O val φ := by rw [ValidAtPoint]
+
 lemma validAtStage_def : ValidAtStage n val φ = ∀ p O, ValidIn n p O val φ := by rw [ValidAtStage]
+
 lemma validInVal_def : ValidInVal val φ = ∀ n p O, ValidIn n p O val φ := by rw [ValidInVal]
+
 lemma valid_def : Valid φ = ∀ n p O val, ValidIn n p O val φ := by rw [Valid]
+
 lemma modelsTheory_def : ModelsTheory val Θ = ∀ θ ∈ Θ, ValidInVal val θ := by rw [ModelsTheory]
+
 lemma entails_def : Entails Θ φ = ∀ val, ModelsTheory val Θ → ValidInVal val φ := by rw [Entails]
+
 lemma extEquiv_def : ExtEquiv φ ψ = ∀ n p O val, φ.denote n p O val = ψ.denote n p O val := by
   rw [ExtEquiv]
+
 lemma isPointwiseAt_def :
     IsPointwiseAt n val φ = ∀ p O O', φ.denote n p O val = φ.denote n p O' val := by
   rw [IsPointwiseAt]
+
 lemma isPointwiseIn_def : IsPointwiseIn φ = ∀ n val, IsPointwiseAt n val φ := by rw [IsPointwiseIn]
+
 lemma pointwiseDenote_def :
     pointwiseDenote n p val φ = KleeneThreeChain.kInf (Set.range fun O ↦ φ.denote n p O val) := by
   rw [pointwiseDenote]
+
 lemma isSynchronousAt_def : IsSynchronousAt n val φ = ValidAtStage n val φ.forever := by
   rw [IsSynchronousAt]
 
 @[simp] theorem validIn_tvT : ValidIn n p O val (tvT : Formula Sig Point Val) := by
   simp [validIn_def]
+
 @[simp] theorem validIn_tvB : ValidIn n p O val (tvB : Formula Sig Point Val) := by
   simp [validIn_def]
+
 @[simp] theorem not_validIn_tvF : ¬ ValidIn n p O val (tvF : Formula Sig Point Val) := by
   simp [validIn_def]
+
 @[simp] theorem validIn_modT_iff : ValidIn n p O val φ.modT ↔ φ.denote n p O val = .top := by
   rw [validIn_def, denote_modT, KleeneThreeChain.modT_mem_tolerantSet_iff]
+
 @[simp] theorem validIn_modF_iff : ValidIn n p O val φ.modF ↔ φ.denote n p O val = .bot := by
   rw [validIn_def, denote_modF, KleeneThreeChain.modF_mem_tolerantSet_iff]
+
 @[simp] theorem validIn_modB_iff : ValidIn n p O val φ.modB ↔ φ.denote n p O val = .mid := by
   rw [validIn_def, denote_modB, KleeneThreeChain.modB_mem_tolerantSet_iff]
+
 @[simp] theorem validIn_modTB_iff : ValidIn n p O val φ.modTB ↔ ValidIn n p O val φ := by
   rw [validIn_def, denote_modTB, KleeneThreeChain.modTB_mem_tolerantSet_iff, validIn_def]
+
 @[simp] theorem validIn_modTF_iff :
     ValidIn n p O val φ.modTF ↔ PaperLib.KleeneThreeChain.IsBooleanVal (φ.denote n p O val) := by
   rw [validIn_def, denote_modTF, KleeneThreeChain.modTF_mem_tolerantSet_iff_isClassical]
+
 @[simp] theorem validIn_disj_iff :
     ValidIn n p O val (φ.disj ψ) ↔ ValidIn n p O val φ ∨ ValidIn n p O val ψ := by
   simp only [validIn_def, denote_disj, KleeneThreeChain.sup_mem_tolerantSet_iff]
+
 @[simp] theorem validIn_conj_iff :
     ValidIn n p O val (φ.conj ψ) ↔ ValidIn n p O val φ ∧ ValidIn n p O val ψ := by
   simp only [validIn_def, denote_conj, KleeneThreeChain.inf_mem_tolerantSet_iff]
@@ -1352,11 +1371,14 @@ lemma isSynchronousAt_def : IsSynchronousAt n val φ = ValidAtStage n val φ.for
 @[simp] theorem validIn_literalEq_iff :
     ValidIn n p O val (φ.literalEq ψ) ↔ φ.denote n p O val = ψ.denote n p O val := by
   rw [validIn_def, denote_literalEq, KleeneThreeChain.literalEq_mem_tolerantSet_iff]
+
 @[simp] theorem validIn_tomorrow_iff :
     ValidIn n p O val φ.tomorrow ↔ ValidIn (n + 1) p O val φ := by
   simp [validIn_def]
+
 @[simp] theorem not_validIn_yesterday_zero : ¬ ValidIn 0 p O val φ.yesterday := by
   simp [validIn_def]
+
 @[simp] theorem validIn_yesterday_succ_iff (m : ℕ) :
     ValidIn (m + 1) p O val φ.yesterday ↔ ValidIn m p O val φ := by
   simp [validIn_def]

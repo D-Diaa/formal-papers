@@ -208,26 +208,35 @@ private def gl2Lower (y : R) : GL (Fin 2) R where
 
 @[simp, grind =] lemma gl2Weyl_val : (gl2Weyl : GL (Fin 2) R).val = Matrix.of ![![0, 1], ![1, 0]] :=
   rfl
+
 @[simp, grind =] lemma gl2Unipotent_val (x : R) : (gl2Unipotent x).val =
   Matrix.of ![![1, x], ![0, 1]] := rfl
+
 @[simp, grind =] lemma gl2Diag_val (a d : Rˣ) :
     (gl2Diag a d).val = Matrix.of ![![(a : R), 0], ![0, (d : R)]] := rfl
 
 @[simp] lemma gl2Weyl_mul_self : (gl2Weyl : GL (Fin 2) R) * gl2Weyl = 1 :=
   Units.ext <| by ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp] lemma gl2Weyl_inv : (gl2Weyl : GL (Fin 2) R)⁻¹ = gl2Weyl :=
   inv_eq_of_mul_eq_one_right gl2Weyl_mul_self
+
 @[simp] lemma gl2Unipotent_zero : gl2Unipotent (0 : R) = 1 :=
   Units.ext <| by ext i j; fin_cases i <;> fin_cases j <;> simp
+
 @[simp] lemma gl2Unipotent_add (x y : R) :
     gl2Unipotent (x + y) = gl2Unipotent x * gl2Unipotent y :=
   Units.ext <| by ext i j; fin_cases i <;> fin_cases j <;> simp [add_comm]
+
 @[simp] lemma gl2Unipotent_neg (x : R) : (gl2Unipotent x)⁻¹ = gl2Unipotent (-x) :=
   inv_eq_of_mul_eq_one_right (by rw [← gl2Unipotent_add, add_neg_cancel, gl2Unipotent_zero])
+
 @[simp] lemma det_gl2Weyl : (gl2Weyl : GL (Fin 2) R).det = -1 :=
   Units.ext <| by change (gl2Weyl (R := R)).val.det = -1; simp
+
 @[simp] lemma det_gl2Unipotent (x : R) : (gl2Unipotent x).det = 1 :=
   Units.ext <| by change (gl2Unipotent x).val.det = 1; simp
+
 @[simp] lemma det_gl2Diag (a d : Rˣ) : (gl2Diag a d).det = a * d :=
   Units.ext <| by change (gl2Diag a d).val.det = (a : R) * (d : R); simp
 
@@ -388,7 +397,9 @@ noncomputable abbrev principalSeriesGL2Carrier (χ₁ χ₂ : SmoothGL1Char F) :
     (extTensor (gl1CharRep F χ₁) (gl1CharRep F χ₂))
 
 private noncomputable abbrev ccLid : ℂ ⊗[ℂ] ℂ ≃ₗ[ℂ] ℂ := TensorProduct.lid ℂ ℂ
+
 private lemma ccLid_tmul (a b : ℂ) : ccLid (a ⊗ₜ[ℂ] b) = a * b := by simp [ccLid]
+
 private lemma ccLid_symm_apply (z : ℂ) : ccLid.symm z = z • ((1 : ℂ) ⊗ₜ[ℂ] (1 : ℂ)) :=
   ccLid.injective (by simp)
 

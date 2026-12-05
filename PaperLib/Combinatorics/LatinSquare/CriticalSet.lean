@@ -58,9 +58,11 @@ section FilledCells
 def filledCells {α β γ : Type*} [Fintype α] [Fintype β] (P : α → β → Option γ) :
     Finset (α × β) :=
   Finset.univ.filter fun p : α × β ↦ (P p.1 p.2).isSome
+
 /-- Definitional unfolding of `LatinSquare.filledCells`. -/
 lemma filledCells_def {α β γ : Type*} [Fintype α] [Fintype β] (P : α → β → Option γ) :
     filledCells P = Finset.univ.filter fun p : α × β ↦ (P p.1 p.2).isSome := rfl
+
 /-- Membership in `filledCells P` holds iff `(P p.1 p.2).isSome`. -/
 @[simp, grind =]
 lemma mem_filledCells_iff {α β γ : Type*} [Fintype α] [Fintype β] {P : α → β → Option γ}
@@ -69,18 +71,22 @@ lemma mem_filledCells_iff {α β γ : Type*} [Fintype α] [Fintype β] {P : α �
 /-- The number of filled cells of a partial array `P : α → β → Option γ`. -/
 def filledCellCount {α β γ : Type*} [Fintype α] [Fintype β] (P : α → β → Option γ) : ℕ :=
   (filledCells P).card
+
 /-- Definitional unfolding of `LatinSquare.filledCellCount`. -/
 lemma filledCellCount_def {α β γ : Type*} [Fintype α] [Fintype β] (P : α → β → Option γ) :
     filledCellCount P = (filledCells P).card := rfl
+
 /-- The empty partial array has `0` filled cells. -/
 @[simp] theorem filledCellCount_none {α β γ : Type*} [Fintype α] [Fintype β] :
     filledCellCount (fun (_ : α) (_ : β) ↦ (none : Option γ)) = 0 := by
   simp [filledCellCount_def, filledCells_def]
+
 /-- A completely filled table `fun r c ↦ some (L r c)` has `Fintype.card α * Fintype.card β`
 filled cells. -/
 @[simp] theorem filledCellCount_some {α β γ : Type*} [Fintype α] [Fintype β] (L : α → β → γ) :
     filledCellCount (fun r c ↦ some (L r c)) = Fintype.card α * Fintype.card β := by
   simp [filledCellCount_def, filledCells_def, Fintype.card_prod]
+
 /-- Any single-cell partial array supported on `{(r₀, c₀)}` has `1` filled cell. -/
 theorem filledCellCount_single {α β γ : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (r₀ : α) (c₀ : β) (s₀ : γ) :
@@ -91,10 +97,12 @@ theorem filledCellCount_single {α β γ : Type*} [Fintype α] [Fintype β]
     ext ⟨r, c⟩; simp only [mem_filledCells_iff, Finset.mem_singleton, Prod.mk.injEq]
     split_ifs with h <;> simp [h]
   rw [hsing, Finset.card_singleton]
+
 /-- Any partial array `P` has at most `Fintype.card α * Fintype.card β` filled cells. -/
 theorem filledCellCount_le_card_mul {α β γ : Type*} [Fintype α] [Fintype β]
     (P : α → β → Option γ) : filledCellCount P ≤ Fintype.card α * Fintype.card β := by
   simpa [filledCellCount_def, Fintype.card_prod] using Finset.card_le_univ (filledCells P)
+
 /-- The filled-cell count of `P` equals the row-wise sum of filled cell counts. -/
 theorem filledCellCount_eq_sum_row {α β γ : Type*} [Fintype α] [Fintype β]
     (P : α → β → Option γ) :
@@ -110,27 +118,33 @@ section EraseCell
 def eraseCell {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) (r₀ : α) (c₀ : β) : α → β → Option γ :=
   fun r c ↦ if r = r₀ ∧ c = c₀ then none else P r c
+
 /-- Definitional unfolding of `LatinSquare.eraseCell`. -/
 lemma eraseCell_def {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) (r₀ : α) (c₀ : β) :
     eraseCell P r₀ c₀ = fun r c ↦ if r = r₀ ∧ c = c₀ then none else P r c := rfl
+
 /-- Evaluating `eraseCell P r₀ c₀` at `(r, c)`. -/
 @[simp, grind =]
 lemma eraseCell_apply {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) (r₀ : α) (c₀ : β) (r : α) (c : β) :
     eraseCell P r₀ c₀ r c = if r = r₀ ∧ c = c₀ then none else P r c := rfl
+
 /-- Evaluating `eraseCell P r₀ c₀` at `(r₀, c₀)` returns `none`. -/
 theorem eraseCell_self {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) (r₀ : α) (c₀ : β) : eraseCell P r₀ c₀ r₀ c₀ = none := by simp
+
 /-- Evaluating `eraseCell P r₀ c₀` at any cell `(r, c) ≠ (r₀, c₀)` returns `P r c`. -/
 theorem eraseCell_ne {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) {r₀ r : α} {c₀ c : β} (h : (r, c) ≠ (r₀, c₀)) :
     eraseCell P r₀ c₀ r c = P r c :=
   ite_eq_right_iff.mpr fun hrc ↦ absurd (Prod.ext hrc.1 hrc.2) h
+
 /-- Erasing a cell produces a partial array refined by `P`. -/
 theorem partialRefines_eraseCell {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     (P : α → β → Option γ) (r₀ : α) (c₀ : β) : PartialRefines (eraseCell P r₀ c₀) P := by
   intro r c s hs; simp only [eraseCell_apply] at hs; split_ifs at hs; exact hs
+
 /-- Erasing a cell from a partial Latin square preserves `IsPartialLatinSquare`. -/
 theorem _root_.IsPartialLatinSquare.eraseCell {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     {P : α → β → Option γ} (hP : IsPartialLatinSquare P) (r₀ : α) (c₀ : β) :
@@ -139,11 +153,13 @@ theorem _root_.IsPartialLatinSquare.eraseCell {α β γ : Type*} [DecidableEq α
   refine ⟨fun r c₁ c₂ s h₁ h₂ ↦ ?_, fun c r₁ r₂ s h₁ h₂ ↦ ?_⟩ <;>
     simp only [eraseCell_apply] at h₁ h₂ <;> split_ifs at h₁ h₂
   exacts [hP.1 r c₁ c₂ s h₁ h₂, hP.2 c r₁ r₂ s h₁ h₂]
+
 /-- Any total array extending `P` also extends `eraseCell P r₀ c₀`. -/
 theorem _root_.PartialExtends.eraseCell {α β γ : Type*} [DecidableEq α] [DecidableEq β]
     {P : α → β → Option γ} {L : α → β → γ} (hExt : PartialExtends P L) (r₀ : α) (c₀ : β) :
     PartialExtends (eraseCell P r₀ c₀) L :=
   (partialRefines_eraseCell P r₀ c₀).partialExtends hExt
+
 /-- Erasing `(r₀, c₀)` from `P` erases `(r₀, c₀)` from `filledCells P`. -/
 theorem filledCells_eraseCell {α β γ : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     [DecidableEq β] (P : α → β → Option γ) (r₀ : α) (c₀ : β) :
@@ -151,12 +167,14 @@ theorem filledCells_eraseCell {α β γ : Type*} [Fintype α] [Fintype β] [Deci
   ext ⟨r, c⟩
   simp only [mem_filledCells_iff, eraseCell_apply, Finset.mem_erase, ne_eq, Prod.mk.injEq]
   split_ifs with h <;> simp [h]
+
 /-- Erasing a filled cell decreases `filledCellCount P` by `1`. -/
 theorem filledCellCount_eraseCell_of_isSome {α β γ : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] {P : α → β → Option γ} {r₀ : α} {c₀ : β}
     (h : (P r₀ c₀).isSome) : filledCellCount (eraseCell P r₀ c₀) = filledCellCount P - 1 := by
   rw [filledCellCount_def, filledCells_eraseCell,
     Finset.card_erase_of_mem (mem_filledCells_iff.mpr h), filledCellCount_def]
+
 /-- If `(r₀, c₀)` is filled in `P`, `filledCellCount (eraseCell P r₀ c₀) + 1 = filledCellCount P`.
 -/
 theorem filledCellCount_eraseCell_add_one_of_isSome {α β γ : Type*} [Fintype α] [Fintype β]
@@ -164,6 +182,7 @@ theorem filledCellCount_eraseCell_add_one_of_isSome {α β γ : Type*} [Fintype 
     (h : (P r₀ c₀).isSome) : filledCellCount (eraseCell P r₀ c₀) + 1 = filledCellCount P := by
   rw [filledCellCount_def, filledCells_eraseCell,
     Finset.card_erase_add_one (mem_filledCells_iff.mpr h), filledCellCount_def]
+
 /-- Erasing an empty cell leaves `filledCellCount P` unchanged. -/
 theorem filledCellCount_eraseCell_eq_self_of_none {α β γ : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] {P : α → β → Option γ} {r₀ : α} {c₀ : β}
@@ -312,20 +331,24 @@ section DefiningAndCriticalSets
 /-- `P` is a defining set of `L` when `P` is a partial Latin square extending uniquely to `L`. -/
 def IsDefiningSet {α : Type*} (P : α → α → Option α) (L : LatinSquare α) : Prop :=
   IsPartialLatinSquare P ∧ PartialExtends P L ∧ ∀ L' : LatinSquare α, PartialExtends P L' → L' = L
+
 /-- Definitional unfolding of `LatinSquare.IsDefiningSet`. -/
 lemma isDefiningSet_def {α : Type*} (P : α → α → Option α) (L : LatinSquare α) :
     IsDefiningSet P L = (IsPartialLatinSquare P ∧ PartialExtends P L ∧
       ∀ L' : LatinSquare α, PartialExtends P L' → L' = L) := rfl
+
 /-- Characterization of `IsDefiningSet P L`. -/
 @[simp, grind =]
 lemma isDefiningSet_iff {α : Type*} {P : α → α → Option α} {L : LatinSquare α} :
     IsDefiningSet P L ↔ IsPartialLatinSquare P ∧ PartialExtends P L ∧
       ∀ L' : LatinSquare α, PartialExtends P L' → L' = L := Iff.rfl
+
 /-- `IsDefiningSet P L` reduces to `PartialExtends P L` together with unique completion. -/
 theorem isDefiningSet_iff_partialExtends {α : Type*} {P : α → α → Option α} {L : LatinSquare α} :
     IsDefiningSet P L ↔ PartialExtends P L ∧ ∀ L' : LatinSquare α, PartialExtends P L' → L' = L :=
   ⟨fun h ↦ ⟨h.2.1, h.2.2⟩,
     fun ⟨hExt, hUniq⟩ ↦ ⟨L.isPartialLatinSquare_of_partialExtends hExt, hExt, hUniq⟩⟩
+
 /-- `IsDefiningSet P L` iff `PartialExtends P L` and `completionCount P = 1`. -/
 theorem isDefiningSet_iff_completionCount_eq_one {α : Type*}
     {P : α → α → Option α} {L : LatinSquare α} :
@@ -334,6 +357,7 @@ theorem isDefiningSet_iff_completionCount_eq_one {α : Type*}
   refine ⟨fun ⟨hExt, hUniq⟩ ↦ ⟨hExt, L, hExt, hUniq⟩, fun ⟨hExt, L₀, _, hUniq₀⟩ ↦ ⟨hExt, ?_⟩⟩
   have hL : L = L₀ := hUniq₀ L hExt
   exact fun L' hL' ↦ (hUniq₀ L' hL').trans hL.symm
+
 /-- The completely filled table `fun r c ↦ some (L r c)` is a defining set for `L`. -/
 theorem isDefiningSet_some {α : Type*} (L : LatinSquare α) :
     IsDefiningSet (fun r c ↦ some (L r c)) L := by
@@ -346,15 +370,18 @@ def IsCriticalSet {α : Type*} [DecidableEq α] (P : α → α → Option α) (L
     Prop :=
   IsDefiningSet P L ∧ ∀ r c, (P r c).isSome →
     ∃ L' : LatinSquare α, L' ≠ L ∧ PartialExtends (eraseCell P r c) L'
+
 /-- Definitional unfolding of `LatinSquare.IsCriticalSet`. -/
 lemma isCriticalSet_def {α : Type*} [DecidableEq α] (P : α → α → Option α) (L : LatinSquare α) :
     IsCriticalSet P L = (IsDefiningSet P L ∧ ∀ r c, (P r c).isSome →
       ∃ L' : LatinSquare α, L' ≠ L ∧ PartialExtends (eraseCell P r c) L') := rfl
+
 /-- Characterization of `IsCriticalSet P L`. -/
 @[simp, grind =]
 lemma isCriticalSet_iff {α : Type*} [DecidableEq α] {P : α → α → Option α} {L : LatinSquare α} :
     IsCriticalSet P L ↔ IsDefiningSet P L ∧ ∀ r c, (P r c).isSome →
       ∃ L' : LatinSquare α, L' ≠ L ∧ PartialExtends (eraseCell P r c) L' := Iff.rfl
+
 /-- Every critical set of `L` is a defining set of `L`. -/
 theorem IsCriticalSet.isDefiningSet {α : Type*} [DecidableEq α] {P : α → α → Option α}
     {L : LatinSquare α} (h : IsCriticalSet P L) : IsDefiningSet P L := h.1
@@ -429,9 +456,11 @@ section SmallestCriticalSet
 /-- The smallest critical-set size `scs(L)` of a Latin square `L` on a finite carrier `α`. -/
 noncomputable def scs {α : Type*} [Fintype α] [DecidableEq α] (L : LatinSquare α) : ℕ :=
   sInf {m : ℕ | ∃ P, IsCriticalSet P L ∧ filledCellCount P = m}
+
 /-- Definitional unfolding of `LatinSquare.scs`. -/
 lemma scs_def {α : Type*} [Fintype α] [DecidableEq α] (L : LatinSquare α) :
     L.scs = sInf {m : ℕ | ∃ P, IsCriticalSet P L ∧ filledCellCount P = m} := rfl
+
 /-- Every finite Latin square `L` admits a critical set attaining `filledCellCount P = L.scs`. -/
 theorem exists_isCriticalSet_filledCellCount_eq_scs {α : Type*} [Fintype α] [DecidableEq α]
     (L : LatinSquare α) : ∃ P, IsCriticalSet P L ∧ filledCellCount P = L.scs := by
@@ -439,16 +468,19 @@ theorem exists_isCriticalSet_filledCellCount_eq_scs {α : Type*} [Fintype α] [D
     obtain ⟨P, hP⟩ := exists_isCriticalSet L
     exact ⟨filledCellCount P, P, hP, rfl⟩
   exact Nat.sInf_mem hne
+
 /-- Every critical set `P` of `L` satisfies `L.scs ≤ filledCellCount P`. -/
 theorem scs_le_filledCellCount_of_isCriticalSet {α : Type*} [Fintype α] [DecidableEq α]
     {P : α → α → Option α} {L : LatinSquare α} (hP : IsCriticalSet P L) :
     L.scs ≤ filledCellCount P := Nat.sInf_le ⟨P, hP, rfl⟩
+
 /-- Every defining set `P` of `L` satisfies `L.scs ≤ filledCellCount P`. -/
 theorem scs_le_filledCellCount_of_isDefiningSet {α : Type*} [Fintype α] [DecidableEq α]
     {P : α → α → Option α} {L : LatinSquare α} (hP : IsDefiningSet P L) :
     L.scs ≤ filledCellCount P := by
   obtain ⟨Q, _, hQcrit, hQle⟩ := hP.exists_partialRefines_isCriticalSet
   exact (scs_le_filledCellCount_of_isCriticalSet hQcrit).trans hQle
+
 /-- `L.scs` equals the minimum filled-cell count among all defining sets of `L`. -/
 theorem scs_eq_sInf_isDefiningSet {α : Type*} [Fintype α] [DecidableEq α] (L : LatinSquare α) :
     L.scs = sInf {m : ℕ | ∃ P, IsDefiningSet P L ∧ filledCellCount P = m} := by
@@ -465,18 +497,22 @@ private lemma exists_latinSquare_fin (n : ℕ) : Nonempty (LatinSquare (Fin n)) 
 
 /-- The minimum critical-set size `scs(n)` over all Latin squares of order `n`. -/
 noncomputable def scsOrder (n : ℕ) : ℕ := sInf {m : ℕ | ∃ L : LatinSquare (Fin n), L.scs = m}
+
 /-- Definitional unfolding of `LatinSquare.scsOrder`. -/
 lemma scsOrder_def (n : ℕ) :
     scsOrder n = sInf {m : ℕ | ∃ L : LatinSquare (Fin n), L.scs = m} := rfl
+
 /-- For every `n : ℕ`, some `L : LatinSquare (Fin n)` attains `L.scs = scsOrder n`. -/
 theorem exists_latinSquare_scs_eq_scsOrder (n : ℕ) :
     ∃ L : LatinSquare (Fin n), L.scs = scsOrder n := by
   have hne : {m : ℕ | ∃ L : LatinSquare (Fin n), L.scs = m}.Nonempty := by
     obtain ⟨L⟩ := exists_latinSquare_fin n; exact ⟨L.scs, L, rfl⟩
   exact Nat.sInf_mem hne
+
 /-- Every Latin square `L : LatinSquare (Fin n)` satisfies `scsOrder n ≤ L.scs`. -/
 theorem scsOrder_le_scs {n : ℕ} (L : LatinSquare (Fin n)) : scsOrder n ≤ L.scs :=
   Nat.sInf_le ⟨L, rfl⟩
+
 /-- `k ≤ scsOrder n` iff `k ≤ L.scs` for every `L : LatinSquare (Fin n)`. -/
 theorem le_scsOrder_iff {n k : ℕ} : k ≤ scsOrder n ↔ ∀ L : LatinSquare (Fin n), k ≤ L.scs := by
   rw [scsOrder_def]
@@ -494,20 +530,24 @@ section IsotopismInvariance
 def Isotopism.mapPartial {α β : Type*} {L₁ : LatinSquare α} {L₂ : LatinSquare β}
     (φ : Isotopism L₁ L₂) (P : α → α → Option α) : β → β → Option β :=
   fun r c ↦ (P (φ.rowEquiv.symm r) (φ.colEquiv.symm c)).map φ.symEquiv
+
 /-- Definitional unfolding of `Isotopism.mapPartial`. -/
 lemma Isotopism.mapPartial_def {α β : Type*} {L₁ : LatinSquare α} {L₂ : LatinSquare β}
     (φ : Isotopism L₁ L₂) (P : α → α → Option α) :
     φ.mapPartial P = fun r c ↦ (P (φ.rowEquiv.symm r) (φ.colEquiv.symm c)).map φ.symEquiv := rfl
+
 /-- Evaluating `φ.mapPartial P` at `(r, c)`. -/
 @[simp, grind =]
 lemma Isotopism.mapPartial_apply {α β : Type*} {L₁ : LatinSquare α} {L₂ : LatinSquare β}
     (φ : Isotopism L₁ L₂) (P : α → α → Option α) (r c : β) :
     φ.mapPartial P r c = (P (φ.rowEquiv.symm r) (φ.colEquiv.symm c)).map φ.symEquiv := rfl
+
 /-- Mapping a partial array along `φ` and then `φ.symm` recovers `P`. -/
 @[simp]
 lemma Isotopism.symm_mapPartial {α β : Type*} {L₁ : LatinSquare α} {L₂ : LatinSquare β}
     (φ : Isotopism L₁ L₂) (P : α → α → Option α) : φ.symm.mapPartial (φ.mapPartial P) = P := by
   funext r c; simp [Isotopism.mapPartial_apply]
+
 /-- Mapping a partial array along `φ.symm` and then `φ` recovers `Q`. -/
 @[simp]
 lemma Isotopism.mapPartial_symm {α β : Type*} {L₁ : LatinSquare α} {L₂ : LatinSquare β}
@@ -763,15 +803,18 @@ theorem scsOrder_two : scsOrder 2 = 1 := by
 /-- Concrete `2`-cell partial array `{(0, 0) ↦ 0, (2, 2) ↦ 1}` on `Fin 3`. -/
 def criticalWitnessFinThree : Fin 3 → Fin 3 → Option (Fin 3) :=
   fun r c ↦ if r = 0 ∧ c = 0 then some 0 else if r = 2 ∧ c = 2 then some 1 else none
+
 /-- Definitional unfolding of `LatinSquare.criticalWitnessFinThree`. -/
 lemma criticalWitnessFinThree_def :
     criticalWitnessFinThree =
       fun r c ↦ if r = 0 ∧ c = 0 then some 0 else if r = 2 ∧ c = 2 then some 1 else none := rfl
+
 /-- Evaluating `criticalWitnessFinThree` at `(r, c)`. -/
 @[simp, grind =]
 lemma criticalWitnessFinThree_apply (r c : Fin 3) :
     criticalWitnessFinThree r c =
       if r = 0 ∧ c = 0 then some 0 else if r = 2 ∧ c = 2 then some 1 else none := rfl
+
 /-- `criticalWitnessFinThree` has exactly `2` filled cells. -/
 theorem filledCellCount_criticalWitnessFinThree :
     filledCellCount criticalWitnessFinThree = 2 := by decide

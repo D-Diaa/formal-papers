@@ -245,7 +245,9 @@ private def sl2GLToLorentz : sl2SubgroupGL →* OrthochronousLorentz (HypVec 1) 
   (sl2ToLorentz norm_sl2UnitE).comp sl2SubgroupToSL
 
 private def hypVecBasis0 : ℝ × HypVec 1 := (1, 0)
+
 private def hypVecBasis1 : ℝ × HypVec 1 := (0, WithLp.toLp 2 (sl2UnitE, 0))
+
 private def hypVecBasis2 : ℝ × HypVec 1 := (0, WithLp.toLp 2 (0, 1))
 
 private lemma hypVec_ext {u v : ℝ × HypVec 1} (h0 : u.1 = v.1)

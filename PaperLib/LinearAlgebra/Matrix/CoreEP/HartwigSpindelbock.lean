@@ -82,6 +82,7 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n
 private lemma unitary_conjTranspose_mul_self (U : unitaryGroup n 𝕜) :
     (U : Matrix n n 𝕜)ᴴ * (U : Matrix n n 𝕜) = 1 := by
   simpa only [star_eq_conjTranspose] using (Unitary.mem_iff.mp U.2).1
+
 private lemma unitary_mul_conjTranspose_self (U : unitaryGroup n 𝕜) :
     (U : Matrix n n 𝕜) * (U : Matrix n n 𝕜)ᴴ = 1 := by
   simpa only [star_eq_conjTranspose] using (Unitary.mem_iff.mp U.2).2
@@ -121,10 +122,12 @@ packaged as `Matrix m m 𝕜 ≃⋆ₐ[𝕜] Matrix n n 𝕜`. -/
   map_smul' c M := by
     change (U : Matrix n n 𝕜) * (c • M.submatrix e.symm e.symm) * (U : Matrix n n 𝕜)ᴴ = _
     rw [mul_smul_comm, smul_mul_assoc]
+
 /-- Forward action of `PaperLib.Matrix.unitaryReindexStarAlgEquiv`. -/
 @[grind =] theorem unitaryReindexStarAlgEquiv_apply (e : m ≃ n) (U : unitaryGroup n 𝕜)
     (M : Matrix m m 𝕜) : unitaryReindexStarAlgEquiv e U M =
       (U : Matrix n n 𝕜) * M.submatrix e.symm e.symm * (U : Matrix n n 𝕜)ᴴ := rfl
+
 /-- Inverse action of `PaperLib.Matrix.unitaryReindexStarAlgEquiv`. -/
 @[grind =] theorem unitaryReindexStarAlgEquiv_symm_apply (e : m ≃ n) (U : unitaryGroup n 𝕜)
     (N : Matrix n n 𝕜) : (unitaryReindexStarAlgEquiv e U).symm N =
@@ -137,6 +140,7 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
 
 /-- Any `𝕜`-star-algebra equivalence between matrix algebras commutes with `conjTranspose`. -/
 theorem map_conjTranspose_starAlgEquiv : φ Mᴴ = (φ M)ᴴ := map_star φ M
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `Matrix.pinv`. -/
 @[simp, grind =] theorem map_pinv_starAlgEquiv : φ M.pinv = (φ M).pinv := by
   refine eq_pinv_iff_isMoorePenroseInverse.mpr (isMoorePenroseInverse_iff.mpr ⟨?_, ?_, ?_, ?_⟩)
@@ -144,6 +148,7 @@ theorem map_conjTranspose_starAlgEquiv : φ Mᴴ = (φ M)ᴴ := map_star φ M
   · rw [← map_mul, ← map_mul, pinv_mul_self_mul_pinv]
   · rw [IsHermitian, ← map_mul, ← map_conjTranspose_starAlgEquiv, (isHermitian_mul_pinv M).eq]
   · rw [IsHermitian, ← map_mul, ← map_conjTranspose_starAlgEquiv, (isHermitian_pinv_mul M).eq]
+
 /-- Any `𝕜`-star-algebra equivalence preserves and reflects `PaperLib.Matrix.IsEP`. -/
 @[simp, grind =] theorem isEP_starAlgEquiv_iff : IsEP (φ M) ↔ IsEP M := by
   rw [isEP_iff, isEP_iff, ← map_pinv_starAlgEquiv, ← map_mul, ← map_mul,
@@ -157,33 +162,41 @@ variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n
 /-- Any `𝕜`-star-algebra equivalence commutes with `drazinInverse`. -/
 @[simp, grind =] theorem map_drazinInverse_starAlgEquiv :
     φ (drazinInverse M) = drazinInverse (φ M) := φ.toRingEquiv.map_drazinInverse M
+
 /-- Any `𝕜`-star-algebra equivalence preserves `drazinIndex`. -/
 @[simp, grind =] theorem drazinIndex_starAlgEquiv : drazinIndex (φ M) = drazinIndex M :=
   φ.toRingEquiv.drazinIndex_apply M
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.corePart`. -/
 @[simp, grind =] theorem map_corePart_starAlgEquiv : φ (corePart M) = corePart (φ M) := by
   rw [corePart_def, corePart_def, map_mul, map_mul, map_drazinInverse_starAlgEquiv]
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.dmpInverse`. -/
 @[simp, grind =] theorem map_dmpInverse_starAlgEquiv : φ (dmpInverse M) = dmpInverse (φ M) := by
   rw [dmpInverse_def, dmpInverse_def, map_mul, map_mul, map_drazinInverse_starAlgEquiv,
     map_pinv_starAlgEquiv]
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.mpdInverse`. -/
 @[simp, grind =] theorem map_mpdInverse_starAlgEquiv : φ (mpdInverse M) = mpdInverse (φ M) := by
   rw [mpdInverse_def, mpdInverse_def, map_mul, map_mul, map_pinv_starAlgEquiv,
     map_drazinInverse_starAlgEquiv]
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.cmpInverse`. -/
 @[simp, grind =] theorem map_cmpInverse_starAlgEquiv : φ (cmpInverse M) = cmpInverse (φ M) := by
   rw [cmpInverse_def, cmpInverse_def, map_mul, map_mul, map_pinv_starAlgEquiv,
     map_corePart_starAlgEquiv]
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.coreEPInverse`. -/
 @[simp, grind =] theorem map_coreEPInverse_starAlgEquiv :
     φ (coreEPInverse M) = coreEPInverse (φ M) := by
   rw [coreEPInverse_def, coreEPInverse_def, map_mul, map_mul, map_drazinInverse_starAlgEquiv,
     drazinIndex_starAlgEquiv, map_pinv_starAlgEquiv, map_pow]
+
 /-- Any `𝕜`-star-algebra equivalence commutes with `PaperLib.Matrix.cceInverse`. -/
 @[simp, grind =] theorem map_cceInverse_starAlgEquiv : φ (cceInverse M) = cceInverse (φ M) := by
   rw [cceInverse_def, cceInverse_def, map_mul, map_mul, map_mul, map_mul, map_pinv_starAlgEquiv,
     map_coreEPInverse_starAlgEquiv]
+
 /-- Any `𝕜`-star-algebra equivalence preserves and reflects `PaperLib.Matrix.IsCoreEP`. -/
 @[simp, grind =] theorem isCoreEP_starAlgEquiv_iff : IsCoreEP (φ M) ↔ IsCoreEP M := by
   rw [isCoreEP_iff, isCoreEP_iff, ← map_pinv_starAlgEquiv, ← map_corePart_starAlgEquiv,
@@ -198,6 +211,7 @@ theorem drazinInverse_sq_mul_eq_zero_iff (M : Matrix r r 𝕜) (N : Matrix r s �
     drazinInverse M ^ 2 * N = 0 ↔ drazinInverse M * N = 0 :=
   ⟨fun h ↦ by rw [← mul_drazinInverse_sq M, Matrix.mul_assoc, h, Matrix.mul_zero],
     fun h ↦ by rw [sq, Matrix.mul_assoc, h, Matrix.mul_zero]⟩
+
 /-- For group-invertible `M`, `drazinInverse M * N = 0` holds iff `M * N = 0`. -/
 theorem IsGroupInvertible.drazinInverse_mul_eq_zero_iff {M : Matrix r r 𝕜}
     (hM : IsGroupInvertible M) (N : Matrix r s 𝕜) : drazinInverse M * N = 0 ↔ M * N = 0 := by
@@ -226,6 +240,7 @@ private lemma range_fromBlocks_zero_le_of_range_le {X Y : Matrix r r 𝕜}
   rw [mulVecLin_apply] at hu; refine ⟨Sum.elim u 0, ?_⟩
   conv_rhs => rw [← Sum.elim_comp_inl_inr v]
   simp [fromBlocks_mulVec, hu]
+
 private lemma range_fromBlocks_zero_eq_of_range_eq {X Y : Matrix r r 𝕜}
     (hXY : LinearMap.range X.mulVecLin = LinearMap.range Y.mulVecLin) :
     LinearMap.range (fromBlocks X (0 : Matrix r s 𝕜) (0 : Matrix s r 𝕜) 0).mulVecLin =
@@ -276,10 +291,12 @@ private lemma isDrazinInverseOf_fromBlocks_zero_bottom :
     drazinInverse (fromBlocks M N (0 : Matrix s r 𝕜) 0) =
       fromBlocks (drazinInverse M) (drazinInverse M ^ 2 * N) 0 0 :=
   (isDrazinInverseOf_fromBlocks_zero_bottom M N).eq_drazinInverse.symm
+
 /-- The Drazin index of `fromBlocks M N 0 0` is at most `drazinIndex M + 1`. -/
 theorem drazinIndex_fromBlocks_zero_bottom_le :
     drazinIndex (fromBlocks M N (0 : Matrix s r 𝕜) 0) ≤ drazinIndex M + 1 :=
   (isDrazinInverseOf_fromBlocks_zero_bottom M N).drazinIndex_le
+
 /-- The Drazin index of `M` is bounded above by `drazinIndex (fromBlocks M N 0 0)`. -/
 theorem drazinIndex_le_drazinIndex_fromBlocks_zero_bottom :
     drazinIndex M ≤ drazinIndex (fromBlocks M N (0 : Matrix s r 𝕜) 0) := by
@@ -303,10 +320,12 @@ theorem drazinIndex_le_drazinIndex_fromBlocks_zero_bottom :
       ⟨commute_drazinInverse M, drazinInverse_mul_self M, by
         rw [Matrix.mul_assoc, ← mul_drazinInverse_comm, ← Matrix.mul_assoc, ← pow_succ, htl]⟩
     exact hm ▸ hdM.drazinIndex_le
+
 /-- Weakened Drazin-index comparison `drazinIndex M ≤ drazinIndex (fromBlocks M N 0 0) + 1`. -/
 theorem drazinIndex_le_drazinIndex_fromBlocks_zero_bottom_add_one :
     drazinIndex M ≤ drazinIndex (fromBlocks M N (0 : Matrix s r 𝕜) 0) + 1 :=
   (drazinIndex_le_drazinIndex_fromBlocks_zero_bottom M N).trans (Nat.le_succ _)
+
 /-- At `k = drazinIndex B` for `B = fromBlocks M N 0 0`, the column space of `B ^ k` coincides with
 the column space of `fromBlocks (M ^ drazinIndex M) 0 0 0`. -/
 theorem range_pow_drazinIndex_fromBlocks_zero_bottom :
@@ -329,6 +348,7 @@ theorem range_pow_drazinIndex_fromBlocks_zero_bottom :
     rw [mulVecLin_apply] at hu; refine ⟨Sum.elim u 0, ?_⟩
     conv_rhs => rw [← Sum.elim_comp_inl_inr v]
     simp [fromBlocks_mulVec, hu]
+
 /-- **Core–EP inverse of an upper-row block matrix**:
 `coreEPInverse (fromBlocks M N 0 0) = fromBlocks (coreEPInverse M) 0 0 0`. -/
 @[simp, grind =] theorem coreEPInverse_fromBlocks_zero_bottom :
@@ -354,9 +374,11 @@ theorem conjTranspose_mul_pinv_eq_zero_of_mul_pinv_mul_eq_zero {T : Matrix r r �
   have hP' : Pᴴ * (T * T.pinv) = 0 := by
     rw [← conjTranspose_zero, ← hP, conjTranspose_mul, (isHermitian_mul_pinv T).eq]
   exact ⟨hP', by rw [hP', Matrix.zero_mul]⟩
+
 private lemma mul_self_mul_pinv_mul_self {u : Type*} (X : Matrix u r 𝕜) (T : Matrix r r 𝕜) :
     X * T * (T.pinv * T) = X * T := by
   rw [Matrix.mul_assoc X, ← Matrix.mul_assoc T, mul_pinv_mul_self]
+
 private lemma conjTranspose_mul_mul_pinv_mul {u v : Type*} (T : Matrix r r 𝕜)
     (A₁ : Matrix r u 𝕜) (A₂ : Matrix r v 𝕜) :
     (A₁ᴴ * T * (T.pinv * A₂))ᴴ = A₂ᴴ * T * (T.pinv * A₁) := by
@@ -364,6 +386,7 @@ private lemma conjTranspose_mul_mul_pinv_mul {u v : Type*} (T : Matrix r r 𝕜)
       = A₂ᴴ * (T * T.pinv)ᴴ * A₁ := by
           simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
     _ = A₂ᴴ * T * (T.pinv * A₁) := by rw [(isHermitian_mul_pinv T).eq]; simp [Matrix.mul_assoc]
+
 private lemma mul_mul_pinv_mul_eq_zero {u v : Type*} {T : Matrix r r 𝕜} {P : Matrix r v 𝕜}
     (hP : (T * T.pinv) * P = 0) (X : Matrix u r 𝕜) : X * T * (T.pinv * P) = 0 := by
   rw [Matrix.mul_assoc X, ← Matrix.mul_assoc T, hP, Matrix.mul_zero]
@@ -378,6 +401,7 @@ private lemma mul_coisometry_add_mul {u v : Type*} (hQP : Q * Qᴴ + P * Pᴴ = 
   calc L * Q * (Qᴴ * R) + L * P * (Pᴴ * R)
       = L * (Q * Qᴴ + P * Pᴴ) * R := by rw [Matrix.mul_add, Matrix.add_mul]; simp [Matrix.mul_assoc]
     _ = L * R := by rw [hQP, Matrix.mul_one]
+
 private lemma mul_fromBlocks_conjTranspose_mul_col
     (hQP : Q * Qᴴ + P * Pᴴ = 1) (T : Matrix r r 𝕜) :
     fromBlocks (T.pinv * Q) (T.pinv * P) (0 : Matrix s r 𝕜) 0 *
@@ -399,6 +423,7 @@ theorem pinv_fromBlocks_conjTranspose_mul_col (hQP : Q * Qᴴ + P * Pᴴ = 1) (T
       conjTranspose_mul_mul_pinv_mul T P Q, conjTranspose_mul_mul_pinv_mul T Q P,
       conjTranspose_mul_mul_pinv_mul T P P⟩
   · rw [hYX, IsHermitian, fromBlocks_conjTranspose]; simp [(isHermitian_pinv_mul T).eq]
+
 /-- **Row coisometry block pseudoinverse formula**: if `Q * Qᴴ + P * Pᴴ = 1`, then
 `(fromBlocks (T * Q) (T * P) 0 0).pinv = fromBlocks (Qᴴ * T.pinv) 0 (Pᴴ * T.pinv) 0`. -/
 theorem pinv_fromBlocks_mul_row (hQP : Q * Qᴴ + P * Pᴴ = 1) (T : Matrix r r 𝕜) :
@@ -408,6 +433,7 @@ theorem pinv_fromBlocks_mul_row (hQP : Q * Qᴴ + P * Pᴴ = 1) (T : Matrix r r 
       (fromBlocks (Qᴴ * Tᴴ) (0 : Matrix r s 𝕜) (Pᴴ * Tᴴ) 0)ᴴ := by simp [fromBlocks_conjTranspose]
   rw [hct, pinv_conjTranspose, pinv_fromBlocks_conjTranspose_mul_col hQP Tᴴ,
     fromBlocks_conjTranspose]; simp [pinv_conjTranspose]
+
 /-- **Two-condition EP characterization of a column partial-isometry block matrix**: when
 `Q * Qᴴ + P * Pᴴ = 1`, `fromBlocks (Qᴴ * T) 0 (Pᴴ * T) 0` is EP iff
 `Qᴴ * (T * T.pinv) * Q = T.pinv * T` and `(T * T.pinv) * P = 0`. -/
@@ -428,6 +454,7 @@ theorem isEP_fromBlocks_conjTranspose_mul_col_iff (hQP : Q * Qᴴ + P * Pᴴ = 1
   · obtain ⟨_, hPQ⟩ := conjTranspose_mul_pinv_eq_zero_of_mul_pinv_mul_eq_zero hP Q
     exact ⟨by simpa only [Matrix.mul_assoc] using hQ, mul_mul_pinv_mul_eq_zero hP Qᴴ,
       by simpa only [Matrix.mul_assoc] using hPQ, mul_mul_pinv_mul_eq_zero hP Pᴴ⟩
+
 /-- Three-condition formulation of `PaperLib.Matrix.isEP_fromBlocks_conjTranspose_mul_col_iff`
 including the redundant condition `Pᴴ * (T * T.pinv) * Q = 0`. -/
 theorem isEP_fromBlocks_conjTranspose_mul_col_iff_three
@@ -438,6 +465,7 @@ theorem isEP_fromBlocks_conjTranspose_mul_col_iff_three
   rw [isEP_fromBlocks_conjTranspose_mul_col_iff hQP T]
   exact ⟨fun ⟨hQ, hP⟩ ↦ ⟨hQ, hP, (conjTranspose_mul_pinv_eq_zero_of_mul_pinv_mul_eq_zero hP Q).2⟩,
     fun ⟨hQ, hP, _⟩ ↦ ⟨hQ, hP⟩⟩
+
 /-- When `Q * Qᴴ + P * Pᴴ = 1` and `fromBlocks (Qᴴ * T) 0 (Pᴴ * T) 0` is EP, `P * Pᴴ` commutes with
 `T * T.pinv`. -/
 theorem commute_mul_conjTranspose_mul_pinv_of_isEP_fromBlocks (hQP : Q * Qᴴ + P * Pᴴ = 1)
@@ -447,6 +475,7 @@ theorem commute_mul_conjTranspose_mul_pinv_of_isEP_fromBlocks (hQP : Q * Qᴴ + 
   have hP' := (conjTranspose_mul_pinv_eq_zero_of_mul_pinv_mul_eq_zero hP Q).1
   rw [Matrix.mul_assoc P Pᴴ, hP', Matrix.mul_zero, ← Matrix.mul_assoc (T * T.pinv), hP,
     Matrix.zero_mul]
+
 /-- When `Q * Qᴴ + P * Pᴴ = 1` and `fromBlocks (Qᴴ * T) 0 (Pᴴ * T) 0` is EP, `Q * Qᴴ` commutes with
 `T * T.pinv`. -/
 theorem commute_coisometry_left_mul_pinv_of_isEP_fromBlocks (hQP : Q * Qᴴ + P * Pᴴ = 1)
@@ -454,6 +483,7 @@ theorem commute_coisometry_left_mul_pinv_of_isEP_fromBlocks (hQP : Q * Qᴴ + P 
     (Q * Qᴴ) * (T * T.pinv) = (T * T.pinv) * (Q * Qᴴ) := by
   rw [eq_sub_of_add_eq hQP, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
     commute_mul_conjTranspose_mul_pinv_of_isEP_fromBlocks hQP hEP]
+
 /-- When `Q * Qᴴ + P * Pᴴ = 1` and `fromBlocks (Qᴴ * T) 0 (Pᴴ * T) 0` is EP,
 `T * T.pinv = Q * (T.pinv * T) * Qᴴ`. -/
 theorem mul_pinv_eq_mul_pinv_mul_conjTranspose_of_isEP_fromBlocks (hQP : Q * Qᴴ + P * Pᴴ = 1)
@@ -479,37 +509,47 @@ variable {𝕜 r s : Type*} [RCLike 𝕜] [Fintype r] [DecidableEq r]
 @[expose] def hartwigBlock (σ : r → ℝ) (Q : Matrix r r 𝕜) (P : Matrix r s 𝕜) :
     Matrix (r ⊕ s) (r ⊕ s) 𝕜 :=
   fromBlocks (diagonal (fun i ↦ (σ i : 𝕜)) * Q) (diagonal (fun i ↦ (σ i : 𝕜)) * P) 0 0
+
 /-- Definitional unfolding of `PaperLib.Matrix.hartwigBlock`. -/
 theorem hartwigBlock_def (σ : r → ℝ) (Q : Matrix r r 𝕜) (P : Matrix r s 𝕜) :
     hartwigBlock σ Q P =
       fromBlocks (diagonal (fun i ↦ (σ i : 𝕜)) * Q) (diagonal (fun i ↦ (σ i : 𝕜)) * P) 0 0 := rfl
+
 /-- Auxiliary `r × r` Hartwig–Spindelböck matrix $\hat{Q} = Q (\Sigma Q)^d$. -/
 @[expose] noncomputable def hartwigHatQ (σ : r → ℝ) (Q : Matrix r r 𝕜) : Matrix r r 𝕜 :=
   Q * drazinInverse (diagonal (fun i ↦ (σ i : 𝕜)) * Q)
+
 /-- Definitional unfolding of `PaperLib.Matrix.hartwigHatQ`. -/
 theorem hartwigHatQ_def (σ : r → ℝ) (Q : Matrix r r 𝕜) :
     hartwigHatQ σ Q = Q * drazinInverse (diagonal (fun i ↦ (σ i : 𝕜)) * Q) := rfl
+
 /-- Auxiliary `r × r` Hartwig–Spindelböck Hermitian projector $\Delta = \hat{Q} \hat{Q}^\dagger$. -/
 @[expose] noncomputable def hartwigDelta (σ : r → ℝ) (Q : Matrix r r 𝕜) : Matrix r r 𝕜 :=
   hartwigHatQ σ Q * (hartwigHatQ σ Q).pinv
+
 /-- Definitional unfolding of `PaperLib.Matrix.hartwigDelta`. -/
 theorem hartwigDelta_def (σ : r → ℝ) (Q : Matrix r r 𝕜) :
     hartwigDelta σ Q = hartwigHatQ σ Q * (hartwigHatQ σ Q).pinv := rfl
+
 /-- `PaperLib.Matrix.hartwigDelta σ Q` is Hermitian. -/
 @[simp] theorem isHermitian_hartwigDelta (σ : r → ℝ) (Q : Matrix r r 𝕜) :
     (hartwigDelta σ Q).IsHermitian := isHermitian_mul_pinv (hartwigHatQ σ Q)
+
 /-- If `hartwigDelta σ Q * P = 0`, then `Pᴴ * hartwigDelta σ Q = 0` and
 `Pᴴ * hartwigDelta σ Q * Q = 0`. -/
 theorem conjTranspose_mul_hartwigDelta_eq_zero {σ : r → ℝ} {Q : Matrix r r 𝕜} {P : Matrix r s 𝕜}
     (hP : hartwigDelta σ Q * P = 0) :
     Pᴴ * hartwigDelta σ Q = 0 ∧ Pᴴ * hartwigDelta σ Q * Q = 0 :=
   conjTranspose_mul_pinv_eq_zero_of_mul_pinv_mul_eq_zero hP Q
+
 /-- Auxiliary `r × r` Hartwig–Spindelböck matrix $\tilde{Q} = Q (\Sigma Q)^{\dagger\circ}$. -/
 @[expose] noncomputable def hartwigTildeQ (σ : r → ℝ) (Q : Matrix r r 𝕜) : Matrix r r 𝕜 :=
   Q * coreEPInverse (diagonal (fun i ↦ (σ i : 𝕜)) * Q)
+
 /-- Definitional unfolding of `PaperLib.Matrix.hartwigTildeQ`. -/
 theorem hartwigTildeQ_def (σ : r → ℝ) (Q : Matrix r r 𝕜) :
     hartwigTildeQ σ Q = Q * coreEPInverse (diagonal (fun i ↦ (σ i : 𝕜)) * Q) := rfl
+
 private lemma mul_diagonal_inv_mul_diagonal {u v : Type*} {σ : r → ℝ}
     (hdet : IsUnit (diagonal fun i ↦ (σ i : 𝕜)).det) (X : Matrix u r 𝕜) (Y : Matrix r v 𝕜) :
     X * (diagonal fun i ↦ (σ i : 𝕜))⁻¹ * (diagonal (fun i ↦ (σ i : 𝕜)) * Y) = X * Y := by
@@ -529,6 +569,7 @@ variable {𝕜 n r s : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 def IsHartwigSpindelbock (A : Matrix n n 𝕜) (e : r ⊕ s ≃ n) (U : unitaryGroup n 𝕜)
     (σ : r → ℝ) (Q : Matrix r r 𝕜) (P : Matrix r s 𝕜) : Prop :=
   (∀ i, 0 < σ i) ∧ Q * Qᴴ + P * Pᴴ = 1 ∧ A = unitaryReindexStarAlgEquiv e U (hartwigBlock σ Q P)
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsHartwigSpindelbock`. -/
 theorem isHartwigSpindelbock_def (A : Matrix n n 𝕜) (e : r ⊕ s ≃ n) (U : unitaryGroup n 𝕜)
     (σ : r → ℝ) (Q : Matrix r r 𝕜) (P : Matrix r s 𝕜) :
@@ -542,20 +583,25 @@ variable {A : Matrix n n 𝕜} {e : r ⊕ s ≃ n} {U : unitaryGroup n 𝕜}
 @[grind =] theorem isHartwigSpindelbock_iff :
     IsHartwigSpindelbock A e U σ Q P ↔ (∀ i, 0 < σ i) ∧ Q * Qᴴ + P * Pᴴ = 1 ∧
       A = unitaryReindexStarAlgEquiv e U (hartwigBlock σ Q P) := Iff.rfl
+
 /-- Positivity `0 < σ i` of the diagonal entries in a Hartwig–Spindelböck decomposition. -/
 theorem IsHartwigSpindelbock.sigma_pos (h : IsHartwigSpindelbock A e U σ Q P) (i : r) : 0 < σ i :=
   h.1 i
+
 /-- Coisometry identity `Q * Qᴴ + P * Pᴴ = 1` in a Hartwig–Spindelböck decomposition. -/
 theorem IsHartwigSpindelbock.row_coisometry (h : IsHartwigSpindelbock A e U σ Q P) :
     Q * Qᴴ + P * Pᴴ = 1 := h.2.1
+
 /-- `StarAlgEquiv` factorization `A = unitaryReindexStarAlgEquiv e U (hartwigBlock σ Q P)`. -/
 theorem IsHartwigSpindelbock.eq_unitaryReindex (h : IsHartwigSpindelbock A e U σ Q P) :
     A = unitaryReindexStarAlgEquiv e U (hartwigBlock σ Q P) := h.2.2
+
 /-- Explicit matrix factorization `A = U * (hartwigBlock σ Q P).submatrix e.symm e.symm * Uᴴ`. -/
 theorem IsHartwigSpindelbock.eq_mul_submatrix (h : IsHartwigSpindelbock A e U σ Q P) :
     A = (U : Matrix n n 𝕜) * (hartwigBlock σ Q P).submatrix e.symm e.symm *
       (U : Matrix n n 𝕜)ᴴ := by
   rw [← unitaryReindexStarAlgEquiv_apply]; exact h.2.2
+
 /-- In any Hartwig–Spindelböck decomposition, `diagonal (fun i ↦ (σ i : 𝕜))` is a unit. -/
 theorem IsHartwigSpindelbock.isUnit_diagonal (h : IsHartwigSpindelbock A e U σ Q P) :
     IsUnit (diagonal fun i ↦ (σ i : 𝕜)) := by
@@ -586,6 +632,7 @@ private lemma singularValues_toEuclideanLin_submatrix {m : Type*} [Fintype m] [D
     simpa only [Equiv.symm_apply_apply] using e.sum_comp fun j : n ↦ A (e i) j * x.ofLp (e.symm j)
   rw [hcomp, LinearMap.singularValues_linearIsometryEquiv_comp,
     LinearMap.singularValues_comp_linearIsometryEquiv]
+
 private lemma finrank_range_toEuclideanLin (A : Matrix n n 𝕜) :
     Module.finrank 𝕜 (LinearMap.range (toEuclideanLin A)) = A.rank := by
   let L := (EuclideanSpace.equiv n 𝕜).toLinearEquiv
@@ -664,6 +711,7 @@ theorem exists_isHartwigSpindelbock_singularValues (A : Matrix n n 𝕜) :
         ∀ i : Fin A.rank, σ i = (toEuclideanLin A).singularValues i :=
   exists_isHartwigSpindelbock_aux A (Fintype.equivFin n).symm
     (Nat.add_sub_of_le A.rank_le_card_height) (finrank_range_toEuclideanLin A)
+
 /-- **Hartwig–Spindelböck decomposition theorem**: every square matrix `A : Matrix n n 𝕜` over an
 `RCLike` field `𝕜` admits a Hartwig–Spindelböck decomposition of rank parameter `A.rank`. -/
 theorem exists_isHartwigSpindelbock (A : Matrix n n 𝕜) :
@@ -673,6 +721,7 @@ theorem exists_isHartwigSpindelbock (A : Matrix n n 𝕜) :
       IsHartwigSpindelbock A e U σ Q P := by
   obtain ⟨e, U, σ, Q, P, h, _, _⟩ := exists_isHartwigSpindelbock_singularValues A
   exact ⟨e, U, σ, Q, P, h⟩
+
 /-- In any Hartwig–Spindelböck decomposition of `A`, `A * Aᴴ` diagonalizes in the same unitary
 block coordinates as `fromBlocks (diagonal (σ ^ 2)) 0 0 0`. -/
 theorem IsHartwigSpindelbock.mul_conjTranspose_eq {r s : Type*} [Fintype r] [DecidableEq r]
@@ -686,6 +735,7 @@ theorem IsHartwigSpindelbock.mul_conjTranspose_eq {r s : Type*} [Fintype r] [Dec
   rw [hartwigBlock_def, fromBlocks_conjTranspose, conjTranspose_mul, conjTranspose_mul, hdiagH,
     conjTranspose_zero, fromBlocks_multiply, mul_coisometry_add_mul h.row_coisometry]
   simp [diagonal_mul_diagonal, sq]
+
 private lemma hartwigBlock_mul_pinv {r s : Type*} [Fintype r] [DecidableEq r]
     [Fintype s] {σ : r → ℝ} {Q : Matrix r r 𝕜} {P : Matrix r s 𝕜}
     (hσ : IsUnit (diagonal fun i ↦ (σ i : 𝕜))) (hQP : Q * Qᴴ + P * Pᴴ = 1) :
@@ -713,6 +763,7 @@ theorem IsHartwigSpindelbock.rank_eq_card {r s : Type*} [Fintype r] [DecidableEq
       invFun := fun i ↦ ⟨Sum.inl i, one_ne_zero⟩
       left_inv := fun z ↦ match z with | ⟨Sum.inl _, _⟩ => rfl | ⟨Sum.inr _, hx⟩ => (hx rfl).elim
       right_inv := fun _ ↦ rfl }
+
 private lemma singularValues_mul_conjTranspose_fin {m : ℕ} (B : Matrix (Fin m) (Fin m) 𝕜)
     (i : Fin m) :
     (toEuclideanLin (B * Bᴴ)).singularValues i = ((toEuclideanLin B).singularValues i) ^ 2 := by
@@ -818,6 +869,7 @@ private lemma hartwigBlock_pinv_eq
     (hartwigBlock σ Q P).pinv = fromBlocks (Qᴴ * (diagonal fun i ↦ (σ i : 𝕜))⁻¹) 0
       (Pᴴ * (diagonal fun i ↦ (σ i : 𝕜))⁻¹) 0 := by
   rw [hartwigBlock_def, pinv_fromBlocks_mul_row hQP, IsUnit.pinv_eq_inv hσ]
+
 private lemma hartwigBlock_pinv_mul
     (hσ : IsUnit (diagonal fun i ↦ (σ i : 𝕜))) (hQP : Q * Qᴴ + P * Pᴴ = 1) :
     (hartwigBlock σ Q P).pinv * hartwigBlock σ Q P =
@@ -832,6 +884,7 @@ theorem IsHartwigSpindelbock.pinv_eq (h : IsHartwigSpindelbock A e U σ Q P) :
       (Pᴴ * (diagonal fun i ↦ (σ i : 𝕜))⁻¹) 0) := by
   rw [h.eq_unitaryReindex, ← map_pinv_starAlgEquiv,
     hartwigBlock_pinv_eq h.isUnit_diagonal h.row_coisometry]
+
 /-- **Hartwig–Spindelböck block formula for `drazinInverse A`**. -/
 theorem IsHartwigSpindelbock.drazinInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     drazinInverse A = unitaryReindexStarAlgEquiv e U
@@ -841,6 +894,7 @@ theorem IsHartwigSpindelbock.drazinInverse_eq (h : IsHartwigSpindelbock A e U σ
   classical
   rw [h.eq_unitaryReindex, ← map_drazinInverse_starAlgEquiv, hartwigBlock_def,
     drazinInverse_fromBlocks_zero_bottom]
+
 /-- **Hartwig–Spindelböck block formula for `corePart A`**. -/
 theorem IsHartwigSpindelbock.corePart_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     corePart A = unitaryReindexStarAlgEquiv e U (fromBlocks
@@ -851,6 +905,7 @@ theorem IsHartwigSpindelbock.corePart_eq (h : IsHartwigSpindelbock A e U σ Q P)
   rw [h.eq_unitaryReindex, ← map_corePart_starAlgEquiv, corePart_def]; congr 1
   rw [hartwigBlock_def, drazinInverse_fromBlocks_zero_bottom, fromBlocks_multiply,
     fromBlocks_multiply]; simp [hartwigHatQ_def, Matrix.mul_assoc]
+
 /-- **Hartwig–Spindelböck block formula for `dmpInverse A`**. -/
 theorem IsHartwigSpindelbock.dmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     dmpInverse A = unitaryReindexStarAlgEquiv e U
@@ -859,11 +914,13 @@ theorem IsHartwigSpindelbock.dmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q 
   rw [h.eq_unitaryReindex, ← map_dmpInverse_starAlgEquiv, dmpInverse_def]; congr 1
   rw [Matrix.mul_assoc, hartwigBlock_mul_pinv h.isUnit_diagonal h.row_coisometry, hartwigBlock_def,
     drazinInverse_fromBlocks_zero_bottom, fromBlocks_multiply]; simp
+
 /-- **Hartwig–Spindelböck block formula for `(dmpInverse A).pinv`**. -/
 theorem IsHartwigSpindelbock.pinv_dmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     (dmpInverse A).pinv = unitaryReindexStarAlgEquiv e U
       (fromBlocks (drazinInverse (diagonal (fun i ↦ (σ i : 𝕜)) * Q)).pinv 0 0 0) := by
   rw [h.dmpInverse_eq, ← map_pinv_starAlgEquiv, pinv_fromBlocks_zero_diag]
+
 /-- **Hartwig–Spindelböck block formula for `mpdInverse A`**. -/
 theorem IsHartwigSpindelbock.mpdInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     mpdInverse A = unitaryReindexStarAlgEquiv e U (fromBlocks (Qᴴ * hartwigHatQ σ Q)
@@ -876,6 +933,7 @@ theorem IsHartwigSpindelbock.mpdInverse_eq (h : IsHartwigSpindelbock A e U σ Q 
   rw [hartwigBlock_pinv_mul h.isUnit_diagonal h.row_coisometry, hartwigBlock_def,
     drazinInverse_fromBlocks_zero_bottom, fromBlocks_multiply]
   simp [hartwigHatQ_def, sq, Matrix.mul_assoc]
+
 /-- **Hartwig–Spindelböck block formula for `cmpInverse A`**. -/
 theorem IsHartwigSpindelbock.cmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     cmpInverse A = unitaryReindexStarAlgEquiv e U
@@ -883,12 +941,14 @@ theorem IsHartwigSpindelbock.cmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q 
   rw [cmpInverse_eq_mpdInverse_mul_pinv, Matrix.mul_assoc, h.mpdInverse_eq, h.eq_unitaryReindex,
     ← map_pinv_starAlgEquiv, ← map_mul, hartwigBlock_mul_pinv h.isUnit_diagonal h.row_coisometry,
     ← map_mul]; congr 1; simp [fromBlocks_multiply]
+
 /-- **Hartwig–Spindelböck block formula for `(cmpInverse A).pinv`**. -/
 theorem IsHartwigSpindelbock.pinv_cmpInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     (cmpInverse A).pinv = unitaryReindexStarAlgEquiv e U
       (fromBlocks ((hartwigHatQ σ Q).pinv * Q) ((hartwigHatQ σ Q).pinv * P) 0 0) := by
   rw [h.cmpInverse_eq, ← map_pinv_starAlgEquiv,
     pinv_fromBlocks_conjTranspose_mul_col h.row_coisometry]
+
 /-- **Hartwig–Spindelböck block formula for `coreEPInverse A`**. -/
 theorem IsHartwigSpindelbock.coreEPInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     coreEPInverse A = unitaryReindexStarAlgEquiv e U
@@ -896,6 +956,7 @@ theorem IsHartwigSpindelbock.coreEPInverse_eq (h : IsHartwigSpindelbock A e U σ
   classical
   rw [h.eq_unitaryReindex, ← map_coreEPInverse_starAlgEquiv, hartwigBlock_def,
     coreEPInverse_fromBlocks_zero_bottom]
+
 /-- **Hartwig–Spindelböck block formula for `cceInverse A`**. -/
 theorem IsHartwigSpindelbock.cceInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     cceInverse A = unitaryReindexStarAlgEquiv e U
@@ -908,12 +969,14 @@ theorem IsHartwigSpindelbock.cceInverse_eq (h : IsHartwigSpindelbock A e U σ Q 
     hartwigBlock_mul_pinv h.isUnit_diagonal h.row_coisometry]
   conv_lhs => enter [1, 2]; rw [hartwigBlock_def, coreEPInverse_fromBlocks_zero_bottom]
   rw [fromBlocks_multiply, fromBlocks_multiply]; simp [hartwigTildeQ_def, Matrix.mul_assoc]
+
 /-- **Hartwig–Spindelböck block formula for `(cceInverse A).pinv`**. -/
 theorem IsHartwigSpindelbock.pinv_cceInverse_eq (h : IsHartwigSpindelbock A e U σ Q P) :
     (cceInverse A).pinv = unitaryReindexStarAlgEquiv e U
       (fromBlocks ((hartwigTildeQ σ Q).pinv * Q) ((hartwigTildeQ σ Q).pinv * P) 0 0) := by
   rw [h.cceInverse_eq, ← map_pinv_starAlgEquiv,
     pinv_fromBlocks_conjTranspose_mul_col h.row_coisometry]
+
 /-- **Mehdipour–Salemi block characterization of Core–EP matrices**: in Hartwig–Spindelböck
 coordinates, `A` is Core–EP iff `Qᴴ * hartwigHatQ σ Q = drazinInverse (Σ * Q)`,
 `Pᴴ * hartwigHatQ σ Q = 0`, and `drazinInverse (Σ * Q) * (Σ * P) = 0`. -/
@@ -924,6 +987,7 @@ theorem IsHartwigSpindelbock.isCoreEP_iff (h : IsHartwigSpindelbock A e U σ Q P
   rw [isCoreEP_iff_cmpInverse_eq_drazinInverse, h.cmpInverse_eq, h.drazinInverse_eq,
     (EquivLike.injective (unitaryReindexStarAlgEquiv e U)).eq_iff, fromBlocks_inj]
   simp only [eq_comm (a := (0 : Matrix r s 𝕜)), drazinInverse_sq_mul_eq_zero_iff, and_true]; tauto
+
 /-- **Xu–Chen–Mosić two-condition block characterization of EP-ness of `cmpInverse A`**:
 `cmpInverse A` is EP iff `Qᴴ * hartwigDelta σ Q * Q = (hartwigHatQ σ Q).pinv * hartwigHatQ σ Q`
 and `hartwigDelta σ Q * P = 0`. -/
@@ -933,6 +997,7 @@ theorem IsHartwigSpindelbock.isEP_cmpInverse_iff (h : IsHartwigSpindelbock A e U
         hartwigDelta σ Q * P = 0 := by
   rw [h.cmpInverse_eq, isEP_starAlgEquiv_iff,
     isEP_fromBlocks_conjTranspose_mul_col_iff h.row_coisometry, ← hartwigDelta_def]
+
 /-- **Xu–Chen–Mosić three-condition block characterization of EP-ness of `cmpInverse A`**. -/
 theorem IsHartwigSpindelbock.isEP_cmpInverse_iff_three (h : IsHartwigSpindelbock A e U σ Q P) :
     IsEP (cmpInverse A) ↔
@@ -940,6 +1005,7 @@ theorem IsHartwigSpindelbock.isEP_cmpInverse_iff_three (h : IsHartwigSpindelbock
         hartwigDelta σ Q * P = 0 ∧ Pᴴ * hartwigDelta σ Q * Q = 0 := by
   rw [h.cmpInverse_eq, isEP_starAlgEquiv_iff,
     isEP_fromBlocks_conjTranspose_mul_col_iff_three h.row_coisometry, ← hartwigDelta_def]
+
 /-- `cmpInverse A` is EP iff
 `mpdInverse A * (cmpInverse A).pinv = (cmpInverse A).pinv * dmpInverse A`. -/
 theorem IsHartwigSpindelbock.isEP_cmpInverse_iff_mpdInverse_mul_eq
@@ -954,18 +1020,21 @@ theorem IsHartwigSpindelbock.isEP_cmpInverse_iff_mpdInverse_mul_eq
     rw [fromBlocks_multiply, fromBlocks_multiply, mul_coisometry_add_mul h.row_coisometry]
     simp [hartwigHatQ_def, Matrix.mul_assoc]
   rw [isEP_iff, hL, hR]
+
 /-- Whenever `cmpInverse A` is EP, `P * Pᴴ` commutes with `hartwigDelta σ Q`. -/
 theorem IsHartwigSpindelbock.mul_conjTranspose_comm_hartwigDelta_right
     (h : IsHartwigSpindelbock A e U σ Q P) (hEP : IsEP (cmpInverse A)) :
     (P * Pᴴ) * hartwigDelta σ Q = hartwigDelta σ Q * (P * Pᴴ) := by
   rw [h.cmpInverse_eq, isEP_starAlgEquiv_iff] at hEP
   exact commute_mul_conjTranspose_mul_pinv_of_isEP_fromBlocks h.row_coisometry hEP
+
 /-- Whenever `cmpInverse A` is EP, `Q * Qᴴ` commutes with `hartwigDelta σ Q`. -/
 theorem IsHartwigSpindelbock.mul_conjTranspose_comm_hartwigDelta_left
     (h : IsHartwigSpindelbock A e U σ Q P) (hEP : IsEP (cmpInverse A)) :
     (Q * Qᴴ) * hartwigDelta σ Q = hartwigDelta σ Q * (Q * Qᴴ) := by
   rw [h.cmpInverse_eq, isEP_starAlgEquiv_iff] at hEP
   exact commute_coisometry_left_mul_pinv_of_isEP_fromBlocks h.row_coisometry hEP
+
 /-- Whenever `cmpInverse A` is EP,
 `hartwigDelta σ Q = Q * ((hartwigHatQ σ Q).pinv * hartwigHatQ σ Q) * Qᴴ`. -/
 theorem IsHartwigSpindelbock.hartwigDelta_eq_of_isEP_cmpInverse

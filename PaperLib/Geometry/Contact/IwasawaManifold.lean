@@ -83,15 +83,21 @@ local notation "∇" => leviCivitaConnection I6 ComplexHeisenberg
 /-! ### Canonical normal complex contact metric structure on `ComplexHeisenberg` -/
 
 private def JCoeff (a : E6) : E6 := WithLp.toLp 2 ![a 1, -a 0, a 3, -a 2, a 5, -a 4]
+
 private def GCoeff (a : E6) : E6 := WithLp.toLp 2 ![a 2, -a 3, -a 0, a 1, 0, 0]
+
 private theorem JCoeff_apply (a : E6) (i : Fin 6) :
     JCoeff a i = ![a 1, -a 0, a 3, -a 2, a 5, -a 4] i := rfl
+
 private theorem GCoeff_apply (a : E6) (i : Fin 6) :
     GCoeff a i = ![a 2, -a 3, -a 0, a 1, 0, 0] i := rfl
+
 private theorem coframe_eq_inner_frame (k : Fin 6) (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     coframe k p v = inner ℝ v (frame k p) := by rw [inner_eq_sum_coframe]; simp [coframe_frame]
+
 private theorem coframe_leftInvariant (k : Fin 6) (a : E6) (p : ComplexHeisenberg) :
     coframe k p (leftInvariant a p) = (1 / 2 : ℝ) * a k := by fin_cases k <;> simp <;> ring
+
 private theorem frame_eq_leftInvariant (k : Fin 6) (p : ComplexHeisenberg) :
     frame k p = leftInvariant ((2 : ℝ) • EuclideanSpace.single k 1) p := by
   conv_lhs => rw [← leftInvariant_of_coframe p (frame k p)]
@@ -102,6 +108,7 @@ private def JLin (p : ComplexHeisenberg) : TangentSpace I6 p →ₗ[ℝ] Tangent
     coframe 2 p v • frame 3 p + coframe 5 p v • frame 4 p - coframe 4 p v • frame 5 p
   map_add' v w := by simp only [map_add, add_smul]; module
   map_smul' c v := by simp only [map_smul, smul_eq_mul, RingHom.id_apply, mul_smul]; module
+
 private def GLin (p : ComplexHeisenberg) : TangentSpace I6 p →ₗ[ℝ] TangentSpace I6 p where
   toFun v := coframe 2 p v • frame 0 p - coframe 3 p v • frame 1 p -
     coframe 0 p v • frame 2 p + coframe 1 p v • frame 3 p
@@ -115,6 +122,7 @@ private theorem JLin_leftInvariant (a : E6) (p : ComplexHeisenberg) :
   simp only [JLin, LinearMap.coe_mk, AddHom.coe_mk, map_add, map_sub, map_smul, smul_eq_mul,
     coframe_leftInvariant, coframe_frame]
   fin_cases i <;> simp [JCoeff_apply]
+
 private theorem GLin_leftInvariant (a : E6) (p : ComplexHeisenberg) :
     GLin p (leftInvariant a p) = leftInvariant (GCoeff a) p := by
   conv_lhs => rw [← leftInvariant_of_coframe p (GLin p (leftInvariant a p))]
@@ -189,10 +197,12 @@ def complexHeisenbergContact : ComplexAlmostContactMetricStructure I6 ComplexHei
 theorem complexHeisenbergContact_J_leftInvariant (a : E6) (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (leftInvariant a p) =
       leftInvariant (WithLp.toLp 2 ![a 1, -a 0, a 3, -a 2, a 5, -a 4]) p := JLin_leftInvariant a p
+
 /-- Action of `complexHeisenbergContact.G` on left-invariant vector fields. -/
 theorem complexHeisenbergContact_G_leftInvariant (a : E6) (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (leftInvariant a p) =
       leftInvariant (WithLp.toLp 2 ![a 2, -a 3, -a 0, a 1, 0, 0]) p := GLin_leftInvariant a p
+
 /-- Action of `complexHeisenbergContact.H` on left-invariant vector fields. -/
 theorem complexHeisenbergContact_H_leftInvariant (a : E6) (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (leftInvariant a p) =
@@ -203,6 +213,7 @@ theorem complexHeisenbergContact_H_leftInvariant (a : E6) (p : ComplexHeisenberg
 /-- The first Reeb vector field `U` of `complexHeisenbergContact` is `e₃`. -/
 @[simp] theorem complexHeisenbergContact_U (p : ComplexHeisenberg) :
     complexHeisenbergContact.U p = e3 p := by rfl
+
 /-- The second Reeb vector field `V` of `complexHeisenbergContact` is `e₃*`. -/
 @[simp] theorem complexHeisenbergContact_V (p : ComplexHeisenberg) :
     complexHeisenbergContact.V p = e3s p := by
@@ -210,11 +221,13 @@ theorem complexHeisenbergContact_H_leftInvariant (a : E6) (p : ComplexHeisenberg
     ← frame_five_eq_e3s, frame_eq_leftInvariant, frame_eq_leftInvariant,
     complexHeisenbergContact_J_leftInvariant, ← leftInvariant_neg]
   congr 1; ext i; fin_cases i <;> simp
+
 /-- The first contact `1`-form `u` of `complexHeisenbergContact` is `coframe 4`. -/
 @[simp] theorem complexHeisenbergContact_u (p : ComplexHeisenberg) (w : TangentSpace I6 p) :
     complexHeisenbergContact.u p w = coframe 4 p w := by
   rw [ComplexAlmostContactMetricStructure.u_def, complexHeisenbergContact_U, ← frame_four_eq_e3,
     coframe_eq_inner_frame]
+
 /-- The second contact `1`-form `v` of `complexHeisenbergContact` is `coframe 5`. -/
 @[simp] theorem complexHeisenbergContact_v (p : ComplexHeisenberg) (w : TangentSpace I6 p) :
     complexHeisenbergContact.v p w = coframe 5 p w := by
@@ -231,6 +244,7 @@ theorem complexHeisenbergContact_J_frame (k : Fin 6) (p : ComplexHeisenberg) :
       ← frame_four_eq_e3, ← frame_five_eq_e3s, frame_eq_leftInvariant,
       complexHeisenbergContact_J_leftInvariant, ← leftInvariant_neg] <;>
     congr 1 <;> (ext i; fin_cases i <;> simp)
+
 /-- Action of `complexHeisenbergContact.G` on the global orthonormal frame. -/
 theorem complexHeisenbergContact_G_frame (k : Fin 6) (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (frame k p) =
@@ -241,6 +255,7 @@ theorem complexHeisenbergContact_G_frame (k : Fin 6) (p : ComplexHeisenberg) :
       frame_eq_leftInvariant, complexHeisenbergContact_G_leftInvariant,
       ← leftInvariant_neg, ← leftInvariant_zero] <;>
     congr 1 <;> (ext i; fin_cases i <;> simp)
+
 /-- Action of `complexHeisenbergContact.H` on the global orthonormal frame. -/
 theorem complexHeisenbergContact_H_frame (k : Fin 6) (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (frame k p) =
@@ -259,54 +274,71 @@ local notation "Hf" => complexHeisenbergContact_H_frame
 /-- `J e₁ = -e₁*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e1 (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e1 p) = -e1s p := frame_zero_eq_e1 ▸ Jf 0 p
+
 /-- `J e₁* = e₁` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e1s (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e1s p) = e1 p := frame_one_eq_e1s ▸ Jf 1 p
+
 /-- `J e₂ = -e₂*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e2 (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e2 p) = -e2s p := frame_two_eq_e2 ▸ Jf 2 p
+
 /-- `J e₂* = e₂` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e2s (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e2s p) = e2 p := frame_three_eq_e2s ▸ Jf 3 p
+
 /-- `J e₃ = -e₃*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e3 (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e3 p) = -e3s p := frame_four_eq_e3 ▸ Jf 4 p
+
 /-- `J e₃* = e₃` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_J_e3s (p : ComplexHeisenberg) :
     complexHeisenbergContact.J p (e3s p) = e3 p := frame_five_eq_e3s ▸ Jf 5 p
+
 /-- `G e₁ = -e₂` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e1 (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e1 p) = -e2 p := frame_zero_eq_e1 ▸ Gf 0 p
+
 /-- `G e₁* = e₂*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e1s (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e1s p) = e2s p := frame_one_eq_e1s ▸ Gf 1 p
+
 /-- `G e₂ = e₁` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e2 (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e2 p) = e1 p := frame_two_eq_e2 ▸ Gf 2 p
+
 /-- `G e₂* = -e₁*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e2s (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e2s p) = -e1s p := frame_three_eq_e2s ▸ Gf 3 p
+
 /-- `G e₃ = 0` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e3 (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e3 p) = 0 := frame_four_eq_e3 ▸ Gf 4 p
+
 /-- `G e₃* = 0` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_G_e3s (p : ComplexHeisenberg) :
     complexHeisenbergContact.G p (e3s p) = 0 := frame_five_eq_e3s ▸ Gf 5 p
+
 /-- `H e₁ = -e₂*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e1 (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e1 p) = -e2s p := frame_zero_eq_e1 ▸ Hf 0 p
+
 /-- `H e₁* = -e₂` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e1s (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e1s p) = -e2 p := frame_one_eq_e1s ▸ Hf 1 p
+
 /-- `H e₂ = e₁*` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e2 (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e2 p) = e1s p := frame_two_eq_e2 ▸ Hf 2 p
+
 /-- `H e₂* = e₁` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e2s (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e2s p) = e1 p := frame_three_eq_e2s ▸ Hf 3 p
+
 /-- `H e₃ = 0` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e3 (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e3 p) = 0 := frame_four_eq_e3 ▸ Hf 4 p
+
 /-- `H e₃* = 0` on `ComplexHeisenberg`. -/
 @[simp] theorem complexHeisenbergContact_H_e3s (p : ComplexHeisenberg) :
     complexHeisenbergContact.H p (e3s p) = 0 := frame_five_eq_e3s ▸ Hf 5 p
@@ -316,11 +348,13 @@ theorem complexHeisenbergContact_J_apply (p : ComplexHeisenberg) (w : TangentSpa
     complexHeisenbergContact.J p w =
       coframe 1 p w • frame 0 p - coframe 0 p w • frame 1 p + coframe 3 p w • frame 2 p -
         coframe 2 p w • frame 3 p + coframe 5 p w • frame 4 p - coframe 4 p w • frame 5 p := by rfl
+
 /-- Explicit frame formula for `complexHeisenbergContact.G`. -/
 theorem complexHeisenbergContact_G_apply (p : ComplexHeisenberg) (w : TangentSpace I6 p) :
     complexHeisenbergContact.G p w =
       coframe 2 p w • frame 0 p - coframe 3 p w • frame 1 p - coframe 0 p w • frame 2 p +
         coframe 1 p w • frame 3 p := by rfl
+
 /-- Explicit frame formula for `complexHeisenbergContact.H`. -/
 theorem complexHeisenbergContact_H_apply (p : ComplexHeisenberg) (w : TangentSpace I6 p) :
     complexHeisenbergContact.H p w =
@@ -344,6 +378,7 @@ theorem tangentSpaceCastModel_complexHeisenbergContact_G (p : ComplexHeisenberg)
     PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, tangentSpaceCastModel_e1,
     tangentSpaceCastModel_e1s, tangentSpaceCastModel_e2, tangentSpaceCastModel_e2s]
   fin_cases i <;> simp <;> ring
+
 /-- Coordinate-basis formula for `complexHeisenbergContact.H`:
 `H(v) = (v₃, v₂, -v₁, -v₀, x₂ v₃ - y₂ v₂, y₂ v₃ + x₂ v₂)`. -/
 theorem tangentSpaceCastModel_complexHeisenbergContact_H (p : ComplexHeisenberg)
@@ -474,6 +509,7 @@ theorem complexHeisenbergContact_ishiharaKonishiS_e1_e3s (p : ComplexHeisenberg)
   rw [complexHeisenbergContact_ishiharaKonishiS, ← complexHeisenbergContact_V,
     complexHeisenbergContact.v_V, complexHeisenbergContact_V, complexHeisenbergContact_H_e1,
     complexHeisenbergContact_H_e3s]; module
+
 /-- Explicit nonvanishing witness `T(e₁, e₃) = 2 e₂` showing Ishihara–Konishi normality fails. -/
 theorem complexHeisenbergContact_ishiharaKonishiT_e1_e3 (p : ComplexHeisenberg) :
     complexHeisenbergContact.ishiharaKonishiT p (e1 p) (e3 p) = (2 : ℝ) • e2 p := by
@@ -505,10 +541,12 @@ theorem mfderiv_toIsom_leftInvariant (g p : ComplexHeisenberg) (a : E6) :
     coframe k (toIsom g p) (mfderiv I6 I6 (toIsom g) p v) = coframe k p v := by
   conv_lhs => rw [← leftInvariant_of_coframe p v]
   rw [mfderiv_toIsom_leftInvariant, coframe_leftInvariant]; simp
+
 /-- Left translation `toIsom g` maps `frame k p` to `frame k (toIsom g p)`. -/
 @[simp] theorem mfderiv_toIsom_frame (k : Fin 6) (g p : ComplexHeisenberg) :
     mfderiv I6 I6 (toIsom g) p (frame k p) = frame k (toIsom g p) := by
   rw [frame_eq_leftInvariant, frame_eq_leftInvariant, mfderiv_toIsom_leftInvariant]
+
 /-- Left translation `toIsom g` commutes with `complexHeisenbergContact.J`. -/
 @[simp] theorem mfderiv_toIsom_J (g p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     mfderiv I6 I6 (toIsom g) p (complexHeisenbergContact.J p v) =
@@ -517,6 +555,7 @@ theorem mfderiv_toIsom_leftInvariant (g p : ComplexHeisenberg) (a : E6) :
   conv_rhs => rw [← leftInvariant_of_coframe p v]
   rw [complexHeisenbergContact_J_leftInvariant, mfderiv_toIsom_leftInvariant,
     mfderiv_toIsom_leftInvariant, complexHeisenbergContact_J_leftInvariant]
+
 /-- Left translation `toIsom g` commutes with `complexHeisenbergContact.G`. -/
 @[simp] theorem mfderiv_toIsom_G (g p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     mfderiv I6 I6 (toIsom g) p (complexHeisenbergContact.G p v) =
@@ -525,6 +564,7 @@ theorem mfderiv_toIsom_leftInvariant (g p : ComplexHeisenberg) (a : E6) :
   conv_rhs => rw [← leftInvariant_of_coframe p v]
   rw [complexHeisenbergContact_G_leftInvariant, mfderiv_toIsom_leftInvariant,
     mfderiv_toIsom_leftInvariant, complexHeisenbergContact_G_leftInvariant]
+
 /-- Left translation `toIsom g` commutes with `complexHeisenbergContact.H`. -/
 @[simp] theorem mfderiv_toIsom_H (g p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     mfderiv I6 I6 (toIsom g) p (complexHeisenbergContact.H p v) =
@@ -586,6 +626,7 @@ theorem complexHeisenbergContact_holomorphicSectionalCurvature_horizontal (p : C
   have h4 : coframe 4 p w = 0 := by simpa using hw.1
   have h5 : coframe 5 p w = 0 := by simpa using hw.2
   rw [complexHeisenbergContact_holomorphicSectionalCurvature, h4, h5]; norm_num
+
 /-- `K(w, J w) = 0` for every vertical tangent vector `w` on `ComplexHeisenberg`. -/
 theorem complexHeisenbergContact_holomorphicSectionalCurvature_vertical (p : ComplexHeisenberg)
     (w : TangentSpace I6 p) (h0 : coframe 0 p w = 0) (h1 : coframe 1 p w = 0)
@@ -593,6 +634,7 @@ theorem complexHeisenbergContact_holomorphicSectionalCurvature_vertical (p : Com
     ∇.sectionalCurvature (isLeviCivitaConnection_leviCivitaConnection (I := I6)
         (M := ComplexHeisenberg)).isMetricCompatible p w (complexHeisenbergContact.J p w) = 0 := by
   rw [complexHeisenbergContact_holomorphicSectionalCurvature, h0, h1, h2, h3]; norm_num
+
 /-- On `e₁ + e₃`, `K(e₁ + e₃, J(e₁ + e₃)) = -1 ≠ 0` (refuting `K(X, J X) = 0` identically). -/
 theorem complexHeisenbergContact_holomorphicSectionalCurvature_e1_add_e3 (p : ComplexHeisenberg) :
     ∇.sectionalCurvature (isLeviCivitaConnection_leviCivitaConnection (I := I6)
@@ -610,6 +652,7 @@ namespace ComplexHeisenberg
 /-- `ComplexHeisenberg` is locally compact (homeomorphic to `ℝ⁶`). -/
 instance instLocallyCompactSpace : LocallyCompactSpace ComplexHeisenberg :=
   toEucDiffeomorph.toHomeomorph.isClosedEmbedding.locallyCompactSpace
+
 /-- `ComplexHeisenberg` is second countable (homeomorphic to `ℝ⁶`). -/
 instance instSecondCountableTopology : SecondCountableTopology ComplexHeisenberg :=
   toEucDiffeomorph.toHomeomorph.secondCountableTopology
@@ -637,6 +680,7 @@ def gaussianLattice : Subgroup ComplexHeisenberg := gaussianLatticeHom.range
 /-- Construct a lattice element from six integer coordinates. -/
 def gaussianLatticeMk (a b c d e f : ℤ) : gaussianLattice :=
   ⟨mk a b c d e f, ⟨⟨⟨c, d⟩, ⟨a, b⟩, ⟨e, f⟩⟩, gaussianLatticeHom_apply _⟩⟩
+
 /-- Underlying point of `gaussianLatticeMk`. -/
 @[simp] theorem gaussianLatticeMk_val (a b c d e f : ℤ) :
     (gaussianLatticeMk a b c d e f : ComplexHeisenberg) = mk a b c d e f := by rfl
@@ -660,10 +704,12 @@ def gaussianLatticeEquivHeisenberg : gaussianLattice ≃* HeisenbergGroup Gaussi
 instance instContMDiffConstSMulGaussianLattice {n : ℕ∞ω} :
     ContMDiffConstSMul I6 n gaussianLattice ComplexHeisenberg where
   contMDiff_const_smul γ := (contMDiff_mul_left (I := I6) (n := ω) (a := γ.1)).of_le le_top
+
 /-- The left-multiplication action of `gaussianLattice` on `ComplexHeisenberg` is continuous. -/
 instance instContinuousConstSMulGaussianLattice :
     ContinuousConstSMul gaussianLattice ComplexHeisenberg where
   continuous_const_smul γ := (contMDiff_const_smul (I := I6) (n := 0) γ).continuous
+
 /-- The left-multiplication action of `gaussianLattice` on `ComplexHeisenberg` is free. -/
 instance instIsCancelSMulGaussianLattice :
     IsCancelSMul gaussianLattice ComplexHeisenberg where
@@ -745,8 +791,10 @@ open ComplexHeisenberg
 
 /-- The canonical quotient projection `H_ℂ → Γ \ H_ℂ`. -/
 abbrev mk : ComplexHeisenberg → IwasawaContactManifold := Quotient.mk _
+
 /-- `mk` is surjective. -/
 theorem mk_surjective : Function.Surjective mk := Quotient.mk_surjective
+
 /-- Fibre characterization of `mk : ComplexHeisenberg → IwasawaContactManifold`. -/
 theorem mk_eq_mk_iff {p q : ComplexHeisenberg} :
     mk p = mk q ↔ ∃ γ : gaussianLattice, γ.1 * q = p := by
@@ -763,6 +811,7 @@ instance instCompactSpace : CompactSpace IwasawaContactManifold := by
     refine ⟨γ, fun i _ ↦ ?_⟩
     change toEucDiffeomorph (γ • p) i ∈ Icc (0 : ℝ) 1
     rw [congrArg (fun v : E6 ↦ v i) (congrFun coe_toEucDiffeomorph (γ • p))]; exact hγ i
+
 /-- `IwasawaContactManifold` is nontrivial (e.g. `mk 1 ≠ mk (1/2, 0, ..., 0)`). -/
 instance instNontrivial : Nontrivial IwasawaContactManifold := by
   refine ⟨⟨mk 1, mk (ComplexHeisenberg.mk (1 / 2) 0 0 0 0 0), fun h ↦ ?_⟩⟩
@@ -772,15 +821,19 @@ instance instNontrivial : Nontrivial IwasawaContactManifold := by
   rw [toEuc_apply_zero] at hn; rw [hn] at hx
   have h2 : (2 * n : ℤ) = -1 := by apply Int.cast_injective (α := ℝ); push_cast; linarith
   omega
+
 /-- The quotient projection `mk` is a smooth local diffeomorphism. -/
 theorem isLocalDiffeomorph_mk {n : ℕ∞ω} : IsLocalDiffeomorph I6 I6 n mk :=
   isLocalDiffeomorph_quotientMk
+
 private def upMetric :
     ContMDiffRiemannianMetric I6 ∞ E6 (fun p : ComplexHeisenberg ↦ TangentSpace I6 p) :=
   ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle
+
 private theorem upMetric_inner (p : ComplexHeisenberg) (v w : TangentSpace I6 p) :
     upMetric.inner p v w = inner ℝ v w := by
   rw [upMetric, ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner]; rfl
+
 private theorem deck_eq_toIsom (γ : gaussianLattice) :
     (fun x : ComplexHeisenberg ↦ γ • x) = (toIsom γ.1 : ComplexHeisenberg → _) :=
   funext fun x ↦ (toIsom_apply γ.1 x).symm
@@ -796,14 +849,17 @@ private theorem upMetric_deck_invariant (γ : gaussianLattice) (p : ComplexHeise
 def riemannianMetric :
     ContMDiffRiemannianMetric I6 ∞ E6 (fun q : IwasawaContactManifold ↦ TangentSpace I6 q) :=
   upMetric.quotient upMetric_deck_invariant
+
 /-- `IwasawaContactManifold` carries the descended Riemannian metric. -/
 instance instRiemannianBundle :
     RiemannianBundle (fun q : IwasawaContactManifold ↦ TangentSpace I6 q) :=
   ⟨riemannianMetric.toRiemannianMetric⟩
+
 /-- The descended Riemannian metric on `IwasawaContactManifold` is smooth. -/
 instance instIsContMDiffRiemannianBundle :
     IsContMDiffRiemannianBundle I6 ∞ E6 (fun q : IwasawaContactManifold ↦ TangentSpace I6 q) :=
   Bundle.instIsContMDiffRiemannianBundle riemannianMetric
+
 /-- The descended Riemannian metric on `IwasawaContactManifold` is continuous. -/
 instance instIsContinuousRiemannianBundle :
     IsContinuousRiemannianBundle E6 (fun q : IwasawaContactManifold ↦ TangentSpace I6 q) :=
@@ -834,13 +890,16 @@ private theorem mfderiv_mk_frame_invariant (k : Fin 6) (γ : gaussianLattice)
 def frame (k : Fin 6) : Π q : IwasawaContactManifold, TangentSpace I6 q :=
   TauCeti.MulAction.orbitRelQuotientRec (V := fun q : IwasawaContactManifold ↦ TangentSpace I6 q)
     (fun p ↦ mfderiv I6 I6 mk p (ComplexHeisenberg.frame k p)) (mfderiv_mk_frame_invariant k)
+
 /-- The descended frame at `mk p` is `d(mk)_p (frame k p)`. -/
 @[simp] theorem frame_mk (k : Fin 6) (p : ComplexHeisenberg) :
     frame k (mk p) = mfderiv I6 I6 mk p (ComplexHeisenberg.frame k p) :=
   TauCeti.MulAction.orbitRelQuotientRec_mk p
+
 /-- Pullback of `frame k` along `mk` is `ComplexHeisenberg.frame k`. -/
 theorem mpullback_frame (k : Fin 6) : mpullback I6 I6 mk (frame k) = ComplexHeisenberg.frame k :=
   funext fun p ↦ (isLocalRiemannianIsometry_mk.mpullback_apply_eq_iff _ _).2 (frame_mk k p)
+
 /-- The descended frame `frame k` is smooth on `IwasawaContactManifold`. -/
 theorem contMDiff_frame (k : Fin 6) :
     ContMDiff I6 ((I6).prod I6) ∞ (fun q : IwasawaContactManifold ↦
@@ -851,6 +910,7 @@ theorem contMDiff_frame (k : Fin 6) :
     (ht := mfderiv_mk_frame_invariant k) le_rfl).2 <|
     (isLocalRiemannianIsometry_mk.contMDiff.contMDiff_tangentMap (m := ∞) (by simp)).comp
       (ComplexHeisenberg.contMDiff_frame k)
+
 /-- The descended frame `{frame k q}` is orthonormal at every `q : IwasawaContactManifold`. -/
 @[simp] theorem inner_frame (i j : Fin 6) (q : IwasawaContactManifold) :
     inner ℝ (frame i q) (frame j q) = if i = j then 1 else 0 := by
@@ -864,6 +924,7 @@ private def JLin (q : IwasawaContactManifold) : TangentSpace I6 q →ₗ[ℝ] Ta
   map_add' v w := by simp only [inner_add_left, add_smul]; module
   map_smul' c v := by
     simp only [inner_smul_left, RCLike.conj_to_real, RingHom.id_apply, mul_smul]; module
+
 private def GLin (q : IwasawaContactManifold) : TangentSpace I6 q →ₗ[ℝ] TangentSpace I6 q where
   toFun v := inner ℝ v (frame 2 q) • frame 0 q - inner ℝ v (frame 3 q) • frame 1 q -
     inner ℝ v (frame 0 q) • frame 2 q + inner ℝ v (frame 1 q) • frame 3 q
@@ -876,6 +937,7 @@ private theorem JLin_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) 
   simp only [JLin, LinearMap.coe_mk, AddHom.coe_mk, frame_mk,
     isLocalRiemannianIsometry_mk.inner_mfderiv, ← coframe_eq_inner_frame,
     complexHeisenbergContact_J_apply, map_add, map_sub, map_smul]
+
 private theorem GLin_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     GLin (mk p) (mfderiv I6 I6 mk p v) = mfderiv I6 I6 mk p (complexHeisenbergContact.G p v) := by
   simp only [GLin, LinearMap.coe_mk, AddHom.coe_mk, frame_mk,
@@ -951,19 +1013,23 @@ def iwasawaComplexContact : ComplexAlmostContactMetricStructure I6 IwasawaContac
 @[simp] theorem iwasawaComplexContact_J_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     iwasawaComplexContact.J (proj p) (mfderiv I6 I6 proj p v) =
       mfderiv I6 I6 proj p (complexHeisenbergContact.J p v) := JLin_mfderiv_mk p v
+
 /-- The local isometry `mk` intertwines `iwasawaComplexContact.G`. -/
 @[simp] theorem iwasawaComplexContact_G_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     iwasawaComplexContact.G (proj p) (mfderiv I6 I6 proj p v) =
       mfderiv I6 I6 proj p (complexHeisenbergContact.G p v) := GLin_mfderiv_mk p v
+
 /-- The local isometry `mk` intertwines `iwasawaComplexContact.H`. -/
 @[simp] theorem iwasawaComplexContact_H_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     iwasawaComplexContact.H (proj p) (mfderiv I6 I6 proj p v) =
       mfderiv I6 I6 proj p (complexHeisenbergContact.H p v) := by
   rw [ComplexAlmostContactMetricStructure.H_apply, ComplexAlmostContactMetricStructure.H_apply,
     iwasawaComplexContact_J_mfderiv_mk, iwasawaComplexContact_G_mfderiv_mk]
+
 /-- The first Reeb vector field `U` on `IwasawaContactManifold` is `frame 4`. -/
 @[simp] theorem iwasawaComplexContact_U (q : IwasawaContactManifold) :
     iwasawaComplexContact.U q = IwasawaContactManifold.frame 4 q := by rfl
+
 /-- The second Reeb vector field `V` on `IwasawaContactManifold` is `frame 5`. -/
 @[simp] theorem iwasawaComplexContact_V (q : IwasawaContactManifold) :
     iwasawaComplexContact.V q = IwasawaContactManifold.frame 5 q := by
@@ -971,12 +1037,14 @@ def iwasawaComplexContact : ComplexAlmostContactMetricStructure I6 IwasawaContac
   rw [ComplexAlmostContactMetricStructure.V_def, iwasawaComplexContact_U, frame_mk,
     iwasawaComplexContact_J_mfderiv_mk, ← map_neg, frame_four_eq_e3,
     complexHeisenbergContact_J_e3, neg_neg, ← frame_five_eq_e3s, frame_mk]
+
 /-- The local isometry `mk` intertwines `iwasawaComplexContact.u`. -/
 @[simp] theorem iwasawaComplexContact_u_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     iwasawaComplexContact.u (proj p) (mfderiv I6 I6 proj p v) = complexHeisenbergContact.u p v := by
   rw [ComplexAlmostContactMetricStructure.u_def, iwasawaComplexContact_U, frame_mk,
     isLocalRiemannianIsometry_mk.inner_mfderiv, ← coframe_eq_inner_frame,
     complexHeisenbergContact_u]
+
 /-- The local isometry `mk` intertwines `iwasawaComplexContact.v`. -/
 @[simp] theorem iwasawaComplexContact_v_mfderiv_mk (p : ComplexHeisenberg) (v : TangentSpace I6 p) :
     iwasawaComplexContact.v (proj p) (mfderiv I6 I6 proj p v) = complexHeisenbergContact.v p v := by
@@ -987,6 +1055,7 @@ def iwasawaComplexContact : ComplexAlmostContactMetricStructure I6 IwasawaContac
 private theorem U_mk (p : ComplexHeisenberg) :
     iwasawaComplexContact.U (proj p) = mfderiv I6 I6 proj p (complexHeisenbergContact.U p) := by
   rw [iwasawaComplexContact_U, frame_mk, frame_four_eq_e3, complexHeisenbergContact_U]
+
 private theorem V_mk (p : ComplexHeisenberg) :
     iwasawaComplexContact.V (proj p) = mfderiv I6 I6 proj p (complexHeisenbergContact.V p) := by
   rw [iwasawaComplexContact_V, frame_mk, frame_five_eq_e3s, complexHeisenbergContact_V]
@@ -1005,6 +1074,7 @@ private theorem V_mk (p : ComplexHeisenberg) :
   rw [mpullback_frame, frame_four_eq_e3] at hnat; rw [← hnat]
   change mfderiv I6 I6 proj p (complexHeisenbergContact.covDerivU p v) = _
   rw [complexHeisenbergContact_covDerivU, map_neg, iwasawaComplexContact_G_mfderiv_mk]
+
 /-- On `IwasawaContactManifold`, `∇_w V = -H w`. -/
 @[simp] theorem iwasawaComplexContact_covDerivV (q : IwasawaContactManifold)
     (w : TangentSpace I6 q) :
@@ -1021,11 +1091,13 @@ private theorem V_mk (p : ComplexHeisenberg) :
   rw [mpullback_frame, hVup] at hnat; rw [← hnat]
   change mfderiv I6 I6 proj p (complexHeisenbergContact.covDerivV p v) = _
   rw [complexHeisenbergContact_covDerivV, map_neg, iwasawaComplexContact_H_mfderiv_mk]
+
 /-- The connection `1`-form `σ` vanishes identically on `IwasawaContactManifold`. -/
 @[simp] theorem iwasawaComplexContact_sigma (q : IwasawaContactManifold) (w : TangentSpace I6 q) :
     iwasawaComplexContact.sigma q w = 0 := by
   rw [ComplexAlmostContactMetricStructure.sigma_def, iwasawaComplexContact_covDerivU,
     inner_neg_left, iwasawaComplexContact.inner_V_right, iwasawaComplexContact.v_G, neg_zero]
+
 /-- `IwasawaContactManifold` is a complex contact metric manifold. -/
 instance instIsComplexContactMetricIwasawaComplexContact :
     iwasawaComplexContact.IsComplexContactMetric :=
@@ -1155,11 +1227,13 @@ theorem IwasawaContactManifold.ricciTensor_frame (q : IwasawaContactManifold) (i
   obtain ⟨p, rfl⟩ := mk_surjective q
   rw [frame_mk, frame_mk, isLocalRiemannianIsometry_mk.ricciTensor_mfderiv,
     ComplexHeisenberg.ricciTensor_frame]
+
 /-- The scalar curvature of `IwasawaContactManifold` is constantly `-8`. -/
 @[simp] theorem IwasawaContactManifold.scalarCurvature_eq (q : IwasawaContactManifold) :
     (leviCivitaConnection I6 IwasawaContactManifold).scalarCurvature q = -8 := by
   obtain ⟨p, rfl⟩ := mk_surjective q
   rw [isLocalRiemannianIsometry_mk.scalarCurvature_map, ComplexHeisenberg.scalarCurvature_eq]
+
 /-- Exact sectional curvatures of all descended frame `2`-planes on `IwasawaContactManifold`. -/
 theorem IwasawaContactManifold.sectionalCurvature_frame (q : IwasawaContactManifold)
     (i j : Fin 6) (hij : i ≠ j) :

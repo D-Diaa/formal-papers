@@ -670,10 +670,15 @@ noncomputable def shuOsherRk2Beta : ℕ → ℕ → ℝ
   | 1, 0 => 1 | 2, 1 => 1 / 2 | _, _ => 0
 
 @[simp, grind =] theorem shuOsherRk2Alpha_one_zero : shuOsherRk2Alpha 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem shuOsherRk2Alpha_two_zero : shuOsherRk2Alpha 2 0 = 1 / 2 := by rfl
+
 @[simp, grind =] theorem shuOsherRk2Alpha_two_one : shuOsherRk2Alpha 2 1 = 1 / 2 := by rfl
+
 @[simp, grind =] theorem shuOsherRk2Beta_one_zero : shuOsherRk2Beta 1 0 = 1 := by rfl
+
 @[simp, grind =] theorem shuOsherRk2Beta_two_zero : shuOsherRk2Beta 2 0 = 0 := by rfl
+
 @[simp, grind =] theorem shuOsherRk2Beta_two_one : shuOsherRk2Beta 2 1 = 1 / 2 := by rfl
 
 private lemma shuOsherRk2_coeff_props (i k : ℕ) :

@@ -55,16 +55,20 @@ section StripDomains
 
 /-- The open unit strip $S = \mathbb{R} \times (0, 1) \subseteq \mathbb{R}^2$. -/
 def openUnitStrip : Set (ℝ × ℝ) := Set.univ ×ˢ Set.Ioo (0 : ℝ) 1
+
 /-- Definitional set formula for `openUnitStrip`. -/
 lemma openUnitStrip_def : openUnitStrip = Set.univ ×ˢ Set.Ioo (0 : ℝ) 1 := rfl
+
 /-- Membership characterization of `openUnitStrip`. -/
 @[simp, grind =] lemma mem_openUnitStrip_iff {z : ℝ × ℝ} :
     z ∈ openUnitStrip ↔ z.2 ∈ Set.Ioo (0 : ℝ) 1 := by simp [openUnitStrip]
 
 /-- The closed unit strip $\overline{S} = \mathbb{R} \times [0, 1] \subseteq \mathbb{R}^2$. -/
 def closedUnitStrip : Set (ℝ × ℝ) := Set.univ ×ˢ Set.Icc (0 : ℝ) 1
+
 /-- Definitional set formula for `closedUnitStrip`. -/
 lemma closedUnitStrip_def : closedUnitStrip = Set.univ ×ˢ Set.Icc (0 : ℝ) 1 := rfl
+
 /-- Membership characterization of `closedUnitStrip`. -/
 @[simp, grind =] lemma mem_closedUnitStrip_iff {z : ℝ × ℝ} :
     z ∈ closedUnitStrip ↔ z.2 ∈ Set.Icc (0 : ℝ) 1 := by simp [closedUnitStrip]
@@ -72,14 +76,18 @@ lemma closedUnitStrip_def : closedUnitStrip = Set.univ ×ˢ Set.Icc (0 : ℝ) 1 
 /-- Inclusion of the open unit strip in the closed unit strip. -/
 theorem openUnitStrip_subset_closedUnitStrip : openUnitStrip ⊆ closedUnitStrip :=
   Set.prod_mono Subset.rfl Set.Ioo_subset_Icc_self
+
 /-- The topological closure of the open unit strip is the closed unit strip. -/
 theorem closure_openUnitStrip : closure openUnitStrip = closedUnitStrip := by
   rw [openUnitStrip_def, closedUnitStrip_def, closure_prod_eq, closure_univ,
     closure_Ioo (zero_ne_one : (0 : ℝ) ≠ 1)]
+
 /-- The open unit strip $S = \mathbb{R} \times (0, 1)$ is open in $\mathbb{R}^2$. -/
 theorem isOpen_openUnitStrip : IsOpen openUnitStrip := isOpen_univ.prod isOpen_Ioo
+
 /-- The closed unit strip $\overline{S} = \mathbb{R} \times [0, 1]$ is closed in $\mathbb{R}^2$. -/
 theorem isClosed_closedUnitStrip : IsClosed closedUnitStrip := isClosed_univ.prod isClosed_Icc
+
 /-- The closed unit strip $\overline{S} = \mathbb{R} \times [0, 1]$ has unique derivatives. -/
 theorem uniqueDiffOn_closedUnitStrip : UniqueDiffOn ℝ closedUnitStrip :=
   uniqueDiffOn_univ.prod (uniqueDiffOn_Icc zero_lt_one)
@@ -92,8 +100,10 @@ section StripDerivatives
 
 /-- First horizontal partial derivative $\partial_q u(q, p)$ on the unit strip. -/
 noncomputable def stripDerivQ (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ := deriv (fun q' ↦ u q' p) q
+
 /-- Definitional function formula for `stripDerivQ`. -/
 lemma stripDerivQ_def (u : ℝ → ℝ → ℝ) : stripDerivQ u = fun q p ↦ deriv (fun q' ↦ u q' p) q := rfl
+
 /-- Pointwise evaluation of `stripDerivQ`. -/
 @[grind =] lemma stripDerivQ_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQ u q p = deriv (fun q' ↦ u q' p) q := rfl
@@ -101,9 +111,11 @@ lemma stripDerivQ_def (u : ℝ → ℝ → ℝ) : stripDerivQ u = fun q p ↦ de
 /-- First vertical within-$[0, 1]$ partial derivative $\partial_p u(q, p)$ on the unit strip. -/
 noncomputable def stripDerivP (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ :=
   derivWithin (fun p' ↦ u q p') (Set.Icc (0 : ℝ) 1) p
+
 /-- Definitional function formula for `stripDerivP`. -/
 lemma stripDerivP_def (u : ℝ → ℝ → ℝ) :
     stripDerivP u = fun q p ↦ derivWithin (fun p' ↦ u q p') (Set.Icc (0 : ℝ) 1) p := rfl
+
 /-- Pointwise evaluation of `stripDerivP`. -/
 @[grind =] lemma stripDerivP_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivP u q p = derivWithin (fun p' ↦ u q p') (Set.Icc (0 : ℝ) 1) p := rfl
@@ -111,9 +123,11 @@ lemma stripDerivP_def (u : ℝ → ℝ → ℝ) :
 /-- Second horizontal partial derivative $\partial_{qq} u(q, p)$ on the unit strip. -/
 noncomputable def stripDerivQQ (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ :=
   deriv (fun q' ↦ stripDerivQ u q' p) q
+
 /-- Definitional function formula for `stripDerivQQ`. -/
 lemma stripDerivQQ_def (u : ℝ → ℝ → ℝ) :
     stripDerivQQ u = fun q p ↦ deriv (fun q' ↦ stripDerivQ u q' p) q := rfl
+
 /-- Pointwise evaluation of `stripDerivQQ`. -/
 @[grind =] lemma stripDerivQQ_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQQ u q p = deriv (fun q' ↦ stripDerivQ u q' p) q := rfl
@@ -121,9 +135,11 @@ lemma stripDerivQQ_def (u : ℝ → ℝ → ℝ) :
 /-- Mixed second partial derivative $\partial_q \partial_p u(q, p)$ on the unit strip. -/
 noncomputable def stripDerivQP (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ :=
   deriv (fun q' ↦ stripDerivP u q' p) q
+
 /-- Definitional function formula for `stripDerivQP`. -/
 lemma stripDerivQP_def (u : ℝ → ℝ → ℝ) :
     stripDerivQP u = fun q p ↦ deriv (fun q' ↦ stripDerivP u q' p) q := rfl
+
 /-- Pointwise evaluation of `stripDerivQP`. -/
 @[grind =] lemma stripDerivQP_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQP u q p = deriv (fun q' ↦ stripDerivP u q' p) q := rfl
@@ -131,10 +147,12 @@ lemma stripDerivQP_def (u : ℝ → ℝ → ℝ) :
 /-- Second vertical within-$[0, 1]$ partial derivative $\partial_{pp} u(q, p)$ on the unit strip. -/
 noncomputable def stripDerivPP (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ :=
   derivWithin (fun p' ↦ stripDerivP u q p') (Set.Icc (0 : ℝ) 1) p
+
 /-- Definitional function formula for `stripDerivPP`. -/
 lemma stripDerivPP_def (u : ℝ → ℝ → ℝ) :
     stripDerivPP u =
       fun q p ↦ derivWithin (fun p' ↦ stripDerivP u q p') (Set.Icc (0 : ℝ) 1) p := rfl
+
 /-- Pointwise evaluation of `stripDerivPP`. -/
 @[grind =] lemma stripDerivPP_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivPP u q p = derivWithin (fun p' ↦ stripDerivP u q p') (Set.Icc (0 : ℝ) 1) p := rfl
@@ -143,10 +161,12 @@ lemma stripDerivPP_def (u : ℝ → ℝ → ℝ) :
 noncomputable def stripJet (u : ℝ → ℝ → ℝ) (q p : ℝ) : ℝ × ℝ × ℝ × ℝ × ℝ × ℝ :=
   (u q p, stripDerivQ u q p, stripDerivP u q p,
     stripDerivQQ u q p, stripDerivQP u q p, stripDerivPP u q p)
+
 /-- Definitional function formula for `stripJet`. -/
 lemma stripJet_def (u : ℝ → ℝ → ℝ) :
     stripJet u = fun q p ↦ (u q p, stripDerivQ u q p, stripDerivP u q p,
       stripDerivQQ u q p, stripDerivQP u q p, stripDerivPP u q p) := rfl
+
 /-- Pointwise evaluation of `stripJet`. -/
 @[grind =] lemma stripJet_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripJet u q p = (u q p, stripDerivQ u q p, stripDerivP u q p,
@@ -332,9 +352,11 @@ def MemStripC2Holder (γ : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
 
 /-- Positivity $0 < \gamma$ extracted from `MemStripC2Holder`. -/
 lemma MemStripC2Holder.gamma_pos {γ : ℝ} {u : ℝ → ℝ → ℝ} (hu : MemStripC2Holder γ u) : 0 < γ := hu.1
+
 /-- Upper bound $\gamma < 1$ extracted from `MemStripC2Holder`. -/
 lemma MemStripC2Holder.gamma_lt_one {γ : ℝ} {u : ℝ → ℝ → ℝ} (hu : MemStripC2Holder γ u) : γ < 1 :=
   hu.2.1
+
 /-- $C^2(\overline{S})$ regularity extracted from `MemStripC2Holder`. -/
 lemma MemStripC2Holder.contDiffOn {γ : ℝ} {u : ℝ → ℝ → ℝ} (hu : MemStripC2Holder γ u) :
     ContDiffOn ℝ 2 (Function.uncurry u) closedUnitStrip := hu.2.2.1
@@ -423,31 +445,39 @@ section SymmetriesAndTranslateLimits
 
 /-- Horizontal translation $(\tau_{q_0} u)(q, p) := u(q + q_0, p)$ on the unit strip. -/
 def horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ := fun q p ↦ u (q + q₀) p
+
 /-- Definitional function formula for `horizShift`. -/
 lemma horizShift_def (q₀ : ℝ) (u : ℝ → ℝ → ℝ) : horizShift q₀ u = fun q p ↦ u (q + q₀) p := rfl
+
 /-- Pointwise evaluation of `horizShift`. -/
 @[simp, grind =] lemma horizShift_apply (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     horizShift q₀ u q p = u (q + q₀) p := rfl
+
 /-- Horizontal derivative of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripDerivQ_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQ (horizShift q₀ u) q p = stripDerivQ u (q + q₀) p :=
   deriv_comp_add_const (fun q' ↦ u q' p) q₀ q
+
 /-- Vertical derivative of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripDerivP_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivP (horizShift q₀ u) q p = stripDerivP u (q + q₀) p := rfl
+
 /-- Second horizontal derivative of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripDerivQQ_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQQ (horizShift q₀ u) q p = stripDerivQQ u (q + q₀) p := by
   rw [stripDerivQQ_apply, show (fun q' ↦ stripDerivQ (horizShift q₀ u) q' p) =
     fun q' ↦ stripDerivQ u (q' + q₀) p from funext fun q' ↦ stripDerivQ_horizShift q₀ u q' p,
     deriv_comp_add_const (fun q' ↦ stripDerivQ u q' p) q₀ q, ← stripDerivQQ_apply]
+
 /-- Mixed second derivative of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripDerivQP_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQP (horizShift q₀ u) q p = stripDerivQP u (q + q₀) p :=
   deriv_comp_add_const (fun q' ↦ stripDerivP u q' p) q₀ q
+
 /-- Second vertical derivative of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripDerivPP_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivPP (horizShift q₀ u) q p = stripDerivPP u (q + q₀) p := rfl
+
 /-- Full $2$-jet of a horizontally shifted strip function. -/
 @[simp, grind =] theorem stripJet_horizShift (q₀ : ℝ) (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripJet (horizShift q₀ u) q p = stripJet u (q + q₀) p := by simp [stripJet_apply]
@@ -473,31 +503,39 @@ theorem memStripC2Holder_horizShift {γ : ℝ} {u : ℝ → ℝ → ℝ} (q₀ :
 
 /-- Horizontal reflection $(R u)(q, p) := u(-q, p)$ across $q = 0$ on the unit strip. -/
 def horizReflect (u : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ := fun q p ↦ u (-q) p
+
 /-- Definitional function formula for `horizReflect`. -/
 lemma horizReflect_def (u : ℝ → ℝ → ℝ) : horizReflect u = fun q p ↦ u (-q) p := rfl
+
 /-- Pointwise evaluation of `horizReflect`. -/
 @[simp, grind =] lemma horizReflect_apply (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     horizReflect u q p = u (-q) p := rfl
+
 /-- Horizontal reflection is an involution on strip functions. -/
 @[simp, grind =] lemma horizReflect_horizReflect (u : ℝ → ℝ → ℝ) :
     horizReflect (horizReflect u) = u := by ext q p; simp [horizReflect]
+
 /-- Horizontal derivative of a horizontally reflected strip function. -/
 @[simp, grind =] theorem stripDerivQ_horizReflect (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQ (horizReflect u) q p = -stripDerivQ u (-q) p :=
   deriv_comp_neg (fun q' ↦ u q' p) q
+
 /-- Vertical derivative of a horizontally reflected strip function. -/
 @[simp, grind =] theorem stripDerivP_horizReflect (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivP (horizReflect u) q p = stripDerivP u (-q) p := rfl
+
 /-- Second horizontal derivative of a horizontally reflected strip function. -/
 @[simp, grind =] theorem stripDerivQQ_horizReflect (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQQ (horizReflect u) q p = stripDerivQQ u (-q) p := by
   rw [stripDerivQQ_apply, show (fun q' ↦ stripDerivQ (horizReflect u) q' p) =
     -(fun q' ↦ stripDerivQ u (-q') p) from funext fun q' ↦ stripDerivQ_horizReflect u q' p,
     deriv.neg, deriv_comp_neg (fun q' ↦ stripDerivQ u q' p) q, neg_neg, ← stripDerivQQ_apply]
+
 /-- Mixed second derivative of a horizontally reflected strip function. -/
 @[simp, grind =] theorem stripDerivQP_horizReflect (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivQP (horizReflect u) q p = -stripDerivQP u (-q) p :=
   deriv_comp_neg (fun q' ↦ stripDerivP u q' p) q
+
 /-- Second vertical derivative of a horizontally reflected strip function. -/
 @[simp, grind =] theorem stripDerivPP_horizReflect (u : ℝ → ℝ → ℝ) (q p : ℝ) :
     stripDerivPP (horizReflect u) q p = stripDerivPP u (-q) p := rfl

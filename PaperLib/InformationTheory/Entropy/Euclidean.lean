@@ -60,16 +60,22 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 
 /-- `f : E → ℝ` is a Lebesgue probability density: nonnegative, integrable, and of unit mass. -/
 def IsProbabilityDensity (f : E → ℝ) : Prop := (∀ x, 0 ≤ f x) ∧ Integrable f volume ∧ ∫ x, f x = 1
+
 theorem isProbabilityDensity_def (f : E → ℝ) :
     IsProbabilityDensity f ↔ (∀ x, 0 ≤ f x) ∧ Integrable f volume ∧ ∫ x, f x = 1 := Iff.rfl
+
 @[simp, grind =] theorem isProbabilityDensity_iff {f : E → ℝ} :
     IsProbabilityDensity f ↔ (∀ x, 0 ≤ f x) ∧ Integrable f volume ∧ ∫ x, f x = 1 := Iff.rfl
+
 theorem IsProbabilityDensity.nonneg {f : E → ℝ} (hf : IsProbabilityDensity f) (x : E) : 0 ≤ f x :=
   hf.1 x
+
 theorem IsProbabilityDensity.integrable {f : E → ℝ} (hf : IsProbabilityDensity f) :
     Integrable f volume := hf.2.1
+
 theorem IsProbabilityDensity.integral_eq_one {f : E → ℝ} (hf : IsProbabilityDensity f) :
     ∫ x, f x = 1 := hf.2.2
+
 /-- `volume.withDensity (ENNReal.ofReal ∘ f)` is a probability measure for a density `f`. -/
 theorem IsProbabilityDensity.isProbabilityMeasure_withDensity {f : E → ℝ}
     (hf : IsProbabilityDensity f) :
@@ -77,35 +83,47 @@ theorem IsProbabilityDensity.isProbabilityMeasure_withDensity {f : E → ℝ}
   rw [withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
     ← ofReal_integral_eq_lintegral_ofReal hf.integrable (ae_of_all _ hf.nonneg),
     hf.integral_eq_one, ENNReal.ofReal_one]⟩
+
 /-- Non-tautology witness: `0` is not a Lebesgue probability density. -/
 theorem not_isProbabilityDensity_zero : ¬ IsProbabilityDensity (0 : E → ℝ) := fun h ↦ by
   have h1 := h.integral_eq_one; simp at h1
+
 /-- Non-tautology witness: `fun _ ↦ -1` is not a Lebesgue probability density. -/
 theorem not_isProbabilityDensity_const_neg_one : ¬ IsProbabilityDensity (fun _ : E ↦ (-1 : ℝ)) :=
   fun h ↦ by linarith [h.nonneg 0]
 
 /-- Raw first moment (mean vector) `∫ x, f x • x` of `f : E → ℝ`. -/
 def densityFirstMoment (f : E → ℝ) : E := ∫ x, f x • x
+
 theorem densityFirstMoment_def (f : E → ℝ) : densityFirstMoment f = ∫ x, f x • x := rfl
+
 @[simp, grind =] theorem densityFirstMoment_apply (f : E → ℝ) :
     densityFirstMoment f = ∫ x, f x • x := rfl
+
 /-- Raw second moment `∫ x, ‖x‖ ^ 2 * f x` of `f : E → ℝ`. -/
 def densitySecondMoment (f : E → ℝ) : ℝ := ∫ x, ‖x‖ ^ 2 * f x
+
 theorem densitySecondMoment_def (f : E → ℝ) : densitySecondMoment f = ∫ x, ‖x‖ ^ 2 * f x := rfl
+
 @[simp, grind =] theorem densitySecondMoment_apply (f : E → ℝ) :
     densitySecondMoment f = ∫ x, ‖x‖ ^ 2 * f x := rfl
+
 theorem densitySecondMoment_nonneg {f : E → ℝ} (hf : ∀ x, 0 ≤ f x) : 0 ≤ densitySecondMoment f :=
   integral_nonneg fun x ↦ mul_nonneg (sq_nonneg ‖x‖) (hf x)
 
 /-- `f : E → ℝ` is a Lebesgue probability density with integrable second moment `‖x‖² f(x)`. -/
 def HasFiniteSecondMoment (f : E → ℝ) : Prop :=
   IsProbabilityDensity f ∧ Integrable (fun x ↦ ‖x‖ ^ 2 * f x) volume
+
 theorem hasFiniteSecondMoment_def (f : E → ℝ) : HasFiniteSecondMoment f ↔
     IsProbabilityDensity f ∧ Integrable (fun x ↦ ‖x‖ ^ 2 * f x) volume := Iff.rfl
+
 @[simp, grind =] theorem hasFiniteSecondMoment_iff {f : E → ℝ} : HasFiniteSecondMoment f ↔
     IsProbabilityDensity f ∧ Integrable (fun x ↦ ‖x‖ ^ 2 * f x) volume := Iff.rfl
+
 theorem HasFiniteSecondMoment.isProbabilityDensity {f : E → ℝ} (hf : HasFiniteSecondMoment f) :
     IsProbabilityDensity f := hf.1
+
 theorem HasFiniteSecondMoment.integrable_norm_sq_mul {f : E → ℝ} (hf : HasFiniteSecondMoment f) :
     Integrable (fun x ↦ ‖x‖ ^ 2 * f x) volume := hf.2
 
@@ -153,17 +171,22 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Mass-preserving spatial dilation `|a|^n * f(a • x)` for `a ≠ 0`, guarded to `0` at `a = 0`. -/
 def dilateDensity (a : ℝ) (f : E → ℝ) (x : E) : ℝ :=
   if a = 0 then 0 else |a| ^ Module.finrank ℝ E * f (a • x)
+
 theorem dilateDensity_def (a : ℝ) (f : E → ℝ) (x : E) :
     dilateDensity a f x = if a = 0 then 0 else |a| ^ Module.finrank ℝ E * f (a • x) := rfl
+
 @[simp, grind =] theorem dilateDensity_apply (a : ℝ) (f : E → ℝ) (x : E) :
     dilateDensity a f x = if a = 0 then 0 else |a| ^ Module.finrank ℝ E * f (a • x) := rfl
+
 theorem dilateDensity_of_pos {a : ℝ} (ha : 0 < a) (f : E → ℝ) (x : E) :
     dilateDensity a f x = a ^ Module.finrank ℝ E * f (a • x) := by simp [ha.ne', abs_of_pos ha]
+
 theorem dilateDensity_nonneg (a : ℝ) {f : E → ℝ} (hf : ∀ x, 0 ≤ f x) (x : E) :
     0 ≤ dilateDensity a f x := by
   rw [dilateDensity_def]; split_ifs
   · exact le_rfl
   · exact mul_nonneg (pow_nonneg (abs_nonneg a) _) (hf (a • x))
+
 /-- Fréchet derivative of a mass-preserving dilation (`a > 0`). -/
 theorem fderiv_dilateDensity {a : ℝ} (ha : 0 < a) (f : E → ℝ) (x : E) :
     fderiv ℝ (dilateDensity a f) x = a ^ (Module.finrank ℝ E + 1) • fderiv ℝ f (a • x) := by
@@ -180,6 +203,7 @@ theorem integral_dilateDensity {a : ℝ} (ha : a ≠ 0) (f : E → ℝ) :
   simp_rw [dilateDensity_def, ite_eq_right_iff.mpr fun h ↦ absurd h ha]
   rw [integral_const_mul, Measure.integral_comp_smul volume f a, smul_eq_mul, abs_inv, abs_pow,
     mul_inv_cancel_left₀ (pow_ne_zero _ (abs_ne_zero.mpr ha))]
+
 /-- Mass-preserving dilation preserves Lebesgue probability densities for `a ≠ 0`. -/
 theorem isProbabilityDensity_dilateDensity {a : ℝ} (ha : a ≠ 0) {f : E → ℝ}
     (hf : IsProbabilityDensity f) : IsProbabilityDensity (dilateDensity a f) :=
@@ -187,6 +211,7 @@ theorem isProbabilityDensity_dilateDensity {a : ℝ} (ha : a ≠ 0) {f : E → �
     ((hf.integrable.comp_smul ha).const_mul (|a| ^ Module.finrank ℝ E)).congr
       (ae_of_all _ fun x ↦ by simp [ha]),
     (integral_dilateDensity ha f).trans hf.integral_eq_one⟩
+
 /-- Mass-preserving dilation preserves finite second moment for `a ≠ 0`. -/
 theorem hasFiniteSecondMoment_dilateDensity {a : ℝ} (ha : a ≠ 0) {f : E → ℝ}
     (hf : HasFiniteSecondMoment f) : HasFiniteSecondMoment (dilateDensity a f) :=
@@ -194,6 +219,7 @@ theorem hasFiniteSecondMoment_dilateDensity {a : ℝ} (ha : a ≠ 0) {f : E → 
     ((hf.2.comp_smul ha).const_mul (|a| ^ Module.finrank ℝ E / a ^ 2)).congr (ae_of_all _ fun x ↦ by
       dsimp only; rw [dilateDensity_apply, ite_eq_right_iff.mpr fun h ↦ absurd h ha, norm_smul,
         Real.norm_eq_abs, mul_pow, sq_abs]; field_simp [ha])⟩
+
 /-- Second-moment scaling under mass-preserving dilation (`a > 0`). -/
 theorem densitySecondMoment_dilateDensity {a : ℝ} (ha : 0 < a) (f : E → ℝ) :
     densitySecondMoment (dilateDensity a f) = a ^ (-2 : ℝ) * densitySecondMoment f := by
@@ -206,6 +232,7 @@ theorem densitySecondMoment_dilateDensity {a : ℝ} (ha : 0 < a) (f : E → ℝ)
   rw [densitySecondMoment_def, densitySecondMoment_def, hrew, integral_const_mul,
     Measure.integral_comp_smul_of_nonneg volume (fun y : E ↦ ‖y‖ ^ 2 * f y) a (hR := ha.le),
     smul_eq_mul]; field_simp [pow_ne_zero (Module.finrank ℝ E) ha.ne']
+
 /-- `Lᵖ` power-integral scaling under mass-preserving dilation (`a > 0`). -/
 theorem integral_rpow_dilateDensity {a : ℝ} (ha : 0 < a) {f : E → ℝ} (hf : ∀ x, 0 ≤ f x) (p : ℝ) :
     ∫ x, (dilateDensity a f x) ^ p =
@@ -226,28 +253,36 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Centered isotropic Gaussian density `M_σ(x) = (2πσ)^(-n/2) exp(-‖x‖² / (2σ))` for `σ > 0`,
 defined via `TauCeti.heatKernel (σ / 2)` and guarded to `0` for `σ ≤ 0`. -/
 def isotropicGaussianPDF (σ : ℝ) (x : E) : ℝ := if 0 < σ then TauCeti.heatKernel (σ / 2) x else 0
+
 theorem isotropicGaussianPDF_def (σ : ℝ) (x : E) :
     isotropicGaussianPDF σ x = if 0 < σ then TauCeti.heatKernel (σ / 2) x else 0 := rfl
+
 theorem isotropicGaussianPDF_of_pos {σ : ℝ} (hσ : 0 < σ) (x : E) :
     isotropicGaussianPDF σ x = TauCeti.heatKernel (σ / 2) x :=
   ite_eq_left_iff.mpr fun h ↦ absurd hσ h
+
 theorem isotropicGaussianPDF_of_nonpos {σ : ℝ} (hσ : σ ≤ 0) (x : E) :
     isotropicGaussianPDF σ x = 0 := ite_eq_right_iff.mpr fun h ↦ absurd h hσ.not_gt
+
 @[simp, grind =] theorem isotropicGaussianPDF_apply {σ : ℝ} (hσ : 0 < σ) (x : E) :
     isotropicGaussianPDF σ x =
       (2 * π * σ) ^ (-(Module.finrank ℝ E : ℝ) / 2) * Real.exp (-‖x‖ ^ 2 / (2 * σ)) := by
   rw [isotropicGaussianPDF_of_pos hσ, TauCeti.heatKernel_apply]; congr 2 <;> ring
+
 theorem isotropicGaussianPDF_pos {σ : ℝ} (hσ : 0 < σ) (x : E) : 0 < isotropicGaussianPDF σ x :=
   isotropicGaussianPDF_of_pos hσ x ▸ TauCeti.heatKernel_pos (half_pos hσ) x
+
 theorem isotropicGaussianPDF_nonneg (σ : ℝ) (x : E) : 0 ≤ isotropicGaussianPDF σ x := by
   by_cases hσ : 0 < σ
   · exact (isotropicGaussianPDF_pos hσ x).le
   · rw [isotropicGaussianPDF_of_nonpos (le_of_not_gt hσ)]
+
 theorem isotropicGaussianPDF_neg (σ : ℝ) (x : E) :
     isotropicGaussianPDF σ (-x) = isotropicGaussianPDF σ x := by
   rw [isotropicGaussianPDF_def, isotropicGaussianPDF_def]; split_ifs
   · exact TauCeti.heatKernel_neg (σ / 2) x
   · rfl
+
 /-- Smoothness (`C^k`) of `isotropicGaussianPDF σ` for every `σ : ℝ`. -/
 theorem contDiff_isotropicGaussianPDF (σ : ℝ) {k : WithTop ℕ∞} :
     ContDiff ℝ k (isotropicGaussianPDF σ : E → ℝ) := by
@@ -257,6 +292,7 @@ theorem contDiff_isotropicGaussianPDF (σ : ℝ) {k : WithTop ℕ∞} :
       TauCeti.contDiff_heatKernel (σ / 2)
   · exact (funext fun x ↦ isotropicGaussianPDF_of_nonpos (le_of_not_gt hσ) x :
       (isotropicGaussianPDF σ : E → ℝ) = fun _ ↦ 0) ▸ contDiff_const
+
 /-- Log-gradient of the isotropic Gaussian (`σ > 0`): `D(log M_σ)(x) = -(σ⁻¹) • innerSL ℝ x`. -/
 theorem fderiv_log_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) (x : E) :
     fderiv ℝ (fun y : E ↦ Real.log (isotropicGaussianPDF σ y)) x = -(σ⁻¹) • innerSL ℝ x := by
@@ -308,15 +344,18 @@ theorem integrable_isotropicGaussianPDF (σ : ℝ) :
       TauCeti.integrable_heatKernel (half_pos hσ)
   · exact (funext fun x ↦ isotropicGaussianPDF_of_nonpos (le_of_not_gt hσ) x :
       (isotropicGaussianPDF σ : E → ℝ) = fun _ ↦ 0) ▸ integrable_zero _ _ _
+
 /-- Unit mass `∫ M_σ = 1` for `σ > 0`. -/
 theorem integral_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     ∫ x : E, isotropicGaussianPDF σ x = 1 := by
   simp_rw [isotropicGaussianPDF_of_pos hσ]; exact TauCeti.integral_heatKernel (half_pos hσ)
+
 /-- `isotropicGaussianPDF σ` is a Lebesgue probability density for `σ > 0`. -/
 theorem isProbabilityDensity_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     IsProbabilityDensity (isotropicGaussianPDF σ : E → ℝ) :=
   ⟨isotropicGaussianPDF_nonneg σ, integrable_isotropicGaussianPDF σ,
     integral_isotropicGaussianPDF hσ⟩
+
 /-- Zero first moment `densityFirstMoment (isotropicGaussianPDF σ) = 0`. -/
 theorem densityFirstMoment_isotropicGaussianPDF (σ : ℝ) :
     densityFirstMoment (isotropicGaussianPDF σ : E → ℝ) = 0 := by
@@ -392,10 +431,12 @@ theorem integrable_norm_sq_mul_isotropicGaussianPDF (σ : ℝ) :
   · exact (norm_sq_mul_isotropicGaussianPDF_aux hσ).1
   · exact (funext fun x ↦ by rw [isotropicGaussianPDF_of_nonpos (le_of_not_gt hσ), mul_zero] :
       (fun x : E ↦ ‖x‖ ^ 2 * isotropicGaussianPDF σ x) = fun _ ↦ 0) ▸ integrable_zero _ _ _
+
 /-- For `σ > 0`, `isotropicGaussianPDF σ` has finite second moment. -/
 theorem hasFiniteSecondMoment_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     HasFiniteSecondMoment (isotropicGaussianPDF σ : E → ℝ) :=
   ⟨isProbabilityDensity_isotropicGaussianPDF hσ, integrable_norm_sq_mul_isotropicGaussianPDF σ⟩
+
 /-- Closed-form second moment `densitySecondMoment (isotropicGaussianPDF σ) = finrank ℝ E * σ`. -/
 theorem densitySecondMoment_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     densitySecondMoment (isotropicGaussianPDF σ : E → ℝ) = (Module.finrank ℝ E : ℝ) * σ :=
@@ -416,39 +457,54 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Measurabl
 
 /-- Euclidean Shannon differential entropy `h(f) = -∫ x, f x * log (f x)` of `f : E → ℝ`. -/
 def shannonDiffEntropy (f : E → ℝ) : ℝ := -∫ x, f x * Real.log (f x)
+
 theorem shannonDiffEntropy_def (f : E → ℝ) :
     shannonDiffEntropy f = -∫ x, f x * Real.log (f x) := rfl
+
 @[simp, grind =] theorem shannonDiffEntropy_apply (f : E → ℝ) :
     shannonDiffEntropy f = -∫ x, f x * Real.log (f x) := rfl
+
 /-- Euclidean Shannon entropy power `exp((2 / n) * h(f))` for `n = finrank ℝ E ≠ 0`, else `0`. -/
 def shannonEntropyPower (f : E → ℝ) : ℝ :=
   if Module.finrank ℝ E = 0 then 0
   else Real.exp (2 / (Module.finrank ℝ E : ℝ) * shannonDiffEntropy f)
+
 theorem shannonEntropyPower_def (f : E → ℝ) :
     shannonEntropyPower f = if Module.finrank ℝ E = 0 then 0
       else Real.exp (2 / (Module.finrank ℝ E : ℝ) * shannonDiffEntropy f) := rfl
+
 @[simp, grind =] theorem shannonEntropyPower_apply (f : E → ℝ) :
     shannonEntropyPower f = if Module.finrank ℝ E = 0 then 0
       else Real.exp (2 / (Module.finrank ℝ E : ℝ) * shannonDiffEntropy f) := rfl
+
 theorem shannonEntropyPower_of_finrank_pos (hdim : 0 < Module.finrank ℝ E) (f : E → ℝ) :
     shannonEntropyPower f = Real.exp (2 / (Module.finrank ℝ E : ℝ) * shannonDiffEntropy f) :=
   ite_eq_right_iff.mpr fun h ↦ absurd h hdim.ne'
+
 theorem shannonEntropyPower_pos (hdim : 0 < Module.finrank ℝ E) (f : E → ℝ) :
     0 < shannonEntropyPower f := shannonEntropyPower_of_finrank_pos hdim f ▸ Real.exp_pos _
+
 /-- Euclidean Fisher information in score-norm form: `I(f) = ∫ x, f x * ‖D (log ∘ f) x‖ ^ 2`. -/
 def densityFisherInfo (f : E → ℝ) : ℝ := ∫ x, f x * ‖fderiv ℝ (fun y ↦ Real.log (f y)) x‖ ^ 2
+
 theorem densityFisherInfo_def (f : E → ℝ) :
     densityFisherInfo f = ∫ x, f x * ‖fderiv ℝ (fun y ↦ Real.log (f y)) x‖ ^ 2 := rfl
+
 @[simp, grind =] theorem fisherInfo_apply (f : E → ℝ) :
     densityFisherInfo f = ∫ x, f x * ‖fderiv ℝ (fun y ↦ Real.log (f y)) x‖ ^ 2 := rfl
+
 /-- Euclidean Fisher information in quotient form: `∫ x in {x | 0 < f x}, ‖D f x‖ ^ 2 / f x`. -/
 def fisherInfoQuot (f : E → ℝ) : ℝ := ∫ x in {x : E | 0 < f x}, ‖fderiv ℝ f x‖ ^ 2 / f x
+
 theorem fisherInfoQuot_def (f : E → ℝ) :
     fisherInfoQuot f = ∫ x in {x : E | 0 < f x}, ‖fderiv ℝ f x‖ ^ 2 / f x := rfl
+
 @[simp, grind =] theorem fisherInfoQuot_apply (f : E → ℝ) :
     fisherInfoQuot f = ∫ x in {x : E | 0 < f x}, ‖fderiv ℝ f x‖ ^ 2 / f x := rfl
+
 theorem fisherInfo_nonneg {f : E → ℝ} (hf : ∀ x, 0 ≤ f x) : 0 ≤ densityFisherInfo f :=
   integral_nonneg fun x ↦ mul_nonneg (hf x) (sq_nonneg _)
+
 theorem fisherInfoQuot_nonneg {f : E → ℝ} (hf : ∀ x, 0 ≤ f x) : 0 ≤ fisherInfoQuot f :=
   setIntegral_nonneg_of_ae (ae_of_all _ fun x ↦ div_nonneg (sq_nonneg _) (hf x))
 
@@ -558,6 +614,7 @@ theorem shannonDiffEntropy_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
   rw [shannonDiffEntropy_def, (integral_mul_log_isotropicGaussianPDF hσ
     (hasFiniteSecondMoment_isotropicGaussianPDF hσ)
     (densitySecondMoment_isotropicGaussianPDF hσ)).2]; ring
+
 /-- Closed-form Shannon entropy power `N(M_σ) = 2πeσ` (`σ > 0`, `n > 0`). -/
 theorem shannonEntropyPower_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ)
     (hdim : 0 < Module.finrank ℝ E) :
@@ -567,6 +624,7 @@ theorem shannonEntropyPower_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ)
     show 2 / (Module.finrank ℝ E : ℝ) *
       ((Module.finrank ℝ E : ℝ) / 2 * Real.log (2 * π * Real.exp 1 * σ)) =
       Real.log (2 * π * Real.exp 1 * σ) by field_simp [hn], Real.exp_log (by positivity)]
+
 /-- Closed-form Fisher information `I(M_σ) = finrank ℝ E / σ` (`σ > 0`). -/
 theorem fisherInfo_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     densityFisherInfo (isotropicGaussianPDF σ : E → ℝ) = (Module.finrank ℝ E : ℝ) / σ := by
@@ -577,12 +635,14 @@ theorem fisherInfo_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
       (σ⁻¹) ^ 2 * (‖x‖ ^ 2 * isotropicGaussianPDF σ x) from fun _ ↦ by ring]
   rw [integral_const_mul, ← densitySecondMoment_def, densitySecondMoment_isotropicGaussianPDF hσ]
   field_simp [hσ.ne']
+
 /-- Closed-form quotient Fisher information `I_quot(M_σ) = finrank ℝ E / σ` (`σ > 0`). -/
 theorem fisherInfoQuot_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     fisherInfoQuot (isotropicGaussianPDF σ : E → ℝ) = (Module.finrank ℝ E : ℝ) / σ := by
   rw [← fisherInfo_eq_fisherInfoQuot (isotropicGaussianPDF_nonneg σ)
       ((contDiff_isotropicGaussianPDF σ (k := 1)).differentiable one_ne_zero),
     fisherInfo_isotropicGaussianPDF hσ]
+
 /-- Gaussian score-position identity `-∫ D(log M_σ)(x)(x) M_σ(x) = finrank ℝ E` (`σ > 0`). -/
 theorem neg_integral_fderiv_log_apply_self_isotropicGaussianPDF {σ : ℝ} (hσ : 0 < σ) :
     -∫ x : E, fderiv ℝ (fun y ↦ Real.log (isotropicGaussianPDF σ y)) x x *
@@ -702,6 +762,7 @@ end EntropyAndFisher
 section OneDimBridge
 private lemma norm_fderiv_real_eq_abs_deriv (f : ℝ → ℝ) (x : ℝ) : ‖fderiv ℝ f x‖ = |deriv f x| := by
   rw [← toSpanSingleton_deriv, ContinuousLinearMap.norm_toSpanSingleton, Real.norm_eq_abs]
+
 /-- Any 1D Lebesgue probability density with integrable `(deriv f)² / f` has integrable
 `deriv f`. -/
 theorem integrable_deriv_of_fisherInfoQuot {f : ℝ → ℝ} (hf : IsProbabilityDensity f)
@@ -717,6 +778,7 @@ theorem integrable_deriv_of_fisherInfoQuot {f : ℝ → ℝ} (hf : IsProbability
     rw [mul_div_cancel_right₀ _ hpos.ne', show (f x ^ 2 + (deriv f x) ^ 2) / f x =
       f x + (deriv f x) ^ 2 / f x by field_simp [hpos.ne']] at h2
     dsimp only [Pi.add_apply]; linarith
+
 /-- Any 1D Lebesgue probability density whose induced measure has finite `diffEntropy` (`≠ ⊥` and
 `≠ ⊤`) automatically has integrable `x ↦ f x * Real.log (f x)`. -/
 theorem integrable_mul_log_of_diffEntropy_ne_bot_ne_top {f : ℝ → ℝ} (hf : IsProbabilityDensity f)
@@ -736,6 +798,7 @@ theorem integrable_mul_log_of_diffEntropy_ne_bot_ne_top {f : ℝ → ℝ} (hf : 
     Real.continuous_mul_log.comp_aestronglyMeasurable hf.integrable.aestronglyMeasurable
   refine (TauCeti.integrable_iff_potentialEnergy_ne_top_and_ne_bot hmeas).mpr ?_
   rw [hpe]; exact ⟨by simpa using hbot, by simpa using htop⟩
+
 /-- Bridge between Euclidean `shannonDiffEntropy f` on `ℝ` and `InformationTheory.diffEntropy`. -/
 theorem shannonDiffEntropy_eq_toReal_diffEntropy_real {f : ℝ → ℝ} (hf : IsProbabilityDensity f)
     (hlog : Integrable (fun x ↦ f x * Real.log (f x)) volume) :
@@ -751,6 +814,7 @@ theorem shannonDiffEntropy_eq_toReal_diffEntropy_real {f : ℝ → ℝ} (hf : Is
       fun x ↦ f x * Real.log (f x) from funext fun x ↦ by simp [hf.nonneg x],
     TauCeti.potentialEnergy_of_integrable hlog, ← EReal.coe_neg, EReal.toReal_coe,
     shannonDiffEntropy_def]
+
 /-- Bridge between `locationFisherInfo (volume.withDensity (ofReal ∘ f))` and `fisherInfoQuot f`
 on `ℝ` for a differentiable probability density with integrable `(deriv f)² / f`. -/
 theorem locationFisherInfo_withDensity_eq_fisherInfoQuot_real {f : ℝ → ℝ}
@@ -764,6 +828,7 @@ theorem locationFisherInfo_withDensity_eq_fisherInfoQuot_real {f : ℝ → ℝ}
     fisherInfoQuot_def, setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ by
       have hfx : f x = 0 := le_antisymm (not_lt.mp hx) (hf.nonneg x); simp [hfx]]
   congr 1; funext x; rw [norm_fderiv_real_eq_abs_deriv, sq_abs]
+
 /-- A differentiable 1D probability density with finite second moment satisfies
 `MemLp id 2 (volume.withDensity (ENNReal.ofReal ∘ f))`. -/
 theorem memLp_id_two_withDensity_real {f : ℝ → ℝ} (hf_diff : Differentiable ℝ f)
@@ -774,6 +839,7 @@ theorem memLp_id_two_withDensity_real {f : ℝ → ℝ} (hf_diff : Differentiabl
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
   exact hf.2.congr (ae_of_all _ fun x ↦ by
     simp [ENNReal.toReal_ofReal (hf.1.nonneg x), Real.norm_eq_abs, sq_abs, mul_comm])
+
 /-- **Unconditional 1D Stam isoperimetric inequality** on `ℝ`: `2πe ≤ N(f) * I_quot(f)`. -/
 theorem two_pi_exp_one_le_shannonEntropyPower_mul_fisherInfoQuot_real {f : ℝ → ℝ}
     (hf_diff : Differentiable ℝ f) (hf : HasFiniteSecondMoment f)
@@ -786,6 +852,7 @@ theorem two_pi_exp_one_le_shannonEntropyPower_mul_fisherInfoQuot_real {f : ℝ �
   rw [locationFisherInfo_withDensity_eq_fisherInfoQuot_real hf_diff hf.1 hJ,
     ← shannonDiffEntropy_eq_toReal_diffEntropy_real hf.1 hlog] at hstam
   simpa [shannonEntropyPower_of_finrank_pos (by simp : 0 < Module.finrank ℝ ℝ)] using hstam
+
 /-- **Unconditional 1D Cramér–Rao inequality** on `ℝ` (variance and second-moment forms). -/
 theorem one_le_variance_mul_fisherInfoQuot_real {f : ℝ → ℝ} (hf_diff : Differentiable ℝ f)
     (hf : HasFiniteSecondMoment f) (hJ : Integrable (fun x ↦ (deriv f x) ^ 2 / f x) volume) :
@@ -807,6 +874,7 @@ theorem one_le_variance_mul_fisherInfoQuot_real {f : ℝ → ℝ} (hf_diff : Dif
           simp [ENNReal.toReal_ofReal (hf.1.nonneg x), Real.norm_eq_abs, sq_abs, mul_comm])]
     linarith [sq_nonneg (∫ x, id x ∂(volume.withDensity fun x ↦ ENNReal.ofReal (f x)))]
   exact ⟨hcr, hcr.trans (mul_le_mul_of_nonneg_right hvar_le (fisherInfoQuot_nonneg hf.1.nonneg))⟩
+
 /-- Canonical linear isometry equivalence between `ℝ` and `EuclideanSpace ℝ (Fin 1)`,
 sending `t ↦ t • e₀`. -/
 noncomputable def realToEuclideanFin1 : ℝ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 1) :=

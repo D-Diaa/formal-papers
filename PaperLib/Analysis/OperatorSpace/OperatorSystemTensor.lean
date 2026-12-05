@@ -245,6 +245,7 @@ private lemma opSysTensorKronEval_add {A B : Type*} [CStarAlgebra A] [CStarAlgeb
     (ψ : B →ₗ[ℂ] CStarMatrix (Fin q) (Fin q) ℂ) (M N : CStarMatrix (Fin n) (Fin n) (S ⊗[ℂ] B)) :
     opSysTensorKronEval φ ψ (M + N) = opSysTensorKronEval φ ψ M + opSysTensorKronEval φ ψ N := by
   ext r c; simp
+
 private lemma opSysTensorKronEval_smul {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     {S : Submodule ℂ A} {n p q : ℕ} (φ : S →ₗ[ℂ] CStarMatrix (Fin p) (Fin p) ℂ)
     (ψ : B →ₗ[ℂ] CStarMatrix (Fin q) (Fin q) ℂ) (z : ℂ)

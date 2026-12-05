@@ -51,16 +51,21 @@ private theorem holderTriple_3_6_2 : ENNReal.HolderTriple (3 : ℝ≥0∞) 6 2 :
       rw [← ENNReal.mul_inv_cancel (a := (2 : ℝ≥0∞)) (by norm_num) (by norm_num)]; ring,
     mul_comm (3 : ℝ≥0∞), mul_assoc, ENNReal.mul_inv_cancel (by norm_num) (by norm_num),
     mul_one]⟩
+
 private theorem holderTriple_2_2_1 : ENNReal.HolderTriple (2 : ℝ≥0∞) 2 1 :=
   ⟨by rw [inv_one, ← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)]⟩
+
 private theorem abs_half_sub_le {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) :
     |(1 / 2 : ℝ) * (a - b)| ≤ (1 / 2 : ℝ) * (A + B) := by
   rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith [abs_sub a b]
+
 private theorem abs_le_two_mul_of_abs_half_le {a b : ℝ} (h : |(1 / 2 : ℝ) * a| ≤ b) :
     |a| ≤ 2 * b := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h; linarith
+
 private theorem abs_half_le_of_abs_le {a b : ℝ} (h : |a| ≤ b) :
     |(1 / 2 : ℝ) * a| ≤ (1 / 2 : ℝ) * b := by
   rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith
+
 private theorem temam_coupled_arith {C C3 Cp t l2 g1 g2 g3 : ℝ}
     (hC : 0 < C) (hC3 : 0 < C3) (hCp : 0 < Cp) (hg1 : 0 ≤ g1) (hg2 : 0 ≤ g2) (hg3 : 0 ≤ g3)
     (hl2 : l2 ≤ Cp * g1) (ht : t ≤ C * (C3 * Real.sqrt l2 * Real.sqrt g1) * g2 * g3) :
@@ -75,6 +80,7 @@ private theorem temam_coupled_arith {C C3 Cp t l2 g1 g2 g3 : ℝ}
           C * C3 * Real.sqrt Cp * (Real.sqrt g1 * Real.sqrt g1) by ring, Real.mul_self_sqrt hg1]
   exact ⟨ht.trans_eq (by field_simp [hsqrtCp.ne']),
     ht.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hmul hg2) hg3)⟩
+
 private theorem abs_sum_sum_le {ι : Type*} [Fintype ι] (f : ι → ι → ℝ) (B : ℝ)
     (hf : ∀ i j, |f i j| ≤ B) :
     |∑ i : ι, ∑ j : ι, f i j| ≤ (Fintype.card ι : ℝ) ^ 2 * B :=
@@ -82,6 +88,7 @@ private theorem abs_sum_sum_le {ι : Type*} [Fintype ι] (f : ι → ι → ℝ)
     (Finset.sum_le_sum fun _ _ ↦ Finset.abs_sum_le_sum_abs _ _).trans <|
       (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hf i j).trans_eq <| by
         simp [Finset.sum_const, Finset.card_univ, sq]; ring
+
 private theorem integrable_and_abs_integral_mul_mul_le {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p q r s : ℝ≥0∞} [ENNReal.HolderTriple p q s]
     [ENNReal.HolderTriple s r 1] {f g h : α → ℝ}
@@ -104,6 +111,7 @@ private theorem integrable_and_abs_integral_mul_mul_le {α : Type*} [MeasurableS
   exact ⟨hint, h1.trans ((ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.mul_ne_top
     hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hh.eLpNorm_ne_top) h2).trans_eq
     (by rw [ENNReal.toReal_mul, ENNReal.toReal_mul]))⟩
+
 private theorem integrable_and_abs_integral_mul_mul_le_mid {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p q r s : ℝ≥0∞} [ENNReal.HolderTriple p r s]
     [ENNReal.HolderTriple s q 1] {f g h : α → ℝ}
@@ -115,6 +123,7 @@ private theorem integrable_and_abs_integral_mul_mul_le_mid {α : Type*} [Measura
     integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by dsimp only; ring)
   exact ⟨hres.1.congr (Filter.Eventually.of_forall fun x ↦ by dsimp only; ring),
     by rw [hcongr]; exact hres.2.trans_eq (by ring)⟩
+
 private theorem sum_sum_integral_add {ι α : Type*} [Fintype ι] [MeasurableSpace α]
     {μ : Measure α} {f g h : ι → ι → α → ℝ}
     (hg : ∀ i j, Integrable (g i j) μ) (hh : ∀ i j, Integrable (h i j) μ)
@@ -125,6 +134,7 @@ private theorem sum_sum_integral_add {ι α : Type*} [Fintype ι] [MeasurableSpa
   simp only [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     (integral_congr_ae (hae i j)).trans (integral_add (hg i j) (hh i j))
+
 private theorem sum_sum_integral_smul {ι α : Type*} [Fintype ι] [MeasurableSpace α]
     {μ : Measure α} (c : ℝ) {f g : ι → ι → α → ℝ}
     (hae : ∀ i j, ∀ᵐ x ∂μ, f i j x = c * g i j x) :
@@ -133,6 +143,7 @@ private theorem sum_sum_integral_smul {ι α : Type*} [Fintype ι] [MeasurableSp
   simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
     (integral_congr_ae (hae i j)).trans (integral_const_mul c _)
+
 private theorem lp_coeFn_finset_sum {α ι : Type*} [MeasurableSpace α] {μ : Measure α}
     (s : Finset ι) (f : ι → Lp ℝ 2 μ) :
     ∀ᵐ x ∂μ, (∑ i ∈ s, f i : Lp ℝ 2 μ) x = ∑ i ∈ s, (f i : α → ℝ) x := by
@@ -150,8 +161,10 @@ variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))}
 
 private abbrev restrictMeas (Ω : Opens (EuclideanSpace ℝ (Fin d))) :=
   volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))
+
 private abbrev valAt (u : SobolevH10Vec Ω) (i : Fin d) : EuclideanSpace ℝ (Fin d) → ℝ :=
   W1p.value (u i : W1p volume Ω 2)
+
 private abbrev pderivAt (u : SobolevH10Vec Ω) (i j : Fin d) : EuclideanSpace ℝ (Fin d) → ℝ :=
   w1pPartialDerivL i (u j : W1p volume Ω 2)
 
@@ -160,17 +173,20 @@ private theorem w1p_value_add_ae (u v : SobolevH10Vec Ω) (i : Fin d) :
   dsimp only [valAt, restrictMeas]
   rw [← sobolevH10VecValueL_apply, map_add, PiLp.add_apply, sobolevH10VecValueL_apply,
     sobolevH10VecValueL_apply]; exact Lp.coeFn_add _ _
+
 private theorem w1p_value_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i : Fin d) :
     ∀ᵐ x ∂restrictMeas Ω, valAt (c • u) i x = c * valAt u i x := by
   dsimp only [valAt, restrictMeas]
   rw [← sobolevH10VecValueL_apply, map_smul, PiLp.smul_apply, sobolevH10VecValueL_apply]
   filter_upwards [Lp.coeFn_smul c (W1p.value (u i : W1p volume Ω 2))] with x hx
   simpa only [Pi.smul_apply, smul_eq_mul] using hx
+
 private theorem w1pPartialDerivL_add_ae (u v : SobolevH10Vec Ω) (i j : Fin d) :
     ∀ᵐ x ∂restrictMeas Ω, pderivAt (u + v) i j x = pderivAt u i j x + pderivAt v i j x := by
   dsimp only [pderivAt, restrictMeas]
   rw [← sobolevH10VecGradL_apply, map_add, PiLp.add_apply, PiLp.add_apply,
     sobolevH10VecGradL_apply, sobolevH10VecGradL_apply]; exact Lp.coeFn_add _ _
+
 private theorem w1pPartialDerivL_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i j : Fin d) :
     ∀ᵐ x ∂restrictMeas Ω, pderivAt (c • u) i j x = c * pderivAt u i j x := by
   dsimp only [pderivAt, restrictMeas]
@@ -178,6 +194,7 @@ private theorem w1pPartialDerivL_smul_ae (c : ℝ) (u : SobolevH10Vec Ω) (i j :
     sobolevH10VecGradL_apply]
   filter_upwards [Lp.coeFn_smul c (w1pPartialDerivL i (u j : W1p volume Ω 2))] with x hx
   simpa only [Pi.smul_apply, smul_eq_mul] using hx
+
 private theorem eLpNorm_w1pPartialDerivL_le_formNorm_grad (w : SobolevH10Vec Ω) (i j : Fin d) :
     (eLpNorm (pderivAt w i j) 2 (restrictMeas Ω)).toReal ≤ formNorm (velocityGradForm Ω) w := by
   dsimp only [pderivAt, restrictMeas]; rw [← Lp.norm_def, formNorm_velocityGradForm_eq]
@@ -185,12 +202,14 @@ private theorem eLpNorm_w1pPartialDerivL_le_formNorm_grad (w : SobolevH10Vec Ω)
     (le_of_sq_le_sq ?_ (norm_nonneg _)); rw [norm_sobolevH10VecGradL_sq_eq]
   exact Finset.single_le_sum (fun k _ ↦ sq_nonneg ‖W1p.gradient (w k : W1p volume Ω 2)‖)
     (Finset.mem_univ j)
+
 private theorem eLpNorm_value_two_le_formNorm_L2 (v : SobolevH10Vec Ω) (i : Fin d) :
     (eLpNorm (valAt v i) 2 (restrictMeas Ω)).toReal ≤ formNorm (velocityL2Form Ω) v := by
   dsimp only [valAt, restrictMeas]; rw [← Lp.norm_def, formNorm_velocityL2Form_eq]
   refine le_of_sq_le_sq ?_ (norm_nonneg _); rw [norm_sobolevH10VecValueL_sq_eq]
   exact Finset.single_le_sum (fun k _ ↦ sq_nonneg ‖W1p.value (v k : W1p volume Ω 2)‖)
     (Finset.mem_univ i)
+
 private theorem sobolevDivH10L_apply_ae (v : SobolevH10Vec Ω) :
     ∀ᵐ x ∂restrictMeas Ω, sobolevDivH10L v x = ∑ i : Fin d, pderivAt v i i x := by
   dsimp only [pderivAt, restrictMeas]; rw [sobolevDivH10L_apply, sobolevDivL_apply]
@@ -484,24 +503,31 @@ end ScalarTripleIBP
 /-- High-priority local `NormedAddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamNormedAddCommGroup :
     NormedAddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `InnerProductSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamInnerProductSpace :
     InnerProductSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `NormedSpace` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamNormedSpace :
     NormedSpace ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `AddCommGroup` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamAddCommGroup :
     AddCommGroup (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `Module` shortcut on `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamModule :
     Module ℝ (SobolevH10Vec Ω) := inferInstance
+
 /-- High-priority local `NormedAddCommGroup` shortcut on submodules of `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamSubNormedAddCommGroup
     (V : Submodule ℝ (SobolevH10Vec Ω)) : NormedAddCommGroup V := Submodule.normedAddCommGroup V
+
 /-- High-priority local `InnerProductSpace` shortcut on submodules of `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamSubInnerProductSpace
     (V : Submodule ℝ (SobolevH10Vec Ω)) : InnerProductSpace ℝ V := Submodule.innerProductSpace V
+
 /-- High-priority local `NormedSpace` shortcut on submodules of `SobolevH10Vec Ω`. -/
 local instance (priority := high) instTemamSubNormedSpace
     (V : Submodule ℝ (SobolevH10Vec Ω)) : NormedSpace ℝ V := InnerProductSpace.toNormedSpace
@@ -569,45 +595,53 @@ private theorem convRaw_add_right (v w z₁ z₂ : SobolevH10Vec Ω) :
     (integrable_convective_component hb hd1 hd3 v w z₂) fun _ j ↦ by
       filter_upwards [w1p_value_add_ae z₁ z₂ j] with x hx
       dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 omit hb hd1 hd3 in
 private theorem convRaw_smul_right (c : ℝ) (v w z : SobolevH10Vec Ω) :
     convRaw v w (c • z) = c * convRaw v w z :=
   sum_sum_integral_smul c fun _ j ↦ by
     filter_upwards [w1p_value_smul_ae c z j] with x hx
     dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 private theorem convRaw_add_mid (v w₁ w₂ z : SobolevH10Vec Ω) :
     convRaw v (w₁ + w₂) z = convRaw v w₁ z + convRaw v w₂ z :=
   sum_sum_integral_add (integrable_convective_component hb hd1 hd3 v w₁ z)
     (integrable_convective_component hb hd1 hd3 v w₂ z) fun i j ↦ by
       filter_upwards [w1pPartialDerivL_add_ae w₁ w₂ i j] with x hx
       dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 omit hb hd1 hd3 in
 private theorem convRaw_smul_mid (c : ℝ) (v w z : SobolevH10Vec Ω) :
     convRaw v (c • w) z = c * convRaw v w z :=
   sum_sum_integral_smul c fun i j ↦ by
     filter_upwards [w1pPartialDerivL_smul_ae c w i j] with x hx
     dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 private theorem convRaw_add_left (v₁ v₂ w z : SobolevH10Vec Ω) :
     convRaw (v₁ + v₂) w z = convRaw v₁ w z + convRaw v₂ w z :=
   sum_sum_integral_add (integrable_convective_component hb hd1 hd3 v₁ w z)
     (integrable_convective_component hb hd1 hd3 v₂ w z) fun i _ ↦ by
       filter_upwards [w1p_value_add_ae v₁ v₂ i] with x hx
       dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 omit hb hd1 hd3 in
 private theorem convRaw_smul_left (c : ℝ) (v w z : SobolevH10Vec Ω) :
     convRaw (c • v) w z = c * convRaw v w z :=
   sum_sum_integral_smul c fun i _ ↦ by
     filter_upwards [w1p_value_smul_ae c v i] with x hx
     dsimp only [valAt, pderivAt] at hx ⊢; rw [hx]; ring
+
 private def convFormInner (v w : SobolevH10Vec Ω) : SobolevH10Vec Ω →ₗ[ℝ] ℝ where
   toFun z := convRaw v w z
   map_add' z₁ z₂ := convRaw_add_right hb hd1 hd3 v w z₁ z₂
   map_smul' c z := by rw [RingHom.id_apply, smul_eq_mul]; exact convRaw_smul_right c v w z
+
 private def convFormMid (v : SobolevH10Vec Ω) :
     SobolevH10Vec Ω →ₗ[ℝ] SobolevH10Vec Ω →ₗ[ℝ] ℝ where
   toFun w := convFormInner hb hd1 hd3 v w
   map_add' w₁ w₂ := LinearMap.ext fun z ↦ convRaw_add_mid hb hd1 hd3 v w₁ w₂ z
   map_smul' c w := LinearMap.ext fun z ↦ convRaw_smul_mid c v w z
+
 /-- Standard convective trilinear form `b(v, w, z) = ∑_{i,j} ∫_Ω v_i (∂_i w_j) z_j`. -/
 def sobolevConvectiveForm :
     SobolevH10Vec Ω →ₗ[ℝ] SobolevH10Vec Ω →ₗ[ℝ] SobolevH10Vec Ω →ₗ[ℝ] ℝ where
@@ -668,16 +702,20 @@ def temamTrilinearForm :
         sobolevConvectiveForm hb hd1 hd3 v z w))
     rw [map_smul, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
       LinearMap.smul_apply, smul_eq_mul, smul_eq_mul]; ring
+
 theorem temamTrilinearForm_def (v w z : SobolevH10Vec Ω) :
     temamTrilinearForm hb hd1 hd3 v w z = (1 / 2 : ℝ) *
       (sobolevConvectiveForm hb hd1 hd3 v w z - sobolevConvectiveForm hb hd1 hd3 v z w) := by rfl
+
 @[simp, grind =]
 theorem temamTrilinearForm_apply (v w z : SobolevH10Vec Ω) :
     temamTrilinearForm hb hd1 hd3 v w z = (1 / 2 : ℝ) *
       (sobolevConvectiveForm hb hd1 hd3 v w z - sobolevConvectiveForm hb hd1 hd3 v z w) := by rfl
+
 theorem temamTrilinearForm_skew (v w z : SobolevH10Vec Ω) :
     temamTrilinearForm hb hd1 hd3 v w z = -temamTrilinearForm hb hd1 hd3 v z w := by
   simp only [temamTrilinearForm_apply]; ring
+
 @[grind =]
 theorem temamTrilinearForm_self_eq_zero (v w : SobolevH10Vec Ω) :
     temamTrilinearForm hb hd1 hd3 v w w = 0 := by
@@ -796,14 +834,17 @@ def temamConservativeDualForm (v w : SobolevH10Vec Ω) : SobolevH10Vec Ω →ₗ
   map_smul' c z := by
     rw [map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul,
       RingHom.id_apply]; ring
+
 theorem temamConservativeDualForm_def (v w : SobolevH10Vec Ω) :
     temamConservativeDualForm hb hd1 hd3 v w =
       sobolevConvectiveForm hb hd1 hd3 v w - (sobolevConvectiveForm hb hd1 hd3 v).flip w :=
   LinearMap.ext fun _ ↦ rfl
+
 @[simp, grind =]
 theorem temamConservativeDualForm_apply (v w z : SobolevH10Vec Ω) :
     temamConservativeDualForm hb hd1 hd3 v w z =
       sobolevConvectiveForm hb hd1 hd3 v w z - sobolevConvectiveForm hb hd1 hd3 v z w := by rfl
+
 theorem temamTrilinearForm_eq_half_temamConservativeDualForm (v w z : SobolevH10Vec Ω) :
     temamTrilinearForm hb hd1 hd3 v w z =
       (1 / 2 : ℝ) * temamConservativeDualForm hb hd1 hd3 v w z := by rfl
@@ -912,14 +953,18 @@ def galerkinTemamForm (Vh : Submodule ℝ (SobolevH10Vec Ω)) :
     change temamTrilinearForm hb hd1 hd3 (c • u.1) v.1 w.1 =
       c * temamTrilinearForm hb hd1 hd3 u.1 v.1 w.1
     rw [map_smul, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul]
+
 theorem galerkinTemamForm_def (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v w : Vh) :
     galerkinTemamForm hb hd1 hd3 Vh u v w = temamTrilinearForm hb hd1 hd3 u.1 v.1 w.1 := by rfl
+
 @[simp, grind =]
 theorem galerkinTemamForm_apply (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v w : Vh) :
     galerkinTemamForm hb hd1 hd3 Vh u v w = temamTrilinearForm hb hd1 hd3 u.1 v.1 w.1 := by rfl
+
 theorem galerkinTemamForm_skew (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v w : Vh) :
     galerkinTemamForm hb hd1 hd3 Vh u v w = -galerkinTemamForm hb hd1 hd3 Vh u w v :=
   temamTrilinearForm_skew hb hd1 hd3 u.1 v.1 w.1
+
 @[grind =]
 theorem galerkinTemamForm_self_eq_zero (Vh : Submodule ℝ (SobolevH10Vec Ω)) (u v : Vh) :
     galerkinTemamForm hb hd1 hd3 Vh u v v = 0 :=

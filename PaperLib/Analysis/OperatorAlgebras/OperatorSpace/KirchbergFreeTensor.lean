@@ -305,7 +305,9 @@ end Helpers
 section SpatialMinCone
 
 private abbrev H2 : Type := lp (fun _ : ℕ × ℕ ↦ ℂ) 2
+
 private abbrev H2Nested : Type := lp (fun _ : ℕ ↦ Ell2) 2
+
 private abbrev B_ell2 : Type := Ell2 →L[ℂ] Ell2
 
 private lemma memℓp_two_iff {α : Type*} {E : α → Type*} [∀ a, NormedAddCommGroup (E a)]

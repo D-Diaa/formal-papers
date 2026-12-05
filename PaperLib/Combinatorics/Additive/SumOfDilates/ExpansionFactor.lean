@@ -85,8 +85,11 @@ theorem dilateFactor_nonneg (f : ℂ[X]) : 0 ≤ f.dilateFactor := by
   exact mul_nonneg (norm_nonneg _) (le_trans zero_le_one (one_le_prod_one_add_norm_roots f))
 
 @[simp] theorem dilateFactor_zero : (0 : ℂ[X]).dilateFactor = 0 := by simp [dilateFactor_def]
+
 @[simp] theorem dilateFactor_one : (1 : ℂ[X]).dilateFactor = 1 := by simp [dilateFactor_def]
+
 @[simp] theorem dilateFactor_C (c : ℂ) : (C c).dilateFactor = ‖c‖ := by simp [dilateFactor_def]
+
 @[simp] theorem dilateFactor_X : (X : ℂ[X]).dilateFactor = 1 := by simp [dilateFactor_def]
 
 @[simp]

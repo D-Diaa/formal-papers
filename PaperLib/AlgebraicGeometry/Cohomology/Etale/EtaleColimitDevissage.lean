@@ -75,17 +75,27 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale
 
 private abbrev Ab := AddCommGrpCat.{u}
+
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private local instance instHasExtECD (X : Scheme.{u}) : HasExt.{u} (EtSh.{u} X) := inferInstance
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePullback AddCommGrpCat.{u}
+
 private abbrev eF {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtalePushforward AddCommGrpCat.{u}
+
 private abbrev eA {X Y : Scheme.{u}} (f : X ⟶ Y) := f.smallEtaleAdjunction AddCommGrpCat.{u}
+
 private abbrev ptEt {X : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (x : Spec (.of Ω) ⟶ X) := Scheme.pointSmallEtale x
+
 private abbrev crH {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     CommRingCat.of R ⟶ CommRingCat.of S := CommRingCat.ofHom f
+
 private abbrev oMk := @MorphismProperty.Over.homMk
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
 
 /-! ### Section 1: Constant Sheaves, Separably Closed Fields, and QCQS Filtered Colimits -/

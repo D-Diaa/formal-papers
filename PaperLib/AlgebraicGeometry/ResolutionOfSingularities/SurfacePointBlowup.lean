@@ -18,14 +18,23 @@ import TauCeti.RingTheory.Length
 import TauCeti.RingTheory.LocalRing.MaximalIdeal.Generator
 
 /-!
-# Point Blowups and Ideal Principalization on Regular Noetherian Surfaces
+# Local Algebra of Point Blowups of 2-Dimensional Regular Local Rings
 
-This module develops the (under standard Lean axioms) theory of closed-point blowups `Bl_y(Y) ⟶ Y`
-on
-a regular
-Noetherian scheme `Y` of dimension at most two (`topologicalKrullDim Y ≤ 2`) and proves
-principalization of arbitrary quasi-coherent ideal sheaves with nowhere-dense support by finite
-sequences of closed-point blowups.
+This module develops the local algebra of the blowup of a 2-dimensional regular local ring `A`
+at its maximal ideal `𝔪 = maximalIdeal A`.
+
+## Main Results
+
+- `affineBlowupQuotSpanEquivPolynomial`: the quotient of the affine blowup chart `B = A[𝔪/x]` by
+  `(x)` is isomorphic to `κ(A)[T]`, sending `y/x` to `T`.
+- `isRegularRing_affineBlowup_maximalIdeal` and `ringKrullDim_affineBlowup_maximalIdeal_le_two`:
+  each affine blowup chart `A[𝔪/x]` is a regular ring of Krull dimension at most `2`.
+- `localRNC_span_x_atPrime` and `localRNC_span_x_mul_t_atPrime`: local regular-normal-crossings
+  criteria on `A[𝔪/x]` for the exceptional divisor `(x)` and the crossing divisor `(x * (y/x))`.
+- `isRegularLocalRing_and_dim_stalk_proj_maximalIdeal`: every stalk of
+  `Proj (grade (maximalIdeal A))` is a regular local ring of Krull dimension at most `2`.
+- `exists_ne_proj_maximalIdeal_over_maximalIdeal`: the local blowup
+  `Proj (grade (maximalIdeal A)) ⟶ Spec A` has at least two distinct points over `maximalIdeal A`.
 -/
 
 universe u

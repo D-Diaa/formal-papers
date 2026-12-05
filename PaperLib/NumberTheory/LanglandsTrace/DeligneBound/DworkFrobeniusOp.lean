@@ -102,7 +102,9 @@ def dworkRadiusQ (p : ℕ) [Fact p.Prime] (m d : ℕ) : PosReal :=
   dworkRadius p (m + 1) (dworkCQ p d)
 
 @[simp] lemma dworkCQ_zero (p : ℕ) : dworkCQ p 0 = dworkC p := rfl
+
 @[simp] lemma dworkCQ_one (p : ℕ) : dworkCQ p 1 = dworkC p := rfl
+
 @[simp] lemma dworkRadiusQ_one (p m : ℕ) [Fact p.Prime] :
     dworkRadiusQ p m 1 = dworkRadius p (m + 1) (dworkC p) := rfl
 

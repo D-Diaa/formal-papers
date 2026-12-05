@@ -53,6 +53,7 @@ section TruncatedNeumannLp
 /-! ### Section 1: Elementary $L^p$, Duality, Truncation, and Cauchy-Limit Helpers -/
 
 private abbrev pQ (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private abbrev qConj (q : ℝ) : ℝ := q / (q - 1)
 
 private lemma qConj_gt_one {q : ℝ} (hq : 1 < q) : 1 < qConj q := by

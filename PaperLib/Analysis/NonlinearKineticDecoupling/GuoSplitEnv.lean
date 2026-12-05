@@ -8,13 +8,31 @@ module
 public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoVelEnv
 
 /-!
-# Assembly of `IsGuoApproxPdeSolOn` from Smooth Duhamel PDE Solutions
+# Weighted $L^2$ Envelope Bounds for Split Collision Operators
 
-Constructs time- and space-uniform $L^2(\mathbb{R}^d_v)$ dominating envelopes for every
-derivative $\partial_x^\alpha \partial_v^\beta h$ and $\partial_x^\alpha \partial_v^\beta
-(\mathrm{guoPdeRhs}\;h)$ via FTC on $[0, s]$, torus Sobolev embedding, `GuoVelEnv` weighted
-spacetime estimates, $L^2$ bounds for `guoKSplit`, and $K = 1$ `GuoVelGamma` estimates for
-$\Gamma_{\theta_R}$.
+Establishes $L^2(\mathbb{R}^d_v)$ integrability bounds for the split linear collision operators
+(`guoK2GainSplit`, `guoK2StarSplit`, `guoK1Split`, and `guoKSplit`) and for the gain and loss
+parts of the phase-shifted bilinear operator `guoGammaPhaseShiftOp` applied to `qM`-bounded
+functions and $L^2$ velocity envelopes, together with a pointwise majorant for velocity
+multi-derivatives of $\sqrt{M}$.
+
+## Main results
+
+* `MeasureTheory.f2_qM_props`: basic properties of `w ↦ (1 + ‖w‖ ^ 2)⁻¹ * qM d w`.
+* `MeasureTheory.integrable_sq_guoK2GainSplit_qM_maj_of_weighted_l2`: weighted $L^2$ bound for
+  `guoK2GainSplit` with the `qM`-weighted majorant.
+* `MeasureTheory.integrable_sq_guoK2StarSplit_qM_maj_of_weighted_l2`: weighted $L^2$ bound for
+  `guoK2StarSplit` with the `qM`-weighted majorant.
+* `MeasureTheory.integrable_sq_guoK1Split_qM_maj_of_weighted_l2`: weighted $L^2$ bound for
+  `guoK1Split` with the `qM`-weighted majorant.
+* `MeasureTheory.integrable_sq_guoKSplit_qM_maj_of_weighted_l2`: combined weighted $L^2$ bound
+  for `guoKSplit`.
+* `MeasureTheory.exists_velOnlyMultiDeriv_sqrtM_f2_maj`: velocity multi-derivative bound for
+  $\sqrt{M}$ in terms of `(1 + ‖w‖ ^ 2)⁻¹ * qM d w`.
+* `MeasureTheory.integrable_sq_guoGammaPhaseShiftOp_gain_of_weighted_l2`: $L^2$ bound for the
+  gain part of `guoGammaPhaseShiftOp`.
+* `MeasureTheory.integrable_sq_guoGammaPhaseShiftOp_loss_of_weighted_l2`: $L^2$ bound for the
+  loss part of `guoGammaPhaseShiftOp`.
 -/
 
 @[expose] public section

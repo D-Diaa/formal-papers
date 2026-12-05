@@ -68,6 +68,7 @@ private noncomputable def biExp (u v : ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 u + Finsupp.single 1 v
 
 @[simp] private lemma biExp_apply_zero (u v : ℕ) : biExp u v 0 = u := by simp [biExp]
+
 @[simp] private lemma biExp_apply_one (u v : ℕ) : biExp u v 1 = v := by simp [biExp]
 
 private lemma eq_biExp (d : Fin 2 →₀ ℕ) : d = biExp (d 0) (d 1) := by

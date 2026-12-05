@@ -74,7 +74,9 @@ theorem val_perm_perm1324 (i : Fin 4) :
     (perm1324.perm i).val = ([0, 2, 1, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
 
 @[simp, grind =] theorem revComplement_perm1324 : perm1324.revComplement = perm1324 := by decide
+
 @[simp, grind =] theorem inv_perm1324 : perm1324.inv = perm1324 := by decide
+
 @[simp, grind =] theorem inv_perm2431 : perm2431.inv = perm4132 := by decide
 
 private def pos4 {α : Type*} (i j k l : α) : Fin 4 → α

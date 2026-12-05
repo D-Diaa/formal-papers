@@ -39,8 +39,11 @@ namespace PeriodicNavierStokes
 section RegularityAndOperators
 
 private abbrev incl01 : VecSobolev 1 →L[ℂ] VecSobolev 0 := vecInclusion (by norm_num)
+
 private abbrev incl12 : VecSobolev 2 →L[ℂ] VecSobolev 1 := vecInclusion (by norm_num)
+
 private abbrev incl02 : VecSobolev 2 →L[ℂ] VecSobolev 0 := vecInclusion (by norm_num)
+
 private abbrev lap0CLM : VecSobolev 2 →L[ℂ] VecSobolev 0 :=
   vecNegLaplacian.comp (vecInclusion (by norm_num : (0 : ℝ) + 2 ≤ 2))
 

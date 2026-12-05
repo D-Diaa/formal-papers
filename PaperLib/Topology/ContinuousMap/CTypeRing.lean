@@ -73,15 +73,18 @@ variable {X : Type*} [TopologicalSpace X]
 $f \in C(X, \mathbb{R})$ to the Stone--Čech compactification with values in `OnePoint ℝ`. -/
 noncomputable def stoneRealExt (f : C(X, ℝ)) : C(StoneCech X, OnePoint ℝ) :=
   ⟨stoneCechExtend (OnePoint.continuous_coe.comp f.continuous), continuous_stoneCechExtend _⟩
+
 /-- Definitional unfolding of `ContinuousMap.stoneRealExt`. -/
 lemma stoneRealExt_def (f : C(X, ℝ)) :
     stoneRealExt f =
       ⟨stoneCechExtend (OnePoint.continuous_coe.comp f.continuous), continuous_stoneCechExtend _⟩ :=
   rfl
+
 /-- Evaluating `stoneRealExt f` on `stoneCechUnit x` recovers `(f x : OnePoint ℝ)`. -/
 @[simp, grind =] theorem stoneRealExt_stoneCechUnit (f : C(X, ℝ)) (x : X) :
     stoneRealExt f (stoneCechUnit x) = (f x : OnePoint ℝ) :=
   stoneCechExtend_stoneCechUnit (OnePoint.continuous_coe.comp f.continuous) x
+
 /-- The Stone one-point extension of a constant real function is constantly that real value. -/
 @[simp] theorem stoneRealExt_const (c : ℝ) (p : StoneCech X) :
     stoneRealExt (ContinuousMap.const X c) p = (c : OnePoint ℝ) :=
@@ -93,17 +96,20 @@ private lemma coe_elim_of_ne_infty {z : OnePoint ℝ} (hz : z ≠ ∞) :
   cases z using OnePoint.rec with
   | infty => exact False.elim (hz rfl)
   | coe _ => rfl
+
 private lemma neBot_comap_stoneCechUnit (p : StoneCech X) :
     NeBot (comap (stoneCechUnit (α := X)) (𝓝 p)) :=
   comap_neBot fun t ht ↦ by
     obtain ⟨_, ⟨hq, ⟨x, rfl⟩⟩⟩ := mem_closure_iff_nhds.mp (denseRange_stoneCechUnit p) t ht
     exact ⟨x, hq⟩
+
 private lemma tendsto_stoneRealExt_comap (f : C(X, ℝ)) (p : StoneCech X) :
     Tendsto (fun x : X ↦ (f x : OnePoint ℝ)) (comap stoneCechUnit (𝓝 p))
       (𝓝 (stoneRealExt f p)) := by
   have h := (stoneRealExt f).continuous.continuousAt (x := p) |>.tendsto.comp
     (tendsto_comap (f := stoneCechUnit))
   simpa [Function.comp_def, stoneRealExt_stoneCechUnit] using h
+
 private lemma stoneRealExt_eq_coe_iff_tendsto (f : C(X, ℝ)) (p : StoneCech X) (a : ℝ) :
     stoneRealExt f p = (a : OnePoint ℝ) ↔ Tendsto f (comap stoneCechUnit (𝓝 p)) (𝓝 a) := by
   have : NeBot (comap (stoneCechUnit (α := X)) (𝓝 p)) := neBot_comap_stoneCechUnit p
@@ -111,6 +117,7 @@ private lemma stoneRealExt_eq_coe_iff_tendsto (f : C(X, ℝ)) (p : StoneCech X) 
       ((OnePoint.continuous_coe.continuousAt (x := a)).tendsto.comp h)⟩
   have ht := tendsto_stoneRealExt_comap f p; rw [h] at ht
   exact OnePoint.isOpenEmbedding_coe.isInducing.tendsto_nhds_iff.mpr ht
+
 private lemma stoneRealExt_eq_infty_iff_eventually (f : C(X, ℝ)) (p : StoneCech X) :
     stoneRealExt f p = ∞ ↔ ∀ M : ℝ, ∀ᶠ x in comap stoneCechUnit (𝓝 p), M < |f x| := by
   have : NeBot (comap (stoneCechUnit (α := X)) (𝓝 p)) := neBot_comap_stoneCechUnit p
@@ -134,6 +141,7 @@ private lemma stoneRealExt_eq_infty_iff_eventually (f : C(X, ℝ)) (p : StoneCec
     have htri : |f x| ≤ |f x - a| + |a| := by
       simpa [sub_add_cancel] using abs_add_le (f x - a) a
     linarith
+
 private lemma stoneRealExt_ne_infty_of_mem_boundedSubring {f : C(X, ℝ)} (hf : f ∈ boundedSubring X)
     (p : StoneCech X) : stoneRealExt f p ≠ ∞ := by
   let g := BoundedContinuousFunction.stoneCechContinuousMapRingEquiv X
@@ -142,12 +150,14 @@ private lemma stoneRealExt_ne_infty_of_mem_boundedSubring {f : C(X, ℝ)} (hf : 
     (OnePoint.continuous_coe.comp g.continuous) <|
     funext fun x ↦ by simp [g, stoneRealExt_stoneCechUnit]) p
   rw [heq]; exact OnePoint.coe_ne_infty _
+
 private lemma stoneRealExt_add_of_eq_coe {f g : C(X, ℝ)} {p : StoneCech X} {a b : ℝ}
     (hf : stoneRealExt f p = (a : OnePoint ℝ)) (hg : stoneRealExt g p = (b : OnePoint ℝ)) :
     stoneRealExt (f + g) p = ((a + b : ℝ) : OnePoint ℝ) :=
   (stoneRealExt_eq_coe_iff_tendsto (f + g) p (a + b)).mpr <|
     ((stoneRealExt_eq_coe_iff_tendsto f p a).mp hf).add
       ((stoneRealExt_eq_coe_iff_tendsto g p b).mp hg)
+
 private lemma eventually_abs_ge_of_stoneRealExt_ne_zero {f : C(X, ℝ)} {p : StoneCech X}
     (h : stoneRealExt f p ≠ ((0 : ℝ) : OnePoint ℝ)) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ x in comap stoneCechUnit (𝓝 p), c ≤ |f x| := by
@@ -163,6 +173,7 @@ private lemma eventually_abs_ge_of_stoneRealExt_ne_zero {f : C(X, ℝ)} {p : Sto
     have htri : |a| ≤ |a - f x| + |f x| := by
       simpa [sub_add_cancel] using abs_add_le (a - f x) (f x)
     rw [abs_sub_comm] at htri; linarith
+
 private lemma stoneRealExt_eq_zero_of_mul_ne_infty {g h : C(X, ℝ)} {p : StoneCech X}
     (hg : stoneRealExt g p = ∞) (hgh : stoneRealExt (g * h) p ≠ ∞) :
     stoneRealExt h p = ((0 : ℝ) : OnePoint ℝ) := by
@@ -179,20 +190,25 @@ private lemma stoneRealExt_eq_zero_of_mul_ne_infty {g h : C(X, ℝ)} {p : StoneC
 f^*(p) \neq \infty\}$ associated to a subring $A \le C(X, \mathbb{R})$. -/
 def upsilonA (A : Subring C(X, ℝ)) : Set (StoneCech X) :=
   {p : StoneCech X | ∀ f ∈ A, stoneRealExt f p ≠ ∞}
+
 /-- Definitional unfolding of `ContinuousMap.upsilonA`. -/
 lemma upsilonA_def (A : Subring C(X, ℝ)) :
     upsilonA A = {p : StoneCech X | ∀ f ∈ A, stoneRealExt f p ≠ ∞} := rfl
+
 /-- Membership characterization for `ContinuousMap.upsilonA`. -/
 @[simp, grind =] theorem mem_upsilonA_iff {A : Subring C(X, ℝ)} {p : StoneCech X} :
     p ∈ upsilonA A ↔ ∀ f ∈ A, stoneRealExt f p ≠ ∞ := Iff.rfl
+
 /-- Every point `stoneCechUnit x` lies in `upsilonA A`. -/
 theorem stoneCechUnit_mem_upsilonA (A : Subring C(X, ℝ)) (x : X) :
     stoneCechUnit x ∈ upsilonA A := fun f _ ↦ by
   rw [stoneRealExt_stoneCechUnit]; exact OnePoint.coe_ne_infty _
+
 /-- The image of `stoneCechUnit` is contained in `upsilonA A`. -/
 theorem range_stoneCechUnit_subset_upsilonA (A : Subring C(X, ℝ)) :
     Set.range (stoneCechUnit (α := X)) ⊆ upsilonA A := by
   rintro _ ⟨x, rfl⟩; exact stoneCechUnit_mem_upsilonA A x
+
 /-- The canonical map $X \to \upsilon_A X$ induced by `stoneCechUnit` has dense range. -/
 theorem denseRange_stoneCechUnitToUpsilonA (A : Subring C(X, ℝ)) :
     DenseRange (fun x : X ↦ (⟨stoneCechUnit x, stoneCechUnit_mem_upsilonA A x⟩ : upsilonA A)) :=
@@ -232,19 +248,23 @@ noncomputable def upsilonARestrictHom (A : Subring C(X, ℝ)) : A →+* C(upsilo
     map_add' := fun f g ↦ DFunLike.coe_injective <| (denseRange_stoneCechUnitToUpsilonA A).equalizer
       (hcont (f + g)) ((hcont f).add (hcont g)) <|
       funext fun x ↦ by simp [stoneRealExt_stoneCechUnit] }
+
 /-- Definitional unfolding of `ContinuousMap.upsilonARestrictHom`. -/
 lemma upsilonARestrictHom_def (A : Subring C(X, ℝ)) (f : A) (p : upsilonA A) :
     upsilonARestrictHom A f p = (stoneRealExt f.1 p.1).elim 0 id := rfl
+
 /-- Evaluating `upsilonARestrictHom A f` at `stoneCechUnit x` recovers `f x`. -/
 @[simp, grind =] theorem upsilonARestrictHom_apply_stoneCechUnit (A : Subring C(X, ℝ)) (f : A)
     (x : X) :
     upsilonARestrictHom A f ⟨stoneCechUnit x, stoneCechUnit_mem_upsilonA A x⟩ = f.1 x := by
   change (stoneRealExt f.1 (stoneCechUnit x)).elim 0 id = f.1 x
   rw [stoneRealExt_stoneCechUnit]; rfl
+
 /-- Coercing `upsilonARestrictHom A f p` into `OnePoint ℝ` recovers `stoneRealExt f p`. -/
 theorem coe_upsilonARestrictHom_apply (A : Subring C(X, ℝ)) (f : A) (p : upsilonA A) :
     ((upsilonARestrictHom A f p : ℝ) : OnePoint ℝ) = stoneRealExt f.1 p.1 :=
   coe_elim_of_ne_infty (p.2 f.1 f.2)
+
 /-- The canonical homomorphism `upsilonARestrictHom A : A →+* C(upsilonA A, ℝ)` is injective. -/
 theorem upsilonARestrictHom_injective (A : Subring C(X, ℝ)) :
     Function.Injective (upsilonARestrictHom A) := fun _ _ hfg ↦ by
@@ -388,22 +408,27 @@ variable {X : Type u} [TopologicalSpace X]
 $C(Y, \mathbb{R})$ for some Tychonoff ($T_{3\frac{1}{2}}$) space $Y$ in the same universe as $X$. -/
 def IsCType (A : Subring C(X, ℝ)) : Prop :=
   ∃ (Y : Type u) (_ : TopologicalSpace Y), T35Space Y ∧ Nonempty (A ≃+* C(Y, ℝ))
+
 /-- Definitional unfolding of `ContinuousMap.IsCType`. -/
 lemma isCType_def (A : Subring C(X, ℝ)) :
     IsCType A =
       ∃ (Y : Type u) (_ : TopologicalSpace Y), T35Space Y ∧ Nonempty (A ≃+* C(Y, ℝ)) := rfl
+
 /-- Equivalence characterization of `ContinuousMap.IsCType`. -/
 @[grind =] theorem isCType_iff {A : Subring C(X, ℝ)} :
     IsCType A ↔ ∃ (Y : Type u) (_ : TopologicalSpace Y), T35Space Y ∧ Nonempty (A ≃+* C(Y, ℝ)) :=
   Iff.rfl
+
 /-- For any Tychonoff space $X$, the full ring $C(X, \mathbb{R})$ (`⊤`) is $C$-type. -/
 theorem IsCType.top [T35Space X] : IsCType (⊤ : Subring C(X, ℝ)) :=
   ⟨X, ‹_›, ‹_›, ⟨Subring.topEquiv⟩⟩
+
 /-- For every topological space $X$, the bounded subring $C^*(X)$ is $C$-type
 (via $C^*(X) \cong C(\beta X, \mathbb{R})$). -/
 theorem IsCType.boundedSubring : IsCType (boundedSubring X) := by
   have : NormalSpace (StoneCech X) := NormalSpace.of_compactSpace_r1Space
   exact ⟨StoneCech X, inferInstance, inferInstance, ⟨boundedStoneCechEquiv X⟩⟩
+
 /-- Concrete positive witness on $\mathbb{R}$: $C^*(\mathbb{R})$ is $C$-type. -/
 theorem isCType_boundedSubring_real : IsCType (boundedSubring ℝ) := IsCType.boundedSubring
 
@@ -546,20 +571,25 @@ def boundedAddIdeal (I : Ideal C(X, ℝ)) : Subring C(X, ℝ) where
     refine ⟨b₁ * b₂, (boundedSubring X).mul_mem hb₁ hb₂, b₁ * j₂ + j₁ * b₂ + j₁ * j₂, ?_, by ring⟩
     exact I.add_mem (I.add_mem (I.mul_mem_left b₁ hj₂) (I.mul_mem_right b₂ hj₁))
       (I.mul_mem_left j₁ hj₂)
+
 /-- Definitional unfolding of `ContinuousMap.boundedAddIdeal`. -/
 lemma boundedAddIdeal_def (I : Ideal C(X, ℝ)) :
     (boundedAddIdeal I : Set C(X, ℝ)) =
       {f : C(X, ℝ) | ∃ b ∈ boundedSubring X, ∃ j ∈ I, f = b + j} := rfl
+
 /-- Membership characterization for `ContinuousMap.boundedAddIdeal`. -/
 @[simp, grind =] theorem mem_boundedAddIdeal_iff {I : Ideal C(X, ℝ)} {f : C(X, ℝ)} :
     f ∈ boundedAddIdeal I ↔ ∃ b ∈ boundedSubring X, ∃ j ∈ I, f = b + j := Iff.rfl
+
 /-- For every ideal $I$ of $C(X, \mathbb{R})$, $C^*(X) + I$ is an intermediate ring. -/
 instance instIsIntermediateRingBoundedAddIdeal (I : Ideal C(X, ℝ)) :
     IsIntermediateRing (boundedAddIdeal I) :=
   ⟨fun b hb ↦ ⟨b, hb, 0, I.zero_mem, by simp⟩⟩
+
 /-- For the zero ideal $\bot$, $C^*(X) + \bot = C^*(X)$. -/
 @[simp] theorem boundedAddIdeal_bot : boundedAddIdeal (⊥ : Ideal C(X, ℝ)) = boundedSubring X := by
   ext f; simp
+
 /-- For the improper ideal $\top$, $C^*(X) + \top = C(X, \mathbb{R})$. -/
 @[simp] theorem boundedAddIdeal_top : boundedAddIdeal (⊤ : Ideal C(X, ℝ)) = ⊤ := by
   ext f
@@ -700,6 +730,7 @@ private lemma exists_clusterPt_seq {Z : Type*} [TopologicalSpace Z] [CompactSpac
   refine ⟨p, fun U hU N ↦ ?_⟩
   obtain ⟨_, ⟨hqU, ⟨m, hmN, rfl⟩⟩⟩ := mem_closure_iff_nhds.mp (Set.mem_iInter.mp hp N) U hU
   exact ⟨m, hmN, hqU⟩
+
 private lemma stoneRealExt_eq_coe_of_clusterPt {X : Type*} [TopologicalSpace X] {f : C(X, ℝ)}
     {s : ℕ → StoneCech X} {p : StoneCech X} {a : ℝ}
     (hp : ∀ U ∈ 𝓝 p, ∀ N : ℕ, ∃ m ≥ N, s m ∈ U)
@@ -709,6 +740,7 @@ private lemma stoneRealExt_eq_coe_of_clusterPt {X : Type*} [TopologicalSpace X] 
   obtain ⟨m, -, hm⟩ := hp _ ((isClosed_singleton.isOpen_compl.preimage
     (stoneRealExt f).continuous).mem_nhds hne) 0
   exact hm (hconst m)
+
 private lemma stoneRealExt_eq_infty_of_clusterPt {X : Type*} [TopologicalSpace X] {f : C(X, ℝ)}
     {s : ℕ → StoneCech X} {p : StoneCech X}
     (hp : ∀ U ∈ 𝓝 p, ∀ N : ℕ, ∃ m ≥ N, s m ∈ U)

@@ -1194,6 +1194,7 @@ private lemma zmod_three_distinct :
 private lemma two_mul_two_zmod_three : (2 : ZMod 3) * 2 = 1 := by
   change ((4 : ℕ) : ZMod 3) = 1
   rw [show (4 : ℕ) = 3 + 1 by norm_num, Nat.cast_add, ZMod.natCast_self, zero_add, Nat.cast_one]
+
 private lemma two_add_two_zmod_three : (2 : ZMod 3) + 2 = 1 := by
   rw [show (2 : ZMod 3) + 2 = 2 * 2 by ring]; exact two_mul_two_zmod_three
 

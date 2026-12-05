@@ -86,8 +86,10 @@ variable {R U : Type*} [Fintype R] [DecidableEq U]
 /-- Fiber `{r : R | groupOf r = u}` of requests submitted by requester `u : U`. -/
 @[expose] def requesterSet (groupOf : R → U) (u : U) : Finset R :=
   Finset.univ.filter fun r ↦ groupOf r = u
+
 lemma requesterSet_def (groupOf : R → U) (u : U) :
     requesterSet groupOf u = Finset.univ.filter fun r ↦ groupOf r = u := rfl
+
 @[simp, grind =] lemma mem_requesterSet_iff {groupOf : R → U} {u : U} {r : R} :
     r ∈ requesterSet groupOf u ↔ groupOf r = u := by simp [requesterSet]
 
@@ -119,9 +121,11 @@ theorem sum_card_requesterSet [Fintype U] (groupOf : R → U) :
 pair of requests shares the same Boolean service status `served`. -/
 @[expose] def IsGroupCoupled (groupOf : R → U) (served : R → Bool) : Prop :=
   ∀ u : U, ∀ r₁ ∈ requesterSet groupOf u, ∀ r₂ ∈ requesterSet groupOf u, served r₁ = served r₂
+
 lemma isGroupCoupled_def (groupOf : R → U) (served : R → Bool) : IsGroupCoupled groupOf served =
     (∀ u : U, ∀ r₁ ∈ requesterSet groupOf u, ∀ r₂ ∈ requesterSet groupOf u,
       served r₁ = served r₂) := rfl
+
 @[grind =] lemma isGroupCoupled_iff (groupOf : R → U) (served : R → Bool) :
     IsGroupCoupled groupOf served ↔ ∀ u : U, ∀ r₁ ∈ requesterSet groupOf u,
       ∀ r₂ ∈ requesterSet groupOf u, served r₁ = served r₂ := Iff.rfl
@@ -152,6 +156,7 @@ otherwise. -/
 @[expose] def unservedGroupPenalty [Fintype U] (groupOf : R → U) (served : R → Bool) : ℕ :=
   ∑ u : U, (requesterSet groupOf u).card *
     if ∃ r ∈ requesterSet groupOf u, served r = false then 1 else 0
+
 lemma unservedGroupPenalty_def [Fintype U] (groupOf : R → U) (served : R → Bool) :
     unservedGroupPenalty groupOf served = ∑ u : U, (requesterSet groupOf u).card *
       if ∃ r ∈ requesterSet groupOf u, served r = false then 1 else 0 := rfl
@@ -223,10 +228,13 @@ variable {R K τ : Type*} [Fintype K] [DecidableEq R] [DecidableEq K]
 appears on at least one vehicle route. -/
 @[expose] def servedPred (plan : RoutePlan R K τ) (r : R) : Bool :=
   decide (∃ k : K, .pickup r ∈ plan.routes k)
+
 lemma servedPred_def (plan : RoutePlan R K τ) (r : R) :
     servedPred plan r = decide (∃ k : K, .pickup r ∈ plan.routes k) := rfl
+
 @[grind =] lemma servedPred_eq_true_iff (plan : RoutePlan R K τ) (r : R) :
     servedPred plan r = true ↔ ∃ k : K, .pickup r ∈ plan.routes k := by simp [servedPred]
+
 @[grind =] lemma servedPred_eq_false_iff (plan : RoutePlan R K τ) (r : R) :
     servedPred plan r = false ↔ ∀ k : K, .pickup r ∉ plan.routes k := by simp [servedPred]
 
@@ -243,9 +251,11 @@ directed arc `G.Adj u v`. -/
 @[expose] def HasShortcutClosure (G : Digraph (Node R K)) : Prop :=
   ∀ ⦃u v : Node R K⦄, u ≠ v → ¬ u.isEndDepot → ¬ v.isStartDepot →
     (∀ k k', u = .startDepot k → v = .endDepot k' → k = k') → G.Adj u v
+
 lemma hasShortcutClosure_def (G : Digraph (Node R K)) : HasShortcutClosure G =
     (∀ ⦃u v : Node R K⦄, u ≠ v → ¬ u.isEndDepot → ¬ v.isStartDepot →
       (∀ k k', u = .startDepot k → v = .endDepot k' → k = k') → G.Adj u v) := rfl
+
 @[grind =] lemma hasShortcutClosure_iff (G : Digraph (Node R K)) :
     HasShortcutClosure G ↔ ∀ ⦃u v : Node R K⦄, u ≠ v → ¬ u.isEndDepot → ¬ v.isStartDepot →
       (∀ k k', u = .startDepot k → v = .endDepot k' → k = k') → G.Adj u v := Iff.rfl
@@ -403,12 +413,16 @@ variable {R K : Type*}
 @[expose] def keepNode (drop : R → Prop) [DecidablePred drop] : Node R K → Bool
   | .pickup r | .dropoff r => decide (¬ drop r)
   | .startDepot _ | .endDepot _ => true
+
 @[simp, grind =] lemma keepNode_pickup (drop : R → Prop) [DecidablePred drop] (r : R) :
     keepNode (K := K) drop (.pickup r) = decide (¬ drop r) := rfl
+
 @[simp, grind =] lemma keepNode_dropoff (drop : R → Prop) [DecidablePred drop] (r : R) :
     keepNode (K := K) drop (.dropoff r) = decide (¬ drop r) := rfl
+
 @[simp, grind =] lemma keepNode_startDepot (drop : R → Prop) [DecidablePred drop] (k : K) :
     keepNode drop (.startDepot k) = true := rfl
+
 @[simp, grind =] lemma keepNode_endDepot (drop : R → Prop) [DecidablePred drop] (k : K) :
     keepNode drop (.endDepot k) = true := rfl
 
@@ -416,20 +430,26 @@ variable {R K : Type*}
 satisfying `drop r`, preserving the relative order of surviving requests and all depots. -/
 @[expose] def removeRequestsRoute (drop : R → Prop) [DecidablePred drop] (P : List (Node R K)) :
     List (Node R K) := P.filter (keepNode drop)
+
 lemma removeRequestsRoute_def (drop : R → Prop) [DecidablePred drop] (P : List (Node R K)) :
     removeRequestsRoute drop P = P.filter (keepNode drop) := rfl
+
 @[simp, grind =] lemma removeRequestsRoute_nil (drop : R → Prop) [DecidablePred drop] :
     removeRequestsRoute (K := K) drop [] = [] := rfl
+
 @[simp, grind =] lemma removeRequestsRoute_cons (drop : R → Prop) [DecidablePred drop]
     (v : Node R K) (P : List (Node R K)) : removeRequestsRoute drop (v :: P) =
       if keepNode drop v then v :: removeRequestsRoute drop P else removeRequestsRoute drop P :=
   List.filter_cons
+
 @[simp, grind =] lemma mem_removeRequestsRoute_iff {drop : R → Prop} [DecidablePred drop]
     {P : List (Node R K)} {v : Node R K} :
     v ∈ removeRequestsRoute drop P ↔ v ∈ P ∧ keepNode drop v = true := List.mem_filter
+
 lemma pickup_mem_removeRequestsRoute_iff {drop : R → Prop} [DecidablePred drop]
     {P : List (Node R K)} {r : R} :
     .pickup r ∈ removeRequestsRoute drop P ↔ .pickup r ∈ P ∧ ¬ drop r := by simp
+
 lemma dropoff_mem_removeRequestsRoute_iff {drop : R → Prop} [DecidablePred drop]
     {P : List (Node R K)} {r : R} :
     .dropoff r ∈ removeRequestsRoute drop P ↔ .dropoff r ∈ P ∧ ¬ drop r := by simp
@@ -546,10 +566,13 @@ over the prefix `P.take (P.idxOf v)` strictly preceding the first occurrence of 
 and `0` when `v ∉ P`. -/
 @[expose] def recomputeRouteLoad (N : VRPNetwork R K τ) (P : List (Node R K)) (v : Node R K) : ℤ :=
   if v ∈ P then ((P.take (P.idxOf v)).map N.demand).sum else 0
+
 lemma recomputeRouteLoad_def (N : VRPNetwork R K τ) (P : List (Node R K)) (v : Node R K) :
     recomputeRouteLoad N P v = if v ∈ P then ((P.take (P.idxOf v)).map N.demand).sum else 0 := rfl
+
 @[simp] lemma recomputeRouteLoad_of_not_mem (N : VRPNetwork R K τ) {P : List (Node R K)}
     {v : Node R K} (hv : v ∉ P) : recomputeRouteLoad N P v = 0 := by simp [recomputeRouteLoad, hv]
+
 lemma recomputeRouteLoad_of_mem (N : VRPNetwork R K τ) {P : List (Node R K)} {v : Node R K}
     (hv : v ∈ P) : recomputeRouteLoad N P v = ((P.take (P.idxOf v)).map N.demand).sum := by
   simp [recomputeRouteLoad, hv]
@@ -657,6 +680,7 @@ all vehicles `k : K`. -/
 @[expose] def recomputePlanLoad [Fintype K] (N : VRPNetwork R K τ)
     (routes : K → List (Node R K)) (v : Node R K) : ℤ :=
   ∑ k : K, recomputeRouteLoad N (routes k) v
+
 lemma recomputePlanLoad_def [Fintype K] (N : VRPNetwork R K τ)
     (routes : K → List (Node R K)) (v : Node R K) :
     recomputePlanLoad N routes v = ∑ k : K, recomputeRouteLoad N (routes k) v := rfl
@@ -686,17 +710,21 @@ service times `plan.time` and recomputing vehicle arrival loads via `recomputePl
   routes k := removeRequestsRoute drop (plan.routes k)
   time := plan.time
   load := recomputePlanLoad N fun k ↦ removeRequestsRoute drop (plan.routes k)
+
 @[simp, grind =] lemma removeRequestsPlan_routes [Fintype K] [DecidableEq R] [DecidableEq K]
     (N : VRPNetwork R K τ) (drop : R → Prop) [DecidablePred drop]
     (plan : RoutePlan R K τ) (k : K) :
     (removeRequestsPlan N drop plan).routes k = removeRequestsRoute drop (plan.routes k) := rfl
+
 @[simp, grind =] lemma removeRequestsPlan_time [Fintype K] [DecidableEq R] [DecidableEq K]
     (N : VRPNetwork R K τ) (drop : R → Prop) [DecidablePred drop] (plan : RoutePlan R K τ) :
     (removeRequestsPlan N drop plan).time = plan.time := rfl
+
 @[simp, grind =] lemma removeRequestsPlan_load [Fintype K] [DecidableEq R] [DecidableEq K]
     (N : VRPNetwork R K τ) (drop : R → Prop) [DecidablePred drop] (plan : RoutePlan R K τ) :
     (removeRequestsPlan N drop plan).load =
       recomputePlanLoad N fun k ↦ removeRequestsRoute drop (plan.routes k) := rfl
+
 @[simp, grind =] theorem servedPred_removeRequestsPlan [Fintype K] [DecidableEq R] [DecidableEq K]
     (N : VRPNetwork R K τ) (drop : R → Prop) [DecidablePred drop]
     (plan : RoutePlan R K τ) (r : R) :
@@ -880,9 +908,11 @@ variable {R K U τ : Type*} [Fintype K] [DecidableEq R] [DecidableEq K]
 member. -/
 @[expose] def hasUnservedGroupMember (groupOf : R → U) (plan : RoutePlan R K τ) (r : R) : Prop :=
   ∃ r' : R, groupOf r' = groupOf r ∧ servedPred plan r' = false
+
 lemma hasUnservedGroupMember_def (groupOf : R → U) (plan : RoutePlan R K τ) (r : R) :
     hasUnservedGroupMember groupOf plan r =
       (∃ r' : R, groupOf r' = groupOf r ∧ servedPred plan r' = false) := rfl
+
 @[grind =] lemma hasUnservedGroupMember_iff (groupOf : R → U)
     (plan : RoutePlan R K τ) (r : R) : hasUnservedGroupMember groupOf plan r ↔
       ∃ r' : R, groupOf r' = groupOf r ∧ servedPred plan r' = false := Iff.rfl
@@ -904,12 +934,15 @@ vehicle arrival loads. -/
 @[expose] def postProcessPartialPlan (N : VRPNetwork R K τ) (groupOf : R → U)
     (plan : RoutePlan R K τ) : RoutePlan R K τ :=
   removeRequestsPlan N (hasUnservedGroupMember groupOf plan) plan
+
 lemma postProcessPartialPlan_def (N : VRPNetwork R K τ) (groupOf : R → U)
     (plan : RoutePlan R K τ) : postProcessPartialPlan N groupOf plan =
       removeRequestsPlan N (hasUnservedGroupMember groupOf plan) plan := rfl
+
 @[simp, grind =] lemma postProcessPartialPlan_routes (N : VRPNetwork R K τ) (groupOf : R → U)
     (plan : RoutePlan R K τ) (k : K) : (postProcessPartialPlan N groupOf plan).routes k =
       removeRequestsRoute (hasUnservedGroupMember groupOf plan) (plan.routes k) := rfl
+
 @[simp, grind =] lemma postProcessPartialPlan_time (N : VRPNetwork R K τ) (groupOf : R → U)
     (plan : RoutePlan R K τ) : (postProcessPartialPlan N groupOf plan).time = plan.time := rfl
 

@@ -285,10 +285,15 @@ instance instAddGroup : AddGroup (_root_.ContinuousMap.Homotopic.Quotient X A) w
   zsmul_neg' n q := by induction q with | h f => exact congrArg mk (SubNegMonoid.zsmul_neg' n f)
 
 @[simp, grind =] theorem mk_zero : mk (0 : C(X, A)) = 0 := by rfl
+
 @[simp, grind =] theorem mk_add (f g : C(X, A)) : mk (f + g) = mk f + mk g := by rfl
+
 @[simp, grind =] theorem mk_neg (f : C(X, A)) : mk (-f) = -mk f := by rfl
+
 @[simp, grind =] theorem mk_sub (f g : C(X, A)) : mk (f - g) = mk f - mk g := by rfl
+
 @[simp, grind =] theorem mk_nsmul (n : ℕ) (f : C(X, A)) : mk (n • f) = n • mk f := by rfl
+
 @[simp, grind =] theorem mk_zsmul (z : ℤ) (f : C(X, A)) : mk (z • f) = z • mk f := by rfl
 
 /-- A continuous map into a topological additive group represents `0` in `[X, A]` if and only if it
@@ -346,6 +351,7 @@ def precompAddHom (φ : C(X', X)) :
   map_add' q₁ q₂ := by induction q₁, q₂ using _root_.Quotient.ind₂ with | h f g => rfl
 
 theorem precompAddHom_def (φ : C(X', X)) : ⇑(precompAddHom (A := A) φ) = compLeft φ := by rfl
+
 theorem precompAddHom_apply (φ : C(X', X)) (q : _root_.ContinuousMap.Homotopic.Quotient X A) :
     precompAddHom φ q = compLeft φ q := by rfl
 
@@ -422,6 +428,7 @@ instance instRing : Ring (_root_.ContinuousMap.Homotopic.Quotient X R) where
   intCast_negSucc n := congrArg mk (Int.cast_negSucc n)
 
 @[simp, grind =] theorem mk_natCast (n : ℕ) : mk (n : C(X, R)) = n := by rfl
+
 @[simp, grind =] theorem mk_intCast (z : ℤ) : mk (z : C(X, R)) = z := by rfl
 
 variable (X R) in
@@ -481,6 +488,7 @@ def precompRingHom (φ : C(X', X)) :
   map_add' q₁ q₂ := by induction q₁, q₂ using _root_.Quotient.ind₂ with | h f g => rfl
 
 theorem precompRingHom_def (φ : C(X', X)) : ⇑(precompRingHom (R := R) φ) = compLeft φ := by rfl
+
 theorem precompRingHom_apply (φ : C(X', X)) (q : _root_.ContinuousMap.Homotopic.Quotient X R) :
     precompRingHom φ q = compLeft φ q := by rfl
 

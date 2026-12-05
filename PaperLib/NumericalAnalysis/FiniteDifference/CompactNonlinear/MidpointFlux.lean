@@ -70,19 +70,25 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Sliding cell average `h⁻¹ • ∫ ξ in (x - h / 2)..(x + h / 2), H ξ`. -/
 noncomputable def slidingCellAvg (h : ℝ) (H : ℝ → E) (x : ℝ) : E :=
   h⁻¹ • ∫ ξ in (x - h / 2)..(x + h / 2), H ξ
+
 lemma slidingCellAvg_def (h : ℝ) (H : ℝ → E) :
     slidingCellAvg h H = fun x ↦ h⁻¹ • ∫ ξ in (x - h / 2)..(x + h / 2), H ξ := by rfl
+
 lemma slidingCellAvg_apply (h : ℝ) (H : ℝ → E) (x : ℝ) :
     slidingCellAvg h H x = h⁻¹ • ∫ ξ in (x - h / 2)..(x + h / 2), H ξ := by rfl
+
 @[simp, grind =] lemma slidingCellAvg_zero_step (H : ℝ → E) (x : ℝ) :
     slidingCellAvg 0 H x = 0 := by simp [slidingCellAvg_apply]
+
 @[simp, grind =] lemma slidingCellAvg_zero (h x : ℝ) :
     slidingCellAvg h (fun _ : ℝ ↦ (0 : E)) x = 0 := by simp [slidingCellAvg_apply]
+
 /-- For `h ≠ 0` on a complete normed space `E`, `slidingCellAvg` preserves constants. -/
 theorem slidingCellAvg_const [CompleteSpace E] {h : ℝ} (hh : h ≠ 0) (c : E) (x : ℝ) :
     slidingCellAvg h (fun _ ↦ c) x = c := by
   rw [slidingCellAvg_apply, intervalIntegral.integral_const,
     show x + h / 2 - (x - h / 2) = h by ring, smul_smul, inv_mul_cancel₀ hh, one_smul]
+
 /-- Additivity of `slidingCellAvg` for interval-integrable functions on `[x - h/2, x + h/2]`. -/
 theorem slidingCellAvg_add {h : ℝ} {H₁ H₂ : ℝ → E} {x : ℝ}
     (h₁ : IntervalIntegrable H₁ volume (x - h / 2) (x + h / 2))
@@ -91,10 +97,12 @@ theorem slidingCellAvg_add {h : ℝ} {H₁ H₂ : ℝ → E} {x : ℝ}
       slidingCellAvg h H₁ x + slidingCellAvg h H₂ x := by
   rw [slidingCellAvg_apply, slidingCellAvg_apply, slidingCellAvg_apply,
     intervalIntegral.integral_add h₁ h₂, smul_add]
+
 /-- Homogeneity of `slidingCellAvg` under real scalar multiplication. -/
 theorem slidingCellAvg_smul (h c : ℝ) (H : ℝ → E) (x : ℝ) :
     slidingCellAvg h (fun ξ ↦ c • H ξ) x = c • slidingCellAvg h H x := by
   rw [slidingCellAvg_apply, slidingCellAvg_apply, intervalIntegral.integral_smul, smul_comm]
+
 /-- Subtraction linearity for `slidingCellAvg` on interval-integrable functions. -/
 theorem slidingCellAvg_sub {h : ℝ} {H₁ H₂ : ℝ → E} {x : ℝ}
     (h₁ : IntervalIntegrable H₁ volume (x - h / 2) (x + h / 2))
@@ -103,11 +111,13 @@ theorem slidingCellAvg_sub {h : ℝ} {H₁ H₂ : ℝ → E} {x : ℝ}
       slidingCellAvg h H₁ x - slidingCellAvg h H₂ x := by
   rw [slidingCellAvg_apply, slidingCellAvg_apply, slidingCellAvg_apply,
     intervalIntegral.integral_sub h₁ h₂, smul_sub]
+
 /-- Change of variables `slidingCellAvg h H (x₀ + m * h) = ∫ u in (m - 1/2)..(m + 1/2),
 H (x₀ + h * u)` for `h ≠ 0`. -/
 theorem slidingCellAvg_comp_add_mul {h : ℝ} (hh : h ≠ 0) (H : ℝ → E) (x₀ m : ℝ) :
     slidingCellAvg h H (x₀ + m * h) = ∫ u in (m - 1 / 2)..(m + 1 / 2), H (x₀ + h * u) := by
   rw [slidingCellAvg_apply, intervalIntegral.integral_comp_add_mul H hh x₀]; congr 2 <;> ring
+
 /-- Fundamental Theorem of Calculus for `slidingCellAvg`: for `Continuous H` (`[CompleteSpace E]`,
 `h ≠ 0`), `HasDerivAt (slidingCellAvg h H) (h⁻¹ • (H (x + h / 2) - H (x - h / 2))) x`. -/
 theorem hasDerivAt_slidingCellAvg [CompleteSpace E] {h : ℝ} (hh : h ≠ 0) {H : ℝ → E}
@@ -136,6 +146,7 @@ theorem hasDerivAt_slidingCellAvg [CompleteSpace E] {h : ℝ} (hh : h ≠ 0) {H 
       h⁻¹ • H (h * (x / h + 1 / 2)) - h⁻¹ • H (h * (x / h - 1 / 2)) := by
     rw [mul_add, mul_sub, mul_div_cancel₀ x hh, mul_one_div, smul_sub]
   rw [hresc, hsplit, hder_eq]; exact hdR.fun_sub hdL
+
 /-- Derivative formula for `slidingCellAvg` under `Continuous H` (`[CompleteSpace E]`, `h ≠ 0`). -/
 theorem deriv_slidingCellAvg [CompleteSpace E] {h : ℝ} (hh : h ≠ 0) {H : ℝ → E}
     (hH : Continuous H) (x : ℝ) :
@@ -149,43 +160,55 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 noncomputable def wcns5Flux (fM2 fM1 f0 fP1 fP2 : E) : E :=
   (3 / 640 : ℝ) • fM2 - (29 / 480 : ℝ) • fM1 + (1067 / 960 : ℝ) • f0 -
     (29 / 480 : ℝ) • fP1 + (3 / 640 : ℝ) • fP2
+
 lemma wcns5Flux_def (fM2 fM1 f0 fP1 fP2 : E) : wcns5Flux fM2 fM1 f0 fP1 fP2 =
     (3 / 640 : ℝ) • fM2 - (29 / 480 : ℝ) • fM1 + (1067 / 960 : ℝ) • f0 -
       (29 / 480 : ℝ) • fP1 + (3 / 640 : ℝ) • fP2 := by rfl
+
 lemma wcns5Flux_apply (fM2 fM1 f0 fP1 fP2 : E) : wcns5Flux fM2 fM1 f0 fP1 fP2 =
     (3 / 640 : ℝ) • fM2 - (29 / 480 : ℝ) • fM1 + (1067 / 960 : ℝ) • f0 -
       (29 / 480 : ℝ) • fP1 + (3 / 640 : ℝ) • fP2 := by rfl
+
 /-- Grid-indexed five-point WCNS interface flux `wcns5GridFlux fHalf i` centered at index `i`. -/
 noncomputable def wcns5GridFlux (fHalf : ℤ → E) (i : ℤ) : E :=
   wcns5Flux (fHalf (i - 2)) (fHalf (i - 1)) (fHalf i) (fHalf (i + 1)) (fHalf (i + 2))
+
 lemma wcns5GridFlux_def (fHalf : ℤ → E) (i : ℤ) : wcns5GridFlux fHalf i =
     wcns5Flux (fHalf (i - 2)) (fHalf (i - 1)) (fHalf i) (fHalf (i + 1)) (fHalf (i + 2)) := by rfl
+
 lemma wcns5GridFlux_apply (fHalf : ℤ → E) (i : ℤ) : wcns5GridFlux fHalf i =
     wcns5Flux (fHalf (i - 2)) (fHalf (i - 1)) (fHalf i) (fHalf (i + 1)) (fHalf (i + 2)) := by rfl
+
 @[simp, grind =] lemma wcns5Flux_const (c : E) : wcns5Flux c c c c c = c := by
   rw [wcns5Flux_apply]; module
+
 /-- Constant grid midpoint flux preservation for `wcns5GridFlux`. -/
 @[simp] theorem wcns5GridFlux_const (c : E) (i : ℤ) : wcns5GridFlux (fun _ ↦ c) i = c := by
   rw [wcns5GridFlux_apply, wcns5Flux_const]
+
 /-- Reflection symmetry of `wcns5Flux` under reversing its five stencil inputs. -/
 theorem wcns5Flux_symm (fM2 fM1 f0 fP1 fP2 : E) :
     wcns5Flux fP2 fP1 f0 fM1 fM2 = wcns5Flux fM2 fM1 f0 fP1 fP2 := by
   rw [wcns5Flux_apply, wcns5Flux_apply]; abel
+
 /-- Additivity of `wcns5Flux`. -/
 theorem wcns5Flux_add (fM2 fM1 f0 fP1 fP2 gM2 gM1 g0 gP1 gP2 : E) :
     wcns5Flux (fM2 + gM2) (fM1 + gM1) (f0 + g0) (fP1 + gP1) (fP2 + gP2) =
       wcns5Flux fM2 fM1 f0 fP1 fP2 + wcns5Flux gM2 gM1 g0 gP1 gP2 := by
   rw [wcns5Flux_apply, wcns5Flux_apply, wcns5Flux_apply]; module
+
 /-- Subtraction linearity of `wcns5Flux`. -/
 theorem wcns5Flux_sub (fM2 fM1 f0 fP1 fP2 gM2 gM1 g0 gP1 gP2 : E) :
     wcns5Flux (fM2 - gM2) (fM1 - gM1) (f0 - g0) (fP1 - gP1) (fP2 - gP2) =
       wcns5Flux fM2 fM1 f0 fP1 fP2 - wcns5Flux gM2 gM1 g0 gP1 gP2 := by
   rw [wcns5Flux_apply, wcns5Flux_apply, wcns5Flux_apply]; module
+
 /-- Real scalar homogeneity of `wcns5Flux`. -/
 theorem wcns5Flux_smul (c : ℝ) (fM2 fM1 f0 fP1 fP2 : E) :
     wcns5Flux (c • fM2) (c • fM1) (c • f0) (c • fP1) (c • fP2) =
       c • wcns5Flux fM2 fM1 f0 fP1 fP2 := by
   rw [wcns5Flux_apply, wcns5Flux_apply]; module
+
 /-- Commutation of `wcns5Flux` with any `ℝ`-linear map `L : E →ₗ[ℝ] F`. -/
 theorem wcns5Flux_map_linear {F : Type*} [AddCommGroup F] [Module ℝ F] (L : E →ₗ[ℝ] F)
     (fM2 fM1 f0 fP1 fP2 : E) :
@@ -208,16 +231,19 @@ theorem norm_wcns5Flux_le_weighted (fM2 fM1 f0 fP1 fP2 : E) :
   have h3 := norm_add_le ((3 / 640 : ℝ) • fM2 - (29 / 480 : ℝ) • fM1) ((1067 / 960 : ℝ) • f0)
   have h4 := norm_sub_le ((3 / 640 : ℝ) • fM2) ((29 / 480 : ℝ) • fM1)
   simp only [norm_smul, Real.norm_eq_abs] at h1 h2 h3 h4; norm_num at h1 h2 h3 h4; linarith
+
 /-- Sharp uniform norm stability bound for `wcns5Flux` with constant `149 / 120`. -/
 theorem norm_wcns5Flux_le_sharp {fM2 fM1 f0 fP1 fP2 : E} {M : ℝ}
     (hM2 : ‖fM2‖ ≤ M) (hM1 : ‖fM1‖ ≤ M) (h0 : ‖f0‖ ≤ M) (hP1 : ‖fP1‖ ≤ M) (hP2 : ‖fP2‖ ≤ M) :
     ‖wcns5Flux fM2 fM1 f0 fP1 fP2‖ ≤ (149 / 120 : ℝ) * M := by
   have h := norm_wcns5Flux_le_weighted fM2 fM1 f0 fP1 fP2; linarith
+
 /-- Uniform norm stability bound for `wcns5Flux` with constant `301 / 240`. -/
 theorem norm_wcns5Flux_le {fM2 fM1 f0 fP1 fP2 : E} {M : ℝ}
     (hM2 : ‖fM2‖ ≤ M) (hM1 : ‖fM1‖ ≤ M) (h0 : ‖f0‖ ≤ M) (hP1 : ‖fP1‖ ≤ M) (hP2 : ‖fP2‖ ≤ M) :
     ‖wcns5Flux fM2 fM1 f0 fP1 fP2‖ ≤ (301 / 240 : ℝ) * M :=
   (norm_wcns5Flux_le_sharp hM2 hM1 h0 hP1 hP2).trans (by nlinarith [(norm_nonneg f0).trans h0])
+
 /-- Difference stability bound for `wcns5Flux` with constant `301 / 240`. -/
 theorem norm_wcns5Flux_sub_le {fM2 fM1 f0 fP1 fP2 gM2 gM1 g0 gP1 gP2 : E} {M : ℝ}
     (hM2 : ‖fM2 - gM2‖ ≤ M) (hM1 : ‖fM1 - gM1‖ ≤ M) (h0 : ‖f0 - g0‖ ≤ M)
@@ -585,35 +611,45 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 /-- Conservative 1D semi-discrete flux-difference operator `-(h⁻¹ • (hHat i - hHat (i - 1)))`. -/
 noncomputable def wcns1DDivOp (h : ℝ) (hHat : ℤ → E) (i : ℤ) : E :=
   -(h⁻¹ • (hHat i - hHat (i - 1)))
+
 lemma wcns1DDivOp_def (h : ℝ) (hHat : ℤ → E) :
     wcns1DDivOp h hHat = fun i ↦ -(h⁻¹ • (hHat i - hHat (i - 1))) := by rfl
+
 lemma wcns1DDivOp_apply (h : ℝ) (hHat : ℤ → E) (i : ℤ) :
     wcns1DDivOp h hHat i = -(h⁻¹ • (hHat i - hHat (i - 1))) := by rfl
+
 /-- A spatially constant numerical flux yields zero 1D semi-discrete divergence. -/
 @[simp] theorem wcns1DDivOp_const (h : ℝ) (c : E) (i : ℤ) :
     wcns1DDivOp h (fun _ ↦ c) i = 0 := by simp [wcns1DDivOp_apply]
+
 /-- Exact 1D conservative telescoping sum of `wcns1DDivOp` over `Finset.Icc a b` (`a ≤ b`). -/
 theorem sum_Icc_wcns1DDivOp (h : ℝ) (hHat : ℤ → E) {a b : ℤ} (hab : a ≤ b) :
     ∑ i ∈ Finset.Icc a b, wcns1DDivOp h hHat i = -(h⁻¹ • (hHat b - hHat (a - 1))) := by
   simp_rw [wcns1DDivOp_apply, Finset.sum_neg_distrib, ← Finset.smul_sum, sum_Icc_sub_pred hab]
+
 /-- Periodic 1D zero-sum conservation corollary for `wcns1DDivOp`. -/
 theorem sum_Icc_wcns1DDivOp_eq_zero_of_periodic (h : ℝ) {hHat : ℤ → E} {N : ℤ} (hN : 1 ≤ N)
     (hper : ∀ i : ℤ, hHat (i + N) = hHat i) (a : ℤ) :
     ∑ i ∈ Finset.Icc a (a + N - 1), wcns1DDivOp h hHat i = 0 := by
   rw [sum_Icc_wcns1DDivOp h hHat (by omega), show a + N - 1 = (a - 1) + N by ring,
     hper (a - 1), sub_self, smul_zero, neg_zero]
+
 /-- Conservative 2D semi-discrete flux-difference operator. -/
 noncomputable def wcns2DDivOp (hx hy : ℝ) (hHatX hHatY : ℤ × ℤ → E) (ij : ℤ × ℤ) : E :=
   -(hx⁻¹ • (hHatX ij - hHatX (ij.1 - 1, ij.2))) - (hy⁻¹ • (hHatY ij - hHatY (ij.1, ij.2 - 1)))
+
 lemma wcns2DDivOp_def (hx hy : ℝ) (hHatX hHatY : ℤ × ℤ → E) :
     wcns2DDivOp hx hy hHatX hHatY = fun ij ↦ -(hx⁻¹ • (hHatX ij - hHatX (ij.1 - 1, ij.2))) -
       (hy⁻¹ • (hHatY ij - hHatY (ij.1, ij.2 - 1))) := by rfl
+
 lemma wcns2DDivOp_apply (hx hy : ℝ) (hHatX hHatY : ℤ × ℤ → E) (ij : ℤ × ℤ) :
     wcns2DDivOp hx hy hHatX hHatY ij = -(hx⁻¹ • (hHatX ij - hHatX (ij.1 - 1, ij.2))) -
       (hy⁻¹ • (hHatY ij - hHatY (ij.1, ij.2 - 1))) := by rfl
+
 /-- Spatially constant numerical fluxes yield zero 2D semi-discrete divergence. -/
 @[simp] theorem wcns2DDivOp_const (hx hy : ℝ) (cx cy : E) (ij : ℤ × ℤ) :
     wcns2DDivOp hx hy (fun _ ↦ cx) (fun _ ↦ cy) ij = 0 := by simp [wcns2DDivOp_apply]
+
 /-- Exact 2D rectangular telescoping conservation law for `wcns2DDivOp`. -/
 theorem sum_Icc_product_wcns2DDivOp (hx hy : ℝ) (hHatX hHatY : ℤ × ℤ → E) {a₁ b₁ a₂ b₂ : ℤ}
     (ha₁ : a₁ ≤ b₁) (ha₂ : a₂ ≤ b₂) :
@@ -633,6 +669,7 @@ theorem sum_Icc_product_wcns2DDivOp (hx hy : ℝ) (hHatX hHatY : ℤ × ℤ → 
     exact congrArg _
       (Finset.sum_congr rfl fun j _ ↦ sum_Icc_sub_pred (F := fun i ↦ hHatX (i, j)) ha₁)
   · congr 1; exact Finset.sum_congr rfl fun i _ ↦ sum_Icc_sub_pred (F := fun j ↦ hHatY (i, j)) ha₂
+
 /-- Periodic 2D zero-sum conservation corollary for `wcns2DDivOp`. -/
 theorem sum_Icc_product_wcns2DDivOp_eq_zero_of_periodic (hx hy : ℝ) {hHatX hHatY : ℤ × ℤ → E}
     {Nx Ny : ℤ} (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny)

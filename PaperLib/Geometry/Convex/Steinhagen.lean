@@ -39,40 +39,50 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Directional width $w_P(f) = \sup f(P) + \sup (-f)(P)$ of $P \subseteq E$ along $f \in E^*$. -/
 noncomputable def directionalWidth (P : Set E) (f : StrongDual ℝ E) : ℝ :=
   sSup (f '' P) + sSup ((-f) '' P)
+
 /-- Definitional unfolding of `Set.directionalWidth`. -/
 theorem directionalWidth_def (P : Set E) (f : StrongDual ℝ E) :
     Set.directionalWidth P f = sSup (f '' P) + sSup ((-f) '' P) := (rfl)
+
 /-- Minimal width $w_{\min}(P) = \inf \{ w_P(f) \mid \|f\| = 1 \}$ of $P \subseteq E$. -/
 noncomputable def minimalWidth (P : Set E) : ℝ :=
   sInf (Set.directionalWidth P '' Metric.sphere (0 : StrongDual ℝ E) 1)
+
 /-- Definitional unfolding of `Set.minimalWidth`. -/
 theorem minimalWidth_def (P : Set E) : Set.minimalWidth P =
     sInf (Set.directionalWidth P '' Metric.sphere (0 : StrongDual ℝ E) 1) := (rfl)
+
 /-- `Set.directionalWidth` coincides with `ConvexBody.width` on convex bodies. -/
 @[simp, grind =] theorem directionalWidth_coe (K : ConvexBody E) (f : StrongDual ℝ E) :
     Set.directionalWidth (K : Set E) f = K.width f := by
   rw [directionalWidth_def, K.width_def, K.supportFun_def, K.supportFun_def]
+
 /-- `Set.minimalWidth` coincides with `ConvexBody.minimalWidth` on convex bodies. -/
 @[simp, grind =] theorem minimalWidth_coe (K : ConvexBody E) :
     Set.minimalWidth (K : Set E) = K.minimalWidth := by
   rw [minimalWidth_def, K.minimalWidth_def]; simp_rw [directionalWidth_coe]
+
 /-- The directional width of any set along the zero functional vanishes. -/
 @[simp, grind =] theorem directionalWidth_zero (P : Set E) : Set.directionalWidth P 0 = 0 := by
   rcases P.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩; · simp [directionalWidth_def]
   rw [directionalWidth_def, neg_zero, show ((0 : StrongDual ℝ E) '' P) = {0} from
     Set.ext fun _ ↦ ⟨by rintro ⟨_, _, rfl⟩; rfl, by rintro rfl; exact ⟨x₀, hx₀, rfl⟩⟩,
     csSup_singleton, add_zero]
+
 /-- Directional width is even in the functional: $w_P(-f) = w_P(f)$. -/
 @[simp, grind =] theorem directionalWidth_neg (P : Set E) (f : StrongDual ℝ E) :
     Set.directionalWidth P (-f) = Set.directionalWidth P f := by
   rw [directionalWidth_def, directionalWidth_def, neg_neg, add_comm]
+
 /-- The directional width of the empty set is `0`. -/
 @[simp, grind =] theorem directionalWidth_empty (f : StrongDual ℝ E) :
     Set.directionalWidth (∅ : Set E) f = 0 := by simp [directionalWidth_def]
+
 private lemma sphere_strongDual_eq_empty_of_subsingleton [Subsingleton E] :
     Metric.sphere (0 : StrongDual ℝ E) 1 = ∅ := by
   have : Subsingleton (StrongDual ℝ E) := ⟨fun _ _ ↦ by ext x; simp [Subsingleton.elim x 0]⟩
   ext f; simp [Subsingleton.elim f 0]
+
 private lemma minimalWidth_eq_zero_of_forall_directionalWidth_eq_zero (c : Set E)
     (hc : ∀ f : StrongDual ℝ E, Set.directionalWidth c f = 0) : Set.minimalWidth c = 0 := by
   rw [minimalWidth_def]
@@ -81,17 +91,22 @@ private lemma minimalWidth_eq_zero_of_forall_directionalWidth_eq_zero (c : Set E
   rw [show Set.directionalWidth c '' Metric.sphere (0 : StrongDual ℝ E) 1 = {0} from Set.ext
     fun _ ↦ ⟨by rintro ⟨_, _, rfl⟩; exact hc _, by rintro rfl; exact ⟨f₀, hf₀, hc f₀⟩⟩,
     csInf_singleton]
+
 /-- The minimal width of the empty set is `0`. -/
 @[simp, grind =] theorem minimalWidth_empty : Set.minimalWidth (∅ : Set E) = 0 :=
   minimalWidth_eq_zero_of_forall_directionalWidth_eq_zero ∅ directionalWidth_empty
+
 /-- The directional width of a singleton is `0`. -/
 @[simp, grind =] theorem directionalWidth_singleton (x : E) (f : StrongDual ℝ E) :
     Set.directionalWidth ({x} : Set E) f = 0 := by simp [directionalWidth_def]
+
 /-- The minimal width of a singleton is `0`. -/
 @[simp, grind =] theorem minimalWidth_singleton (x : E) : Set.minimalWidth ({x} : Set E) = 0 :=
   minimalWidth_eq_zero_of_forall_directionalWidth_eq_zero {x} (directionalWidth_singleton x)
+
 private lemma bddAbove_image_strongDual_of_isBounded {P : Set E} (hbdd : Bornology.IsBounded P)
     (f : StrongDual ℝ E) : BddAbove (f '' P) := (f.lipschitzWith.isBounded_image hbdd).bddAbove
+
 /-- Directional width of a bounded set is nonnegative along every continuous linear functional. -/
 theorem directionalWidth_nonneg {P : Set E} (hbdd : Bornology.IsBounded P) (f : StrongDual ℝ E) :
     0 ≤ Set.directionalWidth P f := by
@@ -99,14 +114,17 @@ theorem directionalWidth_nonneg {P : Set E} (hbdd : Bornology.IsBounded P) (f : 
   rw [directionalWidth_def]; linarith [le_csSup (bddAbove_image_strongDual_of_isBounded hbdd f)
     ⟨x, hx, rfl⟩, le_csSup (bddAbove_image_strongDual_of_isBounded hbdd (-f)) ⟨x, hx, rfl⟩,
     neg_apply f x]
+
 /-- Minimal width of any bounded set is nonnegative. -/
 theorem minimalWidth_nonneg {P : Set E} (hbdd : Bornology.IsBounded P) : 0 ≤ Set.minimalWidth P :=
   Real.sInf_nonneg fun _ ⟨f, _, hf⟩ ↦ hf ▸ directionalWidth_nonneg hbdd f
+
 /-- For a bounded set, minimal width is at most directional width along any unit functional. -/
 theorem minimalWidth_le_directionalWidth {P : Set E} (hbdd : Bornology.IsBounded P)
     {f : StrongDual ℝ E} (hf : ‖f‖ = 1) : Set.minimalWidth P ≤ Set.directionalWidth P f :=
   csInf_le ⟨0, fun _ ⟨g, _, hg⟩ ↦ hg ▸ directionalWidth_nonneg hbdd g⟩
     ⟨f, mem_sphere_zero_iff_norm.mpr hf, rfl⟩
+
 /-- Directional width is monotone under set inclusion into a bounded set. -/
 theorem directionalWidth_mono {P Q : Set E} (hPQ : P ⊆ Q) (hQ : Bornology.IsBounded Q)
     (f : StrongDual ℝ E) : Set.directionalWidth P f ≤ Set.directionalWidth Q f := by
@@ -114,6 +132,7 @@ theorem directionalWidth_mono {P Q : Set E} (hPQ : P ⊆ Q) (hQ : Bornology.IsBo
   exact add_le_add (csSup_le_csSup (bddAbove_image_strongDual_of_isBounded hQ f) (hP.image f)
     (image_mono hPQ)) (csSup_le_csSup (bddAbove_image_strongDual_of_isBounded hQ (-f))
     (hP.image (-f)) (image_mono hPQ))
+
 /-- Minimal width is monotone under set inclusion into a bounded set. -/
 theorem minimalWidth_mono {P Q : Set E} (hPQ : P ⊆ Q) (hQ : Bornology.IsBounded Q) :
     Set.minimalWidth P ≤ Set.minimalWidth Q := by
@@ -122,6 +141,7 @@ theorem minimalWidth_mono {P Q : Set E} (hPQ : P ⊆ Q) (hQ : Bornology.IsBounde
   · exact le_csInf ⟨_, f₀, hf₀, rfl⟩ fun _ ⟨f, hf, hfeq⟩ ↦ hfeq ▸
       (minimalWidth_le_directionalWidth (hQ.subset hPQ)
         (mem_sphere_zero_iff_norm.mp hf)).trans (directionalWidth_mono hPQ hQ f)
+
 private lemma sSup_image_eq_of_subset {P Q : Set E} (hP : P.Nonempty) (hPQ : P ⊆ Q)
     (hQ : ∀ f : StrongDual ℝ E, BddAbove (f '' P) → ∀ x ∈ Q, f x ≤ sSup (f '' P))
     (f : StrongDual ℝ E) : sSup (f '' Q) = sSup (f '' P) := by
@@ -131,6 +151,7 @@ private lemma sSup_image_eq_of_subset {P Q : Set E} (hP : P.Nonempty) (hPQ : P �
         (hP.image f) (image_mono hPQ))
   · rw [Real.sSup_of_not_bddAbove fun h ↦ hbdd (h.mono (image_mono hPQ)),
       Real.sSup_of_not_bddAbove hbdd]
+
 /-- Taking the topological closure preserves `Set.directionalWidth`. -/
 @[simp, grind =] theorem directionalWidth_closure (P : Set E) (f : StrongDual ℝ E) :
     Set.directionalWidth (closure P) f = Set.directionalWidth P f := by
@@ -140,10 +161,12 @@ private lemma sSup_image_eq_of_subset {P Q : Set E} (hP : P.Nonempty) (hPQ : P �
     (image_closure_subset_closure_image g.continuous ⟨x, hx, rfl⟩)
   rw [directionalWidth_def, directionalWidth_def, sSup_image_eq_of_subset hP subset_closure hcl f,
     sSup_image_eq_of_subset hP subset_closure hcl (-f)]
+
 /-- Taking the topological closure preserves `Set.minimalWidth`. -/
 @[simp, grind =] theorem minimalWidth_closure (P : Set E) :
     Set.minimalWidth (closure P) = Set.minimalWidth P := by
   rw [minimalWidth_def, minimalWidth_def]; simp_rw [directionalWidth_closure]
+
 /-- Taking the convex hull preserves `Set.directionalWidth`. -/
 @[simp, grind =] theorem directionalWidth_convexHull (P : Set E) (f : StrongDual ℝ E) :
     Set.directionalWidth (convexHull ℝ P) f = Set.directionalWidth P f := by
@@ -154,10 +177,12 @@ private lemma sSup_image_eq_of_subset {P Q : Set E} (hP : P.Nonempty) (hPQ : P �
   rw [directionalWidth_def, directionalWidth_def,
     sSup_image_eq_of_subset hP (subset_convexHull ℝ P) hch f,
     sSup_image_eq_of_subset hP (subset_convexHull ℝ P) hch (-f)]
+
 /-- Taking the convex hull preserves `Set.minimalWidth`. -/
 @[simp, grind =] theorem minimalWidth_convexHull (P : Set E) :
     Set.minimalWidth (convexHull ℝ P) = Set.minimalWidth P := by
   rw [minimalWidth_def, minimalWidth_def]; simp_rw [directionalWidth_convexHull]
+
 /-- Directional width of a bounded set along `f` is at most `‖f‖ * Metric.diam P`. -/
 theorem directionalWidth_le_norm_mul_diam {P : Set E} (hbdd : Bornology.IsBounded P)
     (f : StrongDual ℝ E) : Set.directionalWidth P f ≤ ‖f‖ * Metric.diam P := by
@@ -171,10 +196,12 @@ theorem directionalWidth_le_norm_mul_diam {P : Set E} (hbdd : Bornology.IsBounde
   have h2 : sSup ((-f) '' P) ≤ ‖f‖ * Metric.diam P - sSup (f '' P) :=
     csSup_le (hP.image (-f)) fun _ ⟨y, hy, hfy⟩ ↦ hfy ▸ by linarith [h1 y hy]
   rw [directionalWidth_def]; linarith
+
 /-- Directional width of a bounded set along `f` with `‖f‖ ≤ 1` is at most `Metric.diam P`. -/
 theorem directionalWidth_le_diam {P : Set E} (hbdd : Bornology.IsBounded P) {f : StrongDual ℝ E}
     (hf : ‖f‖ ≤ 1) : Set.directionalWidth P f ≤ Metric.diam P :=
   (directionalWidth_le_norm_mul_diam hbdd f).trans (mul_le_of_le_one_left Metric.diam_nonneg hf)
+
 /-- Minimal width of a bounded set is at most its metric diameter. -/
 theorem minimalWidth_le_diam {P : Set E} (hbdd : Bornology.IsBounded P) :
     Set.minimalWidth P ≤ Metric.diam P := by
@@ -185,6 +212,7 @@ theorem minimalWidth_le_diam {P : Set E} (hbdd : Bornology.IsBounded P) :
   · have : Subsingleton E := not_nontrivial_iff_subsingleton.mp hE
     rw [minimalWidth_def, sphere_strongDual_eq_empty_of_subsingleton, image_empty,
       Real.sInf_empty]; exact Metric.diam_nonneg
+
 /-- Translation invariance of `Set.directionalWidth` on bounded sets. -/
 theorem directionalWidth_vadd {P : Set E} (hbdd : Bornology.IsBounded P) (a : E)
     (f : StrongDual ℝ E) : Set.directionalWidth (a +ᵥ P) f = Set.directionalWidth P f := by
@@ -198,10 +226,12 @@ theorem directionalWidth_vadd {P : Set E} (hbdd : Bornology.IsBounded P) (a : E)
             ⟨a +ᵥ x, vadd_mem_vadd_set hx, rfl⟩
           rw [vadd_eq_add, map_add, hgx] at hm; linarith)
   rw [directionalWidth_def, hsSup_vadd f, hsSup_vadd (-f), neg_apply, directionalWidth_def]; ring
+
 /-- Translation invariance of `Set.minimalWidth` on bounded sets. -/
 theorem minimalWidth_vadd {P : Set E} (hbdd : Bornology.IsBounded P) (a : E) :
     Set.minimalWidth (a +ᵥ P) = Set.minimalWidth P := by
   rw [minimalWidth_def, minimalWidth_def]; simp_rw [directionalWidth_vadd hbdd a]
+
 /-- Positive homogeneity of `Set.directionalWidth` under nonnegative scaling. -/
 theorem directionalWidth_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (P : Set E) (f : StrongDual ℝ E) :
     Set.directionalWidth (c • P) f = c * Set.directionalWidth P f := by
@@ -215,6 +245,7 @@ theorem directionalWidth_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (P : Set E) (f 
         by rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨c • x, ⟨x, hx, rfl⟩, map_smul g c x⟩⟩
     rw [directionalWidth_def, himg f, himg (-f), Real.sSup_smul_of_nonneg hc,
       Real.sSup_smul_of_nonneg hc, smul_eq_mul, smul_eq_mul, directionalWidth_def]; ring
+
 /-- Positive homogeneity of `Set.minimalWidth` under nonnegative scaling. -/
 theorem minimalWidth_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (P : Set E) :
     Set.minimalWidth (c • P) = c * Set.minimalWidth P := by
@@ -225,6 +256,7 @@ theorem minimalWidth_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (P : Set E) :
     ⟨by rintro ⟨f, hf, rfl⟩; exact ⟨_, ⟨f, hf, rfl⟩, rfl⟩,
       by rintro ⟨_, ⟨f, hf, rfl⟩, rfl⟩; exact ⟨f, hf, rfl⟩⟩,
     Real.sInf_smul_of_nonneg hc, smul_eq_mul]
+
 /-- A bounded set in a proper affine subspace of a finite-dimensional space has width `0`. -/
 theorem minimalWidth_eq_zero_of_affineSpan_ne_top [FiniteDimensional ℝ E] {P : Set E}
     (hbdd : Bornology.IsBounded P) (hspan : affineSpan ℝ P ≠ ⊤) : Set.minimalWidth P = 0 := by
@@ -282,14 +314,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
 def closureBody {P : Set E} (hP : Convex ℝ P) (hbdd : Bornology.IsBounded P)
     (hne : P.Nonempty) : ConvexBody E := ⟨closure P, hP.closure,
   isCompact_of_isClosed_isBounded isClosed_closure hbdd.closure, hne.closure⟩
+
 /-- Definitional unfolding of `Convex.closureBody`. -/
 theorem closureBody_def {P : Set E} (hP : Convex ℝ P) (hbdd : Bornology.IsBounded P)
     (hne : P.Nonempty) : hP.closureBody hbdd hne = ⟨closure P, hP.closure,
       isCompact_of_isClosed_isBounded isClosed_closure hbdd.closure, hne.closure⟩ := (rfl)
+
 /-- Underlying set coercion for `Convex.closureBody`. -/
 @[simp, grind =] theorem coe_closureBody {P : Set E} (hP : Convex ℝ P)
     (hbdd : Bornology.IsBounded P) (hne : P.Nonempty) :
     ((hP.closureBody hbdd hne : ConvexBody E) : Set E) = closure P := (rfl)
+
 /-- Membership criterion for `Convex.closureBody`. -/
 @[simp, grind =] theorem mem_closureBody {P : Set E} (hP : Convex ℝ P)
     (hbdd : Bornology.IsBounded P) (hne : P.Nonempty) {x : E} :
@@ -304,6 +339,7 @@ section InradiusBridge
       hb.trans interior_subset⟩, fun ⟨x, _, hb⟩ ↦ ?_⟩
   have hs := Metric.isOpen_ball.subset_interior_iff.mpr hb
   exact ⟨x, hs (Metric.mem_ball_self hr), hs⟩
+
 private lemma inradius_zero_of_subsingleton {E : Type*} [PseudoMetricSpace E] [Subsingleton E]
     (P : Set E) : Convex.inradius P = 0 := by
   rw [Convex.inradius_def]; rcases P.eq_empty_or_nonempty with rfl | ⟨x₀, hx₀⟩; · simp
@@ -365,6 +401,7 @@ theorem two_mul_inradius_le_minimalWidth {P : Set E} (hbdd : Bornology.IsBounded
   · have : Subsingleton E := not_nontrivial_iff_subsingleton.mp hE
     rw [Set.minimalWidth_def, Set.sphere_strongDual_eq_empty_of_subsingleton, image_empty,
       Real.sInf_empty, inradius_zero_of_subsingleton, mul_zero]
+
 /-- In a finite-dimensional real normed space, `closure P` has the same inradius as `P`. -/
 theorem inradius_closure_eq [FiniteDimensional ℝ E] {P : Set E} (hP : Convex ℝ P) :
     Convex.inradius (closure P) = Convex.inradius P := by
@@ -380,6 +417,7 @@ theorem inradius_closure_eq [FiniteDimensional ℝ E] {P : Set E} (hP : Convex �
       Set.not_nonempty_iff_eq_empty.mp
         (mt hP.closure.interior_nonempty_iff_affineSpan_eq_top.mp hspan_cl),
       Set.not_nonempty_iff_eq_empty.mp hint]
+
 /-- Every bounded set in a proper real normed space with nonempty interior admits an inscribed
 closed ball of radius `Convex.inradius P` contained in `closure P`, centered at a point of `P`. -/
 theorem exists_closedBall_subset_closure_inradius [ProperSpace E] {P : Set E}
@@ -419,6 +457,7 @@ private lemma steinhagen_factor_mono {m d : ℕ} (hm : 1 ≤ m) (hmd : m ≤ d) 
         div_le_iff₀ (by positivity)]; nlinarith
   change f m ≤ f d; obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hmd; clear hmd
   induction t with | zero => simp | succ t ih => exact ih.trans (hstep (m + t) (by omega))
+
 private lemma steinhagen_choose_sum_identity (m p : ℕ) (hm : 1 ≤ m) (hp1 : 1 ≤ p) (hpm : p ≤ m) :
     (m : ℝ) * (m + 1 : ℝ) * ((Nat.choose (m - 1) (p - 1) : ℕ) : ℝ) =
       (p : ℝ) * ((m + 1 - p : ℕ) : ℝ) * ((Nat.choose (m + 1) p : ℕ) : ℝ) := by
@@ -434,6 +473,7 @@ private lemma steinhagen_choose_sum_identity (m p : ℕ) (hm : 1 ≤ m) (hp1 : 1
           rw [Nat.add_one_mul_choose_eq m q]; ring
   have hcast := congrArg (Nat.cast (R := ℝ)) hnat
   push_cast [show q + 1 ≤ m + 1 by omega] at hcast ⊢; simpa [Nat.add_sub_cancel] using hcast
+
 private lemma steinhagen_powersetCard_norm_sq_sum {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {ι : Type*} [Fintype ι] {m p : ℕ} (hm : 1 ≤ m) (hp1 : 1 ≤ p)
     (hcard : Fintype.card ι = m + 1) {z : ι → E} (hz : ∀ i, ‖z i‖ = 1)
@@ -497,6 +537,7 @@ private lemma steinhagen_powersetCard_norm_sq_sum {E : Type*} [NormedAddCommGrou
             ite_true, ← Finset.mul_sum]
     _ = ((Nat.choose (m - 1) (p - 1) : ℕ) : ℝ) * ∑ i : ι, w i ^ 2 := by
           rw [hdiag_sum, htot, mul_zero, add_zero, hdiff_c]
+
 private lemma steinhagen_exists_subset_norm_sq_ge {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {ι : Type*} [Fintype ι] {m : ℕ} (hm : 1 ≤ m)
     (hcard : Fintype.card ι = m + 1) {z : ι → E} (hz : ∀ i, ‖z i‖ = 1)
@@ -544,6 +585,7 @@ private lemma steinhagen_exists_subset_norm_sq_ge {E : Type*} [NormedAddCommGrou
     push_cast at hA_norm ⊢; rw [div_le_iff₀ (by positivity)] at hA_norm
     rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
     exact le_of_mul_le_mul_left (by nlinarith) hk_pos
+
 private lemma zero_mem_convexHull_support_contact {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
     {P : Set E} (hP : Convex ℝ P) (hbdd : Bornology.IsBounded P) (hint : (interior P).Nonempty)
@@ -754,17 +796,20 @@ theorem steinhagen {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P
     · rw [Set.minimalWidth_eq_zero_of_affineSpan_ne_top hbdd
         (mt hP.interior_nonempty_iff_affineSpan_eq_top.mpr hint)]
       refine mul_nonneg ?_ (Convex.inradius_nonneg P); split_ifs <;> positivity
+
 /-- **Steinhagen's theorem (odd dimension)**: $w_{\min}(P) \le 2 \sqrt{d}\, r(P)$. -/
 theorem steinhagen_odd {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P)
     (hodd : Odd (Module.finrank ℝ E)) :
     Set.minimalWidth P ≤ 2 * Real.sqrt (Module.finrank ℝ E : ℝ) * Convex.inradius P := by
   simpa [hodd] using steinhagen hbdd hP
+
 /-- **Steinhagen's theorem (even dimension)** for bounded convex sets. -/
 theorem steinhagen_even {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P)
     (heven : Even (Module.finrank ℝ E)) :
     Set.minimalWidth P ≤ 2 * ((Module.finrank ℝ E : ℝ) + 1) /
       Real.sqrt ((Module.finrank ℝ E : ℝ) + 2) * Convex.inradius P := by
   simpa [Nat.not_odd_iff_even.mpr heven] using steinhagen hbdd hP
+
 /-- **Steinhagen's inradius lower bound (odd dimension)**. -/
 theorem steinhagen_inradius_odd {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P)
     (hodd : Odd (Module.finrank ℝ E)) :
@@ -772,6 +817,7 @@ theorem steinhagen_inradius_odd {P : Set E} (hbdd : Bornology.IsBounded P) (hP :
   have : 0 < Module.finrank ℝ E := Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at hodd
   rw [div_le_iff₀ (by positivity), mul_comm (Convex.inradius P)]
   exact steinhagen_odd hbdd hP hodd
+
 /-- **Steinhagen's inradius lower bound (even dimension)**. -/
 theorem steinhagen_inradius_even {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P)
     (heven : Even (Module.finrank ℝ E)) :
@@ -780,6 +826,7 @@ theorem steinhagen_inradius_even {P : Set E} (hbdd : Bornology.IsBounded P) (hP 
   have hst := steinhagen_even hbdd hP heven
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)] at hst; linarith
+
 /-- **Steinhagen's theorem (inradius lower-bound form)**. -/
 theorem steinhagen_inradius {P : Set E} (hbdd : Bornology.IsBounded P) (hP : Convex ℝ P) :
     (if Odd (Module.finrank ℝ E) then (2 * Real.sqrt (Module.finrank ℝ E : ℝ))⁻¹
@@ -799,17 +846,20 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 theorem minimalWidth_le_steinhagen_odd (K : ConvexBody E) (hodd : Odd (Module.finrank ℝ E)) :
     K.minimalWidth ≤ 2 * Real.sqrt (Module.finrank ℝ E : ℝ) * Convex.inradius (K : Set E) :=
   Set.minimalWidth_coe K ▸ Convex.steinhagen_odd K.isBounded K.convex hodd
+
 /-- **Steinhagen's theorem for convex bodies (even dimension)**. -/
 theorem minimalWidth_le_steinhagen_even (K : ConvexBody E) (heven : Even (Module.finrank ℝ E)) :
     K.minimalWidth ≤ 2 * ((Module.finrank ℝ E : ℝ) + 1) /
       Real.sqrt ((Module.finrank ℝ E : ℝ) + 2) * Convex.inradius (K : Set E) :=
   Set.minimalWidth_coe K ▸ Convex.steinhagen_even K.isBounded K.convex heven
+
 /-- **Steinhagen's theorem for convex bodies**: upper bound on `K.minimalWidth`. -/
 theorem minimalWidth_le_steinhagen (K : ConvexBody E) :
     K.minimalWidth ≤ (if Odd (Module.finrank ℝ E) then 2 * Real.sqrt (Module.finrank ℝ E : ℝ)
       else 2 * ((Module.finrank ℝ E : ℝ) + 1) / Real.sqrt ((Module.finrank ℝ E : ℝ) + 2)) *
         Convex.inradius (K : Set E) :=
   Set.minimalWidth_coe K ▸ Convex.steinhagen K.isBounded K.convex
+
 /-- **Steinhagen's theorem for convex bodies (inradius lower-bound form)**. -/
 theorem le_inradius_steinhagen (K : ConvexBody E) :
     (if Odd (Module.finrank ℝ E) then (2 * Real.sqrt (Module.finrank ℝ E : ℝ))⁻¹
@@ -832,6 +882,7 @@ theorem Equilateral.maxEdgeLength_eq_dist {n : ℕ} {s : Affine.Simplex ℝ E n}
   rw [maxEdgeLength_def, vertexMaxEdgeLength_le_iff]; intro p q
   by_cases hpq : p = q; · subst hpq; simp
   · exact ((ha p q hpq).trans (ha i j hij).symm).le
+
 private lemma equilateral_dist_point_centroid_sq_of_const {V P : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [MetricSpace P] [NormedAddTorsor V P] {m : ℕ}
     {s : Affine.Simplex ℝ P m} {a : ℝ}
@@ -869,17 +920,20 @@ private lemma equilateral_dist_point_centroid_sq_of_const {V P : Type*} [NormedA
   have hk_row := hrow k; rw [hS] at hk_row; rw [dist_eq_norm_vsub V]
   refine mul_left_cancel₀ hm1_pos.ne' ?_
   rw [show (2 * (m : ℝ) + 2) = 2 * ((m : ℝ) + 1) by ring]; field_simp [hm1_pos.ne']; linarith
+
 private lemma sum_sub_centroid_eq_zero {n : ℕ} (s : Affine.Simplex ℝ E n) :
     ∑ i : Fin (n + 1), (s.points i - s.centroid) = 0 := by
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     ← Nat.cast_smul_eq_nsmul ℝ, s.centroid_eq_smul_sum, smul_smul, Nat.cast_add, Nat.cast_one,
     mul_inv_cancel₀ (by positivity : (n : ℝ) + 1 ≠ 0), one_smul, sub_self]
+
 /-- Every vertex of an equilateral $n$-simplex lies at squared distance `n/(2*(n+1)) * L^2`. -/
 theorem Equilateral.norm_sq_sub_centroid {n : ℕ} {s : Affine.Simplex ℝ E n}
     (hs : s.Equilateral) (i : Fin (n + 1)) :
     ‖s.points i - s.centroid‖ ^ 2 = (n : ℝ) / (2 * ((n : ℝ) + 1)) * s.maxEdgeLength ^ 2 := by
   rw [← dist_eq_norm, equilateral_dist_point_centroid_sq_of_const (V := E)
     (fun p q hpq ↦ (hs.maxEdgeLength_eq_dist hpq).symm) i]; ring
+
 /-- Distinct vertices of an equilateral $n$-simplex have inner product `-L^2/(2*(n+1))`. -/
 theorem Equilateral.inner_sub_centroid_of_ne {n : ℕ} {s : Affine.Simplex ℝ E n}
     (hs : s.Equilateral) {i j : Fin (n + 1)} (hij : i ≠ j) :
@@ -890,6 +944,7 @@ theorem Equilateral.inner_sub_centroid_of_ne {n : ℕ} {s : Affine.Simplex ℝ E
       abel, ← dist_eq_norm, ← hs.maxEdgeLength_eq_dist hij, hs.norm_sq_sub_centroid i,
     hs.norm_sq_sub_centroid j] at hsub
   field_simp [(by positivity : (n : ℝ) + 1 ≠ 0)] at hsub ⊢; linarith
+
 private lemma equilateral_inradius_eq {n : ℕ} [NeZero n] {s : Affine.Simplex ℝ E n}
     (hs : s.Equilateral) :
     s.inradius = s.maxEdgeLength / Real.sqrt (2 * (n : ℝ) * ((n : ℝ) + 1)) := by
@@ -932,6 +987,7 @@ private lemma equilateral_inradius_eq {n : ℕ} [NeZero n] {s : Affine.Simplex �
     mul_right_comm, ← Real.sqrt_mul (by positivity),
     show (((n : ℝ) + 1) / (2 * (n : ℝ))) * (2 * (n : ℝ) * ((n : ℝ) + 1)) = ((n : ℝ) + 1) ^ 2
       by field_simp [hn_pos.ne'], Real.sqrt_sq hn1_pos.le, mul_comm]
+
 /-- **Tight-frame identity for regular simplices**. -/
 theorem Equilateral.sum_inner_sub_centroid_sq {d : ℕ} [NeZero d] (hd : Module.finrank ℝ E = d)
     (s : Affine.Simplex ℝ E d) (hs : s.Equilateral) (u : E) :
@@ -977,6 +1033,7 @@ theorem Equilateral.sum_inner_sub_centroid_sq {d : ℕ} [NeZero d] (hd : Module.
   change ⟪∑ i : Fin (d + 1), ⟪v i, u⟫ • v i, u⟫ = ⟪(s.maxEdgeLength ^ 2 / 2) • u, u⟫ at hinner
   rw [sum_inner, real_inner_smul_left, real_inner_self_eq_norm_sq] at hinner
   exact (Finset.sum_congr rfl fun i _ ↦ by rw [real_inner_smul_left, sq]).trans hinner
+
 /-- For any full-dimensional $d$-simplex `s`, `Convex.inradius s.closedSimplex = s.inradius`. -/
 theorem inradius_closedSimplex_eq {d : ℕ} [NeZero d] (hd : Module.finrank ℝ E = d)
     (s : Affine.Simplex ℝ E d) : Convex.inradius s.closedSimplex = s.inradius := by
@@ -1020,6 +1077,7 @@ theorem inradius_closedSimplex_eq {d : ℕ} [NeZero d] (hd : Module.finrank ℝ 
     rw [Convex.inradius_def]
     exact le_csSup hS_bdd ⟨s.inradius_pos, s.incenter, s.closedSimplex_eq_closedInterior ▸
       s.interior_subset_closedInterior s.incenter_mem_interior, hball_sub⟩
+
 private lemma equilateral_inner_directionalWidth_eq [CompleteSpace E] {d : ℕ}
     (s : Affine.Simplex ℝ E d) (u : E) :
     sSup ((fun x : E ↦ ⟪x, u⟫) '' s.closedSimplex) +
@@ -1054,6 +1112,7 @@ private lemma equilateral_inner_directionalWidth_eq [CompleteSpace E] {d : ℕ}
     show (fun x : E ↦ ⟪x, -u⟫) = -f from funext fun x ↦ by rw [inner_neg_right, ← hnf]; rfl]
   change Set.directionalWidth s.closedSimplex f = _
   rw [hdw, Set.directionalWidth_def, hsup_pos, hsup_neg, sub_eq_add_neg]
+
 private lemma equilateral_inner_directionalWidth_lower_sq {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral)
     (u : E) (hu : u ∈ Metric.sphere (0 : E) 1) {K : ℝ}
@@ -1126,6 +1185,7 @@ private lemma equilateral_inner_directionalWidth_lower_sq {d : ℕ} [NeZero d]
     nlinarith [mul_nonneg (sq_nonneg (M - m)) (by positivity : 0 ≤ s.maxEdgeLength ^ 2 / 2)] :
     (2 * ((d : ℝ) + 1) * s.maxEdgeLength ^ 2) * (s.maxEdgeLength ^ 2 / 2) ≤
       (K * (M - m) ^ 2) * (s.maxEdgeLength ^ 2 / 2)) (by positivity)
+
 private lemma equilateral_minimalWidth_unit_witness [CompleteSpace E] {d : ℕ} [NeZero d]
     (s : Affine.Simplex ℝ E d) (hs : s.Equilateral) {p : ℕ} (hp1 : 1 ≤ p) (hpd : p ≤ d) :
     ∃ u₀ : E, ‖u₀‖ = 1 ∧ 0 ≤ sSup ((fun x : E ↦ ⟪x, u₀⟫) '' s.closedSimplex) +
@@ -1192,6 +1252,7 @@ private lemma equilateral_minimalWidth_unit_witness [CompleteSpace E] {d : ℕ} 
     field_simp [(by positivity : (d : ℝ) + 1 ≠ 0), norm_ne_zero_iff.mpr hw₁_ne]
   rw [hsup_eq, hinf_eq, hdiff]; refine ⟨by positivity, ?_⟩; rw [div_pow, mul_pow, hw₁_sq]
   field_simp [hp_pos.ne', hqp_pos.ne', hL.ne', (by positivity : (d : ℝ) + 1 ≠ 0)]; ring
+
 private lemma equilateral_minimalWidth_of_K_and_p {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral)
     {c K : ℝ} (hc_nn : 0 ≤ c) (hK_pos : 0 < K)
@@ -1225,6 +1286,7 @@ private lemma equilateral_minimalWidth_of_K_and_p {d : ℕ} [NeZero d]
       ⟨u₀, mem_sphere_zero_iff_norm.mpr hu₀_norm, hupper_u₀⟩)
     (le_csInf ⟨_, u₀, mem_sphere_zero_iff_norm.mpr hu₀_norm, rfl⟩
       fun _ ⟨u, hu, h⟩ ↦ h ▸ hlower u hu)
+
 /-- **Exact minimal width of an odd-dimensional regular $d$-simplex**. -/
 theorem Equilateral.minimalWidth_closedSimplex_odd {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral) (hodd : Odd d) :
@@ -1240,6 +1302,7 @@ theorem Equilateral.minimalWidth_closedSimplex_odd {d : ℕ} [NeZero d]
   rw [show d + 1 - p = p by omega]
   have hp_real : 2 * (p : ℝ) = (d : ℝ) + 1 := by exact_mod_cast hp_eq
   nlinarith
+
 /-- **Exact minimal width of an even-dimensional regular $d$-simplex**. -/
 theorem Equilateral.minimalWidth_closedSimplex_even {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral)
@@ -1265,6 +1328,7 @@ theorem Equilateral.minimalWidth_closedSimplex_even {d : ℕ} [NeZero d]
   rw [show d + 1 - p = p + 1 by omega]; push_cast
   have hp_real : 2 * (p : ℝ) = (d : ℝ) := by exact_mod_cast hp_eq
   nlinarith
+
 /-- **Exact minimal width of a regular $d$-simplex**. -/
 theorem Equilateral.minimalWidth_closedSimplex {d : ℕ} [NeZero d] (hd : Module.finrank ℝ E = d)
     (s : Affine.Simplex ℝ E d) (hs : s.Equilateral) :
@@ -1275,6 +1339,7 @@ theorem Equilateral.minimalWidth_closedSimplex {d : ℕ} [NeZero d] (hd : Module
   · simp only [hodd, ite_true]; exact hs.minimalWidth_closedSimplex_odd hd s hodd
   · simp only [hodd, ite_false]
     exact hs.minimalWidth_closedSimplex_even hd s (Nat.not_odd_iff_even.mp hodd)
+
 /-- Specialization of `Equilateral.minimalWidth_closedSimplex` to unit-edge regular simplices. -/
 theorem Equilateral.minimalWidth_closedSimplex_of_maxEdgeLength_eq_one {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral)
@@ -1282,6 +1347,7 @@ theorem Equilateral.minimalWidth_closedSimplex_of_maxEdgeLength_eq_one {d : ℕ}
     Set.minimalWidth s.closedSimplex = if Odd d then Real.sqrt (2 / ((d : ℝ) + 1))
       else Real.sqrt (2 * ((d : ℝ) + 1)) / Real.sqrt ((d : ℝ) * ((d : ℝ) + 2)) := by
   rw [hs.minimalWidth_closedSimplex hd s, hL, mul_one]
+
 /-- Every full-dimensional regular $d$-simplex attains equality in Steinhagen's theorem. -/
 theorem Equilateral.minimalWidth_closedSimplex_eq_steinhagen {d : ℕ} [NeZero d]
     (hd : Module.finrank ℝ E = d) (s : Affine.Simplex ℝ E d) (hs : s.Equilateral) :
@@ -1318,6 +1384,7 @@ private lemma maxEdgeLength_equilateralTriangle2D : equilateralTriangle2D.maxEdg
   rw [equilateral_equilateralTriangle2D.maxEdgeLength_eq_dist (by decide : (0 : Fin 3) ≠ 1)]
   exact (sq_eq_sq₀ dist_nonneg zero_le_one).mp <| by
     rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]; norm_num [Real.dist_eq]
+
 /-- `equilateralTriangle2D` in $\mathbb{R}^2$ has minimal width `Real.sqrt 3 / 2`. -/
 theorem minimalWidth_closedSimplex_equilateralTriangle2D :
     Set.minimalWidth equilateralTriangle2D.closedSimplex = Real.sqrt 3 / 2 := by
@@ -1327,6 +1394,7 @@ theorem minimalWidth_closedSimplex_equilateralTriangle2D :
   exact (sq_eq_sq₀ (by positivity) (by positivity)).mp <| by
     rw [div_pow, div_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity),
       Real.sq_sqrt (by positivity)]; norm_num
+
 /-- `equilateralTriangle2D` in $\mathbb{R}^2$ has convex-set inradius `Real.sqrt 3 / 6`. -/
 theorem inradius_closedSimplex_equilateralTriangle2D :
     Convex.inradius equilateralTriangle2D.closedSimplex = Real.sqrt 3 / 6 := by
@@ -1336,6 +1404,7 @@ theorem inradius_closedSimplex_equilateralTriangle2D :
   exact (sq_eq_sq₀ (by positivity) (by positivity)).mp <| by
     rw [div_pow, div_pow, one_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
     norm_num
+
 /-- Planar sharpness witness ($d = 2$): `equilateralTriangle2D` attains Steinhagen equality. -/
 theorem steinhagen_equality_equilateralTriangle2D :
     Set.minimalWidth equilateralTriangle2D.closedSimplex =
@@ -1356,6 +1425,7 @@ theorem equilateral_regularTetrahedron : regularTetrahedron.Equilateral := by
     | exact (hij rfl).elim
     | (change dist (WithLp.toLp 2 _) (WithLp.toLp 2 _) ^ 2 = _
        rw [hvec, mul_pow, h2]; norm_num)
+
 /-- `EuclideanGeometry.regularTetrahedron` has edge length `2 * Real.sqrt 2`. -/
 theorem maxEdgeLength_regularTetrahedron :
     regularTetrahedron.maxEdgeLength = 2 * Real.sqrt 2 := by
@@ -1363,6 +1433,7 @@ theorem maxEdgeLength_regularTetrahedron :
   exact (sq_eq_sq₀ dist_nonneg (by positivity)).mp <| by
     rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_three, mul_pow, Real.sq_sqrt (by positivity)]
     norm_num [Real.dist_eq]
+
 /-- `EuclideanGeometry.regularTetrahedron` in $\mathbb{R}^3$ has minimal width `2`. -/
 theorem minimalWidth_closedSimplex_regularTetrahedron :
     Set.minimalWidth regularTetrahedron.closedSimplex = 2 := by
@@ -1370,11 +1441,13 @@ theorem minimalWidth_closedSimplex_regularTetrahedron :
     regularTetrahedron (by decide : Odd 3), maxEdgeLength_regularTetrahedron]
   exact (sq_eq_sq₀ (by positivity) (by positivity)).mp <| by
     rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]; norm_num
+
 /-- `EuclideanGeometry.regularTetrahedron` in $\mathbb{R}^3$ has convex-set inradius `1 / √3`. -/
 theorem inradius_closedSimplex_regularTetrahedron :
     Convex.inradius regularTetrahedron.closedSimplex = 1 / Real.sqrt 3 := by
   rw [Affine.Simplex.inradius_closedSimplex_eq finrank_euclideanSpace_fin regularTetrahedron,
     inradius_regularTetrahedron]
+
 /-- Three-dimensional sharpness witness ($d = 3$): `regularTetrahedron` attains equality. -/
 theorem steinhagen_equality_regularTetrahedron :
     Set.minimalWidth regularTetrahedron.closedSimplex =

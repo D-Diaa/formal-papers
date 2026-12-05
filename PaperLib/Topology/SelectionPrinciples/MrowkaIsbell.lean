@@ -48,6 +48,7 @@ def IsAlmostDisjointFamily (𝒜 : Set (Set ℕ)) : Prop :=
 lemma isAlmostDisjointFamily_def (𝒜 : Set (Set ℕ)) :
     IsAlmostDisjointFamily 𝒜 ↔
       (∀ A ∈ 𝒜, A.Infinite) ∧ ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ≠ B → (A ∩ B).Finite := Iff.rfl
+
 @[simp, grind =] theorem isAlmostDisjointFamily_iff (𝒜 : Set (Set ℕ)) :
     IsAlmostDisjointFamily 𝒜 ↔
       (∀ A ∈ 𝒜, A.Infinite) ∧ ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ≠ B → (A ∩ B).Finite := Iff.rfl
@@ -62,6 +63,7 @@ lemma isMaximalAlmostDisjointFamily_def (𝒜 : Set (Set ℕ)) :
     IsMaximalAlmostDisjointFamily 𝒜 ↔
       IsAlmostDisjointFamily 𝒜 ∧ 𝒜.Infinite ∧
         ∀ S : Set ℕ, S.Infinite → ∃ A ∈ 𝒜, (S ∩ A).Infinite := Iff.rfl
+
 @[simp, grind =] theorem isMaximalAlmostDisjointFamily_iff (𝒜 : Set (Set ℕ)) :
     IsMaximalAlmostDisjointFamily 𝒜 ↔
       ((∀ A ∈ 𝒜, A.Infinite) ∧ ∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ≠ B → (A ∩ B).Finite) ∧
@@ -108,6 +110,7 @@ def treeBranchSet (α : ℕ → Bool) : Set ℕ :=
 lemma treeBranchSet_def (α : ℕ → Bool) :
     treeBranchSet α =
       Set.range (fun n ↦ Encodable.encode (List.ofFn (fun i : Fin n ↦ α i))) := by rfl
+
 @[simp, grind =] theorem mem_treeBranchSet {α : ℕ → Bool} {m : ℕ} :
     m ∈ treeBranchSet α ↔ ∃ n : ℕ, Encodable.encode (List.ofFn (fun i : Fin n ↦ α i)) = m :=
   Iff.rfl
@@ -146,6 +149,7 @@ $\mathbb{N} \to \mathrm{Bool}$. -/
 def treeBranchFamily : Set (Set ℕ) := Set.range treeBranchSet
 
 lemma treeBranchFamily_def : treeBranchFamily = Set.range treeBranchSet := by rfl
+
 @[simp, grind =] theorem mem_treeBranchFamily {A : Set ℕ} :
     A ∈ treeBranchFamily ↔ ∃ α : ℕ → Bool, treeBranchSet α = A := Iff.rfl
 
@@ -227,21 +231,27 @@ variable {𝒜 : Set (Set ℕ)}
 
 /-- Inclusion of an isolated natural number $n \in \mathbb{N}$ into $\Psi(\mathcal{A})$. -/
 @[expose] def nat (n : ℕ) : PsiSpace 𝒜 := Sum.inl n
+
 /-- Inclusion of a remainder point $A \in \mathcal{A}$ into $\Psi(\mathcal{A})$. -/
 @[expose] def rem (A : 𝒜) : PsiSpace 𝒜 := Sum.inr A
 
 lemma nat_def (n : ℕ) : (nat n : PsiSpace 𝒜) = Sum.inl n := rfl
+
 lemma rem_def (A : 𝒜) : (rem A : PsiSpace 𝒜) = Sum.inr A := rfl
 
 @[simp, grind =] lemma nat_inj {m n : ℕ} : (nat m : PsiSpace 𝒜) = nat n ↔ m = n :=
   Sum.inl_injective.eq_iff
+
 @[simp, grind =] lemma rem_inj {A B : 𝒜} : (rem A : PsiSpace 𝒜) = rem B ↔ A = B :=
   Sum.inr_injective.eq_iff
+
 @[simp] lemma nat_ne_rem (n : ℕ) (A : 𝒜) : (nat n : PsiSpace 𝒜) ≠ rem A := Sum.inl_ne_inr
+
 @[simp] lemma rem_ne_nat (A : 𝒜) (n : ℕ) : (rem A : PsiSpace 𝒜) ≠ nat n := Sum.inr_ne_inl
 
 /-- The inclusion `PsiSpace.nat` is injective. -/
 theorem nat_injective : Injective (nat (𝒜 := 𝒜)) := fun _ _ ↦ nat_inj.mp
+
 /-- The inclusion `PsiSpace.rem` is injective. -/
 theorem rem_injective : Injective (rem (𝒜 := 𝒜)) := fun _ _ ↦ rem_inj.mp
 
@@ -289,8 +299,10 @@ def psiBasicNbhd (A : 𝒜) (F : Set ℕ) : Set (PsiSpace 𝒜) :=
 
 lemma psiBasicNbhd_def (A : 𝒜) (F : Set ℕ) :
     psiBasicNbhd A F = {PsiSpace.rem A} ∪ (PsiSpace.nat '' ((A : Set ℕ) \ F)) := by rfl
+
 @[simp, grind =] theorem mem_psiBasicNbhd_nat {A : 𝒜} {F : Set ℕ} {n : ℕ} :
     PsiSpace.nat n ∈ psiBasicNbhd A F ↔ n ∈ (A : Set ℕ) ∧ n ∉ F := by simp [psiBasicNbhd]
+
 @[simp, grind =] theorem mem_psiBasicNbhd_rem {A B : 𝒜} {F : Set ℕ} :
     PsiSpace.rem B ∈ psiBasicNbhd A F ↔ B = A := by simp [psiBasicNbhd]
 

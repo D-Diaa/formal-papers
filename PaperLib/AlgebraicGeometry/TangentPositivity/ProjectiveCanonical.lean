@@ -285,10 +285,15 @@ section ChartForms
 variable (k : Type u) [Field k] (d : ℕ)
 
 private abbrev 𝒜mv := MvPolynomial.homogeneousSubmodule (Fin (d + 1)) k
+
 private abbrev Pmv := coordProjectiveSpace k (Fin (d + 1))
+
 private abbrev Umv (i : Fin (d + 1)) : (Pmv k d).Opens := coordBasicOpen k (Fin (d + 1)) i
+
 private abbrev Ωmv : (Pmv k d).Modules := (Pmv k d).relativeDifferentials k
+
 private abbrev Λmv : (Pmv k d).Modules := extSheaf (Pmv k d) (Ωmv k d) d
+
 private def Omv : (Pmv k d).Modules := Proj.twistingSheaf (𝒜mv k d) (-(d + 1 : ℤ))
 
 private def coordAway (i a : Fin (d + 1)) : Away (𝒜mv k d) (MvPolynomial.X i) :=

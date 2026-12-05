@@ -234,6 +234,7 @@ theorem IsPeriodicAt.exp_sub_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) {u
     Complex.exp (Complex.I * (τ : ℂ) * ((θ₁ - θ₂ : ℝ) : ℂ)) = 1 :=
   (norm_quantumWalk_diag_eq_one_iff_forall_exp_sub_eq_one hM u τ).mp
     ((isPeriodicAt_iff_norm_eq_one hM u τ).mp h).2 θ₁ h₁ θ₂ h₂
+
 /-- Spectral phase characterization of periodicity at `u` for real Hermitian `M`. -/
 theorem isPeriodicAt_iff_forall_exp_sub_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian) (u : V)
     (τ : ℝ) :
@@ -241,6 +242,7 @@ theorem isPeriodicAt_iff_forall_exp_sub_eq_one {M : Matrix V V ℝ} (hM : M.IsHe
       0 < τ ∧ ∀ θ₁ ∈ M.eigenvalueSupport u, ∀ θ₂ ∈ M.eigenvalueSupport u,
         Complex.exp (Complex.I * (τ : ℂ) * ((θ₁ - θ₂ : ℝ) : ℂ)) = 1 := by
   rw [isPeriodicAt_iff_norm_eq_one hM, norm_quantumWalk_diag_eq_one_iff_forall_exp_sub_eq_one hM]
+
 /-- When `M.eigenvalueSupport u = {θ}`, `U_M(t) e_u = exp (i t θ) e_u` for every `t : ℝ`. -/
 theorem quantumWalk_mulVec_single_of_eigenvalueSupport_eq_singleton {M : Matrix V V ℝ}
     (hM : M.IsHermitian) {u : V} {θ : ℝ} (hsupp : M.eigenvalueSupport u = {θ}) (t : ℝ) :
@@ -252,12 +254,14 @@ theorem quantumWalk_mulVec_single_of_eigenvalueSupport_eq_singleton {M : Matrix 
     simpa [hsupp] using sum_realSpectralProj_eigenvalueSupport_diag hM u
   rw [quantumWalk_apply_eq_sum_eigenvalueSupport hM, hsupp, Finset.sum_singleton, h1,
     Complex.ofReal_one, mul_one]
+
 /-- If `|σ_u(M)| = 1`, then vertex `u` is periodic. -/
 theorem isPeriodic_of_card_eigenvalueSupport_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u : V} (hcard : (M.eigenvalueSupport u).card = 1) : M.IsPeriodic u := by
   obtain ⟨θ, hsupp⟩ := Finset.card_eq_one.mp hcard
   exact ⟨1, one_pos, Complex.exp (Complex.I * (1 : ℂ) * (θ : ℂ)), norm_exp_I_mul_real 1 θ,
     quantumWalk_mulVec_single_of_eigenvalueSupport_eq_singleton hM hsupp 1⟩
+
 /-- If `|σ_u(M)| = 1`, then `M.minPeriod u = 0`. -/
 theorem minPeriod_eq_zero_of_card_eigenvalueSupport_eq_one {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u : V} (hcard : (M.eigenvalueSupport u).card = 1) : M.minPeriod u = 0 := by
@@ -268,6 +272,7 @@ theorem minPeriod_eq_zero_of_card_eigenvalueSupport_eq_one {M : Matrix V V ℝ} 
       norm_exp_I_mul_real τ θ,
       quantumWalk_mulVec_single_of_eigenvalueSupport_eq_singleton hM hsupp τ⟩⟩
   rw [minPeriod_def, hset, csInf_Ioi]
+
 /-- When `|σ_u(M)| ≥ 2` and `u` is periodic, `0 < M.minPeriod u`. -/
 theorem minPeriod_pos {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
     (hcard : 2 ≤ (M.eigenvalueSupport u).card) (hper : M.IsPeriodic u) : 0 < M.minPeriod u := by
@@ -295,6 +300,7 @@ theorem isPeriodicAt_minPeriod {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
       ((hP _).mpr ((isPeriodicAt_iff_norm_eq_one hM u t₁).mp ht₁_mem).2)
       ((hP _).mpr ((isPeriodicAt_iff_norm_eq_one hM u t₂).mp ht₂_mem).2))⟩
   linarith [minPeriod_le_of_isPeriodicAt hdiff, minPeriod_le_of_isPeriodicAt ht₂_mem]
+
 /-- When `|σ_u(M)| ≥ 2` and `u` is periodic, `‖U_M(t)_{u, u}‖ = 1` iff
 `t ∈ AddSubgroup.zmultiples (M.minPeriod u)`. -/
 theorem period_mem_zmultiples_minPeriod {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
@@ -320,6 +326,7 @@ theorem period_mem_zmultiples_minPeriod {M : Matrix V V ℝ} (hM : M.IsHermitian
       have : t = (k : ℝ) * M.minPeriod u := by dsimp [r] at hr_zero; linarith
       simpa [zsmul_eq_mul] using this.symm⟩
   · obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp ht; exact (hP _).mp (P.zsmul_mem hρ_mem k)
+
 /-- When `|σ_u(M)| ≥ 2` and `u` is periodic, `τ` is a period of `u` iff `τ = k * M.minPeriod u`
 for some `0 < k : ℕ`. -/
 theorem isPeriodicAt_iff_exists_nat_mul_minPeriod {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
@@ -334,6 +341,7 @@ theorem isPeriodicAt_iff_exists_nat_mul_minPeriod {M : Matrix V V ℝ} (hM : M.I
     exact ⟨k.toNat, Int.lt_toNat.mpr hk_pos, by
       rw [← hmul]; congr 1; exact_mod_cast (Int.toNat_of_nonneg hk_pos.le).symm⟩
   · subst hτ; exact ⟨mul_pos (Nat.cast_pos.mpr hk) hρ_pos, (k : ℤ), by simp [zsmul_eq_mul]⟩
+
 /-- Distinct strongly cospectral vertices `u ≠ v` of a real Hermitian matrix have `|σ_u(M)| ≥ 2`.
 -/
 theorem AreStronglyCospectral.card_eigenvalueSupport_ge_two {M : Matrix V V ℝ} (hM : M.IsHermitian)
@@ -362,6 +370,7 @@ theorem AreStronglyCospectral.card_eigenvalueSupport_ge_two {M : Matrix V V ℝ}
     have hu0 := congrFun heq u; simp [hne] at hu0
   rw [← hunion, Finset.card_union_of_disjoint hdisj]
   exact Nat.add_le_add (Finset.card_pos.mpr hpos_ne) (Finset.card_pos.mpr hneg_ne)
+
 /-- PST between `u` and `v` at `τ` forces strong cospectrality for real Hermitian `M`. -/
 theorem HasPerfectStateTransferAt.areStronglyCospectral {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u v : V} {τ : ℝ} (h : M.HasPerfectStateTransferAt u v τ) : M.AreStronglyCospectral u v := by
@@ -381,32 +390,39 @@ theorem HasPerfectStateTransferAt.areStronglyCospectral {M : Matrix V V ℝ} (hM
     rcases complex_eq_one_or_neg_one hnorm him with h1 | hneg
     · left; rw [hvu, h1, Complex.one_re, one_smul]
     · right; rw [hvu, hneg, Complex.neg_re, Complex.one_re, neg_one_smul, neg_neg]
+
 /-- PST between `u` and `v` forces strong cospectrality for real Hermitian `M`. -/
 theorem HasPerfectStateTransfer.areStronglyCospectral {M : Matrix V V ℝ} (hM : M.IsHermitian)
     {u v : V} (hpst : M.HasPerfectStateTransfer u v) : M.AreStronglyCospectral u v :=
   let ⟨_, hτ⟩ := hpst; hτ.areStronglyCospectral hM
+
 /-- PST between `u` and `v` forces `2 ≤ (M.eigenvalueSupport u).card`. -/
 theorem HasPerfectStateTransfer.card_eigenvalueSupport_ge_two {M : Matrix V V ℝ}
     (hM : M.IsHermitian) {u v : V} (hpst : M.HasPerfectStateTransfer u v) :
     2 ≤ (M.eigenvalueSupport u).card :=
   let ⟨_, hτ⟩ := hpst; (hτ.areStronglyCospectral hM).card_eigenvalueSupport_ge_two hM hτ.1
+
 /-- PST between `u` and `v` implies that `u` is periodic. -/
 theorem HasPerfectStateTransfer.isPeriodic {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (hpst : M.HasPerfectStateTransfer u v) : M.IsPeriodic u :=
   let ⟨τ, hτ⟩ := hpst; ⟨2 * τ, hτ.isPeriodicAt_two_mul hM⟩
+
 /-- Cospectral vertices have identical periodic times. -/
 theorem AreCospectral.isPeriodicAt_iff {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (hcos : M.AreCospectral u v) (τ : ℝ) : M.IsPeriodicAt u τ ↔ M.IsPeriodicAt v τ := by
   rw [isPeriodicAt_iff_forall_exp_sub_eq_one hM, isPeriodicAt_iff_forall_exp_sub_eq_one hM,
     hcos.eigenvalueSupport_eq]
+
 /-- Cospectral vertices have identical minimum periods. -/
 theorem AreCospectral.minPeriod_eq {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (hcos : M.AreCospectral u v) : M.minPeriod u = M.minPeriod v := by
   simp only [minPeriod_def]; exact congrArg sInf (Set.ext (hcos.isPeriodicAt_iff hM))
+
 /-- PST between `u` and `v` forces `M.minPeriod u = M.minPeriod v`. -/
 theorem HasPerfectStateTransfer.minPeriod_eq {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (hpst : M.HasPerfectStateTransfer u v) : M.minPeriod u = M.minPeriod v :=
   (hpst.areStronglyCospectral hM).areCospectral.minPeriod_eq hM
+
 /-- When PST occurs between `u` and `v`, the PST times are precisely `(2 * k + 1) * ρ_M(u) / 2`
 for `k : ℕ`. -/
 theorem hasPerfectStateTransferAt_iff_odd_mul_minPeriod_div_two {M : Matrix V V ℝ}
@@ -450,6 +466,7 @@ theorem hasPerfectStateTransferAt_iff_odd_mul_minPeriod_div_two {M : Matrix V V 
     by rw [norm_mul, hγ, one_mul]; exact hn_norm, ?_⟩
   rw [hτ_eq, M.quantumWalk_add, ← Matrix.mulVec_mulVec, hμ_vec, Matrix.mulVec_smul, hγ_vec,
     smul_smul, mul_comm γ μ]
+
 /-- When PST occurs between `u` and `v`, `M.minPSTTime u v = M.minPeriod u / 2`. -/
 theorem HasPerfectStateTransfer.minPSTTime_eq_minPeriod_div_two {M : Matrix V V ℝ}
     (hM : M.IsHermitian) {u v : V} (hpst : M.HasPerfectStateTransfer u v) :
@@ -460,6 +477,7 @@ theorem HasPerfectStateTransfer.minPSTTime_eq_minPeriod_div_two {M : Matrix V V 
   obtain ⟨k, rfl⟩ := (hasPerfectStateTransferAt_iff_odd_mul_minPeriod_div_two hM hpst τ).mp hτ
   have h1 : (1 : ℝ) ≤ 2 * (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
   nlinarith [minPeriod_nonneg M u]
+
 /-- When PST occurs between `u` and `v`, `0 < M.minPSTTime u v`. -/
 theorem HasPerfectStateTransfer.minPSTTime_pos {M : Matrix V V ℝ} (hM : M.IsHermitian) {u v : V}
     (hpst : M.HasPerfectStateTransfer u v) : 0 < M.minPSTTime u v :=
@@ -518,6 +536,7 @@ theorem isPeriodic_iff_satisfiesRatioCondition {M : Matrix V V ℝ} (hM : M.IsHe
       rw [show τ * (lam₁ - θ) = (2 * Real.pi * (D : ℝ)) * ((lam₁ - θ) / (lam₁ - lam₂)) by
           dsimp [τ]; ring, ← hr_spec θ hθ, hcast, hDq]
       field_simp [Nat.cast_ne_zero.mpr (r θ).den_nz]; rw [Int.cast_mul, Int.cast_natCast]
+
 /-- When `|σ_u(M)| = 2` with eigenvalues `lam₂ < lam₁`, `u` is periodic with exact minimum period
 `2 * π / (lam₁ - lam₂)`. -/
 theorem minPeriod_eq_two_pi_div_of_card_eq_two {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
@@ -541,6 +560,7 @@ theorem minPeriod_eq_two_pi_div_of_card_eq_two {M : Matrix V V ℝ} (hM : M.IsHe
   have hper : M.IsPeriodic u := ⟨τ, hper_at⟩
   exact ⟨hper, le_antisymm (minPeriod_le_of_isPeriodicAt hper_at)
     (periodLowerBound_of_lt hM h₁ h₂ hlt (isPeriodicAt_minPeriod hM (by omega) hper))⟩
+
 /-- Exact minimum period formula via reduced rational ratios and `Finset.lcm` when `u` is
 periodic and `lam₂ < lam₁` lie in `M.eigenvalueSupport u`. -/
 theorem minPeriod_eq_two_pi_mul_lcm_div {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}
@@ -601,6 +621,7 @@ theorem minPeriod_eq_two_pi_mul_lcm_div {M : Matrix V V ℝ} (hM : M.IsHermitian
   refine le_antisymm (minPeriod_le_of_isPeriodicAt hper_at) ?_
   change 2 * Real.pi * (Q : ℝ) / (lam₁ - lam₂) ≤ M.minPeriod u
   rw [div_le_iff₀ hdiff_pos, hk]; nlinarith [Real.pi_pos]
+
 /-- When `|σ_u(M)| ≥ 3` and `u` is periodic, letting `λ = max σ_u(M)` and `μ = min σ_u(M)`,
 we have `4 * π / (λ - μ) ≤ M.minPeriod u` and `2 * π / (λ - μ) < M.minPeriod u`. -/
 theorem four_pi_div_le_minPeriod_of_three_le {M : Matrix V V ℝ} (hM : M.IsHermitian) {u : V}

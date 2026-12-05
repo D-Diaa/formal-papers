@@ -467,8 +467,10 @@ one edgeless graph. -/
 
 @[simp, grind =] public lemma kssvThreeExtremalGraphs_zero (V : Type*) :
     kssvThreeExtremalGraphs V 0 = ⊤ := rfl
+
 @[simp, grind =] public lemma kssvThreeExtremalGraphs_one (V : Type*) :
     kssvThreeExtremalGraphs V 1 = ⊤ := rfl
+
 @[simp, grind =] public lemma kssvThreeExtremalGraphs_two (V : Type*) :
     kssvThreeExtremalGraphs V 2 = ⊥ := rfl
 

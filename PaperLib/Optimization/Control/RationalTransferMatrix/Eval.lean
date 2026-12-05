@@ -243,7 +243,9 @@ theorem evalInfty_def (r : RatFunc ℝ) :
   rfl
 
 @[simp, grind =] lemma evalInfty_zero : (0 : RatFunc ℝ).evalInfty = 0 := by simp [evalInfty]
+
 @[simp, grind =] lemma evalInfty_one : (1 : RatFunc ℝ).evalInfty = 1 := by simp [evalInfty]
+
 @[simp, grind =] lemma evalInfty_C (c : ℝ) : (RatFunc.C c).evalInfty = c := by simp [evalInfty]
 
 @[simp, grind =] lemma evalInfty_neg (r : RatFunc ℝ) : (-r).evalInfty = -r.evalInfty := by

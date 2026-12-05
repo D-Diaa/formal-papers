@@ -38,18 +38,23 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 private def greedyBallStepSet (γ : ℝ → X) (b δ x : ℝ) : Set ℝ :=
   {t : ℝ | t ∈ Icc x b ∧ ∀ s ∈ Icc x t, dist (γ s) (γ x) ≤ δ}
+
 private noncomputable def greedyBallStep (γ : ℝ → X) (b δ x : ℝ) : ℝ :=
   sSup (greedyBallStepSet γ b δ x)
+
 private lemma self_mem_greedyBallStepSet (γ : ℝ → X) {b δ x : ℝ} (hxb : x ≤ b) (hδ : 0 ≤ δ) :
     x ∈ greedyBallStepSet γ b δ x := by
   refine ⟨⟨le_rfl, hxb⟩, fun s hs ↦ ?_⟩
   rcases le_antisymm hs.2 hs.1 with rfl; simpa using hδ
+
 private lemma bddAbove_greedyBallStepSet (γ : ℝ → X) (b δ x : ℝ) :
     BddAbove (greedyBallStepSet γ b δ x) := ⟨b, fun _ ht ↦ ht.1.2⟩
+
 private lemma greedyBallStep_mem_Icc (γ : ℝ → X) {b δ x : ℝ} (hxb : x ≤ b) (hδ : 0 ≤ δ) :
     greedyBallStep γ b δ x ∈ Icc x b :=
   ⟨le_csSup (bddAbove_greedyBallStepSet γ b δ x) (self_mem_greedyBallStepSet γ hxb hδ),
     csSup_le ⟨x, self_mem_greedyBallStepSet γ hxb hδ⟩ fun _ ht ↦ ht.1.2⟩
+
 private lemma dist_le_of_mem_Icc_greedyBallStep {γ : ℝ → X} {a b δ x : ℝ}
     (hγ : ContinuousOn γ (Icc a b)) (hx : x ∈ Icc a b) (hδ : 0 ≤ δ)
     {s : ℝ} (hs : s ∈ Icc x (greedyBallStep γ b δ x)) : dist (γ s) (γ x) ≤ δ := by
@@ -76,6 +81,7 @@ private lemma dist_le_of_mem_Icc_greedyBallStep {γ : ℝ → X} {a b δ x : ℝ
       linarith [hball hu_ab hu_dist, hlt u hu_Ico,
         dist_triangle (γ (greedyBallStep γ b δ x)) (γ u) (γ x),
         dist_comm (γ (greedyBallStep γ b δ x)) (γ u)]
+
 private lemma le_dist_greedyBallStep_of_lt {γ : ℝ → X} {a b δ x : ℝ}
     (hγ : ContinuousOn γ (Icc a b)) (hx : x ∈ Icc a b) (hδ : 0 < δ)
     (hlt : greedyBallStep γ b δ x < b) : δ ≤ dist (γ (greedyBallStep γ b δ x)) (γ x) := by
@@ -96,9 +102,11 @@ private lemma le_dist_greedyBallStep_of_lt {γ : ℝ → X} {a b δ x : ℝ}
         linarith [hs.2.trans (min_le_right b (y + r / 2))]
       linarith [hball hs_ab hs_dist, dist_triangle (γ s) (γ y) (γ x)]
   exact hyt.not_ge (le_csSup (bddAbove_greedyBallStepSet γ b δ x) ht_mem)
+
 private noncomputable def greedyBallSeq (γ : ℝ → X) (a b δ : ℝ) : ℕ → ℝ
   | 0 => a
   | k + 1 => greedyBallStep γ b δ (greedyBallSeq γ a b δ k)
+
 private lemma greedyBallSeq_mem_Icc (γ : ℝ → X) {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 ≤ δ) (k : ℕ) :
     greedyBallSeq γ a b δ k ∈ Icc a b := by
   induction k with
@@ -106,10 +114,12 @@ private lemma greedyBallSeq_mem_Icc (γ : ℝ → X) {a b δ : ℝ} (hab : a ≤
   | succ k ih =>
     have h1 := greedyBallStep_mem_Icc γ ih.2 hδ
     exact ⟨ih.1.trans h1.1, h1.2⟩
+
 private lemma monotone_greedyBallSeq (γ : ℝ → X) {a b δ : ℝ} (hab : a ≤ b) (hδ : 0 ≤ δ) :
     Monotone (greedyBallSeq γ a b δ) :=
   monotone_nat_of_le_succ fun k ↦
     (greedyBallStep_mem_Icc γ (greedyBallSeq_mem_Icc γ hab hδ k).2 hδ).1
+
 private lemma greedyBallSeq_eq_right {γ : ℝ → X} {a b p δ : ℝ} (hab : a ≤ b) (hp : 0 < p)
     (hδ : 0 < δ) (hcont : ContinuousOn γ (Icc a b)) (hvar : HasFinitePVariationOn p γ (Icc a b)) :
     greedyBallSeq γ a b δ (⌊(pVariationSeminorm p γ (Icc a b) / δ) ^ p⌋₊ + 1) = b := by
@@ -136,6 +146,7 @@ private lemma greedyBallSeq_eq_right {γ : ℝ → X} {a b p δ : ℝ} (hab : a 
     exact (le_div_iff₀ (Real.rpow_pos_of_pos hδ p)).mpr hsum
   have hgt : R < (N : ℝ) := by exact_mod_cast Nat.lt_floor_add_one R
   exact hgt.not_ge hdiv
+
 /-- **Greedy closed-ball metric-entropy cover.** For any `[PseudoMetricSpace X]`, `0 < p`, `0 < δ`,
 and `γ : ℝ → X` continuous and of finite $p$-variation on `Set.Icc a b`, there exists a finite
 subset `F ⊆ γ '' Set.Icc a b` of cardinality at most
@@ -221,6 +232,7 @@ theorem volume_image_Icc_le_of_hasFinitePVariationOn {γ : ℝ → ℝ × ℝ} {
         have hsq : δ ^ 2 = δ ^ (2 : ℝ) := (Real.rpow_two δ).symm
         calc (V / δ ^ p + 1) * (4 * δ ^ 2) = 4 * V * (δ ^ 2 / δ ^ p) + 4 * δ ^ 2 := by ring
           _ = 4 * V * δ ^ (2 - p) + 4 * δ ^ 2 := by rw [hsq, hpow, ← hsq]
+
 /-- **Zero planar Lebesgue measure (`0 < p < 2`) in `ℝ × ℝ`.** Every curve `γ : ℝ → ℝ × ℝ`
 continuous on `Set.Icc a b` with finite $p$-variation (`0 < p < 2`) has image of two-dimensional
 Lebesgue measure zero. -/
@@ -245,13 +257,16 @@ theorem measure_image_Icc_eq_zero_of_hasFinitePVariationOn {γ : ℝ → ℝ × 
   refine nonpos_iff_eq_zero.mp (ge_of_tendsto htend (Eventually.of_forall fun n ↦ ?_))
   exact volume_image_Icc_le_of_hasFinitePVariationOn hp (inv_pos.mpr (Nat.cast_add_one_pos n))
     hcont hvar
+
 private noncomputable def planeEquivProd : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ ℝ)).trans
     (ContinuousLinearEquiv.finTwoArrow ℝ ℝ)
+
 private lemma measurePreserving_planeEquivProd :
     MeasurePreserving planeEquivProd volume volume :=
   (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 2)).trans
     (volume_preserving_finTwoArrow ℝ)
+
 /-- **Zero planar Lebesgue measure (`0 < p < 2`) in `EuclideanSpace ℝ (Fin 2)`.** Every curve
 `γ : ℝ → EuclideanSpace ℝ (Fin 2)` continuous on `Set.Icc a b` with finite $p$-variation
 (`0 < p < 2`) has image of two-dimensional Lebesgue measure zero. -/
@@ -268,6 +283,7 @@ theorem measure_image_Icc_eq_zero_of_hasFinitePVariationOn_euclidean
   rw [← hpre, measurePreserving_planeEquivProd.measure_preimage_emb
     planeEquivProd.toHomeomorph.measurableEmbedding]
   exact measure_image_Icc_eq_zero_of_hasFinitePVariationOn hp hp2 hcont' hvar'
+
 /-- Non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` (`1 ≤ p < 2`): a non-constant continuous
 planar curve of positive finite $p$-variation on `[0, 1]` whose image has Lebesgue measure `0`. -/
 theorem exists_continuous_hasFinitePVariationOn_and_volume_image_eq_zero {p : ℝ} (hp : 1 ≤ p)

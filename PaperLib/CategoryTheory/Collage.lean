@@ -136,6 +136,7 @@ variable {P : Aᵒᵖ × B ⥤ Type u}
   | .inl _, .inr _, .inl _, _, g => PEmpty.elim g
   | .inr _, .inl _, _, f, _ => PEmpty.elim f
   | .inr _, .inr _, .inl _, _, g => PEmpty.elim g
+
 instance instSmallCategory : SmallCategory (Collage P) where
   Hom := Hom P
   id := id P
@@ -158,17 +159,23 @@ instance instSmallCategory : SmallCategory (Collage P) where
       | exact PEmpty.elim f | exact PEmpty.elim g | exact PEmpty.elim h
       | exact Category.assoc f g h | exact profunctor_map_left_comp P f g h
       | exact profunctor_map_comm P f h g | exact (profunctor_map_right_comp P g h f).symm
+
 @[simp] lemma id_inl (a : A) : 𝟙 (Collage.inl (P := P) a) = 𝟙 a := rfl
+
 @[simp] lemma id_inr (b : B) : 𝟙 (Collage.inr (P := P) b) = 𝟙 b := rfl
+
 @[simp] lemma inl_comp_inl {a a' a'' : A} (f : a ⟶ a') (g : a' ⟶ a'') :
     CategoryStruct.comp (X := Collage.inl (P := P) a) (Y := Collage.inl a')
       (Z := Collage.inl a'') f g = f ≫ g := rfl
+
 @[simp] lemma inr_comp_inr {b b' b'' : B} (f : b ⟶ b') (g : b' ⟶ b'') :
     CategoryStruct.comp (X := Collage.inr (P := P) b) (Y := Collage.inr b')
       (Z := Collage.inr b'') f g = f ≫ g := rfl
+
 @[simp] lemma inl_comp_inr {a' a : A} {b : B} (α : a' ⟶ a) (x : P.obj (op a, b)) :
     CategoryStruct.comp (X := Collage.inl (P := P) a') (Y := Collage.inl a)
       (Z := Collage.inr b) α x = P.map ((α.op, 𝟙 b) : (op a, b) ⟶ (op a', b)) x := rfl
+
 @[simp] lemma mixed_comp_inr {a : A} {b b' : B} (x : P.obj (op a, b)) (β : b ⟶ b') :
     CategoryStruct.comp (X := Collage.inl (P := P) a) (Y := Collage.inr b)
       (Z := Collage.inr b') x β = P.map ((𝟙 (op a), β) : (op a, b) ⟶ (op a, b')) x := rfl
@@ -181,12 +188,16 @@ lemma isEmpty_hom_inr_inl (b : B) (a : A) :
 
 /-- The canonical full inclusion of `B` into `Collage P`. -/
 @[simps] def inclRight (P : Aᵒᵖ × B ⥤ Type u) : B ⥤ Collage P where obj := .inr; map f := f
+
 instance instFullInclLeft (P : Aᵒᵖ × B ⥤ Type u) : (inclLeft P).Full where
   map_surjective f := ⟨f, rfl⟩
+
 instance instFaithfulInclLeft (P : Aᵒᵖ × B ⥤ Type u) : (inclLeft P).Faithful where
   map_injective h := h
+
 instance instFullInclRight (P : Aᵒᵖ × B ⥤ Type u) : (inclRight P).Full where
   map_surjective f := ⟨f, rfl⟩
+
 instance instFaithfulInclRight (P : Aᵒᵖ × B ⥤ Type u) : (inclRight P).Faithful where
   map_injective h := h
 
@@ -217,6 +228,7 @@ structure Hom (e e' : Elements P) : Type u where
   comm :
     P.map ((left.op, 𝟙 e'.right) : (op e'.left, e'.right) ⟶ (op e.left, e'.right)) e'.elem =
       P.map ((𝟙 (op e.left), right) : (op e.left, e.right) ⟶ (op e.left, e'.right)) e.elem
+
 instance instSmallCategory : SmallCategory (Elements P) where
   Hom := Elements.Hom
   id e := { left := 𝟙 e.left, right := 𝟙 e.right, comm := rfl }
@@ -230,10 +242,14 @@ instance instSmallCategory : SmallCategory (Elements P) where
   id_comp _ := by ext <;> simp
   comp_id _ := by ext <;> simp
   assoc _ _ _ := by ext <;> simp
+
 @[simp] lemma id_left (e : Elements P) : (𝟙 e : e ⟶ e).left = 𝟙 e.left := rfl
+
 @[simp] lemma id_right (e : Elements P) : (𝟙 e : e ⟶ e).right = 𝟙 e.right := rfl
+
 @[simp] lemma comp_left {e₁ e₂ e₃ : Elements P} (f : e₁ ⟶ e₂) (g : e₂ ⟶ e₃) :
     (f ≫ g).left = f.left ≫ g.left := rfl
+
 @[simp] lemma comp_right {e₁ e₂ e₃ : Elements P} (f : e₁ ⟶ e₂) (g : e₂ ⟶ e₃) :
     (f ≫ g).right = f.right ≫ g.right := rfl
 
@@ -295,6 +311,7 @@ variable {s : E ⥤ A} {t : E ⥤ B}
   | .inr _, .inr _, .inl _, _, g | .inr _, .inr _, .inm _, _, g => PEmpty.elim g
   | .inl _, .inm _, _, f, _ | .inl _, .inr _, _, f, _
   | .inr _, .inl _, _, f, _ | .inr _, .inm _, _, f, _ => PEmpty.elim f
+
 instance instCategory : Category.{v} (SpanCyl s t) where
   Hom := Hom s t
   id := id s t
@@ -319,8 +336,10 @@ instance instCategory : Category.{v} (SpanCyl s t) where
 
 /-- Inclusion of `A` into `SpanCyl s t`. -/
 @[simps] def inclLeft (s : E ⥤ A) (t : E ⥤ B) : A ⥤ SpanCyl s t where obj := .inl; map f := f
+
 /-- Inclusion of `E` into `SpanCyl s t`. -/
 @[simps] def inclMid (s : E ⥤ A) (t : E ⥤ B) : E ⥤ SpanCyl s t where obj := .inm; map f := f
+
 /-- Inclusion of `B` into `SpanCyl s t`. -/
 @[simps] def inclRight (s : E ⥤ A) (t : E ⥤ B) : B ⥤ SpanCyl s t where obj := .inr; map f := f
 end SpanCyl
@@ -355,6 +374,7 @@ variable {s : E ⥤ A}
   | .inm _, .inl _, .inl _, f, g => f ≫ g
   | .inl _, .inl _, .inm _, _, g | .inm _, .inl _, .inm _, _, g => PEmpty.elim g
   | .inl _, .inm _, _, f, _ => PEmpty.elim f
+
 instance instCategory : Category.{v} (SpanCylLeft s) where
   Hom := Hom s
   id := id s
@@ -376,6 +396,7 @@ instance instCategory : Category.{v} (SpanCylLeft s) where
 
 /-- Inclusion of `A` into `SpanCylLeft s`. -/
 @[simps] def inclLeft (s : E ⥤ A) : A ⥤ SpanCylLeft s where obj := .inl; map f := f
+
 /-- Inclusion of `E` into `SpanCylLeft s`. -/
 @[simps] def inclMid (s : E ⥤ A) : E ⥤ SpanCylLeft s where obj := .inm; map f := f
 
@@ -400,7 +421,9 @@ instance instCategory : Category.{v} (SpanCylLeft s) where
   map_comp {X Y Z} f g := by
     cases X <;> cases Y <;> cases Z
     all_goals first | exact PEmpty.elim f | exact PEmpty.elim g | rfl | exact s.map_comp f g
+
 @[simp] theorem inclLeft_comp_retract (s : E ⥤ A) : inclLeft s ⋙ retract s = 𝟭 A := rfl
+
 @[simp] theorem inclMid_comp_retract (s : E ⥤ A) : inclMid s ⋙ retract s = s := rfl
 
 /-- `SpanCylLeft.retract s` is left adjoint to `SpanCylLeft.inclLeft s`. -/
@@ -410,11 +433,15 @@ def retractAdjInclLeft (s : E ⥤ A) : retract s ⊣ inclLeft s :=
       homEquiv_naturality_left_symm := fun {X Y _} f _ ↦ by
         cases X <;> cases Y; all_goals first | exact PEmpty.elim f | rfl
       homEquiv_naturality_right := fun {X _ _} _ _ ↦ by cases X <;> rfl }
+
 instance instFullInclMid (s : E ⥤ A) : (inclMid s).Full where map_surjective f := ⟨f, rfl⟩
+
 instance instFaithfulInclMid (s : E ⥤ A) : (inclMid s).Faithful where map_injective h := h
+
 instance instFullToSpanCyl (s : E ⥤ A) (t : E ⥤ B) : (toSpanCyl s t).Full where
   map_surjective {X Y} f := by
     cases X <;> cases Y; all_goals first | exact PEmpty.elim f | exact ⟨f, rfl⟩
+
 instance instFaithfulToSpanCyl (s : E ⥤ A) (t : E ⥤ B) : (toSpanCyl s t).Faithful where
   map_injective {X Y} f _ h := by
     cases X <;> cases Y; all_goals first | exact PEmpty.elim f | exact h
@@ -450,6 +477,7 @@ variable {t : E ⥤ B}
   | .inm _, .inr _, .inr _, f, g => f ≫ g
   | .inm _, .inr _, .inm _, _, g | .inr _, .inr _, .inm _, _, g => PEmpty.elim g
   | .inr _, .inm _, _, f, _ => PEmpty.elim f
+
 instance instCategory : Category.{v} (SpanCylRight t) where
   Hom := Hom t
   id := id t
@@ -471,6 +499,7 @@ instance instCategory : Category.{v} (SpanCylRight t) where
 
 /-- Inclusion of `B` into `SpanCylRight t`. -/
 @[simps] def inclRight (t : E ⥤ B) : B ⥤ SpanCylRight t where obj := .inr; map f := f
+
 /-- Inclusion of `E` into `SpanCylRight t`. -/
 @[simps] def inclMid (t : E ⥤ B) : E ⥤ SpanCylRight t where obj := .inm; map f := f
 
@@ -495,7 +524,9 @@ instance instCategory : Category.{v} (SpanCylRight t) where
   map_comp {X Y Z} f g := by
     cases X <;> cases Y <;> cases Z
     all_goals first | exact PEmpty.elim f | exact PEmpty.elim g | rfl | exact t.map_comp f g
+
 @[simp] theorem inclRight_comp_retract (t : E ⥤ B) : inclRight t ⋙ retract t = 𝟭 B := rfl
+
 @[simp] theorem inclMid_comp_retract (t : E ⥤ B) : inclMid t ⋙ retract t = t := rfl
 
 /-- `SpanCylRight.retract t` is left adjoint to `SpanCylRight.inclRight t`. -/
@@ -505,11 +536,15 @@ def retractAdjInclRight (t : E ⥤ B) : retract t ⊣ inclRight t :=
       homEquiv_naturality_left_symm := fun {X Y _} f _ ↦ by
         cases X <;> cases Y; all_goals first | exact PEmpty.elim f | rfl
       homEquiv_naturality_right := fun {X _ _} _ _ ↦ by cases X <;> rfl }
+
 instance instFullInclMid (t : E ⥤ B) : (inclMid t).Full where map_surjective f := ⟨f, rfl⟩
+
 instance instFaithfulInclMid (t : E ⥤ B) : (inclMid t).Faithful where map_injective h := h
+
 instance instFullToSpanCyl (s : E ⥤ A) (t : E ⥤ B) : (toSpanCyl s t).Full where
   map_surjective {X Y} f := by
     cases X <;> cases Y; all_goals first | exact PEmpty.elim f | exact ⟨f, rfl⟩
+
 instance instFaithfulToSpanCyl (s : E ⥤ A) (t : E ⥤ B) : (toSpanCyl s t).Faithful where
   map_injective {X Y} f _ h := by
     cases X <;> cases Y; all_goals first | exact PEmpty.elim f | exact h
@@ -547,6 +582,7 @@ private noncomputable def liftComposableArrows {C D : Type u} [Category.{v} C] [
       map_id := fun i ↦ F.map_injective (by simp)
       map_comp := fun f g ↦ F.map_injective (by simp) }
   exact ⟨τ, Functor.ext hobj' fun i j f ↦ F.map_preimage _⟩
+
 /-- The middle inclusion `SpanCylLeft.inclMid s` induces a monomorphism on nerves. -/
 instance SpanCylLeft.instMonoNerveMapInclMid (s : E ⥤ A) :
     Mono (nerveMap (SpanCylLeft.inclMid s)) :=
@@ -697,15 +733,20 @@ def fromSpanCyl (P : Aᵒᵖ × B ⥤ Type u) :
         profunctor_map_comm P f.left g' e'.elem]
     · rename_i e b b'
       exact profunctor_map_right_comp P f g e.elem
+
 @[simp] lemma fromSpanCyl_obj_inl (P : Aᵒᵖ × B ⥤ Type u) (a : A) :
     (fromSpanCyl P).obj (.inl a) = .inl a := rfl
+
 @[simp] lemma fromSpanCyl_obj_inm (P : Aᵒᵖ × B ⥤ Type u) (e : Elements P) :
     (fromSpanCyl P).obj (.inm e) = .inl e.left := rfl
+
 @[simp] lemma fromSpanCyl_obj_inr (P : Aᵒᵖ × B ⥤ Type u) (b : B) :
     (fromSpanCyl P).obj (.inr b) = .inr b := rfl
+
 @[simp] theorem inclLeft_comp_fromSpanCyl (P : Aᵒᵖ × B ⥤ Type u) :
     SpanCyl.inclLeft (Elements.projLeft P) (Elements.projRight P) ⋙ fromSpanCyl P =
       inclLeft P := rfl
+
 @[simp] theorem inclRight_comp_fromSpanCyl (P : Aᵒᵖ × B ⥤ Type u) :
     SpanCyl.inclRight (Elements.projLeft P) (Elements.projRight P) ⋙ fromSpanCyl P =
       inclRight P := rfl
@@ -737,6 +778,7 @@ def fromSpanCylStructuredArrowInrInitial (P : Aᵒᵖ × B ⥤ Type u) (b₀ : B
         have h1 : 𝟙 b₀ ≫ mr = 𝟙 b₀ ≫ fg' := m.w.symm
         simp only [Category.id_comp] at h1
         exact h1)
+
 instance instHasInitialStructuredArrowInr (P : Aᵒᵖ × B ⥤ Type u) (b₀ : B) :
     HasInitial (StructuredArrow (Collage.inr b₀) (fromSpanCyl P)) :=
   (fromSpanCylStructuredArrowInrInitial P b₀).hasInitial
@@ -792,6 +834,7 @@ instance instHasInitialStructuredArrowInr (P : Aᵒᵖ × B ⥤ Type u) (b₀ : 
     apply StructuredArrow.ext; apply Elements.Hom.ext
     · change 𝟙 a₀ = 𝟙 a₀ ≫ 𝟙 a₀; simp
     · rfl
+
 @[simp] theorem commaSpanRightSection_comp (P : Aᵒᵖ × B ⥤ Type u) (a₀ : A) :
     commaSpanRightSection P a₀ ⋙ commaSpanRight P a₀ = 𝟭 _ := by
   have hobj : ∀ y, (commaSpanRightSection P a₀ ⋙ commaSpanRight P a₀).obj y = y := by

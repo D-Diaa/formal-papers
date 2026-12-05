@@ -415,6 +415,7 @@ end AcousticOperators
 section ClassicalAgreement
 
 private abbrev En (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mn (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
 
 private lemma spacetime_eta {n : ℕ} (q : Spacetime n) : toLp 2 (q.fst, q.snd) = q :=

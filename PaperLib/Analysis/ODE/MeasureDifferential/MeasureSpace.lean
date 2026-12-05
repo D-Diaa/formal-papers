@@ -59,18 +59,22 @@ section Helpers
 
 private lemma coe_Icc_meas {a b : ℝ} {S : Set ℝ} (hS : MeasurableSet S) :
     MeasurableSet {x : Icc a b | x.1 ∈ S} := measurable_subtype_coe hS
+
 private lemma coe_Icc_eq_meas (a b c : ℝ) : MeasurableSet {x : Icc a b | x.1 = c} :=
   coe_Icc_meas (measurableSet_singleton c)
+
 private lemma posPart_eq_zero_of_nonpos {α : Type*} [MeasurableSpace α]
     {μ : RadonSignedMeasure α} (hμ : μ ≤ 0) :
     μ.toSignedMeasure.toJordanDecomposition.posPart = 0 := by
   have hneg := RadonSignedMeasure.negPart_eq_zero_of_nonneg (neg_nonneg.mpr hμ)
   rwa [RadonSignedMeasure.toSignedMeasure_neg, SignedMeasure.toJordanDecomposition_neg] at hneg
+
 private lemma integrable_of_continuousOn_Icc {a b : ℝ} {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (ρ : Measure (Icc a b)) [IsFiniteMeasure ρ] :
     Integrable (fun x : Icc a b ↦ f x.1) ρ :=
   Continuous.integrable_of_hasCompactSupport
     (hf.comp_continuous continuous_subtype_val fun x ↦ x.2) (HasCompactSupport.of_compactSpace _)
+
 private lemma tendsto_measureReal_Ioc_right {a b : ℝ} (ρ : Measure (Icc a b)) [IsFiniteMeasure ρ]
     (c : ℝ) : Tendsto (fun t ↦ ρ.real {x : Icc a b | x.1 ∈ Ioc c t}) (𝓝[>] c) (𝓝 0) := by
   rw [Metric.tendsto_nhds]; intro ε hε
@@ -142,23 +146,28 @@ private theorem mdeIntegral_eq_vectorMeasure (μ : RadonSignedMeasure (Icc a b))
 
 @[simp, grind =] theorem mdeIntegral_empty (μ : RadonSignedMeasure (Icc a b)) (f : ℝ → ℝ) :
     mdeIntegral μ f ∅ = 0 := by simp [mdeIntegral_def]
+
 @[simp, grind =] theorem mdeIntegral_inter_Icc (μ : RadonSignedMeasure (Icc a b)) (f : ℝ → ℝ)
     (S : Set ℝ) : mdeIntegral μ f (Icc a b ∩ S) = mdeIntegral μ f S := by
   have hset : {x : Icc a b | x.1 ∈ Icc a b ∩ S} = {x : Icc a b | x.1 ∈ S} := by ext x; simp
   rw [mdeIntegral_def, mdeIntegral_def, hset]
+
 theorem mdeIntegral_congr_Icc (μ : RadonSignedMeasure (Icc a b)) {f g : ℝ → ℝ}
     (h : EqOn f g (Icc a b)) (S : Set ℝ) : mdeIntegral μ f S = mdeIntegral μ g S := by
   rw [mdeIntegral_def, mdeIntegral_def,
     show (fun x : Icc a b ↦ f x.1) = fun x : Icc a b ↦ g x.1 from funext fun x ↦ h x.2]
+
 theorem mdeIntegral_congr_fun (μ : RadonSignedMeasure (Icc a b)) {f g : ℝ → ℝ}
     {S : Set ℝ} (hS : MeasurableSet S) (h : EqOn f g (Icc a b ∩ S)) :
     mdeIntegral μ f S = mdeIntegral μ g S := by
   have hE := coe_Icc_meas (a := a) (b := b) hS
   rw [mdeIntegral_def, mdeIntegral_def, setIntegral_congr_fun hE fun x hx ↦ h ⟨x.2, hx⟩,
     setIntegral_congr_fun hE fun x hx ↦ h ⟨x.2, hx⟩]
+
 @[simp, grind =] theorem mdeIntegral_zero (f : ℝ → ℝ) (S : Set ℝ) :
     mdeIntegral (0 : RadonSignedMeasure (Icc a b)) f S = 0 := by
   simp [mdeIntegral_def, SignedMeasure.toJordanDecomposition_zero]
+
 @[simp, grind =] theorem mdeIntegral_neg (μ : RadonSignedMeasure (Icc a b)) (f : ℝ → ℝ)
     (S : Set ℝ) : mdeIntegral (-μ) f S = -mdeIntegral μ f S := by
   simp [mdeIntegral_def, SignedMeasure.toJordanDecomposition_neg]
@@ -194,15 +203,19 @@ private lemma mdeIntegral_smul_nonneg {c : ℝ} (hc : 0 ≤ c) (μ : RadonSigned
     VectorMeasure.integral_add_vectorMeasure
       ((integrable_of_continuousOn_Icc hf μ.toSignedMeasure.variation).indicator hE)
       ((integrable_of_continuousOn_Icc hf ν.toSignedMeasure.variation).indicator hE)]
+
 @[simp, grind =] theorem mdeIntegral_sub (μ ν : RadonSignedMeasure (Icc a b)) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) {S : Set ℝ} (hS : MeasurableSet S) :
     mdeIntegral (μ - ν) f S = mdeIntegral μ f S - mdeIntegral ν f S := by
   rw [sub_eq_add_neg, mdeIntegral_add μ (-ν) hf hS, mdeIntegral_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem mdeIntegral_zero_fun (μ : RadonSignedMeasure (Icc a b)) (S : Set ℝ) :
     mdeIntegral μ 0 S = 0 := by simp [mdeIntegral_def]
+
 @[simp, grind =] theorem mdeIntegral_neg_fun (μ : RadonSignedMeasure (Icc a b)) (f : ℝ → ℝ)
     (S : Set ℝ) : mdeIntegral μ (-f) S = -mdeIntegral μ f S := by
   simp [mdeIntegral_def, integral_neg]; ring
+
 @[simp, grind =] theorem mdeIntegral_smul_fun (μ : RadonSignedMeasure (Icc a b)) (c : ℝ)
     (f : ℝ → ℝ) (S : Set ℝ) : mdeIntegral μ (c • f) S = c * mdeIntegral μ f S := by
   simp only [mdeIntegral_def, Pi.smul_apply, smul_eq_mul, integral_const_mul]; ring
@@ -216,6 +229,7 @@ theorem mdeIntegral_add_fun (μ : RadonSignedMeasure (Icc a b)) {f g : ℝ → �
       (integrable_of_continuousOn_Icc hg _).integrableOn,
     integral_add (integrable_of_continuousOn_Icc hf _).integrableOn
       (integrable_of_continuousOn_Icc hg _).integrableOn]; ring
+
 /-- Subtraction linearity of `ODE.mdeIntegral` in the integrand. -/
 theorem mdeIntegral_sub_fun (μ : RadonSignedMeasure (Icc a b)) {f g : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b)) (S : Set ℝ) :
@@ -243,11 +257,13 @@ theorem mdeIntegral_Icc_eq_mdeIntegral_Icc_add_Ioc {c d e : ℝ}
   rw [← Icc_union_Ioc_eq_Icc hcd hde]
   exact mdeIntegral_union_disjoint μ hf (Icc c d) measurableSet_Ioc
     (disjoint_left.mpr fun _ h1 h2 ↦ h1.2.not_gt h2.1)
+
 /-- Splitting `∫_{[c, d]}` into `∫_{\{c\}} + ∫_{(c, d]}` for `c ≤ d`. -/
 theorem mdeIntegral_Icc_eq_add_Ioc {c d : ℝ} (μ : RadonSignedMeasure (Icc a b)) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (hcd : c ≤ d) :
     mdeIntegral μ f (Icc c d) = mdeIntegral μ f {c} + mdeIntegral μ f (Ioc c d) := by
   rw [← Icc_self c, mdeIntegral_Icc_eq_mdeIntegral_Icc_add_Ioc μ hf le_rfl hcd, Icc_self]
+
 /-- Splitting `∫_{(c, e]}` into `∫_{(c, d]} + ∫_{(d, e]}` for `c ≤ d ≤ e`. -/
 theorem mdeIntegral_Ioc_eq_add_Ioc {c d e : ℝ} (μ : RadonSignedMeasure (Icc a b)) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) (hcd : c ≤ d) (hde : d ≤ e) :
@@ -264,13 +280,16 @@ theorem mdeIntegral_Ioc_eq_add_Ioc {c d e : ℝ} (μ : RadonSignedMeasure (Icc a
     SignedMeasure.toJordanDecomposition_eq (by simp [JordanDecomposition.toSignedMeasure])
   rw [mdeIntegral_def, RadonSignedMeasure.ofMeasure_def,
     RadonSignedMeasure.toSignedMeasure_ofSignedMeasure, hjd]; simp
+
 @[simp] theorem mdeIntegral_dirac (p : Icc a b) (f : ℝ → ℝ) (S : Set ℝ) :
     mdeIntegral (RadonSignedMeasure.dirac p) f S = S.indicator f p.1 := by
   classical
   rw [RadonSignedMeasure.dirac_def, mdeIntegral_ofMeasure, setIntegral_dirac]
   by_cases hp : p.1 ∈ S <;> simp [hp]
+
 theorem mdeIntegral_dirac_of_mem (p : Icc a b) (f : ℝ → ℝ) {S : Set ℝ} (hp : p.1 ∈ S) :
     mdeIntegral (RadonSignedMeasure.dirac p) f S = f p.1 := by simp [hp]
+
 theorem mdeIntegral_dirac_of_notMem (p : Icc a b) (f : ℝ → ℝ) {S : Set ℝ} (hp : p.1 ∉ S) :
     mdeIntegral (RadonSignedMeasure.dirac p) f S = 0 := by simp [hp]
 
@@ -295,6 +314,7 @@ theorem mdeIntegral_toContinuousMapDual (μ : RadonSignedMeasure (Icc a b)) (g :
   have huniv : {x : Icc a b | x.1 ∈ Icc a b} = Set.univ := by ext x; simp
   rw [mdeIntegral_def, huniv, Measure.restrict_univ, Measure.restrict_univ, funext hfg,
     RadonSignedMeasure.toContinuousMapDual_apply]
+
 /-- Equivalence between `ODE.mdeIntegral` over `univ` and `toContinuousMapDual`. -/
 theorem mdeIntegral_univ_toContinuousMapDual (μ : RadonSignedMeasure (Icc a b)) (g : C(Icc a b, ℝ))
     {f : ℝ → ℝ} (hfg : ∀ x : Icc a b, f x.1 = g x) :
@@ -385,9 +405,11 @@ theorem radonSignedMeasureOfIntegrable_def {q : ℝ → ℝ} (hq : IntegrableOn 
 @[simp] theorem radonSignedMeasureOfIntegrable_zero :
     radonSignedMeasureOfIntegrable (integrableOn_zero : IntegrableOn (0 : ℝ → ℝ) (Icc a b)) =
       0 := by ext s hs; simp [RadonSignedMeasure.coe_toSignedMeasure, hs]
+
 @[simp] theorem radonSignedMeasureOfIntegrable_neg {q : ℝ → ℝ} (hq : IntegrableOn q (Icc a b)) :
     radonSignedMeasureOfIntegrable hq.neg = -radonSignedMeasureOfIntegrable hq := by
   ext s hs; simp [RadonSignedMeasure.coe_toSignedMeasure, hs, integral_neg]
+
 theorem radonSignedMeasureOfIntegrable_add {q₁ q₂ : ℝ → ℝ} (hq₁ : IntegrableOn q₁ (Icc a b))
     (hq₂ : IntegrableOn q₂ (Icc a b)) :
     radonSignedMeasureOfIntegrable (hq₁.add hq₂) =
@@ -396,6 +418,7 @@ theorem radonSignedMeasureOfIntegrable_add {q₁ q₂ : ℝ → ℝ} (hq₁ : In
   simp only [RadonSignedMeasure.coe_toSignedMeasure, RadonSignedMeasure.toSignedMeasure_add,
     add_apply, radonSignedMeasureOfIntegrable_apply _ hs]
   exact integral_add (hq₁.mono_set hsub) (hq₂.mono_set hsub)
+
 theorem radonSignedMeasureOfIntegrable_smul (c : ℝ) {q : ℝ → ℝ}
     (hq : IntegrableOn q (Icc a b)) (hqc : IntegrableOn (fun t ↦ c * q t) (Icc a b)) :
     radonSignedMeasureOfIntegrable hqc = c • radonSignedMeasureOfIntegrable hq := by
@@ -472,20 +495,26 @@ theorem stieltjesCumul_def (a b : ℝ) (μ : RadonSignedMeasure (Icc a b)) (t : 
 
 theorem stieltjesCumul_of_le (a b : ℝ) (μ : RadonSignedMeasure (Icc a b)) {t : ℝ} (ht : t ≤ a) :
     stieltjesCumul a b μ t = -μ {x : Icc a b | x.1 = a} := by simp [stieltjesCumul_def, ht]
+
 theorem stieltjesCumul_of_lt (a b : ℝ) (μ : RadonSignedMeasure (Icc a b)) {t : ℝ} (ht : a < t) :
     stieltjesCumul a b μ t = μ {x : Icc a b | x.1 ∈ Ioc a t} := by
   simp [stieltjesCumul_def, not_le.mpr ht]
+
 @[simp, grind =] theorem stieltjesCumul_zero (a b t : ℝ) :
     stieltjesCumul a b (0 : RadonSignedMeasure (Icc a b)) t = 0 := by simp [stieltjesCumul_def]
+
 @[simp] theorem stieltjesCumul_add (a b : ℝ) (μ ν : RadonSignedMeasure (Icc a b)) (t : ℝ) :
     stieltjesCumul a b (μ + ν) t = stieltjesCumul a b μ t + stieltjesCumul a b ν t := by
   by_cases ht : t ≤ a <;> simp [stieltjesCumul_def, ht]; ring
+
 @[simp] theorem stieltjesCumul_neg (a b : ℝ) (μ : RadonSignedMeasure (Icc a b)) (t : ℝ) :
     stieltjesCumul a b (-μ) t = -stieltjesCumul a b μ t := by
   by_cases ht : t ≤ a <;> simp [stieltjesCumul_def, ht]
+
 @[simp] theorem stieltjesCumul_sub_measure (a b : ℝ) (μ ν : RadonSignedMeasure (Icc a b))
     (t : ℝ) : stieltjesCumul a b (μ - ν) t = stieltjesCumul a b μ t - stieltjesCumul a b ν t := by
   by_cases ht : t ≤ a <;> simp [stieltjesCumul_def, ht]; ring
+
 @[simp] theorem stieltjesCumul_smul (a b c : ℝ) (μ : RadonSignedMeasure (Icc a b)) (t : ℝ) :
     stieltjesCumul a b (c • μ) t = c * stieltjesCumul a b μ t := by
   by_cases ht : t ≤ a <;> simp [stieltjesCumul_def, ht]
@@ -668,28 +697,37 @@ variable {a b : ℝ}
 /-- Canonical embedding of `RadonSignedMeasure (Icc a b)` into `WeakDual ℝ C(Icc a b, ℝ)`. -/
 def toWeakDualIcc (μ : RadonSignedMeasure (Icc a b)) : WeakDual ℝ C(Icc a b, ℝ) :=
   StrongDual.toWeakDual (signedRieszMarkovEquiv.symm μ)
+
 /-- Definitional unfolding of `ODE.toWeakDualIcc`. -/
 theorem toWeakDualIcc_def (μ : RadonSignedMeasure (Icc a b)) :
     toWeakDualIcc μ = StrongDual.toWeakDual (signedRieszMarkovEquiv.symm μ) := rfl
+
 @[simp, grind =] theorem toWeakDualIcc_apply (μ : RadonSignedMeasure (Icc a b))
     (g : C(Icc a b, ℝ)) : toWeakDualIcc μ g = signedRieszMarkovEquiv.symm μ g := rfl
+
 theorem toWeakDualIcc_injective (a b : ℝ) :
     Function.Injective (toWeakDualIcc (a := a) (b := b)) := fun _ _ h ↦
   (signedRieszMarkovEquiv (K := Icc a b)).symm.injective
     ((StrongDual.toWeakDual (𝕜 := ℝ) (E := C(Icc a b, ℝ))).injective h)
+
 @[simp] theorem toWeakDualIcc_zero (a b : ℝ) :
     toWeakDualIcc (0 : RadonSignedMeasure (Icc a b)) = 0 := by rw [toWeakDualIcc_def]; simp
+
 @[simp] theorem toWeakDualIcc_add (μ ν : RadonSignedMeasure (Icc a b)) :
     toWeakDualIcc (μ + ν) = toWeakDualIcc μ + toWeakDualIcc ν := by
   rw [toWeakDualIcc_def, toWeakDualIcc_def, toWeakDualIcc_def]; simp
+
 @[simp] theorem toWeakDualIcc_neg (μ : RadonSignedMeasure (Icc a b)) :
     toWeakDualIcc (-μ) = -toWeakDualIcc μ := by rw [toWeakDualIcc_def, toWeakDualIcc_def]; simp
+
 @[simp] theorem toWeakDualIcc_sub (μ ν : RadonSignedMeasure (Icc a b)) :
     toWeakDualIcc (μ - ν) = toWeakDualIcc μ - toWeakDualIcc ν := by
   rw [toWeakDualIcc_def, toWeakDualIcc_def, toWeakDualIcc_def]; simp
+
 @[simp] theorem toWeakDualIcc_smul (c : ℝ) (μ : RadonSignedMeasure (Icc a b)) :
     toWeakDualIcc (c • μ) = c • toWeakDualIcc μ := by
   rw [toWeakDualIcc_def, toWeakDualIcc_def]; simp
+
 theorem tendsto_toWeakDualIcc_iff {ι : Type*} {l : Filter ι}
     {μ : ι → RadonSignedMeasure (Icc a b)} {μ₀ : RadonSignedMeasure (Icc a b)} :
     Tendsto (fun i ↦ toWeakDualIcc (μ i)) l (𝓝 (toWeakDualIcc μ₀)) ↔

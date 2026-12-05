@@ -73,13 +73,16 @@ lemma dyadicFloorTime_dyadic {m n : ℕ} (hmn : m ≤ n) (k : ℕ) :
 @[simp, grind =]
 lemma dyadicFloorTime_dyadic_self (n k : ℕ) :
     dyadicFloorTime n ((k : ℝ≥0) / 2 ^ n) = (k : ℝ≥0) / 2 ^ n := dyadicFloorTime_dyadic le_rfl k
+
 /-- `dyadicFloorTime n t` never exceeds `t`. -/
 lemma dyadicFloorTime_le (n : ℕ) (t : ℝ≥0) : dyadicFloorTime n t ≤ t := by
   rw [dyadicFloorTime_def, div_le_iff₀ (by positivity)]; exact Nat.floor_le (by positivity)
+
 /-- `t` lies strictly within `1 / 2 ^ n` above `dyadicFloorTime n t`. -/
 lemma lt_dyadicFloorTime_add (n : ℕ) (t : ℝ≥0) : t < dyadicFloorTime n t + 1 / 2 ^ n := by
   rw [dyadicFloorTime_def, ← add_div, lt_div_iff₀ (by positivity)]
   exact Nat.lt_floor_add_one (t * 2 ^ n)
+
 /-- Distance between `dyadicFloorTime n t` and `t` is strictly less than `2 ^ (-n)`. -/
 lemma dist_dyadicFloorTime_lt (n : ℕ) (t : ℝ≥0) :
     dist (dyadicFloorTime n t) t < (2 : ℝ) ^ (-(n : ℝ)) := by
@@ -88,11 +91,13 @@ lemma dist_dyadicFloorTime_lt (n : ℕ) (t : ℝ≥0) :
     exact_mod_cast lt_dyadicFloorTime_add n t
   rw [NNReal.dist_eq, abs_of_nonpos (sub_nonpos.mpr hle), neg_sub, Real.rpow_neg zero_le_two,
     Real.rpow_natCast, one_div] at *; linarith
+
 /-- `dyadicFloorTime n` is monotone in the time argument `t`. -/
 lemma monotone_dyadicFloorTime (n : ℕ) : Monotone (dyadicFloorTime n) := fun a b hst ↦
   div_le_div_of_nonneg_right
     (by exact_mod_cast Nat.floor_mono (mul_le_mul_of_nonneg_right hst (by positivity)))
     (by positivity)
+
 /-- Doubling the grid resolution either doubles `⌊t * 2 ^ n⌋₊` or doubles it and adds `1`. -/
 lemma floor_mul_two_pow_succ_eq (n : ℕ) (t : ℝ≥0) :
     ⌊t * 2 ^ (n + 1)⌋₊ = 2 * ⌊t * 2 ^ n⌋₊ ∨ ⌊t * 2 ^ (n + 1)⌋₊ = 2 * ⌊t * 2 ^ n⌋₊ + 1 := by
@@ -107,6 +112,7 @@ lemma floor_mul_two_pow_succ_eq (n : ℕ) (t : ℝ≥0) :
       _ = ((2 * j + 2 : ℕ) : ℝ≥0) := by push_cast; ring
   have hge := (Nat.le_floor_iff (by positivity)).mpr hlo
   have hlt := (Nat.floor_lt (by positivity)).mpr hhi; omega
+
 /-- Step dichotomy for `dyadicFloorTime`: refining from level `n` to `n + 1` either leaves the
 projection unchanged or advances it by `1 / 2 ^ (n + 1)`. -/
 lemma dyadicFloorTime_succ_eq_or (n : ℕ) (t : ℝ≥0) :
@@ -118,12 +124,14 @@ lemma dyadicFloorTime_succ_eq_or (n : ℕ) (t : ℝ≥0) :
   · exact Or.inl (by rw [dyadicFloorTime_def, dyadicFloorTime_def, h, hdbl])
   · exact Or.inr (by
       rw [dyadicFloorTime_def, dyadicFloorTime_def, h, Nat.cast_add, Nat.cast_one, add_div, hdbl])
+
 /-- Refining the dyadic grid level increases `dyadicFloorTime n t`. -/
 lemma monotone_level_dyadicFloorTime (t : ℝ≥0) : Monotone (fun n ↦ dyadicFloorTime n t) :=
   monotone_nat_of_le_succ fun n ↦ by
     rcases dyadicFloorTime_succ_eq_or n t with h | h
     · exact h.symm.le
     · exact h ▸ le_self_add
+
 /-- As `n → ∞`, `dyadicFloorTime n t` converges to `t`. -/
 lemma tendsto_dyadicFloorTime (t : ℝ≥0) : Tendsto (fun n ↦ dyadicFloorTime n t) atTop (𝓝 t) := by
   rw [Metric.tendsto_atTop]; intro ε hε
@@ -142,12 +150,14 @@ section DyadicChaining
 
 private lemma two_rpow_neg_lt_one {γ : ℝ} (hγ : 0 < γ) : (2 : ℝ) ^ (-γ) < 1 :=
   Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (neg_neg_of_pos hγ)
+
 private lemma summable_two_rpow_neg_succ {γ : ℝ} (hγ : 0 < γ) (C : ℝ) :
     Summable (fun n : ℕ ↦ C * (2 : ℝ) ^ (-γ * ((n + 1 : ℕ) : ℝ))) := by
   refine ((summable_geometric_of_lt_one (Real.rpow_nonneg zero_le_two _)
     (two_rpow_neg_lt_one hγ)).mul_left (C * (2 : ℝ) ^ (-γ))).congr fun n ↦ ?_
   rw [← Real.rpow_natCast ((2 : ℝ) ^ (-γ)) n, ← Real.rpow_mul zero_le_two, mul_assoc,
     ← Real.rpow_add zero_lt_two]; congr 2; push_cast; ring
+
 private lemma tsum_shift_two_rpow_neg_succ {γ : ℝ} (hγ : 0 < γ) (C : ℝ) (N : ℕ) :
     (∑' m : ℕ, C * (2 : ℝ) ^ (-γ * ((N + m + 1 : ℕ) : ℝ))) =
       C * (2 : ℝ) ^ (-γ * ((N + 1 : ℕ) : ℝ)) / (1 - (2 : ℝ) ^ (-γ)) := by
@@ -158,6 +168,7 @@ private lemma tsum_shift_two_rpow_neg_succ {γ : ℝ} (hγ : 0 < γ) (C : ℝ) (
   simp_rw [hterm]
   rw [tsum_mul_left, tsum_geometric_of_lt_one (Real.rpow_nonneg zero_le_two _)
     (two_rpow_neg_lt_one hγ), div_eq_mul_inv]
+
 private lemma exists_nat_two_pow_bracket {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ N : ℕ, (2 : ℝ) ^ (-((N + 1 : ℕ) : ℝ)) < δ ∧ δ ≤ (2 : ℝ) ^ (-(N : ℝ)) := by
   let N := Nat.log 2 ⌊δ⁻¹⌋₊
@@ -211,6 +222,7 @@ theorem dist_dyadicFloorTime_succ_le {f : ℝ≥0 → E} {K : ℕ} {C γ : ℝ} 
           mul_div_mul_left _ _ two_ne_zero]
       rw [hstep, h2, ← add_div, ← Nat.cast_one, ← Nat.cast_add, dist_comm]
       exact hinc (n + 1) k hk_lt
+
 private lemma local_chaining_ordered {f g : ℝ≥0 → E} {K : ℕ} {C γ : ℝ} (hC : 0 ≤ C) (hγ : 0 < γ)
     (hinc : ∀ (n k : ℕ), k < K * 2 ^ n →
       dist (f ((k : ℝ≥0) / 2 ^ n)) (f (((k + 1 : ℕ) : ℝ≥0) / 2 ^ n)) ≤
@@ -274,6 +286,7 @@ private lemma local_chaining_ordered {f g : ℝ≥0 → E} {K : ℕ} {C γ : ℝ
   exact (by linarith [htail hs N, htail ht N, hmid, htri] : dist (g s) (g t) ≤ _).trans
     (hcomb.trans_le (mul_le_mul_of_nonneg_left hscale_le
       (mul_nonneg (div_nonneg (by positivity) h1sub.le) hC)))
+
 private lemma subdiv_holder_le {g : ℝ≥0 → E} {K : ℕ} (hK : 1 ≤ K) {L γ : ℝ}
     (hloc : ∀ {s t : ℝ≥0}, s ∈ Set.Icc (0 : ℝ≥0) K → t ∈ Set.Icc (0 : ℝ≥0) K → dist s t ≤ 1 →
       dist (g s) (g t) ≤ L * (dist s t) ^ γ)
@@ -323,6 +336,7 @@ private lemma subdiv_holder_le {g : ℝ≥0 → E} {K : ℕ} (hK : 1 ≤ K) {L �
   rcases le_total s t with hst | hts
   · exact hord hs ht hst
   · rw [dist_comm (g s), dist_comm s t]; exact hord ht hs hts
+
 /-- Core deterministic chaining estimate for any pointwise limit `g : ℝ≥0 → E` of
 `n ↦ f (dyadicFloorTime n t)` on `[0, K]`, establishing uniform convergence, the sharp local
 Hölder bound (`dist s t ≤ 1`), and the `K`-subdivision global Hölder bound (`1 ≤ K`). -/
@@ -363,6 +377,7 @@ theorem dist_le_of_tendsto_dyadicFloorTime {f g : ℝ≥0 → E} {K : ℕ} {C γ
       exact local_chaining_ordered hC hγ hinc htail ht hs hts (dist_comm s t ▸ hdist1)
   exact ⟨hunif, hloc, fun hK {s t} hs ht ↦ by
     simpa only [mul_assoc] using subdiv_holder_le hK hloc hs ht⟩
+
 /-- `HolderOnWith` consequence for any pointwise limit `g : ℝ≥0 → E` of `f (dyadicFloorTime n t)`
 on `[0, K]` when `1 ≤ K`. -/
 theorem holderOnWith_of_tendsto_dyadicFloorTime {f g : ℝ≥0 → E} {K : ℕ} (hK : 1 ≤ K)
@@ -379,6 +394,7 @@ theorem holderOnWith_of_tendsto_dyadicFloorTime {f g : ℝ≥0 → E} {K : ℕ} 
     mul_nonneg (mul_nonneg (Real.rpow_nonneg (Nat.cast_nonneg K) _)
       (div_nonneg (by positivity) (sub_nonneg.mpr (two_rpow_neg_lt_one hγr).le))) C.coe_nonneg
   exact ⟨_, holderOnWith_of_dist_le hM γ.coe_nonneg fun s hs t ht ↦ hglob hK hs ht⟩
+
 /-- **Deterministic Dyadic Chaining and Hölder Estimate**: in a complete pseudometric space,
 dyadic increment bounds `≤ C * 2 ^ (-γ n)` (`0 ≤ C`, `0 < γ`) yield uniform convergence of
 `f ∘ dyadicFloorTime n` on `[0, K]` to a continuous limit `g` agreeing with `f` on dyadics and
@@ -445,6 +461,7 @@ private lemma edist_dyadic_succ_eq (k n : ℕ) :
   simp only [NNReal.coe_div, NNReal.coe_pow, NNReal.coe_ofNat, NNReal.coe_natCast]; push_cast
   rw [← sub_div, add_sub_cancel_left, one_div, ENNReal.ofReal_inv_of_pos (by positivity),
     ENNReal.ofReal_pow zero_le_two, ENNReal.ofReal_ofNat]
+
 private lemma tsum_measure_ne_top_of_le_geometric {s : ℕ → Set Ω} {c r : ℝ≥0∞}
     (hc : c ≠ ⊤) (hr : r < 1) (hle : ∀ n, P (s n) ≤ c * r ^ n) :
     (∑' n : ℕ, P (s n)) ≠ ⊤ := by
@@ -453,6 +470,7 @@ private lemma tsum_measure_ne_top_of_le_geometric {s : ℕ → Set Ω} {c r : �
   calc (∑' n : ℕ, P (s n)) ≤ ∑' n : ℕ, c * r ^ n := tsum_le_tsum hle
     _ = c * ∑' n : ℕ, r ^ n := ENNReal.tsum_mul_left
     _ = c * (1 - r)⁻¹ := by rw [ENNReal.tsum_geometric]
+
 private lemma two_pow_inv_rpow_div_ofReal_eq (q α : ℝ) (n : ℕ) :
     ((2 : ℝ≥0∞) ^ n)⁻¹ ^ q / ENNReal.ofReal ((2 : ℝ) ^ (-α * (n : ℝ))) =
       ENNReal.ofReal ((2 : ℝ) ^ (-(q - α))) ^ n := by
@@ -472,6 +490,7 @@ private lemma two_pow_inv_rpow_div_ofReal_eq (q α : ℝ) (n : ℕ) :
       ← Real.rpow_natCast ((2 : ℝ) ^ (-(q - α))) n, ← Real.rpow_mul zero_le_two]
   rw [div_eq_mul_inv, h1, h2, h3, ← ENNReal.ofReal_mul (Real.rpow_nonneg zero_le_two _),
     ← Real.rpow_add zero_lt_two]; congr 2; ring
+
 /-- **Maximal Dyadic Increment Moment Bound** for `IsKolmogorovProcess`: the `p`-th lower Lebesgue
 integral of the maximal level-`n` dyadic increment over `k : Fin (K * 2 ^ n)` is at most
 `K * M * ((2 ^ n)⁻¹) ^ (q - 1)`. -/
@@ -502,6 +521,7 @@ theorem IsKolmogorovProcess.lintegral_iSup_dyadic_edist_rpow_le
     _ = (K : ℝ≥0∞) * (M : ℝ≥0∞) * (((2 : ℝ≥0∞) ^ n) * ((2 : ℝ≥0∞) ^ n)⁻¹ ^ q) := by
         simp [Finset.sum_const]; ac_rfl
     _ = (K : ℝ≥0∞) * (M : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ n)⁻¹ ^ (q - 1) := by rw [hgrid]
+
 /-- **Maximal Dyadic Increment Moment Bound** for `IsAEKolmogorovProcess`: for any measure `P` and
 any `K, n : ℕ`,
 `∫⁻ ω, (⨆ k : Fin (K * 2 ^ n), edist (X (k / 2 ^ n) ω) (X ((k + 1) / 2 ^ n) ω)) ^ p ∂P`
@@ -523,6 +543,7 @@ theorem IsAEKolmogorovProcess.lintegral_iSup_dyadic_edist_rpow_le
     dsimp at hk0 hk1; rw [hk0, hk1]
   rw [lintegral_congr_ae hae]
   exact hX.IsKolmogorovProcess_mk.lintegral_iSup_dyadic_edist_rpow_le K n
+
 private lemma measure_two_rpow_lt_le {f : Ω → ℝ≥0∞} (hf : AEMeasurable f P) {p : ℝ} (hp : 0 < p)
     {B : ℝ≥0∞} (γ : ℝ) (n : ℕ) (hInt : ∫⁻ ω, f ω ^ p ∂P ≤ B) :
     P {ω | ENNReal.ofReal ((2 : ℝ) ^ (-γ * (n : ℝ))) < f ω} ≤
@@ -539,6 +560,7 @@ private lemma measure_two_rpow_lt_le {f : Ω → ℝ≥0∞} (hf : AEMeasurable 
   exact ((measure_mono hsub).trans
     (meas_ge_le_lintegral_div (hf.pow_const p) hε0 ENNReal.ofReal_ne_top)).trans
     (ENNReal.div_le_div_right hInt ε)
+
 /-- **Summable Maximal Dyadic Tail Probabilities** for `IsAEKolmogorovProcess`: for any
 `γ < (q - 1) / p` (in particular when `1 < q` and `0 < γ < (q - 1) / p`), the outer-measure series
 `∑' n, P {ω | 2 ^ (-γ n) < ⨆ k : Fin (K * 2 ^ n), edist (X (k / 2 ^ n) ω) (X ((k + 1) / 2 ^ n) ω)}`
@@ -566,15 +588,18 @@ section KolmogorovChentsov
 
 private noncomputable def kcExponentSeq (p q : ℝ) (m : ℕ) : ℝ :=
   ((m + 1 : ℕ) : ℝ) / ((m + 2 : ℕ) : ℝ) * ((q - 1) / p)
+
 private lemma kcExponentSeq_pos {p q : ℝ} (hp : 0 < p) (hq : 1 < q) (m : ℕ) :
     0 < kcExponentSeq p q m :=
   mul_pos (div_pos (by positivity) (by positivity)) (div_pos (sub_pos.mpr hq) hp)
+
 private lemma kcExponentSeq_lt {p q : ℝ} (hp : 0 < p) (hq : 1 < q) (m : ℕ) :
     kcExponentSeq p q m < (q - 1) / p := by
   dsimp [kcExponentSeq]
   have hfrac : ((m + 1 : ℕ) : ℝ) / ((m + 2 : ℕ) : ℝ) < 1 :=
     (div_lt_one (by positivity)).mpr (by exact_mod_cast Nat.lt_succ_self (m + 1))
   nlinarith [div_pos (sub_pos.mpr hq) hp]
+
 private lemma exists_le_kcExponentSeq {p q γ : ℝ} (hp : 0 < p) (hq : 1 < q)
     (hγ : γ < (q - 1) / p) : ∃ m : ℕ, γ ≤ kcExponentSeq p q m := by
   have hqp : 0 < (q - 1) / p := div_pos (sub_pos.mpr hq) hp
@@ -584,10 +609,12 @@ private lemma exists_le_kcExponentSeq {p q γ : ℝ} (hp : 0 < p) (hq : 1 < q)
   have h1 : 1 < ((m + 2 : ℕ) : ℝ) * (1 - γ / ((q - 1) / p)) :=
     (div_lt_iff₀ hgap).mp (hm.trans (by exact_mod_cast Nat.lt_add_of_pos_right zero_lt_two))
   linarith [show ((m + 1 : ℕ) : ℝ) = ((m + 2 : ℕ) : ℝ) - 1 by push_cast; ring]
+
 private def kcGoodSet {Ω E : Type*} [PseudoEMetricSpace E] (p q : ℝ) (Z : ℝ≥0 → Ω → E) : Set Ω :=
   {ω | ∀ (K m : ℕ), 1 ≤ K → ∀ᶠ n : ℕ in atTop, ∀ k : Fin (K * 2 ^ n),
     edist (Z ((k.1 : ℝ≥0) / 2 ^ n) ω) (Z (((k.1 + 1 : ℕ) : ℝ≥0) / 2 ^ n) ω) ≤
       ENNReal.ofReal ((2 : ℝ) ^ (-kcExponentSeq p q m * (n : ℝ)))}
+
 private lemma IsAEKolmogorovProcess.ae_mem_kcGoodSet
     {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [PseudoEMetricSpace E]
     {p q : ℝ} {M : ℝ≥0} {X : ℝ≥0 → Ω → E}
@@ -601,6 +628,7 @@ private lemma IsAEKolmogorovProcess.ae_mem_kcGoodSet
       edist (X ((j.1 : ℝ≥0) / 2 ^ n) ω) (X (((j.1 + 1 : ℕ) : ℝ≥0) / 2 ^ n) ω)) k).trans
       (le_of_not_gt hn)
   · exact Eventually.of_forall fun ω hK' ↦ (hK hK').elim
+
 private lemma IsKolmogorovProcess.measurableSet_kcGoodSet
     {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [PseudoEMetricSpace E]
     {p q : ℝ} {M : ℝ≥0} {Z : ℝ≥0 → Ω → E} (hZ : IsKolmogorovProcess Z P p q M) :
@@ -615,6 +643,7 @@ private lemma IsKolmogorovProcess.measurableSet_kcGoodSet
   exact MeasurableSet.iInter fun K ↦ MeasurableSet.iInter fun m ↦ MeasurableSet.iInter fun hK ↦
     MeasurableSet.iUnion fun N ↦ MeasurableSet.iInter fun n ↦ MeasurableSet.iInter fun hn ↦
     MeasurableSet.iInter fun k ↦ measurableSet_le hZ.measurable_edist measurable_const
+
 private lemma continuous_and_holderOnWith_limUnder_of_eventually_le
     {E : Type*} [MetricSpace E] [CompleteSpace E] [Nonempty E]
     {p q : ℝ} (hp : 0 < p) (hq : 1 < q) {f : ℝ≥0 → E}
@@ -689,6 +718,7 @@ private lemma continuous_and_holderOnWith_limUnder_of_eventually_le
   refine ((hCm.continuousOn (Subtype.mk_lt_mk.mpr (kcExponentSeq_pos hp hq 0))) t
     ⟨bot_le, hK.le⟩).continuousAt ?_
   filter_upwards [Iic_mem_nhds hK] with s hs using ⟨bot_le, hs⟩
+
 private lemma IsAEKolmogorovProcess.ae_tendsto_dyadicFloorTime
     {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [PseudoMetricSpace E] {p q : ℝ} {M : ℝ≥0} {X : ℝ≥0 → Ω → E}
@@ -735,6 +765,7 @@ private noncomputable def kcUnivMod (hX : IsAEKolmogorovProcess X P p q M) (x₀
   let hE : Nonempty E := ⟨x₀⟩
   exact fun t ω ↦ if ω ∈ kcGoodSet p q (hX.mk X)
     then limUnder atTop (fun n ↦ hX.mk X (dyadicFloorTime n t) ω) else x₀
+
 private lemma kcUnivMod_spec (hX : IsAEKolmogorovProcess X P p q M) (hq : 1 < q) (x₀ : E) :
     IsModification P (kcUnivMod hX x₀) X ∧
       ∀ ω : Ω, Continuous (fun t ↦ kcUnivMod hX x₀ t ω) ∧
@@ -756,6 +787,7 @@ private lemma kcUnivMod_spec (hX : IsAEKolmogorovProcess X P p q M) (hq : 1 < q)
         ⟨continuous_const, fun T γ hγlt ↦
           ⟨NNReal.mk ((q - 1) / p - (γ : ℝ)) (sub_nonneg.mpr hγlt.le),
             (HolderWith.const.holderOnWith (Set.Icc 0 T)).mono_const bot_le⟩⟩
+
 /-- **Kolmogorov–Chentsov Theorem (Raw-Filtration Strongly Adapted Form)**: an
 `IsAEKolmogorovProcess` (`1 < q`) into a complete metric space `E` that is `StronglyAdapted ℱ`
 admits a `StronglyAdapted ℱ` modification with `P`-almost surely continuous, locally `γ`-Hölder
@@ -781,6 +813,7 @@ theorem IsAEKolmogorovProcess.exists_stronglyAdapted_ae_holderOnWith_isModificat
   refine ⟨Y, hY_adapt, hmod, ?_⟩
   filter_upwards [hX.ae_mem_kcGoodSet hq] with ω hω
   exact continuous_and_holderOnWith_limUnder_of_eventually_le (f := fun t ↦ X t ω) hX.p_pos hq hω
+
 /-- **Kolmogorov–Chentsov Theorem (Universal Pathwise Form)**: any `IsAEKolmogorovProcess` (`1 < q`)
 into a complete metric space `E` admits a modification whose sample paths are continuous on `ℝ≥0`
 and `γ`-Hölder on `[0, T]` (`(γ : ℝ) < (q - 1) / p`) for **every** `ω : Ω`. -/
@@ -794,6 +827,7 @@ theorem IsAEKolmogorovProcess.exists_forall_holderOnWith_isModification
   · exact ⟨X, IsModification.refl P X, fun ω ↦ (IsEmpty.false ω).elim⟩
   exact ⟨kcUnivMod hX (X 0 (Classical.choice hΩ)),
     kcUnivMod_spec hX hq (X 0 (Classical.choice hΩ))⟩
+
 /-- **Kolmogorov–Chentsov Theorem (Almost-Sure Form)**: any `IsAEKolmogorovProcess` (`1 < q`) into
 a complete metric space `E` admits a modification with `P`-almost surely continuous sample paths
 that are simultaneously `γ`-Hölder on `[0, T]` for all `T : ℝ≥0` and `(γ : ℝ) < (q - 1) / p`. -/
@@ -805,6 +839,7 @@ theorem IsAEKolmogorovProcess.exists_ae_holderOnWith_isModification
           ∃ C : ℝ≥0, HolderOnWith C γ (fun t ↦ Y t ω) (Set.Icc 0 T) := by
   obtain ⟨Y, hmod, hpaths⟩ := hX.exists_forall_holderOnWith_isModification hq
   exact ⟨Y, hmod, Eventually.of_forall hpaths⟩
+
 /-- **Kolmogorov–Chentsov Theorem (Borel-Measurable Universal Pathwise Form)**: when `E` is a
 complete, second-countable metric space equipped with its Borel σ-algebra, the universal pathwise
 continuous and locally `γ`-Hölder modification `Y` can be chosen so that each coordinate `Y t` is
@@ -858,11 +893,13 @@ lemma unitJumpProcess_of_le {t : ℝ≥0} {ω : ℝ} (h : ω ≤ (t : ℝ)) :
 /-- Whenever `t < ω`, `unitJumpProcess t ω` evaluates to `0`. -/
 lemma unitJumpProcess_of_gt {t : ℝ≥0} {ω : ℝ} (h : (t : ℝ) < ω) : unitJumpProcess t ω = 0 := by
   simp [not_le.mpr h]
+
 /-- Each time coordinate `unitJumpProcess t` is Borel measurable on `ℝ`. -/
 lemma measurable_unitJumpProcess (t : ℝ≥0) : Measurable (unitJumpProcess t) := by
   have hind : unitJumpProcess t = (Set.Iic (t : ℝ)).indicator (Function.const ℝ (1 : ℝ)) := by
     ext ω; by_cases h : ω ≤ (t : ℝ) <;> simp [h]
   exact hind ▸ measurable_const.indicator measurableSet_Iic
+
 /-- Every sample path `t ↦ unitJumpProcess t ω` is right-continuous on `ℝ≥0`. -/
 lemma isRightContinuous_unitJumpProcess (ω : ℝ) :
     IsRightContinuous (fun t : ℝ≥0 ↦ unitJumpProcess t ω) := fun t₀ ↦ by
@@ -875,6 +912,7 @@ lemma isRightContinuous_unitJumpProcess (ω : ℝ) :
     refine continuousWithinAt_const.congr_of_eventuallyEq ?_ (unitJumpProcess_of_gt hgt)
     filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht₀_lt)] with t ht
     exact unitJumpProcess_of_gt (by exact_mod_cast ht)
+
 /-- For any `ω > 0`, the sample path `t ↦ unitJumpProcess t ω` is discontinuous at `t = ω`. -/
 lemma not_continuousAt_unitJumpProcess {ω : ℝ} (hω : 0 < ω) :
     ¬ ContinuousAt (fun t : ℝ≥0 ↦ unitJumpProcess t ω) (NNReal.mk ω hω.le) := fun hcont ↦ by
@@ -887,6 +925,7 @@ lemma not_continuousAt_unitJumpProcess {ω : ℝ} (hω : 0 < ω) :
   have hlt := hball hdist
   rw [unitJumpProcess_of_gt hs_lt, unitJumpProcess_of_le (le_refl ω), Real.dist_eq] at hlt
   norm_num at hlt
+
 /-- **Kolmogorov Condition at Critical Exponent `q = 1`**: for every `0 < p`, `unitJumpProcess`
 satisfies `IsKolmogorovProcess` under `volume.restrict [0, 1]` with `q = 1` and `M = 1`. -/
 theorem isKolmogorovProcess_unitJumpProcess {p : ℝ} (hp : 0 < p) :
@@ -916,6 +955,7 @@ theorem isKolmogorovProcess_unitJumpProcess {p : ℝ} (hp : 0 < p) :
   · exact hord hst
   · simp_rw [edist_comm (unitJumpProcess s _) (unitJumpProcess t _), edist_comm s t]
     exact hord hts
+
 /-- **Failure of Continuous Modification at `q = 1`**: `unitJumpProcess` admits **no** modification
 under `volume.restrict [0, 1]` with almost-surely continuous sample paths on `ℝ≥0`. -/
 theorem not_exists_ae_continuous_isModification_unitJumpProcess :
@@ -937,6 +977,7 @@ theorem not_exists_ae_continuous_isModification_unitJumpProcess :
     rw [Measure.restrict_apply measurableSet_Ioo,
       Set.inter_eq_self_of_subset_left Set.Ioo_subset_Icc_self, Real.volume_Ioo]; norm_num
   exact one_ne_zero (hmeas.symm.trans hnull)
+
 /-- Non-vacuity witness for `IsKolmogorovProcess` with supercritical exponent `q = 2 > 1` on
 `volume.restrict [0, 1]`. -/
 theorem exists_isKolmogorovProcess_gt_one_Icc :

@@ -752,7 +752,9 @@ theorem exists_exact_equality_gramBlock_bound :
     by norm_num [D], by norm_num [D], hdecomp, hid, hdeg, hopen, hdiag_eq, hoff_eq, htot_eq⟩
 
 private abbrev z4g1 : Multiplicative (ZMod 4) := Multiplicative.ofAdd (1 : ZMod 4)
+
 private abbrev z4g2 : Multiplicative (ZMod 4) := Multiplicative.ofAdd (2 : ZMod 4)
+
 private abbrev z4g3 : Multiplicative (ZMod 4) := Multiplicative.ofAdd (3 : ZMod 4)
 
 private lemma z4_circle_mul_star (z : Circle) : (z : ℂ) * star (z : ℂ) = 1 := by

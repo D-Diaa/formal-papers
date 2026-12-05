@@ -42,13 +42,12 @@ cyclotomic extension `D := CycloBase L`:
    completions** (`isRegularLocalRing_of_powerSeries_tensor`): a finite `k[X]`-algebra whose formal
    completion at `X = 0` is isomorphic to a finite product of power-series rings `k⟦X⟧` is regular
    at every prime above `(X)`.
-3. **The integral ring at infinity `Y1InfRing L h4`**: the integral closure of `R[t]` (`t = j⁻¹`)
-   in `Y1FunctionField ℚ L`, together with its finiteness over `R[t]`, flatness and finite
-   presentation over `R`, the cyclotomic function-field base change
-   `CycloField L ⊗[ℚ] Y1FunctionField ℚ L ≃ₐ[CycloField L] Y1FunctionField (CycloField L) L`,
-   and the integral base change
-   `CycloBase L ⊗[R] Y1InfRing L h4 ≃ₐ[CycloBase L] Y1InfRingCyclo L h4`
-   proved via the unramified trace-dual basis `exists_traceDual_basis_cycloBase`.
+3. **The integral rings at infinity `Y1InfRing L h4` and `Y1InfRingCyclo L h4`**: the integral
+   closures of `R[t]` (`t = j⁻¹`) in `Y1FunctionField ℚ L` and of `D[t]` in
+   `Y1FunctionField (CycloField L) L`, together with the finiteness of `Y1InfRing L h4` over `R[t]`
+   (`moduleFinite_y1InfRing`), its flatness and finite presentation over `R`
+   (`moduleFlat_y1InfRing`), and the identification of `Y1FunctionField ℚ L` as its fraction field
+   (`isFractionRing_y1InfRing`).
 
 ## References
 
@@ -820,7 +819,7 @@ theorem isRegularLocalRing_of_powerSeries_tensor {k A : Type u} [Field k] [CommR
 
 end FormalCompletion
 
-/-! ### 3. The Integral Ring at Infinity `Y1InfRing` and Cyclotomic Base Change -/
+/-! ### 3. The Integral Rings at Infinity `Y1InfRing` and `Y1InfRingCyclo` -/
 
 section RingAtInfinity
 

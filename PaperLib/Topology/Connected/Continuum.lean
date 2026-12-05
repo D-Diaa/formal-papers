@@ -46,6 +46,7 @@ def IsContinuum (K : Set X) : Prop := K.Nonempty ∧ IsCompact K ∧ IsConnected
 
 lemma isContinuum_def (K : Set X) :
     IsContinuum K = (K.Nonempty ∧ IsCompact K ∧ IsConnected K) := rfl
+
 @[simp, grind =]
 lemma isContinuum_iff {K : Set X} :
     IsContinuum K ↔ K.Nonempty ∧ IsCompact K ∧ IsConnected K := Iff.rfl
@@ -81,6 +82,7 @@ def IsSubcontinuum (K L : Set X) : Prop := K ⊆ L ∧ IsContinuum K ∧ IsConti
 
 lemma isSubcontinuum_def (K L : Set X) :
     IsSubcontinuum K L = (K ⊆ L ∧ IsContinuum K ∧ IsContinuum L) := rfl
+
 @[simp, grind =]
 lemma isSubcontinuum_iff {K L : Set X} :
     IsSubcontinuum K L ↔ K ⊆ L ∧ IsContinuum K ∧ IsContinuum L := Iff.rfl
@@ -181,6 +183,7 @@ def HasPreconnectedFibers (f : X → Y) : Prop :=
 
 lemma hasPreconnectedFibers_def (f : X → Y) :
     HasPreconnectedFibers f = (Continuous f ∧ ∀ y : Y, IsPreconnected (f ⁻¹' {y})) := rfl
+
 @[simp, grind =]
 lemma hasPreconnectedFibers_iff {f : X → Y} :
     HasPreconnectedFibers f ↔ Continuous f ∧ ∀ y : Y, IsPreconnected (f ⁻¹' {y}) := Iff.rfl
@@ -204,6 +207,7 @@ def IsMonotoneSurjection (f : X → Y) : Prop :=
 lemma isMonotoneSurjection_def (f : X → Y) :
     IsMonotoneSurjection f =
       (Continuous f ∧ Function.Surjective f ∧ ∀ y : Y, IsConnected (f ⁻¹' {y})) := rfl
+
 @[simp, grind =]
 lemma isMonotoneSurjection_iff {f : X → Y} :
     IsMonotoneSurjection f ↔
@@ -246,6 +250,7 @@ def IsClosedMonotoneSurjection (f : X → Y) : Prop := IsMonotoneSurjection f �
 
 lemma isClosedMonotoneSurjection_def (f : X → Y) :
     IsClosedMonotoneSurjection f = (IsMonotoneSurjection f ∧ IsClosedMap f) := rfl
+
 @[simp, grind =]
 lemma isClosedMonotoneSurjection_iff {f : X → Y} :
     IsClosedMonotoneSurjection f ↔ IsMonotoneSurjection f ∧ IsClosedMap f := Iff.rfl
@@ -413,6 +418,7 @@ def IsTopologicallyRigid : Prop := ∀ h : X ≃ₜ X, h = Homeomorph.refl X
 variable (X) in
 lemma isTopologicallyRigid_def :
     IsTopologicallyRigid X = (∀ h : X ≃ₜ X, h = Homeomorph.refl X) := rfl
+
 @[simp, grind =]
 lemma isTopologicallyRigid_iff :
     IsTopologicallyRigid X ↔ ∀ h : X ≃ₜ X, h = Homeomorph.refl X := Iff.rfl
@@ -551,6 +557,7 @@ def IsCutPoint (S : Set X) (x : X) : Prop :=
 
 lemma isCutPoint_def (S : Set X) (x : X) :
     S.IsCutPoint x = (x ∈ S ∧ IsConnected S ∧ ¬ IsPreconnected (S \ {x})) := rfl
+
 @[simp, grind =]
 lemma isCutPoint_iff {S : Set X} {x : X} :
     S.IsCutPoint x ↔ x ∈ S ∧ IsConnected S ∧ ¬ IsPreconnected (S \ {x}) := Iff.rfl

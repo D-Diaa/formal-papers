@@ -30,6 +30,7 @@ open Complex Filter MeasureTheory Metric Set Topology
 namespace ProbabilityTheory
 
 private lemma sqrt3_pos'' : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq'' : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-! ### 1. 2D Poincaré–Miranda and Continuous Crossing Intersection on `equilateralTriangle` -/

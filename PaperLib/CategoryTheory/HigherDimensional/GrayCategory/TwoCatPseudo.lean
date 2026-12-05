@@ -112,8 +112,10 @@ def id : PseudoTwoTrans F F where
 
 @[simp] lemma id_toOplaxTwoTrans (F : TwoFunctor C D) :
     (id F).toOplaxTwoTrans = OplaxTwoTrans.id F := rfl
+
 @[simp] lemma id_app_apply (F : TwoFunctor C D) (A : C) :
     (id F).app A = 𝟙 (F.obj A) := rfl
+
 @[simp] lemma id_nat_apply (F : TwoFunctor C D) {A B : C} (f : A ⟶ B) :
     (id F).nat f =
       eqToHom ((Category.comp_id (F.map f)).trans (Category.id_comp (F.map f)).symm) := rfl
@@ -134,9 +136,11 @@ def vcomp {F G H : TwoFunctor C D} (α : PseudoTwoTrans F G) (β : PseudoTwoTran
 @[simp] lemma vcomp_toOplaxTwoTrans {F G H : TwoFunctor C D}
     (α : PseudoTwoTrans F G) (β : PseudoTwoTrans G H) :
     (α.vcomp β).toOplaxTwoTrans = α.toOplaxTwoTrans.vcomp β.toOplaxTwoTrans := rfl
+
 @[simp] lemma vcomp_app {F G H : TwoFunctor C D}
     (α : PseudoTwoTrans F G) (β : PseudoTwoTrans G H) (A : C) :
     (α.vcomp β).app A = α.app A ≫ β.app A := rfl
+
 @[simp] lemma vcomp_nat {F G H : TwoFunctor C D}
     (α : PseudoTwoTrans F G) (β : PseudoTwoTrans G H) {A B : C} (f : A ⟶ B) :
     (α.vcomp β).nat f =
@@ -167,9 +171,11 @@ def whiskerLeft (F : TwoFunctor C D) {G G' : TwoFunctor D E} (β : PseudoTwoTran
 @[simp] lemma whiskerLeft_toOplaxTwoTrans (F : TwoFunctor C D) {G G' : TwoFunctor D E}
     (β : PseudoTwoTrans G G') :
     (whiskerLeft F β).toOplaxTwoTrans = OplaxTwoTrans.whiskerLeft F β.toOplaxTwoTrans := rfl
+
 @[simp] lemma whiskerLeft_app (F : TwoFunctor C D) {G G' : TwoFunctor D E}
     (β : PseudoTwoTrans G G') (A : C) :
     (whiskerLeft F β).app A = β.app (F.obj A) := rfl
+
 @[simp] lemma whiskerLeft_nat (F : TwoFunctor C D) {G G' : TwoFunctor D E}
     (β : PseudoTwoTrans G G') {A B : C} (f : A ⟶ B) :
     (whiskerLeft F β).nat f = β.nat (F.map f) := rfl
@@ -187,9 +193,11 @@ def whiskerRight {F F' : TwoFunctor C D} (α : PseudoTwoTrans F F') (H : TwoFunc
 @[simp] lemma whiskerRight_toOplaxTwoTrans {F F' : TwoFunctor C D}
     (α : PseudoTwoTrans F F') (H : TwoFunctor D E) :
     (whiskerRight α H).toOplaxTwoTrans = OplaxTwoTrans.whiskerRight α.toOplaxTwoTrans H := rfl
+
 @[simp] lemma whiskerRight_app {F F' : TwoFunctor C D}
     (α : PseudoTwoTrans F F') (H : TwoFunctor D E) (A : C) :
     (whiskerRight α H).app A = H.map (α.app A) := rfl
+
 @[simp] lemma whiskerRight_nat {F F' : TwoFunctor C D}
     (α : PseudoTwoTrans F F') (H : TwoFunctor D E) {A B : C} (f : A ⟶ B) :
     (whiskerRight α H).nat f =
@@ -304,6 +312,7 @@ instance instCategoryTwoCatPseudo : Category.{u} TwoCatPseudo.{u} where
 
 @[simp] lemma id_toTwoFunctor (C : TwoCatPseudo.{u}) :
     (𝟙 C : C ⟶ C).toTwoFunctor = 𝟙 C.toTwoCat := rfl
+
 @[simp] lemma comp_toTwoFunctor {C D E : TwoCatPseudo.{u}} (F : C ⟶ D) (G : D ⟶ E) :
     (F ≫ G).toTwoFunctor = F.toTwoFunctor ≫ G.toTwoFunctor := rfl
 

@@ -135,6 +135,7 @@ def lift (ρ : SrcRen Γ Δ) : SrcRen (σ :: Γ) (σ :: Δ)
   | _, .there v => .there (ρ v)
 
 @[simp] lemma lift_here (ρ : SrcRen Γ Δ) : ρ.lift (σ := σ) .here = .here := rfl
+
 @[simp] lemma lift_there (ρ : SrcRen Γ Δ) (v : SrcVar Γ τ) :
     ρ.lift (σ := σ) (.there v) = .there (ρ v) := rfl
 
@@ -160,6 +161,7 @@ def defaultTerm : (σ : FiniteType L.Ground) → SrcTerm L Γ σ
 
 @[simp] lemma defaultTerm_ground (X : L.Ground) :
     (defaultTerm (.ground X) : SrcTerm L Γ (.ground X)) = .defaultGround X := rfl
+
 @[simp] lemma defaultTerm_arrow (σ τ : FiniteType L.Ground) :
     (defaultTerm (.arrow σ τ) : SrcTerm L Γ (.arrow σ τ)) = .app .combK (defaultTerm τ) := rfl
 
@@ -174,16 +176,21 @@ def rename (ρ : SrcRen Γ Δ) : {σ : FiniteType L.Ground} → SrcTerm L Γ σ 
 
 @[simp] lemma rename_var (ρ : SrcRen Γ Δ) (v : SrcVar Γ σ) :
     (SrcTerm.var v : SrcTerm L Γ σ).rename ρ = .var (ρ v) := rfl
+
 @[simp] lemma rename_const (ρ : SrcRen Γ Δ) (c : L.Const σ) :
     (SrcTerm.const c : SrcTerm L Γ σ).rename ρ = .const c := rfl
+
 @[simp] lemma rename_defaultGround (ρ : SrcRen Γ Δ) (X : L.Ground) :
     (SrcTerm.defaultGround X : SrcTerm L Γ (.ground X)).rename ρ = .defaultGround X := rfl
+
 @[simp] lemma rename_combK (ρ : SrcRen Γ Δ) :
     (SrcTerm.combK : SrcTerm L Γ (.arrow ρt (.arrow σ ρt))).rename ρ = .combK := rfl
+
 @[simp] lemma rename_combS (ρ : SrcRen Γ Δ) :
     (SrcTerm.combS :
       SrcTerm L Γ (.arrow (.arrow γ (.arrow σ ρt)) (.arrow (.arrow γ σ) (.arrow γ ρt)))).rename ρ =
       .combS := rfl
+
 @[simp] lemma rename_app (ρ : SrcRen Γ Δ) (t : SrcTerm L Γ (.arrow σ τ)) (u : SrcTerm L Γ σ) :
     (t.app u).rename ρ = (t.rename ρ).app (u.rename ρ) := rfl
 
@@ -208,6 +215,7 @@ def lift (θ : SrcSubst L Γ Δ) : SrcSubst L (σ :: Γ) (σ :: Δ)
   | _, .there v => (θ v).weaken
 
 @[simp] lemma lift_here (θ : SrcSubst L Γ Δ) : θ.lift (σ := σ) .here = .var .here := rfl
+
 @[simp] lemma lift_there (θ : SrcSubst L Γ Δ) (v : SrcVar Γ τ) :
     θ.lift (σ := σ) (.there v) = (θ v).weaken := rfl
 
@@ -217,6 +225,7 @@ def single (t : SrcTerm L Γ σ) : SrcSubst L (σ :: Γ) Γ
   | _, .there v => .var v
 
 @[simp] lemma single_here (t : SrcTerm L Γ σ) : SrcSubst.single t .here = t := rfl
+
 @[simp] lemma single_there (t : SrcTerm L Γ σ) (v : SrcVar Γ τ) :
     SrcSubst.single t (.there v) = .var v := rfl
 
@@ -241,16 +250,21 @@ def subst (θ : SrcSubst L Γ Δ) : {σ : FiniteType L.Ground} → SrcTerm L Γ 
 
 @[simp] lemma subst_var (θ : SrcSubst L Γ Δ) (v : SrcVar Γ σ) :
     (SrcTerm.var v).subst θ = θ v := rfl
+
 @[simp] lemma subst_const (θ : SrcSubst L Γ Δ) (c : L.Const σ) :
     (SrcTerm.const c : SrcTerm L Γ σ).subst θ = .const c := rfl
+
 @[simp] lemma subst_defaultGround (θ : SrcSubst L Γ Δ) (X : L.Ground) :
     (SrcTerm.defaultGround X : SrcTerm L Γ (.ground X)).subst θ = .defaultGround X := rfl
+
 @[simp] lemma subst_combK (θ : SrcSubst L Γ Δ) :
     (SrcTerm.combK : SrcTerm L Γ (.arrow ρt (.arrow σ ρt))).subst θ = .combK := rfl
+
 @[simp] lemma subst_combS (θ : SrcSubst L Γ Δ) :
     (SrcTerm.combS :
       SrcTerm L Γ (.arrow (.arrow γ (.arrow σ ρt)) (.arrow (.arrow γ σ) (.arrow γ ρt)))).subst θ =
       .combS := rfl
+
 @[simp] lemma subst_app (θ : SrcSubst L Γ Δ) (t : SrcTerm L Γ (.arrow σ τ)) (u : SrcTerm L Γ σ) :
     (t.app u).subst θ = (t.subst θ).app (u.subst θ) := rfl
 
@@ -279,6 +293,7 @@ def rename (ρ : SrcRen Γ Δ) : {σs : List (FiniteType L.Ground)} →
 
 @[simp] lemma rename_nil (ρ : SrcRen Γ Δ) :
     (SrcTermTuple.nil : SrcTermTuple L Γ []).rename ρ = .nil := rfl
+
 @[simp] lemma rename_cons (ρ : SrcRen Γ Δ) (t : SrcTerm L Γ σ) (ts : SrcTermTuple L Γ σs) :
     (SrcTermTuple.cons t ts).rename ρ = .cons (t.rename ρ) (ts.rename ρ) := rfl
 
@@ -296,6 +311,7 @@ def subst (θ : SrcSubst L Γ Δ) : {σs : List (FiniteType L.Ground)} →
 
 @[simp] lemma subst_nil (θ : SrcSubst L Γ Δ) :
     (SrcTermTuple.nil : SrcTermTuple L Γ []).subst θ = .nil := rfl
+
 @[simp] lemma subst_cons (θ : SrcSubst L Γ Δ) (t : SrcTerm L Γ σ) (ts : SrcTermTuple L Γ σs) :
     (SrcTermTuple.cons t ts).subst θ = .cons (t.subst θ) (ts.subst θ) := rfl
 
@@ -368,23 +384,32 @@ def IsQuantifierFree : {Γ : List (FiniteType L.Ground)} → SrcFormula L Γ →
   | _, .ex _ _ => False
 
 @[simp] lemma isQuantifierFree_bot : (SrcFormula.bot : SrcFormula L Γ).IsQuantifierFree := trivial
+
 @[simp] lemma isQuantifierFree_eq (t u : SrcTerm L Γ σ) :
     (SrcFormula.eq t u).IsQuantifierFree := trivial
+
 @[simp] lemma isQuantifierFree_rel (r : L.Rel) (args : SrcTermTuple L Γ (L.relArity r)) :
     (SrcFormula.rel r args).IsQuantifierFree := trivial
+
 @[simp] lemma isQuantifierFree_and (φ ψ : SrcFormula L Γ) :
     (φ.and ψ).IsQuantifierFree ↔ φ.IsQuantifierFree ∧ ψ.IsQuantifierFree := Iff.rfl
+
 @[simp] lemma isQuantifierFree_imp (φ ψ : SrcFormula L Γ) :
     (φ.imp ψ).IsQuantifierFree ↔ φ.IsQuantifierFree ∧ ψ.IsQuantifierFree := Iff.rfl
+
 @[simp] lemma isQuantifierFree_all (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.all σ φ).IsQuantifierFree ↔ False := Iff.rfl
+
 @[simp] lemma isQuantifierFree_ex (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.ex σ φ).IsQuantifierFree ↔ False := Iff.rfl
+
 @[simp] lemma isQuantifierFree_neg (φ : SrcFormula L Γ) :
     φ.neg.IsQuantifierFree ↔ φ.IsQuantifierFree := by simp [neg_def]
+
 @[simp] lemma isQuantifierFree_iff (φ ψ : SrcFormula L Γ) :
     (φ.iff ψ).IsQuantifierFree ↔ φ.IsQuantifierFree ∧ ψ.IsQuantifierFree := by
   simp [iff_def, and_comm]
+
 @[simp] lemma isQuantifierFree_top :
     (SrcFormula.top : SrcFormula L Γ).IsQuantifierFree := by simp [top_def]
 
@@ -400,16 +425,22 @@ def rename : {Γ Δ : List (FiniteType L.Ground)} → SrcRen Γ Δ → SrcFormul
 
 @[simp] lemma rename_bot (ρ : SrcRen Γ Δ) :
     (SrcFormula.bot : SrcFormula L Γ).rename ρ = .bot := rfl
+
 @[simp] lemma rename_eq (ρ : SrcRen Γ Δ) (t u : SrcTerm L Γ σ) :
     (SrcFormula.eq t u).rename ρ = .eq (t.rename ρ) (u.rename ρ) := rfl
+
 @[simp] lemma rename_rel (ρ : SrcRen Γ Δ) (r : L.Rel) (args : SrcTermTuple L Γ (L.relArity r)) :
     (SrcFormula.rel r args).rename ρ = .rel r (args.rename ρ) := rfl
+
 @[simp] lemma rename_and (ρ : SrcRen Γ Δ) (φ ψ : SrcFormula L Γ) :
     (φ.and ψ).rename ρ = (φ.rename ρ).and (ψ.rename ρ) := rfl
+
 @[simp] lemma rename_imp (ρ : SrcRen Γ Δ) (φ ψ : SrcFormula L Γ) :
     (φ.imp ψ).rename ρ = (φ.rename ρ).imp (ψ.rename ρ) := rfl
+
 @[simp] lemma rename_all (ρ : SrcRen Γ Δ) (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.all σ φ).rename ρ = .all σ (φ.rename ρ.lift) := rfl
+
 @[simp] lemma rename_ex (ρ : SrcRen Γ Δ) (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.ex σ φ).rename ρ = .ex σ (φ.rename ρ.lift) := rfl
 
@@ -431,16 +462,22 @@ def subst : {Γ Δ : List (FiniteType L.Ground)} →
 
 @[simp] lemma subst_bot (θ : SrcSubst L Γ Δ) :
     (SrcFormula.bot : SrcFormula L Γ).subst θ = .bot := rfl
+
 @[simp] lemma subst_eq (θ : SrcSubst L Γ Δ) (t u : SrcTerm L Γ σ) :
     (SrcFormula.eq t u).subst θ = .eq (t.subst θ) (u.subst θ) := rfl
+
 @[simp] lemma subst_rel (θ : SrcSubst L Γ Δ) (r : L.Rel) (args : SrcTermTuple L Γ (L.relArity r)) :
     (SrcFormula.rel r args).subst θ = .rel r (args.subst θ) := rfl
+
 @[simp] lemma subst_and (θ : SrcSubst L Γ Δ) (φ ψ : SrcFormula L Γ) :
     (φ.and ψ).subst θ = (φ.subst θ).and (ψ.subst θ) := rfl
+
 @[simp] lemma subst_imp (θ : SrcSubst L Γ Δ) (φ ψ : SrcFormula L Γ) :
     (φ.imp ψ).subst θ = (φ.subst θ).imp (ψ.subst θ) := rfl
+
 @[simp] lemma subst_all (θ : SrcSubst L Γ Δ) (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.all σ φ).subst θ = .all σ (φ.subst θ.lift) := rfl
+
 @[simp] lemma subst_ex (θ : SrcSubst L Γ Δ) (σ : FiniteType L.Ground) (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.ex σ φ).subst θ = .ex σ (φ.subst θ.lift) := rfl
 
@@ -457,6 +494,7 @@ def forAllList : {Δ : List (FiniteType L.Ground)} → SrcFormula L Δ → SrcFo
   | σ :: _, φ => forAllList (.all σ φ)
 
 @[simp] lemma forAllList_nil (φ : SrcFormula L []) : forAllList φ = φ := rfl
+
 @[simp] lemma forAllList_cons (φ : SrcFormula L (σ :: Δ)) :
     forAllList φ = forAllList (.all σ φ) := rfl
 
@@ -652,14 +690,19 @@ variable (e : ∀ X, G X) (c : ∀ {σ}, L.Const σ → σ.eval G)
 
 @[simp] lemma full_carrier (σ : FiniteType L.Ground) :
     (full L G e c).carrier σ = σ.eval G := rfl
+
 @[simp] lemma full_app {σ τ : FiniteType L.Ground} (f : σ.eval G → τ.eval G) (x : σ.eval G) :
     (full L G e c).app f x = f x := rfl
+
 @[simp] lemma full_constVal {σ : FiniteType L.Ground} (k : L.Const σ) :
     (full L G e c).constVal k = c k := rfl
+
 @[simp] lemma full_defaultGroundVal (X : L.Ground) :
     (full L G e c).defaultGroundVal X = e X := rfl
+
 @[simp] lemma full_combKVal {ρ σ : FiniteType L.Ground} :
     (full L G e c).combKVal (ρ := ρ) (σ := σ) = fun x _ ↦ x := rfl
+
 @[simp] lemma full_combSVal {ρ σ γ : FiniteType L.Ground} :
     (full L G e c).combSVal (ρ := ρ) (σ := σ) (γ := γ) = fun f g x ↦ f x (g x) := rfl
 
@@ -677,6 +720,7 @@ namespace SrcTupleVal
 
 @[simp] lemma nil_eq {S : Type u} (C : FiniteType S → Type z) :
     SrcTupleVal C [] = PUnit := rfl
+
 @[simp] lemma cons_eq {S : Type u} (C : FiniteType S → Type z)
     (σ : FiniteType S) (σs : List (FiniteType S)) :
     SrcTupleVal C (σ :: σs) = (C σ × SrcTupleVal C σs) := rfl
@@ -701,6 +745,7 @@ def SrcVar.eval : {Δ : List (FiniteType L.Ground)} → {σ : FiniteType L.Groun
 
 @[simp] lemma SrcVar.eval_here (x : M.carrier σ) (env : SrcEnv M Δ) :
     (SrcVar.here : SrcVar (σ :: Δ) σ).eval M (x, env) = x := rfl
+
 @[simp] lemma SrcVar.eval_there (v : SrcVar Δ τ) (x : M.carrier σ) (env : SrcEnv M Δ) :
     (SrcVar.there (σ := σ) v).eval M (x, env) = v.eval M env := rfl
 
@@ -716,16 +761,21 @@ def SrcTerm.eval {Δ : List (FiniteType L.Ground)} :
 
 @[simp] lemma SrcTerm.eval_var (v : SrcVar Δ σ) (env : SrcEnv M Δ) :
     (SrcTerm.var v).eval M env = v.eval M env := rfl
+
 @[simp] lemma SrcTerm.eval_const (c : L.Const σ) (env : SrcEnv M Δ) :
     (SrcTerm.const c : SrcTerm L Δ σ).eval M env = M.constVal c := rfl
+
 @[simp] lemma SrcTerm.eval_defaultGround (X : L.Ground) (env : SrcEnv M Δ) :
     (SrcTerm.defaultGround X : SrcTerm L Δ (.ground X)).eval M env = M.defaultGroundVal X := rfl
+
 @[simp] lemma SrcTerm.eval_combK (env : SrcEnv M Δ) :
     (SrcTerm.combK : SrcTerm L Δ (.arrow ρt (.arrow σ ρt))).eval M env = M.combKVal := rfl
+
 @[simp] lemma SrcTerm.eval_combS (env : SrcEnv M Δ) :
     (SrcTerm.combS :
       SrcTerm L Δ (.arrow (.arrow γ (.arrow σ ρt)) (.arrow (.arrow γ σ) (.arrow γ ρt)))).eval M
       env = M.combSVal := rfl
+
 @[simp] lemma SrcTerm.eval_app (t : SrcTerm L Δ (.arrow σ τ)) (u : SrcTerm L Δ σ)
     (env : SrcEnv M Δ) : (t.app u).eval M env = M.app (t.eval M env) (u.eval M env) := rfl
 
@@ -737,6 +787,7 @@ def SrcTermTuple.eval {Δ : List (FiniteType L.Ground)} :
 
 @[simp] lemma SrcTermTuple.eval_nil (env : SrcEnv M Δ) :
     (SrcTermTuple.nil : SrcTermTuple L Δ []).eval M env = PUnit.unit := rfl
+
 @[simp] lemma SrcTermTuple.eval_cons (t : SrcTerm L Δ σ) (ts : SrcTermTuple L Δ σs)
     (env : SrcEnv M Δ) : (SrcTermTuple.cons t ts).eval M env = (t.eval M env, ts.eval M env) := rfl
 
@@ -754,11 +805,14 @@ def SrcEnv.compSubst : {Γ Δ : List (FiniteType L.Ground)} →
 
 @[simp] lemma SrcEnv.compRen_nil (ρ : SrcRen [] Δ) (env : SrcEnv M Δ) :
     SrcEnv.compRen M ρ env = PUnit.unit := rfl
+
 @[simp] lemma SrcEnv.compRen_cons (ρ : SrcRen (σ :: Γ) Δ) (env : SrcEnv M Δ) :
     SrcEnv.compRen M ρ env = ((ρ .here).eval M env, SrcEnv.compRen M (fun v ↦ ρ (.there v)) env) :=
   rfl
+
 @[simp] lemma SrcEnv.compSubst_nil (θ : SrcSubst L [] Δ) (env : SrcEnv M Δ) :
     SrcEnv.compSubst M θ env = PUnit.unit := rfl
+
 @[simp] lemma SrcEnv.compSubst_cons (θ : SrcSubst L (σ :: Γ) Δ) (env : SrcEnv M Δ) :
     SrcEnv.compSubst M θ env =
       ((θ .here).eval M env, SrcEnv.compSubst M (fun v ↦ θ (.there v)) env) := rfl
@@ -900,18 +954,23 @@ def SrcTerm.toWithTypePreds : {σ : FiniteType L.Ground} →
 
 @[simp] lemma SrcTerm.toWithTypePreds_var (v : SrcVar Γ σ) :
     (SrcTerm.var v : SrcTerm L Γ σ).toWithTypePreds = .var v := rfl
+
 @[simp] lemma SrcTerm.toWithTypePreds_const (c : L.Const σ) :
     (SrcTerm.const c : SrcTerm L Γ σ).toWithTypePreds = .const c := rfl
+
 @[simp] lemma SrcTerm.toWithTypePreds_defaultGround (X : L.Ground) :
     (SrcTerm.defaultGround X : SrcTerm L Γ (.ground X)).toWithTypePreds =
       SrcTerm.defaultGround (L := L.withTypePreds) X := rfl
+
 @[simp] lemma SrcTerm.toWithTypePreds_combK :
     (SrcTerm.combK : SrcTerm L Γ (.arrow ρt (.arrow σ ρt))).toWithTypePreds = .combK := rfl
+
 @[simp] lemma SrcTerm.toWithTypePreds_combS :
     SrcTerm.toWithTypePreds
       (SrcTerm.combS :
         SrcTerm L Γ (.arrow (.arrow γ (.arrow σ ρt)) (.arrow (.arrow γ σ) (.arrow γ ρt)))) =
       .combS := rfl
+
 @[simp] lemma SrcTerm.toWithTypePreds_app (t : SrcTerm L Γ (.arrow σ τ)) (u : SrcTerm L Γ σ) :
     (t.app u).toWithTypePreds = t.toWithTypePreds.app u.toWithTypePreds := rfl
 
@@ -981,6 +1040,7 @@ def SrcTermTuple.toWithTypePreds : {σs : List (FiniteType L.Ground)} →
 
 @[simp] lemma SrcTermTuple.toWithTypePreds_nil :
     (SrcTermTuple.nil : SrcTermTuple L Γ []).toWithTypePreds = .nil := rfl
+
 @[simp] lemma SrcTermTuple.toWithTypePreds_cons (t : SrcTerm L Γ σ) (ts : SrcTermTuple L Γ σs) :
     (SrcTermTuple.cons t ts).toWithTypePreds = .cons t.toWithTypePreds ts.toWithTypePreds := rfl
 
@@ -1034,18 +1094,24 @@ def SrcFormula.toWithTypePreds : {Γ : List (FiniteType L.Ground)} →
 
 @[simp] lemma SrcFormula.toWithTypePreds_bot :
     (SrcFormula.bot : SrcFormula L Γ).toWithTypePreds = .bot := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_eq (t u : SrcTerm L Γ σ) :
     (SrcFormula.eq t u).toWithTypePreds = .eq t.toWithTypePreds u.toWithTypePreds := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_rel (r : L.Rel)
     (args : SrcTermTuple L Γ (L.relArity r)) :
     (SrcFormula.rel r args).toWithTypePreds = .rel (.inl r) args.toWithTypePreds := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_and (φ ψ : SrcFormula L Γ) :
     (φ.and ψ).toWithTypePreds = φ.toWithTypePreds.and ψ.toWithTypePreds := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_imp (φ ψ : SrcFormula L Γ) :
     (φ.imp ψ).toWithTypePreds = φ.toWithTypePreds.imp ψ.toWithTypePreds := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_all (σ : FiniteType L.Ground)
     (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.all σ φ).toWithTypePreds = .all σ φ.toWithTypePreds := rfl
+
 @[simp] lemma SrcFormula.toWithTypePreds_ex (σ : FiniteType L.Ground)
     (φ : SrcFormula L (σ :: Γ)) :
     (SrcFormula.ex σ φ).toWithTypePreds = .ex σ φ.toWithTypePreds := rfl
@@ -1102,18 +1168,22 @@ lemma SrcFormula.typePred_def (σ : FiniteType L.Ground) (t : SrcTerm L.withType
 
 @[simp] lemma SrcFormula.isQuantifierFree_typePred (σ : FiniteType L.Ground)
     (t : SrcTerm L.withTypePreds Γ σ) : (SrcFormula.typePred σ t).IsQuantifierFree := trivial
+
 @[simp] lemma SrcFormula.rename_typePred (ρ : SrcRen Γ Δ) (σ : FiniteType L.Ground)
     (t : SrcTerm L.withTypePreds Γ σ) :
     SrcFormula.rename (L := L.withTypePreds) ρ (SrcFormula.typePred σ t) =
       SrcFormula.typePred σ (SrcTerm.rename (L := L.withTypePreds) ρ t) := rfl
+
 @[simp] lemma SrcFormula.weaken_typePred (σ : FiniteType L.Ground)
     (t : SrcTerm L.withTypePreds Γ σ) :
     SrcFormula.weaken (L := L.withTypePreds) (σ := τ) (SrcFormula.typePred σ t) =
       SrcFormula.typePred σ (SrcTerm.weaken (L := L.withTypePreds) (σ := τ) t) := rfl
+
 @[simp] lemma SrcFormula.subst_typePred (θ : SrcSubst L.withTypePreds Γ Δ)
     (σ : FiniteType L.Ground) (t : SrcTerm L.withTypePreds Γ σ) :
     SrcFormula.subst (L := L.withTypePreds) θ (SrcFormula.typePred σ t) =
       SrcFormula.typePred σ (SrcTerm.subst (L := L.withTypePreds) θ t) := rfl
+
 @[simp] lemma SrcFormula.subst0_typePred (σ : FiniteType L.Ground)
     (u : SrcTerm L.withTypePreds (τ :: Γ) σ) (t : SrcTerm L.withTypePreds Γ τ) :
     SrcFormula.subst0 (L := L.withTypePreds) (SrcFormula.typePred σ u) t =
@@ -1130,6 +1200,7 @@ def SrcFormula.typePredCtx : (Δ : List (FiniteType L.Ground)) →
 
 @[simp] lemma SrcFormula.typePredCtx_nil :
     (SrcFormula.typePredCtx [] : List (SrcFormula L.withTypePreds [])) = [] := rfl
+
 @[simp] lemma SrcFormula.typePredCtx_cons (σ : FiniteType L.Ground)
     (Δ : List (FiniteType L.Ground)) :
     (SrcFormula.typePredCtx (σ :: Δ) : List (SrcFormula L.withTypePreds (σ :: Δ))) =

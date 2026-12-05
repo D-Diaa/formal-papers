@@ -106,7 +106,9 @@ theorem ext {Δ₁ Δ₂ : SessionEnv C L V B R}
 def empty : SessionEnv C L V B R := ⟨fun _ ↦ none, fun _ ↦ none⟩
 
 lemma empty_def : (empty : SessionEnv C L V B R) = ⟨fun _ ↦ none, fun _ ↦ none⟩ := by rfl
+
 @[simp] lemma empty_roles (x : R) : (empty : SessionEnv C L V B R).roles x = none := by rfl
+
 @[simp] lemma empty_queues (e : R × R) : (empty : SessionEnv C L V B R).queues e = none := by rfl
 
 /-- Singleton session environment containing only $p : c$. -/
@@ -116,8 +118,10 @@ def singletonRole [DecidableEq R] (x : R) (c : Config C L V B) : SessionEnv C L 
 
 lemma singletonRole_def [DecidableEq R] (x : R) (c : Config C L V B) :
     singletonRole x c = ⟨fun y ↦ if y = x then some c else none, fun _ ↦ none⟩ := by rfl
+
 @[simp] lemma singletonRole_roles [DecidableEq R] (x y : R) (c : Config C L V B) :
     (singletonRole x c).roles y = if y = x then some c else none := by rfl
+
 @[simp] lemma singletonRole_queues [DecidableEq R] (x : R) (c : Config C L V B) (e : R × R) :
     (singletonRole x c).queues e = none := by rfl
 
@@ -128,8 +132,10 @@ def singletonQueue [DecidableEq R] (q x : R) (M : MessageQueue C L V B) : Sessio
 
 lemma singletonQueue_def [DecidableEq R] (q x : R) (M : MessageQueue C L V B) :
     singletonQueue q x M = ⟨fun _ ↦ none, fun e ↦ if e = (q, x) then some M else none⟩ := by rfl
+
 @[simp] lemma singletonQueue_roles [DecidableEq R] (q x y : R) (M : MessageQueue C L V B) :
     (singletonQueue q x M).roles y = none := by rfl
+
 @[simp] lemma singletonQueue_queues [DecidableEq R] (q x : R) (M : MessageQueue C L V B)
     (e : R × R) :
     (singletonQueue q x M).queues e = if e = (q, x) then some M else none := by rfl
@@ -142,11 +148,14 @@ def updateRole [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) (c : Config C
 
 lemma updateRole_def [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) (c : Config C L V B) :
     Δ.updateRole x c = ⟨Function.update Δ.roles x (some c), Δ.queues⟩ := by rfl
+
 @[simp] lemma updateRole_roles_same [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R)
     (c : Config C L V B) : (Δ.updateRole x c).roles x = some c := by simp [updateRole]
+
 @[simp] lemma updateRole_roles_ne [DecidableEq R] (Δ : SessionEnv C L V B R) {x y : R}
     (c : Config C L V B) (h : y ≠ x) : (Δ.updateRole x c).roles y = Δ.roles y := by
   simp [updateRole, h]
+
 @[simp] lemma updateRole_queues [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R)
     (c : Config C L V B) (e : R × R) : (Δ.updateRole x c).queues e = Δ.queues e := by rfl
 
@@ -157,10 +166,13 @@ def eraseRole [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) : SessionEnv C
 
 lemma eraseRole_def [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) :
     Δ.eraseRole x = ⟨Function.update Δ.roles x none, Δ.queues⟩ := by rfl
+
 @[simp] lemma eraseRole_roles_same [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) :
     (Δ.eraseRole x).roles x = none := by simp [eraseRole]
+
 @[simp] lemma eraseRole_roles_ne [DecidableEq R] (Δ : SessionEnv C L V B R) {x y : R}
     (h : y ≠ x) : (Δ.eraseRole x).roles y = Δ.roles y := by simp [eraseRole, h]
+
 @[simp] lemma eraseRole_queues [DecidableEq R] (Δ : SessionEnv C L V B R) (x : R) (e : R × R) :
     (Δ.eraseRole x).queues e = Δ.queues e := by rfl
 
@@ -173,11 +185,14 @@ def updateQueue [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R) (M : Messa
 lemma updateQueue_def [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R)
     (M : MessageQueue C L V B) :
     Δ.updateQueue q x M = ⟨Δ.roles, Function.update Δ.queues (q, x) (some M)⟩ := by rfl
+
 @[simp] lemma updateQueue_roles [DecidableEq R] (Δ : SessionEnv C L V B R) (q x y : R)
     (M : MessageQueue C L V B) : (Δ.updateQueue q x M).roles y = Δ.roles y := by rfl
+
 @[simp] lemma updateQueue_queues_same [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R)
     (M : MessageQueue C L V B) : (Δ.updateQueue q x M).queues (q, x) = some M := by
   simp [updateQueue]
+
 @[simp] lemma updateQueue_queues_ne [DecidableEq R] (Δ : SessionEnv C L V B R) {q x : R}
     {e : R × R} (M : MessageQueue C L V B) (h : e ≠ (q, x)) :
     (Δ.updateQueue q x M).queues e = Δ.queues e := by simp [updateQueue, h]
@@ -189,10 +204,13 @@ def eraseQueue [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R) : SessionEn
 
 lemma eraseQueue_def [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R) :
     Δ.eraseQueue q x = ⟨Δ.roles, Function.update Δ.queues (q, x) none⟩ := by rfl
+
 @[simp] lemma eraseQueue_roles [DecidableEq R] (Δ : SessionEnv C L V B R) (q x y : R) :
     (Δ.eraseQueue q x).roles y = Δ.roles y := by rfl
+
 @[simp] lemma eraseQueue_queues_same [DecidableEq R] (Δ : SessionEnv C L V B R) (q x : R) :
     (Δ.eraseQueue q x).queues (q, x) = none := by simp [eraseQueue]
+
 @[simp] lemma eraseQueue_queues_ne [DecidableEq R] (Δ : SessionEnv C L V B R) {q x : R}
     {e : R × R} (h : e ≠ (q, x)) : (Δ.eraseQueue q x).queues e = Δ.queues e := by
   simp [eraseQueue, h]
@@ -231,8 +249,10 @@ def union (Δ₁ Δ₂ : SessionEnv C L V B R) : SessionEnv C L V B R :=
 lemma union_def (Δ₁ Δ₂ : SessionEnv C L V B R) :
     union Δ₁ Δ₂ =
       ⟨fun x ↦ (Δ₁.roles x).or (Δ₂.roles x), fun e ↦ (Δ₁.queues e).or (Δ₂.queues e)⟩ := by rfl
+
 @[simp] lemma union_roles (Δ₁ Δ₂ : SessionEnv C L V B R) (x : R) :
     (union Δ₁ Δ₂).roles x = (Δ₁.roles x).or (Δ₂.roles x) := by rfl
+
 @[simp] lemma union_queues (Δ₁ Δ₂ : SessionEnv C L V B R) (e : R × R) :
     (union Δ₁ Δ₂).queues e = (Δ₁.queues e).or (Δ₂.queues e) := by rfl
 
@@ -270,8 +290,10 @@ def delay (Δ : SessionEnv C L V B R) (d : ℝ≥0) : SessionEnv C L V B R :=
 
 lemma delay_def (Δ : SessionEnv C L V B R) (d : ℝ≥0) :
     Δ.delay d = ⟨fun x ↦ (Δ.roles x).map (·.delay d), Δ.queues⟩ := by rfl
+
 @[simp] lemma delay_roles (Δ : SessionEnv C L V B R) (d : ℝ≥0) (x : R) :
     (Δ.delay d).roles x = (Δ.roles x).map (·.delay d) := by rfl
+
 @[simp] lemma delay_queues (Δ : SessionEnv C L V B R) (d : ℝ≥0) (e : R × R) :
     (Δ.delay d).queues e = Δ.queues e := by rfl
 
@@ -335,11 +357,14 @@ def ofRoleConfigs [DecidableEq R] : List R → List (Config C L V B) → Session
 
 @[simp] lemma ofRoleConfigs_nil_left [DecidableEq R] (cs : List (Config C L V B)) :
     ofRoleConfigs ([] : List R) cs = empty := by cases cs <;> rfl
+
 @[simp] lemma ofRoleConfigs_nil_right [DecidableEq R] (xs : List R) :
     ofRoleConfigs xs ([] : List (Config C L V B)) = empty := by cases xs <;> rfl
+
 @[simp] lemma ofRoleConfigs_cons [DecidableEq R] (x : R) (xs : List R)
     (c : Config C L V B) (cs : List (Config C L V B)) :
     ofRoleConfigs (x :: xs) (c :: cs) = (ofRoleConfigs xs cs).updateRole x c := by rfl
+
 @[simp] lemma ofRoleConfigs_queues [DecidableEq R] (xs : List R) (cs : List (Config C L V B))
     (e : R × R) : (ofRoleConfigs xs cs).queues e = none := by
   induction xs generalizing cs with
@@ -916,7 +941,9 @@ theorem ext {Γ₁ Γ₂ : VarEnv C L V B T A K}
 def empty : VarEnv C L V B T A K := ⟨fun _ ↦ none, fun _ ↦ none⟩
 
 lemma empty_def : (empty : VarEnv C L V B T A K) = ⟨fun _ ↦ none, fun _ ↦ none⟩ := by rfl
+
 @[simp] lemma empty_vals (v : A) : (empty : VarEnv C L V B T A K).vals v = none := by rfl
+
 @[simp] lemma empty_recs (X : K) : (empty : VarEnv C L V B T A K).recs X = none := by rfl
 
 /-- Update a base-value binding $v : b$ in $\Gamma$. -/
@@ -927,10 +954,13 @@ def updateVal [DecidableEq A] (Γ : VarEnv C L V B T A K) (v : A) (b : B) :
 
 lemma updateVal_def [DecidableEq A] (Γ : VarEnv C L V B T A K) (v : A) (b : B) :
     Γ.updateVal v b = ⟨Function.update Γ.vals v (some b), Γ.recs⟩ := by rfl
+
 @[simp] lemma updateVal_vals_same [DecidableEq A] (Γ : VarEnv C L V B T A K) (v : A) (b : B) :
     (Γ.updateVal v b).vals v = some b := by simp [updateVal]
+
 @[simp] lemma updateVal_vals_ne [DecidableEq A] (Γ : VarEnv C L V B T A K) {v w : A} (b : B)
     (h : w ≠ v) : (Γ.updateVal v b).vals w = Γ.vals w := by simp [updateVal, h]
+
 @[simp] lemma updateVal_recs [DecidableEq A] (Γ : VarEnv C L V B T A K) (v : A) (b : B) (X : K) :
     (Γ.updateVal v b).recs X = Γ.recs X := by rfl
 
@@ -942,11 +972,14 @@ def updateVals [DecidableEq A] : List A → List B → VarEnv C L V B T A K → 
 
 @[simp] lemma updateVals_nil_left [DecidableEq A] (bs : List B) (Γ : VarEnv C L V B T A K) :
     updateVals ([] : List A) bs Γ = Γ := by cases bs <;> rfl
+
 @[simp] lemma updateVals_nil_right [DecidableEq A] (vs : List A) (Γ : VarEnv C L V B T A K) :
     updateVals vs ([] : List B) Γ = Γ := by cases vs <;> rfl
+
 @[simp] lemma updateVals_cons [DecidableEq A] (v : A) (vs : List A) (b : B) (bs : List B)
     (Γ : VarEnv C L V B T A K) :
     updateVals (v :: vs) (b :: bs) Γ = (updateVals vs bs Γ).updateVal v b := by rfl
+
 @[simp] lemma updateVals_recs [DecidableEq A] (vs : List A) (bs : List B)
     (Γ : VarEnv C L V B T A K) (X : K) : (updateVals vs bs Γ).recs X = Γ.recs X := by
   induction vs generalizing bs with
@@ -965,10 +998,13 @@ def updateRec [DecidableEq K] (Γ : VarEnv C L V B T A K) (X : K)
 lemma updateRec_def [DecidableEq K] (Γ : VarEnv C L V B T A K) (X : K)
     (sig : RecSignature C L V B T) :
     Γ.updateRec X sig = ⟨Γ.vals, Function.update Γ.recs X (some sig)⟩ := by rfl
+
 @[simp] lemma updateRec_vals [DecidableEq K] (Γ : VarEnv C L V B T A K) (X : K)
     (sig : RecSignature C L V B T) (v : A) : (Γ.updateRec X sig).vals v = Γ.vals v := by rfl
+
 @[simp] lemma updateRec_recs_same [DecidableEq K] (Γ : VarEnv C L V B T A K) (X : K)
     (sig : RecSignature C L V B T) : (Γ.updateRec X sig).recs X = some sig := by simp [updateRec]
+
 @[simp] lemma updateRec_recs_ne [DecidableEq K] (Γ : VarEnv C L V B T A K) {X Y : K}
     (sig : RecSignature C L V B T) (h : Y ≠ X) : (Γ.updateRec X sig).recs Y = Γ.recs Y := by
   simp [updateRec, h]
@@ -979,6 +1015,7 @@ def HasBaseType (Γ : VarEnv C L V B T A K) (v : A) (b : B) : Prop :=
 
 lemma hasBaseType_def (Γ : VarEnv C L V B T A K) (v : A) (b : B) :
     Γ.HasBaseType v b = (Γ.vals v = some b) := by rfl
+
 @[simp] lemma hasBaseType_iff {Γ : VarEnv C L V B T A K} {v : A} {b : B} :
     Γ.HasBaseType v b ↔ Γ.vals v = some b := Iff.rfl
 
@@ -991,6 +1028,7 @@ def HasDataType (Γ : VarEnv C L V B T A K) (v : A) : DataType C L V B → Prop
 
 @[simp] lemma hasDataType_base (Γ : VarEnv C L V B T A K) (v : A) (b : B) :
     Γ.HasDataType v (.base b) ↔ Γ.HasBaseType v b := Iff.rfl
+
 @[simp] lemma hasDataType_delegation (Γ : VarEnv C L V B T A K) (v : A)
     (δ : ClockConstraint C) (S : SessionType C L V B) :
     Γ.HasDataType v (.delegation δ S) ↔ False := Iff.rfl
@@ -1019,8 +1057,10 @@ def union (Γ₁ Γ₂ : VarEnv C L V B T A K) : VarEnv C L V B T A K :=
 lemma union_def (Γ₁ Γ₂ : VarEnv C L V B T A K) :
     union Γ₁ Γ₂ =
       ⟨fun v ↦ (Γ₁.vals v).or (Γ₂.vals v), fun X ↦ (Γ₁.recs X).or (Γ₂.recs X)⟩ := by rfl
+
 @[simp] lemma union_vals (Γ₁ Γ₂ : VarEnv C L V B T A K) (v : A) :
     (union Γ₁ Γ₂).vals v = (Γ₁.vals v).or (Γ₂.vals v) := by rfl
+
 @[simp] lemma union_recs (Γ₁ Γ₂ : VarEnv C L V B T A K) (X : K) :
     (union Γ₁ Γ₂).recs X = (Γ₁.recs X).or (Γ₂.recs X) := by rfl
 

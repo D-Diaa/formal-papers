@@ -380,6 +380,7 @@ noncomputable def l0Card {n : Type*} (x : n → ℝ) : ℕ := (Function.support 
 theorem l0Card_def {n : Type*} (x : n → ℝ) : l0Card x = (Function.support x).ncard := rfl
 
 @[simp, grind =] theorem l0Card_zero (n : Type*) : l0Card (0 : n → ℝ) = 0 := by simp [l0Card]
+
 @[simp, grind =] theorem l0Card_neg {n : Type*} (x : n → ℝ) : l0Card (-x) = l0Card x := by
   simp [l0Card, Function.support_neg]
 
@@ -419,11 +420,14 @@ theorem l1Norm_def {n : Type*} [Fintype n] (x : n → ℝ) : l1Norm x = ∑ i : 
 
 @[simp, grind =] theorem l1Norm_zero (n : Type*) [Fintype n] : l1Norm (0 : n → ℝ) = 0 := by
   simp [l1Norm]
+
 /-- Nonnegativity of `Convex.l1Norm`. -/
 theorem l1Norm_nonneg {n : Type*} [Fintype n] (x : n → ℝ) : 0 ≤ l1Norm x :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 @[simp, grind =] theorem l1Norm_neg {n : Type*} [Fintype n] (x : n → ℝ) :
     l1Norm (-x) = l1Norm x := by simp [l1Norm]
+
 @[simp, grind =] theorem l1Norm_smul {n : Type*} [Fintype n] (c : ℝ) (x : n → ℝ) :
     l1Norm (c • x) = |c| * l1Norm x := by
   simp only [l1Norm_def, Pi.smul_apply, smul_eq_mul, abs_mul, Finset.mul_sum]
@@ -444,6 +448,7 @@ def linfUnitCube (n : Type*) : Set (n → ℝ) := {x | ∀ i, |x i| ≤ 1}
 
 /-- Definitional expansion of `Convex.linfUnitCube`. -/
 theorem linfUnitCube_def (n : Type*) : linfUnitCube n = {x | ∀ i, |x i| ≤ 1} := rfl
+
 @[simp, grind =] theorem mem_linfUnitCube {n : Type*} {x : n → ℝ} :
     x ∈ linfUnitCube n ↔ ∀ i, |x i| ≤ 1 := Iff.rfl
 

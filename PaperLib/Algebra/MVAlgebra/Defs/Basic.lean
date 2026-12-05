@@ -73,8 +73,10 @@ theorem mvNSMul_def (n : ℕ) (x : A) :
   | succ n ih => exact congrArg (mvAdd · x) ih
 
 @[simp, grind =] theorem mvNSMul_zero (x : A) : mvNSMul 0 x = mvZero := rfl
+
 @[simp, grind =] theorem mvNSMul_succ (n : ℕ) (x : A) :
     mvNSMul (n + 1) x = mvAdd (mvNSMul n x) x := rfl
+
 /-- The one-fold Łukasiewicz sum `1 · x` equals `x`. -/
 @[grind =] theorem mvNSMul_one (x : A) : mvNSMul 1 x = x := zero_mvAdd x
 
@@ -97,8 +99,10 @@ theorem mvPow_def (x : A) (n : ℕ) :
   | succ n ih => exact congrArg (mvMul · x) ih
 
 @[simp, grind =] theorem mvPow_zero (x : A) : mvPow x 0 = mvOne := rfl
+
 @[simp, grind =] theorem mvPow_succ (x : A) (n : ℕ) :
     mvPow x (n + 1) = mvMul (mvPow x n) x := rfl
+
 /-- The first Łukasiewicz power `x^(1)` equals `x`. -/
 @[grind =] theorem mvPow_one (x : A) : mvPow x 1 = x := one_mvMul x
 
@@ -137,6 +141,7 @@ theorem isPartialNSMulDefined_def (n : ℕ) (x : A) :
   | succ n ih => exact and_congr_left' ih
 
 @[simp] theorem isPartialNSMulDefined_zero (x : A) : IsPartialNSMulDefined 0 x := trivial
+
 @[simp, grind =] theorem isPartialNSMulDefined_succ (n : ℕ) (x : A) :
     IsPartialNSMulDefined (n + 1) x ↔
       IsPartialNSMulDefined n x ∧ IsPartialAddDefined (mvNSMul n x) x := Iff.rfl

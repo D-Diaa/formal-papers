@@ -252,7 +252,9 @@ lemma lt_iff {j : ℕ} {x y : DiamondPoset j} :
     fun ⟨hne, h⟩ ↦ ⟨Or.inr h, hne⟩⟩
 
 @[simp] lemma bot_le_ctor {j : ℕ} (x : DiamondPoset j) : .bot ≤ x := Or.inr (Or.inl rfl)
+
 @[simp] lemma le_top_ctor {j : ℕ} (x : DiamondPoset j) : x ≤ .top := Or.inr (Or.inr rfl)
+
 @[simp] lemma le_bot_iff {j : ℕ} {x : DiamondPoset j} :
     x ≤ (.bot : DiamondPoset j) ↔ x = .bot := by simp [le_iff]
 
@@ -272,8 +274,10 @@ lemma lt_iff {j : ℕ} {x y : DiamondPoset j} :
   lt_iff.mpr ⟨by simp, Or.inl rfl⟩
 
 lemma not_mid_le_bot {j : ℕ} (i : Fin j) : ¬ DiamondPoset.mid i ≤ .bot := by simp [le_iff]
+
 lemma not_top_le_mid {j : ℕ} (i : Fin j) :
     ¬ (DiamondPoset.top : DiamondPoset j) ≤ .mid i := by simp [le_iff]
+
 lemma not_top_le_bot (j : ℕ) : ¬ (DiamondPoset.top : DiamondPoset j) ≤ .bot := by
   simp [le_iff]
 
@@ -302,8 +306,10 @@ def castLE {j₁ j₂ : ℕ} (h : j₁ ≤ j₂) : DiamondPoset j₁ ↪o Diamon
     (fun x y ↦ by cases x <;> cases y <;> simp [Fin.ext_iff])
 
 @[simp, grind =] lemma castLE_bot {j₁ j₂ : ℕ} (h : j₁ ≤ j₂) : castLE h .bot = .bot := rfl
+
 @[simp, grind =] lemma castLE_mid {j₁ j₂ : ℕ} (h : j₁ ≤ j₂) (i : Fin j₁) :
     castLE h (.mid i) = .mid (Fin.castLE h i) := rfl
+
 @[simp, grind =] lemma castLE_top {j₁ j₂ : ℕ} (h : j₁ ≤ j₂) : castLE h .top = .top := rfl
 
 /-- Order embeddings `DiamondPoset j ↪o P` into a partial order `P` correspond to elements `b < t`
@@ -394,12 +400,19 @@ def orderIsoFinsetFinTwo : DiamondPoset 2 ≃o Finset (Fin 2) where
       rcases diamond_two_cases y with rfl | rfl | rfl | rfl <;> decide
 
 @[simp] lemma orderIsoFinsetFinTwo_bot : orderIsoFinsetFinTwo .bot = ∅ := rfl
+
 @[simp] lemma orderIsoFinsetFinTwo_mid_zero : orderIsoFinsetFinTwo (.mid 0) = {0} := rfl
+
 @[simp] lemma orderIsoFinsetFinTwo_mid_one : orderIsoFinsetFinTwo (.mid 1) = {1} := rfl
+
 @[simp] lemma orderIsoFinsetFinTwo_top : orderIsoFinsetFinTwo .top = {0, 1} := rfl
+
 @[simp] lemma orderIsoFinsetFinTwo_symm_empty : orderIsoFinsetFinTwo.symm ∅ = .bot := by decide
+
 @[simp] lemma orderIsoFinsetFinTwo_symm_zero : orderIsoFinsetFinTwo.symm {0} = .mid 0 := by decide
+
 @[simp] lemma orderIsoFinsetFinTwo_symm_one : orderIsoFinsetFinTwo.symm {1} = .mid 1 := by decide
+
 @[simp] lemma orderIsoFinsetFinTwo_symm_pair :
     orderIsoFinsetFinTwo.symm {0, 1} = .top := by decide
 

@@ -70,6 +70,7 @@ theorem starProjection_orthogonal_ker_apply (h : IsHorizontallyConformalWith I J
   conv_lhs => rw [(add_sub_cancel z v).symm]
   rw [map_add, Submodule.starProjection_eq_self_iff.mpr hz,
     Submodule.starProjection_orthogonal_apply_eq_zero hvz, add_zero]
+
 /-- Recovering a horizontal vector from its image under `mfderiv`. -/
 theorem inv_sq_smul_adjoint_mfderiv_of_mem (h : IsHorizontallyConformalWith I J φ lam) (x : M)
     {v : TangentSpace I x} (hv : v ∈ (mfderiv I J φ x).kerᗮ) :
@@ -107,6 +108,7 @@ theorem contMDiff_starProjection_orthogonal_ker [Nontrivial F]
         (congrArg (TotalSpace.mk' E x) (starProjection_orthogonal_ker_apply h x _)))
   exact hs.contMDiffAt (e.open_baseSet.mem_nhds
     (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) a))
+
 /-- Smoothness (`C^∞`) of the vertical orthogonal projection field when `Nontrivial F`. -/
 theorem contMDiff_starProjection_ker [Nontrivial F] (h : IsHorizontallyConformalWith I J φ lam) :
     ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞ (fun x ↦ TotalSpace.mk' (E →L[ℝ] E)
@@ -119,6 +121,7 @@ theorem contMDiff_starProjection_ker [Nontrivial F] (h : IsHorizontallyConformal
     (TauCeti.contMDiff_hom_bundle_iff _).mpr contMDiff_id
   refine (hid.sub_section (contMDiff_starProjection_orthogonal_ker h)).congr fun x ↦ ?_
   simp only [Pi.sub_apply, Submodule.starProjection_orthogonal]; congr 1; abel
+
 /-- **Vertical-field trace formula for horizontally conformal maps** (`Nontrivial F`): for any
 family of differentiable vertical vector fields `V β` forming an orthonormal basis of
 `(mfderiv I J φ x).ker` at `x`,
@@ -158,6 +161,7 @@ private theorem withMetric_isometry
   ⟨WithMetric.contMDiff_ofWithMetric,
     fun p ↦ WithMetric.mfderiv_ofWithMetric p ▸ ⟨ContinuousLinearEquiv.refl ℝ _, rfl⟩,
     fun p a b ↦ (WithMetric.inner_def p a b).symm⟩
+
 private theorem withMetric_mpullback_eq
     (g' : ContMDiffRiemannianMetric I ∞ E (fun z : M ↦ TangentSpace I z))
     (Y : Π y : M, TangentSpace I y) (q : WithMetric g') :
@@ -167,6 +171,7 @@ private theorem withMetric_mpullback_eq
   have hiso := withMetric_isometry g'; apply hiso.mfderiv_injective q
   rw [hiso.mfderiv_apply_mpullback, WithMetric.mfderiv_ofWithMetric_apply,
     WithMetric.mfderiv_toWithMetric_apply]
+
 private theorem withMetric_leviCivita_mpullback
     (g' : ContMDiffRiemannianMetric I ∞ E (fun z : M ↦ TangentSpace I z))
     {Y : Π y : M, TangentSpace I y} {x : M}
@@ -186,6 +191,7 @@ private theorem withMetric_leviCivita_mpullback
   have hc := (withMetric_isometry g').mfderiv_leviCivitaConnection_mpullback
     (x := WithMetric.toWithMetric g' x) hY (mfderiv I I (WithMetric.toWithMetric g') x v)
   rwa [WithMetric.mfderiv_ofWithMetric_mfderiv_toWithMetric x v] at hc
+
 private theorem withMetric_rescale_vertical_basis {F G N : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
     [TopologicalSpace N] [ChartedSpace G N] [RiemannianBundle (fun z : M ↦ TangentSpace I z)]
@@ -259,6 +265,7 @@ private theorem cast_finrank_ker_mfderiv_of_surjective {φ : M → N} {x : M}
   have hcast : (Module.finrank ℝ F : ℝ) + (Module.finrank ℝ (mfderiv I J φ x).ker : ℝ) =
       (Module.finrank ℝ E : ℝ) := by exact_mod_cast h1
   linarith
+
 private theorem mfderiv_starProjection_orthogonal_ker (φ : M → N) (x : M)
     [RiemannianBundle (fun z : M ↦ TangentSpace I z)] (w : TangentSpace I x) :
     mfderiv I J φ x ((mfderiv I J φ x).kerᗮ.starProjection w) = mfderiv I J φ x w := by
@@ -523,6 +530,7 @@ theorem tensionField_eq [Nontrivial F] (hφ : IsHorizontallyConformalWith I J φ
   rw [eq_sub_of_add_eq hmul.symm, htr_M]
   simp only [inner_neg_right, inner_sub_right, real_inner_smul_right]
   field_simp [(hφ.pos x).ne']; ring
+
 /-- **Surface-target Baird–Eells Theorem:** when `Module.finrank ℝ F = 2`, the gradient-dilation
 term in the Baird–Eells formula vanishes identically, so `τ(φ)(x) = -dφ_x(H_𝒱(x))` for every
 smooth horizontally conformal map `φ : M → N` between boundaryless Riemannian manifolds. -/
@@ -531,6 +539,7 @@ theorem tensionField_eq_of_finrank_eq_two (hφ : IsHorizontallyConformalWith I J
     Manifold.tensionField I J φ x = -mfderiv I J φ x (Manifold.verticalFiberTrace I J φ x) := by
   let _ : Nontrivial F := Module.nontrivial_of_finrank_pos (hdim ▸ zero_lt_two)
   rw [tensionField_eq hφ x, hdim]; simp
+
 /-- **Minimal-fiber harmonic map criterion onto surfaces:** when `Module.finrank ℝ F = 2`, a smooth
 horizontally conformal map `φ : M → N` between boundaryless Riemannian manifolds is a harmonic map
 if and only if its vertical fiber trace vanishes everywhere. -/
@@ -543,6 +552,7 @@ theorem isHarmonicMap_iff_verticalFiberTrace_eq_zero_of_finrank_eq_two
   have hrec := inv_sq_smul_adjoint_mfderiv_of_mem hφ x
     (Manifold.verticalFiberTrace_mem_orthogonal_ker φ x)
   rw [hx, map_zero, smul_zero] at hrec; exact hrec.symm
+
 /-- **Minimal-fiber harmonic morphism theorem onto surfaces:** when `Module.finrank ℝ F = 2`, every
 smooth horizontally conformal map `φ : M → N` between boundaryless Riemannian manifolds with
 minimal fibers (`verticalFiberTrace = 0`) is a harmonic morphism. -/
@@ -559,6 +569,7 @@ section Witnesses
 private theorem mgradient_id_real (x : ℝ) :
     Manifold.mgradient 𝓘(ℝ, ℝ) (id : ℝ → ℝ) x = (NormedSpace.fromTangentSpace x).symm 1 :=
   (Manifold.mgradient_eq_gradient (id : ℝ → ℝ) x).trans (by simp [gradient_eq_deriv']; rfl)
+
 /-- Conformally rescaled plane metric `e^{-2x} (dx² + dy²)` on `ℝ × ℝ`. -/
 def expRescaledPlaneMetric :
     ContMDiffRiemannianMetric (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) ∞ (ℝ × ℝ)
@@ -568,6 +579,7 @@ def expRescaledPlaneMetric :
       (fun p : ℝ × ℝ ↦ Real.exp (-2 * p.1))
       (Real.contDiff_exp.contMDiff.comp (contMDiff_const.mul contMDiff_fst))
       (fun p ↦ Real.exp_pos (-2 * p.1))
+
 /-- Definitional unfolding of `IsHorizontallyConformalWith.expRescaledPlaneMetric`. -/
 theorem expRescaledPlaneMetric_def : expRescaledPlaneMetric =
     (ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle (IB := 𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) (n := ∞)
@@ -575,11 +587,13 @@ theorem expRescaledPlaneMetric_def : expRescaledPlaneMetric =
         (fun p : ℝ × ℝ ↦ Real.exp (-2 * p.1))
         (Real.contDiff_exp.contMDiff.comp (contMDiff_const.mul contMDiff_fst))
         (fun p ↦ Real.exp_pos (-2 * p.1)) := by rw [expRescaledPlaneMetric]
+
 @[simp, grind =] theorem expRescaledPlaneMetric_inner (p : ℝ × ℝ)
     (v w : TangentSpace (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) p) :
     expRescaledPlaneMetric.inner p v w = Real.exp (-2 * p.1) * ⟪v, w⟫_ℝ := by
   rw [expRescaledPlaneMetric_def, ContMDiffRiemannianMetric.rescale_inner,
     ContMDiffRiemannianMetric.ofIsContMDiffRiemannianBundle_inner]; rfl
+
 /-- **Conformal non-constant-dilation witness:** on `WithMetric expRescaledPlaneMetric`,
 `Prod.fst ∘ WithMetric.ofWithMetric` is horizontally conformal with dilation `Real.exp ∘ fst` and
 harmonic, with `verticalFiberTrace ≠ 0` cancelling `(2 - 1) λ⁻¹ dφ(∇λ) ≠ 0`. -/
@@ -671,6 +685,7 @@ theorem isHorizontallyConformalWith_and_verticalFiberTrace_ne_zero_expRescaledPl
     (smul_eq_zero.mp hbe.symm).resolve_left
       (mul_ne_zero (by norm_num) (inv_ne_zero (Real.exp_pos _).ne'))
   rw [hzero_vec, inner_zero_right] at hpair; norm_num at hpair
+
 /-- **Negative Riemannian-submersion witness:** `(p ↦ Real.exp (-p.1)) ∘ WithMetric.ofWithMetric`
 on `WithMetric expRescaledPlaneMetric` is a smooth Riemannian submersion with
 `verticalFiberTrace ≠ 0`, `¬ IsHarmonicMap`, and `¬ IsHarmonicMorphism`. -/

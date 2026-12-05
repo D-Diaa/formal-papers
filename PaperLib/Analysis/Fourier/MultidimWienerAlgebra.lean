@@ -56,17 +56,22 @@ theorem intVec_def (k : Fin d → ℤ) :
 
 /-- `intVec` maps `0` to `0`. -/
 @[simp] theorem intVec_zero : intVec (0 : Fin d → ℤ) = 0 := by ext j; simp
+
 /-- `intVec` preserves addition. -/
 @[simp] theorem intVec_add (k l : Fin d → ℤ) : intVec (k + l) = intVec k + intVec l := by
   ext j; simp
+
 /-- `intVec` preserves negation. -/
 @[simp] theorem intVec_neg (k : Fin d → ℤ) : intVec (-k) = -intVec k := by ext j; simp
+
 /-- `intVec` preserves subtraction. -/
 @[simp] theorem intVec_sub (k l : Fin d → ℤ) : intVec (k - l) = intVec k - intVec l := by
   ext j; simp
+
 /-- `intVec` preserves integer scalar multiplication. -/
 theorem intVec_zsmul (n : ℤ) (k : Fin d → ℤ) : intVec (n • k) = (n : ℝ) • intVec k := by
   ext j; simp
+
 /-- `intVec` preserves natural-number scalar multiplication. -/
 theorem intVec_nsmul (n : ℕ) (k : Fin d → ℤ) : intVec (n • k) = (n : ℝ) • intVec k := by
   ext j; simp

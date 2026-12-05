@@ -446,15 +446,20 @@ variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
   {S : StronglyContinuousSemigroup Y} {M : ℝ} (hb : S.HasGrowthBound 0 M)
 
 private def equiv : FellerSpace hb ≃ Y := ⟨val, fun y ↦ ⟨y⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private instance : AddCommGroup (FellerSpace hb) := (equiv hb).addCommGroup
+
 private instance : SMul ℝ (FellerSpace hb) := (equiv hb).smul ℝ
+
 private def addEquiv : FellerSpace hb ≃+ Y := { equiv hb with map_add' := fun _ _ ↦ rfl }
+
 private instance : Module ℝ (FellerSpace hb) := (addEquiv hb).module ℝ
 
 private def linearEquiv : FellerSpace hb ≃ₗ[ℝ] Y :=
   { addEquiv hb with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
 private instance : Norm (FellerSpace hb) := ⟨fun x ↦ hb.fellerNorm x.val⟩
+
 private lemma norm_def (x : FellerSpace hb) : ‖x‖ = hb.fellerNorm x.val := rfl
 
 private lemma core : NormedSpace.Core ℝ (FellerSpace hb) where
@@ -468,6 +473,7 @@ private lemma core : NormedSpace.Core ℝ (FellerSpace hb) where
     exact ⟨fun h ↦ (equiv hb).injective h, congrArg val⟩
 
 private instance : NormedAddCommGroup (FellerSpace hb) := NormedAddCommGroup.ofCore (core hb)
+
 private instance : NormedSpace ℝ (FellerSpace hb) := NormedSpace.ofCore (core hb)
 
 private def toOriginal : FellerSpace hb ≃L[ℝ] Y :=
@@ -476,6 +482,7 @@ private def toOriginal : FellerSpace hb ≃L[ℝ] Y :=
     (fun y ↦ by rw [norm_def]; exact hb.fellerNorm_le_mul_norm y)
 
 @[simp] private lemma toOriginal_apply (x : FellerSpace hb) : toOriginal hb x = x.val := rfl
+
 @[simp] private lemma toOriginal_symm_apply (y : Y) : (toOriginal hb).symm y = ⟨y⟩ := rfl
 
 private instance [CompleteSpace Y] : CompleteSpace (FellerSpace hb) :=

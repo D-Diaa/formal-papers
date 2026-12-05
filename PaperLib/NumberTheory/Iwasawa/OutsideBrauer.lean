@@ -219,11 +219,13 @@ def outsideKerSubgroup (E : Type) [Field E]
 scoped instance instNormalOutsideKerSubgroup (E : Type) [Field E]
     (T : Set (HeightOneSpectrum (𝓞 E))) : (outsideKerSubgroup E T).Normal :=
   MonoidHom.normal_ker _
+
 private theorem isClosed_outsideKerSubgroup (E : Type) [Field E]
     (T : Set (HeightOneSpectrum (𝓞 E))) :
     IsClosed (outsideKerSubgroup E T : Set (AbsoluteGaloisGroup E)) :=
   (@isClosed_singleton (unramifiedOutsideGaloisGroup E T) _
     (@T2Space.t1Space _ _ krullTopology_t2) 1).preimage (absToOutsideHom E T).continuous
+
 private def outsideQuotTopEquiv (E : Type) [Field E]
     (T : Set (HeightOneSpectrum (𝓞 E))) :
     (AbsoluteGaloisGroup E ⧸ outsideKerSubgroup E T) ≃ₜ* unramifiedOutsideGaloisGroup E T :=
@@ -235,11 +237,13 @@ private def outsideQuotTopEquiv (E : Type) [Field E]
   { toMulEquiv := qEquiv, continuous_toFun := hq_cont
     continuous_invFun := @Continuous.continuous_symm_of_equiv_compact_to_t2 _ _ _ _
       Quotient.compactSpace krullTopology_t2 qEquiv.toEquiv hq_cont }
+
 private theorem t2Space_outsideQuot (E : Type) [Field E]
     (T : Set (HeightOneSpectrum (𝓞 E))) :
     T2Space (AbsoluteGaloisGroup E ⧸ outsideKerSubgroup E T) :=
   @Topology.IsEmbedding.t2Space _ _ _ _ krullTopology_t2 _
     (outsideQuotTopEquiv E T).toHomeomorph.isEmbedding
+
 private theorem totallyDisconnectedSpace_outsideQuot (E : Type) [Field E]
     (T : Set (HeightOneSpectrum (𝓞 E))) :
     TotallyDisconnectedSpace (AbsoluteGaloisGroup E ⧸ outsideKerSubgroup E T) :=
@@ -280,6 +284,7 @@ private theorem mem_fixedPoints_outsideKerSubgroup_iff (E : Type) [Field E] [Num
   · rintro ⟨x, rfl⟩ ⟨g, hg⟩
     change g • sClosureUnitsCoeffHom E T x = sClosureUnitsCoeffHom E T x
     rw [← sClosureUnitsCoeffHom_smul E T g x, show absToOutsideHom E T g = 1 from hg, one_smul]
+
 private def outsideUnitsFixedEquiv (E : Type) [Field E] [NumberField E]
     (T : Set (HeightOneSpectrum (𝓞 E))) :
     SClosureFieldUnitsAdd E T ≃+ FixedPoints.addSubgroup (outsideKerSubgroup E T) (UnitsCoeff E) :=
@@ -289,6 +294,7 @@ private def outsideUnitsFixedEquiv (E : Type) [Field E] [NumberField E]
     ⟨fun _ _ h ↦ sClosureUnitsCoeffHom_injective E T (congrArg Subtype.val h), fun y ↦ by
       obtain ⟨x, hx⟩ := (mem_fixedPoints_outsideKerSubgroup_iff E T y.1).mp y.2
       exact ⟨x, Subtype.ext hx⟩⟩
+
 private theorem outsideUnitsFixedEquiv_smul (E : Type) [Field E] [NumberField E]
     (T : Set (HeightOneSpectrum (𝓞 E))) (q : AbsoluteGaloisGroup E ⧸ outsideKerSubgroup E T)
     (x : SClosureFieldUnitsAdd E T) :
@@ -952,6 +958,7 @@ variable {Γ : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ] [C
 private def toNormalLayerGround (V : OpenNormalSubgroup Γ) (g : Γ) :
     (NormalLayer.ofOpenNormal V).ground :=
   ⟨g, (NormalLayer.ground_ofOpenNormal V).symm ▸ Subgroup.mem_top g⟩
+
 omit [IsTopologicalGroup Γ] [CompactSpace Γ] [TotallyDisconnectedSpace Γ] in
 private theorem outsideQuotGal_ker (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ)
     (hpre : U.toSubgroup.comap (QuotientGroup.mk' N) = V.toSubgroup) :
@@ -959,6 +966,7 @@ private theorem outsideQuotGal_ker (U : OpenNormalSubgroup (Γ ⧸ N)) (V : Open
   ext g
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff, ← Subgroup.mem_comap, hpre]
+
 private def outsideQuotGalEquiv (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ)
     (hpre : U.toSubgroup.comap (QuotientGroup.mk' N) = V.toSubgroup) :
     ((Γ ⧸ N) ⧸ U.toSubgroup) ≃* (NormalLayer.ofOpenNormal V).Gal :=
@@ -967,6 +975,7 @@ private def outsideQuotGalEquiv (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNor
     ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq (outsideQuotGal_ker U V hpre)).trans
       (NormalLayer.galOfOpenNormalEquiv V).symm)
+
 private theorem outsideQuotGalEquiv_mk (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ)
     (hpre : U.toSubgroup.comap (QuotientGroup.mk' N) = V.toSubgroup) (g₀ : Γ) :
     outsideQuotGalEquiv U V hpre (QuotientGroup.mk (QuotientGroup.mk g₀)) =
@@ -982,6 +991,7 @@ private theorem outsideQuotGalEquiv_mk (U : OpenNormalSubgroup (Γ ⧸ N)) (V : 
     ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))).injective
   rw [MulEquiv.apply_symm_apply]
   rfl
+
 private def outsideQuotLevelEquiv (F : Formation Γ) (eM : M ≃+ F.toRep.V)
     (heM : ∀ (g : Γ) (m : M), eM (g • m) = F.toRep.ρ g (eM m))
     (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ) (hNV : N ≤ V.toSubgroup)
@@ -1020,12 +1030,14 @@ private def outsideQuotLevelEquiv (F : Formation Γ) (eM : M ≃+ F.toRep.V)
       change q.1 • uSub = uSub
       rw [← hg_eq]
       exact Subtype.ext (eM.injective ((heM g u).trans (hu ▸ F.mem_level.mp w.2 g hg_top)))⟩
+
 private theorem outsideQuotLevelEquiv_coe (F : Formation Γ) (eM : M ≃+ F.toRep.V)
     (heM : ∀ (g : Γ) (m : M), eM (g • m) = F.toRep.ρ g (eM m))
     (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ) (hNV : N ≤ V.toSubgroup)
     (hpre : U.toSubgroup.comap (QuotientGroup.mk' N) = V.toSubgroup)
     (m : FixedPoints.addSubgroup U.toSubgroup (FixedPoints.addSubgroup N M)) :
     (outsideQuotLevelEquiv F eM heM U V hNV hpre m : F.toRep.V) = eM m.1.1 := rfl
+
 private theorem outsideQuotLevelEquiv_smul (F : Formation Γ) (eM : M ≃+ F.toRep.V)
     (heM : ∀ (g : Γ) (m : M), eM (g • m) = F.toRep.ρ g (eM m))
     (U : OpenNormalSubgroup (Γ ⧸ N)) (V : OpenNormalSubgroup Γ) (hNV : N ≤ V.toSubgroup)
@@ -1042,6 +1054,7 @@ private theorem outsideQuotLevelEquiv_smul (F : Formation Γ) (eM : M ≃+ F.toR
   have hrep := ((NormalLayer.ofOpenNormal V).rep_ρ_mk_apply_coe F (toNormalLayerGround V g₀)
     (outsideQuotLevelEquiv F eM heM U V hNV hpre m)).symm
   rwa [outsideQuotLevelEquiv_coe] at hrep
+
 private def outsideQuotH2Equiv [TopologicalSpace M] [IsTopologicalAddGroup M] [DiscreteTopology M]
     (F : Formation Γ) (eM : M ≃+ F.toRep.V)
     (heM : ∀ (g : Γ) (m : M), eM (g • m) = F.toRep.ρ g (eM m))
@@ -1053,6 +1066,7 @@ private def outsideQuotH2Equiv [TopologicalSpace M] [IsTopologicalAddGroup M] [D
   explicitH2AddEquivGroupCohomology (outsideQuotGalEquiv U V hpre)
     (outsideQuotLevelEquiv F eM heM U V hNV hpre)
     (outsideQuotLevelEquiv_smul F eM heM U V hNV hpre)
+
 private theorem isOfFinAddOrder_outsideQuotH2 [TopologicalSpace M] [IsTopologicalAddGroup M]
     [DiscreteTopology M] (F : Formation Γ) (eM : M ≃+ F.toRep.V)
     (heM : ∀ (g : Γ) (m : M), eM (g • m) = F.toRep.ρ g (eM m))
@@ -1221,6 +1235,7 @@ private theorem subsingleton_outsideQuot_groupCohomology
       change _ = (((NormalLayer.ofOpenNormal V).rep F).ρ (qEquiv.symm (qEquiv g))) (mAddEquiv m)
       rw [qEquiv.symm_apply_apply]) n
   exact @Equiv.subsingleton _ _ isoGrp.toLinearEquiv.toEquiv.symm hsub
+
 private theorem pow_nsmul_h3_outsideQuot_eq_zero {ℓ : ℕ} [hℓ : Fact ℓ.Prime]
     [T2Space (Γ ⧸ N)] [TotallyDisconnectedSpace (Γ ⧸ N)]
     {M₁ M₂ M₃ : Type} [AddCommGroup M₁] [AddCommGroup M₂] [AddCommGroup M₃]

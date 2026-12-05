@@ -54,6 +54,7 @@ variable {U V : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
 $\mathbb{R}$-linear maps $\Pi \colon V \to U$ and $\iota \colon U \to V$. -/
 def fastComplement (π : V →L[ℝ] U) (ι : U →L[ℝ] V) : V →L[ℝ] V :=
   ContinuousLinearMap.id ℝ V - ι.comp π
+
 /-- Definitional equality for `Dynamics.fastComplement`. -/
 lemma fastComplement_def (π : V →L[ℝ] U) (ι : U →L[ℝ] V) :
     fastComplement π ι = ContinuousLinearMap.id ℝ V - ι.comp π := rfl

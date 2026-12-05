@@ -128,8 +128,10 @@ noncomputable instance instModule : Module K (BraidedTensor K G A B) where
   zero_smul x := by ext; exact zero_smul _ _
 
 @[simp] theorem toTensor_zero : (0 : BraidedTensor K G A B).toTensor = 0 := rfl
+
 @[simp] theorem toTensor_add (x y : BraidedTensor K G A B) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp] theorem toTensor_smul (r : K) (x : BraidedTensor K G A B) :
     (r • x).toTensor = r • x.toTensor := rfl
 
@@ -158,30 +160,40 @@ noncomputable def btmul (a : A) (b : B) : BraidedTensor K G A B := ⟨a ⊗ₜ[K
 
 @[simp] theorem toTensor_btmul (a : A) (b : B) :
     (btmul (K := K) (G := G) a b).toTensor = a ⊗ₜ[K] b := rfl
+
 @[simp] theorem toTensorEquiv_symm_tmul (a : A) (b : B) :
     (toTensorEquiv K G A B).symm (a ⊗ₜ[K] b) = btmul a b := rfl
+
 @[simp] theorem btmul_zero (a : A) : (btmul (K := K) (G := G) a (0 : B)) = 0 := by
   ext; simp
+
 @[simp] theorem zero_btmul (b : B) : (btmul (K := K) (G := G) (0 : A) b) = 0 := by
   ext; simp
+
 theorem add_btmul (a₁ a₂ : A) (b : B) :
     (btmul (K := K) (G := G) (a₁ + a₂) b) = btmul a₁ b + btmul a₂ b := by
   ext; simp [TensorProduct.add_tmul]
+
 theorem btmul_add (a : A) (b₁ b₂ : B) :
     (btmul (K := K) (G := G) a (b₁ + b₂)) = btmul a b₁ + btmul a b₂ := by
   ext; simp [TensorProduct.tmul_add]
+
 theorem smul_btmul (r : K) (a : A) (b : B) :
     (btmul (K := K) (G := G) (r • a) b) = r • btmul a b := by
   ext; simp [TensorProduct.smul_tmul']
+
 theorem btmul_smul (r : K) (a : A) (b : B) :
     (btmul (K := K) (G := G) a (r • b)) = r • btmul a b := by
   ext; simp [TensorProduct.tmul_smul]
+
 theorem btmul_sum {ι : Type*} (a : A) (s : Finset ι) (f : ι → B) :
     btmul (K := K) (G := G) a (∑ i ∈ s, f i) = ∑ i ∈ s, btmul a (f i) := by
   ext; simp [TensorProduct.tmul_sum]
+
 theorem sum_btmul {ι : Type*} (s : Finset ι) (f : ι → A) (b : B) :
     btmul (K := K) (G := G) (∑ i ∈ s, f i) b = ∑ i ∈ s, btmul (f i) b := by
   ext; simp [TensorProduct.sum_tmul]
+
 theorem sum_btmul_sum {ι κ : Type*} (sa : Finset ι) (sb : Finset κ) (fa : ι → A) (fb : κ → B) :
     btmul (K := K) (G := G) (∑ i ∈ sa, fa i) (∑ j ∈ sb, fb j) =
       ∑ i ∈ sa, ∑ j ∈ sb, btmul (fa i) (fb j) := by

@@ -297,6 +297,7 @@ variable {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
 def mdpVisitationRatioSup (ρ : PMF S) (π : S → PMF A) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
     (fun s : S ↦ mdpStateVisitation P hγ₀ hγ₁ ρ π s / (ρ s).toReal)
+
 lemma mdpVisitationRatioSup_def (ρ : PMF S) (π : S → PMF A) :
     mdpVisitationRatioSup P hγ₀ hγ₁ ρ π = Finset.univ.sup' Finset.univ_nonempty
       (fun s : S ↦ mdpStateVisitation P hγ₀ hγ₁ ρ π s / (ρ s).toReal) := (rfl)
@@ -351,6 +352,7 @@ def softmaxPlConst (ρ : PMF S) (θ : EuclideanSpace ℝ (S × A)) : ℝ :=
     Finset.univ.inf' Finset.univ_nonempty
       (fun sa : S × A ↦ (softmaxPolicy θ sa.1 sa.2).toReal ^ 2) *
     (mdpVisitationRatioSup P hγ₀ hγ₁ ρ (softmaxPolicy (softmaxOptLogits P c hγ₀ hγ₁ hτ)))⁻¹
+
 lemma softmaxPlConst_def (ρ : PMF S) (θ : EuclideanSpace ℝ (S × A)) :
     softmaxPlConst P c hγ₀ hγ₁ hτ ρ θ =
       2 * τ * (1 - γ) * (Fintype.card S : ℝ)⁻¹ *
@@ -687,29 +689,43 @@ section HorizonSharpnessFinTwo
 
 private def sharpKernel : Fin 2 → Fin 2 → PMF (Fin 2)
   | 0, _ => PMF.pure 0 | 1, 0 => PMF.pure 1 | 1, 1 => PMF.pure 0
+
 private def sharpCost : Fin 2 → Fin 2 → ℝ | 0, _ => 0 | 1, 0 => -1 | 1, 1 => 0
+
 private def sharpInit : PMF (Fin 2) :=
   PMF.ofFintype (fun _ : Fin 2 ↦ (2 : ℝ≥0∞)⁻¹)
     (by rw [Fin.sum_univ_two, ENNReal.inv_two_add_inv_two])
+
 private lemma sharpInit_toReal (s : Fin 2) : (sharpInit s).toReal = 1 / 2 := by simp [sharpInit]
+
 private lemma toReal_softmaxPolicy_zero_fin_two (s a : Fin 2) :
     (softmaxPolicy (0 : EuclideanSpace ℝ (Fin 2 × Fin 2)) s a).toReal = 1 / 2 := by
   rw [toReal_softmaxPolicy_eq_exp_div_sum, Fin.sum_univ_two]
   simp only [PiLp.zero_apply, Real.exp_zero]; norm_num
+
 private lemma mdpStateEntropy_zero_fin_two (s : Fin 2) :
     mdpStateEntropy (softmaxPolicy (0 : EuclideanSpace ℝ (Fin 2 × Fin 2))) s = Real.log 2 := by
   rw [mdpStateEntropy_def, Fin.sum_univ_two, toReal_softmaxPolicy_zero_fin_two,
     toReal_softmaxPolicy_zero_fin_two, Real.negMulLog_def]
   dsimp only; rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]; ring
+
 private def sharpVec₀ : Fin 2 → ℝ | 0 => -100 * Real.log 2 | 1 => -100 / 101 - 100 * Real.log 2
+
 private def sharpOcc₀ : Fin 2 → ℝ | 0 => 10000 / 101 | 1 => 100 / 101
+
 private def sharpAdv₀ : Fin 2 → Fin 2 → ℝ | 0, _ => 0 | 1, 0 => -100 / 101 | 1, 1 => 100 / 101
+
 private def sharpTestPol : Fin 2 → PMF (Fin 2)
   | 0 => softmaxPolicy (0 : EuclideanSpace ℝ (Fin 2 × Fin 2)) 0 | 1 => PMF.pure 0
+
 private def sharpVecTest : Fin 2 → ℝ | 0 => -100 * Real.log 2 | 1 => -100
+
 private lemma pure_zero_zero_toReal : ((PMF.pure (0 : Fin 2)) 0).toReal = 1 := by simp
+
 private lemma pure_zero_one_toReal : ((PMF.pure (0 : Fin 2)) 1).toReal = 0 := by simp
+
 private lemma pure_one_zero_toReal : ((PMF.pure (1 : Fin 2)) 0).toReal = 0 := by simp
+
 private lemma pure_one_one_toReal : ((PMF.pure (1 : Fin 2)) 1).toReal = 1 := by simp
 
 /-- Concrete two-state, two-action witness showing that dividing `softmaxPlConst` by

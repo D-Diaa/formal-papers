@@ -96,36 +96,45 @@ inner-product, and near-parallel class axioms. -/
 /-- The block size `k` of a near-resolvable design satisfies `1 ≤ k`. -/
 lemma IsNearResolvableDesign.one_le_block_size {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) : 1 ≤ k := h.1
+
 /-- The number of blocks `b` of a near-resolvable design satisfies `b = c * v`. -/
 lemma IsNearResolvableDesign.num_blocks_eq {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) : b = c * v := h.2.1
+
 /-- The replication number `r` of a near-resolvable design satisfies `r = c * k`. -/
 lemma IsNearResolvableDesign.replication_eq {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) : r = c * k := h.2.2.1
+
 /-- Every entry of a near-resolvable design incidence matrix equals `0` or `1`. -/
 lemma IsNearResolvableDesign.entry_zero_or_one {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) (i : Fin v) (q : Fin (c * v)) :
     M i q = 0 ∨ M i q = 1 := h.2.2.2.1 i q
+
 /-- Every column of a near-resolvable design incidence matrix sums to `k`. -/
 lemma IsNearResolvableDesign.col_sum_eq {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) (q : Fin (c * v)) :
     ∑ i : Fin v, M i q = k := h.2.2.2.2.1 q
+
 /-- Every row of a near-resolvable design incidence matrix sums to `r`. -/
 lemma IsNearResolvableDesign.row_sum_eq {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) (i : Fin v) :
     ∑ q : Fin (c * v), M i q = r := h.2.2.2.2.2.1 i
+
 /-- Any two distinct rows of a near-resolvable design have inner product `k - 1`. -/
 lemma IsNearResolvableDesign.row_dotProduct_eq {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) {i j : Fin v} (hij : i ≠ j) :
     ∑ q : Fin (c * v), M i q * M j q = k - 1 := h.2.2.2.2.2.2.1 i j hij
+
 /-- Each block `(t, i)` in the `i`-th near-parallel class avoids point `i`. -/
 lemma IsNearResolvableDesign.class_diag_eq_zero {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) (i : Fin v) (t : Fin c) :
     M i (finProdFinEquiv (t, i)) = 0 := (h.2.2.2.2.2.2.2 i).1 t
+
 /-- Every point `j ≠ i` lies in a single block `(t, i)` of the `i`-th near-parallel class. -/
 lemma IsNearResolvableDesign.class_sum_eq_one {v b r k c : ℕ} {M : Matrix (Fin v) (Fin (c * v)) ℕ}
     (h : IsNearResolvableDesign v b r k c M) {i j : Fin v} (hji : j ≠ i) :
     ∑ t : Fin c, M j (finProdFinEquiv (t, i)) = 1 := (h.2.2.2.2.2.2.2 i).2 j hji
+
 /-- The block support `B_q = {i : Fin v | M i q = 1}` of column `q` in an incidence matrix `M`. -/
 def nearResolvableBlock {v c : ℕ} (M : Matrix (Fin v) (Fin (c * v)) ℕ) (q : Fin (c * v)) :
     Finset (Fin v) := Finset.univ.filter fun i : Fin v ↦ M i q = 1
@@ -170,20 +179,24 @@ off-diagonal membership in `G`, and `μ` ratio matches for each distinct row pai
 /-- Every generalized conference matrix in `GC(G; μ)` is symmetric. -/
 lemma IsGeneralizedConferenceMatrix.isSymm {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (h : IsGeneralizedConferenceMatrix G μ C) : C.IsSymm := h.1
+
 /-- Every diagonal entry of a generalized conference matrix in `GC(G; μ)` is `0`. -/
 lemma IsGeneralizedConferenceMatrix.diag_eq_zero {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (h : IsGeneralizedConferenceMatrix G μ C) (i : Fin n) :
     C i i = 0 := h.2.1 i
+
 /-- Every off-diagonal entry of a generalized conference matrix in `GC(G; μ)` lies in `G`. -/
 lemma IsGeneralizedConferenceMatrix.offDiag_mem {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (h : IsGeneralizedConferenceMatrix G μ C) {i j : Fin n}
     (hij : i ≠ j) : C i j ∈ G := h.2.2.1 i j hij
+
 /-- Any distinct rows `i ≠ j` and `g ∈ G` have `μ` off-diagonal ratio matches in `GC(G; μ)`. -/
 lemma IsGeneralizedConferenceMatrix.card_filter_eq {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (h : IsGeneralizedConferenceMatrix G μ C) {i j : Fin n}
     (hij : i ≠ j) {g : ℂ} (hg : g ∈ G) :
     (Finset.univ.filter fun x : Fin n ↦ x ≠ i ∧ x ≠ j ∧ C i x * star (C j x) = g).card = μ :=
   h.2.2.2 i j hij g hg
+
 /-- The `v × (c * v)` core incidence matrix `M(e, C)` associated to `C` and `e : Fin c ≃ G`: under
 `finProdFinEquiv`, entry `(i, (t, m))` is `1` if `C i.succ m.succ = (e t).1` and `0` otherwise. -/
 noncomputable def conferenceCoreMatrix {v c : ℕ} {G : Finset ℂ} (e : Fin c ≃ G)
@@ -200,6 +213,7 @@ lemma conferenceCoreMatrix_def {v c : ℕ} {G : Finset ℂ} (e : Fin c ≃ G)
       classical
       exact if C i.succ (finProdFinEquiv.symm q).2.succ = (e (finProdFinEquiv.symm q).1).1 then 1
         else 0 := rfl
+
 /-- Entrywise evaluation of `Matrix.conferenceCoreMatrix` given `[DecidableEq ℂ]`. -/
 @[simp, grind =] lemma conferenceCoreMatrix_apply {v c : ℕ} {G : Finset ℂ} [DecidableEq ℂ]
     (e : Fin c ≃ G) (C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ) (i : Fin v) (q : Fin (c * v)) :
@@ -207,12 +221,14 @@ lemma conferenceCoreMatrix_def {v c : ℕ} {G : Finset ℂ} (e : Fin c ≃ G)
       if C i.succ (finProdFinEquiv.symm q).2.succ = (e (finProdFinEquiv.symm q).1).1 then 1
       else 0 := by
   simp only [conferenceCoreMatrix, of_apply]; congr
+
 /-- `conferenceCoreMatrix e C i q = 1` iff `C i.succ m.succ = (e t).1` for `(t, m) = symm q`. -/
 lemma conferenceCoreMatrix_eq_one_iff {v c : ℕ} {G : Finset ℂ} (e : Fin c ≃ G)
     (C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ) (i : Fin v) (q : Fin (c * v)) :
     conferenceCoreMatrix e C i q = 1 ↔
       C i.succ (finProdFinEquiv.symm q).2.succ = (e (finProdFinEquiv.symm q).1).1 := by
   classical simp [conferenceCoreMatrix]
+
 /-- Every entry of `Matrix.conferenceCoreMatrix` equals `0` or `1`. -/
 lemma conferenceCoreMatrix_zero_or_one {v c : ℕ} {G : Finset ℂ} (e : Fin c ≃ G)
     (C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ) (i : Fin v) (q : Fin (c * v)) :
@@ -229,6 +245,7 @@ theorem IsNearResolvableDesign.ite_mem_nearResolvableBlock_eq {v b r k c : ℕ}
     (i : Fin v) (q : Fin (c * v)) :
     (if i ∈ nearResolvableBlock M q then 1 else 0) = M i q := by
   simp only [mem_nearResolvableBlock_iff]; rcases h.entry_zero_or_one i q with h0 | h0 <;> simp [h0]
+
 /-- Every block support `nearResolvableBlock M q` has cardinality `k`. -/
 theorem IsNearResolvableDesign.card_nearResolvableBlock_eq {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -237,14 +254,17 @@ theorem IsNearResolvableDesign.card_nearResolvableBlock_eq {v b r k c : ℕ}
     simp_rw [h.ite_mem_nearResolvableBlock_eq]; exact h.col_sum_eq q
   simpa only [Finset.sum_boole, Nat.cast_id, Finset.filter_mem_eq_inter,
     Finset.univ_inter] using hsum
+
 /-- The total number of point-block incidences in a near-resolvable design equals `v * r`. -/
 theorem IsNearResolvableDesign.sum_incidences_eq {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) :
     ∑ i : Fin v, ∑ q : Fin (c * v), M i q = v * r := by simp [h.row_sum_eq]
+
 /-- Double-counting incidence identity `v * r = b * k` for a near-resolvable design. -/
 theorem IsNearResolvableDesign.num_points_mul_replication_eq {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) :
     v * r = b * k := by rw [h.replication_eq, h.num_blocks_eq]; ring
+
 /-- For any point `i`, the sum of row inner products with all `j ≠ i` equals `(v - 1) * (k - 1)`. -/
 theorem IsNearResolvableDesign.sum_erase_row_dotProduct_eq {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) (i : Fin v) :
@@ -252,6 +272,7 @@ theorem IsNearResolvableDesign.sum_erase_row_dotProduct_eq {v b r k c : ℕ}
   rw [Finset.sum_congr rfl fun j hj ↦ h.row_dotProduct_eq (Finset.ne_of_mem_erase hj).symm,
     Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
     Fintype.card_fin, smul_eq_mul]
+
 /-- Distinct indices `t₁ ≠ t₂` in the `i`-th near-parallel class yield disjoint block supports. -/
 theorem IsNearResolvableDesign.disjoint_nearResolvableBlock {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -265,6 +286,7 @@ theorem IsNearResolvableDesign.disjoint_nearResolvableBlock {v b r k c : ℕ}
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ t₁),
     ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨ht.symm, Finset.mem_univ t₂⟩)] at hsum
   omega
+
 /-- For each `i : Fin v`, the `c` block supports in the `i`-th near-parallel class are pairwise
 disjoint. -/
 theorem IsNearResolvableDesign.pairwiseDisjoint_nearResolvableBlock {v b r k c : ℕ}
@@ -272,6 +294,7 @@ theorem IsNearResolvableDesign.pairwiseDisjoint_nearResolvableBlock {v b r k c :
     (Set.univ : Set (Fin c)).PairwiseDisjoint
       fun t : Fin c ↦ nearResolvableBlock M (finProdFinEquiv (t, i)) :=
   fun _ _ _ _ ht ↦ h.disjoint_nearResolvableBlock i ht
+
 /-- For each `i : Fin v`, the union of the `c` block supports in the `i`-th near-parallel class
 equals `Finset.univ.erase i`. -/
 theorem IsNearResolvableDesign.biUnion_nearResolvableBlock_eq_erase {v b r k c : ℕ}
@@ -286,6 +309,7 @@ theorem IsNearResolvableDesign.biUnion_nearResolvableBlock_eq_erase {v b r k c :
   obtain ⟨t, -, ht0⟩ := Finset.exists_ne_zero_of_sum_ne_zero
     (by omega : ∑ t : Fin c, M j (finProdFinEquiv (t, i)) ≠ 0)
   exact ⟨t, (h.entry_zero_or_one j (finProdFinEquiv (t, i))).resolve_left ht0⟩
+
 /-- When `1 ≤ v`, partitioning `Finset.univ.erase 0` yields `v - 1 = c * k`. -/
 theorem IsNearResolvableDesign.sub_one_eq_mul {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) (hv : 1 ≤ v) :
@@ -297,14 +321,17 @@ theorem IsNearResolvableDesign.sub_one_eq_mul {v b r k c : ℕ}
   have hsum : ∑ t : Fin c, (nearResolvableBlock M (finProdFinEquiv (t, i₀))).card = c * k := by
     simp [h.card_nearResolvableBlock_eq]
   omega
+
 /-- When `1 ≤ v`, the replication number satisfies `v - 1 = r`. -/
 theorem IsNearResolvableDesign.sub_one_eq_replication {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) (hv : 1 ≤ v) :
     v - 1 = r := by rw [h.sub_one_eq_mul hv, h.replication_eq]
+
 /-- Combined parameter identity `v - 1 = c * k ∧ v - 1 = r` when `1 ≤ v`. -/
 theorem IsNearResolvableDesign.sub_one_eq_mul_and_replication {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M) (hv : 1 ≤ v) :
     v - 1 = c * k ∧ v - 1 = r := ⟨h.sub_one_eq_mul hv, h.sub_one_eq_replication hv⟩
+
 /-- Every `2`-subset `T ⊆ Fin v` lies in the block supports of `k - 1` columns. -/
 theorem IsNearResolvableDesign.card_filter_subset_nearResolvableBlock {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -318,6 +345,7 @@ theorem IsNearResolvableDesign.card_filter_subset_nearResolvableBlock {v b r k c
     · simp [hx]
     · rcases h.entry_zero_or_one y q with hy | hy <;> simp [hx, hy]
   rw [Finset.sum_congr rfl fun q _ ↦ hterm q, Finset.sum_boole, Nat.cast_id]
+
 /-- When `k = 2`, the column-to-block map `nearResolvableBlock M` is injective. -/
 theorem IsNearResolvableDesign.injective_nearResolvableBlock_of_eq_two {v b r c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r 2 c M) :
@@ -328,6 +356,7 @@ theorem IsNearResolvableDesign.injective_nearResolvableBlock_of_eq_two {v b r c 
       fun q : Fin (c * v) ↦ nearResolvableBlock M q₁ ⊆ nearResolvableBlock M q).card ≤ 1) q₁
     (Finset.mem_filter.mpr ⟨Finset.mem_univ q₁, Finset.Subset.rfl⟩) q₂
     (Finset.mem_filter.mpr ⟨Finset.mem_univ q₂, heq.subset⟩)
+
 /-- When `2 ≤ k` and `nearResolvableBlock M` is injective, the family of block supports
 `Finset.univ.image (nearResolvableBlock M)` is a `(v, k, k - 1)`-BIBD on `Fin v`. -/
 theorem IsNearResolvableDesign.isBIBD_image_nearResolvableBlock {v b r k c : ℕ}
@@ -340,17 +369,20 @@ theorem IsNearResolvableDesign.isBIBD_image_nearResolvableBlock {v b r k c : ℕ
     exact h.card_nearResolvableBlock_eq q
   · rw [Finset.filter_image, Finset.card_image_of_injective _ hinj]
     exact h.card_filter_subset_nearResolvableBlock hT
+
 /-- Every near-resolvable design with `k = 2` induces a `(v, 2, 1)`-BIBD on `Fin v`. -/
 theorem IsNearResolvableDesign.isBIBD_image_nearResolvableBlock_of_eq_two {v b r c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r 2 c M) :
     (Finset.univ.image (nearResolvableBlock M)).IsBIBD v 2 1 :=
   h.isBIBD_image_nearResolvableBlock le_rfl h.injective_nearResolvableBlock_of_eq_two
+
 /-- Every block in `Finset.univ.image (nearResolvableBlock M)` has `pointCount` equal to `k`. -/
 lemma IsNearResolvableDesign.pointCount_image_nearResolvableBlock {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
     (β : Finset.univ.image (nearResolvableBlock M)) : Configuration.pointCount (Fin v) β = k := by
   rcases Finset.mem_image.mp β.2 with ⟨q, -, hq⟩
   rw [Finset.pointCount_blockSubtype, ← hq]; exact h.card_nearResolvableBlock_eq q
+
 /-- When `nearResolvableBlock M` is injective, distinct points have `pairLineCount = k - 1`. -/
 lemma IsNearResolvableDesign.pairLineCount_image_nearResolvableBlock {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -359,6 +391,7 @@ lemma IsNearResolvableDesign.pairLineCount_image_nearResolvableBlock {v b r k c 
   rw [Finset.pairLineCount_blockSubtype_eq_card_filter, Finset.filter_image,
     Finset.card_image_of_injective _ hinj]
   exact h.card_filter_subset_nearResolvableBlock (Finset.card_pair hne)
+
 /-- When `nearResolvableBlock M` is injective, its image forms a `(k, k - 1)`-block design. -/
 theorem IsNearResolvableDesign.isBlockDesign_image_nearResolvableBlock {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -366,16 +399,19 @@ theorem IsNearResolvableDesign.isBlockDesign_image_nearResolvableBlock {v b r k 
     Configuration.IsBlockDesign (Fin v) (Finset.univ.image (nearResolvableBlock M)) k (k - 1) :=
   { pointCount_eq := h.pointCount_image_nearResolvableBlock
     pairLineCount_eq := h.pairLineCount_image_nearResolvableBlock hinj }
+
 /-- Every near-resolvable design with `k = 2` induces a `(2, 1)`-block design on `Fin v`. -/
 theorem IsNearResolvableDesign.isBlockDesign_image_nearResolvableBlock_of_eq_two {v b r c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r 2 c M) :
     Configuration.IsBlockDesign (Fin v) (Finset.univ.image (nearResolvableBlock M)) 2 1 :=
   h.isBlockDesign_image_nearResolvableBlock h.injective_nearResolvableBlock_of_eq_two
+
 /-- Every near-resolvable design with `k = 2` induces a Steiner `2`-design of block size `2`. -/
 theorem IsNearResolvableDesign.isSteinerTwoDesign_image_nearResolvableBlock_of_eq_two {v b r c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r 2 c M) :
     Configuration.IsSteinerTwoDesign (Fin v) (Finset.univ.image (nearResolvableBlock M)) 2 :=
   { h.isBlockDesign_image_nearResolvableBlock_of_eq_two with two_le := le_rfl }
+
 /-- The real Gram matrix `(M.map Nat.cast) * (M.map Nat.cast)ᵀ` has diagonal `r` and off-diagonal
 `k - 1`. -/
 theorem IsNearResolvableDesign.mul_transpose_apply {v b r k c : ℕ}
@@ -395,6 +431,7 @@ theorem IsNearResolvableDesign.mul_transpose_apply {v b r k c : ℕ}
           ((M i q * M j q : ℕ) : ℝ) := fun q ↦ by simp [map_apply, transpose_apply]
     rw [Finset.sum_congr rfl fun q _ ↦ hprod q, ← Nat.cast_sum, h.row_dotProduct_eq hij,
       Nat.cast_sub h.one_le_block_size, Nat.cast_one]
+
 /-- If `k - 1 < r` in a near-resolvable design `M`, the real Gram matrix has non-zero `det`. -/
 theorem IsNearResolvableDesign.det_mul_transpose_ne_zero {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -429,6 +466,7 @@ theorem IsNearResolvableDesign.det_mul_transpose_ne_zero {v b r k c : ℕ}
   have hnonneg : 0 ≤ ((k : ℝ) - 1) * (∑ i : Fin v, x i) ^ 2 :=
     mul_nonneg (sub_nonneg.mpr (by exact_mod_cast h.one_le_block_size)) (sq_nonneg _)
   linarith [mul_pos hdiff_pos hsq_pos]
+
 /-- If `k - 1 < r` in a near-resolvable design `M`, `(M.map (Nat.cast : ℕ → ℝ)).rank = v`. -/
 theorem IsNearResolvableDesign.rank_map_cast_eq {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -439,6 +477,7 @@ theorem IsNearResolvableDesign.rank_map_cast_eq {v b r k c : ℕ}
   have hle₂ : (M.map (Nat.cast : ℕ → ℝ)).rank ≤ v := by
     simpa using Matrix.rank_le_card_height (M.map (Nat.cast : ℕ → ℝ))
   omega
+
 /-- Fisher's inequality `v ≤ b` for a near-resolvable design when `k - 1 < r`. -/
 theorem IsNearResolvableDesign.num_points_le_num_blocks {v b r k c : ℕ}
     {M : Matrix (Fin v) (Fin (c * v)) ℕ} (h : IsNearResolvableDesign v b r k c M)
@@ -452,6 +491,7 @@ section ConferenceOrthogonality
 theorem IsGeneralizedConferenceMatrix.conjTranspose_apply_eq_star {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (hC : IsGeneralizedConferenceMatrix G μ C) (i j : Fin n) :
     (Cᴴ) i j = star (C i j) := by rw [conjTranspose_apply, hC.isSymm.apply j i]
+
 /-- If `2 ≤ n` and `G` is closed under `(a, b) ↦ a * star b`, then `n - 2 = μ * G.card`. -/
 theorem IsGeneralizedConferenceMatrix.sub_two_eq_mul_card {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (hC : IsGeneralizedConferenceMatrix G μ C) (hn : 2 ≤ n)
@@ -474,6 +514,7 @@ theorem IsGeneralizedConferenceMatrix.sub_two_eq_mul_card {n : ℕ} {G : Finset 
     rw [hfilter, hC.card_filter_eq hij hg]
   rw [← hScard, Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_congr rfl hfib,
     Finset.sum_const, smul_eq_mul, mul_comm]
+
 /-- Right Hermitian orthogonality `C * Cᴴ = ((n - 1 : ℕ) : ℂ) • 1`. -/
 theorem IsGeneralizedConferenceMatrix.mul_conjTranspose_eq_smul_one {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (hC : IsGeneralizedConferenceMatrix G μ C)
@@ -515,6 +556,7 @@ theorem IsGeneralizedConferenceMatrix.mul_conjTranspose_eq_smul_one {n : ℕ} {G
         ext x; simp [S, and_assoc]
       rw [hfilter, hC.card_filter_eq hij hg]
     rw [Finset.sum_congr rfl hfib, ← Finset.mul_sum, hG_sum, mul_zero]
+
 /-- Left Hermitian orthogonality `Cᴴ * C = ((n - 1 : ℕ) : ℂ) • 1`. -/
 theorem IsGeneralizedConferenceMatrix.conjTranspose_mul_eq_smul_one {n : ℕ} {G : Finset ℂ} {μ : ℕ}
     {C : Matrix (Fin n) (Fin n) ℂ} (hC : IsGeneralizedConferenceMatrix G μ C)
@@ -526,6 +568,7 @@ theorem IsGeneralizedConferenceMatrix.conjTranspose_mul_eq_smul_one {n : ℕ} {G
   simp only [Matrix.mul_apply, star_sum, star_mul', star_star, hC.conjTranspose_apply_eq_star,
     mul_comm (star (C i _)), Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at hij ⊢
   rw [hij]; by_cases h : i = j <;> simp [h]
+
 /-- Every symmetric generalized conference matrix `C` of order `2 ≤ n` over a zero-sum,
 unit-modulus, ratio-closed finite subset `G ⊂ ℂ` has full rank `C.rank = n`. -/
 theorem IsGeneralizedConferenceMatrix.rank_eq {n : ℕ} {G : Finset ℂ} {μ : ℕ}
@@ -546,6 +589,7 @@ private lemma sum_eq_card_filter_eq_one {α : Type*} [Fintype α] {f : α → �
   have hterm : ∀ x : α, f x = if f x = 1 then 1 else 0 := fun x ↦ by
     rcases hf x with h | h <;> simp [h]
   rw [Finset.sum_congr rfl fun x _ ↦ hterm x, Finset.sum_boole, Nat.cast_id]
+
 /-- In `conferenceCoreMatrix e C` over a unit-modulus set `G`, diagonal class entries vanish. -/
 theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_class_diag_eq_zero {v c k : ℕ}
     {G : Finset ℂ} (e : Fin c ≃ G) {C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ}
@@ -556,6 +600,7 @@ theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_class_diag_eq_zero {v
   · exact h0
   · rw [conferenceCoreMatrix_eq_one_iff, Equiv.symm_apply_apply, hC.diag_eq_zero i.succ] at h1
     exact absurd (h1 ▸ (e t).2) h0G
+
 /-- Every off-diagonal point `j ≠ i` appears in one block `(t, i)` of the `i`-th class. -/
 theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_class_sum_eq_one {v c k : ℕ}
     {G : Finset ℂ} (e : Fin c ≃ G) {C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ}
@@ -569,6 +614,7 @@ theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_class_sum_eq_one {v c
       Equiv.symm_apply_apply, Finset.mem_singleton]
     exact ⟨fun h ↦ (Equiv.eq_symm_apply e).mpr (Subtype.ext h.symm), fun h ↦ by subst h; simp [t₀]⟩
   rw [hfilt, Finset.card_singleton]
+
 /-- Every column of `conferenceCoreMatrix e C` for a normalized `GC(G; k)` sums to `k`. -/
 theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_col_sum_eq {v c k : ℕ}
     {G : Finset ℂ} (e : Fin c ≃ G) {C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ}
@@ -597,6 +643,7 @@ theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_col_sum_eq {v c k : �
     rw [conferenceCoreMatrix_eq_one_iff]; apply star_injective
     have hx' := hx.2.2.2; rw [hnorm0 i, one_mul] at hx'
     exact (congrArg star (hC.isSymm.apply m.succ i.succ)).trans hx'
+
 /-- Distinct rows `i ≠ j` of `conferenceCoreMatrix e C` have inner product `k - 1`. -/
 theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_row_dotProduct_eq {v c k : ℕ}
     {G : Finset ℂ} (e : Fin c ≃ G) {C : Matrix (Fin (v + 1)) (Fin (v + 1)) ℂ}
@@ -658,6 +705,7 @@ theorem IsGeneralizedConferenceMatrix.conferenceCoreMatrix_row_dotProduct_eq {v 
       by simp⟩
     · rw [conferenceCoreMatrix_eq_one_iff, Equiv.symm_apply_apply]; simp [t]
     · rw [conferenceCoreMatrix_eq_one_iff, Equiv.symm_apply_apply, ← heq_ij]; simp [t]
+
 /-- **Normalized conference core theorem**: for `1 ≤ v`, `1 ≤ k`, unit-modulus ratio-closed `G`,
 `e : Fin c ≃ G`, and normalized `hC : IsGeneralizedConferenceMatrix G k C`, `conferenceCoreMatrix`
 satisfies `IsNearResolvableDesign v (c * v) (v - 1) k c`. -/
@@ -685,6 +733,7 @@ theorem IsGeneralizedConferenceMatrix.isNearResolvableDesign_conferenceCoreMatri
   rw [hdiag, zero_add, Finset.sum_congr rfl hoff, Finset.sum_const,
     Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin, smul_eq_mul,
     mul_one]
+
 /-- The two-element finite subset `{1, -1} ⊂ ℂ` of complex signs. -/
 def signPairFinset : Finset ℂ := ({1, -1} : Finset ℤ).map ⟨Int.cast, Int.cast_injective⟩
 
@@ -732,26 +781,32 @@ lemma signPairEquiv_def (t : Fin 2) : signPairEquiv t =
 /-- `signPairFinset` has cardinality `2`. -/
 theorem card_signPairFinset : signPairFinset.card = 2 := by
   rw [signPairFinset, Finset.card_map]; decide
+
 /-- The subtype `signPairFinset` is nontrivial. -/
 theorem nontrivial_signPairFinset : Nontrivial signPairFinset := by
   refine ⟨⟨1, mem_signPairFinset.mpr (Or.inl rfl)⟩, ⟨-1, mem_signPairFinset.mpr (Or.inr rfl)⟩,
     fun h ↦ ?_⟩
   have hval : (1 : ℂ) = -1 := congrArg Subtype.val h; norm_num at hval
+
 /-- The sum of the elements of `signPairFinset` is `0`. -/
 theorem sum_signPairFinset : ∑ g ∈ signPairFinset, g = 0 := by
   rw [signPairFinset, Finset.sum_map, Finset.sum_insert (by decide : (1 : ℤ) ∉ ({-1} : Finset ℤ)),
     Finset.sum_singleton]; norm_num
+
 /-- Every element of `signPairFinset` has unit modulus `g * star g = 1`. -/
 theorem mul_star_self_of_mem_signPairFinset {g : ℂ} (hg : g ∈ signPairFinset) :
     g * star g = 1 := by rcases mem_signPairFinset.mp hg with rfl | rfl <;> norm_num
+
 /-- `signPairFinset` is closed under `(a, b) ↦ a * star b`. -/
 theorem mul_star_mem_signPairFinset {a b : ℂ} (ha : a ∈ signPairFinset) (hb : b ∈ signPairFinset) :
     a * star b ∈ signPairFinset := by
   rw [mem_signPairFinset]; rcases mem_signPairFinset.mp ha with rfl | rfl <;>
     rcases mem_signPairFinset.mp hb with rfl | rfl <;> norm_num
+
 /-- Given `[DecidableEq ℂ]`, `signPairFinset = {1, -1}`. -/
 theorem signPairFinset_eq_pair [DecidableEq ℂ] : signPairFinset = {1, -1} := by
   ext g; simp [mem_signPairFinset]
+
 /-- Integer sign entries in `{-1, 0, 1}` of the `6 × 6` symmetric Paley conference matrix. -/
 def paleyConferenceSign (i j : Fin 6) : ℤ :=
   if i = j then 0 else if i.val = 0 ∨ j.val = 0 then 1
@@ -778,10 +833,12 @@ lemma paleyConferenceMatrix_def :
 `Matrix.paleyConferenceSign`. -/
 @[simp, grind =] lemma paleyConferenceMatrix_apply (i j : Fin 6) :
     paleyConferenceMatrix i j = (paleyConferenceSign i j : ℂ) := rfl
+
 /-- Every off-diagonal entry in row `0` of `paleyConferenceMatrix` equals `1`. -/
 theorem paleyConferenceMatrix_zero_succ (i : Fin 5) : paleyConferenceMatrix 0 i.succ = 1 := by
   have hs : ∀ i : Fin 5, paleyConferenceSign 0 i.succ = 1 := by decide
   simp [paleyConferenceMatrix_apply, hs i]
+
 /-- `paleyConferenceMatrix` satisfies `IsGeneralizedConferenceMatrix signPairFinset 2`. -/
 theorem isGeneralizedConferenceMatrix_paleyConferenceMatrix :
     IsGeneralizedConferenceMatrix signPairFinset 2 paleyConferenceMatrix := by
@@ -814,10 +871,12 @@ theorem isGeneralizedConferenceMatrix_paleyConferenceMatrix :
         star_intCast]
       refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
       rw [show (-1 : ℂ) = ((-1 : ℤ) : ℂ) by norm_num, ← Int.cast_mul, Int.cast_inj]
+
 /-- Given `[DecidableEq ℂ]`, `IsGeneralizedConferenceMatrix {1, -1} 2 paleyConferenceMatrix`. -/
 theorem isGeneralizedConferenceMatrix_pair_paleyConferenceMatrix [DecidableEq ℂ] :
     IsGeneralizedConferenceMatrix {1, -1} 2 paleyConferenceMatrix := by
   rw [← signPairFinset_eq_pair]; exact isGeneralizedConferenceMatrix_paleyConferenceMatrix
+
 /-- Right Hermitian orthogonality `paleyConferenceMatrix * paleyConferenceMatrixᴴ = 5 • 1`. -/
 theorem paleyConferenceMatrix_mul_conjTranspose :
     paleyConferenceMatrix * paleyConferenceMatrixᴴ =
@@ -826,6 +885,7 @@ theorem paleyConferenceMatrix_mul_conjTranspose :
     sum_signPairFinset (fun _ hg ↦ mul_star_self_of_mem_signPairFinset hg)
     (fun _ ha _ hb ↦ mul_star_mem_signPairFinset ha hb)
   norm_num at h; exact h
+
 /-- Left Hermitian orthogonality `paleyConferenceMatrixᴴ * paleyConferenceMatrix = 5 • 1`. -/
 theorem conjTranspose_mul_paleyConferenceMatrix :
     paleyConferenceMatrixᴴ * paleyConferenceMatrix =
@@ -834,11 +894,13 @@ theorem conjTranspose_mul_paleyConferenceMatrix :
     sum_signPairFinset (fun _ hg ↦ mul_star_self_of_mem_signPairFinset hg)
     (fun _ ha _ hb ↦ mul_star_mem_signPairFinset ha hb)
   norm_num at h; exact h
+
 /-- The `6 × 6` symmetric Paley conference matrix has full rank `6`. -/
 theorem rank_paleyConferenceMatrix : paleyConferenceMatrix.rank = 6 :=
   isGeneralizedConferenceMatrix_paleyConferenceMatrix.rank_eq (by decide) sum_signPairFinset
     (fun _ hg ↦ mul_star_self_of_mem_signPairFinset hg)
     (fun _ ha _ hb ↦ mul_star_mem_signPairFinset ha hb)
+
 /-- The `5 × 10` core incidence matrix of `paleyConferenceMatrix` realizes `NRB(5, 2, 1)`. -/
 theorem isNearResolvableDesign_paleyConferenceMatrix :
     IsNearResolvableDesign 5 10 4 2 2 (conferenceCoreMatrix signPairEquiv paleyConferenceMatrix) :=
@@ -846,23 +908,27 @@ theorem isNearResolvableDesign_paleyConferenceMatrix :
     signPairEquiv (by decide) (by decide) paleyConferenceMatrix_zero_succ
     (fun _ hg ↦ mul_star_self_of_mem_signPairFinset hg)
     (fun _ ha _ hb ↦ mul_star_mem_signPairFinset ha hb)
+
 /-- The `2`-block family of the core of `paleyConferenceMatrix` is injective on `Fin (2 * 5)`. -/
 theorem injective_nearResolvableBlock_paleyConferenceMatrix :
     Function.Injective
       (nearResolvableBlock (conferenceCoreMatrix signPairEquiv paleyConferenceMatrix)) :=
   isNearResolvableDesign_paleyConferenceMatrix.injective_nearResolvableBlock_of_eq_two
+
 /-- The block supports of the core of `paleyConferenceMatrix` form a `(5, 2, 1)`-BIBD. -/
 theorem isBIBD_paleyConferenceMatrix :
     (Finset.univ.image
       (nearResolvableBlock (conferenceCoreMatrix signPairEquiv paleyConferenceMatrix))).IsBIBD
       5 2 1 :=
   isNearResolvableDesign_paleyConferenceMatrix.isBIBD_image_nearResolvableBlock_of_eq_two
+
 /-- The block supports of the core of `paleyConferenceMatrix` form a `(2, 1)`-block design. -/
 theorem isBlockDesign_paleyConferenceMatrix :
     Configuration.IsBlockDesign (Fin 5)
       (Finset.univ.image
         (nearResolvableBlock (conferenceCoreMatrix signPairEquiv paleyConferenceMatrix))) 2 1 :=
   isNearResolvableDesign_paleyConferenceMatrix.isBlockDesign_image_nearResolvableBlock_of_eq_two
+
 /-- The block supports of the core of `paleyConferenceMatrix` form a Steiner `2`-design. -/
 theorem isSteinerTwoDesign_paleyConferenceMatrix :
     Configuration.IsSteinerTwoDesign (Fin 5)
@@ -870,28 +936,34 @@ theorem isSteinerTwoDesign_paleyConferenceMatrix :
         (nearResolvableBlock (conferenceCoreMatrix signPairEquiv paleyConferenceMatrix))) 2 :=
   IsNearResolvableDesign.isSteinerTwoDesign_image_nearResolvableBlock_of_eq_two
     isNearResolvableDesign_paleyConferenceMatrix
+
 /-- Negative witness: `(1 : Matrix (Fin 6) (Fin 6) ℂ)` is not `IsGeneralizedConferenceMatrix`. -/
 theorem not_isGeneralizedConferenceMatrix_one :
     ¬ IsGeneralizedConferenceMatrix signPairFinset 2 (1 : Matrix (Fin 6) (Fin 6) ℂ) := by
   rw [isGeneralizedConferenceMatrix_iff]; rintro ⟨-, hdiag, -, -⟩; exact one_ne_zero (hdiag 0)
+
 /-- Given `[DecidableEq ℂ]`, `(1 : Matrix (Fin 6) (Fin 6) ℂ)` is not `GC({1, -1}; 2)`. -/
 theorem not_isGeneralizedConferenceMatrix_pair_one [DecidableEq ℂ] :
     ¬ IsGeneralizedConferenceMatrix {1, -1} 2 (1 : Matrix (Fin 6) (Fin 6) ℂ) := by
   rw [← signPairFinset_eq_pair]; exact not_isGeneralizedConferenceMatrix_one
+
 /-- Negative witness: `(0 : Matrix (Fin 5) (Fin (2 * 5)) ℕ)` is not `IsNearResolvableDesign`. -/
 theorem not_isNearResolvableDesign_zero :
     ¬ IsNearResolvableDesign 5 10 4 2 2 (0 : Matrix (Fin 5) (Fin (2 * 5)) ℕ) := by
   rw [isNearResolvableDesign_iff]; rintro ⟨-, -, -, -, hcol, -, -, -⟩
   have h0 := hcol 0; simp at h0
+
 /-- Non-vacuity witness for `IsNearResolvableDesign` with `c = 2`. -/
 theorem exists_isNearResolvableDesign :
     ∃ M : Matrix (Fin 5) (Fin (2 * 5)) ℕ, IsNearResolvableDesign 5 10 4 2 2 M :=
   ⟨conferenceCoreMatrix signPairEquiv paleyConferenceMatrix,
     isNearResolvableDesign_paleyConferenceMatrix⟩
+
 /-- Non-tautology witness for `IsNearResolvableDesign` with `c = 2`. -/
 theorem exists_not_isNearResolvableDesign :
     ∃ M : Matrix (Fin 5) (Fin (2 * 5)) ℕ, ¬ IsNearResolvableDesign 5 10 4 2 2 M :=
   ⟨0, not_isNearResolvableDesign_zero⟩
+
 /-- Joint-satisfiability witness for `IsGeneralizedConferenceMatrix` on `Fin 6`. -/
 theorem exists_isGeneralizedConferenceMatrix :
     ∃ (G : Finset ℂ) (_ : Nontrivial G) (C : Matrix (Fin 6) (Fin 6) ℂ),
@@ -901,6 +973,7 @@ theorem exists_isGeneralizedConferenceMatrix :
     fun _ hg ↦ mul_star_self_of_mem_signPairFinset hg,
     fun _ ha _ hb ↦ mul_star_mem_signPairFinset ha hb,
     isGeneralizedConferenceMatrix_paleyConferenceMatrix⟩
+
 /-- Non-tautology witness for `IsGeneralizedConferenceMatrix` on `Fin 6`. -/
 theorem exists_not_isGeneralizedConferenceMatrix :
     ∃ C : Matrix (Fin 6) (Fin 6) ℂ, ¬ IsGeneralizedConferenceMatrix signPairFinset 2 C :=

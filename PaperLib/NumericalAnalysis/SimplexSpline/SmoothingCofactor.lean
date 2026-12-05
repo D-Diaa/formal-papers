@@ -65,8 +65,11 @@ namespace SimplexSpline
 open scoped Polynomial
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Mv2 := MvPolynomial (Fin 2) ℝ
+
 private noncomputable abbrev e0 : E2 := EuclideanSpace.single 0 1
+
 private noncomputable abbrev e1 : E2 := EuclideanSpace.single 1 1
 
 /-! ### 1. Truncated Powers `posPow` and Global `C^r` Smoothness -/

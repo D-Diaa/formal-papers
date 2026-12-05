@@ -79,10 +79,13 @@ private theorem neg_posDef_realCliffordForm (n : ℕ) :
 /-- The ordered-product basis `{e_A}_{A ⊆ Fin n}` of `ℝₙ`. -/
 def euclidBasis (n : ℕ) : Module.Basis (Finset (Fin n)) ℝ (Cl n) :=
   basis (realCliffordForm 0 n) ((Pi.basisFun ℝ (Fin (0 + n))).reindex (finCongr (zero_add n)))
+
 theorem euclidBasis_def (n : ℕ) : euclidBasis n = basis (realCliffordForm 0 n)
     ((Pi.basisFun ℝ (Fin (0 + n))).reindex (finCongr (zero_add n))) := by rfl
+
 @[simp, grind =] theorem euclidBasis_empty (n : ℕ) : euclidBasis n ∅ = 1 := by
   rw [euclidBasis_def, basis_empty]
+
 @[simp, grind =] theorem euclidBasis_singleton (n : ℕ) (i : Fin n) :
     euclidBasis n {i} = euclidVec n (EuclideanSpace.single i 1) := by
   rw [euclidBasis_def, basis_singleton, Module.Basis.reindex_apply, finCongr_symm, finCongr_apply,
@@ -90,18 +93,23 @@ theorem euclidBasis_def (n : ℕ) : euclidBasis n = basis (realCliffordForm 0 n)
 
 /-- The `A`-th coordinate linear map `x ↦ x_A` on `ℝₙ` with respect to `euclidBasis n`. -/
 def cliffordCoord (n : ℕ) (A : Finset (Fin n)) : Cl n →ₗ[ℝ] ℝ := (euclidBasis n).coord A
+
 theorem cliffordCoord_def (n : ℕ) (A : Finset (Fin n)) :
     cliffordCoord n A = (euclidBasis n).coord A := by rfl
+
 @[grind =] theorem cliffordCoord_apply (n : ℕ) (A : Finset (Fin n)) (x : Cl n) :
     cliffordCoord n A x = (euclidBasis n).repr x A := by rfl
 
 /-- The `A`-th coordinate continuous linear map on `ℝₙ` with respect to `euclidBasis n`. -/
 def cliffordCoordL (n : ℕ) (A : Finset (Fin n)) : Cl n →L[ℝ] ℝ :=
   (cliffordCoord n A).toContinuousLinearMap
+
 theorem cliffordCoordL_def (n : ℕ) (A : Finset (Fin n)) :
     cliffordCoordL n A = (cliffordCoord n A).toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem cliffordCoordL_apply (n : ℕ) (A : Finset (Fin n)) (x : Cl n) :
     cliffordCoordL n A x = cliffordCoord n A x := by rfl
+
 @[simp] theorem cliffordCoord_euclidBasis (n : ℕ) (A B : Finset (Fin n)) :
     cliffordCoord n A (euclidBasis n B) = if B = A then 1 else 0 := by
   rw [cliffordCoord_apply, Module.Basis.repr_self, Finsupp.single_apply]
@@ -167,16 +175,19 @@ end EuclidBasis
 section CliffordInnerNorm
 /-- The Euclidean scalar-part inner product `(x, y) ↦ τ(x * star y)` on `ℝₙ`. -/
 def cliffordInner (n : ℕ) (x y : Cl n) : ℝ := scalarTrace (realCliffordForm 0 n) (x * star y)
+
 theorem cliffordInner_def (n : ℕ) (x y : Cl n) :
     cliffordInner n x y = scalarTrace (realCliffordForm 0 n) (x * star y) := by rfl
 
 /-- The squared Euclidean Clifford norm `|x|² = τ(x * star x)` on `ℝₙ`. -/
 def cliffordNormSq (n : ℕ) (x : Cl n) : ℝ := cliffordInner n x x
+
 theorem cliffordNormSq_def (n : ℕ) (x : Cl n) : cliffordNormSq n x = cliffordInner n x x := by rfl
 
 /-- The Euclidean Clifford norm `|x| = √(τ(x * star x))` on `ℝₙ` (plain function rather than `Norm`
 instance to avoid conflicting with TauCeti's operator norm on `ℝₙ`). -/
 def euclideanCliffordNorm (n : ℕ) (x : Cl n) : ℝ := √(cliffordNormSq n x)
+
 theorem cliffordNorm_def (n : ℕ) (x : Cl n) : euclideanCliffordNorm n x = √(cliffordNormSq n x) :=
     by rfl
 
@@ -208,83 +219,111 @@ theorem cliffordNormSq_eq_sum (n : ℕ) (x : Cl n) :
 theorem cliffordInner_symm (n : ℕ) (x y : Cl n) : cliffordInner n x y = cliffordInner n y x := by
   rw [cliffordInner_eq_regularBilinForm, cliffordInner_eq_regularBilinForm]
   exact (regularBilinForm_isSymm (realCliffordForm 0 n)).eq y x
+
 @[simp, grind =] theorem cliffordInner_zero_left (n : ℕ) (y : Cl n) : cliffordInner n 0 y = 0 := by
   simp [cliffordInner_def]
+
 @[simp, grind =] theorem cliffordInner_zero_right (n : ℕ) (x : Cl n) : cliffordInner n x 0 = 0 := by
   simp [cliffordInner_def]
+
 theorem cliffordInner_add_left (n : ℕ) (x y z : Cl n) :
     cliffordInner n (x + y) z = cliffordInner n x z + cliffordInner n y z := by
   simp [cliffordInner_def, add_mul]
+
 theorem cliffordInner_add_right (n : ℕ) (x y z : Cl n) :
     cliffordInner n x (y + z) = cliffordInner n x y + cliffordInner n x z := by
   simp [cliffordInner_def, mul_add]
+
 theorem cliffordInner_smul_left (n : ℕ) (r : ℝ) (x y : Cl n) :
     cliffordInner n (r • x) y = r * cliffordInner n x y := by simp [cliffordInner_def]
+
 theorem cliffordInner_smul_right (n : ℕ) (r : ℝ) (x y : Cl n) :
     cliffordInner n x (r • y) = r * cliffordInner n x y := by
   simp [cliffordInner_def, _root_.CliffordAlgebra.star_smul]
+
 @[simp] theorem cliffordInner_neg_left (n : ℕ) (x y : Cl n) :
     cliffordInner n (-x) y = -cliffordInner n x y := by simp [cliffordInner_def]
+
 @[simp] theorem cliffordInner_neg_right (n : ℕ) (x y : Cl n) :
     cliffordInner n x (-y) = -cliffordInner n x y := by simp [cliffordInner_def]
+
 theorem cliffordInner_star_mul_left (n : ℕ) (a x y : Cl n) :
     cliffordInner n (star a * x) y = cliffordInner n x (a * y) := by
   rw [cliffordInner_def, cliffordInner_def, star_mul, mul_assoc, scalarTrace_mul_comm, mul_assoc]
+
 theorem cliffordInner_mul_star_right (n : ℕ) (a x y : Cl n) :
     cliffordInner n x (y * star a) = cliffordInner n (x * a) y := by
   rw [cliffordInner_def, cliffordInner_def, star_mul, star_star, mul_assoc]
+
 @[simp] theorem cliffordInner_star (n : ℕ) (x y : Cl n) :
     cliffordInner n (star x) (star y) = cliffordInner n y x := by
   rw [cliffordInner_def, star_star, scalarTrace_mul_comm, ← cliffordInner_def]
 
 theorem cliffordNormSq_nonneg (n : ℕ) (x : Cl n) : 0 ≤ cliffordNormSq n x := by
   rw [cliffordNormSq_eq_sum]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 @[simp, grind =] theorem cliffordNormSq_zero (n : ℕ) : cliffordNormSq n 0 = 0 := by
   simp [cliffordNormSq_def]
+
 @[simp, grind =] theorem cliffordNormSq_one (n : ℕ) : cliffordNormSq n 1 = 1 := by
   simp [cliffordNormSq_def, cliffordInner_def]
+
 @[simp, grind =] theorem cliffordNormSq_eq_zero_iff (n : ℕ) (x : Cl n) :
     cliffordNormSq n x = 0 ↔ x = 0 := by
   rw [cliffordNormSq_def, cliffordInner_eq_regularBilinForm,
     regularBilinForm_self_eq_zero_iff (realCliffordForm 0 n) (neg_posDef_realCliffordForm n)]
+
 @[simp] theorem cliffordNormSq_neg (n : ℕ) (x : Cl n) :
     cliffordNormSq n (-x) = cliffordNormSq n x := by simp [cliffordNormSq_def]
+
 @[simp] theorem cliffordNormSq_star (n : ℕ) (x : Cl n) :
     cliffordNormSq n (star x) = cliffordNormSq n x := by
   rw [cliffordNormSq_def, cliffordInner_star, cliffordNormSq_def]
+
 theorem cliffordNormSq_smul (n : ℕ) (r : ℝ) (x : Cl n) :
     cliffordNormSq n (r • x) = r ^ 2 * cliffordNormSq n x := by
   rw [cliffordNormSq_def, cliffordInner_smul_left, cliffordInner_smul_right, ← mul_assoc, ← sq,
     cliffordNormSq_def]
+
 @[simp] theorem cliffordNormSq_algebraMap (n : ℕ) (r : ℝ) :
     cliffordNormSq n (algebraMap ℝ _ r) = r ^ 2 := by
   rw [Algebra.algebraMap_eq_smul_one, cliffordNormSq_smul, cliffordNormSq_one, mul_one]
 
 theorem cliffordNorm_nonneg (n : ℕ) (x : Cl n) : 0 ≤ euclideanCliffordNorm n x := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem cliffordNorm_sq (n : ℕ) (x : Cl n) :
     (euclideanCliffordNorm n x) ^ 2 = cliffordNormSq n x := Real.sq_sqrt (cliffordNormSq_nonneg n x)
+
 @[simp, grind =] theorem cliffordNorm_eq_zero_iff (n : ℕ) (x : Cl n) :
     euclideanCliffordNorm n x = 0 ↔ x = 0 := by
   rw [cliffordNorm_def, Real.sqrt_eq_zero (cliffordNormSq_nonneg n x), cliffordNormSq_eq_zero_iff]
+
 @[simp, grind =] theorem cliffordNorm_zero (n : ℕ) : euclideanCliffordNorm n 0 = 0 := by
   simp [cliffordNorm_def]
+
 @[simp, grind =] theorem cliffordNorm_one (n : ℕ) : euclideanCliffordNorm n 1 = 1 := by
   simp [cliffordNorm_def]
+
 @[simp, grind =] theorem cliffordNorm_algebraMap (n : ℕ) (r : ℝ) :
     euclideanCliffordNorm n (algebraMap ℝ _ r) = |r| := by
   rw [cliffordNorm_def, cliffordNormSq_algebraMap, Real.sqrt_sq_eq_abs]
+
 @[simp, grind =] theorem cliffordNorm_smul (n : ℕ) (r : ℝ) (x : Cl n) :
     euclideanCliffordNorm n (r • x) = |r| * euclideanCliffordNorm n x := by
   rw [cliffordNorm_eq_regularNorm, cliffordNorm_eq_regularNorm, regularNorm_smul]
+
 @[simp, grind =] theorem cliffordNorm_neg (n : ℕ) (x : Cl n) :
     euclideanCliffordNorm n (-x) = euclideanCliffordNorm n x := by
   rw [cliffordNorm_eq_regularNorm, cliffordNorm_eq_regularNorm, regularNorm_neg]
+
 @[simp, grind =] theorem cliffordNorm_star (n : ℕ) (x : Cl n) :
     euclideanCliffordNorm n (star x) = euclideanCliffordNorm n x := by
   rw [cliffordNorm_eq_regularNorm, cliffordNorm_eq_regularNorm, regularNorm_star]
+
 @[simp, grind =] theorem cliffordNormSq_euclidBasis (n : ℕ) (A : Finset (Fin n)) :
     cliffordNormSq n (euclidBasis n A) = 1 := by
   rw [cliffordNormSq_def, cliffordInner_def, euclidBasis_mul_star_self, scalarTrace_one]
+
 @[simp, grind =] theorem cliffordNorm_euclidBasis (n : ℕ) (A : Finset (Fin n)) :
     euclideanCliffordNorm n (euclidBasis n A) = 1 := by
   rw [cliffordNorm_def, cliffordNormSq_euclidBasis, Real.sqrt_one]
@@ -331,15 +370,18 @@ theorem abs_scalarTrace_le_cliffordNorm (n : ℕ) (x : Cl n) :
     cliffordNormSq n (x * euclidBasis n A) = cliffordNormSq n x := by
   rw [cliffordNormSq_def, cliffordInner_def, star_mul, ← mul_assoc, mul_assoc x,
     euclidBasis_mul_star_self, mul_one, ← cliffordInner_def, ← cliffordNormSq_def]
+
 @[simp, grind =] theorem cliffordNormSq_euclidBasis_mul (n : ℕ) (A : Finset (Fin n)) (x : Cl n) :
     cliffordNormSq n (euclidBasis n A * x) = cliffordNormSq n x := by
   rcases star_euclidBasis_eq_or n A with hs | hs
   · rw [← cliffordNormSq_star, star_mul, hs, cliffordNormSq_mul_euclidBasis, cliffordNormSq_star]
   · rw [← cliffordNormSq_star, star_mul, hs, mul_neg, cliffordNormSq_neg,
       cliffordNormSq_mul_euclidBasis, cliffordNormSq_star]
+
 @[simp, grind =] theorem cliffordNorm_mul_euclidBasis (n : ℕ) (x : Cl n) (A : Finset (Fin n)) :
     euclideanCliffordNorm n (x * euclidBasis n A) = euclideanCliffordNorm n x := by
   rw [cliffordNorm_def, cliffordNormSq_mul_euclidBasis, ← cliffordNorm_def]
+
 @[simp, grind =] theorem cliffordNorm_euclidBasis_mul (n : ℕ) (A : Finset (Fin n)) (x : Cl n) :
     euclideanCliffordNorm n (euclidBasis n A * x) = euclideanCliffordNorm n x := by
   rw [cliffordNorm_def, cliffordNormSq_euclidBasis_mul, ← cliffordNorm_def]
@@ -399,6 +441,7 @@ private theorem paravector_mul_star_self (n : ℕ) (v : EuclideanSpace ℝ (Fin 
 @[simp, grind =] theorem cliffordNormSq_paravector (n : ℕ) (v : EuclideanSpace ℝ (Fin (n + 1))) :
     cliffordNormSq n (paravector n v) = ‖v‖ ^ 2 := by
   rw [cliffordNormSq_def, cliffordInner_def, paravector_mul_star_self, scalarTrace_algebraMap]
+
 @[simp, grind =] theorem cliffordNorm_paravector (n : ℕ) (v : EuclideanSpace ℝ (Fin (n + 1))) :
     euclideanCliffordNorm n (paravector n v) = ‖v‖ := by
   rw [cliffordNorm_def, cliffordNormSq_paravector, Real.sqrt_sq (norm_nonneg v)]
@@ -429,6 +472,7 @@ theorem cliffordNorm_mul_paravector (n : ℕ) (x : Cl n) (v : EuclideanSpace ℝ
     euclideanCliffordNorm n (x * paravector n v) = euclideanCliffordNorm n x * ‖v‖ := by
   rw [cliffordNorm_def, cliffordNormSq_mul_paravector, Real.sqrt_mul (cliffordNormSq_nonneg n x),
     Real.sqrt_sq (norm_nonneg v), ← cliffordNorm_def]
+
 theorem cliffordNorm_paravector_mul (n : ℕ) (v : EuclideanSpace ℝ (Fin (n + 1))) (x : Cl n) :
     euclideanCliffordNorm n (paravector n v * x) = ‖v‖ * euclideanCliffordNorm n x := by
   rw [cliffordNorm_def, cliffordNormSq_paravector_mul, Real.sqrt_mul (sq_nonneg ‖v‖),
@@ -440,11 +484,14 @@ theorem cliffordNorm_paravector_mul (n : ℕ) (v : EuclideanSpace ℝ (Fin (n + 
       fun p ↦ ∑ A : Finset (Fin n), cliffordCoordL n A p.1 * cliffordCoordL n A p.2 := by
     ext p; exact cliffordInner_eq_sum n p.1 p.2
   rw [hEq]; fun_prop
+
 @[fun_prop] theorem continuous_cliffordNormSq (n : ℕ) : Continuous (cliffordNormSq n) :=
   (continuous_cliffordInner n).comp (continuous_id.prodMk continuous_id)
+
 @[fun_prop] theorem continuous_euclideanCliffordNorm (n : ℕ) : Continuous (euclideanCliffordNorm n)
     :=
   Real.continuous_sqrt.comp (continuous_cliffordNormSq n)
+
 @[fun_prop] theorem measurable_cliffordNorm (n : ℕ) [MeasurableSpace (Cl n)]
     [OpensMeasurableSpace (Cl n)] : Measurable (euclideanCliffordNorm n) :=
   (continuous_euclideanCliffordNorm n).measurable
@@ -459,11 +506,14 @@ avoiding typeclass conflict with TauCeti's left-regular operator norm on `ℝₙ
 namespace CliffordEuclidean
 @[simp] theorem toClifford_ofClifford (n : ℕ) (x : Cl n) :
     (ofClifford x : CliffordEuclidean n).toClifford = x := by rfl
+
 @[simp] theorem ofClifford_toClifford (n : ℕ) (x : CliffordEuclidean n) :
     ofClifford x.toClifford = x := by rfl
+
 /-- `CliffordEuclidean n` is nontrivial for every `n`. -/
 instance instNontrivial (n : ℕ) : Nontrivial (CliffordEuclidean n) :=
   ⟨⟨ofClifford 0, ofClifford 1, fun h ↦ zero_ne_one (congrArg toClifford h)⟩⟩
+
 /-- Additive abelian group instance on `CliffordEuclidean n` inherited from `ℝₙ`. -/
 instance instAddCommGroup (n : ℕ) : AddCommGroup (CliffordEuclidean n) where
   zero := ofClifford 0; add x y := ofClifford (x.toClifford + y.toClifford)
@@ -480,6 +530,7 @@ instance instAddCommGroup (n : ℕ) : AddCommGroup (CliffordEuclidean n) where
   zsmul_succ' m x := CliffordEuclidean.ext (SubNegMonoid.zsmul_succ' m x.toClifford)
   zsmul_neg' m x := CliffordEuclidean.ext (SubNegMonoid.zsmul_neg' m x.toClifford)
   neg_add_cancel x := CliffordEuclidean.ext (neg_add_cancel x.toClifford)
+
 /-- Real vector-space instance on `CliffordEuclidean n`. -/
 instance instModuleReal (n : ℕ) : Module ℝ (CliffordEuclidean n) where
   smul r x := ofClifford (r • x.toClifford)
@@ -489,23 +540,33 @@ instance instModuleReal (n : ℕ) : Module ℝ (CliffordEuclidean n) where
   smul_add r x y := CliffordEuclidean.ext (smul_add r x.toClifford y.toClifford)
   add_smul r s x := CliffordEuclidean.ext (add_smul r s x.toClifford)
   zero_smul x := CliffordEuclidean.ext (zero_smul ℝ x.toClifford)
+
 @[simp, grind =] theorem toClifford_zero (n : ℕ) : (0 : CliffordEuclidean n).toClifford = 0 := by
   rfl
+
 @[simp] theorem ofClifford_zero (n : ℕ) : (ofClifford 0 : CliffordEuclidean n) = 0 := by rfl
+
 @[simp, grind =] theorem toClifford_add (n : ℕ) (x y : CliffordEuclidean n) :
     (x + y).toClifford = x.toClifford + y.toClifford := by rfl
+
 @[simp] theorem ofClifford_add (n : ℕ) (x y : Cl n) :
     (ofClifford (x + y) : CliffordEuclidean n) = ofClifford x + ofClifford y := by rfl
+
 @[simp, grind =] theorem toClifford_neg (n : ℕ) (x : CliffordEuclidean n) :
     (-x).toClifford = -x.toClifford := by rfl
+
 @[simp] theorem ofClifford_neg (n : ℕ) (x : Cl n) :
     (ofClifford (-x) : CliffordEuclidean n) = -ofClifford x := by rfl
+
 @[simp, grind =] theorem toClifford_sub (n : ℕ) (x y : CliffordEuclidean n) :
     (x - y).toClifford = x.toClifford - y.toClifford := by rfl
+
 @[simp] theorem ofClifford_sub (n : ℕ) (x y : Cl n) :
     (ofClifford (x - y) : CliffordEuclidean n) = ofClifford x - ofClifford y := by rfl
+
 @[simp, grind =] theorem toClifford_smul (n : ℕ) (r : ℝ) (x : CliffordEuclidean n) :
     (r • x).toClifford = r • x.toClifford := by rfl
+
 @[simp] theorem ofClifford_smul (n : ℕ) (r : ℝ) (x : Cl n) :
     (ofClifford (r • x) : CliffordEuclidean n) = r • ofClifford x := by rfl
 
@@ -513,8 +574,10 @@ instance instModuleReal (n : ℕ) : Module ℝ (CliffordEuclidean n) where
 def equivClifford (n : ℕ) : CliffordEuclidean n ≃ₗ[ℝ] Cl n where
   toFun := toClifford; invFun := ofClifford; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
+
 @[simp, grind =] theorem equivClifford_apply (n : ℕ) (x : CliffordEuclidean n) :
     equivClifford n x = x.toClifford := by rfl
+
 @[simp, grind =] theorem equivClifford_symm_apply (n : ℕ) (x : Cl n) :
     (equivClifford n).symm x = ofClifford x := by rfl
 
@@ -526,19 +589,25 @@ def equivClifford (n : ℕ) : CliffordEuclidean n ≃ₗ[ℝ] Cl n where
   add_left x y z := cliffordInner_add_left n x.toClifford y.toClifford z.toClifford
   smul_left x y r := by simp [cliffordInner_smul_left]
   definite x hx := CliffordEuclidean.ext ((cliffordNormSq_eq_zero_iff n x.toClifford).mp hx)
+
 /-- Euclidean normed-group instance on `CliffordEuclidean n`. -/
 instance instNormedAddCommGroup (n : ℕ) : NormedAddCommGroup (CliffordEuclidean n) :=
   (innerCore n).toNormedAddCommGroup
+
 /-- Real inner-product-space instance on `CliffordEuclidean n`. -/
 instance instInnerProductSpace (n : ℕ) : InnerProductSpace ℝ (CliffordEuclidean n) :=
   InnerProductSpace.ofCore (innerCore n).toCore
+
 @[simp, grind =] theorem inner_eq (n : ℕ) (x y : CliffordEuclidean n) :
     ⟪x, y⟫ = cliffordInner n x.toClifford y.toClifford := by rfl
+
 @[simp, grind =] theorem norm_eq (n : ℕ) (x : CliffordEuclidean n) :
     ‖x‖ = euclideanCliffordNorm n x.toClifford := by rfl
+
 /-- `CliffordEuclidean n` is finite-dimensional over `ℝ`. -/
 instance instFiniteDimensional (n : ℕ) : FiniteDimensional ℝ (CliffordEuclidean n) :=
   Module.Finite.equiv (equivClifford n).symm
+
 /-- `CliffordEuclidean n` is complete under its Euclidean norm. -/
 instance instCompleteSpace (n : ℕ) : CompleteSpace (CliffordEuclidean n) :=
   FiniteDimensional.completeSpace ℝ (CliffordEuclidean n)
@@ -546,8 +615,10 @@ instance instCompleteSpace (n : ℕ) : CompleteSpace (CliffordEuclidean n) :=
 /-- Continuous real-linear isomorphism between `CliffordEuclidean n` and `ℝₙ`. -/
 def equivCliffordL (n : ℕ) : CliffordEuclidean n ≃L[ℝ] Cl n :=
   (equivClifford n).toContinuousLinearEquiv
+
 @[simp, grind =] theorem equivCliffordL_apply (n : ℕ) (x : CliffordEuclidean n) :
     equivCliffordL n x = x.toClifford := by rfl
+
 @[simp, grind =] theorem equivCliffordL_symm_apply (n : ℕ) (x : Cl n) :
     (equivCliffordL n).symm x = ofClifford x := by rfl
 
@@ -560,13 +631,17 @@ instance instModuleMulOpposite (n : ℕ) : Module (Cl n)ᵐᵒᵖ (CliffordEucli
   smul_add a x y := CliffordEuclidean.ext (add_mul x.toClifford y.toClifford a.unop)
   add_smul a b x := CliffordEuclidean.ext (mul_add x.toClifford a.unop b.unop)
   zero_smul x := CliffordEuclidean.ext (mul_zero x.toClifford)
+
 @[simp, grind =] theorem toClifford_op_smul (n : ℕ) (a : Cl n) (x : CliffordEuclidean n) :
     (MulOpposite.op a • x).toClifford = x.toClifford * a := by rfl
+
 @[simp] theorem op_smul_ofClifford (n : ℕ) (a x : Cl n) :
     MulOpposite.op a • (ofClifford x : CliffordEuclidean n) = ofClifford (x * a) := by rfl
+
 /-- Canonical Borel measurable space on `CliffordEuclidean n`. -/
 instance instMeasurableSpace (n : ℕ) : MeasurableSpace (CliffordEuclidean n) :=
   borel (CliffordEuclidean n)
+
 /-- `CliffordEuclidean n` is a `BorelSpace`. -/
 instance instBorelSpace (n : ℕ) : BorelSpace (CliffordEuclidean n) := ⟨rfl⟩
 end CliffordEuclidean
@@ -635,10 +710,12 @@ Hilbert `ℝₙ`-module `H`, linear in the right argument. -/
 def clInner (n : ℕ) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [Module (Cl n)ᵐᵒᵖ H]
     (f g : H) : Cl n :=
   ∑ A : Finset (Fin n), ⟪f, MulOpposite.op (star (euclidBasis n A)) • g⟫ • euclidBasis n A
+
 theorem clInner_def {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [Module (Cl n)ᵐᵒᵖ H] (f g : H) : clInner n f g =
       ∑ A : Finset (Fin n), ⟪f, MulOpposite.op (star (euclidBasis n A)) • g⟫ • euclidBasis n A := by
   rfl
+
 @[simp, grind =] theorem cliffordCoord_clInner {n : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Module (Cl n)ᵐᵒᵖ H] (f g : H) (A : Finset (Fin n)) :
     cliffordCoord n A (clInner n f g) = ⟪f, MulOpposite.op (star (euclidBasis n A)) • g⟫ := by
@@ -646,20 +723,25 @@ theorem clInner_def {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   · simp
   · intro B _ hBA; rw [map_smul, cliffordCoord_euclidBasis, ite_eq_right hBA, smul_eq_mul, mul_zero]
   · intro hA; exact absurd (Finset.mem_univ A) hA
+
 @[simp, grind =] theorem clInner_zero_left {n : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Module (Cl n)ᵐᵒᵖ H] (g : H) : clInner n 0 g = 0 := by
   simp [clInner_def]
+
 @[simp, grind =] theorem clInner_zero_right {n : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [Module (Cl n)ᵐᵒᵖ H] (f : H) : clInner n f 0 = 0 := by
   simp [clInner_def]
+
 theorem clInner_add_left {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [Module (Cl n)ᵐᵒᵖ H] (f₁ f₂ g : H) :
     clInner n (f₁ + f₂) g = clInner n f₁ g + clInner n f₂ g := by
   simp only [clInner_def, inner_add_left, add_smul, Finset.sum_add_distrib]
+
 theorem clInner_add_right {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [Module (Cl n)ᵐᵒᵖ H] (f g₁ g₂ : H) :
     clInner n f (g₁ + g₂) = clInner n f g₁ + clInner n f g₂ := by
   simp only [clInner_def, smul_add, inner_add_right, add_smul, Finset.sum_add_distrib]
+
 theorem clInner_smul_left {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [Module (Cl n)ᵐᵒᵖ H] (r : ℝ) (f g : H) : clInner n (r • f) g = r • clInner n f g := by
   simp only [clInner_def, inner_smul_left, starRingEnd_apply, star_trivial, Finset.smul_sum,
@@ -682,12 +764,15 @@ variable {n : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 theorem op_algebraMap_smul (r : ℝ) (f : H) :
     MulOpposite.op (algebraMap ℝ (Cl n) r) • f = r • f := RightCliffordInner.op_algebraMap_smul r f
+
 theorem inner_op_smul_right (f g : H) (a : Cl n) :
     ⟪f, MulOpposite.op a • g⟫ = ⟪MulOpposite.op (star a) • f, g⟫ :=
   RightCliffordInner.inner_op_smul_right f g a
+
 theorem inner_op_smul_left (f g : H) (a : Cl n) :
     ⟪MulOpposite.op a • f, g⟫ = ⟪f, MulOpposite.op (star a) • g⟫ := by
   rw [inner_op_smul_right, star_star]
+
 theorem op_real_smul (r : ℝ) (a : Cl n) (f : H) :
     MulOpposite.op (r • a) • f = r • (MulOpposite.op a • f) := by
   have ha : r • a = a * algebraMap ℝ _ r := by rw [Algebra.smul_def, Algebra.commutes]
@@ -752,6 +837,7 @@ theorem clInner_op_smul_left (f g : H) (a : Cl n) :
       ← MulOpposite.op_mul, euclidBasis_mul_star_self, MulOpposite.op_one, one_smul,
       real_inner_self_eq_norm_sq]
   nlinarith [norm_nonneg (MulOpposite.op (euclidBasis n A) • f), norm_nonneg f]
+
 @[simp, grind =] theorem norm_op_star_euclidBasis_smul (f : H) (A : Finset (Fin n)) :
     ‖star (MulOpposite.op (euclidBasis n A)) • f‖ = ‖f‖ := by
   have hsq : ‖MulOpposite.op (star (euclidBasis n A)) • f‖ ^ 2 = ‖f‖ ^ 2 := by

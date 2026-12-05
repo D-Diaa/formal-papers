@@ -486,7 +486,9 @@ private lemma pathGraph4_le_top : pathGraph 4 ≤ (⊤ : SimpleGraph (Fin 4)) :=
   fun _ _ h ↦ h.ne
 
 private lemma pathGraph4_adj_01 : (pathGraph 4).Adj 0 1 := by simp [pathGraph_adj]
+
 private lemma pathGraph4_adj_12 : (pathGraph 4).Adj 1 2 := by simp [pathGraph_adj]
+
 private lemma pathGraph4_adj_23 : (pathGraph 4).Adj 2 3 := by simp [pathGraph_adj]
 
 private lemma pathGraph4_walk_val_sub_le :

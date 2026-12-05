@@ -43,6 +43,7 @@ section CramerAndModel
 @[expose] def cramerKernelVec {S : Type u} [CommRing S] {N : ℕ}
     (M : Matrix (Fin N) (Fin (N + 1)) S) (r : Fin (N + 1)) : S :=
   (-1 : S) ^ (r : ℕ) * (M.submatrix id r.succAbove).det
+
 /-- Definitional entry formula for `cramerKernelVec`. -/
 @[simp] theorem cramerKernelVec_apply {S : Type u} [CommRing S] {N : ℕ}
     (M : Matrix (Fin N) (Fin (N + 1)) S) (r : Fin (N + 1)) :

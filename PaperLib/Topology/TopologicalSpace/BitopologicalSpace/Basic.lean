@@ -81,7 +81,9 @@ def swap (b : BitopologicalSpace X) : BitopologicalSpace X := ⟨b.top₂, b.top
 lemma swap_def (b : BitopologicalSpace X) : b.swap = ⟨b.top₂, b.top₁⟩ := by rfl
 
 @[simp, grind =] lemma swap_top₁ (b : BitopologicalSpace X) : b.swap.top₁ = b.top₂ := by rfl
+
 @[simp, grind =] lemma swap_top₂ (b : BitopologicalSpace X) : b.swap.top₂ = b.top₁ := by rfl
+
 @[simp, grind =] lemma swap_swap (b : BitopologicalSpace X) : b.swap.swap = b := by rfl
 
 /-- Embed a single topological space $(X, \tau)$ as the bitopological space $(X, \tau, \tau)$. -/
@@ -106,7 +108,9 @@ def discrete (X : Type*) : BitopologicalSpace X := ⟨⊥, ⊥⟩
 lemma discrete_def (X : Type*) : discrete X = ⟨⊥, ⊥⟩ := by rfl
 
 @[simp, grind =] lemma discrete_top₁ (X : Type*) : (discrete X).top₁ = ⊥ := by rfl
+
 @[simp, grind =] lemma discrete_top₂ (X : Type*) : (discrete X).top₂ = ⊥ := by rfl
+
 @[simp, grind =] lemma discrete_swap (X : Type*) : (discrete X).swap = discrete X := by rfl
 
 /-- The indiscrete bitopological space $(X, \top, \top)$ where only $\emptyset$ and $X$ are open
@@ -116,7 +120,9 @@ def indiscrete (X : Type*) : BitopologicalSpace X := ⟨⊤, ⊤⟩
 lemma indiscrete_def (X : Type*) : indiscrete X = ⟨⊤, ⊤⟩ := by rfl
 
 @[simp, grind =] lemma indiscrete_top₁ (X : Type*) : (indiscrete X).top₁ = ⊤ := by rfl
+
 @[simp, grind =] lemma indiscrete_top₂ (X : Type*) : (indiscrete X).top₂ = ⊤ := by rfl
+
 @[simp, grind =] lemma indiscrete_swap (X : Type*) : (indiscrete X).swap = indiscrete X := by rfl
 
 /-- The product bitopological space $(X \times Y, \tau_1 \times \sigma_1, \tau_2 \times \sigma_2)$.
@@ -224,21 +230,35 @@ lemma nhds₂_def (b : BitopologicalSpace X) (x : X) :
     b.nhds₂ x = @nhds X b.top₂ x := by rfl
 
 @[simp, grind =] lemma isOpen₁_swap : b.swap.IsOpen₁ s ↔ b.IsOpen₂ s := by rfl
+
 @[simp, grind =] lemma isOpen₂_swap : b.swap.IsOpen₂ s ↔ b.IsOpen₁ s := by rfl
+
 @[simp, grind =] lemma isClosed₁_swap : b.swap.IsClosed₁ s ↔ b.IsClosed₂ s := by rfl
+
 @[simp, grind =] lemma isClosed₂_swap : b.swap.IsClosed₂ s ↔ b.IsClosed₁ s := by rfl
+
 @[simp, grind =] lemma closure₁_swap : b.swap.closure₁ s = b.closure₂ s := by rfl
+
 @[simp, grind =] lemma closure₂_swap : b.swap.closure₂ s = b.closure₁ s := by rfl
+
 @[simp, grind =] lemma nhds₁_swap : b.swap.nhds₁ x = b.nhds₂ x := by rfl
+
 @[simp, grind =] lemma nhds₂_swap : b.swap.nhds₂ x = b.nhds₁ x := by rfl
 
 @[simp] lemma isOpen₁_empty : b.IsOpen₁ ∅ := @isOpen_empty X b.top₁
+
 @[simp] lemma isOpen₂_empty : b.IsOpen₂ ∅ := @isOpen_empty X b.top₂
+
 @[simp] lemma isOpen₁_univ : b.IsOpen₁ Set.univ := @isOpen_univ X b.top₁
+
 @[simp] lemma isOpen₂_univ : b.IsOpen₂ Set.univ := @isOpen_univ X b.top₂
+
 @[simp] lemma isClosed₁_empty : b.IsClosed₁ ∅ := @isClosed_empty X b.top₁
+
 @[simp] lemma isClosed₂_empty : b.IsClosed₂ ∅ := @isClosed_empty X b.top₂
+
 @[simp] lemma isClosed₁_univ : b.IsClosed₁ Set.univ := @isClosed_univ X b.top₁
+
 @[simp] lemma isClosed₂_univ : b.IsClosed₂ Set.univ := @isClosed_univ X b.top₂
 
 @[simp, grind =] lemma isClosed₁_compl_iff : b.IsClosed₁ sᶜ ↔ b.IsOpen₁ s :=
@@ -346,9 +366,11 @@ lemma mem_nhds₂_iff : s ∈ b.nhds₂ x ↔ ∃ u ⊆ s, b.IsOpen₂ u ∧ x �
   @_root_.mem_nhds_iff X b.top₂ x s
 
 lemma subset_closure₁ : s ⊆ b.closure₁ s := @subset_closure X b.top₁ s
+
 lemma subset_closure₂ : s ⊆ b.closure₂ s := @subset_closure X b.top₂ s
 
 lemma isClosed₁_closure₁ : b.IsClosed₁ (b.closure₁ s) := @isClosed_closure X b.top₁ s
+
 lemma isClosed₂_closure₂ : b.IsClosed₂ (b.closure₂ s) := @isClosed_closure X b.top₂ s
 
 lemma closure₁_mono (h : s ⊆ t) : b.closure₁ s ⊆ b.closure₁ t :=
@@ -372,8 +394,11 @@ lemma closure₂_minimal (h : s ⊆ t) (ht : b.IsClosed₂ t) : b.closure₂ s �
   @closure_union X b.top₂ s t
 
 @[simp, grind =] lemma closure₁_empty : b.closure₁ ∅ = ∅ := @closure_empty X b.top₁
+
 @[simp, grind =] lemma closure₂_empty : b.closure₂ ∅ = ∅ := @closure_empty X b.top₂
+
 @[simp, grind =] lemma closure₁_univ : b.closure₁ Set.univ = Set.univ := @closure_univ X b.top₁
+
 @[simp, grind =] lemma closure₂_univ : b.closure₂ Set.univ = Set.univ := @closure_univ X b.top₂
 
 lemma closure₁_eq_self_of_isClosed₁ (hs : b.IsClosed₁ s) : b.closure₁ s = s :=

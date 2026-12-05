@@ -69,47 +69,60 @@ section LogarithmicWeightCalculus
 /-- Poincaré-type logarithmic weight factor `x * (log (exp (-2α) * x)) ^ (2α)`. -/
 def logWeightFactor (α : ℕ) (x : ℝ) : ℝ :=
   x * (Real.log (Real.exp (-2 * (α : ℝ)) * x)) ^ (2 * α)
+
 /-- Normalized logarithmic weight factor sending `[0, 1]` onto `[0, 1]`. -/
 def normLogWeightFactor (α : ℕ) (x : ℝ) : ℝ :=
   ((2 * (α : ℝ)) ^ (2 * α))⁻¹ * logWeightFactor α x
+
 /-- Logarithmic curvature coefficient `1 + 2α / log (exp (-2α) * x)`. -/
 def logCurvatureCoeff (α : ℕ) (x : ℝ) : ℝ :=
   1 + (2 * (α : ℝ)) / Real.log (Real.exp (-2 * (α : ℝ)) * x)
+
 /-- Scaled logarithmic curvature coefficient `1 + 2α / log (ϑ * x)`. -/
 def scaledLogCurvatureCoeff (α : ℕ) (ϑ x : ℝ) : ℝ := 1 + (2 * (α : ℝ)) / Real.log (ϑ * x)
 
 /-- Definitional formula for `TauCeti.logWeightFactor`. -/
 theorem logWeightFactor_def (α : ℕ) (x : ℝ) :
     logWeightFactor α x = x * (Real.log (Real.exp (-2 * (α : ℝ)) * x)) ^ (2 * α) := rfl
+
 /-- Definitional formula for `TauCeti.normLogWeightFactor`. -/
 theorem normLogWeightFactor_def (α : ℕ) (x : ℝ) :
     normLogWeightFactor α x = ((2 * (α : ℝ)) ^ (2 * α))⁻¹ * logWeightFactor α x := rfl
+
 /-- Definitional formula for `TauCeti.logCurvatureCoeff`. -/
 theorem logCurvatureCoeff_def (α : ℕ) (x : ℝ) :
     logCurvatureCoeff α x = 1 + (2 * (α : ℝ)) / Real.log (Real.exp (-2 * (α : ℝ)) * x) := rfl
+
 /-- Definitional formula for `TauCeti.scaledLogCurvatureCoeff`. -/
 theorem scaledLogCurvatureCoeff_def (α : ℕ) (ϑ x : ℝ) :
     scaledLogCurvatureCoeff α ϑ x = 1 + (2 * (α : ℝ)) / Real.log (ϑ * x) := rfl
 
 @[simp, grind =] theorem logWeightFactor_zero (α : ℕ) : logWeightFactor α 0 = 0 := by
   simp [logWeightFactor]
+
 @[simp, grind =] theorem logWeightFactor_one (α : ℕ) :
     logWeightFactor α 1 = (2 * (α : ℝ)) ^ (2 * α) := by
   simp only [logWeightFactor, mul_one, Real.log_exp, one_mul, neg_mul]
   rw [Even.neg_pow (even_two_mul α)]
+
 @[simp, grind =] theorem logWeightFactor_zero_alpha (x : ℝ) : logWeightFactor 0 x = x := by
   simp [logWeightFactor]
+
 @[simp, grind =] theorem normLogWeightFactor_zero (α : ℕ) : normLogWeightFactor α 0 = 0 := by
   simp [normLogWeightFactor]
+
 @[simp, grind =] theorem normLogWeightFactor_one (α : ℕ) : normLogWeightFactor α 1 = 1 := by
   rw [normLogWeightFactor, logWeightFactor_one]; by_cases hα : α = 0
   · subst hα; simp
   · exact inv_mul_cancel₀
       (pow_pos (mul_pos two_pos (by exact_mod_cast Nat.pos_of_ne_zero hα)) _).ne'
+
 @[simp, grind =] theorem logCurvatureCoeff_zero_alpha (x : ℝ) : logCurvatureCoeff 0 x = 1 := by
   simp [logCurvatureCoeff]
+
 @[simp, grind =] theorem scaledLogCurvatureCoeff_zero_alpha (ϑ x : ℝ) :
     scaledLogCurvatureCoeff 0 ϑ x = 1 := by simp [scaledLogCurvatureCoeff]
+
 @[simp, grind =] theorem scaledLogCurvatureCoeff_exp_neg (α : ℕ) (x : ℝ) :
     scaledLogCurvatureCoeff α (Real.exp (-2 * (α : ℝ))) x = logCurvatureCoeff α x := rfl
 
@@ -117,11 +130,13 @@ theorem scaledLogCurvatureCoeff_def (α : ℕ) (ϑ x : ℝ) :
 theorem log_exp_neg_mul_eq (α : ℕ) {x : ℝ} (hx : 0 < x) :
     Real.log (Real.exp (-2 * (α : ℝ)) * x) = Real.log x - 2 * (α : ℝ) := by
   rw [Real.log_mul (Real.exp_pos _).ne' hx.ne', Real.log_exp]; ring
+
 /-- Negativity of `log (exp (-2α) * x)` for `α ≥ 1` and `x ∈ (0, 1]`. -/
 theorem log_exp_neg_mul_neg {α : ℕ} (hα : 1 ≤ α) {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
     Real.log (Real.exp (-2 * (α : ℝ)) * x) < 0 := by
   rw [log_exp_neg_mul_eq α hx0]; have : (1 : ℝ) ≤ α := by exact_mod_cast hα
   linarith [Real.log_nonpos hx0.le hx1]
+
 /-- Exact derivative of `logWeightFactor α` at every `x > 0`. -/
 theorem hasDerivAt_logWeightFactor (α : ℕ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (logWeightFactor α)
@@ -144,24 +159,28 @@ theorem hasDerivAt_logWeightFactor (α : ℕ) {x : ℝ} (hx : 0 < x) :
       simp only [logCurvatureCoeff, Nat.cast_mul, Nat.cast_ofNat, one_mul, id_eq]
       rw [show Real.log (Real.exp (-2 * (α : ℝ)) * x) = u from rfl, mul_add, mul_one, hp]
       field_simp [hu, hx.ne']
+
 /-- Fractional form `logCurvatureCoeff α x = log x / (log x - 2α)` away from `log x = 2α`. -/
 theorem logCurvatureCoeff_eq_div (α : ℕ) {x : ℝ} (hx : 0 < x) (hlog : Real.log x ≠ 2 * (α : ℝ)) :
     logCurvatureCoeff α x = Real.log x / (Real.log x - 2 * (α : ℝ)) := by
   rw [logCurvatureCoeff_def, log_exp_neg_mul_eq α hx]
   have hne : Real.log x - 2 * (α : ℝ) ≠ 0 := sub_ne_zero.mpr hlog
   field_simp [hne]; ring
+
 /-- Fractional form of `logCurvatureCoeff α x` for `α ≥ 1` and `x ∈ (0, 1]`. -/
 theorem logCurvatureCoeff_eq_div_of_le_one {α : ℕ} (hα : 1 ≤ α) {x : ℝ}
     (hx0 : 0 < x) (hx1 : x ≤ 1) :
     logCurvatureCoeff α x = Real.log x / (Real.log x - 2 * (α : ℝ)) :=
   logCurvatureCoeff_eq_div α hx0 <| by
     have hneg := log_exp_neg_mul_neg hα hx0 hx1; rw [log_exp_neg_mul_eq α hx0] at hneg; linarith
+
 /-- Strict positivity of `logCurvatureCoeff α x` on `(0, 1)` for `α ≥ 1`. -/
 theorem logCurvatureCoeff_pos {α : ℕ} (hα : 1 ≤ α) {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     0 < logCurvatureCoeff α x := by
   rw [logCurvatureCoeff_eq_div_of_le_one hα hx0 hx1.le]
   have : (1 : ℝ) ≤ α := by exact_mod_cast hα
   exact div_pos_of_neg_of_neg (Real.log_neg hx0 hx1) (by linarith [Real.log_neg hx0 hx1])
+
 /-- Strict upper bound `logCurvatureCoeff α x < 1` on `(0, 1]` for `α ≥ 1`. -/
 theorem logCurvatureCoeff_lt_one {α : ℕ} (hα : 1 ≤ α) {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1) :
     logCurvatureCoeff α x < 1 := by
@@ -179,6 +198,7 @@ private theorem tendsto_log_exp_neg_mul_nhdsGT_zero (α : ℕ) :
   exact Real.tendsto_log_nhdsGT_zero.comp <| tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
     _ (by simpa [mul_zero] using hc.tendsto.mono_left nhdsWithin_le_nhds)
       (eventually_nhdsWithin_of_forall fun _ hx ↦ mul_pos (Real.exp_pos _) hx)
+
 /-- Right-hand limit `logWeightFactor α x → 0` as `x → 0⁺`. -/
 theorem tendsto_logWeightFactor_zero_right (α : ℕ) :
     Tendsto (logWeightFactor α) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
@@ -193,6 +213,7 @@ theorem tendsto_logWeightFactor_zero_right (α : ℕ) :
   have hexp : Real.exp (2 * (α : ℝ)) * Real.exp (-2 * (α : ℝ)) = 1 := by
     rw [← Real.exp_add, show 2 * (α : ℝ) + -2 * (α : ℝ) = 0 by ring, Real.exp_zero]
   linear_combination (x * Real.log (Real.exp (-2 * (α : ℝ)) * x) ^ (2 * α)) * hexp
+
 /-- Continuity of `logWeightFactor α` on `[0, 1]`. -/
 theorem continuousOn_logWeightFactor_Icc (α : ℕ) : ContinuousOn (logWeightFactor α) (Icc 0 1) := by
   intro x hx; rcases eq_or_lt_of_le hx.1 with rfl | hxpos
@@ -203,6 +224,7 @@ theorem continuousOn_logWeightFactor_Icc (α : ℕ) : ContinuousOn (logWeightFac
     · simpa [logWeightFactor_zero] using hε
     · exact hm hpos hd
   · exact (hasDerivAt_logWeightFactor α hxpos).continuousAt.continuousWithinAt
+
 /-- Strict monotonicity of `logWeightFactor α` on `[0, 1]` for `α ≥ 1`. -/
 theorem strictMonoOn_logWeightFactor_Icc {α : ℕ} (hα : 1 ≤ α) :
     StrictMonoOn (logWeightFactor α) (Icc 0 1) := by
@@ -211,27 +233,32 @@ theorem strictMonoOn_logWeightFactor_Icc {α : ℕ} (hα : 1 ≤ α) :
   rw [interior_Icc] at hx; rw [(hasDerivAt_logWeightFactor α hx.1).deriv]
   exact mul_pos (Even.pow_pos (even_two_mul α) (log_exp_neg_mul_neg hα hx.1 hx.2.le).ne)
     (logCurvatureCoeff_pos hα hx.1 hx.2)
+
 /-- Strict monotonicity of `logWeightFactor α` on `(0, 1)` for `α ≥ 1`. -/
 theorem strictMonoOn_logWeightFactor_Ioo {α : ℕ} (hα : 1 ≤ α) :
     StrictMonoOn (logWeightFactor α) (Ioo 0 1) :=
   (strictMonoOn_logWeightFactor_Icc hα).mono Ioo_subset_Icc_self
+
 /-- Strict monotonicity of `normLogWeightFactor α` on `[0, 1]` for `α ≥ 1`. -/
 theorem strictMonoOn_normLogWeightFactor_Icc {α : ℕ} (hα : 1 ≤ α) :
     StrictMonoOn (normLogWeightFactor α) (Icc 0 1) :=
   fun _ hx _ hy hxy ↦ mul_lt_mul_of_pos_left (strictMonoOn_logWeightFactor_Icc hα hx hy hxy)
     (inv_pos.mpr (pow_pos (mul_pos two_pos (by exact_mod_cast (by omega : 0 < α))) _))
+
 /-- The normalized logarithmic weight maps `[0, 1]` into `[0, 1]` for `α ≥ 1`. -/
 theorem normLogWeightFactor_mem_Icc {α : ℕ} (hα : 1 ≤ α) {x : ℝ} (hx : x ∈ Icc 0 1) :
     normLogWeightFactor α x ∈ Icc 0 1 := by
   have hm := (strictMonoOn_normLogWeightFactor_Icc hα).monotoneOn
   exact ⟨by simpa [normLogWeightFactor_zero] using hm ⟨le_rfl, zero_le_one⟩ hx hx.1,
     by simpa [normLogWeightFactor_one] using hm hx ⟨zero_le_one, le_rfl⟩ hx.2⟩
+
 /-- Left-hand limit `normLogWeightFactor α x → 1` as `x → 1⁻`. -/
 theorem tendsto_normLogWeightFactor_one (α : ℕ) :
     Tendsto (normLogWeightFactor α) (nhdsWithin 1 (Iic 1)) (nhds 1) := by
   have hc : ContinuousAt (normLogWeightFactor α) 1 :=
     continuousAt_const.mul (hasDerivAt_logWeightFactor α zero_lt_one).continuousAt
   simpa [normLogWeightFactor_one] using hc.tendsto.mono_left nhdsWithin_le_nhds
+
 /-- Right-hand limit `logCurvatureCoeff α x → 1` as `x → 0⁺`. -/
 theorem tendsto_logCurvatureCoeff_zero_right (α : ℕ) :
     Tendsto (logCurvatureCoeff α) (nhdsWithin 0 (Ioi 0)) (nhds 1) := by
@@ -242,6 +269,7 @@ theorem tendsto_logCurvatureCoeff_zero_right (α : ℕ) :
   rw [show logCurvatureCoeff α =
       fun x : ℝ ↦ 1 + (2 * (α : ℝ)) / Real.log (Real.exp (-2 * (α : ℝ)) * x) from rfl]
   simpa only [add_zero] using (tendsto_const_nhds (x := (1 : ℝ))).add hd
+
 /-- Exact supremum `sSup (logCurvatureCoeff α '' Ioo 0 1) = 1` for `α ≥ 1`. -/
 theorem sSup_logCurvatureCoeff_Ioo {α : ℕ} (hα : 1 ≤ α) :
     sSup (logCurvatureCoeff α '' Ioo 0 1) = 1 := by
@@ -257,6 +285,7 @@ theorem sSup_logCurvatureCoeff_Ioo {α : ℕ} (hα : 1 ≤ α) :
   obtain ⟨x, hx1, hx2, hx3⟩ := (((tendsto_logCurvatureCoeff_zero_right α).eventually
     (Ioi_mem_nhds hc)).and (h2.and self_mem_nhdsWithin)).exists
   exact hx1.le.trans (le_csSup hbdd ⟨x, ⟨hx3, hx2⟩, rfl⟩)
+
 /-- Strict positivity of `scaledLogCurvatureCoeff α ϑ x` when `ϑ * x < exp (-2α)` and `α ≥ 1`. -/
 theorem scaledLogCurvatureCoeff_pos {α : ℕ} (hα : 1 ≤ α) {ϑ x : ℝ}
     (hϑ : 0 < ϑ) (hx : 0 < x) (hbound : ϑ * x < Real.exp (-2 * (α : ℝ))) :
@@ -268,6 +297,7 @@ theorem scaledLogCurvatureCoeff_pos {α : ℕ} (hα : 1 ≤ α) {ϑ x : ℝ}
   rw [scaledLogCurvatureCoeff_def, show 1 + (2 * (α : ℝ)) / Real.log (ϑ * x) =
       (Real.log (ϑ * x) + 2 * (α : ℝ)) / Real.log (ϑ * x) by field_simp [hneg.ne]]
   exact div_pos_of_neg_of_neg (by linarith) hneg
+
 /-- Strict upper bound `scaledLogCurvatureCoeff α ϑ x < 1` when `ϑ * x < 1` and `α ≥ 1`. -/
 theorem scaledLogCurvatureCoeff_lt_one {α : ℕ} (hα : 1 ≤ α) {ϑ x : ℝ}
     (hϑ : 0 < ϑ) (hx : 0 < x) (hbound : ϑ * x < 1) : scaledLogCurvatureCoeff α ϑ x < 1 := by
@@ -276,6 +306,7 @@ theorem scaledLogCurvatureCoeff_lt_one {α : ℕ} (hα : 1 ≤ α) {ϑ x : ℝ}
     div_neg_of_pos_of_neg (mul_pos two_pos (by exact_mod_cast (by omega : 0 < α)))
       (Real.log_neg (mul_pos hϑ hx) hbound)
   linarith
+
 /-- Explicit scaling specialization: if `0 < x ≤ M` and `0 < ϑ ≤ exp (-2α) / (2 M)` with `α ≥ 1`,
 then `ϑ * x < exp (-2α)` and `scaledLogCurvatureCoeff α ϑ x ∈ (0, 1)`. -/
 theorem scaledLogCurvatureCoeff_mem_Ioo_of_le_div {α : ℕ} (hα : 1 ≤ α) {M ϑ x : ℝ}
@@ -305,9 +336,12 @@ variable {n : ℕ} {U : Opens (Fin n → ℂ)}
 def negLogSmooth : C^∞⟮𝓘(ℝ, Fin n → ℂ), U; 𝓘(ℝ, ℝ), ℝ⟯ :=
   ⟨fun z ↦ -Real.log (s z), fun z ↦
     (((Real.contDiffAt_log.mpr (hs z).ne').contMDiffAt).comp z (s.contMDiff z)).neg⟩
+
 /-- Definitional formula for `TauCeti.negLogSmooth`. -/
 theorem negLogSmooth_def : (negLogSmooth s hs : U → ℝ) = fun z ↦ -Real.log (s z) := rfl
+
 @[simp, grind =] theorem negLogSmooth_apply (z : U) : negLogSmooth s hs z = -Real.log (s z) := rfl
+
 /-- Logarithmic barrier potential `-log s - 2α log (-log (ϑ s))` on `U ⊆ Fin n → ℂ`. -/
 def logWeightPotential : C^∞⟮𝓘(ℝ, Fin n → ℂ), U; 𝓘(ℝ, ℝ), ℝ⟯ :=
   ⟨fun z ↦ -Real.log (s z) - 2 * (α : ℝ) * Real.log (-Real.log (ϑ * s z)), fun z ↦ by
@@ -316,9 +350,11 @@ def logWeightPotential : C^∞⟮𝓘(ℝ, Fin n → ℂ), U; 𝓘(ℝ, ℝ), �
       (((Real.contDiffAt_log.mpr (neg_pos.mpr (Real.log_neg hp (hϑs z))).ne').contMDiffAt).comp z
         (((Real.contDiffAt_log.mpr hp.ne').contMDiffAt).comp z
           (contMDiffAt_const.mul (s.contMDiff z))).neg))⟩
+
 /-- Definitional formula for `TauCeti.logWeightPotential`. -/
 theorem logWeightPotential_def : (logWeightPotential α ϑ s hs hϑ hϑs : U → ℝ) =
     fun z ↦ -Real.log (s z) - 2 * (α : ℝ) * Real.log (-Real.log (ϑ * s z)) := rfl
+
 @[simp, grind =] theorem logWeightPotential_apply (z : U) :
     logWeightPotential α ϑ s hs hϑ hϑs z =
       -Real.log (s z) - 2 * (α : ℝ) * Real.log (-Real.log (ϑ * s z)) := rfl
@@ -328,6 +364,7 @@ private theorem wirtDelBar_ofReal_eq_star_wirtDel {f : (Fin n → ℂ) → ℝ} 
     wirtDelBar (fun w ↦ (f w : ℂ)) z a = star (wirtDel (fun w ↦ (f w : ℂ)) z a) := by
   simp only [wirtDelBar_def, wirtDel_def, fderiv_ofReal_apply hf, smul_eq_mul, star_mul',
     star_sub, Complex.star_def, Complex.conj_ofReal, Complex.conj_I, map_inv₀, map_ofNat]; ring
+
 private theorem wirtDel_and_bar_ofReal_comp_real {g : ℝ → ℝ} {f : (Fin n → ℂ) → ℝ}
     {z : Fin n → ℂ} {g' : ℝ} (hg : HasDerivAt g g' (f z)) (hf : DifferentiableAt ℝ f z)
     (a : Fin n) :
@@ -393,6 +430,7 @@ theorem hermMat_logWeightPotential_apply (z : U) (a b : Fin n) :
       simp only [g₂, scaledLogCurvatureCoeff_def, hsub z, div_neg, sub_neg_eq_add],
     show (f z.1 - Real.log ϑ) ^ 2 = (Real.log (ϑ * s z)) ^ 2 by rw [hsub z, neg_sq]]
   push_cast; ring
+
 /-- **Hermitian Loewner positivity inequality for logarithmic barrier potentials**. -/
 theorem hermMat_logWeightPotential_sub_posSemidef (z : U) :
     (hermMat (realIDelDelBar (Fin n → ℂ) (logWeightPotential α ϑ s hs hϑ hϑs)) z -
@@ -428,11 +466,14 @@ def gaussianWeightSmooth : C^∞⟮𝓘(ℝ, Fin 1 → ℂ), (⊤ : Opens (Fin 1
       exact ((Complex.reCLM.contDiff.comp he).mul (Complex.reCLM.contDiff.comp he)).add
         ((Complex.imCLM.contDiff.comp he).mul (Complex.imCLM.contDiff.comp he))
     exact (Real.contDiff_exp.comp hn.neg).contMDiff.comp contMDiff_subtype_val⟩
+
 /-- Definitional formula for `TauCeti.gaussianWeightSmooth`. -/
 theorem gaussianWeightSmooth_def : (gaussianWeightSmooth : (⊤ : Opens (Fin 1 → ℂ)) → ℝ) =
     fun z ↦ Real.exp (-Complex.normSq (z.1 0)) := rfl
+
 @[simp, grind =] theorem gaussianWeightSmooth_apply (z : (⊤ : Opens (Fin 1 → ℂ))) :
     gaussianWeightSmooth z = Real.exp (-Complex.normSq (z.1 0)) := rfl
+
 /-- **Nontrivial Gaussian witness for logarithmic barrier potentials on `ℂ`**. -/
 theorem exists_nontrivial_logWeightPotential_witness {α : ℕ} (hα : 1 ≤ α) :
     Nontrivial (Fin 1 → ℂ) ∧
@@ -505,16 +546,19 @@ theorem antitone_sSup_range_of_antitone_continuous {f : ℕ → X → ℝ}
   · exact csSup_le (Set.range_nonempty (f ν)) fun _ ⟨x, h⟩ ↦ h ▸ (hanti x hμν).trans
       (le_csSup ((isCompact_univ.image (hcont μ)).bddAbove.mono (by simp [Set.image_univ]))
         ⟨x, rfl⟩)
+
 /-- **Dini's uniform convergence theorem on compact spaces**. -/
 theorem tendstoUniformly_of_antitone_continuous {f : ℕ → X → ℝ} {g : X → ℝ}
     (hcont : ∀ ν, Continuous (f ν)) (hg : Continuous g) (hanti : ∀ x, Antitone (fun ν ↦ f ν x))
     (htendsto : ∀ x, Tendsto (fun ν ↦ f ν x) atTop (nhds (g x))) : TendstoUniformly f g atTop :=
   Antitone.tendstoUniformly_of_forall_tendsto hcont (fun _ _ h x ↦ hanti x h) hg htendsto
+
 /-- Uniform convergence to `0` for antitone continuous functions converging pointwise to `0`. -/
 theorem tendstoUniformly_zero_of_antitone_continuous {f : ℕ → X → ℝ}
     (hcont : ∀ ν, Continuous (f ν)) (hanti : ∀ x, Antitone (fun ν ↦ f ν x))
     (htendsto : ∀ x, Tendsto (fun ν ↦ f ν x) atTop (nhds 0)) : TendstoUniformly f 0 atTop :=
   tendstoUniformly_of_antitone_continuous hcont continuous_const hanti htendsto
+
 /-- **Dini supremum convergence on compact spaces**: `sSup (Set.range (f ν)) → 0` as `ν → ∞`. -/
 theorem tendsto_sSup_zero_of_antitone_continuous {f : ℕ → X → ℝ}
     (hcont : ∀ ν, Continuous (f ν)) (hanti : ∀ x, Antitone (fun ν ↦ f ν x))
@@ -550,10 +594,12 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensi
 def griffithsUnitSet (hσ : σ.IsKahler E) (V : M → Type*) [∀ x, NormedAddCommGroup (V x)]
     (x : M) : Set (TangentSpace 𝓘(ℝ, E) x × V x) :=
   {p | hσ.toContMDiffRiemannianMetric.inner x p.1 p.1 = 1 ∧ ‖p.2‖ = 1}
+
 /-- Definitional formula for `TauCeti.griffithsUnitSet`. -/
 theorem griffithsUnitSet_def (hσ : σ.IsKahler E) (V : M → Type*) [∀ x, NormedAddCommGroup (V x)]
     (x : M) : griffithsUnitSet hσ V x =
       {p | hσ.toContMDiffRiemannianMetric.inner x p.1 p.1 = 1 ∧ ‖p.2‖ = 1} := rfl
+
 @[simp, grind =] theorem mem_griffithsUnitSet_iff (hσ : σ.IsKahler E) (V : M → Type*)
     [∀ x, NormedAddCommGroup (V x)] (x : M) (p : TangentSpace 𝓘(ℝ, E) x × V x) :
     p ∈ griffithsUnitSet hσ V x ↔
@@ -563,6 +609,7 @@ private theorem kahler_inner_pos (hσ : σ.IsKahler E) (x : M) {v : TangentSpace
     (hv : v ≠ 0) : 0 < hσ.toContMDiffRiemannianMetric.inner x v v := by
   rw [SmoothTwoForm.IsKahler.toContMDiffRiemannianMetric_inner]
   exact SmoothTwoForm.tames_iff.mp hσ.tames x v hv
+
 private theorem normalize_kahler_tangent (hσ : σ.IsKahler E) (x : M) {v : TangentSpace 𝓘(ℝ, E) x}
     (hv : v ≠ 0) : let r := (Real.sqrt (hσ.toContMDiffRiemannianMetric.inner x v v))⁻¹
     hσ.toContMDiffRiemannianMetric.inner x (r • v) (r • v) = 1 := by
@@ -584,6 +631,7 @@ theorem isCompact_griffithsUnitSet (hσ : σ.IsKahler E) {V : M → Type*}
       fun ⟨hv, hξ⟩ ↦ ⟨by rw [hv, one_pow], hξ⟩⟩
   rw [hp]
   exact (isCompact_sphere (0 : TangentSpace 𝓘(ℝ, E) x) 1).prod (isCompact_sphere (0 : V x) 1)
+
 /-- Nonemptiness of `griffithsUnitSet hσ V x` when both base and fiber are nontrivial. -/
 theorem nonempty_griffithsUnitSet {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {V : M → Type*} [TopologicalSpace (TotalSpace F V)] [∀ x, NormedAddCommGroup (V x)]
@@ -625,17 +673,21 @@ def griffithsCurvatureForm (x : M) (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x) 
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E
   (inner ℂ (Complex.I • cov.curvatureTensor x v
     (SmoothAlmostComplexStructure.ofComplexManifold E M x v) ξ) ξ).re
+
 /-- Definitional formula for `TauCeti.griffithsCurvatureForm`. -/
 theorem griffithsCurvatureForm_def (x : M) (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x) :
     have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E
     griffithsCurvatureForm cov x v ξ = (inner ℂ (Complex.I • cov.curvatureTensor x v
       (SmoothAlmostComplexStructure.ofComplexManifold E M x v) ξ) ξ).re := rfl
+
 @[simp, grind =] theorem griffithsCurvatureForm_zero_left (x : M) (ξ : V x) :
     griffithsCurvatureForm cov x 0 ξ = 0 := by
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E; simp [griffithsCurvatureForm]
+
 @[simp, grind =] theorem griffithsCurvatureForm_zero_right (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
     griffithsCurvatureForm cov x v 0 = 0 := by
   have : FiniteDimensional ℝ E := FiniteDimensional.trans ℝ ℂ E; simp [griffithsCurvatureForm]
+
 /-- Quadratic homogeneity of `griffithsCurvatureForm` under real scaling of `v`. -/
 theorem griffithsCurvatureForm_smul_left (x : M) (r : ℝ) (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x) :
     griffithsCurvatureForm cov x (r • v) ξ = r ^ 2 * griffithsCurvatureForm cov x v ξ := by
@@ -644,6 +696,7 @@ theorem griffithsCurvatureForm_smul_left (x : M) (r : ℝ) (v : TangentSpace �
     rw [← Complex.coe_smul, inner_smul_left, Complex.conj_ofReal]
   simp only [griffithsCurvatureForm, map_smul, LinearMap.smul_apply, smul_comm Complex.I r, h1,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]; ring
+
 /-- Quadratic homogeneity of `griffithsCurvatureForm` under real scaling of `ξ`. -/
 theorem griffithsCurvatureForm_smul_right (x : M) (v : TangentSpace 𝓘(ℝ, E) x) (r : ℝ) (ξ : V x) :
     griffithsCurvatureForm cov x v (r • ξ) = r ^ 2 * griffithsCurvatureForm cov x v ξ := by
@@ -653,6 +706,7 @@ theorem griffithsCurvatureForm_smul_right (x : M) (v : TangentSpace 𝓘(ℝ, E)
       Complex.conj_ofReal]
   simp only [griffithsCurvatureForm, map_smul, smul_comm Complex.I r, h1,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]; ring
+
 /-- Hermitian quadratic homogeneity of `griffithsCurvatureForm` under complex scaling of `ξ`. -/
 theorem griffithsCurvatureForm_complex_smul_right
     [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [VectorBundle ℂ F V]
@@ -684,28 +738,37 @@ theorem griffithsCurvatureForm_complex_smul_right
 /-- Pointwise Griffiths semipositivity of a smooth connection `cov` at `x ∈ M`. -/
 def IsGriffithsSemipositiveAt (x : M) : Prop :=
   ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x), 0 ≤ griffithsCurvatureForm cov x v ξ
+
 /-- Definitional formula for `TauCeti.IsGriffithsSemipositiveAt`. -/
 theorem isGriffithsSemipositiveAt_def (x : M) : IsGriffithsSemipositiveAt cov x =
     ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x), 0 ≤ griffithsCurvatureForm cov x v ξ := rfl
+
 @[simp, grind =] theorem isGriffithsSemipositiveAt_iff (x : M) : IsGriffithsSemipositiveAt cov x ↔
     ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x), 0 ≤ griffithsCurvatureForm cov x v ξ := Iff.rfl
+
 /-- Griffiths semipositivity of a smooth connection `cov` on a subset `S ⊆ M`. -/
 def IsGriffithsSemipositiveOn (S : Set M) : Prop := ∀ x ∈ S, IsGriffithsSemipositiveAt cov x
+
 /-- Definitional formula for `TauCeti.IsGriffithsSemipositiveOn`. -/
 theorem isGriffithsSemipositiveOn_def (S : Set M) :
     IsGriffithsSemipositiveOn cov S = ∀ x ∈ S, IsGriffithsSemipositiveAt cov x := rfl
+
 @[simp, grind =] theorem isGriffithsSemipositiveOn_iff (S : Set M) :
     IsGriffithsSemipositiveOn cov S ↔ ∀ x ∈ S, IsGriffithsSemipositiveAt cov x := Iff.rfl
+
 /-- Pointwise strict Griffiths positivity of a smooth connection `cov` at `x ∈ M`. -/
 def IsGriffithsPositiveAt (x : M) : Prop :=
   ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x), v ≠ 0 → ξ ≠ 0 → 0 < griffithsCurvatureForm cov x v ξ
+
 /-- Definitional formula for `TauCeti.IsGriffithsPositiveAt`. -/
 theorem isGriffithsPositiveAt_def (x : M) : IsGriffithsPositiveAt cov x =
     ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x),
       v ≠ 0 → ξ ≠ 0 → 0 < griffithsCurvatureForm cov x v ξ := rfl
+
 @[simp, grind =] theorem isGriffithsPositiveAt_iff (x : M) : IsGriffithsPositiveAt cov x ↔
     ∀ (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x),
       v ≠ 0 → ξ ≠ 0 → 0 < griffithsCurvatureForm cov x v ξ := Iff.rfl
+
 /-- Strict Griffiths positivity at `x` implies Griffiths semipositivity at `x`. -/
 theorem IsGriffithsPositiveAt.isGriffithsSemipositiveAt {x : M}
     (h : IsGriffithsPositiveAt cov x) : IsGriffithsSemipositiveAt cov x := fun v ξ ↦ by
@@ -721,23 +784,29 @@ variable {σ : SmoothTwoForm 𝓘(ℝ, E) M}
 def griffithsMinEigenvalue (hσ : σ.IsKahler E) (x : M) : ℝ :=
   sInf ((fun p : TangentSpace 𝓘(ℝ, E) x × V x ↦ griffithsCurvatureForm cov x p.1 p.2) ''
     griffithsUnitSet hσ V x)
+
 /-- Definitional formula for `TauCeti.griffithsMinEigenvalue`. -/
 theorem griffithsMinEigenvalue_def (hσ : σ.IsKahler E) (x : M) :
     griffithsMinEigenvalue cov hσ x =
       sInf ((fun p : TangentSpace 𝓘(ℝ, E) x × V x ↦ griffithsCurvatureForm cov x p.1 p.2) ''
         griffithsUnitSet hσ V x) := rfl
+
 /-- Nonnegative failure of Griffiths semipositivity at `x`: `max 0 (-griffithsMinEigenvalue)`. -/
 def griffithsNegPart (hσ : σ.IsKahler E) (x : M) : ℝ := max 0 (-griffithsMinEigenvalue cov hσ x)
+
 /-- Definitional formula for `TauCeti.griffithsNegPart`. -/
 theorem griffithsNegPart_def (hσ : σ.IsKahler E) (x : M) :
     griffithsNegPart cov hσ x = max 0 (-griffithsMinEigenvalue cov hσ x) := rfl
+
 /-- `griffithsNegPart` is always nonnegative. -/
 theorem griffithsNegPart_nonneg (hσ : σ.IsKahler E) (x : M) :
     0 ≤ griffithsNegPart cov hσ x := le_max_left _ _
+
 /-- `griffithsNegPart` vanishes iff `griffithsMinEigenvalue` is nonnegative. -/
 theorem griffithsNegPart_eq_zero_iff (hσ : σ.IsKahler E) (x : M) :
     griffithsNegPart cov hσ x = 0 ↔ 0 ≤ griffithsMinEigenvalue cov hσ x := by
   rw [griffithsNegPart_def, max_eq_left_iff]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
+
 /-- Joint continuity of `(v, ξ) ↦ griffithsCurvatureForm cov x v ξ` on `T_x M × V_x`. -/
 theorem continuous_griffithsCurvatureForm (x : M) :
     Continuous (fun p : TangentSpace 𝓘(ℝ, E) x × V x ↦ griffithsCurvatureForm cov x p.1 p.2) := by
@@ -759,6 +828,7 @@ theorem continuous_griffithsCurvatureForm (x : M) :
   exact Complex.continuous_re.comp ((continuous_const.smul
     (((T0.continuous.comp continuous_fst).clm_apply
       (Jx.continuous.comp continuous_fst)).clm_apply continuous_snd)).inner continuous_snd)
+
 /-- Attainment of `griffithsMinEigenvalue` on the compact unit sphere product. -/
 theorem exists_griffithsMinEigenvalue_attained [Nontrivial E] [Nontrivial F]
     (hσ : σ.IsKahler E) (x : M) : ∃ p ∈ griffithsUnitSet hσ V x,
@@ -769,6 +839,7 @@ theorem exists_griffithsMinEigenvalue_attained [Nontrivial E] [Nontrivial F]
   obtain ⟨p, hp, hm⟩ := hc.exists_isMinOn hne (continuous_griffithsCurvatureForm cov x).continuousOn
   exact ⟨p, hp, le_antisymm (le_csInf (hne.image _) fun _ ⟨_, hq, h⟩ ↦ h ▸ hm hq)
     (csInf_le (hc.image (continuous_griffithsCurvatureForm cov x)).bddBelow ⟨p, hp, rfl⟩)⟩
+
 /-- Lower bound `griffithsMinEigenvalue cov hσ x ≤ griffithsCurvatureForm cov x p.1 p.2`. -/
 theorem griffithsMinEigenvalue_le_of_mem (hσ : σ.IsKahler E) {x : M}
     {p : TangentSpace 𝓘(ℝ, E) x × V x} (hp : p ∈ griffithsUnitSet hσ V x) :
@@ -776,6 +847,7 @@ theorem griffithsMinEigenvalue_le_of_mem (hσ : σ.IsKahler E) {x : M}
   have : FiniteDimensional ℝ (V x) := finiteDimensional_fiber F x
   exact csInf_le ((isCompact_griffithsUnitSet hσ (V := V) x).image
     (continuous_griffithsCurvatureForm cov x)).bddBelow ⟨p, hp, rfl⟩
+
 /-- Global quadratic lower bound from `griffithsMinEigenvalue` on arbitrary `(v, ξ)`. -/
 theorem mul_griffithsMinEigenvalue_le (hσ : σ.IsKahler E) (x : M)
     (v : TangentSpace 𝓘(ℝ, E) x) (ξ : V x) :
@@ -795,6 +867,7 @@ theorem mul_griffithsMinEigenvalue_le (hσ : σ.IsKahler E) (x : M)
   calc hσ.toContMDiffRiemannianMetric.inner x v v * ‖ξ‖ ^ 2 * griffithsMinEigenvalue cov hσ x
       ≤ _ := mul_le_mul_of_nonneg_left hm (mul_pos hg (sq_pos_of_pos hξp)).le
     _ = griffithsCurvatureForm cov x v ξ := by field_simp [hg.ne', hξp.ne']
+
 /-- Characterization of Griffiths semipositivity via nonnegativity of `griffithsMinEigenvalue`. -/
 theorem isGriffithsSemipositiveAt_iff_griffithsMinEigenvalue_nonneg [Nontrivial E] [Nontrivial F]
     (hσ : σ.IsKahler E) (x : M) :
@@ -806,12 +879,14 @@ theorem isGriffithsSemipositiveAt_iff_griffithsMinEigenvalue_nonneg [Nontrivial 
       exact (kahler_inner_pos hσ x hv).le
     exact (mul_nonneg (mul_nonneg hg (sq_nonneg _)) h).trans
       (mul_griffithsMinEigenvalue_le cov hσ x v ξ)
+
 /-- Characterization of Griffiths semipositivity via vanishing of `griffithsNegPart`. -/
 theorem isGriffithsSemipositiveAt_iff_griffithsNegPart_eq_zero [Nontrivial E] [Nontrivial F]
     (hσ : σ.IsKahler E) (x : M) :
     IsGriffithsSemipositiveAt cov x ↔ griffithsNegPart cov hσ x = 0 :=
   (isGriffithsSemipositiveAt_iff_griffithsMinEigenvalue_nonneg cov hσ x).trans
     (griffithsNegPart_eq_zero_iff cov hσ x).symm
+
 /-- Characterization of strict Griffiths positivity via `0 < griffithsMinEigenvalue`. -/
 theorem isGriffithsPositiveAt_iff_griffithsMinEigenvalue_pos [Nontrivial E] [Nontrivial F]
     (hσ : σ.IsKahler E) (x : M) :
@@ -856,13 +931,16 @@ private def linearMagneticForm (c : ℝ) (z : ℂ) :
     Bundle.Trivial ℂ ℂ z →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] Bundle.Trivial ℂ ℂ z :=
   (ContinuousLinearMap.smulRightL ℝ ℂ ℂ Complex.imCLM).comp
     ((ContinuousLinearMap.lsmul ℂ ℂ (((c * z.re : ℝ) : ℂ) * Complex.I)).restrictScalars ℝ)
+
 private theorem linearMagneticForm_apply (c : ℝ) (z ξ v : ℂ) :
     linearMagneticForm c z ξ (v : TangentSpace 𝓘(ℝ, ℂ) z) =
       ((c * z.re * v.im : ℝ) : ℂ) * Complex.I * ξ := by
   change v.im • ((((c * z.re : ℝ) : ℂ) * Complex.I) * ξ) = _
   simp only [Complex.real_smul, Complex.ofReal_mul]; ring
+
 private def magneticCov (c : ℝ) : CovariantDerivative 𝓘(ℝ, ℂ) ℂ (Bundle.Trivial ℂ ℂ) :=
   (CovariantDerivative.trivial (I := 𝓘(ℝ, ℂ)) (M := ℂ) ℂ).addOneForm (linearMagneticForm c)
+
 private theorem contMDiffCovariantDerivative_magneticCov (c : ℝ) :
     ContMDiffCovariantDerivative (magneticCov c) ∞ := by
   refine ⟨⟨fun {σ} hσ ↦ ?_⟩⟩; rw [contMDiffOn_univ] at hσ ⊢
@@ -887,6 +965,7 @@ private theorem contMDiffCovariantDerivative_magneticCov (c : ℝ) :
     hL.contMDiff.contMDiffAt.congr_of_eventuallyEq <| Filter.Eventually.of_forall fun w ↦ by
       simp only [ContinuousLinearMap.inCoordinates, Trivial.fiberBundle_trivializationAt',
         Trivial.continuousLinearMapAt_trivialization]; ext v; simp; rfl⟩
+
 private theorem griffithsCurvatureForm_magneticCov (c : ℝ) (z : ℂ)
     (v : TangentSpace 𝓘(ℝ, ℂ) z) (ξ : Bundle.Trivial ℂ ℂ z) :
     let _ := contMDiffCovariantDerivative_magneticCov c

@@ -97,13 +97,17 @@ section ThreeSequents
 
 /-- Falsity label $\mathbf{0}$ (`0 : Fin 3`). -/
 def valZero : Fin 3 := 0
+
 /-- Indeterminate truth-value label $\mathbf{\frac{1}{2}}$ (`1 : Fin 3`). -/
 def valHalf : Fin 3 := 1
+
 /-- Truth label $\mathbf{1}$ (`2 : Fin 3`). -/
 def valOne : Fin 3 := 2
 
 @[simp, grind =] theorem valZero_eq : valZero = (0 : Fin 3) := rfl
+
 @[simp, grind =] theorem valHalf_eq : valHalf = (1 : Fin 3) := rfl
+
 @[simp, grind =] theorem valOne_eq : valOne = (2 : Fin 3) := rfl
 
 /-- A 3-sequent $X_0 \mid X_1 \mid X_2$ assigning a finite set of formulas `comp ν` to each label
@@ -139,6 +143,7 @@ instance : OrderBot (ThreeSequent L P) where
 instance : EmptyCollection (ThreeSequent L P) where emptyCollection := ⊥
 
 @[simp, grind =] theorem ThreeSequent.empty_eq_bot : (∅ : ThreeSequent L P) = ⊥ := rfl
+
 @[simp, grind =] theorem ThreeSequent.comp_bot (ν : Fin 3) :
     (⊥ : ThreeSequent L P).comp ν = ∅ := rfl
 
@@ -169,6 +174,7 @@ theorem ThreeSequent.singleton_def (ν : Fin 3) (φ : L.Term P) :
 def ThreeSequent.idSeq (φ : L.Term P) : ThreeSequent L P where comp _ := {φ}
 
 theorem ThreeSequent.idSeq_def (φ : L.Term P) : ThreeSequent.idSeq φ = ⟨fun _ ↦ {φ}⟩ := rfl
+
 @[simp, grind =] theorem ThreeSequent.comp_idSeq (φ : L.Term P) (ν : Fin 3) :
     (ThreeSequent.idSeq φ).comp ν = {φ} := rfl
 
@@ -181,10 +187,13 @@ theorem ThreeSequent.triple_def (Φ Ψ Γ : Finset (L.Term P)) :
 
 @[simp, grind =] theorem ThreeSequent.comp_triple_zero (Φ Ψ Γ : Finset (L.Term P)) :
     (ThreeSequent.triple Φ Ψ Γ).comp 0 = Φ := rfl
+
 @[simp, grind =] theorem ThreeSequent.comp_triple_one (Φ Ψ Γ : Finset (L.Term P)) :
     (ThreeSequent.triple Φ Ψ Γ).comp 1 = Ψ := rfl
+
 @[simp, grind =] theorem ThreeSequent.comp_triple_two (Φ Ψ Γ : Finset (L.Term P)) :
     (ThreeSequent.triple Φ Ψ Γ).comp 2 = Γ := rfl
+
 @[simp] theorem ThreeSequent.triple_empty :
     ThreeSequent.triple (∅ : Finset (L.Term P)) ∅ ∅ = ⊥ := by ext ν φ; fin_cases ν <;> rfl
 
@@ -228,13 +237,17 @@ noncomputable def ThreeSequent.allFormulas (X : ThreeSequent L P) : Finset (L.Te
 
 @[simp] theorem ThreeSequent.allFormulas_bot : (⊥ : ThreeSequent L P).allFormulas = ∅ := by
   ext φ; simp
+
 @[simp] theorem ThreeSequent.allFormulas_singleton (ν : Fin 3) (φ : L.Term P) :
     (ThreeSequent.singleton ν φ).allFormulas = {φ} := by ext ψ; simp
+
 @[simp] theorem ThreeSequent.allFormulas_idSeq (φ : L.Term P) :
     (ThreeSequent.idSeq φ).allFormulas = {φ} := by ext ψ; simp
+
 @[simp] theorem ThreeSequent.coe_allFormulas_sup (X Y : ThreeSequent L P) :
     ((X ⊔ Y).allFormulas : Set (L.Term P)) = ↑X.allFormulas ∪ ↑Y.allFormulas := by
   ext φ; simp [exists_or]
+
 @[simp] theorem ThreeSequent.coe_allFormulas_insert (X : ThreeSequent L P) (ν : Fin 3)
     (φ : L.Term P) :
     ((X.insert ν φ).allFormulas : Set (L.Term P)) = Insert.insert φ ↑X.allFormulas := by

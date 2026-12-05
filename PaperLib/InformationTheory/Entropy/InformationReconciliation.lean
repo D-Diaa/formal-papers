@@ -44,6 +44,7 @@ section ConditionalEntropy2
 variable {X Y Z X' Y' : Type*} [Fintype X] [Fintype Y]
 
 private lemma log_two_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+
 private lemma log_two_ne_zero : Real.log (2 : ℝ) ≠ 0 := log_two_pos.ne'
 
 /-- Base-$2$ conditional Shannon entropy $H_2(X \mid Y)$ (in bits) of `P : PMF (X × Y)`. -/

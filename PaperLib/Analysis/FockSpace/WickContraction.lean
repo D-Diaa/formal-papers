@@ -67,36 +67,51 @@ instance instFintypeFockKernelVar (n : ℕ) : Fintype (FockKernelVar n) :=
 theorem evalFockPoly_def {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ) (z w : Fin n → ℂ) :
     evalFockPoly P z w = MvPolynomial.eval (fun v ↦ match v with
       | .z i => z i | .zBar i => conj (z i) | .w i => w i | .wBar i => conj (w i)) P := rfl
+
 @[simp, grind =] theorem evalFockPoly_C {n : ℕ} (c : ℂ) (z w : Fin n → ℂ) :
     evalFockPoly (C c) z w = c := by rw [evalFockPoly_def, eval_C]
+
 @[simp, grind =] theorem evalFockPoly_X_z {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (X (.z i)) z w = z i := by rw [evalFockPoly_def, eval_X]
+
 @[simp, grind =] theorem evalFockPoly_X_zBar {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (X (.zBar i)) z w = conj (z i) := by rw [evalFockPoly_def, eval_X]
+
 @[simp, grind =] theorem evalFockPoly_X_w {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (X (.w i)) z w = w i := by rw [evalFockPoly_def, eval_X]
+
 @[simp, grind =] theorem evalFockPoly_X_wBar {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (X (.wBar i)) z w = conj (w i) := by rw [evalFockPoly_def, eval_X]
+
 @[simp] theorem evalFockPoly_zero {n : ℕ} (z w : Fin n → ℂ) :
     evalFockPoly (0 : MvPolynomial (FockKernelVar n) ℂ) z w = 0 := map_zero _
+
 @[simp] theorem evalFockPoly_one {n : ℕ} (z w : Fin n → ℂ) :
     evalFockPoly (1 : MvPolynomial (FockKernelVar n) ℂ) z w = 1 := map_one _
+
 @[simp] theorem evalFockPoly_add {n : ℕ} (P Q : MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (P + Q) z w = evalFockPoly P z w + evalFockPoly Q z w := map_add _ P Q
+
 @[simp] theorem evalFockPoly_sub {n : ℕ} (P Q : MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (P - Q) z w = evalFockPoly P z w - evalFockPoly Q z w := map_sub _ P Q
+
 @[simp] theorem evalFockPoly_neg {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (-P) z w = -evalFockPoly P z w := map_neg _ P
+
 @[simp] theorem evalFockPoly_mul {n : ℕ} (P Q : MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (P * Q) z w = evalFockPoly P z w * evalFockPoly Q z w := map_mul _ P Q
+
 @[simp] theorem evalFockPoly_smul {n : ℕ} (c : ℂ) (P : MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (c • P) z w = c * evalFockPoly P z w := by
   rw [smul_eq_C_mul, evalFockPoly_mul, evalFockPoly_C]
+
 @[simp] theorem evalFockPoly_pow {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ) (k : ℕ) (z w) :
     evalFockPoly (P ^ k) z w = evalFockPoly P z w ^ k := map_pow _ P k
+
 @[simp] theorem evalFockPoly_sum {n : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (∑ i ∈ s, f i) z w = ∑ i ∈ s, evalFockPoly (f i) z w := map_sum _ f s
+
 @[simp] theorem evalFockPoly_prod {n : ℕ} {ι : Type*} (s : Finset ι)
     (f : ι → MvPolynomial (FockKernelVar n) ℂ) (z w) :
     evalFockPoly (∏ i ∈ s, f i) z w = ∏ i ∈ s, evalFockPoly (f i) z w := map_prod _ f s
@@ -130,10 +145,13 @@ theorem evalFockPoly_def {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ) (z w
 
 theorem fockPolyReZ_def {n : ℕ} (i : Fin n) :
     fockPolyReZ i = C (2 : ℂ)⁻¹ * (X (.z i) + X (.zBar i)) := rfl
+
 theorem fockPolyImZ_def {n : ℕ} (i : Fin n) :
     fockPolyImZ i = C (-(I / 2)) * (X (.z i) - X (.zBar i)) := rfl
+
 theorem fockPolyReW_def {n : ℕ} (i : Fin n) :
     fockPolyReW i = C (2 : ℂ)⁻¹ * (X (.w i) + X (.wBar i)) := rfl
+
 theorem fockPolyImW_def {n : ℕ} (i : Fin n) :
     fockPolyImW i = C (-(I / 2)) * (X (.w i) - X (.wBar i)) := rfl
 
@@ -141,15 +159,18 @@ theorem fockPolyImW_def {n : ℕ} (i : Fin n) :
     evalFockPoly (fockPolyReZ i) z w = ((z i).re : ℂ) := by
   rw [fockPolyReZ_def, evalFockPoly_mul, evalFockPoly_C, evalFockPoly_add, evalFockPoly_X_z,
     evalFockPoly_X_zBar, Complex.add_conj]; push_cast; ring
+
 @[simp, grind =] theorem evalFockPoly_fockPolyImZ {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (fockPolyImZ i) z w = ((z i).im : ℂ) := by
   rw [fockPolyImZ_def, evalFockPoly_mul, evalFockPoly_C, evalFockPoly_sub, evalFockPoly_X_z,
     evalFockPoly_X_zBar, Complex.sub_conj]
   have hI := Complex.I_sq; push_cast; linear_combination -(z i).im * hI
+
 @[simp, grind =] theorem evalFockPoly_fockPolyReW {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (fockPolyReW i) z w = ((w i).re : ℂ) := by
   rw [fockPolyReW_def, evalFockPoly_mul, evalFockPoly_C, evalFockPoly_add, evalFockPoly_X_w,
     evalFockPoly_X_wBar, Complex.add_conj]; push_cast; ring
+
 @[simp, grind =] theorem evalFockPoly_fockPolyImW {n : ℕ} (i : Fin n) (z w : Fin n → ℂ) :
     evalFockPoly (fockPolyImW i) z w = ((w i).im : ℂ) := by
   rw [fockPolyImW_def, evalFockPoly_mul, evalFockPoly_C, evalFockPoly_sub, evalFockPoly_X_w,
@@ -170,12 +191,15 @@ private lemma totalDegree_linear_pair_le {n : ℕ} (c : ℂ) (u v : FockKernelVa
 /-- `fockPolyReZ i` has total degree at most `1`. -/
 theorem totalDegree_fockPolyReZ_le {n : ℕ} (i : Fin n) : (fockPolyReZ i).totalDegree ≤ 1 :=
   (totalDegree_linear_pair_le _ _ _).1
+
 /-- `fockPolyImZ i` has total degree at most `1`. -/
 theorem totalDegree_fockPolyImZ_le {n : ℕ} (i : Fin n) : (fockPolyImZ i).totalDegree ≤ 1 :=
   (totalDegree_linear_pair_le _ _ _).2
+
 /-- `fockPolyReW i` has total degree at most `1`. -/
 theorem totalDegree_fockPolyReW_le {n : ℕ} (i : Fin n) : (fockPolyReW i).totalDegree ≤ 1 :=
   (totalDegree_linear_pair_le _ _ _).1
+
 /-- `fockPolyImW i` has total degree at most `1`. -/
 theorem totalDegree_fockPolyImW_le {n : ℕ} (i : Fin n) : (fockPolyImW i).totalDegree ≤ 1 :=
   (totalDegree_linear_pair_le _ _ _).2
@@ -188,14 +212,18 @@ theorem totalDegree_fockPolyImW_le {n : ℕ} (i : Fin n) : (fockPolyImW i).total
 theorem fockPolyNeg_def {n : ℕ} :
     (fockPolyNeg : MvPolynomial (FockKernelVar n) ℂ →ₐ[ℂ] MvPolynomial (FockKernelVar n) ℂ) =
       aeval fun v : FockKernelVar n ↦ -X v := rfl
+
 @[simp, grind =] theorem fockPolyNeg_X {n : ℕ} (v : FockKernelVar n) :
     fockPolyNeg (X v) = -X v := by rw [fockPolyNeg_def, aeval_X]
+
 theorem fockPolyNeg_C {n : ℕ} (c : ℂ) : fockPolyNeg (n := n) (C c) = C c := by
   rw [fockPolyNeg_def, aeval_C, MvPolynomial.algebraMap_eq]
+
 @[simp] theorem fockPolyNeg_fockPolyNeg {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ) :
     fockPolyNeg (fockPolyNeg P) = P := by
   induction P using MvPolynomial.induction_on with
   | C _ => simp | add _ _ hp hq => simp [hp, hq] | mul_X _ _ hp => simp [hp]
+
 @[simp, grind =] theorem evalFockPoly_fockPolyNeg {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ)
     (z w : Fin n → ℂ) : evalFockPoly (fockPolyNeg P) z w = evalFockPoly P (-z) (-w) := by
   induction P using MvPolynomial.induction_on with
@@ -211,16 +239,22 @@ theorem fockPolySwap_def {n : ℕ} :
     (fockPolySwap : MvPolynomial (FockKernelVar n) ℂ →ₐ[ℂ] MvPolynomial (FockKernelVar n) ℂ) =
       rename fun v : FockKernelVar n ↦ match v with
         | .z i => .w i | .zBar i => .wBar i | .w i => .z i | .wBar i => .zBar i := rfl
+
 @[simp, grind =] theorem fockPolySwap_X_z {n : ℕ} (i : Fin n) :
     fockPolySwap (X (.z i)) = X (.w i) := by rw [fockPolySwap_def, rename_X]
+
 @[simp, grind =] theorem fockPolySwap_X_zBar {n : ℕ} (i : Fin n) :
     fockPolySwap (X (.zBar i)) = X (.wBar i) := by rw [fockPolySwap_def, rename_X]
+
 @[simp, grind =] theorem fockPolySwap_X_w {n : ℕ} (i : Fin n) :
     fockPolySwap (X (.w i)) = X (.z i) := by rw [fockPolySwap_def, rename_X]
+
 @[simp, grind =] theorem fockPolySwap_X_wBar {n : ℕ} (i : Fin n) :
     fockPolySwap (X (.wBar i)) = X (.zBar i) := by rw [fockPolySwap_def, rename_X]
+
 theorem fockPolySwap_C {n : ℕ} (c : ℂ) : fockPolySwap (n := n) (C c) = C c := by
   rw [fockPolySwap_def, rename_C]
+
 @[simp, grind =] theorem evalFockPoly_fockPolySwap {n : ℕ} (P : MvPolynomial (FockKernelVar n) ℂ)
     (z w : Fin n → ℂ) : evalFockPoly (fockPolySwap P) z w = evalFockPoly P w z := by
   induction P using MvPolynomial.induction_on with
@@ -238,18 +272,24 @@ theorem fockPolyLift_def {m n : ℕ} (hm : m ≤ n) :
     fockPolyLift hm = rename fun v : FockKernelVar m ↦ match v with
       | .z i => .z (Fin.castLE hm i) | .zBar i => .zBar (Fin.castLE hm i)
       | .w i => .w (Fin.castLE hm i) | .wBar i => .wBar (Fin.castLE hm i) := rfl
+
 @[simp, grind =] theorem fockPolyLift_X_z {m n : ℕ} (hm : m ≤ n) (i : Fin m) :
     fockPolyLift hm (X (.z i)) = X (.z (Fin.castLE hm i)) := by rw [fockPolyLift_def, rename_X]
+
 @[simp, grind =] theorem fockPolyLift_X_zBar {m n : ℕ} (hm : m ≤ n) (i : Fin m) :
     fockPolyLift hm (X (.zBar i)) = X (.zBar (Fin.castLE hm i)) := by
   rw [fockPolyLift_def, rename_X]
+
 @[simp, grind =] theorem fockPolyLift_X_w {m n : ℕ} (hm : m ≤ n) (i : Fin m) :
     fockPolyLift hm (X (.w i)) = X (.w (Fin.castLE hm i)) := by rw [fockPolyLift_def, rename_X]
+
 @[simp, grind =] theorem fockPolyLift_X_wBar {m n : ℕ} (hm : m ≤ n) (i : Fin m) :
     fockPolyLift hm (X (.wBar i)) = X (.wBar (Fin.castLE hm i)) := by
   rw [fockPolyLift_def, rename_X]
+
 theorem fockPolyLift_C {m n : ℕ} (hm : m ≤ n) (c : ℂ) :
     fockPolyLift hm (C c) = C c := by rw [fockPolyLift_def, rename_C]
+
 @[simp, grind =] theorem evalFockPoly_fockPolyLift {m n : ℕ} (hm : m ≤ n)
     (P : MvPolynomial (FockKernelVar m) ℂ) (z w : Fin n → ℂ) :
     evalFockPoly (fockPolyLift hm P) z w =
@@ -595,16 +635,22 @@ theorem wickPoly1D_def {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) (a b
     wickPoly1D p q a b = ∑ k ∈ Finset.range (min a b + 1),
       C ((k.factorial : ℂ) * (a.choose k : ℂ) * (b.choose k : ℂ) * (Real.pi : ℂ)⁻¹ ^ k) *
         p ^ (a - k) * q ^ (b - k) := rfl
+
 @[simp] theorem wickPoly1D_zero_zero {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 0 0 = 1 := by simp [wickPoly1D_def]
+
 @[simp] theorem wickPoly1D_one_zero {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 1 0 = p := by simp [wickPoly1D_def]
+
 @[simp] theorem wickPoly1D_zero_one {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 0 1 = q := by simp [wickPoly1D_def]
+
 @[simp] theorem wickPoly1D_two_zero {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 2 0 = p ^ 2 := by simp [wickPoly1D_def]
+
 @[simp] theorem wickPoly1D_zero_two {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 0 2 = q ^ 2 := by simp [wickPoly1D_def]
+
 @[simp] theorem wickPoly1D_one_one {n : ℕ} (p q : MvPolynomial (FockKernelVar n) ℂ) :
     wickPoly1D p q 1 1 = p * q + C (Real.pi : ℂ)⁻¹ := by
   simp [wickPoly1D_def, Finset.sum_range_succ]

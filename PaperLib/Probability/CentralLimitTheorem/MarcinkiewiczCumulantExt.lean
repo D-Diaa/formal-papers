@@ -40,6 +40,7 @@ namespace ProbabilityTheory
 private lemma finpartition_heq_parts {α : Type*} [DecidableEq α] {S T : Finset α}
     {P : Finpartition S} {Q : Finpartition T} (hST : S = T) (hp : P.parts = Q.parts) : HEq P Q := by
   subst hST; exact heq_of_eq (Finpartition.ext hp)
+
 private def finpartitionAnchorEquiv {α : Type*} [DecidableEq α] {S : Finset α} {a : α}
     (ha : a ∈ S) :
     Finpartition S ≃ (K : (S.erase a).powerset) × Finpartition (S.erase a \ K.1) where
@@ -72,10 +73,12 @@ private def finpartitionAnchorEquiv {α : Type*} [DecidableEq α] {S : Finset α
     exact Sigma.ext (Subtype.ext hK) (finpartition_heq_parts
       (by change S.erase a \ (P.part a).erase a = S.erase a \ x.1.1; rw [hK])
       (by change P.parts.erase (P.part a) = x.2.parts; rw [hPa]; exact erase_insert hnot))
+
 private lemma sum_finpartition_prod_empty {α : Type*} [DecidableEq α] (g : ℕ → ℝ) :
     (∑ P : Finpartition (∅ : Finset α), ∏ I ∈ P.parts, g I.card) = 1 := by
   rw [show (univ : Finset (Finpartition (∅ : Finset α))) = {Finpartition.empty _} by
     ext P; simp [Finpartition.ext_iff, Finpartition.parts_eq_empty_iff.mpr rfl]]; simp
+
 private lemma sum_finpartition_prod_anchor {α : Type*} [DecidableEq α] (g : ℕ → ℝ) {S : Finset α}
     {a : α} (ha : a ∈ S) :
     (∑ P : Finpartition S, ∏ I ∈ P.parts, g I.card) = ∑ K ∈ (S.erase a).powerset,
@@ -88,6 +91,7 @@ private lemma sum_finpartition_prod_anchor {α : Type*} [DecidableEq α] (g : �
     (mem_erase.mp (Finset.mem_sdiff.mp (Q.le h (mem_insert_self a K.1))).1).1 rfl
   change ∏ I ∈ insert (insert a K.1) Q.parts, g I.card = _
   rw [prod_insert hnot, card_insert_of_notMem haK]
+
 private lemma sum_powerset_card {α : Type*} (T : Finset α) (n : ℕ) (hT : T.card = n)
     (f : ℕ → ℝ) : ∑ K ∈ T.powerset, f K.card = ∑ k ∈ range (n + 1), (n.choose k : ℝ) * f k := by
   classical
@@ -96,6 +100,7 @@ private lemma sum_powerset_card {α : Type*} (T : Finset α) (n : ℕ) (hT : T.c
   refine sum_congr rfl fun k _ ↦ ?_; rw [← powersetCard_eq_filter,
     sum_congr rfl fun K hK ↦ by rw [(mem_powersetCard.mp hK).2], sum_const, nsmul_eq_mul,
     card_powersetCard, hT]
+
 private lemma integral_pow_succ_eq_sum_diagCumulant_aux {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] (X : Ω → ℝ) (n : ℕ) : ∫ ω, X ω ^ (n + 1) ∂μ =
       ∑ k ∈ range (n + 1),
@@ -117,6 +122,7 @@ private lemma integral_pow_succ_eq_sum_diagCumulant_aux {Ω : Type*} [Measurable
   rw [sum_congr rfl fun K hK ↦ by rw [hsub K hK],
     sum_powerset_card T n hT (fun k ↦ diagCumulant (k + 1) X μ * ∫ ω, X ω ^ (n - k) ∂μ)]
   exact sum_congr rfl fun _ _ ↦ by ring
+
 private lemma rec_factorial_pow_le {κ m : ℕ → ℝ} {R : ℝ} (hR : 0 ≤ R)
     (hrec : ∀ n, m (n + 1) = ∑ k ∈ range (n + 1), (n.choose k : ℝ) * m (n - k) * κ (k + 1))
     (hm0 : m 0 = 1) (r : ℕ) (hκ : ∀ j, 1 ≤ j → j ≤ r → |κ j| ≤ (j.factorial : ℝ) * R ^ j) :
@@ -211,6 +217,7 @@ theorem diagCumulant_id_gaussianReal_of_three_le (m : ℝ) (v : ℝ≥0) {r : �
     iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_const_mul_field,
     iteratedDeriv_const_mul_field, iteratedDeriv_fun_id_zero, iteratedDeriv_fun_pow_zero]
   simp [show r ≠ 1 by omega, show r ≠ 2 by omega]
+
 private lemma diagCumulant_two_id_gaussianReal (m : ℝ) (v : ℝ≥0) :
     diagCumulant 2 id (gaussianReal m v) = (v : ℝ) := by
   have hv := variance_eq_sub (memLp_id_gaussianReal' (μ := m) (v := v) 2 ENNReal.ofNat_ne_top)
@@ -228,6 +235,7 @@ theorem abs_moment_le_of_diagCumulant_factorial_mul_pow {Ω : Type*} [Measurable
   exact ⟨h1, h1.trans ((mul_le_mul_of_nonneg_right
     (by exact_mod_cast Nat.factorial_le_pow r : (r.factorial : ℝ) ≤ (r : ℝ) ^ r)
     (pow_nonneg (mul_nonneg zero_le_two hR) r)).trans_eq (by rw [← mul_pow]; ring))⟩
+
 private lemma absorb_const_factorial_mul_pow {C q : ℝ} (hC : 0 ≤ C) (hq : 0 < q) {m : ℕ}
     (hm : 1 ≤ m) :
     C * (m.factorial : ℝ) * q ^ m ≤ (m.factorial : ℝ) * ((C + 1) * q) ^ m := by
@@ -357,6 +365,7 @@ private lemma entire_hasSum_taylor {F : ℂ → ℂ} (hF : Differentiable ℂ F)
   rw [zero_add] at hsum; refine hsum.congr_fun fun m ↦ ?_
   rw [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod]
   simp only [prod_const, card_univ, Fintype.card_fin, smul_eq_mul]; ring
+
 private lemma iteratedDeriv_marcinkiewiczPoly_zero (c : ℕ → ℝ) (d m : ℕ) (hm : 1 ≤ m) :
     iteratedDeriv m (fun z : ℂ ↦ ∑ j ∈ Icc 1 d, ((c j : ℂ) / (j.factorial : ℂ)) * z ^ j) 0 =
       if m ≤ d then (c m : ℂ) else 0 := by

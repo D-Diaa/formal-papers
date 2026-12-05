@@ -102,16 +102,22 @@ section LogMoment
 `x ↦ Real.log (1 + |x|)` is `μ`-integrable. -/
 def HasFiniteLogMoment (μ : Measure ℝ) : Prop :=
   IsProbabilityMeasure μ ∧ Integrable (fun x : ℝ ↦ Real.log (1 + |x|)) μ
+
 theorem hasFiniteLogMoment_def (μ : Measure ℝ) : HasFiniteLogMoment μ =
     (IsProbabilityMeasure μ ∧ Integrable (fun x : ℝ ↦ Real.log (1 + |x|)) μ) := by rfl
+
 @[grind =] theorem hasFiniteLogMoment_iff {μ : Measure ℝ} : HasFiniteLogMoment μ ↔
     IsProbabilityMeasure μ ∧ Integrable (fun x : ℝ ↦ Real.log (1 + |x|)) μ := Iff.rfl
+
 theorem HasFiniteLogMoment.isProbabilityMeasure {μ : Measure ℝ} (h : HasFiniteLogMoment μ) :
     IsProbabilityMeasure μ := h.1
+
 theorem HasFiniteLogMoment.integrable_log_one_add_abs {μ : Measure ℝ}
     (h : HasFiniteLogMoment μ) : Integrable (fun x : ℝ ↦ Real.log (1 + |x|)) μ := h.2
+
 private lemma measurable_log_one_add_abs : Measurable fun x : ℝ ↦ Real.log (1 + |x|) :=
   Real.measurable_log.comp (measurable_const.add continuous_abs.measurable)
+
 private lemma log_one_add_abs_nonneg (x : ℝ) : 0 ≤ Real.log (1 + |x|) :=
   Real.log_nonneg (by linarith [abs_nonneg x])
 
@@ -153,33 +159,45 @@ theorem hasFiniteLogMoment_dirac (x : ℝ) : HasFiniteLogMoment (Measure.dirac x
 
 /-- Symmetric interval clipping map `clipSymm R x = max (min x R) (-R)`. -/
 def clipSymm (R x : ℝ) : ℝ := max (min x R) (-R)
+
 theorem clipSymm_def (R x : ℝ) : clipSymm R x = max (min x R) (-R) := by rfl
+
 @[fun_prop] theorem continuous_clipSymm (R : ℝ) : Continuous (clipSymm R) :=
   (continuous_id.min continuous_const).max continuous_const
+
 @[fun_prop] theorem measurable_clipSymm (R : ℝ) : Measurable (clipSymm R) :=
   (continuous_clipSymm R).measurable
+
 @[fun_prop] theorem measurable_uncurry_clipSymm : Measurable fun p : ℝ × ℝ ↦ clipSymm p.1 p.2 :=
   (measurable_snd.min measurable_fst).max measurable_fst.neg
+
 /-- For `0 ≤ R`, `clipSymm R x` lies in `[-R, R]`. -/
 theorem clipSymm_mem_Icc {R : ℝ} (hR : 0 ≤ R) (x : ℝ) : clipSymm R x ∈ Icc (-R) R :=
   ⟨le_max_right _ _, max_le (min_le_right _ _) (by linarith)⟩
+
 @[simp, grind =] theorem clipSymm_of_mem_Icc {R x : ℝ} (hx : x ∈ Icc (-R) R) :
     clipSymm R x = x := by rw [clipSymm_def, min_eq_left hx.2, max_eq_left hx.1]
+
 theorem clipSymm_of_abs_le {R x : ℝ} (hx : |x| ≤ R) : clipSymm R x = x :=
   clipSymm_of_mem_Icc (abs_le.mp hx)
+
 @[simp, grind =] theorem clipSymm_zero (x : ℝ) : clipSymm 0 x = 0 := by
   simpa using clipSymm_mem_Icc (le_rfl : (0 : ℝ) ≤ 0) x
+
 /-- For `0 ≤ R`, symmetric clipping never increases absolute value: `|clipSymm R x| ≤ |x|`. -/
 theorem abs_clipSymm_le_abs {R : ℝ} (hR : 0 ≤ R) (x : ℝ) : |clipSymm R x| ≤ |x| :=
   abs_le.mpr ⟨(le_min (neg_abs_le x) (by linarith [abs_nonneg x])).trans (le_max_left _ _),
     max_le (min_le_of_left_le (le_abs_self x)) (by linarith [abs_nonneg x])⟩
+
 theorem abs_clipSymm_le_abs_bound (R x : ℝ) : |clipSymm R x| ≤ |R| := by
   rcases le_or_gt 0 R with hR | hR
   · rw [abs_of_nonneg hR]; exact abs_le.mpr (clipSymm_mem_Icc hR x)
   · rw [clipSymm_def, max_eq_right ((min_le_right x R).trans (by linarith)), abs_neg]
+
 /-- Symmetric clipping preserves `[0, ∞)` whenever `0 ≤ R`. -/
 theorem clipSymm_nonneg {R x : ℝ} (hR : 0 ≤ R) (hx : 0 ≤ x) : 0 ≤ clipSymm R x :=
   (le_min hx hR).trans (le_max_left _ _)
+
 /-- Pointwise convergence of symmetric clipping: `clipSymm R x → x` as `R → ∞`. -/
 theorem tendsto_clipSymm_atTop (x : ℝ) : Tendsto (fun R : ℝ ↦ clipSymm R x) atTop (𝓝 x) :=
   tendsto_const_nhds.congr' <| by
@@ -240,8 +258,10 @@ theorem HasFiniteLogMoment.mconv {μ ν : Measure ℝ} (hμ : HasFiniteLogMoment
 /-- Heavy-tailed discrete probability measure `∑_{n=0}^∞ 2^{-(n+1)} δ_{exp(2^n)}` on `ℝ`. -/
 def expTwoPowMeasure : Measure ℝ :=
   Measure.sum fun n : ℕ ↦ ((2 : ℝ≥0∞)⁻¹ ^ (n + 1)) • Measure.dirac (Real.exp ((2 : ℝ) ^ n))
+
 theorem expTwoPowMeasure_def : expTwoPowMeasure = Measure.sum fun n : ℕ ↦
     ((2 : ℝ≥0∞)⁻¹ ^ (n + 1)) • Measure.dirac (Real.exp ((2 : ℝ) ^ n)) := by rfl
+
 /-- `expTwoPowMeasure` is a probability measure on `ℝ`. -/
 instance isProbabilityMeasure_expTwoPowMeasure : IsProbabilityMeasure expTwoPowMeasure := by
   refine ⟨?_⟩; rw [expTwoPowMeasure_def, Measure.sum_apply_of_countable]
@@ -543,13 +563,18 @@ theorem measurableSet_integrable_real {X : Type*} [MeasurableSpace X] {f : X →
 
 /-- The mean functional `ν ↦ ∫ x, x ∂ν` on Borel measures on `ℝ`. -/
 def dirichletMean (ν : Measure ℝ) : ℝ := ∫ x, x ∂ν
+
 theorem dirichletMean_def (ν : Measure ℝ) : dirichletMean ν = ∫ x, x ∂ν := by rfl
+
 @[simp, grind =] theorem dirichletMean_dirac (x : ℝ) : dirichletMean (Measure.dirac x) = x := by
   simp [dirichletMean]
+
 @[simp, grind =] theorem dirichletMean_zero : dirichletMean 0 = 0 := by simp [dirichletMean]
+
 /-- The Giry event `{ν : Measure ℝ | Integrable id ν}` is measurable. -/
 theorem measurableSet_integrable_id : MeasurableSet {ν : Measure ℝ | Integrable id ν} :=
   measurableSet_integrable_real measurable_id
+
 /-- The Dirichlet mean functional `dirichletMean : Measure ℝ → ℝ` is Giry-measurable. -/
 @[fun_prop] theorem measurable_dirichletMean : Measurable dirichletMean :=
   measurable_integral_real measurable_id
@@ -730,23 +755,28 @@ def markovKreinTransform (c : ℝ) (μ : Measure ℝ) : Measure ℝ := by
   exact if 0 < c ∧ HasFiniteLogMoment μ then
     (sethuramanSampleLaw (ENNReal.ofReal c • μ)).map
       (fun p ↦ dirichletMean (sethuramanMeasure p.1 p.2)) else 0
+
 theorem markovKreinTransform_def (c : ℝ) (μ : Measure ℝ)
     [Decidable (0 < c ∧ HasFiniteLogMoment μ)] : markovKreinTransform c μ =
     if 0 < c ∧ HasFiniteLogMoment μ then
       (sethuramanSampleLaw (ENNReal.ofReal c • μ)).map
         (fun p ↦ dirichletMean (sethuramanMeasure p.1 p.2)) else 0 := by
   rw [markovKreinTransform]; split_ifs <;> rfl
+
 theorem markovKreinTransform_of_pos {c : ℝ} {μ : Measure ℝ} (hc : 0 < c)
     (hμ : HasFiniteLogMoment μ) : markovKreinTransform c μ =
     (sethuramanSampleLaw (ENNReal.ofReal c • μ)).map
       (fun p ↦ dirichletMean (sethuramanMeasure p.1 p.2)) := by
   rw [markovKreinTransform, ite_eq_left ⟨hc, hμ⟩]
+
 @[grind =] theorem markovKreinTransform_eq_zero_of_not {c : ℝ} {μ : Measure ℝ}
     (h : ¬ (0 < c ∧ HasFiniteLogMoment μ)) : markovKreinTransform c μ = 0 := by
   rw [markovKreinTransform, ite_eq_right h]
+
 @[simp, grind =] theorem markovKreinTransform_of_nonpos {c : ℝ} (hc : c ≤ 0) (μ : Measure ℝ) :
     markovKreinTransform c μ = 0 :=
   markovKreinTransform_eq_zero_of_not fun h ↦ h.1.not_ge hc
+
 theorem markovKreinTransform_of_not_hasFiniteLogMoment (c : ℝ) {μ : Measure ℝ}
     (hμ : ¬ HasFiniteLogMoment μ) : markovKreinTransform c μ = 0 :=
   markovKreinTransform_eq_zero_of_not fun h ↦ hμ h.2

@@ -45,6 +45,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Intrinsic squared Hellinger distance $H^2(P, Q)$ between measures $P$ and $Q$. -/
 noncomputable def sqHellingerDist (P Q : Measure Ω) : ℝ := (1 / 2) *
     ∫ x, (√((P.rnDeriv (P + Q) x).toReal) - √((Q.rnDeriv (P + Q) x).toReal)) ^ 2 ∂(P + Q)
+
 /-- Definitional unfolding of `sqHellingerDist`. -/
 lemma sqHellingerDist_def (P Q : Measure Ω) : sqHellingerDist P Q = (1 / 2) *
       ∫ x, (√((P.rnDeriv (P + Q) x).toReal) - √((Q.rnDeriv (P + Q) x).toReal)) ^ 2 ∂(P + Q) := by
@@ -165,6 +166,7 @@ $\theta \in \mathbb{R}$ with score $u \in L^2(P_\theta)$. -/
 @[expose] def HasScoreAt (P : ℝ → Measure Ω) (θ : ℝ) (u : Lp ℝ 2 (P θ)) : Prop :=
   IsProbabilityMeasure (P θ) ∧ (∀ᶠ h in 𝓝 0, IsProbabilityMeasure (P (θ + h))) ∧
     Tendsto (fun h ↦ h⁻¹ ^ 2 * MeasureTheory.dqmRemainderSq (P θ) (P (θ + h)) h u) (𝓝[≠] 0) (𝓝 0)
+
 /-- Definitional unfolding of `HasScoreAt`. -/
 lemma hasScoreAt_def (P : ℝ → Measure Ω) (θ : ℝ) (u : Lp ℝ 2 (P θ)) :
     HasScoreAt P θ u = (IsProbabilityMeasure (P θ) ∧
@@ -360,6 +362,7 @@ theorem HasScoreAt.comp_hasDerivAt {P : ℝ → Measure Ω} {φ : ℝ → ℝ} {
 noncomputable def fisherInfo (P : ℝ → Measure Ω) (θ : ℝ) : ℝ≥0∞ := by
   classical
   exact if h : ∃ u : Lp ℝ 2 (P θ), HasScoreAt P θ u then ENNReal.ofReal (‖h.choose‖ ^ 2) else ∞
+
 /-- Definitional unfolding of `fisherInfo`. -/
 lemma fisherInfo_def (P : ℝ → Measure Ω) (θ : ℝ) : fisherInfo P θ = (by classical
       exact if h : ∃ u : Lp ℝ 2 (P θ), HasScoreAt P θ u then

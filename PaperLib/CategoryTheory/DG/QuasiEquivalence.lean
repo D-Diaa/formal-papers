@@ -320,14 +320,17 @@ theorem smul_def (r : R) (α : DGNatTrans F G) : smul r α = ofDGApp (fun X ↦ 
 /-- Componentwise evaluation of `DGNatTrans.zero`. -/
 @[simp, grind =] theorem dgApp_zero (X : C) : (zero F G).dgApp X = 0 :=
   dgApp_ofDGApp _ _ (fun _ _ ↦ by rw [dgComp_zero, zero_dgComp]) X
+
 /-- Componentwise evaluation of `DGNatTrans.add`. -/
 @[simp, grind =] theorem dgApp_add (α β : DGNatTrans F G) (X : C) :
     (add α β).dgApp X = α.dgApp X + β.dgApp X :=
   dgApp_ofDGApp _ _
     (fun _ f ↦ by rw [dgComp_add, add_dgComp, α.dgComp_dgMap_dgApp f, β.dgComp_dgMap_dgApp f]) X
+
 /-- Componentwise evaluation of `DGNatTrans.neg`. -/
 @[simp, grind =] theorem dgApp_neg (α : DGNatTrans F G) (X : C) : (neg α).dgApp X = -α.dgApp X :=
   dgApp_ofDGApp _ _ (fun _ f ↦ by rw [dgComp_neg, neg_dgComp, α.dgComp_dgMap_dgApp f]) X
+
 /-- Componentwise evaluation of `DGNatTrans.smul`. -/
 @[simp, grind =] theorem dgApp_smul (r : R) (α : DGNatTrans F G) (X : C) :
     (smul r α).dgApp X = r • α.dgApp X :=
@@ -373,15 +376,19 @@ noncomputable instance instModule : Module R (DGNatTrans F G) where
 
 /-- Every component of `0 : DGNatTrans F G` is `0`. -/
 @[simp] theorem zero_dgApp (X : C) : (0 : DGNatTrans F G).dgApp X = 0 := dgApp_zero X
+
 /-- Componentwise evaluation of `α + β`. -/
 @[simp] theorem add_dgApp (α β : DGNatTrans F G) (X : C) :
     (α + β).dgApp X = α.dgApp X + β.dgApp X := dgApp_add α β X
+
 /-- Componentwise evaluation of `-α`. -/
 @[simp] theorem neg_dgApp (α : DGNatTrans F G) (X : C) : (-α).dgApp X = -α.dgApp X := dgApp_neg α X
+
 /-- Componentwise evaluation of `α - β`. -/
 @[simp] theorem sub_dgApp (α β : DGNatTrans F G) (X : C) :
     (α - β).dgApp X = α.dgApp X - β.dgApp X := by
   rw [sub_eq_add_neg, add_dgApp, neg_dgApp, sub_eq_add_neg]
+
 /-- Componentwise evaluation of `r • α`. -/
 @[simp] theorem smul_dgApp (r : R) (α : DGNatTrans F G) (X : C) :
     (r • α).dgApp X = r • α.dgApp X := dgApp_smul r α X
@@ -503,9 +510,11 @@ theorem isHomotopic_def (α β : DGNatTrans F G) :
 
 /-- Reflexivity of `IsHomotopic`. -/
 @[refl] theorem IsHomotopic.refl (α : DGNatTrans F G) : IsHomotopic α α := ⟨NatHomotopy.refl α⟩
+
 /-- Symmetry of `IsHomotopic`. -/
 @[symm] theorem IsHomotopic.symm {α β : DGNatTrans F G} (h : IsHomotopic α β) : IsHomotopic β α :=
   h.map NatHomotopy.symm
+
 /-- Transitivity of `IsHomotopic`. -/
 @[trans] theorem IsHomotopic.trans {α β γ : DGNatTrans F G} (h₁ : IsHomotopic α β)
     (h₂ : IsHomotopic β γ) : IsHomotopic α γ := Nonempty.map2 NatHomotopy.trans h₁ h₂

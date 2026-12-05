@@ -194,9 +194,11 @@ namespace Language
 
 /-- The algebraic first-order language of Büchi arithmetic $(0, S, +, V_p)$. -/
 def buchi : Language := { Functions := buchiFunc, Relations := fun _ ↦ Empty }
+
 /-- Definitional equation unfolding `Language.buchi`. -/
 theorem buchi_def :
     Language.buchi = { Functions := buchiFunc, Relations := fun _ ↦ Empty } := rfl
+
 /-- `Language.buchi` has no relation symbols and is therefore algebraic. -/
 instance instIsAlgebraicBuchi : Language.buchi.IsAlgebraic :=
   fun _ ↦ inferInstanceAs (IsEmpty Empty)
@@ -222,9 +224,11 @@ def buchiSymbolsEquiv : Language.buchi.Symbols ≃ Fin 4 where
 /-- Finite enumeration of `Language.buchi.Symbols`. -/
 instance instFintypeBuchiSymbols : Fintype Language.buchi.Symbols :=
   Fintype.ofEquiv (Fin 4) buchiSymbolsEquiv.symm
+
 /-- The symbol cardinality of `Language.buchi` is `4`. -/
 @[simp, grind =] theorem card_buchi : Language.buchi.card = 4 := by
   have h := Fintype.card_congr buchiSymbolsEquiv; rw [Language.card, Cardinal.mk_fintype, h]; rfl
+
 /-- `Σ l, Language.buchi.Relations l` is countable (in fact empty). -/
 instance instCountableBuchiRelations : Countable (Σ l, Language.buchi.Relations l) :=
   Function.Injective.countable
@@ -241,24 +245,34 @@ def numAll {L : Language} {α : Type*} : ∀ {n : ℕ}, L.BoundedFormula α n �
 section NumAllLemmas
 variable {L : Language} {α : Type*} {n : ℕ}
 @[simp, grind =] theorem numAll_falsum : (.falsum : L.BoundedFormula α n).numAll = 0 := rfl
+
 @[simp, grind =] theorem numAll_bot : (⊥ : L.BoundedFormula α n).numAll = 0 := rfl
+
 @[simp, grind =] theorem numAll_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (t₁ =' t₂).numAll = 0 := rfl
+
 @[simp, grind =] theorem numAll_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) : (BoundedFormula.rel R ts).numAll = 0 := rfl
+
 @[simp, grind =] theorem numAll_imp (φ ψ : L.BoundedFormula α n) :
     (φ.imp ψ).numAll = φ.numAll + ψ.numAll := rfl
+
 @[simp, grind =] theorem numAll_all (φ : L.BoundedFormula α (n + 1)) :
     (∀' φ).numAll = 1 + φ.numAll := rfl
+
 @[simp, grind =] theorem numAll_not (φ : L.BoundedFormula α n) :
     (∼φ).numAll = φ.numAll := Nat.add_zero φ.numAll
+
 @[simp, grind =] theorem numAll_top : (⊤ : L.BoundedFormula α n).numAll = 0 := rfl
+
 @[simp, grind =] theorem numAll_inf (φ ψ : L.BoundedFormula α n) :
     (φ ⊓ ψ).numAll = φ.numAll + ψ.numAll := by
   change ((φ.imp ψ.not).not).numAll = φ.numAll + ψ.numAll; simp
+
 @[simp, grind =] theorem numAll_sup (φ ψ : L.BoundedFormula α n) :
     (φ ⊔ ψ).numAll = φ.numAll + ψ.numAll := by
   change (φ.not.imp ψ).numAll = φ.numAll + ψ.numAll; simp
+
 @[simp, grind =] theorem numAll_ex (φ : L.BoundedFormula α (n + 1)) :
     (∃' φ).numAll = 1 + φ.numAll := by
   change (φ.not.all.not).numAll = 1 + φ.numAll; simp
@@ -299,10 +313,13 @@ open Language Structure BoundedFormula
 
 /-- `buchiFunc.zero` typed in `Language.buchi.Functions 0`. -/
 abbrev zeroFunc : Language.buchi.Functions 0 := buchiFunc.zero
+
 /-- `buchiFunc.succ` typed in `Language.buchi.Functions 1`. -/
 abbrev succFunc : Language.buchi.Functions 1 := buchiFunc.succ
+
 /-- `buchiFunc.add` typed in `Language.buchi.Functions 2`. -/
 abbrev addFunc : Language.buchi.Functions 2 := buchiFunc.add
+
 /-- `buchiFunc.vp` typed in `Language.buchi.Functions 1`. -/
 abbrev vpFunc : Language.buchi.Functions 1 := buchiFunc.vp
 
@@ -312,61 +329,90 @@ variable {α β : Type*}
 
 /-- The constant zero term `0` in `Language.buchi.Term α`. -/
 def zeroTerm : Language.buchi.Term α := Constants.term zeroFunc
+
 theorem zeroTerm_def : (zeroTerm : Language.buchi.Term α) = Constants.term zeroFunc := rfl
+
 /-- The unary successor term `S(t)` in `Language.buchi.Term α`. -/
 def succTerm (t : Language.buchi.Term α) : Language.buchi.Term α := succFunc.apply₁ t
+
 theorem succTerm_def (t : Language.buchi.Term α) : succTerm t = succFunc.apply₁ t := rfl
+
 /-- The unit term `S(0)` in `Language.buchi.Term α`. -/
 def oneTerm : Language.buchi.Term α := succTerm zeroTerm
+
 theorem oneTerm_def : (oneTerm : Language.buchi.Term α) = succTerm zeroTerm := rfl
+
 /-- The binary sum term `t₁ + t₂` in `Language.buchi.Term α`. -/
 def addTerm (t₁ t₂ : Language.buchi.Term α) : Language.buchi.Term α := addFunc.apply₂ t₁ t₂
+
 theorem addTerm_def (t₁ t₂ : Language.buchi.Term α) : addTerm t₁ t₂ = addFunc.apply₂ t₁ t₂ := rfl
+
 /-- The unary valuation term `V_p(t)` in `Language.buchi.Term α`. -/
 def vpTerm (t : Language.buchi.Term α) : Language.buchi.Term α := vpFunc.apply₁ t
+
 theorem vpTerm_def (t : Language.buchi.Term α) : vpTerm t = vpFunc.apply₁ t := rfl
 
 /-- Canonical `Zero` instance on `Language.buchi.Term α` given by `zeroTerm`. -/
 instance instZeroTerm : Zero (Language.buchi.Term α) := ⟨zeroTerm⟩
+
 theorem zero_def : (0 : Language.buchi.Term α) = zeroTerm := rfl
+
 @[simp, grind =] theorem zeroTerm_eq_zero : (zeroTerm : Language.buchi.Term α) = 0 := rfl
+
 /-- Canonical `One` instance on `Language.buchi.Term α` given by `oneTerm = succTerm 0`. -/
 instance instOneTerm : One (Language.buchi.Term α) := ⟨oneTerm⟩
+
 theorem one_def : (1 : Language.buchi.Term α) = oneTerm := rfl
+
 @[simp, grind =] theorem oneTerm_eq_one : (oneTerm : Language.buchi.Term α) = 1 := rfl
+
 /-- Canonical `Add` instance on `Language.buchi.Term α` given by `addTerm`. -/
 instance instAddTerm : Add (Language.buchi.Term α) := ⟨addTerm⟩
+
 theorem add_def (t₁ t₂ : Language.buchi.Term α) : t₁ + t₂ = addTerm t₁ t₂ := rfl
+
 @[simp, grind =] theorem addTerm_eq_add (t₁ t₂ : Language.buchi.Term α) :
     addTerm t₁ t₂ = t₁ + t₂ := rfl
+
 /-- Unary natural-number numeral cast `Nat.unaryCast` on `Language.buchi.Term α`. -/
 instance instNatCastTerm : NatCast (Language.buchi.Term α) := ⟨Nat.unaryCast⟩
+
 theorem natCast_def (n : ℕ) : (n : Language.buchi.Term α) = Nat.unaryCast n := rfl
+
 @[simp, norm_cast, grind =] theorem natCast_zero : ((0 : ℕ) : Language.buchi.Term α) = 0 := rfl
+
 @[simp, norm_cast, grind =] theorem natCast_succ (n : ℕ) :
     ((n + 1 : ℕ) : Language.buchi.Term α) = (n : Language.buchi.Term α) + 1 := rfl
+
 /-- Iterated addition `n • t` on `Language.buchi.Term α` via `nsmulRec`. -/
 instance instSMulNatTerm : SMul ℕ (Language.buchi.Term α) := ⟨nsmulRec⟩
+
 theorem nsmul_def (n : ℕ) (t : Language.buchi.Term α) : n • t = nsmulRec n t := rfl
+
 @[simp, grind =] theorem zero_nsmul (t : Language.buchi.Term α) : (0 : ℕ) • t = 0 := rfl
+
 @[simp, grind =] theorem succ_nsmul (n : ℕ) (t : Language.buchi.Term α) :
     (n + 1) • t = n • t + t := rfl
 
 @[simp, grind =] theorem relabel_zero (g : α → β) :
     (0 : Language.buchi.Term α).relabel g = 0 := by
   change Term.func zeroFunc _ = Term.func zeroFunc default; exact congr rfl (Subsingleton.elim _ _)
+
 @[simp, grind =] theorem relabel_succTerm (g : α → β) (t : Language.buchi.Term α) :
     (succTerm t).relabel g = succTerm (t.relabel g) := by
   change Term.func succFunc _ = Term.func succFunc ![t.relabel g]
   exact congr rfl (funext fun i ↦ by fin_cases i; rfl)
+
 @[simp, grind =] theorem relabel_one (g : α → β) :
     (1 : Language.buchi.Term α).relabel g = 1 := by
   change (succTerm (0 : Language.buchi.Term α)).relabel g = succTerm 0
   rw [relabel_succTerm, relabel_zero]
+
 @[simp, grind =] theorem relabel_add (g : α → β) (t₁ t₂ : Language.buchi.Term α) :
     (t₁ + t₂).relabel g = t₁.relabel g + t₂.relabel g := by
   change Term.func addFunc _ = Term.func addFunc ![t₁.relabel g, t₂.relabel g]
   exact congr rfl (funext fun i ↦ by fin_cases i <;> rfl)
+
 @[simp, grind =] theorem relabel_vpTerm (g : α → β) (t : Language.buchi.Term α) :
     (vpTerm t).relabel g = vpTerm (t.relabel g) := by
   change Term.func vpFunc _ = Term.func vpFunc ![t.relabel g]
@@ -386,20 +432,29 @@ def termLength : Language.buchi.Term α → ℕ
 
 @[simp, grind =] theorem termLength_var (a : α) :
     termLength (.var a : Language.buchi.Term α) = 1 := rfl
+
 @[simp, grind =] theorem termLength_func_zero (ts : Fin 0 → Language.buchi.Term α) :
     termLength (.func .zero ts) = 1 := rfl
+
 @[simp, grind =] theorem termLength_func_succ (ts : Fin 1 → Language.buchi.Term α) :
     termLength (.func .succ ts) = 1 + termLength (ts 0) := rfl
+
 @[simp, grind =] theorem termLength_func_vp (ts : Fin 1 → Language.buchi.Term α) :
     termLength (.func .vp ts) = 1 + termLength (ts 0) := rfl
+
 @[simp, grind =] theorem termLength_func_add (ts : Fin 2 → Language.buchi.Term α) :
     termLength (.func .add ts) = 1 + termLength (ts 0) + termLength (ts 1) := rfl
+
 @[simp, grind =] theorem termLength_zero : termLength (0 : Language.buchi.Term α) = 1 := rfl
+
 @[simp, grind =] theorem termLength_succTerm (t : Language.buchi.Term α) :
     termLength (succTerm t) = 1 + termLength t := rfl
+
 @[simp, grind =] theorem termLength_one : termLength (1 : Language.buchi.Term α) = 2 := rfl
+
 @[simp, grind =] theorem termLength_vpTerm (t : Language.buchi.Term α) :
     termLength (vpTerm t) = 1 + termLength t := rfl
+
 @[simp, grind =] theorem termLength_add (t₁ t₂ : Language.buchi.Term α) :
     termLength (t₁ + t₂) = 1 + termLength t₁ + termLength t₂ := rfl
 
@@ -421,28 +476,37 @@ section FormulaLengthLemmas
 variable {n : ℕ}
 @[simp, grind =] theorem formulaLength_falsum :
     formulaLength (.falsum : Language.buchi.BoundedFormula α n) = 1 := rfl
+
 @[simp, grind =] theorem formulaLength_bot :
     formulaLength (⊥ : Language.buchi.BoundedFormula α n) = 1 := rfl
+
 @[simp, grind =] theorem formulaLength_equal (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     formulaLength (t₁ =' t₂) = 1 + termLength t₁ + termLength t₂ := rfl
+
 @[simp, grind =] theorem formulaLength_imp (φ ψ : Language.buchi.BoundedFormula α n) :
     formulaLength (φ.imp ψ) = 1 + formulaLength φ + formulaLength ψ := rfl
+
 @[simp, grind =] theorem formulaLength_all (φ : Language.buchi.BoundedFormula α (n + 1)) :
     formulaLength (∀' φ) = 1 + formulaLength φ := rfl
+
 @[simp, grind =] theorem formulaLength_not (φ : Language.buchi.BoundedFormula α n) :
     formulaLength (∼φ) = 2 + formulaLength φ := by
   change formulaLength (φ.imp .falsum) = 2 + formulaLength φ
   simp only [formulaLength_imp, formulaLength_falsum]; omega
+
 @[simp, grind =] theorem formulaLength_top :
     formulaLength (⊤ : Language.buchi.BoundedFormula α n) = 3 := rfl
+
 @[simp, grind =] theorem formulaLength_inf (φ ψ : Language.buchi.BoundedFormula α n) :
     formulaLength (φ ⊓ ψ) = 5 + formulaLength φ + formulaLength ψ := by
   change formulaLength ((φ.imp ψ.not).not) = 5 + formulaLength φ + formulaLength ψ
   simp only [formulaLength_not, formulaLength_imp]; omega
+
 @[simp, grind =] theorem formulaLength_sup (φ ψ : Language.buchi.BoundedFormula α n) :
     formulaLength (φ ⊔ ψ) = 3 + formulaLength φ + formulaLength ψ := by
   change formulaLength (φ.not.imp ψ) = 3 + formulaLength φ + formulaLength ψ
   simp only [formulaLength_imp, formulaLength_not]; omega
+
 @[simp, grind =] theorem formulaLength_ex (φ : Language.buchi.BoundedFormula α (n + 1)) :
     formulaLength (∃' φ) = 5 + formulaLength φ := by
   change formulaLength (φ.not.all.not) = 5 + formulaLength φ
@@ -457,9 +521,11 @@ theorem one_le_formulaLength (φ : Language.buchi.BoundedFormula α n) : 1 ≤ f
 def leFormula (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) : Language.buchi.BoundedFormula α n :=
   ∃' ((t₁.relabel (Sum.map id Fin.castSucc) + &(Fin.last n)) ='
     t₂.relabel (Sum.map id Fin.castSucc))
+
 theorem leFormula_def (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     leFormula t₁ t₂ = ∃' ((t₁.relabel (Sum.map id Fin.castSucc) + &(Fin.last n)) ='
       t₂.relabel (Sum.map id Fin.castSucc)) := rfl
+
 @[simp, grind =] theorem numAll_leFormula (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     (leFormula t₁ t₂).numAll = 1 := rfl
 end FormulaLengthLemmas
@@ -472,26 +538,36 @@ variable (M : Type*) [Language.buchi.Structure M]
 
 /-- Interpretation of the constant symbol `0` in a `Language.buchi.Structure M`. -/
 def buchiZero : M := funMap zeroFunc ![]
+
 theorem buchiZero_def : buchiZero M = funMap zeroFunc ![] := rfl
+
 /-- Interpretation of the unary successor symbol `S` in a `Language.buchi.Structure M`. -/
 def buchiSucc (x : M) : M := funMap succFunc ![x]
+
 theorem buchiSucc_def (x : M) : buchiSucc M x = funMap succFunc ![x] := rfl
+
 /-- Interpretation of the binary addition symbol `+` in a `Language.buchi.Structure M`. -/
 def buchiAdd (x y : M) : M := funMap addFunc ![x, y]
+
 theorem buchiAdd_def (x y : M) : buchiAdd M x y = funMap addFunc ![x, y] := rfl
+
 /-- Interpretation of the unary valuation symbol `V_p` in a `Language.buchi.Structure M`. -/
 def buchiVp (x : M) : M := funMap vpFunc ![x]
+
 theorem buchiVp_def (x : M) : buchiVp M x = funMap vpFunc ![x] := rfl
 
 variable {M}
 
 @[simp, grind =] theorem funMap_zero (x : Fin 0 → M) : funMap zeroFunc x = buchiZero M :=
   congr rfl (Subsingleton.elim x ![])
+
 @[simp, grind =] theorem funMap_succ (x : Fin 1 → M) : funMap succFunc x = buchiSucc M (x 0) :=
   congr rfl (funext fun i ↦ by fin_cases i; rfl)
+
 @[simp, grind =] theorem funMap_add (x : Fin 2 → M) :
     funMap addFunc x = buchiAdd M (x 0) (x 1) :=
   congr rfl (funext fun i ↦ by fin_cases i <;> rfl)
+
 @[simp, grind =] theorem funMap_vp (x : Fin 1 → M) : funMap vpFunc x = buchiVp M (x 0) :=
   congr rfl (funext fun i ↦ by fin_cases i; rfl)
 
@@ -499,16 +575,20 @@ variable {M}
     Term.realize v (0 : Language.buchi.Term α) = buchiZero M := by
   change Term.realize v (Constants.term zeroFunc) = buchiZero M
   rw [Constants.term, Term.realize_func, funMap_zero]
+
 @[simp, grind =] theorem realize_succTerm {α : Type*} (v : α → M) (t : Language.buchi.Term α) :
     Term.realize v (succTerm t) = buchiSucc M (Term.realize v t) := by
   rw [succTerm, Term.realize_functions_apply₁, funMap_succ, Matrix.cons_val_zero]
+
 @[simp, grind =] theorem realize_one {α : Type*} (v : α → M) :
     Term.realize v (1 : Language.buchi.Term α) = buchiSucc M (buchiZero M) := by
   change Term.realize v (succTerm zeroTerm) = buchiSucc M (buchiZero M); simp
+
 @[simp, grind =] theorem realize_add {α : Type*} (v : α → M) (t₁ t₂ : Language.buchi.Term α) :
     Term.realize v (t₁ + t₂) = buchiAdd M (Term.realize v t₁) (Term.realize v t₂) := by
   change Term.realize v (addTerm t₁ t₂) = _; rw [addTerm, Term.realize_functions_apply₂, funMap_add]
   rfl
+
 @[simp, grind =] theorem realize_vpTerm {α : Type*} (v : α → M) (t : Language.buchi.Term α) :
     Term.realize v (vpTerm t) = buchiVp M (Term.realize v t) := by
   rw [vpTerm, Term.realize_functions_apply₁, funMap_vp, Matrix.cons_val_zero]
@@ -539,10 +619,13 @@ def buchiStructureNat (p : ℕ) : Language.buchi.Structure ℕ where
 
 @[simp] theorem buchiZero_buchiStructureNat (p : ℕ) :
     @buchiZero ℕ (buchiStructureNat p) = 0 := rfl
+
 @[simp] theorem buchiSucc_buchiStructureNat (p x : ℕ) :
     @buchiSucc ℕ (buchiStructureNat p) x = x + 1 := rfl
+
 @[simp] theorem buchiAdd_buchiStructureNat (p x y : ℕ) :
     @buchiAdd ℕ (buchiStructureNat p) x y = x + y := rfl
+
 @[simp] theorem buchiVp_buchiStructureNat (p x : ℕ) :
     @buchiVp ℕ (buchiStructureNat p) x = Nat.powVal p x := rfl
 
@@ -580,14 +663,18 @@ def buchiStructureNat (p : ℕ) : Language.buchi.Structure ℕ where
 /-- The complete first-order theory of base-`p` Büchi arithmetic `(ℕ, 0, S, +, V_p)`. -/
 def buchiTheory (p : ℕ) : Language.buchi.Theory :=
   @Language.completeTheory Language.buchi ℕ (buchiStructureNat p)
+
 /-- Definitional equation unfolding `buchiTheory p`. -/
 theorem buchiTheory_def (p : ℕ) :
     buchiTheory p = @Language.completeTheory Language.buchi ℕ (buchiStructureNat p) := rfl
+
 @[simp, grind =] theorem mem_buchiTheory_iff (p : ℕ) (φ : Language.buchi.Sentence) :
     φ ∈ buchiTheory p ↔ @Sentence.Realize Language.buchi ℕ (buchiStructureNat p) φ := Iff.rfl
+
 /-- `buchiTheory p` is a complete first-order theory for every `p`. -/
 theorem buchiTheory_isComplete (p : ℕ) : (buchiTheory p).IsComplete :=
   @Language.completeTheory.isComplete Language.buchi ℕ (buchiStructureNat p) inferInstance
+
 /-- `ℕ` with `buchiStructureNat p` is a model of `buchiTheory p`. -/
 theorem models_buchiTheory_nat (p : ℕ) :
     @Theory.Model Language.buchi ℕ (buchiStructureNat p) (buchiTheory p) :=
@@ -598,6 +685,7 @@ theorem mem_buchiTheory_four_vp_eight :
     ((vpTerm ((4 : Language.buchi.Term _) + 4) =' 4) : Language.buchi.Sentence) ∈
       buchiTheory 4 := by
   rw [mem_buchiTheory_iff]; simp [Sentence.Realize, Formula.Realize, Nat.powVal_four_eight]
+
 /-- Concrete negative witness: `V_4(4 + 4) = 8` does not belong to `buchiTheory 4`. -/
 theorem not_mem_buchiTheory_four_vp_eight_eq_eight :
     ((vpTerm ((4 : Language.buchi.Term _) + 4) =' 8) : Language.buchi.Sentence) ∉
@@ -618,12 +706,16 @@ def presburgerToBuchiTerm : Language.presburger.Term α → Language.buchi.Term 
 
 @[simp, grind =] theorem presburgerToBuchiTerm_var (a : α) :
     presburgerToBuchiTerm (.var a : Language.presburger.Term α) = .var a := rfl
+
 @[simp, grind =] theorem presburgerToBuchiTerm_zero :
     presburgerToBuchiTerm (0 : Language.presburger.Term α) = 0 := rfl
+
 @[simp, grind =] theorem presburgerToBuchiTerm_one :
     presburgerToBuchiTerm (1 : Language.presburger.Term α) = 1 := rfl
+
 @[simp, grind =] theorem presburgerToBuchiTerm_add (t₁ t₂ : Language.presburger.Term α) :
     presburgerToBuchiTerm (t₁ + t₂) = presburgerToBuchiTerm t₁ + presburgerToBuchiTerm t₂ := rfl
+
 @[simp, grind =] theorem presburgerToBuchiTerm_natCast (n : ℕ) :
     presburgerToBuchiTerm (n : Language.presburger.Term α) = n := by
   induction n with
@@ -631,11 +723,13 @@ def presburgerToBuchiTerm : Language.presburger.Term α → Language.buchi.Term 
   | succ n ih =>
     rw [Language.presburger.natCast_succ, presburgerToBuchiTerm_add, ih,
       presburgerToBuchiTerm_one, natCast_succ]
+
 @[simp, grind =] theorem presburgerToBuchiTerm_nsmul (n : ℕ) (t : Language.presburger.Term α) :
     presburgerToBuchiTerm (n • t) = n • presburgerToBuchiTerm t := by
   induction n with
   | zero => rfl
   | succ n ih => rw [Language.presburger.succ_nsmul, presburgerToBuchiTerm_add, ih, succ_nsmul]
+
 @[simp, grind =] theorem presburgerToBuchiTerm_relabel (g : α → β)
     (t : Language.presburger.Term α) :
     presburgerToBuchiTerm (t.relabel g) = (presburgerToBuchiTerm t).relabel g := by
@@ -655,38 +749,49 @@ section FormulaTransLemmas
 variable {n : ℕ}
 @[simp, grind =] theorem presburgerToBuchiFormula_falsum :
     presburgerToBuchiFormula (.falsum : Language.presburger.BoundedFormula α n) = .falsum := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_bot :
     presburgerToBuchiFormula (⊥ : Language.presburger.BoundedFormula α n) = ⊥ := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_equal
     (t₁ t₂ : Language.presburger.Term (α ⊕ Fin n)) :
     presburgerToBuchiFormula (t₁ =' t₂) =
       (presburgerToBuchiTerm t₁) =' (presburgerToBuchiTerm t₂) := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_imp
     (φ ψ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula (φ.imp ψ) =
       (presburgerToBuchiFormula φ).imp (presburgerToBuchiFormula ψ) := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_all
     (φ : Language.presburger.BoundedFormula α (n + 1)) :
     presburgerToBuchiFormula (∀' φ) = ∀' (presburgerToBuchiFormula φ) := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_not (φ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula (∼φ) = ∼(presburgerToBuchiFormula φ) := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_top :
     presburgerToBuchiFormula (⊤ : Language.presburger.BoundedFormula α n) = ⊤ := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_inf
     (φ ψ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula (φ ⊓ ψ) = presburgerToBuchiFormula φ ⊓ presburgerToBuchiFormula ψ :=
   rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_sup
     (φ ψ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula (φ ⊔ ψ) = presburgerToBuchiFormula φ ⊔ presburgerToBuchiFormula ψ :=
   rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_ex
     (φ : Language.presburger.BoundedFormula α (n + 1)) :
     presburgerToBuchiFormula (∃' φ) = ∃' (presburgerToBuchiFormula φ) := rfl
+
 @[simp, grind =] theorem presburgerToBuchiFormula_alls
     (φ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula φ.alls = (presburgerToBuchiFormula φ).alls := by
   induction n with | zero => rfl | succ n ih => exact ih (∀' φ)
+
 @[simp, grind =] theorem presburgerToBuchiFormula_exs
     (φ : Language.presburger.BoundedFormula α n) :
     presburgerToBuchiFormula φ.exs = (presburgerToBuchiFormula φ).exs := by

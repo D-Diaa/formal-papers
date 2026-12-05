@@ -46,6 +46,7 @@ private lemma norm_apply_of_mem_unitary {G H : Type*} [Group G] [NormedAddCommGr
     (hunit : ∀ g, π g ∈ unitary (H →L[ℂ] H)) (g : G) (x : H) : ‖π g x‖ = ‖x‖ :=
   (ContRepresentation.isUnitary_iff_norm_map π).mp
     ((ContRepresentation.isUnitary_iff_mem_unitary π).mpr hunit) g x
+
 /-- Unitary spherical Hecke operator eigenvalue bound in terms of double-coset cardinality. -/
 theorem norm_esymm_le_card_of_isUnitary_of_hasUnramifiedSatakeParameter {n : ℕ} {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -76,6 +77,7 @@ theorem norm_esymm_le_card_of_isUnitary_of_hasUnramifiedSatakeParameter {n : ℕ
   rw [hsum, norm_smul, norm_mul, Complex.norm_natCast_cpow_of_pos
     (Nat.zero_lt_of_lt (NumberField.HeightOneSpectrum.one_lt_absNorm v)), Complex.ofReal_re] at hlhs
   exact le_of_mul_le_mul_right hlhs (norm_pos_iff.mpr hx₀)
+
 /-- Unitary Satake determinant modulus identity $\|\prod_j \alpha_j\| = 1$ for $n \ge 1$. -/
 theorem norm_prod_satake_eq_one_of_isUnitary_of_hasUnramifiedSatakeParameter {n : ℕ} (hn : 1 ≤ n)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -83,6 +85,7 @@ theorem norm_prod_satake_eq_one_of_isUnitary_of_hasUnramifiedSatakeParameter {n 
     (hunit : ∀ g, π g ∈ unitary (H →L[ℂ] H)) {v : HeightOneSpectrum (𝓞 F)} {α : Fin n → ℂˣ}
     (hα : HasUnramifiedSatakeParameter π v α) : ‖∏ j : Fin n, (α j : ℂ)‖ = 1 :=
   AdelicRankinSelberg.QuotientHaar.norm_prod_satake_eq_one_of_unitary hn hunit hα
+
 /-- Unramified partial Rankin–Selberg ideal Dirichlet coefficients away from $S$. -/
 def partialRankinSelbergLIdealCoeff {m m' : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin m → ℂˣ) (β : HeightOneSpectrum (𝓞 F) → Fin m' → ℂˣ) :
@@ -90,6 +93,7 @@ def partialRankinSelbergLIdealCoeff {m m' : ℕ} (S : Finset (HeightOneSpectrum 
   fun I ↦ unramifiedRankinCoeff
     (fun v ↦ @ite _ (v ∈ S) (Classical.propDecidable _) 0 (fun i ↦ (α v i : ℂ)))
     (fun v ↦ @ite _ (v ∈ S) (Classical.propDecidable _) 0 (fun j ↦ (β v j : ℂ))) (I : Ideal (𝓞 F))
+
 /-- Unramified partial self-Rankin–Selberg ideal Dirichlet coefficients away from $S$. -/
 def partialSelfRankinLIdealCoeff {n : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) : IdealArithmeticFunction F :=
@@ -111,6 +115,7 @@ theorem partialSelfRankinLIdealCoeff_apply {n : ℕ} (S : Finset (HeightOneSpect
 private def conjUnits {n : ℕ} (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) : HeightOneSpectrum (𝓞 F)
     → Fin n → ℂˣ :=
   fun v j ↦ Units.mk0 (star (α v j : ℂ)) (star_ne_zero.mpr (Units.ne_zero (α v j)))
+
 private lemma partialSelfRankin_eq_rankin_conjUnits {n : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) : partialSelfRankinLIdealCoeff S α =
     partialRankinSelbergLIdealCoeff S α (conjUnits α) := by
@@ -121,6 +126,7 @@ private lemma partialSelfRankin_eq_rankin_conjUnits {n : ℕ} (S : Finset (Heigh
     unramifiedRankinCoeff_of_ne_bot _ _ (nonZeroDivisors.coe_ne_zero I)]
   exact Finset.prod_congr rfl fun p _ ↦
     if hp : p ∈ S then by simp [hp] else by simp [hp, conjUnits]
+
 private lemma partialStandardLIdealCoeff_eq_rankin_one {n : ℕ}
     (S : Finset (HeightOneSpectrum (𝓞 F))) (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) :
     partialStandardLIdealCoeff S α =
@@ -131,6 +137,7 @@ private lemma partialStandardLIdealCoeff_eq_rankin_one {n : ℕ}
     unramifiedRankinCoeff_of_ne_bot _ _ (nonZeroDivisors.coe_ne_zero I),
     unramifiedRankinCoeff_of_ne_bot _ _ (nonZeroDivisors.coe_ne_zero I)]
   exact Finset.prod_congr rfl fun p _ ↦ if hp : p ∈ S then by simp [hp] else by simp [hp]
+
 /-- Coprime multiplicativity of `partialRankinSelbergLIdealCoeff`. -/
 theorem partialRankinSelbergLIdealCoeff_isMultiplicative {m m' : ℕ}
     (S : Finset (HeightOneSpectrum (𝓞 F))) (α : HeightOneSpectrum (𝓞 F) → Fin m → ℂˣ)
@@ -143,12 +150,14 @@ theorem partialRankinSelbergLIdealCoeff_isMultiplicative {m m' : ℕ}
   exact h𝔪_max.ne_top (Ideal.isUnit_iff.mp
     (hIJ (Ideal.dvd_iff_le.mpr (le_sup_left.trans hle))
       (Ideal.dvd_iff_le.mpr (le_sup_right.trans hle))))
+
 /-- Coprime multiplicativity of `AutomorphicForm.partialStandardLIdealCoeff`. -/
 theorem partialStandardLIdealCoeff_isMultiplicative {n : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) : (partialStandardLIdealCoeff S α).IsMultiplicative
     :=
   partialStandardLIdealCoeff_eq_rankin_one S α ▸
     partialRankinSelbergLIdealCoeff_isMultiplicative S α _
+
 /-- Coprime multiplicativity of `partialSelfRankinLIdealCoeff`. -/
 theorem partialSelfRankinLIdealCoeff_isMultiplicative {n : ℕ}
     (S : Finset (HeightOneSpectrum (𝓞 F))) (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) :
@@ -166,19 +175,23 @@ private lemma prod_rpow_nonneg {ι : Type*} (T : Finset ι) (f : ι → ℝ) (hf
         Real.mul_rpow (hf a (Finset.mem_insert_self a R))
           (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
         ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))]
+
 private lemma aeval_hsymm_fin_one_prod (c : ℂ) (k : ℕ) : MvPolynomial.aeval
     (fun _ : Fin 1 × Fin 1 ↦ c) (MvPolynomial.hsymm (Fin 1 × Fin 1) ℂ k) = c ^ k := by
   have h := congrArg (PowerSeries.coeff k)
     (TauCeti.mk_aeval_hsymm_eq_prod_mk_pow (R := ℂ) (fun _ : Fin 1 × Fin 1 ↦ c))
   rwa [PowerSeries.coeff_mk, Fintype.prod_prod_type, Fin.prod_univ_one, Fin.prod_univ_one,
     PowerSeries.coeff_mk] at h
+
 private def divPowIdeal : ℕ → IdealArithmeticFunction F
   | 0 => IdealArithmeticFunction.delta
   | m + 1 => (divPowIdeal m).convolution 1
+
 private lemma divPowIdeal_isMultiplicative : ∀ m : ℕ, (divPowIdeal (F := F) m).IsMultiplicative
   | 0 => IdealArithmeticFunction.isMultiplicative_delta
   | m + 1 =>
       (divPowIdeal_isMultiplicative m).convolution IdealArithmeticFunction.isMultiplicative_one
+
 private lemma divPowIdeal_nonneg : ∀ (m : ℕ) (I : (Ideal (𝓞 F))⁰), 0 ≤ divPowIdeal m I
   | 0, I => by
       rcases eq_or_ne I 1 with rfl | hI
@@ -187,6 +200,7 @@ private lemma divPowIdeal_nonneg : ∀ (m : ℕ) (I : (Ideal (𝓞 F))⁰), 0 �
   | m + 1, I => by
       rw [divPowIdeal, IdealArithmeticFunction.convolution_apply]
       exact Finset.sum_nonneg fun q _ ↦ mul_nonneg (divPowIdeal_nonneg m q.1) (by simp)
+
 private lemma summable_idealTerm_divPowIdeal {s : ℂ} (hs : 1 < s.re) :
     ∀ m : ℕ, Summable (idealTerm F (divPowIdeal m) s)
   | 0 => summable_of_ne_finset_zero (s := {1}) fun I hI ↦ by
@@ -194,6 +208,7 @@ private lemma summable_idealTerm_divPowIdeal {s : ℂ} (hs : 1 < s.re) :
       rw [divPowIdeal, idealTerm_def, IdealArithmeticFunction.delta_of_ne_one hI, zero_div]
   | m + 1 => summable_idealTerm_convolution (summable_idealTerm_divPowIdeal hs m)
       ((summable_idealTerm_one_iff (K := F)).mpr hs)
+
 private lemma card_piAntidiag_le_divPowIdeal (v : HeightOneSpectrum (𝓞 F)) :
     ∀ (m k : ℕ), ((Finset.piAntidiag (Finset.univ : Finset (Fin m)) k).card : ℝ) ≤
       (divPowIdeal m (v.primeIdealPow k)).re
@@ -224,6 +239,7 @@ private lemma card_piAntidiag_le_divPowIdeal (v : HeightOneSpectrum (𝓞 F)) :
         Complex.re_sum]
       exact Finset.sum_le_sum fun e _ ↦ by
         simpa using card_piAntidiag_le_divPowIdeal v m e.1
+
 /-- Absolute ideal-series convergence of `partialRankinSelbergLIdealCoeff` on $\{1 + \theta_1 +
 \theta_2 < \mathrm{Re}(s)\}$ under local $\theta$-bounds outside $S$. -/
 theorem summable_idealTerm_partialRankinSelbergLIdealCoeff_of_norm_le_rpow {m m' : ℕ}
@@ -294,6 +310,7 @@ theorem summable_idealTerm_partialRankinSelbergLIdealCoeff_of_norm_le_rpow {m m'
       (fun γ _ ↦ funext fun q ↦ congrArg γ (finProdFinEquiv.symm_apply_apply q))
       (fun δ _ ↦ funext fun r ↦ congrArg δ (finProdFinEquiv.apply_symm_apply r))]
     exact card_piAntidiag_le_divPowIdeal p (m * m') _
+
 /-- Absolute ideal-series convergence of `partialStandardLIdealCoeff` on $\{1 + \theta <
 \mathrm{Re}(s)\}$. -/
 theorem summable_idealTerm_partialStandardLIdealCoeff_of_norm_le_rpow {n : ℕ}
@@ -303,6 +320,7 @@ theorem summable_idealTerm_partialStandardLIdealCoeff_of_norm_le_rpow {n : ℕ}
   rw [partialStandardLIdealCoeff_eq_rankin_one]
   exact summable_idealTerm_partialRankinSelbergLIdealCoeff_of_norm_le_rpow hα
     (θ₂ := 0) (fun _ _ _ ↦ by simp) (by linarith)
+
 /-- Holomorphy of the partial standard automorphic $L$-series on $\{1 + \theta < \mathrm{Re}(s)\}$.
 -/
 theorem analyticOnNhd_LSeries_partialStandardLIdealCoeff_of_norm_le_rpow {n : ℕ}
@@ -326,6 +344,7 @@ private lemma aeval_zero_hsymm_of_ne_zero (ι : Type*) [Fintype ι] [DecidableEq
     exact hk ((Finset.mem_piAntidiag.mp hγ).1.symm.trans (Finset.sum_eq_zero hall))
   rw [map_prod]
   exact Finset.prod_eq_zero (Finset.mem_univ q₀) (by simp [zero_pow hq₀])
+
 private lemma mk_geom_mul_one_sub (a : ℂ) : PowerSeries.mk (fun k ↦ a ^ k) *
     (1 - PowerSeries.C a * PowerSeries.X) = 1 := by
   ext k
@@ -334,6 +353,7 @@ private lemma mk_geom_mul_one_sub (a : ℂ) : PowerSeries.mk (fun k ↦ a ^ k) *
   · rw [mul_sub, mul_one, map_sub, ← mul_assoc, PowerSeries.coeff_succ_mul_X,
       PowerSeries.coeff_mul_C, PowerSeries.coeff_mk, PowerSeries.coeff_mk,
       PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero k), pow_succ, sub_self]
+
 private lemma coe_prod_polynomial {ι : Type*} (T : Finset ι) (f : ι → Polynomial ℂ) :
     ((∏ i ∈ T, f i : Polynomial ℂ) : PowerSeries ℂ) = ∏ i ∈ T, (f i : PowerSeries ℂ) := by
   classical
@@ -341,6 +361,7 @@ private lemma coe_prod_polynomial {ι : Type*} (T : Finset ι) (f : ι → Polyn
   | empty => simp
   | insert a R haR ih =>
       rw [Finset.prod_insert haR, Finset.prod_insert haR, Polynomial.coe_mul, ih]
+
 private lemma tsum_hsymm_mul_prod_one_sub_eq_one {m m' : ℕ} (u : Fin m → ℂ) (w : Fin m' → ℂ) {z : ℂ}
     (hsum : Summable fun k : ℕ ↦ MvPolynomial.aeval (fun q : Fin m × Fin m' ↦ u q.1 * w q.2)
       (MvPolynomial.hsymm (Fin m × Fin m') ℂ k) * z ^ k) :
@@ -391,6 +412,7 @@ private lemma tsum_hsymm_mul_prod_one_sub_eq_one {m m' : ℕ} (u : Fin m → ℂ
   · simp
   · intro k hk
     rw [PowerSeries.coeff_one, ite_eq_right hk, zero_mul]
+
 /-- Closed-form Euler factor and nonvanishing for `partialRankinSelbergLIdealCoeff` at every point
 of absolute ideal-series convergence. -/
 theorem eulerFactor_partialRankinSelbergLIdealCoeff_eq {m m' : ℕ}
@@ -448,6 +470,7 @@ private lemma hasProd_partialRankinSelberg {m m' : ℕ} {S : Finset (HeightOneSp
       (eulerFactor_partialRankinSelbergLIdealCoeff_eq hs v).1.symm,
     D.LSeries_ne_zero_of_forall_eulerFactor_ne_zero hs fun v ↦
       (eulerFactor_partialRankinSelbergLIdealCoeff_eq hs v).2⟩
+
 private lemma hasProd_and_ne_zero_partialStandardL_of_summable {n : ℕ}
     {S : Finset (HeightOneSpectrum (𝓞 F))} {α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ} {s : ℂ}
     (hs : Summable (idealTerm F (partialStandardLIdealCoeff S α) s)) : HasProd
@@ -459,6 +482,7 @@ private lemma hasProd_and_ne_zero_partialStandardL_of_summable {n : ℕ}
   rw [partialStandardLIdealCoeff_eq_rankin_one S α] at hs ⊢
   obtain ⟨hp, hne⟩ := hasProd_partialRankinSelberg hs
   exact ⟨hp.congr_fun fun v ↦ if hv : v ∈ S then by simp [hv] else by simp [hv], hne⟩
+
 /-- Analytic Euler product `HasProd` and nonvanishing for `partialStandardLIdealCoeff` on $\{1 +
 \theta < \mathrm{Re}(s)\}$. -/
 theorem hasProd_and_ne_zero_partialStandardLIdealCoeff_of_norm_le_rpow {n : ℕ}
@@ -471,6 +495,7 @@ theorem hasProd_and_ne_zero_partialStandardLIdealCoeff_of_norm_le_rpow {n : ℕ}
     LSeries (normCoeff F (partialStandardLIdealCoeff S α)) s ≠ 0 :=
   hasProd_and_ne_zero_partialStandardL_of_summable
     (summable_idealTerm_partialStandardLIdealCoeff_of_norm_le_rpow hα hs)
+
 /-- Unit-bound standard $L$-series convergence, Euler product, and nonvanishing on $\{1 <
 \mathrm{Re}(s)\}$ whenever $\|\alpha_{v, j}\| \le 1$ outside $S$. -/
 theorem LSeries_partialStandardLIdealCoeff_ne_zero_of_norm_le_one {n : ℕ}
@@ -486,6 +511,7 @@ theorem LSeries_partialStandardLIdealCoeff_ne_zero_of_norm_le_one {n : ℕ}
   have hs0 : 1 + (0 : ℝ) < s.re := by linarith
   exact ⟨summable_idealTerm_partialStandardLIdealCoeff_of_norm_le_rpow hα0 hs0,
     hasProd_and_ne_zero_partialStandardLIdealCoeff_of_norm_le_rpow hα0 hs0⟩
+
 /-- Every ideal Dirichlet coefficient of `partialSelfRankinLIdealCoeff` is nonnegative. -/
 theorem partialSelfRankinLIdealCoeff_nonneg {n : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ) (I : (Ideal (𝓞 F))⁰) : 0 ≤
@@ -504,6 +530,7 @@ private lemma norm_sq_unramifiedRankinCoeff_le {m m' : ℕ} (A : HeightOneSpectr
   exact (pow_le_pow_left₀ (norm_nonneg _)
     ((norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ ↦ by rw [norm_mul])) 2).trans
     (Finset.sum_mul_sq_le_sq_mul_sq _ _ _)
+
 /-- Schur Cauchy–Schwarz bound $\|\lambda_\pi^S(I)\|^2 \le \mathrm{Re}\,\lambda_{\pi \times
 \tilde\pi}^S(I)$. -/
 theorem norm_sq_partialStandardLIdealCoeff_le_selfRankin_re {n : ℕ}
@@ -520,6 +547,7 @@ theorem norm_sq_partialStandardLIdealCoeff_le_selfRankin_re {n : ℕ}
     refine Finset.prod_eq_one fun _ _ ↦ ?_
     rw [show (fun _ : Fin 1 × Fin 1 ↦ (1 : ℂ) * star (1 : ℂ)) = fun _ ↦ (1 : ℂ) from
       funext fun _ ↦ by simp, aeval_hsymm_fin_one_prod, one_pow], Complex.one_re, mul_one] at hcs
+
 private lemma norm_sq_lt_inv_of_summable_selfRankin_pow {n : ℕ} (u : Fin n → ℂˣ) {R : ℝ}
     (hR : 0 < R) (hsum : Summable fun k : ℕ ↦
       ‖MvPolynomial.aeval (fun q : Fin n × Fin n ↦ (u q.1 : ℂ) * star (u q.2 : ℂ))
@@ -542,6 +570,7 @@ private lemma norm_sq_lt_inv_of_summable_selfRankin_pow {n : ℕ} (u : Fin n →
         exact_mod_cast mul_inv_cancel₀ hr_pos.ne', sub_self]))
   rw [hfac0, mul_zero] at hprod1
   exact zero_ne_one hprod1
+
 private lemma abscissaOfAbsConv_le_of_analyticOnNhd_gt {f : IdealArithmeticFunction F}
     (hf_nn : ∀ I, 0 ≤ f I) {σ₀ σ₁ : ℝ} (hconv : Summable (idealTerm F f σ₀)) {G : ℂ → ℂ}
     (hG_an : AnalyticOnNhd ℂ G {s : ℂ | σ₁ < s.re})
@@ -585,6 +614,7 @@ private lemma abscissaOfAbsConv_le_of_analyticOnNhd_gt {f : IdealArithmeticFunct
   have habs_s : LSeries.abscissaOfAbsConv a < s.re := habs1.trans_lt (EReal.coe_lt_coe_iff.mpr hs)
   exact ⟨summable_idealTerm_of_nonneg F f hf_nn (LSeriesSummable_of_abscissaOfAbsConv_lt_re habs_s),
     hF_eq s hs habs_s⟩
+
 /-- Landau abscissa bound for `partialSelfRankinLIdealCoeff` on $\{1 < \mathrm{Re}(s)\}$. -/
 theorem abscissaOfAbsConv_partialSelfRankinL_le_one {n : ℕ} {S : Finset (HeightOneSpectrum (𝓞 F))}
     {α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ} {σ₀ : ℝ}
@@ -607,6 +637,7 @@ theorem abscissaOfAbsConv_partialSelfRankinL_le_one {n : ℕ} {S : Finset (Heigh
   refine ⟨h.1, fun s hs ↦ ⟨(h.2 s hs).1, ?_⟩⟩
   exact (div_eq_iff (sub_ne_zero.mpr fun h1 ↦ by simp [h1] at hs)).mp (h.2 s hs).2 ▸
     mul_comm _ (s - 1)
+
 /-- Weak Jacquet–Shalika local bound $\|\alpha_{v, j}\| \le N(v)^{1/2}$ from `abscissaOfAbsConv ≤
 1`. -/
 theorem norm_satake_le_absNorm_rpow_half_of_selfRankin_abscissa_le_one {n : ℕ}
@@ -644,6 +675,7 @@ theorem norm_satake_le_absNorm_rpow_half_of_selfRankin_abscissa_le_one {n : ℕ}
   simpa only [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _),
     show ((2 : ℕ) : ℝ) * (1 / 2 : ℝ) = 1 by norm_num, Real.rpow_one] using
     Real.rpow_le_rpow (sq_nonneg _) hsq_le (by positivity : (0 : ℝ) ≤ 1 / 2)
+
 /-- Rankin–Selberg positivity convergence, Euler product, and nonvanishing of
 `partialStandardLIdealCoeff` on $\{1 < \mathrm{Re}(s)\}$ without assuming Ramanujan. -/
 theorem summable_and_ne_zero_partialStandardL_of_selfRankin_abscissa_le_one {n : ℕ}
@@ -667,11 +699,13 @@ theorem summable_and_ne_zero_partialStandardL_of_selfRankin_abscissa_le_one {n :
       sq_nonneg (‖partialStandardLIdealCoeff S α I‖ - 1),
       norm_nonneg (partialStandardLIdealCoeff S α I)]
   exact ⟨hsum_std, hasProd_and_ne_zero_partialStandardL_of_summable hsum_std⟩
+
 private def rectDiagram (N c : ℕ) : YoungDiagram where
   cells := Finset.range N ×ˢ Finset.range c
   isLowerSet := fun _ _ hab ha ↦ by
     rw [Finset.mem_coe, Finset.mem_product, Finset.mem_range, Finset.mem_range] at ha ⊢
     exact ⟨lt_of_le_of_lt hab.1 ha.1, lt_of_le_of_lt hab.2 ha.2⟩
+
 private lemma schurEval_rectDiagram (N c : ℕ) (u : Fin N → ℂ) : (rectDiagram N c).card = N * c ∧
     schurEval N u (rectDiagram N c) = (∏ i : Fin N, u i) ^ c := by
   refine ⟨by rw [YoungDiagram.card, rectDiagram, Finset.card_product, Finset.card_range,
@@ -706,6 +740,7 @@ private lemma schurEval_rectDiagram (N c : ℕ) (u : Fin N → ℂ) : (rectDiagr
   rw [schurEval_def, TauCeti.diagramSchurPoly_eq_prod_X_pow_mul_of_rowLen_eq_add ℂ hbot hrect hrow,
     map_mul, map_pow, map_prod, ← schurEval_def, schurEval_bot, mul_one]
   exact congrArg (· ^ c) (Finset.prod_congr rfl fun i _ ↦ MvPolynomial.aeval_X u i)
+
 private lemma primeIdealOrd_pow_nz (I : (Ideal (𝓞 F))⁰) :
     ∀ (m : ℕ) (p : HeightOneSpectrum (𝓞 F)),
       primeIdealOrd ((I ^ m : (Ideal (𝓞 F))⁰) : Ideal (𝓞 F)) p =
@@ -716,6 +751,7 @@ private lemma primeIdealOrd_pow_nz (I : (Ideal (𝓞 F))⁰) :
         primeIdealOrd_mul (nonZeroDivisors.coe_ne_zero (I ^ m)) (nonZeroDivisors.coe_ne_zero I),
         primeIdealOrd_pow_nz I m p]
       ring
+
 private lemma pow_injective_nz {m : ℕ} (hm : 1 ≤ m) : Function.Injective
     (fun I : (Ideal (𝓞 F))⁰ ↦ I ^ m) := fun I J h ↦
   Subtype.ext (eq_of_primeIdealOrd_eq (nonZeroDivisors.coe_ne_zero I)
@@ -723,6 +759,7 @@ private lemma pow_injective_nz {m : ℕ} (hm : 1 ≤ m) : Function.Injective
       have hp := congrArg (fun K : (Ideal (𝓞 F))⁰ ↦ primeIdealOrd (K : Ideal (𝓞 F)) p) h
       rw [primeIdealOrd_pow_nz, primeIdealOrd_pow_nz] at hp
       exact Nat.eq_of_mul_eq_mul_left (by omega) hp)
+
 private lemma not_summable_idealTerm_ofBadPrimes_one (T : Finset (HeightOneSpectrum (𝓞 F))) :
     ¬ Summable (idealTerm F (MultiplicativeIdealWeight.ofBadPrimes (T : Set (HeightOneSpectrum
       (𝓞 F))) T.finite_toSet).toIdealArithmeticFunction (1 : ℂ)) := by
@@ -748,6 +785,7 @@ private lemma not_summable_idealTerm_ofBadPrimes_one (T : Finset (HeightOneSpect
   exact TauCeti.dedekindZeta_residue_mul_prod_one_sub_absNorm_cpow_neg_one_ne_zero T
     (tendsto_nhds_unique (TauCeti.tendsto_sub_one_mul_LSeries_ofBadPrimes T)
       (tendsto_zero_iff_norm_tendsto_zero.mpr hnorm_tend))
+
 private lemma not_analyticOnNhd_re_pos_of_unitDet_selfRankin {m : ℕ} (hm : 1 ≤ m)
     (T : Finset (HeightOneSpectrum (𝓞 F))) (A : HeightOneSpectrum (𝓞 F) → Fin m → ℂ)
     (hdet : ∀ v ∉ T, ‖∏ i : Fin m, A v i‖ = 1) {σ₀ : ℝ}
@@ -799,6 +837,7 @@ private lemma not_analyticOnNhd_re_pos_of_unitDet_selfRankin {m : ℕ} (hm : 1 �
       (fun _ _ ↦ sq_nonneg _) hμ_mem
   · rw [ite_eq_right hIT, norm_zero, zero_div]
     exact div_nonneg (norm_nonneg _) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+
 /-- Nonvanishing of the self-Rankin–Selberg residue at $s = 1$ under unit determinant modulus. -/
 theorem selfRankin_residue_ne_zero {n : ℕ} (hn : 1 ≤ n) {S : Finset (HeightOneSpectrum (𝓞 F))}
     {α : HeightOneSpectrum (𝓞 F) → Fin n → ℂˣ} (hdet : ∀ v ∉ S, ‖∏ j : Fin n, (α v j : ℂ)‖ = 1)
@@ -819,10 +858,12 @@ theorem selfRankin_residue_ne_zero {n : ℕ} (hn : 1 ≤ n) {S : Finset (HeightO
       change dslope G_RS 1 s = LSeries (normCoeff F (partialSelfRankinLIdealCoeff S α)) s
       rw [dslope_of_ne G_RS hs1, slope_def_field, hG1, sub_zero, hRS_eq s hs,
         mul_div_cancel_left₀ _ (sub_ne_zero.mpr hs1)]
+
 private lemma analyticAt_one_sub_mul_cpow (c q : ℂ) (hq : q ≠ 0) (z : ℂ) : AnalyticAt ℂ
     (fun s ↦ 1 - c * q ^ (-s)) z :=
   analyticAt_const.sub (analyticAt_const.mul
     (Differentiable.analyticAt (fun _ ↦ differentiableAt_id.neg.const_cpow (Or.inl hq)) z))
+
 /-- Strict Jacquet–Shalika local Satake bound $\|\alpha_{v, j}\| < N(v)^{1/2}$ from meromorphic
 self-Rankin–Selberg continuation with at most a simple pole at $s = 1$. -/
 theorem norm_satake_lt_absNorm_rpow_half_of_selfRankin_atMostSimplePole {n : ℕ} (hn : 1 ≤ n)
@@ -920,6 +961,7 @@ theorem norm_satake_lt_absNorm_rpow_half_of_selfRankin_atMostSimplePole {n : ℕ
         hRS_eq s (max_lt hs1 ((le_max_right 3 σ₀).trans_lt hs_max)),
         dslope_of_ne h₀ hs_ne1, slope_def_field, hh₀_one, sub_zero]
       field_simp [sub_ne_zero.mpr hs_ne1]
+
 /-- Unitary representation specialization of $\|\alpha_{v, j}\| < N(v)^{1/2}$. -/
 theorem norm_satake_lt_absNorm_rpow_half_of_isUnitary {n : ℕ} (hn : 1 ≤ n) {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -937,11 +979,13 @@ theorem norm_satake_lt_absNorm_rpow_half_of_isUnitary {n : ℕ} (hn : 1 ≤ n) {
     (fun w hw ↦ norm_prod_satake_eq_one_of_isUnitary_of_hasUnramifiedSatakeParameter hn hunit
       (hα w hw))
     hconv hRS_an hRS_eq hv j
+
 private def localLogEuler {m m' : ℕ} (S : Finset (HeightOneSpectrum (𝓞 F)))
     (α : HeightOneSpectrum (𝓞 F) → Fin m → ℂˣ) (β : HeightOneSpectrum (𝓞 F) → Fin m' → ℂˣ) (s : ℂ)
     (v : HeightOneSpectrum (𝓞 F)) : ℝ :=
   (Complex.log ((EulerProductData.mk (partialRankinSelbergLIdealCoeff S α β)
     (partialRankinSelbergLIdealCoeff_isMultiplicative S α β)).eulerFactor v s)).re
+
 private lemma norm_LSeries_eq_exp_tsum_localLogEuler {m m' : ℕ}
     {S : Finset (HeightOneSpectrum (𝓞 F))} {α : HeightOneSpectrum (𝓞 F) → Fin m → ℂˣ}
     {β : HeightOneSpectrum (𝓞 F) → Fin m' → ℂˣ} {s : ℂ}
@@ -956,12 +1000,14 @@ private lemma norm_LSeries_eq_exp_tsum_localLogEuler {m m' : ℕ}
     (fun v ↦ (eulerFactor_partialRankinSelbergLIdealCoeff_eq hs v).2),
     Complex.norm_exp, ← hre.tsum_eq]
   rfl
+
 private lemma localLogEuler_of_mem {m m' : ℕ} {S : Finset (HeightOneSpectrum (𝓞 F))}
     {α : HeightOneSpectrum (𝓞 F) → Fin m → ℂˣ} {β : HeightOneSpectrum (𝓞 F) → Fin m' → ℂˣ} {s : ℂ}
     (hs : Summable (idealTerm F (partialRankinSelbergLIdealCoeff S α β) s))
     {v : HeightOneSpectrum (𝓞 F)} (hv : v ∈ S) : localLogEuler S α β s v = 0 := by
   rw [localLogEuler, (eulerFactor_partialRankinSelbergLIdealCoeff_eq hs v).1, ite_eq_left hv,
     Complex.log_one, Complex.zero_re]
+
 private lemma ofBadPrimes_eq_partialRankinSelberg_one (S : Finset (HeightOneSpectrum (𝓞 F))) :
     (MultiplicativeIdealWeight.ofBadPrimes (S : Set (HeightOneSpectrum (𝓞 F)))
       S.finite_toSet).toIdealArithmeticFunction =
@@ -990,6 +1036,7 @@ private lemma ofBadPrimes_eq_partialRankinSelberg_one (S : Finset (HeightOneSpec
     simp only [hpS, ↓reduceIte, Pi.zero_apply, zero_mul]
     exact aeval_zero_hsymm_of_ne_zero (Fin 1 × Fin 1)
       ((mem_primeIdealSupport_iff _ p).mp hp_supp)
+
 private lemma local_threeFourOne_prod_nonneg {n : ℕ} (v : HeightOneSpectrum (𝓞 F)) (u : Fin n → ℂ)
     (hu : ∀ j, ‖u j‖ ≤ 1) {σ : ℝ} (hσ : 0 < σ) (t : ℝ) : 0 ≤ (3 * n : ℕ) *
       (Complex.log ((1 - (Ideal.absNorm v.asIdeal : ℂ) ^ (-(σ : ℂ)))⁻¹)).re + (4 : ℕ) *
@@ -1048,6 +1095,7 @@ private lemma local_threeFourOne_prod_nonneg {n : ℕ} (v : HeightOneSpectrum (�
   refine Finset.sum_nonneg fun j _ ↦ ?_
   simpa only [Nat.cast_ofNat] using
     TauCeti.LSeries.threeFourOne_re_neg_log_one_sub_nonneg ha0 ha1 (hz j)
+
 /-- Classical Hadamard–de la Vallée Poussin $3$–$4$–$1$ inequality for
 `AutomorphicForm.partialStandardLIdealCoeff` under unit local Satake bounds $\|\alpha_{v, j}\| \le
 1$. -/
@@ -1096,6 +1144,7 @@ theorem one_le_norm_partialStandardL_threeFourOne_of_norm_le_one {n : ℕ}
       Units.val_pow_eq_pow_val]
     exact local_threeFourOne_prod_nonneg v (fun j ↦ (α v j : ℂ)) (hα v hv)
       (zero_lt_one.trans hσ) t
+
 private lemma hasDerivAt_star_comp_star {f : ℂ → ℂ} {z f' : ℂ} (hf : HasDerivAt f f' (star z)) :
     HasDerivAt (fun w : ℂ ↦ star (f (star w))) (star f') z := by
   rw [hasDerivAt_iff_isLittleO_nhds_zero] at hf ⊢
@@ -1107,6 +1156,7 @@ private lemma hasDerivAt_star_comp_star {f : ℂ → ℂ} {z f' : ℂ} (hf : Has
     star (f (star z + star h) - f (star z) - star h • f') by
       simp [star_add, star_sub, smul_eq_mul, star_mul, mul_comm], norm_star]
   simpa only [norm_star] using hh
+
 private lemma analyticOnNhd_shift_im {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f {s : ℂ | 0 < s.re})
     (c : ℂ) (hc : c.re = 0) : AnalyticOnNhd ℂ (fun z ↦ f (z + c)) {s : ℂ | 0 < s.re} :=
   DifferentiableOn.analyticOnNhd
@@ -1115,6 +1165,7 @@ private lemma analyticOnNhd_shift_im {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f
         change 0 < (z + c).re
         simpa [hc] using hz)
     (isOpen_lt continuous_const Complex.continuous_re)
+
 private lemma star_absNorm_cpow (v : HeightOneSpectrum (𝓞 F)) (z : ℂ) : star
     ((Ideal.absNorm v.asIdeal : ℂ) ^ z) = (Ideal.absNorm v.asIdeal : ℂ) ^ (star z) := by
   set q : ℂ := (Ideal.absNorm v.asIdeal : ℂ)
@@ -1124,10 +1175,12 @@ private lemma star_absNorm_cpow (v : HeightOneSpectrum (𝓞 F)) (z : ℂ) : sta
       Complex.arg_ofReal_of_nonneg (Nat.cast_nonneg _)]
     exact Real.pi_ne_zero.symm
   simpa only [hq_st, ← RCLike.star_def] using (Complex.cpow_conj ((starRingEnd ℂ) q) z hq_arg).symm
+
 private lemma hasProd_star_complex {ι : Type*} {f : ι → ℂ} {a : ℂ} (hf : HasProd f a) : HasProd
     (fun i ↦ star (f i)) (star a) := by
   simpa only [HasProd, Function.comp_def, star_prod] using
     ((continuous_star (R := ℂ)).tendsto a).comp hf
+
 /-- Unified all-$t$ Landau and rectangular-Schur edge nonvanishing $L_{\mathrm{fn}}(1 + it) \neq 0$
 from meromorphic self-Rankin–Selberg continuation with at most a simple pole at $s = 1$. -/
 theorem standardLFunction_one_add_I_mul_ne_zero_of_selfRankin_atMostSimplePole {n : ℕ}
@@ -1301,6 +1354,7 @@ theorem standardLFunction_one_add_I_mul_ne_zero_of_selfRankin_atMostSimplePole {
         hprod4]
       dsimp only [g₁, g₂]
       field_simp [sub_ne_zero.mpr hs_ne1]
+
 /-- Closed half-plane nonvanishing ($\mathrm{Re}(s) \ge 1$) for any unitary representation $\pi$
 with unramified Satake parameters and meromorphic self-Rankin–Selberg continuation. -/
 theorem standardLFunction_ne_zero_of_one_le_re_of_selfRankin_atMostSimplePole {n : ℕ} (hn : 1 ≤ n)
@@ -1327,6 +1381,7 @@ theorem standardLFunction_ne_zero_of_one_le_re_of_selfRankin_atMostSimplePole {n
   · rw [show s = 1 + Complex.I * s.im from Complex.ext (by simp [← heq]) (by simp)]
     exact standardLFunction_one_add_I_mul_ne_zero_of_selfRankin_atMostSimplePole hdet hconv
       hRS_an hRS_eq hL_an hL_eq s.im
+
 /-- Unitary $\mathrm{GL}_1$ cuspidal automorphic representation via `AutomorphicForm.heckeGL1Rep`
 exhibiting unramified Satake parameters, strict Jacquet–Shalika local bounds $\|\alpha_{v, 0}\| <
 N(v)^{1/2}$, and closed half-plane nonvanishing $\mathrm{Re}(s) \ge 1$. -/

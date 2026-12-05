@@ -109,26 +109,37 @@ instance instSMulNat : SMul ℕ (CyclicPLocalRep k) := ⟨fun n V ↦ ⟨n • V
 instance instSMulInt : SMul ℤ (CyclicPLocalRep k) := ⟨fun n V ↦ ⟨n • V.trivCoeff, n • V.rotCoeff⟩⟩
 
 @[simp, grind =] lemma zero_trivCoeff : (0 : CyclicPLocalRep k).trivCoeff = 0 := rfl
+
 @[simp, grind =] lemma zero_rotCoeff (r : Fin k) : (0 : CyclicPLocalRep k).rotCoeff r = 0 := rfl
+
 @[simp, grind =] lemma add_trivCoeff (V W : CyclicPLocalRep k) :
     (V + W).trivCoeff = V.trivCoeff + W.trivCoeff := rfl
+
 @[simp, grind =] lemma add_rotCoeff (V W : CyclicPLocalRep k) (r : Fin k) :
     (V + W).rotCoeff r = V.rotCoeff r + W.rotCoeff r := rfl
+
 @[simp, grind =] lemma neg_trivCoeff (V : CyclicPLocalRep k) : (-V).trivCoeff = -V.trivCoeff := rfl
+
 @[simp, grind =] lemma neg_rotCoeff (V : CyclicPLocalRep k) (r : Fin k) :
     (-V).rotCoeff r = -V.rotCoeff r := rfl
+
 @[simp, grind =] lemma sub_trivCoeff (V W : CyclicPLocalRep k) :
     (V - W).trivCoeff = V.trivCoeff - W.trivCoeff := rfl
+
 @[simp, grind =] lemma sub_rotCoeff (V W : CyclicPLocalRep k) (r : Fin k) :
     (V - W).rotCoeff r = V.rotCoeff r - W.rotCoeff r := rfl
+
 @[simp, grind =] lemma nsmul_trivCoeff (n : ℕ) (V : CyclicPLocalRep k) :
     (n • V).trivCoeff = (n : ℤ) * V.trivCoeff := by
   change n • V.trivCoeff = (n : ℤ) * V.trivCoeff; simp
+
 @[simp, grind =] lemma nsmul_rotCoeff (n : ℕ) (V : CyclicPLocalRep k) (r : Fin k) :
     (n • V).rotCoeff r = (n : ℤ) * V.rotCoeff r := by
   change n • V.rotCoeff r = (n : ℤ) * V.rotCoeff r; simp
+
 @[simp, grind =] lemma zsmul_trivCoeff (n : ℤ) (V : CyclicPLocalRep k) :
     (n • V).trivCoeff = n * V.trivCoeff := rfl
+
 @[simp, grind =] lemma zsmul_rotCoeff (n : ℤ) (V : CyclicPLocalRep k) (r : Fin k) :
     (n • V).rotCoeff r = n * V.rotCoeff r := rfl
 
@@ -165,7 +176,9 @@ instance instAddCommGroup : AddCommGroup (CyclicPLocalRep k) where
 def one : CyclicPLocalRep k := ⟨1, 0⟩
 
 lemma one_def : (one : CyclicPLocalRep k) = ⟨1, 0⟩ := rfl
+
 @[simp, grind =] lemma one_trivCoeff : (one : CyclicPLocalRep k).trivCoeff = 1 := rfl
+
 @[simp, grind =] lemma one_rotCoeff (r : Fin k) : (one : CyclicPLocalRep k).rotCoeff r = 0 := rfl
 
 /-- `CyclicPLocalRep k` is nontrivial for every `k` since `0 ≠ one`. -/
@@ -176,7 +189,9 @@ instance instNontrivial : Nontrivial (CyclicPLocalRep k) :=
 def lam (r : Fin k) : CyclicPLocalRep k := ⟨0, fun s ↦ if s = r then 1 else 0⟩
 
 lemma lam_def (r : Fin k) : lam r = ⟨0, fun s ↦ if s = r then 1 else 0⟩ := rfl
+
 @[simp, grind =] lemma lam_trivCoeff (r : Fin k) : (lam r).trivCoeff = 0 := rfl
+
 @[simp, grind =] lemma lam_rotCoeff (r s : Fin k) :
     (lam r).rotCoeff s = if s = r then 1 else 0 := rfl
 
@@ -185,7 +200,9 @@ $k \le r$. -/
 def lamNat (k r : ℕ) : CyclicPLocalRep k := if h : r < k then lam ⟨r, h⟩ else 2 • one
 
 lemma lamNat_def (k r : ℕ) : lamNat k r = if h : r < k then lam ⟨r, h⟩ else 2 • one := rfl
+
 @[simp] lemma lamNat_of_lt {r : ℕ} (hr : r < k) : lamNat k r = lam ⟨r, hr⟩ := by simp [lamNat, hr]
+
 @[simp] lemma lamNat_of_le {r : ℕ} (hr : k ≤ r) : lamNat k r = 2 • one := by simp [lamNat, hr]
 
 /-- Every element of `CyclicPLocalRep k` decomposes uniquely on the basis $\{1, \lambda_r\}$. -/
@@ -218,7 +235,9 @@ def reg (p k : ℕ) : CyclicPLocalRep k :=
 
 lemma reg_def (p k : ℕ) :
     reg p k = ⟨1, fun r ↦ ((p ^ (k - 1 - r.1) * (p - 1) / 2 : ℕ) : ℤ)⟩ := rfl
+
 @[simp, grind =] lemma reg_trivCoeff (p k : ℕ) : (reg p k).trivCoeff = 1 := rfl
+
 @[simp, grind =] lemma reg_rotCoeff (p k : ℕ) (r : Fin k) :
     (reg p k).rotCoeff r = ((p ^ (k - 1 - r.1) * (p - 1) / 2 : ℕ) : ℤ) := rfl
 
@@ -231,7 +250,9 @@ theorem reg_eq_one_add_sum_lam (p k : ℕ) :
 def redReg (p k : ℕ) : CyclicPLocalRep k := reg p k - one
 
 lemma redReg_def (p k : ℕ) : redReg p k = reg p k - one := rfl
+
 @[simp, grind =] lemma redReg_trivCoeff (p k : ℕ) : (redReg p k).trivCoeff = 0 := by simp [redReg]
+
 @[simp, grind =] lemma redReg_rotCoeff (p k : ℕ) (r : Fin k) :
     (redReg p k).rotCoeff r = ((p ^ (k - 1 - r.1) * (p - 1) / 2 : ℕ) : ℤ) := by simp [redReg]
 
@@ -241,6 +262,7 @@ noncomputable def sumLam (p k ℓ : ℕ) : CyclicPLocalRep k :=
 
 lemma sumLam_def (p k ℓ : ℕ) :
     sumLam p k ℓ = ∑ i ∈ Finset.Icc 1 ℓ, lamNat k (multiplicity p i) := rfl
+
 @[simp] lemma sumLam_zero (p k : ℕ) : sumLam p k 0 = 0 := by simp [sumLam]
 
 /-- Step recurrence for `sumLam` at `ℓ + 1`. -/
@@ -282,6 +304,7 @@ lemma dim_def (k : ℕ) (V : CyclicPLocalRep k) :
 
 @[simp] lemma fixedDim_one (k m : ℕ) : fixedDim k m (one : CyclicPLocalRep k) = 1 := by
   simp [fixedDim_def]
+
 @[simp] lemma dim_one (k : ℕ) : dim k (one : CyclicPLocalRep k) = 1 := fixedDim_one k 0
 
 @[simp] lemma fixedDim_lam (m : ℕ) (r : Fin k) :
@@ -364,16 +387,21 @@ instance instIsOrderedAddMonoid : IsOrderedAddMonoid (CyclicPLocalRep k) where
     ⟨Int.add_le_add_right h.1 c.trivCoeff, fun r ↦ Int.add_le_add_right (h.2 r) (c.rotCoeff r)⟩
 
 @[simp] lemma isEffective_zero : (0 : CyclicPLocalRep k).IsEffective := ⟨le_rfl, fun _ ↦ le_rfl⟩
+
 @[simp] lemma isEffective_one : (one : CyclicPLocalRep k).IsEffective :=
   ⟨zero_le_one, fun _ ↦ le_rfl⟩
+
 @[simp] lemma isEffective_lam (r : Fin k) : (lam r).IsEffective :=
   ⟨le_rfl, fun s ↦ by simp only [lam_rotCoeff]; split_ifs <;> omega⟩
+
 @[simp] lemma isEffective_lamNat (k r : ℕ) : (lamNat k r).IsEffective := by
   by_cases h : r < k
   · rw [lamNat_of_lt h]; exact isEffective_lam _
   · rw [lamNat_of_le (not_lt.mp h)]; exact ⟨by simp, fun _ ↦ by simp⟩
+
 @[simp] lemma isEffective_reg (p k : ℕ) : (reg p k).IsEffective :=
   ⟨zero_le_one, fun _ ↦ Int.natCast_nonneg _⟩
+
 @[simp] lemma isEffective_redReg (p k : ℕ) : (redReg p k).IsEffective :=
   ⟨le_rfl, fun _ ↦ Int.natCast_nonneg _⟩
 
@@ -439,8 +467,10 @@ def res (m : ℕ) (hm : m ≤ k) : CyclicPLocalRep k →+ CyclicPLocalRep m wher
 
 @[simp, grind =] lemma res_trivCoeff (m : ℕ) (hm : m ≤ k) (V : CyclicPLocalRep k) :
     (res m hm V).trivCoeff = fixedDim k m V := rfl
+
 @[simp, grind =] lemma res_rotCoeff (m : ℕ) (hm : m ≤ k) (V : CyclicPLocalRep k) (s : Fin m) :
     (res m hm V).rotCoeff s = V.rotCoeff ⟨s.1, s.2.trans_le hm⟩ := rfl
+
 @[simp] lemma res_refl (k : ℕ) : res k (le_refl k) = AddMonoidHom.id (CyclicPLocalRep k) := by
   ext V r <;> simp
 

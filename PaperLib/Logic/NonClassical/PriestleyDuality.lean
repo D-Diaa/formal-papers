@@ -102,37 +102,50 @@ instance instContinuousOrderHomClass : ContinuousOrderHomClass (X ≃ₚ Y) X Y 
   map_continuous e := e.continuous_toFun
 
 @[ext] theorem ext {e₁ e₂ : X ≃ₚ Y} (h : ∀ x, e₁ x = e₂ x) : e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] lemma toOrderIso_apply (e : X ≃ₚ Y) (x : X) : e.toOrderIso x = e x := by rfl
+
 @[grind =] lemma map_le_map_iff (e : X ≃ₚ Y) {x₁ x₂ : X} : e x₁ ≤ e x₂ ↔ x₁ ≤ x₂ :=
   e.map_rel_iff'
 
 /-- Underlying `Homeomorph` of a `PriestleyIso`. -/
 def toHomeomorph (e : X ≃ₚ Y) : X ≃ₜ Y := ⟨e.toEquiv, e.continuous_toFun, e.continuous_invFun⟩
+
 lemma toHomeomorph_def (e : X ≃ₚ Y) :
     e.toHomeomorph = ⟨e.toEquiv, e.continuous_toFun, e.continuous_invFun⟩ := by rfl
+
 @[simp, grind =] lemma toHomeomorph_apply (e : X ≃ₚ Y) (x : X) : e.toHomeomorph x = e x := by rfl
 
 /-- Underlying `ContinuousOrderHom` (`X →Co Y`) of a `PriestleyIso`. -/
 def toContinuousOrderHom (e : X ≃ₚ Y) : X →Co Y :=
   ⟨⟨e, fun _ _ h ↦ e.map_rel_iff'.mpr h⟩, e.continuous_toFun⟩
+
 lemma toContinuousOrderHom_def (e : X ≃ₚ Y) : ⇑e.toContinuousOrderHom = ⇑e := by rfl
+
 @[simp, grind =] lemma toContinuousOrderHom_apply (e : X ≃ₚ Y) (x : X) :
     e.toContinuousOrderHom x = e x := by rfl
 
 variable (X) in
 /-- Identity Priestley isomorphism `X ≃ₚ X`. -/
 def refl : X ≃ₚ X := ⟨OrderIso.refl X, continuous_id, continuous_id⟩
+
 @[simp, grind =] lemma refl_apply (x : X) : refl X x = x := by rfl
+
 @[simp, grind =] lemma toContinuousOrderHom_refl :
     (refl X).toContinuousOrderHom = ContinuousOrderHom.id X := by ext; rfl
 
 /-- Inverse Priestley isomorphism `Y ≃ₚ X`. -/
 def symm (e : X ≃ₚ Y) : Y ≃ₚ X := ⟨e.toRelIso.symm, e.continuous_invFun, e.continuous_toFun⟩
+
 @[simp, grind =] lemma symm_symm (e : X ≃ₚ Y) : e.symm.symm = e := by rfl
+
 @[simp, grind =] lemma symm_apply_apply (e : X ≃ₚ Y) (x : X) : e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] lemma apply_symm_apply (e : X ≃ₚ Y) (y : Y) : e (e.symm y) = y := e.right_inv y
+
 @[simp, grind =] lemma toHomeomorph_symm_apply (e : X ≃ₚ Y) (y : Y) :
     e.toHomeomorph.symm y = e.symm y := by rfl
+
 @[simp, grind =] lemma toOrderIso_symm_apply (e : X ≃ₚ Y) (y : Y) :
     e.toOrderIso.symm y = e.symm y := by rfl
 
@@ -140,14 +153,18 @@ def symm (e : X ≃ₚ Y) : Y ≃ₚ X := ⟨e.toRelIso.symm, e.continuous_invFu
 def trans (e₁ : X ≃ₚ Y) (e₂ : Y ≃ₚ Z) : X ≃ₚ Z :=
   ⟨e₁.toRelIso.trans e₂.toRelIso, e₂.continuous_toFun.comp e₁.continuous_toFun,
     e₁.continuous_invFun.comp e₂.continuous_invFun⟩
+
 @[simp, grind =] lemma trans_apply (e₁ : X ≃ₚ Y) (e₂ : Y ≃ₚ Z) (x : X) :
     (e₁.trans e₂) x = e₂ (e₁ x) := by rfl
+
 @[simp, grind =] lemma toContinuousOrderHom_trans (e₁ : X ≃ₚ Y) (e₂ : Y ≃ₚ Z) :
     (e₁.trans e₂).toContinuousOrderHom = e₂.toContinuousOrderHom.comp e₁.toContinuousOrderHom := by
   rfl
+
 @[simp, grind =] lemma symm_comp_toContinuousOrderHom (e : X ≃ₚ Y) :
     e.symm.toContinuousOrderHom.comp e.toContinuousOrderHom = ContinuousOrderHom.id X :=
   ContinuousOrderHom.ext fun x ↦ by simp
+
 @[simp, grind =] lemma toContinuousOrderHom_comp_symm (e : X ≃ₚ Y) :
     e.toContinuousOrderHom.comp e.symm.toContinuousOrderHom = ContinuousOrderHom.id Y :=
   ContinuousOrderHom.ext fun y ↦ by simp
@@ -183,14 +200,20 @@ instance instPartialOrder : PartialOrder (Spectrum L) := PartialOrder.ofSetLike 
 
 @[simp, grind =] lemma mem_mk_iff {F : Order.PFilter L} {hF : F.IsPrime} {a : L} :
     a ∈ (⟨F, hF⟩ : Spectrum L) ↔ a ∈ F := by rfl
+
 @[simp, grind =] lemma mem_toPFilter_iff {P : Spectrum L} {a : L} :
     a ∈ P.toPFilter ↔ a ∈ P := by rfl
+
 @[simp, grind =] lemma toPFilter_le_iff {P Q : Spectrum L} :
     P.toPFilter ≤ Q.toPFilter ↔ P ≤ Q := by rfl
+
 @[simp] lemma top_mem (P : Spectrum L) : (⊤ : L) ∈ P := P.toPFilter.top_mem
+
 @[simp] lemma bot_notMem (P : Spectrum L) : (⊥ : L) ∉ P := P.toPFilter.bot_notMem
+
 @[simp, grind =] lemma inf_mem_iff {P : Spectrum L} {a b : L} :
     a ⊓ b ∈ P ↔ a ∈ P ∧ b ∈ P := P.toPFilter.inf_mem_iff
+
 @[simp, grind =] lemma sup_mem_iff {P : Spectrum L} {a b : L} :
     a ⊔ b ∈ P ↔ a ∈ P ∨ b ∈ P := Order.PFilter.sup_mem_iff
 
@@ -213,6 +236,7 @@ lemma indicator_def (P : Spectrum L) (a : L) :
 
 @[simp, grind =] lemma indicator_eq_true_iff {P : Spectrum L} {a : L} :
     P.indicator a = true ↔ a ∈ P := by classical simp [indicator]
+
 @[simp, grind =] lemma indicator_eq_false_iff {P : Spectrum L} {a : L} :
     P.indicator a = false ↔ a ∉ P := by classical simp [indicator]
 
@@ -228,12 +252,17 @@ noncomputable instance instTopologicalSpace : TopologicalSpace (Spectrum L) :=
 def basicOpen (a : L) : Set (Spectrum L) := {P | a ∈ P}
 
 lemma basicOpen_def (a : L) : basicOpen a = {P : Spectrum L | a ∈ P} := by rfl
+
 @[simp, grind =] lemma mem_basicOpen_iff {a : L} {P : Spectrum L} :
     P ∈ basicOpen a ↔ a ∈ P := by rfl
+
 @[simp, grind =] lemma basicOpen_top : basicOpen (⊤ : L) = Set.univ := by ext P; simp
+
 @[simp, grind =] lemma basicOpen_bot : basicOpen (⊥ : L) = ∅ := by ext P; simp
+
 @[simp, grind =] lemma basicOpen_inf (a b : L) : basicOpen (a ⊓ b) = basicOpen a ∩ basicOpen b := by
   ext P; simp
+
 @[simp, grind =] lemma basicOpen_sup (a b : L) : basicOpen (a ⊔ b) = basicOpen a ∪ basicOpen b := by
   ext P; simp
 
@@ -348,8 +377,10 @@ lemma toClopenUpperSet_def (a : L) :
     toClopenUpperSet a =
       ClopenUpperSet.ofIsClopen (basicOpen a) (isClopen_basicOpen a) (isUpperSet_basicOpen a) := by
   rfl
+
 @[simp, grind =] lemma coe_toClopenUpperSet (a : L) :
     (toClopenUpperSet a : Set (Spectrum L)) = basicOpen a := by rfl
+
 @[simp, grind =] lemma mem_toClopenUpperSet_iff {a : L} {P : Spectrum L} :
     P ∈ toClopenUpperSet a ↔ a ∈ P := by rfl
 
@@ -411,8 +442,10 @@ noncomputable def clopenUpperSetEquiv : L ≃o ClopenUpperSet (Spectrum L) where
 
 @[simp, grind =] lemma clopenUpperSetEquiv_apply (a : L) :
     clopenUpperSetEquiv L a = toClopenUpperSet a := by rfl
+
 @[grind =] lemma coe_clopenUpperSetEquiv_apply (a : L) :
     (clopenUpperSetEquiv L a : Set (Spectrum L)) = basicOpen a := by rfl
+
 @[grind =] lemma mem_clopenUpperSetEquiv_iff {a : L} {P : Spectrum L} :
     P ∈ clopenUpperSetEquiv L a ↔ a ∈ P := by rfl
 
@@ -454,19 +487,25 @@ noncomputable def comap (f : BoundedLatticeHom A B) : Spectrum B →Co Spectrum 
 
 lemma comap_def (f : BoundedLatticeHom A B) (P : Spectrum B) :
     ((comap f P : Spectrum A) : Set A) = f ⁻¹' (P : Set B) := by rfl
+
 @[simp, grind =] lemma mem_comap_iff {f : BoundedLatticeHom A B} {P : Spectrum B} {a : A} :
     a ∈ comap f P ↔ f a ∈ P := by rfl
+
 @[simp, grind =] lemma comap_id :
     comap (BoundedLatticeHom.id A) = ContinuousOrderHom.id (Spectrum A) :=
   ContinuousOrderHom.ext fun _ ↦ ext fun _ ↦ by rfl
+
 @[simp, grind =] lemma comap_comp (g : BoundedLatticeHom B C) (f : BoundedLatticeHom A B) :
     comap (g.comp f) = (comap f).comp (comap g) :=
   ContinuousOrderHom.ext fun _ ↦ ext fun _ ↦ by rfl
+
 @[simp, grind =] lemma preimage_basicOpen_comap (f : BoundedLatticeHom A B) (a : A) :
     comap f ⁻¹' basicOpen a = basicOpen (f a) := by ext P; simp
+
 @[simp, grind =] lemma comap_toClopenUpperSet (f : BoundedLatticeHom A B) (a : A) :
     ClopenUpperSet.comap (comap f) (toClopenUpperSet a) = toClopenUpperSet (f a) :=
   SetLike.ext fun _ ↦ by simp
+
 @[grind =] lemma comap_clopenUpperSetEquiv (f : BoundedLatticeHom A B) (a : A) :
     ClopenUpperSet.comap (comap f) (clopenUpperSetEquiv A a) = clopenUpperSetEquiv B (f a) :=
   SetLike.ext fun _ ↦ by simp
@@ -593,8 +632,10 @@ noncomputable def evalPriestleyHomeomorph : X ≃ₜ Spectrum (ClopenUpperSet X)
 
 @[simp, grind =] lemma evalPriestleyOrderIso_apply (x : X) :
     evalPriestleyOrderIso X x = evalPriestleySpectrum x := by rfl
+
 @[simp, grind =] lemma evalPriestleyHomeomorph_apply (x : X) :
     evalPriestleyHomeomorph X x = evalPriestleySpectrum x := by rfl
+
 @[simp, grind =] lemma evalPriestleyHomeomorph_symm_eq_evalPriestleyOrderIso_symm
     (P : Spectrum (ClopenUpperSet X)) :
     (evalPriestleyHomeomorph X).symm P = (evalPriestleyOrderIso X).symm P := by rfl
@@ -607,10 +648,13 @@ noncomputable def evalPriestleyIso : X ≃ₚ Spectrum (ClopenUpperSet X) :=
     (evalPriestleyHomeomorph X).symm.continuous⟩
 
 lemma evalPriestleyIso_def : (evalPriestleyIso X).toOrderIso = evalPriestleyOrderIso X := by rfl
+
 @[simp, grind =] lemma evalPriestleyIso_apply (x : X) :
     evalPriestleyIso X x = evalPriestleySpectrum x := by rfl
+
 @[simp, grind =] lemma evalPriestleyIso_symm_apply (P : Spectrum (ClopenUpperSet X)) :
     (evalPriestleyIso X).symm P = (evalPriestleyOrderIso X).symm P := by rfl
+
 @[grind =] lemma mem_evalPriestleyIso_symm_iff {P : Spectrum (ClopenUpperSet X)}
     {U : ClopenUpperSet X} : (evalPriestleyIso X).symm P ∈ U ↔ U ∈ P := by
   rw [← mem_evalPriestleySpectrum_iff, ← evalPriestleyIso_apply, PriestleyIso.apply_symm_apply]
@@ -654,11 +698,13 @@ lemma ClopenUpperSet.comapBoundedEquiv_def :
 variable {X Y}
 @[simp, grind =] lemma ClopenUpperSet.comapBoundedEquiv_apply (f : X →Co Y) :
     ClopenUpperSet.comapBoundedEquiv X Y f = ClopenUpperSet.comap f := by rfl
+
 @[simp, grind =] lemma ClopenUpperSet.comapBoundedEquiv_symm_apply
     (ψ : BoundedLatticeHom (ClopenUpperSet Y) (ClopenUpperSet X)) (x : X) :
     (ClopenUpperSet.comapBoundedEquiv X Y).symm ψ x =
       (PriestleySpace.evalPriestleyOrderIso Y).symm
         (PriestleySpace.Spectrum.comap ψ (PriestleySpace.evalPriestleySpectrum x)) := by rfl
+
 @[simp, grind =] lemma ClopenUpperSet.comap_comapBoundedEquiv_symm
     (ψ : BoundedLatticeHom (ClopenUpperSet Y) (ClopenUpperSet X)) :
     ClopenUpperSet.comap ((ClopenUpperSet.comapBoundedEquiv X Y).symm ψ) = ψ :=
@@ -692,6 +738,7 @@ attribute [coe] PartOrdTopCat.carrier
 
 /-- Construct a bundled object of `Order.PartOrdTopCat.{u}` from a carrier and its instances. -/
 abbrev of (X : Type u) [PartialOrder X] [TopologicalSpace X] : PartOrdTopCat.{u} := ⟨X⟩
+
 theorem coe_of (X : Type u) [PartialOrder X] [TopologicalSpace X] : (of X : Type u) = X := rfl
 
 /-- Bundled morphisms in `Order.PartOrdTopCat.{u}`. -/
@@ -718,16 +765,21 @@ abbrev ofHom {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [PartialOrder 
 
 lemma hom_ofHom {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [PartialOrder Y]
     [TopologicalSpace Y] (f : X →Co Y) : (ofHom f).hom = f := rfl
+
 lemma ofHom_apply {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [PartialOrder Y]
     [TopologicalSpace Y] (f : X →Co Y) (x : X) : (ofHom f) x = f x := rfl
 
 @[ext] lemma ext {X Y : PartOrdTopCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[ext] lemma hom_ext {X Y : PartOrdTopCat.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
+
 lemma hom_id {X : PartOrdTopCat.{u}} : (𝟙 X : X ⟶ X).hom = ContinuousOrderHom.id X := rfl
+
 lemma hom_comp {X Y Z : PartOrdTopCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 lemma ofHom_hom {X Y : PartOrdTopCat.{u}} (f : X ⟶ Y) : ofHom (Hom.hom f) = f := rfl
 
 /-- Default singleton object of `Order.PartOrdTopCat.{u}`. -/
@@ -740,6 +792,7 @@ def Iso.mk {X Y : PartOrdTopCat.{u}} (e : X ≃ₚ Y) : X ≅ Y where
 
 @[simp] lemma Iso.mk_hom {X Y : PartOrdTopCat.{u}} (e : X ≃ₚ Y) :
     (Iso.mk e).hom = ofHom e.toContinuousOrderHom := by rfl
+
 @[simp] lemma Iso.mk_inv {X Y : PartOrdTopCat.{u}} (e : X ≃ₚ Y) :
     (Iso.mk e).inv = ofHom e.symm.toContinuousOrderHom := by rfl
 
@@ -807,6 +860,7 @@ attribute [coe] PriestleyCat.carrier
 /-- Construct a bundled object of `Order.PriestleyCat.{u}` from a carrier and its instances. -/
 abbrev of (X : Type u) [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [PriestleySpace X] : PriestleyCat.{u} := ⟨X⟩
+
 theorem coe_of (X : Type u) [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [PriestleySpace X] : (of X : Type u) = X := rfl
 
@@ -836,17 +890,22 @@ abbrev ofHom {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [CompactSpace 
 lemma hom_ofHom {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [PriestleySpace X] [PartialOrder Y] [TopologicalSpace Y] [CompactSpace Y] [PriestleySpace Y]
     (f : X →Co Y) : (ofHom f).hom = f := rfl
+
 lemma ofHom_apply {X Y : Type u} [PartialOrder X] [TopologicalSpace X] [CompactSpace X]
     [PriestleySpace X] [PartialOrder Y] [TopologicalSpace Y] [CompactSpace Y] [PriestleySpace Y]
     (f : X →Co Y) (x : X) : (ofHom f) x = f x := rfl
 
 @[ext] lemma ext {X Y : PriestleyCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[ext] lemma hom_ext {X Y : PriestleyCat.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
+
 lemma hom_id {X : PriestleyCat.{u}} : (𝟙 X : X ⟶ X).hom = ContinuousOrderHom.id X := rfl
+
 lemma hom_comp {X Y Z : PriestleyCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 lemma ofHom_hom {X Y : PriestleyCat.{u}} (f : X ⟶ Y) : ofHom (Hom.hom f) = f := rfl
 
 /-- Default singleton object of `Order.PriestleyCat.{u}`. -/
@@ -859,6 +918,7 @@ def Iso.mk {X Y : PriestleyCat.{u}} (e : X ≃ₚ Y) : X ≅ Y where
 
 @[simp] lemma Iso.mk_hom {X Y : PriestleyCat.{u}} (e : X ≃ₚ Y) :
     (Iso.mk e).hom = ofHom e.toContinuousOrderHom := by rfl
+
 @[simp] lemma Iso.mk_inv {X Y : PriestleyCat.{u}} (e : X ≃ₚ Y) :
     (Iso.mk e).inv = ofHom e.symm.toContinuousOrderHom := by rfl
 
@@ -884,6 +944,7 @@ def Iso.toPriestleyIso {X Y : PriestleyCat.{u}} (e : X ≅ Y) : X ≃ₚ Y where
 
 @[simp] lemma toPartOrdTopCat_obj (X : PriestleyCat.{u}) :
     toPartOrdTopCat.obj X = PartOrdTopCat.of X := rfl
+
 @[simp] lemma toPartOrdTopCat_map {X Y : PriestleyCat.{u}} (f : X ⟶ Y) :
     toPartOrdTopCat.map f = PartOrdTopCat.ofHom f.hom := rfl
 
@@ -958,6 +1019,7 @@ instance instPreservesLimitsToPartOrdTopCat : Limits.PreservesLimits toPartOrdTo
 
 @[simp] lemma toBddDistLat_obj (X : PriestleyCat.{u}) :
     toBddDistLat.obj X = Opposite.op (BddDistLat.of (ClopenUpperSet X)) := rfl
+
 @[simp] lemma toBddDistLat_map {X Y : PriestleyCat.{u}} (f : X ⟶ Y) :
     toBddDistLat.map f = (BddDistLat.ofHom (ClopenUpperSet.comap f.hom)).op := rfl
 
@@ -976,6 +1038,7 @@ namespace BddDistLat
 
 @[simp] lemma toPriestleyCat_obj (L : BddDistLat.{u}ᵒᵖ) :
     toPriestleyCat.obj L = Order.PriestleyCat.of (PriestleySpace.Spectrum L.unop) := rfl
+
 @[simp] lemma toPriestleyCat_map {A B : BddDistLat.{u}ᵒᵖ} (f : A ⟶ B) :
     toPriestleyCat.map f = Order.PriestleyCat.ofHom (PriestleySpace.Spectrum.comap f.unop.hom) :=
   rfl
@@ -1034,6 +1097,7 @@ noncomputable def priestleyDuality : BddDistLat.{u}ᵒᵖ ≌ Order.PriestleyCat
 
 @[simp] lemma priestleyDuality_functor : priestleyDuality.{u}.functor = toPriestleyCat.{u} := by
   rfl
+
 @[simp] lemma priestleyDuality_inverse :
     priestleyDuality.{u}.inverse = Order.PriestleyCat.toBddDistLat.{u} := by rfl
 
@@ -1057,6 +1121,7 @@ end BddDistLat
 
 @[simp] lemma HeytAlg.toBddDistLat_obj (H : HeytAlg.{u}) :
     HeytAlg.toBddDistLat.obj H = BddDistLat.of H := rfl
+
 @[simp] lemma HeytAlg.toBddDistLat_map {A B : HeytAlg.{u}} (f : A ⟶ B) :
     HeytAlg.toBddDistLat.map f = BddDistLat.ofHom f.hom := rfl
 
@@ -1073,6 +1138,7 @@ instance HeytAlg.instFaithfulToBddDistLat : HeytAlg.toBddDistLat.{u}.Faithful wh
 
 @[simp] lemma EsakiaCat.toPriestleyCat_obj (X : EsakiaCat.{u}) :
     EsakiaCat.toPriestleyCat.obj X = Order.PriestleyCat.of X := rfl
+
 @[simp] lemma EsakiaCat.toPriestleyCat_map {X Y : EsakiaCat.{u}} (f : X ⟶ Y) :
     EsakiaCat.toPriestleyCat.map f = Order.PriestleyCat.ofHom (f.hom : X →Co Y) := rfl
 
@@ -1092,6 +1158,7 @@ def EsakiaCat.toPriestleyCatCompToBddDistLatIso :
 @[simp] lemma EsakiaCat.toPriestleyCatCompToBddDistLatIso_hom_app (X : EsakiaCat.{u}) :
     EsakiaCat.toPriestleyCatCompToBddDistLatIso.hom.app X =
       𝟙 (Opposite.op (BddDistLat.of (ClopenUpperSet X))) := by rfl
+
 @[simp] lemma EsakiaCat.toPriestleyCatCompToBddDistLatIso_inv_app (X : EsakiaCat.{u}) :
     EsakiaCat.toPriestleyCatCompToBddDistLatIso.inv.app X =
       𝟙 (Opposite.op (BddDistLat.of (ClopenUpperSet X))) := by rfl

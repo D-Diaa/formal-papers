@@ -42,29 +42,40 @@ variable {R A B : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
 instance instFunLike : FunLike (AlgebraTriple R A B) B A where
   coe ε := ε.toAlgHom
   coe_injective ε₁ ε₂ h := by cases ε₁; cases ε₂; congr 1; exact AlgHom.coe_fn_injective h
+
 instance instAlgHomClass : AlgHomClass (AlgebraTriple R A B) R B A where
   map_mul ε x y := ε.toAlgHom.map_mul x y
   map_one ε := ε.toAlgHom.map_one
   map_add ε x y := ε.toAlgHom.map_add x y
   map_zero ε := ε.toAlgHom.map_zero
   commutes ε r := ε.toAlgHom.commutes r
+
 /-- Two algebra triples are equal if they agree pointwise as functions `B → A`. -/
 @[ext] theorem ext {ε₁ ε₂ : AlgebraTriple R A B} (h : ∀ b, ε₁ b = ε₂ b) : ε₁ = ε₂ :=
   DFunLike.ext ε₁ ε₂ h
 section WithTriple
 variable (ε : AlgebraTriple R A B)
 @[simp] theorem toAlgHom_apply (b : B) : ε.toAlgHom b = ε b := rfl
+
 theorem coe_mul (x y : B) : ε (x * y) = ε x * ε y := map_mul ε x y
+
 theorem coe_one : ε 1 = 1 := map_one ε
+
 theorem coe_zero : ε 0 = 0 := map_zero ε
+
 theorem coe_add (x y : B) : ε (x + y) = ε x + ε y := map_add ε x y
+
 theorem coe_smul (r : R) (b : B) : ε (r • b) = r • ε b := map_smul ε r b
+
 theorem coe_algebraMap (r : R) :
     ε (algebraMap R B r) = algebraMap R A r := AlgHomClass.commutes ε r
+
 /-- Elements in the image of `ε` commute on the left with every element of `A`. -/
 theorem mul_comm (b : B) (a : A) : ε b * a = a * ε b := ε.mul_comm' b a
+
 /-- Elements in the image of `ε` commute on the right with every element of `A`. -/
 theorem comm_mul (a : A) (b : B) : a * ε b = ε b * a := (ε.mul_comm' b a).symm
+
 /-- Every element in the image of `ε` belongs to the center of `A`. -/
 theorem mem_center (b : B) : ε b ∈ Subsemiring.center A :=
   Subsemiring.mem_center_iff.mpr fun a ↦ ε.comm_mul a b
@@ -75,11 +86,13 @@ variable {R A B : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
   [CommSemiring B] [Algebra R B]
 /-- Construct an algebra triple from any `R`-algebra homomorphism into a commutative semiring. -/
 def ofComm (ε : B →ₐ[R] A) : AlgebraTriple R A B := ⟨ε, fun b a ↦ _root_.mul_comm (ε b) a⟩
+
 @[simp] theorem ofComm_apply (ε : B →ₐ[R] A) (b : B) : ofComm ε b = ε b := by rfl
 end OfComm
 /-- The canonical algebra triple `(R, A, R, Algebra.ofId R A)` associated to the base ring `R`. -/
 def ofBase (R A : Type*) [CommSemiring R] [Semiring A] [Algebra R A] : AlgebraTriple R A R :=
   ⟨Algebra.ofId R A, Algebra.commutes⟩
+
 @[simp] theorem ofBase_apply {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A] (r : R) :
     ofBase R A r = algebraMap R A r := by rfl
 end AlgebraTriple
@@ -89,23 +102,31 @@ end AlgebraTriple
 /-- Strictly upper-triangular pairs `(i, j)` in `Fin (n + 1) × Fin (n + 1)` with `i < j`. -/
 @[expose, reducible]
 def UpperTriIdx (n : ℕ) : Type := { p : Fin (n + 1) × Fin (n + 1) // p.1 < p.2 }
+
 instance instDecidableEqUpperTriIdx (n : ℕ) : DecidableEq (UpperTriIdx n) :=
   inferInstanceAs (DecidableEq { p : Fin (n + 1) × Fin (n + 1) // p.1 < p.2 })
+
 instance instFintypeUpperTriIdx (n : ℕ) : Fintype (UpperTriIdx n) :=
   inferInstanceAs (Fintype { p : Fin (n + 1) × Fin (n + 1) // p.1 < p.2 })
+
 /-- Extensionality for strictly upper-triangular index pairs. -/
 @[ext] theorem UpperTriIdx.ext {n : ℕ} {p q : UpperTriIdx n}
     (h1 : p.1.1 = q.1.1) (h2 : p.1.2 = q.1.2) : p = q := Subtype.ext (Prod.ext h1 h2)
+
 /-- There are no strictly upper-triangular pairs in degree `0`. -/
 theorem isEmpty_upperTriIdx_zero : IsEmpty (UpperTriIdx 0) :=
   ⟨fun p ↦ by have h : (p.1.1 : ℕ) < p.1.2 := p.2; have := p.1.2.isLt; omega⟩
+
 instance instIsEmptyUpperTriIdxZero : IsEmpty (UpperTriIdx 0) := isEmpty_upperTriIdx_zero
+
 /-- The unique strictly upper-triangular pair in degree `1` is `(0, 1)`. -/
 @[implicit_reducible]
 def upperTriIdxOneUnique : Unique (UpperTriIdx 1) :=
   ⟨⟨⟨(0, 1), by decide⟩⟩, fun ⟨⟨i, j⟩, h⟩ ↦ by
     fin_cases i <;> fin_cases j <;> first | rfl | exact absurd h (by decide)⟩
+
 instance instUniqueUpperTriIdxOne : Unique (UpperTriIdx 1) := upperTriIdxOneUnique
+
 /-- The number of strictly upper-triangular index pairs in degree `n` is `n * (n + 1) / 2`. -/
 theorem card_upperTriIdx (n : ℕ) : Fintype.card (UpperTriIdx n) = n * (n + 1) / 2 := by
   let e (m : ℕ) : UpperTriIdx m ≃ Σ j : Fin (m + 1), Fin j :=
@@ -115,35 +136,44 @@ theorem card_upperTriIdx (n : ℕ) : Fintype.card (UpperTriIdx n) = n * (n + 1) 
   induction n with | zero => simp | succ n ih =>
     rw [Fin.sum_univ_castSucc]; simp_rw [Fin.val_castSucc, Fin.val_last]
     rw [ih, ← Nat.add_mul_div_left _ _ (by decide : 0 < 2)]; congr 1; ring
+
 private def upperTriLexFinset (n : ℕ) : Finset (Lex (Fin (n + 1) × Fin (n + 1))) :=
   Finset.univ.filter fun p ↦ (ofLex p).1 < (ofLex p).2
+
 private def upperTriEquivFinset (n : ℕ) : UpperTriIdx n ≃ upperTriLexFinset n :=
   ⟨fun p ↦ ⟨toLex p.1, Finset.mem_filter.2 ⟨Finset.mem_univ _, p.2⟩⟩,
    fun p ↦ ⟨ofLex p.1, (Finset.mem_filter.1 p.2).2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private lemma card_upperTriLexFinset (n : ℕ) : (upperTriLexFinset n).card = n * (n + 1) / 2 :=
   (Fintype.card_coe _).symm.trans <|
     (Fintype.card_congr (upperTriEquivFinset n)).symm.trans (card_upperTriIdx n)
+
 /-- Canonical lexicographically order-preserving equivalence `UpperTriIdx n ≃ Fin (n*(n+1)/2)`. -/
 def upperTriEquiv (n : ℕ) : UpperTriIdx n ≃ Fin (n * (n + 1) / 2) := (upperTriEquivFinset n).trans
   (Finset.orderIsoOfFin (upperTriLexFinset n) (card_upperTriLexFinset n)).toEquiv.symm
+
 /-- `upperTriEquiv n` preserves the strict lexicographic order on index pairs. -/
 theorem upperTriEquiv_lt_iff {n : ℕ} (p q : UpperTriIdx n) :
     upperTriEquiv n p < upperTriEquiv n q ↔ toLex p.1 < toLex q.1 :=
   (Finset.orderIsoOfFin (upperTriLexFinset n) (card_upperTriLexFinset n)).symm.lt_iff_lt
+
 /-- The degree-`n` matrix tensor space `A^{⊗(n+1)} ⊗_R B^{⊗ n(n+1)/2}` of an algebra triple. -/
 abbrev SecondaryTensor (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] (n : ℕ) : Type _ :=
   (⨂[R] (_ : Fin (n + 1)), A) ⊗[R] (⨂[R] (_ : UpperTriIdx n), B)
+
 /-- The degree-`n` `M`-valued secondary cochain module `SecondaryTensor R A B n →ₗ[R] M`. -/
 abbrev SecondaryCochain (R A B M : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] [AddCommGroup M] [Module R M] (n : ℕ) : Type _ :=
   SecondaryTensor R A B n →ₗ[R] M
+
 /-- Canonical `R`-linear equivalence identifying `SecondaryTensor R A B n` with the linearly
 indexed matrix tensor product `(⨂[R] (_ : Fin (n + 1)), A) ⊗[R] (⨂[R] (_ : Fin _), B)`. -/
 def secondaryTensorEquivFin (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] (n : ℕ) : SecondaryTensor R A B n ≃ₗ[R]
       (⨂[R] (_ : Fin (n + 1)), A) ⊗[R] (⨂[R] (_ : Fin (n * (n + 1) / 2)), B) :=
   TensorProduct.congr (LinearEquiv.refl R _) (PiTensorProduct.reindex R _ (upperTriEquiv n))
+
 @[simp] theorem secondaryTensorEquivFin_tmul {R A B : Type*} [CommSemiring R] [AddCommMonoid A]
     [Module R A] [AddCommMonoid B] [Module R B] (n : ℕ) (a : Fin (n + 1) → A)
     (b : UpperTriIdx n → B) : secondaryTensorEquivFin R A B n ((⨂ₜ[R] i, a i) ⊗ₜ[R]
@@ -159,6 +189,7 @@ theorem secondaryTensor_ext {f g : SecondaryTensor R A B n →ₗ[R] N}
       (⨂ₜ[R] p, b p)) = g ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p))) : f = g :=
   (TensorProduct.lift.equiv (RingHom.id R) _ _ N).symm.injective <| PiTensorProduct.ext <|
     MultilinearMap.ext fun a ↦ PiTensorProduct.ext <| MultilinearMap.ext fun b ↦ h a b
+
 /-- Equivalence between equality of `R`-linear maps out of `SecondaryTensor R A B n` and
 pointwise agreement on pure tensors. -/
 theorem secondaryTensor_ext_iff (f g : SecondaryTensor R A B n →ₗ[R] N) :
@@ -173,24 +204,33 @@ section Indices
 variable {n : ℕ}
 /-- Collapse adjacent indices `i` and `i + 1` in `Fin (n + 2)` down to `Fin (n + 1)`. -/
 def collapseIdx (i : Fin (n + 1)) (x : Fin (n + 2)) : Fin (n + 1) := i.predAbove x
+
 theorem collapseIdx_eq_predAbove (i : Fin (n + 1)) (x : Fin (n + 2)) :
     collapseIdx i x = i.predAbove x := by rfl
+
 theorem collapseIdx_val (i : Fin (n + 1)) (x : Fin (n + 2)) :
     (collapseIdx i x : ℕ) = if (x : ℕ) ≤ i then (x : ℕ) else (x : ℕ) - 1 := by
   rw [collapseIdx_eq_predAbove, Fin.val_predAbove]; split_ifs <;> omega
+
 @[simp] theorem collapseIdx_castSucc_self (i : Fin (n + 1)) : collapseIdx i i.castSucc = i := by
   ext; simp [collapseIdx_val]
+
 @[simp] theorem collapseIdx_succ_self (i : Fin (n + 1)) : collapseIdx i i.succ = i := by
   ext; simp [collapseIdx_val]
+
 @[simp] theorem collapseIdx_zero_succ (x : Fin (n + 1)) : collapseIdx 0 x.succ = x := by
   ext; simp [collapseIdx_val]
+
 @[simp] theorem collapseIdx_succ_zero (i : Fin (n + 1)) : collapseIdx i.succ 0 = 0 := by
   ext; simp [collapseIdx_val]
+
 theorem collapseIdx_succ_succ (i : Fin (n + 1)) (x : Fin (n + 2)) :
     collapseIdx i.succ x.succ = (collapseIdx i x).succ := by
   ext; simp only [collapseIdx_val, Fin.val_succ]; split_ifs <;> omega
+
 theorem collapseIdx_monotone (i : Fin (n + 1)) : Monotone (collapseIdx i) := fun x y h ↦ by
   rw [Fin.le_def, collapseIdx_val, collapseIdx_val]; have : (x : ℕ) ≤ y := h; split_ifs <;> omega
+
 theorem collapseIdx_lt_of_ne {i : Fin (n + 1)} {x y : Fin (n + 2)}
     (hxy : x < y) (hne : (x, y) ≠ (i.castSucc, i.succ)) :
     collapseIdx i x < collapseIdx i y := by
@@ -198,18 +238,22 @@ theorem collapseIdx_lt_of_ne {i : Fin (n + 1)} {x y : Fin (n + 2)}
   have : ¬ ((x : ℕ) = i ∧ (y : ℕ) = i + 1) := fun ⟨hx, hy⟩ ↦
     hne (Prod.ext (Fin.ext (by simp [hx])) (Fin.ext (by simp [hy])))
   split_ifs <;> omega
+
 theorem collapseIdx_comp_collapseIdx {i j : Fin (n + 1)} (hij : i ≤ j) (x : Fin (n + 3)) :
     collapseIdx j (collapseIdx i.castSucc x) = collapseIdx i (collapseIdx j.succ x) := by
   ext; simp only [collapseIdx_val, Fin.val_castSucc, Fin.val_succ]
   have : (i : ℕ) ≤ j := hij; split_ifs <;> omega
+
 /-- The fiber of `UpperTriIdx (n + 1)` pairs collapsing onto `p : UpperTriIdx n` under
 `collapseIdx i`. -/
 def upperTriFiber (i : Fin (n + 1)) (p : UpperTriIdx n) : Finset (UpperTriIdx (n + 1)) :=
   Finset.univ.filter fun q ↦ collapseIdx i q.1.1 = p.1.1 ∧ collapseIdx i q.1.2 = p.1.2
+
 @[simp] theorem mem_upperTriFiber_iff {i : Fin (n + 1)} {p : UpperTriIdx n}
     {q : UpperTriIdx (n + 1)} :
     q ∈ upperTriFiber i p ↔ collapseIdx i q.1.1 = p.1.1 ∧ collapseIdx i q.1.2 = p.1.2 := by
   simp [upperTriFiber]
+
 private abbrev diagIdx (i : Fin (n + 1)) : UpperTriIdx (n + 1) :=
   ⟨(i.castSucc, i.succ), Fin.castSucc_lt_succ⟩
 end Indices
@@ -225,11 +269,13 @@ private lemma contractNth_update_eq {n : ℕ} (i : Fin (n + 1)) (z : A) (a : Fin
   funext k; simp only [Fin.contractNth, Function.update_apply, collapseIdx_val, Fin.ext_iff,
     Fin.val_castSucc, Fin.val_succ]
   split_ifs <;> first | omega | rfl | simp [show k = i from Fin.ext (by omega)]
+
 private lemma innerContractA_update {n : ℕ} (i : Fin (n + 1)) (z : A) (a : Fin (n + 2) → A) :
     Fin.contractNth i.castSucc (fun x y ↦ x * z * y) a = Function.update
       (Fin.contractNth i.castSucc (fun x y ↦ x * 0 * y) a) i (a i.castSucc * z * a i.succ) := by
   funext k; simp only [Fin.contractNth, Function.update_apply, Fin.ext_iff,
     Fin.val_castSucc]; split_ifs <;> first | omega | rfl | (congr <;> ext <;> omega)
+
 private def innerContractMultilinear {n : ℕ} (i : Fin (n + 1)) (z : A) :
     MultilinearMap (RingHom.id R) (fun _ : Fin (n + 2) ↦ A) (⨂[R] (_ : Fin (n + 1)), A) where
   toFun a := ⨂ₜ[R] k, Fin.contractNth i.castSucc (fun x y ↦ x * z * y) a k
@@ -241,10 +287,12 @@ private def innerContractMultilinear {n : ℕ} (i : Fin (n + 1)) (z : A) :
     obtain rfl := Subsingleton.elim ‹_› (instDecidableEqFin (n + 2))
     simp_rw [contractNth_update_eq]; split_ifs <;>
       simp only [smul_mul_assoc, mul_smul_comm, (PiTensorProduct.tprod R).map_update_smul]
+
 private def collapsePair {n : ℕ} (i : Fin (n + 1)) (q : UpperTriIdx (n + 1))
     (hq : q ≠ diagIdx i) : UpperTriIdx n :=
   ⟨(collapseIdx i q.1.1, collapseIdx i q.1.2), collapseIdx_lt_of_ne q.2
     fun h ↦ hq (UpperTriIdx.ext (congrArg Prod.fst h) (congrArg Prod.snd h))⟩
+
 private lemma prod_fiber_update_diag {n : ℕ} (i : Fin (n + 1)) (b : UpperTriIdx (n + 1) → B)
     (z : B) (p : UpperTriIdx n) : ∏ q ∈ upperTriFiber i p, Function.update b (diagIdx i) z q =
       ∏ q ∈ upperTriFiber i p, b q := Finset.prod_congr rfl fun _ hq ↦
@@ -252,6 +300,7 @@ private lemma prod_fiber_update_diag {n : ℕ} (i : Fin (n + 1)) (b : UpperTriId
     subst h; have hq' := mem_upperTriFiber_iff.1 hq
     simp only [collapseIdx_castSucc_self, collapseIdx_succ_self] at hq'
     exact hq'.1.symm.trans hq'.2) _ _
+
 private lemma prod_fiber_update_of_ne {n : ℕ} (i : Fin (n + 1)) (b : UpperTriIdx (n + 1) → B)
     (q₀ : UpperTriIdx (n + 1)) (hne : q₀ ≠ diagIdx i) (x : B) :
     (fun p : UpperTriIdx n ↦ ∏ q ∈ upperTriFiber i p, Function.update b q₀ x q) =
@@ -265,6 +314,7 @@ private lemma prod_fiber_update_of_ne {n : ℕ} (i : Fin (n + 1)) (b : UpperTriI
   · rw [Function.update_of_ne hp]; exact Finset.prod_congr rfl fun q hq ↦
       Function.update_of_ne (fun h ↦ hp <| UpperTriIdx.ext
         (mem_upperTriFiber_iff.1 (h ▸ hq)).1.symm (mem_upperTriFiber_iff.1 (h ▸ hq)).2.symm) _ _
+
 private def innerFaceBilinear (ε : AlgebraTriple R A B) (n : ℕ) (i : Fin (n + 1)) :
     (⨂[R] (_ : UpperTriIdx (n + 1)), B) →ₗ[R]
       (⨂[R] (_ : Fin (n + 2)), A) →ₗ[R] SecondaryTensor R A B n :=
@@ -300,11 +350,13 @@ private def innerFaceBilinear (ε : AlgebraTriple R A B) (n : ℕ) (i : Fin (n +
         · simp_rw [Function.update_of_ne (Ne.symm hq), prod_fiber_update_of_ne i b q₀ hq,
             ← tmul_smul, smul_mul_assoc]
           exact congrArg (_ ⊗ₜ[R] ·) ((PiTensorProduct.tprod R).map_update_smul _ _ _ _) }
+
 /-- The `i`-th inner face operator `dᵢ : SecondaryTensor (n + 1) → SecondaryTensor n` for
 `i : Fin (n + 1)`. -/
 def secondaryInnerFace (ε : AlgebraTriple R A B) (n : ℕ) (i : Fin (n + 1)) :
     SecondaryTensor R A B (n + 1) →ₗ[R] SecondaryTensor R A B n :=
   TensorProduct.lift (innerFaceBilinear ε n i).flip
+
 @[simp] theorem secondaryInnerFace_tmul (ε : AlgebraTriple R A B) (n : ℕ) (i : Fin (n + 1))
     (a : Fin (n + 2) → A) (b : UpperTriIdx (n + 1) → B) : secondaryInnerFace ε n i
       ((⨂ₜ[R] j, a j) ⊗ₜ[R] (⨂ₜ[R] q, b q)) = (⨂ₜ[R] k, Fin.contractNth i.castSucc
@@ -318,34 +370,45 @@ variable {n : ℕ}
 /-- Order-normalized strictly upper-triangular pair from two distinct indices in `Fin (n + 1)`. -/
 @[expose] def UpperTriIdx.sortedPair {x y : Fin (n + 1)} (h : x ≠ y) : UpperTriIdx n :=
   ⟨(min x y, max x y), min_lt_max.2 h⟩
+
 theorem UpperTriIdx.sortedPair_symm {x y : Fin (n + 1)} (h : x ≠ y) :
     UpperTriIdx.sortedPair h.symm = UpperTriIdx.sortedPair h :=
   UpperTriIdx.ext (min_comm _ _) (max_comm _ _)
+
 theorem UpperTriIdx.sortedPair_of_lt {x y : Fin (n + 1)} (h : x < y) :
     UpperTriIdx.sortedPair h.ne = ⟨(x, y), h⟩ :=
   UpperTriIdx.ext (min_eq_left h.le) (max_eq_right h.le)
+
 private def upperTriPermFun (σ : Equiv.Perm (Fin (n + 1))) (p : UpperTriIdx n) : UpperTriIdx n :=
   UpperTriIdx.sortedPair (σ.injective.ne p.2.ne)
+
 private lemma upperTriPermFun_one (p : UpperTriIdx n) : upperTriPermFun 1 p = p :=
   UpperTriIdx.ext (min_eq_left p.2.le) (max_eq_right p.2.le)
+
 private lemma upperTriPermFun_mul (σ τ : Equiv.Perm (Fin (n + 1))) (p : UpperTriIdx n) :
     upperTriPermFun (σ * τ) p = upperTriPermFun σ (upperTriPermFun τ p) := by
   rcases lt_or_gt_of_ne (τ.injective.ne p.2.ne) with h | h <;> apply UpperTriIdx.ext <;>
     simp [upperTriPermFun, UpperTriIdx.sortedPair, h.le, min_comm, max_comm]
+
 /-- Action of a permutation of `Fin (n + 1)` on `UpperTriIdx n` by sorting unordered pairs. -/
 def UpperTriIdx.permEquiv (σ : Equiv.Perm (Fin (n + 1))) : Equiv.Perm (UpperTriIdx n) where
   toFun := upperTriPermFun σ; invFun := upperTriPermFun σ⁻¹
   left_inv p := by rw [← upperTriPermFun_mul, inv_mul_cancel, upperTriPermFun_one]
   right_inv p := by rw [← upperTriPermFun_mul, mul_inv_cancel, upperTriPermFun_one]
+
 theorem UpperTriIdx.permEquiv_apply (σ : Equiv.Perm (Fin (n + 1))) (p : UpperTriIdx n) :
     UpperTriIdx.permEquiv σ p = UpperTriIdx.sortedPair (σ.injective.ne p.2.ne) := by rfl
+
 @[simp] theorem UpperTriIdx.permEquiv_one :
     UpperTriIdx.permEquiv (1 : Equiv.Perm (Fin (n + 1))) = 1 := Equiv.ext upperTriPermFun_one
+
 @[simp] theorem UpperTriIdx.permEquiv_mul (σ τ : Equiv.Perm (Fin (n + 1))) :
     UpperTriIdx.permEquiv (σ * τ) = UpperTriIdx.permEquiv σ * UpperTriIdx.permEquiv τ :=
   Equiv.ext (upperTriPermFun_mul σ τ)
+
 @[simp] theorem UpperTriIdx.permEquiv_symm (σ : Equiv.Perm (Fin (n + 1))) :
     (UpperTriIdx.permEquiv σ).symm = UpperTriIdx.permEquiv σ⁻¹ := Equiv.ext fun _ ↦ rfl
+
 @[simp] theorem UpperTriIdx.permEquiv_pow (σ : Equiv.Perm (Fin (n + 1))) (k : ℕ) :
     UpperTriIdx.permEquiv (σ ^ k) = UpperTriIdx.permEquiv σ ^ k := by
   induction k with | zero => simp | succ k ih => simp [pow_succ, ih]
@@ -358,6 +421,7 @@ def secondaryRotate (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R
   (TensorProduct.congr (PiTensorProduct.reindex R (fun _ ↦ A) (finRotate (n + 1)))
     (PiTensorProduct.reindex R (fun _ ↦ B)
       (UpperTriIdx.permEquiv (finRotate (n + 1))))).toLinearMap
+
 @[simp] theorem secondaryRotate_tmul {R A B : Type*} [CommSemiring R] [AddCommMonoid A]
     [Module R A] [AddCommMonoid B] [Module R B] (n : ℕ) (a : Fin (n + 1) → A)
     (b : UpperTriIdx n → B) : secondaryRotate R A B n ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) =
@@ -365,6 +429,7 @@ def secondaryRotate (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R
         (⨂ₜ[R] p, b (UpperTriIdx.permEquiv (finRotate (n + 1)).symm p)) := by
   simp only [secondaryRotate, LinearEquiv.coe_toLinearMap, TensorProduct.congr_tmul,
     PiTensorProduct.reindex_tprod, UpperTriIdx.permEquiv_symm]; rfl
+
 theorem secondaryRotate_pow_tmul {R A B : Type*} [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] (n k : ℕ) (a : Fin (n + 1) → A) (b : UpperTriIdx n → B) :
     (secondaryRotate R A B n ^ k) ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) =
@@ -373,6 +438,7 @@ theorem secondaryRotate_pow_tmul {R A B : Type*} [CommSemiring R] [AddCommMonoid
   induction k generalizing a b with | zero => simp | succ k ih =>
     rw [pow_succ, _root_.mul_apply_eq_comp, secondaryRotate_tmul, ih]
     simp [pow_succ', Equiv.Perm.mul_apply]
+
 theorem secondaryRotate_pow (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] (n : ℕ) : secondaryRotate R A B n ^ (n + 1) = 1 := by
   have hrot : (finRotate (n + 1)).symm ^ (n + 1) = 1 := by
@@ -389,11 +455,14 @@ def secondaryFace (ε : AlgebraTriple R A B) (n : ℕ) (i : Fin (n + 2)) :
     SecondaryTensor R A B (n + 1) →ₗ[R] SecondaryTensor R A B n :=
   Fin.lastCases (secondaryInnerFace ε n 0 ∘ₗ secondaryRotate R A B (n + 1))
     (secondaryInnerFace ε n) i
+
 @[simp] theorem secondaryFace_castSucc (ε : AlgebraTriple R A B) (n : ℕ) (j : Fin (n + 1)) :
     secondaryFace ε n j.castSucc = secondaryInnerFace ε n j := by simp [secondaryFace]
+
 @[simp] theorem secondaryFace_last (ε : AlgebraTriple R A B) (n : ℕ) :
     secondaryFace ε n (Fin.last (n + 1)) =
       secondaryInnerFace ε n 0 ∘ₗ secondaryRotate R A B (n + 1) := by simp [secondaryFace]
+
 private def degenA (n : ℕ) : (⨂[R] (_ : Fin (n + 1)), A) →ₗ[R] (⨂[R] (_ : Fin (n + 2)), A) :=
   PiTensorProduct.lift
     { toFun a := ⨂ₜ[R] j, Fin.cons (α := fun _ ↦ A) 1 a j
@@ -407,16 +476,21 @@ end FaceDef
 private abbrev degenIdxPred {n : ℕ} (q : UpperTriIdx (n + 1)) (h : q.1.1 ≠ 0) : UpperTriIdx n :=
   ⟨(q.1.1.pred h, q.1.2.pred ((Fin.zero_le q.1.1).trans_lt q.2).ne'),
     Nat.sub_lt_sub_right (Fin.pos_iff_ne_zero.2 h) q.2⟩
+
 private def degenB {B : Type*} [One B] {n : ℕ} (b : UpperTriIdx n → B)
     (q : UpperTriIdx (n + 1)) : B := if h : q.1.1 = 0 then 1 else b (degenIdxPred q h)
+
 private def liftUpperTriIdx {n : ℕ} (p : UpperTriIdx n) : UpperTriIdx (n + 1) :=
   ⟨(p.1.1.succ, p.1.2.succ), Fin.succ_lt_succ_iff.2 p.2⟩
+
 private lemma eq_liftUpperTriIdx {n : ℕ} {q : UpperTriIdx (n + 1)} (h : q.1.1 ≠ 0) :
     q = liftUpperTriIdx (degenIdxPred q h) := UpperTriIdx.ext (Fin.succ_pred q.1.1 h).symm
   (Fin.succ_pred q.1.2 ((Fin.zero_le _).trans_lt q.2).ne').symm
+
 private lemma degenB_lift {B : Type*} [One B] {n : ℕ} (b : UpperTriIdx n → B)
     (p : UpperTriIdx n) : degenB b (liftUpperTriIdx p) = b p := by
   simp [degenB, liftUpperTriIdx, degenIdxPred]
+
 private lemma degenB_update {B : Type*} [One B] {n : ℕ} (b : UpperTriIdx n → B)
     (p₀ : UpperTriIdx n) (x : B) :
     degenB (Function.update b p₀ x) = Function.update (degenB b) (liftUpperTriIdx p₀) x := by
@@ -424,6 +498,7 @@ private lemma degenB_update {B : Type*} [One B] {n : ℕ} (b : UpperTriIdx n →
   · subst hq; simp [degenB_lift]
   · rw [Function.update_of_ne hq]; by_cases h0 : q.1.1 = 0 <;> simp only [degenB, h0, ↓reduceDIte]
     exact Function.update_of_ne (fun h ↦ hq ((eq_liftUpperTriIdx h0).trans (congrArg _ h))) _ _
+
 private def degenBMap {R B : Type*} [CommSemiring R] [CommSemiring B] [Algebra R B] (n : ℕ) :
     (⨂[R] (_ : UpperTriIdx n), B) →ₗ[R] (⨂[R] (_ : UpperTriIdx (n + 1)), B) :=
   PiTensorProduct.lift
@@ -434,12 +509,14 @@ private def degenBMap {R B : Type*} [CommSemiring R] [CommSemiring B] [Algebra R
       map_update_smul' b p₀ c x := by
         obtain rfl := Subsingleton.elim ‹_› (instDecidableEqUpperTriIdx n)
         simp only [degenB_update, (PiTensorProduct.tprod R).map_update_smul] }
+
 /-- The extra degeneracy `s : SecondaryTensor n → SecondaryTensor (n + 1)`, inserting `1` in
 slot `0` and in the `0`-th row/column of the upper-triangular `B`-tensor. -/
 def secondaryDegeneracy (R A B : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
     [CommSemiring B] [Algebra R B] (n : ℕ) :
     SecondaryTensor R A B n →ₗ[R] SecondaryTensor R A B (n + 1) :=
   TensorProduct.map (degenA n) (degenBMap n)
+
 @[simp] theorem secondaryDegeneracy_tmul {R A B : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] [CommSemiring B] [Algebra R B] (n : ℕ) (a : Fin (n + 1) → A)
     (b : UpperTriIdx n → B) : secondaryDegeneracy R A B n ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) =
@@ -458,6 +535,7 @@ private lemma mem_upperTriFiber_permEquiv {n : ℕ} {i j : Fin (n + 1)}
     UpperTriIdx.permEquiv σ q ∈ upperTriFiber i (UpperTriIdx.permEquiv τ p) := by
   rcases mem_upperTriFiber_iff.1 hq with ⟨h1, h2⟩; have hm := collapseIdx_monotone i
   simp [UpperTriIdx.permEquiv_apply, UpperTriIdx.sortedPair, hm.map_min, hm.map_max, hc, h1, h2]
+
 private lemma prod_upperTriFiber_permEquiv {n : ℕ} {i j : Fin (n + 1)}
     (σ : Equiv.Perm (Fin (n + 2))) (τ : Equiv.Perm (Fin (n + 1)))
     (hc : ∀ x, collapseIdx i (σ x) = τ (collapseIdx j x)) (b : UpperTriIdx (n + 1) → B)
@@ -469,35 +547,44 @@ private lemma prod_upperTriFiber_permEquiv {n : ℕ} {i j : Fin (n + 1)}
         simpa [Equiv.Perm.inv_def] using (τ.symm_apply_eq.2 (hc (σ.symm y))).symm
       simpa [← Equiv.Perm.mul_apply, ← UpperTriIdx.permEquiv_mul] using
         mem_upperTriFiber_permEquiv hc' hq⟩) fun _ _ ↦ rfl
+
 /-- `d₀ ∘ t = dₙ₊₁` on `SecondaryTensor (n + 1)`. -/
 theorem secondaryFace_zero_comp_secondaryRotate (ε : AlgebraTriple R A B) (n : ℕ) :
     secondaryFace ε n 0 ∘ₗ secondaryRotate R A B (n + 1) =
       secondaryFace ε n (Fin.last (n + 1)) := by
   rw [← Fin.castSucc_zero, secondaryFace_castSucc, secondaryFace_last]
+
 private def natMid {A : Type*} [Mul A] (i : ℕ) (z : A) (a : ℕ → A) (k : ℕ) : A :=
   if k < i then a k else if k = i then a k * z * a (k + 1) else a (k + 1)
+
 private lemma contractNth_comp_val {A : Type*} [Mul A] {n : ℕ} (i : Fin (n + 1)) (z : A)
     (a : ℕ → A) : Fin.contractNth i.castSucc (fun x y ↦ x * z * y) (fun k : Fin (n + 2) ↦ a k) =
       fun k : Fin (n + 1) ↦ natMid i z a k := by funext k; simp [Fin.contractNth, natMid]
+
 private def natRot {A : Type*} (m : ℕ) (a : ℕ → A) (k : ℕ) : A := if k = 0 then a m else a (k - 1)
+
 private lemma val_finRotate_symm {m : ℕ} (x : Fin (m + 1)) :
     (((finRotate (m + 1)).symm x : Fin _) : ℕ) = if (x : ℕ) = 0 then m else (x : ℕ) - 1 := by
   cases x using Fin.cases <;> [rw [Fin.finRotate_symm_zero]; rw [Fin.finRotate_symm_succ]] <;>
     simp
+
 private lemma finRotate_symm_comp_val {A : Type*} {m : ℕ} (a : ℕ → A) (k : Fin (m + 1)) :
     a ((finRotate (m + 1)).symm k : Fin (m + 1)) = natRot m a k := by
   cases k using Fin.cases <;> [rw [Fin.finRotate_symm_zero]; rw [Fin.finRotate_symm_succ]] <;>
     simp [natRot]
+
 private lemma collapseIdx_castSucc_finRotate_symm {n : ℕ} (j : Fin n) (x : Fin (n + 2)) :
     collapseIdx j.castSucc ((finRotate (n + 2)).symm x) =
       (finRotate (n + 1)).symm (collapseIdx j.succ x) := by
   ext; simp only [collapseIdx_val, val_finRotate_symm, Fin.val_castSucc, Fin.val_succ]
   have hj := j.isLt; have hx := x.isLt; split_ifs <;> omega
+
 private lemma collapseIdx_last_finRotate_symm_sq {n : ℕ} (x : Fin (n + 2)) :
     collapseIdx (Fin.last n) (((finRotate (n + 2)).symm ^ 2) x) =
       (finRotate (n + 1)).symm (collapseIdx 0 x) := by
   ext; simp only [sq, Equiv.Perm.mul_apply, collapseIdx_val, val_finRotate_symm, Fin.val_last,
     Fin.val_zero]; rcases x with ⟨_ | _ | x, hx⟩ <;> [simp; simp; simp [show x ≤ n by omega]]
+
 private lemma innerFace_comp_perm (ε : AlgebraTriple R A B) {n : ℕ} (i₁ i₂ : Fin (n + 1))
     (σ : Equiv.Perm (Fin (n + 2)))
     (hc : ∀ x, collapseIdx i₂ (σ x) = (finRotate (n + 1)).symm (collapseIdx i₁ x))
@@ -514,6 +601,7 @@ private lemma innerFace_comp_perm (ε : AlgebraTriple R A B) {n : ℕ} (i₁ i�
   rw [secondaryInnerFace_tmul, secondaryInnerFace_tmul, secondaryRotate_tmul, hdiag]
   exact congrArg₂ (· ⊗ₜ[R] ·) (congrArg _ hA) (congrArg _ <| funext fun p ↦
     prod_upperTriFiber_permEquiv σ (finRotate (n + 1)).symm hc b p)
+
 /-- `d_{i+1} ∘ t = t ∘ dᵢ` for `i : Fin (n + 1)` on `SecondaryTensor (n + 1)`. -/
 theorem secondaryFace_succ_comp_secondaryRotate (ε : AlgebraTriple R A B) (n : ℕ)
     (i : Fin (n + 1)) :
@@ -549,6 +637,7 @@ theorem secondaryFace_succ_comp_secondaryRotate (ε : AlgebraTriple R A B) (n : 
     have hj : (j : ℕ) < n := j.isLt; have hk : (k : ℕ) ≤ n := Nat.lt_succ_iff.1 k.isLt
     simp only [natMid, natRot, Fin.val_succ]
     split_ifs <;> first | omega | simp_all [Nat.sub_one_add_one]
+
 private lemma biUnion_upperTriFiber_eq_filter {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
     (r : UpperTriIdx n) : (upperTriFiber j r).biUnion (upperTriFiber i) = Finset.univ.filter
       fun q : UpperTriIdx (n + 2) ↦ collapseIdx j (collapseIdx i q.1.1) = r.1.1 ∧
@@ -559,6 +648,7 @@ private lemma biUnion_upperTriFiber_eq_filter {n : ℕ} (i : Fin (n + 2)) (j : F
     fun ⟨h1, h2⟩ ↦ ⟨⟨(collapseIdx i q.1.1, collapseIdx i q.1.2), lt_of_le_of_ne
       (collapseIdx_monotone i q.2.le)
       fun heq ↦ r.2.ne (h1.symm.trans (congrArg _ heq |>.trans h2))⟩, ⟨h1, h2⟩, rfl, rfl⟩⟩
+
 private lemma secondaryInnerFace_comp_secondaryInnerFace (ε : AlgebraTriple R A B) {n : ℕ}
     {i j : Fin (n + 1)} (hij : i ≤ j) :
     secondaryInnerFace ε n i ∘ₗ secondaryInnerFace ε (n + 1) j.succ =
@@ -609,6 +699,7 @@ private lemma secondaryInnerFace_comp_secondaryInnerFace (ε : AlgebraTriple R A
         (mem_upperTriFiber_iff.1 h2).1) ((mem_upperTriFiber_iff.1 h1).2.symm.trans
           (mem_upperTriFiber_iff.1 h2).2), biUnion_upperTriFiber_eq_filter]
     congr 1; ext q; simp [collapseIdx_comp_collapseIdx hij]
+
 /-- The cosimplicial face identity `dᵢ ∘ d_{j+1} = d_j ∘ dᵢ` for `i ≤ j` on
 `SecondaryTensor (n + 2)`. -/
 theorem secondaryFace_comp_secondaryFace (ε : AlgebraTriple R A B) (n : ℕ) {i j : Fin (n + 2)}
@@ -637,10 +728,12 @@ theorem secondaryFace_comp_secondaryFace (ε : AlgebraTriple R A B) (n : ℕ) {i
       rw [secondaryFace_castSucc, secondaryFace_castSucc, LinearMap.comp_assoc, ← h,
         ← LinearMap.comp_assoc, ← Fin.castSucc_zero (n := n + 1),
         ← secondaryInnerFace_comp_secondaryInnerFace ε (Fin.zero_le i'), LinearMap.comp_assoc]
+
 private lemma secondaryDegeneracy_tmul_degenB (n : ℕ) (a : Fin (n + 1) → A)
     (b : UpperTriIdx n → B) : secondaryDegeneracy R A B n ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) =
       (⨂ₜ[R] j, Fin.cons (α := fun _ ↦ A) 1 a j) ⊗ₜ[R] (⨂ₜ[R] q, degenB b q) := by
   simp [secondaryDegeneracy, degenA, degenBMap]
+
 /-- `d₀ ∘ s = id` on `SecondaryTensor n`. -/
 theorem secondaryFace_zero_comp_secondaryDegeneracy (ε : AlgebraTriple R A B) (n : ℕ) :
     secondaryFace ε n 0 ∘ₗ secondaryDegeneracy R A B n = LinearMap.id := by
@@ -656,6 +749,7 @@ theorem secondaryFace_zero_comp_secondaryDegeneracy (ε : AlgebraTriple R A B) (
     have hqp := eq_liftUpperTriIdx h0; rcases mem_upperTriFiber_iff.1 hq with ⟨h1, h2⟩
     rw [hqp] at h1 h2; simp only [liftUpperTriIdx, collapseIdx_zero_succ] at h1 h2
     exact absurd (hqp.trans (congrArg liftUpperTriIdx (UpperTriIdx.ext h1 h2))) hne
+
 /-- `d_{i+1} ∘ s = s ∘ dᵢ` for `i : Fin (n + 1)` on `SecondaryTensor n`. -/
 theorem secondaryFace_succ_comp_secondaryDegeneracy (ε : AlgebraTriple R A B) (n : ℕ)
     (i : Fin (n + 1)) :
@@ -721,12 +815,15 @@ def secondaryCocyclicComplex : Homology.CocyclicCochainComplex R where
       secondaryRotate R A B (n + 1)) x) = -((-1 : ℤ) ^ n • f ((secondaryRotate R A B n ∘ₗ
         secondaryFace ε n i.castSucc) x))
     rw [secondaryFace_succ_comp_secondaryRotate, pow_succ, mul_neg_one, neg_smul]
+
 theorem secondaryCocyclicComplex_coface_apply (n : ℕ) (i : Fin (n + 2))
     (f : SecondaryCochain R A B M n) :
     (secondaryCocyclicComplex ε M).coface n i f = f ∘ₗ secondaryFace ε n i := by rfl
+
 theorem secondaryCocyclicComplex_cyclicOp_apply (n : ℕ) (f : SecondaryCochain R A B M n) :
     (secondaryCocyclicComplex ε M).cyclicOp n f =
       (-1 : ℤ) ^ n • (f ∘ₗ secondaryRotate R A B n) := by rfl
+
 /-- The canonical extra degeneracy on `secondaryCocyclicComplex ε M` induced by
 `secondaryDegeneracy`. -/
 def secondaryExtraDegeneracy : (secondaryCocyclicComplex ε M).ExtraDegeneracy where
@@ -737,6 +834,7 @@ def secondaryExtraDegeneracy : (secondaryCocyclicComplex ε M).ExtraDegeneracy w
   barContraction_comp_coface_succ n i := by
     ext f x; exact congrArg f
       (DFunLike.congr_fun (secondaryFace_succ_comp_secondaryDegeneracy ε n i) x)
+
 @[simp] theorem secondaryExtraDegeneracy_barContraction_apply (n : ℕ)
     (f : SecondaryCochain R A B M (n + 1)) :
     (secondaryExtraDegeneracy ε M).barContraction n f = f ∘ₗ secondaryDegeneracy R A B n := by rfl
@@ -747,11 +845,13 @@ def secondaryTensorZeroEquiv (R A B : Type*) [CommSemiring R] [AddCommMonoid A] 
     [AddCommMonoid B] [Module R B] : SecondaryTensor R A B 0 ≃ₗ[R] A :=
   (TensorProduct.congr (PiTensorProduct.subsingletonEquiv (0 : Fin 1))
     (PiTensorProduct.isEmptyEquiv (UpperTriIdx 0))).trans (TensorProduct.rid R A)
+
 /-- Canonical identification `SecondaryCochain R A B M 0 ≃ₗ[R] (A →ₗ[R] M)`. -/
 def secondaryCochainZeroEquiv (R A B M : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] [AddCommGroup M] [Module R M] :
     SecondaryCochain R A B M 0 ≃ₗ[R] (A →ₗ[R] M) :=
   (secondaryTensorZeroEquiv R A B).congrLeft M R
+
 private def piFinTwoEquiv (R A : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A] :
     (⨂[R] (_ : Fin 2), A) ≃ₗ[R] (A ⊗[R] A) :=
   ((PiTensorProduct.reindex R _ ⟨fun i ↦ if i = 0 then .inl () else .inr (),
@@ -759,12 +859,14 @@ private def piFinTwoEquiv (R A : Type*) [CommSemiring R] [AddCommMonoid A] [Modu
     fun x ↦ by cases x <;> rfl⟩).trans (PiTensorProduct.tmulEquiv R A).symm).trans
     (TensorProduct.congr (PiTensorProduct.subsingletonEquiv ())
       (PiTensorProduct.subsingletonEquiv ()))
+
 /-- Canonical identification `SecondaryTensor R A B 1 ≃ₗ[R] ((B ⊗[R] A) ⊗[R] A)`. -/
 def secondaryTensorOneEquiv (R A B : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     [AddCommMonoid B] [Module R B] : SecondaryTensor R A B 1 ≃ₗ[R] ((B ⊗[R] A) ⊗[R] A) :=
   ((TensorProduct.congr (piFinTwoEquiv R A) (PiTensorProduct.subsingletonEquiv default)).trans
     (TensorProduct.assoc R A A B)).trans ((TensorProduct.congr (LinearEquiv.refl R A)
       (TensorProduct.comm R A B)).trans (TensorProduct.comm R A (B ⊗[R] A)))
+
 /-- Canonical curried equivalence `SecondaryCochain R A B M 1 ≃ₗ[R] ((B ⊗[R] A) →ₗ[R] A →ₗ[R] M)`,
 matching `D (α ⊗ₜ b) a = f ((⨂ₜ ![a, b]) ⊗ₜ (⨂ₜ fun _ ↦ α))`. -/
 def secondaryCochainOneCurriedEquiv (R A B M : Type*) [CommSemiring R] [AddCommMonoid A]
@@ -779,24 +881,31 @@ variable {R A B M : Type*} [CommSemiring R] [AddCommMonoid A] [Module R A] [AddC
 @[simp] theorem secondaryTensorZeroEquiv_tmul (a : Fin 1 → A) (b : UpperTriIdx 0 → B) :
     secondaryTensorZeroEquiv R A B ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) = a 0 := by
   simp [secondaryTensorZeroEquiv]
+
 @[simp] theorem secondaryTensorZeroEquiv_symm_apply (x : A) :
     (secondaryTensorZeroEquiv R A B).symm x = (⨂ₜ[R] (_ : Fin 1), x) ⊗ₜ[R]
       (⨂ₜ[R] p, isEmptyElim p) := by rw [LinearEquiv.symm_apply_eq]; simp
+
 @[simp] theorem secondaryCochainZeroEquiv_apply (f : SecondaryCochain R A B M 0) (x : A) :
     secondaryCochainZeroEquiv R A B M f x = f ((⨂ₜ[R] (_ : Fin 1), x) ⊗ₜ[R]
       (⨂ₜ[R] p, isEmptyElim p)) := by simp [secondaryCochainZeroEquiv]
+
 @[simp] theorem secondaryCochainZeroEquiv_symm_apply (g : A →ₗ[R] M) (a : Fin 1 → A)
     (b : UpperTriIdx 0 → B) : (secondaryCochainZeroEquiv R A B M).symm g
       ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) = g (a 0) := by simp [secondaryCochainZeroEquiv]
+
 @[simp] theorem secondaryTensorOneEquiv_tmul (a : Fin 2 → A) (b : UpperTriIdx 1 → B) :
     secondaryTensorOneEquiv R A B ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) =
       (b default ⊗ₜ[R] a 1) ⊗ₜ[R] a 0 := by simp [secondaryTensorOneEquiv, piFinTwoEquiv]
+
 @[simp] theorem secondaryTensorOneEquiv_symm_tmul (α : B) (a b : A) :
     (secondaryTensorOneEquiv R A B).symm ((α ⊗ₜ[R] b) ⊗ₜ[R] a) = (⨂ₜ[R] i, ![a, b] i) ⊗ₜ[R]
       (⨂ₜ[R] _, α) := by rw [LinearEquiv.symm_apply_eq, secondaryTensorOneEquiv_tmul]; rfl
+
 @[simp] theorem secondaryCochainOneCurriedEquiv_apply (f : SecondaryCochain R A B M 1) (α : B)
     (a b : A) : secondaryCochainOneCurriedEquiv R A B M f (α ⊗ₜ[R] b) a =
       f ((⨂ₜ[R] i, ![a, b] i) ⊗ₜ[R] (⨂ₜ[R] _, α)) := by simp [secondaryCochainOneCurriedEquiv]
+
 @[simp] theorem secondaryCochainOneCurriedEquiv_symm_apply (D : (B ⊗[R] A) →ₗ[R] (A →ₗ[R] M))
     (a : Fin 2 → A) (b : UpperTriIdx 1 → B) : (secondaryCochainOneCurriedEquiv R A B M).symm D
       ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] p, b p)) = D (b default ⊗ₜ[R] a 1) (a 0) := by
@@ -820,11 +929,13 @@ theorem secondaryCoboundary_zero_apply (f : SecondaryCochain R A B M 0) (a b : A
     secondaryInnerFace_tmul, secondaryInnerFace_tmul, ← sub_eq_add_neg]
   congr 2 <;> congr 1 <;> (congr 1; funext x; first | exact isEmptyElim x |
     (rw [Fin.eq_zero x]; simp [Fin.contractNth]))
+
 private lemma upperTriFiber_one (i : Fin 2) : upperTriFiber i (default : UpperTriIdx 1) =
     if i = 0 then {⟨(0, 2), by decide⟩, ⟨(1, 2), by decide⟩}
     else {⟨(0, 1), by decide⟩, ⟨(0, 2), by decide⟩} := by
   ext ⟨⟨r, s⟩, hrs⟩; erw [Subsingleton.elim (default : UpperTriIdx 1) ⟨(0, 1), by decide⟩,
     mem_upperTriFiber_iff]; revert hrs; fin_cases i <;> fin_cases r <;> fin_cases s <;> decide
+
 /-- Explicit formula for the degree-`1` secondary coboundary. -/
 theorem secondaryCoboundary_one_apply (f : SecondaryCochain R A B M 1) (a b c : A)
     (b₃ : UpperTriIdx 2 → B) :
@@ -858,6 +969,7 @@ theorem secondaryCoboundary_one_apply (f : SecondaryCochain R A B M 1) (a b c : 
       simp [Subsingleton.elim x default, upperTriFiber_one 1, Finset.prod_pair hne.2.1] |
       (simp only [Subsingleton.elim x default, upperTriFiber_one 0, ite_true,
         Finset.prod_pair hne.1]; erw [hne.2.2.2.1, hne.2.2.2.2]; exact mul_comm _ _)
+
 /-- Explicit formula for the degree-`1` secondary cyclic operator. -/
 theorem secondaryCyclicOp_one_apply (f : SecondaryCochain R A B M 1) (a b : A) (α : B) :
     ((secondaryCocyclicComplex ε M).cyclicOp 1 f) ((⨂ₜ[R] i, ![a, b] i) ⊗ₜ[R] (⨂ₜ[R] _, α)) =
@@ -878,10 +990,12 @@ private def piTensorUnitEquiv (R ι : Type*) [CommSemiring R] [Fintype ι] :
     PiTensorProduct.ext <| MultilinearMap.ext fun r ↦ by
       simpa [LinearMap.compMultilinearMap_apply] using
         ((PiTensorProduct.tprod R).map_smul_univ r (fun _ ↦ (1 : R))).symm
+
 private def secondaryTensorBaseEquiv (R A : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
     (n : ℕ) : SecondaryTensor R A R n ≃ₗ[R] (⨂[R] (_ : Fin (n + 1)), A) :=
   (TensorProduct.congr (LinearEquiv.refl R _) (piTensorUnitEquiv R (UpperTriIdx n))).trans
     (TensorProduct.rid R _)
+
 /-- Canonical `R`-linear equivalence identifying `B = R` secondary `n`-cochains with ordinary
 `(n + 1)`-multilinear cochains `MultilinearMap R (fun _ : Fin (n + 1) ↦ A) M`. -/
 def secondaryCochainBaseEquiv (R A M : Type*) [CommSemiring R] [AddCommMonoid A] [Module R A]
@@ -896,6 +1010,7 @@ variable {R A M : Type*} [CommSemiring R] [AddCommMonoid A] [Module R A] [AddCom
     (a : Fin (n + 1) → A) : secondaryCochainBaseEquiv R A M n f a =
       f ((⨂ₜ[R] i, a i) ⊗ₜ[R] (⨂ₜ[R] (_ : UpperTriIdx n), (1 : R))) := by
   simp [secondaryCochainBaseEquiv, secondaryTensorBaseEquiv, piTensorUnitEquiv]
+
 @[simp] theorem secondaryCochainBaseEquiv_symm_apply (n : ℕ)
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) (a : Fin (n + 1) → A)
     (r : UpperTriIdx n → R) : (secondaryCochainBaseEquiv R A M n).symm φ
@@ -919,6 +1034,7 @@ theorem secondaryCochainBaseEquiv_coface (n : ℕ) (i : Fin (n + 2))
       TauCeti.hochschildFace_last_eq_contractNth]; simp [Function.comp_def]
   | cast j =>
     rw [secondaryFace_castSucc, secondaryInnerFace_tmul, TauCeti.hochschildFace_castSucc]; simp
+
 /-- `secondaryCochainBaseEquiv` intertwines the secondary cyclic operator at
 `AlgebraTriple.ofBase R A` with `TauCeti.cyclicOperator`. -/
 theorem secondaryCochainBaseEquiv_cyclicOp (n : ℕ) (f : SecondaryCochain R A R M n) :
@@ -928,6 +1044,7 @@ theorem secondaryCochainBaseEquiv_cyclicOp (n : ℕ) (f : SecondaryCochain R A R
   refine MultilinearMap.ext fun a ↦ ?_; rw [secondaryCochainBaseEquiv_apply,
     TauCeti.cyclicOperator_apply]; erw [secondaryCocyclicComplex_cyclicOp_apply]
   simp [secondaryRotate_tmul, Function.comp_def]
+
 /-- `secondaryCochainBaseEquiv` intertwines the secondary coboundary at `AlgebraTriple.ofBase R A`
 with `TauCeti.hochschildCoboundary`. -/
 theorem secondaryCochainBaseEquiv_coboundary (n : ℕ) (f : SecondaryCochain R A R M n) :
@@ -939,6 +1056,7 @@ theorem secondaryCochainBaseEquiv_coboundary (n : ℕ) (f : SecondaryCochain R A
   erw [LinearMap.sum_apply]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [LinearMap.smul_apply, ← TauCeti.hochschildCoface_apply, ← secondaryCochainBaseEquiv_coface,
     secondaryCochainBaseEquiv_apply]
+
 /-- `secondaryCochainBaseEquiv` intertwines the secondary extra degeneracy at
 `AlgebraTriple.ofBase R A` with `TauCeti.barContraction`. -/
 theorem secondaryCochainBaseEquiv_barContraction (n : ℕ) (f : SecondaryCochain R A R M (n + 1)) :
@@ -948,6 +1066,7 @@ theorem secondaryCochainBaseEquiv_barContraction (n : ℕ) (f : SecondaryCochain
   refine MultilinearMap.ext fun a ↦ ?_; rw [secondaryCochainBaseEquiv_apply,
     TauCeti.barContraction_apply, secondaryExtraDegeneracy_barContraction_apply,
     LinearMap.comp_apply, secondaryDegeneracy_tmul]; simp
+
 private lemma secondaryCochainBaseEquiv_cyclicNorm (n : ℕ) (f : SecondaryCochain R A R M n) :
     secondaryCochainBaseEquiv R A M n
         ((secondaryCocyclicComplex (AlgebraTriple.ofBase R A) M).cyclicNorm n f) =
@@ -962,6 +1081,7 @@ private lemma secondaryCochainBaseEquiv_cyclicNorm (n : ℕ) (f : SecondaryCocha
     TauCeti.cyclicNorm_def, LinearMap.sum_apply, sum_apply,
     Homology.CocyclicCochainComplex.cyclicNorm_apply]; erw [LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [← hpow k, secondaryCochainBaseEquiv_apply]
+
 /-- `secondaryCochainBaseEquiv` intertwines secondary Connes' operator `B` at
 `AlgebraTriple.ofBase R A` with `TauCeti.connesB`. -/
 theorem secondaryCochainBaseEquiv_connesB (n : ℕ) (f : SecondaryCochain R A R M (n + 1)) :

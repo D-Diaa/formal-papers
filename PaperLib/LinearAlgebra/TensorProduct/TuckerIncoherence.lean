@@ -15,32 +15,28 @@ Incoherence and entrywise/slice-restricted perturbation theory for orthogonal Tu
 decompositions over `ℝ`:
 
 1. **Singular-basis row-norm bound**:
-   `PaperLib.Matrix.singularValue_mul_rowL2Norm_le_of_isTopLeftSingularBasis` proves the
-   multiplicative rowwise bound `A.singularValue (r - 1) * U.rowL2Norm i ≤ A.rowL2Norm i` for any
-   top-`r` left singular basis `U` of `A` (with compatibility alias
-   `Matrix.rowL2Norm_le_div_singularValue_of_isTopLeftSingularBasis`).
+   `Matrix.rowL2Norm_le_div_singularValue_of_isTopLeftSingularBasis` proves the multiplicative
+   rowwise bound `A.singularValue (r - 1) * U.rowL2Norm i ≤ A.rowL2Norm i` for any top-`r` left
+   singular basis `U` of `A` (`1 ≤ r`).
 2. **Spikiness-to-Tucker-incoherence realization**:
    `Matrix.exists_tuckerDecomp_hasTuckerIncoherence_of_tensorSpikiness` constructs an orthogonal
    rank-`r` Tucker decomposition of any spikiness-bounded tensor via HOSVD with incoherence at most
    `(μ₁ * (σ_max / σ_min)) ^ 2`.
 3. **Trimmed HOSVD incoherence and error**:
-   `PaperLib.Matrix.exists_tuckerDecomp_tensorTrim_subspaceIncoherence_le`,
-   `PaperLib.Matrix.exists_tuckerDecomp_tensorTrim_hasTuckerIncoherence_of_coordSupNorm_le`, and
-   `PaperLib.Matrix.frobeniusNorm_tensorTrim_sub_le_of_coordSupNorm_le` establish general
-   threshold (`2 * coordSupNorm T_star ≤ ζ`) incoherence and second-order perturbation bounds for
-   entrywise-trimmed HOSVD, with spikiness-based corollaries
    `Matrix.exists_tuckerDecomp_tensorTrim_hasTuckerIncoherence` and
-   `Matrix.frobeniusNorm_tensorTrim_sub_le`.
+   `Matrix.frobeniusNorm_tensorTrim_sub_le` establish Tucker incoherence and second-order
+   perturbation bounds for entrywise-trimmed HOSVD under spikiness and Frobenius closeness
+   hypotheses.
 4. **Entrywise and slice-sparse perturbation bounds**:
-   `PaperLib.Matrix.sq_abs_sub_le_of_hasTuckerIncoherence_aligned`,
-   `PaperLib.Matrix.sq_abs_sub_le_of_hasTuckerIncoherence_of_close`,
-   `PaperLib.Matrix.sum_sq_abs_sub_le_of_hasTuckerIncoherence_aligned`, and
-   `PaperLib.Matrix.sum_sq_abs_sub_le_of_hasTuckerIncoherence_of_close` establish sharp entrywise
-   and mode-slice-sparse bounds for arbitrary Tucker incoherence `μ`, with specialized corollaries
    `Matrix.sq_abs_sub_le_of_hasTuckerIncoherence` and
-   `Matrix.sq_frobeniusNorm_coordRestrict_sub_le_of_hasTuckerIncoherence`.
-
-All results are proved under standard Lean axioms.
+   `Matrix.sq_frobeniusNorm_coordRestrict_sub_le_of_hasTuckerIncoherence` establish entrywise and
+   mode-slice-sparse perturbation bounds from Tucker incoherence, spikiness, and Frobenius
+   closeness.
+5. **Non-vacuity witnesses**:
+   `Matrix.exists_tensorTrim_incoherence_bound_fin_two`,
+   `Matrix.exists_sq_abs_sub_of_hasTuckerIncoherence_fin_two`, and
+   `Matrix.exists_sq_frobeniusNorm_coordRestrict_fin_two` witness nontrivial `Fin 2 × Fin 2`
+   instances of the main bounds.
 -/
 
 public section

@@ -57,6 +57,7 @@ open scoped ENNReal NNReal RealInnerProductSpace Topology
 namespace TauCeti.Probability
 
 private abbrev Mat (k : ℕ) := Matrix (Fin k) (Fin k) ℝ
+
 private abbrev Sym (k : ℕ) := selfAdjoint.submodule ℝ (Mat k)
 
 /-! ### Part 2: Chen–Dongarra smallest-eigenvalue tail and inverse-eigenvalue moments -/

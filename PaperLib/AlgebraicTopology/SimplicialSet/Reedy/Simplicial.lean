@@ -120,6 +120,7 @@ def fullyFaithfulLatchingToCostructuredArrow :
 /-- `latchingToCostructuredArrow r x` is full. -/
 instance instFullLatchingToCostructuredArrow : (latchingToCostructuredArrow r x).Full :=
   (fullyFaithfulLatchingToCostructuredArrow r x).full
+
 /-- `latchingToCostructuredArrow r x` is faithful. -/
 instance instFaithfulLatchingToCostructuredArrow : (latchingToCostructuredArrow r x).Faithful :=
   (fullyFaithfulLatchingToCostructuredArrow r x).faithful
@@ -186,6 +187,7 @@ noncomputable def latchingReflector :
 /-- On objects, `latchingReflector r x` takes `a` to `Over.mk (r.mapFactorizationData a.hom).p`. -/
 @[simp] lemma latchingReflector_obj_obj (a : CostructuredArrow (r.degLT (r.deg x)).ι x) :
     ((latchingReflector r x).obj a).obj = Over.mk (r.mapFactorizationData a.hom).p := by rfl
+
 /-- Underlying object of `(latchingReflector r x).obj a` is `(r.mapFactorizationData a.hom).Z`. -/
 lemma latchingReflector_obj_left (a : CostructuredArrow (r.degLT (r.deg x)).ι x) :
     ((latchingReflector r x).obj a).obj.left = (r.mapFactorizationData a.hom).Z := by rfl
@@ -216,16 +218,20 @@ noncomputable def latchingReflectorAdjunction :
 @[instance_reducible] noncomputable def reflectiveLatchingToCostructuredArrow :
     Reflective (latchingToCostructuredArrow r x) :=
   { L := latchingReflector r x, adj := latchingReflectorAdjunction r x }
+
 /-- `Reflective` instance on `latchingToCostructuredArrow r x`. -/
 noncomputable instance instReflectiveLatchingToCostructuredArrow :
     Reflective (latchingToCostructuredArrow r x) := reflectiveLatchingToCostructuredArrow r x
+
 /-- `latchingToCostructuredArrow r x` is a right adjoint functor. -/
 theorem isRightAdjoint_latchingToCostructuredArrow :
     (latchingToCostructuredArrow r x).IsRightAdjoint :=
   (latchingReflectorAdjunction r x).isRightAdjoint
+
 /-- Every latching embedding `latchingToCostructuredArrow r x` is a final functor. -/
 theorem final_latchingToCostructuredArrow : Functor.Final (latchingToCostructuredArrow r x) :=
   Functor.final_of_adjunction (latchingReflectorAdjunction r x)
+
 /-- `Functor.Final` instance on `latchingToCostructuredArrow r x`. -/
 instance instFinalLatchingToCostructuredArrow : Functor.Final (latchingToCostructuredArrow r x) :=
   final_latchingToCostructuredArrow r x
@@ -256,6 +262,7 @@ def fullyFaithfulMatchingToStructuredArrow :
 /-- `matchingToStructuredArrow r x` is full. -/
 instance instFullMatchingToStructuredArrow : (matchingToStructuredArrow r x).Full :=
   (fullyFaithfulMatchingToStructuredArrow r x).full
+
 /-- `matchingToStructuredArrow r x` is faithful. -/
 instance instFaithfulMatchingToStructuredArrow : (matchingToStructuredArrow r x).Faithful :=
   (fullyFaithfulMatchingToStructuredArrow r x).faithful
@@ -337,6 +344,7 @@ noncomputable def matchingCoreflector :
 /-- `matchingCoreflector r x` sends `a` to `Under.mk (r.mapFactorizationData a.hom).i`. -/
 @[simp] lemma matchingCoreflector_obj_obj (a : StructuredArrow x (r.degLT (r.deg x)).ι) :
     ((matchingCoreflector r x).obj a).obj = Under.mk (r.mapFactorizationData a.hom).i := by rfl
+
 /-- Underlying object of `(matchingCoreflector r x).obj a` is `(r.mapFactorizationData a.hom).Z`. -/
 lemma matchingCoreflector_obj_right (a : StructuredArrow x (r.degLT (r.deg x)).ι) :
     ((matchingCoreflector r x).obj a).obj.right = (r.mapFactorizationData a.hom).Z := by rfl
@@ -369,16 +377,20 @@ object in `C` as the direct Reedy factor `(r.mapFactorizationData a.hom).p`. -/
 @[instance_reducible] noncomputable def coreflectiveMatchingToStructuredArrow :
     Coreflective (matchingToStructuredArrow r x) :=
   { R := matchingCoreflector r x, adj := matchingCoreflectorAdjunction r x }
+
 /-- `Coreflective` instance on `matchingToStructuredArrow r x`. -/
 noncomputable instance instCoreflectiveMatchingToStructuredArrow :
     Coreflective (matchingToStructuredArrow r x) := coreflectiveMatchingToStructuredArrow r x
+
 /-- `matchingToStructuredArrow r x` is a left adjoint functor. -/
 theorem isLeftAdjoint_matchingToStructuredArrow :
     (matchingToStructuredArrow r x).IsLeftAdjoint :=
   (matchingCoreflectorAdjunction r x).isLeftAdjoint
+
 /-- Every matching embedding `matchingToStructuredArrow r x` is an initial functor. -/
 theorem initial_matchingToStructuredArrow : Functor.Initial (matchingToStructuredArrow r x) :=
   Functor.initial_of_adjunction (matchingCoreflectorAdjunction r x)
+
 /-- `Functor.Initial` instance on `matchingToStructuredArrow r x`. -/
 instance instInitialMatchingToStructuredArrow : Functor.Initial (matchingToStructuredArrow r x) :=
   initial_matchingToStructuredArrow r x
@@ -421,6 +433,7 @@ theorem hasColimit_latchingDiagram_iff (F : C ⥤ D) :
 theorem hasColimit_latchingDiagram_of_hasColimit_costructuredArrow (F : C ⥤ D)
     [HasColimit (CostructuredArrow.proj (r.degLT (r.deg x)).ι x ⋙ (r.degLT (r.deg x)).ι ⋙ F)] :
     HasColimit (latchingDiagram W₂ F x) := (hasColimit_latchingDiagram_iff r x F).mpr inferInstance
+
 /-- `HasColimit (latchingDiagram W₂ F x)` implies existence of the Kan-extension colimit at `x`. -/
 theorem hasColimit_costructuredArrow_of_hasColimit_latchingDiagram (F : C ⥤ D)
     [HasColimit (latchingDiagram W₂ F x)] :
@@ -447,6 +460,7 @@ noncomputable def latchingObjIsoKanColimit (F : C ⥤ D)
       colimit.ι (CostructuredArrow.proj (r.degLT (r.deg x)).ι x ⋙ (r.degLT (r.deg x)).ι ⋙ F)
         ((latchingToCostructuredArrow r x).obj u) :=
   (colimit.isColimit (latchingDiagram W₂ F x)).comp_coconePointUniqueUpToIso_hom _ u
+
 /-- `(latchingObjIsoKanColimit r x F).inv` maps Kan coprojections to latching coprojections. -/
 @[reassoc (attr := simp)] lemma ι_latchingObjIsoKanColimit_inv (F : C ⥤ D)
     [HasColimit (CostructuredArrow.proj (r.degLT (r.deg x)).ι x ⋙ (r.degLT (r.deg x)).ι ⋙ F)]
@@ -505,6 +519,7 @@ theorem hasLimit_matchingDiagram_iff (F : C ⥤ D) :
 theorem hasLimit_matchingDiagram_of_hasLimit_structuredArrow (F : C ⥤ D)
     [HasLimit (StructuredArrow.proj x (r.degLT (r.deg x)).ι ⋙ (r.degLT (r.deg x)).ι ⋙ F)] :
     HasLimit (matchingDiagram W₁ F x) := (hasLimit_matchingDiagram_iff r x F).mpr inferInstance
+
 /-- `HasLimit (matchingDiagram W₁ F x)` implies existence of the Kan-extension limit at `x`. -/
 theorem hasLimit_structuredArrow_of_hasLimit_matchingDiagram (F : C ⥤ D)
     [HasLimit (matchingDiagram W₁ F x)] :
@@ -531,6 +546,7 @@ noncomputable def matchingObjIsoKanLimit (F : C ⥤ D)
       limit.π (StructuredArrow.proj x (r.degLT (r.deg x)).ι ⋙ (r.degLT (r.deg x)).ι ⋙ F)
         ((matchingToStructuredArrow r x).obj u) :=
   (limit.isLimit (matchingDiagram W₁ F x)).conePointUniqueUpToIso_inv_comp _ u
+
 /-- `(matchingObjIsoKanLimit r x F).hom` maps Kan projections to matching projections. -/
 @[reassoc (attr := simp)] lemma matchingObjIsoKanLimit_hom_pi (F : C ⥤ D)
     [HasLimit (StructuredArrow.proj x (r.degLT (r.deg x)).ι ⋙ (r.degLT (r.deg x)).ι ⋙ F)]
@@ -709,6 +725,7 @@ noncomputable def reedyLatchingObjIso :
       (reedyLatchingObjIso X n).inv =
     (X.latchingCocone n).ι.app ((latchingToTruncatedCostructuredArrow n).obj u) :=
   (colimit.isColimit _).comp_coconePointUniqueUpToIso_hom (isColimitWhiskerLatchingCocone X n) u
+
 /-- `(reedyLatchingObjIso X n).hom` sends `X.latchingCocone n` legs to Reedy latching legs. -/
 @[reassoc] lemma ι_reedyLatchingObjIso_hom
     (u : HomotopicalAlgebra.LatchingCategory (MorphismProperty.epimorphisms SimplexCategory).op
@@ -780,6 +797,7 @@ noncomputable def reedyMatchingObjIso :
         (MorphismProperty.monomorphisms SimplexCategory).op X (op ⦋n + 1⦌)) u =
     (X.matchingCone n).π.app ((matchingToTruncatedStructuredArrow n).obj u) :=
   (isLimitWhiskerMatchingCone X n).conePointUniqueUpToIso_hom_comp (limit.isLimit _) u
+
 /-- `(reedyMatchingObjIso X n).inv` sends Reedy matching legs to `X.matchingCone n` legs. -/
 @[reassoc] lemma reedyMatchingObjIso_inv_pi
     (u : HomotopicalAlgebra.MatchingCategory (MorphismProperty.monomorphisms SimplexCategory).op

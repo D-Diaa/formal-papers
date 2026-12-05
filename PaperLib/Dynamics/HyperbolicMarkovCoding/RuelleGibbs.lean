@@ -55,13 +55,16 @@ variable {ι : Type*}
 noncomputable def ruelleNormalizedWeight (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ)
     (lam : ℝ) (h : OneSidedMarkovSpace T → ℝ) (y : OneSidedMarkovSpace T) : ℝ :=
   lam⁻¹ * (h y / h (oneSidedMarkovShift T y)) * Real.exp (ψ y)
+
 lemma ruelleNormalizedWeight_def (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) (lam : ℝ)
     (h : OneSidedMarkovSpace T → ℝ) (y) : ruelleNormalizedWeight T ψ lam h y =
       lam⁻¹ * (h y / h (oneSidedMarkovShift T y)) * Real.exp (ψ y) := rfl
+
 /-- Strict positivity of `Dynamics.ruelleNormalizedWeight` for positive `lam` and `h`. -/
 theorem ruelleNormalizedWeight_pos {T : ι → ι → Prop} {ψ h : OneSidedMarkovSpace T → ℝ} {lam : ℝ}
     (hlam : 0 < lam) (hh : ∀ y, 0 < h y) (y) : 0 < ruelleNormalizedWeight T ψ lam h y :=
   mul_pos (mul_pos (inv_pos.mpr hlam) (div_pos (hh y) (hh _))) (Real.exp_pos _)
+
 /-- Cohomological logarithm identity for `Dynamics.ruelleNormalizedWeight`. -/
 theorem log_ruelleNormalizedWeight {T : ι → ι → Prop} {ψ h : OneSidedMarkovSpace T → ℝ} {lam : ℝ}
     (hlam : 0 < lam) (hh : ∀ y, 0 < h y) (y) :
@@ -82,10 +85,12 @@ noncomputable def sftTransferOp (T : ι → ι → Prop) (ψ φ : OneSidedMarkov
   classical exact ∑ a : ι,
     if h : T a (x.1 0) then Real.exp (ψ (oneSidedMarkovCons a x h)) * φ (oneSidedMarkovCons a x h)
     else 0
+
 lemma sftTransferOp_def (T : ι → ι → Prop) (ψ φ : OneSidedMarkovSpace T → ℝ) (x) :
     sftTransferOp T ψ φ x = (by
       classical exact ∑ a : ι, if h : T a (x.1 0) then
         Real.exp (ψ (oneSidedMarkovCons a x h)) * φ (oneSidedMarkovCons a x h) else 0) := rfl
+
 lemma sftTransferOp_apply (T : ι → ι → Prop) (ψ φ : OneSidedMarkovSpace T → ℝ) (x) :
     sftTransferOp T ψ φ x = sftBranchTransferOp T (fun y ↦ Real.exp (ψ y)) φ x := by
   classical rw [sftTransferOp_def, sftBranchTransferOp_def]
@@ -93,27 +98,32 @@ lemma sftTransferOp_apply (T : ι → ι → Prop) (ψ φ : OneSidedMarkovSpace 
   by_cases ha : T a (x.1 0)
   · rw [dite_eq_left ha, branchWeight_of_mem ha, oneSidedInverseBranch_of_mem ha]
   · rw [dite_eq_right ha, branchWeight_of_notMem ha, zero_mul]
+
 /-- Additivity of `Dynamics.sftTransferOp` in the observable argument. -/
 theorem sftTransferOp_add (T : ι → ι → Prop) (ψ φ₁ φ₂ : OneSidedMarkovSpace T → ℝ) (x) :
     sftTransferOp T ψ (φ₁ + φ₂) x = sftTransferOp T ψ φ₁ x + sftTransferOp T ψ φ₂ x := by
   simp only [sftTransferOp_apply, sftBranchTransferOp_def, Pi.add_apply, mul_add, sum_add_distrib]
+
 /-- Scalar homogeneity of `Dynamics.sftTransferOp` in the observable argument. -/
 theorem sftTransferOp_smul (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) (c : ℝ)
     (φ : OneSidedMarkovSpace T → ℝ) (x) :
     sftTransferOp T ψ (c • φ) x = c * sftTransferOp T ψ φ x := by
   simp only [sftTransferOp_apply, sftBranchTransferOp_def, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Pointwise monotonicity of `Dynamics.sftTransferOp`. -/
 theorem sftTransferOp_mono {T : ι → ι → Prop} {ψ φ₁ φ₂ : OneSidedMarkovSpace T → ℝ}
     (h : ∀ y, φ₁ y ≤ φ₂ y) (x) : sftTransferOp T ψ φ₁ x ≤ sftTransferOp T ψ φ₂ x := by
   simp only [sftTransferOp_apply, sftBranchTransferOp_def]
   exact Finset.sum_le_sum fun a _ ↦ mul_le_mul_of_nonneg_left (h _)
     (branchWeight_nonneg (fun y ↦ (Real.exp_pos (ψ y)).le) a x)
+
 /-- Nonnegativity of `Dynamics.sftTransferOp` on nonnegative observables. -/
 theorem sftTransferOp_nonneg {T : ι → ι → Prop} {ψ φ : OneSidedMarkovSpace T → ℝ}
     (h : ∀ y, 0 ≤ φ y) (x) : 0 ≤ sftTransferOp T ψ φ x :=
   (show sftTransferOp T ψ 0 x = 0 by simp [sftTransferOp_apply, sftBranchTransferOp_def]) ▸
     sftTransferOp_mono h x
+
 private lemma sftTransferOp_iterate_mono {T : ι → ι → Prop} {ψ φ₁ φ₂ : OneSidedMarkovSpace T → ℝ}
     (h : ∀ y, φ₁ y ≤ φ₂ y) (n : ℕ) (x) :
     (sftTransferOp T ψ)^[n] φ₁ x ≤ (sftTransferOp T ψ)^[n] φ₂ x := by
@@ -121,6 +131,7 @@ private lemma sftTransferOp_iterate_mono {T : ι → ι → Prop} {ψ φ₁ φ�
   | zero => exact h x
   | succ _ ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply']; exact sftTransferOp_mono ih x
+
 private lemma sftTransferOp_iterate_smul (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ)
     (c : ℝ) (φ : OneSidedMarkovSpace T → ℝ) (n : ℕ) (x) :
     (sftTransferOp T ψ)^[n] (c • φ) x = c * (sftTransferOp T ψ)^[n] φ x := by
@@ -130,11 +141,13 @@ private lemma sftTransferOp_iterate_smul (T : ι → ι → Prop) (ψ : OneSided
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
       show (sftTransferOp T ψ)^[m] (c • φ) = c • (sftTransferOp T ψ)^[m] φ from funext ih,
       sftTransferOp_smul]
+
 /-- Measurability of `Dynamics.sftTransferOp T ψ φ` for measurable `ψ` and `φ`. -/
 theorem measurable_sftTransferOp [MeasurableSpace ι] [MeasurableSingletonClass ι]
     {T : ι → ι → Prop} {ψ φ : OneSidedMarkovSpace T → ℝ} (hψ : Measurable ψ) (hφ : Measurable φ) :
     Measurable (sftTransferOp T ψ φ) :=
   (funext (sftTransferOp_apply T ψ φ)).symm ▸ measurable_sftBranchTransferOp hψ.exp hφ
+
 /-- Measurability of iterates `(Dynamics.sftTransferOp T ψ)^[n] φ` for measurable `ψ`, `φ`. -/
 theorem measurable_sftTransferOp_iterate [MeasurableSpace ι] [MeasurableSingletonClass ι]
     {T : ι → ι → Prop} {ψ φ : OneSidedMarkovSpace T → ℝ} (hψ : Measurable ψ) (hφ : Measurable φ)
@@ -147,15 +160,18 @@ theorem measurable_sftTransferOp_iterate [MeasurableSpace ι] [MeasurableSinglet
 noncomputable def normalizedTransferOp (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ)
     (lam : ℝ) (h φ : OneSidedMarkovSpace T → ℝ) (x : OneSidedMarkovSpace T) : ℝ :=
   lam⁻¹ * (h x)⁻¹ * sftTransferOp T ψ (fun y ↦ h y * φ y) x
+
 lemma normalizedTransferOp_def (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) (lam : ℝ)
     (h φ : OneSidedMarkovSpace T → ℝ) (x) : normalizedTransferOp T ψ lam h φ x =
       lam⁻¹ * (h x)⁻¹ * sftTransferOp T ψ (fun y ↦ h y * φ y) x := rfl
+
 /-- Normalization identity `normalizedTransferOp T ψ lam h 1 = 1` for a positive eigenfunction. -/
 theorem normalizedTransferOp_one {T : ι → ι → Prop} {ψ h : OneSidedMarkovSpace T → ℝ} {lam : ℝ}
     (hlam : lam ≠ 0) (hh_ne : ∀ x, h x ≠ 0) (heig : ∀ x, sftTransferOp T ψ h x = lam * h x) (x) :
     normalizedTransferOp T ψ lam h (fun _ ↦ 1) x = 1 := by
   rw [normalizedTransferOp_def, show (fun y ↦ h y * (1 : ℝ)) = h from funext fun _ ↦ mul_one _,
     heig x]; have hx := hh_ne x; field_simp [hlam, hx]
+
 /-- Iteration formula for `Dynamics.normalizedTransferOp`. -/
 theorem normalizedTransferOp_iterate_eq {T : ι → ι → Prop} {ψ h : OneSidedMarkovSpace T → ℝ}
     {lam : ℝ} (hh_ne : ∀ x, h x ≠ 0) (n : ℕ) (φ : OneSidedMarkovSpace T → ℝ) (x) :
@@ -169,6 +185,7 @@ theorem normalizedTransferOp_iterate_eq {T : ι → ι → Prop} {ψ h : OneSide
           (lam⁻¹ ^ m) • (sftTransferOp T ψ)^[m] (fun y ↦ h y * φ y) from funext fun y ↦ by
         simp only [Pi.smul_apply, smul_eq_mul, ih y]; have hy := hh_ne y; field_simp [hy],
       sftTransferOp_smul, Function.iterate_succ_apply', pow_succ]; ring
+
 /-- Identification of `sftBranchTransferOp` of `ruelleNormalizedWeight` with
 `normalizedTransferOp`. -/
 theorem sftBranchTransferOp_ruelleNormalizedWeight_eq {T : ι → ι → Prop}
@@ -187,17 +204,21 @@ theorem sftBranchTransferOp_ruelleNormalizedWeight_eq {T : ι → ι → Prop}
 /-- Symbolic $n$-step partition sum `sup_x (L_ψ^n 1)(x)`. -/
 noncomputable def sftPartitionSum (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) (n : ℕ) : ℝ :=
   sSup (Set.range fun x : OneSidedMarkovSpace T ↦ (sftTransferOp T ψ)^[n] (fun _ ↦ 1) x)
+
 lemma sftPartitionSum_def (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) (n : ℕ) :
     sftPartitionSum T ψ n =
       sSup (Set.range fun x : OneSidedMarkovSpace T ↦ (sftTransferOp T ψ)^[n] (fun _ ↦ 1) x) := rfl
+
 /-- Symbolic topological pressure `limsup_{n → ∞} (1/n) log Z_n(ψ)`. -/
 noncomputable def sftTopologicalPressure (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) : ℝ :=
   sInf ((fun N : ℕ ↦
     sSup ((fun n : ℕ ↦ Real.log (sftPartitionSum T ψ n) / (n : ℝ)) '' Set.Ici N)) '' Set.Ici 1)
+
 lemma sftTopologicalPressure_def (T : ι → ι → Prop) (ψ : OneSidedMarkovSpace T → ℝ) :
     sftTopologicalPressure T ψ = sInf ((fun N : ℕ ↦
       sSup ((fun n : ℕ ↦ Real.log (sftPartitionSum T ψ n) / (n : ℝ)) '' Set.Ici N)) ''
         Set.Ici 1) := rfl
+
 /-- If `(1/n) log Z_n(ψ) → L`, then `sftTopologicalPressure T ψ = L`. -/
 theorem sftTopologicalPressure_eq_of_tendsto {T : ι → ι → Prop} {ψ : OneSidedMarkovSpace T → ℝ}
     {L : ℝ} (ht : Tendsto (fun n : ℕ ↦ Real.log (sftPartitionSum T ψ n) / (n : ℝ)) atTop (𝓝 L)) :
@@ -244,6 +265,7 @@ def IsRuelleGibbsEquilibrium [MeasurableSpace ι] [TopologicalSpace ι] (T : ι 
     ν = m.withDensity (fun x ↦ ENNReal.ofReal (h x)) ∧ IsProbabilityMeasure νHat ∧
     MeasurePreserving ⇑(twoSidedMarkovShift T) νHat νHat ∧
     Measure.map (twoSidedToOneSided T) νHat = ν
+
 lemma isRuelleGibbsEquilibrium_def [MeasurableSpace ι] [TopologicalSpace ι] (T : ι → ι → Prop)
     (ρ : ℝ) (ψ : OneSidedMarkovSpace T → ℝ) (lam : ℝ) (h : OneSidedMarkovSpace T → ℝ)
     (m ν : Measure (OneSidedMarkovSpace T)) (νHat : Measure (TwoSidedMarkovSpace T)) :
@@ -258,6 +280,7 @@ lemma isRuelleGibbsEquilibrium_def [MeasurableSpace ι] [TopologicalSpace ι] (T
         ν = m.withDensity (fun x ↦ ENNReal.ofReal (h x)) ∧ IsProbabilityMeasure νHat ∧
         MeasurePreserving ⇑(twoSidedMarkovShift T) νHat νHat ∧
         Measure.map (twoSidedToOneSided T) νHat = ν) := rfl
+
 @[simp] lemma isRuelleGibbsEquilibrium_iff [MeasurableSpace ι] [TopologicalSpace ι]
     {T : ι → ι → Prop} {ρ lam : ℝ} {ψ h : OneSidedMarkovSpace T → ℝ}
     {m ν : Measure (OneSidedMarkovSpace T)} {νHat : Measure (TwoSidedMarkovSpace T)} :
@@ -288,28 +311,41 @@ variable {ι : Type*} [Fintype ι] [MeasurableSpace ι] [TopologicalSpace ι]
 
 namespace IsRuelleGibbsEquilibrium
 lemma rho_pos (H : IsRuelleGibbsEquilibrium T ρ ψ lam h m ν νHat) : 0 < ρ := H.1
+
 lemma rho_lt_one (H : IsRuelleGibbsEquilibrium T ρ ψ lam h m ν νHat) : ρ < 1 := H.2.1
 variable (H : IsRuelleGibbsEquilibrium T ρ ψ lam h m ν νHat)
 include H
 lemma isOneSidedHolder_potential : IsOneSidedHolder ρ ψ := H.2.2.1
+
 lemma eigval_pos : 0 < lam := H.2.2.2.1
+
 lemma isOneSidedHolder_eigenfunc : IsOneSidedHolder ρ h := H.2.2.2.2.1
+
 lemma eigenfunc_pos (x) : 0 < h x := H.2.2.2.2.2.1 x
+
 lemma isProbabilityMeasure_m : IsProbabilityMeasure m := H.2.2.2.2.2.2.1
+
 lemma integral_eigenfunc_m : ∫ x, h x ∂m = 1 := H.2.2.2.2.2.2.2.1
+
 lemma sftTransferOp_eigenfunc (x) : sftTransferOp T ψ h x = lam * h x := H.2.2.2.2.2.2.2.2.1 x
+
 lemma integral_sftTransferOp_m : ∀ f : OneSidedMarkovSpace T → ℝ, Measurable f →
     (∃ B : ℝ, ∀ x, |f x| ≤ B) → ∫ x, sftTransferOp T ψ f x ∂m = lam * ∫ x, f x ∂m :=
   H.2.2.2.2.2.2.2.2.2.1
+
 lemma spectral_gap : ∃ C ≥ 0, ∃ θ ∈ Set.Ioo (0 : ℝ) 1, ∀ g : OneSidedMarkovSpace T → ℝ,
     IsOneSidedHolder ρ g → ∀ n : ℕ, oneSidedHolderNorm ρ (fun x ↦
       lam⁻¹ ^ n * (sftTransferOp T ψ)^[n] g x - (∫ y, g y ∂m) * h x) ≤
       C * θ ^ n * oneSidedHolderNorm ρ g := H.2.2.2.2.2.2.2.2.2.2.1
+
 lemma nu_eq_withDensity : ν = m.withDensity (fun x ↦ ENNReal.ofReal (h x)) :=
   H.2.2.2.2.2.2.2.2.2.2.2.1
+
 lemma isProbabilityMeasure_nuHat : IsProbabilityMeasure νHat := H.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 lemma measurePreserving_nuHat : MeasurePreserving ⇑(twoSidedMarkovShift T) νHat νHat :=
   H.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 lemma map_twoSidedToOneSided_nuHat : Measure.map (twoSidedToOneSided T) νHat = ν :=
   H.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
@@ -318,11 +354,13 @@ theorem isProbabilityMeasure_nu : IsProbabilityMeasure ν := by
   have := H.isProbabilityMeasure_nuHat
   exact ⟨by rw [← H.map_twoSidedToOneSided_nuHat,
     Measure.map_apply (measurable_twoSidedToOneSided T) .univ, Set.preimage_univ, measure_univ]⟩
+
 /-- The one-sided Gibbs measure `ν` is preserved by `oneSidedMarkovShift T`. -/
 theorem measurePreserving_oneSidedMarkovShift_nu :
     MeasurePreserving (oneSidedMarkovShift T) ν ν :=
   H.map_twoSidedToOneSided_nuHat ▸
     measurePreserving_map_twoSidedToOneSided H.measurePreserving_nuHat
+
 private lemma exists_abs_log_eigenfunc_le : ∃ B : ℝ, ∀ y, |-Real.log (h y)| ≤ B := by
   obtain ⟨c₀, hc₀, hlo⟩ := exists_pos_le_of_isOneSidedHolder H.isOneSidedHolder_eigenfunc
     H.rho_lt_one H.eigenfunc_pos
@@ -333,6 +371,7 @@ private lemma exists_abs_log_eigenfunc_le : ∃ B : ℝ, ∀ y, |-Real.log (h y)
     by linarith [Real.log_le_log (H.eigenfunc_pos y) (((le_abs_self (h y)).trans
       (abs_apply_le_oneSidedSupNorm H.isOneSidedHolder_eigenfunc y)).trans (le_max_left _ c₀)),
       le_abs_self (Real.log M), le_max_right |Real.log c₀| |Real.log M|]⟩
+
 /-- Topological pressure equals `Real.log lam` under `IsRuelleGibbsEquilibrium`. -/
 theorem sftTopologicalPressure_eq_log_eigval : sftTopologicalPressure T ψ = Real.log lam := by
   have := H.isProbabilityMeasure_m; have hne := Measure.nonempty_of_neZero m
@@ -394,6 +433,7 @@ theorem integral_nu_eq (f : OneSidedMarkovSpace T → ℝ) : ∫ x, f x ∂ν = 
     (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integral_congr_ae (.of_forall fun x ↦ by
     dsimp only; rw [ENNReal.toReal_ofReal (H.eigenfunc_pos x).le, smul_eq_mul])
+
 /-- Transfer-operator invariance `∫ L̃ φ dν = ∫ φ dν` for bounded measurable `φ`. -/
 theorem integral_normalizedTransferOp_eq {φ : OneSidedMarkovSpace T → ℝ} (hφ : Measurable φ)
     (hbdd : ∃ B : ℝ, ∀ x, |φ x| ≤ B) :
@@ -429,6 +469,7 @@ private lemma ruelleWeight_props (μ : Measure (OneSidedMarkovSpace T)) [IsProba
       (fun y ↦ (H.eigenfunc_pos y).ne') (fun _ ↦ 1) x
     rw [normalizedTransferOp_one H.eigval_pos.ne' (fun y ↦ (H.eigenfunc_pos y).ne')
       H.sftTransferOp_eigenfunc x] at h1; simpa [sftBranchTransferOp_def] using h1
+
 private lemma measureFreeEnergy_log_ruelleNormalizedWeight {μ : Measure (OneSidedMarkovSpace T)}
     [IsProbabilityMeasure μ] (hμ : MeasurePreserving (oneSidedMarkovShift T) μ μ) :
     measureFreeEnergy (oneSidedMarkovShift T)
@@ -622,13 +663,18 @@ end RuelleGibbsStandardAxioms
 section BaseCasesAndSharpness
 
 private lemma fin_two_cases (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+
 private noncomputable abbrev unifFinTwo : Measure (Fin 2) :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac 1)
+
 private lemma isProb_unifFinTwo : IsProbabilityMeasure unifFinTwo :=
   ⟨by simp [unifFinTwo, ENNReal.inv_two_add_inv_two]⟩
+
 private abbrev mkFull2 (ω : ℤ → Fin 2) : TwoSidedMarkovSpace (FullRel (Fin 2)) :=
   ⟨ω, fun _ ↦ trivial⟩
+
 private lemma measurable_mkFull2 : Measurable mkFull2 := .subtype_mk measurable_id
+
 private abbrev consFull2 (a : Fin 2) (x : OneSidedMarkovSpace (FullRel (Fin 2))) :=
   oneSidedMarkovCons a x trivial
 
@@ -669,26 +715,32 @@ theorem exists_isRuelleGibbsEquilibrium_fin_one {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1
 noncomputable def bernoulliTwoSidedFinTwo : Measure (TwoSidedMarkovSpace (FullRel (Fin 2))) :=
   (Measure.infinitePi fun _ : ℤ ↦ (2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : Fin 2) + Measure.dirac 1)).map
     fun ω : ℤ → Fin 2 ↦ ⟨ω, fun _ ↦ trivial⟩
+
 lemma bernoulliTwoSidedFinTwo_def : bernoulliTwoSidedFinTwo =
     (Measure.infinitePi fun _ : ℤ ↦ (2 : ℝ≥0∞)⁻¹ • (Measure.dirac (0 : Fin 2) + Measure.dirac 1)
       ).map fun ω : ℤ → Fin 2 ↦ ⟨ω, fun _ ↦ trivial⟩ := rfl
+
 /-- Uniform $(1/2, 1/2)$-Bernoulli probability measure on `OneSidedMarkovSpace (FullRel (Fin 2))`,
 defined as the natural one-sided projection of `bernoulliTwoSidedFinTwo`. -/
 noncomputable def bernoulliOneSidedFinTwo : Measure (OneSidedMarkovSpace (FullRel (Fin 2))) :=
   bernoulliTwoSidedFinTwo.map (twoSidedToOneSided (FullRel (Fin 2)))
+
 lemma bernoulliOneSidedFinTwo_def : bernoulliOneSidedFinTwo =
     bernoulliTwoSidedFinTwo.map (twoSidedToOneSided (FullRel (Fin 2))) := rfl
+
 /-- `Dynamics.bernoulliTwoSidedFinTwo` is a probability measure. -/
 instance instIsProbabilityMeasureBernoulliTwoSidedFinTwo :
     IsProbabilityMeasure bernoulliTwoSidedFinTwo := by
   have : ∀ _ : ℤ, IsProbabilityMeasure unifFinTwo := fun _ ↦ isProb_unifFinTwo
   exact ⟨by rw [bernoulliTwoSidedFinTwo_def, Measure.map_apply measurable_mkFull2 .univ,
     Set.preimage_univ, measure_univ]⟩
+
 /-- `Dynamics.bernoulliOneSidedFinTwo` is a probability measure. -/
 instance instIsProbabilityMeasureBernoulliOneSidedFinTwo :
     IsProbabilityMeasure bernoulliOneSidedFinTwo :=
   ⟨by rw [bernoulliOneSidedFinTwo_def, Measure.map_apply (measurable_twoSidedToOneSided _) .univ,
     Set.preimage_univ, measure_univ]⟩
+
 private lemma bernoulliOneSidedFinTwo_cylinder (n : ℕ) (w : Fin n → Fin 2) :
     bernoulliOneSidedFinTwo (oneSidedCylinder (FullRel (Fin 2)) w) = ((2 : ℝ≥0∞)⁻¹) ^ n := by
   let IZ : Finset ℤ := (Finset.range n).map ⟨Nat.cast, Nat.cast_injective⟩
@@ -708,6 +760,7 @@ private lemma bernoulliOneSidedFinTwo_cylinder (n : ℕ) (w : Fin n → Fin 2) :
     @Measure.infinitePi_pi _ _ _ (fun _ : ℤ ↦ unifFinTwo) (fun _ ↦ isProb_unifFinTwo) IZ
       _ (fun _ _ ↦ measurableSet_singleton _),
     Finset.prod_congr rfl fun k _ ↦ hsing _, Finset.prod_const, Finset.card_map, Finset.card_range]
+
 private lemma measurePreserving_bernoulliTwoSidedFinTwo :
     MeasurePreserving ⇑(twoSidedMarkovShift (FullRel (Fin 2)))
       bernoulliTwoSidedFinTwo bernoulliTwoSidedFinTwo := by
@@ -720,11 +773,13 @@ private lemma measurePreserving_bernoulliTwoSidedFinTwo :
       (MeasurableEquiv.measurable _)]
   exact congrArg (·.map mkFull2) (@Measure.infinitePi_map_piCongrLeft _ _ _
     (fun _ : ℤ ↦ unifFinTwo) (fun _ ↦ isProb_unifFinTwo) _ e)
+
 private lemma sftTransferOp_zero_fullFin2 (f : OneSidedMarkovSpace (FullRel (Fin 2)) → ℝ) (x) :
     sftTransferOp (FullRel (Fin 2)) 0 f x = f (consFull2 0 x) + f (consFull2 1 x) := by
   rw [sftTransferOp_apply, sftBranchTransferOp_def, Fin.sum_univ_two]
   simp [oneSidedInverseBranch_of_mem (show x ∈ oneSidedBranchDomain (FullRel (Fin 2)) _ from
     trivial)]
+
 private lemma integral_sftTransferOp_bernoulliOneSidedFinTwo
     {f : OneSidedMarkovSpace (FullRel (Fin 2)) → ℝ} (hf : Measurable f)
     (hbdd : ∃ B : ℝ, ∀ x, |f x| ≤ B) :
@@ -847,6 +902,7 @@ theorem sftTopologicalPressure_fullRel_fin_two_zero :
     sftTopologicalPressure (FullRel (Fin 2)) 0 = Real.log 2 :=
   (isRuelleGibbsEquilibrium_bernoulli_fin_two (ρ := 1 / 2) (by norm_num)
     (by norm_num)).sftTopologicalPressure_eq_log_eigval
+
 /-- Positive Kolmogorov–Sinai entropy `h_ν(σ^+) = log 2` for `bernoulliOneSidedFinTwo`. -/
 theorem kolmogorovSinaiEntropy_bernoulli_fin_two :
     MeasureTheory.kolmogorovSinaiEntropy (oneSidedMarkovShift (FullRel (Fin 2)))
@@ -856,6 +912,7 @@ theorem kolmogorovSinaiEntropy_bernoulli_fin_two :
   rw [measureFreeEnergy_zero, sftTopologicalPressure_fullRel_fin_two_zero] at hfe
   rw [← hfe, ENNReal.ofReal_toReal (kolmogorovSinaiEntropy_oneSidedMarkovShift_lt_top
     hRG.measurePreserving_oneSidedMarkovShift_nu).ne]
+
 /-- Concrete (under standard Lean axioms) quantitative EKP bound around `bernoulliOneSidedFinTwo`.
 -/
 theorem exists_ekp_bound_bernoulli_fin_two {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
@@ -1025,6 +1082,7 @@ theorem measureFreeEnergy_oneSided_le_sftTopologicalPressure
     measureFreeEnergy (oneSidedMarkovShift T) ψ μ ≤ sftTopologicalPressure T ψ := by
   obtain ⟨_, _, _, _, _, hRG⟩ := ruelle_perronFrobenius_gibbs_of_isPrimitive hprim hρ0 hρ1 hψ
   exact hRG.measureFreeEnergy_le_sftTopologicalPressure hμ
+
 /-- **Existence and uniqueness of the one-sided equilibrium state** for primitive SFTs. -/
 theorem existsUnique_oneSided_equilibrium
     {ψ : OneSidedMarkovSpace T → ℝ} (hψ : IsOneSidedHolder ρ ψ) :
@@ -1035,6 +1093,7 @@ theorem existsUnique_oneSided_equilibrium
   exact ⟨ν, ⟨hRG.isProbabilityMeasure_nu, hRG.measurePreserving_oneSidedMarkovShift_nu,
     hRG.measureFreeEnergy_eq_sftTopologicalPressure⟩,
     fun _ ⟨_, hμ_mp, hμ_fe⟩ ↦ hRG.eq_of_measureFreeEnergy_eq_sftTopologicalPressure hμ_mp hμ_fe⟩
+
 /-- **Quantitative one-sided EKP inequality** around the unique one-sided equilibrium state `ν`. -/
 theorem exists_oneSided_ekp_bound
     {ψ : OneSidedMarkovSpace T → ℝ} (hψ : IsOneSidedHolder ρ ψ)
@@ -1050,6 +1109,7 @@ theorem exists_oneSided_ekp_bound
   obtain ⟨_, _, _, _, _, hRG⟩ := ruelle_perronFrobenius_gibbs_of_isPrimitive hprim hρ0 hρ1 hψ
   rw [hRG.eq_of_measureFreeEnergy_eq_sftTopologicalPressure hν hν_fe]
   exact hRG.exists_oneSided_ekp_bound
+
 /-- **Symbolic variational principle**: pressure equals the supremum of invariant free energies. -/
 theorem sftTopologicalPressure_eq_sSup_measureFreeEnergy
     {ψ : OneSidedMarkovSpace T → ℝ} (hψ : IsOneSidedHolder ρ ψ) :
@@ -1065,6 +1125,7 @@ theorem sftTopologicalPressure_eq_sSup_measureFreeEnergy
     (csSup_le ⟨_, ν, hRG.isProbabilityMeasure_nu, hRG.measurePreserving_oneSidedMarkovShift_nu,
       hRG.measureFreeEnergy_eq_sftTopologicalPressure.symm⟩ fun _ ⟨_, _, hμ, hr⟩ ↦
       hr ▸ hRG.measureFreeEnergy_le_sftTopologicalPressure hμ)
+
 /-- **Two-sided variational upper bound** for primitive SFTs and two-sided Hölder potentials. -/
 theorem measureFreeEnergy_twoSided_le_sftTopologicalPressure
     {ψHat : TwoSidedMarkovSpace T → ℝ} (hψ : IsTwoSidedHolder ρ ψHat)
@@ -1077,6 +1138,7 @@ theorem measureFreeEnergy_twoSided_le_sftTopologicalPressure
   exact measureFreeEnergy_oneSided_le_sftTopologicalPressure hprim (Real.sqrt_pos.mpr hρ0)
     (sqrt_lt_one_of_lt_one hρ0.le hρ1) (isOneSidedHolder_sinaiOneSided hprim.isIrreducible hρ1 hψ)
     (measurePreserving_map_twoSidedToOneSided hμ)
+
 /-- **Existence and uniqueness of the two-sided symbolic equilibrium state** for primitive SFTs. -/
 theorem existsUnique_twoSided_equilibrium
     {ψHat : TwoSidedMarkovSpace T → ℝ} (hψ : IsTwoSidedHolder ρ ψHat) :
@@ -1093,6 +1155,7 @@ theorem existsUnique_twoSided_equilibrium
       hRG.measurePreserving_nuHat, hRG.map_twoSidedToOneSided_nuHat]
     exact hRG.measureFreeEnergy_eq_sftTopologicalPressure⟩,
     fun _ ⟨_, hμ_mp, hμ_fe⟩ ↦ eq_nuHat_of_twoSided_freeEnergy hρ1 hψ hRG hμ_mp hμ_fe⟩
+
 /-- **Quantitative two-sided EKP inequality** around the unique two-sided equilibrium state. -/
 theorem exists_twoSided_ekp_bound
     {ψHat : TwoSidedMarkovSpace T → ℝ} (hψ : IsTwoSidedHolder ρ ψHat)

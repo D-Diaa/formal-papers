@@ -1182,8 +1182,11 @@ private def ptPiLpInfty (a b : ℝ) : PiLp ∞ (fun _ : Fin 2 ↦ ℝ) :=
   WithLp.toLp ∞ (fun i : Fin 2 ↦ if i = 0 then a else b)
 
 @[simp] private lemma ptPiLpInfty_zero (a b : ℝ) : ptPiLpInfty a b 0 = a := rfl
+
 @[simp] private lemma ptPiLpInfty_one (a b : ℝ) : ptPiLpInfty a b 1 = b := rfl
+
 @[simp] private lemma ofLp_ptPiLpInfty_zero (a b : ℝ) : (ptPiLpInfty a b).ofLp 0 = a := rfl
+
 @[simp] private lemma ofLp_ptPiLpInfty_one (a b : ℝ) : (ptPiLpInfty a b).ofLp 1 = b := rfl
 
 private def twoPointSet : Set ℝ := {0, 1}

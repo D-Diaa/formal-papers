@@ -41,8 +41,10 @@ section Defs
 
 /-- **Lower-tail Value-at-Risk** of `μ` at level `β`: `μ.quantile (1 - β)`. -/
 noncomputable def lowerVaR (μ : Measure ℝ) (β : ℝ) : ℝ := μ.quantile (1 - β)
+
 /-- Definitional equality for `ProbabilityTheory.lowerVaR`. -/
 lemma lowerVaR_def (μ : Measure ℝ) : lowerVaR μ = fun β ↦ μ.quantile (1 - β) := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.lowerVaR`. -/
 @[simp, grind =] lemma lowerVaR_apply (μ : Measure ℝ) (β : ℝ) :
     lowerVaR μ β = μ.quantile (1 - β) := by rfl
@@ -50,9 +52,11 @@ lemma lowerVaR_def (μ : Measure ℝ) : lowerVaR μ = fun β ↦ μ.quantile (1 
 /-- **Lower-tail Conditional Value-at-Risk** (`lowerCVaR`) of `μ` at level `β`. -/
 noncomputable def lowerCVaR (μ : Measure ℝ) (β : ℝ) : ℝ :=
   (1 - β)⁻¹ * ∫ u in Set.Ioo 0 (1 - β), μ.quantile u
+
 /-- Definitional equality for `ProbabilityTheory.lowerCVaR`. -/
 lemma lowerCVaR_def (μ : Measure ℝ) :
     lowerCVaR μ = fun β ↦ (1 - β)⁻¹ * ∫ u in Set.Ioo 0 (1 - β), μ.quantile u := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.lowerCVaR`. -/
 @[simp, grind =] lemma lowerCVaR_apply (μ : Measure ℝ) (β : ℝ) :
     lowerCVaR μ β = (1 - β)⁻¹ * ∫ u in Set.Ioo 0 (1 - β), μ.quantile u := by rfl
@@ -61,9 +65,11 @@ lemma lowerCVaR_def (μ : Measure ℝ) :
 `t - (1 - β)⁻¹ * ∫ x, max (t - x) 0 ∂μ`. -/
 noncomputable def lowerRockafellarUryasevObj (μ : Measure ℝ) (β t : ℝ) : ℝ :=
   t - (1 - β)⁻¹ * ∫ x, max (t - x) 0 ∂μ
+
 /-- Definitional equality for `ProbabilityTheory.lowerRockafellarUryasevObj`. -/
 lemma lowerRockafellarUryasevObj_def (μ : Measure ℝ) (β : ℝ) :
     lowerRockafellarUryasevObj μ β = fun t ↦ t - (1 - β)⁻¹ * ∫ x, max (t - x) 0 ∂μ := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.lowerRockafellarUryasevObj`. -/
 @[simp, grind =] lemma lowerRockafellarUryasevObj_apply (μ : Measure ℝ) (β t : ℝ) :
     lowerRockafellarUryasevObj μ β t = t - (1 - β)⁻¹ * ∫ x, max (t - x) 0 ∂μ := by rfl
@@ -72,18 +78,22 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **Random-variable lower-tail Value-at-Risk** `rvLowerVaR P β Z = lowerVaR (P.map Z) β`. -/
 noncomputable def rvLowerVaR (P : Measure Ω) (β : ℝ) (Z : Ω → ℝ) : ℝ := lowerVaR (P.map Z) β
+
 /-- Definitional equality for `ProbabilityTheory.rvLowerVaR`. -/
 lemma rvLowerVaR_def (P : Measure Ω) (β : ℝ) :
     rvLowerVaR P β = fun Z ↦ lowerVaR (P.map Z) β := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.rvLowerVaR`. -/
 @[simp, grind =] lemma rvLowerVaR_apply (P : Measure Ω) (β : ℝ) (Z : Ω → ℝ) :
     rvLowerVaR P β Z = lowerVaR (P.map Z) β := by rfl
 
 /-- **Random-variable lower-tail CVaR** `rvLowerCVaR P β Z = lowerCVaR (P.map Z) β`. -/
 noncomputable def rvLowerCVaR (P : Measure Ω) (β : ℝ) (Z : Ω → ℝ) : ℝ := lowerCVaR (P.map Z) β
+
 /-- Definitional equality for `ProbabilityTheory.rvLowerCVaR`. -/
 lemma rvLowerCVaR_def (P : Measure Ω) (β : ℝ) :
     rvLowerCVaR P β = fun Z ↦ lowerCVaR (P.map Z) β := by rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.rvLowerCVaR`. -/
 @[simp, grind =] lemma rvLowerCVaR_apply (P : Measure Ω) (β : ℝ) (Z : Ω → ℝ) :
     rvLowerCVaR P β Z = lowerCVaR (P.map Z) β := by rfl

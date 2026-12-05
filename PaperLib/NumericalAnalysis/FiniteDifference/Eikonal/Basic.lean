@@ -126,12 +126,16 @@ theorem withTopPosDiff_def (a : WithTop ℝ) (t : ℝ) :
       | (r : ℝ) => max (t - r) 0 := rfl
 
 @[simp, grind =] theorem withTopPosDiff_top (t : ℝ) : withTopPosDiff ⊤ t = 0 := rfl
+
 @[simp, grind =]
 theorem withTopPosDiff_coe (r t : ℝ) : withTopPosDiff (r : WithTop ℝ) t = max (t - r) 0 := rfl
+
 @[simp, grind =] theorem withTopPosDiff_zero (t : ℝ) : withTopPosDiff 0 t = max t 0 := by
   rw [← WithTop.coe_zero, withTopPosDiff_coe, sub_zero]
+
 @[simp, grind =] theorem withTopPosDiff_one (t : ℝ) : withTopPosDiff 1 t = max (t - 1) 0 := by
   rw [← WithTop.coe_one, withTopPosDiff_coe]
+
 @[simp] theorem withTopPosDiff_ofNat (n : ℕ) [n.AtLeastTwo] (t : ℝ) :
     withTopPosDiff (no_index (OfNat.ofNat n)) t = max (t - OfNat.ofNat n) 0 := by
   rw [← WithTop.coe_ofNat, withTopPosDiff_coe]

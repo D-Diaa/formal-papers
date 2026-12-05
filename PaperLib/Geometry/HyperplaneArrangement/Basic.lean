@@ -58,6 +58,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 private lemma subsingleton_quotient_top : Subsingleton (V ⧸ (⊤ : Submodule K V)) :=
   ⟨fun a b ↦ Quotient.inductionOn₂' a b fun _ _ ↦ (Submodule.Quotient.eq _).mpr trivial⟩
+
 private lemma mem_map_mkQ_iff_of_le {S T : Submodule K V} (h : S ≤ T) {v : V} :
     S.mkQ v ∈ T.map S.mkQ ↔ v ∈ T := by
   refine ⟨fun hv ↦ ?_, Submodule.mem_map_of_mem⟩
@@ -66,39 +67,49 @@ private lemma mem_map_mkQ_iff_of_le {S T : Submodule K V} (h : S ≤ T) {v : V} 
 
 /-- The center (intersection of all hyperplanes) of a finite central hyperplane arrangement `A`. -/
 def center (A : Finset (ℙ K (Dual K V))) : Submodule K V := ⨅ H ∈ A, (hyperplane H)
+
 lemma center_def (A : Finset (ℙ K (Dual K V))) : center A = ⨅ H ∈ A, (hyperplane H) := by rfl
 section
 variable {A B : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)}
 @[simp, grind =] theorem mem_center_iff {v : V} : v ∈ center A ↔ ∀ H ∈ A, v ∈ (hyperplane H) := by
   simp [center_def]
+
 theorem le_center_iff {X : Submodule K V} : X ≤ center A ↔ ∀ H ∈ A, X ≤ (hyperplane H) := by
   simp [center_def]
+
 theorem center_le_hyperplane (hH : H ∈ A) : center A ≤ (hyperplane H) :=
   le_center_iff.mp le_rfl H hH
+
 theorem center_mono (h : A ⊆ B) : center B ≤ center A :=
   fun _ hv ↦ mem_center_iff.mpr fun H hH ↦ mem_center_iff.mp hv H (h hH)
 end
 @[simp] theorem center_empty : center (∅ : Finset (ℙ K (Dual K V))) = ⊤ := by ext v; simp
+
 @[simp] theorem center_singleton (H : ℙ K (Dual K V)) : center {H} = (hyperplane H) := by
   ext v; simp
+
 theorem center_insert [DecidableEq (ℙ K (Dual K V))] (H : ℙ K (Dual K V))
     (A : Finset (ℙ K (Dual K V))) :
     center (insert H A) = (hyperplane H) ⊓ center A := by ext v; simp
+
 theorem center_union [DecidableEq (ℙ K (Dual K V))] (A B : Finset (ℙ K (Dual K V))) :
     center (A ∪ B) = center A ⊓ center B := by ext v; simp [or_imp, forall_and]
 
 private lemma finite_quotient_hyperplane (H : ℙ K (Dual K V)) :
     Module.Finite K (V ⧸ (hyperplane H)) :=
   FiniteDimensional.of_finrank_eq_succ (finrank_quotient_hyperplane H)
+
 private noncomputable def embedInsertQuot [DecidableEq (ℙ K (Dual K V))] (H : ℙ K (Dual K V))
     (A : Finset (ℙ K (Dual K V))) :
     V ⧸ center (insert H A) →ₗ[K] (V ⧸ (hyperplane H)) × (V ⧸ center A) :=
   (center (insert H A)).liftQ ((hyperplane H).mkQ.prod (center A).mkQ)
     (by rw [center_insert, LinearMap.ker_prod, Submodule.ker_mkQ, Submodule.ker_mkQ])
+
 private lemma embedInsertQuot_injective [DecidableEq (ℙ K (Dual K V))] (H : ℙ K (Dual K V))
     (A : Finset (ℙ K (Dual K V))) : Function.Injective (embedInsertQuot H A) :=
   LinearMap.ker_eq_bot.mp (by rw [embedInsertQuot, Submodule.ker_liftQ, LinearMap.ker_prod,
     Submodule.ker_mkQ, Submodule.ker_mkQ, ← center_insert, Submodule.mkQ_map_self])
+
 /-- `V ⧸ center A` is automatically finite-dimensional over `K` for any finite arrangement `A`. -/
 instance instModuleFiniteQuotientCenter (A : Finset (ℙ K (Dual K V))) :
     Module.Finite K (V ⧸ center A) := by
@@ -110,12 +121,16 @@ instance instModuleFiniteQuotientCenter (A : Finset (ℙ K (Dual K V))) :
 
 /-- The rank of a finite central hyperplane arrangement `A`, `finrank K (V ⧸ center A)`. -/
 noncomputable def rank (A : Finset (ℙ K (Dual K V))) : ℕ := finrank K (V ⧸ center A)
+
 lemma rank_def (A : Finset (ℙ K (Dual K V))) : rank A = finrank K (V ⧸ center A) := by rfl
+
 @[simp] theorem rank_empty : rank (∅ : Finset (ℙ K (Dual K V))) = 0 := by
   rw [rank_def, center_empty]; have := subsingleton_quotient_top (K := K) (V := V)
   exact Module.finrank_zero_of_subsingleton
+
 @[simp] theorem rank_singleton (H : ℙ K (Dual K V)) : rank {H} = 1 := by
   rw [rank_def, center_singleton]; exact (finrank_quotient_hyperplane H)
+
 /-- Rank is monotone under inclusion of central arrangements (no finite-dimensionality needed). -/
 theorem rank_mono {A B : Finset (ℙ K (Dual K V))} (h : A ⊆ B) : rank A ≤ rank B := by
   rw [rank_def, rank_def]
@@ -131,15 +146,20 @@ theorem rank_le_card : rank A ≤ A.card := by
     have hle := LinearMap.finrank_le_finrank_of_injective (embedInsertQuot_injective H A)
     rw [Module.finrank_prod, (finrank_quotient_hyperplane H)] at hle
     rw [rank_def, Finset.card_insert_of_notMem hHA]; rw [rank_def] at ih; omega
+
 /-- For a finite-dimensional ambient space `V`, `rank A + dim (center A) = dim V`. -/
 theorem rank_add_finrank_center [Module.Finite K V] :
     rank A + finrank K (center A) = finrank K V := Submodule.finrank_quotient_add_finrank (center A)
+
 /-- In a finite-dimensional space `V`, `rank A ≤ finrank K V`. -/
 theorem rank_le_finrank [Module.Finite K V] : rank A ≤ finrank K V := by
   have := rank_add_finrank_center A; omega
+
 /-- Predicate that a finite central hyperplane arrangement `A` is essential (`center A = ⊥`). -/
 def IsEssentialCentral : Prop := center A = ⊥
+
 @[simp, grind =] lemma isEssentialCentral_def : IsEssentialCentral A ↔ center A = ⊥ := by rfl
+
 /-- In a finite-dimensional space `V`, `A` is essential iff `rank A = finrank K V`. -/
 theorem isEssentialCentral_iff_rank_eq [Module.Finite K V] :
     IsEssentialCentral A ↔ rank A = finrank K V := by
@@ -164,51 +184,67 @@ def mapDual (e : V ≃ₗ[K] W) : ℙ K (Dual K V) ≃ ℙ K (Dual K W) where
     induction H using Projectivization.ind with | h β hβ =>
     change Projectivization.mk K (e.symm.dualMap (e.dualMap β)) _ = Projectivization.mk K β hβ
     congr 1; ext w; simp [LinearEquiv.dualMap_apply]
+
 @[simp, grind =] theorem mapDual_mk (e : V ≃ₗ[K] W) {α : Dual K V} (hα : α ≠ 0) :
     mapDual e (Projectivization.mk K α hα) =
       Projectivization.mk K (e.symm.dualMap α) (e.symm.dualMap.map_ne_zero_iff.mpr hα) := by rfl
+
 @[simp, grind =] theorem hyperplane_mapDual (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V)) :
     (hyperplane (mapDual e H)) = (hyperplane H).map e.toLinearMap := by
   induction H using Projectivization.ind with | h α hα =>
   ext w; rw [mapDual_mk, hyperplane_mk, hyperplane_mk, LinearMap.mem_ker,
     LinearEquiv.dualMap_apply, Submodule.mem_map_equiv]; rfl
+
 @[simp] theorem mapDual_refl : mapDual (LinearEquiv.refl K V) = Equiv.refl _ := by
   ext H; exact hyperplane_injective (by simp)
+
 theorem mapDual_trans (e₁ : V ≃ₗ[K] W) (e₂ : W ≃ₗ[K] U) :
     mapDual (e₁.trans e₂) = (mapDual e₁).trans (mapDual e₂) := by
   ext H; apply hyperplane_injective
   simp only [Equiv.trans_apply, hyperplane_mapDual, ← Submodule.map_comp]; rfl
+
 @[simp] theorem mapDual_symm (e : V ≃ₗ[K] W) : (mapDual e).symm = mapDual e.symm := by rfl
 
 /-- Coordinate-free pushforward of a finite central arrangement along `e : V ≃ₗ[K] W`. -/
 def mapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) : Finset (ℙ K (Dual K W)) :=
   A.map (mapDual e).toEmbedding
+
 lemma mapCentral_def (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) :
     mapCentral e A = A.map (mapDual e).toEmbedding := by rfl
+
 @[simp, grind =] theorem mem_mapCentral_iff (e : V ≃ₗ[K] W) {A : Finset (ℙ K (Dual K V))}
     {H' : ℙ K (Dual K W)} : H' ∈ mapCentral e A ↔ mapDual e.symm H' ∈ A := by
   simp [mapCentral_def, ← mapDual_symm]
+
 theorem mem_mapCentral_iff_exists (e : V ≃ₗ[K] W) {A : Finset (ℙ K (Dual K V))}
     {H' : ℙ K (Dual K W)} : H' ∈ mapCentral e A ↔ ∃ H ∈ A, mapDual e H = H' := by
   rw [mapCentral_def, Finset.mem_map]; rfl
 variable (e : V ≃ₗ[K] W) (A B : Finset (ℙ K (Dual K V)))
 @[simp] theorem card_mapCentral : (mapCentral e A).card = A.card := Finset.card_map _
+
 @[simp] theorem mapCentral_empty :
     mapCentral e (∅ : Finset (ℙ K (Dual K V))) = ∅ := by simp [mapCentral_def]
+
 theorem mapCentral_insert [DecidableEq (ℙ K (Dual K V))] [DecidableEq (ℙ K (Dual K W))]
     (H : ℙ K (Dual K V)) : mapCentral e (insert H A) = insert (mapDual e H) (mapCentral e A) := by
   ext H'; simp [mapCentral_def]
+
 theorem mapCentral_union [DecidableEq (ℙ K (Dual K V))] [DecidableEq (ℙ K (Dual K W))] :
     mapCentral e (A ∪ B) = mapCentral e A ∪ mapCentral e B := by ext H'; simp
+
 theorem mapCentral_erase [DecidableEq (ℙ K (Dual K V))] [DecidableEq (ℙ K (Dual K W))]
     (H : ℙ K (Dual K V)) : mapCentral e (A.erase H) = (mapCentral e A).erase (mapDual e H) := by
   ext H'; simp only [Finset.mem_erase, mem_mapCentral_iff, ← mapDual_symm, ne_eq,
     Equiv.symm_apply_eq]
+
 @[simp] theorem mapCentral_refl : mapCentral (LinearEquiv.refl K V) A = A := by ext H; simp
+
 theorem mapCentral_trans (e₁ : V ≃ₗ[K] W) (e₂ : W ≃ₗ[K] U) :
     mapCentral (e₁.trans e₂) A = mapCentral e₂ (mapCentral e₁ A) := by ext H; simp [mapDual_trans]
+
 @[simp] theorem mapCentral_symm_mapCentral : mapCentral e.symm (mapCentral e A) = A := by
   ext H; simp [← mapDual_symm]
+
 /-- Linear equivalences transport the center of a central arrangement by `Submodule.map`. -/
 @[simp, grind =] theorem center_mapCentral :
     center (mapCentral e A) = (center A).map e.toLinearMap := by
@@ -218,10 +254,12 @@ theorem mapCentral_trans (e₁ : V ≃ₗ[K] W) (e₂ : W ≃ₗ[K] U) :
     rwa [hyperplane_mapDual, Submodule.mem_map_equiv] at h
   · obtain ⟨H, hH, rfl⟩ := (mem_mapCentral_iff_exists e).mp hH'
     rw [hyperplane_mapDual, Submodule.mem_map_equiv]; exact hv H hH
+
 /-- The rank of a central arrangement is invariant under linear equivalence. -/
 @[simp] theorem rank_mapCentral : rank (mapCentral e A) = rank A := by
   rw [rank_def, rank_def, center_mapCentral]
   exact (Submodule.Quotient.equiv (center A) ((center A).map e.toLinearMap) e rfl).finrank_eq.symm
+
 /-- Essentiality of a central arrangement is invariant under linear equivalence. -/
 theorem isEssentialCentral_mapCentral_iff :
     IsEssentialCentral (mapCentral e A) ↔ IsEssentialCentral A := by
@@ -238,6 +276,7 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W
 /-- The localization `A_X = {H ∈ A | X ≤ (hyperplane H)}` of `A` at a subspace `X ≤ V`. -/
 noncomputable def localize (A : Finset (ℙ K (Dual K V))) (X : Submodule K V) :
     Finset (ℙ K (Dual K V)) := by classical exact A.filter fun H ↦ X ≤ (hyperplane H)
+
 @[simp, grind =] theorem mem_localize_iff {A : Finset (ℙ K (Dual K V))} {X : Submodule K V}
     {H : ℙ K (Dual K V)} : H ∈ localize A X ↔ H ∈ A ∧ X ≤ (hyperplane H) := by simp [localize]
 
@@ -245,27 +284,36 @@ section
 variable (A : Finset (ℙ K (Dual K V)))
 lemma localize_def (X : Submodule K V) [DecidablePred fun H : ℙ K (Dual K V) ↦ X ≤ (hyperplane H)] :
     localize A X = A.filter fun H ↦ X ≤ (hyperplane H) := by ext H; simp [localize]
+
 @[simp] theorem localize_empty (X : Submodule K V) :
     localize (∅ : Finset (ℙ K (Dual K V))) X = ∅ := by ext H; simp
+
 theorem localize_subset (X : Submodule K V) : localize A X ⊆ A := fun _ hH ↦
   (mem_localize_iff.mp hH).1
+
 @[simp] theorem localize_bot : localize A ⊥ = A := by ext H; simp
+
 @[simp] theorem localize_top : localize A ⊤ = ∅ := by
   ext H; simp only [mem_localize_iff, Finset.notMem_empty, iff_false, not_and]; intro _ htop
   have h1 := (finrank_quotient_hyperplane H); rw [top_unique htop] at h1
   have := subsingleton_quotient_top (K := K) (V := V)
   rw [Module.finrank_zero_of_subsingleton] at h1; omega
+
 theorem localize_antitone {X Y : Submodule K V} (h : X ≤ Y) : localize A Y ⊆ localize A X :=
   fun _ hH ↦ mem_localize_iff.mpr ⟨(mem_localize_iff.mp hH).1, h.trans (mem_localize_iff.mp hH).2⟩
+
 theorem le_center_localize (X : Submodule K V) : X ≤ center (localize A X) :=
   le_center_iff.mpr fun _ hH ↦ (mem_localize_iff.mp hH).2
+
 theorem localize_eq_self_iff (X : Submodule K V) : localize A X = A ↔ X ≤ center A := by
   rw [Finset.ext_iff, le_center_iff]; simp only [mem_localize_iff, and_iff_left_iff_imp]
+
 /-- Bridge to `PaperLib.localizedArrangement A X.dualAnnihilator`. -/
 theorem localize_eq_localizedArrangement_dualAnnihilator (X : Submodule K V) :
     localize A X = localizedArrangement A X.dualAnnihilator := by
   ext H; rw [mem_localize_iff, mem_localizedArrangement_iff,
     hyperplane_def, Submodule.le_dualAnnihilator_iff_le_dualCoannihilator]
+
 /-- Dual bridge: `localize A W.dualCoannihilator = localizedArrangement A W`. -/
 theorem localize_dualCoannihilator_eq_localizedArrangement (W : Submodule K (Dual K V))
     [Module.Finite K W] :
@@ -294,18 +342,22 @@ private lemma restrict_rep_ne_zero {H H' : ℙ K (Dual K V)} (hne : H' ≠ H) :
   exact hne (hyperplane_injective (le_antisymm hle fun v hv ↦
     (Submodule.Quotient.mk_eq_zero _).mp (hinj (by
       simpa using (Submodule.Quotient.mk_eq_zero _).mpr hv))).symm)
+
 /-- Restriction of `H' ≠ H` to `(hyperplane H)`, restricting `H'.rep` along `subtype`. -/
 noncomputable def restrictPoint {H H' : ℙ K (Dual K V)} (hne : H' ≠ H) :
     ℙ K (Dual K ↥(hyperplane H)) :=
   Projectivization.mk K (H'.rep.comp (hyperplane H).subtype) (restrict_rep_ne_zero hne)
+
 @[simp, grind =] theorem hyperplane_restrictPoint {H H' : ℙ K (Dual K V)} (hne : H' ≠ H) :
     (hyperplane (restrictPoint hne)) = (hyperplane H').comap (hyperplane H).subtype := by
   ext ⟨v, hv⟩; rw [restrictPoint, hyperplane_mk, LinearMap.mem_ker, LinearMap.comp_apply,
     Submodule.coe_subtype, Submodule.mem_comap, mem_hyperplane_iff_rep]; rfl
+
 /-- Restriction `A^H` of a central arrangement `A` to the hyperplane `(hyperplane H)`. -/
 noncomputable def restrictCentral (A : Finset (ℙ K (Dual K V))) (H : ℙ K (Dual K V)) :
     Finset (ℙ K (Dual K ↥(hyperplane H))) := by
   classical exact (A.erase H).attach.image fun x ↦ restrictPoint (Finset.ne_of_mem_erase x.2)
+
 @[simp, grind =] theorem mem_restrictCentral_iff {A : Finset (ℙ K (Dual K V))}
     {H : ℙ K (Dual K V)} {K' : ℙ K (Dual K ↥(hyperplane H))} :
     K' ∈ restrictCentral A H ↔ ∃ H' ∈ A, ∃ (hne : H' ≠ H), restrictPoint hne = K' := by
@@ -313,6 +365,7 @@ noncomputable def restrictCentral (A : Finset (ℙ K (Dual K V))) (H : ℙ K (Du
   simp only [restrictCentral, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists,
     Finset.mem_erase]
   exact ⟨fun ⟨H', ⟨hn, hA⟩, h⟩ ↦ ⟨H', hA, hn, h⟩, fun ⟨H', hA, hn, h⟩ ↦ ⟨H', ⟨hn, hA⟩, h⟩⟩
+
 theorem card_restrictCentral_le_sub_one {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)}
     (hH : H ∈ A) : (restrictCentral A H).card ≤ A.card - 1 := by
   classical
@@ -323,11 +376,14 @@ lemma restrictCentral_def [DecidableEq (ℙ K (Dual K V))]
     [DecidableEq (ℙ K (Dual K ↥(hyperplane H)))] : restrictCentral A H =
     (A.erase H).attach.image fun x ↦ restrictPoint (Finset.ne_of_mem_erase x.2) := by
   classical ext K'; simp [restrictCentral]
+
 @[simp] theorem restrictCentral_empty :
     restrictCentral (∅ : Finset (ℙ K (Dual K V))) H = ∅ := by ext K'; simp
+
 theorem card_restrictCentral_le : (restrictCentral A H).card ≤ A.card := by
   classical
   exact (Finset.card_image_le.trans (by rw [Finset.card_attach])).trans Finset.card_erase_le
+
 /-- The center of `restrictCentral A H` is `(center A).comap (hyperplane H).subtype`. -/
 theorem center_restrictCentral :
     center (restrictCentral A H) = (center A).comap (hyperplane H).subtype := by
@@ -350,13 +406,16 @@ def mapHyperplaneEquiv (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V)) :
   map_smul' c _ := Subtype.ext (map_smul e c _)
   left_inv v := Subtype.ext (e.symm_apply_apply v.1)
   right_inv w := Subtype.ext (e.apply_symm_apply w.1)
+
 @[simp, grind =] theorem mapHyperplaneEquiv_apply (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V))
     (v : ↥(hyperplane H)) :
     ((mapHyperplaneEquiv e H v : ↥(hyperplane (mapDual e H))) : W) = e v.1 := by
   rfl
+
 @[simp, grind =] theorem mapHyperplaneEquiv_symm_apply (e : V ≃ₗ[K] W) (H : ℙ K (Dual K V))
     (w : ↥(hyperplane (mapDual e H))) :
     (((mapHyperplaneEquiv e H).symm w : ↥(hyperplane H)) : V) = e.symm w.1 := by rfl
+
 private lemma mapDual_restrictPoint (e : V ≃ₗ[K] W) {H J : ℙ K (Dual K V)} (hne : J ≠ H) :
     mapDual (mapHyperplaneEquiv e H) (restrictPoint hne) =
       restrictPoint (show mapDual e J ≠ mapDual e H from (mapDual e).injective.ne hne) := by
@@ -364,6 +423,7 @@ private lemma mapDual_restrictPoint (e : V ≃ₗ[K] W) {H J : ℙ K (Dual K V)}
   rw [hyperplane_mapDual (mapHyperplaneEquiv e H), Submodule.mem_map_equiv]
   simp only [hyperplane_restrictPoint, Submodule.mem_comap, Submodule.coe_subtype,
     mapHyperplaneEquiv_symm_apply, hyperplane_mapDual, Submodule.mem_map_equiv]
+
 /-- Coordinate-free transport commutes with restriction to a hyperplane. -/
 theorem restrictCentral_mapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
     (H : ℙ K (Dual K V)) : restrictCentral (mapCentral e A) (mapDual e H) =
@@ -380,6 +440,7 @@ theorem restrictCentral_mapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual 
 private lemma center_le_ker_rep {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)} (hH : H ∈ A) :
     center A ≤ LinearMap.ker H.rep := fun _ hv ↦
   mem_hyperplane_iff_rep.mp (center_le_hyperplane hH hv)
+
 private lemma liftQ_rep_ne_zero (A : Finset (ℙ K (Dual K V))) {H : ℙ K (Dual K V)} (hH : H ∈ A) :
     (center A).liftQ H.rep (center_le_ker_rep hH) ≠ 0 := fun hzero ↦ by
   apply H.rep_ne_zero; ext v; simpa using LinearMap.congr_fun hzero (Submodule.Quotient.mk v)
@@ -390,6 +451,7 @@ variable (A : Finset (ℙ K (Dual K V)))
 noncomputable def essentializePoint {H : ℙ K (Dual K V)} (hH : H ∈ A) :
     ℙ K (Dual K (V ⧸ center A)) :=
   Projectivization.mk K ((center A).liftQ H.rep (center_le_ker_rep hH)) (liftQ_rep_ne_zero A hH)
+
 @[simp, grind =] theorem hyperplane_essentializePoint {H : ℙ K (Dual K V)} (hH : H ∈ A) :
     (hyperplane (essentializePoint A hH)) = (hyperplane H).map (center A).mkQ := by
   ext q; induction q using Submodule.Quotient.induction_on with | H v =>
@@ -397,6 +459,7 @@ noncomputable def essentializePoint {H : ℙ K (Dual K V)} (hH : H ∈ A) :
     (center A).mkQ v ∈ (hyperplane H).map (center A).mkQ
   rw [essentializePoint, hyperplane_mk, LinearMap.mem_ker, Submodule.liftQ_apply,
     ← mem_hyperplane_iff_rep, mem_map_mkQ_iff_of_le (center_le_hyperplane hH)]
+
 theorem essentializePoint_injective {H₁ H₂ : ℙ K (Dual K V)} (h₁ : H₁ ∈ A) (h₂ : H₂ ∈ A)
     (heq : essentializePoint A h₁ = essentializePoint A h₂) : H₁ = H₂ := by
   apply hyperplane_injective
@@ -404,12 +467,15 @@ theorem essentializePoint_injective {H₁ H₂ : ℙ K (Dual K V)} (h₁ : H₁ 
     rw [← hyperplane_essentializePoint A h₁, ← hyperplane_essentializePoint A h₂, heq]
   ext v; rw [← mem_map_mkQ_iff_of_le (center_le_hyperplane h₁),
     ← mem_map_mkQ_iff_of_le (center_le_hyperplane h₂), hmap]
+
 /-- Essentialization `ess(A)` of a central arrangement `A` in `V ⧸ center A`. -/
 noncomputable def essentialize : Finset (ℙ K (Dual K (V ⧸ center A))) := by
   classical exact A.attach.image fun x ↦ essentializePoint A x.2
+
 lemma essentialize_def [DecidableEq (ℙ K (Dual K (V ⧸ center A)))] :
     essentialize A = A.attach.image fun x ↦ essentializePoint A x.2 := by
   classical ext H'; simp [essentialize]
+
 @[simp] theorem card_essentialize : (essentialize A).card = A.card := by
   classical
   have hinj : Function.Injective (fun x : {x // x ∈ A} ↦ essentializePoint A x.2) :=
@@ -431,6 +497,7 @@ theorem isEssentialCentral_essentialize : IsEssentialCentral (essentialize A) :=
     fun hv _ _ ↦ hv ▸ Submodule.zero_mem _⟩
   simpa [hyperplane_essentializePoint] using
     h (essentializePoint A hH) (mem_essentialize_iff.mpr ⟨H, hH, rfl⟩)
+
 @[simp] theorem rank_essentialize : rank (essentialize A) = rank A := by
   rw [rank_def, rank_def, (isEssentialCentral_def _).mp (isEssentialCentral_essentialize A)]
   exact (Submodule.quotEquivOfEqBot (⊥ : Submodule K (V ⧸ center A)) rfl).finrank_eq
@@ -445,26 +512,32 @@ variable {K V₁ V₂ : Type*} [Field K] [AddCommGroup V₁] [Module K V₁]
 def inlDual : ℙ K (Dual K V₁) → ℙ K (Dual K (V₁ × V₂)) :=
   Projectivization.map (LinearMap.fst K V₁ V₂).dualMap
     (LinearMap.dualMap_injective_of_surjective Prod.fst_surjective)
+
 /-- Pullback of a dual projective point from `V₂` to `V₁ × V₂` along `LinearMap.snd`. -/
 def inrDual : ℙ K (Dual K V₂) → ℙ K (Dual K (V₁ × V₂)) :=
   Projectivization.map (LinearMap.snd K V₁ V₂).dualMap
     (LinearMap.dualMap_injective_of_surjective Prod.snd_surjective)
+
 theorem inlDual_injective : Function.Injective (inlDual (K := K) (V₁ := V₁) (V₂ := V₂)) :=
   Projectivization.map_injective _ _
+
 theorem inrDual_injective : Function.Injective (inrDual (K := K) (V₁ := V₁) (V₂ := V₂)) :=
   Projectivization.map_injective _ _
+
 @[simp, grind =] theorem hyperplane_inlDual (H₁ : ℙ K (Dual K V₁)) :
     (hyperplane (inlDual (V₂ := V₂) H₁)) = (hyperplane H₁).prod ⊤ := by
   induction H₁ using Projectivization.ind with | h α hα =>
   ext ⟨v₁, v₂⟩
   change (v₁, v₂) ∈ (hyperplane (Projectivization.mk K ((LinearMap.fst K V₁ V₂).dualMap α) _)) ↔ _
   rw [hyperplane_mk, hyperplane_mk, Submodule.mem_prod]; simp [LinearMap.dualMap_apply]
+
 @[simp, grind =] theorem hyperplane_inrDual (H₂ : ℙ K (Dual K V₂)) :
     (hyperplane (inrDual (V₁ := V₁) H₂)) = (⊤ : Submodule K V₁).prod (hyperplane H₂) := by
   induction H₂ using Projectivization.ind with | h β hβ =>
   ext ⟨v₁, v₂⟩
   change (v₁, v₂) ∈ (hyperplane (Projectivization.mk K ((LinearMap.snd K V₁ V₂).dualMap β) _)) ↔ _
   rw [hyperplane_mk, hyperplane_mk, Submodule.mem_prod]; simp [LinearMap.dualMap_apply]
+
 theorem inlDual_ne_inrDual (H₁ : ℙ K (Dual K V₁)) (H₂ : ℙ K (Dual K V₂)) :
     inlDual H₁ ≠ inrDual H₂ := by
   intro heq; have hplane := congrArg hyperplane heq
@@ -481,18 +554,23 @@ theorem disjoint_map_inlDual_inrDual :
   rw [Finset.disjoint_left]; intro H h₁ h₂
   obtain ⟨H₁, -, rfl⟩ := Finset.mem_map.mp h₁; obtain ⟨H₂, -, heq⟩ := Finset.mem_map.mp h₂
   exact inlDual_ne_inrDual H₁ H₂ heq.symm
+
 /-- Direct product `A₁ × A₂` of two central hyperplane arrangements in `V₁ × V₂`. -/
 def prodCentral : Finset (ℙ K (Dual K (V₁ × V₂))) :=
   (A₁.map ⟨inlDual, inlDual_injective⟩).disjUnion
     (A₂.map ⟨inrDual, inrDual_injective⟩) (disjoint_map_inlDual_inrDual A₁ A₂)
+
 lemma prodCentral_def : prodCentral A₁ A₂ = (A₁.map ⟨inlDual, inlDual_injective⟩).disjUnion
     (A₂.map ⟨inrDual, inrDual_injective⟩) (disjoint_map_inlDual_inrDual A₁ A₂) := by rfl
+
 @[simp] theorem card_prodCentral : (prodCentral A₁ A₂).card = A₁.card + A₂.card := by
   simp [prodCentral_def]
+
 @[simp, grind =] theorem mem_prodCentral_iff {A₁ : Finset (ℙ K (Dual K V₁))}
     {A₂ : Finset (ℙ K (Dual K V₂))} {H : ℙ K (Dual K (V₁ × V₂))} :
     H ∈ prodCentral A₁ A₂ ↔ (∃ H₁ ∈ A₁, inlDual H₁ = H) ∨ (∃ H₂ ∈ A₂, inrDual H₂ = H) := by
   simp [prodCentral_def]
+
 @[simp] theorem center_prodCentral :
     center (prodCentral A₁ A₂) = (center A₁).prod (center A₂) := by
   ext ⟨v₁, v₂⟩; rw [mem_center_iff, Submodule.mem_prod, mem_center_iff, mem_center_iff]
@@ -502,6 +580,7 @@ lemma prodCentral_def : prodCentral A₁ A₂ = (A₁.map ⟨inlDual, inlDual_in
   · rcases mem_prodCentral_iff.mp hH with ⟨H₁, hH₁, rfl⟩ | ⟨H₂, hH₂, rfl⟩
     · rw [hyperplane_inlDual, Submodule.mem_prod]; exact ⟨h₁ H₁ hH₁, trivial⟩
     · rw [hyperplane_inrDual, Submodule.mem_prod]; exact ⟨trivial, h₂ H₂ hH₂⟩
+
 /-- Rank is additive on direct products of central arrangements. -/
 @[simp] theorem rank_prodCentral : rank (prodCentral A₁ A₂) = rank A₁ + rank A₂ := by
   rw [rank_def, rank_def, rank_def, center_prodCentral]
@@ -516,6 +595,7 @@ lemma prodCentral_def : prodCentral A₁ A₂ = (A₁.map ⟨inlDual, inlDual_in
         obtain ⟨v₂, rfl⟩ := Submodule.mkQ_surjective (center A₂) q₂
         exact ⟨Submodule.Quotient.mk (v₁, v₂), rfl⟩⟩
   rw [(LinearEquiv.ofBijective g hbij).finrank_eq, Module.finrank_prod]
+
 /-- Every central arrangement splits off its center as a direct product with `∅` on `center A`. -/
 theorem exists_linearEquiv_prod_essentialize {V : Type*} [AddCommGroup V] [Module K V]
     (A : Finset (ℙ K (Dual K V))) : ∃ e : V ≃ₗ[K] ((V ⧸ center A) × ↥(center A)),
@@ -555,8 +635,10 @@ variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W
 /-- The finite set of all flats (intersections of subsets of `A`) of a central arrangement `A`. -/
 noncomputable def flatFinset (A : Finset (ℙ K (Dual K V))) : Finset (Submodule K V) := by
   classical exact A.powerset.image fun S ↦ ⨅ H ∈ S, (hyperplane H)
+
 @[simp, grind =] theorem mem_flatFinset_iff {A : Finset (ℙ K (Dual K V))} {X : Submodule K V} :
     X ∈ flatFinset A ↔ ∃ S ⊆ A, center S = X := by classical simp [flatFinset, center_def]
+
 /-- A subspace `X ≤ V` is a flat of `A` iff it is the center of its localization. -/
 theorem mem_flatFinset_iff_center_localize {A : Finset (ℙ K (Dual K V))} {X : Submodule K V} :
     X ∈ flatFinset A ↔ center (localize A X) = X := by
@@ -564,14 +646,17 @@ theorem mem_flatFinset_iff_center_localize {A : Finset (ℙ K (Dual K V))} {X : 
   refine ⟨fun ⟨S, hSA, hSX⟩ ↦ hSX ▸ le_antisymm
     (center_mono fun H hH ↦ mem_localize_iff.mpr ⟨hSA hH, center_le_hyperplane hH⟩)
     (le_center_localize A (center S)), fun h ↦ ⟨localize A X, localize_subset A X, h⟩⟩
+
 theorem hyperplane_mem_flatFinset {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)}
     (hH : H ∈ A) : (hyperplane H) ∈ flatFinset A :=
   mem_flatFinset_iff.mpr ⟨{H}, Finset.singleton_subset_iff.mpr hH, center_singleton H⟩
+
 theorem inf_mem_flatFinset {A : Finset (ℙ K (Dual K V))} {X Y : Submodule K V}
     (hX : X ∈ flatFinset A) (hY : Y ∈ flatFinset A) : X ⊓ Y ∈ flatFinset A := by
   classical
   obtain ⟨S, hS, rfl⟩ := mem_flatFinset_iff.mp hX; obtain ⟨T, hT, rfl⟩ := mem_flatFinset_iff.mp hY
   exact mem_flatFinset_iff.mpr ⟨S ∪ T, Finset.union_subset hS hT, center_union S T⟩
+
 theorem center_le_of_mem_flatFinset {A : Finset (ℙ K (Dual K V))} {X : Submodule K V}
     (hX : X ∈ flatFinset A) : center A ≤ X :=
   let ⟨_, hS, hSX⟩ := mem_flatFinset_iff.mp hX; hSX ▸ center_mono hS
@@ -580,13 +665,17 @@ variable (A : Finset (ℙ K (Dual K V)))
 lemma flatFinset_def [DecidableEq (Submodule K V)] :
     flatFinset A = A.powerset.image fun S ↦ ⨅ H ∈ S, (hyperplane H) := by
   classical ext X; simp [flatFinset]
+
 theorem top_mem_flatFinset : (⊤ : Submodule K V) ∈ flatFinset A :=
   mem_flatFinset_iff.mpr ⟨∅, Finset.empty_subset A, center_empty⟩
+
 theorem center_mem_flatFinset : center A ∈ flatFinset A :=
   mem_flatFinset_iff.mpr ⟨A, Finset.Subset.rfl, rfl⟩
+
 theorem center_localize_mem_flatFinset (X : Submodule K V) :
     center (localize A X) ∈ flatFinset A :=
   mem_flatFinset_iff.mpr ⟨localize A X, localize_subset A X, rfl⟩
+
 /-- The intersection lattice `L(A)` of a central arrangement `A`, ordered by reverse inclusion
 (`X ≤ Y ↔ Y.subspace ≤ X.subspace`). -/
 @[expose] def Flat : Type _ := {X : (Submodule K V)ᵒᵈ // OrderDual.ofDual X ∈ flatFinset A}
@@ -594,15 +683,21 @@ end
 variable {A : Finset (ℙ K (Dual K V))} {H : ℙ K (Dual K V)}
 /-- The underlying linear subspace of a flat `X : Flat A`. -/
 @[expose] def Flat.subspace (X : Flat A) : Submodule K V := OrderDual.ofDual X.1
+
 lemma Flat.subspace_def (X : Flat A) : X.subspace = OrderDual.ofDual X.1 := rfl
+
 @[ext] theorem Flat.ext {X Y : Flat A} (h : X.subspace = Y.subspace) : X = Y :=
   Subtype.ext (OrderDual.ofDual_inj.mp h)
+
 theorem Flat.subspace_injective (A : Finset (ℙ K (Dual K V))) :
     Function.Injective (Flat.subspace (A := A)) := fun _ _ h ↦ Flat.ext h
+
 theorem Flat.subspace_mem_flatFinset (X : Flat A) : X.subspace ∈ flatFinset A := X.2
+
 /-- Every flat is the center of its localization. -/
 theorem center_localize_flat (X : Flat A) : center (localize A X.subspace) = X.subspace :=
   mem_flatFinset_iff_center_localize.mp X.2
+
 theorem Flat.center_le_subspace (X : Flat A) : center A ≤ X.subspace :=
   center_le_of_mem_flatFinset X.2
 
@@ -611,10 +706,13 @@ noncomputable instance instFintypeFlat (A : Finset (ℙ K (Dual K V))) : Fintype
   Fintype.ofEquiv {X : Submodule K V // X ∈ flatFinset A}
     { toFun := fun X ↦ ⟨OrderDual.toDual X.1, X.2⟩, invFun := fun X ↦ ⟨X.subspace, X.2⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- Reverse-inclusion partial order on `Flat A`. -/
 instance instPartialOrderFlat (A : Finset (ℙ K (Dual K V))) : PartialOrder (Flat A) :=
   Subtype.partialOrder _
+
 @[simp, grind =] theorem Flat.le_iff {X Y : Flat A} : X ≤ Y ↔ Y.subspace ≤ X.subspace := by rfl
+
 @[simp, grind =] theorem Flat.lt_iff {X Y : Flat A} : X < Y ↔ Y.subspace < X.subspace := by rfl
 
 section FlatInstances
@@ -625,8 +723,11 @@ instance instBoundedOrderFlat : BoundedOrder (Flat A) where
   bot_le _ := Flat.le_iff.mpr le_top
   top := ⟨OrderDual.toDual (center A), center_mem_flatFinset A⟩
   le_top X := Flat.le_iff.mpr X.center_le_subspace
+
 @[simp, grind =] theorem Flat.subspace_bot : (⊥ : Flat A).subspace = ⊤ := by rfl
+
 @[simp, grind =] theorem Flat.subspace_top : (⊤ : Flat A).subspace = center A := by rfl
+
 /-- Lattice structure on `Flat A`: join is `X.subspace ⊓ Y.subspace`, and meet is
 `center (localize A (X.subspace ⊔ Y.subspace))`. -/
 noncomputable instance instLatticeFlat : Lattice (Flat A) :=
@@ -644,30 +745,38 @@ noncomputable instance instLatticeFlat : Lattice (Flat A) :=
     le_inf := fun Z _ _ hZX hZY ↦ Flat.le_iff.mpr <|
       (center_mono (localize_antitone A
         (sup_le (Flat.le_iff.mp hZX) (Flat.le_iff.mp hZY)))).trans_eq (center_localize_flat Z) }
+
 /-- The atom of `Flat A` determined by a hyperplane `H ∈ A`. -/
 def Flat.ofHyperplane {H : ℙ K (Dual K V)} (hH : H ∈ A) : Flat A :=
   ⟨OrderDual.toDual (hyperplane H), hyperplane_mem_flatFinset hH⟩
+
 @[simp, grind =] theorem Flat.subspace_ofHyperplane (hH : H ∈ A) :
     (Flat.ofHyperplane A hH).subspace = (hyperplane H) := by rfl
 end FlatInstances
 
 @[simp, grind =] theorem Flat.subspace_sup (X Y : Flat A) :
     (X ⊔ Y).subspace = X.subspace ⊓ Y.subspace := by rfl
+
 @[simp, grind =] theorem Flat.subspace_inf (X Y : Flat A) :
     (X ⊓ Y).subspace = center (localize A (X.subspace ⊔ Y.subspace)) := by rfl
+
 /-- Every quotient `V ⧸ X.subspace` by a flat `X : Flat A` is finite-dimensional over `K`. -/
 instance instModuleFiniteQuotientFlat (X : Flat A) : Module.Finite K (V ⧸ X.subspace) :=
   Module.Finite.of_surjective (Submodule.factor X.center_le_subspace)
     (Submodule.factor_surjective X.center_le_subspace)
+
 /-- The rank (codimension) of a flat `X : Flat A`, `finrank K (V ⧸ X.subspace)`. -/
 noncomputable def Flat.rank (X : Flat A) : ℕ := finrank K (V ⧸ X.subspace)
+
 lemma Flat.rank_def (X : Flat A) : X.rank = finrank K (V ⧸ X.subspace) := by rfl
 section
 variable (A : Finset (ℙ K (Dual K V)))
 @[simp] theorem Flat.rank_bot : (⊥ : Flat A).rank = 0 := by
   rw [Flat.rank_def, Flat.subspace_bot]; have := subsingleton_quotient_top (K := K) (V := V)
   exact Module.finrank_zero_of_subsingleton
+
 @[simp] theorem Flat.rank_top : (⊤ : Flat A).rank = HyperplaneArrangement.rank A := by rfl
+
 @[simp] theorem Flat.rank_ofHyperplane (hH : H ∈ A) : (Flat.ofHyperplane A hH).rank = 1 := by
   rw [Flat.rank_def, Flat.subspace_ofHyperplane]; exact (finrank_quotient_hyperplane H)
 end
@@ -677,9 +786,11 @@ private lemma flat_rank_add_finrank_map (X : Flat A) :
     (Submodule.quotientQuotientEquivQuotient (center A) X.subspace
       X.center_le_subspace).finrank_eq.symm
   rw [heq, rank_def]; exact Submodule.finrank_quotient_add_finrank (X.subspace.map (center A).mkQ)
+
 theorem Flat.rank_mono {X Y : Flat A} (h : X ≤ Y) : X.rank ≤ Y.rank := by
   rw [Flat.rank_def, Flat.rank_def]
   exact LinearMap.finrank_le_finrank_of_surjective (Submodule.factor_surjective (Flat.le_iff.mp h))
+
 /-- Strictly larger flats in `Flat A` have strictly larger rank. -/
 theorem Flat.rank_lt_of_lt {X Y : Flat A} (h : X < Y) : X.rank < Y.rank := by
   have hlt_map : Y.subspace.map (center A).mkQ < X.subspace.map (center A).mkQ := by
@@ -689,6 +800,7 @@ theorem Flat.rank_lt_of_lt {X Y : Flat A} (h : X < Y) : X.rank < Y.rank := by
       ← mem_map_mkQ_iff_of_le Y.center_le_subspace, heq]
   have := Submodule.finrank_lt_finrank_of_lt hlt_map
   have := flat_rank_add_finrank_map X; have := flat_rank_add_finrank_map Y; omega
+
 /-- Upper semimodularity of `Flat A`: `(X ⊔ Y).rank + (X ⊓ Y).rank ≤ X.rank + Y.rank`. -/
 theorem Flat.rank_sup_add_rank_inf_le (X Y : Flat A) :
     (X ⊔ Y).rank + (X ⊓ Y).rank ≤ X.rank + Y.rank := by
@@ -709,6 +821,7 @@ theorem Flat.rank_sup_add_rank_inf_le (X Y : Flat A) :
   have : (X ⊔ Y).rank + finrank K ↥(pX ⊓ pY) = HyperplaneArrangement.rank A := by
     rw [← hinf_eq]; exact flat_rank_add_finrank_map (X ⊔ Y)
   have := flat_rank_add_finrank_map (X ⊓ Y); omega
+
 /-- Localizing `A` at the meet `X ⊓ Y` intersects the localizations at `X` and `Y`. -/
 theorem Flat.localize_inf [DecidableEq (ℙ K (Dual K V))] (X Y : Flat A) :
     localize A (X ⊓ Y).subspace = localize A X.subspace ∩ localize A Y.subspace := by
@@ -718,12 +831,14 @@ theorem Flat.localize_inf [DecidableEq (ℙ K (Dual K V))] (X Y : Flat A) :
     ⟨hA, center_le_hyperplane (mem_localize_iff.mpr ⟨hA, sup_le hX hY⟩)⟩⟩
   have hXY := (le_center_localize A (X.subspace ⊔ Y.subspace)).trans hle
   exact ⟨⟨hA, le_sup_left.trans hXY⟩, ⟨hA, le_sup_right.trans hXY⟩⟩
+
 private lemma map_mem_flatFinset (e : V ≃ₗ[K] W) {X : Submodule K V} (hX : X ∈ flatFinset A) :
     X.map e.toLinearMap ∈ flatFinset (mapCentral e A) := by
   obtain ⟨S, hS, rfl⟩ := mem_flatFinset_iff.mp hX
   refine mem_flatFinset_iff.mpr ⟨mapCentral e S, fun H' hH' ↦ ?_, center_mapCentral e S⟩
   obtain ⟨H, hH, rfl⟩ := (mem_mapCentral_iff_exists e).mp hH'
   exact (mem_mapCentral_iff_exists e).mpr ⟨H, hS hH, rfl⟩
+
 /-- Order isomorphism between the intersection lattices of `A` and `mapCentral e A`. -/
 def flatOrderIsoMapCentral (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V))) :
     Flat A ≃o Flat (mapCentral e A) where
@@ -740,6 +855,7 @@ section
 variable (e : V ≃ₗ[K] W) (A : Finset (ℙ K (Dual K V)))
 @[simp, grind =] theorem subspace_flatOrderIsoMapCentral (X : Flat A) :
     (flatOrderIsoMapCentral e A X).subspace = X.subspace.map e.toLinearMap := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoMapCentral_symm (Y : Flat (mapCentral e A)) :
     ((flatOrderIsoMapCentral e A).symm Y).subspace = Y.subspace.map e.symm.toLinearMap := by rfl
 end
@@ -761,6 +877,7 @@ private lemma map_mkQ_mem_flatFinset_essentialize {A : Finset (ℙ K (Dual K V))
   · obtain ⟨⟨H, hHS⟩, -, rfl⟩ := Finset.mem_image.mp hH'
     rw [hyperplane_essentializePoint, mem_map_mkQ_iff_of_le (center_le_hyperplane (hSA hHS))]
     exact h H hHS
+
 private lemma comap_mkQ_mem_flatFinset {A : Finset (ℙ K (Dual K V))}
     {Y : Submodule K (V ⧸ center A)} (hY : Y ∈ flatFinset (essentialize A)) :
     Y.comap (center A).mkQ ∈ flatFinset A := by
@@ -778,6 +895,7 @@ private lemma comap_mkQ_mem_flatFinset {A : Finset (ℙ K (Dual K V))}
   · obtain ⟨⟨H', hHA⟩, hx, rfl⟩ := Finset.mem_image.mp hHS
     have hv := h _ (Finset.mem_filter.mp hx).2
     rwa [hyperplane_essentializePoint, mem_map_mkQ_iff_of_le (center_le_hyperplane hHA)] at hv
+
 /-- Order isomorphism between `Flat A` and `Flat (essentialize A)` induced by `(center A).mkQ`. -/
 noncomputable def flatOrderIsoEssentialize (A : Finset (ℙ K (Dual K V))) :
     Flat A ≃o Flat (essentialize A) where
@@ -790,8 +908,10 @@ noncomputable def flatOrderIsoEssentialize (A : Finset (ℙ K (Dual K V))) :
     (by simp [LinearMap.range_eq_top.mpr (Submodule.mkQ_surjective (center A))]))
   map_rel_iff' := fun {X₁ _} ↦ ⟨fun h _ hv ↦ (mem_map_mkQ_iff_of_le X₁.center_le_subspace).mp
     (h (Submodule.mem_map_of_mem hv)), Submodule.map_mono⟩
+
 @[simp, grind =] theorem subspace_flatOrderIsoEssentialize (A : Finset (ℙ K (Dual K V)))
     (X : Flat A) : (flatOrderIsoEssentialize A X).subspace = X.subspace.map (center A).mkQ := by rfl
+
 @[simp, grind =] theorem subspace_flatOrderIsoEssentialize_symm (A : Finset (ℙ K (Dual K V)))
     (Y : Flat (essentialize A)) :
     ((flatOrderIsoEssentialize A).symm Y).subspace = Y.subspace.comap (center A).mkQ := by rfl
@@ -803,6 +923,7 @@ section Affine
 variable {K V ι : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
 /-- Predicate that every affine hyperplane `(f_i, c_i)` in `A` has a nonzero linear functional. -/
 def IsNonzeroAffine (A : ι → (V →ₗ[K] K) × K) : Prop := ∀ i, (A i).1 ≠ 0
+
 @[simp, grind =] lemma isNonzeroAffine_def (A : ι → (V →ₗ[K] K) × K) :
     IsNonzeroAffine A ↔ ∀ i, (A i).1 ≠ 0 := by rfl
 end Affine
@@ -812,10 +933,13 @@ variable {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
 /-- Homogenizing linear form `(v, z) ↦ h.1 v - h.2 * z` on `V × K`. -/
 def coneForm (h : (V →ₗ[K] K) × K) : Dual K (V × K) :=
   h.1.comp (LinearMap.fst K V K) - h.2 • LinearMap.snd K V K
+
 lemma coneForm_def (h : (V →ₗ[K] K) × K) :
     coneForm h = h.1.comp (LinearMap.fst K V K) - h.2 • LinearMap.snd K V K := by rfl
+
 @[simp, grind =] theorem coneForm_apply (h : (V →ₗ[K] K) × K) (v : V) (z : K) :
     coneForm h (v, z) = h.1 v - h.2 * z := by simp [coneForm_def]
+
 theorem coneForm_ne_zero {h : (V →ₗ[K] K) × K} (hh : h.1 ≠ 0) : coneForm h ≠ 0 := fun hzero ↦
   hh (LinearMap.ext fun v ↦ by simpa using LinearMap.congr_fun hzero (v, 0))
 end ConeForm
@@ -824,15 +948,18 @@ section Cone
 private lemma snd_ne_zero (K V : Type*) [Field K] [AddCommGroup V] [Module K V] :
     (LinearMap.snd K V K : Dual K (V × K)) ≠ 0 := fun h ↦ by
   have := LinearMap.congr_fun h (0, 1); simp at this
+
 /-- The hyperplane at infinity `{(v, z) ∈ V × K | z = 0}` in `ℙ K (Dual K (V × K))`. -/
 def infHyperplane (K V : Type*) [Field K] [AddCommGroup V] [Module K V] : ℙ K (Dual K (V × K)) :=
   Projectivization.mk K (LinearMap.snd K V K) (snd_ne_zero K V)
+
 @[simp, grind =] theorem hyperplane_infHyperplane (K V : Type*) [Field K] [AddCommGroup V]
     [Module K V] : (hyperplane (infHyperplane K V)) = LinearMap.ker (LinearMap.snd K V K) :=
   hyperplane_mk (snd_ne_zero K V)
 variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
 @[grind =] theorem mem_infHyperplane_iff (p : V × K) :
     p ∈ (hyperplane (infHyperplane K V)) ↔ p.2 = 0 := by simp [hyperplane_infHyperplane]
+
 theorem mk_coneForm_ne_infHyperplane {h : (V →ₗ[K] K) × K} (hh : h.1 ≠ 0) :
     Projectivization.mk K (coneForm h) (coneForm_ne_zero hh) ≠ infHyperplane K V := by
   intro heq; obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp heq
@@ -842,6 +969,7 @@ variable [Fintype ι]
 noncomputable def cone (A : ι → (V →ₗ[K] K) × K) : Finset (ℙ K (Dual K (V × K))) := by
   classical exact insert (infHyperplane K V) (Finset.univ.image fun i : {i : ι // (A i).1 ≠ 0} ↦
     Projectivization.mk K (coneForm (A i.1)) (coneForm_ne_zero i.2))
+
 @[simp, grind =] theorem mem_cone_iff {A : ι → (V →ₗ[K] K) × K} {H : ℙ K (Dual K (V × K))} :
     H ∈ cone A ↔ H = infHyperplane K V ∨ ∃ i : ι, ∃ (hi : (A i).1 ≠ 0),
       Projectivization.mk K (coneForm (A i)) (coneForm_ne_zero hi) = H := by
@@ -851,8 +979,11 @@ lemma cone_def [DecidableEq (ℙ K (Dual K (V × K)))] [DecidablePred fun i : ι
     cone A = insert (infHyperplane K V) (Finset.univ.image fun i : {i : ι // (A i).1 ≠ 0} ↦
       Projectivization.mk K (coneForm (A i.1)) (coneForm_ne_zero i.2)) := by
   classical ext H; simp [cone]
+
 theorem infHyperplane_mem_cone : infHyperplane K V ∈ cone A := mem_cone_iff.mpr (Or.inl rfl)
+
 @[simp] theorem cone_isEmpty [IsEmpty ι] : cone A = {infHyperplane K V} := by ext H; simp
+
 theorem card_cone_le : (cone A).card ≤ Fintype.card ι + 1 := by
   classical
   rw [cone_def A]
@@ -869,8 +1000,10 @@ def snocLinearEquiv (K : Type*) [Semiring K] (ℓ : ℕ) :
   map_smul' c p := funext fun i ↦ Fin.lastCases (by simp) (fun j ↦ by simp) i
   left_inv p := by ext <;> simp [Fin.init_snoc, Fin.snoc_last]
   right_inv x := Fin.snoc_init_self x
+
 @[simp, grind =] theorem snocLinearEquiv_apply (K : Type*) [Semiring K] (ℓ : ℕ)
     (p : (Fin ℓ → K) × K) : snocLinearEquiv K ℓ p = Fin.snoc p.1 p.2 := by rfl
+
 @[simp, grind =] theorem snocLinearEquiv_symm_apply (K : Type*) [Semiring K] (ℓ : ℕ)
     (x : Fin (ℓ + 1) → K) : (snocLinearEquiv K ℓ).symm x = (Fin.init x, x (Fin.last ℓ)) := by rfl
 
@@ -879,8 +1012,11 @@ variable {K ι : Type*} [Field K] [Fintype ι] {ℓ : ℕ} (A : ι → ((Fin ℓ
 /-- Coordinate realization of `cone A` in `Fin (ℓ + 1) → K` via `snocLinearEquiv`. -/
 noncomputable def coneCoord : Finset (ℙ K (Dual K (Fin (ℓ + 1) → K))) :=
   mapCentral (snocLinearEquiv K ℓ) (cone A)
+
 lemma coneCoord_def : coneCoord A = mapCentral (snocLinearEquiv K ℓ) (cone A) := by rfl
+
 @[simp] theorem card_coneCoord : (coneCoord A).card = (cone A).card := card_mapCentral _ _
+
 @[simp] theorem rank_coneCoord : rank (coneCoord A) = rank (cone A) := rank_mapCentral _ _
 end ConeCoord
 
@@ -892,21 +1028,29 @@ variable (K : Type*) [Ring K]
 def braidForm {ℓ : ℕ} (i j : Fin ℓ) : Dual K (Fin ℓ → K) :=
   LinearMap.proj (R := K) (φ := fun _ : Fin ℓ ↦ K) i -
     LinearMap.proj (R := K) (φ := fun _ : Fin ℓ ↦ K) j
+
 lemma braidForm_def {ℓ : ℕ} (i j : Fin ℓ) :
     braidForm K i j = LinearMap.proj (R := K) (φ := fun _ : Fin ℓ ↦ K) i -
       LinearMap.proj (R := K) (φ := fun _ : Fin ℓ ↦ K) j := by rfl
+
 @[simp, grind =] theorem braidForm_apply {ℓ : ℕ} (i j : Fin ℓ) (x : Fin ℓ → K) :
     braidForm K i j x = x i - x j := by rfl
+
 @[simp] theorem braidForm_self {ℓ : ℕ} (i : Fin ℓ) : braidForm K i i = 0 := by ext x; simp
+
 theorem braidForm_swap {ℓ : ℕ} (i j : Fin ℓ) : braidForm K j i = -braidForm K i j := by ext x; simp
+
 theorem braidForm_ne_zero [Nontrivial K] {ℓ : ℕ} {i j : Fin ℓ} (hij : i ≠ j) :
     braidForm K i j ≠ 0 := fun h ↦ by
   have hv := LinearMap.congr_fun h (Pi.single i (1 : K))
   simp [braidForm_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij.symm] at hv
+
 /-- Indexed affine braid arrangement in `Fin ℓ → K`, matching `braidArrangement` over `ℝ`. -/
 def braidAffine (ℓ : ℕ) : {p : Fin ℓ × Fin ℓ // p.1 < p.2} → ((Fin ℓ → K) →ₗ[K] K) × K :=
   fun p ↦ (braidForm K p.1.1 p.1.2, 0)
+
 lemma braidAffine_def (ℓ : ℕ) : braidAffine K ℓ = fun p ↦ (braidForm K p.1.1 p.1.2, 0) := by rfl
+
 theorem isNonzeroAffine_braidAffine [Nontrivial K] (ℓ : ℕ) : IsNonzeroAffine (braidAffine K ℓ) :=
   fun p ↦ braidForm_ne_zero K p.2.ne
 end BraidRing
@@ -917,14 +1061,17 @@ variable (K : Type*) [Field K]
 noncomputable def braidCentral (ℓ : ℕ) : Finset (ℙ K (Dual K (Fin ℓ → K))) := by
   classical exact Finset.univ.image fun p : {p : Fin ℓ × Fin ℓ // p.1 < p.2} ↦
     Projectivization.mk K (braidForm K p.1.1 p.1.2) (braidForm_ne_zero K p.2.ne)
+
 lemma braidCentral_def (ℓ : ℕ) [DecidableEq (ℙ K (Dual K (Fin ℓ → K)))] :
     braidCentral K ℓ = Finset.univ.image fun p : {p : Fin ℓ × Fin ℓ // p.1 < p.2} ↦
       Projectivization.mk K (braidForm K p.1.1 p.1.2) (braidForm_ne_zero K p.2.ne) := by
   classical ext H; simp [braidCentral]
+
 @[simp, grind =] theorem mem_braidCentral_iff {ℓ : ℕ} {H : ℙ K (Dual K (Fin ℓ → K))} :
     H ∈ braidCentral K ℓ ↔ ∃ i j : Fin ℓ, ∃ (hij : i < j),
       Projectivization.mk K (braidForm K i j) (braidForm_ne_zero K hij.ne) = H := by
   classical simp [braidCentral, Subtype.exists, Prod.exists]
+
 /-- The braid arrangement in `Fin ℓ → K` has cardinality `ℓ.choose 2` over any field `K`
 (including characteristic `2`). -/
 @[simp] theorem card_braidCentral (ℓ : ℕ) : (braidCentral K ℓ).card = ℓ.choose 2 := by
@@ -945,6 +1092,7 @@ lemma braidCentral_def (ℓ : ℕ) [DecidableEq (ℙ K (Dual K (Fin ℓ → K)))
       first | rfl | exact (hij.ne rfl).elim | exact (lt_asymm hij hij').elim
   rw [braidCentral, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_subtype,
     Fintype.card_product_filter_lt, Fintype.card_fin]
+
 theorem mem_center_braidCentral_iff {ℓ : ℕ} {x : Fin ℓ → K} :
     x ∈ center (braidCentral K ℓ) ↔ ∀ i j : Fin ℓ, x i = x j := by
   rw [mem_center_iff]
@@ -963,12 +1111,16 @@ variable (K : Type*) [Field K]
 private lemma proj_fin2_ne_zero (i : Fin 2) :
     (LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) i : Dual K (Fin 2 → K)) ≠ 0 := fun h ↦ by
   have := LinearMap.congr_fun h (Pi.single i (1 : K)); simp [Pi.single_eq_same] at this
+
 private def coordPlane (i : Fin 2) : ℙ K (Dual K (Fin 2 → K)) :=
   Projectivization.mk K (LinearMap.proj (R := K) (φ := fun _ : Fin 2 ↦ K) i) (proj_fin2_ne_zero K i)
+
 /-- First coordinate hyperplane `x 0 = 0` in `Fin 2 → K`. -/
 def coordPlaneZero : ℙ K (Dual K (Fin 2 → K)) := coordPlane K 0
+
 /-- Second coordinate hyperplane `x 1 = 0` in `Fin 2 → K`. -/
 def coordPlaneOne : ℙ K (Dual K (Fin 2 → K)) := coordPlane K 1
+
 theorem coordPlaneZero_ne_coordPlaneOne : coordPlaneZero K ≠ coordPlaneOne K := by
   intro h; obtain ⟨c, hc⟩ := (Projectivization.mk_eq_mk_iff' K _ _ _ _).mp h
   have hc0 : c = 0 := by
@@ -976,13 +1128,16 @@ theorem coordPlaneZero_ne_coordPlaneOne : coordPlaneZero K ≠ coordPlaneOne K :
       LinearMap.congr_fun hc (Pi.single (1 : Fin 2) (1 : K))
   have h0 := LinearMap.congr_fun hc (Pi.single (0 : Fin 2) (1 : K))
   simp [hc0, Pi.single_eq_same] at h0
+
 /-- The central arrangement of the two coordinate axes `{x₀ = 0, x₁ = 0}` in `Fin 2 → K`. -/
 noncomputable def coordPlanesCentral : Finset (ℙ K (Dual K (Fin 2 → K))) := by
   classical exact {coordPlaneZero K, coordPlaneOne K}
+
 /-- Negative witness: the empty arrangement in `Fin 2 → K` has rank `0` and is not essential. -/
 theorem not_isEssentialCentral_empty :
     ¬ IsEssentialCentral (∅ : Finset (ℙ K (Dual K (Fin 2 → K)))) := by
   simp [isEssentialCentral_def]
+
 /-- Negative witness: `{x₀ = 0}` in `Fin 2 → K` has rank `1` and is not essential. -/
 theorem not_isEssentialCentral_singleton_coordPlaneZero :
     rank ({coordPlaneZero K} : Finset (ℙ K (Dual K (Fin 2 → K)))) = 1 ∧
@@ -992,9 +1147,11 @@ theorem not_isEssentialCentral_singleton_coordPlaneZero :
   have hmem : (Pi.single (1 : Fin 2) (1 : K) : Fin 2 → K) ∈ (hyperplane (coordPlaneZero K)) := by
     simp [coordPlaneZero, coordPlane, hyperplane_mk]
   rw [h, Submodule.mem_bot] at hmem; simpa [Pi.single_eq_same] using congrFun hmem 1
+
 /-- Positive witness: `coordPlanesCentral K` in `Fin 2 → K` has cardinality `2`. -/
 theorem coordPlanesCentral_card : (coordPlanesCentral K).card = 2 := by
   classical exact Finset.card_pair (coordPlaneZero_ne_coordPlaneOne K)
+
 /-- Positive witness: `coordPlanesCentral K` in `Fin 2 → K` is essential. -/
 theorem isEssentialCentral_coordPlanesCentral : IsEssentialCentral (coordPlanesCentral K) := by
   classical rw [isEssentialCentral_def]; ext x
@@ -1005,10 +1162,12 @@ theorem isEssentialCentral_coordPlanesCentral : IsEssentialCentral (coordPlanesC
   simp only [coordPlaneZero, coordPlaneOne, coordPlane, hyperplane_mk, LinearMap.mem_ker,
     LinearMap.proj_apply] at h0 h1
   ext i; fin_cases i <;> assumption
+
 /-- Positive witness: `coordPlanesCentral K` in `Fin 2 → K` has rank `2`. -/
 theorem rank_coordPlanesCentral : rank (coordPlanesCentral K) = 2 := by
   simpa [Module.finrank_fin_fun] using (isEssentialCentral_iff_rank_eq _).mp
     (isEssentialCentral_coordPlanesCentral K)
+
 /-- Negative witness for `IsNonzeroAffine`: the zero linear functional on `Fin 2 → K`. -/
 theorem not_isNonzeroAffine_zero :
     ¬ IsNonzeroAffine (fun _ : Fin 1 ↦ ((0 : (Fin 2 → K) →ₗ[K] K), (0 : K))) := by

@@ -46,6 +46,7 @@ def simoSubChannel {T K NR NT : ℕ} (_hNT : 0 < NT) (_hNR : NT ≤ NR)
     (Fin T × Fin (K * NT) × Fin (K * NT) × Fin (NR / NT)) → ℂ := fun ⟨t, s', s, r⟩ ↦
   let p' := finProdFinEquiv.symm s'; let p := finProdFinEquiv.symm s
   hSeq t p'.1 p.1 ⟨p'.2.1 * (NR / NT) + r.1, simoRxIdx_lt p'.2 r⟩ p.2
+
 /-- Evaluation of `simoSubChannel` at `(t, s', s, r)`. -/
 @[simp] theorem simoSubChannel_apply {T K NR NT : ℕ} (hNT : 0 < NT) (hNR : NT ≤ NR)
     (hSeq : Fin T → Fin K → Fin K → Fin NR → Fin NT → ℂ)
@@ -144,6 +145,7 @@ theorem ae_simoSubChannel_of_ae_volume {T K NR NT : ℕ} (hNT : 0 < NT) (hNR : N
 def simoBlockChanMat {T M R : ℕ} (h : (Fin T × Fin M × Fin M × Fin R) → ℂ) (j i : Fin M) :
     Matrix (Fin R × Fin T) (Fin T) ℂ :=
   Matrix.of fun (r, t) t' ↦ if t = t' then h (t, j, i, r) else 0
+
 /-- Entry formula for `simoBlockChanMat`. -/
 @[simp] theorem simoBlockChanMat_apply {T M R : ℕ} (h : (Fin T × Fin M × Fin M × Fin R) → ℂ)
     (j i : Fin M) (r : Fin R) (t t' : Fin T) :
@@ -266,21 +268,25 @@ theorem exists_mimo_zf_of_simo_zf {T K NR NT : ℕ} (hNT : 0 < NT) (hNR : NT ≤
 def iaRefIdx (M R : ℕ) (_hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) (r : Fin R) : Fin M :=
   if j.1 < R + 1 then if r.1 < j.1 then ⟨r.1, by omega⟩ else ⟨r.1 + 1, by omega⟩
   else ⟨r.1, by omega⟩
+
 /-- Definitional equation for `iaRefIdx`. -/
 theorem iaRefIdx_def (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) (r : Fin R) :
     iaRefIdx M R hR hM j r = if j.1 < R + 1 then
       if r.1 < j.1 then ⟨r.1, by omega⟩ else ⟨r.1 + 1, by omega⟩ else ⟨r.1, by omega⟩ := by
   unfold iaRefIdx; rfl
+
 /-- No reference interferer of receiver `j` equals `j`. -/
 theorem iaRefIdx_ne_self (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) (r : Fin R) :
     iaRefIdx M R hR hM j r ≠ j := fun h ↦ by
   have hv := congrArg Fin.val h; rw [iaRefIdx_def] at hv
   split_ifs at hv <;> dsimp only at hv <;> omega
+
 /-- The reference interferer map `iaRefIdx M R hR hM j` is injective. -/
 theorem iaRefIdx_injective (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) :
     Function.Injective (iaRefIdx M R hR hM j) := fun _ _ h ↦ by
   have hv := congrArg Fin.val h; rw [iaRefIdx_def, iaRefIdx_def] at hv
   apply Fin.ext; split_ifs at hv <;> dsimp only at hv <;> omega
+
 /-- Every reference interferer index is strictly less than `R + 1`. -/
 theorem iaRefIdx_lt_succ (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) (r : Fin R) :
     (iaRefIdx M R hR hM j r).1 < R + 1 := by
@@ -289,9 +295,11 @@ theorem iaRefIdx_lt_succ (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M)
 /-- Non-reference interfering transmitters for receiver `j`. -/
 abbrev IANonRef (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M) : Type :=
   {i : Fin M // i ≠ j ∧ ∀ r : Fin R, iaRefIdx M R hR hM j r ≠ i}
+
 /-- Index type for the $M R (M - R - 1)$ Cramer-rule alignment variables. -/
 abbrev IAVarIdx (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) : Type :=
   (j : Fin M) × IANonRef M R hR hM j × Fin R
+
 /-- The number of Cramer-rule alignment variables is $M R (M - R - 1)$. -/
 theorem card_iaVarIdx (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) :
     Fintype.card (IAVarIdx M R hR hM) = M * R * (M - R - 1) := by
@@ -316,6 +324,7 @@ theorem card_iaVarIdx (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) :
 
 /-- Channel coefficient coordinate index for a `T`-symbol, `M`-user, `R`-antenna SIMO system. -/
 abbrev SIMOChanIdx (T M R : ℕ) : Type := Fin T × Fin M × Fin M × Fin R
+
 /-- Auxiliary weight coordinate index `(b, t)` for `R` base vectors across `T` time slots. -/
 abbrev SIMOWIdx (R T : ℕ) : Type := Fin R × Fin T
 
@@ -323,31 +332,38 @@ abbrev SIMOWIdx (R T : ℕ) : Type := Fin R × Fin T
 def iaRefMatrixPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j' : Fin M) (t : Fin T) :
     Matrix (Fin R) (Fin R) (MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ) :=
   Matrix.of fun r' r ↦ MvPolynomial.X (Sum.inl (t, j', iaRefIdx M R hR hM j' r, r'))
+
 /-- Entry formula for `iaRefMatrixPoly`. -/
 @[simp] theorem iaRefMatrixPoly_apply (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M)
     (j' : Fin M) (t : Fin T) (r' r : Fin R) : iaRefMatrixPoly T M R hR hM j' t r' r =
       MvPolynomial.X (Sum.inl (t, j', iaRefIdx M R hR hM j' r, r')) := by
   unfold iaRefMatrixPoly; rfl
+
 /-- Determinant polynomial of the $R \times R$ reference channel matrix at `(j', t)`. -/
 def iaRefDetPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j' : Fin M) (t : Fin T) :
     MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ := (iaRefMatrixPoly T M R hR hM j' t).det
+
 /-- Definitional equation for `iaRefDetPoly`. -/
 theorem iaRefDetPoly_def (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j' : Fin M) (t : Fin T) :
     iaRefDetPoly T M R hR hM j' t = (iaRefMatrixPoly T M R hR hM j' t).det := by
   unfold iaRefDetPoly; rfl
+
 /-- Product of all reference channel determinant polynomials over all receivers and times. -/
 def iaAllRefDetPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) :
     MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ :=
   ∏ j' : Fin M, ∏ t : Fin T, iaRefDetPoly T M R hR hM j' t
+
 /-- Definitional equation for `iaAllRefDetPoly`. -/
 theorem iaAllRefDetPoly_def (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) :
     iaAllRefDetPoly T M R hR hM = ∏ j' : Fin M, ∏ t : Fin T, iaRefDetPoly T M R hR hM j' t := by
   unfold iaAllRefDetPoly; rfl
+
 /-- Cramer-rule numerator polynomial for alignment variable `e = ⟨j', i', r⟩` at time `t`. -/
 def iaCramerNumPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M)
     (e : IAVarIdx M R hR hM) (t : Fin T) : MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ :=
   ((iaRefMatrixPoly T M R hR hM e.1 t).adjugate.mulVec
     fun r' ↦ MvPolynomial.X (Sum.inl (t, e.1, e.2.1.1, r'))) e.2.2
+
 /-- Definitional equation for `iaCramerNumPoly`. -/
 theorem iaCramerNumPoly_def (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M)
     (e : IAVarIdx M R hR hM) (t : Fin T) :
@@ -376,16 +392,19 @@ def iaClearedMonomPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (
     (k : IAVarIdx M R hR hM → Fin (n + 1)) : MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ :=
   ∏ e : IAVarIdx M R hR hM, (iaCramerNumPoly T M R hR hM e t) ^ (k e).1 *
     (iaRefDetPoly T M R hR hM e.1 t) ^ (n - (k e).1)
+
 /-- Definitional equation for `iaClearedMonomPoly`. -/
 theorem iaClearedMonomPoly_def (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (t : Fin T)
     (k : IAVarIdx M R hR hM → Fin (n + 1)) :
     iaClearedMonomPoly T M R hR hM n t k =
       ∏ e : IAVarIdx M R hR hM, (iaCramerNumPoly T M R hR hM e t) ^ (k e).1 *
         (iaRefDetPoly T M R hR hM e.1 t) ^ (n - (k e).1) := by unfold iaClearedMonomPoly; rfl
+
 /-- Common cleared denominator polynomial at time slot `t` for exponent bound `n`. -/
 def iaDenomPoly (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (t : Fin T) :
     MvPolynomial (SIMOChanIdx T M R ⊕ SIMOWIdx R T) ℂ :=
   ∏ e : IAVarIdx M R hR hM, (iaRefDetPoly T M R hR hM e.1 t) ^ n
+
 /-- Definitional equation for `iaDenomPoly`. -/
 theorem iaDenomPoly_def (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (t : Fin T) :
     iaDenomPoly T M R hR hM n t =
@@ -413,18 +432,21 @@ private theorem iaCramerNumPoly_mul_iaClearedMonomPoly (T M R : ℕ) (hR : 0 < R
 /-- Stream column index type for transmitter `s : Fin M` with alignment parameter `n`. -/
 abbrev IAStreamCol (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (s : Fin M) : Type :=
   Fin R × (IAVarIdx M R hR hM → Fin (if s.1 < R + 1 then n + 1 else n))
+
 /-- Cardinality of `IAStreamCol`. -/
 theorem card_iaStreamCol (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (s : Fin M) :
     Fintype.card (IAStreamCol M R hR hM n s) =
       R * (if s.1 < R + 1 then n + 1 else n) ^ (M * R * (M - R - 1)) := by
   simp only [IAStreamCol, Fintype.card_prod, Fintype.card_pi, Fintype.card_fin,
     Finset.prod_const, Finset.card_univ, card_iaVarIdx]
+
 /-- Polynomial SIMO precoder matrix for transmitter `s : Fin M`. -/
 def iaSIMOPrecoder (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ)
     (h : SIMOChanIdx T M R → ℂ) (w : SIMOWIdx R T → ℂ) (s : Fin M) :
     Matrix (Fin T) (IAStreamCol M R hR hM n s) ℂ :=
   Matrix.of fun t col ↦ w (col.1, t) * MvPolynomial.eval (Sum.elim h w)
     (iaClearedMonomPoly T M R hR hM n t (fun e ↦ Fin.castLE (by split_ifs <;> omega) (col.2 e)))
+
 /-- Entry formula for `iaSIMOPrecoder`. -/
 @[simp] theorem iaSIMOPrecoder_apply (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ)
     (h : SIMOChanIdx T M R → ℂ) (w : SIMOWIdx R T → ℂ) (s : Fin M)
@@ -441,16 +463,19 @@ def iaBoundaryNonRef (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M)
       have hlt : ¬ j.1 < R + 1 := by omega
       have hv := congrArg Fin.val heq; rw [iaRefIdx_def] at hv
       simp only [hlt, ↓reduceIte] at hv; omega⟩⟩
+
 /-- Underlying index of `iaBoundaryNonRef` is `⟨R, _⟩`. -/
 @[simp] theorem iaBoundaryNonRef_val (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (j : Fin M)
     (hj : R + 1 ≤ j.1) : (iaBoundaryNonRef M R hR hM j hj).1 = ⟨R, by omega⟩ := by
   unfold iaBoundaryNonRef; rfl
+
 /-- Boundary exponent tuples of transmitter `R` at receiver `j` (empty when `j < R + 1`). -/
 abbrev IABoundaryCol (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : Fin M) : Type :=
   {k : IAVarIdx M R hR hM → Fin (n + 1) //
     if hj : R + 1 ≤ j.1 then
       ∃ r : Fin R, k ⟨j, iaBoundaryNonRef M R hR hM j hj, r⟩ = Fin.last n
     else False}
+
 /-- Interference-spanning column index type for receiver `j`. -/
 abbrev IAInterfCol (M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : Fin M) : Type :=
   (Fin R × Fin R × (IAVarIdx M R hR hM → Fin (n + 1))) ⊕ (Fin R × IABoundaryCol M R hR hM n j)
@@ -468,6 +493,7 @@ def iaFullPolyMat (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : F
           MvPolynomial.X (Sum.inr (b, t)) * iaClearedMonomPoly T M R hR hM n t k
     | Sum.inr (Sum.inr (b, k)) => MvPolynomial.X (Sum.inl (t, j, ⟨R, by omega⟩, r)) *
         MvPolynomial.X (Sum.inr (b, t)) * iaClearedMonomPoly T M R hR hM n t k.1
+
 /-- Entry of `iaFullPolyMat` on a desired-signal column. -/
 @[simp] theorem iaFullPolyMat_apply_inl (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤
   M) (n : ℕ) (j : Fin M)
@@ -476,6 +502,7 @@ def iaFullPolyMat (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : F
       MvPolynomial.X (Sum.inl (t, j, j, r)) * MvPolynomial.X (Sum.inr (col.1, t)) *
         iaClearedMonomPoly T M R hR hM n t
           (fun e ↦ Fin.castLE (by split_ifs <;> omega) (col.2 e)) := by unfold iaFullPolyMat; rfl
+
 /-- Entry of `iaFullPolyMat` on a reference-interferer column. -/
 @[simp] theorem iaFullPolyMat_apply_inr_inl (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ)
     (j : Fin M) (r : Fin R) (t : Fin T) (a b : Fin R) (k : IAVarIdx M R hR hM → Fin (n + 1)) :
@@ -483,6 +510,7 @@ def iaFullPolyMat (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : F
       MvPolynomial.X (Sum.inl (t, j, iaRefIdx M R hR hM j a, r)) *
         MvPolynomial.X (Sum.inr (b, t)) * iaClearedMonomPoly T M R hR hM n t k := by
   unfold iaFullPolyMat; rfl
+
 /-- Entry of `iaFullPolyMat` on a boundary-interferer column. -/
 @[simp] theorem iaFullPolyMat_apply_inr_inr (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ)
     (j : Fin M) (r : Fin R) (t : Fin T) (b : Fin R) (k : IABoundaryCol M R hR hM n j) :
@@ -490,6 +518,7 @@ def iaFullPolyMat (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ) (j : F
       MvPolynomial.X (Sum.inl (t, j, ⟨R, by omega⟩, r)) *
         MvPolynomial.X (Sum.inr (b, t)) * iaClearedMonomPoly T M R hR hM n t k.1 := by
   unfold iaFullPolyMat; rfl
+
 /-- The desired-signal submatrix (`Sum.inl`) of the evaluated `iaFullPolyMat` equals
 `simoBlockChanMat h j j * iaSIMOPrecoder ... h w j`. -/
 theorem iaFullPolyMat_eval_submatrix_inl (T M R : ℕ) (hR : 0 < R) (hM : R + 1 ≤ M) (n : ℕ)

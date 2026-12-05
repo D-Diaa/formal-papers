@@ -110,31 +110,44 @@ section Category
 
 /-- Construct a `BinaryRel` object from two types and a `SetRel`. -/
 @[expose] def of (A B : Type u) (R : SetRel A B) : BinaryRel.{u} := ⟨A, B, R⟩
+
 theorem of_def (A B : Type u) (R : SetRel A B) : of A B R = ⟨A, B, R⟩ := rfl
+
 @[simp] theorem of_fst (A B : Type u) (R : SetRel A B) : (of A B R).fst = A := rfl
+
 @[simp] theorem of_snd (A B : Type u) (R : SetRel A B) : (of A B R).snd = B := rfl
+
 @[simp] theorem of_rel (A B : Type u) (R : SetRel A B) : (of A B R).rel = R := rfl
+
 /-- A morphism `R ⟶ S` in `BinaryRel` is a pair `(fst, snd)` preserving `rel`. -/
 @[ext] structure Hom (R S : BinaryRel.{u}) : Type u where
   /-- Map on left carriers. -/ fst : R.fst → S.fst
   /-- Map on right carriers. -/ snd : R.snd → S.snd
   /-- Preservation of `rel`. -/ map_rel : ∀ {a b}, (a, b) ∈ R.rel → (fst a, snd b) ∈ S.rel
+
 /-- Category instance on `BinaryRel.{u}`. -/
 instance instCategory : Category.{u, u + 1} BinaryRel.{u} where
   Hom := Hom; id _ := ⟨id, id, fun h ↦ h⟩
   comp f g := ⟨g.fst ∘ f.fst, g.snd ∘ f.snd, fun h ↦ g.map_rel (f.map_rel h)⟩
   id_comp _ := rfl; comp_id _ := rfl; assoc _ _ _ := rfl
+
 /-- Two morphisms in `BinaryRel` are equal iff their `fst` and `snd` components agree. -/
 @[ext] theorem hom_ext {R S : BinaryRel.{u}} {f g : R ⟶ S}
     (h₁ : f.fst = g.fst) (h₂ : f.snd = g.snd) : f = g := Hom.ext h₁ h₂
+
 @[simp] theorem id_fst (R : BinaryRel.{u}) : (𝟙 R : R ⟶ R).fst = id := rfl
+
 @[simp] theorem id_snd (R : BinaryRel.{u}) : (𝟙 R : R ⟶ R).snd = id := rfl
+
 @[simp] theorem comp_fst {R S T : BinaryRel.{u}} (f : R ⟶ S) (g : S ⟶ T) :
     (f ≫ g).fst = g.fst ∘ f.fst := rfl
+
 @[simp] theorem comp_snd {R S T : BinaryRel.{u}} (f : R ⟶ S) (g : S ⟶ T) :
     (f ≫ g).snd = g.snd ∘ f.snd := rfl
+
 /-- Default inhabitant of `BinaryRel.{u}` given by `PUnit` with universal relation. -/
 instance instInhabited : Inhabited BinaryRel.{u} := ⟨of PUnit.{u + 1} PUnit.{u + 1} Set.univ⟩
+
 /-- Construct an isomorphism `R ≅ S` from carrier equivalences respecting `rel`. -/
 @[expose] def isoMk {R S : BinaryRel.{u}} (e₁ : R.fst ≃ S.fst) (e₂ : R.snd ≃ S.snd)
     (hrel : ∀ a b, (a, b) ∈ R.rel ↔ (e₁ a, e₂ b) ∈ S.rel) : R ≅ S where
@@ -146,8 +159,11 @@ section
 variable {R S : BinaryRel.{u}} (e₁ : R.fst ≃ S.fst) (e₂ : R.snd ≃ S.snd)
   (hrel : ∀ a b, (a, b) ∈ R.rel ↔ (e₁ a, e₂ b) ∈ S.rel)
 @[simp] theorem isoMk_hom_fst : (isoMk e₁ e₂ hrel).hom.fst = e₁ := rfl
+
 @[simp] theorem isoMk_hom_snd : (isoMk e₁ e₂ hrel).hom.snd = e₂ := rfl
+
 @[simp] theorem isoMk_inv_fst : (isoMk e₁ e₂ hrel).inv.fst = e₁.symm := rfl
+
 @[simp] theorem isoMk_inv_snd : (isoMk e₁ e₂ hrel).inv.snd = e₂.symm := rfl
 end
 /-- Left-carrier equivalence induced by an isomorphism `R ≅ S`. -/
@@ -171,6 +187,7 @@ end
 
 @[simp] theorem equivSndOfIso_symm_apply {R S : BinaryRel.{u}} (e : R ≅ S) (b : S.snd) :
     (equivSndOfIso e).symm b = e.inv.snd b := rfl
+
 /-- A morphism is an isomorphism iff both components are bijective and it respects `rel`. -/
 theorem isIso_iff_bijective {R S : BinaryRel.{u}} (f : R ⟶ S) :
     IsIso f ↔ Function.Bijective f.fst ∧ Function.Bijective f.snd ∧
@@ -193,32 +210,44 @@ section ProjectionsAndFunctors
 
 /-- First projection functor `BinaryRel.{u} ⥤ Type u`. -/
 @[expose] def pi₁ : BinaryRel.{u} ⥤ Type u := { obj := BinaryRel.fst, map := fun f ↦ ↾f.fst }
+
 /-- Second projection functor `BinaryRel.{u} ⥤ Type u`. -/
 @[expose] def pi₂ : BinaryRel.{u} ⥤ Type u := { obj := BinaryRel.snd, map := fun f ↦ ↾f.snd }
+
 theorem pi₁_def : pi₁.{u} = { obj := BinaryRel.fst, map := fun f ↦ ↾f.fst } := rfl
+
 theorem pi₂_def : pi₂.{u} = { obj := BinaryRel.snd, map := fun f ↦ ↾f.snd } := rfl
+
 @[simp] theorem pi₁_obj (R : BinaryRel.{u}) : pi₁.obj R = R.fst := rfl
+
 @[simp] theorem pi₁_map {R S : BinaryRel.{u}} (f : R ⟶ S) : pi₁.map f = ↾f.fst := rfl
+
 @[simp] theorem pi₂_obj (R : BinaryRel.{u}) : pi₂.obj R = R.snd := rfl
+
 @[simp] theorem pi₂_map {R S : BinaryRel.{u}} (f : R ⟶ S) : pi₂.map f = ↾f.snd := rfl
+
 /-- Discrete left embedding on `fst` (left adjoint to `pi₁`). -/
 @[expose] def left₁ : Type u ⥤ BinaryRel.{u} :=
   { obj := fun A ↦ of A PEmpty.{u + 1} ∅
     map := fun f ↦ ⟨f, fun x ↦ PEmpty.elim x, fun {_ _} h ↦ False.elim h⟩
     map_id := fun _ ↦ hom_ext rfl (funext fun x ↦ PEmpty.elim x)
     map_comp := fun _ _ ↦ hom_ext rfl (funext fun x ↦ PEmpty.elim x) }
+
 /-- Codiscrete right embedding on `fst` (right adjoint to `pi₁`). -/
 @[expose] def right₁ : Type u ⥤ BinaryRel.{u} :=
   { obj := fun A ↦ of A PUnit.{u + 1} Set.univ, map := fun f ↦ ⟨f, id, fun _ ↦ trivial⟩ }
+
 /-- Discrete left embedding on `snd` (left adjoint to `pi₂`). -/
 @[expose] def left₂ : Type u ⥤ BinaryRel.{u} :=
   { obj := fun B ↦ of PEmpty.{u + 1} B ∅
     map := fun f ↦ ⟨fun x ↦ PEmpty.elim x, f, fun {_ _} h ↦ False.elim h⟩
     map_id := fun _ ↦ hom_ext (funext fun x ↦ PEmpty.elim x) rfl
     map_comp := fun _ _ ↦ hom_ext (funext fun x ↦ PEmpty.elim x) rfl }
+
 /-- Codiscrete right embedding on `snd` (right adjoint to `pi₂`). -/
 @[expose] def right₂ : Type u ⥤ BinaryRel.{u} :=
   { obj := fun B ↦ of PUnit.{u + 1} B Set.univ, map := fun f ↦ ⟨id, f, fun _ ↦ trivial⟩ }
+
 /-- Adjunction `left₁.{u} ⊣ pi₁.{u}`. -/
 @[expose]
 def left₁AdjPi₁ : left₁.{u} ⊣ pi₁.{u} := Adjunction.mkOfHomEquiv
@@ -226,6 +255,7 @@ def left₁AdjPi₁ : left₁.{u} ⊣ pi₁.{u} := Adjunction.mkOfHomEquiv
       fun {_ _} h ↦ False.elim h⟩, fun _ ↦ hom_ext rfl (funext fun x ↦ PEmpty.elim x), fun _ ↦ rfl⟩
     homEquiv_naturality_left_symm _ _ := hom_ext rfl (funext fun x ↦ PEmpty.elim x)
     homEquiv_naturality_right _ _ := rfl }
+
 /-- Adjunction `pi₁.{u} ⊣ right₁.{u}`. -/
 @[expose]
 def pi₁AdjRight₁ : pi₁.{u} ⊣ right₁.{u} := Adjunction.mkOfHomEquiv
@@ -234,6 +264,7 @@ def pi₁AdjRight₁ : pi₁.{u} ⊣ right₁.{u} := Adjunction.mkOfHomEquiv
     homEquiv_naturality_left_symm _ _ := rfl
     homEquiv_naturality_right _ _ :=
       hom_ext rfl (funext fun _ ↦ Subsingleton.elim (α := PUnit.{u + 1}) _ _) }
+
 /-- Adjunction `left₂.{u} ⊣ pi₂.{u}`. -/
 @[expose]
 def left₂AdjPi₂ : left₂.{u} ⊣ pi₂.{u} := Adjunction.mkOfHomEquiv
@@ -241,6 +272,7 @@ def left₂AdjPi₂ : left₂.{u} ⊣ pi₂.{u} := Adjunction.mkOfHomEquiv
       fun {_ _} h ↦ False.elim h⟩, fun _ ↦ hom_ext (funext fun x ↦ PEmpty.elim x) rfl, fun _ ↦ rfl⟩
     homEquiv_naturality_left_symm _ _ := hom_ext (funext fun x ↦ PEmpty.elim x) rfl
     homEquiv_naturality_right _ _ := rfl }
+
 /-- Adjunction `pi₂.{u} ⊣ right₂.{u}`. -/
 @[expose]
 def pi₂AdjRight₂ : pi₂.{u} ⊣ right₂.{u} := Adjunction.mkOfHomEquiv
@@ -249,34 +281,52 @@ def pi₂AdjRight₂ : pi₂.{u} ⊣ right₂.{u} := Adjunction.mkOfHomEquiv
     homEquiv_naturality_left_symm _ _ := rfl
     homEquiv_naturality_right _ _ :=
       hom_ext (funext fun _ ↦ Subsingleton.elim (α := PUnit.{u + 1}) _ _) rfl }
+
 /-- Equality relation on `A` as an object of `BinaryRel.{u}`. -/
 @[expose] def eqRel (A : Type u) : BinaryRel.{u} := of A A SetRel.id
+
 theorem eqRel_def (A : Type u) : eqRel A = of A A SetRel.id := rfl
+
 @[simp] theorem eqRel_fst (A : Type u) : (eqRel A).fst = A := rfl
+
 @[simp] theorem eqRel_snd (A : Type u) : (eqRel A).snd = A := rfl
+
 @[simp] theorem eqRel_rel (A : Type u) : (eqRel A).rel = SetRel.id := rfl
+
 @[grind =] theorem mem_eqRel_iff {A : Type u} (a b : A) :
     (a, b) ∈ (eqRel A).rel ↔ a = b := Iff.rfl
+
 /-- Functor `Type u ⥤ BinaryRel.{u}` sending `A` to `eqRel A`. -/
 @[expose] def eqFunctor : Type u ⥤ BinaryRel.{u} :=
   { obj := eqRel, map := fun f ↦ ⟨f, f, fun {a b} (hab : a = b) ↦ congrArg f hab⟩ }
+
 theorem eqFunctor_def : eqFunctor.{u} =
     { obj := eqRel, map := fun f ↦ ⟨f, f, fun {a b} (hab : a = b) ↦ congrArg f hab⟩ } := rfl
+
 @[simp] theorem eqFunctor_obj (A : Type u) : eqFunctor.obj A = eqRel A := rfl
+
 @[simp] theorem eqFunctor_map_fst {A B : Type u} (f : A ⟶ B) : (eqFunctor.map f).fst = f := rfl
+
 @[simp] theorem eqFunctor_map_snd {A B : Type u} (f : A ⟶ B) : (eqFunctor.map f).snd = f := rfl
+
 @[simp] theorem eqFunctor_comp_pi₁ : eqFunctor.{u} ⋙ pi₁ = 𝟭 (Type u) := rfl
+
 @[simp] theorem eqFunctor_comp_pi₂ : eqFunctor.{u} ⋙ pi₂ = 𝟭 (Type u) := rfl
+
 /-- `eqFunctor` is full. -/
 instance instFullEqFunctor : eqFunctor.{u}.Full where
   map_surjective φ := ⟨↾φ.fst, hom_ext rfl (funext fun a ↦ φ.map_rel (a := a) (b := a) rfl)⟩
+
 /-- `eqFunctor` is faithful. -/
 instance instFaithfulEqFunctor : eqFunctor.{u}.Faithful where
   map_injective h := ConcreteCategory.hom_ext _ _ fun a ↦ congrFun (congrArg Hom.fst h) a
+
 /-- Functor `BinaryRel.{u} ⥤ Type u` sending `R` to the subtype `↥R.rel`. -/
 @[expose] def relFunctor : BinaryRel.{u} ⥤ Type u :=
   { obj := fun R ↦ R.rel, map := fun f ↦ ↾fun p ↦ ⟨(f.fst p.1.1, f.snd p.1.2), f.map_rel p.2⟩ }
+
 @[simp] theorem relFunctor_obj (R : BinaryRel.{u}) : relFunctor.obj R = R.rel := rfl
+
 /-- Adjunction `eqFunctor.{u} ⊣ relFunctor.{u}`. -/
 @[expose]
 def eqAdjunction : eqFunctor.{u} ⊣ relFunctor.{u} := Adjunction.mkOfHomEquiv
@@ -286,18 +336,24 @@ def eqAdjunction : eqFunctor.{u} ⊣ relFunctor.{u} := Adjunction.mkOfHomEquiv
       fun _ ↦ hom_ext rfl rfl, fun _ ↦ rfl⟩
     homEquiv_naturality_left_symm _ _ := hom_ext rfl rfl
     homEquiv_naturality_right _ _ := rfl }
+
 /-- Graph of `f : A → B` as an object of `BinaryRel.{u}`. -/
 @[expose] def graphRel {A B : Type u} (f : A → B) : BinaryRel.{u} := of A B (Function.graph f)
 section
 variable {A B : Type u} (f : A → B)
 theorem graphRel_def : graphRel f = of A B (Function.graph f) := rfl
+
 @[simp] theorem graphRel_fst : (graphRel f).fst = A := rfl
+
 @[simp] theorem graphRel_snd : (graphRel f).snd = B := rfl
+
 @[simp] theorem graphRel_rel : (graphRel f).rel = Function.graph f := rfl
+
 @[grind =] theorem mem_graphRel_iff (a : A) (b : B) :
     (a, b) ∈ (graphRel f).rel ↔ f a = b := Iff.rfl
 end
 @[simp] theorem graphRel_id_eq_eqRel (A : Type u) : graphRel (id : A → A) = eqRel A := rfl
+
 /-- Construct `graphRel f ⟶ graphRel g` from a commuting square `g ∘ h = h' ∘ f`. -/
 @[expose] def graphRelHom {A B C D : Type u} {f : A → B} {g : C → D} (h : A → C) (h' : B → D)
     (sq : g ∘ h = h' ∘ f) : graphRel f ⟶ graphRel g :=
@@ -306,26 +362,34 @@ section
 variable {A B C D : Type u} {f : A → B} {g : C → D} (h : A → C) (h' : B → D) (sq : g ∘ h = h' ∘ f)
 theorem graphRelHom_def : graphRelHom h h' sq =
     ⟨h, h', fun {a b} (hab : f a = b) ↦ (congrFun sq a).trans (congrArg h' hab)⟩ := rfl
+
 @[simp] theorem graphRelHom_fst : (graphRelHom h h' sq).fst = h := rfl
+
 @[simp] theorem graphRelHom_snd : (graphRelHom h h' sq).snd = h' := rfl
 end
 /-- Graph functor `Arrow (Type u) ⥤ BinaryRel.{u}`. -/
 @[expose] def graphFunctor : Arrow (Type u) ⥤ BinaryRel.{u} :=
   { obj := fun f ↦ graphRel f.hom
     map := fun sq ↦ graphRelHom sq.left sq.right (funext fun a ↦ congr_hom sq.w a) }
+
 theorem graphFunctor_def : graphFunctor.{u} =
     { obj := fun f ↦ graphRel f.hom
       map := fun sq ↦ graphRelHom sq.left sq.right (funext fun a ↦ congr_hom sq.w a) } := rfl
+
 @[simp] theorem graphFunctor_obj (f : Arrow (Type u)) : graphFunctor.obj f = graphRel f.hom := rfl
+
 @[simp] theorem graphFunctor_map_fst {f g : Arrow (Type u)} (sq : f ⟶ g) :
     (graphFunctor.map sq).fst = sq.left := rfl
+
 @[simp] theorem graphFunctor_map_snd {f g : Arrow (Type u)} (sq : f ⟶ g) :
     (graphFunctor.map sq).snd = sq.right := rfl
+
 /-- `graphFunctor` is full. -/
 instance instFullGraphFunctor : graphFunctor.{u}.Full where
   map_surjective {f g} φ := ⟨Arrow.homMk (↾φ.fst) (↾φ.snd) (ConcreteCategory.hom_ext _ _ fun a ↦
     (mem_graphRel_iff g.hom _ _).mp (φ.map_rel ((mem_graphRel_iff f.hom a (f.hom a)).mpr rfl))),
     hom_ext rfl rfl⟩
+
 /-- `graphFunctor` is faithful. -/
 instance instFaithfulGraphFunctor : graphFunctor.{u}.Faithful where
   map_injective h := Arrow.hom_ext _ _
@@ -338,37 +402,52 @@ section AlgebraicOperations
 
 /-- Initial object of `BinaryRel.{u}`. -/
 @[expose] def initial : BinaryRel.{u} := of PEmpty.{u + 1} PEmpty.{u + 1} ∅
+
 theorem initial_def : initial.{u} = of PEmpty.{u + 1} PEmpty.{u + 1} ∅ := rfl
+
 @[simp] theorem initial_fst : (initial.{u}).fst = PEmpty.{u + 1} := rfl
+
 @[simp] theorem initial_snd : (initial.{u}).snd = PEmpty.{u + 1} := rfl
+
 @[simp] theorem initial_rel : (initial.{u}).rel = ∅ := rfl
+
 @[grind =] theorem mem_initial_rel_iff (p : (initial.{u}).fst × (initial.{u}).snd) :
     p ∈ (initial.{u}).rel ↔ False := Iff.rfl
+
 /-- `initial.{u}` is an initial object in `BinaryRel.{u}`. -/
 @[expose]
 def isInitialInitial : IsInitial initial.{u} := IsInitial.ofUniqueHom
   (fun _ ↦ ⟨fun x ↦ PEmpty.elim x, fun x ↦ PEmpty.elim x, fun {_ _} h ↦ False.elim h⟩)
   fun _ _ ↦ hom_ext (funext fun x ↦ PEmpty.elim x) (funext fun x ↦ PEmpty.elim x)
+
 /-- Terminal object of `BinaryRel.{u}`. -/
 @[expose] def terminal : BinaryRel.{u} := of PUnit.{u + 1} PUnit.{u + 1} Set.univ
+
 theorem terminal_def : terminal.{u} = of PUnit.{u + 1} PUnit.{u + 1} Set.univ := rfl
+
 @[simp] theorem terminal_fst : (terminal.{u}).fst = PUnit.{u + 1} := rfl
+
 @[simp] theorem terminal_snd : (terminal.{u}).snd = PUnit.{u + 1} := rfl
+
 @[simp] theorem terminal_rel : (terminal.{u}).rel = Set.univ := rfl
+
 @[grind =] theorem mem_terminal_rel_iff (p : (terminal.{u}).fst × (terminal.{u}).snd) :
     p ∈ (terminal.{u}).rel ↔ True := Iff.rfl
+
 /-- `terminal.{u}` is a terminal object in `BinaryRel.{u}`. -/
 @[expose]
 def isTerminalTerminal : IsTerminal terminal.{u} := IsTerminal.ofUniqueHom
   (fun _ ↦ ⟨fun _ ↦ PUnit.unit, fun _ ↦ PUnit.unit, fun _ ↦ trivial⟩)
   fun _ _ ↦ hom_ext (funext fun _ ↦ Subsingleton.elim (α := PUnit.{u + 1}) _ _)
     (funext fun _ ↦ Subsingleton.elim (α := PUnit.{u + 1}) _ _)
+
 /-- Disjoint sum (coproduct) of two binary relations `R` and `S`. -/
 @[expose] def sum (R S : BinaryRel.{u}) : BinaryRel.{u} :=
   of (R.fst ⊕ S.fst) (R.snd ⊕ S.snd) <| Set.ofPred fun p ↦ match p with
     | (Sum.inl a, Sum.inl b) => (a, b) ∈ R.rel
     | (Sum.inr a, Sum.inr b) => (a, b) ∈ S.rel
     | _ => False
+
 theorem sum_def (R S : BinaryRel.{u}) : sum R S = of (R.fst ⊕ S.fst) (R.snd ⊕ S.snd)
     (Set.ofPred fun p ↦ match p with
       | (Sum.inl a, Sum.inl b) => (a, b) ∈ R.rel
@@ -376,13 +455,18 @@ theorem sum_def (R S : BinaryRel.{u}) : sum R S = of (R.fst ⊕ S.fst) (R.snd �
 section
 variable {R S : BinaryRel.{u}}
 @[simp] theorem sum_fst (R S : BinaryRel.{u}) : (sum R S).fst = (R.fst ⊕ S.fst) := rfl
+
 @[simp] theorem sum_snd (R S : BinaryRel.{u}) : (sum R S).snd = (R.snd ⊕ S.snd) := rfl
+
 @[simp, grind =] theorem mem_sum_rel_inl_inl_iff (a : R.fst) (b : R.snd) :
     (Sum.inl a, Sum.inl b) ∈ (sum R S).rel ↔ (a, b) ∈ R.rel := Iff.rfl
+
 @[simp, grind =] theorem mem_sum_rel_inr_inr_iff (a : S.fst) (b : S.snd) :
     (Sum.inr a, Sum.inr b) ∈ (sum R S).rel ↔ (a, b) ∈ S.rel := Iff.rfl
+
 @[simp, grind =] theorem mem_sum_rel_inl_inr_iff (a : R.fst) (b : S.snd) :
     (Sum.inl a, Sum.inr b) ∈ (sum R S).rel ↔ False := Iff.rfl
+
 @[simp, grind =] theorem mem_sum_rel_inr_inl_iff (a : S.fst) (b : R.snd) :
     (Sum.inr a, Sum.inl b) ∈ (sum R S).rel ↔ False := Iff.rfl
 end
@@ -396,71 +480,98 @@ theorem mem_sum_rel_iff {R S : BinaryRel.{u}} (p : (R.fst ⊕ S.fst) × (R.snd �
   · exact ⟨False.elim, fun h ↦ by rcases h with ⟨_, _, _, he⟩ | ⟨_, _, _, he⟩ <;> cases he⟩
   · exact ⟨fun h ↦ Or.inr ⟨a, b, h, rfl⟩,
       fun h ↦ by rcases h with ⟨_, _, _, he⟩ | ⟨_, _, h', he⟩ <;> cases he; exact h'⟩
+
 /-- Left coproduct injection `R ⟶ sum R S`. -/
 @[expose] def sumInl (R S : BinaryRel.{u}) : R ⟶ sum R S := ⟨Sum.inl, Sum.inl, fun h ↦ h⟩
+
 /-- Right coproduct injection `S ⟶ sum R S`. -/
 @[expose] def sumInr (R S : BinaryRel.{u}) : S ⟶ sum R S := ⟨Sum.inr, Sum.inr, fun h ↦ h⟩
+
 /-- Functorial action of `sum`. -/
 @[expose] def sumMap {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     sum R₁ R₂ ⟶ sum S₁ S₂ :=
   ⟨Sum.map f.fst g.fst, Sum.map f.snd g.snd, fun {a b} h ↦ by
     rcases a with a | a <;> rcases b with b | b <;>
       first | exact f.map_rel h | exact g.map_rel h | exact h.elim⟩
+
 @[simp] theorem sumMap_fst {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     (sumMap f g).fst = Sum.map f.fst g.fst := rfl
+
 @[simp] theorem sumMap_snd {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     (sumMap f g).snd = Sum.map f.snd g.snd := rfl
+
 /-- Coproduct bifunctor `BinaryRel.{u} × BinaryRel.{u} ⥤ BinaryRel.{u}`. -/
 @[expose] def sumFunctor : BinaryRel.{u} × BinaryRel.{u} ⥤ BinaryRel.{u} where
   obj X := sum X.1 X.2; map f := sumMap f.1 f.2
   map_id _ := hom_ext (funext fun x ↦ by cases x <;> rfl) (funext fun y ↦ by cases y <;> rfl)
   map_comp _ _ :=
     hom_ext (funext fun x ↦ by cases x <;> rfl) (funext fun y ↦ by cases y <;> rfl)
+
 @[simp] theorem sumFunctor_obj (X : BinaryRel.{u} × BinaryRel.{u}) :
     sumFunctor.obj X = sum X.1 X.2 := rfl
+
 @[simp] theorem sumFunctor_map {X Y : BinaryRel.{u} × BinaryRel.{u}} (f : X ⟶ Y) :
     sumFunctor.map f = sumMap f.1 f.2 := rfl
+
 /-- Cartesian product of two binary relations `R` and `S`. -/
 @[expose] def prod (R S : BinaryRel.{u}) : BinaryRel.{u} :=
   of (R.fst × S.fst) (R.snd × S.snd) { p | (p.1.1, p.2.1) ∈ R.rel ∧ (p.1.2, p.2.2) ∈ S.rel }
+
 theorem prod_def (R S : BinaryRel.{u}) : prod R S = of (R.fst × S.fst) (R.snd × S.snd)
     { p | (p.1.1, p.2.1) ∈ R.rel ∧ (p.1.2, p.2.2) ∈ S.rel } := rfl
+
 @[simp] theorem prod_fst (R S : BinaryRel.{u}) : (prod R S).fst = (R.fst × S.fst) := rfl
+
 @[simp] theorem prod_snd (R S : BinaryRel.{u}) : (prod R S).snd = (R.snd × S.snd) := rfl
+
 @[simp, grind =] theorem mem_prod_rel_iff {R S : BinaryRel.{u}} (p : R.fst × S.fst)
     (q : R.snd × S.snd) : (p, q) ∈ (prod R S).rel ↔ (p.1, q.1) ∈ R.rel ∧ (p.2, q.2) ∈ S.rel :=
   Iff.rfl
+
 /-- First product projection `prod R S ⟶ R`. -/
 @[expose] def prodFst (R S : BinaryRel.{u}) : prod R S ⟶ R :=
   ⟨_root_.Prod.fst, _root_.Prod.fst, fun h ↦ h.1⟩
+
 /-- Second product projection `prod R S ⟶ S`. -/
 @[expose] def prodSnd (R S : BinaryRel.{u}) : prod R S ⟶ S :=
   ⟨_root_.Prod.snd, _root_.Prod.snd, fun h ↦ h.2⟩
+
 /-- Functorial action of `prod`. -/
 @[expose] def prodMap {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     prod R₁ R₂ ⟶ prod S₁ S₂ :=
   ⟨Prod.map f.fst g.fst, Prod.map f.snd g.snd, fun h ↦ ⟨f.map_rel h.1, g.map_rel h.2⟩⟩
+
 @[simp] theorem prodMap_fst {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     (prodMap f g).fst = Prod.map f.fst g.fst := rfl
+
 @[simp] theorem prodMap_snd {R₁ S₁ R₂ S₂ : BinaryRel.{u}} (f : R₁ ⟶ S₁) (g : R₂ ⟶ S₂) :
     (prodMap f g).snd = Prod.map f.snd g.snd := rfl
+
 /-- Product bifunctor `BinaryRel.{u} × BinaryRel.{u} ⥤ BinaryRel.{u}`. -/
 @[expose] def prodFunctor : BinaryRel.{u} × BinaryRel.{u} ⥤ BinaryRel.{u} :=
   { obj := fun X ↦ prod X.1 X.2, map := fun f ↦ prodMap f.1 f.2 }
+
 @[simp] theorem prodFunctor_obj (X : BinaryRel.{u} × BinaryRel.{u}) :
     prodFunctor.obj X = prod X.1 X.2 := rfl
+
 @[simp] theorem prodFunctor_map {X Y : BinaryRel.{u} × BinaryRel.{u}} (f : X ⟶ Y) :
     prodFunctor.map f = prodMap f.1 f.2 := rfl
+
 /-- Internal exponential `exp R S` in `BinaryRel.{u}`. -/
 @[expose] def exp (R S : BinaryRel.{u}) : BinaryRel.{u} :=
   of (R.fst → S.fst) (R.snd → S.snd) { fg | ∀ a b, (a, b) ∈ R.rel → (fg.1 a, fg.2 b) ∈ S.rel }
+
 theorem exp_def (R S : BinaryRel.{u}) : exp R S = of (R.fst → S.fst) (R.snd → S.snd)
     { fg | ∀ a b, (a, b) ∈ R.rel → (fg.1 a, fg.2 b) ∈ S.rel } := rfl
+
 @[simp] theorem exp_fst (R S : BinaryRel.{u}) : (exp R S).fst = (R.fst → S.fst) := rfl
+
 @[simp] theorem exp_snd (R S : BinaryRel.{u}) : (exp R S).snd = (R.snd → S.snd) := rfl
+
 @[grind =] theorem mem_exp_rel_iff {R S : BinaryRel.{u}} (f : R.fst → S.fst)
     (g : R.snd → S.snd) :
     (f, g) ∈ (exp R S).rel ↔ ∀ a b, (a, b) ∈ R.rel → (f a, g b) ∈ S.rel := Iff.rfl
+
 /-- Exponential currying equivalence `(prod T R ⟶ S) ≃ (T ⟶ exp R S)`. -/
 @[expose] def prodExpHomEquiv (T R S : BinaryRel.{u}) : (prod T R ⟶ S) ≃ (T ⟶ exp R S) :=
   ⟨fun h ↦ ⟨fun t r ↦ h.fst (t, r), fun t r ↦ h.snd (t, r), fun ht _ _ hr ↦ h.map_rel ⟨ht, hr⟩⟩,
@@ -470,10 +581,13 @@ section
 variable {T R S : BinaryRel.{u}}
 @[simp] theorem prodExpHomEquiv_apply_fst (h : prod T R ⟶ S) (t : T.fst) (r : R.fst) :
     (prodExpHomEquiv T R S h).fst t r = h.fst (t, r) := rfl
+
 @[simp] theorem prodExpHomEquiv_apply_snd (h : prod T R ⟶ S) (t : T.snd) (r : R.snd) :
     (prodExpHomEquiv T R S h).snd t r = h.snd (t, r) := rfl
+
 @[simp] theorem prodExpHomEquiv_symm_apply_fst (h : T ⟶ exp R S) (p : T.fst × R.fst) :
     ((prodExpHomEquiv T R S).symm h).fst p = h.fst p.1 p.2 := rfl
+
 @[simp] theorem prodExpHomEquiv_symm_apply_snd (h : T ⟶ exp R S) (p : T.snd × R.snd) :
     ((prodExpHomEquiv T R S).symm h).snd p = h.snd p.1 p.2 := rfl
 end
@@ -492,6 +606,7 @@ theorem mono_iff_injective {R S : BinaryRel.{u}} (f : R ⟶ S) :
     exact congrFun (congrArg Hom.snd ((cancel_mono f).mp hc)) PUnit.unit
   · exact hom_ext (funext fun x ↦ h₁ (congrFun (congrArg Hom.fst hg) x))
       (funext fun y ↦ h₂ (congrFun (congrArg Hom.snd hg) y))
+
 theorem epi_iff_surjective {R S : BinaryRel.{u}} (f : R ⟶ S) :
     Epi f ↔ Function.Surjective f.fst ∧ Function.Surjective f.snd := by
   classical
@@ -511,18 +626,22 @@ theorem epi_iff_surjective {R S : BinaryRel.{u}} (f : R ⟶ S) :
   · exact hom_ext
       (funext fun y ↦ by obtain ⟨x, rfl⟩ := h₁ y; exact congrFun (congrArg Hom.fst hg) x)
       (funext fun y ↦ by obtain ⟨x, rfl⟩ := h₂ y; exact congrFun (congrArg Hom.snd hg) x)
+
 /-- `pi₁` preserves monomorphisms. -/
 instance instPreservesMonomorphismsPi₁ : pi₁.{u}.PreservesMonomorphisms :=
   ⟨fun f _ ↦ (_root_.CategoryTheory.mono_iff_injective (pi₁.map f)).mpr
     ((mono_iff_injective f).mp inferInstance).1⟩
+
 /-- `pi₂` preserves monomorphisms. -/
 instance instPreservesMonomorphismsPi₂ : pi₂.{u}.PreservesMonomorphisms :=
   ⟨fun f _ ↦ (_root_.CategoryTheory.mono_iff_injective (pi₂.map f)).mpr
     ((mono_iff_injective f).mp inferInstance).2⟩
+
 /-- `pi₁` preserves epimorphisms. -/
 instance instPreservesEpimorphismsPi₁ : pi₁.{u}.PreservesEpimorphisms :=
   ⟨fun f _ ↦ (_root_.CategoryTheory.epi_iff_surjective (pi₁.map f)).mpr
     ((epi_iff_surjective f).mp inferInstance).1⟩
+
 /-- `pi₂` preserves epimorphisms. -/
 instance instPreservesEpimorphismsPi₂ : pi₂.{u}.PreservesEpimorphisms :=
   ⟨fun f _ ↦ (_root_.CategoryTheory.epi_iff_surjective (pi₂.map f)).mpr
@@ -537,12 +656,15 @@ variable {J : Type w} [Category.{w'} J] {F : J ⥤ BinaryRel.{u}}
 /-- `pi₁` preserves all colimits of size `{w', w}`. -/
 instance instPreservesColimitsOfSizePi₁ : PreservesColimitsOfSize.{w', w} pi₁.{u} :=
   Adjunction.leftAdjoint_preservesColimits pi₁AdjRight₁
+
 /-- `pi₂` preserves all colimits of size `{w', w}`. -/
 instance instPreservesColimitsOfSizePi₂ : PreservesColimitsOfSize.{w', w} pi₂.{u} :=
   Adjunction.leftAdjoint_preservesColimits pi₂AdjRight₂
+
 /-- `eqFunctor` preserves all colimits of size `{w', w}`. -/
 instance instPreservesColimitsOfSizeEqFunctor : PreservesColimitsOfSize.{w', w} eqFunctor.{u} :=
   Adjunction.leftAdjoint_preservesColimits eqAdjunction
+
 /-- Recognize a colimit cocone from colimit witnesses on `pi₁`, `pi₂`, and joint surjectivity. -/
 @[expose]
 def isColimitOfForget (c : Cocone F) (hc₁ : IsColimit (pi₁.mapCocone c))
@@ -564,6 +686,7 @@ def isColimitOfForget (c : Cocone F) (hc₁ : IsColimit (pi₁.mapCocone c))
       ConcreteCategory.hom_ext _ _ fun x ↦ congrFun (congrArg Hom.fst (hm j)) x) a)
     (funext fun b ↦ congr_hom (hc₂.uniq (pi₂.mapCocone s) (↾m.snd) fun j ↦
       ConcreteCategory.hom_ext _ _ fun y ↦ congrFun (congrArg Hom.snd (hm j)) y) b)
+
 /-- Lift cocones `c₁` over `F ⋙ pi₁` and `c₂` over `F ⋙ pi₂` to a cocone over `F`. -/
 @[expose] def coconeOfCocones (c₁ : Cocone (F ⋙ pi₁)) (c₂ : Cocone (F ⋙ pi₂)) : Cocone F where
   pt := of c₁.pt c₂.pt { p | ∃ (j : J) (a : (F.obj j).fst) (b : (F.obj j).snd),
@@ -574,7 +697,9 @@ def isColimitOfForget (c : Cocone F) (hc₁ : IsColimit (pi₁.mapCocone c))
 section
 variable (c₁ : Cocone (F ⋙ pi₁)) (c₂ : Cocone (F ⋙ pi₂))
 theorem coconeOfCocones_pt_fst : (coconeOfCocones c₁ c₂).pt.fst = c₁.pt := rfl
+
 theorem coconeOfCocones_pt_snd : (coconeOfCocones c₁ c₂).pt.snd = c₂.pt := rfl
+
 theorem mem_rel_coconeOfCocones_iff (a : (coconeOfCocones c₁ c₂).pt.fst)
     (b : (coconeOfCocones c₁ c₂).pt.snd) :
     (a, b) ∈ (coconeOfCocones c₁ c₂).pt.rel ↔
@@ -590,22 +715,27 @@ def isColimitCoconeOfCocones (c₁ : Cocone (F ⋙ pi₁)) (c₂ : Cocone (F ⋙
     (IsColimit.ofIsoColimit hc₁ (Cocone.ext (Iso.refl _) fun _ ↦ rfl))
     (IsColimit.ofIsoColimit hc₂ (Cocone.ext (Iso.refl _) fun _ ↦ rfl))
     fun a b hab ↦ (mem_rel_coconeOfCocones_iff c₁ c₂ a b).mp hab
+
 /-- Explicit colimit cocone on `F : J ⥤ BinaryRel.{u}`. -/
 @[expose] noncomputable def colimitCocone (F : J ⥤ BinaryRel.{u})
     [HasColimit (F ⋙ pi₁)] [HasColimit (F ⋙ pi₂)] : Cocone F :=
   coconeOfCocones (colimit.cocone (F ⋙ pi₁)) (colimit.cocone (F ⋙ pi₂))
+
 theorem colimitCocone_def (F : J ⥤ BinaryRel.{u}) [HasColimit (F ⋙ pi₁)] [HasColimit (F ⋙ pi₂)] :
     colimitCocone F = coconeOfCocones (colimit.cocone (F ⋙ pi₁)) (colimit.cocone (F ⋙ pi₂)) :=
   rfl
+
 /-- `BinaryRel.colimitCocone F` is a colimit cocone. -/
 @[expose]
 noncomputable def isColimitColimitCocone (F : J ⥤ BinaryRel.{u})
     [HasColimit (F ⋙ pi₁)] [HasColimit (F ⋙ pi₂)] : IsColimit (colimitCocone F) :=
   isColimitCoconeOfCocones _ _ (colimit.isColimit _) (colimit.isColimit _)
+
 /-- `BinaryRel.{u}` has all colimits of size `{w', w}` when `UnivLE.{w, u}` holds. -/
 instance instHasColimitsOfSize [UnivLE.{w, u}] : HasColimitsOfSize.{w', w} BinaryRel.{u} where
   has_colimits_of_shape _ _ :=
     { has_colimit := fun F ↦ ⟨⟨⟨colimitCocone F, isColimitColimitCocone F⟩⟩⟩ }
+
 theorem rel_of_isColimit {c : Cocone F} (hc : IsColimit c) (a : c.pt.fst) (b : c.pt.snd) :
     (a, b) ∈ c.pt.rel ↔ ∃ (j : J) (a' : (F.obj j).fst) (b' : (F.obj j).snd),
       (c.ι.app j).fst a' = a ∧ (c.ι.app j).snd b' = b ∧ (a', b') ∈ (F.obj j).rel := by
@@ -620,6 +750,7 @@ theorem rel_of_isColimit {c : Cocone F} (hc : IsColimit c) (a : c.pt.fst) (b : c
     (mem_rel_coconeOfCocones_iff (pi₁.mapCocone c) (pi₂.mapCocone c) (m.fst a) (m.snd b)).mp
       (m.map_rel hab)
   exact ⟨j, a', b', ha'.trans (congr_hom hm₁ a), hb'.trans (congr_hom hm₂ b), hab'⟩
+
 theorem mem_rel_colimit_iff [HasColimit F] (a : (colimit F : BinaryRel.{u}).fst)
     (b : (colimit F : BinaryRel.{u}).snd) :
     (a, b) ∈ (colimit F : BinaryRel.{u}).rel ↔
@@ -636,9 +767,11 @@ variable {J : Type w} [Category.{w'} J] {F : J ⥤ BinaryRel.{u}}
 /-- `pi₁` preserves all limits of size `{w', w}`. -/
 instance instPreservesLimitsOfSizePi₁ : PreservesLimitsOfSize.{w', w} pi₁.{u} :=
   Adjunction.rightAdjoint_preservesLimits left₁AdjPi₁
+
 /-- `pi₂` preserves all limits of size `{w', w}`. -/
 instance instPreservesLimitsOfSizePi₂ : PreservesLimitsOfSize.{w', w} pi₂.{u} :=
   Adjunction.rightAdjoint_preservesLimits left₂AdjPi₂
+
 /-- Recognize a limit cone from limit witnesses on `pi₁`, `pi₂`, and relation reflection. -/
 @[expose]
 def isLimitOfForget (c : Cone F) (hc₁ : IsLimit (pi₁.mapCone c))
@@ -659,6 +792,7 @@ def isLimitOfForget (c : Cone F) (hc₁ : IsLimit (pi₁.mapCone c))
       ConcreteCategory.hom_ext _ _ fun x ↦ congrFun (congrArg Hom.fst (hm j)) x) a)
     (funext fun b ↦ congr_hom (hc₂.uniq (pi₂.mapCone s) (↾m.snd) fun j ↦
       ConcreteCategory.hom_ext _ _ fun y ↦ congrFun (congrArg Hom.snd (hm j)) y) b)
+
 /-- Lift cones `c₁` over `F ⋙ pi₁` and `c₂` over `F ⋙ pi₂` to a cone over `F`. -/
 @[expose] def coneOfCones (c₁ : Cone (F ⋙ pi₁)) (c₂ : Cone (F ⋙ pi₂)) : Cone F where
   pt := of c₁.pt c₂.pt { p | ∀ j : J, (c₁.π.app j p.1, c₂.π.app j p.2) ∈ (F.obj j).rel }
@@ -668,7 +802,9 @@ def isLimitOfForget (c : Cone F) (hc₁ : IsLimit (pi₁.mapCone c))
 section
 variable (c₁ : Cone (F ⋙ pi₁)) (c₂ : Cone (F ⋙ pi₂))
 theorem coneOfCones_pt_fst : (coneOfCones c₁ c₂).pt.fst = c₁.pt := rfl
+
 theorem coneOfCones_pt_snd : (coneOfCones c₁ c₂).pt.snd = c₂.pt := rfl
+
 theorem mem_rel_coneOfCones_iff (a : (coneOfCones c₁ c₂).pt.fst)
     (b : (coneOfCones c₁ c₂).pt.snd) :
     (a, b) ∈ (coneOfCones c₁ c₂).pt.rel ↔
@@ -683,21 +819,26 @@ def isLimitConeOfCones (c₁ : Cone (F ⋙ pi₁)) (c₂ : Cone (F ⋙ pi₂)) (
     (IsLimit.ofIsoLimit hc₁ (Cone.ext (Iso.refl _) fun _ ↦ rfl))
     (IsLimit.ofIsoLimit hc₂ (Cone.ext (Iso.refl _) fun _ ↦ rfl))
     fun a b hab ↦ (mem_rel_coneOfCones_iff c₁ c₂ a b).mpr hab
+
 /-- Explicit limit cone on `F : J ⥤ BinaryRel.{u}`. -/
 @[expose] noncomputable def limitCone (F : J ⥤ BinaryRel.{u})
     [HasLimit (F ⋙ pi₁)] [HasLimit (F ⋙ pi₂)] : Cone F :=
   coneOfCones (limit.cone (F ⋙ pi₁)) (limit.cone (F ⋙ pi₂))
+
 theorem limitCone_def (F : J ⥤ BinaryRel.{u}) [HasLimit (F ⋙ pi₁)] [HasLimit (F ⋙ pi₂)] :
     limitCone F = coneOfCones (limit.cone (F ⋙ pi₁)) (limit.cone (F ⋙ pi₂)) := rfl
+
 /-- `BinaryRel.limitCone F` is a limit cone. -/
 @[expose]
 noncomputable def isLimitLimitCone (F : J ⥤ BinaryRel.{u})
     [HasLimit (F ⋙ pi₁)] [HasLimit (F ⋙ pi₂)] : IsLimit (limitCone F) :=
   isLimitConeOfCones _ _ (limit.isLimit _) (limit.isLimit _)
+
 /-- `BinaryRel.{u}` has all limits of size `{w', w}` when `UnivLE.{w, u}` holds. -/
 instance instHasLimitsOfSize [UnivLE.{w, u}] : HasLimitsOfSize.{w', w} BinaryRel.{u} where
   has_limits_of_shape _ _ :=
     { has_limit := fun F ↦ ⟨⟨⟨limitCone F, isLimitLimitCone F⟩⟩⟩ }
+
 theorem rel_of_isLimit {c : Cone F} (hc : IsLimit c) (a : c.pt.fst) (b : c.pt.snd) :
     (a, b) ∈ c.pt.rel ↔ ∀ j : J, ((c.π.app j).fst a, (c.π.app j).snd b) ∈ (F.obj j).rel := by
   refine ⟨fun hab j ↦ (c.π.app j).map_rel hab, fun hab ↦ ?_⟩
@@ -710,6 +851,7 @@ theorem rel_of_isLimit {c : Cone F} (hc : IsLimit c) (a : c.pt.fst) (b : c.pt.sn
   have hmem := m.map_rel ((mem_rel_coneOfCones_iff (pi₁.mapCone c) (pi₂.mapCone c) a b).mpr hab)
   have hma : m.fst a = a := congr_hom hm₁ a; have hmb : m.snd b = b := congr_hom hm₂ b
   rwa [hma, hmb] at hmem
+
 theorem mem_rel_limit_iff [HasLimit F] (a : (limit F : BinaryRel.{u}).fst)
     (b : (limit F : BinaryRel.{u}).snd) :
     (a, b) ∈ (limit F : BinaryRel.{u}).rel ↔
@@ -722,39 +864,59 @@ section Presentability
 
 /-- Left-point generator `ptL`. -/
 @[expose] def ptL : BinaryRel.{u} := of PUnit.{u + 1} PEmpty.{u + 1} ∅
+
 /-- Right-point generator `ptR`. -/
 @[expose] def ptR : BinaryRel.{u} := of PEmpty.{u + 1} PUnit.{u + 1} ∅
+
 /-- Single-edge generator `edge`. -/
 @[expose] def edge : BinaryRel.{u} := of PUnit.{u + 1} PUnit.{u + 1} Set.univ
+
 theorem ptL_def : ptL.{u} = of PUnit.{u + 1} PEmpty.{u + 1} ∅ := rfl
+
 theorem ptR_def : ptR.{u} = of PEmpty.{u + 1} PUnit.{u + 1} ∅ := rfl
+
 theorem edge_def : edge.{u} = of PUnit.{u + 1} PUnit.{u + 1} Set.univ := rfl
+
 @[simp] theorem ptL_fst : (ptL.{u}).fst = PUnit.{u + 1} := rfl
+
 @[simp] theorem ptL_snd : (ptL.{u}).snd = PEmpty.{u + 1} := rfl
+
 @[simp] theorem ptL_rel : (ptL.{u}).rel = ∅ := rfl
+
 @[simp] theorem ptR_fst : (ptR.{u}).fst = PEmpty.{u + 1} := rfl
+
 @[simp] theorem ptR_snd : (ptR.{u}).snd = PUnit.{u + 1} := rfl
+
 @[simp] theorem ptR_rel : (ptR.{u}).rel = ∅ := rfl
+
 @[simp] theorem edge_fst : (edge.{u}).fst = PUnit.{u + 1} := rfl
+
 @[simp] theorem edge_snd : (edge.{u}).snd = PUnit.{u + 1} := rfl
+
 @[simp] theorem edge_rel : (edge.{u}).rel = Set.univ := rfl
+
 /-- Canonical morphism `ptL ⟶ R` picking out `a : R.fst`. -/
 @[expose] def ptLHom {R : BinaryRel.{u}} (a : R.fst) : ptL.{u} ⟶ R :=
   ⟨fun _ ↦ a, fun x ↦ PEmpty.elim x, fun {_ _} h ↦ False.elim h⟩
+
 /-- Canonical morphism `ptR ⟶ R` picking out `b : R.snd`. -/
 @[expose] def ptRHom {R : BinaryRel.{u}} (b : R.snd) : ptR.{u} ⟶ R :=
   ⟨fun x ↦ PEmpty.elim x, fun _ ↦ b, fun {_ _} h ↦ False.elim h⟩
+
 /-- Canonical morphism `edge ⟶ R` picking out `(a, b) ∈ R.rel`. -/
 @[expose] def edgeHom {R : BinaryRel.{u}} (a : R.fst) (b : R.snd) (hab : (a, b) ∈ R.rel) :
     edge.{u} ⟶ R := ⟨fun _ ↦ a, fun _ ↦ b, fun _ ↦ hab⟩
+
 /-- Equivalence `(ptL ⟶ R) ≃ R.fst`. -/
 @[expose] def ptLHomEquiv (R : BinaryRel.{u}) : (ptL.{u} ⟶ R) ≃ R.fst :=
   ⟨fun f ↦ f.fst PUnit.unit, ptLHom,
     fun _ ↦ hom_ext rfl (funext fun x ↦ PEmpty.elim x), fun _ ↦ rfl⟩
+
 /-- Equivalence `(ptR ⟶ R) ≃ R.snd`. -/
 @[expose] def ptRHomEquiv (R : BinaryRel.{u}) : (ptR.{u} ⟶ R) ≃ R.snd :=
   ⟨fun f ↦ f.snd PUnit.unit, ptRHom,
     fun _ ↦ hom_ext (funext fun x ↦ PEmpty.elim x) rfl, fun _ ↦ rfl⟩
+
 /-- Equivalence `(edge ⟶ R) ≃ R.rel`. -/
 @[expose] def edgeHomEquiv (R : BinaryRel.{u}) : (edge.{u} ⟶ R) ≃ R.rel :=
   ⟨fun f ↦ ⟨(f.fst PUnit.unit, f.snd PUnit.unit), f.map_rel trivial⟩,
@@ -762,17 +924,26 @@ theorem edge_def : edge.{u} = of PUnit.{u + 1} PUnit.{u + 1} Set.univ := rfl
 section
 variable {R : BinaryRel.{u}}
 @[simp] theorem ptLHom_fst (a : R.fst) (x : PUnit.{u + 1}) : (ptLHom a).fst x = a := rfl
+
 @[simp] theorem ptRHom_snd (b : R.snd) (y : PUnit.{u + 1}) : (ptRHom b).snd y = b := rfl
+
 @[simp] theorem edgeHom_fst (a : R.fst) (b : R.snd) (hab : (a, b) ∈ R.rel) (x : PUnit.{u + 1}) :
     (edgeHom a b hab).fst x = a := rfl
+
 @[simp] theorem edgeHom_snd (a : R.fst) (b : R.snd) (hab : (a, b) ∈ R.rel) (y : PUnit.{u + 1}) :
     (edgeHom a b hab).snd y = b := rfl
+
 @[simp] theorem ptLHomEquiv_apply (f : ptL.{u} ⟶ R) : ptLHomEquiv R f = f.fst PUnit.unit := rfl
+
 @[simp] theorem ptLHomEquiv_symm_apply (a : R.fst) : (ptLHomEquiv R).symm a = ptLHom a := rfl
+
 @[simp] theorem ptRHomEquiv_apply (f : ptR.{u} ⟶ R) : ptRHomEquiv R f = f.snd PUnit.unit := rfl
+
 @[simp] theorem ptRHomEquiv_symm_apply (b : R.snd) : (ptRHomEquiv R).symm b = ptRHom b := rfl
+
 @[simp] theorem edgeHomEquiv_apply (f : edge.{u} ⟶ R) :
     (edgeHomEquiv R f).1 = (f.fst PUnit.unit, f.snd PUnit.unit) := rfl
+
 @[simp] theorem edgeHomEquiv_symm_apply (p : R.rel) :
     (edgeHomEquiv R).symm p = edgeHom p.1.1 p.1.2 p.2 := rfl
 end
@@ -867,10 +1038,12 @@ theorem isFinitelyPresentable_of_finite {R : BinaryRel.{u}} (h₁ : Finite R.fst
 instance instIsFinitelyPresentablePtL : IsFinitelyPresentable.{u} ptL.{u} :=
   isFinitelyPresentable_of_finite (inferInstanceAs (Finite PUnit.{u + 1}))
     (inferInstanceAs (Finite PEmpty.{u + 1}))
+
 /-- `BinaryRel.ptR` is finitely presentable. -/
 instance instIsFinitelyPresentablePtR : IsFinitelyPresentable.{u} ptR.{u} :=
   isFinitelyPresentable_of_finite (inferInstanceAs (Finite PEmpty.{u + 1}))
     (inferInstanceAs (Finite PUnit.{u + 1}))
+
 /-- `BinaryRel.edge` is finitely presentable. -/
 instance instIsFinitelyPresentableEdge : IsFinitelyPresentable.{u} edge.{u} :=
   isFinitelyPresentable_of_finite (inferInstanceAs (Finite PUnit.{u + 1}))
@@ -924,20 +1097,26 @@ theorem isFinitelyPresentable_iff (R : BinaryRel.{u}) :
 @[expose] def generatorProp : ObjectProperty BinaryRel.{u} :=
   ObjectProperty.singleton ptL.{u} ⊔ ObjectProperty.singleton ptR.{u} ⊔
     ObjectProperty.singleton edge.{u}
+
 theorem generatorProp_def : generatorProp.{u} = ObjectProperty.singleton ptL.{u} ⊔
     ObjectProperty.singleton ptR.{u} ⊔ ObjectProperty.singleton edge.{u} := rfl
+
 @[simp] theorem generatorProp_ptL : generatorProp.{u} ptL.{u} :=
   Or.inl (Or.inl ⟨PUnit.unit⟩)
+
 @[simp] theorem generatorProp_ptR : generatorProp.{u} ptR.{u} :=
   Or.inl (Or.inr ⟨PUnit.unit⟩)
+
 @[simp] theorem generatorProp_edge : generatorProp.{u} edge.{u} :=
   Or.inr ⟨PUnit.unit⟩
+
 theorem generatorProp_le_isFinitelyPresentable :
     generatorProp.{u} ≤ ObjectProperty.isFinitelyPresentable.{u} BinaryRel.{u} := by
   rintro _ ((h | h) | h)
   · cases h; exact instIsFinitelyPresentablePtL
   · cases h; exact instIsFinitelyPresentablePtR
   · cases h; exact instIsFinitelyPresentableEdge
+
 theorem isStrongGenerator_generatorProp : generatorProp.{u}.IsStrongGenerator := by
   rw [ObjectProperty.isStrongGenerator_iff]
   refine ⟨fun R S f g hfg ↦ hom_ext
@@ -958,15 +1137,18 @@ theorem isStrongGenerator_generatorProp : generatorProp.{u}.IsStrongGenerator :=
         ← hi₂ (congrFun (congrArg Hom.snd hf) PUnit.unit)]
       exact f.map_rel trivial⟩).hom = i := hom_ext rfl rfl
   rw [← he]; infer_instance
+
 /-- `BinaryRel.generatorProp.{u}` is `u`-small. -/
 instance instSmallGeneratorProp : ObjectProperty.Small.{u} generatorProp.{u} := by
   dsimp only [generatorProp]; infer_instance
+
 /-- `BinaryRel.{u}` is locally finitely presentable. -/
 instance instIsLocallyFinitelyPresentable : IsLocallyFinitelyPresentable.{u} BinaryRel.{u} := by
   let _ : Fact Cardinal.aleph0.{u}.IsRegular := Cardinal.fact_isRegular_aleph0
   rw [IsLocallyFinitelyPresentable, IsCardinalLocallyPresentable.iff_exists_isStrongGenerator]
   exact ⟨generatorProp.{u}, inferInstance, isStrongGenerator_generatorProp,
     generatorProp_le_isFinitelyPresentable⟩
+
 theorem isLocallyFinitelyPresentable : IsLocallyFinitelyPresentable.{u} BinaryRel.{u} :=
   inferInstance
 
@@ -979,11 +1161,14 @@ instance instNontrivial : Nontrivial BinaryRel.{u} :=
   ⟨⟨initial.{u}, terminal.{u}, fun h ↦ by
     have hfst : PUnit.{u + 1} = PEmpty.{u + 1} := (congrArg BinaryRel.fst h).symm
     exact PEmpty.elim (hfst ▸ PUnit.unit)⟩⟩
+
 theorem isFinitelyPresentable_edge : IsFinitelyPresentable.{u} edge.{u} := inferInstance
+
 theorem not_isFinitelyPresentable_eqRel_nat :
     ¬ IsFinitelyPresentable.{u} (eqRel (ULift.{u} ℕ)) := fun hfp ↦
   have _ : Finite (ULift.{u} ℕ) := ((isFinitelyPresentable_iff _).mp hfp).1
   Infinite.not_finite (Finite.of_injective (ULift.up.{u} : ℕ → ULift.{u} ℕ) ULift.up_injective)
+
 theorem exists_isFinitelyPresentable_and_not :
     ∃ R S : BinaryRel.{u}, IsFinitelyPresentable.{u} R ∧ ¬ IsFinitelyPresentable.{u} S :=
   ⟨edge.{u}, eqRel (ULift.{u} ℕ), isFinitelyPresentable_edge, not_isFinitelyPresentable_eqRel_nat⟩

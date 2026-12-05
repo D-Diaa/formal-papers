@@ -896,45 +896,64 @@ structure CongruenceSplitRing (R : Type*) (ϖ : R) where
   diff : R
 
 instance {R : Type*} [Zero R] (ϖ : R) : Zero (CongruenceSplitRing R ϖ) := ⟨⟨0, 0⟩⟩
+
 instance {R : Type*} [One R] [Zero R] (ϖ : R) : One (CongruenceSplitRing R ϖ) := ⟨⟨1, 0⟩⟩
+
 instance {R : Type*} [Add R] (ϖ : R) : Add (CongruenceSplitRing R ϖ) :=
   ⟨fun a b ↦ ⟨a.fst + b.fst, a.diff + b.diff⟩⟩
+
 instance {R : Type*} [Neg R] (ϖ : R) : Neg (CongruenceSplitRing R ϖ) :=
   ⟨fun a ↦ ⟨-a.fst, -a.diff⟩⟩
+
 instance {R : Type*} [Sub R] (ϖ : R) : Sub (CongruenceSplitRing R ϖ) :=
   ⟨fun a b ↦ ⟨a.fst - b.fst, a.diff - b.diff⟩⟩
+
 instance {R : Type*} [Mul R] [Add R] (ϖ : R) : Mul (CongruenceSplitRing R ϖ) :=
   ⟨fun a b ↦ ⟨a.fst * b.fst, a.fst * b.diff + a.diff * b.fst + ϖ * a.diff * b.diff⟩⟩
+
 instance {R : Type*} [SMul R R] (ϖ : R) : SMul R (CongruenceSplitRing R ϖ) :=
   ⟨fun r a ↦ ⟨r • a.fst, r • a.diff⟩⟩
 
 @[simp] theorem congruenceSplit_zero_fst {R : Type*} [Zero R] (ϖ : R) :
     (0 : CongruenceSplitRing R ϖ).fst = 0 := rfl
+
 @[simp] theorem congruenceSplit_zero_diff {R : Type*} [Zero R] (ϖ : R) :
     (0 : CongruenceSplitRing R ϖ).diff = 0 := rfl
+
 @[simp] theorem congruenceSplit_one_fst {R : Type*} [One R] [Zero R] (ϖ : R) :
     (1 : CongruenceSplitRing R ϖ).fst = 1 := rfl
+
 @[simp] theorem congruenceSplit_one_diff {R : Type*} [One R] [Zero R] (ϖ : R) :
     (1 : CongruenceSplitRing R ϖ).diff = 0 := rfl
+
 @[simp] theorem congruenceSplit_add_fst {R : Type*} [Add R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) : (a + b).fst = a.fst + b.fst := rfl
+
 @[simp] theorem congruenceSplit_add_diff {R : Type*} [Add R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) : (a + b).diff = a.diff + b.diff := rfl
+
 @[simp] theorem congruenceSplit_neg_fst {R : Type*} [Neg R] (ϖ : R)
     (a : CongruenceSplitRing R ϖ) : (-a).fst = -a.fst := rfl
+
 @[simp] theorem congruenceSplit_neg_diff {R : Type*} [Neg R] (ϖ : R)
     (a : CongruenceSplitRing R ϖ) : (-a).diff = -a.diff := rfl
+
 @[simp] theorem congruenceSplit_sub_fst {R : Type*} [Sub R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) : (a - b).fst = a.fst - b.fst := rfl
+
 @[simp] theorem congruenceSplit_sub_diff {R : Type*} [Sub R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) : (a - b).diff = a.diff - b.diff := rfl
+
 @[simp] theorem congruenceSplit_mul_fst {R : Type*} [Mul R] [Add R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) : (a * b).fst = a.fst * b.fst := rfl
+
 @[simp] theorem congruenceSplit_mul_diff {R : Type*} [Mul R] [Add R] (ϖ : R)
     (a b : CongruenceSplitRing R ϖ) :
     (a * b).diff = a.fst * b.diff + a.diff * b.fst + ϖ * a.diff * b.diff := rfl
+
 @[simp] theorem congruenceSplit_smul_fst {R : Type*} [SMul R R] (ϖ : R)
     (r : R) (a : CongruenceSplitRing R ϖ) : (r • a).fst = r • a.fst := rfl
+
 @[simp] theorem congruenceSplit_smul_diff {R : Type*} [SMul R R] (ϖ : R)
     (r : R) (a : CongruenceSplitRing R ϖ) : (r • a).diff = r • a.diff := rfl
 
@@ -973,10 +992,13 @@ instance {R : Type*} [CommRing R] (ϖ : R) : CommRing (CongruenceSplitRing R ϖ)
 
 @[simp] theorem congruenceSplit_natCast_fst {R : Type*} [CommRing R] (ϖ : R) (n : ℕ) :
     (n : CongruenceSplitRing R ϖ).fst = n := rfl
+
 @[simp] theorem congruenceSplit_natCast_diff {R : Type*} [CommRing R] (ϖ : R) (n : ℕ) :
     (n : CongruenceSplitRing R ϖ).diff = 0 := rfl
+
 @[simp] theorem congruenceSplit_intCast_fst {R : Type*} [CommRing R] (ϖ : R) (z : ℤ) :
     (z : CongruenceSplitRing R ϖ).fst = z := rfl
+
 @[simp] theorem congruenceSplit_intCast_diff {R : Type*} [CommRing R] (ϖ : R) (z : ℤ) :
     (z : CongruenceSplitRing R ϖ).diff = 0 := rfl
 
@@ -992,6 +1014,7 @@ instance {R : Type*} [CommRing R] (ϖ : R) : Algebra R (CongruenceSplitRing R ϖ
 
 @[simp] theorem congruenceSplit_algebraMap_fst {R : Type*} [CommRing R] (ϖ r : R) :
     (algebraMap R (CongruenceSplitRing R ϖ) r).fst = r := rfl
+
 @[simp] theorem congruenceSplit_algebraMap_diff {R : Type*} [CommRing R] (ϖ r : R) :
     (algebraMap R (CongruenceSplitRing R ϖ) r).diff = 0 := rfl
 

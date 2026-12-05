@@ -82,8 +82,10 @@ lemma wordColHeights_def (w : List DyckStep) :
   | cons st w' => cases st <;> rfl
 
 @[simp, grind =] lemma wordColHeights_nil : wordColHeights [] = [] := by rfl
+
 @[simp, grind =] lemma wordColHeights_cons_U (w : List DyckStep) :
     wordColHeights (.U :: w) = wordColHeights w := by rfl
+
 @[simp, grind =] lemma wordColHeights_cons_D (w : List DyckStep) :
     wordColHeights (.D :: w) = wordColHeights w ++ [w.count .U] := by rfl
 
@@ -254,8 +256,10 @@ lemma doubleUWord_def (w : List DyckStep) :
   | cons st w' => cases st <;> rfl
 
 @[simp, grind =] lemma doubleUWord_nil : doubleUWord [] = [] := by rfl
+
 @[simp, grind =] lemma doubleUWord_cons_U (w : List DyckStep) :
     doubleUWord (.U :: w) = .U :: .U :: doubleUWord w := by rfl
+
 @[simp, grind =] lemma doubleUWord_cons_D (w : List DyckStep) :
     doubleUWord (.D :: w) = .D :: doubleUWord w := by rfl
 
@@ -305,6 +309,7 @@ lemma staircaseWord_def (n : ℕ) :
   cases n <;> rfl
 
 @[simp, grind =] lemma staircaseWord_zero : staircaseWord 0 = [] := by rfl
+
 @[simp, grind =] lemma staircaseWord_succ (n : ℕ) :
     staircaseWord (n + 1) = .U :: .D :: staircaseWord n := by rfl
 

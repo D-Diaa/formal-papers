@@ -114,7 +114,9 @@ instance instSetLike : SetLike (ChabautyCloseds Y) Y where
   coe_injective F₁ F₂ h := by cases F₁; cases F₂; congr; exact SetLike.coe_injective h
 
 @[simp, grind =] theorem coe_toCloseds (F : ChabautyCloseds Y) : (F.toCloseds : Set Y) = F := rfl
+
 @[simp, grind =] theorem coe_mk (C : Closeds Y) : ((⟨C⟩ : ChabautyCloseds Y) : Set Y) = C := rfl
+
 @[simp, grind =] theorem mem_mk {C : Closeds Y} {y : Y} :
     y ∈ (⟨C⟩ : ChabautyCloseds Y) ↔ y ∈ C := Iff.rfl
 
@@ -156,17 +158,25 @@ theorem le_iff {F₁ F₂ : ChabautyCloseds Y} : F₁ ≤ F₂ ↔ (F₁ : Set Y
 
 @[simp, grind =] theorem toCloseds_le_toCloseds {F₁ F₂ : ChabautyCloseds Y} :
     F₁.toCloseds ≤ F₂.toCloseds ↔ F₁ ≤ F₂ := Iff.rfl
+
 @[simp, grind =] theorem coe_bot : ((⊥ : ChabautyCloseds Y) : Set Y) = ∅ := rfl
+
 @[simp, grind .] theorem notMem_bot (y : Y) : y ∉ (⊥ : ChabautyCloseds Y) := id
+
 @[simp, grind =] theorem coe_top : ((⊤ : ChabautyCloseds Y) : Set Y) = Set.univ := rfl
+
 @[simp, grind .] theorem mem_top (y : Y) : y ∈ (⊤ : ChabautyCloseds Y) := trivial
+
 @[simp, grind =] theorem coe_sup (F₁ F₂ : ChabautyCloseds Y) :
     ((F₁ ⊔ F₂ : ChabautyCloseds Y) : Set Y) = (F₁ : Set Y) ∪ F₂ := rfl
+
 @[simp, grind =] theorem coe_inf (F₁ F₂ : ChabautyCloseds Y) :
     ((F₁ ⊓ F₂ : ChabautyCloseds Y) : Set Y) = (F₁ : Set Y) ∩ F₂ := rfl
+
 @[simp, grind =] theorem coe_sInf (S : Set (ChabautyCloseds Y)) :
     ((sInf S : ChabautyCloseds Y) : Set Y) = ⋂ F ∈ S, (F : Set Y) :=
   (Closeds.coe_sInf (S := ChabautyCloseds.toCloseds '' S)).trans biInter_image
+
 @[simp, grind =] theorem coe_sSup (S : Set (ChabautyCloseds Y)) :
     ((sSup S : ChabautyCloseds Y) : Set Y) = closure (⋃ F ∈ S, (F : Set Y)) := by
   refine (Closeds.coe_sSup (S := ChabautyCloseds.toCloseds '' S)).trans (congr_arg closure ?_)
@@ -182,6 +192,7 @@ def orderIsoCloseds : ChabautyCloseds Y ≃o Closeds Y where
 
 @[simp, grind =] theorem orderIsoCloseds_apply (F : ChabautyCloseds Y) :
     orderIsoCloseds F = F.toCloseds := rfl
+
 @[simp, grind =] theorem orderIsoCloseds_symm_apply (C : Closeds Y) :
     orderIsoCloseds.symm C = ⟨C⟩ := rfl
 
@@ -197,6 +208,7 @@ theorem singleton_def [T1Space Y] (y : Y) : singleton y = ⟨({y} : Closeds Y)�
 
 @[simp, grind =] theorem coe_singleton [T1Space Y] (y : Y) :
     ((singleton y : ChabautyCloseds Y) : Set Y) = {y} := rfl
+
 @[simp, grind =] theorem mem_singleton [T1Space Y] {x y : Y} : x ∈ singleton y ↔ x = y := Iff.rfl
 
 /-- `ChabautyCloseds.singleton` is injective on every $T_1$ space. -/
@@ -237,6 +249,7 @@ theorem chabautyHit_def (U : Set Y) :
   rw [← compl_chabautyMiss, compl_compl]
 
 @[simp, grind =] theorem chabautyMiss_empty : chabautyMiss (∅ : Set Y) = Set.univ := by ext F; simp
+
 @[simp, grind =] theorem chabautyHit_empty : chabautyHit (∅ : Set Y) = ∅ := by ext F; simp
 
 /-- Antitonicity of `chabautyMiss` with respect to set inclusion. -/
@@ -797,8 +810,10 @@ instance instSubgroupClass : SubgroupClass (ChabautySubgroups G) G where
 
 @[simp, grind =] theorem coe_toClosedSubgroup (H : ChabautySubgroups G) :
     (H.toClosedSubgroup : Set G) = H := rfl
+
 @[simp, grind =] theorem coe_mk (C : ClosedSubgroup G) :
     ((⟨C⟩ : ChabautySubgroups G) : Set G) = C := rfl
+
 @[simp, grind =] theorem mem_mk {C : ClosedSubgroup G} {g : G} :
     g ∈ (⟨C⟩ : ChabautySubgroups G) ↔ g ∈ C := Iff.rfl
 
@@ -837,11 +852,15 @@ instance instOrderBot [T1Space G] : OrderBot (ChabautySubgroups G) where
 theorem le_iff {H₁ H₂ : ChabautySubgroups G} : H₁ ≤ H₂ ↔ (H₁ : Set G) ⊆ H₂ := Iff.rfl
 
 @[simp, grind =] theorem coe_top : ((⊤ : ChabautySubgroups G) : Set G) = Set.univ := rfl
+
 @[simp, grind .] theorem mem_top (g : G) : g ∈ (⊤ : ChabautySubgroups G) := trivial
+
 @[simp, grind =] theorem coe_bot [T1Space G] : ((⊥ : ChabautySubgroups G) : Set G) = {1} :=
   Subgroup.coe_bot
+
 @[simp, grind =] theorem mem_bot [T1Space G] {g : G} : g ∈ (⊥ : ChabautySubgroups G) ↔ g = 1 :=
   Subgroup.mem_bot
+
 @[simp, grind =] theorem coe_inf (H₁ H₂ : ChabautySubgroups G) :
     ((H₁ ⊓ H₂ : ChabautySubgroups G) : Set G) = (H₁ : Set G) ∩ H₂ := rfl
 
@@ -855,6 +874,7 @@ def orderIsoClosedSubgroup : ChabautySubgroups G ≃o ClosedSubgroup G where
 
 @[simp, grind =] theorem orderIsoClosedSubgroup_apply (H : ChabautySubgroups G) :
     orderIsoClosedSubgroup H = H.toClosedSubgroup := rfl
+
 @[simp, grind =] theorem orderIsoClosedSubgroup_symm_apply (C : ClosedSubgroup G) :
     orderIsoClosedSubgroup.symm C = ⟨C⟩ := rfl
 
@@ -873,8 +893,10 @@ theorem toChabautyCloseds_def (H : ChabautySubgroups G) :
 
 @[simp, grind =] theorem coe_toChabautyCloseds (H : ChabautySubgroups G) :
     (H.toChabautyCloseds : Set G) = H := rfl
+
 @[simp, grind =] theorem mem_toChabautyCloseds {H : ChabautySubgroups G} {g : G} :
     g ∈ H.toChabautyCloseds ↔ g ∈ H := Iff.rfl
+
 @[simp, grind =] theorem toChabautyCloseds_le_iff {H₁ H₂ : ChabautySubgroups G} :
     H₁.toChabautyCloseds ≤ H₂.toChabautyCloseds ↔ H₁ ≤ H₂ := Iff.rfl
 
@@ -1103,6 +1125,7 @@ theorem stabilizerMap_def (x : X) :
 
 @[simp, grind =] theorem coe_stabilizerMap (x : X) :
     ((stabilizerMap G x : ChabautySubgroups G) : Set G) = (MulAction.stabilizer G x : Set G) := rfl
+
 @[simp, grind =] theorem mem_stabilizerMap {x : X} {g : G} :
     g ∈ stabilizerMap G x ↔ g • x = x := Iff.rfl
 
@@ -1240,6 +1263,7 @@ noncomputable def zeroSpike (x : ℝ) : ChabautyCloseds ℝ := by
 theorem zeroSpike_def (x : ℝ) : zeroSpike x = (by classical exact if x = 0 then ⊤ else ⊥) := rfl
 
 @[simp, grind =] theorem zeroSpike_zero : zeroSpike 0 = ⊤ := by simp [zeroSpike]
+
 @[simp, grind =] theorem zeroSpike_of_ne_zero {x : ℝ} (hx : x ≠ 0) : zeroSpike x = ⊥ := by
   simp [zeroSpike, hx]
 
@@ -1296,6 +1320,7 @@ theorem nonZeroSupport_def (x : ℝ) :
     nonZeroSupport x = (by classical exact if x = 0 then ⊥ else ⊤) := rfl
 
 @[simp, grind =] theorem nonZeroSupport_zero : nonZeroSupport 0 = ⊥ := by simp [nonZeroSupport]
+
 @[simp, grind =] theorem nonZeroSupport_of_ne_zero {x : ℝ} (hx : x ≠ 0) : nonZeroSupport x = ⊤ := by
   simp [nonZeroSupport, hx]
 

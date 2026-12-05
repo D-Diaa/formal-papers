@@ -164,16 +164,22 @@ private local instance instRingBarTwist {A : Type w} [Ring A] : Ring (BarTwist A
 
 @[local simp] private lemma barTwist_val_zero {A : Type w} [Ring A] :
     (0 : BarTwist A).val = 0 := rfl
+
 @[local simp] private lemma barTwist_val_one {A : Type w} [Ring A] :
     (1 : BarTwist A).val = 1 := rfl
+
 @[local simp] private lemma barTwist_val_add {A : Type w} [Ring A] (x y : BarTwist A) :
     (x + y).val = x.val + y.val := rfl
+
 @[local simp] private lemma barTwist_val_neg {A : Type w} [Ring A] (x : BarTwist A) :
     (-x).val = -x.val := rfl
+
 @[local simp] private lemma barTwist_val_sub {A : Type w} [Ring A] (x y : BarTwist A) :
     (x - y).val = x.val - y.val := by rw [sub_eq_add_neg, sub_eq_add_neg]; rfl
+
 @[local simp] private lemma barTwist_val_mul {A : Type w} [Ring A] (x y : BarTwist A) :
     (x * y).val = x.val * y.val := rfl
+
 @[local simp] private lemma barTwist_val_pow {A : Type w} [Ring A] (x : BarTwist A) (n : ℕ) :
     (x ^ n).val = x.val ^ n := rfl
 
@@ -191,6 +197,7 @@ private local instance instAlgebraBarTwist {A : Type w} [Ring A] [Algebra Generi
 
 @[local simp] private lemma barTwist_val_smul {A : Type w} [Ring A] [Algebra GenericField A]
     (c : GenericField) (x : BarTwist A) : (c • x).val = barGenericField c • x.val := rfl
+
 @[local simp] private lemma barTwist_val_algebraMap {A : Type w} [Ring A] [Algebra GenericField A]
     (c : GenericField) :
     (algebraMap GenericField (BarTwist A) c).val = algebraMap GenericField A (barGenericField c) :=

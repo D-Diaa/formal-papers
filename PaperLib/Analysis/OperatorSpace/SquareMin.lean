@@ -127,6 +127,7 @@ theorem squareMinOpSys_def :
     squareMinOpSys = Submodule.opSysOfTuple (fun _ : Fin 1 ↦ squareMinGen) := rfl
 
 private def squareMinRealGen : Fin 4 → ℂ := ![1, -1, -1, 1]
+
 private def squareMinImagGen : Fin 4 → ℂ := ![1, 1, -1, -1]
 
 private lemma squareMinRealGen_eq :

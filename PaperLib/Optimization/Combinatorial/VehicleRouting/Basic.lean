@@ -101,18 +101,25 @@ section NodeSumSimp
 variable {R K : Type*}
 @[simp, grind =] lemma nodeSumEquiv_pickup (r : R) : nodeSumEquiv R K (.pickup r) = .inl (.inl r) :=
   rfl
+
 @[simp, grind =] lemma nodeSumEquiv_dropoff (r : R) :
     nodeSumEquiv R K (.dropoff r) = .inl (.inr r) := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_startDepot (k : K) :
     nodeSumEquiv R K (.startDepot k) = .inr (.inl k) := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_endDepot (k : K) :
     nodeSumEquiv R K (.endDepot k) = .inr (.inr k) := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_symm_inl_inl (r : R) :
     (nodeSumEquiv R K).symm (.inl (.inl r)) = .pickup r := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_symm_inl_inr (r : R) :
     (nodeSumEquiv R K).symm (.inl (.inr r)) = .dropoff r := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_symm_inr_inl (k : K) :
     (nodeSumEquiv R K).symm (.inr (.inl k)) = .startDepot k := rfl
+
 @[simp, grind =] lemma nodeSumEquiv_symm_inr_inr (k : K) :
     (nodeSumEquiv R K).symm (.inr (.inr k)) = .endDepot k := rfl
 end NodeSumSimp
@@ -146,20 +153,27 @@ section NodeFinSimp
 variable (n m : ℕ)
 @[simp, grind =]
 lemma nodeFinEquiv_pickup (i : Fin n) : nodeFinEquiv n m (.pickup i) = ⟨i.1, by omega⟩ := rfl
+
 @[simp, grind =]
 lemma nodeFinEquiv_dropoff (i : Fin n) : nodeFinEquiv n m (.dropoff i) = ⟨n + i.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma nodeFinEquiv_startDepot (k : Fin m) :
     nodeFinEquiv n m (.startDepot k) = ⟨2 * n + k.1, by omega⟩ := rfl
+
 @[simp, grind =] lemma nodeFinEquiv_endDepot (k : Fin m) :
     nodeFinEquiv n m (.endDepot k) = ⟨2 * n + m + k.1, by omega⟩ := rfl
+
 @[simp] lemma nodeFinEquiv_symm_pickup {n m x : ℕ} (hx : x < n) (h : x < 2 * n + 2 * m) :
     (nodeFinEquiv n m).symm ⟨x, h⟩ = .pickup ⟨x, hx⟩ := (nodeFinEquiv n m).injective (by simp)
+
 @[simp] lemma nodeFinEquiv_symm_dropoff {n m : ℕ} (i : Fin n) :
     (nodeFinEquiv n m).symm ⟨n + i.1, by omega⟩ = .dropoff i :=
   (nodeFinEquiv n m).symm_apply_apply (.dropoff i)
+
 @[simp] lemma nodeFinEquiv_symm_startDepot {n m : ℕ} (k : Fin m) :
     (nodeFinEquiv n m).symm ⟨2 * n + k.1, by omega⟩ = .startDepot k :=
   (nodeFinEquiv n m).symm_apply_apply (.startDepot k)
+
 @[simp] lemma nodeFinEquiv_symm_endDepot {n m : ℕ} (k : Fin m) :
     (nodeFinEquiv n m).symm ⟨2 * n + m + k.1, by omega⟩ = .endDepot k :=
   (nodeFinEquiv n m).symm_apply_apply (.endDepot k)
@@ -171,77 +185,115 @@ variable {R K : Type*}
 
 /-- Boolean test identifying pickup nodes `Node.pickup r`. -/
 @[expose] def isPickup : Node R K → Bool | .pickup _ => true | _ => false
+
 /-- Boolean test identifying dropoff nodes `Node.dropoff r`. -/
 @[expose] def isDropoff : Node R K → Bool | .dropoff _ => true | _ => false
+
 /-- Boolean test identifying customer request nodes (`pickup` or `dropoff`). -/
 @[expose] def isRequest : Node R K → Bool | .pickup _ | .dropoff _ => true | _ => false
+
 /-- Boolean test identifying origin depot nodes `Node.startDepot k`. -/
 @[expose] def isStartDepot : Node R K → Bool | .startDepot _ => true | _ => false
+
 /-- Boolean test identifying destination depot nodes `Node.endDepot k`. -/
 @[expose] def isEndDepot : Node R K → Bool | .endDepot _ => true | _ => false
+
 /-- Boolean test identifying depot nodes (`startDepot` or `endDepot`). -/
 @[expose] def isDepot : Node R K → Bool | .startDepot _ | .endDepot _ => true | _ => false
 
 @[simp, grind =] lemma isPickup_pickup (r : R) : isPickup (K := K) (pickup r) = true := rfl
+
 @[simp, grind =] lemma isPickup_dropoff (r : R) : isPickup (K := K) (dropoff r) = false := rfl
+
 @[simp, grind =] lemma isPickup_startDepot (k : K) : isPickup (R := R) (startDepot k) = false := rfl
+
 @[simp, grind =] lemma isPickup_endDepot (k : K) : isPickup (R := R) (endDepot k) = false := rfl
+
 @[simp, grind =] lemma isDropoff_pickup (r : R) : isDropoff (K := K) (pickup r) = false := rfl
+
 @[simp, grind =] lemma isDropoff_dropoff (r : R) : isDropoff (K := K) (dropoff r) = true := rfl
+
 @[simp, grind =] lemma isDropoff_startDepot (k : K) :
     isDropoff (R := R) (startDepot k) = false := rfl
+
 @[simp, grind =] lemma isDropoff_endDepot (k : K) : isDropoff (R := R) (endDepot k) = false := rfl
+
 @[simp, grind =] lemma isRequest_pickup (r : R) : isRequest (K := K) (pickup r) = true := rfl
+
 @[simp, grind =] lemma isRequest_dropoff (r : R) : isRequest (K := K) (dropoff r) = true := rfl
+
 @[simp, grind =] lemma isRequest_startDepot (k : K) :
     isRequest (R := R) (startDepot k) = false := rfl
+
 @[simp, grind =] lemma isRequest_endDepot (k : K) : isRequest (R := R) (endDepot k) = false := rfl
+
 @[simp, grind =] lemma isStartDepot_pickup (r : R) : isStartDepot (K := K) (pickup r) = false := rfl
+
 @[simp, grind =] lemma isStartDepot_dropoff (r : R) :
     isStartDepot (K := K) (dropoff r) = false := rfl
+
 @[simp, grind =] lemma isStartDepot_startDepot (k : K) :
     isStartDepot (R := R) (startDepot k) = true := rfl
+
 @[simp, grind =] lemma isStartDepot_endDepot (k : K) :
     isStartDepot (R := R) (endDepot k) = false := rfl
+
 @[simp, grind =] lemma isEndDepot_pickup (r : R) : isEndDepot (K := K) (pickup r) = false := rfl
+
 @[simp, grind =] lemma isEndDepot_dropoff (r : R) : isEndDepot (K := K) (dropoff r) = false := rfl
+
 @[simp, grind =] lemma isEndDepot_startDepot (k : K) :
     isEndDepot (R := R) (startDepot k) = false := rfl
+
 @[simp, grind =] lemma isEndDepot_endDepot (k : K) : isEndDepot (R := R) (endDepot k) = true := rfl
+
 @[simp, grind =] lemma isDepot_pickup (r : R) : isDepot (K := K) (pickup r) = false := rfl
+
 @[simp, grind =] lemma isDepot_dropoff (r : R) : isDepot (K := K) (dropoff r) = false := rfl
+
 @[simp, grind =] lemma isDepot_startDepot (k : K) : isDepot (R := R) (startDepot k) = true := rfl
+
 @[simp, grind =] lemma isDepot_endDepot (k : K) : isDepot (R := R) (endDepot k) = true := rfl
 
 /-- A node satisfies `isPickup` iff it has the form `Node.pickup r`. -/
 theorem isPickup_eq_true_iff (v : Node R K) : v.isPickup = true ↔ ∃ r, v = .pickup r := by
   cases v <;> simp
+
 /-- A node satisfies `isDropoff` iff it has the form `Node.dropoff r`. -/
 theorem isDropoff_eq_true_iff (v : Node R K) : v.isDropoff = true ↔ ∃ r, v = .dropoff r := by
   cases v <;> simp
+
 /-- A node satisfies `isRequest` iff it is either a pickup or a dropoff node. -/
 theorem isRequest_eq_true_iff (v : Node R K) :
     v.isRequest = true ↔ (∃ r, v = .pickup r) ∨ (∃ r, v = .dropoff r) := by cases v <;> simp
+
 /-- A node satisfies `isStartDepot` iff it has the form `Node.startDepot k`. -/
 theorem isStartDepot_eq_true_iff (v : Node R K) :
     v.isStartDepot = true ↔ ∃ k, v = .startDepot k := by cases v <;> simp
+
 /-- A node satisfies `isEndDepot` iff it has the form `Node.endDepot k`. -/
 theorem isEndDepot_eq_true_iff (v : Node R K) :
     v.isEndDepot = true ↔ ∃ k, v = .endDepot k := by cases v <;> simp
+
 /-- A node satisfies `isDepot` iff it is either a start depot or an end depot. -/
 theorem isDepot_eq_true_iff (v : Node R K) :
     v.isDepot = true ↔ (∃ k, v = .startDepot k) ∨ (∃ k, v = .endDepot k) := by cases v <;> simp
+
 /-- `isRequest` is the Boolean disjunction of `isPickup` and `isDropoff`. -/
 theorem isRequest_eq_or (v : Node R K) : v.isRequest = (v.isPickup || v.isDropoff) := by
   cases v <;> rfl
+
 /-- `isDepot` is the Boolean disjunction of `isStartDepot` and `isEndDepot`. -/
 theorem isDepot_eq_or (v : Node R K) : v.isDepot = (v.isStartDepot || v.isEndDepot) := by
   cases v <;> rfl
+
 /-- Request and depot nodes partition `Node R K`. -/
 theorem isDepot_eq_not_isRequest (v : Node R K) : v.isDepot = !v.isRequest := by cases v <;> rfl
+
 /-- A node is not an end depot iff it differs from `Node.endDepot k` for all `k`. -/
 theorem not_isEndDepot_iff (v : Node R K) : ¬ v.isEndDepot ↔ ∀ k, v ≠ .endDepot k := by
   cases v <;> simp
+
 /-- A node is not a start depot iff it differs from `Node.startDepot k` for all `k`. -/
 theorem not_isStartDepot_iff (v : Node R K) : ¬ v.isStartDepot ↔ ∀ k, v ≠ .startDepot k := by
   cases v <;> simp
@@ -258,8 +310,10 @@ variable {V : Type*}
 nonempty, duplicate-free, forms a directed `D.Adj`-chain, starts at `u`, and ends at `v`. -/
 @[expose] def IsSimplePath (D : Digraph V) (u v : V) (P : List V) : Prop :=
   P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj ∧ P.head? = some u ∧ P.getLast? = some v
+
 lemma isSimplePath_def (D : Digraph V) (u v : V) (P : List V) : IsSimplePath D u v P =
     (P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj ∧ P.head? = some u ∧ P.getLast? = some v) := rfl
+
 @[grind =] lemma isSimplePath_iff (D : Digraph V) (u v : V) (P : List V) :
     IsSimplePath D u v P ↔
       P ≠ [] ∧ P.Nodup ∧ P.IsChain D.Adj ∧ P.head? = some u ∧ P.getLast? = some v := Iff.rfl
@@ -267,12 +321,18 @@ lemma isSimplePath_def (D : Digraph V) (u v : V) (P : List V) : IsSimplePath D u
 namespace IsSimplePath
 variable {D : Digraph V} {u v : V} {P : List V}
 lemma ne_nil (h : IsSimplePath D u v P) : P ≠ [] := h.1
+
 lemma nodup (h : IsSimplePath D u v P) : P.Nodup := h.2.1
+
 lemma isChain (h : IsSimplePath D u v P) : P.IsChain D.Adj := h.2.2.1
+
 lemma head? (h : IsSimplePath D u v P) : P.head? = some u := h.2.2.2.1
+
 lemma getLast? (h : IsSimplePath D u v P) : P.getLast? = some v := h.2.2.2.2
+
 /-- The start vertex `u` belongs to any simple path from `u` to `v`. -/
 theorem start_mem (h : IsSimplePath D u v P) : u ∈ P := List.mem_of_head? h.head?
+
 /-- The end vertex `v` belongs to any simple path from `u` to `v`. -/
 theorem end_mem (h : IsSimplePath D u v P) : v ∈ P := List.mem_of_getLast? h.getLast?
 end IsSimplePath
@@ -280,6 +340,7 @@ end IsSimplePath
 /-- Characterization of single-vertex simple paths. -/
 lemma isSimplePath_singleton_iff (D : Digraph V) (u v x : V) :
     IsSimplePath D u v [x] ↔ x = u ∧ x = v := by simp [isSimplePath_iff]
+
 /-- Characterization of two-vertex simple paths. -/
 lemma isSimplePath_pair_iff (D : Digraph V) (u v x y : V) :
     IsSimplePath D u v [x, y] ↔ x ≠ y ∧ D.Adj x y ∧ x = u ∧ y = v := by simp [isSimplePath_iff]
@@ -310,8 +371,11 @@ variable {V τ : Type*} [AddCommMonoid τ]
 @[expose] def pathArcSum (w : V → V → τ) : List V → τ
   | [] | [_] => 0
   | u :: v :: rest => w u v + pathArcSum w (v :: rest)
+
 @[simp, grind =] lemma pathArcSum_nil (w : V → V → τ) : pathArcSum w [] = 0 := rfl
+
 @[simp, grind =] lemma pathArcSum_singleton (w : V → V → τ) (u : V) : pathArcSum w [u] = 0 := rfl
+
 @[simp, grind =] lemma pathArcSum_cons_cons (w : V → V → τ) (u v : V) (rest : List V) :
     pathArcSum w (u :: v :: rest) = w u v + pathArcSum w (v :: rest) := rfl
 end PathArcSum
@@ -403,10 +467,12 @@ nonnegative, pickup demands are positive, dropoff demands are negative, and depo
   (∀ v, 0 ≤ N.serviceTime v) ∧ (∀ u v, 0 ≤ N.travelTime u v) ∧ 0 ≤ N.maxShift ∧ 0 ≤ N.capacity ∧
     (∀ r, 0 < N.demand (.pickup r)) ∧ (∀ r, N.demand (.dropoff r) < 0) ∧
     (∀ k, N.demand (.startDepot k) = 0) ∧ ∀ k, N.demand (.endDepot k) = 0
+
 lemma isWellPosedNetwork_def [Zero τ] [LE τ] (N : VRPNetwork R K τ) : IsWellPosedNetwork N =
     ((∀ v, 0 ≤ N.serviceTime v) ∧ (∀ u v, 0 ≤ N.travelTime u v) ∧ 0 ≤ N.maxShift ∧
       0 ≤ N.capacity ∧ (∀ r, 0 < N.demand (.pickup r)) ∧ (∀ r, N.demand (.dropoff r) < 0) ∧
       (∀ k, N.demand (.startDepot k) = 0) ∧ ∀ k, N.demand (.endDepot k) = 0) := rfl
+
 @[grind =] lemma isWellPosedNetwork_iff [Zero τ] [LE τ] (N : VRPNetwork R K τ) :
     IsWellPosedNetwork N ↔ (∀ v, 0 ≤ N.serviceTime v) ∧ (∀ u v, 0 ≤ N.travelTime u v) ∧
       0 ≤ N.maxShift ∧ 0 ≤ N.capacity ∧ (∀ r, 0 < N.demand (.pickup r)) ∧
@@ -417,9 +483,11 @@ lemma isWellPosedNetwork_def [Zero τ] [LE τ] (N : VRPNetwork R K τ) : IsWellP
 and every request's pickup window opens no later than its dropoff window closes. -/
 @[expose] def IsConsistentWindows [LE τ] (N : VRPNetwork R K τ) : Prop :=
   (∀ v, N.winStart v ≤ N.winEnd v) ∧ ∀ r, N.winStart (.pickup r) ≤ N.winEnd (.dropoff r)
+
 lemma isConsistentWindows_def [LE τ] (N : VRPNetwork R K τ) :
     IsConsistentWindows N = ((∀ v, N.winStart v ≤ N.winEnd v) ∧
       ∀ r, N.winStart (.pickup r) ≤ N.winEnd (.dropoff r)) := rfl
+
 @[grind =] lemma isConsistentWindows_iff [LE τ] (N : VRPNetwork R K τ) :
     IsConsistentWindows N ↔ (∀ v, N.winStart v ≤ N.winEnd v) ∧
       ∀ r, N.winStart (.pickup r) ≤ N.winEnd (.dropoff r) := Iff.rfl
@@ -429,9 +497,11 @@ vanish. -/
 @[expose] def IsBalancedDemand (N : VRPNetwork R K τ) : Prop :=
   (∀ r, N.demand (.dropoff r) = -N.demand (.pickup r)) ∧
     (∀ k, N.demand (.startDepot k) = 0) ∧ ∀ k, N.demand (.endDepot k) = 0
+
 lemma isBalancedDemand_def (N : VRPNetwork R K τ) :
     IsBalancedDemand N = ((∀ r, N.demand (.dropoff r) = -N.demand (.pickup r)) ∧
       (∀ k, N.demand (.startDepot k) = 0) ∧ ∀ k, N.demand (.endDepot k) = 0) := rfl
+
 @[grind =] lemma isBalancedDemand_iff (N : VRPNetwork R K τ) :
     IsBalancedDemand N ↔ (∀ r, N.demand (.dropoff r) = -N.demand (.pickup r)) ∧
       (∀ k, N.demand (.startDepot k) = 0) ∧ ∀ k, N.demand (.endDepot k) = 0 := Iff.rfl
@@ -444,9 +514,11 @@ theorem IsBalancedDemand.demand_pickup_add_dropoff {N : VRPNetwork R K τ}
 /-- Travel times satisfy the directed triangle inequality. -/
 @[expose] def IsTriangleTravelTime [Add τ] [LE τ] (N : VRPNetwork R K τ) : Prop :=
   ∀ u v w, N.travelTime u w ≤ N.travelTime u v + N.travelTime v w
+
 lemma isTriangleTravelTime_def [Add τ] [LE τ] (N : VRPNetwork R K τ) :
     IsTriangleTravelTime N = (∀ u v w, N.travelTime u w ≤ N.travelTime u v + N.travelTime v w) :=
   rfl
+
 @[grind =] lemma isTriangleTravelTime_iff [Add τ] [LE τ] (N : VRPNetwork R K τ) :
     IsTriangleTravelTime N ↔ ∀ u v w, N.travelTime u w ≤ N.travelTime u v + N.travelTime v w :=
   Iff.rfl
@@ -456,9 +528,11 @@ enters a start depot, and any depot-to-depot bypass arc connects matching vehicl
 @[expose] def IsStandardArcDomain (G : Digraph (Node R K)) : Prop :=
   ∀ {u v}, G.Adj u v →
     ¬ u.isEndDepot ∧ ¬ v.isStartDepot ∧ ∀ k k', u = .startDepot k → v = .endDepot k' → k = k'
+
 lemma isStandardArcDomain_def (G : Digraph (Node R K)) : IsStandardArcDomain G =
     (∀ {u v}, G.Adj u v → ¬ u.isEndDepot ∧ ¬ v.isStartDepot ∧
       ∀ k k', u = .startDepot k → v = .endDepot k' → k = k') := rfl
+
 @[grind =] lemma isStandardArcDomain_iff (G : Digraph (Node R K)) : IsStandardArcDomain G ↔
     ∀ {u v}, G.Adj u v → ¬ u.isEndDepot ∧ ¬ v.isStartDepot ∧
       ∀ k k', u = .startDepot k → v = .endDepot k' → k = k' := Iff.rfl
@@ -466,16 +540,20 @@ lemma isStandardArcDomain_def (G : Digraph (Node R K)) : IsStandardArcDomain G =
 /-- Every vehicle `k` has a direct empty-route bypass arc `startDepot k → endDepot k`. -/
 @[expose] def HasBypassArcs (G : Digraph (Node R K)) : Prop :=
   ∀ k, G.Adj (.startDepot k) (.endDepot k)
+
 lemma hasBypassArcs_def (G : Digraph (Node R K)) :
     HasBypassArcs G = (∀ k, G.Adj (.startDepot k) (.endDepot k)) := rfl
+
 @[grind =] lemma hasBypassArcs_iff (G : Digraph (Node R K)) :
     HasBypassArcs G ↔ ∀ k, G.Adj (.startDepot k) (.endDepot k) := Iff.rfl
 
 /-- No direct arc connects any `startDepot k` to any `endDepot k'`. -/
 @[expose] def NoBypassArcs (G : Digraph (Node R K)) : Prop :=
   ∀ k k', ¬ G.Adj (.startDepot k) (.endDepot k')
+
 lemma noBypassArcs_def (G : Digraph (Node R K)) :
     NoBypassArcs G = (∀ k k', ¬ G.Adj (.startDepot k) (.endDepot k')) := rfl
+
 @[grind =] lemma noBypassArcs_iff (G : Digraph (Node R K)) :
     NoBypassArcs G ↔ ∀ k k', ¬ G.Adj (.startDepot k) (.endDepot k') := Iff.rfl
 
@@ -484,6 +562,7 @@ arcs and optionally including same-vehicle bypass arcs `startDepot k → endDepo
 @[expose] def standardArcDigraph (allowBypass : Bool) : Digraph (Node R K) where
   Adj u v := u ≠ v ∧ ¬ u.isEndDepot ∧ ¬ v.isStartDepot ∧
     ∀ k k', u = .startDepot k → v = .endDepot k' → allowBypass = true ∧ k = k'
+
 @[simp, grind =] lemma standardArcDigraph_adj (allowBypass : Bool) (u v : Node R K) :
     (standardArcDigraph allowBypass).Adj u v ↔ u ≠ v ∧ ¬ u.isEndDepot ∧ ¬ v.isStartDepot ∧
       ∀ k k', u = .startDepot k → v = .endDepot k' → allowBypass = true ∧ k = k' := Iff.rfl
@@ -515,12 +594,14 @@ variable {R K τ : Type*}
     P.IsChain (fun u v ↦ time u + N.serviceTime u + N.travelTime u v ≤ time v) ∧
     (∀ s, P.head? = some s → time s ∈ N.startTimes) ∧
     ∀ s t, P.head? = some s → P.getLast? = some t → time t - time s ≤ N.maxShift
+
 lemma isTimeFeasibleRoute_def [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (P : List (Node R K)) (time : Node R K → τ) :
     IsTimeFeasibleRoute N P time = ((∀ v ∈ P, N.winStart v ≤ time v ∧ time v ≤ N.winEnd v) ∧
       P.IsChain (fun u v ↦ time u + N.serviceTime u + N.travelTime u v ≤ time v) ∧
       (∀ s, P.head? = some s → time s ∈ N.startTimes) ∧
       ∀ s t, P.head? = some s → P.getLast? = some t → time t - time s ≤ N.maxShift) := rfl
+
 @[grind =] lemma isTimeFeasibleRoute_iff [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (P : List (Node R K)) (time : Node R K → τ) :
     IsTimeFeasibleRoute N P time ↔ (∀ v ∈ P, N.winStart v ≤ time v ∧ time v ≤ N.winEnd v) ∧
@@ -534,10 +615,12 @@ zero initial load, and consecutive load transitions `load u + N.demand u = load 
     (load : Node R K → ℤ) : Prop :=
   (∀ v ∈ P, 0 ≤ load v ∧ load v ≤ N.capacity) ∧
     (∀ s, P.head? = some s → load s = 0) ∧ P.IsChain (fun u v ↦ load u + N.demand u = load v)
+
 lemma isLoadFeasibleRoute_def (N : VRPNetwork R K τ) (P : List (Node R K)) (load : Node R K → ℤ) :
     IsLoadFeasibleRoute N P load = ((∀ v ∈ P, 0 ≤ load v ∧ load v ≤ N.capacity) ∧
       (∀ s, P.head? = some s → load s = 0) ∧
       P.IsChain (fun u v ↦ load u + N.demand u = load v)) := rfl
+
 @[grind =] lemma isLoadFeasibleRoute_iff (N : VRPNetwork R K τ) (P : List (Node R K))
     (load : Node R K → ℤ) : IsLoadFeasibleRoute N P load ↔
       (∀ v ∈ P, 0 ≤ load v ∧ load v ≤ N.capacity) ∧ (∀ s, P.head? = some s → load s = 0) ∧
@@ -559,6 +642,7 @@ the same vehicle with `pickup r` preceding `dropoff r` in both `idxOf` and `time
         (Node.pickup r ∈ plan.routes k →
           (plan.routes k).idxOf (.pickup r) < (plan.routes k).idxOf (.dropoff r) ∧
             plan.time (.pickup r) ≤ plan.time (.dropoff r))
+
 lemma isPathFeasible_def [DecidableEq R] [DecidableEq K] [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (plan : RoutePlan R K τ) : IsPathFeasible N plan =
     ((∀ k, IsSimplePath N.graph (.startDepot k) (.endDepot k) (plan.routes k)) ∧
@@ -571,6 +655,7 @@ lemma isPathFeasible_def [DecidableEq R] [DecidableEq K] [Add τ] [Sub τ] [LE �
           (Node.pickup r ∈ plan.routes k →
             (plan.routes k).idxOf (.pickup r) < (plan.routes k).idxOf (.dropoff r) ∧
               plan.time (.pickup r) ≤ plan.time (.dropoff r))) := rfl
+
 @[grind =] lemma isPathFeasible_iff [DecidableEq R] [DecidableEq K] [Add τ] [Sub τ] [LE τ]
     (N : VRPNetwork R K τ) (plan : RoutePlan R K τ) : IsPathFeasible N plan ↔
     (∀ k, IsSimplePath N.graph (.startDepot k) (.endDepot k) (plan.routes k)) ∧
@@ -590,16 +675,21 @@ variable [DecidableEq R] [DecidableEq K] [Add τ] [Sub τ] [LE τ]
 
 lemma simplePath (h : IsPathFeasible N plan) (k : K) :
     IsSimplePath N.graph (.startDepot k) (.endDepot k) (plan.routes k) := h.1 k
+
 lemma timeFeasible (h : IsPathFeasible N plan) (k : K) :
     IsTimeFeasibleRoute N (plan.routes k) plan.time := h.2.1 k
+
 lemma loadFeasible (h : IsPathFeasible N plan) (k : K) :
     IsLoadFeasibleRoute N (plan.routes k) plan.load := h.2.2.1 k
+
 lemma pickup_mem_iff_dropoff_mem (h : IsPathFeasible N plan) (r : R) (k : K) :
     Node.pickup r ∈ plan.routes k ↔ Node.dropoff r ∈ plan.routes k := (h.2.2.2.2.2.2 r k).1
+
 lemma idxOf_pickup_lt_idxOf_dropoff (h : IsPathFeasible N plan) {r : R} {k : K}
     (hr : Node.pickup r ∈ plan.routes k) :
     (plan.routes k).idxOf (.pickup r) < (plan.routes k).idxOf (.dropoff r) :=
   ((h.2.2.2.2.2.2 r k).2 hr).1
+
 lemma time_pickup_le_time_dropoff (h : IsPathFeasible N plan) {r : R} {k : K}
     (hr : Node.pickup r ∈ plan.routes k) :
     plan.time (.pickup r) ≤ plan.time (.dropoff r) := ((h.2.2.2.2.2.2 r k).2 hr).2
@@ -623,11 +713,15 @@ variable {R K τ : Type*} [AddCommMonoid τ]
 /-- Active service-plus-travel duration accumulated along consecutive arcs of a route `P`. -/
 @[expose] def routeDuration (N : VRPNetwork R K τ) (P : List (Node R K)) : τ :=
   pathArcSum (fun u v ↦ N.serviceTime u + N.travelTime u v) P
+
 lemma routeDuration_def (N : VRPNetwork R K τ) (P : List (Node R K)) :
     routeDuration N P = pathArcSum (fun u v ↦ N.serviceTime u + N.travelTime u v) P := rfl
+
 @[simp, grind =] lemma routeDuration_nil (N : VRPNetwork R K τ) : routeDuration N [] = 0 := rfl
+
 @[simp, grind =] lemma routeDuration_singleton (N : VRPNetwork R K τ) (v : Node R K) :
     routeDuration N [v] = 0 := rfl
+
 @[simp, grind =] lemma routeDuration_cons_cons (N : VRPNetwork R K τ)
     (u v : Node R K) (rest : List (Node R K)) : routeDuration N (u :: v :: rest) =
       (N.serviceTime u + N.travelTime u v) + routeDuration N (v :: rest) := rfl
@@ -635,6 +729,7 @@ lemma routeDuration_def (N : VRPNetwork R K τ) (P : List (Node R K)) :
 /-- Fleet-wide sum of active route durations across all vehicles `k : K`. -/
 @[expose] def totalRouteDuration [Fintype K] (N : VRPNetwork R K τ) (plan : RoutePlan R K τ) : τ :=
   ∑ k : K, routeDuration N (plan.routes k)
+
 lemma totalRouteDuration_def [Fintype K] (N : VRPNetwork R K τ) (plan : RoutePlan R K τ) :
     totalRouteDuration N plan = ∑ k : K, routeDuration N (plan.routes k) := rfl
 

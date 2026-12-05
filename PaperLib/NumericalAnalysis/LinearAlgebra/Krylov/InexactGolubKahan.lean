@@ -68,48 +68,60 @@ variable {m n k : ℕ}
 /-- Right rank-1 perturbation operator `∑ j : Fin k, (E j *ᵥ v_j) v_jᵀ`. -/
 def inexactPerturbRight (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) :
     Matrix (Fin m) (Fin n) ℝ := ∑ j : Fin k, vecMulVec (E j *ᵥ V.col j) (V.col j)
+
 /-- Definitional expansion of `Matrix.inexactPerturbRight`. -/
 theorem inexactPerturbRight_def (E : Fin k → Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin k) ℝ) :
     inexactPerturbRight E V = ∑ j : Fin k, vecMulVec (E j *ᵥ V.col j) (V.col j) := rfl
+
 /-- Entrywise formula for `Matrix.inexactPerturbRight`. -/
 @[simp, grind =] theorem inexactPerturbRight_apply (E : Fin k → Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin k) ℝ) (r : Fin m) (c : Fin n) :
     inexactPerturbRight E V r c = ∑ j : Fin k, (E j *ᵥ V.col j) r * V c j := by
   simp [inexactPerturbRight, Matrix.sum_apply, vecMulVec_apply]
+
 /-- With zero step perturbations `E = 0`, `Matrix.inexactPerturbRight` vanishes. -/
 @[simp, grind =] theorem inexactPerturbRight_zero_left (V : Matrix (Fin n) (Fin k) ℝ) :
     inexactPerturbRight (0 : Fin k → Matrix (Fin m) (Fin n) ℝ) V = 0 := by ext; simp
+
 /-- With a zero basis matrix `V = 0`, `Matrix.inexactPerturbRight` vanishes. -/
 @[simp, grind =] theorem inexactPerturbRight_zero_right (E : Fin k → Matrix (Fin m) (Fin n) ℝ) :
     inexactPerturbRight E (0 : Matrix (Fin n) (Fin k) ℝ) = 0 := by ext; simp
+
 /-- Left rank-1 perturbation operator `∑ i : Fin k, u_i ((F i)ᵀ *ᵥ u_i)ᵀ = ∑ i, u_i u_iᵀ (F i)`. -/
 def inexactPerturbLeft (F : Fin k → Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin k) ℝ) :
     Matrix (Fin m) (Fin n) ℝ := ∑ i : Fin k, vecMulVec (U.col i) ((F i)ᵀ *ᵥ U.col i)
+
 /-- Definitional expansion of `Matrix.inexactPerturbLeft`. -/
 theorem inexactPerturbLeft_def (F : Fin k → Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin k) ℝ) :
     inexactPerturbLeft F U = ∑ i : Fin k, vecMulVec (U.col i) ((F i)ᵀ *ᵥ U.col i) := rfl
+
 /-- Entrywise formula for `Matrix.inexactPerturbLeft`. -/
 @[simp, grind =] theorem inexactPerturbLeft_apply (F : Fin k → Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin k) ℝ) (r : Fin m) (c : Fin n) :
     inexactPerturbLeft F U r c = ∑ i : Fin k, U r i * ((F i)ᵀ *ᵥ U.col i) c := by
   simp [inexactPerturbLeft, Matrix.sum_apply, vecMulVec_apply]
+
 /-- With zero adjoint step perturbations `F = 0`, `Matrix.inexactPerturbLeft` vanishes. -/
 @[simp, grind =] theorem inexactPerturbLeft_zero_left (U : Matrix (Fin m) (Fin k) ℝ) :
     inexactPerturbLeft (0 : Fin k → Matrix (Fin m) (Fin n) ℝ) U = 0 := by ext; simp
+
 /-- With a zero left basis matrix `U = 0`, `Matrix.inexactPerturbLeft` vanishes. -/
 @[simp, grind =] theorem inexactPerturbLeft_zero_right (F : Fin k → Matrix (Fin m) (Fin n) ℝ) :
     inexactPerturbLeft F (0 : Matrix (Fin m) (Fin k) ℝ) = 0 := by ext; simp
+
 /-- Transpose duality: `(inexactPerturbLeft F U)ᵀ = inexactPerturbRight (fun i ↦ (F i)ᵀ) U`. -/
 @[simp, grind =] theorem transpose_inexactPerturbLeft (F : Fin k → Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin k) ℝ) :
     (inexactPerturbLeft F U)ᵀ = inexactPerturbRight (fun i ↦ (F i)ᵀ) U := by
   ext r c; simp [inexactPerturbLeft_apply, inexactPerturbRight_apply, mul_comm]
+
 private lemma vecMulVec_mulVec_eq (u : Fin m → ℝ) (v w : Fin n → ℝ) :
     vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
   ext r; simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
   exact Finset.sum_congr rfl fun c _ ↦ by ring
+
 private lemma norm_toLp_col_eq_one {Q : Matrix (Fin m) (Fin k) ℝ} (hQ : Qᵀ * Q = 1) (j : Fin k) :
     ‖WithLp.toLp 2 (Q.col j)‖ = 1 := by
   have hU : Q.IsUnitaryCols :=
@@ -118,9 +130,11 @@ private lemma norm_toLp_col_eq_one {Q : Matrix (Fin m) (Fin k) ℝ} (hQ : Qᵀ *
     apply WithLp.ofLp_injective 2; ext
     simp [toLpLin_apply, EuclideanSpace.single, PiLp.ofLp_single]
   rw [heq, hU.norm_toEuclideanLin, PiLp.norm_single, norm_one]
+
 open scoped Matrix.Norms.L2Operator in
 private lemma norm_toEuclideanLin_le_opNorm_mul (X : Matrix (Fin m) (Fin n) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ‖X.toEuclideanLin x‖ ≤ ‖X‖ * ‖x‖ := X.l2_opNorm_mulVec x
+
 /-- When `Vᵀ * V = 1`, `inexactPerturbRight E V` acts on column `j` of `V` as `E j *ᵥ V.col j`. -/
 theorem inexactPerturbRight_mulVec_col (E : Fin k → Matrix (Fin m) (Fin n) ℝ)
     {V : Matrix (Fin n) (Fin k) ℝ} (hV : Vᵀ * V = 1) (j : Fin k) :
@@ -128,11 +142,13 @@ theorem inexactPerturbRight_mulVec_col (E : Fin k → Matrix (Fin m) (Fin n) ℝ
   have horth (i : Fin k) : V.col i ⬝ᵥ V.col j = if i = j then 1 else 0 := by
     simpa [Matrix.mul_apply, dotProduct, Matrix.one_apply] using Matrix.ext_iff.mpr hV i j
   rw [inexactPerturbRight_def, sum_mulVec]; simp [vecMulVec_mulVec_eq, horth]
+
 /-- When `Vᵀ * V = 1`, `(A + inexactPerturbRight E V) *ᵥ V.col j = (A + E j) *ᵥ V.col j`. -/
 theorem add_inexactPerturbRight_mulVec_col (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) {V : Matrix (Fin n) (Fin k) ℝ} (hV : Vᵀ * V = 1)
     (j : Fin k) : (A + inexactPerturbRight E V) *ᵥ V.col j = (A + E j) *ᵥ V.col j := by
   rw [add_mulVec, inexactPerturbRight_mulVec_col E hV j, add_mulVec]
+
 /-- When `Vᵀ * V = 1`, `inexactPerturbRight E V *ᵥ (V *ᵥ s) = ∑ j, s j • (E j *ᵥ V.col j)`. -/
 theorem inexactPerturbRight_mulVec_mulVec (E : Fin k → Matrix (Fin m) (Fin n) ℝ)
     {V : Matrix (Fin n) (Fin k) ℝ} (hV : Vᵀ * V = 1) (s : Fin k → ℝ) :
@@ -140,6 +156,7 @@ theorem inexactPerturbRight_mulVec_mulVec (E : Fin k → Matrix (Fin m) (Fin n) 
   have hVs : V *ᵥ s = ∑ j : Fin k, s j • V.col j := by ext r; simp [mulVec, dotProduct, mul_comm]
   rw [hVs, mulVec_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [mulVec_smul, inexactPerturbRight_mulVec_col E hV j]
+
 open scoped Matrix.Norms.L2Operator in
 /-- Euclidean operator-norm bound `‖(inexactPerturbRight E V) (V s)‖ ≤ ∑ j, ‖E j‖ * |s j|`
 under `Vᵀ * V = 1`. -/
@@ -156,11 +173,13 @@ theorem norm_inexactPerturbRight_toEuclideanLin_le (E : Fin k → Matrix (Fin m)
   rw [norm_smul, Real.norm_eq_abs, mul_comm]; refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
   exact (norm_toEuclideanLin_le_opNorm_mul (E j) _).trans_eq
     (by rw [norm_toLp_col_eq_one hV j, mul_one])
+
 /-- When `Uᵀ * U = 1`, `(inexactPerturbLeft F U)ᵀ *ᵥ U.col i = (F i)ᵀ *ᵥ U.col i`. -/
 theorem transpose_inexactPerturbLeft_mulVec_col (F : Fin k → Matrix (Fin m) (Fin n) ℝ)
     {U : Matrix (Fin m) (Fin k) ℝ} (hU : Uᵀ * U = 1) (i : Fin k) :
     (inexactPerturbLeft F U)ᵀ *ᵥ U.col i = (F i)ᵀ *ᵥ U.col i := by
   rw [transpose_inexactPerturbLeft, inexactPerturbRight_mulVec_col _ hU i]
+
 /-- When `Uᵀ * U = 1`, `(A + inexactPerturbLeft F U)ᵀ *ᵥ U.col i = (A + F i)ᵀ *ᵥ U.col i`. -/
 theorem transpose_add_inexactPerturbLeft_mulVec_col (A : Matrix (Fin m) (Fin n) ℝ)
     (F : Fin k → Matrix (Fin m) (Fin n) ℝ) {U : Matrix (Fin m) (Fin k) ℝ} (hU : Uᵀ * U = 1)
@@ -175,6 +194,7 @@ section InexactGolubKahan
 private lemma mul_apply_eq_mulVec_col {m n k : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (Y : Matrix (Fin n) (Fin k) ℝ) (p : Fin m) (c : Fin k) :
     (X * Y) p c = (X *ᵥ Y.col c) p := by simp [Matrix.mul_apply, mulVec, dotProduct]
+
 private lemma sum_castLE_eq_of_zero_above {a b : ℕ} (hab : a ≤ b) (f : Fin b → ℝ)
     (hz : ∀ l : Fin b, a ≤ (l : ℕ) → f l = 0) :
     ∑ r : Fin a, f (Fin.castLE hab r) = ∑ l : Fin b, f l :=
@@ -183,6 +203,7 @@ private lemma sum_castLE_eq_of_zero_above {a b : ℕ} (hab : a ≤ b) (f : Fin b
     (fun l _ hl ↦ hz l (by
       by_contra hlt; push Not at hlt; exact hl ⟨⟨l.1, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩))
     (fun _ _ ↦ rfl)
+
 /-- `k`-step inexact Golub–Kahan decomposition for `(A, r₀)` with step perturbations `(E, F)`,
 orthonormal bases `(U, V)`, rectangular upper Hessenberg `M`, and lower triangular `L`. -/
 def IsInexactGolubKahan {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (r₀ : Fin m → ℝ)
@@ -193,6 +214,7 @@ def IsInexactGolubKahan {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (r₀ : F
   Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ β • U.col 0 = r₀ ∧ M.IsRectUpperHessenberg ∧ L.IsLowerTriangular ∧
     (A + inexactPerturbRight E V.firstCols) * V.firstCols = U * M ∧
     (A + inexactPerturbLeft F U)ᵀ * U = V * Lᵀ
+
 /-- Definitional expansion of `Matrix.IsInexactGolubKahan`. -/
 theorem isInexactGolubKahan_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (r₀ : Fin m → ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
@@ -202,6 +224,7 @@ theorem isInexactGolubKahan_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (
       Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ β • U.col 0 = r₀ ∧ M.IsRectUpperHessenberg ∧
         L.IsLowerTriangular ∧ (A + inexactPerturbRight E V.firstCols) * V.firstCols = U * M ∧
         (A + inexactPerturbLeft F U)ᵀ * U = V * Lᵀ := Iff.rfl
+
 /-- Simplification characterization of `Matrix.IsInexactGolubKahan`. -/
 @[simp, grind =] theorem isInexactGolubKahan_iff {m n k : ℕ}
     {A : Matrix (Fin m) (Fin n) ℝ} {r₀ : Fin m → ℝ}
@@ -248,6 +271,7 @@ def inexactNormalPerturb (A : Matrix (Fin m) (Fin n) ℝ)
     Matrix (Fin n) (Fin n) ℝ :=
   (inexactPerturbLeft F U)ᵀ * A + Aᵀ * inexactPerturbRight E V.firstCols +
     (inexactPerturbLeft F U)ᵀ * inexactPerturbRight E V.firstCols
+
 /-- Definitional expansion of `Matrix.inexactNormalPerturb`. -/
 theorem inexactNormalPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
@@ -255,6 +279,7 @@ theorem inexactNormalPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
     inexactNormalPerturb A E F U V =
       (inexactPerturbLeft F U)ᵀ * A + Aᵀ * inexactPerturbRight E V.firstCols +
         (inexactPerturbLeft F U)ᵀ * inexactPerturbRight E V.firstCols := rfl
+
 /-- Entrywise formula for `Matrix.inexactNormalPerturb`. -/
 @[simp, grind =] theorem inexactNormalPerturb_apply (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
@@ -263,10 +288,12 @@ theorem inexactNormalPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
       ((inexactPerturbLeft F U)ᵀ * A) r c + (Aᵀ * inexactPerturbRight E V.firstCols) r c +
         ((inexactPerturbLeft F U)ᵀ * inexactPerturbRight E V.firstCols) r c := by
   simp [inexactNormalPerturb]
+
 /-- With `E = 0` and `F = 0`, `Matrix.inexactNormalPerturb` vanishes. -/
 @[simp, grind =] theorem inexactNormalPerturb_zero (A : Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin (k + 1)) ℝ) (V : Matrix (Fin n) (Fin (k + 1)) ℝ) :
     inexactNormalPerturb A 0 0 U V = 0 := by simp [inexactNormalPerturb]
+
 /-- Multiplicative factorization `Aᵀ * A + inexactNormalPerturb A E F U V =
 (A + inexactPerturbLeft F U)ᵀ * (A + inexactPerturbRight E V.firstCols)`. -/
 theorem transpose_mul_self_add_inexactNormalPerturb (A : Matrix (Fin m) (Fin n) ℝ)
@@ -275,12 +302,14 @@ theorem transpose_mul_self_add_inexactNormalPerturb (A : Matrix (Fin m) (Fin n) 
     Aᵀ * A + inexactNormalPerturb A E F U V =
       (A + inexactPerturbLeft F U)ᵀ * (A + inexactPerturbRight E V.firstCols) := by
   rw [transpose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, inexactNormalPerturb_def]; abel
+
 /-- Column-coupled inexact Arnoldi normal perturbation
 `inexactPerturbRight (fun j ↦ Aᵀ * E j + (F j.succ)ᵀ * A + (F j.succ)ᵀ * E j) V.firstCols`. -/
 def inexactArnoldiPerturb (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin (k + 1)) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   inexactPerturbRight (fun j : Fin k ↦ Aᵀ * E j + (F j.succ)ᵀ * A + (F j.succ)ᵀ * E j) V.firstCols
+
 /-- Definitional expansion of `Matrix.inexactArnoldiPerturb`. -/
 theorem inexactArnoldiPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
@@ -288,6 +317,7 @@ theorem inexactArnoldiPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
     inexactArnoldiPerturb A E F V =
       inexactPerturbRight (fun j : Fin k ↦ Aᵀ * E j + (F j.succ)ᵀ * A + (F j.succ)ᵀ * E j)
         V.firstCols := rfl
+
 /-- Entrywise formula for `Matrix.inexactArnoldiPerturb`. -/
 @[simp, grind =] theorem inexactArnoldiPerturb_apply (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
@@ -295,9 +325,11 @@ theorem inexactArnoldiPerturb_def (A : Matrix (Fin m) (Fin n) ℝ)
     inexactArnoldiPerturb A E F V r c =
       ∑ j : Fin k, ((Aᵀ * E j + (F j.succ)ᵀ * A + (F j.succ)ᵀ * E j) *ᵥ V.firstCols.col j) r *
         V c j.castSucc := by simp [inexactArnoldiPerturb]
+
 /-- With `E = 0` and `F = 0`, `Matrix.inexactArnoldiPerturb` vanishes. -/
 @[simp, grind =] theorem inexactArnoldiPerturb_zero (A : Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin (k + 1)) ℝ) : inexactArnoldiPerturb A 0 0 V = 0 := by ext; simp
+
 /-- `k`-step inexact Arnoldi relation on `Aᵀ * A`: `Vᵀ * V = 1`, `H.IsRectUpperHessenberg`, and
 `(Aᵀ * A + inexactArnoldiPerturb A E F V) * V.firstCols = V * H`. -/
 def IsInexactArnoldi (A : Matrix (Fin m) (Fin n) ℝ)
@@ -305,18 +337,21 @@ def IsInexactArnoldi (A : Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin (k + 1)) ℝ) (H : Matrix (Fin (k + 1)) (Fin k) ℝ) : Prop :=
   Vᵀ * V = 1 ∧ H.IsRectUpperHessenberg ∧
     (Aᵀ * A + inexactArnoldiPerturb A E F V) * V.firstCols = V * H
+
 /-- Definitional expansion of `Matrix.IsInexactArnoldi`. -/
 theorem isInexactArnoldi_def (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin (k + 1)) ℝ) (H : Matrix (Fin (k + 1)) (Fin k) ℝ) :
     IsInexactArnoldi A E F V H ↔ Vᵀ * V = 1 ∧ H.IsRectUpperHessenberg ∧
       (Aᵀ * A + inexactArnoldiPerturb A E F V) * V.firstCols = V * H := Iff.rfl
+
 /-- Simplification characterization of `Matrix.IsInexactArnoldi`. -/
 @[simp, grind =] theorem isInexactArnoldi_iff {A : Matrix (Fin m) (Fin n) ℝ}
     {E : Fin k → Matrix (Fin m) (Fin n) ℝ} {F : Fin (k + 1) → Matrix (Fin m) (Fin n) ℝ}
     {V : Matrix (Fin n) (Fin (k + 1)) ℝ} {H : Matrix (Fin (k + 1)) (Fin k) ℝ} :
     IsInexactArnoldi A E F V H ↔ Vᵀ * V = 1 ∧ H.IsRectUpperHessenberg ∧
       (Aᵀ * A + inexactArnoldiPerturb A E F V) * V.firstCols = V * H := Iff.rfl
+
 /-- When `F = 0`, `Matrix.inexactNormalPerturb` coincides with `Matrix.inexactArnoldiPerturb`. -/
 theorem inexactNormalPerturb_zero_eq_inexactArnoldiPerturb (A : Matrix (Fin m) (Fin n) ℝ)
     (E : Fin k → Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin (k + 1)) ℝ)
@@ -347,13 +382,16 @@ theorem topSquare_transpose_mul {I R : Type*} [Fintype I] [NonUnitalNonAssocSemi
 noncomputable def hybridIlsqrCoeff {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
     (β lam : ℝ) : EuclideanSpace ℝ (Fin k) :=
   (M.tikhonovMatrix (lam ^ 2)).toEuclideanLin (β • EuclideanSpace.single 0 1)
+
 /-- Definitional expansion of `Matrix.hybridIlsqrCoeff`. -/
 theorem hybridIlsqrCoeff_def {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β lam : ℝ) :
     hybridIlsqrCoeff M β lam =
       (M.tikhonovMatrix (lam ^ 2)).toEuclideanLin (β • EuclideanSpace.single 0 1) := rfl
+
 /-- At `β = 0`, `Matrix.hybridIlsqrCoeff` vanishes. -/
 @[simp, grind =] theorem hybridIlsqrCoeff_zero_beta {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
     (lam : ℝ) : hybridIlsqrCoeff M 0 lam = 0 := by simp [hybridIlsqrCoeff_def]
+
 /-- Coordinate `mulVec` formula for `Matrix.hybridIlsqrCoeff`. -/
 theorem hybridIlsqrCoeff_ofLp {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (β lam : ℝ) :
     (hybridIlsqrCoeff M β lam).ofLp =
@@ -361,6 +399,7 @@ theorem hybridIlsqrCoeff_ofLp {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (
   change M.tikhonovMatrix (lam ^ 2) *ᵥ (β • EuclideanSpace.single 0 1).ofLp = _
   rw [tikhonovMatrix_def, conjTranspose_eq_transpose_of_trivial, RCLike.ofReal_real_eq_id, id_eq,
     WithLp.ofLp_smul, EuclideanSpace.single, PiLp.ofLp_single]
+
 /-- For `lam ≠ 0`, `hybridIlsqrCoeff M β lam` globally minimizes
 `M.tikhonovObjective (β • e₀) (lam ^ 2)`. -/
 theorem isLeast_tikhonovObjective_hybridIlsqrCoeff {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
@@ -369,6 +408,7 @@ theorem isLeast_tikhonovObjective_hybridIlsqrCoeff {k : ℕ} (M : Matrix (Fin (k
       (M.tikhonovObjective (β • EuclideanSpace.single 0 1) (lam ^ 2)
         (hybridIlsqrCoeff M β lam)) :=
   M.isLeast_tikhonovObjective (β • EuclideanSpace.single 0 1) (sq_pos_of_ne_zero hlam)
+
 /-- For `lam ≠ 0`, `hybridIlsqrCoeff M β lam` uniquely minimizes
 `M.tikhonovObjective (β • e₀) (lam ^ 2)`. -/
 theorem tikhonovObjective_eq_hybridIlsqrCoeff_iff {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
@@ -377,30 +417,36 @@ theorem tikhonovObjective_eq_hybridIlsqrCoeff_iff {k : ℕ} (M : Matrix (Fin (k 
       M.tikhonovObjective (β • EuclideanSpace.single 0 1) (lam ^ 2)
         (hybridIlsqrCoeff M β lam) ↔ s = hybridIlsqrCoeff M β lam :=
   M.tikhonovObjective_eq_iff (β • EuclideanSpace.single 0 1) (sq_pos_of_ne_zero hlam) s
+
 /-- Augmented Tikhonov residual norm `√(‖M s - β e₀‖ ^ 2 + lam ^ 2 * ‖s‖ ^ 2)`. -/
 noncomputable def augResNorm {m k : ℕ} (M : Matrix (Fin (m + 1)) (Fin k) ℝ) (β lam : ℝ)
     (s : EuclideanSpace ℝ (Fin k)) : ℝ :=
   Real.sqrt (M.tikhonovObjective (β • EuclideanSpace.single 0 1) (lam ^ 2) s)
+
 /-- Definitional expansion of `Matrix.augResNorm`. -/
 theorem augResNorm_def {m k : ℕ} (M : Matrix (Fin (m + 1)) (Fin k) ℝ) (β lam : ℝ)
     (s : EuclideanSpace ℝ (Fin k)) :
     augResNorm M β lam s =
       Real.sqrt (M.tikhonovObjective (β • EuclideanSpace.single 0 1) (lam ^ 2) s) := rfl
+
 /-- At `lam = 0`, `Matrix.augResNorm` reduces to `‖M s - β e₀‖`. -/
 @[simp, grind =] theorem augResNorm_zero_param {m k : ℕ} (M : Matrix (Fin (m + 1)) (Fin k) ℝ)
     (β : ℝ) (s : EuclideanSpace ℝ (Fin k)) :
     augResNorm M β 0 s = ‖M.toEuclideanLin s - β • EuclideanSpace.single 0 1‖ := by
   rw [augResNorm_def, zero_pow two_ne_zero, tikhonovObjective_zero_param,
     Real.sqrt_sq (norm_nonneg _)]
+
 /-- `Matrix.augResNorm` is unconditionally nonnegative. -/
 theorem augResNorm_nonneg {m k : ℕ} (M : Matrix (Fin (m + 1)) (Fin k) ℝ) (β lam : ℝ)
     (s : EuclideanSpace ℝ (Fin k)) : 0 ≤ augResNorm M β lam s := Real.sqrt_nonneg _
+
 /-- Squaring `Matrix.augResNorm` recovers `M.tikhonovObjective (β • e₀) (lam ^ 2) s`. -/
 @[simp, grind =] theorem sq_augResNorm_eq_tikhonovObjective {m k : ℕ}
     (M : Matrix (Fin (m + 1)) (Fin k) ℝ) (β lam : ℝ) (s : EuclideanSpace ℝ (Fin k)) :
     augResNorm M β lam s ^ 2 =
       M.tikhonovObjective (β • EuclideanSpace.single 0 1) (lam ^ 2) s := by
   rw [augResNorm_def, Real.sq_sqrt]; rw [tikhonovObjective_def]; positivity
+
 /-- Normal-equation characterization of least-squares solutions for `(M, β • e₀)` over `ℝ`. -/
 theorem isLeastSquaresSol_M_iff_normal_mulVec {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
     (β : ℝ) (s : EuclideanSpace ℝ (Fin k)) :
@@ -408,6 +454,7 @@ theorem isLeastSquaresSol_M_iff_normal_mulVec {k : ℕ} (M : Matrix (Fin (k + 1)
       (Mᵀ * M) *ᵥ s.ofLp = Mᵀ *ᵥ (β • Pi.single 0 1) := by
   rw [M.isLeastSquaresSol_iff_normal_mulVec, conjTranspose_eq_transpose_of_trivial,
     WithLp.ofLp_smul, EuclideanSpace.single, PiLp.ofLp_single]
+
 private lemma transpose_firstCols_mul_eq_topSquare {n k : ℕ}
     {V : Matrix (Fin n) (Fin (k + 1)) ℝ} (hV : Vᵀ * V = 1) (H : Matrix (Fin (k + 1)) (Fin k) ℝ) :
     V.firstColsᵀ * V * H = H.topSquare := by
@@ -427,35 +474,45 @@ variable {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} {r₀ : Fin m → ℝ}
 
 /-- Left basis columns are orthonormal (`Uᵀ * U = 1`). -/
 theorem transpose_U_mul_self (h : IsInexactGolubKahan A r₀ E F U V M L β) : Uᵀ * U = 1 := h.1
+
 /-- Right basis columns are orthonormal (`Vᵀ * V = 1`). -/
 theorem transpose_V_mul_self (h : IsInexactGolubKahan A r₀ E F U V M L β) : Vᵀ * V = 1 := h.2.1
+
 /-- Leading `k` right basis columns are orthonormal (`V.firstColsᵀ * V.firstCols = 1`). -/
 theorem transpose_firstCols_V_mul_self (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     V.firstColsᵀ * V.firstCols = 1 := ext fun r s ↦ by
   simpa [Matrix.mul_apply, Matrix.one_apply] using
     Matrix.ext_iff.mpr h.transpose_V_mul_self r.castSucc s.castSucc
+
 /-- `U` has unitary columns (`U.IsUnitaryCols`). -/
 theorem isUnitaryCols_U (h : IsInexactGolubKahan A r₀ E F U V M L β) : U.IsUnitaryCols :=
   isUnitaryCols_iff.mpr (by simpa [conjTranspose_eq_transpose_of_trivial] using h.1)
+
 /-- `V` has unitary columns (`V.IsUnitaryCols`). -/
 theorem isUnitaryCols_V (h : IsInexactGolubKahan A r₀ E F U V M L β) : V.IsUnitaryCols :=
   isUnitaryCols_iff.mpr (by simpa [conjTranspose_eq_transpose_of_trivial] using h.2.1)
+
 /-- `V.firstCols` has unitary columns (`V.firstCols.IsUnitaryCols`). -/
 theorem isUnitaryCols_firstCols_V (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     V.firstCols.IsUnitaryCols :=
   isUnitaryCols_iff.mpr
     (by simpa [conjTranspose_eq_transpose_of_trivial] using h.transpose_firstCols_V_mul_self)
+
 /-- Initial residual alignment `β • U.col 0 = r₀`. -/
 theorem smul_col_zero (h : IsInexactGolubKahan A r₀ E F U V M L β) : β • U.col 0 = r₀ := h.2.2.1
+
 /-- Forward coupling matrix `M` is rectangular upper Hessenberg. -/
 theorem isRectUpperHessenberg_M (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     M.IsRectUpperHessenberg := h.2.2.2.1
+
 /-- Adjoint coupling matrix `L` is lower triangular (`L.BlockTriangular OrderDual.toDual`). -/
 theorem isLowerTriangular_L (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     L.IsLowerTriangular := h.2.2.2.2.1
+
 /-- Forward relation `(A + inexactPerturbRight E V.firstCols) * V.firstCols = U * M`. -/
 theorem mul_firstCols_V_eq (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     (A + inexactPerturbRight E V.firstCols) * V.firstCols = U * M := h.2.2.2.2.2.1
+
 /-- Adjoint relation `(A + inexactPerturbLeft F U)ᵀ * U = V * Lᵀ`. -/
 theorem transpose_mul_U_eq (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     (A + inexactPerturbLeft F U)ᵀ * U = V * Lᵀ := h.2.2.2.2.2.2
@@ -509,6 +566,7 @@ theorem «prefix» {j : ℕ} (h : IsInexactGolubKahan A r₀ E F U V M L β) (hj
     have hcl : Fin.castLE hjk1 c < l := Fin.lt_def.mpr (by simp; omega)
     have hL0 : L (Fin.castLE hjk1 c) l = 0 := h.isLowerTriangular_L hcl
     change V p l * L (Fin.castLE hjk1 c) l = 0; rw [hL0, mul_zero]
+
 /-- In any inexact Golub–Kahan decomposition, `Lᵀ * M` is rectangular upper Hessenberg. -/
 theorem isRectUpperHessenberg_transpose_L_mul_M
     (h : IsInexactGolubKahan A r₀ E F U V M L β) : (Lᵀ * M).IsRectUpperHessenberg :=
@@ -518,12 +576,14 @@ theorem isRectUpperHessenberg_transpose_L_mul_M
     · rw [h.isLowerTriangular_L hri, zero_mul]
     · have hr_ge : (i : ℕ) ≤ (r : ℕ) := hir
       rw [isRectUpperHessenberg_iff.mp h.isRectUpperHessenberg_M r j (by omega), mul_zero]
+
 /-- Induced inexact Lanczos relation
 `(Aᵀ * A + inexactNormalPerturb A E F U V) * V.firstCols = V * (Lᵀ * M)`. -/
 theorem inexactNormal_mul_firstCols (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     (Aᵀ * A + inexactNormalPerturb A E F U V) * V.firstCols = V * (Lᵀ * M) := by
   rw [transpose_mul_self_add_inexactNormalPerturb, Matrix.mul_assoc, h.mul_firstCols_V_eq,
     ← Matrix.mul_assoc, h.transpose_mul_U_eq, Matrix.mul_assoc]
+
 /-- Rank-1 tail splitting of `V * (Lᵀ * M)` into `V.firstCols * (L.firstColsᵀ * M)` plus the
 rank-1 continuation term along `V.col (Fin.last k)`. -/
 theorem mul_transpose_L_mul_M_eq (h : IsInexactGolubKahan A r₀ E F U V M L β) :
@@ -551,6 +611,7 @@ theorem mul_transpose_L_mul_M_eq (h : IsInexactGolubKahan A r₀ E F U V M L β)
         (by simpa using hj_lt)]
       simp [vecMulVec_apply, Pi.single_eq_of_ne hj]
   · exact Fin.elim0 (show Fin 0 from Nat.eq_zero_of_not_pos hk ▸ j)
+
 /-- Columnwise expansion of `inexactNormalPerturb A E F U V *ᵥ V.firstCols.col j`. -/
 theorem inexactNormalPerturb_mulVec_col (h : IsInexactGolubKahan A r₀ E F U V M L β)
     (j : Fin k) :
@@ -575,6 +636,7 @@ theorem inexactNormalPerturb_mulVec_col (h : IsInexactGolubKahan A r₀ E F U V 
   · intro i _ hi; by_contra hnot; push Not at hnot
     exact hi (by
       rw [col_apply, isRectUpperHessenberg_iff.mp h.isRectUpperHessenberg_M i j hnot, zero_smul])
+
 open scoped Matrix.Norms.L2Operator in
 /-- Euclidean spectral-norm bound on column `j` of the normal-equation perturbation action. -/
 theorem norm_inexactNormalPerturb_mulVec_col_le (h : IsInexactGolubKahan A r₀ E F U V M L β)
@@ -600,17 +662,20 @@ theorem norm_inexactNormalPerturb_mulVec_col_le (h : IsInexactGolubKahan A r₀ 
     rw [norm_smul, Real.norm_eq_abs]; refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
     exact (norm_toEuclideanLin_le_opNorm_mul (F i)ᵀ _).trans_eq
       (by rw [norm_toLp_col_eq_one h.transpose_U_mul_self i, mul_one])
+
 /-- When `F = 0`, `Matrix.IsInexactGolubKahan` induces `IsInexactArnoldi A E 0 V (Lᵀ * M)`. -/
 theorem isInexactArnoldi_zero (h : IsInexactGolubKahan A r₀ E 0 U V M L β) :
     IsInexactArnoldi A E 0 V (Lᵀ * M) := by
   refine ⟨h.transpose_V_mul_self, h.isRectUpperHessenberg_transpose_L_mul_M, ?_⟩
   rw [← inexactNormalPerturb_zero_eq_inexactArnoldiPerturb A E U V]
   exact h.inexactNormal_mul_firstCols
+
 private lemma toEuclideanLin_U_smul_single_zero
     (h : IsInexactGolubKahan A r₀ E F U V M L β) :
     U.toEuclideanLin (β • EuclideanSpace.single 0 1) = WithLp.toLp 2 r₀ := by
   apply WithLp.ofLp_injective 2
   simpa [toLpLin_apply, EuclideanSpace.single, PiLp.ofLp_single] using h.smul_col_zero
+
 /-- Left-basis residual isometry for projected inexact LSQR: `‖M s - β e₀‖ = ‖U (M s) - r₀‖`. -/
 theorem norm_ilsqr_residual_eq_U (h : IsInexactGolubKahan A r₀ E F U V M L β)
     (s : EuclideanSpace ℝ (Fin k)) :
@@ -618,6 +683,7 @@ theorem norm_ilsqr_residual_eq_U (h : IsInexactGolubKahan A r₀ E F U V M L β)
       ‖U.toEuclideanLin (M.toEuclideanLin s) - WithLp.toLp 2 r₀‖ := by
   rw [← h.isUnitaryCols_U.norm_toEuclideanLin (M.toEuclideanLin s - β • EuclideanSpace.single 0 1),
     map_sub, h.toEuclideanLin_U_smul_single_zero]
+
 /-- Full-space perturbed residual isometry for projected inexact LSQR:
 `‖M s - β e₀‖ = ‖(A + inexactPerturbRight E V.firstCols) (V.firstCols s) - r₀‖`. -/
 theorem norm_ilsqr_residual_eq (h : IsInexactGolubKahan A r₀ E F U V M L β)
@@ -632,6 +698,7 @@ theorem norm_ilsqr_residual_eq (h : IsInexactGolubKahan A r₀ E F U V M L β)
         (U * M).toEuclideanLin s := by rw [h.mul_firstCols_V_eq]
     simpa only [toEuclideanLin, toLpLin_mul_same, LinearMap.comp_apply] using hmul
   rw [hcomp, h.norm_ilsqr_residual_eq_U s]
+
 /-- Petrov–Galerkin Gram compression for inexact CGLS:
 `V.firstColsᵀ * (Aᵀ * A + inexactNormalPerturb A E F U V) * V.firstCols = L.firstColsᵀ * M`. -/
 theorem icgls_gram_compression (h : IsInexactGolubKahan A r₀ E F U V M L β) :
@@ -639,6 +706,7 @@ theorem icgls_gram_compression (h : IsInexactGolubKahan A r₀ E F U V M L β) :
       L.firstColsᵀ * M := by
   rw [Matrix.mul_assoc, h.inexactNormal_mul_firstCols, ← Matrix.mul_assoc,
     transpose_firstCols_mul_eq_topSquare h.transpose_V_mul_self, topSquare_transpose_mul]
+
 /-- Right-hand-side compression for inexact CGLS (`0 < k`):
 `V.firstColsᵀ *ᵥ ((A + inexactPerturbLeft F U)ᵀ *ᵥ r₀) = (L 0 0 * β) • Pi.single ⟨0, hk⟩ 1`. -/
 theorem icgls_rhs_compression (h : IsInexactGolubKahan A r₀ E F U V M L β) (hk : 0 < k) :
@@ -658,6 +726,7 @@ theorem icgls_rhs_compression (h : IsInexactGolubKahan A r₀ E F U V M L β) (h
     rw [mulVec_mulVec, h.transpose_mul_U_eq, ← mulVec_mulVec, hL0, mulVec_smul, hV0]
   rw [← h.smul_col_zero, hU0, mulVec_smul, mulVec_smul, hAtU_e0, mulVec_smul, mulVec_mulVec,
     h.transpose_firstCols_V_mul_self, one_mulVec, smul_smul, mul_comm]
+
 /-- Petrov–Galerkin residual orthogonality equivalence for inexact CGLS (`0 < k`). -/
 theorem icgls_petrovGalerkin_iff (h : IsInexactGolubKahan A r₀ E F U V M L β) (hk : 0 < k)
     (s : Fin k → ℝ) :
@@ -667,6 +736,7 @@ theorem icgls_petrovGalerkin_iff (h : IsInexactGolubKahan A r₀ E F U V M L β)
     rw [mulVec_mulVec, ← Matrix.mul_assoc,
       transpose_firstCols_mul_eq_topSquare h.transpose_V_mul_self, topSquare_transpose_mul]
   rw [mulVec_sub, h.icgls_rhs_compression hk, hmul, sub_eq_zero, eq_comm]
+
 /-- Exact Tikhonov objective reduction for hybrid inexact LSQR. -/
 theorem hybrid_ilsqr_objective_eq (h : IsInexactGolubKahan A r₀ E F U V M L β)
     (lam : ℝ) (s : EuclideanSpace ℝ (Fin k)) :
@@ -675,12 +745,14 @@ theorem hybrid_ilsqr_objective_eq (h : IsInexactGolubKahan A r₀ E F U V M L β
         (V.firstCols.toEuclideanLin s) := by
   rw [tikhonovObjective_def, tikhonovObjective_def, h.norm_ilsqr_residual_eq s,
     h.isUnitaryCols_firstCols_V.norm_toEuclideanLin s]
+
 /-- Damped Gram compression for hybrid inexact CGLS. -/
 theorem hybrid_icgls_gram_compression (h : IsInexactGolubKahan A r₀ E F U V M L β) (lam : ℝ) :
     V.firstColsᵀ * (Aᵀ * A + inexactNormalPerturb A E F U V + lam ^ 2 • 1) * V.firstCols =
       L.firstColsᵀ * M + lam ^ 2 • 1 := by
   rw [Matrix.mul_add, Matrix.add_mul, h.icgls_gram_compression, Matrix.mul_smul, Matrix.mul_one,
     Matrix.smul_mul, h.transpose_firstCols_V_mul_self]
+
 /-- Scalar Tikhonov shift invariance of the inexact normal-equation Lanczos relation. -/
 theorem inexactNormal_shift_mul_firstCols (h : IsInexactGolubKahan A r₀ E F U V M L β)
     (lam : ℝ) :
@@ -690,6 +762,7 @@ theorem inexactNormal_shift_mul_firstCols (h : IsInexactGolubKahan A r₀ E F U 
     rw [mul_firstCols, Matrix.mul_one]
   rw [Matrix.add_mul, h.inexactNormal_mul_firstCols, Matrix.smul_mul, Matrix.one_mul,
     Matrix.mul_add, Matrix.mul_smul, hI]
+
 /-- Subspace-diagonal plus scalar shift invariance of the inexact normal-equation Lanczos relation
 for any diagonal weight vector `d : Fin k → ℝ`. -/
 theorem inexactNormal_diag_shift_mul_firstCols (h : IsInexactGolubKahan A r₀ E F U V M L β)
@@ -723,6 +796,7 @@ private lemma abs_le_norm_piLpExtendByZero_sub {k : ℕ} (s : EuclideanSpace ℝ
     rw [LinearIsometry.piLpExtendByZero_castLEEmb_apply j.isLt.le s_j j]; simp
   rw [show |s j| = ‖(s_ext - s) j‖ by simp [hs_ext_j, Real.norm_eq_abs]]
   exact PiLp.norm_apply_le (s_ext - s) j
+
 private lemma norm_hessenberg_extend_sub_single_eq {k : ℕ}
     {M : Matrix (Fin (k + 1)) (Fin k) ℝ} (hM : M.IsRectUpperHessenberg)
     (β : ℝ) (j : Fin k) (s_j : EuclideanSpace ℝ (Fin (j : ℕ))) :
@@ -771,6 +845,7 @@ private lemma norm_hessenberg_extend_sub_single_eq {k : ℕ}
         β * (EuclideanSpace.single (0 : Fin (k + 1)) (1 : ℝ)).ofLp i = 0
     rw [hmul, hsum0, EuclideanSpace.single, PiLp.ofLp_single, Pi.single_eq_of_ne hi_ne0,
       mul_zero, sub_zero]
+
 /-- **Simoncini–Szyld unregularized prefix componentwise bound** (sharp factor `1`):
 `M.minSingularValue * |s j| ≤ ‖M_j.toEuclideanLin s_j - β • e₀‖`. -/
 theorem minSingularValue_mul_abs_le_prefix_residual {k : ℕ}
@@ -803,6 +878,7 @@ theorem minSingularValue_mul_abs_le_prefix_residual {k : ℕ}
   exact (mul_le_mul_of_nonneg_left (abs_le_norm_piLpExtendByZero_sub s j s_j)
     M.minSingularValue_nonneg).trans ((M.minSingularValue_mul_norm_le (s_ext - s)).trans
       (hpyth.trans_eq (norm_hessenberg_extend_sub_single_eq hM β j s_j)))
+
 open scoped Matrix.Norms.L2Operator in
 /-- **Simoncini–Szyld unregularized relaxation bound (cleared-denominator form)**. -/
 theorem sum_opNorm_mul_abs_le_of_prefix_residual {m n k : ℕ}
@@ -826,6 +902,7 @@ theorem sum_opNorm_mul_abs_le_of_prefix_residual {m n k : ℕ}
       _ ≤ (M.minSingularValue / (k : ℝ)) * ε := h1
       _ = M.minSingularValue * (ε / (k : ℝ)) := by ring
   exact (Finset.sum_le_sum fun j _ ↦ hterm j).trans_eq (by simp [mul_div_cancel₀ ε hk_pos.ne'])
+
 open scoped Matrix.Norms.L2Operator in
 /-- **Simoncini–Szyld unregularized relaxation bound (quotient form)** when all prefix residuals
 are nonzero. -/
@@ -859,6 +936,7 @@ private lemma inner_gram_add_sq_toEuclideanLin {k : ℕ} (M : Matrix (Fin (k + 1
   have hq := M.inner_toEuclideanLin_toEuclideanLin 1 x
   simpa only [conjTranspose_eq_transpose_of_trivial, Matrix.mul_one, toEuclideanLin, toLpLin_one,
     LinearMap.id_apply, real_inner_self_eq_norm_sq] using congrArg (· + lam ^ 2 * ‖x‖ ^ 2) hq.symm
+
 private lemma isPositive_gram_add_sq_toEuclideanLin {k : ℕ} (M : Matrix (Fin (k + 1)) (Fin k) ℝ)
     (lam : ℝ) : (Mᵀ * M + (lam ^ 2 : ℝ) • 1).toEuclideanLin.IsPositive := by
   have hsymm : (Mᵀ * M + (lam ^ 2 : ℝ) • 1).IsHermitian := by
@@ -867,6 +945,7 @@ private lemma isPositive_gram_add_sq_toEuclideanLin {k : ℕ} (M : Matrix (Fin (
       (PosSemidef.one.smul (sq_nonneg lam))).isHermitian
   refine ⟨isSymmetric_toEuclideanLin_iff.mpr hsymm, fun x ↦ ?_⟩
   rw [RCLike.re_to_real, inner_gram_add_sq_toEuclideanLin M lam x]; positivity
+
 private lemma minSingularValue_gram_add_sq_eq_eigenvalue {k : ℕ} (hk : 0 < k)
     (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (lam : ℝ) :
     let hT := isPositive_gram_add_sq_toEuclideanLin M lam
@@ -885,6 +964,7 @@ private lemma minSingularValue_gram_add_sq_eq_eigenvalue {k : ℕ} (hk : 0 < k)
     ⟨k - 1, Nat.sub_one_lt_of_lt hk⟩
   rw [minSingularValue_def, Fintype.card_fin]
   exact (sq_eq_sq₀ (T.singularValues_nonneg _) (hμ_nn _)).mp hsq
+
 /-- Damped Gram lower singular-value bound `lam ^ 2 ≤ (Mᵀ * M + lam ^ 2 • 1).minSingularValue`
 when `0 < k`. -/
 theorem sq_le_minSingularValue_gram_add_sq {k : ℕ} (hk : 0 < k)
@@ -901,11 +981,13 @@ theorem sq_le_minSingularValue_gram_add_sq {k : ℕ} (hk : 0 < k)
     simpa [v, real_inner_smul_left, real_inner_self_eq_norm_sq, hv_norm] using h1
   rw [minSingularValue_gram_add_sq_eq_eigenvalue hk M lam, heig]
   exact le_add_of_nonneg_left (sq_nonneg _)
+
 /-- Strict positivity of `(Mᵀ * M + lam ^ 2 • 1).minSingularValue` when `0 < k` and `lam ≠ 0`. -/
 theorem minSingularValue_gram_add_sq_pos {k : ℕ} (hk : 0 < k)
     (M : Matrix (Fin (k + 1)) (Fin k) ℝ) {lam : ℝ} (hlam : lam ≠ 0) :
     0 < (Mᵀ * M + (lam ^ 2 : ℝ) • 1).minSingularValue :=
   (sq_pos_of_ne_zero hlam).trans_le (sq_le_minSingularValue_gram_add_sq hk M lam)
+
 private lemma minSingularValue_gram_add_sq_mul_norm_sq_le {k : ℕ}
     (M : Matrix (Fin (k + 1)) (Fin k) ℝ) (lam : ℝ) (x : EuclideanSpace ℝ (Fin k)) :
     (Mᵀ * M + (lam ^ 2 : ℝ) • 1).minSingularValue * ‖x‖ ^ 2 ≤
@@ -922,6 +1004,7 @@ private lemma minSingularValue_gram_add_sq_mul_norm_sq_le {k : ℕ}
         (Fin.le_iff_val_le_val.mpr (Nat.le_sub_one_of_lt i.isLt))) (x := x) (by simp)
     rw [RCLike.re_to_real, inner_gram_add_sq_toEuclideanLin M lam x] at hle
     rwa [minSingularValue_gram_add_sq_eq_eigenvalue hk M lam]
+
 /-- Strict positivity of `augResNorm M β lam s` whenever `β ≠ 0` and `lam ≠ 0`. -/
 theorem augResNorm_pos_of_beta_ne_zero {m k : ℕ} (M : Matrix (Fin (m + 1)) (Fin k) ℝ)
     {β lam : ℝ} (hβ : β ≠ 0) (hlam : lam ≠ 0) (s : EuclideanSpace ℝ (Fin k)) :
@@ -1024,17 +1107,22 @@ end SimonciniSzyldBounds
 
 section Witnesses
 private def witnessE : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ := fun _ ↦ 1
+
 private def witnessM : Matrix (Fin 2) (Fin 1) ℝ := of fun i _ ↦ if i = 0 then 2 else 0
+
 private lemma witnessE_ne_zero : witnessE ≠ 0 := fun h0 ↦ by
   have h1 := Matrix.ext_iff.mpr (congrFun h0 0) 0 0; norm_num [witnessE] at h1
+
 private lemma isRectUpperHessenberg_witnessM : witnessM.IsRectUpperHessenberg :=
   isRectUpperHessenberg_iff.mpr fun i j hij ↦ by fin_cases i <;> fin_cases j <;> omega
+
 private lemma mul_firstCols_witnessM :
     ((1 : Matrix (Fin 2) (Fin 2) ℝ) +
         inexactPerturbRight witnessE (1 : Matrix (Fin 2) (Fin 2) ℝ).firstCols) *
       (1 : Matrix (Fin 2) (Fin 2) ℝ).firstCols = (1 : Matrix (Fin 2) (Fin 2) ℝ) * witnessM := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [witnessE, witnessM, Matrix.mul_apply, Matrix.one_apply, mulVec, dotProduct]; norm_num
+
 /-- Concrete `Fin 2 × Fin 2` (`k = 1`) positive (`E ≠ 0`, `F ≠ 0`) and negative witnesses for
 `Matrix.IsInexactGolubKahan`. -/
 theorem exists_isInexactGolubKahan_and_not_fin_two :
@@ -1061,6 +1149,7 @@ theorem exists_isInexactGolubKahan_and_not_fin_two :
   · ext i j; fin_cases i <;> fin_cases j <;>
       simp [F, L, Matrix.mul_apply, Matrix.one_apply, mulVec, dotProduct] <;> norm_num
   · have h0 := Matrix.ext_iff.mpr h.transpose_U_mul_self 0 0; norm_num at h0
+
 /-- Concrete `Fin 2 × Fin 2` (`k = 1`) positive and negative witnesses for
 `Matrix.IsInexactArnoldi`. -/
 theorem exists_isInexactArnoldi_and_not_fin_two :

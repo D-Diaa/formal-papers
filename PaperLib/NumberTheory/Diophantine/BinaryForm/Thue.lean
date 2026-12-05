@@ -225,6 +225,7 @@ def smulGL (A : GL (Fin 2) ℤ) : ProjectiveIntPair ≃ ProjectiveIntPair where
     smulGL A (mk u v) = mk (A.1 0 0 * u + A.1 0 1 * v) (A.1 1 0 * u + A.1 1 1 * v) := by rfl
 
 @[simp] theorem smulGL_symm (A : GL (Fin 2) ℤ) : (smulGL A).symm = smulGL A⁻¹ := by rfl
+
 @[simp] theorem smulGL_one_apply (q : ProjectiveIntPair) : smulGL 1 q = q := smulGLFun_one q
 
 /-- `smulGL` is a left group action of `GL (Fin 2) ℤ` on `ProjectiveIntPair`. -/

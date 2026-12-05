@@ -270,6 +270,7 @@ instance instAddMonoidHomClass : AddMonoidHomClass (X.Hom Y) X Y where
   map_zero f := f.map_zero'
 
 @[simp, grind =] theorem coe_toAddMonoidHom (f : X.Hom Y) : ⇑f.toAddMonoidHom = f := rfl
+
 @[simp, grind =] theorem toAddMonoidHom_apply (f : X.Hom Y) (x : X) :
     f.toAddMonoidHom x = f x := rfl
 
@@ -304,6 +305,7 @@ theorem continuous (f : X.Hom Y) : Continuous f := (f.contMDiff 1).continuous
     (g.comp f) x = g (f x) := rfl
 
 @[simp, grind =] theorem id_comp (f : X.Hom Y) : (Hom.id Y).comp f = f := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem comp_id (f : X.Hom Y) : f.comp (Hom.id X) = f := ext fun _ ↦ rfl
 
 theorem comp_assoc (h : Z.Hom W) (g : Y.Hom Z) (f : X.Hom Y) :
@@ -361,6 +363,7 @@ instance instAddCommGroup : AddCommGroup (X.Hom Y) :=
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 @[simp, grind =] theorem zero_comp (f : X.Hom Y) : (0 : Y.Hom Z).comp f = 0 := ext fun _ ↦ rfl
+
 @[simp, grind =] theorem comp_zero (g : Y.Hom Z) : g.comp (0 : X.Hom Y) = 0 :=
   ext fun _ ↦ map_zero g
 
@@ -389,6 +392,7 @@ instance instRingEnd (X : ComplexTorus.{u}) : Ring X.End where
   mul_zero := Hom.comp_zero
 
 theorem End.one_def (X : ComplexTorus.{u}) : (1 : X.End) = Hom.id X := rfl
+
 theorem End.mul_def {X : ComplexTorus.{u}} (f g : X.End) : f * g = f.comp g := rfl
 
 /-! #### Analytic representation (Birkenhake–Lange, Proposition 1.2.1) -/
@@ -1169,10 +1173,13 @@ def refl (X : ComplexTorus.{u}) : X.Iso X := ⟨Hom.id X, Hom.id X, Hom.id_comp 
     rw [Hom.comp_assoc, ← Hom.comp_assoc e₁.hom, e₁.hom_comp_inv, Hom.id_comp, e₂.hom_comp_inv]
 
 @[simp, grind =] theorem refl_hom (X : ComplexTorus.{u}) : (Iso.refl X).hom = Hom.id X := rfl
+
 @[simp, grind =] theorem symm_hom {X : ComplexTorus.{u}} {Y : ComplexTorus.{v}} (e : X.Iso Y) :
     e.symm.hom = e.inv := rfl
+
 @[simp, grind =] theorem symm_inv {X : ComplexTorus.{u}} {Y : ComplexTorus.{v}} (e : X.Iso Y) :
     e.symm.inv = e.hom := rfl
+
 @[simp, grind =] theorem trans_hom {X : ComplexTorus.{u}} {Y : ComplexTorus.{v}}
     {Z : ComplexTorus.{w}} (e₁ : X.Iso Y) (e₂ : Y.Iso Z) :
     (e₁.trans e₂).hom = e₂.hom.comp e₁.hom := rfl

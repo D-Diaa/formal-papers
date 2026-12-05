@@ -229,10 +229,13 @@ theorem erealBregmanDiv_sub_three_point_of_isLegendre [FiniteDimensional ℝ E] 
 $S_R^{p, q}(u, v) = D_R^q(u, v) + D_R^p(v, u)$ with anchor slopes $p$ at $u$ and $q$ at $v$. -/
 @[expose] noncomputable def erealSymmBregmanDiv (R : E → EReal) (p q u v : E) : ℝ :=
   subgradBregman R q u v + subgradBregman R p v u
+
 theorem erealSymmBregmanDiv_def (R : E → EReal) (p q u v : E) :
     erealSymmBregmanDiv R p q u v = subgradBregman R q u v + subgradBregman R p v u := rfl
+
 @[simp, grind =] theorem erealSymmBregmanDiv_self (R : E → EReal) (p q u : E) :
     erealSymmBregmanDiv R p q u u = 0 := by simp [erealSymmBregmanDiv_def]
+
 theorem erealSymmBregmanDiv_comm (R : E → EReal) (p q u v : E) :
     erealSymmBregmanDiv R p q u v = erealSymmBregmanDiv R q p v u := add_comm _ _
 
@@ -363,24 +366,32 @@ private lemma lsc_ite_of_isClosed {X : Type*} [TopologicalSpace X] {s : Set X}
 $\omega_{\mathrm{BS}}(x) = x \log x$ for $x \ge 0$ (with $0 \log 0 = 0$) and $\top$ for $x < 0$. -/
 @[expose] noncomputable def boltzmannShannon1D : ℝ → EReal :=
   fun x ↦ if 0 ≤ x then ((x * Real.log x : ℝ) : EReal) else ⊤
+
 theorem boltzmannShannon1D_def (x : ℝ) :
     boltzmannShannon1D x = if 0 ≤ x then ((x * Real.log x : ℝ) : EReal) else ⊤ := rfl
+
 theorem boltzmannShannon1D_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
     boltzmannShannon1D x = ((x * Real.log x : ℝ) : EReal) := ite_eq_left hx
+
 theorem boltzmannShannon1D_of_neg {x : ℝ} (hx : x < 0) :
     boltzmannShannon1D x = ⊤ := ite_eq_right (not_le.mpr hx)
+
 @[simp, grind =] theorem boltzmannShannon1D_zero : boltzmannShannon1D 0 = 0 := by
   simp [boltzmannShannon1D_def]
+
 @[simp, grind =] theorem boltzmannShannon1D_one : boltzmannShannon1D 1 = 0 := by
   simp [boltzmannShannon1D_def]
+
 private lemma boltzmannShannon1D_ne_bot (x : ℝ) : boltzmannShannon1D x ≠ ⊥ := by
   by_cases hx : 0 ≤ x
   · rw [boltzmannShannon1D_of_nonneg hx]; exact EReal.coe_ne_bot _
   · rw [boltzmannShannon1D_of_neg (lt_of_not_ge hx)]; exact top_ne_bot
+
 theorem effDom_boltzmannShannon1D : {x : ℝ | boltzmannShannon1D x ≠ ⊤} = Ici 0 := by
   ext x; refine ⟨fun h ↦ ?_, fun hx ↦ ?_⟩
   · by_contra hlt; exact h (boltzmannShannon1D_of_neg (lt_of_not_ge hlt))
   · change boltzmannShannon1D x ≠ ⊤; rw [boltzmannShannon1D_of_nonneg hx]; exact EReal.coe_ne_top _
+
 theorem interior_effDom_boltzmannShannon1D :
     interior {x : ℝ | boltzmannShannon1D x ≠ ⊤} = Ioi 0 := by
   rw [effDom_boltzmannShannon1D, interior_Ici]
@@ -682,22 +693,29 @@ section CounterexampleAndWitnesses
 $\phi(x_0, x_1) = \frac{1}{2} x_0^2$ when $x_1 = 0$ and $\top$ when $x_1 \ne 0$. -/
 @[expose] noncomputable def lineQuad2D : EuclideanSpace ℝ (Fin 2) → EReal :=
   fun x ↦ if x 1 = 0 then (((1 / 2 : ℝ) * (x 0) ^ 2 : ℝ) : EReal) else ⊤
+
 theorem lineQuad2D_def (x : EuclideanSpace ℝ (Fin 2)) :
     lineQuad2D x = if x 1 = 0 then (((1 / 2 : ℝ) * (x 0) ^ 2 : ℝ) : EReal) else ⊤ := rfl
+
 theorem lineQuad2D_of_eq_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : x 1 = 0) :
     lineQuad2D x = (((1 / 2 : ℝ) * (x 0) ^ 2 : ℝ) : EReal) := ite_eq_left hx
+
 theorem lineQuad2D_of_ne_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : x 1 ≠ 0) :
     lineQuad2D x = ⊤ := ite_eq_right hx
+
 @[simp, grind =] theorem lineQuad2D_zero : lineQuad2D 0 = 0 := by simp [lineQuad2D_def]
+
 private lemma lineQuad2D_ne_bot (x : EuclideanSpace ℝ (Fin 2)) : lineQuad2D x ≠ ⊥ := by
   by_cases hx : x 1 = 0
   · rw [lineQuad2D_of_eq_zero hx]; exact EReal.coe_ne_bot _
   · rw [lineQuad2D_of_ne_zero hx]; exact top_ne_bot
+
 theorem effDom_lineQuad2D :
     {z : EuclideanSpace ℝ (Fin 2) | lineQuad2D z ≠ ⊤} = {z | z 1 = 0} := by
   ext z; refine ⟨fun h ↦ ?_, fun hz ↦ ?_⟩
   · by_contra hne; exact h (lineQuad2D_of_ne_zero hne)
   · change lineQuad2D z ≠ ⊤; rw [lineQuad2D_of_eq_zero hz]; exact EReal.coe_ne_top _
+
 private def lineAxisSubspace : Submodule ℝ (EuclideanSpace ℝ (Fin 2)) where
   carrier := {z | z 1 = 0}
   add_mem' {a b} ha hb := by
@@ -774,9 +792,11 @@ and its subdifferential is multi-valued). -/
 theorem not_isEssentiallySmooth_lineQuad2D : ¬ IsEssentiallySmooth lineQuad2D := fun h ↦ by
   obtain ⟨x, hx⟩ := h.nonempty_interior_effDom
   rw [interior_effDom_lineQuad2D_eq_empty] at hx; exact hx
+
 /-- `lineQuad2D` is not of Legendre type. -/
 theorem not_isLegendre_lineQuad2D : ¬ IsLegendre lineQuad2D := fun h ↦
   not_isEssentiallySmooth_lineQuad2D h.isEssentiallySmooth
+
 /-- At every point $x$ on the horizontal axis ($x_1 = 0$) and for every $t \in \mathbb{R}$,
 $(x_0, t)$ belongs to $\partial(\text{`lineQuad2D`})(x)$. -/
 theorem mem_subdifferential_lineQuad2D {x : EuclideanSpace ℝ (Fin 2)} (hx : x 1 = 0) (t : ℝ) :
@@ -794,6 +814,7 @@ theorem mem_subdifferential_lineQuad2D {x : EuclideanSpace ℝ (Fin 2)} (hx : x 
     rw [innerₗ_apply_apply, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
     simp [hz1, hx, mul_comm]
   rw [hin]; nlinarith [sq_nonneg (z 0 - x 0)]
+
 /-- At every point $x$ on the horizontal axis ($x_1 = 0$), the convex subdifferential
 $\partial(\text{`lineQuad2D`})(x)$ is infinite. -/
 theorem infinite_subdifferential_lineQuad2D {x : EuclideanSpace ℝ (Fin 2)} (hx : x 1 = 0) :
@@ -803,6 +824,7 @@ theorem infinite_subdifferential_lineQuad2D {x : EuclideanSpace ℝ (Fin 2)} (hx
     have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h; simpa [f] using h1
   exact (Set.infinite_range_of_injective hf_inj).mono
     (by rintro _ ⟨t, rfl⟩; exact mem_subdifferential_lineQuad2D hx t)
+
 /-- Positive `[Nontrivial]` witness for `subgradBregman` and `erealSymmBregmanDiv`: on any
 nontrivial real inner product space, `halfNormSq` achieves strictly positive subgradient and
 symmetrized Bregman divergences. -/
@@ -815,6 +837,7 @@ theorem exists_subgradBregman_pos {E : Type*} [NormedAddCommGroup E]
   refine ⟨v, 0, ?_, ?_⟩
   · rw [subgradBregman_halfNormSq, sub_zero]; positivity
   · rw [erealSymmBregmanDiv_eq_inner, sub_zero, real_inner_self_eq_norm_sq]; exact hpos
+
 /-- Negative separation witness for `subgradBregman`: when $p \notin \partial R(y)$,
 $D_R^p(x, y)$ can be strictly negative ($R(z) = |z|$ on $\mathbb{R}$, $p = 2 \notin
 \partial|\cdot|(0)$). -/

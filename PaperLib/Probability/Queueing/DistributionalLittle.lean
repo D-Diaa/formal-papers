@@ -280,6 +280,7 @@ theorem map_stationary_eq_mixedPoisson (h : IsPoissonFIFOQueue lam E T D P X P')
 theorem hasLaw_stationary_mixedPoisson (h : IsPoissonFIFOQueue lam E T D P X P') :
     HasLaw X (mixedPoissonMeasure ((P.map T).map (lam • ·))) P' :=
   ⟨h.aemeasurable_stationary, h.map_stationary_eq_mixedPoisson⟩
+
 /-- Keilson–Servi distributional form of Little's law on `z ∈ [0, 1]`. -/
 theorem pgf_eq_laplace_sojourn (h : IsPoissonFIFOQueue lam E T D P X P') {z : ℝ}
     (hz : z ∈ Set.Icc (0 : ℝ) 1) :
@@ -287,6 +288,7 @@ theorem pgf_eq_laplace_sojourn (h : IsPoissonFIFOQueue lam E T D P X P') {z : �
   have : IsProbabilityMeasure P := h.isProbabilityMeasure
   exact distributional_little_law_of_hasLaw_mixedPoisson h.measurable_sojourn.aemeasurable
     h.hasLaw_stationary_mixedPoisson hz
+
 /-- Laplace-inversion form of Keilson–Servi's distributional Little's law on `u ∈ [0, lam]`. -/
 theorem laplace_sojourn_eq_pgf (h : IsPoissonFIFOQueue lam E T D P X P') {u : ℝ}
     (hu : u ∈ Set.Icc (0 : ℝ) (lam : ℝ)) :
@@ -297,6 +299,7 @@ theorem laplace_sojourn_eq_pgf (h : IsPoissonFIFOQueue lam E T D P X P') {u : �
     ← laplaceTransform_eq_pgf_mixedPoissonMeasure_map_smul (P.map T) h.rate_pos hu,
     TauCeti.laplaceTransform_apply, integral_map h.measurable_sojourn.aemeasurable (by fun_prop)]
   congr 1 with ω; ring_nf
+
 /-- Lower-Lebesgue classical Little's law: `∫⁻ ω', X ω' ∂P' = lam * ∫⁻ ω, T ω ∂P`. -/
 theorem lintegral_stationary_eq_rate_mul_lintegral_sojourn
     (h : IsPoissonFIFOQueue lam E T D P X P') :
@@ -307,6 +310,7 @@ theorem lintegral_stationary_eq_rate_mul_lintegral_sojourn
           h.aemeasurable_stationary],
     lintegral_mixedPoissonMeasure_map_smul,
     lintegral_map' (by fun_prop) h.measurable_sojourn.aemeasurable]
+
 /-- In any `IsPoissonFIFOQueue`, `X` is integrable under `P'` iff `T` is integrable under `P`. -/
 theorem integrable_stationary_iff_integrable_sojourn
     (h : IsPoissonFIFOQueue lam E T D P X P') :
@@ -318,6 +322,7 @@ theorem integrable_stationary_iff_integrable_sojourn
   have hT : Integrable (fun t : ℝ≥0 ↦ (t : ℝ)) (P.map T) ↔ Integrable (fun ω ↦ (T ω : ℝ)) P := by
     rw [integrable_map_measure (by fun_prop) h.measurable_sojourn.aemeasurable]; rfl
   exact hX.trans ((integrable_natCast_mixedPoissonMeasure_map_smul_iff h.rate_pos).trans hT)
+
 /-- Classical Little's law (`E[X] = λ E[T]`) deduced from Keilson–Servi's mixed-Poisson law. -/
 theorem integral_stationary_eq_rate_mul_integral_sojourn
     (h : IsPoissonFIFOQueue lam E T D P X P') :
@@ -406,10 +411,12 @@ theorem mixedPoissonMeasure_map_smul_nnrealExpMeasure {lam mu : ℝ≥0} (hlam :
 def mm1PoissonFIFOMeasure (lam mu : ℝ≥0) : Measure (ℝ≥0 × (ℕ → ℝ≥0)) :=
   (nnrealExpMeasure ((mu : ℝ) - (lam : ℝ))).prod
     (Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure (lam : ℝ))
+
 /-- Definitional unfolding of `mm1PoissonFIFOMeasure`. -/
 theorem mm1PoissonFIFOMeasure_def (lam mu : ℝ≥0) :
     mm1PoissonFIFOMeasure lam mu = (nnrealExpMeasure ((mu : ℝ) - (lam : ℝ))).prod
       (Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure (lam : ℝ)) := by rfl
+
 /-- For `0 < lam < mu`, `mm1PoissonFIFOMeasure lam mu` is a probability measure. -/
 theorem isProbabilityMeasure_mm1PoissonFIFOMeasure {lam mu : ℝ≥0} (hlam : 0 < lam)
     (hlam_mu : lam < mu) : IsProbabilityMeasure (mm1PoissonFIFOMeasure lam mu) := by
@@ -418,6 +425,7 @@ theorem isProbabilityMeasure_mm1PoissonFIFOMeasure {lam mu : ℝ≥0} (hlam : 0 
   have : IsProbabilityMeasure (nnrealExpMeasure (lam : ℝ)) :=
     isProbabilityMeasure_nnrealExpMeasure (by exact_mod_cast hlam)
   rw [mm1PoissonFIFOMeasure_def]; infer_instance
+
 private lemma map_fst_mm1 {lam mu : ℝ≥0} (hlam : 0 < lam) (hlam_mu : lam < mu) :
     (mm1PoissonFIFOMeasure lam mu).map Prod.fst = nnrealExpMeasure ((mu : ℝ) - (lam : ℝ)) := by
   have : IsProbabilityMeasure (nnrealExpMeasure ((mu : ℝ) - (lam : ℝ))) :=
@@ -526,6 +534,7 @@ theorem mm1_integral_stationary_eq {lam mu : ℝ≥0} (hlam : 0 < lam) (hlam_mu 
       rw [hcomp, ← Measure.map_map measurable_coe_nnreal_real measurable_fst,
         map_fst_mm1 hlam hlam_mu, map_coe_nnrealExpMeasure]⟩
   rw [hlaw_fst.integral_eq, integral_id_expMeasure hsub, ← div_eq_mul_inv]
+
 private lemma ae_renewalCountNat_coupledFirstArrival {lam : ℝ≥0} (hlam : 0 < lam) :
     (fun ω : ℕ → ℝ≥0 ↦ renewalCountNat (fun n u ↦ u n) (ω 0) ω) =ᵐ[
       Measure.infinitePi fun _ : ℕ ↦ nnrealExpMeasure (lam : ℝ)] fun _ ↦ 1 := by

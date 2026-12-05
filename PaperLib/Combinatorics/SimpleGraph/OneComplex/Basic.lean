@@ -113,7 +113,9 @@ def reverse : G.EdgeOrientation where
   mk_eq e := by rw [Sym2.eq_swap, orient.mk_eq]
 
 @[simp] theorem reverse_src (e : G.edgeSet) : orient.reverse.src e = orient.dst e := rfl
+
 @[simp] theorem reverse_dst (e : G.edgeSet) : orient.reverse.dst e = orient.src e := rfl
+
 @[simp] theorem reverse_reverse : orient.reverse.reverse = orient := rfl
 
 end EdgeOrientation
@@ -427,6 +429,7 @@ def descend {α : Type*} (fV : V → α) (fE : G.edgeSet → unitInterval → α
   G.descendWith G.defaultOrientation fV fE h₀ h₁
 
 theorem vertexMap_def (v : V) : G.vertexMap v = G.vertexMapWith G.defaultOrientation v := rfl
+
 theorem edgeMap_def (e : G.edgeSet) (t : unitInterval) :
     G.edgeMap e t = G.edgeMapWith G.defaultOrientation e t := rfl
 
@@ -703,8 +706,11 @@ def innerEdges (F : Set G.edgeSet) : Set G.OneComplex := ⋃ e ∈ F, G.innerEdg
 def innerEdgeSet : Set G.OneComplex := G.innerEdges Set.univ
 
 theorem topologicalEdge_def (e : G.edgeSet) : G.topologicalEdge e = Set.range (G.edgeMap e) := rfl
+
 theorem innerEdge_def (e : G.edgeSet) : G.innerEdge e = G.edgeMap e '' Set.Ioo 0 1 := rfl
+
 theorem innerEdges_def (F : Set G.edgeSet) : G.innerEdges F = ⋃ e ∈ F, G.innerEdge e := rfl
+
 theorem innerEdgeSet_def : G.innerEdgeSet = G.innerEdges Set.univ := rfl
 
 @[simp] theorem edgeMap_mem_topologicalEdge (e : G.edgeSet) (t : unitInterval) :

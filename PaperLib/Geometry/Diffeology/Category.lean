@@ -85,6 +85,7 @@ theorem isPlotOn_iff_dSmooth_domRestrict {n : ℕ} {U : Set 𝔼ⁿ} {p : 𝔼�
   refine ⟨fun hp m q hq ↦ ?_, fun hp ↦ isPlotOn_iff.mpr fun {m} f hfu hf ↦ ?_⟩
   · exact hp.isPlot_comp (fun z _ ↦ (q z).2) (isPlot_subtype_iff.mp hq).contDiff
   · exact hp m (fun z ↦ ⟨f z, hfu (mem_univ z)⟩) (isPlot_subtype_iff.mpr hf.isPlot)
+
 /-- On an open subset `U ⊆ 𝔼ⁿ`, a map `f : 𝔼ⁿ → E` into a smooth-compatible real normed space `E`
 has diffeologically smooth restriction `U.domRestrict f` if and only if `f` is `C^∞` on `U`. -/
 theorem dSmooth_open_iff_contDiffOn {n : ℕ} {U : Set 𝔼ⁿ} (hU : IsOpen U) {E : Type*}
@@ -108,6 +109,7 @@ theorem dSmooth_open_iff_contDiffOn {n : ℕ} {U : Set 𝔼ⁿ} (hU : IsOpen U) 
     exact ((hball_cd x (Metric.mem_ball_self hε)).contDiffAt
       (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hε))).contDiffWithinAt
   · exact (hf.comp_contDiff (isPlot_subtype_iff.mp hp).contDiff (fun z ↦ (p z).2)).isPlot
+
 /-- Precomposing a diffeologically smooth map `p : U → X` on `U ⊆ 𝔼ⁿ` with a `C^∞` map
 `f : V → U` on an open set `V ⊆ 𝔼ᵐ` yields a diffeologically smooth map `V → X`. -/
 theorem dSmooth_open_comp_contDiffOn {n m : ℕ} {U : Set 𝔼ⁿ} {V : Set 𝔼ᵐ} (hV : IsOpen V)
@@ -115,6 +117,7 @@ theorem dSmooth_open_comp_contDiffOn {n m : ℕ} {U : Set 𝔼ⁿ} {V : Set 𝔼
     (hfu : MapsTo f V U) :
     DSmooth (fun x : V ↦ p ⟨f x.1, hfu x.2⟩) :=
   hp.comp (((dSmooth_open_iff_contDiffOn hV).mpr hf).subtype_mk fun x ↦ hfu x.2)
+
 /-- Open-cover locality for smooth maps on an open domain `U ⊆ 𝔼ⁿ`: `p : U → X` is smooth if and
 only if every point of `U` has an open neighborhood `V ⊆ U` on which the restriction of `p` is
 smooth. -/
@@ -127,6 +130,7 @@ theorem dSmooth_open_iff_exists_open_cover {n : ℕ} {U : Set 𝔼ⁿ} (hU : IsO
   obtain ⟨V, hV, hqzV, hVU, hpV⟩ := hp (q z)
   refine ⟨(Subtype.val ∘ q) ⁻¹' V, hV.preimage hq_cd.continuous, hqzV, fun {k g} hgv hg ↦ ?_⟩
   exact hpV k (fun w ↦ ⟨(q (g w)).1, hgv w⟩) (isPlot_subtype_iff.mpr (hq_cd.comp hg).isPlot)
+
 /-- Indexed open-cover locality: if `(V i)_{i : ι}` is an open cover of `U ⊆ 𝔼ⁿ`, then `p : U → X`
 is smooth if and only if its restriction to each `V i` is smooth. -/
 theorem dSmooth_open_iff_of_iUnion_eq {n : ℕ} {ι : Type*} {U : Set 𝔼ⁿ} {V : ι → Set 𝔼ⁿ}
@@ -140,6 +144,7 @@ theorem dSmooth_open_iff_of_iUnion_eq {n : ℕ} {ι : Type*} {U : Set 𝔼ⁿ} {
     have hxU : x.1 ∈ ⋃ i, V i := by rw [hU]; exact x.2
     obtain ⟨i, hi⟩ := mem_iUnion.mp hxU
     exact ⟨V i, hV i, hi, hU ▸ subset_iUnion V i, h i⟩
+
 /-- Universal characterization of `dTopology`: `dTopology ≤ t` if and only if every plot of `X` is
 continuous into `(X, t)`. -/
 theorem dTopology_le_iff_forall_isPlot_continuous {t : TopologicalSpace X} :
@@ -148,6 +153,7 @@ theorem dTopology_le_iff_forall_isPlot_continuous {t : TopologicalSpace X} :
   rw [TopologicalSpace.le_def]
   exact ⟨fun h n p hp ↦ continuous_def.mpr fun u hu ↦ isOpen_iff_preimages_plots.mp (h u hu) n p hp,
     fun h u hu ↦ isOpen_iff_preimages_plots.mpr fun n p hp ↦ continuous_def.mp (h n p hp) u hu⟩
+
 /-- If `U ⊆ X` is `D`-open in `X` and `V ⊆ U` is `D`-open in the subspace diffeology on `U`, then
 `Subtype.val '' V` is `D`-open in `X`. -/
 theorem isOpen_dTopology_image_subtype_val {U : Set X} (hU : IsOpen[dTopology] U)
@@ -158,6 +164,7 @@ theorem isOpen_dTopology_image_subtype_val {U : Set X} (hU : IsOpen[dTopology] U
   obtain ⟨W, hW, rfl⟩ := hV
   rw [Subtype.image_preimage_coe]
   exact hU.inter hW
+
 /-- Every connected component of a diffeological space in its `D`-topology is `D`-open. -/
 theorem isOpen_dTopology_connectedComponent (x : X) :
     IsOpen[dTopology] (@connectedComponent X dTopology x) := by
@@ -177,6 +184,7 @@ theorem isOpen_dTopology_connectedComponent (x : X) :
       eq_univ_iff_forall.mpr fun z ↦ hsub (mem_image_of_mem p (mem_univ z))
     rw [heq]; exact isOpen_univ
   · rw [not_nonempty_iff_eq_empty.mp hne]; exact isOpen_empty
+
 /-- Every connected component of a diffeological space in its `D`-topology is `D`-clopen. -/
 theorem isClopen_dTopology_connectedComponent (x : X) :
     @IsClopen X dTopology (@connectedComponent X dTopology x) :=
@@ -227,6 +235,7 @@ def generateFromOpens {X : Type*}
       · exact Or.inl ⟨x, hx.mono inter_subset_left⟩
       · exact Or.inr ⟨k, W, q, f, hq, hf.mono inter_subset_left, fun _ hy ↦ hfw hy.1,
           fun y hy ↦ hqf y hy.1⟩ }
+
 /-- Local factorization characterization of plots of `generateFromOpens g`. -/
 theorem isPlot_generateFromOpens_iff {X : Type*}
     {g : Set ((k : ℕ) × (W : TopologicalSpace.Opens 𝔼ᵏ) × (W → X))} {n : ℕ} {p : 𝔼ⁿ → X} :
@@ -239,6 +248,7 @@ theorem isPlot_generateFromOpens_iff {X : Type*}
   refine ⟨fun hp z ↦ ?_, fun hp z _ ↦ ?_⟩
   · obtain ⟨v, hv, hzv, _, h⟩ := hp z (mem_univ z); exact ⟨v, hv, hzv, h⟩
   · obtain ⟨v, hv, hzv, h⟩ := hp z; exact ⟨v, hv, hzv, subset_univ _, h⟩
+
 /-- Universal property of `generateFromOpens g`: `generateFromOpens g ≤ d` if and only if every
 generator `q : W → X` in `g` is smooth into `(X, d)`. -/
 theorem generateFromOpens_le_iff {X : Type*}
@@ -262,6 +272,7 @@ theorem generateFromOpens_le_iff {X : Type*}
         isPlot_subtype_iff.mpr (hf.comp_contDiff hr fun w ↦ hrv (mem_univ w)).isPlot
       have heq : q ∘ s = p ∘ r := funext fun w ↦ hqf (r w) (hrv (mem_univ w))
       exact heq ▸ h k W q hq m s hs
+
 /-- Open-domain smoothness into `generateFromOpens g`: on an open subset `U ⊆ 𝔼ⁿ`, a map
 `p : U → X` is smooth for `generateFromOpens g` if and only if around every point of `U`, `p` is
 either locally constant or locally factors smoothly through some generator in `g`. -/
@@ -343,6 +354,7 @@ theorem isPlot_generateFrom_iff {X : Type*} {g : Set ((k : ℕ) × (𝔼ᵏ → 
     · exact ⟨v, hv, hzv, Or.inl h⟩
     · exact ⟨v, hv, hzv, Or.inr ⟨k, ⊤, fun y ↦ q y.1, f, ⟨k, q, hq, rfl⟩, hf,
         fun _ _ ↦ trivial, fun y hy ↦ hqf hy⟩⟩
+
 /-- For a covering generating family `g` on `X`, a map `p : 𝔼ⁿ → X` is a plot of
 `DiffeologicalSpace.generateFrom g` if and only if it locally factors smoothly through some
 generator in `g` around every point of `𝔼ⁿ`. -/
@@ -360,6 +372,7 @@ theorem isPlot_generateFrom_iff_of_covering {X : Type*} {g : Set ((k : ℕ) × (
       exact ⟨v, hv, hzv, k, q, fun _ ↦ y, hq, contDiffOn_const, fun w hw ↦ hqy.trans (hx hw).symm⟩
     · exact ⟨v, hv, hzv, h⟩
   · obtain ⟨v, hv, hzv, h⟩ := hp z; exact ⟨v, hv, hzv, Or.inr h⟩
+
 /-- The open-domain generating family of inverse charts for a finite-dimensional smooth manifold
 `M` modelled on `E`, transported along `toEuclidean : E ≃L[ℝ] 𝔼ᵈ` where `d = finrank ℝ E`. -/
 def atlasGeneratingFamily (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -370,6 +383,7 @@ def atlasGeneratingFamily (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
       ⟨(toEuclidean (E := E)).symm ⁻¹' e.target,
         e.open_target.preimage (toEuclidean (E := E)).symm.continuous⟩,
       fun y ↦ e.symm ((toEuclidean (E := E)).symm y.1)⟩ }
+
 /-- The standard diffeology `TauCeti.manifoldDiffeology E M` of a finite-dimensional boundaryless
 smooth manifold is generated by the inverse charts of its atlas. -/
 theorem manifoldDiffeology_eq_generateFrom_atlas (E : Type*) [NormedAddCommGroup E]
@@ -433,10 +447,12 @@ def continuousDiffeology (T : Type u) [TopologicalSpace T] : DiffeologicalSpace 
     refine (hcont.continuousAt.comp (φ.continuousAt_symm hx_tar)).congr ?_
     filter_upwards [φ.open_target.mem_nhds hx_tar] with y hy
     simp only [Function.comp_apply, φ.right_inv hy]
+
 /-- A parametrization `p : 𝔼ⁿ → T` is a plot of `continuousDiffeology T` if and only if `p` is
 continuous. -/
 @[simp, grind =] theorem isPlot_continuousDiffeology_iff {T : Type u} [TopologicalSpace T]
     {n : ℕ} {p : 𝔼ⁿ → T} : @IsPlot T (continuousDiffeology T) n p ↔ Continuous p := Iff.rfl
+
 /-- A map `f : X → T` from a diffeological space into `(T, continuousDiffeology T)` is smooth if
 and only if `f` is continuous from `(X, dTopology)` to `T`. -/
 theorem dSmooth_continuousDiffeology_iff {X : Type*} [DiffeologicalSpace X]
@@ -445,11 +461,13 @@ theorem dSmooth_continuousDiffeology_iff {X : Type*} [DiffeologicalSpace X]
   let : TopologicalSpace X := dTopology
   refine ⟨fun hf ↦ continuous_def.mpr fun u hu ↦ isOpen_iff_preimages_plots.mpr fun n p hp ↦
     (hf n p hp).isOpen_preimage u hu, fun hf n p hp ↦ hf.comp hp.continuous⟩
+
 /-- The `D`-topology of `continuousDiffeology T` is finer than or equal to the ambient topology on
 `T` (the counit comparison of `D ⊣ C`). -/
 theorem dTopology_continuousDiffeology_le {T : Type u} [t : TopologicalSpace T] :
     @dTopology T (continuousDiffeology T) ≤ t :=
   (@dTopology_le_iff_forall_isPlot_continuous T (continuousDiffeology T) t).mpr fun _ _ hp ↦ hp
+
 /-- Every diffeology on `X` is finer than or equal to the continuous diffeology of its own
 `D`-topology (the unit comparison of `D ⊣ C`). -/
 theorem le_continuousDiffeology_dTopology {X : Type u} [d : DiffeologicalSpace X] :
@@ -483,6 +501,7 @@ attribute [coe] Dflg.carrier
 
 /-- The carrier type of `Dflg.of X` is `X`. -/
 @[simp] theorem coe_of (X : Type u) [DiffeologicalSpace X] : (of X : Type u) = X := rfl
+
 /-- Applying `Dflg.of` to the carrier of `X : Dflg` recovers `X`. -/
 @[simp] theorem of_carrier (X : Dflg.{u}) : of X = X := rfl
 
@@ -493,33 +512,43 @@ structure Hom (X Y : Dflg.{u}) where
   _mkInternal ::
   /-- The underlying bundled smooth map. -/
   hom' : DSmoothMap X Y
+
 /-- Category structure on `Dflg` with morphisms given by bundled smooth maps. -/
 instance instCategory : Category Dflg.{u} where
   Hom X Y := Hom X Y
   id X := ⟨DSmoothMap.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
+
 /-- Concrete category structure on `Dflg` over `DSmoothMap`. -/
 instance instConcreteCategory : ConcreteCategory.{u} Dflg (fun X Y ↦ DSmoothMap X Y) where
   hom := Hom.hom'
   ofHom f := ⟨f⟩
+
 /-- Convert a morphism in `Dflg` back into a `DSmoothMap`. -/
 abbrev Hom.hom {X Y : Dflg.{u}} (f : Hom X Y) := ConcreteCategory.hom (C := Dflg) f
+
 /-- Typecheck a `DSmoothMap` as a morphism in `Dflg`. -/
 abbrev ofHom {X Y : Type u} [DiffeologicalSpace X] [DiffeologicalSpace Y] (f : DSmoothMap X Y) :
     of X ⟶ of Y :=
   ConcreteCategory.ofHom (C := Dflg) f
 
 @[simp] theorem hom_id {X : Dflg.{u}} : (𝟙 X : X ⟶ X).hom = DSmoothMap.id X := rfl
+
 @[simp] theorem hom_comp {X Y Z : Dflg.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 @[ext] theorem hom_ext {X Y : Dflg.{u}} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g := Hom.ext hf
+
 @[ext] theorem ext {X Y : Dflg.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[simp] theorem ofHom_id {X : Type u} [DiffeologicalSpace X] :
     ofHom (DSmoothMap.id X) = 𝟙 (of X) := rfl
+
 @[simp] theorem ofHom_comp {X Y Z : Type u} [DiffeologicalSpace X] [DiffeologicalSpace Y]
     [DiffeologicalSpace Z] (f : DSmoothMap X Y) (g : DSmoothMap Y Z) :
     ofHom (g.comp f) = ofHom f ≫ ofHom g := rfl
+
 /-- Evaluating `ofHom f` on `x` returns `f x`. -/
 theorem ofHom_apply {X Y : Type u} [DiffeologicalSpace X] [DiffeologicalSpace Y]
     (f : DSmoothMap X Y) (x : X) : (ofHom f) x = f x := rfl
@@ -530,6 +559,7 @@ def isoOfDDiffeomorph {X Y : Dflg.{u}} (e : X ≃ᵈ Y) : X ≅ Y where
   inv := ofHom e.symm.toDSmoothMap
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x
   inv_hom_id := ext fun y ↦ e.apply_symm_apply y
+
 /-- Convert a categorical isomorphism `X ≅ Y` in `Dflg` into a diffeomorphism `X ≃ᵈ Y`. -/
 def dDiffeomorphOfIso {X Y : Dflg.{u}} (e : X ≅ Y) : X ≃ᵈ Y where
   toFun := e.hom
@@ -538,12 +568,16 @@ def dDiffeomorphOfIso {X Y : Dflg.{u}} (e : X ≅ Y) : X ≃ᵈ Y where
   right_inv y := ConcreteCategory.congr_hom e.inv_hom_id y
   dSmooth_toFun := e.hom.hom.dSmooth
   dSmooth_invFun := e.inv.hom.dSmooth
+
 @[simp] theorem isoOfDDiffeomorph_hom_apply {X Y : Dflg.{u}} (e : X ≃ᵈ Y) (x : X) :
     (isoOfDDiffeomorph e).hom x = e x := rfl
+
 @[simp] theorem isoOfDDiffeomorph_inv_apply {X Y : Dflg.{u}} (e : X ≃ᵈ Y) (y : Y) :
     (isoOfDDiffeomorph e).inv y = e.symm y := rfl
+
 @[simp] theorem dDiffeomorphOfIso_apply {X Y : Dflg.{u}} (e : X ≅ Y) (x : X) :
     dDiffeomorphOfIso e x = e.hom x := rfl
+
 @[simp] theorem dDiffeomorphOfIso_symm_apply {X Y : Dflg.{u}} (e : X ≅ Y) (y : Y) :
     (dDiffeomorphOfIso e).symm y = e.inv y := rfl
 
@@ -554,6 +588,7 @@ variable {J : Type v} [Category.{w} J] {F : J ⥤ Dflg.{u}}
 @[instance_reducible]
 def coneDiffeology (c : Cone (F ⋙ forget Dflg)) : DiffeologicalSpace c.pt :=
   ⨅ j, @inducedDiffeology (F.obj j) c.pt (F.obj j).str (c.π.app j)
+
 /-- Lift a cone `c` for `F ⋙ forget Dflg` to a cone for `F` by equipping `c.pt` with the infimum
 of the diffeologies induced by the cone projections `c.π.app j`. -/
 def coneOfConeForget (c : Cone (F ⋙ forget Dflg)) : Cone F where
@@ -564,6 +599,7 @@ def coneOfConeForget (c : Cone (F ⋙ forget Dflg)) : Cone F where
           ((@le_inducedDiffeology_iff (F.obj j) c.pt (F.obj j).str (c.π.app j)
             (coneDiffeology c)).mp (iInf_le _ j)))
       naturality _ _ φ := ext fun x ↦ ConcreteCategory.congr_hom (c.π.naturality φ) x }
+
 /-- A limit cone for `F ⋙ forget Dflg` lifts to a limit cone for `F` with the induced diffeology. -/
 def isLimitConeOfForget (c : Cone (F ⋙ forget Dflg)) (hc : IsLimit c) :
     IsLimit (coneOfConeForget c) where
@@ -581,14 +617,18 @@ def isLimitConeOfForget (c : Cone (F ⋙ forget Dflg)) (hc : IsLimit c) :
   uniq s m hm := ext fun x ↦ ConcreteCategory.congr_hom
     (hc.uniq ((forget Dflg).mapCone s) ((forget Dflg).map m) fun j ↦
       congrArg (forget Dflg).map (hm j)) x
+
 /-- `Dflg.{u}` has all limits of any `u`-small shape `J`. -/
 instance instHasLimitsOfShape (J : Type v) [Category.{w} J] [Small.{u} J] :
     HasLimitsOfShape J Dflg.{u} where
   has_limit F := ⟨⟨_, isLimitConeOfForget _ (limit.isLimit (F ⋙ forget Dflg))⟩⟩
+
 /-- `Dflg.{u}` has all limits of size `(w, v)` whenever `UnivLE.{v, u}`. -/
 instance instHasLimitsOfSize [UnivLE.{v, u}] : HasLimitsOfSize.{w, v} Dflg.{u} where
+
 /-- The category `Dflg.{u}` is complete. -/
 instance instHasLimits : HasLimits Dflg.{u} := instHasLimitsOfSize.{u, u, u}
+
 /-- The forgetful functor `forget Dflg : Dflg.{u} ⥤ Type u` preserves all small limits. -/
 instance instPreservesLimitsOfSize [UnivLE.{v, u}] :
     PreservesLimitsOfSize.{w, v} (forget Dflg : Dflg.{u} ⥤ Type u) where
@@ -597,6 +637,7 @@ instance instPreservesLimitsOfSize [UnivLE.{v, u}] :
         preservesLimit_of_preserves_limit_cone
           (isLimitConeOfForget _ (limit.isLimit (F ⋙ forget Dflg)))
           ((limit.isLimit (F ⋙ forget Dflg)).ofIsoLimit (Cone.ext (Iso.refl _) fun _ ↦ rfl)) }
+
 /-- The forgetful functor `forget Dflg` preserves all limits. -/
 instance instPreservesLimits : PreservesLimits (forget Dflg : Dflg.{u} ⥤ Type u) :=
   instPreservesLimitsOfSize.{u, u, u}
@@ -609,6 +650,7 @@ variable {J : Type v} [Category.{w} J] {F : J ⥤ Dflg.{u}}
 @[instance_reducible]
 def coconeDiffeology (c : Cocone (F ⋙ forget Dflg)) : DiffeologicalSpace c.pt :=
   ⨆ j, @coinducedDiffeology (F.obj j) c.pt (F.obj j).str (c.ι.app j)
+
 /-- Lift a cocone `c` for `F ⋙ forget Dflg` to a cocone for `F` by equipping `c.pt` with the
 supremum of the diffeologies coinduced by the cocone injections `c.ι.app j`. -/
 def coconeOfCoconeForget (c : Cocone (F ⋙ forget Dflg)) : Cocone F where
@@ -620,6 +662,7 @@ def coconeOfCoconeForget (c : Cocone (F ⋙ forget Dflg)) : Cocone F where
             (coconeDiffeology c)).mp
             (le_iSup (fun k ↦ @coinducedDiffeology (F.obj k) c.pt (F.obj k).str (c.ι.app k)) j)))
       naturality _ _ φ := ext fun x ↦ ConcreteCategory.congr_hom (c.ι.naturality φ) x }
+
 /-- A colimit cocone for `F ⋙ forget Dflg` lifts to a colimit cocone for `F` with the coinduced
 diffeology. -/
 def isColimitCoconeOfForget (c : Cocone (F ⋙ forget Dflg)) (hc : IsColimit c) :
@@ -639,14 +682,18 @@ def isColimitCoconeOfForget (c : Cocone (F ⋙ forget Dflg)) (hc : IsColimit c) 
   uniq s m hm := ext fun x ↦ ConcreteCategory.congr_hom
     (hc.uniq ((forget Dflg).mapCocone s) ((forget Dflg).map m) fun j ↦
       congrArg (forget Dflg).map (hm j)) x
+
 /-- `Dflg.{u}` has all colimits of any `u`-small shape `J`. -/
 instance instHasColimitsOfShape (J : Type v) [Category.{w} J] [Small.{u} J] :
     HasColimitsOfShape J Dflg.{u} where
   has_colimit F := ⟨⟨_, isColimitCoconeOfForget _ (colimit.isColimit (F ⋙ forget Dflg))⟩⟩
+
 /-- `Dflg.{u}` has all colimits of size `(w, v)` whenever `UnivLE.{v, u}`. -/
 instance instHasColimitsOfSize [UnivLE.{v, u}] : HasColimitsOfSize.{w, v} Dflg.{u} where
+
 /-- The category `Dflg.{u}` is cocomplete. -/
 instance instHasColimits : HasColimits Dflg.{u} := instHasColimitsOfSize.{u, u, u}
+
 /-- The forgetful functor `forget Dflg : Dflg.{u} ⥤ Type u` preserves all small colimits. -/
 instance instPreservesColimitsOfSize [UnivLE.{v, u}] :
     PreservesColimitsOfSize.{w, v} (forget Dflg : Dflg.{u} ⥤ Type u) where
@@ -656,6 +703,7 @@ instance instPreservesColimitsOfSize [UnivLE.{v, u}] :
           (isColimitCoconeOfForget _ (colimit.isColimit (F ⋙ forget Dflg)))
           ((colimit.isColimit (F ⋙ forget Dflg)).ofIsoColimit
             (Cocone.ext (Iso.refl _) fun _ ↦ rfl)) }
+
 /-- The forgetful functor `forget Dflg` preserves all colimits. -/
 instance instPreservesColimits : PreservesColimits (forget Dflg : Dflg.{u} ⥤ Type u) :=
   instPreservesColimitsOfSize.{u, u, u}
@@ -671,6 +719,7 @@ def terminalLimitCone : LimitCone (Functor.empty.{0} Dflg.{u}) where
         (@DSmoothMap.mk s.pt PUnit.{u + 1} s.pt.str ⊤ (fun _ ↦ PUnit.unit) (dSmooth_top _))
       fac _ j := j.as.elim
       uniq _ _ _ := ext fun _ ↦ rfl }
+
 /-- Chosen binary product limit cone in `Dflg.{u}` given by the product diffeology on `X × Y`. -/
 def binaryProductLimitCone (X Y : Dflg.{u}) : LimitCone (pair X Y) where
   cone := BinaryFan.mk (P := of (X × Y)) (ofHom DSmoothMap.fst) (ofHom DSmoothMap.snd)
@@ -680,14 +729,18 @@ def binaryProductLimitCone (X Y : Dflg.{u}) : LimitCone (pair X Y) where
     (fun _ _ ↦ ext fun _ ↦ rfl)
     (fun _ _ _ hf hg ↦ ext fun x ↦ Prod.ext
       (ConcreteCategory.congr_hom hf x) (ConcreteCategory.congr_hom hg x))
+
 /-- Chosen finite products equip `Dflg.{u}` with a `CartesianMonoidalCategory` structure whose
 tensor product is `Dflg.of (X × Y)` and whose unit is `PUnit`. -/
 instance instCartesianMonoidalCategory : CartesianMonoidalCategory Dflg.{u} :=
   CartesianMonoidalCategory.ofChosenFiniteProducts terminalLimitCone binaryProductLimitCone
+
 /-- Braided (symmetric) monoidal structure on `Dflg.{u}` induced by finite products. -/
 instance instBraidedCategory : BraidedCategory Dflg.{u} := .ofCartesianMonoidalCategory
+
 /-- The monoidal tensor product `X ⊗ Y` in `Dflg.{u}` is `Dflg.of (X × Y)`. -/
 theorem tensorObj_def (X Y : Dflg.{u}) : X ⊗ Y = of (X × Y) := rfl
+
 /-- Internal hom functor `DSmoothMap X - : Dflg.{u} ⥤ Dflg.{u}` equipped with the functional
 diffeology. -/
 def ihomFunctor (X : Dflg.{u}) : Dflg.{u} ⥤ Dflg.{u} where
@@ -695,6 +748,7 @@ def ihomFunctor (X : Dflg.{u}) : Dflg.{u} ⥤ Dflg.{u} where
   map f := ofHom (DSmoothMap.postcomp f.hom)
   map_id _ := ext fun _ ↦ DSmoothMap.ext fun _ ↦ rfl
   map_comp _ _ := ext fun _ ↦ DSmoothMap.ext fun _ ↦ rfl
+
 /-- Adjunction `tensorLeft X ⊣ ihomFunctor X` in `Dflg.{u}` witnessing Cartesian closedness. -/
 def tensorLeftAdjunction (X : Dflg.{u}) : tensorLeft X ⊣ ihomFunctor X where
   unit :=
@@ -705,9 +759,11 @@ def tensorLeftAdjunction (X : Dflg.{u}) : tensorLeft X ⊣ ihomFunctor X where
       naturality _ _ _ := ext fun _ ↦ rfl }
   left_triangle_components _ := ext fun ⟨_, _⟩ ↦ rfl
   right_triangle_components _ := ext fun _ ↦ DSmoothMap.ext fun _ ↦ rfl
+
 /-- The category `Dflg.{u}` of diffeological spaces is Cartesian closed (`MonoidalClosed`). -/
 instance instMonoidalClosed : MonoidalClosed Dflg.{u} :=
   MonoidalClosed.mk fun X ↦ Closed.mk (ihomFunctor X) (tensorLeftAdjunction X)
+
 /-- Explicit categorical isomorphism identifying internal homs `(X ⊗ Y) ⟹ Z` with
 `X ⟹ (Y ⟹ Z)` via `DSmoothMap.curryDDiffeomorph`. -/
 def curryIso (X Y Z : Dflg.{u}) :
@@ -727,6 +783,7 @@ def dTopologyFunctor : Dflg.{u} ⥤ TopCat.{u} where
     (@ContinuousMap.mk X Y (@dTopology X X.str) (@dTopology Y Y.str) f.hom f.hom.continuous)
   map_id _ := rfl
   map_comp _ _ := rfl
+
 /-- The continuous diffeology functor `C : TopCat.{u} ⥤ Dflg.{u}` sending each topological space to
 its underlying set equipped with `continuousDiffeology`. -/
 def continuousDiffeologyFunctor : TopCat.{u} ⥤ Dflg.{u} where
@@ -736,6 +793,7 @@ def continuousDiffeologyFunctor : TopCat.{u} ⥤ Dflg.{u} where
       (fun _ _ hp ↦ f.hom.continuous.comp hp))
   map_id _ := rfl
   map_comp _ _ := rfl
+
 /-- The `D`-topology functor `dTopologyFunctor` is left adjoint to `continuousDiffeologyFunctor`. -/
 def dTopologyContinuousAdjunction :
     dTopologyFunctor.{u} ⊣ continuousDiffeologyFunctor.{u} where
@@ -763,10 +821,12 @@ section WireDiffeology
 def wireDiffeology (n : ℕ) : DiffeologicalSpace 𝔼ⁿ :=
   DiffeologicalSpace.generateFrom
     { q : (k : ℕ) × (𝔼ᵏ → 𝔼ⁿ) | ∃ γ : 𝔼¹ → 𝔼ⁿ, ContDiff ℝ ∞ γ ∧ q = ⟨1, γ⟩ }
+
 /-- The wire diffeology on `𝔼ⁿ` is finer than or equal to the standard smooth diffeology. -/
 theorem wireDiffeology_le (n : ℕ) : wireDiffeology n ≤ NormedSpace.toDiffeology 𝔼ⁿ := by
   refine DiffeologicalSpace.generateFrom_le_iff.mpr fun k q hq ↦ ?_
   obtain ⟨γ, hγ, h⟩ := hq; cases h; exact hγ.isPlot
+
 /-- A parametrization `p : 𝔼ᵐ → 𝔼ⁿ` is a plot of `wireDiffeology n` if and only if around every
 point of `𝔼ᵐ`, `p` locally factors smoothly through some smooth 1-plot `𝔼¹ → 𝔼ⁿ`. -/
 theorem isPlot_wireDiffeology_iff {n m : ℕ} {p : 𝔼ᵐ → 𝔼ⁿ} :
@@ -784,6 +844,7 @@ theorem isPlot_wireDiffeology_iff {n m : ℕ} {p : 𝔼ᵐ → 𝔼ⁿ} :
     cases h; exact ⟨v, hv, hzv, γ, f, hγ, hf, hqf⟩
   · obtain ⟨v, hv, hzv, γ, f, hγ, hf, hqf⟩ := hp z
     exact ⟨v, hv, hzv, 1, γ, f, ⟨γ, hγ, rfl⟩, hf, hqf⟩
+
 /-- The canonical continuous linear plane inclusion `𝔼² →L[ℝ] 𝔼ⁿ` for `2 ≤ n`. -/
 def wirePlaneInclusionCLM {n : ℕ} (hn : 2 ≤ n) : 𝔼² →L[ℝ] 𝔼ⁿ :=
   (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).smulRight
@@ -800,15 +861,18 @@ private lemma injective_wirePlaneInclusionCLM {n : ℕ} (hn : 2 ≤ n) :
 /-- Canonical linear plane inclusion `𝔼² → 𝔼ⁿ` (for `2 ≤ n`) placing the two coordinates in slots
 `0` and `1` and setting all remaining coordinates to `0`. -/
 def wirePlaneInclusion {n : ℕ} (hn : 2 ≤ n) : 𝔼² → 𝔼ⁿ := wirePlaneInclusionCLM hn
+
 /-- Coordinatewise formula for `wirePlaneInclusion`. -/
 theorem wirePlaneInclusion_def {n : ℕ} (hn : 2 ≤ n) (x : 𝔼²) :
     wirePlaneInclusion hn x =
       x 0 • EuclideanSpace.single ⟨0, by omega⟩ (1 : ℝ) +
         x 1 • EuclideanSpace.single ⟨1, by omega⟩ (1 : ℝ) := by
   simp [wirePlaneInclusion, wirePlaneInclusionCLM]
+
 /-- `wirePlaneInclusion hn` is smooth (`C^∞`) for the standard Euclidean diffeologies. -/
 theorem contDiff_wirePlaneInclusion {n : ℕ} (hn : 2 ≤ n) :
     ContDiff ℝ ∞ (wirePlaneInclusion hn) := (wirePlaneInclusionCLM hn).contDiff
+
 /-- For `2 ≤ n`, the linear plane inclusion `wirePlaneInclusion hn : 𝔼² → 𝔼ⁿ` is not a plot of
 `wireDiffeology n`, because any local factorization through `𝔼¹` forces the differential at `0` to
 have rank at most `1`. -/
@@ -832,6 +896,7 @@ theorem not_isPlot_wireDiffeology_wirePlaneInclusion {n : ℕ} (hn : 2 ≤ n) :
   have hrank := LinearMap.finrank_le_finrank_of_injective hLf_inj
   simp only [finrank_euclideanSpace_fin] at hrank
   omega
+
 /-- For every `2 ≤ n`, the wire diffeology on `𝔼ⁿ` is strictly finer than the standard smooth
 diffeology on `𝔼ⁿ`. -/
 theorem wireDiffeology_lt_standard {n : ℕ} (hn : 2 ≤ n) :
@@ -839,6 +904,7 @@ theorem wireDiffeology_lt_standard {n : ℕ} (hn : 2 ≤ n) :
   lt_of_le_of_ne (wireDiffeology_le n) fun h ↦
     not_isPlot_wireDiffeology_wirePlaneInclusion hn
       (h ▸ (contDiff_wirePlaneInclusion hn).isPlot)
+
 /-- Sharpness of `2 ≤ n`: for `n ≤ 1`, the wire diffeology on `𝔼ⁿ` coincides with the standard
 smooth diffeology. -/
 theorem wireDiffeology_eq_standard_of_le_one {n : ℕ} (hn : n ≤ 1) :
@@ -862,6 +928,7 @@ diffeology on `𝔼²`. -/
 theorem wireDiffeology_two_lt_standard :
     wireDiffeology 2 < NormedSpace.toDiffeology 𝔼² :=
   wireDiffeology_lt_standard (le_refl 2)
+
 /-- The `D`-topology of `continuousDiffeology ℝ` coincides with the standard Euclidean topology on
 `ℝ`. -/
 theorem dTopology_continuousDiffeology_real :
@@ -876,6 +943,7 @@ theorem dTopology_continuousDiffeology_real :
   have hs_cont : Continuous s := continuous_id.smul continuous_const
   have heq : s ⁻¹' ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)) ⁻¹' u) = u := by ext x; simp [s]
   exact heq ▸ hpre.preimage hs_cont
+
 /-- Equipped with `continuousDiffeology ℝ`, the nontrivial space `ℝ` is not discrete. -/
 theorem not_isDiscreteDiffeology_continuousDiffeology_real :
     ¬ @IsDiscreteDiffeology ℝ (continuousDiffeology ℝ) := fun h ↦ by
@@ -885,6 +953,7 @@ theorem not_isDiscreteDiffeology_continuousDiffeology_real :
   have hconst := (@IsDiscreteDiffeology.isPlot_iff ℝ (continuousDiffeology ℝ) h 1 p).mp hp
     0 (EuclideanSpace.single 0 1)
   simp [p] at hconst
+
 /-- Equipped with `continuousDiffeology ℝ`, the nontrivial space `ℝ` is not coarse. -/
 theorem not_isCoarseDiffeology_continuousDiffeology_real :
     ¬ @IsCoarseDiffeology ℝ (continuousDiffeology ℝ) := fun h ↦ by
@@ -895,6 +964,7 @@ theorem not_isCoarseDiffeology_continuousDiffeology_real :
   have hpre : q ⁻¹' ({0}ᶜ : Set ℝ) = ({0} : Set 𝔼¹) := by
     ext z; by_cases hz : z = 0 <;> simp [q, hz]
   exact not_isOpen_singleton (0 : 𝔼¹) (hpre ▸ hopen)
+
 /-- Strictness witness for `dTopology_continuousDiffeology_le`: on the totally disconnected
 non-discrete space `ℚ`, every continuous map `𝔼ⁿ → ℚ` is constant, so
 `dTopology (continuousDiffeology ℚ) = ⊥` is strictly finer than the standard topology on `ℚ`. -/

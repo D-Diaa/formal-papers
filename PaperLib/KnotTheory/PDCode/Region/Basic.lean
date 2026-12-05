@@ -343,8 +343,11 @@ def cornerC (D : OrientedPDCode n) (i : Fin n) : D.toPDCode.Face := D.cornerFace
 def cornerD (D : OrientedPDCode n) (i : Fin n) : D.toPDCode.Face := D.cornerFace i 3
 
 theorem cornerA_def (D : OrientedPDCode n) (i : Fin n) : D.cornerA i = D.cornerFace i 0 := (rfl)
+
 theorem cornerB_def (D : OrientedPDCode n) (i : Fin n) : D.cornerB i = D.cornerFace i 1 := (rfl)
+
 theorem cornerC_def (D : OrientedPDCode n) (i : Fin n) : D.cornerC i = D.cornerFace i 2 := (rfl)
+
 theorem cornerD_def (D : OrientedPDCode n) (i : Fin n) : D.cornerD i = D.cornerFace i 3 := (rfl)
 
 /-- Opposite corners `k` and `k + 2` occupy opposite slots `s` and `s + 2`. -/

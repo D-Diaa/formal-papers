@@ -81,10 +81,13 @@ theorem realJordanTwoBlock_def (α ω : R) :
 
 @[simp, grind =] theorem realJordanTwoBlock_zero_zero (α ω : R) :
     realJordanTwoBlock α ω 0 0 = α := rfl
+
 @[simp, grind =] theorem realJordanTwoBlock_zero_one (α ω : R) :
     realJordanTwoBlock α ω 0 1 = -ω := rfl
+
 @[simp, grind =] theorem realJordanTwoBlock_one_zero (α ω : R) :
     realJordanTwoBlock α ω 1 0 = ω := rfl
+
 @[simp, grind =] theorem realJordanTwoBlock_one_one (α ω : R) :
     realJordanTwoBlock α ω 1 1 = α := rfl
 
@@ -350,16 +353,20 @@ theorem reindex_symm_realJordanFin [Zero R] [Neg R] {r l : ℕ} (lam : Fin r →
 @[simp, grind =] theorem realJordanSum_inl_inl [Zero R] [Neg R] {r l : ℕ} (lam : Fin r → R)
     (α ω : Fin l → R) (i₁ i₂ : Fin r) :
     realJordanSum lam α ω (Sum.inl i₁) (Sum.inl i₂) = Matrix.diagonal lam i₁ i₂ := rfl
+
 @[simp, grind =] theorem realJordanSum_inl_inr [Zero R] [Neg R] {r l : ℕ} (lam : Fin r → R)
     (α ω : Fin l → R) (i : Fin r) (jk : Fin l × Fin 2) :
     realJordanSum lam α ω (Sum.inl i) (Sum.inr jk) = 0 := rfl
+
 @[simp, grind =] theorem realJordanSum_inr_inl [Zero R] [Neg R] {r l : ℕ} (lam : Fin r → R)
     (α ω : Fin l → R) (jk : Fin l × Fin 2) (i : Fin r) :
     realJordanSum lam α ω (Sum.inr jk) (Sum.inl i) = 0 := rfl
+
 @[simp, grind =] theorem realJordanSum_inr_inr_same [Zero R] [Neg R] {r l : ℕ} (lam : Fin r → R)
     (α ω : Fin l → R) (j : Fin l) (k₁ k₂ : Fin 2) :
     realJordanSum lam α ω (Sum.inr (j, k₁)) (Sum.inr (j, k₂)) =
       realJordanTwoBlock (α j) (ω j) k₁ k₂ := by simp [realJordanSum_def]
+
 @[simp, grind =] theorem realJordanSum_inr_inr_ne [Zero R] [Neg R] {r l : ℕ} (lam : Fin r → R)
     (α ω : Fin l → R) {j₁ j₂ : Fin l} (hj : j₁ ≠ j₂) (k₁ k₂ : Fin 2) :
     realJordanSum lam α ω (Sum.inr (j₁, k₁)) (Sum.inr (j₂, k₂)) = 0 := by
@@ -531,12 +538,15 @@ theorem realJordanEigenvalues_def {r l : ℕ} (lam : Fin r → ℝ) (α ω : Fin
 
 @[simp, grind =] theorem realJordanEigenvaluesSum_inl {r l : ℕ} (lam : Fin r → ℝ) (α ω : Fin l → ℝ)
     (i : Fin r) : realJordanEigenvaluesSum lam α ω (Sum.inl i) = (lam i : ℂ) := rfl
+
 @[simp, grind =] theorem realJordanEigenvaluesSum_inr_zero {r l : ℕ} (lam : Fin r → ℝ)
     (α ω : Fin l → ℝ) (j : Fin l) :
     realJordanEigenvaluesSum lam α ω (Sum.inr (j, 0)) = (α j : ℂ) - Complex.I * ω j := rfl
+
 @[simp, grind =] theorem realJordanEigenvaluesSum_inr_one {r l : ℕ} (lam : Fin r → ℝ)
     (α ω : Fin l → ℝ) (j : Fin l) :
     realJordanEigenvaluesSum lam α ω (Sum.inr (j, 1)) = (α j : ℂ) + Complex.I * ω j := rfl
+
 @[simp, grind =] theorem realJordanEigenvalues_apply_equiv {r l : ℕ} (lam : Fin r → ℝ)
     (α ω : Fin l → ℝ) (p : Fin r ⊕ (Fin l × Fin 2)) :
     realJordanEigenvalues lam α ω (realJordanIndexEquiv r l p) =

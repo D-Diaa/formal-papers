@@ -43,15 +43,21 @@ variable {X Y : Type*}
 def hausdorffDiff : List (Set X) → Set X
   | [] => ∅
   | U :: Us => U \ hausdorffDiff Us
+
 @[simp, grind =] lemma hausdorffDiff_nil : hausdorffDiff ([] : List (Set X)) = ∅ := rfl
+
 @[simp, grind =] lemma hausdorffDiff_cons (U : Set X) (Us : List (Set X)) :
     hausdorffDiff (U :: Us) = U \ hausdorffDiff Us := rfl
+
 @[grind =] lemma hausdorffDiff_singleton (U : Set X) : hausdorffDiff [U] = U := by simp
+
 /-- Prepending `Set.univ` complements any alternating Hausdorff difference. -/
 @[grind =] theorem hausdorffDiff_cons_univ (Us : List (Set X)) :
     hausdorffDiff (Set.univ :: Us) = (hausdorffDiff Us)ᶜ := by ext; simp
+
 lemma hausdorffDiff_cons_subset (U : Set X) (Us : List (Set X)) :
     hausdorffDiff (U :: Us) ⊆ U := Set.sdiff_subset
+
 @[simp, grind =] lemma preimage_hausdorffDiff (f : X → Y) (Us : List (Set Y)) :
     f ⁻¹' hausdorffDiff Us = hausdorffDiff (Us.map (fun U ↦ f ⁻¹' U)) := by
   induction Us with | nil => rfl | cons _ _ ih => simp [ih]
@@ -63,10 +69,13 @@ section HausdorffDeterminacy
 variable {A : Type*}
 private lemma evenHistory_ext {s t : List A} {hs : Even s.length} {ht : Even t.length}
     (h : s = t) : (⟨s, hs⟩ : EvenHistory A) = ⟨t, ht⟩ := Subtype.ext h
+
 private lemma oddHistory_ext {s t : List A} {hs : Odd s.length} {ht : Odd t.length}
     (h : s = t) : (⟨s, hs⟩ : OddHistory A) = ⟨t, ht⟩ := Subtype.ext h
+
 private def isFrontierWord (U : Set (ℕ → A)) (s : List A) : Prop :=
   wordCylinder s ⊆ U ∧ ∀ k < s.length, ¬ wordCylinder (s.take k) ⊆ U
+
 private lemma exists_isFrontierWord_of_mem [TopologicalSpace A] {U : Set (ℕ → A)} (hU : IsOpen U)
     {x : ℕ → A} (hx : x ∈ U) : ∃ s : List A, isFrontierWord U s ∧ x ∈ wordCylinder s := by
   classical
@@ -75,10 +84,12 @@ private lemma exists_isFrontierWord_of_mem [TopologicalSpace A] {U : Set (ℕ �
   refine ⟨seqPrefix x n₀, ⟨Nat.find_spec hex, fun k hk ↦ ?_⟩, self_mem_wordCylinder_seqPrefix x n₀⟩
   have hk_lt : k < n₀ := by simpa using hk
   simpa [Nat.min_eq_left hk_lt.le] using Nat.find_min hex hk_lt
+
 private lemma isFrontierWord_not_prefix_proper {U : Set (ℕ → A)} {s' s : List A}
     (hs' : isFrontierWord U s') (hs : isFrontierWord U s)
     (hp : s' <+: s) (hlt : s'.length < s.length) : False := by
   rw [← (List.prefix_iff_eq_take.mp hp).symm] at hs'; exact hs.2 s'.length hlt hs'.1
+
 private lemma unique_prefix_isFrontierWord {U : Set (ℕ → A)} {w s₁ s₂ : List A}
     (h₁ : isFrontierWord U s₁) (h₂ : isFrontierWord U s₂)
     (hp₁ : s₁ <+: w) (hp₂ : s₂ <+: w) : s₁ = s₂ := by
@@ -92,20 +103,25 @@ private lemma unique_prefix_isFrontierWord {U : Set (ℕ → A)} {w s₁ s₂ : 
   exact (lt_or_eq_of_le hle).elim
     (fun hlt ↦ False.elim (isFrontierWord_not_prefix_proper h₁ h₂ h12 hlt))
     fun heq ↦ h12.eq_of_length_le heq.ge
+
 private lemma prependWord_tail_of_seqPrefix_eq {s : List A} {x : ℕ → A}
     (hxs : seqPrefix x s.length = s) : prependWord s (fun i ↦ x (s.length + i)) = x :=
   prependWord_eq_self (w := s) (y := x) fun i hi ↦ by
     simpa [getElem_seqPrefix x s.length i (by simpa using hi), hi] using
       congrArg (fun l ↦ l[i]?) hxs
+
 private lemma seqPrefix_drop_eq (x : ℕ → A) (m n : ℕ) :
     (seqPrefix x (m + n)).drop m = seqPrefix (fun i ↦ x (m + i)) n :=
   List.ext_getElem (by simp) fun _ _ _ ↦ by simp
+
 private def IsResidualWinOne (P : Set (ℕ → A)) (s : List A) : Prop :=
   if Even s.length then ∃ σ : PlayerOneStrategy A, IsWinningOne (prependWord s ⁻¹' P) σ
   else ∃ τ : PlayerTwoStrategy A, IsWinningTwo (prependWord s ⁻¹' Pᶜ) τ
+
 private def IsResidualWinTwo (P : Set (ℕ → A)) (s : List A) : Prop :=
   if Even s.length then ∃ τ : PlayerTwoStrategy A, IsWinningTwo (prependWord s ⁻¹' P) τ
   else ∃ σ : PlayerOneStrategy A, IsWinningOne (prependWord s ⁻¹' Pᶜ) σ
+
 private lemma isResidualWinOne_or_two_of_isDetermined {P : Set (ℕ → A)} (s : List A)
     (heven : Even s.length → IsDetermined (prependWord s ⁻¹' P))
     (hodd : Odd s.length → IsDetermined (prependWord s ⁻¹' Pᶜ)) :
@@ -114,6 +130,7 @@ private lemma isResidualWinOne_or_two_of_isDetermined {P : Set (ℕ → A)} (s :
   · simpa [IsResidualWinOne, IsResidualWinTwo, hev] using heven hev
   · simpa [IsResidualWinOne, IsResidualWinTwo, hev, or_comm] using
       hodd (Nat.not_even_iff_odd.mp hev)
+
 private noncomputable def evalResidualOne (U₀ P : Set (ℕ → A)) (s : List A)
     (hs : isFrontierWord U₀ s ∧ IsResidualWinOne P s) (h : EvenHistory A) (hp : s <+: h.1) : A := by
   classical
@@ -127,6 +144,7 @@ private noncomputable def evalResidualOne (U₀ P : Set (ℕ → A)) (s : List A
       (show ∃ τ, IsWinningTwo (prependWord s ⁻¹' Pᶜ) τ by simpa [IsResidualWinOne, hev] using hs.2)
         |>.choose ⟨h.1.drop s.length, by
           rcases h.2 with ⟨k, hk⟩; rcases hod with ⟨j, hj⟩; exact ⟨k - j - 1, by omega⟩⟩
+
 private noncomputable def evalResidualTwo (U₀ P : Set (ℕ → A)) (s : List A)
     (hs : isFrontierWord U₀ s ∧ IsResidualWinTwo P s) (h : OddHistory A) (hp : s <+: h.1) : A := by
   classical
@@ -140,6 +158,7 @@ private noncomputable def evalResidualTwo (U₀ P : Set (ℕ → A)) (s : List A
       (show ∃ σ, IsWinningOne (prependWord s ⁻¹' Pᶜ) σ by simpa [IsResidualWinTwo, hev] using hs.2)
         |>.choose ⟨h.1.drop s.length, by
           rcases h.2 with ⟨k, hk⟩; rcases hod with ⟨j, hj⟩; exact ⟨k - j, by omega⟩⟩
+
 private lemma exists_isWinningOne_of_frontier_union (U₀ P : Set (ℕ → A)) (σ₀ : PlayerOneStrategy A)
     (hσ₀ : IsWinningOne (⋃ (s : List A) (_ : isFrontierWord U₀ s ∧ IsResidualWinOne P s),
       wordCylinder s) σ₀) : ∃ σ : PlayerOneStrategy A, IsWinningOne P σ := by
@@ -202,6 +221,7 @@ private lemma exists_isWinningOne_of_frontier_union (U₀ P : Set (ℕ → A)) (
       rw [hidx, hgraft (m + j + 1) (by omega), evalResidualOne, dite_eq_right hev]
       exact congrArg hex_s.choose (oddHistory_ext hdrop)
     exact by_contra fun hxP ↦ hex_s.choose_spec hy (by simpa [hxy] using hxP)
+
 private lemma exists_isWinningTwo_of_frontier_avoid [TopologicalSpace A] {U₀ P : Set (ℕ → A)}
     (hU₀ : IsOpen U₀) (hPU₀ : P ⊆ U₀)
     (hdet : ∀ s : List A, isFrontierWord U₀ s → IsResidualWinOne P s ∨ IsResidualWinTwo P s)
@@ -271,6 +291,7 @@ private lemma exists_isWinningTwo_of_frontier_avoid [TopologicalSpace A] {U₀ P
       rw [hidx, hgraft (m + j) (by omega), evalResidualTwo, dite_eq_right hev]
       exact congrArg hex_s.choose (evenHistory_ext hdrop)
     exact (hex_s.choose_spec hy) hy_in
+
 private lemma isDetermined_of_frontier_subset_open [TopologicalSpace A] [DiscreteTopology A]
     {U₀ P : Set (ℕ → A)} (hU₀ : IsOpen U₀) (hPU₀ : P ⊆ U₀)
     (hdet : ∀ s : List A, isFrontierWord U₀ s → IsResidualWinOne P s ∨ IsResidualWinTwo P s) :
@@ -280,10 +301,12 @@ private lemma isDetermined_of_frontier_subset_open [TopologicalSpace A] [Discret
       IsOpen O).isDetermined with ⟨σ₀, hσ₀⟩ | ⟨τ₀, hτ₀⟩
   · exact Or.inl (exists_isWinningOne_of_frontier_union U₀ P σ₀ hσ₀)
   · exact Or.inr (exists_isWinningTwo_of_frontier_avoid hU₀ hPU₀ hdet τ₀ hτ₀)
+
 private lemma isChain_superset_map_preimage {X Y : Type*} (f : X → Y) {Us : List (Set Y)}
     (hchain : List.IsChain (· ⊇ ·) Us) : List.IsChain (· ⊇ ·) (Us.map (fun U ↦ f ⁻¹' U)) :=
   List.isChain_map_of_isChain (R := (· ⊇ ·)) (S := (· ⊇ ·)) (fun U ↦ f ⁻¹' U)
     (fun _ _ h ↦ preimage_mono h) hchain
+
 private lemma isDetermined_hausdorffDiff_of_length [TopologicalSpace A] [DiscreteTopology A]
     (m : ℕ) : ∀ {Us : List (Set (ℕ → A))}, Us.length = m → List.IsChain (· ⊇ ·) Us →
       (∀ U ∈ Us, IsOpen U) →
@@ -335,6 +358,7 @@ private lemma isDetermined_hausdorffDiff_of_length [TopologicalSpace A] [Discret
         (hU₀.preimage (continuous_prependWord [a₀])) fun W hW ↦
           let ⟨V, hV, hVW⟩ := List.mem_map.mp hW
           hVW ▸ (hVs_open V hV).preimage (continuous_prependWord [a₀])
+
 /-- **Hausdorff Difference Hierarchy Determinacy**: for any descending open chain `Us`, both
 `hausdorffDiff Us` and `(hausdorffDiff Us)ᶜ` are determined. -/
 theorem isDetermined_hausdorffDiff_and_compl [TopologicalSpace A] [DiscreteTopology A]
@@ -342,12 +366,14 @@ theorem isDetermined_hausdorffDiff_and_compl [TopologicalSpace A] [DiscreteTopol
     (hopen : ∀ U ∈ Us, IsOpen U) :
     IsDetermined (hausdorffDiff Us) ∧ IsDetermined (hausdorffDiff Us)ᶜ :=
   isDetermined_hausdorffDiff_of_length Us.length rfl hchain hopen
+
 /-- Any alternating Hausdorff difference `hausdorffDiff Us` of a descending open chain `Us` over a
 discrete alphabet `A` is determined. -/
 theorem isDetermined_hausdorffDiff [TopologicalSpace A] [DiscreteTopology A]
     {Us : List (Set (ℕ → A))} (hchain : List.IsChain (· ⊇ ·) Us)
     (hopen : ∀ U ∈ Us, IsOpen U) : IsDetermined (hausdorffDiff Us) :=
   (isDetermined_hausdorffDiff_and_compl hchain hopen).1
+
 /-- The complement `(hausdorffDiff Us)ᶜ` of any alternating Hausdorff difference of a descending
 open chain `Us` over a discrete alphabet `A` is determined. -/
 theorem isDetermined_compl_hausdorffDiff [TopologicalSpace A] [DiscreteTopology A]
@@ -376,23 +402,31 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 /-- Every open set belongs to `IsOpenBooleanComb`. -/
 theorem _root_.IsOpen.isOpenBooleanComb {U : Set X} (hU : IsOpen U) : IsOpenBooleanComb U :=
   .isOpen hU
+
 /-- Every closed set belongs to `IsOpenBooleanComb`. -/
 theorem _root_.IsClosed.isOpenBooleanComb {F : Set X} (hF : IsClosed F) : IsOpenBooleanComb F :=
   compl_compl F ▸ .compl (.isOpen hF.isOpen_compl)
+
 /-- Every clopen set belongs to `IsOpenBooleanComb`. -/
 theorem _root_.IsClopen.isOpenBooleanComb {C : Set X} (hC : IsClopen C) : IsOpenBooleanComb C :=
   .isOpen hC.isOpen
+
 @[simp, grind .] lemma isOpenBooleanComb_empty : IsOpenBooleanComb (∅ : Set X) := .empty
+
 @[simp, grind .]
 lemma isOpenBooleanComb_univ : IsOpenBooleanComb (Set.univ : Set X) := .isOpen isOpen_univ
+
 @[simp, grind =] lemma isOpenBooleanComb_compl_iff {S : Set X} :
     IsOpenBooleanComb Sᶜ ↔ IsOpenBooleanComb S := ⟨fun h ↦ compl_compl S ▸ h.compl, .compl⟩
+
 lemma IsOpenBooleanComb.sdiff {S T : Set X} (hS : IsOpenBooleanComb S)
     (hT : IsOpenBooleanComb T) : IsOpenBooleanComb (S \ T) := by
   rw [Set.sdiff_eq]; exact hS.inter hT.compl
+
 lemma IsOpenBooleanComb.symmDiff {S T : Set X} (hS : IsOpenBooleanComb S)
     (hT : IsOpenBooleanComb T) : IsOpenBooleanComb (symmDiff S T) :=
   (hS.sdiff hT).union (hT.sdiff hS)
+
 lemma isOpenBooleanComb_hausdorffDiff {Us : List (Set X)} (hopen : ∀ U ∈ Us, IsOpen U) :
     IsOpenBooleanComb (hausdorffDiff Us) := by
   induction Us with
@@ -400,6 +434,7 @@ lemma isOpenBooleanComb_hausdorffDiff {Us : List (Set X)} (hopen : ∀ U ∈ Us,
   | cons U Us ih =>
     exact (IsOpenBooleanComb.isOpen (hopen U List.mem_cons_self)).sdiff
       (ih fun V hV ↦ hopen V (List.mem_cons_of_mem U hV))
+
 /-- **Continuous preimage invariance**: `IsOpenBooleanComb` is closed under continuous pullbacks. -/
 theorem IsOpenBooleanComb.preimage {f : X → Y} (hf : Continuous f) {S : Set Y}
     (hS : IsOpenBooleanComb S) : IsOpenBooleanComb (f ⁻¹' S) := by
@@ -409,6 +444,7 @@ theorem IsOpenBooleanComb.preimage {f : X → Y} (hf : Continuous f) {S : Set Y}
   | compl _ ih => exact ih.compl
   | inter _ _ ih₁ ih₂ => exact ih₁.inter ih₂
   | union _ _ ih₁ ih₂ => exact ih₁.union ih₂
+
 /-- Every open Boolean combination is Borel measurable. -/
 theorem IsOpenBooleanComb.measurableSet [MeasurableSpace X] [BorelSpace X] {S : Set X}
     (hS : IsOpenBooleanComb S) : MeasurableSet S := by
@@ -418,6 +454,7 @@ theorem IsOpenBooleanComb.measurableSet [MeasurableSpace X] [BorelSpace X] {S : 
   | compl _ ih => exact ih.compl
   | inter _ _ ih₁ ih₂ => exact ih₁.inter ih₂
   | union _ _ ih₁ ih₂ => exact ih₁.union ih₂
+
 private lemma append_open_and_split {k₁ k₂ : ℕ} {G₁ : Fin k₁ → Set X} {G₂ : Fin k₂ → Set X}
     (hG₁ : ∀ i, IsOpen (G₁ i)) (hG₂ : ∀ j, IsOpen (G₂ j)) :
     (∀ i, IsOpen (Fin.append G₁ G₂ i)) ∧
@@ -427,6 +464,7 @@ private lemma append_open_and_split {k₁ k₂ : ℕ} {G₁ : Fin k₁ → Set X
       (fun i₂ ↦ by simpa [Fin.append_right] using hG₂ i₂) i, fun {x y} h ↦ ⟨fun i ↦ ?_, fun j ↦ ?_⟩⟩
   · have hi := h (Fin.castAdd k₂ i); rwa [Fin.append_left] at hi
   · have hj := h (Fin.natAdd k₁ j); rwa [Fin.append_right] at hj
+
 private lemma exists_finite_open_generators {S : Set X} (hS : IsOpenBooleanComb S) :
     ∃ (k : ℕ) (G : Fin k → Set X), (∀ i, IsOpen (G i)) ∧
       ∀ ⦃x y : X⦄, (∀ i, x ∈ G i ↔ y ∈ G i) → (x ∈ S ↔ y ∈ S) := by
@@ -445,6 +483,7 @@ private lemma exists_finite_open_generators {S : Set X} (hS : IsOpenBooleanComb 
     obtain ⟨hG, hsp⟩ := append_open_and_split hG₁ hG₂
     exact ⟨k₁ + k₂, Fin.append G₁ G₂, hG, fun _ _ h ↦
       or_congr (hinv₁ (hsp h).1) (hinv₂ (hsp h).2)⟩
+
 private lemma exists_hausdorffDiff_of_profile {k : ℕ} (G : Fin k → Set X)
     (hG : ∀ i, IsOpen (G i)) (n : ℕ) : ∀ {W S : Set X},
       (∀ x ∈ W, ∀ y : X, (∀ i, x ∈ G i → y ∈ G i) → y ∈ W) → S ⊆ W →
@@ -517,6 +556,7 @@ private lemma exists_hausdorffDiff_of_profile {k : ℕ} (G : Fin k → Set X)
       · rw [hausdorffDiff_cons, ← hS'_eq]; ext x; simp only [S', Set.mem_sdiff]
         exact ⟨fun hx ↦ ⟨hcu_self S hx, fun h ↦ h.2 hx⟩,
           fun ⟨hxU₀, hnot⟩ ↦ by_contra fun hxS ↦ hnot ⟨hxU₀, hxS⟩⟩
+
 /-- **Hausdorff's Representation Theorem**: every `IsOpenBooleanComb` set is `hausdorffDiff Us`
 for a descending chain of open sets `Us`. -/
 theorem IsOpenBooleanComb.exists_hausdorffDiff {S : Set X} (hS : IsOpenBooleanComb S) :
@@ -530,6 +570,7 @@ theorem IsOpenBooleanComb.exists_hausdorffDiff {S : Set X} (hS : IsOpenBooleanCo
   cases Us with
   | nil => exact ⟨[], List.isChain_nil, hopen, hEq⟩
   | cons U₀ Vs => exact ⟨U₀ :: Vs, (List.isChain_cons_cons.mp hchain).2, hopen, hEq⟩
+
 /-- Exact equivalence between `IsOpenBooleanComb S` and representability as `hausdorffDiff Us` for a
 descending chain of open sets `Us`. -/
 theorem isOpenBooleanComb_iff_exists_hausdorffDiff {S : Set X} :

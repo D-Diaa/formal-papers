@@ -1407,6 +1407,7 @@ private lemma bijOn_fin_two_pair {C : Module.End ℚ (Fin 2 → ℚ)} {v₀ v₁
   · obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp hy
     exact ⟨(b * c⁻¹) • v₀, Submodule.mem_span_singleton.mpr ⟨b * c⁻¹, rfl⟩,
       by rw [map_smul, hC, smul_smul, mul_assoc, inv_mul_cancel₀ hc, mul_one]⟩
+
 private lemma map_pair_succ_fin_two {C : Module.End ℚ (Fin 2 → ℚ)} {v₀ v₁ : Fin 2 → ℚ}
     (hspan : Submodule.span ℚ {v₀} ⊔ Submodule.span ℚ {v₁} = ⊤)
     {c : ℚ} (hCv₁ : C v₁ = c • v₁) (i : Fin 2) :
@@ -1419,6 +1420,7 @@ private lemma map_pair_succ_fin_two {C : Module.End ℚ (Fin 2 → ℚ)} {v₀ v
   · rw [subAt_gt _ (by decide : (1 : ℤ) < 2), sup_bot_eq, Submodule.map_span,
       Set.image_singleton, Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe, hCv₁]
     exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
+
 /-- Positive non-vacuity and sharpness witness on `Fin 2 → ℚ`: explicit non-commuting
 `2 × 2` bidiagonal pair `(A, A')` of diameter `1` satisfying `upperFiltration_eq`,
 `finrank (splitSubmodule W W' i) = 1`, `IsDecomposition (splitSubmodule W W')`, and

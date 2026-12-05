@@ -51,32 +51,45 @@ section RComm
 variable {R : Type*} [Ring R]
 
 private def rcomm (x y : R) : R := x * y - y * x
+
 private theorem rcomm_eq_zero_iff (x y : R) : rcomm x y = 0 ↔ Commute x y := sub_eq_zero
+
 private theorem rcomm_add_left (x y z : R) : rcomm (x + y) z = rcomm x z + rcomm y z := by
   dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_add_right (x y z : R) : rcomm x (y + z) = rcomm x y + rcomm x z := by
   dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_sub_right (x y z : R) : rcomm x (y - z) = rcomm x y - rcomm x z := by
   dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_smul_left [Module ℂ R] [IsScalarTower ℂ R R] [SMulCommClass ℂ R R]
     (c : ℂ) (x y : R) : rcomm (c • x) y = c • rcomm x y := by
   dsimp [rcomm]; rw [smul_mul_assoc, mul_smul_comm, smul_sub]
+
 private theorem rcomm_smul_right [Module ℂ R] [IsScalarTower ℂ R R] [SMulCommClass ℂ R R]
     (c : ℂ) (x y : R) : rcomm x (c • y) = c • rcomm x y := by
   dsimp [rcomm]; rw [mul_smul_comm, smul_mul_assoc, smul_sub]
+
 private theorem rcomm_of_commute {x y : R} (h : Commute x y) : rcomm x y = 0 := sub_eq_zero.mpr h.eq
+
 private theorem rcomm_skew (x y : R) : rcomm x y = -rcomm y x := by dsimp [rcomm]; abel
+
 private theorem rcomm_mul_left_leibniz (a b c : R) :
     rcomm (a * b) c = a * rcomm b c + rcomm a c * b := by dsimp [rcomm]; noncomm_ring
+
 private theorem rcomm_factor_left {a b c : R} (ha : Commute a c) :
     rcomm (a * b) c = a * rcomm b c := by
   rw [rcomm_mul_left_leibniz, rcomm_of_commute ha, zero_mul, add_zero]
+
 private theorem rcomm_factor_right_left {a b c : R} (ha : Commute c a) :
     rcomm c (a * b) = a * rcomm c b := by
   rw [rcomm_skew c (a * b), rcomm_factor_left ha.symm, rcomm_skew b c, mul_neg, neg_neg]
+
 private theorem rcomm_factor_right {a b c : R} (hb : Commute b c) :
     rcomm (a * b) c = rcomm a c * b := by
   rw [rcomm_mul_left_leibniz, rcomm_of_commute hb, mul_zero, zero_add]
+
 private theorem rcomm_factor_right_right {a b c : R} (hb : Commute c b) :
     rcomm c (a * b) = rcomm c a * b := by
   rw [rcomm_skew c (a * b), rcomm_factor_right hb.symm, rcomm_skew a c, neg_mul, neg_neg]
@@ -186,10 +199,13 @@ theorem laxMatrix_def (α β : ℂ) (ε : ι → ℂ) (u : ℂ) :
 
 @[simp] theorem laxMatrix_zero_zero (α β : ℂ) (ε : ι → ℂ) (u : ℂ) :
     laxMatrix α β ε u 0 0 = laxT11 α ε u := by rfl
+
 @[simp] theorem laxMatrix_zero_one (α β : ℂ) (ε : ι → ℂ) (u : ℂ) :
     laxMatrix α β ε u 0 1 = laxT21 β ε u := by rfl
+
 @[simp] theorem laxMatrix_one_zero (α β : ℂ) (ε : ι → ℂ) (u : ℂ) :
     laxMatrix α β ε u 1 0 = laxT12 β ε u := by rfl
+
 @[simp] theorem laxMatrix_one_one (α β : ℂ) (ε : ι → ℂ) (u : ℂ) :
     laxMatrix α β ε u 1 1 = laxT22 α ε u := by rfl
 
@@ -205,10 +221,13 @@ private noncomputable def siteLaxGen {A : Type*} [Ring A] [Algebra ℂ A]
 
 private theorem siteLaxGen_zero_zero {A : Type*} [Ring A] [Algebra ℂ A] (sz sp sm : A) (u e : ℂ) :
     siteLaxGen sz sp sm u e 0 0 = (2 * u ^ 2 / (u ^ 2 - e ^ 2)) • sz := by rfl
+
 private theorem siteLaxGen_zero_one {A : Type*} [Ring A] [Algebra ℂ A] (sz sp sm : A) (u e : ℂ) :
     siteLaxGen sz sp sm u e 0 1 = (2 * u * e / (u ^ 2 - e ^ 2)) • sm := by rfl
+
 private theorem siteLaxGen_one_zero {A : Type*} [Ring A] [Algebra ℂ A] (sz sp sm : A) (u e : ℂ) :
     siteLaxGen sz sp sm u e 1 0 = (2 * u * e / (u ^ 2 - e ^ 2)) • sp := by rfl
+
 private theorem siteLaxGen_one_one {A : Type*} [Ring A] [Algebra ℂ A] (sz sp sm : A) (u e : ℂ) :
     siteLaxGen sz sp sm u e 1 1 = -((2 * u ^ 2 / (u ^ 2 - e ^ 2)) • sz) := by rfl
 
@@ -762,9 +781,11 @@ private theorem commute_siteDiag_of_ne (α β : ℂ) (ε : ι → ℂ) {j k : ι
 
 private theorem rcomm_sl2Z_sl2Plus {a : ι} : rcomm (sl2Z (K := ℂ) a) (sl2Plus a) = sl2Plus a := by
   have h := sl2Z_mul_sl2Plus_sub (K := ℂ) a a; simp only [↓reduceIte] at h; exact h
+
 private theorem rcomm_sl2Z_sl2Minus {a : ι} :
     rcomm (sl2Z (K := ℂ) a) (sl2Minus a) = -sl2Minus a := by
   have h := sl2Z_mul_sl2Minus_sub (K := ℂ) a a; simp only [↓reduceIte] at h; exact h
+
 private theorem rcomm_sl2Plus_sl2Minus {a : ι} :
     rcomm (sl2Plus (K := ℂ) a) (sl2Minus a) = (2 : ℂ) • sl2Z a := by
   have h := sl2Plus_mul_sl2Minus_sub (K := ℂ) a a

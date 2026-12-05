@@ -584,6 +584,7 @@ instance instUniqueOne : Unique (IccPairing 1) where
 section InductiveStep
 
 private lemma notMem_Icc_one (n : ℕ) : 2 * n + 1 ∉ Finset.Icc 1 (2 * n) := by simp [mem_Icc]
+
 private lemma notMem_Icc_two (n : ℕ) : 2 * n + 2 ∉ Finset.Icc 1 (2 * n) := by simp [mem_Icc]
 
 private lemma insert_insert_Icc (n : ℕ) :

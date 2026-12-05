@@ -106,6 +106,7 @@ variable {V U : Type*}
 def absMatrix (W : Matrix V V ℝ) : Matrix V V ℝ := Matrix.of fun i j ↦ |W i j|
 
 theorem absMatrix_def (W : Matrix V V ℝ) : W.absMatrix = Matrix.of fun i j ↦ |W i j| := rfl
+
 @[simp, grind =] theorem absMatrix_apply (W : Matrix V V ℝ) (i j : V) :
     W.absMatrix i j = |W i j| := rfl
 
@@ -114,39 +115,51 @@ theorem isNonnegWeightMatrix_absMatrix (W : Matrix V V ℝ) : W.absMatrix.IsNonn
   fun i j ↦ abs_nonneg (W i j)
 
 @[simp] theorem absMatrix_zero : (0 : Matrix V V ℝ).absMatrix = 0 := by ext; simp
+
 @[simp] theorem absMatrix_neg (W : Matrix V V ℝ) : (-W).absMatrix = W.absMatrix := by
   ext i j; simp [abs_neg]
+
 @[simp] theorem absMatrix_transpose (W : Matrix V V ℝ) : Wᵀ.absMatrix = W.absMatrixᵀ := by
   ext; rfl
+
 @[simp] theorem isSymm_absMatrix_iff (W : Matrix V V ℝ) :
     W.absMatrix.IsSymm ↔ ∀ i j, |W j i| = |W i j| := IsSymm.ext_iff
+
 /-- Symmetry of `W` implies symmetry of `W.absMatrix`. -/
 theorem IsSymm.absMatrix {W : Matrix V V ℝ} (hW : W.IsSymm) : W.absMatrix.IsSymm :=
   (isSymm_absMatrix_iff W).mpr fun i j ↦ by rw [hW.apply i j]
+
 /-- For a nonnegative weight matrix, `W.absMatrix = W`. -/
 theorem absMatrix_eq_self_of_isNonnegWeightMatrix {W : Matrix V V ℝ}
     (hW : W.IsNonnegWeightMatrix) : W.absMatrix = W := by
   ext i j; exact abs_of_nonneg (hW.apply_nonneg i j)
+
 /-- Principal reindexing commutes with `Matrix.absMatrix`. -/
 theorem absMatrix_submatrix_equiv (W : Matrix V V ℝ) (e : U ≃ V) :
     (W.submatrix e e).absMatrix = W.absMatrix.submatrix e e := by ext; rfl
 
 /-- A signed weight matrix `W` is signed-connected if `W.absMatrix` is strongly connected. -/
 def IsSignedConnected (W : Matrix V V ℝ) : Prop := W.absMatrix.IsStronglyConnected
+
 lemma isSignedConnected_def (W : Matrix V V ℝ) :
     W.IsSignedConnected ↔ W.absMatrix.IsStronglyConnected := Iff.rfl
+
 @[grind =] theorem isSignedConnected_iff {W : Matrix V V ℝ} :
     W.IsSignedConnected ↔ W.absMatrix.IsStronglyConnected := Iff.rfl
+
 @[simp] theorem isSignedConnected_neg (W : Matrix V V ℝ) :
     (-W).IsSignedConnected ↔ W.IsSignedConnected := by
   simp only [isSignedConnected_iff, absMatrix_neg]
+
 @[simp] theorem isSignedConnected_transpose_iff (W : Matrix V V ℝ) :
     Wᵀ.IsSignedConnected ↔ W.IsSignedConnected := by
   simp only [isSignedConnected_iff, absMatrix_transpose, isStronglyConnected_transpose_iff]
+
 /-- Principal reindexing along an equivalence preserves and reflects signed connectivity. -/
 theorem isSignedConnected_submatrix_equiv (W : Matrix V V ℝ) (e : U ≃ V) :
     (W.submatrix e e).IsSignedConnected ↔ W.IsSignedConnected := by
   simp only [isSignedConnected_iff, absMatrix_submatrix_equiv, isStronglyConnected_submatrix_equiv]
+
 /-- For a nonnegative weight matrix, signed connectivity coincides with strong connectivity. -/
 theorem isSignedConnected_iff_isStronglyConnected_of_isNonnegWeightMatrix {W : Matrix V V ℝ}
     (hW : W.IsNonnegWeightMatrix) : W.IsSignedConnected ↔ W.IsStronglyConnected := by
@@ -160,15 +173,20 @@ variable {V U : Type*} [Fintype V] [DecidableEq V]
 /-- The signed out-Laplacian `Matrix.diagonal W.absMatrix.outWeight - W` of `W : Matrix V V ℝ`. -/
 def signedLaplacian (W : Matrix V V ℝ) : Matrix V V ℝ :=
   Matrix.diagonal W.absMatrix.outWeight - W
+
 theorem signedLaplacian_def (W : Matrix V V ℝ) :
     W.signedLaplacian = Matrix.diagonal W.absMatrix.outWeight - W := rfl
+
 @[simp, grind =] theorem signedLaplacian_apply (W : Matrix V V ℝ) (i j : V) :
     W.signedLaplacian i j = (if i = j then W.absMatrix.outWeight i else 0) - W i j := by
   simp [signedLaplacian_def, diagonal_apply]
+
 theorem signedLaplacian_diag (W : Matrix V V ℝ) (i : V) :
     W.signedLaplacian i i = W.absMatrix.outWeight i - W i i := by simp
+
 theorem signedLaplacian_apply_of_ne (W : Matrix V V ℝ) {i j : V} (hij : i ≠ j) :
     W.signedLaplacian i j = -W i j := by simp [hij]
+
 @[simp] theorem signedLaplacian_zero : (0 : Matrix V V ℝ).signedLaplacian = 0 := by ext; simp
 
 /-- For a nonnegative weight matrix, `W.signedLaplacian = W.outLaplacian`. -/
@@ -277,19 +295,25 @@ variable {V : Type*}
 
 /-- A real vector `σ : V → ℝ` is a sign vector if every coordinate is `1` or `-1`. -/
 def IsSignVector (σ : V → ℝ) : Prop := ∀ i, σ i = 1 ∨ σ i = -1
+
 lemma isSignVector_def (σ : V → ℝ) : IsSignVector σ ↔ ∀ i, σ i = 1 ∨ σ i = -1 := Iff.rfl
+
 @[grind =] theorem isSignVector_iff {σ : V → ℝ} :
     IsSignVector σ ↔ ∀ i, σ i = 1 ∨ σ i = -1 := Iff.rfl
 
 /-- Negating a sign vector yields a sign vector. -/
 theorem IsSignVector.neg {σ : V → ℝ} (hσ : IsSignVector σ) : IsSignVector (-σ) := fun i ↦ by
   obtain h | h := hσ i <;> [exact Or.inr (by simp [h]); exact Or.inl (by simp [h])]
+
 theorem IsSignVector.mul_self {σ : V → ℝ} (hσ : IsSignVector σ) (i : V) : σ i * σ i = 1 := by
   obtain h | h := hσ i <;> simp [h]
+
 theorem IsSignVector.sq_eq_one {σ : V → ℝ} (hσ : IsSignVector σ) (i : V) : σ i ^ 2 = 1 := by
   rw [sq, hσ.mul_self i]
+
 theorem IsSignVector.abs_eq_one {σ : V → ℝ} (hσ : IsSignVector σ) (i : V) : |σ i| = 1 := by
   obtain h | h := hσ i <;> simp [h]
+
 theorem IsSignVector.ne_zero {σ : V → ℝ} (hσ : IsSignVector σ) (i : V) : σ i ≠ 0 := by
   obtain h | h := hσ i <;> simp [h]
 
@@ -375,14 +399,18 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 nonnegative weight matrix. -/
 def IsGaugeSwitching (W : Matrix V V ℝ) (σ : V → ℝ) : Prop :=
   IsSignVector σ ∧ (diagonal σ * W * diagonal σ).IsNonnegWeightMatrix
+
 lemma isGaugeSwitching_def (W : Matrix V V ℝ) (σ : V → ℝ) :
     W.IsGaugeSwitching σ ↔
       IsSignVector σ ∧ (diagonal σ * W * diagonal σ).IsNonnegWeightMatrix := Iff.rfl
+
 @[grind =] theorem isGaugeSwitching_iff {W : Matrix V V ℝ} {σ : V → ℝ} :
     W.IsGaugeSwitching σ ↔
       IsSignVector σ ∧ (diagonal σ * W * diagonal σ).IsNonnegWeightMatrix := Iff.rfl
+
 theorem IsGaugeSwitching.isSignVector {W : Matrix V V ℝ} {σ : V → ℝ} (h : W.IsGaugeSwitching σ) :
     IsSignVector σ := h.1
+
 theorem IsGaugeSwitching.isNonnegWeightMatrix {W : Matrix V V ℝ} {σ : V → ℝ}
     (h : W.IsGaugeSwitching σ) : (diagonal σ * W * diagonal σ).IsNonnegWeightMatrix := h.2
 
@@ -888,8 +916,10 @@ section Witnesses
 
 /-- Antagonistic `2`-vertex edge weight matrix on `Fin 2`. -/
 def antagonisticEdge2 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 0 else -1
+
 @[simp, grind =] theorem antagonisticEdge2_apply (i j : Fin 2) :
     antagonisticEdge2 i j = if i = j then 0 else -1 := rfl
+
 theorem isSymm_antagonisticEdge2 : antagonisticEdge2.IsSymm :=
   ext fun i j ↦ by fin_cases i <;> fin_cases j <;> simp
 
@@ -949,6 +979,7 @@ theorem antagonisticEdge2_properties :
 
 /-- Frustrated (all-negative) `3`-vertex triangle weight matrix on `Fin 3`. -/
 def frustratedTriangle3 : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦ if i = j then 0 else -1
+
 @[simp, grind =] theorem frustratedTriangle3_apply (i j : Fin 3) :
     frustratedTriangle3 i j = if i = j then 0 else -1 := rfl
 
@@ -984,6 +1015,7 @@ theorem frustratedTriangle3_properties :
 vertex `0` and positive edge `{1, 2}`. -/
 def balancedTriangle3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else if i = 0 ∨ j = 0 then -1 else 1
+
 @[simp, grind =] theorem balancedTriangle3_apply (i j : Fin 3) :
     balancedTriangle3 i j = if i = j then 0 else if i = 0 ∨ j = 0 then -1 else 1 := rfl
 

@@ -86,12 +86,14 @@ theorem localLogNormQuot_def (x : K) : localLogNormQuot K x =
 
 private lemma one_lt_residueCard_real : (1 : ℝ) < (Nat.card 𝓀[K] : ℝ) := by
   exact_mod_cast (Finite.one_lt_card : 1 < Nat.card 𝓀[K])
+
 private lemma log_residueCard_pos : 0 < Real.log (Nat.card 𝓀[K] : ℝ) :=
   Real.log_pos (one_lt_residueCard_real K)
 
 /-- At $0$, the totalized logarithm gives `localLogNormQuot K 0 = 0`. -/
 @[simp, grind =] theorem localLogNormQuot_zero : localLogNormQuot K 0 = 0 := by
   simp [localLogNormQuot]
+
 /-- At $1$, `localLogNormQuot K 1 = 0`. -/
 @[simp, grind =] theorem localLogNormQuot_one : localLogNormQuot K 1 = 0 := by
   simp [localLogNormQuot]
@@ -119,24 +121,30 @@ theorem localLogNormQuot_eq_neg_of_mem_valuationSphere {n : ℤ} {x : K}
 
 private lemma valuationBall_antitone : Antitone (valuationBall K) :=
   fun _ _ hmn _ hx ↦ hx.elim Or.inl fun h ↦ Or.inr ((WithZero.exp_le_exp.mpr hmn).trans h)
+
 private lemma isOpen_valuationBall (n : ℤ) : IsOpen (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   exact valuationBall_eq_smul_integer hϖ n ▸ Valuation.isOpen_integer.smul₀ ((ϖ ^ n : Kˣ).ne_zero)
+
 private lemma isCompact_valuationBall (n : ℤ) : IsCompact (valuationBall K n) := by
   obtain ⟨ϖ, hϖ⟩ := normalizedValuation_surjective (K := K) (.ofAdd 1)
   rw [valuationBall_eq_smul_integer hϖ n]
   exact (IsNonarchimedeanLocalField.isCompact_closedBall K 1).image (continuous_const_smul _)
+
 private lemma isOpen_valuationSphere (n : ℤ) : IsOpen (valuationSphere K n) := by
   rw [valuationSphere_eq_sdiff]
   exact (isOpen_valuationBall K n).sdiff (isCompact_valuationBall K (n + 1)).isClosed
+
 private lemma isCompact_valuationSphere (n : ℤ) : IsCompact (valuationSphere K n) := by
   rw [valuationSphere_eq_sdiff]
   exact (isCompact_valuationBall K n).diff (isOpen_valuationBall K (n + 1))
+
 private lemma normalizedValuationWithZero_eq_exp_mk0 {x : K} (hx : x ≠ 0) :
     normalizedValuationWithZero K x =
       WithZero.exp (normalizedValuation K (Units.mk0 x hx)).toAdd := by
   have hc := normalizedValuationWithZero_coe (Units.mk0 x hx)
   rwa [Units.val_mk0, ← ofAdd_toAdd (normalizedValuation K _), ← WithZero.exp_eq_coe_ofAdd] at hc
+
 private lemma exists_valuationBall_subset_of_mem_nhds_zero {U : Set K} (hU : U ∈ 𝓝 (0 : K)) :
     ∃ n : ℤ, valuationBall K n ⊆ U := by
   let e : (Fin 1 → K) ≃L[K] K := ContinuousLinearEquiv.funUnique (Fin 1) K K
@@ -183,18 +191,23 @@ variable {K : Type*} [Field K]
 
 /-- Multiplicative left-translation action $\rho(g, f)(x) = f(g^{-1} x)$ of $K^\times$. -/
 def localMulAction (g : Kˣ) (f : K → ℂ) : K → ℂ := fun x ↦ f (((g⁻¹ : Kˣ) : K) * x)
+
 /-- Definitional formula for `localMulAction`. -/
 theorem localMulAction_def (g : Kˣ) (f : K → ℂ) :
     localMulAction g f = fun x ↦ f (((g⁻¹ : Kˣ) : K) * x) := rfl
+
 @[simp, grind =] theorem localMulAction_apply (g : Kˣ) (f : K → ℂ) (x : K) :
     localMulAction g f x = f (((g⁻¹ : Kˣ) : K) * x) := rfl
+
 /-- The identity unit acts trivially under `localMulAction`. -/
 @[simp, grind =] theorem localMulAction_one (f : K → ℂ) : localMulAction (1 : Kˣ) f = f := by
   ext x; simp [localMulAction]
+
 /-- `localMulAction` is a left group action of $K^\times$. -/
 @[simp, grind =] theorem localMulAction_mul (g h : Kˣ) (f : K → ℂ) :
     localMulAction (g * h) f = localMulAction g (localMulAction h f) := by
   ext x; simp [localMulAction, mul_assoc]
+
 /-- Evaluating `localMulAction g f` at $0$ fixes $f(0)$. -/
 @[grind =] theorem localMulAction_zero_apply (g : Kˣ) (f : K → ℂ) :
     localMulAction g f 0 = f 0 := by simp [localMulAction]
@@ -227,31 +240,39 @@ variable {K : Type*} [CommRing K] [MeasurableSpace K]
 $(\mathcal{F}_{\psi,\nu} f)(y) = \int_K f(x)\,\psi(x y)\,d\nu(x)$. -/
 noncomputable def localFourier1D (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) (y : K) : ℂ :=
   ∫ x, f x * ψ (x * y) ∂ν
+
 /-- Definitional formula for `localFourier1D`. -/
 theorem localFourier1D_def (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) (y : K) :
     localFourier1D ψ ν f y = ∫ x, f x * ψ (x * y) ∂ν := rfl
+
 /-- Inverse one-dimensional local Fourier transform $\int_K f(x)\psi(-xy)\,d\nu$. -/
 noncomputable def localFourier1DInv (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) (y : K) : ℂ :=
   ∫ x, f x * ψ (-(x * y)) ∂ν
+
 /-- Definitional formula for `localFourier1DInv`. -/
 theorem localFourier1DInv_def (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) (y : K) :
     localFourier1DInv ψ ν f y = ∫ x, f x * ψ (-(x * y)) ∂ν := rfl
+
 /-- Evaluating `localFourier1D` at $0$ gives the total integral $\int_K f\,d\nu$. -/
 @[simp, grind =] theorem localFourier1D_zero (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) :
     localFourier1D ψ ν f 0 = ∫ x, f x ∂ν := by simp [localFourier1D]
+
 /-- Evaluating `localFourier1DInv` at $0$ gives the total integral $\int_K f\,d\nu$. -/
 @[simp, grind =] theorem localFourier1DInv_zero (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) :
     localFourier1DInv ψ ν f 0 = ∫ x, f x ∂ν := by simp [localFourier1DInv]
+
 /-- Complex-scalar homogeneity of `localFourier1D`. -/
 theorem localFourier1D_smul (ψ : AddChar K ℂ) (ν : Measure K) (c : ℂ) (f : K → ℂ) :
     localFourier1D ψ ν (c • f) = c • localFourier1D ψ ν f := by
   ext y; simp only [localFourier1D, Pi.smul_apply, smul_eq_mul, mul_assoc]
   exact integral_const_mul c _
+
 /-- Complex-scalar homogeneity of `localFourier1DInv`. -/
 theorem localFourier1DInv_smul (ψ : AddChar K ℂ) (ν : Measure K) (c : ℂ) (f : K → ℂ) :
     localFourier1DInv ψ ν (c • f) = c • localFourier1DInv ψ ν f := by
   ext y; simp only [localFourier1DInv, Pi.smul_apply, smul_eq_mul, mul_assoc]
   exact integral_const_mul c _
+
 /-- `localFourier1DInv` is `localFourier1D` composed with negation. -/
 theorem localFourier1DInv_eq_comp_neg (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) (y : K) :
     localFourier1DInv ψ ν f y = localFourier1D ψ ν f (-y) := by
@@ -553,6 +574,7 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 $f \mapsto \int_K (\log |x|_K / \log q_K)\,(\mathcal{F}_{\psi, \nu} f)(x)\,d\nu(x)$. -/
 noncomputable def localLogFourierPairing (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) : ℂ :=
   ∫ x, localLogNormQuot K x * localFourier1D ψ ν f x ∂ν
+
 /-- Definitional formula for `localLogFourierPairing`. -/
 theorem localLogFourierPairing_def (ψ : AddChar K ℂ) (ν : Measure K) (f : K → ℂ) :
     localLogFourierPairing ψ ν f = ∫ x, localLogNormQuot K x * localFourier1D ψ ν f x ∂ν := rfl

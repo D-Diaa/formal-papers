@@ -62,20 +62,26 @@ variable {R : Type u} {I : Type v} [CommSemiring R]
 
 /-- Zero element of `Coalgebra.PointedPrimitive R I`. -/
 instance instZero : Zero (PointedPrimitive R I) := ⟨⟨0⟩⟩
+
 /-- Addition on `Coalgebra.PointedPrimitive R I`. -/
 noncomputable instance instAdd : Add (PointedPrimitive R I) :=
   ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 /-- Scalar multiplication on `Coalgebra.PointedPrimitive R I`. -/
 noncomputable instance instSMul {S : Type*} [SMulZeroClass S R] :
     SMul S (PointedPrimitive R I) := ⟨fun s x ↦ ⟨s • x.toFinsupp⟩⟩
 
 @[simp] theorem toFinsupp_ofFinsupp (f : Option I →₀ R) :
     (ofFinsupp f : PointedPrimitive R I).toFinsupp = f := (rfl)
+
 @[simp] theorem ofFinsupp_toFinsupp (x : PointedPrimitive R I) :
     ofFinsupp x.toFinsupp = x := (rfl)
+
 @[simp, grind =] theorem zero_toFinsupp : (0 : PointedPrimitive R I).toFinsupp = 0 := (rfl)
+
 @[simp, grind =] theorem add_toFinsupp (x y : PointedPrimitive R I) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := (rfl)
+
 @[simp, grind =] theorem smul_toFinsupp {S : Type*} [SMulZeroClass S R] (s : S)
     (x : PointedPrimitive R I) : (s • x).toFinsupp = s • x.toFinsupp := (rfl)
 
@@ -101,6 +107,7 @@ noncomputable def toFinsuppLinearEquiv : PointedPrimitive R I ≃ₗ[R] (Option 
 
 @[simp, grind =] theorem toFinsuppLinearEquiv_apply (x : PointedPrimitive R I) :
     toFinsuppLinearEquiv R I x = x.toFinsupp := (rfl)
+
 @[simp, grind =] theorem toFinsuppLinearEquiv_symm_apply (f : Option I →₀ R) :
     (toFinsuppLinearEquiv R I).symm f = ofFinsupp f := (rfl)
 
@@ -111,11 +118,13 @@ noncomputable def basis : Module.Basis (Option I) R (PointedPrimitive R I) :=
 
 theorem basis_def :
     basis R I = Finsupp.basisSingleOne.map (toFinsuppLinearEquiv R I).symm := (rfl)
+
 @[simp, grind =] theorem basis_repr_apply (x : PointedPrimitive R I) (k : Option I) :
     (basis R I).repr x k = x.toFinsupp k := (rfl)
 
 /-- `Coalgebra.PointedPrimitive R I` is a free `R`-module. -/
 instance instModuleFree : Module.Free R (PointedPrimitive R I) := Module.Free.of_basis (basis R I)
+
 /-- `Coalgebra.PointedPrimitive R I` is a finite `R`-module whenever `I` is finite. -/
 instance instModuleFinite [Finite I] : Module.Finite R (PointedPrimitive R I) :=
   Module.Finite.of_basis (basis R I)
@@ -129,11 +138,16 @@ variable (R) in
 noncomputable def prim (i : I) : PointedPrimitive R I := basis R I (some i)
 
 theorem g_def : g R I = basis R I none := (rfl)
+
 theorem prim_def (i : I) : prim R i = basis R I (some i) := (rfl)
+
 @[simp, grind =] theorem basis_none : basis R I none = g R I := (rfl)
+
 @[simp, grind =] theorem basis_some (i : I) : basis R I (some i) = prim R i := (rfl)
+
 @[simp, grind =] theorem toFinsupp_g : (g R I).toFinsupp = Finsupp.single none 1 := by
   simp [g_def, basis_def]
+
 @[simp, grind =] theorem toFinsupp_prim (i : I) :
     (prim R i).toFinsupp = Finsupp.single (some i) 1 := by
   simp [prim_def, basis_def]
@@ -165,11 +179,14 @@ variable {R : Type u} {I : Type v} [CommRing R]
 
 /-- Negation on `Coalgebra.PointedPrimitive R I` over a commutative ring `R`. -/
 noncomputable instance instNeg : Neg (PointedPrimitive R I) := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 /-- Subtraction on `Coalgebra.PointedPrimitive R I` over a commutative ring `R`. -/
 noncomputable instance instSub : Sub (PointedPrimitive R I) :=
   ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 @[simp, grind =] theorem neg_toFinsupp (x : PointedPrimitive R I) :
     (-x).toFinsupp = -x.toFinsupp := (rfl)
+
 @[simp, grind =] theorem sub_toFinsupp (x y : PointedPrimitive R I) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := (rfl)
 
@@ -195,8 +212,10 @@ noncomputable instance instCoalgebraStruct : CoalgebraStruct R (PointedPrimitive
 
 @[simp, grind =] theorem counit_apply (x : PointedPrimitive R I) :
     Coalgebra.counit (R := R) x = x.toFinsupp none := (rfl)
+
 /-- The counit of `g R I` is `1`. -/
 @[grind =] theorem counit_g : Coalgebra.counit (R := R) (g R I) = 1 := by simp
+
 /-- The counit of every primitive generator `prim R i` is `0`. -/
 @[grind =] theorem counit_prim (i : I) : Coalgebra.counit (R := R) (prim R i) = 0 := by simp
 
@@ -233,6 +252,7 @@ theorem isGroupLikeElem_g : IsGroupLikeElem R (g R I) := ⟨counit_g, comul_g⟩
 variable (R I) in
 /-- Bundled group-like element `g R I` in `GroupLike R (PointedPrimitive R I)`. -/
 noncomputable def gGroupLike : GroupLike R (PointedPrimitive R I) := ⟨g R I, isGroupLikeElem_g⟩
+
 @[simp, grind =] theorem val_gGroupLike : (gGroupLike R I : PointedPrimitive R I) = g R I := (rfl)
 
 /-- Every generator `prim R i` is `(g, g)`-skew-primitive. -/
@@ -324,18 +344,22 @@ theorem convDualAlgEquivTrivSqZeroExt_def
     convDualAlgEquivTrivSqZeroExt R I φ =
       TrivSqZeroExt.inl (φ.ofConv (g R I)) + TrivSqZeroExt.inr (fun i ↦ φ.ofConv (prim R i)) :=
   (rfl)
+
 @[simp, grind =] theorem fst_convDualAlgEquivTrivSqZeroExt
     (φ : TauCeti.ConvolutionDual R (PointedPrimitive R I)) :
     (convDualAlgEquivTrivSqZeroExt R I φ).fst = φ.ofConv (g R I) := by
   simp [convDualAlgEquivTrivSqZeroExt_def]
+
 @[simp, grind =] theorem snd_convDualAlgEquivTrivSqZeroExt
     (φ : TauCeti.ConvolutionDual R (PointedPrimitive R I)) (i : I) :
     (convDualAlgEquivTrivSqZeroExt R I φ).snd i = φ.ofConv (prim R i) := by
   simp [convDualAlgEquivTrivSqZeroExt_def]
+
 @[simp, grind =] theorem convDualAlgEquivTrivSqZeroExt_symm_apply_g
     (z : TrivSqZeroExt R (I → R)) :
     ((convDualAlgEquivTrivSqZeroExt R I).symm z).ofConv (g R I) = z.fst :=
   dualOfTrivSqZeroExt_g z
+
 @[simp, grind =] theorem convDualAlgEquivTrivSqZeroExt_symm_apply_prim
     (z : TrivSqZeroExt R (I → R)) (i : I) :
     ((convDualAlgEquivTrivSqZeroExt R I).symm z).ofConv (prim R i) = z.snd i :=
@@ -356,12 +380,15 @@ noncomputable def subcoalgebraG : TauCeti.Subcoalgebra R (PointedPrimitive R I) 
 @[simp, grind =] theorem subcoalgebraG_toSubmodule :
     (subcoalgebraG R I).toSubmodule = R ∙ g R I :=
   TauCeti.Subcoalgebra.groupLikeSpan_toSubmodule (gGroupLike R I)
+
 @[simp, grind =] theorem mem_subcoalgebraG {x : PointedPrimitive R I} :
     x ∈ subcoalgebraG R I ↔ ∃ r : R, r • g R I = x :=
   TauCeti.Subcoalgebra.mem_groupLikeSpan
+
 /-- The generator `g R I` belongs to `subcoalgebraG R I`. -/
 theorem g_mem_subcoalgebraG : g R I ∈ subcoalgebraG R I :=
   TauCeti.Subcoalgebra.groupLike_mem_groupLikeSpan (gGroupLike R I)
+
 /-- `subcoalgebraG R I ≤ D` if and only if `g R I ∈ D`. -/
 theorem subcoalgebraG_le_iff {D : TauCeti.Subcoalgebra R (PointedPrimitive R I)} :
     subcoalgebraG R I ≤ D ↔ g R I ∈ D :=
@@ -526,6 +553,7 @@ noncomputable def jacobsonLinearEquivPi :
 @[simp, grind =] theorem jacobsonLinearEquivPi_apply
     (ψ : (Ring.jacobson (TauCeti.ConvolutionDual K (PointedPrimitive K I))).restrictScalars K)
     (i : I) : jacobsonLinearEquivPi K I ψ i = ψ.1.ofConv (prim K i) := (rfl)
+
 @[simp, grind =] theorem jacobsonLinearEquivPi_symm_apply_val (v : I → K) :
     ((jacobsonLinearEquivPi K I).symm v).1 =
       (convDualAlgEquivTrivSqZeroExt K I).symm (TrivSqZeroExt.inr v) := (rfl)

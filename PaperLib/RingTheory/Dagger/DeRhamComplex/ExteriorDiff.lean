@@ -70,14 +70,21 @@ private theorem ext {x y : InvoluteJet R M} (h₁ : x.fst = y.fst) (h₂ : x.snd
   cases x; cases y; congr
 
 private instance : Zero (InvoluteJet R M) := ⟨⟨0, 0⟩⟩
+
 private instance : One (InvoluteJet R M) := ⟨⟨1, 0⟩⟩
+
 private instance : Add (InvoluteJet R M) := ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance : Neg (InvoluteJet R M) := ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance : Sub (InvoluteJet R M) := ⟨fun x y ↦ ⟨x.fst - y.fst, x.snd - y.snd⟩⟩
+
 private instance : Mul (InvoluteJet R M) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst,
     x.snd * y.fst + CliffordAlgebra.involute (Q := (0 : QuadraticForm R M)) x.fst * y.snd⟩⟩
+
 private instance : SMul ℕ (InvoluteJet R M) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
+
 private instance : SMul ℤ (InvoluteJet R M) := ⟨fun n x ↦ ⟨n • x.fst, n • x.snd⟩⟩
 
 private instance : Ring (InvoluteJet R M) where

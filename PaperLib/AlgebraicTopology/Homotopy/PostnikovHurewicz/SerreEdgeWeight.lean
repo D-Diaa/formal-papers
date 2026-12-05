@@ -467,9 +467,12 @@ spectral sequence identifications (`\label{lem:ph-sew-of-iso}`). -/
 /-! ### 2. Topological Serre Base-Edge Construction Over CW and Arbitrary Bases -/
 
 private abbrev coreE2 := Abelian.SpectralObject.coreE₂Cohomological
+
 private abbrev Z0 : ModuleCat.{0} ℤ := ModuleCat.of ℤ ℤ
+
 private abbrev singChainZ : TopCat.{0} ⥤ ChainComplex (ModuleCat.{0} ℤ) ℕ :=
   (singularChainComplexFunctor (ModuleCat.{0} ℤ)).obj Z0
+
 private abbrev singHomZ (n : ℕ) : TopCat.{0} ⥤ ModuleCat.{0} ℤ :=
   (singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj Z0
 

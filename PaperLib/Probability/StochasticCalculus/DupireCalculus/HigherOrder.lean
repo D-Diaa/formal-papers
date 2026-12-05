@@ -118,12 +118,14 @@ theorem IsStoppedContinuous.comp_stopPath (ht : t ∈ Icc 0 T) (hF : IsStoppedCo
     ⟨δ, hδ, fun s' hs' x' hx' hd ↦ hb s' ⟨hs'.1, hs'.2.trans ht.2⟩ (stopPath t x')
       (hx'.stopPath_extend ht.1)
       (by rwa [stoppedPathDist_stopPath_eq_of_le ht.1 ht.2 hs hs' hx hx'])⟩⟩
+
 theorem IsStoppedContinuous.mono (ht : t ∈ Icc 0 T) (hF : IsStoppedContinuous T F)
     (hstop : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → F s x = F s (stopPath t x)) :
     IsStoppedContinuous t F := ⟨hF.1.mono ht hstop, fun s hs x hx ε hε ↦
   let ⟨δ, hδ, hb⟩ := (hF.comp_stopPath ht).2 s hs x hx ε hε
   ⟨δ, hδ, fun s' hs' x' hx' hd ↦ by
     rw [hstop s hs x hx, hstop s' hs' x' hx']; exact hb s' hs' x' hx' hd⟩⟩
+
 theorem IsLeftStoppedContinuous.comp_stopPath (ht : t ∈ Icc 0 T)
     (hF : IsLeftStoppedContinuous T F) :
     IsLeftStoppedContinuous t (fun s x ↦ F s (stopPath t x)) :=
@@ -133,12 +135,14 @@ theorem IsLeftStoppedContinuous.comp_stopPath (ht : t ∈ Icc 0 T)
     ⟨δ, hδ, fun s' hs' x' hx' hs's hd ↦ hb s' ⟨hs'.1, hs'.2.trans ht.2⟩ (stopPath t x')
       (hx'.stopPath_extend ht.1) hs's
       (by rwa [stoppedPathDist_stopPath_eq_of_le ht.1 ht.2 hs hs' hx hx'])⟩⟩
+
 theorem IsLeftStoppedContinuous.mono (ht : t ∈ Icc 0 T) (hF : IsLeftStoppedContinuous T F)
     (hstop : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → F s x = F s (stopPath t x)) :
     IsLeftStoppedContinuous t F := ⟨hF.1.mono ht hstop, fun s hs x hx ε hε ↦
   let ⟨δ, hδ, hb⟩ := (hF.comp_stopPath ht).2 s hs x hx ε hε
   ⟨δ, hδ, fun s' hs' x' hx' hs's hd ↦ by
     rw [hstop s hs x hx, hstop s' hs' x' hx']; exact hb s' hs' x' hx' hs's hd⟩⟩
+
 theorem IsContinuousAtFixedTimes.comp_stopPath (ht : t ∈ Icc 0 T)
     (hF : IsContinuousAtFixedTimes T F) :
     IsContinuousAtFixedTimes t (fun s x ↦ F s (stopPath t x)) :=
@@ -149,6 +153,7 @@ theorem IsContinuousAtFixedTimes.comp_stopPath (ht : t ∈ Icc 0 T)
       rw [← supDistIcc_stopPath_eq_of_le ht.1 ht.2 hs hs hx hx', ← min_eq_left hs.2,
         ← stopPath_stopPath, ← stopPath_stopPath] at hsup
       exact hb (stopPath t x') (hx'.stopPath_extend ht.1) hsup⟩⟩
+
 theorem IsContinuousAtFixedTimes.mono (ht : t ∈ Icc 0 T) (hF : IsContinuousAtFixedTimes T F)
     (hstop : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → F s x = F s (stopPath t x)) :
     IsContinuousAtFixedTimes t F := ⟨hF.1.mono ht hstop, fun s hs x hx ε hε ↦
@@ -161,6 +166,7 @@ variable [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 theorem horizDeriv_congr_horizon (T₁ T₂ : ℝ) (F : ℝ → (ℝ → E) → G) :
     horizDeriv T₁ F = horizDeriv T₂ F := by rfl
+
 theorem HasHorizDerivOn.comp_stopPath [TopologicalSpace E] {t T : ℝ} (ht : t ∈ Icc 0 T)
     {F DF : ℝ → (ℝ → E) → G} (hF : HasHorizDerivOn T F DF) :
     HasHorizDerivOn t (fun s x ↦ F s (stopPath t x)) (fun s x ↦ DF s (stopPath t x)) :=
@@ -168,6 +174,7 @@ theorem HasHorizDerivOn.comp_stopPath [TopologicalSpace E] {t T : ℝ} (ht : t �
     have hd := hF.2 s ⟨hs.1, hs.2.trans_le ht.2⟩ (stopPath t x) (hx.stopPath_extend ht.1)
     rwa [show stopPath s (stopPath t x) = stopPath t (stopPath s x) by
       rw [stopPath_stopPath, stopPath_stopPath, min_comm s t] ] at hd⟩
+
 theorem HasHorizDerivOn.mono [TopologicalSpace E] {t T : ℝ} (ht : t ∈ Icc 0 T)
     {F DF : ℝ → (ℝ → E) → G} (hF : HasHorizDerivOn T F DF)
     (hDF : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → DF s x = DF s (stopPath t x)) :
@@ -178,22 +185,26 @@ theorem HasHorizDerivOn.mono [TopologicalSpace E] {t T : ℝ} (ht : t ∈ Icc 0 
 private lemma vertPerturb_stopPath_of_le [Add E] [Zero E] {s t : ℝ} (hst : s ≤ t) (e : E)
     (x : ℝ → E) : vertPerturb s e (stopPath t x) = vertPerturb s e x := by
   rw [vertPerturb_def, vertPerturb_def, stopPath_stopPath, min_eq_left hst]
+
 private lemma hasVertDerivAt_mono_stopPath [NormedAddCommGroup E] [NormedSpace ℝ E] {s t : ℝ}
     (hst : s ≤ t) {F : ℝ → (ℝ → E) → G} {L : E →L[ℝ] G} {x : ℝ → E}
     (hd : HasVertDerivAt F L s (stopPath t x)) : HasVertDerivAt F L s x := by
   simpa only [hasVertDerivAt_iff, vertPerturb_stopPath_of_le hst] using hd
+
 private lemma hasVertDerivAt_comp_stopPath [NormedAddCommGroup E] [NormedSpace ℝ E] {s t : ℝ}
     (hst : s ≤ t) {F : ℝ → (ℝ → E) → G} {L : E →L[ℝ] G} {x : ℝ → E}
     (hd : HasVertDerivAt F L s (stopPath t x)) :
     HasVertDerivAt (fun u y ↦ F u (stopPath t y)) L s x := by
   simpa only [hasVertDerivAt_iff, stopPath_vertPerturb_of_ge hst,
     vertPerturb_stopPath_of_le hst] using hd
+
 theorem HasVertDerivOn.comp_stopPath [NormedAddCommGroup E] [NormedSpace ℝ E] {t T : ℝ}
     (ht : t ∈ Icc 0 T) {F : ℝ → (ℝ → E) → G} {VF : ℝ → (ℝ → E) → E →L[ℝ] G}
     (hF : HasVertDerivOn T F VF) :
     HasVertDerivOn t (fun s x ↦ F s (stopPath t x)) (fun s x ↦ VF s (stopPath t x)) :=
   ⟨hF.1.comp_stopPath ht, fun s hs x hx ↦ hasVertDerivAt_comp_stopPath hs.2
     (hF.2 s ⟨hs.1, hs.2.trans ht.2⟩ (stopPath t x) (hx.stopPath_extend ht.1))⟩
+
 theorem HasVertDerivOn.mono [NormedAddCommGroup E] [NormedSpace ℝ E] {t T : ℝ} (ht : t ∈ Icc 0 T)
     {F : ℝ → (ℝ → E) → G} {VF : ℝ → (ℝ → E) → E →L[ℝ] G} (hF : HasVertDerivOn T F VF)
     (hVF : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → VF s x = VF s (stopPath t x)) :
@@ -208,9 +219,11 @@ section CadlagIntegrabilityAndStoppedPath
 variable {E G : Type*}
 
 private def cadlagProjExt {T : ℝ} (hT : 0 ≤ T) (f : ℝ → E) (s : ℝ) : E := f (projIcc 0 T hT s)
+
 private lemma eqOn_cadlagProjExt {T : ℝ} (hT : 0 ≤ T) (f : ℝ → E) :
     EqOn f (cadlagProjExt hT f) (Icc 0 T) := fun _ hs ↦ by
   simp only [cadlagProjExt, projIcc_of_mem hT hs]
+
 private lemma isRightContinuous_cadlagProjExt [TopologicalSpace E] {T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → E} (hf : IsCadlagIcc T f) : IsRightContinuous (cadlagProjExt hT f) := fun s ↦ by
   rcases lt_or_ge s 0 with hs0 | hs0
@@ -232,8 +245,10 @@ private lemma isRightContinuous_cadlagProjExt [TopologicalSpace E] {T : ℝ} (hT
     · refine continuousWithinAt_const.congr_of_eventuallyEq (eventually_nhdsWithin_of_forall
         fun u hu ↦ by rw [cadlagProjExt, projIcc_of_right_le hT (hsT.trans (le_of_lt hu))])
         (by rw [cadlagProjExt, projIcc_of_right_le hT hsT])
+
 private noncomputable def approxRightDyadic (m : ℕ) (s : ℝ) : ℝ :=
   ((⌊s * (2 : ℝ) ^ m⌋ : ℝ) + 1) / (2 : ℝ) ^ m
+
 private lemma tendsto_approxRightDyadic (s : ℝ) :
     Tendsto (fun m : ℕ ↦ approxRightDyadic m s) atTop (𝓝[>] s) := by
   have hlt (m : ℕ) : s < approxRightDyadic m s :=
@@ -247,6 +262,7 @@ private lemma tendsto_approxRightDyadic (s : ℝ) :
   rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr (hlt m).le), approxRightDyadic, add_div,
     inv_pow, one_div]
   linarith
+
 private lemma stronglyMeasurable_cadlagProjExt [NormedAddCommGroup G] {T : ℝ} (hT : 0 ≤ T)
     {f : ℝ → G} (hf : IsCadlagIcc T f) : StronglyMeasurable (cadlagProjExt hT f) :=
   stronglyMeasurable_of_tendsto atTop
@@ -264,12 +280,14 @@ theorem IsCadlagIcc.stronglyMeasurableAtFilter_nhdsGT [NormedAddCommGroup G] {T 
     (stronglyMeasurable_cadlagProjExt (ht.1.trans ht.2.le) hf).aestronglyMeasurable.congr
       (ae_restrict_of_forall_mem measurableSet_Ioo fun _ hs ↦
         (eqOn_cadlagProjExt (ht.1.trans ht.2.le) f ⟨ht.1.trans hs.1.le, hs.2.le⟩).symm)⟩
+
 theorem IsCadlagIcc.continuousWithinAt_Ioi [TopologicalSpace E] {T t : ℝ} (ht : t ∈ Ico 0 T)
     {f : ℝ → E} (hf : IsCadlagIcc T f) : ContinuousWithinAt f (Ioi t) t :=
   (isRightContinuous_cadlagProjExt (ht.1.trans ht.2.le) hf t).congr_of_eventuallyEq
     (eventually_of_mem (Ioo_mem_nhdsGT ht.2) fun _ hs ↦
       eqOn_cadlagProjExt (ht.1.trans ht.2.le) f ⟨ht.1.trans hs.1.le, hs.2.le⟩)
     (eqOn_cadlagProjExt (ht.1.trans ht.2.le) f ⟨ht.1, ht.2.le⟩)
+
 /-- Any càdlàg path on `[0, T]` is interval-integrable on `[a, b] ⊆ [0, T]`. -/
 theorem IsCadlagIcc.intervalIntegrable [NormedAddCommGroup G] {T a b : ℝ}
     (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ T) {f : ℝ → G} (hf : IsCadlagIcc T f) :
@@ -281,6 +299,7 @@ theorem IsCadlagIcc.intervalIntegrable [NormedAddCommGroup G] {T a b : ℝ}
       (Eventually.of_forall fun s ↦ hC ⟨projIcc 0 T hT s, rfl⟩)).congr_fun
       (fun _ hs ↦ (eqOn_cadlagProjExt hT f ⟨ha.trans hs.1.le, hs.2.trans hb⟩).symm)
       measurableSet_Ioc
+
 theorem IsCadlagIcc.intervalIntegrable_of_mem [NormedAddCommGroup G] {T a b : ℝ}
     (ha : a ∈ Icc 0 T) (hb : b ∈ Icc 0 T) {f : ℝ → G} (hf : IsCadlagIcc T f) :
     IntervalIntegrable f volume a b :=
@@ -380,6 +399,7 @@ theorem IsStoppedContinuous.isCadlagIcc_eval [NormedAddCommGroup E] [NormedAddCo
       hφ.isNonAnticipative.toStoppedPath ∘ fun s : Icc (0 : ℝ) T ↦ StoppedPath.mk s x hx := by
     ext s; exact (hφ.isNonAnticipative.eq_stopPath s.2 hx).symm
   rw [isCadlagIcc_iff, heq]; exact hx.stoppedPath.continuous_comp hφ.continuous_toStoppedPath
+
 theorem IsStoppedContinuous.isCadlagIcc_apply [NormedAddCommGroup E] [NormedAddCommGroup G]
     {T : ℝ} {φ : ℝ → (ℝ → E) → G} (hφ : IsStoppedContinuous T φ)
     {x : ℝ → E} (hx : IsCadlagIcc T x) : IsCadlagIcc T (fun s ↦ φ s x) :=
@@ -400,22 +420,29 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G] [Norm
 /-- Positive-time vertical Fréchet differentiability of `F` on `(0, T]` with derivative `VF`. -/
 def HasVertDerivOnPos (T : ℝ) (F : ℝ → (ℝ → E) → G) (VF : ℝ → (ℝ → E) → E →L[ℝ] G) : Prop :=
   IsNonAnticipative T VF ∧ ∀ t ∈ Ioc 0 T, ∀ x, IsCadlagIcc T x → HasVertDerivAt F (VF t x) t x
+
 theorem hasVertDerivOnPos_iff (T : ℝ) (F : ℝ → (ℝ → E) → G) (VF : ℝ → (ℝ → E) → E →L[ℝ] G) :
     HasVertDerivOnPos T F VF ↔ IsNonAnticipative T VF ∧
       ∀ t ∈ Ioc 0 T, ∀ x, IsCadlagIcc T x → HasVertDerivAt F (VF t x) t x := by rfl
+
 theorem HasVertDerivOnPos.isNonAnticipative (h : HasVertDerivOnPos T F VF) :
     IsNonAnticipative T VF := h.1
+
 theorem HasVertDerivOnPos.hasVertDerivAt (h : HasVertDerivOnPos T F VF) (ht : t ∈ Ioc 0 T)
     {x : ℝ → E} (hx : IsCadlagIcc T x) : HasVertDerivAt F (VF t x) t x := h.2 t ht x hx
+
 theorem HasVertDerivOn.hasVertDerivOnPos (h : HasVertDerivOn T F VF) : HasVertDerivOnPos T F VF :=
   ⟨h.1, fun t ht x hx ↦ h.2 t (Ioc_subset_Icc_self ht) x hx⟩
+
 theorem HasVertDerivOnPos.vertDeriv_eq (h : HasVertDerivOnPos T F VF) (ht : t ∈ Ioc 0 T)
     {x : ℝ → E} (hx : IsCadlagIcc T x) : vertDeriv F t x = VF t x :=
   (h.2 t ht x hx).vertDeriv_eq
+
 theorem HasVertDerivOnPos.comp_stopPath (ht : t ∈ Icc 0 T) (hF : HasVertDerivOnPos T F VF) :
     HasVertDerivOnPos t (fun s x ↦ F s (stopPath t x)) (fun s x ↦ VF s (stopPath t x)) :=
   ⟨hF.1.comp_stopPath ht, fun s hs x hx ↦ hasVertDerivAt_comp_stopPath hs.2
     (hF.2 s ⟨hs.1, hs.2.trans ht.2⟩ (stopPath t x) (hx.stopPath_extend ht.1))⟩
+
 theorem HasVertDerivOnPos.mono (ht : t ∈ Icc 0 T) (hF : HasVertDerivOnPos T F VF)
     (hVF : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → VF s x = VF s (stopPath t x)) :
     HasVertDerivOnPos t F VF :=
@@ -452,41 +479,54 @@ section VertTargetSection
 /-- Target vertical perturbation of `x` at time `t` setting the value on `[t, ∞)` to `ε`. -/
 def vertTarget [Add E] [Zero E] [Sub E] (t : ℝ) (ε : E) (x : ℝ → E) : ℝ → E :=
   vertPerturb t (ε - x t) x
+
 theorem vertTarget_def [Add E] [Zero E] [Sub E] (t : ℝ) (ε : E) (x : ℝ → E) :
     vertTarget t ε x = vertPerturb t (ε - x t) x := by rfl
+
 @[simp, grind =]
 theorem vertTarget_apply [Add E] [Zero E] [Sub E] (t : ℝ) (ε : E) (x : ℝ → E) (s : ℝ) :
     vertTarget t ε x s = x (min s t) + if t ≤ s then ε - x t else 0 := by rfl
+
 theorem vertTarget_eq_left [AddMonoid E] [Sub E] {t s : ℝ} (hst : s < t) (ε : E) (x : ℝ → E) :
     vertTarget t ε x s = x s := vertPerturb_eq_left hst (ε - x t) x
+
 theorem vertTarget_eq_right [AddCommGroup E] {t s : ℝ} (hts : t ≤ s) (ε : E) (x : ℝ → E) :
     vertTarget t ε x s = ε := by rw [vertTarget_def, vertPerturb_eq_right hts, add_sub_cancel]
+
 theorem vertTarget_self_val [AddCommGroup E] (t : ℝ) (ε : E) (x : ℝ → E) :
     vertTarget t ε x t = ε := vertTarget_eq_right le_rfl ε x
+
 @[simp] theorem vertTarget_self [AddGroup E] (t : ℝ) (x : ℝ → E) :
     vertTarget t (x t) x = stopPath t x := by rw [vertTarget_def, sub_self, vertPerturb_zero]
+
 theorem vertPerturb_vertTarget [AddCommGroup E] (t : ℝ) (e ε : E) (x : ℝ → E) :
     vertPerturb t e (vertTarget t ε x) = vertTarget t (ε + e) x := by
   rw [vertTarget_def, vertPerturb_add, sub_add_eq_add_sub, ← vertTarget_def]
+
 theorem vertTarget_vertTarget [AddCommGroup E] (t : ℝ) (ε' ε : E) (x : ℝ → E) :
     vertTarget t ε' (vertTarget t ε x) = vertTarget t ε' x := by
   rw [vertTarget_def, vertTarget_self_val, vertTarget_def, vertPerturb_add,
     show (ε - x t) + (ε' - ε) = ε' - x t by abel, ← vertTarget_def]
+
 theorem stopPath_vertTarget_of_ge [Add E] [Zero E] [Sub E] {t r : ℝ} (htr : t ≤ r)
     (ε : E) (x : ℝ → E) : stopPath r (vertTarget t ε x) = vertTarget t ε x :=
   stopPath_vertPerturb_of_ge htr (ε - x t) x
+
 theorem IsCadlagIcc.vertTarget [TopologicalSpace E] [AddMonoid E] [ContinuousAdd E] [Sub E]
     {T : ℝ} {x : ℝ → E} (hx : IsCadlagIcc T x) (t : ℝ) (ε : E) :
     IsCadlagIcc T (ProbabilityTheory.vertTarget t ε x) := hx.vertPerturb t (ε - x t)
+
 theorem stoppedPathDist_vertTarget_le [NormedAddCommGroup E] {T : ℝ} (hT : 0 ≤ T) (t : ℝ)
     (ε : E) {x : ℝ → E} (hx : IsCadlagIcc T x) :
     stoppedPathDist T t (vertTarget t ε x) t x ≤ ‖ε - x t‖ :=
   stoppedPathDist_vertPerturb_le hT t (ε - x t) hx
+
 theorem stoppedPathDist_vertTarget_vertTarget_le [NormedAddCommGroup E] {T : ℝ} (hT : 0 ≤ T)
     (t : ℝ) (ε ε' : E) {x : ℝ → E} (hx : IsCadlagIcc T x) :
     stoppedPathDist T t (vertTarget t ε x) t (vertTarget t ε' x) ≤ ‖ε - ε'‖ := by
   rw [← vertTarget_vertTarget t ε ε' x]
   simpa only [vertTarget_self_val] using stoppedPathDist_vertTarget_le hT t ε (hx.vertTarget t ε')
+
 /-- The map `ε ↦ [(t, vertTarget t ε x)]` from `E` into `StoppedPath T E` is `1`-Lipschitz. -/
 theorem continuous_stoppedPath_vertTarget [NormedAddCommGroup E] {T : ℝ}
     (t : Icc (0 : ℝ) T) (x : ℝ → E) (hx : IsCadlagIcc T x) :
@@ -511,31 +551,42 @@ variable [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 /-- Scalar-input vertical derivative in direction `1 : ℝ`. -/
 def unitVertDeriv (F : ℝ → (ℝ → ℝ) → G) (t : ℝ) (x : ℝ → ℝ) : G := vertDeriv F t x 1
+
 theorem unitVertDeriv_def (F : ℝ → (ℝ → ℝ) → G) :
     unitVertDeriv F = fun t x ↦ vertDeriv F t x 1 := by rfl
+
 @[simp, grind =] theorem unitVertDeriv_apply (F : ℝ → (ℝ → ℝ) → G) (t : ℝ) (x : ℝ → ℝ) :
     unitVertDeriv F t x = vertDeriv F t x 1 := by rfl
+
 theorem hasVertDerivAt_iff_hasDerivAt :
     HasVertDerivAt F L t x ↔ HasDerivAt (fun e : ℝ ↦ F t (vertPerturb t e x)) (L 1) 0 :=
   hasFDerivAt_iff_hasDerivAt
+
 theorem hasVertDerivAt_smulRight_iff :
     HasVertDerivAt F ((1 : ℝ →L[ℝ] ℝ).smulRight v) t x ↔
       HasDerivAt (fun e : ℝ ↦ F t (vertPerturb t e x)) v 0 := by
   simp [hasVertDerivAt_iff_hasDerivAt]
+
 theorem HasDerivAt.hasVertDerivAt (h : HasDerivAt (fun e : ℝ ↦ F t (vertPerturb t e x)) v 0) :
     HasVertDerivAt F ((1 : ℝ →L[ℝ] ℝ).smulRight v) t x := hasVertDerivAt_smulRight_iff.mpr h
+
 theorem unitVertDeriv_eq_deriv (F : ℝ → (ℝ → ℝ) → G) (t : ℝ) (x : ℝ → ℝ) :
     unitVertDeriv F t x = deriv (fun e : ℝ ↦ F t (vertPerturb t e x)) 0 := by
   rw [unitVertDeriv_apply, vertDeriv_def, fderiv_apply_one_eq_deriv]
+
 theorem HasVertDerivAt.unitVertDeriv_eq (h : HasVertDerivAt F L t x) :
     unitVertDeriv F t x = L 1 := by rw [unitVertDeriv_apply, h.vertDeriv_eq]
+
 theorem HasVertDerivAt.unitVertDeriv_eq_of_smulRight
     (h : HasVertDerivAt F ((1 : ℝ →L[ℝ] ℝ).smulRight v) t x) :
     unitVertDeriv F t x = v := by rw [h.unitVertDeriv_eq]; simp
+
 @[simp] theorem unitVertDeriv_const (c : G) :
     unitVertDeriv (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G) = 0 := by ext t x; simp
+
 @[simp] theorem unitVertDeriv_zero : unitVertDeriv (0 : ℝ → (ℝ → ℝ) → G) = 0 :=
   unitVertDeriv_const 0
+
 theorem IsNonAnticipative.vertDeriv {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {T : ℝ} {F : ℝ → (ℝ → E') → G} (hF : IsNonAnticipative T F) :
     IsNonAnticipative T (ProbabilityTheory.vertDeriv F) := fun t ht x y hx hy heq ↦ by
@@ -544,22 +595,27 @@ theorem IsNonAnticipative.vertDeriv {E' : Type*} [NormedAddCommGroup E'] [Normed
       (hy.vertPerturb t e) fun u hu ↦ by
         rw [vertPerturb_apply, vertPerturb_apply, stopPath_congr_Icc ht.1 heq hu.1]
   simp only [vertDeriv_def, heq']
+
 theorem IsNonAnticipative.unitVertDeriv {T : ℝ} (hF : IsNonAnticipative T F) :
     IsNonAnticipative T (ProbabilityTheory.unitVertDeriv F) := fun t ht x y hx hy heq ↦ by
   rw [unitVertDeriv_apply, unitVertDeriv_apply, hF.vertDeriv t ht x y hx hy heq]
+
 theorem HasVertDerivAt.unitVertDeriv_add (h₁ : HasVertDerivAt F₁ L₁ t x)
     (h₂ : HasVertDerivAt F₂ L₂ t x) :
     unitVertDeriv (F₁ + F₂) t x = unitVertDeriv F₁ t x + unitVertDeriv F₂ t x := by
   rw [unitVertDeriv_eq_deriv, h₁.unitVertDeriv_eq, h₂.unitVertDeriv_eq]
   exact ((hasVertDerivAt_iff_hasDerivAt.mp h₁).add (hasVertDerivAt_iff_hasDerivAt.mp h₂)).deriv
+
 theorem HasVertDerivAt.unitVertDeriv_smul (c : ℝ) (h : HasVertDerivAt F L t x) :
     unitVertDeriv (c • F) t x = c • unitVertDeriv F t x := by
   rw [unitVertDeriv_eq_deriv, h.unitVertDeriv_eq]
   exact ((hasVertDerivAt_iff_hasDerivAt.mp h).const_smul c).deriv
+
 theorem HasVertDerivAt.unitVertDeriv_neg (h : HasVertDerivAt F L t x) :
     unitVertDeriv (-F) t x = -unitVertDeriv F t x := by
   rw [unitVertDeriv_eq_deriv, h.unitVertDeriv_eq]
   exact (hasVertDerivAt_iff_hasDerivAt.mp h).neg.deriv
+
 theorem HasVertDerivAt.unitVertDeriv_sub (h₁ : HasVertDerivAt F₁ L₁ t x)
     (h₂ : HasVertDerivAt F₂ L₂ t x) :
     unitVertDeriv (F₁ - F₂) t x = unitVertDeriv F₁ t x - unitVertDeriv F₂ t x := by
@@ -574,13 +630,17 @@ variable [TopologicalSpace E] {T : ℝ} {F F₁ F₂ : ℝ → (ℝ → E) → G
 
 theorem IsNonAnticipative.zero [Zero G] (T : ℝ) : IsNonAnticipative T (0 : ℝ → (ℝ → E) → G) :=
   IsNonAnticipative.const T 0
+
 theorem IsNonAnticipative.add [Add G] (h₁ : IsNonAnticipative T F₁)
     (h₂ : IsNonAnticipative T F₂) : IsNonAnticipative T (F₁ + F₂) :=
   fun t ht x y hx hy heq ↦ by simp [h₁ t ht x y hx hy heq, h₂ t ht x y hx hy heq]
+
 theorem IsNonAnticipative.smul {R : Type*} [SMul R G] (c : R) (hF : IsNonAnticipative T F) :
     IsNonAnticipative T (c • F) := fun t ht x y hx hy heq ↦ by simp [hF t ht x y hx hy heq]
+
 theorem IsNonAnticipative.neg [Neg G] (hF : IsNonAnticipative T F) :
     IsNonAnticipative T (-F) := fun t ht x y hx hy heq ↦ by simp [hF t ht x y hx hy heq]
+
 theorem IsNonAnticipative.sub [Sub G] (h₁ : IsNonAnticipative T F₁)
     (h₂ : IsNonAnticipative T F₂) : IsNonAnticipative T (F₁ - F₂) :=
   fun t ht x y hx hy heq ↦ by simp [h₁ t ht x y hx hy heq, h₂ t ht x y hx hy heq]
@@ -591,6 +651,7 @@ variable [NormedAddCommGroup E] [NormedAddCommGroup G] {T : ℝ} {F F₁ F₂ : 
 
 theorem IsStoppedContinuous.zero (T : ℝ) : IsStoppedContinuous T (0 : ℝ → (ℝ → E) → G) :=
   isStoppedContinuous_const T 0
+
 theorem IsStoppedContinuous.add (h₁ : IsStoppedContinuous T F₁) (h₂ : IsStoppedContinuous T F₂) :
     IsStoppedContinuous T (F₁ + F₂) := ⟨h₁.1.add h₂.1, fun t ht x hx ε hε ↦
   let ⟨δ₁, hδ₁, hb₁⟩ := h₁.2 t ht x hx (ε / 2) (by positivity)
@@ -599,6 +660,7 @@ theorem IsStoppedContinuous.add (h₁ : IsStoppedContinuous T F₁) (h₂ : IsSt
     simpa only [Pi.add_apply, add_sub_add_comm] using (norm_add_le _ _).trans_lt
       ((add_lt_add (hb₁ t' ht' x' hx' (hd.trans_le (min_le_left _ _)))
         (hb₂ t' ht' x' hx' (hd.trans_le (min_le_right _ _)))).trans_eq (add_halves ε))⟩⟩
+
 theorem IsStoppedContinuous.smul [NormedSpace ℝ G] (c : ℝ) (hF : IsStoppedContinuous T F) :
     IsStoppedContinuous T (c • F) := ⟨hF.1.smul c, fun t ht x hx ε hε ↦ by
   by_cases hc : c = 0
@@ -608,10 +670,12 @@ theorem IsStoppedContinuous.smul [NormedSpace ℝ G] (c : ℝ) (hF : IsStoppedCo
       simpa only [Pi.smul_apply, ← smul_sub, norm_smul] using (mul_lt_mul_of_pos_left
         (hb t' ht' x' hx' hd) (norm_pos_iff.mpr hc)).trans_eq
           (mul_div_cancel₀ ε (norm_ne_zero_iff.mpr hc))⟩⟩
+
 theorem IsStoppedContinuous.neg (hF : IsStoppedContinuous T F) : IsStoppedContinuous T (-F) :=
   ⟨hF.1.neg, fun t ht x hx ε hε ↦ let ⟨δ, hδ, hb⟩ := hF.2 t ht x hx ε hε
     ⟨δ, hδ, fun t' ht' x' hx' hd ↦ by
       simpa only [Pi.neg_apply, neg_sub_neg, norm_sub_rev] using hb t' ht' x' hx' hd⟩⟩
+
 theorem IsStoppedContinuous.sub (h₁ : IsStoppedContinuous T F₁) (h₂ : IsStoppedContinuous T F₂) :
     IsStoppedContinuous T (F₁ - F₂) := by simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 end StoppedContinuousLinearity
@@ -627,29 +691,37 @@ variable [TopologicalSpace E] {T : ℝ} {F F₁ F₂ DF DF₁ DF₂ : ℝ → (�
 
 theorem HasHorizDerivOn.zero (T : ℝ) :
     HasHorizDerivOn T (0 : ℝ → (ℝ → E) → G) (0 : ℝ → (ℝ → E) → G) := hasHorizDerivOn_const T 0
+
 theorem HasHorizDerivOn.add (h₁ : HasHorizDerivOn T F₁ DF₁) (h₂ : HasHorizDerivOn T F₂ DF₂) :
     HasHorizDerivOn T (F₁ + F₂) (DF₁ + DF₂) :=
   ⟨h₁.1.add h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).add (h₂.2 t ht x hx)⟩
+
 theorem HasHorizDerivOn.smul (c : ℝ) (h : HasHorizDerivOn T F DF) :
     HasHorizDerivOn T (c • F) (c • DF) :=
   ⟨h.1.smul c, fun t ht x hx ↦ (h.2 t ht x hx).const_smul c⟩
+
 theorem HasHorizDerivOn.neg (h : HasHorizDerivOn T F DF) : HasHorizDerivOn T (-F) (-DF) :=
   ⟨h.1.neg, fun t ht x hx ↦ (h.2 t ht x hx).neg⟩
+
 theorem HasHorizDerivOn.sub (h₁ : HasHorizDerivOn T F₁ DF₁) (h₂ : HasHorizDerivOn T F₂ DF₂) :
     HasHorizDerivOn T (F₁ - F₂) (DF₁ - DF₂) :=
   ⟨h₁.1.sub h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).sub (h₂.2 t ht x hx)⟩
+
 theorem HasHorizDerivOn.horizDeriv_add (h₁ : HasHorizDerivOn T F₁ DF₁)
     (h₂ : HasHorizDerivOn T F₂ DF₂) {t : ℝ} (ht : t ∈ Ico 0 T) {x : ℝ → E}
     (hx : IsCadlagIcc T x) :
     horizDeriv T (F₁ + F₂) t x = horizDeriv T F₁ t x + horizDeriv T F₂ t x := by
   simp [(h₁.add h₂).horizDeriv_eq ht hx, h₁.horizDeriv_eq ht hx, h₂.horizDeriv_eq ht hx]
+
 theorem HasHorizDerivOn.horizDeriv_smul (c : ℝ) (h : HasHorizDerivOn T F DF) {t : ℝ}
     (ht : t ∈ Ico 0 T) {x : ℝ → E} (hx : IsCadlagIcc T x) :
     horizDeriv T (c • F) t x = c • horizDeriv T F t x := by
   simp [(h.smul c).horizDeriv_eq ht hx, h.horizDeriv_eq ht hx]
+
 theorem HasHorizDerivOn.horizDeriv_neg (h : HasHorizDerivOn T F DF) {t : ℝ} (ht : t ∈ Ico 0 T)
     {x : ℝ → E} (hx : IsCadlagIcc T x) : horizDeriv T (-F) t x = -horizDeriv T F t x := by
   simp [h.neg.horizDeriv_eq ht hx, h.horizDeriv_eq ht hx]
+
 theorem HasHorizDerivOn.horizDeriv_sub (h₁ : HasHorizDerivOn T F₁ DF₁)
     (h₂ : HasHorizDerivOn T F₂ DF₂) {t : ℝ} (ht : t ∈ Ico 0 T) {x : ℝ → E}
     (hx : IsCadlagIcc T x) :
@@ -664,31 +736,41 @@ variable [NormedAddCommGroup E] [NormedSpace ℝ E] {T : ℝ}
 theorem HasVertDerivOn.zero (T : ℝ) :
     HasVertDerivOn T (0 : ℝ → (ℝ → E) → G) (0 : ℝ → (ℝ → E) → E →L[ℝ] G) :=
   hasVertDerivOn_const T 0
+
 theorem HasVertDerivOn.add (h₁ : HasVertDerivOn T F₁ VF₁) (h₂ : HasVertDerivOn T F₂ VF₂) :
     HasVertDerivOn T (F₁ + F₂) (VF₁ + VF₂) :=
   ⟨h₁.1.add h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).add (h₂.2 t ht x hx)⟩
+
 theorem HasVertDerivOn.smul (c : ℝ) (h : HasVertDerivOn T F VF) :
     HasVertDerivOn T (c • F) (c • VF) :=
   ⟨h.1.smul c, fun t ht x hx ↦ (h.2 t ht x hx).const_smul c⟩
+
 theorem HasVertDerivOn.neg (h : HasVertDerivOn T F VF) : HasVertDerivOn T (-F) (-VF) :=
   ⟨h.1.neg, fun t ht x hx ↦ (h.2 t ht x hx).neg⟩
+
 theorem HasVertDerivOn.sub (h₁ : HasVertDerivOn T F₁ VF₁) (h₂ : HasVertDerivOn T F₂ VF₂) :
     HasVertDerivOn T (F₁ - F₂) (VF₁ - VF₂) :=
   ⟨h₁.1.sub h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).sub (h₂.2 t ht x hx)⟩
+
 @[simp] theorem hasVertDerivOnPos_const (T : ℝ) (c : G) :
     HasVertDerivOnPos T (fun _ _ ↦ c : ℝ → (ℝ → E) → G) (fun _ _ ↦ 0) :=
   (hasVertDerivOn_const T c).hasVertDerivOnPos
+
 theorem HasVertDerivOnPos.zero (T : ℝ) :
     HasVertDerivOnPos T (0 : ℝ → (ℝ → E) → G) (0 : ℝ → (ℝ → E) → E →L[ℝ] G) :=
   hasVertDerivOnPos_const T 0
+
 theorem HasVertDerivOnPos.add (h₁ : HasVertDerivOnPos T F₁ VF₁)
     (h₂ : HasVertDerivOnPos T F₂ VF₂) : HasVertDerivOnPos T (F₁ + F₂) (VF₁ + VF₂) :=
   ⟨h₁.1.add h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).add (h₂.2 t ht x hx)⟩
+
 theorem HasVertDerivOnPos.smul (c : ℝ) (h : HasVertDerivOnPos T F VF) :
     HasVertDerivOnPos T (c • F) (c • VF) :=
   ⟨h.1.smul c, fun t ht x hx ↦ (h.2 t ht x hx).const_smul c⟩
+
 theorem HasVertDerivOnPos.neg (h : HasVertDerivOnPos T F VF) : HasVertDerivOnPos T (-F) (-VF) :=
   ⟨h.1.neg, fun t ht x hx ↦ (h.2 t ht x hx).neg⟩
+
 theorem HasVertDerivOnPos.sub (h₁ : HasVertDerivOnPos T F₁ VF₁)
     (h₂ : HasVertDerivOnPos T F₂ VF₂) : HasVertDerivOnPos T (F₁ - F₂) (VF₁ - VF₂) :=
   ⟨h₁.1.sub h₂.1, fun t ht x hx ↦ (h₁.2 t ht x hx).sub (h₂.2 t ht x hx)⟩
@@ -706,16 +788,22 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 /-- Single Dupire derivative step (`false` for horizontal, `true` for scalar vertical). -/
 def singleDupireDeriv (T : ℝ) (b : Bool) (F : ℝ → (ℝ → ℝ) → G) : ℝ → (ℝ → ℝ) → G :=
   if b then unitVertDeriv F else horizDeriv T F
+
 theorem singleDupireDeriv_def (T : ℝ) (b : Bool) (F : ℝ → (ℝ → ℝ) → G) :
     singleDupireDeriv T b F = if b then unitVertDeriv F else horizDeriv T F := by rfl
+
 @[simp] theorem singleDupireDeriv_false (T : ℝ) (F : ℝ → (ℝ → ℝ) → G) :
     singleDupireDeriv T false F = horizDeriv T F := by rfl
+
 @[simp] theorem singleDupireDeriv_true (T : ℝ) (F : ℝ → (ℝ → ℝ) → G) :
     singleDupireDeriv T true F = unitVertDeriv F := by rfl
+
 @[simp] theorem singleDupireDeriv_const (T : ℝ) (b : Bool) (c : G) :
     singleDupireDeriv T b (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G) = 0 := by cases b <;> ext t x <;> simp
+
 @[simp] theorem singleDupireDeriv_zero (T : ℝ) (b : Bool) :
     singleDupireDeriv T b (0 : ℝ → (ℝ → ℝ) → G) = 0 := singleDupireDeriv_const T b 0
+
 theorem singleDupireDeriv_congr_horizon (T₁ T₂ : ℝ) (b : Bool) (F : ℝ → (ℝ → ℝ) → G) :
     singleDupireDeriv T₁ b F = singleDupireDeriv T₂ b F := by cases b <;> rfl
 
@@ -723,32 +811,42 @@ theorem singleDupireDeriv_congr_horizon (T₁ T₂ : ℝ) (b : Bool) (F : ℝ �
 def iterDupireDeriv (T : ℝ) : List Bool → (ℝ → (ℝ → ℝ) → G) → (ℝ → (ℝ → ℝ) → G)
   | [] => id
   | b :: α => fun F ↦ singleDupireDeriv T b (iterDupireDeriv T α F)
+
 theorem iterDupireDeriv_def (T : ℝ) (α : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T α F = match α with
       | [] => F | b :: β => singleDupireDeriv T b (iterDupireDeriv T β F) := by cases α <;> rfl
+
 @[simp] theorem iterDupireDeriv_nil (T : ℝ) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T [] F = F := by rfl
+
 @[simp] theorem iterDupireDeriv_cons (T : ℝ) (b : Bool) (α : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T (b :: α) F = singleDupireDeriv T b (iterDupireDeriv T α F) := by rfl
+
 theorem iterDupireDeriv_false_cons (T : ℝ) (α : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T (false :: α) F = horizDeriv T (iterDupireDeriv T α F) := by rfl
+
 theorem iterDupireDeriv_true_cons (T : ℝ) (α : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T (true :: α) F = unitVertDeriv (iterDupireDeriv T α F) := by rfl
+
 theorem iterDupireDeriv_append (T : ℝ) (α β : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T (α ++ β) F = iterDupireDeriv T α (iterDupireDeriv T β F) := by
   induction α with
   | nil => rfl | cons b α ih => simp only [List.cons_append, iterDupireDeriv_cons, ih]
+
 theorem iterDupireDeriv_snoc (T : ℝ) (α : List Bool) (b : Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T (α ++ [b]) F = iterDupireDeriv T α (singleDupireDeriv T b F) :=
   iterDupireDeriv_append T α [b] F
+
 @[simp] theorem iterDupireDeriv_zero (T : ℝ) (α : List Bool) :
     iterDupireDeriv T α (0 : ℝ → (ℝ → ℝ) → G) = 0 := by
   induction α with | nil => rfl | cons b α ih => simp [ih]
+
 theorem iterDupireDeriv_const_of_ne_nil (T : ℝ) {α : List Bool} (hα : α ≠ []) (c : G) :
     iterDupireDeriv T α (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G) = 0 := by
   induction α with
   | nil => exact absurd rfl hα
   | cons b β ih => cases β with | nil => simp | cons c' γ => simp [ih (List.cons_ne_nil c' γ)]
+
 theorem iterDupireDeriv_congr_horizon (T₁ T₂ : ℝ) (α : List Bool) (F : ℝ → (ℝ → ℝ) → G) :
     iterDupireDeriv T₁ α F = iterDupireDeriv T₂ α F := by
   induction α with | nil => rfl | cons b α ih =>
@@ -773,6 +871,7 @@ def HasDupireDerivs (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G)
       HasHorizDerivOn T (D α) (D (false :: α))) ∧
     (∀ α, α.binaryZeroCount ≤ K → α.binaryOneCount + 1 ≤ L →
       HasVertDerivOn T (D α) (fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (D (true :: α) t x)))
+
 theorem hasDupireDerivs_iff (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G)
     (D : List Bool → ℝ → (ℝ → ℝ) → G) :
     HasDupireDerivs T K L F D ↔ D [] = F ∧
@@ -792,6 +891,7 @@ def HasDupireDerivsPos (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G)
       HasHorizDerivOn T (D α) (D (false :: α))) ∧
     (∀ α, α.binaryZeroCount ≤ K → α.binaryOneCount + 1 ≤ L →
       HasVertDerivOnPos T (D α) (fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (D (true :: α) t x)))
+
 theorem hasDupireDerivsPos_iff (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G)
     (D : List Bool → ℝ → (ℝ → ℝ) → G) :
     HasDupireDerivsPos T K L F D ↔ D [] = F ∧
@@ -804,14 +904,17 @@ theorem hasDupireDerivsPos_iff (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) 
 
 theorem HasDupireDerivs.nil_eq {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivs T K L F D) : D [] = F := h.1
+
 theorem HasDupireDerivs.isStoppedContinuous {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivs T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount ≤ K) (h1 : α.binaryOneCount ≤ L) :
     IsStoppedContinuous T (D α) := h.2.1 α h0 h1
+
 theorem HasDupireDerivs.hasHorizDerivOn {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivs T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount + 1 ≤ K) (h1 : α.binaryOneCount ≤ L) :
     HasHorizDerivOn T (D α) (D (false :: α)) := h.2.2.1 α h0 h1
+
 theorem HasDupireDerivs.hasVertDerivOn {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivs T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount ≤ K) (h1 : α.binaryOneCount + 1 ≤ L) :
@@ -820,14 +923,17 @@ theorem HasDupireDerivs.hasVertDerivOn {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ �
 
 theorem HasDupireDerivsPos.nil_eq {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivsPos T K L F D) : D [] = F := h.1
+
 theorem HasDupireDerivsPos.isStoppedContinuous {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivsPos T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount ≤ K) (h1 : α.binaryOneCount ≤ L) :
     IsStoppedContinuous T (D α) := h.2.1 α h0 h1
+
 theorem HasDupireDerivsPos.hasHorizDerivOn {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivsPos T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount + 1 ≤ K) (h1 : α.binaryOneCount ≤ L) :
     HasHorizDerivOn T (D α) (D (false :: α)) := h.2.2.1 α h0 h1
+
 theorem HasDupireDerivsPos.hasVertDerivOnPos {T : ℝ} {K L : ℕ} {F : ℝ → (ℝ → ℝ) → G}
     {D : List Bool → ℝ → (ℝ → ℝ) → G} (h : HasDupireDerivsPos T K L F D) {α : List Bool}
     (h0 : α.binaryZeroCount ≤ K) (h1 : α.binaryOneCount + 1 ≤ L) :
@@ -837,11 +943,13 @@ theorem HasDupireDerivsPos.hasVertDerivOnPos {T : ℝ} {K L : ℕ} {F : ℝ → 
 /-- Canonical Dupire regularity class `C^{K,L}(Λ_T)` using `iterDupireDeriv`. -/
 def IsDupireCClass (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G) : Prop :=
   HasDupireDerivs T K L F (fun α ↦ iterDupireDeriv T α F)
+
 theorem isDupireCClass_iff (T : ℝ) (K L : ℕ) (F : ℝ → (ℝ → ℝ) → G) :
     IsDupireCClass T K L F ↔ HasDupireDerivs T K L F (fun α ↦ iterDupireDeriv T α F) := by rfl
 
 /-- Smooth Dupire class `C^∞(Λ_T)`: `IsDupireCClass T K L F` for all `K, L : ℕ`. -/
 def IsDupireCSmooth (T : ℝ) (F : ℝ → (ℝ → ℝ) → G) : Prop := ∀ K L : ℕ, IsDupireCClass T K L F
+
 theorem isDupireCSmooth_iff (T : ℝ) (F : ℝ → (ℝ → ℝ) → G) :
     IsDupireCSmooth T F ↔ ∀ K L : ℕ, IsDupireCClass T K L F := by rfl
 
@@ -860,15 +968,18 @@ private lemma dupire_mono_time_core (ht : t ∈ Icc 0 T)
       HasHorizDerivOn t (D α) (D (false :: α))) :=
   ⟨fun α h0 h1' ↦ (h1 α h0 h1').mono ht (hstop α h0 h1'), fun α h0 h1' ↦
     (h2 α h0 h1').mono ht (hstop (false :: α) (by simpa using h0) (by simpa using h1'))⟩
+
 private lemma smulRight_add_fn (f₁ f₂ : ℝ → (ℝ → ℝ) → G) :
     (fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f₁ t x)) +
         (fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f₂ t x)) =
       fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight ((f₁ + f₂) t x) := by
   ext t x; simp [smul_add]
+
 private lemma smulRight_smul_fn (c : ℝ) (f : ℝ → (ℝ → ℝ) → G) :
     c • (fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f t x)) =
       fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight ((c • f) t x) := by
   ext t x; simp [smul_comm]
+
 private lemma smulRight_neg_fn (f : ℝ → (ℝ → ℝ) → G) :
     -(fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight (f t x)) =
       fun t x ↦ (1 : ℝ →L[ℝ] ℝ).smulRight ((-f) t x) := by
@@ -877,18 +988,22 @@ private lemma smulRight_neg_fn (f : ℝ → (ℝ → ℝ) → G) :
 theorem HasDupireDerivs.hasDupireDerivsPos (h : HasDupireDerivs T K L F D) :
     HasDupireDerivsPos T K L F D :=
   ⟨h.1, h.2.1, h.2.2.1, fun α h0 h1 ↦ (h.2.2.2 α h0 h1).hasVertDerivOnPos⟩
+
 theorem HasDupireDerivs.mono_order (hK : K ≤ K') (hL : L ≤ L') (h : HasDupireDerivs T K' L' F D) :
     HasDupireDerivs T K L F D :=
   ⟨h.1, fun α h0 h1 ↦ h.2.1 α (h0.trans hK) (h1.trans hL), fun α h0 h1 ↦
     h.2.2.1 α (h0.trans hK) (h1.trans hL), fun α h0 h1 ↦ h.2.2.2 α (h0.trans hK) (h1.trans hL)⟩
+
 theorem HasDupireDerivsPos.mono_order (hK : K ≤ K') (hL : L ≤ L')
     (h : HasDupireDerivsPos T K' L' F D) : HasDupireDerivsPos T K L F D :=
   ⟨h.1, fun α h0 h1 ↦ h.2.1 α (h0.trans hK) (h1.trans hL), fun α h0 h1 ↦
     h.2.2.1 α (h0.trans hK) (h1.trans hL), fun α h0 h1 ↦ h.2.2.2 α (h0.trans hK) (h1.trans hL)⟩
+
 theorem HasDupireDerivs.comp_stopPath (ht : t ∈ Icc 0 T) (h : HasDupireDerivs T K L F D) :
     HasDupireDerivs t K L (fun s x ↦ F s (stopPath t x)) (fun α s x ↦ D α s (stopPath t x)) :=
   ⟨by dsimp; rw [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).comp_stopPath ht, fun α h0 h1 ↦
     (h.2.2.1 α h0 h1).comp_stopPath ht, fun α h0 h1 ↦ (h.2.2.2 α h0 h1).comp_stopPath ht⟩
+
 theorem HasDupireDerivs.mono_time (ht : t ∈ Icc 0 T) (h : HasDupireDerivs T K L F D)
     (hstop : ∀ α, α.binaryZeroCount ≤ K → α.binaryOneCount ≤ L →
       ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → D α s x = D α s (stopPath t x)) :
@@ -897,10 +1012,12 @@ theorem HasDupireDerivs.mono_time (ht : t ∈ Icc 0 T) (h : HasDupireDerivs T K 
   ⟨h.1, c.1, c.2, fun α h0 h1 ↦ (h.2.2.2 α h0 h1).mono ht fun s hs x hx ↦
     congrArg ((1 : ℝ →L[ℝ] ℝ).smulRight)
       (hstop (true :: α) (by simpa using h0) (by simpa using h1) s hs x hx)⟩
+
 theorem HasDupireDerivsPos.comp_stopPath (ht : t ∈ Icc 0 T) (h : HasDupireDerivsPos T K L F D) :
     HasDupireDerivsPos t K L (fun s x ↦ F s (stopPath t x)) (fun α s x ↦ D α s (stopPath t x)) :=
   ⟨by dsimp; rw [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).comp_stopPath ht, fun α h0 h1 ↦
     (h.2.2.1 α h0 h1).comp_stopPath ht, fun α h0 h1 ↦ (h.2.2.2 α h0 h1).comp_stopPath ht⟩
+
 theorem HasDupireDerivsPos.mono_time (ht : t ∈ Icc 0 T) (h : HasDupireDerivsPos T K L F D)
     (hstop : ∀ α, α.binaryZeroCount ≤ K → α.binaryOneCount ≤ L →
       ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → D α s x = D α s (stopPath t x)) :
@@ -909,6 +1026,7 @@ theorem HasDupireDerivsPos.mono_time (ht : t ∈ Icc 0 T) (h : HasDupireDerivsPo
   ⟨h.1, c.1, c.2, fun α h0 h1 ↦ (h.2.2.2 α h0 h1).mono ht fun s hs x hx ↦
     congrArg ((1 : ℝ →L[ℝ] ℝ).smulRight)
       (hstop (true :: α) (by simpa using h0) (by simpa using h1) s hs x hx)⟩
+
 theorem HasDupireDerivsPos.shiftConcatFunctional (hs : s ∈ Icc 0 T) {η : ℝ → ℝ}
     (hη : IsCadlagIcc T η) (h : HasDupireDerivsPos T K L F D) :
     HasDupireDerivsPos (T - s) K L (ProbabilityTheory.shiftConcatFunctional s η F)
@@ -917,6 +1035,7 @@ theorem HasDupireDerivsPos.shiftConcatFunctional (hs : s ∈ Icc 0 T) {η : ℝ 
     fun α h0 h1 ↦ (h.2.2.1 α h0 h1).shiftConcatFunctional hs hη, fun α h0 h1 ↦ by
       simpa only [ProbabilityTheory.shiftConcatFunctional_def] using
         (h.2.2.2 α h0 h1).shiftConcatFunctional hs hη⟩
+
 theorem HasDupireDerivs.shiftConcatFunctional (hs : s ∈ Icc 0 T) {η : ℝ → ℝ}
     (hη : IsCadlagIcc T η) (h : HasDupireDerivs T K L F D) :
     HasDupireDerivsPos (T - s) K L (ProbabilityTheory.shiftConcatFunctional s η F)
@@ -928,22 +1047,27 @@ theorem HasDupireDerivs.const (T : ℝ) (K L : ℕ) (c : G) :
   ⟨rfl, fun α _ _ ↦ by by_cases hα : α = [] <;> simp [hα],
     fun α _ _ ↦ by by_cases hα : α = [] <;> simp [hα],
     fun α _ _ ↦ by by_cases hα : α = [] <;> simp [hα, ContinuousLinearMap.smulRight_zero]⟩
+
 theorem HasDupireDerivs.zero (T : ℝ) (K L : ℕ) :
     HasDupireDerivs T K L (0 : ℝ → (ℝ → ℝ) → G) 0 := by
   change HasDupireDerivs T K L (fun _ _ ↦ (0 : G)) (fun _ _ _ ↦ (0 : G))
   simpa using HasDupireDerivs.const T K L (0 : G)
+
 theorem HasDupireDerivs.add (h₁ : HasDupireDerivs T K L F₁ D₁)
     (h₂ : HasDupireDerivs T K L F₂ D₂) : HasDupireDerivs T K L (F₁ + F₂) (D₁ + D₂) :=
   ⟨by simp [h₁.1, h₂.1], fun α h0 h1 ↦ (h₁.2.1 α h0 h1).add (h₂.2.1 α h0 h1), fun α h0 h1 ↦
     (h₁.2.2.1 α h0 h1).add (h₂.2.2.1 α h0 h1), fun α h0 h1 ↦ smulRight_add_fn (D₁ (true :: α))
       (D₂ (true :: α)) ▸ (h₁.2.2.2 α h0 h1).add (h₂.2.2.2 α h0 h1)⟩
+
 theorem HasDupireDerivs.smul (c : ℝ) (h : HasDupireDerivs T K L F D) :
     HasDupireDerivs T K L (c • F) (c • D) :=
   ⟨by simp [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).smul c, fun α h0 h1 ↦ (h.2.2.1 α h0 h1).smul c,
     fun α h0 h1 ↦ smulRight_smul_fn c (D (true :: α)) ▸ (h.2.2.2 α h0 h1).smul c⟩
+
 theorem HasDupireDerivs.neg (h : HasDupireDerivs T K L F D) : HasDupireDerivs T K L (-F) (-D) :=
   ⟨by simp [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).neg, fun α h0 h1 ↦ (h.2.2.1 α h0 h1).neg,
     fun α h0 h1 ↦ smulRight_neg_fn (D (true :: α)) ▸ (h.2.2.2 α h0 h1).neg⟩
+
 theorem HasDupireDerivs.sub (h₁ : HasDupireDerivs T K L F₁ D₁)
     (h₂ : HasDupireDerivs T K L F₂ D₂) : HasDupireDerivs T K L (F₁ - F₂) (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
@@ -951,33 +1075,41 @@ theorem HasDupireDerivs.sub (h₁ : HasDupireDerivs T K L F₁ D₁)
 theorem HasDupireDerivsPos.zero (T : ℝ) (K L : ℕ) :
     HasDupireDerivsPos T K L (0 : ℝ → (ℝ → ℝ) → G) 0 :=
   (HasDupireDerivs.zero T K L).hasDupireDerivsPos
+
 theorem HasDupireDerivsPos.const (T : ℝ) (K L : ℕ) (c : G) :
     HasDupireDerivsPos T K L (fun _ _ ↦ c) (fun α _ _ ↦ if α = [] then c else 0) :=
   (HasDupireDerivs.const T K L c).hasDupireDerivsPos
+
 theorem HasDupireDerivsPos.add (h₁ : HasDupireDerivsPos T K L F₁ D₁)
     (h₂ : HasDupireDerivsPos T K L F₂ D₂) : HasDupireDerivsPos T K L (F₁ + F₂) (D₁ + D₂) :=
   ⟨by simp [h₁.1, h₂.1], fun α h0 h1 ↦ (h₁.2.1 α h0 h1).add (h₂.2.1 α h0 h1), fun α h0 h1 ↦
     (h₁.2.2.1 α h0 h1).add (h₂.2.2.1 α h0 h1), fun α h0 h1 ↦ smulRight_add_fn (D₁ (true :: α))
       (D₂ (true :: α)) ▸ (h₁.2.2.2 α h0 h1).add (h₂.2.2.2 α h0 h1)⟩
+
 theorem HasDupireDerivsPos.smul (c : ℝ) (h : HasDupireDerivsPos T K L F D) :
     HasDupireDerivsPos T K L (c • F) (c • D) :=
   ⟨by simp [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).smul c, fun α h0 h1 ↦ (h.2.2.1 α h0 h1).smul c,
     fun α h0 h1 ↦ smulRight_smul_fn c (D (true :: α)) ▸ (h.2.2.2 α h0 h1).smul c⟩
+
 theorem HasDupireDerivsPos.neg (h : HasDupireDerivsPos T K L F D) :
     HasDupireDerivsPos T K L (-F) (-D) :=
   ⟨by simp [h.1], fun α h0 h1 ↦ (h.2.1 α h0 h1).neg, fun α h0 h1 ↦ (h.2.2.1 α h0 h1).neg,
     fun α h0 h1 ↦ smulRight_neg_fn (D (true :: α)) ▸ (h.2.2.2 α h0 h1).neg⟩
+
 theorem HasDupireDerivsPos.sub (h₁ : HasDupireDerivsPos T K L F₁ D₁)
     (h₂ : HasDupireDerivsPos T K L F₂ D₂) : HasDupireDerivsPos T K L (F₁ - F₂) (D₁ - D₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
 
 theorem IsDupireCClass.hasDupireDerivs (h : IsDupireCClass T K L F) :
     HasDupireDerivs T K L F (fun α ↦ iterDupireDeriv T α F) := (isDupireCClass_iff ..).mp h
+
 theorem IsDupireCClass.hasDupireDerivsPos (h : IsDupireCClass T K L F) :
     HasDupireDerivsPos T K L F (fun α ↦ iterDupireDeriv T α F) :=
   h.hasDupireDerivs.hasDupireDerivsPos
+
 theorem IsDupireCClass.mono_order (hK : K ≤ K') (hL : L ≤ L') (h : IsDupireCClass T K' L' F) :
     IsDupireCClass T K L F := h.hasDupireDerivs.mono_order hK hL
+
 theorem IsDupireCClass.mono_time (ht : t ∈ Icc 0 T) (h : IsDupireCClass T K L F)
     (hstop : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → F s x = F s (stopPath t x)) :
     IsDupireCClass t K L F := by
@@ -986,26 +1118,33 @@ theorem IsDupireCClass.mono_time (ht : t ∈ Icc 0 T) (h : IsDupireCClass T K L 
   exact h.hasDupireDerivs.mono_time ht fun α _ _ s hs x hx ↦ match α with
     | [] => hstop s hs x hx
     | b :: β => (iterDupireDeriv_stopPath_of_ne_nil T (List.cons_ne_nil b β) F hs.2 x).symm
+
 theorem IsDupireCClass.shiftConcatFunctional (hs : s ∈ Icc 0 T) {η : ℝ → ℝ}
     (hη : IsCadlagIcc T η) (h : IsDupireCClass T K L F) :
     HasDupireDerivsPos (T - s) K L (ProbabilityTheory.shiftConcatFunctional s η F)
       (fun α ↦ ProbabilityTheory.shiftConcatFunctional s η (iterDupireDeriv T α F)) :=
   h.hasDupireDerivs.shiftConcatFunctional hs hη
+
 theorem IsDupireCClass.const (T : ℝ) (K L : ℕ) (c : G) :
     IsDupireCClass T K L (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G) := by
   have heq : (fun α ↦ iterDupireDeriv T α (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G)) =
       fun α _ _ ↦ if α = [] then c else 0 := funext fun α ↦ funext₂ fun _ _ ↦ match α with
     | [] => rfl | b :: β => by simp [iterDupireDeriv_const_of_ne_nil T (List.cons_ne_nil b β) c]
   rw [isDupireCClass_iff, heq]; exact HasDupireDerivs.const T K L c
+
 theorem IsDupireCClass.zero (T : ℝ) (K L : ℕ) : IsDupireCClass T K L (0 : ℝ → (ℝ → ℝ) → G) :=
   IsDupireCClass.const T K L 0
+
 theorem IsDupireCSmooth.isDupireCClass (h : IsDupireCSmooth T F) (K L : ℕ) :
     IsDupireCClass T K L F := h K L
+
 theorem IsDupireCSmooth.mono_time (ht : t ∈ Icc 0 T) (h : IsDupireCSmooth T F)
     (hstop : ∀ s ∈ Icc 0 t, ∀ x, IsCadlagIcc t x → F s x = F s (stopPath t x)) :
     IsDupireCSmooth t F := fun K L ↦ (h K L).mono_time ht hstop
+
 theorem IsDupireCSmooth.const (T : ℝ) (c : G) :
     IsDupireCSmooth T (fun _ _ ↦ c : ℝ → (ℝ → ℝ) → G) := fun K L ↦ IsDupireCClass.const T K L c
+
 theorem IsDupireCSmooth.zero (T : ℝ) : IsDupireCSmooth T (0 : ℝ → (ℝ → ℝ) → G) :=
   IsDupireCSmooth.const T 0
 end DupireClassAPI
@@ -1087,6 +1226,7 @@ theorem isDupireCClass_eval_pointwise (T : ℝ) (K L : ℕ) {h : ℝ → G} (hh 
       fun α t x ↦ if false ∈ α then 0 else iteratedDeriv α.length h (x t)
     from funext fun α ↦ funext₂ (iterDupireDeriv_eval_pointwise T α h)]
   exact hasDupireDerivs_eval_pointwise T K L hh
+
 theorem isDupireCSmooth_eval_pointwise (T : ℝ) {h : ℝ → G} (hh : ContDiff ℝ ∞ h) :
     IsDupireCSmooth T (fun t x ↦ h (x t)) :=
   fun K L ↦ isDupireCClass_eval_pointwise T K L (contDiff_infty.mp hh L)
@@ -1098,8 +1238,10 @@ section TimeIntegralWitness
 /-- Time-integral functional `(t, x) ↦ ∫ s in 0..t, φ s (stopPath s x)`. -/
 def timeIntegralFunctional {E : Type*} (φ : ℝ → (ℝ → E) → G) (t : ℝ) (x : ℝ → E) : G :=
   ∫ s in (0 : ℝ)..t, φ s (stopPath s x)
+
 theorem timeIntegralFunctional_def {E : Type*} (φ : ℝ → (ℝ → E) → G) :
     timeIntegralFunctional φ = fun t x ↦ ∫ s in (0 : ℝ)..t, φ s (stopPath s x) := by rfl
+
 @[simp, grind =]
 theorem timeIntegralFunctional_apply {E : Type*} (φ : ℝ → (ℝ → E) → G) (t : ℝ) (x : ℝ → E) :
     timeIntegralFunctional φ t x = ∫ s in (0 : ℝ)..t, φ s (stopPath s x) := by rfl

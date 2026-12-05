@@ -69,30 +69,39 @@ variable {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Cyclic group-ring norm endomorphism `N_d = ∑_{i=0}^{d-1} σ^i` in `Module.End R A`. -/
 def kolNormOp (σ : Module.End R A) (d : ℕ) : Module.End R A := ∑ i ∈ Finset.range d, σ ^ i
+
 /-- Kolyvagin derivative endomorphism `D_d = ∑_{i=0}^{d-1} i • σ^i` in `Module.End R A`. -/
 def kolDerivOp (σ : Module.End R A) (d : ℕ) : Module.End R A := ∑ i ∈ Finset.range d, i • (σ ^ i)
+
 /-- At bound `0`, the norm operator vanishes. -/
 @[scoped simp] theorem kolNormOp_zero (σ : Module.End R A) : kolNormOp σ 0 = 0 := by
   simp [kolNormOp]
+
 /-- Step recursion for `kolNormOp` at `d + 1`. -/
 theorem kolNormOp_succ (σ : Module.End R A) (d : ℕ) :
     kolNormOp σ (d + 1) = kolNormOp σ d + σ ^ d := by simp [kolNormOp, Finset.sum_range_succ]
+
 /-- At bound `1`, `kolNormOp σ 1 = 1`. -/
 @[scoped simp] theorem kolNormOp_one (σ : Module.End R A) : kolNormOp σ 1 = 1 := by
   simp [kolNormOp]
+
 /-- Pointwise evaluation of `kolNormOp` on `a : A`. -/
 theorem kolNormOp_apply (σ : Module.End R A) (d : ℕ) (a : A) :
     kolNormOp σ d a = ∑ i ∈ Finset.range d, (σ ^ i) a := by simp [kolNormOp, LinearMap.sum_apply]
+
 /-- At bound `0`, the Kolyvagin derivative operator vanishes. -/
 @[scoped simp] theorem kolDerivOp_zero (σ : Module.End R A) : kolDerivOp σ 0 = 0 := by
   simp [kolDerivOp]
+
 /-- Step recursion for `kolDerivOp` at `d + 1`. -/
 theorem kolDerivOp_succ (σ : Module.End R A) (d : ℕ) :
     kolDerivOp σ (d + 1) = kolDerivOp σ d + d • (σ ^ d) := by
   simp [kolDerivOp, Finset.sum_range_succ]
+
 /-- At bound `1`, `kolDerivOp σ 1 = 0`. -/
 @[scoped simp] theorem kolDerivOp_one (σ : Module.End R A) : kolDerivOp σ 1 = 0 := by
   simp [kolDerivOp]
+
 /-- Pointwise evaluation of `kolDerivOp` on `a : A`. -/
 theorem kolDerivOp_apply (σ : Module.End R A) (d : ℕ) (a : A) :
     kolDerivOp σ d a = ∑ i ∈ Finset.range d, i • (σ ^ i) a := by
@@ -100,23 +109,28 @@ theorem kolDerivOp_apply (σ : Module.End R A) (d : ℕ) (a : A) :
 
 private theorem commute_kolNormOp_left {σ τ : Module.End R A} (h : Commute σ τ) (d : ℕ) :
     Commute (kolNormOp σ d) τ := Commute.sum_left (Finset.range d) _ _ fun i _ ↦ h.pow_left i
+
 private theorem commute_kolDerivOp_left {σ τ : Module.End R A} (h : Commute σ τ) (d : ℕ) :
     Commute (kolDerivOp σ d) τ :=
   Commute.sum_left (Finset.range d) _ _ fun i _ ↦ (h.pow_left i).smul_left i
+
 /-- Commuting generators induce commuting norm operators. -/
 theorem commute_kolNormOp {σ₁ σ₂ : Module.End R A} (h : Commute σ₁ σ₂) (d₁ d₂ : ℕ) :
     Commute (kolNormOp σ₁ d₁) (kolNormOp σ₂ d₂) :=
   Commute.sum_left (Finset.range d₁) _ _ fun i _ ↦
     ((commute_kolNormOp_left h.symm d₂).symm).pow_left i
+
 /-- Commuting generators induce commutation between `kolDerivOp` and `kolNormOp`. -/
 theorem commute_kolDerivOp_kolNormOp {σ₁ σ₂ : Module.End R A} (h : Commute σ₁ σ₂) (d₁ d₂ : ℕ) :
     Commute (kolDerivOp σ₁ d₁) (kolNormOp σ₂ d₂) :=
   Commute.sum_left (Finset.range d₁) _ _ fun i _ ↦
     (((commute_kolNormOp_left h.symm d₂).symm).pow_left i).smul_left i
+
 /-- Self-commutation `D_d * N_d = N_d * D_d`. -/
 theorem kolDerivOp_mul_kolNormOp_comm (σ : Module.End R A) (d : ℕ) :
     kolDerivOp σ d * kolNormOp σ d = kolNormOp σ d * kolDerivOp σ d :=
   (commute_kolDerivOp_kolNormOp (Commute.refl σ) d d).eq
+
 /-- Commuting generators yield commuting Kolyvagin derivative operators. -/
 theorem commute_kolDerivOp {σ₁ σ₂ : Module.End R A} (h : Commute σ₁ σ₂) (d₁ d₂ : ℕ) :
     Commute (kolDerivOp σ₁ d₁) (kolDerivOp σ₂ d₂) :=
@@ -131,11 +145,13 @@ theorem sub_one_mul_kolNormOp (σ : Module.End R A) (d : ℕ) :
   | succ k ih =>
     rw [kolNormOp_succ, mul_add, ih, sub_mul, one_mul, ← pow_succ']
     abel
+
 /-- Right geometric telescoping `kolNormOp σ d * (σ - 1) = σ ^ d - 1`. -/
 theorem kolNormOp_mul_sub_one (σ : Module.End R A) (d : ℕ) :
     kolNormOp σ d * (σ - 1) = σ ^ d - 1 := by
   rw [((commute_kolNormOp_left (Commute.refl σ) d).sub_right (Commute.one_right _)).eq,
     sub_one_mul_kolNormOp]
+
 /-- When `σ ^ d = 1`, every value in the image of `kolNormOp σ d` is fixed by `σ`. -/
 theorem gen_kolNormOp_apply {σ : Module.End R A} {d : ℕ} (hσ : σ ^ d = 1) (a : A) :
     σ (kolNormOp σ d a) = kolNormOp σ d a := by
@@ -157,6 +173,7 @@ private theorem sub_one_mul_kolDerivOp_add (σ : Module.End R A) (d : ℕ) :
           σ ^ (k + 1) := by abel
     rw [hrearr, ih, add_smul, one_smul]
     abel
+
 /-- Fundamental Kolyvagin left telescoping: `σ ^ d = 1 → (σ - 1) * D_d = d - N_d`. -/
 theorem sub_one_mul_kolDerivOp {σ : Module.End R A} {d : ℕ} (hσ : σ ^ d = 1) :
     (σ - 1) * kolDerivOp σ d = (d : Module.End R A) - kolNormOp σ d := by
@@ -166,11 +183,13 @@ theorem sub_one_mul_kolDerivOp {σ : Module.End R A} {d : ℕ} (hσ : σ ^ d = 1
       = ((σ - 1) * kolDerivOp σ d + kolNormOp σ d + 1) - 1 - kolNormOp σ d := by abel
     _ = ((d : Module.End R A) + 1) - 1 - kolNormOp σ d := by rw [h]
     _ = (d : Module.End R A) - kolNormOp σ d := by abel
+
 /-- Fundamental Kolyvagin right telescoping: `σ ^ d = 1 → D_d * (σ - 1) = d - N_d`. -/
 theorem kolDerivOp_mul_sub_one {σ : Module.End R A} {d : ℕ} (hσ : σ ^ d = 1) :
     kolDerivOp σ d * (σ - 1) = (d : Module.End R A) - kolNormOp σ d := by
   rw [((commute_kolDerivOp_left (Commute.refl σ) d).sub_right (Commute.one_right _)).eq,
     sub_one_mul_kolDerivOp hσ]
+
 /-- Pointwise Kolyvagin telescoping: `σ ^ d = 1 → σ (D_d a) - D_d a = d • a - N_d a`. -/
 theorem kolDerivOp_telescoping_apply {σ : Module.End R A} {d : ℕ} (hσ : σ ^ d = 1) (a : A) :
     σ (kolDerivOp σ d a) - kolDerivOp σ d a = d • a - kolNormOp σ d a := by
@@ -181,9 +200,11 @@ theorem kolDerivOp_telescoping_apply {σ : Module.End R A} {d : ℕ} (hσ : σ ^
 
 /-- Cyclic group action map `ZMod d → Module.End R A` sending residue `g` to `σ ^ g.val`. -/
 def zmodEndAction (σ : Module.End R A) (d : ℕ) (g : ZMod d) : Module.End R A := σ ^ g.val
+
 /-- At `0 : ZMod d`, `zmodEndAction σ d 0 = 1`. -/
 @[scoped simp] theorem zmodEndAction_zero (σ : Module.End R A) (d : ℕ) :
     zmodEndAction σ d 0 = 1 := by simp [zmodEndAction]
+
 /-- When `σ ^ d = 1`, `zmodEndAction σ d` converts addition in `ZMod d` to composition. -/
 theorem zmodEndAction_add {σ : Module.End R A} {d : ℕ} [NeZero d] (hσ : σ ^ d = 1)
     (g₁ g₂ : ZMod d) :
@@ -192,6 +213,7 @@ theorem zmodEndAction_add {σ : Module.End R A} {d : ℕ} [NeZero d] (hσ : σ ^
   rw [← pow_add, ZMod.val_add]
   conv_rhs => rw [(Nat.div_add_mod (g₁.val + g₂.val) d).symm]
   rw [pow_add, pow_mul, hσ, one_pow, one_mul]
+
 private theorem sum_range_eq_sum_zmod {M₀ : Type*} [AddCommMonoid M₀] (d : ℕ) [NeZero d]
     (f : ℕ → M₀) : ∑ i ∈ Finset.range d, f i = ∑ g : ZMod d, f g.val := by
   classical
@@ -199,33 +221,40 @@ private theorem sum_range_eq_sum_zmod {M₀ : Type*} [AddCommMonoid M₀] (d : �
     (fun g _ ↦ Finset.mem_range.mpr (ZMod.val_lt g)) (fun _ _ _ _ hv ↦ ZMod.val_injective d hv)
     (fun i hi ↦ ⟨(i : ZMod d), Finset.mem_univ _, ZMod.val_natCast_of_lt (Finset.mem_range.mp hi)⟩)
     (fun _ _ ↦ rfl)).symm
+
 /-- Representation of `kolNormOp σ d` as a sum over `ZMod d`. -/
 theorem kolNormOp_eq_sum_zmod (σ : Module.End R A) (d : ℕ) [NeZero d] :
     kolNormOp σ d = ∑ g : ZMod d, zmodEndAction σ d g := sum_range_eq_sum_zmod d _
+
 /-- Representation of `kolDerivOp σ d` as `∑ g : ZMod d, g.val • zmodEndAction σ d g`. -/
 theorem kolDerivOp_eq_sum_zmod (σ : Module.End R A) (d : ℕ) [NeZero d] :
     kolDerivOp σ d = ∑ g : ZMod d, g.val • zmodEndAction σ d g := sum_range_eq_sum_zmod d _
+
 private theorem pow_apply_eq_self_of_fixed {σ : Module.End R A} {a : A} (ha : σ a = a) (i : ℕ) :
     (σ ^ i) a = a := by
   induction i with
   | zero => simp
   | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, ha]
+
 private theorem sum_range_nsmul_const (n : ℕ) (a : A) :
     ∑ i ∈ Finset.range n, i • a = (∑ i ∈ Finset.range n, i) • a := by
   induction n with
   | zero => simp
   | succ k ih => rw [Finset.sum_range_succ, Finset.sum_range_succ, ih, add_smul]
+
 /-- For `2 ≤ d`, invariance under all `g : ZMod d` is equivalent to `σ a = a`. -/
 theorem forall_zmodEndAction_eq_iff {σ : Module.End R A} {d : ℕ} (hd : 2 ≤ d) (a : A) :
     (∀ g : ZMod d, zmodEndAction σ d g a = a) ↔ σ a = a := by
   refine ⟨fun h ↦ ?_, fun ha g ↦ pow_apply_eq_self_of_fixed ha g.val⟩
   have hval : (1 : ZMod d).val = 1 := ZMod.val_one'' (by omega)
   simpa [zmodEndAction, hval] using h (1 : ZMod d)
+
 /-- On an element fixed by `σ`, `kolNormOp σ d a = d • a`. -/
 theorem kolNormOp_apply_of_fixed {σ : Module.End R A} {a : A} (d : ℕ) (ha : σ a = a) :
     kolNormOp σ d a = d • a := by
   rw [kolNormOp_apply, Finset.sum_congr rfl fun i _ ↦ pow_apply_eq_self_of_fixed ha i,
     Finset.sum_const, Finset.card_range]
+
 /-- On an element fixed by `σ` with `1 ≤ d`, `kolDerivOp σ d a = (d * (d - 1) / 2) • a`. -/
 theorem kolDerivOp_apply_of_fixed {σ : Module.End R A} {d : ℕ} {a : A} (hd : 1 ≤ d)
     (ha : σ a = a) : kolDerivOp σ d a = (d * (d - 1) / 2) • a := by
@@ -246,6 +275,7 @@ theorem sub_one_mul_kolDerivOp_zmod {σ : Module.End (ZMod (p ^ M)) A} {d : ℕ}
     rw [← nsmul_one d, LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply,
       ← Nat.cast_smul_eq_nsmul (ZMod (p ^ M)) d x, hcast0, zero_smul]
   rw [hend0, zero_sub]
+
 /-- Pointwise modulo-`p ^ M` telescoping: `σ (D_d a) - D_d a = -N_d a`. -/
 theorem kolDerivOp_telescoping_zmod_apply {σ : Module.End (ZMod (p ^ M)) A} {d : ℕ}
     (hσ : σ ^ d = 1) (hdvd : p ^ M ∣ d) (a : A) :
@@ -276,21 +306,27 @@ variable {R : Type u} {A : Type v} [CommRing R] [AddCommGroup A] [Module R A]
   cases P₁
   cases P₂
   simp_all
+
 /-- Rational prime candidate `l = d_l + 1` attached to `P : CyclicPrimeAction R A`. -/
 def kolPrime (P : CyclicPrimeAction R A) : ℕ := P.cycOrder + 1
+
 /-- Evaluation of `kolPrime` on an explicit constructor. -/
 @[scoped simp] theorem kolPrime_mk (d : ℕ) (σ φ : Module.End R A) (Q : Polynomial R) :
     kolPrime (R := R) (A := A) ⟨d, σ, φ, Q⟩ = d + 1 := rfl
+
 /-- Canonical ring homomorphism `R[X] →+* Module.End R A` evaluating `Q ∈ R[X]` at `f`. -/
 noncomputable def evalEndHom (f : Module.End R A) : Polynomial R →+* Module.End R A :=
   Polynomial.eval₂RingHom' (algebraMap R (Module.End R A)) f fun r ↦ Algebra.commutes r f
+
 /-- Evaluating `Polynomial.X` via `evalEndHom f` returns `f`. -/
 @[scoped simp] theorem evalEndHom_X (f : Module.End R A) : evalEndHom f Polynomial.X = f := by
   simp [evalEndHom, Polynomial.eval₂RingHom']
+
 /-- Evaluating `Polynomial.C r` via `evalEndHom f` acts on `a : A` as `r • a`. -/
 @[scoped simp] theorem evalEndHom_C_apply (f : Module.End R A) (r : R) (a : A) :
     evalEndHom f (Polynomial.C r) a = r • a := by
   simp [evalEndHom, Polynomial.eval₂RingHom', Module.algebraMap_end_apply]
+
 private theorem commute_evalEndHom {f g : Module.End R A} (hfg : Commute f g) (Q : Polynomial R) :
     Commute (evalEndHom f Q) g := by
   induction Q using Polynomial.induction_on' with
@@ -303,6 +339,7 @@ private theorem commute_evalEndHom {f g : Module.End R A} (hfg : Commute f g) (Q
       change evalEndHom f (Polynomial.C r) * g = g * evalEndHom f (Polynomial.C r)
       simpa [evalEndHom, Polynomial.eval₂RingHom'] using Algebra.commutes r g
     exact hcr.mul_left (hfg.pow_left n)
+
 /-- Polynomial factorization identity: `f y = y → evalEndHom f Q y = (Polynomial.eval 1 Q) • y`. -/
 theorem evalEndHom_apply_of_fixed {f : Module.End R A} {y : A} (hy : f y = y) (Q : Polynomial R) :
     evalEndHom f Q y = (Polynomial.eval 1 Q) • y := by
@@ -317,6 +354,7 @@ theorem evalEndHom_apply_of_fixed {f : Module.End R A} {y : A} (hy : f y = y) (Q
   rw [map_add, map_mul, map_sub, evalEndHom_X, LinearMap.add_apply, mul_apply_eq_comp,
     LinearMap.sub_apply, evalEndHom_C_apply, evalEndHom_C_apply, one_smul, hy, sub_self, map_zero,
     zero_add]
+
 /-- When `f y = y` and `Polynomial.eval 1 Q = 0`, `evalEndHom f Q y = 0`. -/
 theorem evalEndHom_eq_zero_of_fixed {f : Module.End R A} {y : A} {Q : Polynomial R}
     (hy : f y = y) (hQ : Polynomial.eval 1 Q = 0) :
@@ -324,6 +362,7 @@ theorem evalEndHom_eq_zero_of_fixed {f : Module.End R A} {y : A} {Q : Polynomial
 
 private def prodEndOp (g : ℕ → Module.End R A) (S : Finset ℕ) : Module.End R A :=
   ((S.sort (· ≤ ·)).map g).prod
+
 private theorem prodEndOp_insert {g : ℕ → Module.End R A} {S : Finset ℕ} {l : ℕ} (hl : l ∉ S)
     (hcomm : ∀ q₁ ∈ insert l S, ∀ q₂ ∈ insert l S, Commute (g q₁) (g q₂)) :
     prodEndOp g (insert l S) = g l * prodEndOp g S := by
@@ -336,6 +375,7 @@ private theorem prodEndOp_insert {g : ℕ → Module.End R A} {S : Finset ℕ} {
     exact List.pairwise_of_forall_mem_list fun q₁ hq₁ q₂ hq₂ ↦
       hcomm q₁ ((Finset.mem_sort (· ≤ ·)).mp hq₁) q₂ ((Finset.mem_sort (· ≤ ·)).mp hq₂)
   rw [(hperm_idx.map g).prod_eq' hpw, List.map_cons, List.prod_cons]
+
 private theorem prodEndOp_eq_mul_erase {g : ℕ → Module.End R A} {S : Finset ℕ} {l : ℕ} (hl : l ∈ S)
     (hcomm : ∀ q₁ ∈ S, ∀ q₂ ∈ S, Commute (g q₁) (g q₂)) :
     prodEndOp g S = g l * prodEndOp g (S.erase l) := by
@@ -343,12 +383,14 @@ private theorem prodEndOp_eq_mul_erase {g : ℕ → Module.End R A} {S : Finset 
   rw [← hins] at hcomm
   conv_lhs => rw [← hins]
   exact prodEndOp_insert (Finset.notMem_erase l S) hcomm
+
 private theorem commute_prodEndOp {g : ℕ → Module.End R A} {S : Finset ℕ} {τ : Module.End R A}
     (hτ : ∀ q ∈ S, Commute τ (g q)) : Commute τ (prodEndOp g S) := by
   unfold prodEndOp
   refine Commute.list_prod_right _ _ fun u hu ↦ ?_
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hu
   exact hτ q ((Finset.mem_sort (· ≤ ·)).mp hq)
+
 private theorem prodEndOp_union_disjoint {g : ℕ → Module.End R A} {S T : Finset ℕ}
     (hdisj : Disjoint S T) (hcomm : ∀ q₁ ∈ S ∪ T, ∀ q₂ ∈ S ∪ T, Commute (g q₁) (g q₂)) :
     prodEndOp g (S ∪ T) = prodEndOp g S * prodEndOp g T := by
@@ -370,12 +412,15 @@ private theorem prodEndOp_union_disjoint {g : ℕ → Module.End R A} {S T : Fin
 /-- Squarefree product Kolyvagin derivative `D_S = ∏_{l ∈ S} D_l`. -/
 def kolDerivSet (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ) : Module.End R A :=
   ((S.sort (· ≤ ·)).map fun l ↦ kolDerivOp (F l).gen (F l).cycOrder).prod
+
 /-- Squarefree product norm `N_S = ∏_{l ∈ S} N_l`. -/
 def kolNormSet (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ) : Module.End R A :=
   ((S.sort (· ≤ ·)).map fun l ↦ kolNormOp (F l).gen (F l).cycOrder).prod
+
 /-- Group-ring action `∏_{l ∈ S} σ_l^{e(l)}` of an exponent tuple `e : ℕ → ℕ` in `G_S`. -/
 def galGroupElem (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ) (e : ℕ → ℕ) : Module.End R A :=
   ((S.sort (· ≤ ·)).map fun l ↦ (F l).gen ^ (e l)).prod
+
 /-- Finite direct-product Galois group representation `(∀ q : ↥S, ZMod d_q) → Module.End R A`. -/
 def galProdRep (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ)
     (g : (q : ↥S) → ZMod (F q.1).cycOrder) : Module.End R A :=
@@ -385,11 +430,13 @@ def galProdRep (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ)
 def IsCommutingPrimeSet (F : ℕ → CyclicPrimeAction R A) (S₀ : Finset ℕ) : Prop :=
   (∀ q₁ ∈ S₀, ∀ q₂ ∈ S₀, Commute (F q₁).gen (F q₂).gen) ∧
     (∀ q₁ ∈ S₀, ∀ q₂ ∈ S₀, q₁ ≠ q₂ → Commute (F q₁).frobInv (F q₂).gen)
+
 /-- Unfolding equivalence for `IsCommutingPrimeSet`. -/
 @[scoped simp] theorem isCommutingPrimeSet_iff (F : ℕ → CyclicPrimeAction R A) (S₀ : Finset ℕ) :
     IsCommutingPrimeSet F S₀ ↔
       (∀ q₁ ∈ S₀, ∀ q₂ ∈ S₀, Commute (F q₁).gen (F q₂).gen) ∧
         (∀ q₁ ∈ S₀, ∀ q₂ ∈ S₀, q₁ ≠ q₂ → Commute (F q₁).frobInv (F q₂).gen) := Iff.rfl
+
 /-- Restriction of `IsCommutingPrimeSet` to any subset `S ⊆ S₀`. -/
 theorem isCommutingPrimeSet_mono {F : ℕ → CyclicPrimeAction R A} {S S₀ : Finset ℕ} (hsub : S ⊆ S₀)
     (hcomm : IsCommutingPrimeSet F S₀) : IsCommutingPrimeSet F S :=
@@ -399,22 +446,27 @@ theorem isCommutingPrimeSet_mono {F : ℕ → CyclicPrimeAction R A} {S S₀ : F
 /-- Empty-set base case `kolDerivSet F ∅ = 1`. -/
 @[scoped simp] theorem kolDerivSet_empty (F : ℕ → CyclicPrimeAction R A) : kolDerivSet F ∅ = 1 := by
   simp [kolDerivSet]
+
 /-- Empty-set base case `kolNormSet F ∅ = 1`. -/
 @[scoped simp] theorem kolNormSet_empty (F : ℕ → CyclicPrimeAction R A) : kolNormSet F ∅ = 1 := by
   simp [kolNormSet]
+
 /-- Singleton evaluation `kolDerivSet F {l} = kolDerivOp (F l).gen (F l).cycOrder`. -/
 @[scoped simp] theorem kolDerivSet_singleton (F : ℕ → CyclicPrimeAction R A) (l : ℕ) :
     kolDerivSet F {l} = kolDerivOp (F l).gen (F l).cycOrder := by simp [kolDerivSet]
+
 /-- Extraction of `D_l` on the left when `l ∈ S` for a commuting prime set. -/
 theorem kolDerivSet_eq_mul_erase {F : ℕ → CyclicPrimeAction R A} {S : Finset ℕ} {l : ℕ}
     (hl : l ∈ S) (hcomm : IsCommutingPrimeSet F S) :
     kolDerivSet F S = kolDerivOp (F l).gen (F l).cycOrder * kolDerivSet F (S.erase l) :=
   prodEndOp_eq_mul_erase hl fun q₁ hq₁ q₂ hq₂ ↦ commute_kolDerivOp (hcomm.1 q₁ hq₁ q₂ hq₂) _ _
+
 /-- Disjoint union multiplicative factorization `D_{S ∪ T} = D_S * D_T` for commuting prime sets. -/
 theorem kolDerivSet_union_disjoint {F : ℕ → CyclicPrimeAction R A} {S T : Finset ℕ}
     (hdisj : Disjoint S T) (hcomm : IsCommutingPrimeSet F (S ∪ T)) :
     kolDerivSet F (S ∪ T) = kolDerivSet F S * kolDerivSet F T :=
   prodEndOp_union_disjoint hdisj fun q₁ hq₁ q₂ hq₂ ↦ commute_kolDerivOp (hcomm.1 q₁ hq₁ q₂ hq₂) _ _
+
 /-- Disjoint union multiplicative factorization `N_{S ∪ T} = N_S * N_T` for commuting prime sets. -/
 theorem kolNormSet_union_disjoint {F : ℕ → CyclicPrimeAction R A} {S T : Finset ℕ}
     (hdisj : Disjoint S T) (hcomm : IsCommutingPrimeSet F (S ∪ T)) :
@@ -467,10 +519,12 @@ private theorem list_prod_map_apply_of_fixed (g : ℕ → Module.End R A) (L : L
   | cons q qs ih =>
     rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
       ih (fun r hr ↦ hL r (List.mem_cons_of_mem q hr)), hL q List.mem_cons_self]
+
 private theorem galGroupElem_apply_of_fixed {F : ℕ → CyclicPrimeAction R A} {S : Finset ℕ} {y : A}
     (hfix : ∀ q ∈ S, (F q).gen y = y) (e : ℕ → ℕ) : galGroupElem F S e y = y :=
   list_prod_map_apply_of_fixed (fun l ↦ (F l).gen ^ e l) (S.sort (· ≤ ·)) fun q hq ↦
     pow_apply_eq_self_of_fixed (hfix q ((Finset.mem_sort (· ≤ ·)).mp hq)) (e q)
+
 private theorem kolDerivSet_mem_span_galGroupElem {F : ℕ → CyclicPrimeAction R A} {S : Finset ℕ}
     (hcomm : IsCommutingPrimeSet F S) (a : A) :
     kolDerivSet F S a ∈ Submodule.span R (Set.range fun e : ℕ → ℕ ↦ galGroupElem F S e a) := by
@@ -505,6 +559,7 @@ def galInvSubmodule (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ) : Submo
   add_mem' ha hb l hl := by rw [map_add, ha l hl, hb l hl]
   zero_mem' l _ := map_zero (F l).gen
   smul_mem' r a ha l hl := by rw [map_smul, ha l hl]
+
 /-- Membership in `galInvSubmodule F S` holds iff every `(F l).gen` (`l ∈ S`) fixes `a`. -/
 @[scoped simp] theorem mem_galInvSubmodule_iff (F : ℕ → CyclicPrimeAction R A) (S : Finset ℕ)
     (a : A) : a ∈ galInvSubmodule F S ↔ ∀ l ∈ S, (F l).gen a = a := Iff.rfl
@@ -512,6 +567,7 @@ end PrimeActionAPI
 
 /-- Squarefree integer radical `n_S = ∏_{q ∈ S} q` attached to a finite prime index set `S`. -/
 def kolRadical (S : Finset ℕ) : ℕ := ∏ q ∈ S, q
+
 /-- When every `q ∈ S` is prime, `kolRadical S` is squarefree and its primeFactors Finset is `S`. -/
 theorem squarefree_primeFactors_kolRadical {S : Finset ℕ} (hS : ∀ q ∈ S, Nat.Prime q) :
     Squarefree (kolRadical S) ∧ (kolRadical S).primeFactors = S := by
@@ -541,11 +597,13 @@ variable {p M : ℕ} {A : Type v} [AddCommGroup A] [Module (ZMod (p ^ M)) A]
 @[scoped simp] theorem isKolyvaginPrime_iff (P : CyclicPrimeAction (ZMod (p ^ M)) A) :
     IsKolyvaginPrime p M P ↔ Nat.Prime (kolPrime P) ∧ (p ^ M ∣ P.cycOrder) ∧
       P.gen ^ P.cycOrder = 1 ∧ Polynomial.eval 1 P.charPoly = 0 := Iff.rfl
+
 private theorem one_le_cycOrder_of_kolyvagin {P : CyclicPrimeAction (ZMod (p ^ M)) A}
     (hP : IsKolyvaginPrime p M P) : 1 ≤ P.cycOrder := by
   have hp2 : 2 ≤ kolPrime P := hP.1.two_le
   unfold kolPrime at hp2
   omega
+
 /-- For an odd prime `p` (`p ≠ 2`) and `1 ≤ M`, every Kolyvagin prime modulo `p ^ M` satisfies
 `p ^ M ∣ d_l * (d_l - 1) / 2`. -/
 theorem dvd_half_cycOrder_of_odd_prime {P : CyclicPrimeAction (ZMod (p ^ M)) A}
@@ -570,6 +628,7 @@ theorem dvd_half_cycOrder_of_odd_prime {P : CyclicPrimeAction (ZMod (p ^ M)) A}
     rw [hd_eq, mul_assoc]
     exact Nat.mul_div_right (m * (2 * m - 1)) (by omega)
   exact hhalf ▸ dvd_mul_of_dvd_left hdvd_m (P.cycOrder - 1)
+
 /-- For an odd prime `p` (`p ≠ 2`) and `1 ≤ M`, `kolDerivOp` kills any `P.gen`-fixed input. -/
 theorem kolDerivOp_eq_zero_of_odd_fixed {P : CyclicPrimeAction (ZMod (p ^ M)) A}
     (hp : Nat.Prime p) (hp2 : p ≠ 2) (hM : 1 ≤ M) (hP : IsKolyvaginPrime p M P)
@@ -578,6 +637,7 @@ theorem kolDerivOp_eq_zero_of_odd_fixed {P : CyclicPrimeAction (ZMod (p ^ M)) A}
   have hcast0 : ((P.cycOrder * (P.cycOrder - 1) / 2 : ℕ) : ZMod (p ^ M)) = 0 :=
     (ZMod.natCast_eq_zero_iff _ (p ^ M)).mpr (dvd_half_cycOrder_of_odd_prime hp hp2 hM hP)
   rw [← Nat.cast_smul_eq_nsmul (ZMod (p ^ M)), hcast0, zero_smul]
+
 /-- Modulo `p ^ M`, when `l ∈ S` has `p ^ M ∣ d_l` and `σ_l ^ d_l = 1`,
 `((F l).gen - 1) (D_S a) = -D_{S \ {l}} (N_l a)`. -/
 theorem sub_one_kolDerivSet_zmod_apply {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A}
@@ -601,6 +661,7 @@ structure EulerNormFamily (R : Type u) (A : Type v)
   sysClass : Finset ℕ → A
   /-- Exponent map representing the restriction of `Frob_l⁻¹` to `G_S = ∏_{q ∈ S} ⟨σ_q⟩`. -/
   frobExp : Finset ℕ → ℕ → (ℕ → ℕ)
+
 /-- Extensionality for `EulerNormFamily`. -/
 @[scoped ext] theorem eulerNormFamily_ext {R : Type u} {A : Type v}
     [CommRing R] [AddCommGroup A] [Module R A] {E₁ E₂ : EulerNormFamily R A}
@@ -634,6 +695,7 @@ variable {p M : ℕ} {A : Type v} [AddCommGroup A] [Module (ZMod (p ^ M)) A]
           (E.primeAct l).frobInv (galGroupElem E.primeAct S e (E.sysClass S)) =
             galGroupElem E.primeAct S (E.frobExp S l)
               (galGroupElem E.primeAct S e (E.sysClass S))) := Iff.rfl
+
 /-- Additivity of `IsEulerNormCompatible` under `c₁ + c₂` at shared `(F, exp)`. -/
 theorem isEulerNormCompatible_add {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A}
     {exp : Finset ℕ → ℕ → (ℕ → ℕ)} {c₁ c₂ : Finset ℕ → A} {S₀ : Finset ℕ}
@@ -644,6 +706,7 @@ theorem isEulerNormCompatible_add {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) 
     fun S hS l hl ↦ by simp [Pi.add_apply, map_add, h₁.2.2.1 S hS l hl, h₂.2.2.1 S hS l hl],
     fun S hS l hl hlS e ↦ by
       simp [Pi.add_apply, map_add, h₁.2.2.2 S hS l hl hlS e, h₂.2.2.2 S hS l hl hlS e]⟩
+
 /-- Scalar linearity of `IsEulerNormCompatible` under `r • c`. -/
 theorem isEulerNormCompatible_smul (r : ZMod (p ^ M))
     {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A} {exp : Finset ℕ → ℕ → (ℕ → ℕ)}
@@ -651,6 +714,7 @@ theorem isEulerNormCompatible_smul (r : ZMod (p ^ M))
     IsEulerNormCompatible p M ⟨F, r • c, exp⟩ S₀ :=
   ⟨h.1, h.2.1, fun S hS l hl ↦ by simp [Pi.smul_apply, map_smul, h.2.2.1 S hS l hl],
     fun S hS l hl hlS e ↦ by simp [Pi.smul_apply, map_smul, h.2.2.2 S hS l hl hlS e]⟩
+
 private theorem frobInv_kolDerivSet_eq {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ T : Finset ℕ}
     {l : ℕ} (hE : IsEulerNormCompatible p M E S₀) (hT : T ⊆ S₀) (hl : l ∈ S₀) (hlT : l ∉ T) :
     (E.primeAct l).frobInv (kolDerivSet E.primeAct T (E.sysClass T)) =
@@ -705,12 +769,14 @@ theorem kolDerivSet_sub_one_eq_zero {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀
         exact galGroupElem_apply_of_fixed hfixT (E.frobExp T l)
       rw [hswap, evalEndHom_eq_zero_of_fixed hfrob_fix hPl.2.2.2, neg_zero]
   exact hmain S.card S rfl hS
+
 /-- Membership of `D_S c_S` in the `G_S`-invariant submodule `galInvSubmodule E.primeAct S`. -/
 theorem kolDerivSet_mem_galInvSubmodule {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : Finset ℕ}
     (hE : IsEulerNormCompatible p M E S₀) (hS : S ⊆ S₀) :
     kolDerivSet E.primeAct S (E.sysClass S) ∈ galInvSubmodule E.primeAct S := fun l hl ↦ by
   have h := kolDerivSet_sub_one_eq_zero hE hS l hl
   rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
+
 /-- Full `G_S`-invariance modulo `p ^ M` under `galProdRep E.primeAct S`. -/
 theorem kolDerivSet_galProdRep_fixed {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : Finset ℕ}
     (hE : IsEulerNormCompatible p M E S₀) (hS : S ⊆ S₀)
@@ -728,25 +794,32 @@ variable {R : Type u} {H0 : Type v} [CommRing R] [AddCommGroup H0] [Module R H0]
 def CyclicCohomOne (σ₀ : Module.End R H0) (d : ℕ) : Type v :=
   LinearMap.ker (kolNormOp σ₀ d) ⧸
     (LinearMap.range (σ₀ - 1)).comap (LinearMap.ker (kolNormOp σ₀ d)).subtype
+
 /-- Cyclic second cohomology quotient `ker(σ₀ - 1) ⧸ im(N_d)`. -/
 def CyclicCohomTwo (σ₀ : Module.End R H0) (d : ℕ) : Type v :=
   LinearMap.ker (σ₀ - 1) ⧸
     (LinearMap.range (kolNormOp σ₀ d)).comap (LinearMap.ker (σ₀ - 1)).subtype
+
 /-- Additive commutative group structure on `CyclicCohomOne`. -/
 scoped instance instAddCommGroupCyclicCohomOne (σ₀ : Module.End R H0) (d : ℕ) :
     AddCommGroup (CyclicCohomOne σ₀ d) := Submodule.Quotient.addCommGroup _
+
 /-- `R`-module structure on `CyclicCohomOne`. -/
 scoped instance instModuleCyclicCohomOne (σ₀ : Module.End R H0) (d : ℕ) :
     Module R (CyclicCohomOne σ₀ d) := Submodule.Quotient.module _
+
 /-- Additive commutative group structure on `CyclicCohomTwo`. -/
 scoped instance instAddCommGroupCyclicCohomTwo (σ₀ : Module.End R H0) (d : ℕ) :
     AddCommGroup (CyclicCohomTwo σ₀ d) := Submodule.Quotient.addCommGroup _
+
 /-- `R`-module structure on `CyclicCohomTwo`. -/
 scoped instance instModuleCyclicCohomTwo (σ₀ : Module.End R H0) (d : ℕ) :
     Module R (CyclicCohomTwo σ₀ d) := Submodule.Quotient.module _
+
 /-- Vanishing of `CyclicCohomOne σ₀ d` when `H0` is a subsingleton. -/
 scoped instance instSubsingletonCyclicCohomOne [Subsingleton H0] (σ₀ : Module.End R H0) (d : ℕ) :
     Subsingleton (CyclicCohomOne σ₀ d) := Quotient.instSubsingletonQuotient _
+
 /-- Vanishing of `CyclicCohomTwo σ₀ d` when `H0` is a subsingleton. -/
 scoped instance instSubsingletonCyclicCohomTwo [Subsingleton H0] (σ₀ : Module.End R H0) (d : ℕ) :
     Subsingleton (CyclicCohomTwo σ₀ d) := Quotient.instSubsingletonQuotient _
@@ -778,15 +851,18 @@ variable {R : Type u} {B : Type v} {A : Type w} {H1G : Type x} {H2G : Type y}
   cases seq₁
   cases seq₂
   simp_all
+
 /-- Exactness predicate for `InflationRestrictionSeq`. -/
 def IsTransgressionExact (seq : InflationRestrictionSeq R B A H1G H2G F S) : Prop :=
   Function.Injective seq.infMap ∧ LinearMap.range seq.infMap = LinearMap.ker seq.resToInv ∧
     LinearMap.range seq.resToInv = LinearMap.ker seq.transMap
+
 /-- Unfolding equivalence for `IsTransgressionExact`. -/
 @[scoped simp] theorem isTransgressionExact_iff (seq : InflationRestrictionSeq R B A H1G H2G F S) :
     IsTransgressionExact seq ↔
       Function.Injective seq.infMap ∧ LinearMap.range seq.infMap = LinearMap.ker seq.resToInv ∧
         LinearMap.range seq.resToInv = LinearMap.ker seq.transMap := Iff.rfl
+
 /-- When `H1G` and `H2G` are subsingletons and `seq` is exact, `seq.resToInv` is bijective. -/
 theorem resToInv_bijective [Subsingleton H1G] [Subsingleton H2G]
     {seq : InflationRestrictionSeq R B A H1G H2G F S} (hseq : IsTransgressionExact seq) :
@@ -811,6 +887,7 @@ noncomputable def kolDerivedClass {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S
     (hseq : IsTransgressionExact seq) (hE : IsEulerNormCompatible p M E S₀) (hS : S ⊆ S₀) : B :=
   (LinearEquiv.ofBijective seq.resToInv (resToInv_bijective hseq)).symm
     ⟨kolDerivSet E.primeAct S (E.sysClass S), kolDerivSet_mem_galInvSubmodule hE hS⟩
+
 /-- Restriction of `kolDerivedClass` recovers `kolDerivSet E.primeAct S (E.sysClass S)` in `A`. -/
 @[scoped simp] theorem kolDerivedClass_res {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : Finset ℕ}
     (seq : InflationRestrictionSeq (ZMod (p ^ M)) B A H1G H2G E.primeAct S)
@@ -819,6 +896,7 @@ noncomputable def kolDerivedClass {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S
       kolDerivSet E.primeAct S (E.sysClass S) :=
   congrArg Subtype.val <| LinearEquiv.apply_symm_apply
     (LinearEquiv.ofBijective seq.resToInv (resToInv_bijective hseq)) _
+
 /-- Uniqueness of `kolDerivedClass` among global classes in `B` with restriction `D_S c_S`. -/
 theorem kolDerivedClass_unique {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : Finset ℕ}
     (seq : InflationRestrictionSeq (ZMod (p ^ M)) B A H1G H2G E.primeAct S)
@@ -827,6 +905,7 @@ theorem kolDerivedClass_unique {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : 
   ⟨kolDerivedClass seq hseq hE hS, kolDerivedClass_res seq hseq hE hS, fun _ hκ ↦
     (resToInv_bijective hseq).1 <|
       Subtype.ext <| hκ.trans (kolDerivedClass_res seq hseq hE hS).symm⟩
+
 /-- Additivity of `kolDerivedClass` in the Euler system `c₁ + c₂`. -/
 theorem kolDerivedClass_add {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A}
     {exp : Finset ℕ → ℕ → (ℕ → ℕ)} {c₁ c₂ : Finset ℕ → A} {S₀ S : Finset ℕ}
@@ -843,6 +922,7 @@ theorem kolDerivedClass_add {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A}
   ext
   rw [map_add, Submodule.coe_add, hr12, hr1, hr2]
   simp only [Pi.add_apply, map_add]
+
 /-- `ZMod (p ^ M)`-scalar linearity of `kolDerivedClass` under `r • c`. -/
 theorem kolDerivedClass_smul (r : ZMod (p ^ M))
     {F : ℕ → CyclicPrimeAction (ZMod (p ^ M)) A} {exp : Finset ℕ → ℕ → (ℕ → ℕ)}
@@ -857,6 +937,7 @@ theorem kolDerivedClass_smul (r : ZMod (p ^ M))
   ext
   rw [map_smul, Submodule.coe_smul, hr1, hr2]
   simp only [Pi.smul_apply, map_smul]
+
 /-- Vanishing of `kolDerivedClass` for odd `p` (`p ≠ 2`, `1 ≤ M`) when `c_S` is `G_l`-fixed. -/
 theorem kolDerivedClass_eq_zero_of_fixed (hp : Nat.Prime p) (hp2 : p ≠ 2) (hM : 1 ≤ M)
     {E : EulerNormFamily (ZMod (p ^ M)) A} {S₀ S : Finset ℕ}
@@ -880,9 +961,11 @@ section PrecisionReduction
 /-- Canonical precision-reduction ring map `ZMod (p ^ M) →+* ZMod (p ^ M')` for `M' ≤ M`. -/
 def modPowCastHom {p M' M : ℕ} (hM : M' ≤ M) : ZMod (p ^ M) →+* ZMod (p ^ M') :=
   ZMod.castHom (Nat.pow_dvd_pow p hM) (ZMod (p ^ M'))
+
 /-- Evaluation of `modPowCastHom` at `1`. -/
 @[scoped simp] theorem modPowCastHom_one {p M' M : ℕ} (hM : M' ≤ M) :
     modPowCastHom (p := p) hM 1 = 1 := map_one _
+
 /-- Precision-reduction intertwining predicate from modulo `p ^ M` to modulo `p ^ M'` (`M' ≤ M`). -/
 def IsModPowerReduction {p M' M : ℕ} (hM : M' ≤ M) {A : Type v} {A' : Type w}
     [AddCommGroup A] [Module (ZMod (p ^ M)) A] [AddCommGroup A'] [Module (ZMod (p ^ M')) A']
@@ -891,6 +974,7 @@ def IsModPowerReduction {p M' M : ℕ} (hM : M' ≤ M) {A : Type v} {A' : Type w
   (∀ (r : ZMod (p ^ M)) (a : A), πA (r • a) = (modPowCastHom hM r) • πA a) ∧
     (∀ l ∈ S, (F' l).cycOrder = (F l).cycOrder) ∧
     (∀ l ∈ S, ∀ a : A, πA ((F l).gen a) = (F' l).gen (πA a))
+
 /-- Unfolding equivalence for `IsModPowerReduction`. -/
 @[scoped simp] theorem isModPowerReduction_iff {p M' M : ℕ} (hM : M' ≤ M) {A : Type v} {A' : Type w}
     [AddCommGroup A] [Module (ZMod (p ^ M)) A] [AddCommGroup A'] [Module (ZMod (p ^ M')) A']
@@ -900,6 +984,7 @@ def IsModPowerReduction {p M' M : ℕ} (hM : M' ≤ M) {A : Type v} {A' : Type w
       (∀ (r : ZMod (p ^ M)) (a : A), πA (r • a) = (modPowCastHom hM r) • πA a) ∧
         (∀ l ∈ S, (F' l).cycOrder = (F l).cycOrder) ∧
         (∀ l ∈ S, ∀ a : A, πA ((F l).gen a) = (F' l).gen (πA a)) := Iff.rfl
+
 private theorem map_kolDerivOp_intertwine {R : Type u} {R' : Type v} {A : Type w} {A' : Type x}
     [CommRing R] [CommRing R'] [AddCommGroup A] [Module R A] [AddCommGroup A'] [Module R' A']
     (πA : A →+ A') {σ : Module.End R A} {σ' : Module.End R' A'}
@@ -913,6 +998,7 @@ private theorem map_kolDerivOp_intertwine {R : Type u} {R' : Type v} {A : Type w
       rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hgen, ih]
   rw [kolDerivOp_apply, kolDerivOp_apply, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_nsmul, hpow i a]
+
 /-- Intertwining of `kolDerivSet` under `IsModPowerReduction`. -/
 theorem map_kolDerivSet_mod_reduction {p M' M : ℕ} {hM : M' ≤ M} {A : Type v} {A' : Type w}
     [AddCommGroup A] [Module (ZMod (p ^ M)) A] [AddCommGroup A'] [Module (ZMod (p ^ M')) A']
@@ -934,6 +1020,7 @@ theorem map_kolDerivSet_mod_reduction {p M' M : ℕ} {hM : M' ≤ M} {A : Type v
         map_kolDerivOp_intertwine πA (hred.2.2 l hlS) (F l).cycOrder,
         ih (fun q hq ↦ hL q (List.mem_cons_of_mem l hq)) x]
   exact hlist (S.sort (· ≤ ·)) (fun l hl ↦ (Finset.mem_sort (· ≤ ·)).mp hl) a
+
 /-- Compatibility of `kolDerivedClass` under precision reduction `M' ≤ M`. -/
 theorem kolDerivedClass_mod_reduction {p M' M : ℕ} (hM : M' ≤ M)
     {B : Type u} {B' : Type v} {A : Type w} {A' : Type x} {H1G H2G H1G' H2G' : Type y}

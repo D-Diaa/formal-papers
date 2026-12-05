@@ -48,7 +48,7 @@ open TauCeti
 
 namespace AlgebraicGeometry
 
-/-! ### 1. Full Hironaka Vertex Preparation in Complete 3D Regular Local Rings -/
+/-! ### Full Hironaka Vertex Preparation in Complete 3D Regular Local Rings -/
 
 section HironakaPreparation
 

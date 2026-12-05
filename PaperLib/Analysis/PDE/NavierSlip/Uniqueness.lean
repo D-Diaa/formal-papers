@@ -40,7 +40,9 @@ open TauCeti TauCeti.PDE TauCeti.PDE.ChannelStokes
 open scoped ContDiff ENNReal InnerProductSpace Gradient Topology
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e₀ : E2 := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
 private abbrev e₁ : E2 := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 
 /-- **Time-Differentiation of the Period-Cell $L^2$ Energy.** For $L > 0$, an open neighborhood

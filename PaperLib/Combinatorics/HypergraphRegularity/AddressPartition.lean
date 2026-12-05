@@ -478,6 +478,7 @@ lemma refines_iff {aQ : ℕ → ℕ} {Q : PartitePartitionFamily k aQ V} :
     P.Refines Q ↔ PartRefines univ univ (univ.image P.cluster) (univ.image Q.cluster) ∧
       ∀ j ∈ Icc 2 (k - 1), PartRefines (crossEdgesOf P.cluster j) (crossEdgesOf Q.cluster j)
         (P.parts j) (Q.parts j) := by rfl
+
 /-- An `a`-labelling of `P` assigning labels in `range (a j)` injectively per `(j - 1)`-polyad. -/
 structure Labelling where
   /-- The label assigned to a level-`j` cell `C ∈ P.parts j`. -/
@@ -485,6 +486,7 @@ structure Labelling where
   lt_a : ∀ j ∈ Icc 2 (k - 1), ∀ C ∈ P.parts j, toFun j C < a j
   injOn_polyad : ∀ j ∈ Icc 2 (k - 1), ∀ Phat ∈ P.polyads (j - 1),
     Set.InjOn (toFun j) ((P.parts j).filter fun C ↦ C ⊆ crossCliquesOf P.cluster (j - 1) j Phat)
+
 private lemma unique_polyad_of_part {j : ℕ} (hj : j ∈ Icc 2 (k - 1)) {C : Finset (Finset V)}
     (hC : C ∈ P.parts j) {Phat₁ Phat₂ : Finset (Finset V)} (h1 : Phat₁ ∈ P.polyads (j - 1))
     (h2 : Phat₂ ∈ P.polyads (j - 1)) (hs1 : C ⊆ crossCliquesOf P.cluster (j - 1) j Phat₁)

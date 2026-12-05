@@ -58,6 +58,7 @@ open MongeAmpere (ballOpen)
 @[expose] def halfBallOpen (m : ℕ) (r : ℝ) : Opens (EuclideanSpace ℝ (Fin (m + 1))) :=
   ⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) r ∩ {z | 0 < z 0}, isOpen_ball.inter
     (isOpen_lt continuous_const (EuclideanSpace.proj (0 : Fin (m + 1))).continuous)⟩
+
 @[simp] theorem MongeAmpere.mem_ballOpen {m : ℕ} {r : ℝ} {x : EuclideanSpace ℝ (Fin (m + 1))} :
     x ∈ ballOpen m r ↔ x ∈ ball (0 : EuclideanSpace ℝ (Fin (m + 1))) r := Iff.rfl
 open MongeAmpere (mem_ballOpen)
@@ -71,6 +72,7 @@ theorem reflect0_apply_ne {m : ℕ} (x : EuclideanSpace ℝ (Fin (m + 1))) {i : 
 
 theorem measurePreserving_reflect0 (m : ℕ) : MeasurePreserving (reflect0 m) volume volume :=
   (reflect0 m).measurePreserving
+
 theorem reflect0_mem_ball {m : ℕ} {r : ℝ} {x : EuclideanSpace ℝ (Fin (m + 1))} :
     reflect0 m x ∈ ball (0 : EuclideanSpace ℝ (Fin (m + 1))) r ↔
       x ∈ ball (0 : EuclideanSpace ℝ (Fin (m + 1))) r := by

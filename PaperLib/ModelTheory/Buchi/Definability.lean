@@ -77,12 +77,15 @@ theorem isExistsForall_def (φ : L.BoundedFormula α n) :
 /-- Every universal bounded formula is $\exists\forall$. -/
 theorem IsUniversal.isExistsForall {φ : L.BoundedFormula α n} (h : φ.IsUniversal) :
     φ.IsExistsForall := .of_isUniversal h
+
 /-- Every quantifier-free bounded formula is $\exists\forall$. -/
 theorem IsQF.isExistsForall {φ : L.BoundedFormula α n} (h : φ.IsQF) : φ.IsExistsForall :=
   h.isUniversal.isExistsForall
+
 /-- Every atomic bounded formula is $\exists\forall$. -/
 theorem IsAtomic.isExistsForall {φ : L.BoundedFormula α n} (h : φ.IsAtomic) : φ.IsExistsForall :=
   h.isQF.isExistsForall
+
 /-- Every existential bounded formula is $\exists\forall$. -/
 theorem IsExistential.isExistsForall {φ : L.BoundedFormula α n} (h : φ.IsExistential) :
     φ.IsExistsForall := by
@@ -90,10 +93,13 @@ theorem IsExistential.isExistsForall {φ : L.BoundedFormula α n} (h : φ.IsExis
 
 @[simp] theorem isExistsForall_bot : (⊥ : L.BoundedFormula α n).IsExistsForall :=
   isQF_bot.isExistsForall
+
 @[simp] theorem isExistsForall_top : (⊤ : L.BoundedFormula α n).IsExistsForall :=
   IsQF.top.isExistsForall
+
 @[simp] theorem isExistsForall_equal (t₁ t₂ : L.Term (α ⊕ Fin n)) :
     (t₁ =' t₂).IsExistsForall := (IsAtomic.equal t₁ t₂).isExistsForall
+
 @[simp] theorem isExistsForall_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) : (BoundedFormula.rel R ts).IsExistsForall :=
   (IsAtomic.rel R ts).isExistsForall
@@ -158,9 +164,12 @@ theorem IsExistsForall.exs : ∀ {n : ℕ} {φ : L.BoundedFormula α n},
 def exsN {L : Language} {α : Type*} :
     ∀ {n : ℕ} (m : ℕ), L.BoundedFormula α (n + m) → L.BoundedFormula α n
   | _, 0, φ => φ | _, m + 1, φ => exsN m φ.ex
+
 theorem exsN_def {n m : ℕ} (φ : L.BoundedFormula α (n + m)) :
     exsN m φ = match m with | 0 => φ | m + 1 => exsN m φ.ex := by cases m <;> rfl
+
 @[simp, grind =] theorem exsN_zero (φ : L.BoundedFormula α n) : exsN 0 φ = φ := rfl
+
 @[simp, grind =] theorem exsN_succ {m : ℕ} (φ : L.BoundedFormula α (n + (m + 1))) :
     exsN (m + 1) φ = exsN m φ.ex := rfl
 
@@ -221,6 +230,7 @@ def universalCombine
 -/
 def universalInf : ∀ {n : ℕ}, L.BoundedFormula α n → L.BoundedFormula α n → L.BoundedFormula α n :=
   universalCombine (· ⊓ ·)
+
 theorem universalInf_def {n : ℕ} (φ ψ : L.BoundedFormula α n) :
     universalInf φ ψ = universalCombine (· ⊓ ·) φ ψ := rfl
 
@@ -228,6 +238,7 @@ theorem universalInf_def {n : ℕ} (φ ψ : L.BoundedFormula α n) :
 -/
 def universalSup : ∀ {n : ℕ}, L.BoundedFormula α n → L.BoundedFormula α n → L.BoundedFormula α n :=
   universalCombine (· ⊔ ·)
+
 theorem universalSup_def {n : ℕ} (φ ψ : L.BoundedFormula α n) :
     universalSup φ ψ = universalCombine (· ⊔ ·) φ ψ := rfl
 
@@ -324,8 +335,10 @@ private lemma realize_universalCombine {M : Type*} [L.Structure M]
 def universalConjFin {L : Language} {α : Type*} {n : ℕ} :
     ∀ {m : ℕ}, (Fin m → L.BoundedFormula α n) → L.BoundedFormula α n
   | 0, _ => ⊤ | _ + 1, fs => universalInf (fs 0) (universalConjFin (fun i ↦ fs i.succ))
+
 @[simp, grind =] theorem universalConjFin_zero {n : ℕ} (fs : Fin 0 → L.BoundedFormula α n) :
     universalConjFin fs = ⊤ := rfl
+
 @[simp, grind =] theorem universalConjFin_succ {n m : ℕ}
     (fs : Fin (m + 1) → L.BoundedFormula α n) :
     universalConjFin fs = universalInf (fs 0) (universalConjFin (fun i ↦ fs i.succ)) := rfl
@@ -349,8 +362,10 @@ theorem IsUniversal.universalConjFin {n : ℕ} :
 def universalDisjFin {L : Language} {α : Type*} {n : ℕ} :
     ∀ {m : ℕ}, (Fin m → L.BoundedFormula α n) → L.BoundedFormula α n
   | 0, _ => ⊥ | _ + 1, fs => universalSup (fs 0) (universalDisjFin (fun i ↦ fs i.succ))
+
 @[simp, grind =] theorem universalDisjFin_zero {n : ℕ} (fs : Fin 0 → L.BoundedFormula α n) :
     universalDisjFin fs = ⊥ := rfl
+
 @[simp, grind =] theorem universalDisjFin_succ {n m : ℕ}
     (fs : Fin (m + 1) → L.BoundedFormula α n) :
     universalDisjFin fs = universalSup (fs 0) (universalDisjFin (fun i ↦ fs i.succ)) := rfl
@@ -415,6 +430,7 @@ def ltUnivFormula (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     Language.buchi.BoundedFormula α n :=
   ∀' ∼((t₂.relabel (Sum.map id Fin.castSucc) + &(Fin.last n)) ='
     t₁.relabel (Sum.map id Fin.castSucc))
+
 theorem ltUnivFormula_def (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     ltUnivFormula t₁ t₂ = ∀' ∼((t₂.relabel (Sum.map id Fin.castSucc) + &(Fin.last n)) ='
       t₁.relabel (Sum.map id Fin.castSucc)) := rfl
@@ -443,6 +459,7 @@ def leUnivFormula (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     Language.buchi.BoundedFormula α n :=
   ∀' ∼((t₂.relabel (Sum.map id Fin.castSucc) + succTerm (&(Fin.last n))) ='
     t₁.relabel (Sum.map id Fin.castSucc))
+
 theorem leUnivFormula_def (t₁ t₂ : Language.buchi.Term (α ⊕ Fin n)) :
     leUnivFormula t₁ t₂ = ∀' ∼((t₂.relabel (Sum.map id Fin.castSucc) +
       succTerm (&(Fin.last n))) =' t₁.relabel (Sum.map id Fin.castSucc)) := rfl
@@ -615,6 +632,7 @@ def notDigitEqFormula (p : ℕ) {α : Type*} {n : ℕ}
     (xTerm uTerm : Language.buchi.Term (α ⊕ Fin n)) (d : ℕ) :
     Language.buchi.BoundedFormula α n :=
   universalDisjFin fun c : Fin p ↦ if c.val = d then ⊥ else digitEqFormula p xTerm uTerm c.val
+
 theorem notDigitEqFormula_def (p : ℕ) {n : ℕ} (xTerm uTerm : Language.buchi.Term (α ⊕ Fin n))
     (d : ℕ) :
     notDigitEqFormula p xTerm uTerm d = universalDisjFin fun c : Fin p ↦
@@ -913,6 +931,7 @@ theorem isUniversal_dfaBodyFormula (p k : ℕ) {σ : Type*} [Fintype σ]
 noncomputable def dfaExistsForallFormula (p k : ℕ) {σ : Type*} [Fintype σ]
     (M : DFA (Fin k → Fin p) σ) : Language.buchi.BoundedFormula Empty k :=
   exsN (Fintype.card σ + 1) (dfaBodyFormula p k M)
+
 theorem dfaExistsForallFormula_def (p k : ℕ) {σ : Type*} [Fintype σ]
     (M : DFA (Fin k → Fin p) σ) :
     dfaExistsForallFormula p k M = exsN (Fintype.card σ + 1) (dfaBodyFormula p k M) := rfl

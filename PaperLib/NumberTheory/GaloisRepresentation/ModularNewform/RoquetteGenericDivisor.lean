@@ -46,7 +46,7 @@ variable {Ω M F K : Type u} [Field Ω] [IsAlgClosed Ω]
   [Field M] [Algebra Ω M] [Field F] [Algebra Ω F]
   [Field K] [IsAlgClosed K] [Algebra Ω K]
 
-/-! ### 2. Support Duality Between `specDiv` and `transposeDiv` -/
+/-! ### 1. Support Duality Between `specDiv` and `transposeDiv` -/
 
 private theorem specDiv_ofPoint_nonConst_coeff_eq_zero_iff {M₀ F₀ : Type u}
     [Field M₀] [Algebra Ω M₀] [Field F₀] [Algebra Ω F₀]
@@ -194,7 +194,7 @@ theorem specDiv_transposeDiv_coeff_eq_zero_iff (hM : IsFunctionField Ω M)
     rw [transposeDiv_ofPoint_nonConst]
     exact hsingle vnc
 
-/-! ### 3. Normalized Effective Representative `normCorrDiv` and `qInvariant` -/
+/-! ### 2. Normalized Effective Representative `normCorrDiv` and `qInvariant` -/
 
 private theorem eq_principal_add_constConorm_of_mkDivCorr_eq_zero {K₀ M₀ F₀ : Type u}
     [Field K₀] [IsAlgClosed K₀] [Field M₀] [Algebra K₀ M₀] [Field F₀] [Algebra K₀ F₀]
@@ -545,7 +545,7 @@ theorem qInvariant_eq_zero_iff (hM : IsFunctionField Ω M) (hF : IsFunctionField
   change mkDivCorr hMg hFg A = 0
   rw [← constConorm_constPart_add_nonConstPart hFg A, hnc0, add_zero, mkDivCorr_constConorm]
 
-/-! ### 4. Coordinate Finsets and the Four Avoidance Lemmas -/
+/-! ### 3. Coordinate Finsets and the Three Avoidance Lemmas -/
 
 /-- A finset of cardinality `≤ 1` containing the coordinate of `Q : Place K (DoubleField Ω K F)`
 with respect to a transcendental element `t ∈ F` (empty if `1 ⊗ t` has a pole at `Q`). -/

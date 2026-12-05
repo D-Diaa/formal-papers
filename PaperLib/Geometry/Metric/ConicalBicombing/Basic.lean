@@ -111,6 +111,7 @@ theorem isConvex_def (σ : ConicalBicombing X) (S : Set X) :
   Iff.rfl
 
 @[simp] theorem isConvex_empty (σ : ConicalBicombing X) : σ.IsConvex ∅ := fun _ hx ↦ hx.elim
+
 @[simp] theorem isConvex_univ (σ : ConicalBicombing X) : σ.IsConvex univ :=
   fun _ _ _ _ _ _ ↦ mem_univ _
 

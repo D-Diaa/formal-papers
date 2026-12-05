@@ -910,13 +910,18 @@ instance : SMul ℤ (C.ApproxScaleSpace s τ) :=
   ⟨fun n x ↦ ⟨n • x.toSum, (C.approxScaleSubgroup s τ).zsmul_mem x.mem n⟩⟩
 
 @[simp, grind =] theorem toSum_zero : (0 : C.ApproxScaleSpace s τ).toSum = 0 := by rfl
+
 @[simp, grind =] theorem toSum_add (x y : C.ApproxScaleSpace s τ) :
     (x + y).toSum = x.toSum + y.toSum := by rfl
+
 @[simp, grind =] theorem toSum_neg (x : C.ApproxScaleSpace s τ) : (-x).toSum = -x.toSum := by rfl
+
 @[simp, grind =] theorem toSum_sub (x y : C.ApproxScaleSpace s τ) :
     (x - y).toSum = x.toSum - y.toSum := by rfl
+
 @[simp, grind =] theorem toSum_nsmul (n : ℕ) (x : C.ApproxScaleSpace s τ) :
     (n • x).toSum = n • x.toSum := by rfl
+
 @[simp, grind =] theorem toSum_zsmul (n : ℤ) (x : C.ApproxScaleSpace s τ) :
     (n • x).toSum = n • x.toSum := by rfl
 
@@ -1020,13 +1025,18 @@ instance : SMul ℤ (C.KTwoSpace θ q) :=
   ⟨fun n x ↦ ⟨n • x.toSum, (C.kTwoSubgroup θ q).zsmul_mem x.mem n⟩⟩
 
 @[simp, grind =] theorem toSum_zero : (0 : C.KTwoSpace θ q).toSum = 0 := by rfl
+
 @[simp, grind =] theorem toSum_add (x y : C.KTwoSpace θ q) :
     (x + y).toSum = x.toSum + y.toSum := by rfl
+
 @[simp, grind =] theorem toSum_neg (x : C.KTwoSpace θ q) : (-x).toSum = -x.toSum := by rfl
+
 @[simp, grind =] theorem toSum_sub (x y : C.KTwoSpace θ q) :
     (x - y).toSum = x.toSum - y.toSum := by rfl
+
 @[simp, grind =] theorem toSum_nsmul (n : ℕ) (x : C.KTwoSpace θ q) :
     (n • x).toSum = n • x.toSum := by rfl
+
 @[simp, grind =] theorem toSum_zsmul (n : ℤ) (x : C.KTwoSpace θ q) :
     (n • x).toSum = n • x.toSum := by rfl
 

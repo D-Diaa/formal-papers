@@ -68,16 +68,20 @@ private lemma Icc_eq_Ico_succ (a b : ℕ) : Finset.Icc a b = Finset.Ico a (b + 1
 section HarmonicAndBGS
 /-- The $n$-th real harmonic number $H_n = \sum_{j = 0}^{n - 1} \frac{1}{j + 1}$. -/
 noncomputable def harmonicReal (n : ℕ) : ℝ := ∑ j ∈ Finset.range n, (1 : ℝ) / ((j + 1 : ℕ) : ℝ)
+
 /-- Definitional expansion of `harmonicReal n` as a range sum of unit fractions. -/
 theorem harmonicReal_def (n : ℕ) :
     harmonicReal n = ∑ j ∈ Finset.range n, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) := rfl
+
 /-- At $n = 0$, the empty harmonic sum vanishes: $H_0 = 0$. -/
 @[scoped simp]
 theorem harmonicReal_zero : harmonicReal 0 = 0 := by simp [harmonicReal]
+
 /-- Step recurrence $H_{n + 1} = H_n + \frac{1}{n + 1}$ for real harmonic numbers. -/
 theorem harmonicReal_succ (n : ℕ) :
     harmonicReal (n + 1) = harmonicReal n + (1 : ℝ) / ((n + 1 : ℕ) : ℝ) := by
   rw [harmonicReal, Finset.sum_range_succ, ← harmonicReal]
+
 /-- Compatibility of `harmonicReal` with the rational harmonic number `harmonic : ℕ → ℚ`. -/
 theorem harmonicReal_eq_ratCast_harmonic (n : ℕ) : harmonicReal n = (harmonic n : ℝ) := by
   induction n with
@@ -85,43 +89,54 @@ theorem harmonicReal_eq_ratCast_harmonic (n : ℕ) : harmonicReal n = (harmonic 
   | succ m ih =>
     rw [harmonicReal_succ, harmonic_succ, Rat.cast_add, Rat.cast_inv, Rat.cast_natCast, ih,
       one_div]
+
 /-- Exact evaluation $H_1 = 1$. -/
 theorem harmonicReal_one : harmonicReal 1 = 1 := by
   rw [harmonicReal_succ, harmonicReal_zero]
   norm_num
+
 /-- Exact evaluation $H_2 = 3 / 2$. -/
 theorem harmonicReal_two : harmonicReal 2 = 3 / 2 := by
   rw [harmonicReal_succ, harmonicReal_one]
   norm_num
+
 /-- Exact evaluation $H_3 = 11 / 6$. -/
 theorem harmonicReal_three : harmonicReal 3 = 11 / 6 := by
   rw [harmonicReal_succ, harmonicReal_two]
   norm_num
+
 /-- Exact evaluation $H_4 = 25 / 12$. -/
 theorem harmonicReal_four : harmonicReal 4 = 25 / 12 := by
   rw [harmonicReal_succ, harmonicReal_three]
   norm_num
+
 private lemma harmonicReal_five : harmonicReal 5 = 137 / 60 := by
   rw [harmonicReal_succ, harmonicReal_four]
   norm_num
+
 /-- The Bost–Gillet–Soulé Fubini–Study arithmetic self-intersection constant
 $\beta_{\mathrm{BGS}}(d) = \frac{1}{2} \sum_{m = 0}^{d - 1} H_{m + 1}$. -/
 noncomputable def bgsSelfIntersection (d : ℕ) : ℝ :=
   (1 / 2 : ℝ) * ∑ m ∈ Finset.range d, harmonicReal (m + 1)
+
 /-- Definitional formula for `bgsSelfIntersection d`. -/
 theorem bgsSelfIntersection_def (d : ℕ) :
     bgsSelfIntersection d = (1 / 2 : ℝ) * ∑ m ∈ Finset.range d, harmonicReal (m + 1) := rfl
+
 /-- At dimension $d = 0$, $\beta_{\mathrm{BGS}}(0) = 0$. -/
 @[scoped simp]
 theorem bgsSelfIntersection_zero : bgsSelfIntersection 0 = 0 := by simp [bgsSelfIntersection]
+
 /-- Step recurrence for `bgsSelfIntersection` from dimension $d$ to $d + 1$. -/
 theorem bgsSelfIntersection_succ (d : ℕ) :
     bgsSelfIntersection (d + 1) = bgsSelfIntersection d + (1 / 2 : ℝ) * harmonicReal (d + 1) := by
   rw [bgsSelfIntersection, Finset.sum_range_succ, mul_add, ← bgsSelfIntersection]
+
 /-- Every real harmonic number is nonnegative: $0 \le H_n$. -/
 theorem harmonicReal_nonneg (n : ℕ) : 0 ≤ harmonicReal n := by
   rw [harmonicReal]
   exact Finset.sum_nonneg fun _ _ ↦ by positivity
+
 /-- For $n \ge 1$, the harmonic number $H_n$ is strictly positive. -/
 theorem harmonicReal_pos {n : ℕ} (hn : 1 ≤ n) : 0 < harmonicReal n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
@@ -129,14 +144,17 @@ theorem harmonicReal_pos {n : ℕ} (hn : 1 ≤ n) : 0 < harmonicReal n := by
   have hm : 0 ≤ harmonicReal m := harmonicReal_nonneg m
   have hstep : 0 < (1 : ℝ) / ((m + 1 : ℕ) : ℝ) := by positivity
   linarith
+
 /-- The sequence `harmonicReal` is strictly increasing on `ℕ`. -/
 theorem harmonicReal_strictMono : StrictMono harmonicReal := by
   refine strictMono_nat_of_lt_succ fun n ↦ ?_
   rw [harmonicReal_succ]
   have hstep : 0 < (1 : ℝ) / ((n + 1 : ℕ) : ℝ) := by positivity
   linarith
+
 /-- Monotonicity of `harmonicReal` on `ℕ`. -/
 theorem harmonicReal_mono : Monotone harmonicReal := harmonicReal_strictMono.monotone
+
 /-- Subadditivity $H_{n + d} - H_d \le H_n$ of harmonic increments for $n, d \in \mathbb{N}$. -/
 theorem harmonicReal_sub_le (n d : ℕ) :
     harmonicReal (n + d) - harmonicReal d ≤ harmonicReal n := by
@@ -148,6 +166,7 @@ theorem harmonicReal_sub_le (n d : ℕ) :
     have hfrac : (1 : ℝ) / ((m + d + 1 : ℕ) : ℝ) ≤ (1 : ℝ) / ((m + 1 : ℕ) : ℝ) :=
       one_div_le_one_div_of_le (by positivity) (by exact_mod_cast (by omega : m + 1 ≤ m + d + 1))
     linarith
+
 /-- Linear upper bound $H_n \le n$ for all $n \in \mathbb{N}$. -/
 theorem harmonicReal_le_nat (n : ℕ) : harmonicReal n ≤ (n : ℝ) := by
   induction n with
@@ -158,6 +177,7 @@ theorem harmonicReal_le_nat (n : ℕ) : harmonicReal n ≤ (n : ℝ) := by
       (div_le_one (by positivity)).2 (by exact_mod_cast (by omega : 1 ≤ m + 1))
     push_cast at hfrac
     linarith
+
 /-- Elementary logarithmic lower bound $\log(n + 1) \le H_n$ via $\log x \le x - 1$. -/
 theorem harmonicReal_ge_log_succ (n : ℕ) :
     Real.log ((n + 1 : ℕ) : ℝ) ≤ harmonicReal n := by
@@ -176,11 +196,13 @@ theorem harmonicReal_ge_log_succ (n : ℕ) :
       push_cast
       ring
     linarith
+
 /-- Divergence $H_N \to +\infty$ of harmonic numbers as $N \to \infty$. -/
 theorem harmonicReal_tendsto_atTop : Filter.Tendsto harmonicReal Filter.atTop Filter.atTop :=
   Filter.tendsto_atTop_mono harmonicReal_ge_log_succ
     (Real.tendsto_log_atTop.comp ((Filter.tendsto_add_atTop_iff_nat 1).2
       tendsto_natCast_atTop_atTop))
+
 /-- Integral-free upper bound $H_n \le 1 + \log n$ for $n \ge 1$ via $\log(j / (j + 1))$. -/
 theorem harmonicReal_le_one_add_log {n : ℕ} (hn : 1 ≤ n) :
     harmonicReal n ≤ 1 + Real.log (n : ℝ) := by
@@ -201,6 +223,7 @@ theorem harmonicReal_le_one_add_log {n : ℕ} (hn : 1 ≤ n) :
       push_cast
       ring
     linarith
+
 /-- Uniform logarithmic upper bound $H_n \le 1 + \log(\max(1, n))$ for all $n \in \mathbb{N}$. -/
 theorem harmonicReal_le_one_add_log_max (n : ℕ) :
     harmonicReal n ≤ 1 + Real.log (max 1 (n : ℝ)) := by
@@ -209,6 +232,7 @@ theorem harmonicReal_le_one_add_log_max (n : ℕ) :
     exact zero_le_one
   · rw [max_eq_right (by exact_mod_cast hn)]
     exact harmonicReal_le_one_add_log hn
+
 /-- Elementary algebraic square-root upper bound $H_n \le 2 \sqrt{n}$ for all $n \in \mathbb{N}$. -/
 theorem harmonicReal_le_two_mul_sqrt (n : ℕ) : harmonicReal n ≤ 2 * Real.sqrt (n : ℝ) := by
   induction n with
@@ -246,6 +270,7 @@ theorem harmonicReal_le_two_mul_sqrt (n : ℕ) : harmonicReal n ≤ 2 * Real.sqr
       rw [div_le_iff₀ hms]
       nlinarith [hsq2, Real.sqrt_nonneg ((m + 1 : ℕ) : ℝ)]
     linarith
+
 /-- Sublinear decay $\lim_{N \to \infty} H_N / N = 0$ of real harmonic numbers. -/
 theorem harmonicReal_div_tendsto_zero :
     Filter.Tendsto (fun N : ℕ ↦ harmonicReal N / (N : ℝ)) Filter.atTop (nhds 0) := by
@@ -275,6 +300,7 @@ theorem harmonicReal_div_tendsto_zero :
     have hcancel : 2 / ε * ε = 2 := div_mul_cancel₀ 2 hε.ne'
     linarith
   exact lt_of_le_of_lt hbound hlt
+
 /-- Exact closed-form harmonic summation identity
 $\sum_{m = 0}^{d - 1} H_{m + 1} = (d + 1)(H_{d + 1} - 1)$ for all $d \in \mathbb{N}$. -/
 theorem harmonicReal_sum_range_succ (d : ℕ) :
@@ -290,6 +316,7 @@ theorem harmonicReal_sum_range_succ (d : ℕ) :
       mul_one_div_cancel hpos
     push_cast at hmul ⊢
     linarith
+
 /-- Interval-sum form $\sum_{m = 1}^d H_m = (d + 1)(H_{d + 1} - 1)$ for all $d \in \mathbb{N}$. -/
 theorem harmonicReal_sum_Icc (d : ℕ) :
     ∑ m ∈ Finset.Icc 1 d, harmonicReal m = (d + 1 : ℝ) * (harmonicReal (d + 1) - 1) := by
@@ -298,42 +325,51 @@ theorem harmonicReal_sum_Icc (d : ℕ) :
       ∑ m ∈ Finset.range d, harmonicReal (m + 1) :=
     Finset.sum_congr rfl fun k _ ↦ by rw [Nat.add_comm]
   rw [hcongr, harmonicReal_sum_range_succ]
+
 /-- Closed-form identity $\beta_{\mathrm{BGS}}(d) = \frac{d + 1}{2}(H_{d + 1} - 1)$. -/
 theorem bgsSelfIntersection_eq_closed_form (d : ℕ) :
     bgsSelfIntersection d = ((d + 1 : ℝ) / 2) * (harmonicReal (d + 1) - 1) := by
   rw [bgsSelfIntersection, harmonicReal_sum_range_succ]
   ring
+
 /-- First difference of `bgsSelfIntersection` between dimensions $d$ and $d + 1$. -/
 theorem bgsSelfIntersection_succ_sub (d : ℕ) :
     bgsSelfIntersection (d + 1) - bgsSelfIntersection d = (1 / 2 : ℝ) * harmonicReal (d + 1) := by
   rw [bgsSelfIntersection_succ]
   ring
+
 /-- Nonnegativity $\beta_{\mathrm{BGS}}(d) \ge 0$ for every dimension $d \in \mathbb{N}$. -/
 theorem bgsSelfIntersection_nonneg (d : ℕ) : 0 ≤ bgsSelfIntersection d := by
   rw [bgsSelfIntersection]
   exact mul_nonneg (by norm_num) (Finset.sum_nonneg fun m _ ↦ harmonicReal_nonneg (m + 1))
+
 /-- Strict positivity $\beta_{\mathrm{BGS}}(d) > 0$ for every projective dimension $d \ge 1$. -/
 theorem bgsSelfIntersection_pos {d : ℕ} (hd : 1 ≤ d) : 0 < bgsSelfIntersection d := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hd
   rw [bgsSelfIntersection_succ]
   linarith [bgsSelfIntersection_nonneg m, harmonicReal_pos (n := m + 1) (by omega)]
+
 /-- Strict monotonicity of `bgsSelfIntersection` on `ℕ`. -/
 theorem bgsSelfIntersection_strictMono : StrictMono bgsSelfIntersection := by
   refine strictMono_nat_of_lt_succ fun d ↦ ?_
   rw [bgsSelfIntersection_succ]
   linarith [harmonicReal_pos (n := d + 1) (by omega)]
+
 /-- Exact arithmetic self-intersection $\beta_{\mathrm{BGS}}(1) = 1 / 2$ on $\mathbb{P}^1$. -/
 theorem bgsSelfIntersection_one : bgsSelfIntersection 1 = 1 / 2 := by
   rw [bgsSelfIntersection_eq_closed_form, harmonicReal_two]
   norm_num
+
 /-- Exact arithmetic self-intersection $\beta_{\mathrm{BGS}}(2) = 5 / 4$ on $\mathbb{P}^2$. -/
 theorem bgsSelfIntersection_two : bgsSelfIntersection 2 = 5 / 4 := by
   rw [bgsSelfIntersection_eq_closed_form, harmonicReal_three]
   norm_num
+
 /-- Exact arithmetic self-intersection $\beta_{\mathrm{BGS}}(3) = 13 / 6$ on $\mathbb{P}^3$. -/
 theorem bgsSelfIntersection_three : bgsSelfIntersection 3 = 13 / 6 := by
   rw [bgsSelfIntersection_eq_closed_form, harmonicReal_four]
   norm_num
+
 /-- Exact arithmetic self-intersection $\beta_{\mathrm{BGS}}(4) = 77 / 24$ on $\mathbb{P}^4$. -/
 theorem bgsSelfIntersection_four : bgsSelfIntersection 4 = 77 / 24 := by
   rw [bgsSelfIntersection_eq_closed_form, harmonicReal_five]
@@ -344,25 +380,31 @@ section StirlingGap
 /-- The elementary Stirling remainder $\Delta_{\mathrm{St}}(N) = (N + 1)\log(N + 1) - \log(N!)$. -/
 noncomputable def stirlingGap (N : ℕ) : ℝ :=
   (N + 1 : ℝ) * Real.log (N + 1) - Real.log (N.factorial : ℝ)
+
 /-- Definitional expansion of `stirlingGap N`. -/
 theorem stirlingGap_def (N : ℕ) :
     stirlingGap N = (N + 1 : ℝ) * Real.log (N + 1) - Real.log (N.factorial : ℝ) := rfl
+
 /-- At $N = 0$, $\Delta_{\mathrm{St}}(0) = 0$. -/
 @[scoped simp]
 theorem stirlingGap_zero : stirlingGap 0 = 0 := by simp [stirlingGap]
+
 /-- Exact value $\Delta_{\mathrm{St}}(1) = 2 \log 2$. -/
 theorem stirlingGap_one : stirlingGap 1 = 2 * Real.log 2 := by
   rw [stirlingGap]
   norm_num
+
 /-- Exact value $\Delta_{\mathrm{St}}(2) = 3 \log 3 - \log 2$. -/
 theorem stirlingGap_two : stirlingGap 2 = 3 * Real.log 3 - Real.log 2 := by
   rw [stirlingGap]
   norm_num [Nat.factorial]
+
 /-- Factorial logarithm identity $\log(N!) = (N + 1)\log(N + 1) - \Delta_{\mathrm{St}}(N)$. -/
 theorem stirlingGap_log_factorial_eq (N : ℕ) :
     Real.log (N.factorial : ℝ) = (N + 1 : ℝ) * Real.log (N + 1) - stirlingGap N := by
   rw [stirlingGap]
   ring
+
 /-- Forward first-difference identity for `stirlingGap` at $m \in \mathbb{N}$. -/
 theorem stirlingGap_succ_sub (m : ℕ) : stirlingGap (m + 1) - stirlingGap m =
       (m + 2 : ℝ) * Real.log (((m + 2 : ℕ) : ℝ) / ((m + 1 : ℕ) : ℝ)) := by
@@ -375,6 +417,7 @@ theorem stirlingGap_succ_sub (m : ℕ) : stirlingGap (m + 1) - stirlingGap m =
   have hlog2 : Real.log ((m : ℝ) + 1 + 1) = Real.log ((m : ℝ) + 2) := congrArg Real.log (by ring)
   rw [hlog2]
   ring
+
 /-- Backward first-difference identity for $N \ge 1$:
 $\Delta_{\mathrm{St}}(N) - \Delta_{\mathrm{St}}(N - 1) = (N + 1)\log\bigl(\frac{N + 1}{N}\bigr)$. -/
 theorem stirlingGap_sub_pred {N : ℕ} (hN : 1 ≤ N) : stirlingGap N - stirlingGap (N - 1) =
@@ -384,6 +427,7 @@ theorem stirlingGap_sub_pred {N : ℕ} (hN : 1 ≤ N) : stirlingGap N - stirling
   have hc1 : ((m + 1 : ℕ) + 1 : ℝ) = (m + 2 : ℝ) := by norm_cast
   have hc2 : ((m + 1 + 1 : ℕ) : ℝ) = ((m + 2 : ℕ) : ℝ) := by norm_cast
   rw [hc1, hc2]
+
 /-- Integral-free lower bound $1 \le (N + 1)\log\bigl(\frac{N + 1}{N}\bigr)$ for $N \ge 1$. -/
 theorem stirlingGap_step_ge_one {N : ℕ} (hN : 1 ≤ N) :
     1 ≤ (N + 1 : ℝ) * Real.log (((N + 1 : ℕ) : ℝ) / (N : ℝ)) := by
@@ -402,6 +446,7 @@ theorem stirlingGap_step_ge_one {N : ℕ} (hN : 1 ≤ N) :
     rw [mul_div_cancel₀ _ hNs_pos.ne']
     ring
   linarith
+
 /-- Integral-free upper bound $(N + 1)\log\bigl(\frac{N + 1}{N}\bigr) \le 1 + \frac{1}{N}$
 for $N \ge 1$. -/
 theorem stirlingGap_step_le_one_add_inv {N : ℕ} (hN : 1 ≤ N) :
@@ -415,12 +460,14 @@ theorem stirlingGap_step_le_one_add_inv {N : ℕ} (hN : 1 ≤ N) :
     push_cast
     rw [show (N + 1 - N : ℝ) = 1 by ring, mul_one_div, add_div, div_self hN_pos.ne']
   linarith
+
 /-- Combined two-sided bounds on the Stirling remainder first difference for $N \ge 1$. -/
 theorem stirlingGap_sub_pred_bounds {N : ℕ} (hN : 1 ≤ N) :
     1 ≤ stirlingGap N - stirlingGap (N - 1) ∧
       stirlingGap N - stirlingGap (N - 1) ≤ 1 + 1 / (N : ℝ) := by
   rw [stirlingGap_sub_pred hN]
   exact ⟨stirlingGap_step_ge_one hN, stirlingGap_step_le_one_add_inv hN⟩
+
 /-- Explicit telescoping range-sum representation of `stirlingGap N`. -/
 theorem stirlingGap_eq_sum_range (N : ℕ) : stirlingGap N =
       ∑ j ∈ Finset.range N, (j + 2 : ℝ) * Real.log (((j + 2 : ℕ) : ℝ) / ((j + 1 : ℕ) : ℝ)) := by
@@ -429,6 +476,7 @@ theorem stirlingGap_eq_sum_range (N : ℕ) : stirlingGap N =
   | succ m ih =>
     rw [Finset.sum_range_succ, ← ih, ← stirlingGap_succ_sub]
     ring
+
 /-- Universal linear lower bound $N \le \Delta_{\mathrm{St}}(N)$ for all $N \in \mathbb{N}$. -/
 theorem stirlingGap_ge_nat (N : ℕ) : (N : ℝ) ≤ stirlingGap N := by
   rw [stirlingGap_eq_sum_range]
@@ -442,6 +490,7 @@ theorem stirlingGap_ge_nat (N : ℕ) : (N : ℝ) ≤ stirlingGap N := by
       have hc2 : ((j + 1 + 1 : ℕ) : ℝ) = ((j + 2 : ℕ) : ℝ) := by norm_cast
       rw [hc1, hc2] at h1
       exact h1
+
 /-- Harmonic upper bound $\Delta_{\mathrm{St}}(N) \le N + H_N$ for all $N \in \mathbb{N}$. -/
 theorem stirlingGap_le_nat_add_harmonicReal (N : ℕ) :
     stirlingGap N ≤ (N : ℝ) + harmonicReal N := by
@@ -458,6 +507,7 @@ theorem stirlingGap_le_nat_add_harmonicReal (N : ℕ) :
     _ = (N : ℝ) + ∑ j ∈ Finset.range N, (1 : ℝ) / ((j + 1 : ℕ) : ℝ) := by
       rw [Finset.sum_add_distrib]
       simp
+
 /-- Multi-step lower bound $n \le \Delta_{\mathrm{St}}(n + d) - \Delta_{\mathrm{St}}(d)$
 for all $n, d \in \mathbb{N}$. -/
 theorem stirlingGap_add_sub_ge_nat (n d : ℕ) :
@@ -470,6 +520,7 @@ theorem stirlingGap_add_sub_ge_nat (n d : ℕ) :
     have hstep := (stirlingGap_sub_pred_bounds (N := m + d + 1) (by omega)).1
     rw [Nat.add_sub_cancel] at hstep
     linarith
+
 /-- Multi-step harmonic upper bound on $\Delta_{\mathrm{St}}(n + d) - \Delta_{\mathrm{St}}(d)$
 for all $n, d \in \mathbb{N}$. -/
 theorem stirlingGap_add_sub_le_nat_add_harmonicReal (n d : ℕ) :
@@ -485,18 +536,22 @@ theorem stirlingGap_add_sub_le_nat_add_harmonicReal (n d : ℕ) :
       rw [Nat.add_sub_cancel] at hstep
       linarith
   linarith [harmonicReal_sub_le n d]
+
 /-- Strict monotonicity of `stirlingGap` on `ℕ`. -/
 theorem stirlingGap_strictMono : StrictMono stirlingGap := by
   refine strictMono_nat_of_lt_succ fun m ↦ ?_
   have hstep := (stirlingGap_sub_pred_bounds (N := m + 1) (by omega)).1
   rw [Nat.add_sub_cancel] at hstep
   linarith
+
 /-- Nonnegativity $0 \le \Delta_{\mathrm{St}}(N)$ for all $N \in \mathbb{N}$. -/
 theorem stirlingGap_nonneg (N : ℕ) : 0 ≤ stirlingGap N :=
   le_trans (Nat.cast_nonneg N) (stirlingGap_ge_nat N)
+
 /-- Strict positivity $0 < \Delta_{\mathrm{St}}(N)$ for all $N \ge 1$. -/
 theorem stirlingGap_pos {N : ℕ} (hN : 1 ≤ N) : 0 < stirlingGap N :=
   lt_of_lt_of_le (by exact_mod_cast hN) (stirlingGap_ge_nat N)
+
 /-- Linear Stirling remainder limit $\lim_{N \to \infty} \Delta_{\mathrm{St}}(N) / N = 1$. -/
 theorem stirlingGap_div_tendsto_one :
     Filter.Tendsto (fun N : ℕ ↦ stirlingGap N / (N : ℝ)) Filter.atTop (nhds 1) := by
@@ -513,9 +568,11 @@ theorem stirlingGap_div_tendsto_one :
     have hle := div_le_div_of_nonneg_right (stirlingGap_le_nat_add_harmonicReal N) hN_pos.le
     rw [add_div, div_self hN_pos.ne'] at hle
     exact hle
+
 private lemma tendsto_inv_natCast_atTop_zero :
     Filter.Tendsto (fun k : ℕ ↦ (k : ℝ)⁻¹) Filter.atTop (nhds 0) :=
   tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))
+
 /-- Shifted linear Stirling remainder limit for fixed $d \in \mathbb{N}$. -/
 theorem stirlingGap_shift_div_tendsto_one (d : ℕ) :
     Filter.Tendsto (fun k : ℕ ↦ stirlingGap (k + d) / (k : ℝ)) Filter.atTop (nhds 1) := by
@@ -566,6 +623,7 @@ private lemma pow_succ_sub_pow_bounds (r : ℕ) {x : ℝ} (hx : 0 ≤ x) :
         have hxr : (x + 1) ^ (m + 1) = (x + 1) * (x + 1) ^ m := by ring
         nlinarith
       linarith
+
 /-- Discrete power-sum lower bound $k^{r + 1} \le (r + 1) \sum_{n = 1}^k n^r$. -/
 theorem stirlingGap_pow_sum_lower (r k : ℕ) :
     (k : ℝ) ^ (r + 1) ≤ (r + 1 : ℝ) * ∑ n ∈ Finset.Icc 1 k, (n : ℝ) ^ r := by
@@ -577,6 +635,7 @@ theorem stirlingGap_pow_sum_lower (r k : ℕ) :
     have hcast : ((m : ℝ) + 1) = ((m + 1 : ℕ) : ℝ) := by norm_cast
     rw [hcast] at hstep
     linarith
+
 /-- Discrete power-sum upper bound $(r + 1) \sum_{n = 1}^k n^r \le (k + 1)^{r + 1}$. -/
 theorem stirlingGap_pow_sum_upper (r k : ℕ) :
     (r + 1 : ℝ) * ∑ n ∈ Finset.Icc 1 k, (n : ℝ) ^ r ≤ (k + 1 : ℝ) ^ (r + 1) := by
@@ -587,6 +646,7 @@ theorem stirlingGap_pow_sum_upper (r k : ℕ) :
     have hstep := (pow_succ_sub_pow_bounds r (Nat.cast_nonneg (m + 1))).1
     push_cast at hstep ⊢
     linarith
+
 /-- Power-sum asymptotic $\lim_{k \to \infty} k^{-(r + 1)} \sum_{n = 1}^k n^r = 1 / (r + 1)$. -/
 theorem stirlingGap_pow_sum_div_tendsto (r : ℕ) :
     Filter.Tendsto (fun k : ℕ ↦ (∑ n ∈ Finset.Icc 1 k, (n : ℝ) ^ r) / (k : ℝ) ^ (r + 1))
@@ -615,6 +675,7 @@ theorem stirlingGap_pow_sum_div_tendsto (r : ℕ) :
       field_simp [hr_pos.ne', hkp_pos.ne']
     rw [hrew, div_le_div_iff₀ hkp_pos (mul_pos hr_pos hkp_pos)]
     nlinarith [stirlingGap_pow_sum_upper r k]
+
 /-- Rising-factorial expansion $d!\,\binom{n + d}{d} = \prod_{j = 0}^{d - 1} (n + j + 1)$. -/
 theorem simplexLogFactorialSum_factorial_mul_choose_eq_prod (d n : ℕ) :
     (d.factorial : ℝ) * ((n + d).choose d : ℝ) =
@@ -630,6 +691,7 @@ theorem simplexLogFactorialSum_factorial_mul_choose_eq_prod (d n : ℕ) :
       exact_mod_cast Nat.add_one_mul_choose_eq (n + m) m
     push_cast at hcast ⊢
     linear_combination (m.factorial : ℝ) * hcast.symm
+
 /-- Polynomial simplex-dimension asymptotic $\lim_{n \to \infty} d!\,\binom{n + d}{d} / n^d = 1$. -/
 theorem simplexLogFactorialSum_factorial_mul_choose_div_pow_tendsto (d : ℕ) :
     Filter.Tendsto (fun n : ℕ ↦ (d.factorial : ℝ) * ((n + d).choose d : ℝ) / (n : ℝ) ^ d)
@@ -657,6 +719,7 @@ theorem simplexLogFactorialSum_factorial_mul_choose_div_pow_tendsto (d : ℕ) :
       ring
     rw [← hterm]
     field_simp [hn_pos.ne', hnp_pos.ne']
+
 /-- Zero-limit case of cumulative polynomial summation: if $u_n / n^r \to 0$, then
 $k^{-(r + 1)} \sum_{n = 1}^k u_n \to 0$. -/
 theorem stirlingGap_tendsto_sum_div_pow_zero {u : ℕ → ℝ} {r : ℕ}
@@ -722,6 +785,7 @@ theorem stirlingGap_tendsto_sum_div_pow_zero {u : ℕ → ℝ} {r : ℕ}
   have hdiv := div_le_div_of_nonneg_right hsum_abs hkp_pos.le
   rw [add_div, mul_div_cancel_right₀ (ε / 2) hkp_pos.ne'] at hdiv
   linarith
+
 /-- Cumulative-sum polynomial asymptotic theorem: if $\lim_{n \to \infty} u_n / n^r = L$, then
 $\lim_{k \to \infty} k^{-(r + 1)} \sum_{n = 1}^k u_n = L / (r + 1)$. -/
 theorem tendsto_sum_div_pow_of_tendsto {u : ℕ → ℝ} {r : ℕ} {L : ℝ}
@@ -762,12 +826,14 @@ noncomputable def simplexLogFactorialSum (d k : ℕ) : ℝ :=
     (d + 1 : ℝ) *
       ∑ j ∈ Finset.range (k + 1),
         ((k - j + d - 1).choose (d - 1) : ℝ) * Real.log (j.factorial : ℝ)
+
 /-- Definitional expansion of `simplexLogFactorialSum d k`. -/
 theorem simplexLogFactorialSum_def (d k : ℕ) : simplexLogFactorialSum d k =
       ((k + d).choose d : ℝ) * Real.log (((k + d).factorial : ℝ) / (d.factorial : ℝ)) -
         (d + 1 : ℝ) *
           ∑ j ∈ Finset.range (k + 1),
             ((k - j + d - 1).choose (d - 1) : ℝ) * Real.log (j.factorial : ℝ) := rfl
+
 /-- At degree $k = 0$, the simplex log-factorial sum vanishes: $S_d(0) = 0$. -/
 @[scoped simp]
 theorem simplexLogFactorialSum_zero_right (d : ℕ) : simplexLogFactorialSum d 0 = 0 := by
@@ -775,6 +841,7 @@ theorem simplexLogFactorialSum_zero_right (d : ℕ) : simplexLogFactorialSum d 0
   have hpos : (0 : ℝ) < (d.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos d
   rw [div_self hpos.ne', Real.log_one, mul_zero, Finset.sum_range_one, Nat.factorial_zero,
     Nat.cast_one, Real.log_one, mul_zero, mul_zero, sub_zero]
+
 /-- At degree $k = 1$, $S_d(1) = (d + 1)\log(d + 1)$ for all $d \in \mathbb{N}$. -/
 theorem simplexLogFactorialSum_one_right (d : ℕ) :
     simplexLogFactorialSum d 1 = (d + 1 : ℝ) * Real.log ((d + 1 : ℕ) : ℝ) := by
@@ -785,6 +852,7 @@ theorem simplexLogFactorialSum_one_right (d : ℕ) :
     add_zero, sub_zero]
   push_cast
   ring
+
 /-- Expansion of $\log(j!)$ as the interval logarithm sum $\sum_{m = 1}^j \log m$. -/
 theorem simplexLogFactorialSum_log_factorial_eq_sum_Icc (j : ℕ) :
     Real.log (j.factorial : ℝ) = ∑ m ∈ Finset.Icc 1 j, Real.log (m : ℝ) := by
@@ -796,6 +864,7 @@ theorem simplexLogFactorialSum_log_factorial_eq_sum_Icc (j : ℕ) :
     have hfac_pos : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
     rw [Real.log_mul hn1_pos.ne' hfac_pos.ne', ih, Finset.sum_Icc_succ_top (by omega)]
     ring
+
 private lemma sum_Ico_sub_add_choose (c : ℕ) {m k : ℕ} (hmk : m ≤ k) :
     ∑ j ∈ Finset.Ico m (k + 1), (k - j + c).choose c = (k - m + c + 1).choose (c + 1) := by
   rw [Finset.sum_Ico_eq_sum_range]
@@ -811,6 +880,7 @@ private lemma sum_Ico_sub_add_choose (c : ℕ) {m k : ℕ} (hmk : m ≤ k) :
   have hreflect := Finset.sum_range_reflect (fun x ↦ (x + c).choose c) ((k - m) + 1)
   rw [Nat.add_sub_cancel] at hreflect
   rw [hreflect, Nat.sum_range_add_choose (k - m) c]
+
 /-- Exact hockey-stick log-factorial summation identity ($d \ge 1$):
 $\sum_{j = 0}^k \binom{k - j + d - 1}{d - 1} \log(j!) =
 \sum_{m = 1}^k \binom{k - m + d}{d} \log m$. -/
@@ -836,12 +906,14 @@ theorem simplexLogFactorialSum_hockey_stick {d : ℕ} (hd : 1 ≤ d) (k : ℕ) :
   refine Finset.sum_congr rfl fun m hm ↦ ?_
   have hmk : m ≤ k := Nat.lt_succ_iff.1 (Finset.mem_Ico.1 hm).2
   rw [← Finset.sum_mul, ← Nat.cast_sum, sum_Ico_sub_add_choose c hmk, Nat.add_assoc]
+
 /-- Single-logarithm hockey-stick representation of `simplexLogFactorialSum d k` for $d \ge 1$. -/
 theorem simplexLogFactorialSum_eq_sub_sum_Icc {d : ℕ} (hd : 1 ≤ d) (k : ℕ) :
     simplexLogFactorialSum d k =
       ((k + d).choose d : ℝ) * Real.log (((k + d).factorial : ℝ) / (d.factorial : ℝ)) -
         (d + 1 : ℝ) * ∑ m ∈ Finset.Icc 1 k, ((k - m + d).choose d : ℝ) * Real.log (m : ℝ) := by
   rw [simplexLogFactorialSum, simplexLogFactorialSum_hockey_stick hd k]
+
 /-- Explicit dimension-one formula
 $S_1(k) = (k + 1)\log((k + 1)!) - 2 \sum_{j = 0}^k \log(j!)$. -/
 theorem simplexLogFactorialSum_one_eq_raw (k : ℕ) : simplexLogFactorialSum 1 k =
@@ -855,6 +927,7 @@ theorem simplexLogFactorialSum_one_eq_raw (k : ℕ) : simplexLogFactorialSum 1 k
   rw [hsum]
   push_cast
   ring
+
 /-- Exact dimension-one finite difference $S_1(k) - S_1(k - 1) = \Delta_{\mathrm{St}}(k)$
 for all $k \ge 1$. -/
 theorem simplexLogFactorialSum_one_sub_pred {k : ℕ} (hk : 1 ≤ k) :
@@ -868,6 +941,7 @@ theorem simplexLogFactorialSum_one_sub_pred {k : ℕ} (hk : 1 ≤ k) :
   rw [Real.log_mul hm2_pos.ne' hfac_pos.ne']
   push_cast
   ring
+
 /-- Exact dimension-one cumulative Stirling representation
 $S_1(k) = \sum_{n = 1}^k \Delta_{\mathrm{St}}(n)$ for all $k \in \mathbb{N}$. -/
 theorem simplexLogFactorialSum_one_eq_sum_stirlingGap (k : ℕ) :
@@ -879,6 +953,7 @@ theorem simplexLogFactorialSum_one_eq_sum_stirlingGap (k : ℕ) :
     have hdiff := simplexLogFactorialSum_one_sub_pred (k := m + 1) (by omega)
     rw [Nat.add_sub_cancel] at hdiff
     linarith
+
 /-- Exact dimension-stepping Pascal recurrence between $S_d$ and $S_{d + 1}$ ($d, k \ge 1$). -/
 theorem simplexLogFactorialSum_succ_sub_pred {d k : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k) :
     (simplexLogFactorialSum (d + 1) k - simplexLogFactorialSum (d + 1) (k - 1)) -
@@ -947,6 +1022,7 @@ theorem simplexLogFactorialSum_succ_sub_pred {d k : ℕ} (hd : 1 ≤ d) (hk : 1 
   rw [hN_real]
   field_simp [hd1_ne]
   ring
+
 /-- Denominator-cleared factorial form of the Pascal recurrence ($d, k \ge 1$). -/
 theorem simplexLogFactorialSum_factorial_succ_sub_pred {d k : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k) :
     ((d + 1).factorial : ℝ) *
@@ -961,6 +1037,7 @@ theorem simplexLogFactorialSum_factorial_succ_sub_pred {d k : ℕ} (hd : 1 ≤ d
   rw [hrec, Nat.factorial_succ]
   push_cast
   field_simp [hd1_ne]
+
 /-- Strict monotonicity of $k \mapsto S_d(k)$ on $\mathbb{N}$ for every dimension $d \ge 1$. -/
 theorem simplexLogFactorialSum_strictMono {d : ℕ} (hd : 1 ≤ d) :
     StrictMono (simplexLogFactorialSum d) := by
@@ -988,10 +1065,12 @@ theorem simplexLogFactorialSum_strictMono {d : ℕ} (hd : 1 ≤ d) :
     have ht2 : 0 < (((m + 1 + (b + 1)).choose (b + 1) : ℝ) / ((b + 1 : ℕ) + 1 : ℝ)) *
         (stirlingGap (m + 1 + (b + 1)) - stirlingGap (b + 1)) := by positivity
     linarith
+
 /-- Nonnegativity $0 \le S_d(k)$ for all $d \ge 1$ and $k \in \mathbb{N}$. -/
 theorem simplexLogFactorialSum_nonneg {d : ℕ} (hd : 1 ≤ d) (k : ℕ) :
     0 ≤ simplexLogFactorialSum d k := by
   simpa using (simplexLogFactorialSum_strictMono hd).monotone (Nat.zero_le k)
+
 /-- Strict positivity $0 < S_d(k)$ for all $d \ge 1$ and $k \ge 1$. -/
 theorem simplexLogFactorialSum_pos {d k : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k) :
     0 < simplexLogFactorialSum d k := by
@@ -1007,6 +1086,7 @@ private lemma tele_simplexLogFactorialSum (d k : ℕ) : simplexLogFactorialSum d
   | succ q ihq =>
     rw [Finset.sum_Icc_succ_top (by omega), ← ihq, Nat.add_sub_cancel]
     ring
+
 /-- Master Bost–Gillet–Soulé harmonic asymptotic theorem (reduced form): for every $d \ge 1$,
 $\lim_{k \to \infty} d!\, S_d(k) / k^{d + 1} = H_{d + 1} - 1$. -/
 theorem simplexLogFactorialSum_tendsto_harmonicReal {d : ℕ} (hd : 1 ≤ d) : Filter.Tendsto
@@ -1074,6 +1154,7 @@ theorem simplexLogFactorialSum_tendsto_harmonicReal {d : ℕ} (hd : 1 ≤ d) : F
     filter_upwards with k
     dsimp [u]
     rw [← Finset.mul_sum, ← tele_simplexLogFactorialSum (m + 1) k]
+
 /-- Master Bost–Gillet–Soulé arithmetic self-intersection asymptotic theorem ($d \ge 1$). -/
 theorem simplexLogFactorialSum_tendsto_bgsSelfIntersection {d : ℕ} (hd : 1 ≤ d) : Filter.Tendsto
       (fun k : ℕ ↦ ((d + 1).factorial : ℝ) * ((1 / 2 : ℝ) * simplexLogFactorialSum d k) /
@@ -1087,6 +1168,7 @@ theorem simplexLogFactorialSum_tendsto_bgsSelfIntersection {d : ℕ} (hd : 1 ≤
   rw [Nat.factorial_succ]
   push_cast
   ring
+
 /-- Normalized Fubini–Study arithmetic slope limit: for every $d \ge 1$,
 $\lim_{k \to \infty} S_d(k) / \bigl(\binom{k + d}{d} k\bigr) = H_{d + 1} - 1$. -/
 theorem simplexLogFactorialSum_div_choose_mul_nat_tendsto {d : ℕ} (hd : 1 ≤ d) : Filter.Tendsto
@@ -1105,6 +1187,7 @@ theorem simplexLogFactorialSum_div_choose_mul_nat_tendsto {d : ℕ} (hd : 1 ≤ 
   dsimp
   rw [pow_succ]
   field_simp [hk_pos.ne', hkp_pos.ne', hfac_pos.ne', hch_pos.ne']
+
 /-- Dimension-one reduced asymptotic $\lim_{k \to \infty} S_1(k) / k^2 = 1 / 2$. -/
 theorem simplexLogFactorialSum_tendsto_dim_one :
     Filter.Tendsto (fun k : ℕ ↦ simplexLogFactorialSum 1 k / (k : ℝ) ^ 2)
@@ -1114,6 +1197,7 @@ theorem simplexLogFactorialSum_tendsto_dim_one :
   have hval : (3 / 2 : ℝ) - 1 = 1 / 2 := by norm_num
   rw [hval] at h
   simpa using h
+
 /-- Concrete specialization on $\mathbb{P}^1$ ($d = 1$): limit equals $1 / 2$. -/
 theorem simplexLogFactorialSum_bgs_tendsto_dim_one :
     Filter.Tendsto (fun k : ℕ ↦ (2 : ℝ) * ((1 / 2 : ℝ) * simplexLogFactorialSum 1 k) / (k : ℝ) ^ 2)
@@ -1121,6 +1205,7 @@ theorem simplexLogFactorialSum_bgs_tendsto_dim_one :
   have h := simplexLogFactorialSum_tendsto_bgsSelfIntersection (le_refl 1)
   rw [bgsSelfIntersection_one] at h
   simpa [Nat.factorial] using h
+
 /-- Dimension-two reduced asymptotic $\lim_{k \to \infty} 2 S_2(k) / k^3 = 5 / 6$. -/
 theorem simplexLogFactorialSum_tendsto_dim_two :
     Filter.Tendsto (fun k : ℕ ↦ (2 : ℝ) * simplexLogFactorialSum 2 k / (k : ℝ) ^ 3)
@@ -1130,6 +1215,7 @@ theorem simplexLogFactorialSum_tendsto_dim_two :
   have hval : (11 / 6 : ℝ) - 1 = 5 / 6 := by norm_num
   rw [hval] at h
   simpa [Nat.factorial] using h
+
 /-- Concrete specialization on $\mathbb{P}^2$ ($d = 2$): limit equals $5 / 4$. -/
 theorem simplexLogFactorialSum_bgs_tendsto_dim_two :
     Filter.Tendsto (fun k : ℕ ↦ (6 : ℝ) * ((1 / 2 : ℝ) * simplexLogFactorialSum 2 k) / (k : ℝ) ^ 3)
@@ -1138,6 +1224,7 @@ theorem simplexLogFactorialSum_bgs_tendsto_dim_two :
   rw [bgsSelfIntersection_two] at h
   have hfac : ((2 + 1).factorial : ℝ) = 6 := by norm_num [Nat.factorial]
   simpa [hfac] using h
+
 /-- Dimension-three reduced asymptotic $\lim_{k \to \infty} 6 S_3(k) / k^4 = 13 / 12$. -/
 theorem simplexLogFactorialSum_tendsto_dim_three :
     Filter.Tendsto (fun k : ℕ ↦ (6 : ℝ) * simplexLogFactorialSum 3 k / (k : ℝ) ^ 4)
@@ -1148,6 +1235,7 @@ theorem simplexLogFactorialSum_tendsto_dim_three :
   rw [hval] at h
   have hfac : ((3 : ℕ).factorial : ℝ) = 6 := by norm_num [Nat.factorial]
   simpa [hfac] using h
+
 /-- Concrete specialization on $\mathbb{P}^3$ ($d = 3$): limit equals $13 / 6$. -/
 theorem simplexLogFactorialSum_bgs_tendsto_dim_three :
     Filter.Tendsto (fun k : ℕ ↦ (24 : ℝ) * ((1 / 2 : ℝ) * simplexLogFactorialSum 3 k) / (k : ℝ) ^ 4)
@@ -1156,6 +1244,7 @@ theorem simplexLogFactorialSum_bgs_tendsto_dim_three :
   rw [bgsSelfIntersection_three] at h
   have hfac : ((3 + 1).factorial : ℝ) = 24 := by norm_num [Nat.factorial]
   simpa [hfac] using h
+
 private lemma log_add_div_log_tendsto_one (m : ℕ) :
     Filter.Tendsto (fun k : ℕ ↦ Real.log ((k + m : ℕ) : ℝ) / Real.log (k : ℝ))
       Filter.atTop (nhds 1) := by
@@ -1190,6 +1279,7 @@ private lemma log_add_div_log_tendsto_one (m : ℕ) :
       (by linarith : Real.log ((k + m : ℕ) : ℝ) ≤ Real.log (k : ℝ) + (m : ℝ)) hlog_pos.le
     rw [add_div, div_self hlog_pos.ne'] at hdiv
     exact hdiv
+
 /-- Exact logarithmic asymptotic of the unsubtracted ambient factorial term:
 $\lim_{k \to \infty} d!\,\binom{k + d}{d} \log((k + d)!) / (k^{d + 1} \log k) = 1$. -/
 theorem simplexLogFactorialSum_unsubtracted_div_pow_log_tendsto (d : ℕ) : Filter.Tendsto
@@ -1237,6 +1327,7 @@ theorem simplexLogFactorialSum_unsubtracted_div_pow_log_tendsto (d : ℕ) : Filt
   have hlog_pos : 0 < Real.log (k : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < k))
   rw [pow_succ]
   field_simp [hk_pos.ne', hkp_pos.ne', hlog_pos.ne']
+
 /-- Sharpness (divergence to $+\infty$): omitting the subtracted monomial log-factorial sum causes
 $\binom{k + d}{d} \log((k + d)!) / k^{d + 1} \to +\infty$ as $k \to \infty$. -/
 theorem simplexLogFactorialSum_unsubtracted_div_pow_tendsto_atTop (d : ℕ) : Filter.Tendsto
@@ -1273,6 +1364,7 @@ theorem simplexLogFactorialSum_unsubtracted_div_pow_tendsto_atTop (d : ℕ) : Fi
       ((k + d).choose d : ℝ) * Real.log ((k + d).factorial : ℝ) / (k : ℝ) ^ (d + 1) := by
     field_simp [hkp_pos.ne', hlog_pos.ne', hfac_pos.ne']
   linarith
+
 /-- Sharpness (non-convergence): for every $d \in \mathbb{N}$ and $L \in \mathbb{R}$, the
 unsubtracted ratio $\binom{k + d}{d} \log((k + d)!) / k^{d + 1}$ does not converge to $L$. -/
 theorem simplexLogFactorialSum_unsubtracted_not_tendsto_nhds (d : ℕ) (L : ℝ) : ¬ Filter.Tendsto
@@ -1290,6 +1382,7 @@ theorem simplexLogFactorialSum_unsubtracted_not_tendsto_nhds (d : ℕ) (L : ℝ)
   have hlt := hK₂ k (le_max_right K₁ K₂)
   rw [Real.dist_eq] at hlt
   linarith [(abs_lt.1 hlt).2]
+
 /-- Leading logarithmic asymptotic of the subtracted monomial log-factorial sum ($d \ge 1$). -/
 theorem simplexLogFactorialSum_monomial_sum_div_pow_log_tendsto {d : ℕ} (hd : 1 ≤ d) :
     Filter.Tendsto

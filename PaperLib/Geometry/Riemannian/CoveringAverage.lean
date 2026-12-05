@@ -83,6 +83,7 @@ private theorem lintegral_eq_measure_mul_setLAverage {α : Type*} [MeasurableSpa
     (∫⁻ x in s, f x ∂μ) = μ s * ⨍⁻ x in s, f x ∂μ := by
   have : IsFiniteMeasure (μ.restrict s) := ⟨by rwa [Measure.restrict_apply_univ]⟩
   symm; simpa only [Measure.restrict_apply_univ] using measure_mul_laverage (μ.restrict s) f
+
 private theorem setLIntegral_biUnion_finset_le {α ι : Type*} [MeasurableSpace α]
     (μ : Measure α) (s : Finset ι) (A : ι → Set α) (f : α → ℝ≥0∞) :
     (∫⁻ x in ⋃ i ∈ s, A i, f x ∂μ) ≤ ∑ i ∈ s, ∫⁻ x in A i, f x ∂μ := by
@@ -90,12 +91,14 @@ private theorem setLIntegral_biUnion_finset_le {α ι : Type*} [MeasurableSpace 
   | empty => simp
   | insert a t hat ih => rw [Finset.set_biUnion_insert, Finset.sum_insert hat]
                          exact (lintegral_union_le f _ _).trans (add_le_add le_rfl ih)
+
 private theorem setAverage_eq_toReal_setLAverage {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} {F : α → ℝ} (hF0 : ∀ x, 0 ≤ F x) (hF_int : IntegrableOn F s μ) :
     ⨍ x in s, F x ∂μ = (⨍⁻ x in s, ENNReal.ofReal (F x) ∂μ).toReal := by
   rw [setAverage_eq, setLAverage_eq, ENNReal.toReal_div, measureReal_def, smul_eq_mul,
     div_eq_inv_mul,
     integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hF0) hF_int.aestronglyMeasurable]
+
 private theorem setLAverage_ofReal_ne_top {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {s : Set α} {g : α → ℝ} (hg0 : ∀ x, 0 ≤ g x) (hg : IntegrableOn g s μ) :
     (⨍⁻ x in s, ENNReal.ofReal (g x) ∂μ) ≠ ⊤ := (setLAverage_lt_top ((lintegral_mono fun x ↦ by
@@ -205,6 +208,7 @@ private theorem norm_mfderiv_of_isLocalRiemannianIsometry {proj : M' → M}
     ‖mfderiv I J proj y v‖ = ‖v‖ := by
   rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner]
   exact congrArg Real.sqrt (hloc.inner_mfderiv y v v)
+
 private theorem pathELength_comp_of_isLocalRiemannianIsometry {proj : M' → M}
     (hloc : IsLocalRiemannianIsometry I J proj) {γ : ℝ → M'} {a b : ℝ} (hγ : CMDiff[Icc a b] 1 γ) :
     pathELength J (proj ∘ γ) a b = pathELength I γ a b := by
@@ -215,6 +219,7 @@ private theorem pathELength_comp_of_isLocalRiemannianIsometry {proj : M' → M}
   have hder := mfderiv_comp_apply t (hloc.mdifferentiableAt (γ t)) hγt (1 : ℝ)
   change ‖mfderiv 𝓘(ℝ, ℝ) J (proj ∘ γ) t (1 : ℝ)‖ₑ = ‖mfderiv 𝓘(ℝ, ℝ) I γ t (1 : ℝ)‖ₑ
   rw [hder, ← ofReal_norm, norm_mfderiv_of_isLocalRiemannianIsometry hloc, ofReal_norm]
+
 private theorem riemannianEDist_map_le_of_isLocalRiemannianIsometry {proj : M' → M}
     (hloc : IsLocalRiemannianIsometry I J proj) (y₁ y₂ : M') :
     riemannianEDist J (proj y₁) (proj y₂) ≤ riemannianEDist I y₁ y₂ := by
@@ -243,6 +248,7 @@ private theorem lipschitzWith_one_of_isLocalRiemannianIsometry {proj : M' → M}
   rw [ENNReal.coe_one, one_mul, IsRiemannianManifold.out (I := J),
     IsRiemannianManifold.out (I := I)]
   exact riemannianEDist_map_le_of_isLocalRiemannianIsometry hloc y₁ y₂
+
 /-- A Riemannian Galois covering is `1`-Lipschitz in the extended metric sense. -/
 theorem IsRiemannianGaloisCovering.lipschitzWith_one {proj : M' → M}
     (hproj : IsRiemannianGaloisCovering I J proj) : LipschitzWith 1 proj :=
@@ -626,6 +632,7 @@ theorem exists_measurable_section_ball_of_isRiemannianGaloisCovering
         ((riemannianVolume I M').restrict (j '' ball p r)) :=
   exists_measurable_section_ball_of_isCoveringMap hproj.isLocalRiemannianIsometry
     hproj.isCoveringMap hp r
+
 /-- **Ball volume monotonicity under Riemannian coverings (`ℝ≥0∞` form)**. -/
 theorem riemannianVolume_ball_le_covering {proj : M' → M}
     (hloc : IsLocalRiemannianIsometry I J proj) (hcov : IsCoveringMap proj) {q : M'} {p : M}
@@ -637,6 +644,7 @@ theorem riemannianVolume_ball_le_covering {proj : M' → M}
     simpa only [Measure.map_apply hj_meas MeasurableSet.univ, preimage_univ,
       Measure.restrict_apply_univ] using congrArg (fun μ ↦ μ univ) hj_mp.map_eq
   exact hvol_eq ▸ measure_mono (image_subset_iff.mpr hj_ball)
+
 /-- **Ball volume monotonicity under Riemannian coverings (`ℝ` `.real` form)**. -/
 theorem riemannianVolume_real_ball_le_covering
     [IsContMDiffRiemannianBundle I ∞ E (fun y : M' ↦ TangentSpace I y)] {proj : M' → M}
@@ -657,6 +665,7 @@ variable (I) in
 /-- Smooth Riemannian deck isometries `g` (`proj ∘ g = proj`) with `(g '' T ∩ B_r(q)).Nonempty`. -/
 @[expose] def coveringDeckActiveSet (proj : M' → M) (q : M') (r : ℝ) (T : Set M') :
     Set (RiemannianIsometry I I M' M') := {g | proj ∘ g = proj ∧ (g '' T ∩ ball q r).Nonempty}
+
 /-- Definitional unfolding of `coveringDeckActiveSet`. -/
 theorem coveringDeckActiveSet_def (proj : M' → M) (q : M') (r : ℝ) (T : Set M') :
     coveringDeckActiveSet I proj q r T =
@@ -698,6 +707,7 @@ theorem diam_image_section_ball_le {q : M'} {p : M} {r : ℝ} (hr : 0 ≤ r) {j 
   have h₁ := mem_ball.mp (hj_ball x₁ hx₁)
   have h₂ : dist q (j x₂) < r := by rw [dist_comm]; exact mem_ball.mp (hj_ball x₂ hx₂)
   linarith [dist_triangle (j x₁) q (j x₂)]
+
 variable (I) in
 /-- Every active deck translate of `T = j '' B_r(p)` lies inside `B_{3r}(q)`. -/
 theorem coveringDeckTileUnion_subset_ball_three_mul (proj : M' → M) {q : M'} {p : M} {r : ℝ}
@@ -709,6 +719,7 @@ theorem coveringDeckTileUnion_subset_ball_three_mul (proj : M' → M) {q : M'} {
   have h₂ : dist q (j x₂) < r := by rw [dist_comm]; exact mem_ball.mp (hj_ball x₂ hx₂)
   have hiso := (IsometryClass.isometry g).dist_eq (j x₁) (j x₂)
   linarith [dist_triangle (g (j x₁)) (g (j x₂)) q, dist_triangle (j x₁) q (j x₂)]
+
 /-- Under a Riemannian Galois covering, `B_r(q)` is covered by the active deck translates. -/
 theorem ball_subset_coveringDeckTileUnion {proj : M' → M}
     (hproj : IsRiemannianGaloisCovering I J proj) {q : M'} {p : M} (hp : proj q = p) {r : ℝ}
@@ -719,6 +730,7 @@ theorem ball_subset_coveringDeckTileUnion {proj : M' → M}
   obtain ⟨g, hg_comp, hgy⟩ := hproj.exists_deck_isometry (hj_proj (proj y) hx)
   have hyT : y ∈ g '' (j '' ball p r) := ⟨j (proj y), mem_image_of_mem j hx, hgy⟩
   exact mem_coveringDeckTileUnion_iff.mpr ⟨g, ⟨hg_comp, y, hyT, hy⟩, hyT⟩
+
 /-- For `r > 0`, `coveringDeckActiveSet I proj q r (j '' B_r(p))` is nonempty. -/
 theorem nonempty_coveringDeckActiveSet {proj : M' → M}
     (hproj : IsRiemannianGaloisCovering I J proj) {q : M'} {p : M} (hp : proj q = p) {r : ℝ}
@@ -910,6 +922,7 @@ theorem setLAverage_coveringDeckTileUnion_eq {proj : M' → M}
     hfin.toFinset_nonempty.mpr (nonempty_coveringDeckActiveSet hproj hp hr hj_proj)
   rw [setLAverage_eq, setLAverage_eq, hlint, hvol]
   exact ENNReal.mul_div_mul_left _ _ hk0 (ENNReal.natCast_ne_top _)
+
 /-- Under a Riemannian Galois covering, a Borel measurable `F : M → ℝ` is integrable on `B_r(p)` if
 and only if `F ∘ proj` is integrable on `B_r(q)`. -/
 theorem integrableOn_comp_ball_iff {proj : M' → M} (hproj : IsRiemannianGaloisCovering I J proj)
@@ -934,6 +947,7 @@ theorem integrableOn_comp_ball_iff {proj : M' → M} (hproj : IsRiemannianGalois
     change (∫⁻ y in coveringDeckTileUnion I proj q r (j '' ball p r),
         ‖F (proj y)‖ₑ ∂riemannianVolume I M') < ⊤
     rw [hlint]; exact ENNReal.mul_lt_top (ENNReal.natCast_lt_top _) hint_down.2
+
 /-- **Deck-tiling integral average identity (`ℝ` Bochner `setAverage` form)**. -/
 theorem setAverage_coveringDeckTileUnion_eq {proj : M' → M}
     (hproj : IsRiemannianGaloisCovering I J proj) {q : M'} {p : M} (hp : proj q = p) {r : ℝ}
@@ -956,6 +970,7 @@ theorem setAverage_coveringDeckTileUnion_eq {proj : M' → M}
     setAverage_eq_toReal_setLAverage hF0 hF_int,
     setLAverage_coveringDeckTileUnion_eq hproj hp hr hT_meas hj_proj hj_ball hj_mp
       hF.ennreal_ofReal]
+
 /-- **Kapovitch–Wilking lower bound (`ℝ≥0∞` `setLAverage` form)**. -/
 theorem setLAverage_ball_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
     (hRic : ∀ (x : M) (w : TangentSpace J x),
@@ -998,6 +1013,7 @@ theorem setLAverage_ball_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
           ((measure_mono hsub_S3).trans_lt measure_ball_lt_top) _).symm
     _ ≤ μ' B₃ * ⨍⁻ y in B₃, f (proj y) ∂μ' := (lintegral_mono_set hsub_S3).trans_eq
           (lintegral_eq_measure_mul_setLAverage μ' measure_ball_lt_top _)
+
 /-- **Kapovitch–Wilking lower bound (`ℝ` Bochner `setAverage` form)**. -/
 theorem setAverage_ball_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
     (hRic : ∀ (x : M) (w : TangentSpace J x),
@@ -1019,6 +1035,7 @@ theorem setAverage_ball_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hratio_nn] at hreal
   rwa [setAverage_eq_toReal_setLAverage hF0 hint_r,
     setAverage_eq_toReal_setLAverage (fun y ↦ hF0 (proj y)) hint_up]
+
 /-- **Kapovitch–Wilking lower bound at unit scale (`r = 1`)**. -/
 theorem setAverage_ball_one_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
     (hRic : ∀ (x : M) (w : TangentSpace J x),
@@ -1030,6 +1047,7 @@ theorem setAverage_ball_one_covering_ge (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
       ⨍ y in ball q 3, F (proj y) ∂riemannianVolume I M' := by
   simpa only [coveringAverageLowerConst_def, mul_one] using
     setAverage_ball_covering_ge hdim hRic hproj hp zero_lt_one hF hF0 (by simpa using hF_int)
+
 /-- **Kapovitch–Wilking upper bound (`ℝ≥0∞` `setLAverage` form)**. -/
 theorem exists_setLAverage_ball_covering_le (hdim : 2 ≤ finrank ℝ E) {K : ℝ}
     (hRic : ∀ (x : M) (w : TangentSpace J x),

@@ -133,8 +133,10 @@ variable {X : Type*} [TopologicalSpace X]
 
 private def reComp (g : C(X, ℂ)) : C(X, ℝ) :=
   ⟨fun x ↦ (g x).re, Complex.continuous_re.comp g.continuous⟩
+
 private def imComp (g : C(X, ℂ)) : C(X, ℝ) :=
   ⟨fun x ↦ (g x).im, Complex.continuous_im.comp g.continuous⟩
+
 private def ofRealCont (f : C(X, ℝ)) : C(X, ℂ) :=
   ⟨fun x ↦ (f x : ℂ), Complex.continuous_ofReal.comp f.continuous⟩
 

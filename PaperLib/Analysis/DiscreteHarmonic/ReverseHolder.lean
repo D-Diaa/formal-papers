@@ -74,7 +74,9 @@ theorem discreteRHNorm_def (r : ℝ) (ω : ℤ → ℝ) :
     IsDiscreteRH r ω ↔ IsDiscreteWeight ω ∧ 1 < r ∧ discreteRHChar r ω < ⊤ := Iff.rfl
 
 theorem IsDiscreteRH.isDiscreteWeight (hω : IsDiscreteRH r ω) : IsDiscreteWeight ω := hω.1
+
 theorem IsDiscreteRH.one_lt (hω : IsDiscreteRH r ω) : 1 < r := hω.2.1
+
 theorem IsDiscreteRH.char_lt_top (hω : IsDiscreteRH r ω) : discreteRHChar r ω < ⊤ := hω.2.2
 
 theorem discreteRHChar_le_iff {C : ℝ≥0∞} :

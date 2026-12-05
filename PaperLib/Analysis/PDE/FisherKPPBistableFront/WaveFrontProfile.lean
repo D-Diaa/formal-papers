@@ -62,19 +62,23 @@ open scoped Topology NNReal
 
 private theorem contDiff_deriv_of_two {U : ℝ → ℝ} (h : ContDiff ℝ 2 U) : ContDiff ℝ 1 (deriv U) :=
   (contDiff_succ_iff_deriv.mp (by exact_mod_cast h : ContDiff ℝ ((1 : ℕ) + 1) U)).2.2
+
 private theorem deriv_shift {U : ℝ → ℝ} (hU : Differentiable ℝ U) (τ : ℝ) :
     deriv (fun s ↦ U (s + τ)) = fun s ↦ deriv U (s + τ) := funext fun s ↦ by
   simpa [Function.comp_def] using
     ((hU (s + τ)).hasDerivAt.comp s ((hasDerivAt_id s).add_const τ)).deriv
+
 private theorem deriv2_shift {U : ℝ → ℝ} (hU : Differentiable ℝ U)
     (hUd : Differentiable ℝ (deriv U)) (τ s : ℝ) :
     deriv (deriv (fun t ↦ U (t + τ))) s = deriv (deriv U) (s + τ) := by
   rw [deriv_shift hU τ]; exact congrFun (deriv_shift hUd τ) s
+
 private theorem deriv_scale {U : ℝ → ℝ} (hU : Differentiable ℝ U) (a : ℝ) :
     deriv (fun s ↦ U (a * s)) = fun s ↦ a * deriv U (a * s) := funext fun s ↦ by
   simpa [Function.comp_def, mul_comm] using
     ((hU (a * s)).hasDerivAt.comp s (((hasDerivAt_id s).const_mul a).congr_deriv
       (by simp))).deriv
+
 private theorem deriv2_scale {U : ℝ → ℝ} (hU : Differentiable ℝ U)
     (hUd : Differentiable ℝ (deriv U)) (a s : ℝ) :
     deriv (deriv (fun t ↦ U (a * t))) s = a ^ 2 * deriv (deriv U) (a * s) := by
@@ -83,6 +87,7 @@ private theorem deriv2_scale {U : ℝ → ℝ} (hU : Differentiable ℝ U)
     ((hUd (a * s)).hasDerivAt.comp s
       (((hasDerivAt_id s).const_mul a).congr_deriv (by simp))).const_mul a
   rw [deriv_scale hU a, h1.deriv]; ring
+
 private theorem hasDerivAt_exp_mul (a t : ℝ) :
     HasDerivAt (fun r ↦ Real.exp (a * r)) (Real.exp (a * t) * a) t :=
   (((hasDerivAt_id t).const_mul a).congr_deriv (by simp)).exp
@@ -97,11 +102,14 @@ theorem isWeakFisherKPP_of_antitoneOn_div {f : ℝ → ℝ} (hcd : ContDiffOn �
     (hanti : AntitoneOn (fun u ↦ f u / u) (Ioc 0 1)) : PDE.IsWeakFisherKPP f :=
   PDE.isWeakFisherKPP_of_isFisherKPP
     ((TauCeti.PDE.isFisherKPP_iff f).mpr ⟨hcd, h0, h1, hpos, hanti⟩)
+
 private theorem kpp_derivWithin_pos {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f) :
     0 < derivWithin f (Icc 0 1) 0 := TauCeti.PDE.kppDerivZero_def f ▸ hf.derivWithin_pos
+
 private theorem kpp_speed_pos {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f)
     (hc : 2 * Real.sqrt (D * derivWithin f (Icc 0 1) 0) ≤ c) : 0 < c :=
   (mul_pos two_pos (Real.sqrt_pos.mpr (mul_pos hD (kpp_derivWithin_pos hf)))).trans_le hc
+
 private theorem exists_pos_lower_bound_of_Icc {f : ℝ → ℝ} {a b : ℝ} (hf : PDE.IsWeakFisherKPP f)
     (ha : 0 < a) (hab : a ≤ b) (hb : b < 1) : ∃ m > 0, ∀ u ∈ Icc a b, m ≤ f u := by
   have hsub : Icc a b ⊆ Ioo 0 1 := fun u hu ↦ ⟨ha.trans_le hu.1, hu.2.trans_lt hb⟩
@@ -118,10 +126,12 @@ def IsDiffusiveTravelingFront (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ →
   0 < D ∧ ContDiff ℝ 2 U ∧ (∀ s, U s ∈ Ioo 0 1) ∧ StrictAnti U ∧
     Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
     ∀ s, D * deriv (deriv U) s + c * deriv U s + f (U s) = 0
+
 theorem isDiffusiveTravelingFront_def (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ → ℝ) :
     IsDiffusiveTravelingFront D f c U = (0 < D ∧ ContDiff ℝ 2 U ∧ (∀ s, U s ∈ Ioo 0 1) ∧
       StrictAnti U ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
       ∀ s, D * deriv (deriv U) s + c * deriv U s + f (U s) = 0) := by rfl
+
 @[simp, grind =] theorem isDiffusiveTravelingFront_iff (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ → ℝ) :
     IsDiffusiveTravelingFront D f c U ↔ 0 < D ∧ ContDiff ℝ 2 U ∧ (∀ s, U s ∈ Ioo 0 1) ∧
       StrictAnti U ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
@@ -130,25 +140,35 @@ theorem isDiffusiveTravelingFront_def (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U :
 section DiffusiveFrontAPI
 variable {D c : ℝ} {f U : ℝ → ℝ}
 theorem IsDiffusiveTravelingFront.diff_pos (hU : IsDiffusiveTravelingFront D f c U) : 0 < D := hU.1
+
 theorem IsDiffusiveTravelingFront.contDiff (hU : IsDiffusiveTravelingFront D f c U) :
     ContDiff ℝ 2 U := hU.2.1
+
 theorem IsDiffusiveTravelingFront.continuous (hU : IsDiffusiveTravelingFront D f c U) :
     Continuous U := hU.2.1.continuous
+
 theorem IsDiffusiveTravelingFront.differentiable (hU : IsDiffusiveTravelingFront D f c U) :
     Differentiable ℝ U := hU.2.1.differentiable (by norm_num)
+
 theorem IsDiffusiveTravelingFront.differentiable_deriv
     (hU : IsDiffusiveTravelingFront D f c U) : Differentiable ℝ (deriv U) :=
   (contDiff_deriv_of_two hU.2.1).differentiable one_ne_zero
+
 theorem IsDiffusiveTravelingFront.mem_Ioo (hU : IsDiffusiveTravelingFront D f c U) (s : ℝ) :
     U s ∈ Ioo 0 1 := hU.2.2.1 s
+
 theorem IsDiffusiveTravelingFront.strictAnti (hU : IsDiffusiveTravelingFront D f c U) :
     StrictAnti U := hU.2.2.2.1
+
 theorem IsDiffusiveTravelingFront.tendsto_atBot (hU : IsDiffusiveTravelingFront D f c U) :
     Tendsto U atBot (𝓝 1) := hU.2.2.2.2.1
+
 theorem IsDiffusiveTravelingFront.tendsto_atTop (hU : IsDiffusiveTravelingFront D f c U) :
     Tendsto U atTop (𝓝 0) := hU.2.2.2.2.2.1
+
 theorem IsDiffusiveTravelingFront.ode (hU : IsDiffusiveTravelingFront D f c U) (s : ℝ) :
     D * deriv (deriv U) s + c * deriv U s + f (U s) = 0 := hU.2.2.2.2.2.2 s
+
 /-- Spatial translation preserves `IsDiffusiveTravelingFront`. -/
 theorem IsDiffusiveTravelingFront.translate (hU : IsDiffusiveTravelingFront D f c U) (τ : ℝ) :
     IsDiffusiveTravelingFront D f c (fun s ↦ U (s + τ)) :=
@@ -158,6 +178,7 @@ theorem IsDiffusiveTravelingFront.translate (hU : IsDiffusiveTravelingFront D f 
     hU.tendsto_atTop.comp (tendsto_id.atTop_add tendsto_const_nhds), fun s ↦ by
       rw [deriv2_shift hU.differentiable hU.differentiable_deriv τ s,
         congrFun (deriv_shift hU.differentiable τ) s]; exact hU.ode (s + τ)⟩
+
 private theorem IsDiffusiveTravelingFront.scale {a : ℝ} (hU : IsDiffusiveTravelingFront D f c U)
     (ha : 0 < a) : IsDiffusiveTravelingFront (D / a ^ 2) f (c / a) (fun s ↦ U (a * s)) :=
   ⟨div_pos hU.diff_pos (sq_pos_of_pos ha), hU.contDiff.comp (contDiff_const.mul contDiff_id),
@@ -167,6 +188,7 @@ private theorem IsDiffusiveTravelingFront.scale {a : ℝ} (hU : IsDiffusiveTrave
       rw [deriv2_scale hU.differentiable hU.differentiable_deriv a s,
         congrFun (deriv_scale hU.differentiable a) s]
       have hode := hU.ode (a * s); field_simp [ha.ne'] at hode ⊢; linarith⟩
+
 /-- Unit-diffusivity equivalence with `TauCeti.PDE.IsTravelingFront`. -/
 theorem isDiffusiveTravelingFront_one_iff_isTravelingFront :
     IsDiffusiveTravelingFront 1 f c U ↔ TauCeti.PDE.IsTravelingFront f c U := by
@@ -177,6 +199,7 @@ theorem isDiffusiveTravelingFront_one_iff_isTravelingFront :
       fun s ↦ by have hs := hode s
                  rw [TauCeti.PDE.kppExt_of_mem_Icc (Ioo_subset_Icc_self (hmem s))] at hs
                  simpa using hs⟩⟩
+
 /-- Diffusive spatial rescaling equivalence with `TauCeti.PDE.IsTravelingFront`. -/
 theorem isDiffusiveTravelingFront_iff_isTravelingFront_rescaled (hD : 0 < D) :
     IsDiffusiveTravelingFront D f c U ↔
@@ -188,6 +211,7 @@ theorem isDiffusiveTravelingFront_iff_isTravelingFront_rescaled (hD : 0 < D) :
   exact ⟨fun hU ↦ by simpa [ha2, div_self hD.ne'] using hU.scale ha, fun hW ↦ by
     simpa [heq, inv_pow, div_inv_eq_mul, ha2, div_mul_cancel₀ _ ha.ne'] using
       hW.scale (inv_pos.mpr ha)⟩
+
 theorem IsDiffusiveTravelingFront.deriv_neg (hU : IsDiffusiveTravelingFront D f c U)
     (hf : PDE.IsWeakFisherKPP f) (s : ℝ) : deriv U s < 0 := by
   have hnp : ∀ t : ℝ, deriv U t ≤ 0 := fun _ ↦ hU.strictAnti.antitone.deriv_nonpos
@@ -228,12 +252,15 @@ private theorem heteroclinic_speed_pos {D c : ℝ} {f U : ℝ → ℝ}
   exact (le_of_tendsto hgζ ((hζt.eventually (Ici_mem_atTop 1)).mono fun _ hn ↦
     hg.antitone hn)).trans_lt ((hg zero_lt_one).trans_le (ge_of_tendsto hgξ
     ((hξb.eventually (Iic_mem_atBot 0)).mono fun _ hn ↦ hg.antitone hn)))
+
 theorem IsDiffusiveTravelingFront.speed_pos {D c : ℝ} {f U : ℝ → ℝ}
     (hU : IsDiffusiveTravelingFront D f c U) (hf : PDE.IsWeakFisherKPP f) : 0 < c :=
   heteroclinic_speed_pos hf hU.contDiff hU.mem_Ioo hU.tendsto_atBot hU.tendsto_atTop hU.ode
+
 /-- Minimal diffusive traveling-wave speed. -/
 def diffusiveMinimalWaveSpeed (D : ℝ) (f : ℝ → ℝ) : ℝ :=
   sInf {c : ℝ | ∃ U : ℝ → ℝ, IsDiffusiveTravelingFront D f c U}
+
 theorem diffusiveMinimalWaveSpeed_def (D : ℝ) (f : ℝ → ℝ) : diffusiveMinimalWaveSpeed D f =
     sInf {c : ℝ | ∃ U : ℝ → ℝ, IsDiffusiveTravelingFront D f c U} := by rfl
 
@@ -242,17 +269,23 @@ theorem diffusiveMinimalWaveSpeed_def (D : ℝ) (f : ℝ → ℝ) : diffusiveMin
 /-- Phase-plane trapping triangle `{(u, v) | 0 ≤ u ≤ 1, -lam * u ≤ v ≤ 0}`. -/
 def kppTrappingTriangle (lam : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ -lam * p.1 ≤ p.2 ∧ p.2 ≤ 0}
+
 theorem kppTrappingTriangle_def (lam : ℝ) : kppTrappingTriangle lam =
     {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ -lam * p.1 ≤ p.2 ∧ p.2 ≤ 0} := by rfl
+
 @[simp, grind =] theorem mem_kppTrappingTriangle (lam : ℝ) (p : ℝ × ℝ) :
     p ∈ kppTrappingTriangle lam ↔ 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ -lam * p.1 ≤ p.2 ∧ p.2 ≤ 0 := by rfl
+
 /-- Autonomous planar vector field `(u, v) ↦ (v, -(c v + kppExt f u) / D)`. -/
 def kppPhaseField (D c : ℝ) (f : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.2, -(c * p.2 + TauCeti.PDE.kppExt f p.1) / D)
+
 theorem kppPhaseField_def (D c : ℝ) (f : ℝ → ℝ) :
     kppPhaseField D c f = fun p ↦ (p.2, -(c * p.2 + TauCeti.PDE.kppExt f p.1) / D) := by rfl
+
 @[simp, grind =] theorem kppPhaseField_apply (D c : ℝ) (f : ℝ → ℝ) (p : ℝ × ℝ) :
     kppPhaseField D c f p = (p.2, -(c * p.2 + TauCeti.PDE.kppExt f p.1) / D) := by rfl
+
 private theorem trapping_quad_half_speed {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) (hc : 2 * Real.sqrt (D * derivWithin f (Icc 0 1) 0) ≤ c) :
     D * (c / (2 * D)) ^ 2 - c * (c / (2 * D)) + derivWithin f (Icc 0 1) 0 ≤ 0 := by
@@ -261,6 +294,7 @@ private theorem trapping_quad_half_speed {D c : ℝ} (hD : 0 < D) {f : ℝ → �
   rw [show D * (c / (2 * D)) ^ 2 - c * (c / (2 * D)) + derivWithin f (Icc 0 1) 0 =
     (4 * (D * derivWithin f (Icc 0 1) 0) - c ^ 2) / (4 * D) by field_simp [hD.ne']; ring]
   exact div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
+
 /-- `∃ lam > 0, D * lam ^ 2 - c * lam + f'(0) ≤ 0` iff `2 * √(D * f'(0)) ≤ c`. -/
 theorem exists_trapping_exponent_iff {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) :
@@ -273,6 +307,7 @@ theorem exists_trapping_exponent_iff {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
   have hc : 0 < c := by nlinarith [mul_pos hD (sq_pos_of_pos hlam), hd0]
   rw [← Real.sqrt_sq hc.le, ← Real.sqrt_sq zero_le_two, ← Real.sqrt_mul (by positivity)]
   exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (c - 2 * D * lam)])
+
 /-- Inward pointing of `kppPhaseField D c f` along all three edges of `kppTrappingTriangle lam`. -/
 theorem kppPhaseField_inward_kppTrappingTriangle {D c lam : ℝ} (hD : 0 < D)
     {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f)
@@ -292,6 +327,7 @@ theorem kppPhaseField_inward_kppTrappingTriangle {D c lam : ℝ} (hD : 0 < D)
       field_simp [hD.ne']; ring]
     have hle := TauCeti.PDE.kppDerivZero_def f ▸ hf.kppExt_le_mul_derivZero hp.1
     exact div_nonneg (add_nonneg (mul_nonneg (neg_nonneg.mpr hlc) hp.1) (sub_nonneg.mpr hle)) hD.le
+
 private theorem lipschitzWith_kppPhaseField {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) : ∃ K : ℝ≥0, LipschitzWith K (kppPhaseField D c f) := by
   obtain ⟨L, hL⟩ := hf.isCompactMonostable.exists_lipschitzWith_kppExt
@@ -317,6 +353,7 @@ private theorem lipschitzWith_kppPhaseField {D c : ℝ} (hD : 0 < D) {f : ℝ �
     have hnum := (abs_sub _ _).trans (add_le_add hp2' hp1')
     nlinarith [inv_nonneg.mpr hD.le, dist_nonneg (x := p) (y := q)]
   simpa [kppPhaseField_apply, Prod.dist_eq] using max_le hfst hsnd
+
 private theorem exists_first_zero_of_Icc {g : ℝ → ℝ} {a b : ℝ}
     (hg : ContinuousOn g (Icc a b)) (ha : 0 < g a) (hneg : ∃ x ∈ Icc a b, g x ≤ 0) :
     ∃ x₀ ∈ Ioc a b, g x₀ = 0 ∧ ∀ x ∈ Icc a x₀, 0 ≤ g x := by
@@ -333,6 +370,7 @@ private theorem exists_first_zero_of_Icc {g : ℝ → ℝ} {a b : ℝ}
       (eventually_of_mem self_mem_nhdsWithin fun x hx ↦ (hlt x hx).le)
   exact ⟨x₀, ⟨hgt, hx₀.1.2⟩, le_antisymm hx₀.2 hnn, fun x hx ↦
     (eq_or_lt_of_le hx.2).elim (fun h ↦ h ▸ hnn) fun h ↦ (hlt x ⟨hx.1, h⟩).le⟩
+
 private theorem kpp_eq_equilibria_on_Icc {D c : ℝ} {f : ℝ → ℝ} {K : ℝ≥0}
     (hK : LipschitzWith K (kppPhaseField D c f)) {γ : ℝ → ℝ × ℝ} {p₀ : ℝ × ℝ}
     (hp₀ : kppPhaseField D c f p₀ = 0) {a b t₀ : ℝ}
@@ -343,6 +381,7 @@ private theorem kpp_eq_equilibria_on_Icc {D c : ℝ} {f : ℝ → ℝ} {K : ℝ�
     (fun s hs ↦ (hγ s hs).sub_const p₀) (fun s _ ↦ by
       have hd := hK.dist_le_mul (γ s) p₀; rwa [hp₀, dist_zero_right, dist_eq_norm] at hd)
     ht₀ (sub_eq_zero.mpr hval) t ht)
+
 private theorem kpp_exp_snd_antitoneOn {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) {s : Set ℝ} (hs : Convex ℝ s) {u v : ℝ → ℝ}
     (hv : ∀ t ∈ s, HasDerivWithinAt v (-(c * v t + TauCeti.PDE.kppExt f (u t)) / D) s t) :
@@ -355,6 +394,7 @@ private theorem kpp_exp_snd_antitoneOn {D c : ℝ} (hD : 0 < D) {f : ℝ → ℝ
     (fun t ht ↦ (hd t (interior_subset ht)).mono interior_subset) fun t _ ↦
     div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg
       (neg_nonpos.mpr (Real.exp_pos _).le) (hf.isCompactMonostable.kppExt_nonneg _)) hD.le
+
 private theorem kpp_exp_diag_monotoneOn {D c lam : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) (hlc : D * lam ^ 2 - c * lam + derivWithin f (Icc 0 1) 0 ≤ 0)
     {s : Set ℝ} (hs : Convex ℝ s) {u v : ℝ → ℝ} (hu : ∀ t ∈ s, HasDerivWithinAt u (v t) s t)
@@ -416,6 +456,7 @@ theorem kppTrappingTriangle_positivelyInvariant {D c lam t₀ : ℝ} (hD : 0 < D
         (Prod.ext hu1 (le_antisymm (hv_le t₁ ht₁.1.le) hd1)) t₀ (left_mem_Icc.mpr ht₁.1.le))]
   exact fun t ht ↦ (mem_kppTrappingTriangle lam _).mpr ⟨hu_nn t ht, hu_le t ht,
     hdiag t ht (fun s hs ↦ hu_nn s hs.1) t (right_mem_Icc.mpr ht), hv_le t ht⟩
+
 /-- Global-ODE specialization of `kppTrappingTriangle_positivelyInvariant`. -/
 theorem kppTrappingTriangle_positivelyInvariant_of_hasDerivAt {D c lam t₀ : ℝ} (hD : 0 < D)
     {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f)
@@ -428,18 +469,23 @@ section OrbitHelpers
 variable {D c : ℝ} {f : ℝ → ℝ} {K : ℝ≥0}
 private def kppOrbit (hK : LipschitzWith K (kppPhaseField D c f)) (α t : ℝ) : ℝ × ℝ :=
   ODE.globalSolution (kppPhaseField D c f) hK (1 / 2, -α) t
+
 private theorem kppOrbit_hasDerivAt (hK : LipschitzWith K (kppPhaseField D c f)) (α t : ℝ) :
     HasDerivAt (kppOrbit hK α) (kppPhaseField D c f (kppOrbit hK α t)) t :=
   ODE.hasDerivAt_globalSolution _ hK _ t
+
 private theorem kppOrbit_hasDerivAt_fst (hK : LipschitzWith K (kppPhaseField D c f)) (α t : ℝ) :
     HasDerivAt (fun s ↦ (kppOrbit hK α s).1) (kppOrbit hK α t).2 t :=
   (kppOrbit_hasDerivAt hK α t).fst
+
 private theorem kppOrbit_hasDerivAt_snd (hK : LipschitzWith K (kppPhaseField D c f)) (α t : ℝ) :
     HasDerivAt (fun s ↦ (kppOrbit hK α s).2)
       (-(c * (kppOrbit hK α t).2 + TauCeti.PDE.kppExt f (kppOrbit hK α t).1) / D) t :=
   (kppOrbit_hasDerivAt hK α t).snd
+
 private theorem kppOrbit_cont_fst (hK : LipschitzWith K (kppPhaseField D c f)) (α : ℝ) :
     Continuous (fun t ↦ (kppOrbit hK α t).1) := (ODE.continuous_globalSolution_apply _ hK _).fst
+
 private theorem kppOrbit_contDiff_fst (hf : PDE.IsWeakFisherKPP f)
     (hK : LipschitzWith K (kppPhaseField D c f)) (α : ℝ) :
     ContDiff ℝ 2 (fun t ↦ (kppOrbit hK α t).1) := by
@@ -455,11 +501,13 @@ private theorem kppOrbit_contDiff_fst (hf : PDE.IsWeakFisherKPP f)
       (hf.isCompactMonostable.continuous_kppExt.comp hc.fst)).neg.div_const D
   exact_mod_cast (contDiff_succ_iff_deriv.mpr ⟨fun t ↦ (kppOrbit_hasDerivAt_fst hK α
     t).differentiableAt, by simp, hcd1⟩ : ContDiff ℝ ((1 : ℕ) + 1) _)
+
 private theorem kppOrbit_exp_mul_snd_antitone (hD : 0 < D) (hf : PDE.IsWeakFisherKPP f)
     (hK : LipschitzWith K (kppPhaseField D c f)) (α : ℝ) :
     Antitone (fun s ↦ Real.exp (c / D * s) * (kppOrbit hK α s).2) := fun _ _ hst ↦
   kpp_exp_snd_antitoneOn hD hf convex_univ
     (fun s _ ↦ (kppOrbit_hasDerivAt_snd hK α s).hasDerivWithinAt) trivial trivial hst
+
 private theorem kppOrbit_first_integral_slope (hK : LipschitzWith K (kppPhaseField D c f))
     (hD : 0 < D) (α : ℝ) {a b m : ℝ} (hab : a < b)
     (hu : ∀ t ∈ Icc a b, (kppOrbit hK α t).1 ∈ Icc 0 1)
@@ -475,6 +523,7 @@ private theorem kppOrbit_first_integral_slope (hK : LipschitzWith K (kppPhaseFie
     (fun t ht ↦ (hwd t ht).continuousAt.continuousWithinAt)
     fun t ht ↦ hwd t (Ioo_subset_Icc_self ht)
   exact (div_le_iff₀ (sub_pos.mpr hab)).mp (hξeq ▸ neg_le_neg (hm ξ hξ))
+
 private theorem kppOrbit_forward_behavior (hD : 0 < D) (hf : PDE.IsWeakFisherKPP f)
     (hc : 2 * Real.sqrt (D * derivWithin f (Icc 0 1) 0) ≤ c)
     (hK : LipschitzWith K (kppPhaseField D c f)) {α : ℝ} (hα : α ∈ Ioc 0 (c / (4 * D))) :
@@ -523,20 +572,25 @@ private theorem kppOrbit_forward_behavior (hD : 0 < D) (hf : PDE.IsWeakFisherKPP
   have hwT : 0 ≤ D * (kppOrbit hK α T).2 + c * (kppOrbit hK α T).1 := by nlinarith [h1.1, h1.2.2.1]
   have hmT : m * (T - 0) = c / 2 + 1 := by dsimp [T]; field_simp [hm_pos.ne']; ring
   simp only [kppOrbit, ODE.globalSolution_zero] at hsl hwT; nlinarith [hD, hα.1]
+
 private def kppShootTop (hK : LipschitzWith K (kppPhaseField D c f)) : Set ℝ :=
   {α : ℝ | ∃ t < 0, 1 < (kppOrbit hK α t).1}
+
 private def kppShootBot (hK : LipschitzWith K (kppPhaseField D c f)) : Set ℝ :=
   {α : ℝ | ∃ t < 0, 0 < (kppOrbit hK α t).2 ∧ ∀ s ∈ Icc t 0, (kppOrbit hK α s).1 < 1}
+
 private theorem kppOrbit_dist_le (hK : LipschitzWith K (kppPhaseField D c f)) (α β t : ℝ) :
     dist (kppOrbit hK β t) (kppOrbit hK α t) ≤ dist β α * Real.exp ((K : ℝ) * |t|) := by
   simpa [kppOrbit, Prod.dist_eq, dist_neg_neg] using
     ODE.dist_globalSolution_le (kppPhaseField D c f) hK (1 / 2, -β) (1 / 2, -α) t
+
 private theorem isOpen_kppShootTop (hK : LipschitzWith K (kppPhaseField D c f)) :
     IsOpen (kppShootTop hK) := by
   rw [Metric.isOpen_iff]; rintro α ⟨t, ht, hu⟩
   obtain ⟨δ, hδ, h⟩ := Metric.isOpen_iff.mp (isOpen_Ioi.preimage ((ODE.continuous_globalSolution
     _ hK).comp (continuous_const.prodMk (continuous_const.prodMk continuous_id.neg))).fst) α hu
   exact ⟨δ, hδ, fun β hβ ↦ ⟨t, ht, h hβ⟩⟩
+
 private theorem isOpen_kppShootBot (hK : LipschitzWith K (kppPhaseField D c f)) :
     IsOpen (kppShootBot hK) := by
   rw [Metric.isOpen_iff]; rintro α ⟨t, ht, hv, hu_lt⟩
@@ -555,6 +609,7 @@ private theorem isOpen_kppShootBot (hK : LipschitzWith K (kppPhaseField D c f)) 
         (mul_le_mul_of_nonneg_left hst K.coe_nonneg)) dist_nonneg).trans_lt h2))
     linarith [(abs_lt.mp hbd).2, (show (kppOrbit hK α s).1 ≤ (kppOrbit hK α s₀).1 from hs₀_max hs),
       min_le_right (kppOrbit hK α t).2 (1 - (kppOrbit hK α s₀).1)]
+
 private theorem disjoint_kppShootTop_kppShootBot (hD : 0 < D) (hf : PDE.IsWeakFisherKPP f)
     (hK : LipschitzWith K (kppPhaseField D c f)) : Disjoint (kppShootTop hK) (kppShootBot hK) := by
   rw [Set.disjoint_left]; rintro α ⟨t₁, ht₁, hu₁⟩ ⟨t₂, ht₂, hv₂, hu_lt₂⟩
@@ -564,6 +619,7 @@ private theorem disjoint_kppShootTop_kppShootBot (hD : 0 < D) (hf : PDE.IsWeakFi
       (Real.exp_pos _) hv₂).trans_le (kppOrbit_exp_mul_snd_antitone hD hf hK α
       (interior_subset hs))) (Real.exp_pos _).le
   linarith [hu_mono ht₁_lt.le self_mem_Iic ht₁_lt, hu_lt₂ t₂ ⟨le_rfl, ht₂.le⟩]
+
 private theorem kppShootTop_inter_nonempty (hD : 0 < D) (hf : PDE.IsWeakFisherKPP f)
     (hc : 2 * Real.sqrt (D * derivWithin f (Icc 0 1) 0) ≤ c)
     (hK : LipschitzWith K (kppPhaseField D c f)) :
@@ -611,6 +667,7 @@ private theorem kppShootTop_inter_nonempty (hD : 0 < D) (hf : PDE.IsWeakFisherKP
     have h := mul_le_mul_of_nonneg_right hbdT (Real.exp_pos 2).le
     rwa [mul_right_comm, inv_mul_cancel₀ (Real.exp_pos 2).ne', one_mul] at h
   linarith [Real.add_one_lt_exp (by norm_num : (2 : ℝ) ≠ 0), hu_le T hT.le]
+
 private theorem kppShootBot_inter_nonempty (hD : 0 < D) (hc_pos : 0 < c)
     (hf : PDE.IsWeakFisherKPP f) (hK : LipschitzWith K (kppPhaseField D c f)) :
     (Ioc 0 (c / (4 * D)) ∩ kppShootBot hK).Nonempty := by
@@ -642,6 +699,7 @@ private theorem kppShootBot_inter_nonempty (hD : 0 < D) (hc_pos : 0 < c)
   exact ⟨α₀, ⟨hα₀, min_le_left _ _⟩, h (by
     rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hα₀]
     linarith [min_le_right (c / (4 * D)) (δ / 2)])⟩
+
 private theorem kppOrbit_backward_invariance (hD : 0 < D) (hf : PDE.IsWeakFisherKPP f)
     (hK : LipschitzWith K (kppPhaseField D c f)) {α : ℝ} (hα : 0 < α)
     (hA : α ∉ kppShootTop hK) (hB : α ∉ kppShootBot hK) :
@@ -779,6 +837,7 @@ theorem not_exists_pos_underdamped_riccati_arctan {D c m a b : ℝ} {U : ℝ →
   have hpi : Real.pi ≤ δ * (b - a) := by rw [mul_comm]; exact (div_le_iff₀ hδ).mp hlen
   linarith [Real.arctan_lt_pi_div_two ((r b - c / (2 * D)) / δ),
     Real.neg_pi_div_two_lt_arctan ((r a - c / (2 * D)) / δ)]
+
 /-- Nonexistence of any `C²` front `0 < U < 1`, `U(-∞) = 1`, `U(+∞) = 0` below `2 * √(D f'(0))`. -/
 theorem not_exists_heteroclinic_of_lt_minimalSpeed {D c : ℝ} (hD : 0 < D)
     {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f)
@@ -807,6 +866,7 @@ theorem not_exists_heteroclinic_of_lt_minimalSpeed {D c : ℝ} (hD : 0 < D)
   have hmU : m * U t < f (U t) :=
     (lt_div_iff₀ (hU_mem t).1).mp (by dsimp [d₀] at hdiff; linarith [hdiff.1])
   linarith [hmU, hode t]
+
 /-- **Minimal-speed existence threshold**: for `D > 0` and `PDE.IsWeakFisherKPP f`, a monotone
 diffusive traveling front of speed `c` exists iff `2 * √(D * derivWithin f (Icc 0 1) 0) ≤ c`. -/
 theorem fisherKPP_monotoneFront_exists_iff_speed_ge {D : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
@@ -815,6 +875,7 @@ theorem fisherKPP_monotoneFront_exists_iff_speed_ge {D : ℝ} (hD : 0 < D) {f : 
   ⟨fun ⟨U, hU⟩ ↦ not_lt.mp fun hlt ↦ not_exists_heteroclinic_of_lt_minimalSpeed hD hf hlt
       ⟨U, hU.contDiff, hU.mem_Ioo, hU.tendsto_atBot, hU.tendsto_atTop, hU.ode⟩,
    fun hc ↦ let ⟨U, hU, _⟩ := exists_isDiffusiveTravelingFront_of_ge hD hf hc; ⟨U, hU⟩⟩
+
 /-- **Exact minimal wave speed formula**: `diffusiveMinimalWaveSpeed D f = 2 * √(D * f'(0))`. -/
 theorem fisherKPP_minimalWaveSpeed_eq_two_sqrt {D : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) :
@@ -823,9 +884,11 @@ theorem fisherKPP_minimalWaveSpeed_eq_two_sqrt {D : ℝ} (hD : 0 < D) {f : ℝ �
     show {c : ℝ | ∃ U : ℝ → ℝ, IsDiffusiveTravelingFront D f c U} =
       Ici (2 * Real.sqrt (D * derivWithin f (Icc 0 1) 0)) from
       Set.ext (fisherKPP_monotoneFront_exists_iff_speed_ge hD hf), csInf_Ici]
+
 theorem fisherKPP_minimalWaveSpeed_one {f : ℝ → ℝ} (hf : PDE.IsWeakFisherKPP f) :
     diffusiveMinimalWaveSpeed 1 f = 2 * Real.sqrt (derivWithin f (Icc 0 1) 0) := by
   simpa [one_mul] using fisherKPP_minimalWaveSpeed_eq_two_sqrt zero_lt_one hf
+
 theorem fisherKPP_minimalWaveSpeed_eq_sqrt_mul_kppMinimalSpeed {D : ℝ} (hD : 0 < D) {f : ℝ → ℝ}
     (hf : PDE.IsWeakFisherKPP f) :
     diffusiveMinimalWaveSpeed D f = Real.sqrt D * TauCeti.PDE.kppMinimalSpeed f := by
@@ -841,11 +904,13 @@ def IsDiffusiveBistableFront (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ → 
     Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
     Tendsto (deriv U) atBot (𝓝 0) ∧ Tendsto (deriv U) atTop (𝓝 0) ∧
     ∀ s, D * deriv (deriv U) s + c * deriv U s + f (U s) = 0
+
 theorem isDiffusiveBistableFront_def (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ → ℝ) :
     IsDiffusiveBistableFront D f c U = (0 < D ∧ ContDiff ℝ 2 U ∧ (∀ s, U s ∈ Ioo 0 1) ∧
       (∀ s, deriv U s < 0) ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
       Tendsto (deriv U) atBot (𝓝 0) ∧ Tendsto (deriv U) atTop (𝓝 0) ∧
       ∀ s, D * deriv (deriv U) s + c * deriv U s + f (U s) = 0) := by rfl
+
 @[simp, grind =] theorem isDiffusiveBistableFront_iff (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : ℝ → ℝ) :
     IsDiffusiveBistableFront D f c U ↔ 0 < D ∧ ContDiff ℝ 2 U ∧ (∀ s, U s ∈ Ioo 0 1) ∧
       (∀ s, deriv U s < 0) ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0) ∧
@@ -855,32 +920,46 @@ theorem isDiffusiveBistableFront_def (D : ℝ) (f : ℝ → ℝ) (c : ℝ) (U : 
 section BistableFrontAPI
 variable {D c : ℝ} {f U : ℝ → ℝ}
 theorem IsDiffusiveBistableFront.diff_pos (hU : IsDiffusiveBistableFront D f c U) : 0 < D := hU.1
+
 theorem IsDiffusiveBistableFront.contDiff (hU : IsDiffusiveBistableFront D f c U) :
     ContDiff ℝ 2 U := hU.2.1
+
 theorem IsDiffusiveBistableFront.continuous (hU : IsDiffusiveBistableFront D f c U) :
     Continuous U := hU.2.1.continuous
+
 theorem IsDiffusiveBistableFront.differentiable (hU : IsDiffusiveBistableFront D f c U) :
     Differentiable ℝ U := hU.2.1.differentiable (by norm_num)
+
 theorem IsDiffusiveBistableFront.contDiff_deriv (hU : IsDiffusiveBistableFront D f c U) :
     ContDiff ℝ 1 (deriv U) := contDiff_deriv_of_two hU.2.1
+
 theorem IsDiffusiveBistableFront.differentiable_deriv (hU : IsDiffusiveBistableFront D f c U) :
     Differentiable ℝ (deriv U) := hU.contDiff_deriv.differentiable one_ne_zero
+
 theorem IsDiffusiveBistableFront.mem_Ioo (hU : IsDiffusiveBistableFront D f c U) (s : ℝ) :
     U s ∈ Ioo 0 1 := hU.2.2.1 s
+
 theorem IsDiffusiveBistableFront.deriv_neg (hU : IsDiffusiveBistableFront D f c U) (s : ℝ) :
     deriv U s < 0 := hU.2.2.2.1 s
+
 theorem IsDiffusiveBistableFront.strictAnti (hU : IsDiffusiveBistableFront D f c U) :
     StrictAnti U := strictAnti_of_deriv_neg hU.deriv_neg
+
 theorem IsDiffusiveBistableFront.tendsto_atBot (hU : IsDiffusiveBistableFront D f c U) :
     Tendsto U atBot (𝓝 1) := hU.2.2.2.2.1
+
 theorem IsDiffusiveBistableFront.tendsto_atTop (hU : IsDiffusiveBistableFront D f c U) :
     Tendsto U atTop (𝓝 0) := hU.2.2.2.2.2.1
+
 theorem IsDiffusiveBistableFront.tendsto_deriv_atBot (hU : IsDiffusiveBistableFront D f c U) :
     Tendsto (deriv U) atBot (𝓝 0) := hU.2.2.2.2.2.2.1
+
 theorem IsDiffusiveBistableFront.tendsto_deriv_atTop (hU : IsDiffusiveBistableFront D f c U) :
     Tendsto (deriv U) atTop (𝓝 0) := hU.2.2.2.2.2.2.2.1
+
 theorem IsDiffusiveBistableFront.ode (hU : IsDiffusiveBistableFront D f c U) (s : ℝ) :
     D * deriv (deriv U) s + c * deriv U s + f (U s) = 0 := hU.2.2.2.2.2.2.2.2 s
+
 /-- Spatial translation preserves `IsDiffusiveBistableFront`. -/
 theorem IsDiffusiveBistableFront.translate (hU : IsDiffusiveBistableFront D f c U) (τ : ℝ) :
     IsDiffusiveBistableFront D f c (fun s ↦ U (s + τ)) := by
@@ -893,11 +972,13 @@ theorem IsDiffusiveBistableFront.translate (hU : IsDiffusiveBistableFront D f c 
     by rw [hd1]; exact hU.tendsto_deriv_atTop.comp (tendsto_id.atTop_add tendsto_const_nhds),
     fun s ↦ by rw [deriv2_shift hU.differentiable hU.differentiable_deriv τ s, congrFun hd1 s]
                exact hU.ode (s + τ)⟩
+
 theorem IsDiffusiveBistableFront.congr_reaction (hU : IsDiffusiveBistableFront D f c U)
     {g : ℝ → ℝ} (hfg : ∀ u ∈ Ioo 0 1, f u = g u) : IsDiffusiveBistableFront D g c U :=
   ⟨hU.diff_pos, hU.contDiff, hU.mem_Ioo, hU.deriv_neg, hU.tendsto_atBot, hU.tendsto_atTop,
     hU.tendsto_deriv_atBot, hU.tendsto_deriv_atTop,
     fun s ↦ by rw [← hfg (U s) (hU.mem_Ioo s)]; exact hU.ode s⟩
+
 /-- Unit-diffusivity spatial reflection embeds into `ODE.IsBistableTravelingWave`. -/
 theorem IsDiffusiveBistableFront.isBistableTravelingWave_comp_neg
     (hU : IsDiffusiveBistableFront 1 f c U) :
@@ -918,6 +999,7 @@ theorem IsDiffusiveBistableFront.isBistableTravelingWave_comp_neg
     have hdrv : HasDerivAt (fun x ↦ -deriv U (-x)) (-(deriv (deriv U) (-s) * -1)) s :=
       ((hU.differentiable_deriv (-s)).hasDerivAt.comp s (hasDerivAt_neg s)).neg
     rw [hd1]; exact hdrv.congr_deriv (by linear_combination hode)
+
 /-- Unit-diffusivity equivalence with `ODE.IsBistableTravelingWave` under continuous `f`. -/
 theorem isDiffusiveBistableFront_one_iff_isBistableTravelingWave_comp_neg
     (hf : ContinuousOn f (Ioo 0 1)) :
@@ -949,6 +1031,7 @@ theorem isDiffusiveBistableFront_one_iff_isBistableTravelingWave_comp_neg
     rw [hd1, show (fun t ↦ -deriv U (-t)) = -(fun t ↦ deriv U (-t)) from rfl]
     simp [deriv.neg, deriv_comp_neg]
   rw [hdd, congrFun hd1 (-s), neg_neg] at heq; linarith
+
 private theorem IsDiffusiveBistableFront.scale {a : ℝ} (hU : IsDiffusiveBistableFront D f c U)
     (ha : 0 < a) : IsDiffusiveBistableFront (D / a ^ 2) f (c / a) (fun s ↦ U (a * s)) := by
   have hd1 := deriv_scale hU.differentiable a
@@ -963,6 +1046,7 @@ private theorem IsDiffusiveBistableFront.scale {a : ℝ} (hU : IsDiffusiveBistab
       (tendsto_id.const_mul_atTop ha)).const_mul a, fun s ↦ by
       rw [deriv2_scale hU.differentiable hU.differentiable_deriv a s, congrFun hd1 s]
       have hode := hU.ode (a * s); field_simp [ha.ne'] at hode ⊢; linarith⟩
+
 /-- General-diffusivity equivalence with `ODE.IsBistableTravelingWave` under scaling. -/
 theorem isDiffusiveBistableFront_iff_isBistableTravelingWave_rescaled (hD : 0 < D)
     (hf : ContinuousOn f (Ioo 0 1)) :
@@ -979,6 +1063,7 @@ theorem isDiffusiveBistableFront_iff_isBistableTravelingWave_rescaled (hD : 0 < 
   exact ⟨fun hU ↦ by simpa [ha2, div_self hD.ne'] using hU.scale ha, fun hW ↦ by
     simpa [heq, inv_pow, div_inv_eq_mul, ha2, div_mul_cancel₀ _ ha.ne'] using
       hW.scale (inv_pos.mpr ha)⟩
+
 /-- Exact finite-interval energy balance on `[-R, R]`. -/
 theorem bistableFront_interval_energy_identity (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) (R : ℝ) :
@@ -1005,6 +1090,7 @@ theorem bistableFront_interval_energy_identity (hU : IsDiffusiveBistableFront D 
     ← intervalIntegral.integral_add hi1 hi2, ← intervalIntegral.integral_add (hi1.add hi2) hi3,
     intervalIntegral.integral_congr (g := fun _ ↦ (0 : ℝ)) fun s _ ↦ by
       linear_combination deriv U s * hU.ode s, intervalIntegral.integral_zero]
+
 /-- Convergence of `c * ∫_{-R}^R (U')^2` to `∫₀¹ f` as `R → ∞`. -/
 theorem bistableFront_tendsto_interval_energy (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) :
@@ -1034,6 +1120,7 @@ theorem bistableFront_tendsto_interval_energy (hU : IsDiffusiveBistableFront D f
       intervalIntegral.integral_congr fun u hu ↦ by
         rw [uIcc_of_le zero_le_one] at hu; dsimp [g]; rw [projIcc_of_mem _ hu]]; ring
   rw [hP1] at hlim; exact hlim.congr fun R ↦ (heq R).symm
+
 /-- **Exact speed-sign equivalence for diffusive bistable fronts**: for any bistable front `U`
 of speed `c` and continuous reaction `f` on `[0, 1]`, `Real.sign c = Real.sign (∫₀¹ f)`. -/
 theorem bistableFront_speedSign_eq_integralSign (hU : IsDiffusiveBistableFront D f c U)
@@ -1053,21 +1140,26 @@ theorem bistableFront_speedSign_eq_integralSign (hU : IsDiffusiveBistableFront D
   · simp only [zero_mul] at htend; rw [tendsto_nhds_unique htend tendsto_const_nhds, Real.sign_zero]
   · rw [Real.sign_of_pos hc, Real.sign_of_pos ((mul_pos hc hI₁).trans_le (ge_of_tendsto htend
       (eventually_atTop.mpr ⟨1, fun R hR ↦ mul_le_mul_of_nonneg_left (hmono R hR) hc.le⟩)))]
+
 private theorem real_sign_eq_iff {a b : ℝ} (h : Real.sign a = Real.sign b) :
     (0 < a ↔ 0 < b) ∧ (a < 0 ↔ b < 0) ∧ (a = 0 ↔ b = 0) := by
   rcases lt_trichotomy a 0 with ha | rfl | ha <;> rcases lt_trichotomy b 0 with hb | rfl | hb <;>
     simp only [Real.sign_of_neg, Real.sign_of_pos, Real.sign_zero, *] at h <;> first
     | (exfalso; norm_num at h; done) | exact ⟨⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩,
         ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩, ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩⟩
+
 theorem bistableFront_speed_pos_iff (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) : 0 < c ↔ 0 < ∫ u in (0 : ℝ)..1, f u :=
   (real_sign_eq_iff (bistableFront_speedSign_eq_integralSign hU hf)).1
+
 theorem bistableFront_speed_lt_zero_iff (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) : c < 0 ↔ ∫ u in (0 : ℝ)..1, f u < 0 :=
   (real_sign_eq_iff (bistableFront_speedSign_eq_integralSign hU hf)).2.1
+
 theorem bistableFront_speed_eq_zero_iff (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) : c = 0 ↔ ∫ u in (0 : ℝ)..1, f u = 0 :=
   (real_sign_eq_iff (bistableFront_speedSign_eq_integralSign hU hf)).2.2
+
 /-- Any nonzero-speed bistable front automatically has `(U')^2 ∈ L¹(ℝ)`. -/
 theorem IsDiffusiveBistableFront.integrable_sq_deriv_of_ne_zero
     (hU : IsDiffusiveBistableFront D f c U) (hf : ContinuousOn f (Icc 0 1)) (hc : c ≠ 0) :
@@ -1081,12 +1173,14 @@ theorem IsDiffusiveBistableFront.integrable_sq_deriv_of_ne_zero
     (fun _ ↦ ((hU.contDiff_deriv.continuous.pow 2).continuousOn.integrableOn_Icc).mono_set
       Ioc_subset_Icc_self) tendsto_neg_atTop_atBot tendsto_id
     ((ht.eventually (Iio_mem_nhds (by linarith))).mono fun _ h ↦ h.le)
+
 /-- Full-line energy identity `c * ∫ (U')^2 = ∫₀¹ f`. -/
 theorem bistableFront_energy_identity (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContinuousOn f (Icc 0 1)) (hint : Integrable (fun s ↦ (deriv U s) ^ 2)) :
     c * ∫ s : ℝ, (deriv U s) ^ 2 = ∫ u in (0 : ℝ)..1, f u :=
   (tendsto_nhds_unique (bistableFront_tendsto_interval_energy hU hf)
     ((intervalIntegral_tendsto_integral hint tendsto_neg_atTop_atBot tendsto_id).const_mul c)).symm
+
 /-- Unique level crossing `∃! s, U s = θ` for every `θ ∈ (0, 1)`. -/
 theorem IsDiffusiveBistableFront.existsUnique_eq_of_mem_Ioo (hU : IsDiffusiveBistableFront D f c U)
     {θ : ℝ} (hθ : θ ∈ Ioo 0 1) : ∃! s : ℝ, U s = θ := by
@@ -1095,9 +1189,11 @@ theorem IsDiffusiveBistableFront.existsUnique_eq_of_mem_Ioo (hU : IsDiffusiveBis
   obtain ⟨s, -, hs⟩ := intermediate_value_Ioo ((hU.strictAnti.le_iff_ge).mp (hb.trans ha).le)
     hU.continuous.continuousOn.neg ⟨neg_lt_neg ha, neg_lt_neg hb⟩
   exact ⟨s, neg_inj.mp hs, fun s' hs' ↦ hU.strictAnti.injective (hs'.trans (neg_inj.mp hs).symm)⟩
+
 theorem IsDiffusiveBistableFront.apply_invFun_eq (hU : IsDiffusiveBistableFront D f c U)
     {θ : ℝ} (hθ : θ ∈ Ioo 0 1) : U (Function.invFun U θ) = θ :=
   Function.invFun_eq (hU.existsUnique_eq_of_mem_Ioo hθ).exists
+
 theorem IsDiffusiveBistableFront.continuousAt_invFun (hU : IsDiffusiveBistableFront D f c U)
     {θ : ℝ} (hθ : θ ∈ Ioo 0 1) : ContinuousAt (Function.invFun U) θ := by
   rw [Metric.continuousAt_iff]; intro ε hε
@@ -1110,12 +1206,14 @@ theorem IsDiffusiveBistableFront.continuousAt_invFun (hU : IsDiffusiveBistableFr
   have hy_eq := hU.apply_invFun_eq ⟨(hU.mem_Ioo (s₀ + ε)).1.trans hgt, hlt.trans (hU.mem_Ioo _).2⟩
   exact ⟨by linarith [hU.strictAnti.lt_iff_gt.mp (hy_eq.symm ▸ hlt)],
     by linarith [hU.strictAnti.lt_iff_gt.mp (hy_eq.symm ▸ hgt)]⟩
+
 theorem IsDiffusiveBistableFront.hasDerivAt_invFun (hU : IsDiffusiveBistableFront D f c U)
     {θ : ℝ} (hθ : θ ∈ Ioo 0 1) :
     HasDerivAt (Function.invFun U) (deriv U (Function.invFun U θ))⁻¹ θ :=
   HasDerivAt.of_local_left_inverse (hU.continuousAt_invFun hθ)
     (hU.differentiable (Function.invFun U θ)).hasDerivAt (hU.deriv_neg _).ne
     (eventually_of_mem (isOpen_Ioo.mem_nhds hθ) fun _ hy ↦ hU.apply_invFun_eq hy)
+
 /-- Quantitative crossing-shift bound on `[a, b] ⊆ (0, 1)`. -/
 theorem IsDiffusiveBistableFront.uniform_shift_bound (hU : IsDiffusiveBistableFront D f c U)
     {a b : ℝ} (hab : a ≤ b) (ha : 0 < a) (hb : b < 1) :
@@ -1154,6 +1252,7 @@ theorem IsDiffusiveBistableFront.uniform_shift_bound (hU : IsDiffusiveBistableFr
       ⟨(hU.strictAnti.le_iff_ge).mp (by rw [hinv b (right_mem_Icc.mpr hab)]; exact hUs₀.2),
        (hU.strictAnti.le_iff_ge).mp (by rw [hinv a (left_mem_Icc.mpr hab)]; exact hUs₀.1)⟩
     rw [abs_sub_comm (V s₀), hV]; simpa [hinv θ₀ hθ₀] using hbd s₀ hs₀_m _ (hmem_t θ₀ hθ₀)
+
 theorem IsDiffusiveBistableFront.contDiff_three (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) : ContDiff ℝ 3 U ∧
       ∀ s, D * deriv (deriv (deriv U)) s + c * deriv (deriv U) s + deriv f (U s) * deriv U s =
@@ -1174,6 +1273,7 @@ theorem IsDiffusiveBistableFront.contDiff_three (hU : IsDiffusiveBistableFront D
     ((hU.differentiable_deriv s).hasDerivAt.const_mul c)).fun_add
     (((hf.contDiffAt (Icc_mem_nhds (hU.mem_Ioo s).1 (hU.mem_Ioo s).2)).differentiableAt
       one_ne_zero).hasDerivAt.comp s (hU.differentiable s).hasDerivAt)).deriv] at hlin
+
 private theorem continuous_deriv_comp_front (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) : Continuous (fun s ↦ deriv f (U s)) := by
   rw [show (fun s ↦ deriv f (U s)) = fun s ↦ derivWithin f (Icc 0 1) (U s) from funext fun s ↦
@@ -1182,21 +1282,25 @@ private theorem continuous_deriv_comp_front (hU : IsDiffusiveBistableFront D f c
       (Ioo_subset_Icc_self (hU.mem_Ioo s))) |>.symm]
   exact (hf.continuousOn_derivWithin (uniqueDiffOn_Icc zero_lt_one) le_rfl).comp_continuous
     hU.continuous fun s ↦ Ioo_subset_Icc_self (hU.mem_Ioo s)
+
 private theorem abs_ge_of_notMem_Ioc {R s : ℝ} (hR : 0 < R) (hs : s ∉ Ioc (-R) R) : R ≤ |s| := by
   rcases not_and_or.mp (mt mem_Ioc.mpr hs) with h | h
   · rw [abs_of_nonpos ((not_lt.mp h).trans (neg_nonpos.mpr hR.le))]; linarith [not_lt.mp h]
   · rw [abs_of_pos (hR.trans (not_le.mp h))]; exact (not_le.mp h).le
+
 private theorem div_eventually_zero_of_notMem_tsupport {v ϕ : ℝ → ℝ} {R : ℝ}
     (hR : ∀ x, R ≤ ‖x‖ → x ∉ tsupport v) {s : ℝ} (hs : R ≤ |s|) :
     (fun t ↦ v t / ϕ t) =ᶠ[nhds s] 0 :=
   (notMem_tsupport_iff_eventuallyEq.mp (hR s (by simpa [Real.norm_eq_abs] using hs))).mono
     fun t ht ↦ by simp [ht]
+
 private theorem continuous_picone_rhs {v : ℝ → ℝ} (hU : IsDiffusiveBistableFront D f c U)
     (hv : ContDiff ℝ 1 v) : Continuous (fun s ↦
     Real.exp (c / D * s) * D * (deriv U s) ^ 2 * (deriv (fun t ↦ v t / deriv U t) s) ^ 2) :=
   (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).mul continuous_const).mul
     (hU.contDiff_deriv.continuous.pow 2)).mul
     (((hv.div hU.contDiff_deriv fun s ↦ (hU.deriv_neg s).ne).continuous_deriv le_rfl).pow 2)
+
 /-- Weighted Sturm--Liouville **Picone identity** for `C¹` compactly supported `v`. -/
 theorem bistableFront_picone_identity {v : ℝ → ℝ} (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) (hv_cd : ContDiff ℝ 1 v) (hv_supp : HasCompactSupport v) :
@@ -1250,11 +1354,13 @@ theorem bistableFront_picone_identity {v : ℝ → ℝ} (hU : IsDiffusiveBistabl
     hint_eq fun s hs ↦ by simp [(hev_v s hs).eq_of_nhds, (hev_v s hs).deriv_eq],
     hint_eq fun s hs ↦ by simp [(div_eventually_zero_of_notMem_tsupport hR hs).deriv_eq]] at hftc
   exact sub_eq_zero.mp hftc
+
 theorem bistableFront_picone_nonneg {v : ℝ → ℝ} (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) (hv_cd : ContDiff ℝ 1 v) (hv_supp : HasCompactSupport v) :
     0 ≤ ∫ s : ℝ, Real.exp (c / D * s) * (D * (deriv v s) ^ 2 - deriv f (U s) * (v s) ^ 2) := by
   rw [bistableFront_picone_identity hU hf hv_cd hv_supp]
   exact integral_nonneg fun _ ↦ by have := hU.diff_pos; positivity
+
 theorem bistableFront_picone_eq_zero_iff {v : ℝ → ℝ} (hU : IsDiffusiveBistableFront D f c U)
     (hf : ContDiffOn ℝ 1 f (Icc 0 1)) (hv_cd : ContDiff ℝ 1 v) (hv_supp : HasCompactSupport v) :
     (∫ s : ℝ, Real.exp (c / D * s) * (D * (deriv v s) ^ 2 - deriv f (U s) * (v s) ^ 2) = 0) ↔
@@ -1295,32 +1401,42 @@ theorem isWeakFisherKPP_scaled_logistic {r : ℝ} (hr : 0 < r) :
     dsimp; rw [show r * u₁ * (1 - u₁) / u₁ = r * (1 - u₁) by field_simp [hu₁.1.ne'],
       show r * u₂ * (1 - u₂) / u₂ = r * (1 - u₂) by field_simp [hu₂.1.ne']]
     exact mul_le_mul_of_nonneg_left (sub_le_sub_left hle 1) hr.le
+
 theorem derivWithin_logistic_zero {r : ℝ} : derivWithin (fun u ↦ r * u * (1 - u)) (Icc 0 1) 0 = r :=
   ((((hasDerivAt_id (0 : ℝ)).const_mul r).fun_mul ((hasDerivAt_const (0 : ℝ) 1).fun_sub
     (hasDerivAt_id 0))).congr_deriv (by simp)).hasDerivWithinAt.derivWithin
     ((uniqueDiffOn_Icc zero_lt_one) 0 (left_mem_Icc.mpr zero_le_one))
+
 theorem logistic_minimalWaveSpeed {D r : ℝ} (hD : 0 < D) (hr : 0 < r) :
     diffusiveMinimalWaveSpeed D (fun u ↦ r * u * (1 - u)) = 2 * Real.sqrt (D * r) := by
   rw [fisherKPP_minimalWaveSpeed_eq_two_sqrt hD (isWeakFisherKPP_scaled_logistic hr),
     derivWithin_logistic_zero]
+
 theorem exists_logistic_front_supercritical {D r : ℝ} (hD : 0 < D) (hr : 0 < r) : ∃ U : ℝ → ℝ,
     IsDiffusiveTravelingFront D (fun u ↦ r * u * (1 - u)) (3 * Real.sqrt (D * r)) U := by
   rw [fisherKPP_monotoneFront_exists_iff_speed_ge hD (isWeakFisherKPP_scaled_logistic hr),
     derivWithin_logistic_zero]; nlinarith [Real.sqrt_pos.mpr (mul_pos hD hr)]
+
 theorem not_exists_logistic_front_subcritical {D r : ℝ} (hD : 0 < D) (hr : 0 < r) : ¬ ∃ U : ℝ → ℝ,
     IsDiffusiveTravelingFront D (fun u ↦ r * u * (1 - u)) (Real.sqrt (D * r)) U := by
   rw [fisherKPP_monotoneFront_exists_iff_speed_ge hD (isWeakFisherKPP_scaled_logistic hr),
     derivWithin_logistic_zero]; linarith [Real.sqrt_pos.mpr (mul_pos hD hr)]
+
 theorem not_isWeakFisherKPP_neg_logistic : ¬ PDE.IsWeakFisherKPP (fun u : ℝ ↦ -u * (1 - u)) :=
   fun hf ↦ by have h := hf.pos_of_mem_Ioo (by norm_num : (1 / 2 : ℝ) ∈ Ioo 0 1); norm_num at h
+
 /-- Explicit Nagumo logistic-tanh traveling-wave profile `(1 + exp (s / √(2 D)))⁻¹`. -/
 def nagumoWave (D s : ℝ) : ℝ := (1 + Real.exp (s / Real.sqrt (2 * D)))⁻¹
+
 theorem nagumoWave_def (D s : ℝ) :
     nagumoWave D s = (1 + Real.exp (s / Real.sqrt (2 * D)))⁻¹ := by rfl
+
 @[simp, grind =] theorem nagumoWave_apply (D s : ℝ) :
     nagumoWave D s = (1 + Real.exp (s / Real.sqrt (2 * D)))⁻¹ := by rfl
+
 theorem nagumoWave_one_eq_huxleyWave_neg (s : ℝ) : nagumoWave 1 s = ODE.huxleyWave (-s) := by
   rw [nagumoWave_apply, ODE.huxleyWave_apply]; simp
+
 /-- **Explicit Nagumo bistable front**: `nagumoWave D` solves
 `D * U'' + √(2 D) * (1 / 2 - η) * U' + ODE.alleeCubic η U = 0`. -/
 theorem isDiffusiveBistableFront_nagumoWave {D : ℝ} (hD : 0 < D) (η : ℝ) :
@@ -1336,11 +1452,13 @@ theorem isDiffusiveBistableFront_nagumoWave {D : ℝ} (hD : 0 < D) (η : ℝ) :
     rw [nagumoWave_apply, ODE.huxleyWave_apply, hsq]
     congr 2; field_simp [hne, (Real.sqrt_pos.mpr two_pos).ne']
   rw [hc, hfn]; exact ODE.isBistableTravelingWave_huxleyWave η
+
 theorem integrable_sq_deriv_nagumoWave {D : ℝ} (hD : 0 < D) :
     Integrable (fun s ↦ (deriv (nagumoWave D) s) ^ 2) :=
   (isDiffusiveBistableFront_nagumoWave hD (1 / 4)).integrable_sq_deriv_of_ne_zero
     ((ODE.contDiff_alleeCubic _ (n := 1)).continuous.continuousOn)
     (mul_ne_zero (Real.sqrt_pos.mpr (by positivity)).ne' (by norm_num))
+
 theorem integral_sq_deriv_nagumoWave {D : ℝ} (hD : 0 < D) :
     ∫ s : ℝ, (deriv (nagumoWave D) s) ^ 2 = 1 / (6 * Real.sqrt (2 * D)) := by
   have he := bistableFront_energy_identity (isDiffusiveBistableFront_nagumoWave hD (1 / 4))
@@ -1348,16 +1466,20 @@ theorem integral_sq_deriv_nagumoWave {D : ℝ} (hD : 0 < D) :
     (integrable_sq_deriv_nagumoWave hD)
   rw [ODE.integral_alleeCubic] at he
   rw [eq_div_iff (mul_ne_zero (by norm_num) (Real.sqrt_pos.mpr (by positivity)).ne')]; linarith
+
 theorem nagumo_speed_pos_witness :
     0 < Real.sqrt 2 * (1 / 2 - (1 / 4 : ℝ)) ∧ 0 < ∫ u in (0 : ℝ)..1, ODE.alleeCubic (1 / 4) u :=
   ⟨mul_pos (Real.sqrt_pos.mpr two_pos) (by norm_num), by rw [ODE.integral_alleeCubic]; norm_num⟩
+
 theorem nagumo_speed_zero_witness :
     Real.sqrt 2 * (1 / 2 - (1 / 2 : ℝ)) = 0 ∧ ∫ u in (0 : ℝ)..1, ODE.alleeCubic (1 / 2) u = 0 := by
   rw [ODE.integral_alleeCubic]; norm_num
+
 theorem nagumo_speed_neg_witness :
     Real.sqrt 2 * (1 / 2 - (3 / 4 : ℝ)) < 0 ∧ ∫ u in (0 : ℝ)..1, ODE.alleeCubic (3 / 4) u < 0 :=
   ⟨mul_neg_of_pos_of_neg (Real.sqrt_pos.mpr two_pos) (by norm_num),
     by rw [ODE.integral_alleeCubic]; norm_num⟩
+
 theorem not_isDiffusiveBistableFront_const_half :
     ¬ IsDiffusiveBistableFront 1 (ODE.alleeCubic (1 / 2)) 0 (fun _ ↦ 1 / 2) := fun hU ↦ by
   have hneg := hU.deriv_neg 0; rw [deriv_const'] at hneg; exact lt_irrefl 0 hneg

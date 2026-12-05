@@ -240,21 +240,27 @@ instance instIsRegularInfinitary (ι : Type uι) :
 /-- Countably infinitary logic `AbstractLogic.omega1` is negation-closed. -/
 instance instIsNegationClosedOmega1 : (AbstractLogic.omega1.{u, v, w}).IsNegationClosed :=
   omega1_def ▸ instIsNegationClosedInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` is conjunction-closed. -/
 instance instIsConjunctionClosedOmega1 : (AbstractLogic.omega1.{u, v, w}).IsConjunctionClosed :=
   omega1_def ▸ instIsConjunctionClosedInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` has a verum sentence over every signature. -/
 instance instHasTopSentenceOmega1 : (AbstractLogic.omega1.{u, v, w}).HasTopSentence :=
   omega1_def ▸ instHasTopSentenceInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` is Boolean-closed. -/
 instance instIsBooleanClosedOmega1 : (AbstractLogic.omega1.{u, v, w}).IsBooleanClosed :=
   omega1_def ▸ instIsBooleanClosedInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` is existentially closed. -/
 instance instIsExistentiallyClosedOmega1 : (AbstractLogic.omega1.{u, v, w}).IsExistentiallyClosed :=
   omega1_def ▸ instIsExistentiallyClosedInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` satisfies relativization to substructures. -/
 instance instHasRelativizationOmega1 : (AbstractLogic.omega1.{u, v, w}).HasRelativization :=
   omega1_def ▸ instHasRelativizationInfinitary ℕ
+
 /-- Countably infinitary logic `AbstractLogic.omega1` is a regular abstract logic. -/
 instance instIsRegularOmega1 : (AbstractLogic.omega1.{u, v, w}).IsRegular :=
   omega1_def ▸ instIsRegularInfinitary ℕ

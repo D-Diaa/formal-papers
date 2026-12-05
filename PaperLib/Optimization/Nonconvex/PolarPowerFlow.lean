@@ -85,6 +85,7 @@ section PolarPhasor
 /-- Complex polar voltage phasor `v * exp(i θ)` associated with real voltage amplitude `v` and
 phase angle `θ`. -/
 noncomputable def polarPhasor (v θ : ℝ) : ℂ := v * Complex.exp (θ * Complex.I)
+
 lemma polarPhasor_def : polarPhasor = fun v θ : ℝ ↦ (v : ℂ) * Complex.exp (θ * Complex.I) := rfl
 
 @[simp, grind =] lemma polarPhasor_re (v θ : ℝ) : (polarPhasor v θ).re = v * Real.cos θ := by
@@ -94,6 +95,7 @@ lemma polarPhasor_def : polarPhasor = fun v θ : ℝ ↦ (v : ℂ) * Complex.exp
   rw [polarPhasor, Complex.exp_mul_I]; simp [Complex.sin_ofReal_re, Complex.cos_ofReal_im]
 
 @[simp, grind =] lemma polarPhasor_zero_left (θ : ℝ) : polarPhasor 0 θ = 0 := by simp [polarPhasor]
+
 @[simp, grind =] lemma polarPhasor_zero_right (v : ℝ) : polarPhasor v 0 = v := by simp [polarPhasor]
 
 @[simp, grind =] lemma polarPhasor_neg_left (v θ : ℝ) :
@@ -169,10 +171,13 @@ across a single-phase $\Pi$-circuit with series admittance `g + i b` and total l
 susceptance `bc` (split equally into `i (bc / 2)` at each end). -/
 noncomputable def piBranchCurrent (g b bc : ℝ) (uSrc uDst : ℂ) : ℂ :=
   ⟨g, b⟩ * (uSrc - uDst) + ⟨0, bc / 2⟩ * uSrc
+
 lemma piBranchCurrent_def (g b bc : ℝ) (uSrc uDst : ℂ) :
     piBranchCurrent g b bc uSrc uDst = ⟨g, b⟩ * (uSrc - uDst) + ⟨0, bc / 2⟩ * uSrc := rfl
+
 @[simp, grind =] lemma piBranchCurrent_zero (g b bc : ℝ) :
     piBranchCurrent g b bc 0 0 = 0 := by simp [piBranchCurrent]
+
 @[simp, grind =] lemma piBranchCurrent_self_of_zero_charging (g b : ℝ) (u : ℂ) :
     piBranchCurrent g b 0 u u = 0 := by apply Complex.ext <;> simp [piBranchCurrent]
 
@@ -180,10 +185,13 @@ lemma piBranchCurrent_def (g b bc : ℝ) (uSrc uDst : ℂ) :
 into a $\Pi$-circuit branch from `uSrc` toward `uDst`. -/
 noncomputable def piBranchComplexPower (g b bc : ℝ) (uSrc uDst : ℂ) : ℂ :=
   uSrc * star (piBranchCurrent g b bc uSrc uDst)
+
 lemma piBranchComplexPower_def (g b bc : ℝ) (uSrc uDst : ℂ) :
     piBranchComplexPower g b bc uSrc uDst = uSrc * star (piBranchCurrent g b bc uSrc uDst) := rfl
+
 @[simp, grind =] lemma piBranchComplexPower_zero_src (g b bc : ℝ) (uDst : ℂ) :
     piBranchComplexPower g b bc 0 uDst = 0 := by simp [piBranchComplexPower]
+
 @[simp, grind =] lemma piBranchComplexPower_self_of_zero_charging (g b : ℝ) (u : ℂ) :
     piBranchComplexPower g b 0 u u = 0 := by simp [piBranchComplexPower]
 
@@ -192,14 +200,18 @@ with series conductance `g` and series susceptance `b`. -/
 noncomputable def polarActiveFlow (g b vSrc vDst θSrc θDst : ℝ) : ℝ :=
   g * vSrc ^ 2 - g * vSrc * vDst * Real.cos (θSrc - θDst) -
     b * vSrc * vDst * Real.sin (θSrc - θDst)
+
 lemma polarActiveFlow_def (g b vSrc vDst θSrc θDst : ℝ) :
     polarActiveFlow g b vSrc vDst θSrc θDst =
       g * vSrc ^ 2 - g * vSrc * vDst * Real.cos (θSrc - θDst) -
         b * vSrc * vDst * Real.sin (θSrc - θDst) := rfl
+
 @[simp, grind =] lemma polarActiveFlow_zero_left (g b vDst θSrc θDst : ℝ) :
     polarActiveFlow g b 0 vDst θSrc θDst = 0 := by simp [polarActiveFlow]
+
 @[simp, grind =] lemma polarActiveFlow_zero_right (g b vSrc θSrc θDst : ℝ) :
     polarActiveFlow g b vSrc 0 θSrc θDst = g * vSrc ^ 2 := by simp [polarActiveFlow]
+
 @[simp, grind =] lemma polarActiveFlow_self (g b v θ : ℝ) :
     polarActiveFlow g b v v θ θ = 0 := by
   simp only [polarActiveFlow, sub_self, Real.cos_zero, Real.sin_zero]; ring
@@ -209,15 +221,19 @@ with series conductance `g`, series susceptance `b`, and total line-charging sus
 noncomputable def polarReactiveFlow (g b bc vSrc vDst θSrc θDst : ℝ) : ℝ :=
   -(b + bc / 2) * vSrc ^ 2 + b * vSrc * vDst * Real.cos (θSrc - θDst) -
     g * vSrc * vDst * Real.sin (θSrc - θDst)
+
 lemma polarReactiveFlow_def (g b bc vSrc vDst θSrc θDst : ℝ) :
     polarReactiveFlow g b bc vSrc vDst θSrc θDst =
       -(b + bc / 2) * vSrc ^ 2 + b * vSrc * vDst * Real.cos (θSrc - θDst) -
         g * vSrc * vDst * Real.sin (θSrc - θDst) := rfl
+
 @[simp, grind =] lemma polarReactiveFlow_zero_left (g b bc vDst θSrc θDst : ℝ) :
     polarReactiveFlow g b bc 0 vDst θSrc θDst = 0 := by simp [polarReactiveFlow]
+
 @[simp, grind =] lemma polarReactiveFlow_zero_right (g b bc vSrc θSrc θDst : ℝ) :
     polarReactiveFlow g b bc vSrc 0 θSrc θDst = -(b + bc / 2) * vSrc ^ 2 := by
   simp [polarReactiveFlow]
+
 @[simp, grind =] lemma polarReactiveFlow_self_of_zero_charging (g b v θ : ℝ) :
     polarReactiveFlow g b 0 v v θ θ = 0 := by
   simp only [polarReactiveFlow, zero_div, add_zero, sub_self, Real.cos_zero, Real.sin_zero]; ring
@@ -395,9 +411,11 @@ noncomputable def branchActiveFrom (grid : PiCircuitGrid Bus Branch) (v θ : Bus
     (e : Branch) : ℝ :=
   polarActiveFlow (grid.g e) (grid.b e) (v (grid.src e)) (v (grid.dst e))
     (θ (grid.src e)) (θ (grid.dst e))
+
 lemma branchActiveFrom_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.branchActiveFrom v θ = fun e ↦ polarActiveFlow (grid.g e) (grid.b e)
       (v (grid.src e)) (v (grid.dst e)) (θ (grid.src e)) (θ (grid.dst e)) := rfl
+
 @[simp, grind =] lemma branchActiveFrom_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (e : Branch) : grid.branchActiveFrom v θ e = polarActiveFlow (grid.g e) (grid.b e)
       (v (grid.src e)) (v (grid.dst e)) (θ (grid.src e)) (θ (grid.dst e)) := rfl
@@ -408,9 +426,11 @@ noncomputable def branchActiveTo (grid : PiCircuitGrid Bus Branch) (v θ : Bus �
     (e : Branch) : ℝ :=
   polarActiveFlow (grid.g e) (grid.b e) (v (grid.dst e)) (v (grid.src e))
     (θ (grid.dst e)) (θ (grid.src e))
+
 lemma branchActiveTo_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.branchActiveTo v θ = fun e ↦ polarActiveFlow (grid.g e) (grid.b e)
       (v (grid.dst e)) (v (grid.src e)) (θ (grid.dst e)) (θ (grid.src e)) := rfl
+
 @[simp, grind =] lemma branchActiveTo_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (e : Branch) : grid.branchActiveTo v θ e = polarActiveFlow (grid.g e) (grid.b e)
       (v (grid.dst e)) (v (grid.src e)) (θ (grid.dst e)) (θ (grid.src e)) := rfl
@@ -421,9 +441,11 @@ noncomputable def branchReactiveFrom (grid : PiCircuitGrid Bus Branch) (v θ : B
     (e : Branch) : ℝ :=
   polarReactiveFlow (grid.g e) (grid.b e) (grid.bc e) (v (grid.src e)) (v (grid.dst e))
     (θ (grid.src e)) (θ (grid.dst e))
+
 lemma branchReactiveFrom_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.branchReactiveFrom v θ = fun e ↦ polarReactiveFlow (grid.g e) (grid.b e) (grid.bc e)
       (v (grid.src e)) (v (grid.dst e)) (θ (grid.src e)) (θ (grid.dst e)) := rfl
+
 @[simp, grind =] lemma branchReactiveFrom_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (e : Branch) : grid.branchReactiveFrom v θ e = polarReactiveFlow (grid.g e) (grid.b e)
       (grid.bc e) (v (grid.src e)) (v (grid.dst e)) (θ (grid.src e)) (θ (grid.dst e)) := rfl
@@ -434,9 +456,11 @@ noncomputable def branchReactiveTo (grid : PiCircuitGrid Bus Branch) (v θ : Bus
     (e : Branch) : ℝ :=
   polarReactiveFlow (grid.g e) (grid.b e) (grid.bc e) (v (grid.dst e)) (v (grid.src e))
     (θ (grid.dst e)) (θ (grid.src e))
+
 lemma branchReactiveTo_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.branchReactiveTo v θ = fun e ↦ polarReactiveFlow (grid.g e) (grid.b e) (grid.bc e)
       (v (grid.dst e)) (v (grid.src e)) (θ (grid.dst e)) (θ (grid.src e)) := rfl
+
 @[simp, grind =] lemma branchReactiveTo_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (e : Branch) : grid.branchReactiveTo v θ e = polarReactiveFlow (grid.g e) (grid.b e)
       (grid.bc e) (v (grid.dst e)) (v (grid.src e)) (θ (grid.dst e)) (θ (grid.src e)) := rfl
@@ -507,10 +531,12 @@ incident branches. -/
 noncomputable def nodalActiveInj (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) (i : Bus) : ℝ :=
   grid.gShunt i * v i ^ 2 + ∑ e : Branch, ((if grid.src e = i then grid.branchActiveFrom v θ e
     else 0) + (if grid.dst e = i then grid.branchActiveTo v θ e else 0))
+
 lemma nodalActiveInj_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.nodalActiveInj v θ = fun i ↦ grid.gShunt i * v i ^ 2 + ∑ e : Branch,
       ((if grid.src e = i then grid.branchActiveFrom v θ e else 0) +
         (if grid.dst e = i then grid.branchActiveTo v θ e else 0)) := rfl
+
 @[simp, grind =] lemma nodalActiveInj_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (i : Bus) : grid.nodalActiveInj v θ i = grid.gShunt i * v i ^ 2 + ∑ e : Branch,
       ((if grid.src e = i then grid.branchActiveFrom v θ e else 0) +
@@ -523,10 +549,12 @@ noncomputable def nodalReactiveInj (grid : PiCircuitGrid Bus Branch) (v θ : Bus
     ℝ :=
   -grid.bShunt i * v i ^ 2 + ∑ e : Branch, ((if grid.src e = i then grid.branchReactiveFrom v θ e
     else 0) + (if grid.dst e = i then grid.branchReactiveTo v θ e else 0))
+
 lemma nodalReactiveInj_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) :
     grid.nodalReactiveInj v θ = fun i ↦ -grid.bShunt i * v i ^ 2 + ∑ e : Branch,
       ((if grid.src e = i then grid.branchReactiveFrom v θ e else 0) +
         (if grid.dst e = i then grid.branchReactiveTo v θ e else 0)) := rfl
+
 @[simp, grind =] lemma nodalReactiveInj_apply (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ)
     (i : Bus) : grid.nodalReactiveInj v θ i = -grid.bShunt i * v i ^ 2 + ∑ e : Branch,
       ((if grid.src e = i then grid.branchReactiveFrom v θ e else 0) +
@@ -543,6 +571,7 @@ noncomputable def nodalComplexInj (grid : PiCircuitGrid Bus Branch) (v θ : Bus 
         (u (grid.src e)) (u (grid.dst e)) else 0) +
       (if grid.dst e = i then piBranchComplexPower (grid.g e) (grid.b e) (grid.bc e)
         (u (grid.dst e)) (u (grid.src e)) else 0))
+
 lemma nodalComplexInj_def (grid : PiCircuitGrid Bus Branch) (v θ : Bus → ℝ) (i : Bus) :
     grid.nodalComplexInj v θ i =
       polarPhasor (v i) (θ i) * star (⟨grid.gShunt i, grid.bShunt i⟩ * polarPhasor (v i) (θ i)) +

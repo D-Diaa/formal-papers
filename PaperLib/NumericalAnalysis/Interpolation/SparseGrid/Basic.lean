@@ -82,9 +82,13 @@ theorem clenshawCurtisCount_def (i : ℕ) :
   rfl
 
 @[simp, grind =] theorem clenshawCurtisCount_zero : clenshawCurtisCount 0 = 0 := rfl
+
 @[simp, grind =] theorem clenshawCurtisCount_one : clenshawCurtisCount 1 = 1 := rfl
+
 @[simp, grind =] theorem clenshawCurtisCount_two : clenshawCurtisCount 2 = 3 := rfl
+
 @[simp, grind =] theorem clenshawCurtisCount_three : clenshawCurtisCount 3 = 5 := rfl
+
 @[simp, grind =] theorem clenshawCurtisCount_four : clenshawCurtisCount 4 = 9 := rfl
 
 /-- Pattern unfolding of `PaperLib.SparseGrid.clenshawCurtisCount` at $k + 2$. -/
@@ -143,9 +147,13 @@ theorem clenshawCurtisDelta_def (i : ℕ) :
   rfl
 
 @[simp, grind =] theorem clenshawCurtisDelta_zero : clenshawCurtisDelta 0 = 0 := rfl
+
 @[simp, grind =] theorem clenshawCurtisDelta_one : clenshawCurtisDelta 1 = 1 := rfl
+
 @[simp, grind =] theorem clenshawCurtisDelta_two : clenshawCurtisDelta 2 = 2 := rfl
+
 @[simp, grind =] theorem clenshawCurtisDelta_three : clenshawCurtisDelta 3 = 2 := rfl
+
 @[simp, grind =] theorem clenshawCurtisDelta_four : clenshawCurtisDelta 4 = 4 := rfl
 
 /-- Successor formula $\bar{m}(k + 1) = m(k + 1) - m(k)$. -/
@@ -212,8 +220,11 @@ theorem oneDimLevelCount_def (κ : ℕ) :
     oneDimLevelCount κ = clenshawCurtisCount (κ + 1) := rfl
 
 @[simp, grind =] theorem oneDimLevelCount_zero : oneDimLevelCount 0 = 1 := rfl
+
 @[simp, grind =] theorem oneDimLevelCount_one : oneDimLevelCount 1 = 3 := rfl
+
 @[simp, grind =] theorem oneDimLevelCount_two : oneDimLevelCount 2 = 5 := rfl
+
 @[simp, grind =] theorem oneDimLevelCount_three : oneDimLevelCount 3 = 9 := rfl
 
 /-- Closed formula $n(\kappa) = 2^\kappa + 1$ for every level $\kappa \ge 1$. -/
@@ -458,8 +469,10 @@ theorem hierarchicalDelta_def (N : ℕ → Finset α) (i : ℕ) :
 
 @[simp, grind =] theorem hierarchicalDelta_zero (N : ℕ → Finset α) : hierarchicalDelta N 0 = ∅ :=
   rfl
+
 @[simp, grind =] theorem hierarchicalDelta_one (N : ℕ → Finset α) : hierarchicalDelta N 1 = N 1 :=
   rfl
+
 @[simp, grind =] theorem hierarchicalDelta_add_two (N : ℕ → Finset α) (k : ℕ) :
     hierarchicalDelta N (k + 2) = N (k + 2) \ N (k + 1) := rfl
 
@@ -730,26 +743,37 @@ theorem smolyakPointCount_le_two_pow_mul_choose (d κ : ℕ) :
 
 @[simp, grind =] theorem smolyakPointCount_two_one : smolyakPointCount 2 1 = 5 := by
   rw [smolyakPointCount_one_right]
+
 @[simp, grind =] theorem smolyakPointCount_three_one : smolyakPointCount 3 1 = 7 := by
   rw [smolyakPointCount_one_right]
+
 @[simp, grind =] theorem smolyakPointCount_four_one : smolyakPointCount 4 1 = 9 := by
   rw [smolyakPointCount_one_right]
+
 @[simp, grind =] theorem smolyakPointCount_five_one : smolyakPointCount 5 1 = 11 := by
   rw [smolyakPointCount_one_right]
+
 @[simp, grind =] theorem smolyakPointCount_two_two : smolyakPointCount 2 2 = 13 := by
   rw [smolyakPointCount_two_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_three_two : smolyakPointCount 3 2 = 25 := by
   rw [smolyakPointCount_two_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_four_two : smolyakPointCount 4 2 = 41 := by
   rw [smolyakPointCount_two_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_five_two : smolyakPointCount 5 2 = 61 := by
   rw [smolyakPointCount_two_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_two_three : smolyakPointCount 2 3 = 29 := by
   rw [smolyakPointCount_three_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_three_three : smolyakPointCount 3 3 = 69 := by
   rw [smolyakPointCount_three_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_four_three : smolyakPointCount 4 3 = 137 := by
   rw [smolyakPointCount_three_right]; decide
+
 @[simp, grind =] theorem smolyakPointCount_five_three : smolyakPointCount 5 3 = 241 := by
   rw [smolyakPointCount_three_right]; decide
 
@@ -804,8 +828,11 @@ theorem degBlock_def (i : ℕ) :
       if i = 0 then ∅ else Finset.Ico (clenshawCurtisCount (i - 1)) (clenshawCurtisCount i) := rfl
 
 @[simp, grind =] theorem degBlock_zero : degBlock 0 = ∅ := rfl
+
 @[simp, grind =] theorem degBlock_one : degBlock 1 = {0} := by decide
+
 @[simp, grind =] theorem degBlock_two : degBlock 2 = {1, 2} := by decide
+
 @[simp, grind =] theorem degBlock_three : degBlock 3 = {3, 4} := by decide
 
 /-- Interval formula `degBlock i = Finset.Ico (m (i - 1)) (m i)` for $i \ge 1$. -/

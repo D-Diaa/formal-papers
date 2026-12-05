@@ -567,7 +567,7 @@ theorem cyclicNormMap_injective_on_fiber_of_trivial_cocycle {θ : MulAut G} {r :
 
 end AbstractTwistedNorm
 
-/-! ## Section 2: Cyclic shift, split-place unitary, and conjugate-transpose specializations -/
+/-! ## Section 2: Cyclic-shift specialization -/
 
 section ConcreteTwistedGroups
 

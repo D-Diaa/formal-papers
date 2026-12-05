@@ -179,18 +179,26 @@ noncomputable def dvrAddVal : AddValuation K (WithTop ℝ) :=
         dvrAddValFun_smul_zpow R K hϖ, ← WithTop.coe_add, WithTop.coe_eq_coe, Int.cast_add])
 
 lemma dvrAddVal_def (a : K) : dvrAddVal R K a = dvrAddValFun R K a := by simp [dvrAddVal]
+
 lemma dvrAddVal_zero : dvrAddVal R K 0 = ⊤ := (dvrAddVal R K).map_zero
+
 lemma dvrAddVal_one : dvrAddVal R K 1 = 0 := (dvrAddVal R K).map_one
+
 lemma dvrAddVal_eq_top_iff {a : K} : dvrAddVal R K a = ⊤ ↔ a = 0 :=
   (dvrAddVal R K).top_iff
+
 lemma dvrAddVal_ne_top_iff {a : K} : dvrAddVal R K a ≠ ⊤ ↔ a ≠ 0 := (dvrAddVal R K).ne_top_iff
+
 lemma dvrAddVal_mul (a b : K) : dvrAddVal R K (a * b) = dvrAddVal R K a + dvrAddVal R K b :=
   (dvrAddVal R K).map_mul a b
+
 lemma dvrAddVal_add_ge (a b : K) :
     min (dvrAddVal R K a) (dvrAddVal R K b) ≤ dvrAddVal R K (a + b) := (dvrAddVal R K).map_add a b
+
 lemma dvrAddVal_zpow_uniformizer {ϖ : R} (hϖ : Irreducible ϖ) (n : ℤ) :
     dvrAddVal R K (algebraMap R K ϖ ^ n) = (n : ℝ) := by
   rw [dvrAddVal_def]; simpa using dvrAddValFun_smul_zpow R K hϖ 1 n
+
 @[simp, grind =] lemma dvrAddVal_uniformizer {ϖ : R} (hϖ : Irreducible ϖ) :
     dvrAddVal R K (algebraMap R K ϖ) = 1 := by simpa using dvrAddVal_zpow_uniformizer R K hϖ 1
 
@@ -301,15 +309,21 @@ noncomputable def dvrAddValInt : AddValuation K (WithTop ℤ) :=
           ← Int.cast_add, Int.cast_inj] at h ⊢; exact h)
 
 lemma dvrAddValInt_def (a : K) : dvrAddValInt R K a = dvrAddValIntFun R K a := rfl
+
 @[grind =] lemma dvrAddValInt_zero : dvrAddValInt R K 0 = ⊤ := (dvrAddValInt R K).map_zero
+
 @[grind =] lemma dvrAddValInt_one : dvrAddValInt R K 1 = 0 := (dvrAddValInt R K).map_one
+
 @[grind =] lemma dvrAddValInt_eq_top_iff {a : K} : dvrAddValInt R K a = ⊤ ↔ a = 0 :=
   (dvrAddValInt R K).top_iff
+
 lemma dvrAddValInt_ne_top_iff {a : K} : dvrAddValInt R K a ≠ ⊤ ↔ a ≠ 0 :=
   (dvrAddValInt R K).ne_top_iff
+
 lemma dvrAddValInt_mul (a b : K) :
     dvrAddValInt R K (a * b) = dvrAddValInt R K a + dvrAddValInt R K b :=
   (dvrAddValInt R K).map_mul a b
+
 lemma dvrAddValInt_add_ge (a b : K) :
     min (dvrAddValInt R K a) (dvrAddValInt R K b) ≤ dvrAddValInt R K (a + b) :=
   (dvrAddValInt R K).map_add a b
@@ -419,12 +433,15 @@ namespace NonarchimedeanNorm
 private lemma withTop_le_add_iff {x y z : WithTop ℝ} (hx : x ≠ ⊤) (hy : y ≠ ⊤) (hz : z ≠ ⊤) :
     x ≤ y + z ↔ x.untopD 0 ≤ y.untopD 0 + z.untopD 0 := by
   lift x to ℝ using hx; lift y to ℝ using hy; lift z to ℝ using hz; simp [← WithTop.coe_add]
+
 private lemma withTop_add_le_iff {x y z : WithTop ℝ} (hx : x ≠ ⊤) (hy : y ≠ ⊤) (hz : z ≠ ⊤) :
     x + y ≤ z ↔ x.untopD 0 + y.untopD 0 ≤ z.untopD 0 := by
   lift x to ℝ using hx; lift y to ℝ using hy; lift z to ℝ using hz; simp [← WithTop.coe_add]
+
 private lemma withTop_eq_add_iff {x y z : WithTop ℝ} (hx : x ≠ ⊤) (hy : y ≠ ⊤) (hz : z ≠ ⊤) :
     x = y + z ↔ x.untopD 0 = y.untopD 0 + z.untopD 0 := by
   lift x to ℝ using hx; lift y to ℝ using hy; lift z to ℝ using hz; simp [← WithTop.coe_add]
+
 private lemma withTop_lt_add_iff {x y z : WithTop ℝ} (hx : x ≠ ⊤) (hy : y ≠ ⊤) (hz : z ≠ ⊤) :
     x < y + z ↔ x.untopD 0 < y.untopD 0 + z.untopD 0 := by
   lift x to ℝ using hx; lift y to ℝ using hy; lift z to ℝ using hz; simp [← WithTop.coe_add]
@@ -440,17 +457,24 @@ instance : FunLike (NonarchimedeanNorm v V) V (WithTop ℝ) where
 
 @[ext] theorem ext {χ₁ χ₂ : NonarchimedeanNorm v V} (h : ∀ x, χ₁ x = χ₂ x) : χ₁ = χ₂ :=
   DFunLike.ext χ₁ χ₂ h
+
 @[simp, grind =] lemma map_zero (χ : NonarchimedeanNorm v V) : χ 0 = ⊤ := χ.map_zero'
+
 @[simp, grind =] lemma map_eq_top_iff (χ : NonarchimedeanNorm v V) {x : V} : χ x = ⊤ ↔ x = 0 :=
   χ.map_eq_top_iff' x
+
 lemma map_ne_top_iff (χ : NonarchimedeanNorm v V) {x : V} : χ x ≠ ⊤ ↔ x ≠ 0 :=
   χ.map_eq_top_iff.not
+
 @[simp, grind =] lemma map_smul (χ : NonarchimedeanNorm v V) (a : F) (x : V) :
     χ (a • x) = v a + χ x := χ.map_smul' a x
+
 lemma min_le_map_add (χ : NonarchimedeanNorm v V) (x y : V) : min (χ x) (χ y) ≤ χ (x + y) :=
   χ.min_le_map_add' x y
+
 @[simp, grind =] lemma map_neg (χ : NonarchimedeanNorm v V) (x : V) : χ (-x) = χ x := by
   rw [show -x = (-1 : F) • x by simp, χ.map_smul, v.map_neg, v.map_one, zero_add]
+
 lemma min_le_map_sub (χ : NonarchimedeanNorm v V) (x y : V) : min (χ x) (χ y) ≤ χ (x - y) := by
   rw [sub_eq_add_neg, ← χ.map_neg y]; exact χ.min_le_map_add x (-y)
 
@@ -607,6 +631,7 @@ def toFiltration {v : AddValuation F (WithTop ℝ)} (χ : NonarchimedeanNorm v V
 
 lemma toFiltration_def {v : AddValuation F (WithTop ℝ)} (χ : NonarchimedeanNorm v V) (l : ℝ) :
     (χ.toFiltration l : Set V) = {s : V | (l : WithTop ℝ) ≤ χ s} := rfl
+
 @[simp, grind =] lemma mem_toFiltration_iff {v : AddValuation F (WithTop ℝ)}
     (χ : NonarchimedeanNorm v V) {l : ℝ} {s : V} :
     s ∈ χ.toFiltration l ↔ (l : WithTop ℝ) ≤ χ s := Iff.rfl

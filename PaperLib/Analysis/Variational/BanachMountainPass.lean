@@ -500,6 +500,7 @@ noncomputable def doubleWellLeftLInf : WithLp ∞ (Fin 2 → ℝ) := WithLp.toLp
 theorem doubleWellLeftLInf_def : doubleWellLeftLInf = WithLp.toLp ∞ ![-1, 0] := rfl
 
 @[simp, grind =] theorem doubleWellLeftLInf_zero : doubleWellLeftLInf 0 = -1 := rfl
+
 @[simp, grind =] theorem doubleWellLeftLInf_one : doubleWellLeftLInf 1 = 0 := rfl
 
 /-- Right global-minimum well `(1, 0)` of `TauCeti.doubleWellPotentialLInf`. -/
@@ -509,6 +510,7 @@ noncomputable def doubleWellRightLInf : WithLp ∞ (Fin 2 → ℝ) := WithLp.toL
 theorem doubleWellRightLInf_def : doubleWellRightLInf = WithLp.toLp ∞ ![1, 0] := rfl
 
 @[simp, grind =] theorem doubleWellRightLInf_zero : doubleWellRightLInf 0 = 1 := rfl
+
 @[simp, grind =] theorem doubleWellRightLInf_one : doubleWellRightLInf 1 = 0 := rfl
 
 /-- `TauCeti.doubleWellPotentialLInf` is smooth (`C^∞`) on `WithLp ∞ (Fin 2 → ℝ)`. -/
@@ -614,6 +616,7 @@ theorem brezisNirenbergEndpointLInf_def :
     brezisNirenbergEndpointLInf = WithLp.toLp ∞ ![2, 2] := rfl
 
 @[simp, grind =] theorem brezisNirenbergEndpointLInf_zero : brezisNirenbergEndpointLInf 0 = 2 := rfl
+
 @[simp, grind =] theorem brezisNirenbergEndpointLInf_one : brezisNirenbergEndpointLInf 1 = 2 := rfl
 
 /-- `TauCeti.brezisNirenbergPotentialLInf` is smooth (`C^∞`) on `WithLp ∞ (Fin 2 → ℝ)`. -/

@@ -59,6 +59,7 @@ namespace VariationalAnalysis
 /-! ### Private Helpers -/
 
 private lemma inv_nat_pos (k : ℕ) : (0 : ℝ) < (1 : ℝ) / ((k : ℝ) + 1) := by positivity
+
 private lemma tendsto_inv_nat : Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) atTop (𝓝 0) :=
   tendsto_one_div_add_atTop_nhds_zero_nat
 
@@ -122,28 +123,34 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 inner product space. -/
 noncomputable def innerEpsNormalSet (ε : ℝ) (S : Set H) (x : H) : Set H :=
   {z | innerSL ℝ z ∈ epsNormalSet ε S x}
+
 /-- Definitional unfolding of `VariationalAnalysis.innerEpsNormalSet`. -/
 theorem innerEpsNormalSet_def (ε : ℝ) (S : Set H) (x : H) :
     innerEpsNormalSet ε S x = {z | innerSL ℝ z ∈ epsNormalSet ε S x} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.innerEpsNormalSet`. -/
 @[simp, grind =]
 theorem mem_innerEpsNormalSet_iff {ε : ℝ} {S : Set H} {x z : H} :
     z ∈ innerEpsNormalSet ε S x ↔ innerSL ℝ z ∈ epsNormalSet ε S x := Iff.rfl
+
 /-- Metric `ε`-`δ` characterization of `VariationalAnalysis.innerEpsNormalSet`. -/
 theorem mem_innerEpsNormalSet_iff_exists_pos {ε : ℝ} {S : Set H} {x z : H} :
     z ∈ innerEpsNormalSet ε S x ↔
       0 ≤ ε ∧ x ∈ S ∧ ∀ η > (0 : ℝ), ∃ δ > (0 : ℝ),
         ∀ y ∈ S, ‖y - x‖ < δ → ⟪z, y - x⟫_ℝ ≤ (ε + η) * ‖y - x‖ := by
   rw [mem_innerEpsNormalSet_iff, mem_epsNormalSet_iff_exists_pos]; rfl
+
 /-- At `ε = 0`, `innerEpsNormalSet 0 S x` equals `innerFrechetNormalCone S x`. -/
 @[simp]
 theorem innerEpsNormalSet_zero_eq (S : Set H) (x : H) :
     innerEpsNormalSet 0 S x = innerFrechetNormalCone S x := by
   ext z; simp [epsNormalSet_zero_eq_frechetNormalCone]
+
 /-- Monotonicity of `innerEpsNormalSet` in the precision parameter `ε`. -/
 theorem innerEpsNormalSet_mono {ε₁ ε₂ : ℝ} (hε : ε₁ ≤ ε₂) (S : Set H) (x : H) :
     innerEpsNormalSet ε₁ S x ⊆ innerEpsNormalSet ε₂ S x :=
   fun _ hz ↦ epsNormalSet_mono hε S x hz
+
 /-- **Finite-dimensional $\varepsilon$-normal equivalence**: for a locally closed set `S` at `x`
 (`∃ U ∈ 𝓝 x, IsClosed (S ∩ U)`), `z ∈ innerLimitingNormalCone S x` iff `z` is a limit of
 `zSeq k ∈ innerEpsNormalSet (ε k) S (u k)` along `u k → x` in `S` and `0 < ε k → 0`. -/
@@ -262,6 +269,7 @@ theorem mem_innerLimitingNormalCone_iff_exists_epsNormalSet_seq [FiniteDimension
         rw [dist_eq_norm]; exact hw_bd n
       exact htri.trans (add_le_add hw_d le_rfl)
     exact mem_innerLimitingNormalCone_iff_exists_seq.2 ⟨y, w, hyS, hy_lim, hw_lim, hwN⟩
+
 /-- Strict-decrease $\varepsilon_k \downarrow 0$ variant of
 `VariationalAnalysis.mem_innerLimitingNormalCone_iff_exists_epsNormalSet_seq`. -/
 theorem mem_innerLimitingNormalCone_iff_exists_strictAnti_epsNormalSet_seq [FiniteDimensional ℝ H]
@@ -284,6 +292,7 @@ theorem mem_innerLimitingNormalCone_iff_exists_strictAnti_epsNormalSet_seq [Fini
   · rintro ⟨u, ε, zSeq, huS, hu, hε_pos, _, hε0, hz_mem, hz_lim⟩
     exact (mem_innerLimitingNormalCone_iff_exists_epsNormalSet_seq hS).2
       ⟨u, ε, zSeq, huS, hu, hε_pos, hε0, hz_mem, hz_lim⟩
+
 /-- Closed-set specialization of
 `VariationalAnalysis.mem_innerLimitingNormalCone_iff_exists_epsNormalSet_seq`. -/
 theorem mem_innerLimitingNormalCone_iff_exists_epsNormalSet_seq_of_isClosed [FiniteDimensional ℝ H]
@@ -303,13 +312,16 @@ section HypographAndSubdiffs
 /-- The hypograph `hypo φ = {(x, α) : E × ℝ | α ≤ φ x}` of `φ : E → EReal`. -/
 def hypograph {E : Type*} (φ : E → EReal) : Set (E × ℝ) :=
   {p : E × ℝ | (p.2 : EReal) ≤ φ p.1}
+
 /-- Definitional unfolding of `VariationalAnalysis.hypograph`. -/
 theorem hypograph_def {E : Type*} (φ : E → EReal) :
     hypograph φ = {p : E × ℝ | (p.2 : EReal) ≤ φ p.1} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.hypograph`. -/
 @[simp, grind =]
 theorem mem_hypograph_iff {E : Type*} {φ : E → EReal} {p : E × ℝ} :
     p ∈ hypograph φ ↔ (p.2 : EReal) ≤ φ p.1 := Iff.rfl
+
 /-- Epigraph–hypograph reflection equivalence: `(x, α) ∈ hypograph φ ↔ (x, -α) ∈ epigraph (-φ)`.
 -/
 theorem mem_hypograph_iff_neg_mem_epigraph {E : Type*} {φ : E → EReal} {x : E} {α : ℝ} :
@@ -324,54 +336,68 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The hypograph continuous linear functional `(u, t) ↦ -ξ u + t` on `E × ℝ`. -/
 def hypographLinear (ξ : E →L[ℝ] ℝ) : (E × ℝ) →L[ℝ] ℝ :=
   -ξ.comp (.fst ℝ E ℝ) + .snd ℝ E ℝ
+
 /-- Definitional unfolding of `VariationalAnalysis.hypographLinear`. -/
 theorem hypographLinear_def (ξ : E →L[ℝ] ℝ) :
     hypographLinear ξ = -ξ.comp (.fst ℝ E ℝ) + .snd ℝ E ℝ := rfl
+
 /-- Evaluating `VariationalAnalysis.hypographLinear` at `p : E × ℝ` yields `-ξ p.1 + p.2`. -/
 @[simp, grind =]
 theorem hypographLinear_apply (ξ : E →L[ℝ] ℝ) (p : E × ℝ) :
     hypographLinear ξ p = -ξ p.1 + p.2 := rfl
+
 /-- The dual Mordukhovich upper subdifferential `∂⁺ φ(x) := {ξ | -ξ ∈ ∂(-φ)(x)}`. -/
 def upperSubdiff (φ : E → EReal) (x : E) : Set (E →L[ℝ] ℝ) :=
   {ξ | -ξ ∈ limitingSubdiff (-φ) x}
+
 /-- Definitional unfolding of `VariationalAnalysis.upperSubdiff`. -/
 theorem upperSubdiff_def (φ : E → EReal) (x : E) :
     upperSubdiff φ x = {ξ | -ξ ∈ limitingSubdiff (-φ) x} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.upperSubdiff`. -/
 @[simp, grind =]
 theorem mem_upperSubdiff_iff {φ : E → EReal} {x : E} {ξ : E →L[ℝ] ℝ} :
     ξ ∈ upperSubdiff φ x ↔ -ξ ∈ limitingSubdiff (-φ) x := Iff.rfl
+
 /-- The dual Mordukhovich symmetric subdifferential `∂_S φ(x) := ∂φ(x) ∪ ∂⁺φ(x)`. -/
 def symmetricSubdiff (φ : E → EReal) (x : E) : Set (E →L[ℝ] ℝ) :=
   limitingSubdiff φ x ∪ upperSubdiff φ x
+
 /-- Definitional unfolding of `VariationalAnalysis.symmetricSubdiff`. -/
 theorem symmetricSubdiff_def (φ : E → EReal) (x : E) :
     symmetricSubdiff φ x = limitingSubdiff φ x ∪ upperSubdiff φ x := rfl
+
 /-- Membership characterization for `VariationalAnalysis.symmetricSubdiff`. -/
 @[simp, grind =]
 theorem mem_symmetricSubdiff_iff {φ : E → EReal} {x : E} {ξ : E →L[ℝ] ℝ} :
     ξ ∈ symmetricSubdiff φ x ↔ ξ ∈ limitingSubdiff φ x ∨ ξ ∈ upperSubdiff φ x := Iff.rfl
+
 /-- Where `φ x = ⊥`, `upperSubdiff φ x` is empty. -/
 theorem upperSubdiff_eq_empty_of_eq_bot {φ : E → EReal} {x : E} (hx : φ x = ⊥) :
     upperSubdiff φ x = ∅ := by
   ext ξ; simp [mem_upperSubdiff_iff, limitingSubdiff_eq_empty_of_eq_top (by simp [hx] : (-φ) x = ⊤)]
+
 /-- Where `φ x = ⊤`, `upperSubdiff φ x` is empty. -/
 theorem upperSubdiff_eq_empty_of_eq_top {φ : E → EReal} {x : E} (hx : φ x = ⊤) :
     upperSubdiff φ x = ∅ := by
   ext ξ; simp [mem_upperSubdiff_iff, limitingSubdiff_eq_empty_of_eq_bot (by simp [hx] : (-φ) x = ⊥)]
+
 /-- Where `φ x = ⊥`, `symmetricSubdiff φ x` is empty. -/
 theorem symmetricSubdiff_eq_empty_of_eq_bot {φ : E → EReal} {x : E} (hx : φ x = ⊥) :
     symmetricSubdiff φ x = ∅ := by
   rw [symmetricSubdiff_def, limitingSubdiff_eq_empty_of_eq_bot hx,
     upperSubdiff_eq_empty_of_eq_bot hx, union_self]
+
 /-- Where `φ x = ⊤`, `symmetricSubdiff φ x` is empty. -/
 theorem symmetricSubdiff_eq_empty_of_eq_top {φ : E → EReal} {x : E} (hx : φ x = ⊤) :
     symmetricSubdiff φ x = ∅ := by
   rw [symmetricSubdiff_def, limitingSubdiff_eq_empty_of_eq_top hx,
     upperSubdiff_eq_empty_of_eq_top hx, union_self]
+
 /-- At every point `x : E`, `upperSubdiff φ x` is norm-closed in `E →L[ℝ] ℝ`. -/
 theorem isClosed_upperSubdiff (φ : E → EReal) (x : E) : IsClosed (upperSubdiff φ x) :=
   (isClosed_limitingSubdiff (-φ) x).preimage continuous_neg
+
 /-- At every point `x : E`, `symmetricSubdiff φ x` is norm-closed in `E →L[ℝ] ℝ`. -/
 theorem isClosed_symmetricSubdiff (φ : E → EReal) (x : E) : IsClosed (symmetricSubdiff φ x) :=
   (isClosed_limitingSubdiff φ x).union (isClosed_upperSubdiff φ x)
@@ -418,64 +444,79 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 -/
 def innerUpperSubdiff (φ : H → EReal) (x : H) : Set H :=
   {g | innerSL ℝ g ∈ upperSubdiff φ x}
+
 /-- Definitional unfolding of `VariationalAnalysis.innerUpperSubdiff`. -/
 theorem innerUpperSubdiff_def (φ : H → EReal) (x : H) :
     innerUpperSubdiff φ x = {g | innerSL ℝ g ∈ upperSubdiff φ x} := rfl
+
 /-- Membership characterization for `VariationalAnalysis.innerUpperSubdiff`. -/
 @[simp, grind =]
 theorem mem_innerUpperSubdiff_iff {φ : H → EReal} {x g : H} :
     g ∈ innerUpperSubdiff φ x ↔ innerSL ℝ g ∈ upperSubdiff φ x := Iff.rfl
+
 /-- Primal reflection characterization of `innerUpperSubdiff`:
 `g ∈ innerUpperSubdiff φ x ↔ -g ∈ innerLimitingSubdiff (-φ) x`. -/
 theorem mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff {φ : H → EReal} {x g : H} :
     g ∈ innerUpperSubdiff φ x ↔ -g ∈ innerLimitingSubdiff (-φ) x := by
   rw [mem_innerUpperSubdiff_iff, mem_upperSubdiff_iff, mem_innerLimitingSubdiff_iff, map_neg]
+
 /-- The primal (Riesz-identified) Mordukhovich symmetric subdifferential
 `∂_S φ(x) := ∂φ(x) ∪ ∂⁺φ(x)`. -/
 def innerSymmetricSubdiff (φ : H → EReal) (x : H) : Set H :=
   innerLimitingSubdiff φ x ∪ innerUpperSubdiff φ x
+
 /-- Definitional unfolding of `VariationalAnalysis.innerSymmetricSubdiff`. -/
 theorem innerSymmetricSubdiff_def (φ : H → EReal) (x : H) :
     innerSymmetricSubdiff φ x = innerLimitingSubdiff φ x ∪ innerUpperSubdiff φ x := rfl
+
 /-- Membership characterization for `VariationalAnalysis.innerSymmetricSubdiff`. -/
 @[simp, grind =]
 theorem mem_innerSymmetricSubdiff_iff {φ : H → EReal} {x g : H} :
     g ∈ innerSymmetricSubdiff φ x ↔
       g ∈ innerLimitingSubdiff φ x ∨ g ∈ innerUpperSubdiff φ x := Iff.rfl
+
 /-- Inclusion of `innerLimitingSubdiff` into `innerSymmetricSubdiff`. -/
 theorem innerLimitingSubdiff_subset_innerSymmetricSubdiff (φ : H → EReal) (x : H) :
     innerLimitingSubdiff φ x ⊆ innerSymmetricSubdiff φ x :=
   Set.subset_union_left
+
 /-- Inclusion of `innerUpperSubdiff` into `innerSymmetricSubdiff`. -/
 theorem innerUpperSubdiff_subset_innerSymmetricSubdiff (φ : H → EReal) (x : H) :
     innerUpperSubdiff φ x ⊆ innerSymmetricSubdiff φ x :=
   Set.subset_union_right
+
 /-- Where `φ x = ⊥`, `innerUpperSubdiff φ x` is empty. -/
 theorem innerUpperSubdiff_eq_empty_of_eq_bot {φ : H → EReal} {x : H} (hx : φ x = ⊥) :
     innerUpperSubdiff φ x = ∅ := by
   ext g; simp [mem_innerUpperSubdiff_iff, upperSubdiff_eq_empty_of_eq_bot hx]
+
 /-- Where `φ x = ⊤`, `innerUpperSubdiff φ x` is empty. -/
 theorem innerUpperSubdiff_eq_empty_of_eq_top {φ : H → EReal} {x : H} (hx : φ x = ⊤) :
     innerUpperSubdiff φ x = ∅ := by
   ext g; simp [mem_innerUpperSubdiff_iff, upperSubdiff_eq_empty_of_eq_top hx]
+
 /-- Where `φ x = ⊥`, `innerSymmetricSubdiff φ x` is empty. -/
 theorem innerSymmetricSubdiff_eq_empty_of_eq_bot {φ : H → EReal} {x : H} (hx : φ x = ⊥) :
     innerSymmetricSubdiff φ x = ∅ := by
   ext g; simp [mem_innerSymmetricSubdiff_iff, limitingSubdiff_eq_empty_of_eq_bot hx,
     upperSubdiff_eq_empty_of_eq_bot hx]
+
 /-- Where `φ x = ⊤`, `innerSymmetricSubdiff φ x` is empty. -/
 theorem innerSymmetricSubdiff_eq_empty_of_eq_top {φ : H → EReal} {x : H} (hx : φ x = ⊤) :
     innerSymmetricSubdiff φ x = ∅ := by
   ext g; simp [mem_innerSymmetricSubdiff_iff, limitingSubdiff_eq_empty_of_eq_top hx,
     upperSubdiff_eq_empty_of_eq_top hx]
+
 /-- At every point `x : H`, `innerUpperSubdiff φ x` is norm-closed in `H`. -/
 theorem isClosed_innerUpperSubdiff (φ : H → EReal) (x : H) :
     IsClosed (innerUpperSubdiff φ x) :=
   (isClosed_upperSubdiff φ x).preimage (innerSL ℝ).continuous
+
 /-- At every point `x : H`, `innerSymmetricSubdiff φ x` is norm-closed in `H`. -/
 theorem isClosed_innerSymmetricSubdiff (φ : H → EReal) (x : H) :
     IsClosed (innerSymmetricSubdiff φ x) :=
   (isClosed_innerLimitingSubdiff φ x).union (isClosed_innerUpperSubdiff φ x)
+
 /-- Localization of `innerSymmetricSubdiff` under eventual equality near `x`. -/
 theorem innerSymmetricSubdiff_congr_nhds {φ₁ φ₂ : H → EReal} {x : H} (hφ : φ₁ =ᶠ[𝓝 x] φ₂) :
     innerSymmetricSubdiff φ₁ x = innerSymmetricSubdiff φ₂ x := by
@@ -484,6 +525,7 @@ theorem innerSymmetricSubdiff_congr_nhds {φ₁ φ₂ : H → EReal} {x : H} (h�
   simp only [mem_innerSymmetricSubdiff_iff, mem_innerLimitingSubdiff_iff,
     mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff,
     limitingSubdiff_congr_of_eventuallyEq hφ, limitingSubdiff_congr_of_eventuallyEq hneg]
+
 /-- Sign reflection symmetry: `innerSymmetricSubdiff (-φ) x = -innerSymmetricSubdiff φ x`. -/
 theorem innerSymmetricSubdiff_neg (φ : H → EReal) (x : H) :
     innerSymmetricSubdiff (-φ) x = -innerSymmetricSubdiff φ x := by
@@ -491,12 +533,14 @@ theorem innerSymmetricSubdiff_neg (φ : H → EReal) (x : H) :
   simp only [mem_innerSymmetricSubdiff_iff, Set.mem_neg,
     mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff, neg_neg]
   exact or_comm
+
 /-- Primal hypograph normal-cone characterization of `innerUpperSubdiff` when `φ x = r`. -/
 theorem mem_innerUpperSubdiff_iff_hypographLinear_mem_limitingNormalCone {φ : H → EReal} {x g : H}
     {r : ℝ} (hr : φ x = (r : EReal)) :
     g ∈ innerUpperSubdiff φ x ↔
       hypographLinear (innerSL ℝ g) ∈ limitingNormalCone (hypograph φ) (x, r) :=
   mem_upperSubdiff_iff_hypographLinear_mem_limitingNormalCone hr
+
 /-- Hilbert $L^2$-product normal-cone characterization of `innerLimitingSubdiff`:
 `g ∈ innerLimitingSubdiff φ x` iff `(g, -1) ∈ innerLimitingNormalCone (WithLp.ofLp ⁻¹' epigraph φ)
 (WithLp.toLp 2 (x, r))` when `φ x = (r : EReal)`. -/
@@ -517,6 +561,7 @@ theorem mem_innerLimitingSubdiff_iff_mem_innerLimitingNormalCone_epigraph {φ : 
     show e (WithLp.toLp 2 (x, r)) = (x, r) from rfl, hcomp,
     ← mem_limitingSubdiff_iff_epigraphLinear_mem_limitingNormalCone hr]
   rfl
+
 /-- Hilbert $L^2$-product normal-cone characterization of `innerUpperSubdiff`:
 `g ∈ innerUpperSubdiff φ x` iff `(-g, 1) ∈ innerLimitingNormalCone (WithLp.ofLp ⁻¹' hypograph φ)
 (WithLp.toLp 2 (x, r))` when `φ x = (r : EReal)`. -/
@@ -626,6 +671,7 @@ theorem innerSymmetricSubdiff_coe_smul_of_ne_zero {f : H → ℝ} {c : ℝ} (hc 
       Set.mem_smul_set_iff_inv_smul_mem₀ hc]
     simp [inv_neg, smul_neg]
   · exact hpos_rule hc_pos
+
 /-- Inclusion `innerSymmetricSubdiff (f · : EReal) x ⊆ clarkeGradSubdiff f x` for a locally
 Lipschitz function `f : H → ℝ` on a real inner product space. -/
 theorem innerSymmetricSubdiff_coe_subset_clarkeGradSubdiff {f : H → ℝ} {x : H}
@@ -645,6 +691,7 @@ theorem innerSymmetricSubdiff_coe_subset_clarkeGradSubdiff {f : H → ℝ} {x : 
     have hcl := hlim_sub hf.neg hv'
     change -v ∈ clarkeGradSubdiff (-f) x at hcl
     rwa [clarkeGradSubdiff_neg, Set.mem_neg, neg_neg] at hcl
+
 /-- Finite-dimensional convex hull identity: for locally Lipschitz `f : H → ℝ`,
 `convexHull ℝ (innerSymmetricSubdiff (f · : EReal) x) = clarkeGradSubdiff f x`. -/
 theorem convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff [FiniteDimensional ℝ H]
@@ -655,6 +702,7 @@ theorem convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff [FiniteDimensi
       (convex_clarkeGradSubdiff f x)) ?_
   rw [clarkeGradSubdiff_eq_convexHull_innerLimitingSubdiff hf]
   exact convexHull_mono (innerLimitingSubdiff_subset_innerSymmetricSubdiff _ x)
+
 /-- Finite-dimensional closed convex hull identity: for locally Lipschitz `f : H → ℝ`,
 `closure (convexHull ℝ (innerSymmetricSubdiff (f · : EReal) x)) = clarkeGradSubdiff f x`. -/
 theorem closure_convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff [FiniteDimensional ℝ H]
@@ -663,6 +711,7 @@ theorem closure_convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff [Finit
       clarkeGradSubdiff f x := by
   rw [convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff hf,
     (isClosed_clarkeGradSubdiff f x).closure_eq]
+
 /-- Nonemptiness of `innerSymmetricSubdiff (f · : EReal) x` for locally Lipschitz `f : H → ℝ` on
 finite-dimensional `H`. -/
 theorem nonempty_innerSymmetricSubdiff_coe [FiniteDimensional ℝ H] {f : H → ℝ} {x : H}
@@ -673,6 +722,7 @@ theorem nonempty_innerSymmetricSubdiff_coe [FiniteDimensional ℝ H] {f : H → 
   have hcl : (clarkeGradSubdiff f x).Nonempty := hf.nonempty_clarkeGradSubdiff
   rw [← convexHull_innerSymmetricSubdiff_coe_eq_clarkeGradSubdiff hf, hne, convexHull_empty] at hcl
   exact Set.not_nonempty_empty hcl
+
 /-- Full real scalar homogeneity of `innerSymmetricSubdiff (f · : EReal)` for ALL `c : ℝ` when `H`
 is finite-dimensional and `f` is locally Lipschitz at `x`. -/
 theorem innerSymmetricSubdiff_coe_smul [FiniteDimensional ℝ H] {f : H → ℝ} {x : H}
@@ -721,6 +771,7 @@ theorem innerFrechetSubdiff_neg_abs_zero :
   have h1' : h * g - (1 / 2 : ℝ) * h ≤ -h := h1
   have h2' : -h * g - (1 / 2 : ℝ) * h ≤ -h := h2
   linarith
+
 /-- Primal limiting subdifferential of `t ↦ -|t|` on `ℝ` at `0` equals `{-1, 1}`. -/
 theorem innerLimitingSubdiff_neg_abs_zero :
     innerLimitingSubdiff (fun t : ℝ ↦ ((-|t| : ℝ) : EReal)) 0 = {(-1 : ℝ), 1} := by
@@ -791,12 +842,14 @@ theorem innerLimitingSubdiff_neg_abs_zero :
         refine (hasDerivAt_id (-((1 : ℝ) / ((n : ℝ) + 1)))).hasFDerivAt.congr_fderiv ?_
         refine ContinuousLinearMap.ext fun v ↦ ?_; simp [innerSL_apply_apply]
       exact hasFDerivAt_mem_frechetSubdiff_coe hderiv
+
 /-- Primal Clarke generalized gradient of `t ↦ -|t|` on `ℝ` at `0` equals `Set.Icc (-1) 1`. -/
 theorem clarkeGradSubdiff_neg_abs_zero :
     clarkeGradSubdiff (fun t : ℝ ↦ -|t|) 0 = Set.Icc (-1) 1 := by
   ext g
   rw [mem_clarkeGradSubdiff_iff, clarkeSubdiff_neg_abs_zero, Set.mem_ofPred_eq]
   simp [innerSL_apply_apply]
+
 /-- Primal upper subdifferential of `t ↦ -|t|` on `ℝ` at `0` equals `Set.Icc (-1) 1`. -/
 theorem innerUpperSubdiff_neg_abs_zero :
     innerUpperSubdiff (fun t : ℝ ↦ ((-|t| : ℝ) : EReal)) 0 = Set.Icc (-1) 1 := by
@@ -824,6 +877,7 @@ theorem innerUpperSubdiff_neg_abs_zero :
   rw [mem_innerUpperSubdiff_iff_neg_mem_innerLimitingSubdiff, heq, hsub]
   have hneg : (fun t : ℝ ↦ |t|) = -(fun t : ℝ ↦ -|t|) := by ext t; simp
   rw [hneg, clarkeGradSubdiff_neg, Set.mem_neg, neg_neg, clarkeGradSubdiff_neg_abs_zero]
+
 /-- Primal symmetric subdifferential of `t ↦ -|t|` on `ℝ` at `0` equals `Set.Icc (-1) 1`,
 exhibiting strict inclusions `innerFrechetSubdiff = ∅ ⊂ innerLimitingSubdiff = {-1, 1} ⊂
 innerSymmetricSubdiff = Set.Icc (-1) 1`. -/
@@ -832,14 +886,17 @@ theorem innerSymmetricSubdiff_neg_abs_zero :
   rw [innerSymmetricSubdiff_def, innerLimitingSubdiff_neg_abs_zero,
     innerUpperSubdiff_neg_abs_zero]
   exact Set.union_eq_right.2 (fun g hg ↦ by rcases hg with rfl | rfl <;> norm_num)
+
 /-- Two-dimensional saddle-cusp test function `ψ(x) = |x 0| - |x 1|` on `EuclideanSpace ℝ (Fin 2)`
 witnessing nonconvexity and simultaneous strict inclusions
 `∂ψ(0) ⊂ ∂_S ψ(0) ⊂ ∂_C ψ(0)`. -/
 noncomputable def saddleCusp (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   |x 0| - |x 1|
+
 /-- Definitional unfolding of `VariationalAnalysis.saddleCusp`. -/
 theorem saddleCusp_def (x : EuclideanSpace ℝ (Fin 2)) :
     saddleCusp x = |x 0| - |x 1| := rfl
+
 /-- Evaluation of `VariationalAnalysis.saddleCusp`. -/
 @[simp, grind =]
 theorem saddleCusp_apply (x : EuclideanSpace ℝ (Fin 2)) :
@@ -847,23 +904,30 @@ theorem saddleCusp_apply (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Coordinate constructor `e2 a b` in `EuclideanSpace ℝ (Fin 2)`. -/
 def e2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![a, b]
+
 /-- Definitional unfolding of `VariationalAnalysis.e2`. -/
 theorem e2_def (a b : ℝ) : e2 a b = WithLp.toLp 2 ![a, b] := rfl
+
 /-- First coordinate evaluation of `VariationalAnalysis.e2`. -/
 @[simp, grind =]
 theorem e2_apply_zero (a b : ℝ) : (e2 a b) 0 = a := rfl
+
 /-- Second coordinate evaluation of `VariationalAnalysis.e2`. -/
 @[simp, grind =]
 theorem e2_apply_one (a b : ℝ) : (e2 a b) 1 = b := rfl
+
 private lemma e2_norm (a b : ℝ) : ‖e2 a b‖ = Real.sqrt (a ^ 2 + b ^ 2) := by
   rw [EuclideanSpace.norm_eq]; simp [Fin.sum_univ_two, e2, Real.norm_eq_abs, sq_abs]
+
 private lemma e2_norm_le (x : EuclideanSpace ℝ (Fin 2)) : |x 0| ≤ ‖x‖ ∧ |x 1| ≤ ‖x‖ :=
   ⟨by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x (0 : Fin 2),
    by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le x (1 : Fin 2)⟩
+
 private lemma inner_e2 (x : EuclideanSpace ℝ (Fin 2)) (a b : ℝ) :
     ⟪x, e2 a b⟫_ℝ = x 0 * a + x 1 * b := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
   simp [e2, mul_comm]
+
 private lemma inner_e2_left (a b : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     ⟪e2 a b, x⟫_ℝ = a * x 0 + b * x 1 := by
   rw [real_inner_comm, inner_e2]; ring

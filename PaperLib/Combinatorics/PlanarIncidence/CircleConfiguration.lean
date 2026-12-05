@@ -522,6 +522,7 @@ end CircleConfigurations
 section CircleWitness
 
 private noncomputable def e0Vec : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
+
 private noncomputable def e1Vec : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 (1 : ℝ)
 
 private lemma e0Vec_ne_e1Vec : e0Vec ≠ e1Vec := fun h ↦ by

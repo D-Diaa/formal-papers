@@ -63,17 +63,21 @@ def gaussianPlanarDensity (α : ℝ) (z : ℂ) : ℝ≥0∞ :=
 /-- Pointwise evaluation of `Complex.gaussianPlanarDensity`. -/
 @[simp, grind =] theorem gaussianPlanarDensity_apply (α : ℝ) (z : ℂ) :
     gaussianPlanarDensity α z = ENNReal.ofReal ((α / π) * Real.exp (-α * ‖z‖ ^ 2)) := rfl
+
 /-- Measurability of the planar Gaussian density `Complex.gaussianPlanarDensity α`. -/
 @[fun_prop] theorem measurable_gaussianPlanarDensity (α : ℝ) :
     Measurable (gaussianPlanarDensity α) := by
   change Measurable (fun z : ℂ ↦ ENNReal.ofReal ((α / π) * Real.exp (-α * ‖z‖ ^ 2)))
   fun_prop
+
 /-- Finiteness of `Complex.gaussianPlanarDensity α z` in `ℝ≥0∞`. -/
 theorem gaussianPlanarDensity_lt_top (α : ℝ) (z : ℂ) : gaussianPlanarDensity α z < ∞ := by
   rw [gaussianPlanarDensity_apply]; exact ENNReal.ofReal_lt_top
+
 /-- Non-infinity of `Complex.gaussianPlanarDensity α z` in `ℝ≥0∞`. -/
 theorem gaussianPlanarDensity_ne_top (α : ℝ) (z : ℂ) : gaussianPlanarDensity α z ≠ ∞ :=
   (gaussianPlanarDensity_lt_top α z).ne
+
 /-- Real value of `Complex.gaussianPlanarDensity α z` for `0 ≤ α`. -/
 theorem toReal_gaussianPlanarDensity {α : ℝ} (hα : 0 ≤ α) (z : ℂ) :
     (gaussianPlanarDensity α z).toReal = (α / π) * Real.exp (-α * ‖z‖ ^ 2) := by
@@ -81,6 +85,7 @@ theorem toReal_gaussianPlanarDensity {α : ℝ} (hα : 0 ≤ α) (z : ℂ) :
 
 /-- The planar Gaussian Borel measure `dμ_α(z) = (α / π) exp(-α |z|²) dA(z)` on `ℂ`. -/
 def gaussianPlanarMeasure (α : ℝ) : Measure ℂ := volume.withDensity (gaussianPlanarDensity α)
+
 /-- Definitional equation for `Complex.gaussianPlanarMeasure`. -/
 theorem gaussianPlanarMeasure_def (α : ℝ) :
     gaussianPlanarMeasure α = volume.withDensity (gaussianPlanarDensity α) := rfl
@@ -430,30 +435,39 @@ namespace BargmannFockSpace
 /-- Normed additive group structure on `BargmannFockSpace α` inherited from `L²(μ_α)`. -/
 instance instNormedAddCommGroup (α : ℝ) : NormedAddCommGroup (BargmannFockSpace α) :=
   inferInstanceAs (NormedAddCommGroup ↥(bargmannFockSubmodule α))
+
 /-- Complex inner product space structure on `BargmannFockSpace α` inherited from `L²(μ_α)`. -/
 instance instInnerProductSpace (α : ℝ) : InnerProductSpace ℂ (BargmannFockSpace α) :=
   inferInstanceAs (InnerProductSpace ℂ ↥(bargmannFockSubmodule α))
+
 /-- Embedding of `BargmannFockSpace α` into the ambient `L²(μ_α)` space. -/
 def toLp (α : ℝ) (f : BargmannFockSpace α) : Lp ℂ 2 (gaussianPlanarMeasure α) :=
   (f : ↥(bargmannFockSubmodule α)).1
+
 /-- Injectivity of the embedding `BargmannFockSpace.toLp α`. -/
 theorem toLp_injective (α : ℝ) : Function.Injective (toLp α) := fun _ _ h ↦ Subtype.ext h
 
 /-- The embedding `toLp α` preserves `0`. -/
 @[simp] theorem toLp_zero (α : ℝ) : toLp α 0 = 0 := rfl
+
 /-- The embedding `toLp α` preserves negation. -/
 @[simp] theorem toLp_neg (α : ℝ) (f : BargmannFockSpace α) : toLp α (-f) = -toLp α f := rfl
+
 /-- The embedding `toLp α` preserves the `L²` norm. -/
 @[simp] theorem norm_toLp (α : ℝ) (f : BargmannFockSpace α) : ‖toLp α f‖ = ‖f‖ := rfl
+
 /-- The embedding `toLp α` preserves addition. -/
 @[simp] theorem toLp_add (α : ℝ) (f g : BargmannFockSpace α) :
     toLp α (f + g) = toLp α f + toLp α g := rfl
+
 /-- The embedding `toLp α` preserves subtraction. -/
 @[simp] theorem toLp_sub (α : ℝ) (f g : BargmannFockSpace α) :
     toLp α (f - g) = toLp α f - toLp α g := rfl
+
 /-- The embedding `toLp α` preserves complex scalar multiplication. -/
 @[simp] theorem toLp_smul (α : ℝ) (c : ℂ) (f : BargmannFockSpace α) :
     toLp α (c • f) = c • toLp α f := rfl
+
 /-- The embedding `toLp α` preserves the `L²` inner product. -/
 @[simp] theorem inner_toLp (α : ℝ) (f g : BargmannFockSpace α) :
     ⟪toLp α f, toLp α g⟫_ℂ = ⟪f, g⟫_ℂ := rfl
@@ -533,6 +547,7 @@ instance instRKHS (α : ℝ) [Fact (0 < α)] : RKHS ℂ (BargmannFockSpace α) �
 def ofEntire {α : ℝ} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPlanarMeasure α)) : BargmannFockSpace α :=
   ⟨hm.toLp f, ⟨f, hf, hm.coeFn_toLp⟩⟩
+
 /-- Definitional equation for `BargmannFockSpace.ofEntire`. -/
 theorem ofEntire_def {α : ℝ} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPlanarMeasure α)) :
@@ -545,24 +560,30 @@ variable {α : ℝ} [hα : Fact (0 < α)]
 /-- Every element of `BargmannFockSpace α` coerces to an entire function on `ℂ`. -/
 @[fun_prop] theorem differentiable (f : BargmannFockSpace α) : Differentiable ℂ (f : ℂ → ℂ) :=
   (f : ↥(bargmannFockSubmodule α)).2.choose_spec.1
+
 /-- Every element of `BargmannFockSpace α` coerces to a continuous function on `ℂ`. -/
 @[fun_prop] theorem continuous (f : BargmannFockSpace α) : Continuous (f : ℂ → ℂ) :=
   (differentiable f).continuous
+
 /-- `(f : ℂ → ℂ)` agrees `gaussianPlanarMeasure α`-almost everywhere with `toLp α f`. -/
 theorem coeFn_ae_eq (f : BargmannFockSpace α) :
     toLp α f =ᵐ[gaussianPlanarMeasure α] (f : ℂ → ℂ) :=
   (f : ↥(bargmannFockSubmodule α)).2.choose_spec.2
+
 /-- Any entire function almost everywhere equal to `toLp α f` agrees with `f` everywhere on `ℂ`. -/
 theorem eq_of_ae_eq (f : BargmannFockSpace α) {g : ℂ → ℂ} (hg : Differentiable ℂ g)
     (hu : toLp α f =ᵐ[gaussianPlanarMeasure α] g) : (f : ℂ → ℂ) = g :=
   Measure.eq_of_ae_eq ((coeFn_ae_eq f).symm.trans hu) (continuous f) hg.continuous
+
 /-- Every `f : BargmannFockSpace α` satisfies `MemLp f 2 (gaussianPlanarMeasure α)`. -/
 theorem memLp (f : BargmannFockSpace α) : MemLp (f : ℂ → ℂ) 2 (gaussianPlanarMeasure α) :=
   (Lp.memLp (toLp α f)).ae_eq (coeFn_ae_eq f)
+
 /-- Pointwise evaluation of `BargmannFockSpace.ofEntire hf hm` agrees with `f`. -/
 @[simp, grind =] theorem ofEntire_apply {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPlanarMeasure α)) (z : ℂ) : ofEntire hf hm z = f z :=
   congrFun (eq_of_ae_eq (ofEntire hf hm) hf hm.coeFn_toLp) z
+
 /-- Function coercion of `BargmannFockSpace.ofEntire hf hm` equals `f`. -/
 @[simp] theorem coe_ofEntire {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hm : MemLp f 2 (gaussianPlanarMeasure α)) :
@@ -587,6 +608,7 @@ theorem norm_sq_eq_integral (f : BargmannFockSpace α) :
 theorem integrable_norm_sq (f : BargmannFockSpace α) :
     Integrable (fun z : ℂ ↦ ‖f z‖ ^ 2) (gaussianPlanarMeasure α) :=
   (memLp_two_iff_integrable_sq_norm (continuous f).aestronglyMeasurable).mp (memLp f)
+
 /-- Integrability of `z ↦ conj (f z) * g z` against `gaussianPlanarMeasure α`. -/
 theorem integrable_conj_mul (f g : BargmannFockSpace α) :
     Integrable (fun z : ℂ ↦ conj (f z) * g z) (gaussianPlanarMeasure α) := by
@@ -673,6 +695,7 @@ variable {α : ℝ} [hα : Fact (0 < α)]
 theorem fockKernel_def (z : ℂ) :
     fockKernel α z = BargmannFockSpace.ofEntire (by fun_prop) (memLp_exp_mul_conj_mul hα.out z) :=
   rfl
+
 /-- Pointwise evaluation `fockKernel α z ζ = exp (α * conj z * ζ)`. -/
 @[simp, grind =] theorem fockKernel_apply (z ζ : ℂ) :
     fockKernel α z ζ = Complex.exp ((α : ℂ) * conj z * ζ) := by simp [fockKernel_def]
@@ -722,10 +745,12 @@ theorem fockKernel_def (z : ℂ) :
 theorem fockKernel_eq_kerFun (z : ℂ) :
     fockKernel α z = RKHS.kerFun (BargmannFockSpace α) z 1 :=
   ext_inner_right ℂ fun _ ↦ by simp [RKHS.kerFun_inner]
+
 /-- Inner product between two Bargmann–Fock reproducing kernels. -/
 theorem inner_fockKernel (z w : ℂ) :
     ⟪fockKernel α z, fockKernel α w⟫_ℂ = Complex.exp ((α : ℂ) * z * conj w) := by
   rw [inner_fockKernel_left, fockKernel_apply]; ring_nf
+
 /-- Norm of `fockKernel α z`. -/
 @[simp] theorem norm_fockKernel (z : ℂ) : ‖fockKernel α z‖ = Real.exp (α / 2 * ‖z‖ ^ 2) := by
   refine (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp ?_
@@ -735,6 +760,7 @@ theorem inner_fockKernel (z w : ℂ) :
       Complex.ofReal_re _,
     sq (Real.exp _), ← Real.exp_add]
   congr 1; ring
+
 /-- Every reproducing kernel vector `fockKernel α z` is nonzero. -/
 theorem fockKernel_ne_zero (z : ℂ) : fockKernel α z ≠ 0 := by
   rw [← norm_ne_zero_iff, norm_fockKernel]; positivity
@@ -752,11 +778,13 @@ variable {α : ℝ} [hα : Fact (0 < α)]
 /-- Definitional equation for `Complex.fockNormKernel`. -/
 theorem fockNormKernel_def (z : ℂ) :
     fockNormKernel α z = NormedSpace.normalize (fockKernel α z) := rfl
+
 /-- Scalar-multiple representation of `fockNormKernel α z` in terms of `fockKernel α z`. -/
 theorem fockNormKernel_eq_smul (z : ℂ) :
     fockNormKernel α z = ((Real.exp (-(α / 2) * ‖z‖ ^ 2) : ℝ) : ℂ) • fockKernel α z := by
   rw [fockNormKernel_def, NormedSpace.normalize, norm_fockKernel, ← Real.exp_neg, neg_mul,
     Complex.coe_smul]
+
 /-- Pointwise evaluation of the normalized Bargmann–Fock reproducing kernel. -/
 @[simp, grind =] theorem fockNormKernel_apply (z ζ : ℂ) :
     fockNormKernel α z ζ =
@@ -764,9 +792,11 @@ theorem fockNormKernel_eq_smul (z : ℂ) :
   rw [fockNormKernel_eq_smul, RKHS.coe_smul, Pi.smul_apply, fockKernel_apply, smul_eq_mul,
     Complex.ofReal_exp, ← Complex.exp_add]
   congr 1; push_cast; ring
+
 /-- Unit norm `‖fockNormKernel α z‖ = 1`. -/
 @[simp] theorem norm_fockNormKernel (z : ℂ) : ‖fockNormKernel α z‖ = 1 :=
   NormedSpace.norm_normalize (fockKernel_ne_zero z)
+
 /-- Reproducing evaluation `⟪fockNormKernel α z, f⟫_ℂ = f z * exp (-(α / 2) * ‖z‖ ^ 2)`. -/
 @[simp, grind =] theorem inner_fockNormKernel_left (z : ℂ) (f : BargmannFockSpace α) :
     ⟪fockNormKernel α z, f⟫_ℂ = f z * Real.exp (-(α / 2) * ‖z‖ ^ 2) := by
@@ -778,6 +808,7 @@ theorem inner_fockNormKernel (z w : ℂ) :
       Complex.exp ((α : ℂ) * z * conj w - ((α / 2 * (‖z‖ ^ 2 + ‖w‖ ^ 2) : ℝ) : ℂ)) := by
   rw [inner_fockNormKernel_left, fockNormKernel_apply, Complex.ofReal_exp, ← Complex.exp_add]
   congr 1; push_cast; ring
+
 /-- Gaussian off-diagonal modulus of the normalized reproducing kernel inner product. -/
 @[grind =] theorem norm_inner_fockNormKernel (z w : ℂ) :
     ‖⟪fockNormKernel α z, fockNormKernel α w⟫_ℂ‖ = Real.exp (-(α / 2) * ‖z - w‖ ^ 2) := by
@@ -810,6 +841,7 @@ theorem norm_apply_le (f : BargmannFockSpace α) (z : ℂ) :
   calc ‖f z‖ = ‖⟪fockKernel α z, f⟫_ℂ‖ := by rw [inner_fockKernel_left]
     _ ≤ ‖fockKernel α z‖ * ‖f‖ := norm_inner_le_norm _ _
     _ = Real.exp (α / 2 * ‖z‖ ^ 2) * ‖f‖ := by rw [norm_fockKernel]
+
 /-- Every element of `BargmannFockSpace α` has entire growth order at most `2`. -/
 theorem orderLE_two (f : BargmannFockSpace α) : TauCeti.OrderLE (f : ℂ → ℂ) 2 :=
   TauCeti.orderLE_def.mpr fun _ hA' ↦
@@ -885,6 +917,7 @@ theorem fockMonomial_def (n : ℕ) :
     fockMonomial α n = BargmannFockSpace.ofEntire
       (f := fun z : ℂ ↦ ((Real.sqrt (α ^ n / n.factorial) : ℝ) : ℂ) * z ^ n)
       (by fun_prop) ((memLp_pow_gaussianPlanarMeasure hα.out n).const_mul _) := rfl
+
 /-- Pointwise evaluation `fockMonomial α n z = √(α ^ n / n!) * z ^ n`. -/
 @[simp, grind =] theorem fockMonomial_apply (n : ℕ) (z : ℂ) :
     fockMonomial α n z = ((Real.sqrt (α ^ n / Nat.factorial n) : ℝ) : ℂ) * z ^ n := by
@@ -981,6 +1014,7 @@ end MonomialAPI
 /-- Orthonormal monomial `HilbertBasis` of `BargmannFockSpace α` (`α > 0`). -/
 def fockMonomialBasis (α : ℝ) [Fact (0 < α)] : HilbertBasis ℕ ℂ (BargmannFockSpace α) :=
   HilbertBasis.mkOfOrthogonalEqBot orthonormal_fockMonomial orthogonal_span_fockMonomial_eq_bot
+
 /-- Coercion of `Complex.fockMonomialBasis α` agrees with `Complex.fockMonomial α`. -/
 @[simp] theorem coe_fockMonomialBasis {α : ℝ} [Fact (0 < α)] :
     ⇑(fockMonomialBasis α) = fockMonomial α := HilbertBasis.coe_mkOfOrthogonalEqBot _ _

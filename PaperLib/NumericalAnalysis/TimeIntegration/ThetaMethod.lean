@@ -68,25 +68,33 @@ noncomputable def thetaWeight (θ : ℝ) (a b : E) : E :=
 
 lemma thetaWeight_def (θ : ℝ) (a b : E) :
     thetaWeight θ a b = ((1 + θ) / 2) • b + ((1 - θ) / 2) • a := rfl
+
 @[simp, grind =] lemma thetaWeight_zero (a b : E) : thetaWeight 0 a b = (1 / 2 : ℝ) • (a + b) := by
   rw [thetaWeight_def, add_zero, sub_zero, smul_add, add_comm]
+
 @[simp, grind =] lemma thetaWeight_one (a b : E) : thetaWeight 1 a b = b := by
   simp only [thetaWeight_def, sub_self, zero_div, zero_smul, add_zero]; norm_num
+
 @[simp, grind =] lemma thetaWeight_neg_one (a b : E) : thetaWeight (-1) a b = a := by
   simp only [thetaWeight_def, add_neg_cancel, zero_div, zero_smul, zero_add]; norm_num
+
 @[simp, grind =] lemma thetaWeight_self (θ : ℝ) (a : E) : thetaWeight θ a a = a := by
   rw [thetaWeight_def, ← add_smul]
   have h : (1 + θ) / 2 + (1 - θ) / 2 = 1 := by ring
   rw [h, one_smul]
+
 lemma thetaWeight_add (θ : ℝ) (a₁ a₂ b₁ b₂ : E) :
     thetaWeight θ (a₁ + a₂) (b₁ + b₂) = thetaWeight θ a₁ b₁ + thetaWeight θ a₂ b₂ := by
   simp only [thetaWeight_def, smul_add]; abel
+
 lemma thetaWeight_smul (θ c : ℝ) (a b : E) :
     thetaWeight θ (c • a) (c • b) = c • thetaWeight θ a b := by
   simp only [thetaWeight_def, smul_add, smul_comm _ c]
+
 lemma thetaWeight_comm_neg (θ : ℝ) (a b : E) : thetaWeight (-θ) a b = thetaWeight θ b a := by
   rw [thetaWeight_def, thetaWeight_def, sub_neg_eq_add, add_comm (((1 + -θ) / 2) • b),
     ← sub_eq_add_neg]
+
 /-- Any `ℝ`-linear map (including `LinearMap` and `ContinuousLinearMap`) commutes with
 `thetaWeight`. -/
 lemma map_thetaWeight {E' F : Type*} [AddCommMonoid E'] [Module ℝ E']
@@ -136,18 +144,24 @@ noncomputable def thetaTime (t₀ dt θ : ℝ) (n : ℕ) : ℝ :=
 
 lemma thetaTime_def (t₀ dt θ : ℝ) (n : ℕ) :
     thetaTime t₀ dt θ n = t₀ + (n : ℝ) * dt + ((1 + θ) / 2) * dt := rfl
+
 @[simp, grind =] lemma thetaTime_zero (t₀ dt : ℝ) (n : ℕ) :
     thetaTime t₀ dt 0 n = t₀ + (n : ℝ) * dt + dt / 2 := by rw [thetaTime_def]; ring
+
 @[simp, grind =] lemma thetaTime_one (t₀ dt : ℝ) (n : ℕ) :
     thetaTime t₀ dt 1 n = t₀ + ((n + 1 : ℕ) : ℝ) * dt := by
   rw [thetaTime_def, Nat.cast_add, Nat.cast_one]; ring
+
 @[simp, grind =] lemma thetaTime_neg_one (t₀ dt : ℝ) (n : ℕ) :
     thetaTime t₀ dt (-1) n = t₀ + (n : ℝ) * dt := by rw [thetaTime_def]; ring
+
 lemma thetaTime_sub_left (t₀ dt θ : ℝ) (n : ℕ) :
     thetaTime t₀ dt θ n - (t₀ + (n : ℝ) * dt) = ((1 + θ) / 2) * dt := by rw [thetaTime_def]; ring
+
 lemma thetaTime_sub_right (t₀ dt θ : ℝ) (n : ℕ) :
     thetaTime t₀ dt θ n - (t₀ + ((n + 1 : ℕ) : ℝ) * dt) = -(((1 - θ) / 2) * dt) := by
   rw [thetaTime_def, Nat.cast_add, Nat.cast_one]; ring
+
 lemma thetaTime_mem_Icc {t₀ dt θ : ℝ} (hdt : 0 ≤ dt) (hθ : θ ∈ Set.Icc (-1 : ℝ) 1) (n : ℕ) :
     thetaTime t₀ dt θ n ∈ Set.Icc (t₀ + (n : ℝ) * dt) (t₀ + ((n + 1 : ℕ) : ℝ) * dt) := by
   rw [Set.mem_Icc, thetaTime_def, Nat.cast_add, Nat.cast_one]
@@ -169,8 +183,10 @@ noncomputable def discreteL2Sq (N : ℕ) (dt θ : ℝ) (u : ℕ → E) : ℝ :=
 
 lemma discreteL2Sq_def (N : ℕ) (dt θ : ℝ) (u : ℕ → E) :
     discreteL2Sq N dt θ u = ∑ n ∈ Finset.range N, ‖thetaWeight θ (u n) (u (n + 1))‖ ^ 2 * dt := rfl
+
 @[simp, grind =] lemma discreteL2Sq_zero (dt θ : ℝ) (u : ℕ → E) : discreteL2Sq 0 dt θ u = 0 := by
   simp only [discreteL2Sq_def, Finset.range_zero, Finset.sum_empty]
+
 lemma discreteL2Sq_nonneg (N : ℕ) {dt : ℝ} (hdt : 0 ≤ dt) (θ : ℝ) (u : ℕ → E) :
     0 ≤ discreteL2Sq N dt θ u := Finset.sum_nonneg fun _ _ ↦ mul_nonneg (sq_nonneg _) hdt
 
@@ -203,6 +219,7 @@ lemma discreteVNormSq_def (N : ℕ) (dt θ : ℝ) (uL2 : ℕ → H) (uH1 : ℕ �
     discreteVNormSq N dt θ uL2 uH1 =
       (Finset.range (N + 1)).sup' Finset.nonempty_range_add_one (fun n ↦ ‖uL2 n‖ ^ 2) +
         discreteL2Sq N dt θ uH1 := rfl
+
 lemma discreteVNormSq_nonneg (N : ℕ) {dt : ℝ} (hdt : 0 ≤ dt) (θ : ℝ)
     (uL2 : ℕ → H) (uH1 : ℕ → V) : 0 ≤ discreteVNormSq N dt θ uL2 uH1 :=
   add_nonneg (sup'_norm_sq_nonneg N uL2) (discreteL2Sq_nonneg N hdt θ uH1)

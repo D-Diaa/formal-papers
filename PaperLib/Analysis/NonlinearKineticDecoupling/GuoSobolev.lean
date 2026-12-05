@@ -479,7 +479,7 @@ lemma torusDeriv_velDeriv_comm {h : UnitAddTorus (Fin d) → EuclideanSpace ℝ 
 
 end PhaseDerivCalculus
 
-/-! ### Section 2: Unfolding `phasePartialDeriv` and Integration by Parts -/
+/-! ### Section 2: Unfolding `phasePartialDeriv` and the Transport Commutator -/
 
 section PhasePartialDerivUnfolding
 

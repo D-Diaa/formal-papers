@@ -893,7 +893,7 @@ public theorem exists_layer_multiFreqMult_hilbert_even_le (d r k : ℕ) (hr : 1 
     rw [hcast, Real.rpow_one]
   rw [hA_back]
 
-/-! ### 3. Dual Even-Exponent Layer Bound & Finite-Box Duality for `q = 2r / (2r - 1)` -/
+/-! ### 3. Dual Even-Exponent Layer Bound -/
 
 /-- **Layerwise adjoint multi-frequency bound at even exponents `2r` (`r ≥ 2`)**, assuming the
 continuous `L^{2r/(2r-1)}(ℝ^d)` Hilbert-valued hypothesis. -/

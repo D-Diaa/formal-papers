@@ -39,32 +39,42 @@ section StabilityDefs
 variable {s : ℕ}
 /-- Canonical complex embedding `A_ℂ` of the Runge–Kutta coefficient matrix `T.matrix`. -/
 def complexMatrix (T : ButcherTableau s) : Matrix (Fin s) (Fin s) ℂ := T.matrix.map Complex.ofReal
+
 /-- Definitional unfolding of `complexMatrix`. -/
 lemma complexMatrix_def (T : ButcherTableau s) :
     T.complexMatrix = T.matrix.map Complex.ofReal := rfl
+
 /-- Entrywise evaluation of `complexMatrix`. -/
 @[simp, grind =] lemma complexMatrix_apply (T : ButcherTableau s) (i j : Fin s) :
     T.complexMatrix i j = (T.matrix i j : ℂ) := rfl
+
 /-- Canonical complex embedding `b_ℂ` of the Runge–Kutta quadrature weights `T.weights`. -/
 def complexWeights (T : ButcherTableau s) : Fin s → ℂ := fun i ↦ (T.weights i : ℂ)
+
 /-- Definitional unfolding of `complexWeights`. -/
 lemma complexWeights_def (T : ButcherTableau s) :
     T.complexWeights = fun i ↦ (T.weights i : ℂ) := rfl
+
 /-- Componentwise evaluation of `complexWeights`. -/
 @[simp, grind =] lemma complexWeights_apply (T : ButcherTableau s) (i : Fin s) :
     T.complexWeights i = (T.weights i : ℂ) := rfl
+
 /-- The complex stage stability pencil `I_s - z • A_ℂ` at `z : ℂ`. -/
 def stabilityPencil (T : ButcherTableau s) (z : ℂ) : Matrix (Fin s) (Fin s) ℂ :=
   1 - z • T.complexMatrix
+
 /-- Definitional unfolding of `stabilityPencil`. -/
 lemma stabilityPencil_def (T : ButcherTableau s) (z : ℂ) :
     T.stabilityPencil z = 1 - z • T.complexMatrix := rfl
+
 /-- At $z = 0$, the stability pencil equals the identity matrix $I_s$. -/
 @[simp, grind =] lemma stabilityPencil_zero (T : ButcherTableau s) :
     T.stabilityPencil 0 = 1 := by simp [stabilityPencil]
+
 /-- Entrywise evaluation of `stabilityPencil`. -/
 @[simp, grind =] lemma stabilityPencil_apply (T : ButcherTableau s) (z : ℂ) (i j : Fin s) :
     T.stabilityPencil z i j = (1 : Matrix (Fin s) (Fin s) ℂ) i j - z * T.matrix i j := rfl
+
 /-- The Runge–Kutta linear stability function `R_T(z) = 1 + z b_ℂᵀ (I_s - z A_ℂ)⁻¹ 1` when
 `IsUnit (T.stabilityPencil z).det`, extended by `0` when `(T.stabilityPencil z).det = 0`. -/
 noncomputable def stabilityFunction (T : ButcherTableau s) (z : ℂ) : ℂ :=
@@ -72,6 +82,7 @@ noncomputable def stabilityFunction (T : ButcherTableau s) (z : ℂ) : ℂ :=
   if IsUnit (T.stabilityPencil z).det then
     1 + z * dotProduct T.complexWeights ((T.stabilityPencil z)⁻¹ *ᵥ 1)
   else 0
+
 /-- Definitional unfolding of `stabilityFunction`. -/
 lemma stabilityFunction_def (T : ButcherTableau s) (z : ℂ) :
     T.stabilityFunction z =
@@ -79,6 +90,7 @@ lemma stabilityFunction_def (T : ButcherTableau s) (z : ℂ) :
       if IsUnit (T.stabilityPencil z).det then
         1 + z * dotProduct T.complexWeights ((T.stabilityPencil z)⁻¹ *ᵥ 1)
       else 0 := rfl
+
 /-- Explicit formula for `stabilityFunction` whenever `IsUnit (T.stabilityPencil z).det`. -/
 lemma stabilityFunction_of_isUnit (T : ButcherTableau s) {z : ℂ}
     (hz : IsUnit (T.stabilityPencil z).det) :
@@ -87,12 +99,14 @@ lemma stabilityFunction_of_isUnit (T : ButcherTableau s) {z : ℂ}
   classical
   rw [stabilityFunction_def]
   exact ite_eq_left hz
+
 /-- Explicit formula for `stabilityFunction` whenever `(T.stabilityPencil z).det ≠ 0`. -/
 @[simp, grind =] lemma stabilityFunction_of_det_ne_zero (T : ButcherTableau s) {z : ℂ}
     (hz : (T.stabilityPencil z).det ≠ 0) :
     T.stabilityFunction z =
       1 + z * dotProduct T.complexWeights ((T.stabilityPencil z)⁻¹ *ᵥ 1) :=
   T.stabilityFunction_of_isUnit (isUnit_iff_ne_zero.mpr hz)
+
 /-- Totalized default value `T.stabilityFunction z = 0` at poles `(T.stabilityPencil z).det = 0`. -/
 @[simp, grind =] lemma stabilityFunction_of_det_eq_zero (T : ButcherTableau s) {z : ℂ}
     (hz : (T.stabilityPencil z).det = 0) : T.stabilityFunction z = 0 := by
@@ -100,81 +114,102 @@ lemma stabilityFunction_of_isUnit (T : ButcherTableau s) {z : ℂ}
   have hnu : ¬ IsUnit (T.stabilityPencil z).det := by simp [hz]
   rw [stabilityFunction_def]
   exact ite_eq_right hnu
+
 /-- At $z = 0$, every Butcher tableau has linear stability value $R_T(0) = 1$. -/
 lemma stabilityFunction_zero (T : ButcherTableau s) : T.stabilityFunction 0 = 1 := by simp
+
 /-- A Butcher tableau `T` is $A$-stable if `(T.stabilityPencil z).det ≠ 0` and
 `‖T.stabilityFunction z‖ ≤ 1` throughout the closed left half-plane `z.re ≤ 0`. -/
 def IsAStable (T : ButcherTableau s) : Prop :=
   ∀ z : ℂ, z.re ≤ 0 → (T.stabilityPencil z).det ≠ 0 ∧ ‖T.stabilityFunction z‖ ≤ 1
+
 /-- Definitional equality unfolding `IsAStable`. -/
 lemma isAStable_def (T : ButcherTableau s) :
     T.IsAStable =
       ∀ z : ℂ, z.re ≤ 0 → (T.stabilityPencil z).det ≠ 0 ∧ ‖T.stabilityFunction z‖ ≤ 1 := rfl
+
 /-- Characterization of `IsAStable` on the closed left half-plane $\mathrm{Re}\,z \le 0$. -/
 @[simp, grind =] lemma isAStable_iff {T : ButcherTableau s} :
     T.IsAStable ↔
       ∀ z : ℂ, z.re ≤ 0 → (T.stabilityPencil z).det ≠ 0 ∧ ‖T.stabilityFunction z‖ ≤ 1 := Iff.rfl
+
 /-- A Butcher tableau `T` is $L$-stable if it is $A$-stable and `R_T(z) → 0` as `|z| → ∞`. -/
 def IsLStable (T : ButcherTableau s) : Prop :=
   T.IsAStable ∧ Filter.Tendsto T.stabilityFunction (Bornology.cobounded ℂ) (𝓝 0)
+
 /-- Definitional equality unfolding `IsLStable`. -/
 lemma isLStable_def (T : ButcherTableau s) :
     T.IsLStable =
       (T.IsAStable ∧ Filter.Tendsto T.stabilityFunction (Bornology.cobounded ℂ) (𝓝 0)) := rfl
+
 /-- Characterization of `IsLStable` as $A$-stability together with decay at infinity. -/
 @[simp, grind =] lemma isLStable_iff {T : ButcherTableau s} :
     T.IsLStable ↔
       T.IsAStable ∧ Filter.Tendsto T.stabilityFunction (Bornology.cobounded ℂ) (𝓝 0) := Iff.rfl
+
 /-- Every $L$-stable Butcher tableau is $A$-stable. -/
 theorem IsLStable.isAStable {T : ButcherTableau s} (h : T.IsLStable) : T.IsAStable := h.1
+
 /-- The symmetric Burrage–Butcher stability matrix
 `M_T(i, j) = b_i a_{ij} + b_j a_{ji} - b_i b_j`. -/
 def burrageButcherMatrix (T : ButcherTableau s) : Matrix (Fin s) (Fin s) ℝ :=
   Matrix.of fun i j ↦
     T.weights i * T.matrix i j + T.weights j * T.matrix j i - T.weights i * T.weights j
+
 /-- Definitional unfolding of `burrageButcherMatrix`. -/
 lemma burrageButcherMatrix_def (T : ButcherTableau s) :
     T.burrageButcherMatrix = Matrix.of fun i j ↦
       T.weights i * T.matrix i j + T.weights j * T.matrix j i - T.weights i * T.weights j := rfl
+
 /-- Entrywise evaluation of `burrageButcherMatrix`. -/
 @[simp, grind =] lemma burrageButcherMatrix_apply (T : ButcherTableau s) (i j : Fin s) :
     T.burrageButcherMatrix i j =
       T.weights i * T.matrix i j + T.weights j * T.matrix j i - T.weights i * T.weights j := rfl
+
 /-- Symmetry (`M_Tᵀ = M_T`) of the Burrage–Butcher stability matrix. -/
 @[simp, grind =] theorem transpose_burrageButcherMatrix (T : ButcherTableau s) :
     T.burrageButcherMatrixᵀ = T.burrageButcherMatrix := by
   ext i j; simp [burrageButcherMatrix_apply]; ring
+
 /-- The real Burrage–Butcher matrix is Hermitian (symmetric). -/
 theorem isHermitian_burrageButcherMatrix (T : ButcherTableau s) :
     T.burrageButcherMatrix.IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   exact T.transpose_burrageButcherMatrix
+
 /-- A Butcher tableau `T` is algebraically stable if `b_i ≥ 0` for all `i` and `M_T` is positive
 semidefinite (`T.burrageButcherMatrix.PosSemidef`). -/
 def IsAlgebraicallyStable (T : ButcherTableau s) : Prop :=
   (∀ i : Fin s, 0 ≤ T.weights i) ∧ T.burrageButcherMatrix.PosSemidef
+
 /-- Definitional equality unfolding `IsAlgebraicallyStable`. -/
 lemma isAlgebraicallyStable_def (T : ButcherTableau s) :
     T.IsAlgebraicallyStable =
       ((∀ i : Fin s, 0 ≤ T.weights i) ∧ T.burrageButcherMatrix.PosSemidef) := rfl
+
 /-- Characterization of `IsAlgebraicallyStable` via non-negative weights and positive
 semidefiniteness of the Burrage–Butcher matrix. -/
 @[simp, grind =] lemma isAlgebraicallyStable_iff {T : ButcherTableau s} :
     T.IsAlgebraicallyStable ↔
       (∀ i : Fin s, 0 ≤ T.weights i) ∧ T.burrageButcherMatrix.PosSemidef := Iff.rfl
+
 /-- A Butcher tableau `T` is a symplectic tableau if `T.burrageButcherMatrix = 0`. -/
 def IsSymplecticTableau (T : ButcherTableau s) : Prop := T.burrageButcherMatrix = 0
+
 /-- Definitional equality unfolding `IsSymplecticTableau`. -/
 lemma isSymplecticTableau_def (T : ButcherTableau s) :
     T.IsSymplecticTableau = (T.burrageButcherMatrix = 0) := rfl
+
 /-- Characterization of `IsSymplecticTableau` as vanishing of the Burrage–Butcher matrix. -/
 @[simp, grind =] lemma isSymplecticTableau_iff {T : ButcherTableau s} :
     T.IsSymplecticTableau ↔ T.burrageButcherMatrix = 0 := Iff.rfl
+
 /-- Entrywise characterization of a symplectic Butcher tableau. -/
 theorem isSymplecticTableau_iff_forall {T : ButcherTableau s} :
     T.IsSymplecticTableau ↔ ∀ i j : Fin s,
       T.weights i * T.matrix i j + T.weights j * T.matrix j i - T.weights i * T.weights j = 0 := by
   rw [isSymplecticTableau_iff, ← Matrix.ext_iff]; simp [burrageButcherMatrix_apply]
+
 /-- A symplectic Butcher tableau with non-negative weights is algebraically stable. -/
 theorem IsSymplecticTableau.isAlgebraicallyStable {T : ButcherTableau s}
     (hsymp : T.IsSymplecticTableau) (hb : ∀ i : Fin s, 0 ≤ T.weights i) :
@@ -194,6 +229,7 @@ theorem det_one_add_vecMulVec {s : ℕ} {K : Type*} [CommRing K] (u v : Fin s �
     simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.replicateCol, Matrix.replicateRow]
   rw [hv, Matrix.det_one_add_mul_comm, Matrix.det_unique]
   simp [Matrix.mul_apply, Matrix.replicateRow, Matrix.replicateCol, dotProduct]
+
 /-- **Invertible Rank-One Determinant Perturbation Formula**: for any commutative ring `K`,
 invertible `W : Matrix (Fin s) (Fin s) K` (`IsUnit W.det`), and `u, v : Fin s → K`,
 `det(W + u vᵀ) = det(W) * (1 + vᵀ W⁻¹ u)`. -/
@@ -212,6 +248,7 @@ theorem det_add_vecMulVec_of_isUnit {s : ℕ} {K : Type*} [CommRing K]
       ext i _; simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.replicateCol]
     rw [hmul, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hW, Matrix.one_mulVec]
   rw [hfac, Matrix.det_mul, Matrix.det_one_add_vecMulVec]
+
 /-- Positive semidefinite real matrices induce non-negative Gram sums
 `0 ≤ ∑_i ∑_j M_{ij} ⟪v_i, v_j⟫` on any real inner product space `H`. -/
 theorem PosSemidef.sum_inner_nonneg {s : ℕ} {H : Type*} [NormedAddCommGroup H]
@@ -259,6 +296,7 @@ theorem stabilityFunction_eq_det_div (T : ButcherTableau s) {z : ℂ}
     ext i j; simp [Matrix.vecMulVec_apply]
   rw [T.stabilityFunction_of_isUnit hu, hsmul, Matrix.det_add_vecMulVec_of_isUnit hu,
     Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul, mul_div_cancel_left₀ _ hz]
+
 /-- **Stiff-Accuracy Decay at Infinity**: if `T.matrix` is invertible (`IsUnit T.matrix.det`) and
 `T` is stiffly accurate at some stage `r : Fin s` (`∀ j, a_{rj} = b_j`), then
 `lim_{|z| → ∞} R_T(z) = 0`. -/
@@ -404,6 +442,7 @@ theorem norm_stageOut_sub_sq (T : ButcherTableau s) {f : H → H} {h : ℝ} {y�
   rw [hcross, hquad]
   simp_rw [burrageButcherMatrix_apply, sub_mul, Finset.sum_sub_distrib]
   ring
+
 /-- **Burrage–Butcher Nonlinear $B$-Stability**: if `T` is algebraically stable, `0 ≤ h`, and `f`
 is dissipative (`⟪f u - f v, u - v⟫ ≤ 0`), then `‖y₁ - y₁'‖ ≤ ‖y₀ - y₀'‖` for all stage
 solutions. -/
@@ -430,6 +469,7 @@ private lemma complex_inner_mul_self (z w : ℂ) : @inner ℝ ℂ _ (z * w) w = 
   rw [show w * (starRingEnd ℂ z * starRingEnd ℂ w) =
     starRingEnd ℂ z * (w * starRingEnd ℂ w) by ring, Complex.mul_conj,
     Complex.normSq_eq_norm_sq, Complex.re_mul_ofReal, Complex.conj_re]
+
 /-- An algebraically stable Butcher tableau with strictly positive weights (`∀ i, 0 < b_i`) has
 nonsingular stability pencil throughout the open left half-plane `z.re < 0`. -/
 theorem det_stabilityPencil_ne_zero_of_re_neg (T : ButcherTableau s)
@@ -466,6 +506,7 @@ theorem det_stabilityPencil_ne_zero_of_re_neg (T : ButcherTableau s)
       ⟨i₀, Finset.mem_univ i₀, mul_neg_of_pos_of_neg (hb_pos i₀)
         (mul_neg_of_neg_of_pos hz (sq_pos_of_pos (norm_pos_iff.mpr hi₀)))⟩
   linarith
+
 /-- **Algebraic Stability Implies $A$-Stability**: if `T` is algebraically stable and
 `(T.stabilityPencil z).det ≠ 0` on `z.re ≤ 0`, then `T` is $A$-stable. -/
 theorem IsAlgebraicallyStable.isAStable {T : ButcherTableau s} (hT : T.IsAlgebraicallyStable)
@@ -630,6 +671,7 @@ theorem hasFDerivAt_stageOut {s : ℕ} (T : ButcherTableau s) {U : Set E} (hU : 
           ((ContinuousLinearMap.proj (R := ℝ) i).comp (fderiv ℝ Y y₀))) y₀ :=
     HasFDerivAt.fun_sum fun i _ ↦ (hYi i).const_smul (T.weights i)
   exact (hasFDerivAt_id y₀).add (hsum.const_smul h)
+
 /-- **Cooper–Lasagni–Sanz-Serna Symplectic Flow Theorem**: if `T` is a symplectic Butcher tableau,
 `f` is differentiable and infinitesimally `ω`-symplectic on open `U ⊆ E`, and `Y : E → Fin s → E`
 is differentiable at `y₀` with `Y y₀ i ∈ U` and solves the stage equation on a neighborhood of
@@ -758,18 +800,22 @@ noncomputable def canonicalSymplecticForm (d : ℕ) :
           map_smul' := fun _ _ ↦ by rw [Matrix.mulVec_smul, dotProduct_smul]; rfl }
       map_add' := fun _ _ ↦ by ext; simp [add_dotProduct]
       map_smul' := fun _ _ ↦ by ext; simp [smul_dotProduct] }
+
 /-- Definitional unfolding of `canonicalSymplecticForm d ξ`. -/
 lemma canonicalSymplecticForm_def (d : ℕ) (ξ : (Fin d ⊕ Fin d) → ℝ) :
     ⇑(canonicalSymplecticForm d ξ) = fun η ↦ dotProduct ξ (Matrix.J (Fin d) ℝ *ᵥ η) := rfl
+
 /-- Evaluation formula $\omega_J(\xi, \eta) = \xi^\top J \eta$ for `canonicalSymplecticForm`. -/
 @[simp, grind =] lemma canonicalSymplecticForm_apply (d : ℕ) (ξ η : (Fin d ⊕ Fin d) → ℝ) :
     canonicalSymplecticForm d ξ η = dotProduct ξ (Matrix.J (Fin d) ℝ *ᵥ η) := rfl
+
 /-- Skew-symmetry `ω_J(u, v) = -ω_J(v, u)` of `canonicalSymplecticForm d`. -/
 theorem canonicalSymplecticForm_skew (d : ℕ) (u v : (Fin d ⊕ Fin d) → ℝ) :
     canonicalSymplecticForm d u v = -canonicalSymplecticForm d v u := by
   simp only [canonicalSymplecticForm_apply]
   rw [dotProduct_comm u, ← Matrix.vecMul_transpose, Matrix.J_transpose, Matrix.vecMul_neg,
     neg_dotProduct, Matrix.dotProduct_mulVec]
+
 /-- **Darboux Matrix Symplecticity Corollary**: on `(Fin d ⊕ Fin d) → ℝ`, the Jacobian matrix `M`
 of a symplectic Runge–Kutta step map satisfies `Mᵀ * J * M = J`. -/
 theorem ButcherTableau.IsSymplecticTableau.darboux_fderiv_stageOut {s d : ℕ}
@@ -824,6 +870,7 @@ theorem exists_modifiedHamiltonian_on_convex {ω : E →L[ℝ] E →L[ℝ] ℝ}
   refine ⟨fun y ↦ K₀ y - K₀ y₀, fun y hy ↦ ?_, sub_self _, fun y hy v ↦ ?_⟩
   · exact ((hK₀ y hy).sub_const (K₀ y₀)).differentiableAt.differentiableWithinAt
   · rw [((hK₀ y hy).sub_const (K₀ y₀)).fderiv]
+
 /-- **Uniqueness of Normalized Potentials on Open Convex Domains**: any two functions `K₁, K₂`
 differentiable on an open convex set `U ⊆ E` with `K₁ y₀ = K₂ y₀` at `y₀ ∈ U` and
 `fderiv ℝ K₁ y = fderiv ℝ K₂ y` throughout `U` coincide on `U`. -/
@@ -848,17 +895,21 @@ section SeparationWitnesses
 /-- The Burrage–Butcher matrix of `implicitMidpointTableau` vanishes identically. -/
 @[simp, grind =] theorem implicitMidpointTableau_burrageButcherMatrix :
     implicitMidpointTableau.burrageButcherMatrix = 0 := by ext i j; simp; ring
+
 /-- The 1-stage Implicit Midpoint (Gauss–Legendre) tableau is symplectic. -/
 theorem implicitMidpointTableau_isSymplecticTableau :
     implicitMidpointTableau.IsSymplecticTableau := implicitMidpointTableau_burrageButcherMatrix
+
 /-- The 1-stage Implicit Midpoint tableau is algebraically stable. -/
 theorem implicitMidpointTableau_isAlgebraicallyStable :
     implicitMidpointTableau.IsAlgebraicallyStable :=
   implicitMidpointTableau_isSymplecticTableau.isAlgebraicallyStable (by simp)
+
 /-- Determinant of the Implicit Midpoint stability pencil: `det(I_1 - z A_ℂ) = 1 - z / 2`. -/
 theorem det_implicitMidpointTableau_stabilityPencil (z : ℂ) :
     (implicitMidpointTableau.stabilityPencil z).det = 1 - z / 2 := by
   rw [Matrix.det_unique]; simp; ring
+
 /-- Explicit `(1, 1)`-Padé formula `R(z) = (1 + z / 2) / (1 - z / 2)` for the Implicit Midpoint
 stability function at `z ≠ 2`. -/
 theorem implicitMidpointTableau_stabilityFunction {z : ℂ} (hz : z ≠ 2) :
@@ -869,6 +920,7 @@ theorem implicitMidpointTableau_stabilityFunction {z : ℂ} (hz : z ≠ 2) :
   rw [implicitMidpointTableau.stabilityFunction_eq_det_div hdet_ne,
     det_implicitMidpointTableau_stabilityPencil]
   congr 1; rw [Matrix.det_unique]; simp; ring
+
 /-- On the imaginary axis `z = i y` (`y : ℝ`), `|R(i y)| = 1` for Implicit Midpoint. -/
 theorem norm_implicitMidpointTableau_stabilityFunction_imag (y : ℝ) :
     ‖implicitMidpointTableau.stabilityFunction (Complex.I * y)‖ = 1 := by
@@ -884,11 +936,13 @@ theorem norm_implicitMidpointTableau_stabilityFunction_imag (y : ℝ) :
   have hnorm_eq : ‖1 + Complex.I * (y : ℂ) / 2‖ = ‖1 - Complex.I * (y : ℂ) / 2‖ := by
     rw [hconj, Complex.norm_conj]
   rw [hnorm_eq, div_self (norm_ne_zero_iff.mpr hne)]
+
 /-- The 1-stage Implicit Midpoint tableau is $A$-stable. -/
 theorem implicitMidpointTableau_isAStable : implicitMidpointTableau.IsAStable := by
   refine implicitMidpointTableau_isAlgebraicallyStable.isAStable fun z hz ↦ ?_
   rw [det_implicitMidpointTableau_stabilityPencil]
   intro h0; have hre := congrArg Complex.re h0; simp at hre; linarith
+
 /-- The 1-stage Implicit Midpoint tableau is NOT $L$-stable (`|R(i y)| = 1` along `i ℝ`). -/
 theorem not_implicitMidpointTableau_isLStable : ¬ implicitMidpointTableau.IsLStable := by
   intro hL
@@ -905,14 +959,17 @@ theorem not_implicitMidpointTableau_isLStable : ¬ implicitMidpointTableau.IsLSt
       fun _ ↦ (1 : ℝ) := funext fun n ↦ norm_implicitMidpointTableau_stabilityFunction_imag n
   rw [h1] at h0
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h0)
+
 /-- Entry formula `M_{00} = 1` for Backward Euler's Burrage–Butcher matrix. -/
 theorem backwardEulerTableau_burrageButcherMatrix_apply (i j : Fin 1) :
     backwardEulerTableau.burrageButcherMatrix i j = 1 := by simp
+
 /-- Backward Euler is NOT a symplectic tableau (`M = (1) ≠ 0`). -/
 theorem not_backwardEulerTableau_isSymplecticTableau :
     ¬ backwardEulerTableau.IsSymplecticTableau := by
   rw [ButcherTableau.isSymplecticTableau_iff_forall]
   intro h; have h00 := h 0 0; simp at h00
+
 /-- Backward Euler is algebraically stable (`b_0 = 1 ≥ 0` and `M = (1) ⪰ 0`). -/
 theorem backwardEulerTableau_isAlgebraicallyStable :
     backwardEulerTableau.IsAlgebraicallyStable := by
@@ -922,10 +979,12 @@ theorem backwardEulerTableau_isAlgebraicallyStable :
   rw [hone]
   exact Matrix.posSemidef_iff_dotProduct_mulVec.mpr
     ⟨Matrix.isHermitian_one, fun x ↦ by simp [dotProduct, mul_self_nonneg]⟩
+
 /-- Determinant of Backward Euler's stability pencil: `det(I_1 - z A_ℂ) = 1 - z`. -/
 theorem det_backwardEulerTableau_stabilityPencil (z : ℂ) :
     (backwardEulerTableau.stabilityPencil z).det = 1 - z := by
   rw [Matrix.det_unique]; simp
+
 /-- Explicit `(0, 1)`-Padé formula `R(z) = (1 - z)⁻¹` for Backward Euler at `z ≠ 1`. -/
 theorem backwardEulerTableau_stabilityFunction {z : ℂ} (hz : z ≠ 1) :
     backwardEulerTableau.stabilityFunction z = (1 - z)⁻¹ := by
@@ -937,22 +996,26 @@ theorem backwardEulerTableau_stabilityFunction {z : ℂ} (hz : z ≠ 1) :
       z • Matrix.vecMulVec 1 backwardEulerTableau.complexWeights).det = 1 := by
     rw [Matrix.det_unique]; simp
   rw [hnum, one_div]
+
 /-- Backward Euler is $A$-stable. -/
 theorem backwardEulerTableau_isAStable : backwardEulerTableau.IsAStable := by
   refine backwardEulerTableau_isAlgebraicallyStable.isAStable fun z hz ↦ ?_
   rw [det_backwardEulerTableau_stabilityPencil]
   intro h0; have hre := congrArg Complex.re h0; simp at hre; linarith
+
 /-- Backward Euler is $L$-stable (`A`-stable and stiffly accurate with `det A = 1`). -/
 theorem backwardEulerTableau_isLStable : backwardEulerTableau.IsLStable := by
   refine ⟨backwardEulerTableau_isAStable,
     backwardEulerTableau.tendsto_stabilityFunction_cobounded_zero ?_ ⟨0, fun _ ↦ by simp⟩⟩
   rw [Matrix.det_unique]; simp
+
 /-- Forward Euler is NOT algebraically stable (`M_{00} = -1 < 0`). -/
 theorem not_forwardEulerTableau_isAlgebraicallyStable :
     ¬ forwardEulerTableau.IsAlgebraicallyStable := by
   intro h
   have hdet := h.2.det_nonneg
   rw [Matrix.det_unique] at hdet; simp at hdet; linarith
+
 /-- Forward Euler is NOT $A$-stable (`|R(-3)| = |-2| = 2 > 1` on `Re(-3) ≤ 0`). -/
 theorem not_forwardEulerTableau_isAStable : ¬ forwardEulerTableau.IsAStable := by
   intro hA
@@ -964,6 +1027,7 @@ theorem not_forwardEulerTableau_isAStable : ¬ forwardEulerTableau.IsAStable := 
   simp only [Fin.sum_univ_one, ButcherTableau.complexWeights_apply,
     forwardEulerTableau_weights_apply, Complex.ofReal_one, Pi.one_apply, dotProduct, mul_one] at h3
   norm_num at h3
+
 /-- Existential separation witnesses on `ButcherTableau 1` for `IsSymplecticTableau`,
 `IsAlgebraicallyStable`, `IsAStable`, and `IsLStable`. -/
 theorem exists_stability_separation_witnesses :

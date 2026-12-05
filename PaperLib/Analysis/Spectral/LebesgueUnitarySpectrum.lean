@@ -52,6 +52,7 @@ namespace MeasureTheory
 /-! ### Private Circle and Reindexing Helpers -/
 
 private local instance instFactTwoPiPosLUS : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
+
 private local instance instFactOnePosLUS : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 
 private def homeomorphCircleSphere : AddCircle (2 * π) ≃ₜ Metric.sphere (0 : ℂ) 1 :=

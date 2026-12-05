@@ -38,12 +38,15 @@ namespace RepresentationTheory.PAdicGroups.CauchySchurEuler
 
 /-- Explicit rank-2 tuple `(x₀, x₁) : Fin 2 → K` avoiding degenerate low-rank `Fin` stages. -/
 def pairTuple {K : Type*} (x₀ x₁ : K) : Fin 2 → K := fun i ↦ if i.1 = 0 then x₀ else x₁
+
 /-- Explicit rank-3 tuple `(x₀, x₁, x₂) : Fin 3 → K` avoiding degenerate low-rank `Fin` stages. -/
 def tripleTuple {K : Type*} (x₀ x₁ x₂ : K) : Fin 3 → K :=
   fun i ↦ if i.1 = 0 then x₀ else if i.1 = 1 then x₁ else x₂
+
 /-- Evaluation of `pairTuple` at indices `0` and `1`. -/
 @[scoped simp] theorem pairTuple_eval {K : Type*} (x₀ x₁ : K) :
     pairTuple x₀ x₁ 0 = x₀ ∧ pairTuple x₀ x₁ 1 = x₁ := ⟨rfl, rfl⟩
+
 /-- Evaluation of `tripleTuple` at indices `0`, `1`, and `2`. -/
 @[scoped simp] theorem tripleTuple_eval {K : Type*} (x₀ x₁ x₂ : K) :
     tripleTuple x₀ x₁ x₂ 0 = x₀ ∧ tripleTuple x₀ x₁ x₂ 1 = x₁ ∧ tripleTuple x₀ x₁ x₂ 2 = x₂ :=
@@ -52,44 +55,58 @@ def tripleTuple {K : Type*} (x₀ x₁ x₂ : K) : Fin 3 → K :=
 /-- Inverse local Rankin–Selberg Euler polynomial `∏_{i, j} (1 - α_i β_j X)` for `GL_n × GL_m`. -/
 def eulerInvFactor {K : Type*} [CommRing K] {n m : ℕ} (α : Fin n → K) (β : Fin m → K) (X : K) : K :=
   ∏ i : Fin n, ∏ j : Fin m, (1 - α i * β j * X)
+
 /-- Local Rankin–Selberg Euler factor `L_v(s, π × π') = (∏_{i, j} (1 - α_i β_j X))⁻¹`. -/
 noncomputable def eulerFactor {K : Type*} [Field K] {n m : ℕ}
     (α : Fin n → K) (β : Fin m → K) (X : K) : K := (eulerInvFactor α β X)⁻¹
+
 /-- Central character Satake eigenvalue `ω_π(ϖ_v) = ∏_i α_i` of an unramified `GL_n` parameter. -/
 def centralCharProd {K : Type*} [CommRing K] {n : ℕ} (α : Fin n → K) : K := ∏ i : Fin n, α i
+
 /-- Central-character inverse Euler factor `1 - ω_π(ϖ_v) ω_{π'}(ϖ_v) X^n` for `GL_n × GL_n`. -/
 def centralInvFactor {K : Type*} [CommRing K] {n : ℕ} (α β : Fin n → K) (X : K) : K :=
   1 - centralCharProd α * centralCharProd β * X ^ n
+
 /-- Mirabolic `Z_n \ A_n` local Rankin–Selberg quotient `(1 - ω_π ω_{π'} X^n) L_v(s, π × π')`. -/
 noncomputable def mirabolicEulerFactor {K : Type*} [Field K] {n : ℕ}
     (α β : Fin n → K) (X : K) : K := centralInvFactor α β X * eulerFactor α β X
+
 /-- Contragredient Satake tuple `α̃_i = α_i⁻¹` over a field `K`. -/
 noncomputable def contragredientTuple {K : Type*} [Field K] {n : ℕ} (α : Fin n → K) : Fin n → K :=
   fun i ↦ (α i)⁻¹
+
 /-- Unramified character twist `c · α` multiplying every Satake root by a scalar `c`. -/
 def twistTuple {K : Type*} [CommRing K] {n : ℕ} (c : K) (α : Fin n → K) : Fin n → K :=
   fun i ↦ c * α i
+
 /-- Isobaric direct-sum Satake tuple `α₁ ⊞ α₂ : Fin (n₁ + n₂) → K` via `Fin.append`. -/
 def isobaricSumTuple {K : Type*} {n₁ n₂ : ℕ}
     (α₁ : Fin n₁ → K) (α₂ : Fin n₂ → K) : Fin (n₁ + n₂) → K := Fin.append α₁ α₂
+
 /-- Local Dedekind zeta inverse factor `1 - X`. -/
 def localZetaInvFactor {K : Type*} [CommRing K] (X : K) : K := 1 - X
+
 /-- Local Dedekind zeta factor `ζ_{F,v}(s) = (1 - X)⁻¹`. -/
 noncomputable def localZetaFactor {K : Type*} [Field K] (X : K) : K := (localZetaInvFactor X)⁻¹
+
 /-- Adjoint `GL_n` inverse Euler polynomial `(∏_{i ≠ j} (1 - α_i α_j⁻¹ X)) (1 - X)^{n - 1}`. -/
 noncomputable def adjointInvFactor {K : Type*} [Field K] {n : ℕ} (α : Fin n → K) (X : K) : K :=
   if 1 ≤ n then
     (∏ i : Fin n, ∏ j ∈ Finset.univ.erase i, (1 - α i * (α j)⁻¹ * X)) * (1 - X) ^ (n - 1)
   else 1
+
 /-- Adjoint `GL_n` local Euler factor `L_v(s, π, Ad) = (adjointInvFactor α X)⁻¹`. -/
 noncomputable def adjointEulerFactor {K : Type*} [Field K] {n : ℕ} (α : Fin n → K) (X : K) : K :=
   (adjointInvFactor α X)⁻¹
+
 /-- At `X = 0`, the inverse Rankin–Selberg polynomial evaluates to `1`. -/
 @[scoped simp] theorem eulerInvFactor_zero {K : Type*} [CommRing K] {n m : ℕ}
     (α : Fin n → K) (β : Fin m → K) : eulerInvFactor α β 0 = 1 := by simp [eulerInvFactor]
+
 /-- At `X = 0`, the local Rankin–Selberg Euler factor evaluates to `1`. -/
 @[scoped simp] theorem eulerFactor_zero {K : Type*} [Field K] {n m : ℕ}
     (α : Fin n → K) (β : Fin m → K) : eulerFactor α β 0 = 1 := by simp [eulerFactor]
+
 /-- At `X = 0` in rank `2 ≤ n`, the central inverse factor evaluates to `1`. -/
 @[scoped simp] theorem centralInvFactor_zero {K : Type*} [CommRing K] {n : ℕ} (hn : 2 ≤ n)
     (α β : Fin n → K) : centralInvFactor α β 0 = 1 := by
@@ -258,22 +275,28 @@ def homogPrefix {K : Type*} [CommRing K] : ℕ → (ℕ → K) → ℕ → K
   | 0, _, 0 => 1
   | 0, _, _ + 1 => 0
   | m + 1, f, d => ∑ kl ∈ Finset.antidiagonal d, f m ^ kl.1 * homogPrefix m f kl.2
+
 /-- Complete homogeneous symmetric polynomial `h_d(α)` of degree `d` in `n` Satake variables. -/
 def completeHomog {K : Type*} [CommRing K] {n : ℕ} (α : Fin n → K) (d : ℕ) : K :=
   homogPrefix n (fun i ↦ if h : i < n then α ⟨i, h⟩ else 0) d
+
 /-- Rank-1 Schur polynomial `s_{(d)}(a) = a^d` for a single scalar Satake root `a : K`. -/
 def schurRankOne {K : Type*} [CommRing K] (a : K) (d : ℕ) : K := a ^ d
+
 /-- Explicit rank-2 complete homogeneous polynomial `h_d(α₀, α₁) = ∑_{p+q=d} α₀^p α₁^q`. -/
 def homogRankTwo {K : Type*} [CommRing K] (α : Fin 2 → K) (d : ℕ) : K :=
   ∑ kl ∈ Finset.antidiagonal d, α 0 ^ kl.1 * α 1 ^ kl.2
+
 /-- Rank-2 Schur polynomial `s_{(a, b)}(α₀, α₁) = (α₀ α₁)^b h_{a-b}(α₀, α₁)` for `b ≤ a`. -/
 def schurRankTwo {K : Type*} [CommRing K] (α : Fin 2 → K) (a b : ℕ) : K :=
   if b ≤ a then (α 0 * α 1) ^ b * homogRankTwo α (a - b) else 0
+
 /-- Two-row Jacobi–Trudi determinant `h_a h_b - h_{a+1} h_{b-1}` associated to `h : ℕ → K`. -/
 def jtTwoRow {K : Type*} [CommRing K] (h : ℕ → K) (a b : ℕ) : K :=
   match b with
   | 0 => h a
   | b' + 1 => if b' + 1 ≤ a then h a * h (b' + 1) - h (a + 1) * h b' else 0
+
 /-- Three-row `GL_3` Schur polynomial `s_{(a, b, c)}(α)` via Gelfand–Tsetlin branching. -/
 def schurRankThree {K : Type*} [CommRing K] (α : Fin 3 → K) (a b c : ℕ) : K :=
   if c ≤ b ∧ b ≤ a then
@@ -350,6 +373,7 @@ theorem homogRankTwo_weyl_and_swap {K : Type*} [CommRing K] (α : Fin 2 → K) (
 /-- Evaluation of `schurRankTwo` on shifted dominant pairs `(b + d, b)`. -/
 @[scoped simp] theorem schurRankTwo_add_left {K : Type*} [CommRing K] (α : Fin 2 → K) (d b : ℕ) :
     schurRankTwo α (b + d) b = (α 0 * α 1) ^ b * homogRankTwo α d := by simp [schurRankTwo]
+
 /-- Evaluation of `schurRankTwo` on mirabolic pairs `(d, 0)`. -/
 @[scoped simp] theorem schurRankTwo_zero_right {K : Type*} [CommRing K] (α : Fin 2 → K) (d : ℕ) :
     schurRankTwo α d 0 = homogRankTwo α d := by simp [schurRankTwo]
@@ -656,15 +680,20 @@ theorem cauchy_degree_two_row {K : Type*} [CommRing K]
 /-- Pairing `⟨2ρ, w⟩ = ∑_{i=0}^{n-1} (n - 1 - 2i) w_i` against the positive root sum of `GL_n`. -/
 def borelRhoDoubled {n : ℕ} (w : Fin n → ℕ) : ℝ :=
   ∑ i : Fin n, ((n : ℝ) - 1 - 2 * (i.1 : ℝ)) * (w i : ℝ)
+
 /-- Half Borel modulus `δ_B(a_w)^{1/2} = q^{-⟨2ρ, w⟩ / 2}` at residue cardinality `q`. -/
 noncomputable def borelHalfModulus {n : ℕ} (q : ℕ) (w : Fin n → ℕ) : ℝ :=
   (q : ℝ) ^ (-borelRhoDoubled w / 2)
+
 /-- Full Borel modulus `δ_B(a_w) = q^{-⟨2ρ, w⟩}` at residue cardinality `q`. -/
 noncomputable def borelModulus {n : ℕ} (q : ℕ) (w : Fin n → ℕ) : ℝ := (q : ℝ) ^ (-borelRhoDoubled w)
+
 /-- Inverse Borel modulus Iwasawa Haar weight `δ_B(a_w)⁻¹ = q^{⟨2ρ, w⟩}` at residue base `q`. -/
 noncomputable def borelInvModulus {n : ℕ} (q : ℕ) (w : Fin n → ℕ) : ℝ := (q : ℝ) ^ borelRhoDoubled w
+
 /-- Central torus shift `μ_i + c` adding a uniform coweight `c` to every coordinate. -/
 def centralShiftWeight {n : ℕ} (μ : Fin n → ℕ) (c : ℕ) : Fin n → ℕ := fun i ↦ μ i + c
+
 /-- Real local Dirichlet variable `X = q^{-s}` parameterized via `Real.rpow`. -/
 noncomputable def localDirichletVar (q : ℕ) (s : ℝ) : ℝ := (q : ℝ) ^ (-s)
 
@@ -1095,16 +1124,20 @@ theorem cauchy_littlewood_gl3_gl2_hasSum {q : ℕ} (hq : 2 ≤ q)
 /-- Casselman–Shalika spherical Whittaker value `W°_π(diag(ϖ^a, ϖ^b))` for `GL_2`. -/
 noncomputable def whittakerValRankTwo (q : ℕ) (α : Fin 2 → ℝ) (a b : ℕ) : ℝ :=
   borelHalfModulus q (pairTuple a b) * schurRankTwo α a b
+
 /-- Unramified `GL_2 × GL_2` Iwasawa Whittaker zeta integrand over `(d, b) : ℕ × ℕ`. -/
 noncomputable def whittakerIntegrandRankTwo (q : ℕ) (α β : Fin 2 → ℝ) (s : ℝ) (db : ℕ × ℕ) : ℝ :=
   whittakerValRankTwo q α (db.2 + db.1) db.2 * whittakerValRankTwo q β (db.2 + db.1) db.2 *
     borelInvModulus q (pairTuple (db.2 + db.1) db.2) * localDirichletVar q s ^ (2 * db.2 + db.1)
+
 /-- Unramified `GL_2 × GL_2` local Whittaker zeta integral `Z_v(s, W°_π, W°_{π'})`. -/
 noncomputable def whittakerLocalZetaRankTwo (q : ℕ) (α β : Fin 2 → ℝ) (s : ℝ) : ℝ :=
   ∑' db : ℕ × ℕ, whittakerIntegrandRankTwo q α β s db
+
 /-- Normalized `GL_2 × GL_2` local zeta integral `Z_v^♮(s) = Z_v(s) / L_v(s, π × π')`. -/
 noncomputable def normalizedLocalZetaRankTwo (q : ℕ) (α β : Fin 2 → ℝ) (s : ℝ) : ℝ :=
   whittakerLocalZetaRankTwo q α β s / eulerFactor α β (localDirichletVar q s)
+
 /-- Identity-element normalization `W°_π(1) = 1` for `whittakerValRankTwo` (`2 ≤ q`). -/
 @[scoped simp] theorem whittakerVal_identity_eq_one {q : ℕ} (hq : 2 ≤ q) (α : Fin 2 → ℝ) :
     whittakerValRankTwo q α 0 0 = 1 := by
@@ -1113,6 +1146,7 @@ noncomputable def normalizedLocalZetaRankTwo (q : ℕ) (α β : Fin 2 → ℝ) (
   unfold whittakerValRankTwo borelHalfModulus borelRhoDoubled
   rw [Fin.sum_univ_two]
   simp [(homogRankTwo_recurrence α 0).1]
+
 /-- Pointwise Borel-modulus cancellation reducing `whittakerIntegrandRankTwo` to the Schur term. -/
 theorem whittakerIntegrandRankTwo_cancel {q : ℕ} (hq : 2 ≤ q)
     (α β : Fin 2 → ℝ) (s : ℝ) (db : ℕ × ℕ) :
@@ -1122,6 +1156,7 @@ theorem whittakerIntegrandRankTwo_cancel {q : ℕ} (hq : 2 ≤ q)
   linear_combination (schurRankTwo α (db.2 + db.1) db.2 * schurRankTwo β (db.2 + db.1) db.2 *
     localDirichletVar q s ^ (2 * db.2 + db.1)) *
     (borel_modulus_haar_cancel hq (pairTuple (db.2 + db.1) db.2) 0).2.1
+
 /-- Unramified `GL_2 × GL_2` Whittaker evaluation `Z_v(s) = L_v(s, π × π')` and `Z_v^♮(s) = 1`. -/
 theorem whittakerLocalZetaRankTwo_eval {q : ℕ} (hq : 2 ≤ q) (α β : Fin 2 → ℝ) (s : ℝ)
     (hconv : ∀ (i j : Fin 2), |α i * β j * localDirichletVar q s| < 1) :
@@ -1149,26 +1184,33 @@ structure UnramifiedRankTwoPacket (K : Type*) where
   satakeRight : Fin 2 → K
   /-- Local Dirichlet variable `X = q_v^{-s}`. -/
   dirichletVar : K
+
 /-- Inverse Euler polynomial attached to an `UnramifiedRankTwoPacket`. -/
 def packetInvEuler {K : Type*} [CommRing K] (P : UnramifiedRankTwoPacket K) : K :=
   eulerInvFactor P.satakeLeft P.satakeRight P.dirichletVar
+
 /-- Local Rankin–Selberg Euler factor attached to an `UnramifiedRankTwoPacket`. -/
 noncomputable def packetEuler {K : Type*} [Field K] (P : UnramifiedRankTwoPacket K) : K :=
   eulerFactor P.satakeLeft P.satakeRight P.dirichletVar
+
 /-- Mirabolic local Euler quotient attached to an `UnramifiedRankTwoPacket`. -/
 noncomputable def packetMirabolicEuler {K : Type*} [Field K] (P : UnramifiedRankTwoPacket K) : K :=
   mirabolicEulerFactor P.satakeLeft P.satakeRight P.dirichletVar
+
 /-- Ground rational `GL_2 × GL_2` Satake packet at prime `q = 2` (`X = 1 / 2`). -/
 def packetPrimeTwo : UnramifiedRankTwoPacket ℚ :=
   ⟨pairTuple (2 / 3) (1 / 2), pairTuple (3 / 4) (-1 / 2), 1 / 2⟩
+
 /-- Ground rational `GL_2 × GL_2` Satake packet at prime `q = 3` (`X = 1 / 3`). -/
 def packetPrimeThree : UnramifiedRankTwoPacket ℚ :=
   ⟨pairTuple (1 / 2) (1 / 3), pairTuple (2 / 3) (-1 / 2), 1 / 3⟩
+
 /-- Field inspection for `packetPrimeTwo` (`q = 2`). -/
 theorem packetPrimeTwo_eval :
     packetPrimeTwo.satakeLeft 0 = 2 / 3 ∧ packetPrimeTwo.satakeLeft 1 = 1 / 2 ∧
       packetPrimeTwo.satakeRight 0 = 3 / 4 ∧ packetPrimeTwo.satakeRight 1 = -1 / 2 := by
   simp [packetPrimeTwo]
+
 /-- Exact rational inverse, full, and mirabolic Euler values for `packetPrimeTwo`. -/
 theorem packetPrimeTwo_euler_values :
     packetPrimeTwo.dirichletVar = 1 / 2 ∧ packetInvEuler packetPrimeTwo = 819 / 1024 ∧
@@ -1178,11 +1220,13 @@ theorem packetPrimeTwo_euler_values :
     mirabolicEulerFactor centralInvFactor centralCharProd eulerFactor eulerInvFactor
   simp only [Fin.prod_univ_two, (pairTuple_eval _ _).1, (pairTuple_eval _ _).2]
   norm_num
+
 /-- Field inspection for `packetPrimeThree` (`q = 3`). -/
 theorem packetPrimeThree_eval :
     packetPrimeThree.satakeLeft 0 = 1 / 2 ∧ packetPrimeThree.satakeLeft 1 = 1 / 3 ∧
       packetPrimeThree.satakeRight 0 = 2 / 3 ∧ packetPrimeThree.satakeRight 1 = -1 / 2 := by
   simp [packetPrimeThree]
+
 /-- Exact rational inverse, full, and mirabolic Euler values for `packetPrimeThree`. -/
 theorem packetPrimeThree_euler_values :
     packetPrimeThree.dirichletVar = 1 / 3 ∧ packetInvEuler packetPrimeThree = 6175 / 6561 ∧
@@ -1196,18 +1240,23 @@ theorem packetPrimeThree_euler_values :
 /-- Ground real `GL_2 × GL_2` Satake packet at prime `q = 3` and `s = 2`. -/
 noncomputable def packetRealPrimeThree : UnramifiedRankTwoPacket ℝ :=
   ⟨pairTuple (3 / 5) (-4 / 5), pairTuple (1 / 3) (-2 / 3), localDirichletVar 3 2⟩
+
 /-- Ground real `GL_2 × GL_2` Satake packet at prime `q = 5` and `s = 1`. -/
 noncomputable def packetRealPrimeFive : UnramifiedRankTwoPacket ℝ :=
   ⟨pairTuple (1 / 2) (3 / 4), pairTuple (-1 / 2) (2 / 5), localDirichletVar 5 1⟩
+
 /-- Unramified Whittaker zeta integral value for `packetRealPrimeThree` (`q = 3, s = 2`). -/
 noncomputable def zetaPrimeThree : ℝ :=
   whittakerLocalZetaRankTwo 3 packetRealPrimeThree.satakeLeft packetRealPrimeThree.satakeRight 2
+
 /-- Normalized local zeta value for `packetRealPrimeThree` (`q = 3, s = 2`). -/
 noncomputable def normZetaPrimeThree : ℝ :=
   normalizedLocalZetaRankTwo 3 packetRealPrimeThree.satakeLeft packetRealPrimeThree.satakeRight 2
+
 /-- Unramified Whittaker zeta integral value for `packetRealPrimeFive` (`q = 5, s = 1`). -/
 noncomputable def zetaPrimeFive : ℝ :=
   whittakerLocalZetaRankTwo 5 packetRealPrimeFive.satakeLeft packetRealPrimeFive.satakeRight 1
+
 /-- Normalized local zeta value for `packetRealPrimeFive` (`q = 5, s = 1`). -/
 noncomputable def normZetaPrimeFive : ℝ :=
   normalizedLocalZetaRankTwo 5 packetRealPrimeFive.satakeLeft packetRealPrimeFive.satakeRight 1
@@ -1370,6 +1419,7 @@ theorem mirabolic_central_factor_discrepancy {q : ℕ} (hq : 2 ≤ q) (α β : F
 /-- Real inverse Euler polynomial for a complex-conjugate self-dual Satake pair `(u ± iv)`. -/
 def conjugateSelfDualInvFactor (u v X : ℝ) : ℝ :=
   (1 - (u ^ 2 + v ^ 2) * X) ^ 2 * (1 - 2 * (u ^ 2 - v ^ 2) * X + (u ^ 2 + v ^ 2) ^ 2 * X ^ 2)
+
 /-- Real local Rankin–Selberg Euler factor for a complex-conjugate self-dual Satake pair. -/
 noncomputable def conjugateSelfDualFactor (u v X : ℝ) : ℝ := (conjugateSelfDualInvFactor u v X)⁻¹
 

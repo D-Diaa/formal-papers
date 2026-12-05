@@ -93,8 +93,10 @@ section CoreDefs
 `f(y) = r * y * (1 - (y / K) ^ θ)` with Malthusian growth rate `r`, carrying capacity `K`, and
 shape exponent `θ`. -/
 def bernoulliVerhulstField (r K θ y : ℝ) : ℝ := r * y * (1 - (y / K) ^ θ)
+
 theorem bernoulliVerhulstField_def (r K θ : ℝ) :
     bernoulliVerhulstField r K θ = fun y ↦ r * y * (1 - (y / K) ^ θ) := rfl
+
 @[simp, grind =] theorem bernoulliVerhulstField_apply (r K θ y : ℝ) :
     bernoulliVerhulstField r K θ y = r * y * (1 - (y / K) ^ θ) := rfl
 
@@ -116,9 +118,11 @@ theorem bernoulliVerhulstField_eq_div_rpow {r K θ y : ℝ} (hy : 0 ≤ y) (hK :
 at `t`. -/
 def IsBernoulliVerhulstSolOn (r K θ : ℝ) (y : ℝ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivWithinAt y (bernoulliVerhulstField r K θ (y t)) s t
+
 theorem isBernoulliVerhulstSolOn_def (r K θ : ℝ) (y : ℝ → ℝ) (s : Set ℝ) :
     IsBernoulliVerhulstSolOn r K θ y s =
       ∀ t ∈ s, HasDerivWithinAt y (bernoulliVerhulstField r K θ (y t)) s t := rfl
+
 @[simp, grind =] theorem isBernoulliVerhulstSolOn_iff (r K θ : ℝ) (y : ℝ → ℝ) (s : Set ℝ) :
     IsBernoulliVerhulstSolOn r K θ y s ↔
       ∀ t ∈ s, HasDerivWithinAt y (bernoulliVerhulstField r K θ (y t)) s t := Iff.rfl
@@ -143,9 +147,11 @@ theorem IsBernoulliVerhulstSolOn.congr {r K θ : ℝ} {y₁ y₂ : ℝ → ℝ} 
 /-- A function `y : ℝ → ℝ` solves the Bernoulli–Verhulst ODE `y' = f_{r,K,θ}(y)` globally on `ℝ`. -/
 def IsBernoulliVerhulstSol (r K θ : ℝ) (y : ℝ → ℝ) : Prop :=
   ∀ t, HasDerivAt y (bernoulliVerhulstField r K θ (y t)) t
+
 theorem isBernoulliVerhulstSol_def (r K θ : ℝ) (y : ℝ → ℝ) :
     IsBernoulliVerhulstSol r K θ y =
       ∀ t, HasDerivAt y (bernoulliVerhulstField r K θ (y t)) t := rfl
+
 @[simp, grind =] theorem isBernoulliVerhulstSol_iff (r K θ : ℝ) (y : ℝ → ℝ) :
     IsBernoulliVerhulstSol r K θ y ↔
       ∀ t, HasDerivAt y (bernoulliVerhulstField r K θ (y t)) t := Iff.rfl
@@ -164,9 +170,11 @@ theorem IsBernoulliVerhulstSol.continuous {r K θ : ℝ} {y : ℝ → ℝ}
 Bernoulli–Verhulst trajectory. -/
 def bernoulliVerhulstDenom (r K θ t₀ y₀ t : ℝ) : ℝ :=
   1 + (y₀ / K) ^ θ * (Real.exp (r * θ * (t - t₀)) - 1)
+
 theorem bernoulliVerhulstDenom_def (r K θ t₀ y₀ : ℝ) :
     bernoulliVerhulstDenom r K θ t₀ y₀ =
       fun t ↦ 1 + (y₀ / K) ^ θ * (Real.exp (r * θ * (t - t₀)) - 1) := rfl
+
 @[grind =] theorem bernoulliVerhulstDenom_apply (r K θ t₀ y₀ t : ℝ) :
     bernoulliVerhulstDenom r K θ t₀ y₀ t =
       1 + (y₀ / K) ^ θ * (Real.exp (r * θ * (t - t₀)) - 1) := rfl
@@ -189,9 +197,11 @@ theorem bernoulliVerhulstDenom_eq_sub_add_mul_exp (r K θ t₀ y₀ t : ℝ) :
 `y(t) = exp (r * (t - t₀)) * y₀ / bernoulliVerhulstDenom r K θ t₀ y₀ t ^ (1 / θ)`. -/
 def bernoulliVerhulstSol (r K θ t₀ y₀ t : ℝ) : ℝ :=
   Real.exp (r * (t - t₀)) * y₀ / bernoulliVerhulstDenom r K θ t₀ y₀ t ^ (1 / θ)
+
 theorem bernoulliVerhulstSol_def (r K θ t₀ y₀ : ℝ) :
     bernoulliVerhulstSol r K θ t₀ y₀ =
       fun t ↦ Real.exp (r * (t - t₀)) * y₀ / bernoulliVerhulstDenom r K θ t₀ y₀ t ^ (1 / θ) := rfl
+
 @[grind =] theorem bernoulliVerhulstSol_apply (r K θ t₀ y₀ t : ℝ) :
     bernoulliVerhulstSol r K θ t₀ y₀ t =
       Real.exp (r * (t - t₀)) * y₀ / bernoulliVerhulstDenom r K θ t₀ y₀ t ^ (1 / θ) := rfl
@@ -836,8 +846,10 @@ theorem bernoulliVerhulstSol_lt_of_theta_lt {r K θ₁ θ₂ t₀ y₀ t : ℝ}
 /-- Inflection level `y_* = K * (1 + θ) ^ (-(1 / θ))` at which `ODE.bernoulliVerhulstField r K θ`
 attains its global maximum on `(0, ∞)` when `r, K, θ > 0`. -/
 def bernoulliVerhulstInflectionLevel (K θ : ℝ) : ℝ := K * (1 + θ) ^ (-(1 / θ))
+
 theorem bernoulliVerhulstInflectionLevel_def (K : ℝ) :
     bernoulliVerhulstInflectionLevel K = fun θ ↦ K * (1 + θ) ^ (-(1 / θ)) := rfl
+
 @[simp, grind =] theorem bernoulliVerhulstInflectionLevel_apply (K θ : ℝ) :
     bernoulliVerhulstInflectionLevel K θ = K * (1 + θ) ^ (-(1 / θ)) := rfl
 

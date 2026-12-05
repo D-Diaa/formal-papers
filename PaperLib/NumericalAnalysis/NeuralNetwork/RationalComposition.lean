@@ -38,21 +38,27 @@ def prependComp : {m k n : ℕ} → RationalANNChain k n → AffineLayer m k →
 @[simp, grind =] lemma length_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) : (c₁.prependComp L₂).length = c₁.length := by
   cases c₁ <;> simp [prependComp]
+
 @[simp, grind =] lemma dimAt_prependComp_succ {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) (i : ℕ) : (c₁.prependComp L₂).dimAt (i + 1) = c₁.dimAt (i + 1) := by
   cases c₁ with | single _ => cases i <;> simp [prependComp] | cons _ _ => simp [prependComp]
+
 @[simp, grind =] lemma maxNumDeg_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) : (c₁.prependComp L₂).maxNumDeg = c₁.maxNumDeg := by
   cases c₁ <;> simp [prependComp]
+
 @[simp, grind =] lemma maxDenDeg_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) : (c₁.prependComp L₂).maxDenDeg = c₁.maxDenDeg := by
   cases c₁ <;> simp [prependComp]
+
 @[simp, grind =] lemma actParamCount_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) : (c₁.prependComp L₂).actParamCount = c₁.actParamCount := by
   cases c₁ <;> simp [prependComp]
+
 @[simp, grind =] theorem realize_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) (x : Fin m → ℝ) :
     (c₁.prependComp L₂).realize x = c₁.realize (L₂.eval x) := by cases c₁ <;> simp [prependComp]
+
 @[simp, grind =] theorem wellDefinedAt_prependComp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (L₂ : AffineLayer m k) (x : Fin m → ℝ) :
     (c₁.prependComp L₂).WellDefinedAt x ↔ c₁.WellDefinedAt (L₂.eval x) := by
@@ -81,14 +87,17 @@ def comp {m k n : ℕ} (c₁ : RationalANNChain k n) :
 
 @[simp, grind =] lemma comp_single {m k n : ℕ} (c₁ : RationalANNChain k n) (L₂ : AffineLayer m k) :
     c₁.comp (single L₂) = c₁.prependComp L₂ := by simp [comp]
+
 @[simp, grind =] lemma comp_cons {m r k n : ℕ} (c₁ : RationalANNChain k n)
     (h₂ : RationalLayer m r) (t₂ : RationalANNChain r k) :
     c₁.comp (cons h₂ t₂) = cons h₂ (c₁.comp t₂) := by simp [comp]
+
 @[simp, grind =] theorem length_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) : (c₁.comp c₂).length = c₁.length + c₂.length - 1 := by
   induction c₂ with
   | single _ => simp
   | cons _ tail₂ ih => have := c₁.one_le_length; have := tail₂.one_le_length; simp [ih]; omega
+
 theorem dimAt_comp {m k n : ℕ} (c₁ : RationalANNChain k n) (c₂ : RationalANNChain m k) (i : ℕ) :
     (c₁.comp c₂).dimAt i =
       if i < c₂.length then c₂.dimAt i else c₁.dimAt (i + 1 - c₂.length) := by
@@ -98,20 +107,25 @@ theorem dimAt_comp {m k n : ℕ} (c₁ : RationalANNChain k n) (c₂ : RationalA
     cases i with | zero => simp | succ i' =>
       simp only [comp_cons, dimAt_cons_succ, length_cons, ih]
       by_cases h : i' < tail₂.length <;> simp [h]
+
 @[simp, grind =] theorem maxNumDeg_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) : (c₁.comp c₂).maxNumDeg = max c₁.maxNumDeg c₂.maxNumDeg := by
   induction c₂ with | single _ => simp | cons _ _ ih => simp [ih]; omega
+
 @[simp, grind =] theorem maxDenDeg_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) : (c₁.comp c₂).maxDenDeg = max c₁.maxDenDeg c₂.maxDenDeg := by
   induction c₂ with | single _ => simp | cons _ _ ih => simp [ih]; omega
+
 @[simp, grind =] theorem actParamCount_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) :
     (c₁.comp c₂).actParamCount = c₁.actParamCount + c₂.actParamCount := by
   induction c₂ with | single _ => simp | cons _ _ ih => simp [ih]; omega
+
 @[simp, grind =] theorem realize_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) (x : Fin m → ℝ) :
     (c₁.comp c₂).realize x = c₁.realize (c₂.realize x) := by
   induction c₂ with | single _ => simp | cons _ _ ih => simp [ih]
+
 @[simp, grind =] theorem wellDefinedAt_comp {m k n : ℕ} (c₁ : RationalANNChain k n)
     (c₂ : RationalANNChain m k) (x : Fin m → ℝ) :
     (c₁.comp c₂).WellDefinedAt x ↔ c₂.WellDefinedAt x ∧ c₁.WellDefinedAt (c₂.realize x) := by
@@ -119,6 +133,7 @@ theorem dimAt_comp {m k n : ℕ} (c₁ : RationalANNChain k n) (c₂ : RationalA
 
 private def lastInDim : {m n : ℕ} → RationalANNChain m n → ℕ
   | m, _, single _ => m | _, _, cons _ tail => lastInDim tail
+
 private lemma lastInDim_eq_dimAt {m n : ℕ} (c : RationalANNChain m n) :
     lastInDim c = c.dimAt (c.length - 1) := by
   induction c with
@@ -127,6 +142,7 @@ private lemma lastInDim_eq_dimAt {m n : ℕ} (c : RationalANNChain m n) :
     have := tail.one_le_length
     rw [lastInDim, ih, length_cons, show tail.length + 1 - 1 = (tail.length - 1) + 1 by omega,
       dimAt_cons_succ]
+
 private lemma affineParamCount_comp_chain :
     ∀ {m k n : ℕ} (c₁ : RationalANNChain k n) (c₂ : RationalANNChain m k),
       (c₁.comp c₂).affineParamCount + c₁.dimAt 1 * (k + 1) + k * (lastInDim c₂ + 1) =
@@ -141,6 +157,7 @@ private lemma affineParamCount_comp_chain :
   | _, _, _, c₁, cons _ tail₂ => by
     have ih := affineParamCount_comp_chain c₁ tail₂
     simp only [comp_cons, affineParamCount_cons, lastInDim] at ih ⊢; omega
+
 private lemma nonzeroAffineParamCount_comp_le_chain :
     ∀ {m k n : ℕ} (c₁ : RationalANNChain k n) (c₂ : RationalANNChain m k),
       (c₁.comp c₂).nonzeroAffineParamCount ≤
@@ -152,9 +169,11 @@ private lemma nonzeroAffineParamCount_comp_le_chain :
     have := Nat.add_le_add_left (nonzeroAffineParamCount_comp_le_chain c₁ tail₂)
       head₂.nonzeroAffineParamCount
     simp only [comp_cons, nonzeroAffineParamCount_cons, lastInDim]; omega
+
 private lemma first_layer_params_le :
     ∀ {m n : ℕ} (c : RationalANNChain m n), c.dimAt 1 * (m + 1) ≤ c.affineParamCount
   | _, _, single _ | _, _, cons _ _ => by simp
+
 private lemma last_layer_params_le :
     ∀ {m n : ℕ} (c : RationalANNChain m n), n * (lastInDim c + 1) ≤ c.affineParamCount
   | _, _, single _ => by simp [lastInDim]
@@ -170,6 +189,7 @@ def extendOne : {m n : ℕ} → RationalANNChain m n → RationalANNChain m n
 lemma length_extendOne {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.length = c.length + 1 := by
   induction c with | single _ => simp [extendOne] | cons _ _ ih => simp [extendOne, ih]
+
 lemma dimAt_extendOne_lt {m n : ℕ} (c : RationalANNChain m n) {k : ℕ}
     (hk : k ≤ c.length) : c.extendOne.dimAt k = c.dimAt k := by
   induction c generalizing k with
@@ -177,33 +197,40 @@ lemma dimAt_extendOne_lt {m n : ℕ} (c : RationalANNChain m n) {k : ℕ}
   | cons _ _ ih => cases k with
     | zero => simp [extendOne]
     | succ _ => simp only [extendOne, dimAt_cons_succ]; exact ih (by simp at hk; omega)
+
 lemma maxNumDeg_extendOne_le {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.maxNumDeg ≤ max 1 c.maxNumDeg := by
   induction c with
   | single L =>
     simpa [extendOne] using le_trans (RationalLayer.maxNumDeg_shared_le L _) (by simp)
   | cons _ _ ih => simp only [extendOne, maxNumDeg_cons] at ih ⊢; omega
+
 lemma maxDenDeg_extendOne {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.maxDenDeg = c.maxDenDeg := by
   induction c with
   | single L => simp [extendOne, RationalLayer.maxDenDeg_shared_zero L]
   | cons _ _ ih => simp [extendOne, ih]
+
 lemma affineParamCount_extendOne {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.affineParamCount = c.affineParamCount + n * (n + 1) := by
   induction c with | single _ => simp [extendOne] | cons _ _ ih => simp [extendOne, ih]; omega
+
 lemma actParamCount_extendOne {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.actParamCount = c.actParamCount + 3 * n := by
   induction c with
   | single _ => simp [extendOne, RationalActivation.paramCount_eq, mul_comm]
   | cons _ _ ih => simp [extendOne, ih]; omega
+
 lemma nonzeroAffineParamCount_extendOne {m n : ℕ} (c : RationalANNChain m n) :
     c.extendOne.nonzeroAffineParamCount = c.nonzeroAffineParamCount + n := by
   induction c with | single _ => simp [extendOne] | cons _ _ ih => simp [extendOne, ih]; omega
+
 theorem realize_extendOne {m n : ℕ} (c : RationalANNChain m n) (x : Fin m → ℝ) :
     c.extendOne.realize x = c.realize x := by
   induction c with
   | single _ => ext i; simp [extendOne, AffineLayer.eval_def]
   | cons _ _ ih => simp [extendOne, ih]
+
 theorem wellDefinedAt_extendOne {m n : ℕ} (c : RationalANNChain m n) (x : Fin m → ℝ) :
     c.extendOne.WellDefinedAt x ↔ c.WellDefinedAt x := by
   induction c with
@@ -219,11 +246,14 @@ def extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) : RationalANNCh
 
 @[simp, grind =] lemma extendDepth_zero {m n : ℕ} (c : RationalANNChain m n) :
     c.extendDepth 0 = c := by simp [extendDepth]
+
 @[simp, grind =] lemma extendDepth_succ {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) :
     c.extendDepth (d + 1) = (c.extendDepth d).extendOne := by simp [extendDepth]
+
 @[simp, grind =] lemma length_extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) :
     (c.extendDepth d).length = c.length + d := by
   induction d with | zero => simp | succ _ ih => rw [extendDepth_succ, length_extendOne, ih]; omega
+
 private lemma dimAt_extendDepth_le {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) {k : ℕ}
     (hk₁ : 1 ≤ k) (hk₂ : k < (c.extendDepth d).length) :
     (c.extendDepth d).dimAt k ≤ max c.maxHiddenWidth n := by
@@ -237,6 +267,7 @@ private lemma dimAt_extendDepth_le {m n : ℕ} (d : ℕ) (c : RationalANNChain m
       · exact ih hlt
       · rw [dimAt_length]; exact le_max_right _ _
     · omega
+
 private lemma hasPosDims_extendDepth {m n : ℕ} (d : ℕ) {c : RationalANNChain m n}
     (hc : c.HasPosDims) : (c.extendDepth d).HasPosDims := by
   induction d with
@@ -246,30 +277,37 @@ private lemma hasPosDims_extendDepth {m n : ℕ} (d : ℕ) {c : RationalANNChain
     rcases Nat.lt_or_eq_of_le hk with hlt | rfl
     · exact (dimAt_extendOne_lt _ (Nat.lt_succ_iff.mp hlt)).symm ▸ ih k (Nat.lt_succ_iff.mp hlt)
     · rw [extendDepth_succ, ← length_extendOne, dimAt_length]; exact outDim_pos_of_hasPosDims hc
+
 @[simp, grind =] lemma maxDenDeg_extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) :
     (c.extendDepth d).maxDenDeg = c.maxDenDeg := by
   induction d with | zero => simp | succ _ ih => simp [maxDenDeg_extendOne, ih]
+
 lemma maxNumDeg_extendDepth_le {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) :
     (c.extendDepth d).maxNumDeg ≤ max 1 c.maxNumDeg := by
   induction d with
   | zero => exact le_max_right _ _
   | succ _ ih => exact le_trans (maxNumDeg_extendOne_le _) (max_le (le_max_left _ _) ih)
+
 @[simp, grind =] lemma affineParamCount_extendDepth {m n : ℕ} (d : ℕ)
     (c : RationalANNChain m n) :
     (c.extendDepth d).affineParamCount = c.affineParamCount + d * (n * (n + 1)) := by
   induction d with | zero => simp | succ _ ih => simp [affineParamCount_extendOne, ih]; ring
+
 @[simp, grind =] lemma actParamCount_extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n) :
     (c.extendDepth d).actParamCount = c.actParamCount + 3 * d * n := by
   induction d with | zero => simp | succ _ ih => simp [actParamCount_extendOne, ih]; ring
+
 @[simp, grind =] lemma nonzeroAffineParamCount_extendDepth {m n : ℕ} (d : ℕ)
     (c : RationalANNChain m n) :
     (c.extendDepth d).nonzeroAffineParamCount = c.nonzeroAffineParamCount + d * n := by
   induction d with
   | zero => simp
   | succ _ ih => simp [nonzeroAffineParamCount_extendOne, ih]; ring
+
 @[simp, grind =] theorem realize_extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n)
     (x : Fin m → ℝ) : (c.extendDepth d).realize x = c.realize x := by
   induction d with | zero => simp | succ _ ih => simp [realize_extendOne, ih]
+
 @[simp, grind =] theorem wellDefinedAt_extendDepth {m n : ℕ} (d : ℕ) (c : RationalANNChain m n)
     (x : Fin m → ℝ) : (c.extendDepth d).WellDefinedAt x ↔ c.WellDefinedAt x := by
   induction d with | zero => simp | succ _ ih => simp [wellDefinedAt_extendOne, ih]
@@ -287,18 +325,23 @@ splicing the final affine layer of `Φ₂` into the first affine transformation 
 
 @[simp, grind =] lemma inDim_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).inDim = Φ₂.inDim := rfl
+
 @[simp, grind =] lemma outDim_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).outDim = Φ₁.outDim := rfl
+
 @[simp, grind =] theorem length_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).length = Φ₁.length + Φ₂.length - 1 := by simp [comp, length_def]
+
 @[simp, grind =] theorem hiddenLength_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).hiddenLength = Φ₁.hiddenLength + Φ₂.hiddenLength := by
   have := Φ₁.one_le_length; have := Φ₂.one_le_length
   rw [hiddenLength_def, Φ₁.hiddenLength_def, Φ₂.hiddenLength_def, length_comp]; omega
+
 theorem dimAt_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) (k : ℕ) :
     (Φ₁.comp Φ₂ h).dimAt k =
       if k < Φ₂.length then Φ₂.dimAt k else Φ₁.dimAt (k + 1 - Φ₂.length) := by
   simp [comp, RationalANNChain.dimAt_comp, dimAt_def, length_def]
+
 @[simp, grind =] theorem maxHiddenWidth_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).maxHiddenWidth = max Φ₁.maxHiddenWidth Φ₂.maxHiddenWidth := by
   have := Φ₁.one_le_length; have := Φ₂.one_le_length
@@ -315,20 +358,25 @@ theorem dimAt_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) 
     have hd : (Φ₁.comp Φ₂ h).dimAt k = Φ₂.dimAt k := by
       rw [dimAt_comp, ite_eq_left_iff.mpr (by omega)]
     exact hd ▸ (Φ₁.comp Φ₂ h).dimAt_le_maxHiddenWidth hk₁ (by rw [length_comp]; omega)
+
 @[simp, grind =] theorem maxNumDeg_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).maxNumDeg = max Φ₁.maxNumDeg Φ₂.maxNumDeg := by simp [comp, maxNumDeg_def]
+
 @[simp, grind =] theorem maxDenDeg_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).maxDenDeg = max Φ₁.maxDenDeg Φ₂.maxDenDeg := by simp [comp, maxDenDeg_def]
+
 @[simp, grind =] theorem maxActDeg_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).maxActDeg = max Φ₁.maxActDeg Φ₂.maxActDeg := by
   rw [maxActDeg_eq_max, maxNumDeg_comp, maxDenDeg_comp, Φ₁.maxActDeg_eq_max, Φ₂.maxActDeg_eq_max]
   omega
+
 theorem hasPosDims_comp {Φ₁ Φ₂ : RationalANN} (h : Φ₁.inDim = Φ₂.outDim)
     (h₁ : Φ₁.HasPosDims) (h₂ : Φ₂.HasPosDims) : (Φ₁.comp Φ₂ h).HasPosDims := by
   rw [hasPosDims_iff] at h₁ h₂ ⊢; intro k hk; rw [length_comp] at hk; rw [dimAt_comp]
   split_ifs with hlt
   · exact h₂ k hlt.le
   · have := Φ₂.one_le_length; exact h₁ (k + 1 - Φ₂.length) (by omega)
+
 @[simp, grind =] theorem actParamCount_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim) :
     (Φ₁.comp Φ₂ h).actParamCount = Φ₁.actParamCount + Φ₂.actParamCount := by
   simp [comp, actParamCount_def]
@@ -420,11 +468,13 @@ theorem paramCount_comp_le {Φ₁ Φ₂ : RationalANN} (h : Φ₁.inDim = Φ₂.
     (x : Fin Φ₂.inDim → ℝ) :
     (Φ₁.comp Φ₂ h).realize x = Φ₁.realize (castVec h (Φ₂.realize x)) := by
   simp [comp, realize_def]
+
 @[simp, grind =] theorem wellDefinedAt_comp (Φ₁ Φ₂ : RationalANN) (h : Φ₁.inDim = Φ₂.outDim)
     (x : Fin Φ₂.inDim → ℝ) :
     (Φ₁.comp Φ₂ h).WellDefinedAt x ↔
       Φ₂.WellDefinedAt x ∧ Φ₁.WellDefinedAt (castVec h (Φ₂.realize x)) := by
   simp [comp, wellDefinedAt_def, realize_def]
+
 theorem wellDefinedOn_comp {Φ₁ Φ₂ : RationalANN} (h : Φ₁.inDim = Φ₂.outDim)
     {s₁ : Set (Fin Φ₁.inDim → ℝ)} {s₂ : Set (Fin Φ₂.inDim → ℝ)}
     (hw₁ : Φ₁.WellDefinedOn s₁) (hw₂ : Φ₂.WellDefinedOn s₂)
@@ -443,13 +493,17 @@ layers (`idAct`) at the output. -/
 
 @[simp, grind =] lemma inDim_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).inDim = Φ.inDim := rfl
+
 @[simp, grind =] lemma outDim_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).outDim = Φ.outDim := rfl
+
 @[simp, grind =] lemma length_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).length = Φ.length + d := by simp [extendDepth, length_def]
+
 @[simp, grind =] lemma hiddenLength_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).hiddenLength = Φ.hiddenLength + d := by
   have := Φ.one_le_length; rw [hiddenLength_def, Φ.hiddenLength_def, length_extendDepth]; omega
+
 lemma maxHiddenWidth_extendDepth_le (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).maxHiddenWidth ≤ max Φ.maxHiddenWidth Φ.outDim := by
   rw [maxHiddenWidth_le_iff]; intro k hk₁ hk₂; rw [length_extendDepth, Φ.length_def] at hk₂
@@ -457,40 +511,51 @@ lemma maxHiddenWidth_extendDepth_le (d : ℕ) (Φ : RationalANN) :
     (by rw [RationalANNChain.length_extendDepth]; exact hk₂)
   simpa [extendDepth, dimAt_mk, Φ.maxHiddenWidth_def, Φ.length_def, Φ.dimAt_def,
     RationalANNChain.maxHiddenWidth_def, Finset.sup_congr rfl fun _ _ ↦ Φ.dimAt_def _] using hsub
+
 lemma maxNumDeg_extendDepth_le (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).maxNumDeg ≤ max 1 Φ.maxNumDeg := by
   simpa [extendDepth, maxNumDeg_def] using RationalANNChain.maxNumDeg_extendDepth_le d Φ.chain
+
 @[simp, grind =] lemma maxDenDeg_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).maxDenDeg = Φ.maxDenDeg := by simp [extendDepth, maxDenDeg_def]
+
 @[simp, grind =] lemma affineParamCount_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).affineParamCount =
       Φ.affineParamCount + d * (Φ.outDim * (Φ.outDim + 1)) := by
   simp [extendDepth, affineParamCount_def]
+
 @[simp, grind =] lemma actParamCount_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).actParamCount = Φ.actParamCount + 3 * d * Φ.outDim := by
   simp [extendDepth, actParamCount_def]
+
 @[simp, grind =] lemma paramCount_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).paramCount = Φ.paramCount + d * (Φ.outDim * (Φ.outDim + 4)) := by
   rw [paramCount_def, Φ.paramCount_def, affineParamCount_extendDepth, actParamCount_extendDepth]
   ring
+
 @[simp, grind =] lemma nonzeroAffineParamCount_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).nonzeroAffineParamCount = Φ.nonzeroAffineParamCount + d * Φ.outDim := by
   simp [extendDepth, nonzeroAffineParamCount_def]
+
 @[simp, grind =] lemma nonzeroParamCount_extendDepth (d : ℕ) (Φ : RationalANN) :
     (Φ.extendDepth d).nonzeroParamCount = Φ.nonzeroParamCount + 4 * d * Φ.outDim := by
   rw [nonzeroParamCount_def, Φ.nonzeroParamCount_def, nonzeroAffineParamCount_extendDepth,
     actParamCount_extendDepth]; ring
+
 @[simp, grind =] theorem realize_extendDepth (d : ℕ) (Φ : RationalANN) (x : Fin Φ.inDim → ℝ) :
     (Φ.extendDepth d).realize x = Φ.realize x := by simp [extendDepth, realize_def]
+
 @[simp, grind =] theorem wellDefinedAt_extendDepth (d : ℕ) (Φ : RationalANN)
     (x : Fin Φ.inDim → ℝ) : (Φ.extendDepth d).WellDefinedAt x ↔ Φ.WellDefinedAt x := by
   simp [extendDepth, wellDefinedAt_def]
+
 @[simp, grind =] theorem wellDefinedOn_extendDepth (d : ℕ) (Φ : RationalANN)
     (s : Set (Fin Φ.inDim → ℝ)) : (Φ.extendDepth d).WellDefinedOn s ↔ Φ.WellDefinedOn s :=
   ⟨fun h ↦ (Φ.wellDefinedOn_def s).mpr fun x hx ↦
       (wellDefinedAt_extendDepth d Φ x).mp (((Φ.extendDepth d).wellDefinedOn_def s).mp h x hx),
    fun h ↦ ((Φ.extendDepth d).wellDefinedOn_def s).mpr fun x hx ↦
       (wellDefinedAt_extendDepth d Φ x).mpr ((Φ.wellDefinedOn_def s).mp h x hx)⟩
+
 theorem hasPosDims_extendDepth (d : ℕ) {Φ : RationalANN} (hΦ : Φ.HasPosDims) :
     (Φ.extendDepth d).HasPosDims := by
   rw [extendDepth, hasPosDims_mk]
@@ -543,23 +608,32 @@ private lemma mulChain_realize (x : Fin 2 → ℝ) : mulChain.realize x 0 = x 0 
 private lemma mulNet_eq_mk : mulNet = ⟨2, 1, mulChain⟩ := rfl
 
 @[simp, grind =] lemma inDim_mulNet : mulNet.inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_mulNet : mulNet.outDim = 1 := rfl
+
 @[simp, grind =] lemma length_mulNet : mulNet.length = 2 := by
   rw [mulNet_eq_mk, length_mk]; simp [mulChain]
+
 @[simp, grind =] lemma hiddenLength_mulNet : mulNet.hiddenLength = 1 := by
   rw [hiddenLength_def, length_mulNet]
+
 @[simp, grind =] lemma dimAt_mulNet_one : mulNet.dimAt 1 = 2 := by
   rw [mulNet_eq_mk, dimAt_mk]; simp [mulChain]
+
 @[simp, grind =] lemma maxHiddenWidth_mulNet : mulNet.maxHiddenWidth = 2 := by
   rw [maxHiddenWidth_def, length_mulNet]; simp
+
 @[simp, grind =] lemma maxNumDeg_mulNet : mulNet.maxNumDeg = 2 := by
   rw [mulNet_eq_mk, maxNumDeg_mk]
   simp [mulChain, RationalLayer.maxNumDeg_shared_of_pos (by decide : 0 < 2)]
+
 @[simp, grind =] lemma maxDenDeg_mulNet : mulNet.maxDenDeg = 0 := by
   rw [mulNet_eq_mk, maxDenDeg_mk]
   simp [mulChain, RationalLayer.maxDenDeg_shared_zero _ RationalActivation.denDeg_sqAct]
+
 @[simp, grind =] lemma maxActDeg_mulNet : mulNet.maxActDeg = 2 := by
   rw [maxActDeg_eq_max, maxNumDeg_mulNet, maxDenDeg_mulNet]; decide
+
 theorem hasPosDims_mulNet : mulNet.HasPosDims := by
   rw [mulNet_eq_mk, hasPosDims_mk]; simp [mulChain]
 
@@ -597,11 +671,15 @@ private lemma divNet_eq_mk : divNet = ⟨2, 1, mulChain.comp divPreChain⟩ := b
   simp only [divNet, comp, mulNet, RationalANNChain.cast_rfl]; rfl
 
 @[simp, grind =] lemma inDim_divNet : divNet.inDim = 2 := rfl
+
 @[simp, grind =] lemma outDim_divNet : divNet.outDim = 1 := rfl
+
 @[simp, grind =] lemma length_divNet : divNet.length = 3 := by
   rw [divNet_eq_mk, length_mk]; simp [mulChain, divPreChain]
+
 @[simp, grind =] lemma hiddenLength_divNet : divNet.hiddenLength = 2 := by
   rw [hiddenLength_def, length_divNet]
+
 theorem maxHiddenWidth_divNet : divNet.maxHiddenWidth = 2 := by
   rw [divNet_eq_mk, maxHiddenWidth_mk, RationalANNChain.maxHiddenWidth_def]
   have hlen : (mulChain.comp divPreChain).length = 3 := by
@@ -612,6 +690,7 @@ theorem maxHiddenWidth_divNet : divNet.maxHiddenWidth = 2 := by
   have hd2 : (mulChain.comp divPreChain).dimAt 2 = 2 := by
     rw [RationalANNChain.dimAt_comp]; simp [divPreChain, mulChain, RationalANNChain.length_cons]
   rw [hd1, hd2, max_self]
+
 theorem maxNumDeg_divNet : divNet.maxNumDeg = 2 := by
   rw [divNet_eq_mk, maxNumDeg_mk, RationalANNChain.maxNumDeg_comp]
   have h1 : mulChain.maxNumDeg = 2 := by simpa [mulNet_eq_mk] using maxNumDeg_mulNet
@@ -619,6 +698,7 @@ theorem maxNumDeg_divNet : divNet.maxNumDeg = 2 := by
   simp only [divPreChain, RationalANNChain.maxNumDeg_cons, RationalANNChain.maxNumDeg_single,
     Nat.max_zero, RationalLayer.maxNumDeg_def, Finset.sup_le_iff]
   intro i _; fin_cases i <;> simp
+
 theorem maxDenDeg_divNet : divNet.maxDenDeg = 1 := by
   rw [divNet_eq_mk, maxDenDeg_mk, RationalANNChain.maxDenDeg_comp]
   have h1 : mulChain.maxDenDeg = 0 := by simpa [mulNet_eq_mk] using maxDenDeg_mulNet
@@ -630,8 +710,10 @@ theorem maxDenDeg_divNet : divNet.maxDenDeg = 1 := by
   · simpa using RationalLayer.denDeg_act_le_maxDenDeg
       ⟨⟨1, 0⟩, fun i ↦ if i = (0 : Fin 2) then RationalActivation.idAct
         else RationalActivation.recipAct⟩ 1
+
 theorem maxActDeg_divNet : divNet.maxActDeg = 2 := by
   rw [maxActDeg_eq_max, maxNumDeg_divNet, maxDenDeg_divNet]; decide
+
 theorem hasPosDims_divNet : divNet.HasPosDims := by
   rw [divNet_eq_mk, hasPosDims_mk, RationalANNChain.hasPosDims_iff]
   intro k hk

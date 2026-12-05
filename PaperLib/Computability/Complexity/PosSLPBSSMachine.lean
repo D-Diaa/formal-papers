@@ -174,33 +174,43 @@ theorem posSLPBSSNumTapes_eq (k k_c k_p : ℕ) : posSLPBSSNumTapes k k_c k_p = 8
 /-- Work-tape index holding the constant `-1` sentinel. -/
 @[expose] def bssTapeNegOne : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨0, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index holding the unary step clock. -/
 @[expose] def bssTapeClock : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨1, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index holding the oracle query buffer. -/
 @[expose] def bssTapeQuery : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨2, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index holding the oracle answer tape. -/
 @[expose] def bssTapeAns : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨3, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index holding the compiled 3-bit SLP bytecode. -/
 @[expose] def bssTapeCode : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨4, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index holding real wire values during bytecode evaluation. -/
 @[expose] def bssTapeVal : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨5, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index for accumulator register A. -/
 @[expose] def bssTapeRegA : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨6, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index for accumulator register B. -/
 @[expose] def bssTapeRegB : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨7, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index for work tape `i` of the simulated oracle Turing machine. -/
 @[expose] def bssTapeTM (i : Fin k) : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨8 + i.val, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index for work tape `i` of the clock-generating Turing machine. -/
 @[expose] def bssTapeClk (i : Fin k_c) : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨8 + k + i.val, by unfold posSLPBSSNumTapes; omega⟩
+
 /-- Work-tape index for work tape `i` of the bytecode compiler Turing machine. -/
 @[expose] def bssTapePrs (i : Fin k_p) : Fin (posSLPBSSNumTapes k k_c k_p) :=
   ⟨8 + k + k_c + i.val, by unfold posSLPBSSNumTapes; omega⟩
@@ -208,33 +218,43 @@ theorem posSLPBSSNumTapes_eq (k k_c k_p : ℕ) : posSLPBSSNumTapes k k_c k_p = 8
 /-- Numeric index of `bssTapeNegOne` is `0`. -/
 @[simp] theorem bssTapeNegOne_val :
     (bssTapeNegOne (k := k) (k_c := k_c) (k_p := k_p)).val = 0 := rfl
+
 /-- Numeric index of `bssTapeClock` is `1`. -/
 @[simp] theorem bssTapeClock_val :
     (bssTapeClock (k := k) (k_c := k_c) (k_p := k_p)).val = 1 := rfl
+
 /-- Numeric index of `bssTapeQuery` is `2`. -/
 @[simp] theorem bssTapeQuery_val :
     (bssTapeQuery (k := k) (k_c := k_c) (k_p := k_p)).val = 2 := rfl
+
 /-- Numeric index of `bssTapeAns` is `3`. -/
 @[simp] theorem bssTapeAns_val :
     (bssTapeAns (k := k) (k_c := k_c) (k_p := k_p)).val = 3 := rfl
+
 /-- Numeric index of `bssTapeCode` is `4`. -/
 @[simp] theorem bssTapeCode_val :
     (bssTapeCode (k := k) (k_c := k_c) (k_p := k_p)).val = 4 := rfl
+
 /-- Numeric index of `bssTapeVal` is `5`. -/
 @[simp] theorem bssTapeVal_val :
     (bssTapeVal (k := k) (k_c := k_c) (k_p := k_p)).val = 5 := rfl
+
 /-- Numeric index of `bssTapeRegA` is `6`. -/
 @[simp] theorem bssTapeRegA_val :
     (bssTapeRegA (k := k) (k_c := k_c) (k_p := k_p)).val = 6 := rfl
+
 /-- Numeric index of `bssTapeRegB` is `7`. -/
 @[simp] theorem bssTapeRegB_val :
     (bssTapeRegB (k := k) (k_c := k_c) (k_p := k_p)).val = 7 := rfl
+
 /-- Numeric index of `bssTapeTM i` is `8 + i.val`. -/
 @[simp] theorem bssTapeTM_val (i : Fin k) :
     (bssTapeTM (k := k) (k_c := k_c) (k_p := k_p) i).val = 8 + i.val := rfl
+
 /-- Numeric index of `bssTapeClk i` is `8 + k + i.val`. -/
 @[simp] theorem bssTapeClk_val (i : Fin k_c) :
     (bssTapeClk (k := k) (k_c := k_c) (k_p := k_p) i).val = 8 + k + i.val := rfl
+
 /-- Numeric index of `bssTapePrs i` is `8 + k + k_c + i.val`. -/
 @[simp] theorem bssTapePrs_val (i : Fin k_p) :
     (bssTapePrs (k := k) (k_c := k_c) (k_p := k_p) i).val = 8 + k + k_c + i.val := rfl
@@ -255,10 +275,13 @@ theorem posSLPBSSNumTapes_eq (k k_c k_p : ℕ) : posSLPBSSNumTapes k k_c k_p = 8
 
 /-- `bssSentSignToOptBool .pos = some true`. -/
 @[simp] theorem bssSentSignToOptBool_pos : bssSentSignToOptBool .pos = some true := rfl
+
 /-- `bssSentSignToOptBool .zero = some false`. -/
 @[simp] theorem bssSentSignToOptBool_zero : bssSentSignToOptBool .zero = some false := rfl
+
 /-- `bssSentSignToOptBool .blank = none`. -/
 @[simp] theorem bssSentSignToOptBool_blank : bssSentSignToOptBool .blank = none := rfl
+
 /-- `bssSentSignToOptBool .neg = none`. -/
 @[simp] theorem bssSentSignToOptBool_neg : bssSentSignToOptBool .neg = none := rfl
 
@@ -290,9 +313,11 @@ theorem posSLPBSSNumTapes_eq (k k_c k_p : ℕ) : posSLPBSSNumTapes k k_c k_p = 8
 /-- `bssOptBoolToOutOp none = .keep`. -/
 @[simp] theorem bssOptBoolToOutOp_none :
     bssOptBoolToOutOp (k := k) (k_c := k_c) (k_p := k_p) none = .keep := rfl
+
 /-- `bssOptBoolToOutOp (some false) = .zero`. -/
 @[simp] theorem bssOptBoolToOutOp_some_false :
     bssOptBoolToOutOp (k := k) (k_c := k_c) (k_p := k_p) (some false) = .zero := rfl
+
 /-- `bssOptBoolToOutOp (some true) = .one`. -/
 @[simp] theorem bssOptBoolToOutOp_some_true :
     bssOptBoolToOutOp (k := k) (k_c := k_c) (k_p := k_p) (some true) = .one := rfl
@@ -306,9 +331,11 @@ theorem posSLPBSSNumTapes_eq (k k_c k_p : ℕ) : posSLPBSSNumTapes k k_c k_p = 8
 
 /-- `bssClampTapeMove sCur 0 = 0`. -/
 @[simp] theorem bssClampTapeMove_zero (sCur : CellSign) : bssClampTapeMove sCur 0 = 0 := rfl
+
 /-- `bssClampTapeMove sCur .neg` clamps left movement at the `-1` sentinel. -/
 theorem bssClampTapeMove_neg (sCur : CellSign) :
     bssClampTapeMove sCur .neg = if sCur = .neg then 0 else -1 := rfl
+
 /-- `bssClampTapeMove sCur .pos` clamps right movement at `.blank`. -/
 theorem bssClampTapeMove_pos (sCur : CellSign) :
     bssClampTapeMove sCur .pos = if sCur = .blank then 0 else 1 := rfl
@@ -581,13 +608,16 @@ theorem bssCfg_workTapeSymbols {S : Type*} {k' : ℕ} {x : List ℝ} (cfg : Cfg 
 
 /-- Map a real cell value `r` to the Boolean bit `decide (0 < r)`. -/
 @[expose] noncomputable def bssRealToBool (r : ℝ) : Bool := decide (0 < r)
+
 /-- Embed a Boolean bit `b` into $\mathbb{R}$ (`true ↦ 1`, `false ↦ 0`). -/
 @[expose] def bssBoolToReal (b : Bool) : ℝ := if b then 1 else 0
 
 /-- `bssBoolToReal false = 0`. -/
 @[simp] theorem bssBoolToReal_false : bssBoolToReal false = 0 := rfl
+
 /-- `bssBoolToReal true = 1`. -/
 @[simp] theorem bssBoolToReal_true : bssBoolToReal true = 1 := rfl
+
 /-- `bssRealToBool` is a left inverse to `bssBoolToReal`. -/
 @[simp] theorem bssRealToBool_bssBoolToReal (b : Bool) :
     bssRealToBool (bssBoolToReal b) = b := by

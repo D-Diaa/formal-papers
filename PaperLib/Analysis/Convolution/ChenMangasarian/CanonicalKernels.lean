@@ -421,7 +421,9 @@ private def triweightG (s : ℝ) : ℝ :=
   (35 / 32 : ℝ) * (s - s ^ 3 + 3 / 5 * s ^ 5 - 1 / 7 * s ^ 7)
 
 private lemma triweightG_zero : triweightG 0 = 0 := by norm_num [triweightG]
+
 private lemma triweightG_one : triweightG 1 = 1 / 2 := by norm_num [triweightG]
+
 private lemma hasDerivAt_triweightG (s : ℝ) :
     HasDerivAt triweightG ((35 / 32 : ℝ) * (1 - s ^ 2) ^ 3) s := by
   have hd := (((((hasDerivAt_id' s).fun_sub (hasDerivAt_pow 3 s)).fun_add
@@ -519,8 +521,11 @@ theorem tsupport_biweightKernel : tsupport biweightKernel = Icc (-1 : ℝ) 1 := 
   exact tsupport_unitBallPolyKernel (by norm_num) (by norm_num)
 
 private def biweightG (s : ℝ) : ℝ := (15 / 16 : ℝ) * (s - 2 / 3 * s ^ 3 + 1 / 5 * s ^ 5)
+
 private lemma biweightG_zero : biweightG 0 = 0 := by norm_num [biweightG]
+
 private lemma biweightG_one : biweightG 1 = 1 / 2 := by norm_num [biweightG]
+
 private lemma hasDerivAt_biweightG (s : ℝ) :
     HasDerivAt biweightG ((15 / 16 : ℝ) * (1 - s ^ 2) ^ 2) s := by
   have hd := ((((hasDerivAt_id' s).fun_sub ((hasDerivAt_pow 3 s).const_mul (2 / 3 : ℝ))).fun_add
@@ -615,8 +620,11 @@ theorem tsupport_epanechnikovKernel : tsupport epanechnikovKernel = Icc (-1 : �
   exact tsupport_unitBallPolyKernel (by norm_num) (by norm_num)
 
 private def epanechnikovG (s : ℝ) : ℝ := (3 / 4 : ℝ) * (s - s ^ 3 / 3)
+
 private lemma epanechnikovG_zero : epanechnikovG 0 = 0 := by norm_num [epanechnikovG]
+
 private lemma epanechnikovG_one : epanechnikovG 1 = 1 / 2 := by norm_num [epanechnikovG]
+
 private lemma hasDerivAt_epanechnikovG (s : ℝ) :
     HasDerivAt epanechnikovG ((3 / 4 : ℝ) * (1 - s ^ 2) ^ 1) s := by
   have hd := ((hasDerivAt_id' s).fun_sub ((hasDerivAt_pow 3 s).div_const 3)).const_mul (3 / 4 : ℝ)

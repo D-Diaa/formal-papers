@@ -64,6 +64,7 @@ instance instIsProbabilityMeasureVertical : IsProbabilityMeasure verticalMeasure
 
 /-- Total mass $\mu_z(\mathbb{R}) = 1$ of `verticalMeasure`. -/
 @[grind =] theorem verticalMeasure_univ : verticalMeasure univ = 1 := measure_univ
+
 /-- Unit mass $\mu_z([0, 1]) = 1$ of the vertical interval `Icc 0 1`. -/
 @[grind =] theorem verticalMeasure_Icc : verticalMeasure (Icc (0 : ℝ) 1) = 1 := by
   rw [verticalMeasure_apply measurableSet_Icc, inter_self, Real.volume_Icc, sub_zero,
@@ -121,9 +122,11 @@ lemma deltaMinExponent_def :
 /-- Strict positivity $\delta_m(\alpha) > 0$ for every $\alpha > 0$. -/
 theorem deltaMinExponent_pos {α : ℝ} (hα : 0 < α) : 0 < deltaMinExponent α :=
   (half_pos hα).trans_le (le_max_left _ _)
+
 /-- Lower-endpoint evaluation $\delta_m(1) = 1$. -/
 @[grind =] theorem deltaMinExponent_one : deltaMinExponent 1 = 1 := by
   rw [deltaMinExponent_apply]; norm_num
+
 /-- Upper-endpoint evaluation $\delta_m(2) = 1$. -/
 @[grind =] theorem deltaMinExponent_two : deltaMinExponent 2 = 1 := by
   rw [deltaMinExponent_apply]; norm_num
@@ -484,6 +487,7 @@ def IsStrongChannelSolutionOn (ν α T : ℝ) (u₀ : UnitAddCircle × ℝ → �
           verticalVelocity (u t) q * ω t q +
           ν * horizFracChannel α (u t) q) * φ t * ψ q.1 * χ q.2) ∂channelMeasure)) =
       φ 0 * ∫ q, u₀ q * ψ q.1 * χ q.2 ∂channelMeasure
+
 /-- Unfolding characterization of `IsStrongChannelSolutionOn`. -/
 @[simp, grind =] lemma isStrongChannelSolutionOn_iff (ν α T : ℝ) (u₀ : UnitAddCircle × ℝ → ℝ)
     (u ω : ℝ → UnitAddCircle × ℝ → ℝ) :

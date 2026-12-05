@@ -323,12 +323,15 @@ def qlctScaleEquiv (M₁ M₂ : Matrix.SpecialLinearGroup (Fin 2) ℝ)
 @[simp] theorem qlctScaleEquiv_apply_zero (M₁ M₂ : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (h₁ : M₁ 0 1 ≠ 0) (h₂ : M₂ 0 1 ≠ 0) (w : EuclideanSpace ℝ (Fin 2)) :
     qlctScaleEquiv M₁ M₂ h₁ h₂ w 0 = w 0 / (2 * Real.pi * M₁ 0 1) := (rfl)
+
 @[simp] theorem qlctScaleEquiv_apply_one (M₁ M₂ : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (h₁ : M₁ 0 1 ≠ 0) (h₂ : M₂ 0 1 ≠ 0) (w : EuclideanSpace ℝ (Fin 2)) :
     qlctScaleEquiv M₁ M₂ h₁ h₂ w 1 = w 1 / (2 * Real.pi * M₂ 0 1) := (rfl)
+
 @[simp] theorem qlctScaleEquiv_symm_apply_zero (M₁ M₂ : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (h₁ : M₁ 0 1 ≠ 0) (h₂ : M₂ 0 1 ≠ 0) (ξ : EuclideanSpace ℝ (Fin 2)) :
     (qlctScaleEquiv M₁ M₂ h₁ h₂).symm ξ 0 = 2 * Real.pi * M₁ 0 1 * ξ 0 := (rfl)
+
 @[simp] theorem qlctScaleEquiv_symm_apply_one (M₁ M₂ : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (h₁ : M₁ 0 1 ≠ 0) (h₂ : M₂ 0 1 ≠ 0) (ξ : EuclideanSpace ℝ (Fin 2)) :
     (qlctScaleEquiv M₁ M₂ h₁ h₂).symm ξ 1 = 2 * Real.pi * M₂ 0 1 * ξ 1 := (rfl)

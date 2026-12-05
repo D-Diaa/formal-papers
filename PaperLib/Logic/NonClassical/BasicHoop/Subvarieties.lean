@@ -69,6 +69,7 @@ variable {L : Type*} [BLAlgebra L]
 
 /-- An element `a` of a BL-algebra `L` is complemented if `a ⊓ neg a = 0` and `a ⊔ neg a = 1`. -/
 @[expose] def IsComplemented (a : L) : Prop := a ⊓ neg a = 0 ∧ a ⊔ neg a = 1
+
 @[grind =] lemma isComplemented_iff {a : L} :
     IsComplemented a ↔ a ⊓ neg a = 0 ∧ a ⊔ neg a = 1 := Iff.rfl
 
@@ -120,7 +121,9 @@ theorem isComplemented_iff_sup_neg_eq_one {a : L} : IsComplemented a ↔ a ⊔ n
 variable (L) in
 /-- The Boolean skeleton of a BL-algebra `L`: the set of all complemented elements of `L`. -/
 @[expose] def booleanSkeleton : Set L := {a : L | IsComplemented a}
+
 lemma booleanSkeleton_def : booleanSkeleton L = {a : L | IsComplemented a} := rfl
+
 @[simp, grind =] lemma mem_booleanSkeleton_iff {a : L} :
     a ∈ booleanSkeleton L ↔ IsComplemented a := Iff.rfl
 
@@ -197,15 +200,21 @@ instance instBooleanAlgebraBooleanSkeleton : BooleanAlgebra (booleanSkeleton L) 
     rw [resid_eq_neg_sup_of_sup_neg_eq_one a.2.2 b.1, sup_comm]
 
 @[simp, grind =] lemma coe_bot_booleanSkeleton : ((⊥ : booleanSkeleton L) : L) = 0 := rfl
+
 @[simp, grind =] lemma coe_top_booleanSkeleton : ((⊤ : booleanSkeleton L) : L) = 1 := rfl
+
 @[simp, grind =] lemma coe_sup_booleanSkeleton (a b : booleanSkeleton L) :
     ((a ⊔ b : booleanSkeleton L) : L) = (a : L) ⊔ (b : L) := rfl
+
 @[simp, grind =] lemma coe_inf_booleanSkeleton (a b : booleanSkeleton L) :
     ((a ⊓ b : booleanSkeleton L) : L) = (a : L) ⊓ (b : L) := rfl
+
 @[simp, grind =] lemma coe_compl_booleanSkeleton (a : booleanSkeleton L) :
     ((aᶜ : booleanSkeleton L) : L) = neg (a : L) := rfl
+
 @[simp, grind =] lemma coe_himp_booleanSkeleton (a b : booleanSkeleton L) :
     ((a ⇨ b : booleanSkeleton L) : L) = ((a : L) ↠ (b : L)) := rfl
+
 @[simp, grind =] lemma coe_sdiff_booleanSkeleton (a b : booleanSkeleton L) :
     ((a \ b : booleanSkeleton L) : L) = (a : L) ⊓ neg (b : L) := rfl
 
@@ -230,6 +239,7 @@ variable {L : Type*} [BLAlgebra L]
 variable (L) in
 /-- A BL-algebra `L` is a product algebra if `neg a ⊔ ((a ↠ (a * b)) ↠ b) = 1` for all `a, b`. -/
 @[expose] def IsProductAlgebra : Prop := ∀ a b : L, neg a ⊔ ((a ↠ (a * b)) ↠ b) = 1
+
 @[grind =] lemma isProductAlgebra_iff :
     IsProductAlgebra L ↔ ∀ a b : L, neg a ⊔ ((a ↠ (a * b)) ↠ b) = 1 := Iff.rfl
 
@@ -518,6 +528,7 @@ variable {H : Type*} [BasicHoop H]
 variable (H) in
 /-- A basic hoop `H` is cancellative if `(a ↠ (a * b)) = b` for all `a, b ∈ H`. -/
 @[expose] def IsCancellativeHoop : Prop := ∀ a b : H, (a ↠ (a * b)) = b
+
 @[grind =] lemma isCancellativeHoop_iff :
     IsCancellativeHoop H ↔ ∀ a b : H, (a ↠ (a * b)) = b := Iff.rfl
 
@@ -530,6 +541,7 @@ theorem isCancellativeHoop_iff_mul_left_cancel :
 variable (H) in
 /-- A basic hoop `H` is a Wajsberg hoop if `((a ↠ b) ↠ b) = ((b ↠ a) ↠ a)` for all `a, b ∈ H`. -/
 @[expose] def IsWajsbergHoop : Prop := ∀ a b : H, ((a ↠ b) ↠ b) = ((b ↠ a) ↠ a)
+
 @[grind =] lemma isWajsbergHoop_iff :
     IsWajsbergHoop H ↔ ∀ a b : H, ((a ↠ b) ↠ b) = ((b ↠ a) ↠ a) := Iff.rfl
 
@@ -564,15 +576,20 @@ theorem IsCancellativeHoop.isWajsbergHoop (h : IsCancellativeHoop H) : IsWajsber
 
 /-- Induced Wajsberg dual addition `a ⊕ b = (a ↠ (a * b)) ↠ b` on a basic hoop `H`. -/
 @[expose] def wajsbergAdd (a b : H) : H := (a ↠ (a * b)) ↠ b
+
 @[grind =] lemma wajsbergAdd_def (a b : H) : wajsbergAdd a b = (a ↠ (a * b)) ↠ b := rfl
+
 @[simp, grind =] lemma wajsbergAdd_one (a : H) : wajsbergAdd a 1 = 1 := by
   rw [wajsbergAdd_def, resid_one]
+
 @[simp, grind =] lemma one_wajsbergAdd (a : H) : wajsbergAdd 1 a = 1 := by
   rw [wajsbergAdd_def, one_mul, one_resid, resid_self]
+
 /-- Left lower bound `a ≤ wajsbergAdd a b` in any basic hoop. -/
 lemma le_wajsbergAdd_left (a b : H) : a ≤ wajsbergAdd a b := by
   rw [wajsbergAdd_def, le_resid_iff, mul_comm, ← le_resid_iff]
   exact resid_le_resid_right (mul_le_right a b) a
+
 /-- Right lower bound `b ≤ wajsbergAdd a b` in any basic hoop. -/
 lemma le_wajsbergAdd_right (a b : H) : b ≤ wajsbergAdd a b := by
   rw [wajsbergAdd_def]; exact le_resid b _
@@ -630,6 +647,7 @@ theorem IsWajsbergHoop.wajsbergAdd_assoc (h : IsWajsbergHoop H) (a b c : H) :
 variable (H) in
 /-- A basic hoop `H` is a Gödel hoop if its multiplication is idempotent: `a * a = a`. -/
 @[expose] def IsGodelHoop : Prop := ∀ a : H, a * a = a
+
 @[grind =] lemma isGodelHoop_iff : IsGodelHoop H ↔ ∀ a : H, a * a = a := Iff.rfl
 
 /-- A basic hoop `H` is a Gödel hoop if and only if `a * b = a ⊓ b` for all `a, b ∈ H`. -/
@@ -646,6 +664,7 @@ theorem IsWajsbergHoop.wajsbergAdd_eq_sup_of_isGodelHoop (hW : IsWajsbergHoop H)
 variable (H) in
 /-- A basic hoop `H` is a generalized Boolean algebra if it is both a Wajsberg and Gödel hoop. -/
 @[expose] def IsGenBooleanAlgebra : Prop := IsWajsbergHoop H ∧ IsGodelHoop H
+
 @[grind =] lemma isGenBooleanAlgebra_iff :
     IsGenBooleanAlgebra H ↔ IsWajsbergHoop H ∧ IsGodelHoop H := Iff.rfl
 
@@ -1171,17 +1190,22 @@ variable {H : Type*} [BasicHoop H]
 
 /-- The `0`-free Boolean component `boolPart a = (a ↠ (a * a)) ↠ a` of `a` in a basic hoop `H`. -/
 @[expose] def boolPart (a : H) : H := (a ↠ (a * a)) ↠ a
+
 lemma boolPart_def (a : H) : boolPart a = (a ↠ (a * a)) ↠ a := rfl
 
 /-- The `0`-free cancellative component `cancPart a = a ↠ (a * a)` of `a` in a basic hoop `H`. -/
 @[expose] def cancPart (a : H) : H := a ↠ (a * a)
+
 lemma cancPart_def (a : H) : cancPart a = (a ↠ (a * a)) := rfl
 
 @[simp, grind =] lemma boolPart_one : boolPart (1 : H) = 1 := by
   rw [boolPart_def, mul_one, resid_self, one_resid]
+
 @[simp, grind =] lemma cancPart_one : cancPart (1 : H) = 1 := by
   rw [cancPart_def, mul_one, resid_self]
+
 lemma le_boolPart (a : H) : a ≤ boolPart a := le_resid a _
+
 lemma le_cancPart (a : H) : a ≤ cancPart a := le_resid_mul a a
 
 end Parts

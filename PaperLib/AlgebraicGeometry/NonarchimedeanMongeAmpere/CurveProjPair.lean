@@ -18,17 +18,22 @@ import TauCeti.Topology.KrullDimension.Irreducible
 
 
 /-!
-# Special-Fiber Degree Formula and Separated Basepoint-Free Pairs on Curve Models
+# Separated Basepoint-Free Pairs and Projective-Line Helpers on Curve Models
 
 Establishes:
 1. Properness special-fiber covering (`opens_eq_top_of_specialFiber_subset`).
-2. Existence of closed points on 1-dimensional special-fiber components avoiding other
-   components (`exists_closedPoint_avoiding_finset`), and finiteness of zero loci of sections
-   nonvanishing at all top-dimensional special-fiber points `S₁(𝒴)`.
-3. Separated basepoint-free pairs `(s₀, s₁)` on projective curve models via a 3-step ample
-   twisting construction (`exists_separated_basepointFree_pair`).
-4. The special-fiber degree formula
-   `deg_K(j^* ℰ) = ∑ η ∈ S₁(𝒴), mult(η) · (ℰ · V_η)` (`eulerDegree_eq_sum_fiberMultiplicity`).
+2. Special-fiber curve geometry: closed points avoiding a finite set
+   (`exists_closedPoint_avoiding_finset`), finiteness of closed subsets avoiding the generic
+   point (`finite_of_isClosed_not_mem_genericPoint`), and specialization from maximal
+   special-fiber points (`exists_maximal_specialFiber_specializes`).
+3. Antichain ample-section separation (`exists_forall_ge_section_nonvanishing_on_antichain`) and
+   separated basepoint-free pairs `(s₀, s₁)` on projective curve models
+   (`exists_separated_basepointFree_pair`).
+4. Curve degree and projective-line base-change helpers: identification of 1-fold Snapper
+   intersection numbers with Euler degree (`snapperIntersection_one_eq_eulerDegree`), base change
+   of `ℙ¹` (`baseChangeProjMap`, `isPullback_baseChangeProjMap`,
+   `pullback_baseChangeProjMap_twistingSheaf`), and the Gauss point specification on `ℙ¹_{K°}`
+   (`projectiveLine_gaussPoint_spec`).
 -/
 
 public section

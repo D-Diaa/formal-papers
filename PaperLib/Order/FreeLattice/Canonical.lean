@@ -211,6 +211,7 @@ def dualOrderIso : FreeLattice α ≃o (FreeLattice α)ᵒᵈ where
 
 @[simp, grind =] lemma dualOrderIso_of (a : α) :
     dualOrderIso (of a) = OrderDual.toDual (of a) := rfl
+
 @[simp, grind =] lemma dualOrderIso_symm_toDual_of (a : α) :
     dualOrderIso.symm (OrderDual.toDual (of a)) = of a := rfl
 
@@ -498,14 +499,19 @@ instance instDistribLattice : DistribLattice (FreeDistribLattice α) where
   le_sup_inf x y z := le_sup_inf (x := x.1) (y := y.1) (z := z.1)
 
 @[simp, grind =] lemma coe_le_coe {x y : FreeDistribLattice α} : x ≤ y ↔ x.1 ≤ y.1 := Iff.rfl
+
 @[simp, grind =] lemma coe_sup (x y : FreeDistribLattice α) : (x ⊔ y).1 = x.1 ⊔ y.1 := rfl
+
 @[simp, grind =] lemma coe_inf (x y : FreeDistribLattice α) : (x ⊓ y).1 = x.1 ⊓ y.1 := rfl
+
 @[ext] lemma ext {x y : FreeDistribLattice α} (h : ∀ v, x.1 v = y.1 v) : x = y :=
   Subtype.ext (funext h)
 
 /-- Canonical inclusion of generators `α` into `FreeDistribLattice α`. -/
 def of (a : α) : FreeDistribLattice α := ⟨fun v ↦ v a, ⟨.var a, rfl⟩⟩
+
 lemma of_def (a : α) : of a = ⟨fun v ↦ v a, ⟨.var a, rfl⟩⟩ := rfl
+
 @[simp, grind =] lemma of_apply (a : α) (v : α → Bool) : (of a).1 v = v a := rfl
 
 /-- The generator inclusion `FreeDistribLattice.of` is injective. -/
@@ -516,15 +522,19 @@ theorem of_injective : Function.Injective (of (α := α)) := by
   exact (by simpa using h1 : b = a).symm
 
 @[simp, grind =] lemma of_inj {a b : α} : of a = of b ↔ a = b := of_injective.eq_iff
+
 /-- `FreeDistribLattice α` is nontrivial whenever `α` is nontrivial. -/
 instance instNontrivial [Nontrivial α] : Nontrivial (FreeDistribLattice α) :=
   of_injective.nontrivial
+
 /-- `FreeDistribLattice α` is finite whenever `α` is finite. -/
 instance instFinite [Finite α] : Finite (FreeDistribLattice α) := by
   let _ := Fintype.ofFinite α; exact Subtype.finite
+
 /-- Finite type structure on `FreeDistribLattice α` when `α` is finite. -/
 noncomputable instance instFintype [Fintype α] : Fintype (FreeDistribLattice α) :=
   Fintype.ofFinite _
+
 /-- Decidable equality on `FreeDistribLattice α` via extensionality on `α → Bool`. -/
 instance instDecidableEq [Fintype α] [DecidableEq α] : DecidableEq (FreeDistribLattice α) :=
   fun x y ↦ decidable_of_iff (x.1 = y.1) Subtype.ext_iff.symm
@@ -711,6 +721,7 @@ noncomputable def lift {D : Type*} [DistribLattice D] :
 
 @[simp, grind =] lemma lift_of {D : Type*} [DistribLattice D] (f : α → D) (a : α) :
     lift f (of a) = f a := congrFun (lift.left_inv f) a
+
 @[simp, grind =] lemma lift_symm_apply {D : Type*} [DistribLattice D]
     (φ : LatticeHom (FreeDistribLattice α) D) (a : α) : lift.symm φ a = φ (of a) := rfl
 
@@ -729,11 +740,14 @@ variable {α : Type*}
 `FreeDistribLattice.of a`. -/
 def toFreeDistrib : LatticeHom (FreeLattice α) (FreeDistribLattice α) :=
   lift FreeDistribLattice.of
+
 lemma toFreeDistrib_def :
     (toFreeDistrib : LatticeHom (FreeLattice α) (FreeDistribLattice α)) =
       lift FreeDistribLattice.of := rfl
+
 @[simp, grind =] lemma toFreeDistrib_of (a : α) :
     toFreeDistrib (of a) = FreeDistribLattice.of a := rfl
+
 @[simp, grind =] lemma toFreeDistrib_mk (t : LatticeTerm α) (v : α → Bool) :
     (toFreeDistrib (mk t)).1 v = t.eval v := by
   induction t with
@@ -849,6 +863,7 @@ def upperBoundFD (d : FreeDistribLattice α) : FreeLattice α :=
 lemma lowerBoundFD_def (d : FreeDistribLattice α) :
     lowerBoundFD d = (Finset.univ.filter fun v : α → Bool ↦ d.1 v = true).sup fun v ↦
       (Finset.univ.filter fun a : α ↦ v a = true).inf of := rfl
+
 lemma upperBoundFD_def (d : FreeDistribLattice α) :
     upperBoundFD d = (Finset.univ.filter fun v : α → Bool ↦ d.1 v = false).inf fun v ↦
       (Finset.univ.filter fun a : α ↦ v a = false).sup of := rfl

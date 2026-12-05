@@ -180,23 +180,28 @@ theorem optimisticGradPrev_def (K : Set H) (hne : K.Nonempty) (hcomp : IsComplet
 @[simp, grind =] theorem optimisticGradSeq_zero (K : Set H) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) :
     optimisticGradSeq K hne hcomp hconv F α z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem optimisticGradPrev_zero (K : Set H) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) :
     optimisticGradPrev K hne hcomp hconv F α z₀ 0 = z₀ := rfl
+
 @[simp, grind =] theorem optimisticGradPrev_succ (K : Set H) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) (k : ℕ) :
     optimisticGradPrev K hne hcomp hconv F α z₀ (k + 1) =
       optimisticGradSeq K hne hcomp hconv F α z₀ k := rfl
+
 @[simp, grind =] theorem optimisticGradSeq_succ (K : Set H) (hne : K.Nonempty)
     (hcomp : IsComplete K) (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) (k : ℕ) :
     optimisticGradSeq K hne hcomp hconv F α z₀ (k + 1) =
       optimisticGradStep K hne hcomp hconv F α
         (optimisticGradSeq K hne hcomp hconv F α z₀ k)
         (optimisticGradPrev K hne hcomp hconv F α z₀ k) := rfl
+
 theorem optimisticGradSeq_one (K : Set H) (hne : K.Nonempty) (hcomp : IsComplete K)
     (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) :
     optimisticGradSeq K hne hcomp hconv F α z₀ 1 =
       optimisticGradStep K hne hcomp hconv F α z₀ z₀ := rfl
+
 theorem optimisticGradSeq_succ_succ (K : Set H) (hne : K.Nonempty) (hcomp : IsComplete K)
     (hconv : Convex ℝ K) (F : H → H) (α : ℝ) (z₀ : H) (k : ℕ) :
     optimisticGradSeq K hne hcomp hconv F α z₀ (k + 2) =

@@ -76,18 +76,23 @@ def equivSum (α : Type*) (k : ℕ) : Wire α k ≃ Bool ⊕ α ⊕ Fin k where
 /-- `Wire.equivSum` maps a constant wire `.const b` to `Sum.inl b`. -/
 @[simp, grind =] lemma equivSum_apply_const (α : Type*) (k : ℕ) (b : Bool) :
     equivSum α k (.const b) = Sum.inl b := rfl
+
 /-- `Wire.equivSum` maps an input wire `.input x` to `Sum.inr (Sum.inl x)`. -/
 @[simp, grind =] lemma equivSum_apply_input (α : Type*) (k : ℕ) (x : α) :
     equivSum α k (.input x) = Sum.inr (Sum.inl x) := rfl
+
 /-- `Wire.equivSum` maps a gate wire `.gate j` to `Sum.inr (Sum.inr j)`. -/
 @[simp, grind =] lemma equivSum_apply_gate (α : Type*) (k : ℕ) (j : Fin k) :
     equivSum α k (.gate j) = Sum.inr (Sum.inr j) := rfl
+
 /-- The inverse of `Wire.equivSum` maps `Sum.inl b` back to `.const b`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inl (α : Type*) (k : ℕ) (b : Bool) :
     (equivSum α k).symm (Sum.inl b) = .const b := rfl
+
 /-- The inverse of `Wire.equivSum` maps `Sum.inr (Sum.inl x)` back to `.input x`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inr_inl (α : Type*) (k : ℕ) (x : α) :
     (equivSum α k).symm (Sum.inr (Sum.inl x)) = .input x := rfl
+
 /-- The inverse of `Wire.equivSum` maps `Sum.inr (Sum.inr j)` back to `.gate j`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inr_inr (α : Type*) (k : ℕ) (j : Fin k) :
     (equivSum α k).symm (Sum.inr (Sum.inr j)) = .gate j := rfl
@@ -125,14 +130,18 @@ lemma castLE_def (h : k ≤ m) (w : Wire α k) :
 /-- `Wire.castLE` fixes constant wires. -/
 @[simp, grind =] lemma castLE_const (h : k ≤ m) (b : Bool) :
     (Wire.const b : Wire α k).castLE h = .const b := rfl
+
 /-- `Wire.castLE` fixes input wires. -/
 @[simp, grind =] lemma castLE_input (h : k ≤ m) (x : α) :
     (Wire.input x : Wire α k).castLE h = .input x := rfl
+
 /-- `Wire.castLE` embeds a gate wire `.gate j` via `Fin.castLE`. -/
 @[simp, grind =] lemma castLE_gate (h : k ≤ m) (j : Fin k) :
     (Wire.gate j : Wire α k).castLE h = .gate (j.castLE h) := rfl
+
 /-- `Wire.castLE` along `le_rfl` is the identity on wires. -/
 @[simp, grind =] lemma castLE_rfl (w : Wire α k) : w.castLE le_rfl = w := by cases w <;> rfl
+
 /-- Composing two `Wire.castLE` embeddings agrees with a single `Wire.castLE`. -/
 @[simp, grind =] lemma castLE_castLE (h₁ : k ≤ m) (h₂ : m ≤ n) (w : Wire α k) :
     (w.castLE h₁).castLE h₂ = w.castLE (le_trans h₁ h₂) := by cases w <;> rfl
@@ -150,9 +159,11 @@ lemma shiftGates_def (s : ℕ) (w : Wire α k) :
 /-- `Wire.shiftGates` fixes constant wires. -/
 @[simp, grind =] lemma shiftGates_const (s : ℕ) (b : Bool) :
     (Wire.const b : Wire α k).shiftGates s = .const b := rfl
+
 /-- `Wire.shiftGates` fixes input wires. -/
 @[simp, grind =] lemma shiftGates_input (s : ℕ) (x : α) :
     (Wire.input x : Wire α k).shiftGates s = .input x := rfl
+
 /-- `Wire.shiftGates` shifts the index of a gate wire `.gate j` upward by $s$. -/
 @[simp, grind =] lemma shiftGates_gate (s : ℕ) (j : Fin k) :
     (Wire.gate j : Wire α k).shiftGates s = .gate ⟨s + j.val, by omega⟩ := rfl
@@ -169,20 +180,26 @@ lemma mapInput_def (f : α → β) (w : Wire α k) :
 /-- `Wire.mapInput` fixes constant wires. -/
 @[simp, grind =] lemma mapInput_const (f : α → β) (b : Bool) :
     (Wire.const b : Wire α k).mapInput f = .const b := rfl
+
 /-- `Wire.mapInput` relabels an input wire `.input x` to `.input (f x)`. -/
 @[simp, grind =] lemma mapInput_input (f : α → β) (x : α) :
     (Wire.input x : Wire α k).mapInput f = .input (f x) := rfl
+
 /-- `Wire.mapInput` fixes internal gate wires. -/
 @[simp, grind =] lemma mapInput_gate (f : α → β) (j : Fin k) :
     (Wire.gate j : Wire α k).mapInput f = .gate j := rfl
+
 /-- Relabeling input variables by `id` leaves a wire unchanged. -/
 @[simp, grind =] lemma mapInput_id (w : Wire α k) : w.mapInput id = w := by cases w <;> rfl
+
 /-- Composition law for `Wire.mapInput`. -/
 @[simp, grind =] lemma mapInput_comp (g : β → γ) (f : α → β) (w : Wire α k) :
     (w.mapInput f).mapInput g = w.mapInput (g ∘ f) := by cases w <;> rfl
+
 /-- `Wire.mapInput` commutes with `Wire.castLE`. -/
 @[simp, grind =] lemma mapInput_castLE (f : α → β) (h : k ≤ m) (w : Wire α k) :
     (w.castLE h).mapInput f = (w.mapInput f).castLE h := by cases w <;> rfl
+
 /-- `Wire.mapInput` commutes with `Wire.shiftGates`. -/
 @[simp, grind =] lemma mapInput_shiftGates (f : α → β) (s : ℕ) (w : Wire α k) :
     (w.shiftGates s).mapInput f = (w.mapInput f).shiftGates s := by cases w <;> rfl
@@ -219,6 +236,7 @@ lemma evalVal_def [Bot B] [Top B] (v : α → B) (prev : Fin k → B) (w : Wire 
 /-- Input wire `.input x` evaluates to `v x`. -/
 @[simp, grind =] lemma evalVal_input [Bot B] [Top B] (v : α → B) (prev : Fin k → B) (x : α) :
     (Wire.input x : Wire α k).evalVal v prev = v x := rfl
+
 /-- Internal gate wire `.gate j` evaluates to `prev j`. -/
 @[simp, grind =] lemma evalVal_gate [Bot B] [Top B] (v : α → B) (prev : Fin k → B) (j : Fin k) :
     (Wire.gate j : Wire α k).evalVal v prev = prev j := rfl
@@ -290,18 +308,23 @@ def equivSum (α : Type*) (k : ℕ) :
 /-- `Gate.equivSum` maps a complement gate `.compl w` to `Sum.inl w`. -/
 @[simp, grind =] lemma equivSum_apply_compl (α : Type*) (k : ℕ) (w : Wire α k) :
     equivSum α k (.compl w) = Sum.inl w := rfl
+
 /-- `Gate.equivSum` maps a meet gate `.inf w₁ w₂` to `Sum.inr (Sum.inl (w₁, w₂))`. -/
 @[simp, grind =] lemma equivSum_apply_inf (α : Type*) (k : ℕ) (w₁ w₂ : Wire α k) :
     equivSum α k (.inf w₁ w₂) = Sum.inr (Sum.inl (w₁, w₂)) := rfl
+
 /-- `Gate.equivSum` maps a join gate `.sup w₁ w₂` to `Sum.inr (Sum.inr (w₁, w₂))`. -/
 @[simp, grind =] lemma equivSum_apply_sup (α : Type*) (k : ℕ) (w₁ w₂ : Wire α k) :
     equivSum α k (.sup w₁ w₂) = Sum.inr (Sum.inr (w₁, w₂)) := rfl
+
 /-- The inverse of `Gate.equivSum` maps `Sum.inl w` back to `.compl w`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inl (α : Type*) (k : ℕ) (w : Wire α k) :
     (equivSum α k).symm (Sum.inl w) = .compl w := rfl
+
 /-- The inverse of `Gate.equivSum` maps `Sum.inr (Sum.inl p)` back to `.inf p.1 p.2`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inr_inl (α : Type*) (k : ℕ) (p : Wire α k × Wire α k) :
     (equivSum α k).symm (Sum.inr (Sum.inl p)) = .inf p.1 p.2 := rfl
+
 /-- The inverse of `Gate.equivSum` maps `Sum.inr (Sum.inr p)` back to `.sup p.1 p.2`. -/
 @[simp, grind =] lemma equivSum_symm_apply_inr_inr (α : Type*) (k : ℕ) (p : Wire α k × Wire α k) :
     (equivSum α k).symm (Sum.inr (Sum.inr p)) = .sup p.1 p.2 := rfl
@@ -355,14 +378,18 @@ lemma castLE_def (h : k ≤ m) (g : Gate α k) :
 /-- `Gate.castLE` on a complement gate casts its operand wire. -/
 @[simp, grind =] lemma castLE_compl (h : k ≤ m) (w : Wire α k) :
     (Gate.compl w).castLE h = .compl (w.castLE h) := rfl
+
 /-- `Gate.castLE` on a meet gate casts both operand wires. -/
 @[simp, grind =] lemma castLE_inf (h : k ≤ m) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).castLE h = .inf (w₁.castLE h) (w₂.castLE h) := rfl
+
 /-- `Gate.castLE` on a join gate casts both operand wires. -/
 @[simp, grind =] lemma castLE_sup (h : k ≤ m) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).castLE h = .sup (w₁.castLE h) (w₂.castLE h) := rfl
+
 /-- `Gate.castLE` along `le_rfl` is the identity on gates. -/
 @[simp, grind =] lemma castLE_rfl (g : Gate α k) : g.castLE le_rfl = g := by cases g <;> simp
+
 /-- Composing two `Gate.castLE` embeddings agrees with a single `Gate.castLE`. -/
 @[simp, grind =] lemma castLE_castLE (h₁ : k ≤ m) (h₂ : m ≤ n) (g : Gate α k) :
     (g.castLE h₁).castLE h₂ = g.castLE (le_trans h₁ h₂) := by cases g <;> simp
@@ -384,9 +411,11 @@ lemma shiftGates_def (s : ℕ) (g : Gate α k) :
 /-- `Gate.shiftGates` on a complement gate shifts its operand wire. -/
 @[simp, grind =] lemma shiftGates_compl (s : ℕ) (w : Wire α k) :
     (Gate.compl w).shiftGates s = .compl (w.shiftGates s) := rfl
+
 /-- `Gate.shiftGates` on a meet gate shifts both operand wires. -/
 @[simp, grind =] lemma shiftGates_inf (s : ℕ) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).shiftGates s = .inf (w₁.shiftGates s) (w₂.shiftGates s) := rfl
+
 /-- `Gate.shiftGates` on a join gate shifts both operand wires. -/
 @[simp, grind =] lemma shiftGates_sup (s : ℕ) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).shiftGates s = .sup (w₁.shiftGates s) (w₂.shiftGates s) := rfl
@@ -408,20 +437,26 @@ lemma mapInput_def (f : α → β) (g : Gate α k) :
 /-- `Gate.mapInput` on a complement gate relabels its operand wire. -/
 @[simp, grind =] lemma mapInput_compl (f : α → β) (w : Wire α k) :
     (Gate.compl w).mapInput f = .compl (w.mapInput f) := rfl
+
 /-- `Gate.mapInput` on a meet gate relabels both operand wires. -/
 @[simp, grind =] lemma mapInput_inf (f : α → β) (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).mapInput f = .inf (w₁.mapInput f) (w₂.mapInput f) := rfl
+
 /-- `Gate.mapInput` on a join gate relabels both operand wires. -/
 @[simp, grind =] lemma mapInput_sup (f : α → β) (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).mapInput f = .sup (w₁.mapInput f) (w₂.mapInput f) := rfl
+
 /-- Relabeling input variables by `id` leaves a gate unchanged. -/
 @[simp, grind =] lemma mapInput_id (g : Gate α k) : g.mapInput id = g := by cases g <;> simp
+
 /-- Composition law for `Gate.mapInput`. -/
 @[simp, grind =] lemma mapInput_comp (h : β → γ) (f : α → β) (g : Gate α k) :
     (g.mapInput f).mapInput h = g.mapInput (h ∘ f) := by cases g <;> simp
+
 /-- `Gate.mapInput` commutes with `Gate.castLE`. -/
 @[simp, grind =] lemma mapInput_castLE (f : α → β) (h : k ≤ m) (g : Gate α k) :
     (g.castLE h).mapInput f = (g.mapInput f).castLE h := by cases g <;> simp
+
 /-- `Gate.mapInput` commutes with `Gate.shiftGates`. -/
 @[simp, grind =] lemma mapInput_shiftGates (f : α → β) (s : ℕ) (g : Gate α k) :
     (g.shiftGates s).mapInput f = (g.mapInput f).shiftGates s := by cases g <;> simp
@@ -450,23 +485,28 @@ lemma evalVal_def [BooleanAlgebra B] (v : α → B) (prev : Fin k → B) (g : Ga
 /-- Evaluating a complement gate computes the Boolean complement of its operand wire value. -/
 @[simp, grind =] lemma evalVal_compl [BooleanAlgebra B] (v : α → B) (prev : Fin k → B)
     (w : Wire α k) : (Gate.compl w).evalVal v prev = (w.evalVal v prev)ᶜ := rfl
+
 /-- Evaluating a meet gate computes the meet of its operand wire values. -/
 @[simp, grind =] lemma evalVal_inf [BooleanAlgebra B] (v : α → B) (prev : Fin k → B)
     (w₁ w₂ : Wire α k) :
     (Gate.inf w₁ w₂).evalVal v prev = w₁.evalVal v prev ⊓ w₂.evalVal v prev := rfl
+
 /-- Evaluating a join gate computes the join of its operand wire values. -/
 @[simp, grind =] lemma evalVal_sup [BooleanAlgebra B] (v : α → B) (prev : Fin k → B)
     (w₁ w₂ : Wire α k) :
     (Gate.sup w₁ w₂).evalVal v prev = w₁.evalVal v prev ⊔ w₂.evalVal v prev := rfl
+
 /-- Evaluating a stage-cast gate `g.castLE h` pulls back `prev` along `Fin.castLE h`. -/
 @[simp, grind =] lemma evalVal_castLE [BooleanAlgebra B] (h : k ≤ m) (v : α → B)
     (prev : Fin m → B) (g : Gate α k) :
     (g.castLE h).evalVal v prev = g.evalVal v (fun j ↦ prev (j.castLE h)) := by cases g <;> simp
+
 /-- Evaluating a shifted gate `g.shiftGates s` pulls back `prev` by adding $s$ to gate indices. -/
 @[simp, grind =] lemma evalVal_shiftGates [BooleanAlgebra B] (s : ℕ) (v : α → B)
     (prev : Fin (s + k) → B) (g : Gate α k) :
     (g.shiftGates s).evalVal v prev = g.evalVal v (fun j ↦ prev ⟨s + j.val, by omega⟩) := by
   cases g <;> simp
+
 /-- Evaluating a relabeled gate `g.mapInput f` at $v$ equals evaluating `g` at $v \circ f$. -/
 @[simp, grind =] lemma evalVal_mapInput [BooleanAlgebra B] (f : α → β) (v : β → B)
     (prev : Fin k → B) (g : Gate α k) :
@@ -513,9 +553,11 @@ variable {α B B₁ B₂ : Type*}
 /-- Projection of `size` from `Circuit.mk s g o`. -/
 @[simp] lemma mk_size (s : ℕ) (g : (k : Fin s) → Gate α k.val) (o : Wire α s) :
     (Circuit.mk s g o).size = s := rfl
+
 /-- Projection of `gates` from `Circuit.mk s g o`. -/
 @[simp] lemma mk_gates (s : ℕ) (g : (k : Fin s) → Gate α k.val) (o : Wire α s) :
     (Circuit.mk s g o).gates = g := rfl
+
 /-- Projection of `output` from `Circuit.mk s g o`. -/
 @[simp] lemma mk_output (s : ℕ) (g : (k : Fin s) → Gate α k.val) (o : Wire α s) :
     (Circuit.mk s g o).output = o := rfl
@@ -571,19 +613,24 @@ lemma wireVal_def [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k : ℕ} (
 /-- Constant `false` wire evaluates to $\bot$ inside any circuit. -/
 @[simp, grind =] lemma wireVal_const_false [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k : ℕ}
     (hk : k ≤ C.size) : C.wireVal v hk (.const false) = ⊥ := rfl
+
 /-- Constant `true` wire evaluates to $\top$ inside any circuit. -/
 @[simp, grind =] lemma wireVal_const_true [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k : ℕ}
     (hk : k ≤ C.size) : C.wireVal v hk (.const true) = ⊤ := rfl
+
 /-- Over `Bool`, a constant wire `.const b` evaluates directly to `b` inside any circuit. -/
 @[simp, grind =] lemma wireVal_const_bool (C : Circuit α) (v : α → Bool) {k : ℕ}
     (hk : k ≤ C.size) (b : Bool) : C.wireVal v hk (.const b) = b := by cases b <;> rfl
+
 /-- Input wire `.input x` evaluates to `v x` inside any circuit. -/
 @[simp, grind =] lemma wireVal_input [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k : ℕ}
     (hk : k ≤ C.size) (x : α) : C.wireVal v hk (.input x) = v x := rfl
+
 /-- Internal gate wire `.gate j` evaluates to the corresponding `Circuit.gateVal`. -/
 @[simp, grind =] lemma wireVal_gate [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k : ℕ}
     (hk : k ≤ C.size) (j : Fin k) :
     C.wireVal v hk (.gate j) = C.gateVal v ⟨j.val, Nat.lt_of_lt_of_le j.isLt hk⟩ := rfl
+
 /-- Stage inclusion `Wire.castLE` preserves circuit wire evaluation. -/
 @[simp, grind =] lemma wireVal_castLE [BooleanAlgebra B] (C : Circuit α) (v : α → B) {k m : ℕ}
     (hkm : k ≤ m) (hm : m ≤ C.size) (w : Wire α k) :
@@ -650,6 +697,7 @@ def Computes [BooleanAlgebra B] (C : Circuit α) (f : (α → B) → B) : Prop :
 /-- Definitional unfolding of `Circuit.Computes`. -/
 lemma computes_def [BooleanAlgebra B] (C : Circuit α) (f : (α → B) → B) :
     C.Computes f = ∀ v, C.eval v = f v := rfl
+
 /-- Equivalence unfolding `Circuit.Computes` to pointwise equality of `Circuit.eval`. -/
 @[simp, grind =] lemma computes_iff [BooleanAlgebra B] {C : Circuit α} {f : (α → B) → B} :
     C.Computes f ↔ ∀ v, C.eval v = f v := Iff.rfl
@@ -673,6 +721,7 @@ def HasCircuitSize {α B : Type*} [BooleanAlgebra B] (f : (α → B) → B) (s :
 /-- Definitional unfolding of `HasCircuitSize`. -/
 lemma hasCircuitSize_def {α B : Type*} [BooleanAlgebra B] (f : (α → B) → B) (s : ℕ) :
     HasCircuitSize f s = ∃ C : Circuit α, C.size ≤ s ∧ C.Computes f := rfl
+
 /-- Equivalence unfolding `HasCircuitSize` to existence of a circuit of size at most $s$. -/
 @[simp, grind =] lemma hasCircuitSize_iff {α B : Type*} [BooleanAlgebra B] {f : (α → B) → B}
     {s : ℕ} : HasCircuitSize f s ↔ ∃ C : Circuit α, C.size ≤ s ∧ C.Computes f := Iff.rfl

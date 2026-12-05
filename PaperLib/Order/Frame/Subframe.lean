@@ -361,6 +361,7 @@ lemma coe_inj {S T : Subframe L} : (S : Set L) = T ↔ S = T := SetLike.coe_set_
 lemma isSubframe (S : Subframe L) : Order.IsSubframe (S : Set L) := S.toSubtype.2
 
 @[simp] lemma top_mem (S : Subframe L) : (⊤ : L) ∈ S := S.isSubframe.top_mem
+
 @[simp] lemma bot_mem (S : Subframe L) : (⊥ : L) ∈ S := S.isSubframe.bot_mem
 
 /-- Every bundled subframe is closed under binary meets `⊓`. -/
@@ -395,22 +396,30 @@ instance instPartialOrderCoe (S : Subframe L) : PartialOrder S :=
 
 /-- Top element of a subframe. -/
 instance instTopCoe (S : Subframe L) : Top S where top := ⟨⊤, S.top_mem⟩
+
 /-- Bottom element of a subframe. -/
 instance instBotCoe (S : Subframe L) : Bot S where bot := ⟨⊥, S.bot_mem⟩
+
 /-- Binary join on a subframe. -/
 instance instSupCoe (S : Subframe L) : Max S where max a b := ⟨a ⊔ b, S.sup_mem a.2 b.2⟩
+
 /-- Binary meet on a subframe. -/
 instance instInfCoe (S : Subframe L) : Min S where min a b := ⟨a ⊓ b, S.inf_mem a.2 b.2⟩
+
 /-- Arbitrary join on a subframe. -/
 instance instSupSetCoe (S : Subframe L) : SupSet S where
   sSup U := ⟨sSup ((↑) '' U), S.sSup_mem (Subtype.coe_image_subset (S : Set L) U)⟩
 
 @[simp, norm_cast] lemma val_top (S : Subframe L) : ((⊤ : S) : L) = ⊤ := rfl
+
 @[simp, norm_cast] lemma val_bot (S : Subframe L) : ((⊥ : S) : L) = ⊥ := rfl
+
 @[simp, norm_cast] lemma val_sup {S : Subframe L} (a b : S) :
     ((a ⊔ b : S) : L) = (a : L) ⊔ b := rfl
+
 @[simp, norm_cast] lemma val_inf {S : Subframe L} (a b : S) :
     ((a ⊓ b : S) : L) = (a : L) ⊓ b := rfl
+
 @[simp, norm_cast] lemma val_sSup {S : Subframe L} (U : Set S) :
     ((sSup U : S) : L) = sSup ((↑) '' U) := rfl
 
@@ -492,15 +501,21 @@ instance instInfSet : InfSet (Subframe L) where
 instance instInhabited : Inhabited (Subframe L) := ⟨⊥⟩
 
 @[simp, norm_cast] lemma coe_top : ((⊤ : Subframe L) : Set L) = Set.univ := rfl
+
 @[simp, norm_cast] lemma coe_bot : ((⊥ : Subframe L) : Set L) = {⊥, ⊤} := rfl
+
 @[simp, norm_cast] lemma coe_inf (S T : Subframe L) :
     ((S ⊓ T : Subframe L) : Set L) = (S : Set L) ∩ T := rfl
+
 @[simp, norm_cast] lemma coe_sInf (𝒮 : Set (Subframe L)) :
     ((sInf 𝒮 : Subframe L) : Set L) = ⋂ S ∈ 𝒮, (S : Set L) := rfl
 
 @[simp] lemma mem_top (a : L) : a ∈ (⊤ : Subframe L) := trivial
+
 @[simp] lemma mem_bot {a : L} : a ∈ (⊥ : Subframe L) ↔ a = ⊥ ∨ a = ⊤ := Iff.rfl
+
 @[simp] lemma mem_inf {S T : Subframe L} {a : L} : a ∈ S ⊓ T ↔ a ∈ S ∧ a ∈ T := Iff.rfl
+
 @[simp] lemma mem_sInf {𝒮 : Set (Subframe L)} {a : L} :
     a ∈ sInf 𝒮 ↔ ∀ S ∈ 𝒮, a ∈ S := by
   rw [← SetLike.mem_coe, coe_sInf, Set.mem_iInter₂]; rfl

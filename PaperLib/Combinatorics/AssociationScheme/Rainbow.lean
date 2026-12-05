@@ -48,21 +48,30 @@ variable {X : Type u}
 
 /-- The out-neighborhood $x s = \{y \in X \mid (x, y) \in s\}$ of $x$ under relation $s$. -/
 @[expose] def relNbhd (s : Set (X × X)) (x : X) : Set X := {y : X | (x, y) ∈ s}
+
 lemma relNbhd_def (s : Set (X × X)) (x : X) : relNbhd s x = {y : X | (x, y) ∈ s} := rfl
+
 @[simp, grind =] lemma mem_relNbhd_iff {s : Set (X × X)} {x y : X} :
     y ∈ relNbhd s x ↔ (x, y) ∈ s := Iff.rfl
 
 /-- The converse (transpose) relation $s^{\mathsf{T}} = \{(x, y) \mid (y, x) \in s\}$. -/
 @[expose] def relTranspose (s : Set (X × X)) : Set (X × X) := Prod.swap ⁻¹' s
+
 lemma relTranspose_def (s : Set (X × X)) : relTranspose s = Prod.swap ⁻¹' s := rfl
+
 @[simp, grind =] lemma mem_relTranspose_iff {s : Set (X × X)} {x y : X} :
     (x, y) ∈ relTranspose s ↔ (y, x) ∈ s := Iff.rfl
+
 @[simp] lemma relTranspose_relTranspose (s : Set (X × X)) :
     relTranspose (relTranspose s) = s := by ext ⟨x, y⟩; rfl
+
 lemma relTranspose_involutive : Function.Involutive (relTranspose (X := X)) :=
   relTranspose_relTranspose
+
 @[simp] lemma relTranspose_empty : relTranspose (∅ : Set (X × X)) = ∅ := rfl
+
 @[simp] lemma relTranspose_univ : relTranspose (Set.univ : Set (X × X)) = Set.univ := rfl
+
 lemma transpose_relAdjMatrix_eq (R : Type*) [Zero R] [One R] (s : Set (X × X)) :
     (relAdjMatrix R s)ᵀ = relAdjMatrix R (relTranspose s) := rfl
 
@@ -70,38 +79,51 @@ lemma transpose_relAdjMatrix_eq (R : Type*) [Zero R] [One R] (s : Set (X × X)) 
 -/
 @[expose] def relComp (s r : Set (X × X)) : Set (X × X) :=
   {p : X × X | ∃ z, (p.1, z) ∈ s ∧ (z, p.2) ∈ r}
+
 lemma relComp_def (s r : Set (X × X)) :
     relComp s r = {p : X × X | ∃ z, (p.1, z) ∈ s ∧ (z, p.2) ∈ r} := rfl
+
 @[simp, grind =] lemma mem_relComp_iff {s r : Set (X × X)} {x y : X} :
     (x, y) ∈ relComp s r ↔ ∃ z, (x, z) ∈ s ∧ (z, y) ∈ r := Iff.rfl
+
 lemma relComp_assoc (s r t : Set (X × X)) :
     relComp (relComp s r) t = relComp s (relComp r t) := by
   ext ⟨x, y⟩; exact ⟨fun ⟨w, ⟨z, h1, h2⟩, h3⟩ ↦ ⟨z, h1, w, h2, h3⟩,
     fun ⟨z, h1, w, h2, h3⟩ ↦ ⟨w, ⟨z, h1, h2⟩, h3⟩⟩
+
 lemma relTranspose_relComp (s r : Set (X × X)) :
     relTranspose (relComp s r) = relComp (relTranspose r) (relTranspose s) := by
   ext ⟨x, y⟩; exact ⟨fun ⟨z, h1, h2⟩ ↦ ⟨z, h2, h1⟩, fun ⟨z, h1, h2⟩ ↦ ⟨z, h2, h1⟩⟩
 
 /-- The diagonal relation $1_\Delta = \{(x, x) \mid x \in \Delta\}$ supported on $\Delta$. -/
 @[expose] def diagRel (Δ : Set X) : Set (X × X) := {p : X × X | p.1 = p.2 ∧ p.1 ∈ Δ}
+
 lemma diagRel_def (Δ : Set X) : diagRel Δ = {p : X × X | p.1 = p.2 ∧ p.1 ∈ Δ} := rfl
+
 @[simp, grind =] lemma mem_diagRel_iff {Δ : Set X} {x y : X} :
     (x, y) ∈ diagRel Δ ↔ x = y ∧ x ∈ Δ := Iff.rfl
+
 @[simp] lemma relTranspose_diagRel (Δ : Set X) : relTranspose (diagRel Δ) = diagRel Δ := by
   ext ⟨x, y⟩; simp only [mem_relTranspose_iff, mem_diagRel_iff]
   exact ⟨fun ⟨h, hy⟩ ↦ ⟨h.symm, h ▸ hy⟩, fun ⟨h, hx⟩ ↦ ⟨h.symm, h.symm ▸ hx⟩⟩
 
 /-- The full diagonal relation $1_X = \{(x, x) \mid x \in X\}$. -/
 @[expose] def fullDiagRel (X : Type*) : Set (X × X) := diagRel (Set.univ : Set X)
+
 lemma fullDiagRel_def (X : Type*) : fullDiagRel X = diagRel (Set.univ : Set X) := rfl
+
 @[simp, grind =] lemma mem_fullDiagRel_iff {x y : X} : (x, y) ∈ fullDiagRel X ↔ x = y := by
   simp [fullDiagRel_def]
+
 @[simp] lemma relTranspose_fullDiagRel (X : Type*) :
     relTranspose (fullDiagRel X) = fullDiagRel X := relTranspose_diagRel Set.univ
+
 @[simp] lemma relComp_fullDiagRel (s : Set (X × X)) : relComp s (fullDiagRel X) = s := by
   ext ⟨x, y⟩; simp
+
 @[simp] lemma fullDiagRel_relComp (s : Set (X × X)) : relComp (fullDiagRel X) s = s := by
   ext ⟨x, y⟩; simp
+
 @[simp] lemma relAdjMatrix_fullDiagRel (R : Type*) [Zero R] [One R] [DecidableEq X] :
     relAdjMatrix R (fullDiagRel X) = 1 := Matrix.ext fun x y ↦ by
   by_cases h : x = y <;> simp [Matrix.one_apply, h]
@@ -113,8 +135,10 @@ variable {X : Type u} {s : Set (X × X)}
 
 /-- A relation $s \subseteq X \times X$ is *regular* if $(x s).\mathrm{ncard}$ is constant. -/
 @[expose] def IsRegularRel (s : Set (X × X)) : Prop := ∃ n : ℕ, ∀ x : X, (relNbhd s x).ncard = n
+
 lemma isRegularRel_def (s : Set (X × X)) :
     IsRegularRel s = (∃ n : ℕ, ∀ x : X, (relNbhd s x).ncard = n) := rfl
+
 @[simp, grind =] lemma isRegularRel_iff {s : Set (X × X)} :
     IsRegularRel s ↔ ∃ n : ℕ, ∀ x : X, (relNbhd s x).ncard = n := Iff.rfl
 
@@ -123,6 +147,7 @@ and $0$ otherwise. -/
 @[expose] noncomputable def relValency (s : Set (X × X)) : ℕ :=
   @dite _ (Nonempty X) (Classical.propDecidable _)
     (fun h ↦ (relNbhd s (Classical.choice h)).ncard) (fun _ ↦ 0)
+
 lemma relValency_def (s : Set (X × X)) :
     relValency s = @dite _ (Nonempty X) (Classical.propDecidable _)
       (fun h ↦ (relNbhd s (Classical.choice h)).ncard) (fun _ ↦ 0) := rfl
@@ -149,12 +174,15 @@ lemma IsRegularRel.card_relNbhd_eq [Fintype X] (hs : IsRegularRel s) (x : X)
   rw [card_filter_eq_ncard_relNbhd, hs.ncard_relNbhd_eq x]
 
 lemma isRegularRel_empty : IsRegularRel (∅ : Set (X × X)) := ⟨0, fun x ↦ by simp [relNbhd_def]⟩
+
 lemma isRegularRel_fullDiagRel : IsRegularRel (fullDiagRel X) := ⟨1, fun x ↦ by
   rw [show relNbhd (fullDiagRel X) x = {x} from by ext y; simp [eq_comm], Set.ncard_singleton]⟩
+
 @[simp] lemma relValency_fullDiagRel [Nonempty X] : relValency (fullDiagRel X) = 1 := by
   obtain ⟨x⟩ := ‹Nonempty X›
   rw [← isRegularRel_fullDiagRel.ncard_relNbhd_eq x,
     show relNbhd (fullDiagRel X) x = {x} from by ext y; simp [eq_comm], Set.ncard_singleton]
+
 lemma IsRegularRel.relValency_pos [Finite X] (hs : IsRegularRel s) (hne : s.Nonempty) :
     0 < relValency s := by
   obtain ⟨⟨x, _⟩, hxy⟩ := hne; rw [← hs.ncard_relNbhd_eq x]
@@ -176,16 +204,21 @@ lemma relValency_relTranspose_eq [Finite X] (hs : IsRegularRel s)
 out-neighbor and at most one in-neighbor in $s$. -/
 @[expose] def IsThinRel (s : Set (X × X)) : Prop :=
   ∀ x : X, (relNbhd s x).Subsingleton ∧ (relNbhd (relTranspose s) x).Subsingleton
+
 lemma isThinRel_def (s : Set (X × X)) : IsThinRel s =
     (∀ x : X, (relNbhd s x).Subsingleton ∧ (relNbhd (relTranspose s) x).Subsingleton) := rfl
+
 @[simp, grind =] lemma isThinRel_iff {s : Set (X × X)} : IsThinRel s ↔
     ∀ x : X, (relNbhd s x).Subsingleton ∧ (relNbhd (relTranspose s) x).Subsingleton := Iff.rfl
+
 lemma isThinRel_iff_ncard_le_one [Finite X] :
     IsThinRel s ↔ ∀ x : X, (relNbhd s x).ncard ≤ 1 ∧ (relNbhd (relTranspose s) x).ncard ≤ 1 :=
   forall_congr' fun _ ↦ and_congr Set.ncard_le_one_iff_subsingleton.symm
     Set.ncard_le_one_iff_subsingleton.symm
+
 lemma IsThinRel.relTranspose (ht : IsThinRel s) : IsThinRel (relTranspose s) := fun x ↦ by
   rw [relTranspose_relTranspose]; exact ⟨(ht x).2, (ht x).1⟩
+
 lemma IsRegularRel.relValency_eq_one_of_isThinRel (hs : IsRegularRel s) (ht : IsThinRel s)
     (hne : s.Nonempty) : relValency s = 1 := by
   obtain ⟨⟨x, _⟩, hxy⟩ := hne
@@ -245,9 +278,11 @@ $X \times X$, partition $1_X$ via a subset $D \subseteq S$, and are closed under
 @[expose] def IsRelRainbow (S : Set (Set (X × X))) : Prop :=
   (∀ s ∈ S, s.Nonempty) ∧ (∀ x y : X, ∃! s ∈ S, (x, y) ∈ s) ∧
   (∃ D ⊆ S, ⋃₀ D = fullDiagRel X) ∧ (∀ s ∈ S, relTranspose s ∈ S)
+
 lemma isRelRainbow_def (S : Set (Set (X × X))) : IsRelRainbow S =
     ((∀ s ∈ S, s.Nonempty) ∧ (∀ x y : X, ∃! s ∈ S, (x, y) ∈ s) ∧
     (∃ D ⊆ S, ⋃₀ D = fullDiagRel X) ∧ (∀ s ∈ S, relTranspose s ∈ S)) := rfl
+
 @[simp, grind =] lemma isRelRainbow_iff {S : Set (Set (X × X))} :
     IsRelRainbow S ↔ (∀ s ∈ S, s.Nonempty) ∧ (∀ x y : X, ∃! s ∈ S, (x, y) ∈ s) ∧
       (∃ D ⊆ S, ⋃₀ D = fullDiagRel X) ∧ (∀ s ∈ S, relTranspose s ∈ S) := Iff.rfl
@@ -274,19 +309,26 @@ theorem isRelRainbow_iff_diag_disjoint {S : Set (Set (X × X))} :
 
 namespace IsRelRainbow
 lemma nonempty (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) : s.Nonempty := hS.1 s hs
+
 lemma existsUnique_mem (hS : IsRelRainbow S) (x y : X) : ∃! s ∈ S, (x, y) ∈ s := hS.2.1 x y
+
 lemma exists_diag_subset (hS : IsRelRainbow S) : ∃ D ⊆ S, ⋃₀ D = fullDiagRel X := hS.2.2.1
+
 lemma relTranspose_mem (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) :
     relTranspose s ∈ S := hS.2.2.2 s hs
+
 lemma diag_subset_or_disjoint (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) :
     s ⊆ fullDiagRel X ∨ Disjoint s (fullDiagRel X) :=
   (isRelRainbow_iff_diag_disjoint.mp hS).2.2.1 s hs
+
 lemma eq_of_mem (hS : IsRelRainbow S) {s₁ s₂ : Set (X × X)} (h₁ : s₁ ∈ S) (h₂ : s₂ ∈ S)
     {p : X × X} (hp₁ : p ∈ s₁) (hp₂ : p ∈ s₂) : s₁ = s₂ := by
   obtain ⟨_, _, huniq⟩ := hS.existsUnique_mem p.1 p.2
   exact (huniq s₁ ⟨h₁, hp₁⟩).trans (huniq s₂ ⟨h₂, hp₂⟩).symm
+
 lemma pairwiseDisjoint (hS : IsRelRainbow S) : S.PairwiseDisjoint id := fun _ h₁ _ h₂ hne ↦
   Set.disjoint_left.mpr fun _ hp₁ hp₂ ↦ hne (hS.eq_of_mem h₁ h₂ hp₁ hp₂)
+
 lemma finite [Finite X] (hS : IsRelRainbow S) : S.Finite := by
   let f : S → X × X := fun s ↦ (hS.nonempty s.2).some
   refine Finite.of_injective f fun s₁ s₂ heq ↦ Subtype.ext <|
@@ -297,6 +339,7 @@ end IsRelRainbow
 /-- The unique relation in $S$ containing $(x, y)$, defaulting to $\emptyset$ outside $S$. -/
 @[expose] noncomputable def relAt (S : Set (Set (X × X))) (x y : X) : Set (X × X) :=
   @dite _ (∃ s ∈ S, (x, y) ∈ s) (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ ∅)
+
 lemma relAt_def (S : Set (Set (X × X))) (x y : X) : relAt S x y =
     @dite _ (∃ s ∈ S, (x, y) ∈ s) (Classical.propDecidable _) (fun h ↦ h.choose) (fun _ ↦ ∅) := rfl
 
@@ -305,68 +348,87 @@ lemma relAt_mem (hS : IsRelRainbow S) (x y : X) : relAt S x y ∈ S := by
   rw [relAt_def]; split_ifs with h
   · exact h.choose_spec.1
   · exact False.elim (h (let ⟨s, hs, _⟩ := hS.existsUnique_mem x y; ⟨s, hs⟩))
+
 lemma mem_relAt (hS : IsRelRainbow S) (x y : X) : (x, y) ∈ relAt S x y := by
   rw [relAt_def]; split_ifs with h
   · exact h.choose_spec.2
   · exact False.elim (h (let ⟨s, hs, _⟩ := hS.existsUnique_mem x y; ⟨s, hs⟩))
+
 lemma relAt_unique (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) {x y : X}
     (hxy : (x, y) ∈ s) : s = relAt S x y :=
   hS.eq_of_mem hs (hS.relAt_mem x y) hxy (hS.mem_relAt x y)
+
 lemma relAt_eq_iff (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) {x y : X} :
     relAt S x y = s ↔ (x, y) ∈ s :=
   ⟨fun h ↦ h ▸ hS.mem_relAt x y, fun h ↦ (hS.relAt_unique hs h).symm⟩
+
 lemma relAt_swap (hS : IsRelRainbow S) (x y : X) : relAt S y x = relTranspose (relAt S x y) :=
   (hS.relAt_unique (hS.relTranspose_mem (hS.relAt_mem x y)) (hS.mem_relAt x y)).symm
 end IsRelRainbow
 
 /-- The *rank* of a rainbow $S$, defined as its cardinality `S.ncard`. -/
 @[expose] noncomputable def rainbowRank (S : Set (Set (X × X))) : ℕ := S.ncard
+
 lemma rainbowRank_def (S : Set (Set (X × X))) : rainbowRank S = S.ncard := rfl
+
 lemma rainbowRank_eq_card (S : Set (Set (X × X))) [Fintype S] : rainbowRank S = Fintype.card S := by
   rw [rainbowRank_def, Set.ncard_eq_toFinset_card', Set.toFinset_card]
 
 /-- A rainbow is *symmetric* if every basis relation equals its transpose. -/
 @[expose] def IsSymmetricRelRainbow (S : Set (Set (X × X))) : Prop := ∀ s ∈ S, relTranspose s = s
+
 lemma isSymmetricRelRainbow_def (S : Set (Set (X × X))) :
     IsSymmetricRelRainbow S = (∀ s ∈ S, relTranspose s = s) := rfl
+
 @[simp, grind =] lemma isSymmetricRelRainbow_iff {S : Set (Set (X × X))} :
     IsSymmetricRelRainbow S ↔ ∀ s ∈ S, relTranspose s = s := Iff.rfl
 
 /-- A rainbow is *homogeneous* if the full diagonal $1_X$ is a single basis relation. -/
 @[expose] def IsHomogeneousRelRainbow (S : Set (Set (X × X))) : Prop := fullDiagRel X ∈ S
+
 lemma isHomogeneousRelRainbow_def (S : Set (Set (X × X))) :
     IsHomogeneousRelRainbow S = (fullDiagRel X ∈ S) := rfl
+
 @[simp, grind =] lemma isHomogeneousRelRainbow_iff {S : Set (Set (X × X))} :
     IsHomogeneousRelRainbow S ↔ fullDiagRel X ∈ S := Iff.rfl
 
 /-- A rainbow is *regular* if every basis relation is regular. -/
 @[expose] def IsRegularRelRainbow (S : Set (Set (X × X))) : Prop := ∀ s ∈ S, IsRegularRel s
+
 lemma isRegularRelRainbow_def (S : Set (Set (X × X))) :
     IsRegularRelRainbow S = (∀ s ∈ S, IsRegularRel s) := rfl
+
 @[simp, grind =] lemma isRegularRelRainbow_iff {S : Set (Set (X × X))} :
     IsRegularRelRainbow S ↔ ∀ s ∈ S, IsRegularRel s := Iff.rfl
 
 /-- A rainbow is *thin* if every basis relation is thin. -/
 @[expose] def IsThinRelRainbow (S : Set (Set (X × X))) : Prop := ∀ s ∈ S, IsThinRel s
+
 lemma isThinRelRainbow_def (S : Set (Set (X × X))) :
     IsThinRelRainbow S = (∀ s ∈ S, IsThinRel s) := rfl
+
 @[simp, grind =] lemma isThinRelRainbow_iff {S : Set (Set (X × X))} :
     IsThinRelRainbow S ↔ ∀ s ∈ S, IsThinRel s := Iff.rfl
 
 /-- The *discrete rainbow* on $X$, consisting of all singleton relations $\{(x, y)\}$. -/
 @[expose] def discreteRelRainbow (X : Type*) : Set (Set (X × X)) :=
   Set.range fun p : X × X ↦ ({p} : Set (X × X))
+
 lemma discreteRelRainbow_def (X : Type*) :
     discreteRelRainbow X = Set.range fun p : X × X ↦ ({p} : Set (X × X)) := rfl
+
 @[simp, grind =] lemma mem_discreteRelRainbow_iff {s : Set (X × X)} :
     s ∈ discreteRelRainbow X ↔ ∃ p : X × X, ({p} : Set (X × X)) = s := Iff.rfl
 
 /-- Predicate asserting that $S$ is the discrete rainbow on $X$. -/
 @[expose] def IsDiscreteRelRainbow (S : Set (Set (X × X))) : Prop := S = discreteRelRainbow X
+
 lemma isDiscreteRelRainbow_def (S : Set (Set (X × X))) :
     IsDiscreteRelRainbow S = (S = discreteRelRainbow X) := rfl
+
 @[simp, grind =] lemma isDiscreteRelRainbow_iff {S : Set (Set (X × X))} :
     IsDiscreteRelRainbow S ↔ S = discreteRelRainbow X := Iff.rfl
+
 lemma isDiscreteRelRainbow_iff_subsingleton (hS : IsRelRainbow S) :
     IsDiscreteRelRainbow S ↔ ∀ s ∈ S, s.Subsingleton := by
   refine ⟨fun h s hs ↦ ?_, fun hsub ↦ Set.Subset.antisymm ?_ ?_⟩
@@ -379,10 +441,13 @@ lemma isDiscreteRelRainbow_iff_subsingleton (hS : IsRelRainbow S) :
 /-- The *trivial rainbow* on $X$, consisting of the nonempty members of $\{1_X, 1_X^c\}$. -/
 @[expose] def trivialRelRainbow (X : Type*) : Set (Set (X × X)) :=
   {s : Set (X × X) | s.Nonempty ∧ (s = fullDiagRel X ∨ s = (fullDiagRel X)ᶜ)}
+
 lemma trivialRelRainbow_def (X : Type*) : trivialRelRainbow X =
     {s : Set (X × X) | s.Nonempty ∧ (s = fullDiagRel X ∨ s = (fullDiagRel X)ᶜ)} := rfl
+
 @[simp, grind =] lemma mem_trivialRelRainbow_iff {s : Set (X × X)} :
     s ∈ trivialRelRainbow X ↔ s.Nonempty ∧ (s = fullDiagRel X ∨ s = (fullDiagRel X)ᶜ) := Iff.rfl
+
 lemma trivialRelRainbow_eq_pair [Nontrivial X] :
     trivialRelRainbow X = {fullDiagRel X, (fullDiagRel X)ᶜ} := by
   ext s; simp only [mem_trivialRelRainbow_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -394,8 +459,10 @@ lemma trivialRelRainbow_eq_pair [Nontrivial X] :
 
 /-- Predicate asserting that $S$ is the trivial rainbow on $X$. -/
 @[expose] def IsTrivialRelRainbow (S : Set (Set (X × X))) : Prop := S = trivialRelRainbow X
+
 lemma isTrivialRelRainbow_def (S : Set (Set (X × X))) :
     IsTrivialRelRainbow S = (S = trivialRelRainbow X) := rfl
+
 @[simp, grind =] lemma isTrivialRelRainbow_iff {S : Set (Set (X × X))} :
     IsTrivialRelRainbow S ↔ S = trivialRelRainbow X := Iff.rfl
 
@@ -531,10 +598,12 @@ lemma existsUnique_apply_eq_one_of_sum_allOnes_field [Fintype I] [Field F] [Char
     {A : I → Matrix X X F} (hzo : ∀ i, IsZeroOneMatrix (A i)) (hsum : ∑ i, A i = allOnes X F)
     (x y : X) : ∃! i, A i x y = 1 :=
   existsUnique_apply_eq_one_of_sum_allOnes_of_char (Or.inr ringChar.eq_zero) hzo hsum x y
+
 lemma hadamard_eq_of_sum_allOnes_field [Fintype I] [DecidableEq I] [Field F] [CharZero F]
     {A : I → Matrix X X F} (hzo : ∀ i, IsZeroOneMatrix (A i)) (hsum : ∑ i, A i = allOnes X F)
     (i j : I) : Matrix.hadamard (A i) (A j) = if i = j then A i else 0 :=
   hadamard_eq_of_sum_allOnes_of_char (Or.inr ringChar.eq_zero) hzo hsum i j
+
 theorem linearIndependent_of_sum_allOnes_field [Fintype I] [Field F] [CharZero F]
     {A : I → Matrix X X F} (hzo : ∀ i, IsZeroOneMatrix (A i)) (hne : ∀ i, A i ≠ 0)
     (hsum : ∑ i, A i = allOnes X F) : LinearIndependent F A :=
@@ -599,28 +668,43 @@ variable {X : Type u} {F : Type v} [Fintype X] [DecidableEq X] [Field F]
 instance : SetLike (RainbowAlgebra X F) (Matrix X X F) where
   coe A := (A.toSubmodule : Set (Matrix X X F))
   coe_injective _ _ h := RainbowAlgebra.ext (SetLike.coe_injective h)
+
 @[simp, grind =] lemma mem_toSubmodule {A : RainbowAlgebra X F} {M : Matrix X X F} :
     M ∈ A.toSubmodule ↔ M ∈ A := Iff.rfl
+
 lemma one_mem (A : RainbowAlgebra X F) : (1 : Matrix X X F) ∈ A := A.one_mem'
+
 lemma zero_mem (A : RainbowAlgebra X F) : (0 : Matrix X X F) ∈ A := A.toSubmodule.zero_mem
+
 lemma add_mem {A : RainbowAlgebra X F} {M N : Matrix X X F} (hM : M ∈ A) (hN : N ∈ A) :
     M + N ∈ A := A.toSubmodule.add_mem hM hN
+
 lemma sub_mem {A : RainbowAlgebra X F} {M N : Matrix X X F} (hM : M ∈ A) (hN : N ∈ A) :
     M - N ∈ A := A.toSubmodule.sub_mem hM hN
+
 lemma smul_mem {A : RainbowAlgebra X F} (c : F) {M : Matrix X X F} (hM : M ∈ A) :
     c • M ∈ A := A.toSubmodule.smul_mem c hM
+
 lemma allOnes_mem (A : RainbowAlgebra X F) : allOnes X F ∈ A := A.allOnes_mem'
+
 lemma transpose_mem {A : RainbowAlgebra X F} {M : Matrix X X F} (hM : M ∈ A) :
     Mᵀ ∈ A := A.transpose_mem' M hM
+
 lemma hadamard_mem {A : RainbowAlgebra X F} {M N : Matrix X X F} (hM : M ∈ A) (hN : N ∈ A) :
     Matrix.hadamard M N ∈ A := A.hadamard_mem' M hM N hN
+
 instance : PartialOrder (RainbowAlgebra X F) :=
   PartialOrder.lift toSubmodule fun _ _ ↦ RainbowAlgebra.ext
+
 lemma le_iff {A₁ A₂ : RainbowAlgebra X F} : A₁ ≤ A₂ ↔ ∀ M ∈ A₁, M ∈ A₂ := Iff.rfl
+
 instance : Top (RainbowAlgebra X F) where
   top := ⟨⊤, trivial, trivial, fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial⟩
+
 @[simp] lemma mem_top (M : Matrix X X F) : M ∈ (⊤ : RainbowAlgebra X F) := trivial
+
 instance : OrderTop (RainbowAlgebra X F) where le_top _ _ _ := trivial
+
 instance : InfSet (RainbowAlgebra X F) where
   sInf S :=
     { toSubmodule := sInf (toSubmodule '' S)
@@ -631,6 +715,7 @@ instance : InfSet (RainbowAlgebra X F) where
       hadamard_mem' := fun _ hM _ hN ↦ Submodule.mem_sInf.mpr fun _ ⟨A, hA, hsub⟩ ↦
         hsub ▸ A.hadamard_mem (Submodule.mem_sInf.mp hM _ ⟨A, hA, rfl⟩)
           (Submodule.mem_sInf.mp hN _ ⟨A, hA, rfl⟩) }
+
 @[simp] lemma mem_sInf {S : Set (RainbowAlgebra X F)} {M : Matrix X X F} :
     M ∈ sInf S ↔ ∀ A ∈ S, M ∈ A := by
   change M ∈ sInf (toSubmodule '' S) ↔ _; simp [Submodule.mem_sInf]
@@ -639,18 +724,22 @@ instance : InfSet (RainbowAlgebra X F) where
 @[expose] def pairSetoid (A : RainbowAlgebra X F) : Setoid (X × X) where
   r p q := ∀ M ∈ A, M p.1 p.2 = M q.1 q.2
   iseqv := ⟨fun _ _ _ ↦ rfl, fun h M hM ↦ (h M hM).symm, fun h1 h2 M hM ↦ (h1 M hM).trans (h2 M hM)⟩
+
 lemma pairSetoid_def (A : RainbowAlgebra X F) (p q : X × X) :
     A.pairSetoid.r p q = (∀ M ∈ A, M p.1 p.2 = M q.1 q.2) := rfl
 
 /-- The set of equivalence classes of `A.pairSetoid` on $X \times X$. -/
 @[expose] def basisClasses (A : RainbowAlgebra X F) : Set (Set (X × X)) :=
   Set.range fun p : X × X ↦ {q : X × X | A.pairSetoid.r p q}
+
 lemma basisClasses_def (A : RainbowAlgebra X F) :
     A.basisClasses = Set.range fun p : X × X ↦ {q : X × X | A.pairSetoid.r p q} := rfl
 
 /-- The canonical rainbow of pair equivalence classes of `A`. -/
 @[expose] def relSet (A : RainbowAlgebra X F) : Set (Set (X × X)) := A.basisClasses
+
 lemma relSet_def (A : RainbowAlgebra X F) : A.relSet = A.basisClasses := rfl
+
 @[simp, grind =] lemma mem_relSet_iff {A : RainbowAlgebra X F} {s : Set (X × X)} :
     s ∈ A.relSet ↔ ∃ p : X × X, {q : X × X | A.pairSetoid.r p q} = s := Iff.rfl
 
@@ -842,9 +931,11 @@ noncomputable def rainbowAlgebra (F : Type v) [Field F] {S : Set (Set (X × X))}
 
 lemma rainbowAlgebra_def (F : Type v) [Field F] {S : Set (Set (X × X))} (hS : IsRelRainbow S) :
     (rainbowAlgebra F hS).toSubmodule = Submodule.span F (relAdjMatrix F '' S) := by rfl
+
 @[simp, grind =] lemma mem_rainbowAlgebra_iff (F : Type v) [Field F] {S : Set (Set (X × X))}
     (hS : IsRelRainbow S) {M : Matrix X X F} :
     M ∈ rainbowAlgebra F hS ↔ M ∈ Submodule.span F (relAdjMatrix F '' S) := by rfl
+
 lemma relAdjMatrix_mem_rainbowAlgebra (F : Type v) [Field F] {S : Set (Set (X × X))}
     (hS : IsRelRainbow S) {s : Set (X × X)} (hs : s ∈ S) :
     relAdjMatrix F s ∈ rainbowAlgebra F hS := Submodule.subset_span ⟨s, hs, rfl⟩
@@ -890,6 +981,7 @@ noncomputable def rainbowEquiv (X : Type u) (F : Type v) [Fintype X] [DecidableE
 @[simp, grind =] lemma rainbowEquiv_apply [Fintype X] [DecidableEq X] {F : Type v} [Field F]
     (A : RainbowAlgebra X F) :
     (rainbowEquiv X F A : Set (Set (X × X))) = A.relSet := by rfl
+
 @[simp, grind =] lemma rainbowEquiv_symm_apply [Fintype X] [DecidableEq X] {F : Type v} [Field F]
     (S : {S : Set (Set (X × X)) // IsRelRainbow S}) :
     (rainbowEquiv X F).symm S = rainbowAlgebra F S.2 := by rfl

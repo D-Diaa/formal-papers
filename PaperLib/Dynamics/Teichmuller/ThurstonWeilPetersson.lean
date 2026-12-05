@@ -77,22 +77,28 @@ variable {G : Type*} [Group G]
 \sup_{\gamma \in S_{\mathrm{hyp}}} \ell_{\rho_2}(\gamma) / \ell_{\rho_1}(\gamma)$. -/
 def thurstonStretchRatio (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) : ℝ :=
   sSup ((fun γ ↦ translationLength (ρ₂ γ) / translationLength (ρ₁ γ)) '' S_hyp)
+
 theorem thurstonStretchRatio_def (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) :
     thurstonStretchRatio S_hyp ρ₁ ρ₂ =
       sSup ((fun γ ↦ translationLength (ρ₂ γ) / translationLength (ρ₁ γ)) '' S_hyp) := by rfl
+
 /-- **Thurston's asymmetric Lipschitz metric** $d_{\mathrm{Th}}(S_{\mathrm{hyp}}; \rho_1, \rho_2) =
 \log R_{\mathrm{Th}}(S_{\mathrm{hyp}}; \rho_1, \rho_2)$. -/
 def thurstonAsymDist (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) : ℝ :=
   Real.log (thurstonStretchRatio S_hyp ρ₁ ρ₂)
+
 theorem thurstonAsymDist_def (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) :
     thurstonAsymDist S_hyp ρ₁ ρ₂ = Real.log (thurstonStretchRatio S_hyp ρ₁ ρ₂) := by rfl
+
 /-- Symmetrized length-spectrum distance $\max(d_{\mathrm{Th}}(\rho_1, \rho_2),
 d_{\mathrm{Th}}(\rho_2, \rho_1))$. -/
 def thurstonSymDist (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) : ℝ :=
   max (thurstonAsymDist S_hyp ρ₁ ρ₂) (thurstonAsymDist S_hyp ρ₂ ρ₁)
+
 theorem thurstonSymDist_def (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) :
     thurstonSymDist S_hyp ρ₁ ρ₂ =
       max (thurstonAsymDist S_hyp ρ₁ ρ₂) (thurstonAsymDist S_hyp ρ₂ ρ₁) := by rfl
+
 /-- Symmetry of `thurstonSymDist`. -/
 theorem thurstonSymDist_symm (S_hyp : Set G) (ρ₁ ρ₂ : G →* PSL(2, ℝ)) :
     thurstonSymDist S_hyp ρ₁ ρ₂ = thurstonSymDist S_hyp ρ₂ ρ₁ := max_comm _ _
@@ -106,11 +112,13 @@ theorem thurstonStretchRatio_self {S_hyp : Set G} {ρ₁ : G →* PSL(2, ℝ)}
     refine ⟨fun ⟨γ, hγ, hr⟩ ↦ hr ▸ div_self (hpos γ hγ).ne', fun hr ↦ ?_⟩
     obtain ⟨γ₀, hγ₀⟩ := hne; exact ⟨γ₀, hγ₀, hr ▸ div_self (hpos γ₀ hγ₀).ne'⟩
   rw [thurstonStretchRatio_def, himg, csSup_singleton]
+
 /-- On any nonempty hyperbolic test set `S_hyp`, `thurstonAsymDist S_hyp ρ₁ ρ₁ = 0`. -/
 theorem thurstonAsymDist_self {S_hyp : Set G} {ρ₁ : G →* PSL(2, ℝ)}
     (hne : S_hyp.Nonempty) (hpos : ∀ γ ∈ S_hyp, 0 < translationLength (ρ₁ γ)) :
     thurstonAsymDist S_hyp ρ₁ ρ₁ = 0 := by
   rw [thurstonAsymDist_def, thurstonStretchRatio_self hne hpos, Real.log_one]
+
 /-- On any nonempty hyperbolic test set `S_hyp`, `thurstonSymDist S_hyp ρ₁ ρ₁ = 0`. -/
 theorem thurstonSymDist_self {S_hyp : Set G} {ρ₁ : G →* PSL(2, ℝ)}
     (hne : S_hyp.Nonempty) (hpos : ∀ γ ∈ S_hyp, 0 < translationLength (ρ₁ γ)) :
@@ -205,6 +213,7 @@ theorem thurstonAsymDist_nonneg_of_reciprocity {S_hyp : Set G} {ρ₁ ρ₂ : G 
       ((↑(MulAut.conj h₂) : PSL(2, ℝ) →* PSL(2, ℝ)).comp ρ₂) =
         thurstonStretchRatio S_hyp ρ₁ ρ₂ := by
   simp [thurstonStretchRatio_def, MulAut.conj_apply]
+
 /-- Conjugating `ρ₁` or `ρ₂` in `PSL(2, ℝ)` leaves `thurstonAsymDist` unchanged. -/
 @[simp, grind =] theorem thurstonAsymDist_conj (S_hyp : Set G) (h₁ h₂ : PSL(2, ℝ))
     (ρ₁ ρ₂ : G →* PSL(2, ℝ)) :
@@ -217,6 +226,7 @@ section AsymmetryWitness
 private def freeDilationRep (ℓ₀ ℓ₁ : ℝ) : FreeGroup (Fin 2) →* PSL(2, ℝ) :=
   FreeGroup.lift
     ![((dilation ℓ₀ : SL(2, ℝ)) : PSL(2, ℝ)), ((dilation ℓ₁ : SL(2, ℝ)) : PSL(2, ℝ))]
+
 private def freeTwoGenSet : Set (FreeGroup (Fin 2)) := {FreeGroup.of 0, FreeGroup.of 1}
 
 private lemma csSup_pair_real (a b : ℝ) : sSup ({a, b} : Set ℝ) = max a b := by
@@ -318,6 +328,7 @@ theorem automorphicFactor2_mk (A : SL(2, ℝ)) (z : ℍ) :
     automorphicFactor2 (A : PSL(2, ℝ)) z = (((A 1 0 : ℂ) * (z : ℂ) + (A 1 1 : ℂ)) ^ 2)⁻¹ := by
   change smulDeriv (A : PSL(2, ℝ)) z = _; rw [Matrix.SpecialLinearGroup.smulDeriv_coe]
   simp [UpperHalfPlane.denom, Matrix.SpecialLinearGroup.mapGL_coe_matrix]
+
 /-- Chain-rule cocycle law $\gamma_1'(\gamma_2 \cdot z)\,\gamma_2'(z) = (\gamma_1 \gamma_2)'(z)$. -/
 theorem automorphicFactor2_mul (g h : PSL(2, ℝ)) (z : ℍ) :
     automorphicFactor2 (g * h) z = automorphicFactor2 g (h • z) * automorphicFactor2 h z :=
@@ -341,9 +352,11 @@ theorem norm_automorphicFactor2 (g : PSL(2, ℝ)) (z : ℍ) :
 \mathrm{PSL}_2(\mathbb{R})$: $\phi(\gamma \cdot z)\,\gamma'(z)^2 = \phi(z)$. -/
 def IsAutomorphicQuadDiff4 (Γ : Subgroup PSL(2, ℝ)) (φ : ℍ → ℂ) : Prop :=
   ∀ γ ∈ Γ, ∀ z : ℍ, φ (γ • z) * (automorphicFactor2 γ z) ^ 2 = φ z
+
 theorem isAutomorphicQuadDiff4_def (Γ : Subgroup PSL(2, ℝ)) (φ : ℍ → ℂ) :
     IsAutomorphicQuadDiff4 Γ φ =
       (∀ γ ∈ Γ, ∀ z : ℍ, φ (γ • z) * (automorphicFactor2 γ z) ^ 2 = φ z) := by rfl
+
 @[simp, grind =] theorem isAutomorphicQuadDiff4_iff {Γ : Subgroup PSL(2, ℝ)} {φ : ℍ → ℂ} :
     IsAutomorphicQuadDiff4 Γ φ ↔
       ∀ γ ∈ Γ, ∀ z : ℍ, φ (γ • z) * (automorphicFactor2 γ z) ^ 2 = φ z := by rfl
@@ -361,11 +374,14 @@ theorem isAutomorphicQuadDiff4_const_zpowers_upperRightHom (w : ℝ) (c : ℂ) :
 /-- Pointwise Weil--Petersson Hermitian cometric density $(\mathrm{Im}\,z)^4\,\phi(z)\,
 \overline{\psi(z)}$ on $\mathbb{H}$. -/
 def weilPeterssonPointwise (φ ψ : ℍ → ℂ) (z : ℍ) : ℂ := ((z.im : ℂ) ^ 4) * φ z * star (ψ z)
+
 theorem weilPeterssonPointwise_def (φ ψ : ℍ → ℂ) (z : ℍ) :
     weilPeterssonPointwise φ ψ z = ((z.im : ℂ) ^ 4) * φ z * star (ψ z) := by rfl
+
 /-- Harmonic Beltrami differential $\mu_{\mathrm{harm}}(\psi)(z) = (\mathrm{Im}\,z)^2\,
 \overline{\psi(z)}$ dual to $\psi$. -/
 def harmonicBeltrami (ψ : ℍ → ℂ) (z : ℍ) : ℂ := ((z.im : ℂ) ^ 2) * star (ψ z)
+
 theorem harmonicBeltrami_def (ψ : ℍ → ℂ) (z : ℍ) :
     harmonicBeltrami ψ z = ((z.im : ℂ) ^ 2) * star (ψ z) := by rfl
 
@@ -399,15 +415,18 @@ theorem weilPeterssonPointwise_smul {Γ : Subgroup PSL(2, ℝ)} {φ ψ : ℍ →
     star (weilPeterssonPointwise φ ψ z) = weilPeterssonPointwise ψ φ z := by
   simp only [weilPeterssonPointwise_def, star_mul, star_pow, Complex.star_def,
     Complex.conj_ofReal, Complex.conj_conj]; ring
+
 /-- Self-pairing formula `weilPeterssonPointwise φ φ z = (z.im ^ 4 * ‖φ z‖ ^ 2 : ℂ)`. -/
 theorem weilPeterssonPointwise_self_eq (φ : ℍ → ℂ) (z : ℍ) :
     weilPeterssonPointwise φ φ z = ((z.im ^ 4 * ‖φ z‖ ^ 2 : ℝ) : ℂ) := by
   rw [weilPeterssonPointwise_def, mul_assoc, Complex.star_def, Complex.mul_conj,
     Complex.normSq_eq_norm_sq]; push_cast; ring
+
 /-- Pointwise non-negativity $0 \le \mathrm{Re}\,\langle \phi, \phi \rangle_{\mathrm{WP}, z}$. -/
 theorem weilPeterssonPointwise_self_re_nonneg (φ : ℍ → ℂ) (z : ℍ) :
     0 ≤ (weilPeterssonPointwise φ φ z).re := by
   rw [weilPeterssonPointwise_self_eq, Complex.ofReal_re]; positivity
+
 /-- **Harmonic Beltrami duality**: $\phi(z)\,\mu_{\mathrm{harm}}(\psi)(z)\,(\mathrm{Im}\,z)^2 =
 \langle \phi, \psi \rangle_{\mathrm{WP}, z}$. -/
 theorem harmonicBeltrami_duality (φ ψ : ℍ → ℂ) (z : ℍ) :
@@ -438,14 +457,17 @@ theorem harmonicBeltrami_smul {Γ : Subgroup PSL(2, ℝ)} {ψ : ℍ → ℂ}
 hyperbolic area measure `volume : Measure ℍ` ($dx\,dy / y^2$). -/
 def weilPeterssonPairing (D : Set ℍ) (φ ψ : ℍ → ℂ) : ℂ :=
   ∫ z in D, weilPeterssonPointwise φ ψ z ∂(volume : Measure ℍ)
+
 theorem weilPeterssonPairing_def (D : Set ℍ) (φ ψ : ℍ → ℂ) :
     weilPeterssonPairing D φ ψ =
       ∫ z in D, weilPeterssonPointwise φ ψ z ∂(volume : Measure ℍ) := by rfl
+
 /-- Hermitian conjugate symmetry of `weilPeterssonPairing`. -/
 theorem star_weilPeterssonPairing (D : Set ℍ) (φ ψ : ℍ → ℂ) :
     star (weilPeterssonPairing D φ ψ) = weilPeterssonPairing D ψ φ := by
   rw [weilPeterssonPairing_def, weilPeterssonPairing_def, Complex.star_def, ← integral_conj]
   simp_rw [← Complex.star_def, star_weilPeterssonPointwise]
+
 /-- Non-negativity $0 \le \mathrm{Re}\,\langle \phi, \phi \rangle_{\mathrm{WP}, D}$ for any domain
 $D \subseteq \mathbb{H}$. -/
 theorem weilPeterssonPairing_self_re_nonneg (D : Set ℍ) (φ : ℍ → ℂ) :
@@ -456,6 +478,7 @@ theorem weilPeterssonPairing_self_re_nonneg (D : Set ℍ) (φ : ℍ → ℂ) :
   rw [weilPeterssonPairing_def, hcongr, integral_ofReal, RCLike.ofReal_eq_complex_ofReal,
     Complex.ofReal_re]
   exact integral_nonneg fun z ↦ by positivity
+
 /-- **Fundamental-domain invariance of `weilPeterssonPairing`** under $\gamma \in \Gamma$. -/
 theorem weilPeterssonPairing_smul_domain {Γ : Subgroup PSL(2, ℝ)} {φ ψ : ℍ → ℂ}
     (hφ : IsAutomorphicQuadDiff4 Γ φ) (hψ : IsAutomorphicQuadDiff4 Γ ψ)

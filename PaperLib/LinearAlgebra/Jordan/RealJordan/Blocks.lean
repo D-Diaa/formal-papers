@@ -633,6 +633,7 @@ namespace RealJordanBlockSpec
   | .complex _ _ l => 2 * l
 
 @[simp, grind =] theorem dim_real (lam : ℝ) (n : ℕ) : (real lam n).dim = n := rfl
+
 @[simp, grind =] theorem dim_complex (a b : ℝ) (l : ℕ) : (complex a b l).dim = 2 * l := rfl
 
 /-- Number of elementary (`1 × 1` or `2 × 2`) diagonal subblocks in a `RealJordanBlockSpec`. -/
@@ -641,6 +642,7 @@ def blockCount : RealJordanBlockSpec → ℕ
   | .complex _ _ l => l
 
 @[simp, grind =] theorem blockCount_real (lam : ℝ) (n : ℕ) : (real lam n).blockCount = n := by rfl
+
 @[simp, grind =] theorem blockCount_complex (a b : ℝ) (l : ℕ) :
     (complex a b l).blockCount = l := by rfl
 
@@ -651,6 +653,7 @@ noncomputable def modulus : RealJordanBlockSpec → ℝ
   | .complex a b _ => Real.sqrt (a ^ 2 + b ^ 2)
 
 @[simp, grind =] theorem modulus_real (lam : ℝ) (n : ℕ) : (real lam n).modulus = |lam| := by rfl
+
 @[simp, grind =] theorem modulus_complex (a b : ℝ) (l : ℕ) :
     (complex a b l).modulus = Real.sqrt (a ^ 2 + b ^ 2) := by rfl
 
@@ -667,6 +670,7 @@ def matrix : (spec : RealJordanBlockSpec) → Matrix (Fin spec.dim) (Fin spec.di
 
 @[simp, grind =] theorem matrix_real (lam : ℝ) (n : ℕ) :
     (real lam n).matrix = realJordanBlockOne lam n := by rfl
+
 @[simp, grind =] theorem matrix_complex (a b : ℝ) (l : ℕ) :
     (complex a b l).matrix = realJordanBlockTwo a b l := by rfl
 

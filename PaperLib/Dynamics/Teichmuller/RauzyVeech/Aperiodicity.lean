@@ -46,15 +46,19 @@ variable {𝒜 : Type*} [Fintype 𝒜]
 /-- Top-subinterval measure vector `v(μ) = (μ.real (I_α^t(π, λ)))_{α ∈ 𝒜} ∈ ℝ^𝒜`. -/
 noncomputable def ietMeasureVec (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (μ : Measure ℝ) : 𝒜 → ℝ :=
   fun α ↦ μ.real (ietTopSubinterval π ℓ α)
+
 /-- Definitional formula for `Dynamics.ietMeasureVec`. -/
 lemma ietMeasureVec_def (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (μ : Measure ℝ) :
     ietMeasureVec π ℓ μ = fun α ↦ μ.real (ietTopSubinterval π ℓ α) := rfl
+
 /-- Coordinate evaluation of `ietMeasureVec π ℓ μ` at label `α`. -/
 @[simp, grind =] lemma ietMeasureVec_apply (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (μ : Measure ℝ) (α : 𝒜) :
     ietMeasureVec π ℓ μ α = μ.real (ietTopSubinterval π ℓ α) := rfl
+
 /-- Every coordinate of `ietMeasureVec π ℓ μ` is nonnegative. -/
 lemma ietMeasureVec_nonneg (π : PermPair 𝒜) (ℓ : 𝒜 → ℝ) (μ : Measure ℝ) (α : 𝒜) :
     0 ≤ ietMeasureVec π ℓ μ α := measureReal_nonneg
+
 /-- For a probability measure `μ` supported on `ietInterval ℓ` (`μ (ietInterval ℓ)ᶜ = 0`) with
 nonnegative lengths `ℓ`, the entries of `ietMeasureVec π ℓ μ` sum to `1`. -/
 theorem sum_ietMeasureVec (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ α, 0 ≤ ℓ α)
@@ -64,25 +68,31 @@ theorem sum_ietMeasureVec (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ 
   have hJ : μ.real (ietInterval ℓ) = 1 := by simp [Measure.real, hm]
   rw [← hJ, ← iUnion_ietTopSubinterval π hℓ, measureReal_iUnion_fintype
     (pairwise_disjoint_ietTopSubinterval π hℓ) (measurableSet_ietTopSubinterval π ℓ)]; rfl
+
 /-- Restricted interval exchange map `T_{(π, λ)} : J(λ) → J(λ)` on the subtype `ietInterval ℓ`
 for nonnegative length vectors `ℓ`. -/
 noncomputable def ietRestrictedMap (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ α, 0 ≤ ℓ α) :
     ietInterval ℓ → ietInterval ℓ := fun x ↦ ⟨ietMap π ℓ x.1, (bijOn_ietMap π hℓ).mapsTo x.2⟩
+
 /-- Definitional formula for `Dynamics.ietRestrictedMap`. -/
 lemma ietRestrictedMap_def (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ α, 0 ≤ ℓ α) :
     ietRestrictedMap π hℓ = fun x ↦ ⟨ietMap π ℓ x.1, (bijOn_ietMap π hℓ).mapsTo x.2⟩ := rfl
+
 /-- Underlying real value of `ietRestrictedMap π hℓ x`. -/
 @[simp, grind =] lemma coe_ietRestrictedMap_apply (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ}
     (hℓ : ∀ α, 0 ≤ ℓ α) (x : ietInterval ℓ) :
     (ietRestrictedMap π hℓ x : ℝ) = ietMap π ℓ x.1 := rfl
+
 /-- `ietRestrictedMap π hℓ` is Borel measurable on `ietInterval ℓ`. -/
 lemma measurable_ietRestrictedMap (π : PermPair 𝒜) {ℓ : 𝒜 → ℝ} (hℓ : ∀ α, 0 ≤ ℓ α) :
     Measurable (ietRestrictedMap π hℓ) :=
   ((measurable_ietMap π hℓ).comp measurable_subtype_coe).subtype_mk
+
 /-- The subtype inclusion `Subtype.val : ietInterval ℓ → ℝ` is a measurable embedding. -/
 theorem measurableEmbedding_subtype_ietInterval (ℓ : 𝒜 → ℝ) :
     MeasurableEmbedding (Subtype.val : ietInterval ℓ → ℝ) :=
   MeasurableEmbedding.subtype_coe (measurableSet_ietInterval ℓ)
+
 /-- Pushing a measure on `ietInterval ℓ` preserved by `ietRestrictedMap π hℓ` forward along
 `Subtype.val` yields a measure on `ℝ` preserved by `ietMap π ℓ`. -/
 theorem map_subtype_measurePreserving {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} (hℓ : ∀ α, 0 ≤ ℓ α)
@@ -90,6 +100,7 @@ theorem map_subtype_measurePreserving {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ} 
     MeasurePreserving (ietMap π ℓ) (ν.map Subtype.val) (ν.map Subtype.val) :=
   (MeasurePreserving.mk measurable_subtype_coe rfl).of_semiconj hmp (fun _ ↦ rfl)
     (measurable_ietMap π hℓ)
+
 /-- Any measure on `ietInterval ℓ` pushed forward along `Subtype.val` assigns measure zero to
 `(ietInterval ℓ)ᶜ`. -/
 theorem map_subtype_compl_eq_zero (ℓ : 𝒜 → ℝ) (ν : Measure (ietInterval ℓ)) :
@@ -98,6 +109,7 @@ theorem map_subtype_compl_eq_zero (ℓ : 𝒜 → ℝ) (ν : Measure (ietInterva
   have hemp : (Subtype.val : ietInterval ℓ → ℝ) ⁻¹' (ietInterval ℓ)ᶜ = ∅ := by
     ext x; exact ⟨fun h ↦ h x.2, False.elim⟩
   rw [hemp, measure_empty]
+
 /-- Restricted preimages under `ietMap π ℓ` preserve invariant measures supported on `J(λ)`. -/
 theorem measure_preimage_ietInterval_of_measurePreserving {π : PermPair 𝒜} {ℓ : 𝒜 → ℝ}
     {μ : Measure ℝ} (hsupp : μ (ietInterval ℓ)ᶜ = 0)
@@ -120,6 +132,7 @@ theorem ietInterval_rauzyVeechLenIter_subset {π : PermPair 𝒜} (hπ : IsIrred
   | zero => exact Subset.rfl
   | succ k ih =>
     exact (ietInterval_rauzyVeechStep_subset (hind.isPosLengthVec hπ hm k) (hind.2 k)).trans ih
+
 /-- Every induced step `(ietMap π^{(n)} λ^{(n)}) x` on `x ∈ J(λ^{(n)})` is realized by a positive
 iterate `(ietMap π ℓ)^[N] x` (`1 ≤ N`) of the original interval exchange map. -/
 theorem exists_pos_iterate_eq_ietMap_rauzyVeechIter {π : PermPair 𝒜}
@@ -151,6 +164,7 @@ theorem exists_pos_iterate_eq_ietMap_rauzyVeechIter {π : PermPair 𝒜}
       obtain ⟨N₂, hN₂, heq₂⟩ := ih ((bijOn_ietMap _ hℓk.nonneg).mapsTo hx_k)
       refine ⟨N₂ + N₁, by omega, ?_⟩
       rw [Function.iterate_add_apply, heq₁, heq₂]; exact hret
+
 /-- For an irreducible pair `π` (`2 ≤ |𝒜|`) and positive lengths `ℓ`, `ietMap π ℓ 0 > 0`. -/
 theorem ietMap_zero_pos {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π) (hm : 2 ≤ Fintype.card 𝒜)
     {ℓ : 𝒜 → ℝ} (hℓ : IsPosLengthVec ℓ) : 0 < ietMap π ℓ 0 := by
@@ -172,6 +186,7 @@ theorem ietMap_zero_pos {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π) (h
     exact Finset.single_le_sum (fun γ _ ↦ hℓ.nonneg γ)
       (Finset.mem_filter.mpr ⟨Finset.mem_univ β₀, hbot_β₀⟩)
   linarith [hℓ β₀, hTx_mem.1]
+
 /-- **Absence of Periodic Points**: if `(π, ℓ)` is infinitely Rauzy–Veech inducible and
 `|λ^{(n)}| → 0`, then `ietMap π ℓ` has no periodic points in `ietInterval ℓ`. -/
 theorem ietMap_iterate_ne_self_of_tendsto_zero {π : PermPair 𝒜} (hπ : IsIrreduciblePermPair π)
@@ -239,6 +254,7 @@ theorem ietMap_iterate_ne_self_of_tendsto_zero {π : PermPair 𝒜} (hπ : IsIrr
     ((bijOn_ietMap _ (hind.isPosLengthVec hπ hm n₀).nonneg).mapsTo hzero_Jn₀)
   linarith [ietMap_zero_pos (hind.isIrreduciblePermPair hπ hm n₀) hm
     (hind.isPosLengthVec hπ hm n₀)]
+
 /-- Set-theoretic formulation: `periodicPts (ietMap π ℓ) ∩ ietInterval ℓ = ∅` when `(π, ℓ)` is
 infinitely Rauzy–Veech inducible and `|λ^{(n)}| → 0`. -/
 theorem periodicPts_ietMap_inter_ietInterval_eq_empty {π : PermPair 𝒜}
@@ -262,23 +278,29 @@ transposed bottom ordering. -/
 def finTwoSwapPerm : PermPair (Fin 2) :=
   let e : Fin 2 ≃ Fin (Fintype.card (Fin 2)) := finCongr (Fintype.card_fin 2).symm
   ⟨e, (Equiv.swap 0 1).trans e⟩
+
 /-- The top permutation of `finTwoSwapPerm` acts as the identity on `Fin 2`. -/
 @[simp, grind =] lemma finTwoSwapPerm_top_val (i : Fin 2) :
     (finTwoSwapPerm.top i : ℕ) = i := rfl
+
 /-- The bottom permutation of `finTwoSwapPerm` swaps `0` and `1` in `Fin 2`. -/
 @[simp, grind =] lemma finTwoSwapPerm_bot_val (i : Fin 2) :
     (finTwoSwapPerm.bot i : ℕ) = (Equiv.swap (0 : Fin 2) 1 i : ℕ) := rfl
+
 /-- The canonical `2`-letter swap permutation pair `finTwoSwapPerm` is irreducible. -/
 theorem isIrreduciblePermPair_finTwoSwapPerm : IsIrreduciblePermPair finTwoSwapPerm := by
   rw [isIrreduciblePermPair_iff]; intro k hk1 hk2 heq
   obtain rfl : k = 1 := by change k < 2 at hk2; omega
   have hmem := Set.ext_iff.mp heq 0; simp at hmem
+
 /-- The rightmost top label of `finTwoSwapPerm` is `1`. -/
 @[simp] theorem topRightLabel_finTwoSwapPerm : topRightLabel finTwoSwapPerm = 1 :=
   finTwoSwapPerm.top.injective (Fin.ext (by rw [coe_top_topRightLabel]; decide))
+
 /-- The rightmost bottom label of `finTwoSwapPerm` is `0`. -/
 @[simp] theorem botRightLabel_finTwoSwapPerm : botRightLabel finTwoSwapPerm = 0 :=
   finTwoSwapPerm.bot.injective (Fin.ext (by rw [coe_bot_botRightLabel]; decide))
+
 private lemma finTwoSwapPerm_labels :
     topRightLabel finTwoSwapPerm = 1 ∧ botRightLabel finTwoSwapPerm = 0 ∧
       rvZeroPerm finTwoSwapPerm = finTwoSwapPerm ∧
@@ -295,10 +317,14 @@ private lemma finTwoSwapPerm_labels :
     fin_cases i
     · rw [rvZeroPerm_bot_apply, hts]; exact coe_rvCycle_of_le le_rfl
     · rw [rvZeroPerm_bot_apply, hts]; exact coe_rvCycle_last (by decide) (by decide)
+
 private noncomputable def goldenVal : ℝ := (Real.sqrt 5 - 1) / 2
+
 private noncomputable def goldenBaseLen : Fin 2 → ℝ := fun i ↦ if i = 0 then goldenVal else 1
+
 private def goldenCocycleMat : Matrix (Fin 2) (Fin 2) ℤ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then 2 else 1
+
 private lemma golden_arith :
     0 < goldenVal ∧ goldenVal < 1 ∧ 1 - goldenVal = goldenVal ^ 2 ∧
       goldenVal - goldenVal ^ 2 = goldenVal ^ 2 * goldenVal := by
@@ -307,6 +333,7 @@ private lemma golden_arith :
   have hlt3 : Real.sqrt 5 < 3 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
   refine ⟨by dsimp [goldenVal]; linarith, by dsimp [goldenVal]; linarith, ?_, ?_⟩ <;>
     { dsimp [goldenVal]; nlinarith [hsq] }
+
 private lemma golden_two_step {c : ℝ} (hc : 0 < c) :
     rauzyVeechIter 1 finTwoSwapPerm (c • goldenBaseLen) =
       (finTwoSwapPerm, fun i : Fin 2 ↦ if i = 0 then c * goldenVal else c * goldenVal ^ 2) ∧
@@ -369,6 +396,7 @@ private lemma golden_two_step {c : ℝ} (hc : 0 < c) :
       simp [Matrix.mul_apply, Fin.sum_univ_two, elemAddMat_apply, goldenCocycleMat]
   refine ⟨hit1, hit2, ne_of_gt h0_lt, ?_, hcoc⟩
   rw [rauzyVeechPermIter_def, rauzyVeechLenIter_def, hit1]; exact ne_of_lt h1_lt
+
 private lemma golden_even_iter (k : ℕ) : rauzyVeechIter (2 * k) finTwoSwapPerm goldenBaseLen =
       (finTwoSwapPerm, ((goldenVal ^ 2) ^ k) • goldenBaseLen) := by
   obtain ⟨hg_pos, _, _, _⟩ := golden_arith
@@ -380,6 +408,7 @@ private lemma golden_even_iter (k : ℕ) : rauzyVeechIter (2 * k) finTwoSwapPerm
     have hc : 0 < (goldenVal ^ 2) ^ k := by positivity
     rw [show 2 * (k + 1) = 2 * k + 2 by omega, rauzyVeechIter_add (2 * k) 2,
       rauzyVeechPermIter_def, rauzyVeechLenIter_def, ih, (golden_two_step hc).2.1, ← pow_succ]
+
 private lemma golden_isInfinitelyRauzyInducible :
     IsInfinitelyRauzyInducible finTwoSwapPerm goldenBaseLen := by
   obtain ⟨hg_pos, _, _, _⟩ := golden_arith
@@ -393,6 +422,7 @@ private lemma golden_isInfinitelyRauzyInducible :
     rw [rauzyVeechPermIter_def, rauzyVeechLenIter_def, golden_even_iter k] at heq
     rw [rauzyVeechPermIter_def, rauzyVeechLenIter_def, heq]
     exact (golden_two_step hc).2.2.2.1
+
 /-- The golden-mean `2`-interval exchange on `Fin 2` is irreducible, infinitely Rauzy–Veech
 inducible, and has period-`2` strictly positive cocycle matrix `M` (`M_{i, j} ≥ 1`) on every block
 `[2k, 2k + 2)`. -/
@@ -408,6 +438,7 @@ theorem exists_fin_two_golden_pos_cocycle :
   rw [rauzyVeechCocycleMatrix_add_shift (2 * k) 2, rauzyVeechPermIter_def,
     rauzyVeechLenIter_def, golden_even_iter k]
   exact (golden_two_step hc).2.2.2.2
+
 /-- Nontrivial positive and negative witnesses for `IsInfinitelyRauzyInducible` on `Fin 2`,
 both within the positive length cone `IsPosLengthVec`. -/
 theorem exists_fin_two_isInfinitelyRauzyInducible_and_not :

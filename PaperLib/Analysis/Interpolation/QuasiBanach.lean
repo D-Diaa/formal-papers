@@ -986,6 +986,7 @@ private noncomputable def lpLinearRep {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (p : ℝ≥0∞) : Lp ℂ p μ →ₗ[ℂ] (Ω → ℂ) :=
   let B := Module.Basis.ofVectorSpace ℂ (Lp ℂ p μ)
   B.constr ℂ (fun i ↦ ((B i : Lp ℂ p μ) : Ω → ℂ))
+
 private lemma lpLinearRep_ae_eq {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (p : ℝ≥0∞) (f : Lp ℂ p μ) :
     lpLinearRep μ p f =ᵐ[μ] (f : Ω → ℂ) := by
@@ -1004,6 +1005,7 @@ private lemma lpLinearRep_ae_eq {Ω : Type*} [MeasurableSpace Ω]
     exact (Lp.coeFn_finsetSum _ _).trans <|
       eventuallyEq_sum fun i _ ↦ Lp.coeFn_smul (B.repr f i) (B i)
   exact (Filter.EventuallyEq.of_eq hJsum).trans hfsum.symm
+
 /-- Canonical structured Banach space structure on `Lp ℂ p μ` (`1 ≤ p ≤ ∞`). -/
 noncomputable def StructuredBanachSpace.ofLp {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (p : ℝ≥0∞) [Fact (1 ≤ p)] : StructuredBanachSpace (Lp ℂ p μ) μ where
@@ -1015,16 +1017,19 @@ noncomputable def StructuredBanachSpace.ofLp {Ω : Type*} [MeasurableSpace Ω]
       eLpNorm_congr_ae (g := fun ω ↦ ‖(f : Ω → ℂ) ω‖ₑ)
         ((lpLinearRep_ae_eq μ p f).mono fun ω hω ↦ by simp [hω]),
       eLpNorm_eNorm _ (Lp.aestronglyMeasurable f), Lp.eNorm_def]
+
 /-- Defining formula for `(StructuredBanachSpace.ofLp μ p).bfNorm`. -/
 @[simp, grind =]
 theorem StructuredBanachSpace.ofLp_bfNorm {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     (StructuredBanachSpace.ofLp μ p).bfNorm = BanachFunctionNorm.lp μ p := by rfl
+
 /-- Almost-everywhere equality `(StructuredBanachSpace.ofLp μ p).embed f =ᵐ[μ] f`. -/
 theorem StructuredBanachSpace.ofLp_embed_ae_eq {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : Lp ℂ p μ) :
     (StructuredBanachSpace.ofLp μ p).embed f =ᵐ[μ] (f : Ω → ℂ) :=
   lpLinearRep_ae_eq μ p f
+
 /-- Concrete structured Banach space witness on `L^2(ℝ; ℂ)` with Lebesgue measure. -/
 noncomputable def StructuredBanachSpace.ofLpRealTwo :
     StructuredBanachSpace (Lp ℂ 2 (volume : Measure ℝ)) (volume : Measure ℝ) :=

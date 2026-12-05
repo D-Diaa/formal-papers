@@ -70,10 +70,13 @@ namespace PaperLib.ProbabilityTheory
 /-! ### Private analytic and algebraic bridges -/
 
 private def clampIcc (a b s : ℝ) : ℝ := max a (min s b)
+
 private lemma continuous_clampIcc (a b : ℝ) : Continuous (clampIcc a b) :=
   continuous_const.max (continuous_id.min continuous_const)
+
 private lemma clampIcc_mem {a b : ℝ} (hab : a ≤ b) (s : ℝ) : clampIcc a b s ∈ Icc a b :=
   ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩
+
 private lemma clampIcc_eq {a b s : ℝ} (hs : s ∈ Icc a b) : clampIcc a b s = s := by
   simp only [clampIcc, min_eq_left hs.2, max_eq_right hs.1]
 
@@ -116,8 +119,10 @@ private lemma exp_neg_mul_le_of_hasDerivWithinAt_le {T : ℝ} (c B : ℝ) (hT : 
 
 private lemma sub_mem_Icc_zero {T u : ℝ} (hu : u ∈ Icc 0 T) : T - u ∈ Icc 0 T :=
   ⟨sub_nonneg.mpr hu.2, sub_le_self T hu.1⟩
+
 private lemma mapsTo_sub_Icc_zero (T : ℝ) : MapsTo (fun u ↦ T - u) (Icc 0 T) (Icc 0 T) :=
   fun _ hu ↦ sub_mem_Icc_zero hu
+
 private lemma hasDerivWithinAt_sub_const_left (T : ℝ) (s : Set ℝ) (u : ℝ) :
     HasDerivWithinAt (fun r ↦ T - r) (-1) s u :=
   (((hasDerivAt_id' u).const_sub T).congr_deriv (by ring)).hasDerivWithinAt
@@ -249,21 +254,27 @@ private def eucToMatCLM {n : Type*} [Fintype n] : EucOp n →L[ℝ] Matrix n n �
 @[simp] private lemma eucToMatCLM_matToEucCLM {n : Type*} [Fintype n] (A : Matrix n n ℝ) :
     eucToMatCLM (matToEucCLM A) = A := by
   classical exact (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)).symm_apply_apply A
+
 @[simp] private lemma matToEucCLM_eucToMatCLM {n : Type*} [Fintype n] (T : EucOp n) :
     matToEucCLM (eucToMatCLM T) = T := by
   classical exact (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)).apply_symm_apply T
+
 private lemma matToEucCLM_injective {n : Type*} [Fintype n] :
     Function.Injective (matToEucCLM (n := n)) :=
   Function.LeftInverse.injective eucToMatCLM_matToEucCLM
+
 private lemma matToEucCLM_add {n : Type*} [Fintype n] (A B : Matrix n n ℝ) :
     matToEucCLM (A + B) = matToEucCLM A + matToEucCLM B := by
   classical exact map_add (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)) A B
+
 private lemma matToEucCLM_sub {n : Type*} [Fintype n] (A B : Matrix n n ℝ) :
     matToEucCLM (A - B) = matToEucCLM A - matToEucCLM B := by
   classical exact map_sub (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)) A B
+
 private lemma matToEucCLM_mul {n : Type*} [Fintype n] (A B : Matrix n n ℝ) :
     matToEucCLM (A * B) = matToEucCLM A ∘L matToEucCLM B := by
   classical exact map_mul (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)) A B
+
 private lemma matToEucCLM_transpose {n : Type*} [Fintype n] (A : Matrix n n ℝ) :
     matToEucCLM Aᵀ = (matToEucCLM A).adjoint := by
   classical exact map_star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℝ)) A

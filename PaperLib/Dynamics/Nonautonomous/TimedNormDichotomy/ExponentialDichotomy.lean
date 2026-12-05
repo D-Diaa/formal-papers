@@ -432,18 +432,26 @@ variable {pNorm : ℝ → Seminorm 𝕜 X} {T : ℝ → ℝ → X →L[𝕜] X} 
 include hdich
 
 lemma D_pos : 0 < D := hdich.1
+
 lemma a_neg : a < 0 := hdich.2.1
+
 lemma b_pos : 0 < b := hdich.2.2.1
+
 lemma idempotent (t : ℝ) : P t ∘L P t = P t := hdich.2.2.2.1 t
+
 lemma comm {t τ : ℝ} (hτt : τ ≤ t) : P t ∘L T t τ = T t τ ∘L P τ := hdich.2.2.2.2.1 t τ hτt
+
 lemma ker_bijective {t τ : ℝ} (hτt : τ ≤ t) (hcomm : P t ∘L T t τ = T t τ ∘L P τ) :
     Function.Bijective (kerRestrictCLM T P t τ hcomm) := hdich.2.2.2.2.2.1 t τ hτt hcomm
+
 lemma forward_bound {t τ : ℝ} (hτt : τ ≤ t) (x : X) :
     pNorm t (T t τ (P τ x)) ≤ D * Real.exp (a * (t - τ)) * pNorm τ x :=
   hdich.2.2.2.2.2.2.1 t τ hτt x
+
 lemma backward_bound {t τ : ℝ} (hτt : τ ≤ t) (x : X) :
     pNorm τ (timedDichotomyBack T P τ t ((1 - P t) x)) ≤ D * Real.exp (-b * (t - τ)) * pNorm t x :=
   hdich.2.2.2.2.2.2.2 t τ hτt x
+
 lemma toIsTimedExponentialDichotomy : IsTimedExponentialDichotomy pNorm T := ⟨P, D, a, b, hdich⟩
 
 /-- Pointwise time-dependent norm bound

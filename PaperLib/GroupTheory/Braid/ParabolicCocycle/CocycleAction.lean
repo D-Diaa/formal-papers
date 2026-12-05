@@ -1389,7 +1389,9 @@ private def ratThreeWitnessVec : Fin 3 → (Fin 2 → ℚ) :=
   ![0, ![1, 0], ![0, 1]]
 
 private lemma ratThreeTuple_zero : ratThreeTuple 0 = ratNegIdMat2.toRightGL := rfl
+
 private lemma ratThreeTuple_one : ratThreeTuple 1 = ratRot90Mat2.toRightGL := rfl
+
 private lemma ratThreeTuple_two : ratThreeTuple 2 = ratRot90Mat2.toRightGL := rfl
 
 private lemma ratThreeWitnessVec_mem_H :

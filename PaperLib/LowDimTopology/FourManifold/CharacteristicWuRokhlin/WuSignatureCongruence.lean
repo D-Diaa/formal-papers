@@ -746,6 +746,7 @@ theorem unitBlowup_def (L : IntegralLattice V) (ε : ℤˣ) :
     unitBlowup L ε = L.orthogonalSum (rankOne (ε : ℤ)) := (rfl)
 
 theorem posBlowup_def (L : IntegralLattice V) : posBlowup L = L.orthogonalSum (rankOne 1) := (rfl)
+
 theorem negBlowup_def (L : IntegralLattice V) :
     negBlowup L = L.orthogonalSum (rankOne (-1)) := (rfl)
 

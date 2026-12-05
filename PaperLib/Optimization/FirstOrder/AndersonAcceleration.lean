@@ -120,8 +120,10 @@ lemma aaSafeguardSeq_def (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : 
 
 @[simp, grind =] lemma aaSafeguardSeq_zero (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardSeq T P H_op D ε u₀ 0 = (u₀, 0, 0) := rfl
+
 @[simp, grind =] lemma aaSafeguardSeq_one (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardSeq T P H_op D ε u₀ 1 = (T u₀, 0, 0) := rfl
+
 lemma aaSafeguardSeq_succ (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ) (u₀ : H) (k : ℕ) :
     aaSafeguardSeq T P H_op D ε u₀ (k + 1) =
       aaSafeguardStep T P H_op D ε u₀ k (aaSafeguardSeq T P H_op D ε u₀ k) := rfl
@@ -133,10 +135,13 @@ noncomputable def aaSafeguardIter (T P : H → H) (H_op : ℕ → H →L[ℝ] H)
 
 lemma aaSafeguardIter_def (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ) (u₀ : H) (k : ℕ) :
     aaSafeguardIter T P H_op D ε u₀ k = (aaSafeguardSeq T P H_op D ε u₀ k).1 := rfl
+
 @[simp, grind =] lemma aaSafeguardIter_zero (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardIter T P H_op D ε u₀ 0 = u₀ := rfl
+
 @[simp, grind =] lemma aaSafeguardIter_one (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardIter T P H_op D ε u₀ 1 = T u₀ := rfl
+
 @[simp, grind =] lemma aaSafeguardIter_succ (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) (k : ℕ) :
     aaSafeguardIter T P H_op D ε u₀ (k + 1) =
@@ -149,10 +154,13 @@ noncomputable def aaSafeguardCount (T P : H → H) (H_op : ℕ → H →L[ℝ] H
 
 lemma aaSafeguardCount_def (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ) (u₀ : H) (k : ℕ) :
     aaSafeguardCount T P H_op D ε u₀ k = (aaSafeguardSeq T P H_op D ε u₀ k).2.1 := rfl
+
 @[simp, grind =] lemma aaSafeguardCount_zero (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardCount T P H_op D ε u₀ 0 = 0 := rfl
+
 @[simp, grind =] lemma aaSafeguardCount_one (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardCount T P H_op D ε u₀ 1 = 0 := rfl
+
 @[simp, grind =] lemma aaSafeguardCount_succ (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) (k : ℕ) :
     aaSafeguardCount T P H_op D ε u₀ (k + 1) =
@@ -166,10 +174,13 @@ noncomputable def aaSafeguardFallbackCount (T P : H → H) (H_op : ℕ → H →
 lemma aaSafeguardFallbackCount_def (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ) (u₀ : H)
     (k : ℕ) :
     aaSafeguardFallbackCount T P H_op D ε u₀ k = (aaSafeguardSeq T P H_op D ε u₀ k).2.2 := rfl
+
 @[simp, grind =] lemma aaSafeguardFallbackCount_zero (T P : H → H) (H_op : ℕ → H →L[ℝ] H)
     (D ε : ℝ) (u₀ : H) : aaSafeguardFallbackCount T P H_op D ε u₀ 0 = 0 := rfl
+
 @[simp, grind =] lemma aaSafeguardFallbackCount_one (T P : H → H) (H_op : ℕ → H →L[ℝ] H)
     (D ε : ℝ) (u₀ : H) : aaSafeguardFallbackCount T P H_op D ε u₀ 1 = 0 := rfl
+
 @[simp, grind =] lemma aaSafeguardFallbackCount_succ (T P : H → H) (H_op : ℕ → H →L[ℝ] H)
     (D ε : ℝ) (u₀ : H) (k : ℕ) :
     aaSafeguardFallbackCount T P H_op D ε u₀ (k + 1) =
@@ -184,10 +195,13 @@ lemma aaSafeguardResidual_def (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D 
     (k : ℕ) :
     aaSafeguardResidual T P H_op D ε u₀ k =
       T (aaSafeguardIter T P H_op D ε u₀ k) - aaSafeguardIter T P H_op D ε u₀ k := rfl
+
 @[simp, grind =] lemma aaSafeguardResidual_zero (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardResidual T P H_op D ε u₀ 0 = T u₀ - u₀ := rfl
+
 @[simp, grind =] lemma aaSafeguardResidual_one (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) : aaSafeguardResidual T P H_op D ε u₀ 1 = T (T u₀) - T u₀ := rfl
+
 @[simp, grind =] lemma aaSafeguardResidual_succ (T P : H → H) (H_op : ℕ → H →L[ℝ] H) (D ε : ℝ)
     (u₀ : H) (k : ℕ) :
     aaSafeguardResidual T P H_op D ε u₀ (k + 1) =

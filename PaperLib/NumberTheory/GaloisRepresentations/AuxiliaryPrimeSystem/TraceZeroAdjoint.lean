@@ -142,16 +142,27 @@ def rootE (k : Type*) [Field k] : traceZeroSubmodule k := ⟨Matrix.single 0 1 1
 def rootF (k : Type*) [Field k] : traceZeroSubmodule k := ⟨Matrix.single 1 0 1, by simp⟩
 
 @[scoped simp] theorem cartanH_apply_zero_zero (k : Type*) [Field k] : (cartanH k).1 0 0 = 1 := rfl
+
 @[scoped simp] theorem cartanH_apply_zero_one (k : Type*) [Field k] : (cartanH k).1 0 1 = 0 := rfl
+
 @[scoped simp] theorem cartanH_apply_one_zero (k : Type*) [Field k] : (cartanH k).1 1 0 = 0 := rfl
+
 @[scoped simp] theorem cartanH_apply_one_one (k : Type*) [Field k] : (cartanH k).1 1 1 = -1 := rfl
+
 @[scoped simp] theorem rootE_apply_zero_zero (k : Type*) [Field k] : (rootE k).1 0 0 = 0 := rfl
+
 @[scoped simp] theorem rootE_apply_zero_one (k : Type*) [Field k] : (rootE k).1 0 1 = 1 := rfl
+
 @[scoped simp] theorem rootE_apply_one_zero (k : Type*) [Field k] : (rootE k).1 1 0 = 0 := rfl
+
 @[scoped simp] theorem rootE_apply_one_one (k : Type*) [Field k] : (rootE k).1 1 1 = 0 := rfl
+
 @[scoped simp] theorem rootF_apply_zero_zero (k : Type*) [Field k] : (rootF k).1 0 0 = 0 := rfl
+
 @[scoped simp] theorem rootF_apply_zero_one (k : Type*) [Field k] : (rootF k).1 0 1 = 0 := rfl
+
 @[scoped simp] theorem rootF_apply_one_zero (k : Type*) [Field k] : (rootF k).1 1 0 = 1 := rfl
+
 @[scoped simp] theorem rootF_apply_one_one (k : Type*) [Field k] : (rootF k).1 1 1 = 0 := rfl
 
 /-- The Cartan generator $H$ is nonzero over every field $k$. -/
@@ -216,8 +227,10 @@ noncomputable def chevalleyBasis (k : Type*) [Field k] :
 @[scoped simp]
 theorem chevalleyBasis_zero (k : Type*) [Field k] : chevalleyBasis k 0 = cartanH k := by
   simp [chevalleyBasis, Module.Basis.coe_ofEquivFun]
+
 @[scoped simp] theorem chevalleyBasis_one (k : Type*) [Field k] : chevalleyBasis k 1 = rootE k := by
   simp [chevalleyBasis, Module.Basis.coe_ofEquivFun]
+
 @[scoped simp] theorem chevalleyBasis_two (k : Type*) [Field k] : chevalleyBasis k 2 = rootF k := by
   simp [chevalleyBasis, Module.Basis.coe_ofEquivFun]
 
@@ -353,20 +366,28 @@ theorem tracePairing_symm {k : Type*} [Field k] (X Y : traceZeroSubmodule k) :
 
 @[scoped simp] theorem tracePairing_cartanH_self (k : Type*) [Field k] :
     tracePairing (cartanH k) (cartanH k) = 2 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_cartanH_rootE (k : Type*) [Field k] :
     tracePairing (cartanH k) (rootE k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_cartanH_rootF (k : Type*) [Field k] :
     tracePairing (cartanH k) (rootF k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootE_cartanH (k : Type*) [Field k] :
     tracePairing (rootE k) (cartanH k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootF_cartanH (k : Type*) [Field k] :
     tracePairing (rootF k) (cartanH k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootE_self (k : Type*) [Field k] :
     tracePairing (rootE k) (rootE k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootF_self (k : Type*) [Field k] :
     tracePairing (rootF k) (rootF k) = 0 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootE_rootF (k : Type*) [Field k] :
     tracePairing (rootE k) (rootF k) = 1 := by simp [tracePairing_eq_coord]
+
 @[scoped simp] theorem tracePairing_rootF_rootE (k : Type*) [Field k] :
     tracePairing (rootF k) (rootE k) = 1 := by simp [tracePairing_eq_coord]
 
@@ -1202,6 +1223,7 @@ theorem witness_inertiaQuotient_five_two_oneHundredOne :
 
 /-- Explicit unit $2 \in (\mathbb{Z}/5\mathbb{Z})^\times$ with inverse $3$. -/
 def unitTwoZMod5 : (ZMod 5)ˣ := ⟨2, 3, by decide, by decide⟩
+
 /-- Explicit unit $3 \in (\mathbb{Z}/5\mathbb{Z})^\times$ with inverse $2$. -/
 def unitThreeZMod5 : (ZMod 5)ˣ := ⟨3, 2, by decide, by decide⟩
 
@@ -1212,6 +1234,7 @@ def regularFrobeniusZMod5 : RegularDiagonalFrobenius (ZMod 5) :=
 
 /-- Explicit unit $2 \in (\mathbb{Z}/7\mathbb{Z})^\times$ with inverse $4$. -/
 def unitTwoZMod7 : (ZMod 7)ˣ := ⟨2, 4, by decide, by decide⟩
+
 /-- Explicit unit $4 \in (\mathbb{Z}/7\mathbb{Z})^\times$ with inverse $2$. -/
 def unitFourZMod7 : (ZMod 7)ˣ := ⟨4, 2, by decide, by decide⟩
 

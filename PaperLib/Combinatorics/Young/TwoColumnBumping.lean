@@ -38,6 +38,7 @@ theorem IsLatticeWord.lt_of_prefix_notMem {w p : List ℕ} {i : ℕ} (hw : w.IsL
 
 private def efs (S : Finset ℕ) : List ℕ → List ℕ
   | [] => [] | x :: xs => if x ∈ S then efs (S.erase x) xs else x :: efs S xs
+
 private theorem efs_ins {S : Finset ℕ} {a : ℕ} (ha : a ∉ S) (w : List ℕ) :
     efs (insert a S) w = (efs S w).erase a := by
   induction w generalizing S with | nil => rfl | cons x _ ih =>
@@ -45,6 +46,7 @@ private theorem efs_ins {S : Finset ℕ} {a : ℕ} (ha : a ∉ S) (w : List ℕ)
     by_cases hxS : x ∈ S
     · simp [efs, hxS, erase_insert_of_ne (Ne.symm hxa), ih fun h ↦ ha (Finset.mem_of_mem_erase h)]
     · simp [efs, hxa, hxS, ih ha, erase_cons_tail fun h ↦ hxa (beq_iff_eq.mp h)]
+
 private theorem fe_add (w : List ℕ) (i n : ℕ) :
     (range' i n).foldr (fun x l ↦ l.erase x) w = efs (Ico i (i + n)) w := by
   induction n generalizing i with
@@ -54,6 +56,7 @@ private theorem fe_add (w : List ℕ) (i n : ℕ) :
     have hico : Ico i (i + 1 + n) = insert i (Ico (i + 1) (i + 1 + n)) := by ext; simp; omega
     rw [range'_succ, foldr_cons, show i + (n + 1) = i + 1 + n by omega, ih (i + 1), hico,
       efs_ins (by simp)]
+
 private theorem pre_efs (S : Finset ℕ) (w : List ℕ) {p : List ℕ} (hp : p <+: efs S w) :
     ∃ q, q <+: w ∧ ∀ m, p.count m = if m ∈ S ∧ m ∈ q then q.count m - 1 else q.count m := by
   induction w generalizing S p with
@@ -444,9 +447,12 @@ theorem colInsertCell_eq_colInsertColsCell (x : α) (T : List (List α)) :
   rw [colInsertCell_def, colInsertColsCell_def]
 
 private abbrev cCC (x : α) (C : List (List α)) := colInsertColsCell x C
+
 private abbrev insC (w : List α) (C : List (List α)) := w.foldl (fun D x ↦ colInsertCols x D) C
+
 private theorem insC_cons (x : α) (xs : List α) (C : List (List α)) :
     insC (x :: xs) C = insC xs (colInsertCols x C) := rfl
+
 private theorem insC_append (u v : List α) (C : List (List α)) :
     insC (u ++ v) C = insC v (insC u C) := List.foldl_append
 

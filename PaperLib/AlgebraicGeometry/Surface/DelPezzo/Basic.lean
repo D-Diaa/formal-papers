@@ -48,21 +48,27 @@ section LatticeDefs
 
 /-- Plane generator $H_r := (1, 0)$ in $\mathbb{Z} \times (\mathrm{Fin}\,r \to \mathbb{Z})$. -/
 def delPezzoHyperplane (r : ℕ) : ℤ × (Fin r → ℤ) := (1, 0)
+
 /-- Definitional unfolding of `delPezzoHyperplane r` as `(1, 0)`. -/
 theorem delPezzoHyperplane_def (r : ℕ) : delPezzoHyperplane r = (1, 0) := rfl
+
 /-- The degree coordinate of `delPezzoHyperplane r` is `1`. -/
 @[simp, grind =] theorem delPezzoHyperplane_fst (r : ℕ) : (delPezzoHyperplane r).1 = 1 := rfl
+
 /-- The exceptional coordinate tuple of `delPezzoHyperplane r` is `0`. -/
 @[simp, grind =] theorem delPezzoHyperplane_snd (r : ℕ) : (delPezzoHyperplane r).2 = 0 := rfl
 
 /-- Exceptional divisor generator $E_{r, i} := (0, \mathbf{e}_i)$ in $\mathbb{I}_{1, r}$. -/
 def delPezzoExceptional (r : ℕ) (i : Fin r) : ℤ × (Fin r → ℤ) := (0, Pi.single i 1)
+
 /-- Definitional unfolding of `delPezzoExceptional r i` as `(0, Pi.single i 1)`. -/
 theorem delPezzoExceptional_def (r : ℕ) (i : Fin r) :
     delPezzoExceptional r i = (0, Pi.single i 1) := rfl
+
 /-- The degree coordinate of `delPezzoExceptional r i` is `0`. -/
 @[simp, grind =] theorem delPezzoExceptional_fst (r : ℕ) (i : Fin r) :
     (delPezzoExceptional r i).1 = 0 := rfl
+
 /-- The exceptional coordinate tuple of `delPezzoExceptional r i` is `Pi.single i 1`. -/
 @[simp, grind =] theorem delPezzoExceptional_snd (r : ℕ) (i : Fin r) :
     (delPezzoExceptional r i).2 = Pi.single i 1 := rfl
@@ -82,30 +88,38 @@ def delPezzoForm (r : ℕ) : LinearMap.BilinForm ℤ (ℤ × (Fin r → ℤ)) :=
       simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
       rw [show ∑ i : Fin r, u.2 i * (c * v.2 i) = c * ∑ i : Fin r, u.2 i * v.2 i by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]; ring)
+
 /-- Evaluation formula $B_r(u, v) = u_1 v_1 - \sum_i u_2(i) v_2(i)$ for `delPezzoForm r`. -/
 @[simp, grind =] theorem delPezzoForm_apply (r : ℕ) (u v : ℤ × (Fin r → ℤ)) :
     delPezzoForm r u v = u.1 * v.1 - ∑ i : Fin r, u.2 i * v.2 i := rfl
 
 /-- Canonical class $K_r := (-3, \mathbf{1})$ in $\mathbb{I}_{1, r}$. -/
 def delPezzoCanonical (r : ℕ) : ℤ × (Fin r → ℤ) := (-3, fun _ ↦ 1)
+
 /-- Definitional unfolding of `delPezzoCanonical r` as `(-3, fun _ ↦ 1)`. -/
 theorem delPezzoCanonical_def (r : ℕ) : delPezzoCanonical r = (-3, fun _ ↦ 1) := rfl
+
 /-- The degree coordinate of `delPezzoCanonical r` is `-3`. -/
 @[simp, grind =] theorem delPezzoCanonical_fst (r : ℕ) : (delPezzoCanonical r).1 = -3 := rfl
+
 /-- Every exceptional coordinate of `delPezzoCanonical r` is `1`. -/
 @[simp, grind =] theorem delPezzoCanonical_snd_apply (r : ℕ) (i : Fin r) :
     (delPezzoCanonical r).2 i = 1 := rfl
 
 /-- Anticanonical class $-K_r := (3, -\mathbf{1})$ in $\mathbb{I}_{1, r}$. -/
 def delPezzoAnticanonical (r : ℕ) : ℤ × (Fin r → ℤ) := (3, fun _ ↦ -1)
+
 /-- Definitional unfolding of `delPezzoAnticanonical r` as `(3, fun _ ↦ -1)`. -/
 theorem delPezzoAnticanonical_def (r : ℕ) : delPezzoAnticanonical r = (3, fun _ ↦ -1) := rfl
+
 /-- The degree coordinate of `delPezzoAnticanonical r` is `3`. -/
 @[simp, grind =] theorem delPezzoAnticanonical_fst (r : ℕ) :
     (delPezzoAnticanonical r).1 = 3 := rfl
+
 /-- Every exceptional coordinate of `delPezzoAnticanonical r` is `-1`. -/
 @[simp, grind =] theorem delPezzoAnticanonical_snd_apply (r : ℕ) (i : Fin r) :
     (delPezzoAnticanonical r).2 i = -1 := rfl
+
 /-- The anticanonical class equals the negation of the canonical class: `-K_r`. -/
 @[grind =] theorem delPezzoAnticanonical_eq_neg_canonical (r : ℕ) :
     delPezzoAnticanonical r = -delPezzoCanonical r := by ext <;> rfl
@@ -113,10 +127,12 @@ theorem delPezzoAnticanonical_def (r : ℕ) : delPezzoAnticanonical r = (3, fun 
 /-- Castelnuovo $(-1)$-class predicate $B_r(v, v) = -1 \land B_r(K_r, v) = -1$. -/
 def IsDelPezzoMinusOne (r : ℕ) (v : ℤ × (Fin r → ℤ)) : Prop :=
   delPezzoForm r v v = -1 ∧ delPezzoForm r (delPezzoCanonical r) v = -1
+
 /-- Definitional unfolding of `IsDelPezzoMinusOne r v`. -/
 theorem isDelPezzoMinusOne_def (r : ℕ) (v : ℤ × (Fin r → ℤ)) :
     IsDelPezzoMinusOne r v =
       (delPezzoForm r v v = -1 ∧ delPezzoForm r (delPezzoCanonical r) v = -1) := rfl
+
 /-- Equivalence characterizing `IsDelPezzoMinusOne r v` by $B_r(v, v) = -1$ and
 $B_r(K_r, v) = -1$. -/
 @[grind =] theorem isDelPezzoMinusOne_iff {r : ℕ} {v : ℤ × (Fin r → ℤ)} :
@@ -125,9 +141,11 @@ $B_r(K_r, v) = -1$. -/
 
 /-- Set $\mathcal{E}(r)$ of Castelnuovo $(-1)$-classes in $\mathbb{I}_{1, r}$. -/
 def delPezzoMinusOneSet (r : ℕ) : Set (ℤ × (Fin r → ℤ)) := {v | IsDelPezzoMinusOne r v}
+
 /-- Definitional unfolding of `delPezzoMinusOneSet r`. -/
 theorem delPezzoMinusOneSet_def (r : ℕ) :
     delPezzoMinusOneSet r = {v | IsDelPezzoMinusOne r v} := rfl
+
 /-- Membership criterion for `delPezzoMinusOneSet r`. -/
 @[simp, grind =] theorem mem_delPezzoMinusOneSet_iff {r : ℕ} {v : ℤ × (Fin r → ℤ)} :
     v ∈ delPezzoMinusOneSet r ↔ IsDelPezzoMinusOne r v := Iff.rfl
@@ -135,10 +153,12 @@ theorem delPezzoMinusOneSet_def (r : ℕ) :
 /-- Primitive $(-2)$-root predicate $B_r(\alpha, \alpha) = -2 \land B_r(K_r, \alpha) = 0$. -/
 def IsDelPezzoRoot (r : ℕ) (α : ℤ × (Fin r → ℤ)) : Prop :=
   delPezzoForm r α α = -2 ∧ delPezzoForm r (delPezzoCanonical r) α = 0
+
 /-- Definitional unfolding of `IsDelPezzoRoot r α`. -/
 theorem isDelPezzoRoot_def (r : ℕ) (α : ℤ × (Fin r → ℤ)) :
     IsDelPezzoRoot r α =
       (delPezzoForm r α α = -2 ∧ delPezzoForm r (delPezzoCanonical r) α = 0) := rfl
+
 /-- Equivalence characterizing `IsDelPezzoRoot r α` by $B_r(\alpha, \alpha) = -2$ and
 $B_r(K_r, \alpha) = 0$. -/
 @[grind =] theorem isDelPezzoRoot_iff {r : ℕ} {α : ℤ × (Fin r → ℤ)} :
@@ -147,8 +167,10 @@ $B_r(K_r, \alpha) = 0$. -/
 
 /-- Set $\Phi(r)$ of primitive $(-2)$-roots in $K_r^\perp \subseteq \mathbb{I}_{1, r}$. -/
 def delPezzoRootSet (r : ℕ) : Set (ℤ × (Fin r → ℤ)) := {α | IsDelPezzoRoot r α}
+
 /-- Definitional unfolding of `delPezzoRootSet r`. -/
 theorem delPezzoRootSet_def (r : ℕ) : delPezzoRootSet r = {α | IsDelPezzoRoot r α} := rfl
+
 /-- Membership criterion for `delPezzoRootSet r`. -/
 @[simp, grind =] theorem mem_delPezzoRootSet_iff {r : ℕ} {α : ℤ × (Fin r → ℤ)} :
     α ∈ delPezzoRootSet r ↔ IsDelPezzoRoot r α := Iff.rfl
@@ -156,12 +178,15 @@ theorem delPezzoRootSet_def (r : ℕ) : delPezzoRootSet r = {α | IsDelPezzoRoot
 /-- Cremona root $\alpha_{i, j, k} := (1, -\mathbf{e}_i - \mathbf{e}_j - \mathbf{e}_k)$. -/
 def cremonaRoot (r : ℕ) (i j k : Fin r) : ℤ × (Fin r → ℤ) :=
   (1, -Pi.single i 1 - Pi.single j 1 - Pi.single k 1)
+
 /-- Definitional unfolding of `cremonaRoot r i j k`. -/
 theorem cremonaRoot_def (r : ℕ) (i j k : Fin r) :
     cremonaRoot r i j k = (1, -Pi.single i 1 - Pi.single j 1 - Pi.single k 1) := rfl
+
 /-- The degree coordinate of `cremonaRoot r i j k` is `1`. -/
 @[simp, grind =] theorem cremonaRoot_fst (r : ℕ) (i j k : Fin r) :
     (cremonaRoot r i j k).1 = 1 := rfl
+
 /-- The exceptional coordinate tuple of `cremonaRoot r i j k`. -/
 @[simp, grind =] theorem cremonaRoot_snd (r : ℕ) (i j k : Fin r) :
     (cremonaRoot r i j k).2 = -Pi.single i 1 - Pi.single j 1 - Pi.single k 1 := rfl
@@ -174,6 +199,7 @@ def cremonaReflection (r : ℕ) (i j k : Fin r) :
   map_add' _ _ := by simp only [map_add, LinearMap.add_apply, add_smul]; abel
   map_smul' _ _ := by
     simp only [map_smul, LinearMap.smul_apply, RingHom.id_apply, smul_add, smul_smul, smul_eq_mul]
+
 /-- Evaluation formula `cremonaReflection r i j k v = v + B_r(v, α_{i,j,k}) • α_{i,j,k}`. -/
 @[simp, grind =] theorem cremonaReflection_apply (r : ℕ) (i j k : Fin r)
     (v : ℤ × (Fin r → ℤ)) :
@@ -196,9 +222,11 @@ def delPezzoIncidenceGraph (r : ℕ) : SimpleGraph (delPezzoMinusOneSet r) where
   Adj u v := u ≠ v ∧ 0 < delPezzoForm r u.1 v.1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [delPezzoForm_comm]; exact h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 /-- Definitional unfolding of adjacency in `delPezzoIncidenceGraph r`. -/
 theorem delPezzoIncidenceGraph_def (r : ℕ) (u v : delPezzoMinusOneSet r) :
     (delPezzoIncidenceGraph r).Adj u v = (u ≠ v ∧ 0 < delPezzoForm r u.1 v.1) := rfl
+
 /-- Adjacency equivalence in `delPezzoIncidenceGraph r`: `u ≠ v ∧ 0 < B_r(u, v)`. -/
 @[simp, grind =] theorem delPezzoIncidenceGraph_adj {r : ℕ} {u v : delPezzoMinusOneSet r} :
     (delPezzoIncidenceGraph r).Adj u v ↔ u ≠ v ∧ 0 < delPezzoForm r u.1 v.1 := Iff.rfl
@@ -215,9 +243,11 @@ def delPezzoSignFlip (r : ℕ) : (ℤ × (Fin r → ℤ)) ≃ₗ[ℤ] (ℤ × (F
   invFun v := (v.1, -v.2)
   left_inv v := Prod.ext rfl (neg_neg v.2)
   right_inv v := Prod.ext rfl (neg_neg v.2)
+
 /-- Evaluation of `delPezzoSignFlip r` on `v` equals `(v.1, -v.2)`. -/
 @[simp, grind =] theorem delPezzoSignFlip_apply (r : ℕ) (v : ℤ × (Fin r → ℤ)) :
     delPezzoSignFlip r v = (v.1, -v.2) := rfl
+
 /-- The inverse of `delPezzoSignFlip r` is `delPezzoSignFlip r` itself. -/
 @[simp, grind =] theorem delPezzoSignFlip_symm (r : ℕ) :
     (delPezzoSignFlip r).symm = delPezzoSignFlip r := rfl
@@ -248,12 +278,15 @@ theorem nondegenerate_delPezzoForm (r : ℕ) : (delPezzoForm r).Nondegenerate :=
 /-- Self-intersection $B_r(H_r, H_r) = 1$ of the hyperplane generator. -/
 @[grind =] theorem delPezzoForm_hyperplane_self (r : ℕ) :
     delPezzoForm r (delPezzoHyperplane r) (delPezzoHyperplane r) = 1 := by simp
+
 /-- Orthogonality $B_r(H_r, E_{r, i}) = 0$ between hyperplane and exceptional generators. -/
 @[grind =] theorem delPezzoForm_hyperplane_exceptional (r : ℕ) (i : Fin r) :
     delPezzoForm r (delPezzoHyperplane r) (delPezzoExceptional r i) = 0 := by simp
+
 /-- Orthogonality $B_r(E_{r, i}, H_r) = 0$ between exceptional and hyperplane generators. -/
 @[grind =] theorem delPezzoForm_exceptional_hyperplane (r : ℕ) (i : Fin r) :
     delPezzoForm r (delPezzoExceptional r i) (delPezzoHyperplane r) = 0 := by simp
+
 /-- Pairing $B_r(E_{r, i}, E_{r, j}) = -\delta_{i, j}$ of exceptional divisor generators. -/
 @[grind =] theorem delPezzoForm_exceptional_exceptional (r : ℕ) (i j : Fin r) :
     delPezzoForm r (delPezzoExceptional r i) (delPezzoExceptional r j) =
@@ -274,11 +307,13 @@ theorem nondegenerate_delPezzoForm (r : ℕ) : (delPezzoForm r).Nondegenerate :=
     delPezzoForm r (delPezzoCanonical r) (delPezzoCanonical r) = 9 - (r : ℤ) := by
   simp only [delPezzoForm_apply, delPezzoCanonical_fst, delPezzoCanonical_snd_apply, mul_one,
     Finset.sum_const, Finset.card_fin, nsmul_eq_mul]; ring
+
 /-- Anticanonical degree $B_r(-K_r, -K_r) = 9 - r$. -/
 @[grind =] theorem delPezzoForm_anticanonical_self (r : ℕ) :
     delPezzoForm r (delPezzoAnticanonical r) (delPezzoAnticanonical r) = 9 - (r : ℤ) := by
   simp only [delPezzoAnticanonical_eq_neg_canonical, map_neg, LinearMap.neg_apply, neg_neg,
     delPezzoForm_canonical_self]
+
 /-- The canonical self-intersection $B_r(K_r, K_r) = 9 - r$ is strictly positive iff $r \le 8$. -/
 @[grind =] theorem delPezzoForm_canonical_self_pos_iff (r : ℕ) :
     0 < delPezzoForm r (delPezzoCanonical r) (delPezzoCanonical r) ↔ r ≤ 8 := by
@@ -522,10 +557,12 @@ def cremonaReflectionEquiv {r : ℕ} {i j k : Fin r}
   invFun := cremonaReflection r i j k
   left_inv := cremonaReflection_involutive hij hik hjk
   right_inv := cremonaReflection_involutive hij hik hjk
+
 /-- Evaluation of `cremonaReflectionEquiv` coincides with `cremonaReflection`. -/
 @[simp, grind =] theorem cremonaReflectionEquiv_apply {r : ℕ} {i j k : Fin r}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (v : ℤ × (Fin r → ℤ)) :
     cremonaReflectionEquiv hij hik hjk v = cremonaReflection r i j k v := rfl
+
 /-- The inverse of `cremonaReflectionEquiv` is `cremonaReflectionEquiv` itself. -/
 @[simp, grind =] theorem cremonaReflectionEquiv_symm {r : ℕ} {i j k : Fin r}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
@@ -538,6 +575,7 @@ def cremonaReflectionIsometryEquiv {r : ℕ} {i j k : Fin r}
     (delPezzoForm r).IsometryEquiv (delPezzoForm r) where
   toLinearEquiv := cremonaReflectionEquiv hij hik hjk
   map_app' := delPezzoForm_cremonaReflection hij hik hjk
+
 /-- Evaluation of `cremonaReflectionIsometryEquiv` coincides with `cremonaReflection`. -/
 @[simp, grind =] theorem cremonaReflectionIsometryEquiv_apply {r : ℕ} {i j k : Fin r}
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (v : ℤ × (Fin r → ℤ)) :

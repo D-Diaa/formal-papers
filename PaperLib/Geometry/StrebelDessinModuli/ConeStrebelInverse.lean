@@ -533,7 +533,7 @@ theorem quadDiff_diag_residue {g : FourThreePiConeMetric} (B : SlitDevAtlas g)
 
 end SlitDevAtlas
 
-/-! ### 3. Uniqueness and Existence of `strebelOfConeMetric` -/
+/-! ### 3. Uniqueness and Existence of the Inverse Strebel Differential -/
 
 private lemma exists_nonConePoint (g : FourThreePiConeMetric) :
     ∃ z₀ : ℂ, (z₀ : OnePoint ℂ) ∉ g.1.divisor.support := by

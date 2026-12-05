@@ -147,10 +147,13 @@ private lemma periodic_comp_ofComplex_of_vadd {g : ℍ → ℂ} {h : ℝ}
 private def gamma0FourU : SL(2, ℤ) :=
   ⟨Matrix.of (fun i j : Fin 2 ↦ match i, j with
     | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 4 | 1, 1 => 1), by simp [Matrix.det_fin_two]⟩
+
 private lemma gamma0FourU_apply (i j : Fin 2) :
     gamma0FourU i j = match i, j with | 0, 0 => 1 | 0, 1 => 0 | 1, 0 => 4 | 1, 1 => 1 := rfl
+
 private lemma gamma0FourU_mem : gamma0FourU ∈ CongruenceSubgroup.Gamma0 4 := by
   rw [mem_gamma0_iff]; simp [gamma0FourU_apply]
+
 private lemma gamma0FourU_zpow_apply (k : ℤ) :
     (gamma0FourU ^ k) 1 0 = 4 * k ∧ (gamma0FourU ^ k) 1 1 = 1 := by
   have hnat (t : ℕ) : (gamma0FourU ^ t) 0 0 = 1 ∧ (gamma0FourU ^ t) 0 1 = 0 ∧

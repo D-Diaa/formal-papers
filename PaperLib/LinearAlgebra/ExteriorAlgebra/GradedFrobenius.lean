@@ -364,14 +364,18 @@ variable (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
 /-- The **sign-inversion algebra automorphism** of `ExteriorAlgebra R M` (`ι R v ↦ -ι R v`). -/
 def signAut : ExteriorAlgebra R M ≃ₐ[R] ExteriorAlgebra R M :=
   AlgEquiv.ofAlgHom (map (-LinearMap.id)) (map (-LinearMap.id)) (by ext v; simp) (by ext v; simp)
+
 /-- `ExteriorAlgebra.signAut` sends every generator `ι R v` to `-ι R v`. -/
 @[simp, grind =] theorem signAut_ι (v : M) :
     signAut R M (ι R v) = -ι R v := by simp [signAut]
+
 /-- `ExteriorAlgebra.signAut` is self-inverse. -/
 @[simp, grind =] theorem signAut_symm : (signAut R M).symm = signAut R M := rfl
+
 /-- `ExteriorAlgebra.signAut` is an involution. -/
 @[simp, grind =] theorem signAut_signAut (x : ExteriorAlgebra R M) :
     signAut R M (signAut R M x) = x := (signAut R M).symm_apply_apply x
+
 /-- `ExteriorAlgebra.signAut` agrees pointwise with `CliffordAlgebra.involute`. -/
 theorem signAut_eq_involute (x : ExteriorAlgebra R M) :
     signAut R M x = involute (Q := (0 : QuadraticForm R M)) x :=
@@ -387,10 +391,12 @@ theorem signAut_of_mem_exteriorPower {p : ℕ} {x : ExteriorAlgebra R M} (hx : x
   | mem_mul m hm k u _ ih =>
     obtain ⟨v, rfl⟩ := hm
     rw [map_mul, signAut_ι, ih, neg_mul, mul_smul_comm, ← neg_smul, pow_succ', neg_one_mul]
+
 /-- `ExteriorAlgebra.signAut` preserves every homogeneous exterior power `⋀[R]^p M`. -/
 theorem signAut_mem_exteriorPower {p : ℕ} {x : ExteriorAlgebra R M} (hx : x ∈ ⋀[R]^p M) :
     signAut R M x ∈ ⋀[R]^p M := by
   rw [signAut_of_mem_exteriorPower hx]; exact Submodule.smul_mem _ _ hx
+
 private lemma moduleFree_compHom_of_ringEquiv {A N : Type*} [Ring A] [AddCommGroup N]
     [Module A N] [Module.Free A N] (φ : A ≃+* A) :
     @Module.Free A N _ _ (Module.compHom N φ.toRingHom) := by
@@ -456,12 +462,14 @@ noncomputable def prodTensorLinearEquiv (R V C : Type*) [CommRing R]
     rw [prodEquivTensor_symm_tmul, prodEquivTensor_symm_tmul, map_mul, mul_assoc]
   | add t₁ t₂ ih₁ ih₂ =>
     simp only [smul_add, map_add, RingHom.id_apply] at ih₁ ih₂ ⊢; rw [ih₁, ih₂]
+
 /-- Pointwise formula for `ExteriorAlgebra.prodTensorLinearEquiv` on pure tensors. -/
 @[simp, grind =] theorem prodTensorLinearEquiv_tmul {R V C : Type*} [CommRing R]
     [AddCommGroup V] [Module R V] [AddCommGroup C] [Module R C]
     (a : ExteriorAlgebra R V) (b : ExteriorAlgebra R C) :
     prodTensorLinearEquiv R V C (a ⊗ₜ[R] b) =
       map (LinearMap.inl R V C) a * map (LinearMap.inr R V C) b := rfl
+
 /-- If `C` is a free `R`-module, `ExteriorAlgebra R (V × C)` is free over `ExteriorAlgebra R V`. -/
 theorem moduleFree_prod_inl (R V C : Type*) [CommRing R]
     [AddCommGroup V] [Module R V] [AddCommGroup C] [Module R C] [Module.Free R C] :
@@ -473,6 +481,7 @@ theorem moduleFree_prod_inl (R V C : Type*) [CommRing R]
     .of_basis (Algebra.TensorProduct.basis (ExteriorAlgebra R V)
       (Module.Free.chooseBasis R (ExteriorAlgebra R C)))
   exact Module.Free.of_equiv (prodTensorLinearEquiv R V C)
+
 /-- If `e : (V × C) ≃ₗ[R] W` with `C` free over `R`, `ExteriorAlgebra R W` is free over
 `ExteriorAlgebra R V` along `e ∘ inl`. -/
 theorem moduleFree_of_linearEquiv_prod {R V C W : Type*} [CommRing R]
@@ -496,6 +505,7 @@ theorem moduleFree_of_linearEquiv_prod {R V C W : Type*} [CommRing R]
           map (e.toLinearMap ∘ₗ LinearMap.inl R V C) r * map e.toLinearMap x
         rw [map_mul, ← AlgHom.comp_apply, map_comp_map] }
   exact Module.Free.of_equiv eLin
+
 /-- **Freeness over a subalgebra for any `k`-linear injection**: over a field `k`, if
 `f : V →ₗ[k] W` is injective, `ExteriorAlgebra k W` is free over `ExteriorAlgebra k V`. -/
 theorem moduleFree_of_injective {k V W : Type*} [Field k]
@@ -518,9 +528,11 @@ variable {M U W Z : ℤ → Type*} [∀ i, AddCommMonoid (M i)]
 /-- An element `x : ⨁ i : ℤ, M i` lies in **homogeneous degree `d : ℤ`** if `x j = 0` for
 all `j ≠ d`. -/
 def IsInDegree (d : ℤ) (x : ⨁ i : ℤ, M i) : Prop := ∀ j : ℤ, j ≠ d → x j = 0
+
 /-- Characterization of `ExteriorAlgebra.IsInDegree` by vanishing off degree `d`. -/
 @[grind =] theorem isInDegree_iff {d : ℤ} {x : ⨁ i : ℤ, M i} :
     IsInDegree d x ↔ ∀ j : ℤ, j ≠ d → x j = 0 := Iff.rfl
+
 /-- An element `x : ⨁ i : ℤ, M i` lies in degree `d` iff `x = DirectSum.of M d (x d)`. -/
 theorem isInDegree_iff_eq_of {d : ℤ} {x : ⨁ i : ℤ, M i} :
     IsInDegree d x ↔ x = DirectSum.of M d (x d) :=
@@ -528,46 +540,57 @@ theorem isInDegree_iff_eq_of {d : ℤ} {x : ⨁ i : ℤ, M i} :
     by_cases h : j = d; · subst h; simp
     · rw [hx j h, DirectSum.of_eq_of_ne d j (x d) h],
    fun hx j hj ↦ by rw [hx, DirectSum.of_eq_of_ne d j (x d) hj]⟩
+
 /-- Zero lies in every homogeneous degree `d : ℤ`. -/
 @[simp] theorem isInDegree_zero (d : ℤ) : IsInDegree (M := M) d 0 := fun _ _ ↦ rfl
+
 /-- Every summand injection `DirectSum.of M d m` lies in degree `d`. -/
 @[simp] theorem isInDegree_of (d : ℤ) (m : M d) : IsInDegree d (DirectSum.of M d m) :=
   fun j hj ↦ DirectSum.of_eq_of_ne d j m hj
+
 /-- `IsInDegree d` is closed under addition. -/
 theorem IsInDegree.add {d : ℤ} {x y : ⨁ i : ℤ, M i}
     (hx : IsInDegree d x) (hy : IsInDegree d y) :
     IsInDegree d (x + y) := fun j hj ↦ by simp [hx j hj, hy j hj]
+
 /-- `IsInDegree d` is closed under degreewise scalar multiplication. -/
 theorem IsInDegree.smul {S : Type*} [Semiring S] [∀ i, Module S (M i)]
     {d : ℤ} {x : ⨁ i : ℤ, M i} (hx : IsInDegree d x) (s : S) :
     IsInDegree d (s • x) := fun j hj ↦ by rw [DirectSum.smul_apply, hx j hj, smul_zero]
+
 /-- A map `f` has **homogeneous degree shift `d : ℤ`** if it maps every `U i` into degree
 `i + d`. -/
 def IsHomogeneousDegreeShift (f : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)) (d : ℤ) : Prop :=
   ∀ (i : ℤ) (u : U i), IsInDegree (i + d) (f (DirectSum.of U i u))
+
 /-- Unfolding of `ExteriorAlgebra.IsHomogeneousDegreeShift`. -/
 @[grind =] theorem isHomogeneousDegreeShift_iff
     {f : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)} {d : ℤ} :
     IsHomogeneousDegreeShift f d ↔
       ∀ (i : ℤ) (u : U i), IsInDegree (i + d) (f (DirectSum.of U i u)) := Iff.rfl
+
 /-- The zero map has every homogeneous degree shift `d : ℤ`. -/
 @[simp] theorem isHomogeneousDegreeShift_zero (d : ℤ) :
     IsHomogeneousDegreeShift (fun _ : ⨁ i : ℤ, U i ↦ (0 : ⨁ i : ℤ, W i)) d :=
   fun _ _ ↦ isInDegree_zero _
+
 /-- A map with homogeneous degree shift `d` sends degree `i` into degree `i + d`. -/
 theorem IsHomogeneousDegreeShift.isInDegree_apply
     {f : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)} {d : ℤ} (hf : IsHomogeneousDegreeShift f d)
     {i : ℤ} {x : ⨁ i : ℤ, U i} (hx : IsInDegree i x) :
     IsInDegree (i + d) (f x) := by rw [isInDegree_iff_eq_of.mp hx]; exact hf i (x i)
+
 /-- Sum of maps with homogeneous degree shift `d` has homogeneous degree shift `d`. -/
 theorem IsHomogeneousDegreeShift.add {f g : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)} {d : ℤ}
     (hf : IsHomogeneousDegreeShift f d) (hg : IsHomogeneousDegreeShift g d) :
     IsHomogeneousDegreeShift (fun x ↦ f x + g x) d := fun i u ↦ IsInDegree.add (hf i u) (hg i u)
+
 /-- Scalar multiple of a map with homogeneous degree shift `d` has homogeneous degree shift `d`. -/
 theorem IsHomogeneousDegreeShift.smul {S : Type*} [Semiring S] [∀ i, Module S (W i)]
     {f : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)} {d : ℤ}
     (hf : IsHomogeneousDegreeShift f d) (s : S) :
     IsHomogeneousDegreeShift (fun x ↦ s • f x) d := fun i u ↦ IsInDegree.smul (hf i u) s
+
 /-- Composition of homogeneous maps adds their degree shifts. -/
 theorem IsHomogeneousDegreeShift.comp {f : (⨁ i : ℤ, U i) → (⨁ i : ℤ, W i)}
     {g : (⨁ i : ℤ, W i) → (⨁ i : ℤ, Z i)} {d₁ d₂ : ℤ}
@@ -582,6 +605,7 @@ variable {M : ℤ → Type*} [∀ i, AddCommGroup (M i)]
 theorem IsInDegree.sub {d : ℤ} {x y : ⨁ i : ℤ, M i}
     (hx : IsInDegree d x) (hy : IsInDegree d y) :
     IsInDegree d (x - y) := fun j hj ↦ by rw [DFinsupp.sub_apply, hx j hj, hy j hj, sub_zero]
+
 /-- `IsInDegree d` is closed under scaling by integer units `u : ℤˣ`. -/
 theorem IsInDegree.units_zsmul {d : ℤ} {x : ⨁ i : ℤ, M i} (hx : IsInDegree d x) (u : ℤˣ) :
     IsInDegree d (u • x) := by
@@ -1335,10 +1359,12 @@ section Witnesses
 theorem topIntegral_isFrobeniusFunctional_rat_fin_two :
     (Pi.basisFun ℚ (Fin 2)).topIntegral.IsFrobeniusFunctional :=
   (Pi.basisFun ℚ (Fin 2)).isFrobeniusFunctional_topIntegral
+
 /-- Negative Frobenius witness on `ExteriorAlgebra ℚ (Fin 2 → ℚ)`. -/
 theorem not_isFrobeniusFunctional_zero_rat_fin_two :
     ¬ (0 : ExteriorAlgebra ℚ (Fin 2 → ℚ) →ₗ[ℚ] ℚ).IsFrobeniusFunctional := fun h ↦
   one_ne_zero (h.eq_zero_of_forall_left fun _ ↦ rfl)
+
 /-- **Sharpness witness for the graded degree bound on `Fin 2 → ℚ`**: with `m = 2`, `i_min = 0`,
 and `h_max = 0`, there exist degree-`-1` graded `ExteriorAlgebra ℚ (Fin 2 → ℚ)`-modules `U`
 (vanishing in negative degrees) and `W` (free of rank `1` generated in degree `0`) with a nonzero

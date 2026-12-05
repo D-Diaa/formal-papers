@@ -65,32 +65,40 @@ section Domains
 /-- The closed curvilinear Stefan space-time domain
 $\overline{\Omega}_s = \{(x, t) \in \mathbb{R}^2 \mid t \ge 0,\; 0 \le x \le s(t)\}$. -/
 def stefanClosedDomain (s : ℝ → ℝ) : Set (ℝ × ℝ) := {p | 0 ≤ p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2)}
+
 lemma stefanClosedDomain_def (s : ℝ → ℝ) :
     stefanClosedDomain s = {p | 0 ≤ p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2)} := rfl
+
 @[simp, grind =] lemma mem_stefanClosedDomain_iff {s : ℝ → ℝ} {p : ℝ × ℝ} :
     p ∈ stefanClosedDomain s ↔ 0 ≤ p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2) := Iff.rfl
 
 /-- The open parabolic Stefan interior
 $\Omega_s = \{(x, t) \in \mathbb{R}^2 \mid t > 0,\; 0 < x < s(t)\}$. -/
 def stefanOpenDomain (s : ℝ → ℝ) : Set (ℝ × ℝ) := {p | 0 < p.2 ∧ p.1 ∈ Set.Ioo 0 (s p.2)}
+
 lemma stefanOpenDomain_def (s : ℝ → ℝ) :
     stefanOpenDomain s = {p | 0 < p.2 ∧ p.1 ∈ Set.Ioo 0 (s p.2)} := rfl
+
 @[simp, grind =] lemma mem_stefanOpenDomain_iff {s : ℝ → ℝ} {p : ℝ × ℝ} :
     p ∈ stefanOpenDomain s ↔ 0 < p.2 ∧ p.1 ∈ Set.Ioo 0 (s p.2) := Iff.rfl
 
 /-- The positive-time spatially closed Stefan domain
 $\Omega_s^+ = \{(x, t) \in \mathbb{R}^2 \mid t > 0,\; 0 \le x \le s(t)\}$. -/
 def stefanPosTimeDomain (s : ℝ → ℝ) : Set (ℝ × ℝ) := {p | 0 < p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2)}
+
 lemma stefanPosTimeDomain_def (s : ℝ → ℝ) :
     stefanPosTimeDomain s = {p | 0 < p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2)} := rfl
+
 @[simp, grind =] lemma mem_stefanPosTimeDomain_iff {s : ℝ → ℝ} {p : ℝ × ℝ} :
     p ∈ stefanPosTimeDomain s ↔ 0 < p.2 ∧ p.1 ∈ Set.Icc 0 (s p.2) := Iff.rfl
 
 /-- The right-lateral positive-time Stefan domain
 $\Omega_s^{\mathrm{R}} = \{(x, t) \in \mathbb{R}^2 \mid t > 0,\; 0 < x \le s(t)\}$. -/
 def stefanRightLateralDomain (s : ℝ → ℝ) : Set (ℝ × ℝ) := {p | 0 < p.2 ∧ p.1 ∈ Set.Ioc 0 (s p.2)}
+
 lemma stefanRightLateralDomain_def (s : ℝ → ℝ) :
     stefanRightLateralDomain s = {p | 0 < p.2 ∧ p.1 ∈ Set.Ioc 0 (s p.2)} := rfl
+
 @[simp, grind =] lemma mem_stefanRightLateralDomain_iff {s : ℝ → ℝ} {p : ℝ × ℝ} :
     p ∈ stefanRightLateralDomain s ↔ 0 < p.2 ∧ p.1 ∈ Set.Ioc 0 (s p.2) := Iff.rfl
 
@@ -788,8 +796,10 @@ section TravelingWave
 
 /-- Constant-speed traveling-wave interface trajectory $s(t) = s_0 + c t$. -/
 def stefanTravelingWaveInterface (s₀ c t : ℝ) : ℝ := s₀ + c * t
+
 lemma stefanTravelingWaveInterface_def (s₀ c : ℝ) :
     stefanTravelingWaveInterface s₀ c = fun t ↦ s₀ + c * t := rfl
+
 @[simp, grind =] lemma stefanTravelingWaveInterface_apply (s₀ c t : ℝ) :
     stefanTravelingWaveInterface s₀ c t = s₀ + c * t := rfl
 
@@ -807,9 +817,11 @@ $T(x, t) = T_{\mathrm{m}} + \frac{\alpha}{\beta}\bigl(\exp(\frac{c}{\alpha}(s_0 
 - 1\bigr)$ for the one-phase Stefan problem. -/
 noncomputable def stefanTravelingWaveTemp (α β Tm s₀ c x t : ℝ) : ℝ :=
   Tm + (α / β) * (Real.exp ((c / α) * (s₀ + c * t - x)) - 1)
+
 lemma stefanTravelingWaveTemp_def (α β Tm s₀ c : ℝ) :
     stefanTravelingWaveTemp α β Tm s₀ c =
       fun x t ↦ Tm + (α / β) * (Real.exp ((c / α) * (s₀ + c * t - x)) - 1) := rfl
+
 @[simp, grind =] lemma stefanTravelingWaveTemp_apply (α β Tm s₀ c x t : ℝ) :
     stefanTravelingWaveTemp α β Tm s₀ c x t =
       Tm + (α / β) * (Real.exp ((c / α) * (s₀ + c * t - x)) - 1) := rfl
@@ -823,9 +835,11 @@ $q(t) = \frac{k c}{\beta}\exp\bigl(\frac{c}{\alpha}(s_0 + c t)\bigr)$ driving th
 traveling-wave solution at $x = 0$. -/
 noncomputable def stefanTravelingWaveFlux (α β k s₀ c t : ℝ) : ℝ :=
   (k * c / β) * Real.exp ((c / α) * (s₀ + c * t))
+
 lemma stefanTravelingWaveFlux_def (α β k s₀ c : ℝ) :
     stefanTravelingWaveFlux α β k s₀ c =
       fun t ↦ (k * c / β) * Real.exp ((c / α) * (s₀ + c * t)) := rfl
+
 @[simp, grind =] lemma stefanTravelingWaveFlux_apply (α β k s₀ c t : ℝ) :
     stefanTravelingWaveFlux α β k s₀ c t =
       (k * c / β) * Real.exp ((c / α) * (s₀ + c * t)) := rfl

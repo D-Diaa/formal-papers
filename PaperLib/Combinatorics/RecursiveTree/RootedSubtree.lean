@@ -81,9 +81,11 @@ theorem addresses_def (t : OrderedTree α) :
 
 /-- A single-vertex leaf tree has address set `{[]}`. -/
 @[simp] theorem addresses_leaf (l : α) : (node l []).addresses = {[]} := by simp [addresses_node]
+
 /-- The root address `[]` belongs to `t.addresses` for every ordered tree `t`. -/
 @[simp] theorem nil_mem_addresses (t : OrderedTree α) : [] ∈ t.addresses := by
   cases t; simp [addresses]
+
 /-- Every ordered tree has a nonempty set of vertex addresses. -/
 theorem addresses_nonempty (t : OrderedTree α) : t.addresses.Nonempty := ⟨[], t.nil_mem_addresses⟩
 
@@ -651,10 +653,12 @@ theorem rootedSubtreeCount_def (n : ℕ) :
 /-- At `n = 0`, there are no planar trees, so `rootedSubtreeCount 0 = 0`. -/
 @[simp] theorem rootedSubtreeCount_zero : rootedSubtreeCount 0 = 0 := by
   simp [rootedSubtreeCount_def]
+
 /-- At `n = 1`, the unique 1-vertex planar tree has `1` rooted subtree, so
 `rootedSubtreeCount 1 = 1`. -/
 @[simp] theorem rootedSubtreeCount_one : rootedSubtreeCount 1 = 1 := by
   simp [rootedSubtreeCount_def, OrderedTree.RootedSubtree.card_leaf]
+
 /-- Combinatorial recurrence for $\mathfrak{A}_n$ ($n \ge 2$): decomposing each $n$-vertex planar
 tree at its first child of size $j \in \{1, \dots, n - 1\}$ yields
 `rootedSubtreeCount n = ∑ j ∈ Finset.Icc 1 (n - 1), (rootedSubtreeCount (n - j) *
@@ -697,6 +701,7 @@ open scoped PowerSeries
 /-- Ordinary generating series $A(X) = \sum_{n=0}^\infty \mathfrak{A}_n X^n \in
 \mathbb{N}\llbracket X \rrbracket$ of the total rooted subtree counts. -/
 def rootedSubtreeSeries : PowerSeries ℕ := PowerSeries.mk Nat.rootedSubtreeCount
+
 /-- Explicit unfolding of `PowerSeries.rootedSubtreeSeries`. -/
 theorem rootedSubtreeSeries_def : rootedSubtreeSeries = PowerSeries.mk Nat.rootedSubtreeCount := rfl
 
@@ -960,15 +965,19 @@ private theorem rootedSubtreeCount_eq_of_sum {n v : ℕ} (hn : 1 ≤ n)
 /-- Concrete evaluation at `n = 2`: `rootedSubtreeCount 2 = 2`. -/
 theorem rootedSubtreeCount_two : rootedSubtreeCount 2 = 2 :=
   rootedSubtreeCount_eq_of_sum (by omega) (by norm_num [Finset.sum_range_succ])
+
 /-- Concrete evaluation at `n = 3`: `rootedSubtreeCount 3 = 7`. -/
 theorem rootedSubtreeCount_three : rootedSubtreeCount 3 = 7 :=
   rootedSubtreeCount_eq_of_sum (by omega) (by norm_num [Finset.sum_range_succ, Nat.choose])
+
 /-- Concrete evaluation at `n = 4`: `rootedSubtreeCount 4 = 29`. -/
 theorem rootedSubtreeCount_four : rootedSubtreeCount 4 = 29 :=
   rootedSubtreeCount_eq_of_sum (by omega) (by norm_num [Finset.sum_range_succ, Nat.choose])
+
 /-- Concrete evaluation at `n = 5`: `rootedSubtreeCount 5 = 131`. -/
 theorem rootedSubtreeCount_five : rootedSubtreeCount 5 = 131 :=
   rootedSubtreeCount_eq_of_sum (by omega) (by norm_num [Finset.sum_range_succ, Nat.choose])
+
 /-- Concrete evaluation at `n = 6`: `rootedSubtreeCount 6 = 625`. -/
 theorem rootedSubtreeCount_six : rootedSubtreeCount 6 = 625 :=
   rootedSubtreeCount_eq_of_sum (by omega) (by norm_num [Finset.sum_range_succ, Nat.choose])

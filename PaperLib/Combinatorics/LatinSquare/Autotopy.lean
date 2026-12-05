@@ -133,7 +133,9 @@ instance instOne : One (Autotopy L) := ⟨⟨Isotopism.refl L⟩⟩
 lemma one_def : (1 : Autotopy L) = ⟨Isotopism.refl L⟩ := rfl
 
 @[simp, grind =] lemma one_rowEquiv : (1 : Autotopy L).rowEquiv = 1 := rfl
+
 @[simp, grind =] lemma one_colEquiv : (1 : Autotopy L).colEquiv = 1 := rfl
+
 @[simp, grind =] lemma one_symEquiv : (1 : Autotopy L).symEquiv = 1 := rfl
 
 /-- Composition of autotopies matching function composition in `Equiv.Perm α`:
@@ -159,7 +161,9 @@ instance instInv : Inv (Autotopy L) := ⟨fun τ ↦ ⟨τ.toIsotopism.symm⟩�
 lemma inv_def (τ : Autotopy L) : τ⁻¹ = ⟨τ.toIsotopism.symm⟩ := rfl
 
 @[simp, grind =] lemma inv_rowEquiv (τ : Autotopy L) : (τ⁻¹).rowEquiv = τ.rowEquiv⁻¹ := rfl
+
 @[simp, grind =] lemma inv_colEquiv (τ : Autotopy L) : (τ⁻¹).colEquiv = τ.colEquiv⁻¹ := rfl
+
 @[simp, grind =] lemma inv_symEquiv (τ : Autotopy L) : (τ⁻¹).symEquiv = τ.symEquiv⁻¹ := rfl
 
 /-- Group structure on `Autotopy L` under function composition of isotopisms. -/
@@ -240,6 +244,7 @@ instance instSMulProd : SMul (Autotopy L) (α × α) :=
 lemma smul_def (τ : Autotopy L) (p : α × α) : τ • p = (τ.rowEquiv p.1, τ.colEquiv p.2) := rfl
 
 @[simp, grind =] lemma smul_fst (τ : Autotopy L) (p : α × α) : (τ • p).1 = τ.rowEquiv p.1 := rfl
+
 @[simp, grind =] lemma smul_snd (τ : Autotopy L) (p : α × α) : (τ • p).2 = τ.colEquiv p.2 := rfl
 
 /-- Left `MulAction` of `Autotopy L` on the cell grid `α × α`. -/

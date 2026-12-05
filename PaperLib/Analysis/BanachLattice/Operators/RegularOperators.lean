@@ -81,6 +81,7 @@ variable {E F G : Type*}
 theorem isRegularOp_def (T : E →L[ℝ] F) :
     IsRegularOp T = (∃ T₁ T₂ : E →L[ℝ] F, (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₁ x) ∧
       (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₂ x) ∧ T = T₁ - T₂) := rfl
+
 @[grind =] theorem isRegularOp_iff {T : E →L[ℝ] F} :
     IsRegularOp T ↔ ∃ T₁ T₂ : E →L[ℝ] F, (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₁ x) ∧
       (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₂ x) ∧ T = T₁ - T₂ := Iff.rfl
@@ -88,31 +89,38 @@ theorem isRegularOp_def (T : E →L[ℝ] F) :
 /-- Every positive continuous linear operator is regular (`T = T - 0`). -/
 theorem IsRegularOp.of_nonneg {T : E →L[ℝ] F} (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) :
     IsRegularOp T := ⟨T, 0, hT, fun _ _ ↦ le_rfl, (sub_zero T).symm⟩
+
 /-- The zero continuous linear operator is regular. -/
 theorem isRegularOp_zero : IsRegularOp (0 : E →L[ℝ] F) := .of_nonneg fun _ _ ↦ le_rfl
+
 /-- The identity continuous linear operator is regular. -/
 theorem isRegularOp_id [IsTopologicalAddGroup E] :
     IsRegularOp (_root_.ContinuousLinearMap.id ℝ E) :=
   .of_nonneg fun _ hx ↦ hx
+
 /-- Negation preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.neg {T : E →L[ℝ] F} (hT : IsRegularOp T) : IsRegularOp (-T) := by
   obtain ⟨T₁, T₂, h₁, h₂, rfl⟩ := hT; exact ⟨T₂, T₁, h₂, h₁, neg_sub T₁ T₂⟩
+
 /-- Addition preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.add [IsOrderedAddMonoid F] {S T : E →L[ℝ] F}
     (hS : IsRegularOp S) (hT : IsRegularOp T) : IsRegularOp (S + T) := by
   obtain ⟨S₁, S₂, hS₁, hS₂, rfl⟩ := hS; obtain ⟨T₁, T₂, hT₁, hT₂, rfl⟩ := hT
   exact ⟨S₁ + T₁, S₂ + T₂, fun _ hx ↦ add_nonneg (hS₁ hx) (hT₁ hx),
     fun _ hx ↦ add_nonneg (hS₂ hx) (hT₂ hx), by abel⟩
+
 /-- Subtraction preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.sub [IsOrderedAddMonoid F] {S T : E →L[ℝ] F}
     (hS : IsRegularOp S) (hT : IsRegularOp T) : IsRegularOp (S - T) :=
   sub_eq_add_neg S T ▸ hS.add hT.neg
+
 /-- Natural-number scalar multiplication preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.nsmul [IsOrderedAddMonoid F] (n : ℕ) {T : E →L[ℝ] F}
     (hT : IsRegularOp T) : IsRegularOp (n • T) := by
   obtain ⟨T₁, T₂, h₁, h₂, rfl⟩ := hT
   exact ⟨n • T₁, n • T₂, fun _ hx ↦ nsmul_nonneg (h₁ hx) n,
     fun _ hx ↦ nsmul_nonneg (h₂ hx) n, smul_sub n T₁ T₂⟩
+
 /-- Integer scalar multiplication preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.zsmul [IsOrderedAddMonoid F] (z : ℤ) {T : E →L[ℝ] F}
     (hT : IsRegularOp T) : IsRegularOp (z • T) := by
@@ -120,6 +128,7 @@ theorem IsRegularOp.zsmul [IsOrderedAddMonoid F] (z : ℤ) {T : E →L[ℝ] F}
   · lift z to ℕ using hz; simpa only [natCast_zsmul] using hT.nsmul z
   · lift -z to ℕ using (Int.neg_pos_of_neg hz).le with m hm
     rw [show z = -(m : ℤ) by omega, neg_zsmul, natCast_zsmul]; exact (hT.nsmul m).neg
+
 /-- Real scalar multiplication preserves `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem IsRegularOp.smul [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F]
     (c : ℝ) {T : E →L[ℝ] F} (hT : IsRegularOp T) : IsRegularOp (c • T) := by
@@ -131,6 +140,7 @@ theorem IsRegularOp.smul [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F]
     refine ⟨(-c) • T₂, (-c) • T₁, fun _ hx ↦ smul_nonneg hnc (h₂ hx),
       fun _ hx ↦ smul_nonneg hnc (h₁ hx), ?_⟩
     rw [smul_sub, neg_smul, neg_smul, sub_neg_eq_add, sub_eq_add_neg, add_comm]
+
 /-- Composition of regular continuous linear operators is regular. -/
 theorem IsRegularOp.comp [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     {S : E →L[ℝ] F} {T : G →L[ℝ] E} (hS : IsRegularOp S) (hT : IsRegularOp T) :
@@ -167,6 +177,7 @@ theorem isOpModulus_def (T M : E →L[ℝ] F) :
     IsOpModulus T M = ((∀ ⦃x : E⦄, 0 ≤ x → T x ≤ M x ∧ -T x ≤ M x) ∧
       ∀ U : E →L[ℝ] F, (∀ ⦃x : E⦄, 0 ≤ x → T x ≤ U x ∧ -T x ≤ U x) →
         ∀ ⦃x : E⦄, 0 ≤ x → M x ≤ U x) := rfl
+
 @[grind =] theorem isOpModulus_iff {T M : E →L[ℝ] F} :
     IsOpModulus T M ↔ (∀ ⦃x : E⦄, 0 ≤ x → T x ≤ M x ∧ -T x ≤ M x) ∧
       ∀ U : E →L[ℝ] F, (∀ ⦃x : E⦄, 0 ≤ x → T x ≤ U x ∧ -T x ≤ U x) →
@@ -176,15 +187,20 @@ theorem isOpModulus_def (T M : E →L[ℝ] F) :
 @[expose] def HasModulus (T : E →L[ℝ] F) : Prop := ∃ M : E →L[ℝ] F, IsOpModulus T M
 
 theorem hasModulus_def (T : E →L[ℝ] F) : HasModulus T = ∃ M : E →L[ℝ] F, IsOpModulus T M := rfl
+
 @[grind =] theorem hasModulus_iff {T : E →L[ℝ] F} :
     HasModulus T ↔ ∃ M : E →L[ℝ] F, IsOpModulus T M := Iff.rfl
+
 /-- Every operator with an explicit modulus `M` satisfies `HasModulus`. -/
 theorem IsOpModulus.hasModulus {T M : E →L[ℝ] F} (hM : IsOpModulus T M) : HasModulus T := ⟨M, hM⟩
+
 /-- Chosen operator modulus of `T : E →L[ℝ] F` given `hT : HasModulus T`. -/
 noncomputable def HasModulus.modulus {T : E →L[ℝ] F} (hT : HasModulus T) : E →L[ℝ] F := hT.choose
+
 /-- `hT.modulus` satisfies `IsOpModulus T hT.modulus`. -/
 theorem HasModulus.isOpModulus_modulus {T : E →L[ℝ] F} (hT : HasModulus T) :
     IsOpModulus T hT.modulus := hT.choose_spec
+
 /-- If `M` is the operator modulus of `T`, then `M` is also the operator modulus of `-T`. -/
 theorem IsOpModulus.neg [IsTopologicalAddGroup F] {T M : E →L[ℝ] F}
     (hM : IsOpModulus T M) : IsOpModulus (-T) M :=
@@ -201,9 +217,11 @@ variable {E F : Type*} [TopologicalSpace E] [AddCommGroup E] [Preorder E] [Modul
 theorem isOpModulus_of_nonneg {T : E →L[ℝ] F} (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) :
     IsOpModulus T T :=
   ⟨fun _ hx ↦ ⟨le_rfl, (neg_nonpos.mpr (hT hx)).trans (hT hx)⟩, fun _ hU _ hx ↦ (hU hx).1⟩
+
 /-- If `T` is a positive continuous linear operator, then `T` is the operator modulus of `-T`. -/
 theorem isOpModulus_neg_of_nonneg [IsTopologicalAddGroup F] {T : E →L[ℝ] F}
     (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) : IsOpModulus (-T) T := (isOpModulus_of_nonneg hT).neg
+
 /-- The zero continuous linear operator is its own operator modulus. -/
 theorem isOpModulus_zero : IsOpModulus (0 : E →L[ℝ] F) 0 := isOpModulus_of_nonneg fun _ _ ↦ le_rfl
 end ModulusOfNonneg
@@ -214,6 +232,7 @@ theorem isOpModulus_id {E : Type*} [TopologicalSpace E] [AddCommGroup E] [Partia
     [IsOrderedAddMonoid E] [Module ℝ E] :
     IsOpModulus (_root_.ContinuousLinearMap.id ℝ E) (_root_.ContinuousLinearMap.id ℝ E) :=
   isOpModulus_of_nonneg fun _ hx ↦ hx
+
 /-- The identity operator is the operator modulus of `-id`. -/
 theorem isOpModulus_neg_id {E : Type*} [TopologicalSpace E] [AddCommGroup E] [PartialOrder E]
     [IsOrderedAddMonoid E] [IsTopologicalAddGroup E] [Module ℝ E] :
@@ -268,16 +287,20 @@ variable {E F : Type*} [TopologicalSpace E] [AddCommGroup E] [Module ℝ E]
 /-- Positive part `(1 / 2) • (M + T)` associated to an operator `T` and modulus candidate `M`. -/
 @[expose] noncomputable def IsOpModulus.posPart (T M : E →L[ℝ] F) : E →L[ℝ] F :=
   (1 / 2 : ℝ) • (M + T)
+
 theorem IsOpModulus.posPart_def (T M : E →L[ℝ] F) :
     IsOpModulus.posPart T M = (1 / 2 : ℝ) • (M + T) := rfl
+
 @[simp, grind =] theorem IsOpModulus.posPart_apply (T M : E →L[ℝ] F) (x : E) :
     IsOpModulus.posPart T M x = (1 / 2 : ℝ) • (M x + T x) := rfl
 
 /-- Negative part `(1 / 2) • (M - T)` associated to an operator `T` and modulus candidate `M`. -/
 @[expose] noncomputable def IsOpModulus.negPart (T M : E →L[ℝ] F) : E →L[ℝ] F :=
   (1 / 2 : ℝ) • (M - T)
+
 theorem IsOpModulus.negPart_def (T M : E →L[ℝ] F) :
     IsOpModulus.negPart T M = (1 / 2 : ℝ) • (M - T) := rfl
+
 @[simp, grind =] theorem IsOpModulus.negPart_apply (T M : E →L[ℝ] F) (x : E) :
     IsOpModulus.negPart T M x = (1 / 2 : ℝ) • (M x - T x) := rfl
 
@@ -301,20 +324,24 @@ variable {E F : Type*} [TopologicalSpace E] [AddCommGroup E] [Preorder E] [Modul
 theorem IsOpModulus.posPart_nonneg {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : 0 ≤ IsOpModulus.posPart T M x := by
   rw [posPart_apply]; exact smul_nonneg (by norm_num) (neg_le_iff_add_nonneg.mp (hM.1 hx).2)
+
 /-- When `M` is the operator modulus of `T`, `IsOpModulus.negPart T M` is positive on `E_+`. -/
 theorem IsOpModulus.negPart_nonneg {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : 0 ≤ IsOpModulus.negPart T M x :=
   smul_nonneg (by norm_num) (sub_nonneg.mpr (hM.1 hx).1)
+
 /-- `IsOpModulus.posPart T M` is dominated by `M` on `E_+`. -/
 theorem IsOpModulus.posPart_le_modulus {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : IsOpModulus.posPart T M x ≤ M x :=
   (le_add_of_nonneg_right (hM.negPart_nonneg hx)).trans_eq
     (by rw [← add_apply, posPart_add_negPart])
+
 /-- `IsOpModulus.negPart T M` is dominated by `M` on `E_+`. -/
 theorem IsOpModulus.negPart_le_modulus {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : IsOpModulus.negPart T M x ≤ M x :=
   (le_add_of_nonneg_left (hM.posPart_nonneg hx)).trans_eq
     (by rw [← add_apply, posPart_add_negPart])
+
 /-- `IsOpModulus.posPart T M` dominates `T` on `E_+`. -/
 theorem IsOpModulus.le_posPart {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : T x ≤ IsOpModulus.posPart T M x := by
@@ -322,6 +349,7 @@ theorem IsOpModulus.le_posPart {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     rw [two_smul]; exact add_le_add_left (hM.1 hx).1 (T x)
   simpa [posPart_apply, smul_smul] using
     smul_le_smul_of_nonneg_left hsum (by norm_num : (0 : ℝ) ≤ 1 / 2)
+
 /-- `IsOpModulus.negPart T M` dominates `-T` on `E_+`. -/
 theorem IsOpModulus.neg_le_negPart {T M : E →L[ℝ] F} (hM : IsOpModulus T M)
     {x : E} (hx : 0 ≤ x) : -T x ≤ IsOpModulus.negPart T M x := by
@@ -356,6 +384,7 @@ theorem IsOpModulus.negPart_le {T M U : E →L[ℝ] F} (hM : IsOpModulus T M)
 theorem IsOpModulus.isRegularOp {T M : E →L[ℝ] F} (hM : IsOpModulus T M) : IsRegularOp T :=
   ⟨IsOpModulus.posPart T M, IsOpModulus.negPart T M, fun _ hx ↦ hM.posPart_nonneg hx,
     fun _ hx ↦ hM.negPart_nonneg hx, (IsOpModulus.posPart_sub_negPart T M).symm⟩
+
 /-- Every continuous linear operator satisfying `HasModulus` is regular. -/
 theorem HasModulus.isRegularOp {T : E →L[ℝ] F} (hT : HasModulus T) : IsRegularOp T :=
   hT.isOpModulus_modulus.isRegularOp
@@ -446,21 +475,28 @@ instance instContinuousLinearMapClass : ContinuousLinearMapClass (RegularOp E F)
 
 /-- Extensionality for bundled regular operators by pointwise evaluation. -/
 @[ext] theorem ext {S T : RegularOp E F} (h : ∀ x, S x = T x) : S = T := DFunLike.ext S T h
+
 @[simp, grind =] theorem coe_toContinuousLinearMap (T : RegularOp E F) :
     ⇑T.toContinuousLinearMap = T := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_apply (T : RegularOp E F) (x : E) :
     T.toContinuousLinearMap x = T x := rfl
+
 @[simp, grind =] theorem coe_mk (T : E →L[ℝ] F) (hT : ContinuousLinearMap.IsRegularOp T) :
     ⇑(mk T hT) = T := rfl
+
 @[simp, grind =] theorem mk_apply (T : E →L[ℝ] F) (hT : ContinuousLinearMap.IsRegularOp T) (x : E) :
     mk T hT x = T x := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_inj {S T : RegularOp E F} :
     S.toContinuousLinearMap = T.toContinuousLinearMap ↔ S = T :=
   ⟨fun h ↦ ext fun x ↦ DFunLike.congr_fun h x, congr_arg toContinuousLinearMap⟩
+
 /-- Injectivity of `RegularOp.toContinuousLinearMap`. -/
 theorem toContinuousLinearMap_injective :
     Function.Injective (toContinuousLinearMap : RegularOp E F → E →L[ℝ] F) :=
   fun _ _ ↦ toContinuousLinearMap_inj.mp
+
 /-- Every bundled `RegularOp` satisfies `PaperLib.ContinuousLinearMap.IsRegularOp`. -/
 theorem isRegularOp (T : RegularOp E F) :
     ContinuousLinearMap.IsRegularOp T.toContinuousLinearMap := T.isRegularOp'
@@ -468,55 +504,72 @@ theorem isRegularOp (T : RegularOp E F) :
 /-- Construct a bundled `RegularOp E F` from a positive continuous linear operator. -/
 @[expose] def ofNonneg (T : E →L[ℝ] F) (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) : RegularOp E F :=
   ⟨T, .of_nonneg hT⟩
+
 theorem ofNonneg_def (T : E →L[ℝ] F) (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) :
     ofNonneg T hT = ⟨T, .of_nonneg hT⟩ := rfl
+
 @[simp, grind =] theorem ofNonneg_apply (T : E →L[ℝ] F) (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) (x : E) :
     ofNonneg T hT x = T x := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_ofNonneg (T : E →L[ℝ] F)
     (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) : (ofNonneg T hT).toContinuousLinearMap = T := rfl
 
 /-- Zero bundled regular operator. -/
 instance instZero : Zero (RegularOp E F) := ⟨⟨0, ContinuousLinearMap.isRegularOp_zero⟩⟩
+
 /-- Pointwise evaluation of `0 : RegularOp E F` is `0`. -/
 instance instIsZeroApply : IsZeroApply (RegularOp E F) where
+
 /-- `RegularOp E F` is inhabited by `0`. -/
 instance instInhabited : Inhabited (RegularOp E F) := ⟨0⟩
+
 @[simp, grind =] theorem toContinuousLinearMap_zero :
     (0 : RegularOp E F).toContinuousLinearMap = 0 := rfl
 
 /-- Pointwise negation on `RegularOp E F`. -/
 instance instNeg : Neg (RegularOp E F) := ⟨fun T ↦ ⟨-T.toContinuousLinearMap, T.isRegularOp'.neg⟩⟩
+
 /-- Pointwise evaluation compatibility for negation on `RegularOp E F`. -/
 instance instIsNegApply : IsNegApply (RegularOp E F) where
+
 @[simp, grind =] theorem toContinuousLinearMap_neg (T : RegularOp E F) :
     (-T).toContinuousLinearMap = -T.toContinuousLinearMap := rfl
 
 /-- Real scalar multiplication on `RegularOp E F`. -/
 instance instSMul [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F] : SMul ℝ (RegularOp E F) :=
   ⟨fun c T ↦ ⟨c • T.toContinuousLinearMap, T.isRegularOp'.smul c⟩⟩
+
 /-- Pointwise evaluation compatibility for `ℝ`-scalar multiplication on `RegularOp E F`. -/
 instance instIsSMulApply [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F] :
     IsSMulApply ℝ (RegularOp E F) where
+
 @[simp, grind =] theorem toContinuousLinearMap_smul [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F]
     (c : ℝ) (T : RegularOp E F) : (c • T).toContinuousLinearMap = c • T.toContinuousLinearMap := rfl
 
 /-- Identity regular operator on `E`. -/
 @[expose] def id [IsTopologicalAddGroup E] : RegularOp E E :=
   ⟨_root_.ContinuousLinearMap.id ℝ E, ContinuousLinearMap.isRegularOp_id⟩
+
 theorem id_def [IsTopologicalAddGroup E] :
     RegularOp.id (E := E) =
       ⟨_root_.ContinuousLinearMap.id ℝ E, ContinuousLinearMap.isRegularOp_id⟩ := rfl
+
 @[simp, grind =] theorem id_apply [IsTopologicalAddGroup E] (x : E) : RegularOp.id x = x := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_id [IsTopologicalAddGroup E] :
     (RegularOp.id : RegularOp E E).toContinuousLinearMap = _root_.ContinuousLinearMap.id ℝ E := rfl
 
 /-- Multiplicative identity `1 := RegularOp.id` on `RegularOp E E`. -/
 instance instOne [IsTopologicalAddGroup E] : One (RegularOp E E) := ⟨RegularOp.id⟩
+
 /-- Pointwise identity evaluation compatibility on `RegularOp E E`. -/
 instance instIsOneApplyEqSelf [IsTopologicalAddGroup E] : IsOneApplyEqSelf (RegularOp E E) where
+
 theorem one_def [IsTopologicalAddGroup E] : (1 : RegularOp E E) = RegularOp.id := rfl
+
 @[simp, grind =] theorem one_apply [IsTopologicalAddGroup E] (x : E) :
     (1 : RegularOp E E) x = x := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_one [IsTopologicalAddGroup E] :
     (1 : RegularOp E E).toContinuousLinearMap = _root_.ContinuousLinearMap.id ℝ E := rfl
 
@@ -524,14 +577,18 @@ theorem one_def [IsTopologicalAddGroup E] : (1 : RegularOp E E) = RegularOp.id :
 @[expose] def comp [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     (S : RegularOp E F) (T : RegularOp G E) : RegularOp G F :=
   ⟨S.toContinuousLinearMap.comp T.toContinuousLinearMap, S.isRegularOp'.comp T.isRegularOp'⟩
+
 theorem comp_def [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     (S : RegularOp E F) (T : RegularOp G E) :
     S.comp T = ⟨S.toContinuousLinearMap.comp T.toContinuousLinearMap,
       S.isRegularOp'.comp T.isRegularOp'⟩ := rfl
+
 @[simp, grind =] theorem coe_comp [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     (S : RegularOp E F) (T : RegularOp G E) : ⇑(S.comp T) = S ∘ T := rfl
+
 @[simp, grind =] theorem comp_apply [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     (S : RegularOp E F) (T : RegularOp G E) (x : G) : S.comp T x = S (T x) := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_comp
     [IsTopologicalAddGroup E] [IsOrderedAddMonoid F]
     (S : RegularOp E F) (T : RegularOp G E) :
@@ -549,35 +606,47 @@ variable {E F : Type*}
 instance instAdd : Add (RegularOp E F) :=
   ⟨fun S T ↦ ⟨S.toContinuousLinearMap + T.toContinuousLinearMap,
     S.isRegularOp'.add T.isRegularOp'⟩⟩
+
 /-- Pointwise evaluation compatibility for addition on `RegularOp E F`. -/
 instance instIsAddApply : IsAddApply (RegularOp E F) where
+
 /-- Pointwise subtraction on `RegularOp E F`. -/
 instance instSub : Sub (RegularOp E F) :=
   ⟨fun S T ↦ ⟨S.toContinuousLinearMap - T.toContinuousLinearMap,
     S.isRegularOp'.sub T.isRegularOp'⟩⟩
+
 /-- Pointwise evaluation compatibility for subtraction on `RegularOp E F`. -/
 instance instIsSubApply : IsSubApply (RegularOp E F) where
+
 /-- Natural-number scalar multiplication on `RegularOp E F`. -/
 instance instSMulNat : SMul ℕ (RegularOp E F) :=
   ⟨fun n T ↦ ⟨n • T.toContinuousLinearMap, T.isRegularOp'.nsmul n⟩⟩
+
 /-- Pointwise evaluation compatibility for `ℕ`-scalar multiplication on `RegularOp E F`. -/
 instance instIsSMulApplyNat : IsSMulApply ℕ (RegularOp E F) where
+
 /-- Integer scalar multiplication on `RegularOp E F`. -/
 instance instSMulInt : SMul ℤ (RegularOp E F) :=
   ⟨fun z T ↦ ⟨z • T.toContinuousLinearMap, T.isRegularOp'.zsmul z⟩⟩
+
 /-- Pointwise evaluation compatibility for `ℤ`-scalar multiplication on `RegularOp E F`. -/
 instance instIsSMulApplyInt : IsSMulApply ℤ (RegularOp E F) where
+
 /-- Additive commutative group structure on `RegularOp E F`. -/
 instance instAddCommGroup : AddCommGroup (RegularOp E F) := FunLike.addCommGroup
 
 @[simp, grind =] theorem toContinuousLinearMap_add (S T : RegularOp E F) :
     (S + T).toContinuousLinearMap = S.toContinuousLinearMap + T.toContinuousLinearMap := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_sub (S T : RegularOp E F) :
     (S - T).toContinuousLinearMap = S.toContinuousLinearMap - T.toContinuousLinearMap := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_nsmul (n : ℕ) (T : RegularOp E F) :
     (n • T).toContinuousLinearMap = n • T.toContinuousLinearMap := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_zsmul (z : ℤ) (T : RegularOp E F) :
     (z • T).toContinuousLinearMap = z • T.toContinuousLinearMap := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_sum {ι : Type*} (s : Finset ι)
     (f : ι → RegularOp E F) :
     (∑ i ∈ s, f i).toContinuousLinearMap = ∑ i ∈ s, (f i).toContinuousLinearMap := by
@@ -597,6 +666,7 @@ instance instModule [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F] : Module ℝ
   toFun := toContinuousLinearMap
   map_add' := toContinuousLinearMap_add
   map_smul' := toContinuousLinearMap_smul
+
 @[simp, grind =] theorem toContinuousLinearMapLM_apply [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F]
     (T : RegularOp E F) : toContinuousLinearMapLM T = T.toContinuousLinearMap := rfl
 end AddCommGroupAndModule
@@ -621,23 +691,30 @@ def regularPartialOrder : PartialOrder (RegularOp E F) where
 instance instPartialOrder : PartialOrder (RegularOp E F) := regularPartialOrder
 
 @[grind =] theorem le_iff {S T : RegularOp E F} : S ≤ T ↔ ∀ ⦃x : E⦄, 0 ≤ x → S x ≤ T x := Iff.rfl
+
 @[grind =] theorem nonneg_iff {T : RegularOp E F} : 0 ≤ T ↔ ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x := by
   simp only [le_iff, zero_apply]
+
 @[simp] theorem ofNonneg_nonneg (T : E →L[ℝ] F) (hT : ∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T x) :
     0 ≤ ofNonneg T hT := fun _ hx ↦ hT hx
+
 /-- `1 : RegularOp E E` is nonnegative in the cone order (`0 ≤ 1`). -/
 theorem one_nonneg [IsTopologicalAddGroup E] : (0 : RegularOp E E) ≤ 1 := fun _ hx ↦ hx
+
 /-- Every nonnegative `RegularOp` (`0 ≤ T`) is monotone on `E`. -/
 theorem monotone_of_nonneg [IsOrderedAddMonoid F] {T : RegularOp E F} (hT : 0 ≤ T) :
     Monotone T := fun _ _ hab ↦ by
   have h := hT (sub_nonneg.mpr hab); rw [zero_apply, map_sub, sub_nonneg] at h; exact h
+
 /-- Translation-invariant ordered additive monoid structure on `RegularOp E F`. -/
 instance instIsOrderedAddMonoid [IsOrderedAddMonoid F] : IsOrderedAddMonoid (RegularOp E F) where
   add_le_add_left _ _ h C _ hx := add_le_add_left (h hx) (C _)
+
 /-- Nonnegative scalar monotonicity on the left on `RegularOp E F`. -/
 instance instPosSMulMono [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F] :
     PosSMulMono ℝ (RegularOp E F) where
   smul_le_smul_of_nonneg_left _ hc _ _ hST _ hx := smul_le_smul_of_nonneg_left (hST hx) hc
+
 /-- Nonnegative operator monotonicity under scalar ordering on `RegularOp E F`. -/
 instance instSMulPosMono [IsOrderedAddMonoid F] [ContinuousConstSMul ℝ F] [PosSMulMono ℝ F] :
     SMulPosMono ℝ (RegularOp E F) where
@@ -651,31 +728,43 @@ variable {E : Type*} [TopologicalSpace E] [AddCommGroup E] [Preorder E] [IsOrder
 
 /-- Composition multiplication `S * T := S.comp T` on `RegularOp E E`. -/
 instance instMul : Mul (RegularOp E E) := ⟨RegularOp.comp⟩
+
 /-- Composition evaluation compatibility `(S * T) x = S (T x)` on `RegularOp E E`. -/
 instance instIsMulApplyEqComp : IsMulApplyEqComp (RegularOp E E) where
+
 theorem mul_def (S T : RegularOp E E) : S * T = S.comp T := rfl
+
 @[simp, grind =] theorem mul_apply (S T : RegularOp E E) (x : E) : (S * T) x = S (T x) := rfl
+
 @[simp, grind =] theorem toContinuousLinearMap_mul (S T : RegularOp E E) :
     (S * T).toContinuousLinearMap =
       S.toContinuousLinearMap.comp T.toContinuousLinearMap := rfl
+
 /-- Natural-number power operation on `RegularOp E E`. -/
 instance instNPow : NPow (RegularOp E E) := ⟨npowRec⟩
+
 /-- Power evaluation compatibility `(T ^ n) x = T^[n] x` on `RegularOp E E`. -/
 instance instIsNPowApplyEqIterate : IsNPowApplyEqIterate (RegularOp E E) where
   pow_apply_eq_iterate f n x := by
     induction n generalizing x with
     | zero => rfl
     | succ n ih => rw [Function.iterate_succ_apply]; exact ih (f x)
+
 /-- Natural-number cast `n • 1` on `RegularOp E E`. -/
 instance instNatCast : NatCast (RegularOp E E) := ⟨fun n ↦ n • 1⟩
+
 /-- Evaluation compatibility for `NatCast` on `RegularOp E E`. -/
 instance instIsNatCastApplyEqSMul : IsNatCastApplyEqSMul (RegularOp E E) where
+
 /-- Integer cast `z • 1` on `RegularOp E E`. -/
 instance instIntCast : IntCast (RegularOp E E) := ⟨fun z ↦ z • 1⟩
+
 /-- Evaluation compatibility for `IntCast` on `RegularOp E E`. -/
 instance instIsIntCastApplyEqSMul : IsIntCastApplyEqSMul (RegularOp E E) where
+
 /-- Unital associative ring structure on `RegularOp E E` under operator composition. -/
 instance instRing : Ring (RegularOp E E) := FunLike.compRing
+
 /-- Real unital associative algebra structure on `RegularOp E E`. -/
 instance instAlgebra [ContinuousConstSMul ℝ E] [PosSMulMono ℝ E] : Algebra ℝ (RegularOp E E) :=
   Algebra.ofModule (fun _ _ _ ↦ ext fun _ ↦ rfl) (fun r S T ↦ ext fun x ↦ map_smul S r (T x))
@@ -726,11 +815,14 @@ continuity. -/
 
 @[simp, grind =] theorem toOrderBoundedEquiv_apply (T : RegularOp E F) (x : E) :
     toOrderBoundedEquiv T x = T x := rfl
+
 @[simp, grind =] theorem toLinearMap_toOrderBoundedEquiv (T : RegularOp E F) :
     (toOrderBoundedEquiv T).toLinearMap = T.toContinuousLinearMap.toLinearMap := rfl
+
 @[simp, grind =] theorem toOrderBoundedEquiv_symm_apply (T : OrderBoundedLinearMap ℝ E F) (x : E) :
     toOrderBoundedEquiv.symm T x = T x :=
   DFunLike.congr_fun (toOrderBoundedEquiv.apply_symm_apply T) x
+
 @[simp, grind =] theorem toOrderBoundedEquiv_le_iff {S T : RegularOp E F} :
     toOrderBoundedEquiv S ≤ toOrderBoundedEquiv T ↔ S ≤ T := Iff.rfl
 
@@ -739,8 +831,10 @@ continuity. -/
     RegularOp E F ≃o OrderBoundedLinearMap ℝ E F where
   toEquiv := toOrderBoundedEquiv.toEquiv
   map_rel_iff' := Iff.rfl
+
 @[simp, grind =] theorem toOrderBoundedOrderIso_apply (T : RegularOp E F) :
     toOrderBoundedOrderIso T = toOrderBoundedEquiv T := rfl
+
 @[simp, grind =] theorem toOrderBoundedOrderIso_symm_apply (T : OrderBoundedLinearMap ℝ E F) :
     toOrderBoundedOrderIso.symm T = toOrderBoundedEquiv.symm T := rfl
 
@@ -792,21 +886,26 @@ noncomputable instance instConditionallyCompleteLattice :
 @[simp] theorem toOrderBoundedEquiv_sup (S T : RegularOp E F) :
     toOrderBoundedEquiv (S ⊔ T) = toOrderBoundedEquiv S ⊔ toOrderBoundedEquiv T :=
   toOrderBoundedOrderIso.map_sup S T
+
 @[simp] theorem toOrderBoundedEquiv_inf (S T : RegularOp E F) :
     toOrderBoundedEquiv (S ⊓ T) = toOrderBoundedEquiv S ⊓ toOrderBoundedEquiv T :=
   toOrderBoundedOrderIso.map_inf S T
+
 @[simp] theorem toOrderBoundedEquiv_posPart (T : RegularOp E F) :
     toOrderBoundedEquiv T⁺ = (toOrderBoundedEquiv T)⁺ := by
   rw [posPart_def, posPart_def, toOrderBoundedEquiv_sup, map_zero]
+
 @[simp] theorem toOrderBoundedEquiv_negPart (T : RegularOp E F) :
     toOrderBoundedEquiv T⁻ = (toOrderBoundedEquiv T)⁻ := by
   rw [negPart_def, negPart_def, toOrderBoundedEquiv_sup, map_neg, map_zero]
+
 @[simp] theorem toOrderBoundedEquiv_abs (T : RegularOp E F) :
     toOrderBoundedEquiv |T| = |toOrderBoundedEquiv T| := by
   rw [abs, abs, toOrderBoundedEquiv_sup, map_neg]
 
 private lemma posPart_le_abs' (T : RegularOp E F) : T⁺ ≤ |T| := by
   rw [posPart_def]; exact sup_le (le_abs_self T) (abs_nonneg T)
+
 private lemma negPart_le_abs' (T : RegularOp E F) : T⁻ ≤ |T| := by
   rw [negPart_def]; exact sup_le (neg_le_abs T) (abs_nonneg T)
 
@@ -848,6 +947,7 @@ theorem toContinuousLinearMap_abs_eq_of_isOpModulus {T : RegularOp E F} {M : E �
 `RegularOp E F`. -/
 noncomputable instance instNorm : Norm (RegularOp E F) :=
   ⟨fun T ↦ ‖(|T| : RegularOp E F).toContinuousLinearMap‖⟩
+
 theorem norm_def (T : RegularOp E F) :
     ‖T‖ = ‖(|T| : RegularOp E F).toContinuousLinearMap‖ := rfl
 
@@ -909,6 +1009,7 @@ instance instHasSolidNorm : HasSolidNorm (RegularOp E F) where
 @[expose] noncomputable def toContinuousLinearMapCLM : RegularOp E F →L[ℝ] (E →L[ℝ] F) :=
   toContinuousLinearMapLM.mkContinuous 1 fun T ↦ by
     rw [one_mul]; exact norm_toContinuousLinearMap_le T
+
 @[simp, grind =] theorem toContinuousLinearMapCLM_apply (T : RegularOp E F) :
     toContinuousLinearMapCLM T = T.toContinuousLinearMap := rfl
 
@@ -1034,24 +1135,32 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ConditionallyCo
   [IsOrderedAddMonoid E] [PosSMulMono ℝ E] [HasSolidNorm E] [CompleteSpace E]
 
 @[simp] theorem abs_one : |(1 : RegularOp E E)| = 1 := abs_of_nonneg one_nonneg
+
 /-- **Modulus submultiplicativity**: `|S * T| ≤ |S| * |T|` in `RegularOp E E`. -/
 theorem abs_mul_le (S T : RegularOp E E) : |S * T| ≤ |S| * |T| := abs_comp_le S T
+
 /-- **Regular-norm submultiplicativity**: `‖S * T‖ ≤ ‖S‖ * ‖T‖` in `RegularOp E E`. -/
 theorem norm_mul_le (S T : RegularOp E E) : ‖S * T‖ ≤ ‖S‖ * ‖T‖ := norm_comp_le S T
+
 /-- The regular norm of `1 : RegularOp E E` satisfies `‖(1 : RegularOp E E)‖ ≤ 1`. -/
 theorem norm_one_le : ‖(1 : RegularOp E E)‖ ≤ 1 := by
   rw [norm_def, abs_one, toContinuousLinearMap_one]; exact _root_.ContinuousLinearMap.norm_id_le
+
 /-- `SeminormedRing` structure on `RegularOp E E` under composition and the regular norm. -/
 noncomputable instance instSeminormedRing : SeminormedRing (RegularOp E E) :=
   { instSeminormedAddCommGroup, instRing with norm_mul_le := norm_mul_le }
+
 /-- **Unital Banach-ring structure (`NormedRing`)** on `RegularOp E E`. -/
 noncomputable instance instNormedRing : NormedRing (RegularOp E E) :=
   { instNormedAddCommGroup, instSeminormedRing with }
+
 /-- On a nontrivial Dedekind-complete real Banach lattice `E`, `‖(1 : RegularOp E E)‖ = 1`. -/
 theorem norm_one [Nontrivial E] : ‖(1 : RegularOp E E)‖ = 1 := by
   rw [norm_def, abs_one, toContinuousLinearMap_one]; exact _root_.ContinuousLinearMap.norm_id
+
 /-- `NormOneClass` instance on `RegularOp E E` when `E` is nontrivial. -/
 noncomputable instance instNormOneClass [Nontrivial E] : NormOneClass (RegularOp E E) := ⟨norm_one⟩
+
 /-- **Unital Banach-algebra structure (`NormedAlgebra ℝ`)** on `RegularOp E E`. -/
 noncomputable instance instNormedAlgebra : NormedAlgebra ℝ (RegularOp E E) where
   toAlgebra := instAlgebra
@@ -1094,13 +1203,16 @@ theorem inIdeal_def (P : Submodule ℝ (E →L[ℝ] F)) :
     (inIdeal P : Set (RegularOp E F)) =
       {T | ∃ T₁ ∈ P, ∃ T₂ ∈ P, (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₁ x) ∧
         (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₂ x) ∧ T.toContinuousLinearMap = T₁ - T₂} := rfl
+
 @[grind =] theorem mem_inIdeal_iff {P : Submodule ℝ (E →L[ℝ] F)} {T : RegularOp E F} :
     T ∈ inIdeal P ↔ ∃ T₁ ∈ P, ∃ T₂ ∈ P, (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₁ x) ∧
       (∀ ⦃x : E⦄, 0 ≤ x → 0 ≤ T₂ x) ∧ T.toContinuousLinearMap = T₁ - T₂ := Iff.rfl
+
 /-- Every operator in `RegularOp.inIdeal P` belongs to `P` as a continuous linear map. -/
 theorem toContinuousLinearMap_mem_of_mem_inIdeal {P : Submodule ℝ (E →L[ℝ] F)}
     {T : RegularOp E F} (hT : T ∈ inIdeal P) : T.toContinuousLinearMap ∈ P := by
   obtain ⟨T₁, hT₁, T₂, hT₂, _, _, hEq⟩ := hT; exact hEq ▸ P.sub_mem hT₁ hT₂
+
 /-- Right-ideal closure of `RegularOp.inIdeal P` on `RegularOp E E` when `P` is a right ideal. -/
 theorem mul_mem_inIdeal_of_comp_mem
     [IsOrderedAddMonoid E] [IsTopologicalAddGroup E] [ContinuousConstSMul ℝ E] [PosSMulMono ℝ E]

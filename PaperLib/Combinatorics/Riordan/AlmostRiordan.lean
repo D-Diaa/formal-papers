@@ -686,7 +686,9 @@ noncomputable instance instOne : One (AlmostRiordanArray R) where
 noncomputable instance instInhabited : Inhabited (AlmostRiordanArray R) := ⟨1⟩
 
 @[simp] theorem one_d : (1 : AlmostRiordanArray R).d = 1 := by rfl
+
 @[simp] theorem one_g : (1 : AlmostRiordanArray R).g = 1 := by rfl
+
 @[simp] theorem one_f : (1 : AlmostRiordanArray R).f = PowerSeries.X := by rfl
 
 /-- The matrix representation of `1 : AlmostRiordanArray R` is `1`. -/

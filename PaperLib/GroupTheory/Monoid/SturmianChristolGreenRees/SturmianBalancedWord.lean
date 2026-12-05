@@ -54,16 +54,22 @@ section FineWilfMorseHedlundSturmian
 
 /-- Length-$n$ factor of a one-sided infinite word `w : ℕ → α` starting at `i`. -/
 def wordSlice {α : Type*} (w : ℕ → α) (i n : ℕ) : List α := List.ofFn fun k : Fin n ↦ w (i + k.1)
+
 theorem wordSlice_def {α : Type*} (w : ℕ → α) (i n : ℕ) :
     wordSlice w i n = List.ofFn (fun k : Fin n ↦ w (i + k.1)) := by rfl
+
 @[simp, grind =] theorem length_wordSlice {α : Type*} (w : ℕ → α) (i n : ℕ) :
     (wordSlice w i n).length = n := by simp [wordSlice]
+
 @[simp, grind =] theorem wordSlice_zero {α : Type*} (w : ℕ → α) (i : ℕ) :
     wordSlice w i 0 = [] := by simp [wordSlice]
+
 @[simp, grind =] theorem wordSlice_one {α : Type*} (w : ℕ → α) (i : ℕ) :
     wordSlice w i 1 = [w i] := by simp [wordSlice]
+
 @[simp, grind =] theorem getElem_wordSlice {α : Type*} (w : ℕ → α) (i n k : ℕ)
     (hk : k < (wordSlice w i n).length) : (wordSlice w i n)[k] = w (i + k) := by simp [wordSlice]
+
 theorem wordSlice_add {α : Type*} (w : ℕ → α) (i m n : ℕ) :
     wordSlice w i (m + n) = wordSlice w i m ++ wordSlice w (i + m) n :=
   List.ext_getElem (by simp) fun k hk _ ↦ by
@@ -71,49 +77,64 @@ theorem wordSlice_add {α : Type*} (w : ℕ → α) (i m n : ℕ) :
     split_ifs with h
     · rw [getElem_wordSlice]
     · simp only [length_wordSlice] at h ⊢; rw [getElem_wordSlice]; congr 1; omega
+
 theorem wordSlice_take {α : Type*} (w : ℕ → α) (i m n : ℕ) :
     (wordSlice w i n).take m = wordSlice w i (min m n) :=
   List.ext_getElem (by simp) fun _ _ _ ↦ by
     rw [List.getElem_take, getElem_wordSlice, getElem_wordSlice]
+
 theorem wordSlice_drop {α : Type*} (w : ℕ → α) (i m n : ℕ) :
     (wordSlice w i n).drop m = wordSlice w (i + m) (n - m) :=
   List.ext_getElem (by simp) fun _ _ _ ↦ by
     rw [List.getElem_drop, getElem_wordSlice, getElem_wordSlice]; congr 1; omega
+
 /-- Set of length-$n$ factors of `w : ℕ → α`. -/
 def wordFactorsOfLength {α : Type*} (w : ℕ → α) (n : ℕ) : Set (List α) :=
   Set.range fun i : ℕ ↦ wordSlice w i n
+
 theorem wordFactorsOfLength_def {α : Type*} (w : ℕ → α) (n : ℕ) :
     wordFactorsOfLength w n = Set.range (fun i : ℕ ↦ wordSlice w i n) := by rfl
+
 @[simp, grind =] theorem mem_wordFactorsOfLength_iff {α : Type*} {w : ℕ → α} {n : ℕ}
     {u : List α} : u ∈ wordFactorsOfLength w n ↔ ∃ i : ℕ, wordSlice w i n = u := by rfl
+
 theorem wordFactorsOfLength_finite {α : Type*} [Finite α] (w : ℕ → α) (n : ℕ) :
     (wordFactorsOfLength w n).Finite :=
   (Set.finite_range (List.ofFn : (Fin n → α) → List α)).subset fun _ ⟨i, hi⟩ ↦
     ⟨fun k : Fin n ↦ w (i + k.1), hi⟩
+
 /-- Subword complexity $p_w(n)$ of `w : ℕ → α`. -/
 noncomputable def wordComplexity {α : Type*} (w : ℕ → α) (n : ℕ) : ℕ :=
   (wordFactorsOfLength w n).ncard
+
 theorem wordComplexity_def {α : Type*} (w : ℕ → α) (n : ℕ) :
     wordComplexity w n = (wordFactorsOfLength w n).ncard := by rfl
+
 @[simp, grind =] theorem wordComplexity_zero {α : Type*} (w : ℕ → α) : wordComplexity w 0 = 1 := by
   have h : wordFactorsOfLength w 0 = {[]} := by ext u; simp [eq_comm]
   rw [wordComplexity, h, Set.ncard_singleton]
+
 private lemma take_image_wordFactors {α : Type*} (w : ℕ → α) {m n : ℕ} (hmn : m ≤ n) :
     List.take m '' wordFactorsOfLength w n = wordFactorsOfLength w m := by
   ext u; refine ⟨fun ⟨_, ⟨i, rfl⟩, h⟩ ↦ ⟨i, by rw [← h, wordSlice_take, Nat.min_eq_left hmn]⟩,
     fun ⟨i, hi⟩ ↦ ⟨wordSlice w i n, ⟨i, rfl⟩, by
       dsimp only at hi; rw [wordSlice_take, Nat.min_eq_left hmn, hi]⟩⟩
+
 theorem wordComplexity_mono {α : Type*} [Finite α] (w : ℕ → α) : Monotone (wordComplexity w) :=
   fun _ _ hmn ↦ by
     rw [wordComplexity, wordComplexity, ← take_image_wordFactors w hmn]
     exact Set.ncard_image_le (wordFactorsOfLength_finite w _)
+
 /-- Eventual periodicity of a one-sided word `w : ℕ → α`. -/
 def IsEventuallyPeriodicWord {α : Type*} (w : ℕ → α) : Prop :=
   ∃ p : ℕ, 0 < p ∧ ∃ N : ℕ, ∀ i ≥ N, w (i + p) = w i
+
 theorem isEventuallyPeriodicWord_def {α : Type*} (w : ℕ → α) :
     IsEventuallyPeriodicWord w = (∃ p : ℕ, 0 < p ∧ ∃ N : ℕ, ∀ i ≥ N, w (i + p) = w i) := by rfl
+
 @[simp, grind =] theorem isEventuallyPeriodicWord_iff {α : Type*} {w : ℕ → α} :
     IsEventuallyPeriodicWord w ↔ ∃ p : ℕ, 0 < p ∧ ∃ N : ℕ, ∀ i ≥ N, w (i + p) = w i := by rfl
+
 /-- Prefix Fine–Wilf lemma for one-sided infinite words. -/
 theorem fineWilf_oneSided_prefix {α : Type*} {w : ℕ → α} {p q L : ℕ}
     (hp0 : 1 ≤ p) (hq0 : 1 ≤ q) (hL : p + q - Nat.gcd p q ≤ L)
@@ -128,6 +149,7 @@ theorem fineWilf_oneSided_prefix {α : Type*} {w : ℕ → α} {p q L : ℕ}
     (mkP hp0 (by omega) hp) (mkP hq0 (by omega) hq) (by rw [length_wordSlice]; exact hL))
   intro i hi; have h := hbg.2.2 i (by rw [length_wordSlice]; exact hi)
   rwa [getElem_wordSlice, getElem_wordSlice, Nat.zero_add, Nat.zero_add] at h
+
 /-- Infinite-word Fine–Wilf theorem for strictly periodic one-sided words. -/
 theorem fineWilf_oneSided {α : Type*} {w : ℕ → α} {p q : ℕ}
     (hp0 : 0 < p) (hq0 : 0 < q) (hp : ∀ i, w (i + p) = w i) (hq : ∀ i, w (i + q) = w i) :
@@ -137,6 +159,7 @@ theorem fineWilf_oneSided {α : Type*} {w : ℕ → α} {p q : ℕ}
     exact (fineWilf_oneSided_prefix (w := w) (p := p) (q := q) (L := i + p + q)
       (by omega) (by omega) (by omega) (fun j _ ↦ (hp j).symm) (fun j _ ↦ (hq j).symm) i
       (by omega)).symm⟩
+
 /-- Eventually periodic Fine–Wilf theorem: two eventual periods yield eventual period `gcd p q`. -/
 theorem fineWilf_eventuallyPeriodic {α : Type*} {w : ℕ → α} {p q N₁ N₂ : ℕ}
     (hp0 : 0 < p) (hq0 : 0 < q)
@@ -148,12 +171,14 @@ theorem fineWilf_eventuallyPeriodic {α : Type*} {w : ℕ → α} {p q N₁ N₂
   exact ⟨hs.1, fun i hi ↦ by
     have h1 := hs.2 (i - M); rwa [show M + (i - M) = i by omega,
       show M + (i - M + Nat.gcd p q) = i + Nat.gcd p q by omega] at h1⟩
+
 private lemma periodic_tail_add_mul {α : Type*} {w : ℕ → α} {p N : ℕ}
     (hper : ∀ i ≥ N, w (i + p) = w i) : ∀ k i, N ≤ i → w (i + k * p) = w i := fun k ↦ by
   induction k with
   | zero => intro i _; simp
   | succ k ih =>
     intro i hi; rw [show i + (k + 1) * p = i + k * p + p by ring, hper _ (by omega), ih i hi]
+
 /-- Any eventually periodic one-sided word has subword complexity uniformly bounded by `N + p`. -/
 theorem wordComplexity_le_of_eventuallyPeriodic {α : Type*} {w : ℕ → α} {p N : ℕ}
     (hp : 0 < p) (hper : ∀ i ≥ N, w (i + p) = w i) (m : ℕ) : wordComplexity w m ≤ N + p := by
@@ -173,6 +198,7 @@ theorem wordComplexity_le_of_eventuallyPeriodic {α : Type*} {w : ℕ → α} {p
         Set.ncard_le_ncard hsub (Set.finite_univ.image _)
     _ ≤ (Set.univ : Set (Fin (N + p))).ncard := Set.ncard_image_le Set.finite_univ
     _ = N + p := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 private lemma morseHedlund_eventuallyPeriodic_of_le {α : Type*} [Finite α] (w : ℕ → α)
     {n : ℕ} (hn : wordComplexity w n ≤ n) : IsEventuallyPeriodicWord w := by
   have hex : ∃ k < n, wordComplexity w (k + 1) = wordComplexity w k := by
@@ -210,58 +236,73 @@ private lemma morseHedlund_eventuallyPeriodic_of_le {α : Type*} [Finite α] (w 
   · exact this b a hab_ne.symm hab_eq.symm (by omega)
   refine ⟨b - a, by omega, a, fun i hi ↦ ?_⟩; have h := htail (congrArg Subtype.val hab_eq) (i - a)
   rw [show a + (i - a) = i by omega, show b + (i - a) = i + (b - a) by omega] at h; exact h.symm
+
 /-- **Full biconditional Morse–Hedlund theorem (threshold form)**. -/
 theorem morseHedlund_oneSided_iff_exists_le {α : Type*} [Finite α] (w : ℕ → α) :
     IsEventuallyPeriodicWord w ↔ ∃ n : ℕ, wordComplexity w n ≤ n :=
   ⟨fun ⟨p, hp, N, hper⟩ ↦ ⟨N + p, wordComplexity_le_of_eventuallyPeriodic hp hper (N + p)⟩,
     fun ⟨_, hn⟩ ↦ morseHedlund_eventuallyPeriodic_of_le w hn⟩
+
 /-- **Full biconditional Morse–Hedlund theorem (bounded complexity form)**. -/
 theorem morseHedlund_oneSided_iff_bounded {α : Type*} [Finite α] (w : ℕ → α) :
     IsEventuallyPeriodicWord w ↔ ∃ B : ℕ, ∀ m : ℕ, wordComplexity w m ≤ B :=
   ⟨fun ⟨p, hp, N, hper⟩ ↦ ⟨N + p, wordComplexity_le_of_eventuallyPeriodic hp hper⟩,
     fun ⟨B, hB⟩ ↦ (morseHedlund_oneSided_iff_exists_le w).mpr ⟨B, hB B⟩⟩
+
 /-- Global `C`-balance of a one-sided word `w : ℕ → α`. -/
 def IsBalancedWord {α : Type*} [DecidableEq α] (w : ℕ → α) (C : ℕ) : Prop :=
   ∀ (a : α) (n i j : ℕ), ((wordSlice w i n).count a : ℤ) - ((wordSlice w j n).count a : ℤ) ≤ C
+
 theorem isBalancedWord_def {α : Type*} [DecidableEq α] (w : ℕ → α) (C : ℕ) :
     IsBalancedWord w C = ∀ (a : α) (n i j : ℕ),
       ((wordSlice w i n).count a : ℤ) - ((wordSlice w j n).count a : ℤ) ≤ C := by rfl
+
 @[simp, grind =] theorem isBalancedWord_iff {α : Type*} [DecidableEq α] {w : ℕ → α} {C : ℕ} :
     IsBalancedWord w C ↔ ∀ (a : α) (n i j : ℕ),
       ((wordSlice w i n).count a : ℤ) - ((wordSlice w j n).count a : ℤ) ≤ C := by rfl
+
 /-- Sturmian one-sided word predicate `p_w(n) = n + 1`. -/
 def IsSturmianWord {α : Type*} (w : ℕ → α) : Prop := ∀ n : ℕ, wordComplexity w n = n + 1
+
 theorem isSturmianWord_def {α : Type*} (w : ℕ → α) :
     IsSturmianWord w = (∀ n : ℕ, wordComplexity w n = n + 1) := by rfl
+
 @[simp, grind =] theorem isSturmianWord_iff {α : Type*} {w : ℕ → α} :
     IsSturmianWord w ↔ ∀ n : ℕ, wordComplexity w n = n + 1 := by rfl
+
 /-- Lower mechanical circle-rotation coding on `{a, b}` (`a ≠ b`). -/
 def IsLowerMechanicalWord {α : Type*} (w : ℕ → α) (a b : α) (x α₀ : ℝ) : Prop :=
   a ≠ b ∧ ∀ n : ℕ, (w n = a ↔ Int.fract (x + (n : ℝ) * α₀) < 1 - α₀) ∧
     (w n = b ↔ 1 - α₀ ≤ Int.fract (x + (n : ℝ) * α₀))
+
 theorem isLowerMechanicalWord_def {α : Type*} (w : ℕ → α) (a b : α) (x α₀ : ℝ) :
     IsLowerMechanicalWord w a b x α₀ = (a ≠ b ∧ ∀ n : ℕ,
       (w n = a ↔ Int.fract (x + (n : ℝ) * α₀) < 1 - α₀) ∧
       (w n = b ↔ 1 - α₀ ≤ Int.fract (x + (n : ℝ) * α₀))) := by rfl
+
 @[simp, grind =] theorem isLowerMechanicalWord_iff {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} : IsLowerMechanicalWord w a b x α₀ ↔ a ≠ b ∧ ∀ n : ℕ,
       (w n = a ↔ Int.fract (x + (n : ℝ) * α₀) < 1 - α₀) ∧
       (w n = b ↔ 1 - α₀ ≤ Int.fract (x + (n : ℝ) * α₀)) := by rfl
+
 /-- Upper mechanical circle-rotation coding on `{a, b}` (`a ≠ b`). -/
 def IsUpperMechanicalWord {α : Type*} (w : ℕ → α) (a b : α) (x α₀ : ℝ) : Prop :=
   a ≠ b ∧ ∀ n : ℕ,
     (w n = a ↔ 0 < Int.fract (x + (n : ℝ) * α₀) ∧ Int.fract (x + (n : ℝ) * α₀) ≤ 1 - α₀) ∧
     (w n = b ↔ Int.fract (x + (n : ℝ) * α₀) = 0 ∨ 1 - α₀ < Int.fract (x + (n : ℝ) * α₀))
+
 theorem isUpperMechanicalWord_def {α : Type*} (w : ℕ → α) (a b : α) (x α₀ : ℝ) :
     IsUpperMechanicalWord w a b x α₀ = (a ≠ b ∧ ∀ n : ℕ,
       (w n = a ↔ 0 < Int.fract (x + (n : ℝ) * α₀) ∧ Int.fract (x + (n : ℝ) * α₀) ≤ 1 - α₀) ∧
       (w n = b ↔ Int.fract (x + (n : ℝ) * α₀) = 0 ∨ 1 - α₀ < Int.fract (x + (n : ℝ) * α₀))) := by
   rfl
+
 @[simp, grind =] theorem isUpperMechanicalWord_iff {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} : IsUpperMechanicalWord w a b x α₀ ↔ a ≠ b ∧ ∀ n : ℕ,
       (w n = a ↔ 0 < Int.fract (x + (n : ℝ) * α₀) ∧ Int.fract (x + (n : ℝ) * α₀) ≤ 1 - α₀) ∧
       (w n = b ↔ Int.fract (x + (n : ℝ) * α₀) = 0 ∨ 1 - α₀ < Int.fract (x + (n : ℝ) * α₀)) := by
   rfl
+
 private lemma floor_add_step {u α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) :
     ⌊u + α₀⌋ - ⌊u⌋ = if 1 - α₀ ≤ Int.fract u then 1 else 0 := by
   have hf0 := Int.fract_nonneg u; have hf1 := Int.fract_lt_one u; have hu := Int.floor_add_fract u
@@ -270,10 +311,12 @@ private lemma floor_add_step {u α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 
       Int.floor_eq_iff.mpr ⟨by push_cast; linarith, by push_cast; linarith⟩
     omega
   · push Not at h; have : ⌊u + α₀⌋ = ⌊u⌋ := Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩; omega
+
 private lemma count_wordSlice_succ {α : Type*} [DecidableEq α] (w : ℕ → α) (b : α) (i n : ℕ) :
     (wordSlice w i (n + 1)).count b =
       (wordSlice w i n).count b + if w (i + n) = b then 1 else 0 := by
   rw [wordSlice_add, wordSlice_one, List.count_append, List.count_singleton]; simp [beq_iff_eq]
+
 /-- Telescoping floor formula for letter-$b$ counts in a lower mechanical word. -/
 theorem count_wordSlice_lower {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α} {x α₀ : ℝ}
     (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hw : IsLowerMechanicalWord w a b x α₀) (i n : ℕ) :
@@ -290,6 +333,7 @@ theorem count_wordSlice_lower {α : Type*} [DecidableEq α] {w : ℕ → α} {a 
       split_ifs with hb h1 h2 <;>
         first | rfl | exact absurd (hiff.mp hb) h1 | exact absurd (hiff.mpr h2) hb
     rw [hcast, ← hstep]; ring
+
 /-- Mirror duality between upper and lower mechanical codings. -/
 theorem isUpperMechanicalWord_iff_isLowerMechanicalWord {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) :
@@ -314,6 +358,7 @@ theorem isUpperMechanicalWord_iff_isLowerMechanicalWord {α : Type*} {w : ℕ �
           fun h ↦ Or.inr (by linarith)⟩⟩
   exact ⟨fun ⟨hab, h⟩ ↦ ⟨hab.symm, fun n ↦ ⟨(h n).2.trans (hpt n).2, (h n).1.trans (hpt n).1⟩⟩,
     fun ⟨hba, h⟩ ↦ ⟨hba.symm, fun n ↦ ⟨(h n).2.trans (hpt n).1.symm, (h n).1.trans (hpt n).2.symm⟩⟩⟩
+
 private lemma count_add_count_of_binary {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α}
     (hab : a ≠ b) (hrange : ∀ n, w n = a ∨ w n = b) (i n : ℕ) :
     (wordSlice w i n).count a + (wordSlice w i n).count b = n := by
@@ -324,6 +369,7 @@ private lemma count_add_count_of_binary {α : Type*} [DecidableEq α] {w : ℕ �
     rcases hrange (i + n) with ha | hb'
     · simp [ha, hab]; omega
     · simp [hb', hab.symm]; omega
+
 /-- Telescoping ceiling formula for letter-$b$ counts in an upper mechanical word. -/
 theorem count_wordSlice_upper {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α} {x α₀ : ℝ}
     (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hw : IsUpperMechanicalWord w a b x α₀) (i n : ℕ) :
@@ -339,6 +385,7 @@ theorem count_wordSlice_upper {α : Type*} [DecidableEq α] {w : ℕ → α} {a 
     rw [show -x + (k : ℝ) * (1 - α₀) = -(x + (k : ℝ) * α₀) + ((k : ℤ) : ℝ) by push_cast; ring,
       Int.floor_add_intCast, Int.floor_neg]; ring
   rw [hfl (i + n), hfl i] at hca; omega
+
 private lemma isBalancedWord_of_binary_b {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α}
     (hab : a ≠ b) (hrange : ∀ n, w n = a ∨ w n = b)
     (hb : ∀ n i j, ((wordSlice w i n).count b : ℤ) - ((wordSlice w j n).count b : ℤ) ≤ 1) :
@@ -354,6 +401,7 @@ private lemma isBalancedWord_of_binary_b {α : Type*} [DecidableEq α] {w : ℕ 
           exact (hrange (k + idx)).elim (fun ha ↦ hca (hval.symm.trans ha))
             (fun hb' ↦ hcb (hval.symm.trans hb'))
       simp [hz]
+
 /-- Every lower mechanical word with slope $\alpha_0 \in (0, 1)$ is $1$-balanced. -/
 theorem isBalancedWord_of_lowerMechanical {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hw : IsLowerMechanicalWord w a b x α₀) :
@@ -373,18 +421,21 @@ theorem isBalancedWord_of_lowerMechanical {α : Type*} [DecidableEq α] {w : ℕ
       (⌊x + ((j + n : ℕ) : ℝ) * α₀⌋ - ⌊x + (j : ℝ) * α₀⌋) : ℤ) : ℝ) < ((2 : ℤ) : ℝ) := by
     simp only [Int.cast_sub, Int.cast_ofNat]; linarith [(hbd i).2, (hbd j).1]
   have := Int.cast_lt (R := ℝ).mp hlt; omega
+
 /-- Every upper mechanical word with slope $\alpha_0 \in (0, 1)$ is $1$-balanced. -/
 theorem isBalancedWord_of_upperMechanical {α : Type*} [DecidableEq α] {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hw : IsUpperMechanicalWord w a b x α₀) :
     IsBalancedWord w 1 :=
   isBalancedWord_of_lowerMechanical (by linarith) (by linarith)
     ((isUpperMechanicalWord_iff_isLowerMechanicalWord hα0).mp hw)
+
 private lemma addCircle_natCast_mul (α₀ : ℝ) (k : ℕ) :
     (((k : ℝ) * α₀ : ℝ) : AddCircle (1 : ℝ)) = k • (α₀ : AddCircle (1 : ℝ)) := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [Nat.cast_succ, add_mul, one_mul, QuotientAddGroup.mk_add, ih, add_nsmul, one_nsmul]
+
 /-- Irrational circle-rotation forward orbit density in `AddCircle (1 : ℝ)`. -/
 theorem dense_addCircle_orbit_of_irrational {α₀ : ℝ} (hirr : Irrational α₀) (x : ℝ) :
     Dense (Set.range fun n : ℕ ↦
@@ -462,6 +513,7 @@ theorem dense_addCircle_orbit_of_irrational {α₀ : ℝ} (hirr : Irrational α�
   rw [heq]; exact (Homeomorph.addLeft (x : AddCircle (1 : ℝ))).surjective.denseRange.dense_image
     (Homeomorph.addLeft (x : AddCircle (1 : ℝ))).continuous
     (fun y ↦ closure_minimal hZ isClosed_closure (hdenseZ y))
+
 /-- Lower mechanical words with irrational slope $\alpha_0 \in (0, 1)$ are aperiodic. -/
 theorem not_isEventuallyPeriodicWord_of_lowerMechanical {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hirr : Irrational α₀)
@@ -504,6 +556,7 @@ theorem not_isEventuallyPeriodicWord_of_lowerMechanical {α : Type*} {w : ℕ �
   exact hlow.1
     (((periodic_tail_add_mul hper k₁ N le_rfl).symm.trans ((hlow.2 _).1.mpr hk1)).symm.trans
     ((periodic_tail_add_mul hper k₂ N le_rfl).symm.trans ((hlow.2 _).2.mpr hk2.le)))
+
 /-- Upper mechanical words with irrational slope $\alpha_0 \in (0, 1)$ are aperiodic. -/
 theorem not_isEventuallyPeriodicWord_of_upperMechanical {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hirr : Irrational α₀)
@@ -511,6 +564,7 @@ theorem not_isEventuallyPeriodicWord_of_upperMechanical {α : Type*} {w : ℕ �
   not_isEventuallyPeriodicWord_of_lowerMechanical (by linarith) (by linarith)
     (by have := hirr.neg.ratCast_add (1 : ℚ); simpa [sub_eq_add_neg] using this)
     ((isUpperMechanicalWord_iff_isLowerMechanicalWord hα0).mp hw)
+
 private lemma wordComplexity_le_add_one_of_lowerMechanical {α : Type*} {w : ℕ → α} {a b : α}
     {x α₀ : ℝ} (hα0 : 0 < α₀) (hα1 : α₀ < 1) (hw : IsLowerMechanicalWord w a b x α₀) (n : ℕ) :
     wordComplexity w n ≤ n + 1 := by
@@ -590,6 +644,7 @@ private lemma wordComplexity_le_add_one_of_lowerMechanical {α : Type*} {w : ℕ
       ≤ (g '' Set.univ).ncard := Set.ncard_le_ncard hsub (Set.finite_univ.image _)
     _ ≤ (Set.univ : Set (Fin (n + 1))).ncard := Set.ncard_image_le Set.finite_univ
     _ = n + 1 := by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 /-- **Converse Sturmian rotation-coding theorem**: every lower or upper mechanical word with
 irrational slope $\alpha_0 \in (0, 1)$ over a finite alphabet is Sturmian. -/
 theorem isSturmianWord_of_mechanical {α : Type*} [Finite α] {w : ℕ → α} {a b : α} {x α₀ : ℝ}
@@ -606,6 +661,7 @@ theorem isSturmianWord_of_mechanical {α : Type*} [Finite α] {w : ℕ → α} {
     (fun hu ↦ wordComplexity_le_add_one_of_lowerMechanical (by linarith) (by linarith)
       ((isUpperMechanicalWord_iff_isLowerMechanicalWord hα0).mp hu) n)
   exact le_antisymm hhi hlo
+
 /-- Every binary, $1$-balanced, aperiodic one-sided word over `{a, b}` (`a ≠ b`) is a lower or
 upper mechanical coding with an irrational slope $\alpha_0 \in (0, 1)$. -/
 theorem exists_mechanical_of_balanced_aperiodic {α : Type*} [DecidableEq α] {w : ℕ → α}
@@ -793,6 +849,7 @@ theorem exists_mechanical_of_balanced_aperiodic {α : Type*} [DecidableEq α] {w
     refine hlow_of hα0 hα1 hab hrg fun k ↦ ?_
     rw [hfl (k + 1), hfl k]; have hadd := hc_add 0 k 1; rw [Nat.zero_add, hc_one] at hadd
     rw [hadd]; split_ifs <;> push_cast <;> ring
+
 private lemma exists_binary_of_isSturmianWord {α : Type*} {w : ℕ → α}
     (hS : IsSturmianWord w) : ∃ a b : α, a ≠ b ∧ ∀ n, w n = a ∨ w n = b := by
   classical
@@ -806,6 +863,7 @@ private lemma exists_binary_of_isSturmianWord {α : Type*} {w : ℕ → α}
     with h1 | h2
   · exact Or.inl (List.singleton_injective (h1.trans hi.symm))
   · exact Or.inr (List.singleton_injective (h2.trans hj.symm))
+
 private lemma rauzy_shift_contradiction {α : Type*} {a b : α} (hab : a ≠ b) {s : List α}
     {A B : ℕ} (hA : 2 ≤ A) (hB : 2 ≤ B) (hlen : s.length = A + B - 2)
     (hperA : ∀ k (hk : k + A < s.length), s[k + A] = s[k]'(by omega))
@@ -871,6 +929,7 @@ private lemma rauzy_shift_contradiction {α : Type*} {a b : α} (hab : a ≠ b) 
     · exact Nat.find_min hex (Nat.sub_lt hpos Nat.one_pos) ⟨j₀ - 1, by omega,
         hinj (i₀ - 1) (j₀ - 1)
           (by rw [Nat.sub_add_cancel hpos, Nat.sub_add_cancel (by omega)]; exact hteq)⟩
+
 private lemma existsUnique_rightSpecial_of_sturmian {α : Type*} [Finite α]
     {w : ℕ → α} {a b : α} (hab : a ≠ b) (hrg : ∀ n, w n = a ∨ w n = b)
     (hS : IsSturmianWord w) (L : ℕ) :
@@ -947,6 +1006,7 @@ private lemma existsUnique_rightSpecial_of_sturmian {α : Type*} [Finite α]
             simp only [Finset.mem_insert, Finset.mem_singleton] at hx
             rcases hx with rfl | rfl <;> assumption
   omega
+
 private lemma not_both_asa_bsb_of_sturmian {α : Type*} [Finite α] {w : ℕ → α}
     {a b : α} (hab : a ≠ b) (hrg : ∀ n, w n = a ∨ w n = b) (hS : IsSturmianWord w)
     {s : List α} {p q : ℕ} (hasa : wordSlice w p (s.length + 2) = a :: s ++ [a])
@@ -1231,6 +1291,7 @@ private lemma not_both_asa_bsb_of_sturmian {α : Type*} [Finite α] {w : ℕ →
     (by have hidx : s[d - 1 - 2]'(by omega) = s[n₀ - e - 1]'(by omega) := by congr 1; omega
         rw [hidx, ← (hwR hve).2 (n₀ - e - 1) (by omega),
           show i₀ + e + 1 + (n₀ - e - 1) = i₀ + n₀ by omega, (hwL hvq1).2])
+
 private lemma isBalancedWord_of_isSturmianWord {α : Type*} [Finite α] [DecidableEq α] {w : ℕ → α}
     (hS : IsSturmianWord w) : IsBalancedWord w 1 := by
   classical
@@ -1335,6 +1396,7 @@ private lemma isBalancedWord_of_isSturmianWord {α : Type*} [Finite α] [Decidab
   · rw [htb] at hRform; rw [hRform] at hRa hRb
     exact not_both_asa_bsb_of_sturmian hab.symm (fun k ↦ (hrg k).symm) hS hbsb hasa
       ⟨hslen ▸ hRb, hslen ▸ hRa⟩
+
 /-- **Morse–Hedlund–Sturmian characterization**: over a finite alphabet, `IsSturmianWord w`, being
 binary, $1$-balanced, and aperiodic, and being an irrational mechanical coding are equivalent. -/
 theorem morseHedlund_sturmian_balanced_iff {α : Type*} [Finite α] [DecidableEq α] (w : ℕ → α) :
@@ -1365,6 +1427,7 @@ theorem morseHedlund_sturmian_balanced_iff {α : Type*} [Finite α] [DecidableEq
         (isBalancedWord_of_upperMechanical hα0 hα1),
       hm.elim (not_isEventuallyPeriodicWord_of_lowerMechanical hα0 hα1 hirr)
         (not_isEventuallyPeriodicWord_of_upperMechanical hα0 hα1 hirr)⟩⟩⟩
+
 /-- Positive witness: the lower mechanical coding of slope $1 - \varphi^{-1} \in (0, 1)$ is
 Sturmian, binary $1$-balanced, and aperiodic, alongside aperiodicity of `List.fibonacciWord`. -/
 theorem sturmian_golden_mechanical_and_fibonacci_witness :
@@ -1382,6 +1445,7 @@ theorem sturmian_golden_mechanical_and_fibonacci_witness :
     isBalancedWord_of_lowerMechanical hα0 hα1 hlow,
     not_isEventuallyPeriodicWord_of_lowerMechanical hα0 hα1 hirr hlow,
     fun ⟨p, hp, N, hper⟩ ↦ List.fibonacciWord_not_eventually_periodic p hp N hper⟩
+
 /-- Negative sharpness witness: the alternating binary word `n ↦ n % 2 = 1` is eventually periodic
 and hence not Sturmian. -/
 theorem periodic_alternating_not_sturmian_witness :

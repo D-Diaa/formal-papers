@@ -101,6 +101,7 @@ def eval (Q : ι → Type*) [∀ i, HeytingAlgebra (Q i)] (i : ι) : HeytingHom 
 /-- Unfolding equation for `HeytingHom.eval`. -/
 lemma eval_def (Q : ι → Type*) [∀ i, HeytingAlgebra (Q i)] (i : ι) :
     ⇑(eval Q i) = fun x ↦ x i := rfl
+
 @[simp, grind =] lemma eval_apply {Q : ι → Type*} [∀ i, HeytingAlgebra (Q i)] (i : ι)
     (x : ∀ j, Q j) : eval Q i x = x i := rfl
 
@@ -120,6 +121,7 @@ def pi (f : ∀ i, HeytingHom A (Q i)) : HeytingHom A (∀ i, Q i) where
 
 /-- Unfolding equation for `HeytingHom.pi`. -/
 lemma pi_def (f : ∀ i, HeytingHom A (Q i)) : ⇑(pi f) = fun a i ↦ f i a := rfl
+
 @[simp, grind =] lemma pi_apply (f : ∀ i, HeytingHom A (Q i)) (a : A) (i : ι) :
     pi f a i = f i a := rfl
 
@@ -148,6 +150,7 @@ def IsHeytingHom (f : H₁ → H₂) : Prop :=
 lemma isHeytingHom_def (f : H₁ → H₂) :
     IsHeytingHom f = (f ⊤ = ⊤ ∧ f ⊥ = ⊥ ∧ (∀ x y, f (x ⊓ y) = f x ⊓ f y) ∧
       (∀ x y, f (x ⊔ y) = f x ⊔ f y) ∧ (∀ x y, f (x ⇨ y) = f x ⇨ f y)) := rfl
+
 @[simp, grind =] lemma isHeytingHom_iff {f : H₁ → H₂} :
     IsHeytingHom f ↔ f ⊤ = ⊤ ∧ f ⊥ = ⊥ ∧ (∀ x y, f (x ⊓ y) = f x ⊓ f y) ∧
       (∀ x y, f (x ⊔ y) = f x ⊔ f y) ∧ (∀ x y, f (x ⇨ y) = f x ⇨ f y) := Iff.rfl
@@ -231,6 +234,7 @@ def IsImplicativeFilter (F : Set H) : Prop := ⊤ ∈ F ∧ ∀ ⦃x y : H⦄, x
 /-- Unfolding equation for `HeytingAlgebra.IsImplicativeFilter`. -/
 lemma isImplicativeFilter_def (F : Set H) :
     IsImplicativeFilter F = (⊤ ∈ F ∧ ∀ ⦃x y : H⦄, x ∈ F → x ⇨ y ∈ F → y ∈ F) := rfl
+
 @[simp, grind =] lemma isImplicativeFilter_iff {F : Set H} :
     IsImplicativeFilter F ↔ ⊤ ∈ F ∧ ∀ ⦃x y : H⦄, x ∈ F → x ⇨ y ∈ F → y ∈ F := Iff.rfl
 
@@ -347,6 +351,7 @@ def IsOpremum (s : H) : Prop := s < ⊤ ∧ ∀ x : H, x < ⊤ → x ≤ s
 
 /-- Unfolding equation for `HeytingAlgebra.IsOpremum`. -/
 lemma isOpremum_def (s : H) : IsOpremum s = (s < ⊤ ∧ ∀ x : H, x < ⊤ → x ≤ s) := rfl
+
 @[simp, grind =] lemma isOpremum_iff {s : H} : IsOpremum s ↔ s < ⊤ ∧ ∀ x : H, x < ⊤ → x ≤ s :=
   Iff.rfl
 
@@ -425,6 +430,7 @@ def IsSubdirectlyIrreducible (H : Type*) [HeytingAlgebra H] : Prop := ∃ s : H,
 /-- Unfolding equation for `HeytingAlgebra.IsSubdirectlyIrreducible`. -/
 lemma isSubdirectlyIrreducible_def (H : Type*) [HeytingAlgebra H] :
     IsSubdirectlyIrreducible H = (∃ s : H, IsOpremum s) := rfl
+
 @[simp, grind =] lemma isSubdirectlyIrreducible_iff {H : Type*} [HeytingAlgebra H] :
     IsSubdirectlyIrreducible H ↔ ∃ s : H, IsOpremum s := Iff.rfl
 
@@ -484,12 +490,17 @@ def impDepth : Term → ℕ
   | himp A B => max A.impDepth B.impDepth + 1
 
 @[simp, grind =] lemma impDepth_var (i : ℕ) : (var i).impDepth = 0 := rfl
+
 @[simp, grind =] lemma impDepth_top : top.impDepth = 0 := rfl
+
 @[simp, grind =] lemma impDepth_bot : bot.impDepth = 0 := rfl
+
 @[simp, grind =] lemma impDepth_inf (A B : Term) :
     (inf A B).impDepth = max A.impDepth B.impDepth := rfl
+
 @[simp, grind =] lemma impDepth_sup (A B : Term) :
     (sup A B).impDepth = max A.impDepth B.impDepth := rfl
+
 @[simp, grind =] lemma impDepth_himp (A B : Term) :
     (himp A B).impDepth = max A.impDepth B.impDepth + 1 := rfl
 
@@ -500,10 +511,15 @@ def vars : Term → Finset ℕ
   | inf A B | sup A B | himp A B => A.vars ∪ B.vars
 
 @[simp, grind =] lemma vars_var (i : ℕ) : (var i).vars = {i} := rfl
+
 @[simp, grind =] lemma vars_top : top.vars = ∅ := rfl
+
 @[simp, grind =] lemma vars_bot : bot.vars = ∅ := rfl
+
 @[simp, grind =] lemma vars_inf (A B : Term) : (inf A B).vars = A.vars ∪ B.vars := rfl
+
 @[simp, grind =] lemma vars_sup (A B : Term) : (sup A B).vars = A.vars ∪ B.vars := rfl
+
 @[simp, grind =] lemma vars_himp (A B : Term) : (himp A B).vars = A.vars ∪ B.vars := rfl
 
 section Eval
@@ -520,11 +536,17 @@ def eval : Term → H
   | himp A B => A.eval ⇨ B.eval
 
 @[simp, grind =] lemma eval_var (i : ℕ) : (var i).eval v = v i := rfl
+
 @[simp, grind =] lemma eval_top : top.eval v = ⊤ := rfl
+
 @[simp, grind =] lemma eval_bot : bot.eval v = ⊥ := rfl
+
 @[simp, grind =] lemma eval_inf (A B : Term) : (inf A B).eval v = A.eval v ⊓ B.eval v := rfl
+
 @[simp, grind =] lemma eval_sup (A B : Term) : (sup A B).eval v = A.eval v ⊔ B.eval v := rfl
+
 @[simp, grind =] lemma eval_himp (A B : Term) : (himp A B).eval v = A.eval v ⇨ B.eval v := rfl
+
 @[simp, grind =] lemma eval_compl (A : Term) : A.compl.eval v = (A.eval v)ᶜ := by simp [compl]
 
 @[simp] lemma eval_finInf_eq_top_iff {m : ℕ} (t : Fin m → Term) :
@@ -559,14 +581,19 @@ def evalSyntax : Term → α
   | himp A B => imp A.evalSyntax B.evalSyntax
 
 @[simp, grind =] lemma evalSyntax_var (i : ℕ) : evalSyntax bot and or imp v (var i) = v i := rfl
+
 @[simp, grind =] lemma evalSyntax_top : evalSyntax bot and or imp v top = imp bot bot := rfl
+
 @[simp, grind =] lemma evalSyntax_bot : evalSyntax bot and or imp v .bot = bot := rfl
+
 @[simp, grind =] lemma evalSyntax_inf (A B : Term) :
     evalSyntax bot and or imp v (inf A B) =
       and (evalSyntax bot and or imp v A) (evalSyntax bot and or imp v B) := rfl
+
 @[simp, grind =] lemma evalSyntax_sup (A B : Term) :
     evalSyntax bot and or imp v (sup A B) =
       or (evalSyntax bot and or imp v A) (evalSyntax bot and or imp v B) := rfl
+
 @[simp, grind =] lemma evalSyntax_himp (A B : Term) :
     evalSyntax bot and or imp v (himp A B) =
       imp (evalSyntax bot and or imp v A) (evalSyntax bot and or imp v B) := rfl
@@ -603,6 +630,7 @@ def heytingSpan (v : ℕ → H) (S : Finset ℕ) : Set H :=
 /-- Unfolding equation for `HeytingAlgebra.heytingSpan`. -/
 lemma heytingSpan_def (v : ℕ → H) (S : Finset ℕ) :
     heytingSpan v S = {x : H | ∃ t : Term, t.vars ⊆ S ∧ t.eval v = x} := rfl
+
 @[simp, grind =] lemma mem_heytingSpan_iff {v : ℕ → H} {S : Finset ℕ} {x : H} :
     x ∈ heytingSpan v S ↔ ∃ t : Term, t.vars ⊆ S ∧ t.eval v = x := Iff.rfl
 
@@ -615,6 +643,7 @@ def heytingBoundedSpan (n : ℕ) (v : ℕ → H) (S : Finset ℕ) : Set H :=
 lemma heytingBoundedSpan_def (n : ℕ) (v : ℕ → H) (S : Finset ℕ) :
     heytingBoundedSpan n v S =
       {x : H | ∃ t : Term, t.vars ⊆ S ∧ t.impDepth ≤ n ∧ t.eval v = x} := rfl
+
 @[simp, grind =] lemma mem_heytingBoundedSpan_iff {n : ℕ} {v : ℕ → H} {S : Finset ℕ} {x : H} :
     x ∈ heytingBoundedSpan n v S ↔ ∃ t : Term, t.vars ⊆ S ∧ t.impDepth ≤ n ∧ t.eval v = x :=
   Iff.rfl
@@ -634,11 +663,13 @@ section DNF
 variable [DecidableEq H]
 
 private def meetClosure (G : Finset H) : Finset H := G.powerset.image fun s ↦ s.inf id
+
 private def dnfClosure (G : Finset H) : Finset H := (meetClosure G).powerset.image fun t ↦ t.sup id
 
 private lemma mem_meetClosure_of_mem {G : Finset H} {x : H} (hx : x ∈ G) : x ∈ meetClosure G :=
   Finset.mem_image.mpr ⟨{x}, Finset.mem_powerset.mpr (Finset.singleton_subset_iff.mpr hx),
     Finset.inf_singleton⟩
+
 private lemma top_mem_meetClosure (G : Finset H) : ⊤ ∈ meetClosure G :=
   Finset.mem_image.mpr ⟨∅, Finset.mem_powerset.mpr (Finset.empty_subset _), Finset.inf_empty⟩
 
@@ -653,10 +684,13 @@ private lemma mem_dnfClosure_of_mem_meetClosure {G : Finset H} {x : H} (hx : x �
     x ∈ dnfClosure G :=
   Finset.mem_image.mpr ⟨{x}, Finset.mem_powerset.mpr (Finset.singleton_subset_iff.mpr hx),
     Finset.sup_singleton⟩
+
 private lemma mem_dnfClosure_of_mem {G : Finset H} {x : H} (hx : x ∈ G) : x ∈ dnfClosure G :=
   mem_dnfClosure_of_mem_meetClosure (mem_meetClosure_of_mem hx)
+
 private lemma top_mem_dnfClosure (G : Finset H) : ⊤ ∈ dnfClosure G :=
   mem_dnfClosure_of_mem_meetClosure (top_mem_meetClosure G)
+
 private lemma bot_mem_dnfClosure (G : Finset H) : ⊥ ∈ dnfClosure G :=
   Finset.mem_image.mpr ⟨∅, Finset.mem_powerset.mpr (Finset.empty_subset _), Finset.sup_empty⟩
 
@@ -752,9 +786,11 @@ end SpansAndLocalFiniteness
 `heytingSpan v S` is finite. -/
 def IsLocallyFinite (H : Type*) [HeytingAlgebra H] : Prop :=
   ∀ (S : Finset ℕ) (v : ℕ → H), (heytingSpan v S).Finite
+
 /-- Unfolding equation for `HeytingAlgebra.IsLocallyFinite`. -/
 lemma isLocallyFinite_def (H : Type*) [HeytingAlgebra H] :
     IsLocallyFinite H = ∀ (S : Finset ℕ) (v : ℕ → H), (heytingSpan v S).Finite := rfl
+
 @[simp, grind =] lemma isLocallyFinite_iff {H : Type*} [HeytingAlgebra H] :
     IsLocallyFinite H ↔ ∀ (S : Finset ℕ) (v : ℕ → H), (heytingSpan v S).Finite := Iff.rfl
 
@@ -767,6 +803,7 @@ def IsUniformlyFinite (n : ℕ) (H : Type*) [HeytingAlgebra H] : Prop :=
 lemma isUniformlyFinite_def (n : ℕ) (H : Type*) [HeytingAlgebra H] :
     IsUniformlyFinite n H =
       ∀ (S : Finset ℕ) (v : ℕ → H), heytingSpan v S = heytingBoundedSpan n v S := rfl
+
 @[simp, grind =] lemma isUniformlyFinite_iff {n : ℕ} {H : Type*} [HeytingAlgebra H] :
     IsUniformlyFinite n H ↔
       ∀ (S : Finset ℕ) (v : ℕ → H), heytingSpan v S = heytingBoundedSpan n v S := Iff.rfl

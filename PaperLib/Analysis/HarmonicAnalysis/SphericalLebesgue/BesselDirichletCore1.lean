@@ -14,13 +14,13 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Tactic
 
 /-!
-# Spherical Dirichlet Kernel on T^d, Poisson Summation, and Bessel Function Asymptotics
+# Spherical Dirichlet Kernel on T^d, Ball Fourier–Bessel Formula, and Poisson Summation
 
 This module develops the spherical Dirichlet kernel
 `D_R(x) = ∑_{|k| ≤ R} e^{2π i ⟨k, x⟩}` on the `d`-dimensional torus `ℝ^d / ℤ^d`,
-its Fourier–Bessel representation via Poisson summation and the Fourier transform of the
-Euclidean ball indicator, and the uniform Hankel asymptotic expansion of the Bessel function
-`J_ν(t)` with explicit error bounds for `t ≥ 1`.
+the Fourier–Bessel formula for the indicator of the closed Euclidean ball, and Poisson
+summation for the Gaussian-smoothed spherical Dirichlet kernel together with pointwise
+convergence and tail bounds for the Gaussian-smoothed ball indicator.
 
 ## Main definitions
 - `latticePoint`: the canonical embedding `ℤ^d ↪ EuclideanSpace ℝ (Fin d)`.
@@ -31,8 +31,8 @@ Euclidean ball indicator, and the uniform Hankel asymptotic expansion of the Bes
   representation for `ν > -1/2`.
 - `ballFourierKernel`: the radial Fourier transform of the indicator of the closed ball of
   radius `R`, given by `(R / ‖ξ‖)^(d/2) J_{d/2}(2π R ‖ξ‖)` for `ξ ≠ 0`.
-- `hankelRemainderBound`: explicit closed-form constant `C(ν)` for the `O(t^{-3/2})` error
-  in Hankel's asymptotic formula.
+- `gaussianKernel`: the `d`-dimensional normalized Gaussian kernel `g_σ`.
+- `smoothedBallIndicator`: the convolution of the closed ball indicator `1_{B_R}` with `g_σ`.
 
 ## Main theorems
 - `sphericalDirichletKernel_periodic`: `ℤ^d`-periodicity of `D_R`.
@@ -40,11 +40,8 @@ Euclidean ball indicator, and the uniform Hankel asymptotic expansion of the Bes
   closed Euclidean ball in `ℝ^d`.
 - `poissonSummation_smoothedDirichlet`: Poisson summation for the Gaussian-smoothed
   spherical Dirichlet kernel.
-- `tendsto_poissonBesselSum_eq_sphericalDirichletKernel`: recovery of `D_R(x)` as the
-  Gaussian-regularized Bessel–Poisson series limit as `σ → 0⁺` for non-resonant radii.
-- `besselJ_hankel_integral`: Hankel contour-integral representation of `J_ν(t)`.
-- `besselJ_hankel_asymptotic`: uniform Hankel asymptotic expansion of `J_ν(t)` for `t ≥ 1`
-  with explicit `t^{-3/2}` remainder bound.
+- `tendsto_smoothedBallIndicator`: pointwise convergence of the Gaussian-smoothed ball
+  indicator to `1_{B_R}` off the boundary sphere as `σ → 0⁺`.
 -/
 
 @[expose] public section

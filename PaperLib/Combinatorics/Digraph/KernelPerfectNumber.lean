@@ -97,41 +97,50 @@ variable {V W : Type*}
 class `c ⁻¹' {a}` is an independent set of `D`. -/
 def IsIndepColoring (D : Digraph V) {α : Type*} (c : V → α) : Prop :=
   ∀ a : α, D.IsIndepSet (c ⁻¹' {a})
+
 lemma isIndepColoring_def (D : Digraph V) {α : Type*} (c : V → α) :
     D.IsIndepColoring c = ∀ a : α, D.IsIndepSet (c ⁻¹' {a}) := rfl
+
 @[grind =] theorem isIndepColoring_iff {D : Digraph V} {α : Type*} {c : V → α} :
     D.IsIndepColoring c ↔ ∀ a : α, D.IsIndepSet (c ⁻¹' {a}) := .rfl
+
 /-- Pointwise adjacency characterization of `Digraph.IsIndepColoring`. -/
 theorem isIndepColoring_iff_forall_adj_ne {D : Digraph V} {α : Type*} {c : V → α} :
     D.IsIndepColoring c ↔ ∀ ⦃u v : V⦄, D.Adj u v → c u ≠ c v := by
   simp only [isIndepColoring_iff, isIndepSet_iff, Set.mem_preimage, Set.mem_singleton_iff]
   exact ⟨fun h u v huv hEq ↦ h (c u) rfl hEq.symm huv,
     fun h a u hu v hv huv ↦ h huv (hu.trans hv.symm)⟩
+
 /-- Every digraph admitting an independent coloring is loopless. -/
 theorem IsIndepColoring.isLoopless {D : Digraph V} {α : Type*} {c : V → α}
     (hc : D.IsIndepColoring c) : D.IsLoopless :=
   fun _ hvv ↦ isIndepColoring_iff_forall_adj_ne.mp hc hvv rfl
+
 /-- Post-composing an independent coloring with an injective map yields an independent coloring. -/
 theorem IsIndepColoring.comp_injective {D : Digraph V} {α β : Type*} {c : V → α}
     (hc : D.IsIndepColoring c) {f : α → β} (hf : Injective f) : D.IsIndepColoring (f ∘ c) :=
   isIndepColoring_iff_forall_adj_ne.mpr fun _ _ huv ↦
     hf.ne (isIndepColoring_iff_forall_adj_ne.mp hc huv)
+
 /-- Restricting an independent coloring to an induced subdigraph yields an independent coloring.
 -/
 theorem IsIndepColoring.induce {D : Digraph V} {α : Type*} {c : V → α}
     (hc : D.IsIndepColoring c) (S : Set V) : (D.induce S).IsIndepColoring (fun x : S ↦ c x.1) :=
   isIndepColoring_iff_forall_adj_ne.mpr fun _ _ huv ↦
     isIndepColoring_iff_forall_adj_ne.mp hc (induce_adj.mp huv)
+
 /-- Pulling back an independent coloring along a digraph isomorphism yields an independent
 coloring. -/
 theorem Iso.isIndepColoring_comp {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {α : Type*}
     {c : W → α} (hc : E.IsIndepColoring c) : D.IsIndepColoring (c ∘ φ) :=
   isIndepColoring_iff_forall_adj_ne.mpr fun _ _ huv ↦
     isIndepColoring_iff_forall_adj_ne.mp hc (φ.map_rel_iff.mpr huv)
+
 /-- Arc reversal preserves and reflects independent colorings. -/
 @[simp] theorem isIndepColoring_reverse_iff {D : Digraph V} {α : Type*} {c : V → α} :
     D.reverse.IsIndepColoring c ↔ D.IsIndepColoring c := by
   simp only [isIndepColoring_iff, isIndepSet_reverse_iff]
+
 /-- Every independent coloring `c` of `D` induces a proper coloring of `D.toSimpleGraphInclusive`.
 -/
 def IsIndepColoring.toSimpleGraphColoring {D : Digraph V} {α : Type*} {c : V → α}
@@ -139,6 +148,7 @@ def IsIndepColoring.toSimpleGraphColoring {D : Digraph V} {α : Type*} {c : V �
   SimpleGraph.Coloring.mk c fun {_ _} huv ↦
     huv.2.elim (fun huvD ↦ isIndepColoring_iff_forall_adj_ne.mp hc huvD)
       fun hvuD ↦ (isIndepColoring_iff_forall_adj_ne.mp hc hvuD).symm
+
 /-- In a loopless digraph `D`, `c` is an independent coloring of `D` iff it properly colors
 `D.toSimpleGraphInclusive`. -/
 theorem IsLoopless.isIndepColoring_iff_forall_toSimpleGraphInclusive {D : Digraph V}
@@ -150,23 +160,30 @@ theorem IsLoopless.isIndepColoring_iff_forall_toSimpleGraphInclusive {D : Digrap
 /-- A digraph `D` is `n`-independently colorable if it admits an independent coloring with `Fin n`.
 -/
 def IndepColorable (D : Digraph V) (n : ℕ) : Prop := ∃ c : V → Fin n, D.IsIndepColoring c
+
 lemma indepColorable_def (D : Digraph V) (n : ℕ) :
     D.IndepColorable n = ∃ c : V → Fin n, D.IsIndepColoring c := rfl
+
 @[grind =] theorem indepColorable_iff {D : Digraph V} {n : ℕ} :
     D.IndepColorable n ↔ ∃ c : V → Fin n, D.IsIndepColoring c := .rfl
+
 /-- `IndepColorable` is monotone in the number of colors. -/
 theorem IndepColorable.mono {D : Digraph V} {m n : ℕ} (h : D.IndepColorable m) (hle : m ≤ n) :
     D.IndepColorable n :=
   let ⟨c, hc⟩ := h; ⟨Fin.castLE hle ∘ c, hc.comp_injective (Fin.castLE_injective hle)⟩
+
 /-- Every `n`-independently colorable digraph is loopless. -/
 theorem IndepColorable.isLoopless {D : Digraph V} {n : ℕ} (h : D.IndepColorable n) :
     D.IsLoopless := let ⟨_, hc⟩ := h; hc.isLoopless
+
 /-- Every digraph on an empty vertex type is `n`-independently colorable for every `n : ℕ`. -/
 theorem IndepColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) : D.IndepColorable n :=
   ⟨isEmptyElim, fun _ u _ ↦ isEmptyElim u⟩
+
 /-- A digraph is `0`-independently colorable if and only if its vertex type is empty. -/
 @[simp] theorem indepColorable_zero_iff {D : Digraph V} : D.IndepColorable 0 ↔ IsEmpty V :=
   ⟨fun ⟨c, _⟩ ↦ Function.isEmpty c, fun _ ↦ .of_isEmpty D 0⟩
+
 /-- A digraph is `1`-independently colorable if and only if it is the empty digraph `⊥`. -/
 @[simp] theorem indepColorable_one_iff {D : Digraph V} : D.IndepColorable 1 ↔ D = ⊥ := by
   refine ⟨fun ⟨c, hc⟩ ↦ ?_, fun h ↦ ?_⟩
@@ -175,17 +192,21 @@ theorem IndepColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) : D.Inde
       False.elim⟩
   · subst h
     exact ⟨fun _ ↦ 0, isIndepColoring_iff_forall_adj_ne.mpr fun _ _ hbot ↦ False.elim hbot⟩
+
 /-- `IndepColorable` is hereditary under induced subdigraphs. -/
 theorem IndepColorable.induce {D : Digraph V} {n : ℕ} (h : D.IndepColorable n) (S : Set V) :
     (D.induce S).IndepColorable n := let ⟨c, hc⟩ := h; ⟨fun x ↦ c x.1, hc.induce S⟩
+
 /-- Digraph isomorphisms preserve and reflect `n`-independent colorability. -/
 theorem Iso.indepColorable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {n : ℕ} :
     D.IndepColorable n ↔ E.IndepColorable n :=
   ⟨fun ⟨c, hc⟩ ↦ ⟨c ∘ φ.symm, Iso.isIndepColoring_comp φ.symm hc⟩,
     fun ⟨c, hc⟩ ↦ ⟨c ∘ φ, Iso.isIndepColoring_comp φ hc⟩⟩
+
 @[simp] theorem indepColorable_reverse_iff {D : Digraph V} {n : ℕ} :
     D.reverse.IndepColorable n ↔ D.IndepColorable n := by
   simp only [indepColorable_iff, isIndepColoring_reverse_iff]
+
 /-- Every loopless digraph on a finite vertex type `V` is `(Nat.card V)`-independently colorable.
 -/
 theorem indepColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
@@ -195,11 +216,13 @@ theorem indepColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsLoopless) 
     (Fintype.equivFin V).trans (finCongr Nat.card_eq_fintype_card.symm)
   exact ⟨e, isIndepColoring_iff_forall_adj_ne.mpr fun _ _ huv hEq ↦
     hD.not_adj_self _ ((e.injective hEq) ▸ huv)⟩
+
 /-- Every `n`-independent coloring of `D` yields a proper `n`-coloring of
 `D.toSimpleGraphInclusive`. -/
 theorem IndepColorable.colorable_toSimpleGraphInclusive {D : Digraph V} {n : ℕ}
     (h : D.IndepColorable n) : D.toSimpleGraphInclusive.Colorable n :=
   let ⟨_, hc⟩ := h; ⟨hc.toSimpleGraphColoring⟩
+
 /-- In a loopless digraph `D`, `n`-independent colorability coincides with `n`-colorability of the
 inclusive underlying simple graph `D.toSimpleGraphInclusive`. -/
 theorem IsLoopless.indepColorable_iff_colorable {D : Digraph V} (hD : D.IsLoopless) {n : ℕ} :
@@ -211,11 +234,14 @@ theorem IsLoopless.indepColorable_iff_colorable {D : Digraph V} (hD : D.IsLoople
 `D.IndepColorable n`. -/
 noncomputable def eindepChromaticNumber (D : Digraph V) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred D.IndepColorable, (n : ℕ∞)
+
 lemma eindepChromaticNumber_def (D : Digraph V) :
     D.eindepChromaticNumber = ⨅ n ∈ Set.ofPred D.IndepColorable, (n : ℕ∞) := rfl
+
 /-- The `ℕ`-valued independent chromatic number of a digraph `D`, defined as
 `D.eindepChromaticNumber.toNat`. -/
 noncomputable def indepChromaticNumber (D : Digraph V) : ℕ := D.eindepChromaticNumber.toNat
+
 lemma indepChromaticNumber_def (D : Digraph V) :
     D.indepChromaticNumber = D.eindepChromaticNumber.toNat := rfl
 
@@ -223,18 +249,22 @@ lemma indepChromaticNumber_def (D : Digraph V) :
 theorem le_eindepChromaticNumber_iff_indepColorable {D : Digraph V} {k : ℕ∞} :
     k ≤ D.eindepChromaticNumber ↔ ∀ n : ℕ, D.IndepColorable n → k ≤ (n : ℕ∞) := by
   simp [eindepChromaticNumber_def]
+
 /-- Every `n`-independent coloring of `D` bounds `D.eindepChromaticNumber` above by `n`. -/
 theorem IndepColorable.eindepChromaticNumber_le {D : Digraph V} {n : ℕ} (h : D.IndepColorable n) :
     D.eindepChromaticNumber ≤ n := biInf_le (fun m : ℕ ↦ (m : ℕ∞)) h
+
 /-- If `D.IndepColorable n`, then `D.eindepChromaticNumber = (sInf {m | IndepColorable m} : ℕ)`.
 -/
 theorem IndepColorable.eindepChromaticNumber_eq_sInf {D : Digraph V} {n : ℕ}
     (h : D.IndepColorable n) :
     D.eindepChromaticNumber = (sInf {m : ℕ | D.IndepColorable m} : ℕ) := by
   rw [ENat.natCast_sInf ⟨n, h⟩, eindepChromaticNumber_def]
+
 theorem eindepChromaticNumber_ne_top_iff {D : Digraph V} :
     D.eindepChromaticNumber ≠ ⊤ ↔ ∃ n : ℕ, D.IndepColorable n := by
   simp [eindepChromaticNumber_def]
+
 /-- Upper-bound threshold characterization of `Digraph.eindepChromaticNumber`. -/
 theorem eindepChromaticNumber_le_iff_indepColorable {D : Digraph V} {n : ℕ} :
     D.eindepChromaticNumber ≤ n ↔ D.IndepColorable n := by
@@ -243,36 +273,43 @@ theorem eindepChromaticNumber_le_iff_indepColorable {D : Digraph V} {n : ℕ} :
     eindepChromaticNumber_ne_top_iff.mp (lt_of_le_of_lt h (ENat.natCast_lt_top n)).ne
   rw [hm.eindepChromaticNumber_eq_sInf, Nat.cast_le] at h
   exact (Nat.sInf_mem (s := {k : ℕ | D.IndepColorable k}) ⟨m, hm⟩).mono h
+
 theorem eindepChromaticNumber_eq_add_one_iff {D : Digraph V} {n : ℕ} :
     D.eindepChromaticNumber = n + 1 ↔ D.IndepColorable (n + 1) ∧ ¬ D.IndepColorable n := by
   rw [eq_iff_le_not_lt, not_lt, ENat.add_one_le_iff (ENat.natCast_ne_top n), ← not_le,
     eindepChromaticNumber_le_iff_indepColorable, ← Nat.cast_add_one,
     eindepChromaticNumber_le_iff_indepColorable]
+
 /-- When `D.eindepChromaticNumber ≠ ⊤`, `D` is `D.indepChromaticNumber`-independently colorable.
 -/
 theorem indepColorable_indepChromaticNumber_of_ne_top {D : Digraph V}
     (h : D.eindepChromaticNumber ≠ ⊤) : D.IndepColorable D.indepChromaticNumber := by
   rw [← eindepChromaticNumber_le_iff_indepColorable, indepChromaticNumber_def, ENat.natCast_toNat h]
+
 /-- Any digraph with a self-loop has `eindepChromaticNumber = ⊤`. -/
 theorem eindepChromaticNumber_eq_top_of_not_isLoopless {D : Digraph V} (h : ¬ D.IsLoopless) :
     D.eindepChromaticNumber = ⊤ := by
   by_contra hne
   obtain ⟨_, hn⟩ := eindepChromaticNumber_ne_top_iff.mp hne
   exact h hn.isLoopless
+
 /-- For a finite loopless digraph `D`, `D.eindepChromaticNumber ≠ ⊤`. -/
 theorem eindepChromaticNumber_ne_top [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.eindepChromaticNumber ≠ ⊤ :=
   eindepChromaticNumber_ne_top_iff.mpr ⟨Nat.card V, indepColorable_of_finite hD⟩
+
 /-- For a finite loopless digraph `D`, `(D.indepChromaticNumber : ℕ∞) = D.eindepChromaticNumber`.
 -/
 theorem natCast_indepChromaticNumber_eq_eindepChromaticNumber [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) : (D.indepChromaticNumber : ℕ∞) = D.eindepChromaticNumber :=
   ENat.natCast_toNat (eindepChromaticNumber_ne_top hD)
+
 /-- For a finite loopless digraph `D`, `D.indepChromaticNumber ≤ n ↔ D.IndepColorable n`. -/
 theorem indepChromaticNumber_le_iff_indepColorable [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {n : ℕ} : D.indepChromaticNumber ≤ n ↔ D.IndepColorable n := by
   rw [← Nat.cast_le (α := ℕ∞), natCast_indepChromaticNumber_eq_eindepChromaticNumber hD,
     eindepChromaticNumber_le_iff_indepColorable]
+
 /-- For finite loopless `D`, `k ≤ D.indepChromaticNumber ↔ ∀ n, D.IndepColorable n → k ≤ n`. -/
 theorem le_indepChromaticNumber_iff_indepColorable [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {k : ℕ} :
@@ -280,11 +317,13 @@ theorem le_indepChromaticNumber_iff_indepColorable [Finite V] {D : Digraph V}
   rw [← Nat.cast_le (α := ℕ∞), natCast_indepChromaticNumber_eq_eindepChromaticNumber hD,
     le_eindepChromaticNumber_iff_indepColorable]
   simp only [Nat.cast_le]
+
 /-- Induced subdigraph monotonicity of `Digraph.eindepChromaticNumber`. -/
 theorem eindepChromaticNumber_induce_le (D : Digraph V) (S : Set V) :
     (D.induce S).eindepChromaticNumber ≤ D.eindepChromaticNumber :=
   le_eindepChromaticNumber_iff_indepColorable.mpr fun _ hn ↦
     eindepChromaticNumber_le_iff_indepColorable.mpr (hn.induce S)
+
 /-- Induced subdigraph monotonicity of `Digraph.indepChromaticNumber` for finite loopless
 digraphs. -/
 theorem indepChromaticNumber_induce_le [Finite V] {D : Digraph V} (hD : D.IsLoopless) (S : Set V) :
@@ -292,39 +331,49 @@ theorem indepChromaticNumber_induce_le [Finite V] {D : Digraph V} (hD : D.IsLoop
   have hle := eindepChromaticNumber_induce_le D S
   rwa [← natCast_indepChromaticNumber_eq_eindepChromaticNumber (hD.induce S),
     ← natCast_indepChromaticNumber_eq_eindepChromaticNumber hD, Nat.cast_le] at hle
+
 /-- Digraph isomorphisms preserve `eindepChromaticNumber`. -/
 theorem Iso.eindepChromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.eindepChromaticNumber = E.eindepChromaticNumber := by
   simp only [eindepChromaticNumber_def, Set.mem_ofPred_eq, φ.indepColorable_iff]
+
 /-- Digraph isomorphisms preserve `indepChromaticNumber`. -/
 theorem Iso.indepChromaticNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.indepChromaticNumber = E.indepChromaticNumber :=
   congrArg ENat.toNat φ.eindepChromaticNumber_eq
+
 @[simp] theorem eindepChromaticNumber_reverse (D : Digraph V) :
     D.reverse.eindepChromaticNumber = D.eindepChromaticNumber := by
   simp only [eindepChromaticNumber_def, Set.mem_ofPred_eq, indepColorable_reverse_iff]
+
 @[simp] theorem indepChromaticNumber_reverse (D : Digraph V) :
     D.reverse.indepChromaticNumber = D.indepChromaticNumber :=
   congrArg ENat.toNat (eindepChromaticNumber_reverse D)
+
 @[simp] theorem eindepChromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.eindepChromaticNumber = 0 := nonpos_iff_eq_zero.mp <|
   (eindepChromaticNumber_le_iff_indepColorable (n := 0)).mpr (IndepColorable.of_isEmpty D 0)
+
 @[simp] theorem indepChromaticNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.indepChromaticNumber = 0 := by simp [indepChromaticNumber_def]
+
 theorem eindepChromaticNumber_eq_zero_iff {D : Digraph V} :
     D.eindepChromaticNumber = 0 ↔ IsEmpty V := by
   rw [← nonpos_iff_eq_zero, ← Nat.cast_zero, eindepChromaticNumber_le_iff_indepColorable,
     indepColorable_zero_iff]
+
 theorem eindepChromaticNumber_eq_one_iff {D : Digraph V} :
     D.eindepChromaticNumber = 1 ↔ D = ⊥ ∧ Nonempty V := by
   rw [eq_iff_le_not_lt, Order.lt_one_iff_nonpos, ← not_isEmpty_iff, ← Nat.cast_one,
     ← Nat.cast_zero, eindepChromaticNumber_le_iff_indepColorable,
     eindepChromaticNumber_le_iff_indepColorable, indepColorable_one_iff, indepColorable_zero_iff]
+
 theorem indepChromaticNumber_eq_zero_iff [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.indepChromaticNumber = 0 ↔ IsEmpty V := by
   rw [← eindepChromaticNumber_eq_zero_iff,
     ← natCast_indepChromaticNumber_eq_eindepChromaticNumber hD]
   exact Nat.cast_eq_zero.symm
+
 theorem indepChromaticNumber_eq_one_iff {D : Digraph V} :
     D.indepChromaticNumber = 1 ↔ D = ⊥ ∧ Nonempty V := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -333,11 +382,13 @@ theorem indepChromaticNumber_eq_one_iff {D : Digraph V} :
     rw [← eindepChromaticNumber_eq_one_iff, ← ENat.natCast_toNat hne, ← indepChromaticNumber_def, h,
       Nat.cast_one]
   · simp [indepChromaticNumber_def, eindepChromaticNumber_eq_one_iff.mpr h]
+
 /-- Unconditionally, `D.toSimpleGraphInclusive.chromaticNumber ≤ D.eindepChromaticNumber`. -/
 theorem toSimpleGraphInclusive_chromaticNumber_le_eindepChromaticNumber (D : Digraph V) :
     D.toSimpleGraphInclusive.chromaticNumber ≤ D.eindepChromaticNumber :=
   le_eindepChromaticNumber_iff_indepColorable.mpr fun _ hn ↦
     hn.colorable_toSimpleGraphInclusive.chromaticNumber_le
+
 /-- In a loopless digraph `D`, `D.eindepChromaticNumber` equals the chromatic number of
 `D.toSimpleGraphInclusive`. -/
 theorem IsLoopless.eindepChromaticNumber_eq_chromaticNumber {D : Digraph V} (hD : D.IsLoopless) :
@@ -346,6 +397,7 @@ theorem IsLoopless.eindepChromaticNumber_eq_chromaticNumber {D : Digraph V} (hD 
   rw [SimpleGraph.chromaticNumber_eq_biInf]
   simp only [Set.mem_ofPred_eq, le_iInf_iff]
   exact fun _ hm ↦ (hD.indepColorable_iff_colorable.mpr hm).eindepChromaticNumber_le
+
 /-- In a loopless digraph `D`, `D.indepChromaticNumber` equals
 `D.toSimpleGraphInclusive.chromaticNumber.toNat`. -/
 theorem IsLoopless.indepChromaticNumber_eq_chromaticNumber_toNat {D : Digraph V}
@@ -363,14 +415,18 @@ variable {V W : Type*}
 `c ⁻¹' {a}` is a kernel-perfect set in `D`. -/
 def IsKernelPerfectColoring (D : Digraph V) {α : Type*} (c : V → α) : Prop :=
   ∀ a : α, D.IsKernelPerfectSet (c ⁻¹' {a})
+
 lemma isKernelPerfectColoring_def (D : Digraph V) {α : Type*} (c : V → α) :
     D.IsKernelPerfectColoring c = ∀ a : α, D.IsKernelPerfectSet (c ⁻¹' {a}) := rfl
+
 @[grind =] theorem isKernelPerfectColoring_iff {D : Digraph V} {α : Type*} {c : V → α} :
     D.IsKernelPerfectColoring c ↔ ∀ a : α, D.IsKernelPerfectSet (c ⁻¹' {a}) := .rfl
+
 /-- Every digraph admitting a kernel-perfect coloring is loopless. -/
 theorem IsKernelPerfectColoring.isLoopless {D : Digraph V} {α : Type*} {c : V → α}
     (hc : D.IsKernelPerfectColoring c) : D.IsLoopless :=
   fun v ↦ (hc (c v)).not_adj_self rfl
+
 /-- Post-composing a kernel-perfect coloring with an injective map preserves kernel-perfection. -/
 theorem IsKernelPerfectColoring.comp_injective {D : Digraph V} {α β : Type*} {c : V → α}
     (hc : D.IsKernelPerfectColoring c) {f : α → β} (hf : Injective f) :
@@ -383,6 +439,7 @@ theorem IsKernelPerfectColoring.comp_injective {D : Digraph V} {α β : Type*} {
   · push Not at hb
     have hpre : (f ∘ c) ⁻¹' {b} = ∅ := by ext v; simpa using hb (c v)
     exact hpre ▸ isKernelPerfectSet_empty D
+
 /-- Restricting a kernel-perfect coloring to an induced subdigraph yields a kernel-perfect
 coloring. -/
 theorem IsKernelPerfectColoring.induce {D : Digraph V} {α : Type*} {c : V → α}
@@ -390,6 +447,7 @@ theorem IsKernelPerfectColoring.induce {D : Digraph V} {α : Type*} {c : V → �
     (D.induce S).IsKernelPerfectColoring (fun x : S ↦ c x.1) := fun a ↦ by
   rw [IsKernelPerfectSet.induce_iff]
   exact (hc a).mono (by rintro _ ⟨x, hx, rfl⟩; exact hx)
+
 /-- Pulling back a kernel-perfect coloring along a digraph isomorphism preserves kernel-perfection.
 -/
 theorem Iso.isKernelPerfectColoring_comp {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {α : Type*}
@@ -404,27 +462,34 @@ theorem Iso.isKernelPerfectColoring_comp {D : Digraph V} {E : Digraph W} (φ : D
 `Fin n`. -/
 def KernelPerfectColorable (D : Digraph V) (n : ℕ) : Prop :=
   ∃ c : V → Fin n, D.IsKernelPerfectColoring c
+
 lemma kernelPerfectColorable_def (D : Digraph V) (n : ℕ) :
     D.KernelPerfectColorable n = ∃ c : V → Fin n, D.IsKernelPerfectColoring c := rfl
+
 @[grind =] theorem kernelPerfectColorable_iff {D : Digraph V} {n : ℕ} :
     D.KernelPerfectColorable n ↔ ∃ c : V → Fin n, D.IsKernelPerfectColoring c := .rfl
+
 /-- `KernelPerfectColorable` is monotone in the number of colors. -/
 theorem KernelPerfectColorable.mono {D : Digraph V} {m n : ℕ} (h : D.KernelPerfectColorable m)
     (hle : m ≤ n) : D.KernelPerfectColorable n :=
   let ⟨c, hc⟩ := h; ⟨Fin.castLE hle ∘ c, hc.comp_injective (Fin.castLE_injective hle)⟩
+
 /-- Every `n`-kernel-perfectly colorable digraph is loopless. -/
 theorem KernelPerfectColorable.isLoopless {D : Digraph V} {n : ℕ}
     (h : D.KernelPerfectColorable n) : D.IsLoopless := let ⟨_, hc⟩ := h; hc.isLoopless
+
 /-- Every digraph on an empty vertex type is `n`-kernel-perfectly colorable for every `n : ℕ`. -/
 theorem KernelPerfectColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) :
     D.KernelPerfectColorable n := by
   refine ⟨isEmptyElim, fun a ↦ ?_⟩
   have hpre : (isEmptyElim : V → Fin n) ⁻¹' {a} = ∅ := Set.eq_empty_of_isEmpty _
   exact hpre ▸ isKernelPerfectSet_empty D
+
 /-- A digraph is `0`-kernel-perfectly colorable if and only if its vertex type is empty. -/
 @[simp] theorem kernelPerfectColorable_zero_iff {D : Digraph V} :
     D.KernelPerfectColorable 0 ↔ IsEmpty V :=
   ⟨fun ⟨c, _⟩ ↦ Function.isEmpty c, fun _ ↦ .of_isEmpty D 0⟩
+
 /-- A digraph is `1`-kernel-perfectly colorable if and only if it is kernel-perfect. -/
 @[simp] theorem kernelPerfectColorable_one_iff {D : Digraph V} :
     D.KernelPerfectColorable 1 ↔ D.IsKernelPerfect := by
@@ -432,15 +497,18 @@ theorem KernelPerfectColorable.of_isEmpty [IsEmpty V] (D : Digraph V) (n : ℕ) 
   · have hpre : c ⁻¹' {0} = Set.univ := Set.eq_univ_iff_forall.mpr fun v ↦ Subsingleton.elim _ _
     exact isKernelPerfectSet_univ_iff.mp (hpre ▸ hc 0)
   · exact (isKernelPerfectSet_univ_iff.mpr hkp).mono (Set.subset_univ _)
+
 /-- `KernelPerfectColorable` is hereditary under induced subdigraphs. -/
 theorem KernelPerfectColorable.induce {D : Digraph V} {n : ℕ} (h : D.KernelPerfectColorable n)
     (S : Set V) : (D.induce S).KernelPerfectColorable n :=
   let ⟨c, hc⟩ := h; ⟨fun x ↦ c x.1, hc.induce S⟩
+
 /-- Digraph isomorphisms preserve and reflect `n`-kernel-perfect colorability. -/
 theorem Iso.kernelPerfectColorable_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {n : ℕ} :
     D.KernelPerfectColorable n ↔ E.KernelPerfectColorable n :=
   ⟨fun ⟨c, hc⟩ ↦ ⟨c ∘ φ.symm, Iso.isKernelPerfectColoring_comp φ.symm hc⟩,
     fun ⟨c, hc⟩ ↦ ⟨c ∘ φ, Iso.isKernelPerfectColoring_comp φ hc⟩⟩
+
 /-- Every loopless digraph on a finite vertex type `V` is `(Nat.card V)`-kernel-perfectly
 colorable. -/
 theorem kernelPerfectColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
@@ -453,6 +521,7 @@ theorem kernelPerfectColorable_of_finite [Finite V] {D : Digraph V} (hD : D.IsLo
     ext v; simp only [Set.mem_preimage, Set.mem_singleton_iff]; exact e.eq_symm_apply.symm
   rw [hpre]
   exact (hD.isIndepSet_singleton (e.symm a)).isKernelPerfectSet
+
 /-- Covering characterization of `Digraph.KernelPerfectColorable`: `D` is `n`-kernel-perfectly
 colorable iff `V` is covered by `n` kernel-perfect sets (not necessarily disjoint). -/
 theorem kernelPerfectColorable_iff_exists_cover {D : Digraph V} {n : ℕ} :
@@ -466,6 +535,7 @@ theorem kernelPerfectColorable_iff_exists_cover {D : Digraph V} {n : ℕ} :
   refine ⟨c, fun i ↦ (hkp i).mono fun v hv ↦ ?_⟩
   have hci : c v = i := hv
   exact hci ▸ (hex v).choose_spec
+
 /-- Partition characterization of `Digraph.KernelPerfectColorable`: `D` is `n`-kernel-perfectly
 colorable iff `V` partitions into `n` pairwise disjoint kernel-perfect sets. -/
 theorem kernelPerfectColorable_iff_exists_partition {D : Digraph V} {n : ℕ} :
@@ -480,11 +550,14 @@ theorem kernelPerfectColorable_iff_exists_partition {D : Digraph V} {n : ℕ} :
 `D.KernelPerfectColorable n`. -/
 noncomputable def ekernelPerfectNumber (D : Digraph V) : ℕ∞ :=
   ⨅ n ∈ Set.ofPred D.KernelPerfectColorable, (n : ℕ∞)
+
 lemma ekernelPerfectNumber_def (D : Digraph V) :
     D.ekernelPerfectNumber = ⨅ n ∈ Set.ofPred D.KernelPerfectColorable, (n : ℕ∞) := rfl
+
 /-- The `ℕ`-valued kernel-perfect number of a digraph `D`, defined as
 `D.ekernelPerfectNumber.toNat`. -/
 noncomputable def kernelPerfectNumber (D : Digraph V) : ℕ := D.ekernelPerfectNumber.toNat
+
 lemma kernelPerfectNumber_def (D : Digraph V) :
     D.kernelPerfectNumber = D.ekernelPerfectNumber.toNat := rfl
 
@@ -492,19 +565,23 @@ lemma kernelPerfectNumber_def (D : Digraph V) :
 theorem le_ekernelPerfectNumber_iff_kernelPerfectColorable {D : Digraph V} {k : ℕ∞} :
     k ≤ D.ekernelPerfectNumber ↔ ∀ n : ℕ, D.KernelPerfectColorable n → k ≤ (n : ℕ∞) := by
   simp [ekernelPerfectNumber_def]
+
 /-- Every `n`-kernel-perfect coloring of `D` bounds `D.ekernelPerfectNumber` above by `n`. -/
 theorem KernelPerfectColorable.ekernelPerfectNumber_le {D : Digraph V} {n : ℕ}
     (h : D.KernelPerfectColorable n) : D.ekernelPerfectNumber ≤ n :=
   biInf_le (fun m : ℕ ↦ (m : ℕ∞)) h
+
 /-- If `D.KernelPerfectColorable n`, then
 `D.ekernelPerfectNumber = (sInf {m | KernelPerfectColorable m} : ℕ)`. -/
 theorem KernelPerfectColorable.ekernelPerfectNumber_eq_sInf {D : Digraph V} {n : ℕ}
     (h : D.KernelPerfectColorable n) :
     D.ekernelPerfectNumber = (sInf {m : ℕ | D.KernelPerfectColorable m} : ℕ) := by
   rw [ENat.natCast_sInf ⟨n, h⟩, ekernelPerfectNumber_def]
+
 theorem ekernelPerfectNumber_ne_top_iff {D : Digraph V} :
     D.ekernelPerfectNumber ≠ ⊤ ↔ ∃ n : ℕ, D.KernelPerfectColorable n := by
   simp [ekernelPerfectNumber_def]
+
 /-- Upper-bound threshold characterization of `Digraph.ekernelPerfectNumber`. -/
 theorem ekernelPerfectNumber_le_iff_kernelPerfectColorable {D : Digraph V} {n : ℕ} :
     D.ekernelPerfectNumber ≤ n ↔ D.KernelPerfectColorable n := by
@@ -512,39 +589,46 @@ theorem ekernelPerfectNumber_le_iff_kernelPerfectColorable {D : Digraph V} {n : 
   obtain ⟨m, hm⟩ := ekernelPerfectNumber_ne_top_iff.mp (lt_of_le_of_lt h (ENat.natCast_lt_top n)).ne
   rw [hm.ekernelPerfectNumber_eq_sInf, Nat.cast_le] at h
   exact (Nat.sInf_mem (s := {k : ℕ | D.KernelPerfectColorable k}) ⟨m, hm⟩).mono h
+
 theorem ekernelPerfectNumber_eq_add_one_iff {D : Digraph V} {n : ℕ} :
     D.ekernelPerfectNumber = n + 1 ↔
       D.KernelPerfectColorable (n + 1) ∧ ¬ D.KernelPerfectColorable n := by
   rw [eq_iff_le_not_lt, not_lt, ENat.add_one_le_iff (ENat.natCast_ne_top n), ← not_le,
     ekernelPerfectNumber_le_iff_kernelPerfectColorable, ← Nat.cast_add_one,
     ekernelPerfectNumber_le_iff_kernelPerfectColorable]
+
 /-- When `D.ekernelPerfectNumber ≠ ⊤`, `D` is `D.kernelPerfectNumber`-kernel-perfectly colorable.
 -/
 theorem kernelPerfectColorable_kernelPerfectNumber_of_ne_top {D : Digraph V}
     (h : D.ekernelPerfectNumber ≠ ⊤) : D.KernelPerfectColorable D.kernelPerfectNumber := by
   rw [← ekernelPerfectNumber_le_iff_kernelPerfectColorable, kernelPerfectNumber_def,
     ENat.natCast_toNat h]
+
 /-- Any digraph with a self-loop has `ekernelPerfectNumber = ⊤`. -/
 theorem ekernelPerfectNumber_eq_top_of_not_isLoopless {D : Digraph V} (h : ¬ D.IsLoopless) :
     D.ekernelPerfectNumber = ⊤ := by
   by_contra hne
   obtain ⟨_, hn⟩ := ekernelPerfectNumber_ne_top_iff.mp hne
   exact h hn.isLoopless
+
 /-- For a finite loopless digraph `D`, `D.ekernelPerfectNumber ≠ ⊤`. -/
 theorem ekernelPerfectNumber_ne_top [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.ekernelPerfectNumber ≠ ⊤ :=
   ekernelPerfectNumber_ne_top_iff.mpr ⟨Nat.card V, kernelPerfectColorable_of_finite hD⟩
+
 /-- For a finite loopless digraph `D`, `(D.kernelPerfectNumber : ℕ∞) = D.ekernelPerfectNumber`.
 -/
 theorem natCast_kernelPerfectNumber_eq_ekernelPerfectNumber [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) : (D.kernelPerfectNumber : ℕ∞) = D.ekernelPerfectNumber :=
   ENat.natCast_toNat (ekernelPerfectNumber_ne_top hD)
+
 /-- For a finite loopless digraph `D`, `D.kernelPerfectNumber ≤ n ↔ D.KernelPerfectColorable n`.
 -/
 theorem kernelPerfectNumber_le_iff_kernelPerfectColorable [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) {n : ℕ} : D.kernelPerfectNumber ≤ n ↔ D.KernelPerfectColorable n := by
   rw [← Nat.cast_le (α := ℕ∞), natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD,
     ekernelPerfectNumber_le_iff_kernelPerfectColorable]
+
 /-- For finite loopless `D`, `k ≤ D.kernelPerfectNumber ↔ ∀ n, D.KernelPerfectColorable n → k ≤ n`.
 -/
 theorem le_kernelPerfectNumber_iff_kernelPerfectColorable [Finite V] {D : Digraph V}
@@ -553,6 +637,7 @@ theorem le_kernelPerfectNumber_iff_kernelPerfectColorable [Finite V] {D : Digrap
   rw [← Nat.cast_le (α := ℕ∞), natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD,
     le_ekernelPerfectNumber_iff_kernelPerfectColorable]
   simp only [Nat.cast_le]
+
 /-- Partition formula for `Digraph.kernelPerfectNumber` on finite loopless digraphs. -/
 theorem kernelPerfectNumber_eq_sInf_partition [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.kernelPerfectNumber =
@@ -566,11 +651,13 @@ theorem kernelPerfectNumber_eq_sInf_partition [Finite V] {D : Digraph V} (hD : D
   have hcast := (kernelPerfectColorable_of_finite hD).ekernelPerfectNumber_eq_sInf
   rw [← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD] at hcast
   exact (Nat.cast_injective (R := ℕ∞) hcast).trans (congrArg sInf heq)
+
 /-- Induced subdigraph monotonicity of `Digraph.ekernelPerfectNumber`. -/
 theorem ekernelPerfectNumber_induce_le (D : Digraph V) (S : Set V) :
     (D.induce S).ekernelPerfectNumber ≤ D.ekernelPerfectNumber :=
   le_ekernelPerfectNumber_iff_kernelPerfectColorable.mpr fun _ hn ↦
     ekernelPerfectNumber_le_iff_kernelPerfectColorable.mpr (hn.induce S)
+
 /-- Induced subdigraph monotonicity of `Digraph.kernelPerfectNumber` for finite loopless digraphs.
 -/
 theorem kernelPerfectNumber_induce_le [Finite V] {D : Digraph V} (hD : D.IsLoopless) (S : Set V) :
@@ -578,35 +665,43 @@ theorem kernelPerfectNumber_induce_le [Finite V] {D : Digraph V} (hD : D.IsLoopl
   have hle := ekernelPerfectNumber_induce_le D S
   rwa [← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber (hD.induce S),
     ← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD, Nat.cast_le] at hle
+
 /-- Digraph isomorphisms preserve `ekernelPerfectNumber`. -/
 theorem Iso.ekernelPerfectNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.ekernelPerfectNumber = E.ekernelPerfectNumber := by
   simp only [ekernelPerfectNumber_def, Set.mem_ofPred_eq, φ.kernelPerfectColorable_iff]
+
 /-- Digraph isomorphisms preserve `kernelPerfectNumber`. -/
 theorem Iso.kernelPerfectNumber_eq {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.kernelPerfectNumber = E.kernelPerfectNumber := congrArg ENat.toNat φ.ekernelPerfectNumber_eq
+
 @[simp] theorem ekernelPerfectNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.ekernelPerfectNumber = 0 := nonpos_iff_eq_zero.mp <|
   (ekernelPerfectNumber_le_iff_kernelPerfectColorable (n := 0)).mpr
     (KernelPerfectColorable.of_isEmpty D 0)
+
 /-- Every digraph on an empty vertex type has `kernelPerfectNumber = 0`. -/
 @[simp] theorem kernelPerfectNumber_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.kernelPerfectNumber = 0 := by simp [kernelPerfectNumber_def]
+
 theorem ekernelPerfectNumber_eq_zero_iff {D : Digraph V} :
     D.ekernelPerfectNumber = 0 ↔ IsEmpty V := by
   rw [← nonpos_iff_eq_zero, ← Nat.cast_zero, ekernelPerfectNumber_le_iff_kernelPerfectColorable,
     kernelPerfectColorable_zero_iff]
+
 theorem ekernelPerfectNumber_eq_one_iff {D : Digraph V} :
     D.ekernelPerfectNumber = 1 ↔ D.IsKernelPerfect ∧ Nonempty V := by
   rw [eq_iff_le_not_lt, Order.lt_one_iff_nonpos, ← not_isEmpty_iff, ← Nat.cast_one,
     ← Nat.cast_zero, ekernelPerfectNumber_le_iff_kernelPerfectColorable,
     ekernelPerfectNumber_le_iff_kernelPerfectColorable, kernelPerfectColorable_one_iff,
     kernelPerfectColorable_zero_iff]
+
 /-- For a finite loopless digraph `D`, `D.kernelPerfectNumber = 0 ↔ IsEmpty V`. -/
 theorem kernelPerfectNumber_eq_zero_iff [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.kernelPerfectNumber = 0 ↔ IsEmpty V := by
   rw [← ekernelPerfectNumber_eq_zero_iff, ← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD]
   exact Nat.cast_eq_zero.symm
+
 /-- On any vertex type `V`, `D.kernelPerfectNumber = 1 ↔ D.IsKernelPerfect ∧ Nonempty V`. -/
 theorem kernelPerfectNumber_eq_one_iff {D : Digraph V} :
     D.kernelPerfectNumber = 1 ↔ D.IsKernelPerfect ∧ Nonempty V := by
@@ -627,44 +722,53 @@ variable {V : Type*}
 /-- Every independent coloring of a digraph is an acyclic coloring. -/
 theorem IsIndepColoring.isAcyclicColoring {D : Digraph V} {α : Type*} {c : V → α}
     (hc : D.IsIndepColoring c) : D.IsAcyclicColoring c := fun a ↦ (hc a).isAcyclic_induce
+
 /-- Every `n`-independent coloring yields an `n`-acyclic coloring. -/
 theorem IndepColorable.acyclicColorable {D : Digraph V} {n : ℕ} (h : D.IndepColorable n) :
     D.AcyclicColorable n := let ⟨c, hc⟩ := h; ⟨c, hc.isAcyclicColoring⟩
+
 /-- `D.echromaticNumber ≤ D.eindepChromaticNumber` on an arbitrary vertex type `V`. -/
 theorem echromaticNumber_le_eindepChromaticNumber (D : Digraph V) :
     D.echromaticNumber ≤ D.eindepChromaticNumber :=
   le_eindepChromaticNumber_iff_indepColorable.mpr fun _ hn ↦
     hn.acyclicColorable.echromaticNumber_le
+
 /-- `D.chromaticNumber ≤ D.indepChromaticNumber` for finite loopless digraphs. -/
 theorem chromaticNumber_le_indepChromaticNumber [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.chromaticNumber ≤ D.indepChromaticNumber := by
   have hle := echromaticNumber_le_eindepChromaticNumber D
   rwa [← natCast_chromaticNumber_eq_echromaticNumber hD,
     ← natCast_indepChromaticNumber_eq_eindepChromaticNumber hD, Nat.cast_le] at hle
+
 /-- In a loopless digraph `D`, `D.echromaticNumber ≤ D.toSimpleGraphInclusive.chromaticNumber`. -/
 theorem IsLoopless.echromaticNumber_le_toSimpleGraphInclusive {D : Digraph V} (hD : D.IsLoopless) :
     D.echromaticNumber ≤ D.toSimpleGraphInclusive.chromaticNumber := by
   rw [← hD.eindepChromaticNumber_eq_chromaticNumber]
   exact echromaticNumber_le_eindepChromaticNumber D
+
 /-- In a finite loopless digraph `D`,
 `D.chromaticNumber ≤ D.toSimpleGraphInclusive.chromaticNumber.toNat`. -/
 theorem IsLoopless.chromaticNumber_le_toSimpleGraphInclusive [Finite V] {D : Digraph V}
     (hD : D.IsLoopless) : D.chromaticNumber ≤ D.toSimpleGraphInclusive.chromaticNumber.toNat := by
   rw [← hD.indepChromaticNumber_eq_chromaticNumber_toNat]
   exact chromaticNumber_le_indepChromaticNumber hD
+
 /-- On a finite vertex type, every acyclic coloring is a kernel-perfect coloring. -/
 theorem IsAcyclicColoring.isKernelPerfectColoring [Finite V] {D : Digraph V} {α : Type*}
     {c : V → α} (hc : D.IsAcyclicColoring c) : D.IsKernelPerfectColoring c :=
   fun a ↦ (hc a).isKernelPerfect
+
 /-- On a finite vertex type, every `n`-acyclic coloring yields an `n`-kernel-perfect coloring. -/
 theorem AcyclicColorable.kernelPerfectColorable [Finite V] {D : Digraph V} {n : ℕ}
     (h : D.AcyclicColorable n) : D.KernelPerfectColorable n :=
   let ⟨c, hc⟩ := h; ⟨c, hc.isKernelPerfectColoring⟩
+
 /-- On a finite vertex type, `D.ekernelPerfectNumber ≤ D.echromaticNumber`. -/
 theorem ekernelPerfectNumber_le_echromaticNumber [Finite V] (D : Digraph V) :
     D.ekernelPerfectNumber ≤ D.echromaticNumber :=
   le_echromaticNumber_iff_acyclicColorable.mpr fun _ hn ↦
     hn.kernelPerfectColorable.ekernelPerfectNumber_le
+
 /-- For a finite loopless digraph `D`, `D.kernelPerfectNumber ≤ D.chromaticNumber`. -/
 theorem kernelPerfectNumber_le_chromaticNumber [Finite V] {D : Digraph V} (hD : D.IsLoopless) :
     D.kernelPerfectNumber ≤ D.chromaticNumber := by
@@ -698,12 +802,14 @@ theorem IndepColorable.kernelPerfectColorable_of_two_mul [Finite V] {D : Digraph
     (h : D.IndepColorable (2 * k)) : D.KernelPerfectColorable k := by
   have heq : (2 * k + 1) / 2 = k := by omega
   exact heq ▸ h.kernelPerfectColorable_div_two_add
+
 /-- If `D` is finite loopless and `D.toSimpleGraphInclusive.Colorable (2 * k)`, then
 `D.KernelPerfectColorable k`. -/
 theorem IsLoopless.kernelPerfectColorable_of_toSimpleGraphInclusive_colorable_two_mul [Finite V]
     {D : Digraph V} (hD : D.IsLoopless) {k : ℕ}
     (hcol : D.toSimpleGraphInclusive.Colorable (2 * k)) : D.KernelPerfectColorable k :=
   (hD.indepColorable_iff_colorable.mpr hcol).kernelPerfectColorable_of_two_mul
+
 /-- On a finite vertex type, `2 * D.ekernelPerfectNumber ≤ D.eindepChromaticNumber + 1`. -/
 theorem two_mul_ekernelPerfectNumber_le_eindepChromaticNumber_add_one [Finite V] (D : Digraph V) :
     2 * D.ekernelPerfectNumber ≤ D.eindepChromaticNumber + 1 := by
@@ -721,6 +827,7 @@ theorem two_mul_ekernelPerfectNumber_le_eindepChromaticNumber_add_one [Finite V]
           D.indepChromaticNumber + 1)
       _ = D.eindepChromaticNumber + 1 := by
         rw [Nat.cast_add, Nat.cast_one, indepChromaticNumber_def, ENat.natCast_toNat htop]
+
 /-- For a finite loopless digraph `D`, `2 * D.kernelPerfectNumber ≤ D.indepChromaticNumber + 1`.
 -/
 theorem two_mul_kernelPerfectNumber_le_indepChromaticNumber_add_one [Finite V] {D : Digraph V}
@@ -729,6 +836,7 @@ theorem two_mul_kernelPerfectNumber_le_indepChromaticNumber_add_one [Finite V] {
   rw [← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber hD,
     ← natCast_indepChromaticNumber_eq_eindepChromaticNumber hD] at hle
   exact_mod_cast hle
+
 /-- For a finite loopless digraph `D`,
 `2 * D.kernelPerfectNumber ≤ D.toSimpleGraphInclusive.chromaticNumber.toNat + 1`. -/
 theorem IsLoopless.two_mul_kernelPerfectNumber_le_toSimpleGraphInclusive_add_one [Finite V]
@@ -748,14 +856,18 @@ variable {V : Type*}
 `w v` pairwise nonadjacent clones `Fin (w v)`. -/
 def weightedBlowup (D : Digraph V) (w : V → ℕ) : Digraph (Σ v : V, Fin (w v)) where
   Adj x y := D.Adj x.1 y.1
+
 lemma weightedBlowup_def (D : Digraph V) (w : V → ℕ) :
     D.weightedBlowup w = ⟨fun x y ↦ D.Adj x.1 y.1⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.weightedBlowup`. -/
 @[simp, grind =] theorem weightedBlowup_adj (D : Digraph V) (w : V → ℕ)
     (x y : Σ v : V, Fin (w v)) : (D.weightedBlowup w).Adj x y ↔ D.Adj x.1 y.1 := .rfl
+
 /-- Weighted blowups preserve looplessness. -/
 theorem IsLoopless.weightedBlowup {D : Digraph V} (hD : D.IsLoopless) (w : V → ℕ) :
     (D.weightedBlowup w).IsLoopless := fun x hx ↦ hD x.1 hx
+
 /-- Preimages of kernel-perfect sets under `Sigma.fst` remain kernel-perfect in
 `D.weightedBlowup w`. -/
 theorem isKernelPerfectSet_preimage_fst {D : Digraph V} (w : V → ℕ) {P : Set V}
@@ -783,15 +895,18 @@ theorem isKernelPerfectSet_preimage_fst {D : Digraph V} (w : V → ℕ) {P : Set
   obtain ⟨K, hK⟩ := hsub_kp (Subtype.val '' T) (by rintro _ ⟨x, -, rfl⟩; exact x.2)
   let ψ := (D.weightedBlowup w).isoInduceInduce (Sigma.fst ⁻¹' P) T
   exact ⟨ψ.symm '' K, (Iso.isKernelSet_image_iff (φ := ψ.symm)).mpr hK⟩
+
 /-- Every `n`-kernel-perfect coloring of `D` lifts to `D.weightedBlowup w`. -/
 theorem KernelPerfectColorable.weightedBlowup {D : Digraph V} (w : V → ℕ) {n : ℕ}
     (h : D.KernelPerfectColorable n) : (D.weightedBlowup w).KernelPerfectColorable n :=
   let ⟨c, hc⟩ := h; ⟨c ∘ Sigma.fst, fun a ↦ isKernelPerfectSet_preimage_fst w (hc a)⟩
+
 /-- `(D.weightedBlowup w).ekernelPerfectNumber ≤ D.ekernelPerfectNumber`. -/
 theorem ekernelPerfectNumber_weightedBlowup_le (D : Digraph V) (w : V → ℕ) :
     (D.weightedBlowup w).ekernelPerfectNumber ≤ D.ekernelPerfectNumber :=
   le_ekernelPerfectNumber_iff_kernelPerfectColorable.mpr fun _ hn ↦
     (hn.weightedBlowup w).ekernelPerfectNumber_le
+
 /-- For a finite loopless digraph `D`, `(D.weightedBlowup w).kernelPerfectNumber ≤
 D.kernelPerfectNumber`. -/
 theorem kernelPerfectNumber_weightedBlowup_le [Finite V] {D : Digraph V} (hD : D.IsLoopless)
@@ -804,13 +919,16 @@ theorem kernelPerfectNumber_weightedBlowup_le [Finite V] {D : Digraph V} (hD : D
 `D`. -/
 def cycThreeBlowup (D : Digraph V) : Digraph (V × Fin 3) where
   Adj x y := (x.1 = y.1 ∧ cycTournamentFinThree.Adj x.2 y.2) ∨ D.Adj x.1 y.1
+
 lemma cycThreeBlowup_def (D : Digraph V) :
     D.cycThreeBlowup =
       ⟨fun x y ↦ (x.1 = y.1 ∧ cycTournamentFinThree.Adj x.2 y.2) ∨ D.Adj x.1 y.1⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.cycThreeBlowup`. -/
 @[simp, grind =] theorem cycThreeBlowup_adj (D : Digraph V) (x y : V × Fin 3) :
     D.cycThreeBlowup.Adj x y ↔
       (x.1 = y.1 ∧ cycTournamentFinThree.Adj x.2 y.2) ∨ D.Adj x.1 y.1 := .rfl
+
 /-- Substituting `cycTournamentFinThree` for vertices of a loopless digraph preserves looplessness.
 -/
 theorem IsLoopless.cycThreeBlowup {D : Digraph V} (hD : D.IsLoopless) :
@@ -823,19 +941,23 @@ theorem IsLoopless.cycThreeBlowup {D : Digraph V} (hD : D.IsLoopless) :
 `D` for each vertex of `cycTournamentFinThree`. -/
 def blowupIntoCycThree (D : Digraph V) : Digraph (Fin 3 × V) where
   Adj x y := (x.1 = y.1 ∧ D.Adj x.2 y.2) ∨ cycTournamentFinThree.Adj x.1 y.1
+
 lemma blowupIntoCycThree_def (D : Digraph V) :
     D.blowupIntoCycThree =
       ⟨fun x y ↦ (x.1 = y.1 ∧ D.Adj x.2 y.2) ∨ cycTournamentFinThree.Adj x.1 y.1⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.blowupIntoCycThree`. -/
 @[simp, grind =] theorem blowupIntoCycThree_adj (D : Digraph V) (x y : Fin 3 × V) :
     D.blowupIntoCycThree.Adj x y ↔
       (x.1 = y.1 ∧ D.Adj x.2 y.2) ∨ cycTournamentFinThree.Adj x.1 y.1 := .rfl
+
 /-- `D.blowupIntoCycThree` is loopless whenever `D` is loopless. -/
 theorem IsLoopless.blowupIntoCycThree {D : Digraph V} (hD : D.IsLoopless) :
     D.blowupIntoCycThree.IsLoopless := by
   rintro ⟨i, v⟩ (⟨-, hv⟩ | hi)
   · exact hD v hv
   · exact isTournament_cycTournamentFinThree.isLoopless i hi
+
 /-- `D.blowupIntoCycThree` is a tournament whenever `D` is a tournament. -/
 theorem IsTournament.blowupIntoCycThree {D : Digraph V} (hD : D.IsTournament) :
     D.blowupIntoCycThree.IsTournament := by
@@ -1064,6 +1186,7 @@ def iterCycThreeBlowup : (k : ℕ) → Digraph (Fin k → Fin 3)
           cycTournamentFinThree.Adj (f 0) (g 0) }
 
 @[simp] theorem iterCycThreeBlowup_zero : iterCycThreeBlowup 0 = ⊥ := rfl
+
 /-- Adjacency characterization for `iterCycThreeBlowup (k + 1)`. -/
 @[simp, grind =] theorem iterCycThreeBlowup_succ_adj (k : ℕ) (f g : Fin (k + 1) → Fin 3) :
     (iterCycThreeBlowup (k + 1)).Adj f g ↔
@@ -1085,8 +1208,10 @@ def iterCycThreeBlowupSuccIso (k : ℕ) :
     intro p q
     simp only [e, Equiv.coe_fn_mk, iterCycThreeBlowup_succ_adj, blowupIntoCycThree_adj,
       Fin.cons_zero, Fin.tail_cons]⟩
+
 @[simp] theorem iterCycThreeBlowupSuccIso_apply (k : ℕ) (p : Fin 3 × (Fin k → Fin 3)) :
     iterCycThreeBlowupSuccIso k p = Fin.cons p.1 p.2 := rfl
+
 @[simp] theorem iterCycThreeBlowupSuccIso_symm_apply (k : ℕ) (f : Fin (k + 1) → Fin 3) :
     (iterCycThreeBlowupSuccIso k).symm f = (f 0, Fin.tail f) := rfl
 
@@ -1097,19 +1222,23 @@ theorem isTournament_iterCycThreeBlowup (k : ℕ) : (iterCycThreeBlowup k).IsTou
     rw [iterCycThreeBlowup_zero, isTournament_iff_isLoopless_and_forall_ne]
     exact ⟨isLoopless_bot, fun u v hne ↦ (hne (Subsingleton.elim u v)).elim⟩
   | succ k ih => exact (iterCycThreeBlowupSuccIso k).isTournament_iff.mp ih.blowupIntoCycThree
+
 /-- Every iterated $C_3$-blowup `iterCycThreeBlowup k` is loopless. -/
 theorem isLoopless_iterCycThreeBlowup (k : ℕ) : (iterCycThreeBlowup k).IsLoopless :=
   (isTournament_iterCycThreeBlowup k).isLoopless
+
 /-- `iterCycThreeBlowup 0` has extended kernel-perfect number `1`. -/
 theorem ekernelPerfectNumber_iterCycThreeBlowup_zero :
     (iterCycThreeBlowup 0).ekernelPerfectNumber = 1 :=
   ekernelPerfectNumber_eq_one_iff.mpr
     ⟨(isAcyclic_bot (V := Fin 0 → Fin 3)).isKernelPerfect, ⟨Fin.elim0⟩⟩
+
 /-- `iterCycThreeBlowup 0` has kernel-perfect number `1`. -/
 theorem kernelPerfectNumber_iterCycThreeBlowup_zero :
     (iterCycThreeBlowup 0).kernelPerfectNumber = 1 :=
   kernelPerfectNumber_eq_one_iff.mpr
     ⟨(isAcyclic_bot (V := Fin 0 → Fin 3)).isKernelPerfect, ⟨Fin.elim0⟩⟩
+
 /-- Exact recurrence for `(iterCycThreeBlowup (k + 1)).kernelPerfectNumber`. -/
 theorem kernelPerfectNumber_iterCycThreeBlowup_succ (k : ℕ) :
     (iterCycThreeBlowup (k + 1)).kernelPerfectNumber =
@@ -1135,6 +1264,7 @@ theorem pow_three_div_two_le_kernelPerfectNumber_iterCycThreeBlowup (k : ℕ) :
       (3 / 2 : ℝ) ^ (k + 1) = (3 / 2 : ℝ) * (3 / 2 : ℝ) ^ k := by ring
       _ ≤ (3 / 2 : ℝ) * ((iterCycThreeBlowup k).kernelPerfectNumber : ℝ) := by gcongr
       _ ≤ ((iterCycThreeBlowup (k + 1)).kernelPerfectNumber : ℝ) := hstepR
+
 /-- Tight upper bound `(iterCycThreeBlowup k).kernelPerfectNumber ≤ 2 * (3 / 2 : ℝ) ^ k - 1`. -/
 theorem kernelPerfectNumber_iterCycThreeBlowup_le_two_mul_sub_one (k : ℕ) :
     ((iterCycThreeBlowup k).kernelPerfectNumber : ℝ) ≤ 2 * (3 / 2 : ℝ) ^ k - 1 := by
@@ -1154,6 +1284,7 @@ theorem kernelPerfectNumber_iterCycThreeBlowup_le_two_mul_sub_one (k : ℕ) :
           ≤ (3 / 2 : ℝ) * ((iterCycThreeBlowup k).kernelPerfectNumber : ℝ) + 1 / 2 := hstepR
       _ ≤ (3 / 2 : ℝ) * (2 * (3 / 2 : ℝ) ^ k - 1) + 1 / 2 := by gcongr
       _ = 2 * (3 / 2 : ℝ) ^ (k + 1) - 1 := by ring
+
 /-- Exponential upper bound `(iterCycThreeBlowup k).kernelPerfectNumber ≤ 2 * (3 / 2 : ℝ) ^ k`. -/
 theorem kernelPerfectNumber_iterCycThreeBlowup_le (k : ℕ) :
     ((iterCycThreeBlowup k).kernelPerfectNumber : ℝ) ≤ 2 * (3 / 2 : ℝ) ^ k :=
@@ -1167,17 +1298,22 @@ section Witnesses
 
 /-- The directed `4`-cycle `0 → 1 → 2 → 3 → 0` on `Fin 4`. -/
 def dirCycleFinFour : Digraph (Fin 4) where Adj u v := (u.val + 1) % 4 = v.val
+
 lemma dirCycleFinFour_def :
     dirCycleFinFour = ⟨fun u v : Fin 4 ↦ (u.val + 1) % 4 = v.val⟩ := rfl
+
 /-- Adjacency characterization for `dirCycleFinFour`. -/
 @[simp, grind =] theorem dirCycleFinFour_adj (u v : Fin 4) :
     dirCycleFinFour.Adj u v ↔ (u.val + 1) % 4 = v.val := .rfl
+
 /-- Decidable adjacency instance for `dirCycleFinFour`. -/
 instance instDecidableRelDirCycleFinFourAdj : DecidableRel dirCycleFinFour.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((u.val + 1) % 4 = v.val))
+
 /-- `dirCycleFinFour` is loopless. -/
 theorem isLoopless_dirCycleFinFour : dirCycleFinFour.IsLoopless := by
   intro v hv; fin_cases v <;> simp at hv
+
 /-- `dirCycleFinFour` is kernel-perfect (its underlying simple graph is bipartite). -/
 theorem isKernelPerfect_dirCycleFinFour : dirCycleFinFour.IsKernelPerfect := by
   have hbip : dirCycleFinFour.toSimpleGraphInclusive.IsBipartite := by
@@ -1185,9 +1321,11 @@ theorem isKernelPerfect_dirCycleFinFour : dirCycleFinFour.IsKernelPerfect := by
       fun {u v} huv hEq ↦ ?_⟩
     rcases huv.2 with h | h <;> fin_cases u <;> fin_cases v <;> simp_all
   exact hbip.isKernelPerfect_of_isLoopless isLoopless_dirCycleFinFour
+
 /-- On `Fin 4`, `dirCycleFinFour` has `kernelPerfectNumber = 1`. -/
 theorem kernelPerfectNumber_dirCycleFinFour : dirCycleFinFour.kernelPerfectNumber = 1 :=
   kernelPerfectNumber_eq_one_iff.mpr ⟨isKernelPerfect_dirCycleFinFour, inferInstance⟩
+
 /-- On `Fin 4`, `dirCycleFinFour` has `chromaticNumber = 2` (separating `kp = 1` from `dchi = 2`).
 -/
 theorem chromaticNumber_dirCycleFinFour : dirCycleFinFour.chromaticNumber = 2 := by
@@ -1212,6 +1350,7 @@ theorem chromaticNumber_dirCycleFinFour : dirCycleFinFour.chromaticNumber = 2 :=
   have heq : dirCycleFinFour.echromaticNumber = 2 :=
     (echromaticNumber_eq_add_one_iff (n := 1)).mpr ⟨hcol2, hnot1⟩
   simp [chromaticNumber_def, heq]
+
 /-- On `Fin 4`, `dirCycleFinFour` has `indepChromaticNumber = 2`. -/
 theorem indepChromaticNumber_dirCycleFinFour : dirCycleFinFour.indepChromaticNumber = 2 := by
   have hcol2 : dirCycleFinFour.IndepColorable 2 := by
@@ -1235,10 +1374,12 @@ theorem ekernelPerfectNumber_cycTournamentFinThree :
   have hnot1 : ¬ cycTournamentFinThree.KernelPerfectColorable 1 := by
     rw [kernelPerfectColorable_one_iff]; exact not_isKernelPerfect_cycTournamentFinThree
   exact (ekernelPerfectNumber_eq_add_one_iff (n := 1)).mpr ⟨hcol2, hnot1⟩
+
 /-- `cycTournamentFinThree` has `kernelPerfectNumber = 2` (matching `dchi = 2`). -/
 theorem kernelPerfectNumber_cycTournamentFinThree :
     cycTournamentFinThree.kernelPerfectNumber = 2 := by
   simp [kernelPerfectNumber_def, ekernelPerfectNumber_cycTournamentFinThree]
+
 /-- `cycTournamentFinThree` has `eindepChromaticNumber = 3`. -/
 theorem eindepChromaticNumber_cycTournamentFinThree :
     cycTournamentFinThree.eindepChromaticNumber = 3 := by
@@ -1246,26 +1387,31 @@ theorem eindepChromaticNumber_cycTournamentFinThree :
     isTournament_cycTournamentFinThree.isOrientationOf_top.toSimpleGraphInclusive_eq,
     SimpleGraph.chromaticNumber_top, Fintype.card_fin]
   rfl
+
 /-- `cycTournamentFinThree` has `indepChromaticNumber = 3` (separating `dchi = 2` from `chi = 3`
 and attaining equality in `2 * kp ≤ chi + 1`). -/
 theorem indepChromaticNumber_cycTournamentFinThree :
     cycTournamentFinThree.indepChromaticNumber = 3 := by
   simp [indepChromaticNumber_def, eindepChromaticNumber_cycTournamentFinThree]
+
 /-- `iterCycThreeBlowup 2` has `kernelPerfectNumber = 3`. -/
 theorem kernelPerfectNumber_iterCycThreeBlowup_two :
     (iterCycThreeBlowup 2).kernelPerfectNumber = 3 := by
   rw [kernelPerfectNumber_iterCycThreeBlowup_succ 1,
     kernelPerfectNumber_iterCycThreeBlowup_succ 0, kernelPerfectNumber_iterCycThreeBlowup_zero]
+
 /-- `iterCycThreeBlowup 2` has `ekernelPerfectNumber = 3`. -/
 theorem ekernelPerfectNumber_iterCycThreeBlowup_two :
     (iterCycThreeBlowup 2).ekernelPerfectNumber = 3 := by
   rw [← natCast_kernelPerfectNumber_eq_ekernelPerfectNumber (isLoopless_iterCycThreeBlowup 2),
     kernelPerfectNumber_iterCycThreeBlowup_two, Nat.cast_ofNat]
+
 /-- Boundary witness: the looped singleton digraph `⊤ : Digraph (Fin 1)` has
 `ekernelPerfectNumber = ⊤` and `kernelPerfectNumber = 0`. -/
 theorem ekernelPerfectNumber_fin_one_top :
     (⊤ : Digraph (Fin 1)).ekernelPerfectNumber = ⊤ :=
   ekernelPerfectNumber_eq_top_of_not_isLoopless fun h ↦ h 0 trivial
+
 /-- Boundary witness: the looped singleton digraph `⊤ : Digraph (Fin 1)` has
 `kernelPerfectNumber = 0` (via `ENat.toNat ⊤ = 0`). -/
 theorem kernelPerfectNumber_fin_one_top :

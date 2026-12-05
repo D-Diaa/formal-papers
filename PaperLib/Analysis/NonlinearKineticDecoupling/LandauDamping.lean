@@ -61,6 +61,7 @@ def IsMouhotVillaniEquilibrium {d : ℕ} (lam₀ mu₀ nu : ℝ)
       ‖𝓕 (fun v ↦ ((‖v‖ ^ (2 * (d / 4 + 1)) * f₀ v : ℝ) : ℂ)) η‖ ^ 2 *
         Real.exp (2 * lam₀ * ‖η‖ ^ nu) * (1 + ‖η‖ ^ 2) ^ mu₀) volume ∧
     PenroseLinearlyStable f₀
+
 /-- Admissible smooth velocity-weighted Gevrey-$(\lambda_0, \mu_0; \nu)$ initial perturbation
 $h_{\mathrm{in}}$ of size $\le \varepsilon$ around $f^0$ on $\mathbb{T}^d \times \mathbb{R}^d$
 with non-negative total initial density, zero net perturbation mass, and finite kinetic energy. -/
@@ -78,6 +79,7 @@ def IsMouhotVillaniInitialPerturbation {d : ℕ} (lam₀ mu₀ nu ε : ℝ)
     gevreySobolevNorm lam₀ mu₀ nu (fun x v ↦ (hIn x v : ℂ)) ≤ ε ∧
     gevreySobolevNorm lam₀ mu₀ nu
       (fun x v ↦ ((‖v‖ ^ (2 * (d / 4 + 1)) * hIn x v : ℝ) : ℂ)) ≤ ε
+
 /-- Smooth global classical solution predicate $f \in C^\infty(\mathbb{R} \times \mathbb{T}^d \times
 \mathbb{R}^d)$ for the periodic repulsive Vlasov–Poisson system. -/
 def IsSmoothVlasovPoissonSolution {d : ℕ}
@@ -85,6 +87,7 @@ def IsSmoothVlasovPoissonSolution {d : ℕ}
   IsVlasovPoissonSolution f ∧ ∀ x₀, ContDiff ℝ ∞
     (fun (⟨t, u, v⟩ : ℝ × EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) ↦
       f t (x₀ + toUnitAddTorus u) v)
+
 /-- Nonlinear Landau damping solution outcome predicate for $(f, g_{+\infty}, g_{-\infty})$
 associated with $(f^0, h_{\mathrm{in}})$: unique global $C^\infty$ Vlasov–Poisson evolution
 conserving total energy, stretched-exponential Gevrey gliding convergence to $g_{\pm\infty}$,
@@ -129,6 +132,7 @@ def IsMouhotVillaniSolutionOutcome {d : ℕ} (lam' mu₀ nu ε C : ℝ) (Cr : �
       landauDampingTorusSobolevNorm (r : ℝ) (vlasovChargeFluctuation f t) +
           landauDampingVecSobolevNorm ((r : ℝ) + 1) (vlasovElectricField f t) ≤
         Cr r * ε * Real.exp (-lam' * (1 + |t|) ^ nu)
+
 /-- Spatial-mean asymptotic velocity distribution $f_\infty(v) = \int_{\mathbb{T}^d}
 g_\infty(x, v) \, dx$. -/
 noncomputable def asymptoticVelocityDist {d : ℕ}
@@ -156,18 +160,22 @@ lemma isMouhotVillaniEquilibrium_iff :
           ‖𝓕 (fun v ↦ ((‖v‖ ^ (2 * (d / 4 + 1)) * f₀ v : ℝ) : ℂ)) η‖ ^ 2 *
             Real.exp (2 * lam₀ * ‖η‖ ^ nu) * (1 + ‖η‖ ^ 2) ^ mu₀) volume ∧
         PenroseLinearlyStable f₀ := Iff.rfl
+
 /-- Extracts $L^1(\mathbb{R}^d)$ integrability from `IsMouhotVillaniEquilibrium`. -/
 lemma IsMouhotVillaniEquilibrium.integrable (hf₀ : IsMouhotVillaniEquilibrium lam₀ mu₀ nu f₀) :
     Integrable f₀ volume := hf₀.2.1
+
 /-- Extracts weighted Gevrey–Fourier integrability from `IsMouhotVillaniEquilibrium`. -/
 lemma IsMouhotVillaniEquilibrium.integrable_gevreyFourier
     (hf₀ : IsMouhotVillaniEquilibrium lam₀ mu₀ nu f₀) :
     Integrable (fun η : EuclideanSpace ℝ (Fin d) ↦ ‖𝓕 (fun v ↦ (f₀ v : ℂ)) η‖ ^ 2 *
       Real.exp (2 * lam₀ * ‖η‖ ^ nu) * (1 + ‖η‖ ^ 2) ^ mu₀) volume := hf₀.2.2.2.2.2.2.1
+
 /-- Extracts `PenroseLinearlyStable` from `IsMouhotVillaniEquilibrium`. -/
 lemma IsMouhotVillaniEquilibrium.penroseLinearlyStable
     (hf₀ : IsMouhotVillaniEquilibrium lam₀ mu₀ nu f₀) :
     PenroseLinearlyStable f₀ := hf₀.2.2.2.2.2.2.2.2
+
 /-- Definitional characterization of `IsMouhotVillaniInitialPerturbation` in terms of density
 non-negativity, Gevrey–Sobolev regularity, zero net mass, finite second velocity moment, and
 Gevrey–Sobolev norm bound $\le \varepsilon$. -/
@@ -185,14 +193,17 @@ lemma isMouhotVillaniInitialPerturbation_iff :
         gevreySobolevNorm lam₀ mu₀ nu (fun x v ↦ (hIn x v : ℂ)) ≤ ε ∧
         gevreySobolevNorm lam₀ mu₀ nu
           (fun x v ↦ ((‖v‖ ^ (2 * (d / 4 + 1)) * hIn x v : ℝ) : ℂ)) ≤ ε := Iff.rfl
+
 /-- Extracts `MemGevreySobolev` from `IsMouhotVillaniInitialPerturbation`. -/
 lemma IsMouhotVillaniInitialPerturbation.memGevreySobolev
     (hhIn : IsMouhotVillaniInitialPerturbation lam₀ mu₀ nu ε f₀ hIn) :
     MemGevreySobolev lam₀ mu₀ nu (fun x v ↦ (hIn x v : ℂ)) := hhIn.2.2.1
+
 /-- Extracts $\iint h_{\mathrm{in}} = 0$ from `IsMouhotVillaniInitialPerturbation`. -/
 lemma IsMouhotVillaniInitialPerturbation.integral_eq_zero
     (hhIn : IsMouhotVillaniInitialPerturbation lam₀ mu₀ nu ε f₀ hIn) :
     (∫ p : UnitAddTorus (Fin d) × EuclideanSpace ℝ (Fin d), hIn p.1 p.2) = 0 := hhIn.2.2.2.2.1
+
 /-- Definitional characterization of `IsSmoothVlasovPoissonSolution` as a Vlasov–Poisson solution
 whose spatial lifts to $\mathbb{R} \times \mathbb{R}^d \times \mathbb{R}^d$ are $C^\infty$. -/
 @[grind =]
@@ -200,14 +211,17 @@ lemma isSmoothVlasovPoissonSolution_iff :
     IsSmoothVlasovPoissonSolution f ↔ IsVlasovPoissonSolution f ∧ ∀ x₀, ContDiff ℝ ∞
       (fun (⟨t, u, v⟩ : ℝ × EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) ↦
         f t (x₀ + toUnitAddTorus u) v) := Iff.rfl
+
 /-- Extracts the underlying `IsVlasovPoissonSolution` from `IsSmoothVlasovPoissonSolution`. -/
 lemma IsSmoothVlasovPoissonSolution.isVlasovPoissonSolution
     (hf : IsSmoothVlasovPoissonSolution f) : IsVlasovPoissonSolution f := hf.1
+
 /-- Extracts $C^\infty$ lifted regularity from `IsSmoothVlasovPoissonSolution`. -/
 lemma IsSmoothVlasovPoissonSolution.contDiff (hf : IsSmoothVlasovPoissonSolution f) :
     ∀ x₀, ContDiff ℝ ∞
       (fun (⟨t, u, v⟩ : ℝ × EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) ↦
         f t (x₀ + toUnitAddTorus u) v) := hf.2
+
 /-- Definitional characterization of `IsMouhotVillaniSolutionOutcome` expanding global smooth
 existence and uniqueness, total energy conservation, Gevrey gliding convergence to
 $g_{\pm\infty}$, and stretched-exponential Sobolev decay of $\rho[f]$ and $E[f]$. -/
@@ -252,19 +266,23 @@ lemma isMouhotVillaniSolutionOutcome_iff :
           landauDampingTorusSobolevNorm (r : ℝ) (vlasovChargeFluctuation f t) +
               landauDampingVecSobolevNorm ((r : ℝ) + 1) (vlasovElectricField f t) ≤
             Cr r * ε * Real.exp (-lam' * (1 + |t|) ^ nu) := Iff.rfl
+
 /-- Extracts `IsSmoothVlasovPoissonSolution` from `IsMouhotVillaniSolutionOutcome`. -/
 lemma IsMouhotVillaniSolutionOutcome.smoothSol :
     IsMouhotVillaniSolutionOutcome lam' mu₀ nu ε C Cr f₀ hIn f gPlus gMinus →
       IsSmoothVlasovPoissonSolution f := fun ⟨h, _⟩ ↦ h
+
 /-- Extracts $f(0) = f^0 + h_{\mathrm{in}}$ from `IsMouhotVillaniSolutionOutcome`. -/
 lemma IsMouhotVillaniSolutionOutcome.sol_zero :
     IsMouhotVillaniSolutionOutcome lam' mu₀ nu ε C Cr f₀ hIn f gPlus gMinus →
       f 0 = fun x v ↦ f₀ v + hIn x v := fun ⟨_, h, _⟩ ↦ h
+
 /-- Extracts total energy conservation from `IsMouhotVillaniSolutionOutcome`. -/
 lemma IsMouhotVillaniSolutionOutcome.totalEnergy_eq :
     IsMouhotVillaniSolutionOutcome lam' mu₀ nu ε C Cr f₀ hIn f gPlus gMinus → ∀ t,
       landauDampingTotalEnergy f t = landauDampingInitialEnergy fun x v ↦ f₀ v + hIn x v :=
   fun ⟨_, _, _, _, h, _⟩ ↦ h
+
 /-- Extracts Sobolev decay of $\rho[f]$ and $E[f]$ from `IsMouhotVillaniSolutionOutcome`. -/
 lemma IsMouhotVillaniSolutionOutcome.density_field_decay :
     IsMouhotVillaniSolutionOutcome lam' mu₀ nu ε C Cr f₀ hIn f gPlus gMinus →
@@ -273,6 +291,7 @@ lemma IsMouhotVillaniSolutionOutcome.density_field_decay :
             landauDampingVecSobolevNorm ((r : ℝ) + 1) (vlasovElectricField f t) ≤
           Cr r * ε * Real.exp (-lam' * (1 + |t|) ^ nu)
   | ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, h⟩, r, t => (h r t).2.2
+
 /-- Pointwise spatial-mean evaluation formula for `asymptoticVelocityDist`. -/
 @[simp, grind =]
 lemma asymptoticVelocityDist_apply (gInf : UnitAddTorus (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -1059,7 +1078,7 @@ theorem not_isPeriodicBoltzmannSolution_neg_shift (d N : ℕ) :
   fun ⟨h0, _⟩ ↦ (maxwellianPerturbation_neg_shift_lt_zero d).not_ge (h0 0 le_rfl 0 0)
 end StandardAxiomsWitnessesAndSharpness
 
-/-! ### Section 5: Canonical Megatheorems and Standard `@[megatheorem_corollary]` Consequences -/
+/-! ### Section 5: Villani–Guo Hypocoercivity Theorem and Corollaries -/
 
 section MegatheoremsAndCorollaries
 

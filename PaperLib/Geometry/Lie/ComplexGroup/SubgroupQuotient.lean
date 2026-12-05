@@ -54,6 +54,7 @@ private lemma eval_realDeriv (Z : GroupLieAlgebra 𝓘(ℂ, E) G) :
       (ContMDiffMul.isInteriorPoint (I := 𝓘(ℝ, E)) (n := ∞) (by simp) (1 : G)),
     LieEquiv.apply_symm_apply, restrictScalarsLieEquiv_apply,
     TauCeti.tangentSpaceRestrictScalarsSelfLinearEquiv_apply, AddEquiv.apply_symm_apply]; rfl
+
 private lemma lieMap_realDeriv
     (f : G →* G') (hf : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ, E') f) (X : GroupLieAlgebra 𝓘(ℂ, E) G) :
     let _ : LieGroup 𝓘(ℝ, E) ∞ G := lieGroup_real_infty
@@ -336,16 +337,21 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {G : Type*} [TopologicalSpace G] [ChartedSpace E G] [Group G] [LieGroup 𝓘(ℂ, E) ω G]
 
 private def expModel (v : E) : G := complexLieExp ((tangentSpaceCastModel 𝓘(ℂ, E) (1 : G)).symm v)
+
 @[simp] private lemma expModel_zero : expModel (E := E) (G := G) 0 = 1 := by simp [expModel]
+
 private lemma contMDiff_expModel : ContMDiff 𝓘(ℂ, E) 𝓘(ℂ, E) ω (expModel (E := E) (G := G)) :=
   (mdifferentiable_complexLieExp (E := E) (G := G)).contMDiff (n := ω)
+
 private def prodExp {H : Subgroup G} (hH : IsComplexLieSubgroup E H)
     (F' : Submodule ℂ E) (p : hH.modelSubmodule × F') : G :=
   expModel (G := G) p.1.1 * expModel (G := G) p.2.1
+
 private lemma contMDiff_prodExp {H : Subgroup G} (hH : IsComplexLieSubgroup E H)
     (F' : Submodule ℂ E) : ContMDiff 𝓘(ℂ, hH.modelSubmodule × F') 𝓘(ℂ, E) ω (prodExp hH F') :=
   (contMDiff_expModel.comp (hH.modelSubmodule.subtypeL.contDiff.comp contDiff_fst).contMDiff).mul
     (contMDiff_expModel.comp (F'.subtypeL.contDiff.comp contDiff_snd).contMDiff)
+
 private theorem exists_sliceChart {H : Subgroup G} (hH : IsComplexLieSubgroup E H)
     {F' : Submodule ℂ E} (hcompl : IsCompl hH.modelSubmodule F') :
     ∃ Φ : OpenPartialHomeomorph G (hH.modelSubmodule × F'), (1 : G) ∈ Φ.source ∧ Φ 1 = 0 ∧
@@ -453,12 +459,15 @@ private theorem exists_sliceChart {H : Subgroup G} (hH : IsComplexLieSubgroup E 
 namespace IsComplexLieSubgroup
 private def sliceCompl {H : Subgroup G} (hH : IsComplexLieSubgroup E H) : Submodule ℂ E :=
   (Submodule.exists_isCompl hH.modelSubmodule).choose
+
 private lemma sliceCompl_isCompl {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     IsCompl hH.modelSubmodule hH.sliceCompl :=
   (Submodule.exists_isCompl hH.modelSubmodule).choose_spec
+
 private def sliceChart {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     OpenPartialHomeomorph G (hH.modelSubmodule × hH.sliceCompl) :=
   (exists_sliceChart hH hH.sliceCompl_isCompl).choose
+
 private lemma sliceChart_spec {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     (1 : G) ∈ hH.sliceChart.source ∧ hH.sliceChart 1 = 0 ∧
     (∀ w ∈ hH.sliceChart.target, hH.sliceChart.symm w = prodExp hH hH.sliceCompl w) ∧
@@ -469,6 +478,7 @@ private lemma sliceChart_spec {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     ContMDiffOn 𝓘(ℂ, hH.modelSubmodule × hH.sliceCompl) 𝓘(ℂ, E) ω
       hH.sliceChart.symm hH.sliceChart.target :=
   (exists_sliceChart hH hH.sliceCompl_isCompl).choose_spec
+
 private lemma contMDiffAt_mul_symm {H : Subgroup G} (hH : IsComplexLieSubgroup E H)
     (g : G) {y : hH.modelSubmodule} (hy : (y, (0 : hH.sliceCompl)) ∈ hH.sliceChart.target) :
     ContMDiffAt 𝓘(ℂ, hH.modelSubmodule) 𝓘(ℂ, E) ω
@@ -686,6 +696,7 @@ private def qSecEquiv {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     (E ⧸ hH.modelSubmodule) ≃L[ℂ] hH.sliceCompl :=
   (hH.modelSubmodule.quotientEquivOfIsCompl hH.sliceCompl hH.sliceCompl_isCompl)
     |>.toContinuousLinearEquiv
+
 private theorem exists_qBall {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     ∃ δ > 0, (∀ v ∈ Metric.ball (0 : hH.sliceCompl) δ,
         ((0 : hH.modelSubmodule), v) ∈ hH.sliceChart.target) ∧
@@ -725,23 +736,29 @@ private theorem exists_qBall {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     rw [Metric.mem_ball, Prod.dist_eq]
     exact max_lt (lt_of_lt_of_le hv₁ (min_le_right _ _)) (lt_of_lt_of_le hv₂ (min_le_right _ _))
   exact ⟨(hs₂ hp).1, (hs₂ hp).2⟩
+
 private def qDom {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     TopologicalSpace.Opens (E ⧸ hH.modelSubmodule) where
   carrier := hH.qSecEquiv ⁻¹' Metric.ball 0 (exists_qBall hH).choose
   is_open' := Metric.isOpen_ball.preimage hH.qSecEquiv.continuous
+
 private lemma zero_mem_qDom {H : Subgroup G} (hH : IsComplexLieSubgroup E H) :
     (0 : E ⧸ hH.modelSubmodule) ∈ hH.qDom := by
   change hH.qSecEquiv 0 ∈ Metric.ball 0 (exists_qBall hH).choose
   rw [map_zero]; exact Metric.mem_ball_self (exists_qBall hH).choose_spec.1
+
 private def liftDom {H : Subgroup G} (hH : IsComplexLieSubgroup E H) (g : G) (q : hH.qDom) : G :=
   g * expModel (G := G) (hH.qSecEquiv q.1).1
+
 private lemma contMDiff_liftDom {H : Subgroup G} (hH : IsComplexLieSubgroup E H) (g : G) :
     ContMDiff 𝓘(ℂ, E ⧸ hH.modelSubmodule) 𝓘(ℂ, E) ω (hH.liftDom g) :=
   contMDiff_mul_left.comp (contMDiff_expModel.comp
     ((hH.sliceCompl.subtypeL.contDiff.comp hH.qSecEquiv.contDiff).contMDiff.comp
       contMDiff_subtype_val))
+
 private def qPiece {H : Subgroup G} [H.Normal] (hH : IsComplexLieSubgroup E H) (g : G)
     (q : hH.qDom) : G ⧸ H := QuotientGroup.mk' H (hH.liftDom g q)
+
 private lemma isOpenEmb_qPiece {H : Subgroup G} [H.Normal] (hH : IsComplexLieSubgroup E H)
     (g : G) : IsOpenEmbedding (hH.qPiece g) := by
   let _ := topologicalGroup_of_lieGroup 𝓘(ℂ, E) ω (G := G)
@@ -799,10 +816,12 @@ private lemma isOpenEmb_qPiece {H : Subgroup G} [H.Normal] (hH : IsComplexLieSub
         (QuotientGroup.eq_one_iff _).mpr (by simpa [expModel] using u.2 (1 : ℂ))
       simp [s0, qPiece, liftDom, hmu]
   rw [himg]; exact QuotientGroup.isOpenMap_coe _ hopen
+
 private lemma qPiece_cover {H : Subgroup G} [H.Normal] (hH : IsComplexLieSubgroup E H)
     (x : G ⧸ H) : ∃ (g : G) (q : hH.qDom), hH.qPiece g q = x := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective H x
   exact ⟨g, ⟨0, hH.zero_mem_qDom⟩, by simp [qPiece, liftDom]⟩
+
 private lemma exists_lift_qDom {H : Subgroup G} [H.Normal] (hH : IsComplexLieSubgroup E H)
     {F M : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSpace M] [ChartedSpace F M]
     {α : M → G} {x₀ : M} (hα : ContMDiffAt 𝓘(ℂ, F) 𝓘(ℂ, E) ω α x₀)
@@ -836,6 +855,7 @@ private lemma exists_lift_qDom {H : Subgroup G} [H.Normal] (hH : IsComplexLieSub
     have hmod := congrArg (QuotientGroup.mk' H) hsx
     simp only [map_mul, hmu, one_mul] at hmod
     simpa [← map_mul, ← mul_assoc] using congrArg (fun z : G ⧸ H ↦ QuotientGroup.mk' H g * z) hmod
+
 private lemma qPiece_deck {H : Subgroup G} [H.Normal] (hH : IsComplexLieSubgroup E H)
     (g₁ g₂ : G) (q₁ q₂ : hH.qDom) (hxy : hH.qPiece g₁ q₁ = hH.qPiece g₂ q₂) :
     ∃ T : hH.qDom → hH.qDom,

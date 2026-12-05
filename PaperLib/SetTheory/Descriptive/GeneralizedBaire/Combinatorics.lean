@@ -131,7 +131,9 @@ theorem isClub_iInter_of_isRegular (hκ : κ.IsRegular) (hκ0 : ℵ₀ < κ) {ι
 variable (κ) in
 /-- The subset of successor elements in `κ.ord.ToType`. -/
 def succOrdSet : Set κ.ord.ToType := {α : κ.ord.ToType | ¬ Order.IsSuccPrelimit α}
+
 theorem succOrdSet_def : succOrdSet κ = {α : κ.ord.ToType | ¬ Order.IsSuccPrelimit α} := rfl
+
 @[simp, grind =] theorem mem_succOrdSet_iff {α : κ.ord.ToType} :
     α ∈ succOrdSet κ ↔ ¬ Order.IsSuccPrelimit α := Iff.rfl
 
@@ -167,14 +169,18 @@ section Families
 variable (κ) in
 /-- The family $[\kappa]^{<\kappa}$ of subsets of `κ.ord.ToType` of cardinality `< κ`. -/
 def smallSubsets : Set (Set κ.ord.ToType) := {x : Set κ.ord.ToType | #x < κ}
+
 theorem smallSubsets_def : smallSubsets κ = {x : Set κ.ord.ToType | #x < κ} := rfl
+
 @[simp, grind =] theorem mem_smallSubsets_iff {x : Set κ.ord.ToType} :
     x ∈ smallSubsets κ ↔ #x < κ := Iff.rfl
 
 variable (κ) in
 /-- The family $[\kappa]^\kappa$ of subsets of `κ.ord.ToType` of cardinality `κ`. -/
 def largeSubsets : Set (Set κ.ord.ToType) := {x : Set κ.ord.ToType | #x = κ}
+
 theorem largeSubsets_def : largeSubsets κ = {x : Set κ.ord.ToType | #x = κ} := rfl
+
 @[simp, grind =] theorem mem_largeSubsets_iff {x : Set κ.ord.ToType} :
     x ∈ largeSubsets κ ↔ #x = κ := Iff.rfl
 
@@ -182,8 +188,10 @@ variable (κ) in
 /-- The family $[\kappa]^{\kappa,\kappa}$ of subsets `x` with `#x = κ` and `#(xᶜ) = κ`. -/
 def splitSubsets : Set (Set κ.ord.ToType) :=
   {x : Set κ.ord.ToType | #x = κ ∧ #((xᶜ : Set κ.ord.ToType)) = κ}
+
 theorem splitSubsets_def :
     splitSubsets κ = {x : Set κ.ord.ToType | #x = κ ∧ #((xᶜ : Set κ.ord.ToType)) = κ} := rfl
+
 @[simp, grind =] theorem mem_splitSubsets_iff {x : Set κ.ord.ToType} :
     x ∈ splitSubsets κ ↔ #x = κ ∧ #((xᶜ : Set κ.ord.ToType)) = κ := Iff.rfl
 
@@ -200,8 +208,10 @@ variable (κ) in
 /-- The family $\kappa^{\uparrow\kappa}$ of strictly increasing functions on `κ.ord.ToType`. -/
 def strictMonoFuns : Set (κ.ord.ToType → κ.ord.ToType) :=
   {f : κ.ord.ToType → κ.ord.ToType | StrictMono f}
+
 theorem strictMonoFuns_def :
     strictMonoFuns κ = {f : κ.ord.ToType → κ.ord.ToType | StrictMono f} := rfl
+
 @[simp, grind =] theorem mem_strictMonoFuns_iff {f : κ.ord.ToType → κ.ord.ToType} :
     f ∈ strictMonoFuns κ ↔ StrictMono f := Iff.rfl
 
@@ -270,8 +280,10 @@ noncomputable def largeSubsetsEquivStrictMono (hκ : κ.IsRegular) :
   invFun f := ⟨Set.range f.1, range_mem_largeSubsets_of_strictMono f.2⟩
   left_inv x := Subtype.ext (range_enumLarge hκ x.2)
   right_inv f := Subtype.ext (enumLarge_range hκ f.2)
+
 @[simp] theorem largeSubsetsEquivStrictMono_apply (hκ : κ.IsRegular) (x : largeSubsets κ) :
     (largeSubsetsEquivStrictMono hκ x).1 = enumLarge hκ x.2 := rfl
+
 @[simp] theorem largeSubsetsEquivStrictMono_symm_apply (hκ : κ.IsRegular)
     (f : strictMonoFuns κ) : ((largeSubsetsEquivStrictMono hκ).symm f).1 = Set.range f.1 := rfl
 
@@ -309,24 +321,30 @@ section DominanceAndCenteredness
 /-- Eventual dominance modulo `< κ` (`f ≤_κ^* g`): `#{α | g α < f α} < κ`. -/
 def LeModSmall (κ : Cardinal.{u}) (f g : κ.ord.ToType → κ.ord.ToType) : Prop :=
   #{α : κ.ord.ToType | g α < f α} < κ
+
 theorem leModSmall_def (κ : Cardinal.{u}) (f g : κ.ord.ToType → κ.ord.ToType) :
     LeModSmall κ f g = (#{α : κ.ord.ToType | g α < f α} < κ) := rfl
+
 @[simp, grind =] theorem leModSmall_iff {f g : κ.ord.ToType → κ.ord.ToType} :
     LeModSmall κ f g ↔ #{α : κ.ord.ToType | g α < f α} < κ := Iff.rfl
 
 /-- Cofinal dominance (`f ≤_κ^κ g`): `#{α | f α ≤ g α} = κ`. -/
 def LeFreqLarge (κ : Cardinal.{u}) (f g : κ.ord.ToType → κ.ord.ToType) : Prop :=
   #{α : κ.ord.ToType | f α ≤ g α} = κ
+
 theorem leFreqLarge_def (κ : Cardinal.{u}) (f g : κ.ord.ToType → κ.ord.ToType) :
     LeFreqLarge κ f g = (#{α : κ.ord.ToType | f α ≤ g α} = κ) := rfl
+
 @[simp, grind =] theorem leFreqLarge_iff {f g : κ.ord.ToType → κ.ord.ToType} :
     LeFreqLarge κ f g ↔ #{α : κ.ord.ToType | f α ≤ g α} = κ := Iff.rfl
 
 /-- Almost-inclusion modulo `< κ` (`a ⊆_κ^* b`): `#(a \ b) < κ`. -/
 def SubsetModSmall (κ : Cardinal.{u}) (a b : Set κ.ord.ToType) : Prop :=
   #((a \ b : Set κ.ord.ToType)) < κ
+
 theorem subsetModSmall_def (κ : Cardinal.{u}) (a b : Set κ.ord.ToType) :
     SubsetModSmall κ a b = (#((a \ b : Set κ.ord.ToType)) < κ) := rfl
+
 @[simp, grind =] theorem subsetModSmall_iff {a b : Set κ.ord.ToType} :
     SubsetModSmall κ a b ↔ #((a \ b : Set κ.ord.ToType)) < κ := Iff.rfl
 
@@ -424,8 +442,10 @@ theorem subsetModSmall_of_subset (hκ : 0 < κ) {a b : Set κ.ord.ToType} (hab :
 /-- A family `A` of functions on `κ.ord.ToType` is bounded modulo `< κ`. -/
 def IsBoundedModSmall (κ : Cardinal.{u}) (A : Set (κ.ord.ToType → κ.ord.ToType)) : Prop :=
   ∃ b : κ.ord.ToType → κ.ord.ToType, ∀ f ∈ A, LeModSmall κ f b
+
 theorem isBoundedModSmall_def (κ : Cardinal.{u}) (A : Set (κ.ord.ToType → κ.ord.ToType)) :
     IsBoundedModSmall κ A = (∃ b : κ.ord.ToType → κ.ord.ToType, ∀ f ∈ A, LeModSmall κ f b) := rfl
+
 @[simp, grind =] theorem isBoundedModSmall_iff {A : Set (κ.ord.ToType → κ.ord.ToType)} :
     IsBoundedModSmall κ A ↔
       ∃ b : κ.ord.ToType → κ.ord.ToType, ∀ f ∈ A, LeModSmall κ f b := Iff.rfl
@@ -503,9 +523,11 @@ theorem isBoundedModSmall_iff_exists_strictMono (hκ : κ.IsRegular)
 /-- A family `A` of functions on `κ.ord.ToType` is dominating modulo `< κ`. -/
 def IsDominatingModSmall (κ : Cardinal.{u}) (A : Set (κ.ord.ToType → κ.ord.ToType)) : Prop :=
   ∀ f : κ.ord.ToType → κ.ord.ToType, ∃ a ∈ A, LeModSmall κ f a
+
 theorem isDominatingModSmall_def (κ : Cardinal.{u}) (A : Set (κ.ord.ToType → κ.ord.ToType)) :
     IsDominatingModSmall κ A =
       (∀ f : κ.ord.ToType → κ.ord.ToType, ∃ a ∈ A, LeModSmall κ f a) := rfl
+
 @[simp, grind =] theorem isDominatingModSmall_iff {A : Set (κ.ord.ToType → κ.ord.ToType)} :
     IsDominatingModSmall κ A ↔
       ∀ f : κ.ord.ToType → κ.ord.ToType, ∃ a ∈ A, LeModSmall κ f a := Iff.rfl
@@ -525,10 +547,12 @@ enumerations. -/
 def IsBoundedLargeSubsets (κ : Cardinal.{u}) (X : Set (Set κ.ord.ToType)) : Prop :=
   X ⊆ largeSubsets κ ∧ ∃ b : κ.ord.ToType → κ.ord.ToType,
     ∀ x ∈ X, ∀ f : κ.ord.ToType → κ.ord.ToType, StrictMono f → Set.range f = x → LeModSmall κ f b
+
 theorem isBoundedLargeSubsets_def (κ : Cardinal.{u}) (X : Set (Set κ.ord.ToType)) :
     IsBoundedLargeSubsets κ X = (X ⊆ largeSubsets κ ∧ ∃ b : κ.ord.ToType → κ.ord.ToType,
       ∀ x ∈ X, ∀ f : κ.ord.ToType → κ.ord.ToType,
         StrictMono f → Set.range f = x → LeModSmall κ f b) := rfl
+
 @[simp, grind =] theorem isBoundedLargeSubsets_iff {X : Set (Set κ.ord.ToType)} :
     IsBoundedLargeSubsets κ X ↔ X ⊆ largeSubsets κ ∧ ∃ b : κ.ord.ToType → κ.ord.ToType,
       ∀ x ∈ X, ∀ f : κ.ord.ToType → κ.ord.ToType,
@@ -539,10 +563,12 @@ enumerations. -/
 def IsDominatingLargeSubsets (κ : Cardinal.{u}) (X : Set (Set κ.ord.ToType)) : Prop :=
   X ⊆ largeSubsets κ ∧ ∀ f : κ.ord.ToType → κ.ord.ToType,
     ∃ x ∈ X, ∀ g : κ.ord.ToType → κ.ord.ToType, StrictMono g → Set.range g = x → LeModSmall κ f g
+
 theorem isDominatingLargeSubsets_def (κ : Cardinal.{u}) (X : Set (Set κ.ord.ToType)) :
     IsDominatingLargeSubsets κ X = (X ⊆ largeSubsets κ ∧ ∀ f : κ.ord.ToType → κ.ord.ToType,
       ∃ x ∈ X, ∀ g : κ.ord.ToType → κ.ord.ToType,
         StrictMono g → Set.range g = x → LeModSmall κ f g) := rfl
+
 @[simp, grind =] theorem isDominatingLargeSubsets_iff {X : Set (Set κ.ord.ToType)} :
     IsDominatingLargeSubsets κ X ↔ X ⊆ largeSubsets κ ∧ ∀ f : κ.ord.ToType → κ.ord.ToType,
       ∃ x ∈ X, ∀ g : κ.ord.ToType → κ.ord.ToType,
@@ -594,8 +620,10 @@ theorem isDominatingLargeSubsets_range_iff (hκ : κ.IsRegular)
 intersection of cardinality `κ`. -/
 def IsKappaCentered (κ : Cardinal.{u}) (A : Set (Set κ.ord.ToType)) : Prop :=
   A ⊆ largeSubsets κ ∧ ∀ B ⊆ A, B.Nonempty → #B < κ → #(⋂₀ B) = κ
+
 theorem isKappaCentered_def (κ : Cardinal.{u}) (A : Set (Set κ.ord.ToType)) :
     IsKappaCentered κ A = (A ⊆ largeSubsets κ ∧ ∀ B ⊆ A, B.Nonempty → #B < κ → #(⋂₀ B) = κ) := rfl
+
 @[simp, grind =] theorem isKappaCentered_iff {A : Set (Set κ.ord.ToType)} :
     IsKappaCentered κ A ↔
       A ⊆ largeSubsets κ ∧ ∀ B ⊆ A, B.Nonempty → #B < κ → #(⋂₀ B) = κ := Iff.rfl
@@ -611,9 +639,11 @@ theorem isKappaCentered_of_forall_isClub (hκ : κ.IsRegular) (hκ0 : ℵ₀ < �
 def IsKappaPseudoIntersection (κ : Cardinal.{u}) (b : Set κ.ord.ToType)
     (A : Set (Set κ.ord.ToType)) : Prop :=
   b ∈ largeSubsets κ ∧ ∀ a ∈ A, SubsetModSmall κ b a
+
 theorem isKappaPseudoIntersection_def (κ : Cardinal.{u}) (b : Set κ.ord.ToType)
     (A : Set (Set κ.ord.ToType)) :
     IsKappaPseudoIntersection κ b A = (b ∈ largeSubsets κ ∧ ∀ a ∈ A, SubsetModSmall κ b a) := rfl
+
 @[simp, grind =] theorem isKappaPseudoIntersection_iff {b : Set κ.ord.ToType}
     {A : Set (Set κ.ord.ToType)} :
     IsKappaPseudoIntersection κ b A ↔
@@ -622,9 +652,11 @@ theorem isKappaPseudoIntersection_def (κ : Cardinal.{u}) (b : Set κ.ord.ToType
 /-- A family `A` has a `κ`-pseudointersection. -/
 def HasKappaPseudoIntersection (κ : Cardinal.{u}) (A : Set (Set κ.ord.ToType)) : Prop :=
   ∃ b : Set κ.ord.ToType, IsKappaPseudoIntersection κ b A
+
 theorem hasKappaPseudoIntersection_def (κ : Cardinal.{u}) (A : Set (Set κ.ord.ToType)) :
     HasKappaPseudoIntersection κ A =
       (∃ b : Set κ.ord.ToType, IsKappaPseudoIntersection κ b A) := rfl
+
 @[simp, grind =] theorem hasKappaPseudoIntersection_iff {A : Set (Set κ.ord.ToType)} :
     HasKappaPseudoIntersection κ A ↔
       ∃ b : Set κ.ord.ToType, IsKappaPseudoIntersection κ b A := Iff.rfl

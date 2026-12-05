@@ -70,15 +70,21 @@ lemma crossProd3_def (u v : Vec3) : crossProd3 u v =
 
 @[simp, grind =] lemma crossProd3_apply_zero (u v : Vec3) :
     crossProd3 u v 0 = u 1 * v 2 - u 2 * v 1 := by rfl
+
 @[simp, grind =] lemma crossProd3_apply_one (u v : Vec3) :
     crossProd3 u v 1 = u 2 * v 0 - u 0 * v 2 := by rfl
+
 @[simp, grind =] lemma crossProd3_apply_two (u v : Vec3) :
     crossProd3 u v 2 = u 0 * v 1 - u 1 * v 0 := by rfl
+
 @[simp] lemma crossProd3_zero_left (v : Vec3) : crossProd3 0 v = 0 := by ext i; fin_cases i <;> simp
+
 @[simp] lemma crossProd3_zero_right (u : Vec3) : crossProd3 u 0 = 0 := by
   ext i; fin_cases i <;> simp
+
 @[simp] lemma crossProd3_self (u : Vec3) : crossProd3 u u = 0 := by
   ext i; fin_cases i <;> simp [mul_comm]
+
 private lemma norm_sq_crossProd3 (u v : Vec3) :
     ‖crossProd3 u v‖ ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 - ⟪u, v⟫ ^ 2 := by
   simp only [EuclideanSpace.norm_sq_eq, PiLp.inner_apply, Fin.sum_univ_three, Real.norm_eq_abs,
@@ -158,8 +164,10 @@ lemma sphereAngDeriv_def (d : Vec3 → Vec3) (i : Fin 3) (x : Vec3) : sphereAngD
 
 @[simp, grind =] lemma sphereAngDeriv_zero (d : Vec3 → Vec3) (x : Vec3) :
     sphereAngDeriv d 0 x = x 2 • weakSphereGrad d 1 x - x 1 • weakSphereGrad d 2 x := by rfl
+
 @[simp, grind =] lemma sphereAngDeriv_one (d : Vec3 → Vec3) (x : Vec3) :
     sphereAngDeriv d 1 x = x 0 • weakSphereGrad d 2 x - x 2 • weakSphereGrad d 0 x := by rfl
+
 @[simp, grind =] lemma sphereAngDeriv_two (d : Vec3 → Vec3) (x : Vec3) :
     sphereAngDeriv d 2 x = x 1 • weakSphereGrad d 0 x - x 0 • weakSphereGrad d 1 x := by rfl
 
@@ -261,9 +269,12 @@ lemma rotZMap_def (θ : ℝ) (x : Vec3) : rotZMap θ x = WithLp.toLp 2
 
 @[simp, grind =] lemma rotZMap_apply_zero (θ : ℝ) (x : Vec3) :
     rotZMap θ x 0 = Real.cos θ * x 0 - Real.sin θ * x 1 := by rfl
+
 @[simp, grind =] lemma rotZMap_apply_one (θ : ℝ) (x : Vec3) :
     rotZMap θ x 1 = Real.sin θ * x 0 + Real.cos θ * x 1 := by rfl
+
 @[simp, grind =] lemma rotZMap_apply_two (θ : ℝ) (x : Vec3) : rotZMap θ x 2 = x 2 := by rfl
+
 @[simp] lemma rotZMap_zero (x : Vec3) : rotZMap 0 x = x := by ext i; fin_cases i <;> simp
 
 /-! ### Private $L^2(\mathbb{S}^2)$ and Stone–Weierstrass helpers -/

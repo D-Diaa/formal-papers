@@ -327,7 +327,9 @@ def TernarySymbol.flip : TernarySymbol → TernarySymbol
   | .joker => .joker
 
 @[simp] theorem TernarySymbol.flip_zero : TernarySymbol.zero.flip = .one := by rfl
+
 @[simp] theorem TernarySymbol.flip_one : TernarySymbol.one.flip = .zero := by rfl
+
 @[simp] theorem TernarySymbol.flip_joker : TernarySymbol.joker.flip = .joker := by rfl
 
 @[simp] theorem TernarySymbol.flip_flip (s : TernarySymbol) : s.flip.flip = s := by
@@ -377,6 +379,7 @@ def TernarySymbol.ofBool (b : Bool) : TernarySymbol :=
   if b then .one else .zero
 
 @[simp] theorem TernarySymbol.ofBool_false : TernarySymbol.ofBool false = .zero := by rfl
+
 @[simp] theorem TernarySymbol.ofBool_true : TernarySymbol.ofBool true = .one := by rfl
 
 /-- Predicate asserting that binary word `w : Fin d → Bool` matches ternary word

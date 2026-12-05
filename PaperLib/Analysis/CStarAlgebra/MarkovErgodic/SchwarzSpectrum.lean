@@ -234,6 +234,7 @@ def IsHarmonicProj (Φ : A →ₗ[ℂ] A) (p : A) : Prop := IsStarProjection p �
 
 theorem isHarmonicProj_def {Φ : A →ₗ[ℂ] A} {p : A} :
     Φ.IsHarmonicProj p ↔ IsStarProjection p ∧ Φ p = p := Iff.rfl
+
 @[simp, grind =] theorem isHarmonicProj_iff {Φ : A →ₗ[ℂ] A} {p : A} :
     Φ.IsHarmonicProj p ↔ IsStarProjection p ∧ Φ p = p := Iff.rfl
 
@@ -244,6 +245,7 @@ def IsSubharmonicProj (Φ : A →ₗ[ℂ] A) (p : A) : Prop := IsStarProjection 
 
 theorem isSubharmonicProj_def {Φ : A →ₗ[ℂ] A} {p : A} :
     Φ.IsSubharmonicProj p ↔ IsStarProjection p ∧ p ≤ Φ p := Iff.rfl
+
 @[simp, grind =] theorem isSubharmonicProj_iff {Φ : A →ₗ[ℂ] A} {p : A} :
     Φ.IsSubharmonicProj p ↔ IsStarProjection p ∧ p ≤ Φ p := Iff.rfl
 
@@ -286,19 +288,23 @@ variable (φ : WeakDual ℂ A) (hφ : φ ∈ TauCeti.stateSpace A)
 
 /-- Inherited additive group structure on `FaithfulStateL2`. -/
 instance : AddCommGroup (FaithfulStateL2 φ hφ hfaith) := inferInstanceAs (AddCommGroup A)
+
 /-- Inherited $\mathbb{C}$-module structure on `FaithfulStateL2`. -/
 instance : Module ℂ (FaithfulStateL2 φ hφ hfaith) := inferInstanceAs (Module ℂ A)
+
 /-- Inherited finite-dimensionality on `FaithfulStateL2`. -/
 instance [FiniteDimensional ℂ A] : FiniteDimensional ℂ (FaithfulStateL2 φ hφ hfaith) :=
   inferInstanceAs (FiniteDimensional ℂ A)
 
 /-- Canonical linear equivalence from `A` to `FaithfulStateL2 φ hφ hfaith`. -/
 def toFaithfulStateL2 : A ≃ₗ[ℂ] FaithfulStateL2 φ hφ hfaith := LinearEquiv.refl ℂ A
+
 /-- Canonical linear equivalence from `FaithfulStateL2 φ hφ hfaith` to `A`. -/
 def ofFaithfulStateL2 : FaithfulStateL2 φ hφ hfaith ≃ₗ[ℂ] A := LinearEquiv.refl ℂ A
 
 @[simp] theorem toFaithfulStateL2_ofFaithfulStateL2 (x : FaithfulStateL2 φ hφ hfaith) :
     toFaithfulStateL2 φ hφ hfaith (ofFaithfulStateL2 φ hφ hfaith x) = x := rfl
+
 @[simp] theorem ofFaithfulStateL2_toFaithfulStateL2 (x : A) :
     ofFaithfulStateL2 φ hφ hfaith (toFaithfulStateL2 φ hφ hfaith x) = x := rfl
 
@@ -349,6 +355,7 @@ noncomputable instance instInnerProductSpaceCoreFaithfulStateL2 :
 /-- Normed additive group induced by `instInnerProductSpaceCoreFaithfulStateL2`. -/
 noncomputable instance : NormedAddCommGroup (FaithfulStateL2 φ hφ hfaith) :=
   InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℂ)
+
 /-- $\mathbb{C}$-Hilbert inner product space structure on `FaithfulStateL2`. -/
 noncomputable instance : InnerProductSpace ℂ (FaithfulStateL2 φ hφ hfaith) :=
   InnerProductSpace.ofCore _
@@ -1242,6 +1249,7 @@ noncomputable def diagSignChannel : M₂ →ₗ[ℂ] M₂ where
 
 theorem diagSignChannel_def (T : M₂) :
     diagSignChannel T = diagSignFinTwo * T * diagSignFinTwo := rfl
+
 @[simp, grind =] theorem diagSignChannel_apply (T : M₂) :
     diagSignChannel T = diagSignFinTwo * T * diagSignFinTwo := rfl
 
@@ -1377,6 +1385,7 @@ noncomputable def strictDepolarizingChannel : M₂ →ₗ[ℂ] M₂ :=
 theorem strictDepolarizingChannel_def (T : M₂) : strictDepolarizingChannel T =
     (1 / 2 : ℂ) • T + (1 / 2 : ℂ) • (normalizedTraceFinTwo T • 1) := by
   simp [strictDepolarizingChannel]; norm_num
+
 @[simp, grind =] theorem strictDepolarizingChannel_apply (T : M₂) : strictDepolarizingChannel T =
     (1 / 2 : ℂ) • T + (1 / 2 : ℂ) • (normalizedTraceFinTwo T • 1) :=
   strictDepolarizingChannel_def T

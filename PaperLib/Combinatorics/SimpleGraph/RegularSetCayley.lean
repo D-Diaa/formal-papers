@@ -821,6 +821,7 @@ end NonexistenceAndCyclic
 section PermThreeWitness
 
 private def permThreeS : Finset (Equiv.Perm (Fin 3)) := {Equiv.swap 0 1}
+
 private def permThreeC : Finset (Equiv.Perm (Fin 3)) :=
   {Equiv.swap 0 2, Equiv.swap 0 2 * Equiv.swap 0 1}
 

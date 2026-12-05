@@ -1312,6 +1312,7 @@ theorem ground_congruence_prime_five :
   refine ⟨graded_elementaryUpper_ne_one 5, cartanThree_eval_sl2_basis 5, ?_⟩
   rw [det_principal_id_two_mod_sq 5]
   norm_num
+
 /-- Concrete ground realization of Wagoner's coherent congruence thread, graded quotient
 cardinality $7^4 = 2401$, and mod-$49$ determinant-trace linearization over $\mathbb{Z}_7$
 (`\label{prop:clc-ground-realizations}`). -/

@@ -71,26 +71,34 @@ section Assemble
 variable [Fintype ι] (w : ι → P → ℂ)
 /-- Parameter-separable matrix assembly `∑ i, w i p • M i`. -/
 def paramSepAssemble (M : ι → Matrix m n ℂ) (p : P) : Matrix m n ℂ := ∑ i, w i p • M i
+
 theorem paramSepAssemble_def (M : ι → Matrix m n ℂ) (p : P) :
     paramSepAssemble w M p = ∑ i, w i p • M i := rfl
+
 @[simp, grind =] theorem paramSepAssemble_apply (M : ι → Matrix m n ℂ) (p : P) (a : m) (b : n) :
     paramSepAssemble w M p a b = ∑ i, w i p * M i a b := by
   simp [paramSepAssemble, Matrix.sum_apply, smul_eq_mul]
+
 @[simp] theorem paramSepAssemble_zero (p : P) :
     paramSepAssemble w (0 : ι → Matrix m n ℂ) p = 0 := by
   rw [paramSepAssemble_def]; exact Finset.sum_eq_zero fun _ _ ↦ by simp
+
 @[simp] theorem paramSepAssemble_add (M N : ι → Matrix m n ℂ) (p : P) :
     paramSepAssemble w (M + N) p = paramSepAssemble w M p + paramSepAssemble w N p := by
   simp only [paramSepAssemble_def, Pi.add_apply, smul_add, Finset.sum_add_distrib]
+
 @[simp] theorem paramSepAssemble_sub (M N : ι → Matrix m n ℂ) (p : P) :
     paramSepAssemble w (M - N) p = paramSepAssemble w M p - paramSepAssemble w N p := by
   simp only [paramSepAssemble_def, Pi.sub_apply, smul_sub, Finset.sum_sub_distrib]
+
 @[simp] theorem paramSepAssemble_smul (c : ℂ) (M : ι → Matrix m n ℂ) (p : P) :
     paramSepAssemble w (c • M) p = c • paramSepAssemble w M p := by
   ext a b; simp [paramSepAssemble_apply, Finset.mul_sum, mul_left_comm]
+
 theorem norm_paramSepAssemble_le [Fintype m] [Fintype n] (M : ι → Matrix m n ℂ) (p : P) :
     ‖paramSepAssemble w M p‖ ≤ ∑ i, ‖w i p‖ * ‖M i‖ :=
   (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_smul (w i p) (M i)).le)
+
 theorem map_star_paramSepAssemble (M : ι → Matrix m n ℂ) (p : P) :
     (paramSepAssemble w M p).map star =
       paramSepAssemble (fun i p ↦ star (w i p)) (fun i ↦ (M i).map star) p := by
@@ -99,27 +107,36 @@ end Assemble
 
 /-- Lift a tuple of real matrices entrywise to complex matrices via `Complex.ofReal`. -/
 def ofRealMatrixTuple (M : ι → Matrix m n ℝ) : ι → Matrix m n ℂ := fun i ↦ (M i).map Complex.ofReal
+
 theorem ofRealMatrixTuple_def (M : ι → Matrix m n ℝ) :
     ofRealMatrixTuple M = fun i ↦ (M i).map Complex.ofReal := rfl
+
 @[simp, grind =] theorem ofRealMatrixTuple_apply (M : ι → Matrix m n ℝ) (i : ι) (a : m) (b : n) :
     ofRealMatrixTuple M i a b = (M i a b : ℂ) := rfl
+
 @[simp] theorem ofRealMatrixTuple_zero : ofRealMatrixTuple (0 : ι → Matrix m n ℝ) = 0 := by
   ext i a b; simp [ofRealMatrixTuple]
+
 @[simp] theorem ofRealMatrixTuple_add (M N : ι → Matrix m n ℝ) :
     ofRealMatrixTuple (M + N) = ofRealMatrixTuple M + ofRealMatrixTuple N := by
   ext i a b; simp [ofRealMatrixTuple]
+
 @[simp] theorem ofRealMatrixTuple_smul (c : ℝ) (M : ι → Matrix m n ℝ) :
     ofRealMatrixTuple (c • M) = c • ofRealMatrixTuple M := by
   ext i a b; simp [ofRealMatrixTuple, Complex.real_smul]
+
 theorem map_star_ofRealMatrixTuple (M : ι → Matrix m n ℝ) (i : ι) :
     (ofRealMatrixTuple M i).map star = ofRealMatrixTuple M i := by
   ext a b; simp [ofRealMatrixTuple]
+
 theorem norm_ofRealMatrixTuple [Fintype m] [Fintype n] (M : ι → Matrix m n ℝ) (i : ι) :
     ‖ofRealMatrixTuple M i‖ = ‖M i‖ := frobenius_norm_map_eq (M i) Complex.ofReal Complex.norm_real
+
 theorem map_star_paramSepAssemble_ofRealMatrixTuple [Fintype ι] (w : ι → P → ℂ)
     (M : ι → Matrix m n ℝ) (p : P) : (paramSepAssemble w (ofRealMatrixTuple M) p).map star =
       paramSepAssemble (fun i p ↦ star (w i p)) (ofRealMatrixTuple M) p := by
   rw [map_star_paramSepAssemble]; congr 1; funext i; exact map_star_ofRealMatrixTuple M i
+
 theorem conjTranspose_paramSepAssemble_ofRealMatrixTuple [Fintype ι] (w : ι → P → ℂ)
     (M : ι → Matrix m n ℝ) (p : P) : (paramSepAssemble w (ofRealMatrixTuple M) p)ᴴ =
       paramSepAssemble (fun i p ↦ star (w i p)) (ofRealMatrixTuple (fun i ↦ (M i)ᵀ)) p := by
@@ -133,8 +150,10 @@ variable [Fintype ιA] [Fintype r] [DecidableEq r]
 /-- Primal state `x(p) = A(p)⁻¹ * B(p)` of a parameter-separable matrix model. -/
 def paramSepState [Fintype ιB] (p : P) : Matrix r nIn ℂ :=
   (paramSepAssemble α A p)⁻¹ * paramSepAssemble β B p
+
 theorem paramSepState_def [Fintype ιB] (p : P) :
     paramSepState α β A B p = (paramSepAssemble α A p)⁻¹ * paramSepAssemble β B p := rfl
+
 theorem paramSepAssemble_mul_paramSepState [Fintype ιB] (p : P)
     (hA : IsUnit (paramSepAssemble α A p)) :
     paramSepAssemble α A p * paramSepState α β A B p = paramSepAssemble β B p := by
@@ -144,12 +163,15 @@ theorem paramSepAssemble_mul_paramSepState [Fintype ιB] (p : P)
 /-- Dual state `x_d(p) = (A(p)ᴴ)⁻¹ * C(p)ᴴ` of a parameter-separable matrix model. -/
 def paramSepDualState [Fintype ιC] (p : P) : Matrix r nOut ℂ :=
   (paramSepAssemble α A p)ᴴ⁻¹ * (paramSepAssemble γ C p)ᴴ
+
 theorem paramSepDualState_def [Fintype ιC] (p : P) :
     paramSepDualState α γ A C p = (paramSepAssemble α A p)ᴴ⁻¹ * (paramSepAssemble γ C p)ᴴ := rfl
+
 theorem conjTranspose_paramSepDualState [Fintype ιC] (p : P) :
     (paramSepDualState α γ A C p)ᴴ = paramSepAssemble γ C p * (paramSepAssemble α A p)⁻¹ := by
   rw [paramSepDualState_def, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
     ← Matrix.conjTranspose_nonsing_inv, Matrix.conjTranspose_conjTranspose]
+
 theorem conjTranspose_paramSepAssemble_mul_dualState [Fintype ιC] (p : P)
     (hA : IsUnit (paramSepAssemble α A p)) :
     (paramSepAssemble α A p)ᴴ * paramSepDualState α γ A C p = (paramSepAssemble γ C p)ᴴ := by
@@ -160,8 +182,10 @@ theorem conjTranspose_paramSepAssemble_mul_dualState [Fintype ιC] (p : P)
 /-- Output `ŷ(p) = C(p) * x(p)` of a parameter-separable matrix model. -/
 def paramSepOutput [Fintype ιB] [Fintype ιC] (p : P) : Matrix nOut nIn ℂ :=
   paramSepAssemble γ C p * paramSepState α β A B p
+
 theorem paramSepOutput_def [Fintype ιB] [Fintype ιC] (p : P) :
     paramSepOutput α β γ A B C p = paramSepAssemble γ C p * paramSepState α β A B p := rfl
+
 theorem paramSepOutput_eq_dualState_conjTranspose_mul [Fintype ιB] [Fintype ιC] (p : P) :
     paramSepOutput α β γ A B C p = (paramSepDualState α γ A C p)ᴴ * paramSepAssemble β B p := by
   rw [paramSepOutput_def, paramSepState_def, conjTranspose_paramSepDualState, Matrix.mul_assoc]
@@ -178,10 +202,13 @@ section ComplexSq
 variable (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ) (C : ιC → Matrix nOut r ℂ)
 /-- Squared `L²(μ)` Frobenius error `∫ p, ‖y p - paramSepOutput α β γ A B C p‖ ^ 2 ∂μ`. -/
 def paramSepSqError : ℝ := ∫ p, ‖y p - paramSepOutput α β γ A B C p‖ ^ 2 ∂μ
+
 theorem paramSepSqError_def :
     paramSepSqError α β γ y μ A B C = ∫ p, ‖y p - paramSepOutput α β γ A B C p‖ ^ 2 ∂μ := rfl
+
 theorem paramSepSqError_nonneg : 0 ≤ paramSepSqError α β γ y μ A B C :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 theorem paramSepSqError_eq_zero_iff
     (hint : Integrable (fun p ↦ ‖y p - paramSepOutput α β γ A B C p‖ ^ 2) μ) :
     paramSepSqError α β γ y μ A B C = 0 ↔ paramSepOutput α β γ A B C =ᵐ[μ] y := by
@@ -195,10 +222,13 @@ variable (A : ιA → Matrix r r ℝ) (B : ιB → Matrix r nIn ℝ) (C : ιC �
 /-- Squared `L²(μ)` Frobenius error for real coefficient matrix tuples lifted to `ℂ`. -/
 def paramSepRealSqError : ℝ :=
   paramSepSqError α β γ y μ (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C)
+
 theorem paramSepRealSqError_def : paramSepRealSqError α β γ y μ A B C = paramSepSqError α β γ y μ
     (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) := rfl
+
 theorem paramSepRealSqError_nonneg : 0 ≤ paramSepRealSqError α β γ y μ A B C :=
   paramSepSqError_nonneg _ _ _ _ _ _ _ _
+
 theorem paramSepRealSqError_eq_zero_iff (hint : Integrable (fun p ↦ ‖y p - paramSepOutput α β γ
     (ofRealMatrixTuple A) (ofRealMatrixTuple B) (ofRealMatrixTuple C) p‖ ^ 2) μ) :
     paramSepRealSqError α β γ y μ A B C = 0 ↔ paramSepOutput α β γ
@@ -428,20 +458,26 @@ variable [MeasurableSpace P] (α : ιA → P → ℂ) (β : ιB → P → ℂ) (
 /-- Complex gradient of `paramSepSqError` with respect to `C k`. -/
 def paramSepGradC (k : ιC) : Matrix nOut r ℂ := (2 : ℂ) • ∫ p, (star (γ k p)) •
   ((paramSepOutput α β γ A B C p - y p) * (paramSepState α β A B p)ᴴ) ∂μ
+
 theorem paramSepGradC_def (k : ιC) : paramSepGradC α β γ y μ A B C k = (2 : ℂ) • ∫ p,
     (star (γ k p)) • ((paramSepOutput α β γ A B C p - y p) * (paramSepState α β A B p)ᴴ) ∂μ := rfl
+
 /-- Complex gradient of `paramSepSqError` with respect to `B j`. -/
 def paramSepGradB (j : ιB) : Matrix r nIn ℂ := (2 : ℂ) • ∫ p, (star (β j p)) •
   (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p)) ∂μ
+
 theorem paramSepGradB_def (j : ιB) : paramSepGradB α β γ y μ A B C j = (2 : ℂ) • ∫ p,
     (star (β j p)) • (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p)) ∂μ := rfl
+
 /-- Complex gradient of `paramSepSqError` with respect to `A i`. -/
 def paramSepGradA (i : ιA) : Matrix r r ℂ := (-2 : ℂ) • ∫ p, (star (α i p)) •
   (paramSepDualState α γ A C p * (paramSepOutput α β γ A B C p - y p) *
     (paramSepState α β A B p)ᴴ) ∂μ
+
 theorem paramSepGradA_def (i : ιA) : paramSepGradA α β γ y μ A B C i = (-2 : ℂ) • ∫ p,
     (star (α i p)) • (paramSepDualState α γ A C p *
       (paramSepOutput α β γ A B C p - y p) * (paramSepState α β A B p)ᴴ) ∂μ := rfl
+
 theorem paramSepGradA_eq_two_smul (i : ιA) : paramSepGradA α β γ y μ A B C i = (2 : ℂ) • ∫ p,
     (star (α i p)) • (paramSepDualState α γ A C p *
       (y p - paramSepOutput α β γ A B C p) * (paramSepState α β A B p)ᴴ) ∂μ := by
@@ -455,26 +491,32 @@ variable (α : ιA → P → ℂ) (β : ιB → P → ℂ) (γ : ιC → P → �
 /-- Sum of squared weighted inverse norms `∑ j, ∑ k, (‖β j p‖ * ‖γ k p‖ * ‖A(p)⁻¹‖)²`. -/
 def paramSepWeightedSqSum (A : ιA → Matrix r r ℂ) (p : P) : ℝ :=
   ∑ j : ιB, ∑ k : ιC, (‖β j p‖ * ‖γ k p‖ * ‖(paramSepAssemble α A p)⁻¹‖) ^ 2
+
 theorem paramSepWeightedSqSum_def (A : ιA → Matrix r r ℂ) (p : P) :
     paramSepWeightedSqSum α β γ A p =
       ∑ j : ιB, ∑ k : ιC, (‖β j p‖ * ‖γ k p‖ * ‖(paramSepAssemble α A p)⁻¹‖) ^ 2 := rfl
+
 /-- `paramSepWeightedSqSum` is everywhere nonnegative. -/
 theorem paramSepWeightedSqSum_nonneg (A : ιA → Matrix r r ℂ) (p : P) :
     0 ≤ paramSepWeightedSqSum α β γ A p :=
   Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+
 private theorem norm_state_le (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ) (p : P) :
     ‖paramSepState α β A B p‖ ≤ ‖(paramSepAssemble α A p)⁻¹‖ * ∑ j, ‖β j p‖ * ‖B j‖ :=
   (frobenius_norm_mul _ _).trans
     (mul_le_mul_of_nonneg_left (norm_paramSepAssemble_le β B p) (norm_nonneg _))
+
 private theorem norm_dualState_le (A : ιA → Matrix r r ℂ) (C : ιC → Matrix nOut r ℂ) (p : P) :
     ‖paramSepDualState α γ A C p‖ ≤ ‖(paramSepAssemble α A p)⁻¹‖ * ∑ k, ‖γ k p‖ * ‖C k‖ :=
   (frobenius_norm_mul _ _).trans (by
     rw [← Matrix.conjTranspose_nonsing_inv, frobenius_norm_conjTranspose,
       frobenius_norm_conjTranspose]; gcongr; exact norm_paramSepAssemble_le γ C p)
+
 private theorem sq_sum_prod_le {f g : ιB → ιC → ℝ} :
     (∑ j, ∑ k, f j k * g j k) ^ 2 ≤ (∑ j, ∑ k, (f j k) ^ 2) * (∑ j, ∑ k, (g j k) ^ 2) := by
   simpa only [Fintype.sum_prod_type] using Finset.sum_mul_sq_le_sq_mul_sq
     (Finset.univ : Finset (ιB × ιC)) (fun q ↦ f q.1 q.2) (fun q ↦ g q.1 q.2)
+
 omit [Fintype ιC] in
 private theorem norm_gamma_mul_state_sq_le_row (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (k : ιC) (p : P) : (‖γ k p‖ * ‖paramSepState α β A B p‖) ^ 2 ≤
@@ -483,6 +525,7 @@ private theorem norm_gamma_mul_state_sq_le_row (A : ιA → Matrix r r ℂ) (B :
     (norm_nonneg _)).trans_eq (by
       simp_rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring)) 2).trans
     (Finset.sum_mul_sq_le_sq_mul_sq _ _ _)
+
 /-- Squared norm bound for `‖γ k p‖ * ‖paramSepState α β A B p‖` via `paramSepWeightedSqSum`. -/
 theorem norm_gamma_mul_paramSepState_sq_le (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (k : ιC) (p : P) :
@@ -492,6 +535,7 @@ theorem norm_gamma_mul_paramSepState_sq_le (A : ιA → Matrix r r ℂ) (B : ιB
     (Finset.sum_le_sum fun j _ ↦ Finset.single_le_sum
       (f := fun k' ↦ (‖β j p‖ * ‖γ k' p‖ * ‖(paramSepAssemble α A p)⁻¹‖) ^ 2)
       (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ k)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 omit [Fintype ιB] in
 private theorem norm_beta_mul_dualState_sq_le_col (A : ιA → Matrix r r ℂ) (C : ιC → Matrix nOut r ℂ)
     (j : ιB) (p : P) : (‖β j p‖ * ‖paramSepDualState α γ A C p‖) ^ 2 ≤
@@ -500,6 +544,7 @@ private theorem norm_beta_mul_dualState_sq_le_col (A : ιA → Matrix r r ℂ) (
     (norm_nonneg _)).trans_eq (by
       simp_rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring)) 2).trans
     (Finset.sum_mul_sq_le_sq_mul_sq _ _ _)
+
 /-- Squared norm bound for `‖β j p‖ * ‖paramSepDualState α γ A C p‖` via `paramSepWeightedSqSum`. -/
 theorem norm_beta_mul_paramSepDualState_sq_le (A : ιA → Matrix r r ℂ) (C : ιC → Matrix nOut r ℂ)
     (j : ιB) (p : P) :
@@ -510,6 +555,7 @@ theorem norm_beta_mul_paramSepDualState_sq_le (A : ιA → Matrix r r ℂ) (C : 
       (f := fun j' ↦ ∑ k, (‖β j' p‖ * ‖γ k p‖ * ‖(paramSepAssemble α A p)⁻¹‖) ^ 2)
       (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
     (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
 private theorem double_sum_bound (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (C : ιC → Matrix nOut r ℂ) (p : P) :
     (∑ j, ‖β j p‖ * ‖B j‖) * (∑ k, ‖γ k p‖ * ‖C k‖) * ‖(paramSepAssemble α A p)⁻¹‖ =
@@ -517,6 +563,7 @@ private theorem double_sum_bound (A : ιA → Matrix r r ℂ) (B : ιB → Matri
   simp_rw [Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Squared Frobenius norm bound for `paramSepOutput` via `paramSepWeightedSqSum`. -/
 theorem norm_paramSepOutput_sq_le (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (C : ιC → Matrix nOut r ℂ) (p : P) : ‖paramSepOutput α β γ A B C p‖ ^ 2 ≤
@@ -525,6 +572,7 @@ theorem norm_paramSepOutput_sq_le (A : ιA → Matrix r r ℂ) (B : ιB → Matr
     (norm_paramSepAssemble_le γ C p) (norm_state_le α β A B p) (norm_nonneg _)
     (Finset.sum_nonneg fun _ _ ↦ by positivity))).trans_eq
     (by rw [← double_sum_bound α β γ A B C p]; ring)) 2).trans sq_sum_prod_le
+
 /-- Squared norm bound for `‖α i p‖ * ‖x_d(p)‖ * ‖x(p)‖` via `paramSepWeightedSqSum`. -/
 theorem norm_alpha_dualState_state_sq_le (A : ιA → Matrix r r ℂ) (B : ιB → Matrix r nIn ℂ)
     (C : ιC → Matrix nOut r ℂ) (i : ιA) (p : P) :
@@ -549,10 +597,12 @@ private theorem aestronglyMeasurable_mul {l m n : Type*} [Fintype m] {μ : Measu
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
     AEStronglyMeasurable (fun p ↦ f p * g p) μ :=
   (continuous_fst.matrix_mul continuous_snd).comp_aestronglyMeasurable (hf.prodMk hg)
+
 private theorem aestronglyMeasurable_conjTranspose {m n : Type*} {μ : Measure P}
     {f : P → Matrix m n ℂ} (hf : AEStronglyMeasurable f μ) :
     AEStronglyMeasurable (fun p ↦ (f p)ᴴ) μ :=
   continuous_id.matrix_conjTranspose.comp_aestronglyMeasurable hf
+
 omit [Fintype nIn] in
 /-- `paramSepState α β A B` is a.e. strongly measurable when `α` and `β` are. -/
 theorem aestronglyMeasurable_paramSepState {α : ιA → P → ℂ} {β : ιB → P → ℂ}
@@ -561,6 +611,7 @@ theorem aestronglyMeasurable_paramSepState {α : ιA → P → ℂ} {β : ιB �
     AEStronglyMeasurable (paramSepState α β A B) μ :=
   aestronglyMeasurable_mul (aestronglyMeasurable_inv_paramSepAssemble hα A)
     (aestronglyMeasurable_paramSepAssemble hβ B)
+
 omit [Fintype nOut] in
 /-- `paramSepDualState α γ A C` is a.e. strongly measurable when `α` and `γ` are. -/
 theorem aestronglyMeasurable_paramSepDualState {α : ιA → P → ℂ} {γ : ιC → P → ℂ}
@@ -573,6 +624,7 @@ theorem aestronglyMeasurable_paramSepDualState {α : ιA → P → ℂ} {γ : ι
   exact aestronglyMeasurable_mul (aestronglyMeasurable_conjTranspose
     (aestronglyMeasurable_inv_paramSepAssemble hα A))
     (aestronglyMeasurable_conjTranspose (aestronglyMeasurable_paramSepAssemble hγ C))
+
 omit [Fintype nIn] [Fintype nOut] in
 /-- `paramSepOutput α β γ A B C` is a.e. strongly measurable when `α, β, γ` are. -/
 theorem aestronglyMeasurable_paramSepOutput {α : ιA → P → ℂ} {β : ιB → P → ℂ}
@@ -646,12 +698,14 @@ theorem integrable_weighted_output_mul_state_conjTranspose (B : ιB → Matrix r
       (paramSepOutput α β γ A B C p * (paramSepState α β A B p)ᴴ)) μ :=
   integrable_gradC_term B k hAdm (aestronglyMeasurable_paramSepOutput hAdm.2 hAdm.3 hAdm.4 A B C)
     (integrable_paramSepOutput_sq B C hAdm)
+
 omit [Fintype ιC] in
 /-- Integrability of the weighted target term `(star (γ k p)) • (y(p) * x(p)ᴴ)`. -/
 theorem integrable_weighted_target_mul_state_conjTranspose (B : ιB → Matrix r nIn ℂ) (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ A) :
     Integrable (fun p ↦ (star (γ k p)) • (y p * (paramSepState α β A B p)ᴴ)) μ :=
   integrable_gradC_term B k hAdm hAdm.1 hAdm.5
+
 /-- Integrability of the `C`-gradient integrand under admissibility. -/
 theorem integrable_paramSepGradC (B : ιB → Matrix r nIn ℂ) (C : ιC → Matrix nOut r ℂ) (k : ιC)
     (hAdm : IsParamSepAdmissible α β γ y μ A) : Integrable (fun p ↦ (star (γ k p)) •
@@ -682,12 +736,14 @@ theorem integrable_weighted_dualState_mul_output (B : ιB → Matrix r nIn ℂ)
       (paramSepDualState α γ A C p * paramSepOutput α β γ A B C p)) μ :=
   integrable_gradB_term C j hAdm (aestronglyMeasurable_paramSepOutput hAdm.2 hAdm.3 hAdm.4 A B C)
     (integrable_paramSepOutput_sq B C hAdm)
+
 omit [Fintype ιB] in
 /-- Integrability of the weighted target term `(star (β j p)) • (x_d(p) * y(p))`. -/
 theorem integrable_weighted_dualState_mul_target (C : ιC → Matrix nOut r ℂ) (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ A) :
     Integrable (fun p ↦ (star (β j p)) • (paramSepDualState α γ A C p * y p)) μ :=
   integrable_gradB_term C j hAdm hAdm.1 hAdm.5
+
 /-- Integrability of the `B`-gradient integrand under admissibility. -/
 theorem integrable_paramSepGradB (B : ιB → Matrix r nIn ℂ) (C : ιC → Matrix nOut r ℂ) (j : ιB)
     (hAdm : IsParamSepAdmissible α β γ y μ A) : Integrable (fun p ↦ (star (β j p)) •
@@ -736,12 +792,14 @@ theorem integrable_weighted_dualState_mul_output_mul_state_conjTranspose
         (paramSepState α β A B p)ᴴ)) μ :=
   integrable_gradA_term B C i hAdm (aestronglyMeasurable_paramSepOutput hAdm.2 hAdm.3 hAdm.4 A B C)
     (integrable_paramSepOutput_sq B C hAdm)
+
 /-- Integrability of the weighted target term `(star (α i p)) • (x_d(p) * y(p) * x(p)ᴴ)`. -/
 theorem integrable_weighted_dualState_mul_target_mul_state_conjTranspose
     (B : ιB → Matrix r nIn ℂ) (C : ιC → Matrix nOut r ℂ) (i : ιA)
     (hAdm : IsParamSepAdmissible α β γ y μ A) : Integrable (fun p ↦ (star (α i p)) •
       (paramSepDualState α γ A C p * y p * (paramSepState α β A B p)ᴴ)) μ :=
   integrable_gradA_term B C i hAdm hAdm.1 hAdm.5
+
 /-- Integrability of the `A`-gradient integrand under admissibility. -/
 theorem integrable_paramSepGradA (B : ιB → Matrix r nIn ℂ) (C : ιC → Matrix nOut r ℂ) (i : ιA)
     (hAdm : IsParamSepAdmissible α β γ y μ A) : Integrable (fun p ↦ (star (α i p)) •

@@ -38,20 +38,27 @@ namespace List
 variable {α : Type*}
 /-- A language `L : Set (List α)` is reversal-invariant if `w.reverse ∈ L` whenever `w ∈ L`. -/
 def IsReversalInvariant (L : Set (List α)) : Prop := ∀ w ∈ L, w.reverse ∈ L
+
 theorem isReversalInvariant_def (L : Set (List α)) :
     IsReversalInvariant L = ∀ w ∈ L, w.reverse ∈ L := rfl
+
 @[simp, grind =] theorem isReversalInvariant_iff {L : Set (List α)} :
     IsReversalInvariant L ↔ ∀ w ∈ L, w.reverse ∈ L := Iff.rfl
+
 /-- Under reversal invariance, `w.reverse ∈ L` holds if and only if `w ∈ L`. -/
 theorem IsReversalInvariant.mem_reverse_iff {L : Set (List α)} (hL : IsReversalInvariant L)
     {w : List α} : w.reverse ∈ L ↔ w ∈ L :=
   ⟨fun hw ↦ by simpa only [reverse_reverse] using hL w.reverse hw, fun hw ↦ hL w hw⟩
+
 /-- A language `L : Set (List α)` is invariant under `f : α → α` if `w ∈ L → w.map f ∈ L`. -/
 def IsMapInvariant (f : α → α) (L : Set (List α)) : Prop := ∀ w ∈ L, w.map f ∈ L
+
 theorem isMapInvariant_def (f : α → α) (L : Set (List α)) :
     IsMapInvariant f L = ∀ w ∈ L, w.map f ∈ L := rfl
+
 @[simp, grind =] theorem isMapInvariant_iff {f : α → α} {L : Set (List α)} :
     IsMapInvariant f L ↔ ∀ w ∈ L, w.map f ∈ L := Iff.rfl
+
 /-- For an involutive letter map `f`, invariance of `L` under `f` implies `w.map f ∈ L ↔ w ∈ L`. -/
 theorem IsMapInvariant.mem_map_iff {f : α → α} {L : Set (List α)} (hL : IsMapInvariant f L)
     (hf : Function.Involutive f) {w : List α} : w.map f ∈ L ↔ w ∈ L := by
@@ -69,12 +76,15 @@ variable {α : Type*}
 def ConcatStreamsTo (u : ℕ → List α) (y : ℕ → α) : Prop :=
   (∀ M : ℕ, List.infPrefix y ((List.range M).flatMap u).length = (List.range M).flatMap u) ∧
     ∀ N : ℕ, ∃ M : ℕ, N ≤ ((List.range M).flatMap u).length
+
 theorem concatStreamsTo_def (u : ℕ → List α) (y : ℕ → α) : ConcatStreamsTo u y =
     ((∀ M : ℕ, List.infPrefix y ((List.range M).flatMap u).length = (List.range M).flatMap u) ∧
       ∀ N : ℕ, ∃ M : ℕ, N ≤ ((List.range M).flatMap u).length) := rfl
+
 @[simp, grind =] theorem concatStreamsTo_iff {u : ℕ → List α} {y : ℕ → α} : ConcatStreamsTo u y ↔
     (∀ M : ℕ, List.infPrefix y ((List.range M).flatMap u).length = (List.range M).flatMap u) ∧
       ∀ N : ℕ, ∃ M : ℕ, N ≤ ((List.range M).flatMap u).length := Iff.rfl
+
 /-- At most one right-infinite word `y` can be the infinite concatenation of `u : ℕ → List α`. -/
 theorem ConcatStreamsTo.eq {u : ℕ → List α} {y₁ y₂ : ℕ → α}
     (h₁ : ConcatStreamsTo u y₁) (h₂ : ConcatStreamsTo u y₂) : y₁ = y₂ := by
@@ -82,6 +92,7 @@ theorem ConcatStreamsTo.eq {u : ℕ → List α} {y₁ y₂ : ℕ → α}
   have hn : n < ((List.range M).flatMap u).length := by omega
   have hget := congrArg (fun l ↦ l[n]?) ((h₁.1 M).trans (h₂.1 M).symm)
   simpa only [List.getElem?_infPrefix, hn, ↓reduceIte, Option.some.injEq] using hget
+
 private lemma le_length_flatMap_range_of_ne_nil {u : ℕ → List α} (hu : ∀ m : ℕ, u m ≠ []) :
     ∀ M : ℕ, M ≤ ((List.range M).flatMap u).length
   | 0 => Nat.zero_le _
@@ -89,17 +100,20 @@ private lemma le_length_flatMap_range_of_ne_nil {u : ℕ → List α} (hu : ∀ 
     have hpos := List.length_pos_iff.mpr (hu M); have ih := le_length_flatMap_range_of_ne_nil hu M
     rw [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
       List.append_nil, List.length_append]; omega
+
 /-- When every block `u m` is non-empty, `ConcatStreamsTo u y` reduces to prefix agreement. -/
 theorem concatStreamsTo_iff_of_ne_nil {u : ℕ → List α} {y : ℕ → α} (hu : ∀ m : ℕ, u m ≠ []) :
     ConcatStreamsTo u y ↔
       ∀ M : ℕ, List.infPrefix y ((List.range M).flatMap u).length = (List.range M).flatMap u :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun N ↦ ⟨N, le_length_flatMap_range_of_ne_nil hu N⟩⟩⟩
+
 private lemma length_flatMap_range_of_length_eq {u : ℕ → List α} {L : ℕ}
     (hu : ∀ m : ℕ, (u m).length = L) : ∀ M : ℕ, ((List.range M).flatMap u).length = L * M
   | 0 => by simp
   | M + 1 => by
     rw [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
       List.length_append, length_flatMap_range_of_length_eq hu M, hu M, Nat.mul_succ]
+
 /-- For uniform positive block length `L`, `ConcatStreamsTo u y` holds iff every `m`-th slice of
 length `L` in `y` equals `u m`. -/
 theorem concatStreamsTo_iff_of_length_eq {u : ℕ → List α} {y : ℕ → α} {L : ℕ}
@@ -130,20 +144,25 @@ def multLengthSubmonoid (k : ℕ) (α : Type*) : Submonoid (FreeMonoid α) where
   one_mem' := by simp
   mul_mem' {x y} hx hy := by
     simpa only [Set.mem_ofPred_eq, toList_mul, List.length_append] using Nat.dvd_add hx hy
+
 @[simp, grind =] theorem mem_multLengthSubmonoid_iff {k : ℕ} {w : FreeMonoid α} :
     w ∈ multLengthSubmonoid k α ↔ k ∣ w.toList.length := Iff.rfl
+
 /-- The submonoid of `FreeMonoid α` consisting of words of even length. -/
 def evenLengthSubmonoid (α : Type*) : Submonoid (FreeMonoid α) where
   carrier := {w : FreeMonoid α | Even w.toList.length}
   one_mem' := by simp
   mul_mem' {x y} hx hy := by
     simpa only [Set.mem_ofPred_eq, toList_mul, List.length_append] using hx.add hy
+
 @[simp, grind =] theorem mem_evenLengthSubmonoid_iff {w : FreeMonoid α} :
     w ∈ evenLengthSubmonoid α ↔ Even w.toList.length := Iff.rfl
+
 /-- The even-length submonoid coincides with `multLengthSubmonoid 2 α`. -/
 theorem evenLengthSubmonoid_eq_multLengthSubmonoid_two (α : Type*) :
     evenLengthSubmonoid α = multLengthSubmonoid 2 α := by
   ext w; simp only [mem_evenLengthSubmonoid_iff, mem_multLengthSubmonoid_iff, even_iff_two_dvd]
+
 private lemma length_apply_ofList_mod_eq {σ : Monoid.End (FreeMonoid α)} {k r : ℕ}
     (h : ∀ a : α, (σ (.of a)).toList.length % k = r) :
     ∀ l : List α, (σ (ofList l)).toList.length % k = (l.length * r) % k
@@ -153,6 +172,7 @@ private lemma length_apply_ofList_mod_eq {σ : Monoid.End (FreeMonoid α)} {k r 
     rw [ofList_cons, map_mul, toList_mul, List.length_append, Nat.add_mod, h a,
       length_apply_ofList_mod_eq h t, List.length_cons, Nat.succ_mul, add_comm (t.length * r) r,
       Nat.add_mod r (t.length * r) k, hr]
+
 /-- If every letter image `σ (.of a)` has length congruent to `r` modulo `k`, then `σ` preserves
 `multLengthSubmonoid k α`. -/
 theorem mapsTo_multLengthSubmonoid_of_mod_eq {σ : Monoid.End (FreeMonoid α)} {k r : ℕ}
@@ -162,6 +182,7 @@ theorem mapsTo_multLengthSubmonoid_of_mod_eq {σ : Monoid.End (FreeMonoid α)} {
   rw [mem_multLengthSubmonoid_iff] at hw ⊢; rcases hw with ⟨q, hq⟩; apply Nat.dvd_of_mod_eq_zero
   have hmod := length_apply_ofList_mod_eq h w.toList
   rw [ofList_toList, hq, mul_assoc] at hmod; rw [hmod, Nat.mul_mod_right]
+
 /-- A word morphism `σ` preserves `evenLengthSubmonoid α` iff all letter images `σ (.of a)` share
 the same length parity modulo `2`. -/
 theorem mapsTo_evenLengthSubmonoid_iff {σ : Monoid.End (FreeMonoid α)} :
@@ -177,38 +198,47 @@ theorem mapsTo_evenLengthSubmonoid_iff {σ : Monoid.End (FreeMonoid α)} :
     · intro x hx; rcases Submonoid.mem_map.mp hx with ⟨w, _, rfl⟩
       have : IsEmpty α := not_nonempty_iff.mp hne
       rw [Subsingleton.elim w 1, map_one]; exact one_mem _
+
 private lemma end_pow_succ_apply {M : Type*} [Monoid M] (σ : Monoid.End M) (n : ℕ) (x : M) :
     σ ((σ ^ n) x) = (σ ^ (n + 1)) x := by rw [pow_succ']; rfl
+
 private lemma toList_hom_ofList {β F : Type*} [FunLike F (FreeMonoid α) (FreeMonoid β)]
     [MonoidHomClass F (FreeMonoid α) (FreeMonoid β)] (σ : F) :
     ∀ l : List α, (σ (ofList l)).toList = l.flatMap (fun a ↦ (σ (.of a)).toList)
   | [] => by simp
   | a :: t => by rw [ofList_cons, map_mul, toList_mul, List.flatMap_cons, toList_hom_ofList σ t]
+
 private lemma toList_hom_infPrefix {β F : Type*} [FunLike F (FreeMonoid α) (FreeMonoid β)]
     [MonoidHomClass F (FreeMonoid α) (FreeMonoid β)] (σ : F) (x : ℕ → α) (M : ℕ) :
     (σ (ofList (List.infPrefix x M))).toList =
       (List.range M).flatMap (fun m ↦ (σ (.of (x m))).toList) := by
   rw [List.infPrefix_def, toList_hom_ofList, List.flatMap_map]
+
 private lemma prefix_toList_hom_of_prefix {β F : Type*} [FunLike F (FreeMonoid α) (FreeMonoid β)]
     [MonoidHomClass F (FreeMonoid α) (FreeMonoid β)] (σ : F) {u v : List α} (huv : u <+: v) :
     (σ (ofList u)).toList <+: (σ (ofList v)).toList := by
   rcases huv with ⟨t, rfl⟩; rw [ofList_append, map_mul, toList_mul]; exact List.prefix_append _ _
+
 private lemma infPrefix_eq_of_prefix_infPrefix {x : ℕ → α} {u : List α} {K : ℕ}
     (h : u <+: List.infPrefix x K) : List.infPrefix x u.length = u := by
   have hle : u.length ≤ K := by have := h.length_le; rwa [List.length_infPrefix] at this
   rcases h with ⟨t, ht⟩
   simpa only [List.infPrefix_take, Nat.min_eq_left hle, List.take_left] using
     congrArg (List.take u.length) ht.symm
+
 /-- A right-infinite word `x : ℕ → α` is an infinite fixed point of `σ : Monoid.End (FreeMonoid α)`
 if concatenating `(σ (.of (x m))).toList` for `m = 0, 1, 2, ...` streams to `x`. -/
 def IsInfiniteFixedPoint (σ : Monoid.End (FreeMonoid α)) (x : ℕ → α) : Prop :=
   InfiniteWord.ConcatStreamsTo (fun m ↦ (σ (.of (x m))).toList) x
+
 theorem isInfiniteFixedPoint_def (σ : Monoid.End (FreeMonoid α)) (x : ℕ → α) :
     IsInfiniteFixedPoint σ x =
       InfiniteWord.ConcatStreamsTo (fun m ↦ (σ (.of (x m))).toList) x := rfl
+
 @[simp, grind =] theorem isInfiniteFixedPoint_iff {σ : Monoid.End (FreeMonoid α)} {x : ℕ → α} :
     IsInfiniteFixedPoint σ x ↔
       InfiniteWord.ConcatStreamsTo (fun m ↦ (σ (.of (x m))).toList) x := Iff.rfl
+
 /-- Applying `σ ^ n` to any finite prefix `w` of an infinite fixed point `x` yields a prefix
 of `x`. -/
 theorem IsInfiniteFixedPoint.infPrefix_pow_ofList {σ : Monoid.End (FreeMonoid α)} {x : ℕ → α}
@@ -222,15 +252,19 @@ theorem IsInfiniteFixedPoint.infPrefix_pow_ofList {σ : Monoid.End (FreeMonoid �
     have hlen : w.length = m := by rw [← hw, List.length_infPrefix]
     simpa only [pow_zero, Monoid.End.coe_one, id_eq, toList_ofList, hlen] using hw
   | succ n ih => rw [← end_pow_succ_apply, ← ofList_toList ((σ ^ n) (ofList w))]; exact hstep ih
+
 /-- A word morphism `σ` is prolongable at `a : α` if `(σ (.of a)).toList` starts with `a` and the
 iterate lengths `((σ ^ n) (.of a)).toList.length` are unbounded. -/
 def IsProlongableAt (σ : Monoid.End (FreeMonoid α)) (a : α) : Prop :=
   [a] <+: (σ (.of a)).toList ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ ((σ ^ n) (.of a)).toList.length
+
 theorem isProlongableAt_def (σ : Monoid.End (FreeMonoid α)) (a : α) : IsProlongableAt σ a =
     ([a] <+: (σ (.of a)).toList ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ ((σ ^ n) (.of a)).toList.length) := rfl
+
 @[simp, grind =] theorem isProlongableAt_iff {σ : Monoid.End (FreeMonoid α)} {a : α} :
     IsProlongableAt σ a ↔
       [a] <+: (σ (.of a)).toList ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ ((σ ^ n) (.of a)).toList.length := Iff.rfl
+
 private lemma length_le_length_pow_apply_of_nonErasing {σ : Monoid.End (FreeMonoid α)}
     (hne : ∀ b : α, (σ (.of b)).toList ≠ []) :
     ∀ (n : ℕ) (u : FreeMonoid α), u.toList.length ≤ ((σ ^ n) u).toList.length
@@ -243,6 +277,7 @@ private lemma length_le_length_pow_apply_of_nonErasing {σ : Monoid.End (FreeMon
         have hb := List.length_pos_iff.mpr (hne b)
         rw [toList_of_mul, List.length_cons, map_mul, toList_mul, List.length_append]; omega
     rw [← end_pow_succ_apply]; exact (length_le_length_pow_apply_of_nonErasing hne n u).trans (h1 _)
+
 /-- Any non-erasing morphism `σ` with `[a] <+: (σ (.of a)).toList` and
 `2 ≤ (σ (.of a)).toList.length` is prolongable at `a`. -/
 theorem IsProlongableAt.of_nonErasing {σ : Monoid.End (FreeMonoid α)} {a : α}
@@ -260,6 +295,7 @@ theorem IsProlongableAt.of_nonErasing {σ : Monoid.End (FreeMonoid α)} {a : α}
       List.length_append]
     have ht_grow := length_le_length_pow_apply_of_nonErasing hne n (ofList t)
     rw [toList_ofList] at ht_grow; omega
+
 private lemma toList_pow_prefix_of_le {σ : Monoid.End (FreeMonoid α)} {a : α}
     (h : IsProlongableAt σ a) {m n : ℕ} (hmn : m ≤ n) :
     ((σ ^ m) (.of a)).toList <+: ((σ ^ n) (.of a)).toList := by
@@ -268,11 +304,13 @@ private lemma toList_pow_prefix_of_le {σ : Monoid.End (FreeMonoid α)} {a : α}
   | succ k ih =>
     exact ih.trans (by simpa only [ofList_singleton, ofList_toList, ← Nat.add_assoc, pow_succ,
       Monoid.End.coe_mul, Function.comp_apply] using prefix_toList_hom_of_prefix (σ ^ (m + k)) h.1)
+
 /-- The unique right-infinite morphic word `σ^ω(a)` generated by iterating `σ` from `a`. -/
 noncomputable def morphicFixedPoint (σ : Monoid.End (FreeMonoid α)) (a : α)
     (h : IsProlongableAt σ a) : ℕ → α :=
   fun k ↦ (((σ ^ (h.2 (k + 1)).choose) (.of a)).toList)[k]'(by
     have hk := (h.2 (k + 1)).choose_spec; omega)
+
 private lemma morphicFixedPoint_eq_getElem {σ : Monoid.End (FreeMonoid α)} {a : α}
     (h : IsProlongableAt σ a) {n k : ℕ} (hk : k < ((σ ^ n) (.of a)).toList.length) :
     morphicFixedPoint σ a h k = ((σ ^ n) (.of a)).toList[k] := by
@@ -280,6 +318,7 @@ private lemma morphicFixedPoint_eq_getElem {σ : Monoid.End (FreeMonoid α)} {a 
   rcases le_total m n with hmn | hnm
   · exact (toList_pow_prefix_of_le h hmn).getElem _
   · exact ((toList_pow_prefix_of_le h hnm).getElem hk).symm
+
 /-- Every iterate `((σ ^ n) (.of a)).toList` equals the matching prefix of `morphicFixedPoint`. -/
 theorem infPrefix_morphicFixedPoint (σ : Monoid.End (FreeMonoid α)) (a : α)
     (h : IsProlongableAt σ a) (n : ℕ) :
@@ -287,12 +326,14 @@ theorem infPrefix_morphicFixedPoint (σ : Monoid.End (FreeMonoid α)) (a : α)
       ((σ ^ n) (.of a)).toList :=
   List.ext_getElem (by simp) fun k _ hk₂ ↦ by
     rw [List.getElem_infPrefix, morphicFixedPoint_eq_getElem h hk₂]
+
 /-- The initial letter of `morphicFixedPoint σ a h` is `a`. -/
 @[simp, grind =] theorem morphicFixedPoint_zero (σ : Monoid.End (FreeMonoid α)) (a : α)
     (h : IsProlongableAt σ a) : morphicFixedPoint σ a h 0 = a := by
   have h0 : 0 < ((σ ^ 0) (.of a)).toList.length := by simp
   simpa only [pow_zero, Monoid.End.coe_one, id_eq, toList_of, List.getElem_cons_zero] using
     morphicFixedPoint_eq_getElem h h0
+
 /-- `morphicFixedPoint σ a h` is an infinite fixed point of `σ`. -/
 theorem isInfiniteFixedPoint_morphicFixedPoint (σ : Monoid.End (FreeMonoid α)) (a : α)
     (h : IsProlongableAt σ a) : IsInfiniteFixedPoint σ (morphicFixedPoint σ a h) := by
@@ -306,6 +347,7 @@ theorem isInfiniteFixedPoint_morphicFixedPoint (σ : Monoid.End (FreeMonoid α))
   · obtain ⟨k, hk⟩ := h.2 N; refine ⟨((σ ^ k) (.of a)).toList.length, ?_⟩
     rw [← toList_hom_infPrefix, infPrefix_morphicFixedPoint, ofList_toList, end_pow_succ_apply]
     exact hk.trans (toList_pow_prefix_of_le h (Nat.le_succ k)).length_le
+
 /-- Any infinite fixed point `y` of `σ` with `y 0 = a` equals `morphicFixedPoint σ a h`. -/
 theorem eq_morphicFixedPoint_of_isInfiniteFixedPoint {σ : Monoid.End (FreeMonoid α)} {a : α}
     (h : IsProlongableAt σ a) {y : ℕ → α} (hy : IsInfiniteFixedPoint σ y) (hy0 : y 0 = a) :
@@ -325,6 +367,7 @@ end Morphisms
 @[ext] structure TwoBlockSubst (α : Type*) where
   /-- The image word assigned to the two-letter block `ab`. -/
   mapPair : α → α → FreeMonoid α
+
 /-- A `k`-block substitution on `α`, mapping each `k`-block `Fin k → α` to `FreeMonoid α`. -/
 @[ext] structure BlockSubst (k : ℕ) (α : Type*) where
   /-- The image word assigned to the `k`-letter block `b : Fin k → α`. -/
@@ -339,10 +382,13 @@ def twoBlockEquiv : TwoBlockSubst α ≃ BlockSubst 2 α where
   right_inv κ := by
     ext b : 2; refine congrArg κ.blockMap (funext fun i ↦ ?_)
     rcases i with ⟨_ | _ | i, hi⟩ <;> first | rfl | omega
+
 @[simp, grind =] theorem twoBlockEquiv_apply_blockMap (κ : TwoBlockSubst α) (b : Fin 2 → α) :
     (twoBlockEquiv κ).blockMap b = κ.mapPair (b 0) (b 1) := rfl
+
 @[simp, grind =] theorem twoBlockEquiv_symm_apply_mapPair (κ : BlockSubst 2 α) (a b : α) :
     (twoBlockEquiv.symm κ).mapPair a b = κ.blockMap (fun i ↦ if i.1 = 0 then a else b) := rfl
+
 /-- Evaluate a `k`-block substitution `κ` (`0 < k`) as a monoid homomorphism on
 `multLengthSubmonoid k α`. -/
 def eval (κ : BlockSubst k α) (hk : 0 < k) : multLengthSubmonoid k α →* FreeMonoid α where
@@ -379,6 +425,7 @@ def eval (κ : BlockSubst k α) (hk : 0 < k) : multLengthSubmonoid k α →* Fre
       have hp_sub : k * (p - u.1.toList.length / k) = k * p - u.1.toList.length := by
         rw [Nat.mul_sub_left_distrib, ← hl₁_eq]
       omega
+
 @[simp, grind =] theorem eval_ofFn (κ : BlockSubst k α) (hk : 0 < k) (b : Fin k → α)
     (hb : ofList (List.ofFn b) ∈ multLengthSubmonoid k α) :
     κ.eval hk ⟨ofList (List.ofFn b), hb⟩ = κ.blockMap b := by
@@ -393,6 +440,7 @@ def eval (κ : BlockSubst k α) (hk : 0 < k) : multLengthSubmonoid k α →* Fre
   intro p hp₁ _; have hp0 : p = 0 := by simp only [List.length_ofFn, Nat.div_self hk] at hp₁; omega
   subst hp0; rw [List.getElem_ofFn, List.getElem_singleton]
   exact congrArg κ.blockMap (funext fun j ↦ by simp)
+
 private lemma multLengthSubmonoid_induction (hk : 0 < k) (w : multLengthSubmonoid k α)
     (P : multLengthSubmonoid k α → Prop) (h1 : P 1)
     (hmul : ∀ (b : Fin k → α) (u : multLengthSubmonoid k α),
@@ -418,15 +466,18 @@ private lemma multLengthSubmonoid_induction (hk : 0 < k) (w : multLengthSubmonoi
       ⟨ofList (List.ofFn b), by simp⟩ * ⟨ofList (l.drop k), hdrop_mem⟩ from
         Subtype.ext (FreeMonoid.ext heq)]
     exact hmul b ⟨ofList (l.drop k), hdrop_mem⟩ (ih (l.drop k) hdrop_len hdrop_mem)
+
 private lemma multLengthSubmonoid_hom_ext {M : Type*} [Monoid M] (hk : 0 < k)
     {f g : multLengthSubmonoid k α →* M}
     (h : ∀ b : Fin k → α, f ⟨ofList (List.ofFn b), by simp⟩ = g ⟨ofList (List.ofFn b), by simp⟩) :
     f = g := by
   ext w; refine multLengthSubmonoid_induction hk w (fun u ↦ f u = g u) (by rw [map_one, map_one])
     fun b u ih ↦ by rw [map_mul, map_mul, h b, ih]
+
 /-- A `k`-block substitution `κ` (`0 < k`) is stable if it preserves `multLengthSubmonoid k α`. -/
 def IsStable (κ : BlockSubst k α) (hk : 0 < k) : Prop :=
   ∀ w : multLengthSubmonoid k α, κ.eval hk w ∈ multLengthSubmonoid k α
+
 @[simp, grind =] theorem isStable_iff_forall_block {κ : BlockSubst k α} {hk : 0 < k} :
     κ.IsStable hk ↔ ∀ b : Fin k → α, k ∣ (κ.blockMap b).toList.length :=
   ⟨fun h b ↦ by
@@ -435,48 +486,60 @@ def IsStable (κ : BlockSubst k α) (hk : 0 < k) : Prop :=
     fun h w ↦ multLengthSubmonoid_induction hk w (fun u ↦ κ.eval hk u ∈ multLengthSubmonoid k α)
       (by rw [map_one]; exact one_mem _) fun b _ ih ↦ by
         rw [map_mul, eval_ofFn]; exact mul_mem (h b) ih⟩
+
 /-- Restrict a `k`-block-stable substitution `κ` to `Monoid.End (multLengthSubmonoid k α)`. -/
 def restrictStable (κ : BlockSubst k α) (hk : 0 < k) (h : κ.IsStable hk) :
     Monoid.End (multLengthSubmonoid k α) := (κ.eval hk).codRestrict (multLengthSubmonoid k α) h
+
 @[simp, grind =] theorem coe_restrictStable_apply (κ : BlockSubst k α) (hk : 0 < k)
     (h : κ.IsStable hk) (w : multLengthSubmonoid k α) :
     ((κ.restrictStable hk h w : multLengthSubmonoid k α) : FreeMonoid α) = κ.eval hk w := rfl
+
 /-- Compose a `k`-block substitution `κ₁` with a `k`-block-stable substitution `κ₂`. -/
 def compStable (κ₁ κ₂ : BlockSubst k α) (hk : 0 < k) (h₂ : κ₂.IsStable hk) : BlockSubst k α where
   blockMap b := κ₁.eval hk (κ₂.restrictStable hk h₂ ⟨ofList (List.ofFn b), by simp⟩)
+
 @[simp, grind =] theorem compStable_blockMap (κ₁ κ₂ : BlockSubst k α) (hk : 0 < k)
     (h₂ : κ₂.IsStable hk) (b : Fin k → α) : (κ₁.compStable κ₂ hk h₂).blockMap b =
       κ₁.eval hk (κ₂.restrictStable hk h₂ ⟨ofList (List.ofFn b), by simp⟩) := rfl
+
 @[simp, grind =] theorem compStable_eval (κ₁ κ₂ : BlockSubst k α) (hk : 0 < k)
     (h₂ : κ₂.IsStable hk) (w : multLengthSubmonoid k α) :
     (κ₁.compStable κ₂ hk h₂).eval hk w = κ₁.eval hk (κ₂.restrictStable hk h₂ w) :=
   DFunLike.congr_fun (multLengthSubmonoid_hom_ext (M := FreeMonoid α) hk
     (g := MonoidHom.comp (κ₁.eval hk) (κ₂.restrictStable hk h₂)) fun b ↦ eval_ofFn _ hk b _) w
+
 /-- View a word morphism `σ : Monoid.End (FreeMonoid α)` as a `k`-block substitution. -/
 def ofMorphism (k : ℕ) (σ : Monoid.End (FreeMonoid α)) : BlockSubst k α where
   blockMap b := σ (ofList (List.ofFn b))
+
 @[simp, grind =] theorem ofMorphism_blockMap (k : ℕ) (σ : Monoid.End (FreeMonoid α))
     (b : Fin k → α) : (ofMorphism k σ).blockMap b = σ (ofList (List.ofFn b)) := rfl
+
 @[simp, grind =] theorem ofMorphism_eval (hk : 0 < k) (σ : Monoid.End (FreeMonoid α))
     (w : multLengthSubmonoid k α) : (ofMorphism k σ).eval hk w = σ w.1 :=
   DFunLike.congr_fun (multLengthSubmonoid_hom_ext (M := FreeMonoid α) hk
     (g := MonoidHom.comp σ (multLengthSubmonoid k α).subtype) fun b ↦ eval_ofFn _ hk b _) w
+
 /-- `(ofMorphism k σ).IsStable hk` holds iff `σ` preserves `multLengthSubmonoid k α`. -/
 theorem isStable_ofMorphism_iff (hk : 0 < k) {σ : Monoid.End (FreeMonoid α)} :
     (ofMorphism k σ).IsStable hk ↔ (multLengthSubmonoid k α).map σ ≤ multLengthSubmonoid k α :=
   ⟨fun h _ ⟨w, hw, hw'⟩ ↦ hw' ▸ by simpa only [ofMorphism_eval] using h ⟨w, hw⟩,
     fun h w ↦ by rw [ofMorphism_eval]; exact h (Submonoid.mem_map_of_mem σ w.2)⟩
+
 /-- A `k`-block substitution `κ` (`0 < k`) is conjugated to `σ` if `σ` preserves
 `multLengthSubmonoid k α` and `κ.eval hk` intertwines `σ` on `multLengthSubmonoid k α`. -/
 def IsConjugatedTo (κ : BlockSubst k α) (hk : 0 < k) (σ : Monoid.End (FreeMonoid α)) : Prop :=
   (multLengthSubmonoid k α).map σ ≤ multLengthSubmonoid k α ∧
     ∀ (w : FreeMonoid α) (hw : w ∈ multLengthSubmonoid k α)
       (hσw : σ w ∈ multLengthSubmonoid k α), κ.eval hk ⟨σ w, hσw⟩ = σ (κ.eval hk ⟨w, hw⟩)
+
 theorem isConjugatedTo_def (κ : BlockSubst k α) (hk : 0 < k) (σ : Monoid.End (FreeMonoid α)) :
     κ.IsConjugatedTo hk σ = ((multLengthSubmonoid k α).map σ ≤ multLengthSubmonoid k α ∧
       ∀ (w : FreeMonoid α) (hw : w ∈ multLengthSubmonoid k α)
         (hσw : σ w ∈ multLengthSubmonoid k α),
         κ.eval hk ⟨σ w, hσw⟩ = σ (κ.eval hk ⟨w, hw⟩)) := rfl
+
 /-- Commutation of `κ.eval hk` and `σ` on `multLengthSubmonoid k α` reduces to `b : Fin k → α`. -/
 theorem isConjugatedTo_iff_forall_block {κ : BlockSubst k α} {hk : 0 < k}
     {σ : Monoid.End (FreeMonoid α)} :
@@ -495,6 +558,7 @@ theorem isConjugatedTo_iff_forall_block {κ : BlockSubst k α} {hk : 0 < k}
         change κ.eval hk ⟨σ (ofList (List.ofFn b)), _⟩ = σ (κ.eval hk ⟨ofList (List.ofFn b), _⟩)
         rw [eval_ofFn]; exact hblk b (hmap (Submonoid.mem_map_of_mem σ (by simp)))
     exact DFunLike.congr_fun heq ⟨w, hw⟩
+
 /-- If `κ` is conjugated to `σ`, then `κ` is conjugated to `σ ^ n` for every `n : ℕ`. -/
 theorem IsConjugatedTo.pow {κ : BlockSubst k α} {hk : 0 < k} {σ : Monoid.End (FreeMonoid α)}
     (h : κ.IsConjugatedTo hk σ) (n : ℕ) : κ.IsConjugatedTo hk (σ ^ n) := by
@@ -511,6 +575,7 @@ theorem IsConjugatedTo.pow {κ : BlockSubst k α} {hk : 0 < k} {σ : Monoid.End 
           ⟨σ ((σ ^ n) w), by simpa only [end_pow_succ_apply] using hσw⟩ from
         Subtype.ext (end_pow_succ_apply σ n w).symm,
         h.2 ((σ ^ n) w) hnw, ih.2 w hw hnw, end_pow_succ_apply]
+
 /-- Conjugation to `σ` is preserved under `compStable` whenever `κ₂` is `k`-block stable. -/
 theorem IsConjugatedTo.compStable {κ₁ κ₂ : BlockSubst k α} {hk : 0 < k}
     {σ : Monoid.End (FreeMonoid α)} (h₁ : κ₁.IsConjugatedTo hk σ)
@@ -522,23 +587,29 @@ theorem IsConjugatedTo.compStable {κ₁ κ₂ : BlockSubst k α} {hk : 0 < k}
     rw [← h₂.2 w hw hσw]; exact hstab₂ ⟨σ w, hσw⟩
   rw [show κ₂.restrictStable hk hstab₂ ⟨σ w, hσw⟩ = ⟨σ (κ₂.eval hk ⟨w, hw⟩), hσv⟩ from
     Subtype.ext (h₂.2 w hw hσw), h₁.2 (κ₂.eval hk ⟨w, hw⟩) hv hσv]; rfl
+
 /-- If `σ` preserves `multLengthSubmonoid k α`, then `(ofMorphism k σ).IsConjugatedTo hk σ`. -/
 theorem isConjugatedTo_ofMorphism_of_mapsTo (hk : 0 < k) {σ : Monoid.End (FreeMonoid α)}
     (hmap : (multLengthSubmonoid k α).map σ ≤ multLengthSubmonoid k α) :
     (ofMorphism k σ).IsConjugatedTo hk σ := ⟨hmap, fun _ _ _ ↦ by simp⟩
+
 /-- A right-infinite word `x : ℕ → α` is an infinite fixed point of `κ : BlockSubst k α` if
 concatenating `(κ.blockMap (fun j : Fin k ↦ x (k * m + j.1))).toList` streams to `x`. -/
 def IsInfiniteFixedPoint (κ : BlockSubst k α) (x : ℕ → α) : Prop :=
   InfiniteWord.ConcatStreamsTo (fun m ↦ (κ.blockMap (fun j : Fin k ↦ x (k * m + j.1))).toList) x
+
 theorem isInfiniteFixedPoint_def (κ : BlockSubst k α) (x : ℕ → α) :
     κ.IsInfiniteFixedPoint x = InfiniteWord.ConcatStreamsTo
       (fun m ↦ (κ.blockMap (fun j : Fin k ↦ x (k * m + j.1))).toList) x := rfl
+
 @[simp, grind =] theorem isInfiniteFixedPoint_iff {κ : BlockSubst k α} {x : ℕ → α} :
     κ.IsInfiniteFixedPoint x ↔ InfiniteWord.ConcatStreamsTo
       (fun m ↦ (κ.blockMap (fun j : Fin k ↦ x (k * m + j.1))).toList) x := Iff.rfl
+
 private lemma infPrefix_mul_mem_multLengthSubmonoid (x : ℕ → α) (M : ℕ) :
     ofList (List.infPrefix x (k * M)) ∈ multLengthSubmonoid k α := by
   rw [mem_multLengthSubmonoid_iff, toList_ofList, List.length_infPrefix]; exact dvd_mul_right k M
+
 private lemma toList_eval_infPrefix_mul (κ : BlockSubst k α) (hk : 0 < k) (x : ℕ → α) :
     ∀ M : ℕ, (κ.eval hk ⟨ofList (List.infPrefix x (k * M)),
       infPrefix_mul_mem_multLengthSubmonoid x M⟩).toList =
@@ -558,6 +629,7 @@ private lemma toList_eval_infPrefix_mul (κ : BlockSubst k α) (hk : 0 < k) (x :
         rw [Nat.mul_succ, List.infPrefix_add, List.infSlice_eq_ofFn])),
       map_mul, toList_mul, toList_eval_infPrefix_mul κ hk x M, eval_ofFn, List.range_succ,
       List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+
 /-- **Conjugated Fixed-Point Theorem for `k`-Block Substitutions**: if `κ.IsConjugatedTo hk σ`,
 `List.ofFn b <+: (κ.blockMap b).toList`, `List.infPrefix x k = List.ofFn b`,
 `FreeMonoid.IsInfiniteFixedPoint σ x`, and `((σ ^ n) (ofList (List.ofFn b))).toList.length` is
@@ -621,28 +693,36 @@ namespace TwoBlockSubst
 section General
 variable {α : Type*}
 private def pairVec (a b : α) : Fin 2 → α := fun i ↦ if i.1 = 0 then a else b
+
 private lemma ofFn_pairVec (a b : α) : List.ofFn (pairVec a b) = [a, b] := by
   simp [pairVec, List.ofFn_succ]
+
 private lemma ofList_ofFn_pairVec (a b : α) : ofList (List.ofFn (pairVec a b)) = .of a * .of b := by
   rw [ofFn_pairVec]; rfl
+
 /-- Evaluate a two-block substitution `κ` as a monoid homomorphism on `evenLengthSubmonoid α`. -/
 def eval (κ : TwoBlockSubst α) : evenLengthSubmonoid α →* FreeMonoid α :=
   ((BlockSubst.twoBlockEquiv κ).eval Nat.zero_lt_two).comp
     (MulEquiv.submonoidCongr (evenLengthSubmonoid_eq_multLengthSubmonoid_two α)).toMonoidHom
+
 /-- Evaluation of `κ.eval` on `1`. -/
 theorem eval_one (κ : TwoBlockSubst α) : κ.eval 1 = 1 := map_one κ.eval
+
 /-- Multiplicativity of `κ.eval` on `evenLengthSubmonoid α`. -/
 theorem eval_mul (κ : TwoBlockSubst α) (u v : evenLengthSubmonoid α) :
     κ.eval (u * v) = κ.eval u * κ.eval v := map_mul κ.eval u v
+
 private lemma twoBlockEquiv_eval (κ : TwoBlockSubst α) (w : FreeMonoid α)
     (hw : w ∈ evenLengthSubmonoid α) : (BlockSubst.twoBlockEquiv κ).eval Nat.zero_lt_two
       ⟨w, by rwa [← evenLengthSubmonoid_eq_multLengthSubmonoid_two]⟩ = κ.eval ⟨w, hw⟩ := rfl
+
 @[simp, grind =] theorem eval_pair (κ : TwoBlockSubst α) (a b : α)
     (hab : .of a * .of b ∈ evenLengthSubmonoid α) :
     κ.eval ⟨.of a * .of b, hab⟩ = κ.mapPair a b := by
   rw [← twoBlockEquiv_eval, show (⟨.of a * .of b, _⟩ : multLengthSubmonoid 2 α) =
     ⟨ofList (List.ofFn (pairVec a b)), by simp⟩ from
     Subtype.ext (ofList_ofFn_pairVec a b).symm, BlockSubst.eval_ofFn]; rfl
+
 @[simp, grind =] theorem eval_of_mul_of_mul (κ : TwoBlockSubst α) (a b : α) (u : FreeMonoid α)
     (hu : .of a * (.of b * u) ∈ evenLengthSubmonoid α) :
     κ.eval ⟨.of a * (.of b * u), hu⟩ = κ.mapPair a b * κ.eval ⟨u, by
@@ -658,6 +738,7 @@ private lemma twoBlockEquiv_eval (κ : TwoBlockSubst α) (w : FreeMonoid α)
   rw [show (⟨.of a * (.of b * u), hu⟩ : evenLengthSubmonoid α) =
       ⟨.of a * .of b, by simp⟩ * ⟨u, hu'⟩ from Subtype.ext (mul_assoc _ _ _).symm,
     map_mul, eval_pair]
+
 /-- Evaluate `κ.eval` on a word `ofList (a :: b :: w)` by peeling off the leading two-block. -/
 theorem eval_cons_cons (κ : TwoBlockSubst α) (a b : α) (w : List α)
     (hw : ofList (a :: b :: w) ∈ evenLengthSubmonoid α) :
@@ -665,9 +746,11 @@ theorem eval_cons_cons (κ : TwoBlockSubst α) (a b : α) (w : List α)
       rw [mem_evenLengthSubmonoid_iff, toList_ofList] at hw ⊢
       simp only [List.length_cons, Nat.even_iff] at hw ⊢; omega⟩ :=
   eval_of_mul_of_mul κ a b (ofList w) hw
+
 /-- A two-block substitution `κ` is two-block stable if it preserves `evenLengthSubmonoid α`. -/
 def IsTwoBlockStable (κ : TwoBlockSubst α) : Prop :=
   ∀ w : evenLengthSubmonoid α, κ.eval w ∈ evenLengthSubmonoid α
+
 private lemma isStable_twoBlockEquiv_iff {κ : TwoBlockSubst α} :
     (BlockSubst.twoBlockEquiv κ).IsStable Nat.zero_lt_two ↔ κ.IsTwoBlockStable :=
   ⟨fun h ⟨w, hw⟩ ↦ by
@@ -677,23 +760,29 @@ private lemma isStable_twoBlockEquiv_iff {κ : TwoBlockSubst α} :
       have he : w ∈ evenLengthSubmonoid α := by rwa [evenLengthSubmonoid_eq_multLengthSubmonoid_two]
       rw [twoBlockEquiv_eval κ w he, ← evenLengthSubmonoid_eq_multLengthSubmonoid_two]
       exact h ⟨w, he⟩⟩
+
 @[simp, grind =] theorem isTwoBlockStable_iff_forall_pair {κ : TwoBlockSubst α} :
     κ.IsTwoBlockStable ↔ ∀ a b : α, Even (κ.mapPair a b).toList.length := by
   rw [← isStable_twoBlockEquiv_iff, BlockSubst.isStable_iff_forall_block]
   exact ⟨fun h a b ↦ even_iff_two_dvd.mpr (h (pairVec a b)),
     fun h blk ↦ even_iff_two_dvd.mp (h (blk 0) (blk 1))⟩
+
 /-- Restrict a two-block-stable substitution `κ` to `Monoid.End (evenLengthSubmonoid α)`. -/
 def restrictStable (κ : TwoBlockSubst α) (h : κ.IsTwoBlockStable) :
     Monoid.End (evenLengthSubmonoid α) := κ.eval.codRestrict (evenLengthSubmonoid α) h
+
 @[simp, grind =] theorem coe_restrictStable_apply (κ : TwoBlockSubst α) (h : κ.IsTwoBlockStable)
     (w : evenLengthSubmonoid α) :
     ((κ.restrictStable h w : evenLengthSubmonoid α) : FreeMonoid α) = κ.eval w := rfl
+
 /-- Compose a two-block substitution `κ₁` with a two-block-stable substitution `κ₂`. -/
 def compStable (κ₁ κ₂ : TwoBlockSubst α) (h₂ : κ₂.IsTwoBlockStable) : TwoBlockSubst α where
   mapPair a b := κ₁.eval (κ₂.restrictStable h₂ ⟨.of a * .of b, by simp⟩)
+
 @[simp, grind =] theorem compStable_mapPair (κ₁ κ₂ : TwoBlockSubst α) (h₂ : κ₂.IsTwoBlockStable)
     (a b : α) : (κ₁.compStable κ₂ h₂).mapPair a b =
       κ₁.eval (κ₂.restrictStable h₂ ⟨.of a * .of b, by simp⟩) := rfl
+
 private lemma twoBlockEquiv_compStable (κ₁ κ₂ : TwoBlockSubst α) (h₂ : κ₂.IsTwoBlockStable) :
     BlockSubst.twoBlockEquiv (κ₁.compStable κ₂ h₂) =
       (BlockSubst.twoBlockEquiv κ₁).compStable (BlockSubst.twoBlockEquiv κ₂) Nat.zero_lt_two
@@ -703,26 +792,32 @@ private lemma twoBlockEquiv_compStable (κ₁ κ₂ : TwoBlockSubst α) (h₂ : 
     show (⟨ofList (List.ofFn b), by simp⟩ : multLengthSubmonoid 2 α) =
       ⟨.of (b 0) * .of (b 1), by simp⟩ from
       Subtype.ext (FreeMonoid.ext (by simp [List.ofFn_succ]))]; rfl
+
 @[simp, grind =] theorem compStable_eval (κ₁ κ₂ : TwoBlockSubst α) (h₂ : κ₂.IsTwoBlockStable)
     (w : evenLengthSubmonoid α) :
     (κ₁.compStable κ₂ h₂).eval w = κ₁.eval (κ₂.restrictStable h₂ w) := by
   rcases w with ⟨w, hw⟩
   rw [← twoBlockEquiv_eval, twoBlockEquiv_compStable, BlockSubst.compStable_eval]; rfl
+
 /-- View a word morphism `σ : Monoid.End (FreeMonoid α)` as a two-block substitution. -/
 def ofMorphism (σ : Monoid.End (FreeMonoid α)) : TwoBlockSubst α where
   mapPair a b := σ (.of a * .of b)
+
 @[simp, grind =] theorem ofMorphism_mapPair (σ : Monoid.End (FreeMonoid α)) (a b : α) :
     (ofMorphism σ).mapPair a b = σ (.of a * .of b) := rfl
+
 @[simp, grind =] theorem ofMorphism_eval (σ : Monoid.End (FreeMonoid α))
     (w : evenLengthSubmonoid α) : (ofMorphism σ).eval w = σ w.1 := by
   have heq : BlockSubst.twoBlockEquiv (ofMorphism σ) = BlockSubst.ofMorphism 2 σ := by
     ext b : 2; simp [List.ofFn_succ]
   rcases w with ⟨w, hw⟩; rw [← twoBlockEquiv_eval, heq, BlockSubst.ofMorphism_eval]
+
 /-- `(ofMorphism σ).IsTwoBlockStable` holds iff `σ` preserves `evenLengthSubmonoid α`. -/
 theorem isTwoBlockStable_ofMorphism_iff {σ : Monoid.End (FreeMonoid α)} :
     (ofMorphism σ).IsTwoBlockStable ↔ (evenLengthSubmonoid α).map σ ≤ evenLengthSubmonoid α :=
   ⟨fun h _ ⟨w, hw, hw'⟩ ↦ hw' ▸ by simpa only [ofMorphism_eval] using h ⟨w, hw⟩,
     fun h w ↦ by rw [ofMorphism_eval]; exact h (Submonoid.mem_map_of_mem σ w.2)⟩
+
 /-- Powers of `(ofMorphism σ).restrictStable hstab` agree with `ofMorphism (σ ^ n)`. -/
 theorem ofMorphism_restrictStable_pow_val (σ : Monoid.End (FreeMonoid α))
     (hstab : (ofMorphism σ).IsTwoBlockStable) (n : ℕ) (w : evenLengthSubmonoid α) :
@@ -732,16 +827,19 @@ theorem ofMorphism_restrictStable_pow_val (σ : Monoid.End (FreeMonoid α))
   | succ n ih =>
     rw [← end_pow_succ_apply ((ofMorphism σ).restrictStable hstab) n w,
       coe_restrictStable_apply, ofMorphism_eval, ih, end_pow_succ_apply]
+
 /-- A two-block substitution `κ` is conjugated to `σ` if `σ` preserves `evenLengthSubmonoid α` and
 `κ.eval` intertwines `σ` on all even-length words. -/
 def IsConjugatedTo (κ : TwoBlockSubst α) (σ : Monoid.End (FreeMonoid α)) : Prop :=
   (evenLengthSubmonoid α).map σ ≤ evenLengthSubmonoid α ∧
     ∀ (w : FreeMonoid α) (hw : w ∈ evenLengthSubmonoid α)
       (hσw : σ w ∈ evenLengthSubmonoid α), κ.eval ⟨σ w, hσw⟩ = σ (κ.eval ⟨w, hw⟩)
+
 theorem isConjugatedTo_def (κ : TwoBlockSubst α) (σ : Monoid.End (FreeMonoid α)) :
     κ.IsConjugatedTo σ = ((evenLengthSubmonoid α).map σ ≤ evenLengthSubmonoid α ∧
       ∀ (w : FreeMonoid α) (hw : w ∈ evenLengthSubmonoid α)
         (hσw : σ w ∈ evenLengthSubmonoid α), κ.eval ⟨σ w, hσw⟩ = σ (κ.eval ⟨w, hw⟩)) := rfl
+
 private lemma isConjugatedTo_twoBlockEquiv_iff {κ : TwoBlockSubst α}
     {σ : Monoid.End (FreeMonoid α)} :
     (BlockSubst.twoBlockEquiv κ).IsConjugatedTo Nat.zero_lt_two σ ↔ κ.IsConjugatedTo σ :=
@@ -751,6 +849,7 @@ private lemma isConjugatedTo_twoBlockEquiv_iff {κ : TwoBlockSubst α}
     fun ⟨hmap, hcomm⟩ ↦ ⟨by rwa [← evenLengthSubmonoid_eq_multLengthSubmonoid_two],
       fun w hw hσw ↦ hcomm w (by rwa [evenLengthSubmonoid_eq_multLengthSubmonoid_two])
         (by rwa [evenLengthSubmonoid_eq_multLengthSubmonoid_two])⟩⟩
+
 /-- Commutation of `κ.eval` and `σ` on `evenLengthSubmonoid α` reduces to pairs `(a, b)`. -/
 theorem isConjugatedTo_iff_forall_pair {κ : TwoBlockSubst α} {σ : Monoid.End (FreeMonoid α)} :
     κ.IsConjugatedTo σ ↔ (evenLengthSubmonoid α).map σ ≤ evenLengthSubmonoid α ∧
@@ -770,10 +869,12 @@ theorem isConjugatedTo_iff_forall_pair {κ : TwoBlockSubst α} {σ : Monoid.End 
     rw [show (⟨σ (ofList (List.ofFn blk)), hσ⟩ : multLengthSubmonoid 2 α) =
       ⟨σ (.of (blk 0) * .of (blk 1)), by rwa [← hblk]⟩ from Subtype.ext (congrArg σ hblk)]
     exact h (blk 0) (blk 1) (by rwa [← hblk, evenLengthSubmonoid_eq_multLengthSubmonoid_two])
+
 /-- If `κ` is conjugated to `σ`, then `κ` is conjugated to `σ ^ n` for every `n : ℕ`. -/
 theorem IsConjugatedTo.pow {κ : TwoBlockSubst α} {σ : Monoid.End (FreeMonoid α)}
     (h : κ.IsConjugatedTo σ) (n : ℕ) : κ.IsConjugatedTo (σ ^ n) :=
   isConjugatedTo_twoBlockEquiv_iff.mp ((isConjugatedTo_twoBlockEquiv_iff.mpr h).pow n)
+
 /-- Conjugation to `σ` is preserved under `compStable` whenever `κ₂` is two-block stable. -/
 theorem IsConjugatedTo.compStable {κ₁ κ₂ : TwoBlockSubst α} {σ : Monoid.End (FreeMonoid α)}
     (h₁ : κ₁.IsConjugatedTo σ) (h₂ : κ₂.IsConjugatedTo σ) (hstab₂ : κ₂.IsTwoBlockStable) :
@@ -781,26 +882,32 @@ theorem IsConjugatedTo.compStable {κ₁ κ₂ : TwoBlockSubst α} {σ : Monoid.
   rw [← isConjugatedTo_twoBlockEquiv_iff, twoBlockEquiv_compStable]
   exact (isConjugatedTo_twoBlockEquiv_iff.mpr h₁).compStable
     (isConjugatedTo_twoBlockEquiv_iff.mpr h₂) (isStable_twoBlockEquiv_iff.mpr hstab₂)
+
 /-- Every morphism `σ` preserving `evenLengthSubmonoid α` has `(ofMorphism σ).IsConjugatedTo σ`. -/
 theorem isConjugatedTo_ofMorphism_of_mapsTo {σ : Monoid.End (FreeMonoid α)}
     (hmap : (evenLengthSubmonoid α).map σ ≤ evenLengthSubmonoid α) :
     (ofMorphism σ).IsConjugatedTo σ := ⟨hmap, fun _ _ _ ↦ by simp⟩
+
 /-- A right-infinite word `x : ℕ → α` is an infinite fixed point of `κ : TwoBlockSubst α` if
 concatenating `(κ.mapPair (x (2 * m)) (x (2 * m + 1))).toList` streams to `x`. -/
 def IsInfiniteFixedPoint (κ : TwoBlockSubst α) (x : ℕ → α) : Prop :=
   InfiniteWord.ConcatStreamsTo (fun m ↦ (κ.mapPair (x (2 * m)) (x (2 * m + 1))).toList) x
+
 theorem isInfiniteFixedPoint_def (κ : TwoBlockSubst α) (x : ℕ → α) : κ.IsInfiniteFixedPoint x =
     InfiniteWord.ConcatStreamsTo (fun m ↦ (κ.mapPair (x (2 * m)) (x (2 * m + 1))).toList) x := rfl
+
 @[simp, grind =] theorem isInfiniteFixedPoint_iff {κ : TwoBlockSubst α} {x : ℕ → α} :
     κ.IsInfiniteFixedPoint x ↔
       InfiniteWord.ConcatStreamsTo (fun m ↦ (κ.mapPair (x (2 * m)) (x (2 * m + 1))).toList) x :=
   Iff.rfl
+
 private lemma isInfiniteFixedPoint_twoBlockEquiv_iff {κ : TwoBlockSubst α} {x : ℕ → α} :
     (BlockSubst.twoBlockEquiv κ).IsInfiniteFixedPoint x ↔ κ.IsInfiniteFixedPoint x := by
   rw [BlockSubst.isInfiniteFixedPoint_iff, isInfiniteFixedPoint_iff,
     show (fun m ↦ ((BlockSubst.twoBlockEquiv κ).blockMap
       (fun j : Fin 2 ↦ x (2 * m + j.1))).toList) =
       (fun m ↦ (κ.mapPair (x (2 * m)) (x (2 * m + 1))).toList) from funext fun _ ↦ rfl]
+
 /-- **Conjugated Fixed-Point Theorem for Two-Block Substitutions**: if `κ.IsConjugatedTo σ`,
 `[i, j] <+: (κ.mapPair i j).toList`, `List.infPrefix x 2 = [i, j]`,
 `FreeMonoid.IsInfiniteFixedPoint σ x`, and `((σ ^ n) (.of i * .of j)).toList.length` is unbounded,
@@ -815,6 +922,7 @@ theorem IsConjugatedTo.isInfiniteFixedPoint {κ : TwoBlockSubst α}
   exact (isConjugatedTo_twoBlockEquiv_iff.mpr hconj).isInfiniteFixedPoint (b := pairVec i j)
     (by rw [ofFn_pairVec]; exact hpref) (by rwa [ofFn_pairVec]) hfix
     (by simpa only [ofList_ofFn_pairVec] using hgrow)
+
 /-- Filter-tendsto version of `TwoBlockSubst.IsConjugatedTo.isInfiniteFixedPoint`. -/
 theorem IsConjugatedTo.isInfiniteFixedPoint_of_tendsto {κ : TwoBlockSubst α}
     {σ : Monoid.End (FreeMonoid α)} (hconj : κ.IsConjugatedTo σ) {i j : α} {x : ℕ → α}
@@ -824,6 +932,7 @@ theorem IsConjugatedTo.isInfiniteFixedPoint_of_tendsto {κ : TwoBlockSubst α}
       Filter.atTop Filter.atTop) : κ.IsInfiniteFixedPoint x :=
   hconj.isInfiniteFixedPoint hpref hx2 hfix fun N ↦ by
     obtain ⟨n, hn⟩ := Filter.tendsto_atTop_atTop.mp htend N; exact ⟨n, hn n le_rfl⟩
+
 /-- Prolongable morphic fixed-point specialization of
 `TwoBlockSubst.IsConjugatedTo.isInfiniteFixedPoint`. -/
 theorem IsConjugatedTo.isInfiniteFixedPoint_morphicFixedPoint {κ : TwoBlockSubst α}
@@ -840,6 +949,7 @@ end General
 /-! ### 6. Domain-Authentic Separation Witnesses -/
 private lemma fin2_forall {P : Fin 2 → Prop} (h0 : P 0) (h1 : P 1) : ∀ a : Fin 2, P a
   | ⟨0, _⟩ => h0 | ⟨1, _⟩ => h1 | ⟨_ + 2, ha⟩ => absurd ha (by omega)
+
 private lemma eval_four_eq {α : Type*} (κ : TwoBlockSubst α) (a b c d : α) {w : FreeMonoid α}
     (hw : w ∈ evenLengthSubmonoid α) (heq : w = ofList [a, b, c, d]) :
     κ.eval ⟨w, hw⟩ = κ.mapPair a b * κ.mapPair c d := by
@@ -847,6 +957,7 @@ private lemma eval_four_eq {α : Type*} (κ : TwoBlockSubst α) (a b c d : α) {
       mem_evenLengthSubmonoid_iff.mpr ⟨2, rfl⟩⟩ from Subtype.ext heq, eval_cons_cons,
     eval_cons_cons, show (⟨ofList [], _⟩ : evenLengthSubmonoid α) = 1 from Subtype.ext rfl,
     eval_one, mul_one]
+
 private lemma eval_six_eq {α : Type*} (κ : TwoBlockSubst α) (a b c d e f : α) {w : FreeMonoid α}
     (hw : w ∈ evenLengthSubmonoid α) (heq : w = ofList [a, b, c, d, e, f]) :
     κ.eval ⟨w, hw⟩ = κ.mapPair a b * (κ.mapPair c d * κ.mapPair e f) := by
@@ -854,6 +965,7 @@ private lemma eval_six_eq {α : Type*} (κ : TwoBlockSubst α) (a b c d e f : α
       mem_evenLengthSubmonoid_iff.mpr ⟨3, rfl⟩⟩ from Subtype.ext heq, eval_cons_cons,
     eval_cons_cons, eval_cons_cons,
     show (⟨ofList [], _⟩ : evenLengthSubmonoid α) = 1 from Subtype.ext rfl, eval_one, mul_one]
+
 private lemma fin2_isConjugatedTo {κ : TwoBlockSubst (Fin 2)} {σ : Monoid.End (FreeMonoid (Fin 2))}
     (hpar : (σ (.of 0)).toList.length % 2 = (σ (.of 1)).toList.length % 2)
     (h00 : ∀ hσ, κ.eval ⟨σ (.of 0 * .of 0), hσ⟩ = σ (κ.mapPair 0 0))
@@ -863,24 +975,30 @@ private lemma fin2_isConjugatedTo {κ : TwoBlockSubst (Fin 2)} {σ : Monoid.End 
   rw [isConjugatedTo_iff_forall_pair, mapsTo_evenLengthSubmonoid_iff]
   exact ⟨fin2_forall (fin2_forall rfl hpar) (fin2_forall hpar.symm rfl),
     fin2_forall (fin2_forall h00 h01) (fin2_forall h10 h11)⟩
+
 /-- The binary Cantor morphism `0 ↦ 010`, `1 ↦ 1` on `FreeMonoid (Fin 2)`. -/
 def cantorMorphism : Monoid.End (FreeMonoid (Fin 2)) :=
   FreeMonoid.lift fun a ↦ if a = 0 then .of 0 * .of 1 * .of 0 else .of 1
+
 /-- Non-two-block-stable substitution on `Fin 2` sending `00 ↦ 00`, `01 ↦ 01`, `10 ↦ 10`,
 `11 ↦ 1`. -/
 def cantorTwoBlockSubst : TwoBlockSubst (Fin 2) where
   mapPair a b := if a = 0 then (if b = 0 then .of 0 * .of 0 else .of 0 * .of 1)
     else (if b = 0 then .of 1 * .of 0 else .of 1)
+
 /-- The binary Cantor morphism `0 ↦ 010`, `1 ↦ 1` is prolongable at `0 : Fin 2`. -/
 theorem isProlongableAt_cantorMorphism_zero : IsProlongableAt cantorMorphism 0 :=
   IsProlongableAt.of_nonErasing (fin2_forall (by decide) (by decide)) ⟨[1, 0], rfl⟩ (by decide)
+
 /-- The pure morphic binary Cantor word generated by iterating `cantorMorphism` from `0`. -/
 noncomputable def cantorWord : ℕ → Fin 2 :=
   morphicFixedPoint cantorMorphism 0 isProlongableAt_cantorMorphism_zero
+
 /-- `cantorTwoBlockSubst` is not two-block stable since `mapPair 1 1` has odd length `1`. -/
 theorem not_isTwoBlockStable_cantorTwoBlockSubst : ¬ cantorTwoBlockSubst.IsTwoBlockStable := by
   rw [isTwoBlockStable_iff_forall_pair]; intro h
   have h11 := h 1 1; simp [cantorTwoBlockSubst] at h11
+
 /-- `cantorTwoBlockSubst` is conjugated to `cantorMorphism`. -/
 theorem isConjugatedTo_cantorTwoBlockSubst :
     cantorTwoBlockSubst.IsConjugatedTo cantorMorphism :=
@@ -890,6 +1008,7 @@ theorem isConjugatedTo_cantorTwoBlockSubst :
       rw [show (⟨cantorMorphism (.of 1 * .of 1), hσ⟩ : evenLengthSubmonoid (Fin 2)) =
         ⟨.of 1 * .of 1, mem_evenLengthSubmonoid_iff.mpr ⟨1, rfl⟩⟩ from Subtype.ext rfl, eval_pair]
       rfl
+
 /-- Despite failing two-block stability, `cantorTwoBlockSubst` fixes `cantorWord`. -/
 theorem isInfiniteFixedPoint_cantorTwoBlockSubst :
     cantorTwoBlockSubst.IsInfiniteFixedPoint cantorWord := by
@@ -897,14 +1016,18 @@ theorem isInfiniteFixedPoint_cantorTwoBlockSubst :
   rw [pow_one] at hp; have htake := congrArg (List.take 2) hp; rw [List.infPrefix_take] at htake
   exact isConjugatedTo_cantorTwoBlockSubst.isInfiniteFixedPoint_morphicFixedPoint
     isProlongableAt_cantorMorphism_zero ⟨[], rfl⟩ htake
+
 /-- The binary morphism `0 ↦ 0`, `1 ↦ 111`, for which `|(σ ^ n)(00)| = 2` remains bounded. -/
 def boundedSeedMorphism : Monoid.End (FreeMonoid (Fin 2)) :=
   FreeMonoid.lift fun a ↦ if a = 0 then .of 0 else .of 1 * .of 1 * .of 1
+
 /-- The two-block substitution `00 ↦ 0000`, `01 ↦ 01`, `10 ↦ 10`, `11 ↦ 11` on `Fin 2`. -/
 def boundedSeedTwoBlockSubst : TwoBlockSubst (Fin 2) where
   mapPair a b := if a = 0 ∧ b = 0 then .of 0 * .of 0 * .of 0 * .of 0 else .of a * .of b
+
 /-- The right-infinite binary word `001^ω` on `Fin 2`. -/
 def boundedSeedWord (n : ℕ) : Fin 2 := if n < 2 then 0 else 1
+
 /-- `boundedSeedTwoBlockSubst` is conjugated to `boundedSeedMorphism`. -/
 theorem isConjugatedTo_boundedSeedTwoBlockSubst :
     boundedSeedTwoBlockSubst.IsConjugatedTo boundedSeedMorphism :=
@@ -916,11 +1039,13 @@ theorem isConjugatedTo_boundedSeedTwoBlockSubst :
     (fun hσ ↦ by rw [eval_four_eq _ 0 1 1 1 hσ rfl]; rfl)
     (fun hσ ↦ by rw [eval_four_eq _ 1 1 1 0 hσ rfl]; rfl)
     (fun hσ ↦ by rw [eval_six_eq _ 1 1 1 1 1 1 hσ rfl]; rfl)
+
 /-- `[0, 0]` is a prefix of `(boundedSeedTwoBlockSubst.mapPair 0 0).toList` and
 `boundedSeedWord`. -/
 theorem prefix_boundedSeed_zero_zero :
     [0, 0] <+: (boundedSeedTwoBlockSubst.mapPair 0 0).toList ∧
       List.infPrefix boundedSeedWord 2 = [0, 0] := ⟨⟨[0, 0], rfl⟩, rfl⟩
+
 /-- The word `boundedSeedWord` (`001^ω`) is an infinite fixed point of `boundedSeedMorphism`. -/
 theorem isInfiniteFixedPoint_boundedSeedMorphism :
     FreeMonoid.IsInfiniteFixedPoint boundedSeedMorphism boundedSeedWord := by
@@ -946,6 +1071,7 @@ theorem isInfiniteFixedPoint_boundedSeedMorphism :
     · decide
     · decide
     · change (boundedSeedMorphism (.of 1)).toList ≠ []; decide
+
 /-- Every iterate `(boundedSeedMorphism ^ n) (.of 0 * .of 0)` has bounded length `2`. -/
 theorem length_pow_boundedSeedMorphism_zero_zero (n : ℕ) :
     ((boundedSeedMorphism ^ n) (.of 0 * .of 0)).toList.length = 2 := by
@@ -953,6 +1079,7 @@ theorem length_pow_boundedSeedMorphism_zero_zero (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih => rw [← end_pow_succ_apply, ih]; rfl
+
 /-- Sharpness of unbounded seed growth: `boundedSeedWord` (`001^ω`) is not an infinite fixed point
 of `boundedSeedTwoBlockSubst` despite satisfying all other conjugated fixed-point hypotheses. -/
 theorem not_isInfiniteFixedPoint_boundedSeedTwoBlockSubst :

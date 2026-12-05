@@ -420,11 +420,15 @@ private lemma one_div_pow_nat_eq_rpow_neg {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
   rw [one_div, ← Real.rpow_natCast, ← Real.rpow_neg hx]
 
 private def recV0 (u : ℝ) : ℝ := Real.log (Real.log (u + Real.exp 2))
+
 private def recV (x : ℝ) : ℝ := recV0 (max x 0)
+
 private def recV1 (u : ℝ) : ℝ := ((u + Real.exp 2) * Real.log (u + Real.exp 2))⁻¹
+
 private def recV2 (u : ℝ) : ℝ :=
   -((u + Real.exp 2) ^ 2 * Real.log (u + Real.exp 2))⁻¹ -
     ((u + Real.exp 2) ^ 2 * Real.log (u + Real.exp 2) ^ 2)⁻¹
+
 private def recV3 (u : ℝ) : ℝ :=
   2 * ((u + Real.exp 2) ^ 3 * Real.log (u + Real.exp 2))⁻¹ +
     3 * ((u + Real.exp 2) ^ 3 * Real.log (u + Real.exp 2) ^ 2)⁻¹ +

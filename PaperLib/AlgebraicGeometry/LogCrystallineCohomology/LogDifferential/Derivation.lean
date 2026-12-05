@@ -44,12 +44,14 @@ def Logification.map {α₀ : M₀ →* R₀} {β : M →* R} (φ : R₀ →* R)
       refine β.logifyCon.eq.mpr ⟨f₀ h₁, f₀ h₂, (hbf h₁).symm ▸ hu₁.map φ,
         (hbf h₂).symm ▸ hu₂.map φ, by simpa [← map_mul] using congrArg f₀ hm, ?_⟩
       change φ x.2 * β (f₀ h₂) = φ y.2 * β (f₀ h₁); rw [hbf, hbf, ← map_mul, hr, map_mul]
+
 /-- Evaluating `MonoidHom.Logification.map φ f₀ h` at `α₀.toLogification m₀` yields
 `β.toLogification (f₀ m₀)`. -/
 @[simp, grind =] theorem Logification.map_toLogification {α₀ : M₀ →* R₀} {β : M →* R}
     (φ : R₀ →* R) (f₀ : M₀ →* M) (h : β.comp f₀ = φ.comp α₀) (m₀ : M₀) :
     Logification.map φ f₀ h (α₀.toLogification m₀) = β.toLogification (f₀ m₀) := by
   change β.toLogification (f₀ m₀) * β.unitsToLogification (Units.map φ 1) = _; simp
+
 /-- Evaluating `MonoidHom.Logification.map φ f₀ h` at `α₀.unitsToLogification u₀` yields
 `β.unitsToLogification (Units.map φ u₀)`. -/
 @[simp, grind =] theorem Logification.map_unitsToLogification {α₀ : M₀ →* R₀} {β : M →* R}
@@ -57,15 +59,18 @@ def Logification.map {α₀ : M₀ →* R₀} {β : M →* R} (φ : R₀ →* R)
     Logification.map φ f₀ h (α₀.unitsToLogification u₀) =
       β.unitsToLogification (Units.map φ u₀) := by
   change β.toLogification (f₀ 1) * β.unitsToLogification (Units.map φ u₀) = _; simp
+
 /-- Compatibility of `MonoidHom.Logification.map φ f₀ h` with `α₀.logify` and `β.logify`. -/
 @[simp] theorem Logification.logify_comp_map {α₀ : M₀ →* R₀} {β : M →* R} (φ : R₀ →* R)
     (f₀ : M₀ →* M) (h : β.comp f₀ = φ.comp α₀) :
     β.logify.comp (Logification.map φ f₀ h) = φ.comp α₀.logify :=
   Logification.hom_ext (by ext m₀; simpa using DFunLike.congr_fun h m₀) (by ext; simp)
+
 /-- `MonoidHom.Logification.map` sends the identity morphism on `α` to `MonoidHom.id`. -/
 @[simp] theorem Logification.map_id (α : M →* R) :
     Logification.map (.id R) (.id M) rfl = .id α.Logification :=
   Logification.hom_ext (by ext; simp) (by ext; simp)
+
 /-- `MonoidHom.Logification.map` preserves composition of compatible pre-logarithmic morphisms. -/
 theorem Logification.map_comp {α₀ : M₀ →* R₀} {β : M →* R} {γ : N →* S} (ψ : R →* S)
     (φ : R₀ →* R) (g : M →* N) (f₀ : M₀ →* M) (h₁ : β.comp f₀ = φ.comp α₀)
@@ -103,103 +108,131 @@ variable {A B M₀ M E E' E'' : Type*} [CommRing A] [CommRing B] [Algebra A B]
     (hD : ∀ b, D₁.toDerivation b = D₂.toDerivation b)
     (hdlog : ∀ m, D₁.dlog (Additive.ofMul m) = D₂.dlog (Additive.ofMul m)) : D₁ = D₂ := by
   cases D₁; cases D₂; congr 1; exacts [Derivation.ext hD, AddMonoidHom.ext fun _ ↦ hdlog _]
+
 /-- Logarithmic Leibniz compatibility:
 `D.toDerivation (β m) = β m • D.dlog (Additive.ofMul m)`. -/
 @[simp, grind =] theorem map_preLog (D : LogDerivation A B β f₀ E) (m : M) :
     D.toDerivation (β m) = β m • D.dlog (Additive.ofMul m) := D.map_preLog' m
+
 /-- `D.dlog` vanishes on the image of `f₀ : M₀ →* M`. -/
 @[simp, grind =] theorem map_base (D : LogDerivation A B β f₀ E) (m₀ : M₀) :
     D.dlog (Additive.ofMul (f₀ m₀)) = 0 := D.map_base' m₀
+
 /-- `LogDerivation.dlog` converts monoid multiplication in `M` into addition in `E`. -/
 theorem dlog_mul (D : LogDerivation A B β f₀ E) (m₁ m₂ : M) : D.dlog (Additive.ofMul (m₁ * m₂)) =
     D.dlog (Additive.ofMul m₁) + D.dlog (Additive.ofMul m₂) := by rw [ofMul_mul, map_add]
+
 /-- `LogDerivation.dlog` converts natural-number powers in `M` into `ℕ`-multiples in `E`. -/
 theorem dlog_pow (D : LogDerivation A B β f₀ E) (m : M) (n : ℕ) :
     D.dlog (Additive.ofMul (m ^ n)) = n • D.dlog (Additive.ofMul m) := by rw [ofMul_pow, map_nsmul]
+
 /-- Evaluating `toDerivation` on `β m ^ n` yields `n • (β m ^ n • dlog m)` for all `n : ℕ`. -/
 theorem map_pow (D : LogDerivation A B β f₀ E) (m : M) (n : ℕ) :
     D.toDerivation (β m ^ n) = n • (β m ^ n • D.dlog (Additive.ofMul m)) := by
   rw [← _root_.map_pow β m n, D.map_preLog, D.dlog_pow, _root_.map_pow β m n, smul_comm]
+
 /-- `LogDerivation.dlog` sends unit inverses `u⁻¹` to negations `-D.dlog (Additive.ofMul u)`. -/
 @[simp, grind =] theorem dlog_units_inv (D : LogDerivation A B β f₀ E) (u : Mˣ) :
     D.dlog (Additive.ofMul (↑u⁻¹ : M)) = -D.dlog (Additive.ofMul (u : M)) :=
   eq_neg_of_add_eq_zero_left (by rw [← D.dlog_mul, u.inv_mul, ofMul_one, map_zero])
+
 /-- Whenever `β m` equals a unit `(u : B)` in `B`, `D.dlog m = u⁻¹ • D.toDerivation u`. -/
 theorem dlog_eq_of_eq_unit (D : LogDerivation A B β f₀ E) {m : M} {u : Bˣ} (hu : β m = u) :
     D.dlog (Additive.ofMul m) = (u⁻¹ : Bˣ) • D.toDerivation (u : B) := by
   have hpre := D.map_preLog m; rw [hu] at hpre
   rw [show D.dlog (Additive.ofMul m) = ((↑u⁻¹ : B) * (u : B)) • D.dlog (Additive.ofMul m) by simp,
     mul_smul, ← hpre, Units.smul_def]
+
 /-- Zero relative logarithmic derivation `(0, 0)`. -/
 instance instZero : Zero (LogDerivation A B β f₀ E) := ⟨⟨0, 0, fun _ ↦ by simp, fun _ ↦ rfl⟩⟩
+
 /-- `LogDerivation A B β f₀ E` is inhabited by `0`. -/
 instance instInhabited : Inhabited (LogDerivation A B β f₀ E) := ⟨0⟩
+
 /-- Pointwise addition of relative logarithmic derivations. -/
 instance instAdd : Add (LogDerivation A B β f₀ E) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toDerivation + D₂.toDerivation, D₁.dlog + D₂.dlog,
     fun _ ↦ by simp [smul_add], fun _ ↦ by simp⟩⟩
+
 /-- Pointwise negation of a relative logarithmic derivation. -/
 instance instNeg : Neg (LogDerivation A B β f₀ E) :=
   ⟨fun D ↦ ⟨-D.toDerivation, -D.dlog, fun m ↦ by
     change -D.toDerivation (β m) = _; rw [D.map_preLog]; exact (smul_neg _ _).symm,
     fun _ ↦ by simp⟩⟩
+
 /-- Pointwise subtraction of relative logarithmic derivations. -/
 instance instSub : Sub (LogDerivation A B β f₀ E) :=
   ⟨fun D₁ D₂ ↦ ⟨D₁.toDerivation - D₂.toDerivation, D₁.dlog - D₂.dlog, fun m ↦ by
     change D₁.toDerivation (β m) - D₂.toDerivation (β m) = _
     rw [D₁.map_preLog, D₂.map_preLog]; exact (smul_sub _ _ _).symm, fun _ ↦ by simp⟩⟩
+
 /-- Pointwise scalar action on `LogDerivation A B β f₀ E`. -/
 instance instSMul {S : Type*} [Monoid S] [DistribMulAction S E] [SMulCommClass A S E]
     [SMulCommClass S B E] : SMul S (LogDerivation A B β f₀ E) :=
   ⟨fun s D ↦ ⟨s • D.toDerivation, s • D.dlog, fun m ↦ by
     change s • D.toDerivation (β m) = _; rw [D.map_preLog]; exact smul_comm _ _ _, fun _ ↦ by simp⟩⟩
+
 /-- The underlying `A`-derivation of `0 : LogDerivation A B β f₀ E` is `0`. -/
 @[simp, grind =] theorem zero_toDerivation :
     (0 : LogDerivation A B β f₀ E).toDerivation = 0 := by rfl
+
 /-- The logarithmic differential of `0 : LogDerivation A B β f₀ E` is `0`. -/
 @[simp, grind =] theorem zero_dlog : (0 : LogDerivation A B β f₀ E).dlog = 0 := by rfl
+
 /-- The underlying `A`-derivation of `D₁ + D₂` is `D₁.toDerivation + D₂.toDerivation`. -/
 @[simp, grind =] theorem add_toDerivation (D₁ D₂ : LogDerivation A B β f₀ E) :
     (D₁ + D₂).toDerivation = D₁.toDerivation + D₂.toDerivation := by rfl
+
 /-- The logarithmic differential of `D₁ + D₂` is `D₁.dlog + D₂.dlog`. -/
 @[simp, grind =] theorem add_dlog (D₁ D₂ : LogDerivation A B β f₀ E) :
     (D₁ + D₂).dlog = D₁.dlog + D₂.dlog := by rfl
+
 /-- The underlying `A`-derivation of `-D` is `-D.toDerivation`. -/
 @[simp, grind =] theorem neg_toDerivation (D : LogDerivation A B β f₀ E) :
     (-D).toDerivation = -D.toDerivation := by rfl
+
 /-- The logarithmic differential of `-D` is `-D.dlog`. -/
 @[simp, grind =] theorem neg_dlog (D : LogDerivation A B β f₀ E) : (-D).dlog = -D.dlog := by rfl
+
 /-- The underlying `A`-derivation of `D₁ - D₂` is `D₁.toDerivation - D₂.toDerivation`. -/
 @[simp, grind =] theorem sub_toDerivation (D₁ D₂ : LogDerivation A B β f₀ E) :
     (D₁ - D₂).toDerivation = D₁.toDerivation - D₂.toDerivation := by rfl
+
 /-- The logarithmic differential of `D₁ - D₂` is `D₁.dlog - D₂.dlog`. -/
 @[simp, grind =] theorem sub_dlog (D₁ D₂ : LogDerivation A B β f₀ E) :
     (D₁ - D₂).dlog = D₁.dlog - D₂.dlog := by rfl
+
 /-- The underlying `A`-derivation of `s • D` is `s • D.toDerivation`. -/
 @[simp, grind =] theorem smul_toDerivation {S : Type*} [Monoid S] [DistribMulAction S E]
     [SMulCommClass A S E] [SMulCommClass S B E] (s : S) (D : LogDerivation A B β f₀ E) :
     (s • D).toDerivation = s • D.toDerivation := by rfl
+
 /-- The logarithmic differential of `s • D` is `s • D.dlog`. -/
 @[simp, grind =] theorem smul_dlog {S : Type*} [Monoid S] [DistribMulAction S E]
     [SMulCommClass A S E] [SMulCommClass S B E] (s : S) (D : LogDerivation A B β f₀ E) :
     (s • D).dlog = s • D.dlog := by rfl
+
 /-- Additive commutative group structure on `LogDerivation A B β f₀ E`. -/
 instance instAddCommGroup : AddCommGroup (LogDerivation A B β f₀ E) :=
   Function.Injective.addCommGroup (fun D ↦ (D.toDerivation, D.dlog))
     (fun _ _ h ↦ ext (Derivation.ext_iff.mp (Prod.mk.inj h).1)
       fun _ ↦ DFunLike.congr_fun (Prod.mk.inj h).2 _)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Module structure on `LogDerivation A B β f₀ E`. -/
 instance instModule {S : Type*} [Semiring S] [Module S E] [SMulCommClass A S E]
     [SMulCommClass S B E] : Module S (LogDerivation A B β f₀ E) :=
   Function.Injective.module S ⟨⟨fun D ↦ (D.toDerivation, D.dlog), rfl⟩, fun _ _ ↦ rfl⟩
     (fun _ _ h ↦ ext (Derivation.ext_iff.mp (Prod.mk.inj h).1)
       fun _ ↦ DFunLike.congr_fun (Prod.mk.inj h).2 _) (fun _ _ ↦ rfl)
+
 /-- Canonical `B`-module structure on `LogDerivation A B β f₀ E` under `[IsScalarTower A B E]`. -/
 instance instModuleBase [IsScalarTower A B E] : Module B (LogDerivation A B β f₀ E) := inferInstance
+
 /-- Canonical `A`-`B` scalar tower on `LogDerivation A B β f₀ E` under `[IsScalarTower A B E]`. -/
 instance instIsScalarTowerBase [IsScalarTower A B E] :
     IsScalarTower A B (LogDerivation A B β f₀ E) := ⟨fun _ _ _ ↦ by ext <;> simp [smul_assoc]⟩
+
 /-- Covariant `B`-linear pushforward of relative logarithmic derivations along `h : E →ₗ[B] E'`. -/
 def compLinearMap [IsScalarTower A B E] [IsScalarTower A B E'] (h : E →ₗ[B] E') :
     LogDerivation A B β f₀ E →ₗ[B] LogDerivation A B β f₀ E' where
@@ -208,24 +241,29 @@ def compLinearMap [IsScalarTower A B E] [IsScalarTower A B E'] (h : E →ₗ[B] 
     rw [D.map_preLog, h.map_smul], fun _ ↦ by simp⟩
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
+
 /-- The underlying `A`-derivation of `compLinearMap h D` is `h.compDer D.toDerivation`. -/
 @[simp, grind =] theorem compLinearMap_toDerivation [IsScalarTower A B E] [IsScalarTower A B E']
     (h : E →ₗ[B] E') (D : LogDerivation A B β f₀ E) :
     (compLinearMap h D).toDerivation = h.compDer D.toDerivation := by rfl
+
 /-- The logarithmic differential of `compLinearMap h D` is `h.toAddMonoidHom.comp D.dlog`. -/
 @[simp, grind =] theorem compLinearMap_dlog [IsScalarTower A B E] [IsScalarTower A B E']
     (h : E →ₗ[B] E') (D : LogDerivation A B β f₀ E) :
     (compLinearMap h D).dlog = h.toAddMonoidHom.comp D.dlog := by rfl
+
 /-- Pushing forward along `LinearMap.id` gives the identity map on `LogDerivation`. -/
 @[simp] theorem compLinearMap_id [IsScalarTower A B E] :
     compLinearMap (A := A) (β := β) (f₀ := f₀) (.id : E →ₗ[B] E) = .id :=
   LinearMap.ext fun _ ↦ ext (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 /-- Functoriality of `LogDerivation.compLinearMap` under composition of `B`-linear maps. -/
 theorem compLinearMap_comp [IsScalarTower A B E] [IsScalarTower A B E'] [IsScalarTower A B E'']
     (h₂ : E' →ₗ[B] E'') (h₁ : E →ₗ[B] E') :
     compLinearMap (A := A) (β := β) (f₀ := f₀) (h₂.comp h₁) =
       (compLinearMap h₂).comp (compLinearMap h₁) :=
   LinearMap.ext fun _ ↦ ext (fun _ ↦ rfl) (fun _ ↦ rfl)
+
 private def unitDlog (d : Derivation A B E) : Additive Bˣ →+ E where
   toFun u := (u.toMul⁻¹ : Bˣ) • d (u.toMul : B)
   map_zero' := by simp
@@ -268,6 +306,7 @@ def comap [Algebra A A'] [IsScalarTower A A' C] [IsScalarTower A C E] (u₀ : M�
     change D.toDerivation (algebraMap B C (β m)) = β m • D.dlog (Additive.ofMul (u m))
     rw [← hγ m, D.map_preLog, hγ m, IsScalarTower.algebraMap_smul]
   map_base' m₀ := by change D.dlog (Additive.ofMul (u (f₀ m₀))) = 0; rw [hu₀ m₀, D.map_base]
+
 /-- The underlying derivation of `comap u₀ u hγ hu₀ D` evaluates `b : B` as
 `D.toDerivation (algebraMap B C b)`. -/
 @[simp, grind =] theorem comap_toDerivation_apply [Algebra A A'] [IsScalarTower A A' C]
@@ -275,6 +314,7 @@ def comap [Algebra A A'] [IsScalarTower A A' C] [IsScalarTower A C E] (u₀ : M�
     (hu₀ : ∀ m₀, u (f₀ m₀) = g₀ (u₀ m₀)) (D : LogDerivation A' C γ g₀ E) (b : B) :
     (comap (A := A) (B := B) (β := β) (f₀ := f₀) u₀ u hγ hu₀ D).toDerivation b =
       D.toDerivation (algebraMap B C b) := by rfl
+
 /-- The logarithmic differential of `comap u₀ u hγ hu₀ D` evaluates `m : M` as
 `D.dlog (Additive.ofMul (u m))`. -/
 @[simp, grind =] theorem comap_dlog_apply [Algebra A A'] [IsScalarTower A A' C]
@@ -305,15 +345,18 @@ def trivialLogEquiv :
       rw [d.map_algebraMap, smul_zero]⟩
   left_inv D := ext (fun _ ↦ rfl) (fun _ ↦ (D.dlog_eq_of_eq_unit rfl).symm)
   right_inv _ := rfl
+
 /-- Forward evaluation of `trivialLogEquiv` forgets `dlog` and returns `D.toDerivation`. -/
 @[simp, grind =] theorem trivialLogEquiv_apply
     (D : LogDerivation A B (Units.coeHom B) (Units.map (algebraMap A B : A →* B)) E) :
     trivialLogEquiv D = D.toDerivation := by rfl
+
 /-- The underlying `A`-derivation of `trivialLogEquiv.symm d` is `d`. -/
 @[simp, grind =] theorem trivialLogEquiv_symm_toDerivation (d : Derivation A B E) :
     (trivialLogEquiv.symm d :
       LogDerivation A B (Units.coeHom B) (Units.map (algebraMap A B : A →* B)) E).toDerivation =
       d := by rfl
+
 /-- Evaluating the logarithmic differential of `trivialLogEquiv.symm d` at a unit `u : Bˣ`
 yields `(u⁻¹ : Bˣ) • d (u : B)`. -/
 @[simp, grind =] theorem trivialLogEquiv_symm_dlog (d : Derivation A B E) (u : Bˣ) :
@@ -351,14 +394,17 @@ private def logifyDlog (D : LogDerivation A B β f₀ E) : Additive β.Logificat
                 ((y.2⁻¹ : Bˣ) • D.toDerivation y.2 +
                   (hu₁.unit⁻¹ : Bˣ) • D.toDerivation hu₁.unit) := by rw [hdm, hdu]
           _ = _ := by abel)).toAdditive
+
 omit [IsScalarTower A B E] in
 private lemma logifyDlog_to (D : LogDerivation A B β f₀ E) (m : M) :
     logifyDlog D (Additive.ofMul (β.toLogification m)) = D.dlog (Additive.ofMul m) := by
   change D.dlog (Additive.ofMul m) + (1⁻¹ : Bˣ) • D.toDerivation ((1 : Bˣ) : B) = _; simp
+
 omit [IsScalarTower A B E] in
 private lemma logifyDlog_units (D : LogDerivation A B β f₀ E) (u : Bˣ) :
     logifyDlog D (Additive.ofMul (β.unitsToLogification u)) = (u⁻¹ : Bˣ) • D.toDerivation u := by
   change D.dlog (Additive.ofMul 1) + (u⁻¹ : Bˣ) • D.toDerivation (u : B) = _; simp
+
 /-- **Logification invariance of logarithmic derivations**: pulling back along `β.toLogification`
 defines a `B`-linear isomorphism on relative logarithmic derivations. -/
 noncomputable def logificationEquiv {α₀ : M₀ →* A}
@@ -390,12 +436,14 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
     rw [ofMul_mul, map_add, map_add, logifyDlog_to, logifyDlog_units,
       DLog.dlog_eq_of_eq_unit (β.logify_unitsToLogification u)]; rfl
   right_inv D := ext (fun _ ↦ rfl) (logifyDlog_to D)
+
 /-- The underlying `A`-derivation of `logificationEquiv h DLog` equals `DLog.toDerivation`. -/
 @[simp, grind =] theorem logificationEquiv_toDerivation {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (DLog : LogDerivation A B β.logify
       (MonoidHom.Logification.map (algebraMap A B : A →* B) f₀ h) E) :
     (logificationEquiv (E := E) h DLog).toDerivation = DLog.toDerivation :=
   Derivation.ext fun _ ↦ rfl
+
 /-- Evaluating `(logificationEquiv h DLog).dlog` at `m : M` yields
 `DLog.dlog (Additive.ofMul (β.toLogification m))`. -/
 @[simp, grind =] theorem logificationEquiv_dlog {α₀ : M₀ →* A}
@@ -403,16 +451,19 @@ noncomputable def logificationEquiv {α₀ : M₀ →* A}
       (MonoidHom.Logification.map (algebraMap A B : A →* B) f₀ h) E) (m : M) :
     (logificationEquiv (E := E) h DLog).dlog (Additive.ofMul m) =
       DLog.dlog (Additive.ofMul (β.toLogification m)) := by rfl
+
 /-- The underlying `A`-derivation of `(logificationEquiv h).symm D` is `D.toDerivation`. -/
 @[simp, grind =] theorem logificationEquiv_symm_toDerivation {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (D : LogDerivation A B β f₀ E) :
     ((logificationEquiv (E := E) h).symm D).toDerivation = D.toDerivation := by rfl
+
 /-- Evaluating `((logificationEquiv h).symm D).dlog` at `β.toLogification m` recovers
 `D.dlog (Additive.ofMul m)`. -/
 @[simp, grind =] theorem logificationEquiv_symm_dlog_toLogification {α₀ : M₀ →* A}
     (h : β.comp f₀ = (algebraMap A B : A →* B).comp α₀) (D : LogDerivation A B β f₀ E) (m : M) :
     ((logificationEquiv (E := E) h).symm D).dlog (Additive.ofMul (β.toLogification m)) =
       D.dlog (Additive.ofMul m) := logifyDlog_to D m
+
 /-- Evaluating `((logificationEquiv h).symm D).dlog` at `β.unitsToLogification u` yields
 `(u⁻¹ : Bˣ) • D.toDerivation (u : B)`. -/
 @[simp, grind =] theorem logificationEquiv_symm_dlog_unitsToLogification {α₀ : M₀ →* A}

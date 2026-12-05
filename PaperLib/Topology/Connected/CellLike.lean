@@ -60,6 +60,7 @@ lemma isAbsoluteRetractForNormal_def (M : Type u) [TopologicalSpace M] :
     IsAbsoluteRetractForNormal M =
       (∀ (Z : Type u) [TopologicalSpace Z] [NormalSpace Z] (A : Set Z),
         IsClosed A → ∀ f : C(A, M), ∃ F : C(Z, M), F.restrict A = f) := rfl
+
 @[simp, grind =]
 lemma isAbsoluteRetractForNormal_iff {M : Type u} [TopologicalSpace M] :
     IsAbsoluteRetractForNormal M ↔
@@ -86,6 +87,7 @@ lemma isANRForNormal_def (M : Type u) [TopologicalSpace M] :
         IsClosed A → ∀ f : C(A, M),
           ∃ U : Set Z, IsOpen U ∧ ∃ (hAU : A ⊆ U) (F : C(U, M)),
             ∀ a : A, F ⟨a.1, hAU a.2⟩ = f a) := rfl
+
 @[simp, grind =]
 lemma isANRForNormal_iff {M : Type u} [TopologicalSpace M] :
     IsANRForNormal M ↔
@@ -331,6 +333,7 @@ lemma isCellLikeSpace_def (X : Type*) [TopologicalSpace X] :
         ∃ (j : X → HilbertCube) (hj : IsEmbedding j),
           ∀ (U : Set HilbertCube), IsOpen U → ∀ (hU : range j ⊆ U),
             (codRestrictContinuousMap j hj.continuous U hU).Nullhomotopic) := rfl
+
 @[simp, grind =]
 lemma isCellLikeSpace_iff {X : Type*} [TopologicalSpace X] :
     IsCellLikeSpace X ↔
@@ -344,6 +347,7 @@ def IsCellLikeSet {X : Type*} [TopologicalSpace X] (K : Set X) : Prop := IsCellL
 
 lemma isCellLikeSet_def {X : Type*} [TopologicalSpace X] (K : Set X) :
     IsCellLikeSet K = IsCellLikeSpace K := rfl
+
 @[simp, grind =]
 lemma isCellLikeSet_iff {X : Type*} [TopologicalSpace X] {K : Set X} :
     IsCellLikeSet K ↔ IsCellLikeSpace K := Iff.rfl
@@ -356,6 +360,7 @@ def IsCellLikeMap {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (f : X
 lemma isCellLikeMap_def {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y) :
     IsCellLikeMap f =
       (Continuous f ∧ Function.Surjective f ∧ ∀ y : Y, IsCellLikeSet (f ⁻¹' {y})) := rfl
+
 @[simp, grind =]
 lemma isCellLikeMap_iff {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f : X → Y} :
     IsCellLikeMap f ↔ Continuous f ∧ Function.Surjective f ∧ ∀ y : Y, IsCellLikeSet (f ⁻¹' {y}) :=

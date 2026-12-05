@@ -75,6 +75,7 @@ private abbrev E2 := EuclideanSpace ℝ (Fin 2)
 /-- Planar chemotactic drift kernel `K(x) = -(2π‖x‖²)⁻¹ x` (zero at `x = 0`). -/
 def planarChemotacticKernel (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (-(2 * Real.pi * ‖x‖ ^ 2)⁻¹) • x
+
 theorem planarChemotacticKernel_def (x : EuclideanSpace ℝ (Fin 2)) :
     planarChemotacticKernel x = (-(2 * Real.pi * ‖x‖ ^ 2)⁻¹) • x := by rfl
 
@@ -96,23 +97,27 @@ theorem measurable_planarChemotacticKernel : Measurable planarChemotacticKernel 
 def chemotacticGrad (u : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   ∫ y : EuclideanSpace ℝ (Fin 2), u y • planarChemotacticKernel (x - y)
+
 theorem chemotacticGrad_def (u : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     chemotacticGrad u x =
       ∫ y : EuclideanSpace ℝ (Fin 2), u y • planarChemotacticKernel (x - y) := by rfl
 
 /-- Total mass `∫ x, ρ x` of a planar density `ρ : EuclideanSpace ℝ (Fin 2) → ℝ`. -/
 def chemotaxisMass (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) : ℝ := ∫ x, ρ x
+
 theorem chemotaxisMass_def (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     chemotaxisMass ρ = ∫ x, ρ x := by rfl
 
 /-- Second spatial moment `∫ x, ‖x‖^2 * ρ x` (`InformationTheory.densitySecondMoment`). -/
 abbrev chemotaxisSecondMoment (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) : ℝ :=
   InformationTheory.densitySecondMoment ρ
+
 theorem chemotaxisSecondMoment_def (ρ : EuclideanSpace ℝ (Fin 2) → ℝ) :
     chemotaxisSecondMoment ρ = ∫ x, ‖x‖ ^ 2 * ρ x := by rfl
 
 /-- Critical planar Keller–Segel chemotactic mass `8 * π`. -/
 def kellerSegelCriticalMass : ℝ := 8 * Real.pi
+
 theorem kellerSegelCriticalMass_def : kellerSegelCriticalMass = 8 * Real.pi := by rfl
 
 private lemma laplacian_norm_sq_fin2 (x : E2) :
@@ -311,7 +316,9 @@ theorem isPlanarKellerSegelWeakSolution_iff {T : ℝ} {ρ : ℝ → EuclideanSpa
             ∫ x, ρ t x * ⟪gradient φ x, chemotacticGrad (ρ t) x⟫_ℝ) (Set.Ico 0 T) t := by rfl
 
 private def ksCutoffChi (u : ℝ) : ℝ := 1 - Real.smoothTransition (u - 1)
+
 private def ksRadialBump (R : ℝ) (x : E2) : ℝ := ksCutoffChi (‖R⁻¹ • x‖ ^ 2)
+
 private def ksRadialMoment (R : ℝ) (x : E2) : ℝ :=
   R ^ 2 * (‖R⁻¹ • x‖ ^ 2 * ksCutoffChi (‖R⁻¹ • x‖ ^ 2))
 
@@ -868,12 +875,14 @@ private lemma integrable_mul_norm_planarChemotacticKernel_of_bdd {w ρ : E2 → 
 /-- Stationary critical-mass planar Keller–Segel bubble density `8λ² / (λ² + ‖x‖²)²`. -/
 def kellerSegelSteadyDensity (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   8 * lam ^ 2 / (lam ^ 2 + ‖x‖ ^ 2) ^ 2
+
 theorem kellerSegelSteadyDensity_def (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     kellerSegelSteadyDensity lam x = 8 * lam ^ 2 / (lam ^ 2 + ‖x‖ ^ 2) ^ 2 := by rfl
 
 /-- Stationary logarithmic potential `-2 log(λ² + ‖x‖²)` associated with the bubble density. -/
 def kellerSegelSteadyPotential (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -2 * Real.log (lam ^ 2 + ‖x‖ ^ 2)
+
 theorem kellerSegelSteadyPotential_def (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     kellerSegelSteadyPotential lam x = -2 * Real.log (lam ^ 2 + ‖x‖ ^ 2) := by rfl
 

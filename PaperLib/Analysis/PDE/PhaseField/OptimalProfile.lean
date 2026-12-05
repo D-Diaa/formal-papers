@@ -73,6 +73,7 @@ namespace PhaseField
 
 /-- The standard symmetric quartic double-well potential `W(r) = (r ^ 2 - 1) ^ 2 / 4`. -/
 noncomputable def doubleWell (r : ℝ) : ℝ := (r ^ 2 - 1) ^ 2 / 4
+
 theorem doubleWell_def (r : ℝ) : doubleWell r = (r ^ 2 - 1) ^ 2 / 4 := rfl
 
 /-- The quartic double-well potential is everywhere nonnegative. -/
@@ -91,6 +92,7 @@ theorem doubleWell_eq_zero_iff (r : ℝ) : doubleWell r = 0 ↔ r = 1 ∨ r = -1
 
 /-- First derivative `W'(r) = r * (r ^ 2 - 1)` of `PhaseField.doubleWell`. -/
 noncomputable def doubleWellDeriv (r : ℝ) : ℝ := r * (r ^ 2 - 1)
+
 theorem doubleWellDeriv_def (r : ℝ) : doubleWellDeriv r = r * (r ^ 2 - 1) := rfl
 
 @[simp, grind =] theorem doubleWellDeriv_neg (r : ℝ) :
@@ -99,6 +101,7 @@ theorem doubleWellDeriv_def (r : ℝ) : doubleWellDeriv r = r * (r ^ 2 - 1) := r
 
 /-- Second derivative `W''(r) = 3 * r ^ 2 - 1` of `PhaseField.doubleWell`. -/
 noncomputable def doubleWellDeriv2 (r : ℝ) : ℝ := 3 * r ^ 2 - 1
+
 theorem doubleWellDeriv2_def (r : ℝ) : doubleWellDeriv2 r = 3 * r ^ 2 - 1 := rfl
 
 @[simp, grind =] theorem doubleWellDeriv2_neg (r : ℝ) :
@@ -107,10 +110,12 @@ theorem doubleWellDeriv2_def (r : ℝ) : doubleWellDeriv2 r = 3 * r ^ 2 - 1 := r
 
 /-- Third derivative `W'''(r) = 6 * r` of `PhaseField.doubleWell`. -/
 noncomputable def doubleWellDeriv3 (r : ℝ) : ℝ := 6 * r
+
 theorem doubleWellDeriv3_def (r : ℝ) : doubleWellDeriv3 r = 6 * r := rfl
 
 /-- Fourth derivative `W''''(r) = 6` of `PhaseField.doubleWell`. -/
 noncomputable def doubleWellDeriv4 (_ : ℝ) : ℝ := 6
+
 theorem doubleWellDeriv4_def (r : ℝ) : doubleWellDeriv4 r = 6 := rfl
 
 /-- `PhaseField.doubleWell` has derivative `doubleWellDeriv r` at every `r : ℝ`. -/
@@ -143,12 +148,16 @@ theorem hasDerivAt_doubleWellDeriv4 (r : ℝ) : HasDerivAt doubleWellDeriv4 0 r 
 
 @[simp, grind =] theorem deriv_doubleWell (r : ℝ) : deriv doubleWell r = doubleWellDeriv r :=
   (hasDerivAt_doubleWell r).deriv
+
 @[simp, grind =] theorem deriv_doubleWellDeriv (r : ℝ) :
     deriv doubleWellDeriv r = doubleWellDeriv2 r := (hasDerivAt_doubleWellDeriv r).deriv
+
 @[simp, grind =] theorem deriv_doubleWellDeriv2 (r : ℝ) :
     deriv doubleWellDeriv2 r = doubleWellDeriv3 r := (hasDerivAt_doubleWellDeriv2 r).deriv
+
 @[simp, grind =] theorem deriv_doubleWellDeriv3 (r : ℝ) :
     deriv doubleWellDeriv3 r = doubleWellDeriv4 r := (hasDerivAt_doubleWellDeriv3 r).deriv
+
 @[simp, grind =] theorem deriv_doubleWellDeriv4 (r : ℝ) : deriv doubleWellDeriv4 r = 0 :=
   (hasDerivAt_doubleWellDeriv4 r).deriv
 
@@ -261,10 +270,12 @@ theorem doubleWellDeriv2_expansion_isBigO {u : ℝ → ℝ} {r₀ r₁ r₂ : �
 
 /-- The optimal heteroclinic profile `q(z) = tanh (z / √2)` connecting `-1` to `1`. -/
 noncomputable def optimalProfile (z : ℝ) : ℝ := Real.tanh (z / Real.sqrt 2)
+
 theorem optimalProfile_def (z : ℝ) : optimalProfile z = Real.tanh (z / Real.sqrt 2) := rfl
 
 @[simp, grind =] theorem optimalProfile_zero : optimalProfile 0 = 0 := by
   rw [optimalProfile_def, zero_div, Real.tanh_zero]
+
 @[simp, grind =] theorem optimalProfile_neg (z : ℝ) : optimalProfile (-z) = -optimalProfile z := by
   rw [optimalProfile_def, optimalProfile_def, neg_div, Real.tanh_neg]
 
@@ -288,6 +299,7 @@ theorem tendsto_optimalProfile_atBot : Tendsto optimalProfile atBot (𝓝 (-1)) 
 
 /-- First derivative `q'(z) = (1 - q(z) ^ 2) / √2` of `PhaseField.optimalProfile`. -/
 noncomputable def optimalProfileDeriv (z : ℝ) : ℝ := (1 - optimalProfile z ^ 2) / Real.sqrt 2
+
 theorem optimalProfileDeriv_def (z : ℝ) :
     optimalProfileDeriv z = (1 - optimalProfile z ^ 2) / Real.sqrt 2 := rfl
 
@@ -305,6 +317,7 @@ theorem optimalProfileDeriv_pos (z : ℝ) : 0 < optimalProfileDeriv z := by
 
 @[simp, grind =] theorem optimalProfileDeriv_zero : optimalProfileDeriv 0 = 1 / Real.sqrt 2 := by
   simp [optimalProfileDeriv_def]
+
 @[simp, grind =] theorem optimalProfileDeriv_neg (z : ℝ) :
     optimalProfileDeriv (-z) = optimalProfileDeriv z := by simp [optimalProfileDeriv_def]
 
@@ -317,11 +330,13 @@ theorem optimalProfileDeriv_pos (z : ℝ) : 0 < optimalProfileDeriv z := by
 /-- Second derivative `q''(z) = -(q(z) * (1 - q(z) ^ 2))` of `PhaseField.optimalProfile`. -/
 noncomputable def optimalProfileDeriv2 (z : ℝ) : ℝ :=
   -(optimalProfile z * (1 - optimalProfile z ^ 2))
+
 theorem optimalProfileDeriv2_def (z : ℝ) :
     optimalProfileDeriv2 z = -(optimalProfile z * (1 - optimalProfile z ^ 2)) := rfl
 
 @[simp, grind =] theorem optimalProfileDeriv2_zero : optimalProfileDeriv2 0 = 0 := by
   simp [optimalProfileDeriv2_def]
+
 @[simp, grind =] theorem optimalProfileDeriv2_neg (z : ℝ) :
     optimalProfileDeriv2 (-z) = -optimalProfileDeriv2 z := by
   rw [optimalProfileDeriv2_def, optimalProfileDeriv2_def, optimalProfile_neg]; ring
@@ -335,6 +350,7 @@ theorem optimalProfileDeriv2_def (z : ℝ) :
 /-- Third derivative `q'''(z) = W''(q(z)) * q'(z)` of `PhaseField.optimalProfile`. -/
 noncomputable def optimalProfileDeriv3 (z : ℝ) : ℝ :=
   doubleWellDeriv2 (optimalProfile z) * optimalProfileDeriv z
+
 theorem optimalProfileDeriv3_def (z : ℝ) :
     optimalProfileDeriv3 z = doubleWellDeriv2 (optimalProfile z) * optimalProfileDeriv z := rfl
 
@@ -577,6 +593,7 @@ theorem integrable_willmoreWeight :
 
 /-- The surface tension constant `σ = ∫ (q'(z)) ^ 2 dz` for the standard quartic double well. -/
 noncomputable def surfaceTensionConst : ℝ := ∫ z : ℝ, optimalProfileDeriv z ^ 2
+
 theorem surfaceTensionConst_def : surfaceTensionConst = ∫ z : ℝ, optimalProfileDeriv z ^ 2 := rfl
 
 /-- Exact evaluation of the surface tension constant: `σ = 2 √2 / 3`. -/
@@ -636,6 +653,7 @@ theorem integral_willmoreWeight :
 /-- The linearized Allen–Cahn operator `L u (z) = -u''(z) + W''(q(z)) * u(z)`. -/
 noncomputable def linearizedAllenCahnOp (u : ℝ → ℝ) (z : ℝ) : ℝ :=
   -deriv (deriv u) z + doubleWellDeriv2 (optimalProfile z) * u z
+
 theorem linearizedAllenCahnOp_def (u : ℝ → ℝ) (z : ℝ) :
     linearizedAllenCahnOp u z = -deriv (deriv u) z + doubleWellDeriv2 (optimalProfile z) * u z :=
   rfl
@@ -648,9 +666,11 @@ theorem linearizedAllenCahnOp_optimalProfileDeriv (z : ℝ) :
 
 /-- The Wang dilation profile `w(z) = z * q'(z) / 2`. -/
 noncomputable def wangProfile (z : ℝ) : ℝ := z * optimalProfileDeriv z / 2
+
 theorem wangProfile_def (z : ℝ) : wangProfile z = z * optimalProfileDeriv z / 2 := rfl
 
 @[simp, grind =] theorem wangProfile_zero : wangProfile 0 = 0 := by simp [wangProfile_def]
+
 @[simp, grind =] theorem wangProfile_neg (z : ℝ) : wangProfile (-z) = -wangProfile z := by
   rw [wangProfile_def, wangProfile_def, optimalProfileDeriv_neg]; ring
 

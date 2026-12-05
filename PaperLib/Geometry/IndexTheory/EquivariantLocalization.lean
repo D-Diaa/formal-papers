@@ -75,11 +75,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 def IsEquivariantlyClosedEvenForm (V : ∀ x : M, TangentSpace I x) {m : ℕ}
     (η : (k : Fin (m + 1)) → SmoothForm I M ℝ (2 * k.1)) : Prop :=
   ∀ k : Fin m, mextDeriv (η k.castSucc).1 = RoughForm.interior V (η k.succ).1
+
 /-- Definitional unfolding of `TauCeti.IsEquivariantlyClosedEvenForm`. -/
 theorem isEquivariantlyClosedEvenForm_def (V : ∀ x : M, TangentSpace I x) {m : ℕ}
     (η : (k : Fin (m + 1)) → SmoothForm I M ℝ (2 * k.1)) :
     IsEquivariantlyClosedEvenForm I V η =
       ∀ k : Fin m, mextDeriv (η k.castSucc).1 = RoughForm.interior V (η k.succ).1 := rfl
+
 @[grind =] theorem isEquivariantlyClosedEvenForm_iff (V : ∀ x : M, TangentSpace I x) {m : ℕ}
     (η : (k : Fin (m + 1)) → SmoothForm I M ℝ (2 * k.1)) :
     IsEquivariantlyClosedEvenForm I V η ↔
@@ -144,13 +146,16 @@ noncomputable def constEvenForm (m : ℕ) (c : ℝ) :
     (k : Fin (m + 1)) → SmoothForm I M ℝ (2 * k.1) :=
   Fin.cases (SmoothForm.ofFunction (⟨fun _ ↦ c, contMDiff_const⟩ : C^∞⟮I, M; 𝓘(ℝ, ℝ), ℝ⟯))
     (fun _ ↦ 0)
+
 /-- Definitional unfolding of `TauCeti.constEvenForm`. -/
 theorem constEvenForm_def (m : ℕ) (c : ℝ) :
     constEvenForm I M m c = Fin.cases
       (SmoothForm.ofFunction (⟨fun _ ↦ c, contMDiff_const⟩ : C^∞⟮I, M; 𝓘(ℝ, ℝ), ℝ⟯))
       (fun _ ↦ 0) := rfl
+
 @[simp, grind =] theorem constEvenForm_zero (m : ℕ) (c : ℝ) : constEvenForm I M m c 0 =
     SmoothForm.ofFunction (⟨fun _ ↦ c, contMDiff_const⟩ : C^∞⟮I, M; 𝓘(ℝ, ℝ), ℝ⟯) := rfl
+
 @[simp, grind =] theorem constEvenForm_succ {m : ℕ} (c : ℝ) (k : Fin m) :
     constEvenForm I M m c k.succ = 0 := rfl
 variable {M}
@@ -186,6 +191,7 @@ noncomputable def symplecticEquivPowForm (σ : SmoothTwoForm I M) (h : C^∞⟮I
   if k.1 ≤ N then (((N - k.1).factorial * k.1.factorial : ℝ)⁻¹) •
     SmoothForm.funSMulₗ (h ^ (N - k.1)) (SmoothForm.wedgePow σ k.1)
   else 0
+
 /-- Definitional unfolding of `TauCeti.symplecticEquivPowForm`. -/
 theorem symplecticEquivPowForm_def (σ : SmoothTwoForm I M) (h : C^∞⟮I, M; ℝ⟯) (m N : ℕ)
     (k : Fin (m + 1)) :
@@ -193,6 +199,7 @@ theorem symplecticEquivPowForm_def (σ : SmoothTwoForm I M) (h : C^∞⟮I, M; �
       if k.1 ≤ N then (((N - k.1).factorial * k.1.factorial : ℝ)⁻¹) •
         SmoothForm.funSMulₗ (h ^ (N - k.1)) (SmoothForm.wedgePow σ k.1)
       else 0 := rfl
+
 theorem symplecticEquivPowForm_zero_apply (σ : SmoothTwoForm I M)
     (h : C^∞⟮I, M; ℝ⟯) (m N : ℕ) (p : M) :
     (symplecticEquivPowForm σ h m N 0).1 p 0 = (h p) ^ N / (N.factorial : ℝ) := by
@@ -201,10 +208,12 @@ theorem symplecticEquivPowForm_zero_apply (σ : SmoothTwoForm I M)
   have hf : (symplecticEquivPowForm σ h m N 0).1 p 0 = f.1 p 0 :=
     congrArg (fun (η : SmoothForm I M ℝ 0) ↦ η.1 p 0) (ite_eq_left (Nat.zero_le N))
   rw [hf]; simp [f, SmoothForm.coe_funSMulₗ, SmoothForm.wedgePow_apply, div_eq_inv_mul]
+
 @[simp, grind =] theorem symplecticEquivPowForm_last_of_lt (σ : SmoothTwoForm I M)
     (h : C^∞⟮I, M; ℝ⟯) {m N : ℕ} (hN : N < m) :
     symplecticEquivPowForm σ h m N (Fin.last m) = 0 := by
   simp [symplecticEquivPowForm_def, not_le.mpr hN]
+
 @[simp, grind =] theorem symplecticEquivPowForm_last_add (σ : SmoothTwoForm I M)
     (h : C^∞⟮I, M; ℝ⟯) (m q : ℕ) :
     symplecticEquivPowForm σ h m (m + q) (Fin.last m) =
@@ -214,6 +223,7 @@ theorem symplecticEquivPowForm_zero_apply (σ : SmoothTwoForm I M)
   simp only [Submodule.coe_smul, Pi.smul_apply, SmoothForm.coe_funSMulₗ,
     ContinuousAlternatingMap.smul_apply, SmoothTwoForm.volumeForm_apply, SmoothForm.wedgePow_apply,
     Fin.val_last, Nat.add_sub_cancel_left, smul_eq_mul, mul_inv_rev]; ring
+
 private lemma mextDeriv_wedgePow_eq_zero {σ : SmoothTwoForm I M} (hσ : σ.IsClosed) :
     ∀ k : ℕ, mextDeriv (SmoothForm.wedgePow σ k).1 = 0
   | 0 => by
@@ -291,6 +301,7 @@ noncomputable def isotropyInfinitesimalEndo (X : GroupLieAlgebra IG G) (p : M) :
     TangentSpace I p →L[ℝ] TangentSpace I p :=
   deriv (fun t : ℝ ↦
     (mfderiv I I (fun y : M ↦ mulInvariantExp (I := IG) (G := G) (t • X) • y) p : E →L[ℝ] E)) 0
+
 /-- Definitional unfolding of `TauCeti.isotropyInfinitesimalEndo`. -/
 theorem isotropyInfinitesimalEndo_def (X : GroupLieAlgebra IG G) (p : M) :
     isotropyInfinitesimalEndo IG I X p = deriv (fun t : ℝ ↦
@@ -332,6 +343,7 @@ def HasOrientedRotationWeights {m : ℕ} (o : Manifold.Orientation I M (Fin (2 *
     ∃ b : Module.Basis (Fin (2 * m)) ℝ (TangentSpace I p), b.orientation = o.orientationAt p ∧
       LinearMap.toMatrix b b (-(isotropyInfinitesimalEndo IG I X p).toLinearMap) =
         rotationSkewMatrix w
+
 /-- Definitional unfolding of `TauCeti.HasOrientedRotationWeights`. -/
 theorem hasOrientedRotationWeights_def {m : ℕ} (o : Manifold.Orientation I M (Fin (2 * m)))
     (X : GroupLieAlgebra IG G) (p : M) (w : Fin m → ℝ) :
@@ -339,6 +351,7 @@ theorem hasOrientedRotationWeights_def {m : ℕ} (o : Manifold.Orientation I M (
       ∃ b : Module.Basis (Fin (2 * m)) ℝ (TangentSpace I p), b.orientation = o.orientationAt p ∧
         LinearMap.toMatrix b b (-(isotropyInfinitesimalEndo IG I X p).toLinearMap) =
           rotationSkewMatrix w) := rfl
+
 @[grind =] theorem hasOrientedRotationWeights_iff {m : ℕ}
     (o : Manifold.Orientation I M (Fin (2 * m))) (X : GroupLieAlgebra IG G) (p : M)
     (w : Fin m → ℝ) :
@@ -346,6 +359,7 @@ theorem hasOrientedRotationWeights_def {m : ℕ} (o : Manifold.Orientation I M (
       ∃ b : Module.Basis (Fin (2 * m)) ℝ (TangentSpace I p), b.orientation = o.orientationAt p ∧
         LinearMap.toMatrix b b (-(isotropyInfinitesimalEndo IG I X p).toLinearMap) =
           rotationSkewMatrix w := Iff.rfl
+
 private lemma rotationSkewMatrix_smul {R : Type*} [Ring R] (c : R) :
     ∀ {m : ℕ} (w : Fin m → R), rotationSkewMatrix (c • w) = c • rotationSkewMatrix w
   | 0, _ => by simp
@@ -507,6 +521,7 @@ section HelperLemmas
 private lemma hasSum_exp_div (x : ℝ) :
     HasSum (fun q : ℕ ↦ x ^ q / (q.factorial : ℝ)) (Real.exp x) := by
   simpa only [Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℝ) x
+
 private lemma contMDiffMap_sum_apply {E H M ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
     (s : Finset ι) (f : ι → C^∞⟮I, M; ℝ⟯) (x : M) : (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
@@ -514,6 +529,7 @@ private lemma contMDiffMap_sum_apply {E H M ι : Type*} [NormedAddCommGroup E] [
   induction s using Finset.induction_on with
   | empty => rfl
   | @insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha]; exact congrArg _ ih
+
 private lemma abs_exp_sub_sum_range_le {x C : ℝ} (hC : |x| ≤ C) (R : ℕ) :
     |Real.exp x - ∑ q ∈ Finset.range R, x ^ q / (q.factorial : ℝ)| ≤
       Real.exp C - ∑ q ∈ Finset.range R, C ^ q / (q.factorial : ℝ) := by
@@ -526,6 +542,7 @@ private lemma abs_exp_sub_sum_range_le {x C : ℝ} (hC : |x| ≤ C) (R : ℕ) :
   have hns := Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) hterm htC.summable
   rw [← htx.tsum_eq, ← htC.tsum_eq, ← Real.norm_eq_abs]
   exact (norm_tsum_le_tsum_norm hns).trans (hns.tsum_le_tsum hterm htC.summable)
+
 private lemma integralTopForm_funSMul_add_smul {E H M : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [CompactSpace M] {m : ℕ}
@@ -540,6 +557,7 @@ private lemma integralTopForm_funSMul_add_smul {E H M : Type*} [NormedAddCommGro
       change (f x + c * g x) * _ = f x * _ + c * (g x * _); ring,
     integralTopForm_add_of_compactSpace o ((SmoothForm.funSMulₗ f η).isSmoothForm.of_le bot_le)
       ((SmoothForm.funSMulₗ g η).isSmoothForm.of_le bot_le |>.smul c), integralTopForm_smul]
+
 private lemma abs_integralTopForm_funSMul_volumeForm_le {E H M : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [CompactSpace M] {m : ℕ}
@@ -855,6 +873,7 @@ attribute [local instance] finrank_real_complex_fact'
 noncomputable def complexStdOrientation : Manifold.Orientation 𝓘(ℝ, ℂ) ℂ (Fin (2 * 1)) :=
   Manifold.Orientation.model (Complex.basisOneI : Module.Basis (Fin (2 * 1)) ℝ ℂ).orientation
     (by rw [Fintype.card_fin, finrank_real_complex_fact'.out])
+
 /-- Definitional unfolding of `TauCeti.complexStdOrientation`. -/
 theorem complexStdOrientation_def : complexStdOrientation = Manifold.Orientation.model
     (Complex.basisOneI : Module.Basis (Fin (2 * 1)) ℝ ℂ).orientation
@@ -864,13 +883,16 @@ theorem complexStdOrientation_def : complexStdOrientation = Manifold.Orientation
 noncomputable def circleUnitGenerator : GroupLieAlgebra (𝓡 1) Circle :=
   leftInvariantDerivationEquivGroupLieAlgebra (I := 𝓡 1) (G := Circle)
     BoundarylessManifold.isInteriorPoint circleExpGenerator
+
 /-- Definitional unfolding of `TauCeti.circleUnitGenerator`. -/
 theorem circleUnitGenerator_def : circleUnitGenerator =
     leftInvariantDerivationEquivGroupLieAlgebra (I := 𝓡 1) (G := Circle)
       BoundarylessManifold.isInteriorPoint circleExpGenerator := rfl
+
 private lemma mulInvariantExp_circleUnitGenerator (t : ℝ) :
     mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circleUnitGenerator) = Circle.exp t := by
   have h := lieExp_circleExpGenerator t; rw [lieExp_eq_mulInvariantExp, map_smul] at h; exact h
+
 private lemma hasDerivAt_circleExp_coe :
     HasDerivAt (fun t : ℝ ↦ (Circle.exp t : ℂ)) Complex.I 0 := by
   have hsum := (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (Real.hasDerivAt_cos 0)).add
@@ -881,12 +903,14 @@ private lemma hasDerivAt_circleExp_coe :
     simp [Circle.coe_exp, Complex.exp_mul_I, Complex.ofRealCLM_apply, Complex.ofReal_cos,
       Complex.ofReal_sin]] at hsum
   simpa [Complex.ofRealCLM_apply] using hsum
+
 private lemma contMDiff_circle_smul_complex :
     ContMDiff ((𝓡 1).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : Circle × ℂ ↦ p.1 • p.2) := by
   have hm : ContMDiff (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ) ∞ (fun p : ℂ × ℂ ↦ p.1 * p.2) := by
     rw [contMDiff_iff]; refine ⟨continuous_mul, fun _ _ ↦ ?_⟩
     simp only [mfld_simps]; rw [contDiffOn_univ]; exact contDiff_mul
   exact hm.comp (((contMDiff_coe_sphere (E := ℂ) (n := 1)).comp contMDiff_fst).prodMk contMDiff_snd)
+
 private lemma fundamentalVectorField_circleUnitGenerator_complex (z : ℂ) :
     fundamentalVectorField (I := 𝓡 1) 𝓘(ℝ, ℂ) circleUnitGenerator z = Complex.I * z := by
   have : ContMDiffSMul (𝓡 1) 𝓘(ℝ, ℂ) 1 Circle ℂ := ⟨contMDiff_circle_smul_complex.of_le (by simp)⟩
@@ -901,6 +925,7 @@ private lemma fundamentalVectorField_circleUnitGenerator_complex (z : ℂ) :
   change (1 : ℝ) • fundamentalVectorField (I := 𝓡 1) 𝓘(ℝ, ℂ) circleUnitGenerator z =
       (1 : ℝ) • (Complex.I * z) at hval
   simpa only [one_smul] using hval
+
 private lemma isotropyInfinitesimalEndo_circleUnitGenerator_complex (p : ℂ) :
     isotropyInfinitesimalEndo (𝓡 1) 𝓘(ℝ, ℂ) circleUnitGenerator p =
       ContinuousLinearMap.mul ℝ ℂ Complex.I := by

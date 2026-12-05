@@ -55,7 +55,7 @@ open MeasureTheory
 
 namespace PaperLib.Analysis.HarmonicAnalysis.SphericalLebesgue.BesselDirichlet
 
-/-! ### Section 1: Lattice Points and Spherical Dirichlet Kernel -/
+/-! ### Gaussian-Regularized Poisson-Bessel Convergence to the Spherical Dirichlet Kernel -/
 
 /-- For any non-resonant radius `R > 0` (no integer lattice point on the sphere `‖k‖ = R`),
 the Gaussian-regularized Fourier–Bessel Poisson series converges to the spherical Dirichlet
@@ -174,7 +174,7 @@ theorem tendsto_poissonBesselSum_eq_sphericalDirichletKernel (d : ℕ) (hd : 1 �
       exact hle
   exact tendsto_tsum_of_dom hbound_sum hbound_nonneg hg_bound hf_lim hf_bound
 
-/-! ### Section 4: Hankel Integral Representation and Uniform Asymptotics of `J_ν(t)` -/
+/-! ### Hankel Integral Representation and Remainder Estimate Preliminaries for `J_ν(t)` -/
 
 /-- Explicit closed-form constant `C(ν)` for the `O(t^{-3/2})` remainder bound in the
 uniform Hankel asymptotic expansion of `J_ν(t)` for `t ≥ 1`. -/

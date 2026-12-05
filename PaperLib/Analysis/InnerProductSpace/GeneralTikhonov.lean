@@ -142,8 +142,10 @@ variable {m M N : Type*} [Fintype N]
 /-- Trivial joint kernel condition $\ker(A) \cap \ker(L) = \{0\}$. -/
 def HasJointTrivialKernel (A : Matrix m N ℝ) (L : Matrix M N ℝ) : Prop :=
   ∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0
+
 lemma hasJointTrivialKernel_def (A : Matrix m N ℝ) (L : Matrix M N ℝ) :
     HasJointTrivialKernel A L = (∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0) := rfl
+
 @[simp, grind =] lemma hasJointTrivialKernel_iff {A : Matrix m N ℝ} {L : Matrix M N ℝ} :
     HasJointTrivialKernel A L ↔ ∀ x : N → ℝ, A *ᵥ x = 0 → L *ᵥ x = 0 → x = 0 := Iff.rfl
 
@@ -154,13 +156,16 @@ theorem hasJointTrivialKernel_iff_inf_ker_eq_bot (A : Matrix m N ℝ) (L : Matri
 
 lemma HasJointTrivialKernel.symm {A : Matrix m N ℝ} {L : Matrix M N ℝ}
     (h : HasJointTrivialKernel A L) : HasJointTrivialKernel L A := fun x hL hA ↦ h x hA hL
+
 /-- Commutativity of `Matrix.HasJointTrivialKernel`. -/
 lemma hasJointTrivialKernel_comm (A : Matrix m N ℝ) (L : Matrix M N ℝ) :
     HasJointTrivialKernel A L ↔ HasJointTrivialKernel L A :=
   ⟨HasJointTrivialKernel.symm, HasJointTrivialKernel.symm⟩
+
 lemma HasJointTrivialKernel.of_left_injective {A : Matrix m N ℝ} (L : Matrix M N ℝ)
     (hA : Function.Injective A.mulVec) : HasJointTrivialKernel A L :=
   fun _ hx _ ↦ hA (hx.trans (Matrix.mulVec_zero A).symm)
+
 lemma HasJointTrivialKernel.of_right_injective (A : Matrix m N ℝ) {L : Matrix M N ℝ}
     (hL : Function.Injective L.mulVec) : HasJointTrivialKernel A L :=
   (HasJointTrivialKernel.of_left_injective A hL).symm
@@ -239,13 +244,17 @@ variable {m M N : Type*} [Fintype m] [Fintype M] (A : Matrix m N ℝ) (L : Matri
 
 /-- Normal matrix $\mu A^\top A + L^\top L \in \mathbb{R}^{N \times N}$. -/
 def genTikhonovNormal (μ : ℝ) : Matrix N N ℝ := μ • (Aᵀ * A) + Lᵀ * L
+
 lemma genTikhonovNormal_def (μ : ℝ) : genTikhonovNormal A L μ = μ • (Aᵀ * A) + Lᵀ * L := rfl
+
 @[simp, grind =] lemma genTikhonovNormal_zero_param : genTikhonovNormal A L 0 = Lᵀ * L := by
   simp [genTikhonovNormal_def]
+
 @[simp, grind =] lemma genTikhonovNormal_transpose (μ : ℝ) :
     (genTikhonovNormal A L μ)ᵀ = genTikhonovNormal A L μ := by
   rw [genTikhonovNormal_def, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_mul,
     Matrix.transpose_transpose, Matrix.transpose_mul, Matrix.transpose_transpose]
+
 lemma genTikhonovNormal_isHermitian (μ : ℝ) : (genTikhonovNormal A L μ).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
   exact genTikhonovNormal_transpose A L μ
@@ -260,10 +269,13 @@ theorem genTikhonovNormal_posSemidef {μ : ℝ} (hμ : 0 ≤ μ) :
 
 /-- Right-hand side $\mu A^\top b + L^\top v \in \mathbb{R}^N$ of the normal equations. -/
 def genTikhonovRHS (b : m → ℝ) (v : M → ℝ) (μ : ℝ) : N → ℝ := μ • (Aᵀ *ᵥ b) + Lᵀ *ᵥ v
+
 lemma genTikhonovRHS_def (b : m → ℝ) (v : M → ℝ) (μ : ℝ) :
     genTikhonovRHS A L b v μ = μ • (Aᵀ *ᵥ b) + Lᵀ *ᵥ v := rfl
+
 @[simp, grind =] lemma genTikhonovRHS_zero_param (b : m → ℝ) (v : M → ℝ) :
     genTikhonovRHS A L b v 0 = Lᵀ *ᵥ v := by simp [genTikhonovRHS_def]
+
 @[simp, grind =] lemma genTikhonovRHS_zero (μ : ℝ) : genTikhonovRHS A L 0 0 μ = 0 := by
   simp [genTikhonovRHS_def]
 
@@ -273,14 +285,18 @@ variable [Fintype N]
 $J_\mu(x) = \frac{\mu}{2}\|A x - b\|_2^2 + \frac{1}{2}\|L x - v\|_2^2$. -/
 noncomputable def genTikhonovObj (b : m → ℝ) (v : M → ℝ) (μ : ℝ) (x : N → ℝ) : ℝ :=
   (μ / 2) * vecL2NormSq (A *ᵥ x - b) + (1 / 2) * vecL2NormSq (L *ᵥ x - v)
+
 lemma genTikhonovObj_def (b : m → ℝ) (v : M → ℝ) (μ : ℝ) (x : N → ℝ) :
     genTikhonovObj A L b v μ x =
       (μ / 2) * vecL2NormSq (A *ᵥ x - b) + (1 / 2) * vecL2NormSq (L *ᵥ x - v) := rfl
+
 @[simp, grind =] lemma genTikhonovObj_zero_param (b : m → ℝ) (v : M → ℝ) (x : N → ℝ) :
     genTikhonovObj A L b v 0 x = (1 / 2) * vecL2NormSq (L *ᵥ x - v) := by simp [genTikhonovObj_def]
+
 @[simp, grind =] lemma genTikhonovObj_zero (b : m → ℝ) (v : M → ℝ) (μ : ℝ) :
     genTikhonovObj A L b v μ 0 = (μ / 2) * vecL2NormSq b + (1 / 2) * vecL2NormSq v := by
   simp [genTikhonovObj_def]
+
 lemma genTikhonovObj_nonneg (b : m → ℝ) (v : M → ℝ) {μ : ℝ} (hμ : 0 ≤ μ) (x : N → ℝ) :
     0 ≤ genTikhonovObj A L b v μ x := by
   rw [genTikhonovObj_def]
@@ -291,11 +307,13 @@ lemma genTikhonovNormal_mulVec (μ : ℝ) (x : N → ℝ) :
     genTikhonovNormal A L μ *ᵥ x = μ • (Aᵀ *ᵥ (A *ᵥ x)) + Lᵀ *ᵥ (L *ᵥ x) := by
   rw [genTikhonovNormal_def, Matrix.add_mulVec, Matrix.smul_mulVec,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+
 lemma genTikhonovNormal_mulVec_sub_rhs (b : m → ℝ) (v : M → ℝ) (μ : ℝ) (x : N → ℝ) :
     genTikhonovNormal A L μ *ᵥ x - genTikhonovRHS A L b v μ =
       μ • (Aᵀ *ᵥ (A *ᵥ x - b)) + Lᵀ *ᵥ (L *ᵥ x - v) := by
   rw [genTikhonovNormal_mulVec, genTikhonovRHS_def, Matrix.mulVec_sub, Matrix.mulVec_sub,
     smul_sub]; abel
+
 lemma dotProduct_genTikhonovNormal_mulVec (μ : ℝ) (x : N → ℝ) :
     dotProduct x (genTikhonovNormal A L μ *ᵥ x) =
       μ * vecL2NormSq (A *ᵥ x) + vecL2NormSq (L *ᵥ x) := by
@@ -363,8 +381,10 @@ $x^*(\mu) = (\mu A^\top A + L^\top L)^{-1} (\mu A^\top b + L^\top v)$. -/
 noncomputable def genTikhonovSol (A : Matrix m N ℝ) (L : Matrix M N ℝ)
     (b : m → ℝ) (v : M → ℝ) (μ : ℝ) : N → ℝ :=
   (genTikhonovNormal A L μ)⁻¹ *ᵥ genTikhonovRHS A L b v μ
+
 lemma genTikhonovSol_def (A : Matrix m N ℝ) (L : Matrix M N ℝ) (b : m → ℝ) (v : M → ℝ) (μ : ℝ) :
     genTikhonovSol A L b v μ = (genTikhonovNormal A L μ)⁻¹ *ᵥ genTikhonovRHS A L b v μ := rfl
+
 @[simp, grind =] lemma genTikhonovSol_zero (A : Matrix m N ℝ) (L : Matrix M N ℝ) (μ : ℝ) :
     genTikhonovSol A L 0 0 μ = 0 := by simp [genTikhonovSol_def]
 
@@ -378,10 +398,12 @@ lemma genTikhonovNormal_mulVec_eq_rhs_iff {μ : ℝ} (hu : IsUnit (genTikhonovNo
     (b : m → ℝ) (v : M → ℝ) (x : N → ℝ) :
     genTikhonovNormal A L μ *ᵥ x = genTikhonovRHS A L b v μ ↔ x = genTikhonovSol A L b v μ :=
   mulVec_eq_rhs_iff_inv_mulVec hu (genTikhonovRHS A L b v μ) x
+
 lemma genTikhonovNormal_mulVec_genTikhonovSol {μ : ℝ} (hu : IsUnit (genTikhonovNormal A L μ))
     (b : m → ℝ) (v : M → ℝ) :
     genTikhonovNormal A L μ *ᵥ genTikhonovSol A L b v μ = genTikhonovRHS A L b v μ :=
   (genTikhonovNormal_mulVec_eq_rhs_iff hu b v _).mpr rfl
+
 lemma genTikhonovSol_grad_eq_zero {μ : ℝ} (hu : IsUnit (genTikhonovNormal A L μ))
     (b : m → ℝ) (v : M → ℝ) :
     μ • (Aᵀ *ᵥ (A *ᵥ genTikhonovSol A L b v μ - b)) +
@@ -449,11 +471,14 @@ variable {m M N : Type*} [Fintype m] [Fintype M] (A : Matrix m N ℝ) (L : Matri
 /-- Damped normal matrix $\mu A^\top A + L^\top L + \varepsilon I_N \in \mathbb{R}^{N \times N}$. -/
 def dampedGenTikhonovNormal [DecidableEq N] (μ ε : ℝ) : Matrix N N ℝ :=
   genTikhonovNormal A L μ + ε • (1 : Matrix N N ℝ)
+
 lemma dampedGenTikhonovNormal_def [DecidableEq N] (μ ε : ℝ) :
     dampedGenTikhonovNormal A L μ ε = genTikhonovNormal A L μ + ε • (1 : Matrix N N ℝ) := rfl
+
 @[simp, grind =] lemma dampedGenTikhonovNormal_zero_damp [DecidableEq N] (μ : ℝ) :
     dampedGenTikhonovNormal A L μ 0 = genTikhonovNormal A L μ := by
   simp [dampedGenTikhonovNormal_def]
+
 @[simp, grind =] lemma dampedGenTikhonovNormal_transpose [DecidableEq N] (μ ε : ℝ) :
     (dampedGenTikhonovNormal A L μ ε)ᵀ = dampedGenTikhonovNormal A L μ ε := by
   rw [dampedGenTikhonovNormal_def, Matrix.transpose_add, genTikhonovNormal_transpose,
@@ -470,8 +495,10 @@ theorem dampedGenTikhonovNormal_posDef [DecidableEq N]
 J_\mu(x) + \frac{\varepsilon}{2}\|x\|_2^2$. -/
 noncomputable def dampedGenTikhonovObj [Fintype N] (b : m → ℝ) (v : M → ℝ) (μ ε : ℝ)
     (x : N → ℝ) : ℝ := genTikhonovObj A L b v μ x + (ε / 2) * vecL2NormSq x
+
 lemma dampedGenTikhonovObj_def [Fintype N] (b : m → ℝ) (v : M → ℝ) (μ ε : ℝ) (x : N → ℝ) :
     dampedGenTikhonovObj A L b v μ ε x = genTikhonovObj A L b v μ x + (ε / 2) * vecL2NormSq x := rfl
+
 @[simp, grind =] lemma dampedGenTikhonovObj_zero_damp [Fintype N] (b : m → ℝ) (v : M → ℝ)
     (μ : ℝ) (x : N → ℝ) : dampedGenTikhonovObj A L b v μ 0 x = genTikhonovObj A L b v μ x := by
   simp [dampedGenTikhonovObj_def]
@@ -487,12 +514,15 @@ $(\mu A^\top A + L^\top L + \varepsilon I_N)^{-1}(\mu A^\top b + L^\top v)$. -/
 noncomputable def dampedGenTikhonovSol (A : Matrix m N ℝ) (L : Matrix M N ℝ)
     (b : m → ℝ) (v : M → ℝ) (μ ε : ℝ) : N → ℝ :=
   (dampedGenTikhonovNormal A L μ ε)⁻¹ *ᵥ genTikhonovRHS A L b v μ
+
 lemma dampedGenTikhonovSol_def (A : Matrix m N ℝ) (L : Matrix M N ℝ) (b : m → ℝ) (v : M → ℝ)
     (μ ε : ℝ) : dampedGenTikhonovSol A L b v μ ε =
       (dampedGenTikhonovNormal A L μ ε)⁻¹ *ᵥ genTikhonovRHS A L b v μ := rfl
+
 @[simp, grind =] lemma dampedGenTikhonovSol_zero_damp (A : Matrix m N ℝ) (L : Matrix M N ℝ)
     (b : m → ℝ) (v : M → ℝ) (μ : ℝ) : dampedGenTikhonovSol A L b v μ 0 = genTikhonovSol A L b v μ :=
   by simp [dampedGenTikhonovSol_def, genTikhonovSol_def]
+
 @[simp, grind =] lemma dampedGenTikhonovSol_zero (A : Matrix m N ℝ) (L : Matrix M N ℝ)
     (μ ε : ℝ) : dampedGenTikhonovSol A L 0 0 μ ε = 0 := by simp [dampedGenTikhonovSol_def]
 
@@ -533,6 +563,7 @@ lemma dampedGenTikhonovNormal_mulVec_eq_rhs_iff {μ ε : ℝ}
     dampedGenTikhonovNormal A L μ ε *ᵥ x = genTikhonovRHS A L b v μ ↔
       x = dampedGenTikhonovSol A L b v μ ε :=
   mulVec_eq_rhs_iff_inv_mulVec hu (genTikhonovRHS A L b v μ) x
+
 lemma dampedGenTikhonovNormal_mulVec_dampedGenTikhonovSol {μ ε : ℝ}
     (hu : IsUnit (dampedGenTikhonovNormal A L μ ε)) (b : m → ℝ) (v : M → ℝ) :
     dampedGenTikhonovNormal A L μ ε *ᵥ dampedGenTikhonovSol A L b v μ ε =
@@ -809,12 +840,15 @@ def finTwoForwardDiff : Matrix (Fin 2) (Fin 2) ℝ :=
 private lemma finTwoCoordProj_mulVec (x : Fin 2 → ℝ) :
     finTwoCoordProj *ᵥ x = fun i ↦ if i = 0 then x 0 else 0 := by
   ext i; fin_cases i <;> simp [finTwoCoordProj, Matrix.mulVec, dotProduct]
+
 private lemma finTwoForwardDiff_mulVec (x : Fin 2 → ℝ) :
     finTwoForwardDiff *ᵥ x = fun i ↦ if i = 0 then x 1 - x 0 else 0 := by
   ext i; fin_cases i <;> simp [finTwoForwardDiff, Matrix.mulVec, dotProduct, Fin.sum_univ_two]; ring
+
 private lemma finTwoCoordProj_ones_sub :
     finTwoCoordProj *ᵥ (fun _ : Fin 2 ↦ (1 : ℝ)) - Pi.single 0 (1 : ℝ) = 0 := by
   rw [finTwoCoordProj_mulVec]; ext i; fin_cases i <;> simp
+
 private lemma finTwoForwardDiff_ones :
     finTwoForwardDiff *ᵥ (fun _ : Fin 2 ↦ (1 : ℝ)) = 0 := by
   rw [finTwoForwardDiff_mulVec]; ext i; fin_cases i <;> simp

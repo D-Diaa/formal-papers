@@ -624,9 +624,11 @@ private lemma mem_stepPairLists {n : ℕ} {l : List (Bool × Bool)} :
         rcases x with ⟨_ | _, _ | _⟩ <;> simp
 
 private def listEast₁ (l : List (Bool × Bool)) : ℕ := l.countP (fun x ↦ !x.1)
+
 private def listEast₂ (l : List (Bool × Bool)) : ℕ := l.countP (fun x ↦ !x.2)
 
 @[simp] private lemma listEast₁_nil : listEast₁ [] = 0 := rfl
+
 @[simp] private lemma listEast₂_nil : listEast₂ [] = 0 := rfl
 
 private lemma listEast₁_cons (x : Bool × Bool) (l : List (Bool × Bool)) :

@@ -84,25 +84,31 @@ private theorem matrix_fin_two_ext {R : Type*} {A B : Matrix (Fin 2) (Fin 2) R}
   · fin_cases j
     · exact h10
     · exact h11
+
 private def matToTuple {R : Type*} (M : Matrix (Fin 2) (Fin 2) R) : R × R × R × R :=
   (M 0 0, M 0 1, M 1 0, M 1 1)
+
 private theorem matToTuple_injective {R : Type*} :
     Function.Injective (matToTuple (R := R)) := fun _ _ h ↦ by
   have h1 := congrArg Prod.snd h
   have h2 := congrArg Prod.snd h1
   exact matrix_fin_two_ext (congrArg Prod.fst h) (congrArg Prod.fst h1)
     (congrArg Prod.fst h2) (congrArg Prod.snd h2)
+
 private def tupleMul {R : Type*} [CommRing R] (x y : R × R × R × R) : R × R × R × R :=
   (x.1 * y.1 + x.2.1 * y.2.2.1, x.1 * y.2.1 + x.2.1 * y.2.2.2,
     x.2.2.1 * y.1 + x.2.2.2 * y.2.2.1, x.2.2.1 * y.2.1 + x.2.2.2 * y.2.2.2)
+
 private theorem matToTuple_mul {R : Type*} [CommRing R] (A B : Matrix (Fin 2) (Fin 2) R) :
     matToTuple (A * B) = tupleMul (matToTuple A) (matToTuple B) := by
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
   all_goals simp [matToTuple, tupleMul, Matrix.mul_apply, Fin.sum_univ_two]
+
 private theorem matToTuple_one {R : Type*} [CommRing R] :
     matToTuple (1 : Matrix (Fin 2) (Fin 2) R) = (1, 0, 0, 1) := by
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
   all_goals simp [matToTuple]
+
 private theorem matToTuple_four_sum {R : Type*} [CommRing R]
     (c₁ c₂ c₃ c₄ : R) (A₁ A₂ A₃ A₄ : Matrix (Fin 2) (Fin 2) R) :
     matToTuple (c₁ • A₁ + c₂ • A₂ + c₃ • A₃ + c₄ • A₄) =
@@ -114,6 +120,7 @@ private theorem matToTuple_four_sum {R : Type*} [CommRing R]
           c₃ * (matToTuple A₃).2.2.1 + c₄ * (matToTuple A₄).2.2.1,
         c₁ * (matToTuple A₁).2.2.2 + c₂ * (matToTuple A₂).2.2.2 +
           c₃ * (matToTuple A₃).2.2.2 + c₄ * (matToTuple A₄).2.2.2) := rfl
+
 private theorem mul_of_tupleMul_eq_one {R : Type*} [CommRing R] (a b c d a' b' c' d' : R)
     (h : tupleMul (a, b, c, d) (a', b', c', d') = (1, 0, 0, 1)) :
     Matrix.of ![![a, b], ![c, d]] * Matrix.of ![![a', b'], ![c', d']] = 1 :=
@@ -128,13 +135,16 @@ variable {n k : Type*} [DecidableEq n] [Fintype n] [Field k]
 it is conjugate under $\mathrm{GL}_n(k)$ to a diagonal matrix $\mathrm{diag}(d)$. -/
 @[expose] def IsSplitSemisimpleMatrix (A : Matrix n n k) : Prop :=
   ∃ (P : GeneralLinearGroup n k) (d : n → k), P.val * A * P⁻¹.val = Matrix.diagonal d
+
 /-- Unfolding characterization of `IsSplitSemisimpleMatrix`. -/
 @[grind =] theorem isSplitSemisimpleMatrix_iff {A : Matrix n n k} :
     IsSplitSemisimpleMatrix A ↔
       ∃ (P : GeneralLinearGroup n k) (d : n → k), P.val * A * P⁻¹.val = Matrix.diagonal d := Iff.rfl
+
 /-- Every diagonal matrix is split semisimple (`\label{prop:tha_split_semisimple_props}`). -/
 @[simp] theorem isSplitSemisimpleMatrix_diagonal (d : n → k) :
     IsSplitSemisimpleMatrix (Matrix.diagonal d) := ⟨1, d, by simp⟩
+
 /-- The identity matrix $I_n$ is split semisimple (`\label{prop:tha_split_semisimple_props}`). -/
 @[simp] theorem isSplitSemisimpleMatrix_one :
     IsSplitSemisimpleMatrix (1 : Matrix n n k) := by
@@ -314,6 +324,7 @@ variable {n R : Type*} [DecidableEq n] [Fintype n] [CommRing R]
 /-- Definitional unfolding of `basisIdempotent`. -/
 theorem basisIdempotent_apply (P : GeneralLinearGroup n R) (i : n) :
     basisIdempotent P i = P⁻¹.val * Matrix.single i i (1 : R) * P.val := rfl
+
 /-- Idempotence $e_i(P)^2 = e_i(P)$ (`\label{prop:tha_split_semisimple_props}`). -/
 @[simp] theorem basisIdempotent_sq (P : GeneralLinearGroup n R) (i : n) :
     basisIdempotent P i ^ 2 = basisIdempotent P i := by
@@ -323,6 +334,7 @@ theorem basisIdempotent_apply (P : GeneralLinearGroup n R) (i : n) :
       P⁻¹.val * (Matrix.single i i (1 : R) * (P.val * P⁻¹.val) *
         Matrix.single i i (1 : R)) * P.val := by simp only [Matrix.mul_assoc]
   rw [hassoc, Units.mul_inv, Matrix.mul_one, Matrix.single_mul_single_same, mul_one]
+
 /-- Spectral decomposition $P^{-1}\mathrm{diag}(d)P = \sum_j d_j e_j(P)$
 (`\label{prop:tha_split_semisimple_props}`). -/
 theorem sum_smul_basisIdempotent (P : GeneralLinearGroup n R) (d : n → R) :
@@ -348,12 +360,14 @@ theorem sum_smul_basisIdempotent (P : GeneralLinearGroup n R) (d : n → R) :
     _ = P⁻¹.val * (∑ j : n, d j • Matrix.single j j (1 : R)) * P.val := by
       rw [Finset.mul_sum, Finset.sum_mul]
     _ = P⁻¹.val * Matrix.diagonal d * P.val := by rw [hdiag]
+
 /-- Partition of unity $\sum_j e_j(P) = I_n$ (`\label{prop:tha_split_semisimple_props}`). -/
 @[simp] theorem sum_basisIdempotent (P : GeneralLinearGroup n R) :
     ∑ j : n, basisIdempotent P j = 1 := by
   have h1 := sum_smul_basisIdempotent P (fun _ ↦ (1 : R))
   simp only [one_smul, Matrix.diagonal_one, Matrix.mul_one, Units.inv_mul] at h1
   exact h1
+
 /-- Eigenvalue identity $(P^{-1}\mathrm{diag}(d)P)\,e_i(P) = d_i e_i(P)$
 (`\label{prop:tha_split_semisimple_props}`). -/
 theorem conj_diagonal_mul_basisIdempotent
@@ -374,6 +388,7 @@ theorem conj_diagonal_mul_basisIdempotent
       P⁻¹.val * (Matrix.diagonal d * (P.val * P⁻¹.val) * Matrix.single i i (1 : R)) * P.val := by
     simp only [Matrix.mul_assoc]
   rw [hassoc, Units.mul_inv, Matrix.mul_one, hdiag_single, Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Each rank-one basis idempotent $e_i(P)$ has trace $1$. -/
 @[simp] theorem trace_basisIdempotent (P : GeneralLinearGroup n R) (i : n) :
     (basisIdempotent P i).trace = 1 := by
@@ -382,6 +397,7 @@ theorem conj_diagonal_mul_basisIdempotent
   simp only [Matrix.diag_apply]
   rw [Fintype.sum_eq_single i fun j hji ↦ by simp [Matrix.single, Ne.symm hji]]
   simp
+
 /-- **Elementary-matrix commutant lemma** (`\label{lem:tha_commutant_and_schur}`): a matrix
 $C \in M_n(R)$ commuting with every `Matrix.single i j 1` is scalar. -/
 theorem eq_scalar_of_commute_single {C : Matrix n n R}
@@ -414,6 +430,7 @@ theorem eq_scalar_of_commute_single {C : Matrix n n R}
     · simp [hij] at heq
       simpa [hij] using heq
   · exact ⟨0, Matrix.ext fun i _ ↦ IsEmpty.elim (not_nonempty_iff.mp hn) i⟩
+
 /-- Any matrix commuting with a spanning subset $S \subseteq M_n(R)$ is scalar
 (`\label{lem:tha_commutant_and_schur}`). -/
 theorem eq_scalar_of_commute_span_eq_top {S : Set (Matrix n n R)}
@@ -443,15 +460,18 @@ $H$-invariant $k$-subspaces. -/
 @[expose] def IsIrreducibleMatrixRep (ρ : H →* GeneralLinearGroup n k) : Prop :=
   Nonempty n ∧ ∀ W : Submodule k (n → k),
     (∀ (h : H) (v : n → k), v ∈ W → (ρ h).val.mulVec v ∈ W) → W = ⊥ ∨ W = ⊤
+
 /-- Unfolding characterization of `IsIrreducibleMatrixRep`. -/
 @[grind =] theorem isIrreducibleMatrixRep_iff {ρ : H →* GeneralLinearGroup n k} :
     IsIrreducibleMatrixRep ρ ↔
       Nonempty n ∧ ∀ W : Submodule k (n → k),
         (∀ (h : H) (v : n → k), v ∈ W → (ρ h).val.mulVec v ∈ W) → W = ⊥ ∨ W = ⊤ := Iff.rfl
+
 /-- Submodule of $M_n(k)$ spanned by all split-semisimple elements of $\rho(H)$
 (`\label{def:tha_split_semisimple}`). -/
 @[expose] def semisimpleSpan (ρ : H →* GeneralLinearGroup n k) : Submodule k (Matrix n n k) :=
   Submodule.span k {M : Matrix n n k | ∃ h : H, IsSplitSemisimpleMatrix (ρ h).val ∧ M = (ρ h).val}
+
 /-- `semisimpleSpan ρ = ⊤` implies `HasScalarCentralizer ρ`
 (`\label{lem:tha_commutant_and_schur}`). -/
 theorem hasScalarCentralizer_of_semisimpleSpan_eq_top
@@ -573,6 +593,7 @@ structure AdequateSubgroup (ρ₀ : G →* GeneralLinearGroup n k) where
 theorem IsAdequateRep.hasScalarCentralizer
     {ρ : H →* GeneralLinearGroup n k} (hρ : IsAdequateRep ρ) : HasScalarCentralizer ρ :=
   hasScalarCentralizer_of_semisimpleSpan_eq_top hρ.semisimple_span_eq_top
+
 /-- An ambient representation admitting an `AdequateSubgroup` has scalar centralizer
 (`\label{prop:tha_adjoint_splitting}`). -/
 theorem AdequateSubgroup.hasScalarCentralizer
@@ -580,6 +601,7 @@ theorem AdequateSubgroup.hasScalarCentralizer
   rw [hasScalarCentralizer_iff]
   intro X hX
   exact (hasScalarCentralizer_iff.mp A.isAdequate.hasScalarCentralizer) X fun h ↦ hX h.1
+
 /-- Adequacy implies Schlessinger's `(H_4)` on `deformationFunctor`
 (`\label{prop:tha_adjoint_splitting}`). -/
 theorem satisfiesH4_deformationFunctor_of_isAdequateRep {Λ : Type*} [CommRing Λ] [Algebra Λ k]
@@ -807,6 +829,7 @@ section TracePairingRing
 @[simp, grind =] theorem matrixTracePairing_apply
     {n R : Type*} [Fintype n] [CommRing R] (X Y : Matrix n n R) :
     matrixTracePairing n R X Y = (X * Y).trace := rfl
+
 /-- Trace against a left elementary matrix `Matrix.single i j c` extracts entry `Y j i`. -/
 @[scoped simp] theorem trace_single_mul
     {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
@@ -822,18 +845,21 @@ section TracePairingRing
     refine Finset.sum_eq_zero fun l _ ↦ ?_
     have h0 : Matrix.single i j c r l = 0 := by simp [Matrix.single, Ne.symm hri]
     rw [h0, zero_mul]
+
 /-- Trace against a right elementary matrix `Matrix.single i j c` extracts entry `X j i`. -/
 @[scoped simp] theorem trace_mul_single
     {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
     (X : Matrix n n R) (i j : n) (c : R) :
     (X * Matrix.single i j c).trace = X j i * c := by
   rw [Matrix.trace_mul_comm, trace_single_mul, mul_comm]
+
 /-- Left nondegeneracy of `matrixTracePairing` (`\label{thm:tha_trace_separation}`). -/
 theorem separatingLeft_matrixTracePairing (n R : Type*) [Fintype n] [CommRing R] :
     (matrixTracePairing n R).SeparatingLeft := fun X hX ↦ Matrix.ext fun i j ↦ by
   classical
   have hij := hX (Matrix.single j i (1 : R))
   rwa [matrixTracePairing_apply, trace_mul_single, mul_one] at hij
+
 /-- Right nondegeneracy of `matrixTracePairing` (`\label{thm:tha_trace_separation}`). -/
 theorem separatingRight_matrixTracePairing (n R : Type*) [Fintype n] [CommRing R] :
     (matrixTracePairing n R).SeparatingRight := fun Y hY ↦ Matrix.ext fun i j ↦ by
@@ -1031,6 +1057,7 @@ attribute [local instance] factPrimeFive
     all_goals fin_cases j
     all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
     rfl
+
 /-- Coordinate swap generator $S = \begin{psmallmatrix} 0 & 1 \\ 1 & 0 \end{psmallmatrix} \in
 \mathrm{GL}_2(\mathbb{F}_5)$. -/
 @[expose] def dihedralGenS : GeneralLinearGroup (Fin 2) (ZMod 5) where
@@ -1046,9 +1073,11 @@ attribute [local instance] factPrimeFive
     fin_cases i
     all_goals fin_cases j
     all_goals simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Order-$4$ generator $J = S D \in \mathrm{GL}_2(\mathbb{F}_5)$, split semisimple over
 $\mathbb{F}_5$. -/
 @[expose] def dihedralGenJ : GeneralLinearGroup (Fin 2) (ZMod 5) := dihedralGenS * dihedralGenD
+
 private def dihedralEntries : Fin 8 → ZMod 5 × ZMod 5 × ZMod 5 × ZMod 5
   | 0 => (1, 0, 0, 1)
   | 1 => (1, 0, 0, 4)
@@ -1058,6 +1087,7 @@ private def dihedralEntries : Fin 8 → ZMod 5 × ZMod 5 × ZMod 5 × ZMod 5
   | 5 => (4, 0, 0, 1)
   | 6 => (0, 4, 4, 0)
   | 7 => (0, 1, 4, 0)
+
 private def dihedralElem : Fin 8 → GeneralLinearGroup (Fin 2) (ZMod 5)
   | 0 => 1
   | 1 => dihedralGenD
@@ -1067,6 +1097,7 @@ private def dihedralElem : Fin 8 → GeneralLinearGroup (Fin 2) (ZMod 5)
   | 5 => (dihedralGenJ * dihedralGenJ) * dihedralGenD
   | 6 => (dihedralGenJ * dihedralGenJ) * dihedralGenS
   | 7 => dihedralGenD * dihedralGenS
+
 private theorem matToTuple_dihedralElem (i : Fin 8) :
     matToTuple (dihedralElem i).val = dihedralEntries i := by
   have hD : matToTuple dihedralGenD.val = (1, 0, 0, 4) := rfl
@@ -1076,6 +1107,7 @@ private theorem matToTuple_dihedralElem (i : Fin 8) :
     simp only [dihedralElem, dihedralGenJ, Units.val_one, Units.val_mul, matToTuple_one,
       matToTuple_mul, hD, hS]
   all_goals rfl
+
 private def dihedralMulIdx : Fin 8 → Fin 8 → Fin 8
   | 0, j => j
   | 1, 0 => 1 | 1, 1 => 0 | 1, 2 => 7 | 1, 3 => 6
@@ -1092,29 +1124,36 @@ private def dihedralMulIdx : Fin 8 → Fin 8 → Fin 8
   | 6, 4 => 2 | 6, 5 => 3 | 6, 6 => 0 | 6, 7 => 1
   | 7, 0 => 7 | 7, 1 => 6 | 7, 2 => 1 | 7, 3 => 0
   | 7, 4 => 3 | 7, 5 => 2 | 7, 6 => 5 | 7, 7 => 4
+
 private def dihedralInvIdx : Fin 8 → Fin 8
   | 0 => 0 | 1 => 1 | 2 => 2 | 3 => 7
   | 4 => 4 | 5 => 5 | 6 => 6 | 7 => 3
+
 private def dihedralEntryIdx (t : ZMod 5 × ZMod 5 × ZMod 5 × ZMod 5) : Fin 8 :=
   match (t.1.val, t.2.1.val, t.2.2.1.val, t.2.2.2.val) with
   | (1, 0, 0, 1) => 0 | (1, 0, 0, 4) => 1 | (0, 1, 1, 0) => 2 | (0, 4, 1, 0) => 3
   | (4, 0, 0, 4) => 4 | (4, 0, 0, 1) => 5 | (0, 4, 4, 0) => 6 | _ => 7
+
 private theorem dihedralElem_injective : Function.Injective dihedralElem := fun i j h ↦ by
   have hleft : Function.LeftInverse dihedralEntryIdx dihedralEntries := fun k ↦ by
     fin_cases k <;> rfl
   exact hleft.injective (by rw [← matToTuple_dihedralElem, ← matToTuple_dihedralElem, h])
+
 private theorem dihedralEntries_mul_closed :
     ∀ i j : Fin 8, ∃ l : Fin 8,
       tupleMul (dihedralEntries i) (dihedralEntries j) = dihedralEntries l := fun i j ↦
   ⟨dihedralMulIdx i j, by fin_cases i <;> fin_cases j <;> rfl⟩
+
 private theorem dihedralEntries_inv_closed :
     ∀ i : Fin 8, ∃ l : Fin 8,
       tupleMul (dihedralEntries i) (dihedralEntries l) = (1, 0, 0, 1) := fun i ↦
   ⟨dihedralInvIdx i, by fin_cases i <;> rfl⟩
+
 /-- **Thorne small-image dihedral subgroup** $D_8 = \langle D, S \rangle \le
 \mathrm{GL}_2(\mathbb{F}_5)$ of order $8$ (`\label{thm:tha_small_image_and_sharpness}`). -/
 @[expose] def dihedralSubgroupModFive : Subgroup (GeneralLinearGroup (Fin 2) (ZMod 5)) :=
   Subgroup.closure {dihedralGenD, dihedralGenS}
+
 private theorem mem_dihedralSubgroupModFive_iff (g : GeneralLinearGroup (Fin 2) (ZMod 5)) :
     g ∈ dihedralSubgroupModFive ↔ g ∈ Set.range dihedralElem := by
   let Hrange : Subgroup (GeneralLinearGroup (Fin 2) (ZMod 5)) :=
@@ -1159,16 +1198,19 @@ private theorem mem_dihedralSubgroupModFive_iff (g : GeneralLinearGroup (Fin 2) 
       · exact mul_mem hD hS
   change g ∈ dihedralSubgroupModFive ↔ g ∈ Hrange
   rw [hsub_eq]
+
 private noncomputable def dihedralSubgroupModFiveEquiv : Fin 8 ≃ dihedralSubgroupModFive :=
   (Equiv.ofInjective dihedralElem dihedralElem_injective).trans
     { toFun := fun x ↦ ⟨x.1, (mem_dihedralSubgroupModFive_iff x.1).mpr x.2⟩
       invFun := fun x ↦ ⟨x.1, (mem_dihedralSubgroupModFive_iff x.1).mp x.2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
+
 /-- Exact cardinality $|D_8| = 8$ inside $|\mathrm{GL}_2(\mathbb{F}_5)| = 480$
 (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem card_dihedralSubgroupModFive : Nat.card dihedralSubgroupModFive = 8 := by
   rw [← Nat.card_congr dihedralSubgroupModFiveEquiv, Nat.card_eq_fintype_card, Fintype.card_fin]
+
 private theorem zmod5_basis_decomp :
     ∀ a b c d : ZMod 5,
       (a, b, c, d) =
@@ -1313,6 +1355,7 @@ theorem not_subsingleton_hom_unipotentRep (p : ℕ) [Fact (Nat.Prime p)] :
     ψ (Additive.ofMul (Multiplicative.ofAdd 1))) (hsub.elim φ 0)
   change (1 : ZMod p) = 0 at h1
   exact one_ne_zero h1
+
 /-- `semisimpleSpan (unipotentRep p)` is strictly smaller than $M_2(\mathbb{F}_p)$
 (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem semisimpleSpan_unipotentRep_ne_top (p : ℕ) [Fact (Nat.Prime p)] :
@@ -1341,10 +1384,12 @@ theorem semisimpleSpan_unipotentRep_ne_top (p : ℕ) [Fact (Nat.Prime p)] :
     (hle (htop ▸ Submodule.mem_top (x := Matrix.single (0 : Fin 2) 1 (1 : ZMod p)))).1
   rw [Matrix.single_apply_same] at h01
   exact one_ne_zero h01
+
 /-- `unipotentRep p` is not adequate (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem not_isAdequateRep_unipotentRep (p : ℕ) [Fact (Nat.Prime p)] :
     ¬ IsAdequateRep (unipotentRep p) := fun h ↦
   semisimpleSpan_unipotentRep_ne_top p h.semisimple_span_eq_top
+
 /-- **Sharpness counterexample 2**: Diagonal torus representation
 $\rho_{\mathrm{diag}} : \mathbb{F}_5^\times \times \mathbb{F}_5^\times \to
 \mathrm{GL}_2(\mathbb{F}_5)$ (`\label{thm:tha_small_image_and_sharpness}`). -/
@@ -1378,6 +1423,7 @@ $\rho_{\mathrm{diag}} : \mathbb{F}_5^\times \times \mathbb{F}_5^\times \to
     refine congrArg Matrix.diagonal (funext fun i ↦ ?_)
     fin_cases i
     all_goals rfl
+
 /-- `diagonalRepModFive` satisfies $H^1 = 0$ ($|H| = 16 \equiv 1 \pmod 5$) and consists entirely
 of split-semisimple matrices (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem subsingleton_h1_diagonalRepModFive :
@@ -1395,6 +1441,7 @@ theorem subsingleton_h1_diagonalRepModFive :
   exact ⟨subsingleton_addMonoidHom_of_isUnit_card (R := ZMod 5) hcard,
     subsingleton_firstCohomology_of_isUnit_card (R := ZMod 5) hcard,
     fun g ↦ isSplitSemisimpleMatrix_diagonal ![g.1.val, g.2.val]⟩
+
 /-- `semisimpleSpan diagonalRepModFive` is strictly smaller than $M_2(\mathbb{F}_5)$ and pairs to
 zero in trace against $E_{01} \neq 0$ (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem semisimpleSpan_diagonalRepModFive_ne_top :
@@ -1417,6 +1464,7 @@ theorem semisimpleSpan_diagonalRepModFive_ne_top :
     exact one_ne_zero h01
   · rw [trace_mul_single, mul_one]
     rfl
+
 /-- `diagonalRepModFive` is not adequate (`\label{thm:tha_small_image_and_sharpness}`). -/
 theorem not_isAdequateRep_diagonalRepModFive :
     ¬ IsAdequateRep diagonalRepModFive := fun h ↦

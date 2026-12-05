@@ -139,7 +139,9 @@ def SoOddQMod.neg (M : SoOddQMod r R s ι) : SoOddQMod r R s ι where
   f_serre2 := M.e_serre2
 
 @[simp] lemma SoOddQMod.neg_wt (M : SoOddQMod r R s ι) (x : ι) : M.neg.wt x = -M.wt x := rfl
+
 @[simp] lemma SoOddQMod.neg_eOp (M : SoOddQMod r R s ι) (i : Fin r) : M.neg.eOp i = M.fOp i := rfl
+
 @[simp] lemma SoOddQMod.neg_fOp (M : SoOddQMod r R s ι) (i : Fin r) : M.neg.fOp i = M.eOp i := rfl
 
 @[simp]

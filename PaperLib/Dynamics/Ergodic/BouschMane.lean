@@ -82,8 +82,10 @@ structure Snowflake (α : ℝ≥0) (X : Type*) where
 def toSnowflake {α : ℝ≥0} {X : Type*} (x : X) : Snowflake α X := ⟨x⟩
 
 lemma toSnowflake_def {α : ℝ≥0} {X : Type*} (x : X) : toSnowflake (α := α) x = ⟨x⟩ := rfl
+
 @[simp, grind =] lemma ofSnowflake_toSnowflake {α : ℝ≥0} {X : Type*} (x : X) :
     (toSnowflake (α := α) x).ofSnowflake = x := rfl
+
 @[simp, grind =] lemma toSnowflake_ofSnowflake {α : ℝ≥0} {X : Type*} (x : Snowflake α X) :
     toSnowflake x.ofSnowflake = x := rfl
 
@@ -93,6 +95,7 @@ def snowflakeEquiv (α : ℝ≥0) (X : Type*) : Snowflake α X ≃ X :=
 
 @[simp] lemma snowflakeEquiv_apply (α : ℝ≥0) {X : Type*} (x : Snowflake α X) :
     snowflakeEquiv α X x = x.ofSnowflake := rfl
+
 @[simp] lemma snowflakeEquiv_symm_apply (α : ℝ≥0) {X : Type*} (x : X) :
     (snowflakeEquiv α X).symm x = toSnowflake x := rfl
 
@@ -150,14 +153,17 @@ noncomputable def snowflakeHomeomorph : Snowflake α X ≃ₜ X where
 
 @[simp] lemma snowflakeHomeomorph_apply (x : Snowflake α X) :
     snowflakeHomeomorph (α := α) x = x.ofSnowflake := rfl
+
 @[simp] lemma snowflakeHomeomorph_symm_apply (x : X) :
     (snowflakeHomeomorph (α := α) (X := X)).symm x = toSnowflake x := rfl
 
 /-- `CompactSpace` instance inherited by `Snowflake α X`. -/
 instance instCompactSpaceSnowflake [CompactSpace X] : CompactSpace (Snowflake α X) :=
   (snowflakeHomeomorph (α := α) (X := X)).symm.compactSpace
+
 /-- Borel `MeasurableSpace` instance on `Snowflake α X`. -/
 noncomputable instance instMeasurableSpaceSnowflake : MeasurableSpace (Snowflake α X) := borel _
+
 /-- `BorelSpace` instance on `Snowflake α X`. -/
 instance instBorelSpaceSnowflake : BorelSpace (Snowflake α X) := ⟨rfl⟩
 

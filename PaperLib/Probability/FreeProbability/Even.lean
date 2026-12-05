@@ -294,12 +294,15 @@ namespace NoncrossingPartition
 section EvenBijection
 
 private def divTwo (n : ℕ) (i : Fin (2 * n)) : Fin n := ⟨(i : ℕ) / 2, by omega⟩
+
 private lemma monotone_divTwo (n : ℕ) : Monotone (divTwo n) :=
   fun _ _ hij ↦ Fin.le_def.2 (Nat.div_le_div_right (Fin.le_def.1 hij))
+
 private lemma image_univ_divTwo (n : ℕ) :
     (univ : Finset (Fin (2 * n))).image (divTwo n) = univ := by
   ext k; exact ⟨fun _ ↦ mem_univ k, fun _ ↦ mem_image.2
     ⟨⟨2 * k.1, by omega⟩, mem_univ _, Fin.ext (by dsimp [divTwo]; omega)⟩⟩
+
 private def copyOrderIso {α : Type*} [LinearOrder α] {s t : Finset α} (h : s = t) :
     NoncrossingPartition s ≃o NoncrossingPartition t where
   toFun π := ⟨π.1.copy h, by subst h; exact π.2⟩
@@ -334,14 +337,17 @@ theorem rotatedPairComap_def (n : ℕ) (π : NoncrossingPartition (univ : Finset
 
 private def rotBlock {n : ℕ} (B : Finset (Fin n)) : Finset (Fin (2 * n)) :=
   ({x ∈ (univ : Finset (Fin (2 * n))) | divTwo n x ∈ B}).map (finRotate (2 * n)).symm.toEmbedding
+
 private lemma parts_rotatedPairComap (n : ℕ) (π : NoncrossingPartition (univ : Finset (Fin n))) :
     (rotatedPairComap n π).1.parts = π.1.parts.image rotBlock := by
   rw [rotatedPairComap_def, parts_rotate_symm, parts_pairComap, image_image]; rfl
+
 private lemma val_finRotate {m : ℕ} (z : Fin m) :
     (finRotate m z : ℕ) = if (z : ℕ) + 1 = m then 0 else (z : ℕ) + 1 := by
   cases m with
   | zero => exact z.elim0
   | succ m => rw [coe_finRotate]; simp [Fin.ext_iff, Fin.val_last]
+
 private lemma even_card_of_part_closed {α : Type*} [DecidableEq α] {s U : Finset α}
     {P : Finpartition s} (heven : ∀ D ∈ P.parts, Even #D)
     (hU : U ⊆ s) (hclosed : ∀ z ∈ U, P.part z ⊆ U) : Even #U := by
@@ -405,6 +411,7 @@ private lemma even_iff_even_of_mem_part_kreweras {n : ℕ}
     rw [Fin.card_Ioc] at hk; rw [Fin.le_def] at huv; rw [Nat.even_iff, Nat.even_iff]; omega
   exact (le_total x y).elim (fun hxy ↦ key hxy hK) fun hyx ↦
     (key hyx (Finpartition.mem_part_comm.1 hK)).symm
+
 private lemma mem_part_pairComap (n : ℕ) (π : NoncrossingPartition (univ : Finset (Fin n)))
     (i j : Fin (2 * n)) :
     j ∈ (pairComap n π).1.part i ↔ divTwo n j ∈ π.1.part (divTwo n i) := by
@@ -442,6 +449,7 @@ private lemma mem_part_kreweras_pairComap_bot {n : ℕ} {x y : Fin (2 * n)} :
   · simp [Set.uIoc_of_le]
   · simp_rw [Set.uIoc_comm x y]; rw [key hyx, and_comm]
     exact ⟨Or.inr, fun h ↦ h.elim (fun h' ↦ absurd h' hyx.ne') id⟩
+
 private lemma rotatedPairComap_bot_le_of_sup_pairComap_bot_eq_top
     {n : ℕ} {σ : NoncrossingPartition (univ : Finset (Fin (2 * n)))}
     (htop : σ ⊔ pairComap n ⊥ = ⊤) (heven : ∀ D ∈ σ.1.parts, Even #D) :
@@ -464,6 +472,7 @@ private lemma rotatedPairComap_bot_le_of_sup_pairComap_bot_eq_top
     rw [hKinf, coe_bot, Finpartition.part_bot (mem_univ x), mem_singleton] at hy_bot
     rw [hy_bot]
     exact ((rotate (2 * n)).symm (kreweras (pairComap n ⊥))).1.mem_part_self.2 (mem_univ x)
+
 private lemma rotatedPairComap_bot_sup_pairComap_bot (n : ℕ) :
     rotatedPairComap n ⊥ ⊔ pairComap n ⊥ = ⊤ := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -488,6 +497,7 @@ private lemma rotatedPairComap_bot_sup_pairComap_bot (n : ℕ) :
   have hz0_mem : R.1.part z0 ∈ R.1.parts := R.1.part_mem.2 (mem_univ z0)
   rw [Subset.antisymm (R.1.part_subset z0) fun x _ ↦ hall x.1 x.is_lt] at hz0_mem
   exact Subtype.ext (Finpartition.eq_top_of_mem_parts hz0_mem)
+
 private lemma card_rotBlock {n : ℕ} (B : Finset (Fin n)) : #(rotBlock B) = 2 * #B := by
   have hcard : #{x ∈ (univ : Finset (Fin (2 * n))) | divTwo n x ∈ B} =
       #(B ×ˢ (univ : Finset (Fin 2))) :=
@@ -503,11 +513,13 @@ private lemma card_rotBlock {n : ℕ} (B : Finset (Fin n)) : #(rotBlock B) = 2 *
         exact ⟨x, mem_filter.2 ⟨mem_univ _, hxdiv ▸ (mem_product.1 hkb).1⟩,
           Prod.ext hxdiv (Fin.ext (by dsimp [x]; omega))⟩
   rw [rotBlock, card_map, hcard, card_product, card_univ, Fintype.card_fin, mul_comm]
+
 private lemma even_card_of_mem_parts_rotatedPairComap {n : ℕ}
     (π : NoncrossingPartition (univ : Finset (Fin n)))
     {D : Finset (Fin (2 * n))} (hD : D ∈ (rotatedPairComap n π).1.parts) : Even #D := by
   rw [parts_rotatedPairComap] at hD; obtain ⟨B, -, rfl⟩ := mem_image.1 hD
   rw [card_rotBlock]; exact ⟨#B, Nat.two_mul #B⟩
+
 private def restrictEven (n : ℕ) (σ : NoncrossingPartition (univ : Finset (Fin (2 * n)))) :
     NoncrossingPartition (univ : Finset (Fin n)) :=
   let dbl : Fin n → Fin (2 * n) := fun k ↦ ⟨2 * k.1, by omega⟩
@@ -515,6 +527,7 @@ private def restrictEven (n : ℕ) (σ : NoncrossingPartition (univ : Finset (Fi
   comap ((StrictMono.monotone fun _ _ hab ↦ Fin.lt_def.2
     (by have := Fin.lt_def.1 hab; dsimp [dbl]; omega)).monotoneOn _)
     ⟨σ.1.restrict hsub, σ.2.restrict hsub⟩
+
 private lemma restrictEven_rotatedPairComap {n : ℕ}
     (π : NoncrossingPartition (univ : Finset (Fin n))) :
     restrictEven n (rotatedPairComap n π) = π := by
@@ -526,6 +539,7 @@ private lemma restrictEven_rotatedPairComap {n : ℕ}
   have hdiv (k : Fin n) : divTwo n (finRotate (2 * n) ⟨2 * k.1, by omega⟩) = k := by
     ext; dsimp [divTwo]; rw [val_finRotate]; dsimp; have := k.is_lt; split_ifs <;> omega
   rw [hdiv a, hdiv b]
+
 private lemma rotatedPairComap_restrictEven_of_le {n : ℕ}
     {σ : NoncrossingPartition (univ : Finset (Fin (2 * n)))}
     (hle : rotatedPairComap n ⊥ ≤ σ) : rotatedPairComap n (restrictEven n σ) = σ := by
@@ -652,6 +666,7 @@ private lemma freeCumulant_mul_eq_sum_rotBlock {R A : Type*} [CommRing R] [Monoi
     have hd : NoncrossingPartition.divTwo n ⟨2 * k.1, by omega⟩ = k :=
       Fin.ext (by dsimp [NoncrossingPartition.divTwo]; omega)
     simpa only [mem_filter, mem_univ, true_and, hd] using hk]
+
 private lemma boxedConvolution_mk_one_subst_eq {R : Type*} [CommRing R] {g : R⟦X⟧}
     (hg : constantCoeff g = 1) :
     g.subst (X * g.boxedConvolution (PowerSeries.mk 1)) =
@@ -659,6 +674,7 @@ private lemma boxedConvolution_mk_one_subst_eq {R : Type*} [CommRing R] {g : R�
   obtain ⟨φ, hφ, rfl⟩ := exists_polynomial_freeCumulantSeries_eq g hg
   rw [boxedConvolution_freeCumulantSeries_mk_one Polynomial.X hφ]
   exact freeCumulantSeries_subst_X_mul_momentSeries Polynomial.X hφ
+
 private lemma firstPartSumAux_eq_coeff_subst {R α : Type*} [CommRing R] [LinearOrder α]
     {C M : R⟦X⟧} (hZ : ∀ u : Finset α,
       ∑ P : NoncrossingPartition u, ∏ B ∈ P.1.parts, coeff #B C = coeff #u M)

@@ -410,6 +410,7 @@ def fourStarTree : PhylogeneticTreeGraph (Fin 4) (Fin 5) :=
 
 @[simp] theorem fourStarTree_root : fourStarTree.root = 4 := by
   simp [fourStarTree]
+
 @[simp] theorem fourStarTree_leaf (i : Fin 4) :
     fourStarTree.leaf i = Fin.castLE (by decide) i := by
   simp [fourStarTree, treeOfFinParent, fin4Cast]
@@ -421,6 +422,7 @@ def cherryTwoLeavesTree : PhylogeneticTreeGraph (Fin 4) (Fin 6) :=
 
 @[simp] theorem cherryTwoLeavesTree_root : cherryTwoLeavesTree.root = 4 := by
   simp [cherryTwoLeavesTree]
+
 @[simp] theorem cherryTwoLeavesTree_leaf (i : Fin 4) :
     cherryTwoLeavesTree.leaf i = Fin.castLE (by decide) i := by
   simp [cherryTwoLeavesTree, treeOfFinParent, fin4Cast]
@@ -432,6 +434,7 @@ def doubleCherryTree : PhylogeneticTreeGraph (Fin 4) (Fin 7) :=
 
 @[simp] theorem doubleCherryTree_root : doubleCherryTree.root = 4 := by
   simp [doubleCherryTree]
+
 @[simp] theorem doubleCherryTree_leaf (i : Fin 4) :
     doubleCherryTree.leaf i = Fin.castLE (by decide) i := by
   simp [doubleCherryTree, treeOfFinParent, fin4Cast]
@@ -443,6 +446,7 @@ def fanOverLeafTree : PhylogeneticTreeGraph (Fin 4) (Fin 6) :=
 
 @[simp] theorem fanOverLeafTree_root : fanOverLeafTree.root = 4 := by
   simp [fanOverLeafTree]
+
 @[simp] theorem fanOverLeafTree_leaf (i : Fin 4) :
     fanOverLeafTree.leaf i = Fin.castLE (by decide) i := by
   simp [fanOverLeafTree, treeOfFinParent, fin4Cast]
@@ -454,6 +458,7 @@ def caterpillarFourTree : PhylogeneticTreeGraph (Fin 4) (Fin 7) :=
 
 @[simp] theorem caterpillarFourTree_root : caterpillarFourTree.root = 4 := by
   simp [caterpillarFourTree]
+
 @[simp] theorem caterpillarFourTree_leaf (i : Fin 4) :
     caterpillarFourTree.leaf i = Fin.castLE (by decide) i := by
   simp [caterpillarFourTree, treeOfFinParent, fin4Cast]

@@ -120,11 +120,14 @@ theorem subset_shiftBasis_of_natDegree_le {N : ℕ} {A : Set K[X]}
 
 @[simp] theorem shiftBasis_empty (N : ℕ) : shiftBasis N (∅ : Set K[X]) = ∅ := by
   ext; simp [mem_shiftBasis_iff]
+
 @[simp] theorem shiftBasis_singleton_zero (N : ℕ) : shiftBasis N ({0} : Set K[X]) = ∅ := by
   ext; simp [mem_shiftBasis_iff]
+
 @[simp] theorem shiftBasis_union (N : ℕ) (A B : Set K[X]) :
     shiftBasis N (A ∪ B) = shiftBasis N A ∪ shiftBasis N B := by
   ext; simp only [mem_shiftBasis_iff, Set.mem_union]; aesop
+
 @[simp] theorem shiftBasis_diff_zero (N : ℕ) (A : Set K[X]) :
     shiftBasis N (A \ {0}) = shiftBasis N A := by
   ext; simp only [mem_shiftBasis_iff, Set.mem_sdiff, Set.mem_singleton_iff]; aesop
@@ -153,11 +156,14 @@ theorem shiftSubspace_mono_deg {M N : ℕ} (hMN : M ≤ N) (A : Set K[X]) :
 
 @[simp] theorem shiftSubspace_empty (N : ℕ) : shiftSubspace N (∅ : Set K[X]) = ⊥ := by
   simp [shiftSubspace]
+
 @[simp] theorem shiftSubspace_singleton_zero (N : ℕ) : shiftSubspace N ({0} : Set K[X]) = ⊥ := by
   simp [shiftSubspace]
+
 @[simp] theorem shiftSubspace_union (N : ℕ) (A B : Set K[X]) :
     shiftSubspace N (A ∪ B) = shiftSubspace N A ⊔ shiftSubspace N B := by
   rw [shiftSubspace, shiftBasis_union, Submodule.span_union, ← shiftSubspace, ← shiftSubspace]
+
 @[simp] theorem shiftSubspace_diff_zero (N : ℕ) (A : Set K[X]) :
     shiftSubspace N (A \ {0}) = shiftSubspace N A := by
   rw [shiftSubspace, shiftBasis_diff_zero, ← shiftSubspace]

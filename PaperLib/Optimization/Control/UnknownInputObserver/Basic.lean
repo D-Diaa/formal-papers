@@ -359,15 +359,19 @@ def unknownInputState (A : Matrix n n ℝ) (B : Matrix n q ℝ) (x₀ : n → �
     ℕ → n → ℝ
   | 0 => x₀
   | k + 1 => A *ᵥ unknownInputState A B x₀ d k + B *ᵥ d k
+
 /-- Structural `Nat.rec` form of `Matrix.unknownInputState`. -/
 theorem unknownInputState_def (A : Matrix n n ℝ) (B : Matrix n q ℝ) (x₀ : n → ℝ) (d : ℕ → q → ℝ) :
     unknownInputState A B x₀ d = Nat.rec x₀ fun k xk ↦ A *ᵥ xk + B *ᵥ d k := by
   funext k; induction k with | zero => rfl | succ k ih => simp [unknownInputState, ih]
+
 @[simp, grind =] theorem unknownInputState_zero (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (x₀ : n → ℝ) (d : ℕ → q → ℝ) : unknownInputState A B x₀ d 0 = x₀ := by rfl
+
 @[simp, grind =] theorem unknownInputState_succ (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (x₀ : n → ℝ) (d : ℕ → q → ℝ) (k : ℕ) :
     unknownInputState A B x₀ d (k + 1) = A *ᵥ unknownInputState A B x₀ d k + B *ᵥ d k := by rfl
+
 @[simp, grind =] theorem noisyUnknownInputState_zero_noise [Fintype g] (A : Matrix n n ℝ)
     (B : Matrix n q ℝ) (G : Matrix n g ℝ) (x₀ : n → ℝ) (d : ℕ → q → ℝ) :
     noisyUnknownInputState A B G x₀ d 0 = unknownInputState A B x₀ d := by
@@ -377,13 +381,16 @@ theorem unknownInputState_def (A : Matrix n n ℝ) (B : Matrix n q ℝ) (x₀ : 
 def unknownInputOutput (A : Matrix n n ℝ) (B : Matrix n q ℝ) (C : Matrix p n ℝ)
     (D : Matrix p q ℝ) (x₀ : n → ℝ) (d : ℕ → q → ℝ) (k : ℕ) : p → ℝ :=
   C *ᵥ unknownInputState A B x₀ d k + D *ᵥ d k
+
 /-- Definitional unfolding of `Matrix.unknownInputOutput`. -/
 theorem unknownInputOutput_def (A : Matrix n n ℝ) (B : Matrix n q ℝ) (C : Matrix p n ℝ)
     (D : Matrix p q ℝ) (x₀ : n → ℝ) (d : ℕ → q → ℝ) :
     unknownInputOutput A B C D x₀ d = fun k ↦ C *ᵥ unknownInputState A B x₀ d k + D *ᵥ d k := by rfl
+
 @[simp, grind =] theorem unknownInputOutput_apply (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) (x₀ : n → ℝ) (d : ℕ → q → ℝ) (k : ℕ) :
     unknownInputOutput A B C D x₀ d k = C *ᵥ unknownInputState A B x₀ d k + D *ᵥ d k := by rfl
+
 @[simp, grind =] theorem noisyUnknownInputOutput_zero_noise [Fintype g] (A : Matrix n n ℝ)
     (B : Matrix n q ℝ) (G : Matrix n g ℝ) (C : Matrix p n ℝ) (D : Matrix p q ℝ)
     (x₀ : n → ℝ) (d : ℕ → q → ℝ) :
@@ -396,14 +403,17 @@ def uioState [Fintype p] [Fintype r] (N : Matrix r r ℝ) (J : Matrix r p ℝ) (
     (y : ℕ → p → ℝ) : ℕ → r → ℝ
   | 0 => z₀
   | k + 1 => N *ᵥ uioState N J z₀ y k + J *ᵥ y k
+
 omit [Fintype n] [Fintype q] in
 /-- Structural `Nat.rec` form of `Matrix.uioState`. -/
 theorem uioState_def [Fintype p] [Fintype r] (N : Matrix r r ℝ) (J : Matrix r p ℝ) (z₀ : r → ℝ)
     (y : ℕ → p → ℝ) : uioState N J z₀ y = Nat.rec z₀ fun k zk ↦ N *ᵥ zk + J *ᵥ y k := by
   funext k; induction k with | zero => rfl | succ k ih => simp [uioState, ih]
+
 omit [Fintype n] [Fintype q] in
 @[simp, grind =] theorem uioState_zero [Fintype p] [Fintype r] (N : Matrix r r ℝ)
     (J : Matrix r p ℝ) (z₀ : r → ℝ) (y : ℕ → p → ℝ) : uioState N J z₀ y 0 = z₀ := by rfl
+
 omit [Fintype n] [Fintype q] in
 @[simp, grind =] theorem uioState_succ [Fintype p] [Fintype r] (N : Matrix r r ℝ)
     (J : Matrix r p ℝ) (z₀ : r → ℝ) (y : ℕ → p → ℝ) (k : ℕ) :
@@ -414,11 +424,13 @@ omit [Fintype n] [Fintype q] in
 def uioEst [Fintype p] [Fintype r] (N : Matrix r r ℝ) (J : Matrix r p ℝ) (M : Matrix n r ℝ)
     (E : Matrix n p ℝ) (z₀ : r → ℝ) (y : ℕ → p → ℝ) (k : ℕ) : n → ℝ :=
   M *ᵥ uioState N J z₀ y k + E *ᵥ y k
+
 omit [Fintype n] [Fintype q] in
 /-- Definitional unfolding of `Matrix.uioEst`. -/
 theorem uioEst_def [Fintype p] [Fintype r] (N : Matrix r r ℝ) (J : Matrix r p ℝ)
     (M : Matrix n r ℝ) (E : Matrix n p ℝ) (z₀ : r → ℝ) (y : ℕ → p → ℝ) :
     uioEst N J M E z₀ y = fun k ↦ M *ᵥ uioState N J z₀ y k + E *ᵥ y k := by rfl
+
 omit [Fintype n] [Fintype q] in
 @[simp, grind =] theorem uioEst_apply [Fintype p] [Fintype r] (N : Matrix r r ℝ)
     (J : Matrix r p ℝ) (M : Matrix n r ℝ) (E : Matrix n p ℝ) (z₀ : r → ℝ) (y : ℕ → p → ℝ)
@@ -432,6 +444,7 @@ def IsStrongObserver [Fintype p] [Fintype r] (A : Matrix n n ℝ) (B : Matrix n 
   ∀ (x₀ : n → ℝ) (z₀ : r → ℝ) (d : ℕ → q → ℝ),
     Tendsto (fun k ↦ unknownInputState A B x₀ d k -
       uioEst N J M E z₀ (unknownInputOutput A B C D x₀ d) k) atTop (𝓝 0)
+
 /-- Definitional unfolding of `Matrix.IsStrongObserver`. -/
 theorem isStrongObserver_def [Fintype p] [Fintype r] (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) (N : Matrix r r ℝ) (J : Matrix r p ℝ)
@@ -439,6 +452,7 @@ theorem isStrongObserver_def [Fintype p] [Fintype r] (A : Matrix n n ℝ) (B : M
     IsStrongObserver A B C D N J M E = ∀ (x₀ : n → ℝ) (z₀ : r → ℝ) (d : ℕ → q → ℝ),
       Tendsto (fun k ↦ unknownInputState A B x₀ d k -
         uioEst N J M E z₀ (unknownInputOutput A B C D x₀ d) k) atTop (𝓝 0) := by rfl
+
 @[grind =] theorem isStrongObserver_iff [Fintype p] [Fintype r] {A : Matrix n n ℝ}
     {B : Matrix n q ℝ} {C : Matrix p n ℝ} {D : Matrix p q ℝ} {N : Matrix r r ℝ}
     {J : Matrix r p ℝ} {M : Matrix n r ℝ} {E : Matrix n p ℝ} :
@@ -452,11 +466,13 @@ def HasStrongObserver [Fintype p] (A : Matrix n n ℝ) (B : Matrix n q ℝ) (C :
     (D : Matrix p q ℝ) : Prop :=
   ∃ (r : ℕ) (N : Matrix (Fin r) (Fin r) ℝ) (J : Matrix (Fin r) p ℝ)
     (M : Matrix n (Fin r) ℝ) (E : Matrix n p ℝ), IsStrongObserver A B C D N J M E
+
 /-- Definitional unfolding of `PaperLib.Matrix.HasStrongObserver`. -/
 theorem hasStrongObserver_def [Fintype p] (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) :
     HasStrongObserver A B C D = ∃ (r : ℕ) (N : Matrix (Fin r) (Fin r) ℝ) (J : Matrix (Fin r) p ℝ)
       (M : Matrix n (Fin r) ℝ) (E : Matrix n p ℝ), IsStrongObserver A B C D N J M E := by rfl
+
 @[grind =] theorem hasStrongObserver_iff [Fintype p] {A : Matrix n n ℝ} {B : Matrix n q ℝ}
     {C : Matrix p n ℝ} {D : Matrix p q ℝ} :
     HasStrongObserver A B C D ↔ ∃ (r : ℕ) (N : Matrix (Fin r) (Fin r) ℝ) (J : Matrix (Fin r) p ℝ)
@@ -474,11 +490,13 @@ def IsDarouachObserver [DecidableEq n] [Fintype p] (A : Matrix n n ℝ) (B : Mat
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) (N : Matrix n n ℝ) (J E : Matrix n p ℝ) : Prop :=
   E * D = 0 ∧ (1 - E * C) * B = (J - N * E) * D ∧
     (1 - E * C) * A - (J - N * E) * C = N ∧ N.IsSchurStable
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsDarouachObserver`. -/
 theorem isDarouachObserver_def [DecidableEq n] [Fintype p] (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) (N : Matrix n n ℝ) (J E : Matrix n p ℝ) :
     IsDarouachObserver A B C D N J E = (E * D = 0 ∧ (1 - E * C) * B = (J - N * E) * D ∧
       (1 - E * C) * A - (J - N * E) * C = N ∧ N.IsSchurStable) := by rfl
+
 @[grind =] theorem isDarouachObserver_iff [DecidableEq n] [Fintype p] {A : Matrix n n ℝ}
     {B : Matrix n q ℝ} {C : Matrix p n ℝ} {D : Matrix p q ℝ} {N : Matrix n n ℝ}
     {J E : Matrix n p ℝ} :
@@ -537,6 +555,7 @@ def IsFilterStronglyDetectable [Fintype q] (A : Matrix n n ℝ) (B : Matrix n q 
   ∀ (x₀ : ℕ → n → ℝ) (d : ℕ → ℕ → q → ℝ), Bornology.IsBounded (Set.range x₀) →
     (∀ m, ∀ t ≤ m, unknownInputOutput A B C D (x₀ m) (d m) t = 0) →
     Tendsto (fun m ↦ unknownInputState A B (x₀ m) (d m) m) atTop (𝓝 0)
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsFilterStronglyDetectable`. -/
 theorem isFilterStronglyDetectable_def [Fintype q] (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) :
@@ -544,6 +563,7 @@ theorem isFilterStronglyDetectable_def [Fintype q] (A : Matrix n n ℝ) (B : Mat
       Bornology.IsBounded (Set.range x₀) →
       (∀ m, ∀ t ≤ m, unknownInputOutput A B C D (x₀ m) (d m) t = 0) →
       Tendsto (fun m ↦ unknownInputState A B (x₀ m) (d m) m) atTop (𝓝 0) := by rfl
+
 @[grind =] theorem isFilterStronglyDetectable_iff [Fintype q] {A : Matrix n n ℝ}
     {B : Matrix n q ℝ} {C : Matrix p n ℝ} {D : Matrix p q ℝ} :
     IsFilterStronglyDetectable A B C D ↔ ∀ (x₀ : ℕ → n → ℝ) (d : ℕ → ℕ → q → ℝ),
@@ -557,12 +577,14 @@ def IsTrajectoryStronglyDetectable [Fintype q] (A : Matrix n n ℝ) (B : Matrix 
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) : Prop :=
   ∀ (x₀ : n → ℝ) (d : ℕ → q → ℝ), (∀ k, unknownInputOutput A B C D x₀ d k = 0) →
     Tendsto (fun k ↦ unknownInputState A B x₀ d k) atTop (𝓝 0)
+
 /-- Definitional unfolding of `PaperLib.Matrix.IsTrajectoryStronglyDetectable`. -/
 theorem isTrajectoryStronglyDetectable_def [Fintype q] (A : Matrix n n ℝ) (B : Matrix n q ℝ)
     (C : Matrix p n ℝ) (D : Matrix p q ℝ) :
     IsTrajectoryStronglyDetectable A B C D = ∀ (x₀ : n → ℝ) (d : ℕ → q → ℝ),
       (∀ k, unknownInputOutput A B C D x₀ d k = 0) →
       Tendsto (fun k ↦ unknownInputState A B x₀ d k) atTop (𝓝 0) := by rfl
+
 @[grind =] theorem isTrajectoryStronglyDetectable_iff [Fintype q] {A : Matrix n n ℝ}
     {B : Matrix n q ℝ} {C : Matrix p n ℝ} {D : Matrix p q ℝ} :
     IsTrajectoryStronglyDetectable A B C D ↔ ∀ (x₀ : n → ℝ) (d : ℕ → q → ℝ),
@@ -572,6 +594,7 @@ theorem isTrajectoryStronglyDetectable_def [Fintype q] (A : Matrix n n ℝ) (B :
 /-- Two-step **rank-matching block matrix** `[[C * B, D], [D, 0]]`. -/
 def rankMatchingMatrix (B : Matrix n q ℝ) (C : Matrix p n ℝ) (D : Matrix p q ℝ) :
     Matrix (p ⊕ p) (q ⊕ q) ℝ := Matrix.fromBlocks (C * B) D D 0
+
 /-- Definitional unfolding of `Matrix.rankMatchingMatrix`. -/
 theorem rankMatchingMatrix_def (B : Matrix n q ℝ) (C : Matrix p n ℝ) (D : Matrix p q ℝ) :
     rankMatchingMatrix B C D = Matrix.fromBlocks (C * B) D D 0 := by rfl
@@ -582,6 +605,7 @@ def rosenbrockPencil [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n q ℝ) (
     (D : Matrix p q ℝ) (z : ℂ) : Matrix (n ⊕ p) (n ⊕ q) ℂ :=
   Matrix.fromBlocks (z • 1 - A.map Complex.ofRealHom) (-(B.map Complex.ofRealHom))
     (C.map Complex.ofRealHom) (D.map Complex.ofRealHom)
+
 omit [Fintype n] in
 /-- Definitional unfolding of `Matrix.rosenbrockPencil`. -/
 theorem rosenbrockPencil_def [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n q ℝ)

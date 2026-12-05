@@ -65,10 +65,12 @@ variable (R : Type*) {A : Type*} [CommRing R] [CommRing A] [Algebra R A]
 (`\label{def:mcb_deriv_grothendieck}`). -/
 def derivIdeal (k : ℕ) (I : Ideal A) : Ideal A :=
   Ideal.span {y : A | ∃ D ∈ TauCeti.differentialOperators R A A A k, ∃ f ∈ I, D f = y}
+
 /-- Definitional unfolding of `derivIdeal R k I` (`\label{def:mcb_deriv_grothendieck}`). -/
 theorem derivIdeal_def (k : ℕ) (I : Ideal A) :
     derivIdeal R k I =
       Ideal.span {y : A | ∃ D ∈ TauCeti.differentialOperators R A A A k, ∃ f ∈ I, D f = y} := rfl
+
 variable {R} in
 /-- Every operator in `differentialOperators R A A A k` maps `I` into `derivIdeal R k I`
 (`\label{def:mcb_deriv_grothendieck}`). -/
@@ -76,15 +78,18 @@ theorem apply_mem_derivIdeal {k : ℕ} {D : A →ₗ[R] A}
     (hD : D ∈ TauCeti.differentialOperators R A A A k) {I : Ideal A} {f : A} (hf : f ∈ I) :
     D f ∈ derivIdeal R k I :=
   Ideal.subset_span ⟨D, hD, f, hf, rfl⟩
+
 variable {R} in
 /-- Every `R`-derivation maps `I` into `derivIdeal R 1 I`. -/
 theorem derivation_apply_mem_derivIdeal_one (δ : Derivation R A A) {I : Ideal A} {f : A}
     (hf : f ∈ I) : δ f ∈ derivIdeal R 1 I :=
   apply_mem_derivIdeal δ.mem_differentialOperators_one hf
+
 /-- `I ≤ derivIdeal R k I` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem le_derivIdeal (k : ℕ) (I : Ideal A) : I ≤ derivIdeal R k I := fun _ hf ↦
   apply_mem_derivIdeal (TauCeti.differentialOperators_mono (Nat.zero_le k)
     (LinearMap.restrictScalars_mem_differentialOperators_zero (LinearMap.id : A →ₗ[A] A))) hf
+
 /-- `derivIdeal R 0 I = I` (`\label{prop:mcb_deriv_calculus}`). -/
 @[simp] theorem derivIdeal_zero (I : Ideal A) : derivIdeal R 0 I = I := by
   refine le_antisymm (Ideal.span_le.mpr ?_) (le_derivIdeal R 0 I)
@@ -92,19 +97,23 @@ theorem le_derivIdeal (k : ℕ) (I : Ideal A) : I ≤ derivIdeal R k I := fun _ 
   have hlin := TauCeti.mem_differentialOperators_zero_iff.mp hD f 1
   rw [smul_eq_mul, mul_one, smul_eq_mul] at hlin
   exact hlin ▸ I.mul_mem_right (D 1) hf
+
 /-- Monotonicity of `derivIdeal R k I` in `k` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_mono_order {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (I : Ideal A) :
     derivIdeal R k₁ I ≤ derivIdeal R k₂ I :=
   Ideal.span_mono fun _ ⟨D, hD, f, hf, hy⟩ ↦
     ⟨D, TauCeti.differentialOperators_mono hk hD, f, hf, hy⟩
+
 /-- Monotonicity of `derivIdeal R k I` in `I` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_mono_ideal (k : ℕ) {I J : Ideal A} (hIJ : I ≤ J) :
     derivIdeal R k I ≤ derivIdeal R k J :=
   Ideal.span_mono fun _ ⟨D, hD, f, hf, hy⟩ ↦ ⟨D, hD, f, hIJ hf, hy⟩
+
 /-- Joint monotonicity of `derivIdeal` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) {I J : Ideal A} (hIJ : I ≤ J) :
     derivIdeal R k₁ I ≤ derivIdeal R k₂ J :=
   (derivIdeal_mono_order R hk I).trans (derivIdeal_mono_ideal R k₂ hIJ)
+
 /-- `derivIdeal` commutes with binary suprema (`\label{prop:mcb_deriv_calculus}`). -/
 @[simp] theorem derivIdeal_sup (k : ℕ) (I J : Ideal A) :
     derivIdeal R k (I ⊔ J) = derivIdeal R k I ⊔ derivIdeal R k J := by
@@ -114,14 +123,17 @@ theorem derivIdeal_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) {I J : Ideal A} (
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
   rw [map_add]
   exact Submodule.add_mem_sup (apply_mem_derivIdeal hD ha) (apply_mem_derivIdeal hD hb)
+
 /-- `derivIdeal R k ⊥ = ⊥` (`\label{prop:mcb_deriv_calculus}`). -/
 @[simp] theorem derivIdeal_bot (k : ℕ) : derivIdeal R k (⊥ : Ideal A) = ⊥ := by
   rw [eq_bot_iff, derivIdeal_def, Ideal.span_le]
   rintro _ ⟨D, _, f, hf, rfl⟩
   rw [Ideal.mem_bot.mp hf, map_zero, SetLike.mem_coe, Ideal.mem_bot]
+
 /-- `derivIdeal R k ⊤ = ⊤` (`\label{prop:mcb_deriv_calculus}`). -/
 @[simp] theorem derivIdeal_top (k : ℕ) : derivIdeal R k (⊤ : Ideal A) = ⊤ :=
   top_unique (le_derivIdeal R k ⊤)
+
 private lemma smulCommutator_mem_self {j : ℕ} {P : A →ₗ[R] A}
     (hP : P ∈ TauCeti.differentialOperators R A A A j) (a : A) :
     TauCeti.smulCommutator R a P ∈ TauCeti.differentialOperators R A A A j := by
@@ -130,6 +142,7 @@ private lemma smulCommutator_mem_self {j : ℕ} {P : A →ₗ[R] A}
     exact zero_mem _
   · exact TauCeti.differentialOperators_le_succ j
       (TauCeti.smulCommutator_mem_differentialOperators hP a)
+
 /-- **Composition tower inequality**: `derivIdeal R j (derivIdeal R k I) ≤ derivIdeal R (j + k) I`
 (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_derivIdeal_le (j k : ℕ) (I : Ideal A) :
@@ -155,6 +168,7 @@ theorem derivIdeal_derivIdeal_le (j k : ℕ) (I : Ideal A) :
     rw [TauCeti.apply_smul_eq_smulCommutator_add]
     exact add_mem (ihy _ (smulCommutator_mem_self R hQ a))
       ((derivIdeal R (j + k) I).mul_mem_left a (ihy Q hQ))
+
 variable {R} in
 /-- **Global Leibniz ideal-power rule**: `D ∈ differentialOperators R A A A k` maps `I ^ (n + k)`
 into `I ^ n` (`\label{prop:mcb_deriv_calculus}`). -/
@@ -185,24 +199,28 @@ theorem apply_mem_pow_of_mem_pow_add {k n : ℕ} {D : A →ₗ[R] A}
         exact add_mem h1 (pow_succ' I n ▸ Ideal.mul_mem_mul ha (ihn hy'))
       · rw [map_add]
         exact add_mem hy hz
+
 /-- `derivIdeal R k (I ^ (n + k)) ≤ I ^ n` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_pow_add_le (k n : ℕ) (I : Ideal A) :
     derivIdeal R k (I ^ (n + k)) ≤ I ^ n := by
   rw [derivIdeal_def, Ideal.span_le]
   rintro _ ⟨D, hD, x, hx, rfl⟩
   exact apply_mem_pow_of_mem_pow_add hD I hx
+
 /-- **Leibniz ideal-power containment**: for `k ≤ m`, `derivIdeal R k (I ^ m) ≤ I ^ (m - k)`
 (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_pow_le {k m : ℕ} (hk : k ≤ m) (I : Ideal A) :
     derivIdeal R k (I ^ m) ≤ I ^ (m - k) := by
   conv_lhs => rw [← Nat.sub_add_cancel hk]
   exact derivIdeal_pow_add_le R k (m - k) I
+
 /-- Product containment into `derivIdeal R k I ⊓ derivIdeal R k J`
 (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_mul_le_inf (k : ℕ) (I J : Ideal A) :
     derivIdeal R k (I * J) ≤ derivIdeal R k I ⊓ derivIdeal R k J :=
   le_inf (derivIdeal_mono_ideal R k Ideal.mul_le_left)
     (derivIdeal_mono_ideal R k Ideal.mul_le_right)
+
 /-- **First-order Leibniz product rule**: `derivIdeal R 1 (I * J) ≤ I * derivIdeal R 1 J ⊔
 derivIdeal R 1 I * J` (`\label{prop:mcb_deriv_calculus}`). -/
 theorem derivIdeal_one_mul_le (I J : Ideal A) :
@@ -229,8 +247,10 @@ variable {σ : Type*} (K : Type*) [CommRing K]
 (`\label{thm:mcb_deriv_char_zero}`). -/
 def pointMaximalIdeal (a : σ → K) : Ideal (MvPolynomial σ K) :=
   RingHom.ker (MvPolynomial.eval a)
+
 @[simp] theorem mem_pointMaximalIdeal_iff (a : σ → K) (f : MvPolynomial σ K) :
     f ∈ pointMaximalIdeal K a ↔ MvPolynomial.eval a f = 0 := RingHom.mem_ker
+
 /-- `pointMaximalIdeal K a` is generated by the shifted coordinates `X i - C (a i)`. -/
 theorem pointMaximalIdeal_eq_span (a : σ → K) :
     pointMaximalIdeal K a = Ideal.span (Set.range fun i : σ ↦ X i - C (a i)) := by
@@ -247,6 +267,7 @@ theorem pointMaximalIdeal_eq_span (a : σ → K) :
     rwa [hneg, MvPolynomial.taylor_neg_taylor, ← hneg, MvPolynomial.map_aeval_idealOfVars] at himg
   · rintro _ ⟨i, rfl⟩
     simp [mem_pointMaximalIdeal_iff]
+
 /-- `f ∈ pointMaximalIdeal K a ^ b` iff `taylor a f ∈ idealOfVars σ K ^ b`. -/
 theorem mem_pointMaximalIdeal_pow_iff_taylor (a : σ → K) (b : ℕ) (f : MvPolynomial σ K) :
     f ∈ pointMaximalIdeal K a ^ b ↔ MvPolynomial.taylor a f ∈ MvPolynomial.idealOfVars σ K ^ b := by
@@ -271,6 +292,7 @@ theorem mem_pointMaximalIdeal_pow_iff_taylor (a : σ → K) (b : ℕ) (f : MvPol
     rw [← hqf]
     simpa [ψ] using MvPolynomial.taylor_neg_taylor (-a) q
   exact heq.symm ▸ hq
+
 /-- `f ∈ pointMaximalIdeal K a ^ b` iff `(b : ℕ∞) ≤ f.orderAt a`. -/
 theorem mem_pointMaximalIdeal_pow_iff_le_orderAt (a : σ → K) (b : ℕ) (f : MvPolynomial σ K) :
     f ∈ pointMaximalIdeal K a ^ b ↔ (b : ℕ∞) ≤ f.orderAt a := by
@@ -290,29 +312,36 @@ variable {σ : Type*} [Fintype σ] (K : Type*) [CommRing K]
 (`\label{def:mcb_deriv_coord}`). -/
 def pderivMultiIndex (α : σ → ℕ) : Module.End K (MvPolynomial σ K) :=
   TauCeti.multiIndexDeriv (fun i ↦ MvPolynomial.pderiv i) (pderiv_comm_end K) α
+
 @[simp] theorem pderivMultiIndex_zero : pderivMultiIndex K (0 : σ → ℕ) = 1 :=
   TauCeti.multiIndexDeriv_zero _ _
+
 theorem pderivMultiIndex_add (α β : σ → ℕ) :
     pderivMultiIndex K (α + β) = pderivMultiIndex K α * pderivMultiIndex K β :=
   TauCeti.multiIndexDeriv_add _ _ α β
+
 @[simp] theorem pderivMultiIndex_single [DecidableEq σ] (i : σ) (m : ℕ) :
     pderivMultiIndex K (Pi.single i m) =
       (MvPolynomial.pderiv (R := K) i : Module.End K (MvPolynomial σ K)) ^ m :=
   TauCeti.multiIndexDeriv_single _ _ i m
+
 theorem pderivMultiIndex_mem_differentialOperators (α : σ → ℕ) :
     pderivMultiIndex K α ∈
       TauCeti.differentialOperators K (MvPolynomial σ K) (MvPolynomial σ K) (MvPolynomial σ K)
         (∑ i, α i) :=
   TauCeti.multiIndexDeriv_mem_differentialOperators _ _ α
+
 /-- The `k`-th coordinate multi-index partial-derivative ideal `𝒟_{coord, K}^{≤ k}(I)` on
 `MvPolynomial σ K` (`\label{def:mcb_deriv_coord}`). -/
 def coordDerivIdeal (k : ℕ) (I : Ideal (MvPolynomial σ K)) : Ideal (MvPolynomial σ K) :=
   Ideal.span {y : MvPolynomial σ K |
     ∃ α : σ → ℕ, (∑ i, α i) ≤ k ∧ ∃ f ∈ I, pderivMultiIndex K α f = y}
+
 /-- Definitional unfolding of `coordDerivIdeal K k I` (`\label{def:mcb_deriv_coord}`). -/
 theorem coordDerivIdeal_def (k : ℕ) (I : Ideal (MvPolynomial σ K)) :
     coordDerivIdeal K k I = Ideal.span {y : MvPolynomial σ K |
       ∃ α : σ → ℕ, (∑ i, α i) ≤ k ∧ ∃ f ∈ I, pderivMultiIndex K α f = y} := rfl
+
 variable {K} in
 /-- `∂^α f ∈ coordDerivIdeal K k I` when `∑ i, α i ≤ k` and `f ∈ I`
 (`\label{def:mcb_deriv_coord}`). -/
@@ -320,6 +349,7 @@ theorem pderivMultiIndex_mem_coordDerivIdeal {k : ℕ} {α : σ → ℕ} (hα : 
     {I : Ideal (MvPolynomial σ K)} {f : MvPolynomial σ K} (hf : f ∈ I) :
     pderivMultiIndex K α f ∈ coordDerivIdeal K k I :=
   Ideal.subset_span ⟨α, hα, f, hf, rfl⟩
+
 variable {K} in
 /-- Every first partial derivative `pderiv i f` of `f ∈ I` lies in `coordDerivIdeal K 1 I`. -/
 theorem pderiv_mem_coordDerivIdeal_one (i : σ) {I : Ideal (MvPolynomial σ K)}
@@ -329,10 +359,12 @@ theorem pderiv_mem_coordDerivIdeal_one (i : σ) {I : Ideal (MvPolynomial σ K)}
   have hsum : (∑ j : σ, (Pi.single i 1 : σ → ℕ) j) ≤ 1 := by simp
   have hmem := pderivMultiIndex_mem_coordDerivIdeal (K := K) hsum hf
   rwa [pderivMultiIndex_single, pow_one, Derivation.coeFn_coe] at hmem
+
 /-- `I ≤ coordDerivIdeal K k I` (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem le_coordDerivIdeal (k : ℕ) (I : Ideal (MvPolynomial σ K)) :
     I ≤ coordDerivIdeal K k I := fun _ hf ↦ by
   simpa using pderivMultiIndex_mem_coordDerivIdeal (K := K) (α := 0) (k := k) (by simp) hf
+
 /-- `coordDerivIdeal K 0 I = I` (`\label{thm:mcb_deriv_coord_eq}`). -/
 @[simp] theorem coordDerivIdeal_zero (I : Ideal (MvPolynomial σ K)) :
     coordDerivIdeal K 0 I = I := by
@@ -342,14 +374,17 @@ theorem le_coordDerivIdeal (k : ℕ) (I : Ideal (MvPolynomial σ K)) :
     Nat.eq_zero_of_le_zero ((single_le_sum (fun _ _ ↦ Nat.zero_le _) (mem_univ i)).trans hα)
   subst hzero
   simpa using hf
+
 /-- Monotonicity of `coordDerivIdeal K k I` in `k` (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem coordDerivIdeal_mono_order {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (I : Ideal (MvPolynomial σ K)) :
     coordDerivIdeal K k₁ I ≤ coordDerivIdeal K k₂ I :=
   Ideal.span_mono fun _ ⟨α, hα, f, hf, hy⟩ ↦ ⟨α, hα.trans hk, f, hf, hy⟩
+
 /-- Monotonicity of `coordDerivIdeal K k I` in `I` (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem coordDerivIdeal_mono_ideal (k : ℕ) {I J : Ideal (MvPolynomial σ K)} (hIJ : I ≤ J) :
     coordDerivIdeal K k I ≤ coordDerivIdeal K k J :=
   Ideal.span_mono fun _ ⟨α, hα, f, hf, hy⟩ ↦ ⟨α, hα, f, hIJ hf, hy⟩
+
 /-- `coordDerivIdeal` commutes with binary suprema (`\label{thm:mcb_deriv_coord_eq}`). -/
 @[simp] theorem coordDerivIdeal_sup (k : ℕ) (I J : Ideal (MvPolynomial σ K)) :
     coordDerivIdeal K k (I ⊔ J) = coordDerivIdeal K k I ⊔ coordDerivIdeal K k J := by
@@ -361,16 +396,19 @@ theorem coordDerivIdeal_mono_ideal (k : ℕ) {I J : Ideal (MvPolynomial σ K)} (
   rw [map_add]
   exact Submodule.add_mem_sup (pderivMultiIndex_mem_coordDerivIdeal hα ha)
     (pderivMultiIndex_mem_coordDerivIdeal hα hb)
+
 /-- `coordDerivIdeal K k ⊥ = ⊥` (`\label{thm:mcb_deriv_coord_eq}`). -/
 @[simp] theorem coordDerivIdeal_bot (k : ℕ) :
     coordDerivIdeal K k (⊥ : Ideal (MvPolynomial σ K)) = ⊥ := by
   rw [eq_bot_iff, coordDerivIdeal_def, Ideal.span_le]
   rintro _ ⟨α, _, f, hf, rfl⟩
   rw [Ideal.mem_bot.mp hf, map_zero, SetLike.mem_coe, Ideal.mem_bot]
+
 /-- `coordDerivIdeal K k ⊤ = ⊤` (`\label{thm:mcb_deriv_coord_eq}`). -/
 @[simp] theorem coordDerivIdeal_top (k : ℕ) :
     coordDerivIdeal K k (⊤ : Ideal (MvPolynomial σ K)) = ⊤ :=
   top_unique (le_coordDerivIdeal K k ⊤)
+
 private lemma exists_peel_single [DecidableEq σ] {α : σ → ℕ} (h : ∑ i, α i ≠ 0) :
     ∃ (i₀ : σ) (α' : σ → ℕ), α = Pi.single i₀ 1 + α' ∧ (∑ i, α i) = (∑ i, α' i) + 1 := by
   obtain ⟨i₀, hi₀⟩ : ∃ i₀ : σ, α i₀ ≠ 0 := by
@@ -388,6 +426,7 @@ private lemma exists_peel_single [DecidableEq σ] {α : σ → ℕ} (h : ∑ i, 
     conv_lhs => rw [h1]
     simp only [Pi.add_apply, sum_add_distrib, Fintype.sum_pi_single']
     omega
+
 /-- Explicit generator formula for `coordDerivIdeal K 1 (Ideal.span {f})`
 (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem coordDerivIdeal_one_span_singleton (f : MvPolynomial σ K) :
@@ -424,6 +463,7 @@ theorem coordDerivIdeal_one_span_singleton (f : MvPolynomial σ K) :
     · subst hg
       exact le_coordDerivIdeal K 1 _ (Ideal.subset_span (Set.mem_singleton g))
     · exact pderiv_mem_coordDerivIdeal_one i (Ideal.subset_span (Set.mem_singleton f))
+
 private lemma pderiv_mem_coordDerivIdeal_succ (i : σ) (m : ℕ) (I : Ideal (MvPolynomial σ K))
     {x : MvPolynomial σ K} (hx : x ∈ coordDerivIdeal K m I) :
     MvPolynomial.pderiv i x ∈ coordDerivIdeal K (m + 1) I := by
@@ -448,6 +488,7 @@ private lemma pderiv_mem_coordDerivIdeal_succ (i : σ) (m : ℕ) (I : Ideal (MvP
     exact add_mem ((coordDerivIdeal K (m + 1) I).mul_mem_left _
       (coordDerivIdeal_mono_order K (Nat.le_succ m) I hy))
       ((coordDerivIdeal K (m + 1) I).mul_mem_left a ihy)
+
 private lemma pderivMultiIndex_mem_coordDerivIdeal_add {j k : ℕ} {α : σ → ℕ}
     (hα : (∑ i, α i) ≤ j) (I : Ideal (MvPolynomial σ K)) {x : MvPolynomial σ K}
     (hx : x ∈ coordDerivIdeal K k I) :
@@ -472,6 +513,7 @@ private lemma pderivMultiIndex_mem_coordDerivIdeal_add {j k : ℕ} {α : σ → 
     have hstep := pderiv_mem_coordDerivIdeal_succ K i₀ (n + k) I (ih β' (by omega))
     have hadd : n + k + 1 = n + 1 + k := by omega
     rwa [hadd] at hstep
+
 private lemma exists_add_eq_of_sum_le_add {γ : σ → ℕ} {j k : ℕ} (h : (∑ i, γ i) ≤ j + k) :
     ∃ α β : σ → ℕ, γ = α + β ∧ (∑ i, α i) ≤ j ∧ (∑ i, β i) ≤ k := by
   classical
@@ -488,6 +530,7 @@ private lemma exists_add_eq_of_sum_le_add {γ : σ → ℕ} {j k : ℕ} (h : (�
       refine ⟨Pi.single i₀ 1 + α', β, by rw [hγeq, hsplit, add_assoc], ?_, hβ⟩
       simp only [Pi.add_apply, sum_add_distrib, Fintype.sum_pi_single']
       omega
+
 /-- **Exact tower composition for coordinate derivative ideals**:
 `coordDerivIdeal K j (coordDerivIdeal K k I) = coordDerivIdeal K (j + k) I`
 (`\label{thm:mcb_deriv_coord_eq}`). -/
@@ -500,6 +543,7 @@ theorem coordDerivIdeal_coordDerivIdeal (j k : ℕ) (I : Ideal (MvPolynomial σ 
     obtain ⟨α, β, rfl, hα, hβ⟩ := exists_add_eq_of_sum_le_add hγ
     rw [pderivMultiIndex_add, mul_apply_eq_comp]
     exact pderivMultiIndex_mem_coordDerivIdeal hα (pderivMultiIndex_mem_coordDerivIdeal hβ hf)
+
 /-- **Graded Leibniz product inclusion** for coordinate derivative ideals
 (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem coordDerivIdeal_mul_le (k : ℕ) (I J : Ideal (MvPolynomial σ K)) :
@@ -547,6 +591,7 @@ theorem coordDerivIdeal_mul_le (k : ℕ) (I J : Ideal (MvPolynomial σ K)) :
         exact add_mem hterm1 hterm2
     · rw [map_add]
       exact add_mem hy hz
+
 /-- **Centered monomial action**: at `a : σ → K`, `∂^α (∏ i, (X i - C (a i)) ^ β i)` evaluates to
 `∏ i, (β i)!` if `α = β` and `0` otherwise (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem eval_pderivMultiIndex_prod_sub_pow (a : σ → K) (α β : σ → ℕ) :
@@ -562,6 +607,7 @@ theorem eval_pderivMultiIndex_prod_sub_pow (a : σ → K) (α β : σ → ℕ) :
     · simp
     · simp [MvPolynomial.pderiv_X_of_ne hne, hne]
   · simp [χ]
+
 /-- **Taylor–derivative identity**: evaluating `∂^α f` at `a` multiplies the `α`-th Taylor
 coefficient of `f` at `a` by `∏ i, (α i)!` (`\label{thm:mcb_deriv_char_zero}`). -/
 theorem eval_pderivMultiIndex_eq_factorial_mul_coeff_taylor (a : σ → K) (f : MvPolynomial σ K)
@@ -622,6 +668,7 @@ theorem eval_pderivMultiIndex_eq_factorial_mul_coeff_taylor (a : σ → K) (f : 
   split_ifs with hmem
   · rfl
   · rw [MvPolynomial.notMem_support_iff.mp hmem, mul_zero]
+
 /-- Over any commutative ring `K`, `coordDerivIdeal K k I ≤ derivIdeal K k I`
 (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem coordDerivIdeal_le_derivIdeal (k : ℕ) (I : Ideal (MvPolynomial σ K)) :
@@ -668,6 +715,7 @@ theorem coordDerivIdeal_eq_derivIdeal [Fintype σ] (k : ℕ) (I : Ideal (MvPolyn
   have hαle : (∑ i, α i) ≤ k := hα.1.trans_le (Nat.lt_succ_iff.mp (mem_range.mp hm))
   rw [smul_eq_mul]
   exact (coordDerivIdeal K k I).mul_mem_right _ (pderivMultiIndex_mem_coordDerivIdeal hαle hf)
+
 /-- On `MvPolynomial σ K` over a field of characteristic zero (`[Finite σ]`), Grothendieck
 derivative ideals compose with exact equality (`\label{thm:mcb_deriv_coord_eq}`). -/
 theorem derivIdeal_derivIdeal_mvPolynomial [Finite σ] (j k : ℕ) (I : Ideal (MvPolynomial σ K)) :
@@ -721,6 +769,7 @@ theorem algebraMap_apply_mem_maximalIdeal_pow {k m : ℕ} {D : A →ₗ[R] A}
     rw [← hu'] at hsDx
     have hinv := (IsLocalRing.maximalIdeal L ^ m).mul_mem_left (↑u⁻¹ : L) hsDx
     rwa [Units.inv_mul_cancel_left] at hinv
+
 /-- If `((m + k : ℕ) : ℕ∞) ≤ I.orderAt p`, then `(m : ℕ∞) ≤ (derivIdeal R k I).orderAt p`
 (`\label{thm:mcb_deriv_order_drop}`). -/
 theorem add_natCast_le_orderAt_imp_le_orderAt_derivIdeal {k m : ℕ} {I : Ideal A}
@@ -730,6 +779,7 @@ theorem add_natCast_le_orderAt_imp_le_orderAt_derivIdeal {k m : ℕ} {I : Ideal 
   rw [derivIdeal_def, Ideal.span_le]
   rintro _ ⟨D, hD, f, hf, rfl⟩
   exact algebraMap_apply_mem_maximalIdeal_pow hD p (h hf)
+
 /-- **Fundamental vanishing-order drop inequality**: at any prime ideal `p : PrimeSpectrum A`,
 `I.orderAt p ≤ (derivIdeal R k I).orderAt p + k` (`\label{thm:mcb_deriv_order_drop}`). -/
 theorem orderAt_le_orderAt_derivIdeal_add (k : ℕ) (I : Ideal A) (p : PrimeSpectrum A) :
@@ -749,6 +799,7 @@ theorem orderAt_le_orderAt_derivIdeal_add (k : ℕ) (I : Ideal A) (p : PrimeSpec
     have hcon := add_natCast_le_orderAt_imp_le_orderAt_derivIdeal R hle
     rw [hord, Nat.cast_le] at hcon
     omega
+
 /-- Truncated-subtraction form of local order drop at an arbitrary prime
 (`\label{thm:mcb_deriv_order_drop}`). -/
 theorem tsub_le_orderAt_derivIdeal (k : ℕ) (I : Ideal A) (p : PrimeSpectrum A) :
@@ -777,8 +828,10 @@ attribute [local instance] instIsMaximalPointMaximalIdeal
 (`\label{thm:mcb_deriv_char_zero}`). -/
 def pointPrime (a : σ → K) : PrimeSpectrum (MvPolynomial σ K) :=
   ⟨pointMaximalIdeal K a, inferInstance⟩
+
 @[simp] theorem pointPrime_asIdeal (a : σ → K) :
     (pointPrime K a).asIdeal = pointMaximalIdeal K a := rfl
+
 /-- Over a field `K`, `(b : ℕ∞) ≤ I.orderAt (pointPrime K a)` iff `I ≤ pointMaximalIdeal K a ^ b`.
 -/
 theorem natCast_le_orderAt_pointPrime_iff (a : σ → K) (I : Ideal (MvPolynomial σ K)) (b : ℕ) :
@@ -818,6 +871,7 @@ theorem mem_pointMaximalIdeal_pow_iff_forall_pderivMultiIndex [Fintype σ] (a : 
     have hfac_pos : 0 < ∏ i : σ, (α i)! := prod_pos fun i _ ↦ Nat.factorial_pos (α i)
     have hfac_ne : ((∏ i : σ, (α i)! : ℕ) : K) ≠ 0 := Nat.cast_ne_zero.mpr hfac_pos.ne'
     exact (mul_eq_zero.mp hev).resolve_left hfac_ne
+
 /-- **Characteristic-zero derivative-ideal threshold criterion**: for `1 ≤ b`,
 `(b : ℕ∞) ≤ I.orderAt (pointPrime K a)` iff `coordDerivIdeal K (b - 1) I ≤ pointMaximalIdeal K a`
 (`\label{thm:mcb_deriv_char_zero}`). -/
@@ -837,6 +891,7 @@ theorem natCast_le_orderAt_pointPrime_iff_coordDerivIdeal_le [Fintype σ] (a : �
         {y | ∃ β : σ → ℕ, (∑ i, β i) ≤ b - 1 ∧ ∃ g ∈ I, pderivMultiIndex K β g = y} :=
       ⟨α, hα', f, hf, rfl⟩
     exact (mem_pointMaximalIdeal_iff K a _).mp (h hgen)
+
 /-- Threshold criterion for `derivIdeal` in characteristic zero (`[Finite σ]`)
 (`\label{thm:mcb_deriv_char_zero}`). -/
 theorem natCast_le_orderAt_pointPrime_iff_derivIdeal_le [Finite σ] (a : σ → K)
@@ -846,6 +901,7 @@ theorem natCast_le_orderAt_pointPrime_iff_derivIdeal_le [Finite σ] (a : σ → 
   cases nonempty_fintype σ
   rw [← coordDerivIdeal_eq_derivIdeal]
   exact natCast_le_orderAt_pointPrime_iff_coordDerivIdeal_le K a I hb
+
 /-- **Exact vanishing-order drop in characteristic zero**:
 `(coordDerivIdeal K k I).orderAt (pointPrime K a) = I.orderAt (pointPrime K a) - k`
 (`\label{thm:mcb_deriv_char_zero}`). -/
@@ -871,6 +927,7 @@ theorem orderAt_coordDerivIdeal_pointPrime [Fintype σ] (a : σ → K) (k : ℕ)
       have hsub_m : ((m : ℕ) : ℕ∞) - (k : ℕ∞) = ((m - k : ℕ) : ℕ∞) := rfl
       rw [hsub_m, Nat.cast_le, Nat.cast_le]
       omega
+
 /-- Additive exact order-drop identity when `(k : ℕ∞) ≤ I.orderAt (pointPrime K a)`
 (`\label{thm:mcb_deriv_char_zero}`). -/
 theorem orderAt_coordDerivIdeal_add_eq_of_le [Fintype σ] (a : σ → K) {k : ℕ}
@@ -879,6 +936,7 @@ theorem orderAt_coordDerivIdeal_add_eq_of_le [Fintype σ] (a : σ → K) {k : �
       I.orderAt (pointPrime K a) := by
   rw [orderAt_coordDerivIdeal_pointPrime]
   exact tsub_add_cancel_of_le hk
+
 /-- Exact vanishing-order drop for `derivIdeal K k I` at `pointPrime K a` (`[Finite σ]`)
 (`\label{thm:mcb_deriv_char_zero}`). -/
 theorem orderAt_derivIdeal_pointPrime [Finite σ] (a : σ → K) (k : ℕ)
@@ -904,22 +962,28 @@ variable {σ K : Type*} [CommRing K]
 /-- The prime-spectrum singular locus `{p | b ≤ I.orderAt p}` (`\label{def:mcb_deriv_marked}`). -/
 def singularSet (M : MarkedPolyIdeal σ K) : Set (PrimeSpectrum (MvPolynomial σ K)) :=
   {p | (M.mult : ℕ∞) ≤ M.ideal.orderAt p}
+
 @[simp] theorem mem_singularSet_iff (M : MarkedPolyIdeal σ K)
     (p : PrimeSpectrum (MvPolynomial σ K)) :
     p ∈ M.singularSet ↔ (M.mult : ℕ∞) ≤ M.ideal.orderAt p := Iff.rfl
+
 /-- `M` is *resolved* when its prime-spectrum singular locus is empty
 (`\label{def:mcb_deriv_marked}`). -/
 def IsResolved (M : MarkedPolyIdeal σ K) : Prop := M.singularSet = ∅
+
 @[simp] theorem isResolved_iff (M : MarkedPolyIdeal σ K) : M.IsResolved ↔ M.singularSet = ∅ :=
   Iff.rfl
+
 /-- The `k`-th Grothendieck marked derivative `(derivIdeal K k I, b - k)`
 (`\label{def:mcb_deriv_marked}`). -/
 def grothendieckDeriv (k : ℕ) (M : MarkedPolyIdeal σ K) : MarkedPolyIdeal σ K :=
   ⟨derivIdeal K k M.ideal, M.mult - k⟩
+
 /-- The `k`-th coordinate marked derivative `(coordDerivIdeal K k I, b - k)`
 (`\label{def:mcb_deriv_marked}`). -/
 def deriv [Fintype σ] (k : ℕ) (M : MarkedPolyIdeal σ K) : MarkedPolyIdeal σ K :=
   ⟨coordDerivIdeal K k M.ideal, M.mult - k⟩
+
 /-- Unconditional singular-locus inclusion `Sing(I, b) ⊆ Sing(𝒟^{≤ k}(I), b - k)`
 (`\label{prop:mcb_deriv_marked_sing}`). -/
 theorem singularSet_subset_grothendieckDeriv (k : ℕ) (M : MarkedPolyIdeal σ K) :
@@ -934,6 +998,7 @@ theorem singularSet_subset_grothendieckDeriv (k : ℕ) (M : MarkedPolyIdeal σ K
     have hadd : ((M.mult - k + k : ℕ) : ℕ∞) ≤ M.ideal.orderAt p := by
       rwa [Nat.sub_add_cancel hle.le]
     exact add_natCast_le_orderAt_imp_le_orderAt_derivIdeal K hadd
+
 /-- Unconditional singular-locus inclusion `Sing(I, b) ⊆ Sing(𝒟_{coord}^{≤ k}(I), b - k)`
 (`\label{prop:mcb_deriv_marked_sing}`). -/
 theorem singularSet_subset_deriv [Fintype σ] (k : ℕ) (M : MarkedPolyIdeal σ K) :
@@ -947,13 +1012,16 @@ variable {σ K : Type*} [Field K]
 (`\label{def:mcb_deriv_marked}`). -/
 def rationalSingularSet (M : MarkedPolyIdeal σ K) : Set (σ → K) :=
   {a | (M.mult : ℕ∞) ≤ M.ideal.orderAt (pointPrime K a)}
+
 @[simp] theorem mem_rationalSingularSet_iff (M : MarkedPolyIdeal σ K) (a : σ → K) :
     a ∈ M.rationalSingularSet ↔ (M.mult : ℕ∞) ≤ M.ideal.orderAt (pointPrime K a) := Iff.rfl
+
 /-- Over any field, `Sing_K(I, b) ⊆ Sing_K(𝒟_{coord}^{≤ k}(I), b - k)`
 (`\label{prop:mcb_deriv_marked_sing}`). -/
 theorem rationalSingularSet_subset_deriv [Fintype σ] (k : ℕ) (M : MarkedPolyIdeal σ K) :
     M.rationalSingularSet ⊆ (M.deriv k).rationalSingularSet :=
   fun _ ha ↦ singularSet_subset_deriv k M ha
+
 /-- Over a field of characteristic zero, Grothendieck and coordinate marked derivatives coincide
 (`\label{prop:mcb_deriv_marked_sing}`). -/
 theorem grothendieckDeriv_eq_deriv [CharZero K] [Fintype σ] (k : ℕ) (M : MarkedPolyIdeal σ K) :
@@ -961,6 +1029,7 @@ theorem grothendieckDeriv_eq_deriv [CharZero K] [Fintype σ] (k : ℕ) (M : Mark
   ext : 1
   · exact (coordDerivIdeal_eq_derivIdeal K k M.ideal).symm
   · rfl
+
 /-- **Exact rational singular-locus invariance in characteristic zero**: for `k < M.mult`,
 `(M.deriv k).rationalSingularSet = M.rationalSingularSet` (`\label{prop:mcb_deriv_marked_sing}`). -/
 theorem rationalSingularSet_deriv_eq [CharZero K] [Fintype σ] {k : ℕ} {M : MarkedPolyIdeal σ K}
@@ -986,22 +1055,27 @@ section CuspWitness
 /-- The semicubical cusp polynomial `X₀ ^ 2 - X₁ ^ 3 ∈ ℚ[X₀, X₁]`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def cuspPoly : MvPolynomial (Fin 2) ℚ := X 0 ^ 2 - X 1 ^ 3
+
 /-- The semicubical cusp ideal `⟨X₀ ^ 2 - X₁ ^ 3⟩`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def cuspIdeal : Ideal (MvPolynomial (Fin 2) ℚ) := Ideal.span {cuspPoly}
+
 /-- The marked cusp ideal `(⟨X₀ ^ 2 - X₁ ^ 3⟩, 2)`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def cuspMarked : MarkedPolyIdeal (Fin 2) ℚ := ⟨cuspIdeal, 2⟩
+
 private lemma pderiv_zero_cuspPoly : MvPolynomial.pderiv 0 cuspPoly = 2 * X 0 := by
   unfold cuspPoly
   rw [map_sub, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_X_self,
     MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0)]
   ring
+
 private lemma pderiv_one_cuspPoly : MvPolynomial.pderiv 1 cuspPoly = -3 * X 1 ^ 2 := by
   unfold cuspPoly
   rw [map_sub, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_X_self,
     MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1)]
   ring
+
 /-- `coordDerivIdeal ℚ 1 cuspIdeal = Ideal.span {X 0, X 1 ^ 2}`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem coordDerivIdeal_one_cuspIdeal :
@@ -1043,12 +1117,14 @@ theorem coordDerivIdeal_one_cuspIdeal :
       have heq : C (-3⁻¹ : ℚ) * (-3 * (X 1 : MvPolynomial (Fin 2) ℚ) ^ 2) = X 1 ^ 2 := by
         rw [hc, ← mul_assoc, ← map_mul, show (-3⁻¹ : ℚ) * (-3) = 1 by norm_num, map_one, one_mul]
       rwa [heq] at hscale
+
 /-- `coordDerivIdeal ℚ 2 cuspIdeal = ⊤` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem coordDerivIdeal_two_cuspIdeal : coordDerivIdeal ℚ 2 cuspIdeal = ⊤ := by
   change coordDerivIdeal ℚ (1 + 1) cuspIdeal = ⊤
   rw [← coordDerivIdeal_coordDerivIdeal, coordDerivIdeal_one_cuspIdeal, Ideal.eq_top_iff_one]
   exact pderiv_X_self (R := ℚ) (0 : Fin 2) ▸
     pderiv_mem_coordDerivIdeal_one 0 (Ideal.subset_span (by simp))
+
 /-- The semicubical cusp ideal has exact local vanishing order `2` at the origin
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem orderAt_cuspIdeal_origin :
@@ -1066,12 +1142,14 @@ theorem orderAt_cuspIdeal_origin :
     rintro g (rfl | rfl)
     · simp [mem_pointMaximalIdeal_iff]
     · simp [mem_pointMaximalIdeal_iff]
+
 /-- First coordinate derivative drops the vanishing order of `cuspIdeal` at the origin from `2` to
 `1` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem orderAt_deriv_one_cuspIdeal_origin :
     (coordDerivIdeal ℚ 1 cuspIdeal).orderAt (pointPrime ℚ (0 : Fin 2 → ℚ)) = 1 := by
   rw [orderAt_coordDerivIdeal_pointPrime, orderAt_cuspIdeal_origin]
   rfl
+
 /-- `cuspMarked` is NOT resolved, since the origin belongs to its singular locus
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem not_isResolved_cuspMarked : ¬ cuspMarked.IsResolved := by
@@ -1083,6 +1161,7 @@ theorem not_isResolved_cuspMarked : ¬ cuspMarked.IsResolved := by
   rw [MarkedPolyIdeal.isResolved_iff] at hres
   rw [hres] at hmem
   exact hmem
+
 /-- Applying `deriv 2` to `(cuspIdeal, 3)` yields `(⊤, 1)`, which is globally resolved on all of
 `PrimeSpectrum` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem isResolved_cuspMarked_three_deriv_two :
@@ -1098,30 +1177,36 @@ section WhitneyWitness
 /-- The Whitney umbrella polynomial `X₀ ^ 2 - X₁ ^ 2 * X₂ ∈ ℚ[X₀, X₁, X₂]`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def whitneyPoly : MvPolynomial (Fin 3) ℚ := X 0 ^ 2 - X 1 ^ 2 * X 2
+
 /-- The Whitney umbrella ideal `⟨X₀ ^ 2 - X₁ ^ 2 * X₂⟩`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def whitneyIdeal : Ideal (MvPolynomial (Fin 3) ℚ) := Ideal.span {whitneyPoly}
+
 /-- The marked Whitney umbrella ideal `(⟨X₀ ^ 2 - X₁ ^ 2 * X₂⟩, 2)`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def whitneyMarked : MarkedPolyIdeal (Fin 3) ℚ := ⟨whitneyIdeal, 2⟩
+
 private lemma pderiv_zero_whitneyPoly : MvPolynomial.pderiv 0 whitneyPoly = 2 * X 0 := by
   unfold whitneyPoly
   rw [map_sub, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow,
     MvPolynomial.pderiv_X_self, MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 3) ≠ 0),
     MvPolynomial.pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 0)]
   ring
+
 private lemma pderiv_one_whitneyPoly : MvPolynomial.pderiv 1 whitneyPoly = -2 * (X 1 * X 2) := by
   unfold whitneyPoly
   rw [map_sub, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow,
     MvPolynomial.pderiv_X_self, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 1),
     MvPolynomial.pderiv_X_of_ne (by decide : (2 : Fin 3) ≠ 1)]
   ring
+
 private lemma pderiv_two_whitneyPoly : MvPolynomial.pderiv 2 whitneyPoly = -(X 1 ^ 2) := by
   unfold whitneyPoly
   rw [map_sub, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_pow, MvPolynomial.pderiv_pow,
     MvPolynomial.pderiv_X_self, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 3) ≠ 2),
     MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 3) ≠ 2)]
   ring
+
 /-- `coordDerivIdeal ℚ 1 whitneyIdeal = Ideal.span {X 0, X 1 * X 2, X 1 ^ 2}`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem coordDerivIdeal_one_whitneyIdeal :
@@ -1168,12 +1253,14 @@ theorem coordDerivIdeal_one_whitneyIdeal :
     · have hmem : -((X 1 : MvPolynomial (Fin 3) ℚ) ^ 2) ∈ Ideal.span S :=
         pderiv_two_whitneyPoly ▸ Ideal.subset_span (Set.mem_insert_of_mem _ ⟨2, rfl⟩)
       exact neg_mem_iff.mp hmem
+
 /-- `coordDerivIdeal ℚ 2 whitneyIdeal = ⊤` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem coordDerivIdeal_two_whitneyIdeal : coordDerivIdeal ℚ 2 whitneyIdeal = ⊤ := by
   change coordDerivIdeal ℚ (1 + 1) whitneyIdeal = ⊤
   rw [← coordDerivIdeal_coordDerivIdeal, coordDerivIdeal_one_whitneyIdeal, Ideal.eq_top_iff_one]
   exact pderiv_X_self (R := ℚ) (0 : Fin 3) ▸
     pderiv_mem_coordDerivIdeal_one 0 (Ideal.subset_span (by simp))
+
 /-- Applying `deriv 2` to `(whitneyIdeal, 3)` yields `(⊤, 1)`, which is globally resolved on all of
 `PrimeSpectrum` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem isResolved_whitneyMarked_three_deriv_two :
@@ -1184,6 +1271,7 @@ theorem isResolved_whitneyMarked_three_deriv_two :
   dsimp [MarkedPolyIdeal.deriv] at hp
   rw [coordDerivIdeal_two_whitneyIdeal, Ideal.orderAt_top] at hp
   exact absurd hp (by decide)
+
 /-- Along the entire `X₂`-axis `![0, 0, t]`, `whitneyIdeal` has vanishing order `2`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem orderAt_whitneyIdeal_handle (t : ℚ) :
@@ -1203,6 +1291,7 @@ theorem orderAt_whitneyIdeal_handle (t : ℚ) :
     · simp [mem_pointMaximalIdeal_iff]
     · simp [mem_pointMaximalIdeal_iff]
     · simp [mem_pointMaximalIdeal_iff]
+
 /-- The smooth surface point `![1, 1, 1]` lies on `V(whitneyPoly)` yet outside
 `whitneyMarked.rationalSingularSet` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem notMem_rationalSingularSet_whitneyMarked_smooth :
@@ -1223,15 +1312,18 @@ section CharPCounterexample
 /-- Kollár's characteristic-`p` counterexample polynomial `X₀ ^ p ∈ (ZMod p)[X₀]`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`, Kollár 2007 Example 3.45). -/
 def charPCounterexamplePoly (p : ℕ) : MvPolynomial (Fin 1) (ZMod p) := X 0 ^ p
+
 /-- The principal ideal `⟨X₀ ^ p⟩` in `MvPolynomial (Fin 1) (ZMod p)`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 def charPCounterexampleIdeal (p : ℕ) : Ideal (MvPolynomial (Fin 1) (ZMod p)) :=
   Ideal.span {charPCounterexamplePoly p}
+
 private lemma pderiv_charPCounterexamplePoly (p : ℕ) (i : Fin 1) :
     MvPolynomial.pderiv i (charPCounterexamplePoly p) = 0 := by
   unfold charPCounterexamplePoly
   rw [MvPolynomial.pderiv_pow, CharP.cast_eq_zero (MvPolynomial (Fin 1) (ZMod p)) p, zero_mul,
     zero_mul]
+
 /-- Every multi-index partial derivative of order `≥ 1` of `X₀ ^ p` over `ZMod p` vanishes
 identically (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem pderivMultiIndex_charPCounterexamplePoly_of_pos (p : ℕ) {α : Fin 1 → ℕ}
@@ -1245,6 +1337,7 @@ theorem pderivMultiIndex_charPCounterexamplePoly_of_pos (p : ℕ) {α : Fin 1 �
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : α 0 ≠ 0)
   rw [hsingle, hm, pderivMultiIndex_single, pow_succ, mul_apply_eq_comp, Derivation.coeFn_coe,
     pderiv_charPCounterexamplePoly, map_zero]
+
 /-- For EVERY `k : ℕ`, `coordDerivIdeal (ZMod p) k ⟨X₀ ^ p⟩ = ⟨X₀ ^ p⟩`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem coordDerivIdeal_charPCounterexampleIdeal_eq_self (p : ℕ) (k : ℕ) :
@@ -1263,6 +1356,7 @@ theorem coordDerivIdeal_charPCounterexampleIdeal_eq_self (p : ℕ) (k : ℕ) :
   induction k with
   | zero => exact coordDerivIdeal_zero (ZMod p) _
   | succ k ih => rw [← coordDerivIdeal_coordDerivIdeal (ZMod p) k 1, hone, ih]
+
 /-- `⟨X₀ ^ p⟩` has exact local vanishing order `p` at the origin of `MvPolynomial (Fin 1) (ZMod p)`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
 theorem orderAt_charPCounterexampleIdeal_origin (p : ℕ) [Fact p.Prime] :
@@ -1293,6 +1387,7 @@ theorem orderAt_charPCounterexampleIdeal_origin (p : ℕ) [Fact p.Prime] :
     rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial, ite_eq_right_iff]
     rintro rfl
     simp at hd
+
 /-- **Sharpness 1 (Failure of order drop in characteristic `p`)**:
 `(coordDerivIdeal (ZMod p) 1 ⟨X₀ ^ p⟩).orderAt (pointPrime (ZMod p) 0) = p ≠ p - 1`
 (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
@@ -1306,6 +1401,7 @@ theorem orderAt_coordDerivIdeal_one_charPCounterexample_ne (p : ℕ) [Fact p.Pri
   refine ⟨rfl, fun heq ↦ ?_⟩
   rw [Nat.cast_inj] at heq
   omega
+
 /-- **Sharpness 2 (Failure of partial-derivative criterion in characteristic `p`)**:
 `coordDerivIdeal (ZMod p) p ⟨X₀ ^ p⟩ ≤ pointMaximalIdeal (ZMod p) 0`, yet
 `X₀ ^ p ∉ pointMaximalIdeal (ZMod p) 0 ^ (p + 1)` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/
@@ -1325,6 +1421,7 @@ theorem charPCounterexample_deriv_criterion_fails (p : ℕ) [Fact p.Prime] :
         (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hmem))
     rw [orderAt_charPCounterexampleIdeal_origin, Nat.cast_le] at hle
     omega
+
 /-- **Sharpness 3 (Failure of marked rational singular-locus invariance in characteristic `p`)**:
 for `M = (⟨X₀ ^ p⟩, p + 1)` and `k = p < p + 1`, `0 ∉ M.rationalSingularSet` yet
 `0 ∈ (M.deriv p).rationalSingularSet` (`\label{rem:mcb_deriv_witnesses_and_char_p}`). -/

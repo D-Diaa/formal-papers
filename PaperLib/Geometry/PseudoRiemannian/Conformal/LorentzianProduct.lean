@@ -71,9 +71,13 @@ namespace Lorentzian
 def lorentzSign4 : Fin 4 → ℝ := ![-1, 1, 1, 1]
 
 theorem lorentzSign4_def : lorentzSign4 = ![-1, 1, 1, 1] := by rfl
+
 @[simp, grind =] theorem lorentzSign4_zero : lorentzSign4 0 = -1 := by rfl
+
 @[simp, grind =] theorem lorentzSign4_one : lorentzSign4 1 = 1 := by rfl
+
 @[simp, grind =] theorem lorentzSign4_two : lorentzSign4 2 = 1 := by rfl
+
 @[simp, grind =] theorem lorentzSign4_three : lorentzSign4 3 = 1 := by rfl
 
 /-- Every entry of `lorentzSign4` squares to `1`. -/
@@ -218,12 +222,15 @@ theorem ads2H2Frame_zero (a b : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     ads2H2Frame a b 0 x =
       (Real.exp (a * x 1) • EuclideanSpace.single (0 : Fin 4) 1 : EuclideanSpace ℝ (Fin 4)) := by
   rfl
+
 theorem ads2H2Frame_one (a b : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     ads2H2Frame a b 1 x = (EuclideanSpace.single (1 : Fin 4) 1 : EuclideanSpace ℝ (Fin 4)) := by rfl
+
 theorem ads2H2Frame_two (a b : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     ads2H2Frame a b 2 x =
       (Real.exp (b * x 3) • EuclideanSpace.single (2 : Fin 4) 1 : EuclideanSpace ℝ (Fin 4)) := by
   rfl
+
 theorem ads2H2Frame_three (a b : ℝ) (x : EuclideanSpace ℝ (Fin 4)) :
     ads2H2Frame a b 3 x = (EuclideanSpace.single (3 : Fin 4) 1 : EuclideanSpace ℝ (Fin 4)) := by rfl
 

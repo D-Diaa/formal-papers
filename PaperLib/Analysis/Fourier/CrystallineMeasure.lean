@@ -270,6 +270,7 @@ private def reflectCLM : 𝓢(E, ℂ) →L[ℂ] 𝓢(E, ℂ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (LinearIsometryEquiv.neg ℝ (E := E))
 
 private lemma reflectCLM_apply (φ : 𝓢(E, ℂ)) (x : E) : reflectCLM φ x = φ (-x) := rfl
+
 private lemma reflectCLM_reflectCLM (φ : 𝓢(E, ℂ)) : reflectCLM (reflectCLM φ) = φ := by
   ext x; simp [reflectCLM_apply]
 

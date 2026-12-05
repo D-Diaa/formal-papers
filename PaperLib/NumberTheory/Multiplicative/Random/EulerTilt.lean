@@ -574,7 +574,7 @@ theorem iIndepFun_primeTiltMeasure {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   exact integral_nonneg fun ω ↦
     mul_nonneg (hw_nn p.1 p.2 ω) (Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
 
-/-! ### 3. Finite-Prime-Set Euler Products, Derivatives, and $L^2$ Bounds -/
+/-! ### 3. Finite-Prime-Set Euler Products, Derivatives, and Second Moments -/
 
 /-- Finite-prime-set Steinhaus Euler product
 $\prod_{p \in S} (1 - f(p, \omega) p^{-1/2 - it})^{-1}$. -/

@@ -106,7 +106,9 @@ noncomputable def triExp (n : ℕ) (ab : TriIndex n) : Fin 3 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm ![ab.1.1.1, ab.1.2.1, n - ab.1.1.1 - ab.1.2.1]
 
 @[simp] theorem triExp_zero (n : ℕ) (ab : TriIndex n) : triExp n ab 0 = ab.1.1.1 := rfl
+
 @[simp] theorem triExp_one (n : ℕ) (ab : TriIndex n) : triExp n ab 1 = ab.1.2.1 := rfl
+
 @[simp] theorem triExp_two (n : ℕ) (ab : TriIndex n) :
     triExp n ab 2 = n - ab.1.1.1 - ab.1.2.1 := rfl
 

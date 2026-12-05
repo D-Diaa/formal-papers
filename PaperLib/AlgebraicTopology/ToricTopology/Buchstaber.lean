@@ -469,14 +469,17 @@ variable {ι : Type*}
 noncomputable instance instMulActionCircleMomentAngleComplex (K : PreAbstractSimplicialComplex ι) :
     MulAction (ι → Circle) K.momentAngleComplex :=
   inferInstanceAs (MulAction (ι → Circle) (TopologicalSpace.momentAngleComplex K.faceIdeal))
+
 /-- Jointly continuous `(ι → Circle)`-action on `K.momentAngleComplex`. -/
 instance instContinuousSMulCircleMomentAngleComplex (K : PreAbstractSimplicialComplex ι) :
     ContinuousSMul (ι → Circle) K.momentAngleComplex :=
   inferInstanceAs (ContinuousSMul (ι → Circle) (TopologicalSpace.momentAngleComplex K.faceIdeal))
+
 /-- Coordinatewise `(ι → ℤˣ)`-action on `PreAbstractSimplicialComplex.realMomentAngleComplex`. -/
 noncomputable instance instMulActionIntUnitsRealMomentAngleComplex
     (K : PreAbstractSimplicialComplex ι) : MulAction (ι → ℤˣ) K.realMomentAngleComplex :=
   inferInstanceAs (MulAction (ι → ℤˣ) (TopologicalSpace.realMomentAngleComplex K.faceIdeal))
+
 /-- Continuous-translation `(ι → ℤˣ)`-action on `K.realMomentAngleComplex`. -/
 instance instContinuousConstSMulIntUnitsRealMomentAngleComplex
     (K : PreAbstractSimplicialComplex ι) : ContinuousConstSMul (ι → ℤˣ) K.realMomentAngleComplex :=
@@ -489,16 +492,20 @@ variable {ι : Type*}
 /-- Complex Buchstaber number $s(K)$ of a precomplex `K`. -/
 noncomputable def buchstaberNumber (K : PreAbstractSimplicialComplex ι) : ℕ :=
   sSup {r : ℕ | ∃ H : Subgroup (ι → Circle), H.IsSubtorus r ∧ IsCancelSMul H K.momentAngleComplex}
+
 lemma buchstaberNumber_def (K : PreAbstractSimplicialComplex ι) :
     K.buchstaberNumber = sSup {r : ℕ |
       ∃ H : Subgroup (ι → Circle), H.IsSubtorus r ∧ IsCancelSMul H K.momentAngleComplex} := rfl
+
 /-- Real Buchstaber number $s_{\mathbb{R}}(K)$ of a precomplex `K`. -/
 noncomputable def realBuchstaberNumber (K : PreAbstractSimplicialComplex ι) : ℕ :=
   sSup {r : ℕ |
     ∃ H : Subgroup (ι → ℤˣ), H.IsElemTwoRank r ∧ IsCancelSMul H K.realMomentAngleComplex}
+
 lemma realBuchstaberNumber_def (K : PreAbstractSimplicialComplex ι) :
     K.realBuchstaberNumber = sSup {r : ℕ |
       ∃ H : Subgroup (ι → ℤˣ), H.IsElemTwoRank r ∧ IsCancelSMul H K.realMomentAngleComplex} := rfl
+
 private lemma zero_mem_buchstaberSet (K : PreAbstractSimplicialComplex ι) :
     0 ∈ {r : ℕ | ∃ H : Subgroup (ι → Circle),
       H.IsSubtorus r ∧ IsCancelSMul H K.momentAngleComplex} :=
@@ -849,14 +856,17 @@ variable {ι : Type*}
 noncomputable instance instMulActionCircleMomentAngleComplex (K : AbstractSimplicialComplex ι) :
     MulAction (ι → Circle) K.momentAngleComplex :=
   inferInstanceAs (MulAction (ι → Circle) (TopologicalSpace.momentAngleComplex K.faceIdeal))
+
 /-- Jointly continuous `(ι → Circle)`-action on `K.momentAngleComplex`. -/
 instance instContinuousSMulCircleMomentAngleComplex (K : AbstractSimplicialComplex ι) :
     ContinuousSMul (ι → Circle) K.momentAngleComplex :=
   inferInstanceAs (ContinuousSMul (ι → Circle) (TopologicalSpace.momentAngleComplex K.faceIdeal))
+
 /-- Coordinatewise `(ι → ℤˣ)`-action on `AbstractSimplicialComplex.realMomentAngleComplex`. -/
 noncomputable instance instMulActionIntUnitsRealMomentAngleComplex
     (K : AbstractSimplicialComplex ι) : MulAction (ι → ℤˣ) K.realMomentAngleComplex :=
   inferInstanceAs (MulAction (ι → ℤˣ) (TopologicalSpace.realMomentAngleComplex K.faceIdeal))
+
 /-- Continuous-translation `(ι → ℤˣ)`-action on `K.realMomentAngleComplex`. -/
 instance instContinuousConstSMulIntUnitsRealMomentAngleComplex
     (K : AbstractSimplicialComplex ι) : ContinuousConstSMul (ι → ℤˣ) K.realMomentAngleComplex :=
@@ -869,19 +879,24 @@ variable {ι : Type*}
 /-- Complex Buchstaber number $s(K)$ of an abstract simplicial complex `K`. -/
 noncomputable def buchstaberNumber (K : AbstractSimplicialComplex ι) : ℕ :=
   sSup {r : ℕ | ∃ H : Subgroup (ι → Circle), H.IsSubtorus r ∧ IsCancelSMul H K.momentAngleComplex}
+
 lemma buchstaberNumber_def (K : AbstractSimplicialComplex ι) :
     K.buchstaberNumber = sSup {r : ℕ |
       ∃ H : Subgroup (ι → Circle), H.IsSubtorus r ∧ IsCancelSMul H K.momentAngleComplex} := rfl
+
 @[simp, grind =] theorem buchstaberNumber_toPreAbstractSimplicialComplex
     (K : AbstractSimplicialComplex ι) :
     K.toPreAbstractSimplicialComplex.buchstaberNumber = K.buchstaberNumber := rfl
+
 /-- Real Buchstaber number $s_{\mathbb{R}}(K)$ of an abstract simplicial complex `K`. -/
 noncomputable def realBuchstaberNumber (K : AbstractSimplicialComplex ι) : ℕ :=
   sSup {r : ℕ |
     ∃ H : Subgroup (ι → ℤˣ), H.IsElemTwoRank r ∧ IsCancelSMul H K.realMomentAngleComplex}
+
 lemma realBuchstaberNumber_def (K : AbstractSimplicialComplex ι) :
     K.realBuchstaberNumber = sSup {r : ℕ |
       ∃ H : Subgroup (ι → ℤˣ), H.IsElemTwoRank r ∧ IsCancelSMul H K.realMomentAngleComplex} := rfl
+
 @[simp, grind =] theorem realBuchstaberNumber_toPreAbstractSimplicialComplex
     (K : AbstractSimplicialComplex ι) :
     K.toPreAbstractSimplicialComplex.realBuchstaberNumber = K.realBuchstaberNumber := rfl
@@ -894,31 +909,37 @@ theorem exists_isSubtorus_buchstaberNumber (K : AbstractSimplicialComplex ι) :
     ∃ H : Subgroup (ι → Circle),
       H.IsSubtorus K.buchstaberNumber ∧ IsCancelSMul H K.momentAngleComplex :=
   K.toPreAbstractSimplicialComplex.exists_isSubtorus_buchstaberNumber
+
 /-- Attainment of `K.realBuchstaberNumber` by a free elementary abelian $2$-subgroup. -/
 theorem exists_isElemTwoRank_realBuchstaberNumber (K : AbstractSimplicialComplex ι) :
     ∃ H : Subgroup (ι → ℤˣ),
       H.IsElemTwoRank K.realBuchstaberNumber ∧ IsCancelSMul H K.realMomentAngleComplex :=
   K.toPreAbstractSimplicialComplex.exists_isElemTwoRank_realBuchstaberNumber
+
 /-- Lower bound for `K.buchstaberNumber` from any free `r`-subtorus. -/
 theorem le_buchstaberNumber_of_isSubtorus {K : AbstractSimplicialComplex ι}
     {H : Subgroup (ι → Circle)} {r : ℕ} (hH : H.IsSubtorus r)
     (hfree : IsCancelSMul H K.momentAngleComplex) : r ≤ K.buchstaberNumber :=
   K.toPreAbstractSimplicialComplex.le_buchstaberNumber_of_isSubtorus hH hfree
+
 /-- Upper-bound characterization for `K.buchstaberNumber`. -/
 theorem buchstaberNumber_le_iff {K : AbstractSimplicialComplex ι} {m : ℕ} :
     K.buchstaberNumber ≤ m ↔ ∀ (r : ℕ) (H : Subgroup (ι → Circle)),
       H.IsSubtorus r → IsCancelSMul H K.momentAngleComplex → r ≤ m :=
   K.toPreAbstractSimplicialComplex.buchstaberNumber_le_iff
+
 /-- Lower bound for `K.realBuchstaberNumber` from any free rank-`r` $2$-subgroup. -/
 theorem le_realBuchstaberNumber_of_isElemTwoRank {K : AbstractSimplicialComplex ι}
     {H : Subgroup (ι → ℤˣ)} {r : ℕ} (hH : H.IsElemTwoRank r)
     (hfree : IsCancelSMul H K.realMomentAngleComplex) : r ≤ K.realBuchstaberNumber :=
   K.toPreAbstractSimplicialComplex.le_realBuchstaberNumber_of_isElemTwoRank hH hfree
+
 /-- Upper-bound characterization for `K.realBuchstaberNumber`. -/
 theorem realBuchstaberNumber_le_iff {K : AbstractSimplicialComplex ι} {m : ℕ} :
     K.realBuchstaberNumber ≤ m ↔ ∀ (r : ℕ) (H : Subgroup (ι → ℤˣ)),
       H.IsElemTwoRank r → IsCancelSMul H K.realMomentAngleComplex → r ≤ m :=
   K.toPreAbstractSimplicialComplex.realBuchstaberNumber_le_iff
+
 /-- *Fukukawa--Masuda first inequality* on abstract simplicial complexes:
 $s(K) \le s_{\mathbb{R}}(K)$. -/
 theorem buchstaberNumber_le_realBuchstaberNumber (K : AbstractSimplicialComplex ι) :
@@ -932,16 +953,19 @@ variable {ι : Type*} [Fintype ι]
 theorem buchstaberNumber_le_card (K : AbstractSimplicialComplex ι) :
     K.buchstaberNumber ≤ Fintype.card ι :=
   K.toPreAbstractSimplicialComplex.buchstaberNumber_le_card
+
 /-- `K.realBuchstaberNumber ≤ Fintype.card ι`. -/
 theorem realBuchstaberNumber_le_card (K : AbstractSimplicialComplex ι) :
     K.realBuchstaberNumber ≤ Fintype.card ι :=
   K.toPreAbstractSimplicialComplex.realBuchstaberNumber_le_card
+
 /-- *Fukukawa--Masuda simplex bound* on abstract simplicial complexes: for `σ ∈ K`,
 $s_{\mathbb{R}}(K) \le |\iota| - |\sigma|$. -/
 theorem realBuchstaberNumber_le_card_sub_of_mem {K : AbstractSimplicialComplex ι}
     {σ : Finset ι} (hσ : σ ∈ K) :
     K.realBuchstaberNumber ≤ Fintype.card ι - σ.card :=
   K.toPreAbstractSimplicialComplex.realBuchstaberNumber_le_card_sub_of_mem hσ
+
 /-- *Fukukawa--Masuda dimension inequality*: if `1 ≤ n` and `K` has dimension `n - 1`, then
 $s(K) \le s_{\mathbb{R}}(K) \le |\iota| - n$. -/
 theorem buchstaberNumber_le_and_realBuchstaberNumber_le_of_dimension_eq
@@ -966,6 +990,7 @@ theorem buchstaberNumber_eq_of_equiv {α β : Type*} [Finite α] [Finite β]
     (he : ∀ σ : Finset α, σ ∈ K ↔ σ.map e.toEmbedding ∈ L) :
     K.buchstaberNumber = L.buchstaberNumber :=
   PreAbstractSimplicialComplex.buchstaberNumber_eq_of_equiv e he
+
 /-- Any vertex equivalence `e : α ≃ β` intertwining faces of `K` and `L` preserves
 `realBuchstaberNumber`. -/
 theorem realBuchstaberNumber_eq_of_equiv {α β : Type*} [Finite α] [Finite β]

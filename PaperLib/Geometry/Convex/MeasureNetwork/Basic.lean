@@ -160,7 +160,9 @@ variable (α : Type u) [TopologicalSpace α] [PolishSpace α] [MeasurableSpace �
   { Carrier := α, omega := ω, measurable_omega := hω, mu := μ }
 
 theorem ofSupportEqUniv_carrier : (ofSupportEqUniv α ω hω μ hsupp).Carrier = α := rfl
+
 theorem ofSupportEqUniv_omega : (ofSupportEqUniv α ω hω μ hsupp).omega = ω := rfl
+
 theorem ofSupportEqUniv_mu : (ofSupportEqUniv α ω hω μ hsupp).mu = μ := rfl
 end OfSupportEqUniv
 
@@ -176,6 +178,7 @@ network function. -/
     mu := Measure.dirac (ULift.up ()) }
 
 theorem point_omega (q : point.{u} × point.{u}) : point.{u}.omega q = 0 := rfl
+
 theorem point_mu : point.{u}.mu = Measure.dirac (ULift.up ()) := rfl
 
 section OfPseudoMetricSpace
@@ -189,6 +192,7 @@ network with network function `dist`. -/
     mu := μ }
 
 theorem ofPseudoMetricSpace_omega : (ofPseudoMetricSpace α μ).omega = fun q ↦ dist q.1 q.2 := rfl
+
 theorem ofPseudoMetricSpace_mu : (ofPseudoMetricSpace α μ).mu = μ := rfl
 end OfPseudoMetricSpace
 
@@ -214,6 +218,7 @@ network under the uniform probability measure on `V`. -/
   { Carrier := V, omega := K, measurable_omega := measurable_of_countable K, mu := μ }
 
 theorem ofFiniteUniform_omega : (ofFiniteUniform V K).omega = K := rfl
+
 theorem ofFiniteUniform_mu :
     (ofFiniteUniform V K).mu = Measure.uniformOfFinset (Finset.univ : Finset V) := rfl
 end OfFiniteUniform
@@ -285,6 +290,7 @@ variable (α : Type u) [MetricSpace α] [PolishSpace α] [MeasurableSpace α] [B
   { Carrier := α, mu := μ }
 
 theorem ofSupportEqUniv_carrier : (ofSupportEqUniv α μ hsupp).Carrier = α := rfl
+
 theorem ofSupportEqUniv_mu : (ofSupportEqUniv α μ hsupp).mu = μ := rfl
 end OfSupportEqUniv
 

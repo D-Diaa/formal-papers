@@ -64,10 +64,13 @@ variable {R A B C : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R 
   [Ring B] [Algebra R B]
 @[simp, grind =] theorem inl_mul_inl_sub (p : RepPair R A B) (x y : A) :
     p.inl x * p.inl y - p.inl y * p.inl x = p.inl ⁅x, y⁆ := (p.inl_lie x y).symm
+
 @[simp, grind =] theorem inr_mul_inl (p : RepPair R A B) (x y : A) :
     p.inr x * p.inl y = p.inl y * p.inr x + p.inr x * p.inr y - p.inr (y * x) :=
   sub_eq_zero.mp (by rw [← p.inr_mul_inl_rel x y]; abel)
+
 instance instZero : Zero (RepPair R A B) := ⟨⟨0, 0, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩⟩
+
 instance instInhabited : Inhabited (RepPair R A B) := ⟨0⟩
 
 section Comp
@@ -82,12 +85,15 @@ def comp (f : B →ₐ[R] C) (p : RepPair R A B) : RepPair R A C where
   inr_mul_inl_rel x y := by
     simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, ← map_mul, ← map_sub, ← map_add,
       p.inr_mul_inl_rel x y, map_zero]
+
 /-- Components of `RepPair.comp`. -/
 theorem comp_def (f : B →ₐ[R] C) (p : RepPair R A B) :
     (p.comp f).inl = f.toLinearMap.comp p.inl ∧ (p.comp f).inr = f.toLinearMap.comp p.inr :=
   ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem comp_inl (f : B →ₐ[R] C) (p : RepPair R A B) :
     (p.comp f).inl = f.toLinearMap.comp p.inl := (rfl)
+
 @[simp, grind =] theorem comp_inr (f : B →ₐ[R] C) (p : RepPair R A B) :
     (p.comp f).inr = f.toLinearMap.comp p.inr := (rfl)
 end Comp
@@ -109,12 +115,15 @@ def regularRepPair (R A : Type*) [CommRing R] [LeftPreLieRing A] [LeftPreLieAlge
     simp only [LinearMap.flip_apply, LinearMap.mul_apply', LinearMap.add_apply,
       LinearMap.sub_apply, mul_apply_eq_comp, LinearMap.zero_apply]
     exact eq_of_sub_eq_zero (by abel_nf at h ⊢; exact h)
+
 /-- Components of `regularRepPair R A`. -/
 theorem regularRepPair_def (R A : Type*) [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A] :
     (regularRepPair R A).inl = LinearMap.mul R A ∧
       (regularRepPair R A).inr = (LinearMap.mul R A).flip := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem regularRepPair_inl (R A : Type*) [CommRing R] [LeftPreLieRing A]
     [LeftPreLieAlgebra R A] (x : A) : (regularRepPair R A).inl x = LinearMap.mulLeft R x := (rfl)
+
 @[simp, grind =] theorem regularRepPair_inr (R A : Type*) [CommRing R] [LeftPreLieRing A]
     [LeftPreLieAlgebra R A] (x : A) : (regularRepPair R A).inr x = LinearMap.mulRight R x := (rfl)
 end RepPair
@@ -147,8 +156,10 @@ variable {R A B : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A]
 
 instance instRing : Ring (UniversalEnvelopingAlgebra R A) :=
   inferInstanceAs <| Ring (RingQuot (Rel R A))
+
 instance instAlgebra : Algebra R (UniversalEnvelopingAlgebra R A) :=
   inferInstanceAs <| Algebra R (RingQuot (Rel R A))
+
 instance instInhabited : Inhabited (UniversalEnvelopingAlgebra R A) :=
   inferInstanceAs <| Inhabited (RingQuot (Rel R A))
 
@@ -156,8 +167,10 @@ variable (R A) in
 /-- Surjective `R`-algebra quotient map from `TensorAlgebra R (A × A)`. -/
 def mkAlgHom : TensorAlgebra R (A × A) →ₐ[R] UniversalEnvelopingAlgebra R A :=
   RingQuot.mkAlgHom R (Rel R A)
+
 /-- Definitional unfolding of `mkAlgHom`. -/
 theorem mkAlgHom_def : mkAlgHom R A = RingQuot.mkAlgHom R (Rel R A) := (rfl)
+
 private theorem mkAlgHom_rel {u v : TensorAlgebra R (A × A)} (h : Rel R A u v) :
     mkAlgHom R A u = mkAlgHom R A v := RingQuot.mkAlgHom_rel R h
 
@@ -165,18 +178,22 @@ variable (R) in
 /-- Canonical `R`-linear left-operator inclusion `A →ₗ[R] UniversalEnvelopingAlgebra R A`. -/
 def inl : A →ₗ[R] UniversalEnvelopingAlgebra R A :=
   (mkAlgHom R A).toLinearMap.comp ((TensorAlgebra.ι R).comp (LinearMap.inl R A A))
+
 /-- Explicit description of `inl` via `mkAlgHom`. -/
 theorem inl_def (x : A) : inl R x = mkAlgHom R A (TensorAlgebra.ι R (x, 0)) := (rfl)
+
 variable (R) in
 /-- Canonical `R`-linear right-operator inclusion `A →ₗ[R] UniversalEnvelopingAlgebra R A`. -/
 def inr : A →ₗ[R] UniversalEnvelopingAlgebra R A :=
   (mkAlgHom R A).toLinearMap.comp ((TensorAlgebra.ι R).comp (LinearMap.inr R A A))
+
 /-- Explicit description of `inr` via `mkAlgHom`. -/
 theorem inr_def (x : A) : inr R x = mkAlgHom R A (TensorAlgebra.ι R (0, x)) := (rfl)
 
 /-- Sub-adjacent Lie bracket relation for `inl` in `UniversalEnvelopingAlgebra R A`. -/
 theorem inl_lie (x y : A) : inl R ⁅x, y⁆ = inl R x * inl R y - inl R y * inl R x := by
   simpa only [map_sub, map_mul, ← inl_def] using mkAlgHom_rel (Rel.inl_lie (R := R) x y)
+
 /-- Mixed left-symmetric operator relation between `inr` and `inl`. -/
 theorem inr_mul_inl_rel (x y : A) :
     inr R x * inl R y - inl R y * inr R x - inr R x * inr R y + inr R (y * x) = 0 := by
@@ -187,11 +204,14 @@ variable (R A) in
 /-- Universal representation pair `(inl R, inr R)` in `UniversalEnvelopingAlgebra R A`. -/
 def universalRepPair : RepPair R A (UniversalEnvelopingAlgebra R A) :=
   ⟨inl R, inr R, inl_lie, inr_mul_inl_rel⟩
+
 /-- Components of `universalRepPair R A`. -/
 theorem universalRepPair_def :
     (universalRepPair R A).inl = inl R ∧ (universalRepPair R A).inr = inr R := ⟨rfl, rfl⟩
+
 @[simp, grind =] theorem inl_mul_inl_sub (x y : A) :
     inl R x * inl R y - inl R y * inl R x = inl R ⁅x, y⁆ := (inl_lie x y).symm
+
 @[simp, grind =] theorem inr_mul_inl (x y : A) :
     inr R x * inl R y = inl R y * inr R x + inr R x * inr R y - inr R (y * x) :=
   (universalRepPair R A).inr_mul_inl x y
@@ -200,9 +220,11 @@ variable (R) in
 /-- Left inclusion `inl R` bundled as a Lie algebra morphism. -/
 def inlLieHom : A →ₗ⁅R⁆ UniversalEnvelopingAlgebra R A :=
   { inl R with map_lie' := fun {x y} ↦ inl_lie x y }
+
 /-- Underlying linear map of `inlLieHom`. -/
 theorem inlLieHom_def : ((inlLieHom R (A := A)) : A →ₗ[R] UniversalEnvelopingAlgebra R A) = inl R :=
   (rfl)
+
 @[simp, grind =] theorem inlLieHom_apply (x : A) : inlLieHom R x = inl R x := (rfl)
 
 /-- `UniversalEnvelopingAlgebra R A` is generated as a unital `R`-algebra by `inl` and `inr`. -/
@@ -250,9 +272,11 @@ variable [Ring B] [Algebra R B]
 private def liftAux (p : RepPair R A B) : UniversalEnvelopingAlgebra R A →ₐ[R] B :=
   RingQuot.liftAlgHom R ⟨TensorAlgebra.lift R (LinearMap.coprod p.inl p.inr), fun _ _ h ↦ by
     cases h with | inl_lie _ _ => simp | inr_mul_inl _ _ => simp; abel⟩
+
 private theorem liftAux_inl (p : RepPair R A B) (x : A) : liftAux p (inl R x) = p.inl x := by
   change RingQuot.liftAlgHom R _ (RingQuot.mkAlgHom R (Rel R A) (TensorAlgebra.ι R (x, 0))) = _
   rw [RingQuot.liftAlgHom_mkAlgHom_apply, TensorAlgebra.lift_ι_apply]; simp
+
 private theorem liftAux_inr (p : RepPair R A B) (x : A) : liftAux p (inr R x) = p.inr x := by
   change RingQuot.liftAlgHom R _ (RingQuot.mkAlgHom R (Rel R A) (TensorAlgebra.ι R (0, x))) = _
   rw [RingQuot.liftAlgHom_mkAlgHom_apply, TensorAlgebra.lift_ι_apply]; simp
@@ -265,12 +289,16 @@ def lift : RepPair R A B ≃ (UniversalEnvelopingAlgebra R A →ₐ[R] B) where
   invFun F := (universalRepPair R A).comp F
   left_inv p := by ext x; exacts [liftAux_inl p x, liftAux_inr p x]
   right_inv F := algHom_ext (fun x ↦ liftAux_inl _ x) (fun x ↦ liftAux_inr _ x)
+
 @[simp, grind =] theorem lift_inl (p : RepPair R A B) (x : A) : lift R p (inl R x) = p.inl x :=
   liftAux_inl p x
+
 @[simp, grind =] theorem lift_inr (p : RepPair R A B) (x : A) : lift R p (inr R x) = p.inr x :=
   liftAux_inr p x
+
 @[simp, grind =] theorem lift_symm_apply (F : UniversalEnvelopingAlgebra R A →ₐ[R] B) :
     (lift R).symm F = (universalRepPair R A).comp F := (rfl)
+
 /-- Unique characterization of `lift R p` via `universalRepPair`. -/
 theorem lift_def (p : RepPair R A B) : (universalRepPair R A).comp (lift R p) = p :=
   (lift R).symm_apply_apply p
@@ -288,22 +316,29 @@ variable (R A)
 /-- Canonical `R`-algebra homomorphism from `_root_.UniversalEnvelopingAlgebra R A`. -/
 def ofLieEnveloping : _root_.UniversalEnvelopingAlgebra R A →ₐ[R] UniversalEnvelopingAlgebra R A :=
   _root_.UniversalEnvelopingAlgebra.lift R (inlLieHom R (A := A))
+
 /-- Definitional characterization of `ofLieEnveloping`. -/
 theorem ofLieEnveloping_def :
     ofLieEnveloping R A = _root_.UniversalEnvelopingAlgebra.lift R (inlLieHom R (A := A)) := (rfl)
+
 /-- Canonical `R`-algebra homomorphism from `TensorAlgebra R A`, lifting `inr R`. -/
 def ofTensorAlgebra : TensorAlgebra R A →ₐ[R] UniversalEnvelopingAlgebra R A :=
   TensorAlgebra.lift R (inr R (A := A))
+
 /-- Definitional characterization of `ofTensorAlgebra`. -/
 theorem ofTensorAlgebra_def : ofTensorAlgebra R A = TensorAlgebra.lift R (inr R (A := A)) := (rfl)
+
 /-- The *left subalgebra* `(ofLieEnveloping R A).range` of `UniversalEnvelopingAlgebra R A`. -/
 @[expose] def leftSubalgebra : Subalgebra R (UniversalEnvelopingAlgebra R A) :=
   (ofLieEnveloping R A).range
+
 /-- Definitional unfolding of `leftSubalgebra`. -/
 theorem leftSubalgebra_def : leftSubalgebra R A = (ofLieEnveloping R A).range := (rfl)
+
 /-- The *right subalgebra* `(ofTensorAlgebra R A).range` of `UniversalEnvelopingAlgebra R A`. -/
 @[expose] def rightSubalgebra : Subalgebra R (UniversalEnvelopingAlgebra R A) :=
   (ofTensorAlgebra R A).range
+
 /-- Definitional unfolding of `rightSubalgebra`. -/
 theorem rightSubalgebra_def : rightSubalgebra R A = (ofTensorAlgebra R A).range := (rfl)
 
@@ -318,14 +353,18 @@ private def augmentationRepPair : RepPair R A (_root_.UniversalEnvelopingAlgebra
 /-- Augmentation `R`-algebra homomorphism onto `_root_.UniversalEnvelopingAlgebra R A`. -/
 def augmentation : UniversalEnvelopingAlgebra R A →ₐ[R] _root_.UniversalEnvelopingAlgebra R A :=
   lift R (augmentationRepPair R A)
+
 /-- Action of `augmentation` on `inl` and `inr`. -/
 theorem augmentation_def (x : A) :
     augmentation R A (inl R x) = _root_.UniversalEnvelopingAlgebra.ι R x ∧
       augmentation R A (inr R x) = 0 := by simp [augmentation, augmentationRepPair]
+
 /-- The *right-multiplication augmentation ideal* `RingHom.ker (augmentation R A)`. -/
 @[expose] def rightIdeal : Ideal (UniversalEnvelopingAlgebra R A) := RingHom.ker (augmentation R A)
+
 /-- Definitional unfolding of `rightIdeal`. -/
 theorem rightIdeal_def : rightIdeal R A = RingHom.ker (augmentation R A) := (rfl)
+
 instance instIsTwoSidedRightIdeal : (rightIdeal R A).IsTwoSided :=
   inferInstanceAs (RingHom.ker (augmentation R A)).IsTwoSided
 end Defs
@@ -333,25 +372,34 @@ end Defs
 @[grind =] theorem ofLieEnveloping_ι (x : A) :
     ofLieEnveloping R A (_root_.UniversalEnvelopingAlgebra.ι R x) = inl R x :=
   _root_.UniversalEnvelopingAlgebra.lift_ι_apply R (inlLieHom R) x
+
 @[simp, grind =] theorem ofLieEnveloping_mkAlgHom_ι (x : A) :
     ofLieEnveloping R A (_root_.UniversalEnvelopingAlgebra.mkAlgHom R A (TensorAlgebra.ι R x)) =
       inl R x := by
   rw [← _root_.UniversalEnvelopingAlgebra.ι_apply, ofLieEnveloping_ι]
+
 @[simp, grind =] theorem ofTensorAlgebra_ι (x : A) :
     ofTensorAlgebra R A (TensorAlgebra.ι R x) = inr R x := TensorAlgebra.lift_ι_apply (inr R) x
+
 @[simp, grind =] theorem mem_leftSubalgebra_iff {z : UniversalEnvelopingAlgebra R A} :
     z ∈ leftSubalgebra R A ↔ ∃ u, ofLieEnveloping R A u = z := Iff.rfl
+
 @[simp, grind =] theorem mem_rightSubalgebra_iff {z : UniversalEnvelopingAlgebra R A} :
     z ∈ rightSubalgebra R A ↔ ∃ w, ofTensorAlgebra R A w = z := Iff.rfl
+
 @[simp, grind =] theorem augmentation_inl (x : A) :
     augmentation R A (inl R x) = _root_.UniversalEnvelopingAlgebra.ι R x :=
   (augmentation_def R A x).1
+
 @[simp, grind =] theorem augmentation_inr (x : A) : augmentation R A (inr R x) = 0 :=
   (augmentation_def R A x).2
+
 @[simp, grind =] theorem mem_rightIdeal_iff {z : UniversalEnvelopingAlgebra R A} :
     z ∈ rightIdeal R A ↔ augmentation R A z = 0 := RingHom.mem_ker
+
 theorem inr_mem_rightIdeal (x : A) : inr R x ∈ rightIdeal R A := by
   rw [mem_rightIdeal_iff, augmentation_inr]
+
 @[simp, grind =] theorem augmentation_ofLieEnveloping (u : _root_.UniversalEnvelopingAlgebra R A) :
     augmentation R A (ofLieEnveloping R A u) = u := by
   have hc : (augmentation R A).comp (ofLieEnveloping R A) = AlgHom.id R _ := by
@@ -368,18 +416,22 @@ theorem leftSubalgebra_eq_adjoin :
   rw [leftSubalgebra_def, ← Algebra.map_top,
     ← TauCeti.UniversalEnvelopingAlgebra.adjoin_range_ι R A, AlgHom.map_adjoin,
     ← Set.range_comp, Function.comp_def]; simp only [ofLieEnveloping_ι]
+
 /-- `rightSubalgebra R A` equals `Algebra.adjoin R (Set.range (inr R))`. -/
 theorem rightSubalgebra_eq_adjoin :
     rightSubalgebra R A = Algebra.adjoin R (Set.range (inr R (A := A))) :=
   TensorAlgebra.range_lift (inr R)
+
 /-- `ofLieEnveloping R A` is unconditionally injective over every commutative ring `R`. -/
 theorem ofLieEnveloping_injective : Function.Injective (ofLieEnveloping R A) :=
   Function.LeftInverse.injective (augmentation_ofLieEnveloping (R := R) (A := A))
+
 /-- Canonical `R`-algebra isomorphism `_root_.UniversalEnvelopingAlgebra R A ≃ₐ[R]
 leftSubalgebra R A`. -/
 noncomputable def leftSubalgebraAlgEquiv :
     _root_.UniversalEnvelopingAlgebra R A ≃ₐ[R] leftSubalgebra R A :=
   AlgEquiv.ofInjective (ofLieEnveloping R A) (ofLieEnveloping_injective R A)
+
 /-- Underlying action of `leftSubalgebraAlgEquiv`. -/
 theorem leftSubalgebraAlgEquiv_def (u : _root_.UniversalEnvelopingAlgebra R A) :
     (leftSubalgebraAlgEquiv R A u : UniversalEnvelopingAlgebra R A) = ofLieEnveloping R A u := (rfl)
@@ -417,6 +469,7 @@ def quotientRightIdealAlgEquiv :
       _root_.UniversalEnvelopingAlgebra R A :=
   Ideal.quotientKerAlgEquivOfRightInverse
     (f := augmentation R A) (g := ofLieEnveloping R A) (augmentation_ofLieEnveloping (R := R))
+
 /-- Underlying `AlgHom` of `quotientRightIdealAlgEquiv`. -/
 theorem quotientRightIdealAlgEquiv_def :
     (quotientRightIdealAlgEquiv R A).toAlgHom = Ideal.kerLiftAlg (augmentation R A) := (rfl)
@@ -438,13 +491,16 @@ end Structure
 
 @[simp, grind =] theorem coe_leftSubalgebraAlgEquiv (u : _root_.UniversalEnvelopingAlgebra R A) :
     (leftSubalgebraAlgEquiv R A u : UniversalEnvelopingAlgebra R A) = ofLieEnveloping R A u := (rfl)
+
 @[simp, grind =] theorem leftSubalgebraAlgEquiv_symm_apply (z : leftSubalgebra R A) :
     (leftSubalgebraAlgEquiv R A).symm z = augmentation R A z := by
   apply ofLieEnveloping_injective R A; rw [← coe_leftSubalgebraAlgEquiv, AlgEquiv.apply_symm_apply]
   obtain ⟨u, hz⟩ := mem_leftSubalgebra_iff.mp z.2; rw [← hz, augmentation_ofLieEnveloping]
+
 @[simp, grind =] theorem quotientRightIdealAlgEquiv_mk (z : UniversalEnvelopingAlgebra R A) :
     quotientRightIdealAlgEquiv R A (Ideal.Quotient.mk (rightIdeal R A) z) = augmentation R A z :=
   (rfl)
+
 @[simp, grind =] theorem quotientRightIdealAlgEquiv_symm_apply
     (u : _root_.UniversalEnvelopingAlgebra R A) :
     (quotientRightIdealAlgEquiv R A).symm u =
@@ -460,8 +516,11 @@ variable {R A : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A]
 section Abbrev
 variable (R A)
 private abbrev UEA := _root_.UniversalEnvelopingAlgebra R A
+
 private abbrev TA := TensorAlgebra R A
+
 private abbrev EndTA := Module.End R (TA R A)
+
 private abbrev SmashMod := UEA R A ⊗[R] TA R A
 end Abbrev
 
@@ -472,6 +531,7 @@ private def smashTrivHom (y : A) : TA R A →ₐ[R] TrivSqZeroExt (TA R A) (TA R
       ((TrivSqZeroExt.inrHom (TA R A) (TA R A)).restrictScalars R).comp
         ((LinearMap.mulRight R (TensorAlgebra.ι R y)).comp (TensorAlgebra.ι R) -
           (TensorAlgebra.ι R).comp (LinearMap.mulLeft R y))
+
 private theorem fst_smashTrivHom (y : A) (w : TA R A) : (smashTrivHom R y w).fst = w := by
   have hc : (TrivSqZeroExt.fstHom R (TA R A) (TA R A)).comp (smashTrivHom R y) = AlgHom.id R _ :=
     TensorAlgebra.hom_ext <| LinearMap.ext fun x ↦ by simp [smashTrivHom]
@@ -487,6 +547,7 @@ def smashDeriv (y : A) : TauCeti.derivationLieAlgebra R (TensorAlgebra R A) :=
         (smashTrivHom R y w₁).snd * w₂ + w₁ * (smashTrivHom R y w₂).snd
       rw [map_mul, TrivSqZeroExt.snd_mul, fst_smashTrivHom, fst_smashTrivHom,
         smul_eq_mul, MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, add_comm]⟩
+
 @[simp, grind =] theorem smashDeriv_ι (y x : A) :
     (smashDeriv R y : Module.End R (TensorAlgebra R A)) (TensorAlgebra.ι R x) =
       TensorAlgebra.ι R x * TensorAlgebra.ι R y - TensorAlgebra.ι R (y * x) := by
@@ -533,6 +594,7 @@ private theorem smashDeriv_add (y₁ y₂ : A) :
     change (smashDeriv R (y₁ + y₂) : EndTA R A) _ =
       (smashDeriv R y₁ : EndTA R A) _ + (smashDeriv R y₂ : EndTA R A) _
     simp only [smashDeriv_ι, map_add, mul_add, add_mul]; abel
+
 private theorem smashDeriv_smul (r : R) (y : A) : smashDeriv R (r • y) = r • smashDeriv R y :=
   derivation_tensorAlgebra_ext fun x ↦ by
     change (smashDeriv R (r • y) : EndTA R A) _ = r • (smashDeriv R y : EndTA R A) _
@@ -566,10 +628,12 @@ private def smashLeftEnd : A →ₗ[R] Module.End R (SmashMod R A) where
       TensorProduct.map_tmul, LinearMap.mulRight_apply, LinearMap.id_apply, map_smul,
       mul_smul_comm, smashDeriv_smul, SetLike.val_smul, TensorProduct.smul_tmul,
       TensorProduct.tmul_smul, smul_add]
+
 private def smashRightEnd : A →ₗ[R] Module.End R (SmashMod R A) where
   toFun x := TensorProduct.map LinearMap.id (LinearMap.mulRight R (TensorAlgebra.ι R x))
   map_add' _ _ := TensorProduct.ext' fun _ _ ↦ by simp [mul_add, TensorProduct.tmul_add]
   map_smul' _ _ := TensorProduct.ext' fun _ _ ↦ by simp [TensorProduct.tmul_smul]
+
 private def smashRepPair : RepPair R A (Module.End R (SmashMod R A))ᵐᵒᵖ where
   inl := (MulOpposite.opLinearEquiv R).toLinearMap.comp (smashLeftEnd R A)
   inr := (MulOpposite.opLinearEquiv R).toLinearMap.comp (smashRightEnd R A)
@@ -599,8 +663,10 @@ private def smashRepPair : RepPair R A (Module.End R (SmashMod R A))ᵐᵒᵖ wh
       map_add, TensorProduct.map_tmul, LinearMap.mulRight_apply, LinearMap.id_apply,
       TauCeti.derivationLieAlgebra.leibniz, smashDeriv_ι, mul_sub, TensorProduct.tmul_add,
       TensorProduct.tmul_sub, mul_assoc]; abel
+
 private def rightActHom : UniversalEnvelopingAlgebra R A →ₐ[R] (Module.End R (SmashMod R A))ᵐᵒᵖ :=
   lift R (smashRepPair R A)
+
 private def mulMap : SmashMod R A →ₗ[R] UniversalEnvelopingAlgebra R A :=
   TensorProduct.lift <| ((LinearMap.mul R (UniversalEnvelopingAlgebra R A)).comp
     (ofLieEnveloping R A).toLinearMap).compl₂ (ofTensorAlgebra R A).toLinearMap
@@ -608,15 +674,19 @@ end SmashOps
 
 private abbrev rightAct (m : SmashMod R A) (z : UniversalEnvelopingAlgebra R A) :=
   (rightActHom R A z).unop m
+
 private theorem rightAct_mul (m : SmashMod R A) (z₁ z₂ : UniversalEnvelopingAlgebra R A) :
     rightAct m (z₁ * z₂) = rightAct (rightAct m z₁) z₂ := by simp [rightAct, map_mul]
+
 private theorem rightAct_inl (u : UEA R A) (w : TA R A) (y : A) :
     rightAct (u ⊗ₜ[R] w) (inl R y) = (u * _root_.UniversalEnvelopingAlgebra.ι R y) ⊗ₜ[R] w +
       u ⊗ₜ[R] (smashDeriv R y : EndTA R A) w := by
   simp [rightAct, rightActHom, smashRepPair, smashLeftEnd]
+
 private theorem rightAct_inr (u : UEA R A) (w : TA R A) (x : A) :
     rightAct (u ⊗ₜ[R] w) (inr R x) = u ⊗ₜ[R] (w * TensorAlgebra.ι R x) := by
   simp [rightAct, rightActHom, smashRepPair, smashRightEnd]
+
 private theorem mulMap_tmul (u : UEA R A) (w : TA R A) :
     mulMap R A (u ⊗ₜ[R] w) = ofLieEnveloping R A u * ofTensorAlgebra R A w := rfl
 
@@ -683,16 +753,20 @@ def tensorEquiv :
     (TensorProduct.ext' fun u w ↦ by
       change rightAct (1 ⊗ₜ[R] 1) (ofLieEnveloping R A u * ofTensorAlgebra R A w) = u ⊗ₜ[R] w
       rw [rightAct_mul, rightAct_ofLieEnveloping, one_mul, rightAct_ofTensorAlgebra, one_mul])
+
 /-- Pure-tensor formula for `tensorEquiv`. -/
 theorem tensorEquiv_def (u : _root_.UniversalEnvelopingAlgebra R A) (w : TensorAlgebra R A) :
     tensorEquiv R A (u ⊗ₜ[R] w) = ofLieEnveloping R A u * ofTensorAlgebra R A w := (rfl)
+
 @[simp, grind =] theorem tensorEquiv_tmul
     (u : _root_.UniversalEnvelopingAlgebra R A) (w : TensorAlgebra R A) :
     tensorEquiv R A (u ⊗ₜ[R] w) = ofLieEnveloping R A u * ofTensorAlgebra R A w := (rfl)
+
 @[simp, grind =] theorem tensorEquiv_symm_ofLieEnveloping_mul_ofTensorAlgebra
     (u : _root_.UniversalEnvelopingAlgebra R A) (w : TensorAlgebra R A) :
     (tensorEquiv R A).symm (ofLieEnveloping R A u * ofTensorAlgebra R A w) = u ⊗ₜ[R] w :=
   (tensorEquiv R A).symm_apply_apply (u ⊗ₜ[R] w)
+
 @[simp, grind =] theorem tensorEquiv_symm_ofTensorAlgebra (w : TensorAlgebra R A) :
     (tensorEquiv R A).symm (ofTensorAlgebra R A w) = 1 ⊗ₜ[R] w := by
   simpa using tensorEquiv_symm_ofLieEnveloping_mul_ofTensorAlgebra 1 w
@@ -704,23 +778,28 @@ theorem ofTensorAlgebra_injective : Function.Injective (ofTensorAlgebra R A) := 
   let ret := (TensorProduct.lid R (TA R A)).toLinearMap.comp <|
     (TensorProduct.map εU.toLinearMap LinearMap.id).comp (tensorEquiv R A).symm.toLinearMap
   exact Function.LeftInverse.injective (g := ret) fun w ↦ by simp [ret, εU]
+
 variable (R A) in
 /-- Canonical `R`-algebra isomorphism `TensorAlgebra R A ≃ₐ[R] rightSubalgebra R A`. -/
 noncomputable def rightSubalgebraAlgEquivTensorAlgebra :
     TensorAlgebra R A ≃ₐ[R] rightSubalgebra R A :=
   AlgEquiv.ofInjective (ofTensorAlgebra R A) (ofTensorAlgebra_injective R A)
+
 /-- Underlying action of `rightSubalgebraAlgEquivTensorAlgebra`. -/
 theorem rightSubalgebraAlgEquivTensorAlgebra_def (w : TensorAlgebra R A) :
     (rightSubalgebraAlgEquivTensorAlgebra R A w : UniversalEnvelopingAlgebra R A) =
       ofTensorAlgebra R A w := (rfl)
+
 @[simp, grind =] theorem coe_rightSubalgebraAlgEquivTensorAlgebra (w : TensorAlgebra R A) :
     (rightSubalgebraAlgEquivTensorAlgebra R A w : UniversalEnvelopingAlgebra R A) =
       ofTensorAlgebra R A w := (rfl)
+
 variable (R A) in
 /-- `inr R : A →ₗ[R] UniversalEnvelopingAlgebra R A` is unconditionally injective. -/
 theorem inr_injective : Function.Injective (inr R (A := A)) := fun _ _ h ↦
   (TensorAlgebra.ι_leftInverse (R := R) (M := A)).injective <|
     ofTensorAlgebra_injective R A (by simpa only [ofTensorAlgebra_ι] using h)
+
 variable (R A) in
 /-- Whenever `A` is free over `R`, `inl R : A →ₗ[R] UniversalEnvelopingAlgebra R A` is injective. -/
 theorem inl_injective [Module.Free R A] : Function.Injective (inl R (A := A)) := fun _ _ h ↦
@@ -738,22 +817,27 @@ noncomputable def tensorAlgebraAlgEquivFreeAlgebra (b : Module.Basis ι R M) :
   AlgEquiv.ofAlgHom (FreeAlgebra.lift R fun i ↦ TensorAlgebra.ι R (b i))
     (TensorAlgebra.lift R (b.constr R (FreeAlgebra.ι R)))
     (TensorAlgebra.hom_ext <| b.ext fun i ↦ by simp) (FreeAlgebra.hom_ext <| funext fun i ↦ by simp)
+
 /-- Generator evaluation for `tensorAlgebraAlgEquivFreeAlgebra`. -/
 theorem tensorAlgebraAlgEquivFreeAlgebra_def (b : Module.Basis ι R M) (i : ι) :
     tensorAlgebraAlgEquivFreeAlgebra b (FreeAlgebra.ι R i) = TensorAlgebra.ι R (b i) :=
   FreeAlgebra.lift_ι_apply _ i
+
 @[simp, grind =] theorem tensorAlgebraAlgEquivFreeAlgebra_ι (b : Module.Basis ι R M) (i : ι) :
     tensorAlgebraAlgEquivFreeAlgebra b (FreeAlgebra.ι R i) = TensorAlgebra.ι R (b i) :=
   FreeAlgebra.lift_ι_apply _ i
+
 /-- Word basis of `TensorAlgebra R M` indexed by `FreeMonoid ι` attached to `b`. -/
 noncomputable def tensorAlgebraWordBasis (b : Module.Basis ι R M) :
     Module.Basis (FreeMonoid ι) R (TensorAlgebra R M) :=
   (FreeAlgebra.basisFreeMonoid R ι).map (tensorAlgebraAlgEquivFreeAlgebra b).toLinearEquiv
+
 /-- Explicit word-product formula for `tensorAlgebraWordBasis`. -/
 theorem tensorAlgebraWordBasis_def (b : Module.Basis ι R M) (w : FreeMonoid ι) :
     tensorAlgebraWordBasis b w = (w.toList.map fun i ↦ TensorAlgebra.ι R (b i)).prod := by
   change tensorAlgebraAlgEquivFreeAlgebra b (FreeAlgebra.basisFreeMonoid R ι w) = _
   rw [TauCeti.basisFreeMonoid_apply, map_list_prod, List.map_map]; simp [Function.comp_def]
+
 @[simp, grind =] theorem tensorAlgebraWordBasis_apply (b : Module.Basis ι R M) (w : FreeMonoid ι) :
     tensorAlgebraWordBasis b w = (w.toList.map fun i ↦ TensorAlgebra.ι R (b i)).prod :=
   tensorAlgebraWordBasis_def b w
@@ -766,10 +850,12 @@ an `R`-algebra isomorphism `FreeAlgebra R ι ≃ₐ[R] rightSubalgebra R A`. -/
 noncomputable def rightSubalgebraAlgEquivFreeAlgebra (b : Module.Basis ι R A) :
     FreeAlgebra R ι ≃ₐ[R] rightSubalgebra R A :=
   (tensorAlgebraAlgEquivFreeAlgebra b).trans (rightSubalgebraAlgEquivTensorAlgebra R A)
+
 /-- Composition formula for `rightSubalgebraAlgEquivFreeAlgebra`. -/
 theorem rightSubalgebraAlgEquivFreeAlgebra_def (b : Module.Basis ι R A) :
     rightSubalgebraAlgEquivFreeAlgebra b =
       (tensorAlgebraAlgEquivFreeAlgebra b).trans (rightSubalgebraAlgEquivTensorAlgebra R A) := (rfl)
+
 @[simp, grind =] theorem coe_rightSubalgebraAlgEquivFreeAlgebra_ι (b : Module.Basis ι R A)
     (i : ι) :
     (rightSubalgebraAlgEquivFreeAlgebra b (FreeAlgebra.ι R i) : UniversalEnvelopingAlgebra R A) =
@@ -782,22 +868,27 @@ variable {R A ι : Type*} [CommRing R] [LeftPreLieRing A] [LeftPreLieAlgebra R A
 noncomputable def leftSubalgebraBasis (b : Module.Basis ι R A) :
     Module.Basis (ι →₀ ℕ) R (leftSubalgebra R A) :=
   b.pbwBasis.map (leftSubalgebraAlgEquiv R A).toLinearEquiv
+
 /-- Definition of `leftSubalgebraBasis` via `b.pbwBasis`. -/
 theorem leftSubalgebraBasis_def (b : Module.Basis ι R A) :
     leftSubalgebraBasis b = b.pbwBasis.map (leftSubalgebraAlgEquiv R A).toLinearEquiv := (rfl)
+
 @[simp, grind =] theorem coe_leftSubalgebraBasis_apply (b : Module.Basis ι R A) (m : ι →₀ ℕ) :
     (leftSubalgebraBasis b m : UniversalEnvelopingAlgebra R A) =
       ofLieEnveloping R A (b.pbwBasis m) := (rfl)
+
 /-- **Kozybaev–Umirbaev basis theorem for left pre-Lie universal enveloping algebras**: over any
 commutative ring `R`, a linearly ordered `R`-basis `b : Module.Basis ι R A` induces an `R`-basis of
 `UniversalEnvelopingAlgebra R A` indexed by `(ι →₀ ℕ) × FreeMonoid ι`. -/
 noncomputable def envelopingBasis (b : Module.Basis ι R A) :
     Module.Basis ((ι →₀ ℕ) × FreeMonoid ι) R (UniversalEnvelopingAlgebra R A) :=
   (b.pbwBasis.tensorProduct (tensorAlgebraWordBasis b)).map (tensorEquiv R A)
+
 /-- Construction of `envelopingBasis` via `Module.Basis.tensorProduct` and `tensorEquiv`. -/
 theorem envelopingBasis_def (b : Module.Basis ι R A) :
     envelopingBasis b =
       (b.pbwBasis.tensorProduct (tensorAlgebraWordBasis b)).map (tensorEquiv R A) := (rfl)
+
 @[simp, grind =] theorem envelopingBasis_apply (b : Module.Basis ι R A) (m : ι →₀ ℕ)
     (w : FreeMonoid ι) : envelopingBasis b (m, w) =
       ofLieEnveloping R A (b.pbwBasis m) * (w.toList.map fun i ↦ inr R (b i)).prod := by
@@ -824,9 +915,11 @@ variable (R A) in
 theorem algebraMap_injective : Function.Injective (algebraMap R (UniversalEnvelopingAlgebra R A)) :=
   Function.LeftInverse.injective (g := lift R (0 : RepPair R A R))
     fun r ↦ (lift R (0 : RepPair R A R)).commutes r
+
 /-- Over any nontrivial commutative ring `R`, `UniversalEnvelopingAlgebra R A` is `[Nontrivial]`. -/
 instance instNontrivial [Nontrivial R] : Nontrivial (UniversalEnvelopingAlgebra R A) :=
   (algebraMap_injective R A).nontrivial
+
 /-- Over a nontrivial commutative ring `R`, any basis element `b i` with `b i * b i = 0` satisfies
 `inr R (b i) * inl R (b i) ≠ inl R (b i) * inr R (b i)`. -/
 theorem inr_mul_inl_ne_inl_mul_inr_of_mul_self_eq_zero [Nontrivial R]
@@ -857,26 +950,38 @@ forming an abelian left pre-Lie algebra. -/
 namespace ZeroLeftPreLie
 variable {K R M : Type*}
 instance instZero [Zero M] : Zero (ZeroLeftPreLie M) := ⟨⟨0⟩⟩
+
 instance instInhabited [Zero M] : Inhabited (ZeroLeftPreLie M) := ⟨0⟩
+
 instance instAdd [Add M] : Add (ZeroLeftPreLie M) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance instNeg [Neg M] : Neg (ZeroLeftPreLie M) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance instSub [Sub M] : Sub (ZeroLeftPreLie M) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance instSMul [SMul K M] : SMul K (ZeroLeftPreLie M) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
+
 instance instMul [Zero M] : Mul (ZeroLeftPreLie M) := ⟨fun _ _ ↦ 0⟩
+
 @[simp, grind =] theorem mul_eq_zero [Zero M] (x y : ZeroLeftPreLie M) : x * y = 0 := (rfl)
+
 /-- Injectivity of `ZeroLeftPreLie.val`. -/
 theorem val_inj : Function.Injective (val : ZeroLeftPreLie M → M) := fun _ _ ↦ ZeroLeftPreLie.ext
+
 instance instAddCommGroup [AddCommGroup M] : AddCommGroup (ZeroLeftPreLie M) :=
   val_inj.addCommGroup val rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 instance instNontrivial [Nontrivial M] : Nontrivial (ZeroLeftPreLie M) :=
   let ⟨x, y, hxy⟩ := exists_pair_ne M; ⟨⟨⟨x⟩, ⟨y⟩, fun h ↦ hxy (congrArg val h)⟩⟩
+
 instance instLeftPreLieRing [AddCommGroup M] : LeftPreLieRing (ZeroLeftPreLie M) where
   left_distrib _ _ _ := by simp
   right_distrib _ _ _ := by simp
   zero_mul _ := rfl
   mul_zero _ := rfl
   assoc_symm' _ _ _ := by simp [associator_apply]
+
 /-- Any `ZeroLeftPreLie M` is an abelian Lie ring because its commutator bracket vanishes. -/
 instance instIsLieAbelian [AddCommGroup M] : IsLieAbelian (ZeroLeftPreLie M) where
   trivial x y := by change x * y - y * x = 0; simp
@@ -884,16 +989,20 @@ section Mod
 variable [CommRing R] [AddCommGroup M] [Module R M]
 instance instModule : Module R (ZeroLeftPreLie M) :=
   val_inj.module R ⟨⟨val, rfl⟩, fun _ _ ↦ rfl⟩ fun _ _ ↦ rfl
+
 instance instIsScalarTower : IsScalarTower R (ZeroLeftPreLie M) (ZeroLeftPreLie M) :=
   ⟨fun _ _ _ ↦ by simp only [smul_eq_mul, mul_eq_zero, smul_zero]⟩
+
 instance instSMulCommClass : SMulCommClass R (ZeroLeftPreLie M) (ZeroLeftPreLie M) :=
   ⟨fun _ _ _ ↦ by simp only [smul_eq_mul, mul_eq_zero, smul_zero]⟩
+
 instance instLeftPreLieAlgebra : LeftPreLieAlgebra R (ZeroLeftPreLie M) where
 end Mod
 private noncomputable def basisUnit (R : Type*) [CommRing R] :
     Module.Basis Unit R (ZeroLeftPreLie R) :=
   (Module.Basis.singleton Unit R).map
     ⟨⟨⟨fun x ↦ ⟨x⟩, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private theorem basisUnit_apply (R : Type*) [CommRing R] (u : Unit) : basisUnit R u = ⟨1⟩ := by
   simp [basisUnit]
 end ZeroLeftPreLie
@@ -908,11 +1017,13 @@ theorem inr_mul_inl_ne_zeroLeftPreLie :
   simpa [ZeroLeftPreLie.basisUnit_apply] using
     inr_mul_inl_ne_inl_mul_inr_of_mul_self_eq_zero (R := R)
       (ZeroLeftPreLie.basisUnit R) () (ZeroLeftPreLie.mul_eq_zero _ _)
+
 /-- Even when a left pre-Lie algebra has identically zero multiplication, its universal
 multiplicative enveloping algebra over any nontrivial commutative ring is noncommutative. -/
 theorem exists_mul_ne_mul_zeroLeftPreLie :
     ∃ u v : UniversalEnvelopingAlgebra R (ZeroLeftPreLie R), u * v ≠ v * u :=
   ⟨inr R ⟨1⟩, inl R ⟨1⟩, inr_mul_inl_ne_zeroLeftPreLie⟩
+
 /-- Negative witness for `RepPair`: swapping `inl R` and `inr R` on `ZeroLeftPreLie R` satisfies
 the Lie commutator identity yet violates the mixed left-symmetric operator relation. -/
 theorem swapped_inr_mul_inl_rel_ne_zero :

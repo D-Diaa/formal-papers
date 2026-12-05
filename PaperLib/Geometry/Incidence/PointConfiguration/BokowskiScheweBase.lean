@@ -110,6 +110,7 @@ lemma land_eq_zero_iff (m mask : ℕ) :
     cases hm : mask.testBit i
     · simp
     · simp [h i hm]
+
 lemma land_pow2_sub_one_eq_zero_iff (m n : ℕ) :
     (m &&& (2 ^ n - 1) = 0) ↔ ∀ i < n, m.testBit i = false := by
   rw [land_eq_zero_iff]
@@ -118,6 +119,7 @@ lemma land_pow2_sub_one_eq_zero_iff (m n : ℕ) :
   · intro h i hi
     rw [Nat.testBit_two_pow_sub_one] at hi
     exact h i (of_decide_eq_true hi)
+
 private lemma nat_ne_zero_of_lt_pow2 {m n : ℕ} (h : m < 2 ^ n) (hne : m ≠ 0) :
     ∃ i < n, m.testBit i = true := by
   by_contra hall
@@ -130,11 +132,13 @@ private lemma nat_ne_zero_of_lt_pow2 {m n : ℕ} (h : m < 2 ^ n) (hne : m ≠ 0)
     · rfl
     · exact absurd hm (hall i hi)
   · exact Nat.testBit_lt_two_pow (lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega)))
+
 private lemma ctz8_spec_pair : ∀ hi lo : Fin 16,
     let x := 16 * hi.1 + lo.1
     x ≠ 0 → ctz8 x < 8 ∧ x.testBit (ctz8 x) = true ∧
       ∀ i : Fin 8, i.1 < ctz8 x → x.testBit i.1 = false := by
   decide
+
 private lemma ctz8_spec_lt {x : ℕ} (hx : x < 256) (hne : x ≠ 0) :
     ctz8 x < 8 ∧ x.testBit (ctz8 x) = true ∧ ∀ i < ctz8 x, x.testBit i = false := by
   have hpair := ctz8_spec_pair ⟨x / 16, by omega⟩ ⟨x % 16, Nat.mod_lt x (by omega)⟩
@@ -149,9 +153,11 @@ private def bitSum8 (x : ℕ) : ℕ :=
   (if x.testBit 2 then 1 else 0) + (if x.testBit 3 then 1 else 0) +
   (if x.testBit 4 then 1 else 0) + (if x.testBit 5 then 1 else 0) +
   (if x.testBit 6 then 1 else 0) + (if x.testBit 7 then 1 else 0)
+
 private lemma pop8_eq_bitSum8_pair : ∀ hi lo : Fin 16,
     pop8 (16 * hi.1 + lo.1) = bitSum8 (16 * hi.1 + lo.1) := by
   decide
+
 private lemma pop8_eq_card_lt {x : ℕ} (hx : x < 256) :
     pop8 x = (Finset.univ.filter fun i : Fin 8 ↦ x.testBit i.1).card := by
   have hpair := pop8_eq_bitSum8_pair ⟨x / 16, by omega⟩ ⟨x % 16, Nat.mod_lt x (by omega)⟩
@@ -160,10 +166,13 @@ private lemma pop8_eq_card_lt {x : ℕ} (hx : x < 256) :
   rw [hpair, Finset.card_filter, Fin.sum_univ_eight]
   simp only [bitSum8, Fin.val_zero, Fin.val_one, Fin.val_two]
   rfl
+
 private lemma ctz16_eq_ite (m : ℕ) :
     ctz16 m = if (m &&& 0xff) == 0 then 8 + ctz8 (m >>> 8) else ctz8 (m &&& 0xff) := rfl
+
 private lemma ctz17_eq_ite (m : ℕ) :
     ctz17 m = if (m &&& 0xffff) == 0 then 16 else ctz16 m := rfl
+
 lemma ctz16_spec {m : ℕ} (hlt : m < 2 ^ 16) (hne : m ≠ 0) :
     ctz16 m < 16 ∧ m.testBit (ctz16 m) = true ∧ ∀ i < ctz16 m, m.testBit i = false := by
   rw [ctz16_eq_ite]
@@ -195,6 +204,7 @@ lemma ctz16_spec {m : ℕ} (hlt : m < 2 ^ 16) (hne : m ≠ 0) :
       rw [Nat.testBit_and, h255, Nat.testBit_two_pow_sub_one] at hci
       have hi8 : i < 8 := by omega
       simpa [hi8] using hci
+
 lemma ctz17_spec {m : ℕ} (hlt : m < 2 ^ 17) (hne : m ≠ 0) :
     ctz17 m < 17 ∧ m.testBit (ctz17 m) = true ∧ ∀ i < ctz17 m, m.testBit i = false := by
   rw [ctz17_eq_ite]
@@ -264,6 +274,7 @@ lemma ctz17_spec {m : ℕ} (hlt : m < 2 ^ 17) (hne : m ≠ 0) :
       rw [Nat.testBit_and, h65535, Nat.testBit_two_pow_sub_one] at hci
       have hi16 : i < 16 := by omega
       simpa [hi16] using hci
+
 lemma popcount16_eq_card {m : ℕ} (hlt : m < 2 ^ 16) :
     popcount16 m = (Finset.univ.filter fun i : Fin 16 ↦ m.testBit i.1).card := by
   unfold popcount16
@@ -307,6 +318,7 @@ lemma popcount16_eq_card {m : ℕ} (hlt : m < 2 ^ 16) :
   rw [hu, Finset.card_union_of_disjoint]
   rw [Finset.disjoint_left]; intro j hj0 hj1
   simp only [s0, s1, Finset.mem_filter] at hj0 hj1; omega
+
 lemma popcount17_eq_card (m : ℕ) :
     popcount17 m = (Finset.univ.filter fun i : Fin 17 ↦ m.testBit i.1).card := by
   unfold popcount17
@@ -363,6 +375,7 @@ lemma popcount17_eq_card (m : ℕ) :
   rw [hu, Finset.card_union_of_disjoint]
   rw [Finset.disjoint_left]; intro j hj0 hj1
   simp only [s0, s1, Finset.mem_filter] at hj0 hj1; omega
+
 private lemma sort2_spec (a b : ℕ) :
     (sort2 a b).1 = min a b ∧ (sort2 a b).2 = max a b ∧
     List.Perm [(sort2 a b).1, (sort2 a b).2] [a, b] := by
@@ -376,6 +389,7 @@ private lemma sort2_spec (a b : ℕ) :
     simp only [hf, Bool.false_eq_true, ↓reduceIte]
     have hba : b ≤ a := by omega
     exact ⟨(min_eq_right hba).symm, (max_eq_left hba).symm, List.Perm.swap a b []⟩
+
 private lemma sort2_threshold (t a b : ℕ) :
     decide (t ≤ (sort2 a b).1) = (decide (t ≤ a) && decide (t ≤ b)) ∧
     decide (t ≤ (sort2 a b).2) = (decide (t ≤ a) || decide (t ≤ b)) := by
@@ -384,9 +398,11 @@ private lemma sort2_threshold (t a b : ℕ) :
   constructor
   · by_cases ha : t ≤ a <;> by_cases hb : t ≤ b <;> simp [ha, hb, le_min_iff]
   · by_cases ha : t ≤ a <;> by_cases hb : t ≤ b <;> simp [ha, hb, le_max_iff]
+
 private lemma nat_le_of_threshold {x y : ℕ}
     (h : ∀ t : ℕ, decide (t ≤ x) = true → decide (t ≤ y) = true) : x ≤ y :=
   of_decide_eq_true (h x (decide_eq_true le_rfl))
+
 private lemma sort_list_eq_of_perm_sorted {l₁ l₂ : List ℕ}
     (hp : l₁.Perm l₂) (hs : l₁.Pairwise (· ≤ ·)) :
     l₁ = (Multiset.ofList l₂).sort (· ≤ ·) := by
@@ -425,12 +441,16 @@ private def bsort6 (a b c d e f : Bool) : List Bool :=
   let (d, e) := bsort2 d e
   let (c, d) := bsort2 c d
   [a, b, c, d, e, f]
+
 private lemma bsort3_sorted : ∀ a b c : Bool,
     (bsort3 a b c).Pairwise (fun x y ↦ x = true → y = true) := by decide
+
 private lemma bsort4_sorted : ∀ a b c d : Bool,
     (bsort4 a b c d).Pairwise (fun x y ↦ x = true → y = true) := by decide
+
 private lemma bsort6_sorted : ∀ a b c d e f : Bool,
     (bsort6 a b c d e f).Pairwise (fun x y ↦ x = true → y = true) := by decide
+
 private lemma pairwise_le_of_threshold {xs : List ℕ}
     (h : ∀ t : ℕ, (xs.map fun x ↦ decide (t ≤ x)).Pairwise
       (fun a b ↦ a = true → b = true)) :
@@ -442,6 +462,7 @@ private lemma pairwise_le_of_threshold {xs : List ℕ}
       ih fun t ↦ (List.pairwise_cons.mp (h t)).2⟩
     exact nat_le_of_threshold fun t ht ↦
       (List.pairwise_cons.mp (h t)).1 (decide (t ≤ y)) (List.mem_map_of_mem hy) ht
+
 lemma sort3_eq_sort (a b c : ℕ) :
     let (r0, r1, r2) := sort3 a b c
     [r0, r1, r2] = (Multiset.ofList [a, b, c]).sort (· ≤ ·) := by
@@ -454,6 +475,7 @@ lemma sort3_eq_sort (a b c : ℕ) :
   · refine pairwise_le_of_threshold fun t ↦ ?_
     simpa only [List.map_cons, List.map_nil, bsort3, bsort2, ab2, bc, ab, sort2_threshold]
       using bsort3_sorted (decide (t ≤ a)) (decide (t ≤ b)) (decide (t ≤ c))
+
 lemma sort4_eq_sort (a b c d : ℕ) :
     let (r0, r1, r2, r3) := sort4 a b c d
     [r0, r1, r2, r3] = (Multiset.ofList [a, b, c, d]).sort (· ≤ ·) := by
@@ -475,6 +497,7 @@ lemma sort4_eq_sort (a b c d : ℕ) :
     simpa only [List.map_cons, List.map_nil, bsort4, bsort2, s5, s4, s3, s2, s1, sort2_threshold]
       using bsort4_sorted (decide (t ≤ a)) (decide (t ≤ b))
         (decide (t ≤ c)) (decide (t ≤ d))
+
 lemma sort6_eq_sort (a b c d e f : ℕ) :
     let (r0, r1, r2, r3, r4, r5) := sort6 a b c d e f
     [r0, r1, r2, r3, r4, r5] = (Multiset.ofList [a, b, c, d, e, f]).sort (· ≤ ·) := by
@@ -540,6 +563,7 @@ section CatalogIso
 inductive CatTree where
   | leaf : ℕ → ℕ → CatTree
   | node : CatTree → CatTree → CatTree
+
 /-- Look up index `idx` in `CatTree` by consuming low bits of `idx`. -/
 @[expose] def getCat (t : CatTree) (idx : ℕ) : ℕ × ℕ :=
   match t with
@@ -547,6 +571,7 @@ inductive CatTree where
   | .node l r =>
     if Nat.beq (Nat.land idx 1) 0 then getCat l (Nat.shiftRight idx 1)
     else getCat r (Nat.shiftRight idx 1)
+
 /-- Every non-zero primal and dual catalog entry in `t` has no real geometric realization. -/
 def CatSafe (n : ℕ) (t : CatTree) : Prop :=
   ∀ idx,
@@ -563,6 +588,7 @@ theorem CatSafe.node {n : ℕ} {l r : CatTree} (hl : CatSafe n l) (hr : CatSafe 
   split_ifs
   · exact hl _
   · exact hr _
+
 /-- Check whether `d` is the exact bit-matrix transpose of `p` for an `n × n` configuration. -/
 @[expose] def isDualPackedRow (n p d i : ℕ) : ℕ → Bool
   | 0 => true
@@ -572,13 +598,16 @@ theorem CatSafe.node {n : ℕ} {l r : CatTree} (hl : CatSafe n l) (hr : CatSafe 
     let bp := Nat.beq (Nat.land mp (Nat.shiftLeft 1 i)) 0
     let bd := Nat.beq (Nat.land md (Nat.shiftLeft 1 j)) 0
     if bp == bd then isDualPackedRow n p d i j else false
+
 /-- Row loop checking packed matrix transposition for `isDualPacked`. -/
 @[expose] def isDualPackedLoop (n p d : ℕ) : ℕ → Bool
   | 0 => true
   | i + 1 => if isDualPackedRow n p d i n then isDualPackedLoop n p d i else false
+
 /-- Check whether `d` is the packed transpose (dual) of `p` on `n` points/lines. -/
 @[expose] def isDualPacked (n p d : ℕ) : Bool :=
   isDualPackedLoop n p d n
+
 private lemma beq_land_shiftLeft_one (m k : ℕ) :
     Nat.beq (Nat.land m (Nat.shiftLeft 1 k)) 0 = !m.testBit k := by
   change ((m &&& (1 <<< k)) == 0) = !m.testBit k
@@ -597,6 +626,7 @@ private lemma beq_land_shiftLeft_one (m k : ℕ) :
   · simp [h.mpr hm]
   · simp only [Bool.not_true, beq_eq_false_iff_ne]
     intro h0; rw [h.mp h0] at hm; cases hm
+
 lemma isDualPacked_sound {n p d : ℕ} (h : isDualPacked n p d = true) :
     unpackInc n d = fun l pt ↦ unpackInc n p pt l := by
   have hloop : ∀ k, isDualPackedLoop n p d k = true →
@@ -645,6 +675,7 @@ theorem CatSafe.leaf_of_dual {n p d : ℕ}
   refine ⟨fun _ ↦ hp, fun _ hreal ↦ hp ?_⟩
   rw [isDualPacked_sound hd] at hreal
   exact hreal.dual
+
 /-- Extract the `p`-th 5-bit image from a packed permutation `perm`. -/
 @[expose] def permAt (perm p : ℕ) : ℕ :=
   Nat.land (Nat.shiftRight perm (Nat.mul p 5)) 0x1f

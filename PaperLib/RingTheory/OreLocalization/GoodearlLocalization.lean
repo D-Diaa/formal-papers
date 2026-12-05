@@ -35,6 +35,7 @@ variable {R : Type*} [Ring R] [OreLocalization.OreSet R⁰]
 /-- Surviving simple right $R$-module classes $\mathcal{C}(T)$ for a subring $T \le Q(R)$. -/
 def subringSimpleClasses (T : Subring (GoldieQuotient R)) : Set (SimpleRightModuleClass R) :=
   {c | ∀ t ∈ T, c ∉ simpleSubquotientClasses R (R ⧸ conductorRightIdeal R t)}
+
 /-- Definitional unfolding of `subringSimpleClasses`. -/
 theorem subringSimpleClasses_def (T : Subring (GoldieQuotient R)) : subringSimpleClasses T =
     {c | ∀ t ∈ T, c ∉ simpleSubquotientClasses R (R ⧸ conductorRightIdeal R t)} := rfl
@@ -223,23 +224,27 @@ noncomputable def gabrielOverringOrderIso [IsNoetherianRing R] [IsNoetherian R�
       rwa [subringSimpleClasses_gabrielOverring hHer hns,
         subringSimpleClasses_gabrielOverring hHer hns] at hsub,
     fun h ↦ gabrielOverring_anti h⟩
+
 /-- Forward evaluation of `gabrielOverringOrderIso` sending `X` to `gabrielOverring R X`. -/
 @[simp, grind =] theorem gabrielOverringOrderIso_apply [IsNoetherianRing R] [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
     (X : (Set (SimpleRightModuleClass R))ᵒᵈ) : gabrielOverringOrderIso hHer hns X =
       ⟨gabrielOverring R (OrderDual.ofDual X),
         range_numeratorRingHom_subset_gabrielOverring (OrderDual.ofDual X)⟩ := rfl
+
 /-- Underlying subring of `gabrielOverringOrderIso hHer hns X`. -/
 @[grind =] theorem coe_gabrielOverringOrderIso_apply [IsNoetherianRing R] [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
     (X : (Set (SimpleRightModuleClass R))ᵒᵈ) :
     (gabrielOverringOrderIso hHer hns X).1 = gabrielOverring R (OrderDual.ofDual X) := rfl
+
 /-- Inverse evaluation of `gabrielOverringOrderIso` sending `T` to `subringSimpleClasses T`. -/
 @[simp, grind =] theorem gabrielOverringOrderIso_symm_apply [IsNoetherianRing R]
     [IsNoetherian Rᵐᵒᵖ R] (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
     (T : {T : Subring (GoldieQuotient R) //
       Set.range (OreLocalization.numeratorRingHom (R := R) (S := R⁰)) ⊆ T}) :
     (gabrielOverringOrderIso hHer hns).symm T = OrderDual.toDual (subringSimpleClasses T.1) := rfl
+
 /-- Underlying set `OrderDual.ofDual` of `(gabrielOverringOrderIso hHer hns).symm T`. -/
 @[grind =] theorem ofDual_gabrielOverringOrderIso_symm_apply [IsNoetherianRing R]
     [IsNoetherian Rᵐᵒᵖ R] (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
@@ -254,6 +259,7 @@ noncomputable def gabrielOverringOrderIsoInt :
         Set.range (OreLocalization.numeratorRingHom (R := ℤ) (S := ℤ⁰)) ⊆ T} :=
   have : IsNoetherian ℤᵐᵒᵖ ℤ := isRightNoetherianRing_iff.mp isRightNoetherianRing_int
   gabrielOverringOrderIso isHNPRing_int.isRightHereditaryRing not_isSimpleModule_int_op
+
 /-- Definitional unfolding of `gabrielOverringOrderIsoInt` on `ℤ`. -/
 theorem gabrielOverringOrderIsoInt_def : gabrielOverringOrderIsoInt =
   (have : IsNoetherian ℤᵐᵒᵖ ℤ := isRightNoetherianRing_iff.mp isRightNoetherianRing_int
@@ -512,6 +518,7 @@ noncomputable def gabrielOverringMaximalRightIdeal [IsNoetherian Rᵐᵒᵖ R]
   ⟨mapSubringRightIdeal (gabrielOverring R X)
       (range_numeratorRingHom_subset_gabrielOverring X) m.1,
     (isSimpleModule_quotient_mapSubringRightIdeal_iff hHer hns X m).mpr hm⟩
+
 /-- Definitional unfolding of `gabrielOverringMaximalRightIdeal`. -/
 theorem gabrielOverringMaximalRightIdeal_def [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
@@ -533,6 +540,7 @@ noncomputable def gabrielOverringSimpleClassMap [IsNoetherian Rᵐᵒᵖ R]
   SimpleRightModuleClass.mk (gabrielOverringMaximalRightIdeal hHer hns
     (SimpleRightModuleClass.mk_surjective c.1).choose
     ((SimpleRightModuleClass.mk_surjective c.1).choose_spec.symm ▸ c.2))
+
 /-- Definitional unfolding of `gabrielOverringSimpleClassMap`. -/
 theorem gabrielOverringSimpleClassMap_def [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
@@ -540,6 +548,7 @@ theorem gabrielOverringSimpleClassMap_def [IsNoetherian Rᵐᵒᵖ R]
       SimpleRightModuleClass.mk (gabrielOverringMaximalRightIdeal hHer hns
         (SimpleRightModuleClass.mk_surjective c.1).choose
         ((SimpleRightModuleClass.mk_surjective c.1).choose_spec.symm ▸ c.2)) := rfl
+
 /-- Evaluation of `gabrielOverringSimpleClassMap` on `[R ⧸ m] ∈ X`. -/
 @[simp, grind =] theorem gabrielOverringSimpleClassMap_mk [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
@@ -577,12 +586,14 @@ noncomputable def gabrielOverringSimpleClassEquiv [IsNoetherianRing R] [IsNoethe
       obtain ⟨m, hmX, ⟨eM⟩⟩ := exists_mem_simpleRightModuleClass_of_nonempty hHer hns hX M
       exact ⟨⟨SimpleRightModuleClass.mk m, hmX⟩, (gabrielOverringSimpleClassMap_mk hHer hns m
         hmX).trans ((SimpleRightModuleClass.mk_eq_mk_iff _ M).mpr ⟨eM.symm⟩)⟩⟩
+
 /-- Forward evaluation of `gabrielOverringSimpleClassEquiv` via `gabrielOverringSimpleClassMap`. -/
 @[simp, grind =] theorem gabrielOverringSimpleClassEquiv_apply [IsNoetherianRing R]
     [IsNoetherian Rᵐᵒᵖ R] (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
     {X : Set (SimpleRightModuleClass R)} (hX : X.Nonempty) (c : X) :
     gabrielOverringSimpleClassEquiv hHer hns hX c =
       gabrielOverringSimpleClassMap hHer hns X c := rfl
+
 /-- Evaluation of `gabrielOverringSimpleClassEquiv` on `⟨SimpleRightModuleClass.mk m, hm⟩`. -/
 @[grind =] theorem gabrielOverringSimpleClassEquiv_mk [IsNoetherianRing R] [IsNoetherian Rᵐᵒᵖ R]
     (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)
@@ -591,6 +602,7 @@ noncomputable def gabrielOverringSimpleClassEquiv [IsNoetherianRing R] [IsNoethe
     gabrielOverringSimpleClassEquiv hHer hns hX ⟨SimpleRightModuleClass.mk m, hm⟩ =
       SimpleRightModuleClass.mk (gabrielOverringMaximalRightIdeal hHer hns m hm) :=
   gabrielOverringSimpleClassMap_mk hHer hns m hm
+
 /-- Inverse evaluation of `gabrielOverringSimpleClassEquiv` on an extended maximal right ideal. -/
 @[simp, grind =] theorem gabrielOverringSimpleClassEquiv_symm_mk [IsNoetherianRing R]
     [IsNoetherian Rᵐᵒᵖ R] (hHer : IsRightHereditaryRing R) (hns : ¬ IsSimpleModule Rᵐᵒᵖ R)

@@ -55,35 +55,47 @@ variable {n : Type*} [Fintype n]
 
 /-- The weighted bilinear pairing $\langle x, y \rangle_Q = x^{\mathsf{T}} Q y$ on `n → ℝ`. -/
 def qInner (Q : Matrix n n ℝ) (x y : n → ℝ) : ℝ := dotProduct x (Q.mulVec y)
+
 /-- Unfolded definition of `Matrix.qInner`. -/
 theorem qInner_def (Q : Matrix n n ℝ) (x y : n → ℝ) :
     qInner Q x y = dotProduct x (Q.mulVec y) := by rfl
+
 @[simp, grind =] theorem qInner_one [DecidableEq n] (x y : n → ℝ) :
     qInner (1 : Matrix n n ℝ) x y = dotProduct x y := by rw [qInner_def, one_mulVec]
+
 @[simp, grind =] theorem qInner_zero_left (Q : Matrix n n ℝ) (y : n → ℝ) : qInner Q 0 y = 0 := by
   rw [qInner_def, zero_dotProduct]
+
 @[simp, grind =] theorem qInner_zero_right (Q : Matrix n n ℝ) (x : n → ℝ) : qInner Q x 0 = 0 := by
   rw [qInner_def, mulVec_zero, dotProduct_zero]
+
 theorem qInner_add_left (Q : Matrix n n ℝ) (x y z : n → ℝ) :
     qInner Q (x + y) z = qInner Q x z + qInner Q y z := by
   rw [qInner_def, qInner_def, qInner_def, add_dotProduct]
+
 theorem qInner_add_right (Q : Matrix n n ℝ) (x y z : n → ℝ) :
     qInner Q x (y + z) = qInner Q x y + qInner Q x z := by
   rw [qInner_def, qInner_def, qInner_def, mulVec_add, dotProduct_add]
+
 theorem qInner_sub_left (Q : Matrix n n ℝ) (x y z : n → ℝ) :
     qInner Q (x - y) z = qInner Q x z - qInner Q y z := by
   rw [qInner_def, qInner_def, qInner_def, sub_dotProduct]
+
 theorem qInner_sub_right (Q : Matrix n n ℝ) (x y z : n → ℝ) :
     qInner Q x (y - z) = qInner Q x y - qInner Q x z := by
   rw [qInner_def, qInner_def, qInner_def, mulVec_sub, dotProduct_sub]
+
 theorem qInner_smul_left (Q : Matrix n n ℝ) (c : ℝ) (x y : n → ℝ) :
     qInner Q (c • x) y = c * qInner Q x y := by
   rw [qInner_def, qInner_def, smul_dotProduct, smul_eq_mul]
+
 theorem qInner_smul_right (Q : Matrix n n ℝ) (c : ℝ) (x y : n → ℝ) :
     qInner Q x (c • y) = c * qInner Q x y := by
   rw [qInner_def, qInner_def, mulVec_smul, dotProduct_smul, smul_eq_mul]
+
 @[simp, grind =] theorem qInner_neg_left (Q : Matrix n n ℝ) (x y : n → ℝ) :
     qInner Q (-x) y = -qInner Q x y := by rw [qInner_def, qInner_def, neg_dotProduct]
+
 @[simp, grind =] theorem qInner_neg_right (Q : Matrix n n ℝ) (x y : n → ℝ) :
     qInner Q x (-y) = -qInner Q x y := by rw [qInner_def, qInner_def, mulVec_neg, dotProduct_neg]
 
@@ -94,15 +106,20 @@ theorem qInner_symm {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (x y : n → ℝ) :
 
 /-- The squared weighted $Q$-norm $\|x\|_Q^2 = \langle x, x \rangle_Q$ on `n → ℝ`. -/
 def qNormSq (Q : Matrix n n ℝ) (x : n → ℝ) : ℝ := qInner Q x x
+
 /-- Unfolded definition of `Matrix.qNormSq`. -/
 theorem qNormSq_def (Q : Matrix n n ℝ) (x : n → ℝ) : qNormSq Q x = qInner Q x x := by rfl
+
 @[simp, grind =] theorem qNormSq_one [DecidableEq n] (x : n → ℝ) :
     qNormSq (1 : Matrix n n ℝ) x = dotProduct x x := by rw [qNormSq_def, qInner_one]
+
 @[simp, grind =] theorem qNormSq_zero (Q : Matrix n n ℝ) : qNormSq Q 0 = 0 := by
   rw [qNormSq_def, qInner_zero_left]
+
 @[simp, grind =] theorem qNormSq_neg (Q : Matrix n n ℝ) (x : n → ℝ) :
     qNormSq Q (-x) = qNormSq Q x := by
   rw [qNormSq_def, qInner_neg_left, qInner_neg_right, neg_neg, qNormSq_def]
+
 @[simp, grind =] theorem qNormSq_smul (Q : Matrix n n ℝ) (c : ℝ) (x : n → ℝ) :
     qNormSq Q (c • x) = c ^ 2 * qNormSq Q x := by
   rw [qNormSq_def, qInner_smul_left, qInner_smul_right, qNormSq_def]; ring
@@ -112,19 +129,23 @@ theorem qNormSq_add {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (x y : n → ℝ) :
     qNormSq Q (x + y) = qNormSq Q x + 2 * qInner Q x y + qNormSq Q y := by
   rw [qNormSq_def, qInner_add_left, qInner_add_right, qInner_add_right, qInner_symm hQ y x,
     ← qNormSq_def, ← qNormSq_def]; ring
+
 /-- Expansion of `qNormSq Q (x - y)` for a symmetric matrix `Q`. -/
 theorem qNormSq_sub {Q : Matrix n n ℝ} (hQ : Q.IsSymm) (x y : n → ℝ) :
     qNormSq Q (x - y) = qNormSq Q x - 2 * qInner Q x y + qNormSq Q y := by
   rw [qNormSq_def, qInner_sub_left, qInner_sub_right, qInner_sub_right, qInner_symm hQ y x,
     ← qNormSq_def, ← qNormSq_def]; ring
+
 /-- Nonnegativity of `qNormSq Q x` for every positive-semidefinite matrix `Q`. -/
 theorem qNormSq_nonneg {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) (x : n → ℝ) :
     0 ≤ qNormSq Q x := by
   simpa only [qNormSq_def, qInner_def, star_trivial] using hQ.dotProduct_mulVec_nonneg x
+
 /-- Strict positivity of `qNormSq Q x` for `Q.PosDef` and `x ≠ 0`. -/
 theorem qNormSq_pos {Q : Matrix n n ℝ} (hQ : Q.PosDef) {x : n → ℝ} (hx : x ≠ 0) :
     0 < qNormSq Q x := by
   simpa only [qNormSq_def, qInner_def, star_trivial] using hQ.dotProduct_mulVec_pos hx
+
 /-- Definiteness of `qNormSq Q x` for `Q.PosDef`: `qNormSq Q x = 0 ↔ x = 0`. -/
 theorem qNormSq_eq_zero_iff {Q : Matrix n n ℝ} (hQ : Q.PosDef) {x : n → ℝ} :
     qNormSq Q x = 0 ↔ x = 0 :=
@@ -140,6 +161,7 @@ theorem qNormSq_add_le_two_mul {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) (x y : n
 
 /-- The weighted $Q$-norm $\|x\|_Q = \sqrt{\langle x, x \rangle_Q}$ on `n → ℝ`. -/
 noncomputable def qNorm (Q : Matrix n n ℝ) (x : n → ℝ) : ℝ := Real.sqrt (qNormSq Q x)
+
 /-- Unfolded definition of `Matrix.qNorm`. -/
 theorem qNorm_def (Q : Matrix n n ℝ) (x : n → ℝ) : qNorm Q x = Real.sqrt (qNormSq Q x) := by rfl
 
@@ -152,10 +174,13 @@ theorem qNorm_eq_weightedNorm [DecidableEq n] (Q : Matrix n n ℝ) (x : n → �
 
 /-- Nonnegativity of `Matrix.qNorm`. -/
 theorem qNorm_nonneg (Q : Matrix n n ℝ) (x : n → ℝ) : 0 ≤ qNorm Q x := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem qNorm_zero (Q : Matrix n n ℝ) : qNorm Q 0 = 0 := by
   rw [qNorm_def, qNormSq_zero, Real.sqrt_zero]
+
 @[simp, grind =] theorem qNorm_neg (Q : Matrix n n ℝ) (x : n → ℝ) : qNorm Q (-x) = qNorm Q x := by
   rw [qNorm_def, qNormSq_neg, qNorm_def]
+
 @[simp, grind =] theorem qNorm_smul (Q : Matrix n n ℝ) (c : ℝ) (x : n → ℝ) :
     qNorm Q (c • x) = |c| * qNorm Q x := by
   rw [qNorm_def, qNormSq_smul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, qNorm_def]
@@ -163,10 +188,12 @@ theorem qNorm_nonneg (Q : Matrix n n ℝ) (x : n → ℝ) : 0 ≤ qNorm Q x := R
 /-- Squared identity `(qNorm Q x) ^ 2 = qNormSq Q x` for every positive-semidefinite `Q`. -/
 theorem qNorm_sq {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) (x : n → ℝ) :
     qNorm Q x ^ 2 = qNormSq Q x := Real.sq_sqrt (qNormSq_nonneg hQ x)
+
 /-- Definiteness of `qNorm Q x` for `Q.PosDef`: `qNorm Q x = 0 ↔ x = 0`. -/
 theorem qNorm_eq_zero_iff {Q : Matrix n n ℝ} (hQ : Q.PosDef) {x : n → ℝ} :
     qNorm Q x = 0 ↔ x = 0 := by
   rw [qNorm_def, Real.sqrt_eq_zero (qNormSq_nonneg hQ.posSemidef x), qNormSq_eq_zero_iff hQ]
+
 /-- Strict positivity of `qNorm Q x` for `Q.PosDef` and `x ≠ 0`. -/
 theorem qNorm_pos {Q : Matrix n n ℝ} (hQ : Q.PosDef) {x : n → ℝ} (hx : x ≠ 0) :
     0 < qNorm Q x := lt_of_le_of_ne (qNorm_nonneg Q x) fun h ↦ hx ((qNorm_eq_zero_iff hQ).mp h.symm)
@@ -245,6 +272,7 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 $\|A\|_{Q_1 \to Q_2} = \sup \{ \|A x\|_{Q_2} : \|x\|_{Q_1} \le 1 \}$. -/
 noncomputable def qOpNormFromTo (Q₁ : Matrix n n ℝ) (Q₂ : Matrix m m ℝ) (A : Matrix m n ℝ) : ℝ :=
   sSup {c : ℝ | ∃ x : n → ℝ, qNorm Q₁ x ≤ 1 ∧ c = qNorm Q₂ (A.mulVec x)}
+
 /-- Unfolded definition of `Matrix.qOpNormFromTo`. -/
 theorem qOpNormFromTo_def (Q₁ : Matrix n n ℝ) (Q₂ : Matrix m m ℝ) (A : Matrix m n ℝ) :
     qOpNormFromTo Q₁ Q₂ A =
@@ -318,18 +346,23 @@ theorem qOpNormFromTo_le_of_forall_le {Q₁ : Matrix n n ℝ} {Q₂ : Matrix m m
 
 /-- The induced square weighted operator norm $\|A\|_Q = \|A\|_{Q \to Q}$. -/
 noncomputable def qOpNorm (Q : Matrix n n ℝ) (A : Matrix n n ℝ) : ℝ := qOpNormFromTo Q Q A
+
 /-- Unfolded definition of `Matrix.qOpNorm`. -/
 theorem qOpNorm_def (Q : Matrix n n ℝ) (A : Matrix n n ℝ) :
     qOpNorm Q A = qOpNormFromTo Q Q A := by rfl
+
 /-- Nonnegativity of `Matrix.qOpNorm`. -/
 theorem qOpNorm_nonneg (Q : Matrix n n ℝ) (A : Matrix n n ℝ) : 0 ≤ qOpNorm Q A :=
   qOpNormFromTo_nonneg Q Q A
+
 @[simp, grind =] theorem qOpNorm_zero (Q : Matrix n n ℝ) : qOpNorm Q 0 = 0 :=
   qOpNormFromTo_zero Q Q
+
 /-- Action bound $\|A x\|_Q \le \|A\|_Q \|x\|_Q$ for `Q.PosDef`. -/
 theorem qNorm_mulVec_le_qOpNorm {Q : Matrix n n ℝ} (hQ : Q.PosDef) (A : Matrix n n ℝ)
     (x : n → ℝ) : qNorm Q (A.mulVec x) ≤ qOpNorm Q A * qNorm Q x :=
   qNorm_mulVec_le_qOpNormFromTo hQ hQ.posSemidef A x
+
 /-- Upper bound criterion for `qOpNorm`: if `0 ≤ c` and `∀ x, qNorm Q (A *ᵥ x) ≤ c * qNorm Q x`,
 then `qOpNorm Q A ≤ c`. -/
 theorem qOpNorm_le_of_forall_le {Q : Matrix n n ℝ} {A : Matrix n n ℝ} {c : ℝ} (hc : 0 ≤ c)
@@ -548,6 +581,7 @@ variable {n r : Type*} [Fintype n] [DecidableEq r]
 
 /-- A matrix `V : Matrix n r ℝ` has $Q$-orthonormal columns if $V^{\mathsf{T}} Q V = I_r$. -/
 def IsQOrthonormal (Q : Matrix n n ℝ) (V : Matrix n r ℝ) : Prop := Vᵀ * Q * V = 1
+
 /-- Unfolded definition of `Matrix.IsQOrthonormal`. -/
 theorem isQOrthonormal_def (Q : Matrix n n ℝ) (V : Matrix n r ℝ) :
     IsQOrthonormal Q V ↔ Vᵀ * Q * V = 1 := by rfl
@@ -590,6 +624,7 @@ theorem IsQOrthonormal.mulVec_injective [DecidableEq r] {Q : Matrix n n ℝ} {V 
 
 /-- The $Q$-orthogonal projector $\Pi_{V, Q} = V V^{\mathsf{T}} Q$ onto $\mathrm{range}(V)$. -/
 def qOrthProj (Q : Matrix n n ℝ) (V : Matrix n r ℝ) : Matrix n n ℝ := V * Vᵀ * Q
+
 /-- Unfolded definition of `Matrix.qOrthProj`. -/
 theorem qOrthProj_def (Q : Matrix n n ℝ) (V : Matrix n r ℝ) : qOrthProj Q V = V * Vᵀ * Q := by rfl
 
@@ -707,6 +742,7 @@ variable {n r : Type*} [Fintype r]
 
 /-- The oblique projector $P_{V, W} = V W^{\mathsf{T}}$ associated with a pair `(V, W)`. -/
 def obliqueProj (V W : Matrix n r ℝ) : Matrix n n ℝ := V * Wᵀ
+
 /-- Unfolded definition of `Matrix.obliqueProj`. -/
 theorem obliqueProj_def (V W : Matrix n r ℝ) : obliqueProj V W = V * Wᵀ := by rfl
 

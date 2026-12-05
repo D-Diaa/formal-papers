@@ -963,7 +963,9 @@ theorem warrenAdjointPoly_ne_zero {n : ℕ}
 section UnitSquareWitness
 
 private noncomputable def sqPt (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := !₂[a, b]
+
 private lemma sqPt_zero (a b : ℝ) : sqPt a b 0 = a := rfl
+
 private lemma sqPt_one (a b : ℝ) : sqPt a b 1 = b := rfl
 
 /-- Closed unit square `[0, 1]^2 ⊆ EuclideanSpace ℝ (Fin 2)`. -/
@@ -976,14 +978,19 @@ noncomputable def unitSquareVertices : Finset (EuclideanSpace ℝ (Fin 2)) := by
 
 private lemma sqPt_00_ne_10 : sqPt 0 0 ≠ sqPt 1 0 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) h; norm_num [sqPt_zero] at this
+
 private lemma sqPt_00_ne_01 : sqPt 0 0 ≠ sqPt 0 1 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1) h; norm_num [sqPt_one] at this
+
 private lemma sqPt_00_ne_11 : sqPt 0 0 ≠ sqPt 1 1 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) h; norm_num [sqPt_zero] at this
+
 private lemma sqPt_10_ne_01 : sqPt 1 0 ≠ sqPt 0 1 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) h; norm_num [sqPt_zero] at this
+
 private lemma sqPt_10_ne_11 : sqPt 1 0 ≠ sqPt 1 1 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1) h; norm_num [sqPt_one] at this
+
 private lemma sqPt_01_ne_11 : sqPt 0 1 ≠ sqPt 1 1 := fun h ↦ by
   have := congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) h; norm_num [sqPt_zero] at this
 
@@ -1209,22 +1216,28 @@ private lemma twoFacetComplex_faces_finite_and_vertices_subset
 
 private noncomputable def sqF₁ : Finset (EuclideanSpace ℝ (Fin 2)) :=
   by classical exact {sqPt 0 0, sqPt 1 0, sqPt 1 1}
+
 private noncomputable def sqF₂ : Finset (EuclideanSpace ℝ (Fin 2)) :=
   by classical exact {sqPt 0 0, sqPt 0 1, sqPt 1 1}
+
 private noncomputable def sqG₁ : Finset (EuclideanSpace ℝ (Fin 2)) :=
   by classical exact {sqPt 0 0, sqPt 1 0, sqPt 0 1}
+
 private noncomputable def sqG₂ : Finset (EuclideanSpace ℝ (Fin 2)) :=
   by classical exact {sqPt 1 0, sqPt 0 1, sqPt 1 1}
 
 private lemma sqF₁_indep : AffineIndependent ℝ ((↑) : sqF₁ → EuclideanSpace ℝ (Fin 2)) :=
   affineIndependent_of_subset_triple (sqPt 0 0) (sqPt 1 0) (sqPt 1 1)
     (sq_affineIndep _ _ _ (by norm_num [sqPt_zero, sqPt_one])) (by simp [sqF₁])
+
 private lemma sqF₂_indep : AffineIndependent ℝ ((↑) : sqF₂ → EuclideanSpace ℝ (Fin 2)) :=
   affineIndependent_of_subset_triple (sqPt 0 0) (sqPt 0 1) (sqPt 1 1)
     (sq_affineIndep _ _ _ (by norm_num [sqPt_zero, sqPt_one])) (by simp [sqF₂])
+
 private lemma sqG₁_indep : AffineIndependent ℝ ((↑) : sqG₁ → EuclideanSpace ℝ (Fin 2)) :=
   affineIndependent_of_subset_triple (sqPt 0 0) (sqPt 1 0) (sqPt 0 1)
     (sq_affineIndep _ _ _ (by norm_num [sqPt_zero, sqPt_one])) (by simp [sqG₁])
+
 private lemma sqG₂_indep : AffineIndependent ℝ ((↑) : sqG₂ → EuclideanSpace ℝ (Fin 2)) :=
   affineIndependent_of_subset_triple (sqPt 1 0) (sqPt 0 1) (sqPt 1 1)
     (sq_affineIndep _ _ _ (by norm_num [sqPt_zero, sqPt_one])) (by simp [sqG₂])

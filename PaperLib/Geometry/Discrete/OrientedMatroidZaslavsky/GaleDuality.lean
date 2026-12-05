@@ -65,8 +65,10 @@ section SubspaceDuality
 def rowSpanSubspace {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) : Submodule K (Fin m → K) :=
   Submodule.span K (Set.range A.row)
+
 theorem rowSpanSubspace_def {K : Type*} [Semiring K] {r m : ℕ} (A : Matrix (Fin r) (Fin m) K) :
     rowSpanSubspace A = Submodule.span K (Set.range A.row) := by rfl
+
 @[simp] theorem mem_rowSpanSubspace_iff {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (v : Fin m → K) :
     v ∈ rowSpanSubspace A ↔ v ∈ Submodule.span K (Set.range A.row) := by rfl
@@ -87,8 +89,10 @@ theorem mem_rowSpanSubspace_iff_exists_transpose_mulVec {K : Type*} [CommSemirin
 def kerSubspace {K : Type*} [CommSemiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) : Submodule K (Fin m → K) :=
   LinearMap.ker A.mulVecLin
+
 theorem kerSubspace_def {K : Type*} [CommSemiring K] {r m : ℕ} (A : Matrix (Fin r) (Fin m) K) :
     kerSubspace A = LinearMap.ker A.mulVecLin := by rfl
+
 @[simp] theorem mem_kerSubspace_iff {K : Type*} [CommSemiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (v : Fin m → K) :
     v ∈ kerSubspace A ↔ A *ᵥ v = 0 := by
@@ -141,11 +145,14 @@ theorem IsGaleTransform.finrank_rowSpanSubspace {K : Type*} [Field K] {r n m : �
 def ofSignVec {E : Type*} (X : E → SignType) : OrientedMatroid.SignedSet E :=
   ⟨{e | X e = 1}, {e | X e = -1}, Set.disjoint_left.mpr fun _ h1 h2 ↦ by
     simp only [Set.mem_ofPred_eq] at h1 h2; rw [h1] at h2; cases h2⟩
+
 theorem ofSignVec_def {E : Type*} (X : E → SignType) :
     ofSignVec X = ⟨{e | X e = 1}, {e | X e = -1}, Set.disjoint_left.mpr fun _ h1 h2 ↦ by
       simp only [Set.mem_ofPred_eq] at h1 h2; rw [h1] at h2; cases h2⟩ := by rfl
+
 @[simp] theorem ofSignVec_pos {E : Type*} (X : E → SignType) :
     (ofSignVec X).pos = {e | X e = 1} := by rfl
+
 @[simp] theorem ofSignVec_neg {E : Type*} (X : E → SignType) :
     (ofSignVec X).neg = {e | X e = -1} := by rfl
 
@@ -182,10 +189,12 @@ def IsMatrixCircuit {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) : Prop :=
   c ≠ 0 ∧ A *ᵥ c = 0 ∧ ∀ c' : Fin m → K, c' ≠ 0 → A *ᵥ c' = 0 →
     Function.support c' ⊆ Function.support c → Function.support c' = Function.support c
+
 theorem isMatrixCircuit_def {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) :
     IsMatrixCircuit A c = (c ≠ 0 ∧ A *ᵥ c = 0 ∧ ∀ c' : Fin m → K, c' ≠ 0 → A *ᵥ c' = 0 →
       Function.support c' ⊆ Function.support c → Function.support c' = Function.support c) := by rfl
+
 theorem isMatrixCircuit_iff {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) :
     IsMatrixCircuit A c ↔ c ≠ 0 ∧ A *ᵥ c = 0 ∧ ∀ c' : Fin m → K, c' ≠ 0 → A *ᵥ c' = 0 →
@@ -195,9 +204,11 @@ theorem isMatrixCircuit_iff {K : Type*} [Semiring K] {r m : ℕ}
 def IsMatrixPosCircuit {K : Type*} [Semiring K] [PartialOrder K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) : Prop :=
   (∀ i : Fin m, 0 ≤ c i) ∧ IsMatrixCircuit A c
+
 theorem isMatrixPosCircuit_def {K : Type*} [Semiring K] [PartialOrder K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) :
     IsMatrixPosCircuit A c = ((∀ i : Fin m, 0 ≤ c i) ∧ IsMatrixCircuit A c) := by rfl
+
 theorem isMatrixPosCircuit_iff {K : Type*} [Semiring K] [PartialOrder K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (c : Fin m → K) :
     IsMatrixPosCircuit A c ↔ (∀ i : Fin m, 0 ≤ c i) ∧ IsMatrixCircuit A c := by rfl
@@ -207,11 +218,13 @@ def IsMatrixCocircuit {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (v : Fin m → K) : Prop :=
   v ≠ 0 ∧ v ∈ rowSpanSubspace A ∧ ∀ v' : Fin m → K, v' ≠ 0 → v' ∈ rowSpanSubspace A →
     Function.support v' ⊆ Function.support v → Function.support v' = Function.support v
+
 theorem isMatrixCocircuit_def {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (v : Fin m → K) :
     IsMatrixCocircuit A v = (v ≠ 0 ∧ v ∈ rowSpanSubspace A ∧ ∀ v' : Fin m → K, v' ≠ 0 →
       v' ∈ rowSpanSubspace A → Function.support v' ⊆ Function.support v →
         Function.support v' = Function.support v) := by rfl
+
 theorem isMatrixCocircuit_iff {K : Type*} [Semiring K] {r m : ℕ}
     (A : Matrix (Fin r) (Fin m) K) (v : Fin m → K) :
     IsMatrixCocircuit A v ↔ v ≠ 0 ∧ v ∈ rowSpanSubspace A ∧ ∀ v' : Fin m → K, v' ≠ 0 →

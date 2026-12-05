@@ -55,20 +55,24 @@ namespace SupCompletionPos
 noncomputable def extendSupPos (T : E →ₗ[ℝ] E) (x : SupCompletionPos E) : SupCompletionPos E :=
   sSup { y : SupCompletionPos E |
     ∃ g : E, ∃ hg : 0 ≤ g, ofPos g hg ≤ x ∧ y = ofPos (T g)⁺ (posPart_nonneg (T g)) }
+
 /-- Definitional unfolding of `SupCompletionPos.extendSupPos`. -/
 theorem extendSupPos_def (T : E →ₗ[ℝ] E) (x : SupCompletionPos E) :
     extendSupPos T x = sSup { y : SupCompletionPos E |
       ∃ g : E, ∃ hg : 0 ≤ g, ofPos g hg ≤ x ∧ y = ofPos (T g)⁺ (posPart_nonneg (T g)) } :=
   (rfl)
+
 /-- `extendSupPos T` is monotone on `SupCompletionPos E`. -/
 theorem extendSupPos_mono (T : E →ₗ[ℝ] E) {x y : SupCompletionPos E} (hxy : x ≤ y) :
     extendSupPos T x ≤ extendSupPos T y :=
   sSup_le_sSup fun _ ⟨g, hg, hgx, hy⟩ ↦ ⟨g, hg, hgx.trans hxy, hy⟩
+
 /-- `extendSupPos T 0 = 0`. -/
 @[simp] theorem extendSupPos_zero (T : E →ₗ[ℝ] E) : extendSupPos T 0 = 0 := by
   refine le_antisymm (sSup_le ?_) bot_le; rintro _ ⟨g, hg, hg0, rfl⟩
   have hg_eq : g = 0 := le_antisymm (by simpa [le_iff_val_le] using hg0) hg
   simp [hg_eq]
+
 /-- On `ofPos g hg`, `extendSupPos T` recovers `ofPos (T g)` when `T` is positive. -/
 theorem extendSupPos_ofPos {T : E →ₗ[ℝ] E} (hTpos : ∀ g : E, 0 ≤ g → 0 ≤ T g)
     {g : E} (hg : 0 ≤ g) : extendSupPos T (ofPos g hg) = ofPos (T g) (hTpos g hg) := by
@@ -288,17 +292,21 @@ open SupCompletionPos
 /-- Extension of `T : E →ₗ[ℝ] E` to `SupCompletion E` via Jordan decomposition. -/
 noncomputable def extendSup (T : E →ₗ[ℝ] E) (f : SupCompletion E) : SupCompletion E :=
   (extendSupPos T (posPart f)).val + of (-T (negPart f))
+
 /-- Definitional unfolding of `SupCompletion.extendSup`. -/
 theorem extendSup_def (T : E →ₗ[ℝ] E) (f : SupCompletion E) :
     extendSup T f = (extendSupPos T (posPart f)).val + of (-T (negPart f)) := (rfl)
+
 /-- `extendSup T` agrees with `extendSupPos T` on `SupCompletionPos E`. -/
 @[simp] theorem extendSup_coe_pos (T : E →ₗ[ℝ] E) (x : SupCompletionPos E) :
     extendSup T x.val = (extendSupPos T x).val := by simp [extendSup_def]
+
 /-- `extendSup T` agrees with `T` on `SupCompletion.of`. -/
 theorem extendSup_of {T : E →ₗ[ℝ] E} (hTpos : ∀ g : E, 0 ≤ g → 0 ≤ T g) (g : E) :
     extendSup T (of g) = of (T g) := by
   rw [extendSup_def, posPart_of, negPart_of, extendSupPos_ofPos hTpos (posPart_nonneg g),
     val_ofPos, ← of_add, ← map_neg, ← map_add, ← sub_eq_add_neg, posPart_sub_negPart]
+
 /-- `extendSup T 0 = 0`. -/
 @[simp] theorem extendSup_zero (T : E →ₗ[ℝ] E) : extendSup T 0 = 0 := by simp [extendSup_def]
 
@@ -399,6 +407,7 @@ for `x : SupCompletionPos E`. -/
 noncomputable def supBandProj (x : SupCompletionPos E) : E →ₗ[ℝ] E :=
   bandProj (bandSpan { g : E | 0 ≤ g ∧ SupCompletion.of g ≤ x.val })
     (isProjectionBand_of_conditionallyCompleteLattice (isBand_bandSpan _))
+
 /-- Definitional unfolding of `VectorLattice.supBandProj`. -/
 theorem supBandProj_def (x : SupCompletionPos E) :
     supBandProj x = bandProj (bandSpan { g : E | 0 ≤ g ∧ SupCompletion.of g ≤ x.val })
@@ -413,15 +422,19 @@ theorem isBandProjection_supBandProj (x : SupCompletionPos E) :
     ∃ (B : Submodule ℝ E) (hB : IsProjectionBand B), supBandProj x = bandProj B hB :=
   ⟨bandSpan { g : E | 0 ≤ g ∧ SupCompletion.of g ≤ x.val },
     isProjectionBand_of_conditionallyCompleteLattice (isBand_bandSpan _), rfl⟩
+
 /-- `supBandProj x` preserves nonnegativity. -/
 theorem supBandProj_nonneg (x : SupCompletionPos E) {u : E} (hu : 0 ≤ u) :
     0 ≤ supBandProj x u := bandProj_nonneg _ _ hu
+
 /-- On nonnegative elements, `supBandProj x u ≤ u`. -/
 theorem supBandProj_le (x : SupCompletionPos E) {u : E} (hu : 0 ≤ u) :
     supBandProj x u ≤ u := bandProj_le _ _ hu
+
 /-- `supBandProj x` is idempotent. -/
 @[simp] theorem supBandProj_idem (x : SupCompletionPos E) (u : E) :
     supBandProj x (supBandProj x u) = supBandProj x u := bandProj_idem _ _ u
+
 /-- `supBandProj x` is monotone in its vector argument. -/
 theorem supBandProj_map_mono (x : SupCompletionPos E) {u v : E} (huv : u ≤ v) :
     supBandProj x u ≤ supBandProj x v := bandProj_mono _ _ huv

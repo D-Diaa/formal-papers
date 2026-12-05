@@ -64,17 +64,23 @@ theorem weightedLength_def (α : List Bool) :
 
 @[simp] theorem binaryZeroCount_nil : ([] : List Bool).binaryZeroCount = 0 := by
   simp [binaryZeroCount]
+
 @[simp] theorem binaryZeroCount_cons_false (α : List Bool) :
     (false :: α).binaryZeroCount = α.binaryZeroCount + 1 := by simp [binaryZeroCount]
+
 @[simp] theorem binaryZeroCount_cons_true (α : List Bool) :
     (true :: α).binaryZeroCount = α.binaryZeroCount := by simp [binaryZeroCount]
+
 @[simp] theorem binaryZeroCount_append (α β : List Bool) :
     (α ++ β).binaryZeroCount = α.binaryZeroCount + β.binaryZeroCount := by
   simp [binaryZeroCount, List.count_append]
+
 @[simp] theorem binaryZeroCount_reverse (α : List Bool) :
     α.reverse.binaryZeroCount = α.binaryZeroCount := by simp [binaryZeroCount, List.count_reverse]
+
 @[simp] theorem binaryZeroCount_replicate_false (n : ℕ) :
     (List.replicate n false).binaryZeroCount = n := by simp [binaryZeroCount]
+
 @[simp] theorem binaryZeroCount_replicate_true (n : ℕ) :
     (List.replicate n true).binaryZeroCount = 0 := by simp [binaryZeroCount, List.count_replicate]
 
@@ -84,17 +90,23 @@ theorem binaryZeroCount_replicate (n : ℕ) (b : Bool) :
 
 @[simp] theorem binaryOneCount_nil : ([] : List Bool).binaryOneCount = 0 := by
   simp [binaryOneCount]
+
 @[simp] theorem binaryOneCount_cons_false (α : List Bool) :
     (false :: α).binaryOneCount = α.binaryOneCount := by simp [binaryOneCount]
+
 @[simp] theorem binaryOneCount_cons_true (α : List Bool) :
     (true :: α).binaryOneCount = α.binaryOneCount + 1 := by simp [binaryOneCount]
+
 @[simp] theorem binaryOneCount_append (α β : List Bool) :
     (α ++ β).binaryOneCount = α.binaryOneCount + β.binaryOneCount := by
   simp [binaryOneCount, List.count_append]
+
 @[simp] theorem binaryOneCount_reverse (α : List Bool) :
     α.reverse.binaryOneCount = α.binaryOneCount := by simp [binaryOneCount, List.count_reverse]
+
 @[simp] theorem binaryOneCount_replicate_false (n : ℕ) :
     (List.replicate n false).binaryOneCount = 0 := by simp [binaryOneCount, List.count_replicate]
+
 @[simp] theorem binaryOneCount_replicate_true (n : ℕ) :
     (List.replicate n true).binaryOneCount = n := by simp [binaryOneCount]
 
@@ -104,17 +116,23 @@ theorem binaryOneCount_replicate (n : ℕ) (b : Bool) :
 
 @[simp] theorem weightedLength_nil : ([] : List Bool).weightedLength = 0 := by
   simp [weightedLength]
+
 @[simp] theorem weightedLength_cons_false (α : List Bool) :
     (false :: α).weightedLength = α.weightedLength + 2 := by simp [weightedLength_def]; omega
+
 @[simp] theorem weightedLength_cons_true (α : List Bool) :
     (true :: α).weightedLength = α.weightedLength + 1 := by simp [weightedLength_def]; omega
+
 @[simp] theorem weightedLength_append (α β : List Bool) :
     (α ++ β).weightedLength = α.weightedLength + β.weightedLength := by
   simp [weightedLength_def]; omega
+
 @[simp] theorem weightedLength_reverse (α : List Bool) :
     α.reverse.weightedLength = α.weightedLength := by simp [weightedLength_def]
+
 @[simp] theorem weightedLength_replicate_false (n : ℕ) :
     (List.replicate n false).weightedLength = 2 * n := by simp [weightedLength_def]
+
 @[simp] theorem weightedLength_replicate_true (n : ℕ) :
     (List.replicate n true).weightedLength = n := by simp [weightedLength_def]
 
@@ -282,14 +300,18 @@ theorem countZeroOnePairs_def (α : List Bool) :
 
 @[simp] theorem countZeroOnePairs_nil : ([] : List Bool).countZeroOnePairs = 0 := by
   rw [countZeroOnePairs]
+
 @[simp] theorem countZeroOnePairs_singleton (b : Bool) :
     ([b] : List Bool).countZeroOnePairs = 0 := by cases b <;> rw [countZeroOnePairs]
+
 @[simp] theorem countZeroOnePairs_cons_false_true (t : List Bool) :
     (false :: true :: t).countZeroOnePairs = (true :: t).countZeroOnePairs + 1 := by
   rw [countZeroOnePairs]
+
 @[simp] theorem countZeroOnePairs_cons_false_false (t : List Bool) :
     (false :: false :: t).countZeroOnePairs = (false :: t).countZeroOnePairs := by
   rw [countZeroOnePairs]
+
 @[simp] theorem countZeroOnePairs_cons_true (α : List Bool) :
     (true :: α).countZeroOnePairs = α.countZeroOnePairs := by
   rcases α with _ | ⟨b, t⟩ <;> rw [countZeroOnePairs]; rw [countZeroOnePairs]

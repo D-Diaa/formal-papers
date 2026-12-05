@@ -70,7 +70,9 @@ def AttachSide.flip : AttachSide → AttachSide
   | .right => .left
 
 @[simp, grind =] lemma AttachSide.flip_left : AttachSide.left.flip = .right := (rfl)
+
 @[simp, grind =] lemma AttachSide.flip_right : AttachSide.right.flip = .left := (rfl)
+
 @[simp, grind =] lemma AttachSide.flip_flip (s : AttachSide) : s.flip.flip = s := by
   cases s <;> rfl
 
@@ -106,6 +108,7 @@ def numTrivalent {n : ℕ} : WTreeBranch n → ℕ
 
 @[simp, grind =] lemma numTrivalent_leaf {n : ℕ} (tail : Fin n) (side : AttachSide) (twists : ℕ) :
     (leaf tail side twists).numTrivalent = 0 := (rfl)
+
 @[simp, grind =] lemma numTrivalent_branch {n : ℕ} (l r : WTreeBranch n) (twists : ℕ) :
     (branch l r twists).numTrivalent = l.numTrivalent + r.numTrivalent + 1 := (rfl)
 
@@ -116,6 +119,7 @@ def tails {n : ℕ} : WTreeBranch n → List (Fin n)
 
 @[simp, grind =] lemma tails_leaf {n : ℕ} (tail : Fin n) (side : AttachSide) (twists : ℕ) :
     (leaf tail side twists).tails = [tail] := (rfl)
+
 @[simp, grind =] lemma tails_branch {n : ℕ} (l r : WTreeBranch n) (twists : ℕ) :
     (branch l r twists).tails = l.tails ++ r.tails := (rfl)
 
@@ -139,38 +143,49 @@ def arrow {n : ℕ} (head tail : Fin n) (twists : ℕ := 0) : WTree n :=
 /-- Definitional formula for `WTree.arrow`. -/
 lemma arrow_def {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     arrow head tail twists = ⟨head, .left, .leaf tail .left twists⟩ := (rfl)
+
 @[simp, grind =] lemma head_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).head = head := (rfl)
+
 @[simp, grind =] lemma headSide_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).headSide = .left := (rfl)
+
 @[simp, grind =] lemma body_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).body = .leaf tail .left twists := (rfl)
 
 /-- Degree of a $w$-tree, equal to the number of its trivalent vertices plus one. -/
 def degree {n : ℕ} (T : WTree n) : ℕ := T.body.numTrivalent + 1
+
 /-- Definitional formula for `WTree.degree`. -/
 lemma degree_def {n : ℕ} (T : WTree n) : T.degree = T.body.numTrivalent + 1 := (rfl)
+
 @[simp, grind =] lemma degree_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).degree = 1 := (rfl)
+
 /-- Every $w$-tree has degree at least `1`. -/
 theorem degree_pos {n : ℕ} (T : WTree n) : 1 ≤ T.degree := by rw [degree_def]; omega
 
 /-- List of tail strand indices of a $w$-tree. -/
 def tails {n : ℕ} (T : WTree n) : List (Fin n) := T.body.tails
+
 /-- Definitional formula for `WTree.tails`. -/
 lemma tails_def {n : ℕ} (T : WTree n) : T.tails = T.body.tails := (rfl)
+
 @[simp, grind =] lemma tails_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).tails = [tail] := (rfl)
 
 /-- List of all endpoint strand indices of a $w$-tree, beginning with its head. -/
 def endpoints {n : ℕ} (T : WTree n) : List (Fin n) := T.head :: T.tails
+
 /-- Definitional formula for `WTree.endpoints`. -/
 lemma endpoints_def {n : ℕ} (T : WTree n) : T.endpoints = T.head :: T.tails := (rfl)
+
 @[simp, grind =] lemma endpoints_arrow {n : ℕ} (head tail : Fin n) (twists : ℕ) :
     (arrow head tail twists).endpoints = [head, tail] := (rfl)
 
 /-- A $w$-tree is repeated if at least two of its endpoints lie on the same strand. -/
 def IsRepeated {n : ℕ} (T : WTree n) : Prop := ¬ T.endpoints.Nodup
+
 /-- Definitional characterization of `WTree.IsRepeated`. -/
 lemma isRepeated_iff {n : ℕ} (T : WTree n) : T.IsRepeated ↔ ¬ T.endpoints.Nodup := (Iff.rfl)
 
@@ -266,8 +281,10 @@ lemma surgery_def {n : ℕ} (T : WTree n) :
     T.surgery = match T.headSide with
       | .left => T.body.surgery T.head
       | .right => (T.body.surgery T.head)⁻¹ := (rfl)
+
 @[simp, grind =] lemma surgery_mk_left {n : ℕ} (head : Fin n) (b : WTreeBranch n) :
     (⟨head, .left, b⟩ : WTree n).surgery = b.surgery head := (rfl)
+
 @[simp, grind =] lemma surgery_mk_right {n : ℕ} (head : Fin n) (b : WTreeBranch n) :
     (⟨head, .right, b⟩ : WTree n).surgery = (b.surgery head)⁻¹ := (rfl)
 
@@ -280,18 +297,23 @@ theorem surgery_arrow {n : ℕ} (head tail : Fin n) (h : head ≠ tail) (twists 
 /-- Surgery along a product (ordered list) of $w$-trees on the trivial braid. -/
 def surgeryProd {n : ℕ} (F : List (WTree n)) : HomotopyWeldedBraidGroup n :=
   (F.map WTree.surgery).prod
+
 /-- Definitional formula for `WTree.surgeryProd`. -/
 lemma surgeryProd_def {n : ℕ} (F : List (WTree n)) :
     surgeryProd F = (F.map WTree.surgery).prod := (rfl)
+
 @[simp, grind =] lemma surgeryProd_nil {n : ℕ} : surgeryProd ([] : List (WTree n)) = 1 := (rfl)
+
 @[simp, grind =] lemma surgeryProd_cons {n : ℕ} (T : WTree n) (F : List (WTree n)) :
     surgeryProd (T :: F) = T.surgery * surgeryProd F := (rfl)
+
 @[simp, grind =] lemma surgeryProd_append {n : ℕ} (F₁ F₂ : List (WTree n)) :
     surgeryProd (F₁ ++ F₂) = surgeryProd F₁ * surgeryProd F₂ := by simp [surgeryProd_def]
 
 /-- Surgery along a single $w$-tree `T` applied to a homotopy welded braid `β`. -/
 def surgeryOn {n : ℕ} (β : HomotopyWeldedBraidGroup n) (T : WTree n) :
     HomotopyWeldedBraidGroup n := β * T.surgery
+
 /-- Definitional formula for `WTree.surgeryOn`. -/
 lemma surgeryOn_def {n : ℕ} (β : HomotopyWeldedBraidGroup n) (T : WTree n) :
     surgeryOn β T = β * T.surgery := (rfl)
@@ -299,11 +321,14 @@ lemma surgeryOn_def {n : ℕ} (β : HomotopyWeldedBraidGroup n) (T : WTree n) :
 /-- Surgery along a list `F` of $w$-trees applied to a homotopy welded braid `β`. -/
 def surgeryProdOn {n : ℕ} (β : HomotopyWeldedBraidGroup n) (F : List (WTree n)) :
     HomotopyWeldedBraidGroup n := β * surgeryProd F
+
 /-- Definitional formula for `WTree.surgeryProdOn`. -/
 lemma surgeryProdOn_def {n : ℕ} (β : HomotopyWeldedBraidGroup n) (F : List (WTree n)) :
     surgeryProdOn β F = β * surgeryProd F := (rfl)
+
 @[simp, grind =] lemma surgeryProdOn_nil {n : ℕ} (β : HomotopyWeldedBraidGroup n) :
     surgeryProdOn β [] = β := by simp [surgeryProdOn_def]
+
 @[simp, grind =] lemma surgeryProdOn_cons {n : ℕ} (β : HomotopyWeldedBraidGroup n)
     (T : WTree n) (F : List (WTree n)) :
     surgeryProdOn β (T :: F) = surgeryProdOn (surgeryOn β T) F := by
@@ -570,6 +595,7 @@ def addRootTwists {n : ℕ} (k : ℕ) : WTreeBranch n → WTreeBranch n
 
 @[simp, grind =] lemma numTrivalent_addRootTwists {n : ℕ} (k : ℕ) (b : WTreeBranch n) :
     (b.addRootTwists k).numTrivalent = b.numTrivalent := by cases b <;> rfl
+
 @[simp, grind =] lemma tails_addRootTwists {n : ℕ} (k : ℕ) (b : WTreeBranch n) :
     (b.addRootTwists k).tails = b.tails := by cases b <;> rfl
 
@@ -592,6 +618,7 @@ def reverseTails {n : ℕ} : WTreeBranch n → WTreeBranch n
 @[simp, grind =] lemma numTrivalent_reverseTails {n : ℕ} (b : WTreeBranch n) :
     b.reverseTails.numTrivalent = b.numTrivalent := by
   induction b with | leaf _ _ _ => rfl | branch _ _ _ ihl ihr => simp [reverseTails, ihl, ihr]
+
 @[simp, grind =] lemma tails_reverseTails {n : ℕ} (b : WTreeBranch n) :
     b.reverseTails.tails = b.tails := by
   induction b with | leaf _ _ _ => rfl | branch _ _ _ ihl ihr => simp [reverseTails, ihl, ihr]
@@ -608,13 +635,18 @@ namespace WTree
 /-- Flips the sign of a $w$-tree by inserting one twist on its root edge, preserving `head`,
 `headSide`, `degree`, and `tails`. -/
 def flip {n : ℕ} (T : WTree n) : WTree n := ⟨T.head, T.headSide, T.body.addRootTwists 1⟩
+
 /-- Definitional formula for `WTree.flip`. -/
 lemma flip_def {n : ℕ} (T : WTree n) :
     T.flip = ⟨T.head, T.headSide, T.body.addRootTwists 1⟩ := (rfl)
+
 @[simp, grind =] lemma head_flip {n : ℕ} (T : WTree n) : T.flip.head = T.head := (rfl)
+
 @[simp, grind =] lemma headSide_flip {n : ℕ} (T : WTree n) : T.flip.headSide = T.headSide := (rfl)
+
 @[simp, grind =] lemma degree_flip {n : ℕ} (T : WTree n) : T.flip.degree = T.degree := by
   simp [flip_def, degree_def]
+
 @[simp, grind =] lemma tails_flip {n : ℕ} (T : WTree n) : T.flip.tails = T.tails := by
   simp [flip_def, tails_def]
 
@@ -625,12 +657,16 @@ lemma flip_def {n : ℕ} (T : WTree n) :
 /-- Head reversal: flips the head attachment side and inserts a compensating twist at the root. -/
 def reverseHead {n : ℕ} (T : WTree n) : WTree n :=
   ⟨T.head, T.headSide.flip, T.body.addRootTwists 1⟩
+
 /-- Definitional formula for `WTree.reverseHead`. -/
 lemma reverseHead_def {n : ℕ} (T : WTree n) :
     T.reverseHead = ⟨T.head, T.headSide.flip, T.body.addRootTwists 1⟩ := (rfl)
+
 @[simp, grind =] lemma head_reverseHead {n : ℕ} (T : WTree n) : T.reverseHead.head = T.head := (rfl)
+
 @[simp, grind =] lemma degree_reverseHead {n : ℕ} (T : WTree n) :
     T.reverseHead.degree = T.degree := by simp [reverseHead_def, degree_def]
+
 @[simp, grind =] lemma tails_reverseHead {n : ℕ} (T : WTree n) :
     T.reverseHead.tails = T.tails := by simp [reverseHead_def, tails_def]
 
@@ -641,13 +677,17 @@ lemma reverseHead_def {n : ℕ} (T : WTree n) :
 
 /-- Tail reversal: reverses the attachment sides of all tails of a $w$-tree. -/
 def reverseTailSides {n : ℕ} (T : WTree n) : WTree n := ⟨T.head, T.headSide, T.body.reverseTails⟩
+
 /-- Definitional formula for `WTree.reverseTailSides`. -/
 lemma reverseTailSides_def {n : ℕ} (T : WTree n) :
     T.reverseTailSides = ⟨T.head, T.headSide, T.body.reverseTails⟩ := (rfl)
+
 @[simp, grind =] lemma head_reverseTailSides {n : ℕ} (T : WTree n) :
     T.reverseTailSides.head = T.head := (rfl)
+
 @[simp, grind =] lemma degree_reverseTailSides {n : ℕ} (T : WTree n) :
     T.reverseTailSides.degree = T.degree := by simp [reverseTailSides_def, degree_def]
+
 @[simp, grind =] lemma tails_reverseTailSides {n : ℕ} (T : WTree n) :
     T.reverseTailSides.tails = T.tails := by simp [reverseTailSides_def, tails_def]
 
@@ -1048,6 +1088,7 @@ def mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : WTreeBranch n → WTreeBranch 
 @[simp, grind =] lemma numTrivalent_mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (b : WTreeBranch n) :
     (b.mapPerm π).numTrivalent = b.numTrivalent := by
   induction b with | leaf _ _ _ => rfl | branch _ _ _ ihl ihr => simp [mapPerm, ihl, ihr]
+
 @[simp, grind =] lemma tails_mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (b : WTreeBranch n) :
     (b.mapPerm π).tails = b.tails.map π := by
   induction b with | leaf _ _ _ => rfl | branch _ _ _ ihl ihr => simp [mapPerm, ihl, ihr]
@@ -1112,13 +1153,17 @@ theorem artinRep_surgeryProd_of_forall_ne_head {n : ℕ} {F : List (WTree n)} {k
 /-- Transports a $w$-tree along a strand permutation `π : Equiv.Perm (Fin n)`. -/
 def mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (T : WTree n) : WTree n :=
   ⟨π T.head, T.headSide, T.body.mapPerm π⟩
+
 /-- Definitional formula for `WTree.mapPerm`. -/
 lemma mapPerm_def {n : ℕ} (π : Equiv.Perm (Fin n)) (T : WTree n) :
     T.mapPerm π = ⟨π T.head, T.headSide, T.body.mapPerm π⟩ := (rfl)
+
 @[simp, grind =] lemma head_mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (T : WTree n) :
     (T.mapPerm π).head = π T.head := (rfl)
+
 @[simp, grind =] lemma degree_mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (T : WTree n) :
     (T.mapPerm π).degree = T.degree := by simp [mapPerm_def, degree_def]
+
 @[simp, grind =] lemma tails_mapPerm {n : ℕ} (π : Equiv.Perm (Fin n)) (T : WTree n) :
     (T.mapPerm π).tails = T.tails.map π := by simp [mapPerm_def, tails_def]
 

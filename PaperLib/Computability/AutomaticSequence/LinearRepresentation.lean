@@ -300,7 +300,9 @@ def toDFAO : DFAO α (ι → R) R where
 theorem toDFAO_def : ρ.toDFAO = ⟨ρ.stepVec, ρ.init, fun s ↦ s ⬝ᵥ ρ.final⟩ := (rfl)
 
 @[simp, grind =] theorem toDFAO_step : ρ.toDFAO.step = ρ.stepVec := (rfl)
+
 @[simp, grind =] theorem toDFAO_start : ρ.toDFAO.start = ρ.init := (rfl)
+
 @[simp, grind =] theorem toDFAO_output (s : ι → R) : ρ.toDFAO.output s = s ⬝ᵥ ρ.final := (rfl)
 
 @[simp, grind =]

@@ -78,68 +78,84 @@ section Definitions
 a uniform self-similar Cantor set with $N$ branches of contraction ratio $r$. -/
 noncomputable def uniformCantorGap (N : ℕ) (r : ℝ) : ℝ :=
   (1 - (N : ℝ) * r) / ((N : ℝ) - 1)
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorGap`. -/
 lemma uniformCantorGap_def (N : ℕ) (r : ℝ) :
     uniformCantorGap N r = (1 - (N : ℝ) * r) / ((N : ℝ) - 1) := rfl
+
 /-- The similarity (Minkowski) dimension $d = -\log N / \log r$ of the uniform self-similar Cantor
 set with $N$ branches of ratio $r$. -/
 noncomputable def uniformCantorDim (N : ℕ) (r : ℝ) : ℝ :=
   -Real.log (N : ℝ) / Real.log r
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorDim`. -/
 lemma uniformCantorDim_def (N : ℕ) (r : ℝ) :
     uniformCantorDim N r = -Real.log (N : ℝ) / Real.log r := rfl
+
 /-- The $j$-th affine similarity map $x \mapsto r x + j (r + s)$ generating the uniform
 self-similar Cantor set. -/
 noncomputable def uniformCantorMap (N : ℕ) (r : ℝ) (j : Fin N) (x : ℝ) : ℝ :=
   r * x + (j : ℝ) * (r + uniformCantorGap N r)
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorMap`. -/
 lemma uniformCantorMap_def (N : ℕ) (r : ℝ) (j : Fin N) :
     uniformCantorMap N r j = fun x ↦ r * x + (j : ℝ) * (r + uniformCantorGap N r) := rfl
+
 /-- Pointwise evaluation formula for `MeasureTheory.uniformCantorMap`. -/
 @[simp, grind =]
 lemma uniformCantorMap_apply (N : ℕ) (r : ℝ) (j : Fin N) (x : ℝ) :
     uniformCantorMap N r j x = r * x + (j : ℝ) * (r + uniformCantorGap N r) := rfl
+
 /-- The level-$k$ compact approximation of the uniform self-similar Cantor set, obtained by
 iterating the $N$ similarities starting from $[0, 1]$. -/
 noncomputable def uniformCantorLevel (N : ℕ) (r : ℝ) : ℕ → Set ℝ
   | 0 => Set.Icc 0 1
   | k + 1 => ⋃ j : Fin N, uniformCantorMap N r j '' uniformCantorLevel N r k
+
 /-- Level-$0$ evaluation of `MeasureTheory.uniformCantorLevel`. -/
 @[simp, grind =]
 lemma uniformCantorLevel_zero (N : ℕ) (r : ℝ) :
     uniformCantorLevel N r 0 = Set.Icc 0 1 := rfl
+
 /-- Successor-level evaluation of `MeasureTheory.uniformCantorLevel`. -/
 @[simp, grind =]
 lemma uniformCantorLevel_succ (N : ℕ) (r : ℝ) (k : ℕ) :
     uniformCantorLevel N r (k + 1) =
       ⋃ j : Fin N, uniformCantorMap N r j '' uniformCantorLevel N r k := rfl
+
 /-- The uniform self-similar Cantor set $\bigcap_{k : \mathbb{N}} E_k$ on $[0, 1]$ with $N$
 branches of contraction ratio $r$. -/
 noncomputable def uniformCantorSet (N : ℕ) (r : ℝ) : Set ℝ :=
   ⋂ k : ℕ, uniformCantorLevel N r k
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorSet`. -/
 lemma uniformCantorSet_def (N : ℕ) (r : ℝ) :
     uniformCantorSet N r = ⋂ k : ℕ, uniformCantorLevel N r k := rfl
+
 /-- Membership characterization of `MeasureTheory.uniformCantorSet`. -/
 @[simp, grind =]
 lemma mem_uniformCantorSet_iff (N : ℕ) (r x : ℝ) :
     x ∈ uniformCantorSet N r ↔ ∀ k : ℕ, x ∈ uniformCantorLevel N r k := by
   simp [uniformCantorSet_def]
+
 /-- The exact unnormalized upper $d$-dimensional Minkowski content of the uniform self-similar
 Cantor set. -/
 noncomputable def uniformCantorUpperContentUnnorm (N : ℕ) (r : ℝ) : ℝ :=
   2 * (N : ℝ) * (uniformCantorGap N r / 2) ^ uniformCantorDim N r * (1 - r) /
     (1 - (N : ℝ) * r)
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorUpperContentUnnorm`. -/
 lemma uniformCantorUpperContentUnnorm_def (N : ℕ) (r : ℝ) :
     uniformCantorUpperContentUnnorm N r =
       2 * (N : ℝ) * (uniformCantorGap N r / 2) ^ uniformCantorDim N r * (1 - r) /
         (1 - (N : ℝ) * r) := rfl
+
 /-- The exact unnormalized lower $d$-dimensional Minkowski content of the uniform self-similar
 Cantor set. -/
 noncomputable def uniformCantorLowerContentUnnorm (N : ℕ) (r : ℝ) : ℝ :=
   2 / (1 - uniformCantorDim N r) *
     ((1 - uniformCantorDim N r) / (2 * uniformCantorDim N r)) ^ uniformCantorDim N r
+
 /-- Explicit unfolding equation for `MeasureTheory.uniformCantorLowerContentUnnorm`. -/
 lemma uniformCantorLowerContentUnnorm_def (N : ℕ) (r : ℝ) :
     uniformCantorLowerContentUnnorm N r =

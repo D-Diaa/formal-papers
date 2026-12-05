@@ -702,6 +702,7 @@ def coeffLinearEquiv (R : Type*) [Semiring R] (ι : Type*) (k : ℕ) :
   map_smul' _ _ := rfl
   left_inv _ := rfl
   right_inv _ := funext fun ⟨_, _⟩ ↦ rfl
+
 /-- Definitional unfolding of `TruncatedTensor.coeffLinearEquiv R ι k`. -/
 lemma coeffLinearEquiv_def (R : Type*) [Semiring R] (ι : Type*) (k : ℕ) :
     coeffLinearEquiv R ι k =

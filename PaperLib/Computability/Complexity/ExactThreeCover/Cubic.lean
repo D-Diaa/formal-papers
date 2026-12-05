@@ -307,16 +307,21 @@ private abbrev CPoly {α β αΓ βΓ : Type} (ea : α → List αΓ) (eb : β �
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] : CPoly (encodeProdList ea eb) ea Prod.fst :=
   computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] : CPoly (encodeProdList ea eb) eb Prod.snd :=
   computableInPolyTime_snd ea eb
+
 private lemma pnat [Finite αΓ] (n : ℕ) : CPoly ea unaryUnit (fun _ ↦ n) :=
   computableInPolyTime_const ea unaryUnit n
+
 private lemma ple {f g : α → ℕ} (hf : CPoly ea unaryUnit f) (hg : CPoly ea unaryUnit g) :
     CPoly ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : CPoly ea unaryUnit f) (hg : CPoly ea unaryUnit g) :
     CPoly ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : CPoly ea unaryUnit f) (hg : CPoly ea unaryUnit g) :
     CPoly ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary

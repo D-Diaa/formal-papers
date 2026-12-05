@@ -96,6 +96,7 @@ theorem apply_mem_finset_iff_of_setOf_ne_subset {σ : Perm ι} {F : Finset ι}
 def restrictFinset (σ : Perm ι) (F : Finset ι)
     (hF : {i : ι | σ i ≠ i} ⊆ (F : _root_.Set ι)) : Perm ↥F :=
   σ.subtypePerm (apply_mem_finset_iff_of_setOf_ne_subset hF)
+
 /-- Definitional unfolding of `PaperLib.Equiv.Perm.restrictFinset`. -/
 theorem restrictFinset_def (σ : Perm ι) (F : Finset ι)
     (hF : {i : ι | σ i ≠ i} ⊆ (F : _root_.Set ι)) :

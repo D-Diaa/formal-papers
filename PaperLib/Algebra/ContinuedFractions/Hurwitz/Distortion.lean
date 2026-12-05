@@ -85,10 +85,13 @@ open Complex Filter MeasureTheory Set
 open scoped ENNReal
 
 private lemma sqrt_two_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma one_lt_sqrt_two : (1 : ℝ) < Real.sqrt 2 := by
   rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+
 private lemma inv_sqrt_two_lt_one : 1 / Real.sqrt 2 < 1 :=
   (div_lt_one sqrt_two_pos).mpr one_lt_sqrt_two
+
 private lemma one_sub_inv_sqrt_two_pos : 0 < 1 - 1 / Real.sqrt 2 := sub_pos.mpr inv_sqrt_two_lt_one
 
 private lemma exists_mem_of_isRegularPrefix {n : ℕ} {a : Fin n → GaussianInt}
@@ -427,6 +430,7 @@ noncomputable def cylinderRatioUpperConst : ℝ :=
 
 theorem cylinderRatioLowerConst_def :
     cylinderRatioLowerConst = cylinderLowerConst / (distortionUpperConst * 16) := rfl
+
 theorem cylinderRatioUpperConst_def :
     cylinderRatioUpperConst =
       distortionUpperConst / (cylinderLowerConst * (1 - 1 / Real.sqrt 2) ^ 4) := rfl

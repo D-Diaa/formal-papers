@@ -62,20 +62,31 @@ open scoped Laplacian
 def perpVec (v : ℝ × ℝ) : ℝ × ℝ := (-v.2, v.1)
 
 theorem perpVec_def : perpVec = fun v ↦ (-v.2, v.1) := by rfl
+
 theorem perpVec_apply (v : ℝ × ℝ) : perpVec v = (-v.2, v.1) := by rfl
+
 @[simp] theorem perpVec_fst (v : ℝ × ℝ) : (perpVec v).1 = -v.2 := by rfl
+
 @[simp] theorem perpVec_snd (v : ℝ × ℝ) : (perpVec v).2 = v.1 := by rfl
+
 @[simp] theorem perpVec_perpVec (v : ℝ × ℝ) : perpVec (perpVec v) = -v := by ext <;> simp
+
 @[simp] theorem perpVec_add (u v : ℝ × ℝ) : perpVec (u + v) = perpVec u + perpVec v := by
   ext <;> simp; ring
+
 @[simp] theorem perpVec_smul (c : ℝ) (v : ℝ × ℝ) : perpVec (c • v) = c • perpVec v := by
   ext <;> simp
+
 @[simp] theorem perpVec_neg (v : ℝ × ℝ) : perpVec (-v) = -perpVec v := by ext <;> simp
+
 @[simp] theorem perpVec_sub (u v : ℝ × ℝ) : perpVec (u - v) = perpVec u - perpVec v := by
   ext <;> simp; ring
+
 @[simp] theorem perpVec_zero : perpVec (0 : ℝ × ℝ) = 0 := by ext <;> simp
+
 @[simp] theorem norm_perpVec (v : ℝ × ℝ) : ‖perpVec v‖ = ‖v‖ := by
   rw [perpVec_apply, Prod.norm_def, Prod.norm_def, norm_neg, max_comm]
+
 theorem dot_perpVec_self (v : ℝ × ℝ) : v.1 * (perpVec v).1 + v.2 * (perpVec v).2 = 0 := by
   simp; ring
 
@@ -83,10 +94,13 @@ theorem dot_perpVec_self (v : ℝ × ℝ) : v.1 * (perpVec v).1 + v.2 * (perpVec
 def planarGrad (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ × ℝ := (partialRho f x, partialZ f x)
 
 theorem planarGrad_def : planarGrad = fun f x ↦ (partialRho f x, partialZ f x) := by rfl
+
 theorem planarGrad_apply (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     planarGrad f x = (partialRho f x, partialZ f x) := by rfl
+
 @[simp] theorem planarGrad_fst (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     (planarGrad f x).1 = partialRho f x := by rfl
+
 @[simp] theorem planarGrad_snd (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     (planarGrad f x).2 = partialZ f x := by rfl
 
@@ -95,12 +109,16 @@ $\nabla^\perp f(r, z) = (-\partial_z f(r, z), \partial_r f(r, z))$. -/
 def perpGrad (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ × ℝ := (-partialZ f x, partialRho f x)
 
 theorem perpGrad_def : perpGrad = fun f x ↦ (-partialZ f x, partialRho f x) := by rfl
+
 theorem perpGrad_apply (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     perpGrad f x = (-partialZ f x, partialRho f x) := by rfl
+
 @[simp] theorem perpGrad_fst (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     (perpGrad f x).1 = -partialZ f x := by rfl
+
 @[simp] theorem perpGrad_snd (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     (perpGrad f x).2 = partialRho f x := by rfl
+
 theorem perpGrad_eq_perpVec_planarGrad (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     perpGrad f x = perpVec (planarGrad f x) := by rfl
 
@@ -112,14 +130,19 @@ def perpGradDot (f g : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
 theorem perpGradDot_def :
     perpGradDot = fun f g x ↦ (-partialZ f x) * partialRho g x + partialRho f x * partialZ g x := by
   rfl
+
 theorem perpGradDot_apply (f g : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     perpGradDot f g x = (-partialZ f x) * partialRho g x + partialRho f x * partialZ g x := by rfl
+
 @[simp] theorem perpGradDot_self (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : perpGradDot f f x = 0 := by
   rw [perpGradDot_apply]; ring
+
 theorem perpGradDot_antisymm (f g : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     perpGradDot f g x = -perpGradDot g f x := by rw [perpGradDot_apply, perpGradDot_apply]; ring
+
 @[simp] theorem perpGradDot_const_left (c : ℝ) (g : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     perpGradDot (fun _ ↦ c) g x = 0 := by simp [perpGradDot_apply, partialRho_def, partialZ_def]
+
 @[simp] theorem perpGradDot_const_right (f : ℝ × ℝ → ℝ) (c : ℝ) (x : ℝ × ℝ) :
     perpGradDot f (fun _ ↦ c) x = 0 := by simp [perpGradDot_apply, partialRho_def, partialZ_def]
 
@@ -138,10 +161,13 @@ theorem perpGradDot_comp_right {f : ℝ × ℝ → ℝ} {F : ℝ → ℝ} {x : �
 
 private lemma partialRho_neg (f : ℝ × ℝ → ℝ) : partialRho (-f) = -partialRho f :=
   funext fun _ ↦ deriv.neg
+
 private lemma partialZ_neg (f : ℝ × ℝ → ℝ) : partialZ (-f) = -partialZ f :=
   funext fun _ ↦ deriv.neg
+
 private lemma partialRho_smul (c : ℝ) (f : ℝ × ℝ → ℝ) : partialRho (c • f) = c • partialRho f :=
   funext fun _ ↦ deriv_const_mul_field c
+
 private lemma partialZ_smul (c : ℝ) (f : ℝ × ℝ → ℝ) : partialZ (c • f) = c • partialZ f :=
   funext fun _ ↦ deriv_const_mul_field c
 
@@ -228,21 +254,26 @@ def planarLaplacian (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
 
 theorem planarLaplacian_def (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     planarLaplacian f x = partialRho (partialRho f) x + partialZ (partialZ f) x := by rfl
+
 @[simp] theorem planarLaplacian_const (c : ℝ) (x : ℝ × ℝ) :
     planarLaplacian (fun _ ↦ c) x = 0 := by simp [planarLaplacian_def, partialRho_def, partialZ_def]
+
 theorem planarLaplacian_neg (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     planarLaplacian (-f) x = -planarLaplacian f x := by
   rw [planarLaplacian_def, partialRho_neg, partialZ_neg, partialRho_neg, partialZ_neg,
     Pi.neg_apply, Pi.neg_apply, planarLaplacian_def]; ring
+
 theorem planarLaplacian_smul (c : ℝ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     planarLaplacian (c • f) x = c * planarLaplacian f x := by
   rw [planarLaplacian_def, partialRho_smul, partialZ_smul, partialRho_smul, partialZ_smul,
     Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, planarLaplacian_def]; ring
+
 theorem planarLaplacian_add {f g : ℝ × ℝ → ℝ} {x : ℝ × ℝ}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     planarLaplacian (f + g) x = planarLaplacian f x + planarLaplacian g x := by
   rw [planarLaplacian_def, partialRho_partialRho_add hf hg, partialZ_partialZ_add hf hg,
     planarLaplacian_def, planarLaplacian_def]; ring
+
 theorem planarLaplacian_sub {f g : ℝ × ℝ → ℝ} {x : ℝ × ℝ}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     planarLaplacian (f - g) x = planarLaplacian f x - planarLaplacian g x := by
@@ -257,23 +288,28 @@ def laplacianFive (ψ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
 theorem laplacianFive_def (ψ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     laplacianFive ψ x =
       partialRho (partialRho ψ) x + (3 / x.1) * partialRho ψ x + partialZ (partialZ ψ) x := by rfl
+
 @[simp] theorem laplacianFive_const (c : ℝ) (x : ℝ × ℝ) : laplacianFive (fun _ ↦ c) x = 0 := by
   simp [laplacianFive_def, partialRho_def, partialZ_def]
+
 theorem laplacianFive_neg (ψ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     laplacianFive (-ψ) x = -laplacianFive ψ x := by
   rw [laplacianFive_def, partialRho_neg, partialZ_neg, partialRho_neg, partialZ_neg,
     Pi.neg_apply, Pi.neg_apply, Pi.neg_apply, laplacianFive_def]; ring
+
 theorem laplacianFive_smul (c : ℝ) (ψ : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
     laplacianFive (c • ψ) x = c * laplacianFive ψ x := by
   rw [laplacianFive_def, partialRho_smul, partialZ_smul, partialRho_smul, partialZ_smul,
     Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, smul_eq_mul,
     laplacianFive_def]; ring
+
 theorem laplacianFive_add {f g : ℝ × ℝ → ℝ} {x : ℝ × ℝ}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     laplacianFive (f + g) x = laplacianFive f x + laplacianFive g x := by
   rw [laplacianFive_def, partialRho_partialRho_add hf hg, partialZ_partialZ_add hf hg,
     partialRho_add (hf.differentiableAt (by norm_num)) (hg.differentiableAt (by norm_num)),
     laplacianFive_def, laplacianFive_def]; ring
+
 theorem laplacianFive_sub {f g : ℝ × ℝ → ℝ} {x : ℝ × ℝ}
     (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) :
     laplacianFive (f - g) x = laplacianFive f x - laplacianFive g x := by
@@ -458,7 +494,9 @@ def cyl5Radius (Y : EuclideanSpace ℝ (Fin 5)) : ℝ :=
 
 theorem cyl5Radius_def (Y : EuclideanSpace ℝ (Fin 5)) :
     cyl5Radius Y = Real.sqrt (Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2 + Y 3 ^ 2) := by rfl
+
 theorem cyl5Radius_nonneg (Y : EuclideanSpace ℝ (Fin 5)) : 0 ≤ cyl5Radius Y := Real.sqrt_nonneg _
+
 theorem cyl5Radius_sq (Y : EuclideanSpace ℝ (Fin 5)) :
     cyl5Radius Y ^ 2 = Y 0 ^ 2 + Y 1 ^ 2 + Y 2 ^ 2 + Y 3 ^ 2 := Real.sq_sqrt (by positivity)
 
@@ -466,6 +504,7 @@ theorem cyl5Radius_sq (Y : EuclideanSpace ℝ (Fin 5)) :
 def cyl5Coords (Y : EuclideanSpace ℝ (Fin 5)) : ℝ × ℝ := (cyl5Radius Y, Y 4)
 
 theorem cyl5Coords_def : cyl5Coords = fun Y ↦ (cyl5Radius Y, Y 4) := by rfl
+
 @[simp] theorem cyl5Coords_apply (Y : EuclideanSpace ℝ (Fin 5)) :
     cyl5Coords Y = (cyl5Radius Y, Y 4) := by rfl
 
@@ -474,6 +513,7 @@ theorem cyl5Coords_def : cyl5Coords = fun Y ↦ (cyl5Radius Y, Y 4) := by rfl
 def liftFiveDim (f : ℝ × ℝ → ℝ) (Y : EuclideanSpace ℝ (Fin 5)) : ℝ := f (cyl5Coords Y)
 
 theorem liftFiveDim_def : liftFiveDim = fun f Y ↦ f (cyl5Coords Y) := by rfl
+
 @[simp] theorem liftFiveDim_apply (f : ℝ × ℝ → ℝ) (Y : EuclideanSpace ℝ (Fin 5)) :
     liftFiveDim f Y = f (cyl5Coords Y) := by rfl
 

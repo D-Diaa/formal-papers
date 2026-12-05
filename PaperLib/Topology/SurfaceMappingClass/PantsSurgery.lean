@@ -29,8 +29,11 @@ open scoped MatrixGroups OnePoint Pointwise Real unitInterval
 namespace TopologicalSpace
 
 private abbrev P2 := PSL(2, ℝ)
+
 private abbrev Γ (g : ℕ) (hg : 2 ≤ g) := hyperbolicSurfaceGroup g hg
+
 private abbrev Surf (g : ℕ) (hg : 2 ≤ g) := HyperbolicSurface g hg
+
 private abbrev SimpleAxis {g : ℕ} (hg : 2 ≤ g) {γ : P2} (hγ : γ ∈ Γ g hg) (hne : γ ≠ 1) : Prop :=
   ∀ δ ∈ Γ g hg, δ • hyperbolicAxis g hg γ hγ hne = hyperbolicAxis g hg γ hγ hne ∨
     Disjoint (δ • hyperbolicAxis g hg γ hγ hne) (hyperbolicAxis g hg γ hγ hne)

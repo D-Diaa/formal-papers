@@ -74,22 +74,28 @@ namespace IsFirstOrderFluxSol
 section
 variable {h D g : ℝ → ℝ} {c p q : ℝ} {z : ℝ → ℝ}
 theorem continuousOn (hz : IsFirstOrderFluxSol h D g c p q z) : ContinuousOn z (Icc p q) := hz.1
+
 theorem neg (hz : IsFirstOrderFluxSol h D g c p q z) {φ : ℝ} (hφ : φ ∈ Ioo p q) : z φ < 0 :=
   (hz.2 φ hφ).1
+
 theorem ne_zero (hz : IsFirstOrderFluxSol h D g c p q z) {φ : ℝ} (hφ : φ ∈ Ioo p q) : z φ ≠ 0 :=
   (hz.neg hφ).ne
+
 theorem hasDerivAt (hz : IsFirstOrderFluxSol h D g c p q z) {φ : ℝ} (hφ : φ ∈ Ioo p q) :
     HasDerivAt z (h φ - c - D φ * g φ / z φ) φ := (hz.2 φ hφ).2
+
 theorem nonpos (hz : IsFirstOrderFluxSol h D g c p q z) (hpq : p < q) {φ : ℝ}
     (hφ : φ ∈ Icc p q) : z φ ≤ 0 := by
   have hcl : IsClosed (Icc p q ∩ z ⁻¹' Iic 0) :=
     hz.continuousOn.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
   have hsub : Ioo p q ⊆ Icc p q ∩ z ⁻¹' Iic 0 := fun _ hr ↦ ⟨Ioo_subset_Icc_self hr, (hz.neg hr).le⟩
   exact (closure_minimal hsub hcl (by rwa [closure_Ioo hpq.ne])).2
+
 theorem hasDerivAt_half_sq (hz : IsFirstOrderFluxSol h D g c p q z) {φ : ℝ} (hφ : φ ∈ Ioo p q) :
     HasDerivAt (fun r ↦ z r ^ 2 / 2) ((h φ - c) * z φ - D φ * g φ) φ := by
   have hne := hz.ne_zero hφ; refine (((hz.hasDerivAt hφ).pow 2).div_const 2).congr_deriv ?_
   field_simp; ring
+
 theorem congr {z₁ z₂ : ℝ → ℝ} (hz : IsFirstOrderFluxSol h D g c p q z₁)
     (heq : EqOn z₁ z₂ (Icc p q)) : IsFirstOrderFluxSol h D g c p q z₂ := by
   refine ⟨hz.continuousOn.congr (fun r hr ↦ (heq hr).symm), fun φ hφ ↦ ?_⟩
@@ -97,6 +103,7 @@ theorem congr {z₁ z₂ : ℝ → ℝ} (hz : IsFirstOrderFluxSol h D g c p q z�
   have hev : z₁ =ᶠ[𝓝 φ] z₂ :=
     eventually_of_mem (Ioo_mem_nhds hφ.1 hφ.2) (fun r hr ↦ heq (Ioo_subset_Icc_self hr))
   exact ⟨hφ' ▸ hz.neg hφ, hφ' ▸ (hz.hasDerivAt hφ).congr_of_eventuallyEq hev.symm⟩
+
 theorem mono {p' q' : ℝ} (hz : IsFirstOrderFluxSol h D g c p q z) (hp : p ≤ p') (hq : q' ≤ q) :
     IsFirstOrderFluxSol h D g c p' q' z :=
   ⟨hz.continuousOn.mono (Icc_subset_Icc hp hq),
@@ -122,22 +129,28 @@ namespace IsPosFirstOrderFluxSol
 section
 variable {h D g : ℝ → ℝ} {c p q : ℝ} {w : ℝ → ℝ}
 theorem continuousOn (hw : IsPosFirstOrderFluxSol h D g c p q w) : ContinuousOn w (Icc p q) := hw.1
+
 theorem pos (hw : IsPosFirstOrderFluxSol h D g c p q w) {φ : ℝ} (hφ : φ ∈ Ioo p q) : 0 < w φ :=
   (hw.2 φ hφ).1
+
 theorem ne_zero (hw : IsPosFirstOrderFluxSol h D g c p q w) {φ : ℝ} (hφ : φ ∈ Ioo p q) : w φ ≠ 0 :=
   (hw.pos hφ).ne'
+
 theorem hasDerivAt (hw : IsPosFirstOrderFluxSol h D g c p q w) {φ : ℝ} (hφ : φ ∈ Ioo p q) :
     HasDerivAt w (h φ - c - D φ * g φ / w φ) φ := (hw.2 φ hφ).2
+
 theorem nonneg (hw : IsPosFirstOrderFluxSol h D g c p q w) (hpq : p < q) {φ : ℝ}
     (hφ : φ ∈ Icc p q) : 0 ≤ w φ := by
   have hcl : IsClosed (Icc p q ∩ w ⁻¹' Ici 0) :=
     hw.continuousOn.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
   have hsub : Ioo p q ⊆ Icc p q ∩ w ⁻¹' Ici 0 := fun _ hr ↦ ⟨Ioo_subset_Icc_self hr, (hw.pos hr).le⟩
   exact (closure_minimal hsub hcl (by rwa [closure_Ioo hpq.ne])).2
+
 theorem hasDerivAt_half_sq (hw : IsPosFirstOrderFluxSol h D g c p q w) {φ : ℝ} (hφ : φ ∈ Ioo p q) :
     HasDerivAt (fun r ↦ w r ^ 2 / 2) ((h φ - c) * w φ - D φ * g φ) φ := by
   have hne := hw.ne_zero hφ; refine (((hw.hasDerivAt hφ).pow 2).div_const 2).congr_deriv ?_
   field_simp; ring
+
 theorem congr {w₁ w₂ : ℝ → ℝ} (hw : IsPosFirstOrderFluxSol h D g c p q w₁)
     (heq : EqOn w₁ w₂ (Icc p q)) : IsPosFirstOrderFluxSol h D g c p q w₂ := by
   refine ⟨hw.continuousOn.congr (fun r hr ↦ (heq hr).symm), fun φ hφ ↦ ?_⟩
@@ -145,6 +158,7 @@ theorem congr {w₁ w₂ : ℝ → ℝ} (hw : IsPosFirstOrderFluxSol h D g c p q
   have hev : w₁ =ᶠ[𝓝 φ] w₂ :=
     eventually_of_mem (Ioo_mem_nhds hφ.1 hφ.2) (fun r hr ↦ heq (Ioo_subset_Icc_self hr))
   exact ⟨hφ' ▸ hw.pos hφ, hφ' ▸ (hw.hasDerivAt hφ).congr_of_eventuallyEq hev.symm⟩
+
 theorem mono {p' q' : ℝ} (hw : IsPosFirstOrderFluxSol h D g c p q w) (hp : p ≤ p') (hq : q' ≤ q) :
     IsPosFirstOrderFluxSol h D g c p' q' w :=
   ⟨hw.continuousOn.mono (Icc_subset_Icc hp hq),
@@ -157,8 +171,10 @@ flux (`D̄ > 0, z < 0`). -/
 def reflectFluxSol (s : ℝ) (z : ℝ → ℝ) (r : ℝ) : ℝ := -z (s - r)
 
 theorem reflectFluxSol_def (s : ℝ) (z : ℝ → ℝ) (r : ℝ) : reflectFluxSol s z r = -z (s - r) := rfl
+
 @[simp, grind =] theorem reflectFluxSol_apply (s : ℝ) (z : ℝ → ℝ) (r : ℝ) :
     reflectFluxSol s z r = -z (s - r) := rfl
+
 @[simp] theorem reflectFluxSol_reflectFluxSol (s : ℝ) (z : ℝ → ℝ) :
     reflectFluxSol s (reflectFluxSol s z) = z := by ext r; simp
 

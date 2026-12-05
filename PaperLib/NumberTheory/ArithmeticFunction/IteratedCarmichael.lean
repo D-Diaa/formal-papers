@@ -38,8 +38,11 @@ open PaperLib.ArithmeticFunction
 
 local notation "mpY" => fun N : ℕ ↦ Real.log (Real.log (N : ℝ))
 private noncomputable def mpQ (N : ℕ) : Finset ℕ := Nat.primesLE ⌊mpY N ^ 2⌋₊
+
 private noncomputable def mpPlo (N : ℕ) : ℝ := Real.exp (mpY N ^ 2)
+
 private noncomputable def mpPhi (N : ℕ) : ℝ := (N : ℝ) ^ (1 / mpY N)
+
 private noncomputable def mpPmid (N : ℕ) : Finset ℕ := primesIoc (mpPlo N) (mpPhi N)
 local notation "mpW" => fun N p ↦ twoStepPrimeChainLogWeight (mpQ N) p
 local notation "mpU" => fun N r ↦ twoStepPrimeChainPrimeWeight (mpQ N) (mpPmid N) r

@@ -576,7 +576,9 @@ theorem isW0_stdNordenStructure4 : stdNordenStructure4.IsW0 := by
   simp only [map_zero, sub_zero, zero_apply]
 
 theorem isW2_stdNordenStructure4 : stdNordenStructure4.IsW2 := isW0_stdNordenStructure4.isW2
+
 theorem isW3_stdNordenStructure4 : stdNordenStructure4.IsW3 := isW0_stdNordenStructure4.isW3
+
 theorem isIsotropicKahler_stdNordenStructure4 : stdNordenStructure4.IsIsotropicKahler :=
   isW0_stdNordenStructure4.isIsotropicKahler
 

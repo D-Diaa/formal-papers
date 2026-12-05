@@ -70,6 +70,7 @@ variable {n : ℕ} {c : ℝ}
 def scale (c : ℝ) : ℝ := if 0 < c then Real.sqrt c else 1
 
 theorem scale_def (c : ℝ) : scale c = if 0 < c then Real.sqrt c else 1 := by rfl
+
 @[simp, grind =] theorem scale_of_pos (hc : 0 < c) : scale c = Real.sqrt c := by
   simp [scale_def, hc]
 
@@ -82,9 +83,11 @@ def northPole : SphereSpace n c := ⟨⟨EuclideanSpace.single (Fin.last n) 1, b
 
 theorem northPole_def :
     (northPole : SphereSpace n c) = ⟨⟨EuclideanSpace.single (Fin.last n) 1, by simp⟩⟩ := by rfl
+
 @[simp, grind =] theorem coe_val_northPole :
     ((northPole : SphereSpace n c).val : EuclideanSpace ℝ (Fin (n + 1))) =
       EuclideanSpace.single (Fin.last n) 1 := by rfl
+
 theorem norm_val (x : SphereSpace n c) :
     ‖(x.val : EuclideanSpace ℝ (Fin (n + 1)))‖ = 1 := norm_eq_of_mem_sphere x.val
 
@@ -199,6 +202,7 @@ def toSphereHomeomorph (n : ℕ) (c : ℝ) :
 
 @[simp, grind =] theorem toSphereHomeomorph_apply (x : SphereSpace n c) :
     toSphereHomeomorph n c x = x.val := by rfl
+
 @[simp, grind =] theorem toSphereHomeomorph_symm_apply
     (u : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
     (toSphereHomeomorph n c).symm u = ⟨u⟩ := by rfl
@@ -208,13 +212,16 @@ instance instCompactSpace (n : ℕ) (c : ℝ) : CompactSpace (SphereSpace n c) :
   have : CompactSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :=
     isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
   (toSphereHomeomorph n c).symm.compactSpace
+
 /-- `SphereSpace n c` has a second-countable topology. -/
 instance instSecondCountableTopology (n : ℕ) (c : ℝ) :
     SecondCountableTopology (SphereSpace n c) :=
   (toSphereHomeomorph n c).isInducing.secondCountableTopology
+
 /-- Borel measurable space on `SphereSpace n c`. -/
 instance instMeasurableSpace (n : ℕ) (c : ℝ) : MeasurableSpace (SphereSpace n c) :=
   borel (SphereSpace n c)
+
 /-- `SphereSpace n c` is a Borel space. -/
 instance instBorelSpace (n : ℕ) (c : ℝ) : BorelSpace (SphereSpace n c) := ⟨rfl⟩
 
@@ -249,6 +256,7 @@ def toScaledSphere (hc : 0 < c) :
 @[simp, grind =] theorem coe_toScaledSphere_apply (hc : 0 < c) (x : SphereSpace n c) :
     (toScaledSphere hc x : EuclideanSpace ℝ (Fin (n + 1))) =
       (1 / Real.sqrt c) • (x.val : EuclideanSpace ℝ (Fin (n + 1))) := by rfl
+
 @[simp, grind =] theorem coe_val_toScaledSphere_symm_apply (hc : 0 < c)
     (u : Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) (1 / Real.sqrt c)) :
     (((toScaledSphere hc).symm u).val : EuclideanSpace ℝ (Fin (n + 1))) =
@@ -397,6 +405,7 @@ variable {n : ℕ} {c : ℝ}
 def scale (c : ℝ) : ℝ := if c < 0 then Real.sqrt (-c) else 1
 
 theorem scale_def (c : ℝ) : scale c = if c < 0 then Real.sqrt (-c) else 1 := by rfl
+
 @[simp, grind =] theorem scale_of_neg (hc : c < 0) : scale c = Real.sqrt (-c) := by
   simp [scale_def, hc]
 
@@ -413,16 +422,20 @@ theorem origin_def : (origin : HyperbolicSpace n c) =
 /-- Underlying point on `TauCeti.hyperboloid (EuclideanSpace ℝ (Fin n))`. -/
 def toHyperboloid (p : HyperbolicSpace n c) :
     TauCeti.hyperboloid (EuclideanSpace ℝ (Fin n)) := p.val.toHyperboloid
+
 theorem toHyperboloid_def (p : HyperbolicSpace n c) :
     p.toHyperboloid = p.val.toHyperboloid := by rfl
+
 @[simp, grind =] theorem coe_toHyperboloid_origin :
     ((origin : HyperbolicSpace n c).toHyperboloid : ℝ × EuclideanSpace ℝ (Fin n)) = (1, 0) :=
   PaperLib.Geometry.Hyperbolic.HyperboloidSpace.val_origin
+
 /-- Every positive-dimensional `HyperbolicSpace n c` is nontrivial. -/
 instance instNontrivial (n : ℕ) (c : ℝ) [NeZero n] : Nontrivial (HyperbolicSpace n c) :=
   let ⟨p, q, hpq⟩ := (inferInstance :
     Nontrivial (PaperLib.Geometry.Hyperbolic.HyperboloidSpace (EuclideanSpace ℝ (Fin n))))
   ⟨⟨p⟩, ⟨q⟩, fun h ↦ hpq (congrArg HyperbolicSpace.val h)⟩
+
 /-- The intrinsic geodesic `MetricSpace` structure on `HyperbolicSpace n c`. -/
 instance instMetricSpace (n : ℕ) (c : ℝ) : MetricSpace (HyperbolicSpace n c) where
   dist p q := dist p.val q.val / scale c
@@ -533,6 +546,7 @@ def homeomorphEuclidean (n : ℕ) (c : ℝ) :
 
 @[simp, grind =] theorem homeomorphEuclidean_apply (p : HyperbolicSpace n c) :
     homeomorphEuclidean n c p = (p.toHyperboloid : ℝ × EuclideanSpace ℝ (Fin n)).2 := by rfl
+
 @[simp, grind =] theorem coe_homeomorphEuclidean_symm_apply (x : EuclideanSpace ℝ (Fin n)) :
     (((homeomorphEuclidean n c).symm x).toHyperboloid : ℝ × EuclideanSpace ℝ (Fin n)) =
       (Real.sqrt (1 + ‖x‖ ^ 2), x) := by simp [homeomorphEuclidean, toHyperboloid_def]
@@ -574,9 +588,11 @@ instance instProperSpace (n : ℕ) (c : ℝ) : ProperSpace (HyperbolicSpace n c)
 instance instSecondCountableTopology (n : ℕ) (c : ℝ) :
     SecondCountableTopology (HyperbolicSpace n c) :=
   (homeomorphEuclidean n c).isInducing.secondCountableTopology
+
 /-- Borel measurable space on `HyperbolicSpace n c`. -/
 instance instMeasurableSpace (n : ℕ) (c : ℝ) : MeasurableSpace (HyperbolicSpace n c) :=
   borel (HyperbolicSpace n c)
+
 /-- `HyperbolicSpace n c` is a Borel space. -/
 instance instBorelSpace (n : ℕ) (c : ℝ) : BorelSpace (HyperbolicSpace n c) := ⟨rfl⟩
 
@@ -596,6 +612,7 @@ def toUnitHyperbolic (n : ℕ) (c : ℝ) : HyperbolicSpace n c ≃ₜ Hyperbolic
 
 @[simp, grind =] theorem val_toUnitHyperbolic (p : HyperbolicSpace n c) :
     (toUnitHyperbolic n c p).val = p.val := by rfl
+
 @[simp, grind =] theorem val_toUnitHyperbolic_symm (p : HyperbolicSpace n (-1)) :
     ((toUnitHyperbolic n c).symm p).val = p.val := by rfl
 
@@ -875,6 +892,7 @@ def ofLinearIsometryEquiv
     (x : SphereSpace n c) :
     ((ofLinearIsometryEquiv e x).val : EuclideanSpace ℝ (Fin (n + 1))) =
       e (x.val : EuclideanSpace ℝ (Fin (n + 1))) := by rfl
+
 @[simp, grind =] theorem coe_val_ofLinearIsometryEquiv_symm
     (e : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
     (x : SphereSpace n c) :

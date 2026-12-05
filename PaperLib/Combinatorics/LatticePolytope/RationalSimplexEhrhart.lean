@@ -214,6 +214,7 @@ private noncomputable def simplexRatConeVec {ι : Type*} (q : ι → ℚ) : Opti
   Option.elim' 1 q
 
 private lemma simplexRatConeVec_none {ι : Type*} (q : ι → ℚ) : simplexRatConeVec q none = 1 := rfl
+
 private lemma simplexRatConeVec_some {ι : Type*} (q : ι → ℚ) (i : ι) :
     simplexRatConeVec q (some i) = q i := rfl
 

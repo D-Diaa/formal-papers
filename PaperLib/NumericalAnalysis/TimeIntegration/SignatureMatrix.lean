@@ -56,6 +56,7 @@ variable {ι : Type*}
 /-- A signature matrix `S : Matrix ι ι (WithBot ℤ)` has nonnegative finite entries when every entry
 is either `⊥` (`-∞`) or at least `0`. -/
 def IsNonnegSignature (S : Matrix ι ι (WithBot ℤ)) : Prop := ∀ i j, S i j = ⊥ ∨ 0 ≤ S i j
+
 theorem isNonnegSignature_def (S : Matrix ι ι (WithBot ℤ)) :
     IsNonnegSignature S = ∀ i j, S i j = ⊥ ∨ 0 ≤ S i j := rfl
 
@@ -79,6 +80,7 @@ theorem IsNonnegSignature.exists_nat_of_ne_bot {S : Matrix ι ι (WithBot ℤ)}
 /-- `σ : Equiv.Perm ι` is a finite transversal of `S` if `S i (σ i) ≠ ⊥` for all `i`. -/
 def IsFiniteTransversal (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) : Prop :=
   ∀ i, S i (σ i) ≠ ⊥
+
 theorem isFiniteTransversal_def (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) :
     IsFiniteTransversal S σ = ∀ i, S i (σ i) ≠ ⊥ := rfl
 
@@ -89,6 +91,7 @@ theorem isFiniteTransversal_def (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Per
 and `S i j ≤ d j - c i` for every pair `(i, j)`. -/
 def IsFeasibleOffsets (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) : Prop :=
   (∀ i, 0 ≤ c i) ∧ ∀ i j, S i j ≤ ((d j - c i : ℤ) : WithBot ℤ)
+
 theorem isFeasibleOffsets_def (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) :
     IsFeasibleOffsets S c d =
       ((∀ i, 0 ≤ c i) ∧ ∀ i j, S i j ≤ ((d j - c i : ℤ) : WithBot ℤ)) := rfl
@@ -143,6 +146,7 @@ theorem IsFeasibleOffsets.sup {S : Matrix ι ι (WithBot ℤ)} {c d c' d' : ι �
 /-- Multi-row differentiated signature matrix adding `(k i : ℤ)` to row `i`. -/
 def diffMultiSig (k : ι → ℕ) (S : Matrix ι ι (WithBot ℤ)) : Matrix ι ι (WithBot ℤ) :=
   Matrix.of fun i j ↦ S i j + ((k i : ℤ) : WithBot ℤ)
+
 theorem diffMultiSig_def (k : ι → ℕ) (S : Matrix ι ι (WithBot ℤ)) :
     diffMultiSig k S = Matrix.of fun i j ↦ S i j + ((k i : ℤ) : WithBot ℤ) := rfl
 
@@ -167,6 +171,7 @@ theorem IsFeasibleOffsets.diffMultiSig {S : Matrix ι ι (WithBot ℤ)} {c d : �
 /-- An equation-offset vector `c : ι → ℤ` is normalized if `0 ≤ c i` for all `i` and, whenever `ι`
 is nonempty, `c i = 0` for at least one `i`. -/
 def IsNormalizedOffsets (c : ι → ℤ) : Prop := (∀ i, 0 ≤ c i) ∧ (Nonempty ι → ∃ i, c i = 0)
+
 theorem isNormalizedOffsets_def (c : ι → ℤ) :
     IsNormalizedOffsets c = ((∀ i, 0 ≤ c i) ∧ (Nonempty ι → ∃ i, c i = 0)) := rfl
 
@@ -186,6 +191,7 @@ variable {ι : Type*} [DecidableEq ι]
 and leaves all other rows unchanged. -/
 def diffRowSig (r : ι) (S : Matrix ι ι (WithBot ℤ)) : Matrix ι ι (WithBot ℤ) :=
   Matrix.of fun i j ↦ if i = r then S i j + 1 else S i j
+
 theorem diffRowSig_def (r : ι) (S : Matrix ι ι (WithBot ℤ)) :
     diffRowSig r S = Matrix.of fun i j ↦ if i = r then S i j + 1 else S i j := rfl
 
@@ -277,6 +283,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- The transversal value `∑ i, S i (σ i)` of a permutation `σ : Equiv.Perm ι` in `S`. -/
 def transversalVal (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) : WithBot ℤ := ∑ i, S i (σ i)
+
 theorem transversalVal_def (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) :
     transversalVal S σ = ∑ i, S i (σ i) := rfl
 
@@ -307,6 +314,7 @@ theorem isFiniteTransversal_iff_transversalVal_ne_bot
 def normalizeOffsets [Nonempty ι] (c d : ι → ℤ) : (ι → ℤ) × (ι → ℤ) :=
   let m := Finset.univ.inf' Finset.univ_nonempty c
   (fun i ↦ c i - m, fun j ↦ d j - m)
+
 theorem normalizeOffsets_def [Nonempty ι] (c d : ι → ℤ) : normalizeOffsets c d =
       (fun i ↦ c i - Finset.univ.inf' Finset.univ_nonempty c,
        fun j ↦ d j - Finset.univ.inf' Finset.univ_nonempty c) := rfl
@@ -346,6 +354,7 @@ theorem IsFeasibleOffsets.normalizeOffsets [Nonempty ι]
 
 /-- The structural index `ν_S(c) = max_i max(c_i, 0)` of an equation-offset vector `c`. -/
 def structuralIndex (c : ι → ℤ) : ℕ := Finset.univ.sup fun i ↦ (c i).toNat
+
 theorem structuralIndex_def (c : ι → ℤ) :
     structuralIndex c = Finset.univ.sup fun i ↦ (c i).toNat := rfl
 
@@ -412,6 +421,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The structural value `Val(S) = sup_σ transversalVal S σ` of a signature matrix `S`. -/
 def sigVal (S : Matrix ι ι (WithBot ℤ)) : WithBot ℤ := Finset.univ.sup (transversalVal S)
+
 theorem sigVal_def (S : Matrix ι ι (WithBot ℤ)) :
     sigVal S = Finset.univ.sup (transversalVal S) := rfl
 
@@ -423,6 +433,7 @@ theorem transversalVal_le_sigVal (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Pe
 finite (`≠ ⊥`) and equals `sigVal S`. -/
 def IsHighestValTransversal (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) : Prop :=
   transversalVal S σ ≠ ⊥ ∧ transversalVal S σ = sigVal S
+
 theorem isHighestValTransversal_def (S : Matrix ι ι (WithBot ℤ)) (σ : Equiv.Perm ι) :
     IsHighestValTransversal S σ = (transversalVal S σ ≠ ⊥ ∧ transversalVal S σ = sigVal S) := rfl
 
@@ -465,6 +476,7 @@ theorem exists_isHighestValTransversal_of_sigVal_ne_bot
 /-- A feasible offset pair `(c, d)` is tight for `S` if `sigVal S = ∑ j, d j - ∑ i, c i`. -/
 def IsTightOffsets (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) : Prop :=
   IsFeasibleOffsets S c d ∧ sigVal S = ((∑ j, d j - ∑ i, c i : ℤ) : WithBot ℤ)
+
 theorem isTightOffsets_def (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) : IsTightOffsets S c d =
       (IsFeasibleOffsets S c d ∧ sigVal S = ((∑ j, d j - ∑ i, c i : ℤ) : WithBot ℤ)) := rfl
 
@@ -673,6 +685,7 @@ all tight offset pairs of `S`. -/
 def IsCanonicalOffsets (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) : Prop :=
   IsTightOffsets S c d ∧
     ∀ c' d', IsTightOffsets S c' d' → (∀ i, c i ≤ c' i) ∧ (∀ j, d j ≤ d' j)
+
 theorem isCanonicalOffsets_def (S : Matrix ι ι (WithBot ℤ)) (c d : ι → ℤ) :
     IsCanonicalOffsets S c d =
       (IsTightOffsets S c d ∧
@@ -850,6 +863,7 @@ def daeIndexOneSig : Matrix (Fin 2) (Fin 2) (WithBot ℤ) :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then (1 : WithBot ℤ) else 0)
     else (if j = 0 then (0 : WithBot ℤ) else ⊥)
+
 theorem daeIndexOneSig_def : daeIndexOneSig = Matrix.of fun (i j : Fin 2) ↦
       if i = 0 then (if j = 0 then (1 : WithBot ℤ) else 0)
       else (if j = 0 then (0 : WithBot ℤ) else ⊥) := rfl

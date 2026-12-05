@@ -457,26 +457,34 @@ lemma hbPW_pure (pXY : PMF (X × Y)) (w₀ : W) (u₀ : U) :
 
 private def hbPXW (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (X × W) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.1.1, z.2.1)
+
 private def hbPWU (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (W × U) :=
   (hbJointPMF pXY κ).map Prod.snd
 
 private lemma hbPWU_pure (pXY : PMF (X × Y)) (w₁ : W) (u₁ : U) :
     hbPWU pXY (fun _ ↦ PMF.pure (w₁, u₁)) = PMF.pure (w₁, u₁) := by
   rw [hbPWU, hbJointPMF_pure, PMF.map_comp]; exact PMF.map_const pXY (w₁, u₁)
+
 private def hbPXWU (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (X × W × U) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.1.1, z.2.1, z.2.2)
+
 private def hbPYW (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (Y × W) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.1.2, z.2.1)
+
 private def hbPWY (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (W × Y) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.2.1, z.1.2)
+
 private def hbPUYW (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (U × Y × W) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.2.2, z.1.2, z.2.1)
+
 private def hbPW_UY (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF (W × (U × Y)) :=
   (hbJointPMF pXY κ).map fun z ↦ (z.2.1, (z.2.2, z.1.2))
+
 private def hbPWY_U (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) : PMF ((W × Y) × U) :=
   (hbJointPMF pXY κ).map fun z ↦ ((z.2.1, z.1.2), z.2.2)
 
 private def hbPW_X (κ : X → PMF (W × U)) (x : X) : PMF W := (κ x).map Prod.fst
+
 private def hbPUGivenWX [Fintype U] (u₀ : U) (κ : X → PMF (W × U)) (w : W) (x : X) :
     PMF U := condPMF u₀ (κ x) w
 
@@ -506,8 +514,10 @@ lemma hbPUGivenW_of_eq_zero [Fintype U] (u₀ : U) (pXY : PMF (X × Y))
 
 private def hbPY_W [Fintype Y] (y₀ : Y) (pXY : PMF (X × Y)) (κ : X → PMF (W × U))
     (w : W) : PMF Y := condPMF y₀ (hbPWY pXY κ) w
+
 private def hbPUY_W [Fintype U] [Fintype Y] (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y))
     (κ : X → PMF (W × U)) (w : W) : PMF (U × Y) := condPMF (u₀, y₀) (hbPW_UY pXY κ) w
+
 private def hbPUGivenWY [Fintype U] (u₀ : U) (pXY : PMF (X × Y))
     (κ : X → PMF (W × U)) (w : W) (y : Y) : PMF U := condPMF u₀ (hbPWY_U pXY κ) (w, y)
 
@@ -687,9 +697,11 @@ private lemma sum_hbJointPMF_eq_tower (y₀ : Y) (u₀ : U) (pXY : PMF (X × Y))
 
 private def hbIota1 (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) (x : X) (w : W) : ℝ :=
   Real.log ((hbPW_X κ x w).toReal / (hbPW pXY κ w).toReal)
+
 private def hbIota2 (u₀ : U) (pXY : PMF (X × Y)) (κ : X → PMF (W × U))
     (x : X) (w : W) (u : U) : ℝ :=
   Real.log ((hbPUGivenWX u₀ κ w x u).toReal / (hbPUGivenW u₀ pXY κ w u).toReal)
+
 private def hbIota3 (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (κ : X → PMF (W × U))
     (w : W) (u : U) (y : Y) : ℝ :=
   Real.log ((hbPUY_W u₀ y₀ pXY κ w (u, y)).toReal /
@@ -974,25 +986,34 @@ variable {X Y W U Xhat₁ Xhat₂ : Type*} [Fintype X] [Fintype Y] [Fintype W] [
 private def hbE3 (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (κ : X → PMF (W × U))
     (x : X) (w : W) (u : U) : ℝ :=
   ∑ y : Y, (hbPYGivenX y₀ pXY x y).toReal * hbIota3 u₀ y₀ pXY κ w u y
+
 private def hbEd2 (y₀ : Y) (pXY : PMF (X × Y)) (d₂ : X → Xhat₂ → ℝ)
     (g₂ : W → U → Y → Xhat₂) (x : X) (w : W) (u : U) : ℝ :=
   ∑ y : Y, (hbPYGivenX y₀ pXY x y).toReal * d₂ x (g₂ w u y)
+
 private def hbF1 (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) (x : X) : ℝ :=
   ∑ w : W, (hbPW_X κ x w).toReal * hbIota1 pXY κ x w
+
 private def hbFd1 (κ : X → PMF (W × U)) (d₁ : X → Xhat₁ → ℝ) (g₁ : W → Xhat₁) (x : X) : ℝ :=
   ∑ w : W, (hbPW_X κ x w).toReal * d₁ x (g₁ w)
+
 private def hbF2 (u₀ : U) (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) (x : X) (w : W) : ℝ :=
   ∑ u : U, (hbPUGivenWX u₀ κ w x u).toReal * hbIota2 u₀ pXY κ x w u
+
 private def hbF3 (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (κ : X → PMF (W × U))
     (x : X) (w : W) : ℝ :=
   ∑ u : U, (hbPUGivenWX u₀ κ w x u).toReal * hbE3 u₀ y₀ pXY κ x w u
+
 private def hbFd2 (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (d₂ : X → Xhat₂ → ℝ)
     (κ : X → PMF (W × U)) (g₂ : W → U → Y → Xhat₂) (x : X) (w : W) : ℝ :=
   ∑ u : U, (hbPUGivenWX u₀ κ w x u).toReal * hbEd2 y₀ pXY d₂ g₂ x w u
+
 private def hbG2Bar (u₀ : U) (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) (x : X) : ℝ :=
   ∑ w : W, (hbPW_X κ x w).toReal * hbF2 u₀ pXY κ x w
+
 private def hbG3Bar (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (κ : X → PMF (W × U)) (x : X) : ℝ :=
   ∑ w : W, (hbPW_X κ x w).toReal * hbF3 u₀ y₀ pXY κ x w
+
 private def hbGd2Bar (u₀ : U) (y₀ : Y) (pXY : PMF (X × Y)) (d₂ : X → Xhat₂ → ℝ)
     (κ : X → PMF (W × U)) (g₂ : W → U → Y → Xhat₂) (x : X) : ℝ :=
   ∑ w : W, (hbPW_X κ x w).toReal * hbFd2 u₀ y₀ pXY d₂ κ g₂ x w

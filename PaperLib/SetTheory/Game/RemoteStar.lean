@@ -39,19 +39,25 @@ theorem isAllSmall_iff {x : PGame.{u}} : IsAllSmall x ↔
       (∀ i, IsAllSmall (x.moveLeft i)) ∧ (∀ j, IsAllSmall (x.moveRight j)) :=
   ⟨fun h ↦ by cases h with | @mk _ hLR hL hR => exact ⟨hLR, hL, hR⟩,
     fun ⟨hLR, hL, hR⟩ ↦ @IsAllSmall.mk x hLR hL hR⟩
+
 theorem isAllSmall_mk_iff {xl xr : Type u} {xL : xl → PGame.{u}} {xR : xr → PGame.{u}} :
     IsAllSmall (mk xl xr xL xR) ↔
       (Nonempty xl ↔ Nonempty xr) ∧ (∀ i, IsAllSmall (xL i)) ∧ (∀ j, IsAllSmall (xR j)) := by
   simpa only [leftMoves_mk, rightMoves_mk, moveLeft_mk, moveRight_mk] using
     isAllSmall_iff (x := mk xl xr xL xR)
+
 theorem IsAllSmall.nonempty_leftMoves_iff (x : PGame.{u}) [h : IsAllSmall x] :
     Nonempty x.LeftMoves ↔ Nonempty x.RightMoves := (isAllSmall_iff.mp h).1
+
 theorem IsAllSmall.moveLeft (x : PGame.{u}) [h : IsAllSmall x] (i : x.LeftMoves) :
     IsAllSmall (x.moveLeft i) := (isAllSmall_iff.mp h).2.1 i
+
 instance instIsAllSmallMoveLeft (x : PGame.{u}) [IsAllSmall x] (i : x.LeftMoves) :
     IsAllSmall (x.moveLeft i) := IsAllSmall.moveLeft x i
+
 theorem IsAllSmall.moveRight (x : PGame.{u}) [h : IsAllSmall x] (j : x.RightMoves) :
     IsAllSmall (x.moveRight j) := (isAllSmall_iff.mp h).2.2 j
+
 instance instIsAllSmallMoveRight (x : PGame.{u}) [IsAllSmall x] (j : x.RightMoves) :
     IsAllSmall (x.moveRight j) := IsAllSmall.moveRight x j
 
@@ -71,16 +77,21 @@ private theorem isAllSmall_punit {x y : PGame.{u}} (hx : IsAllSmall x) (hy : IsA
 
 instance instIsAllSmallZero : IsAllSmall (0 : PGame.{u}) :=
   IsAllSmall.mk ⟨fun ⟨i⟩ ↦ i.elim, fun ⟨j⟩ ↦ j.elim⟩ isEmptyElim isEmptyElim
+
 instance instIsAllSmallStar : IsAllSmall (star : PGame.{u}) := IsAllSmall.mk
   ⟨fun _ ↦ ⟨default⟩, fun _ ↦ ⟨default⟩⟩ (fun _ ↦ star_moveLeft _ ▸ instIsAllSmallZero)
   (fun _ ↦ star_moveRight _ ▸ instIsAllSmallZero)
+
 instance instIsAllSmallUp : IsAllSmall (up : PGame.{u}) :=
   up_def ▸ isAllSmall_punit instIsAllSmallZero instIsAllSmallStar
+
 instance instIsAllSmallDown : IsAllSmall (down : PGame.{u}) :=
   down_def ▸ isAllSmall_punit instIsAllSmallStar instIsAllSmallZero
+
 instance instIsAllSmallUpSum (n : ℕ) : IsAllSmall (upSum n : PGame.{u}) :=
   Nat.rec (upSum_zero ▸ instIsAllSmallZero)
     (fun _ ih ↦ upSum_succ _ ▸ isAllSmall_punit ih instIsAllSmallStar) n
+
 instance instIsAllSmallDownSum (n : ℕ) : IsAllSmall (downSum n : PGame.{u}) :=
   Nat.rec (downSum_zero ▸ instIsAllSmallZero)
     (fun _ ih ↦ downSum_succ _ ▸ isAllSmall_punit instIsAllSmallStar ih) n
@@ -91,6 +102,7 @@ instance instIsAllSmallNeg (x : PGame.{u}) [hx : IsAllSmall x] : IsAllSmall (-x)
       fun ⟨i⟩ ↦ ⟨toLeftMovesNeg.symm (hLR.mp ⟨toRightMovesNeg i⟩).some⟩⟩
     (fun j ↦ moveLeft_neg' x j ▸ ihR (toLeftMovesNeg j))
     (fun i ↦ moveRight_neg' x i ▸ ihL (toRightMovesNeg i))
+
 @[simp, grind =] theorem isAllSmall_neg_iff {x : PGame.{u}} : IsAllSmall (-x) ↔ IsAllSmall x :=
   ⟨fun h ↦ by simpa only [neg_neg] using @instIsAllSmallNeg (-x) h, fun h ↦ @instIsAllSmallNeg x h⟩
 
@@ -112,6 +124,7 @@ instance instIsAllSmallAdd (x y : PGame.{u}) [hx : IsAllSmall x] [hy : IsAllSmal
 
 instance instIsAllSmallSub (x y : PGame.{u}) [IsAllSmall x] [IsAllSmall y] :
     IsAllSmall (x - y) := by rw [sub_eq_add_neg]; infer_instance
+
 instance instIsAllSmallNim (o : Ordinal.{u}) : IsAllSmall (nim o) :=
   WellFoundedLT.induction (motive := fun α : Ordinal.{u} ↦ IsAllSmall (nim α)) o fun a ih ↦
     IsAllSmall.mk ⟨fun ⟨i⟩ ↦ ⟨(toRightMovesNim a).symm (toLeftMovesNim a i)⟩,
@@ -125,6 +138,7 @@ theorem Relabelling.isAllSmall {x y : PGame.{u}} (r : Relabelling x y) [hx : IsA
   exact IsAllSmall.mk ⟨fun ⟨i⟩ ↦ ⟨r.equivRight (hLR.mp ⟨r.equivLeft.symm i⟩).some⟩,
       fun ⟨j⟩ ↦ ⟨r.equivLeft (hLR.mpr ⟨r.equivRight.symm j⟩).some⟩⟩
     (fun i ↦ ihL _ (r.moveLeftSymm i)) (fun j ↦ ihR _ (r.moveRight j))
+
 theorem Relabelling.isAllSmall_iff {x y : PGame.{u}} (r : Relabelling x y) :
     IsAllSmall x ↔ IsAllSmall y := ⟨fun h ↦ @r.isAllSmall x y h, fun h ↦ @r.symm.isAllSmall y x h⟩
 
@@ -142,6 +156,7 @@ theorem IsAllSmall.not_one_le (x : PGame.{u}) [hx : IsAllSmall x] : ¬ (1 : PGam
 
 theorem not_isAllSmall_one : ¬ IsAllSmall (1 : PGame.{u}) :=
   fun h ↦ (@IsAllSmall.not_one_le 1 h) le_rfl
+
 theorem not_isAllSmall_powHalf (n : ℕ) : ¬ IsAllSmall (powHalf n : PGame.{u}) :=
   Nat.rec (powHalf_zero ▸ not_isAllSmall_one)
     (fun _ ih h ↦ ih (by rw [powHalf_succ] at h; exact @IsAllSmall.moveRight _ h PUnit.unit)) n
@@ -159,31 +174,47 @@ class IsShort (g : Game.{u}) : Prop where
 
 theorem isShort_iff {g : Game.{u}} :
     IsShort g ↔ ∃ x : PGame.{u}, PGame.IsShort x ∧ Game.mk x = g := ⟨fun h ↦ h.out, fun h ↦ ⟨h⟩⟩
+
 theorem isShort_mk {x : PGame.{u}} (hx : PGame.IsShort x) : IsShort (Game.mk x) := ⟨⟨x, hx, rfl⟩⟩
+
 instance instIsShortMk (x : PGame.{u}) [hx : PGame.IsShort x] : IsShort (Game.mk x) :=
   isShort_mk hx
+
 instance instIsShortZero : IsShort (0 : Game.{u}) := isShort_mk PGame.instIsShortZero
+
 instance instIsShortOne : IsShort (1 : Game.{u}) := isShort_mk PGame.instIsShortOne
+
 instance instIsShortStar : IsShort (star : Game.{u}) := isShort_mk PGame.instIsShortStar
+
 instance instIsShortUp : IsShort (up : Game.{u}) := isShort_mk PGame.instIsShortUp
+
 instance instIsShortDown : IsShort (down : Game.{u}) := isShort_mk PGame.instIsShortDown
+
 instance instIsShortNim (n : ℕ) : IsShort (nim (n : Ordinal.{u})) :=
   isShort_mk (PGame.instIsShortNimNatCast n)
+
 instance instIsShortNeg (g : Game.{u}) [hg : IsShort g] : IsShort (-g) :=
   let ⟨x, hx, hx'⟩ := hg.out; hx' ▸ mk_neg x ▸ isShort_mk (@PGame.instIsShortNeg x hx)
+
 @[simp, grind =] theorem isShort_neg_iff {g : Game.{u}} : IsShort (-g) ↔ IsShort g :=
   ⟨fun h ↦ by simpa only [neg_neg] using @instIsShortNeg (-g) h, fun h ↦ @instIsShortNeg g h⟩
+
 instance instIsShortAdd (g h : Game.{u}) [hg : IsShort g] [hh : IsShort h] : IsShort (g + h) :=
   let ⟨x, hx, hx'⟩ := hg.out; let ⟨y, hy, hy'⟩ := hh.out
   hx' ▸ hy' ▸ mk_add x y ▸ isShort_mk (@PGame.instIsShortAdd x y hx hy)
+
 instance instIsShortSub (g h : Game.{u}) [IsShort g] [IsShort h] : IsShort (g - h) := by
   rw [sub_eq_add_neg]; infer_instance
+
 instance instIsShortNsmul (n : ℕ) (g : Game.{u}) [IsShort g] : IsShort (n • g) :=
   Nat.rec (by rw [zero_nsmul]; infer_instance) (fun _ _ ↦ by rw [succ_nsmul]; infer_instance) n
+
 instance instIsShortZsmul (z : ℤ) (g : Game.{u}) [IsShort g] : IsShort (z • g) :=
   Int.rec (fun n ↦ by simpa only [Int.ofNat_eq_natCast, natCast_zsmul] using instIsShortNsmul n g)
     (fun n ↦ by simpa only [negSucc_zsmul] using instIsShortNeg ((n + 1) • g)) z
+
 instance instIsShortNatCast (n : ℕ) : IsShort (n : Game.{u}) := nsmul_one n ▸ instIsShortNsmul n 1
+
 instance instIsShortIntCast (z : ℤ) : IsShort (z : Game.{u}) := zsmul_one z ▸ instIsShortZsmul z 1
 
 private theorem ofLists_lift_pgame {P : PGame.{u} → Prop} {L R : List Game.{u}}
@@ -228,32 +259,47 @@ class IsAllSmall (g : Game.{u}) : Prop where
 theorem isAllSmall_iff {g : Game.{u}} :
     IsAllSmall g ↔ ∃ x : PGame.{u}, PGame.IsAllSmall x ∧ Game.mk x = g :=
   ⟨fun h ↦ h.out, fun h ↦ ⟨h⟩⟩
+
 theorem isAllSmall_mk {x : PGame.{u}} (hx : PGame.IsAllSmall x) : IsAllSmall (Game.mk x) :=
   ⟨⟨x, hx, rfl⟩⟩
+
 instance instIsAllSmallMk (x : PGame.{u}) [hx : PGame.IsAllSmall x] : IsAllSmall (Game.mk x) :=
   isAllSmall_mk hx
+
 instance instIsAllSmallZero : IsAllSmall (0 : Game.{u}) := isAllSmall_mk PGame.instIsAllSmallZero
+
 instance instIsAllSmallStar : IsAllSmall (star : Game.{u}) := isAllSmall_mk PGame.instIsAllSmallStar
+
 instance instIsAllSmallUp : IsAllSmall (up : Game.{u}) := isAllSmall_mk PGame.instIsAllSmallUp
+
 instance instIsAllSmallDown : IsAllSmall (down : Game.{u}) := isAllSmall_mk PGame.instIsAllSmallDown
+
 instance instIsAllSmallUpSum (n : ℕ) : IsAllSmall (upSum n : Game.{u}) :=
   isAllSmall_mk (PGame.instIsAllSmallUpSum n)
+
 instance instIsAllSmallDownSum (n : ℕ) : IsAllSmall (downSum n : Game.{u}) :=
   isAllSmall_mk (PGame.instIsAllSmallDownSum n)
+
 instance instIsAllSmallNim (o : Ordinal.{u}) : IsAllSmall (nim o) :=
   isAllSmall_mk (PGame.instIsAllSmallNim o)
+
 instance instIsAllSmallNeg (g : Game.{u}) [hg : IsAllSmall g] : IsAllSmall (-g) :=
   let ⟨x, hx, hx'⟩ := hg.out; hx' ▸ mk_neg x ▸ isAllSmall_mk (@PGame.instIsAllSmallNeg x hx)
+
 @[simp, grind =] theorem isAllSmall_neg_iff {g : Game.{u}} : IsAllSmall (-g) ↔ IsAllSmall g :=
   ⟨fun h ↦ by simpa only [neg_neg] using @instIsAllSmallNeg (-g) h, fun h ↦ @instIsAllSmallNeg g h⟩
+
 instance instIsAllSmallAdd (g h : Game.{u}) [hg : IsAllSmall g] [hh : IsAllSmall h] :
     IsAllSmall (g + h) :=
   let ⟨x, hx, hx'⟩ := hg.out; let ⟨y, hy, hy'⟩ := hh.out
   hx' ▸ hy' ▸ mk_add x y ▸ isAllSmall_mk (@PGame.instIsAllSmallAdd x y hx hy)
+
 instance instIsAllSmallSub (g h : Game.{u}) [IsAllSmall g] [IsAllSmall h] : IsAllSmall (g - h) := by
   rw [sub_eq_add_neg]; infer_instance
+
 instance instIsAllSmallNsmul (n : ℕ) (g : Game.{u}) [IsAllSmall g] : IsAllSmall (n • g) :=
   Nat.rec (by rw [zero_nsmul]; infer_instance) (fun _ _ ↦ by rw [succ_nsmul]; infer_instance) n
+
 instance instIsAllSmallZsmul (z : ℤ) (g : Game.{u}) [IsAllSmall g] : IsAllSmall (z • g) :=
   Int.rec
     (fun n ↦ by simpa only [Int.ofNat_eq_natCast, natCast_zsmul] using instIsAllSmallNsmul n g)
@@ -272,9 +318,11 @@ theorem IsAllSmall.ofLists {L R : List Game.{u}} (hLR : L = [] ↔ R = [])
 
 theorem not_isAllSmall_one : ¬ IsAllSmall (1 : Game.{u}) := by
   rintro ⟨⟨x, hx, hmk⟩⟩; exact (@PGame.IsAllSmall.not_one_le x hx) (mk_le_mk.mp hmk.symm.le)
+
 private theorem two_pow_nsmul_powHalf (n : ℕ) : (2 ^ n) • (powHalf n : Game.{u}) = 1 :=
   Nat.rec (by simp) (fun _ ih ↦ by
     rw [pow_succ', mul_nsmul, two_nsmul, powHalf_succ_add_powHalf_succ, ih]) n
+
 theorem not_isAllSmall_powHalf (n : ℕ) : ¬ IsAllSmall (powHalf n : Game.{u}) := fun h ↦
   not_isAllSmall_one (two_pow_nsmul_powHalf.{u} n ▸ @instIsAllSmallNsmul (2 ^ n) _ h)
 
@@ -286,33 +334,47 @@ def SameOutcome (g h : Game.{u}) : Prop := (0 ≤ g ↔ 0 ≤ h) ∧ (g ≤ 0 �
 
 @[grind =] theorem sameOutcome_iff {g h : Game.{u}} :
     SameOutcome g h ↔ (0 ≤ g ↔ 0 ≤ h) ∧ (g ≤ 0 ↔ h ≤ 0) := Iff.rfl
+
 theorem sameOutcome_def (g h : Game.{u}) :
     SameOutcome g h = ((0 ≤ g ↔ 0 ≤ h) ∧ (g ≤ 0 ↔ h ≤ 0)) := propext sameOutcome_iff
+
 @[refl] theorem SameOutcome.refl (g : Game.{u}) : SameOutcome g g := ⟨Iff.rfl, Iff.rfl⟩
+
 @[symm] theorem SameOutcome.symm {g h : Game.{u}} (hgh : SameOutcome g h) : SameOutcome h g :=
   ⟨hgh.1.symm, hgh.2.symm⟩
+
 @[trans] theorem SameOutcome.trans {g h k : Game.{u}} (h₁ : SameOutcome g h)
     (h₂ : SameOutcome h k) : SameOutcome g k := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
+
 @[simp, grind =] theorem sameOutcome_self (g : Game.{u}) : SameOutcome g g ↔ True :=
   iff_true_intro (SameOutcome.refl g)
+
 theorem SameOutcome.zero_lt_iff {g h : Game.{u}} (hgh : SameOutcome g h) : 0 < g ↔ 0 < h := by
   rw [lt_iff_le_not_ge, lt_iff_le_not_ge, hgh.1, hgh.2]
+
 @[simp, grind =] theorem sameOutcome_zero_iff {g : Game.{u}} : SameOutcome g 0 ↔ g = 0 := by
   simp [sameOutcome_iff, le_antisymm_iff, and_comm]
+
 @[simp, grind =] theorem sameOutcome_neg_iff {g h : Game.{u}} :
     SameOutcome (-g) (-h) ↔ SameOutcome g h := by
   simp only [sameOutcome_iff, neg_nonneg, neg_nonpos, and_comm]
+
 theorem SameOutcome.neg {g h : Game.{u}} (hgh : SameOutcome g h) : SameOutcome (-g) (-h) :=
   sameOutcome_neg_iff.mpr hgh
+
 theorem SameOutcome.of_pos {g h : Game.{u}} (hg : 0 < g) (hh : 0 < h) : SameOutcome g h :=
   ⟨iff_of_true hg.le hh.le, iff_of_false hg.not_ge hh.not_ge⟩
+
 theorem SameOutcome.of_neg {g h : Game.{u}} (hg : g < 0) (hh : h < 0) : SameOutcome g h :=
   ⟨iff_of_false hg.not_ge hh.not_ge, iff_of_true hg.le hh.le⟩
+
 theorem SameOutcome.of_fuzzy {g h : Game.{u}} (hg : ¬ 0 ≤ g ∧ ¬ g ≤ 0)
     (hh : ¬ 0 ≤ h ∧ ¬ h ≤ 0) : SameOutcome g h := ⟨iff_of_false hg.1 hh.1, iff_of_false hg.2 hh.2⟩
+
 theorem SameOutcome.add_of_pos {a g h : Game.{u}} (ha : 0 < a) (hg : 0 ≤ g) (hh : 0 ≤ h) :
     SameOutcome (a + g) (a + h) := .of_pos (lt_of_lt_of_le ha (le_add_of_nonneg_right hg))
   (lt_of_lt_of_le ha (le_add_of_nonneg_right hh))
+
 theorem SameOutcome.add_of_neg {a g h : Game.{u}} (ha : a < 0) (hg : g ≤ 0) (hh : h ≤ 0) :
     SameOutcome (a + g) (a + h) := .of_neg (lt_of_le_of_lt (add_le_of_nonpos_right hg) ha)
   (lt_of_le_of_lt (add_le_of_nonpos_right hh) ha)
@@ -322,9 +384,11 @@ theorem SameOutcome.add_of_neg {a g h : Game.{u}} (ha : a < 0) (hg : g ≤ 0) (h
 /-- `FarStarGT g` holds when `0 < g + Game.nim m` for all sufficiently large `m : ℕ`. -/
 def FarStarGT (g : Game.{u}) : Prop :=
   ∀ᶠ m : ℕ in Filter.atTop, 0 < g + Game.nim (m : Ordinal.{u})
+
 /-- `FarStarLT g` holds when `g + Game.nim m < 0` for all sufficiently large `m : ℕ`. -/
 def FarStarLT (g : Game.{u}) : Prop :=
   ∀ᶠ m : ℕ in Filter.atTop, g + Game.nim (m : Ordinal.{u}) < 0
+
 /-- `FarStarFuzzy g` holds when `g + Game.nim m` is incomparable with `0` for all sufficiently
 large `m : ℕ`. -/
 def FarStarFuzzy (g : Game.{u}) : Prop :=
@@ -333,45 +397,59 @@ def FarStarFuzzy (g : Game.{u}) : Prop :=
 
 theorem farStarGT_iff {g : Game.{u}} :
     FarStarGT g ↔ ∀ᶠ m : ℕ in Filter.atTop, 0 < g + Game.nim (m : Ordinal.{u}) := Iff.rfl
+
 theorem farStarLT_iff {g : Game.{u}} :
     FarStarLT g ↔ ∀ᶠ m : ℕ in Filter.atTop, g + Game.nim (m : Ordinal.{u}) < 0 := Iff.rfl
+
 theorem farStarFuzzy_iff {g : Game.{u}} : FarStarFuzzy g ↔ ∀ᶠ m : ℕ in Filter.atTop,
     ¬ 0 ≤ g + Game.nim (m : Ordinal.{u}) ∧ ¬ g + Game.nim (m : Ordinal.{u}) ≤ 0 := Iff.rfl
+
 theorem farStarGT_def (g : Game.{u}) : FarStarGT g =
     ∀ᶠ m : ℕ in Filter.atTop, 0 < g + Game.nim (m : Ordinal.{u}) := propext farStarGT_iff
+
 theorem farStarLT_def (g : Game.{u}) : FarStarLT g =
     ∀ᶠ m : ℕ in Filter.atTop, g + Game.nim (m : Ordinal.{u}) < 0 := propext farStarLT_iff
+
 theorem farStarFuzzy_def (g : Game.{u}) : FarStarFuzzy g = ∀ᶠ m : ℕ in Filter.atTop,
     ¬ 0 ≤ g + Game.nim (m : Ordinal.{u}) ∧ ¬ g + Game.nim (m : Ordinal.{u}) ≤ 0 :=
   propext farStarFuzzy_iff
 
 private theorem nim_le_iff_zero_le_add_nim (o : Ordinal.{u}) (g : Game.{u}) :
     nim o ≤ g ↔ 0 ≤ g + nim o := by rw [← sub_nonneg, sub_eq_add_neg, neg_nim]
+
 private theorem le_nim_iff_add_nim_le_zero (g : Game.{u}) (o : Ordinal.{u}) :
     g ≤ nim o ↔ g + nim o ≤ 0 := by rw [← sub_nonpos, sub_eq_add_neg, neg_nim]
+
 private theorem nim_lt_iff_zero_lt_add_nim (o : Ordinal.{u}) (g : Game.{u}) :
     nim o < g ↔ 0 < g + nim o := by
   rw [lt_iff_le_not_ge, lt_iff_le_not_ge, nim_le_iff_zero_le_add_nim, le_nim_iff_add_nim_le_zero]
+
 private theorem lt_nim_iff_add_nim_lt_zero (g : Game.{u}) (o : Ordinal.{u}) :
     g < nim o ↔ g + nim o < 0 := by
   rw [lt_iff_le_not_ge, lt_iff_le_not_ge, le_nim_iff_add_nim_le_zero, nim_le_iff_zero_le_add_nim]
 
 theorem FarStarGT.not_farStarLT {g : Game.{u}} (h : FarStarGT g) : ¬ FarStarLT g := fun hlt ↦
   let ⟨_, h1, h2⟩ := (h.and hlt).exists; lt_asymm h1 h2
+
 theorem FarStarGT.not_farStarFuzzy {g : Game.{u}} (h : FarStarGT g) : ¬ FarStarFuzzy g :=
   fun hf ↦ let ⟨_, h1, h2⟩ := (h.and hf).exists; h2.1 h1.le
+
 theorem FarStarLT.not_farStarFuzzy {g : Game.{u}} (h : FarStarLT g) : ¬ FarStarFuzzy g :=
   fun hf ↦ let ⟨_, h1, h2⟩ := (h.and hf).exists; h2.2 h1.le
+
 theorem FarStarFuzzy.not_farStarGT {g : Game.{u}} (h : FarStarFuzzy g) : ¬ FarStarGT g :=
   fun hgt ↦ hgt.not_farStarFuzzy h
+
 theorem FarStarFuzzy.not_farStarLT {g : Game.{u}} (h : FarStarFuzzy g) : ¬ FarStarLT g :=
   fun hlt ↦ hlt.not_farStarFuzzy h
 
 @[simp, grind =] theorem farStarGT_neg_iff {g : Game.{u}} : FarStarGT (-g) ↔ FarStarLT g :=
   Filter.eventually_congr (Filter.Eventually.of_forall fun _ ↦ by
     rw [← neg_lt_zero, neg_add_rev, neg_neg, neg_nim, add_comm])
+
 @[simp, grind =] theorem farStarLT_neg_iff {g : Game.{u}} : FarStarLT (-g) ↔ FarStarGT g := by
   simpa only [neg_neg] using (farStarGT_neg_iff (g := -g)).symm
+
 @[simp, grind =] theorem farStarFuzzy_neg_iff {g : Game.{u}} :
     FarStarFuzzy (-g) ↔ FarStarFuzzy g :=
   Filter.eventually_congr (Filter.Eventually.of_forall fun _ ↦ by
@@ -399,12 +477,15 @@ theorem farStarGT_up : FarStarGT (up : Game.{u}) := by
       (by rw [hmr (by omega), Nat.cast_one]; exact PGame.nim_one_equiv.le)
   · have hlf := PGame.lf_moveRight_of_le hup (mkR 0 (by omega))
     rw [hmr (by omega), Nat.cast_zero] at hlf; exact hlf h0up
+
 theorem farStarLT_down : FarStarLT (down : Game.{u}) := by
   rw [← neg_up, farStarLT_neg_iff]; exact farStarGT_up
+
 theorem farStarFuzzy_zero : FarStarFuzzy (0 : Game.{u}) :=
   Filter.eventually_atTop.mpr ⟨1, fun m hm ↦ by
     have hne : (m : Ordinal.{u}) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
     rw [zero_add, ← nim_zero]; exact ⟨not_nim_le_nim_of_ne hne.symm, not_nim_le_nim_of_ne hne⟩⟩
+
 theorem farStarFuzzy_nim (o : Ordinal.{u}) : FarStarFuzzy (nim o) := by
   rw [farStarFuzzy_iff, Filter.eventually_atTop]
   by_cases ho : o < Ordinal.omega0
@@ -417,6 +498,7 @@ theorem farStarFuzzy_nim (o : Ordinal.{u}) : FarStarFuzzy (nim o) := by
     have hne : o ≠ (m : Ordinal.{u}) := fun h ↦ ho (h ▸ Ordinal.natCast_lt_omega0 m)
     rw [← nim_le_iff_zero_le_add_nim, ← le_nim_iff_add_nim_le_zero]
     exact ⟨not_nim_le_nim_of_ne hne.symm, not_nim_le_nim_of_ne hne⟩
+
 theorem farStarFuzzy_star : FarStarFuzzy (star : Game.{u}) := nim_one ▸ farStarFuzzy_nim 1
 
 private theorem nat_birthday_lt {z w : PGame.{u}} [PGame.IsShort z] [PGame.IsShort w] {n : ℕ}
@@ -465,15 +547,18 @@ theorem exists_le_nim_stabilizes {g : Game.{u}} [hg : IsShort g]
     (h : ∃ᶠ m : ℕ in Filter.atTop, 0 ≤ g + nim (m : Ordinal.{u})) : FarStarGT g :=
   let ⟨x, _, hx⟩ := hg.out; let ⟨n, hn⟩ := PGame.IsShort.exists_nat_birthday x
   hx ▸ stabilizes_aux n x hn.le (hx ▸ h)
+
 /-- **Remote-Star Stabilization (`LT`).** If `g + nim m ≤ 0` for infinitely many `m`, and `g` is
 short, then `FarStarLT g`. -/
 theorem exists_nim_le_stabilizes {g : Game.{u}} [hg : IsShort g]
     (h : ∃ᶠ m : ℕ in Filter.atTop, g + nim (m : Ordinal.{u}) ≤ 0) : FarStarLT g :=
   farStarGT_neg_iff.mp (@exists_le_nim_stabilizes (-g) (@instIsShortNeg g hg) (h.mono fun _ hm ↦ by
     rw [← neg_nonneg, neg_add_rev, neg_nim, add_comm] at hm; exact hm))
+
 theorem farStarGT_iff_cofinite_nonneg {g : Game.{u}} [IsShort g] :
     FarStarGT g ↔ ∀ᶠ m : ℕ in Filter.atTop, 0 ≤ g + nim (m : Ordinal.{u}) :=
   ⟨fun h ↦ h.mono fun _ hm ↦ hm.le, fun h ↦ exists_le_nim_stabilizes h.frequently⟩
+
 theorem farStarLT_iff_cofinite_nonpos {g : Game.{u}} [IsShort g] :
     FarStarLT g ↔ ∀ᶠ m : ℕ in Filter.atTop, g + nim (m : Ordinal.{u}) ≤ 0 :=
   ⟨fun h ↦ h.mono fun _ hm ↦ hm.le, fun h ↦ exists_nim_le_stabilizes h.frequently⟩
@@ -508,8 +593,10 @@ theorem farStarGT_mk_iff {x : PGame.{u}} [hx : PGame.IsShort x] :
 
 private theorem two_pow_xor_of_lt {N k : ℕ} (hk : k < 2 ^ N) : 2 ^ N ^^^ k = 2 ^ N + k :=
   (Nat.add_eq_xor_iff.mpr (by rw [Nat.two_pow_and, Nat.testBit_eq_false_of_lt hk]; rfl)).symm
+
 private theorem xor_le_add_nat (a b : ℕ) : a ^^^ b ≤ a + b :=
   (Nat.xor_add_two_mul_land a b) ▸ Nat.le_add_right _ _
+
 private theorem eventually_xor_of_eventually {P : ℕ → Prop} (n : ℕ)
     (h : ∀ᶠ m : ℕ in Filter.atTop, P m) : ∀ᶠ m : ℕ in Filter.atTop, P (n ^^^ m) :=
   let ⟨M, hM⟩ := Filter.eventually_atTop.mp h
@@ -535,6 +622,7 @@ theorem FarStarGT.add_nim_pos {g h : Game.{u}} (hg : FarStarGT g) (hh : FarStarG
       ((lt_of_lt_of_le (Nat.lt_succ_self k) (le_max_right _ _)).trans hpow),
       Nat.xor_xor_cancel_left]
   rwa [add_add_add_comm, hx] at hsum
+
 theorem FarStarGT.add {g h : Game.{u}} (hg : FarStarGT g) (hh : FarStarGT h) : FarStarGT (g + h) :=
   Filter.Eventually.of_forall (hg.add_nim_pos hh)
 
@@ -636,32 +724,42 @@ def FarStarEquiv (g h : Game.{u}) : Prop :=
 theorem farStarEquiv_iff {g h : Game.{u}} : FarStarEquiv g h ↔ ∀ x : Game.{u}, IsShort x →
     ∀ᶠ m : ℕ in Filter.atTop,
       SameOutcome (g + x + nim (m : Ordinal.{u})) (h + x + nim (m : Ordinal.{u})) := Iff.rfl
+
 theorem farStarEquiv_def (g h : Game.{u}) : FarStarEquiv g h = ∀ x : Game.{u}, IsShort x →
     ∀ᶠ m : ℕ in Filter.atTop, SameOutcome (g + x + nim (m : Ordinal.{u}))
       (h + x + nim (m : Ordinal.{u})) := propext farStarEquiv_iff
+
 @[refl] theorem FarStarEquiv.refl (g : Game.{u}) : FarStarEquiv g g :=
   fun _ _ ↦ Filter.Eventually.of_forall fun _ ↦ SameOutcome.refl _
+
 @[symm] theorem FarStarEquiv.symm {g h : Game.{u}} (hgh : FarStarEquiv g h) :
     FarStarEquiv h g := fun x hx ↦ (hgh x hx).mono fun _ hm ↦ hm.symm
+
 @[trans] theorem FarStarEquiv.trans {g h k : Game.{u}} (h₁ : FarStarEquiv g h)
     (h₂ : FarStarEquiv h k) :
     FarStarEquiv g k := fun x hx ↦ ((h₁ x hx).and (h₂ x hx)).mono fun _ ⟨a, b⟩ ↦ a.trans b
+
 theorem FarStarEquiv.neg_congr {g h : Game.{u}} (hgh : FarStarEquiv g h) :
     FarStarEquiv (-g) (-h) := fun x hx ↦ (hgh (-x) (@instIsShortNeg x hx)).mono fun m hm ↦ by
   simpa only [show ∀ a b : Game.{u}, -(a + -x + b) = -a + x + -b from fun _ _ ↦ by
     rw [neg_add_rev, neg_add_rev, neg_neg]; abel, neg_nim] using hm.neg
+
 @[simp, grind =] theorem farStarEquiv_neg_iff {g h : Game.{u}} :
     FarStarEquiv (-g) (-h) ↔ FarStarEquiv g h :=
   ⟨fun h0 ↦ by simpa only [neg_neg] using h0.neg_congr, FarStarEquiv.neg_congr⟩
+
 theorem FarStarEquiv.add_right {g h : Game.{u}} (a : Game.{u}) [IsShort a]
     (hgh : FarStarEquiv g h) : FarStarEquiv (g + a) (h + a) := fun x _ ↦ by
   simpa only [add_assoc] using hgh (a + x) (instIsShortAdd a x)
+
 theorem FarStarEquiv.add_left (a : Game.{u}) [IsShort a] {g h : Game.{u}}
     (hgh : FarStarEquiv g h) : FarStarEquiv (a + g) (a + h) := by
   simpa only [add_comm] using hgh.add_right a
+
 theorem FarStarEquiv.add_congr {g₁ h₁ g₂ h₂ : Game.{u}} [IsShort h₁] [IsShort g₂]
     (h₁e : FarStarEquiv g₁ h₁) (h₂e : FarStarEquiv g₂ h₂) : FarStarEquiv (g₁ + g₂) (h₁ + h₂) :=
   (h₁e.add_right g₂).trans (h₂e.add_left h₁)
+
 theorem FarStarEquiv.sub_congr {g₁ h₁ g₂ h₂ : Game.{u}} [IsShort h₁] [IsShort g₂]
     (h₁e : FarStarEquiv g₁ h₁) (h₂e : FarStarEquiv g₂ h₂) : FarStarEquiv (g₁ - g₂) (h₁ - h₂) :=
   h₁e.add_congr h₂e.neg_congr
@@ -680,8 +778,10 @@ theorem farStarEquiv_nim_zero (n : ℕ) : FarStarEquiv (nim (n : Ordinal.{u})) 0
       rw [zero_add]; exact .of_neg b a
   · exact (h.and (hsame (fun y ↦ ¬ 0 ≤ y ∧ ¬ y ≤ 0) (farStarFuzzy_iff.mp h))).mono
       fun _ ⟨a, b⟩ ↦ by rw [zero_add]; exact .of_fuzzy b a
+
 theorem farStarEquiv_star_zero : FarStarEquiv (star : Game.{u}) 0 := by
   simpa only [Nat.cast_one, nim_one] using farStarEquiv_nim_zero.{u} 1
+
 theorem not_farStarEquiv_up_zero : ¬ FarStarEquiv (up : Game.{u}) 0 := fun h ↦ by
   obtain ⟨m, hm1, hm2, hm3⟩ := ((h 0 inferInstance).and (farStarGT_up.and farStarFuzzy_zero)).exists
   simp only [add_zero, zero_add] at hm1 hm3; exact hm3.1 (hm1.zero_lt_iff.mp hm2).le

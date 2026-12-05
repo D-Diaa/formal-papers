@@ -88,6 +88,7 @@ variable {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A B C : ArtinLocalAl
 @[simp] theorem PolarizedFramedLift.parity_hom_apply (r : PolarizedFramedLift r₀ χ A) (γ : Γ) :
     (r.hom γ).parity = (r₀ γ).parity :=
   congrArg CHTGroup.parity (r.augmentation_map γ)
+
 /-- Two polarized framed liftings over `A` are equal iff their matrix components agree. -/
 theorem PolarizedFramedLift.ext_mat {r₁ r₂ : PolarizedFramedLift r₀ χ A}
     (h : ∀ γ : Γ, (r₁.hom γ).mat = (r₂.hom γ).mat) : r₁ = r₂ := by
@@ -98,6 +99,7 @@ theorem PolarizedFramedLift.ext_mat {r₁ r₂ : PolarizedFramedLift r₀ χ A}
     rw [CHTGroup.mult_eq_of_multiplier (r₁.hom γ), CHTGroup.mult_eq_of_multiplier (r₂.hom γ), hp,
       r₁.multiplier_map γ, r₂.multiplier_map γ]
   exact CHTGroup.ext (h γ) hm hp
+
 /-- Functorial pushforward of polarized framed liftings along `f : A ⟶ B`. -/
 @[expose] def PolarizedFramedLift.map (f : A ⟶ B) (r : PolarizedFramedLift r₀ χ A) :
     PolarizedFramedLift r₀ χ B where
@@ -112,14 +114,17 @@ theorem PolarizedFramedLift.ext_mat {r₁ r₂ : PolarizedFramedLift r₀ χ A}
   multiplier_map γ := by
     rw [MonoidHom.comp_apply, CHTGroup.multiplier_map, r.multiplier_map γ]
     exact Units.ext (f.hom.left.hom.commutes (χ γ).val)
+
 /-- Evaluation of `(PolarizedFramedLift.map f r).hom` at `γ`. -/
 @[simp] theorem PolarizedFramedLift.map_hom_apply (f : A ⟶ B)
     (r : PolarizedFramedLift r₀ χ A) (γ : Γ) :
     (PolarizedFramedLift.map f r).hom γ = CHTGroup.map f.hom.left.hom.toRingHom (r.hom γ) := (rfl)
+
 /-- Pushforward of a polarized framed lifting along `𝟙 A` is the identity. -/
 @[simp] theorem PolarizedFramedLift.map_id (r : PolarizedFramedLift r₀ χ A) :
     PolarizedFramedLift.map (𝟙 A) r = r :=
   PolarizedFramedLift.ext_mat fun _ ↦ GeneralLinearGroup.ext fun _ _ ↦ rfl
+
 /-- Pushforward of polarized framed liftings respects composition in `ArtinLocalAlg Λ k`. -/
 @[simp] theorem PolarizedFramedLift.map_comp (f : A ⟶ B) (f' : B ⟶ C)
     (r : PolarizedFramedLift r₀ χ A) :
@@ -139,6 +144,7 @@ end PolarizedFramedAPI
     ext : 2
     funext r
     exact PolarizedFramedLift.map_comp f g r
+
 /-- Conjugation action of `kerAugmentationGL n A` on `PolarizedFramedLift r₀ χ A` via `ofGL`. -/
 instance instMulActionKerAugmentationGLPolarizedFramedLift (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ)
     (A : ArtinLocalAlg Λ k) : MulAction (kerAugmentationGL n A) (PolarizedFramedLift r₀ χ A) where
@@ -169,10 +175,12 @@ instance instMulActionKerAugmentationGLPolarizedFramedLift (r₀ : Γ →* CHTGr
       (CHTGroup.ofGL u.1 * (CHTGroup.ofGL v.1 * r.hom γ * (CHTGroup.ofGL v.1)⁻¹) *
         (CHTGroup.ofGL u.1)⁻¹).mat
     simp [mul_assoc]
+
 /-- Evaluating `(u • r).hom` at `γ` conjugates `r.hom γ` by `CHTGroup.ofGL u.1`. -/
 @[simp] theorem PolarizedFramedLift.smul_hom_apply {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} (u : kerAugmentationGL n A) (r : PolarizedFramedLift r₀ χ A) (γ : Γ) :
     (u • r).hom γ = CHTGroup.ofGL u.1 * r.hom γ * (CHTGroup.ofGL u.1)⁻¹ := (rfl)
+
 /-- Pushforward of polarized framed liftings is equivariant with respect to
 `mapKerAugmentationGL f`. -/
 @[simp] theorem PolarizedFramedLift.map_smul {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
@@ -180,25 +188,30 @@ instance instMulActionKerAugmentationGLPolarizedFramedLift (r₀ : Γ →* CHTGr
     (r : PolarizedFramedLift r₀ χ A) :
     PolarizedFramedLift.map f (u • r) = mapKerAugmentationGL f u • PolarizedFramedLift.map f r :=
   PolarizedFramedLift.ext_mat fun _ ↦ by simp
+
 /-- Strict $\widehat{\mathrm{GL}}_n(A)$-equivalence of polarized framed liftings. -/
 @[expose]
 def ArePolarizedStrictlyEquivalent {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A : ArtinLocalAlg Λ k}
     (r₁ r₂ : PolarizedFramedLift r₀ χ A) : Prop :=
   ∃ u : kerAugmentationGL n A, u • r₁ = r₂
+
 /-- Unfolding iff for `ArePolarizedStrictlyEquivalent`. -/
 theorem arePolarizedStrictlyEquivalent_iff {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} {r₁ r₂ : PolarizedFramedLift r₀ χ A} :
     ArePolarizedStrictlyEquivalent r₁ r₂ ↔ ∃ u : kerAugmentationGL n A, u • r₁ = r₂ := Iff.rfl
+
 /-- Reflexivity of `ArePolarizedStrictlyEquivalent`. -/
 theorem ArePolarizedStrictlyEquivalent.refl {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} (r : PolarizedFramedLift r₀ χ A) :
     ArePolarizedStrictlyEquivalent r r := ⟨1, one_smul _ r⟩
+
 /-- Symmetry of `ArePolarizedStrictlyEquivalent`. -/
 theorem ArePolarizedStrictlyEquivalent.symm {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} {r₁ r₂ : PolarizedFramedLift r₀ χ A}
     (h : ArePolarizedStrictlyEquivalent r₁ r₂) : ArePolarizedStrictlyEquivalent r₂ r₁ :=
   let ⟨u, hu⟩ := h
   ⟨u⁻¹, by rw [← hu, inv_smul_smul]⟩
+
 /-- Transitivity of `ArePolarizedStrictlyEquivalent`. -/
 theorem ArePolarizedStrictlyEquivalent.trans {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} {r₁ r₂ r₃ : PolarizedFramedLift r₀ χ A}
@@ -207,6 +220,7 @@ theorem ArePolarizedStrictlyEquivalent.trans {r₀ : Γ →* CHTGroup n k} {χ :
   let ⟨u, hu⟩ := h₁₂
   let ⟨v, hv⟩ := h₂₃
   ⟨v * u, by rw [mul_smul, hu, hv]⟩
+
 /-- Functoriality of `ArePolarizedStrictlyEquivalent` along morphisms in `ArtinLocalAlg Λ k`. -/
 theorem ArePolarizedStrictlyEquivalent.map {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A B : ArtinLocalAlg Λ k} (f : A ⟶ B) {r₁ r₂ : PolarizedFramedLift r₀ χ A}
@@ -214,6 +228,7 @@ theorem ArePolarizedStrictlyEquivalent.map {r₀ : Γ →* CHTGroup n k} {χ : �
     ArePolarizedStrictlyEquivalent (PolarizedFramedLift.map f r₁) (PolarizedFramedLift.map f r₂) :=
   let ⟨u, hu⟩ := h
   ⟨mapKerAugmentationGL f u, by rw [← hu, PolarizedFramedLift.map_smul]⟩
+
 /-- Setoid of polarized strict equivalence on `PolarizedFramedLift r₀ χ A`. -/
 @[expose]
 def polarizedStrictEquivSetoid (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) (A : ArtinLocalAlg Λ k) :
@@ -223,30 +238,36 @@ def polarizedStrictEquivSetoid (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ)
     ⟨ArePolarizedStrictlyEquivalent.refl,
      ArePolarizedStrictlyEquivalent.symm,
      ArePolarizedStrictlyEquivalent.trans⟩
+
 /-- Polarized deformations `Def^{pol}_{r₀, χ}(A)` modulo strict $\widehat{\mathrm{GL}}_n(A)$-action.
 -/
 @[expose]
 def PolarizedDeformation (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) (A : ArtinLocalAlg Λ k) : Type _ :=
   Quotient (polarizedStrictEquivSetoid r₀ χ A)
+
 /-- Equivalence class of a polarized framed lifting in `PolarizedDeformation r₀ χ A`. -/
 @[expose] def PolarizedDeformation.mk {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A : ArtinLocalAlg Λ k}
     (r : PolarizedFramedLift r₀ χ A) : PolarizedDeformation r₀ χ A :=
   Quotient.mk (polarizedStrictEquivSetoid r₀ χ A) r
+
 /-- Surjectivity of `PolarizedDeformation.mk`. -/
 theorem PolarizedDeformation.mk_surjective {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} :
     Function.Surjective (PolarizedDeformation.mk (r₀ := r₀) (χ := χ) (A := A)) :=
   Quotient.mk_surjective
+
 /-- Equality of deformation classes iff `ArePolarizedStrictlyEquivalent`. -/
 @[simp] theorem PolarizedDeformation.mk_eq_mk_iff {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
     {A : ArtinLocalAlg Λ k} {r₁ r₂ : PolarizedFramedLift r₀ χ A} :
     PolarizedDeformation.mk r₁ = PolarizedDeformation.mk r₂ ↔
       ArePolarizedStrictlyEquivalent r₁ r₂ := Quotient.eq
+
 /-- Pushforward of polarized deformations along `f : A ⟶ B`. -/
 @[expose]
 def PolarizedDeformation.map {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A B : ArtinLocalAlg Λ k}
     (f : A ⟶ B) : PolarizedDeformation r₀ χ A → PolarizedDeformation r₀ χ B :=
   Quotient.map (PolarizedFramedLift.map f) fun _ _ h ↦ h.map f
+
 /-- Covariant polarized deformation functor `Def^{pol}_{r₀, χ} : ArtinLocalAlg Λ k ⥤ Type _`. -/
 @[expose] def polarizedDeformationFunctor (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) :
     ArtinLocalAlg Λ k ⥤ Type _ where
@@ -260,10 +281,12 @@ def PolarizedDeformation.map {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {
     ext x
     obtain ⟨r, rfl⟩ := PolarizedDeformation.mk_surjective x
     exact congrArg PolarizedDeformation.mk (PolarizedFramedLift.map_comp f g r)
+
 /-- Surjective quotient natural transformation `Lift^{pol}_{r₀, χ} ⟶ Def^{pol}_{r₀, χ}`. -/
 @[expose] def toPolarizedDeformationNatTrans (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) :
     polarizedFramedFunctor (Λ := Λ) r₀ χ ⟶ polarizedDeformationFunctor (Λ := Λ) r₀ χ where
   app _ := TypeCat.ofHom PolarizedDeformation.mk
+
 /-- Evaluation of `toPolarizedDeformationNatTrans`. -/
 @[simp] theorem toPolarizedDeformationNatTrans_app_apply (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ)
     (A : ArtinLocalAlg Λ k) (r : PolarizedFramedLift r₀ χ A) :
@@ -281,6 +304,7 @@ section SchlessingerPolarized
     rw [ArtinLocalAlg.augmentation_residue]
     exact CHTGroup.ext (GeneralLinearGroup.ext fun _ _ ↦ rfl) (Units.ext rfl) rfl
   multiplier_map γ := (DFunLike.congr_fun hχ.out γ).symm
+
 /-- Uniqueness of polarized framed liftings over `residue Λ k`. -/
 instance instSubsingletonResiduePolarizedFramedLift (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) :
     Subsingleton (PolarizedFramedLift r₀ χ (ArtinLocalAlg.residue Λ k)) :=
@@ -289,12 +313,14 @@ instance instSubsingletonResiduePolarizedFramedLift (r₀ : Γ →* CHTGroup n k
     have h₂ := congrArg CHTGroup.mat (r₂.augmentation_map γ)
     rw [ArtinLocalAlg.augmentation_residue] at h₁ h₂
     exact h₁.trans h₂.symm⟩
+
 /-- `polarizedFramedFunctor r₀ χ` satisfies Schlessinger's `(H_0)`. -/
 scoped instance instIsPredeformationFunctorPolarizedFramedFunctor (r₀ : Γ →* CHTGroup n k)
     (χ : Γ →* Λˣ)
     [Fact ((Units.map (algebraMap Λ k).toMonoidHom).comp χ = CHTGroup.multiplier.comp r₀)] :
     IsPredeformationFunctor (polarizedFramedFunctor (Λ := Λ) r₀ χ) :=
   ⟨⟨residuePolarizedFramedLift r₀ χ⟩, instSubsingletonResiduePolarizedFramedLift r₀ χ⟩
+
 /-- `polarizedDeformationFunctor r₀ χ` satisfies Schlessinger's `(H_0)`. -/
 scoped instance instIsPredeformationFunctorPolarizedDeformationFunctor (r₀ : Γ →* CHTGroup n k)
     (χ : Γ →* Λˣ)
@@ -305,6 +331,7 @@ scoped instance instIsPredeformationFunctorPolarizedDeformationFunctor (r₀ : �
      obtain ⟨r₁, rfl⟩ := PolarizedDeformation.mk_surjective x₁
      obtain ⟨r₂, rfl⟩ := PolarizedDeformation.mk_surjective x₂
      rw [Subsingleton.elim r₁ r₂]⟩⟩
+
 /-- Fiber-product equivalence on `PolarizedFramedLift r₀ χ`. -/
 @[expose] def polarizedFramedPullbackEquiv (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ)
     {A' A'' A : ArtinLocalAlg Λ k} (f : A' ⟶ A) (g : A'' ⟶ A)
@@ -369,10 +396,12 @@ scoped instance instIsPredeformationFunctorPolarizedDeformationFunctor (r₀ : �
       map_pullbackFst_chtPullbackMulEquiv_symm n f g hg _)
     (PolarizedFramedLift.ext <| MonoidHom.ext fun _ ↦
       map_pullbackSnd_chtPullbackMulEquiv_symm n f g hg _)
+
 /-- `polarizedFramedFunctor r₀ χ` preserves all surjective pullbacks. -/
 scoped instance instPreservesSurjectivePullbacksPolarizedFramedFunctor (r₀ : Γ →* CHTGroup n k)
     (χ : Γ →* Λˣ) : PreservesSurjectivePullbacks (polarizedFramedFunctor (Λ := Λ) r₀ χ) :=
   ⟨fun f g hg ↦ (polarizedFramedPullbackEquiv r₀ χ f g hg).bijective⟩
+
 /-- `polarizedDeformationFunctor r₀ χ` satisfies `HasSurjectivePullbackLifting` (hence `(H_1)`). -/
 scoped instance instHasSurjectivePullbackLiftingPolarizedDeformationFunctor
     (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) :
@@ -396,6 +425,7 @@ scoped instance instHasSurjectivePullbackLiftingPolarizedDeformationFunctor
       (congrArg PolarizedDeformation.mk hz1)
       ((congrArg PolarizedDeformation.mk hz2).trans
         (PolarizedDeformation.mk_eq_mk_iff.mpr ⟨u''⁻¹, inv_smul_smul u'' r''⟩)))⟩⟩
+
 private theorem polarizedDeformationPullbackBijective_of_centralizer_surj
     (r₀ : Γ →* CHTGroup n k) (χ : Γ →* Λˣ) {A' A'' A : ArtinLocalAlg Λ k}
     (f : A' ⟶ A) (g : A'' ⟶ A) (hg : Function.Surjective g.hom.left.hom)
@@ -440,6 +470,7 @@ private theorem polarizedDeformationPullbackBijective_of_centralizer_surj
   · change PolarizedFramedLift.map (ArtinLocalAlg.pullbackSnd f g hg) (u • z₁) = _
     rw [PolarizedFramedLift.map_smul, mapKerAugmentationGL_pullbackSnd_symm]
     exact hu''tilde
+
 /-- `polarizedDeformationFunctor r₀ χ` unconditionally satisfies Schlessinger's `(H_2)`. -/
 scoped instance instSatisfiesH2PolarizedDeformationFunctor (r₀ : Γ →* CHTGroup n k)
     (χ : Γ →* Λˣ) :
@@ -448,6 +479,7 @@ scoped instance instSatisfiesH2PolarizedDeformationFunctor (r₀ : Γ →* CHTGr
     (ArtinLocalAlg.toResidue A') (ArtinLocalAlg.toResidue (ArtinLocalAlg.dualNumbers Λ k))
     (ArtinLocalAlg.toResidue_surjective _) fun _ w _ ↦
       ⟨1, one_smul _ _, (map_one _).trans (Subsingleton.elim 1 w)⟩⟩
+
 omit [DecidableEq n] [Fintype n] in
 private lemma exists_smul_socle_polarized {R : Type*} [CommRing R] (I : Ideal R) :
     ∀ (m : ℕ) {X : Matrix n n R}, (∀ s ∈ I ^ m, s • X = 0) → X ≠ 0 →
@@ -466,12 +498,14 @@ private lemma exists_smul_socle_polarized {R : Type*} [CommRing R] (I : Ideal R)
         exact ⟨s, hsX, fun a ha ↦ by
           rw [smul_smul, mul_comm]
           exact hm (s * a) (pow_succ I m ▸ Ideal.mul_mem_mul hs ha)⟩
+
 private def polArtinSocle (A : ArtinLocalAlg Λ k) : Submodule A.obj.left A.obj.left where
   carrier := { z : A.obj.left | ∀ m ∈ maximalIdeal A.obj.left, m * z = 0 }
   zero_mem' m _ := mul_zero m
   add_mem' {x y} hx hy m hm := by rw [mul_add, hx m hm, hy m hm, add_zero]
   smul_mem' c {x} hx m hm := by
     rw [smul_eq_mul, ← mul_assoc, mul_comm m c, mul_assoc, hx m hm, mul_zero]
+
 private lemma mul_eq_surjInv_polArtinSocle {A : ArtinLocalAlg Λ k} (a : A.obj.left)
     (z : polArtinSocle A) :
     a * z.1 = Function.surjInv A.augmentation_surjective (A.augmentation a) * z.1 := by
@@ -480,6 +514,7 @@ private lemma mul_eq_surjInv_polArtinSocle {A : ArtinLocalAlg Λ k} (a : A.obj.l
     rw [← A.augmentation_eq_zero_iff, map_sub, Function.surjInv_eq A.augmentation_surjective,
       sub_self]
   exact sub_eq_zero.mp (by simpa [sub_mul] using z.2 _ hm)
+
 private noncomputable instance instModulePolArtinSocle (A : ArtinLocalAlg Λ k) :
     Module k (polArtinSocle A) where
   smul c z := ⟨Function.surjInv A.augmentation_surjective c * z.1, (polArtinSocle A).smul_mem _ z.2⟩
@@ -507,6 +542,7 @@ private noncomputable instance instModulePolArtinSocle (A : ArtinLocalAlg Λ k) 
   zero_smul z := Subtype.ext <| by
     change Function.surjInv A.augmentation_surjective 0 * z.1 = 0
     rw [← map_zero A.augmentation, ← mul_eq_surjInv_polArtinSocle, zero_mul]
+
 omit [DecidableEq n] in
 private lemma mul_socle_mul_mem {A : ArtinLocalAlg Λ k}
     (G H : Matrix n n A.obj.left) (Z : n → n → polArtinSocle A) (i j : n) :
@@ -516,6 +552,7 @@ private lemma mul_socle_mul_mem {A : ArtinLocalAlg Λ k}
   refine Finset.sum_eq_zero fun l _ ↦ Finset.sum_eq_zero fun q _ ↦ ?_
   have hz := (Z q l).2 m hm
   linear_combination (G i q * H l j) * hz
+
 private lemma phi_mul_socle_mul {A : ArtinLocalAlg Λ k} (φ : Module.Dual k (polArtinSocle A))
     (G H : Matrix n n A.obj.left) (Z : n → n → polArtinSocle A) (i j : n) :
     φ ⟨(G * Matrix.of (fun a b ↦ (Z a b).1) * H) i j, mul_socle_mul_mem G H Z i j⟩ =
@@ -545,6 +582,7 @@ private lemma phi_mul_socle_mul {A : ArtinLocalAlg Λ k} (φ : Module.Dual k (po
   change A.augmentation (G i q) * A.augmentation (H l j) * φ (Z q l) =
     A.augmentation (G i q) * φ (Z q l) * A.augmentation (H l j)
   ring
+
 /-- **Artinian socle centralizer rigidity for polarized framed lifts**: if
 `PolarizedCentralizerTrivial r₀` holds, then `kerAugmentationGL n A` acts freely on
 `PolarizedFramedLift r₀ χ A`. -/
@@ -652,6 +690,7 @@ theorem smul_polarizedFramedLift_eq_self_iff_of_polarizedCentralizerTrivial
       exact congrArg φ (Subtype.ext (congrFun (congrFun hYconj i) j))
   have hYbar0 := hcent Ybar hYbar_fixed
   exact hφ (by simpa [Ybar] using congrFun (congrFun hYbar0 i₁) j₁)
+
 /-- Under `PolarizedCentralizerTrivial r₀`, `polarizedDeformationFunctor r₀ χ` preserves all
 surjective pullbacks. -/
 theorem preservesSurjectivePullbacks_polarizedDeformationFunctor_of_polarizedCentralizerTrivial
@@ -660,6 +699,7 @@ theorem preservesSurjectivePullbacks_polarizedDeformationFunctor_of_polarizedCen
   ⟨fun f g hg ↦ polarizedDeformationPullbackBijective_of_centralizer_surj r₀ χ f g hg
     fun r'' w hw ↦ ⟨1, one_smul _ r'', (map_one _).trans
       ((smul_polarizedFramedLift_eq_self_iff_of_polarizedCentralizerTrivial hcent _ w).mp hw).symm⟩⟩
+
 /-- Under `PolarizedCentralizerTrivial r₀`, `polarizedDeformationFunctor r₀ χ` satisfies `(H_4)`. -/
 theorem satisfiesH4_polarizedDeformationFunctor_of_polarizedCentralizerTrivial
     {r₀ : Γ →* CHTGroup n k} (χ : Γ →* Λˣ) (hcent : PolarizedCentralizerTrivial r₀) :
@@ -667,6 +707,7 @@ theorem satisfiesH4_polarizedDeformationFunctor_of_polarizedCentralizerTrivial
   let _ := preservesSurjectivePullbacks_polarizedDeformationFunctor_of_polarizedCentralizerTrivial
     (Λ := Λ) χ hcent
   infer_instance
+
 private def evenFramedLift {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A : ArtinLocalAlg Λ k}
     (r : PolarizedFramedLift r₀ χ A) : FramedLift (evenRep r₀) A where
   hom :=
@@ -682,6 +723,7 @@ private def evenFramedLift {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ} {A 
         rw [map_mul, CHTGroup.mul_mat, h₁]
         simp }
   augmentation_map γ := congrArg CHTGroup.mat (r.augmentation_map γ.1)
+
 /-- Over a field `k` with `(2 : k) ≠ 0`, if `evenRep r₀` has scalar centralizer, then
 `polarizedDeformationFunctor r₀ χ` satisfies Schlessinger's `(H_4)`. -/
 theorem satisfiesH4_polarizedDeformationFunctor_of_hasScalarCentralizer_evenRep
@@ -753,6 +795,7 @@ private theorem ofGL_oneAddEps_mul_base_mul (r₀ : Γ →* CHTGroup n k)
     mul_assoc, ← mul_assoc b₁, hconj]
   simp only [← mul_assoc, ← map_mul CHTGroup.ofGL, GeneralLinearGroup.oneAddEps_add]
   rfl
+
 private theorem ofGL_oneAddEps_conj_mul_base (r₀ : Γ →* CHTGroup n k)
     (Y X : Matrix n n k) (γ : Γ) :
     CHTGroup.ofGL (R := k[ε]) (GeneralLinearGroup.oneAddEps Y) *
@@ -769,6 +812,7 @@ private theorem ofGL_oneAddEps_conj_mul_base (r₀ : Γ →* CHTGroup n k)
     eq_mul_of_mul_inv_eq (CHTGroup.map_inlHom_mul_ofGL_oneAddEps_mul_inv (r₀ γ) (-Y))
   rw [← map_inv CHTGroup.ofGL, GeneralLinearGroup.inv_oneAddEps, mul_assoc, mul_assoc _ b, hconj]
   simp only [← mul_assoc, ← map_mul CHTGroup.ofGL, GeneralLinearGroup.oneAddEps_add]
+
 /-- Infinitesimal lift $\Gamma \to^* \mathcal{G}_n(k[\varepsilon])$ attached to a polarized
 $1$-cocycle $z \in Z^1(\Gamma, \mathrm{ad}(r_0))$. -/
 @[expose] def polarizedInfinitesimalLiftOfCocycle (r₀ : Γ →* CHTGroup n k)
@@ -785,6 +829,7 @@ $1$-cocycle $z \in Z^1(\Gamma, \mathrm{ad}(r_0))$. -/
         (z.1 γ₁).toMatrix + chtAdjointAction (r₀ γ₁) (z.1 γ₂).toMatrix :=
       congrArg PolarizedAdjointModule.toMatrix (z.2 γ₁ γ₂)
     rw [ofGL_oneAddEps_mul_base_mul, hzc]
+
 private theorem map_fstHom_polarizedInfinitesimalLiftOfCocycle (r₀ : Γ →* CHTGroup n k)
     (z : NumberTheory.oneCocycleSubmodule k Γ (PolarizedAdjointModule r₀)) (γ : Γ) :
     CHTGroup.map (TrivSqZeroExt.fstHom k k k : k[ε] →+* k)
@@ -803,6 +848,7 @@ private theorem fst_polarizedInfinitesimalLiftOfCocycle {r₀ : Γ →* CHTGroup
     ((polarizedInfinitesimalLiftOfCocycle r₀ z γ).mat.val i j).fst = (r₀ γ).mat.val i j :=
   congrArg (fun x : CHTGroup n k ↦ x.mat.val i j)
     (map_fstHom_polarizedInfinitesimalLiftOfCocycle r₀ z γ)
+
 private theorem snd_polarizedInfinitesimalLiftOfCocycle {r₀ : Γ →* CHTGroup n k}
     (z : NumberTheory.oneCocycleSubmodule k Γ (PolarizedAdjointModule r₀)) (γ : Γ) (i j : n) :
     ((polarizedInfinitesimalLiftOfCocycle r₀ z γ).mat.val i j).snd =
@@ -812,10 +858,12 @@ private theorem snd_polarizedInfinitesimalLiftOfCocycle {r₀ : Γ →* CHTGroup
   rw [add_mul, one_mul, Matrix.add_apply, snd_add, Matrix.map_apply, snd_inl, zero_add,
     Matrix.mul_apply, Matrix.mul_apply, TrivSqZeroExt.snd_sum]
   exact Finset.sum_congr rfl fun l _ ↦ by simp
+
 private theorem dualNumbers_aug_eq_fstHom :
     ((ArtinLocalAlg.dualNumbers Λ k).augmentation.toRingHom : k[ε] →+* k) =
       (TrivSqZeroExt.fstHom k k k).toRingHom :=
   congrArg AlgHom.toRingHom (ArtinLocalAlg.augmentation_dualNumbers (Λ := Λ) (k := k))
+
 /-- Underlying homomorphism `Γ →* CHTGroup n k[ε]` of a polarized framed lifting over
 `dualNumbers Λ k`. -/
 @[expose] def PolarizedFramedLift.dualHom {r₀ : Γ →* CHTGroup n k} {χ : Γ →* Λˣ}
@@ -850,6 +898,7 @@ $z \in Z^1(\Gamma, \mathrm{ad}(r_0))$. -/
       ((ArtinLocalAlg.fromResidueDualNumbers_hom_left_hom_apply
         (algebraMap Λ k (χ γ).val)).symm.trans
         ((ArtinLocalAlg.fromResidueDualNumbers Λ k).hom.left.hom.commutes (χ γ).val)))
+
 private theorem eq_ofGL_oneAddEps_mul_inl
     (r : PolarizedFramedLift r₀ χ (ArtinLocalAlg.dualNumbers Λ k)) (γ : Γ) :
     r.dualHom γ =
@@ -901,6 +950,7 @@ private theorem eq_ofGL_oneAddEps_mul_inl
     CHTGroup.ext (GeneralLinearGroup.eq_oneAddEps_map_snd_of_map_fstHom_eq_one hw_mat_aug)
       hw_mult hw_par
   exact (inv_mul_cancel_right rD b).symm.trans (congrArg (· * b) hw_eq)
+
 /-- Inverse $1$-cocycle in $Z^1(\Gamma, \mathrm{ad}(r_0))$ extracted from a polarized framed
 lifting over `dualNumbers Λ k`. -/
 @[expose] def cocycleOfPolarizedDualLift
@@ -918,6 +968,7 @@ lifting over `dualNumbers Λ k`. -/
         GeneralLinearGroup.oneAddEps (X γ₁ + chtAdjointAction (r₀ γ₁) (X γ₂)) := by
       simpa only [CHTGroup.ofGL_mat] using congrArg CHTGroup.mat (mul_right_cancel h12)
     exact GeneralLinearGroup.oneAddEps_injective hmat⟩
+
 /-- **Polarized framed tangent isomorphism**: canonical $k$-linear equivalence
 $Z^1(\Gamma, \mathrm{ad}(r_0)) \simeq_k t_{\mathrm{Lift}^{\mathrm{pol}}_{r_0, \chi}}$. -/
 @[expose] noncomputable def polarizedFramedTangentEquiv :
@@ -1001,6 +1052,7 @@ $Z^1(\Gamma, \mathrm{ad}(r_0)) \simeq_k t_{\mathrm{Lift}^{\mathrm{pol}}_{r_0, \c
     change polarizedDualLiftOfCocycle (Λ := Λ) r₀ χ (cocycleOfPolarizedDualLift (Λ := Λ) r₀ χ r) = r
     exact PolarizedFramedLift.ext <| MonoidHom.ext fun γ ↦
       (eq_ofGL_oneAddEps_mul_inl r₀ χ r γ).symm
+
 /-- Explicit dual-number formula for `polarizedFramedTangentEquiv r₀ χ z`. -/
 @[simp] theorem polarizedFramedTangentEquiv_apply_hom
     (z : NumberTheory.oneCocycleSubmodule k Γ (PolarizedAdjointModule r₀)) (γ : Γ) :
@@ -1008,6 +1060,7 @@ $Z^1(\Gamma, \mathrm{ad}(r_0)) \simeq_k t_{\mathrm{Lift}^{\mathrm{pol}}_{r_0, \c
         PolarizedFramedLift r₀ χ (ArtinLocalAlg.dualNumbers Λ k)).hom γ : CHTGroup n k[ε]) =
       CHTGroup.ofGL (R := k[ε]) (GeneralLinearGroup.oneAddEps (z.1 γ).toMatrix) *
         CHTGroup.map (S := k[ε]) (TrivSqZeroExt.inlHom k k) (r₀ γ) := (rfl)
+
 /-- Two framed tangent lifts $r_{z_1}, r_{z_2}$ are polarized strictly equivalent iff
 $z_2 - z_1 \in B^1(\Gamma, \mathrm{ad}(r_0))$. -/
 theorem arePolarizedStrictlyEquivalent_framedTangent_iff
@@ -1083,6 +1136,7 @@ theorem arePolarizedStrictlyEquivalent_framedTangent_iff
       rw [hYγ]
     rw [PolarizedFramedLift.smul_hom_apply]
     exact hgoal
+
 /-- Surjectivity of the differential of `toPolarizedDeformationNatTrans` composed with
 `polarizedFramedTangentEquiv`. -/
 theorem surjective_toPolarizedDefTangentComp :
@@ -1095,6 +1149,7 @@ theorem surjective_toPolarizedDefTangentComp :
   rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
     tangentLinearMap_apply_toDualNumbers, toPolarizedDeformationNatTrans_app_apply]
   exact hr
+
 /-- Kernel identification for the differential of `toPolarizedDeformationNatTrans` composed with
 `polarizedFramedTangentEquiv`. -/
 theorem ker_toPolarizedDefTangentComp :
@@ -1124,6 +1179,7 @@ theorem ker_toPolarizedDefTangentComp :
     rw [h0, hz, PolarizedDeformation.mk_eq_mk_iff]
   rw [hzero, TangentSpace.ext_iff, hmk]
   exact (arePolarizedStrictlyEquivalent_framedTangent_iff (Λ := Λ) r₀ χ 0 z).trans (by simp)
+
 /-- **Polarized deformation tangent isomorphism**: canonical $k$-linear equivalence
 $H^1(\Gamma, \mathrm{ad}(r_0)) \simeq_k t_{\mathrm{Def}^{\mathrm{pol}}_{r_0, \chi}}$. -/
 @[expose] noncomputable def polarizedDeformationTangentEquiv :
@@ -1135,6 +1191,7 @@ $H^1(\Gamma, \mathrm{ad}(r_0)) \simeq_k t_{\mathrm{Def}^{\mathrm{pol}}_{r_0, \ch
     (((tangentLinearMap (toPolarizedDeformationNatTrans (Λ := Λ) r₀ χ)).comp
       (polarizedFramedTangentEquiv (Λ := Λ) r₀ χ).toLinearMap).quotKerEquivOfSurjective
       (surjective_toPolarizedDefTangentComp (Λ := Λ) r₀ χ))
+
 /-- Evaluation of `polarizedDeformationTangentEquiv` on a cocycle class `[z]`. -/
 theorem polarizedDeformationTangentEquiv_apply_mk
     (z : NumberTheory.oneCocycleSubmodule k Γ (PolarizedAdjointModule r₀)) :
@@ -1188,6 +1245,7 @@ variable {Λ : Type*} [CommRing Λ] {k : Type*} [Field k] [Algebra Λ k]
       augmentation_map γ := congrArg CHTGroup.mat (r.augmentation_map γ) }
   left_inv _ := FramedLift.ext rfl
   right_inv _ := PolarizedFramedLift.ext_mat fun _ ↦ rfl
+
 /-- Natural isomorphism between `framedDeformationFunctor ρ₀` and
 `polarizedFramedFunctor (CHTGroup.ofGL.comp ρ₀) 1`. -/
 @[expose] def ofGLPolarizedFramedNatIso (ρ₀ : Γ →* GeneralLinearGroup n k) :
@@ -1199,6 +1257,7 @@ variable {Λ : Type*} [CommRing Λ] {k : Type*} [Field k] [Algebra Λ k]
       ext : 2
       funext ρ
       exact PolarizedFramedLift.ext_mat fun γ ↦ FramedLift.map_hom_apply f ρ γ)
+
 /-- Equivalence between `Deformation ρ₀ A` and `PolarizedDeformation (ofGL.comp ρ₀) 1 A`. -/
 @[expose] def ofGLPolarizedDeformationEquiv (ρ₀ : Γ →* GeneralLinearGroup n k)
     (A : ArtinLocalAlg Λ k) :
@@ -1232,6 +1291,7 @@ variable {Λ : Type*} [CommRing Λ] {k : Type*} [Field k] [Algebra Λ k]
   right_inv x := by
     obtain ⟨r, rfl⟩ := PolarizedDeformation.mk_surjective x
     exact congrArg PolarizedDeformation.mk ((ofGLPolarizedFramedEquiv ρ₀ A).apply_symm_apply r)
+
 /-- Natural isomorphism between `deformationFunctor ρ₀` and
 `polarizedDeformationFunctor (CHTGroup.ofGL.comp ρ₀) 1`. -/
 @[expose] def ofGLPolarizedDeformationNatIso (ρ₀ : Γ →* GeneralLinearGroup n k) :
@@ -1255,12 +1315,14 @@ theorem satisfiesH4_zmodTwoJRep_rat : SatisfiesH4 (polarizedDeformationFunctor (
     (zmodTwoJRep (Fin 1) ℚ) (CHTGroup.multiplier.comp (zmodTwoJRep (Fin 1) ℚ))) :=
   satisfiesH4_polarizedDeformationFunctor_of_polarizedCentralizerTrivial _
     polarizedCentralizerTrivial_zmodTwoJRep_rat
+
 /-- Concrete Schlessinger `(H_4)` producer #2: rank-two infinite-dihedral `dihedralPolarizedRep ℚ`.
 -/
 theorem satisfiesH4_dihedralPolarizedRep_rat : SatisfiesH4 (polarizedDeformationFunctor (Λ := ℚ)
     (dihedralPolarizedRep ℚ) (CHTGroup.multiplier.comp (dihedralPolarizedRep ℚ))) :=
   satisfiesH4_polarizedDeformationFunctor_of_polarizedCentralizerTrivial _
     polarizedCentralizerTrivial_dihedralPolarizedRep_rat
+
 /-- Closed ground `PolarizedFramedLift` #1: residue-field lift of `zmodTwoJRep (Fin 1) ℚ`. -/
 @[expose] noncomputable def zmodTwoResiduePolarizedLift :
     PolarizedFramedLift (zmodTwoJRep (Fin 1) ℚ)
@@ -1269,6 +1331,7 @@ theorem satisfiesH4_dihedralPolarizedRep_rat : SatisfiesH4 (polarizedDeformation
       (CHTGroup.multiplier.comp (zmodTwoJRep (Fin 1) ℚ)) =
       CHTGroup.multiplier.comp (zmodTwoJRep (Fin 1) ℚ)) := ⟨rfl⟩
   residuePolarizedFramedLift _ _
+
 /-- Closed ground `PolarizedFramedLift` #2: zero-cocycle lift of `zmodTwoJRep (Fin 2) ℚ`. -/
 @[expose] noncomputable def zmodTwoDualZeroPolarizedLift :
     PolarizedFramedLift (zmodTwoJRep (Fin 2) ℚ)
@@ -1277,6 +1340,7 @@ theorem satisfiesH4_dihedralPolarizedRep_rat : SatisfiesH4 (polarizedDeformation
       (CHTGroup.multiplier.comp (zmodTwoJRep (Fin 2) ℚ)) =
       CHTGroup.multiplier.comp (zmodTwoJRep (Fin 2) ℚ)) := ⟨rfl⟩
   (polarizedFramedTangentEquiv (Λ := ℚ) _ _ 0).val
+
 /-- Closed ground `PolarizedFramedLift` #3: coboundary lift of `zmodTwoJRep (Fin 2) ℚ`. -/
 @[expose] noncomputable def zmodTwoDualCoboundaryPolarizedLift :
     PolarizedFramedLift (zmodTwoJRep (Fin 2) ℚ)
@@ -1288,10 +1352,12 @@ theorem satisfiesH4_dihedralPolarizedRep_rat : SatisfiesH4 (polarizedDeformation
   (polarizedFramedTangentEquiv (Λ := ℚ) r₀ (CHTGroup.multiplier.comp r₀)
     ⟨NumberTheory.principalOneCoboundary _ X,
       NumberTheory.isOneCocycle_principalOneCoboundary X⟩).val
+
 /-- Closed ground `ArePolarizedStrictlyEquivalent` witness #1 on `residue ℚ ℚ`. -/
 theorem arePolarizedStrictlyEquivalent_zmodTwoResidue :
     ArePolarizedStrictlyEquivalent zmodTwoResiduePolarizedLift zmodTwoResiduePolarizedLift :=
   ArePolarizedStrictlyEquivalent.refl _
+
 /-- Closed ground `ArePolarizedStrictlyEquivalent` witness #2 on `dualNumbers ℚ ℚ`. -/
 theorem arePolarizedStrictlyEquivalent_zmodTwoDualCoboundary :
     ArePolarizedStrictlyEquivalent zmodTwoDualZeroPolarizedLift
@@ -1307,6 +1373,7 @@ theorem arePolarizedStrictlyEquivalent_zmodTwoDualCoboundary :
   refine (arePolarizedStrictlyEquivalent_framedTangent_iff (Λ := ℚ) r₀ χ 0 z).mpr ?_
   rw [Submodule.coe_zero, sub_zero, NumberTheory.mem_oneCoboundarySubmodule_iff]
   exact ⟨X, rfl⟩
+
 /-- Concrete nontrivial positive witness over `dualNumbers ℚ ℚ`: two distinct polarized framed
 liftings of `zmodTwoJRep (Fin 2) ℚ` that are polarized strictly equivalent. -/
 theorem exists_arePolarizedStrictlyEquivalent_and_ne :
@@ -1343,6 +1410,7 @@ theorem exists_arePolarizedStrictlyEquivalent_and_ne :
   simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.one_apply_eq] at h00
   have h2 : (2 : ℚ) = 0 := by linear_combination -h00
   exact two_ne_zero h2
+
 /-- Concrete negative witness over `dualNumbers ℚ ℚ`: two polarized framed liftings of
 `1 : Multiplicative ℤ →* CHTGroup (Fin 1) ℚ` that are not polarized strictly equivalent. -/
 theorem exists_not_arePolarizedStrictlyEquivalent :
@@ -1382,6 +1450,7 @@ theorem exists_not_arePolarizedStrictlyEquivalent :
     simp
   rw [hz1] at h1
   exact one_ne_zero h1.symm
+
 /-- **Sharpness of centralizer control for `(H_4)`**: over every field `k`, the polarized
 deformation functor of the trivial rank-two representation `1 : Multiplicative ℤ →* CHTGroup
 (Fin 2) k` with trivial multiplier `1` fails Schlessinger's Condition `(H_4)`. -/

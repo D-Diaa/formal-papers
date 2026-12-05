@@ -59,6 +59,7 @@ open _root_.Matrix
 noncomputable section
 
 private abbrev SpGroup (d : ℕ) := unitary (Matrix (Fin d) (Fin d) ℍ[ℝ])
+
 private abbrev S3 := Metric.sphere (0 : ℍ[ℝ]) 1
 
 private theorem map_coe_mul_map_coe_local {m n p : Type*} [Fintype n] (M : Matrix m n ℝ)

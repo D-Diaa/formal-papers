@@ -40,10 +40,12 @@ section HilbertCubeLpRealization
 private lemma abs_sub_le_one_of_mem_Icc {a b : ℝ} (ha : a ∈ Icc 0 1) (hb : b ∈ Icc 0 1) :
     |a - b| ≤ 1 :=
   abs_le.mpr ⟨by linarith [ha.1, hb.2], by linarith [hb.1, ha.2]⟩
+
 private lemma exists_two_inv_pow_lt {δ : ℝ} (hδ : 0 < δ) : ∃ N : ℕ, (2 : ℝ)⁻¹ ^ N < δ := by
   have h0 : Tendsto (fun N : ℕ ↦ (2 : ℝ)⁻¹ ^ N) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
   obtain ⟨N, hN⟩ := eventually_atTop.mp ((tendsto_order.mp h0).2 δ hδ); exact ⟨N, hN N le_rfl⟩
+
 /-- For every $z : \mathbb{N} \to [0, 1]$, $n \mapsto 2^{-n} z_n$ lies in $\ell^\infty$. -/
 theorem memℓp_two_inv_pow_mul (z : ℕ → Icc (0 : ℝ) 1) :
     Memℓp (fun n : ℕ ↦ (2 : ℝ)⁻¹ ^ n * (z n : ℝ)) ⊤ := by
@@ -51,25 +53,33 @@ theorem memℓp_two_inv_pow_mul (z : ℕ → Icc (0 : ℝ) 1) :
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) (z n).2.1)]
   exact (mul_le_mul (pow_le_one₀ (by norm_num) (by norm_num)) (z n).2.2 (z n).2.1
     zero_le_one).trans_eq (one_mul 1)
+
 /-- Scaled Hilbert-cube map $\iota_\infty(z)_n := 2^{-n} z_n$ into $\ell^\infty(\mathbb{N})$. -/
 noncomputable def hilbertCubeToLp (z : ℕ → Icc (0 : ℝ) 1) : lp (fun _ : ℕ ↦ ℝ) ⊤ :=
   ⟨fun n ↦ (2 : ℝ)⁻¹ ^ n * (z n : ℝ), memℓp_two_inv_pow_mul z⟩
+
 /-- Definitional formula for `hilbertCubeToLp`. -/
 theorem hilbertCubeToLp_def (z : ℕ → Icc (0 : ℝ) 1) :
     hilbertCubeToLp z = ⟨fun n ↦ (2 : ℝ)⁻¹ ^ n * (z n : ℝ), memℓp_two_inv_pow_mul z⟩ := rfl
+
 /-- Coordinate evaluation of `hilbertCubeToLp`. -/
 @[simp, grind =] theorem hilbertCubeToLp_apply (z : ℕ → Icc (0 : ℝ) 1) (n : ℕ) :
     hilbertCubeToLp z n = (2 : ℝ)⁻¹ ^ n * (z n : ℝ) := rfl
+
 /-- Compact convex Hilbert-cube image $Q_\infty := \iota_\infty([0, 1]^{\mathbb{N}})$. -/
 noncomputable def hilbertCubeLpSet : Set (lp (fun _ : ℕ ↦ ℝ) ⊤) := range hilbertCubeToLp
+
 /-- Definitional formula for `hilbertCubeLpSet`. -/
 theorem hilbertCubeLpSet_def : hilbertCubeLpSet = range hilbertCubeToLp := rfl
+
 /-- Range characterization of membership in `hilbertCubeLpSet`. -/
 @[grind =] theorem mem_hilbertCubeLpSet_iff {u : lp (fun _ : ℕ ↦ ℝ) ⊤} :
     u ∈ hilbertCubeLpSet ↔ ∃ z : ℕ → Icc (0 : ℝ) 1, hilbertCubeToLp z = u := Iff.rfl
+
 /-- Every value of `hilbertCubeToLp` belongs to `hilbertCubeLpSet`. -/
 @[simp] theorem hilbertCubeToLp_mem_hilbertCubeLpSet (z : ℕ → Icc (0 : ℝ) 1) :
     hilbertCubeToLp z ∈ hilbertCubeLpSet := mem_range_self z
+
 /-- Coordinatewise characterization: $u \in Q_\infty$ iff $0 \le u_n \le 2^{-n}$ for all $n$. -/
 theorem mem_hilbertCubeLpSet_iff_forall_coord {u : lp (fun _ : ℕ ↦ ℝ) ⊤} :
     u ∈ hilbertCubeLpSet ↔ ∀ n : ℕ, 0 ≤ u n ∧ u n ≤ (2 : ℝ)⁻¹ ^ n := by
@@ -78,6 +88,7 @@ theorem mem_hilbertCubeLpSet_iff_forall_coord {u : lp (fun _ : ℕ ↦ ℝ) ⊤}
     mul_nonneg (by positivity) (hu n).1, (mul_le_mul_of_nonneg_left (hu n).2
       (by positivity)).trans_eq (by rw [← mul_pow]; norm_num)⟩, ?_⟩⟩
   ext n; change (2 : ℝ)⁻¹ ^ n * ((2 : ℝ) ^ n * u n) = u n; rw [← mul_assoc, ← mul_pow]; norm_num
+
 private lemma dist_hilbertCubeLpSet_le_one (u v : hilbertCubeLpSet) : dist u v ≤ 1 := by
   rw [Subtype.dist_eq, dist_eq_norm]; refine lp.norm_le_of_forall_le zero_le_one fun n ↦ ?_
   have hu := mem_hilbertCubeLpSet_iff_forall_coord.mp u.2 n
@@ -85,12 +96,15 @@ private lemma dist_hilbertCubeLpSet_le_one (u v : hilbertCubeLpSet) : dist u v �
   have : (2 : ℝ)⁻¹ ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
   rw [lp.coeFn_sub, Pi.sub_apply, Real.norm_eq_abs, abs_le]
   exact ⟨by linarith [hu.1, hv.2], by linarith [hu.2, hv.1]⟩
+
 private noncomputable def bcfOfContinuousToHilbertCube {X : Type*} [TopologicalSpace X]
     (f : X → hilbertCubeLpSet) (hf : Continuous f) : X →ᵇ hilbertCubeLpSet :=
   BoundedContinuousFunction.mkOfBound ⟨f, hf⟩ 1 fun x y ↦ dist_hilbertCubeLpSet_le_one (f x) (f y)
+
 private lemma bcfOfContinuousToHilbertCube_apply {X : Type*} [TopologicalSpace X]
     (f : X → hilbertCubeLpSet) (hf : Continuous f) (x : X) :
     bcfOfContinuousToHilbertCube f hf x = f x := rfl
+
 /-- The scaled coordinate map `hilbertCubeToLp` is continuous. -/
 @[continuity, fun_prop] theorem continuous_hilbertCubeToLp : Continuous hilbertCubeToLp := by
   rw [continuous_iff_continuousAt]; intro z; rw [Metric.continuousAt_iff']; intro ε hε
@@ -109,13 +123,16 @@ private lemma bcfOfContinuousToHilbertCube_apply {X : Type*} [TopologicalSpace X
   · push Not at hn; have hbd := abs_sub_le_one_of_mem_Icc (w n).2 (z n).2
     exact (mul_le_mul (pow_le_pow_of_le_one (by norm_num) (by norm_num) hn) hbd (abs_nonneg _)
       (by positivity)).trans (by linarith)
+
 /-- The scaled coordinate map `hilbertCubeToLp` is injective. -/
 theorem injective_hilbertCubeToLp : Function.Injective hilbertCubeToLp := fun z₁ z₂ h ↦ by
   ext n; exact mul_left_cancel₀ (pow_ne_zero n (by norm_num))
     (congr_arg (fun u : lp (fun _ : ℕ ↦ ℝ) ⊤ ↦ u n) h)
+
 /-- `hilbertCubeToLp` is a closed topological embedding into $\ell^\infty(\mathbb{N})$. -/
 theorem isClosedEmbedding_hilbertCubeToLp : IsClosedEmbedding hilbertCubeToLp :=
   continuous_hilbertCubeToLp.isClosedEmbedding injective_hilbertCubeToLp
+
 /-- Explicit homeomorphism $[0, 1]^{\mathbb{N}} \simeq Q_\infty$ via $u \mapsto (2^n u_n)$. -/
 noncomputable def hilbertCubeToLpHomeomorph : (ℕ → Icc (0 : ℝ) 1) ≃ₜ hilbertCubeLpSet where
   toFun z := ⟨hilbertCubeToLp z, mem_range_self z⟩
@@ -131,12 +148,15 @@ noncomputable def hilbertCubeToLpHomeomorph : (ℕ → Icc (0 : ℝ) 1) ≃ₜ h
   continuous_toFun := continuous_hilbertCubeToLp.subtype_mk _
   continuous_invFun := continuous_pi fun n ↦ (continuous_const.mul
     ((lp.lipschitzWith_one_eval ⊤ n).continuous.comp continuous_subtype_val)).subtype_mk _
+
 /-- Forward evaluation of `hilbertCubeToLpHomeomorph`. -/
 @[simp, grind =] theorem hilbertCubeToLpHomeomorph_apply (z : ℕ → Icc (0 : ℝ) 1) :
     hilbertCubeToLpHomeomorph z = ⟨hilbertCubeToLp z, mem_range_self z⟩ := rfl
+
 /-- Real coordinate evaluation of `hilbertCubeToLpHomeomorph.symm`. -/
 @[simp, grind =] theorem coe_hilbertCubeToLpHomeomorph_symm_apply (u : hilbertCubeLpSet) (n : ℕ) :
     (hilbertCubeToLpHomeomorph.symm u n : ℝ) = (2 : ℝ) ^ n * (u : lp (fun _ : ℕ ↦ ℝ) ⊤) n := rfl
+
 private lemma dist_hilbertCubeToLpHomeomorph_le_two_inv_pow {z : ℕ → Icc (0 : ℝ) 1}
     {u : hilbertCubeLpSet} {N : ℕ} (h : ∀ m < N, z m = hilbertCubeToLpHomeomorph.symm u m) :
     dist (hilbertCubeToLpHomeomorph z) u ≤ (2 : ℝ)⁻¹ ^ N := by
@@ -151,9 +171,11 @@ private lemma dist_hilbertCubeToLpHomeomorph_le_two_inv_pow {z : ℕ → Icc (0 
   · push Not at hm; exact (mul_le_mul (pow_le_pow_of_le_one (by norm_num) (by norm_num) hm)
       (abs_sub_le_one_of_mem_Icc (z m).2 (hilbertCubeToLpHomeomorph.symm u m).2) (abs_nonneg _)
       (by positivity)).trans_eq (mul_one _)
+
 /-- The subset `hilbertCubeLpSet` is compact in $\ell^\infty(\mathbb{N})$. -/
 theorem isCompact_hilbertCubeLpSet : IsCompact hilbertCubeLpSet :=
   isCompact_range continuous_hilbertCubeToLp
+
 /-- The subset `hilbertCubeLpSet` is closed in $\ell^\infty(\mathbb{N})$. -/
 theorem isClosed_hilbertCubeLpSet : IsClosed hilbertCubeLpSet := isCompact_hilbertCubeLpSet.isClosed
 
@@ -172,21 +194,26 @@ theorem convex_hilbertCubeLpSet : Convex ℝ hilbertCubeLpSet := by
     smul_eq_mul, smul_eq_mul]; exact ⟨add_nonneg (mul_nonneg ha (hu n).1) (mul_nonneg hb (hv n).1),
     (add_le_add (mul_le_mul_of_nonneg_left (hu n).2 ha)
       (mul_le_mul_of_nonneg_left (hv n).2 hb)).trans_eq (by rw [← add_mul, hab, one_mul])⟩
+
 /-- `hilbertCubeLpSet` is closed under finite convex combinations $\sum_{a \in s} w_a y_a$. -/
 theorem sum_smul_mem_hilbertCubeLpSet {ι : Type*} {s : Finset ι} {w : ι → ℝ}
     {y : ι → lp (fun _ : ℕ ↦ ℝ) ⊤} (hw0 : ∀ a ∈ s, 0 ≤ w a) (hw1 : ∑ a ∈ s, w a = 1)
     (hy : ∀ a ∈ s, y a ∈ hilbertCubeLpSet) : (∑ a ∈ s, w a • y a) ∈ hilbertCubeLpSet :=
   convex_hilbertCubeLpSet.sum_mem hw0 hw1 hy
+
 /-- `hilbertCubeLpSet` is closed under positive-weight finite centers of mass. -/
 theorem centerMass_mem_hilbertCubeLpSet {ι : Type*} {s : Finset ι} {w : ι → ℝ}
     {y : ι → lp (fun _ : ℕ ↦ ℝ) ⊤} (hw0 : ∀ a ∈ s, 0 ≤ w a) (hw_pos : 0 < ∑ a ∈ s, w a)
     (hy : ∀ a ∈ s, y a ∈ hilbertCubeLpSet) : s.centerMass w y ∈ hilbertCubeLpSet :=
   convex_hilbertCubeLpSet.centerMass_mem hw0 hw_pos hy
+
 /-- The zero vector belongs to `hilbertCubeLpSet`. -/
 @[simp] theorem zero_mem_hilbertCubeLpSet : (0 : lp (fun _ : ℕ ↦ ℝ) ⊤) ∈ hilbertCubeLpSet :=
   mem_hilbertCubeLpSet_iff_forall_coord.mpr fun _ ↦ ⟨le_rfl, by positivity⟩
+
 /-- Positive non-vacuity witness: `hilbertCubeLpSet` is nonempty in $\ell^\infty(\mathbb{N})$. -/
 theorem exists_mem_hilbertCubeLpSet : ∃ u, u ∈ hilbertCubeLpSet := ⟨0, zero_mem_hilbertCubeLpSet⟩
+
 /-- Negative non-vacuity witness: $\ell^\infty(\mathbb{N})$ contains elements outside $Q_\infty$. -/
 theorem exists_notMem_hilbertCubeLpSet : ∃ u : lp (fun _ : ℕ ↦ ℝ) ⊤, u ∉ hilbertCubeLpSet := by
   refine ⟨⟨fun _ ↦ -1, memℓp_infty ⟨1, by rintro _ ⟨_, rfl⟩; simp⟩⟩, fun hu ↦ ?_⟩
@@ -204,9 +231,11 @@ end Topology
 
 /-- `hilbertCubeLpSet` is a complete metric space. -/
 theorem completeSpace_hilbertCubeLpSet : CompleteSpace hilbertCubeLpSet := inferInstance
+
 /-- For every topological space $X$, `X →ᵇ hilbertCubeLpSet` is a complete metric space. -/
 theorem completeSpace_bcf_hilbertCubeLpSet (X : Type*) [TopologicalSpace X] :
     CompleteSpace (X →ᵇ hilbertCubeLpSet) := inferInstance
+
 /-- For every topological space $X$, `X →ᵇ hilbertCubeLpSet` is a Baire space. -/
 theorem baireSpace_bcf_hilbertCubeLpSet (X : Type*) [TopologicalSpace X] :
     BaireSpace (X →ᵇ hilbertCubeLpSet) := inferInstance
@@ -218,29 +247,35 @@ def hurewiczDimDenseSet (X : Type*) [TopologicalSpace X] (k n : ℕ) : Set (X �
   {f : X →ᵇ hilbertCubeLpSet | ∃ (m : ℕ) (W : Fin m → Set hilbertCubeLpSet), (∀ i, IsOpen (W i)) ∧
     (∀ i, ∀ x ∈ W i, ∀ y ∈ W i, dist x y < ((n : ℝ) + 1)⁻¹) ∧ closure (range f) ⊆ ⋃ i, W i ∧
     ∀ z : hilbertCubeLpSet, {i : Fin m | z ∈ W i}.ncard ≤ k + 1}
+
 /-- Definitional formula for `hurewiczDimDenseSet`. -/
 theorem hurewiczDimDenseSet_def (X : Type*) [TopologicalSpace X] (k n : ℕ) :
     hurewiczDimDenseSet X k n = {f : X →ᵇ hilbertCubeLpSet |
       ∃ (m : ℕ) (W : Fin m → Set hilbertCubeLpSet), (∀ i, IsOpen (W i)) ∧
         (∀ i, ∀ x ∈ W i, ∀ y ∈ W i, dist x y < ((n : ℝ) + 1)⁻¹) ∧ closure (range f) ⊆ ⋃ i, W i ∧
         ∀ z : hilbertCubeLpSet, {i : Fin m | z ∈ W i}.ncard ≤ k + 1} := rfl
+
 /-- Membership characterization of `hurewiczDimDenseSet`. -/
 @[grind =] theorem mem_hurewiczDimDenseSet_iff {X : Type*} [TopologicalSpace X] {k n : ℕ}
     {f : X →ᵇ hilbertCubeLpSet} : f ∈ hurewiczDimDenseSet X k n ↔
       ∃ (m : ℕ) (W : Fin m → Set hilbertCubeLpSet), (∀ i, IsOpen (W i)) ∧
         (∀ i, ∀ x ∈ W i, ∀ y ∈ W i, dist x y < ((n : ℝ) + 1)⁻¹) ∧ closure (range f) ⊆ ⋃ i, W i ∧
         ∀ z : hilbertCubeLpSet, {i : Fin m | z ∈ W i}.ncard ≤ k + 1 := Iff.rfl
+
 /-- Baire family $\mathcal{S}_{B_1, B_2}$ of maps separating $B_1$ and $B_2^c$ in closure. -/
 def hurewiczSepDenseSet (X : Type*) [TopologicalSpace X] (B₁ B₂ : Set X) :
     Set (X →ᵇ hilbertCubeLpSet) := {f | Disjoint (closure (f '' B₁)) (closure (f '' B₂ᶜ))}
+
 /-- Definitional formula for `hurewiczSepDenseSet`. -/
 theorem hurewiczSepDenseSet_def (X : Type*) [TopologicalSpace X] (B₁ B₂ : Set X) :
     hurewiczSepDenseSet X B₁ B₂ =
       {f : X →ᵇ hilbertCubeLpSet | Disjoint (closure (f '' B₁)) (closure (f '' B₂ᶜ))} := rfl
+
 /-- Membership characterization of `hurewiczSepDenseSet`. -/
 @[simp, grind =] theorem mem_hurewiczSepDenseSet_iff {X : Type*} [TopologicalSpace X]
     {B₁ B₂ : Set X} {f : X →ᵇ hilbertCubeLpSet} :
     f ∈ hurewiczSepDenseSet X B₁ B₂ ↔ Disjoint (closure (f '' B₁)) (closure (f '' B₂ᶜ)) := Iff.rfl
+
 private lemma exists_pos_forall_le_infDist_of_disjoint {K F : Set hilbertCubeLpSet}
     (hK : IsClosed K) (hF : IsClosed F) (hKF : Disjoint K F) (hKne : K.Nonempty)
     (hFne : F.Nonempty) : ∃ δ > 0, ∀ z ∈ K, δ ≤ Metric.infDist z F := by
@@ -248,6 +283,7 @@ private lemma exists_pos_forall_le_infDist_of_disjoint {K F : Set hilbertCubeLpS
     hK.isCompact.exists_isMinOn hKne (Metric.continuous_infDist_pt F).continuousOn
   exact ⟨Metric.infDist z₀ F,
     (hF.notMem_iff_infDist_pos hFne).mp (Set.disjoint_left.mp hKF hz₀), fun z hz ↦ hmin hz⟩
+
 /-- Every dimension set `hurewiczDimDenseSet X k n` is open in `X →ᵇ hilbertCubeLpSet`. -/
 theorem isOpen_hurewiczDimDenseSet (X : Type*) [TopologicalSpace X] (k n : ℕ) :
     IsOpen (hurewiczDimDenseSet X k n) := by
@@ -273,6 +309,7 @@ theorem isOpen_hurewiczDimDenseSet (X : Type*) [TopologicalSpace X] (k n : ℕ) 
       have hdpt : dist (f x) (g x) < δ / 2 := by
         rw [dist_comm]; exact (BoundedContinuousFunction.dist_coe_le_dist x).trans_lt hdgf
       change δ / 2 ≤ Metric.infDist (g x) Uᶜ; linarith
+
 /-- Every separation set `hurewiczSepDenseSet X B₁ B₂` is open in `X →ᵇ hilbertCubeLpSet`. -/
 theorem isOpen_hurewiczSepDenseSet (X : Type*) [TopologicalSpace X] (B₁ B₂ : Set X) :
     IsOpen (hurewiczSepDenseSet X B₁ B₂) := by
@@ -303,6 +340,7 @@ theorem isOpen_hurewiczSepDenseSet (X : Type*) [TopologicalSpace X] (B₁ B₂ :
       have huv : δ ≤ dist u v := (hmin u huK₁).trans (Metric.infDist_le_dist_of_mem hvK₂)
       have htri : dist u v ≤ dist w u + dist w v := by rw [dist_comm w u]; exact dist_triangle u w v
       change Metric.infDist w K₁ ≤ δ / 3 at hw₁; change Metric.infDist w K₂ ≤ δ / 3 at hw₂; linarith
+
 /-- On normal $X$, `hurewiczSepDenseSet X B₁ B₂` is dense if `IsOpen B₂` and `closure B₁ ⊆ B₂`. -/
 theorem dense_hurewiczSepDenseSet {X : Type*} [TopologicalSpace X] [NormalSpace X]
     {B₁ B₂ : Set X} (hB₂ : IsOpen B₂) (hsub : closure B₁ ⊆ B₂) :
@@ -336,6 +374,7 @@ theorem dense_hurewiczSepDenseSet {X : Type*} [TopologicalSpace X] [NormalSpace 
   refine Disjoint.mono hcl0 hcl1 (Set.disjoint_left.mpr fun u hu0 hu1 ↦ ?_)
   have hpos : (0 : ℝ) < (2 : ℝ)⁻¹ ^ N := by positivity
   rw [mem_ofPred_eq] at hu0 hu1; linarith
+
 private lemma isCompact_and_hasCoveringDimLE_convexHull_range
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {d : ℕ} {v : Fin (d + 1) → E}
     (hv : AffineIndependent ℝ v) :
@@ -385,6 +424,7 @@ private lemma isCompact_and_hasCoveringDimLE_convexHull_range
   let e : Δ ≃ₜ convexHull ℝ (range v) :=
     (hφ_cont.isClosedEmbedding hφ_inj).isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hφ_range)
   exact ⟨hφ_range ▸ isCompact_range hφ_cont, (e.hasCoveringDimLE d).mp hΔ_dim⟩
+
 private lemma isCompact_and_hasCoveringDimLE_skeleton
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {r k : ℕ} {y : Fin r → E}
     (hy_aff : ∀ S : Finset (Fin r), S.card ≤ k + 1 → AffineIndependent ℝ (fun a : S ↦ y a.1)) :
@@ -414,6 +454,7 @@ private lemma isCompact_and_hasCoveringDimLE_skeleton
   exact ⟨isCompact_iUnion fun S ↦ (hC S).1, hasCoveringDimLE_of_finite_closed_cover
     (fun S ↦ (hC S).1.isClosed.preimage continuous_subtype_val) hF_cov fun S ↦
       ((Set.subtypePreimageHomeomorph (subset_iUnion C S)).hasCoveringDimLE k).mpr (hC S).2⟩
+
 private lemma mem_hurewiczDimDenseSet_of_subset_compact_hasCoveringDimLE
     {X : Type*} [TopologicalSpace X] {k : ℕ} (n : ℕ) {g : X →ᵇ hilbertCubeLpSet}
     {K : Set hilbertCubeLpSet} (hK : IsCompact K) (hK_dim : HasCoveringDimLE K k)
@@ -452,6 +493,7 @@ private lemma mem_hurewiczDimDenseSet_of_subset_compact_hasCoveringDimLE
   exact ⟨m, W, hWo, fun i u hu v hv ↦ hU_dist i u (hWU i (subset_closure hu))
     v (hWU i (subset_closure hv)),
     (closure_minimal hrng hK.isClosed).trans (hC_cov.trans (iUnion_mono hCW)), hWcard⟩
+
 private lemma exists_momentCurve_perturbation_hilbertCubeLpSet {r k : ℕ}
     (e : Fin r → hilbertCubeLpSet) {δ : ℝ} (hδ : 0 < δ) :
     ∃ y : Fin r → hilbertCubeLpSet, (∀ a, dist (y a) (e a) < δ) ∧
@@ -492,6 +534,7 @@ private lemma exists_momentCurve_perturbation_hilbertCubeLpSet {r k : ℕ}
     rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, hya, hidx]; ring
   rw [Finset.sum_congr rfl fun a _ ↦ hterm a, ← Finset.mul_sum] at hj_eval
   simpa [q] using (mul_eq_zero.mp hj_eval).resolve_left (pow_ne_zero _ (by norm_num))
+
 private lemma exists_partition_of_unity {X : Type*} [TopologicalSpace X] [PseudoMetrizableSpace X]
     {r : ℕ} {V : Fin r → Set X} (hVo : ∀ a, IsOpen (V a)) (hVc : (⋃ a, V a) = univ) :
     ∃ φ : Fin r → X → ℝ, (∀ a, Continuous (φ a)) ∧ (∀ a x, 0 ≤ φ a x) ∧
@@ -502,6 +545,7 @@ private lemma exists_partition_of_unity {X : Type*} [TopologicalSpace X] [Pseudo
     fun a x ↦ Metric.openCoverPartition_nonneg V a x,
     fun x ↦ Metric.sum_openCoverPartition hVo hVc x,
     fun a x hx ↦ (Metric.openCoverPartition_eq_zero_iff hVo hVc).mpr hx⟩
+
 /-- On pseudometrizable $X$ with `HasCoveringDimLE X k`, `hurewiczDimDenseSet X k n` is dense. -/
 theorem dense_hurewiczDimDenseSet {X : Type*} [TopologicalSpace X] [PseudoMetrizableSpace X]
     {k : ℕ} (hdim : HasCoveringDimLE X k) (n : ℕ) : Dense (hurewiczDimDenseSet X k n) := by
@@ -566,6 +610,7 @@ theorem dense_hurewiczDimDenseSet {X : Type*} [TopologicalSpace X] [PseudoMetriz
       (fun a ha ↦ mem_image_of_mem _ ha)
   exact ⟨g, Metric.mem_ball'.mpr (by rwa [dist_comm]),
     mem_hurewiczDimDenseSet_of_subset_compact_hasCoveringDimLE n hK_comp hK_dim hg_in_K⟩
+
 /-- Constant maps into `hilbertCubeLpSet` belong to `hurewiczDimDenseSet X k n`. -/
 theorem const_mem_hurewiczDimDenseSet {X : Type*} [TopologicalSpace X] (u₀ : hilbertCubeLpSet)
     (k n : ℕ) : BoundedContinuousFunction.const X u₀ ∈ hurewiczDimDenseSet X k n := by
@@ -578,10 +623,12 @@ theorem const_mem_hurewiczDimDenseSet {X : Type*} [TopologicalSpace X] (u₀ : h
     linarith [dist_triangle x u₀ y]
   · refine (closure_minimal (t := {u₀}) (by rintro _ ⟨_, rfl⟩; rfl) isClosed_singleton).trans ?_
     rw [singleton_subset_iff]; exact mem_iUnion.mpr ⟨0, Metric.mem_ball_self hr⟩
+
 /-- Positive non-vacuity witness on $\mathbb{R}$: `hurewiczDimDenseSet ℝ k n` is nonempty. -/
 theorem exists_mem_hurewiczDimDenseSet_real (k n : ℕ) :
     ∃ f : ℝ →ᵇ hilbertCubeLpSet, f ∈ hurewiczDimDenseSet ℝ k n :=
   ⟨.const ℝ ⟨0, zero_mem_hilbertCubeLpSet⟩, const_mem_hurewiczDimDenseSet _ k n⟩
+
 /-- Negative non-vacuity witness on $\mathbb{R}$: `hurewiczDimDenseSet ℝ 0 1` is proper. -/
 theorem exists_notMem_hurewiczDimDenseSet_real :
     ∃ f : ℝ →ᵇ hilbertCubeLpSet, f ∉ hurewiczDimDenseSet ℝ 0 1 := by
@@ -621,6 +668,7 @@ theorem exists_notMem_hurewiczDimDenseSet_real :
       simp [f, z_f, cl, bcfOfContinuousToHilbertCube_apply]
     exact h0_eval.symm.trans_le (lp.norm_apply_le_norm (E := fun _ : ℕ ↦ ℝ) (p := ⊤) (by simp) _ 0)
   push_cast at hd_lt; norm_num at hd_lt; linarith
+
 /-- If $B_1$ and $B_2^c$ are nonempty, no constant map lies in `hurewiczSepDenseSet X B₁ B₂`. -/
 theorem const_notMem_hurewiczSepDenseSet {X : Type*} [TopologicalSpace X] {B₁ B₂ : Set X}
     (hB₁ : B₁.Nonempty) (hB₂ : B₂ᶜ.Nonempty) (u₀ : hilbertCubeLpSet) :
@@ -629,6 +677,7 @@ theorem const_notMem_hurewiczSepDenseSet {X : Type*} [TopologicalSpace X] {B₁ 
   exact Set.disjoint_left.mp hd
     (subset_closure (show u₀ ∈ BoundedContinuousFunction.const X u₀ '' B₁ from ⟨x₁, hx₁, rfl⟩))
     (subset_closure (show u₀ ∈ BoundedContinuousFunction.const X u₀ '' B₂ᶜ from ⟨x₂, hx₂, rfl⟩))
+
 /-- Positive non-vacuity witness on $\mathbb{R}$ for `hurewiczSepDenseSet`. -/
 theorem exists_mem_hurewiczSepDenseSet_real :
     ∃ f : ℝ →ᵇ hilbertCubeLpSet, f ∈ hurewiczSepDenseSet ℝ (Ioo (-1) 0) (Ioo (-2) 1) := by
@@ -636,6 +685,7 @@ theorem exists_mem_hurewiczSepDenseSet_real :
     rw [closure_Ioo (by norm_num)]; exact fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have : Nonempty (ℝ →ᵇ hilbertCubeLpSet) := ⟨.const ℝ ⟨0, zero_mem_hilbertCubeLpSet⟩⟩
   exact (dense_hurewiczSepDenseSet isOpen_Ioo hsub).nonempty
+
 /-- Negative non-vacuity witness on $\mathbb{R}$ for `hurewiczSepDenseSet`. -/
 theorem exists_notMem_hurewiczSepDenseSet_real :
     ∃ f : ℝ →ᵇ hilbertCubeLpSet, f ∉ hurewiczSepDenseSet ℝ (Ioo (-1) 0) (Ioo (-2) 1) :=
@@ -690,6 +740,7 @@ theorem exists_bcf_hilbertCubeLpSet_isEmbedding_hasCoveringDimLE
     fun i ↦ (hWo i).preimage continuous_subtype_val,
     eq_univ_of_forall fun z ↦ let ⟨i, hzi⟩ := mem_iUnion.mp (hcov z.2); mem_iUnion.mpr ⟨i, hzi⟩,
     fun z ↦ hWcard z.1, fun i x hx y hy ↦ (hWdist i x.1 hx y.1 hy).trans hn⟩
+
 /-- Concrete realization in `hilbertCubeLpSet`: separable metrizable $X$ (`HasCoveringDimLE X k`)
 embeds densely into compact $Z_0 \subseteq Q_\infty$ with `HasCoveringDimLE Z₀ k`. -/
 theorem exists_isEmbedding_denseRange_subset_hilbertCubeLpSet
@@ -706,6 +757,7 @@ theorem exists_isEmbedding_denseRange_subset_hilbertCubeLpSet
     exact ⟨⟨f x, subset_closure (mem_range_self x)⟩, hwV', ⟨x, rfl⟩⟩
   exact ⟨Z₀, j, isClosed_closure.isCompact,
     hf_emb.codRestrict Z₀ fun x ↦ subset_closure (mem_range_self x), hj_dense, hZ_dim⟩
+
 /-- **Hurewicz's dimension-preserving metric compactification theorem** (`HasCoveringDimLE`). -/
 theorem exists_compactMetric_denseEmbedding_hasCoveringDimLE
     {X : Type u} [TopologicalSpace X] [MetrizableSpace X] [SeparableSpace X] {k : ℕ}
@@ -719,6 +771,7 @@ theorem exists_compactMetric_denseEmbedding_hasCoveringDimLE
   exact ⟨ULift.{u, 0} Z₀, inferInstance, inferInstance, e.symm ∘ j₀,
     e.symm.isEmbedding.comp hj₀_emb, e.symm.surjective.denseRange.comp hj₀_dense e.symm.continuous,
     (e.hasCoveringDimLE k).mpr hZ₀_dim⟩
+
 /-- **Hurewicz's dimension-preserving metric compactification theorem** (exact dimension equality):
 every separable metrizable $X$ with `HasCoveringDimLE X k` embeds densely into a compact metric
 space $Z$ satisfying `HasCoveringDimLE Z k` and $\dim Z = \dim X$. -/
@@ -748,6 +801,7 @@ theorem exists_compactMetric_denseEmbedding_coveringDim_eq
       have hlower : (n₀ : WithBot ℕ∞) ≤ coveringDim Z := hd' ▸ hj_emb.coveringDim_le
       exact ⟨Z, hZM, hZC, j, hj_emb, hj_dense, hZ_n₀.mono hn₀_le_k,
         le_antisymm (coveringDim_le_iff.mpr hZ_n₀) hlower⟩
+
 /-- Finite-dimension corollary of `exists_compactMetric_denseEmbedding_coveringDim_eq`. -/
 theorem HasFiniteCoveringDim.exists_compactMetric_denseEmbedding_coveringDim_eq
     {X : Type u} [TopologicalSpace X] [MetrizableSpace X] [SeparableSpace X]
@@ -758,6 +812,7 @@ theorem HasFiniteCoveringDim.exists_compactMetric_denseEmbedding_coveringDim_eq
   obtain ⟨Z, hZM, hZC, j, hj_emb, hj_dense, hZ_k, hZ_eq⟩ :=
     _root_.exists_compactMetric_denseEmbedding_coveringDim_eq hk
   exact ⟨Z, hZM, hZC, j, hj_emb, hj_dense, hZ_k.hasFiniteCoveringDim, hZ_eq⟩
+
 /-- Active `[Nontrivial]` witness: $\mathbb{R}$ embeds densely in compact metric $Z$ ($\dim 1$). -/
 theorem exists_compactMetric_denseEmbedding_real :
     ∃ (Z : Type) (_ : MetricSpace Z) (_ : CompactSpace Z) (j : ℝ → Z),
@@ -769,6 +824,7 @@ theorem exists_compactMetric_denseEmbedding_real :
   obtain ⟨Z, hZM, hZC, j, hj_emb, hj_dense, hZ_1, hZ_eq⟩ :=
     exists_compactMetric_denseEmbedding_coveringDim_eq hdim_R
   exact ⟨Z, hZM, hZC, j, hj_emb, hj_dense, hZ_1, hZ_eq.trans hcov_R⟩
+
 /-- Negative witness: discrete $\mathcal{P}(\mathbb{N})$ embeds into no compact metric space. -/
 theorem not_exists_compactMetric_embedding_discrete_set_nat :
     ¬ ∃ (Z : Type) (_ : MetricSpace Z) (_ : CompactSpace Z) (j : Set ℕ → Z),

@@ -1171,6 +1171,7 @@ end SubfieldLiftingMDS
 section ConcreteWitnesses
 
 local instance instFactPrimeThreeTRS : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 local instance instFactPrimeFiveTRS : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 /-- Over `GaloisField 3 2`, every twist scalar `η` outside `Set.range (algebraMap (ZMod 3) _)`

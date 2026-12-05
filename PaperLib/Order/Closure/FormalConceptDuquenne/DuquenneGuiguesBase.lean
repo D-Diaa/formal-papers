@@ -71,6 +71,7 @@ def rel (g : G) (m : M) : Prop :=
   K g m
 
 theorem rel_def : K.rel = K := rfl
+
 theorem rel_apply (g : G) (m : M) : K.rel g m ↔ K g m := Iff.rfl
 
 /-- The concept lattice `𝔅(G, M, I)` of the formal context `K`, inheriting Mathlib's
@@ -121,9 +122,13 @@ def extentClosureSystem : Set (Set G) :=
   {A : Set G | K.extentClosureOp.IsClosed A}
 
 theorem extentPolar_def : K.extentPolar = lowerPolar K := rfl
+
 theorem extentPolar_apply (B : Set M) : K.extentPolar B = lowerPolar K B := rfl
+
 theorem intentPolar_def : K.intentPolar = upperPolar K := rfl
+
 theorem intentPolar_apply (A : Set G) : K.intentPolar A = upperPolar K A := rfl
+
 theorem extentClosureOp_def : K.extentClosureOp = extentClosure K := rfl
 
 theorem extentClosureOp_apply (A : Set G) :
@@ -135,8 +140,11 @@ theorem intentClosureOp_apply (B : Set M) :
     K.intentClosureOp B = K.intentPolar (K.extentPolar B) := rfl
 
 theorem gamma_def : K.gamma = Concept.ofObject K := rfl
+
 theorem gamma_apply (g : G) : K.gamma g = Concept.ofObject K g := rfl
+
 theorem mu_def : K.mu = Concept.ofAttribute K := rfl
+
 theorem mu_apply (m : M) : K.mu m = Concept.ofAttribute K m := rfl
 
 theorem intentClosureSystem_def :
@@ -147,97 +155,137 @@ theorem extentClosureSystem_def :
 
 @[grind =] theorem mem_extentPolar_iff {B : Set M} {g : G} :
     g ∈ K.extentPolar B ↔ ∀ ⦃m : M⦄, m ∈ B → K g m := Iff.rfl
+
 @[grind =] theorem mem_intentPolar_iff {A : Set G} {m : M} :
     m ∈ K.intentPolar A ↔ ∀ ⦃g : G⦄, g ∈ A → K g m := Iff.rfl
+
 @[simp, grind =] theorem extentPolar_empty : K.extentPolar ∅ = Set.univ := lowerPolar_empty K
+
 @[simp, grind =] theorem intentPolar_empty : K.intentPolar ∅ = Set.univ := upperPolar_empty K
+
 @[grind =] theorem mem_extentPolar_singleton {m : M} {g : G} :
     g ∈ K.extentPolar {m} ↔ K g m := mem_lowerPolar_singleton K
+
 @[grind =] theorem mem_intentPolar_singleton {g : G} {m : M} :
     m ∈ K.intentPolar {g} ↔ K g m := mem_upperPolar_singleton K
+
 @[simp, grind =] theorem extentPolar_union (B₁ B₂ : Set M) :
     K.extentPolar (B₁ ∪ B₂) = K.extentPolar B₁ ∩ K.extentPolar B₂ := lowerPolar_union K B₁ B₂
+
 @[simp, grind =] theorem intentPolar_union (A₁ A₂ : Set G) :
     K.intentPolar (A₁ ∪ A₂) = K.intentPolar A₁ ∩ K.intentPolar A₂ := upperPolar_union K A₁ A₂
+
 @[simp, grind =] theorem extentPolar_iUnion {ι : Sort*} (f : ι → Set M) :
     K.extentPolar (⋃ i, f i) = ⋂ i, K.extentPolar (f i) := lowerPolar_iUnion K f
+
 @[simp, grind =] theorem intentPolar_iUnion {ι : Sort*} (f : ι → Set G) :
     K.intentPolar (⋃ i, f i) = ⋂ i, K.intentPolar (f i) := upperPolar_iUnion K f
 
 theorem subset_intentPolar_iff_subset_extentPolar {A : Set G} {B : Set M} :
     B ⊆ K.intentPolar A ↔ A ⊆ K.extentPolar B := subset_upperPolar_iff_subset_lowerPolar
+
 theorem gc_intentPolar_extentPolar :
     GaloisConnection (OrderDual.toDual ∘ K.intentPolar) (K.extentPolar ∘ OrderDual.ofDual) :=
   gc_upperPolar_lowerPolar K
+
 theorem gc_extentPolar_intentPolar :
     GaloisConnection (OrderDual.toDual ∘ K.extentPolar) (K.intentPolar ∘ OrderDual.ofDual) :=
   gc_lowerPolar_upperPolar K
+
 theorem extentPolar_anti : Antitone K.extentPolar := lowerPolar_anti K
+
 theorem intentPolar_anti : Antitone K.intentPolar := upperPolar_anti K
+
 theorem subset_extentClosureOp (A : Set G) : A ⊆ K.extentClosureOp A :=
   subset_lowerPolar_upperPolar K A
+
 theorem subset_intentClosureOp (B : Set M) : B ⊆ K.intentClosureOp B :=
   subset_upperPolar_lowerPolar K B
 
 @[simp, grind =] theorem intentPolar_extentPolar_intentPolar (A : Set G) :
     K.intentPolar (K.extentPolar (K.intentPolar A)) = K.intentPolar A :=
   upperPolar_lowerPolar_upperPolar K A
+
 @[simp, grind =] theorem extentPolar_intentPolar_extentPolar (B : Set M) :
     K.extentPolar (K.intentPolar (K.extentPolar B)) = K.extentPolar B :=
   lowerPolar_upperPolar_lowerPolar K B
+
 @[grind =] theorem mem_extentClosureOp_iff (A : Set G) (g : G) :
     g ∈ K.extentClosureOp A ↔ ∀ m : M, (∀ ⦃x : G⦄, x ∈ A → K x m) → K g m := Iff.rfl
+
 @[grind =] theorem mem_intentClosureOp_iff (B : Set M) (m : M) :
     m ∈ K.intentClosureOp B ↔ ∀ g : G, (∀ ⦃y : M⦄, y ∈ B → K g y) → K g m := Iff.rfl
+
 @[simp, grind =] theorem isClosed_extentClosureOp_iff {A : Set G} :
     K.extentClosureOp.IsClosed A ↔ K.extentPolar (K.intentPolar A) = A := Iff.rfl
+
 @[simp, grind =] theorem isClosed_intentClosureOp_iff {B : Set M} :
     K.intentClosureOp.IsClosed B ↔ K.intentPolar (K.extentPolar B) = B := Iff.rfl
+
 @[simp, grind =] theorem extentClosureOp_univ : K.extentClosureOp Set.univ = Set.univ :=
   Set.eq_univ_of_univ_subset (K.subset_extentClosureOp Set.univ)
+
 @[simp, grind =] theorem intentClosureOp_univ : K.intentClosureOp Set.univ = Set.univ :=
   Set.eq_univ_of_univ_subset (K.subset_intentClosureOp Set.univ)
+
 @[grind =] theorem extentClosureOp_idem (A : Set G) :
     K.extentClosureOp (K.extentClosureOp A) = K.extentClosureOp A := K.extentClosureOp.idempotent A
+
 @[grind =] theorem intentClosureOp_idem (B : Set M) :
     K.intentClosureOp (K.intentClosureOp B) = K.intentClosureOp B := K.intentClosureOp.idempotent B
+
 @[gcongr] theorem extentClosureOp_mono {A₁ A₂ : Set G} (h : A₁ ⊆ A₂) :
     K.extentClosureOp A₁ ⊆ K.extentClosureOp A₂ := K.extentClosureOp.monotone h
+
 @[gcongr] theorem intentClosureOp_mono {B₁ B₂ : Set M} (h : B₁ ⊆ B₂) :
     K.intentClosureOp B₁ ⊆ K.intentClosureOp B₂ := K.intentClosureOp.monotone h
 
 @[simp, grind =] theorem gamma_extent (g : G) : (K.gamma g).extent = K.extentClosureOp {g} := rfl
+
 @[simp, grind =] theorem gamma_intent (g : G) : (K.gamma g).intent = K.intentPolar {g} := rfl
+
 @[simp, grind =] theorem mu_extent (m : M) : (K.mu m).extent = K.extentPolar {m} := rfl
+
 @[simp, grind =] theorem mu_intent (m : M) : (K.mu m).intent = K.intentClosureOp {m} := rfl
+
 @[simp, grind =] theorem gamma_le_iff {g : G} {c : K.ConceptLattice} :
     K.gamma g ≤ c ↔ g ∈ c.extent := by
   rw [gamma_apply, Concept.ofObjects_le_iff, Set.singleton_subset_iff]
+
 @[simp, grind =] theorem le_mu_iff {c : K.ConceptLattice} {m : M} :
     c ≤ K.mu m ↔ m ∈ c.intent := by
   rw [mu_apply, Concept.le_ofAttributes_iff, Set.singleton_subset_iff]
+
 theorem gamma_le_mu_iff {g : G} {m : M} : K.gamma g ≤ K.mu m ↔ K g m := by
   simp [mem_intentPolar_singleton]
+
 theorem rel_extent_intent {c : K.ConceptLattice} {g : G} {m : M}
     (hg : g ∈ c.extent) (hm : m ∈ c.intent) : K g m := c.rel_extent_intent hg hm
 
 @[simp, grind =] theorem mem_intentClosureSystem_iff {B : Set M} :
     B ∈ K.intentClosureSystem ↔ K.intentPolar (K.extentPolar B) = B := Iff.rfl
+
 theorem mem_intentClosureSystem_iff_isIntent {B : Set M} :
     B ∈ K.intentClosureSystem ↔ Order.IsIntent K B :=
   Order.isClosed_intentClosure_iff_isIntent K B
+
 @[simp, grind =] theorem mem_extentClosureSystem_iff {A : Set G} :
     A ∈ K.extentClosureSystem ↔ K.extentPolar (K.intentPolar A) = A := Iff.rfl
+
 theorem mem_extentClosureSystem_iff_isExtent {A : Set G} :
     A ∈ K.extentClosureSystem ↔ Order.IsExtent K A :=
   Order.isClosed_extentClosure_iff_isExtent K A
+
 theorem intentPolar_mem_intentClosureSystem (A : Set G) :
     K.intentPolar A ∈ K.intentClosureSystem := by simp [mem_intentClosureSystem_iff]
+
 theorem extentPolar_mem_extentClosureSystem (B : Set M) :
     K.extentPolar B ∈ K.extentClosureSystem := by simp [mem_extentClosureSystem_iff]
+
 theorem intentClosureOp_mem_intentClosureSystem (B : Set M) :
     K.intentClosureOp B ∈ K.intentClosureSystem :=
   K.intentPolar_mem_intentClosureSystem (K.extentPolar B)
+
 theorem extentClosureOp_mem_extentClosureSystem (A : Set G) :
     K.extentClosureOp A ∈ K.extentClosureSystem :=
   K.extentPolar_mem_extentClosureSystem (K.intentPolar A)
@@ -309,20 +357,26 @@ variable {G : Type u} {M : Type v} (K : FormalContext G M)
 
 theorem orderIsoExtentCloseds_def :
     K.orderIsoExtentCloseds = Concept.conceptOrderIsoExtentCloseds K := rfl
+
 @[simp, grind =] theorem orderIsoExtentCloseds_apply (c : K.ConceptLattice) :
     (K.orderIsoExtentCloseds c : Set G) = c.extent := rfl
+
 @[simp, grind =] theorem orderIsoExtentCloseds_symm_apply (s : K.extentClosureOp.Closeds) :
     (K.orderIsoExtentCloseds).symm s =
       Concept.ofIsExtent K s.1 (Order.isExtent_iff.2 s.2) := rfl
+
 theorem orderIsoIntentClosedsDual_def :
     K.orderIsoIntentClosedsDual = Concept.conceptOrderIsoIntentClosedsDual K := rfl
+
 @[simp, grind =] theorem orderIsoIntentClosedsDual_apply (c : K.ConceptLattice) :
     ((OrderDual.ofDual (K.orderIsoIntentClosedsDual c) :
       K.intentClosureOp.Closeds) : Set M) = c.intent := rfl
+
 @[simp, grind =] theorem orderIsoIntentClosedsDual_symm_apply (t : (K.intentClosureOp.Closeds)ᵒᵈ) :
     (K.orderIsoIntentClosedsDual).symm t =
       Concept.ofIsIntent K (OrderDual.ofDual t).1
         (Order.isIntent_iff.2 (OrderDual.ofDual t).2) := rfl
+
 theorem orderIsoExtentCloseds_trans_intentClosedsDual :
     K.orderIsoExtentCloseds.trans K.extentClosedsOrderIsoIntentClosedsDual =
       K.orderIsoIntentClosedsDual := Concept.conceptOrderIsoExtentCloseds_trans K
@@ -951,20 +1005,28 @@ private lemma witnessContext_rel_iff (g m : Fin 3) :
 
 private lemma witnessContext_rel_00 : witnessContext 0 0 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_rel_11 : witnessContext 1 1 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_rel_20 : witnessContext 2 0 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_rel_22 : witnessContext 2 2 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_not_rel_01 : ¬ witnessContext 0 1 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_not_rel_02 : ¬ witnessContext 0 2 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_not_rel_10 : ¬ witnessContext 1 0 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_not_rel_12 : ¬ witnessContext 1 2 := by
   rw [witnessContext_rel_iff]; decide
+
 private lemma witnessContext_not_rel_21 : ¬ witnessContext 2 1 := by
   rw [witnessContext_rel_iff]; decide
 

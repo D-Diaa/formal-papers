@@ -97,6 +97,7 @@ instance instFintype (m r : ℕ) : Fintype (JetMultiIndex m r) :=
 def zero {m r : ℕ} : JetMultiIndex m r := ⟨0, by simp⟩
 
 instance instZero (m r : ℕ) : Zero (JetMultiIndex m r) := ⟨zero⟩
+
 instance instInhabited (m r : ℕ) : Inhabited (JetMultiIndex m r) := ⟨zero⟩
 
 @[simp] theorem coe_zero {m r : ℕ} : ((0 : JetMultiIndex m r) : Fin m → ℕ) = 0 := rfl
@@ -111,6 +112,7 @@ def single {m r : ℕ} (i : Fin m) : JetMultiIndex m (r + 1) := ⟨Pi.single i 1
 
 @[simp] theorem coe_single {m r : ℕ} (i : Fin m) :
     ((single (r := r) i : JetMultiIndex m (r + 1)) : Fin m → ℕ) = Pi.single i 1 := rfl
+
 @[simp] theorem order_single {m r : ℕ} (i : Fin m) : (single (r := r) i).order = 1 := by
   simp [order_def]
 
@@ -120,8 +122,10 @@ def addSingle {m r : ℕ} (J : JetMultiIndex m r) (i : Fin m) : JetMultiIndex m 
 
 @[simp] theorem coe_addSingle {m r : ℕ} (J : JetMultiIndex m r) (i : Fin m) :
     ((J.addSingle i : JetMultiIndex m (r + 1)) : Fin m → ℕ) = J.1 + Pi.single i 1 := rfl
+
 @[simp] theorem order_addSingle {m r : ℕ} (J : JetMultiIndex m r) (i : Fin m) :
     (J.addSingle i).order = J.order + 1 := by simp [order_def, Finset.sum_add_distrib]
+
 @[simp] theorem zero_addSingle {m r : ℕ} (i : Fin m) :
     (0 : JetMultiIndex m r).addSingle i = single i := by ext k; simp
 
@@ -136,16 +140,22 @@ def castLe {m r s : ℕ} (hrs : r ≤ s) (J : JetMultiIndex m r) : JetMultiIndex
 
 @[simp] theorem coe_castLe {m r s : ℕ} (hrs : r ≤ s) (J : JetMultiIndex m r) :
     ((J.castLe hrs : JetMultiIndex m s) : Fin m → ℕ) = J.1 := rfl
+
 @[simp] theorem order_castLe {m r s : ℕ} (hrs : r ≤ s) (J : JetMultiIndex m r) :
     (J.castLe hrs).order = J.order := rfl
+
 @[simp] theorem castLe_rfl {m r : ℕ} (J : JetMultiIndex m r) : J.castLe le_rfl = J := by
   ext i; rfl
+
 @[simp] theorem castLe_castLe {m r s t : ℕ} (hrs : r ≤ s) (hst : s ≤ t) (J : JetMultiIndex m r) :
     (J.castLe hrs).castLe hst = J.castLe (hrs.trans hst) := rfl
+
 @[simp] theorem castLe_zero {m r s : ℕ} (hrs : r ≤ s) :
     (0 : JetMultiIndex m r).castLe hrs = 0 := by ext i; rfl
+
 @[simp] theorem castLe_single {m r s : ℕ} (hrs : r + 1 ≤ s + 1) (i : Fin m) :
     (single (r := r) i).castLe hrs = single i := by ext k; rfl
+
 @[simp] theorem castLe_addSingle {m r s : ℕ} (hrs : r + 1 ≤ s + 1) (J : JetMultiIndex m r)
     (i : Fin m) :
     (J.addSingle i).castLe hrs = (J.castLe (Nat.le_of_add_le_add_right hrs)).addSingle i := by
@@ -266,10 +276,13 @@ theorem truncJet_def {m n r s : ℕ} (hrs : r ≤ s) (w : JetPoint m n s) :
 
 @[simp] theorem truncJet_fst {m n r s : ℕ} (hrs : r ≤ s) (w : JetPoint m n s) :
     (truncJet hrs w).1 = w.1 := rfl
+
 @[simp] theorem truncJet_snd_apply {m n r s : ℕ} (hrs : r ≤ s) (w : JetPoint m n s)
     (J : JetMultiIndex m r) : (truncJet hrs w).2 J = w.2 (J.castLe hrs) := rfl
+
 @[simp] theorem truncJet_rfl {m n r : ℕ} (w : JetPoint m n r) :
     truncJet (n := n) (le_refl r) w = w := by ext <;> simp
+
 @[simp] theorem truncJet_truncJet {m n r s t : ℕ} (hrs : r ≤ s) (hst : s ≤ t)
     (w : JetPoint m n t) :
     truncJet hrs (truncJet hst w) = truncJet (hrs.trans hst) w := by ext <;> simp
@@ -429,6 +442,7 @@ theorem jetLift_def (m n r : ℕ) (u : (Fin m → ℝ) → (Fin n → ℝ)) (x :
 
 @[simp] theorem jetLift_fst (m n r : ℕ) (u : (Fin m → ℝ) → (Fin n → ℝ)) (x : Fin m → ℝ) :
     (jetLift m n r u x).1 = x := rfl
+
 @[simp] theorem jetLift_snd (m n r : ℕ) (u : (Fin m → ℝ) → (Fin n → ℝ)) (x : Fin m → ℝ)
     (J : JetMultiIndex m r) (α : Fin n) :
     (jetLift m n r u x).2 J α = MultiIndex.iteratedCoordDeriv ℝ J.1 (fun y ↦ u y α) x := rfl
@@ -499,6 +513,7 @@ variable {m n r : ℕ} (i : Fin m) (c : ℝ) (F : JetPoint m n r → ℝ) (w : J
 
 @[simp] theorem totalDeriv_zero : totalDeriv i (0 : JetPoint m n r → ℝ) w = 0 := by
   simp [totalDeriv_def]
+
 @[simp] theorem totalDeriv_const : totalDeriv i (fun _ : JetPoint m n r ↦ c) w = 0 := by
   simp [totalDeriv_def]
 
@@ -511,8 +526,10 @@ theorem totalDeriv_zero_fun :
 theorem totalDeriv_const_fun :
     totalDeriv (m := m) (n := n) (r := r) i (fun _ : JetPoint m n r ↦ c) = fun _ ↦ 0 :=
   funext fun _ ↦ totalDeriv_const i c _
+
 @[simp] theorem totalDeriv_neg : totalDeriv i (fun z ↦ -F z) w = -totalDeriv i F w := by
   simp [totalDeriv_def]
+
 @[simp] theorem totalDeriv_const_mul : totalDeriv i (fun z ↦ c * F z) w = c * totalDeriv i F w := by
   rw [totalDeriv_def, totalDeriv_def]
   simp only [← smul_eq_mul, ← Pi.smul_def, fderiv_const_smul_field, Pi.smul_apply, smul_apply]
@@ -784,8 +801,10 @@ theorem liftBase_def {m n r : ℕ} (g : (Fin m → ℝ) × (Fin n → ℝ) → �
 
 @[simp] theorem liftBase_zero {m n r : ℕ} (w : JetPoint m n r) :
     liftBase (0 : (Fin m → ℝ) × (Fin n → ℝ) → ℝ) w = 0 := rfl
+
 @[simp] theorem liftBase_const {m n r : ℕ} (c : ℝ) (w : JetPoint m n r) :
     liftBase (fun _ : (Fin m → ℝ) × (Fin n → ℝ) ↦ c) w = c := rfl
+
 /-- Point-free version of `liftBase_zero`. -/
 theorem liftBase_zero_fun {m n r : ℕ} :
     liftBase (m := m) (n := n) (r := r) (0 : (Fin m → ℝ) × (Fin n → ℝ) → ℝ) = fun _ ↦ 0 := rfl
@@ -793,9 +812,11 @@ theorem liftBase_zero_fun {m n r : ℕ} :
 /-- Point-free version of `liftBase_const`. -/
 theorem liftBase_const_fun {m n r : ℕ} (c : ℝ) :
     liftBase (m := m) (n := n) (r := r) (fun _ ↦ c) = fun _ ↦ c := rfl
+
 @[simp] theorem liftBase_truncJet {m n r s : ℕ} (hrs : r ≤ s)
     (g : (Fin m → ℝ) × (Fin n → ℝ) → ℝ) (w : JetPoint m n s) :
     liftBase g (truncJet hrs w) = liftBase g w := by simp [liftBase_def]
+
 @[simp] theorem liftBase_jetLift {m n r : ℕ} (g : (Fin m → ℝ) × (Fin n → ℝ) → ℝ)
     (u : (Fin m → ℝ) → (Fin n → ℝ)) (x : Fin m → ℝ) :
     liftBase g (jetLift m n r u x) = g (x, u x) := by simp [liftBase_def, jetLift_zero]

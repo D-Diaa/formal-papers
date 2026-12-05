@@ -214,8 +214,10 @@ variable {Ω F : Type*} {mΩ : MeasurableSpace Ω} [SeminormedAddCommGroup F]
 
 /-- Interval ordering $t_0 \le T$ from `ProbabilityTheory.IsStoppingTimeBMOOn`. -/
 lemma start_le_end (h : IsStoppingTimeBMOOn ℱ P t₀ T B Z) : t₀ ≤ T := h.1
+
 /-- Nonnegativity of the $\mathrm{BMO}$ bound $B \ge 0$. -/
 lemma bound_nonneg (h : IsStoppingTimeBMOOn ℱ P t₀ T B Z) : 0 ≤ B := h.2.1
+
 /-- Stopping-time conditional-expectation clause from `ProbabilityTheory.IsStoppingTimeBMOOn`. -/
 lemma stopping_clause (h : IsStoppingTimeBMOOn ℱ P t₀ T B Z) :
     IsStoppingTimeBMOClause ℱ P t₀ T B Z := h.2.2
@@ -564,9 +566,11 @@ section DoleansDadeAndAveraging
 
 /-- Pointwise Doléans–Dade stochastic exponential value $\exp(m - \frac{1}{2} q)$. -/
 noncomputable def doleansDadeExpVal (m q : ℝ) : ℝ := Real.exp (m - (1 / 2 : ℝ) * q)
+
 /-- Definitional unfolding of `ProbabilityTheory.doleansDadeExpVal`. -/
 lemma doleansDadeExpVal_def :
     doleansDadeExpVal = fun m q ↦ Real.exp (m - (1 / 2 : ℝ) * q) := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.doleansDadeExpVal`. -/
 @[simp, grind =] lemma doleansDadeExpVal_apply (m q : ℝ) :
     doleansDadeExpVal m q = Real.exp (m - (1 / 2 : ℝ) * q) := rfl
@@ -663,9 +667,11 @@ theorem isProbabilityMeasure_doleansDadeTiltedMeasure {Ω : Type*} [MeasurableSp
 /-- Clamp a time-indexed function $f : \mathbb{R} \to \alpha \to \beta$ at negative times by
 evaluating at $\max(0, t)$. -/
 def negTimeClamp {α β : Type*} (f : ℝ → α → β) (t : ℝ) (x : α) : β := f (max 0 t) x
+
 /-- Definitional unfolding of `ProbabilityTheory.negTimeClamp`. -/
 lemma negTimeClamp_def {α β : Type*} (f : ℝ → α → β) :
     negTimeClamp f = fun t x ↦ f (max 0 t) x := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.negTimeClamp`. -/
 @[simp, grind =] lemma negTimeClamp_apply {α β : Type*} (f : ℝ → α → β) (t : ℝ) (x : α) :
     negTimeClamp f t x = f (max 0 t) x := rfl
@@ -769,8 +775,10 @@ lemma twoStepGaussianFiltration_def :
 /-- Time-homogeneous bounded process $(t, (\omega_1, \omega_2)) \mapsto \sin(\omega_1)$ on
 $\mathbb{R} \times \mathbb{R}$. -/
 noncomputable def twoStepSinProcess (_ : ℝ) (ω : ℝ × ℝ) : ℝ := Real.sin ω.1
+
 /-- Definitional unfolding of `ProbabilityTheory.twoStepSinProcess`. -/
 lemma twoStepSinProcess_def : twoStepSinProcess = fun _ ω ↦ Real.sin ω.1 := rfl
+
 /-- Pointwise evaluation of `ProbabilityTheory.twoStepSinProcess`. -/
 @[simp, grind =] lemma twoStepSinProcess_apply (t : ℝ) (ω : ℝ × ℝ) :
     twoStepSinProcess t ω = Real.sin ω.1 := rfl

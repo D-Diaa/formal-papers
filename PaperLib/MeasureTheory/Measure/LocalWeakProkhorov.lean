@@ -31,9 +31,11 @@ section BoundedlyFinite
 finite measure. -/
 def IsBoundedlyFinite {X : Type*} [Bornology X] [MeasurableSpace X] (μ : Measure X) : Prop :=
   ∀ s : Set X, IsBounded s → μ s < ∞
+
 /-- Definitional unfolding of `MeasureTheory.IsBoundedlyFinite`. -/
 lemma isBoundedlyFinite_def {X : Type*} [Bornology X] [MeasurableSpace X] (μ : Measure X) :
     IsBoundedlyFinite μ = ∀ s : Set X, IsBounded s → μ s < ∞ := rfl
+
 @[simp, grind =]
 lemma isBoundedlyFinite_iff {X : Type*} [Bornology X] [MeasurableSpace X] {μ : Measure X} :
     IsBoundedlyFinite μ ↔ ∀ s : Set X, IsBounded s → μ s < ∞ := Iff.rfl
@@ -42,30 +44,39 @@ variable {X : Type*} [Bornology X] [MeasurableSpace X]
 
 lemma IsBoundedlyFinite.measure_lt_top {μ : Measure X} (hμ : IsBoundedlyFinite μ) {s : Set X}
     (hs : IsBounded s) : μ s < ∞ := hμ s hs
+
 lemma IsBoundedlyFinite.measure_ne_top {μ : Measure X} (hμ : IsBoundedlyFinite μ) {s : Set X}
     (hs : IsBounded s) : μ s ≠ ∞ := (hμ s hs).ne
+
 /-- Every finite measure is boundedly finite. -/
 lemma IsBoundedlyFinite.of_isFiniteMeasure (μ : Measure X) [IsFiniteMeasure μ] :
     IsBoundedlyFinite μ := fun s _ ↦ MeasureTheory.measure_lt_top μ s
+
 /-- The zero measure is boundedly finite. -/
 lemma IsBoundedlyFinite.zero : IsBoundedlyFinite (0 : Measure X) := .of_isFiniteMeasure 0
+
 /-- Every Dirac measure is boundedly finite. -/
 lemma IsBoundedlyFinite.dirac (x : X) : IsBoundedlyFinite (Measure.dirac x) := .of_isFiniteMeasure _
+
 /-- The sum of two boundedly finite measures is boundedly finite. -/
 lemma IsBoundedlyFinite.add {μ ν : Measure X} (hμ : IsBoundedlyFinite μ)
     (hν : IsBoundedlyFinite ν) : IsBoundedlyFinite (μ + ν) :=
   fun s hs ↦ ENNReal.add_lt_top.mpr ⟨hμ s hs, hν s hs⟩
+
 /-- Scaling a boundedly finite measure by a finite constant preserves bounded finiteness. -/
 lemma IsBoundedlyFinite.smul {μ : Measure X} (hμ : IsBoundedlyFinite μ) {c : ℝ≥0∞} (hc : c ≠ ∞) :
     IsBoundedlyFinite (c • μ) := fun s hs ↦ ENNReal.mul_lt_top hc.lt_top (hμ s hs)
+
 /-- Restricting a boundedly finite measure to any set preserves bounded finiteness. -/
 lemma IsBoundedlyFinite.restrict {μ : Measure X} (hμ : IsBoundedlyFinite μ) (t : Set X) :
     IsBoundedlyFinite (μ.restrict t) :=
   fun s hs ↦ (Measure.restrict_apply_le t s).trans_lt (hμ s hs)
+
 /-- A boundedly finite measure restricted to a bounded set is finite. -/
 lemma IsBoundedlyFinite.isFiniteMeasure_restrict {μ : Measure X} (hμ : IsBoundedlyFinite μ)
     {s : Set X} (hs : IsBounded s) : IsFiniteMeasure (μ.restrict s) :=
   ⟨by rw [Measure.restrict_apply_univ]; exact hμ s hs⟩
+
 /-- A finite sum of boundedly finite measures is boundedly finite. -/
 lemma IsBoundedlyFinite.finset_sum {ι : Type*} {s : Finset ι} {f : ι → Measure X}
     (hf : ∀ i ∈ s, IsBoundedlyFinite (f i)) : IsBoundedlyFinite (∑ i ∈ s, f i) := by
@@ -82,12 +93,15 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 
 lemma IsBoundedlyFinite.measure_closedBall_lt_top {μ : Measure X} (hμ : IsBoundedlyFinite μ)
     (x : X) (r : ℝ) : μ (closedBall x r) < ∞ := hμ _ isBounded_closedBall
+
 lemma IsBoundedlyFinite.measure_ball_lt_top {μ : Measure X} (hμ : IsBoundedlyFinite μ)
     (x : X) (r : ℝ) : μ (ball x r) < ∞ := hμ _ isBounded_ball
+
 /-- Every boundedly finite measure on a pseudometric space is locally finite. -/
 lemma IsBoundedlyFinite.isLocallyFiniteMeasure {μ : Measure X} (hμ : IsBoundedlyFinite μ) :
     IsLocallyFiniteMeasure μ :=
   ⟨fun x ↦ ⟨ball x 1, ball_mem_nhds x one_pos, hμ.measure_ball_lt_top x 1⟩⟩
+
 /-- Every boundedly finite measure on a pseudometric space is $\sigma$-finite. -/
 lemma IsBoundedlyFinite.sigmaFinite {μ : Measure X}
     (hμ : IsBoundedlyFinite μ) : SigmaFinite μ := by
@@ -97,6 +111,7 @@ lemma IsBoundedlyFinite.sigmaFinite {μ : Measure X}
   · obtain ⟨x⟩ := hne
     exact ⟨⟨⟨fun n ↦ closedBall x n, fun _ ↦ trivial, fun n ↦ hμ.measure_closedBall_lt_top x n,
       by ext y; simp⟩⟩⟩
+
 /-- Any continuous bounded function with bounded topological support is integrable against a
 boundedly finite Borel measure. -/
 lemma IsBoundedlyFinite.integrable_of_continuous [OpensMeasurableSpace X] {μ : Measure X}
@@ -109,15 +124,18 @@ lemma IsBoundedlyFinite.integrable_of_continuous [OpensMeasurableSpace X] {μ : 
   · simp only [hy, indicator_of_mem, Real.norm_eq_abs]
     exact (le_max_left C 0).trans' (by simpa [Real.dist_eq] using hC (mem_range_self y))
   · simp [hy, image_eq_zero_of_notMem_tsupport hy]
+
 /-- The reference measure of a `TauCeti.MetricMeasureSpace` is boundedly finite. -/
 lemma isBoundedlyFinite_of_metricMeasureSpace {Y : Type*} [MetricSpace Y] [MeasurableSpace Y]
     [CompleteSpace Y] [SecondCountableTopology Y] [BorelSpace Y]
     (M : TauCeti.MetricMeasureSpace Y) : IsBoundedlyFinite M.reference := M.finite_bounded
+
 /-- Package a boundedly finite Borel measure on a complete separable metric space as a
 `TauCeti.MetricMeasureSpace`. -/
 def IsBoundedlyFinite.toMetricMeasureSpace {Y : Type*} [MetricSpace Y] [MeasurableSpace Y]
     [CompleteSpace Y] [SecondCountableTopology Y] [BorelSpace Y] {μ : Measure Y}
     (hμ : IsBoundedlyFinite μ) : TauCeti.MetricMeasureSpace Y := ⟨μ, hμ⟩
+
 @[simp]
 lemma IsBoundedlyFinite.reference_toMetricMeasureSpace {Y : Type*} [MetricSpace Y]
     [MeasurableSpace Y] [CompleteSpace Y] [SecondCountableTopology Y] [BorelSpace Y]
@@ -155,17 +173,21 @@ real-valued function with bounded topological support. -/
 def TendstoLocalWeak (μs : ℕ → Measure X) (μ : Measure X) : Prop :=
   ∀ g : X → ℝ, Continuous g → IsBounded (range g) → IsBounded (tsupport g) →
     Tendsto (fun i ↦ ∫ y, g y ∂(μs i)) atTop (𝓝 (∫ y, g y ∂μ))
+
 /-- Definitional unfolding of `MeasureTheory.TendstoLocalWeak`. -/
 lemma tendstoLocalWeak_def (μs : ℕ → Measure X) (μ : Measure X) :
     TendstoLocalWeak μs μ = ∀ g : X → ℝ, Continuous g → IsBounded (range g) →
       IsBounded (tsupport g) → Tendsto (fun i ↦ ∫ y, g y ∂(μs i)) atTop (𝓝 (∫ y, g y ∂μ)) := rfl
+
 @[simp, grind =]
 lemma tendstoLocalWeak_iff {μs : ℕ → Measure X} {μ : Measure X} :
     TendstoLocalWeak μs μ ↔ ∀ g : X → ℝ, Continuous g → IsBounded (range g) →
       IsBounded (tsupport g) → Tendsto (fun i ↦ ∫ y, g y ∂(μs i)) atTop (𝓝 (∫ y, g y ∂μ)) := Iff.rfl
+
 /-- Constant sequences converge locally weak* to themselves. -/
 lemma TendstoLocalWeak.const (μ : Measure X) : TendstoLocalWeak (fun _ ↦ μ) μ :=
   fun _ _ _ _ ↦ tendsto_const_nhds
+
 /-- Passing to a subsequence preserves local weak* convergence. -/
 lemma TendstoLocalWeak.comp {μs : ℕ → Measure X} {μ : Measure X} (h : TendstoLocalWeak μs μ)
     {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) : TendstoLocalWeak (μs ∘ φ) μ :=
@@ -176,6 +198,7 @@ section RadialCutoff
 variable {X : Type*}
 private lemma isBounded_range_Icc {g : X → ℝ} {c d : ℝ} (h : ∀ y, g y ∈ Icc c d) :
     IsBounded (range g) := (isBounded_Icc c d).subset (range_subset_iff.mpr h)
+
 private lemma abs_min_const_sub_le (c a b : ℝ) : |min c a - min c b| ≤ |a - b| := by
   have h := abs_min_sub_min_le_max c a c b
   rwa [sub_self, abs_zero, max_eq_right (abs_nonneg _)] at h
@@ -184,21 +207,27 @@ variable [PseudoMetricSpace X]
 /-- Normalized radial cutoff equal to `1` on `closedBall x a` and `0` off `closedBall x b`. -/
 noncomputable def unitRadialCutoff (x : X) (a b : ℝ) (y : X) : ℝ :=
   max 0 (min 1 ((b - dist y x) / (b - a)))
+
 /-- Definitional unfolding of `MeasureTheory.unitRadialCutoff`. -/
 lemma unitRadialCutoff_def (x : X) (a b : ℝ) (y : X) :
     unitRadialCutoff x a b y = max 0 (min 1 ((b - dist y x) / (b - a))) := rfl
+
 lemma unitRadialCutoff_nonneg (x : X) (a b : ℝ) (y : X) :
     0 ≤ unitRadialCutoff x a b y := le_max_left _ _
+
 lemma unitRadialCutoff_le_one (x : X) (a b : ℝ) (y : X) :
     unitRadialCutoff x a b y ≤ 1 := max_le zero_le_one (min_le_left _ _)
+
 lemma unitRadialCutoff_eq_one {x y : X} {a b : ℝ} (hab : a < b) (hy : y ∈ closedBall x a) :
     unitRadialCutoff x a b y = 1 := by
   rw [unitRadialCutoff, min_eq_left ((one_le_div (sub_pos.mpr hab)).mpr
     (by linarith [mem_closedBall.mp hy])), max_eq_right zero_le_one]
+
 lemma unitRadialCutoff_eq_zero {x y : X} {a b : ℝ} (hab : a < b)
     (hy : y ∉ closedBall x b) : unitRadialCutoff x a b y = 0 := by
   rw [unitRadialCutoff, max_eq_left <| (min_le_right _ _).trans <| div_nonpos_of_nonpos_of_nonneg
     (by linarith [not_le.mp (mem_closedBall.not.mp hy)]) (sub_pos.mpr hab).le]
+
 lemma lipschitzWith_unitRadialCutoff (x : X) {a b : ℝ} (hab : a < b) :
     LipschitzWith (1 / (b - a)).toNNReal (unitRadialCutoff x a b) := by
   have hba : 0 < b - a := sub_pos.mpr hab; refine LipschitzWith.of_dist_le_mul fun y z ↦ ?_
@@ -207,6 +236,7 @@ lemma lipschitzWith_unitRadialCutoff (x : X) {a b : ℝ} (hab : a < b) :
   refine ((abs_max_sub_max_le_abs ..).trans (abs_min_const_sub_le 1 ..)).trans ?_
   rw [← sub_div, sub_sub_sub_cancel_left, abs_div, abs_of_pos hba, abs_sub_comm, one_div,
     div_eq_inv_mul]; exact mul_le_mul_of_nonneg_left (abs_dist_sub_le y z x) (inv_nonneg.mpr hba.le)
+
 lemma tsupport_unitRadialCutoff_subset (x : X) {a b : ℝ} (hab : a < b) :
     tsupport (unitRadialCutoff x a b) ⊆ closedBall x b :=
   closure_minimal (fun _ hy ↦ by_contra fun hnb ↦ hy (unitRadialCutoff_eq_zero hab hnb))
@@ -222,6 +252,7 @@ private lemma lintegral_cutoff_le (μ : Measure X) (x : X) {a b : ℝ} (hab : a 
   refine lintegral_mono fun y ↦ ?_; by_cases hy : y ∈ closedBall x b
   · simpa [hy] using ENNReal.ofReal_le_one.mpr (unitRadialCutoff_le_one x a b y)
   · simp [hy, unitRadialCutoff_eq_zero hab hy]
+
 private lemma ofReal_int_cutoff (μ : Measure X) (hμ : IsBoundedlyFinite μ) (x : X) {a b : ℝ}
     (hab : a < b) : ENNReal.ofReal (∫ y, unitRadialCutoff x a b y ∂μ) =
       ∫⁻ y, ENNReal.ofReal (unitRadialCutoff x a b y) ∂μ :=
@@ -230,6 +261,7 @@ private lemma ofReal_int_cutoff (μ : Measure X) (hμ : IsBoundedlyFinite μ) (x
     (isBounded_range_Icc fun _ ↦ ⟨unitRadialCutoff_nonneg .., unitRadialCutoff_le_one ..⟩)
     (isBounded_closedBall.subset (tsupport_unitRadialCutoff_subset x hab)))
     (ae_of_all _ (unitRadialCutoff_nonneg _ _ _))
+
 private lemma measure_le_ofReal_int_cutoff (μ : Measure X) (hμ : IsBoundedlyFinite μ) (x : X)
     {a b : ℝ} (hab : a < b) :
     μ (closedBall x a) ≤ ENNReal.ofReal (∫ y, unitRadialCutoff x a b y ∂μ) := by
@@ -237,10 +269,12 @@ private lemma measure_le_ofReal_int_cutoff (μ : Measure X) (hμ : IsBoundedlyFi
     ← lintegral_indicator isClosed_closedBall.measurableSet]
   exact lintegral_mono fun y ↦ by
     by_cases hy : y ∈ closedBall x a <;> simp [hy, unitRadialCutoff_eq_one hab]
+
 private lemma ofReal_int_cutoff_le_measure (μ : Measure X) (hμ : IsBoundedlyFinite μ) (x : X)
     {a b : ℝ} (hab : a < b) :
     ENNReal.ofReal (∫ y, unitRadialCutoff x a b y ∂μ) ≤ μ (closedBall x b) :=
   (ofReal_int_cutoff μ hμ x hab).trans_le (lintegral_cutoff_le μ x hab)
+
 omit [OpensMeasurableSpace X] in
 private lemma tendsto_ofReal_int_cutoff {μs : ℕ → Measure X} {μ : Measure X}
     (hlim : TendstoLocalWeak μs μ) (x : X) {a b : ℝ} (hab : a < b) :
@@ -365,12 +399,14 @@ def IsLocallyTightBounded (x : X) (S : Set (Measure X)) : Prop :=
   (∀ r : ℝ, 0 < r → ∃ M : ℝ≥0, ∀ μ ∈ S, μ (closedBall x r) ≤ M) ∧
   (∀ r : ℝ, 0 < r → ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : Set X, IsCompact K ∧
     ∀ μ ∈ S, μ (closedBall x r \ K) ≤ ε)
+
 /-- Definitional unfolding of `MeasureTheory.IsLocallyTightBounded`. -/
 lemma isLocallyTightBounded_def (x : X) (S : Set (Measure X)) :
     IsLocallyTightBounded x S =
       ((∀ r : ℝ, 0 < r → ∃ M : ℝ≥0, ∀ μ ∈ S, μ (closedBall x r) ≤ M) ∧
       (∀ r : ℝ, 0 < r → ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : Set X, IsCompact K ∧
         ∀ μ ∈ S, μ (closedBall x r \ K) ≤ ε)) := rfl
+
 @[simp, grind =]
 lemma isLocallyTightBounded_iff {x : X} {S : Set (Measure X)} :
     IsLocallyTightBounded x S ↔

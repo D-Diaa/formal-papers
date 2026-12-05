@@ -191,24 +191,34 @@ def mazurKenkuSporadicCount (N : ℕ) : ℕ :=
 
 @[simp] theorem mazurKenkuSporadicCount_eleven : mazurKenkuSporadicCount 11 = 3 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_fourteen : mazurKenkuSporadicCount 14 = 2 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_fifteen : mazurKenkuSporadicCount 15 = 4 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_seventeen : mazurKenkuSporadicCount 17 = 2 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_nineteen : mazurKenkuSporadicCount 19 = 1 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_twentyOne : mazurKenkuSporadicCount 21 = 4 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_twentySeven : mazurKenkuSporadicCount 27 = 1 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_thirtySeven : mazurKenkuSporadicCount 37 = 2 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_fortyThree : mazurKenkuSporadicCount 43 = 1 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_sixtySeven : mazurKenkuSporadicCount 67 = 1 := by
   unfold mazurKenkuSporadicCount; rfl
+
 @[simp] theorem mazurKenkuSporadicCount_oneSixtyThree : mazurKenkuSporadicCount 163 = 1 := by
   unfold mazurKenkuSporadicCount; rfl
 

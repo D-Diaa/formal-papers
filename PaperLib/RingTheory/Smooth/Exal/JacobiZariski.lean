@@ -164,8 +164,10 @@ variable {B : Type v'} {C : Type v} {M : Type t} [CommRing B] [CommRing C] [Alge
 
 private def RestrictRing (A : Type u) (E : SquareZeroExtension.{w} B C M) : Type w :=
   Function.const (Type u) E.Ring A
+
 private instance instCommRingRestrictRing (A : Type u) (E : SquareZeroExtension.{w} B C M) :
     CommRing (RestrictRing A E) := E.commRing
+
 private instance instAlgebraRestrictRing (A : Type u) [CommRing A] [Algebra A B]
     (E : SquareZeroExtension.{w} B C M) :
     Algebra A (RestrictRing A E) := _root_.Algebra.compHom E.Ring (algebraMap A B)
@@ -337,8 +339,10 @@ variable {A : Type u} {B : Type v'} {C : Type v} {M : Type t}
 
 private def LiftRing (F : SquareZeroExtension.{w} A C M) (l : Lift F B) : Type w :=
   Function.const (Lift F B) F.Ring l
+
 private instance instCommRingLiftRing (F : SquareZeroExtension.{w} A C M) (l : Lift F B) :
     CommRing (LiftRing F l) := F.commRing
+
 private instance instAlgebraLiftRing (F : SquareZeroExtension.{w} A C M) (l : Lift F B) :
     Algebra B (LiftRing F l) := l.toAlgHom.toRingHom.toAlgebra
 
@@ -549,6 +553,7 @@ def derivationTwistAlgHom (d : _root_.Derivation A B M) : B →ₐ[A] TrivSqZero
 variable (C) in
 private def DerivationTwistRing (d : _root_.Derivation A B M) : Type (max v t) :=
   Function.const (_root_.Derivation A B M) (TrivSqZeroExt C M) d
+
 private abbrev commRingDerivationTwist (d : _root_.Derivation A B M) :
     CommRing (DerivationTwistRing C d) := inferInstanceAs (CommRing (TrivSqZeroExt C M))
 attribute [local instance] commRingDerivationTwist

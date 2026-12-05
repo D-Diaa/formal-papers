@@ -454,6 +454,7 @@ noncomputable def refineRightPoly (p : ℝ[X]) : ℝ[X] :=
 
 theorem refineLeftPoly_def (p : ℝ[X]) :
     refineLeftPoly p = p.comp (Polynomial.C (1 / 2 : ℝ) * (Polynomial.X - 1)) := rfl
+
 theorem refineRightPoly_def (p : ℝ[X]) :
     refineRightPoly p = p.comp (Polynomial.C (1 / 2 : ℝ) * (Polynomial.X + 1)) := rfl
 
@@ -505,6 +506,7 @@ theorem integral_refineLeft_add_refineRight (p : ℝ[X]) :
 /-- Reference `(N + 1)`-node Lagrange interpolating polynomial on `gllRefNodes N`. -/
 noncomputable def gllInterp (N : ℕ) (u : Fin (N + 1) → ℝ) : ℝ[X] :=
   Lagrange.interpolate Finset.univ (gllRefNodes N) u
+
 theorem gllInterp_def (N : ℕ) (u : Fin (N + 1) → ℝ) :
     gllInterp N u = Lagrange.interpolate Finset.univ (gllRefNodes N) u := rfl
 
@@ -535,12 +537,14 @@ noncomputable def refineRightNodal (N : ℕ) (u : Fin (N + 1) → ℝ) : Fin (N 
 
 theorem refineLeftNodal_def (N : ℕ) (u : Fin (N + 1) → ℝ) :
     refineLeftNodal N u = fun i ↦ (refineLeftPoly (gllInterp N u)).eval (gllRefNodes N i) := rfl
+
 theorem refineRightNodal_def (N : ℕ) (u : Fin (N + 1) → ℝ) :
     refineRightNodal N u = fun i ↦ (refineRightPoly (gllInterp N u)).eval (gllRefNodes N i) := rfl
 
 @[simp, grind =] theorem refineLeftNodal_apply (N : ℕ) (u : Fin (N + 1) → ℝ) (i : Fin (N + 1)) :
     refineLeftNodal N u i = (gllInterp N u).eval ((gllRefNodes N i - 1) / 2) :=
   refineLeftPoly_eval (gllInterp N u) (gllRefNodes N i)
+
 @[simp, grind =] theorem refineRightNodal_apply (N : ℕ) (u : Fin (N + 1) → ℝ) (i : Fin (N + 1)) :
     refineRightNodal N u i = (gllInterp N u).eval ((gllRefNodes N i + 1) / 2) :=
   refineRightPoly_eval (gllInterp N u) (gllRefNodes N i)
@@ -564,11 +568,13 @@ def IsCoarsenL2Proj (N : ℕ) (pL pR p : ℝ[X]) : Prop :=
     ∫ ξ in (-1 : ℝ)..1, p.eval ξ * v.eval ξ =
       (1 / 2 : ℝ) * (∫ ζ in (-1 : ℝ)..1, pL.eval ζ * v.eval ((ζ - 1) / 2)) +
         (1 / 2 : ℝ) * (∫ ζ in (-1 : ℝ)..1, pR.eval ζ * v.eval ((ζ + 1) / 2))
+
 theorem isCoarsenL2Proj_def (N : ℕ) (pL pR p : ℝ[X]) :
     IsCoarsenL2Proj N pL pR p = (p.natDegree ≤ N ∧ ∀ v : ℝ[X], v.natDegree ≤ N →
       ∫ ξ in (-1 : ℝ)..1, p.eval ξ * v.eval ξ =
         (1 / 2 : ℝ) * (∫ ζ in (-1 : ℝ)..1, pL.eval ζ * v.eval ((ζ - 1) / 2)) +
           (1 / 2 : ℝ) * (∫ ζ in (-1 : ℝ)..1, pR.eval ζ * v.eval ((ζ + 1) / 2))) := rfl
+
 @[simp, grind =] theorem isCoarsenL2Proj_iff (N : ℕ) (pL pR p : ℝ[X]) :
     IsCoarsenL2Proj N pL pR p ↔ p.natDegree ≤ N ∧ ∀ v : ℝ[X], v.natDegree ≤ N →
       ∫ ξ in (-1 : ℝ)..1, p.eval ξ * v.eval ξ =
@@ -712,6 +718,7 @@ theorem existsUnique_isCoarsenL2Proj (N : ℕ) (pL pR : ℝ[X]) :
 /-- The unique degree-`N` `L²([-1, 1])` coarsening projection of child polynomials `pL, pR`. -/
 noncomputable def coarsenL2Proj (N : ℕ) (pL pR : ℝ[X]) : ℝ[X] :=
   (existsUnique_isCoarsenL2Proj N pL pR).choose
+
 theorem coarsenL2Proj_def (N : ℕ) (pL pR : ℝ[X]) :
     coarsenL2Proj N pL pR = (existsUnique_isCoarsenL2Proj N pL pR).choose := rfl
 
@@ -739,9 +746,11 @@ theorem integral_coarsenL2Proj (N : ℕ) (pL pR : ℝ[X]) :
 /-- Nodal `L²`-projection coarsening operator on `[-1, 1]`. -/
 noncomputable def coarsenL2Nodal (N : ℕ) (uL uR : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   fun i ↦ (coarsenL2Proj N (gllInterp N uL) (gllInterp N uR)).eval (gllRefNodes N i)
+
 theorem coarsenL2Nodal_def (N : ℕ) (uL uR : Fin (N + 1) → ℝ) :
     coarsenL2Nodal N uL uR =
       fun i ↦ (coarsenL2Proj N (gllInterp N uL) (gllInterp N uR)).eval (gllRefNodes N i) := rfl
+
 @[simp, grind =] theorem coarsenL2Nodal_apply (N : ℕ) (uL uR : Fin (N + 1) → ℝ) (i : Fin (N + 1)) :
     coarsenL2Nodal N uL uR i =
       (coarsenL2Proj N (gllInterp N uL) (gllInterp N uR)).eval (gllRefNodes N i) := rfl

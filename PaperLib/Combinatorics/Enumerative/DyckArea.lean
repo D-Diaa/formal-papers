@@ -358,6 +358,7 @@ def zigzag : ℕ → DyckWord
   | n + 1 => zigzag n + (0 : DyckWord).nest
 
 @[simp] theorem zigzag_zero : zigzag 0 = 0 := by rfl
+
 @[simp] theorem zigzag_succ (n : ℕ) : zigzag (n + 1) = zigzag n + (0 : DyckWord).nest := by rfl
 
 @[simp]
@@ -385,6 +386,7 @@ def mountain : ℕ → DyckWord
   | n + 1 => (mountain n).nest
 
 @[simp] theorem mountain_zero : mountain 0 = 0 := by rfl
+
 @[simp] theorem mountain_succ (n : ℕ) : mountain (n + 1) = (mountain n).nest := by rfl
 
 @[simp]

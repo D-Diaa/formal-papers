@@ -40,6 +40,7 @@ binary relation `<` that need not be irreflexive. -/
 class PosetOrder (P : Type u) extends LT P where
   lt_trans : ∀ {a b c : P}, a < b → b < c → a < c
   lt_antisymm : ∀ {a b : P}, a < b → b < a → a = b
+
 /-- Any `PartialOrder` induces a `PosetOrder` whose elements are all irreflexive. -/
 @[instance_reducible]
 def PartialOrder.toPosetOrder (P : Type u) [PartialOrder P] : PosetOrder P where
@@ -52,14 +53,19 @@ section Basic
 
 /-- The reflexive (limit) subset `P₁ = {p ∈ P | p < p}`. -/
 def reflexiveSet (P : Type u) [PosetOrder P] : Set P := {p : P | p < p}
+
 /-- The discrete (irreflexive) subset `P^d = {p ∈ P | ¬ p < p}`. -/
 def irreflexiveSet (P : Type u) [PosetOrder P] : Set P := {p : P | ¬ p < p}
+
 @[simp, grind =] theorem mem_reflexiveSet {P : Type u} [PosetOrder P] {p : P} :
     p ∈ reflexiveSet P ↔ p < p := Iff.rfl
+
 @[simp, grind =] theorem mem_irreflexiveSet {P : Type u} [PosetOrder P] {p : P} :
     p ∈ irreflexiveSet P ↔ ¬ p < p := Iff.rfl
+
 theorem disjoint_reflexiveSet_irreflexiveSet (P : Type u) [PosetOrder P] :
     Disjoint (reflexiveSet P) (irreflexiveSet P) := Set.disjoint_left.mpr fun _ hp hnp => hnp hp
+
 theorem reflexiveSet_union_irreflexiveSet (P : Type u) [PosetOrder P] :
     reflexiveSet P ∪ irreflexiveSet P = Set.univ := by ext p; simp [em (p < p)]
 
@@ -67,96 +73,140 @@ section
 variable {P : Type u} [PosetOrder P]
 /-- The partial order associated with a PO system: `le a b` holds iff `a < b ∨ a = b`. -/
 def le (a b : P) : Prop := a < b ∨ a = b
+
 /-- Definitional unfolding of `Order.PosetOrder.le`. -/
 theorem le_def (a b : P) : le a b = (a < b ∨ a = b) := rfl
+
 @[grind =] theorem le_iff {a b : P} : le a b ↔ a < b ∨ a = b := Iff.rfl
+
 @[simp] theorem le_refl (a : P) : le a a := Or.inr rfl
+
 theorem le_of_lt {a b : P} (h : a < b) : le a b := Or.inl h
+
 theorem le_antisymm {a b : P} (hab : le a b) (hba : le b a) : a = b :=
   hab.elim (fun h₁ => hba.elim (PosetOrder.lt_antisymm h₁) Eq.symm) id
+
 theorem le_trans {a b c : P} (hab : le a b) (hbc : le b c) : le a c :=
   hab.elim (fun h₁ => hbc.elim (fun h₂ => Or.inl (PosetOrder.lt_trans h₁ h₂))
     (fun h₂ => Or.inl (h₂ ▸ h₁))) (· ▸ hbc)
+
 theorem lt_of_lt_of_le {a b c : P} (hab : a < b) (hbc : le b c) : a < c :=
   hbc.elim (PosetOrder.lt_trans hab) (· ▸ hab)
+
 theorem lt_of_le_of_lt {a b c : P} (hab : le a b) (hbc : b < c) : a < c :=
   hab.elim (fun h => PosetOrder.lt_trans h hbc) (· ▸ hbc)
+
 /-- The strict partial order associated with `le`: `sstrict a b` holds iff `le a b ∧ a ≠ b`. -/
 def sstrict (a b : P) : Prop := le a b ∧ a ≠ b
+
 /-- Definitional unfolding of `Order.PosetOrder.sstrict`. -/
 theorem sstrict_def (a b : P) : sstrict a b = (le a b ∧ a ≠ b) := rfl
+
 @[simp, grind =] theorem sstrict_iff {a b : P} : sstrict a b ↔ le a b ∧ a ≠ b := Iff.rfl
+
 theorem sstrict_iff_lt_and_ne {a b : P} : sstrict a b ↔ a < b ∧ a ≠ b := by
   rw [sstrict_iff, le_iff]; tauto
+
 /-- The lower closure `Q_↓ = {p ∈ P | ∃ q ∈ Q, le p q}`. -/
 def lowerClosure (Q : Set P) : Set P := {p : P | ∃ q ∈ Q, le p q}
+
 /-- The upper closure `Q_↑ = {p ∈ P | ∃ q ∈ Q, le q p}`. -/
 def upperClosure (Q : Set P) : Set P := {p : P | ∃ q ∈ Q, le q p}
+
 /-- The set of minimal elements `Q_min = {q ∈ Q | ∀ r ∈ Q, le r q → r = q}`. -/
 def minElems (Q : Set P) : Set P := {q ∈ Q | ∀ r ∈ Q, le r q → r = q}
+
 /-- The set of maximal elements `Q_max = {q ∈ Q | ∀ r ∈ Q, le q r → r = q}`. -/
 def maxElems (Q : Set P) : Set P := {q ∈ Q | ∀ r ∈ Q, le q r → r = q}
+
 @[simp, grind =] theorem mem_lowerClosure {Q : Set P} {p : P} :
     p ∈ lowerClosure Q ↔ ∃ q ∈ Q, le p q := Iff.rfl
+
 @[simp, grind =] theorem mem_upperClosure {Q : Set P} {p : P} :
     p ∈ upperClosure Q ↔ ∃ q ∈ Q, le q p := Iff.rfl
+
 @[simp, grind =] theorem mem_minElems {Q : Set P} {q : P} :
     q ∈ minElems Q ↔ q ∈ Q ∧ ∀ r ∈ Q, le r q → r = q := Iff.rfl
+
 @[simp, grind =] theorem mem_maxElems {Q : Set P} {q : P} :
     q ∈ maxElems Q ↔ q ∈ Q ∧ ∀ r ∈ Q, le q r → r = q := Iff.rfl
+
 theorem subset_lowerClosure (Q : Set P) : Q ⊆ lowerClosure Q := fun q hq => ⟨q, hq, le_refl q⟩
+
 theorem subset_upperClosure (Q : Set P) : Q ⊆ upperClosure Q := fun q hq => ⟨q, hq, le_refl q⟩
+
 @[simp] theorem lowerClosure_lowerClosure (Q : Set P) :
     lowerClosure (lowerClosure Q) = lowerClosure Q := Set.Subset.antisymm
   (fun _ ⟨_, ⟨r, hr, hqr⟩, hpq⟩ => ⟨r, hr, le_trans hpq hqr⟩) (subset_lowerClosure _)
+
 @[simp] theorem upperClosure_upperClosure (Q : Set P) :
     upperClosure (upperClosure Q) = upperClosure Q := Set.Subset.antisymm
   (fun _ ⟨_, ⟨r, hr, hrq⟩, hqp⟩ => ⟨r, hr, le_trans hrq hqp⟩) (subset_upperClosure _)
+
 /-- The dual PO system `Dual P` with reversed `<` relation. -/
 def Dual (P : Type u) : Type u := P
+
 /-- Canonical equivalence from `P` to `Dual P`. -/
 def Dual.toDual : P ≃ Dual P := Equiv.refl P
+
 /-- Canonical equivalence from `Dual P` to `P`. -/
 def Dual.ofDual : Dual P ≃ P := Equiv.refl P
+
 instance instPosetOrderDual : PosetOrder (Dual P) where
   lt a b := Dual.ofDual b < Dual.ofDual a; lt_trans hab hbc := PosetOrder.lt_trans hbc hab
   lt_antisymm hab hba := Dual.ofDual.injective (PosetOrder.lt_antisymm hba hab)
+
 @[simp, grind =] theorem dual_lt_iff {a b : Dual P} :
     a < b ↔ Dual.ofDual b < Dual.ofDual a := Iff.rfl
+
 @[simp, grind =] theorem dual_le_iff {a b : Dual P} :
     le a b ↔ le (Dual.ofDual b) (Dual.ofDual a) := by
   simp [le_iff, Dual.ofDual.injective.eq_iff, eq_comm]
+
 /-- A subset `Q ⊆ P` is a lower set if `le p q` and `q ∈ Q` imply `p ∈ Q`. -/
 def IsLowerSet (Q : Set P) : Prop := ∀ ⦃p q : P⦄, le p q → q ∈ Q → p ∈ Q
+
 /-- A subset `Q ⊆ P` is an upper set if `le p q` and `p ∈ Q` imply `q ∈ Q`. -/
 def IsUpperSet (Q : Set P) : Prop := ∀ ⦃p q : P⦄, le p q → p ∈ Q → q ∈ Q
+
 @[simp, grind =] theorem isLowerSet_iff {Q : Set P} :
     IsLowerSet Q ↔ ∀ ⦃p q : P⦄, le p q → q ∈ Q → p ∈ Q := Iff.rfl
+
 @[simp, grind =] theorem isUpperSet_iff {Q : Set P} :
     IsUpperSet Q ↔ ∀ ⦃p q : P⦄, le p q → p ∈ Q → q ∈ Q := Iff.rfl
+
 theorem isLowerSet_lowerClosure (Q : Set P) : IsLowerSet (lowerClosure Q) :=
   fun _ _ hpq ⟨r, hr, hqr⟩ => ⟨r, hr, le_trans hpq hqr⟩
+
 theorem isUpperSet_upperClosure (Q : Set P) : IsUpperSet (upperClosure Q) :=
   fun _ _ hpq ⟨r, hr, hrp⟩ => ⟨r, hr, le_trans hrp hpq⟩
+
 /-- A subset `F ⊆ P` is a finite foundation of `Q ⊆ P` if `F` is finite, `F ⊆ Q_↓`, and
 `Q_↓ ⊆ F_↑`. -/
 def IsFiniteFoundation (F Q : Set P) : Prop :=
   F.Finite ∧ F ⊆ lowerClosure Q ∧ lowerClosure Q ⊆ upperClosure F
+
 @[simp, grind =] theorem isFiniteFoundation_iff {F Q : Set P} : IsFiniteFoundation F Q ↔
     F.Finite ∧ F ⊆ lowerClosure Q ∧ lowerClosure Q ⊆ upperClosure F := Iff.rfl
+
 /-- A subset `Q ⊆ P` has a finite foundation if there exists a finite foundation `F` of `Q`. -/
 def HasFiniteFoundation (Q : Set P) : Prop := ∃ F : Set P, IsFiniteFoundation F Q
+
 @[simp, grind =] theorem hasFiniteFoundation_iff {Q : Set P} :
     HasFiniteFoundation Q ↔ ∃ F : Set P, IsFiniteFoundation F Q := Iff.rfl
+
 theorem IsFiniteFoundation.nonempty_of_nonempty {F Q : Set P}
     (hF : IsFiniteFoundation F Q) (hQ : Q.Nonempty) : F.Nonempty :=
   let ⟨_, hq⟩ := hQ; let ⟨f, hf, _⟩ := hF.2.2 (subset_lowerClosure Q hq); ⟨f, hf⟩
 end
 
 theorem isRefl_le (P : Type u) [PosetOrder P] : Std.Refl (le (P := P)) := ⟨le_refl⟩
+
 theorem isAntisymm_le (P : Type u) [PosetOrder P] : Std.Antisymm (le (P := P)) :=
   ⟨fun _ _ => le_antisymm⟩
+
 theorem isTrans_le (P : Type u) [PosetOrder P] : IsTrans P (le (P := P)) := ⟨fun _ _ _ => le_trans⟩
+
 /-- Package `le` and `sstrict` as an explicit `PartialOrder P` (not a global instance). -/
 @[instance_reducible]
 def toPartialOrder (P : Type u) [PosetOrder P] : PartialOrder P where
@@ -164,9 +214,11 @@ def toPartialOrder (P : Type u) [PosetOrder P] : PartialOrder P where
   le_antisymm _ _ := le_antisymm
   lt_iff_le_not_ge {a _} := ⟨fun ⟨h, hn⟩ => ⟨h, fun hba => hn (le_antisymm h hba)⟩,
     fun ⟨h, hn⟩ => ⟨h, fun he => hn (he ▸ le_refl a)⟩⟩
+
 /-- The set `P_Δ = {p ∈ P | HasFiniteFoundation {p}}` of elements with finite foundation. -/
 def finiteFoundationSet (P : Type u) [PosetOrder P] : Set P :=
   {p : P | HasFiniteFoundation ({p} : Set P)}
+
 @[simp, grind =] theorem mem_finiteFoundationSet {P : Type u} [PosetOrder P] {p : P} :
     p ∈ finiteFoundationSet P ↔ HasFiniteFoundation ({p} : Set P) := Iff.rfl
 end Basic
@@ -184,31 +236,42 @@ structure Ideal (P : Type u) [PosetOrder P] where
 section
 variable {P : Type u} [PosetOrder P]
 instance : Membership P (Ideal P) where mem J x := x ∈ J.carrier
+
 @[simp, grind =] theorem Ideal.mem_coe {J : Ideal P} {x : P} : x ∈ J.carrier ↔ x ∈ J := Iff.rfl
+
 theorem Ideal.nonempty (J : Ideal P) : ∃ x : P, x ∈ J := J.nonempty'
+
 theorem Ideal.lower (J : Ideal P) {x y : P} (hxy : le x y) (hy : y ∈ J) : x ∈ J := J.lower' hxy hy
+
 theorem Ideal.directed (J : Ideal P) {x y : P} (hx : x ∈ J) (hy : y ∈ J) :
     ∃ z ∈ J, le x z ∧ le y z := J.directed' hx hy
+
 /-- The principal ideal `p_↓ = {x ∈ P | le x p}` generated by `p : P`. -/
 def Ideal.principal (p : P) : Ideal P where
   carrier := {x : P | le x p}; nonempty' := ⟨p, le_refl p⟩
   lower' _ _ hxy hyp := le_trans hxy hyp; directed' _ hxp _ hyp := ⟨p, le_refl p, hxp, hyp⟩
+
 @[simp, grind =] theorem Ideal.mem_principal {p x : P} : x ∈ Ideal.principal p ↔ le x p := Iff.rfl
+
 theorem Ideal.principal_injective : Function.Injective (Ideal.principal (P := P)) := fun p q hpq =>
   le_antisymm (Ideal.mem_principal.mp (hpq ▸ Ideal.mem_principal.mpr (le_refl p)))
     (Ideal.mem_principal.mp (hpq.symm ▸ Ideal.mem_principal.mpr (le_refl q)))
+
 instance instPosetOrderIdeal : PosetOrder (Ideal P) where
   lt J K := J.carrier ⊆ K.carrier ∧ (J ≠ K ∨ ∀ p ∈ J, (∀ x ∈ J, le x p) → p < p)
   lt_trans hJK hKL := ⟨Set.Subset.trans hJK.1 hKL.1, hJK.2.elim
     (fun hne => Or.inl fun hJL => hne (Ideal.ext (Set.Subset.antisymm hJK.1 (hJL ▸ hKL.1))))
     Or.inr⟩
   lt_antisymm hJK hKJ := Ideal.ext (Set.Subset.antisymm hJK.1 hKJ.1)
+
 @[grind =] theorem Ideal.lt_iff {J K : Ideal P} :
     J < K ↔ J.carrier ⊆ K.carrier ∧ (J ≠ K ∨ ∀ p ∈ J, (∀ x ∈ J, le x p) → p < p) := Iff.rfl
+
 @[simp, grind =] theorem Ideal.le_iff_subset {J K : Ideal P} : le J K ↔ J.carrier ⊆ K.carrier := by
   rw [le_iff, Ideal.lt_iff]
   exact ⟨fun h => h.elim And.left (· ▸ Set.Subset.rfl),
     fun h => by_cases (fun e : J = K => Or.inr e) (fun ne => Or.inl ⟨h, Or.inl ne⟩)⟩
+
 @[simp, grind =] theorem Ideal.principal_lt_principal_iff {p q : P} :
     Ideal.principal p < Ideal.principal q ↔ p < q := by
   rw [Ideal.lt_iff]
@@ -220,6 +283,7 @@ instance instPosetOrderIdeal : PosetOrder (Ideal P) where
     · right; obtain rfl : p = q := Ideal.principal_injective hEq
       intro r hr hmax; exact le_antisymm hr (hmax p (le_refl p)) ▸ hpq
     · exact Or.inl hEq
+
 @[grind =] theorem Ideal.principal_le_principal_iff {p q : P} :
     le (Ideal.principal p) (Ideal.principal q) ↔ le p q := by
   rw [le_iff, le_iff, Ideal.principal_lt_principal_iff, Ideal.principal_injective.eq_iff]
@@ -239,28 +303,39 @@ section
 variable {P : Type u} [PosetOrder P]
 /-- `IsLUB S p` holds when `p` is the least upper bound of `S` with respect to `le`. -/
 def IsLUB (S : Set P) (p : P) : Prop := (∀ x ∈ S, le x p) ∧ ∀ u : P, (∀ x ∈ S, le x u) → le p u
+
 @[simp, grind =] theorem isLUB_iff {S : Set P} {p : P} :
     IsLUB S p ↔ (∀ x ∈ S, le x p) ∧ ∀ u : P, (∀ x ∈ S, le x u) → le p u := Iff.rfl
+
 theorem IsLUB.unique {S : Set P} {p q : P} (hp : IsLUB S p) (hq : IsLUB S q) : p = q :=
   le_antisymm (hp.2 q hq.1) (hq.2 p hp.1)
+
 theorem isLUB_of_mem_of_forall_le {S : Set P} {p : P}
     (hp : p ∈ S) (hub : ∀ x ∈ S, le x p) : IsLUB S p := ⟨hub, fun _ hu => hu p hp⟩
+
 theorem isLUB_principal (p : P) : IsLUB (Ideal.principal p).carrier p :=
   isLUB_of_mem_of_forall_le (le_refl p) fun _ hx => hx
+
 /-- An element `p : P` is separated if `IsLUB J.carrier p` implies `p ∈ J` for every ideal `J`. -/
 def IsSeparated (p : P) : Prop := ∀ J : Ideal P, IsLUB J.carrier p → p ∈ J
+
 @[simp, grind =] theorem isSeparated_iff {p : P} :
     IsSeparated p ↔ ∀ J : Ideal P, IsLUB J.carrier p → p ∈ J := Iff.rfl
+
 /-- An element `p : P` is compact if `IsLUB J.carrier s` and `le p s` imply `p ∈ J` for every
 ideal `J`. -/
 def IsCompact (p : P) : Prop := ∀ (J : Ideal P) (s : P), IsLUB J.carrier s → le p s → p ∈ J
+
 @[simp, grind =] theorem isCompact_iff {p : P} :
     IsCompact p ↔ ∀ (J : Ideal P) (s : P), IsLUB J.carrier s → le p s → p ∈ J := Iff.rfl
+
 theorem IsCompact.isSeparated {p : P} (hp : IsCompact p) : IsSeparated p :=
   fun J hJ => hp J p hJ (le_refl p)
+
 instance instPosetOrderSubtype (S : Set P) : PosetOrder ↥S where
   toLT := inferInstance; lt_trans := PosetOrder.lt_trans
   lt_antisymm {_ _} hab hba := Subtype.ext (PosetOrder.lt_antisymm hab hba)
+
 @[simp, grind =] theorem subtype_le_iff {S : Set P} {a b : ↥S} : le a b ↔ le (a : P) (b : P) :=
   ⟨fun h => h.imp id (congrArg Subtype.val), fun h => h.imp id Subtype.ext⟩
 end
@@ -272,25 +347,32 @@ structure Embedding (Q : Type u) (P : Type v) [PosetOrder Q] [PosetOrder P] wher
   toFun : Q → P
   inj' : Function.Injective toFun
   map_lt_iff' : ∀ {a b : Q}, toFun a < toFun b ↔ a < b
+
 instance {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P] :
     FunLike (Embedding Q P) Q P where
   coe := Embedding.toFun; coe_injective e₁ e₂ h := by cases e₁; cases e₂; congr
+
 @[simp, grind =] theorem Embedding.map_lt_iff {Q : Type u} {P : Type v}
     [PosetOrder Q] [PosetOrder P] (e : Embedding Q P) {a b : Q} :
     e a < e b ↔ a < b := e.map_lt_iff'
+
 @[simp, grind =] theorem Embedding.map_le_iff {Q : Type u} {P : Type v}
     [PosetOrder Q] [PosetOrder P] (e : Embedding Q P) {a b : Q} : le (e a) (e b) ↔ le a b :=
   ⟨fun h => h.imp e.map_lt_iff.mp fun h' => e.inj' h', fun h => h.imp e.map_lt_iff.mpr (congrArg e)⟩
+
 /-- The canonical sub-PO system embedding `↥S → P` for a subset `S : Set P`. -/
 def subtypeEmbedding {P : Type u} [PosetOrder P] (S : Set P) : Embedding ↥S P where
   toFun := Subtype.val; inj' := Subtype.val_injective; map_lt_iff' := Iff.rfl
+
 /-- A sub-PO system `S ⊆ P` is weakly separated in `P` if whenever `p ∈ S` is the least upper
 bound in `P` of an ideal `J` of `S`, we have `p ∈ J`. -/
 def IsWeaklySeparated {P : Type u} [PosetOrder P] (S : Set P) : Prop :=
   ∀ (p : ↥S) (J : Ideal ↥S), IsLUB (Subtype.val '' J.carrier) (p : P) → p ∈ J
+
 @[simp, grind =] theorem isWeaklySeparated_iff {P : Type u} [PosetOrder P] {S : Set P} :
     IsWeaklySeparated S ↔
       ∀ (p : ↥S) (J : Ideal ↥S), IsLUB (Subtype.val '' J.carrier) (p : P) → p ∈ J := Iff.rfl
+
 /-- `Set.univ` is weakly separated in `P` iff every element of `P` is separated in `P`. -/
 theorem isWeaklySeparated_univ_iff (P : Type u) [PosetOrder P] :
     IsWeaklySeparated (Set.univ : Set P) ↔ ∀ p : P, IsSeparated p := by
@@ -309,19 +391,23 @@ theorem isWeaklySeparated_univ_iff (P : Type u) [PosetOrder P] :
         let ⟨z', hz', hx'z', hy'z'⟩ := J.directed hx' hy'
         ⟨z', ⟨z', hz', rfl⟩, hx'eq ▸ subtype_le_iff.mp hx'z', hy'eq ▸ subtype_le_iff.mp hy'z'⟩ } hJ
   exact Subtype.ext hqp ▸ hq
+
 /-- `P` is `ω`-complete over a sub-PO system `S ⊆ P` if every `le`-ascending sequence in `S`
 has a least upper bound in `P`. -/
 def IsOmegaComplete {P : Type u} [PosetOrder P] (S : Set P) : Prop :=
   ∀ f : ℕ → ↥S, (∀ n : ℕ, le (f n) (f (n + 1))) →
     ∃ q : P, IsLUB (Set.range fun n : ℕ => (f n : P)) q
+
 @[simp, grind =] theorem isOmegaComplete_iff {P : Type u} [PosetOrder P] {S : Set P} :
     IsOmegaComplete S ↔ ∀ f : ℕ → ↥S, (∀ n : ℕ, le (f n) (f (n + 1))) →
       ∃ q : P, IsLUB (Set.range fun n : ℕ => (f n : P)) q := Iff.rfl
+
 private theorem monotone_of_succ_le {Q : Type u} [PosetOrder Q] {f : ℕ → Q}
     (hf : ∀ n : ℕ, le (f n) (f (n + 1))) {m n : ℕ} (hmn : m ≤ n) : le (f m) (f n) := by
   induction n with
   | zero => obtain rfl : m = 0 := Nat.le_zero.mp hmn; exact le_refl _
   | succ n ih => exact (Nat.of_le_succ hmn).elim (fun h => le_trans (ih h) (hf n)) (· ▸ le_refl _)
+
 /-- `IsOmegaComplete S` is equivalent to every strictly `<`-ascending sequence in `S` having a
 least upper bound in `P`. -/
 theorem isOmegaComplete_iff_forall_lt_chain {P : Type u} [PosetOrder P] {S : Set P} :
@@ -360,9 +446,11 @@ structure Hom (Q : Type u) (P : Type v) [PosetOrder Q] [PosetOrder P] where
   /-- Underlying function of the PO system morphism. -/
   toFun : Q → P
   map_gt_image' : ∀ q : Q, toFun '' {r : Q | q < r} = {p : P | toFun q < p}
+
 instance {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P] :
     FunLike (Hom Q P) Q P where
   coe := Hom.toFun; coe_injective α β h := by cases α; cases β; congr
+
 private theorem hom_image_eq_iff {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P]
     (α : Q → P) (q : Q) :
     α '' {r : Q | q < r} = {p : P | α q < p} ↔
@@ -371,6 +459,7 @@ private theorem hom_image_eq_iff {Q : Type u} {P : Type v} [PosetOrder Q] [Poset
   · have : α r ∈ α '' {r' : Q | q < r'} := ⟨r, hqr, rfl⟩; rwa [h] at this
   · have : p ∈ {p' : P | α q < p'} := hqp; rwa [← h] at this
   · ext p; exact ⟨by rintro ⟨r, hqr, rfl⟩; exact hmap r hqr, hsurj p⟩
+
 /-- Elementwise characterization of PO system morphisms. -/
 theorem hom_iff {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P] (α : Q → P) :
     (∀ q : Q, α '' {r : Q | q < r} = {p : P | α q < p}) ↔
@@ -384,12 +473,16 @@ section
 variable {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P]
 @[simp, grind =] theorem Hom.map_gt_image (α : Hom Q P) (q : Q) :
     α '' {r : Q | q < r} = {p : P | α q < p} := α.map_gt_image' q
+
 theorem Hom.map_lt (α : Hom Q P) {q r : Q} (hqr : q < r) : α q < α r :=
   ((hom_iff α).mp α.map_gt_image).1 hqr
+
 theorem Hom.exists_lt_of_lt (α : Hom Q P) {q : Q} {p : P} (hqp : α q < p) :
     ∃ r : Q, q < r ∧ α r = p := ((hom_iff α).mp α.map_gt_image).2 hqp
+
 theorem Hom.map_le (α : Hom Q P) {q r : Q} (hqr : le q r) : le (α q) (α r) :=
   hqr.imp α.map_lt (congrArg α)
+
 theorem Hom.lt_iff_of_injective (α : Hom Q P) (hinj : Function.Injective α) {q r : Q} :
     α q < α r ↔ q < r :=
   ⟨fun h => let ⟨_, hqs, hsr⟩ := α.exists_lt_of_lt h; hinj hsr ▸ hqs, α.map_lt⟩
@@ -398,17 +491,22 @@ end
 /-- Identity morphism on a PO system. -/
 def Hom.id (P : Type u) [PosetOrder P] : Hom P P where
   toFun := _root_.id; map_gt_image' q := by ext p; simp
+
 @[simp] theorem Hom.id_apply {P : Type u} [PosetOrder P] (p : P) : Hom.id P p = p := rfl
+
 /-- Composition of PO system morphisms. -/
 def Hom.comp {Q : Type u} {P : Type v} {R : Type w}
     [PosetOrder Q] [PosetOrder P] [PosetOrder R] (β : Hom P R) (α : Hom Q P) : Hom Q R where
   toFun := β ∘ α; map_gt_image' q := by rw [Set.image_comp, α.map_gt_image, β.map_gt_image]; rfl
+
 @[simp] theorem Hom.comp_apply {Q : Type u} {P : Type v} {R : Type w}
     [PosetOrder Q] [PosetOrder P] [PosetOrder R]
     (β : Hom P R) (α : Hom Q P) (q : Q) : (β.comp α) q = β (α q) := rfl
+
 /-- An isomorphism of PO systems: a bijection preserving `<` in both directions. -/
 structure Iso (Q : Type u) (P : Type v) [PosetOrder Q] [PosetOrder P] extends Q ≃ P where
   map_lt_iff' : ∀ {a b : Q}, toFun a < toFun b ↔ a < b
+
 instance {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P] :
     EquivLike (Iso Q P) Q P where
   coe e := e.toEquiv; inv e := e.toEquiv.symm
@@ -419,8 +517,10 @@ section
 variable {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P]
 @[ext] theorem Iso.ext {e₁ e₂ : Iso Q P} (h : ∀ q : Q, e₁ q = e₂ q) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp, grind =] theorem Iso.map_lt_iff (e : Iso Q P) {a b : Q} :
     e a < e b ↔ a < b := e.map_lt_iff'
+
 /-- Coerce a PO system isomorphism to a morphism. -/
 def Iso.toHom (e : Iso Q P) : Hom Q P where
   toFun := e
@@ -428,7 +528,9 @@ def Iso.toHom (e : Iso Q P) : Hom Q P where
     rw [hom_image_eq_iff]
     exact ⟨fun _ h => e.map_lt_iff.mpr h, fun p h => ⟨e.symm p,
       e.map_lt_iff.mp ((e.toEquiv.apply_symm_apply p).symm ▸ h), e.toEquiv.apply_symm_apply p⟩⟩
+
 @[simp] theorem Iso.toHom_apply (e : Iso Q P) (q : Q) : e.toHom q = e q := rfl
+
 /-- Inverse of a PO system isomorphism. -/
 def Iso.symm (e : Iso Q P) : Iso P Q where
   toEquiv := e.toEquiv.symm
@@ -437,6 +539,7 @@ def Iso.symm (e : Iso Q P) : Iso P Q where
     have ha : e (e.toEquiv.symm a) = a := e.toEquiv.apply_symm_apply a
     have hb : e (e.toEquiv.symm b) = b := e.toEquiv.apply_symm_apply b
     rw [ha, hb] at h; exact h.symm
+
 /-- Any bijective PO system morphism is a PO system isomorphism. -/
 noncomputable def Hom.toIsoOfBijective (α : Hom Q P) (hα : Function.Bijective α) : Iso Q P where
   toEquiv := Equiv.ofBijective α hα; map_lt_iff' := α.lt_iff_of_injective hα.1
@@ -445,11 +548,14 @@ end
 /-- Identity isomorphism of a PO system. -/
 def Iso.refl (P : Type u) [PosetOrder P] : Iso P P where
   toEquiv := Equiv.refl P; map_lt_iff' := Iff.rfl
+
 @[simp] theorem Iso.refl_apply {P : Type u} [PosetOrder P] (p : P) : Iso.refl P p = p := rfl
+
 /-- Composition of PO system isomorphisms. -/
 def Iso.trans {Q : Type u} {P : Type v} {R : Type w}
     [PosetOrder Q] [PosetOrder P] [PosetOrder R] (e₁ : Iso Q P) (e₂ : Iso P R) : Iso Q R where
   toEquiv := e₁.toEquiv.trans e₂.toEquiv; map_lt_iff' := (e₂.map_lt_iff).trans e₁.map_lt_iff
+
 /-- A congruence on a PO system `Q`: an equivalence relation `rel` such that whenever `q < r` and
 `rel q s`, there exists `t : Q` with `rel r t` and `s < t`. -/
 @[ext]
@@ -462,30 +568,40 @@ structure Congruence (Q : Type u) [PosetOrder Q] where
 section
 variable {Q : Type u} [PosetOrder Q]
 instance : CoeFun (Congruence Q) (fun _ => Q → Q → Prop) where coe := Congruence.rel
+
 /-- The `Setoid` underlying a congruence. -/
 def Congruence.toSetoid (c : Congruence Q) : Setoid Q := ⟨c.rel, c.iseqv⟩
+
 theorem Congruence.refl (c : Congruence Q) (q : Q) : c q q := c.iseqv.refl q
+
 theorem Congruence.symm (c : Congruence Q) {q r : Q} (h : c q r) : c r q := c.iseqv.symm h
+
 theorem Congruence.trans (c : Congruence Q) {q r s : Q} (h₁ : c q r) (h₂ : c r s) :
     c q s := c.iseqv.trans h₁ h₂
+
 theorem Congruence.forth (c : Congruence Q) {q r s : Q} (hqr : q < r) (hqs : c q s) :
     ∃ t : Q, c r t ∧ s < t := c.forth' hqr hqs
+
 /-- The quotient carrier `Quotient c.toSetoid` of a congruence `c`. -/
 abbrev Congruence.Quotient (c : Congruence Q) : Type u := _root_.Quotient c.toSetoid
+
 instance (c : Congruence Q) : LT c.Quotient where
   lt u v := ∃ x y : Q,
     _root_.Quotient.mk c.toSetoid x = u ∧ _root_.Quotient.mk c.toSetoid y = v ∧ x < y
+
 theorem Congruence.mk_lt_mk_iff (c : Congruence Q) (q₁ q₂ : Q) :
     _root_.Quotient.mk c.toSetoid q₁ < _root_.Quotient.mk c.toSetoid q₂ ↔
       ∃ x y : Q, c x q₁ ∧ c y q₂ ∧ x < y :=
   ⟨fun ⟨x, y, hx, hy, hxy⟩ => ⟨x, y, _root_.Quotient.exact hx, _root_.Quotient.exact hy, hxy⟩,
     fun ⟨x, y, hx, hy, hxy⟩ => ⟨x, y, _root_.Quotient.sound hx, _root_.Quotient.sound hy, hxy⟩⟩
+
 theorem Congruence.mk_lt_mk_iff_exists (c : Congruence Q) (q₁ q₂ : Q) :
     _root_.Quotient.mk c.toSetoid q₁ < _root_.Quotient.mk c.toSetoid q₂ ↔
       ∃ y : Q, c y q₂ ∧ q₁ < y := by
   rw [c.mk_lt_mk_iff]
   refine ⟨fun ⟨_, y, hxq, hyq, hxy⟩ => let ⟨t, hyt, hqt⟩ := c.forth hxy hxq;
     ⟨t, c.trans (c.symm hyt) hyq, hqt⟩, fun ⟨y, hy, hqy⟩ => ⟨q₁, y, c.refl q₁, hy, hqy⟩⟩
+
 theorem Congruence.quotient_lt_trans (c : Congruence Q)
     {u v w : c.Quotient} (huv : u < v) (hvw : v < w) : u < w := by
   induction u using _root_.Quotient.inductionOn with | _ q₁ =>
@@ -496,11 +612,13 @@ theorem Congruence.quotient_lt_trans (c : Congruence Q)
   obtain ⟨t, hyt, hy₂t⟩ := c.forth hq₂y₃ (c.symm hy₂)
   exact (c.mk_lt_mk_iff_exists q₁ q₃).mpr
     ⟨t, c.trans (c.symm hyt) hy₃, PosetOrder.lt_trans hq₁y₂ hy₂t⟩
+
 /-- Predicate asserting that the quotient relation `<` on `c.Quotient` is antisymmetric. -/
 def Congruence.IsAntisymmetric (c : Congruence Q) : Prop :=
   ∀ ⦃q r : Q⦄,
     _root_.Quotient.mk c.toSetoid q < _root_.Quotient.mk c.toSetoid r →
     _root_.Quotient.mk c.toSetoid r < _root_.Quotient.mk c.toSetoid q → c q r
+
 /-- Package `c.Quotient` as a `PosetOrder` when `c.IsAntisymmetric` holds. -/
 @[instance_reducible]
 def Congruence.toPosetOrder (c : Congruence Q) (hc : c.IsAntisymmetric) :
@@ -510,6 +628,7 @@ def Congruence.toPosetOrder (c : Congruence Q) (hc : c.IsAntisymmetric) :
     induction u using _root_.Quotient.inductionOn
     induction v using _root_.Quotient.inductionOn
     exact _root_.Quotient.sound (hc huv hvu)
+
 /-- The canonical surjective quotient morphism `Q → c.Quotient` for an antisymmetric
 congruence `c`. -/
 def Congruence.mkHom (c : Congruence Q) (hc : c.IsAntisymmetric) :
@@ -521,6 +640,7 @@ def Congruence.mkHom (c : Congruence Q) (hc : c.IsAntisymmetric) :
     induction u using _root_.Quotient.inductionOn with | _ r =>
     obtain ⟨y, hy, hqy⟩ := (c.mk_lt_mk_iff_exists q r).mp hu
     exact ⟨y, hqy, _root_.Quotient.sound hy⟩
+
 theorem Congruence.surjective_mkHom (c : Congruence Q) (hc : c.IsAntisymmetric) :
     Function.Surjective (c.mkHom hc) := _root_.Quotient.mk_surjective
 end
@@ -528,6 +648,7 @@ end
 /-- The equality congruence on `Q`. -/
 def Congruence.eq (Q : Type u) [PosetOrder Q] : Congruence Q where
   rel := Eq; iseqv := eq_equivalence; forth' hqr hqs := ⟨_, rfl, hqs ▸ hqr⟩
+
 @[simp, grind =] theorem Congruence.eq_apply {Q : Type u} [PosetOrder Q] (x y : Q) :
     Congruence.eq Q x y ↔ x = y := Iff.rfl
 
@@ -539,8 +660,10 @@ def Hom.kerCongruence (α : Hom Q P) : Congruence Q where
   iseqv := ⟨fun _ => rfl, fun h => h.symm, fun h₁ h₂ => h₁.trans h₂⟩
   forth' hqr hqs :=
     let ⟨t, hst, htr⟩ := α.exists_lt_of_lt (hqs ▸ α.map_lt hqr); ⟨t, htr.symm, hst⟩
+
 @[simp, grind =] theorem Hom.kerCongruence_apply (α : Hom Q P) (q₁ q₂ : Q) :
     α.kerCongruence q₁ q₂ ↔ α q₁ = α q₂ := Iff.rfl
+
 theorem Hom.isAntisymmetric_kerCongruence (α : Hom Q P) : α.kerCongruence.IsAntisymmetric := by
   intro q r hqr hrq
   obtain ⟨y₁, hy₁, hqy₁⟩ := (α.kerCongruence.mk_lt_mk_iff_exists q r).mp hqr
@@ -548,6 +671,7 @@ theorem Hom.isAntisymmetric_kerCongruence (α : Hom Q P) : α.kerCongruence.IsAn
   exact PosetOrder.lt_antisymm
     ((α.kerCongruence_apply y₁ r).mp hy₁ ▸ α.map_lt hqy₁)
     ((α.kerCongruence_apply y₂ q).mp hy₂ ▸ α.map_lt hry₂)
+
 /-- Canonical injective morphism `α.kerCongruence.Quotient → P` factoring `α : Hom Q P`. -/
 def Hom.factorHom (α : Hom Q P) :
     @Hom α.kerCongruence.Quotient P
@@ -561,9 +685,11 @@ def Hom.factorHom (α : Hom Q P) :
     induction v using _root_.Quotient.inductionOn with | _ r =>
     obtain ⟨y, hy, hqy⟩ := (α.kerCongruence.mk_lt_mk_iff_exists q r).mp huv
     change α q < α r; rw [← (α.kerCongruence_apply y r).mp hy]; exact α.map_lt hqy
+
 theorem Hom.injective_factorHom (α : Hom Q P) : Function.Injective α.factorHom := by
   intro u v huv; induction u using _root_.Quotient.inductionOn
   induction v using _root_.Quotient.inductionOn; exact _root_.Quotient.sound huv
+
 /-- When `α : Hom Q P` is surjective, `α.kerCongruence.Quotient` is isomorphic to `P`. -/
 noncomputable def Hom.quotientKerIsoOfSurjective (α : Hom Q P) (hα : Function.Surjective α) :
     @Iso α.kerCongruence.Quotient P
@@ -581,6 +707,7 @@ theorem Congruence.isAntisymmetric_iff_exists_hom {Q : Type u} [PosetOrder Q]
   ⟨fun hc => ⟨c.Quotient, c.toPosetOrder hc, c.mkHom hc,
     Congruence.ext (funext₂ fun _ _ => propext _root_.Quotient.eq_iff_equiv)⟩,
    fun ⟨_, _, α, h⟩ => h ▸ α.isAntisymmetric_kerCongruence⟩
+
 /-- Universal factorization of morphisms through a surjective morphism. -/
 theorem Hom.existsUnique_factor_of_surjective {Q : Type u} {P : Type v} {R : Type w}
     [PosetOrder Q] [PosetOrder P] [PosetOrder R]
@@ -597,13 +724,17 @@ theorem Hom.existsUnique_factor_of_surjective {Q : Type u} {P : Type v} {R : Typ
         ⟨α q₂, α.map_lt hqq₂, (hg_eq q₂).trans hq₂r⟩⟩
   refine ⟨⟨g, hg_hom⟩, Hom.ext (funext hg_eq), fun γ' hγ' => Hom.ext (funext fun p => ?_)⟩
   obtain ⟨q, rfl⟩ := hα p; exact (DFunLike.congr_fun hγ' q).trans (hg_eq q).symm
+
 /-- A PO system `Q` is simple if its only congruence is equality. -/
 def IsSimple (Q : Type u) [PosetOrder Q] : Prop := ∀ c : Congruence Q, c = Congruence.eq Q
+
 @[simp, grind =] theorem isSimple_iff {Q : Type u} [PosetOrder Q] :
     IsSimple Q ↔ ∀ c : Congruence Q, c = Congruence.eq Q := Iff.rfl
+
 theorem IsSimple.injective_hom {Q : Type u} {P : Type v} [PosetOrder Q] [PosetOrder P]
     (hQ : IsSimple Q) (α : Hom Q P) : Function.Injective α := fun q₁ q₂ hq =>
   (Congruence.eq_apply q₁ q₂).mp (hQ α.kerCongruence ▸ (α.kerCongruence_apply q₁ q₂).mpr hq)
+
 /-- The maximum congruence `~_max` on `P`, defined as the reflexive-transitive closure of the
 union of all congruences on `P`. -/
 def maxCongruence (P : Type u) [PosetOrder P] : Congruence P where
@@ -619,8 +750,10 @@ def maxCongruence (P : Type u) [PosetOrder P] : Congruence P where
       obtain ⟨t₁, hrt₁, hbt₁⟩ := ih hqr; obtain ⟨c, hcbs⟩ := hbs
       obtain ⟨t₂, hct₁t₂, hst₂⟩ := c.forth hbt₁ hcbs
       exact ⟨t₂, Relation.ReflTransGen.tail hrt₁ ⟨c, hct₁t₂⟩, hst₂⟩
+
 theorem le_maxCongruence {P : Type u} [PosetOrder P] (c : Congruence P)
     {x y : P} (h : c x y) : maxCongruence P x y := Relation.ReflTransGen.single ⟨c, h⟩
+
 /-- `maxCongruence P` is an antisymmetric congruence. -/
 theorem isAntisymmetric_maxCongruence (P : Type u) [PosetOrder P] :
     (maxCongruence P).IsAntisymmetric := by
@@ -649,16 +782,21 @@ theorem isAntisymmetric_maxCongruence (P : Type u) [PosetOrder P] :
         ⟨Or.inl h.1, PosetOrder.lt_trans hsa' h.2⟩
   exact le_maxCongruence ⟨rel, ⟨fun x => Or.inl (m.refl x), hsymm, htrans⟩, hforth⟩
     (Or.inr (Or.inl ⟨m.refl q, m.refl r⟩))
+
 /-- The canonical simple image `s(P) = P / ~_max` of a PO system `P`. -/
 abbrev SimpleImage (P : Type u) [PosetOrder P] : Type u := (maxCongruence P).Quotient
+
 instance instPosetOrderSimpleImage (P : Type u) [PosetOrder P] : PosetOrder (SimpleImage P) :=
   (maxCongruence P).toPosetOrder (isAntisymmetric_maxCongruence P)
+
 /-- The canonical surjective morphism `P → SimpleImage P`. -/
 def simpleImageHom (P : Type u) [PosetOrder P] : Hom P (SimpleImage P) :=
   (maxCongruence P).mkHom (isAntisymmetric_maxCongruence P)
+
 theorem surjective_simpleImageHom (P : Type u) [PosetOrder P] :
     Function.Surjective (simpleImageHom P) :=
   (maxCongruence P).surjective_mkHom (isAntisymmetric_maxCongruence P)
+
 /-- The simple image `SimpleImage P` is a simple PO system. -/
 theorem isSimple_simpleImage (P : Type u) [PosetOrder P] : IsSimple (SimpleImage P) := by
   intro c; ext u v; rw [Congruence.eq_apply]
@@ -672,6 +810,7 @@ theorem isSimple_simpleImage (P : Type u) [PosetOrder P] : IsSimple (SimpleImage
         obtain ⟨w, hyw, hzw⟩ := c.forth ((simpleImageHom P).map_lt hxy) hxz
         obtain ⟨t, hzt, htw⟩ := (simpleImageHom P).exists_lt_of_lt hzw
         exact ⟨t, htw ▸ hyw, hzt⟩ } huv)
+
 /-- A PO system `Q` is simple iff every morphism out of `Q` is injective. -/
 theorem isSimple_iff_injective_hom {Q : Type u} [PosetOrder Q] :
     IsSimple Q ↔ ∀ (P : Type u) [PosetOrder P] (α : Hom Q P), Function.Injective α := by
@@ -679,6 +818,7 @@ theorem isSimple_iff_injective_hom {Q : Type u} [PosetOrder Q] :
   have hsim : Function.Injective (simpleImageHom Q) := hinj (SimpleImage Q) (simpleImageHom Q)
   ext x y; rw [Congruence.eq_apply]
   exact ⟨fun h => hsim (_root_.Quotient.sound (le_maxCongruence c h)), fun h => h ▸ c.refl x⟩
+
 /-- Any morphism `P → SimpleImage P` coincides with `simpleImageHom P`. -/
 theorem hom_simpleImage_eq (P : Type u) [PosetOrder P] (α : Hom P (SimpleImage P)) :
     α = simpleImageHom P := by
@@ -703,15 +843,18 @@ theorem hom_simpleImage_eq (P : Type u) [PosetOrder P] (α : Hom P (SimpleImage 
             exact ⟨α q, .tail hvt₁ (Or.inr ⟨q, rfl, hqt₁⟩), α.map_lt hpq⟩ }
   ext p; exact (Congruence.eq_apply _ _).mp
     (isSimple_simpleImage P c ▸ Relation.ReflTransGen.single (Or.inl ⟨p, rfl, rfl⟩))
+
 /-- Uniqueness of the surjective morphism `P → SimpleImage P`. -/
 theorem unique_surjective_hom_simpleImage (P : Type u) [PosetOrder P]
     (α : Hom P (SimpleImage P)) (_hα : Function.Surjective α) :
     α = simpleImageHom P := hom_simpleImage_eq P α
+
 /-- `SimpleImage P` admits no nontrivial automorphism. -/
 theorem eq_refl_of_iso_simpleImage (P : Type u) [PosetOrder P]
     (σ : Iso (SimpleImage P) (SimpleImage P)) : σ = Iso.refl (SimpleImage P) := by
   have hcomp := hom_simpleImage_eq P (σ.toHom.comp (simpleImageHom P))
   ext u; obtain ⟨p, rfl⟩ := surjective_simpleImageHom P u; exact DFunLike.congr_fun hcomp p
+
 /-- Universal factorization of any surjective morphism `β : P → Q` through `simpleImageHom P`. -/
 theorem existsUnique_factor_simpleImage {P : Type u} {Q : Type v}
     [PosetOrder P] [PosetOrder Q] (β : Hom P Q) (hβ : Function.Surjective β) :
@@ -720,6 +863,7 @@ theorem existsUnique_factor_simpleImage {P : Type u} {Q : Type v}
     fun x y h => _root_.Quotient.sound (le_maxCongruence β.kerCongruence h)
   refine ⟨γ, ⟨fun u => let ⟨p, hp⟩ := surjective_simpleImageHom P u;
       ⟨β p, (DFunLike.congr_fun hγ_comp p).trans hp⟩, hγ_comp⟩, fun γ' ⟨_, hγ'⟩ => hγ_uniq γ' hγ'⟩
+
 /-- Uniqueness up to unique isomorphism: any simple PO system `S` admitting a surjective morphism
 `β : P → S` is uniquely isomorphic to `SimpleImage P` compatibly with `simpleImageHom P`. -/
 theorem existsUnique_iso_simpleImage_of_isSimple (P S : Type u)
@@ -733,11 +877,15 @@ end MorphismsAndSimpleImages
 section Witnesses
 /-- A two-element PO system with one reflexive element `loop` and one irreflexive element `iso`. -/
 inductive TwoPoint : Type | loop | iso deriving DecidableEq
+
 instance : PosetOrder TwoPoint where
   lt a _ := a = TwoPoint.loop; lt_trans hab _ := hab; lt_antisymm hab hba := by rw [hab, hba]
+
 theorem mem_reflexiveSet_twoPoint_loop : TwoPoint.loop ∈ reflexiveSet TwoPoint := rfl
+
 theorem mem_irreflexiveSet_twoPoint_iso : TwoPoint.iso ∈ irreflexiveSet TwoPoint := by
   intro h; cases h
+
 theorem isSimple_twoPoint : IsSimple TwoPoint := by
   intro c; ext a b; rw [Congruence.eq_apply]; refine ⟨fun hab => ?_, fun hab => hab ▸ c.refl a⟩
   rcases a with _ | _ <;> rcases b with _ | _
@@ -745,22 +893,27 @@ theorem isSimple_twoPoint : IsSimple TwoPoint := by
   · obtain ⟨_, _, h⟩ := c.forth (q := .loop) (r := .iso) (s := .iso) rfl hab; cases h
   · obtain ⟨_, _, h⟩ := c.forth (q := .loop) (r := .iso) (s := .iso) rfl (c.symm hab); cases h
   · rfl
+
 /-- A two-element reflexive chain (`0 < 0`, `0 < 1`, `1 < 1`) providing a non-simple PO system. -/
 structure TwoReflexiveChain : Type where
   /-- Underlying `Fin 2` index. -/
   val : Fin 2
   deriving DecidableEq
+
 instance : PosetOrder TwoReflexiveChain where
   lt a b := a.val ≤ b.val; lt_trans := _root_.le_trans
   lt_antisymm hab hba := by
     cases ‹TwoReflexiveChain›; cases ‹TwoReflexiveChain›; congr; exact _root_.le_antisymm hab hba
+
 theorem not_isSimple_twoReflexiveChain : ¬ IsSimple TwoReflexiveChain := fun h =>
   Fin.zero_ne_one (congrArg TwoReflexiveChain.val ((Congruence.eq_apply (⟨0⟩ : TwoReflexiveChain)
     ⟨1⟩).mp (h ⟨fun _ _ => True, ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩,
       fun {_ _ s} _ _ => ⟨s, trivial, _root_.le_refl s.val⟩⟩ ▸ trivial)))
+
 private theorem withTop_le_of_posetLe {a b : WithTop ℕ}
     (h : @le (WithTop ℕ) (PartialOrder.toPosetOrder (WithTop ℕ)) a b) : a ≤ b :=
   h.elim _root_.le_of_lt (fun e => e ▸ _root_.le_refl _)
+
 /-- In `WithTop ℕ`, every natural number is compact. -/
 theorem isCompact_coe_withTop_nat (n : ℕ) :
     @IsCompact (WithTop ℕ) (PartialOrder.toPosetOrder (WithTop ℕ)) (n : WithTop ℕ) := by
@@ -788,6 +941,7 @@ theorem isCompact_coe_withTop_nat (n : ℕ) :
               (m : WithTop ℕ) (Or.inl h) hx)).elim)
     exact Nat.not_succ_le_self k (WithTop.coe_le_coe.mp
       (_root_.le_trans hle_ns (withTop_le_of_posetLe (hs.2 (k : WithTop ℕ) hub))))
+
 /-- In `WithTop ℕ`, the top element `⊤` is not separated. -/
 theorem not_isSeparated_top_withTop_nat :
     @IsSeparated (WithTop ℕ) (PartialOrder.toPosetOrder (WithTop ℕ)) (⊤ : WithTop ℕ) → False := by
@@ -812,6 +966,7 @@ theorem not_isSeparated_top_withTop_nat :
           (fun h => Nat.not_succ_le_self m (WithTop.coe_lt_coe.mp h).le)
           (fun h => Nat.succ_ne_self m (WithTop.coe_inj.mp h)))⟩
   exact WithTop.top_ne_coe hm
+
 private theorem exists_lower_bound_int_of_finite (F : Set ℤ) (hF : F.Finite) :
     ∃ b : ℤ, ∀ f ∈ F, b ≤ f := by
   induction F, hF using Set.Finite.induction_on with
@@ -819,6 +974,7 @@ private theorem exists_lower_bound_int_of_finite (F : Set ℤ) (hF : F.Finite) :
   | @insert a s _ _ ih =>
     obtain ⟨b, hb⟩ := ih; exact ⟨min a b, fun f hf =>
       hf.elim (fun h => h ▸ min_le_left _ _) (fun h => _root_.le_trans (min_le_right _ _) (hb f h))⟩
+
 /-- In `(ℤ, <)`, `{0}` has no finite foundation. -/
 theorem not_hasFiniteFoundation_singleton_int :
     @HasFiniteFoundation ℤ (PartialOrder.toPosetOrder ℤ) ({(0 : ℤ)} : Set ℤ) → False := by
@@ -829,6 +985,7 @@ theorem not_hasFiniteFoundation_singleton_int :
     (-(Int.natAbs b + 1 : ℕ) : ℤ) ∈ @lowerClosure ℤ inst {0})
   have hfn_le : f ≤ -(Int.natAbs b + 1 : ℕ) := hfn.elim _root_.le_of_lt (· ▸ _root_.le_refl _)
   have hbf := hb f hf; omega
+
 /-- Congruence on `ℤ × Bool` whose quotient relation `<` fails antisymmetry. -/
 theorem exists_congruence_not_isAntisymmetric :
     ∃ (Q : Type) (_ : PosetOrder Q) (c : Congruence Q), ¬ c.IsAntisymmetric := by

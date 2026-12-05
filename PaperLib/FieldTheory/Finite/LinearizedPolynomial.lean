@@ -64,22 +64,28 @@ theorem qLinearizedMap_apply (q : ℕ) (f : R[X]) :
 /-- Ore's $q$-linearized lift sends `monomial i a` to `monomial (q ^ i) a`. -/
 @[simp, grind =] theorem qLinearizedMap_monomial (q i : ℕ) (a : R) :
     qLinearizedMap R q (monomial i a) = monomial (q ^ i) a := by simp [qLinearizedMap]
+
 /-- Ore's $q$-linearized lift sends `C a` to `C a * X`. -/
 @[simp] theorem qLinearizedMap_C (q : ℕ) (a : R) : qLinearizedMap R q (C a) = C a * X := by
   rw [C_mul_X_eq_monomial, ← monomial_zero_left, qLinearizedMap_monomial, pow_zero]
+
 /-- Ore's $q$-linearized lift sends `C a * X ^ i` to `C a * X ^ q ^ i`. -/
 @[simp] theorem qLinearizedMap_C_mul_X_pow (q i : ℕ) (a : R) :
     qLinearizedMap R q (C a * X ^ i) = C a * X ^ q ^ i := by
   rw [C_mul_X_pow_eq_monomial, C_mul_X_pow_eq_monomial, qLinearizedMap_monomial]
+
 /-- Ore's $q$-linearized lift sends `C a * X` to `C a * X ^ q`. -/
 @[simp] theorem qLinearizedMap_C_mul_X (q : ℕ) (a : R) :
     qLinearizedMap R q (C a * X) = C a * X ^ q := by simpa using qLinearizedMap_C_mul_X_pow q 1 a
+
 /-- Ore's $q$-linearized lift sends `X ^ i` to `X ^ q ^ i`. -/
 @[simp] theorem qLinearizedMap_X_pow (q i : ℕ) :
     qLinearizedMap R q (X ^ i) = X ^ q ^ i := by simpa using qLinearizedMap_C_mul_X_pow q i (1 : R)
+
 /-- Ore's $q$-linearized lift sends `X` to `X ^ q`. -/
 @[simp] theorem qLinearizedMap_X (q : ℕ) :
     qLinearizedMap R q X = X ^ q := by simpa using qLinearizedMap_X_pow (R := R) q 1
+
 /-- Ore's $q$-linearized lift sends `1` to `X`. -/
 @[simp] theorem qLinearizedMap_one (q : ℕ) :
     qLinearizedMap R q 1 = X := by simpa using qLinearizedMap_C q (1 : R)
@@ -202,6 +208,7 @@ theorem coeff_qLinearizedMap_of_forall_ne {q : ℕ} (f : R[X]) {m : ℕ}
 @[simp] theorem coeff_qLinearizedMap_zero {q : ℕ} (hq : 1 < q) (f : R[X]) :
     (qLinearizedMap R q f).coeff 0 = 0 :=
   coeff_qLinearizedMap_of_forall_ne f fun i ↦ (pow_pos (zero_lt_one.trans hq) i).ne
+
 /-- For $1 < q$, evaluating $\mathcal{L}_q(f)$ at $0$ gives $0$. -/
 @[simp] theorem eval_zero_qLinearizedMap {q : ℕ} (hq : 1 < q) (f : R[X]) :
     (qLinearizedMap R q f).eval 0 = 0 := by

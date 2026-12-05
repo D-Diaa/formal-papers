@@ -47,51 +47,64 @@ namespace Optimization
 
 /-- Binary sign threshold mapping $[0, \infty)$ to $1$ and $(-\infty, 0)$ to $-1$. -/
 noncomputable def hyperplaneSign (t : ℝ) : ℝ := if 0 ≤ t then 1 else -1
+
 /-- Definitional unfolding of `Optimization.hyperplaneSign`. -/
 lemma hyperplaneSign_def (t : ℝ) : hyperplaneSign t = if 0 ≤ t then 1 else -1 := by rfl
+
 /-- `Optimization.hyperplaneSign` evaluates to `1` on $[0, \infty)$. -/
 @[simp, grind =] lemma hyperplaneSign_of_nonneg {t : ℝ} (ht : 0 ≤ t) : hyperplaneSign t = 1 := by
   simp [hyperplaneSign, ht]
+
 /-- `Optimization.hyperplaneSign` evaluates to `-1` on $(-\infty, 0)$. -/
 @[simp, grind =] lemma hyperplaneSign_of_neg {t : ℝ} (ht : t < 0) : hyperplaneSign t = -1 := by
   simp [hyperplaneSign, not_le.mpr ht]
+
 /-- Every value of `Optimization.hyperplaneSign` equals `1` or `-1`. -/
 lemma hyperplaneSign_mem_pair (t : ℝ) : hyperplaneSign t = 1 ∨ hyperplaneSign t = -1 :=
   if ht : 0 ≤ t then Or.inl (hyperplaneSign_of_nonneg ht)
   else Or.inr (hyperplaneSign_of_neg (lt_of_not_ge ht))
+
 /-- The square of `Optimization.hyperplaneSign` is identically `1`. -/
 @[simp, grind =] lemma hyperplaneSign_sq (t : ℝ) : hyperplaneSign t ^ 2 = 1 := by
   rcases hyperplaneSign_mem_pair t with h | h <;> simp [h]
+
 /-- Self-product identity for `Optimization.hyperplaneSign`. -/
 @[simp, grind =] lemma hyperplaneSign_mul_self (t : ℝ) :
     hyperplaneSign t * hyperplaneSign t = 1 := by rw [← sq, hyperplaneSign_sq]
+
 /-- Unit absolute value of `Optimization.hyperplaneSign`. -/
 @[simp, grind =] lemma abs_hyperplaneSign (t : ℝ) : |hyperplaneSign t| = 1 := by
   rcases hyperplaneSign_mem_pair t with h | h <;> simp [h]
+
 /-- Polar decomposition `|t| * hyperplaneSign t = t` on `ℝ`. -/
 @[simp, grind =] lemma abs_mul_hyperplaneSign (t : ℝ) : |t| * hyperplaneSign t = t := by
   by_cases ht : 0 ≤ t
   · simp [abs_of_nonneg ht, hyperplaneSign_of_nonneg ht]
   · simp [abs_of_neg (lt_of_not_ge ht), hyperplaneSign_of_neg (lt_of_not_ge ht)]
+
 /-- Away from `0`, `Optimization.hyperplaneSign` is odd. -/
 lemma hyperplaneSign_neg_of_ne_zero {t : ℝ} (ht : t ≠ 0) :
     hyperplaneSign (-t) = -hyperplaneSign t := by
   rcases lt_or_gt_of_ne ht with hlt | hgt
   · simp [hyperplaneSign_of_neg hlt, hyperplaneSign_of_nonneg (show 0 ≤ -t by linarith)]
   · simp [hyperplaneSign_of_nonneg hgt.le, hyperplaneSign_of_neg (show -t < 0 by linarith)]
+
 /-- Positive scalar invariance of `Optimization.hyperplaneSign`. -/
 lemma hyperplaneSign_mul_pos {c : ℝ} (hc : 0 < c) (t : ℝ) :
     hyperplaneSign (c * t) = hyperplaneSign t := by
   simp only [hyperplaneSign, mul_nonneg_iff_of_pos_left hc]
+
 private lemma measurable_hyperplaneSign : Measurable hyperplaneSign :=
   Measurable.ite measurableSet_Ici measurable_const measurable_const
 
 /-- Standard isotropic Gaussian measure $\mathcal{N}(0, I_\iota)$ on $\iota \to \mathbb{R}$. -/
 noncomputable def stdGaussianPi (ι : Type*) [Fintype ι] : Measure (ι → ℝ) :=
   Measure.pi fun _ : ι ↦ gaussianReal 0 1
+
 /-- Definitional unfolding of `Optimization.stdGaussianPi`. -/
 lemma stdGaussianPi_def (ι : Type*) [Fintype ι] :
     stdGaussianPi ι = Measure.pi fun _ : ι ↦ gaussianReal 0 1 := by rfl
+
 /-- `Optimization.stdGaussianPi` is a probability measure for every finite index type `ι`. -/
 instance instIsProbabilityMeasureStdGaussianPi (ι : Type*) [Fintype ι] :
     IsProbabilityMeasure (stdGaussianPi ι) := by rw [stdGaussianPi_def]; infer_instance
@@ -100,27 +113,33 @@ instance instIsProbabilityMeasureStdGaussianPi (ι : Type*) [Fintype ι] :
 noncomputable def hyperplaneRound {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (r : κ → ℝ) : ι → ℝ :=
   fun i ↦ hyperplaneSign (dotProduct (fun k ↦ V k i) r)
+
 /-- Definitional unfolding of `Optimization.hyperplaneRound`. -/
 lemma hyperplaneRound_def {ι κ : Type*} [Fintype κ] (V : Matrix κ ι ℝ) (r : κ → ℝ) :
     hyperplaneRound V r = fun i ↦ hyperplaneSign (dotProduct (fun k ↦ V k i) r) := by rfl
+
 /-- Coordinate evaluation of `Optimization.hyperplaneRound`. -/
 @[simp, grind =] lemma hyperplaneRound_apply {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (r : κ → ℝ) (i : ι) :
     hyperplaneRound V r i = hyperplaneSign (dotProduct (fun k ↦ V k i) r) := by rfl
+
 private lemma measurable_hyperplaneRound_coord {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (i : ι) : Measurable (fun r : κ → ℝ ↦ hyperplaneRound V r i) :=
   measurable_hyperplaneSign.comp (show Continuous fun r : κ → ℝ ↦ dotProduct (fun k ↦ V k i) r by
     simp only [dotProduct]; fun_prop).measurable
+
 /-- Positive semidefiniteness of `Matrix.vecMulVec (hyperplaneRound V r) (hyperplaneRound V r)`. -/
 theorem posSemidef_vecMulVec_hyperplaneRound {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (r : κ → ℝ) :
     (Matrix.vecMulVec (hyperplaneRound V r) (hyperplaneRound V r)).PosSemidef := by
   simpa using Matrix.posSemidef_vecMulVec_self_star (hyperplaneRound V r)
+
 /-- Diagonal entries of `Matrix.vecMulVec (hyperplaneRound V r) (hyperplaneRound V r)` equal `1`. -/
 @[simp, grind =] theorem vecMulVec_hyperplaneRound_diag {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (r : κ → ℝ) (i : ι) :
     Matrix.vecMulVec (hyperplaneRound V r) (hyperplaneRound V r) i i = 1 := by
   simp [Matrix.vecMulVec_apply]
+
 /-- On any nonempty finite index set `ι`, the rounded outer-product matrix has rank `1`. -/
 theorem rank_vecMulVec_hyperplaneRound {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ]
     (V : Matrix κ ι ℝ) (r : κ → ℝ) :
@@ -148,6 +167,7 @@ private lemma integral_radial_gaussian : ∫ r in Ioi (0 : ℝ), r * Real.exp (-
   have hlim : Tendsto g atTop (𝓝 0) := by simpa [g] using (Real.tendsto_exp_atBot.comp hsq).neg
   simpa [g] using integral_Ioi_of_hasDerivAt_of_nonneg' hderiv
     (fun r hr ↦ mul_nonneg hr.le (Real.exp_nonneg _)) hlim
+
 private lemma angular_sign_prod_integrableOn (θ a b : ℝ) :
     IntervalIntegrable (fun φ ↦ hyperplaneSign (Real.cos φ) * hyperplaneSign (Real.cos (φ - θ)))
       volume a b :=
@@ -157,12 +177,14 @@ private lemma angular_sign_prod_integrableOn (θ a b : ℝ) :
         (measurable_hyperplaneSign.comp (Real.continuous_cos.comp
           (continuous_id.sub continuous_const)).measurable)).aestronglyMeasurable
       (ae_of_all _ fun _ ↦ by simp)
+
 private lemma intervalIntegral_eq_const_of_eqOn_Ioo {f : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ b)
     (h : EqOn f (fun _ ↦ c) (Ioo a b)) : ∫ x in a..b, f x = (b - a) * c := by
   rw [intervalIntegral.integral_of_le hab,
     ← MeasureTheory.setIntegral_congr_set MeasureTheory.Ioo_ae_eq_Ioc,
     MeasureTheory.setIntegral_congr_fun measurableSet_Ioo h, setIntegral_const,
     Real.volume_real_Ioo, max_eq_left (sub_nonneg.mpr hab), smul_eq_mul]
+
 private lemma intervalIntegral_angular_half (θ : ℝ) (hθ : θ ∈ Icc 0 Real.pi) :
     ∫ φ in (-Real.pi / 2)..(Real.pi / 2),
       hyperplaneSign (Real.cos φ) * hyperplaneSign (Real.cos (φ - θ)) = Real.pi - 2 * θ := by
@@ -188,6 +210,7 @@ private lemma intervalIntegral_angular_half (θ : ℝ) (hθ : θ ∈ Icc 0 Real.
         Real.cos_pos_of_mem_Ioo ⟨by linarith [hφ.1], by linarith [hφ.2, hθ.1]⟩
       simp [hyperplaneSign_of_nonneg hc1.le, hyperplaneSign_of_nonneg hc2.le]
   rw [hleft, hright]; ring
+
 private lemma ae_angular_shift_pi (θ : ℝ) (hθ : θ ∈ Icc 0 Real.pi) :
     ∀ᵐ u ∂volume, u ∈ Ioo (-Real.pi / 2) (Real.pi / 2) →
       (hyperplaneSign (Real.cos (u - Real.pi)) * hyperplaneSign (Real.cos (u - Real.pi - θ)) =
@@ -205,6 +228,7 @@ private lemma ae_angular_shift_pi (θ : ℝ) (hθ : θ ∈ Icc 0 Real.pi) :
   simp [Real.cos_sub_pi, Real.cos_add_pi, show u - Real.pi - θ = (u - θ) - Real.pi by ring,
     show u + Real.pi - θ = (u - θ) + Real.pi by ring,
     hyperplaneSign_neg_of_ne_zero hc1.ne', hyperplaneSign_neg_of_ne_zero hc2]
+
 private lemma setIntegral_angular_full (θ : ℝ) (hθ : θ ∈ Icc 0 Real.pi) :
     ∫ φ in Ioo (-Real.pi) Real.pi,
       hyperplaneSign (Real.cos φ) * hyperplaneSign (Real.cos (φ - θ)) = 2 * Real.pi - 4 * θ := by
@@ -308,23 +332,28 @@ private lemma map_eval_stdGaussianPi (κ : Type*) [Fintype κ] (k : κ) :
     (stdGaussianPi κ).map (Function.eval k) = gaussianReal 0 1 := by
   classical
   rw [stdGaussianPi_def, Measure.pi_map_eval]; simp
+
 private lemma iIndepFun_coord_stdGaussianPi (κ : Type*) [Fintype κ] :
     iIndepFun (fun (k : κ) (r : κ → ℝ) ↦ r k) (stdGaussianPi κ) := by
   rw [stdGaussianPi_def]
   simpa using ProbabilityTheory.iIndepFun_pi (μ := fun _ : κ ↦ gaussianReal 0 1)
     (X := fun _ x ↦ x) (fun _ ↦ aemeasurable_id)
+
 private lemma hasGaussianLaw_id_stdGaussianPi (κ : Type*) [Fintype κ] :
     HasGaussianLaw (fun r : κ → ℝ ↦ r) (stdGaussianPi κ) :=
   (iIndepFun_coord_stdGaussianPi κ).hasGaussianLaw fun k ↦
     HasLaw.hasGaussianLaw ⟨(measurable_pi_apply k).aemeasurable, map_eval_stdGaussianPi κ k⟩
+
 private lemma memLp_two_coord_stdGaussianPi (κ : Type*) [Fintype κ] (k : κ) :
     MemLp (fun r : κ → ℝ ↦ r k) 2 (stdGaussianPi κ) :=
   ((hasGaussianLaw_id_stdGaussianPi κ).map_fun (ContinuousLinearMap.proj k)).memLp_two
+
 private lemma integral_coord_stdGaussianPi (κ : Type*) [Fintype κ] (k : κ) :
     ∫ r, r k ∂(stdGaussianPi κ) = 0 := by
   have hid := integral_map (φ := Function.eval k) (f := fun y : ℝ ↦ y)
     (measurable_pi_apply k).aemeasurable aestronglyMeasurable_id (μ := stdGaussianPi κ)
   rw [map_eval_stdGaussianPi κ k, ProbabilityTheory.integral_id_gaussianReal] at hid; exact hid.symm
+
 private lemma covariance_coord_stdGaussianPi (κ : Type*) [Fintype κ] [DecidableEq κ] (j k : κ) :
     cov[fun r : κ → ℝ ↦ r j, fun r : κ → ℝ ↦ r k; stdGaussianPi κ] =
       if j = k then 1 else 0 := by
@@ -338,6 +367,7 @@ private lemma covariance_coord_stdGaussianPi (κ : Type*) [Fintype κ] [Decidabl
   · simp only [hjk, ↓reduceIte]
     exact ((iIndepFun_coord_stdGaussianPi κ).indepFun hjk).covariance_eq_zero
       (memLp_two_coord_stdGaussianPi κ j) (memLp_two_coord_stdGaussianPi κ k)
+
 private lemma covariance_dotProduct_stdGaussianPi {κ : Type*} [Fintype κ] (u v : κ → ℝ) :
     cov[fun r : κ → ℝ ↦ dotProduct u r, fun r : κ → ℝ ↦ dotProduct v r; stdGaussianPi κ] =
       dotProduct u v := by
@@ -347,11 +377,13 @@ private lemma covariance_dotProduct_stdGaussianPi {κ : Type*} [Fintype κ] (u v
     (fun j ↦ (memLp_two_coord_stdGaussianPi κ j).const_mul (v j))]
   simp_rw [covariance_const_mul_left, covariance_const_mul_right, covariance_coord_stdGaussianPi]
   simp [mul_ite, mul_zero, Finset.sum_ite_eq]
+
 private noncomputable def dotProductCLM {κ : Type*} [Fintype κ] (u : κ → ℝ) : (κ → ℝ) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun r ↦ dotProduct u r
       map_add' := dotProduct_add u
       map_smul' := fun _ _ ↦ by simp [dotProduct_smul] }
+
 private lemma aemeasurable_dotProduct {κ : Type*} [Fintype κ] (u : κ → ℝ)
     (μ : Measure (κ → ℝ)) : AEMeasurable (fun r : κ → ℝ ↦ dotProduct u r) μ :=
   (dotProductCLM u).continuous.measurable.aemeasurable
@@ -392,8 +424,10 @@ theorem stdGaussianPi_map_dotProduct_pair {κ : Type*} [Fintype κ] {e₁ e₂ :
 private lemma inner_toLp_two {κ : Type*} [Fintype κ] (u v : κ → ℝ) :
     ⟪WithLp.toLp 2 u, WithLp.toLp 2 v⟫ = dotProduct u v := by
   rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 private lemma norm_toLp_two_sq {κ : Type*} [Fintype κ] (u : κ → ℝ) :
     ‖WithLp.toLp 2 u‖ ^ 2 = dotProduct u u := by rw [← real_inner_self_eq_norm_sq, inner_toLp_two]
+
 private lemma dotProduct_mem_Icc_of_unit {κ : Type*} [Fintype κ] {u v : κ → ℝ}
     (hu : ‖WithLp.toLp 2 u‖ = 1) (hv : ‖WithLp.toLp 2 v‖ = 1) :
     dotProduct u v ∈ Icc (-1 : ℝ) 1 := abs_le.mp <| by
@@ -473,15 +507,18 @@ theorem integral_hyperplaneSign_mul_gaussian {κ : Type*} [Fintype κ] {u v : κ
 $\alpha_{\mathrm{GW}} := \inf_{x \in (-1, 1)} \frac{\arccos(x) / \pi}{(1 - x) / 2}$. -/
 noncomputable def goemansWilliamsonAlpha : ℝ :=
   sInf ((fun x : ℝ ↦ (Real.arccos x / Real.pi) / ((1 - x) / 2)) '' Ioo (-1) 1)
+
 /-- Definitional unfolding of `Optimization.goemansWilliamsonAlpha`. -/
 lemma goemansWilliamsonAlpha_def : goemansWilliamsonAlpha =
     sInf ((fun x : ℝ ↦ (Real.arccos x / Real.pi) / ((1 - x) / 2)) '' Ioo (-1) 1) := by rfl
+
 /-- Reflection symmetry $x \mapsto -x$ for `Optimization.goemansWilliamsonAlpha`. -/
 theorem goemansWilliamsonAlpha_eq_symm : goemansWilliamsonAlpha =
     sInf ((fun x : ℝ ↦ (1 - Real.arccos x / Real.pi) / ((1 + x) / 2)) '' Ioo (-1) 1) := by
   rw [goemansWilliamsonAlpha_def]; congr 1; ext y; constructor <;>
     (rintro ⟨x, hx, rfl⟩; refine ⟨-x, ⟨by linarith [hx.2], by linarith [hx.1]⟩, ?_⟩;
       dsimp only; rw [Real.arccos_neg]; field_simp [Real.pi_ne_zero]; ring)
+
 private lemma two_div_pi_mem_lowerBounds_gw :
     ∀ y ∈ (fun x : ℝ ↦ (Real.arccos x / Real.pi) / ((1 - x) / 2)) '' Ioo (-1) 1,
       2 / Real.pi ≤ y := by
@@ -494,15 +531,19 @@ private lemma two_div_pi_mem_lowerBounds_gw :
   rw [show (Real.arccos x / Real.pi) / ((1 - x) / 2) = (2 / Real.pi) * (Real.arccos x / (1 - x)) by
     field_simp [Real.pi_ne_zero, h1mx.ne']]
   exact le_mul_of_one_le_right (by positivity) ((one_le_div h1mx).mpr hbound)
+
 private lemma bddBelow_goemansWilliamson_image :
     BddBelow ((fun x : ℝ ↦ (Real.arccos x / Real.pi) / ((1 - x) / 2)) '' Ioo (-1) 1) :=
   ⟨2 / Real.pi, two_div_pi_mem_lowerBounds_gw⟩
+
 /-- Explicit analytic lower bound $2 / \pi \le \alpha_{\mathrm{GW}}$. -/
 theorem two_div_pi_le_goemansWilliamsonAlpha : 2 / Real.pi ≤ goemansWilliamsonAlpha :=
   le_csInf (Nonempty.image _ ⟨0, by norm_num, by norm_num⟩) two_div_pi_mem_lowerBounds_gw
+
 /-- Strict positivity of `Optimization.goemansWilliamsonAlpha`. -/
 theorem goemansWilliamsonAlpha_pos : 0 < goemansWilliamsonAlpha :=
   lt_of_lt_of_le (by positivity) two_div_pi_le_goemansWilliamsonAlpha
+
 /-- Explicit rational upper bound $\alpha_{\mathrm{GW}} \le 8 / 9$, witnessed at $x = -1/2$. -/
 theorem goemansWilliamsonAlpha_le_eight_ninths : goemansWilliamsonAlpha ≤ 8 / 9 := by
   rw [goemansWilliamsonAlpha_def]
@@ -514,9 +555,11 @@ theorem goemansWilliamsonAlpha_le_eight_ninths : goemansWilliamsonAlpha ≤ 8 / 
   rw [show Real.arccos (-1 / 2) = 2 * Real.pi / 3 by
     rw [← hcos, Real.arccos_cos (by positivity) (by linarith [Real.pi_pos])]]
   field_simp [Real.pi_ne_zero]; ring
+
 /-- The Goemans–Williamson constant satisfies $\alpha_{\mathrm{GW}} < 1$. -/
 theorem goemansWilliamsonAlpha_lt_one : goemansWilliamsonAlpha < 1 :=
   lt_of_le_of_lt goemansWilliamsonAlpha_le_eight_ninths (by norm_num)
+
 /-- Fundamental negative-weight Goemans–Williamson inequality on $[-1, 1]$. -/
 theorem goemansWilliamson_arccos_ge {t : ℝ} (ht : t ∈ Icc (-1) 1) :
     goemansWilliamsonAlpha * ((1 - t) / 2) ≤ Real.arccos t / Real.pi := by
@@ -527,12 +570,14 @@ theorem goemansWilliamson_arccos_ge {t : ℝ} (ht : t ∈ Icc (-1) 1) :
       linarith [goemansWilliamsonAlpha_lt_one]
     · exact (le_div_iff₀ (show 0 < (1 - t) / 2 by linarith)).mp
         (csInf_le bddBelow_goemansWilliamson_image ⟨t, ⟨hgt_m1, hlt1⟩, rfl⟩)
+
 /-- Fundamental positive-weight Goemans–Williamson inequality on $[-1, 1]$. -/
 theorem goemansWilliamson_one_sub_arccos_ge {t : ℝ} (ht : t ∈ Icc (-1) 1) :
     goemansWilliamsonAlpha * ((1 + t) / 2) ≤ 1 - Real.arccos t / Real.pi := by
   have h := goemansWilliamson_arccos_ge (t := -t) ⟨by linarith [ht.2], by linarith [ht.1]⟩
   rw [Real.arccos_neg, show (Real.pi - Real.arccos t) / Real.pi = 1 - Real.arccos t / Real.pi by
     field_simp [Real.pi_ne_zero]] at h; linarith
+
 /-- Unified signed Goemans–Williamson bound for $t \in [-1, 1]$ and $s \in \{-1, 1\}$. -/
 theorem goemansWilliamson_signed_arccos_bound {t s : ℝ}
     (ht : t ∈ Icc (-1) 1) (hs : s ∈ ({-1, 1} : Set ℝ)) :
@@ -548,11 +593,13 @@ theorem goemansWilliamson_signed_arccos_bound {t s : ℝ}
 noncomputable def expectedHyperplaneQubo {ι κ : Type*} [Fintype ι] [Fintype κ]
     (W : Matrix ι ι ℝ) (V : Matrix κ ι ℝ) : ℝ :=
   ∫ r, dotProduct (hyperplaneRound V r) (W.mulVec (hyperplaneRound V r)) ∂(stdGaussianPi κ)
+
 /-- Definitional unfolding of `Optimization.expectedHyperplaneQubo`. -/
 lemma expectedHyperplaneQubo_def {ι κ : Type*} [Fintype ι] [Fintype κ]
     (W : Matrix ι ι ℝ) (V : Matrix κ ι ℝ) : expectedHyperplaneQubo W V =
       ∫ r, dotProduct (hyperplaneRound V r) (W.mulVec (hyperplaneRound V r))
         ∂(stdGaussianPi κ) := by rfl
+
 private lemma integrable_hyperplaneRound_pair {ι κ : Type*} [Fintype κ]
     (V : Matrix κ ι ℝ) (i j : ι) :
     Integrable (fun r : κ → ℝ ↦ hyperplaneRound V r i * hyperplaneRound V r j)
@@ -560,12 +607,14 @@ private lemma integrable_hyperplaneRound_pair {ι κ : Type*} [Fintype κ]
   Integrable.of_bound ((measurable_hyperplaneRound_coord V i).mul
     (measurable_hyperplaneRound_coord V j)).aestronglyMeasurable 1
     (ae_of_all _ fun _ ↦ by simp [hyperplaneRound])
+
 private lemma qubo_dotProduct_eq_sum {ι κ : Type*} [Fintype ι] [Fintype κ]
     (W : Matrix ι ι ℝ) (V : Matrix κ ι ℝ) (r : κ → ℝ) :
     dotProduct (hyperplaneRound V r) (W.mulVec (hyperplaneRound V r)) =
       ∑ i : ι, ∑ j : ι, W i j * (hyperplaneRound V r i * hyperplaneRound V r j) := by
   simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma integrable_qubo_dotProduct {ι κ : Type*} [Fintype ι] [Fintype κ]
     (W : Matrix ι ι ℝ) (V : Matrix κ ι ℝ) :
     Integrable (fun r : κ → ℝ ↦ dotProduct (hyperplaneRound V r) (W.mulVec (hyperplaneRound V r)))
@@ -573,6 +622,7 @@ private lemma integrable_qubo_dotProduct {ι κ : Type*} [Fintype ι] [Fintype �
   simp_rw [qubo_dotProduct_eq_sum]
   exact integrable_finsetSum _ fun i _ ↦
     integrable_finsetSum _ fun j _ ↦ (integrable_hyperplaneRound_pair V i j).const_mul (W i j)
+
 private lemma unit_column_norm {ι κ : Type*} [Fintype κ] {V : Matrix κ ι ℝ}
     (hV : ∀ i : ι, (Vᵀ * V) i i = 1) (i : ι) : ‖WithLp.toLp 2 (fun k ↦ V k i)‖ = 1 := by
   have hsq : ‖WithLp.toLp 2 (fun k ↦ V k i)‖ ^ 2 = 1 := by

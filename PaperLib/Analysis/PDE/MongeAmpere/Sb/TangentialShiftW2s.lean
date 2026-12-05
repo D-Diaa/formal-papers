@@ -11,13 +11,18 @@ import TauCeti.Analysis.Sobolev.Wkp.Classical
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Uniform `W^{2,s}` Bounds and Cauchy Convergence for Double Tangential Shifts
+# Pointwise Jacobi Shift PDE and Coefficient Bounds for Double Tangential Shifts
 
-Uses the differentiated Jacobi equation (`jacobi_shift_pde_id`), uniform global Calderón–Zygmund
-`W^{2,s}` estimates (`calderonZygmund_uniform_holder_w2p_estimate_lp` and
-`calderonZygmund_uniform_holder_w2p_stability_lp`), and boundary trace identification
-(`shiftDir2Ext_eqOn_frontier`) to prove uniform `L^s(Ω)` bounds and `L^s(Ω)` Cauchy convergence
-of `iteratedFDeriv ℝ 2 (shiftDir2 S₁ S₂ (u_seq k).toAmbientFun)` along `σ`.
+Establishes the a.e. non-divergence elliptic PDE identity and pointwise coefficient and
+right-hand-side estimates for double tangential shifts `shiftDir2 S₁.X S₂.X u` of Monge–Ampère
+solutions:
+
+- `strongNonDivergenceOp_shiftDir2_ae`: identifies `strongNonDivergenceOp a 0 0 wW` a.e. on `Ω`
+  with `jacobiShiftRHS u g S₁.X S₂.X` via `jacobi_shift_pde_id`.
+- `inv_hessian_entry_le` and `inv_hessian_holder_lipschitz`: entrywise uniform and Lipschitz
+  (`HolderOnWith` of exponent `1`) bounds for `(mongeAmpereHessian u x)⁻¹`.
+- `jacobiShiftRHS_pointwise_le` and `jacobiShiftRHS_sub_pointwise_le`: pointwise bounds for
+  `jacobiShiftRHS` and for differences of `jacobiShiftRHS` between two solutions.
 -/
 
 public section

@@ -223,12 +223,16 @@ theorem ConvergentSeriesSpace.ext {γ₁ γ₂ : ConvergentSeriesSpace 𝕜 f hf
     (h : ∀ k, γ₁.1 k = γ₂.1 k) : γ₁ = γ₂ := Subtype.ext (funext h)
 
 @[simp] lemma ConvergentSeriesSpace.coe_zero : (0 : ConvergentSeriesSpace 𝕜 f hf).1 = 0 := by rfl
+
 @[simp] lemma ConvergentSeriesSpace.coe_add (γ₁ γ₂ : ConvergentSeriesSpace 𝕜 f hf) :
     (γ₁ + γ₂).1 = γ₁.1 + γ₂.1 := by rfl
+
 @[simp] lemma ConvergentSeriesSpace.coe_neg (γ : ConvergentSeriesSpace 𝕜 f hf) :
     (-γ).1 = -γ.1 := by rfl
+
 @[simp] lemma ConvergentSeriesSpace.coe_sub (γ₁ γ₂ : ConvergentSeriesSpace 𝕜 f hf) :
     (γ₁ - γ₂).1 = γ₁.1 - γ₂.1 := by rfl
+
 @[simp] lemma ConvergentSeriesSpace.coe_smul (c : 𝕜) (γ : ConvergentSeriesSpace 𝕜 f hf) :
     (c • γ).1 = c • γ.1 := by rfl
 

@@ -73,6 +73,7 @@ instance SpacesInftyΔ.kanComplex_sHom (A B : SpacesInftyΔ.{u}) : KanComplex (A
 /-- The simplicial nerve of `SSet.SpacesInftyΔ`, modeling the $\infty$-category of small spaces
 $\mathcal{S}$ (HTT Definition 1.2.16.1). -/
 noncomputable abbrev spacesInfty : SSet.{u + 1} := SimplicialNerve SpacesInftyΔ.{u}
+
 /-- Propositional unfolding of `SSet.spacesInfty`. -/
 lemma spacesInfty_def : spacesInfty.{u} = SimplicialNerve SpacesInftyΔ.{u} := rfl
 
@@ -84,6 +85,7 @@ instance spacesInfty.quasicategory : Quasicategory spacesInfty.{u} :=
 on a small simplicial set `C₀ : SSet.{u}`. -/
 noncomputable abbrev presheafInfty (C₀ : SSet.{u}) : SSet.{u + 1} :=
   (ihom (uliftFunctor.{u + 1, u}.obj C₀.op)).obj spacesInfty.{u}
+
 /-- Propositional unfolding of `SSet.presheafInfty`. -/
 lemma presheafInfty_def (C₀ : SSet.{u}) :
     presheafInfty C₀ = (ihom (uliftFunctor.{u + 1, u}.obj C₀.op)).obj spacesInfty.{u} := rfl
@@ -102,6 +104,7 @@ section EquivalenceAPI
 `e : C.Edge x y`. -/
 def AreEquivalentVertices (C : SSet.{u}) (x y : C _⦋0⦌) : Prop :=
   Nonempty { e : C.Edge x y // e.IsEquivalence }
+
 @[simp, grind =] lemma areEquivalentVertices_iff (C : SSet.{u}) (x y : C _⦋0⦌) :
     AreEquivalentVertices C x y ↔ ∃ e : C.Edge x y, e.IsEquivalence :=
   ⟨fun ⟨⟨e, he⟩⟩ ↦ ⟨e, he⟩, fun ⟨e, he⟩ ↦ ⟨⟨e, he⟩⟩⟩
@@ -111,20 +114,24 @@ namespace AreEquivalentVertices
 /-- Every vertex is equivalent to itself via the degenerate identity edge. -/
 theorem refl (C : SSet.{u}) (x : C _⦋0⦌) : AreEquivalentVertices C x x :=
   ⟨⟨Edge.id x, Edge.isEquivalence_id x⟩⟩
+
 /-- Equal vertices are equivalent. -/
 theorem of_eq {C : SSet.{u}} {x y : C _⦋0⦌} (h : x = y) : AreEquivalentVertices C x y :=
   h ▸ refl C x
+
 /-- Vertex equivalence is symmetric via the inverse edge of an `InvStruct`. -/
 theorem symm {C : SSet.{u}} {x y : C _⦋0⦌} (h : AreEquivalentVertices C x y) :
     AreEquivalentVertices C y x := by
   obtain ⟨⟨e, he⟩⟩ := h; let I := he.invStruct
   exact ⟨⟨I.inv, Edge.InvStruct.isEquivalence ⟨e, I.invHomId, I.homInvId⟩⟩⟩
+
 /-- Vertex equivalence is transitive in any quasicategory. -/
 theorem trans {C : SSet.{u}} [Quasicategory C] {x y z : C _⦋0⦌}
     (h₁ : AreEquivalentVertices C x y) (h₂ : AreEquivalentVertices C y z) :
     AreEquivalentVertices C x z := by
   obtain ⟨⟨e₁, he₁⟩⟩ := h₁; obtain ⟨⟨e₂, he₂⟩⟩ := h₂
   exact ⟨⟨e₁.comp e₂, (Edge.compStruct e₁ e₂).isEquivalence₀₂ he₁ he₂⟩⟩
+
 /-- Any map of simplicial sets preserves equivalence of vertices. -/
 theorem map {C D : SSet.{u}} {x y : C _⦋0⦌} (h : AreEquivalentVertices C x y) (F : C ⟶ D) :
     AreEquivalentVertices D (F.app (op ⦋0⦌) x) (F.app (op ⦋0⦌) y) :=
@@ -136,6 +143,7 @@ end AreEquivalentVertices
 equivalent. -/
 def AreNaturallyEquivalent {A B : SSet.{u}} (F G : A ⟶ B) : Prop :=
   AreEquivalentVertices ((ihom A).obj B) ((ihomObj₀Equiv A B).symm F) ((ihomObj₀Equiv A B).symm G)
+
 @[simp, grind =] lemma areNaturallyEquivalent_iff {A B : SSet.{u}} (F G : A ⟶ B) :
     AreNaturallyEquivalent F G ↔
       ∃ e : ((ihom A).obj B).Edge ((ihomObj₀Equiv A B).symm F) ((ihomObj₀Equiv A B).symm G),
@@ -146,25 +154,31 @@ namespace AreNaturallyEquivalent
 /-- Every map of simplicial sets is naturally equivalent to itself. -/
 theorem refl {A B : SSet.{u}} (F : A ⟶ B) : AreNaturallyEquivalent F F :=
   AreEquivalentVertices.refl _ _
+
 /-- Equal maps of simplicial sets are naturally equivalent. -/
 theorem of_eq {A B : SSet.{u}} {F G : A ⟶ B} (h : F = G) : AreNaturallyEquivalent F G := h ▸ refl F
+
 /-- Natural equivalence of maps of simplicial sets is symmetric. -/
 theorem symm {A B : SSet.{u}} {F G : A ⟶ B} (h : AreNaturallyEquivalent F G) :
     AreNaturallyEquivalent G F := AreEquivalentVertices.symm h
+
 /-- Natural equivalence of maps into a quasicategory is transitive. -/
 theorem trans {A B : SSet.{u}} [Quasicategory B] {F G H : A ⟶ B}
     (h₁ : AreNaturallyEquivalent F G) (h₂ : AreNaturallyEquivalent G H) :
     AreNaturallyEquivalent F H := AreEquivalentVertices.trans h₁ h₂
+
 /-- Evaluating a natural equivalence `F ≃ G` at any vertex `a` yields `F(a) ≃ G(a)`. -/
 theorem app {A B : SSet.{u}} {F G : A ⟶ B} (h : AreNaturallyEquivalent F G) (a : A _⦋0⦌) :
     AreEquivalentVertices B (F.app (op ⦋0⦌) a) (G.app (op ⦋0⦌) a) := by
   have hm := h.map (evalAt a B)
   rwa [evalAt_app_zero_ihomObj₀Equiv_symm, evalAt_app_zero_ihomObj₀Equiv_symm] at hm
+
 /-- Left whiskering preserves natural equivalence: `F ≃ G` implies `K ≫ F ≃ K ≫ G`. -/
 theorem whiskerLeft {A B C : SSet.{u}} (K : A ⟶ B) {F G : B ⟶ C}
     (h : AreNaturallyEquivalent F G) : AreNaturallyEquivalent (K ≫ F) (K ≫ G) := by
   have hm := h.map ((pre K).app C)
   rwa [pre_app_app_ihomObj₀Equiv_symm, pre_app_app_ihomObj₀Equiv_symm] at hm
+
 /-- Right whiskering preserves natural equivalence: `F ≃ G` implies `F ≫ H ≃ G ≫ H`. -/
 theorem whiskerRight {A B C : SSet.{u}} {F G : A ⟶ B}
     (h : AreNaturallyEquivalent F G) (H : B ⟶ C) : AreNaturallyEquivalent (F ≫ H) (G ≫ H) := by
@@ -223,11 +237,13 @@ private lemma coslice_isColimit_comp_eq {K C D E : SSet.{u}} (p : K ⟶ C) (F : 
 
 /-- A diagram `p : K ⟶ C` has a limit when `slice p` admits a limit cone. -/
 def HasLimit {K C : SSet.{u}} (p : K ⟶ C) : Prop := ∃ c : (slice p) _⦋0⦌, slice.IsLimit p c
+
 @[simp, grind =] lemma hasLimit_iff {K C : SSet.{u}} (p : K ⟶ C) :
     HasLimit p ↔ ∃ c : (slice p) _⦋0⦌, slice.IsLimit p c := Iff.rfl
 
 /-- A diagram `p : K ⟶ C` has a colimit when `coslice p` admits a colimit cocone. -/
 def HasColimit {K C : SSet.{u}} (p : K ⟶ C) : Prop := ∃ c : (coslice p) _⦋0⦌, coslice.IsColimit p c
+
 @[simp, grind =] lemma hasColimit_iff {K C : SSet.{u}} (p : K ⟶ C) :
     HasColimit p ↔ ∃ c : (coslice p) _⦋0⦌, coslice.IsColimit p c := Iff.rfl
 
@@ -236,12 +252,15 @@ limit cone over `p ≫ F`. -/
 def PreservesLimit {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) : Prop :=
   ∀ c : (slice p) _⦋0⦌, slice.IsLimit p c →
     slice.IsLimit (p ≫ F) ((slice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c)
+
 @[simp, grind =] lemma preservesLimit_iff {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) :
     PreservesLimit F p ↔ ∀ c : (slice p) _⦋0⦌, slice.IsLimit p c →
       slice.IsLimit (p ≫ F) ((slice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c) := Iff.rfl
+
 /-- The identity map preserves limits of every diagram. -/
 theorem PreservesLimit.id {K C : SSet.{u}} (p : K ⟶ C) : PreservesLimit (𝟙 C) p :=
   fun _ hc ↦ slice_isLimit_id_eq (Category.comp_id p).symm hc
+
 /-- Composites of limit-preserving maps preserve limits. -/
 theorem PreservesLimit.comp {K C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E} {p : K ⟶ C}
     (hF : PreservesLimit F p) (hG : PreservesLimit G (p ≫ F)) : PreservesLimit (F ≫ G) p :=
@@ -252,13 +271,16 @@ a colimit cocone under `p ≫ F`. -/
 def PreservesColimit {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) : Prop :=
   ∀ c : (coslice p) _⦋0⦌, coslice.IsColimit p c →
     coslice.IsColimit (p ≫ F) ((coslice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c)
+
 @[simp, grind =] lemma preservesColimit_iff {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) :
     PreservesColimit F p ↔ ∀ c : (coslice p) _⦋0⦌, coslice.IsColimit p c →
       coslice.IsColimit (p ≫ F)
         ((coslice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c) := Iff.rfl
+
 /-- The identity map preserves colimits of every diagram. -/
 theorem PreservesColimit.id {K C : SSet.{u}} (p : K ⟶ C) : PreservesColimit (𝟙 C) p :=
   fun c hc ↦ (coslice_isColimit_id_eq (Category.comp_id p).symm c).2 hc
+
 /-- Composites of colimit-preserving maps preserve colimits. -/
 theorem PreservesColimit.comp {K C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E} {p : K ⟶ C}
     (hF : PreservesColimit F p) (hG : PreservesColimit G (p ≫ F)) : PreservesColimit (F ≫ G) p :=
@@ -272,6 +294,7 @@ def CreatesColimit {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) : Prop :=
   (∀ c : (coslice p) _⦋0⦌,
     coslice.IsColimit (p ≫ F) ((coslice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c) →
       coslice.IsColimit p c)
+
 @[simp, grind =] lemma createsColimit_iff {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) :
     CreatesColimit F p ↔
       (HasColimit (p ≫ F) → ∃ c : (coslice p) _⦋0⦌, coslice.IsColimit p c ∧
@@ -279,10 +302,12 @@ def CreatesColimit {K C D : SSet.{u}} (F : C ⟶ D) (p : K ⟶ C) : Prop :=
       (∀ c : (coslice p) _⦋0⦌,
         coslice.IsColimit (p ≫ F) ((coslice.map (𝟙 K) F (Category.id_comp _)).app (op ⦋0⦌) c) →
           coslice.IsColimit p c) := Iff.rfl
+
 /-- If `F` creates colimits of `p` and `p ≫ F` has a colimit, then `p` has a colimit. -/
 theorem CreatesColimit.hasColimit {K C D : SSet.{u}} {F : C ⟶ D} {p : K ⟶ C}
     (hF : CreatesColimit F p) (hD : HasColimit (p ≫ F)) : HasColimit p :=
   let ⟨c, hc, _⟩ := hF.1 hD; ⟨c, hc⟩
+
 /-- If `F : C ⟶ D` into a quasicategory `D` creates colimits of `p` and `p ≫ F` has a colimit,
 then `F` preserves colimits of `p`. -/
 theorem CreatesColimit.preservesColimit {K C D : SSet.{u}} [Quasicategory D]
@@ -293,6 +318,7 @@ theorem CreatesColimit.preservesColimit {K C D : SSet.{u}} [Quasicategory D]
   obtain ⟨e⟩ := hc₀.nonempty_edge c
   exact (coslice.isColimit_iff_of_isEquivalence (p := p ≫ F)
     (e.map (coslice.map (𝟙 K) F (Category.id_comp _))) ((hc₀.isEquivalence hc e).map _)).1 hFc₀
+
 /-- The identity map creates colimits of every diagram. -/
 theorem CreatesColimit.id {K C : SSet.{u}} (p : K ⟶ C) : CreatesColimit (𝟙 C) p := by
   refine ⟨fun ⟨c, hc⟩ ↦ ?_, fun c hc ↦ (coslice_isColimit_id_eq (Category.comp_id p).symm c).1 hc⟩
@@ -303,6 +329,7 @@ theorem CreatesColimit.id {K C : SSet.{u}} (p : K ⟶ C) : CreatesColimit (𝟙 
 /-- `C : SSet.{u + 1}` has all small limits when every `u`-small diagram admits a limit cone. -/
 def HasSmallLimits (C : SSet.{u + 1}) : Prop :=
   ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), HasLimit p
+
 @[simp, grind =] lemma hasSmallLimits_iff (C : SSet.{u + 1}) :
     HasSmallLimits C ↔ ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), HasLimit p :=
   Iff.rfl
@@ -310,6 +337,7 @@ def HasSmallLimits (C : SSet.{u + 1}) : Prop :=
 /-- `C : SSet.{u + 1}` has all small colimits when every `u`-small diagram admits a colimit. -/
 def HasSmallColimits (C : SSet.{u + 1}) : Prop :=
   ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), HasColimit p
+
 @[simp, grind =] lemma hasSmallColimits_iff (C : SSet.{u + 1}) :
     HasSmallColimits C ↔ ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), HasColimit p :=
   Iff.rfl
@@ -317,12 +345,15 @@ def HasSmallColimits (C : SSet.{u + 1}) : Prop :=
 /-- A map `F : C ⟶ D` between large simplicial sets preserves all small limits. -/
 def PreservesSmallLimits {C D : SSet.{u + 1}} (F : C ⟶ D) : Prop :=
   ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), PreservesLimit F p
+
 @[simp, grind =] lemma preservesSmallLimits_iff {C D : SSet.{u + 1}} (F : C ⟶ D) :
     PreservesSmallLimits F ↔
       ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), PreservesLimit F p := Iff.rfl
+
 /-- The identity map preserves all small limits. -/
 theorem PreservesSmallLimits.id (C : SSet.{u + 1}) : PreservesSmallLimits (𝟙 C) :=
   fun _ p ↦ PreservesLimit.id p
+
 /-- Composites of maps preserving small limits preserve small limits. -/
 theorem PreservesSmallLimits.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : PreservesSmallLimits F) (hG : PreservesSmallLimits G) : PreservesSmallLimits (F ≫ G) :=
@@ -331,12 +362,15 @@ theorem PreservesSmallLimits.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D �
 /-- A map `F : C ⟶ D` between large simplicial sets preserves all small colimits. -/
 def PreservesSmallColimits {C D : SSet.{u + 1}} (F : C ⟶ D) : Prop :=
   ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), PreservesColimit F p
+
 @[simp, grind =] lemma preservesSmallColimits_iff {C D : SSet.{u + 1}} (F : C ⟶ D) :
     PreservesSmallColimits F ↔
       ∀ (K : SSet.{u}) (p : uliftFunctor.{u + 1, u}.obj K ⟶ C), PreservesColimit F p := Iff.rfl
+
 /-- The identity map preserves all small colimits. -/
 theorem PreservesSmallColimits.id (C : SSet.{u + 1}) : PreservesSmallColimits (𝟙 C) :=
   fun _ p ↦ PreservesColimit.id p
+
 /-- Composites of maps preserving small colimits preserve small colimits. -/
 theorem PreservesSmallColimits.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : PreservesSmallColimits F) (hG : PreservesSmallColimits G) :
@@ -344,6 +378,7 @@ theorem PreservesSmallColimits.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D 
 
 /-- `C` has all finite limits when every diagram indexed by a finite simplicial set has a limit. -/
 def HasFiniteLimits (C : SSet.{u}) : Prop := ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), HasLimit p
+
 @[simp, grind =] lemma hasFiniteLimits_iff (C : SSet.{u}) :
     HasFiniteLimits C ↔ ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), HasLimit p := Iff.rfl
 
@@ -351,18 +386,22 @@ def HasFiniteLimits (C : SSet.{u}) : Prop := ∀ (K : SSet.{u}) [K.Finite] (p : 
 colimit. -/
 def HasFiniteColimits (C : SSet.{u}) : Prop :=
   ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), HasColimit p
+
 @[simp, grind =] lemma hasFiniteColimits_iff (C : SSet.{u}) :
     HasFiniteColimits C ↔ ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), HasColimit p := Iff.rfl
 
 /-- `F : C ⟶ D` preserves finite limits when it preserves limits of all finite diagrams. -/
 def PreservesFiniteLimits {C D : SSet.{u}} (F : C ⟶ D) : Prop :=
   ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), PreservesLimit F p
+
 @[simp, grind =] lemma preservesFiniteLimits_iff {C D : SSet.{u}} (F : C ⟶ D) :
     PreservesFiniteLimits F ↔ ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), PreservesLimit F p :=
   Iff.rfl
+
 /-- The identity map preserves all finite limits. -/
 theorem PreservesFiniteLimits.id (C : SSet.{u}) : PreservesFiniteLimits (𝟙 C) :=
   fun _ _ p ↦ PreservesLimit.id p
+
 /-- Composites of maps preserving finite limits preserve finite limits. -/
 theorem PreservesFiniteLimits.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : PreservesFiniteLimits F) (hG : PreservesFiniteLimits G) :
@@ -371,12 +410,15 @@ theorem PreservesFiniteLimits.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E
 /-- `F : C ⟶ D` preserves finite colimits when it preserves colimits of all finite diagrams. -/
 def PreservesFiniteColimits {C D : SSet.{u}} (F : C ⟶ D) : Prop :=
   ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), PreservesColimit F p
+
 @[simp, grind =] lemma preservesFiniteColimits_iff {C D : SSet.{u}} (F : C ⟶ D) :
     PreservesFiniteColimits F ↔ ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), PreservesColimit F p :=
   Iff.rfl
+
 /-- The identity map preserves all finite colimits. -/
 theorem PreservesFiniteColimits.id (C : SSet.{u}) : PreservesFiniteColimits (𝟙 C) :=
   fun _ _ p ↦ PreservesColimit.id p
+
 /-- Composites of maps preserving finite colimits preserve finite colimits. -/
 theorem PreservesFiniteColimits.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : PreservesFiniteColimits F) (hG : PreservesFiniteColimits G) :
@@ -395,11 +437,13 @@ def IsInfinityAdjunction {C D : SSet.{u}} [Quasicategory C] [Quasicategory D]
   Nonempty (Bicategory.Adjunction
     (ObjectProperty.homMk F : (⟨C, inferInstance⟩ : QCat.{u}) ⟶ ⟨D, inferInstance⟩)
     (ObjectProperty.homMk G : (⟨D, inferInstance⟩ : QCat.{u}) ⟶ ⟨C, inferInstance⟩))
+
 @[simp, grind =] lemma isInfinityAdjunction_iff {C D : SSet.{u}} [Quasicategory C]
     [Quasicategory D] (F : C ⟶ D) (G : D ⟶ C) :
     IsInfinityAdjunction F G ↔ Nonempty (Bicategory.Adjunction
       (ObjectProperty.homMk F : (⟨C, inferInstance⟩ : QCat.{u}) ⟶ ⟨D, inferInstance⟩)
       (ObjectProperty.homMk G : (⟨D, inferInstance⟩ : QCat.{u}) ⟶ ⟨C, inferInstance⟩)) := Iff.rfl
+
 /-- The identity of a quasicategory is self-adjoint. -/
 theorem isInfinityAdjunction_id (C : SSet.{u}) [Quasicategory C] :
     IsInfinityAdjunction (𝟙 C) (𝟙 C) := ⟨Bicategory.Adjunction.id (⟨C, inferInstance⟩ : QCat.{u})⟩
@@ -407,12 +451,14 @@ theorem isInfinityAdjunction_id (C : SSet.{u}) [Quasicategory C] :
 /-- A map `F : C ⟶ D` of quasicategories is a left adjoint when it admits a right adjoint `G`. -/
 def IsLeftAdjointMap {C D : SSet.{u}} [Quasicategory C] [Quasicategory D] (F : C ⟶ D) : Prop :=
   ∃ G : D ⟶ C, IsInfinityAdjunction F G
+
 @[simp, grind =] lemma isLeftAdjointMap_iff {C D : SSet.{u}} [Quasicategory C] [Quasicategory D]
     (F : C ⟶ D) : IsLeftAdjointMap F ↔ ∃ G : D ⟶ C, IsInfinityAdjunction F G := Iff.rfl
 
 /-- A map `G : D ⟶ C` of quasicategories is a right adjoint when it admits a left adjoint `F`. -/
 def IsRightAdjointMap {C D : SSet.{u}} [Quasicategory C] [Quasicategory D] (G : D ⟶ C) : Prop :=
   ∃ F : C ⟶ D, IsInfinityAdjunction F G
+
 @[simp, grind =] lemma isRightAdjointMap_iff {C D : SSet.{u}} [Quasicategory C] [Quasicategory D]
     (G : D ⟶ C) : IsRightAdjointMap G ↔ ∃ F : C ⟶ D, IsInfinityAdjunction F G := Iff.rfl
 
@@ -422,13 +468,16 @@ def IsCategoricalEquivalenceMap {C D : SSet.{u}} [Quasicategory C] [Quasicategor
     (F : C ⟶ D) : Prop :=
   QCat.IsCategoricalEquivalence
     (ObjectProperty.homMk F : (⟨C, inferInstance⟩ : QCat.{u}) ⟶ ⟨D, inferInstance⟩)
+
 @[simp, grind =] lemma isCategoricalEquivalenceMap_iff {C D : SSet.{u}} [Quasicategory C]
     [Quasicategory D] (F : C ⟶ D) :
     IsCategoricalEquivalenceMap F ↔ QCat.IsCategoricalEquivalence
       (ObjectProperty.homMk F : (⟨C, inferInstance⟩ : QCat.{u}) ⟶ ⟨D, inferInstance⟩) := Iff.rfl
+
 /-- The identity of a quasicategory is a categorical equivalence. -/
 theorem IsCategoricalEquivalenceMap.id (C : SSet.{u}) [Quasicategory C] :
     IsCategoricalEquivalenceMap (𝟙 C) := QCat.IsCategoricalEquivalence.id ⟨C, inferInstance⟩
+
 /-- Composites of categorical equivalences are categorical equivalences. -/
 theorem IsCategoricalEquivalenceMap.comp {C D E : SSet.{u}}
     [Quasicategory C] [Quasicategory D] [Quasicategory E] {F : C ⟶ D} {G : D ⟶ E}
@@ -439,11 +488,13 @@ theorem IsCategoricalEquivalenceMap.comp {C D E : SSet.{u}}
 theorem isInfinityAdjunction_nerveMap_of_adjunction {C D : Type u} [Category.{u} C]
     [Category.{u} D] {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) :
     IsInfinityAdjunction (CategoryTheory.nerveMap F) (CategoryTheory.nerveMap G) := ⟨adj.toQCat⟩
+
 /-- On nerves of categories, $\infty$-adjunctions coincide with ordinary categorical adjunctions. -/
 theorem isInfinityAdjunction_nerveMap_iff {C D : Type u} [Category.{u} C] [Category.{u} D]
     (F : C ⥤ D) (G : D ⥤ C) :
     IsInfinityAdjunction (CategoryTheory.nerveMap F) (CategoryTheory.nerveMap G) ↔
       Nonempty (F ⊣ G) := QCat.nonempty_adjunction_homMk_nerveMap_iff F G
+
 /-- On nerves of categories, categorical equivalences coincide with functor equivalences. -/
 theorem isCategoricalEquivalenceMap_nerveMap_iff {C D : Type u} [Category.{u} C]
     [Category.{u} D] (F : C ⥤ D) :
@@ -468,6 +519,7 @@ def IsKappaCompact (κ : Cardinal.{u}) (C : SSet.{u + 1}) (x : C _⦋0⦌) : Pro
         (join.inl _ Δ[0]) (𝟙 _) (𝟙 C)
         (by rw [Category.comp_id, (coslice.objEquiv c).2])
         (by rw [Category.id_comp, Category.comp_id]))
+
 @[simp, grind =] lemma isKappaCompact_iff (κ : Cardinal.{u}) (C : SSet.{u + 1}) (x : C _⦋0⦌) :
     IsKappaCompact κ C x ↔
       ∀ (K : SSet.{u}) [K.IsCardinalFiltered κ] (p : uliftFunctor.{u + 1, u}.obj K ⟶ C)
@@ -483,19 +535,23 @@ colimits. -/
 def IsKappaAccessibleFunctor (κ : Cardinal.{u}) {C D : SSet.{u + 1}} (F : C ⟶ D) : Prop :=
   κ.IsRegular ∧ ∀ (K : SSet.{u}) [K.IsCardinalFiltered κ] (p : uliftFunctor.{u + 1, u}.obj K ⟶ C),
     PreservesColimit F p
+
 @[simp, grind =] lemma isKappaAccessibleFunctor_iff (κ : Cardinal.{u}) {C D : SSet.{u + 1}}
     (F : C ⟶ D) :
     IsKappaAccessibleFunctor κ F ↔ κ.IsRegular ∧
       ∀ (K : SSet.{u}) [K.IsCardinalFiltered κ] (p : uliftFunctor.{u + 1, u}.obj K ⟶ C),
         PreservesColimit F p := Iff.rfl
+
 /-- Monotonicity of `κ`-accessibility in the regular cardinal `κ`. -/
 theorem IsKappaAccessibleFunctor.of_le {κ κ' : Cardinal.{u}} {C D : SSet.{u + 1}} {F : C ⟶ D}
     (hF : IsKappaAccessibleFunctor κ F) (hκ' : κ'.IsRegular) (hle : κ ≤ κ') :
     IsKappaAccessibleFunctor κ' F :=
   ⟨hκ', fun K _ p ↦ have := IsCardinalFiltered.of_le K hle; hF.2 K p⟩
+
 /-- The identity map is `κ`-accessible for every regular cardinal `κ`. -/
 theorem IsKappaAccessibleFunctor.id {κ : Cardinal.{u}} (hκ : κ.IsRegular) (C : SSet.{u + 1}) :
     IsKappaAccessibleFunctor κ (𝟙 C) := ⟨hκ, fun _ _ p ↦ PreservesColimit.id p⟩
+
 /-- Composites of `κ`-accessible maps are `κ`-accessible. -/
 theorem IsKappaAccessibleFunctor.comp {κ : Cardinal.{u}} {C D E : SSet.{u + 1}}
     {F : C ⟶ D} {G : D ⟶ E}
@@ -506,15 +562,19 @@ theorem IsKappaAccessibleFunctor.comp {κ : Cardinal.{u}} {C D E : SSet.{u + 1}}
 /-- `F : C ⟶ D` is accessible when it is `κ`-accessible for some regular cardinal `κ`. -/
 def IsAccessibleFunctor {C D : SSet.{u + 1}} (F : C ⟶ D) : Prop :=
   ∃ κ : Cardinal.{u}, IsKappaAccessibleFunctor κ F
+
 @[simp, grind =] lemma isAccessibleFunctor_iff {C D : SSet.{u + 1}} (F : C ⟶ D) :
     IsAccessibleFunctor F ↔ ∃ κ : Cardinal.{u}, IsKappaAccessibleFunctor κ F := Iff.rfl
+
 /-- Every map preserving all small colimits is accessible (in fact `ℵ₀`-accessible). -/
 theorem PreservesSmallColimits.isAccessibleFunctor {C D : SSet.{u + 1}} {F : C ⟶ D}
     (hF : PreservesSmallColimits F) : IsAccessibleFunctor F :=
   ⟨Cardinal.aleph0, Cardinal.isRegular_aleph0, fun K _ p ↦ hF K p⟩
+
 /-- The identity map is accessible. -/
 theorem IsAccessibleFunctor.id (C : SSet.{u + 1}) : IsAccessibleFunctor (𝟙 C) :=
   ⟨Cardinal.aleph0, IsKappaAccessibleFunctor.id Cardinal.isRegular_aleph0 C⟩
+
 /-- Composites of accessible maps are accessible (via the successor of the maximum cardinal). -/
 theorem IsAccessibleFunctor.comp {C D E : SSet.{u + 1}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : IsAccessibleFunctor F) (hG : IsAccessibleFunctor G) : IsAccessibleFunctor (F ≫ G) := by
@@ -535,6 +595,7 @@ def IsPresentable (C : SSet.{u + 1}) : Prop :=
           ∃ (p : uliftFunctor.{u + 1, u}.obj K ⟶ C) (c : (coslice p) _⦋0⦌),
             (∀ k : K _⦋0⦌, p.app (op ⦋0⦌) (ULift.up k) ∈ S) ∧
               coslice.IsColimit p c ∧ AreEquivalentVertices C ((coslice.π p).app (op ⦋0⦌) c) x
+
 @[simp, grind =] lemma isPresentable_iff (C : SSet.{u + 1}) :
     IsPresentable C ↔ Quasicategory C ∧ IsLocallySmall.{u} C ∧ HasSmallColimits C ∧
       ∃ κ : Cardinal.{u}, κ.IsRegular ∧
@@ -550,10 +611,12 @@ $\infty$-adjunction `L ⊣ i` with `i : D ⟶ C` fully faithful and accessible. 
 def IsAccessibleLocalization (C D : SSet.{u + 1}) : Prop :=
   ∃ (hC : Quasicategory C) (hD : Quasicategory D) (L : C ⟶ D) (i : D ⟶ C),
     @IsInfinityAdjunction C D hC hD L i ∧ IsFullyFaithful i ∧ IsAccessibleFunctor i
+
 @[simp, grind =] lemma isAccessibleLocalization_iff (C D : SSet.{u + 1}) :
     IsAccessibleLocalization C D ↔
       ∃ (hC : Quasicategory C) (hD : Quasicategory D) (L : C ⟶ D) (i : D ⟶ C),
         @IsInfinityAdjunction C D hC hD L i ∧ IsFullyFaithful i ∧ IsAccessibleFunctor i := Iff.rfl
+
 /-- Every quasicategory is an accessible localization of itself via `𝟙 C ⊣ 𝟙 C`. -/
 theorem IsAccessibleLocalization.refl (C : SSet.{u + 1}) [Quasicategory C] :
     IsAccessibleLocalization C C :=
@@ -567,15 +630,18 @@ def IsLeftExactAccessibleLocalization (C D : SSet.{u + 1}) : Prop :=
   ∃ (hC : Quasicategory C) (hD : Quasicategory D) (L : C ⟶ D) (i : D ⟶ C),
     @IsInfinityAdjunction C D hC hD L i ∧ IsFullyFaithful i ∧ IsAccessibleFunctor i ∧
       PreservesFiniteLimits L
+
 @[simp, grind =] lemma isLeftExactAccessibleLocalization_iff (C D : SSet.{u + 1}) :
     IsLeftExactAccessibleLocalization C D ↔
       ∃ (hC : Quasicategory C) (hD : Quasicategory D) (L : C ⟶ D) (i : D ⟶ C),
         @IsInfinityAdjunction C D hC hD L i ∧ IsFullyFaithful i ∧ IsAccessibleFunctor i ∧
           PreservesFiniteLimits L := Iff.rfl
+
 /-- Every left-exact accessible localization is an accessible localization. -/
 theorem IsLeftExactAccessibleLocalization.isAccessibleLocalization {C D : SSet.{u + 1}}
     (h : IsLeftExactAccessibleLocalization C D) : IsAccessibleLocalization C D :=
   let ⟨hC, hD, L, i, hadj, hff, hacc, _⟩ := h; ⟨hC, hD, L, i, hadj, hff, hacc⟩
+
 /-- Every quasicategory is a left-exact accessible localization of itself via `𝟙 C ⊣ 𝟙 C`. -/
 theorem IsLeftExactAccessibleLocalization.refl (C : SSet.{u + 1}) [Quasicategory C] :
     IsLeftExactAccessibleLocalization C C :=
@@ -586,6 +652,7 @@ theorem IsLeftExactAccessibleLocalization.refl (C : SSet.{u + 1}) [Quasicategory
 accessible localization of `SSet.presheafInfty C₀` for some small quasicategory `C₀`. -/
 def IsInfinityTopos (X : SSet.{u + 1}) : Prop :=
   ∃ C₀ : SSet.{u}, Quasicategory C₀ ∧ IsLeftExactAccessibleLocalization (presheafInfty C₀) X
+
 @[simp, grind =] lemma isInfinityTopos_iff (X : SSet.{u + 1}) :
     IsInfinityTopos X ↔ ∃ C₀ : SSet.{u}, Quasicategory C₀ ∧
       IsLeftExactAccessibleLocalization (presheafInfty C₀) X := Iff.rfl
@@ -597,11 +664,13 @@ section StabilityAndSiftedness
 /-- A vertex `z` of a simplicial set `C` is a zero vertex when it is both initial and terminal. -/
 def IsZeroVertex (C : SSet.{u}) (z : C _⦋0⦌) : Prop :=
   C.IsInitialVertex z ∧ C.IsTerminalVertex z
+
 @[simp, grind =] lemma isZeroVertex_iff (C : SSet.{u}) (z : C _⦋0⦌) :
     IsZeroVertex C z ↔ C.IsInitialVertex z ∧ C.IsTerminalVertex z := Iff.rfl
 
 /-- A simplicial set `C` is pointed when it admits a zero vertex. -/
 def IsPointed (C : SSet.{u}) : Prop := ∃ z : C _⦋0⦌, IsZeroVertex C z
+
 @[simp, grind =] lemma isPointed_iff (C : SSet.{u}) :
     IsPointed C ↔ ∃ z : C _⦋0⦌, IsZeroVertex C z := Iff.rfl
 
@@ -768,6 +837,7 @@ lemma pushoutCoconeToSquare_app_apply {n : ℕ}
 /-- The underlying cospan `Λ[2, 2] ⟶ C` of a commutative square `σ : Δ[1] ⊗ Δ[1] ⟶ C`. -/
 @[expose] def cospanOfSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     (Λ[2, 2] : SSet.{u}) ⟶ C := join.inr Δ[0] (Λ[2, 2] : SSet.{u}) ≫ pullbackConeToSquare ≫ σ
+
 /-- Propositional unfolding of `SSet.cospanOfSquare`. -/
 lemma cospanOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     cospanOfSquare σ = join.inr Δ[0] (Λ[2, 2] : SSet.{u}) ≫ pullbackConeToSquare ≫ σ := rfl
@@ -775,6 +845,7 @@ lemma cospanOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C
 /-- The cone vertex in `slice (cospanOfSquare σ)` associated to `σ : Δ[1] ⊗ Δ[1] ⟶ C`. -/
 def pullbackConeOfSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     (slice (cospanOfSquare σ)) _⦋0⦌ := slice.objEquiv.symm ⟨pullbackConeToSquare ≫ σ, rfl⟩
+
 /-- Propositional unfolding of `SSet.pullbackConeOfSquare`. -/
 lemma pullbackConeOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     pullbackConeOfSquare σ = slice.objEquiv.symm ⟨pullbackConeToSquare ≫ σ, rfl⟩ := by rfl
@@ -782,12 +853,14 @@ lemma pullbackConeOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1]
 /-- `σ : Δ[1] ⊗ Δ[1] ⟶ C` is a pullback square when `pullbackConeOfSquare σ` is a limit cone. -/
 def IsPullbackSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : Prop :=
   slice.IsLimit (cospanOfSquare σ) (pullbackConeOfSquare σ)
+
 @[simp, grind =] lemma isPullbackSquare_iff {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     IsPullbackSquare σ ↔ slice.IsLimit (cospanOfSquare σ) (pullbackConeOfSquare σ) := Iff.rfl
 
 /-- The underlying span `Λ[2, 0] ⟶ C` of a commutative square `σ : Δ[1] ⊗ Δ[1] ⟶ C`. -/
 @[expose] def spanOfSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     (Λ[2, 0] : SSet.{u}) ⟶ C := join.inl (Λ[2, 0] : SSet.{u}) Δ[0] ≫ pushoutCoconeToSquare ≫ σ
+
 /-- Propositional unfolding of `SSet.spanOfSquare`. -/
 lemma spanOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     spanOfSquare σ = join.inl (Λ[2, 0] : SSet.{u}) Δ[0] ≫ pushoutCoconeToSquare ≫ σ := rfl
@@ -795,6 +868,7 @@ lemma spanOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) 
 /-- The cocone vertex in `coslice (spanOfSquare σ)` associated to `σ : Δ[1] ⊗ Δ[1] ⟶ C`. -/
 noncomputable def pushoutCoconeOfSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     (coslice (spanOfSquare σ)) _⦋0⦌ := coslice.objEquiv.symm ⟨pushoutCoconeToSquare ≫ σ, rfl⟩
+
 /-- Propositional unfolding of `SSet.pushoutCoconeOfSquare`. -/
 lemma pushoutCoconeOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     pushoutCoconeOfSquare σ = coslice.objEquiv.symm ⟨pushoutCoconeToSquare ≫ σ, rfl⟩ := by rfl
@@ -802,6 +876,7 @@ lemma pushoutCoconeOfSquare_def {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1
 /-- `σ : Δ[1] ⊗ Δ[1] ⟶ C` is a pushout square when `pushoutCoconeOfSquare σ` is a colimit. -/
 def IsPushoutSquare {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : Prop :=
   coslice.IsColimit (spanOfSquare σ) (pushoutCoconeOfSquare σ)
+
 @[simp, grind =] lemma isPushoutSquare_iff {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     IsPushoutSquare σ ↔ coslice.IsColimit (spanOfSquare σ) (pushoutCoconeOfSquare σ) := Iff.rfl
 
@@ -811,6 +886,7 @@ coincide. -/
 def IsStable (C : SSet.{u}) : Prop :=
   Quasicategory C ∧ IsPointed C ∧ HasFiniteLimits C ∧ HasFiniteColimits C ∧
     ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ ↔ IsPushoutSquare σ
+
 @[simp, grind =] lemma isStable_iff (C : SSet.{u}) :
     IsStable C ↔ Quasicategory C ∧ IsPointed C ∧ HasFiniteLimits C ∧ HasFiniteColimits C ∧
       ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsPullbackSquare σ ↔ IsPushoutSquare σ := Iff.rfl
@@ -818,11 +894,14 @@ def IsStable (C : SSet.{u}) : Prop :=
 /-- `F : C ⟶ D` is exact when it preserves finite limits and colimits (HA Definition 1.1.4.1). -/
 def IsExactFunctor {C D : SSet.{u}} (F : C ⟶ D) : Prop :=
   PreservesFiniteLimits F ∧ PreservesFiniteColimits F
+
 @[simp, grind =] lemma isExactFunctor_iff {C D : SSet.{u}} (F : C ⟶ D) :
     IsExactFunctor F ↔ PreservesFiniteLimits F ∧ PreservesFiniteColimits F := Iff.rfl
+
 /-- The identity map is exact. -/
 theorem IsExactFunctor.id (C : SSet.{u}) : IsExactFunctor (𝟙 C) :=
   ⟨PreservesFiniteLimits.id C, PreservesFiniteColimits.id C⟩
+
 /-- Composites of exact functors are exact. -/
 theorem IsExactFunctor.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
     (hF : IsExactFunctor F) (hG : IsExactFunctor G) : IsExactFunctor (F ≫ G) :=
@@ -832,6 +911,7 @@ theorem IsExactFunctor.comp {C D E : SSet.{u}} {F : C ⟶ D} {G : D ⟶ E}
 noncomputable def diagonalCoslice (K : SSet.{u}) (x y : K _⦋0⦌) : SSet.{u} :=
   Limits.pullback (lift (𝟙 K) (𝟙 K))
     (coslice.π (const ((x, y) : (K ⊗ K) _⦋0⦌) : Δ[0] ⟶ K ⊗ K))
+
 /-- Propositional unfolding of `SSet.diagonalCoslice`. -/
 lemma diagonalCoslice_def (K : SSet.{u}) (x y : K _⦋0⦌) :
     diagonalCoslice K x y = Limits.pullback (lift (𝟙 K) (𝟙 K))
@@ -842,6 +922,7 @@ is a nonempty quasicategory and every diagonal coslice `diagonalCoslice K x y` i
 contractible. -/
 def IsSifted (K : SSet.{u}) : Prop :=
   Quasicategory K ∧ K.Nonempty ∧ ∀ x y : K _⦋0⦌, IsWeaklyContractible (diagonalCoslice K x y)
+
 @[simp, grind =] lemma isSifted_iff (K : SSet.{u}) :
     IsSifted K ↔ Quasicategory K ∧ K.Nonempty ∧
       ∀ x y : K _⦋0⦌, IsWeaklyContractible (diagonalCoslice K x y) :=
@@ -920,6 +1001,7 @@ private lemma not_isInitialVertex_nerve_discrete_bool
 /-- The nerve of `Discrete (ULift Bool)` is not pointed (it has no initial vertex). -/
 theorem not_isPointed_nerve_discrete_bool : ¬ IsPointed (nerve (Discrete (ULift.{u} Bool))) :=
   fun ⟨z, hz, _⟩ ↦ not_isInitialVertex_nerve_discrete_bool z hz
+
 /-- The nerve of `Discrete (ULift Bool)` is not stable. -/
 theorem not_isStable_nerve_discrete_bool : ¬ IsStable (nerve (Discrete (ULift.{u} Bool))) :=
   fun h ↦ not_isPointed_nerve_discrete_bool h.2.1
@@ -935,6 +1017,7 @@ theorem not_hasSmallColimits_nerve_discrete_bool :
   obtain ⟨c, hc⟩ := hcolim K p
   exact not_isInitialVertex_nerve_discrete_bool _
     ((coslice.isColimit_iff_isInitialVertex_π p hK c).1 hc)
+
 /-- The nerve of `Discrete (ULift Bool)` is not presentable. -/
 theorem not_isPresentable_nerve_discrete_bool :
     ¬ IsPresentable (nerve (Discrete (ULift.{u + 1} Bool))) :=

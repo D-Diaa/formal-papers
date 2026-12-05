@@ -122,8 +122,10 @@ def quadGenerator (q : 𝕜) (g : QuadGen) : UqSl2Quad 𝕜 q := quadMkAlgHom q 
 
 /-- The generator `X` of `UqSl2Quad 𝕜 q`. -/
 abbrev quadX (q : 𝕜) : UqSl2Quad 𝕜 q := quadGenerator q .x
+
 /-- The generator `Y` of `UqSl2Quad 𝕜 q`. -/
 abbrev quadY (q : 𝕜) : UqSl2Quad 𝕜 q := quadGenerator q .y
+
 /-- The generator `Z` of `UqSl2Quad 𝕜 q`. -/
 abbrev quadZ (q : 𝕜) : UqSl2Quad 𝕜 q := quadGenerator q .z
 
@@ -165,9 +167,11 @@ variable {B : Type*} [Ring B] [Algebra 𝕜 B]
 @[simp] theorem quadLift_x (q : 𝕜) (vx vy vz : B) (hxy hyz hzx) :
     quadLift q vx vy vz hxy hyz hzx (quadX q) = vx :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem quadLift_y (q : 𝕜) (vx vy vz : B) (hxy hyz hzx) :
     quadLift q vx vy vz hxy hyz hzx (quadY q) = vy :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
+
 @[simp] theorem quadLift_z (q : 𝕜) (vx vy vz : B) (hxy hyz hzx) :
     quadLift q vx vy vz hxy hyz hzx (quadZ q) = vz :=
   (RingQuot.liftAlgHom_mkAlgHom_apply 𝕜 _ _ _).trans (FreeAlgebra.lift_ι_apply _ _)
@@ -191,14 +195,19 @@ def quadRotate (q : 𝕜) : UqSl2Quad 𝕜 q ≃ₐ[𝕜] UqSl2Quad 𝕜 q :=
 
 @[simp] theorem quadRotate_x : quadRotate q (quadX q) = quadY q := by
   dsimp [quadRotate]; exact quadLift_x ..
+
 @[simp] theorem quadRotate_y : quadRotate q (quadY q) = quadZ q := by
   dsimp [quadRotate]; exact quadLift_y ..
+
 @[simp] theorem quadRotate_z : quadRotate q (quadZ q) = quadX q := by
   dsimp [quadRotate]; exact quadLift_z ..
+
 @[simp] theorem quadRotate_symm_x : (quadRotate q).symm (quadX q) = quadZ q := by
   rw [AlgEquiv.symm_apply_eq, quadRotate_z]
+
 @[simp] theorem quadRotate_symm_y : (quadRotate q).symm (quadY q) = quadX q := by
   rw [AlgEquiv.symm_apply_eq, quadRotate_x]
+
 @[simp] theorem quadRotate_symm_z : (quadRotate q).symm (quadZ q) = quadY q := by
   rw [AlgEquiv.symm_apply_eq, quadRotate_y]
 
@@ -266,7 +275,9 @@ def quadToEquitable (q : 𝕜) : UqSl2Quad 𝕜 q →ₐ[𝕜] Equitable 𝕜 q 
   quadLift q (eqX q) (eqY q) (eqZ q) eqX_qcomm_eqY eqY_qcomm_eqZ eqZ_qcomm_eqX
 
 @[simp] theorem quadToEquitable_x : quadToEquitable q (quadX q) = eqX q := quadLift_x ..
+
 @[simp] theorem quadToEquitable_y : quadToEquitable q (quadY q) = eqY q := quadLift_y ..
+
 @[simp] theorem quadToEquitable_z : quadToEquitable q (quadZ q) = eqZ q := quadLift_z ..
 
 @[simp] theorem quadToEquitable_quadCasimir :
@@ -327,10 +338,13 @@ noncomputable def chevComul (q : 𝕜) : Chevalley 𝕜 q →ₐ[𝕜] Chevalley
 
 private theorem chevComul_eAux (q : 𝕜) :
     chevComul q (chevE q) = chevE q ⊗ₜ[𝕜] 1 + chevK q ⊗ₜ[𝕜] chevE q := chevLift_e ..
+
 private theorem chevComul_fAux (q : 𝕜) :
     chevComul q (chevF q) = chevF q ⊗ₜ[𝕜] chevKInv q + 1 ⊗ₜ[𝕜] chevF q := chevLift_f ..
+
 private theorem chevComul_kAux (q : 𝕜) :
     chevComul q (chevK q) = chevK q ⊗ₜ[𝕜] chevK q := chevLift_k ..
+
 private theorem chevComul_kInvAux (q : 𝕜) :
     chevComul q (chevKInv q) = chevKInv q ⊗ₜ[𝕜] chevKInv q := chevLift_kInv ..
 
@@ -339,8 +353,11 @@ def chevCounit (q : 𝕜) : Chevalley 𝕜 q →ₐ[𝕜] 𝕜 :=
   chevLift q 0 0 1 1 (mul_one 1) (mul_one 1) (by simp) (by simp) (by simp)
 
 private theorem chevCounit_eAux (q : 𝕜) : chevCounit q (chevE q) = 0 := chevLift_e ..
+
 private theorem chevCounit_fAux (q : 𝕜) : chevCounit q (chevF q) = 0 := chevLift_f ..
+
 private theorem chevCounit_kAux (q : 𝕜) : chevCounit q (chevK q) = 1 := chevLift_k ..
+
 private theorem chevCounit_kInvAux (q : 𝕜) : chevCounit q (chevKInv q) = 1 := chevLift_kInv ..
 
 /-- Unconditional bialgebra structure on `Chevalley 𝕜 q` for every field `𝕜` and `q : 𝕜`. -/
@@ -399,10 +416,13 @@ def chevAntipodeOp (q : 𝕜) : Chevalley 𝕜 q →ₐ[𝕜] (Chevalley 𝕜 q)
 
 private theorem chevAntipodeOp_eAux (q : 𝕜) :
     chevAntipodeOp q (chevE q) = MulOpposite.op (-(chevKInv q * chevE q)) := chevLift_e ..
+
 private theorem chevAntipodeOp_fAux (q : 𝕜) :
     chevAntipodeOp q (chevF q) = MulOpposite.op (-(chevF q * chevK q)) := chevLift_f ..
+
 private theorem chevAntipodeOp_kAux (q : 𝕜) :
     chevAntipodeOp q (chevK q) = MulOpposite.op (chevKInv q) := chevLift_k ..
+
 private theorem chevAntipodeOp_kInvAux (q : 𝕜) :
     chevAntipodeOp q (chevKInv q) = MulOpposite.op (chevK q) := chevLift_kInv ..
 
@@ -427,35 +447,46 @@ noncomputable instance instHopfAlgebraChevalley (q : 𝕜) : HopfAlgebra 𝕜 (C
 @[simp] theorem chevComul_e (q : 𝕜) :
     Coalgebra.comul (R := 𝕜) (chevE q) = chevE q ⊗ₜ[𝕜] 1 + chevK q ⊗ₜ[𝕜] chevE q :=
   chevComul_eAux q
+
 @[simp] theorem chevComul_f (q : 𝕜) :
     Coalgebra.comul (R := 𝕜) (chevF q) = chevF q ⊗ₜ[𝕜] chevKInv q + 1 ⊗ₜ[𝕜] chevF q :=
   chevComul_fAux q
+
 @[simp] theorem chevComul_k (q : 𝕜) :
     Coalgebra.comul (R := 𝕜) (chevK q) = chevK q ⊗ₜ[𝕜] chevK q := chevComul_kAux q
+
 @[simp] theorem chevComul_kInv (q : 𝕜) :
     Coalgebra.comul (R := 𝕜) (chevKInv q) = chevKInv q ⊗ₜ[𝕜] chevKInv q := chevComul_kInvAux q
 
 @[simp] theorem chevCounit_e (q : 𝕜) : Coalgebra.counit (R := 𝕜) (chevE q) = 0 := chevCounit_eAux q
+
 @[simp] theorem chevCounit_f (q : 𝕜) : Coalgebra.counit (R := 𝕜) (chevF q) = 0 := chevCounit_fAux q
+
 @[simp] theorem chevCounit_k (q : 𝕜) : Coalgebra.counit (R := 𝕜) (chevK q) = 1 := chevCounit_kAux q
+
 @[simp] theorem chevCounit_kInv (q : 𝕜) : Coalgebra.counit (R := 𝕜) (chevKInv q) = 1 :=
   chevCounit_kInvAux q
 
 @[simp] theorem chevAntipode_e (q : 𝕜) :
     HopfAlgebra.antipode 𝕜 (chevE q) = -(chevKInv q * chevE q) := by
   simp [HopfAlgebra.antipode, chevAntipodeOp_eAux]
+
 @[simp] theorem chevAntipode_f (q : 𝕜) :
     HopfAlgebra.antipode 𝕜 (chevF q) = -(chevF q * chevK q) := by
   simp [HopfAlgebra.antipode, chevAntipodeOp_fAux]
+
 @[simp] theorem chevAntipode_k (q : 𝕜) : HopfAlgebra.antipode 𝕜 (chevK q) = chevKInv q := by
   simp [HopfAlgebra.antipode, chevAntipodeOp_kAux]
+
 @[simp] theorem chevAntipode_kInv (q : 𝕜) : HopfAlgebra.antipode 𝕜 (chevKInv q) = chevK q := by
   simp [HopfAlgebra.antipode, chevAntipodeOp_kInvAux]
 
 @[simp] theorem chevComul_apply (q : 𝕜) (x : Chevalley 𝕜 q) :
     chevComul q x = Coalgebra.comul x := rfl
+
 @[simp] theorem chevCounit_apply (q : 𝕜) (x : Chevalley 𝕜 q) :
     chevCounit q x = Coalgebra.counit x := rfl
+
 @[simp] theorem chevAntipodeOp_apply (q : 𝕜) (x : Chevalley 𝕜 q) :
     chevAntipodeOp q x = MulOpposite.op (HopfAlgebra.antipode 𝕜 x) := rfl
 
@@ -485,6 +516,7 @@ noncomputable def chevAntipodeEquiv (q : 𝕜) : Chevalley 𝕜 q ≃ₐ[𝕜] (
 
 @[simp] theorem chevAntipodeEquiv_toAlgHom (q : 𝕜) :
     (chevAntipodeEquiv q).toAlgHom = chevAntipodeOp q := (rfl)
+
 @[simp] theorem chevAntipodeEquiv_apply (q : 𝕜) (x : Chevalley 𝕜 q) :
     chevAntipodeEquiv q x = MulOpposite.op (HopfAlgebra.antipode 𝕜 x) := (rfl)
 
@@ -500,12 +532,15 @@ theorem chevAntipodeEquiv_symm_apply (q : 𝕜) (x : (Chevalley 𝕜 q)ᵐᵒᵖ
 @[simp] theorem chevAntipodeEquiv_symm_op_e (q : 𝕜) :
     (chevAntipodeEquiv q).symm (MulOpposite.op (chevE q)) = -(chevE q * chevKInv q) := by
   simp [chevAntipodeEquiv_symm_apply, ← mul_assoc]
+
 @[simp] theorem chevAntipodeEquiv_symm_op_f (q : 𝕜) :
     (chevAntipodeEquiv q).symm (MulOpposite.op (chevF q)) = -(chevK q * chevF q) := by
   simp [chevAntipodeEquiv_symm_apply, mul_assoc]
+
 @[simp] theorem chevAntipodeEquiv_symm_op_k (q : 𝕜) :
     (chevAntipodeEquiv q).symm (MulOpposite.op (chevK q)) = chevKInv q := by
   simp [chevAntipodeEquiv_symm_apply]
+
 @[simp] theorem chevAntipodeEquiv_symm_op_kInv (q : 𝕜) :
     (chevAntipodeEquiv q).symm (MulOpposite.op (chevKInv q)) = chevK q := by
   simp [chevAntipodeEquiv_symm_apply, mul_assoc]
@@ -520,9 +555,11 @@ noncomputable def chevalleyBialgEquivTauCeti (q : ℂ) [Fact (q ≠ 0)] :
 
 @[simp] theorem chevalleyBialgEquivTauCeti_apply (q : ℂ) [Fact (q ≠ 0)] (x : Chevalley ℂ q) :
     chevalleyBialgEquivTauCeti q x = chevalleyEquivTauCeti q x := (rfl)
+
 @[simp] theorem chevalleyBialgEquivTauCeti_toAlgEquiv (q : ℂ) [Fact (q ≠ 0)] :
     (chevalleyBialgEquivTauCeti q : Chevalley ℂ q ≃ₐ[ℂ] UqSl2 q) = chevalleyEquivTauCeti q :=
   (rfl)
+
 @[simp] theorem chevalleyBialgEquivTauCeti_symm_apply (q : ℂ) [Fact (q ≠ 0)] (y : UqSl2 q) :
     (chevalleyBialgEquivTauCeti q).symm y = (chevalleyEquivTauCeti q).symm y := (rfl)
 
@@ -563,11 +600,14 @@ noncomputable def chevalleyToUqGl2 (q : 𝕜) : Chevalley 𝕜 q →ₐc[𝕜] U
 
 @[simp] theorem chevalleyToUqGl2_e (q : 𝕜) : chevalleyToUqGl2 q (chevE q) = UqGl2.e q := by
   dsimp [chevalleyToUqGl2]; exact chevLift_e ..
+
 @[simp] theorem chevalleyToUqGl2_f (q : 𝕜) : chevalleyToUqGl2 q (chevF q) = UqGl2.f q := by
   dsimp [chevalleyToUqGl2]; exact chevLift_f ..
+
 @[simp] theorem chevalleyToUqGl2_k (q : 𝕜) :
     chevalleyToUqGl2 q (chevK q) = UqGl2.k₁ q * UqGl2.k₂Inv q := by
   dsimp [chevalleyToUqGl2]; exact chevLift_k ..
+
 @[simp] theorem chevalleyToUqGl2_kInv (q : 𝕜) :
     chevalleyToUqGl2 q (chevKInv q) = UqGl2.k₁Inv q * UqGl2.k₂ q := by
   dsimp [chevalleyToUqGl2]; exact chevLift_kInv ..
@@ -578,6 +618,7 @@ noncomputable def chevalleyToUqGl2Quot (q : 𝕜) : Chevalley 𝕜 q →ₐc[�
 
 @[simp] theorem chevalleyToUqGl2Quot_apply (q : 𝕜) (x : Chevalley 𝕜 q) :
     chevalleyToUqGl2Quot q x = UqGl2.quotMk q (chevalleyToUqGl2 q x) := (rfl)
+
 /-- `chevalleyToUqGl2Quot q` sends `E` to `quotMk q (e q)`. -/
 theorem chevalleyToUqGl2Quot_e (q : 𝕜) :
     chevalleyToUqGl2Quot q (chevE q) = UqGl2.quotMk q (UqGl2.e q) := by simp
@@ -614,10 +655,13 @@ private def chevCrossedTwist (q : 𝕜) : Chevalley 𝕜 q →ₐ[𝕜] Chevalle
 
 @[local simp] private theorem chevCrossedTwist_e (q : 𝕜) :
     chevCrossedTwist q (chevE q) = q • chevE q := chevLift_e ..
+
 @[local simp] private theorem chevCrossedTwist_f (q : 𝕜) :
     chevCrossedTwist q (chevF q) = q⁻¹ • chevF q := chevLift_f ..
+
 @[local simp] private theorem chevCrossedTwist_k (q : 𝕜) :
     chevCrossedTwist q (chevK q) = chevK q := chevLift_k ..
+
 @[local simp] private theorem chevCrossedTwist_kInv (q : 𝕜) :
     chevCrossedTwist q (chevKInv q) = chevKInv q := chevLift_kInv ..
 
@@ -641,35 +685,51 @@ private structure ChevCrossedExt (q : 𝕜) where
   snd : Chevalley 𝕜 q
 
 private instance (q : 𝕜) : Zero (ChevCrossedExt q) := ⟨⟨0, 0⟩⟩
+
 private instance (q : 𝕜) : Add (ChevCrossedExt q) :=
   ⟨fun x y ↦ ⟨x.fst + y.fst, x.snd + y.snd⟩⟩
+
 private instance (q : 𝕜) : Neg (ChevCrossedExt q) :=
   ⟨fun x ↦ ⟨-x.fst, -x.snd⟩⟩
+
 private instance (q : 𝕜) : One (ChevCrossedExt q) := ⟨⟨1, 0⟩⟩
+
 private instance (q : 𝕜) : Mul (ChevCrossedExt q) :=
   ⟨fun x y ↦ ⟨x.fst * y.fst + x.snd * chevCrossedTwist q y.snd * chevK q,
     x.fst * y.snd + x.snd * chevCrossedTwist q y.fst⟩⟩
+
 private instance (q : 𝕜) : SMul 𝕜 (ChevCrossedExt q) :=
   ⟨fun c x ↦ ⟨c • x.fst, c • x.snd⟩⟩
 
 @[local simp] private theorem chevExt_zero_fst (q : 𝕜) : (0 : ChevCrossedExt q).fst = 0 := rfl
+
 @[local simp] private theorem chevExt_zero_snd (q : 𝕜) : (0 : ChevCrossedExt q).snd = 0 := rfl
+
 @[local simp] private theorem chevExt_one_fst (q : 𝕜) : (1 : ChevCrossedExt q).fst = 1 := rfl
+
 @[local simp] private theorem chevExt_one_snd (q : 𝕜) : (1 : ChevCrossedExt q).snd = 0 := rfl
+
 @[local simp] private theorem chevExt_add_fst (q : 𝕜) (x y : ChevCrossedExt q) :
     (x + y).fst = x.fst + y.fst := rfl
+
 @[local simp] private theorem chevExt_add_snd (q : 𝕜) (x y : ChevCrossedExt q) :
     (x + y).snd = x.snd + y.snd := rfl
+
 @[local simp] private theorem chevExt_neg_fst (q : 𝕜) (x : ChevCrossedExt q) :
     (-x).fst = -x.fst := rfl
+
 @[local simp] private theorem chevExt_neg_snd (q : 𝕜) (x : ChevCrossedExt q) :
     (-x).snd = -x.snd := rfl
+
 @[local simp] private theorem chevExt_mul_fst (q : 𝕜) (x y : ChevCrossedExt q) :
     (x * y).fst = x.fst * y.fst + x.snd * chevCrossedTwist q y.snd * chevK q := rfl
+
 @[local simp] private theorem chevExt_mul_snd (q : 𝕜) (x y : ChevCrossedExt q) :
     (x * y).snd = x.fst * y.snd + x.snd * chevCrossedTwist q y.fst := rfl
+
 @[local simp] private theorem chevExt_smul_fst (q : 𝕜) (c : 𝕜) (x : ChevCrossedExt q) :
     (c • x).fst = c • x.fst := rfl
+
 @[local simp] private theorem chevExt_smul_snd (q : 𝕜) (c : 𝕜) (x : ChevCrossedExt q) :
     (c • x).snd = c • x.snd := rfl
 
@@ -713,6 +773,7 @@ private instance (q : 𝕜) : Ring (ChevCrossedExt q) where
 @[local simp] private theorem chevExt_sub_fst (q : 𝕜) (x y : ChevCrossedExt q) :
     (x - y).fst = x.fst - y.fst := by
   rw [sub_eq_add_neg, chevExt_add_fst, chevExt_neg_fst, sub_eq_add_neg]
+
 @[local simp] private theorem chevExt_sub_snd (q : 𝕜) (x y : ChevCrossedExt q) :
     (x - y).snd = x.snd - y.snd := by
   rw [sub_eq_add_neg, chevExt_add_snd, chevExt_neg_snd, sub_eq_add_neg]
@@ -862,8 +923,11 @@ private theorem eqComul_zAux :
   abel
 
 private theorem eqCounit_xAux : eqCounit q (eqX q) = 1 := by simp [eqCounit]
+
 private theorem eqCounit_xInvAux : eqCounit q (eqXInv q) = 1 := by simp [eqCounit]
+
 private theorem eqCounit_yAux : eqCounit q (eqY q) = 1 := by simp [eqCounit]
+
 private theorem eqCounit_zAux : eqCounit q (eqZ q) = 1 := by simp [eqCounit]
 
 /-- Bialgebra structure on `Equitable 𝕜 q` whenever `[Fact (q - q⁻¹ ≠ 0)]`. -/
@@ -891,6 +955,7 @@ noncomputable def eqAntipodeOp : Equitable 𝕜 q →ₐ[𝕜] (Equitable 𝕜 q
 
 private theorem eqAntipodeOp_xAux :
     eqAntipodeOp q (eqX q) = MulOpposite.op (eqXInv q) := by simp [eqAntipodeOp]
+
 private theorem eqAntipodeOp_xInvAux :
     eqAntipodeOp q (eqXInv q) = MulOpposite.op (eqX q) := by simp [eqAntipodeOp]
 
@@ -940,29 +1005,40 @@ noncomputable instance instHopfAlgebraEquitable : HopfAlgebra 𝕜 (Equitable �
           sub_mul])
 
 @[simp] theorem eqComul_x : Coalgebra.comul (R := 𝕜) (eqX q) = eqX q ⊗ₜ[𝕜] eqX q := eqComul_xAux q
+
 @[simp] theorem eqComul_xInv :
     Coalgebra.comul (R := 𝕜) (eqXInv q) = eqXInv q ⊗ₜ[𝕜] eqXInv q := eqComul_xInvAux q
+
 @[simp] theorem eqComul_y :
     Coalgebra.comul (R := 𝕜) (eqY q) = (eqY q - 1) ⊗ₜ[𝕜] eqXInv q + 1 ⊗ₜ[𝕜] eqY q := eqComul_yAux q
+
 @[simp] theorem eqComul_z :
     Coalgebra.comul (R := 𝕜) (eqZ q) = (eqZ q - 1) ⊗ₜ[𝕜] eqXInv q + 1 ⊗ₜ[𝕜] eqZ q := eqComul_zAux q
 
 @[simp] theorem eqCounit_x : Coalgebra.counit (R := 𝕜) (eqX q) = 1 := eqCounit_xAux q
+
 @[simp] theorem eqCounit_xInv : Coalgebra.counit (R := 𝕜) (eqXInv q) = 1 := eqCounit_xInvAux q
+
 @[simp] theorem eqCounit_y : Coalgebra.counit (R := 𝕜) (eqY q) = 1 := eqCounit_yAux q
+
 @[simp] theorem eqCounit_z : Coalgebra.counit (R := 𝕜) (eqZ q) = 1 := eqCounit_zAux q
 
 @[simp] theorem eqAntipode_x : HopfAlgebra.antipode 𝕜 (eqX q) = eqXInv q := by
   simp [HopfAlgebra.antipode, eqAntipodeOp_xAux]
+
 @[simp] theorem eqAntipode_xInv : HopfAlgebra.antipode 𝕜 (eqXInv q) = eqX q := by
   simp [HopfAlgebra.antipode, eqAntipodeOp_xInvAux]
+
 @[simp] theorem eqAntipode_y : HopfAlgebra.antipode 𝕜 (eqY q) = 1 + eqX q - eqY q * eqX q := by
   simp [HopfAlgebra.antipode, eqAntipodeOp_yAux]
+
 @[simp] theorem eqAntipode_z : HopfAlgebra.antipode 𝕜 (eqZ q) = 1 + eqX q - eqZ q * eqX q := by
   simp [HopfAlgebra.antipode, eqAntipodeOp_zAux]
 
 @[simp] theorem eqComul_apply (x : Equitable 𝕜 q) : eqComul q x = Coalgebra.comul x := rfl
+
 @[simp] theorem eqCounit_apply (x : Equitable 𝕜 q) : eqCounit q x = Coalgebra.counit x := rfl
+
 @[simp] theorem eqAntipodeOp_apply (x : Equitable 𝕜 q) :
     eqAntipodeOp q x = MulOpposite.op (HopfAlgebra.antipode 𝕜 x) := rfl
 
@@ -1003,9 +1079,11 @@ noncomputable def equitableBialgEquivChevalley : Equitable 𝕜 q ≃ₐc[𝕜] 
 @[simp] theorem equitableBialgEquivChevalley_apply (x : Equitable 𝕜 q) :
     equitableBialgEquivChevalley q x =
       equitableEquivChevalley (ne_zero_of_sub_inv_ne_zero Fact.out) Fact.out x := (rfl)
+
 @[simp] theorem equitableBialgEquivChevalley_toAlgEquiv :
     (equitableBialgEquivChevalley (𝕜 := 𝕜) q).toAlgEquiv =
       equitableEquivChevalley (ne_zero_of_sub_inv_ne_zero Fact.out) Fact.out := (rfl)
+
 @[simp] theorem equitableBialgEquivChevalley_symm_apply (y : Chevalley 𝕜 q) :
     (equitableBialgEquivChevalley (𝕜 := 𝕜) q).symm y =
       (equitableEquivChevalley (ne_zero_of_sub_inv_ne_zero Fact.out) Fact.out).symm y := (rfl)
@@ -1057,6 +1135,7 @@ variable (q : 𝕜) [Fact (q - q⁻¹ ≠ 0)]
 
 @[simp] theorem eqAntipodeEquiv_toAlgHom :
     (eqAntipodeEquiv q).toAlgHom = eqAntipodeOp q := (rfl)
+
 @[simp] theorem eqAntipodeEquiv_apply (x : Equitable 𝕜 q) :
     eqAntipodeEquiv q x = MulOpposite.op (HopfAlgebra.antipode 𝕜 x) := (rfl)
 
@@ -1075,11 +1154,14 @@ theorem equitableToUqGl2_apply (x : Equitable 𝕜 q) :
 
 @[simp] theorem equitableToUqGl2_x :
     equitableToUqGl2 q (eqX q) = UqGl2.k₁ q * UqGl2.k₂Inv q := by simp [equitableToUqGl2]
+
 @[simp] theorem equitableToUqGl2_xInv :
     equitableToUqGl2 q (eqXInv q) = UqGl2.k₁Inv q * UqGl2.k₂ q := by simp [equitableToUqGl2]
+
 @[simp] theorem equitableToUqGl2_y :
     equitableToUqGl2 q (eqY q) = UqGl2.k₁Inv q * UqGl2.k₂ q + (q - q⁻¹) • UqGl2.f q := by
   simp [equitableToUqGl2]
+
 @[simp] theorem equitableToUqGl2_z :
     equitableToUqGl2 q (eqZ q) =
       UqGl2.k₁Inv q * UqGl2.k₂ q - (q * (q - q⁻¹)) • (UqGl2.k₁Inv q * UqGl2.k₂ q * UqGl2.e q) := by
@@ -1183,6 +1265,7 @@ noncomputable def equitableBorelSubcomodule (q : 𝕜) [Fact (q - q⁻¹ ≠ 0)]
 @[simp] theorem equitableBorelSubcomodule_toSubmodule (q : 𝕜) [Fact (q - q⁻¹ ≠ 0)] :
     (equitableBorelSubcomodule q).toSubmodule = Subalgebra.toSubmodule (equitableBorel 𝕜 q) :=
   (rfl)
+
 @[simp] theorem mem_equitableBorelSubcomodule (q : 𝕜) [Fact (q - q⁻¹ ≠ 0)]
     {b : Equitable 𝕜 q} : b ∈ equitableBorelSubcomodule q ↔ b ∈ equitableBorel 𝕜 q := Iff.rfl
 

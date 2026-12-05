@@ -62,46 +62,59 @@ open MeasureTheory ProbabilityTheory Set InformationTheory
 namespace PaperLib.InformationTheory.MutualInfoChain
 
 private abbrev TopMeasChain (α : Type*) := α
+
 private instance instMeasurableSpaceTopMeasChain (α : Type*) :
     MeasurableSpace (TopMeasChain α) := ⊤
+
 private instance instMeasurableSingletonClassTopMeasChain (α : Type*) :
     MeasurableSingletonClass (TopMeasChain α) := ⟨fun _ ↦ trivial⟩
+
 private abbrev toTopPMFChain {Ω : Type*} (P : PMF Ω) : PMF (TopMeasChain Ω) := P
+
 private abbrev toTopRVChain {Ω α : Type*} (X : Ω → α) : TopMeasChain Ω → TopMeasChain α := X
+
 private lemma log_two_pos_chain : 0 < Real.log 2 := Real.log_pos (by norm_num)
 
 private lemma pmf_map_prod_fst {Ω α β : Type*} (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     (P.map fun ω ↦ (X ω, Y ω)).map Prod.fst = P.map X := by rw [PMF.map_comp]; rfl
+
 private lemma pmf_map_prod_snd {Ω α β : Type*} (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     (P.map fun ω ↦ (X ω, Y ω)).map Prod.snd = P.map Y := by rw [PMF.map_comp]; rfl
+
 private lemma pmf_map_prod_fst_toReal {Ω α β : Type*} [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) (x : α) : (P.map X x).toReal =
       ∑ y : β, ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal := by
   rw [← pmf_map_prod_fst P X Y, PMF.map_fst_apply_fintype,
     ENNReal.toReal_sum fun y _ ↦ (P.map _).apply_ne_top (x, y)]
+
 private lemma pmf_map_prod_snd_toReal {Ω α β : Type*} [Fintype α] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) (y : β) : (P.map Y y).toReal =
       ∑ x : α, ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal := by
   rw [← pmf_map_prod_snd P X Y, PMF.map_snd_apply_fintype,
     ENNReal.toReal_sum fun x _ ↦ (P.map _).apply_ne_top (x, y)]
+
 private lemma pmf_map_toMeasure_fst {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (q : PMF (α × β)) : q.toMeasure.fst = (q.map Prod.fst).toMeasure :=
   PMF.toMeasure_map Prod.fst q measurable_fst
+
 private lemma pmf_map_toMeasure_snd {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (q : PMF (α × β)) : q.toMeasure.snd = (q.map Prod.snd).toMeasure :=
   PMF.toMeasure_map Prod.snd q measurable_snd
+
 private lemma pmfShannonEntropyReal_pi {ι : Type*} [DecidableEq ι] [Fintype ι]
     {α : ι → Type*} [∀ i, Fintype (α i)] (p : ∀ i, PMF (α i)) :
     pmfShannonEntropyReal (PMF.pi p) = ∑ i : ι, pmfShannonEntropyReal (p i) := by
   have h := congrArg (Real.log 2 * ·) (pmfEntropyBase_pi 2 p)
   simp only [pmfEntropyBase_def, Nat.cast_ofNat, ← pmfShannonEntropyReal_def, Finset.mul_sum,
     mul_div_cancel₀ _ log_two_pos_chain.ne'] at h; exact h
+
 private lemma measure_prod_eq_of_singleton {α β : Type*} [Finite α] [Finite β]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
     [MeasurableSingletonClass β] {μ ν : Measure (α × β)}
     (h : ∀ x y, μ {(x, y)} = ν {(x, y)}) : μ = ν := by
   ext s _; rw [← (Set.toFinite s).coe_toFinset, ← sum_measure_singleton, ← sum_measure_singleton]
   exact Finset.sum_congr rfl fun ⟨x, y⟩ _ ↦ h x y
+
 private lemma toMeasure_real_preimage_singleton {Ω' α' : Type*} [MeasurableSpace Ω']
     [MeasurableSpace α'] [MeasurableSingletonClass α'] (P : PMF Ω') (f : Ω' → α')
     (hf : Measurable f) (a : α') : P.toMeasure.real (f ⁻¹' {a}) = (P.map f a).toReal := by
@@ -117,55 +130,68 @@ variable {Ω α β γ δ : Type*}
 /-- Natural-base Shannon entropy $H(X)$ (in nats) of `X : Ω → α` under `P : PMF Ω`. -/
 @[expose] def discreteEntropy [Fintype α] (P : PMF Ω) (X : Ω → α) : ℝ :=
   pmfShannonEntropyReal (P.map X)
+
 /-- Definitional unfolding of `discreteEntropy`. -/
 lemma discreteEntropy_def [Fintype α] (P : PMF Ω) (X : Ω → α) :
     discreteEntropy P X = pmfShannonEntropyReal (P.map X) := rfl
+
 /-- Explicit finite-sum formula for `discreteEntropy P X`. -/
 theorem discreteEntropy_apply [Fintype α] (P : PMF Ω) (X : Ω → α) :
     discreteEntropy P X = ∑ x : α, Real.negMulLog (P.map X x).toReal := by
   rw [discreteEntropy_def, pmfShannonEntropyReal_def]
+
 /-- Entropy under a point-mass `PMF.pure ω₀` vanishes. -/
 @[simp, grind =] theorem discreteEntropy_pure [Fintype α] (ω₀ : Ω) (X : Ω → α) :
     discreteEntropy (PMF.pure ω₀) X = 0 := by
   rw [discreteEntropy_def, PMF.pure_map, pmfShannonEntropyReal_pure]
+
 /-- Entropy of a constant random variable vanishes. -/
 @[simp] theorem discreteEntropy_const [Fintype α] (P : PMF Ω) (c : α) :
     discreteEntropy P (fun _ : Ω ↦ c) = 0 := by
   rw [discreteEntropy_def]; exact (PMF.map_const P c).symm ▸ pmfShannonEntropyReal_pure c
+
 /-- Entropy vanishes for random variables valued in a `Subsingleton`. -/
 @[simp, grind =] theorem discreteEntropy_of_subsingleton [Fintype α] [Subsingleton α]
     (P : PMF Ω) (X : Ω → α) : discreteEntropy P X = 0 := by
   obtain ⟨ω₀, _⟩ := P.support_nonempty
   rw [show X = fun _ ↦ X ω₀ from funext fun _ ↦ Subsingleton.elim _ _, discreteEntropy_const]
+
 /-- Nonnegativity of `discreteEntropy`. -/
 theorem discreteEntropy_nonneg [Fintype α] (P : PMF Ω) (X : Ω → α) :
     0 ≤ discreteEntropy P X := pmfShannonEntropyReal_nonneg _
+
 /-- Alphabet-cardinality upper bound $H(X) \le \log \lvert \alpha \rvert$. -/
 theorem discreteEntropy_le_log_card [Fintype α] (P : PMF Ω) (X : Ω → α) :
     discreteEntropy P X ≤ Real.log (Fintype.card α) := pmfShannonEntropyReal_le_log_card _
+
 /-- Bridge between `discreteEntropy` and `shannonEntropyRVReal`. -/
 theorem discreteEntropy_eq_shannonEntropyRVReal [Fintype α] [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] (P : PMF Ω) (X : Ω → α) (hX : Measurable X) :
     discreteEntropy P X = shannonEntropyRVReal X P.toMeasure := by
   rw [discreteEntropy_def, shannonEntropyRVReal_def, PMF.toMeasure_map X P hX,
     shannonEntropyReal_toMeasure]
+
 private lemma discreteEntropy_eq_top [Fintype α] (P : PMF Ω) (X : Ω → α) :
     discreteEntropy P X = shannonEntropyRVReal (toTopRVChain X) (toTopPMFChain P).toMeasure :=
   discreteEntropy_eq_shannonEntropyRVReal (toTopPMFChain P) (toTopRVChain X) measurable_from_top
+
 private lemma discreteEntropy_prod_eq_top [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteEntropy P (fun ω ↦ (X ω, Y ω)) = shannonEntropyRVReal
       (fun ω ↦ (toTopRVChain X ω, toTopRVChain Y ω)) (toTopPMFChain P).toMeasure :=
   discreteEntropy_eq_shannonEntropyRVReal (toTopPMFChain P) _ measurable_from_top
+
 /-- Equivalence invariance of `discreteEntropy`. -/
 theorem discreteEntropy_comp_equiv [Fintype α] [Fintype β] (P : PMF Ω) (e : α ≃ β) (X : Ω → α) :
     discreteEntropy P (e ∘ X) = discreteEntropy P X := by
   rw [discreteEntropy_def, discreteEntropy_def, ← PMF.map_comp,
     pmfShannonEntropyReal_map_of_injective _ e.injective]
+
 /-- Deterministic post-processing cannot increase `discreteEntropy`. -/
 theorem discreteEntropy_comp_le [Fintype α] [Fintype β] (P : PMF Ω) (g : α → β) (X : Ω → α) :
     discreteEntropy P (g ∘ X) ≤ discreteEntropy P X := by
   rw [discreteEntropy_def, discreteEntropy_def, ← PMF.map_comp]
   exact pmfShannonEntropyReal_map_le _ g
+
 /-- Additivity of `discreteEntropy` under product `PMF.pi` joint laws. -/
 theorem discreteEntropy_eq_sum_of_pi {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (α k)]
     (P : PMF Ω) (X : ∀ k : Fin n, Ω → α k)
@@ -178,16 +204,19 @@ theorem discreteEntropy_eq_sum_of_pi {n : ℕ} {α : Fin n → Type*} [∀ k, Fi
     (Y : Ω → β) : ℝ :=
   ∑ y : β, ∑ x : α, ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal *
     Real.log (((P.map Y) y).toReal / ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal)
+
 /-- Definitional unfolding of `discreteCondEntropy`. -/
 lemma discreteCondEntropy_def [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteCondEntropy P X Y =
       ∑ y : β, ∑ x : α, ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal *
         Real.log (((P.map Y) y).toReal / ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal) := rfl
+
 /-- Explicit double-sum formula for `discreteCondEntropy P X Y`. -/
 theorem discreteCondEntropy_apply [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteCondEntropy P X Y =
       ∑ y : β, ∑ x : α, ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal *
         Real.log (((P.map Y) y).toReal / ((P.map fun ω ↦ (X ω, Y ω)) (x, y)).toReal) := rfl
+
 /-- Bridge between `discreteCondEntropy` and `condEntropyRVReal`. -/
 theorem discreteCondEntropy_eq_condEntropyRVReal [Fintype α] [Fintype β] [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
@@ -200,37 +229,44 @@ theorem discreteCondEntropy_eq_condEntropyRVReal [Fintype α] [Fintype β] [Meas
   rw [Measure.real, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     pmf_map_toMeasure_snd, pmf_map_prod_snd, Measure.real,
     PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
+
 private lemma discreteCondEntropy_eq_top [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteCondEntropy P X Y =
       condEntropyRVReal (toTopRVChain X) (toTopRVChain Y) (toTopPMFChain P).toMeasure :=
   discreteCondEntropy_eq_condEntropyRVReal (toTopPMFChain P) (toTopRVChain X) (toTopRVChain Y)
     measurable_from_top measurable_from_top
+
 /-- Conditional entropy under a point-mass `PMF.pure ω₀` vanishes. -/
 @[simp, grind =] theorem discreteCondEntropy_pure [Fintype α] [Fintype β] (ω₀ : Ω)
     (X : Ω → α) (Y : Ω → β) : discreteCondEntropy (PMF.pure ω₀) X Y = 0 := by
   rw [discreteCondEntropy_eq_top, condEntropyRVReal_def, PMF.toMeasure_map _ _ measurable_from_top,
     PMF.pure_map, PMF.toMeasure_pure, condEntropyReal_dirac]
+
 /-- A deterministic function of `Y` has zero conditional entropy given `Y`. -/
 @[simp, grind =] theorem discreteCondEntropy_comp_self [Fintype α] [Fintype β] (P : PMF Ω)
     (g : β → α) (Y : Ω → β) : discreteCondEntropy P (g ∘ Y) Y = 0 := by
   rw [discreteCondEntropy_eq_top]
   exact condEntropyRVReal_comp_self (g := (g : TopMeasChain β → TopMeasChain α))
     measurable_from_top measurable_from_top.aemeasurable
+
 /-- Conditional entropy of a constant random variable vanishes. -/
 @[simp] theorem discreteCondEntropy_const_left [Fintype α] [Fintype β] (P : PMF Ω) (c : α)
     (Y : Ω → β) : discreteCondEntropy P (fun _ : Ω ↦ c) Y = 0 :=
   discreteCondEntropy_comp_self P (fun _ : β ↦ c) Y
+
 /-- Conditioning on a constant leaves entropy unchanged: $H(X \mid c) = H(X)$. -/
 @[simp] theorem discreteCondEntropy_const_right [Fintype α] [Fintype β] (P : PMF Ω)
     (X : Ω → α) (c : β) : discreteCondEntropy P X (fun _ : Ω ↦ c) = discreteEntropy P X := by
   rw [discreteCondEntropy_eq_top, condEntropyRVReal_const_right c measurable_from_top.aemeasurable,
     ← discreteEntropy_eq_top]
+
 /-- Conditional entropy vanishes when the target alphabet is a `Subsingleton`. -/
 @[simp, grind =] theorem discreteCondEntropy_of_subsingleton_left [Fintype α] [Fintype β]
     [Subsingleton α] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) : discreteCondEntropy P X Y = 0 := by
   obtain ⟨ω₀, _⟩ := P.support_nonempty
   rw [show X = (fun _ : β ↦ X ω₀) ∘ Y from funext fun _ ↦ Subsingleton.elim _ _,
     discreteCondEntropy_comp_self]
+
 /-- Equivalence invariance of `discreteCondEntropy` on the first variable. -/
 theorem discreteCondEntropy_comp_equiv_left [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (e : α ≃ γ) (X : Ω → α) (Y : Ω → β) :
@@ -238,6 +274,7 @@ theorem discreteCondEntropy_comp_equiv_left [Fintype α] [Fintype β] [Fintype �
   rw [discreteCondEntropy_eq_top P (e ∘ X) Y, discreteCondEntropy_eq_top]
   exact condEntropyRVReal_comp_equiv_left ⟨e, measurable_from_top, measurable_from_top⟩
     measurable_from_top.aemeasurable measurable_from_top.aemeasurable
+
 /-- Equivalence invariance of `discreteCondEntropy` on the conditioning variable. -/
 theorem discreteCondEntropy_comp_equiv_right [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (e : β ≃ γ) (X : Ω → α) (Y : Ω → β) :
@@ -245,6 +282,7 @@ theorem discreteCondEntropy_comp_equiv_right [Fintype α] [Fintype β] [Fintype 
   rw [discreteCondEntropy_eq_top P X (e ∘ Y), discreteCondEntropy_eq_top]
   exact condEntropyRVReal_comp_equiv_right ⟨e, measurable_from_top, measurable_from_top⟩
     measurable_from_top.aemeasurable measurable_from_top.aemeasurable
+
 /-- Conditioning on a `Subsingleton`-valued variable leaves entropy unchanged. -/
 @[simp, grind =] theorem discreteCondEntropy_of_subsingleton_right [Fintype α] [Fintype β]
     [Subsingleton β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
@@ -252,10 +290,12 @@ theorem discreteCondEntropy_comp_equiv_right [Fintype α] [Fintype β] [Fintype 
   obtain ⟨ω₀, _⟩ := P.support_nonempty
   rw [show Y = fun _ ↦ Y ω₀ from funext fun _ ↦ Subsingleton.elim _ _,
     discreteCondEntropy_const_right]
+
 /-- Nonnegativity of `discreteCondEntropy`. -/
 theorem discreteCondEntropy_nonneg [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     0 ≤ discreteCondEntropy P X Y := by
   rw [discreteCondEntropy_eq_top]; exact condEntropyRVReal_nonneg _ _ _
+
 /-- Deterministic characterization of zero conditional entropy. -/
 theorem discreteCondEntropy_eq_zero_iff [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteCondEntropy P X Y = 0 ↔
@@ -270,17 +310,20 @@ theorem discreteCondEntropy_eq_zero_iff [Fintype α] [Fintype β] (P : PMF Ω) (
     (Y : Ω → β) : ℝ :=
   discreteKLDiv (fun z : α × β ↦ ((P.map fun ω ↦ (X ω, Y ω)) z).toReal)
     (fun z : α × β ↦ ((P.map X) z.1 * (P.map Y) z.2).toReal)
+
 /-- Definitional unfolding of `discreteMutualInfo`. -/
 lemma discreteMutualInfo_def [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteMutualInfo P X Y =
       discreteKLDiv (fun z : α × β ↦ ((P.map fun ω ↦ (X ω, Y ω)) z).toReal)
         (fun z : α × β ↦ ((P.map X) z.1 * (P.map Y) z.2).toReal) := rfl
+
 /-- Explicit `discreteKLDiv` representation of `discreteMutualInfo`. -/
 theorem discreteMutualInfo_eq_discreteKLDiv [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) :
     discreteMutualInfo P X Y =
       discreteKLDiv (fun z : α × β ↦ ((P.map fun ω ↦ (X ω, Y ω)) z).toReal)
         (fun z : α × β ↦ ((P.map X) z.1 * (P.map Y) z.2).toReal) := rfl
+
 /-- Joint-entropy identity $I(X; Y) = H(X) + H(Y) - H(X, Y)$. -/
 theorem discreteMutualInfo_eq_add_sub_joint [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) :
@@ -318,6 +361,7 @@ theorem discreteMutualInfo_eq_add_sub_joint [Fintype α] [Fintype β] (P : PMF �
         -discreteEntropy P (fun ω ↦ (X ω, Y ω)) by
       rw [discreteEntropy_apply, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun z _ ↦ by rw [Real.negMulLog_def]; ring]; ring
+
 /-- **KL-divergence identity for mutual information**:
 $I(X; Y) = D_{\mathrm{KL}}(P_{XY} \Vert P_X \otimes P_Y)$ via `ENNReal.toReal` of `klDiv`. -/
 theorem discreteMutualInfo_eq_klDiv [Fintype α] [Fintype β] [MeasurableSpace α]
@@ -335,6 +379,7 @@ theorem discreteMutualInfo_eq_klDiv [Fintype α] [Fintype β] [MeasurableSpace �
     shannonEntropyReal_toMeasure, shannonEntropyReal_toMeasure, shannonEntropyReal_toMeasure,
     discreteMutualInfo_eq_add_sub_joint, discreteEntropy_def, discreteEntropy_def,
       discreteEntropy_def]
+
 /-- Bridge between `discreteMutualInfo` and `(mutualInfoRV X Y P.toMeasure).toReal`. -/
 theorem discreteMutualInfo_eq_toReal_mutualInfoRV [Fintype α] [Fintype β] [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
@@ -345,11 +390,13 @@ theorem discreteMutualInfo_eq_toReal_mutualInfoRV [Fintype α] [Fintype β] [Mea
     ← PMF.toMeasure_map _ P (hX.prodMk hY), ← PMF.toMeasure_map X P hX, ← PMF.toMeasure_map Y P hY,
     Measure.fst_map_prodMk₀ hX.aemeasurable hY.aemeasurable,
     Measure.snd_map_prodMk₀ hX.aemeasurable hY.aemeasurable]
+
 private lemma discreteMutualInfo_eq_top [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteMutualInfo P X Y =
       (mutualInfoRV (toTopRVChain X) (toTopRVChain Y) (toTopPMFChain P).toMeasure).toReal :=
   discreteMutualInfo_eq_toReal_mutualInfoRV (toTopPMFChain P) (toTopRVChain X) (toTopRVChain Y)
     measurable_from_top measurable_from_top
+
 /-- Entropy-drop identity $I(X; Y) = H(X) - H(X \mid Y)$. -/
 theorem discreteMutualInfo_eq_sub_condEntropy [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) :
@@ -357,19 +404,23 @@ theorem discreteMutualInfo_eq_sub_condEntropy [Fintype α] [Fintype β] (P : PMF
   rw [discreteMutualInfo_eq_top,
     toReal_mutualInfoRV_eq_sub_condEntropyRVReal measurable_from_top.aemeasurable
       measurable_from_top.aemeasurable, ← discreteEntropy_eq_top, ← discreteCondEntropy_eq_top]
+
 /-- **Symmetry of discrete mutual information**: $I(X; Y) = I(Y; X)$. -/
 theorem discreteMutualInfo_comm [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteMutualInfo P X Y = discreteMutualInfo P Y X := by
   rw [discreteMutualInfo_eq_top, discreteMutualInfo_eq_top,
     mutualInfoRV_comm measurable_from_top.aemeasurable measurable_from_top.aemeasurable]
+
 /-- Swapped entropy-drop identity: $I(X; Y) = H(Y) - H(Y \mid X)$. -/
 theorem discreteMutualInfo_eq_sub_condEntropy_right [Fintype α] [Fintype β] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) :
     discreteMutualInfo P X Y = discreteEntropy P Y - discreteCondEntropy P Y X := by
   rw [discreteMutualInfo_comm, discreteMutualInfo_eq_sub_condEntropy]
+
 /-- **Nonnegativity of discrete mutual information**: $0 \le I(X; Y)$. -/
 theorem discreteMutualInfo_nonneg [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     0 ≤ discreteMutualInfo P X Y := by rw [discreteMutualInfo_eq_top]; exact ENNReal.toReal_nonneg
+
 /-- **Independence characterization of vanishing mutual information** (PMF form). -/
 theorem discreteMutualInfo_eq_zero_iff [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteMutualInfo P X Y = 0 ↔
@@ -388,6 +439,7 @@ theorem discreteMutualInfo_eq_zero_iff [Fintype α] [Fintype β] (P : PMF Ω) (X
       PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
   exact ⟨fun h x y ↦ (hsing x y).1 (by rw [← h]),
     fun h ↦ measure_prod_eq_of_singleton fun x y ↦ (hsing x y).2 (h x y)⟩
+
 /-- **Independence characterization of vanishing mutual information** (`IndepFun` form). -/
 theorem discreteMutualInfo_eq_zero_iff_indep [Fintype α] [Fintype β] [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
@@ -397,50 +449,61 @@ theorem discreteMutualInfo_eq_zero_iff_indep [Fintype α] [Fintype β] [Measurab
   rw [discreteMutualInfo_eq_toReal_mutualInfoRV P X Y hX hY,
     ENNReal.toReal_eq_zero_iff, or_iff_left (mutualInfoRV_ne_top_of_fintype X Y P.toMeasure),
     mutualInfoRV_eq_zero_iff_indepFun hX.aemeasurable hY.aemeasurable]
+
 /-- Mutual information under a point-mass `PMF.pure ω₀` vanishes. -/
 @[simp, grind =] theorem discreteMutualInfo_pure [Fintype α] [Fintype β] (ω₀ : Ω)
     (X : Ω → α) (Y : Ω → β) : discreteMutualInfo (PMF.pure ω₀) X Y = 0 := by
   simp [discreteMutualInfo_eq_sub_condEntropy]
+
 /-- Mutual information with a constant left variable vanishes. -/
 @[simp] theorem discreteMutualInfo_const_left [Fintype α] [Fintype β] (P : PMF Ω) (c : α)
     (Y : Ω → β) : discreteMutualInfo P (fun _ : Ω ↦ c) Y = 0 := by
   simp [discreteMutualInfo_eq_sub_condEntropy]
+
 /-- Mutual information with a constant right variable vanishes. -/
 @[simp] theorem discreteMutualInfo_const_right [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (c : β) : discreteMutualInfo P X (fun _ : Ω ↦ c) = 0 := by
   rw [discreteMutualInfo_comm, discreteMutualInfo_const_left]
+
 /-- Mutual information vanishes when the first alphabet is a `Subsingleton`. -/
 @[simp, grind =] theorem discreteMutualInfo_of_subsingleton_left [Fintype α] [Fintype β]
     [Subsingleton α] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) : discreteMutualInfo P X Y = 0 := by
   simp [discreteMutualInfo_eq_sub_condEntropy]
+
 /-- Mutual information vanishes when the second alphabet is a `Subsingleton`. -/
 @[simp, grind =] theorem discreteMutualInfo_of_subsingleton_right [Fintype α] [Fintype β]
     [Subsingleton β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) : discreteMutualInfo P X Y = 0 := by
   rw [discreteMutualInfo_comm, discreteMutualInfo_of_subsingleton_left]
+
 /-- Self mutual information equals Shannon entropy: $I(X; X) = H(X)$. -/
 @[simp, grind =] theorem discreteMutualInfo_self [Fintype α] (P : PMF Ω) (X : Ω → α) :
     discreteMutualInfo P X X = discreteEntropy P X := by
   rw [discreteMutualInfo_eq_sub_condEntropy,
     show discreteCondEntropy P X X = 0 from discreteCondEntropy_comp_self P id X, sub_zero]
+
 /-- Mutual information is bounded above by the left marginal entropy. -/
 theorem discreteMutualInfo_le_entropy_left [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteMutualInfo P X Y ≤ discreteEntropy P X := by
   linarith [discreteMutualInfo_eq_sub_condEntropy P X Y, discreteCondEntropy_nonneg P X Y]
+
 /-- Mutual information is bounded above by the right marginal entropy. -/
 theorem discreteMutualInfo_le_entropy_right [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteMutualInfo P X Y ≤ discreteEntropy P Y := by
   rw [discreteMutualInfo_comm]; exact discreteMutualInfo_le_entropy_left P Y X
+
 /-- Equivalence invariance of `discreteMutualInfo` on the left argument. -/
 theorem discreteMutualInfo_comp_equiv_left [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (e : α ≃ γ) (X : Ω → α) (Y : Ω → β) :
     discreteMutualInfo P (e ∘ X) Y = discreteMutualInfo P X Y := by
   rw [discreteMutualInfo_eq_sub_condEntropy, discreteMutualInfo_eq_sub_condEntropy,
     discreteEntropy_comp_equiv, discreteCondEntropy_comp_equiv_left]
+
 /-- Equivalence invariance of `discreteMutualInfo` on the right argument. -/
 theorem discreteMutualInfo_comp_equiv_right [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (e : β ≃ γ) (X : Ω → α) (Y : Ω → β) :
     discreteMutualInfo P X (e ∘ Y) = discreteMutualInfo P X Y := by
   rw [discreteMutualInfo_comm, discreteMutualInfo_comp_equiv_left, discreteMutualInfo_comm]
+
 /-- Bridge between `discreteMutualInfo (channelJointPMF p W)` and `channelMutualInfoNat p W`. -/
 theorem discreteMutualInfo_channelJointPMF [Fintype α] [Fintype β] (p : PMF α)
     (W : DiscreteChannel α β) :
@@ -458,12 +521,14 @@ theorem discreteMutualInfo_channelJointPMF [Fintype α] [Fintype β] (p : PMF α
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) : ℝ :=
   discreteCondEntropy P X Z + discreteCondEntropy P Y Z -
     discreteCondEntropy P (fun ω ↦ (X ω, Y ω)) Z
+
 /-- Definitional unfolding of `discreteCondMutualInfo`. -/
 lemma discreteCondMutualInfo_def [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondMutualInfo P X Y Z =
       discreteCondEntropy P X Z + discreteCondEntropy P Y Z -
         discreteCondEntropy P (fun ω ↦ (X ω, Y ω)) Z := rfl
+
 /-- Bridge between `discreteCondMutualInfo` and `condMutualInfoRVReal`. -/
 theorem discreteCondMutualInfo_eq_condMutualInfoRVReal [Fintype α] [Fintype β] [Fintype γ]
     [MeasurableSpace Ω] [MeasurableSpace α] [MeasurableSingletonClass α]
@@ -475,11 +540,13 @@ theorem discreteCondMutualInfo_eq_condMutualInfoRVReal [Fintype α] [Fintype β]
     discreteCondEntropy_eq_condEntropyRVReal P X Z hX hZ,
     discreteCondEntropy_eq_condEntropyRVReal P Y Z hY hZ,
     discreteCondEntropy_eq_condEntropyRVReal P _ Z (hX.prodMk hY) hZ]
+
 private lemma discreteCondMutualInfo_eq_top [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) : discreteCondMutualInfo P X Y Z =
       condMutualInfoRVReal (toTopRVChain X) (toTopRVChain Y) (toTopRVChain Z)
         (toTopPMFChain P).toMeasure := discreteCondMutualInfo_eq_condMutualInfoRVReal
     (toTopPMFChain P) _ _ _ measurable_from_top measurable_from_top measurable_from_top
+
 /-- **Symmetry of conditional mutual information**: $I(X; Y \mid Z) = I(Y; X \mid Z)$. -/
 theorem discreteCondMutualInfo_comm [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -487,6 +554,7 @@ theorem discreteCondMutualInfo_comm [Fintype α] [Fintype β] [Fintype γ] (P : 
   rw [discreteCondMutualInfo_eq_top, discreteCondMutualInfo_eq_top,
     condMutualInfoRVReal_comm measurable_from_top.aemeasurable measurable_from_top.aemeasurable
       measurable_from_top.aemeasurable]
+
 /-- Four-entropy identity: $I(X; Y \mid Z) = H(X, Z) + H(Y, Z) - H(X, Y, Z) - H(Z)$. -/
 theorem discreteCondMutualInfo_eq_joint [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -499,6 +567,7 @@ theorem discreteCondMutualInfo_eq_joint [Fintype α] [Fintype β] [Fintype γ] (
     discreteEntropy_eq_shannonEntropyRVReal (toTopPMFChain P)
       (fun ω ↦ ((toTopRVChain X ω, toTopRVChain Y ω), toTopRVChain Z ω)) measurable_from_top,
     ← discreteEntropy_eq_top P Z]
+
 /-- Entropy-drop identity: $I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z)$. -/
 theorem discreteCondMutualInfo_eq_cond_sub [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -510,44 +579,53 @@ theorem discreteCondMutualInfo_eq_cond_sub [Fintype α] [Fintype β] [Fintype γ
     ← discreteCondEntropy_eq_top P X Z]
   congr 1; exact (discreteCondEntropy_eq_condEntropyRVReal (toTopPMFChain P) (toTopRVChain X)
     (fun ω ↦ (toTopRVChain Y ω, toTopRVChain Z ω)) measurable_from_top measurable_from_top).symm
+
 /-- Conditional mutual information under a point-mass `PMF.pure ω₀` vanishes. -/
 @[simp, grind =] theorem discreteCondMutualInfo_pure [Fintype α] [Fintype β] [Fintype γ]
     (ω₀ : Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondMutualInfo (PMF.pure ω₀) X Y Z = 0 := by simp [discreteCondMutualInfo_def]
+
 /-- Conditional mutual information vanishes when the first variable is constant. -/
 @[simp] theorem discreteCondMutualInfo_const_left [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (c : α) (Y : Ω → β) (Z : Ω → γ) : discreteCondMutualInfo P (fun _ : Ω ↦ c) Y Z = 0 := by
   simp [discreteCondMutualInfo_eq_cond_sub]
+
 /-- Conditional mutual information vanishes when the second variable is constant. -/
 @[simp] theorem discreteCondMutualInfo_const_right [Fintype α] [Fintype β] [Fintype γ]
     (P : PMF Ω) (X : Ω → α) (c : β) (Z : Ω → γ) :
     discreteCondMutualInfo P X (fun _ : Ω ↦ c) Z = 0 := by
   rw [discreteCondMutualInfo_comm, discreteCondMutualInfo_const_left]
+
 /-- Conditioning on a constant reduces conditional mutual info to mutual info. -/
 @[simp] theorem discreteCondMutualInfo_const_cond [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (c : γ) :
     discreteCondMutualInfo P X Y (fun _ : Ω ↦ c) = discreteMutualInfo P X Y := by
   simp [discreteCondMutualInfo_def, discreteMutualInfo_eq_add_sub_joint]
+
 /-- Conditional mutual information vanishes when the first alphabet is a `Subsingleton`. -/
 @[simp, grind =] theorem discreteCondMutualInfo_of_subsingleton_left [Fintype α] [Fintype β]
     [Fintype γ] [Subsingleton α] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondMutualInfo P X Y Z = 0 := by simp [discreteCondMutualInfo_eq_cond_sub]
+
 /-- Conditional mutual information vanishes when the second alphabet is a `Subsingleton`. -/
 @[simp, grind =] theorem discreteCondMutualInfo_of_subsingleton_right [Fintype α] [Fintype β]
     [Fintype γ] [Subsingleton β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondMutualInfo P X Y Z = 0 := by
   rw [discreteCondMutualInfo_comm, discreteCondMutualInfo_of_subsingleton_left]
+
 /-- Conditioning on a `Subsingleton` reduces conditional mutual info to mutual info. -/
 @[simp, grind =] theorem discreteCondMutualInfo_of_subsingleton_cond [Fintype α] [Fintype β]
     [Fintype γ] [Subsingleton γ] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondMutualInfo P X Y Z = discreteMutualInfo P X Y := by
   simp [discreteCondMutualInfo_def, discreteMutualInfo_eq_add_sub_joint]
+
 /-- **Nonnegativity of conditional mutual information**: $0 \le I(X; Y \mid Z)$. -/
 theorem discreteCondMutualInfo_nonneg [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) : 0 ≤ discreteCondMutualInfo P X Y Z := by
   rw [discreteCondMutualInfo_eq_top]
   exact condMutualInfoRVReal_nonneg measurable_from_top.aemeasurable
     measurable_from_top.aemeasurable measurable_from_top.aemeasurable
+
 /-- **Nonnegativity and conditional-independence characterization**:
 $0 \le I(X; Y \mid Z)$, and $I(X; Y \mid Z) = 0$ iff
 $P_{XYZ}(x, y, z)\, P_Z(z) = P_{XZ}(x, z)\, P_{YZ}(y, z)$ for all $x, y, z$. -/
@@ -696,6 +774,7 @@ theorem discreteEntropy_prod_eq_left [Fintype α] [Fintype β] (P : PMF Ω) (X :
   rw [discreteEntropy_prod_eq_top, shannonEntropyRVReal_prod_eq_left
       measurable_from_top.aemeasurable measurable_from_top.aemeasurable,
     ← discreteEntropy_eq_top, ← discreteCondEntropy_eq_top]
+
 /-- Binary entropy chain rule: $H(X, Y) = H(Y) + H(X \mid Y)$. -/
 theorem discreteEntropy_prod_eq_right [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) :
@@ -703,12 +782,14 @@ theorem discreteEntropy_prod_eq_right [Fintype α] [Fintype β] (P : PMF Ω) (X 
   rw [discreteEntropy_prod_eq_top, shannonEntropyRVReal_prod_eq_right
       measurable_from_top.aemeasurable measurable_from_top.aemeasurable,
     ← discreteEntropy_eq_top, ← discreteCondEntropy_eq_top]
+
 /-- **Two-variable entropy chain rule**:
 $H(X, Y) = H(X) + H(Y \mid X) = H(Y) + H(X \mid Y)$. -/
 theorem entropy_chainRule_pair [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteEntropy P (fun ω ↦ (X ω, Y ω)) = discreteEntropy P X + discreteCondEntropy P Y X ∧
       discreteEntropy P (fun ω ↦ (X ω, Y ω)) = discreteEntropy P Y + discreteCondEntropy P X Y :=
   ⟨discreteEntropy_prod_eq_left P X Y, discreteEntropy_prod_eq_right P X Y⟩
+
 /-- Conditional binary entropy chain rule: $H(X, Y \mid Z) = H(Y \mid Z) + H(X \mid Y, Z)$. -/
 theorem discreteCondEntropy_prod_left [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -721,6 +802,7 @@ theorem discreteCondEntropy_prod_left [Fintype α] [Fintype β] [Fintype γ] (P 
       measurable_from_top.aemeasurable, ← discreteCondEntropy_eq_top P Y Z]
   congr 1; exact (discreteCondEntropy_eq_condEntropyRVReal (toTopPMFChain P) (toTopRVChain X)
     (fun ω ↦ (toTopRVChain Y ω, toTopRVChain Z ω)) measurable_from_top measurable_from_top).symm
+
 /-- **$n$-variable entropy chain rule**:
 $H(X_0, \dots, X_{n-1}) = \sum_{k=0}^{n-1} H(X_k \mid X_0, \dots, X_{k-1})$. -/
 theorem entropy_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (α k)]
@@ -733,6 +815,7 @@ theorem entropy_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (
   exact h.trans (Finset.sum_congr rfl fun k _ ↦ (discreteCondEntropy_eq_condEntropyRVReal
     (toTopPMFChain P) (toTopRVChain (X k)) (fun ω (j : Fin k.val) ↦ toTopRVChain
       (X ⟨j.val, j.isLt.trans k.isLt⟩) ω) measurable_from_top measurable_from_top).symm)
+
 /-- **Conditional $n$-variable entropy chain rule**:
 $H(X_0, \dots, X_{n-1} \mid Z) = \sum_{k=0}^{n-1} H(X_k \mid X_0, \dots, X_{k-1}, Z)$. -/
 theorem discreteCondEntropy_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (α k)]
@@ -747,15 +830,18 @@ theorem discreteCondEntropy_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ 
         discreteCondEntropy P (fun ω ↦ (X (Fin.last m) ω, fun j : Fin m ↦ X j.castSucc ω)) Z :=
       (discreteCondEntropy_comp_equiv_left P (Fin.snocEquiv α).symm _ Z).symm
     rw [hcomp, discreteCondEntropy_prod_left, ih fun j ↦ X j.castSucc, Fin.sum_univ_castSucc]; rfl
+
 /-- Conditioning never increases entropy: $H(X \mid Y) \le H(X)$. -/
 theorem discreteCondEntropy_le_entropy [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α)
     (Y : Ω → β) : discreteCondEntropy P X Y ≤ discreteEntropy P X := by
   linarith [discreteMutualInfo_eq_sub_condEntropy P X Y, discreteMutualInfo_nonneg P X Y]
+
 /-- Adding an observation cannot increase conditional entropy: $H(X \mid Y, Z) \le H(X \mid Z)$. -/
 theorem discreteCondEntropy_prod_right_le [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     discreteCondEntropy P X (fun ω ↦ (Y ω, Z ω)) ≤ discreteCondEntropy P X Z := by
   linarith [discreteCondMutualInfo_eq_cond_sub P X Y Z, discreteCondMutualInfo_nonneg P X Y Z]
+
 /-- Deterministic coarsening cannot decrease conditional entropy:
 $H(X \mid Y) \le H(X \mid g(Y))$. -/
 theorem discreteCondEntropy_le_comp_right [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
@@ -764,10 +850,12 @@ theorem discreteCondEntropy_le_comp_right [Fintype α] [Fintype β] [Fintype γ]
   rw [discreteCondEntropy_eq_top P X Y, discreteCondEntropy_eq_top P X (g ∘ Y)]
   exact condEntropyRVReal_le_comp_right measurable_from_top.aemeasurable
     measurable_from_top.aemeasurable (measurable_from_top : Measurable (g : TopMeasChain β → _))
+
 private lemma condEntropy_le_proj {Ω α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (g : β → γ) (Z : Ω → γ) (hZ : Z = g ∘ Y) :
     discreteCondEntropy P X Y ≤ discreteCondEntropy P X Z :=
   hZ ▸ discreteCondEntropy_le_comp_right P X Y g
+
 /-- Subadditivity of joint Shannon entropy: $H(X, Y) \le H(X) + H(Y)$. -/
 theorem discreteEntropy_prod_le_add [Fintype α] [Fintype β] (P : PMF Ω) (X : Ω → α) (Y : Ω → β) :
     discreteEntropy P (fun ω ↦ (X ω, Y ω)) ≤ discreteEntropy P X + discreteEntropy P Y := by
@@ -778,12 +866,14 @@ theorem discreteEntropy_prod_le_add [Fintype α] [Fintype β] (P : PMF Ω) (X : 
   ∀ (x : α) (y : β) (z : γ),
     (P.map fun ω ↦ (X ω, Y ω, Z ω)) (x, y, z) * (P.map Y) y =
       (P.map fun ω ↦ (X ω, Y ω)) (x, y) * (P.map fun ω ↦ (Z ω, Y ω)) (z, y)
+
 /-- Definitional unfolding of `IsMarkovTriple`. -/
 lemma isMarkovTriple_def (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     IsMarkovTriple P X Y Z ↔
       ∀ (x : α) (y : β) (z : γ),
         (P.map fun ω ↦ (X ω, Y ω, Z ω)) (x, y, z) * (P.map Y) y =
           (P.map fun ω ↦ (X ω, Y ω)) (x, y) * (P.map fun ω ↦ (Z ω, Y ω)) (z, y) := Iff.rfl
+
 /-- Characterization of `IsMarkovTriple` via $I(X; Z \mid Y) = 0$. -/
 theorem isMarkovTriple_iff_condMutualInfo_eq_zero [Fintype α] [Fintype β] [Fintype γ]
     (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -794,6 +884,7 @@ theorem isMarkovTriple_iff_condMutualInfo_eq_zero [Fintype α] [Fintype β] [Fin
     split_ifs with h1 h2 <;> simp_all [Prod.mk.injEq]
   rw [(condMutualInfo_nonneg_eq_zero_iff_condIndep P X Z Y).2, isMarkovTriple_def]
   exact ⟨fun h x z y ↦ (hmap x y z).symm ▸ h x y z, fun h x y z ↦ hmap x y z ▸ h x z y⟩
+
 /-- Time-reversal symmetry of Markov triples: $X \to Y \to Z$ implies $Z \to Y \to X$. -/
 theorem IsMarkovTriple.symm {P : PMF Ω} {X : Ω → α} {Y : Ω → β} {Z : Ω → γ}
     (h : IsMarkovTriple P X Y Z) : IsMarkovTriple P Z Y X := fun z y x ↦ by
@@ -802,6 +893,7 @@ theorem IsMarkovTriple.symm {P : PMF Ω} {X : Ω → α} {Y : Ω → β} {Z : Ω
     rw [PMF.map_apply, PMF.map_apply]; refine tsum_congr fun ω ↦ ?_
     split_ifs with h1 h2 <;> simp_all [Prod.mk.injEq]
   rw [hmap, h x y z, mul_comm]
+
 /-- Deterministic post-processing forms a Markov triple $X \to Y \to g(Y)$. -/
 theorem isMarkovTriple_of_comp_right [Finite α] [Finite β] [Finite γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (g : β → γ) : IsMarkovTriple P X Y (g ∘ Y) := by
@@ -810,10 +902,12 @@ theorem isMarkovTriple_of_comp_right [Finite α] [Finite β] [Finite γ] (P : PM
     discreteCondMutualInfo_eq_cond_sub, discreteCondEntropy_comp_self,
     show discreteCondEntropy P (g ∘ Y) (fun ω ↦ (X ω, Y ω)) = 0 from
       discreteCondEntropy_comp_self P (g ∘ Prod.snd) fun ω ↦ (X ω, Y ω), sub_self]
+
 /-- Deterministic pre-processing forms a Markov triple $f(Y) \to Y \to Z$. -/
 theorem isMarkovTriple_of_comp_left [Finite α] [Finite β] [Finite γ] (P : PMF Ω)
     (f : β → α) (Y : Ω → β) (Z : Ω → γ) : IsMarkovTriple P (f ∘ Y) Y Z :=
   (isMarkovTriple_of_comp_right P Z Y f).symm
+
 /-- Equivalence between `IsMarkovTriple` and measure-theoretic `CondIndepFun`. -/
 theorem isMarkovTriple_iff_condIndepFun [Finite α] [Finite β] [Finite γ]
     [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace α] [MeasurableSingletonClass α]
@@ -832,6 +926,7 @@ theorem discreteMutualInfo_prod_right [Fintype α] [Fintype β] [Fintype γ] (P 
       discreteMutualInfo P X Z + discreteCondMutualInfo P X Y Z := by
   rw [discreteMutualInfo_eq_sub_condEntropy, discreteMutualInfo_eq_sub_condEntropy,
     discreteCondMutualInfo_eq_cond_sub]; ring
+
 /-- Chain rule: $I(X; (Y, Z)) = I(X; Y) + I(X; Z \mid Y)$. -/
 theorem discreteMutualInfo_prod_right' [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -840,6 +935,7 @@ theorem discreteMutualInfo_prod_right' [Fintype α] [Fintype β] [Fintype γ] (P
   have he := discreteMutualInfo_comp_equiv_right P (Equiv.prodComm β γ) X (fun ω ↦ (Y ω, Z ω))
   change discreteMutualInfo P X (fun ω ↦ (Z ω, Y ω)) = _ at he
   rw [← he, discreteMutualInfo_prod_right]
+
 /-- Left-argument chain rule: $I((X, Z); Y) = I(Z; Y) + I(X; Y \mid Z)$. -/
 theorem discreteMutualInfo_prod_left [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
@@ -847,6 +943,7 @@ theorem discreteMutualInfo_prod_left [Fintype α] [Fintype β] [Fintype γ] (P :
       discreteMutualInfo P Z Y + discreteCondMutualInfo P X Y Z := by
   rw [discreteMutualInfo_comm, discreteMutualInfo_prod_right, discreteMutualInfo_comm P Y Z,
     discreteCondMutualInfo_comm]
+
 /-- **$n$-variable chain rule for mutual information**:
 $I(Z; (X_0, \dots, X_{n-1})) = \sum_{k=0}^{n-1} I(Z; X_k \mid X_0, \dots, X_{k-1})$. -/
 theorem discreteMutualInfo_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ k, Fintype (α k)]
@@ -860,6 +957,7 @@ theorem discreteMutualInfo_chainRule_fin {n : ℕ} {α : Fin n → Type*} [∀ k
   rw [discreteCondMutualInfo_comm, discreteCondMutualInfo_eq_cond_sub,
     ← discreteCondEntropy_comp_equiv_right P
       (Equiv.prodComm γ (∀ j : Fin k.val, α ⟨j.val, j.isLt.trans k.isLt⟩)) (X k)]; rfl
+
 /-- **Chain rule for mutual information and Markov-chain Data Processing Inequality**:
 $I(X; (Y, Z)) = I(X; Z) + I(X; Y \mid Z) = I(X; Y) + I(X; Z \mid Y)$, and whenever
 $X \to Y \to Z$ is a Markov chain, $I(X; Z) \le \min(I(X; Y), I(Y; Z))$ with exact equality
@@ -888,18 +986,21 @@ theorem mutualInfo_chainRule_and_markovDPI [Fintype α] [Fintype β] [Fintype γ
   have := discreteCondMutualInfo_nonneg P X Y Z; have := discreteCondMutualInfo_nonneg P Z Y X
   exact ⟨le_min (by linarith) (by linarith),
     ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩, ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩⟩
+
 /-- Deterministic post-processing DPI on the right: $I(X; g(Y)) \le I(X; Y)$. -/
 theorem discreteMutualInfo_comp_right_le [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (g : β → γ) :
     discreteMutualInfo P X (g ∘ Y) ≤ discreteMutualInfo P X Y :=
   ((mutualInfo_chainRule_and_markovDPI P X Y (g ∘ Y)).2
     (isMarkovTriple_of_comp_right P X Y g)).1.trans (min_le_left _ _)
+
 /-- Deterministic pre-processing DPI on the left: $I(f(X); Y) \le I(X; Y)$. -/
 theorem discreteMutualInfo_comp_left_le [Fintype α] [Fintype β] [Fintype γ] (P : PMF Ω)
     (X : Ω → α) (Y : Ω → β) (f : α → γ) :
     discreteMutualInfo P (f ∘ X) Y ≤ discreteMutualInfo P X Y := by
   rw [discreteMutualInfo_comm P (f ∘ X) Y, discreteMutualInfo_comm P X Y]
   exact discreteMutualInfo_comp_right_le P Y X f
+
 /-- Measure-theoretic `CondIndepFun` form of the Data Processing Inequality. -/
 theorem discreteMutualInfo_dpi_of_condIndepFun [Fintype α] [Fintype β] [Fintype γ]
     [MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace α] [MeasurableSingletonClass α]
@@ -928,6 +1029,7 @@ theorem discreteMutualInfo_concave_left [Fintype α] [Fintype β] {a b : ℝ≥0
       discreteMutualInfo (channelJointPMF (p₁.mix hab p₂) W) Prod.fst Prod.snd := by
   simp only [discreteMutualInfo_channelJointPMF]
   exact add_mul_channelMutualInfoNat_le_mix hab p₁ p₂ W
+
 /-- **Convexity of mutual information in transition channel**:
 $I(p, a W_1 + b W_2) \le a\, I(p, W_1) + b\, I(p, W_2)$ for $a + b = 1$. -/
 theorem discreteMutualInfo_convex_right [Fintype α] [Fintype β] {a b : ℝ≥0} (hab : a + b = 1)
@@ -937,6 +1039,7 @@ theorem discreteMutualInfo_convex_right [Fintype α] [Fintype β] {a b : ℝ≥0
         (b : ℝ) * discreteMutualInfo (channelJointPMF p W₂) Prod.fst Prod.snd := by
   simp only [discreteMutualInfo_channelJointPMF]
   exact channelMutualInfoNat_channelMix_le hab p W₁ W₂
+
 /-- **Tensorization / subadditivity under homogeneous memoryless channels**:
 $I(X^n; Y^n) \le \sum_{i=0}^{n-1} I(X_i; Y_i)$ under $P_{Y^n \mid X^n} = W^n$. -/
 theorem discreteMutualInfo_dmcExtend_le_sum [Fintype α] [Fintype β] (n : ℕ)
@@ -1097,9 +1200,11 @@ variable {Ω α β : Type*}
 /-- Probability of estimation error $P_e = \Pr(X \neq \hat{X})$. -/
 @[expose] def discreteErrorProb [DecidableEq α] (P : PMF Ω) (X Xhat : Ω → α) : ℝ :=
   ((P.map fun ω ↦ decide (X ω ≠ Xhat ω)) true).toReal
+
 /-- Definitional unfolding of `discreteErrorProb`. -/
 lemma discreteErrorProb_def [DecidableEq α] (P : PMF Ω) (X Xhat : Ω → α) :
     discreteErrorProb P X Xhat = ((P.map fun ω ↦ decide (X ω ≠ Xhat ω)) true).toReal := rfl
+
 /-- Finite-sum formula for `discreteErrorProb` over pairs `(x, x̂) : α × α`. -/
 theorem discreteErrorProb_eq_sum [Fintype α] [DecidableEq α] (P : PMF Ω) (X Xhat : Ω → α) :
     discreteErrorProb P X Xhat =
@@ -1109,6 +1214,7 @@ theorem discreteErrorProb_eq_sum [Fintype α] [DecidableEq α] (P : PMF Ω) (X X
       from rfl, ← PMF.map_comp, PMF.map_apply, tsum_fintype, ENNReal.toReal_sum fun z _ ↦ by
       split_ifs <;> [exact (P.map _).apply_ne_top z; exact ENNReal.zero_ne_top]]
   exact Finset.sum_congr rfl fun z _ ↦ by by_cases hz : z.1 ≠ z.2 <;> simp [f, hz]
+
 /-- Bridge between `discreteErrorProb` and `P.toMeasure.real {ω | X ω ≠ Xhat ω}`. -/
 theorem discreteErrorProb_eq_toMeasure_real [Finite α] [DecidableEq α] [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] (P : PMF Ω) (X Xhat : Ω → α)
@@ -1120,13 +1226,16 @@ theorem discreteErrorProb_eq_toMeasure_real [Finite α] [DecidableEq α] [Measur
   rw [discreteErrorProb_def, ← PMF.toMeasure_apply_singleton _ true (measurableSet_singleton true),
     ← PMF.toMeasure_map _ P hm, Measure.real, Measure.map_apply hm (measurableSet_singleton true)]
   congr 2; ext ω; simp
+
 /-- Nonnegativity of `discreteErrorProb`. -/
 theorem discreteErrorProb_nonneg [DecidableEq α] (P : PMF Ω) (X Xhat : Ω → α) :
     0 ≤ discreteErrorProb P X Xhat := ENNReal.toReal_nonneg
+
 /-- Upper bound `discreteErrorProb ≤ 1`. -/
 theorem discreteErrorProb_le_one [DecidableEq α] (P : PMF Ω) (X Xhat : Ω → α) :
     discreteErrorProb P X Xhat ≤ 1 :=
   ENNReal.toReal_mono ENNReal.one_ne_top ((P.map _).coe_le_one true)
+
 /-- Error probability of exact recovery vanishes. -/
 @[simp, grind =] theorem discreteErrorProb_self [DecidableEq α] (P : PMF Ω) (X : Ω → α) :
     discreteErrorProb P X X = 0 := by
@@ -1161,6 +1270,7 @@ theorem fanoInequality_sharp_binaryEntropy [Fintype α] [Fintype β] [DecidableE
   exact ⟨⟨h1, hfano⟩, ⟨div_le_div_of_nonneg_right h1 log_two_pos_chain.le, by
     rw [Real.logb, ← mul_div_assoc, ← add_div]
     exact div_le_div_of_nonneg_right hfano log_two_pos_chain.le⟩⟩
+
 /-- Direct conditional-entropy Fano bound (nats). -/
 theorem discreteCondEntropy_le_binEntropy_add_mul_log [Fintype α] [Fintype β] [DecidableEq α]
     (hcard : 2 ≤ Fintype.card α) (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (g : β → α) :
@@ -1168,10 +1278,12 @@ theorem discreteCondEntropy_le_binEntropy_add_mul_log [Fintype α] [Fintype β] 
     discreteCondEntropy P X Y ≤
       Real.binEntropy pe + pe * Real.log ((Fintype.card α : ℝ) - 1) :=
   let h := fanoInequality_sharp_binaryEntropy hcard P X Y g; h.1.1.trans h.1.2
+
 private lemma logb_sub_div_chain (a b : ℝ) :
     (a / Real.log 2 - 1) / Real.logb 2 b = (a - Real.log 2) / Real.log b := by
   rw [Real.logb, show a / Real.log 2 - 1 = (a - Real.log 2) / Real.log 2 by
     rw [sub_div, div_self log_two_pos_chain.ne'], div_div_div_cancel_right₀ log_two_pos_chain.ne']
+
 /-- **Weakened Fano error-probability lower bound** for $2 \le \lvert \mathcal{X} \rvert$. -/
 theorem fanoInequality_errorProb_lowerBound_of_two_le [Fintype α] [Fintype β] [DecidableEq α]
     (hcard : 2 ≤ Fintype.card α) (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (g : β → α) :
@@ -1188,6 +1300,7 @@ theorem fanoInequality_errorProb_lowerBound_of_two_le [Fintype α] [Fintype β] 
     (div_le_iff₀ (Real.log_pos (by linarith))).2 (haff.trans (mul_le_mul_of_nonneg_left
       (Real.log_le_log (by linarith) (by linarith)) (discreteErrorProb_nonneg P X (g ∘ Y))))
   exact ⟨haff, hnat, by rw [logb_sub_div_chain]; exact hnat⟩
+
 /-- **Weakened Fano error-probability lower bound** for $3 \le \lvert \mathcal{X} \rvert$. -/
 theorem fanoInequality_errorProb_lowerBound [Fintype α] [Fintype β] [DecidableEq α]
     (hcard : 3 ≤ Fintype.card α) (P : PMF Ω) (X : Ω → α) (Y : Ω → β) (g : β → α) :

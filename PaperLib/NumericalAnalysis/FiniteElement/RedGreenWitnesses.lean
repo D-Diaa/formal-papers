@@ -946,7 +946,9 @@ private lemma sep2DZ_valid :
   decide
 
 private def VcoarseZ2 : Finset (ℤ × ℤ) := {(0,0), (2,0), (0,2)}
+
 private def midpointsZ2 : Finset (ℤ × ℤ) := {(1,0), (0,1), (1,1)}
+
 private def VfineZ2 : Finset (ℤ × ℤ) := VcoarseZ2 ∪ midpointsZ2
 
 private lemma comb_2d_valid :

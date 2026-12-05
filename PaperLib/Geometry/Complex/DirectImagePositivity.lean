@@ -74,10 +74,12 @@ variable {W : Type*} [AddCommGroup W] [Module ℂ W] (hdim : Module.finrank ℂ 
 /-- Intrinsic scalar ratio `w / w₀ ∈ ℂ` in a `1`-dimensional complex vector space `W`. -/
 def oneDimRatio (w₀ w : W) : ℂ :=
   (Module.basisUnique (Fin 1) hdim).repr w 0 / (Module.basisUnique (Fin 1) hdim).repr w₀ 0
+
 /-- Definitional formula for `TauCeti.oneDimRatio`. -/
 theorem oneDimRatio_def (w₀ w : W) : oneDimRatio hdim w₀ w =
     (Module.basisUnique (Fin 1) hdim).repr w 0 /
       (Module.basisUnique (Fin 1) hdim).repr w₀ 0 := rfl
+
 /-- Defining scalar-multiple property `oneDimRatio hdim w₀ w • w₀ = w` when `w₀ ≠ 0`. -/
 theorem oneDimRatio_smul {w₀ : W} (hw₀ : w₀ ≠ 0) (w : W) :
     oneDimRatio hdim w₀ w • w₀ = w := by
@@ -87,29 +89,37 @@ theorem oneDimRatio_smul {w₀ : W} (hw₀ : w₀ ≠ 0) (w : W) :
   exact b.repr.injective <| Finsupp.ext fun i ↦ by
     fin_cases i; simp only [map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, oneDimRatio_def]
     exact div_mul_cancel₀ _ hb₀
+
 /-- Uniqueness of `oneDimRatio`: if `w₀ ≠ 0` and `w = c • w₀`, then `oneDimRatio = c`. -/
 theorem oneDimRatio_eq_of_smul {w₀ w : W} {c : ℂ} (hw₀ : w₀ ≠ 0) (h : w = c • w₀) :
     oneDimRatio hdim w₀ w = c := sub_eq_zero.mp <| (smul_eq_zero.mp <| by
   rw [sub_smul, oneDimRatio_smul hdim hw₀ w, h, sub_self]).resolve_right hw₀
+
 /-- Characterization `oneDimRatio hdim w₀ w = c ↔ w = c • w₀` for `w₀ ≠ 0`. -/
 theorem oneDimRatio_eq_iff {w₀ w : W} (hw₀ : w₀ ≠ 0) (c : ℂ) :
     oneDimRatio hdim w₀ w = c ↔ w = c • w₀ :=
   ⟨fun hc ↦ by rw [← hc, oneDimRatio_smul hdim hw₀ w], oneDimRatio_eq_of_smul hdim hw₀⟩
+
 @[simp, grind =] theorem oneDimRatio_zero_right (w₀ : W) : oneDimRatio hdim w₀ 0 = 0 := by
   simp [oneDimRatio_def]
+
 @[simp, grind =] theorem oneDimRatio_zero_left (w : W) : oneDimRatio hdim 0 w = 0 := by
   simp [oneDimRatio_def]
+
 @[simp] theorem oneDimRatio_self {w₀ : W} (hw₀ : w₀ ≠ 0) : oneDimRatio hdim w₀ w₀ = 1 :=
   oneDimRatio_eq_of_smul hdim hw₀ (one_smul ℂ w₀).symm
+
 @[simp, grind =] theorem oneDimRatio_smul_right (w₀ : W) (c : ℂ) (w : W) :
     oneDimRatio hdim w₀ (c • w) = c * oneDimRatio hdim w₀ w := by
   simp only [oneDimRatio_def, map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, mul_div_assoc]
+
 /-- Trivialization independence `oneDimRatio = τ w / τ w₀` for `τ : W ≃ₗ[ℂ] ℂ`. -/
 theorem oneDimRatio_eq_triv_div (τ : W ≃ₗ[ℂ] ℂ) (w₀ w : W) :
     oneDimRatio hdim w₀ w = τ w / τ w₀ := by
   by_cases hw₀ : w₀ = 0; · subst hw₀; simp
   have hs := congrArg τ (oneDimRatio_smul hdim hw₀ w); rw [τ.map_smul, smul_eq_mul] at hs
   exact (eq_div_iff fun h0 ↦ hw₀ (τ.map_eq_zero_iff.mp h0)).mpr hs
+
 include hdim in
 /-- Any two `ℂ`-linear trivializations `τ₁, τ₂ : W ≃ₗ[ℂ] ℂ` yield the same ratio. -/
 theorem triv_div_eq_triv_div (τ₁ τ₂ : W ≃ₗ[ℂ] ℂ) (w₀ w : W) :
@@ -126,22 +136,29 @@ section FiberwiseBilinear
 variable (A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t)
 /-- Fiberwise quadratic bundle map `u ↦ A t u u` associated to a `ℂ`-bilinear pairing `A`. -/
 def quadraticBundleMap (t : B) (u : E t) : F t := A t u u
+
 /-- Definitional formula for `TauCeti.quadraticBundleMap`. -/
 theorem quadraticBundleMap_def (t : B) (u : E t) : quadraticBundleMap A t u = A t u u := rfl
+
 @[simp, grind =] theorem quadraticBundleMap_apply (t : B) (u : E t) :
     quadraticBundleMap A t u = A t u u := rfl
+
 /-- Degree-`2` complex homogeneity of `quadraticBundleMap`. -/
 theorem quadraticBundleMap_smul (t : B) (c : ℂ) (u : E t) :
     quadraticBundleMap A t (c • u) = (c ^ 2) • quadraticBundleMap A t u := by
   simp [quadraticBundleMap_apply, sq, mul_smul]
+
 /-- Symmetry predicate `∀ t u v, A t u v = A t v u` for a `ℂ`-bilinear bundle map `A`. -/
 def IsSymmetricBundleBilin : Prop := ∀ (t : B) (u v : E t), A t u v = A t v u
+
 /-- Definitional formula for `TauCeti.IsSymmetricBundleBilin`. -/
 theorem isSymmetricBundleBilin_def :
     IsSymmetricBundleBilin A = ∀ (t : B) (u v : E t), A t u v = A t v u := rfl
+
 @[simp, grind =] theorem isSymmetricBundleBilin_iff
     {A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t} :
     IsSymmetricBundleBilin A ↔ ∀ (t : B) (u v : E t), A t u v = A t v u := Iff.rfl
+
 /-- Polarization identity `A t u v = (2 : ℂ)⁻¹ • (S(u + v) - S(u) - S(v))`. -/
 theorem bilin_eq_polar_quadraticBundleMap {A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t}
     (hsym : IsSymmetricBundleBilin A) (t : B) (u v : E t) :
@@ -190,6 +207,7 @@ def IsCovariantBilinearMap (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     ContMDiff 𝓘(ℝ, EB) (𝓘(ℝ, EB).prod 𝓘(ℝ, FE)) ∞ (T% v) →
     ∀ (t : B) (w : TangentSpace 𝓘(ℝ, EB) t),
       covF (fun y ↦ A y (u y) (v y)) t w = A t (covE u t w) (v t) + A t (u t) (covE v t w)
+
 /-- Definitional formula for `TauCeti.IsCovariantBilinearMap`. -/
 theorem isCovariantBilinearMap_def (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     (covF : CovariantDerivative 𝓘(ℝ, EB) FF F)
@@ -199,6 +217,7 @@ theorem isCovariantBilinearMap_def (covE : CovariantDerivative 𝓘(ℝ, EB) FE 
       ContMDiff 𝓘(ℝ, EB) (𝓘(ℝ, EB).prod 𝓘(ℝ, FE)) ∞ (T% v) →
       ∀ (t : B) (w : TangentSpace 𝓘(ℝ, EB) t), covF (fun y ↦ A y (u y) (v y)) t w =
         A t (covE u t w) (v t) + A t (u t) (covE v t w) := rfl
+
 @[simp, grind =] theorem isCovariantBilinearMap_iff
     {covE : CovariantDerivative 𝓘(ℝ, EB) FE E} {covF : CovariantDerivative 𝓘(ℝ, EB) FF F}
     {A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t} :
@@ -220,6 +239,7 @@ def HasCurvatureBilinearCompatibility (covE : CovariantDerivative 𝓘(ℝ, EB) 
   ∀ (t : B) (w₁ w₂ : TangentSpace 𝓘(ℝ, EB) t) (ξ η : E t),
     covF.curvatureTensor t w₁ w₂ (A t ξ η) =
       A t (covE.curvatureTensor t w₁ w₂ ξ) η + A t ξ (covE.curvatureTensor t w₁ w₂ η)
+
 /-- Definitional formula for `TauCeti.HasCurvatureBilinearCompatibility`. -/
 theorem hasCurvatureBilinearCompatibility_def (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     [ContMDiffCovariantDerivative covE ∞] (covF : CovariantDerivative 𝓘(ℝ, EB) FF F)
@@ -229,6 +249,7 @@ theorem hasCurvatureBilinearCompatibility_def (covE : CovariantDerivative 𝓘(�
         covF.curvatureTensor t w₁ w₂ (A t ξ η) =
           A t (covE.curvatureTensor t w₁ w₂ ξ) η +
             A t ξ (covE.curvatureTensor t w₁ w₂ η) := rfl
+
 @[simp, grind =] theorem hasCurvatureBilinearCompatibility_iff
     {covE : CovariantDerivative 𝓘(ℝ, EB) FE E} [ContMDiffCovariantDerivative covE ∞]
     {covF : CovariantDerivative 𝓘(ℝ, EB) FF F} [ContMDiffCovariantDerivative covF ∞]
@@ -238,6 +259,7 @@ theorem hasCurvatureBilinearCompatibility_def (covE : CovariantDerivative 𝓘(�
         covF.curvatureTensor t w₁ w₂ (A t ξ η) =
           A t (covE.curvatureTensor t w₁ w₂ ξ) η +
             A t ξ (covE.curvatureTensor t w₁ w₂ η) := Iff.rfl
+
 /-- Connection compatibility implies curvature compatibility along smooth bilinear maps `A`. -/
 theorem IsCovariantBilinearMap.hasCurvatureBilinearCompatibility
     {covE : CovariantDerivative 𝓘(ℝ, EB) FE E} [ContMDiffCovariantDerivative covE ∞]
@@ -289,6 +311,7 @@ def lineCurvatureRatio (covF : CovariantDerivative 𝓘(ℝ, EB) FF F)
     [ContMDiffCovariantDerivative covF ∞] (t : B) (ζ : F t)
     (u w : TangentSpace 𝓘(ℝ, EB) t) : ℂ :=
   oneDimRatio (hF t) ζ (Complex.I • covF.curvatureTensor t u w ζ)
+
 /-- Definitional formula for `TauCeti.lineCurvatureRatio`. -/
 theorem lineCurvatureRatio_def (covF : CovariantDerivative 𝓘(ℝ, EB) FF F)
     [ContMDiffCovariantDerivative covF ∞] (t : B) (ζ : F t)
@@ -310,18 +333,21 @@ def bilinTwistedCurvatureRatio (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     [ContMDiffCovariantDerivative covE ∞] (A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t) (t : B)
     (ξ : E t) (u w : TangentSpace 𝓘(ℝ, EB) t) : ℂ :=
   oneDimRatio (hF t) (A t ξ ξ) (A t (Complex.I • covE.curvatureTensor t u w ξ) ξ)
+
 /-- Definitional formula for `TauCeti.bilinTwistedCurvatureRatio`. -/
 theorem bilinTwistedCurvatureRatio_def (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     [ContMDiffCovariantDerivative covE ∞] (A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t) (t : B)
     (ξ : E t) (u w : TangentSpace 𝓘(ℝ, EB) t) :
     bilinTwistedCurvatureRatio hF covE A t ξ u w =
       oneDimRatio (hF t) (A t ξ ξ) (A t (Complex.I • covE.curvatureTensor t u w ξ) ξ) := rfl
+
 /-- Defining scalar-multiple property of `bilinTwistedCurvatureRatio` when `A t ξ ξ ≠ 0`. -/
 theorem bilinTwistedCurvatureRatio_smul (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     [ContMDiffCovariantDerivative covE ∞] (A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t) {t : B}
     {ξ : E t} (hne : A t ξ ξ ≠ 0) (u w : TangentSpace 𝓘(ℝ, EB) t) :
     bilinTwistedCurvatureRatio hF covE A t ξ u w • A t ξ ξ =
       A t (Complex.I • covE.curvatureTensor t u w ξ) ξ := oneDimRatio_smul (hF t) hne _
+
 /-- Characterization `bilinTwistedCurvatureRatio = c` iff `A(i R_E ξ, ξ) = c • A(ξ, ξ)`. -/
 theorem bilinTwistedCurvatureRatio_eq_iff (covE : CovariantDerivative 𝓘(ℝ, EB) FE E)
     [ContMDiffCovariantDerivative covE ∞] (A : ∀ t : B, E t →L[ℂ] E t →L[ℂ] F t) {t : B}
@@ -414,6 +440,7 @@ theorem griffithsCurvatureForm_eq_two_mul_bilinTwisted (hsym : IsSymmetricBundle
     RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow, map_mul, Complex.conj_ofNat]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re,
     Complex.re_ofNat, Complex.im_ofNat, mul_zero, zero_mul, sub_zero]
+
 /-- Griffiths semipositivity of `covF` at `t` iff `0 ≤ Re(bilinTwistedCurvatureRatio)`. -/
 theorem isGriffithsSemipositiveAt_iff_bilinTwisted_re_nonneg
     [NormedSpace ℂ FF] [VectorBundle ℂ FF F]
@@ -433,6 +460,7 @@ theorem isGriffithsSemipositiveAt_iff_bilinTwisted_re_nonneg
       griffithsCurvatureForm_eq_two_mul_bilinTwisted hF hsym hcompat hξ₀ v]
     exact mul_nonneg (sq_nonneg _)
       (mul_nonneg (mul_nonneg two_pos.le (h ξ₀ hξ₀ v)) (sq_nonneg _))
+
 /-- Strict Griffiths positivity of `covF` at `t` iff `0 < Re(bilinTwistedCurvatureRatio)`. -/
 theorem isGriffithsPositiveAt_iff_bilinTwisted_re_pos
     [NormedSpace ℂ FF] [VectorBundle ℂ FF F]
@@ -512,6 +540,7 @@ theorem isGriffithsSemipositiveAt_tensorSquare_iff (hL : ∀ x : 𝒳, Module.fi
     rw [(oneDimRatio_smul (hL2 x) hμs ζ).symm,
       griffithsCurvatureForm_complex_smul_right covL2 hcxL2]
     exact mul_nonneg (sq_nonneg _) (by nlinarith [h v s, hts])
+
 /-- Pointwise strict Griffiths positivity of `L²` at `x` is equivalent to that of `L` at `x`. -/
 theorem isGriffithsPositiveAt_tensorSquare_iff (hL : ∀ x : 𝒳, Module.finrank ℂ (L x) = 1)
     (hL2 : ∀ x : 𝒳, Module.finrank ℂ (L2 x) = 1) (hcxL : covL.IsComplexConnection)
@@ -534,6 +563,7 @@ theorem isGriffithsPositiveAt_tensorSquare_iff (hL : ∀ x : 𝒳, Module.finran
     have hts := griffithsCurvatureForm_tensorSquare_eq hL hL2 hsym hcompat hs hμs v
     rw [hζeq, griffithsCurvatureForm_complex_smul_right covL2 hcxL2 x v a (μ x s s)]
     exact mul_pos (sq_pos_of_pos (norm_pos_iff.mpr ha)) (by nlinarith [h v s hv hs, hts])
+
 /-- Griffiths semipositivity on `S ⊆ 𝒳` is equivalent for `L²` and `L`. -/
 theorem isGriffithsSemipositiveOn_tensorSquare_iff (hL : ∀ x : 𝒳, Module.finrank ℂ (L x) = 1)
     (hL2 : ∀ x : 𝒳, Module.finrank ℂ (L2 x) = 1) (hcxL : covL.IsComplexConnection)
@@ -584,6 +614,7 @@ theorem isGriffithsSemipositiveAt_of_integralTopForm_le {t : B} {EY HY Y : Type*
   have hint := integralTopForm_nonneg o fun y c hc ↦
     (mul_nonneg (hM y (dι y v) (s y)) (hμ y c hc)).trans (hκ v y c hc)
   nlinarith [hF v ζ, mul_nonneg (sq_nonneg ‖ζ‖) hint]
+
 /-- **Compact-fiber `integralTopForm` strict Griffiths positivity transfer** via
 `integralTopForm_pos`. -/
 theorem isGriffithsPositiveAt_of_integralTopForm_le {t : B} {EY HY Y : Type*}
@@ -615,6 +646,7 @@ theorem isGriffithsPositiveAt_of_integralTopForm_le {t : B} {EY HY Y : Type*}
       (dι y v) (s y)) (hμ y c hc)).trans (hκ v y c hc))
     ⟨y₀, c₀, hc₀, h0.trans_le (hκ v y₀ c₀ hc₀)⟩
   nlinarith [hF v ζ, mul_pos (sq_pos_of_pos (norm_pos_iff.mpr hζ)) hint]
+
 /-- **Horizontal-slice Griffiths semipositivity transfer** along `ι : B → 𝒳`. -/
 theorem isGriffithsSemipositiveOn_of_section_lower_bound (ι : B → 𝒳)
     (dι : ∀ t : B, TangentSpace 𝓘(ℝ, EB) t → TangentSpace 𝓘(ℝ, EX) (ι t))
@@ -626,6 +658,7 @@ theorem isGriffithsSemipositiveOn_of_section_lower_bound (ι : B → 𝒳)
     IsGriffithsSemipositiveOn covF Set.univ := fun t _ v ζ ↦ by
   nlinarith [sq_pos_of_pos (norm_pos_iff.mpr (hs₀ t)), hbound t v ζ,
     mul_nonneg (mul_nonneg ha.le (sq_nonneg ‖ζ‖)) (hM (ι t) (mem_univ _) (dι t v) (s₀ t))]
+
 /-- **Horizontal-slice strict Griffiths positivity transfer** at a base point `t : B`. -/
 theorem isGriffithsPositiveAt_of_section_lower_bound {t : B} (ι : B → 𝒳)
     (dι : TangentSpace 𝓘(ℝ, EB) t → TangentSpace 𝓘(ℝ, EX) (ι t))
@@ -662,6 +695,7 @@ instance instAddCommGroup (c : ℝ) (z : ℂ) : AddCommGroup (ExpWeightedLine c 
   zsmul_zero' _ := ExpWeightedLine.ext (zero_zsmul _)
   zsmul_succ' _ _ := ExpWeightedLine.ext (SubNegMonoid.zsmul_succ' _ _)
   zsmul_neg' _ _ := ExpWeightedLine.ext (SubNegMonoid.zsmul_neg' _ _)
+
 instance instModuleComplex (c : ℝ) (z : ℂ) : Module ℂ (ExpWeightedLine c z) where
   smul a u := ⟨a * u.1⟩; one_smul _ := ExpWeightedLine.ext (one_mul _)
   mul_smul _ _ _ := ExpWeightedLine.ext (mul_assoc _ _ _)
@@ -669,6 +703,7 @@ instance instModuleComplex (c : ℝ) (z : ℂ) : Module ℂ (ExpWeightedLine c z
   smul_add _ _ _ := ExpWeightedLine.ext (mul_add _ _ _)
   add_smul _ _ _ := ExpWeightedLine.ext (add_mul _ _ _)
   zero_smul _ := ExpWeightedLine.ext (zero_mul _)
+
 instance instModuleReal (c : ℝ) (z : ℂ) : Module ℝ (ExpWeightedLine c z) where
   smul r u := ⟨r • u.1⟩; one_smul _ := ExpWeightedLine.ext (one_mul _)
   mul_smul _ _ _ := ExpWeightedLine.ext (mul_smul _ _ _)
@@ -676,16 +711,22 @@ instance instModuleReal (c : ℝ) (z : ℂ) : Module ℝ (ExpWeightedLine c z) w
   smul_add _ _ _ := ExpWeightedLine.ext (smul_add _ _ _)
   add_smul _ _ _ := ExpWeightedLine.ext (add_smul _ _ _)
   zero_smul u := ExpWeightedLine.ext (zero_smul ℝ u.1)
+
 instance instIsScalarTower (c : ℝ) (z : ℂ) : IsScalarTower ℝ ℂ (ExpWeightedLine c z) :=
   ⟨fun _ _ _ ↦ ExpWeightedLine.ext (by
     change (_ • _) * _ = _ • (_ * _); simp [Complex.real_smul, mul_assoc])⟩
+
 @[simp, grind =] theorem val_zero (c : ℝ) (z : ℂ) : (0 : ExpWeightedLine c z).val = 0 := rfl
+
 @[simp, grind =] theorem val_add (c : ℝ) (z : ℂ) (u v : ExpWeightedLine c z) :
     (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] theorem val_sub (c : ℝ) (z : ℂ) (u v : ExpWeightedLine c z) :
     (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] theorem val_smul (c : ℝ) (z a : ℂ) (u : ExpWeightedLine c z) :
     (a • u).val = a * u.val := rfl
+
 @[simp, grind =] theorem val_real_smul (c : ℝ) (z : ℂ) (r : ℝ) (u : ExpWeightedLine c z) :
     (r • u).val = r • u.val := rfl
 
@@ -708,14 +749,19 @@ def instInnerCore (c : ℝ) (z : ℂ) : InnerProductSpace.Core ℂ (ExpWeightedL
     rcases mul_eq_zero.mp ((mul_eq_zero.mp hu).resolve_left hx) with h0 | h0
     · exact (map_eq_zero_iff (starRingEnd ℂ) (RingHom.injective _)).mp h0
     · exact h0
+
 instance instNormedAddCommGroup (c : ℝ) (z : ℂ) : NormedAddCommGroup (ExpWeightedLine c z) :=
   InnerProductSpace.Core.toNormedAddCommGroup (cd := instInnerCore c z)
+
 instance instInnerProductSpace (c : ℝ) (z : ℂ) : InnerProductSpace ℂ (ExpWeightedLine c z) :=
   InnerProductSpace.ofCore (instInnerCore c z).toCore
+
 instance instNormedSpaceReal (c : ℝ) (z : ℂ) : NormedSpace ℝ (ExpWeightedLine c z) :=
   NormedSpace.restrictScalars ℝ ℂ (ExpWeightedLine c z)
+
 @[simp] theorem inner_eq (c : ℝ) (z : ℂ) (u v : ExpWeightedLine c z) :
     ⟪u, v⟫_ℂ = ((Real.exp (-c * Complex.normSq z) : ℝ) : ℂ) * (conj u.val * v.val) := rfl
+
 @[simp] theorem norm_sq_eq (c : ℝ) (z : ℂ) (u : ExpWeightedLine c z) :
     ‖u‖ ^ 2 = Real.exp (-c * Complex.normSq z) * Complex.normSq u.val := by
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex, inner_eq,
@@ -726,6 +772,7 @@ instance instNormedSpaceReal (c : ℝ) (z : ℂ) : NormedSpace ℝ (ExpWeightedL
 def valLE (c : ℝ) (z : ℂ) : ExpWeightedLine c z ≃ₗ[ℂ] ℂ :=
   { toFun := val, invFun := mk, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl,
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
+
 /-- Fiberwise continuous `ℂ`-linear equivalence `ExpWeightedLine c z ≃L[ℂ] ℂ`. -/
 def valCLE (c : ℝ) (z : ℂ) : ExpWeightedLine c z ≃L[ℂ] ℂ :=
   LinearEquiv.toContinuousLinearEquivOfBounds (valLE c z)
@@ -741,12 +788,16 @@ def valCLE (c : ℝ) (z : ℂ) : ExpWeightedLine c z ≃L[ℂ] ℂ :=
       rw [show (valLE c z).symm u = ⟨u⟩ from rfl, norm_sq_eq, mul_pow,
         Real.sq_sqrt (Real.exp_pos _).le]
       exact congrArg (Real.exp (-c * Complex.normSq z) * ·) (Complex.normSq_eq_norm_sq u)).le)
+
 @[simp] theorem valCLE_apply (c : ℝ) (z : ℂ) (u : ExpWeightedLine c z) :
     valCLE c z u = u.val := rfl
+
 @[simp] theorem valCLE_symm_apply (c : ℝ) (z u : ℂ) : (valCLE c z).symm u = ⟨u⟩ := rfl
+
 instance instTotalSpaceTop (c : ℝ) : TopologicalSpace (TotalSpace ℂ (ExpWeightedLine c)) :=
   TopologicalSpace.induced
     (fun p : TotalSpace ℂ (ExpWeightedLine c) ↦ (p.1, p.2.val)) inferInstance
+
 /-- Global identity trivialization of `ExpWeightedLine c`. -/
 def triv (c : ℝ) : Trivialization ℂ (π ℂ (ExpWeightedLine c)) where
   toFun p := (p.1, p.2.val); invFun p := ⟨p.1, ⟨p.2⟩⟩; source := univ; target := univ
@@ -759,6 +810,7 @@ def triv (c : ℝ) : Trivialization ℂ (π ℂ (ExpWeightedLine c)) where
       continuous_id).continuousOn
   baseSet := univ; open_baseSet := isOpen_univ; source_eq := rfl
   target_eq := univ_prod_univ.symm; proj_toFun _ _ := rfl
+
 instance instFiberBundle (c : ℝ) : FiberBundle ℂ (ExpWeightedLine c) where
   totalSpaceMk_isInducing' z := by
     rw [Topology.isInducing_iff]; let topC : TopologicalSpace ℂ := inferInstance
@@ -772,21 +824,29 @@ instance instFiberBundle (c : ℝ) : FiberBundle ℂ (ExpWeightedLine c) where
     rw [← h2, instTotalSpaceTop, induced_compose, induced_compose]; rfl
   trivializationAtlas' := {triv c}; trivializationAt' _ := triv c
   mem_baseSet_trivializationAt' _ := mem_univ _; trivialization_mem_atlas' _ := mem_singleton _
+
 @[simp] theorem trivializationAt_eq_triv (c : ℝ) (z : ℂ) :
     trivializationAt ℂ (ExpWeightedLine c) z = triv c := rfl
+
 @[simp] theorem triv_apply (c : ℝ) (p : TotalSpace ℂ (ExpWeightedLine c)) :
     triv c p = (p.1, p.2.val) := rfl
+
 @[simp] theorem triv_baseSet (c : ℝ) : (triv c).baseSet = univ := rfl
+
 @[simp] theorem triv_symm_apply (c : ℝ) (z u : ℂ) : (triv c).symm z u = ⟨u⟩ :=
   (triv c).symm_apply (mem_univ z) u
+
 instance instTrivLinearReal (c : ℝ) : (triv c).IsLinear ℝ :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 instance instTrivLinearComplex (c : ℝ) : (triv c).IsLinear ℂ :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩⟩
+
 private theorem coordChangeL_triv (c : ℝ) (R : Type*) [NontriviallyNormedField R]
     [NormedSpace R ℂ] [∀ z, Module R (ExpWeightedLine c z)] [(triv c).IsLinear R] (x v : ℂ) :
     Trivialization.coordChangeL R (triv c) (triv c) x v = v := by
   rw [(triv c).coordChangeL_apply' (triv c) ⟨mem_univ x, mem_univ x⟩ v]; rfl
+
 private theorem vectorBundle_mk (c : ℝ) (R : Type*) [NontriviallyNormedField R]
     [NormedSpace R ℂ] [∀ z, Module R (ExpWeightedLine c z)] [(triv c).IsLinear R] :
     VectorBundle R ℂ (ExpWeightedLine c) :=
@@ -796,10 +856,13 @@ private theorem vectorBundle_mk (c : ℝ) (R : Type*) [NontriviallyNormedField R
       obtain rfl := mem_singleton_iff.mp he.out; obtain rfl := mem_singleton_iff.mp he'.out
       exact (continuousOn_const (c := ContinuousLinearMap.id R ℂ)).congr fun x _ ↦
         ContinuousLinearMap.ext (coordChangeL_triv c R x) }
+
 instance instVectorBundleReal (c : ℝ) : VectorBundle ℝ ℂ (ExpWeightedLine c) :=
   vectorBundle_mk c ℝ
+
 instance instVectorBundleComplex (c : ℝ) : VectorBundle ℂ ℂ (ExpWeightedLine c) :=
   vectorBundle_mk c ℂ
+
 private theorem contMDiffVectorBundle_mk (c : ℝ) (R : Type*) [NontriviallyNormedField R]
     [NormedSpace R ℂ] [∀ z, Module R (ExpWeightedLine c z)] [(triv c).IsLinear R]
     [VectorBundle R ℂ (ExpWeightedLine c)] :
@@ -808,17 +871,23 @@ private theorem contMDiffVectorBundle_mk (c : ℝ) (R : Type*) [NontriviallyNorm
       obtain rfl := mem_singleton_iff.mp he.out; obtain rfl := mem_singleton_iff.mp he'.out
       exact (contMDiffOn_const (c := ContinuousLinearMap.id R ℂ)).congr fun x _ ↦
         ContinuousLinearMap.ext (coordChangeL_triv c R x) }
+
 instance instContMDiffVectorBundleReal (c : ℝ) :
     ContMDiffVectorBundle ∞ ℂ (ExpWeightedLine c) 𝓘(ℝ, ℂ) := contMDiffVectorBundle_mk c ℝ
+
 instance instContMDiffVectorBundleComplex (c : ℝ) :
     ContMDiffVectorBundle ∞ ℂ (ExpWeightedLine c) 𝓘(ℂ, ℂ) := contMDiffVectorBundle_mk c ℂ
+
 @[simp] theorem triv_linearMapAt_real (c : ℝ) (z : ℂ) (u : ExpWeightedLine c z) :
     (triv c).linearMapAt ℝ z u = u.val := by rw [(triv c).coe_linearMapAt_of_mem (mem_univ z)]; rfl
+
 @[simp] theorem triv_linearMapAt_complex (c : ℝ) (z : ℂ) (u : ExpWeightedLine c z) :
     (triv c).linearMapAt ℂ z u = u.val := by rw [(triv c).coe_linearMapAt_of_mem (mem_univ z)]; rfl
+
 @[simp] theorem triv_clmAt_real (c : ℝ) (z : ℂ) (u : ExpWeightedLine c z) :
     (triv c).continuousLinearMapAt ℝ z u = u.val := by
   simp [Trivialization.continuousLinearMapAt_apply]
+
 @[simp] theorem triv_symmL_complex (c : ℝ) (z u : ℂ) :
     (triv c).symmL ℂ z u = (⟨u⟩ : ExpWeightedLine c z) := by
   rw [(triv c).symmL_apply (mem_univ z), triv_symm_apply]
@@ -848,6 +917,7 @@ instance instIsContMDiffHermitianBundle (c : ℝ) :
         (E₁ := ExpWeightedLine c) (E₂ := ExpWeightedLine c) (E₃ := Bundle.Trivial ℂ ℂ)
         (by simp) (by simp) (by simp)]
       simp [h, innerStd, Complex.real_smul]
+
 /-- Every fiber of `ExpWeightedLine c` has complex dimension `1`. -/
 theorem finrank_eq_one (c : ℝ) (z : ℂ) : Module.finrank ℂ (ExpWeightedLine c z) = 1 :=
   (valLE c z).finrank_eq.trans (Module.finrank_self ℂ)
@@ -863,6 +933,7 @@ def flatCov (c : ℝ) : CovariantDerivative 𝓘(ℝ, ℂ) ℂ (ExpWeightedLine 
       leibniz := fun hσ hf _ ↦ by
         simp only [mdifferentiableAt_section, trivializationAt_eq_triv, triv_apply] at hσ
         ext v; exact DFunLike.congr_fun (mvfderiv_smul hf hσ) v }
+
 instance instContMDiffFlatCov (c : ℝ) : ContMDiffCovariantDerivative (flatCov c) ∞ where
   contMDiff.contMDiff {σ} hσ := by
     rw [contMDiffOn_univ] at hσ ⊢
@@ -890,6 +961,7 @@ def connForm (c : ℝ) (z : ℂ) :
     ((valCLE c z).symm.toContinuousLinearMap.restrictScalars ℝ)).comp
     (core.flip.comp (NormedSpace.fromTangentSpace (𝕜 := ℝ) z).toContinuousLinearMap).flip).comp
     ((valCLE c z).toContinuousLinearMap.restrictScalars ℝ)
+
 @[simp] theorem val_connForm_apply (c : ℝ) (z : ℂ) (ξ : ExpWeightedLine c z)
     (v : TangentSpace 𝓘(ℝ, ℂ) z) : (connForm c z ξ v).val =
       (-(c : ℂ) * conj z * NormedSpace.fromTangentSpace (𝕜 := ℝ) z v) * ξ.val := by
@@ -898,14 +970,17 @@ def connForm (c : ℝ) (z : ℂ) :
 /-- **Chern connection `D = d - c · conj z · dz` of `ExpWeightedLine c`.** -/
 def gaussianChernCov (c : ℝ) : CovariantDerivative 𝓘(ℝ, ℂ) ℂ (ExpWeightedLine c) :=
   (flatCov c).addOneForm (connForm c)
+
 /-- Definitional formula for `ExpWeightedLine.gaussianChernCov`. -/
 theorem gaussianChernCov_def (c : ℝ) :
     gaussianChernCov c = (flatCov c).addOneForm (connForm c) := rfl
+
 @[simp, grind =] theorem gaussianChernCov_apply (c : ℝ) (σ : ∀ z : ℂ, ExpWeightedLine c z)
     (z : ℂ) (v : TangentSpace 𝓘(ℝ, ℂ) z) : (gaussianChernCov c σ z v).val =
       mvfderiv 𝓘(ℝ, ℂ) (fun y : ℂ ↦ (σ y).val) z v +
         (-(c : ℂ) * conj z * NormedSpace.fromTangentSpace (𝕜 := ℝ) z v) * (σ z).val := by
   simp [gaussianChernCov, flatCov]
+
 instance instContMDiffGaussianChernCov (c : ℝ) :
     ContMDiffCovariantDerivative (gaussianChernCov c) ∞ := by
   refine ⟨⟨fun {σ} hσ ↦ ?_⟩⟩; rw [contMDiffOn_univ] at hσ ⊢
@@ -1074,6 +1149,7 @@ private theorem I_smul_curvatureTensor_gaussianChernCov (c : ℝ) (z : ℂ)
       show NormedSpace.fromTangentSpace (𝕜 := ℝ) z v = vc from rfl, hdet,
       Complex.ofReal_mul, Complex.ofReal_neg, Complex.ofReal_ofNat]
     linear_combination (-2 * (c : ℂ) * (Complex.normSq vc : ℂ) * ξ.val) * Complex.I_mul_I
+
 /-- Exact Griffiths curvature formula `2 * c * |v|² * ‖ξ‖²` for `gaussianChernCov c`. -/
 theorem griffithsCurvatureForm_gaussianChernCov (c : ℝ) (z : ℂ)
     (v : TangentSpace 𝓘(ℝ, ℂ) z) (ξ : ExpWeightedLine c z) :
@@ -1083,6 +1159,7 @@ theorem griffithsCurvatureForm_gaussianChernCov (c : ℝ) (z : ℂ)
     inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow,
     Complex.conj_ofReal]
   simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+
 /-- `gaussianChernCov c` is strictly Griffiths positive at `z` iff `0 < c`. -/
 theorem isGriffithsPositiveAt_gaussianChernCov_iff (c : ℝ) (z : ℂ) :
     IsGriffithsPositiveAt (gaussianChernCov c) z ↔ 0 < c := by
@@ -1098,6 +1175,7 @@ theorem isGriffithsPositiveAt_gaussianChernCov_iff (c : ℝ) (z : ℂ) :
     exact mul_pos (mul_pos (mul_pos two_pos hc) (Complex.normSq_pos.mpr fun h0 ↦
       hv ((NormedSpace.fromTangentSpace (𝕜 := ℝ) z).map_eq_zero_iff.mp h0)))
       (sq_pos_of_pos (norm_pos_iff.mpr hξ))
+
 /-- `gaussianChernCov c` is Griffiths semipositive at `z` iff `0 ≤ c`. -/
 theorem isGriffithsSemipositiveAt_gaussianChernCov_iff (c : ℝ) (z : ℂ) :
     IsGriffithsSemipositiveAt (gaussianChernCov c) z ↔ 0 ≤ c := by
@@ -1117,9 +1195,11 @@ def mulPairing (c₁ c₂ : ℝ) (z : ℂ) :
     (valCLE c₂ z).symm.toContinuousLinearMap).comp
     ((compL ℂ (ExpWeightedLine c₁ z) ℂ ℂ).flip (valCLE c₁ z).toContinuousLinearMap |>.comp
       (ContinuousLinearMap.mul ℂ ℂ))).comp (valCLE c₁ z).toContinuousLinearMap
+
 @[simp, grind =] theorem mulPairing_apply (c₁ c₂ : ℝ) (z : ℂ)
     (u v : ExpWeightedLine c₁ z) : (mulPairing c₁ c₂ z u v).val = u.val * v.val := by
   simp [mulPairing]
+
 /-- Continuity of `mulPairing c₁ c₂` as a section of the bilinear Hom bundle over `ℂ`. -/
 theorem continuous_mulPairing (c₁ c₂ : ℝ) :
     Continuous
@@ -1131,9 +1211,11 @@ theorem continuous_mulPairing (c₁ c₂ : ℝ) :
         dsimp only; rw [hom_trivializationAt_apply, inCoordinates_apply_eq₂
           (E₁ := ExpWeightedLine c₁) (E₂ := ExpWeightedLine c₁)
           (E₃ := ExpWeightedLine c₂) (by simp) (by simp) (by simp)]; simp
+
 /-- `mulPairing c₁ c₂` is symmetric in its two fiber arguments. -/
 theorem isSymmetric_mulPairing (c₁ c₂ : ℝ) : IsSymmetricBundleBilin (mulPairing c₁ c₂) :=
   fun _ _ _ ↦ ExpWeightedLine.ext (by simp [mul_comm])
+
 /-- Exact `bilinTwistedCurvatureRatio` of `gaussianChernCov c₁` under `mulPairing c₁ c₂`. -/
 theorem bilinTwistedCurvatureRatio_gaussianChernCov (c₁ c₂ : ℝ) (z : ℂ)
     {ξ : ExpWeightedLine c₁ z} (hξ : ξ.val ≠ 0) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
@@ -1147,6 +1229,7 @@ theorem bilinTwistedCurvatureRatio_gaussianChernCov (c₁ c₂ : ℝ) (z : ℂ)
   rw [bilinTwistedCurvatureRatio_eq_iff (finrank_eq_one c₂) (gaussianChernCov c₁)
       (mulPairing c₁ c₂) hne,
     I_smul_curvatureTensor_gaussianChernCov, map_smul, _root_.smul_apply]
+
 /-- `(gaussianChernCov c, gaussianChernCov (2 * c))` satisfies `IsCovariantBilinearMap`. -/
 theorem isCovariantBilinearMap_gaussianChernCov (c : ℝ) :
     IsCovariantBilinearMap (gaussianChernCov c) (gaussianChernCov (2 * c))
@@ -1182,6 +1265,7 @@ private lemma gaussian_section_lower_bound {a c₁ c₂ : ℝ} (hcle : a * c₁ 
   nlinarith [mul_nonneg (mul_nonneg (mul_nonneg two_pos.le
     (Complex.normSq_nonneg (NormedSpace.fromTangentSpace (𝕜 := ℝ) z v))) (sq_nonneg ‖ζ‖))
     (sq_nonneg ‖(⟨1⟩ : ExpWeightedLine c₁ z)‖)]
+
 /-- Gaussian instantiation of horizontal-slice Griffiths semipositivity transfer
 (`a * c₁ ≤ c₂`). -/
 theorem isGriffithsSemipositiveOn_gaussianChernCov_of_le {a c₁ c₂ : ℝ} (ha : 0 < a)
@@ -1191,6 +1275,7 @@ theorem isGriffithsSemipositiveOn_gaussianChernCov_of_le {a c₁ c₂ : ℝ} (ha
   isGriffithsSemipositiveOn_of_section_lower_bound (fun z : ℂ ↦ z) (fun _ v ↦ v)
     (fun _ ↦ ⟨1⟩) (fun _ h0 ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (congrArg ExpWeightedLine.val h0))
     ha (gaussian_section_lower_bound hcle) h₁
+
 /-- Gaussian instantiation of horizontal-slice strict Griffiths positivity transfer. -/
 theorem isGriffithsPositiveAt_gaussianChernCov_of_le {a c₁ c₂ : ℝ} (ha : 0 < a)
     (hcle : a * c₁ ≤ c₂) {z : ℂ}
@@ -1200,6 +1285,7 @@ theorem isGriffithsPositiveAt_gaussianChernCov_of_le {a c₁ c₂ : ℝ} (ha : 0
     (fun _ hv ↦ hv) ⟨1⟩
     (fun h0 ↦ (one_ne_zero : (1 : ℂ) ≠ 0) (congrArg ExpWeightedLine.val h0)) ha
     (gaussian_section_lower_bound hcle z) h₁
+
 /-- Non-vacuity and sharpness witness on `ℂ`: `gaussianChernCov 2` is strictly Griffiths positive
 at `0`, whereas `gaussianChernCov (-1)` is not even Griffiths semipositive at `0`. -/
 theorem gaussianChernCov_pos_and_neg_witness :

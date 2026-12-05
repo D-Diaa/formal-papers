@@ -40,8 +40,10 @@ section SingularValueFrames
 local notation "Euc" => EuclideanSpace ℂ
 private def rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) : Matrix (Fin p) (Fin q) ℂ :=
   Matrix.of fun i j ↦ u.ofLp i * conj (v.ofLp j)
+
 private lemma rankOne_conjTranspose {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) :
     (rankOne u v)ᴴ = rankOne v u := by ext j i; simp [rankOne, conjTranspose_apply, mul_comm]
+
 private lemma rankOne_mul_conjTranspose {p q r : ℕ} (u₁ : Euc (Fin p)) (v₁ : Euc (Fin q))
     (u₂ : Euc (Fin r)) (v₂ : Euc (Fin q)) :
     rankOne u₁ v₁ * (rankOne u₂ v₂)ᴴ = inner ℂ v₁ v₂ • rankOne u₁ u₂ := by
@@ -50,17 +52,20 @@ private lemma rankOne_mul_conjTranspose {p q r : ℕ} (u₁ : Euc (Fin p)) (v₁
     smul_eq_mul, Complex.star_def, map_mul, conj_conj, PiLp.inner_apply, RCLike.inner_apply,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma rankOne_triple_mul {p q : ℕ} (u₁ u₂ u₃ : Euc (Fin p)) (v₁ v₂ v₃ : Euc (Fin q)) :
     rankOne u₁ v₁ * (rankOne u₂ v₂)ᴴ * rankOne u₃ v₃ =
       (inner ℂ v₁ v₂ * inner ℂ u₂ u₃) • rankOne u₁ v₃ := by
   have hr : rankOne u₃ v₃ = (rankOne v₃ u₃)ᴴ := (rankOne_conjTranspose v₃ u₃).symm
   rw [rankOne_mul_conjTranspose, Matrix.smul_mul, hr, rankOne_mul_conjTranspose, smul_smul]
+
 private lemma toEuclideanLin_rankOne {p q : ℕ} (u : Euc (Fin p)) (v x : Euc (Fin q)) :
     (rankOne u v).toEuclideanLin x = inner ℂ v x • u := by
   ext i
   simp only [toLpLin_apply, Matrix.mulVec, dotProduct, rankOne, Matrix.of_apply, PiLp.smul_apply,
     smul_eq_mul, PiLp.inner_apply, RCLike.inner_apply, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma norm_toMatrix_symm_rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc (Fin q)) :
     ‖(toMatrix p q).symm (rankOne u v)‖ = ‖u‖ * ‖v‖ := by
   have htr : ((rankOne u v)ᴴ * rankOne u v).trace = ((‖u‖ ^ 2 * ‖v‖ ^ 2 : ℝ) : ℂ) := by
@@ -76,6 +81,7 @@ private lemma norm_toMatrix_symm_rankOne {p q : ℕ} (u : Euc (Fin p)) (v : Euc 
     linear_combination -(ofReal_injective h)
   nlinarith [norm_nonneg ((toMatrix p q).symm (rankOne u v)), mul_nonneg (norm_nonneg u)
     (norm_nonneg v)]
+
 private lemma toEuclideanLin_sum_smul {r s m : ℕ} (c : Fin m → ℂ)
     (A : Fin m → Matrix (Fin r) (Fin s) ℂ) (x : Euc (Fin s)) :
     (∑ i, c i • A i).toEuclideanLin x = ∑ i, c i • (A i).toEuclideanLin x := by
@@ -85,6 +91,7 @@ private lemma toEuclideanLin_sum_smul {r s m : ℕ} (c : Fin m → ℂ)
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma exists_svd_of_le {p q : ℕ} (hpq : p ≤ q) (M : Matrix (Fin p) (Fin q) ℂ) :
     ∃ (u : Fin p → Euc (Fin p)) (v : Fin p → Euc (Fin q)) (s : Fin p → ℝ),
       Orthonormal ℂ u ∧ Orthonormal ℂ v ∧ (∀ i, 0 ≤ s i) ∧
@@ -200,6 +207,7 @@ private lemma exists_svd_of_le {p q : ℕ} (hpq : p ≤ q) (M : Matrix (Fin p) (
           exact mul_lt_of_lt_one_left (sq_pos_of_pos (norm_pos_iff.mpr hi₀)) hsi₀
       have hlt_sq : ‖M.toEuclideanLin x‖ ^ 2 < ‖x‖ ^ 2 := by linarith
       by_contra hge; push Not at hge; nlinarith [norm_nonneg (M.toEuclideanLin x), norm_nonneg x]
+
 /-- Singular-value minimal-tripotent decomposition on `EuclideanSpace ℂ (Fin p × Fin q)`: every
 `Z` decomposes along a pairwise box-orthogonal frame of `min p q` unit tripotents with nonnegative
 singular values `s i`, and `Z ∈ matrixBall p q ↔ ∀ i, s i < 1`. -/
@@ -263,6 +271,7 @@ local notation "LF" => TauCeti.leviForm
 private lemma cfc_sqrt_one (n : ℕ) : CFC.sqrt (1 : Matrix (Fin n) (Fin n) ℂ) = 1 :=
   (CFC.sqrt_eq_iff (1 : Matrix (Fin n) (Fin n) ℂ) 1 Matrix.PosSemidef.one.nonneg
     Matrix.PosSemidef.one.nonneg).mpr (Matrix.mul_one 1)
+
 private lemma posSemidef_fromBlocks_zero {p q : ℕ} {A : Matrix (Fin p) (Fin p) ℂ}
     {D : Matrix (Fin q) (Fin q) ℂ} (hA : A.PosSemidef) (hD : D.PosSemidef) :
     (Matrix.fromBlocks A 0 0 D).PosSemidef := by
@@ -275,6 +284,7 @@ private lemma posSemidef_fromBlocks_zero {p q : ℕ} {A : Matrix (Fin p) (Fin p)
     rw [hSH]; simp [S, Matrix.fromBlocks_multiply, CFC.sqrt_mul_sqrt_self A hA.nonneg,
       CFC.sqrt_mul_sqrt_self D hD.nonneg]
   exact hS2 ▸ Matrix.posSemidef_conjTranspose_mul_self S
+
 private lemma cfc_sqrt_props {n : ℕ} {P : Matrix (Fin n) (Fin n) ℂ} (hP : P.PosDef) :
     (CFC.sqrt P).PosSemidef ∧ (CFC.sqrt P).IsHermitian ∧ CFC.sqrt P * CFC.sqrt P = P ∧
       IsUnit (CFC.sqrt P).det ∧ conj (CFC.sqrt P).det = (CFC.sqrt P).det := by
@@ -287,6 +297,7 @@ private lemma cfc_sqrt_props {n : ℕ} {P : Matrix (Fin n) (Fin n) ℂ} (hP : P.
   have hconj : conj (CFC.sqrt P).det = (CFC.sqrt P).det :=
     conj_eq_iff_im.mpr (RCLike.nonneg_iff.mp hpsd.det_nonneg).2
   exact ⟨hpsd, hpsd.isHermitian, hsq, hu, hconj⟩
+
 private lemma defect_props {p q : ℕ} {A : Euc (Fin p × Fin q)} (hA : A ∈ matrixBall p q) :
     let a := toMatrix p q A
     let PL : Matrix (Fin p) (Fin p) ℂ := 1 - a * aᴴ
@@ -321,19 +332,23 @@ private lemma defect_props {p q : ℕ} {A : Euc (Fin p × Fin q)} (hA : A ∈ ma
   exact ⟨hDL_H, hDR_H, hDL_sq, hDR_sq, hDL_u, hDR_u,
     by rw [← hDL_sq, det_mul]; exact hDL_u.mul hDL_u,
     by rw [← hDR_sq, det_mul]; exact hDR_u.mul hDR_u, hDR_c, hinter⟩
+
 /-- Potapov–Hua involutive Möbius transformation on `matrixBall p q` sending `A ↦ 0` and `0 ↦ A`. -/
 noncomputable def matrixMobius (p q : ℕ) (A Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     EuclideanSpace ℂ (Fin p × Fin q) := (toMatrix p q).symm
   ((CFC.sqrt (1 - toMatrix p q A * (toMatrix p q A)ᴴ))⁻¹ * (toMatrix p q A - toMatrix p q Z) *
     (1 - (toMatrix p q A)ᴴ * toMatrix p q Z)⁻¹ * CFC.sqrt (1 - (toMatrix p q A)ᴴ * toMatrix p q A))
+
 /-- Definitional unfolding of `Complex.matrixMobius`. -/
 theorem matrixMobius_def (p q : ℕ) (A Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixMobius p q A Z = (toMatrix p q).symm
       ((CFC.sqrt (1 - toMatrix p q A * (toMatrix p q A)ᴴ))⁻¹ * (toMatrix p q A - toMatrix p q Z) *
         (1 - (toMatrix p q A)ᴴ * toMatrix p q Z)⁻¹ *
           CFC.sqrt (1 - (toMatrix p q A)ᴴ * toMatrix p q A)) := by rfl
+
 @[simp] theorem matrixMobius_self (p q : ℕ) (A : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixMobius p q A A = 0 := by simp [matrixMobius_def, Matrix.mul_zero, Matrix.zero_mul]
+
 @[simp] theorem matrixMobius_zero_left (p q : ℕ) (Z : EuclideanSpace ℂ (Fin p × Fin q)) :
     matrixMobius p q 0 Z = -Z := by
   have h1p : (1 : Matrix (Fin p) (Fin p) ℂ)⁻¹ = 1 := by simp
@@ -341,6 +356,7 @@ theorem matrixMobius_def (p q : ℕ) (A Z : EuclideanSpace ℂ (Fin p × Fin q))
   rw [matrixMobius_def]; simp only [map_zero, Matrix.conjTranspose_zero, Matrix.zero_mul,
     sub_zero, zero_sub, cfc_sqrt_one, h1p, h1q, Matrix.one_mul, Matrix.mul_one, map_neg,
     toMatrix_symm_toMatrix]
+
 /-- For `A ∈ matrixBall p q`, `matrixMobius p q A 0 = A`. -/
 @[simp] theorem matrixMobius_zero_right {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) : matrixMobius p q A 0 = A := by
@@ -349,6 +365,7 @@ theorem matrixMobius_def (p q : ℕ) (A Z : EuclideanSpace ℂ (Fin p × Fin q))
   rw [matrixMobius_def]; simp only [map_zero, sub_zero, Matrix.mul_zero, h1q, Matrix.mul_one]
   rw [Matrix.mul_assoc, ← hinter, ← Matrix.mul_assoc, nonsing_inv_mul _ hDL_u, Matrix.one_mul,
     toMatrix_symm_toMatrix]
+
 private lemma isUnit_det_one_sub_conjTranspose_mul {p q : ℕ}
     {A Z : Euc (Fin p × Fin q)} (hA : A ∈ matrixBall p q) (hZ : Z ∈ matrixBall p q) :
     IsUnit (1 - (toMatrix p q A)ᴴ * toMatrix p q Z).det := by
@@ -368,6 +385,7 @@ private lemma isUnit_det_one_sub_conjTranspose_mul {p q : ℕ}
       exact mem_matrixBall_iff_posDef_conjTranspose_mul.mp hA
     have hx_lt := mem_matrixBall_iff_norm_toEuclideanLin_lt.mp hAH_ball y hy_ne
     rw [toMatrix_toMatrix_symm, ← hv_eq] at hx_lt; linarith
+
 private lemma mobius_gram_identity {p q : ℕ} {A Z : Euc (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) (hZ : Z ∈ matrixBall p q) :
     let a := toMatrix p q A; let z := toMatrix p q Z; let w := toMatrix p q (matrixMobius p q A Z)
@@ -440,6 +458,7 @@ private lemma mobius_gram_identity {p q : ℕ} {A Z : Euc (Fin p × Fin q)}
   calc 1 - wᴴ * w = Qᴴ * (Mᴴ * PR⁻¹ * M) * Q - (Qᴴ * (aᴴ - zᴴ) * DL⁻¹) * (DL⁻¹ * (a - z) * Q) := by
         rw [← h1_eq, hwH, hw_eq, show Q = M⁻¹ * DR from rfl]; simp only [Matrix.mul_assoc]
     _ = Qᴴ * (1 - zᴴ * z) * Q := by rw [hmul, ← Matrix.sub_mul, ← Matrix.mul_sub, hmid]
+
 /-- Fundamental Potapov–Hua generic-norm identity:
 `N(g_A(Z), g_A(Z)) = N(A, A) * N(Z, Z) / ‖det(1 - Aᴴ Z)‖ ^ 2`. -/
 theorem matrixGenericNorm_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fin p × Fin q)}
@@ -463,6 +482,7 @@ theorem matrixGenericNorm_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fi
     det_mul, det_mul, mul_right_comm _ _ Q.det, hQdet,
     ← matrixGenericNorm_eq_det_one_sub_conjTranspose_mul p q Z Z]
   ring
+
 /-- For `A ∈ matrixBall p q`, `matrixMobius p q A` maps `matrixBall p q` into itself. -/
 theorem mapsTo_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) :
@@ -476,6 +496,7 @@ theorem mapsTo_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)
     Matrix.IsUnit.posDef_star_left_conjugate_iff hQ,
     ← mem_matrixBall_iff_posDef_conjTranspose_mul]
   exact hZ
+
 private lemma contDiffAt_det_matrix {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {r : ℕ} {n : WithTop ℕ∞}
     {F : X → Matrix (Fin r) (Fin r) ℂ} {x₀ : X}
@@ -488,6 +509,7 @@ private lemma contDiffAt_det_matrix {𝕜 X : Type*} [NontriviallyNormedField �
   rw [heq]
   exact ContDiffAt.sum fun σ _ ↦ contDiffAt_const.mul
     (contDiffAt_prod fun i _ ↦ hF (σ i) i)
+
 private lemma contDiffAt_mul_matrix {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {r s t : ℕ} {n : WithTop ℕ∞}
     {F : X → Matrix (Fin r) (Fin s) ℂ} {G : X → Matrix (Fin s) (Fin t) ℂ} {x₀ : X}
@@ -495,6 +517,7 @@ private lemma contDiffAt_mul_matrix {𝕜 X : Type*} [NontriviallyNormedField �
     (hG : ∀ j k, ContDiffAt 𝕜 n (fun x ↦ G x j k) x₀) (i : Fin r) (k : Fin t) :
     ContDiffAt 𝕜 n (fun x ↦ (F x * G x) i k) x₀ := by
   simp only [Matrix.mul_apply]; exact ContDiffAt.sum fun j _ ↦ (hF i j).mul (hG j k)
+
 private lemma contDiffAt_inv_matrix {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
     [NormedAddCommGroup X] [NormedSpace 𝕜 X] {r : ℕ} {n : WithTop ℕ∞}
     {F : X → Matrix (Fin r) (Fin r) ℂ} {x₀ : X}
@@ -508,6 +531,7 @@ private lemma contDiffAt_inv_matrix {𝕜 X : Type*} [NontriviallyNormedField �
   rw [heq]
   refine ((contDiffAt_det_matrix hF).inv hu.ne_zero).mul (contDiffAt_det_matrix fun a b ↦ ?_)
   by_cases ha : a = j <;> simp [contDiffAt_const, ha, hF]
+
 private lemma matrix_eq_sum_single {p q : ℕ} (B : Matrix (Fin p) (Fin q) ℂ) :
     B = ∑ idx : Fin p × Fin q, B idx.1 idx.2 • Matrix.single idx.1 idx.2 (1 : ℂ) := by
   ext i j; simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
@@ -517,8 +541,10 @@ private lemma matrix_eq_sum_single {p q : ℕ} (B : Matrix (Fin p) (Fin q) ℂ) 
     have hne : ¬(a = i ∧ b = j) := fun h ↦ hab (Prod.ext h.1 h.2)
     simp [Matrix.single, hne]
   · simp
+
 private noncomputable abbrev eucProj (p q : ℕ) (x : Fin p × Fin q) :
     Euc (Fin p × Fin q) →L[ℂ] ℂ := EuclideanSpace.proj x
+
 /-- For `A, Z ∈ matrixBall p q`, `matrixMobius p q A` is `C^n` over `ℂ` at `Z`. -/
 theorem contDiffAt_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) (hZ : Z ∈ matrixBall p q) {n : WithTop ℕ∞} :
@@ -548,11 +574,13 @@ theorem contDiffAt_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fin p × 
     rw [Finset.sum_eq_single x (fun y _ hy ↦ by simp [Ne.symm hy]) (by simp)]; simp [a, DL, DR, M]
   rw [hsum]
   exact ContDiffAt.sum fun idx _ ↦ (h3 idx.1 idx.2).smul contDiffAt_const
+
 /-- For `A ∈ matrixBall p q`, `matrixMobius p q A` is complex differentiable on `matrixBall p q`. -/
 theorem differentiableOn_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) :
     DifferentiableOn ℂ (matrixMobius p q A) (matrixBall p q) := fun _ hZ ↦
   ((contDiffAt_matrixMobius hA hZ (n := 1)).differentiableAt one_ne_zero).differentiableWithinAt
+
 /-- Involution law `matrixMobius p q A (matrixMobius p q A Z) = Z` on `matrixBall p q`. -/
 @[simp] theorem matrixMobius_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) (hZ : Z ∈ matrixBall p q) :
@@ -609,6 +637,7 @@ theorem differentiableOn_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin p
       ← Matrix.mul_assoc M⁻¹ M, nonsing_inv_mul _ hM_u, Matrix.one_mul, nonsing_inv_mul _ hDR_u,
       Matrix.mul_one, ← Matrix.mul_assoc DL⁻¹, nonsing_inv_mul _ hDL_u, Matrix.one_mul],
     toMatrix_symm_toMatrix]
+
 /-- For every `A ∈ matrixBall p q`, `matrixMobius p q A` is a biholomorphic automorphism of
 `matrixBall p q`. -/
 theorem isBiholomorphicOn_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)}
@@ -617,6 +646,7 @@ theorem isBiholomorphicOn_matrixMobius {p q : ℕ} {A : EuclideanSpace ℂ (Fin 
   IsBiholomorphicOn.of_inv (differentiableOn_matrixMobius hA) (differentiableOn_matrixMobius hA)
     (mapsTo_matrixMobius hA) (mapsTo_matrixMobius hA) (fun _ hZ ↦ matrixMobius_matrixMobius hA hZ)
     (fun _ hZ ↦ matrixMobius_matrixMobius hA hZ)
+
 /-- Kähler–Bergman metric invariance under Potapov–Hua Möbius automorphisms on `matrixBall p q`. -/
 theorem leviForm_matrixPotential_matrixMobius {p q : ℕ} {A Z : EuclideanSpace ℂ (Fin p × Fin q)}
     (hA : A ∈ matrixBall p q) (hZ : Z ∈ matrixBall p q)
@@ -679,6 +709,7 @@ theorem leviForm_matrixPotential_matrixMobius {p q : ℕ} {A Z : EuclideanSpace 
       ((isOpen_matrixBall p q).mem_nhds hZ)).of_le (by simp)) hgre,
     TauCeti.leviForm_re_eq_zero hg_cd]
   simp
+
 /-- Strict plurisubharmonicity (Kähler positivity) of `matrixPotential p q` on `matrixBall p q`. -/
 theorem re_leviForm_matrixPotential_pos {p q : ℕ} {Z V : EuclideanSpace ℂ (Fin p × Fin q)}
     (hZ : Z ∈ matrixBall p q) (hV : V ≠ 0) :
@@ -701,6 +732,7 @@ theorem re_leviForm_matrixPotential_pos {p q : ℕ} {Z V : EuclideanSpace ℂ (F
     rw [hid_ev.fderiv_eq, fderiv_id]; rfl
   rw [hcomp_fd, ContinuousLinearMap.comp_apply, h0, map_zero] at hid_fd
   exact hid_fd.symm
+
 private lemma toMatrix_fderiv_matrixMobius_self {p q : ℕ}
     {A : Euc (Fin p × Fin q)} (hA : A ∈ matrixBall p q) (U : Euc (Fin p × Fin q)) :
     toMatrix p q (fderiv ℂ (matrixMobius p q A) A U) =
@@ -761,6 +793,7 @@ private lemma toMatrix_fderiv_matrixMobius_self {p q : ℕ}
   simp only [toMatrix_apply, Matrix.mul_sum, Matrix.sum_mul, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun idx _ ↦ congrArg Neg.neg ?_
   simp only [Prod.mk.eta, DL, DR, a, Matrix.mul_smul, Matrix.smul_mul]
+
 /-- Squared modulus of the complex Jacobian determinant of `matrixMobius p q A` at `A`:
 `‖det d(g_A)_A‖ ^ 2 = (Re N(A, A)) ^ (-(p + q : ℝ))`. -/
 theorem norm_det_fderiv_matrixMobius_sq {p q : ℕ} {A : EuclideanSpace ℂ (Fin p × Fin q)}
@@ -800,6 +833,7 @@ theorem norm_det_fderiv_matrixMobius_sq {p q : ℕ} {A : EuclideanSpace ℂ (Fin
   have hexp : (-(p + q : ℝ)) = -(((p + q : ℕ) : ℝ)) := by push_cast; ring
   rw [hexp, Real.rpow_neg hA_pos.le, Real.rpow_natCast]
   exact eq_inv_of_mul_eq_one_left hnorm_prod
+
 private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {g : X → ℝ}
     (hg : ContDiffAt ℝ 2 g 0) {Φ : X → ℝ → ℝ} {c : X → ℝ} (hΦ : ∀ W, ContDiffAt ℝ 2 (Φ W) 0)
     (hd : ∀ W, HasDerivAt (Φ W) (c W) 0) (hray : ∀ W (t : ℝ), g (t • W) = Φ W (t ^ 2)) (U : X) :
@@ -818,6 +852,7 @@ private lemma re_lf_ray_sq {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X
     simp only [map_zero, zero_add, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h2
     linarith [h1.symm.trans (congrArg (fun k ↦ iteratedDeriv 2 k 0) hcomp |>.trans h2)]
   rw [TauCeti.re_leviForm_apply, hdir U, hdir (I • U)]; ring
+
 private lemma contDiffAt_trace_re {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {r : ℕ}
     {n : WithTop ℕ∞} {F : X → Matrix (Fin r) (Fin r) ℂ} {x₀ : X}
     (hF : ∀ i j, ContDiffAt ℝ n (fun x ↦ F x i j) x₀) :
@@ -825,6 +860,7 @@ private lemma contDiffAt_trace_re {X : Type*} [NormedAddCommGroup X] [NormedSpac
   have heq : (fun x ↦ (F x).trace.re) = fun x ↦ ∑ j : Fin r, (reCLM ∘ fun x ↦ F x j j) x := by
     ext x; simp [Matrix.trace, Complex.re_sum]
   rw [heq]; exact ContDiffAt.sum fun j _ ↦ reCLM.contDiff.contDiffAt.comp x₀ (hF j j)
+
 private lemma hasDerivAt_const_add_mul {Φ K : ℝ → ℝ} {c₀ : ℝ} (hK : ContinuousAt K 0)
     (hev : Φ =ᶠ[𝓝 0] fun s ↦ c₀ + s * K s) : HasDerivAt Φ (K 0) 0 := by
   have h1 : HasDerivAt (fun s : ℝ ↦ c₀ + s * K s) (K 0) 0 := by
@@ -834,6 +870,7 @@ private lemma hasDerivAt_const_add_mul {Φ K : ℝ → ℝ} {c₀ : ℝ} (hK : C
     simp only [zero_add, zero_mul, add_zero, smul_eq_mul, add_sub_cancel_left]
     exact (inv_mul_cancel_left₀ ht0 (K t)).symm
   exact h1.congr_of_eventuallyEq hev
+
 /-- Fourth-order origin Levi curvature of `matrixPotential p q`:
 `Re (LF (Z ↦ Re (LF φ Z V V)) 0 U U) = Re ⟪V, {U, U, V}⟫_ℂ`. -/
 theorem re_leviForm_leviForm_matrixPotential_zero (p q : ℕ)

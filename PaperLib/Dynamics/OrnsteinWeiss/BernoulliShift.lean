@@ -84,6 +84,7 @@ private lemma sum_negMulLog_prod_fin {α : Type*} [Fintype α] {w : α → ℝ}
       rw [← Fintype.prod_sum (fun (_ : Fin n) (a : α) ↦ w a)]; simp [hw]
     simp_rw [hstep, sum_add_distrib, ← sum_mul, hp1, one_mul, ← mul_sum, ← sum_mul, hw, one_mul,
       ih, Nat.cast_add, Nat.cast_one]; ring
+
 private lemma sum_negMulLog_prod {ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α] {w : α → ℝ}
     (hw : ∑ a : α, w a = 1) :
     ∑ u : ι → α, Real.negMulLog (∏ i : ι, w (u i)) =
@@ -94,6 +95,7 @@ private lemma sum_negMulLog_prod {ι α : Type*} [Fintype ι] [DecidableEq ι] [
     fun u ↦ congrArg Real.negMulLog <| Fintype.prod_equiv e (fun i ↦ w (u i))
       (fun j ↦ w (Equiv.arrowCongr e (.refl α) u j)) fun i ↦ by simp [Equiv.arrowCongr_apply]]
   exact sum_negMulLog_prod_fin hw (Fintype.card ι)
+
 private lemma partitionEntropy_ofFibers {X κ : Type*} [MeasurableSpace X] [Fintype κ]
     (μ : Measure X) (g : X → κ) :
     partitionEntropy μ (Finpartition.ofFibers g) =
@@ -108,6 +110,7 @@ private lemma partitionEntropy_ofFibers {X κ : Type*} [MeasurableSpace X] [Fint
     exact ⟨x, by simpa using hx ▸ rfl⟩]
   exact sum_erase_empty_image Finset.univ (fun w : κ ↦ g ⁻¹' {w})
     (fun _ _ _ _ hne ↦ (Set.disjoint_singleton.mpr hne).preimage g) _ (by simp [Measure.real])
+
 private lemma shannonEntropy_uniformOn_univ {K : Type*} [Fintype K] [Nonempty K]
     [MeasurableSpace K] [DiscreteMeasurableSpace K] :
     (∑ a : K, Real.negMulLog ((uniformOn (Set.univ : Set K)).real {a})) =
@@ -118,6 +121,7 @@ private lemma shannonEntropy_uniformOn_univ {K : Type*} [Fintype K] [Nonempty K]
   simp_rw [hpt, Real.negMulLog, Real.log_inv, mul_neg, neg_mul, neg_neg, sum_const, card_univ,
     nsmul_eq_mul, ← mul_assoc,
     mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero : (Fintype.card K : ℝ) ≠ 0), one_mul]
+
 private lemma abs_measureReal_sub_le_symmDiff {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {A B : Set X} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     |μ.real A - μ.real B| ≤ μ.real (A ∆ B) :=
@@ -140,22 +144,29 @@ namespace BernoulliShift
 
 /-- Equivalence packaging a function `G → K` as an element of `BernoulliShift G K`. -/
 def ofFn {G K : Type*} : (G → K) ≃ BernoulliShift G K := Equiv.refl (G → K)
+
 /-- Coercion of a configuration `ω : BernoulliShift G K` to its underlying function `G → K`. -/
 instance {G K : Type*} : CoeFun (BernoulliShift G K) (fun _ ↦ G → K) := ⟨ofFn.symm⟩
+
 /-- Configurations in `BernoulliShift G K` are determined by their coordinate values. -/
 @[ext] theorem ext {G K : Type*} {ω₁ ω₂ : BernoulliShift G K} (h : ∀ g : G, ω₁ g = ω₂ g) :
     ω₁ = ω₂ := funext h
+
 @[simp, grind =] lemma ofFn_apply {G K : Type*} (f : G → K) (g : G) : ofFn f g = f g := rfl
+
 @[simp, grind =] lemma ofFn_symm_apply {G K : Type*} (ω : BernoulliShift G K) (g : G) :
     ofFn.symm ω g = ω g := rfl
+
 @[simp] lemma ofFn_coe {G K : Type*} (ω : BernoulliShift G K) : ofFn (ω : G → K) = ω := rfl
 
 /-- `BernoulliShift G K` is nonempty whenever the alphabet `K` is nonempty. -/
 instance {G K : Type*} [Nonempty K] : Nonempty (BernoulliShift G K) :=
   inferInstanceAs (Nonempty (G → K))
+
 /-- Product measurable space `𝓑_K^{⊗ G}` on `BernoulliShift G K`. -/
 instance {G K : Type*} [MeasurableSpace K] : MeasurableSpace (BernoulliShift G K) :=
   inferInstanceAs (MeasurableSpace (G → K))
+
 /-- For countable `G` and standard Borel `K`, `BernoulliShift G K` is a standard Borel space. -/
 instance {G K : Type*} [Countable G] [MeasurableSpace K] [StandardBorelSpace K] :
     StandardBorelSpace (BernoulliShift G K) := inferInstanceAs (StandardBorelSpace (G → K))
@@ -163,14 +174,17 @@ instance {G K : Type*} [Countable G] [MeasurableSpace K] [StandardBorelSpace K] 
 /-- Measurable equivalence identifying `BernoulliShift G K` with the product space `G → K`. -/
 def measurableEquivPi (G K : Type*) [MeasurableSpace K] : BernoulliShift G K ≃ᵐ (G → K) :=
   MeasurableEquiv.refl (G → K)
+
 @[simp, grind =] lemma measurableEquivPi_apply {G K : Type*} [MeasurableSpace K]
     (ω : BernoulliShift G K) (g : G) : measurableEquivPi G K ω g = ω g := rfl
+
 @[simp, grind =] lemma measurableEquivPi_symm_apply {G K : Type*} [MeasurableSpace K]
     (f : G → K) (g : G) : (measurableEquivPi G K).symm f g = f g := rfl
 
 /-- Evaluation at coordinate `g : G` is measurable on `BernoulliShift G K`. -/
 @[fun_prop] theorem measurable_eval {G K : Type*} [MeasurableSpace K] (g : G) :
     Measurable (fun ω : BernoulliShift G K ↦ ω g) := measurable_pi_apply g
+
 /-- A map into `BernoulliShift G K` built via `ofFn` is measurable when all coordinates are. -/
 theorem measurable_ofFn_comp {α G K : Type*} [MeasurableSpace α] [MeasurableSpace K]
     {f : α → G → K} (hf : ∀ g : G, Measurable fun a ↦ f a g) :
@@ -179,8 +193,10 @@ theorem measurable_ofFn_comp {α G K : Type*} [MeasurableSpace α] [MeasurableSp
 /-- Infinite product probability measure `ν^{⊗ G}` on `BernoulliShift G K`. -/
 noncomputable def measure (G : Type*) {K : Type*} [MeasurableSpace K] (ν : Measure K) :
     Measure (BernoulliShift G K) := show Measure (G → K) from Measure.infinitePi fun _ : G ↦ ν
+
 lemma measure_def (G : Type*) {K : Type*} [MeasurableSpace K] (ν : Measure K) :
     measure G ν = (show Measure (G → K) from Measure.infinitePi fun _ : G ↦ ν) := rfl
+
 /-- The infinite product `measure G ν` of a probability measure `ν` is a probability measure. -/
 instance {G K : Type*} [MeasurableSpace K] (ν : Measure K) [IsProbabilityMeasure ν] :
     IsProbabilityMeasure (measure G ν) :=
@@ -203,8 +219,10 @@ instance {G K : Type*} [Group G] : MulAction G (BernoulliShift G K) where
   smul g ω := ofFn fun h ↦ ω (g⁻¹ * h)
   one_smul ω := by ext h; change ω (1⁻¹ * h) = ω h; simp
   mul_smul g₁ g₂ ω := by ext h; change ω ((g₁ * g₂)⁻¹ * h) = ω (g₂⁻¹ * (g₁⁻¹ * h)); simp [mul_assoc]
+
 @[simp, grind =] lemma smul_apply {G K : Type*} [Group G] (g : G) (ω : BernoulliShift G K) (h : G) :
     (g • ω) h = ω (g⁻¹ * h) := rfl
+
 /-- Left shift by each `g : G` is measurable with respect to the product σ-algebra. -/
 instance {G K : Type*} [Group G] [MeasurableSpace K] :
     MeasurableConstSMul G (BernoulliShift G K) where
@@ -221,16 +239,22 @@ instance {G K : Type*} [Group G] [MeasurableSpace K] (ν : Measure K) [IsProbabi
 /-- Coordinatewise pushforward `Ω_G(K) → Ω_G(L)` induced by a base map `f : K → L`. -/
 def mapBase (G : Type*) {K L : Type*} (f : K → L) (ω : BernoulliShift G K) :
     BernoulliShift G L := ofFn fun h ↦ f (ω h)
+
 lemma mapBase_def (G : Type*) {K L : Type*} (f : K → L) (ω : BernoulliShift G K) :
     mapBase G f ω = ofFn fun h ↦ f (ω h) := rfl
+
 @[simp, grind =] lemma mapBase_apply {G K L : Type*} (f : K → L) (ω : BernoulliShift G K) (h : G) :
     mapBase G f ω h = f (ω h) := rfl
+
 @[simp] lemma mapBase_id {G K : Type*} (ω : BernoulliShift G K) : mapBase G id ω = ω := rfl
+
 @[simp] lemma mapBase_comp {G K L M : Type*} (g : L → M) (f : K → L) (ω : BernoulliShift G K) :
     mapBase G (g ∘ f) ω = mapBase G g (mapBase G f ω) := rfl
+
 /-- `mapBase G f` commutes strictly with the left `G`-shift action. -/
 @[simp, grind =] theorem mapBase_smul {G K L : Type*} [Group G] (f : K → L) (g : G)
     (ω : BernoulliShift G K) : mapBase G f (g • ω) = g • mapBase G f ω := rfl
+
 /-- `mapBase G f` is measurable whenever `f : K → L` is measurable. -/
 theorem measurable_mapBase {G K L : Type*} [MeasurableSpace K] [MeasurableSpace L]
     {f : K → L} (hf : Measurable f) : Measurable (mapBase G f) :=
@@ -263,16 +287,21 @@ def prodEquiv (G K L : Type*) [MeasurableSpace K] [MeasurableSpace L] :
   measurable_toFun := (measurable_mapBase measurable_fst).prodMk (measurable_mapBase measurable_snd)
   measurable_invFun := measurable_ofFn_comp fun h ↦
     ((measurable_eval h).comp measurable_fst).prodMk ((measurable_eval h).comp measurable_snd)
+
 lemma prodEquiv_apply {G K L : Type*} [MeasurableSpace K] [MeasurableSpace L]
     (ω : BernoulliShift G (K × L)) :
     prodEquiv G K L ω = (mapBase G Prod.fst ω, mapBase G Prod.snd ω) := rfl
+
 @[simp, grind =] lemma prodEquiv_fst {G K L : Type*} [MeasurableSpace K] [MeasurableSpace L]
     (ω : BernoulliShift G (K × L)) : (prodEquiv G K L ω).1 = mapBase G Prod.fst ω := rfl
+
 @[simp, grind =] lemma prodEquiv_snd {G K L : Type*} [MeasurableSpace K] [MeasurableSpace L]
     (ω : BernoulliShift G (K × L)) : (prodEquiv G K L ω).2 = mapBase G Prod.snd ω := rfl
+
 @[simp, grind =] lemma prodEquiv_symm_apply {G K L : Type*} [MeasurableSpace K] [MeasurableSpace L]
     (p : BernoulliShift G K × BernoulliShift G L) (h : G) :
     (prodEquiv G K L).symm p h = (p.1 h, p.2 h) := rfl
+
 /-- `prodEquiv G K L` is strictly `G`-equivariant for the diagonal left shift action. -/
 @[simp, grind =] theorem prodEquiv_smul {G K L : Type*} [Group G] [MeasurableSpace K]
     [MeasurableSpace L] (g : G) (ω : BernoulliShift G (K × L)) :
@@ -537,6 +566,7 @@ theorem isEssentiallyFree_of_exists_measure_lt_one {G K : Type*} [Group G] [Coun
 noncomputable def coordPartition (G : Type*) {K : Type*} [One G]
     (P₀ : Finpartition (Set.univ : Set K)) : Finpartition (Set.univ : Set (BernoulliShift G K)) :=
   P₀.preimage (fun ω ↦ ω 1)
+
 lemma coordPartition_def (G : Type*) {K : Type*} [One G] (P₀ : Finpartition (Set.univ : Set K)) :
     coordPartition G P₀ = P₀.preimage (fun ω ↦ ω 1) := rfl
 

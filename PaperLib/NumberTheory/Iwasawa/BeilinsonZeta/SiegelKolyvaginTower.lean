@@ -299,56 +299,69 @@ variable (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] [NumberField K]
 scoped instance instAddCommGroupIntegralDirectTwist :
     AddCommGroup (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) :=
   Equiv.addCommGroup ⟨IntegralDirectTwist.val, IntegralDirectTwist.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Underlying vector of `0 : IntegralDirectTwist` is `0`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_zero :
     (0 : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m).val = 0 := rfl
+
 /-- Underlying vector of `x + y` in `IntegralDirectTwist`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_add
     (x y : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying vector of `-x` in `IntegralDirectTwist`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_neg
     (x : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) : (-x).val = -x.val := rfl
+
 /-- Underlying vector of `x - y` in `IntegralDirectTwist`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_sub
     (x y : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) : (x - y).val = x.val - y.val := rfl
+
 /-- `𝔭.adicCompletionIntegers K`-module structure on `IntegralDirectTwist`. -/
 scoped instance instModuleIntIntegralDirectTwist :
     Module (𝔭.adicCompletionIntegers K) (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) :=
   AddEquiv.module (𝔭.adicCompletionIntegers K)
     ⟨⟨IntegralDirectTwist.val, IntegralDirectTwist.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Underlying vector of integral scalar multiplication on `IntegralDirectTwist`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_smul_int (c : 𝔭.adicCompletionIntegers K)
     (x : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) : (c • x).val = c • x.val := rfl
+
 /-- Induced product topology on `IntegralDirectTwist`. -/
 scoped instance instTopologicalSpaceIntegralDirectTwist :
     TopologicalSpace (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) :=
   TopologicalSpace.induced IntegralDirectTwist.val inferInstance
+
 /-- The coordinate map `IntegralDirectTwist.val` is topologically inducing. -/
 theorem IntegralDirectTwist.isInducing_val : Topology.IsInducing
     (IntegralDirectTwist.val : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m →
       (Fin 2 → 𝔭.adicCompletionIntegers K)) := ⟨rfl⟩
+
 /-- Topological additive group structure on `IntegralDirectTwist`. -/
 scoped instance instIsTopologicalAddGroupIntegralDirectTwist :
     IsTopologicalAddGroup (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) :=
   Topology.IsInducing.isTopologicalAddGroup
     (⟨⟨IntegralDirectTwist.val, rfl⟩, fun _ _ ↦ rfl⟩ : _ →+ (Fin 2 → 𝔭.adicCompletionIntegers K))
     (IntegralDirectTwist.isInducing_val p 𝔭 hp𝔭 ρO hρO_cont χ m)
+
 /-- Continuous integral scalar multiplication on `IntegralDirectTwist`. -/
 scoped instance instContinuousConstSMulIntIntegralDirectTwist :
     ContinuousConstSMul (𝔭.adicCompletionIntegers K)
       (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) where
   continuous_const_smul c :=
     continuous_induced_rng.mpr ((continuous_const_smul c).comp continuous_induced_dom)
+
 /-- Twisted Galois scalar action on `IntegralDirectTwist`. -/
 scoped instance instSMulIntegralDirectTwist :
     SMul G (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) where
   smul g x := ⟨padicCyclotomicIntScalar p 𝔭 hp𝔭 χ m g •
     ((ρO g : GL (Fin 2) (𝔭.adicCompletionIntegers K)).1 *ᵥ x.val)⟩
+
 /-- Underlying vector of the twisted `G`-action on `IntegralDirectTwist`. -/
 @[scoped simp] theorem IntegralDirectTwist.val_smul (g : G)
     (x : IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) :
     (g • x).val = padicCyclotomicIntScalar p 𝔭 hp𝔭 χ m g •
       ((ρO g : GL (Fin 2) (𝔭.adicCompletionIntegers K)).1 *ᵥ x.val) := rfl
+
 /-- Distributive multiplicative `G`-action on `IntegralDirectTwist`. -/
 scoped instance instDistribMulActionIntegralDirectTwist :
     DistribMulAction G (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) where
@@ -363,6 +376,7 @@ scoped instance instDistribMulActionIntegralDirectTwist :
   smul_add _ x y := IntegralDirectTwist.ext <| by
     rw [IntegralDirectTwist.val_smul, IntegralDirectTwist.val_add, Matrix.mulVec_add, smul_add,
       IntegralDirectTwist.val_add, IntegralDirectTwist.val_smul, IntegralDirectTwist.val_smul]
+
 /-- Integral linearity of the `G`-action on `IntegralDirectTwist`. -/
 scoped instance instSMulCommClassIntIntegralDirectTwist :
     SMulCommClass G (𝔭.adicCompletionIntegers K)
@@ -370,6 +384,7 @@ scoped instance instSMulCommClassIntIntegralDirectTwist :
   smul_comm g c x := IntegralDirectTwist.ext <| by
     rw [IntegralDirectTwist.val_smul, IntegralDirectTwist.val_smul_int, Matrix.mulVec_smul,
       IntegralDirectTwist.val_smul_int, IntegralDirectTwist.val_smul, smul_comm]
+
 /-- Continuity of the twisted `G`-action on `IntegralDirectTwist`. -/
 scoped instance instContinuousSMulIntegralDirectTwist :
     ContinuousSMul G (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m) where
@@ -393,6 +408,7 @@ scoped instance instContinuousSMulIntegralDirectTwist :
 /-- Standard basis vector `e_i` in `IntegralDirectTwist`. -/
 @[expose] def IntegralDirectTwist.basisProducer (i : Fin 2) :
     IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m := ⟨Pi.single i 1⟩
+
 /-- Each standard basis producer in `IntegralDirectTwist` is nonzero. -/
 theorem IntegralDirectTwist.basisProducer_ne_zero (i : Fin 2) :
     IntegralDirectTwist.basisProducer p 𝔭 hp𝔭 ρO hρO_cont χ m i ≠ 0 := by
@@ -424,49 +440,62 @@ variable (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] [NumberField K]
 /-- Additive commutative group structure on `AdicTateTwist`. -/
 scoped instance instAddCommGroupAdicTateTwist : AddCommGroup (AdicTateTwist p 𝔭 hp𝔭 χ n) :=
   Equiv.addCommGroup ⟨AdicTateTwist.val, AdicTateTwist.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Underlying scalar of `0 : AdicTateTwist` is `0`. -/
 @[scoped simp] theorem AdicTateTwist.val_zero : (0 : AdicTateTwist p 𝔭 hp𝔭 χ n).val = 0 := rfl
+
 @[scoped simp] theorem AdicTateTwist.val_add (x y : AdicTateTwist p 𝔭 hp𝔭 χ n) :
     (x + y).val = x.val + y.val := rfl
+
 /-- Underlying scalar of `-x` in `AdicTateTwist`. -/
 @[scoped simp] theorem AdicTateTwist.val_neg (x : AdicTateTwist p 𝔭 hp𝔭 χ n) :
     (-x).val = -x.val := rfl
+
 /-- Underlying scalar of `x - y` in `AdicTateTwist`. -/
 @[scoped simp] theorem AdicTateTwist.val_sub (x y : AdicTateTwist p 𝔭 hp𝔭 χ n) :
     (x - y).val = x.val - y.val := rfl
+
 /-- `𝔭.adicCompletion K`-vector space structure on `AdicTateTwist`. -/
 scoped instance instModuleAdicAdicTateTwist :
     Module (𝔭.adicCompletion K) (AdicTateTwist p 𝔭 hp𝔭 χ n) :=
   AddEquiv.module (𝔭.adicCompletion K)
     ⟨⟨AdicTateTwist.val, AdicTateTwist.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Underlying scalar of `K_𝔭`-scalar multiplication on `AdicTateTwist`. -/
 @[scoped simp] theorem AdicTateTwist.val_smul_adic (c : 𝔭.adicCompletion K)
     (x : AdicTateTwist p 𝔭 hp𝔭 χ n) : (c • x).val = c * x.val := rfl
+
 /-- Induced adic topology on `AdicTateTwist`. -/
 scoped instance instTopologicalSpaceAdicTateTwist :
     TopologicalSpace (AdicTateTwist p 𝔭 hp𝔭 χ n) :=
   TopologicalSpace.induced AdicTateTwist.val inferInstance
+
 /-- The coordinate map `AdicTateTwist.val` is topologically inducing. -/
 theorem AdicTateTwist.isInducing_val :
     Topology.IsInducing (AdicTateTwist.val : AdicTateTwist p 𝔭 hp𝔭 χ n → 𝔭.adicCompletion K) :=
   ⟨rfl⟩
+
 /-- Topological additive group structure on `AdicTateTwist`. -/
 scoped instance instIsTopologicalAddGroupAdicTateTwist :
     IsTopologicalAddGroup (AdicTateTwist p 𝔭 hp𝔭 χ n) :=
   Topology.IsInducing.isTopologicalAddGroup
     (⟨⟨AdicTateTwist.val, rfl⟩, fun _ _ ↦ rfl⟩ : AdicTateTwist p 𝔭 hp𝔭 χ n →+ 𝔭.adicCompletion K)
     (AdicTateTwist.isInducing_val p 𝔭 hp𝔭 χ n)
+
 /-- Continuous `K_𝔭`-scalar multiplication on `AdicTateTwist`. -/
 scoped instance instContinuousConstSMulAdicAdicTateTwist :
     ContinuousConstSMul (𝔭.adicCompletion K) (AdicTateTwist p 𝔭 hp𝔭 χ n) where
   continuous_const_smul _ :=
     continuous_induced_rng.mpr (continuous_const.mul continuous_induced_dom)
+
 /-- Cyclotomic `G`-action on `AdicTateTwist`. -/
 scoped instance instSMulAdicTateTwist : SMul G (AdicTateTwist p 𝔭 hp𝔭 χ n) where
   smul g x := ⟨padicCyclotomicAdicScalar p 𝔭 hp𝔭 χ n g * x.val⟩
+
 /-- Underlying scalar of the cyclotomic `G`-action on `AdicTateTwist`. -/
 @[scoped simp] theorem AdicTateTwist.val_smul (g : G) (x : AdicTateTwist p 𝔭 hp𝔭 χ n) :
     (g • x).val = padicCyclotomicAdicScalar p 𝔭 hp𝔭 χ n g * x.val := rfl
+
 /-- Distributive multiplicative `G`-action on `AdicTateTwist`. -/
 scoped instance instDistribMulActionAdicTateTwist :
     DistribMulAction G (AdicTateTwist p 𝔭 hp𝔭 χ n) where
@@ -480,12 +509,14 @@ scoped instance instDistribMulActionAdicTateTwist :
   smul_add g x y := AdicTateTwist.ext <| by
     rw [AdicTateTwist.val_smul, AdicTateTwist.val_add, mul_add, AdicTateTwist.val_add,
       AdicTateTwist.val_smul, AdicTateTwist.val_smul]
+
 /-- `K_𝔭`-linearity of the `G`-action on `AdicTateTwist`. -/
 scoped instance instSMulCommClassAdicAdicTateTwist :
     SMulCommClass G (𝔭.adicCompletion K) (AdicTateTwist p 𝔭 hp𝔭 χ n) where
   smul_comm g c x := AdicTateTwist.ext <| by
     simp only [AdicTateTwist.val_smul, AdicTateTwist.val_smul_adic]
     ring
+
 /-- Continuity of the cyclotomic `G`-action on `AdicTateTwist`. -/
 scoped instance instContinuousSMulAdicTateTwist :
     ContinuousSMul G (AdicTateTwist p 𝔭 hp𝔭 χ n) where
@@ -493,8 +524,10 @@ scoped instance instContinuousSMulAdicTateTwist :
     continuous_induced_rng.mpr <|
       ((continuous_padicCyclotomicAdicScalar p 𝔭 hp𝔭 χ n).comp continuous_fst).mul
         (continuous_induced_dom.comp continuous_snd)
+
 /-- Unit generator `1 ∈ K_𝔭(n)` in `AdicTateTwist`. -/
 @[expose] def AdicTateTwist.unitProducer : AdicTateTwist p 𝔭 hp𝔭 χ n := ⟨1⟩
+
 theorem AdicTateTwist.unitProducer_ne_zero : AdicTateTwist.unitProducer p 𝔭 hp𝔭 χ n ≠ 0 :=
   fun h0 ↦ one_ne_zero (congrArg AdicTateTwist.val h0)
 end AdicTateTwistAPI
@@ -603,18 +636,23 @@ scoped instance instAddCommGroupIntegralDirectContH1 :
     AddCommGroup (IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) :=
   Equiv.addCommGroup
     ⟨IntegralDirectContH1.val, IntegralDirectContH1.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Underlying cohomology class of `0 : IntegralDirectContH1`. -/
 @[scoped simp] theorem IntegralDirectContH1.val_zero :
     (0 : IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m).val = 0 := rfl
+
 /-- Underlying cohomology class of `x + y` in `IntegralDirectContH1`. -/
 @[scoped simp] theorem IntegralDirectContH1.val_add
     (x y : IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying cohomology class of `-x` in `IntegralDirectContH1`. -/
 @[scoped simp] theorem IntegralDirectContH1.val_neg
     (x : IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) : (-x).val = -x.val := rfl
+
 /-- Underlying cohomology class of `x - y` in `IntegralDirectContH1`. -/
 @[scoped simp] theorem IntegralDirectContH1.val_sub
     (x y : IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) : (x - y).val = x.val - y.val := rfl
+
 /-- Scalar action of `𝔭.adicCompletionIntegers K` on `IntegralDirectContH1`. -/
 scoped instance instSMulIntIntegralDirectContH1 :
     SMul (𝔭.adicCompletionIntegers K) (IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) where
@@ -623,6 +661,7 @@ scoped instance instSMulIntIntegralDirectContH1 :
       (integralDirectScale p 𝔭 hp𝔭 ρO hρO_cont χ m c)
       (continuous_integralDirectScale p 𝔭 hp𝔭 ρO hρO_cont χ m c)
       (integralDirectScale_smul p 𝔭 hp𝔭 ρO hρO_cont χ m c) x.val⟩
+
 /-- Action of integral scalars on `H1.mk` classes in `IntegralDirectContH1`. -/
 @[scoped simp] theorem IntegralDirectContH1.val_smul_mk (c : 𝔭.adicCompletionIntegers K)
     (z : ContCohomology.Z1 G (IntegralDirectTwist p 𝔭 hp𝔭 ρO hρO_cont χ m)) :
@@ -634,6 +673,7 @@ scoped instance instSMulIntIntegralDirectContH1 :
         (integralDirectScale_smul p 𝔭 hp𝔭 ρO hρO_cont χ m c) z :
         ContCohomology.H1 G _) :=
   ContCohomology.explicitMap1_mk _ _ _ _ _ _ _ _ z
+
 /-- `𝔭.adicCompletionIntegers K`-module structure on `IntegralDirectContH1`. -/
 scoped instance instModuleIntIntegralDirectContH1 :
     Module (𝔭.adicCompletionIntegers K) (IntegralDirectContH1 p 𝔭 hp𝔭 G ρO hρO_cont χ m) where
@@ -707,18 +747,23 @@ variable (p : ℕ) [Fact p.Prime] {K : Type*} [Field K] [NumberField K]
 scoped instance instAddCommGroupModularTwistContH1 :
     AddCommGroup (ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) :=
   Equiv.addCommGroup ⟨ModularTwistContH1.val, ModularTwistContH1.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Underlying cohomology class of `0 : ModularTwistContH1`. -/
 @[scoped simp] theorem ModularTwistContH1.val_zero :
     (0 : ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j).val = 0 := rfl
+
 /-- Underlying cohomology class of `x + y` in `ModularTwistContH1`. -/
 @[scoped simp] theorem ModularTwistContH1.val_add
     (x y : ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) : (x + y).val = x.val + y.val := rfl
+
 /-- Underlying cohomology class of `-x` in `ModularTwistContH1`. -/
 @[scoped simp] theorem ModularTwistContH1.val_neg
     (x : ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) : (-x).val = -x.val := rfl
+
 /-- Underlying cohomology class of `x - y` in `ModularTwistContH1`. -/
 @[scoped simp] theorem ModularTwistContH1.val_sub
     (x y : ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) : (x - y).val = x.val - y.val := rfl
+
 /-- Scalar action of `𝔭.adicCompletion K` on `ModularTwistContH1`. -/
 scoped instance instSMulAdicModularTwistContH1 :
     SMul (𝔭.adicCompletion K) (ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) where
@@ -727,6 +772,7 @@ scoped instance instSMulAdicModularTwistContH1 :
       (modularTwistScale p 𝔭 hp𝔭 ρ hρ_cont χ j c)
       (continuous_modularTwistScale p 𝔭 hp𝔭 ρ hρ_cont χ j c)
       (modularTwistScale_smul p 𝔭 hp𝔭 ρ hρ_cont χ j c) x.val⟩
+
 /-- Action of `K_𝔭`-scalars on `H1.mk` classes in `ModularTwistContH1`. -/
 @[scoped simp] theorem ModularTwistContH1.val_smul_mk (c : 𝔭.adicCompletion K)
     (z : ContCohomology.Z1 G (PaperLib.Iwasawa.ModularContragredientTwist p 𝔭 hp𝔭 ρ hρ_cont χ j)) :
@@ -737,6 +783,7 @@ scoped instance instSMulAdicModularTwistContH1 :
         (modularTwistScale_smul p 𝔭 hp𝔭 ρ hρ_cont χ j c) z :
         ContCohomology.H1 G _) :=
   ContCohomology.explicitMap1_mk _ _ _ _ _ _ _ _ z
+
 /-- `𝔭.adicCompletion K`-vector space structure on `ModularTwistContH1`. -/
 scoped instance instModuleAdicModularTwistContH1 :
     Module (𝔭.adicCompletion K) (ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) where
@@ -778,11 +825,13 @@ scoped instance instModuleAdicModularTwistContH1 :
     simp only [ContCohomology.cocyclesMap1_apply,
       modularTwistScale, AddMonoidHom.coe_mk, ZeroHom.coe_mk, zero_smul,
       AddSubgroup.coe_zero, Pi.zero_apply, PaperLib.Iwasawa.ModularContragredientTwist.val_zero]
+
 /-- Induced `𝔭.adicCompletionIntegers K`-module structure on `ModularTwistContH1`. -/
 scoped instance instModuleIntModularTwistContH1 :
     Module (𝔭.adicCompletionIntegers K) (ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j) :=
   Module.compHom (ModularTwistContH1 p 𝔭 hp𝔭 G ρ hρ_cont χ j)
     (algebraMap (𝔭.adicCompletionIntegers K) (𝔭.adicCompletion K))
+
 /-- Scalar tower compatibility between `𝔭.adicCompletionIntegers K` and `𝔭.adicCompletion K` on
 `ModularTwistContH1`. -/
 scoped instance instIsScalarTowerIntModularTwistContH1 :
@@ -1253,39 +1302,47 @@ end GaloisProducersAndSharpness
 /-- Canonical height-one prime ideal of `𝓞 ℚ` lying over `3`. -/
 @[expose] def ratPrimeAtThree : HeightOneSpectrum (𝓞 ℚ) :=
   (PaperLib.Iwasawa.exists_heightOneSpectrum_above_prime (L := ℚ) Nat.prime_three).choose
+
 /-- The rational prime `3` belongs to the ideal of `ratPrimeAtThree`. -/
 theorem mem_ratPrimeAtThree : (3 : 𝓞 ℚ) ∈ ratPrimeAtThree.asIdeal :=
   (PaperLib.Iwasawa.exists_heightOneSpectrum_above_prime (L := ℚ) Nat.prime_three).choose_spec
+
 /-- First closed `0`-binder ground producer for `IntegralDirectTwist` (`e_0` at `p = 3`). -/
 @[expose] def ratIntegralDirectTwistFirst :
     @IntegralDirectTwist 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ (trivRatIntegralGL2 ℚ ratPrimeAtThree)
       (continuous_trivRatIntegralGL2 ℚ ratPrimeAtThree) 1 1 := ⟨![1, 0]⟩
+
 /-- Second closed `0`-binder ground producer for `IntegralDirectTwist` (`e_1` at `p = 3`). -/
 @[expose] def ratIntegralDirectTwistSecond :
     @IntegralDirectTwist 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ (trivRatIntegralGL2 ℚ ratPrimeAtThree)
       (continuous_trivRatIntegralGL2 ℚ ratPrimeAtThree) 1 1 := ⟨![0, 1]⟩
+
 /-- First closed `0`-binder ground producer for `AdicTateTwist` (`1` over `ℚ` at `p = 3`). -/
 @[expose] def ratAdicTateTwistUnit :
     @AdicTateTwist 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ 1 1 := ⟨1⟩
+
 /-- Second closed `0`-binder ground producer for `AdicTateTwist` (`3` over `ℚ` at `p = 3`). -/
 @[expose] def ratAdicTateTwistPrime :
     @AdicTateTwist 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ 1 1 := ⟨3⟩
+
 /-- First closed `0`-binder ground producer for `IntegralDirectContH1` (`c_{𝒪, 0}` at `p = 3`). -/
 @[expose] def ratIntegralDirectContH1First :
     @IntegralDirectContH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ (trivRatIntegralGL2 ℚ ratPrimeAtThree)
       (continuous_trivRatIntegralGL2 ℚ ratPrimeAtThree) 1 0 :=
   @ratCyclotomicIntegralDirectH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree 0
+
 /-- Second closed `0`-binder ground producer for `IntegralDirectContH1` (`c_{𝒪, 1}` at `p = 3`). -/
 @[expose] def ratIntegralDirectContH1Second :
     @IntegralDirectContH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
       (Field.absoluteGaloisGroup ℚ) _ _ (trivRatIntegralGL2 ℚ ratPrimeAtThree)
       (continuous_trivRatIntegralGL2 ℚ ratPrimeAtThree) 1 0 :=
   @ratCyclotomicIntegralDirectH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree 1
+
 /-- First closed `0`-binder ground producer for `ModularTwistContH1` (`c_{ℚ, 0}` at `p = 3`). -/
 @[expose] def ratModularTwistContH1First :
     @ModularTwistContH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
@@ -1294,6 +1351,7 @@ theorem mem_ratPrimeAtThree : (3 : 𝓞 ℚ) ∈ ratPrimeAtThree.asIdeal :=
   @ratCyclotomicModularTwistH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree
     (trivRatAdicGL2 ℚ ratPrimeAtThree) (continuous_trivRatAdicGL2 ℚ ratPrimeAtThree)
     (fun _ ↦ by simp [trivRatAdicGL2, trivRatIntegralGL2]) 0
+
 /-- Second closed `0`-binder ground producer for `ModularTwistContH1` (`c_{ℚ, 1}` at `p = 3`). -/
 @[expose] def ratModularTwistContH1Second :
     @ModularTwistContH1 3 ⟨Nat.prime_three⟩ ℚ _ _ ratPrimeAtThree mem_ratPrimeAtThree

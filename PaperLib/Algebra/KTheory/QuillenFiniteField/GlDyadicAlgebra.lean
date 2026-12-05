@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 This module develops the pure commutative algebra underlying Quillen's (1972) Section 7 theorem
 for `H^*(BGL_N(𝔽_q); ℤ/2)` when `q ≡ 3 (mod 4)`:
 
-1. **Characteristic-2 Symmetric Identity (`sum_X_mul_esymm_sq_eq_sum_lt`)**:
+1. **Characteristic-2 Symmetric Identity (`sum_X_mul_esymm_sq_eq_strictPairSum`)**:
    In `(ZMod 2)[w_1, …, w_N]`, for every `m ≥ 1`,
    `∑_i w_i · σ_{m-1}(w_{\neq i}^2) = ∑_{0 ≤ a < b ≤ N, a + b = 2m - 1} σ_a σ_b`,
    proved via the generating-function derivative identity `P(T) · P'(T)`.
@@ -48,10 +48,11 @@ for `H^*(BGL_N(𝔽_q); ℤ/2)` when `q ≡ 3 (mod 4)`:
    free `L_0`-module of rank `2^M` via triangular change of variables, and specializes `e_s ↦ 1`
    (others `↦ 0`) to send the `2^M × 2^M` coordinate matrix of `{∏_{r ∈ S} e_{s+r}}` to the
    identity matrix, proving `det ≠ 0` and unconditional injectivity for EVERY `N : ℕ`.
-4. **Low-Rank Dimensions & Pure-Polynomial Stabilization**:
-   Computes the exact rank-`2` grading dimensions (`(1 + t^3)/((1 - t)(1 - t^4))`) needed to match
-   the `GL_2(𝔽_q)` cohomology upper bound, proves degree-`≤ N` isomorphism with the pure polynomial
-   ring `L_0`, and proves non-isomorphism with exterior-square-zero rings (`e_1^2 = c_1 ≠ 0`).
+4. **Rank-2 Formula, Stabilization Projection, and Non-Zero Square**:
+   Defines the rank-`2` Hilbert-series coefficient formula `dyadicRankTwoDim` for
+   `(1 + t^3)/((1 - t)(1 - t^4))`, defines the stabilization projection
+   `dyadicStabProj N : DyadicOddQAlg (N + 1) →ₐ[ZMod 2] DyadicOddQAlg N`, and proves
+   `dyadicE_zero_sq_ne_zero` (`e_1^2 ≠ 0` for `N ≥ 1`).
 
 ## References
 
@@ -1363,8 +1364,8 @@ theorem dyadicOddQToElemTwo_injective (N : ℕ) :
     simpa only [MvPolynomial.esymmAlgHom_apply, esymmExt] using hpq
   exact hev_inj.comp (dyadicOddQToEsymm_injective N)
 
-/-- **Rank-2 Exact Degree Dimensions** of `DyadicOddQAlg 2` (matching `(1+t^3)/((1-t)(1-t^4))`):
-in degree `d`, the homogeneous piece has dim `d / 4 + 1 + (if 3 ≤ d then (d-3)/4 + 1 else 0)`. -/
+/-- Closed-form coefficient of `t^d` in `(1 + t^3) / ((1 - t)(1 - t^4))`:
+`d / 4 + 1 + (if 3 ≤ d then (d - 3) / 4 + 1 else 0)`. -/
 @[expose] def dyadicRankTwoDim (d : ℕ) : ℕ :=
   d / 4 + 1 + if 3 ≤ d then (d - 3) / 4 + 1 else 0
 

@@ -52,8 +52,11 @@ open Filter Function Matrix Metric Set Topology TauCeti TauCeti.PDE
 open scoped ContDiff Matrix.Norms.Elementwise NNReal BoundedContinuousFunction
 
 private abbrev Rn (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
 private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℝ
+
 private abbrev PDEFn (n : ℕ) := Rn n → ℝ → ℝ → Rn n → Mat n → ℝ
+
 private abbrev eVec {n : ℕ} (i : Fin n) : Rn n := EuclideanSpace.single i (1 : ℝ)
 
 private lemma hasFDerivAt_slice_fst {E F G : Type*}
@@ -71,7 +74,9 @@ variable {n : ℕ}
 
 /-- Space-time parabolic differentiation directions: `n` spatial coordinates and time. -/
 abbrev ParDir (n : ℕ) := Fin n ⊕ Unit
+
 private def dirVec : ParDir n → Rn n × ℝ | .inl i => (eVec i, 0) | .inr () => (0, 1)
+
 private def dirCoord : ParDir n → Rn n × ℝ → ℝ | .inl i, v => v.1 i | .inr (), v => v.2
 
 /-- Parabolic weight of a direction: `1` for spatial directions, `2` for time. -/
@@ -325,12 +330,17 @@ section HolderAndCutoffs
 variable {n : ℕ}
 
 private abbrev SlabE (n : ℕ) (a b : ℝ) := ParabolicSpaceTime.slab (E := Rn n) a b
+
 private def slabSpace {a b : ℝ} (p : SlabE n a b) : Rn n := (p : ParabolicSpaceTime (Rn n)).space
+
 private def slabTimeVal {a b : ℝ} (p : SlabE n a b) : ℝ := (p : ParabolicSpaceTime (Rn n)).time
+
 private lemma slabSpace_slabMk {a b : ℝ} (x : Rn n) (t : Icc a b) :
     slabSpace (ParabolicSpaceTime.slabMk x t) = x := ParabolicSpaceTime.space_slabMk x t
+
 private lemma slabTimeVal_slabMk {a b : ℝ} (x : Rn n) (t : Icc a b) :
     slabTimeVal (ParabolicSpaceTime.slabMk x t) = t.1 := ParabolicSpaceTime.time_slabMk x t
+
 private lemma slabTimeVal_mem {a b : ℝ} (p : SlabE n a b) : slabTimeVal p ∈ Icc a b :=
   ParabolicSpaceTime.mem_slab.mp p.2
 
@@ -566,8 +576,10 @@ section JetExpressions
 variable {n : ℕ}
 
 private abbrev JetSpace (n : ℕ) := Rn n × ℝ × ℝ × Rn n × Mat n
+
 private abbrev uncurryF (F : PDEFn n) (q : JetSpace n) : ℝ :=
   F q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2
+
 /-- The `2`-jet map `(x, t) ↦ (x, t, u x t, ∇u(x, t), D²u(x, t))` of a space-time function `u`. -/
 def jetMap (u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (z : EuclideanSpace ℝ (Fin n) × ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ × ℝ × EuclideanSpace ℝ (Fin n) × Matrix (Fin n) (Fin n) ℝ :=
@@ -578,10 +590,15 @@ theorem jetMap_def (u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × ℝ) :
     jetMap u z = (z.1, z.2, u z.1 z.2, gradient (fun y ↦ u y z.2) z.1,
       hessianMatrix (fun y ↦ u y z.2) z.1) := by rfl
+
 private def jetEmbX (i : Fin n) : JetSpace n := (eVec i, 0, 0, 0, 0)
+
 private def jetEmbT : JetSpace n := (0, 1, 0, 0, 0)
+
 private def jetEmbZ : JetSpace n := (0, 0, 1, 0, 0)
+
 private def jetEmbP (i : Fin n) : JetSpace n := (0, 0, 0, eVec i, 0)
+
 private def jetEmbR (i j : Fin n) : JetSpace n := (0, 0, 0, 0, Matrix.single i j 1)
 
 private lemma jetSpace_decomp (v : JetSpace n) :
@@ -968,9 +985,12 @@ open ParabolicC2HolderSpace
 variable {n : ℕ}
 
 private def coordProj (i : Fin n) : Rn n →L[ℝ] ℝ := EuclideanSpace.proj i
+
 private def coordBilin (i j : Fin n) : Rn n →L[ℝ] Rn n →L[ℝ] ℝ :=
   (coordProj i).smulRight (coordProj j)
+
 private def spDeriv1 (φ : Rn n → ℝ) (i : Fin n) (x : Rn n) : ℝ := fderiv ℝ φ x (eVec i)
+
 private def spDeriv2 (φ : Rn n → ℝ) (i j : Fin n) (x : Rn n) : ℝ := spDeriv1 (spDeriv1 φ j) i x
 
 private lemma clm_eq_sum_coordProj (L : Rn n →L[ℝ] ℝ) :

@@ -81,47 +81,59 @@ def nonElemDeg : NonElemVertex L M → ℕ
 /-- Finite degree of `.core (.elemTri₁ a)` in `structureCodingGraph L M` is `2`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_elemTri₁ (a : M) : nonElemDeg (L := L) (.core (.elemTri₁ a)) = 2 := rfl
+
 /-- Finite degree of `.core (.elemTri₂ a)` in `structureCodingGraph L M` is `2`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_elemTri₂ (a : M) : nonElemDeg (L := L) (.core (.elemTri₂ a)) = 2 := rfl
+
 /-- Finite degree of `.core (.funHub t)` in `structureCodingGraph L M` is `t.1.2.1 + 2`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_funHub (t : FunWitness L M) :
     nonElemDeg (.core (.funHub t)) = t.1.2.1 + 2 := rfl
+
 /-- Finite degree of `.core (.funSymTag t)` in `structureCodingGraph L M` is `4 * t.1.1 + 5`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_funSymTag (t : FunWitness L M) :
     nonElemDeg (.core (.funSymTag t)) = 4 * t.1.1 + 5 := rfl
+
 /-- Finite degree of `.core (.funOutConn t)` in `structureCodingGraph L M` is `4`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_funOutConn (t : FunWitness L M) :
     nonElemDeg (.core (.funOutConn t)) = 4 := rfl
+
 /-- Finite degree of `.core (.funInConn t i)` in `structureCodingGraph L M` is `2 * i.1 + 6`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_funInConn (t : FunWitness L M) (i : Fin t.1.2.1) :
     nonElemDeg (.core (.funInConn t i)) = 2 * i.1 + 6 := rfl
+
 /-- Finite degree of `.core (.relHub t)` in `structureCodingGraph L M` is `t.1.2.1 + 2`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_relHub (t : RelWitness L M) :
     nonElemDeg (.core (.relHub t)) = t.1.2.1 + 2 := rfl
+
 /-- Finite degree of `.core (.relHubPad t)` in `structureCodingGraph L M` is `2`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_relHubPad (t : RelWitness L M) :
     nonElemDeg (.core (.relHubPad t)) = 2 := rfl
+
 /-- Finite degree of `.core (.relSymTag t)` in `structureCodingGraph L M` is `4 * t.1.1 + 7`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_relSymTag (t : RelWitness L M) :
     nonElemDeg (.core (.relSymTag t)) = 4 * t.1.1 + 7 := rfl
+
 /-- Finite degree of `.core (.relConn t i)` in `structureCodingGraph L M` is `2 * i.1 + 6`. -/
 @[simp, grind =]
 theorem nonElemDeg_core_relConn (t : RelWitness L M) (i : Fin t.1.2.1) :
     nonElemDeg (.core (.relConn t i)) = 2 * i.1 + 6 := rfl
+
 /-- Finite degree of `.elemLeaf a` in `structureCodingGraph L M` is `1`. -/
 @[simp, grind =] theorem nonElemDeg_elemLeaf (a : M) : nonElemDeg (L := L) (.elemLeaf a) = 1 := rfl
+
 /-- Finite degree of `.coreLeaf v j` in `structureCodingGraph L M` is `1`. -/
 @[simp, grind =]
 theorem nonElemDeg_coreLeaf (v : CoreVertex L M) (j : Fin (coreLeafCount v)) :
     nonElemDeg (.coreLeaf v j) = 1 := rfl
+
 /-- Finite degree of isolated padding vertex `.pad n` in `structureCodingGraph L M` is `0`. -/
 @[simp, grind =] theorem nonElemDeg_pad (n : ℕ) : nonElemDeg (L := L) (M := M) (.pad n) = 0 := rfl
 
@@ -167,18 +179,21 @@ theorem nonElemNeighbor_core_elemTri₁ (a : M) :
 theorem nonElemNeighbor_core_elemTri₂ (a : M) :
     nonElemNeighbor (L := L) (.core (.elemTri₂ a)) =
       Fin.cases (.elem a) (fun _ : Fin 1 ↦ .nonElem (.core (.elemTri₁ a))) := rfl
+
 /-- Neighbor enumeration of `.core (.funHub t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_funHub (t : FunWitness L M) :
     nonElemNeighbor (.core (.funHub t)) =
       Fin.cases (.nonElem (.core (.funSymTag t))) (Fin.cases (.nonElem (.core (.funOutConn t)))
         (fun i : Fin t.1.2.1 ↦ .nonElem (.core (.funInConn t i)))) := rfl
+
 /-- Neighbor enumeration of `.core (.funSymTag t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_funSymTag (t : FunWitness L M) :
     nonElemNeighbor (.core (.funSymTag t)) =
       Fin.cases (.nonElem (.core (.funHub t)))
         (fun j : Fin (4 * t.1.1 + 4) ↦ .nonElem (.coreLeaf (.funSymTag t) j)) := rfl
+
 /-- Neighbor enumeration of `.core (.funOutConn t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_funOutConn (t : FunWitness L M) :
@@ -193,38 +208,45 @@ theorem nonElemNeighbor_core_funInConn (t : FunWitness L M) (i : Fin t.1.2.1) :
     nonElemNeighbor (.core (.funInConn t i)) =
       Fin.cases (.nonElem (.core (.funHub t))) (Fin.cases (.elem (t.1.2.2.1 i))
         (fun j : Fin (2 * i.1 + 4) ↦ .nonElem (.coreLeaf (.funInConn t i) j))) := rfl
+
 /-- Neighbor enumeration of `.core (.relHub t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_relHub (t : RelWitness L M) :
     nonElemNeighbor (.core (.relHub t)) =
       Fin.cases (.nonElem (.core (.relSymTag t))) (Fin.cases (.nonElem (.core (.relHubPad t)))
         (fun i : Fin t.1.2.1 ↦ .nonElem (.core (.relConn t i)))) := rfl
+
 /-- Neighbor enumeration of `.core (.relHubPad t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_relHubPad (t : RelWitness L M) :
     nonElemNeighbor (.core (.relHubPad t)) =
       Fin.cases (.nonElem (.core (.relHub t)))
         (fun j : Fin 1 ↦ .nonElem (.coreLeaf (.relHubPad t) j)) := rfl
+
 /-- Neighbor enumeration of `.core (.relSymTag t)`. -/
 @[simp]
 theorem nonElemNeighbor_core_relSymTag (t : RelWitness L M) :
     nonElemNeighbor (.core (.relSymTag t)) =
       Fin.cases (.nonElem (.core (.relHub t)))
         (fun j : Fin (4 * t.1.1 + 6) ↦ .nonElem (.coreLeaf (.relSymTag t) j)) := rfl
+
 /-- Neighbor enumeration of `.core (.relConn t i)`. -/
 @[simp]
 theorem nonElemNeighbor_core_relConn (t : RelWitness L M) (i : Fin t.1.2.1) :
     nonElemNeighbor (.core (.relConn t i)) =
       Fin.cases (.nonElem (.core (.relHub t))) (Fin.cases (.elem (t.1.2.2 i))
         (fun j : Fin (2 * i.1 + 4) ↦ .nonElem (.coreLeaf (.relConn t i) j))) := rfl
+
 /-- Neighbor enumeration of `.elemLeaf a`. -/
 @[simp]
 theorem nonElemNeighbor_elemLeaf (a : M) :
     nonElemNeighbor (L := L) (.elemLeaf a) = fun _ : Fin 1 ↦ .elem a := rfl
+
 /-- Neighbor enumeration of `.coreLeaf v j`. -/
 @[simp]
 theorem nonElemNeighbor_coreLeaf (v : CoreVertex L M) (j : Fin (coreLeafCount v)) :
     nonElemNeighbor (.coreLeaf v j) = fun _ : Fin 1 ↦ .nonElem (.core v) := rfl
+
 /-- Neighbor enumeration of `.pad n`. -/
 @[simp]
 theorem nonElemNeighbor_pad (n : ℕ) :
@@ -440,31 +462,40 @@ def coreParity : CoreVertex L M → Bool
 /-- Bipartite parity of `.elemTri₁ a` is `true`. -/
 @[simp, grind =]
 theorem coreParity_elemTri₁ (a : M) : coreParity (L := L) (.elemTri₁ a) = true := rfl
+
 /-- Bipartite parity of `.elemTri₂ a` is `true`. -/
 @[simp, grind =]
 theorem coreParity_elemTri₂ (a : M) : coreParity (L := L) (.elemTri₂ a) = true := rfl
+
 /-- Bipartite parity of `.funHub t` is `false`. -/
 @[simp, grind =]
 theorem coreParity_funHub (t : FunWitness L M) : coreParity (.funHub t) = false := rfl
+
 /-- Bipartite parity of `.funSymTag t` is `true`. -/
 @[simp, grind =]
 theorem coreParity_funSymTag (t : FunWitness L M) : coreParity (.funSymTag t) = true := rfl
+
 /-- Bipartite parity of `.funOutConn t` is `true`. -/
 @[simp, grind =]
 theorem coreParity_funOutConn (t : FunWitness L M) : coreParity (.funOutConn t) = true := rfl
+
 /-- Bipartite parity of `.funInConn t i` is `true`. -/
 @[simp, grind =]
 theorem coreParity_funInConn (t : FunWitness L M) (i : Fin t.1.2.1) :
     coreParity (.funInConn t i) = true := rfl
+
 /-- Bipartite parity of `.relHub t` is `false`. -/
 @[simp, grind =]
 theorem coreParity_relHub (t : RelWitness L M) : coreParity (.relHub t) = false := rfl
+
 /-- Bipartite parity of `.relHubPad t` is `true`. -/
 @[simp, grind =]
 theorem coreParity_relHubPad (t : RelWitness L M) : coreParity (.relHubPad t) = true := rfl
+
 /-- Bipartite parity of `.relSymTag t` is `true`. -/
 @[simp, grind =]
 theorem coreParity_relSymTag (t : RelWitness L M) : coreParity (.relSymTag t) = true := rfl
+
 /-- Bipartite parity of `.relConn t i` is `true`. -/
 @[simp, grind =]
 theorem coreParity_relConn (t : RelWitness L M) (i : Fin t.1.2.1) :
@@ -480,18 +511,22 @@ def vertexParity : StructureCodingVertex L M → Bool
 
 /-- Bipartite parity of element vertex `.elem a` is `false`. -/
 @[simp, grind =] theorem vertexParity_elem (a : M) : vertexParity (L := L) (.elem a) = false := rfl
+
 /-- Bipartite parity of core vertex `.nonElem (.core v)` is `coreParity v`. -/
 @[simp, grind =]
 theorem vertexParity_nonElem_core (v : CoreVertex L M) :
     vertexParity (.nonElem (.core v)) = coreParity v := rfl
+
 /-- Bipartite parity of `.nonElem (.elemLeaf a)` is `true`. -/
 @[simp, grind =]
 theorem vertexParity_nonElem_elemLeaf (a : M) :
     vertexParity (L := L) (.nonElem (.elemLeaf a)) = true := rfl
+
 /-- Bipartite parity of `.nonElem (.coreLeaf v j)` is `!coreParity v`. -/
 @[simp, grind =]
 theorem vertexParity_nonElem_coreLeaf (v : CoreVertex L M) (j : Fin (coreLeafCount v)) :
     vertexParity (.nonElem (.coreLeaf v j)) = !coreParity v := rfl
+
 /-- Bipartite parity of isolated padding vertex `.nonElem (.pad n)` is `false`. -/
 @[simp, grind =]
 theorem vertexParity_nonElem_pad (n : ℕ) :
@@ -505,54 +540,67 @@ def isTriHelper : StructureCodingVertex L M → Bool
 
 /-- Domain element `.elem a` is not a triangle helper. -/
 @[simp, grind =] theorem isTriHelper_elem (a : M) : isTriHelper (L := L) (.elem a) = false := rfl
+
 /-- Core vertex `.elemTri₁ a` is a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_elemTri₁ (a : M) :
     isTriHelper (L := L) (.nonElem (.core (.elemTri₁ a))) = true := rfl
+
 /-- Core vertex `.elemTri₂ a` is a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_elemTri₂ (a : M) :
     isTriHelper (L := L) (.nonElem (.core (.elemTri₂ a))) = true := rfl
+
 /-- Function hub `.funHub t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_funHub (t : FunWitness L M) :
     isTriHelper (.nonElem (.core (.funHub t))) = false := rfl
+
 /-- Function symbol tag `.funSymTag t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_funSymTag (t : FunWitness L M) :
     isTriHelper (.nonElem (.core (.funSymTag t))) = false := rfl
+
 /-- Function output connector `.funOutConn t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_funOutConn (t : FunWitness L M) :
     isTriHelper (.nonElem (.core (.funOutConn t))) = false := rfl
+
 /-- Function input connector `.funInConn t i` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_funInConn (t : FunWitness L M) (i : Fin t.1.2.1) :
     isTriHelper (.nonElem (.core (.funInConn t i))) = false := rfl
+
 /-- Relation hub `.relHub t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_relHub (t : RelWitness L M) :
     isTriHelper (.nonElem (.core (.relHub t))) = false := rfl
+
 /-- Relation hub pad `.relHubPad t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_relHubPad (t : RelWitness L M) :
     isTriHelper (.nonElem (.core (.relHubPad t))) = false := rfl
+
 /-- Relation symbol tag `.relSymTag t` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_relSymTag (t : RelWitness L M) :
     isTriHelper (.nonElem (.core (.relSymTag t))) = false := rfl
+
 /-- Relation argument connector `.relConn t i` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_core_relConn (t : RelWitness L M) (i : Fin t.1.2.1) :
     isTriHelper (.nonElem (.core (.relConn t i))) = false := rfl
+
 /-- Element pendant leaf `.elemLeaf a` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_elemLeaf (a : M) :
     isTriHelper (L := L) (.nonElem (.elemLeaf a)) = false := rfl
+
 /-- Core pendant leaf `.coreLeaf v j` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_coreLeaf (v : CoreVertex L M) (j : Fin (coreLeafCount v)) :
     isTriHelper (.nonElem (.coreLeaf v j)) = false := rfl
+
 /-- Isolated padding vertex `.pad n` is not a triangle helper. -/
 @[simp, grind =]
 theorem isTriHelper_nonElem_pad (n : ℕ) :

@@ -67,41 +67,55 @@ variable {V : Type*}
 
 /-- The converse (or arc reversal) of a digraph `D`, reversing the direction of every arc. -/
 def reverse (D : Digraph V) : Digraph V where Adj u v := D.Adj v u
+
 /-- Definitional unfolding of `Digraph.reverse`. -/
 lemma reverse_def (D : Digraph V) : D.reverse = ⟨fun u v ↦ D.Adj v u⟩ := rfl
+
 /-- Adjacency in `D.reverse` reverses the endpoints of `D.Adj`. -/
 @[simp, grind =] theorem reverse_adj (D : Digraph V) (u v : V) : D.reverse.Adj u v ↔ D.Adj v u :=
   .rfl
+
 /-- Reversing arcs twice recovers `D`. -/
 @[simp, grind =] theorem reverse_reverse (D : Digraph V) : D.reverse.reverse = D := rfl
 
 /-- Reversing arcs twice recovers the original digraph. -/
 theorem reverse_involutive : Involutive (reverse (V := V)) := reverse_reverse
+
 /-- Arc reversal is injective on digraphs. -/
 theorem reverse_injective : Injective (reverse (V := V)) := reverse_involutive.injective
+
 /-- Two digraphs have equal converses if and only if they are equal. -/
 @[simp] theorem reverse_inj {D₁ D₂ : Digraph V} : D₁.reverse = D₂.reverse ↔ D₁ = D₂ :=
   reverse_injective.eq_iff
+
 /-- The converse of the empty digraph `⊥` is `⊥`. -/
 @[simp, grind =] theorem reverse_bot : (⊥ : Digraph V).reverse = ⊥ := rfl
+
 /-- The converse of the complete digraph `⊤` is `⊤`. -/
 @[simp, grind =] theorem reverse_top : (⊤ : Digraph V).reverse = ⊤ := rfl
+
 /-- Arc reversal distributes over binary suprema. -/
 @[simp, grind =] theorem reverse_sup (D₁ D₂ : Digraph V) :
     (D₁ ⊔ D₂).reverse = D₁.reverse ⊔ D₂.reverse := rfl
+
 /-- Arc reversal distributes over binary infima. -/
 @[simp, grind =] theorem reverse_inf (D₁ D₂ : Digraph V) :
     (D₁ ⊓ D₂).reverse = D₁.reverse ⊓ D₂.reverse := rfl
+
 /-- Arc reversal commutes with digraph complementation. -/
 @[simp, grind =] theorem reverse_compl (D : Digraph V) : Dᶜ.reverse = D.reverseᶜ := rfl
+
 /-- Arc reversal distributes over set difference of digraphs. -/
 @[simp, grind =] theorem reverse_sdiff (D₁ D₂ : Digraph V) :
     (D₁ \ D₂).reverse = D₁.reverse \ D₂.reverse := rfl
+
 /-- Arc reversal is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr, mono] theorem reverse_mono : Monotone (reverse (V := V)) := fun _ _ h _ _ hadj ↦ h hadj
+
 /-- Arc reversal preserves and reflects spanning subdigraph inclusion. -/
 @[simp] theorem reverse_le_reverse_iff {D₁ D₂ : Digraph V} : D₁.reverse ≤ D₂.reverse ↔ D₁ ≤ D₂ :=
   ⟨fun h _ _ hadj ↦ h hadj, fun h ↦ reverse_mono h⟩
+
 /-- Arc reversal commutes with inducing a subdigraph on `S`. -/
 @[simp, grind =] theorem reverse_induce (D : Digraph V) (S : Set V) :
     (D.induce S).reverse = D.reverse.induce S := by ext; simp
@@ -113,19 +127,24 @@ def reverseOrderIso (V : Type*) : Digraph V ≃o Digraph V where
   left_inv := reverse_reverse
   right_inv := reverse_reverse
   map_rel_iff' := reverse_le_reverse_iff
+
 /-- Evaluation of `reverseOrderIso V` on a digraph `D`. -/
 @[simp] theorem reverseOrderIso_apply (D : Digraph V) : reverseOrderIso V D = D.reverse := rfl
+
 /-- Evaluation of `(reverseOrderIso V).symm` on a digraph `D`. -/
 @[simp] theorem reverseOrderIso_symm_apply (D : Digraph V) :
     (reverseOrderIso V).symm D = D.reverse := rfl
+
 /-- Arc reversal preserves the inclusive underlying simple graph. -/
 @[simp] theorem toSimpleGraphInclusive_reverse (D : Digraph V) :
     D.reverse.toSimpleGraphInclusive = D.toSimpleGraphInclusive := by
   ext; simp [toSimpleGraphInclusive, SimpleGraph.fromRel_adj, or_comm]
+
 /-- Arc reversal preserves the strict underlying simple graph. -/
 @[simp] theorem toSimpleGraphStrict_reverse (D : Digraph V) :
     D.reverse.toSimpleGraphStrict = D.toSimpleGraphStrict := by
   ext; simp [toSimpleGraphStrict, and_comm]
+
 /-- Reflexive-transitive reachability in `D.reverse` reverses endpoints in `D`. -/
 theorem reflTransGen_reverse_iff {D : Digraph V} {u v : V} :
     ReflTransGen D.reverse.Adj u v ↔ ReflTransGen D.Adj v u := by
@@ -139,63 +158,86 @@ theorem transGen_reverse_iff {D : Digraph V} {u v : V} :
   constructor <;> intro h <;> induction h with
   | single hxy => exact .single hxy
   | tail _ hxy ih => exact .head hxy ih
+
 /-- The diagonal digraph on `V`, whose arcs are precisely the self-loops `(v, v)`. -/
 def diagDigraph (V : Type*) : Digraph V where Adj u v := u = v
+
 /-- Definitional unfolding of `Digraph.diagDigraph`. -/
 lemma diagDigraph_def (V : Type*) : diagDigraph V = ⟨Eq⟩ := rfl
+
 /-- Adjacency in `diagDigraph V` is equality of vertices. -/
 @[simp, grind =] theorem diagDigraph_adj {u v : V} : (diagDigraph V).Adj u v ↔ u = v := .rfl
+
 /-- The diagonal digraph `diagDigraph V` is fixed by arc reversal. -/
 @[simp] theorem reverse_diagDigraph : (diagDigraph V).reverse = diagDigraph V := by
   ext; simp [eq_comm]
 
 /-- The loopless truncation of a digraph `D`, obtained by deleting all self-loops. -/
 def loopless (D : Digraph V) : Digraph V := D \ diagDigraph V
+
 /-- Definitional unfolding of `Digraph.loopless`. -/
 lemma loopless_def (D : Digraph V) : D.loopless = D \ diagDigraph V := rfl
+
 /-- Adjacency in `D.loopless` is adjacency in `D` between distinct vertices. -/
 @[simp, grind =] theorem loopless_adj (D : Digraph V) (u v : V) :
     D.loopless.Adj u v ↔ D.Adj u v ∧ u ≠ v := .rfl
+
 /-- The loopless truncation of `D` is a spanning subdigraph of `D`. -/
 theorem loopless_le (D : Digraph V) : D.loopless ≤ D := sdiff_le
+
 /-- Loopless truncation is monotone under spanning subdigraph inclusion. -/
 @[gcongr, mono] theorem loopless_mono : Monotone (loopless (V := V)) :=
   fun _ _ h _ _ hadj ↦ ⟨h hadj.1, hadj.2⟩
+
 /-- Loopless truncation is idempotent. -/
 @[simp] theorem loopless_idem (D : Digraph V) : D.loopless.loopless = D.loopless := by ext; simp
+
 /-- The loopless truncation of `⊥` is `⊥`. -/
 @[simp] theorem loopless_bot : (⊥ : Digraph V).loopless = ⊥ := by ext; simp
+
 /-- Arc reversal commutes with loopless truncation. -/
 @[simp] theorem reverse_loopless (D : Digraph V) : D.loopless.reverse = D.reverse.loopless := by
   rw [loopless_def, reverse_sdiff, reverse_diagDigraph, loopless_def]
+
 /-- Loopless truncation preserves the inclusive underlying simple graph. -/
 @[simp] theorem toSimpleGraphInclusive_loopless (D : Digraph V) :
     D.loopless.toSimpleGraphInclusive = D.toSimpleGraphInclusive := by
   ext; simp only [toSimpleGraphInclusive, SimpleGraph.fromRel_adj, loopless_adj, ne_eq]; grind
+
 /-- Loopless truncation preserves the strict underlying simple graph. -/
 @[simp] theorem toSimpleGraphStrict_loopless (D : Digraph V) :
     D.loopless.toSimpleGraphStrict = D.toSimpleGraphStrict := by
   ext; simp only [toSimpleGraphStrict, loopless_adj, ne_eq]; grind
+
 /-- A digraph is loopless (irreflexive) if no vertex has a self-loop. -/
 def IsLoopless (D : Digraph V) : Prop := ∀ v : V, ¬ D.Adj v v
+
 /-- Definitional unfolding of `Digraph.IsLoopless`. -/
 lemma isLoopless_def (D : Digraph V) : D.IsLoopless = ∀ v : V, ¬ D.Adj v v := rfl
+
 /-- A digraph is loopless if and only if no vertex is adjacent to itself. -/
 @[grind =] theorem isLoopless_iff {D : Digraph V} : D.IsLoopless ↔ ∀ v : V, ¬ D.Adj v v := .rfl
+
 /-- A loopless digraph has no self-loop at `v`. -/
 theorem IsLoopless.not_adj_self {D : Digraph V} (h : D.IsLoopless) (v : V) : ¬ D.Adj v v := h v
+
 /-- Adjacent vertices in a loopless digraph are distinct. -/
 theorem IsLoopless.ne_of_adj {D : Digraph V} (h : D.IsLoopless) {u v : V} (huv : D.Adj u v) :
     u ≠ v := fun heq ↦ h u (heq ▸ huv)
+
 /-- Looplessness is downward closed under spanning subdigraph inclusion. -/
 theorem IsLoopless.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (h : D₂.IsLoopless) :
     D₁.IsLoopless := fun v hv ↦ h v (hle hv)
+
 /-- The empty digraph `⊥` is loopless. -/
 @[simp] theorem isLoopless_bot : (⊥ : Digraph V).IsLoopless := fun _ h ↦ h
+
 /-- The loopless truncation `D.loopless` is always loopless. -/
 @[simp] theorem isLoopless_loopless (D : Digraph V) : D.loopless.IsLoopless := fun _ h ↦ h.2 rfl
+
 /-- Arc reversal preserves and reflects looplessness. -/
 @[simp] theorem isLoopless_reverse_iff {D : Digraph V} : D.reverse.IsLoopless ↔ D.IsLoopless := .rfl
+
 /-- A digraph is loopless if and only if it equals its loopless truncation. -/
 theorem isLoopless_iff_loopless_eq {D : Digraph V} : D.IsLoopless ↔ D.loopless = D := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ isLoopless_loopless D⟩
@@ -215,46 +257,61 @@ theorem IsLoopless.induce {D : Digraph V} (h : D.IsLoopless) (S : Set V) :
 
 /-- A digraph is symmetric if reversing any arc yields an arc. -/
 def IsSymmetric (D : Digraph V) : Prop := ∀ ⦃u v : V⦄, D.Adj u v → D.Adj v u
+
 /-- Definitional unfolding of `Digraph.IsSymmetric`. -/
 lemma isSymmetric_def (D : Digraph V) :
     D.IsSymmetric = ∀ ⦃u v : V⦄, D.Adj u v → D.Adj v u := rfl
+
 /-- A digraph is symmetric if and only if every arc `(u, v)` has a reverse arc `(v, u)`. -/
 @[grind =] theorem isSymmetric_iff {D : Digraph V} :
     D.IsSymmetric ↔ ∀ ⦃u v : V⦄, D.Adj u v → D.Adj v u := .rfl
+
 /-- A digraph is symmetric if and only if it is fixed by arc reversal. -/
 theorem isSymmetric_iff_reverse_eq {D : Digraph V} : D.IsSymmetric ↔ D.reverse = D := by
   refine ⟨fun h ↦ ?_, fun h u v huv ↦ ?_⟩
   · ext u v; exact ⟨fun huv ↦ h huv, fun huv ↦ h huv⟩
   · have huv' : D.reverse.Adj v u := huv; rwa [h] at huv'
+
 /-- The empty digraph `⊥` is symmetric. -/
 @[simp] theorem isSymmetric_bot : (⊥ : Digraph V).IsSymmetric := fun _ _ h ↦ h
+
 /-- The complete digraph `⊤` is symmetric. -/
 @[simp] theorem isSymmetric_top : (⊤ : Digraph V).IsSymmetric := fun _ _ _ ↦ trivial
+
 /-- The diagonal digraph `diagDigraph V` is symmetric. -/
 @[simp] theorem isSymmetric_diagDigraph : (diagDigraph V).IsSymmetric := fun _ _ h ↦ h.symm
+
 /-- Binary suprema of symmetric digraphs are symmetric. -/
 theorem IsSymmetric.sup {D₁ D₂ : Digraph V} (h₁ : D₁.IsSymmetric) (h₂ : D₂.IsSymmetric) :
     (D₁ ⊔ D₂).IsSymmetric := fun _ _ h ↦ h.imp (@h₁ _ _) (@h₂ _ _)
+
 /-- Binary infima of symmetric digraphs are symmetric. -/
 theorem IsSymmetric.inf {D₁ D₂ : Digraph V} (h₁ : D₁.IsSymmetric) (h₂ : D₂.IsSymmetric) :
     (D₁ ⊓ D₂).IsSymmetric := fun _ _ h ↦ ⟨h₁ h.1, h₂ h.2⟩
+
 /-- The complement of a symmetric digraph is symmetric. -/
 theorem IsSymmetric.compl {D : Digraph V} (h : D.IsSymmetric) : Dᶜ.IsSymmetric :=
   fun _ _ hn hadj ↦ hn (h hadj)
+
 /-- The loopless truncation of a symmetric digraph is symmetric. -/
 theorem IsSymmetric.loopless {D : Digraph V} (h : D.IsSymmetric) : D.loopless.IsSymmetric :=
   fun _ _ hadj ↦ ⟨h hadj.1, Ne.symm hadj.2⟩
+
 /-- Induced subdigraphs of a symmetric digraph are symmetric. -/
 theorem IsSymmetric.induce {D : Digraph V} (h : D.IsSymmetric) (S : Set V) :
     (D.induce S).IsSymmetric := fun _ _ hadj ↦ induce_adj.mpr (h (induce_adj.mp hadj))
+
 /-- Arc reversal preserves and reflects symmetry. -/
 @[simp] theorem isSymmetric_reverse_iff {D : Digraph V} : D.reverse.IsSymmetric ↔ D.IsSymmetric :=
   ⟨fun h _ _ huv ↦ h huv, fun h _ _ huv ↦ h huv⟩
+
 /-- A digraph is oriented (asymmetric) if it never contains both `(u, v)` and `(v, u)`. -/
 def IsOriented (D : Digraph V) : Prop := ∀ ⦃u v : V⦄, D.Adj u v → ¬ D.Adj v u
+
 /-- Definitional unfolding of `Digraph.IsOriented`. -/
 lemma isOriented_def (D : Digraph V) :
     D.IsOriented = ∀ ⦃u v : V⦄, D.Adj u v → ¬ D.Adj v u := rfl
+
 /-- A digraph is oriented if and only if `D.Adj u v` implies `¬ D.Adj v u`. -/
 @[grind =] theorem isOriented_iff {D : Digraph V} :
     D.IsOriented ↔ ∀ ⦃u v : V⦄, D.Adj u v → ¬ D.Adj v u := .rfl
@@ -265,23 +322,30 @@ theorem isOriented_iff_inf_reverse_eq_bot {D : Digraph V} :
   refine ⟨fun h ↦ ?_, fun h u v huv hvu ↦ ?_⟩
   · ext u v; exact ⟨fun ⟨huv, hvu⟩ ↦ h huv hvu, False.elim⟩
   · have hboth : (D ⊓ D.reverse).Adj u v := ⟨huv, hvu⟩; rwa [h] at hboth
+
 /-- An arc in an oriented digraph excludes the reverse arc. -/
 theorem IsOriented.not_adj_symm {D : Digraph V} (h : D.IsOriented) {u v : V} (huv : D.Adj u v) :
     ¬ D.Adj v u := h huv
+
 /-- Every oriented (asymmetric) digraph is loopless. -/
 theorem IsOriented.isLoopless {D : Digraph V} (h : D.IsOriented) : D.IsLoopless :=
   fun _ hv ↦ h hv hv
+
 /-- Orientation (asymmetry) is downward closed under spanning subdigraph inclusion. -/
 theorem IsOriented.anti {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (h : D₂.IsOriented) :
     D₁.IsOriented := fun _ _ huv hvu ↦ h (hle huv) (hle hvu)
+
 /-- The empty digraph `⊥` is oriented. -/
 @[simp] theorem isOriented_bot : (⊥ : Digraph V).IsOriented := fun _ _ h ↦ h.elim
+
 /-- Arc reversal preserves and reflects asymmetry (`IsOriented`). -/
 @[simp] theorem isOriented_reverse_iff {D : Digraph V} : D.reverse.IsOriented ↔ D.IsOriented :=
   ⟨fun h _ _ huv hvu ↦ h hvu huv, fun h _ _ huv hvu ↦ h hvu huv⟩
+
 /-- Induced subdigraphs of an oriented digraph are oriented. -/
 theorem IsOriented.induce {D : Digraph V} (h : D.IsOriented) (S : Set V) :
     (D.induce S).IsOriented := fun _ _ huv hvu ↦ h (induce_adj.mp huv) (induce_adj.mp hvu)
+
 /-- Nontrivial positive witness for `IsLoopless`, `IsOriented`, and non-symmetry on `Fin 2`. -/
 theorem exists_fin_two_isOriented_and_not_isSymmetric :
     ∃ D : Digraph (Fin 2), D ≠ ⊥ ∧ D.IsLoopless ∧ D.IsOriented ∧ ¬ D.IsSymmetric := by
@@ -310,50 +374,66 @@ variable {V : Type*}
 /-- The bidirected digraph associated to a simple graph `G`, with an arc `(u, v)` whenever
 `G.Adj u v`. -/
 def toDigraph (G : SimpleGraph V) : Digraph V where Adj := G.Adj
+
 /-- Definitional unfolding of `SimpleGraph.toDigraph`. -/
 lemma toDigraph_def (G : SimpleGraph V) : G.toDigraph = ⟨G.Adj⟩ := rfl
+
 /-- Adjacency in `G.toDigraph` coincides with adjacency in `G`. -/
 @[simp, grind =] theorem toDigraph_adj (G : SimpleGraph V) (u v : V) :
     G.toDigraph.Adj u v ↔ G.Adj u v := .rfl
+
 /-- Sending a simple graph to its bidirected digraph is injective. -/
 theorem toDigraph_injective : Injective (toDigraph (V := V)) := by
   intro G₁ G₂ h; ext u v; exact (congrArg (fun D : Digraph V ↦ D.Adj u v) h).to_iff
+
 /-- Two simple graphs have equal bidirected digraphs if and only if they are equal. -/
 @[simp] theorem toDigraph_inj {G₁ G₂ : SimpleGraph V} : G₁.toDigraph = G₂.toDigraph ↔ G₁ = G₂ :=
   toDigraph_injective.eq_iff
+
 /-- The bidirected-digraph map is monotone. -/
 @[gcongr, mono] theorem toDigraph_mono : Monotone (toDigraph (V := V)) :=
   fun _ _ h _ _ hadj ↦ h hadj
+
 /-- `SimpleGraph.toDigraph` preserves and reflects subgraph inclusion. -/
 @[simp] theorem toDigraph_le_toDigraph_iff {G₁ G₂ : SimpleGraph V} :
     G₁.toDigraph ≤ G₂.toDigraph ↔ G₁ ≤ G₂ :=
   ⟨fun h _ _ hadj ↦ h hadj, fun h ↦ toDigraph_mono h⟩
+
 /-- The bidirected digraph of the empty simple graph `⊥` is `⊥`. -/
 @[simp] theorem toDigraph_bot : (⊥ : SimpleGraph V).toDigraph = ⊥ := rfl
+
 /-- `SimpleGraph.toDigraph` distributes over binary suprema. -/
 @[simp] theorem toDigraph_sup (G₁ G₂ : SimpleGraph V) :
     (G₁ ⊔ G₂).toDigraph = G₁.toDigraph ⊔ G₂.toDigraph := rfl
+
 /-- `SimpleGraph.toDigraph` distributes over binary infima. -/
 @[simp] theorem toDigraph_inf (G₁ G₂ : SimpleGraph V) :
     (G₁ ⊓ G₂).toDigraph = G₁.toDigraph ⊓ G₂.toDigraph := rfl
+
 /-- The bidirected digraph of the complete simple graph is the loopless complete digraph. -/
 theorem toDigraph_top_eq_loopless_top :
     (⊤ : SimpleGraph V).toDigraph = (⊤ : Digraph V).loopless := by ext; simp
+
 /-- The bidirected digraph of any simple graph is loopless. -/
 theorem isLoopless_toDigraph (G : SimpleGraph V) : G.toDigraph.IsLoopless := G.loopless.irrefl
+
 /-- The bidirected digraph of any simple graph is symmetric. -/
 theorem isSymmetric_toDigraph (G : SimpleGraph V) : G.toDigraph.IsSymmetric := fun _ _ h ↦ h.symm
+
 /-- The bidirected digraph of a simple graph is fixed by arc reversal. -/
 @[simp] theorem reverse_toDigraph (G : SimpleGraph V) : G.toDigraph.reverse = G.toDigraph :=
   Digraph.isSymmetric_iff_reverse_eq.mp (isSymmetric_toDigraph G)
+
 /-- The bidirected digraph of a simple graph is fixed by loopless truncation. -/
 @[simp] theorem loopless_toDigraph (G : SimpleGraph V) : G.toDigraph.loopless = G.toDigraph :=
   Digraph.isLoopless_iff_loopless_eq.mp (isLoopless_toDigraph G)
+
 /-- Taking the inclusive underlying simple graph of `G.toDigraph` recovers `G`. -/
 @[simp] theorem toSimpleGraphInclusive_toDigraph (G : SimpleGraph V) :
     G.toDigraph.toSimpleGraphInclusive = G := by
   ext u v; simp only [Digraph.toSimpleGraphInclusive, fromRel_adj, toDigraph_adj]
   exact ⟨fun ⟨_, h⟩ ↦ h.elim id fun hvu ↦ hvu.symm, fun h ↦ ⟨h.ne, .inl h⟩⟩
+
 /-- Taking the strict underlying simple graph of `G.toDigraph` recovers `G`. -/
 @[simp] theorem toSimpleGraphStrict_toDigraph (G : SimpleGraph V) :
     G.toDigraph.toSimpleGraphStrict = G := by
@@ -380,6 +460,7 @@ def gciToDigraphStrict (V : Type*) :
   gc _ _ := toDigraph_le_iff
   u_l_le G := (SimpleGraph.toSimpleGraphStrict_toDigraph G).le
   choice_eq _ _ := rfl
+
 /-- Inclusive upper adjunction up to loopless truncation: `D.toSimpleGraphInclusive ≤ G` holds
 if and only if `D.loopless ≤ G.toDigraph`. -/
 theorem toSimpleGraphInclusive_le_iff {D : Digraph V} {G : SimpleGraph V} :
@@ -398,42 +479,53 @@ def simpleGraphOrderIso (V : Type*) :
     simp only [SimpleGraph.toDigraph_adj, toSimpleGraphInclusive, SimpleGraph.fromRel_adj]
     exact ⟨fun ⟨_, h⟩ ↦ h.elim id (@hsymm _ _), fun h ↦ ⟨hloop.ne_of_adj h, .inl h⟩⟩
   map_rel_iff' := SimpleGraph.toDigraph_le_toDigraph_iff
+
 /-- The forward map of `simpleGraphOrderIso V` sends a simple graph `G` to `G.toDigraph`. -/
 @[simp] theorem simpleGraphOrderIso_apply (G : SimpleGraph V) :
     (simpleGraphOrderIso V G : Digraph V) = G.toDigraph := rfl
+
 /-- The inverse map of `simpleGraphOrderIso V` sends a loopless symmetric digraph `D` to
 `D.1.toSimpleGraphInclusive`. -/
 @[simp] theorem simpleGraphOrderIso_symm_apply
     (D : {D : Digraph V // D.IsLoopless ∧ D.IsSymmetric}) :
     (simpleGraphOrderIso V).symm D = D.1.toSimpleGraphInclusive := rfl
+
 /-- A digraph `D` is an orientation of a simple graph `G` if `D` is asymmetric (`IsOriented`) and
 its inclusive underlying simple graph equals `G`. -/
 def IsOrientationOf (D : Digraph V) (G : SimpleGraph V) : Prop :=
   D.IsOriented ∧ D.toSimpleGraphInclusive = G
+
 /-- Definitional unfolding of `Digraph.IsOrientationOf`. -/
 lemma isOrientationOf_def (D : Digraph V) (G : SimpleGraph V) :
     D.IsOrientationOf G = (D.IsOriented ∧ D.toSimpleGraphInclusive = G) := rfl
+
 /-- `D` is an orientation of `G` if and only if `D.IsOriented` and
 `D.toSimpleGraphInclusive = G`. -/
 @[grind =] theorem isOrientationOf_iff {D : Digraph V} {G : SimpleGraph V} :
     D.IsOrientationOf G ↔ D.IsOriented ∧ D.toSimpleGraphInclusive = G := .rfl
+
 /-- An orientation of a simple graph is an oriented (asymmetric) digraph. -/
 theorem IsOrientationOf.isOriented {D : Digraph V} {G : SimpleGraph V}
     (h : D.IsOrientationOf G) : D.IsOriented := h.1
+
 /-- An orientation of a simple graph is loopless. -/
 theorem IsOrientationOf.isLoopless {D : Digraph V} {G : SimpleGraph V}
     (h : D.IsOrientationOf G) : D.IsLoopless := h.1.isLoopless
+
 /-- The inclusive underlying simple graph of an orientation of `G` is `G`. -/
 theorem IsOrientationOf.toSimpleGraphInclusive_eq {D : Digraph V} {G : SimpleGraph V}
     (h : D.IsOrientationOf G) : D.toSimpleGraphInclusive = G := h.2
+
 /-- Every edge of `G` is oriented in at least one direction in `D`. -/
 theorem IsOrientationOf.adj_or_adj_of_adj {D : Digraph V} {G : SimpleGraph V}
     (h : D.IsOrientationOf G) {u v : V} (huv : G.Adj u v) : D.Adj u v ∨ D.Adj v u := by
   rw [← h.2] at huv; exact huv.2
+
 /-- Every arc of an orientation of `G` lies over an undirected edge of `G`. -/
 theorem IsOrientationOf.adj_of_adj {D : Digraph V} {G : SimpleGraph V}
     (h : D.IsOrientationOf G) {u v : V} (huv : D.Adj u v) : G.Adj u v := by
   rw [← h.2]; exact ⟨h.isLoopless.ne_of_adj huv, .inl huv⟩
+
 /-- Boolean characterization of simple-graph orientations: `D` is an orientation of `G` if and only
 if `D` and `D.reverse` are disjoint and their supremum is `G.toDigraph`. -/
 theorem isOrientationOf_iff_inf_reverse_and_sup_reverse {D : Digraph V} {G : SimpleGraph V} :
@@ -452,13 +544,16 @@ theorem isOrientationOf_iff_inf_reverse_and_sup_reverse {D : Digraph V} {G : Sim
     simp only [sup_adj, reverse_adj, SimpleGraph.toDigraph_adj] at huv
     simp only [toSimpleGraphInclusive, SimpleGraph.fromRel_adj]
     exact ⟨fun h ↦ huv.mp h.2, fun h ↦ ⟨h.ne, huv.mpr h⟩⟩
+
 /-- Arc reversal preserves and reflects being an orientation of `G`. -/
 @[simp] theorem isOrientationOf_reverse_iff {D : Digraph V} {G : SimpleGraph V} :
     D.reverse.IsOrientationOf G ↔ D.IsOrientationOf G := by simp [isOrientationOf_iff]
+
 /-- The unique orientation of the empty simple graph `⊥` is the empty digraph `⊥`. -/
 @[simp] theorem isOrientationOf_bot_iff {D : Digraph V} : D.IsOrientationOf ⊥ ↔ D = ⊥ := by
   rw [isOrientationOf_iff_inf_reverse_and_sup_reverse, SimpleGraph.toDigraph_bot, sup_eq_bot_iff]
   exact ⟨fun h ↦ h.2.1, fun h ↦ by subst h; simp⟩
+
 /-- Restricting an orientation `D` of `G` to a vertex subset `S` yields an orientation of
 `G.induce S`. -/
 theorem IsOrientationOf.induce {D : Digraph V} {G : SimpleGraph V}
@@ -466,6 +561,7 @@ theorem IsOrientationOf.induce {D : Digraph V} {G : SimpleGraph V}
   refine ⟨h.1.induce S, ?_⟩; ext u v
   simp only [toSimpleGraphInclusive, SimpleGraph.fromRel_adj, induce_adj, SimpleGraph.induce_adj]
   rw [← h.2]; simp [toSimpleGraphInclusive, SimpleGraph.fromRel_adj, Subtype.ext_iff]
+
 /-- Nontrivial positive and negative witnesses for `IsOrientationOf` on `Fin 2`. -/
 theorem exists_fin_two_isOrientationOf_and_not_isOrientationOf :
     (∃ D : Digraph (Fin 2), D.IsOrientationOf (⊤ : SimpleGraph (Fin 2))) ∧
@@ -509,12 +605,14 @@ def ofGraphOrientation {G : SimpleGraph V} (o : (Graph.ofSimpleGraph G).Orientat
   Adj u v := ∃ h : G.Adj u v,
     (o.tail ⟨s(u, v), (G.mem_edgeSet).mpr h⟩).1 = u ∧
       (o.head ⟨s(u, v), (G.mem_edgeSet).mpr h⟩).1 = v
+
 /-- Definitional unfolding of `Digraph.ofGraphOrientation`. -/
 lemma ofGraphOrientation_def {G : SimpleGraph V} (o : (Graph.ofSimpleGraph G).Orientation) :
     ofGraphOrientation o =
       ⟨fun u v ↦ ∃ h : G.Adj u v,
         (o.tail ⟨s(u, v), (G.mem_edgeSet).mpr h⟩).1 = u ∧
           (o.head ⟨s(u, v), (G.mem_edgeSet).mpr h⟩).1 = v⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.ofGraphOrientation`. -/
 @[simp, grind =] theorem ofGraphOrientation_adj {G : SimpleGraph V}
     (o : (Graph.ofSimpleGraph G).Orientation) (u v : V) :
@@ -541,6 +639,7 @@ theorem isOrientationOf_ofGraphOrientation {G : SimpleGraph V}
     · have hedge : (⟨s(v, u), (G.mem_edgeSet).mpr huv.symm⟩ : (Graph.ofSimpleGraph G).edgeSet) =
           e := Subtype.ext Sym2.eq_swap
       exact .inr ⟨huv.symm, hedge.symm ▸ htv, hedge.symm ▸ hhu⟩
+
 /-- Canonical bijection between digraph orientations of a simple graph `G` and multigraph
 orientations of `Graph.ofSimpleGraph G`. -/
 noncomputable def orientationEquivGraphOrientation (G : SimpleGraph V) :
@@ -585,11 +684,13 @@ noncomputable def orientationEquivGraphOrientation (G : SimpleGraph V) :
     · rcases Sym2.eq_iff.mp ((o.isLink e).1.symm.trans hmk.symm) with ⟨ht, hh⟩ | ⟨ht, _⟩
       · exact (hex ⟨hadjG, by simpa [hedge] using ht, by simpa [hedge] using hh⟩).elim
       · exact ht.symm
+
 /-- The inverse of `orientationEquivGraphOrientation G` sends a multigraph orientation `o` to
 `ofGraphOrientation o`. -/
 @[simp] theorem orientationEquivGraphOrientation_symm_apply {G : SimpleGraph V}
     (o : (Graph.ofSimpleGraph G).Orientation) :
     ((orientationEquivGraphOrientation G).symm o : Digraph V) = ofGraphOrientation o := rfl
+
 /-- Under `orientationEquivGraphOrientation`, an arc `(u, v)` in `D` corresponds to `u` being the
 chosen tail and `v` the chosen head of `s(u, v)`. -/
 theorem adj_iff_orientationEquivGraphOrientation_tail_head {G : SimpleGraph V}
@@ -608,38 +709,51 @@ variable {V : Type*}
 
 /-- The out-neighborhood `{w | D.Adj v w}` of a vertex `v` in a digraph `D`. -/
 def outNeighborSet (D : Digraph V) (v : V) : Set V := {w | D.Adj v w}
+
 /-- Definitional unfolding of `Digraph.outNeighborSet`. -/
 lemma outNeighborSet_def (D : Digraph V) (v : V) : D.outNeighborSet v = {w | D.Adj v w} := rfl
+
 /-- Membership characterization for `Digraph.outNeighborSet`. -/
 @[simp, grind =] theorem mem_outNeighborSet_iff {D : Digraph V} {v w : V} :
     w ∈ D.outNeighborSet v ↔ D.Adj v w := .rfl
+
 /-- Every vertex has empty out-neighborhood in the empty digraph `⊥`. -/
 @[simp] theorem outNeighborSet_bot (v : V) : (⊥ : Digraph V).outNeighborSet v = ∅ := rfl
 
 /-- The in-neighborhood `{u | D.Adj u v}` of a vertex `v` in a digraph `D`. -/
 def inNeighborSet (D : Digraph V) (v : V) : Set V := {u | D.Adj u v}
+
 /-- Definitional unfolding of `Digraph.inNeighborSet`. -/
 lemma inNeighborSet_def (D : Digraph V) (v : V) : D.inNeighborSet v = {u | D.Adj u v} := rfl
+
 /-- Membership characterization for `Digraph.inNeighborSet`. -/
 @[simp, grind =] theorem mem_inNeighborSet_iff {D : Digraph V} {u v : V} :
     u ∈ D.inNeighborSet v ↔ D.Adj u v := .rfl
+
 /-- Every vertex has empty in-neighborhood in the empty digraph `⊥`. -/
 @[simp] theorem inNeighborSet_bot (v : V) : (⊥ : Digraph V).inNeighborSet v = ∅ := rfl
+
 /-- The out-neighborhood of `v` in `D.reverse` equals its in-neighborhood in `D`. -/
 @[simp] theorem outNeighborSet_reverse (D : Digraph V) (v : V) :
     D.reverse.outNeighborSet v = D.inNeighborSet v := rfl
+
 /-- The in-neighborhood of `v` in `D.reverse` equals its out-neighborhood in `D`. -/
 @[simp] theorem inNeighborSet_reverse (D : Digraph V) (v : V) :
     D.reverse.inNeighborSet v = D.outNeighborSet v := rfl
+
 /-- The set of directed arcs `{(u, v) | D.Adj u v}` of a digraph `D`. -/
 def arcSet (D : Digraph V) : Set (V × V) := {p | D.Adj p.1 p.2}
+
 /-- Definitional unfolding of `Digraph.arcSet`. -/
 lemma arcSet_def (D : Digraph V) : D.arcSet = {p | D.Adj p.1 p.2} := rfl
+
 /-- Membership characterization for `Digraph.arcSet`. -/
 @[simp, grind =] theorem mem_arcSet_iff {D : Digraph V} {p : V × V} :
     p ∈ D.arcSet ↔ D.Adj p.1 p.2 := .rfl
+
 /-- The empty digraph `⊥` has empty arc set. -/
 @[simp] theorem arcSet_bot : (⊥ : Digraph V).arcSet = ∅ := rfl
+
 /-- Reversing a digraph swaps the coordinates of its arc set. -/
 theorem arcSet_reverse (D : Digraph V) : D.reverse.arcSet = Prod.swap ⁻¹' D.arcSet := rfl
 
@@ -647,13 +761,16 @@ theorem arcSet_reverse (D : Digraph V) : D.reverse.arcSet = Prod.swap ⁻¹' D.a
 outgoing arcs `(v, w)` (including a self-loop `(v, v)` once when present). -/
 noncomputable def outDegree [Fintype V] (D : Digraph V) (v : V) : ℕ := by
   classical exact #{w : V | D.Adj v w}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.outDegree`. -/
 lemma outDegree_def [Fintype V] (D : Digraph V) (v : V) :
     D.outDegree v = (D.outNeighborSet v).ncard := by
   classical rw [outDegree, ← Set.ncard_coe_finset]; congr 1; ext; simp
+
 /-- The outdegree of `v` equals the `Set.ncard` of `D.outNeighborSet v`. -/
 theorem outDegree_eq_ncard [Fintype V] (D : Digraph V) (v : V) :
     D.outDegree v = (D.outNeighborSet v).ncard := outDegree_def D v
+
 /-- On a decidable adjacency relation, `D.outDegree v` is the cardinality of `{w | D.Adj v w}`. -/
 theorem outDegree_eq_card_filter [Fintype V] (D : Digraph V) [DecidableRel D.Adj] (v : V) :
     D.outDegree v = #{w : V | D.Adj v w} := by rw [outDegree]; congr
@@ -662,55 +779,70 @@ theorem outDegree_eq_card_filter [Fintype V] (D : Digraph V) [DecidableRel D.Adj
 incoming arcs `(u, v)` (including a self-loop `(v, v)` once when present). -/
 noncomputable def inDegree [Fintype V] (D : Digraph V) (v : V) : ℕ := by
   classical exact #{u : V | D.Adj u v}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.inDegree`. -/
 lemma inDegree_def [Fintype V] (D : Digraph V) (v : V) :
     D.inDegree v = (D.inNeighborSet v).ncard := by
   classical rw [inDegree, ← Set.ncard_coe_finset]; congr 1; ext; simp
+
 /-- The indegree of `v` equals the `Set.ncard` of `D.inNeighborSet v`. -/
 theorem inDegree_eq_ncard [Fintype V] (D : Digraph V) (v : V) :
     D.inDegree v = (D.inNeighborSet v).ncard := inDegree_def D v
+
 /-- On a decidable adjacency relation, `D.inDegree v` is the cardinality of `{u | D.Adj u v}`. -/
 theorem inDegree_eq_card_filter [Fintype V] (D : Digraph V) [DecidableRel D.Adj] (v : V) :
     D.inDegree v = #{u : V | D.Adj u v} := by rw [inDegree]; congr
+
 /-- Every vertex has outdegree `0` in the empty digraph `⊥`. -/
 @[simp] theorem outDegree_bot [Fintype V] (v : V) : (⊥ : Digraph V).outDegree v = 0 := by
   simp [outDegree_def]
+
 /-- Every vertex has outdegree `Fintype.card V` in the complete digraph `⊤`. -/
 @[simp] theorem outDegree_top [Fintype V] (v : V) :
     (⊤ : Digraph V).outDegree v = Fintype.card V := by rw [outDegree_eq_card_filter]; simp
+
 /-- The outdegree of `v` in `D.reverse` equals its indegree in `D`. -/
 @[simp] theorem outDegree_reverse [Fintype V] (D : Digraph V) (v : V) :
     D.reverse.outDegree v = D.inDegree v := by
   rw [outDegree_def, inDegree_def, outNeighborSet_reverse]
+
 /-- Outdegree is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr] theorem outDegree_mono [Fintype V] {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (v : V) :
     D₁.outDegree v ≤ D₂.outDegree v := by
   rw [outDegree_def, outDegree_def]; exact Set.ncard_le_ncard (fun _ hw ↦ h hw) (Set.toFinite _)
+
 /-- A vertex has positive outdegree if and only if it has at least one outgoing arc. -/
 theorem outDegree_pos_iff [Fintype V] {D : Digraph V} {v : V} :
     0 < D.outDegree v ↔ ∃ w, D.Adj v w := by rw [outDegree_def, Set.ncard_pos (Set.toFinite _)]; rfl
+
 /-- A vertex has outdegree zero if and only if no arc leaves it. -/
 theorem outDegree_eq_zero_iff [Fintype V] {D : Digraph V} {v : V} :
     D.outDegree v = 0 ↔ ∀ w, ¬ D.Adj v w := by
   rw [outDegree_def, Set.ncard_eq_zero (s := D.outNeighborSet v) (Set.toFinite _),
     Set.eq_empty_iff_forall_notMem]; rfl
+
 /-- Every vertex has indegree `0` in the empty digraph `⊥`. -/
 @[simp] theorem inDegree_bot [Fintype V] (v : V) : (⊥ : Digraph V).inDegree v = 0 := by
   simp [inDegree_def]
+
 /-- Every vertex has indegree `Fintype.card V` in the complete digraph `⊤`. -/
 @[simp] theorem inDegree_top [Fintype V] (v : V) :
     (⊤ : Digraph V).inDegree v = Fintype.card V := by rw [inDegree_eq_card_filter]; simp
+
 /-- The indegree of `v` in `D.reverse` equals its outdegree in `D`. -/
 @[simp] theorem inDegree_reverse [Fintype V] (D : Digraph V) (v : V) :
     D.reverse.inDegree v = D.outDegree v := by
   rw [inDegree_def, outDegree_def, inNeighborSet_reverse]
+
 /-- Indegree is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr] theorem inDegree_mono [Fintype V] {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) (v : V) :
     D₁.inDegree v ≤ D₂.inDegree v := by
   rw [inDegree_def, inDegree_def]; exact Set.ncard_le_ncard (fun _ hu ↦ h hu) (Set.toFinite _)
+
 /-- A vertex has positive indegree if and only if it has at least one incoming arc. -/
 theorem inDegree_pos_iff [Fintype V] {D : Digraph V} {v : V} :
     0 < D.inDegree v ↔ ∃ u, D.Adj u v := by rw [inDegree_def, Set.ncard_pos (Set.toFinite _)]; rfl
+
 /-- A vertex has indegree zero if and only if no arc enters it. -/
 theorem inDegree_eq_zero_iff [Fintype V] {D : Digraph V} {v : V} :
     D.inDegree v = 0 ↔ ∀ u, ¬ D.Adj u v := by
@@ -721,55 +853,68 @@ theorem inDegree_eq_zero_iff [Fintype V] {D : Digraph V} {v : V} :
 included). -/
 noncomputable def arcCount [Fintype V] (D : Digraph V) : ℕ := by
   classical exact #{p : V × V | D.Adj p.1 p.2}
+
 /-- Definitional `Set.ncard` characterization of `Digraph.arcCount`. -/
 lemma arcCount_def [Fintype V] (D : Digraph V) : D.arcCount = D.arcSet.ncard := by
   classical rw [arcCount, ← Set.ncard_coe_finset]; congr 1; ext; simp
+
 /-- `D.arcCount` equals the `Set.ncard` of `D.arcSet`. -/
 theorem arcCount_eq_ncard [Fintype V] (D : Digraph V) : D.arcCount = D.arcSet.ncard :=
   arcCount_def D
+
 /-- On a decidable adjacency relation, `D.arcCount` is `#{p : V × V | D.Adj p.1 p.2}`. -/
 theorem arcCount_eq_card_filter [Fintype V] (D : Digraph V) [DecidableRel D.Adj] :
     D.arcCount = #{p : V × V | D.Adj p.1 p.2} := by rw [arcCount]; congr
+
 /-- `D.arcCount` agrees with the cardinality of `TauCeti`'s total arrow type `Σ u v, D.AdjHom u v`.
 -/
 theorem arcCount_eq_card_sigmaAdjHom [Fintype V] (D : Digraph V) :
     D.arcCount = Nat.card (Σ u v, D.AdjHom u v) := by
   rw [arcCount_def, ← Nat.card_coe_set_eq]; exact Nat.card_congr (sigmaAdjHomEquiv D).symm
+
 /-- The empty digraph `⊥` has `0` arcs. -/
 @[simp] theorem arcCount_bot [Fintype V] : (⊥ : Digraph V).arcCount = 0 := by simp [arcCount_def]
+
 /-- The complete digraph `⊤` on `V` has `Fintype.card V * Fintype.card V` arcs (including loops).
 -/
 @[simp] theorem arcCount_top [Fintype V] :
     (⊤ : Digraph V).arcCount = Fintype.card V * Fintype.card V := by
   rw [arcCount_eq_card_filter]; simp [Fintype.card_prod]
+
 /-- Reversing all arcs preserves the total arc count. -/
 @[simp] theorem arcCount_reverse [Fintype V] (D : Digraph V) : D.reverse.arcCount = D.arcCount := by
   classical rw [arcCount_eq_card_filter, arcCount_eq_card_filter]
   exact Finset.card_bij (fun p _ ↦ p.swap) (fun p hp ↦ by simpa using hp)
     (fun _ _ _ _ h ↦ Prod.swap_injective h) (fun p hp ↦ ⟨p.swap, by simpa using hp, by simp⟩)
+
 /-- Arc count is monotone with respect to spanning subdigraph inclusion. -/
 @[gcongr] theorem arcCount_mono [Fintype V] {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) :
     D₁.arcCount ≤ D₂.arcCount := by
   rw [arcCount_def, arcCount_def]; exact Set.ncard_le_ncard (fun _ hp ↦ h hp) (Set.toFinite _)
+
 /-- Modularity of arc counts under union and intersection of digraphs. -/
 theorem arcCount_sup_add_arcCount_inf [Fintype V] (D₁ D₂ : Digraph V) :
     (D₁ ⊔ D₂).arcCount + (D₁ ⊓ D₂).arcCount = D₁.arcCount + D₂.arcCount := by
   simp_rw [arcCount_def]
   exact Set.ncard_union_add_ncard_inter D₁.arcSet D₂.arcSet (Set.toFinite _) (Set.toFinite _)
+
 /-- Additivity of arc counts on arc-disjoint digraphs. -/
 theorem arcCount_sup_of_disjoint [Fintype V] {D₁ D₂ : Digraph V} (h : Disjoint D₁ D₂) :
     (D₁ ⊔ D₂).arcCount = D₁.arcCount + D₂.arcCount := by
   simpa [disjoint_iff.mp h] using arcCount_sup_add_arcCount_inf D₁ D₂
+
 /-- A finite digraph has zero arcs if and only if it is the empty digraph `⊥`. -/
 theorem arcCount_eq_zero_iff [Fintype V] {D : Digraph V} : D.arcCount = 0 ↔ D = ⊥ := by
   rw [arcCount_def, Set.ncard_eq_zero (s := D.arcSet) (Set.toFinite _),
     Set.eq_empty_iff_forall_notMem]
   exact ⟨fun h ↦ Digraph.ext (funext₂ fun u v ↦ propext (iff_of_false (h (u, v)) id)),
     by rintro rfl _ hp; exact hp⟩
+
 /-- A finite digraph has positive arc count if and only if it contains at least one arc. -/
 theorem arcCount_pos_iff [Fintype V] {D : Digraph V} : 0 < D.arcCount ↔ ∃ u v, D.Adj u v := by
   rw [arcCount_def, Set.ncard_pos (Set.toFinite _)]
   exact ⟨fun ⟨⟨u, v⟩, h⟩ ↦ ⟨u, v, h⟩, fun ⟨u, v, h⟩ ↦ ⟨(u, v), h⟩⟩
+
 /-- **Directed handshaking (outdegrees)**: summing `D.outDegree` over all vertices equals
 `D.arcCount`. -/
 theorem sum_outDegree_eq_arcCount [Fintype V] (D : Digraph V) :
@@ -852,6 +997,7 @@ theorem inDegree_ofGraphOrientation [Fintype V] {G : SimpleGraph V} [DecidableRe
         Subtype.ext he_eq.symm
       exact ⟨u, mem_filter.mpr ⟨mem_univ u, hadj, by simp [hedge, u], by simp [hedge, hhead]⟩,
         hedge⟩)
+
 /-- Under `ofGraphOrientation`, the digraph outdegree of `v` agrees with `TauCeti`'s multigraph
 orientation outdegree. -/
 theorem outDegree_ofGraphOrientation [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -958,6 +1104,7 @@ theorem exists_isOrientationOf_inDegree_eq_iff (G : SimpleGraph V) [DecidableRel
     obtain ⟨o, ho⟩ := hiff.2 ⟨h1, h2⟩
     refine ⟨Digraph.ofGraphOrientation o, Digraph.isOrientationOf_ofGraphOrientation o, fun v ↦ ?_⟩
     rw [Digraph.inDegree_ofGraphOrientation]; exact ho ⟨v, Set.mem_univ v⟩
+
 /-- **Hakimi's theorem (outdegree form)**: a finite simple graph `G` admits a digraph orientation
 `D` with prescribed outdegrees `D.outDegree v = d v` if and only if `∑ v, d v = #G.edgeFinset` and
 every vertex subset `S` satisfies `#(G.induce (S : Set V)).edgeFinset ≤ ∑ v ∈ S, d v`. -/
@@ -979,37 +1126,46 @@ variable {V W : Type*}
 
 /-- A digraph homomorphism from `D` to `E` is an arc-preserving map `RelHom D.Adj E.Adj`. -/
 abbrev Hom (D : Digraph V) (E : Digraph W) := RelHom D.Adj E.Adj
+
 /-- A digraph embedding from `D` to `E` is an injective arc-preserving and arc-reflecting map
 `RelEmbedding D.Adj E.Adj`. -/
 abbrev Embedding (D : Digraph V) (E : Digraph W) := RelEmbedding D.Adj E.Adj
+
 /-- A digraph isomorphism between `D` and `E` is a bijective arc-preserving and arc-reflecting
 equivalence `RelIso D.Adj E.Adj`. -/
 abbrev Iso (D : Digraph V) (E : Digraph W) := RelIso D.Adj E.Adj
+
 /-- View a digraph homomorphism `φ : D.Hom E` as a quiver prefunctor between `TauCeti`'s adjacency
 arrow families `D.AdjHom` and `E.AdjHom`. -/
 def Hom.toPrefunctor {D : Digraph V} {E : Digraph W} (φ : D.Hom E) :
     @Prefunctor V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ :=
   @Prefunctor.mk V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ φ fun e ↦ ⟨φ.map_rel e.down⟩
+
 /-- Definitional unfolding of `Digraph.Hom.toPrefunctor`. -/
 lemma Hom.toPrefunctor_def {D : Digraph V} {E : Digraph W} (φ : D.Hom E) :
     φ.toPrefunctor = @Prefunctor.mk V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ φ fun e ↦ ⟨φ.map_rel e.down⟩ := rfl
+
 /-- The object map of `φ.toPrefunctor` coincides with `φ`. -/
 @[simp] theorem Hom.toPrefunctor_obj {D : Digraph V} {E : Digraph W} (φ : D.Hom E) (v : V) :
     @Prefunctor.obj V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ φ.toPrefunctor v = φ v := rfl
+
 /-- Push a directed walk along a digraph homomorphism `φ : D.Hom E`. -/
 def Hom.mapArrowWalk {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     {s t : V} (p : TauCeti.ArrowWalk D.AdjHom s t) :
     TauCeti.ArrowWalk E.AdjHom (φ s) (φ t) :=
   @Prefunctor.mapPath V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ φ.toPrefunctor s t p
+
 /-- Definitional unfolding of `Digraph.Hom.mapArrowWalk`. -/
 lemma Hom.mapArrowWalk_def {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     {s t : V} (p : TauCeti.ArrowWalk D.AdjHom s t) :
     φ.mapArrowWalk p = @Prefunctor.mapPath V ⟨D.AdjHom⟩ W ⟨E.AdjHom⟩ φ.toPrefunctor s t p := rfl
+
 /-- Pushing a directed walk along a digraph homomorphism preserves its length. -/
 @[simp] theorem Hom.length_mapArrowWalk {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     {s t : V} (p : TauCeti.ArrowWalk D.AdjHom s t) :
     (φ.mapArrowWalk p).length = p.length :=
   @Prefunctor.length_mapPath V W ⟨D.AdjHom⟩ ⟨E.AdjHom⟩ φ.toPrefunctor s t p
+
 /-- Pushing a directed walk along a digraph homomorphism maps its vertex list by `φ`. -/
 @[simp] theorem Hom.vertices_mapArrowWalk {D : Digraph V} {E : Digraph W} (φ : D.Hom E)
     {s t : V} (p : TauCeti.ArrowWalk D.AdjHom s t) :
@@ -1036,6 +1192,7 @@ theorem Iso.outDegree_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
   rw [outDegree_def, outDegree_def, ← Set.ncard_image_of_injective _ φ.injective]; congr 1; ext w
   refine ⟨fun hw ↦ ?_, fun ⟨u, hu, hfu⟩ ↦ hfu ▸ φ.map_rel_iff.mpr hu⟩
   obtain ⟨u, rfl⟩ := φ.surjective w; exact ⟨u, φ.map_rel_iff.mp hw, rfl⟩
+
 /-- Digraph isomorphisms preserve vertex indegrees on finite vertex types. -/
 theorem Iso.inDegree_eq [Fintype V] [Fintype W] {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) (v : V) : E.inDegree (φ v) = D.inDegree v := by

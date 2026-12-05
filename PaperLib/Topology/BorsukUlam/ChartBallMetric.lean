@@ -514,6 +514,7 @@ noncomputable def adaptedBallHomeomorph (x₀ : M) {r : ℝ} (hr : r ≤ adapted
 @[simp, grind =] lemma coe_adaptedBallHomeomorph_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (y : ↥(adaptedBall n x₀ r)) :
     ((adaptedBallHomeomorph n x₀ hr y) : Euc) = chartAt Euc x₀ y.1 - chartAt Euc x₀ x₀ := rfl
+
 @[simp, grind =] theorem coe_adaptedBallHomeomorph_symm_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (z : Metric.ball (0 : Euc) r) :
     (((adaptedBallHomeomorph n x₀ hr).symm z) : M) =
@@ -639,13 +640,17 @@ section Basic
 def basepoint (n : ℕ) {M : Type*} (x₀ : M) : WithChartBallMetric n x₀ := ⟨x₀⟩
 
 lemma basepoint_def (n : ℕ) {M : Type*} (x₀ : M) : basepoint n x₀ = ⟨x₀⟩ := rfl
+
 @[simp, grind =] theorem val_basepoint (n : ℕ) {M : Type*} (x₀ : M) : (basepoint n x₀).val = x₀ :=
   rfl
+
 /-- Canonical bijection between $M$ and `WithChartBallMetric`. -/
 def equiv (n : ℕ) {M : Type*} (x₀ : M) : M ≃ WithChartBallMetric n x₀ :=
   ⟨mk, val, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem val_equiv_apply (n : ℕ) {M : Type*} (x₀ x : M) : (equiv n x₀ x).val = x :=
   rfl
+
 @[simp, grind =] theorem equiv_symm_apply (n : ℕ) {M : Type*} (x₀ : M)
     (x : WithChartBallMetric n x₀) : (equiv n x₀).symm x = x.val := rfl
 
@@ -670,8 +675,10 @@ def homeomorph (x₀ : M) : M ≃ₜ WithChartBallMetric n x₀ :=
   ⟨equiv n x₀, continuous_induced_rng.mpr continuous_id, continuous_induced_dom⟩
 
 @[simp, grind =] theorem val_homeomorph_apply (x₀ x : M) : (homeomorph n x₀ x).val = x := rfl
+
 @[simp, grind =] theorem homeomorph_symm_apply (x₀ : M) (x : WithChartBallMetric n x₀) :
     (homeomorph n x₀).symm x = x.val := rfl
+
 @[simp, grind =] theorem homeomorph_basepoint (x₀ : M) : homeomorph n x₀ x₀ = basepoint n x₀ := rfl
 
 /-- `WithChartBallMetric` inherits its topological $n$-manifold structure from $M$. -/
@@ -705,6 +712,7 @@ noncomputable def ballIsometryEquiv (x₀ : M) {r : ℝ} (hr : r ≤ adaptedChar
 @[simp, grind =] lemma coe_ballIsometryEquiv_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (y : Metric.ball (basepoint n x₀) r) :
     ((ballIsometryEquiv n x₀ hr y) : Euc) = chartAt Euc x₀ y.1.val - chartAt Euc x₀ x₀ := rfl
+
 @[simp, grind =] theorem val_coe_ballIsometryEquiv_symm_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (z : Metric.ball (0 : Euc) r) :
     (((ballIsometryEquiv n x₀ hr).symm z) : WithChartBallMetric n x₀).val =
@@ -723,9 +731,11 @@ noncomputable def ballHomeomorph (x₀ : M) {r : ℝ} (hr : r ≤ adaptedChartRa
 
 lemma ballHomeomorph_def (x₀ : M) {r : ℝ} (hr : r ≤ adaptedChartRadius n x₀) :
     ballHomeomorph n x₀ hr = (ballIsometryEquiv n x₀ hr).toHomeomorph := rfl
+
 @[simp, grind =] theorem coe_ballHomeomorph_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (y : Metric.ball (basepoint n x₀) r) :
     ((ballHomeomorph n x₀ hr y) : Euc) = chartAt Euc x₀ y.1.val - chartAt Euc x₀ x₀ := rfl
+
 @[simp, grind =] theorem val_coe_ballHomeomorph_symm_apply (x₀ : M) {r : ℝ}
     (hr : r ≤ adaptedChartRadius n x₀) (z : Metric.ball (0 : Euc) r) :
     (((ballHomeomorph n x₀ hr).symm z) : WithChartBallMetric n x₀).val =
@@ -781,6 +791,7 @@ theorem ballEuclideanHomeomorph_def (x₀ : M) {r : ℝ} (hr₀ : 0 < r)
     ballEuclideanHomeomorph n x₀ hr₀ hr y =
       (r / (r - ‖chartAt Euc x₀ y.1.val - chartAt Euc x₀ x₀‖)) •
         (chartAt Euc x₀ y.1.val - chartAt Euc x₀ x₀) := rfl
+
 @[simp, grind =] theorem val_coe_ballEuclideanHomeomorph_symm_apply (x₀ : M) {r : ℝ} (hr₀ : 0 < r)
     (hr : r ≤ adaptedChartRadius n x₀) (z : Euc) :
     (((ballEuclideanHomeomorph n x₀ hr₀ hr).symm z) : WithChartBallMetric n x₀).val =
@@ -890,6 +901,7 @@ def uniformEquiv [CompactSpace M] (x₀ : M) : M ≃ᵤ WithChartBallMetric n x�
 
 @[simp, grind =] theorem val_uniformEquiv_apply [CompactSpace M] (x₀ x : M) :
     (uniformEquiv n x₀ x).val = x := rfl
+
 @[simp, grind =] theorem uniformEquiv_symm_apply [CompactSpace M] (x₀ : M)
     (x : WithChartBallMetric n x₀) : (uniformEquiv n x₀).symm x = x.val := rfl
 

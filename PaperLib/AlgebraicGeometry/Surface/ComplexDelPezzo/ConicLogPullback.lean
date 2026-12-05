@@ -332,10 +332,13 @@ private noncomputable def swapShiftDiffeomorph (a b : ℂ) : ℂ² ≃ₘ^ω⟮�
 
 private lemma shiftDiffeomorph_apply (a b : ℂ) (z : ℂ²) :
     shiftDiffeomorph a b z = ![a + z 0, b + z 1] := rfl
+
 private lemma shiftDiffeomorph_symm_apply (a b : ℂ) (w : ℂ²) :
     (shiftDiffeomorph a b).symm w = ![w 0 - a, w 1 - b] := rfl
+
 private lemma swapShiftDiffeomorph_apply (a b : ℂ) (z : ℂ²) :
     swapShiftDiffeomorph a b z = ![a + z 1, b + z 0] := rfl
+
 private lemma swapShiftDiffeomorph_symm_apply (a b : ℂ) (w : ℂ²) :
     (swapShiftDiffeomorph a b).symm w = ![w 1 - b, w 0 - a] := rfl
 

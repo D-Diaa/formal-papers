@@ -675,6 +675,7 @@ end AlgebraicGeometry
 
 private lemma fin_one_append_zero (x y : Fin 1 → ℝ) : Fin.append x y 0 = x 0 :=
   Fin.append_left x y 0
+
 private lemma fin_one_append_one (x y : Fin 1 → ℝ) : Fin.append x y 1 = y 0 :=
   Fin.append_right x y 0
 

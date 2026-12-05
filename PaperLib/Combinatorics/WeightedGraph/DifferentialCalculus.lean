@@ -80,19 +80,26 @@ $i, j \in V$. -/
 def IsSkewEdgeField (p : V → V → ℝ) : Prop := ∀ i j, p i j = -p j i
 
 lemma isSkewEdgeField_def (p : V → V → ℝ) : IsSkewEdgeField p = ∀ i j, p i j = -p j i := rfl
+
 @[simp, grind =] lemma isSkewEdgeField_iff (p : V → V → ℝ) :
     IsSkewEdgeField p ↔ ∀ i j, p i j = -p j i := Iff.rfl
+
 lemma isSkewEdgeField_zero : IsSkewEdgeField (0 : V → V → ℝ) := fun _ _ ↦ by simp
+
 lemma isSkewEdgeField_add {p q : V → V → ℝ}
     (hp : IsSkewEdgeField p) (hq : IsSkewEdgeField q) : IsSkewEdgeField (p + q) := fun i j ↦ by
   simp only [Pi.add_apply, hp i j, hq i j]; ring
+
 lemma isSkewEdgeField_neg {p : V → V → ℝ} (hp : IsSkewEdgeField p) :
     IsSkewEdgeField (-p) := fun i j ↦ by simp only [Pi.neg_apply, hp i j]
+
 lemma isSkewEdgeField_sub {p q : V → V → ℝ}
     (hp : IsSkewEdgeField p) (hq : IsSkewEdgeField q) : IsSkewEdgeField (p - q) := fun i j ↦ by
   simp only [Pi.sub_apply, hp i j, hq i j]; ring
+
 lemma isSkewEdgeField_smul (c : ℝ) {p : V → V → ℝ} (hp : IsSkewEdgeField p) :
     IsSkewEdgeField (c • p) := fun i j ↦ by simp only [Pi.smul_apply, smul_eq_mul, hp i j]; ring
+
 lemma isSkewEdgeField_diag {p : V → V → ℝ} (hp : IsSkewEdgeField p) (i : V) : p i i = 0 := by
   linarith [hp i i]
 
@@ -102,6 +109,7 @@ def skewEdgeFunSubmodule (V : Type*) : Submodule ℝ (V → V → ℝ) where
   zero_mem' := isSkewEdgeField_zero
   add_mem' hp hq := isSkewEdgeField_add hp hq
   smul_mem' c _ hp := isSkewEdgeField_smul c hp
+
 @[simp, grind =] lemma mem_skewEdgeFunSubmodule_iff {p : V → V → ℝ} :
     p ∈ skewEdgeFunSubmodule V ↔ IsSkewEdgeField p := Iff.rfl
 
@@ -122,6 +130,7 @@ variable {V : Type*}
 
 @[simp, grind =] lemma mem_skewEdgeSubmodule_iff {p : EuclideanSpace ℝ (V × V)} :
     p ∈ skewEdgeSubmodule V ↔ ∀ i j : V, p (i, j) = -p (j, i) := Iff.rfl
+
 lemma isSkewEdgeField_curry_of_mem {p : EuclideanSpace ℝ (V × V)} (hp : p ∈ skewEdgeSubmodule V) :
     IsSkewEdgeField (fun i j ↦ p (i, j)) := hp
 
@@ -131,58 +140,78 @@ variable [Fintype V]
 p(i, j) q(i, j)$ on edge fields $V \to V \to \mathbb{R}$. -/
 noncomputable def edgeInner (p q : V → V → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i : V, ∑ j : V, p i j * q i j
+
 lemma edgeInner_def (p q : V → V → ℝ) :
     edgeInner p q = (1 / 2 : ℝ) * ∑ i : V, ∑ j : V, p i j * q i j := rfl
 
 /-- The squared discrete edge norm $\|p\|_E^2 = \langle p, p \rangle_E$. -/
 noncomputable def edgeNormSq (p : V → V → ℝ) : ℝ := edgeInner p p
+
 lemma edgeNormSq_def (p : V → V → ℝ) : edgeNormSq p = edgeInner p p := rfl
+
 lemma edgeNormSq_eq_half_sum_sq (p : V → V → ℝ) :
     edgeNormSq p = (1 / 2 : ℝ) * ∑ i : V, ∑ j : V, (p i j) ^ 2 := by
   simp only [edgeNormSq_def, edgeInner_def, sq]
 
 /-- The discrete edge norm $\|p\|_E = \sqrt{\langle p, p \rangle_E}$. -/
 noncomputable def edgeNorm (p : V → V → ℝ) : ℝ := Real.sqrt (edgeNormSq p)
+
 lemma edgeNorm_def (p : V → V → ℝ) : edgeNorm p = Real.sqrt (edgeNormSq p) := rfl
 
 lemma edgeInner_symm (p q : V → V → ℝ) : edgeInner p q = edgeInner q p := by
   simp only [edgeInner_def]; congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
 @[simp, grind =] lemma edgeInner_zero_left (q : V → V → ℝ) : edgeInner 0 q = 0 := by
   simp [edgeInner_def]
+
 @[simp, grind =] lemma edgeInner_zero_right (p : V → V → ℝ) : edgeInner p 0 = 0 := by
   simp [edgeInner_def]
+
 lemma edgeInner_add_left (p₁ p₂ q : V → V → ℝ) :
     edgeInner (p₁ + p₂) q = edgeInner p₁ q + edgeInner p₂ q := by
   simp only [edgeInner_def, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
+
 lemma edgeInner_add_right (p q₁ q₂ : V → V → ℝ) :
     edgeInner p (q₁ + q₂) = edgeInner p q₁ + edgeInner p q₂ := by
   rw [edgeInner_symm, edgeInner_add_left, edgeInner_symm p q₁, edgeInner_symm p q₂]
+
 lemma edgeInner_smul_left (c : ℝ) (p q : V → V → ℝ) :
     edgeInner (c • p) q = c * edgeInner p q := by
   simp only [edgeInner_def, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]; ring
+
 lemma edgeInner_smul_right (c : ℝ) (p q : V → V → ℝ) :
     edgeInner p (c • q) = c * edgeInner p q := by
   rw [edgeInner_symm, edgeInner_smul_left, edgeInner_symm]
+
 lemma edgeInner_neg_left (p q : V → V → ℝ) : edgeInner (-p) q = -edgeInner p q := by
   simpa using edgeInner_smul_left (-1) p q
+
 lemma edgeInner_neg_right (p q : V → V → ℝ) : edgeInner p (-q) = -edgeInner p q := by
   simpa using edgeInner_smul_right (-1) p q
+
 lemma edgeInner_sub_left (p₁ p₂ q : V → V → ℝ) :
     edgeInner (p₁ - p₂) q = edgeInner p₁ q - edgeInner p₂ q := by
   rw [sub_eq_add_neg, edgeInner_add_left, edgeInner_neg_left, sub_eq_add_neg]
+
 lemma edgeInner_sub_right (p q₁ q₂ : V → V → ℝ) :
     edgeInner p (q₁ - q₂) = edgeInner p q₁ - edgeInner p q₂ := by
   rw [sub_eq_add_neg, edgeInner_add_right, edgeInner_neg_right, sub_eq_add_neg]
+
 @[simp, grind =] lemma edgeNormSq_zero : edgeNormSq (0 : V → V → ℝ) = 0 := by simp [edgeNormSq_def]
+
 @[simp, grind =] lemma edgeNorm_zero : edgeNorm (0 : V → V → ℝ) = 0 := by simp [edgeNorm_def]
+
 lemma edgeNormSq_nonneg (p : V → V → ℝ) : 0 ≤ edgeNormSq p := by
   rw [edgeNormSq_eq_half_sum_sq]
   exact mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+
 lemma edgeNorm_nonneg (p : V → V → ℝ) : 0 ≤ edgeNorm p := Real.sqrt_nonneg _
+
 lemma sq_edgeNorm (p : V → V → ℝ) : (edgeNorm p) ^ 2 = edgeNormSq p :=
   Real.sq_sqrt (edgeNormSq_nonneg p)
+
 @[simp] lemma edgeNormSq_eq_zero_iff {p : V → V → ℝ} : edgeNormSq p = 0 ↔ p = 0 := by
   rw [edgeNormSq_eq_half_sum_sq]
   refine ⟨fun h ↦ ?_, fun h ↦ by subst h; simp⟩
@@ -192,21 +221,25 @@ lemma sq_edgeNorm (p : V → V → ℝ) : (edgeNorm p) ^ 2 = edgeNormSq p :=
   ext i j
   exact sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ sq_nonneg (p i k)).mp
     (h1 i (Finset.mem_univ i)) j (Finset.mem_univ j))
+
 @[simp] lemma edgeNorm_eq_zero_iff {p : V → V → ℝ} : edgeNorm p = 0 ↔ p = 0 := by
   rw [edgeNorm_def, Real.sqrt_eq_zero (edgeNormSq_nonneg p), edgeNormSq_eq_zero_iff]
 
 /-- The discrete edge inner product $\langle p, q \rangle_E = \frac{1}{2} \langle p, q \rangle$ on
 `EuclideanSpace ℝ (V × V)`. -/
 noncomputable def edgeInnerE (p q : EuclideanSpace ℝ (V × V)) : ℝ := (1 / 2 : ℝ) * ⟪p, q⟫_ℝ
+
 lemma edgeInnerE_def (p q : EuclideanSpace ℝ (V × V)) : edgeInnerE p q = (1 / 2 : ℝ) * ⟪p, q⟫_ℝ :=
   rfl
 
 /-- The squared discrete edge norm on `EuclideanSpace ℝ (V × V)`. -/
 noncomputable def edgeNormSqE (p : EuclideanSpace ℝ (V × V)) : ℝ := edgeInnerE p p
+
 lemma edgeNormSqE_def (p : EuclideanSpace ℝ (V × V)) : edgeNormSqE p = edgeInnerE p p := rfl
 
 /-- The discrete edge norm on `EuclideanSpace ℝ (V × V)`. -/
 noncomputable def edgeNormE (p : EuclideanSpace ℝ (V × V)) : ℝ := Real.sqrt (edgeNormSqE p)
+
 lemma edgeNormE_def (p : EuclideanSpace ℝ (V × V)) : edgeNormE p = Real.sqrt (edgeNormSqE p) := rfl
 
 /-- Compatibility between `edgeInnerE` on `EuclideanSpace ℝ (V × V)` and `edgeInner`. -/
@@ -214,11 +247,14 @@ theorem edgeInnerE_eq_edgeInner (p q : EuclideanSpace ℝ (V × V)) :
     edgeInnerE p q = edgeInner (fun i j ↦ p (i, j)) (fun i j ↦ q (i, j)) := by
   rw [edgeInnerE_def, edgeInner_def, PiLp.inner_apply, Fintype.sum_prod_type]; congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by simp [mul_comm]
+
 lemma edgeNormSqE_eq_edgeNormSq (p : EuclideanSpace ℝ (V × V)) :
     edgeNormSqE p = edgeNormSq (fun i j ↦ p (i, j)) := edgeInnerE_eq_edgeInner p p
+
 lemma edgeNormE_eq_edgeNorm (p : EuclideanSpace ℝ (V × V)) :
     edgeNormE p = edgeNorm (fun i j ↦ p (i, j)) := by
   rw [edgeNormE_def, edgeNorm_def, edgeNormSqE_eq_edgeNormSq]
+
 lemma edgeNormSqE_eq_half_norm_sq (p : EuclideanSpace ℝ (V × V)) :
     edgeNormSqE p = (1 / 2 : ℝ) * ‖p‖ ^ 2 := by
   rw [edgeNormSqE_def, edgeInnerE_def, real_inner_self_eq_norm_sq]
@@ -261,22 +297,30 @@ variable {V : Type*}
 vertex function $v : V \to \mathbb{R}$. -/
 noncomputable def graphGrad (ω : V → V → ℝ) (v : V → ℝ) (i j : V) : ℝ :=
   Real.sqrt (ω i j) * (v i - v j)
+
 lemma graphGrad_def (ω : V → V → ℝ) (v : V → ℝ) (i j : V) :
     graphGrad ω v i j = Real.sqrt (ω i j) * (v i - v j) := rfl
+
 @[simp, grind =] lemma graphGrad_apply (ω : V → V → ℝ) (v : V → ℝ) (i j : V) :
     graphGrad ω v i j = Real.sqrt (ω i j) * (v i - v j) := rfl
+
 @[simp] lemma graphGrad_zero (ω : V → V → ℝ) : graphGrad ω (0 : V → ℝ) = 0 := by ext i j; simp
+
 @[simp] lemma graphGrad_const (ω : V → V → ℝ) (c : ℝ) : graphGrad ω (fun _ ↦ c) = 0 := by
   ext i j; simp
+
 lemma graphGrad_add (ω : V → V → ℝ) (v w : V → ℝ) :
     graphGrad ω (v + w) = graphGrad ω v + graphGrad ω w := by
   ext i j; simp only [graphGrad_apply, Pi.add_apply]; ring
+
 lemma graphGrad_neg (ω : V → V → ℝ) (v : V → ℝ) :
     graphGrad ω (-v) = -graphGrad ω v := by
   ext i j; simp only [graphGrad_apply, Pi.neg_apply]; ring
+
 lemma graphGrad_sub (ω : V → V → ℝ) (v w : V → ℝ) :
     graphGrad ω (v - w) = graphGrad ω v - graphGrad ω w := by
   ext i j; simp only [graphGrad_apply, Pi.sub_apply]; ring
+
 lemma graphGrad_smul (ω : V → V → ℝ) (c : ℝ) (v : V → ℝ) :
     graphGrad ω (c • v) = c • graphGrad ω v := by
   ext i j; simp only [graphGrad_apply, Pi.smul_apply, smul_eq_mul]; ring
@@ -292,20 +336,27 @@ variable [Fintype V]
 p(i, j)$ of an edge field $p : V \to V \to \mathbb{R}$. -/
 noncomputable def graphDiv (ω : V → V → ℝ) (p : V → V → ℝ) (i : V) : ℝ :=
   -∑ j : V, Real.sqrt (ω i j) * p i j
+
 lemma graphDiv_def (ω : V → V → ℝ) (p : V → V → ℝ) (i : V) :
     graphDiv ω p i = -∑ j : V, Real.sqrt (ω i j) * p i j := rfl
+
 @[simp, grind =] lemma graphDiv_apply (ω : V → V → ℝ) (p : V → V → ℝ) (i : V) :
     graphDiv ω p i = -∑ j : V, Real.sqrt (ω i j) * p i j := rfl
+
 @[simp] lemma graphDiv_zero (ω : V → V → ℝ) : graphDiv ω (0 : V → V → ℝ) = 0 := by ext i; simp
+
 lemma graphDiv_add (ω : V → V → ℝ) (p q : V → V → ℝ) :
     graphDiv ω (p + q) = graphDiv ω p + graphDiv ω q := by
   ext i; simp only [graphDiv_apply, Pi.add_apply, mul_add, Finset.sum_add_distrib]; ring
+
 lemma graphDiv_neg (ω : V → V → ℝ) (p : V → V → ℝ) :
     graphDiv ω (-p) = -graphDiv ω p := by
   ext i; simp only [graphDiv_apply, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib, neg_neg]
+
 lemma graphDiv_sub (ω : V → V → ℝ) (p q : V → V → ℝ) :
     graphDiv ω (p - q) = graphDiv ω p - graphDiv ω q := by
   ext i; simp only [graphDiv_apply, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]; ring
+
 lemma graphDiv_smul (ω : V → V → ℝ) (c : ℝ) (p : V → V → ℝ) :
     graphDiv ω (c • p) = c • graphDiv ω p := by
   ext i; simp only [graphDiv_apply, Pi.smul_apply, smul_eq_mul, mul_left_comm, ← Finset.mul_sum]
@@ -315,26 +366,34 @@ lemma graphDiv_smul (ω : V → V → ℝ) (c : ℝ) (p : V → V → ℝ) :
 $(\Delta_G v)(i) = \sum_{j \in V} \omega(i, j) (v(j) - v(i))$ on a finite vertex set $V$. -/
 noncomputable def graphLaplacian (ω : V → V → ℝ) (v : V → ℝ) (i : V) : ℝ :=
   ∑ j : V, ω i j * (v j - v i)
+
 lemma graphLaplacian_def (ω : V → V → ℝ) (v : V → ℝ) (i : V) :
     graphLaplacian ω v i = ∑ j : V, ω i j * (v j - v i) := rfl
+
 @[simp, grind =] lemma graphLaplacian_apply (ω : V → V → ℝ) (v : V → ℝ) (i : V) :
     graphLaplacian ω v i = ∑ j : V, ω i j * (v j - v i) := rfl
+
 @[simp] lemma graphLaplacian_zero (ω : V → V → ℝ) : graphLaplacian ω (0 : V → ℝ) = 0 := by
   ext i; simp
+
 @[simp] lemma graphLaplacian_const (ω : V → V → ℝ) (c : ℝ) : graphLaplacian ω (fun _ ↦ c) = 0 := by
   ext i; simp
+
 lemma graphLaplacian_add (ω : V → V → ℝ) (v w : V → ℝ) :
     graphLaplacian ω (v + w) = graphLaplacian ω v + graphLaplacian ω w := by
   ext i; simp only [graphLaplacian_apply, Pi.add_apply, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 lemma graphLaplacian_neg (ω : V → V → ℝ) (v : V → ℝ) :
     graphLaplacian ω (-v) = -graphLaplacian ω v := by
   ext i; simp only [graphLaplacian_apply, Pi.neg_apply, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 lemma graphLaplacian_sub (ω : V → V → ℝ) (v w : V → ℝ) :
     graphLaplacian ω (v - w) = graphLaplacian ω v - graphLaplacian ω w := by
   ext i; simp only [graphLaplacian_apply, Pi.sub_apply, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 lemma graphLaplacian_smul (ω : V → V → ℝ) (c : ℝ) (v : V → ℝ) :
     graphLaplacian ω (c • v) = c • graphLaplacian ω v := by
   ext i; simp only [graphLaplacian_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
@@ -516,10 +575,12 @@ noncomputable def graphGradCLM (ω : V → V → ℝ) (hω_symm : ∀ i j, ω i 
         isSkewEdgeField_graphGrad hω_symm v i j⟩
       map_add' v w := by ext ⟨i, j⟩; exact congrFun₂ (graphGrad_add ω v w) i j
       map_smul' c v := by ext ⟨i, j⟩; exact congrFun₂ (graphGrad_smul ω c v) i j }
+
 lemma graphGradCLM_def (ω : V → V → ℝ) (hω_symm : ∀ i j, ω i j = ω j i)
     (v : EuclideanSpace ℝ V) :
     (graphGradCLM ω hω_symm v : EuclideanSpace ℝ (V × V)) =
       WithLp.toLp 2 (fun e : V × V ↦ graphGrad ω v e.1 e.2) := rfl
+
 @[simp, grind =] lemma graphGradCLM_apply (ω : V → V → ℝ) (hω_symm : ∀ i j, ω i j = ω j i)
     (v : EuclideanSpace ℝ V) (i j : V) :
     (graphGradCLM ω hω_symm v : EuclideanSpace ℝ (V × V)) (i, j) = graphGrad ω v i j := rfl
@@ -534,9 +595,11 @@ noncomputable def graphDivCLM (ω : V → V → ℝ) :
         ext i; exact congrFun (graphDiv_add ω (fun a b ↦ p.1 (a, b)) (fun a b ↦ q.1 (a, b))) i
       map_smul' c p := by
         ext i; exact congrFun (graphDiv_smul ω c (fun a b ↦ p.1 (a, b))) i }
+
 lemma graphDivCLM_def (ω : V → V → ℝ) (p : skewEdgeSubmodule V) :
     graphDivCLM ω p =
       WithLp.toLp 2 (graphDiv ω fun i j ↦ (p : EuclideanSpace ℝ (V × V)) (i, j)) := rfl
+
 @[simp, grind =] lemma graphDivCLM_apply (ω : V → V → ℝ) (p : skewEdgeSubmodule V) (i : V) :
     graphDivCLM ω p i = graphDiv ω (fun a b ↦ (p : EuclideanSpace ℝ (V × V)) (a, b)) i := rfl
 
@@ -547,8 +610,10 @@ noncomputable def graphLaplacianCLM (ω : V → V → ℝ) :
     { toFun v := WithLp.toLp 2 (graphLaplacian ω v)
       map_add' v w := by ext i; exact congrFun (graphLaplacian_add ω v w) i
       map_smul' c v := by ext i; exact congrFun (graphLaplacian_smul ω c v) i }
+
 lemma graphLaplacianCLM_def (ω : V → V → ℝ) (v : EuclideanSpace ℝ V) :
     graphLaplacianCLM ω v = WithLp.toLp 2 (graphLaplacian ω v) := rfl
+
 @[simp, grind =] lemma graphLaplacianCLM_apply (ω : V → V → ℝ) (v : EuclideanSpace ℝ V) (i : V) :
     graphLaplacianCLM ω v i = graphLaplacian ω v i := rfl
 
@@ -611,12 +676,15 @@ variable {V : Type*} [Fintype V]
 noncomputable def resolventLeftCLM (ω : V → V → ℝ) (τ : ℝ) :
     EuclideanSpace ℝ V →L[ℝ] EuclideanSpace ℝ V :=
   ContinuousLinearMap.id ℝ (EuclideanSpace ℝ V) - τ • graphLaplacianCLM ω
+
 lemma resolventLeftCLM_def (ω : V → V → ℝ) (τ : ℝ) :
     resolventLeftCLM ω τ =
       ContinuousLinearMap.id ℝ (EuclideanSpace ℝ V) - τ • graphLaplacianCLM ω := rfl
+
 @[simp, grind =] lemma resolventLeftCLM_apply (ω : V → V → ℝ) (τ : ℝ) (x : EuclideanSpace ℝ V)
     (i : V) : resolventLeftCLM ω τ x i = x i - τ * graphLaplacian ω x i := by
   simp [resolventLeftCLM_def]
+
 @[simp] lemma resolventLeftCLM_zero_step (ω : V → V → ℝ) :
     resolventLeftCLM ω 0 = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ V) := by
   simp [resolventLeftCLM_def]
@@ -662,9 +730,11 @@ noncomputable def resolventEquiv (ω : V → V → ℝ) (hω : IsGraphWeight ω)
     ⟨injective_resolventLeftCLM hω hτ,
       LinearMap.injective_iff_surjective.mp (injective_resolventLeftCLM hω hτ)⟩
     ).toContinuousLinearEquiv
+
 lemma resolventEquiv_def (ω : V → V → ℝ) (hω : IsGraphWeight ω) {τ : ℝ} (hτ : 0 ≤ τ) :
     (resolventEquiv ω hω hτ : EuclideanSpace ℝ V → EuclideanSpace ℝ V) = resolventLeftCLM ω τ :=
   rfl
+
 @[simp, grind =] lemma resolventEquiv_apply (ω : V → V → ℝ) (hω : IsGraphWeight ω) {τ : ℝ}
     (hτ : 0 ≤ τ) (x : EuclideanSpace ℝ V) : resolventEquiv ω hω hτ x = resolventLeftCLM ω τ x :=
   rfl
@@ -674,6 +744,7 @@ on `EuclideanSpace ℝ V` for $\tau \ge 0$. -/
 noncomputable def graphResolvent (ω : V → V → ℝ) (hω : IsGraphWeight ω) {τ : ℝ} (hτ : 0 ≤ τ) :
     EuclideanSpace ℝ V →L[ℝ] EuclideanSpace ℝ V :=
   (resolventEquiv ω hω hτ).symm.toContinuousLinearMap
+
 lemma graphResolvent_def (ω : V → V → ℝ) (hω : IsGraphWeight ω) {τ : ℝ} (hτ : 0 ≤ τ) :
     graphResolvent ω hω hτ = (resolventEquiv ω hω hτ).symm.toContinuousLinearMap := rfl
 
@@ -879,9 +950,11 @@ variable {V : Type*} [Fintype V]
 
 @[simp, grind =] lemma mem_zeroSumSubmodule_iff {v : EuclideanSpace ℝ V} :
     v ∈ zeroSumSubmodule V ↔ ∑ i : V, v i = 0 := Iff.rfl
+
 lemma zeroSumProj_def (v : EuclideanSpace ℝ V) :
     zeroSumProj V v =
       WithLp.toLp 2 (fun i : V ↦ v i - ((Fintype.card V : ℝ)⁻¹ * ∑ j : V, v j)) := rfl
+
 @[simp, grind =] lemma zeroSumProj_apply (v : EuclideanSpace ℝ V) (i : V) :
     zeroSumProj V v i = v i - ((Fintype.card V : ℝ)⁻¹ * ∑ j : V, v j) := rfl
 
@@ -934,27 +1007,38 @@ theorem norm_zeroSumProj_le [Nonempty V] (v : EuclideanSpace ℝ V) : ‖zeroSum
 
 lemma unitSumHyperplane_def :
     unitSumHyperplane V = {ρ : EuclideanSpace ℝ V | ∑ i : V, ρ i = 1} := rfl
+
 @[simp, grind =] lemma mem_unitSumHyperplane_iff {ρ : EuclideanSpace ℝ V} :
     ρ ∈ unitSumHyperplane V ↔ ∑ i : V, ρ i = 1 := Iff.rfl
+
 lemma probSimplex_def :
     probSimplex V = {ρ : EuclideanSpace ℝ V | (∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1} := rfl
+
 @[simp, grind =] lemma mem_probSimplex_iff {ρ : EuclideanSpace ℝ V} :
     ρ ∈ probSimplex V ↔ (∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1 := Iff.rfl
+
 lemma probSimplexInterior_def :
     probSimplexInterior V = {ρ : EuclideanSpace ℝ V | (∀ i : V, 0 < ρ i) ∧ ∑ i : V, ρ i = 1} :=
   rfl
+
 @[simp, grind =] lemma mem_probSimplexInterior_iff {ρ : EuclideanSpace ℝ V} :
     ρ ∈ probSimplexInterior V ↔ (∀ i : V, 0 < ρ i) ∧ ∑ i : V, ρ i = 1 := Iff.rfl
+
 lemma trimmedSimplex_def (ε : ℝ) :
     trimmedSimplex V ε = {ρ : EuclideanSpace ℝ V | (∀ i : V, ε ≤ ρ i) ∧ ∑ i : V, ρ i = 1} := rfl
+
 @[simp, grind =] lemma mem_trimmedSimplex_iff {ε : ℝ} {ρ : EuclideanSpace ℝ V} :
     ρ ∈ trimmedSimplex V ε ↔ (∀ i : V, ε ≤ ρ i) ∧ ∑ i : V, ρ i = 1 := Iff.rfl
+
 lemma trimmedSimplexInterior_def (ε : ℝ) :
     trimmedSimplexInterior V ε =
       {ρ : EuclideanSpace ℝ V | (∀ i : V, ε < ρ i) ∧ ∑ i : V, ρ i = 1} := rfl
+
 @[simp, grind =] lemma mem_trimmedSimplexInterior_iff {ε : ℝ} {ρ : EuclideanSpace ℝ V} :
     ρ ∈ trimmedSimplexInterior V ε ↔ (∀ i : V, ε < ρ i) ∧ ∑ i : V, ρ i = 1 := Iff.rfl
+
 @[simp] lemma trimmedSimplex_zero : trimmedSimplex V 0 = probSimplex V := rfl
+
 @[simp] lemma trimmedSimplexInterior_zero : trimmedSimplexInterior V 0 = probSimplexInterior V :=
   rfl
 
@@ -1081,6 +1165,7 @@ of a function $u : \ell^2(V; \mathbb{R}) \to \mathbb{R}$ at $\rho$. -/
 noncomputable def simplexGrad (u : EuclideanSpace ℝ V → ℝ) (ρ : EuclideanSpace ℝ V) :
     EuclideanSpace ℝ V :=
   zeroSumProj V ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ V)).symm (fderiv ℝ u ρ))
+
 lemma simplexGrad_def (u : EuclideanSpace ℝ V → ℝ) (ρ : EuclideanSpace ℝ V) :
     simplexGrad u ρ =
       zeroSumProj V ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ V)).symm (fderiv ℝ u ρ)) := rfl
@@ -1090,8 +1175,10 @@ function $u : \ell^2(V; \mathbb{R}) \to \mathbb{R}$ on a weighted graph $(V, \om
 noncomputable def wassersteinGrad (ω : V → V → ℝ) (u : EuclideanSpace ℝ V → ℝ)
     (ρ : EuclideanSpace ℝ V) : V → V → ℝ :=
   graphGrad ω (simplexGrad u ρ)
+
 lemma wassersteinGrad_def (ω : V → V → ℝ) (u : EuclideanSpace ℝ V → ℝ) (ρ : EuclideanSpace ℝ V) :
     wassersteinGrad ω u ρ = graphGrad ω (simplexGrad u ρ) := rfl
+
 @[simp, grind =] lemma wassersteinGrad_apply (ω : V → V → ℝ) (u : EuclideanSpace ℝ V → ℝ)
     (ρ : EuclideanSpace ℝ V) (i j : V) :
     wassersteinGrad ω u ρ i j = graphGrad ω (simplexGrad u ρ) i j := rfl

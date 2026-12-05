@@ -260,27 +260,35 @@ edges `{0,1}, {1,2}, {2,3}, {3,0}, {0,2}, {3,4}, {4,5}, {3,5}, {5,2}`. -/
 /-- Decidable adjacency instance for `beinekeL1`. -/
 instance instDecidableRelBeinekeL1 : DecidableRel beinekeL1.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL2`. -/
 instance instDecidableRelBeinekeL2 : DecidableRel beinekeL2.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL3`. -/
 instance instDecidableRelBeinekeL3 : DecidableRel beinekeL3.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL4`. -/
 instance instDecidableRelBeinekeL4 : DecidableRel beinekeL4.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL5`. -/
 instance instDecidableRelBeinekeL5 : DecidableRel beinekeL5.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL6`. -/
 instance instDecidableRelBeinekeL6 : DecidableRel beinekeL6.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL7`. -/
 instance instDecidableRelBeinekeL7 : DecidableRel beinekeL7.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL8`. -/
 instance instDecidableRelBeinekeL8 : DecidableRel beinekeL8.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))
+
 /-- Decidable adjacency instance for `beinekeL9`. -/
 instance instDecidableRelBeinekeL9 : DecidableRel beinekeL9.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ = true))

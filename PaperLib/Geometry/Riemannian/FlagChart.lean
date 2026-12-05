@@ -159,19 +159,24 @@ private lemma toEuclideanLin_mul {l m n : ℕ}
 def toPartialFlag (p : ℕ) {d : ℕ} (q : Fin d → ℕ) :
     RealFlagManifold p q ≃ Module.PartialFlag ℝ q (EuclideanSpace ℝ (Fin p)) :=
   ⟨RealFlagManifold.val, RealFlagManifold.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 theorem toPartialFlag_def (p : ℕ) {d : ℕ} (q : Fin d → ℕ) :
     toPartialFlag p q = ⟨RealFlagManifold.val, RealFlagManifold.mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ :=
   by rfl
+
 @[simp] theorem toPartialFlag_apply (F : RealFlagManifold p q) : toPartialFlag p q F = F.val :=
   by rfl
+
 @[simp] theorem toPartialFlag_symm_apply (E : Module.PartialFlag ℝ q (EuclideanSpace ℝ (Fin p))) :
     (toPartialFlag p q).symm E = ⟨E⟩ := by rfl
 
 /-- The `j`-th subspace `E_j ≤ EuclideanSpace ℝ (Fin p)` of a partial flag `F`. -/
 def subspace (F : RealFlagManifold p q) (j : Fin d) :
     Submodule ℝ (EuclideanSpace ℝ (Fin p)) := F.val.subspace j
+
 theorem subspace_def (F : RealFlagManifold p q) (j : Fin d) : F.subspace j = F.val.subspace j :=
   by rfl
+
 @[simp] theorem mk_subspace (E : Module.PartialFlag ℝ q (EuclideanSpace ℝ (Fin p))) (j : Fin d) :
     (⟨E⟩ : RealFlagManifold p q).subspace j = E.subspace j := by rfl
 
@@ -200,11 +205,14 @@ theorem le_ambient (F : RealFlagManifold p q) (j : Fin d) : q j ≤ p := by
 /-- Orthogonal projection operator onto `F.subspace j` in `EuclideanSpace ℝ (Fin p)`. -/
 def starProjection (F : RealFlagManifold p q) (j : Fin d) :
     EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpace ℝ (Fin p) := (F.subspace j).starProjection
+
 theorem starProjection_def (F : RealFlagManifold p q) (j : Fin d) :
     F.starProjection j = (F.subspace j).starProjection := by rfl
+
 @[simp] theorem range_starProjection (F : RealFlagManifold p q) (j : Fin d) :
     LinearMap.range (F.starProjection j).toLinearMap = F.subspace j := by
   rw [starProjection_def]; exact (F.subspace j).range_starProjection
+
 @[simp] theorem ker_starProjection (F : RealFlagManifold p q) (j : Fin d) :
     LinearMap.ker (F.starProjection j).toLinearMap = (F.subspace j)ᗮ := by
   rw [starProjection_def]; exact (F.subspace j).ker_starProjection
@@ -213,12 +221,15 @@ theorem starProjection_def (F : RealFlagManifold p q) (j : Fin d) :
 orthonormal basis of `EuclideanSpace ℝ (Fin p)`. -/
 def projectorMatrix (F : RealFlagManifold p q) (j : Fin d) : Matrix (Fin p) (Fin p) ℝ :=
   (Matrix.toEuclideanCLM (n := Fin p) (𝕜 := ℝ)).symm (F.starProjection j)
+
 theorem projectorMatrix_def (F : RealFlagManifold p q) (j : Fin d) :
     F.projectorMatrix j =
       (Matrix.toEuclideanCLM (n := Fin p) (𝕜 := ℝ)).symm (F.starProjection j) := by rfl
+
 @[simp] theorem toEuclideanCLM_projectorMatrix (F : RealFlagManifold p q) (j : Fin d) :
     Matrix.toEuclideanCLM (n := Fin p) (𝕜 := ℝ) (F.projectorMatrix j) = F.starProjection j := by
   rw [projectorMatrix_def]; exact (Matrix.toEuclideanCLM (n := Fin p) (𝕜 := ℝ)).apply_symm_apply _
+
 @[simp] theorem toEuclideanLin_projectorMatrix (F : RealFlagManifold p q) (j : Fin d) :
     Matrix.toEuclideanLin (F.projectorMatrix j) = (F.starProjection j).toLinearMap := by
   rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin (n := Fin p) (𝕜 := ℝ),
@@ -538,10 +549,12 @@ in `Fin d → Matrix (Fin p) (Fin p) ℝ`. -/
 def projectorLocus (p : ℕ) {d : ℕ} (q : Fin d → ℕ) : Set (Fin d → Matrix (Fin p) (Fin p) ℝ) :=
   { P | (∀ j : Fin d, (P j).IsSymm ∧ P j * P j = P j ∧ (P j).trace = (q j : ℝ)) ∧
     ∀ i j : Fin d, i ≤ j → P i * P j = P i }
+
 theorem projectorLocus_def (p : ℕ) {d : ℕ} (q : Fin d → ℕ) :
     projectorLocus p q =
       { P | (∀ j : Fin d, (P j).IsSymm ∧ P j * P j = P j ∧ (P j).trace = (q j : ℝ)) ∧
         ∀ i j : Fin d, i ≤ j → P i * P j = P i } := by rfl
+
 @[simp, grind =] theorem mem_projectorLocus_iff {P : Fin d → Matrix (Fin p) (Fin p) ℝ} :
     P ∈ projectorLocus p q ↔
       (∀ j : Fin d, (P j).IsSymm ∧ P j * P j = P j ∧ (P j).trace = (q j : ℝ)) ∧
@@ -1296,11 +1309,14 @@ def flagChart (hq : Monotone q) (hqp : ∀ j : Fin d, q j ≤ p) (σ : Equiv.Per
     (σ : Equiv.Perm (Fin p)) :
     (flagChart hq hqp σ).source =
       RealFlagManifold.projectorMatrix ⁻¹' flagChartOpen p q hqp σ := by rfl
+
 @[simp] theorem flagChart_target (hq : Monotone q) (hqp : ∀ j : Fin d, q j ≤ p)
     (σ : Equiv.Perm (Fin p)) : (flagChart hq hqp σ).target = Set.univ := by rfl
+
 @[simp] theorem flagChart_apply (hq : Monotone q) (hqp : ∀ j : Fin d, q j ≤ p)
     (σ : Equiv.Perm (Fin p)) (F : RealFlagManifold p q) :
     flagChart hq hqp σ F = readFlagChart hq hqp σ F.projectorMatrix := by rfl
+
 @[simp] theorem flagChart_symm_apply (hq : Monotone q) (hqp : ∀ j : Fin d, q j ≤ p)
     (σ : Equiv.Perm (Fin p)) (A : FlagModel p q) :
     (flagChart hq hqp σ).symm A = flagGraph hq hqp σ A := by rfl

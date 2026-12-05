@@ -69,7 +69,9 @@ private noncomputable def sampleOptRO (α : Type) : Option α := by
   classical exact if h : Nonempty α then some (Classical.choice h) else none
 
 private abbrev SimK (K : Type) := Option Bool ⊕ K
+
 private abbrev SimΛ (Λ : Type) (nK : ℕ) := Λ ⊕ Bool ⊕ Fin (nK + 1)
+
 private abbrev Simσ (αΓ σ : Type) := σ × Option αΓ × Bool
 
 private def translateStmt {αΓ : Type} (a₀Opt : Option αΓ) {K : Type} {Γ : K → Type}

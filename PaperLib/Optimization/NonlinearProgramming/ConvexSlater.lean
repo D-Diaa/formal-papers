@@ -210,15 +210,22 @@ variable {D : Set E} {f : E → ℝ} {g : ι → E → ℝ} {A : E →L[ℝ] F} 
         (∀ i, lam i * g i x = 0) ∧ ∇ f x + (∑ i, lam i • ∇ (g i) x) + A.adjoint ν = 0 := Iff.rfl
 
 theorem IsStdKKT.mem_domain (h : IsStdKKT D f g A b x lam ν) : x ∈ D := h.1
+
 theorem IsStdKKT.eq_con (h : IsStdKKT D f g A b x lam ν) : A x - b = 0 := h.2.1
+
 theorem IsStdKKT.ineq_nonpos (h : IsStdKKT D f g A b x lam ν) (i : ι) : g i x ≤ 0 := h.2.2.1 i
+
 theorem IsStdKKT.lam_nonneg (h : IsStdKKT D f g A b x lam ν) (i : ι) : 0 ≤ lam i := h.2.2.2.1 i
+
 theorem IsStdKKT.compl_slackness (h : IsStdKKT D f g A b x lam ν) (i : ι) : lam i * g i x = 0 :=
   h.2.2.2.2.1 i
+
 theorem IsStdKKT.stationarity (h : IsStdKKT D f g A b x lam ν) :
     ∇ f x + (∑ i, lam i • ∇ (g i) x) + A.adjoint ν = 0 := h.2.2.2.2.2
+
 theorem IsStdKKT.feasible (h : IsStdKKT D f g A b x lam ν) : IsStdConvexFeasible D g A b x :=
   ⟨h.mem_domain, h.ineq_nonpos, h.eq_con⟩
+
 theorem IsStdKKT.mem_stdConvexFeasibleSet (h : IsStdKKT D f g A b x lam ν) :
     x ∈ stdConvexFeasibleSet D g A b := h.feasible
 end Projections

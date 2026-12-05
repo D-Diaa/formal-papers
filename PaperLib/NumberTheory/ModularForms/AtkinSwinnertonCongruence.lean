@@ -96,21 +96,25 @@ variable {R : Type*} [CommRing R]
 $a(m p^r) - a_p a(m p^{r-1}) + \varepsilon p^{k-1}\,\mathrm{heckePrev}(a, p, m, r)$. -/
 @[expose] def asdThreeTerm (a : ℕ → R) (a_p ε : R) (p k m r : ℕ) : R :=
   hondaThreeTerm a a_p (ε * (p : R) ^ (k - 1)) p m r
+
 /-- Identification of `asdThreeTerm` with `hondaThreeTerm` at $\gamma = \varepsilon p^{k-1}$. -/
 theorem asdThreeTerm_eq_hondaThreeTerm (a : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     asdThreeTerm a a_p ε p k m r = hondaThreeTerm a a_p (ε * (p : R) ^ (k - 1)) p m r := rfl
+
 /-- Explicit three-term expansion of `asdThreeTerm`. -/
 theorem asdThreeTerm_def (a : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     asdThreeTerm a a_p ε p k m r =
       a (m * p ^ r) - a_p * a (m * p ^ (r - 1)) +
         ε * (p : R) ^ (k - 1) * heckePrev a p m r := by
   rw [asdThreeTerm_eq_hondaThreeTerm, hondaThreeTerm_def]
+
 /-- Prime-power shift invariance $T(a, m p^t, r) = T(a, m, t + r)$ for $p > 0$ and $r \ge 1$. -/
 theorem asdThreeTerm_mul_pow (a : ℕ → R) (a_p ε : R) {p : ℕ} (hp : 0 < p) (k m t : ℕ) {r : ℕ}
     (hr : 1 ≤ r) :
     asdThreeTerm a a_p ε p k (m * p ^ t) r = asdThreeTerm a a_p ε p k m (t + r) := by
   rw [asdThreeTerm_eq_hondaThreeTerm, asdThreeTerm_eq_hondaThreeTerm,
     hondaThreeTerm_mul_pow a a_p _ hp m t hr]
+
 /-- `asdThreeTerm` vanishes on the zero sequence. -/
 @[scoped simp] theorem asdThreeTerm_zero (a_p ε : R) (p k m r : ℕ) :
     asdThreeTerm (0 : ℕ → R) a_p ε p k m r = 0 := by
@@ -119,6 +123,7 @@ theorem asdThreeTerm_mul_pow (a : ℕ → R) (a_p ε : R) {p : ℕ} (hp : 0 < p)
   · simp
   · simp
   · simp
+
 /-- Additivity of `asdThreeTerm` in the sequence argument. -/
 theorem asdThreeTerm_add (a b : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     asdThreeTerm (a + b) a_p ε p k m r =
@@ -132,6 +137,7 @@ theorem asdThreeTerm_add (a b : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     ring
   · simp only [Pi.add_apply]
     ring
+
 /-- Scalar linearity of `asdThreeTerm` in the sequence argument. -/
 theorem asdThreeTerm_smul (c : R) (a : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     asdThreeTerm (c • a) a_p ε p k m r = c * asdThreeTerm a a_p ε p k m r := by
@@ -143,14 +149,17 @@ theorem asdThreeTerm_smul (c : R) (a : ℕ → R) (a_p ε : R) (p k m r : ℕ) :
     ring
   · simp only [Pi.smul_apply, smul_eq_mul]
     ring
+
 /-- Atkin–Swinnerton-Dyer three-term congruence predicate:
 $p^{r(k-1)} \mid T_{a_p,\varepsilon,p,k}(a, m, r)$ for all $m \ge 1$ and $r \ge 1$. -/
 @[expose] def IsAtkinSwinnertonSeq (p k : ℕ) (a_p ε : R) (a : ℕ → R) : Prop :=
   ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → (p : R) ^ (r * (k - 1)) ∣ asdThreeTerm a a_p ε p k m r
+
 /-- Unfolding characterization of `IsAtkinSwinnertonSeq`. -/
 theorem isAtkinSwinnertonSeq_def (p k : ℕ) (a_p ε : R) (a : ℕ → R) :
     IsAtkinSwinnertonSeq p k a_p ε a ↔
       ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → (p : R) ^ (r * (k - 1)) ∣ asdThreeTerm a a_p ε p k m r := Iff.rfl
+
 /-- For prime $p$, `IsAtkinSwinnertonSeq` holds iff it holds for all $m \ge 1$ with $p \nmid m$. -/
 theorem isAtkinSwinnertonSeq_iff_not_dvd {p : ℕ} (hp : p.Prime) (k : ℕ) (a_p ε : R) (a : ℕ → R) :
     IsAtkinSwinnertonSeq p k a_p ε a ↔
@@ -161,6 +170,7 @@ theorem isAtkinSwinnertonSeq_iff_not_dvd {p : ℕ} (hp : p.Prime) (k : ℕ) (a_p
   rw [asdThreeTerm_mul_pow a a_p ε hp.pos k m0 t hr]
   exact dvd_trans (pow_dvd_pow (p : R) (Nat.mul_le_mul_right (k - 1) (Nat.le_add_left r t)))
     (h m0 hm0_pos hnm0 (t + r) (by omega))
+
 /-- For $k \ge 2$ and normalized $a(1) = 1$, every `IsAtkinSwinnertonSeq` satisfies
 `IsHondaDifferentialSeq`. -/
 theorem IsAtkinSwinnertonSeq.isHondaDifferentialSeq {p k : ℕ} (hk : 2 ≤ k) {a_p ε : R} {a : ℕ → R}
@@ -170,33 +180,40 @@ theorem IsAtkinSwinnertonSeq.isHondaDifferentialSeq {p k : ℕ} (hk : 2 ≤ k) {
   refine ⟨ha1, fun m hm r hr ↦ ?_⟩
   exact dvd_trans (pow_dvd_pow (p : R) (Nat.le_mul_of_pos_right r (by omega : 0 < k - 1)))
     (ha m hm r hr)
+
 /-- Truncated Atkin–Swinnerton-Dyer congruence up to prime-power depth $R_0$. -/
 @[expose] def IsAtkinSwinnertonUpTo (p k R₀ : ℕ) (a_p ε : R) (a : ℕ → R) : Prop :=
   ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → r ≤ R₀ → (p : R) ^ (r * (k - 1)) ∣ asdThreeTerm a a_p ε p k m r
+
 /-- Unfolding characterization of `IsAtkinSwinnertonUpTo`. -/
 theorem isAtkinSwinnertonUpTo_def (p k R₀ : ℕ) (a_p ε : R) (a : ℕ → R) :
     IsAtkinSwinnertonUpTo p k R₀ a_p ε a ↔
       ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → r ≤ R₀ →
         (p : R) ^ (r * (k - 1)) ∣ asdThreeTerm a a_p ε p k m r := Iff.rfl
+
 /-- Every full `IsAtkinSwinnertonSeq` satisfies `IsAtkinSwinnertonUpTo` at every depth $R_0$. -/
 theorem IsAtkinSwinnertonSeq.isAtkinSwinnertonUpTo {p k : ℕ} {a_p ε : R} {a : ℕ → R}
     (h : IsAtkinSwinnertonSeq p k a_p ε a) (R₀ : ℕ) :
     IsAtkinSwinnertonUpTo p k R₀ a_p ε a :=
   fun m hm r hr _ ↦ h m hm r hr
+
 /-- Monotonicity of `IsAtkinSwinnertonUpTo` in the truncation depth $R_0$. -/
 theorem IsAtkinSwinnertonUpTo.mono {p k R₁ R₂ : ℕ} {a_p ε : R} {a : ℕ → R}
     (h : IsAtkinSwinnertonUpTo p k R₂ a_p ε a) (hle : R₁ ≤ R₂) :
     IsAtkinSwinnertonUpTo p k R₁ a_p ε a :=
   fun m hm r hr hr1 ↦ h m hm r hr (hr1.trans hle)
+
 /-- Dwork–Katz two-term unit-root congruence predicate:
 $p^{r(k-1)} \mid (a(m p^r) - \alpha\,a(m p^{r-1}))$ for all $m \ge 1$ and $r \ge 1$. -/
 @[expose] def IsUnitRootSeq (p k : ℕ) (α : R) (a : ℕ → R) : Prop :=
   ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → (p : R) ^ (r * (k - 1)) ∣ a (m * p ^ r) - α * a (m * p ^ (r - 1))
+
 /-- Unfolding characterization of `IsUnitRootSeq`. -/
 theorem isUnitRootSeq_def (p k : ℕ) (α : R) (a : ℕ → R) :
     IsUnitRootSeq p k α a ↔
       ∀ m, 1 ≤ m → ∀ r, 1 ≤ r →
         (p : R) ^ (r * (k - 1)) ∣ a (m * p ^ r) - α * a (m * p ^ (r - 1)) := Iff.rfl
+
 /-- For prime $p$, `IsUnitRootSeq` holds iff it holds for all $m \ge 1$ with $p \nmid m$. -/
 theorem isUnitRootSeq_iff_not_dvd {p : ℕ} (hp : p.Prime) (k : ℕ) (α : R) (a : ℕ → R) :
     IsUnitRootSeq p k α a ↔
@@ -225,6 +242,7 @@ theorem asdThreeTerm_eq_twoTerm_sub_one (a : ℕ → R) {a_p ε α β : R} {p k 
   rw [asdThreeTerm_def, pow_one, Nat.sub_self, pow_zero, mul_one, heckePrev_one_of_not_dvd a hnm,
     mul_zero, add_zero, ← hsum]
   ring
+
 /-- For $r \ge 2$, $T(a, m, r) = d_r(m) - \beta\,d_{r-1}(m)$ where
 $d_j(m) = a(m p^j) - \alpha a(m p^{j-1})$. -/
 theorem asdThreeTerm_eq_twoTerm_sub_of_two_le (a : ℕ → R) {a_p ε α β : R} {p k m r : ℕ}
@@ -234,6 +252,7 @@ theorem asdThreeTerm_eq_twoTerm_sub_of_two_le (a : ℕ → R) {a_p ε α β : R}
         β * (a (m * p ^ (r - 1)) - α * a (m * p ^ (r - 2))) := by
   rw [asdThreeTerm_def, heckePrev_of_two_le a p m hr, ← hsum, ← hmul]
   ring
+
 /-- Exact telescoping expansion of $a(m p^r) - \alpha a(m p^{r-1})$ in terms of $\beta^r a(m)$ and
 the three-term values $T(a, m, j + 1)$ ($0 \le j < r$) when $p \nmid m$ and $r \ge 1$. -/
 theorem twoTerm_eq_pow_add_sum_asdThreeTerm (a : ℕ → R) {a_p ε α β : R} {p k m r : ℕ}
@@ -269,6 +288,7 @@ theorem twoTerm_eq_pow_add_sum_asdThreeTerm (a : ℕ → R) {a_p ε α β : R} {
       rw [← mul_assoc, ← pow_succ', show t - x + 1 = t + 1 - x by omega]
     rw [hsum_eq]
     ring
+
 /-- Finite-level equivalence ($1 \le j \le R_0$) between three-term Atkin–Swinnerton-Dyer
 congruences and two-term unit-root congruences for $p \nmid m$. -/
 theorem forall_dvd_asdThreeTerm_iff_twoTerm (a : ℕ → R) {a_p ε α β : R} {p k m R₀ : ℕ}
@@ -300,6 +320,7 @@ theorem forall_dvd_asdThreeTerm_iff_twoTerm (a : ℕ → R) {a_p ε α β : R} {
       have h1 := h2 1 le_rfl hjR
       rw [one_mul, pow_one, Nat.sub_self, pow_zero, mul_one] at h1
       exact dvd_sub h1 (dvd_mul_of_dvd_left hβ (a m))
+
 /-- **Fundamental Equivalence Theorem (Atkin–Swinnerton-Dyer 1971, Katz 1973)**:
 for prime $p$, whenever $\alpha + \beta = a_p$, $\alpha \beta = \varepsilon p^{k-1}$, and
 $p^{k-1} \mid \beta$, `IsAtkinSwinnertonSeq` is equivalent to `IsUnitRootSeq`. -/
@@ -313,6 +334,7 @@ theorem isAtkinSwinnertonSeq_iff_isUnitRootSeq {p : ℕ} (hp : p.Prime) {k : ℕ
       (fun j hj1 _ ↦ h m hm hnm j hj1) r hr le_rfl
   · exact (forall_dvd_asdThreeTerm_iff_twoTerm a hsum hmul hβ hnm (R₀ := r)).mpr
       (fun j hj1 _ ↦ h m hm hnm j hj1) r hr le_rfl
+
 /-- Equivalence under `IsUnitRootSplitting` of $P_{a_p,\varepsilon,p,k}(T)$ over any ring $R$. -/
 theorem isAtkinSwinnertonSeq_iff_of_isUnitRootSplitting {p : ℕ} (hp : p.Prime) {k : ℕ}
     {a_p ε α β : R} (hsplit : IsUnitRootSplitting a_p (ε * (p : R) ^ (k - 1)) α β) (a : ℕ → R) :
@@ -323,6 +345,7 @@ theorem isAtkinSwinnertonSeq_iff_of_isUnitRootSplitting {p : ℕ} (hp : p.Prime)
     rw [hsplit.versatile_eq hu]
     exact dvd_mul_of_dvd_left (dvd_mul_left _ ε) _
   exact isAtkinSwinnertonSeq_iff_isUnitRootSeq hp hdef.2.1 hdef.2.2 hβ a
+
 /-- **$p$-adic Equivalence Theorem**: over $\mathbb{Z}_p$ for $k \ge 2$ and ordinary
 $a_p \in \mathbb{Z}_p^\times$, `IsAtkinSwinnertonSeq` holds iff `IsUnitRootSeq` holds for the
 unique Hensel unit root `padicUnitRoot hk ha ε`. -/
@@ -330,6 +353,7 @@ theorem isAtkinSwinnertonSeq_padic_iff_unitRoot {p k : ℕ} [hp : Fact p.Prime] 
     {a_p : ℤ_[p]} (ha : IsUnit a_p) (ε : ℤ_[p]) (a : ℕ → ℤ_[p]) :
     IsAtkinSwinnertonSeq p k a_p ε a ↔ IsUnitRootSeq p k (padicUnitRoot hk ha ε) a :=
   isAtkinSwinnertonSeq_iff_of_isUnitRootSplitting hp.out (isUnitRootSplitting_padic hk ha ε) a
+
 /-- Stronger $(j + 1)(k - 1)$ three-term congruences for $1 \le j \le r$ imply the $r(k - 1)$
 two-term congruence when $p \nmid m$. -/
 theorem dvd_twoTerm_of_succ_mul_dvd_asdThreeTerm (a : ℕ → R) {a_p ε α β : R} {p k m r : ℕ}
@@ -340,6 +364,7 @@ theorem dvd_twoTerm_of_succ_mul_dvd_asdThreeTerm (a : ℕ → R) {a_p ε α β :
   refine (forall_dvd_asdThreeTerm_iff_twoTerm a hsum hmul hβ hnm (R₀ := r)).mp (fun j hj1 hjr ↦ ?_)
     r hr le_rfl
   exact dvd_trans (pow_dvd_pow (p : R) (Nat.mul_le_mul_right (k - 1) j.le_succ)) (h3 j hj1 hjr)
+
 /-- Every `IsUnitRootSeq` satisfies $a(m p^r) \equiv \alpha^r a(m) \pmod{p^{k-1}}$ for $m \ge 1$. -/
 theorem IsUnitRootSeq.dvd_apply_mul_pow_sub {p k : ℕ} {α : R} {a : ℕ → R}
     (h : IsUnitRootSeq p k α a) {m : ℕ} (hm : 1 ≤ m) (r : ℕ) :
@@ -367,10 +392,12 @@ variable {R : Type*} [CommRing R]
 /-- Exact Hecke eigenform sequence predicate at $p$: $T(a, m, r) = 0$ for all $m, r \ge 1$. -/
 @[expose] def IsHeckeEigenSeq (p k : ℕ) (a_p ε : R) (a : ℕ → R) : Prop :=
   ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → asdThreeTerm a a_p ε p k m r = 0
+
 /-- Unfolding characterization of `IsHeckeEigenSeq`. -/
 theorem isHeckeEigenSeq_def (p k : ℕ) (a_p ε : R) (a : ℕ → R) :
     IsHeckeEigenSeq p k a_p ε a ↔
       ∀ m, 1 ≤ m → ∀ r, 1 ≤ r → asdThreeTerm a a_p ε p k m r = 0 := Iff.rfl
+
 /-- Classical Hecke recursion characterization of `IsHeckeEigenSeq` for prime $p$. -/
 theorem isHeckeEigenSeq_iff_mul_prime {p : ℕ} (hp : p.Prime) (k : ℕ) (a_p ε : R) (a : ℕ → R) :
     IsHeckeEigenSeq p k a_p ε a ↔
@@ -403,12 +430,14 @@ theorem isHeckeEigenSeq_iff_mul_prime {p : ℕ} (hp : p.Prime) (k : ℕ) (a_p ε
         simp [heckePrev_def]
     rw [asdThreeTerm_def, ← hnp, ← hprev, hrec]
     ring
+
 /-- Every exact Hecke eigenform sequence satisfies `IsAtkinSwinnertonSeq`. -/
 theorem IsHeckeEigenSeq.isAtkinSwinnertonSeq {p k : ℕ} {a_p ε : R} {a : ℕ → R}
     (h : IsHeckeEigenSeq p k a_p ε a) : IsAtkinSwinnertonSeq p k a_p ε a := by
   intro m hm r hr
   rw [h m hm r hr]
   exact dvd_zero _
+
 /-- For an exact Hecke eigenform sequence and $p \nmid m$,
 $a(m p^r) - \alpha a(m p^{r-1}) = \beta^r a(m)$. -/
 theorem IsHeckeEigenSeq.twoTerm_eq_pow_mul {p k : ℕ} {a_p ε α β : R} {a : ℕ → R}
@@ -420,6 +449,7 @@ theorem IsHeckeEigenSeq.twoTerm_eq_pow_mul {p k : ℕ} {a_p ε α β : R} {a : �
       β ^ (r - 1 - j) * asdThreeTerm a a_p ε p k m (j + 1) = 0 :=
     Finset.sum_eq_zero fun j _ ↦ by rw [h m hm (j + 1) (Nat.succ_pos j), mul_zero]
   rw [hsum0, add_zero]
+
 /-- Exact Euler–Lucas formula $a(m p^r) = u_r(a_p, \varepsilon p^{k-1})\,a(m)$ for Hecke
 eigenform sequences when $p \nmid m$. -/
 theorem IsHeckeEigenSeq.apply_mul_pow_eq_eulerLucasSeq {p k : ℕ} {a_p ε : R} {a : ℕ → R}
@@ -439,6 +469,7 @@ theorem IsHeckeEigenSeq.apply_mul_pow_eq_eulerLucasSeq {p k : ℕ} {a_p ε : R} 
       ih (t + 1) (by omega), ih t (by omega)] at h2
     rw [eulerLucasSeq_add_two]
     linear_combination h2
+
 /-- **$p$-adic Asymptotic Scalar Theorem**: for any `IsUnitRootSeq p k α a` over $\mathbb{Z}_p$
 with $k \ge 2$ and $\alpha \in \mathbb{Z}_p^\times$, and every $m \ge 1$, there exists a scalar
 $c \in \mathbb{Z}_p$ such that $p^{(r+1)(k-1)} \mid (a(m p^r) - c \alpha^r)$ for all $r \ge 0$. -/
@@ -503,6 +534,7 @@ theorem IsUnitRootSeq.exists_asymptoticLimit_padic {p k : ℕ} [Fact p.Prime] (h
       dsimp only [ξ]
       rw [sub_mul, mul_assoc, ← mul_pow, Units.inv_mul, one_pow, mul_one]
     rwa [heq] at hr
+
 /-- Over $\mathbb{Z}_p$ with $k \ge 2$ and $\alpha \in \mathbb{Z}_p^\times$, if $a(m) \in
 \mathbb{Z}_p^\times$, then $a(m p^r) \in \mathbb{Z}_p^\times$ for every $r \ge 0$. -/
 theorem IsUnitRootSeq.isUnit_apply_mul_pow {p k : ℕ} [Fact p.Prime] (hk : 2 ≤ k) {α : ℤ_[p]}
@@ -514,6 +546,7 @@ theorem IsUnitRootSeq.isUnit_apply_mul_pow {p k : ℕ} [Fact p.Prime] (hk : 2 �
     (ha.dvd_apply_mul_pow_sub hm r)
   have hprod_dvd : (p : ℤ_[p]) ∣ α ^ r * a m := by simpa using dvd_sub hp_dvd hsub
   exact (isUnit_padicInt_iff_not_dvd (α ^ r * a m)).mp ((hα.pow r).mul ham) hprod_dvd
+
 /-- Consecutive unit-ratio congruence $p^{r(k-1)} \mid (a(m p^r)\,u_{r-1}^{-1} - \alpha)$. -/
 theorem IsUnitRootSeq.dvd_ratio_sub_unitRoot {p k : ℕ} {α : R} {a : ℕ → R}
     (ha : IsUnitRootSeq p k α a) {m r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r) {u : Rˣ}
@@ -523,6 +556,7 @@ theorem IsUnitRootSeq.dvd_ratio_sub_unitRoot {p k : ℕ} {α : R} {a : ℕ → R
   have heq : (a (m * p ^ r) - α * a (m * p ^ (r - 1))) * ↑u⁻¹ = a (m * p ^ r) * ↑u⁻¹ - α := by
     rw [← hu, sub_mul, mul_assoc, Units.mul_inv, mul_one]
   rwa [heq] at hd
+
 /-- Explicit $p$-adic norm bound $\lVert a(m p^{r+1})/a(m p^r) - \alpha \rVert_p \le
 p^{-(r+1)(k-1)}$ in $\mathbb{Q}_p$. -/
 theorem IsUnitRootSeq.norm_dworkRatio_sub_le_padic {p k : ℕ} [Fact p.Prime] (hk : 2 ≤ k)
@@ -547,6 +581,7 @@ theorem IsUnitRootSeq.norm_dworkRatio_sub_le_padic {p k : ℕ} [Fact p.Prime] (h
   rw [Nat.add_sub_cancel] at hq
   rw [hdiv_eq, norm_div, hnorm_ur, div_one, PadicInt.norm_coe, hq, norm_mul, PadicInt.norm_p_pow]
   exact mul_le_of_le_one_right (zpow_nonneg (Nat.cast_nonneg p) _) (PadicInt.norm_le_one q)
+
 /-- **Dwork Ratio Convergence Theorem**: in $\mathbb{Q}_p$, consecutive $p$-power ratios
 $a(m p^{r+1}) / a(m p^r)$ converge to the unit root $\alpha$ as $r \to \infty$. -/
 theorem IsUnitRootSeq.tendsto_dworkRatio_padic {p k : ℕ} [hp : Fact p.Prime] (hk : 2 ≤ k)
@@ -566,6 +601,7 @@ theorem IsUnitRootSeq.tendsto_dworkRatio_padic {p k : ℕ} [hp : Fact p.Prime] (
   have hp1 : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.out.one_lt.le
   exact (ha.norm_dworkRatio_sub_le_padic hk hα hm ham r).trans_lt
     ((zpow_le_zpow_right₀ hp1 hle_exp).trans_lt hN)
+
 /-- Uniqueness of the unit root $\alpha \in \mathbb{Z}_p^\times$ attached to a sequence with
 $a(m) \in \mathbb{Z}_p^\times$. -/
 theorem IsUnitRootSeq.unitRoot_unique_padic {p k : ℕ} [Fact p.Prime] (hk : 2 ≤ k)
@@ -597,13 +633,16 @@ variable {R : Type*} [CommRing R]
 /-- Reduced formal $q$-series $F_a(X) = \sum_{n \ge 1} a(n) X^n \in R[[X]]$. -/
 def qSeries (a : ℕ → R) : PowerSeries R :=
   PowerSeries.mk fun n ↦ if n = 0 then 0 else a n
+
 /-- Coefficient formula for `qSeries`. -/
 @[scoped simp] theorem coeff_qSeries (a : ℕ → R) (n : ℕ) :
     PowerSeries.coeff n (qSeries a) = if n = 0 then 0 else a n := PowerSeries.coeff_mk n _
+
 /-- `qSeries a` has zero constant term. -/
 @[scoped simp] theorem constantCoeff_qSeries (a : ℕ → R) :
     PowerSeries.constantCoeff (qSeries a) = 0 := by
   simp [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+
 /-- Formal-torus logarithmic-differential relation $F_a(X) = X \cdot \omega_a(X)$ in $R[[X]]$. -/
 theorem qSeries_eq_X_mul_diffSeries (a : ℕ → R) :
     qSeries a = PowerSeries.X * diffSeries a := by
@@ -613,25 +652,30 @@ theorem qSeries_eq_X_mul_diffSeries (a : ℕ → R) :
       PowerSeries.constantCoeff_X, zero_mul]
   · rw [coeff_qSeries, PowerSeries.coeff_succ_X_mul, coeff_diffSeries]
     simp
+
 variable (R) in
 /-- The $U_p$ operator on $R[[X]]$, realized as the Cartier operator $\mathscr{C}_{p,0}$. -/
 noncomputable def upOperator (p : ℕ) : PowerSeries R →ₗ[R] PowerSeries R :=
   PowerSeries.cartier R p 0
+
 variable (R) in
 /-- The differential Cartier operator $\mathscr{C}_{p,p-1}$ on $R[[X]]$. -/
 noncomputable def cartierDiffOperator (p : ℕ) : PowerSeries R →ₗ[R] PowerSeries R :=
   PowerSeries.cartier R p (p - 1)
+
 /-- For $p, n \ge 1$, the $n$-th coefficient of `upOperator R p (qSeries a)` is $a(p n)$. -/
 theorem coeff_upOperator_qSeries (a : ℕ → R) {p n : ℕ} (hp : 1 ≤ p) (hn : 1 ≤ n) :
     PowerSeries.coeff n (upOperator R p (qSeries a)) = a (p * n) := by
   have hne : p * n ≠ 0 := Nat.ne_of_gt (Nat.mul_pos hp hn)
   simp [upOperator, hne]
+
 /-- Coefficient action of `cartierDiffOperator` on `diffSeries a` for $p \ge 1$. -/
 theorem coeff_cartierDiffOperator_diffSeries (a : ℕ → R) {p : ℕ} (hp : 1 ≤ p) (n : ℕ) :
     PowerSeries.coeff n (cartierDiffOperator R p (diffSeries a)) = a (p * (n + 1)) := by
   obtain ⟨q, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : p ≠ 0)
   rw [cartierDiffOperator, PowerSeries.coeff_cartier, coeff_diffSeries, Nat.add_sub_cancel]
   exact congrArg a (by ring)
+
 /-- Cartier compatibility $X \cdot \mathscr{C}_{p,p-1}(\omega_a) = \mathscr{C}_{p,0}(F_a)$ for
 $p \ge 1$. -/
 theorem X_mul_cartierDiffOperator_diffSeries (a : ℕ → R) {p : ℕ} (hp : 1 ≤ p) :
@@ -643,10 +687,12 @@ theorem X_mul_cartierDiffOperator_diffSeries (a : ℕ → R) {p : ℕ} (hp : 1 �
     simp
   · rw [PowerSeries.coeff_succ_X_mul, coeff_cartierDiffOperator_diffSeries a hp m,
       coeff_upOperator_qSeries a hp (Nat.succ_pos m)]
+
 /-- Hecke–Cartier residual series $\mathscr{C}_{p,0}(F) - a_p F + \varepsilon p^{k-1} F(X^p)$. -/
 noncomputable def heckeResidualSeries (a_p ε : R) (p : ℕ) (hp : p ≠ 0) (k : ℕ)
     (F : PowerSeries R) : PowerSeries R :=
   upOperator R p F - a_p • F + (ε * (p : R) ^ (k - 1)) • PowerSeries.expand p hp F
+
 /-- Coefficient identification: at $n = m p^{r-1}$ ($m, r \ge 1$), the coefficient of
 `heckeResidualSeries` on `qSeries a` equals `asdThreeTerm a a_p ε p k m r`. -/
 theorem coeff_heckeResidualSeries_qSeries (a : ℕ → R) (a_p ε : R) {p : ℕ} (hp : p ≠ 0)
@@ -687,6 +733,7 @@ theorem coeff_heckeResidualSeries_qSeries (a : ℕ → R) (a_p ε : R) {p : ℕ}
         Nat.mul_div_cancel_left q hp_pos, coeff_qSeries]
       simp [hq_ne]
     · rw [PowerSeries.coeff_expand_of_not_dvd p hp _ hpm, heckePrev_one_of_not_dvd a hpm]
+
 /-- Formal power-series characterization of `IsAtkinSwinnertonSeq` via `heckeResidualSeries`. -/
 theorem isAtkinSwinnertonSeq_iff_heckeResidualSeries {p : ℕ} (hp : p.Prime) (k : ℕ) (a_p ε : R)
     (a : ℕ → R) :
@@ -707,6 +754,7 @@ theorem isAtkinSwinnertonSeq_iff_heckeResidualSeries {p : ℕ} (hp : p.Prime) (k
     rw [multiplicity_mul_pow_of_not_dvd hp hnm, show m * p ^ t = m * p ^ ((t + 1) - 1) by simp,
       coeff_heckeResidualSeries_qSeries a a_p ε hp.ne_zero k hm (Nat.succ_pos t)] at hh
     exact hh
+
 variable (R) in
 /-- $R$-submodule of sequences satisfying `IsAtkinSwinnertonSeq p k a_p ε`. -/
 def asdSubmodule (p k : ℕ) (a_p ε : R) : Submodule R (ℕ → R) where
@@ -720,9 +768,11 @@ def asdSubmodule (p k : ℕ) (a_p ε : R) : Submodule R (ℕ → R) where
   smul_mem' c {a} ha m hm r hr := by
     rw [asdThreeTerm_smul]
     exact dvd_mul_of_dvd_right (ha m hm r hr) c
+
 /-- Membership characterization for `asdSubmodule`. -/
 @[scoped simp] theorem mem_asdSubmodule_iff (p k : ℕ) (a_p ε : R) (a : ℕ → R) :
     a ∈ asdSubmodule R p k a_p ε ↔ IsAtkinSwinnertonSeq p k a_p ε a := Iff.rfl
+
 variable (R) in
 /-- $R$-submodule of sequences satisfying `IsUnitRootSeq p k α`. -/
 def unitRootSubmodule (p k : ℕ) (α : R) : Submodule R (ℕ → R) where
@@ -739,15 +789,18 @@ def unitRootSubmodule (p k : ℕ) (α : R) : Submodule R (ℕ → R) where
     rw [show c * a (m * p ^ r) - α * (c * a (m * p ^ (r - 1))) =
       c * (a (m * p ^ r) - α * a (m * p ^ (r - 1))) by ring]
     exact dvd_mul_of_dvd_right (ha m hm r hr) c
+
 /-- Membership characterization for `unitRootSubmodule`. -/
 @[scoped simp] theorem mem_unitRootSubmodule_iff (p k : ℕ) (α : R) (a : ℕ → R) :
     a ∈ unitRootSubmodule R p k α ↔ IsUnitRootSeq p k α a := Iff.rfl
+
 /-- Equality of submodules `asdSubmodule R p k a_p ε = unitRootSubmodule R p k α` under ordinary
 factorization. -/
 theorem asdSubmodule_eq_unitRootSubmodule {p : ℕ} (hp : p.Prime) {k : ℕ} {a_p ε α β : R}
     (hsum : α + β = a_p) (hmul : α * β = ε * (p : R) ^ (k - 1)) (hβ : (p : R) ^ (k - 1) ∣ β) :
     asdSubmodule R p k a_p ε = unitRootSubmodule R p k α :=
   Submodule.ext fun a ↦ isAtkinSwinnertonSeq_iff_isUnitRootSeq hp hsum hmul hβ a
+
 /-- **Hankel Distinct-Root Non-Closure Theorem**: over $\mathbb{Z}_p$ with $k \ge 2$, if $a$ and
 $b$ satisfy `IsUnitRootSeq` for distinct units $\alpha \ne \alpha' \in \mathbb{Z}_p^\times$ and
 $a(1), b(1) \in \mathbb{Z}_p^\times$, then $a + b$ satisfies `IsUnitRootSeq p k γ` for NO
@@ -836,6 +889,7 @@ theorem not_exists_isUnitRootSeq_add_of_ne_padic {p k : ℕ} [Fact p.Prime] (hk 
     · simp
     · exact hdvd_sq r
   exact hne (sub_eq_zero.mp (mul_self_eq_zero.mp (by rwa [sq] at hsq_zero)))
+
 /-- Non-closure of ordinary `IsAtkinSwinnertonSeq` sequences over $\mathbb{Z}_p$ when their unit
 roots $\alpha \ne \alpha'$ are distinct. -/
 theorem not_exists_ordinary_isAtkinSwinnertonSeq_add_of_ne_padic {p k : ℕ} [Fact p.Prime]
@@ -856,18 +910,22 @@ section ExamplesAndSharpness
 /-- Divisor-sum coefficient sequence $\sigma_{k-1}(n) = \sum_{d \mid n} d^{k-1}$ in $R$. -/
 def sigmaSeq (R : Type*) [CommRing R] (k n : ℕ) : R :=
   (ArithmeticFunction.sigma (k - 1) n : R)
+
 /-- Value of `sigmaSeq` at $0$. -/
 @[scoped simp] theorem sigmaSeq_zero (R : Type*) [CommRing R] (k : ℕ) :
     sigmaSeq R k 0 = 0 := by simp [sigmaSeq]
+
 /-- Normalized initial value $\sigma_{k-1}(1) = 1$. -/
 @[scoped simp] theorem sigmaSeq_one (R : Type*) [CommRing R] (k : ℕ) :
     sigmaSeq R k 1 = 1 := by simp [sigmaSeq]
+
 /-- Prime-power geometric sum $\sigma_{k-1}(p^r) = \sum_{j=0}^r p^{j(k-1)}$. -/
 theorem sigmaSeq_prime_pow (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) (k r : ℕ) :
     sigmaSeq R k (p ^ r) = ∑ j ∈ Finset.range (r + 1), (p : R) ^ (j * (k - 1)) := by
   rw [sigmaSeq, ArithmeticFunction.sigma_apply_prime_pow hp]
   push_cast
   rfl
+
 /-- Coprime prime-power factorization $\sigma_{k-1}(m p^r) = \sigma_{k-1}(m)\,\sigma_{k-1}(p^r)$
 when $p \nmid m$. -/
 theorem sigmaSeq_mul_prime_pow_of_not_dvd (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime)
@@ -877,6 +935,7 @@ theorem sigmaSeq_mul_prime_pow_of_not_dvd (R : Type*) [CommRing R] {p : ℕ} (hp
     ((hp.coprime_iff_not_dvd.mpr hnm).symm).pow_right r
   rw [sigmaSeq, sigmaSeq, sigmaSeq,
     ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop, Nat.cast_mul]
+
 /-- Exact two-term difference $\sigma_{k-1}(m p^r) - \sigma_{k-1}(m p^{r-1}) =
 p^{r(k-1)}\,\sigma_{k-1}(m)$ when $p \nmid m$ and $r \ge 1$. -/
 theorem sigmaSeq_twoTerm_of_not_dvd (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) (k : ℕ)
@@ -888,6 +947,7 @@ theorem sigmaSeq_twoTerm_of_not_dvd (R : Type*) [CommRing R] {p : ℕ} (hp : p.P
     sigmaSeq_mul_prime_pow_of_not_dvd R hp k hnm s, sigmaSeq_prime_pow R hp k (s + 1),
     sigmaSeq_prime_pow R hp k s, Finset.sum_range_succ]
   ring
+
 /-- `sigmaSeq R k` satisfies `IsUnitRootSeq p k 1` for every prime $p$. -/
 theorem isUnitRootSeq_sigmaSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) (k : ℕ) :
     IsUnitRootSeq p k (1 : R) (sigmaSeq R k) := by
@@ -895,6 +955,7 @@ theorem isUnitRootSeq_sigmaSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime)
   intro m _ hnm r hr
   rw [sigmaSeq_twoTerm_of_not_dvd R hp k hnm hr]
   exact dvd_mul_right _ _
+
 /-- `sigmaSeq R k` is an exact Hecke eigenform sequence with parameters $(1 + p^{k-1}, 1)$. -/
 theorem isHeckeEigenSeq_sigmaSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) (k : ℕ) :
     IsHeckeEigenSeq p k (1 + (p : R) ^ (k - 1)) 1 (sigmaSeq R k) := by
@@ -923,10 +984,12 @@ theorem isHeckeEigenSeq_sigmaSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prim
     have h1 := sigmaSeq_twoTerm_of_not_dvd R hp k hnm0 (r := 1) le_rfl
     rw [pow_one, Nat.sub_self, pow_zero, mul_one, one_mul, one_mul] at h1
     rw [one_mul, h1, sub_self]
+
 /-- `sigmaSeq R k` satisfies `IsAtkinSwinnertonSeq p k (1 + p^{k-1}) 1`. -/
 theorem isAtkinSwinnertonSeq_sigmaSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime) (k : ℕ) :
     IsAtkinSwinnertonSeq p k (1 + (p : R) ^ (k - 1)) 1 (sigmaSeq R k) :=
   (isHeckeEigenSeq_sigmaSeq R hp k).isAtkinSwinnertonSeq
+
 /-- Second producer for `IsHeckeEigenSeq`: `eulerLucasPrimeSeq` for general $(a_p, \varepsilon)$. -/
 theorem isHeckeEigenSeq_eulerLucasPrimeSeq (R : Type*) [CommRing R] {p : ℕ} (hp : p.Prime)
     (k : ℕ) (a_p ε : R) :
@@ -981,11 +1044,13 @@ theorem isUnitRootSeq_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (k : ℕ) :
       have h1 := sigmaSeq_twoTerm_of_not_dvd ℤ hp k hp.not_dvd_one (r := 1) le_rfl
       simp only [one_mul, pow_one, Nat.sub_self, pow_zero, sigmaSeq_one, mul_one] at h1
       exact ⟨2, by linear_combination h1⟩
+
 /-- `perturbedSigmaSeq p k` satisfies the full untruncated `IsAtkinSwinnertonSeq` congruence. -/
 theorem isAtkinSwinnertonSeq_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (k : ℕ) :
     IsAtkinSwinnertonSeq p k (1 + (p : ℤ) ^ (k - 1)) 1 (perturbedSigmaSeq p k) :=
   (isAtkinSwinnertonSeq_iff_isUnitRootSeq hp (α := 1) (β := (p : ℤ) ^ (k - 1)) rfl (by simp)
     dvd_rfl _).mpr (isUnitRootSeq_perturbedSigmaSeq hp k)
+
 /-- `perturbedSigmaSeq p k` violates the exact Hecke eigenform recurrence `IsHeckeEigenSeq`. -/
 theorem not_isHeckeEigenSeq_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (k : ℕ) :
     ¬ IsHeckeEigenSeq p k (1 + (p : ℤ) ^ (k - 1)) 1 (perturbedSigmaSeq p k) := by
@@ -1000,6 +1065,7 @@ theorem not_isHeckeEigenSeq_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (k : ℕ)
   simp only [one_mul, pow_one, Nat.sub_self, pow_zero, sigmaSeq_one, mul_one] at hsig
   have hpow0 : (p : ℤ) ^ (k - 1) = 0 := by linear_combination h11 - hsig
   exact pow_ne_zero (k - 1) (Nat.cast_ne_zero.mpr hp.ne_zero) hpow0
+
 /-- For every odd prime $p$, `perturbedSigmaSeq p k` fails multiplicativity at $(2, p)$. -/
 theorem not_multiplicative_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
     perturbedSigmaSeq p k (2 * p) ≠ perturbedSigmaSeq p k 2 * perturbedSigmaSeq p k p := by
@@ -1021,10 +1087,12 @@ theorem not_multiplicative_perturbedSigmaSeq {p : ℕ} (hp : p.Prime) (hp2 : p �
     exact_mod_cast ArithmeticFunction.sigma_pos (k - 1) 2 (by decide)
   exact mul_ne_zero (ne_of_gt hs2_pos) (pow_ne_zero (k - 1) (Nat.cast_ne_zero.mpr hp.ne_zero))
     hprod0
+
 /-- Single-index perturbation $\sigma_{k-1}(n) + p^{k-1}\delta_{n,p}$, separating depth $R_0 = 1$
 from depth $R_0 = 2$ in `IsAtkinSwinnertonUpTo`. -/
 def singlePerturbedSigmaSeq (p k n : ℕ) : ℤ :=
   sigmaSeq ℤ k n + if n = p then (p : ℤ) ^ (k - 1) else 0
+
 /-- `singlePerturbedSigmaSeq p k` satisfies `IsAtkinSwinnertonUpTo` at depth $R_0 = 1$. -/
 theorem isAtkinSwinnertonUpTo_one_singlePerturbedSigmaSeq {p : ℕ} (hp : p.Prime) (k : ℕ) :
     IsAtkinSwinnertonUpTo p k 1 (1 + (p : ℤ) ^ (k - 1)) 1 (singlePerturbedSigmaSeq p k) := by
@@ -1042,6 +1110,7 @@ theorem isAtkinSwinnertonUpTo_one_singlePerturbedSigmaSeq {p : ℕ} (hp : p.Prim
   rw [heq_fn, asdThreeTerm_add, isHeckeEigenSeq_sigmaSeq ℤ hp k m hm 1 le_rfl, zero_add,
     one_mul, asdThreeTerm_def, one_mul]
   exact dvd_add (dvd_sub (hδ _) (dvd_mul_of_dvd_right (hδ _) _)) (dvd_mul_right _ _)
+
 /-- For $k \ge 2$, `singlePerturbedSigmaSeq p k` fails `IsAtkinSwinnertonUpTo` at $R_0 = 2$. -/
 theorem not_isAtkinSwinnertonUpTo_two_singlePerturbedSigmaSeq {p : ℕ} (hp : p.Prime) {k : ℕ}
     (hk : 2 ≤ k) :
@@ -1066,6 +1135,7 @@ theorem not_isAtkinSwinnertonUpTo_two_singlePerturbedSigmaSeq {p : ℕ} (hp : p.
     dvd_trans (dvd_pow_self (p : ℤ) (by omega : k - 1 ≠ 0))
       ⟨q - 1, by linear_combination h1⟩
   exact hp.not_dvd_one (Int.ofNat_dvd.mp hp_one)
+
 /-- **Sharpness of the two-term modulus $p^{r(k-1)}$**: $\sigma_{k-1}(p^r) - \sigma_{k-1}(p^{r-1})$
 is not divisible by $p^{r(k-1)+1}$ in $\mathbb{Z}$. -/
 theorem not_succ_pow_dvd_sigmaSeq_twoTerm {p : ℕ} (hp : p.Prime) (k : ℕ) {r : ℕ} (hr : 1 ≤ r) :
@@ -1078,6 +1148,7 @@ theorem not_succ_pow_dvd_sigmaSeq_twoTerm {p : ℕ} (hp : p.Prime) (k : ℕ) {r 
     mul_left_cancel₀ (pow_ne_zero (r * (k - 1)) (Nat.cast_ne_zero.mpr hp.ne_zero))
       (by linear_combination hq)
   exact hp.not_dvd_one (Int.ofNat_dvd.mp ⟨q, h1⟩)
+
 /-- **Sharpness of the three-term modulus $p^{r(k-1)}$**: at $(m, r) = (1, 2)$, `asdThreeTerm` on
 `perturbedSigmaSeq` equals $-p^{2(k-1)}$ and is not divisible by $p^{2(k-1)+1}$. -/
 theorem not_succ_pow_dvd_perturbedSigmaSeq_asdThreeTerm_two {p : ℕ} (hp : p.Prime) (k : ℕ) :
@@ -1104,6 +1175,7 @@ theorem not_succ_pow_dvd_perturbedSigmaSeq_asdThreeTerm_two {p : ℕ} (hp : p.Pr
     mul_left_cancel₀ (pow_ne_zero (2 * (k - 1)) (Nat.cast_ne_zero.mpr hp.ne_zero))
       (by linear_combination hq)
   exact hp.not_dvd_one (Int.ofNat_dvd.mp ⟨q, h1⟩)
+
 /-- **Necessity of ordinarity for two-term descent**: if $p \mid a_p$ in $\mathbb{Z}_p$, $k \ge 2$,
 and $a$ satisfies `IsAtkinSwinnertonSeq p k a_p ε a` with $a(1) \in \mathbb{Z}_p^\times$, then NO
 unit $\alpha \in \mathbb{Z}_p^\times$ satisfies $p^{k-1} \mid (a(p) - \alpha a(1))$. -/

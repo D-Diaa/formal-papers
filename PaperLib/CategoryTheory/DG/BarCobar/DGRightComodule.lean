@@ -732,6 +732,7 @@ theorem map_coaction (f : DGRightComoduleHom hM hN) (m : M) :
     rw [g.map_d, f.map_d]
 
 @[simp] theorem id_apply (m : M) : (DGRightComoduleHom.id hM) m = m := rfl
+
 @[simp] theorem comp_apply (g : DGRightComoduleHom hN hQ) (f : DGRightComoduleHom hM hN) (m : M) :
     g.comp f m = g (f m) := rfl
 

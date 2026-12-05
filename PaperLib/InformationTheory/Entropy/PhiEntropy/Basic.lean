@@ -103,16 +103,19 @@ section MeasureHelpers
 private lemma measurable_of_finite_singleton {α β : Type*} [Finite α] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] (f : α → β) : Measurable f :=
   fun s _ ↦ (Set.toFinite (f ⁻¹' s)).measurableSet
+
 private lemma isProbabilityMeasure_map_of_ae {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} (hX : AEMeasurable X P) :
     IsProbabilityMeasure (P.map X) :=
   ⟨by rw [Measure.map_apply_of_aemeasurable hX MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+
 private lemma sum_measureReal_singleton_eq_one {α : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (μ : Measure α) [IsProbabilityMeasure μ] :
     ∑ x : α, μ.real {x} = 1 := by
   rw [← probReal_univ (μ := μ), Measure.real, show (Set.univ : Set α) =
     ((Finset.univ : Finset α) : Set α) by simp, ← sum_measure_singleton,
     ENNReal.toReal_sum fun _ _ ↦ measure_ne_top μ _]; rfl
+
 private lemma snd_apply_singleton_eq_sum {α β : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] [MeasurableSingletonClass β]
     (ρ : Measure (α × β)) (y : β) : ρ.snd {y} = ∑ x : α, ρ {(x, y)} := by
@@ -120,25 +123,30 @@ private lemma snd_apply_singleton_eq_sum {α β : Type*} [Fintype α] [Measurabl
       ((Finset.univ ×ˢ ({y} : Finset β) : Finset (α × β)) : Set (α × β)) by
     ext ⟨_, _⟩; simp [eq_comm], ← sum_measure_singleton, Finset.sum_product_right,
     Finset.sum_singleton]
+
 private lemma fst_apply_singleton_eq_sum {α β : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] [Fintype β] [MeasurableSpace β] [MeasurableSingletonClass β]
     (ρ : Measure (α × β)) (x : α) : ρ.fst {x} = ∑ y : β, ρ {(x, y)} := by
   rw [← Measure.snd_map_swap, snd_apply_singleton_eq_sum]; exact Finset.sum_congr rfl fun y _ ↦ by
     rw [Measure.map_apply measurable_swap (measurableSet_singleton _), show Prod.swap ⁻¹'
       ({(y, x)} : Set (β × α)) = {(x, y)} by ext ⟨_, _⟩; simp [and_comm]]
+
 private lemma prod_real_singleton {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (μ : Measure α) (ν : Measure β) [SFinite ν] (x : α) (y : β) :
     (μ.prod ν).real {(x, y)} = μ.real {x} * ν.real {y} := by rw [Measure.real,
   ← Set.singleton_prod_singleton, Measure.prod_prod, ENNReal.toReal_mul, Measure.real, Measure.real]
+
 private lemma measure_eq_of_singleton_eq {α : Type*} [Finite α] [MeasurableSpace α]
     [MeasurableSingletonClass α] {μ ν : Measure α} (h : ∀ x : α, μ {x} = ν {x}) : μ = ν := by
   let _ : Fintype α := Fintype.ofFinite α; ext s _
   rw [← (Set.toFinite s).coe_toFinset, ← sum_measure_singleton, ← sum_measure_singleton]
   exact Finset.sum_congr rfl fun x _ ↦ h x
+
 private lemma measure_eq_of_real_singleton_eq {α : Type*} [Finite α] [MeasurableSpace α]
     [MeasurableSingletonClass α] {μ ν : Measure α} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ x : α, μ.real {x} = ν.real {x}) : μ = ν := measure_eq_of_singleton_eq fun x ↦
   (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ _) (measure_ne_top ν _)).1 (h x)
+
 private lemma ac_fst_prod_snd {α β : Type*} [Finite α] [Finite β] [MeasurableSpace α]
     [MeasurableSingletonClass α] [MeasurableSpace β] [MeasurableSingletonClass β]
     (ρ : Measure (α × β)) : ρ ≪ ρ.fst.prod ρ.snd := by
@@ -151,12 +159,14 @@ private lemma ac_fst_prod_snd {α β : Type*} [Finite α] [Finite β] [Measurabl
       ((Measure.fst_apply (measurableSet_singleton x)).symm.trans hf)
   · exact measure_mono_null (Set.singleton_subset_iff.2 rfl)
       ((Measure.snd_apply (measurableSet_singleton y)).symm.trans hs)
+
 private lemma map_prodMk_ac_prod {Ω α β : Type*} [MeasurableSpace Ω] [Finite α] [Finite β]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
     [MeasurableSingletonClass β] {X : Ω → α} {Y : Ω → β} {P : Measure Ω}
     (hX : AEMeasurable X P) (hY : AEMeasurable Y P) :
     (P.map fun ω ↦ (X ω, Y ω)) ≪ (P.map X).prod (P.map Y) := by
   rw [← Measure.fst_map_prodMk₀ hX hY, ← Measure.snd_map_prodMk₀ hX hY]; exact ac_fst_prod_snd _
+
 private lemma integrable_comp_of_finite {Ω α : Type*} [MeasurableSpace Ω] [Finite α]
     [MeasurableSpace α] [MeasurableSingletonClass α] {P : Measure Ω} [IsFiniteMeasure P]
     {X : Ω → α} (hX : AEMeasurable X P) (h : α → ℝ) : Integrable (h ∘ X) P := by
@@ -164,6 +174,7 @@ private lemma integrable_comp_of_finite {Ω α : Type*} [MeasurableSpace Ω] [Fi
     ((measurable_of_finite_singleton h).comp_aemeasurable hX).aestronglyMeasurable
     (∑ x : α, ‖h x‖) (ae_of_all P fun ω ↦ Finset.single_le_sum (fun x _ ↦ norm_nonneg (h x))
       (Finset.mem_univ (X ω)))
+
 private lemma measureReal_preimage_aemeasurable_inter {Ω α : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] {P : Measure Ω} {X : Ω → α}
     (hX : AEMeasurable X P) (x : α) (S : Set Ω) :
@@ -172,10 +183,12 @@ private lemma measureReal_preimage_aemeasurable_inter {Ω α : Type*} [Measurabl
   rw [Measure.real, measure_congr (ae_restrict_of_ae hae.symm),
     Measure.restrict_apply (hX.measurable_mk (measurableSet_singleton x)), Measure.real]
   exact congrArg ENNReal.toReal (measure_congr (hae.mono fun _ hω ↦ and_congr_left fun _ ↦ hω))
+
 private lemma measureReal_aemeasurable_singleton {Ω α : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] {P : Measure Ω} {X : Ω → α}
     (hX : AEMeasurable X P) (x : α) : (P.map X).real {x} = P.real (X ⁻¹' {x}) := by
   rw [Measure.real, Measure.map_apply_of_aemeasurable hX (measurableSet_singleton x), Measure.real]
+
 private lemma measureReal_aemeasurable_pair {Ω α β : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
     [MeasurableSingletonClass β] {P : Measure Ω} {X : Ω → α} {Y : Ω → β}
@@ -183,6 +196,7 @@ private lemma measureReal_aemeasurable_pair {Ω α β : Type*} [MeasurableSpace 
     (P.map fun ω ↦ (X ω, Y ω)).real {(x, y)} = P.real (X ⁻¹' {x} ∩ Y ⁻¹' {y}) := by
   rw [Measure.real, Measure.map_apply_of_aemeasurable (hX.prodMk hY) (measurableSet_singleton _),
     ← Set.singleton_prod_singleton, Set.mk_preimage_prod, Measure.real]
+
 private lemma sum_measureReal_inter_right {Ω α β : Type*} [MeasurableSpace Ω] [Fintype β]
     [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
     [MeasurableSingletonClass β] {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → α} {Y : Ω → β}
@@ -197,6 +211,7 @@ private lemma sum_measureReal_inter_right {Ω α β : Type*} [MeasurableSpace Ω
   conv_rhs => rw [← huniv]
   rw [Measure.real, measure_iUnion₀ hdisj.aedisjoint hmeas, tsum_fintype,
     ENNReal.toReal_sum fun _ _ ↦ measure_ne_top P _]; rfl
+
 private lemma integral_comp_eq_sum_measureReal {Ω β : Type*} [MeasurableSpace Ω] [Fintype β]
     [MeasurableSpace β] [MeasurableSingletonClass β] {P : Measure Ω} [IsFiniteMeasure P]
     {Y : Ω → β} (hY : AEMeasurable Y P) (h : β → ℝ) :
@@ -217,6 +232,7 @@ private lemma integral_comp_eq_sum_measureReal {Ω β : Type*} [MeasurableSpace 
     rw [Measure.real, Measure.real]; exact congrArg ENNReal.toReal (measure_congr
       (hY.ae_eq_mk.symm.mono fun ω (hω : Y' ω = Y ω) ↦ by simp only [Set.mem_preimage]; rw [hω]))
   rw [hset, setIntegral_const, smul_eq_mul, hmeas_eq]
+
 private lemma integral_eq_sum_setIntegral_fiber {Ω β : Type*} [MeasurableSpace Ω] [Fintype β]
     [MeasurableSpace β] [MeasurableSingletonClass β] {P : Measure Ω} {f : Ω → ℝ}
     (hf : Integrable f P) {Y : Ω → β} (hY : AEMeasurable Y P) :
@@ -245,17 +261,20 @@ def CondIndepRV {Ω α β γ : Type*} [MeasurableSpace Ω] (X : Ω → α) (Y : 
   ∀ (x : α) (y : β) (z : γ),
     P.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) * P.real (Z ⁻¹' {z}) =
       P.real (X ⁻¹' {x} ∩ Z ⁻¹' {z}) * P.real (Y ⁻¹' {y} ∩ Z ⁻¹' {z})
+
 /-- Definitional unfolding of `CondIndepRV`. -/
 lemma condIndepRV_def {Ω α β γ : Type*} [MeasurableSpace Ω] (X : Ω → α) (Y : Ω → β) (Z : Ω → γ)
     (P : Measure Ω) : CondIndepRV X Y Z P ↔ ∀ (x : α) (y : β) (z : γ),
       P.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) * P.real (Z ⁻¹' {z}) =
         P.real (X ⁻¹' {x} ∩ Z ⁻¹' {z}) * P.real (Y ⁻¹' {y} ∩ Z ⁻¹' {z}) := Iff.rfl
+
 /-- Characterization of `CondIndepRV` as event-level factorization for all singleton fibers. -/
 @[grind =]
 theorem condIndepRV_iff {Ω α β γ : Type*} [MeasurableSpace Ω] (X : Ω → α) (Y : Ω → β) (Z : Ω → γ)
     (P : Measure Ω) : CondIndepRV X Y Z P ↔ ∀ (x : α) (y : β) (z : γ),
       P.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) * P.real (Z ⁻¹' {z}) =
         P.real (X ⁻¹' {x} ∩ Z ⁻¹' {z}) * P.real (Y ⁻¹' {y} ∩ Z ⁻¹' {z}) := Iff.rfl
+
 /-- Symmetry of conditional independence `CondIndepRV X Y Z P` in $X$ and $Y$. -/
 @[symm]
 theorem CondIndepRV.symm {Ω α β γ : Type*} [MeasurableSpace Ω] {X : Ω → α} {Y : Ω → β}
@@ -281,6 +300,7 @@ theorem condIndepRV_of_indepFun {Ω α β γ : Type*} [MeasurableSpace Ω] [Meas
   rw [Set.inter_comm (Z ⁻¹' {z}) (Y ⁻¹' {y})] at h2
   have hr1 := congrArg ENNReal.toReal h1; have hr2 := congrArg ENNReal.toReal h2
   simp only [ENNReal.toReal_mul, ← Measure.real_def] at hr1 hr2; rw [hr1, hr2]; ring
+
 /-- Independent random variables `X` and `Y` are conditionally independent given any constant
 random variable. -/
 theorem condIndepRV_const_right {Ω α β γ : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
@@ -379,12 +399,14 @@ def markovCouplingMeasure {α β γ : Type*} [MeasurableSpace α] [MeasurableSpa
     (_h12 : μ₁.snd = μ₂.fst) : Measure (α × β × γ) :=
   Measure.sum fun z : α × β × γ ↦
     (μ₁ {(z.1, z.2.1)} * μ₂ {(z.2.1, z.2.2)} / μ₁.snd {z.2.1}) • Measure.dirac z
+
 /-- Definitional unfolding of `markovCouplingMeasure`. -/
 lemma markovCouplingMeasure_def {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] (μ₁ : Measure (α × β)) (μ₂ : Measure (β × γ))
     (h12 : μ₁.snd = μ₂.fst) : markovCouplingMeasure μ₁ μ₂ h12 =
       Measure.sum fun z : α × β × γ ↦ (μ₁ {(z.1, z.2.1)} * μ₂ {(z.2.1, z.2.2)} /
         μ₁.snd {z.2.1}) • Measure.dirac z := by rfl
+
 /-- Singleton evaluation of `markovCouplingMeasure μ₁ μ₂ h12` at `(a, b, c)`. -/
 @[simp, grind =]
 theorem markovCouplingMeasure_singleton {α β γ : Type*} [Finite α] [Finite β] [Finite γ]
@@ -406,6 +428,7 @@ private lemma fst_singleton_le_snd {α β : Type*} [Finite α] [MeasurableSpace 
     (μ : Measure (α × β)) (a : α) (b : β) : μ {(a, b)} ≤ μ.snd {b} := by
   let _ : Fintype α := Fintype.ofFinite α; rw [snd_apply_singleton_eq_sum]
   exact Finset.single_le_sum (f := fun x ↦ μ {(x, b)}) (fun _ _ ↦ zero_le) (Finset.mem_univ a)
+
 private lemma markovCouplingMeasure_sum_c {α β γ : Type*} [Finite α] [Finite β] [Fintype γ]
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSingletonClass α]
     [MeasurableSingletonClass β] [MeasurableSingletonClass γ] (μ₁ : Measure (α × β))
@@ -418,6 +441,7 @@ private lemma markovCouplingMeasure_sum_c {α β γ : Type*} [Finite α] [Finite
   · rw [hb, le_antisymm ((fst_singleton_le_snd μ₁ a b).trans_eq hb) zero_le, zero_mul,
       ENNReal.zero_div]
   · exact ENNReal.mul_div_cancel_right hb (measure_ne_top μ₁.snd {b})
+
 private lemma markovCouplingMeasure_sum_a {α β γ : Type*} [Fintype α] [Finite β] [Finite γ]
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSingletonClass α]
     [MeasurableSingletonClass β] [MeasurableSingletonClass γ] (μ₁ : Measure (α × β))
@@ -432,6 +456,7 @@ private lemma markovCouplingMeasure_sum_a {α β γ : Type*} [Fintype α] [Finit
       ((fst_apply_singleton_eq_sum μ₂ b).symm.trans (h12 ▸ hb))) zero_le
     rw [hb, hbc, mul_zero, ENNReal.zero_div]
   · rw [mul_comm (μ₁.snd {b})]; exact ENNReal.mul_div_cancel_right hb (measure_ne_top μ₁.snd {b})
+
 private lemma isFiniteMeasure_markovCouplingMeasure {α β γ : Type*} [Finite α] [Finite β]
     [Finite γ] [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
     [MeasurableSingletonClass α] [MeasurableSingletonClass β] [MeasurableSingletonClass γ]
@@ -449,6 +474,7 @@ private lemma isFiniteMeasure_markovCouplingMeasure {α β γ : Type*} [Finite �
           rw [h12, fst_apply_singleton_eq_sum]
           exact Finset.single_le_sum (f := fun c ↦ μ₂ {(z.2.1, c)}) (fun _ _ ↦ zero_le)
             (Finset.mem_univ z.2.2)))) hb
+
 /-- When `μ₁` and `μ₂` are probability measures with matching `β`-marginal `μ₁.snd = μ₂.fst`,
 `markovCouplingMeasure μ₁ μ₂ h12` is a probability measure on `α × β × γ`. -/
 instance instIsProbabilityMeasureMarkovCouplingMeasure {α β γ : Type*} [Finite α] [Finite β]
@@ -500,6 +526,7 @@ theorem markovCouplingMeasure_map_snd {α β γ : Type*} [Finite α] [Finite β]
         Set (α × β × γ)) by ext ⟨a', b', c'⟩; simp [eq_comm],
     ← sum_measure_singleton, Finset.sum_image (fun a₁ _ a₂ _ h ↦ by simpa using h)]
   exact markovCouplingMeasure_sum_a μ₁ μ₂ h12 b c
+
 /-- The second coordinate marginal `(markovCouplingMeasure μ₁ μ₂ h12).snd` equals `μ₂`. -/
 theorem markovCouplingMeasure_snd {α β γ : Type*} [Finite α] [Finite β] [Finite γ]
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ] [MeasurableSingletonClass α]
@@ -554,10 +581,12 @@ for measures $\mu, \nu$ on a finite measurable singleton space $\alpha$. -/
 def finitePhiDiv (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     (μ ν : Measure α) : ℝ :=
   (∑ x : α, ν.real {x} * Φ (μ.real {x} / ν.real {x})) - Φ 1
+
 /-- Definitional unfolding of `finitePhiDiv`. -/
 lemma finitePhiDiv_def (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     (μ ν : Measure α) :
     finitePhiDiv Φ μ ν = (∑ x : α, ν.real {x} * Φ (μ.real {x} / ν.real {x})) - Φ 1 := by rfl
+
 /-- Self-divergence `finitePhiDiv Φ μ μ` vanishes for any probability measure `μ`. -/
 @[simp, grind =]
 theorem finitePhiDiv_self (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
@@ -573,20 +602,24 @@ theorem finitePhiDiv_self (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [Measurab
 def discretePhiDiv (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     (μ ν : Measure α) : EReal :=
   @ite EReal (μ ≪ ν) (Classical.propDecidable _) ((finitePhiDiv Φ μ ν : ℝ) : EReal) ⊤
+
 /-- Definitional unfolding of `discretePhiDiv`. -/
 lemma discretePhiDiv_def (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     (μ ν : Measure α) : discretePhiDiv Φ μ ν =
       @ite EReal (μ ≪ ν) (Classical.propDecidable _) ((finitePhiDiv Φ μ ν : ℝ) : EReal) ⊤ := by rfl
+
 /-- Evaluation of `discretePhiDiv Φ μ ν` when `μ ≪ ν`. -/
 theorem discretePhiDiv_of_ac (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     {μ ν : Measure α} (h : μ ≪ ν) :
     discretePhiDiv Φ μ ν = ((finitePhiDiv Φ μ ν : ℝ) : EReal) := by
   rw [discretePhiDiv_def, ite_eq_left h]
+
 /-- Evaluation of `discretePhiDiv Φ μ ν` as `⊤` when `¬ μ ≪ ν`. -/
 @[simp, grind =]
 theorem discretePhiDiv_of_not_ac (Φ : ℝ → ℝ) {α : Type*} [Fintype α] [MeasurableSpace α]
     {μ ν : Measure α} (h : ¬ μ ≪ ν) :
     discretePhiDiv Φ μ ν = ⊤ := by rw [discretePhiDiv_def, ite_eq_right h]
+
 private lemma measureReal_mul_div_self_of_ac {α : Type*} [MeasurableSpace α]
     {μ ν : Measure α} [IsFiniteMeasure ν] (h : μ ≪ ν) (x : α) :
     ν.real {x} * (μ.real {x} / ν.real {x}) = μ.real {x} := by
@@ -672,10 +705,12 @@ $a, b > 0$ and $a + b = 1$ satisfies $\Phi(1) < a \Phi(x) + b \Phi(y)$. -/
 def IsStrictConvexAtOne (Φ : ℝ → ℝ) : Prop :=
   ∀ ⦃x⦄, x ∈ Set.Ici (0 : ℝ) → ∀ ⦃y⦄, y ∈ Set.Ici (0 : ℝ) → ∀ ⦃a b : ℝ⦄,
     0 < a → 0 < b → a + b = 1 → a * x + b * y = 1 → x ≠ y → Φ 1 < a * Φ x + b * Φ y
+
 /-- Definitional unfolding of `IsStrictConvexAtOne`. -/
 lemma isStrictConvexAtOne_def (Φ : ℝ → ℝ) : IsStrictConvexAtOne Φ ↔
     ∀ ⦃x⦄, x ∈ Set.Ici (0 : ℝ) → ∀ ⦃y⦄, y ∈ Set.Ici (0 : ℝ) → ∀ ⦃a b : ℝ⦄,
       0 < a → 0 < b → a + b = 1 → a * x + b * y = 1 → x ≠ y → Φ 1 < a * Φ x + b * Φ y := Iff.rfl
+
 /-- Characterization of `IsStrictConvexAtOne`. -/
 @[grind =]
 theorem isStrictConvexAtOne_iff (Φ : ℝ → ℝ) : IsStrictConvexAtOne Φ ↔
@@ -745,6 +780,7 @@ theorem finitePhiDiv_eq_zero_iff_of_isStrictConvexAtOne {Φ : ℝ → ℝ}
   rw [finitePhiDiv_def, sub_eq_zero] at h0
   linarith [(Finset.add_sum_erase Finset.univ
     (fun x ↦ ν.real {x} * Φ (μ.real {x} / ν.real {x})) (Finset.mem_univ x₀)).trans h0]
+
 /-- When `Φ` is strictly convex on `[0, ∞)` and `μ ≪ ν` are probability measures,
 `finitePhiDiv Φ μ ν = 0` if and only if `μ = ν`. -/
 theorem finitePhiDiv_eq_zero_iff {Φ : ℝ → ℝ} (hΦ : StrictConvexOn ℝ (Set.Ici 0) Φ) {α : Type*}
@@ -792,6 +828,7 @@ theorem finitePhiDiv_map_le {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) �
       ≤ ∑ y : β, ∑ x ∈ Finset.univ.filter (fun x ↦ g x = y), ν.real {x} *
           Φ (μ.real {x} / ν.real {x}) := Finset.sum_le_sum fun y _ ↦ hle_y y
     _ = ∑ x : α, ν.real {x} * Φ (μ.real {x} / ν.real {x}) := Finset.sum_fiberwise Finset.univ g _
+
 private lemma finitePhiDiv_map_of_injective (Φ : ℝ → ℝ) {α β : Type*} [Fintype α] [Fintype β]
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass α]
     [MeasurableSingletonClass β] (μ ν : Measure α) {g : α → β} (hg_inj : Function.Injective g) :
@@ -820,9 +857,11 @@ section PhiEntropy
 random variable $f$ under $P$. -/
 def phiEntropyRV (Φ : ℝ → ℝ) {Ω : Type*} [MeasurableSpace Ω] (f : Ω → ℝ) (P : Measure Ω) : ℝ :=
   ∫ ω, Φ (f ω) ∂P - Φ (∫ ω, f ω ∂P)
+
 /-- Definitional unfolding of `phiEntropyRV`. -/
 lemma phiEntropyRV_def (Φ : ℝ → ℝ) {Ω : Type*} [MeasurableSpace Ω] (f : Ω → ℝ) (P : Measure Ω) :
     phiEntropyRV Φ f P = ∫ ω, Φ (f ω) ∂P - Φ (∫ ω, f ω ∂P) := by rfl
+
 /-- Jensen's inequality for `phiEntropyRV`: when `Φ` is convex on `[0, ∞)`, `P` is a probability
 measure, and `f ≥ 0` a.e. with `f` and `Φ ∘ f` integrable, `0 ≤ phiEntropyRV Φ f P`. -/
 theorem phiEntropyRV_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ) {Ω : Type*}
@@ -860,6 +899,7 @@ theorem phiEntropyRV_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) �
     have h3 : ∫ ω, g₂ ω ∂P = 0 := by
       simpa [g₂] using (integral_const_mul a (fun ω ↦ f ω - m)).trans (by rw [hsub, mul_zero])
     exact ((integral_add hg₁ hg₂).trans (by rw [h2, h3, add_zero])) ▸ hint_le
+
 /-- Nonnegativity of `phiEntropyRV Φ (g ∘ X) P` when `X` takes values in a finite measurable
 singleton space `α` and `g ≥ 0` everywhere. -/
 theorem phiEntropyRV_comp_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ) {Ω α : Type*}
@@ -868,14 +908,17 @@ theorem phiEntropyRV_comp_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici
     (hg : ∀ x, 0 ≤ g x) : 0 ≤ phiEntropyRV Φ (g ∘ X) P :=
   phiEntropyRV_nonneg hΦ (ae_of_all P fun ω ↦ hg (X ω))
     (integrable_comp_of_finite hX g) (integrable_comp_of_finite hX (Φ ∘ g))
+
 /-- Elementary conditional expectation `y ↦ E_P[f | Y = y]` on singleton fibers of `Y`. -/
 def condExpRV {Ω β : Type*} [MeasurableSpace Ω] (f : Ω → ℝ) (Y : Ω → β)
     (P : Measure Ω) : β → ℝ :=
   fun y ↦ if P (Y ⁻¹' {y}) = 0 then 0 else (∫ ω in Y ⁻¹' {y}, f ω ∂P) / P.real (Y ⁻¹' {y})
+
 /-- Definitional unfolding of `condExpRV`. -/
 lemma condExpRV_def {Ω β : Type*} [MeasurableSpace Ω] (f : Ω → ℝ) (Y : Ω → β)
     (P : Measure Ω) : condExpRV f Y P = fun y ↦
       if P (Y ⁻¹' {y}) = 0 then 0 else (∫ ω in Y ⁻¹' {y}, f ω ∂P) / P.real (Y ⁻¹' {y}) := by rfl
+
 private lemma measureReal_mul_condExpRV {Ω β : Type*} [MeasurableSpace Ω] (f : Ω → ℝ) (Y : Ω → β)
     (P : Measure Ω) [IsFiniteMeasure P] (y : β) :
     P.real (Y ⁻¹' {y}) * condExpRV f Y P y = ∫ ω in Y ⁻¹' {y}, f ω ∂P := by
@@ -883,6 +926,7 @@ private lemma measureReal_mul_condExpRV {Ω β : Type*} [MeasurableSpace Ω] (f 
   split_ifs with hy
   · simp [Measure.real, hy, Measure.restrict_eq_zero.2 hy]
   · exact mul_div_cancel₀ _ (ENNReal.toReal_pos hy (measure_ne_top P _)).ne'
+
 /-- Nonnegativity of `condExpRV f Y P` when `f ≥ 0` almost everywhere under `P`. -/
 theorem condExpRV_nonneg {Ω β : Type*} [MeasurableSpace Ω] {f : Ω → ℝ}
     (Y : Ω → β) {P : Measure Ω} (hf : ∀ᵐ ω ∂P, 0 ≤ f ω) (y : β) : 0 ≤ condExpRV f Y P y := by
@@ -890,6 +934,7 @@ theorem condExpRV_nonneg {Ω β : Type*} [MeasurableSpace Ω] {f : Ω → ℝ}
   split_ifs with hy
   · exact le_rfl
   · exact div_nonneg (integral_nonneg_of_ae (ae_restrict_of_ae hf)) measureReal_nonneg
+
 /-- Law of total expectation for `condExpRV`: `∫ ω, condExpRV f Y P (Y ω) ∂P = ∫ ω, f ω ∂P`. -/
 theorem integral_condExpRV_comp {Ω β : Type*} [MeasurableSpace Ω] [Finite β] [MeasurableSpace β]
     [MeasurableSingletonClass β] {P : Measure Ω} [IsFiniteMeasure P] {f : Ω → ℝ}
@@ -933,6 +978,7 @@ theorem condExpRV_comp_eq {Ω β γ : Type*} [MeasurableSpace Ω] [Finite β] [M
         ext; simp only [Set.mem_inter_iff, Set.mem_preimage, Function.comp_apply,
           Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false, not_and]; rintro rfl; exact hgy
       simp [hinter]
+
 /-- Finite-alphabet summation formula for `condExpRV (f ∘ X) Y P y`. -/
 theorem condExpRV_comp_eq_sum {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] {P : Measure Ω} [IsFiniteMeasure P]
@@ -947,16 +993,19 @@ theorem condExpRV_comp_eq_sum {Ω α β : Type*} [MeasurableSpace Ω] [Fintype �
       Finset.sum_div]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [measureReal_preimage_aemeasurable_inter hX x (Y ⁻¹' {y}), mul_div_right_comm]
+
 /-- Conditional $\Phi$-entropy $H_\Phi^P(f \mid Y)$ of `f` given `Y`. -/
 def condPhiEntropyRV (Φ : ℝ → ℝ) {Ω β : Type*} [MeasurableSpace Ω]
     [Fintype β] (f : Ω → ℝ) (Y : Ω → β) (P : Measure Ω) : ℝ :=
   ∑ y : β, P.real (Y ⁻¹' {y}) * ((∫ ω in Y ⁻¹' {y}, Φ (f ω) ∂P) / P.real (Y ⁻¹' {y}) -
     Φ ((∫ ω in Y ⁻¹' {y}, f ω ∂P) / P.real (Y ⁻¹' {y})))
+
 /-- Definitional unfolding of `condPhiEntropyRV`. -/
 lemma condPhiEntropyRV_def (Φ : ℝ → ℝ) {Ω β : Type*} [MeasurableSpace Ω]
     [Fintype β] (f : Ω → ℝ) (Y : Ω → β) (P : Measure Ω) :
     condPhiEntropyRV Φ f Y P = ∑ y : β, P.real (Y ⁻¹' {y}) * ((∫ ω in Y ⁻¹' {y}, Φ (f ω) ∂P) /
       P.real (Y ⁻¹' {y}) - Φ ((∫ ω in Y ⁻¹' {y}, f ω ∂P) / P.real (Y ⁻¹' {y}))) := by rfl
+
 /-- Nonnegativity of conditional $\Phi$-entropy `condPhiEntropyRV Φ f Y P` for convex `Φ` on
 `[0, ∞)` and `f ≥ 0` almost everywhere. -/
 theorem condPhiEntropyRV_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ) {Ω β : Type*}
@@ -1038,11 +1087,13 @@ of finite-alphabet random variables `X` and `Y`. -/
 def phiMutualInfoRV (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α] [Fintype β]
     [MeasurableSpace α] [MeasurableSpace β] (X : Ω → α) (Y : Ω → β) (P : Measure Ω) : ℝ :=
   finitePhiDiv Φ (P.map fun ω ↦ (X ω, Y ω)) ((P.map X).prod (P.map Y))
+
 /-- Definitional unfolding of `phiMutualInfoRV`. -/
 lemma phiMutualInfoRV_def (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α] [Fintype β]
     [MeasurableSpace α] [MeasurableSpace β] (X : Ω → α) (Y : Ω → β) (P : Measure Ω) :
     phiMutualInfoRV Φ X Y P =
       finitePhiDiv Φ (P.map fun ω ↦ (X ω, Y ω)) ((P.map X).prod (P.map Y)) := by rfl
+
 private lemma prod_map_phi_term (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     [MeasurableSpace β] [MeasurableSingletonClass α] [MeasurableSingletonClass β] (X : Ω → α)
     (Y : Ω → β) (P : Measure Ω) [IsFiniteMeasure P] (hX : AEMeasurable X P)
@@ -1053,6 +1104,7 @@ private lemma prod_map_phi_term (Φ : ℝ → ℝ) {Ω α β : Type*} [Measurabl
   have := Measure.isFiniteMeasure_map P Y; rw [prod_real_singleton,
     measureReal_aemeasurable_singleton hX, measureReal_aemeasurable_singleton hY,
     measureReal_aemeasurable_pair hX hY]
+
 /-- Nonnegativity of `phiMutualInfoRV Φ X Y P` when `Φ` is convex on `[0, ∞)` and `P` is a
 probability measure. -/
 theorem phiMutualInfoRV_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ) {Ω α β : Type*}
@@ -1063,6 +1115,7 @@ theorem phiMutualInfoRV_nonneg {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0
   have := isProbabilityMeasure_map_of_ae (hX.prodMk hY)
   have := isProbabilityMeasure_map_of_ae hX; have := isProbabilityMeasure_map_of_ae hY
   exact finitePhiDiv_nonneg hΦ _ _ (map_prodMk_ac_prod hX hY)
+
 /-- Symmetry of `phiMutualInfoRV Φ X Y P` in `X` and `Y`. -/
 theorem phiMutualInfoRV_comm (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α]
     [Fintype β] [MeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass α]
@@ -1074,6 +1127,7 @@ theorem phiMutualInfoRV_comm (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSp
   rw [phiMutualInfoRV_def, phiMutualInfoRV_def, ← finitePhiDiv_map_of_injective Φ _ _
     Prod.swap_injective, AEMeasurable.map_map_of_aemeasurable measurable_swap.aemeasurable
     (hX.prodMk hY), Measure.prod_swap]; rfl
+
 /-- Likelihood-ratio $\Phi$-entropy representation of `phiMutualInfoRV Φ X Y P`. -/
 theorem phiMutualInfoRV_eq_sum_phiEntropyRV (Φ : ℝ → ℝ) {Ω α β : Type*} [MeasurableSpace Ω]
     [Fintype α] [Fintype β] [MeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass α]
@@ -1113,6 +1167,7 @@ theorem phiMutualInfoRV_eq_sum_phiEntropyRV (Φ : ℝ → ℝ) {Ω α β : Type*
           sum_measureReal_inter_right hX hY x, div_self hx]
       rw [havg_fx, mul_sub]
   simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum_x, one_mul]
+
 /-- Exact equality between `phiMutualInfoRV (fun t ↦ t * Real.log t) X Y P` and
 `(mutualInfoRV X Y P).toReal`. -/
 theorem phiMutualInfoRV_mulLog {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α] [Fintype β]
@@ -1135,6 +1190,7 @@ theorem phiMutualInfoRV_mulLog {Ω α β : Type*} [MeasurableSpace Ω] [Fintype 
     rw [hνr, hμr, zero_mul, zero_mul]
   · rw [Measure.llr_eq_log_real_div_real_singleton μ ν z hν (measure_ne_top ν {z}),
       ← mul_assoc, measureReal_mul_div_self_of_ac hac z]
+
 /-- Right data-processing inequality for `phiMutualInfoRV`: post-composing `Y` with any function
 `g : β → γ` cannot increase `phiMutualInfoRV`. -/
 theorem phiMutualInfoRV_comp_right_le {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ)
@@ -1155,6 +1211,7 @@ theorem phiMutualInfoRV_comp_right_le {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Se
       ← Measure.map_prod_map _ _ measurable_id hg, Measure.map_id]
   rw [phiMutualInfoRV_def, phiMutualInfoRV_def, hmap1, hmap2]
   exact finitePhiDiv_map_le hΦ _ _ (map_prodMk_ac_prod hX hY) (Prod.map id g)
+
 /-- Left data-processing inequality for `phiMutualInfoRV`: post-composing `X` with any function
 `f : α → γ` cannot increase `phiMutualInfoRV`. -/
 theorem phiMutualInfoRV_comp_left_le {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set.Ici 0) Φ)
@@ -1166,6 +1223,7 @@ theorem phiMutualInfoRV_comp_left_le {Φ : ℝ → ℝ} (hΦ : ConvexOn ℝ (Set
   rw [phiMutualInfoRV_comm Φ (f ∘ X) Y P ((measurable_of_finite_singleton f).comp_aemeasurable hX)
     hY, phiMutualInfoRV_comm Φ X Y P hX hY]
   exact phiMutualInfoRV_comp_right_le hΦ hY hX f
+
 /-- Characterization of independence `X ⟂ᵢ[P] Y` via vanishing `phiMutualInfoRV Φ X Y P = 0`
 when `Φ` is convex on `[0, ∞)` and strictly convex at `1` (`IsStrictConvexAtOne Φ`). -/
 theorem phiMutualInfoRV_eq_zero_iff_indepFun_of_isStrictConvexAtOne {Φ : ℝ → ℝ}
@@ -1179,6 +1237,7 @@ theorem phiMutualInfoRV_eq_zero_iff_indepFun_of_isStrictConvexAtOne {Φ : ℝ �
   rw [phiMutualInfoRV_def,
     finitePhiDiv_eq_zero_iff_of_isStrictConvexAtOne hΦ hΦ1 _ _ (map_prodMk_ac_prod hX hY),
     indepFun_iff_map_prod_eq_prod_map_map hX hY]
+
 /-- If `Φ` is convex on `[0, ∞)` and strictly convex at `1` (`IsStrictConvexAtOne Φ`), then
 `phiMutualInfoRV Φ X Y P = 0` implies `X ⟂ᵢ[P] Y`. -/
 theorem indepFun_of_phiMutualInfoRV_eq_zero_of_isStrictConvexAtOne {Φ : ℝ → ℝ}
@@ -1188,6 +1247,7 @@ theorem indepFun_of_phiMutualInfoRV_eq_zero_of_isStrictConvexAtOne {Φ : ℝ →
     {Y : Ω → β} {P : Measure Ω} [IsProbabilityMeasure P] (hX : AEMeasurable X P)
     (hY : AEMeasurable Y P) (h0 : phiMutualInfoRV Φ X Y P = 0) : X ⟂ᵢ[P] Y :=
   (phiMutualInfoRV_eq_zero_iff_indepFun_of_isStrictConvexAtOne hΦ hΦ1 hX hY).1 h0
+
 /-- Characterization of independence `X ⟂ᵢ[P] Y` via vanishing `phiMutualInfoRV Φ X Y P = 0`
 when `Φ` is strictly convex on `[0, ∞)`. -/
 theorem phiMutualInfoRV_eq_zero_iff_indepFun {Φ : ℝ → ℝ} (hΦ : StrictConvexOn ℝ (Set.Ici 0) Φ)
@@ -1197,6 +1257,7 @@ theorem phiMutualInfoRV_eq_zero_iff_indepFun {Φ : ℝ → ℝ} (hΦ : StrictCon
     (hY : AEMeasurable Y P) : phiMutualInfoRV Φ X Y P = 0 ↔ X ⟂ᵢ[P] Y :=
   phiMutualInfoRV_eq_zero_iff_indepFun_of_isStrictConvexAtOne
     hΦ.convexOn (isStrictConvexAtOne_of_strictConvexOn hΦ) hX hY
+
 /-- If `Φ` is strictly convex on `[0, ∞)` and `phiMutualInfoRV Φ X Y P = 0`, then `X ⟂ᵢ[P] Y`. -/
 theorem indepFun_of_phiMutualInfoRV_eq_zero {Φ : ℝ → ℝ} (hΦ : StrictConvexOn ℝ (Set.Ici 0) Φ)
     {Ω α β : Type*} [MeasurableSpace Ω] [Fintype α] [Fintype β] [MeasurableSpace α]

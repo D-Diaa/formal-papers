@@ -87,11 +87,13 @@ def InExactSharpP (ea : α → List αΓ) (f : α → ℕ) : Prop :=
   ∃ (q : Polynomial ℕ) (V : α × List Bool → Bool),
     ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
       ∀ x, f x = Nat.card {w : List Bool // w.length = q.eval (ea x).length ∧ V (x, w) = true}
+
 lemma inExactSharpP_def (ea : α → List αΓ) (f : α → ℕ) :
     InExactSharpP ea f = (∃ (q : Polynomial ℕ) (V : α × List Bool → Bool),
       ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
         ∀ x, f x = Nat.card {w : List Bool // w.length = q.eval (ea x).length ∧
           V (x, w) = true}) := by rfl
+
 @[simp, grind =] lemma inExactSharpP_iff {ea : α → List αΓ} {f : α → ℕ} :
     InExactSharpP ea f ↔ ∃ (q : Polynomial ℕ) (V : α × List Bool → Bool),
       ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
@@ -102,9 +104,11 @@ lemma inExactSharpP_def (ea : α → List αΓ) (f : α → ℕ) :
 pointwise difference `f₁ x - f₂ x` of two functions in `InExactSharpP ea`. -/
 def InExactGapP (ea : α → List αΓ) (g : α → ℤ) : Prop :=
   ∃ f₁ f₂ : α → ℕ, InExactSharpP ea f₁ ∧ InExactSharpP ea f₂ ∧ ∀ x, g x = (f₁ x : ℤ) - (f₂ x : ℤ)
+
 lemma inExactGapP_def (ea : α → List αΓ) (g : α → ℤ) :
     InExactGapP ea g = (∃ f₁ f₂ : α → ℕ, InExactSharpP ea f₁ ∧ InExactSharpP ea f₂ ∧
       ∀ x, g x = (f₁ x : ℤ) - (f₂ x : ℤ)) := by rfl
+
 @[simp, grind =] lemma inExactGapP_iff {ea : α → List αΓ} {g : α → ℤ} :
     InExactGapP ea g ↔ ∃ f₁ f₂ : α → ℕ, InExactSharpP ea f₁ ∧ InExactSharpP ea f₂ ∧
       ∀ x, g x = (f₁ x : ℤ) - (f₂ x : ℤ) := Iff.rfl
@@ -113,8 +117,10 @@ lemma inExactGapP_def (ea : α → List αΓ) (g : α → ℤ) :
 characterized as the zero locus `{x | g x = 0}` of a `GapP` function. -/
 def InCeqP (ea : α → List αΓ) (L : Set α) : Prop :=
   ∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ g x = 0
+
 lemma inCeqP_def (ea : α → List αΓ) (L : Set α) :
     InCeqP ea L = (∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ g x = 0) := by rfl
+
 @[simp, grind =] lemma inCeqP_iff {ea : α → List αΓ} {L : Set α} :
     InCeqP ea L ↔ ∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ g x = 0 := Iff.rfl
 
@@ -122,23 +128,29 @@ lemma inCeqP_def (ea : α → List αΓ) (L : Set α) :
 characterized as the nonnegative locus `{x | 0 ≤ g x}` of a `GapP` function. -/
 def InPP (ea : α → List αΓ) (L : Set α) : Prop :=
   ∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ 0 ≤ g x
+
 lemma inPP_def (ea : α → List αΓ) (L : Set α) :
     InPP ea L = (∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ 0 ≤ g x) := by rfl
+
 @[simp, grind =] lemma inPP_iff {ea : α → List αΓ} {L : Set α} :
     InPP ea L ↔ ∃ g : α → ℤ, InExactGapP ea g ∧ ∀ x, x ∈ L ↔ 0 ≤ g x := Iff.rfl
 
 /-- $\mathrm{C}_{=}\mathrm{P}$-hardness on `ea`: every `L' ∈ InCeqP ea` reduces to `L`. -/
 def IsCeqPHard (ea : α → List αΓ) (L : Set α) : Prop :=
   ∀ L' : Set α, InCeqP ea L' → PolyTimeManyOneReducible ea ea L' L
+
 lemma isCeqPHard_def (ea : α → List αΓ) (L : Set α) :
     IsCeqPHard ea L = (∀ L' : Set α, InCeqP ea L' → PolyTimeManyOneReducible ea ea L' L) := by rfl
+
 @[simp, grind =] lemma isCeqPHard_iff {ea : α → List αΓ} {L : Set α} :
     IsCeqPHard ea L ↔ ∀ L' : Set α, InCeqP ea L' → PolyTimeManyOneReducible ea ea L' L := Iff.rfl
 
 /-- $\mathrm{C}_{=}\mathrm{P}$-completeness on `ea`: `InCeqP ea L ∧ IsCeqPHard ea L`. -/
 def IsCeqPComplete (ea : α → List αΓ) (L : Set α) : Prop := InCeqP ea L ∧ IsCeqPHard ea L
+
 lemma isCeqPComplete_def (ea : α → List αΓ) (L : Set α) :
     IsCeqPComplete ea L = (InCeqP ea L ∧ IsCeqPHard ea L) := by rfl
+
 @[simp, grind =] lemma isCeqPComplete_iff {ea : α → List αΓ} {L : Set α} :
     IsCeqPComplete ea L ↔ InCeqP ea L ∧ IsCeqPHard ea L := Iff.rfl
 
@@ -147,9 +159,11 @@ encodings `eb : β → List βΓ`. -/
 def IsUniversalCeqPHard (ea : α → List αΓ) (L : Set α) : Prop :=
   ∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
     InCeqP eb L' → PolyTimeManyOneReducible eb ea L' L
+
 lemma isUniversalCeqPHard_def (ea : α → List αΓ) (L : Set α) :
     IsUniversalCeqPHard ea L = (∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
       InCeqP eb L' → PolyTimeManyOneReducible eb ea L' L) := by rfl
+
 @[simp, grind =] lemma isUniversalCeqPHard_iff {ea : α → List αΓ} {L : Set α} :
     IsUniversalCeqPHard ea L ↔ ∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
       InCeqP eb L' → PolyTimeManyOneReducible eb ea L' L := Iff.rfl
@@ -161,15 +175,19 @@ theorem IsUniversalCeqPHard.isCeqPHard [Finite αΓ] {ea : α → List αΓ} {L 
 /-- $\mathrm{PP}$-hardness on `ea`: every `L' ∈ InPP ea` reduces to `L`. -/
 def IsPPHard (ea : α → List αΓ) (L : Set α) : Prop :=
   ∀ L' : Set α, InPP ea L' → PolyTimeManyOneReducible ea ea L' L
+
 lemma isPPHard_def (ea : α → List αΓ) (L : Set α) :
     IsPPHard ea L = (∀ L' : Set α, InPP ea L' → PolyTimeManyOneReducible ea ea L' L) := by rfl
+
 @[simp, grind =] lemma isPPHard_iff {ea : α → List αΓ} {L : Set α} :
     IsPPHard ea L ↔ ∀ L' : Set α, InPP ea L' → PolyTimeManyOneReducible ea ea L' L := Iff.rfl
 
 /-- $\mathrm{PP}$-completeness on `ea`: `InPP ea L ∧ IsPPHard ea L`. -/
 def IsPPComplete (ea : α → List αΓ) (L : Set α) : Prop := InPP ea L ∧ IsPPHard ea L
+
 lemma isPPComplete_def (ea : α → List αΓ) (L : Set α) :
     IsPPComplete ea L = (InPP ea L ∧ IsPPHard ea L) := by rfl
+
 @[simp, grind =] lemma isPPComplete_iff {ea : α → List αΓ} {L : Set α} :
     IsPPComplete ea L ↔ InPP ea L ∧ IsPPHard ea L := Iff.rfl
 
@@ -177,9 +195,11 @@ lemma isPPComplete_def (ea : α → List αΓ) (L : Set α) :
 def IsUniversalPPHard (ea : α → List αΓ) (L : Set α) : Prop :=
   ∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
     InPP eb L' → PolyTimeManyOneReducible eb ea L' L
+
 lemma isUniversalPPHard_def (ea : α → List αΓ) (L : Set α) :
     IsUniversalPPHard ea L = (∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
       InPP eb L' → PolyTimeManyOneReducible eb ea L' L) := by rfl
+
 @[simp, grind =] lemma isUniversalPPHard_iff {ea : α → List αΓ} {L : Set α} :
     IsUniversalPPHard ea L ↔ ∀ {β βΓ : Type} [Finite βΓ] (eb : β → List βΓ) (L' : Set β),
       InPP eb L' → PolyTimeManyOneReducible eb ea L' L := Iff.rfl
@@ -193,9 +213,11 @@ theorem IsUniversalPPHard.isPPHard [Finite αΓ] {ea : α → List αΓ} {L : Se
 def ParsimoniousReducible (ea : α → List αΓ) (eb : β → List βΓ)
     (f : α → ℕ) (g : β → ℕ) : Prop :=
   ∃ r : α → β, ComputableInPolyTime ea eb r ∧ ∀ x, f x = g (r x)
+
 lemma parsimoniousReducible_def (ea : α → List αΓ) (eb : β → List βΓ) (f : α → ℕ) (g : β → ℕ) :
     ParsimoniousReducible ea eb f g =
       (∃ r : α → β, ComputableInPolyTime ea eb r ∧ ∀ x, f x = g (r x)) := by rfl
+
 @[simp, grind =] lemma parsimoniousReducible_iff {ea : α → List αΓ} {eb : β → List βΓ}
     {f : α → ℕ} {g : β → ℕ} :
     ParsimoniousReducible ea eb f g ↔
@@ -233,39 +255,49 @@ private lemma finite_fst_of_polyTime_prod {f : α × β → Bool}
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma pmul {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma psub {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma ple {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x ≤ g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_le_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma peq {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea (id : List Bool → List Bool) f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pevalPoly_unary (q : Polynomial ℕ) :
     ComputableInPolyTime unaryUnit unaryUnit (fun n ↦ q.eval n) :=
   (computableInPolyTime_evalPoly_unary unaryUnit q).of_eq fun _ ↦ by simp

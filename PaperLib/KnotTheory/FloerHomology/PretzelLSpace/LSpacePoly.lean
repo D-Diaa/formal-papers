@@ -174,10 +174,13 @@ theorem expSpan_def (P : R[T;T⁻¹]) : expSpan P = (maxExp P - minExp P).toNat 
 
 /-- The zero Laurent polynomial has `minExp` equal to `0`. -/
 @[simp, grind =] theorem minExp_zero : minExp (0 : R[T;T⁻¹]) = 0 := by simp [minExp]
+
 /-- The constant Laurent polynomial `1` has `minExp` equal to `0`. -/
 @[simp, grind =] theorem minExp_one : minExp (1 : R[T;T⁻¹]) = 0 := by simp [minExp]
+
 /-- The zero Laurent polynomial has `expSpan` equal to `0`. -/
 @[simp, grind =] theorem expSpan_zero : expSpan (0 : R[T;T⁻¹]) = 0 := by simp [expSpan]
+
 /-- The constant Laurent polynomial `1` has `expSpan` equal to `0`. -/
 @[simp, grind =] theorem expSpan_one : expSpan (1 : R[T;T⁻¹]) = 0 := by simp [expSpan]
 
@@ -202,9 +205,11 @@ theorem coe_expSpan (P : R[T;T⁻¹]) : (expSpan P : ℤ) = maxExp P - minExp P 
 /-- Reciprocal inversion sends `maxExp` to `-minExp`. -/
 @[simp, grind =] theorem maxExp_invert (P : R[T;T⁻¹]) : maxExp (invert P) = -minExp P := by
   simp [minExp]
+
 /-- Reciprocal inversion sends `minExp` to `-maxExp`. -/
 @[simp, grind =] theorem minExp_invert (P : R[T;T⁻¹]) : minExp (invert P) = -maxExp P := by
   rw [minExp, involutive_invert P]
+
 /-- Reciprocal inversion preserves `expSpan`. -/
 @[simp, grind =] theorem expSpan_invert (P : R[T;T⁻¹]) : expSpan (invert P) = expSpan P := by
   apply Nat.cast_injective (R := ℤ)
@@ -228,6 +233,7 @@ theorem minExp_mul_T {P : R[T;T⁻¹]} (hP : P ≠ 0) (s : ℤ) : minExp (P * T 
 /-- Left-multiplying by `T s` preserves `expSpan`. -/
 @[grind =] theorem expSpan_T_mul (s : ℤ) (P : R[T;T⁻¹]) : expSpan (T s * P) = expSpan P := by
   rw [T_mul, expSpan_mul_T]
+
 /-- Every Laurent monomial `T s` has `expSpan` equal to `0`. -/
 @[simp, grind =] theorem expSpan_T (s : ℤ) : expSpan (T s : R[T;T⁻¹]) = 0 := by
   simpa using expSpan_mul_T (1 : R[T;T⁻¹]) s
@@ -277,10 +283,13 @@ instance instDecidableIsLSpaceExponentSeq (g : ℕ) (E : List ℕ) :
 
 /-- Positive trefoil witness: `[1, 0]` is an L-space exponent sequence of genus `1`. -/
 theorem isLSpaceExponentSeq_trefoil : IsLSpaceExponentSeq 1 [1, 0] := by decide
+
 /-- Positive gapped witness: `[3, 2, 0]` is an L-space exponent sequence of genus `3`. -/
 theorem isLSpaceExponentSeq_three_two_zero : IsLSpaceExponentSeq 3 [3, 2, 0] := by decide
+
 /-- Negative witness: `[5]` does not end at `0` and fails `IsLSpaceExponentSeq 5`. -/
 theorem not_isLSpaceExponentSeq_singleton_five : ¬ IsLSpaceExponentSeq 5 [5] := by decide
+
 /-- Negative non-decreasing witness: `[0, 1]` fails `IsLSpaceExponentSeq 0`. -/
 theorem not_isLSpaceExponentSeq_zero_one : ¬ IsLSpaceExponentSeq 0 [0, 1] := by decide
 
@@ -317,6 +326,7 @@ private lemma lspaceAlexanderPoly_eq_bipowerAlt (E : List ℕ) :
 /-- Base case `lspaceAlexanderPoly [] = 1`. -/
 @[simp, grind =] theorem lspaceAlexanderPoly_nil : lspaceAlexanderPoly [] = 1 := by
   simp [lspaceAlexanderPoly]
+
 /-- Singleton evaluation `lspaceAlexanderPoly [n] = 1`. -/
 @[simp, grind =] theorem lspaceAlexanderPoly_singleton (n : ℕ) : lspaceAlexanderPoly [n] = 1 := by
   simp [lspaceAlexanderPoly]

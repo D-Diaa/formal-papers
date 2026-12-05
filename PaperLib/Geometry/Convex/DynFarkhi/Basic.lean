@@ -171,10 +171,13 @@ private lemma bddBelow_image_gauge_sub (K S : Set E) (x : E) :
 
 @[simp, grind =] theorem gaugeInfDist_empty (K : Set E) (x : E) : gaugeInfDist K ∅ x = 0 := by
   simp [gaugeInfDist_def]
+
 @[simp, grind =] theorem gaugeHullDist_empty (K : Set E) : gaugeHullDist K ∅ = 0 := by
   simp [gaugeHullDist_def]
+
 @[simp, grind =] theorem gaugeInfDist_singleton (K : Set E) (a x : E) :
     gaugeInfDist K {a} x = gauge K (x - a) := by simp [gaugeInfDist_def]
+
 @[simp, grind =] theorem gaugeHullDist_singleton (K : Set E) (a : E) : gaugeHullDist K {a} = 0 := by
   simp [gaugeHullDist_def]
 

@@ -50,10 +50,12 @@ variable (𝕜 A : Type*) [RCLike 𝕜] [SeminormedRing A] [NormedAlgebra 𝕜 A
 /-- The algebraic state space `{φ : WeakDual 𝕜 A | ‖WeakDual.toStrongDual φ‖ ≤ 1 ∧ φ 1 = 1}` of a
 unital seminormed `𝕜`-algebra `A`. -/
 def algStateSpace : Set (WeakDual 𝕜 A) := {φ | ‖WeakDual.toStrongDual φ‖ ≤ 1 ∧ φ 1 = 1}
+
 variable {A} in
 /-- Definitional unfolding of `NormedSpace.algStateSpace 𝕜 A`. -/
 theorem algStateSpace_def :
     algStateSpace 𝕜 A = {φ : WeakDual 𝕜 A | ‖WeakDual.toStrongDual φ‖ ≤ 1 ∧ φ 1 = 1} := rfl
+
 variable {𝕜 A} in
 /-- Membership criterion for `NormedSpace.algStateSpace 𝕜 A`:
 `φ ∈ algStateSpace 𝕜 A ↔ ‖WeakDual.toStrongDual φ‖ ≤ 1 ∧ φ 1 = 1`. -/
@@ -63,17 +65,21 @@ variable {A}
 /-- The algebraic numerical range `V_𝕜(A, a)` of `a : A`, defined as the image of
 `NormedSpace.algStateSpace 𝕜 A` under evaluation at `a`. -/
 def algNumericalRange (a : A) : Set 𝕜 := (fun φ : WeakDual 𝕜 A ↦ φ a) '' algStateSpace 𝕜 A
+
 /-- Definitional unfolding of `NormedSpace.algNumericalRange 𝕜 a`. -/
 theorem algNumericalRange_def (a : A) :
     algNumericalRange 𝕜 a = (fun φ : WeakDual 𝕜 A ↦ φ a) '' algStateSpace 𝕜 A := rfl
+
 variable {𝕜} in
 /-- Membership criterion for `NormedSpace.algNumericalRange 𝕜 a`:
 `z ∈ algNumericalRange 𝕜 a ↔ ∃ φ ∈ algStateSpace 𝕜 A, φ a = z`. -/
 @[grind =] theorem mem_algNumericalRange_iff {a : A} {z : 𝕜} :
     z ∈ algNumericalRange 𝕜 a ↔ ∃ φ ∈ algStateSpace 𝕜 A, φ a = z := Iff.rfl
+
 /-- The algebraic numerical radius `v_𝕜(A, a)` of `a : A`, defined as
 `sSup (norm '' NormedSpace.algNumericalRange 𝕜 a)`. -/
 def algNumericalRadius (a : A) : ℝ := sSup (norm '' algNumericalRange 𝕜 a)
+
 /-- Definitional unfolding of `NormedSpace.algNumericalRadius 𝕜 a`. -/
 theorem algNumericalRadius_def (a : A) :
     algNumericalRadius 𝕜 a = sSup (norm '' algNumericalRange 𝕜 a) := rfl
@@ -85,19 +91,23 @@ variable (𝕜 : Type*) {E : Type*} [RCLike 𝕜] [SeminormedAddCommGroup E] [No
 `‖x‖ = 1` and `f ∈ TauCeti.dualitySet 𝕜 x`. -/
 def spatialNumericalRange (T : E →L[𝕜] E) : Set 𝕜 :=
   {z | ∃ x : E, ‖x‖ = 1 ∧ ∃ f ∈ TauCeti.dualitySet 𝕜 x, f (T x) = z}
+
 /-- Definitional unfolding of `NormedSpace.spatialNumericalRange 𝕜 T`. -/
 theorem spatialNumericalRange_def (T : E →L[𝕜] E) :
     spatialNumericalRange 𝕜 T =
       {z | ∃ x : E, ‖x‖ = 1 ∧ ∃ f ∈ TauCeti.dualitySet 𝕜 x, f (T x) = z} := rfl
+
 variable {𝕜} in
 /-- Membership criterion for `NormedSpace.spatialNumericalRange 𝕜 T` via unit vectors and
 `TauCeti.dualitySet`. -/
 @[grind =] theorem mem_spatialNumericalRange_iff {T : E →L[𝕜] E} {z : 𝕜} :
     z ∈ spatialNumericalRange 𝕜 T ↔
       ∃ x : E, ‖x‖ = 1 ∧ ∃ f ∈ TauCeti.dualitySet 𝕜 x, f (T x) = z := Iff.rfl
+
 /-- The spatial numerical radius `w_𝕜(T)` of `T : E →L[𝕜] E`, defined as
 `sSup (norm '' NormedSpace.spatialNumericalRange 𝕜 T)`. -/
 def spatialNumericalRadius (T : E →L[𝕜] E) : ℝ := sSup (norm '' spatialNumericalRange 𝕜 T)
+
 /-- Definitional unfolding of `NormedSpace.spatialNumericalRadius 𝕜 T`. -/
 theorem spatialNumericalRadius_def (T : E →L[𝕜] E) :
     spatialNumericalRadius 𝕜 T = sSup (norm '' spatialNumericalRange 𝕜 T) := rfl
@@ -108,13 +118,16 @@ variable {A : Type*} [SeminormedRing A] [NormedAlgebra ℂ A]
 /-- An element `a` of a unital seminormed `ℂ`-algebra `A` is Vidav–Lumer Hermitian if every
 scalar in `NormedSpace.algNumericalRange ℂ a` has zero imaginary part. -/
 def IsVidavLumerHermitian (a : A) : Prop := ∀ z ∈ algNumericalRange ℂ a, z.im = 0
+
 /-- Definitional unfolding of `NormedSpace.IsVidavLumerHermitian a`. -/
 theorem isVidavLumerHermitian_def (a : A) :
     IsVidavLumerHermitian a = (∀ z ∈ algNumericalRange ℂ a, z.im = 0) := rfl
+
 /-- Characterization of `NormedSpace.IsVidavLumerHermitian a`: every `z ∈ algNumericalRange ℂ a`
 satisfies `z.im = 0`. -/
 @[grind =] theorem isVidavLumerHermitian_iff {a : A} :
     IsVidavLumerHermitian a ↔ ∀ z ∈ algNumericalRange ℂ a, z.im = 0 := Iff.rfl
+
 /-- `IsVidavLumerHermitian a` holds iff `(φ a).im = 0` for every state `φ ∈ algStateSpace ℂ A`. -/
 theorem isVidavLumerHermitian_iff_forall_state {a : A} :
     IsVidavLumerHermitian a ↔ ∀ φ ∈ algStateSpace ℂ A, (φ a).im = 0 :=
@@ -127,26 +140,32 @@ variable {𝕜 A : Type*} [RCLike 𝕜] [SeminormedRing A] [NormedAlgebra 𝕜 A
 theorem norm_apply_le_of_mem_algStateSpace {φ : WeakDual 𝕜 A} (hφ : φ ∈ algStateSpace 𝕜 A)
     (a : A) : ‖φ a‖ ≤ ‖a‖ :=
   ((WeakDual.toStrongDual φ).le_opNorm a).trans (mul_le_of_le_one_left (norm_nonneg a) hφ.1)
+
 /-- Every element `z` of the algebraic numerical range of `a` satisfies `‖z‖ ≤ ‖a‖`. -/
 theorem norm_le_of_mem_algNumericalRange {a : A} {z : 𝕜} (hz : z ∈ algNumericalRange 𝕜 a) :
     ‖z‖ ≤ ‖a‖ := by rcases hz with ⟨φ, hφ, rfl⟩; exact norm_apply_le_of_mem_algStateSpace hφ a
+
 /-- The norms of elements in `algNumericalRange 𝕜 a` are bounded above by `‖a‖`. -/
 theorem bddAbove_norm_image_algNumericalRange (a : A) :
     BddAbove (norm '' algNumericalRange 𝕜 a) :=
   ⟨‖a‖, by rintro _ ⟨z, hz, rfl⟩; exact norm_le_of_mem_algNumericalRange hz⟩
+
 /-- Every `z ∈ algNumericalRange 𝕜 a` satisfies `‖z‖ ≤ algNumericalRadius 𝕜 a`. -/
 theorem norm_le_algNumericalRadius {a : A} {z : 𝕜} (hz : z ∈ algNumericalRange 𝕜 a) :
     ‖z‖ ≤ algNumericalRadius 𝕜 a :=
   le_csSup (bddAbove_norm_image_algNumericalRange a) ⟨z, hz, rfl⟩
+
 /-- For every algebraic state `φ`, `‖φ a‖ ≤ algNumericalRadius 𝕜 a`. -/
 theorem norm_apply_le_algNumericalRadius {φ : WeakDual 𝕜 A} (hφ : φ ∈ algStateSpace 𝕜 A)
     (a : A) : ‖φ a‖ ≤ algNumericalRadius 𝕜 a := norm_le_algNumericalRadius ⟨φ, hφ, rfl⟩
+
 /-- The algebraic numerical radius is nonnegative. -/
 theorem algNumericalRadius_nonneg (a : A) : 0 ≤ algNumericalRadius 𝕜 a := by
   rw [algNumericalRadius]
   rcases (algNumericalRange 𝕜 a).eq_empty_or_nonempty with h | ⟨z, hz⟩
   · simp [h]
   · exact (norm_nonneg z).trans (norm_le_algNumericalRadius hz)
+
 /-- The algebraic numerical radius of `a` is bounded above by `‖a‖`. -/
 theorem algNumericalRadius_le_norm (a : A) : algNumericalRadius 𝕜 a ≤ ‖a‖ := by
   rw [algNumericalRadius]
@@ -154,6 +173,7 @@ theorem algNumericalRadius_le_norm (a : A) : algNumericalRadius 𝕜 a ≤ ‖a�
   · simp [h]
   · exact csSup_le (hne.image norm)
       (by rintro _ ⟨z, hz, rfl⟩; exact norm_le_of_mem_algNumericalRange hz)
+
 /-- The algebraic state space is convex over `ℝ`. -/
 theorem convex_algStateSpace : Convex ℝ (algStateSpace 𝕜 A) := by
   intro φ hφ ψ hψ u v hu hv huv
@@ -167,19 +187,23 @@ theorem convex_algStateSpace : Convex ℝ (algStateSpace 𝕜 A) := by
         (mul_le_mul_of_nonneg_left (norm_apply_le_of_mem_algStateSpace hφ x) hu)
         (mul_le_mul_of_nonneg_left (norm_apply_le_of_mem_algStateSpace hψ x) hv)
     _ = ‖x‖ := by linear_combination ‖x‖ * huv
+
 /-- The algebraic state space is closed in the weak-* topology on `WeakDual 𝕜 A`. -/
 theorem isClosed_algStateSpace : IsClosed (algStateSpace 𝕜 A) := by
   have heq : algStateSpace 𝕜 A = toStrongDual ⁻¹' Metric.closedBall 0 1 ∩ {φ | φ 1 = 1} := by
     ext φ; simp [algStateSpace]
   exact heq ▸ (WeakDual.isClosed_closedBall 0 1).inter
     (isClosed_eq (WeakDual.eval_continuous 1) continuous_const)
+
 /-- The algebraic state space is compact in the weak-* topology by the Banach–Alaoglu theorem. -/
 theorem isCompact_algStateSpace : IsCompact (algStateSpace 𝕜 A) :=
   (WeakDual.isCompact_closedBall 0 1).of_isClosed_subset isClosed_algStateSpace fun φ hφ ↦ by
     simpa using hφ.1
+
 /-- For every `a : A`, `algNumericalRange 𝕜 a` is a compact subset of `𝕜`. -/
 theorem isCompact_algNumericalRange (a : A) : IsCompact (algNumericalRange 𝕜 a) :=
   isCompact_algStateSpace.image (WeakDual.eval_continuous a)
+
 /-- For every `a : A`, `algNumericalRange 𝕜 a` is convex over `ℝ`. -/
 theorem convex_algNumericalRange (a : A) : Convex ℝ (algNumericalRange 𝕜 a) := by
   rintro _ ⟨φ, hφ, rfl⟩ _ ⟨ψ, hψ, rfl⟩ u v hu hv huv
@@ -192,14 +216,17 @@ theorem mem_algStateSpace_iff_norm_eq_one {φ : WeakDual 𝕜 A} :
     φ ∈ algStateSpace 𝕜 A ↔ ‖WeakDual.toStrongDual φ‖ = 1 ∧ φ 1 = 1 := by
   refine ⟨fun ⟨hle, h1⟩ ↦ ⟨le_antisymm hle ?_, h1⟩, fun ⟨heq, h1⟩ ↦ ⟨heq.le, h1⟩⟩
   simpa [h1] using (WeakDual.toStrongDual φ).le_opNorm (1 : A)
+
 /-- Under `‖(1 : A)‖ = 1`, `toStrongDual φ ∈ TauCeti.dualitySet 𝕜 1 ↔ φ ∈ algStateSpace 𝕜 A`. -/
 @[grind =] theorem toStrongDual_mem_dualitySet_one_iff {φ : WeakDual 𝕜 A} :
     WeakDual.toStrongDual φ ∈ TauCeti.dualitySet 𝕜 (1 : A) ↔ φ ∈ algStateSpace 𝕜 A := by
   rw [TauCeti.mem_dualitySet_iff_norm_le]; simp [and_comm]
+
 /-- Under `‖(1 : A)‖ = 1`, `f.toWeakDual ∈ algStateSpace 𝕜 A ↔ f ∈ TauCeti.dualitySet 𝕜 1`. -/
 @[grind =] theorem toWeakDual_mem_algStateSpace_iff {f : StrongDual 𝕜 A} :
     StrongDual.toWeakDual f ∈ algStateSpace 𝕜 A ↔ f ∈ TauCeti.dualitySet 𝕜 (1 : A) := by
   rw [← toStrongDual_mem_dualitySet_one_iff, StrongDual.toStrongDual_toWeakDual]
+
 /-- Under `‖(1 : A)‖ = 1`, `WeakDual.toStrongDual '' algStateSpace 𝕜 A = TauCeti.dualitySet 𝕜 1`. -/
 theorem image_toStrongDual_algStateSpace :
     WeakDual.toStrongDual '' algStateSpace 𝕜 A = TauCeti.dualitySet 𝕜 (1 : A) := by
@@ -207,15 +234,18 @@ theorem image_toStrongDual_algStateSpace :
   exact ⟨by rintro ⟨φ, hφ, rfl⟩; exact toStrongDual_mem_dualitySet_one_iff.mpr hφ,
     fun hf ↦ ⟨StrongDual.toWeakDual f, toWeakDual_mem_algStateSpace_iff.mpr hf,
       StrongDual.toStrongDual_toWeakDual f⟩⟩
+
 variable (𝕜 A) in
 /-- When `‖(1 : A)‖ = 1`, `algStateSpace 𝕜 A` is nonempty. -/
 theorem algStateSpace_nonempty : (algStateSpace 𝕜 A).Nonempty := by
   obtain ⟨f, hf⟩ := TauCeti.dualitySet_nonempty 𝕜 (1 : A)
   exact ⟨StrongDual.toWeakDual f, toWeakDual_mem_algStateSpace_iff.mpr hf⟩
+
 variable (𝕜) in
 /-- When `‖(1 : A)‖ = 1`, `algNumericalRange 𝕜 a` is nonempty for every `a : A`. -/
 theorem algNumericalRange_nonempty (a : A) : (algNumericalRange 𝕜 a).Nonempty :=
   (algStateSpace_nonempty 𝕜 A).image _
+
 variable (𝕜) in
 /-- When `‖(1 : A)‖ = 1`, `algNumericalRadius 𝕜 a` is attained on `algNumericalRange 𝕜 a`. -/
 theorem exists_mem_algNumericalRange_norm_eq_algNumericalRadius (a : A) :
@@ -247,23 +277,28 @@ theorem algNumericalRange_smul_add_algebraMap (c d : 𝕜) (a : A) :
         φ (c • a + algebraMap 𝕜 A d) = c * φ a + d).symm⟩,
     by rintro ⟨_, ⟨w, ⟨φ, hφ, rfl⟩, rfl⟩, x, rfl, rfl⟩
        exact ⟨φ, hφ, by simp [Algebra.algebraMap_eq_smul_one, map_add, map_smul, hφ.2]⟩⟩
+
 /-- Scalar equivariance `V_𝕜(A, c • a) = c • V_𝕜(A, a)` of the algebraic numerical range. -/
 @[simp] theorem algNumericalRange_smul (c : 𝕜) (a : A) :
     algNumericalRange 𝕜 (c • a) = c • algNumericalRange 𝕜 a := by
   simpa using algNumericalRange_smul_add_algebraMap c 0 a
+
 /-- Negation equivariance `V_𝕜(A, -a) = -V_𝕜(A, a)` of the algebraic numerical range. -/
 @[simp] theorem algNumericalRange_neg (a : A) :
     algNumericalRange 𝕜 (-a) = -algNumericalRange 𝕜 a := by
   simpa using algNumericalRange_smul (-1 : 𝕜) a
+
 /-- Subadditivity inclusion `V_𝕜(A, a + b) ⊆ V_𝕜(A, a) + V_𝕜(A, b)`. -/
 theorem algNumericalRange_add_subset (a b : A) :
     algNumericalRange 𝕜 (a + b) ⊆ algNumericalRange 𝕜 a + algNumericalRange 𝕜 b := by
   rintro z ⟨φ, hφ, rfl⟩
   exact ⟨φ a, ⟨φ, hφ, rfl⟩, φ b, ⟨φ, hφ, rfl⟩, (map_add (WeakDual.toStrongDual φ) a b).symm⟩
+
 /-- The algebraic numerical radius of `0` is `0`. -/
 @[simp] theorem algNumericalRadius_zero : algNumericalRadius 𝕜 (0 : A) = 0 :=
   le_antisymm (by simpa using algNumericalRadius_le_norm (𝕜 := 𝕜) (0 : A))
     (algNumericalRadius_nonneg 0)
+
 /-- Homogeneous scaling `v_𝕜(A, c • a) = ‖c‖ * v_𝕜(A, a)`. -/
 @[simp] theorem algNumericalRadius_smul (c : 𝕜) (a : A) :
     algNumericalRadius 𝕜 (c • a) = ‖c‖ * algNumericalRadius 𝕜 a := by
@@ -282,10 +317,12 @@ theorem algNumericalRange_add_subset (a b : A) :
     rintro _ ⟨_, ⟨φ, hφ, rfl⟩, rfl⟩
     rw [le_div_iff₀' hpos, show ‖c‖ * ‖φ a‖ = ‖φ (c • a)‖ by simp [map_smul, norm_mul]]
     exact norm_apply_le_algNumericalRadius hφ (c • a)
+
 /-- Negation invariance `v_𝕜(A, -a) = v_𝕜(A, a)` of the algebraic numerical radius. -/
 @[simp] theorem algNumericalRadius_neg (a : A) :
     algNumericalRadius 𝕜 (-a) = algNumericalRadius 𝕜 a := by
   simpa using algNumericalRadius_smul (-1 : 𝕜) a
+
 /-- Triangle inequality `v_𝕜(A, a + b) ≤ v_𝕜(A, a) + v_𝕜(A, b)`. -/
 theorem algNumericalRadius_add_le (a b : A) :
     algNumericalRadius 𝕜 (a + b) ≤ algNumericalRadius 𝕜 a + algNumericalRadius 𝕜 b := by
@@ -297,6 +334,7 @@ theorem algNumericalRadius_add_le (a b : A) :
     _ ≤ ‖φ a‖ + ‖φ b‖ := norm_add_le _ _
     _ ≤ algNumericalRadius 𝕜 a + algNumericalRadius 𝕜 b :=
         add_le_add (norm_apply_le_algNumericalRadius hφ a) (norm_apply_le_algNumericalRadius hφ b)
+
 /-- Under `‖(1 : A)‖ = 1`, `V_𝕜(A, algebraMap 𝕜 A d) = {d}`. -/
 @[simp] theorem algNumericalRange_algebraMap [NormOneClass A] (d : 𝕜) :
     algNumericalRange 𝕜 (algebraMap 𝕜 A d) = {d} := by
@@ -306,12 +344,15 @@ theorem algNumericalRadius_add_le (a b : A) :
     fun h ↦ ?_⟩
   subst h; obtain ⟨φ, hφ⟩ := algStateSpace_nonempty 𝕜 A
   exact ⟨φ, hφ, by simp [Algebra.algebraMap_eq_smul_one, map_smul, hφ.2]⟩
+
 /-- Under `‖(1 : A)‖ = 1`, `V_𝕜(A, 1) = {1}`. -/
 @[simp] theorem algNumericalRange_one [NormOneClass A] : algNumericalRange 𝕜 (1 : A) = {1} := by
   simpa using algNumericalRange_algebraMap (A := A) (1 : 𝕜)
+
 /-- Under `‖(1 : A)‖ = 1`, `v_𝕜(A, 1) = 1`. -/
 @[simp] theorem algNumericalRadius_one [NormOneClass A] : algNumericalRadius 𝕜 (1 : A) = 1 := by
   simp [algNumericalRadius]
+
 /-- Contravariant functoriality on state spaces along continuous unital contractions. -/
 theorem comp_mem_algStateSpace_of_norm_le_one {Φ : A →L[𝕜] B} (hΦ1 : Φ 1 = 1) (hΦn : ‖Φ‖ ≤ 1)
     {ψ : WeakDual 𝕜 B} (hψ : ψ ∈ algStateSpace 𝕜 B) :
@@ -320,12 +361,14 @@ theorem comp_mem_algStateSpace_of_norm_le_one {Φ : A →L[𝕜] B} (hΦ1 : Φ 1
   rw [StrongDual.toStrongDual_toWeakDual]
   exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
     ((mul_le_mul hψ.1 hΦn (norm_nonneg _) zero_le_one).trans_eq (mul_one 1))
+
 /-- Contravariant functoriality: if `Φ 1 = 1` and `‖Φ‖ ≤ 1`, then `V_𝕜(B, Φ a) ⊆ V_𝕜(A, a)`. -/
 theorem algNumericalRange_map_subset {Φ : A →L[𝕜] B} (hΦ1 : Φ 1 = 1) (hΦn : ‖Φ‖ ≤ 1) (a : A) :
     algNumericalRange 𝕜 (Φ a) ⊆ algNumericalRange 𝕜 a := by
   rintro z ⟨ψ, hψ, rfl⟩
   exact ⟨StrongDual.toWeakDual ((WeakDual.toStrongDual ψ).comp Φ),
     comp_mem_algStateSpace_of_norm_le_one hΦ1 hΦn hψ, rfl⟩
+
 /-- Contravariant functoriality: if `Φ 1 = 1` and `‖Φ‖ ≤ 1`, then `v_𝕜(B, Φ a) ≤ v_𝕜(A, a)`. -/
 theorem algNumericalRadius_map_le {Φ : A →L[𝕜] B} (hΦ1 : Φ 1 = 1) (hΦn : ‖Φ‖ ≤ 1) (a : A) :
     algNumericalRadius 𝕜 (Φ a) ≤ algNumericalRadius 𝕜 a := by
@@ -389,6 +432,7 @@ theorem spectrum_subset_algNumericalRange (a : A) :
   simp only [b, map_sub, Algebra.algebraMap_eq_smul_one, map_smul, smul_eq_mul] at h1
   change φ a - μ * φ 1 = 0 at h1
   rwa [hφ.2, mul_one, sub_eq_zero] at h1
+
 /-- Every `μ ∈ spectrum 𝕜 a` in a normed `𝕜`-algebra with summable geometric series satisfies
 `‖μ‖ ≤ algNumericalRadius 𝕜 a`. -/
 theorem norm_le_algNumericalRadius_of_mem_spectrum {a : A} {μ : 𝕜} (hμ : μ ∈ spectrum 𝕜 a) :
@@ -410,21 +454,25 @@ theorem spatialNumericalRange_subset_algNumericalRange (T : E →L[𝕜] E) :
   calc ‖f (S x)‖ ≤ ‖f‖ * ‖S x‖ := f.le_opNorm (S x)
     _ ≤ ‖f‖ * (‖S‖ * ‖x‖) := mul_le_mul_of_nonneg_left (S.le_opNorm x) (norm_nonneg f)
     _ = 1 * ‖S‖ := by rw [hfn, hx]; ring
+
 /-- The norms of elements in `spatialNumericalRange 𝕜 T` are bounded above by `‖T‖`. -/
 theorem bddAbove_norm_image_spatialNumericalRange (T : E →L[𝕜] E) :
     BddAbove (norm '' spatialNumericalRange 𝕜 T) :=
   (bddAbove_norm_image_algNumericalRange T).mono
     (Set.image_mono (spatialNumericalRange_subset_algNumericalRange T))
+
 /-- Every `z ∈ spatialNumericalRange 𝕜 T` satisfies `‖z‖ ≤ spatialNumericalRadius 𝕜 T`. -/
 theorem norm_le_spatialNumericalRadius {T : E →L[𝕜] E} {z : 𝕜}
     (hz : z ∈ spatialNumericalRange 𝕜 T) : ‖z‖ ≤ spatialNumericalRadius 𝕜 T :=
   le_csSup (bddAbove_norm_image_spatialNumericalRange T) ⟨z, hz, rfl⟩
+
 /-- The spatial numerical radius is nonnegative. -/
 theorem spatialNumericalRadius_nonneg (T : E →L[𝕜] E) : 0 ≤ spatialNumericalRadius 𝕜 T := by
   rw [spatialNumericalRadius]
   rcases (spatialNumericalRange 𝕜 T).eq_empty_or_nonempty with h | ⟨z, hz⟩
   · simp [h]
   · exact (norm_nonneg z).trans (norm_le_spatialNumericalRadius hz)
+
 /-- The spatial numerical radius of `T` is at most its algebraic numerical radius in `E →L[𝕜] E`. -/
 theorem spatialNumericalRadius_le_algNumericalRadius (T : E →L[𝕜] E) :
     spatialNumericalRadius 𝕜 T ≤ algNumericalRadius 𝕜 T := by
@@ -434,6 +482,7 @@ theorem spatialNumericalRadius_le_algNumericalRadius (T : E →L[𝕜] E) :
   refine csSup_le (hne.image norm) ?_
   rintro _ ⟨z, hz, rfl⟩
   exact norm_le_algNumericalRadius (spatialNumericalRange_subset_algNumericalRange T hz)
+
 /-- The spatial numerical radius of `T` is bounded above by `‖T‖`. -/
 theorem spatialNumericalRadius_le_norm (T : E →L[𝕜] E) : spatialNumericalRadius 𝕜 T ≤ ‖T‖ :=
   (spatialNumericalRadius_le_algNumericalRadius T).trans (algNumericalRadius_le_norm T)
@@ -491,10 +540,12 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
       _ = inner 𝕜 x y := by simp [α, hfx, hfu, div_mul_cancel₀ _ (pow_ne_zero 2 hne)]
   · subst h
     exact ⟨by simp [innerSL_apply_apply, inner_self_eq_norm_sq_to_K], innerSL_apply_norm 𝕜 x⟩
+
 /-- On an inner product space `H`, `spatialNumericalRange 𝕜 T = {⟪x, T x⟫_𝕜 | ‖x‖ = 1}`. -/
 theorem spatialNumericalRange_eq_inner_image (T : H →L[𝕜] H) :
     spatialNumericalRange 𝕜 T = {inner 𝕜 x (T x) | (x : H) (_ : ‖x‖ = 1)} := by
   ext z; simp [spatialNumericalRange]
+
 /-- On an inner product space `H`, `‖⟪v, T v⟫_𝕜‖ ≤ spatialNumericalRadius 𝕜 T * ‖v‖ ^ 2`. -/
 theorem norm_inner_apply_le_spatialNumericalRadius_mul_sq (T : H →L[𝕜] H) (v : H) :
     ‖inner 𝕜 v (T v)‖ ≤ spatialNumericalRadius 𝕜 T * ‖v‖ ^ 2 := by
@@ -581,36 +632,44 @@ def nilpotentShift2 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (F
     { toFun := fun x : EuclideanSpace ℂ (Fin 2) ↦ WithLp.toLp 2 (![x 1, 0] : Fin 2 → ℂ)
       map_add' := fun x y ↦ by ext i; fin_cases i <;> simp
       map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp }
+
 /-- Definitional unfolding of `NormedSpace.nilpotentShift2`. -/
 theorem nilpotentShift2_def :
     nilpotentShift2 = LinearMap.toContinuousLinearMap
       { toFun := fun x : EuclideanSpace ℂ (Fin 2) ↦ WithLp.toLp 2 (![x 1, 0] : Fin 2 → ℂ)
         map_add' := fun x y ↦ by ext i; fin_cases i <;> simp
         map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp } := rfl
+
 /-- Zeroth coordinate evaluation `nilpotentShift2 x 0 = x 1`. -/
 @[simp, grind =]
 theorem nilpotentShift2_apply_zero (x : EuclideanSpace ℂ (Fin 2)) : nilpotentShift2 x 0 = x 1 := rfl
+
 /-- First coordinate evaluation `nilpotentShift2 x 1 = 0`. -/
 @[simp, grind =]
 theorem nilpotentShift2_apply_one (x : EuclideanSpace ℂ (Fin 2)) : nilpotentShift2 x 1 = 0 := rfl
+
 /-- The diagonal Pauli-`Z` operator `D(z₀, z₁) = (z₀, -z₁)` on `EuclideanSpace ℂ (Fin 2)`. -/
 def diagPauliZ2 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun x : EuclideanSpace ℂ (Fin 2) ↦ WithLp.toLp 2 (![x 0, -x 1] : Fin 2 → ℂ)
       map_add' := fun x y ↦ by ext i; fin_cases i <;> simp [add_comm]
       map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp }
+
 /-- Definitional unfolding of `NormedSpace.diagPauliZ2`. -/
 theorem diagPauliZ2_def :
     diagPauliZ2 = LinearMap.toContinuousLinearMap
       { toFun := fun x : EuclideanSpace ℂ (Fin 2) ↦ WithLp.toLp 2 (![x 0, -x 1] : Fin 2 → ℂ)
         map_add' := fun x y ↦ by ext i; fin_cases i <;> simp [add_comm]
         map_smul' := fun c x ↦ by ext i; fin_cases i <;> simp } := rfl
+
 /-- Zeroth coordinate evaluation `diagPauliZ2 x 0 = x 0`. -/
 @[simp, grind =]
 theorem diagPauliZ2_apply_zero (x : EuclideanSpace ℂ (Fin 2)) : diagPauliZ2 x 0 = x 0 := rfl
+
 /-- First coordinate evaluation `diagPauliZ2 x 1 = -x 1`. -/
 @[simp, grind =]
 theorem diagPauliZ2_apply_one (x : EuclideanSpace ℂ (Fin 2)) : diagPauliZ2 x 1 = -x 1 := rfl
+
 /-- The operator norm of `nilpotentShift2` on `EuclideanSpace ℂ (Fin 2)` is `1`. -/
 @[simp] theorem norm_nilpotentShift2 : ‖nilpotentShift2‖ = 1 := by
   refine ContinuousLinearMap.opNorm_eq_of_bounds zero_le_one (fun x ↦ ?_) (fun N _ h ↦ ?_)
@@ -624,6 +683,7 @@ theorem diagPauliZ2_apply_one (x : EuclideanSpace ℂ (Fin 2)) : diagPauliZ2 x 1
     have hSe₁ : nilpotentShift2 e₁ = EuclideanSpace.single 0 1 := by
       ext i; fin_cases i <;> simp [e₁]
     simpa [e₁, hSe₁] using h e₁
+
 /-- The spatial numerical radius of `nilpotentShift2` is `1 / 2`, witnessing sharpness of the
 constant `2` in `norm_le_two_mul_spatialNumericalRadius`. -/
 @[simp] theorem spatialNumericalRadius_nilpotentShift2 :
@@ -650,22 +710,27 @@ variable {A : Type*} [SeminormedRing A] [NormedAlgebra ℂ A]
 /-- The zero element of a unital seminormed `ℂ`-algebra is Vidav–Lumer Hermitian. -/
 theorem IsVidavLumerHermitian.zero : IsVidavLumerHermitian (0 : A) := by
   rintro z ⟨φ, -, rfl⟩; dsimp only; rw [map_zero, Complex.zero_im]
+
 /-- The identity element of a unital seminormed `ℂ`-algebra is Vidav–Lumer Hermitian. -/
 theorem IsVidavLumerHermitian.one : IsVidavLumerHermitian (1 : A) := by
   rintro z ⟨φ, hφ, rfl⟩; dsimp only; rw [hφ.2, Complex.one_im]
+
 /-- Vidav–Lumer Hermitian elements are closed under addition. -/
 theorem IsVidavLumerHermitian.add {a b : A} (ha : IsVidavLumerHermitian a)
     (hb : IsVidavLumerHermitian b) : IsVidavLumerHermitian (a + b) := by
   rintro z ⟨φ, hφ, rfl⟩; dsimp only
   rw [map_add, Complex.add_im, ha (φ a) ⟨φ, hφ, rfl⟩, hb (φ b) ⟨φ, hφ, rfl⟩, add_zero]
+
 /-- Vidav–Lumer Hermitian elements are closed under negation. -/
 theorem IsVidavLumerHermitian.neg {a : A} (ha : IsVidavLumerHermitian a) :
     IsVidavLumerHermitian (-a) := by
   rintro z ⟨φ, hφ, rfl⟩; dsimp only; rw [map_neg, Complex.neg_im, ha (φ a) ⟨φ, hφ, rfl⟩, neg_zero]
+
 /-- Vidav–Lumer Hermitian elements are closed under subtraction. -/
 theorem IsVidavLumerHermitian.sub {a b : A} (ha : IsVidavLumerHermitian a)
     (hb : IsVidavLumerHermitian b) : IsVidavLumerHermitian (a - b) := by
   simpa [sub_eq_add_neg] using ha.add hb.neg
+
 /-- Vidav–Lumer Hermitian elements are closed under real scalar multiplication. -/
 theorem IsVidavLumerHermitian.real_smul {a : A} (ha : IsVidavLumerHermitian a) (r : ℝ) :
     IsVidavLumerHermitian (r • a) := by
@@ -680,6 +745,7 @@ variable {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
 theorem IsVidavLumerHermitian.im_eq_zero_of_mem_spectrum [HasSummableGeomSeries A] {a : A}
     (ha : IsVidavLumerHermitian a) {μ : ℂ} (hμ : μ ∈ spectrum ℂ a) : μ.im = 0 :=
   ha μ (spectrum_subset_algNumericalRange a hμ)
+
 private lemma eventually_norm_one_add_smul_le [NormOneClass A] {c : A}
     (hc : ∀ φ ∈ algStateSpace ℂ A, (φ c).re ≤ 0) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ h : ℝ in 𝓝[>] 0, ‖(1 : A) + h • c‖ ≤ 1 + ε * h := by
@@ -769,6 +835,7 @@ private lemma norm_exp_le_one_of_re_nonpos {c : A}
   rw [mul_zero, Real.exp_zero] at hlim
   exact ge_of_tendsto hlim
     (Filter.Eventually.of_forall fun n ↦ hbound (1 / ((n : ℝ) + 1)) (by positivity))
+
 /-- If `‖exp ((Complex.I * t) • a)‖ ≤ 1` for all `t : ℝ`, then `a` is Vidav–Lumer Hermitian. -/
 theorem isVidavLumerHermitian_of_norm_exp_le_one {a : A}
     (h : ∀ t : ℝ, ‖exp ((Complex.I * (t : ℂ)) • a)‖ ≤ 1) : IsVidavLumerHermitian a := by
@@ -792,6 +859,7 @@ theorem isVidavLumerHermitian_of_norm_exp_le_one {a : A}
     change (φ (Complex.I • a)).re = -(φ a).im
     rw [map_smul, smul_eq_mul, Complex.mul_re, Complex.I_re, Complex.I_im]; ring
   dsimp only; linarith
+
 private lemma hasDerivAt_conj_exp_zero (a b : A) :
     HasDerivAt (fun t : ℝ ↦ exp (t • (Complex.I • a)) * b * exp (t • (-(Complex.I • a))))
       (Complex.I • (a * b - b * a)) 0 := by
@@ -813,6 +881,7 @@ theorem IsVidavLumerHermitian.norm_exp_I_mul_smul_le_one {a : A} (ha : IsVidavLu
   intro φ hφ
   have him : (φ a).im = 0 := ha (φ a) ⟨φ, hφ, rfl⟩
   simp [map_smul, him]
+
 /-- If `a` is Vidav–Lumer Hermitian in a unital Banach `ℂ`-algebra with `‖(1 : A)‖ = 1`, then
 `‖exp ((Complex.I * t) • a)‖ = 1` for every `t : ℝ`. -/
 theorem IsVidavLumerHermitian.norm_exp_I_mul_smul_eq_one {a : A} (ha : IsVidavLumerHermitian a)
@@ -830,6 +899,7 @@ theorem IsVidavLumerHermitian.norm_exp_I_mul_smul_eq_one {a : A} (ha : IsVidavLu
           congrArg norm hprod.symm
       _ ≤ _ := norm_mul_le _ _
   nlinarith [norm_nonneg (exp ((Complex.I * (t : ℂ)) • a))]
+
 /-- Lumer's exponential characterization (`List.TFAE`): in a unital Banach `ℂ`-algebra `A` with
 `‖(1 : A)‖ = 1`, `IsVidavLumerHermitian a`, `∀ t : ℝ, ‖exp ((I * t) • a)‖ ≤ 1`, and
 `∀ t : ℝ, ‖exp ((I * t) • a)‖ = 1` are equivalent. -/
@@ -840,15 +910,18 @@ theorem IsVidavLumerHermitian.tfae_exp (a : A) :
   tfae_have 3 → 2 := fun h t ↦ (h t).le
   tfae_have 2 → 1 := isVidavLumerHermitian_of_norm_exp_le_one
   tfae_finish
+
 /-- `IsVidavLumerHermitian a ↔ ∀ t : ℝ, ‖exp ((Complex.I * t) • a)‖ ≤ 1`. -/
 theorem isVidavLumerHermitian_iff_norm_exp_le_one {a : A} :
     IsVidavLumerHermitian a ↔ ∀ t : ℝ, ‖exp ((Complex.I * (t : ℂ)) • a)‖ ≤ 1 :=
   ⟨fun ha t ↦ ha.norm_exp_I_mul_smul_le_one t, isVidavLumerHermitian_of_norm_exp_le_one⟩
+
 /-- `IsVidavLumerHermitian a ↔ ∀ t : ℝ, ‖exp ((Complex.I * t) • a)‖ = 1`. -/
 theorem isVidavLumerHermitian_iff_norm_exp_eq_one {a : A} :
     IsVidavLumerHermitian a ↔ ∀ t : ℝ, ‖exp ((Complex.I * (t : ℂ)) • a)‖ = 1 :=
   ⟨fun ha t ↦ ha.norm_exp_I_mul_smul_eq_one t,
     fun h ↦ isVidavLumerHermitian_of_norm_exp_le_one fun t ↦ (h t).le⟩
+
 /-- Vidav's commutator theorem: if `a` and `b` are Vidav–Lumer Hermitian elements of a unital
 Banach `ℂ`-algebra `A` with `‖(1 : A)‖ = 1`, then `Complex.I • (a * b - b * a)` is also
 Vidav–Lumer Hermitian. -/
@@ -910,6 +983,7 @@ private lemma exp_diagPauliZ2_apply (t : ℝ) (x : EuclideanSpace ℂ (Fin 2)) :
     ((Complex.I * (t : ℂ)) • diagPauliZ2) he₁
   conv_lhs => rw [hx, map_add, map_smul, map_smul, h0, h1]
   ext i; fin_cases i <;> simp [e₀, e₁, mul_comm]
+
 /-- The diagonal Pauli-`Z` operator `(z₀, z₁) ↦ (z₀, -z₁)` on `EuclideanSpace ℂ (Fin 2)` is
 Vidav–Lumer Hermitian. -/
 theorem isVidavLumerHermitian_diagPauliZ2 : IsVidavLumerHermitian diagPauliZ2 := by
@@ -923,6 +997,7 @@ theorem isVidavLumerHermitian_diagPauliZ2 : IsVidavLumerHermitian diagPauliZ2 :=
       push_cast; ring, Complex.norm_exp_ofReal_mul_I]
   refine le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) ?_
   simp [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, exp_diagPauliZ2_apply, h1, h2]
+
 /-- The nilpotent shift operator `(z₀, z₁) ↦ (z₁, 0)` on `EuclideanSpace ℂ (Fin 2)` is not
 Vidav–Lumer Hermitian. -/
 theorem not_isVidavLumerHermitian_nilpotentShift2 : ¬ IsVidavLumerHermitian nilpotentShift2 := by
@@ -947,6 +1022,7 @@ theorem not_isVidavLumerHermitian_nilpotentShift2 : ¬ IsVidavLumerHermitian nil
     push_cast; ring
   have him_half : (inner ℂ y (nilpotentShift2 y)).im = -(1 / 2) := by rw [hinner]; simp
   linarith
+
 /-- Non-vacuity and non-tautology witness on `EuclideanSpace ℂ (Fin 2)`: there exist both a
 nonzero Vidav–Lumer Hermitian operator and a non-Hermitian operator. -/
 theorem exists_isVidavLumerHermitian_and_not_isVidavLumerHermitian :

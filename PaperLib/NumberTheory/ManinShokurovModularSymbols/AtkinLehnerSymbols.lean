@@ -59,28 +59,33 @@ private noncomputable def divisorBaseChange (R : Type*) [CommRing R] :
     (MonoidAlgebra.coeffAddEquiv : R[OnePoint ℚ] ≃+ (OnePoint ℚ →₀ R)).symm.toAddMonoidHom
   (ofF.comp ((Finsupp.mapRange.addMonoidHom (algebraMap ℤ R).toAddMonoidHom).comp toF))
     |>.toIntLinearMap
+
 private lemma divisorBaseChange_single (R : Type*) [CommRing R] (α : OnePoint ℚ) (n : ℤ) :
     divisorBaseChange R (MonoidAlgebra.single α n) = MonoidAlgebra.single α (n : R) := by
   dsimp only [divisorBaseChange]
   rw [AddMonoidHom.coe_toIntLinearMap, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   apply MonoidAlgebra.ext; ext β; simp [MonoidAlgebra.coeffAddEquiv]
+
 private lemma degree_divisorBaseChange (R : Type*) [CommRing R] (D : ℤ[OnePoint ℚ]) :
     degree R (divisorBaseChange R D) = (algebraMap ℤ R) (degree ℤ D) := by
   induction D using MonoidAlgebra.induction_linear with
   | zero => simp | add _ _ h₁ h₂ => simp [map_add, h₁, h₂]
   | single _ _ => rw [divisorBaseChange_single, degree_single, degree_single]; rfl
+
 private noncomputable def degreeZeroBaseChange (R : Type*) [CommRing R] :
     degreeZero ℤ →ₗ[ℤ] degreeZero R where
   toFun D := ⟨divisorBaseChange R D.1, by rw [mem_degreeZero_iff, degree_divisorBaseChange,
     (mem_degreeZero_iff (R := ℤ)).mp D.2, map_zero]⟩
   map_add' _ _ := Subtype.ext (map_add (divisorBaseChange R) _ _)
   map_smul' n _ := Subtype.ext (_root_.map_smul (divisorBaseChange R) n _)
+
 private lemma divisorBaseChange_divisorRep (R : Type*) [CommRing R] (g : SL(2, ℤ))
     (D : ℤ[OnePoint ℚ]) :
     divisorBaseChange R (divisorRep ℤ g D) = divisorRep R g (divisorBaseChange R D) := by
   induction D using MonoidAlgebra.induction_linear with
   | zero => simp | add _ _ h₁ h₂ => simp [map_add, h₁, h₂]
   | single _ _ => simp only [divisorRep_single, divisorBaseChange_single]
+
 private lemma degreeZeroBaseChange_equivariant (R : Type*) [CommRing R] (g : SL(2, ℤ))
     (D : degreeZero ℤ) :
     degreeZeroBaseChange R (degreeZeroRep ℤ g D) =
@@ -88,9 +93,11 @@ private lemma degreeZeroBaseChange_equivariant (R : Type*) [CommRing R] (g : SL(
   change divisorBaseChange R (degreeZeroRep ℤ g D : ℤ[OnePoint ℚ]) =
     (degreeZeroRep R g (degreeZeroBaseChange R D) : R[OnePoint ℚ])
   rw [coe_degreeZeroRep_apply, coe_degreeZeroRep_apply]; exact divisorBaseChange_divisorRep R g D.1
+
 private noncomputable def binaryFormBaseChange (R : Type*) [CommRing R] (w : ℕ) :
     homogeneousSubmodule (Fin 2) ℤ w →ₗ[ℤ] homogeneousSubmodule (Fin 2) R w :=
   (@mapHomogeneousSubmodule (Fin 2) ℤ R _ _ (algebraMap ℤ R) w).toAddMonoidHom.toIntLinearMap
+
 private lemma binaryFormBaseChange_equivariant (R : Type*) [CommRing R] (w : ℕ) (γ : SL(2, ℤ))
     (P : homogeneousSubmodule (Fin 2) ℤ w) :
     binaryFormBaseChange R w (binaryFormSLRep ℤ w γ P) =
@@ -98,6 +105,7 @@ private lemma binaryFormBaseChange_equivariant (R : Type*) [CommRing R] (w : ℕ
   change mapHomogeneousSubmodule (algebraMap ℤ R) w (binaryFormSLRep ℤ w γ P) =
     binaryFormSLRep R w γ (mapHomogeneousSubmodule (algebraMap ℤ R) w P)
   rw [binaryFormSLRep_apply, binaryFormSLRep_apply, mapHomogeneousSubmodule_binaryFormRep]
+
 private noncomputable def intTensorBaseChange {R M₁ M₂ : Type*} {w : ℕ} [CommRing R]
     [AddCommGroup M₁] [AddCommGroup M₂] [Module R M₂] (f : M₁ →ₗ[ℤ] M₂)
     (g : homogeneousSubmodule (Fin 2) ℤ w →ₗ[ℤ] homogeneousSubmodule (Fin 2) R w) :
@@ -237,20 +245,24 @@ private lemma starMatrix_eq : starMatrix = !![-1, 0; 0, 1] := by
   have hJ := congrArg (fun g : GL (Fin 2) ℝ ↦ (g : Matrix (Fin 2) (Fin 2) ℝ)) map_starGL_eq_J
   ext i j; have hij := congrFun (congrFun hJ i) j
   fin_cases i <;> fin_cases j <;> simpa [coe_starGL, UpperHalfPlane.J] using hij
+
 private lemma starGL_mul_mapGL_eq (γ : SL(2, ℤ)) :
     starGL * mapGL ℚ γ = mapGL ℚ (conjJ γ) * starGL := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [coe_starGL, starMatrix_eq,
     Matrix.SpecialLinearGroup.coe_conjJ, Matrix.mul_apply, Fin.sum_univ_two]
+
 private lemma starMatrix_mul_coe_inv_eq (γ : SL(2, ℤ)) :
     ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * starMatrix =
       starMatrix * (((conjJ γ)⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) := by
   rw [← conjJ_inv γ]; ext i j; fin_cases i <;> fin_cases j <;> simp [starMatrix_eq,
     Matrix.SpecialLinearGroup.coe_conjJ, Matrix.adjugate_fin_two, Matrix.mul_apply,
     Fin.sum_univ_two]
+
 private lemma conjJ_mem_Gamma0 {N : ℕ} {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     conjJ γ ∈ Gamma0 N := by
   rw [mem_Gamma0_iff_dvd] at hγ ⊢
   simpa [Matrix.SpecialLinearGroup.coe_conjJ] using dvd_neg.mpr hγ
+
 private lemma heckeBoundary_mk_eq_sum_of_rightCosets {R : Type*} [CommRing R] {w : ℕ}
     (Γ₁ Γ₂ : Subgroup SL(2, ℤ)) {Δ : Submonoid (GL (Fin 2) ℚ)}
     (D : HeckeCoset Δ (Γ₁.map (mapGL ℚ)) (Γ₂.map (mapGL ℚ)))
@@ -271,6 +283,7 @@ private lemma heckeBoundary_mk_eq_sum_of_rightCosets {R : Type*} [CommRing R] {w
     (boundaryIntRep R w) hD (map_mapGL_le_intEntries 2 Γ₂) (map_mapGL_le_intEntries 2 Γ₁)
     (fun _ hγ ↦ mk_comp_boundaryIntRep_of_mem Γ₁ hγ) a
     (mem_intEntries_of_cover 2 hD hcover) hcover hinj, LinearMap.sum_apply]; rfl
+
 /-- On boundary symbols for `Γ₁(N)`, the diamond double coset acts by a single lift `g ∈ Γ₀(N)`.
 -/
 theorem heckeBoundary_diamondCosetGamma1_mk {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
@@ -283,12 +296,14 @@ theorem heckeBoundary_diamondCosetGamma1_mk {R : Type*} [CommRing R] {w N : ℕ}
     (fun _ : Unit ↦ mapGL ℚ (g : SL(2, ℤ)))
     (doubleCoset_out_diamondCosetGamma1_eq_iUnion_rightCosets g)
     (Function.injective_of_subsingleton _), Fintype.sum_unique]
+
 /-- The diamond operator `⟨d⟩` on `BoundarySymbols R (Gamma1 N) w`. -/
 noncomputable def diamondBoundary (R : Type*) [CommRing R] (w N : ℕ) [NeZero N]
     (d : (ZMod N)ˣ) : Module.End R (BoundarySymbols R (Gamma1 N) w) :=
   let g := (Gamma0Map_toHomUnits_surjective d).choose
   heckeBoundary (Gamma1 N) (Gamma1 N) (diamondCosetGamma1 N g)
     (Delta0_le_intEntries N (diamondCosetGamma1 N g).out.2)
+
 /-- Compute `diamondBoundary` using any lift in `Γ₀(N)` with the prescribed diamond label. -/
 theorem diamondBoundary_eq_heckeBoundary {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     {d : (ZMod N)ˣ} (g : ↥(Gamma0 N)) (hg : (Gamma0Map N).toHomUnits g = d) :
@@ -296,6 +311,7 @@ theorem diamondBoundary_eq_heckeBoundary {R : Type*} [CommRing R] {w N : ℕ} [N
       (Delta0_le_intEntries N (diamondCosetGamma1 N g).out.2) :=
   congrArg (fun D ↦ heckeBoundary (Gamma1 N) (Gamma1 N) D (Delta0_le_intEntries N D.out.2))
     (diamondCosetGamma1_eq_iff.mpr ((Gamma0Map_toHomUnits_surjective d).choose_spec.trans hg.symm))
+
 theorem diamondBoundary_mk {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] {d : (ZMod N)ˣ}
     (g : ↥(Gamma0 N)) (hg : (Gamma0Map N).toHomUnits g = d)
     (x : R[OnePoint ℚ] ⊗[R] homogeneousSubmodule (Fin 2) R w) :
@@ -303,6 +319,7 @@ theorem diamondBoundary_mk {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] {d : 
       Coinvariants.mk _
         (boundaryIntRep R w ⟨mapGL ℚ (g : SL(2, ℤ)), mapGL_mem_intEntries 2 g⟩ x) := by
   rw [diamondBoundary_eq_heckeBoundary g hg, heckeBoundary_diamondCosetGamma1_mk]
+
 theorem diamondBoundary_boundaryCusp {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     {d : (ZMod N)ˣ} (g : ↥(Gamma0 N)) (hg : (Gamma0Map N).toHomUnits g = d) (α : OnePoint ℚ)
     (P : homogeneousSubmodule (Fin 2) R w) :
@@ -310,6 +327,7 @@ theorem diamondBoundary_boundaryCusp {R : Type*} [CommRing R] {w N : ℕ} [NeZer
       boundaryCusp (Gamma1 N) (mapGL ℚ (g : SL(2, ℤ)) • α) (binaryFormRep R w
         (op (adjugate (intMatrix 2 ⟨mapGL ℚ (g : SL(2, ℤ)), mapGL_mem_intEntries 2 g⟩))) P) := by
   rw [boundaryCusp_apply, diamondBoundary_mk g hg, mk_boundaryIntRep_tmul]
+
 @[simp] theorem diamondBoundary_one (R : Type*) [CommRing R] (w N : ℕ) [NeZero N] :
     diamondBoundary R w N 1 = 1 := by
   refine Coinvariants.hom_ext (LinearMap.ext fun x ↦ ?_)
@@ -317,6 +335,7 @@ theorem diamondBoundary_boundaryCusp {R : Type*} [CommRing R] {w N : ℕ} [NeZer
     diamondBoundary_mk 1 (map_one _), show (⟨mapGL ℚ ((1 : Gamma0 N) : SL(2, ℤ)),
       mapGL_mem_intEntries 2 (1 : Gamma0 N)⟩ : intEntries 2) = 1 from Subtype.ext (by simp),
     map_one, Module.End.one_eq_id, LinearMap.id_apply]
+
 /-- `boundaryMap` intertwines `diamondSymbol` and `diamondBoundary`. -/
 theorem boundaryMap_diamondSymbol {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     (d : (ZMod N)ˣ) (x : ModularSymbols R (Gamma1 N) w) :
@@ -325,12 +344,14 @@ theorem boundaryMap_diamondSymbol {R : Type*} [CommRing R] {w N : ℕ} [NeZero N
   obtain ⟨g, hg⟩ := Gamma0Map_toHomUnits_surjective d
   rw [diamondSymbol_eq_heckeSymbol g hg, diamondBoundary_eq_heckeBoundary g hg,
     boundaryMap_heckeSymbol]
+
 theorem diamondSymbol_mem_cuspidalModularSymbols {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     (d : (ZMod N)ˣ) {x : ModularSymbols R (Gamma1 N) w}
     (hx : x ∈ CuspidalModularSymbols R (Gamma1 N) w) :
     diamondSymbol R w N d x ∈ CuspidalModularSymbols R (Gamma1 N) w := by
   rw [mem_cuspidalModularSymbols_iff, boundaryMap_diamondSymbol,
     mem_cuspidalModularSymbols_iff.mp hx, map_zero]
+
 /-- `starInvolution` commutes with every diamond operator `diamondSymbol R w N d`. -/
 theorem commute_starInvolution_diamondSymbol (R : Type*) [CommRing R] (w N : ℕ) [NeZero N]
     (hΓ : ∀ γ ∈ Gamma1 N, conjJ γ ∈ Gamma1 N) (d : (ZMod N)ˣ) :
@@ -366,6 +387,7 @@ noncomputable local instance instDecidableEqHeckeCosetALS
     DecidableEq (HeckeCoset Δ H₁ H₂) := Classical.decEq _
 
 private abbrev G0 (N : ℕ) : Subgroup (GL (Fin 2) ℚ) := (Gamma0 N).map (mapGL ℚ)
+
 private noncomputable abbrev diagCoset0 (N k : ℕ) :=
   diagCosetGamma0 N ![1, k] fun _ ↦ Nat.coprime_one_left N
 
@@ -525,15 +547,18 @@ theorem commute_heckeBoundary_Gamma1 {R : Type*} [CommRing R] {w N : ℕ} [NeZer
       (heckeBoundary (Gamma1 N) (Gamma1 N) D₂ (Delta0_le_intEntries N D₂.out.2)) :=
   commute_heckeBoundary_of_multiplicity_comm (Gamma1 N)
     (fun h₁ h₂ hd ↦ HeckeRing.GL2.multiplicity_inv_comm_Gamma1 N h₁ h₂ hd) D₁ D₂
+
 theorem commute_heckeTBoundary {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] (m n : ℕ) :
     Commute (heckeTBoundary R w N m) (heckeTBoundary R w N n) := by
   rw [heckeTBoundary_def, heckeTBoundary_def]; exact commute_heckeBoundary_Gamma1 _ _
+
 theorem commute_heckeTBoundary_diamondBoundary {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     (n : ℕ) (d : (ZMod N)ˣ) :
     Commute (heckeTBoundary R w N n) (diamondBoundary R w N d) := by
   obtain ⟨g, hg⟩ := Gamma0Map_toHomUnits_surjective d
   rw [heckeTBoundary_def, diamondBoundary_eq_heckeBoundary g hg]
   exact commute_heckeBoundary_Gamma1 _ _
+
 theorem diamondBoundary_mul {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] (d₁ d₂ : (ZMod N)ˣ) :
     diamondBoundary R w N (d₁ * d₂) = diamondBoundary R w N d₁ * diamondBoundary R w N d₂ := by
   obtain ⟨g₁, hg₁⟩ := Gamma0Map_toHomUnits_surjective d₁
@@ -543,10 +568,12 @@ theorem diamondBoundary_mul {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] (d�
   rw [diamondBoundary_mk (g₁ * g₂) (by rw [map_mul, hg₁, hg₂]), diamondBoundary_mk g₂ hg₂,
     diamondBoundary_mk g₁ hg₁, ← mul_apply_eq_comp, ← map_mul]
   simp only [Subgroup.coe_mul, map_mul, Submonoid.mk_mul_mk]
+
 theorem commute_diamondBoundary {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     (d₁ d₂ : (ZMod N)ˣ) : Commute (diamondBoundary R w N d₁) (diamondBoundary R w N d₂) := by
   rw [commute_iff_eq, ← diamondBoundary_mul, ← diamondBoundary_mul]
   exact congrArg (diamondBoundary R w N) (mul_comm d₁ d₂)
+
 theorem heckeTBoundary_mul_of_coprime {R : Type*} [CommRing R] {w N m n : ℕ} [NeZero N]
     (hmn : m.Coprime n) :
     heckeTBoundary R w N (m * n) = heckeTBoundary R w N m * heckeTBoundary R w N n := by
@@ -573,12 +600,14 @@ noncomputable def heckeTBoundaryGamma0 (R : Type*) [CommRing R] (w N n : ℕ)
     [NeZero N] : Module.End R (BoundarySymbols R (Gamma0 N) w) :=
   heckeBoundary (Gamma0 N) (Gamma0 N) (diagCoset0 N n)
     (Delta0_le_intEntries N (diagCoset0 N n).out.2)
+
 theorem heckeTBoundaryGamma0_def (R : Type*) [CommRing R] (w N n : ℕ) [NeZero N] :
     heckeTBoundaryGamma0 R w N n = heckeBoundary (Gamma0 N) (Gamma0 N)
       (diagCosetGamma0 N ![1, n] fun _ ↦ Nat.coprime_one_left N)
       (Delta0_le_intEntries N (diagCosetGamma0 N ![1,
         n] fun _ ↦ Nat.coprime_one_left N).out.2) := by
   rw [heckeTBoundaryGamma0]
+
 theorem boundaryMap_heckeTSymbolGamma0 {R : Type*} [CommRing R] {w N n : ℕ}
     [NeZero N] (x : ModularSymbols R (Gamma0 N) w) :
     boundaryMap R (Gamma0 N) w (heckeTSymbolGamma0 R w N n x) =
@@ -617,9 +646,11 @@ theorem commute_heckeSymbol_Gamma0 {R : Type*} [CommRing R] {w N : ℕ} [NeZero 
     (fun D ↦ heckeSymbol (R := R) (w := w) (Gamma0 N) (Gamma0 N) D (Delta0_le_intEntries N D.out.2))
     (fun a b ↦ by rw [Module.End.mul_eq_comp, heckeSymbol_comp_heckeSymbol_eq_sum_nsmul])
     (fun _ _ _ hd ↦ pairCoset_multiplicity_eq_zero hd) D₁ D₂
+
 theorem commute_heckeTSymbolGamma0 {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] (m n : ℕ) :
     Commute (heckeTSymbolGamma0 R w N m) (heckeTSymbolGamma0 R w N n) := by
   rw [heckeTSymbolGamma0_def, heckeTSymbolGamma0_def]; exact commute_heckeSymbol_Gamma0 _ _
+
 theorem commute_heckeBoundary_Gamma0 {R : Type*} [CommRing R] {w N : ℕ} [NeZero N]
     (D₁ D₂ : HeckeCoset (Delta0 N) ((Gamma0 N).map (mapGL ℚ)) ((Gamma0 N).map (mapGL ℚ))) :
     Commute (heckeBoundary (R := R) (w := w) (Gamma0 N) (Gamma0 N) D₁
@@ -627,6 +658,7 @@ theorem commute_heckeBoundary_Gamma0 {R : Type*} [CommRing R] {w N : ℕ} [NeZer
       (heckeBoundary (Gamma0 N) (Gamma0 N) D₂ (Delta0_le_intEntries N D₂.out.2)) :=
   commute_heckeBoundary_of_multiplicity_comm (Gamma0 N)
     (fun h₁ h₂ hd ↦ multiplicity_inv_comm_Gamma0 N h₁ h₂ hd) D₁ D₂
+
 theorem commute_heckeTBoundaryGamma0 {R : Type*} [CommRing R] {w N : ℕ} [NeZero N] (m n : ℕ) :
     Commute (heckeTBoundaryGamma0 R w N m) (heckeTBoundaryGamma0 R w N n) := by
   rw [heckeTBoundaryGamma0_def, heckeTBoundaryGamma0_def]; exact commute_heckeBoundary_Gamma0 _ _
@@ -636,6 +668,7 @@ private lemma doubleCoset_out_diagCoset0_eq {N k : ℕ} :
       doubleCoset (natDiagGL 2 ![1, k]) (G0 N) (G0 N) := by
   rw [← HeckeCoset.rep_def, ← HeckeCoset.toSet_eq_doubleCoset_rep]
   exact diagCosetGamma0_toSet N ![1, k] fun _ ↦ Nat.coprime_one_left N
+
 private lemma doubleCoset_natDiagGL_Gamma0_mul_of_coprime {N m n : ℕ} [NeZero N] [NeZero m]
     [NeZero n] (hmn : m.Coprime n) :
     doubleCoset (natDiagGL 2 ![1, m * n]) (G0 N) (G0 N) =
@@ -686,6 +719,7 @@ private lemma doubleCoset_natDiagGL_Gamma0_mul_of_coprime {N m n : ℕ} [NeZero 
     dsimp only; rw [show (h₁ * natDiagGL 2 ![1, m] * h₂) * (h₃ * natDiagGL 2 ![1, n] * h₄) =
       h₁ * (natDiagGL 2 ![1, m] * (h₂ * h₃) * natDiagGL 2 ![1, n]) * h₄ by group, ← hγeq, hk]
     group
+
 private lemma wit_of_mem_dc0 {N k : ℕ} (hk : 0 < k) {y : GL (Fin 2) ℚ}
     (hy : y ∈ doubleCoset (natDiagGL 2 ![1, k]) (G0 N) (G0 N)) :
     ∃ B : Matrix (Fin 2) (Fin 2) ℤ, (↑y : Matrix (Fin 2) (Fin 2) ℚ) = B.map Int.cast ∧
@@ -700,6 +734,7 @@ private lemma wit_of_mem_dc0 {N k : ℕ} (hk : 0 < k) {y : GL (Fin 2) ℚ}
   obtain ⟨B, hB, -, hB10, hB00⟩ := (mem_Delta0_iff N).mp hyΔ; refine ⟨B, hB, ?_, hB10, hB00⟩
   rw [det_eq_of_mem_doubleCoset_of_le_SLnZ 2 (Gamma0_map_le_SLnZ N) (Gamma0_map_le_SLnZ N) hy,
     natDiagGL_det 2 _ fun i ↦ by fin_cases i <;> simp [hk]]; simp
+
 private lemma op_smul_eq_of_op_mul_smul_eq_Gamma0 {N m n : ℕ} [NeZero m] [NeZero n]
     (hmn : m.Coprime n) {a a' b b' : GL (Fin 2) ℚ}
     (ha : a ∈ doubleCoset (natDiagGL 2 ![1, m]) (G0 N) (G0 N))
@@ -744,6 +779,7 @@ private lemma op_smul_eq_of_op_mul_smul_eq_Gamma0 {N m n : ℕ} [NeZero m] [NeZe
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hB'10, mul_zero, add_zero] at hcast
     exact hB00.mul_left_eq_zero.mp hcast
   rw [rightCoset_eq_iff, ← hYdef, ← hσ]; exact Subgroup.mem_map_of_mem _ (Gamma0_mem.mpr hσ10)
+
 private lemma diagCoset0_pair_inj {N m n : ℕ} [NeZero m] [NeZero n] (hmn : m.Coprime n) :
     Function.Injective fun p : DecompQuotient (G0 N) (G0 N)
       ((diagCoset0 N m).out : GL (Fin 2) ℚ)⁻¹ ×
@@ -759,6 +795,7 @@ private lemma diagCoset0_pair_inj {N m n : ℕ} [NeZero m] [NeZero n] (hmn : m.C
   refine Prod.ext (op_rightCosetRep_smul_injective _ ?_) rfl
   rw [rightCoset_eq_iff] at h ⊢; simpa only [_root_.mul_inv_rev, mul_assoc,
     mul_inv_cancel_left] using h
+
 private lemma doubleCoset_out_diagCoset0_mul {N m n : ℕ} [NeZero N] [NeZero m] [NeZero n]
     (hmn : m.Coprime n) :
     doubleCoset ((diagCoset0 N (m * n)).out : GL (Fin 2) ℚ) (G0 N) (G0 N) =
@@ -814,9 +851,11 @@ theorem atkinLehnerGLRat_mem_intEntries {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) 
 private noncomputable abbrev alGL {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (hQ : 0 < Q) (h : IsAtkinLehnerMatrix N Q M) : intEntries 2 :=
   ⟨atkinLehnerGLRat hQ h, atkinLehnerGLRat_mem_intEntries hQ h⟩
+
 private lemma intMatrix_alGL {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (hQ : 0 < Q) (h : IsAtkinLehnerMatrix N Q M) : intMatrix 2 (alGL hQ h) = M :=
   (intMatrix_eq_iff 2).mpr (coe_atkinLehnerGLRat hQ h)
+
 private lemma mul_alGL_eq {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (hQ : 0 < Q) (h : IsAtkinLehnerMatrix N Q M) {γ δ : SL(2, ℤ)}
     (hmul : M * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * M) :
@@ -825,9 +864,11 @@ private lemma mul_alGL_eq {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
   refine Subtype.ext (Units.ext ?_)
   simp only [Submonoid.coe_mul, Units.val_mul, coe_atkinLehnerGLRat, coe_mapGL_int,
     ← Matrix.map_mul_intCast, hmul]
+
 private abbrev NormBy (Γ : Subgroup SL(2, ℤ)) (g : intEntries 2) : Prop :=
   ∀ γ : Γ, ∃ δ : Γ, g * ⟨mapGL ℚ γ.1, mapGL_mem_intEntries 2 γ.1⟩ =
     ⟨mapGL ℚ δ.1, mapGL_mem_intEntries 2 δ.1⟩ * g
+
 private noncomputable def liftIntSymbol (R : Type*) [CommRing R] (w : ℕ) (Γ : Subgroup SL(2, ℤ))
     (g : intEntries 2) (hnorm : NormBy Γ g) : Module.End R (ModularSymbols R Γ w) :=
   Coinvariants.lift ((symbolRep R w).comp Γ.subtype)
@@ -836,6 +877,7 @@ private noncomputable def liftIntSymbol (R : Type*) [CommRing R] (w : ℕ) (Γ :
       simp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
       rw [← symbolIntRep_mapGL (γ := γ.1), ← mul_apply_eq_comp, ← map_mul, hmul, map_mul,
         mul_apply_eq_comp, symbolIntRep_mapGL]; exact Coinvariants.mk_self_apply _ δ _
+
 private noncomputable def liftIntBoundary (R : Type*) [CommRing R] (w : ℕ) (Γ : Subgroup SL(2, ℤ))
     (g : intEntries 2) (hnorm : NormBy Γ g) : Module.End R (BoundarySymbols R Γ w) :=
   Coinvariants.lift (((divisorRep R).tprod (binaryFormSLRep R w)).comp Γ.subtype)
@@ -845,6 +887,7 @@ private noncomputable def liftIntBoundary (R : Type*) [CommRing R] (w : ℕ) (Γ
       simp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
       rw [← boundaryIntRep_mapGL (γ := γ.1), ← mul_apply_eq_comp, ← map_mul, hmul, map_mul,
         mul_apply_eq_comp, boundaryIntRep_mapGL]; exact Coinvariants.mk_self_apply _ δ _
+
 private lemma boundaryMap_liftIntSymbol {R : Type*} [CommRing R] {w : ℕ} {Γ : Subgroup SL(2, ℤ)}
     {g : intEntries 2} {hnorm : NormBy Γ g} (x : ModularSymbols R Γ w) :
     boundaryMap R Γ w (liftIntSymbol R w Γ g hnorm x) =
@@ -857,6 +900,7 @@ private lemma boundaryMap_liftIntSymbol {R : Type*} [CommRing R] {w : ℕ} {Γ :
       conv_rhs => rw [boundaryMap_symbol, map_sub, liftIntBoundary, boundaryCusp_apply,
         boundaryCusp_apply, Coinvariants.lift_mk, Coinvariants.lift_mk, LinearMap.comp_apply,
         LinearMap.comp_apply, mk_boundaryIntRep_tmul, mk_boundaryIntRep_tmul]) x
+
 private lemma atkinLehner_norm_Gamma0 {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ} (hQ : 0 < Q)
     (hQN : Q ∣ N) (h : IsAtkinLehnerMatrix N Q M) : NormBy (Gamma0 N) (alGL hQ h) := fun γ ↦ by
   obtain ⟨δ, hδ, hmul⟩ := h.exists_mem_Gamma0_mul_eq_mul_left hQN γ.2
@@ -910,9 +954,11 @@ private lemma coe_natDiagGL_const (Q : ℕ) (hQ : 0 < Q) :
     (↑(natDiagGL 2 (fun _ ↦ Q)) : Matrix (Fin 2) (Fin 2) ℚ) =
       (!![(Q : ℤ), 0; 0, Q]).map (Int.cast : ℤ → ℚ) := by
   rw [natDiagGL_coe 2 _ fun _ ↦ hQ]; ext i j; fin_cases i <;> fin_cases j <;> simp
+
 private lemma natDiagGL_const_mem_intEntries (Q : ℕ) (hQ : 0 < Q) :
     natDiagGL 2 (fun _ ↦ Q) ∈ intEntries 2 :=
   (mem_intEntries 2).mpr ((hasIntEntries_iff 2).mpr ⟨_, coe_natDiagGL_const Q hQ⟩)
+
 private lemma symbolIntRep_natDiagGL_const {R : Type*} [CommRing R] (w : ℕ) {Q : ℕ} (hQ : 0 < Q) :
     symbolIntRep R w ⟨natDiagGL 2 (fun _ ↦ Q), natDiagGL_const_mem_intEntries Q hQ⟩ =
       (Q : R) ^ w • (1 : Module.End R _) := by
@@ -933,6 +979,7 @@ private lemma symbolIntRep_natDiagGL_const {R : Type*} [CommRing R] (w : ℕ) {Q
     LinearMap.smul_apply, Module.End.one_eq_id, LinearMap.id_apply,
     LinearMap.smul_apply, Module.End.one_eq_id, LinearMap.id_apply, TensorProduct.tmul_smul]
   norm_cast
+
 private lemma atkinLehnerSymbolGamma0_mk {R : Type*} [CommRing R] (w : ℕ) {N E : ℕ}
     (hE : 0 < E) (hEN : E ∣ N) {A : Matrix (Fin 2) (Fin 2) ℤ} (hA : IsAtkinLehnerMatrix N E A)
     (y : degreeZero R ⊗[R] homogeneousSubmodule (Fin 2) R w) :
@@ -1000,6 +1047,7 @@ private lemma starMatrix_conj (A : Matrix (Fin 2) (Fin 2) ℤ) :
     starMatrix * A * starMatrix = !![A 0 0, -A 0 1; -A 1 0, A 1 1] := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [starMatrix_eq, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+
 private lemma starMatrix_mul_eq_inv_mul_starMatrix {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
     (hQ : 0 < Q) (h : IsAtkinLehnerMatrix N Q M) {γ : SL(2, ℤ)}
     (hmul : starMatrix * M * starMatrix = (γ : Matrix (Fin 2) (Fin 2) ℤ) * M) :
@@ -1086,6 +1134,7 @@ theorem commute_atkinLehnerSymbolGamma0_of_coprime (R : Type*) [CommRing R] (w :
     atkinLehnerSymbolGamma0_mk, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
     hGL, map_mul, mul_apply_eq_comp, symbolIntRep_mapGL]
   exact Coinvariants.mk_self_apply _ (⟨γ, hγ⟩ : Gamma0 N) _
+
 private lemma toHomUnits_atkinLehner_conj {N Q : ℕ} (hQ : 0 < Q) (hQN : Q ∣ N)
     {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M) {γ δ : SL(2, ℤ)}
     (hγ : γ ∈ Gamma0 N) (hδ : δ ∈ Gamma0 N)
@@ -1095,6 +1144,7 @@ private lemma toHomUnits_atkinLehner_conj {N Q : ℕ} (hQ : 0 < Q) (hQN : Q ∣ 
   have hinv := h.toHomUnits_gamma0Map_of_mul_eq_mul hQ.ne' hQN hδ hγ hmul.symm
   simpa [Nat.IsExactDivisor.unitsInvPart_unitsInvPart] using
     (congrArg (h.isExactDivisor hQ.ne' hQN).unitsInvPart hinv).symm
+
 private lemma atkinLehner_norm_Gamma1 {N Q : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ} (hQ : 0 < Q)
     (hQN : Q ∣ N) (h : IsAtkinLehnerMatrix N Q M) : NormBy (Gamma1 N) (alGL hQ h) := fun γ ↦ by
   obtain ⟨δ, hδ, hmul⟩ := h.exists_mem_Gamma0_mul_eq_mul_left hQN (Gamma1_in_Gamma0 N γ.2)
@@ -1114,6 +1164,7 @@ noncomputable def atkinLehnerBoundaryGamma1 (R : Type*) [CommRing R] (w : ℕ) {
     (hQ : 0 < Q) (hQN : Q ∣ N) {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M) :
     Module.End R (BoundarySymbols R (Gamma1 N) w) :=
   liftIntBoundary R w (Gamma1 N) (alGL hQ h) (atkinLehner_norm_Gamma1 hQ hQN h)
+
 theorem atkinLehnerSymbolGamma1_symbol {R : Type*} [CommRing R] {w N Q : ℕ}
     (hQ : 0 < Q) (hQN : Q ∣ N) {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M)
     (α β : OnePoint ℚ) (P : homogeneousSubmodule (Fin 2) R w) :
@@ -1122,6 +1173,7 @@ theorem atkinLehnerSymbolGamma1_symbol {R : Type*} [CommRing R] {w N Q : ℕ}
         (binaryFormRep R w (op (adjugate M)) P) := by
   rw [symbol_apply, atkinLehnerSymbolGamma1, liftIntSymbol, Coinvariants.lift_mk,
     LinearMap.comp_apply, mk_symbolIntRep_tmul, intMatrix_alGL]
+
 @[simp] theorem atkinLehnerBoundaryGamma1_boundaryCusp {R : Type*} [CommRing R] {w N Q : ℕ}
     (hQ : 0 < Q) (hQN : Q ∣ N) {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M)
     (α : OnePoint ℚ) (P : homogeneousSubmodule (Fin 2) R w) :
@@ -1130,12 +1182,14 @@ theorem atkinLehnerSymbolGamma1_symbol {R : Type*} [CommRing R] {w N Q : ℕ}
         (binaryFormRep R w (op (adjugate M)) P) := by
   rw [boundaryCusp_apply, atkinLehnerBoundaryGamma1, liftIntBoundary, Coinvariants.lift_mk,
     LinearMap.comp_apply, mk_boundaryIntRep_tmul, intMatrix_alGL]
+
 theorem boundaryMap_atkinLehnerSymbolGamma1 {R : Type*} [CommRing R] {w N Q : ℕ}
     (hQ : 0 < Q) (hQN : Q ∣ N) {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M)
     (x : ModularSymbols R (Gamma1 N) w) :
     boundaryMap R (Gamma1 N) w (atkinLehnerSymbolGamma1 R w hQ hQN h x) =
       atkinLehnerBoundaryGamma1 R w hQ hQN h (boundaryMap R (Gamma1 N) w x) :=
   boundaryMap_liftIntSymbol x
+
 theorem atkinLehnerSymbolGamma1_mem_cuspidal {R : Type*} [CommRing R] {w N Q : ℕ}
     (hQ : 0 < Q) (hQN : Q ∣ N) {M : Matrix (Fin 2) (Fin 2) ℤ} (h : IsAtkinLehnerMatrix N Q M)
     {x : ModularSymbols R (Gamma1 N) w} (hx : x ∈ CuspidalModularSymbols R (Gamma1 N) w) :
@@ -1177,6 +1231,7 @@ theorem witness_heckeT2_T3_eq_T6 (R : Type*) [CommRing R] (w N : ℕ) [NeZero N]
     (heckeTSymbolGamma0_mul_of_coprime (by decide : Nat.Coprime 2 3)).symm,
     commute_heckeTSymbolGamma0 2 3,
     (heckeTBoundary_mul_of_coprime (by decide : Nat.Coprime 2 3)).symm, commute_heckeTBoundary 2 3⟩
+
 /-- Non-vacuity witness instantiating the `±1` star eigenspace splitting over `ℤ[1/2]`. -/
 theorem witness_starInvolution_isCompl_localization_two (Γ : Subgroup SL(2, ℤ))
     (hΓ : ∀ γ ∈ Γ, conjJ γ ∈ Γ) (w : ℕ) :

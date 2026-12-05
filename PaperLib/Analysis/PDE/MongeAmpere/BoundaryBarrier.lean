@@ -685,7 +685,7 @@ theorem exists_min_tangential_eigenvalue {n : ℕ} (hn2 : 2 ≤ n)
   rw [mul_inv_cancel_left₀ (pow_ne_zero 2 hw_pos.ne'), mul_comm] at hmul
   exact hmul
 
-/-! ### Step 4: Savin quadratic barrier and normal ray power bound -/
+/-! ### Step 4: Savin quadratic barrier and slice contact -/
 
 /-- Boundary lower bound for the Savin quadratic barrier `wLow(x) = ε ‖x'‖² + B_ε t²` on
 `frontier Ω ∩ {t ≤ r}` when `ε ≤ μ / 4`. -/

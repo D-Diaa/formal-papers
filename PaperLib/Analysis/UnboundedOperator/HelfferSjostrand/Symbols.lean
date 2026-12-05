@@ -78,7 +78,9 @@ section Bracket
 lemma realBracket_def (x : ℝ) : realBracket x = √(1 + x ^ 2) := rfl
 
 @[simp] lemma sq_realBracket (x : ℝ) : realBracket x ^ 2 = 1 + x ^ 2 := Real.sq_sqrt (by positivity)
+
 @[simp] lemma realBracket_zero : realBracket 0 = 1 := by simp [realBracket_def]
+
 @[simp] lemma realBracket_neg (x : ℝ) : realBracket (-x) = realBracket x := by
   simp [realBracket_def]
 
@@ -185,22 +187,28 @@ namespace IsHelfferSjostrandSymbol
 
 lemma contDiff {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ} (hf : IsHelfferSjostrandSymbol f ρ n) :
     ContDiff ℝ n f := hf.1
+
 lemma deriv_bound {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ} (hf : IsHelfferSjostrandSymbol f ρ n)
     {k : ℕ} (hk : k ≤ n) :
     ∃ C : ℝ, 0 ≤ C ∧
       ∀ x : ℝ, |_root_.iteratedDeriv k f x| ≤ C * realBracket x ^ (ρ - k) := hf.2 k hk
+
 lemma continuous_iteratedDeriv {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ}
     (hf : IsHelfferSjostrandSymbol f ρ n) {k : ℕ} (hk : k ≤ n) :
     Continuous (_root_.iteratedDeriv k f) :=
   hf.contDiff.continuous_iteratedDeriv k (by exact_mod_cast hk)
+
 lemma differentiable_iteratedDeriv {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ}
     (hf : IsHelfferSjostrandSymbol f ρ n) {k : ℕ} (hk : k < n) :
     Differentiable ℝ (_root_.iteratedDeriv k f) :=
   hf.contDiff.differentiable_iteratedDeriv k (by exact_mod_cast hk)
+
 @[fun_prop] lemma continuous {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ} (hf : IsHelfferSjostrandSymbol f ρ n) :
     Continuous f := hf.contDiff.continuous
+
 @[fun_prop] lemma measurable {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ} (hf : IsHelfferSjostrandSymbol f ρ n) :
     Measurable f := hf.continuous.measurable
+
 @[fun_prop] lemma measurable_iteratedDeriv {f : ℝ → ℝ} {ρ : ℝ} {n : ℕ}
     (hf : IsHelfferSjostrandSymbol f ρ n) {k : ℕ} (hk : k ≤ n) :
     Measurable (_root_.iteratedDeriv k f) :=

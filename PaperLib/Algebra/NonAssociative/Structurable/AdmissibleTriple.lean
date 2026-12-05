@@ -96,9 +96,13 @@ instance instZero : Zero (CubicTriple F J J') where
       crossJ'_comm := fun _ _ ↦ rfl }
 
 @[simp, grind =] theorem zero_traceForm : (0 : CubicTriple F J J').traceForm = 0 := rfl
+
 @[simp, grind =] theorem zero_crossJ : (0 : CubicTriple F J J').crossJ = 0 := rfl
+
 @[simp, grind =] theorem zero_crossJ' : (0 : CubicTriple F J J').crossJ' = 0 := rfl
+
 @[simp, grind =] theorem zero_norm : (0 : CubicTriple F J J').norm = 0 := rfl
+
 @[simp, grind =] theorem zero_norm' : (0 : CubicTriple F J J').norm' = 0 := rfl
 
 section Sharp
@@ -343,20 +347,26 @@ variable {F J J' : Type*} [CommRing F] [AddCommGroup J] [Module F J]
 
 /-- Zero matrix `⟨0, 0, 0, 0⟩` in `AdmissibleMatrix t`. -/
 instance instZero : Zero (AdmissibleMatrix t) := ⟨⟨0, 0, 0, 0⟩⟩
+
 /-- Identity matrix `⟨1, 0, 0, 1⟩` in `AdmissibleMatrix t`. -/
 instance instOne : One (AdmissibleMatrix t) := ⟨⟨1, 0, 0, 1⟩⟩
+
 /-- Componentwise addition on `AdmissibleMatrix t`. -/
 instance instAdd : Add (AdmissibleMatrix t) :=
   ⟨fun x y ↦ ⟨x.a + y.a, x.j + y.j, x.j' + y.j', x.b + y.b⟩⟩
+
 /-- Componentwise negation on `AdmissibleMatrix t`. -/
 instance instNeg : Neg (AdmissibleMatrix t) := ⟨fun x ↦ ⟨-x.a, -x.j, -x.j', -x.b⟩⟩
+
 /-- Componentwise subtraction on `AdmissibleMatrix t`. -/
 instance instSub : Sub (AdmissibleMatrix t) :=
   ⟨fun x y ↦ ⟨x.a - y.a, x.j - y.j, x.j' - y.j', x.b - y.b⟩⟩
+
 /-- Componentwise scalar action on `AdmissibleMatrix t`. -/
 instance instSMul {S : Type*} [SMul S F] [SMul S J] [SMul S J'] :
     SMul S (AdmissibleMatrix t) :=
   ⟨fun s x ↦ ⟨s • x.a, s • x.j, s • x.j', s • x.b⟩⟩
+
 /-- Allison's matrix multiplication on `AdmissibleMatrix t`. -/
 instance instMul : Mul (AdmissibleMatrix t) :=
   ⟨fun x y ↦
@@ -364,56 +374,81 @@ instance instMul : Mul (AdmissibleMatrix t) :=
       j := x.a • y.j + y.b • x.j + t.crossJ' x.j' y.j'
       j' := y.a • x.j' + x.b • y.j' + t.crossJ x.j y.j
       b := t.traceForm y.j x.j' + x.b * y.b }⟩
+
 /-- Diagonal-exchange involution $\overline{\begin{pmatrix} a & j \\ j' & b \end{pmatrix}} =
 \begin{pmatrix} b & j \\ j' & a \end{pmatrix}$ on `AdmissibleMatrix t`. -/
 instance instStar : Star (AdmissibleMatrix t) := ⟨fun x ↦ ⟨x.b, x.j, x.j', x.a⟩⟩
 
 @[simp, grind =] theorem zero_a : (0 : AdmissibleMatrix t).a = 0 := rfl
+
 @[simp, grind =] theorem zero_j : (0 : AdmissibleMatrix t).j = 0 := rfl
+
 @[simp, grind =] theorem zero_j' : (0 : AdmissibleMatrix t).j' = 0 := rfl
+
 @[simp, grind =] theorem zero_b : (0 : AdmissibleMatrix t).b = 0 := rfl
 
 @[simp, grind =] theorem one_a : (1 : AdmissibleMatrix t).a = 1 := rfl
+
 @[simp, grind =] theorem one_j : (1 : AdmissibleMatrix t).j = 0 := rfl
+
 @[simp, grind =] theorem one_j' : (1 : AdmissibleMatrix t).j' = 0 := rfl
+
 @[simp, grind =] theorem one_b : (1 : AdmissibleMatrix t).b = 1 := rfl
 
 @[simp, grind =] theorem add_a (x y : AdmissibleMatrix t) : (x + y).a = x.a + y.a := rfl
+
 @[simp, grind =] theorem add_j (x y : AdmissibleMatrix t) : (x + y).j = x.j + y.j := rfl
+
 @[simp, grind =] theorem add_j' (x y : AdmissibleMatrix t) : (x + y).j' = x.j' + y.j' := rfl
+
 @[simp, grind =] theorem add_b (x y : AdmissibleMatrix t) : (x + y).b = x.b + y.b := rfl
 
 @[simp, grind =] theorem neg_a (x : AdmissibleMatrix t) : (-x).a = -x.a := rfl
+
 @[simp, grind =] theorem neg_j (x : AdmissibleMatrix t) : (-x).j = -x.j := rfl
+
 @[simp, grind =] theorem neg_j' (x : AdmissibleMatrix t) : (-x).j' = -x.j' := rfl
+
 @[simp, grind =] theorem neg_b (x : AdmissibleMatrix t) : (-x).b = -x.b := rfl
 
 @[simp, grind =] theorem sub_a (x y : AdmissibleMatrix t) : (x - y).a = x.a - y.a := rfl
+
 @[simp, grind =] theorem sub_j (x y : AdmissibleMatrix t) : (x - y).j = x.j - y.j := rfl
+
 @[simp, grind =] theorem sub_j' (x y : AdmissibleMatrix t) : (x - y).j' = x.j' - y.j' := rfl
+
 @[simp, grind =] theorem sub_b (x y : AdmissibleMatrix t) : (x - y).b = x.b - y.b := rfl
 
 @[simp, grind =] theorem smul_a {S : Type*} [SMul S F] [SMul S J] [SMul S J'] (s : S)
     (x : AdmissibleMatrix t) : (s • x).a = s • x.a := rfl
+
 @[simp, grind =] theorem smul_j {S : Type*} [SMul S F] [SMul S J] [SMul S J'] (s : S)
     (x : AdmissibleMatrix t) : (s • x).j = s • x.j := rfl
+
 @[simp, grind =] theorem smul_j' {S : Type*} [SMul S F] [SMul S J] [SMul S J'] (s : S)
     (x : AdmissibleMatrix t) : (s • x).j' = s • x.j' := rfl
+
 @[simp, grind =] theorem smul_b {S : Type*} [SMul S F] [SMul S J] [SMul S J'] (s : S)
     (x : AdmissibleMatrix t) : (s • x).b = s • x.b := rfl
 
 @[simp, grind =] theorem mul_a (x y : AdmissibleMatrix t) :
     (x * y).a = x.a * y.a + t.traceForm x.j y.j' := rfl
+
 @[simp, grind =] theorem mul_j (x y : AdmissibleMatrix t) :
     (x * y).j = x.a • y.j + y.b • x.j + t.crossJ' x.j' y.j' := rfl
+
 @[simp, grind =] theorem mul_j' (x y : AdmissibleMatrix t) :
     (x * y).j' = y.a • x.j' + x.b • y.j' + t.crossJ x.j y.j := rfl
+
 @[simp, grind =] theorem mul_b (x y : AdmissibleMatrix t) :
     (x * y).b = t.traceForm y.j x.j' + x.b * y.b := rfl
 
 @[simp, grind =] theorem star_a (x : AdmissibleMatrix t) : (star x).a = x.b := rfl
+
 @[simp, grind =] theorem star_j (x : AdmissibleMatrix t) : (star x).j = x.j := rfl
+
 @[simp, grind =] theorem star_j' (x : AdmissibleMatrix t) : (star x).j' = x.j' := rfl
+
 @[simp, grind =] theorem star_b (x : AdmissibleMatrix t) : (star x).b = x.a := rfl
 
 /-- Componentwise additive group structure on `AdmissibleMatrix t`. -/
@@ -534,82 +569,124 @@ variable (t : CubicTriple F J J')
 
 /-- Upper-left diagonal idempotent $e_{11} = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$. -/
 def e11 : AdmissibleMatrix t := ⟨1, 0, 0, 0⟩
+
 /-- Lower-right diagonal idempotent $e_{22} = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$. -/
 def e22 : AdmissibleMatrix t := ⟨0, 0, 0, 1⟩
+
 /-- Upper-right embedding $j \mapsto \begin{pmatrix} 0 & j \\ 0 & 0 \end{pmatrix}$. -/
 def ofJ (j : J) : AdmissibleMatrix t := ⟨0, j, 0, 0⟩
+
 /-- Lower-left embedding $j' \mapsto \begin{pmatrix} 0 & 0 \\ j' & 0 \end{pmatrix}$. -/
 def ofJ' (j' : J') : AdmissibleMatrix t := ⟨0, 0, j', 0⟩
 
 /-- Unfolding identity for `AdmissibleMatrix.e11`. -/
 theorem e11_def : e11 t = ⟨1, 0, 0, 0⟩ := rfl
+
 /-- Unfolding identity for `AdmissibleMatrix.e22`. -/
 theorem e22_def : e22 t = ⟨0, 0, 0, 1⟩ := rfl
+
 /-- Unfolding identity for `AdmissibleMatrix.ofJ`. -/
 theorem ofJ_def (j : J) : ofJ t j = ⟨0, j, 0, 0⟩ := rfl
+
 /-- Unfolding identity for `AdmissibleMatrix.ofJ'`. -/
 theorem ofJ'_def (j' : J') : ofJ' t j' = ⟨0, 0, j', 0⟩ := rfl
 
 @[simp, grind =] theorem e11_a : (e11 t).a = 1 := rfl
+
 @[simp, grind =] theorem e11_j : (e11 t).j = 0 := rfl
+
 @[simp, grind =] theorem e11_j' : (e11 t).j' = 0 := rfl
+
 @[simp, grind =] theorem e11_b : (e11 t).b = 0 := rfl
 
 @[simp, grind =] theorem e22_a : (e22 t).a = 0 := rfl
+
 @[simp, grind =] theorem e22_j : (e22 t).j = 0 := rfl
+
 @[simp, grind =] theorem e22_j' : (e22 t).j' = 0 := rfl
+
 @[simp, grind =] theorem e22_b : (e22 t).b = 1 := rfl
 
 @[simp, grind =] theorem ofJ_a (j : J) : (ofJ t j).a = 0 := rfl
+
 @[simp, grind =] theorem ofJ_j (j : J) : (ofJ t j).j = j := rfl
+
 @[simp, grind =] theorem ofJ_j' (j : J) : (ofJ t j).j' = 0 := rfl
+
 @[simp, grind =] theorem ofJ_b (j : J) : (ofJ t j).b = 0 := rfl
 
 @[simp, grind =] theorem ofJ'_a (j' : J') : (ofJ' t j').a = 0 := rfl
+
 @[simp, grind =] theorem ofJ'_j (j' : J') : (ofJ' t j').j = 0 := rfl
+
 @[simp, grind =] theorem ofJ'_j' (j' : J') : (ofJ' t j').j' = j' := rfl
+
 @[simp, grind =] theorem ofJ'_b (j' : J') : (ofJ' t j').b = 0 := rfl
 
 @[simp] theorem ofJ_zero : ofJ t 0 = 0 := rfl
+
 @[simp] theorem ofJ_add (j k : J) : ofJ t (j + k) = ofJ t j + ofJ t k := by ext <;> simp
+
 @[simp] theorem ofJ_neg (j : J) : ofJ t (-j) = -ofJ t j := by ext <;> simp
+
 @[simp] theorem ofJ_sub (j k : J) : ofJ t (j - k) = ofJ t j - ofJ t k := by ext <;> simp
+
 @[simp] theorem ofJ_smul (r : F) (j : J) : ofJ t (r • j) = r • ofJ t j := by ext <;> simp
 
 @[simp] theorem ofJ'_zero : ofJ' t 0 = 0 := rfl
+
 @[simp] theorem ofJ'_add (j' k' : J') : ofJ' t (j' + k') = ofJ' t j' + ofJ' t k' := by ext <;> simp
+
 @[simp] theorem ofJ'_neg (j' : J') : ofJ' t (-j') = -ofJ' t j' := by ext <;> simp
+
 @[simp] theorem ofJ'_sub (j' k' : J') : ofJ' t (j' - k') = ofJ' t j' - ofJ' t k' := by ext <;> simp
+
 @[simp] theorem ofJ'_smul (r : F) (j' : J') : ofJ' t (r • j') = r • ofJ' t j' := by ext <;> simp
 
 @[simp] theorem e11_add_e22 : e11 t + e22 t = 1 := by ext <;> simp
+
 @[simp] theorem star_e11 : star (e11 t) = e22 t := rfl
+
 @[simp] theorem star_e22 : star (e22 t) = e11 t := rfl
+
 @[simp] theorem star_ofJ (j : J) : star (ofJ t j) = ofJ t j := rfl
+
 @[simp] theorem star_ofJ' (j' : J') : star (ofJ' t j') = ofJ' t j' := rfl
 
 @[simp] theorem e11_mul_e11 : e11 t * e11 t = e11 t := by ext <;> simp
+
 @[simp] theorem e22_mul_e22 : e22 t * e22 t = e22 t := by ext <;> simp
+
 @[simp] theorem e11_mul_e22 : e11 t * e22 t = 0 := by ext <;> simp
+
 @[simp] theorem e22_mul_e11 : e22 t * e11 t = 0 := by ext <;> simp
 
 @[simp] theorem e11_mul_ofJ (j : J) : e11 t * ofJ t j = ofJ t j := by ext <;> simp
+
 @[simp] theorem ofJ_mul_e22 (j : J) : ofJ t j * e22 t = ofJ t j := by ext <;> simp
+
 @[simp] theorem ofJ_mul_e11 (j : J) : ofJ t j * e11 t = 0 := by ext <;> simp
+
 @[simp] theorem e22_mul_ofJ (j : J) : e22 t * ofJ t j = 0 := by ext <;> simp
 
 @[simp] theorem e22_mul_ofJ' (j' : J') : e22 t * ofJ' t j' = ofJ' t j' := by ext <;> simp
+
 @[simp] theorem ofJ'_mul_e11 (j' : J') : ofJ' t j' * e11 t = ofJ' t j' := by ext <;> simp
+
 @[simp] theorem e11_mul_ofJ' (j' : J') : e11 t * ofJ' t j' = 0 := by ext <;> simp
+
 @[simp] theorem ofJ'_mul_e22 (j' : J') : ofJ' t j' * e22 t = 0 := by ext <;> simp
 
 @[simp] theorem ofJ_mul_ofJ (j k : J) : ofJ t j * ofJ t k = ofJ' t (t.crossJ j k) := by
   ext <;> simp
+
 @[simp] theorem ofJ'_mul_ofJ' (j' k' : J') : ofJ' t j' * ofJ' t k' = ofJ t (t.crossJ' j' k') := by
   ext <;> simp
+
 @[simp] theorem ofJ_mul_ofJ' (j : J) (j' : J') :
     ofJ t j * ofJ' t j' = t.traceForm j j' • e11 t := by
   ext <;> simp
+
 @[simp] theorem ofJ'_mul_ofJ (j' : J') (j : J) :
     ofJ' t j' * ofJ t j = t.traceForm j j' • e22 t := by
   ext <;> simp
@@ -799,10 +876,13 @@ theorem zornMatrixEquiv_def (R : Type*) [CommRing R] (x : AdmissibleMatrix (zorn
 
 @[simp, grind =] theorem zornMatrixEquiv_symm_a (R : Type*) [CommRing R] (y : ZornMatrix R) :
     ((zornMatrixEquiv R).symm y).a = y.val.1.1 := rfl
+
 @[simp, grind =] theorem zornMatrixEquiv_symm_j (R : Type*) [CommRing R] (y : ZornMatrix R) :
     ((zornMatrixEquiv R).symm y).j = y.val.1.2 := rfl
+
 @[simp, grind =] theorem zornMatrixEquiv_symm_j' (R : Type*) [CommRing R] (y : ZornMatrix R) :
     ((zornMatrixEquiv R).symm y).j' = y.val.2.1 := rfl
+
 @[simp, grind =] theorem zornMatrixEquiv_symm_b (R : Type*) [CommRing R] (y : ZornMatrix R) :
     ((zornMatrixEquiv R).symm y).b = y.val.2.2 := rfl
 
@@ -877,12 +957,16 @@ theorem zeroTriple_def (R : Type*) [CommRing R] :
 
 @[simp, grind =] theorem zeroTriple_traceForm (R : Type*) [CommRing R] :
     (zeroTriple R).traceForm = 0 := rfl
+
 @[simp, grind =] theorem zeroTriple_crossJ (R : Type*) [CommRing R] :
     (zeroTriple R).crossJ = 0 := rfl
+
 @[simp, grind =] theorem zeroTriple_crossJ' (R : Type*) [CommRing R] :
     (zeroTriple R).crossJ' = 0 := rfl
+
 @[simp, grind =] theorem zeroTriple_norm (R : Type*) [CommRing R] :
     (zeroTriple R).norm = 0 := rfl
+
 @[simp, grind =] theorem zeroTriple_norm' (R : Type*) [CommRing R] :
     (zeroTriple R).norm' = 0 := rfl
 

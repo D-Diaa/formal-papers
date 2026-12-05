@@ -58,12 +58,15 @@ def euclideanFinTwoEquivComplex : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] ℂ 
     refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, EuclideanSpace.real_norm_sq_eq,
       Fin.sum_univ_two]; change x 0 * x 0 + x 1 * x 1 = x 0 ^ 2 + x 1 ^ 2; ring
+
 /-- Definitional equality for `PlanarEuler.euclideanFinTwoEquivComplex`. -/
 theorem euclideanFinTwoEquivComplex_def :
     (euclideanFinTwoEquivComplex : EuclideanSpace ℝ (Fin 2) → ℂ) = fun x ↦ ⟨x 0, x 1⟩ := by rfl
+
 /-- Pointwise formula for `PlanarEuler.euclideanFinTwoEquivComplex`. -/
 @[simp, grind =] theorem euclideanFinTwoEquivComplex_apply (x : EuclideanSpace ℝ (Fin 2)) :
     euclideanFinTwoEquivComplex x = ⟨x 0, x 1⟩ := by rfl
+
 /-- Inverse formula for `PlanarEuler.euclideanFinTwoEquivComplex`. -/
 @[simp, grind =] theorem euclideanFinTwoEquivComplex_symm_apply (z : ℂ) :
     euclideanFinTwoEquivComplex.symm z = WithLp.toLp 2 ![z.re, z.im] := by rfl
@@ -111,9 +114,11 @@ section NewtonianKernels
 
 /-- Positive-logarithm planar Newtonian kernel `x ↦ (2 * π)⁻¹ * log ‖x‖`. -/
 def planarNewtonianKernelPos (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (2 * Real.pi)⁻¹ * Real.log ‖x‖
+
 /-- Definitional equality for `PlanarEuler.planarNewtonianKernelPos`. -/
 theorem planarNewtonianKernelPos_def :
     planarNewtonianKernelPos = fun x ↦ (2 * Real.pi)⁻¹ * Real.log ‖x‖ := by rfl
+
 /-- Pointwise evaluation of `PlanarEuler.planarNewtonianKernelPos`. -/
 @[simp, grind =] theorem planarNewtonianKernelPos_apply (x : EuclideanSpace ℝ (Fin 2)) :
     planarNewtonianKernelPos x = (2 * Real.pi)⁻¹ * Real.log ‖x‖ := by rfl
@@ -165,10 +170,12 @@ theorem gradient_planarNewtonianKernelPos {x : EuclideanSpace ℝ (Fin 2)} (hx :
 def diskNewtonianKernel (q : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (4 * Real.pi)⁻¹ * Real.log (‖x - y‖ ^ 2) -
     (4 * Real.pi)⁻¹ * Real.log (1 - 2 * q * ⟪x, y⟫_ℝ + q ^ 2 * ‖x‖ ^ 2 * ‖y‖ ^ 2)
+
 /-- Definitional equality for `PlanarEuler.diskNewtonianKernel`. -/
 theorem diskNewtonianKernel_def (q : ℝ) :
     diskNewtonianKernel q = fun x y ↦ (4 * Real.pi)⁻¹ * Real.log (‖x - y‖ ^ 2) -
       (4 * Real.pi)⁻¹ * Real.log (1 - 2 * q * ⟪x, y⟫_ℝ + q ^ 2 * ‖x‖ ^ 2 * ‖y‖ ^ 2) := by rfl
+
 /-- Pointwise evaluation of `PlanarEuler.diskNewtonianKernel`. -/
 @[simp, grind =] theorem diskNewtonianKernel_apply (q : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     diskNewtonianKernel q x y = (4 * Real.pi)⁻¹ * Real.log (‖x - y‖ ^ 2) -
@@ -257,9 +264,11 @@ theorem diskNewtonianKernel_one_eq_neg_planarGreenKernel (x y : EuclideanSpace �
 /-- Global disk-Newtonian integral operator `f ↦ (x ↦ ∫ y, diskNewtonianKernel q x y * f y)`. -/
 def diskPoissonOp (q : ℝ) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ := ∫ y, diskNewtonianKernel q x y * f y
+
 /-- Definitional equality for `PlanarEuler.diskPoissonOp`. -/
 theorem diskPoissonOp_def (q : ℝ) (f : EuclideanSpace ℝ (Fin 2) → ℝ) :
     diskPoissonOp q f = fun x ↦ ∫ y, diskNewtonianKernel q x y * f y := by rfl
+
 /-- Pointwise evaluation of `PlanarEuler.diskPoissonOp`. -/
 @[simp, grind =] theorem diskPoissonOp_apply (q : ℝ) (f : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -269,10 +278,12 @@ theorem diskPoissonOp_def (q : ℝ) (f : EuclideanSpace ℝ (Fin 2) → ℝ) :
 def diskPoissonOpOn (q : ℝ) (S : Set (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∫ y in S, diskNewtonianKernel q x y * f y
+
 /-- Definitional equality for `PlanarEuler.diskPoissonOpOn`. -/
 theorem diskPoissonOpOn_def (q : ℝ) (S : Set (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) :
     diskPoissonOpOn q S f = fun x ↦ ∫ y in S, diskNewtonianKernel q x y * f y := by rfl
+
 /-- Pointwise evaluation of `PlanarEuler.diskPoissonOpOn`. -/
 @[simp, grind =] theorem diskPoissonOpOn_apply (q : ℝ) (S : Set (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
@@ -328,16 +339,19 @@ def biotSavartKernel (R : WithTop ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     (fun r ↦ (2 * Real.pi * ‖x - y‖ ^ 2)⁻¹ • EuclideanSpace.rotQuarterFinTwoₗᵢ (x - y) +
       (2 * Real.pi * (r ^ 4 - 2 * r ^ 2 * ⟪x, y⟫_ℝ + ‖x‖ ^ 2 * ‖y‖ ^ 2))⁻¹ •
         EuclideanSpace.rotQuarterFinTwoₗᵢ (r ^ 2 • y - ‖y‖ ^ 2 • x)) R
+
 /-- Definitional equality for `PlanarEuler.biotSavartKernel`. -/
 theorem biotSavartKernel_def (R : WithTop ℝ) : biotSavartKernel R = fun x y ↦
     WithTop.recTopCoe ((2 * Real.pi * ‖x - y‖ ^ 2)⁻¹ • EuclideanSpace.rotQuarterFinTwoₗᵢ (x - y))
       (fun r ↦ (2 * Real.pi * ‖x - y‖ ^ 2)⁻¹ • EuclideanSpace.rotQuarterFinTwoₗᵢ (x - y) +
         (2 * Real.pi * (r ^ 4 - 2 * r ^ 2 * ⟪x, y⟫_ℝ + ‖x‖ ^ 2 * ‖y‖ ^ 2))⁻¹ •
           EuclideanSpace.rotQuarterFinTwoₗᵢ (r ^ 2 • y - ‖y‖ ^ 2 • x)) R := by rfl
+
 /-- Evaluation of `biotSavartKernel` at `R = ⊤` (whole-plane kernel). -/
 @[simp, grind =] theorem biotSavartKernel_top (x y : EuclideanSpace ℝ (Fin 2)) :
     biotSavartKernel ⊤ x y =
       (2 * Real.pi * ‖x - y‖ ^ 2)⁻¹ • EuclideanSpace.rotQuarterFinTwoₗᵢ (x - y) := by rfl
+
 /-- Evaluation of `biotSavartKernel` at a finite radius `R = (r : WithTop ℝ)`. -/
 @[simp, grind =] theorem biotSavartKernel_coe (r : ℝ) (x y : EuclideanSpace ℝ (Fin 2)) :
     biotSavartKernel (r : WithTop ℝ) x y =

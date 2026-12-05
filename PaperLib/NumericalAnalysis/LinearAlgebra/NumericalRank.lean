@@ -82,6 +82,7 @@ open scoped Matrix.Norms.L2Operator in
 empty and the totalized `sInf` on `ℕ` returns `0` (`Matrix.numericalRank_of_neg`). -/
 noncomputable def numericalRank (A : Matrix m n 𝕜) (ε : ℝ) : ℕ :=
   sInf {k : ℕ | ∃ Q : Matrix m n 𝕜, Q.rank ≤ k ∧ ‖A - Q‖ ≤ ε}
+
 open scoped Matrix.Norms.L2Operator in
 /-- Definitional unfolding of `Matrix.numericalRank`. -/
 theorem numericalRank_def (A : Matrix m n 𝕜) (ε : ℝ) :
@@ -110,11 +111,13 @@ theorem exists_rank_le_and_l2_opNorm_sub_le_iff (A : Matrix m n 𝕜) (k : ℕ) 
   ⟨fun ⟨_, hQr, hQn⟩ ↦ (singularValues_le_l2_opNorm_sub_of_rank_le A hQr).trans hQn,
     fun h ↦ ⟨A.truncatedSVD k, A.rank_truncatedSVD_le k,
       (A.l2_opNorm_sub_truncatedSVD k).trans_le h⟩⟩
+
 /-- `A.numericalRank ε = sInf {k : ℕ | (toEuclideanLin A).singularValues k ≤ ε}`. -/
 theorem numericalRank_eq_sInf_singularValues_le (A : Matrix m n 𝕜) (ε : ℝ) :
     A.numericalRank ε = sInf {k : ℕ | (toEuclideanLin A).singularValues k ≤ ε} := by
   rw [numericalRank_def]; congr 1; ext k
   exact exists_rank_le_and_l2_opNorm_sub_le_iff A k ε
+
 /-- Totalized-value guard: for `ε < 0`, the defining set is empty, so `A.numericalRank ε = 0`. -/
 theorem numericalRank_of_neg (A : Matrix m n 𝕜) {ε : ℝ} (hε : ε < 0) :
     A.numericalRank ε = 0 := by
@@ -123,6 +126,7 @@ theorem numericalRank_of_neg (A : Matrix m n 𝕜) {ε : ℝ} (hε : ε < 0) :
     ext k; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le]
     exact hε.trans_le (LinearMap.singularValues_nonneg _ _)
   rw [hempty, Nat.sInf_empty]
+
 /-- The zero matrix has numerical `ε`-rank `0` for every `ε : ℝ`. -/
 @[simp, grind =]
 theorem numericalRank_zero_matrix (ε : ℝ) : (0 : Matrix m n 𝕜).numericalRank ε = 0 := by
@@ -131,16 +135,19 @@ theorem numericalRank_zero_matrix (ε : ℝ) : (0 : Matrix m n 𝕜).numericalRa
   · rw [numericalRank_def]; refine Nat.eq_zero_of_le_zero (Nat.sInf_le ?_)
     open scoped Matrix.Norms.L2Operator in
     exact ⟨0, by simp, by simpa only [sub_self, norm_zero] using not_lt.mp hε⟩
+
 open scoped Matrix.Norms.L2Operator in
 /-- If `Q.rank ≤ k` and `‖A - Q‖ ≤ ε`, then `A.numericalRank ε ≤ k`. -/
 theorem numericalRank_le_of_rank_le {A Q : Matrix m n 𝕜} {k : ℕ} {ε : ℝ}
     (hQ : Q.rank ≤ k) (hnorm : ‖A - Q‖ ≤ ε) : A.numericalRank ε ≤ k :=
   Nat.sInf_le ⟨Q, hQ, hnorm⟩
+
 open scoped Matrix.Norms.L2Operator in
 /-- If `‖A - Q‖ ≤ ε`, then `A.numericalRank ε ≤ Q.rank`. -/
 theorem numericalRank_le_of_l2_opNorm_sub_le {A Q : Matrix m n 𝕜} {ε : ℝ}
     (hnorm : ‖A - Q‖ ≤ ε) : A.numericalRank ε ≤ Q.rank :=
   numericalRank_le_of_rank_le le_rfl hnorm
+
 /-- For every `ε : ℝ`, `A.numericalRank ε ≤ A.rank` (when `ε < 0`, the LHS is `0`). -/
 theorem numericalRank_le_rank (A : Matrix m n 𝕜) (ε : ℝ) : A.numericalRank ε ≤ A.rank := by
   by_cases hε : ε < 0
@@ -148,6 +155,7 @@ theorem numericalRank_le_rank (A : Matrix m n 𝕜) (ε : ℝ) : A.numericalRank
   · refine numericalRank_le_of_l2_opNorm_sub_le (Q := A) ?_
     open scoped Matrix.Norms.L2Operator in
     simpa only [sub_self, norm_zero] using not_lt.mp hε
+
 /-- For every `ε : ℝ`, `A.numericalRank ε ≤ min (Fintype.card m) (Fintype.card n)`. -/
 theorem numericalRank_le_min_card (A : Matrix m n 𝕜) (ε : ℝ) :
     A.numericalRank ε ≤ min (Fintype.card m) (Fintype.card n) :=
@@ -160,16 +168,19 @@ private lemma singularValues_set_nonempty (A : Matrix m n 𝕜) {ε : ℝ} (hε 
     rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range,
       ← rank_eq_finrank_range_toEuclideanLin]
   simpa only [Set.mem_ofPred_eq, h0] using hε
+
 /-- For `0 ≤ ε`, `A.numericalRank ε ≤ k ↔ (toEuclideanLin A).singularValues k ≤ ε`. -/
 theorem numericalRank_le_iff (A : Matrix m n 𝕜) {ε : ℝ} (hε : 0 ≤ ε) (k : ℕ) :
     A.numericalRank ε ≤ k ↔ (toEuclideanLin A).singularValues k ≤ ε := by
   rw [numericalRank_eq_sInf_singularValues_le]
   exact ⟨fun hle ↦ ((toEuclideanLin A).singularValues_antitone hle).trans
     (Nat.sInf_mem (singularValues_set_nonempty A hε)), fun hk ↦ Nat.sInf_le hk⟩
+
 /-- For `0 ≤ ε`, `k < A.numericalRank ε ↔ ε < (toEuclideanLin A).singularValues k`. -/
 theorem lt_numericalRank_iff (A : Matrix m n 𝕜) {ε : ℝ} (hε : 0 ≤ ε) (k : ℕ) :
     k < A.numericalRank ε ↔ ε < (toEuclideanLin A).singularValues k := by
   rw [← not_le, ← not_le, numericalRank_le_iff A hε k]
+
 open scoped Matrix.Norms.L2Operator in
 /-- For `0 ≤ ε`, `A.numericalRank ε = 0 ↔ ‖A‖ ≤ ε`. -/
 theorem numericalRank_eq_zero_iff (A : Matrix m n 𝕜) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -177,6 +188,7 @@ theorem numericalRank_eq_zero_iff (A : Matrix m n 𝕜) {ε : ℝ} (hε : 0 ≤ 
   rw [← Nat.le_zero, numericalRank_le_iff A hε 0,
     ← LinearMap.norm_toContinuousLinearMap_eq_singularValues_zero]
   rfl
+
 /-- At `ε = 0`, numerical rank equals algebraic matrix rank: `A.numericalRank 0 = A.rank`. -/
 @[simp, grind =]
 theorem numericalRank_zero (A : Matrix m n 𝕜) : A.numericalRank 0 = A.rank := by
@@ -188,11 +200,13 @@ theorem numericalRank_zero (A : Matrix m n 𝕜) : A.numericalRank 0 = A.rank :=
   rw [LinearMap.singularValues_eq_zero_iff_le_finrank_range,
     ← rank_eq_finrank_range_toEuclideanLin] at heq
   exact (Nat.lt_of_not_ge hlt).not_ge heq
+
 /-- **Tolerance monotonicity.** If `0 ≤ ε₁ ≤ ε₂`, then `A.numericalRank ε₂ ≤ A.numericalRank ε₁`. -/
 theorem numericalRank_anti (A : Matrix m n 𝕜) {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (hle : ε₁ ≤ ε₂) :
     A.numericalRank ε₂ ≤ A.numericalRank ε₁ := by
   rw [numericalRank_le_iff A (hε₁.trans hle)]
   exact ((numericalRank_le_iff A hε₁ _).mp le_rfl).trans hle
+
 open scoped Matrix.Norms.L2Operator in
 /-- For `0 ≤ ε`, `A.truncatedSVD (A.numericalRank ε)` explicitly attains spectral error `≤ ε`. -/
 theorem l2_opNorm_sub_truncatedSVD_numericalRank_le (A : Matrix m n 𝕜) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -243,6 +257,7 @@ section NumericalRankWitnesses
 private lemma antitone_norm_two_one :
     Antitone (fun i : Fin 2 ↦ ‖(![(2 : ℝ), 1] : Fin 2 → ℝ) i‖) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 /-- Concrete `Fin 2` witness: `diag(2, 1)` has numerical `(1 / 2)`-rank equal to `2`. -/
 theorem numericalRank_diag_two_one_half : (diagonal ![(2 : ℝ), 1]).numericalRank (1 / 2) = 2 := by
   rw [numericalRank_diagonal_of_antitone _ antitone_norm_two_one (by norm_num)]
@@ -250,6 +265,7 @@ theorem numericalRank_diag_two_one_half : (diagonal ![(2 : ℝ), 1]).numericalRa
       (fun i : Fin 2 ↦ (1 / 2 : ℝ) < ‖(![(2 : ℝ), 1] : Fin 2 → ℝ) i‖) = Finset.univ := by
     ext i; fin_cases i <;> simp <;> norm_num
   rw [hfilt, Finset.card_univ, Fintype.card_fin]
+
 /-- Concrete `Fin 2` witness: `diag(2, 1)` has numerical `(3 / 2)`-rank equal to `1`. -/
 theorem numericalRank_diag_two_one_three_halves :
     (diagonal ![(2 : ℝ), 1]).numericalRank (3 / 2) = 1 := by
@@ -258,6 +274,7 @@ theorem numericalRank_diag_two_one_three_halves :
       (fun i : Fin 2 ↦ (3 / 2 : ℝ) < ‖(![(2 : ℝ), 1] : Fin 2 → ℝ) i‖) = {0} := by
     ext i; fin_cases i <;> simp <;> norm_num
   rw [hfilt, Finset.card_singleton]
+
 /-- Concrete `Fin 2` witness: `diag(2, 1)` has numerical `3`-rank equal to `0`. -/
 theorem numericalRank_diag_two_one_three : (diagonal ![(2 : ℝ), 1]).numericalRank 3 = 0 := by
   rw [numericalRank_diagonal_of_antitone _ antitone_norm_two_one (by norm_num)]
@@ -265,6 +282,7 @@ theorem numericalRank_diag_two_one_three : (diagonal ![(2 : ℝ), 1]).numericalR
       (fun i : Fin 2 ↦ (3 : ℝ) < ‖(![(2 : ℝ), 1] : Fin 2 → ℝ) i‖) = ∅ := by
     ext i; fin_cases i <;> simp; norm_num
   rw [hfilt, Finset.card_empty]
+
 /-- Negative-tolerance guard witness: `diag(2, 1)` returns the totalized value `0` at `ε = -1`. -/
 theorem numericalRank_diag_two_one_neg : (diagonal ![(2 : ℝ), 1]).numericalRank (-1) = 0 :=
   numericalRank_of_neg _ (by norm_num)
@@ -292,12 +310,14 @@ theorem linearIndependent_transpose_iff_mulVec_injective {m n : Type*} [Fintype 
     change Function.Injective L.mulVecLin ↔ _; rw [injective_iff_map_eq_zero]; rfl
   change LinearIndependent R (fun j : n ↦ (Lᵀ j : m → R)) ↔ _
   rw [hli, hinj]; simp_rw [hsum, funext_iff, Pi.zero_apply]
+
 /-- Over a field `R`, if `∀ i, s i ≠ 0`, then `(diagonal s)⁻¹ = diagonal fun i ↦ (s i)⁻¹`. -/
 theorem inv_diagonal_eq_diagonal_inv {r : Type*} [Fintype r] [DecidableEq r] {s : r → R}
     (hs : ∀ i, s i ≠ 0) : (diagonal s)⁻¹ = diagonal fun i ↦ (s i)⁻¹ := by
   refine inv_eq_right_inv ?_; rw [diagonal_mul_diagonal]
   have h1 : (fun i ↦ s i * (s i)⁻¹) = fun _ ↦ 1 := funext fun i ↦ mul_inv_cancel₀ (hs i)
   rw [h1, diagonal_one]
+
 private lemma isUnit_diagonal_of_ne_zero {r : Type*} [Fintype r] [DecidableEq r] {s : r → R}
     (hs : ∀ i, s i ≠ 0) : IsUnit (diagonal s) :=
   isUnit_diagonal.mpr (Pi.isUnit_iff.mpr fun i ↦ isUnit_iff_ne_zero.mpr (hs i))
@@ -314,16 +334,19 @@ theorem isUnit_conjTranspose_mul_self_iff_linearIndependent_transpose {m n : Typ
     IsUnit (Lᴴ * L) ↔ LinearIndependent R Lᵀ :=
   (isUnit_conjTranspose_mul_self_iff_mulVec_injective L).trans
     (linearIndependent_transpose_iff_mulVec_injective L).symm
+
 /-- If the columns of `L` are linearly independent, then `Lᴴ * L` is a unit. -/
 theorem isUnit_conjTranspose_mul_self_of_linearIndependent {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq n] {L : Matrix m n R}
     (hL : LinearIndependent R Lᵀ) : IsUnit (Lᴴ * L) :=
   (isUnit_conjTranspose_mul_self_iff_linearIndependent_transpose L).mpr hL
+
 private lemma isUnit_gram_of_linearIndependent_mul {n p r : Type*}
     [Fintype n] [Fintype p] [Fintype r] [DecidableEq r] {U : Matrix n r R} {W : Matrix n p R}
     (hlin : LinearIndependent R (Wᴴ * U)ᵀ) : IsUnit ((Uᴴ * W) * (Wᴴ * U)) := by
   simpa only [conjTranspose_mul, conjTranspose_conjTranspose] using
     isUnit_conjTranspose_mul_self_of_linearIndependent hlin
+
 /-- Full-column-rank left-inverse identity: `Function.Injective L.mulVec → L.pinv * L = 1`. -/
 theorem pinv_mul_self_eq_one_of_mulVec_injective {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq n] {L : Matrix m n R}
@@ -331,12 +354,14 @@ theorem pinv_mul_self_eq_one_of_mulVec_injective {m n : Type*}
   have hdet : IsUnit (Lᴴ * L).det :=
     (isUnit_iff_isUnit_det _).mp ((isUnit_conjTranspose_mul_self_iff_mulVec_injective L).mpr hL)
   rw [pinv_eq_of_mulVec_injective hL, Matrix.mul_assoc, (Lᴴ * L).nonsing_inv_mul hdet]
+
 /-- Left-inverse identity from Gram invertibility: `IsUnit (Lᴴ * L) → L.pinv * L = 1`. -/
 theorem pinv_mul_self_eq_one_of_isUnit_gram {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq n] {L : Matrix m n R}
     (hL : IsUnit (Lᴴ * L)) : L.pinv * L = 1 :=
   pinv_mul_self_eq_one_of_mulVec_injective
     ((isUnit_conjTranspose_mul_self_iff_mulVec_injective L).mp hL)
+
 /-- Full-row-rank right-inverse identity: `Function.Injective R₀.vecMul → R₀ * R₀.pinv = 1`. -/
 theorem self_mul_pinv_eq_one_of_vecMul_injective {m n : Type*}
     [Fintype m] [DecidableEq m] [Fintype n] {R₀ : Matrix m n R}
@@ -344,6 +369,7 @@ theorem self_mul_pinv_eq_one_of_vecMul_injective {m n : Type*}
   have hdet : IsUnit (R₀ * R₀ᴴ).det :=
     (isUnit_iff_isUnit_det _).mp ((isUnit_self_mul_conjTranspose_iff_vecMul_injective R₀).mpr hR₀)
   rw [pinv_eq_of_vecMul_injective hR₀, ← Matrix.mul_assoc, (R₀ * R₀ᴴ).mul_nonsing_inv hdet]
+
 /-- Right-inverse identity from dual Gram invertibility: `IsUnit (R₀ * R₀ᴴ) → R₀ * R₀.pinv = 1`. -/
 theorem self_mul_pinv_eq_one_of_isUnit_gram {m n : Type*}
     [Fintype m] [DecidableEq m] [Fintype n] {R₀ : Matrix m n R}
@@ -390,11 +416,13 @@ theorem pinv_conjTranspose_mul_self {m n : Type*} [Fintype m] [Fintype n] (Z : M
   · calc (Z.pinv * Z.pinvᴴ) * (Zᴴ * Z) * (Z.pinv * Z.pinvᴴ)
         = (Z.pinv * Z * Z.pinv) * Z.pinvᴴ := by rw [h2]; simp only [Matrix.mul_assoc]
       _ = Z.pinv * Z.pinvᴴ := by rw [pinv_mul_self_mul_pinv]
+
 /-- **Universal dual Gram pseudoinverse identity:** `(Z * Zᴴ).pinv = Z.pinvᴴ * Z.pinv`. -/
 theorem pinv_self_mul_conjTranspose {m n : Type*} [Fintype m] [Fintype n] (Z : Matrix m n R) :
     (Z * Zᴴ).pinv = Z.pinvᴴ * Z.pinv := by
   simpa only [conjTranspose_conjTranspose, pinv_conjTranspose] using
     pinv_conjTranspose_mul_self Zᴴ
+
 /-- **Orthogonal range projector identity:** `Z * (Zᴴ * Z).pinv * Zᴴ = Z * Z.pinv`. -/
 @[simp]
 theorem mul_pinv_conjTranspose_mul_self_mul_conjTranspose {m n : Type*} [Fintype m] [Fintype n]
@@ -434,6 +462,7 @@ theorem pinv_mul_mul_of_full_rank {m n r : Type*} [Fintype m] [Fintype n] [Finty
   · calc (R₀.pinv * S⁻¹ * L.pinv) * (L * S * R₀) * (R₀.pinv * S⁻¹ * L.pinv)
         = (R₀.pinv * R₀ * R₀.pinv) * S⁻¹ * L.pinv := by rw [hGA]; simp only [Matrix.mul_assoc]
       _ = R₀.pinv * S⁻¹ * L.pinv := by rw [pinv_mul_self_mul_pinv]
+
 /-- Triple-product reverse-order law from Gram matrix invertibility. -/
 theorem pinv_mul_mul_of_isUnit_gram {m n r : Type*} [Fintype m] [Fintype n] [Fintype r]
     [DecidableEq r] {L : Matrix m r R} {S : Matrix r r R} {R₀ : Matrix r n R}
@@ -441,6 +470,7 @@ theorem pinv_mul_mul_of_isUnit_gram {m n r : Type*} [Fintype m] [Fintype n] [Fin
     (L * S * R₀).pinv = R₀.pinv * S⁻¹ * L.pinv :=
   pinv_mul_mul_of_full_rank ((isUnit_conjTranspose_mul_self_iff_mulVec_injective L).mp hL) hS
     ((isUnit_self_mul_conjTranspose_iff_vecMul_injective R₀).mp hR₀)
+
 /-- Full-rank product reverse-order law: `(L * R₀).pinv = R₀.pinv * L.pinv`. -/
 theorem pinv_mul_of_full_rank {m n r : Type*} [Fintype m] [Fintype n] [Fintype r]
     {L : Matrix m r R} {R₀ : Matrix r n R}
@@ -449,6 +479,7 @@ theorem pinv_mul_of_full_rank {m n r : Type*} [Fintype m] [Fintype n] [Fintype r
   classical
   simpa only [Matrix.mul_one, inv_one] using
     pinv_mul_mul_of_full_rank hL (isUnit_one : IsUnit (1 : Matrix r r R)) hR₀
+
 /-- **Factored pseudoinverse specialization.** If `P = U * diagonal s * Uᴴ`, `∀ i, s i ≠ 0`, and
 `IsUnit ((Uᴴ * W) * (Wᴴ * U))`, then
 `(Wᴴ * P * W).pinv = (Uᴴ * W).pinv * (diagonal s)⁻¹ * (Wᴴ * U).pinv`. -/
@@ -466,6 +497,7 @@ theorem pinv_conjTranspose_mul_diagonal_mul_of_isUnit {n p r : Type*}
     simpa only [conjTranspose_mul, conjTranspose_conjTranspose] using hUW
   rw [hfact]
   exact pinv_mul_mul_of_isUnit_gram hL (isUnit_diagonal_of_ne_zero hs) hR
+
 /-- Factored pseudoinverse specialization under column linear independence of `Wᴴ * U`. -/
 theorem pinv_conjTranspose_mul_diagonal_mul_of_linearIndependent {n p r : Type*}
     [Fintype n] [Fintype p] [Fintype r] [DecidableEq r]
@@ -487,34 +519,42 @@ variable {R n p : Type*} [Fintype p]
 core matrix `B : Matrix p p R`. -/
 def twoSidedApprox [Semiring R] [StarRing R] (Z : Matrix n p R) (B : Matrix p p R) : Matrix n n R :=
   Z * B * Zᴴ
+
 /-- Definitional expansion of `Matrix.twoSidedApprox`. -/
 theorem twoSidedApprox_def [Semiring R] [StarRing R] (Z : Matrix n p R) (B : Matrix p p R) :
     twoSidedApprox Z B = Z * B * Zᴴ := rfl
+
 /-- `twoSidedApprox` vanishes when the sketch `Z` is zero. -/
 @[simp, grind =]
 theorem twoSidedApprox_zero_left [Semiring R] [StarRing R] (B : Matrix p p R) :
     twoSidedApprox (0 : Matrix n p R) B = 0 := by simp [twoSidedApprox_def]
+
 /-- `twoSidedApprox` vanishes when the core `B` is zero. -/
 @[simp, grind =]
 theorem twoSidedApprox_zero_right [Semiring R] [StarRing R] (Z : Matrix n p R) :
     twoSidedApprox Z (0 : Matrix p p R) = 0 := by simp [twoSidedApprox_def]
+
 /-- `twoSidedApprox` preserves subtraction in the core matrix `B`. -/
 theorem twoSidedApprox_sub_right [Ring R] [StarRing R] (Z : Matrix n p R)
     (B₁ B₂ : Matrix p p R) :
     twoSidedApprox Z (B₁ - B₂) = twoSidedApprox Z B₁ - twoSidedApprox Z B₂ := by
   simp only [twoSidedApprox_def, Matrix.mul_sub, Matrix.sub_mul]
+
 /-- `(twoSidedApprox Z B)ᴴ = twoSidedApprox Z Bᴴ`. -/
 theorem conjTranspose_twoSidedApprox [Semiring R] [StarRing R] (Z : Matrix n p R)
     (B : Matrix p p R) : (twoSidedApprox Z B)ᴴ = twoSidedApprox Z Bᴴ := by
   simp only [twoSidedApprox_def, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+
 /-- If `B` is Hermitian, then `twoSidedApprox Z B` is Hermitian. -/
 theorem isHermitian_twoSidedApprox [Semiring R] [StarRing R] (Z : Matrix n p R) {B : Matrix p p R}
     (hB : B.IsHermitian) : (twoSidedApprox Z B).IsHermitian := by
   rw [IsHermitian, conjTranspose_twoSidedApprox, hB.eq]
+
 /-- **Cyclic trace identity:** `(twoSidedApprox Z B).trace = (B * (Zᴴ * Z)).trace`. -/
 theorem trace_twoSidedApprox [CommSemiring R] [StarRing R] [Fintype n] (Z : Matrix n p R)
     (B : Matrix p p R) : (twoSidedApprox Z B).trace = (B * (Zᴴ * Z)).trace := by
   rw [twoSidedApprox_def, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
+
 /-- Rank bound: `(twoSidedApprox Z B).rank ≤ Z.rank`. -/
 theorem rank_twoSidedApprox_le_left [CommSemiring R] [StarRing R] [StrongRankCondition R]
     [Fintype n] (Z : Matrix n p R) (B : Matrix p p R) : (twoSidedApprox Z B).rank ≤ Z.rank := by
@@ -532,26 +572,32 @@ and sketch `Z`. Named `sketchNystromApprox` to complement the column-submatrix
 `Matrix.nystromApprox` in `PaperLib.LinearAlgebra.Matrix.CrossApproximation`. -/
 noncomputable def sketchNystromApprox (W Z : Matrix n p R) : Matrix n n R :=
   Z * (Wᴴ * Z).pinv * Zᴴ
+
 /-- Definitional expansion of `Matrix.sketchNystromApprox`. -/
 theorem sketchNystromApprox_def (W Z : Matrix n p R) :
     sketchNystromApprox W Z = Z * (Wᴴ * Z).pinv * Zᴴ := rfl
+
 /-- `sketchNystromApprox` vanishes when the test matrix `W` is zero. -/
 @[simp, grind =]
 theorem sketchNystromApprox_zero_left (Z : Matrix n p R) :
     sketchNystromApprox (0 : Matrix n p R) Z = 0 := by simp [sketchNystromApprox_def]
+
 /-- `sketchNystromApprox` vanishes when the sketch `Z` is zero. -/
 @[simp, grind =]
 theorem sketchNystromApprox_zero_right (W : Matrix n p R) :
     sketchNystromApprox W (0 : Matrix n p R) = 0 := by simp [sketchNystromApprox_def]
+
 /-- `(sketchNystromApprox W Z)ᴴ = twoSidedApprox Z (Wᴴ * Z)ᴴ.pinv`. -/
 theorem conjTranspose_sketchNystromApprox (W Z : Matrix n p R) :
     (sketchNystromApprox W Z)ᴴ = twoSidedApprox Z (Wᴴ * Z)ᴴ.pinv := by
   rw [sketchNystromApprox_def, ← twoSidedApprox_def, conjTranspose_twoSidedApprox,
     pinv_conjTranspose]
+
 /-- If `Wᴴ * Z` is Hermitian, then `sketchNystromApprox W Z` is Hermitian. -/
 theorem isHermitian_sketchNystromApprox {W Z : Matrix n p R} (hWZ : (Wᴴ * Z).IsHermitian) :
     (sketchNystromApprox W Z).IsHermitian := by
   rw [IsHermitian, conjTranspose_sketchNystromApprox, hWZ.eq]; rfl
+
 /-- **Exact compressed reproduction:** if `P` is Hermitian and `Z = P * W`, then
 `Wᴴ * sketchNystromApprox W Z * W = Wᴴ * P * W`. -/
 theorem conjTranspose_mul_sketchNystromApprox_mul {P : Matrix n n R} {W Z : Matrix n p R}
@@ -562,10 +608,12 @@ theorem conjTranspose_mul_sketchNystromApprox_mul {P : Matrix n n R} {W Z : Matr
           rw [sketchNystromApprox_def]; simp only [Matrix.mul_assoc]
     _ = Wᴴ * Z := by rw [hZW, mul_pinv_mul_self]
     _ = Wᴴ * P * W := by rw [hZ, Matrix.mul_assoc]
+
 /-- Cyclic trace identity: `(sketchNystromApprox W Z).trace = ((Wᴴ * Z).pinv * (Zᴴ * Z)).trace`. -/
 theorem trace_sketchNystromApprox (W Z : Matrix n p R) :
     (sketchNystromApprox W Z).trace = ((Wᴴ * Z).pinv * (Zᴴ * Z)).trace :=
   trace_twoSidedApprox Z (Wᴴ * Z).pinv
+
 /-- Under `P.IsHermitian` and `Z = P * W`,
 `(sketchNystromApprox W Z).trace = ((Wᴴ * P * W).pinv * (Wᴴ * P ^ 2 * W)).trace`. -/
 theorem trace_sketchNystromApprox_eq_trace_pinv_mul_sq [DecidableEq n]
@@ -580,17 +628,21 @@ theorem trace_sketchNystromApprox_eq_trace_pinv_mul_sq [DecidableEq n]
 /-- The *Frobenius-optimal Gram core* `(Zᴴ * Z).pinv * (Zᴴ * P * Z) * (Zᴴ * Z).pinv`. -/
 noncomputable def gramCore (P : Matrix n n R) (Z : Matrix n p R) : Matrix p p R :=
   (Zᴴ * Z).pinv * (Zᴴ * P * Z) * (Zᴴ * Z).pinv
+
 /-- Definitional expansion of `Matrix.gramCore`. -/
 theorem gramCore_def (P : Matrix n n R) (Z : Matrix n p R) :
     gramCore P Z = (Zᴴ * Z).pinv * (Zᴴ * P * Z) * (Zᴴ * Z).pinv := rfl
+
 /-- `gramCore` vanishes when the target matrix `P` is zero. -/
 @[simp, grind =]
 theorem gramCore_zero_left (Z : Matrix n p R) : gramCore (0 : Matrix n n R) Z = 0 := by
   simp [gramCore_def]
+
 /-- `gramCore` vanishes when the sketch `Z` is zero. -/
 @[simp, grind =]
 theorem gramCore_zero_right (P : Matrix n n R) : gramCore P (0 : Matrix n p R) = 0 := by
   simp [gramCore_def]
+
 /-- If `P` is Hermitian, then `gramCore P Z` is Hermitian. -/
 theorem isHermitian_gramCore {P : Matrix n n R} (hP : P.IsHermitian) (Z : Matrix n p R) :
     (gramCore P Z).IsHermitian := by
@@ -602,17 +654,21 @@ theorem isHermitian_gramCore {P : Matrix n n R} (hP : P.IsHermitian) (Z : Matrix
 /-- The *Gram-projected two-sided low-rank approximation* `Z * gramCore P Z * Zᴴ`. -/
 noncomputable def gramLowRankApprox (P : Matrix n n R) (Z : Matrix n p R) : Matrix n n R :=
   Z * gramCore P Z * Zᴴ
+
 /-- Definitional expansion of `Matrix.gramLowRankApprox`. -/
 theorem gramLowRankApprox_def (P : Matrix n n R) (Z : Matrix n p R) :
     gramLowRankApprox P Z = Z * gramCore P Z * Zᴴ := rfl
+
 /-- `gramLowRankApprox` vanishes when the target matrix `P` is zero. -/
 @[simp, grind =]
 theorem gramLowRankApprox_zero_left (Z : Matrix n p R) :
     gramLowRankApprox (0 : Matrix n n R) Z = 0 := by simp [gramLowRankApprox_def]
+
 /-- `gramLowRankApprox` vanishes when the sketch `Z` is zero. -/
 @[simp, grind =]
 theorem gramLowRankApprox_zero_right (P : Matrix n n R) :
     gramLowRankApprox P (0 : Matrix n p R) = 0 := by simp [gramLowRankApprox_def]
+
 /-- **Orthogonal-projection characterization:** for every `P` and `Z` (with no rank assumption),
 `gramLowRankApprox P Z = (Z * Z.pinv) * P * (Z * Z.pinv)`. -/
 theorem gramLowRankApprox_eq_rangeProj_mul (P : Matrix n n R) (Z : Matrix n p R) :
@@ -622,14 +678,17 @@ theorem gramLowRankApprox_eq_rangeProj_mul (P : Matrix n n R) (Z : Matrix n p R)
           rw [gramLowRankApprox_def, gramCore_def]; simp only [Matrix.mul_assoc]
     _ = (Z * Z.pinv) * P * (Z * Z.pinv) := by
           rw [mul_pinv_conjTranspose_mul_self_mul_conjTranspose]
+
 /-- If `P` is Hermitian, then `gramLowRankApprox P Z` is Hermitian. -/
 theorem isHermitian_gramLowRankApprox {P : Matrix n n R} (hP : P.IsHermitian) (Z : Matrix n p R) :
     (gramLowRankApprox P Z).IsHermitian :=
   isHermitian_twoSidedApprox Z (isHermitian_gramCore hP Z)
+
 private lemma conjTranspose_mul_rangeProj (Z : Matrix n p R) : Zᴴ * (Z * Z.pinv) = Zᴴ := by
   calc Zᴴ * (Z * Z.pinv) = Zᴴ * (Z * Z.pinv)ᴴ := by rw [(isHermitian_mul_pinv Z).eq]
     _ = (Z * Z.pinv * Z)ᴴ := (conjTranspose_mul (Z * Z.pinv) Z).symm
     _ = Zᴴ := congrArg conjTranspose (mul_pinv_mul_self Z)
+
 /-- **Exact Gram reproduction:** `(Zᴴ * Z) * gramCore P Z * (Zᴴ * Z) = Zᴴ * P * Z`. -/
 theorem conjTranspose_mul_self_mul_gramCore_mul (P : Matrix n n R) (Z : Matrix n p R) :
     (Zᴴ * Z) * gramCore P Z * (Zᴴ * Z) = Zᴴ * P * Z := by
@@ -639,6 +698,7 @@ theorem conjTranspose_mul_self_mul_gramCore_mul (P : Matrix n n R) (Z : Matrix n
     _ = (Zᴴ * (Z * Z.pinv)) * P * (Z * Z.pinv * Z) := by
           rw [gramLowRankApprox_eq_rangeProj_mul]; simp only [Matrix.mul_assoc]
     _ = Zᴴ * P * Z := by rw [conjTranspose_mul_rangeProj, mul_pinv_mul_self]
+
 /-- Compressing `gramLowRankApprox P Z` by `Zᴴ` and `Z` reproduces `Zᴴ * P * Z`. -/
 theorem conjTranspose_mul_gramLowRankApprox_mul (P : Matrix n n R) (Z : Matrix n p R) :
     Zᴴ * gramLowRankApprox P Z * Z = Zᴴ * P * Z := by
@@ -646,6 +706,7 @@ theorem conjTranspose_mul_gramLowRankApprox_mul (P : Matrix n n R) (Z : Matrix n
       = (Zᴴ * Z) * gramCore P Z * (Zᴴ * Z) := by
           rw [gramLowRankApprox_def]; simp only [Matrix.mul_assoc]
     _ = Zᴴ * P * Z := conjTranspose_mul_self_mul_gramCore_mul P Z
+
 /-- Idempotence on the two-sided subspace `{Z * B * Zᴴ}`. -/
 @[simp]
 theorem gramLowRankApprox_twoSidedApprox (Z : Matrix n p R) (B : Matrix p p R) :
@@ -684,6 +745,7 @@ theorem sketchNystromApprox_eq_of_isUnit {r : Type*} [Fintype r] [DecidableEq r]
             Matrix.mul_one, Matrix.mul_one]
           simp only [Matrix.mul_assoc]
     _ = P := by rw [(diagonal s).mul_nonsing_inv hSdet, Matrix.mul_one, ← hP]
+
 /-- Exact recovery for `sketchNystromApprox` under `LinearIndependent R (Wᴴ * U)ᵀ`. -/
 theorem sketchNystromApprox_eq_of_linearIndependent {r : Type*} [Fintype r] [DecidableEq r]
     {P : Matrix n n R} {U : Matrix n r R} {W Z : Matrix n p R} {s : r → R}
@@ -691,6 +753,7 @@ theorem sketchNystromApprox_eq_of_linearIndependent {r : Type*} [Fintype r] [Dec
     (hlin : LinearIndependent R (Wᴴ * U)ᵀ) (hZ : Z = P * W) :
     sketchNystromApprox W Z = P :=
   sketchNystromApprox_eq_of_isUnit hP hPherm hs (isUnit_gram_of_linearIndependent_mul hlin) hZ
+
 /-- **Exact low-rank recovery for `gramLowRankApprox`.** Follows directly from
 `sketchNystromApprox_eq_of_isUnit` and idempotence on `{Z * B * Zᴴ}`. -/
 theorem gramLowRankApprox_eq_of_isUnit {r : Type*} [Fintype r] [DecidableEq r]
@@ -703,6 +766,7 @@ theorem gramLowRankApprox_eq_of_isUnit {r : Type*} [Fintype r] [DecidableEq r]
   calc gramLowRankApprox P Z
       = gramLowRankApprox (twoSidedApprox Z (Wᴴ * Z).pinv) Z := by rw [hN]
     _ = P := (gramLowRankApprox_twoSidedApprox Z _).trans hN
+
 /-- Exact recovery for `gramLowRankApprox` under `LinearIndependent R (Wᴴ * U)ᵀ`. -/
 theorem gramLowRankApprox_eq_of_linearIndependent {r : Type*} [Fintype r] [DecidableEq r]
     {P : Matrix n n R} {U : Matrix n r R} {W Z : Matrix n p R} {s : r → R}
@@ -770,6 +834,7 @@ theorem frobenius_norm_sq_sub_twoSidedApprox (P : Matrix n n 𝕜) (Z : Matrix n
   rw [hsplit, sq,
     norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := 𝕜) _ _ horth,
     norm_neg, ← sq, ← sq]
+
 /-- **Global Frobenius optimality:** for every `B`,
 `‖P - gramLowRankApprox P Z‖ ≤ ‖P - twoSidedApprox Z B‖`. -/
 theorem frobenius_norm_sub_gramLowRankApprox_le (P : Matrix n n 𝕜) (Z : Matrix n p 𝕜)
@@ -778,6 +843,7 @@ theorem frobenius_norm_sub_gramLowRankApprox_le (P : Matrix n n 𝕜) (Z : Matri
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [frobenius_norm_sq_sub_twoSidedApprox P Z B]
   exact le_add_of_nonneg_right (sq_nonneg _)
+
 /-- Equality holds in the global Frobenius bound iff
 `twoSidedApprox Z B = gramLowRankApprox P Z`. -/
 theorem frobenius_norm_sub_twoSidedApprox_eq_iff (P : Matrix n n 𝕜) (Z : Matrix n p 𝕜)
@@ -861,6 +927,7 @@ theorem sq_eq_mul_diagonal_sq_mul_conjTranspose [Semiring R] [StarRing R] [Decid
     _ = U * diagonal s * (Uᴴ * U) * diagonal s * Uᴴ := by simp only [Matrix.mul_assoc]
     _ = U * diagonal s ^ 2 * Uᴴ := by
           rw [hU, Matrix.mul_one, sq]; simp only [Matrix.mul_assoc]
+
 /-- If `P = U * diagonal s * Uᴴ` with `Uᴴ * U = 1`, then `P.trace = (diagonal s).trace`. -/
 theorem trace_eq_trace_diagonal_of_mul_conjTranspose [CommSemiring R] [StarRing R]
     {P : Matrix n n R} {U : Matrix n r R} {s : r → R}
@@ -902,6 +969,7 @@ theorem generalizedEigenvalue_pinv_of_isUnit {P : Matrix n n R} {U : Matrix n r 
     _ = (Wᴴ * U) * diagonal s * ((Uᴴ * W) * (Uᴴ * W).pinv) * diagonal s := by
           rw [hR, Matrix.mul_one]
     _ = (Wᴴ * P * W) * (Uᴴ * W).pinv * diagonal s := by rw [hP]; simp only [Matrix.mul_assoc]
+
 /-- Forward generalized eigenvalue existence under `LinearIndependent R (Wᴴ * U)ᵀ`. -/
 theorem generalizedEigenvalue_pinv_of_linearIndependent {P : Matrix n n R} {U : Matrix n r R}
     {W : Matrix n p R} {s : r → R} (hP : P = U * diagonal s * Uᴴ) (hU : Uᴴ * U = 1)
@@ -968,6 +1036,7 @@ theorem exists_perm_generalizedEigenvalue_eq_of_isUnit {P : Matrix n n R} {U : M
     ∃ π : Equiv.Perm r, ∀ i : r, (Uᴴ * W * C) (π i) i ≠ 0 ∧ ξ i = s (π i) :=
   exists_perm_eq_of_diagonal_mul_eq_mul_diagonal ((isUnit_iff_isUnit_det _).mp hUWC).ne_zero
     (diagonal_mul_eq_of_generalizedEigenvalue hP hU hs hUW heig)
+
 /-- Converse generalized eigenvalue correspondence under `LinearIndependent R (Wᴴ * U)ᵀ`. -/
 theorem exists_perm_generalizedEigenvalue_eq_of_linearIndependent {P : Matrix n n R}
     {U : Matrix n r R} {W : Matrix n p R} {C : Matrix p r R} {s ξ : r → R}
@@ -978,6 +1047,7 @@ theorem exists_perm_generalizedEigenvalue_eq_of_linearIndependent {P : Matrix n 
     ∃ π : Equiv.Perm r, ∀ i : r, (Uᴴ * W * C) (π i) i ≠ 0 ∧ ξ i = s (π i) :=
   exists_perm_generalizedEigenvalue_eq_of_isUnit hP hU hs
     (isUnit_gram_of_linearIndependent_mul hlin) heig hUWC
+
 /-- Trace equality `(diagonal ξ).trace = (diagonal s).trace` under `IsUnit (Uᴴ * W * C)`. -/
 theorem trace_diagonal_eq_of_generalizedEigenvalue {P : Matrix n n R} {U : Matrix n r R}
     {W : Matrix n p R} {C : Matrix p r R} {s ξ : r → R}
@@ -988,6 +1058,7 @@ theorem trace_diagonal_eq_of_generalizedEigenvalue {P : Matrix n n R} {U : Matri
   obtain ⟨π, hπ⟩ := exists_perm_generalizedEigenvalue_eq_of_isUnit hP hU hs hUW heig hUWC
   simp only [trace_diagonal, funext fun i ↦ (hπ i).2]
   exact Equiv.sum_comp π s
+
 /-- Full trace equality `(diagonal ξ).trace = P.trace` under `IsUnit (Uᴴ * W * C)`. -/
 theorem trace_diagonal_eq_trace_of_generalizedEigenvalue {P : Matrix n n R} {U : Matrix n r R}
     {W : Matrix n p R} {C : Matrix p r R} {s ξ : r → R}
@@ -1018,6 +1089,7 @@ theorem trace_pinv_conjTranspose_mul_sq_eq_trace_diagonal {P : Matrix n n R} {U 
       _ = (Uᴴ * W).pinv * diagonal s * (Uᴴ * W) := by
             rw [(diagonal s).nonsing_inv_mul hSdet, Matrix.mul_one]
   rw [hprod, trace_mul_comm, ← Matrix.mul_assoc, conjTranspose_mul_pinv_right hUW, Matrix.one_mul]
+
 /-- **Factored pseudoinverse trace identity:**
 `((Wᴴ * P * W).pinv * (Wᴴ * P ^ 2 * W)).trace = P.trace`. -/
 theorem trace_pinv_conjTranspose_mul_sq_eq_trace {P : Matrix n n R} {U : Matrix n r R}
@@ -1026,6 +1098,7 @@ theorem trace_pinv_conjTranspose_mul_sq_eq_trace {P : Matrix n n R} {U : Matrix 
     ((Wᴴ * P * W).pinv * (Wᴴ * P ^ 2 * W)).trace = P.trace :=
   (trace_pinv_conjTranspose_mul_sq_eq_trace_diagonal hP hU hs hUW).trans
     (trace_eq_trace_diagonal_of_mul_conjTranspose hP hU).symm
+
 /-- Factored pseudoinverse trace identity under `LinearIndependent R (Wᴴ * U)ᵀ`. -/
 theorem trace_pinv_conjTranspose_mul_sq_eq_trace_of_linearIndependent {P : Matrix n n R}
     {U : Matrix n r R} {W : Matrix n p R} {s : r → R}

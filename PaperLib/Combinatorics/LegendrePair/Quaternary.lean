@@ -153,8 +153,11 @@ def ofQuatDigit (d : ZMod 4) : GaussianInt := ⟨0, 1⟩ ^ d.val
 theorem ofQuatDigit_def (d : ZMod 4) : ofQuatDigit d = ⟨0, 1⟩ ^ d.val := rfl
 
 @[simp, grind =] theorem ofQuatDigit_zero : ofQuatDigit 0 = 1 := rfl
+
 @[simp, grind =] theorem ofQuatDigit_one : ofQuatDigit 1 = ⟨0, 1⟩ := rfl
+
 @[simp, grind =] theorem ofQuatDigit_two : ofQuatDigit 2 = -1 := by decide
+
 @[simp, grind =] theorem ofQuatDigit_three : ofQuatDigit 3 = ⟨0, -1⟩ := by decide
 
 /-- Every quaternary digit `ofQuatDigit d` belongs to `unitary GaussianInt`. -/

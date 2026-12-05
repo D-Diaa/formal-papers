@@ -41,39 +41,54 @@ section BursteinPatterns
 
 /-- The length-4 pattern `2413` (`0 ↦ 1, 1 ↦ 3, 2 ↦ 0, 3 ↦ 2`). -/
 def perm2413 : PatternPerm := ofList [2, 4, 1, 3] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `2314` (`0 ↦ 1, 1 ↦ 2, 2 ↦ 0, 3 ↦ 3`). -/
 def perm2314 : PatternPerm := ofList [2, 3, 1, 4] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `3124` (`0 ↦ 2, 1 ↦ 0, 2 ↦ 1, 3 ↦ 3`). -/
 def perm3124 : PatternPerm := ofList [3, 1, 2, 4] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `2431` (`0 ↦ 1, 1 ↦ 3, 2 ↦ 2, 3 ↦ 0`). -/
 def perm2431 : PatternPerm := ofList [2, 4, 3, 1] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `3142` (`0 ↦ 2, 1 ↦ 0, 2 ↦ 3, 3 ↦ 1`). -/
 def perm3142 : PatternPerm := ofList [3, 1, 4, 2] (by decide) (by decide) (by decide)
+
 /-- The length-4 pattern `4132` (`0 ↦ 3, 1 ↦ 0, 2 ↦ 2, 3 ↦ 1`). -/
 def perm4132 : PatternPerm := ofList [4, 1, 3, 2] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm2413 : perm2413.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm2314 : perm2314.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm3124 : perm3124.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm2431 : perm2431.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm3142 : perm3142.size = 4 := rfl
+
 @[simp, grind =] theorem size_perm4132 : perm4132.size = 4 := rfl
 
 /-- Entry values of the pattern `perm2413`. -/
 theorem val_perm_perm2413 (i : Fin 4) :
     (perm2413.perm i).val = ([1, 3, 0, 2] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm2314`. -/
 theorem val_perm_perm2314 (i : Fin 4) :
     (perm2314.perm i).val = ([1, 2, 0, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm3124`. -/
 theorem val_perm_perm3124 (i : Fin 4) :
     (perm3124.perm i).val = ([2, 0, 1, 3] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm2431`. -/
 theorem val_perm_perm2431 (i : Fin 4) :
     (perm2431.perm i).val = ([1, 3, 2, 0] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm3142`. -/
 theorem val_perm_perm3142 (i : Fin 4) :
     (perm3142.perm i).val = ([2, 0, 3, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl
+
 /-- Entry values of the pattern `perm4132`. -/
 theorem val_perm_perm4132 (i : Fin 4) :
     (perm4132.perm i).val = ([3, 0, 2, 1] : List ℕ)[i.val] := by fin_cases i <;> rfl

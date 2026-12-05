@@ -49,9 +49,11 @@ private noncomputable def piLpCoordCLM {ι : Type*} [Fintype ι] [DecidableEq ι
       map_smul' := fun c x ↦ PiLp.ext fun k ↦
         if hk : k = j then by subst hk; simp else by simp [hk] }
     1 fun x ↦ by simp [PiLp.norm_single]
+
 private lemma piLpCoordCLM_apply {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
     [∀ j, NormedAddCommGroup (E j)] [∀ j, NormedSpace ℂ (E j)] (j : ι) (x : E j) :
     piLpCoordCLM j x = PiLp.single 2 j x := rfl
+
 private lemma piLp_eq_sum_single {ι : Type*} [Fintype ι] [DecidableEq ι] {E : ι → Type*}
     [∀ j, NormedAddCommGroup (E j)] [∀ j, NormedSpace ℂ (E j)] (x : PiLp 2 E) :
     x = ∑ j, PiLp.single 2 j (x j) :=
@@ -60,6 +62,7 @@ private lemma piLp_eq_sum_single {ι : Type*} [Fintype ι] [DecidableEq ι] {E :
     rw [show (∑ j, PiLp.single 2 j (x j)) k = ∑ j, (PiLp.single 2 j (x j)) k from hk,
       Finset.sum_eq_single k (fun j _ hjk ↦ by simp [hjk.symm])
         (fun h ↦ (h (Finset.mem_univ k)).elim)]; simp
+
 private lemma hasFDerivAt_piLpMap {ι : Type*} [Finite ι] {E : ι → Type*}
     [∀ j, NormedAddCommGroup (E j)] [∀ j, NormedSpace ℂ (E j)] (f : ∀ j, E j → E j)
     {U : ∀ j, Set (E j)} (hU : ∀ j, IsOpen (U j)) (hf : ∀ j, DifferentiableOn ℂ (f j) (U j))
@@ -91,13 +94,17 @@ variable {ι : Type*} {E : ι → Type*} [∀ j, NormedAddCommGroup (E j)]
 /-- Coordinatewise symmetry `z ↦ (j ↦ (D j).symmetry (a j) (z j))` on `PiLp 2 E`. -/
 noncomputable def piLpSymmetry (D : ∀ j, HarishChandraDomain (E j)) (a z : PiLp 2 E) : PiLp 2 E :=
   WithLp.toLp 2 fun j ↦ (D j).symmetry (a j) (z j)
+
 theorem piLpSymmetry_def (D : ∀ j, HarishChandraDomain (E j)) (a z : PiLp 2 E) :
     piLpSymmetry D a z = WithLp.toLp 2 fun j ↦ (D j).symmetry (a j) (z j) := by rfl
+
 @[simp, grind =] theorem piLpSymmetry_apply (D : ∀ j, HarishChandraDomain (E j)) (a z : PiLp 2 E)
     (j : ι) : piLpSymmetry D a z j = (D j).symmetry (a j) (z j) := by rfl
+
 @[simp] theorem piLpSymmetry_self (D : ∀ j, HarishChandraDomain (E j)) {a : PiLp 2 E}
     (ha : a ∈ piLpDomain fun j ↦ (D j).domain) : piLpSymmetry D a a = 0 :=
   PiLp.ext fun j ↦ (D j).symmetry_self (a j) (mem_piLpDomain_iff.mp ha j)
+
 @[simp] theorem piLpSymmetry_zero (D : ∀ j, HarishChandraDomain (E j)) {a : PiLp 2 E}
     (ha : a ∈ piLpDomain fun j ↦ (D j).domain) : piLpSymmetry D a 0 = a :=
   PiLp.ext fun j ↦ (D j).symmetry_zero (a j) (mem_piLpDomain_iff.mp ha j)
@@ -187,13 +194,16 @@ private lemma isHolomorphicIsometryOn_comp {V₁ V₂ V₃ : Type*} [NormedAddCo
   rw [Function.comp_apply, fderiv_comp z (hgd.differentiableAt (hU₂.mem_nhds (hfM hz)))
     (hfd.differentiableAt (hU₁.mem_nhds hz)), ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, hgm (f z) (hfM hz), hfm z hz]
+
 private noncomputable abbrev stdPoly (I : Type*) : I → HarishChandraDomain ℂ :=
   fun _ ↦ unitDiskHarishChandraDomain
+
 private lemma unitDisk_kahlerPotential_eq :
     unitDiskHarishChandraDomain.kahlerPotential = fun w : ℂ ↦ -Real.log (1 - ‖w‖ ^ 2) :=
   funext fun w ↦ by
     rw [unitDiskHarishChandraDomain.kahlerPotential_def, unitDiskHarishChandraDomain_genericNorm,
       unitBallGenericNorm_def]; simp [inner_self_eq_norm_sq_to_K, ← ofReal_pow]
+
 private lemma isBoxOrthogonal_of_sum_smul_both {V α β : Type*} [Fintype α] [Fintype β]
     [NormedAddCommGroup V] [InnerProductSpace ℂ V] (J : HermitianJordanTriple V) {e₁ : α → V}
     {e₂ : β → V} (he₁ : ∀ a, J.IsUnitTripotent (e₁ a))
@@ -207,6 +217,7 @@ private lemma isBoxOrthogonal_of_sum_smul_both {V α β : Type*} [Fintype α] [F
       ((PaperLib.Complex.HermitianJordanTriple.isBoxOrthogonal_comm J _ _).mp
         (PaperLib.Complex.HermitianJordanTriple.isBoxOrthogonal_of_sum_smul J he₁ ho₁ horth ha))
       hb)
+
 private lemma holomorphicSecondFundForm_sum_eq_zero {V₁ V₂ α β : Type*} [Fintype α] [Fintype β]
     [NormedAddCommGroup V₁] [InnerProductSpace ℂ V₁] [FiniteDimensional ℂ V₁]
     [NormedAddCommGroup V₂] [InnerProductSpace ℂ V₂] [FiniteDimensional ℂ V₂] {Φ₁ : V₁ → ℝ}
@@ -223,6 +234,7 @@ private lemma holomorphicSecondFundForm_sum_eq_zero {V₁ V₂ α β : Type*} [F
   refine hl Finset.univ _ fun a ↦ ?_
   induction (Finset.univ : Finset β) using Finset.induction_on <;>
     simp [*, holomorphicSecondFundForm_add_right hg₁ hg₂ hFM hFd hz]
+
 private lemma eq_zero_on_ball_of_eventually_deriv_eq_zero {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℂ V] [CompleteSpace V] {φ : ℂ → V}
     (hφ : DifferentiableOn ℂ φ (Metric.ball (0 : ℂ) 1)) (hφ0 : φ 0 = 0)
@@ -237,6 +249,7 @@ private lemma eq_zero_on_ball_of_eventually_deriv_eq_zero {V : Type*} [NormedAdd
     (hφ.mono fun z hz ↦ (hr_sub hz).2)
     (fun z hz ↦ by ext; rw [fderiv_apply_one_eq_deriv, (hr_sub hz).1]; rfl)
     hw (mem_ball_self hr_pos)).trans hφ0
+
 private lemma spin_triple_self_tripotent {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     (J : HermitianJordanTriple V) {ea eb u : V} (hea : J.IsUnitTripotent ea)
     (hab : J.IsBoxOrthogonal ea eb) (hu_a : J.triple ea ea u = u) (hu_b : J.triple eb eb u = u)
@@ -260,6 +273,7 @@ private lemma spin_triple_self_tripotent {V : Type*} [NormedAddCommGroup V] [Inn
   have hid := J.jordan_triple_id u eb ea u eb
   rw [hu_ab, hu_ubu, hueba, J.triple_symm eb u u, ha_uub_b, J.triple_symm u eb eb, hu_b,
     J.triple_symm ea u u] at hid; simpa using hid.symm
+
 private lemma isBoxOrthogonal_spin_pair {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
     (J : HermitianJordanTriple V) {ea eb u : V} (hea : J.IsUnitTripotent ea)
     (heb : J.IsUnitTripotent eb) (hab : J.IsBoxOrthogonal ea eb) (hu_a : J.triple ea ea u = u)
@@ -440,6 +454,7 @@ private lemma kahlerBisectionalCurvature_single_zero_of_isBoxOrthogonal [Decidab
   rw [kahlerBisectionalCurvature_scaledProductMetric_zero D hlam, neg_eq_zero]
   refine Finset.sum_eq_zero fun j' _ ↦ ?_
   if hj : j' = j then subst hj; simp [(D j').jordan.isBoxOrthogonal_iff.mp hpq] else simp [hj]
+
 private lemma isHolomorphicIsometryOn_polydisk_product [DecidableEq ι₁]
     (D : ∀ j, HarishChandraDomain (E₁ j)) (lam : ι₁ → ℝ) (e : ∀ j, Fin (D j).rank → E₁ j)
     (he : ∀ j i, (D j).jordan.IsUnitTripotent (e j i))
@@ -493,6 +508,7 @@ private lemma isHolomorphicIsometryOn_polydisk_product [DecidableEq ι₁]
   rw [scaledProductMetric_def, scaledProductMetric_def,
     congr($(TauCeti.leviForm_congr_of_eventuallyEq hev) u v),
     TauCeti.leviForm_comp_apply hcd (Φ.contDiff.contDiffAt.of_le le_top), Φ.fderiv]
+
 private lemma polydisk_card_le_and_origin_single_factor {I : Type*} [Fintype I] [DecidableEq I]
     {lam_p : I → ℝ} (hlam_p : ∀ α, 0 < lam_p α) {Ω : ∀ l, HarishChandraDomain (E₂ l)}
     {μ : ι₂ → ℝ} (hμ : ∀ l, 0 < μ l) {K : (PiLp 2 fun _ : I ↦ ℂ) → PiLp 2 E₂}

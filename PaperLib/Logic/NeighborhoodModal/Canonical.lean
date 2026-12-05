@@ -1050,16 +1050,22 @@ def logicS04 : Set (ModalFormula ℕ) := ofAxioms {axFour 0, axT 0, axM 0 1}
 
 /-- `logicE4` is closed. -/
 theorem isClosed_logicE4 : IsClosed logicE4 := isClosed_ofAxioms _
+
 /-- `logicEC` is closed. -/
 theorem isClosed_logicEC : IsClosed logicEC := isClosed_ofAxioms _
+
 /-- `logicET` is closed. -/
 theorem isClosed_logicET : IsClosed logicET := isClosed_ofAxioms _
+
 /-- `logicEM` is closed. -/
 theorem isClosed_logicEM : IsClosed logicEM := isClosed_ofAxioms _
+
 /-- `logicEMC4` is closed. -/
 theorem isClosed_logicEMC4 : IsClosed logicEMC4 := isClosed_ofAxioms _
+
 /-- `logicEK4` is closed. -/
 theorem isClosed_logicEK4 : IsClosed logicEK4 := isClosed_ofAxioms _
+
 /-- `logicS04` is closed. -/
 theorem isClosed_logicS04 : IsClosed logicS04 := isClosed_ofAxioms _
 

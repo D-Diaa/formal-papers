@@ -3,11 +3,27 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.NoiseIncrements
 
 /-!
-# Space-Time $L^{32}$ Increment Bounds for Microscopic Lattice SHE
+# Duhamel Drift $L^{32}$ Spatial Increment Bounds for Microscopic Lattice SHE
 
-Combines the Fubini–Duhamel decomposition (`DuhamelRep`), $L^{32}$ Duhamel noise increment
-bounds (`NoiseIncrements`), weighted kernel difference bounds (`DuhamelBounds`), and
-initial-data estimates to obtain uniform $L^{32}$ space-time increment bounds.
+Defines the Duhamel initial and drift terms for the upgraded microscopic lattice SHE, derives
+rescaled weighted $\ell^1$ kernel difference bounds and $L^{32}$ product-Hölder helpers, and
+proves an $L^{32}$ spatial increment bound for the Duhamel drift term.
+
+## Main definitions
+
+- `duhamelInitTerm`: Duhamel initial-condition heat propagation term.
+- `duhamelDriftTerm`: Duhamel drift integral term.
+
+## Main results
+
+- `duhamel_decomp_of_upgraded`: Duhamel decomposition for an upgraded microscopic heat solution.
+- `tsum_discreteHeatKernel_sub_space_rescaled_l1`: Rescaled weighted $\ell^1$ spatial kernel
+  difference bound.
+- `tsum_discreteHeatKernel_sub_time_rescaled_l1`: Rescaled weighted $\ell^1$ temporal kernel
+  difference bound.
+- `lintegral_rpow32_integral_tsum_le`: $L^{32}$ Hölder bound for weighted time-space integrals.
+- `duhamelDriftTerm_space_lintegral_rpow32_le`: $L^{32}$ spatial increment bound for the Duhamel
+  drift term.
 -/
 
 @[expose] public section

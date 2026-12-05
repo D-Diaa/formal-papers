@@ -780,41 +780,59 @@ def coord (x : DiagJordan r) (i : Fin r) : ℝ := x.toLp.ofLp i
 
 /-- Zero element of `DiagJordan r`. -/
 instance : Zero (DiagJordan r) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity `(1, ..., 1)` of `DiagJordan r`. -/
 instance : One (DiagJordan r) := ⟨⟨WithLp.toLp 2 fun _ ↦ (1 : ℝ)⟩⟩
+
 /-- Coordinatewise addition on `DiagJordan r`. -/
 instance : Add (DiagJordan r) := ⟨fun x y ↦ ⟨x.toLp + y.toLp⟩⟩
+
 /-- Coordinatewise negation on `DiagJordan r`. -/
 instance : Neg (DiagJordan r) := ⟨fun x ↦ ⟨-x.toLp⟩⟩
+
 /-- Coordinatewise subtraction on `DiagJordan r`. -/
 instance : Sub (DiagJordan r) := ⟨fun x y ↦ ⟨x.toLp - y.toLp⟩⟩
+
 /-- Coordinatewise Jordan multiplication on `DiagJordan r`. -/
 instance : Mul (DiagJordan r) :=
   ⟨fun x y ↦ ⟨WithLp.toLp 2 fun i ↦ x.toLp.ofLp i * y.toLp.ofLp i⟩⟩
+
 /-- Natural scalar multiplication on `DiagJordan r`. -/
 instance : SMul ℕ (DiagJordan r) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Integer scalar multiplication on `DiagJordan r`. -/
 instance : SMul ℤ (DiagJordan r) := ⟨fun n x ↦ ⟨n • x.toLp⟩⟩
+
 /-- Real scalar multiplication on `DiagJordan r`. -/
 instance : SMul ℝ (DiagJordan r) := ⟨fun a x ↦ ⟨a • x.toLp⟩⟩
+
 /-- Natural cast into `DiagJordan r`. -/
 instance : NatCast (DiagJordan r) := ⟨fun n ↦ ⟨WithLp.toLp 2 fun _ ↦ (n : ℝ)⟩⟩
+
 /-- Integer cast into `DiagJordan r`. -/
 instance : IntCast (DiagJordan r) := ⟨fun n ↦ ⟨WithLp.toLp 2 fun _ ↦ (n : ℝ)⟩⟩
 
 @[simp] theorem zero_toLp : (0 : DiagJordan r).toLp = 0 := rfl
+
 @[simp] theorem one_toLp_apply (i : Fin r) : ((1 : DiagJordan r).toLp).ofLp i = 1 := rfl
+
 @[simp] theorem add_toLp (x y : DiagJordan r) : (x + y).toLp = x.toLp + y.toLp := rfl
+
 @[simp] theorem neg_toLp (x : DiagJordan r) : (-x).toLp = -x.toLp := rfl
+
 @[simp] theorem sub_toLp (x y : DiagJordan r) : (x - y).toLp = x.toLp - y.toLp := rfl
+
 @[simp] theorem mul_toLp_apply (x y : DiagJordan r) (i : Fin r) :
     (x * y).toLp.ofLp i = x.toLp.ofLp i * y.toLp.ofLp i := rfl
+
 @[simp] theorem smul_toLp (a : ℝ) (x : DiagJordan r) : (a • x).toLp = a • x.toLp := rfl
 
 /-- Standard `L²` distance on `DiagJordan r`. -/
 noncomputable instance : Dist (DiagJordan r) := ⟨fun x y ↦ dist x.toLp y.toLp⟩
+
 /-- Standard `L²` norm on `DiagJordan r`. -/
 noncomputable instance : Norm (DiagJordan r) := ⟨fun x ↦ ‖x.toLp‖⟩
+
 /-- Standard `L²` inner product on `DiagJordan r`. -/
 noncomputable instance : Inner ℝ (DiagJordan r) := ⟨fun x y ↦ ⟪x.toLp, y.toLp⟫_ℝ⟩
 

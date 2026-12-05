@@ -853,8 +853,11 @@ def planeHalfPiece : Bool → TopologicalSpace.Opens (ℝ × ℝ)
   | false => planeRightHalf
 
 @[simp] theorem mem_planeLeftHalf_iff (p : ℝ × ℝ) : p ∈ planeLeftHalf ↔ p.1 < 1 := by rfl
+
 @[simp] theorem mem_planeRightHalf_iff (p : ℝ × ℝ) : p ∈ planeRightHalf ↔ -1 < p.1 := by rfl
+
 @[simp] theorem planeHalfPiece_true : planeHalfPiece true = planeLeftHalf := by rfl
+
 @[simp] theorem planeHalfPiece_false : planeHalfPiece false = planeRightHalf := by rfl
 
 /-- Each half-space inclusion of the planar two-piece cover is a `C^r` local diffeomorphism. -/

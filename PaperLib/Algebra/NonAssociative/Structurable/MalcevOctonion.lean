@@ -429,25 +429,34 @@ variable {R : Type*}
 
 /-- Zero element of `ImagOct R`. -/
 instance [Zero R] : Zero (ImagOct R) := ⟨⟨0⟩⟩
+
 /-- Inhabited instance on `ImagOct R` with default `0`. -/
 instance [Zero R] : Inhabited (ImagOct R) := ⟨0⟩
+
 /-- Coordinatewise addition on `ImagOct R`. -/
 instance [Add R] : Add (ImagOct R) := ⟨fun x y ↦ ⟨fun i ↦ x.toFun i + y.toFun i⟩⟩
+
 /-- Coordinatewise negation on `ImagOct R`. -/
 instance [Neg R] : Neg (ImagOct R) := ⟨fun x ↦ ⟨fun i ↦ -x.toFun i⟩⟩
+
 /-- Coordinatewise subtraction on `ImagOct R`. -/
 instance [Sub R] : Sub (ImagOct R) := ⟨fun x y ↦ ⟨fun i ↦ x.toFun i - y.toFun i⟩⟩
+
 /-- Coordinatewise scalar multiplication on `ImagOct R`. -/
 instance {S : Type*} [SMul S R] : SMul S (ImagOct R) :=
   ⟨fun s x ↦ ⟨fun i ↦ s • x.toFun i⟩⟩
 
 @[simp, grind =] theorem zero_toFun [Zero R] (i : Fin 7) : (0 : ImagOct R).toFun i = 0 := rfl
+
 @[simp, grind =] theorem add_toFun [Add R] (x y : ImagOct R) (i : Fin 7) :
     (x + y).toFun i = x.toFun i + y.toFun i := rfl
+
 @[simp, grind =] theorem neg_toFun [Neg R] (x : ImagOct R) (i : Fin 7) :
     (-x).toFun i = -x.toFun i := rfl
+
 @[simp, grind =] theorem sub_toFun [Sub R] (x y : ImagOct R) (i : Fin 7) :
     (x - y).toFun i = x.toFun i - y.toFun i := rfl
+
 @[simp, grind =] theorem smul_toFun {S : Type*} [SMul S R] (s : S) (x : ImagOct R) (i : Fin 7) :
     (s • x).toFun i = s • x.toFun i := rfl
 
@@ -697,6 +706,7 @@ theorem malcevForm_comm (x y : ImagOct R) : malcevForm x y = malcevForm y x := b
 
 @[simp] theorem malcevForm_zero_left (y : ImagOct R) : malcevForm 0 y = 0 := by
   simp [malcevForm_apply]
+
 @[simp] theorem malcevForm_zero_right (x : ImagOct R) : malcevForm x 0 = 0 := by
   simp [malcevForm_apply]
 

@@ -146,6 +146,7 @@ theorem rawConnesPeriodicity_def (n : ℕ) :
     rawConnesPeriodicity R A M n =
       hochschildCoboundary R A M (n + 1) ∘ₗ
         unnormalizedCyclicRowHomotopy R A M (n + 1) ∘ₗ barCoboundary R A M n := (rfl)
+
 variable {R A M} in
 /-- Pointwise evaluation of `rawConnesPeriodicity` as `bₙ₊₁ ∘ H̃ₙ₊₁ ∘ b'ₙ`. -/
 @[simp, grind =]
@@ -165,12 +166,14 @@ def integralConnesPeriodicity (n : ℕ) :
 theorem integralConnesPeriodicity_def (n : ℕ) :
     integralConnesPeriodicity R A M n =
       cyclicNorm R A M (n + 2) ∘ₗ rawConnesPeriodicity R A M n := (rfl)
+
 variable {R A M} in
 /-- Evaluating `TauCeti.integralConnesPeriodicity` applies `Nₙ₊₂` to `rawConnesPeriodicity`. -/
 theorem integralConnesPeriodicity_apply {n : ℕ}
     (φ : MultilinearMap (RingHom.id R) (fun _ : Fin (n + 1) ↦ A) M) :
     integralConnesPeriodicity R A M n φ =
       cyclicNorm R A M (n + 2) (rawConnesPeriodicity R A M n φ) := (rfl)
+
 variable {R A M} in
 /-- The integral periodicity operator `S̃ₙ` always lands in the cyclic `(n + 2)`-cochains. -/
 theorem integralConnesPeriodicity_mem_cyclicCochains {n : ℕ}
@@ -192,6 +195,7 @@ theorem integralCyclicPeriodicity_def (n : ℕ) :
       LinearMap.codRestrict (cyclicCochains R A M (n + 2))
         (integralConnesPeriodicity R A M n ∘ₗ (cyclicCochains R A M n).subtype)
         fun φ ↦ integralConnesPeriodicity_mem_cyclicCochains φ.1 := (rfl)
+
 variable {R A M} in
 /-- Coercing `integralCyclicPeriodicity R A M n φ` to a multilinear map yields
 `integralConnesPeriodicity R A M n φ`. -/
@@ -254,6 +258,7 @@ theorem integralConnesPeriodicity_apply_of_mem_cyclicCocycles
     rawConnesPeriodicity_mem_cyclicCochains hφ hbφ
   rw [integralConnesPeriodicity_apply, cyclicNorm_apply_of_mem_cyclicCochains hcyc]
   congr 1; push_cast; ring
+
 variable (R A M) in
 /-- Connes' cocycle periodicity operator `Sₙᶜᵒᶜ : Z_λⁿ(A; M) →ₗ[R] Z_λⁿ⁺²(A; M)`, obtained by
 restricting `rawConnesPeriodicity` to cyclic cocycles. -/

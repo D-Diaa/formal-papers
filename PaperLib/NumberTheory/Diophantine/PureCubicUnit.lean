@@ -175,50 +175,74 @@ private structure CbrtTwoInt where
   deriving DecidableEq
 
 private instance : Zero CbrtTwoInt := ⟨⟨0, 0, 0⟩⟩
+
 private instance : One CbrtTwoInt := ⟨⟨1, 0, 0⟩⟩
+
 private instance : Add CbrtTwoInt := ⟨fun x y ↦ ⟨x.a₀ + y.a₀, x.a₁ + y.a₁, x.a₂ + y.a₂⟩⟩
+
 private instance : Neg CbrtTwoInt := ⟨fun x ↦ ⟨-x.a₀, -x.a₁, -x.a₂⟩⟩
+
 private instance : Sub CbrtTwoInt := ⟨fun x y ↦ ⟨x.a₀ - y.a₀, x.a₁ - y.a₁, x.a₂ - y.a₂⟩⟩
+
 private instance : Mul CbrtTwoInt :=
   ⟨fun x y ↦
     ⟨x.a₀ * y.a₀ + 2 * (x.a₁ * y.a₂ + x.a₂ * y.a₁),
       x.a₀ * y.a₁ + x.a₁ * y.a₀ + 2 * x.a₂ * y.a₂,
       x.a₀ * y.a₂ + x.a₁ * y.a₁ + x.a₂ * y.a₀⟩⟩
+
 private instance : NatCast CbrtTwoInt := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
+
 private instance : IntCast CbrtTwoInt := ⟨fun n ↦ ⟨n, 0, 0⟩⟩
 
 @[simp] private lemma cbrtTwo_a₀_zero : (0 : CbrtTwoInt).a₀ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₁_zero : (0 : CbrtTwoInt).a₁ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₂_zero : (0 : CbrtTwoInt).a₂ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₀_one : (1 : CbrtTwoInt).a₀ = 1 := rfl
+
 @[simp] private lemma cbrtTwo_a₁_one : (1 : CbrtTwoInt).a₁ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₂_one : (1 : CbrtTwoInt).a₂ = 0 := rfl
 
 @[simp] private lemma cbrtTwo_a₀_add (x y : CbrtTwoInt) : (x + y).a₀ = x.a₀ + y.a₀ := rfl
+
 @[simp] private lemma cbrtTwo_a₁_add (x y : CbrtTwoInt) : (x + y).a₁ = x.a₁ + y.a₁ := rfl
+
 @[simp] private lemma cbrtTwo_a₂_add (x y : CbrtTwoInt) : (x + y).a₂ = x.a₂ + y.a₂ := rfl
 
 @[simp] private lemma cbrtTwo_a₀_neg (x : CbrtTwoInt) : (-x).a₀ = -x.a₀ := rfl
+
 @[simp] private lemma cbrtTwo_a₁_neg (x : CbrtTwoInt) : (-x).a₁ = -x.a₁ := rfl
+
 @[simp] private lemma cbrtTwo_a₂_neg (x : CbrtTwoInt) : (-x).a₂ = -x.a₂ := rfl
 
 @[simp] private lemma cbrtTwo_a₀_sub (x y : CbrtTwoInt) : (x - y).a₀ = x.a₀ - y.a₀ := rfl
+
 @[simp] private lemma cbrtTwo_a₁_sub (x y : CbrtTwoInt) : (x - y).a₁ = x.a₁ - y.a₁ := rfl
+
 @[simp] private lemma cbrtTwo_a₂_sub (x y : CbrtTwoInt) : (x - y).a₂ = x.a₂ - y.a₂ := rfl
 
 @[simp] private lemma cbrtTwo_a₀_mul (x y : CbrtTwoInt) :
     (x * y).a₀ = x.a₀ * y.a₀ + 2 * (x.a₁ * y.a₂ + x.a₂ * y.a₁) := rfl
+
 @[simp] private lemma cbrtTwo_a₁_mul (x y : CbrtTwoInt) :
     (x * y).a₁ = x.a₀ * y.a₁ + x.a₁ * y.a₀ + 2 * x.a₂ * y.a₂ := rfl
+
 @[simp] private lemma cbrtTwo_a₂_mul (x y : CbrtTwoInt) :
     (x * y).a₂ = x.a₀ * y.a₂ + x.a₁ * y.a₁ + x.a₂ * y.a₀ := rfl
 
 @[simp] private lemma cbrtTwo_a₀_natCast (n : ℕ) : (n : CbrtTwoInt).a₀ = n := rfl
+
 @[simp] private lemma cbrtTwo_a₁_natCast (n : ℕ) : (n : CbrtTwoInt).a₁ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₂_natCast (n : ℕ) : (n : CbrtTwoInt).a₂ = 0 := rfl
 
 @[simp] private lemma cbrtTwo_a₀_intCast (n : ℤ) : (n : CbrtTwoInt).a₀ = n := rfl
+
 @[simp] private lemma cbrtTwo_a₁_intCast (n : ℤ) : (n : CbrtTwoInt).a₁ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₂_intCast (n : ℤ) : (n : CbrtTwoInt).a₂ = 0 := rfl
 
 private instance : CommRing CbrtTwoInt where
@@ -256,15 +280,19 @@ private instance : CommRing CbrtTwoInt where
 
 @[simp] private lemma cbrtTwo_a₀_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : CbrtTwoInt).a₀ = n := rfl
+
 @[simp] private lemma cbrtTwo_a₁_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : CbrtTwoInt).a₁ = 0 := rfl
+
 @[simp] private lemma cbrtTwo_a₂_ofNat (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : CbrtTwoInt).a₂ = 0 := rfl
 
 @[simp] private lemma cbrtTwo_a₀_zsmul (n : ℤ) (x : CbrtTwoInt) :
     (n • x).a₀ = n * x.a₀ := rfl
+
 @[simp] private lemma cbrtTwo_a₁_zsmul (n : ℤ) (x : CbrtTwoInt) :
     (n • x).a₁ = n * x.a₁ := rfl
+
 @[simp] private lemma cbrtTwo_a₂_zsmul (n : ℤ) (x : CbrtTwoInt) :
     (n • x).a₂ = n * x.a₂ := rfl
 
@@ -344,6 +372,7 @@ private lemma evalReal_pos_of_norm_eq_one {x : CbrtTwoInt} (hx : cbrtTwoNorm x =
   · nlinarith
 
 private def eps : CbrtTwoInt := ⟨-1, 1, 0⟩
+
 private def eta : CbrtTwoInt := ⟨1, 1, 1⟩
 
 private lemma eps_mul_eta : eps * eta = 1 := by
@@ -454,6 +483,7 @@ private noncomputable def epsUnit : CbrtTwoIntˣ :=
   ⟨eps, eta, eps_mul_eta, eta_mul_eps⟩
 
 private lemma epsUnit_val : (epsUnit : CbrtTwoInt) = eps := rfl
+
 private lemma epsUnit_inv_val : ((epsUnit⁻¹ : CbrtTwoIntˣ) : CbrtTwoInt) = eta := rfl
 
 private lemma evalReal_ge_one_case :

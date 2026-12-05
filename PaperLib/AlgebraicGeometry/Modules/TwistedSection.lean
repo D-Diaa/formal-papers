@@ -233,6 +233,7 @@ private lemma twistedMulHom_naturality {M₁ M₂ : X.Modules} (f : M₁ ⟶ M�
 /-- The **twisted global section family** `Γ_m(X, M; L) := Γ(M ⊗ (L.zpow m).obj, ⊤)` (`m : ℤ`). -/
 abbrev twistedSections (L : InvertibleSheaf X) (M : X.Modules) (m : ℤ) : Type u :=
   Γ(M ⊗ (L.zpow m).obj, ⊤)
+
 /-- Definitional unfolding of `Scheme.Modules.twistedSections L M m`. -/
 theorem twistedSections_def (L : InvertibleSheaf X) (M : X.Modules) (m : ℤ) :
     twistedSections L M m = Γ(M ⊗ (L.zpow m).obj, ⊤) := rfl
@@ -240,6 +241,7 @@ theorem twistedSections_def (L : InvertibleSheaf X) (M : X.Modules) (m : ℤ) :
 /-- Direct-sum graded module `Γ_*(X, M; L) := ⨁ m : ℤ, twistedSections L M m` over `Γ(X, ⊤)`. -/
 abbrev gradedTwistedSections (L : InvertibleSheaf X) (M : X.Modules) : Type u :=
   ⨁ m : ℤ, twistedSections L M m
+
 /-- Definitional unfolding of `Scheme.Modules.gradedTwistedSections L M`. -/
 theorem gradedTwistedSections_def (L : InvertibleSheaf X) (M : X.Modules) :
     gradedTwistedSections L M = (⨁ m : ℤ, twistedSections L M m) := rfl
@@ -306,11 +308,13 @@ noncomputable def twistedSectionsHom (L : InvertibleSheaf X) {M₁ M₂ : X.Modu
 @[simp, grind =] theorem twistedSectionsHom_hom_apply (L : InvertibleSheaf X) {M₁ M₂ : X.Modules}
     (f : M₁ ⟶ M₂) (m : ℤ) (x : twistedSections L M₁ m) :
     (twistedSectionsHom L f).hom m x = (f ▷ (L.zpow m).obj).app ⊤ x := by rfl
+
 /-- `twistedSectionsHom L` sends `𝟙 M` to `GradedSectionHom.id`. -/
 @[simp, grind =] theorem twistedSectionsHom_id (L : InvertibleSheaf X) (M : X.Modules) :
     twistedSectionsHom L (𝟙 M) = DirectSum.GradedSectionHom.id := by
   ext m x; rw [twistedSectionsHom_hom_apply, id_whiskerRight, Hom.id_app,
     DirectSum.GradedSectionHom.id_hom_apply]; rfl
+
 /-- `twistedSectionsHom L` preserves composition of module morphisms. -/
 @[simp, grind =] theorem twistedSectionsHom_comp (L : InvertibleSheaf X) {M₁ M₂ M₃ : X.Modules}
     (f : M₁ ⟶ M₂) (g : M₂ ⟶ M₃) :
@@ -331,16 +335,19 @@ noncomputable def twistedSectionsZeroEquiv (L : InvertibleSheaf X) (M : X.Module
   sectionsLinearEquiv (whiskerLeftIso M
     (eqToIso (congrArg ObjectProperty.FullSubcategory.obj L.zpow_zero) ≪≫
       InvertibleSheaf.trivialObjIsoUnit X) ≪≫ ρ_ M) ⊤
+
 /-- Definitional unfolding of `twistedSectionsZeroEquiv L M`. -/
 theorem twistedSectionsZeroEquiv_def (L : InvertibleSheaf X) (M : X.Modules) :
     twistedSectionsZeroEquiv L M = sectionsLinearEquiv (whiskerLeftIso M
       (eqToIso (congrArg ObjectProperty.FullSubcategory.obj L.zpow_zero) ≪≫
         InvertibleSheaf.trivialObjIsoUnit X) ≪≫ ρ_ M) ⊤ := by rfl
+
 /-- Forward evaluation of `twistedSectionsZeroEquiv L M`. -/
 @[simp, grind =] theorem twistedSectionsZeroEquiv_apply (L : InvertibleSheaf X) (M : X.Modules)
     (s : twistedSections L M 0) : twistedSectionsZeroEquiv L M s =
       (whiskerLeftIso M (eqToIso (congrArg ObjectProperty.FullSubcategory.obj L.zpow_zero) ≪≫
         InvertibleSheaf.trivialObjIsoUnit X) ≪≫ ρ_ M).hom.app ⊤ s := sectionsLinearEquiv_apply _ ⊤ s
+
 /-- Inverse evaluation of `twistedSectionsZeroEquiv L M`. -/
 @[simp, grind =] theorem twistedSectionsZeroEquiv_symm_apply (L : InvertibleSheaf X) (M : X.Modules)
     (s : Γ(M, ⊤)) : (twistedSectionsZeroEquiv L M).symm s =
@@ -352,14 +359,17 @@ theorem twistedSectionsZeroEquiv_def (L : InvertibleSheaf X) (M : X.Modules) :
 noncomputable def twistedSectionsUnitEquiv (L : InvertibleSheaf X) (m : ℤ) :
     twistedSections L (𝟙_ X.Modules) m ≃ₗ[Γ(X, ⊤)] Γ((L.zpow m).obj, ⊤) :=
   sectionsLinearEquiv (λ_ (L.zpow m).obj) ⊤
+
 /-- Definitional unfolding of `twistedSectionsUnitEquiv L m`. -/
 theorem twistedSectionsUnitEquiv_def (L : InvertibleSheaf X) (m : ℤ) :
     twistedSectionsUnitEquiv L m = sectionsLinearEquiv (λ_ (L.zpow m).obj) ⊤ := by rfl
+
 /-- Forward evaluation of `twistedSectionsUnitEquiv L m`. -/
 @[simp, grind =] theorem twistedSectionsUnitEquiv_apply (L : InvertibleSheaf X) (m : ℤ)
     (s : twistedSections L (𝟙_ X.Modules) m) :
     twistedSectionsUnitEquiv L m s = (λ_ (L.zpow m).obj).hom.app ⊤ s :=
   sectionsLinearEquiv_apply (λ_ (L.zpow m).obj) ⊤ s
+
 /-- Inverse evaluation of `twistedSectionsUnitEquiv L m`. -/
 @[simp, grind =] theorem twistedSectionsUnitEquiv_symm_apply (L : InvertibleSheaf X) (m : ℤ)
     (s : Γ((L.zpow m).obj, ⊤)) :
@@ -387,6 +397,7 @@ variable {X : Scheme.{u}}
 `X_σ` for some `d > 0` and `σ ∈ Γ((L.npow d).obj, ⊤)`. -/
 def IsAsymptoticallyBasePointFree (L : InvertibleSheaf X) : Prop :=
   ∀ x : X, ∃ d : ℕ, 0 < d ∧ ∃ σ : Γ((L.npow d).obj, ⊤), x ∈ (L.npow d).obj.nonvanishingLocus σ
+
 /-- Characterization of `L.IsAsymptoticallyBasePointFree` by pointwise nonvanishing sections. -/
 @[grind =] theorem isAsymptoticallyBasePointFree_iff {L : InvertibleSheaf X} :
     L.IsAsymptoticallyBasePointFree ↔ ∀ x : X, ∃ d : ℕ, 0 < d ∧
@@ -542,10 +553,12 @@ section ProjectiveLineWitnesses
 noncomputable def twistingSheaf (R : Type u) [CommRing R] (d : ℤ) :
     InvertibleSheaf (projectiveLine R) :=
   ⟨Proj.twistingSheaf (SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) d, inferInstance⟩
+
 /-- Definitional unfolding of `projectiveLine.twistingSheaf R d`. -/
 theorem twistingSheaf_def (R : Type u) [CommRing R] (d : ℤ) : twistingSheaf R d =
     ⟨Proj.twistingSheaf (SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) d, inferInstance⟩ :=
   by rfl
+
 /-- Underlying `𝒪_{ℙ¹_R}`-module of `projectiveLine.twistingSheaf R d`. -/
 @[simp, grind =] theorem twistingSheaf_obj (R : Type u) [CommRing R] (d : ℤ) :
     (twistingSheaf R d).obj =

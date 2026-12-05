@@ -35,9 +35,12 @@ variable {n : ℕ}
 
 /-- The planar edge vector `(-cos (θ k), sin (θ k))` for index `k : Fin n` and angle `θ`. -/
 noncomputable def angleVec (θ : Fin n → ℝ) (k : Fin n) : ℝ × ℝ := (-Real.cos (θ k), Real.sin (θ k))
+
 theorem angleVec_def (θ : Fin n → ℝ) (k : Fin n) :
     angleVec θ k = (-Real.cos (θ k), Real.sin (θ k)) := rfl
+
 @[simp] theorem angleVec_fst (θ : Fin n → ℝ) (k : Fin n) : (angleVec θ k).1 = -Real.cos (θ k) := rfl
+
 @[simp] theorem angleVec_snd (θ : Fin n → ℝ) (k : Fin n) : (angleVec θ k).2 = Real.sin (θ k) := rfl
 
 theorem angleVec_snd_pos {θ : Fin n → ℝ} {k : Fin n} (hk : θ k ∈ Set.Ioo 0 Real.pi) :
@@ -59,8 +62,10 @@ theorem abs_angleVec_fst_le_snd {θ : Fin n → ℝ} {k : Fin n}
 
 /-- The inverse slope `dx / dy` of the edge vector `angleVec θ k`. -/
 noncomputable def angleSlope (θ : Fin n → ℝ) (k : Fin n) : ℝ := (angleVec θ k).1 / (angleVec θ k).2
+
 theorem angleSlope_def (θ : Fin n → ℝ) (k : Fin n) :
     angleSlope θ k = (angleVec θ k).1 / (angleVec θ k).2 := rfl
+
 theorem angleSlope_mul_snd {θ : Fin n → ℝ} {k : Fin n} (hk : θ k ∈ Set.Ioo 0 Real.pi) :
     angleSlope θ k * (angleVec θ k).2 = (angleVec θ k).1 :=
   div_mul_cancel₀ _ (angleVec_snd_pos hk).ne'
@@ -91,9 +96,11 @@ theorem strictMono_angleSlope {θ : Fin n → ℝ} (hmono : StrictMono θ)
 /-- The `m`-th vertex along the Elnitsky border of `w : Equiv.Perm (Fin n)` with angles `θ`. -/
 noncomputable def angleBorderVertex (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (m : ℕ) : ℝ × ℝ :=
   ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < m), angleVec θ (w j)
+
 theorem angleBorderVertex_def (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (m : ℕ) :
     angleBorderVertex θ w m =
       ∑ j ∈ Finset.univ.filter (fun j : Fin n ↦ j.val < m), angleVec θ (w j) := rfl
+
 @[simp] theorem angleBorderVertex_zero (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
     angleBorderVertex θ w 0 = (0, 0) := by simp [angleBorderVertex_def]; rfl
 
@@ -114,14 +121,19 @@ theorem angleBorderVertex_n (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
 
 /-- Total height `∑ k : Fin n, sin (θ k)` of the generalized Elnitsky polygon for `θ`. -/
 noncomputable def angleMaxHeight (θ : Fin n → ℝ) : ℝ := ∑ k : Fin n, Real.sin (θ k)
+
 theorem angleMaxHeight_def (θ : Fin n → ℝ) : angleMaxHeight θ = ∑ k : Fin n, Real.sin (θ k) := rfl
+
 @[simp] theorem angleMaxHeight_zero (θ : Fin 0 → ℝ) : angleMaxHeight θ = 0 := by
   simp [angleMaxHeight]
+
 @[simp] theorem angleBorderVertex_n_snd (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
     (angleBorderVertex θ w n).2 = angleMaxHeight θ := by
   rw [angleBorderVertex_n, Prod.snd_sum, angleMaxHeight_def]; simp [angleVec_snd]
+
 theorem angleMaxHeight_nonneg {θ : Fin n → ℝ} (hIcc : ∀ k, θ k ∈ Set.Icc 0 Real.pi) :
     0 ≤ angleMaxHeight θ := Finset.sum_nonneg fun k _ ↦ Real.sin_nonneg_of_mem_Icc (hIcc k)
+
 theorem angleMaxHeight_pos {θ : Fin n → ℝ} (hn : 0 < n) (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi) :
     0 < angleMaxHeight θ :=
   Finset.sum_pos (fun k _ ↦ Real.sin_pos_of_mem_Ioo (hIoo k)) ⟨⟨0, hn⟩, Finset.mem_univ _⟩
@@ -156,6 +168,7 @@ theorem angleBorderVertex_snd_mem_Icc {θ : Fin n → ℝ} (w : Equiv.Perm (Fin 
 /-- The `i`-th closed segment of the generalized Elnitsky border of `w`. -/
 noncomputable def angleBorderEdge (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) :
     Set (ℝ × ℝ) := segment ℝ (angleBorderVertex θ w i.val) (angleBorderVertex θ w (i.val + 1))
+
 theorem angleBorderEdge_def (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) :
     angleBorderEdge θ w i =
       segment ℝ (angleBorderVertex θ w i.val) (angleBorderVertex θ w (i.val + 1)) := rfl
@@ -170,8 +183,10 @@ theorem mem_angleBorderEdge_iff {θ : Fin n → ℝ} {w : Equiv.Perm (Fin n)} {i
 /-- The generalized Elnitsky border of `w : Equiv.Perm (Fin n)` is the union of its `n` edges. -/
 noncomputable def angleBorder (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   ⋃ i : Fin n, angleBorderEdge θ w i
+
 theorem angleBorder_def (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
     angleBorder θ w = ⋃ i : Fin n, angleBorderEdge θ w i := rfl
+
 @[simp] theorem mem_angleBorder {θ : Fin n → ℝ} {w : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ angleBorder θ w ↔ ∃ i : Fin n, p ∈ angleBorderEdge θ w i := Set.mem_iUnion
 
@@ -187,9 +202,11 @@ theorem angleBorderVertex_mem_angleBorder {θ : Fin n → ℝ} (w : Equiv.Perm (
 noncomputable def angleEdgeHorizCoord (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n)
     (y : ℝ) : ℝ :=
   (angleBorderVertex θ w i.val).1 + (y - (angleBorderVertex θ w i.val).2) * angleSlope θ (w i)
+
 theorem angleEdgeHorizCoord_def (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) (y : ℝ) :
     angleEdgeHorizCoord θ w i y = (angleBorderVertex θ w i.val).1 +
       (y - (angleBorderVertex θ w i.val).2) * angleSlope θ (w i) := rfl
+
 @[simp] theorem angleEdgeHorizCoord_left (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) :
     angleEdgeHorizCoord θ w i (angleBorderVertex θ w i.val).2 =
       (angleBorderVertex θ w i.val).1 := by simp [angleEdgeHorizCoord]
@@ -235,6 +252,7 @@ noncomputable def angleHorizCoord (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) 
   if h : ∃ i : Fin n,
       y ∈ Set.Icc (angleBorderVertex θ w i.val).2 (angleBorderVertex θ w (i.val + 1)).2 then
     angleEdgeHorizCoord θ w h.choose y else 0
+
 theorem angleHorizCoord_def (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) (y : ℝ) :
     angleHorizCoord θ w y = if h : ∃ i : Fin n,
         y ∈ Set.Icc (angleBorderVertex θ w i.val).2 (angleBorderVertex θ w (i.val + 1)).2 then
@@ -433,17 +451,22 @@ theorem abs_angleHorizCoord_sub_angleHorizCoord_le {θ : Fin n → ℝ} (w : Equ
 /-- Border precedence: `u` lies everywhere weakly left of `v` on `[0, angleMaxHeight θ]`. -/
 def AngleBorderPrecedes (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) : Prop :=
   ∀ y ∈ Set.Icc 0 (angleMaxHeight θ), angleHorizCoord θ u y ≤ angleHorizCoord θ v y
+
 theorem angleBorderPrecedes_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     AngleBorderPrecedes θ u v =
       (∀ y ∈ Set.Icc 0 (angleMaxHeight θ), angleHorizCoord θ u y ≤ angleHorizCoord θ v y) := rfl
+
 theorem angleBorderPrecedes_iff (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     AngleBorderPrecedes θ u v ↔
       ∀ y ∈ Set.Icc 0 (angleMaxHeight θ), angleHorizCoord θ u y ≤ angleHorizCoord θ v y := Iff.rfl
+
 @[refl] theorem AngleBorderPrecedes.refl (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
     AngleBorderPrecedes θ w w := fun _ _ ↦ le_rfl
+
 @[trans] theorem AngleBorderPrecedes.trans {θ : Fin n → ℝ} {u v w : Equiv.Perm (Fin n)}
     (huv : AngleBorderPrecedes θ u v) (hvw : AngleBorderPrecedes θ v w) :
     AngleBorderPrecedes θ u w := fun y hy ↦ (huv y hy).trans (hvw y hy)
+
 theorem AngleBorderPrecedes.antisymm {θ : Fin n → ℝ} (hmono : StrictMono θ)
     (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi) {u v : Equiv.Perm (Fin n)}
     (huv : AngleBorderPrecedes θ u v) (hvu : AngleBorderPrecedes θ v u) : u = v := by
@@ -456,9 +479,11 @@ theorem AngleBorderPrecedes.antisymm {θ : Fin n → ℝ} (hmono : StrictMono θ
 noncomputable def anglePolygon (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   {p | p.2 ∈ Set.Icc 0 (angleMaxHeight θ) ∧
     angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 ≤ angleHorizCoord θ v p.2}
+
 theorem anglePolygon_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     anglePolygon θ u v = {p | p.2 ∈ Set.Icc 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 ≤ angleHorizCoord θ v p.2} := rfl
+
 @[simp] theorem mem_anglePolygon_iff {θ : Fin n → ℝ} {u v : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ anglePolygon θ u v ↔ p.2 ∈ Set.Icc 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 ≤ angleHorizCoord θ v p.2 := Iff.rfl
@@ -467,15 +492,19 @@ theorem anglePolygon_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
 noncomputable def anglePolygonInterior (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   {p | p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
     angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 < angleHorizCoord θ v p.2}
+
 theorem anglePolygonInterior_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     anglePolygonInterior θ u v = {p | p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 < angleHorizCoord θ v p.2} := rfl
+
 @[simp] theorem mem_anglePolygonInterior_iff {θ : Fin n → ℝ} {u v : Equiv.Perm (Fin n)}
     {p : ℝ × ℝ} : p ∈ anglePolygonInterior θ u v ↔ p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 ≤ p.1 ∧ p.1 < angleHorizCoord θ v p.2 := Iff.rfl
+
 @[simp] theorem anglePolygonInterior_self (θ : Fin n → ℝ) (w : Equiv.Perm (Fin n)) :
     anglePolygonInterior θ w w = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun _ h ↦ (h.2.1.trans_lt h.2.2).false
+
 theorem anglePolygonInterior_subset_anglePolygon (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     anglePolygonInterior θ u v ⊆ anglePolygon θ u v :=
   fun _ ⟨hy, h1, h2⟩ ↦ ⟨Set.Ioo_subset_Icc_self hy, h1, h2.le⟩
@@ -484,12 +513,15 @@ theorem anglePolygonInterior_subset_anglePolygon (θ : Fin n → ℝ) (u v : Equ
 noncomputable def strictAnglePolygonInterior (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     Set (ℝ × ℝ) := {p | p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
   angleHorizCoord θ u p.2 < p.1 ∧ p.1 < angleHorizCoord θ v p.2}
+
 theorem strictAnglePolygonInterior_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) :
     strictAnglePolygonInterior θ u v = {p | p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 < p.1 ∧ p.1 < angleHorizCoord θ v p.2} := rfl
+
 @[simp] theorem mem_strictAnglePolygonInterior_iff {θ : Fin n → ℝ} {u v : Equiv.Perm (Fin n)}
     {p : ℝ × ℝ} : p ∈ strictAnglePolygonInterior θ u v ↔ p.2 ∈ Set.Ioo 0 (angleMaxHeight θ) ∧
       angleHorizCoord θ u p.2 < p.1 ∧ p.1 < angleHorizCoord θ v p.2 := Iff.rfl
+
 theorem strictAnglePolygonInterior_subset_anglePolygonInterior (θ : Fin n → ℝ)
     (u v : Equiv.Perm (Fin n)) : strictAnglePolygonInterior θ u v ⊆ anglePolygonInterior θ u v :=
   fun _ ⟨hy, h1, h2⟩ ↦ ⟨hy, h1.le, h2⟩
@@ -512,8 +544,10 @@ theorem interior_anglePolygon_subset (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin
 /-- Two permutations `(u, v)` form an angle tile when both borders lie in `anglePolygon θ u v`. -/
 def IsAngleTile (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) : Prop :=
   angleBorder θ u ⊆ anglePolygon θ u v ∧ angleBorder θ v ⊆ anglePolygon θ u v
+
 theorem isAngleTile_def (θ : Fin n → ℝ) (u v : Equiv.Perm (Fin n)) : IsAngleTile θ u v =
     (angleBorder θ u ⊆ anglePolygon θ u v ∧ angleBorder θ v ⊆ anglePolygon θ u v) := rfl
+
 /-- Under `θ k ∈ (0, π)`, `(u, v)` forms a tile iff `AngleBorderPrecedes θ u v`. -/
 theorem isAngleTile_iff {θ : Fin n → ℝ} (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi)
     (u v : Equiv.Perm (Fin n)) : IsAngleTile θ u v ↔ AngleBorderPrecedes θ u v := by
@@ -526,13 +560,16 @@ theorem isAngleTile_iff {θ : Fin n → ℝ} (hIoo : ∀ k, θ k ∈ Set.Ioo 0 R
     exact ⟨hy, hx.ge, hx ▸ hprec p.2 hy⟩
   · obtain ⟨hy, hx⟩ := (mem_angleBorder_iff_angleHorizCoord v hIoo hn).mp hp
     exact ⟨hy, hx ▸ hprec p.2 hy, hx.le⟩
+
 @[refl] theorem IsAngleTile.refl {θ : Fin n → ℝ} (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi)
     (w : Equiv.Perm (Fin n)) : IsAngleTile θ w w :=
   (isAngleTile_iff hIoo w w).mpr (AngleBorderPrecedes.refl θ w)
+
 @[trans] theorem IsAngleTile.trans {θ : Fin n → ℝ} (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi)
     {u v w : Equiv.Perm (Fin n)} (huv : IsAngleTile θ u v) (hvw : IsAngleTile θ v w) :
     IsAngleTile θ u w := (isAngleTile_iff hIoo u w).mpr
   (((isAngleTile_iff hIoo u v).mp huv).trans ((isAngleTile_iff hIoo v w).mp hvw))
+
 theorem IsAngleTile.antisymm {θ : Fin n → ℝ} (hmono : StrictMono θ)
     (hIoo : ∀ k, θ k ∈ Set.Ioo 0 Real.pi) {u v : Equiv.Perm (Fin n)}
     (huv : IsAngleTile θ u v) (hvu : IsAngleTile θ v u) : u = v :=
@@ -547,8 +584,10 @@ section EquallySpaced
 /-- Equally-spaced angle sequence on `Fin n` with base angle `α`. -/
 noncomputable def edgeAngle (n : ℕ) (α : ℝ) (k : Fin n) : ℝ :=
   if n ≤ 1 then α else (k : ℝ) * (Real.pi - 2 * α) / (n - 1 : ℝ) + α
+
 theorem edgeAngle_def (n : ℕ) (α : ℝ) (k : Fin n) : edgeAngle n α k =
     if n ≤ 1 then α else (k : ℝ) * (Real.pi - 2 * α) / (n - 1 : ℝ) + α := rfl
+
 @[simp] theorem edgeAngle_one (α : ℝ) (k : Fin 1) : edgeAngle 1 α k = α := by simp [edgeAngle]
 
 private theorem edgeAngle_mem_Icc_of_le {n : ℕ} {α : ℝ} (hα : α ≤ Real.pi / 2) (k : Fin n) :
@@ -563,16 +602,19 @@ private theorem edgeAngle_mem_Icc_of_le {n : ℕ} {α : ℝ} (hα : α ≤ Real.
       (by nlinarith : (k : ℝ) * (Real.pi - 2 * α) ≤ (Real.pi - 2 * α) * (n - 1))
     have hnn : 0 ≤ (k : ℝ) * (Real.pi - 2 * α) / (n - 1) := by positivity
     exact ⟨by linarith, by linarith⟩
+
 /-- For `α ∈ [π / 4, π / 2)`, every `edgeAngle n α k` lies in `[π / 4, 3 * π / 4]`. -/
 theorem edgeAngle_mem_Icc_pi_div_four {n : ℕ} {α : ℝ}
     (hα : α ∈ Set.Ico (Real.pi / 4) (Real.pi / 2)) (k : Fin n) :
     edgeAngle n α k ∈ Set.Icc (Real.pi / 4) (3 * Real.pi / 4) :=
   have h := edgeAngle_mem_Icc_of_le hα.2.le k; ⟨hα.1.trans h.1, h.2.trans (by linarith [hα.1])⟩
+
 /-- For `α ∈ (0, π / 2)`, every `edgeAngle n α k` lies in `(0, π)`. -/
 theorem edgeAngle_mem_Ioo_zero_pi {n : ℕ} {α : ℝ}
     (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) (k : Fin n) : edgeAngle n α k ∈ Set.Ioo 0 Real.pi :=
   have h := edgeAngle_mem_Icc_of_le hα.2.le k
   ⟨lt_of_lt_of_le hα.1 h.1, lt_of_le_of_lt h.2 (by linarith [hα.1])⟩
+
 /-- For `α < π / 2`, `edgeAngle n α` is strictly increasing on `Fin n`. -/
 theorem strictMono_edgeAngle {n : ℕ} {α : ℝ} (hα : α < Real.pi / 2) :
     StrictMono (edgeAngle n α) := fun i j hij ↦ by
@@ -585,125 +627,172 @@ theorem strictMono_edgeAngle {n : ℕ} {α : ℝ} (hα : α < Real.pi / 2) :
 variable {n : ℕ}
 /-- Edge vector `(-cos (edgeAngle n α k), sin (edgeAngle n α k))` for base angle `α`. -/
 noncomputable def underlyingVec (α : ℝ) (k : Fin n) : ℝ × ℝ := angleVec (edgeAngle n α) k
+
 theorem underlyingVec_def (α : ℝ) (k : Fin n) :
     underlyingVec α k = angleVec (edgeAngle n α) k := rfl
+
 /-- Border vertex `m` of `w : Equiv.Perm (Fin n)` for the equally-spaced polygon at angle `α`. -/
 noncomputable def borderVertex (α : ℝ) (w : Equiv.Perm (Fin n)) (m : ℕ) : ℝ × ℝ :=
   angleBorderVertex (edgeAngle n α) w m
+
 theorem borderVertex_def (α : ℝ) (w : Equiv.Perm (Fin n)) (m : ℕ) :
     borderVertex α w m = angleBorderVertex (edgeAngle n α) w m := rfl
+
 @[simp] theorem borderVertex_zero (α : ℝ) (w : Equiv.Perm (Fin n)) :
     borderVertex α w 0 = (0, 0) := angleBorderVertex_zero _ w
+
 @[simp] theorem borderVertex_n_snd (α : ℝ) (w : Equiv.Perm (Fin n)) :
     (borderVertex α w n).2 = angleMaxHeight (edgeAngle n α) := angleBorderVertex_n_snd _ w
+
 /-- The `i`-th closed border edge of `w` in the equally-spaced Elnitsky polygon. -/
 noncomputable def borderEdge (α : ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) : Set (ℝ × ℝ) :=
   angleBorderEdge (edgeAngle n α) w i
+
 theorem borderEdge_def (α : ℝ) (w : Equiv.Perm (Fin n)) (i : Fin n) :
     borderEdge α w i = angleBorderEdge (edgeAngle n α) w i := rfl
+
 /-- The equally-spaced Elnitsky border of `w : Equiv.Perm (Fin n)`. -/
 noncomputable def border (α : ℝ) (w : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   angleBorder (edgeAngle n α) w
+
 theorem border_def (α : ℝ) (w : Equiv.Perm (Fin n)) :
     border α w = angleBorder (edgeAngle n α) w := rfl
+
 @[simp] theorem mem_border {α : ℝ} {w : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ border α w ↔ ∃ i : Fin n, p ∈ borderEdge α w i := mem_angleBorder
+
 /-- Total height of the equally-spaced Elnitsky `2n`-gon at base angle `α`. -/
 noncomputable def maxHeight (n : ℕ) (α : ℝ) : ℝ := angleMaxHeight (edgeAngle n α)
+
 theorem maxHeight_def (n : ℕ) (α : ℝ) : maxHeight n α = angleMaxHeight (edgeAngle n α) := rfl
+
 /-- Horizontal coordinate on `border α w` at height `y`. -/
 noncomputable def horizCoord (α : ℝ) (w : Equiv.Perm (Fin n)) (y : ℝ) : ℝ :=
   angleHorizCoord (edgeAngle n α) w y
+
 theorem horizCoord_def (α : ℝ) (w : Equiv.Perm (Fin n)) (y : ℝ) :
     horizCoord α w y = angleHorizCoord (edgeAngle n α) w y := rfl
+
 @[simp] theorem horizCoord_zero {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2))
     (w : Equiv.Perm (Fin n)) : horizCoord α w 0 = 0 :=
   angleHorizCoord_zero w (edgeAngle_mem_Ioo_zero_pi hα)
+
 /-- Border precedence for the equally-spaced Elnitsky polygon. -/
 def BorderPrecedes (α : ℝ) (u v : Equiv.Perm (Fin n)) : Prop :=
   AngleBorderPrecedes (edgeAngle n α) u v
+
 theorem borderPrecedes_def (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     BorderPrecedes α u v = AngleBorderPrecedes (edgeAngle n α) u v := rfl
+
 theorem borderPrecedes_iff (α : ℝ) (u v : Equiv.Perm (Fin n)) : BorderPrecedes α u v ↔
     ∀ y ∈ Set.Icc 0 (maxHeight n α), horizCoord α u y ≤ horizCoord α v y := Iff.rfl
+
 /-- Closed Elnitsky polygon bounded on the left by `u` and on the right by `v`. -/
 noncomputable def ePolygon (α : ℝ) (u v : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   anglePolygon (edgeAngle n α) u v
+
 theorem ePolygon_def (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     ePolygon α u v = anglePolygon (edgeAngle n α) u v := rfl
+
 @[simp] theorem mem_ePolygon_iff {α : ℝ} {u v : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ ePolygon α u v ↔ p.2 ∈ Set.Icc 0 (maxHeight n α) ∧
       horizCoord α u p.2 ≤ p.1 ∧ p.1 ≤ horizCoord α v p.2 := Iff.rfl
+
 /-- Standard Elnitsky polygon `P(w)` bounded on the left by `1` and on the right by `w`. -/
 noncomputable def ePolygonId (α : ℝ) (w : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) := ePolygon α 1 w
+
 theorem ePolygonId_def (α : ℝ) (w : Equiv.Perm (Fin n)) : ePolygonId α w = ePolygon α 1 w := rfl
+
 /-- Half-open tiling interior of `ePolygon α u v`. -/
 noncomputable def ePolygonInterior (α : ℝ) (u v : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   anglePolygonInterior (edgeAngle n α) u v
+
 theorem ePolygonInterior_def (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     ePolygonInterior α u v = anglePolygonInterior (edgeAngle n α) u v := rfl
+
 @[simp] theorem mem_ePolygonInterior_iff {α : ℝ} {u v : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ ePolygonInterior α u v ↔ p.2 ∈ Set.Ioo 0 (maxHeight n α) ∧
       horizCoord α u p.2 ≤ p.1 ∧ p.1 < horizCoord α v p.2 := Iff.rfl
+
 @[simp] theorem ePolygonInterior_self (α : ℝ) (w : Equiv.Perm (Fin n)) :
     ePolygonInterior α w w = ∅ := anglePolygonInterior_self _ _
+
 theorem ePolygonInterior_subset_ePolygon (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     ePolygonInterior α u v ⊆ ePolygon α u v := anglePolygonInterior_subset_anglePolygon _ u v
+
 /-- Strict open interior of `ePolygon α u v`. -/
 noncomputable def strictEPolygonInterior (α : ℝ) (u v : Equiv.Perm (Fin n)) : Set (ℝ × ℝ) :=
   strictAnglePolygonInterior (edgeAngle n α) u v
+
 theorem strictEPolygonInterior_def (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     strictEPolygonInterior α u v = strictAnglePolygonInterior (edgeAngle n α) u v := rfl
+
 @[simp] theorem mem_strictEPolygonInterior_iff {α : ℝ} {u v : Equiv.Perm (Fin n)} {p : ℝ × ℝ} :
     p ∈ strictEPolygonInterior α u v ↔ p.2 ∈ Set.Ioo 0 (maxHeight n α) ∧
       horizCoord α u p.2 < p.1 ∧ p.1 < horizCoord α v p.2 := Iff.rfl
+
 theorem strictEPolygonInterior_subset_ePolygonInterior (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     strictEPolygonInterior α u v ⊆ ePolygonInterior α u v :=
   strictAnglePolygonInterior_subset_anglePolygonInterior _ u v
+
 theorem interior_ePolygon_subset (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     interior (ePolygon α u v) ⊆ strictEPolygonInterior α u v :=
   interior_anglePolygon_subset (edgeAngle n α) u v
+
 /-- Equally-spaced tile relation `(u, v)`: both borders lie in `ePolygon α u v`. -/
 def IsTile (α : ℝ) (u v : Equiv.Perm (Fin n)) : Prop := IsAngleTile (edgeAngle n α) u v
+
 theorem isTile_def (α : ℝ) (u v : Equiv.Perm (Fin n)) :
     IsTile α u v = IsAngleTile (edgeAngle n α) u v := rfl
+
 theorem isTile_iff {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) (u v : Equiv.Perm (Fin n)) :
     IsTile α u v ↔ BorderPrecedes α u v := isAngleTile_iff (edgeAngle_mem_Ioo_zero_pi hα) u v
+
 theorem horizCoord_vertex {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) (w : Equiv.Perm (Fin n))
     (hn : 0 < n) {m : ℕ} (hm : m ≤ n) :
     horizCoord α w (borderVertex α w m).2 = (borderVertex α w m).1 :=
   angleHorizCoord_vertex w (edgeAngle_mem_Ioo_zero_pi hα) hn hm
+
 theorem mem_border_iff_horizCoord {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2))
     (w : Equiv.Perm (Fin n)) (hn : 0 < n) {p : ℝ × ℝ} :
     p ∈ border α w ↔ p.2 ∈ Set.Icc 0 (maxHeight n α) ∧ p.1 = horizCoord α w p.2 :=
   mem_angleBorder_iff_angleHorizCoord w (edgeAngle_mem_Ioo_zero_pi hα) hn
+
 /-- Injectivity of the equally-spaced border map `w ↦ border α w` for `α ∈ (0, π / 2)`. -/
 theorem border_injective {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) :
     Function.Injective (border (n := n) α) :=
   angleBorder_injective (strictMono_edgeAngle hα.2) (edgeAngle_mem_Ioo_zero_pi hα)
+
 theorem continuousOn_horizCoord {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2))
     (w : Equiv.Perm (Fin n)) : ContinuousOn (horizCoord α w) (Set.Icc 0 (maxHeight n α)) :=
   continuousOn_angleHorizCoord w (edgeAngle_mem_Ioo_zero_pi hα)
+
 /-- `1`-Lipschitz continuity on `[0, maxHeight n α]` for `α ∈ [π / 4, π / 2)`. -/
 theorem abs_horizCoord_sub_horizCoord_le {α : ℝ}
     (hα : α ∈ Set.Ico (Real.pi / 4) (Real.pi / 2)) (w : Equiv.Perm (Fin n))
     {y₁ y₂ : ℝ} (hy₁ : y₁ ∈ Set.Icc 0 (maxHeight n α)) (hy₂ : y₂ ∈ Set.Icc 0 (maxHeight n α)) :
     |horizCoord α w y₁ - horizCoord α w y₂| ≤ |y₁ - y₂| :=
   abs_angleHorizCoord_sub_angleHorizCoord_le w (edgeAngle_mem_Icc_pi_div_four hα) hy₁ hy₂
+
 @[refl] theorem BorderPrecedes.refl (α : ℝ) (w : Equiv.Perm (Fin n)) : BorderPrecedes α w w :=
   AngleBorderPrecedes.refl _ w
+
 @[trans] theorem BorderPrecedes.trans {α : ℝ} {u v w : Equiv.Perm (Fin n)}
     (huv : BorderPrecedes α u v) (hvw : BorderPrecedes α v w) : BorderPrecedes α u w :=
   AngleBorderPrecedes.trans huv hvw
+
 theorem BorderPrecedes.antisymm {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2))
     {u v : Equiv.Perm (Fin n)} (huv : BorderPrecedes α u v) (hvu : BorderPrecedes α v u) :
     u = v := AngleBorderPrecedes.antisymm (strictMono_edgeAngle hα.2)
   (edgeAngle_mem_Ioo_zero_pi hα) huv hvu
+
 @[refl] theorem IsTile.refl {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) (w : Equiv.Perm (Fin n)) :
     IsTile α w w := IsAngleTile.refl (edgeAngle_mem_Ioo_zero_pi hα) w
+
 @[trans] theorem IsTile.trans {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2))
     {u v w : Equiv.Perm (Fin n)} (huv : IsTile α u v) (hvw : IsTile α v w) : IsTile α u w :=
   IsAngleTile.trans (edgeAngle_mem_Ioo_zero_pi hα) huv hvw
+
 theorem IsTile.antisymm {α : ℝ} (hα : α ∈ Set.Ioo 0 (Real.pi / 2)) {u v : Equiv.Perm (Fin n)}
     (huv : IsTile α u v) (hvu : IsTile α v u) : u = v :=
   IsAngleTile.antisymm (strictMono_edgeAngle hα.2) (edgeAngle_mem_Ioo_zero_pi hα) huv hvu
@@ -770,9 +859,11 @@ theorem borderPrecedes_one_swap_witness :
   rw [borderPrecedes_iff, fin2_geom.2.2.1]; intro y hy
   rw [fin2_hc _ hy.1 hy.2, fin2_hc _ hy.1 hy.2]
   simp [fin2_geom.2.2.2.1, fin2_geom.2.2.2.2, fin2_v]; split_ifs <;> linarith [hy.1, hy.2]
+
 /-- Positive tile witness on `Equiv.Perm (Fin 2)` at `α = π / 4`. -/
 theorem isTile_one_swap_witness : IsTile (Real.pi / 4) (1 : Equiv.Perm (Fin 2)) (Equiv.swap 0 1) :=
   (isTile_iff ⟨by positivity, by linarith [Real.pi_pos]⟩ _ _).mpr borderPrecedes_one_swap_witness
+
 /-- Negative witness on `Equiv.Perm (Fin 2)` at `α = π / 4`. -/
 theorem not_borderPrecedes_swap_one_witness :
     ¬ BorderPrecedes (Real.pi / 4) (Equiv.swap (0 : Fin 2) 1) 1 := fun h ↦ by
@@ -784,6 +875,7 @@ theorem not_borderPrecedes_swap_one_witness :
   rw [fin2_v] at h1 hs; simp only [Equiv.Perm.one_apply, Equiv.swap_apply_left, ite_true,
     Fin.one_eq_zero_iff, Nat.reduceEqDiff, ite_false] at h1 hs
   rw [h1, hs] at hle; have : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num); linarith
+
 /-- Negative tile witness on `Equiv.Perm (Fin 2)` at `α = π / 4`. -/
 theorem not_isTile_swap_one_witness : ¬ IsTile (Real.pi / 4) (Equiv.swap (0 : Fin 2) 1) 1 :=
   (isTile_iff ⟨by positivity, by linarith [Real.pi_pos]⟩ _ _).not.mpr

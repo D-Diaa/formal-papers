@@ -128,6 +128,7 @@ instance instMul : Mul ExtendedBicyclic where
 
 @[simp, grind =] lemma mul_left (x y : ExtendedBicyclic) :
     (x * y).left = x.left + y.left - min x.right y.left := rfl
+
 @[simp, grind =] lemma mul_right (x y : ExtendedBicyclic) :
     (x * y).right = x.right + y.right - min x.right y.left := rfl
 
@@ -165,8 +166,11 @@ instance instStar : Star ExtendedBicyclic where
 
 /-- Definitional expansion of `star` on `ExtendedBicyclic`. -/
 lemma star_def (x : ExtendedBicyclic) : star x = ⟨x.right, x.left⟩ := rfl
+
 @[simp, grind =] lemma star_left (x : ExtendedBicyclic) : (star x).left = x.right := rfl
+
 @[simp, grind =] lemma star_right (x : ExtendedBicyclic) : (star x).right = x.left := rfl
+
 @[simp, grind =] lemma star_mk (i j : ℤ) : star (⟨i, j⟩ : ExtendedBicyclic) = ⟨j, i⟩ := rfl
 
 /-- Involutive anti-automorphism structure on `ExtendedBicyclic`. -/
@@ -229,14 +233,19 @@ theorem not_exists_right_id : ¬ ∃ e : ExtendedBicyclic, ∀ x : ExtendedBicyc
 semigroup. -/
 @[expose]
 def idem (i : ℤ) : ExtendedBicyclic := ⟨i, i⟩
+
 /-- Definitional expansion of `ExtendedBicyclic.idem`. -/
 lemma idem_def (i : ℤ) : idem i = ⟨i, i⟩ := rfl
+
 @[simp, grind =] lemma idem_left (i : ℤ) : (idem i).left = i := rfl
+
 @[simp, grind =] lemma idem_right (i : ℤ) : (idem i).right = i := rfl
+
 @[simp, grind =] theorem star_idem (i : ℤ) : star (idem i) = idem i := rfl
 
 /-- The diagonal map `idem : ℤ → ExtendedBicyclic` is injective. -/
 theorem idem_injective : Function.Injective idem := fun _ _ h ↦ congrArg left h
+
 @[simp, grind =] theorem idem_inj {i j : ℤ} : idem i = idem j ↔ i = j := idem_injective.eq_iff
 
 /-- Right-source idempotent in $\mathcal{C}_{\mathbb{Z}}$: $(i, j)(i, j)^* = (i, i)$. -/
@@ -310,6 +319,7 @@ def idemOrderIso : ℤᵒᵈ ≃o IdempotentPoset ExtendedBicyclic where
 
 @[simp, grind =] lemma idemOrderIso_apply (i : ℤᵒᵈ) :
     (idemOrderIso i).val = idem (OrderDual.ofDual i) := rfl
+
 @[simp, grind =] lemma idemOrderIso_symm_apply (e : IdempotentPoset ExtendedBicyclic) :
     idemOrderIso.symm e = OrderDual.toDual e.val.left := rfl
 
@@ -413,6 +423,7 @@ def bicyclicEmbedding : BicyclicMonoid →ₙ* ExtendedBicyclic where
 
 @[simp, grind =] lemma bicyclicEmbedding_apply (x : BicyclicMonoid) :
     bicyclicEmbedding x = ⟨x.left, x.right⟩ := rfl
+
 @[simp, grind =] lemma bicyclicEmbedding_mk (m n : ℕ) :
     bicyclicEmbedding ⟨m, n⟩ = ⟨m, n⟩ := rfl
 
@@ -502,6 +513,7 @@ noncomputable def maxGroupQuotientMulEquivInt :
 @[simp, grind =] lemma maxGroupQuotientMulEquivInt_mk (x : ExtendedBicyclic) :
     maxGroupQuotientMulEquivInt (InverseSemigroup.mkMaxGroupQuotient x) =
       Multiplicative.ofAdd (x.left - x.right) := rfl
+
 @[simp, grind =] lemma maxGroupQuotientMulEquivInt_symm_ofAdd (z : ℤ) :
     maxGroupQuotientMulEquivInt.symm (Multiplicative.ofAdd z) =
       InverseSemigroup.mkMaxGroupQuotient ⟨z, 0⟩ := rfl
@@ -538,10 +550,13 @@ def translate (α β : ℤ) (x : ExtendedBicyclic) : ExtendedBicyclic :=
 /-- Definitional expansion of `ExtendedBicyclic.translate`. -/
 lemma translate_def (α β : ℤ) (x : ExtendedBicyclic) :
     translate α β x = ⟨x.left + α, x.right + β⟩ := rfl
+
 @[simp, grind =] lemma translate_left (α β : ℤ) (x : ExtendedBicyclic) :
     (translate α β x).left = x.left + α := rfl
+
 @[simp, grind =] lemma translate_right (α β : ℤ) (x : ExtendedBicyclic) :
     (translate α β x).right = x.right + β := rfl
+
 @[simp, grind =] lemma translate_mk (α β i j : ℤ) :
     translate α β ⟨i, j⟩ = ⟨i + α, j + β⟩ := rfl
 
@@ -588,6 +603,7 @@ def translateEquiv (α : ℤ) : ExtendedBicyclic ≃* ExtendedBicyclic where
 
 @[simp, grind =] lemma translateEquiv_apply (α : ℤ) (x : ExtendedBicyclic) :
     translateEquiv α x = translate α α x := rfl
+
 @[simp, grind =] lemma translateEquiv_symm_apply (α : ℤ) (x : ExtendedBicyclic) :
     (translateEquiv α).symm x = translate (-α) (-α) x := rfl
 

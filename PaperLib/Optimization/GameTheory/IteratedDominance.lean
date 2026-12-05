@@ -68,19 +68,23 @@ def StrictDominatesRel (H : ∀ i, Set (X i)) (u : ι → (∀ j, X j) → β) (
   (∀ j, j ≠ i → (H j).Nonempty) ∧
     ∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
       u i (Function.update s i x) < u i (Function.update s i y)
+
 /-- Definitional equality for `StrictDominatesRel`. -/
 theorem strictDominatesRel_def (H : ∀ i, Set (X i)) (u : ι → (∀ j, X j) → β) (i : ι) (y x : X i) :
     StrictDominatesRel H u i y x = ((∀ j, j ≠ i → (H j).Nonempty) ∧
       ∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
         u i (Function.update s i x) < u i (Function.update s i y)) := rfl
+
 /-- Logical characterization of `StrictDominatesRel`. -/
 @[simp, grind =] theorem strictDominatesRel_iff {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {y x : X i} : StrictDominatesRel H u i y x ↔ (∀ j, j ≠ i → (H j).Nonempty) ∧
       ∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
         u i (Function.update s i x) < u i (Function.update s i y) := Iff.rfl
+
 /-- Opponent nonemptiness extracted from `StrictDominatesRel`. -/
 theorem StrictDominatesRel.nonempty_opp {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {y x : X i} (h : StrictDominatesRel H u i y x) {j : ι} (hj : j ≠ i) : (H j).Nonempty := h.1 j hj
+
 /-- Strict payoff inequality extracted from `StrictDominatesRel`. -/
 theorem StrictDominatesRel.lt_of_mem {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {y x : X i} (h : StrictDominatesRel H u i y x) {s : ∀ j, X j} (hs : ∀ j, j ≠ i → s j ∈ H j) :
@@ -91,14 +95,17 @@ theorem StrictDominatesRel.lt_of_mem {H : ∀ i, Set (X i)} {u : ι → (∀ j, 
 def WeaklyDominatesRel (H : ∀ i, Set (X i)) (u : ι → (∀ j, X j) → β) (i : ι) (y x : X i) : Prop :=
   ∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
     u i (Function.update s i x) ≤ u i (Function.update s i y)
+
 /-- Definitional equality for `WeaklyDominatesRel`. -/
 theorem weaklyDominatesRel_def (H : ∀ i, Set (X i)) (u : ι → (∀ j, X j) → β) (i : ι) (y x : X i) :
     WeaklyDominatesRel H u i y x = (∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
       u i (Function.update s i x) ≤ u i (Function.update s i y)) := rfl
+
 /-- Logical characterization of `WeaklyDominatesRel`. -/
 @[simp, grind =] theorem weaklyDominatesRel_iff {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {y x : X i} : WeaklyDominatesRel H u i y x ↔ ∀ s : ∀ j, X j, (∀ j, j ≠ i → s j ∈ H j) →
       u i (Function.update s i x) ≤ u i (Function.update s i y) := Iff.rfl
+
 /-- Weak payoff inequality extracted from `WeaklyDominatesRel`. -/
 theorem WeaklyDominatesRel.le_of_mem {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {y x : X i} (h : WeaklyDominatesRel H u i y x) {s : ∀ j, X j} (hs : ∀ j, j ≠ i → s j ∈ H j) :
@@ -109,6 +116,7 @@ theorem StrictDominatesRel.strictlyDominatesOn {H : ∀ i, Set (X i)} {u : ι �
     {i : ι} {y x : X i} (h : StrictDominatesRel H u i y x) (hy : y ∈ H i) (hx : x ∈ H i) :
     StrictlyDominatesOn H u i y x :=
   strictlyDominatesOn_iff.mpr ⟨hy, hx, fun _ hs ↦ h.lt_of_mem fun j _ ↦ hs j trivial⟩
+
 /-- `StrictlyDominatesOn` implies `StrictDominatesRel` when opponent sets are nonempty. -/
 theorem StrictlyDominatesOn.strictDominatesRel {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {y x : X i} (h : StrictlyDominatesOn H u i y x) (hne : ∀ j, j ≠ i → (H j).Nonempty) :
@@ -119,6 +127,7 @@ theorem StrictlyDominatesOn.strictDominatesRel {H : ∀ i, Set (X i)} {u : ι �
     · subst hji; simpa only [Function.update_self] using h.1
     · simpa only [Function.update_of_ne hji] using hs j hji
   simpa only [Function.update_idem] using h.2.2 (Function.update s i y) hs'
+
 /-- Equivalence between `StrictDominatesRel` and `StrictlyDominatesOn`. -/
 theorem strictDominatesRel_iff_strictlyDominatesOn {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {y x : X i} (hy : y ∈ H i) (hx : x ∈ H i) (hne : ∀ j, j ≠ i → (H j).Nonempty) :
@@ -138,49 +147,60 @@ private lemma exists_opp_mem {H : ∀ i, Set (X i)} {i : ι} (x₀ : X i)
 theorem StrictDominatesRel.irrefl {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {x : X i} : ¬ StrictDominatesRel H u i x x := fun h ↦
   let ⟨_, hs⟩ := exists_opp_mem x h.1; lt_irrefl _ (h.lt_of_mem hs)
+
 /-- `StrictDominatesRel` is asymmetric. -/
 theorem StrictDominatesRel.asymm {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι} {y x : X i}
     (h : StrictDominatesRel H u i y x) : ¬ StrictDominatesRel H u i x y := fun h' ↦
   let ⟨_, hs⟩ := exists_opp_mem x h.1; lt_asymm (h.lt_of_mem hs) (h'.lt_of_mem hs)
+
 /-- `StrictDominatesRel` is transitive. -/
 theorem StrictDominatesRel.trans {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {z y x : X i} (hzy : StrictDominatesRel H u i z y) (hyx : StrictDominatesRel H u i y x) :
     StrictDominatesRel H u i z x := ⟨hzy.1, fun _ hs ↦ (hyx.lt_of_mem hs).trans (hzy.lt_of_mem hs)⟩
+
 /-- Strict dominance relative to $H$ implies weak dominance relative to $H$. -/
 theorem StrictDominatesRel.weaklyDominatesRel {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {y x : X i} (h : StrictDominatesRel H u i y x) : WeaklyDominatesRel H u i y x :=
   fun _ hs ↦ (h.lt_of_mem hs).le
+
 /-- `WeaklyDominatesRel` is reflexive. -/
 theorem WeaklyDominatesRel.refl {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι} {x : X i} :
     WeaklyDominatesRel H u i x x := fun _ _ ↦ le_rfl
+
 /-- `WeaklyDominatesRel` is transitive. -/
 theorem WeaklyDominatesRel.trans {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {z y x : X i} (hzy : WeaklyDominatesRel H u i z y) (hyx : WeaklyDominatesRel H u i y x) :
     WeaklyDominatesRel H u i z x := fun _ hs ↦ (hyx.le_of_mem hs).trans (hzy.le_of_mem hs)
+
 /-- Strict dominance followed by weak dominance yields strict dominance. -/
 theorem StrictDominatesRel.trans_weakly {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {z y x : X i} (hzy : StrictDominatesRel H u i z y) (hyx : WeaklyDominatesRel H u i y x) :
     StrictDominatesRel H u i z x :=
   ⟨hzy.1, fun _ hs ↦ (hyx.le_of_mem hs).trans_lt (hzy.lt_of_mem hs)⟩
+
 /-- Weak dominance followed by strict dominance yields strict dominance. -/
 theorem WeaklyDominatesRel.trans_strict {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {z y x : X i} (hzy : WeaklyDominatesRel H u i z y) (hyx : StrictDominatesRel H u i y x) :
     StrictDominatesRel H u i z x :=
   ⟨hyx.1, fun _ hs ↦ (hyx.lt_of_mem hs).trans_le (hzy.le_of_mem hs)⟩
+
 /-- `StrictDominatesRel` is antitone in $H$ when $H'_{-i}$ is nonempty. -/
 theorem StrictDominatesRel.mono {H H' : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {y x : X i} (h : StrictDominatesRel H u i y x) (hsub : ∀ j, j ≠ i → H' j ⊆ H j)
     (hne : ∀ j, j ≠ i → (H' j).Nonempty) : StrictDominatesRel H' u i y x :=
   ⟨hne, fun _ hs ↦ h.lt_of_mem fun j hj ↦ hsub j hj (hs j hj)⟩
+
 /-- `WeaklyDominatesRel` is antitone in $H$. -/
 theorem WeaklyDominatesRel.mono {H H' : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β} {i : ι}
     {y x : X i} (h : WeaklyDominatesRel H u i y x) (hsub : ∀ j, j ≠ i → H' j ⊆ H j) :
     WeaklyDominatesRel H' u i y x := fun _ hs ↦ h.le_of_mem fun j hj ↦ hsub j hj (hs j hj)
+
 /-- A strictly dominated strategy is never a constrained best response on $H$. -/
 theorem StrictDominatesRel.not_isBestResponseOn {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {s : ∀ j, X j} {y x : X i} (hdom : StrictDominatesRel H u i y x) (hy : y ∈ H i)
     (hs : ∀ j, j ≠ i → s j ∈ H j) : ¬ IsBestResponseOn H u i s x := fun hbr ↦
   not_lt_of_ge ((isBestResponseOn_iff.mp hbr).2 y hy) (hdom.lt_of_mem hs)
+
 /-- No constrained pure Nash equilibrium on $H$ plays a strictly dominated strategy. -/
 theorem StrictDominatesRel.ne_of_isNashEquilibriumOn {H : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → β}
     {i : ι} {s : ∀ j, X j} {y x : X i} (hdom : StrictDominatesRel H u i y x) (hy : y ∈ H i)
@@ -199,20 +219,25 @@ variable {ι : Type*} {X : ι → Type*} {β : Type*} [DecidableEq ι] [Preorder
 /-- Dufwenberg–Stegeman pure reduction $G \to H$. -/
 def IsPureReduction (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) : Prop :=
   (∀ i, H i ⊆ G i) ∧ ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ G i, StrictDominatesRel G u i y x
+
 /-- Definitional equality for `IsPureReduction`. -/
 theorem isPureReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) :
     IsPureReduction u G H = ((∀ i, H i ⊆ G i) ∧
       ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ G i, StrictDominatesRel G u i y x) := rfl
+
 /-- Logical characterization of `IsPureReduction`. -/
 @[simp, grind =] theorem isPureReduction_iff {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)} :
     IsPureReduction u G H ↔ (∀ i, H i ⊆ G i) ∧
       ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ G i, StrictDominatesRel G u i y x := Iff.rfl
+
 /-- Reflexivity of `IsPureReduction` ($G \to G$). -/
 theorem IsPureReduction.refl (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) :
     IsPureReduction u G G := ⟨fun _ ↦ Set.Subset.rfl, fun _ _ hx hnx ↦ (hnx hx).elim⟩
+
 /-- Coordinatewise inclusion $H_i \subseteq G_i$ from `IsPureReduction u G H`. -/
 theorem IsPureReduction.subset {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     (h : IsPureReduction u G H) (i : ι) : H i ⊆ G i := h.1 i
+
 /-- Constrained pure Nash equilibria on $G$ remain equilibria on any pure reduction $H$. -/
 theorem IsPureReduction.isNashEquilibriumOn {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     {s : ∀ j, X j} (h : IsPureReduction u G H) (hne : IsNashEquilibriumOn G u s) :
@@ -225,10 +250,12 @@ theorem IsPureReduction.isNashEquilibriumOn {u : ι → (∀ j, X j) → β} {G 
 /-- Fast pure reduction: $G \to H$ deleting every strategy strictly dominated relative to $G$. -/
 def IsFastPureReduction (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) : Prop :=
   IsPureReduction u G H ∧ ∀ i, ∀ y ∈ G i, ∀ x ∈ G i, StrictDominatesRel G u i y x → x ∉ H i
+
 /-- Definitional equality for `IsFastPureReduction`. -/
 theorem isFastPureReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) :
     IsFastPureReduction u G H = (IsPureReduction u G H ∧
       ∀ i, ∀ y ∈ G i, ∀ x ∈ G i, StrictDominatesRel G u i y x → x ∉ H i) := rfl
+
 /-- Logical characterization of `IsFastPureReduction`. -/
 @[simp, grind =] theorem isFastPureReduction_iff {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)} :
     IsFastPureReduction u G H ↔ IsPureReduction u G H ∧
@@ -237,22 +264,27 @@ theorem isFastPureReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, S
 /-- Canonical one-step fast pure reduction deleting all strategies strictly dominated in $G$. -/
 def fastPureReduction (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) (i : ι) : Set (X i) :=
   {x ∈ G i | ¬ ∃ y ∈ G i, StrictDominatesRel G u i y x}
+
 /-- Definitional equality for `fastPureReduction`. -/
 theorem fastPureReduction_def (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) (i : ι) :
     fastPureReduction u G i = {x ∈ G i | ¬ ∃ y ∈ G i, StrictDominatesRel G u i y x} := rfl
+
 /-- Membership characterization for `fastPureReduction`. -/
 @[simp, grind =] theorem mem_fastPureReduction_iff {u : ι → (∀ j, X j) → β} {G : ∀ i, Set (X i)}
     {i : ι} {x : X i} :
     x ∈ fastPureReduction u G i ↔ x ∈ G i ∧ ¬ ∃ y ∈ G i, StrictDominatesRel G u i y x := Iff.rfl
+
 /-- `fastPureReduction u G i` is a subset of `G i`. -/
 theorem fastPureReduction_subset (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) (i : ι) :
     fastPureReduction u G i ⊆ G i := fun _ hx ↦ hx.1
+
 /-- `fastPureReduction u G` satisfies `IsFastPureReduction u G`. -/
 theorem isFastPureReduction_fastPureReduction (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) :
     IsFastPureReduction u G (fastPureReduction u G) :=
   ⟨⟨fastPureReduction_subset u G, fun _ _ hx hnx ↦
       by rw [mem_fastPureReduction_iff] at hnx; push Not at hnx; exact hnx hx⟩,
     fun _ _ hy _ _ hdom hxmem ↦ hxmem.2 ⟨_, hy, hdom⟩⟩
+
 /-- Any fast pure reduction of $G$ equals `fastPureReduction u G`. -/
 theorem IsFastPureReduction.eq_fastPureReduction {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     (h : IsFastPureReduction u G H) : H = fastPureReduction u G :=
@@ -264,10 +296,12 @@ theorem IsFastPureReduction.eq_fastPureReduction {u : ι → (∀ j, X j) → β
 def IsIteratedPureReduction (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) : Prop :=
   ∃ A : ℕ → ∀ i, Set (X i),
     A 0 = G ∧ (∀ t, IsPureReduction u (A t) (A (t + 1))) ∧ ∀ i, H i = ⋂ t, A t i
+
 /-- Definitional equality for `IsIteratedPureReduction`. -/
 theorem isIteratedPureReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) :
     IsIteratedPureReduction u G H = (∃ A : ℕ → ∀ i, Set (X i),
       A 0 = G ∧ (∀ t, IsPureReduction u (A t) (A (t + 1))) ∧ ∀ i, H i = ⋂ t, A t i) := rfl
+
 /-- Logical characterization of `IsIteratedPureReduction`. -/
 @[grind =] theorem isIteratedPureReduction_iff {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)} :
     IsIteratedPureReduction u G H ↔ ∃ A : ℕ → ∀ i, Set (X i),
@@ -293,14 +327,17 @@ private lemma oneStep_reduction_seq {u : ι → (∀ j, X j) → β} {G H : ∀ 
 theorem IsIteratedPureReduction.refl (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) :
     IsIteratedPureReduction u G G :=
   ⟨fun _ ↦ G, rfl, fun _ ↦ IsPureReduction.refl u G, fun i ↦ (Set.iInter_const (G i)).symm⟩
+
 /-- Coordinatewise inclusion $H_i \subseteq G_i$ for $G \to^* H$. -/
 theorem IsIteratedPureReduction.subset {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     (h : IsIteratedPureReduction u G H) (i : ι) : H i ⊆ G i :=
   let ⟨A, hA0, _, hAi⟩ := h; hAi i ▸ hA0 ▸ Set.iInter_subset (fun t ↦ A t i) 0
+
 /-- Every one-step pure reduction $G \to H$ is an iterated pure reduction $G \to^* H$. -/
 theorem IsIteratedPureReduction.of_isPureReduction {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     (h : IsPureReduction u G H) : IsIteratedPureReduction u G H :=
   ⟨fun t ↦ if t = 0 then G else H, rfl, (oneStep_reduction_seq h).1, (oneStep_reduction_seq h).2⟩
+
 /-- Prepending $G \to H$ to $H \to^* K$ yields $G \to^* K$. -/
 theorem IsIteratedPureReduction.of_isPureReduction_trans {u : ι → (∀ j, X j) → β}
     {G H K : ∀ i, Set (X i)} (hGH : IsPureReduction u G H) (hHK : IsIteratedPureReduction u H K) :
@@ -313,6 +350,7 @@ theorem IsIteratedPureReduction.of_isPureReduction_trans {u : ι → (∀ j, X j
   · cases t with
     | zero => exact (hHKsub i).trans (hGH.subset i)
     | succ n => exact hAi i ▸ Set.iInter_subset (fun m ↦ A m i) n
+
 /-- Constrained pure Nash equilibria on $G$ persist on any iterated pure reduction $H$. -/
 theorem IsIteratedPureReduction.isNashEquilibriumOn {u : ι → (∀ j, X j) → β}
     {G H : ∀ i, Set (X i)} {s : ∀ j, X j} (h : IsIteratedPureReduction u G H)
@@ -329,14 +367,17 @@ theorem IsIteratedPureReduction.isNashEquilibriumOn {u : ι → (∀ j, X j) →
 /-- Maximal iterated pure reduction: $G \to^* H$ and no nontrivial $H \to H'$ exists. -/
 def IsMaximalPureReduction (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) : Prop :=
   IsIteratedPureReduction u G H ∧ ∀ H', IsPureReduction u H H' → H' = H
+
 /-- Definitional equality for `IsMaximalPureReduction`. -/
 theorem isMaximalPureReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) :
     IsMaximalPureReduction u G H =
       (IsIteratedPureReduction u G H ∧ ∀ H', IsPureReduction u H H' → H' = H) := rfl
+
 /-- Logical characterization of `IsMaximalPureReduction`. -/
 @[grind =] theorem isMaximalPureReduction_iff {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)} :
     IsMaximalPureReduction u G H ↔
       IsIteratedPureReduction u G H ∧ ∀ H', IsPureReduction u H H' → H' = H := Iff.rfl
+
 /-- No strategy in a maximal reduction $H$ is strictly dominated relative to $H$ by $y \in H_i$. -/
 theorem IsMaximalPureReduction.not_strictDominatesRel {u : ι → (∀ j, X j) → β}
     {G H : ∀ i, Set (X i)} (h : IsMaximalPureReduction u G H) {i : ι} {y x : X i}
@@ -353,6 +394,7 @@ theorem IsMaximalPureReduction.not_strictDominatesRel {u : ι → (∀ j, X j) �
   have hmem : x ∈ H' i := (h.2 H' hred) ▸ hx
   simp only [H', Function.update_self, Set.mem_sdiff, Set.mem_singleton_iff, not_true_eq_false,
     and_false] at hmem
+
 /-- Maximal iterated pure reductions are characterized by absence of internal strict dominance. -/
 theorem isMaximalPureReduction_iff_no_strictDominatesRel {u : ι → (∀ j, X j) → β}
     {G H : ∀ i, Set (X i)} : IsMaximalPureReduction u G H ↔ IsIteratedPureReduction u G H ∧
@@ -360,6 +402,7 @@ theorem isMaximalPureReduction_iff_no_strictDominatesRel {u : ι → (∀ j, X j
   ⟨fun h ↦ ⟨h.1, fun _ _ hy _ hx ↦ h.not_strictDominatesRel hy hx⟩,
     fun ⟨h1, h2⟩ ↦ ⟨h1, fun _ hred ↦ funext fun i ↦ Set.Subset.antisymm (hred.subset i)
       fun x hx ↦ by_contra fun hnx ↦ let ⟨y, hy, hd⟩ := hred.2 i x hx hnx; h2 i y hy x hx hd⟩⟩
+
 /-- A maximal iterated pure reduction is a fixed point of `fastPureReduction u`. -/
 theorem IsMaximalPureReduction.eq_fastPureReduction {u : ι → (∀ j, X j) → β}
     {G H : ∀ i, Set (X i)} (h : IsMaximalPureReduction u G H) : fastPureReduction u H = H :=
@@ -369,20 +412,25 @@ theorem IsMaximalPureReduction.eq_fastPureReduction {u : ι → (∀ j, X j) →
 /-- Gilboa–Kalai–Zemel reduction $G \Rightarrow H$. -/
 def IsGKZReduction (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) : Prop :=
   (∀ i, H i ⊆ G i) ∧ ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ H i, StrictDominatesRel H u i y x
+
 /-- Definitional equality for `IsGKZReduction`. -/
 theorem isGKZReduction_def (u : ι → (∀ j, X j) → β) (G H : ∀ i, Set (X i)) :
     IsGKZReduction u G H = ((∀ i, H i ⊆ G i) ∧
       ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ H i, StrictDominatesRel H u i y x) := rfl
+
 /-- Logical characterization of `IsGKZReduction`. -/
 @[simp, grind =] theorem isGKZReduction_iff {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)} :
     IsGKZReduction u G H ↔ (∀ i, H i ⊆ G i) ∧
       ∀ i, ∀ x ∈ G i, x ∉ H i → ∃ y ∈ H i, StrictDominatesRel H u i y x := Iff.rfl
+
 /-- Reflexivity of `IsGKZReduction` ($G \Rightarrow G$). -/
 theorem IsGKZReduction.refl (u : ι → (∀ j, X j) → β) (G : ∀ i, Set (X i)) :
     IsGKZReduction u G G := ⟨fun _ ↦ Set.Subset.rfl, fun _ _ hx hnx ↦ (hnx hx).elim⟩
+
 /-- Coordinatewise inclusion $H_i \subseteq G_i$ from `IsGKZReduction u G H`. -/
 theorem IsGKZReduction.subset {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     (h : IsGKZReduction u G H) (i : ι) : H i ⊆ G i := h.1 i
+
 /-- Constrained pure Nash equilibria on $H$ lift to $G$ whenever $G \Rightarrow H$. -/
 theorem IsGKZReduction.isNashEquilibriumOn {u : ι → (∀ j, X j) → β} {G H : ∀ i, Set (X i)}
     {s : ∀ j, X j} (h : IsGKZReduction u G H) (hne : IsNashEquilibriumOn H u s) :
@@ -620,17 +668,21 @@ def fastPureReductionSeq [Preorder β] (u : ι → (∀ j, X j) → β)
     (G : ∀ i, Set (X i)) : ℕ → ∀ i, Set (X i)
   | 0 => G
   | t + 1 => fastPureReduction u (fastPureReductionSeq u G t)
+
 /-- Base case of `fastPureReductionSeq`. -/
 @[simp, grind =] theorem fastPureReductionSeq_zero [Preorder β] (u : ι → (∀ j, X j) → β)
     (G : ∀ i, Set (X i)) : fastPureReductionSeq u G 0 = G := rfl
+
 /-- Successor step of `fastPureReductionSeq`. -/
 @[simp, grind =] theorem fastPureReductionSeq_succ [Preorder β] (u : ι → (∀ j, X j) → β)
     (G : ∀ i, Set (X i)) (t : ℕ) :
     fastPureReductionSeq u G (t + 1) = fastPureReduction u (fastPureReductionSeq u G t) := rfl
+
 /-- `fastPureReductionSeq` is coordinatewise antitone in $t$. -/
 theorem fastPureReductionSeq_antitone [Preorder β] (u : ι → (∀ j, X j) → β)
     (G : ∀ i, Set (X i)) (i : ι) : Antitone (fun t ↦ fastPureReductionSeq u G t i) :=
   antitone_nat_of_succ_le fun t ↦ fastPureReduction_subset u (fastPureReductionSeq u G t) i
+
 /-- Every stage of `fastPureReductionSeq` is contained in $G$. -/
 theorem fastPureReductionSeq_subset [Preorder β] (u : ι → (∀ j, X j) → β)
     (G : ∀ i, Set (X i)) (t : ℕ) (i : ι) : fastPureReductionSeq u G t i ⊆ G i :=
@@ -750,12 +802,14 @@ theorem isCompact_fastPureReductionSeq_of_continuousOn [∀ j, TopologicalSpace 
     (hne : ∀ j, (G j).Nonempty) (hcont : ∀ i, ContinuousOn (u i) (Set.pi Set.univ G))
     (t : ℕ) (i : ι) : IsCompact (fastPureReductionSeq u G t i) :=
   (fastPureReductionSeq_invariants_of_continuousOn hcomp hne hcont t i).2.1
+
 /-- Every stage `fastPureReductionSeq u G t i` is nonempty for a compact continuous game. -/
 theorem nonempty_fastPureReductionSeq_of_continuousOn [∀ j, TopologicalSpace (X j)]
     {G : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → ℝ} (hcomp : ∀ j, IsCompact (G j))
     (hne : ∀ j, (G j).Nonempty) (hcont : ∀ i, ContinuousOn (u i) (Set.pi Set.univ G))
     (t : ℕ) (i : ι) : (fastPureReductionSeq u G t i).Nonempty :=
   (fastPureReductionSeq_invariants_of_continuousOn hcomp hne hcont t i).2.2
+
 /-- The limit `⋂ t, fastPureReductionSeq u G t i` is compact for a compact continuous game. -/
 theorem isCompact_iInter_fastPureReductionSeq_of_continuousOn [∀ j, TopologicalSpace (X j)]
     {G : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → ℝ} (hcomp : ∀ j, IsCompact (G j))
@@ -770,6 +824,7 @@ theorem isCompact_iInter_fastPureReductionSeq_of_continuousOn [∀ j, Topologica
   exact himg ▸ (isClosed_iInter fun t ↦
     (fastPureReductionSeq_invariants_of_continuousOn hcomp hne hcont t i).1).isCompact.image
     continuous_subtype_val
+
 /-- The limit `⋂ t, fastPureReductionSeq u G t i` is nonempty for a compact continuous game. -/
 theorem nonempty_iInter_fastPureReductionSeq_of_continuousOn [∀ j, TopologicalSpace (X j)]
     {G : ∀ i, Set (X i)} {u : ι → (∀ j, X j) → ℝ} (hcomp : ∀ j, IsCompact (G j))
@@ -938,13 +993,16 @@ theorem existsUnique_isMaximalPureReduction_prisonersDilemma :
 /-- Discontinuous two-player compact game on `[0, 1] × [0, 1]` using `morganScalzoStep`. -/
 noncomputable def morganScalzoDomPayoff (i : Fin 2) (x : Fin 2 → ℝ) : ℝ :=
   if i = 0 then morganScalzoStep (x 0) else -((x 1 - x 0) ^ 2)
+
 /-- Definitional equality for `morganScalzoDomPayoff`. -/
 theorem morganScalzoDomPayoff_def (i : Fin 2) (x : Fin 2 → ℝ) :
     morganScalzoDomPayoff i x =
       if i = 0 then morganScalzoStep (x 0) else -((x 1 - x 0) ^ 2) := rfl
+
 /-- Player `0` payoff evaluation in `morganScalzoDomPayoff`. -/
 @[simp, grind =] theorem morganScalzoDomPayoff_zero (x : Fin 2 → ℝ) :
     morganScalzoDomPayoff 0 x = morganScalzoStep (x 0) := rfl
+
 /-- Player `1` payoff evaluation in `morganScalzoDomPayoff`. -/
 @[simp, grind =] theorem morganScalzoDomPayoff_one (x : Fin 2 → ℝ) :
     morganScalzoDomPayoff 1 x = -((x 1 - x 0) ^ 2) := rfl

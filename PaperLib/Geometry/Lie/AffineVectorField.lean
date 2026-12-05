@@ -98,38 +98,63 @@ instance instSMulReal : SMul ℝ (VectorField n) where
   smul r X := ⟨r • X.matA, r • X.vecB, r • X.vecT, r • X.vecC, r • X.scalD, r • X.scalU⟩
 
 @[simp] theorem zero_matA : (0 : VectorField n).matA = 0 := rfl
+
 @[simp] theorem zero_vecB : (0 : VectorField n).vecB = 0 := rfl
+
 @[simp] theorem zero_vecT : (0 : VectorField n).vecT = 0 := rfl
+
 @[simp] theorem zero_vecC : (0 : VectorField n).vecC = 0 := rfl
+
 @[simp] theorem zero_scalD : (0 : VectorField n).scalD = 0 := rfl
+
 @[simp] theorem zero_scalU : (0 : VectorField n).scalU = 0 := rfl
 
 @[simp] theorem add_matA (X Y : VectorField n) : (X + Y).matA = X.matA + Y.matA := rfl
+
 @[simp] theorem add_vecB (X Y : VectorField n) : (X + Y).vecB = X.vecB + Y.vecB := rfl
+
 @[simp] theorem add_vecT (X Y : VectorField n) : (X + Y).vecT = X.vecT + Y.vecT := rfl
+
 @[simp] theorem add_vecC (X Y : VectorField n) : (X + Y).vecC = X.vecC + Y.vecC := rfl
+
 @[simp] theorem add_scalD (X Y : VectorField n) : (X + Y).scalD = X.scalD + Y.scalD := rfl
+
 @[simp] theorem add_scalU (X Y : VectorField n) : (X + Y).scalU = X.scalU + Y.scalU := rfl
 
 @[simp] theorem neg_matA (X : VectorField n) : (-X).matA = -X.matA := rfl
+
 @[simp] theorem neg_vecB (X : VectorField n) : (-X).vecB = -X.vecB := rfl
+
 @[simp] theorem neg_vecT (X : VectorField n) : (-X).vecT = -X.vecT := rfl
+
 @[simp] theorem neg_vecC (X : VectorField n) : (-X).vecC = -X.vecC := rfl
+
 @[simp] theorem neg_scalD (X : VectorField n) : (-X).scalD = -X.scalD := rfl
+
 @[simp] theorem neg_scalU (X : VectorField n) : (-X).scalU = -X.scalU := rfl
 
 @[simp] theorem sub_matA (X Y : VectorField n) : (X - Y).matA = X.matA - Y.matA := rfl
+
 @[simp] theorem sub_vecB (X Y : VectorField n) : (X - Y).vecB = X.vecB - Y.vecB := rfl
+
 @[simp] theorem sub_vecT (X Y : VectorField n) : (X - Y).vecT = X.vecT - Y.vecT := rfl
+
 @[simp] theorem sub_vecC (X Y : VectorField n) : (X - Y).vecC = X.vecC - Y.vecC := rfl
+
 @[simp] theorem sub_scalD (X Y : VectorField n) : (X - Y).scalD = X.scalD - Y.scalD := rfl
+
 @[simp] theorem sub_scalU (X Y : VectorField n) : (X - Y).scalU = X.scalU - Y.scalU := rfl
 
 @[simp] theorem smul_matA (r : ℝ) (X : VectorField n) : (r • X).matA = r • X.matA := rfl
+
 @[simp] theorem smul_vecB (r : ℝ) (X : VectorField n) : (r • X).vecB = r • X.vecB := rfl
+
 @[simp] theorem smul_vecT (r : ℝ) (X : VectorField n) : (r • X).vecT = r • X.vecT := rfl
+
 @[simp] theorem smul_vecC (r : ℝ) (X : VectorField n) : (r • X).vecC = r • X.vecC := rfl
+
 @[simp] theorem smul_scalD (r : ℝ) (X : VectorField n) : (r • X).scalD = r • X.scalD := rfl
+
 @[simp] theorem smul_scalU (r : ℝ) (X : VectorField n) : (r • X).scalU = r • X.scalU := rfl
 
 instance instAddCommGroup : AddCommGroup (VectorField n) where

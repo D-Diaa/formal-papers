@@ -469,25 +469,36 @@ section HuberDuality
 /-- The extended-real truncated quadratic function $\varphi_\infty(x) = x^2 / 2$ if $|x| \le 1$,
 and $\top$ otherwise. -/
 def phiInfty (x : ℝ) : EReal := if |x| ≤ 1 then ((x ^ 2 / 2 : ℝ) : EReal) else ⊤
+
 lemma phiInfty_def (x : ℝ) : phiInfty x = if |x| ≤ 1 then ((x ^ 2 / 2 : ℝ) : EReal) else ⊤ := rfl
+
 @[grind =] theorem phiInfty_zero : phiInfty 0 = 0 := by simp [phiInfty_def]
+
 @[simp, grind =] theorem phiInfty_neg (x : ℝ) : phiInfty (-x) = phiInfty x := by
   simp [phiInfty_def, abs_neg]
+
 @[simp] theorem phiInfty_of_abs_le_one {x : ℝ} (hx : |x| ≤ 1) :
     phiInfty x = ((x ^ 2 / 2 : ℝ) : EReal) := by rw [phiInfty_def, ite_eq_left hx]
+
 @[simp] theorem phiInfty_of_one_lt_abs {x : ℝ} (hx : 1 < |x|) : phiInfty x = ⊤ := by
   rw [phiInfty_def, ite_eq_right (not_le.mpr hx)]
 
 /-- The Huber conjugate function $\varphi_1(t) = t^2 / 2$ for $|t| \le 1$,
 and $|t| - 1 / 2$ for $|t| > 1$. -/
 def phiOne (t : ℝ) : ℝ := if |t| ≤ 1 then t ^ 2 / 2 else |t| - 1 / 2
+
 lemma phiOne_def (t : ℝ) : phiOne t = if |t| ≤ 1 then t ^ 2 / 2 else |t| - 1 / 2 := rfl
+
 @[grind =] theorem phiOne_zero : phiOne 0 = 0 := by simp [phiOne_def]
+
 @[simp, grind =] theorem phiOne_neg (t : ℝ) : phiOne (-t) = phiOne t := by
   simp [phiOne_def, abs_neg]
+
 @[simp] theorem phiOne_abs (t : ℝ) : phiOne |t| = phiOne t := by simp [phiOne_def, sq_abs]
+
 @[simp] theorem phiOne_of_abs_le_one {t : ℝ} (ht : |t| ≤ 1) : phiOne t = t ^ 2 / 2 := by
   rw [phiOne_def, ite_eq_left ht]
+
 @[simp] theorem phiOne_of_one_lt_abs {t : ℝ} (ht : 1 < |t|) : phiOne t = |t| - 1 / 2 := by
   rw [phiOne_def, ite_eq_right (not_le.mpr ht)]
 

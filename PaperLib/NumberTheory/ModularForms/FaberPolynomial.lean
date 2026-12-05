@@ -46,21 +46,26 @@ variable {R : Type*} [CommRing R]
 /-- The normalized simple-pole formal Laurent series $\mathfrak{f}_c(q)$ over a commutative ring. -/
 noncomputable def simplePoleLaurent (c : ℕ → R) : R⸨X⸩ :=
   HahnSeries.single (-1) 1 + (PowerSeries.mk c : R⸨X⸩)
+
 /-- Explicit definition of `LaurentSeries.simplePoleLaurent`. -/
 theorem simplePoleLaurent_def (c : ℕ → R) :
     simplePoleLaurent c = HahnSeries.single (-1) 1 + (PowerSeries.mk c : R⸨X⸩) := by
   rw [simplePoleLaurent]
+
 /-- The $q^{-1}$-coefficient of `LaurentSeries.simplePoleLaurent c` equals $1$. -/
 @[simp, grind =] theorem coeff_simplePoleLaurent_neg_one (c : ℕ → R) :
     (simplePoleLaurent c).coeff (-1) = 1 := by simp [simplePoleLaurent, PowerSeries.coeff_coe]
+
 /-- The $q^n$-coefficient ($n \in \mathbb{N}$) of `LaurentSeries.simplePoleLaurent c` is `c n`. -/
 @[simp, grind =] theorem coeff_simplePoleLaurent_natCast (c : ℕ → R) (n : ℕ) :
     (simplePoleLaurent c).coeff (n : ℤ) = c n := by
   rw [simplePoleLaurent, HahnSeries.coeff_add, HahnSeries.coeff_single_of_ne (by omega), zero_add,
     LaurentSeries.coeff_coe_powerSeries, PowerSeries.coeff_mk]
+
 /-- The constant term of `LaurentSeries.simplePoleLaurent c` is `c 0`. -/
 @[simp, grind =] theorem coeff_simplePoleLaurent_zero (c : ℕ → R) :
     (simplePoleLaurent c).coeff 0 = c 0 := by exact_mod_cast coeff_simplePoleLaurent_natCast c 0
+
 /-- Every coefficient of `LaurentSeries.simplePoleLaurent c` of degree strictly below $-1$
 vanishes. -/
 @[simp, grind =] theorem coeff_simplePoleLaurent_of_lt_neg_one (c : ℕ → R) {m : ℤ} (hm : m < -1) :
@@ -78,15 +83,19 @@ noncomputable def faberPoly (c : ℕ → R) : ℕ → R[X]
   | 0 => 1 | 1 => X - C (c 0)
   | m + 2 => (X - C (c 0)) * faberPoly c (m + 1) -
       ∑ k ∈ Finset.Icc 1 m, C (c k) * faberPoly c (m + 1 - k) - C (((m + 2 : ℕ) : R) * c (m + 1))
+
 /-- The $0$-th universal formal Faber polynomial is $1$. -/
 @[simp, grind =] theorem faberPoly_zero (c : ℕ → R) : faberPoly c 0 = 1 := by rw [faberPoly]
+
 /-- The $1$-st universal formal Faber polynomial is $X - c_0$. -/
 @[simp, grind =] theorem faberPoly_one (c : ℕ → R) : faberPoly c 1 = X - C (c 0) := by
   rw [faberPoly]
+
 /-- Recursive step for `Polynomial.faberPoly` at index `m + 2`. -/
 theorem faberPoly_succ_succ (c : ℕ → R) (m : ℕ) : faberPoly c (m + 2) =
     (X - C (c 0)) * faberPoly c (m + 1) - ∑ k ∈ Finset.Icc 1 m, C (c k) * faberPoly c (m + 1 - k) -
       C (((m + 2 : ℕ) : R) * c (m + 1)) := by rw [faberPoly]
+
 /-- Ring-homomorphism functoriality of formal Faber polynomials between commutative rings. -/
 theorem map_faberPoly {S : Type*} [CommRing S] (f : R →+* S) (c : ℕ → R) (m : ℕ) :
     (faberPoly c m).map f = faberPoly (f ∘ c) m := by
@@ -98,6 +107,7 @@ theorem map_faberPoly {S : Type*} [CommRing S] (f : R →+* S) (c : ℕ → R) (
       Polynomial.map_natCast, Function.comp_apply, map_mul, map_natCast, ih (m + 1) (by omega)]
     congr 2; exact Finset.sum_congr rfl fun k hk ↦ by
       rw [Finset.mem_Icc] at hk; rw [ih (m + 1 - k) (by omega)]
+
 private lemma coeff_faberPoly_aux (c : ℕ → R) (m : ℕ) :
     (faberPoly c m).coeff m = 1 ∧ ∀ i > m, (faberPoly c m).coeff i = 0 := by
   induction m using Nat.strong_induction_on with | ind m ih => match m with
@@ -118,27 +128,34 @@ private lemma coeff_faberPoly_aux (c : ℕ → R) (m : ℕ) :
     rw [faberPoly_succ_succ, coeff_sub, coeff_sub, sub_mul, coeff_sub, mul_comm X, coeff_mul_X,
       coeff_C_mul, hm1.2 j (by omega), hm1.2 (j + 1) (by omega), hsum hi.le,
       coeff_C_of_ne_zero (by omega)]; ring
+
 /-- The $X^m$-coefficient of `Polynomial.faberPoly c m` equals $1$ over any commutative ring. -/
 @[simp] theorem coeff_faberPoly_self (c : ℕ → R) (m : ℕ) : (faberPoly c m).coeff m = 1 :=
   (coeff_faberPoly_aux c m).1
+
 /-- Every coefficient of `Polynomial.faberPoly c m` strictly above degree $m$ vanishes. -/
 theorem coeff_faberPoly_of_lt (c : ℕ → R) {m i : ℕ} (hi : m < i) :
     (faberPoly c m).coeff i = 0 := (coeff_faberPoly_aux c m).2 i hi
+
 /-- `Polynomial.faberPoly c m` has `natDegree` at most $m$ over any commutative ring. -/
 theorem natDegree_faberPoly_le (c : ℕ → R) (m : ℕ) : (faberPoly c m).natDegree ≤ m :=
   natDegree_le_iff_coeff_eq_zero.mpr fun _ hi ↦ coeff_faberPoly_of_lt c hi
+
 /-- Every formal Faber polynomial $\Phi_{c, m}(X) \in R[X]$ is monic. -/
 theorem monic_faberPoly (c : ℕ → R) (m : ℕ) : (faberPoly c m).Monic := by
   nontriviality R; rw [Monic, leadingCoeff, natDegree_eq_of_le_of_coeff_ne_zero
     (natDegree_faberPoly_le c m) (by simp), coeff_faberPoly_self]
+
 /-- Over a nontrivial commutative ring, $\Phi_{c, m}(X)$ has `natDegree` equal to $m$. -/
 @[simp] theorem natDegree_faberPoly [Nontrivial R] (c : ℕ → R) (m : ℕ) :
     (faberPoly c m).natDegree = m :=
   natDegree_eq_of_le_of_coeff_ne_zero (natDegree_faberPoly_le c m) (by simp)
+
 /-- Over a nontrivial commutative ring, $\Phi_{c, m}(X)$ has `degree` equal to $m$. -/
 @[simp] theorem degree_faberPoly [Nontrivial R] (c : ℕ → R) (m : ℕ) :
     (faberPoly c m).degree = m := by
   rw [degree_eq_natDegree (monic_faberPoly c m).ne_zero, natDegree_faberPoly]
+
 /-- Over any commutative ring, $(\Phi_{c, m})_{m \in \mathbb{N}}$ spans $R[X]$ as an $R$-module. -/
 theorem span_range_faberPoly (c : ℕ → R) : Submodule.span R (Set.range (faberPoly c)) = ⊤ := by
   rw [eq_top_iff]; suffices ∀ d : ℕ, ∀ P : R[X], P.natDegree ≤ d →
@@ -158,6 +175,7 @@ theorem span_range_faberPoly (c : ℕ → R) : Submodule.span R (Set.range (fabe
           mul_zero, sub_zero]
     rw [show P = Q + P.coeff (d + 1) • faberPoly c (d + 1) by simp [Q]]
     exact add_mem (ih Q hQ) (Submodule.smul_mem _ _ (Submodule.subset_span ⟨d + 1, rfl⟩))
+
 /-- Over any commutative ring, `Polynomial.faberPoly c` is $R$-linearly independent. -/
 theorem linearIndependent_faberPoly (c : ℕ → R) :
     LinearIndependent R (faberPoly c) := by
@@ -173,28 +191,35 @@ theorem linearIndependent_faberPoly (c : ℕ → R) :
     exact (coeff_faberPoly_of_lt c (lt_of_le_of_ne
       (Finset.le_max' _ j (Finset.mem_filter.mpr ⟨hjs, hgj⟩)) hjM)).symm ▸ mul_zero (g j)
   · exact absurd hMs
+
 /-- Over any commutative ring, `Polynomial.faberPoly c` forms an $R$-basis of $R[X]$. -/
 noncomputable def basisFaberPoly (c : ℕ → R) : Module.Basis ℕ R R[X] :=
   Module.Basis.mk (linearIndependent_faberPoly c) (by rw [span_range_faberPoly])
+
 /-- Evaluation of the basis `Polynomial.basisFaberPoly c` recovers `Polynomial.faberPoly c`. -/
 @[simp] theorem coe_basisFaberPoly (c : ℕ → R) :
     ⇑(basisFaberPoly c) = faberPoly c := Module.Basis.coe_mk _ _
 
 private noncomputable def shiftTwoPS {A : Type*} [Zero A] (f : ℕ → A) : PowerSeries A :=
   PowerSeries.mk fun n ↦ match n with | 0 | 1 => 0 | k + 2 => f k
+
 @[simp] private lemma constantCoeff_shiftTwoPS {A : Type*} [Semiring A] (f : ℕ → A) :
     PowerSeries.constantCoeff (shiftTwoPS f) = 0 := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, shiftTwoPS, PowerSeries.coeff_mk]
+
 @[simp] private lemma coeff_one_shiftTwoPS {A : Type*} [Semiring A] (f : ℕ → A) :
     PowerSeries.coeff 1 (shiftTwoPS f) = 0 := by rw [shiftTwoPS, PowerSeries.coeff_mk]
+
 @[simp] private lemma coeff_add_two_shiftTwoPS {A : Type*} [Semiring A] (f : ℕ → A) (k : ℕ) :
     PowerSeries.coeff (k + 2) (shiftTwoPS f) = f k := by rw [shiftTwoPS, PowerSeries.coeff_mk]
+
 private lemma coeff_add_two_one_add_C_mul_X_add_shiftTwoPS {A : Type*} [Semiring A] (a : A)
     (f : ℕ → A) (k : ℕ) :
     PowerSeries.coeff (k + 2) (1 + PowerSeries.C a * PowerSeries.X + shiftTwoPS f) = f k := by
   rw [map_add, map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero (k + 1)),
     PowerSeries.coeff_C_mul, PowerSeries.coeff_X, ite_eq_right (by omega), mul_zero,
     coeff_add_two_shiftTwoPS, zero_add, zero_add]
+
 /-- Formal generating series identity in `(R[X])⟦X⟧` for the universal Faber polynomials. -/
 theorem faberPoly_generating_series (c : ℕ → R) :
     PowerSeries.mk (faberPoly c) * (1 + PowerSeries.C (C (c 0) - X) * PowerSeries.X +
@@ -227,6 +252,7 @@ theorem faberPoly_generating_series (c : ℕ → R) :
           (fun x _ ↦ by rw [show x + 1 + 1 = x + 2 from rfl, hB2,
             show m + 2 - (x + 2) = m + 1 - (x + 1) by omega]), faberPoly_succ_succ]
     simp only [C_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, map_add, map_ofNat, map_one]; ring
+
 private lemma map_faberPoly_generating_series {A : Type*} [CommRing A] (c : ℕ → R)
     (φ : R[X] →+* A) : (PowerSeries.mk fun m ↦ φ (faberPoly c m)) *
       (1 + PowerSeries.C (φ (C (c 0) - X)) * PowerSeries.X +
@@ -245,33 +271,45 @@ private lemma map_faberPoly_generating_series {A : Type*} [CommRing A] (c : ℕ 
     rw [coeff_add_two_one_add_C_mul_X_add_shiftTwoPS, coeff_add_two_one_add_C_mul_X_add_shiftTwoPS]
   · refine PowerSeries.ext fun n ↦ ?_; rw [PowerSeries.coeff_map]
     rcases n with _ | _ | k <;> simp [R_in, shiftTwoPS, PowerSeries.coeff_one]
+
 /-- The Grunsky coefficient $b_{c, m, n} \in R$ of $\Phi_{c, m}(\mathfrak{f}_c(q))$. -/
 noncomputable def grunskyCoeff (c : ℕ → R) (m n : ℕ) : R :=
   ((faberPoly c m).eval₂ HahnSeries.C (LaurentSeries.simplePoleLaurent c)).coeff (n : ℤ)
+
 /-- Explicit definition of `Polynomial.grunskyCoeff`. -/
 theorem grunskyCoeff_def (c : ℕ → R) (m n : ℕ) : grunskyCoeff c m n =
     ((faberPoly c m).eval₂ HahnSeries.C (LaurentSeries.simplePoleLaurent c)).coeff (n : ℤ) := by
   rw [grunskyCoeff]
+
 private noncomputable def bivarIdx (m n : ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 m + Finsupp.single 1 n
+
 @[simp] private lemma bivarIdx_zero_apply (m n : ℕ) : bivarIdx m n 0 = m := by simp [bivarIdx]
+
 @[simp] private lemma bivarIdx_one_apply (m n : ℕ) : bivarIdx m n 1 = n := by simp [bivarIdx]
+
 private noncomputable def psiMv (c : ℕ → R) : MvPowerSeries (Fin 2) R := fun d ↦
   if d 0 = 0 ∧ d 1 = 0 then 1 else if 1 ≤ d 0 ∧ 1 ≤ d 1 then -c (d 0 + d 1 - 1) else 0
+
 private lemma coeff_psiMv (c : ℕ → R) (d : Fin 2 →₀ ℕ) : MvPowerSeries.coeff d (psiMv c) =
     if d 0 = 0 ∧ d 1 = 0 then 1 else if 1 ≤ d 0 ∧ 1 ≤ d 1 then -c (d 0 + d 1 - 1) else 0 := rfl
+
 private lemma constantCoeff_psiMv (c : ℕ → R) : MvPowerSeries.constantCoeff (psiMv c) = 1 := by
   rw [← MvPowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_psiMv]; simp
+
 private noncomputable def psiMvUnit (c : ℕ → R) : (MvPowerSeries (Fin 2) R)ˣ :=
   ⟨psiMv c, MvPowerSeries.invOfUnit (psiMv c) 1,
     MvPowerSeries.mul_invOfUnit (psiMv c) 1 (constantCoeff_psiMv c),
     MvPowerSeries.invOfUnit_mul (psiMv c) 1 (constantCoeff_psiMv c)⟩
+
 private noncomputable def bMv (c : ℕ → R) : MvPowerSeries (Fin 2) R :=
   -MvPowerSeries.X 0 * MvPowerSeries.pderiv 0 (psiMv c) * ((psiMvUnit c)⁻¹).val
+
 private noncomputable def mvToLaurentPS : MvPowerSeries (Fin 2) R →+* PowerSeries R⸨X⸩ :=
   (PowerSeries.map (HahnSeries.ofPowerSeries ℤ R)).comp
     ((PowerSeries.map (MvPowerSeries.renameEquiv R (Equiv.equivPUnit (Fin 1))).toRingHom).comp
       (MvPowerSeries.finSuccEquiv R 1).toRingHom)
+
 private lemma coeff_coeff_mvToLaurentPS (F : MvPowerSeries (Fin 2) R) (m : ℕ) (n : ℤ) :
     (PowerSeries.coeff m (mvToLaurentPS F)).coeff n =
       if n < 0 then 0 else MvPowerSeries.coeff (bivarIdx m n.natAbs) F := by
@@ -289,10 +327,12 @@ private lemma coeff_coeff_mvToLaurentPS (F : MvPowerSeries (Fin 2) R) (m : ℕ) 
     (MvPowerSeries.rename (Equiv.equivPUnit (Fin 1)).toEmbedding
       ((PowerSeries.coeff m) (MvPowerSeries.finSuccEquiv R 1 F))) = _
   rw [h1, MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_coeff_finSuccEquiv, hcons]
+
 @[simp] private lemma constantCoeff_mvToLaurentPS_coeff (F : MvPowerSeries (Fin 2) R) (n : ℤ) :
     (PowerSeries.constantCoeff (mvToLaurentPS F)).coeff n =
       if n < 0 then 0 else MvPowerSeries.coeff (bivarIdx 0 n.natAbs) F := by
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_coeff_mvToLaurentPS]
+
 private lemma one_sub_inv_q_mul_mvToLaurentPS_psiMv (c : ℕ → R) :
     (1 - PowerSeries.C (HahnSeries.single (-1 : ℤ) (1 : R)) * PowerSeries.X) *
         mvToLaurentPS (psiMv c) =
@@ -343,6 +383,7 @@ private lemma one_sub_inv_q_mul_mvToLaurentPS_psiMv (c : ℕ → R) :
         rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
           ite_eq_left (by omega), one_mul,
           show k + 2 + (j + 1) - 1 = k + 1 + (j + 2) - 1 by omega, sub_self]
+
 private lemma mk_eval₂_faberPoly_eq (c : ℕ → R) :
     (PowerSeries.mk fun m ↦
         (faberPoly c m).eval₂ HahnSeries.C (LaurentSeries.simplePoleLaurent c)) =
@@ -412,6 +453,7 @@ private lemma mk_eval₂_faberPoly_eq (c : ℕ → R) :
     _ = ((PowerSeries.mk fun m ↦ HahnSeries.single (-(m : ℤ)) (1 : R)) * U) * V +
           U * (mvToLaurentPS (bMv c) * V) := by rw [hgeom, hbMv]; ring
     _ = _ := by ring
+
 /-- Principal-part annihilation: for $n \le 0$, the $q^n$-coefficient of
 $\Phi_{c, m}(\mathfrak{f}_c(q))$ equals $\delta_{n, -m}$. -/
 theorem coeff_eval₂_faberPoly_simplePoleLaurent_of_nonpos (c : ℕ → R) (m : ℕ) {n : ℤ} (hn : n ≤ 0) :
@@ -441,6 +483,7 @@ theorem coeff_eval₂_faberPoly_simplePoleLaurent_of_nonpos (c : ℕ → R) (m :
   rcases lt_or_eq_of_le hn with hlt | rfl
   · rw [ite_eq_left hlt, add_zero]; split_ifs <;> rfl
   · simp [hb0]
+
 private lemma rename_swap_coeff (F : MvPowerSeries (Fin 2) R) (d : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff d (MvPowerSeries.rename (Equiv.swap (0 : Fin 2) 1) F) =
       MvPowerSeries.coeff (bivarIdx (d 1) (d 0)) F := by
@@ -449,6 +492,7 @@ private lemma rename_swap_coeff (F : MvPowerSeries (Fin 2) R) (d : Fin 2 →₀ 
     ext i; fin_cases i <;> simp [bivarIdx, Finsupp.embDomain_eq_mapDomain]
   change MvPowerSeries.coeff d (MvPowerSeries.rename (Equiv.swap (0 : Fin 2) 1).toEmbedding F) = _
   conv_lhs => rw [hd]; rw [MvPowerSeries.coeff_embDomain_rename]
+
 private lemma psiMv_sq_mul_q_pderiv_bMv (c : ℕ → R) :
     psiMv c ^ 2 * (MvPowerSeries.X 1 * MvPowerSeries.pderiv 1 (bMv c)) =
       -(MvPowerSeries.X 0 * MvPowerSeries.X 1) *
@@ -479,6 +523,7 @@ private lemma psiMv_sq_mul_q_pderiv_bMv (c : ℕ → R) :
             (psiMv c * ((psiMvUnit c)⁻¹).val) ^ 2 *
               (MvPowerSeries.pderiv 0 (psiMv c) * MvPowerSeries.pderiv 1 (psiMv c))) := by ring
     _ = _ := by rw [hinv]; ring
+
 /-- Grunsky's symmetry theorem: $n\,b_{c, m, n} = m\,b_{c, n, m}$ for $1 \le m$ and $1 \le n$. -/
 theorem mul_grunskyCoeff_comm (c : ℕ → R) {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (n : R) * grunskyCoeff c m n = (m : R) * grunskyCoeff c n m := by
@@ -540,25 +585,31 @@ local notation "lqExp" => TauCeti.UpperHalfPlane.laurentQExpansion 1
 /-- The integer Laurent $q$-coefficients $c_j(k) \in \mathbb{Z}$ ($k \in \mathbb{N}$) of $j$. -/
 noncomputable def jLaurentIntCoeff (k : ℕ) : ℤ :=
   Classical.choose (TauCeti.ModularForm.exists_laurentQExpansion_j_coeff_eq_intCast (k : ℤ))
+
 /-- Explicit definition of `ModularForm.jLaurentIntCoeff`. -/
 theorem jLaurentIntCoeff_def (k : ℕ) : jLaurentIntCoeff k =
     Classical.choose (TauCeti.ModularForm.exists_laurentQExpansion_j_coeff_eq_intCast (k : ℤ)) :=
   congrArg _ rfl
+
 /-- Cast bridge from `ModularForm.jLaurentIntCoeff` to the complex Laurent $q$-expansion of `j`. -/
 @[simp, grind =] theorem cast_jLaurentIntCoeff (k : ℕ) :
     (jLaurentIntCoeff k : ℂ) = (lqExp j).coeff (k : ℤ) :=
   (Classical.choose_spec
     (TauCeti.ModularForm.exists_laurentQExpansion_j_coeff_eq_intCast (k : ℤ))).symm
+
 /-- The constant term of the $q$-expansion of $j$ is $744$. -/
 @[simp, grind =] theorem jLaurentIntCoeff_zero : jLaurentIntCoeff 0 = 744 :=
   Int.cast_injective (α := ℂ) (by simp)
+
 /-- The $q^1$-coefficient of the $q$-expansion of $j$ is $196884$. -/
 @[simp, grind =] theorem jLaurentIntCoeff_one : jLaurentIntCoeff 1 = 196884 :=
   Int.cast_injective (α := ℂ) (by simp)
+
 private lemma qExpansion_qParam_mul_j_coeff_succ (k : ℕ) :
     (qExpansion 1 (fun τ : ℍ ↦ 𝕢 1 τ * j τ)).coeff (k + 1) = (jLaurentIntCoeff k : ℂ) := by
   rw [← TauCeti.ModularForm.laurentQExpansion_j_coeff_natCast_sub_one, cast_jLaurentIntCoeff]
   congr 1; push_cast; ring
+
 /-- The Laurent $q$-expansion of `j` as `LaurentSeries.simplePoleLaurent` of `jLaurentIntCoeff`. -/
 theorem laurentQExpansion_j_eq_simplePoleLaurent :
     lqExp j = LaurentSeries.simplePoleLaurent ((Int.castRingHom ℂ) ∘ jLaurentIntCoeff) := by
@@ -568,23 +619,29 @@ theorem laurentQExpansion_j_eq_simplePoleLaurent :
       LaurentSeries.coeff_simplePoleLaurent_of_lt_neg_one _ hlt]
   · simp
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by omega⟩; simp
+
 /-- The $m$-th modular Faber polynomial $\Phi_m(X) \in \mathbb{Z}[X]$ of $j$. -/
 noncomputable def jFaberPoly (m : ℕ) : ℤ[X] := Polynomial.faberPoly jLaurentIntCoeff m
+
 /-- Explicit definition of `ModularForm.jFaberPoly`. -/
 theorem jFaberPoly_def (m : ℕ) : jFaberPoly m = Polynomial.faberPoly jLaurentIntCoeff m := by
   rw [jFaberPoly]
+
 /-- Explicit closed form $\Phi_0(X) = 1$ in $\mathbb{Z}[X]$. -/
 @[simp, grind =] theorem jFaberPoly_zero : jFaberPoly 0 = 1 := by
   rw [jFaberPoly_def, faberPoly_zero]
+
 /-- Explicit closed form $\Phi_1(X) = X - 744$ in $\mathbb{Z}[X]$. -/
 @[simp, grind =] theorem jFaberPoly_one : jFaberPoly 1 = X - 744 := by
   rw [jFaberPoly_def, faberPoly_one, jLaurentIntCoeff_zero]; rfl
+
 /-- Explicit closed form $\Phi_2(X) = X^2 - 1488 X + 159768$ in $\mathbb{Z}[X]$. -/
 theorem jFaberPoly_two : jFaberPoly 2 = X ^ 2 - 1488 * X + 159768 := by
   rw [jFaberPoly_def, faberPoly_succ_succ, Finset.Icc_eq_empty (by decide), Finset.sum_empty,
     sub_zero, faberPoly_one, jLaurentIntCoeff_zero, jLaurentIntCoeff_one]
   change (X - C (744 : ℤ)) * (X - C (744 : ℤ)) - C ((2 : ℤ) * 196884) = _
   simp only [map_mul, map_ofNat]; ring
+
 /-- For $n \le 0$, the $q^n$-coefficient of $\Phi_m(j)$ is $\delta_{n, -m}$. -/
 theorem laurentQExpansion_aeval_j_jFaberPoly_coeff_of_nonpos (m : ℕ) {n : ℤ} (hn : n ≤ 0) :
     (lqExp (fun τ ↦ aeval (j τ) (jFaberPoly m))).coeff n = if n = -(m : ℤ) then 1 else 0 := by
@@ -592,6 +649,7 @@ theorem laurentQExpansion_aeval_j_jFaberPoly_coeff_of_nonpos (m : ℕ) {n : ℤ}
     ← eval₂_map, jFaberPoly_def, map_faberPoly]
   exact coeff_eval₂_faberPoly_simplePoleLaurent_of_nonpos
     ((algebraMap ℤ ℂ) ∘ jLaurentIntCoeff) m hn
+
 private lemma tendsto_zero_atImInfty_of_nonpos_coeff_zero {f : ℍ → ℂ}
     (hfper : Function.Periodic (f ∘ ofComplex) 1) (hmer : MeromorphicAt (cuspFunction 1 f) 0)
     (h0 : ∀ n : ℤ, n ≤ 0 → (lqExp f).coeff n = 0) : Tendsto f atImInfty (𝓝 0) := by
@@ -605,6 +663,7 @@ private lemma tendsto_zero_atImInfty_of_nonpos_coeff_zero {f : ℍ → ℂ}
     (TauCeti.UpperHalfPlane.laurentQExpansion_coeff_zero_of_analyticAt han) ▸ h0 0 le_rfl
   exact (hc0 ▸ han.continuousAt.tendsto.comp (qParam_tendsto_atImInfty one_pos)).congr
     fun τ ↦ eq_cuspFunction τ one_ne_zero hfper
+
 private lemma eq_zero_of_nonpos_coeff_zero {f : ℍ → ℂ} (hf : MDiff f)
     (hinv : ∀ (γ : SL(2, ℤ)) (τ : ℍ), f (γ • τ) = f τ)
     (hmer : MeromorphicAt (cuspFunction 1 f) 0)
@@ -613,6 +672,7 @@ private lemma eq_zero_of_nonpos_coeff_zero {f : ℍ → ℂ} (hf : MDiff f)
     (tendsto_zero_atImInfty_of_nonpos_coeff_zero
       (UpperHalfPlane.periodic_comp_ofComplex fun z ↦ by rw [← modular_T_smul]; exact hinv _ z)
       hmer h0) τ
+
 /-- Uniqueness characterization of modular Faber polynomials over any commutative `ℂ`-algebra $S$
 (`Algebra S ℂ`) with `Function.Injective (algebraMap S ℂ)`. -/
 theorem eq_map_jFaberPoly_iff {S : Type*} [CommRing S] [Algebra S ℂ]
@@ -639,10 +699,12 @@ theorem eq_map_jFaberPoly_iff {S : Type*} [CommRing S] [Algebra S ℂ]
       (Polynomial.meromorphicAt_cuspFunction_aeval_j P)
       (Polynomial.meromorphicAt_cuspFunction_aeval_j (jFaberPoly m)), HahnSeries.coeff_sub,
       hP n hn, laurentQExpansion_aeval_j_jFaberPoly_coeff_of_nonpos m hn, sub_self]
+
 /-- Integer specialization of `ModularForm.eq_map_jFaberPoly_iff`. -/
 theorem eq_jFaberPoly_iff (m : ℕ) (P : ℤ[X]) : P = jFaberPoly m ↔ ∀ n : ℤ, n ≤ 0 →
     (lqExp (fun τ ↦ aeval (j τ) P)).coeff n = if n = -(m : ℤ) then 1 else 0 := by
   simpa using eq_map_jFaberPoly_iff (S := ℤ) Int.cast_injective m P
+
 /-- Ramanujan's formula for the normalized derivative of $\Delta$: $D \Delta = E_2 \Delta$. -/
 theorem normalizedDerivOfComplex_discriminant_faber_polynomial :
     D ModularForm.discriminant = EisensteinSeries.E2 * ModularForm.discriminant := by
@@ -656,6 +718,7 @@ theorem normalizedDerivOfComplex_discriminant_faber_polynomial :
   simp only [normalizedDerivOfComplex, Pi.mul_apply, hev.deriv_eq, ModularForm.discriminant]
   rw [deriv_fun_pow (ModularForm.differentiableAt_eta_of_mem_upperHalfPlaneSet z.2) 24, hlog]
   field_simp [Real.pi_ne_zero, Complex.I_ne_zero]; ring
+
 /-- Ramanujan's derivative of the modular $j$-invariant: $D j = -E_4^2 E_6 / \Delta$. -/
 theorem normalizedDerivOfComplex_j :
     D j = fun τ ↦ -(E₄ τ ^ 2 * E₆ τ) / ModularForm.discriminant τ := by
@@ -672,6 +735,7 @@ theorem normalizedDerivOfComplex_j :
   simp only [Pi.add_apply, Pi.mul_apply, Pi.pow_apply, Pi.smul_apply, Pi.sub_apply, h3,
     smul_eq_mul, TauCeti.ModularForm.j_apply] at hτ
   have hΔ := ModularForm.discriminant_ne_zero τ; field_simp [hΔ] at hτ ⊢; linear_combination hτ
+
 /-- Weight-$2$ $\mathrm{SL}_2(\mathbb{Z})$-slash invariance of $D j$. -/
 theorem normalizedDerivOfComplex_j_slash (γ : SL(2, ℤ)) : (D j) ∣[(2 : ℤ)] γ = D j := by
   have hinv : j ∣[(0 : ℤ)] γ = j := by
@@ -680,15 +744,18 @@ theorem normalizedDerivOfComplex_j_slash (γ : SL(2, ℤ)) : (D j) ∣[(2 : ℤ)
   have hD := normalizedDerivOfComplex_SL_slash (k := 0) TauCeti.ModularForm.j_mdifferentiable
     (γ := γ)
   rw [hinv] at hD; ext τ; simpa using (congrFun hD τ).symm
+
 /-- Zero-locus characterization of $D j$: $D j(\tau) = 0 \iff j(\tau) = 0 \lor j(\tau) = 1728$. -/
 theorem normalizedDerivOfComplex_j_eq_zero_iff (τ : ℍ) :
     D j τ = 0 ↔ j τ = 0 ∨ j τ = 1728 := by
   rw [normalizedDerivOfComplex_j, div_eq_zero_iff, neg_eq_zero, mul_eq_zero, sq_eq_zero_iff,
     or_iff_left (ModularForm.discriminant_ne_zero τ),
     TauCeti.ModularForm.j_eq_zero_iff, TauCeti.ModularForm.j_eq_1728_iff]
+
 /-- Positive vanishing witness for $D j$: $D j(i) = 0$. -/
 theorem normalizedDerivOfComplex_j_I : D j UpperHalfPlane.I = 0 :=
   (normalizedDerivOfComplex_j_eq_zero_iff _).mpr (Or.inr TauCeti.ModularForm.j_I)
+
 /-- Negative vanishing witness for $D j$: $D j(2i) \neq 0$. -/
 theorem normalizedDerivOfComplex_j_two_mul_I_ne_zero : D j ⟨2 * Complex.I, by simp⟩ ≠ 0 := by
   have him_le (γ : SL(2, ℤ)) :
@@ -724,6 +791,7 @@ theorem normalizedDerivOfComplex_j_two_mul_I_ne_zero : D j ⟨2 * Complex.I, by 
   · obtain ⟨γ, hγ⟩ := TauCeti.ModularGroup.j_eq_j_iff.mp (TauCeti.ModularForm.j_I.trans hj1728.symm)
     have hτ₀ : (γ • UpperHalfPlane.I).im = 2 := by rw [hγ]; simp [τ₀]
     linarith [(him_le γ).2]
+
 /-- Canonical Faber expansion $f(\tau) = \sum_{m=0}^N a(-m)\,\Phi_m(j(\tau))$ of weakly holomorphic
 level-one modular functions with pole order at most $N$ at $i\infty$. -/
 theorem eq_sum_laurentQExpansion_coeff_jFaberPoly {f : ℍ → ℂ} (hf : MDiff f)
@@ -768,6 +836,7 @@ theorem eq_sum_laurentQExpansion_coeff_jFaberPoly {f : ℍ → ℂ} (hf : MDiff 
     have hk : k ∈ Finset.range (N + 1) := Finset.mem_range.mpr (by omega)
     rw [Finset.sum_eq_single k (fun m _ hmk ↦ by rw [ite_eq_right (by omega), mul_zero])
       (absurd hk)]; simp
+
 /-- As $\mathrm{Im}\,\tau \to \infty$, $\Phi_m(j(\tau)) - e^{-2\pi i m \tau} \to 0$ ($m \ge 1$). -/
 theorem tendsto_aeval_j_jFaberPoly_sub_exp_atImInfty {m : ℕ} (hm : 1 ≤ m) :
     Tendsto (fun τ : ℍ ↦ aeval (j τ) (jFaberPoly m) -
@@ -805,6 +874,7 @@ theorem tendsto_aeval_j_jFaberPoly_sub_exp_atImInfty {m : ℕ} (hm : 1 ≤ m) :
         HahnSeries.coeff_sub, laurentQExpansion_aeval_j_jFaberPoly_coeff_of_nonpos (d + 1) hn,
         hq_laurent, HahnSeries.coeff_single]
       split_ifs <;> ring).congr fun τ ↦ by rw [Pi.sub_apply, hq_eq]
+
 private theorem qExpansion_normalizedDerivOfComplex {f : ℍ → ℂ}
     (hfper : Function.Periodic (f ∘ ofComplex) 1) (hfhol : MDiff f)
     (hfbdd : IsBoundedAtImInfty f) :
@@ -845,6 +915,7 @@ private theorem qExpansion_normalizedDerivOfComplex {f : ℍ → ℂ}
     have hm1 : (m : ℂ) + 1 ≠ 0 := mod_cast m.succ_ne_zero; field_simp [hfac, hm1]
   · intro i _ hi; rw [iteratedDeriv_fun_id_zero, ite_eq_right hi, mul_zero, zero_mul]
   · exact absurd (Finset.mem_range.mpr (by omega))
+
 /-- Laurent $q$-expansion of $D j$ at $i\infty$: $-q^{-1} + \sum_{k=1}^\infty k\,c_j(k)\,q^k$. -/
 theorem laurentQExpansion_normalizedDerivOfComplex_j :
     lqExp (D j) = HahnSeries.single (-1) (-1 : ℂ) +
@@ -900,13 +971,16 @@ theorem laurentQExpansion_normalizedDerivOfComplex_j :
         show ((k + 1 : ℕ) : ℤ).natAbs = k + 1 by omega, map_sub, PowerSeries.coeff_succ_X_mul,
         PowerSeries.coeff_derivative, qExpansion_qParam_mul_j_coeff_succ (k + 1),
         PowerSeries.coeff_mk, ite_eq_right (Nat.succ_ne_zero k)]; push_cast; ring
+
 /-- The shifted $j$-series $\widetilde{\mathfrak{j}}(p) = 1 + \sum_{k=0}^\infty c_j(k) p^{k+1}$. -/
 noncomputable def shiftedJPowerSeries : PowerSeries ℂ :=
   1 + PowerSeries.mk fun n ↦ match n with | 0 => 0 | k + 1 => (jLaurentIntCoeff k : ℂ)
+
 /-- Explicit definition of `ModularForm.shiftedJPowerSeries`. -/
 theorem shiftedJPowerSeries_def : shiftedJPowerSeries =
     1 + PowerSeries.mk fun n ↦ match n with | 0 => 0 | k + 1 => (jLaurentIntCoeff k : ℂ) :=
   congrArg _ rfl
+
 /-- As a formal Laurent series, `ModularForm.shiftedJPowerSeries` equals $p\,\mathfrak{j}(p)$. -/
 theorem coe_shiftedJPowerSeries :
     (shiftedJPowerSeries : LaurentSeries ℂ) = HahnSeries.single 1 1 * lqExp j := by
@@ -917,15 +991,18 @@ theorem coe_shiftedJPowerSeries :
     · rw [shiftedJPowerSeries, map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero k),
         zero_add, PowerSeries.coeff_mk, qExpansion_qParam_mul_j_coeff_succ]
   rw [hq, TauCeti.ModularForm.laurentQExpansion_j, ← mul_assoc, HahnSeries.single_mul_single]; simp
+
 /-- The shifted numerator series $\widetilde{N}(p) = 1 - \sum_{k=1}^\infty k\,c_j(k)\,p^{k+1}$. -/
 noncomputable def shiftedNegDerivJPowerSeries : PowerSeries ℂ :=
   1 - PowerSeries.mk fun n ↦ match n with
     | 0 | 1 => 0 | k + 2 => ((k + 1 : ℕ) : ℂ) * (jLaurentIntCoeff (k + 1) : ℂ)
+
 /-- Explicit definition of `ModularForm.shiftedNegDerivJPowerSeries`. -/
 theorem shiftedNegDerivJPowerSeries_def : shiftedNegDerivJPowerSeries =
     1 - PowerSeries.mk fun n ↦ match n with
       | 0 | 1 => 0 | k + 2 => ((k + 1 : ℕ) : ℂ) * (jLaurentIntCoeff (k + 1) : ℂ) :=
   congrArg _ rfl
+
 /-- As a formal Laurent series, `shiftedNegDerivJPowerSeries` equals $p\,(-D\mathfrak{j}(p))$. -/
 theorem coe_shiftedNegDerivJPowerSeries :
     (shiftedNegDerivJPowerSeries : LaurentSeries ℂ) = HahnSeries.single 1 1 * (-lqExp (D j)) := by
@@ -943,6 +1020,7 @@ theorem coe_shiftedNegDerivJPowerSeries :
       show (((k + 2 : ℕ) : ℤ) - 1).natAbs = k + 1 by omega, shiftedNegDerivJPowerSeries, map_sub,
       PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero (k + 1)), zero_sub,
       PowerSeries.coeff_mk, PowerSeries.coeff_mk, ite_eq_right (Nat.succ_ne_zero k)]
+
 /-- Asai--Kaneko--Ninomiya identity: for every $z \in \mathbb{H}$,
 $\bigl(\sum_{m=0}^\infty \Phi_m(j(z))\,p^m\bigr)\bigl(\widetilde{\mathfrak{j}}(p) - j(z)\,p\bigr)
  = \widetilde{N}(p)$. -/

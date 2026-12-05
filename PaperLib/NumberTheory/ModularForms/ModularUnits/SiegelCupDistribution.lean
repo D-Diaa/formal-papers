@@ -68,10 +68,13 @@ namespace PaperLib.NumberTheory.ModularForms.ModularUnits
 
 /-- The second Bernoulli polynomial $B_2(x) = x^2 - x + 1/6$ evaluated on $\mathbb{R}$. -/
 def bernoulliTwoPoly (x : ℝ) : ℝ := x ^ 2 - x + 1 / 6
+
 /-- The second Bernoulli polynomial $B_2(x) = x^2 - x + 1/6$ evaluated on $\mathbb{Q}$. -/
 def ratBernoulliTwoPoly (x : ℚ) : ℚ := x ^ 2 - x + 1 / 6
+
 /-- The periodic second Bernoulli function $\widetilde{B}_2(x) = B_2(\{x\})$ on $\mathbb{R}$. -/
 def periodicBernoulliTwo (x : ℝ) : ℝ := bernoulliTwoPoly (Int.fract x)
+
 /-- The periodic second Bernoulli function $\widetilde{B}_2(q) = B_2(\{q\})$ on $\mathbb{Q}$. -/
 def ratPeriodicBernoulliTwo (q : ℚ) : ℚ := ratBernoulliTwoPoly (Int.fract q)
 
@@ -118,17 +121,21 @@ theorem periodicBernoulliTwo_ratCast (q : ℚ) :
 /-- Value of `periodicBernoulliTwo` at $0$. -/
 @[scoped simp] theorem periodicBernoulliTwo_zero : periodicBernoulliTwo 0 = 1 / 6 := by
   simp [periodicBernoulliTwo]
+
 /-- Evaluation of `periodicBernoulliTwo` at any integer $n \in \mathbb{Z}$. -/
 theorem periodicBernoulliTwo_intCast (n : ℤ) : periodicBernoulliTwo (n : ℝ) = 1 / 6 := by
   simp [periodicBernoulliTwo]
+
 /-- $\mathbb{Z}$-periodicity of `periodicBernoulliTwo`. -/
 theorem periodicBernoulliTwo_add_intCast (x : ℝ) (n : ℤ) :
     periodicBernoulliTwo (x + (n : ℝ)) = periodicBernoulliTwo x := by
   simp [periodicBernoulliTwo]
+
 /-- Unit-shift periodicity of `periodicBernoulliTwo`. -/
 @[scoped simp] theorem periodicBernoulliTwo_add_one (x : ℝ) :
     periodicBernoulliTwo (x + 1) = periodicBernoulliTwo x := by
   simpa using periodicBernoulliTwo_add_intCast x 1
+
 /-- Reflection symmetry $B_2(1 - t) = B_2(t)$ of the second Bernoulli polynomial. -/
 theorem bernoulliTwoPoly_one_sub (t : ℝ) : bernoulliTwoPoly (1 - t) = bernoulliTwoPoly t := by
   unfold bernoulliTwoPoly
@@ -166,6 +173,7 @@ private lemma sum_range_cast_real (m : ℕ) :
     rw [Finset.sum_range_succ, ih]
     push_cast
     ring
+
 private lemma sum_range_sq_cast_real (m : ℕ) :
     (∑ j ∈ Finset.range m, (j : ℝ) ^ 2) = (m : ℝ) * ((m : ℝ) - 1) * (2 * (m : ℝ) - 1) / 6 := by
   induction m with
@@ -338,6 +346,7 @@ structure SmoothingMultiplier (N : ℕ) where
 
 private def smoothingMultiplierLevelFiveSeven : SmoothingMultiplier 5 :=
   ⟨by omega, 7, ⟨1, -1, by norm_num⟩, ⟨-2, 3, by norm_num⟩, by norm_num⟩
+
 private def smoothingMultiplierLevelSevenFive : SmoothingMultiplier 7 :=
   ⟨by omega, 5, ⟨-1, 1, by norm_num⟩, ⟨3, -2, by norm_num⟩, by norm_num⟩
 
@@ -350,6 +359,7 @@ def smoothingMultiplierSixMulAddOne {N : ℕ} (hN : 2 ≤ N) : SmoothingMultipli
 /-- The $c$-smoothed periodic second Bernoulli function on $\mathbb{R}$. -/
 def smoothedBernoulliTwo (c : ℤ) (x : ℝ) : ℝ :=
   (c : ℝ) ^ 2 * periodicBernoulliTwo x - periodicBernoulliTwo ((c : ℝ) * x)
+
 /-- The $c$-smoothed periodic second Bernoulli function on $\mathbb{Q}$. -/
 def ratSmoothedBernoulliTwo (c : ℤ) (q : ℚ) : ℚ :=
   (c : ℚ) ^ 2 * ratPeriodicBernoulliTwo q - ratPeriodicBernoulliTwo ((c : ℚ) * q)
@@ -361,6 +371,7 @@ theorem smoothedBernoulliTwo_ratCast (c : ℤ) (q : ℚ) :
   push_cast
   rw [periodicBernoulliTwo_ratCast, ← Rat.cast_intCast c, ← Rat.cast_mul,
     periodicBernoulliTwo_ratCast]
+
 /-- At $c = 1$, the smoothed periodic second Bernoulli function vanishes identically. -/
 @[scoped simp] theorem smoothedBernoulliTwo_one (x : ℝ) : smoothedBernoulliTwo 1 x = 0 := by
   simp [smoothedBernoulliTwo]
@@ -406,11 +417,13 @@ theorem twenty_four_dvd_sq_sub_one_of_isCoprime {c : ℤ} (hc : IsCoprime c 6) :
       exact ⟨3 * (c / 3) ^ 2 + 4 * (c / 3) + 1, by ring⟩
   have hcop83 : IsCoprime (8 : ℤ) 3 := ⟨-1, 3, by norm_num⟩
   simpa using hcop83.mul_dvd hdiv8 hdiv3_sq
+
 /-- Every integer $c$ coprime to $6$ satisfies $6 \mid (c^2 - 1)$. -/
 theorem six_dvd_sq_sub_one_of_isCoprime {c : ℤ} (hc : IsCoprime c 6) :
     (6 : ℤ) ∣ c ^ 2 - 1 := by
   rcases twenty_four_dvd_sq_sub_one_of_isCoprime hc with ⟨k, hk⟩
   exact ⟨4 * k, by linarith⟩
+
 /-- At the cusp $q = 0$, ${}_c\widetilde{B}_2(0) = (c^2 - 1) / 6 \in 4\mathbb{Z}$ when
 $\gcd(c, 6) = 1$. -/
 theorem ratSmoothedBernoulliTwo_zero_eq_intCast {c : ℤ} (hc : IsCoprime c 6) :
@@ -891,6 +904,7 @@ theorem not_dvd_lift_mul_level {M p : ℕ} {a : ℤ} (ha : ¬ ((M : ℤ) ∣ a))
   refine ⟨(p : ℤ) * k - (j : ℤ), ?_⟩
   push_cast at hk
   linarith
+
 /-- Coprimality $\gcd(c, M p) = 1$ implies $\gcd(c, M) = 1$. -/
 theorem isCoprime_left_of_mul_nat {c : ℤ} {M p : ℕ}
     (hcMp : IsCoprime c ((M * p : ℕ) : ℤ)) : IsCoprime c (M : ℤ) := by
@@ -898,12 +912,14 @@ theorem isCoprime_left_of_mul_nat {c : ℤ} {M p : ℕ}
   refine ⟨u, v * (p : ℤ), ?_⟩
   push_cast at huv
   linarith
+
 private lemma isCoprime_right_of_mul_nat {c : ℤ} {M p : ℕ}
     (hcMp : IsCoprime c ((M * p : ℕ) : ℤ)) : IsCoprime c (p : ℤ) := by
   rcases hcMp with ⟨u, v, huv⟩
   refine ⟨u, v * (M : ℤ), ?_⟩
   push_cast at huv
   linarith
+
 private lemma prod_range_coprime_mul_mod {G : Type*} [CommMonoid G] {m : ℕ} (hm : 1 ≤ m)
     {c : ℤ} (hc : IsCoprime c (m : ℤ)) (g : ℕ → G) :
     (∏ i ∈ Finset.range m, g ((c * (i : ℤ)) % (m : ℤ)).toNat) = ∏ u ∈ Finset.range m, g u := by
@@ -994,6 +1010,7 @@ theorem not_dvd_of_isCoprime_ge_two {M : ℕ} (hM : 2 ≤ M) {a : ℤ}
   rcases ha with ⟨u, v, huv⟩
   have hle : (M : ℤ) ≤ 1 := Int.le_of_dvd (by omega) ⟨u * k + v, by linear_combination -huv⟩
   omega
+
 /-- If $\gcd(a, M) = 1$ and $p a' \equiv a \pmod{M}$, then $\gcd(a', M) = 1$. -/
 theorem isCoprime_of_mul_sub_dvd {M p : ℕ} {a a' : ℤ} (ha : IsCoprime a (M : ℤ))
     (ha' : (M : ℤ) ∣ (p : ℤ) * a' - a) : IsCoprime a' (M : ℤ) := by

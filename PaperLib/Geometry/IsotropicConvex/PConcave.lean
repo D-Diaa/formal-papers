@@ -156,27 +156,34 @@ variable {α : ℝ} {s t : Set E} {f g : E → ℝ}
 
 /-- The exponent $\alpha$ is strictly positive. -/
 theorem alpha_pos (hf : IsAlphaConcaveOn α s f) : 0 < α := hf.1
+
 /-- `f` is nonnegative on `s`. -/
 theorem nonneg (hf : IsAlphaConcaveOn α s f) {x : E} (hx : x ∈ s) : 0 ≤ f x := hf.2.1 x hx
+
 /-- `x ↦ (f x) ^ α` is concave on `s ∩ Function.support f`. -/
 theorem concaveOn (hf : IsAlphaConcaveOn α s f) :
     ConcaveOn ℝ (s ∩ Function.support f) (fun x ↦ (f x) ^ α) := hf.2.2
+
 /-- The active support `s ∩ Function.support f` is convex. -/
 theorem convex_inter_support (hf : IsAlphaConcaveOn α s f) : Convex ℝ (s ∩ Function.support f) :=
   hf.2.2.1
+
 /-- For `x ∈ s`, membership in `s ∩ Function.support f` is equivalent to `0 < f x`. -/
 theorem mem_inter_support_iff (hf : IsAlphaConcaveOn α s f) {x : E} (hx : x ∈ s) :
     x ∈ s ∩ Function.support f ↔ 0 < f x :=
   ⟨fun h ↦ lt_of_le_of_ne (hf.nonneg hx) (Ne.symm (Function.mem_support.mp h.2)),
     fun h ↦ ⟨hx, Function.mem_support.mpr h.ne'⟩⟩
+
 /-- Every point `x ∈ s` with `0 < f x` lies in `s ∩ Function.support f`. -/
 theorem apply_pos_mem_support (hf : IsAlphaConcaveOn α s f) {x : E} (hx : x ∈ s) (hfx : 0 < f x) :
     x ∈ s ∩ Function.support f := (hf.mem_inter_support_iff hx).mpr hfx
+
 /-- Pointwise $\alpha$-power concavity inequality on `s`. -/
 theorem apply_rpow_le (hf : IsAlphaConcaveOn α s f) {x y : E} (hx : x ∈ s) (hy : y ∈ s)
     (hfx : 0 < f x) (hfy : 0 < f y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     a * (f x) ^ α + b * (f y) ^ α ≤ (f (a • x + b • y)) ^ α :=
   (isAlphaConcaveOn_iff.mp hf).2.2.2 hx hfx hy hfy ha hb hab
+
 /-- Convex combinations of strictly positive points in `s` remain strictly positive. -/
 theorem apply_pos_of_pos (hf : IsAlphaConcaveOn α s f) {x y : E} (hx : x ∈ s) (hy : y ∈ s)
     (hfx : 0 < f x) (hfy : 0 < f y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -184,6 +191,7 @@ theorem apply_pos_of_pos (hf : IsAlphaConcaveOn α s f) {x y : E} (hx : x ∈ s)
   have hm := hf.convex_inter_support (hf.apply_pos_mem_support hx hfx)
     (hf.apply_pos_mem_support hy hfy) ha hb hab
   exact (hf.mem_inter_support_iff hm.1).mp hm
+
 /-- Quasiconcavity along segments in `s`: `min (f x) (f y) ≤ f (a • x + b • y)`. -/
 theorem le_on_segment (hf : IsAlphaConcaveOn α s f) {x y : E} (hx : x ∈ s) (hy : y ∈ s)
     (hfx : 0 < f x) (hfy : 0 < f y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -197,6 +205,7 @@ theorem le_on_segment (hf : IsAlphaConcaveOn α s f) {x y : E} (hx : x ∈ s) (h
           (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hm.le (min_le_right _ _) hf.alpha_pos.le)
             hb)
     _ ≤ (f (a • x + b • y)) ^ α := hf.apply_rpow_le hx hy hfx hfy ha hb hab
+
 /-- Congruence of `IsAlphaConcaveOn` under equality on `s`. -/
 theorem congr (hf : IsAlphaConcaveOn α s f) (hfg : Set.EqOn f g s) : IsAlphaConcaveOn α s g := by
   have hs : s ∩ Function.support f = s ∩ Function.support g := by
@@ -204,6 +213,7 @@ theorem congr (hf : IsAlphaConcaveOn α s f) (hfg : Set.EqOn f g s) : IsAlphaCon
       rw [hfg hx]
   exact ⟨hf.alpha_pos, fun x hx ↦ hfg hx ▸ hf.nonneg hx,
     hs ▸ hf.concaveOn.congr fun x hx ↦ by dsimp only; rw [hfg hx.1]⟩
+
 /-- Restriction of an $\alpha$-concave function to a convex subset `t ⊆ s`. -/
 theorem mono_set (hf : IsAlphaConcaveOn α s f) (hts : t ⊆ s) (ht : Convex ℝ t) :
     IsAlphaConcaveOn α t f := by
@@ -211,6 +221,7 @@ theorem mono_set (hf : IsAlphaConcaveOn α s f) (hts : t ⊆ s) (ht : Convex ℝ
     ext x; exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, hts h1, h2⟩, fun ⟨h1, _, h2⟩ ↦ ⟨h1, h2⟩⟩
   exact ⟨hf.alpha_pos, fun _ hx ↦ hf.nonneg (hts hx),
     hf.concaveOn.subset (fun _ ⟨h1, h2⟩ ↦ ⟨hts h1, h2⟩) (heq ▸ ht.inter hf.convex_inter_support)⟩
+
 /-- Scaling by a nonnegative constant preserves `IsAlphaConcaveOn`. -/
 theorem const_mul (hf : IsAlphaConcaveOn α s f) {c : ℝ} (hc : 0 ≤ c) :
     IsAlphaConcaveOn α s (fun x ↦ c * f x) := by
@@ -223,6 +234,7 @@ theorem const_mul (hf : IsAlphaConcaveOn α s f) {c : ℝ} (hc : 0 ≤ c) :
       simpa only [Pi.smul_apply, smul_eq_mul] using hf.concaveOn.smul (Real.rpow_nonneg hc_pos.le α)
     exact ⟨hf.alpha_pos, fun _ hx ↦ mul_nonneg hc_pos.le (hf.nonneg hx),
       hs ▸ hsc.congr fun x hx ↦ (Real.mul_rpow hc_pos.le (hf.nonneg hx.1)).symm⟩
+
 /-- Precomposing with a linear map preserves `IsAlphaConcaveOn` on the preimage domain. -/
 theorem comp_linearMap (hf : IsAlphaConcaveOn α s f) (L : F →ₗ[ℝ] E) :
     IsAlphaConcaveOn α (L ⁻¹' s) (f ∘ L) := by
@@ -230,10 +242,12 @@ theorem comp_linearMap (hf : IsAlphaConcaveOn α s f) (L : F →ₗ[ℝ] E) :
   refine ⟨hf.alpha_pos, fun _ hx ↦ hf.nonneg hx, hpre ▸ ⟨hf.convex_inter_support.linear_preimage L,
     fun _ hx _ hy _ _ ha hb hab ↦ ?_⟩⟩
   simpa only [Function.comp_apply, map_add, map_smul] using hf.concaveOn.2 hx hy ha hb hab
+
 /-- Ray restriction of an $\alpha$-concave function on `s` to `t ↦ t • u` on `[0, ∞)`. -/
 theorem comp_smul_ray (hf : IsAlphaConcaveOn α s f) {u : E} (hu : ∀ t : ℝ, 0 ≤ t → t • u ∈ s) :
     IsAlphaConcaveOn α (Set.Ici (0 : ℝ)) (fun t : ℝ ↦ f (t • u)) :=
   (hf.comp_linearMap (LinearMap.toSpanSingleton ℝ E u)).mono_set (fun t ht ↦ hu t ht) (convex_Ici 0)
+
 /-- Every positive closed superlevel set `{x ∈ s | r ≤ f x}` (`0 < r`) is convex. -/
 theorem convex_superlevel_ge (hf : IsAlphaConcaveOn α s f) {r : ℝ} (hr : 0 < r) :
     Convex ℝ {x ∈ s | r ≤ f x} := fun _ hx _ hy _ _ ha hb hab ↦
@@ -241,6 +255,7 @@ theorem convex_superlevel_ge (hf : IsAlphaConcaveOn α s f) {r : ℝ} (hr : 0 < 
     (hf.apply_pos_mem_support hy.1 (hr.trans_le hy.2)) ha hb hab).1,
     (le_min hx.2 hy.2).trans (hf.le_on_segment hx.1 hy.1 (hr.trans_le hx.2) (hr.trans_le hy.2)
       ha hb hab)⟩
+
 /-- Every nonnegative strict superlevel set `{x ∈ s | r < f x}` (`0 ≤ r`) is convex. -/
 theorem convex_superlevel_gt (hf : IsAlphaConcaveOn α s f) {r : ℝ} (hr : 0 ≤ r) :
     Convex ℝ {x ∈ s | r < f x} := fun _ hx _ hy _ _ ha hb hab ↦
@@ -255,29 +270,38 @@ variable {α : ℝ} {f : E → ℝ}
 
 /-- View a globally $\alpha$-concave function as $\alpha$-concave on `Set.univ`. -/
 theorem isAlphaConcaveOn (hf : IsAlphaConcave α f) : IsAlphaConcaveOn α Set.univ f := hf
+
 /-- The exponent $\alpha$ is strictly positive. -/
 theorem alpha_pos (hf : IsAlphaConcave α f) : 0 < α := hf.1
+
 /-- A globally $\alpha$-concave function is everywhere nonnegative. -/
 theorem nonneg (hf : IsAlphaConcave α f) (x : E) : 0 ≤ f x := hf.2.1 x trivial
+
 /-- `x ↦ (f x) ^ α` is concave on `Function.support f`. -/
 theorem concaveOn (hf : IsAlphaConcave α f) :
     ConcaveOn ℝ (Function.support f) (fun x ↦ (f x) ^ α) := (isAlphaConcave_def.mp hf).2.2
+
 /-- The support of a globally $\alpha$-concave function is convex. -/
 theorem convex_support (hf : IsAlphaConcave α f) : Convex ℝ (Function.support f) := hf.concaveOn.1
+
 /-- Pointwise $\alpha$-power concavity inequality. -/
 theorem apply_rpow_le (hf : IsAlphaConcave α f) {x y : E} (hfx : 0 < f x) (hfy : 0 < f y)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     a * (f x) ^ α + b * (f y) ^ α ≤ (f (a • x + b • y)) ^ α :=
   hf.isAlphaConcaveOn.apply_rpow_le trivial trivial hfx hfy ha hb hab
+
 /-- Scaling by a nonnegative constant preserves `IsAlphaConcave`. -/
 theorem const_mul (hf : IsAlphaConcave α f) {c : ℝ} (hc : 0 ≤ c) :
     IsAlphaConcave α (fun x ↦ c * f x) := hf.isAlphaConcaveOn.const_mul hc
+
 /-- Precomposing with a linear map preserves `IsAlphaConcave`. -/
 theorem comp_linearMap (hf : IsAlphaConcave α f) (L : F →ₗ[ℝ] E) : IsAlphaConcave α (f ∘ L) := by
   simpa [IsAlphaConcave] using hf.isAlphaConcaveOn.comp_linearMap L
+
 /-- Restriction to a line `t ↦ t • u` is globally $\alpha$-concave on `ℝ`. -/
 theorem comp_smul_ray (hf : IsAlphaConcave α f) (u : E) :
     IsAlphaConcave α (fun t : ℝ ↦ f (t • u)) := hf.comp_linearMap (LinearMap.toSpanSingleton ℝ E u)
+
 /-- Restriction to a ray `t ↦ t • u` on `[0, ∞)` is $\alpha$-concave on `Set.Ici 0`. -/
 theorem comp_smul_ray_Ici (hf : IsAlphaConcave α f) (u : E) :
     IsAlphaConcaveOn α (Set.Ici (0 : ℝ)) (fun t : ℝ ↦ f (t • u)) :=
@@ -435,17 +459,20 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [IsTop
 /-- The topological support `tsupport f` of a globally $\alpha$-concave function is convex. -/
 theorem IsAlphaConcave.convex_tsupport {α : ℝ} {f : E → ℝ} (hf : IsAlphaConcave α f) :
     Convex ℝ (tsupport f) := hf.convex_support.closure
+
 /-- Continuous extension of `ConcaveOn` for `x ↦ (f x) ^ α` to `closure (s ∩ support f)`. -/
 theorem IsAlphaConcaveOn.concaveOn_closure {α : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsAlphaConcaveOn α s f) (hc : ContinuousOn f (closure (s ∩ Function.support f))) :
     ConcaveOn ℝ (closure (s ∩ Function.support f)) (fun x ↦ (f x) ^ α) :=
   neg_convexOn_iff.mp <| hf.concaveOn.neg.closure_of_continuousOn
     ((hc.rpow_const fun _ _ ↦ Or.inr hf.alpha_pos.le).neg)
+
 /-- Continuous extension of `ConcaveOn` for `x ↦ (f x) ^ α` to `tsupport f`. -/
 theorem IsAlphaConcave.concaveOn_tsupport_of_continuousOn {α : ℝ} {f : E → ℝ}
     (hf : IsAlphaConcave α f) (hc : ContinuousOn f (tsupport f)) :
     ConcaveOn ℝ (tsupport f) (fun x ↦ (f x) ^ α) := by
   simpa [tsupport] using hf.isAlphaConcaveOn.concaveOn_closure (by simpa [tsupport] using hc)
+
 /-- If `f` is globally $\alpha$-concave and continuous, `x ↦ (f x) ^ α` is concave on `tsupport f`.
 -/
 theorem IsAlphaConcave.concaveOn_tsupport {α : ℝ} {f : E → ℝ} (hf : IsAlphaConcave α f)
@@ -461,6 +488,7 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [IsTop
 theorem IsAlphaConcaveOn.isPreconnected_inter_support {α : ℝ} {s : Set E} {f : E → ℝ}
     (hf : IsAlphaConcaveOn α s f) : IsPreconnected (s ∩ Function.support f) :=
   hf.convex_inter_support.isPreconnected
+
 /-- For any continuous globally $\alpha$-concave function, `interior (tsupport f) = support f`. -/
 theorem IsAlphaConcave.interior_tsupport_eq_support {α : ℝ} {f : E → ℝ}
     (hf : IsAlphaConcave α f) (hc : Continuous f) :

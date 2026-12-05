@@ -63,17 +63,21 @@ variable {R : Type u} [CommRing R]
 private theorem eps1_down_nat (a b : ℕ) :
     ComplexShape.ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) (a, b) = 1 :=
   rfl
+
 private theorem eps2_down_nat (a b : ℕ) :
     ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ) (a, b) =
       (-1 : ℤˣ) ^ a := rfl
+
 private def bisimpBimap (X : SimplicialObject (SimplicialObject (ModuleCat.{u} R)))
     {n m p q : ℕ} (f : ⦋p⦌ ⟶ ⦋n⦌) (g : ⦋q⦌ ⟶ ⦋m⦌) : (X _⦋n⦌) _⦋m⦌ ⟶ (X _⦋p⦌) _⦋q⦌ :=
   (X.map f.op).app _ ≫ (X _⦋p⦌).map g.op
+
 private theorem bisimpBimap_comp (X : SimplicialObject (SimplicialObject (ModuleCat.{u} R)))
     {n m p q p' q' : ℕ} (f : ⦋p⦌ ⟶ ⦋n⦌) (g : ⦋q⦌ ⟶ ⦋m⦌) (f' : ⦋p'⦌ ⟶ ⦋p⦌) (g' : ⦋q'⦌ ⟶ ⦋q⦌) :
     bisimpBimap X f g ≫ bisimpBimap X f' g' = bisimpBimap X (f' ≫ f) (g' ≫ g) := by
   simp only [bisimpBimap, Category.assoc, ← NatTrans.naturality_assoc, op_comp, Functor.map_comp,
     NatTrans.comp_app]
+
 private theorem bisimpBimap_id (X : SimplicialObject (SimplicialObject (ModuleCat.{u} R)))
     (p q : ℕ) : bisimpBimap X (𝟙 ⦋p⦌) (𝟙 ⦋q⦌) = 𝟙 ((X _⦋p⦌) _⦋q⦌) := by simp [bisimpBimap]
 
@@ -84,6 +88,7 @@ private theorem sum_tensorHom_left' {C : Type*} [Category* C] [Preadditive C] [M
   induction s using Finset.induction with
   | empty => simp [MonoidalPreadditive.zero_tensor]
   | @insert a s ha ih => simp [Finset.sum_insert ha, MonoidalPreadditive.add_tensor, ih]
+
 private theorem sum_tensorHom_right' {C : Type*} [Category* C] [Preadditive C] [MonoidalCategory C]
     [MonoidalPreadditive C] {ι : Type*} (s : Finset ι) {W X Y Z : C} (f : W ⟶ X)
     (g : ι → (Y ⟶ Z)) : f ⊗ₘ (∑ i ∈ s, g i) = ∑ i ∈ s, (f ⊗ₘ g i) := by
@@ -91,6 +96,7 @@ private theorem sum_tensorHom_right' {C : Type*} [Category* C] [Preadditive C] [
   induction s using Finset.induction with
   | empty => simp [MonoidalPreadditive.tensor_zero]
   | @insert a s ha ih => simp [Finset.sum_insert ha, MonoidalPreadditive.tensor_add, ih]
+
 private theorem homologicalComplex_sum_f {C : Type*} [Category* C] [Preadditive C]
     {ι : Type*} {c : ComplexShape ι} {K L : HomologicalComplex C c}
     {α : Type*} (s : Finset α) (f : α → (K ⟶ L)) (n : ι) :

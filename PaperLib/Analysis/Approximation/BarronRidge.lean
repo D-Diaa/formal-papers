@@ -288,6 +288,7 @@ section ReLU
 
 /-- The scalar rectified linear unit (ReLU) activation `x ↦ max 0 x` on `ℝ`. -/
 def relu (x : ℝ) : ℝ := max 0 x
+
 theorem relu_def (x : ℝ) : relu x = max 0 x := rfl
 
 /-- `Real.relu` agrees with the single-coordinate specialization of
@@ -297,11 +298,17 @@ theorem relu_eq_reluActivation (x : ℝ) :
   rw [relu_def, TauCeti.Neuromanifold.reluActivation_apply]
 
 @[simp, grind =] theorem relu_zero : relu 0 = 0 := by rw [relu_def, max_self]
+
 theorem relu_nonneg (x : ℝ) : 0 ≤ relu x := le_max_left 0 x
+
 theorem relu_of_nonneg {x : ℝ} (hx : 0 ≤ x) : relu x = x := max_eq_right hx
+
 theorem relu_of_nonpos {x : ℝ} (hx : x ≤ 0) : relu x = 0 := max_eq_left hx
+
 theorem le_relu (x : ℝ) : x ≤ relu x := le_max_right 0 x
+
 theorem relu_le_abs (x : ℝ) : relu x ≤ |x| := max_le (abs_nonneg x) (le_abs_self x)
+
 theorem relu_mono : Monotone relu := fun _ _ hxy ↦ max_le_max_left 0 hxy
 
 /-- `Real.relu` is `1`-Lipschitz: `|relu x - relu y| ≤ |x - y|`. -/
@@ -339,10 +346,13 @@ variable {H : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H]
 (specializing directly to `EuclideanSpace ℝ (Fin d)`). -/
 def reluRidgeNet {N : ℕ} (c : Fin N → ℝ) (w : Fin N → H) (b : Fin N → ℝ) (bias : ℝ) (x : H) : ℝ :=
   bias + ∑ i : Fin N, c i * relu (⟪w i, x⟫ + b i)
+
 theorem reluRidgeNet_def {N : ℕ} (c : Fin N → ℝ) (w : Fin N → H) (b : Fin N → ℝ) (bias : ℝ)
     (x : H) : reluRidgeNet c w b bias x = bias + ∑ i : Fin N, c i * relu (⟪w i, x⟫ + b i) := rfl
+
 @[simp, grind =] theorem reluRidgeNet_zero (c : Fin 0 → ℝ) (w : Fin 0 → H) (b : Fin 0 → ℝ)
     (bias : ℝ) (x : H) : reluRidgeNet c w b bias x = bias := by simp [reluRidgeNet_def]
+
 @[fun_prop] theorem continuous_reluRidgeNet {N : ℕ} (c : Fin N → ℝ) (w : Fin N → H)
     (b : Fin N → ℝ) (bias : ℝ) : Continuous (reluRidgeNet c w b bias) := by
   rw [show reluRidgeNet c w b bias = _ from funext (reluRidgeNet_def c w b bias)]; fun_prop
@@ -377,6 +387,7 @@ theorem reluRidgeNet_sum {m N : ℕ} (c : Fin m → Fin N → ℝ) (w : Fin m �
 /-- One-dimensional specialization of `Real.reluRidgeNet`. -/
 def reluNet1D {N : ℕ} (c w b : Fin N → ℝ) (bias : ℝ) (x : ℝ) : ℝ :=
   bias + ∑ i : Fin N, c i * relu (w i * x + b i)
+
 theorem reluNet1D_def {N : ℕ} (c w b : Fin N → ℝ) (bias : ℝ) (x : ℝ) :
     reluNet1D c w b bias x = bias + ∑ i : Fin N, c i * relu (w i * x + b i) := rfl
 
@@ -404,14 +415,18 @@ section Interp1D
 
 /-- The `k`-th uniform grid knot on `[a, b]` with `N` subintervals: `a + k * (b - a) / N`. -/
 def gridKnot (a b : ℝ) (N k : ℕ) : ℝ := a + (k : ℝ) * (b - a) / (N : ℝ)
+
 theorem gridKnot_def (a b : ℝ) (N k : ℕ) :
     gridKnot a b N k = a + (k : ℝ) * (b - a) / (N : ℝ) := rfl
+
 @[simp, grind =] theorem gridKnot_zero (a b : ℝ) (N : ℕ) : gridKnot a b N 0 = a := by
   simp [gridKnot_def]
+
 @[simp, grind =] theorem gridKnot_self {a b : ℝ} {N : ℕ} (hN : N ≠ 0) :
     gridKnot a b N N = b := by
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
   rw [gridKnot_def]; field_simp [hN']; ring
+
 theorem gridKnot_succ_sub (a b : ℝ) (N k : ℕ) :
     gridKnot a b N (k + 1) - gridKnot a b N k = (b - a) / (N : ℝ) := by
   rw [gridKnot_def, gridKnot_def]; push_cast; ring
@@ -437,6 +452,7 @@ theorem strictMono_gridKnot {a b : ℝ} {N : ℕ} (hab : a < b) (hN : 0 < N) :
 /-- Secant slope of `φ` on the `k`-th subinterval `[t_k, t_{k+1}]` of `[a, b]`. -/
 def gridSlope (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) : ℝ :=
   (φ (gridKnot a b N (k + 1)) - φ (gridKnot a b N k)) / ((b - a) / (N : ℝ))
+
 theorem gridSlope_def (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) :
     gridSlope a b N φ k =
       (φ (gridKnot a b N (k + 1)) - φ (gridKnot a b N k)) / ((b - a) / (N : ℝ)) := rfl
@@ -444,17 +460,21 @@ theorem gridSlope_def (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) :
 /-- Slope jump at the `k`-th uniform knot: `s_0` at `k = 0`, and `s_k - s_{k-1}` for `k ≥ 1`. -/
 def gridSlopeDiff (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) : ℝ :=
   if k = 0 then gridSlope a b N φ 0 else gridSlope a b N φ k - gridSlope a b N φ (k - 1)
+
 theorem gridSlopeDiff_def (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) :
     gridSlopeDiff a b N φ k =
       if k = 0 then gridSlope a b N φ 0 else gridSlope a b N φ k - gridSlope a b N φ (k - 1) := rfl
+
 @[simp, grind =] theorem gridSlopeDiff_zero (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) :
     gridSlopeDiff a b N φ 0 = gridSlope a b N φ 0 := rfl
+
 @[simp, grind =] theorem gridSlopeDiff_succ (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (k : ℕ) :
     gridSlopeDiff a b N φ (k + 1) = gridSlope a b N φ (k + 1) - gridSlope a b N φ k := rfl
 
 /-- Explicit width-`N` uniform-grid piecewise-linear ReLU interpolant of `φ` on `[a, b]`. -/
 def reluInterp1D (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   φ a + ∑ k : Fin N, gridSlopeDiff a b N φ k * relu (x - gridKnot a b N k)
+
 theorem reluInterp1D_def (a b : ℝ) (N : ℕ) (φ : ℝ → ℝ) (x : ℝ) :
     reluInterp1D a b N φ x =
       φ a + ∑ k : Fin N, gridSlopeDiff a b N φ k * relu (x - gridKnot a b N k) := rfl

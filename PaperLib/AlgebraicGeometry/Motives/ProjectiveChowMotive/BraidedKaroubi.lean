@@ -998,29 +998,39 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct (GradedLine R q) wh
 
 /-- Degree of the tensor product `X ⊗ Y` in `GradedLine R q`. -/
 @[simp, grind =] theorem tensorObj_deg (X Y : GradedLine R q) : (X ⊗ Y).deg = X.deg + Y.deg := rfl
+
 /-- Degree of the monoidal unit in `GradedLine R q`. -/
 @[simp, grind =] theorem tensorUnit_deg : (𝟙_ (GradedLine R q)).deg = 0 := rfl
+
 /-- Underlying scalar of a tensor product of morphisms in `GradedLine R q`. -/
 @[simp, grind =] theorem tensorHom_val {X₁ Y₁ X₂ Y₂ : GradedLine R q}
     (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) : (f ⊗ₘ g).val = f.val * g.val := rfl
+
 /-- Underlying scalar of left whiskering in `GradedLine R q`. -/
 @[simp, grind =] theorem whiskerLeft_val (X : GradedLine R q) {Y₁ Y₂ : GradedLine R q}
     (g : Y₁ ⟶ Y₂) : (X ◁ g).val = g.val := rfl
+
 /-- Underlying scalar of right whiskering in `GradedLine R q`. -/
 @[simp, grind =] theorem whiskerRight_val {X₁ X₂ : GradedLine R q}
     (f : X₁ ⟶ X₂) (Y : GradedLine R q) : (f ▷ Y).val = f.val := rfl
+
 /-- Underlying scalar of `(α_ X Y Z).hom` in `GradedLine R q`. -/
 @[simp, grind =] theorem associator_hom_val (X Y Z : GradedLine R q) :
     (α_ X Y Z).hom.val = 1 := rfl
+
 /-- Underlying scalar of `(α_ X Y Z).inv` in `GradedLine R q`. -/
 @[simp, grind =] theorem associator_inv_val (X Y Z : GradedLine R q) :
     (α_ X Y Z).inv.val = 1 := rfl
+
 /-- Underlying scalar of `(λ_ X).hom` in `GradedLine R q`. -/
 @[simp, grind =] theorem leftUnitor_hom_val (X : GradedLine R q) : (λ_ X).hom.val = 1 := rfl
+
 /-- Underlying scalar of `(λ_ X).inv` in `GradedLine R q`. -/
 @[simp, grind =] theorem leftUnitor_inv_val (X : GradedLine R q) : (λ_ X).inv.val = 1 := rfl
+
 /-- Underlying scalar of `(ρ_ X).hom` in `GradedLine R q`. -/
 @[simp, grind =] theorem rightUnitor_hom_val (X : GradedLine R q) : (ρ_ X).hom.val = 1 := rfl
+
 /-- Underlying scalar of `(ρ_ X).inv` in `GradedLine R q`. -/
 @[simp, grind =] theorem rightUnitor_inv_val (X : GradedLine R q) : (ρ_ X).inv.val = 1 := rfl
 

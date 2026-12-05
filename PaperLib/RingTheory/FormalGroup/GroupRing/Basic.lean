@@ -60,30 +60,40 @@ namespace GroupRing
 
 /-- Zero element of `F.GroupRing`. -/
 instance instZero (F : FormalGroup R) : Zero F.GroupRing := ⟨⟨0⟩⟩
+
 /-- Addition on `F.GroupRing`. -/
 instance instAdd (F : FormalGroup R) : Add F.GroupRing := ⟨fun x y ↦ ⟨x.toFinsupp + y.toFinsupp⟩⟩
+
 /-- Negation on `F.GroupRing`. -/
 instance instNeg (F : FormalGroup R) : Neg F.GroupRing := ⟨fun x ↦ ⟨-x.toFinsupp⟩⟩
+
 /-- Subtraction on `F.GroupRing`. -/
 instance instSub (F : FormalGroup R) : Sub F.GroupRing := ⟨fun x y ↦ ⟨x.toFinsupp - y.toFinsupp⟩⟩
+
 /-- Natural-number scalar multiplication on `F.GroupRing`. -/
 instance instSMulNat (F : FormalGroup R) : SMul ℕ F.GroupRing := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 /-- Integer scalar multiplication on `F.GroupRing`. -/
 instance instSMulInt (F : FormalGroup R) : SMul ℤ F.GroupRing := ⟨fun n x ↦ ⟨n • x.toFinsupp⟩⟩
+
 /-- Base-ring scalar multiplication on `F.GroupRing`. -/
 instance instSMul (F : FormalGroup R) : SMul R F.GroupRing := ⟨fun r x ↦ ⟨r • x.toFinsupp⟩⟩
 
 /-- The underlying `Finsupp` of `0 : F.GroupRing` is `0`. -/
 @[simp, grind =] theorem toFinsupp_zero (F : FormalGroup R) : (0 : F.GroupRing).toFinsupp = 0 := rfl
+
 /-- The underlying `Finsupp` of `x + y` in `F.GroupRing` is `x.toFinsupp + y.toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_add (F : FormalGroup R) (x y : F.GroupRing) :
     (x + y).toFinsupp = x.toFinsupp + y.toFinsupp := rfl
+
 /-- The underlying `Finsupp` of `-x` in `F.GroupRing` is `-x.toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_neg (F : FormalGroup R) (x : F.GroupRing) :
     (-x).toFinsupp = -x.toFinsupp := rfl
+
 /-- The underlying `Finsupp` of `x - y` in `F.GroupRing` is `x.toFinsupp - y.toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_sub (F : FormalGroup R) (x y : F.GroupRing) :
     (x - y).toFinsupp = x.toFinsupp - y.toFinsupp := rfl
+
 /-- The underlying `Finsupp` of `r • x` in `F.GroupRing` is `r • x.toFinsupp`. -/
 @[simp, grind =] theorem toFinsupp_smul (F : FormalGroup R) (r : R) (x : F.GroupRing) :
     (r • x).toFinsupp = r • x.toFinsupp := rfl
@@ -154,9 +164,11 @@ def basisElem (F : FormalGroup R) (k : ℕ) : F.GroupRing := single F k 1
 /-- Definitional formula for `basisElem F k` as `single F k 1`. -/
 theorem basisElem_def (F : FormalGroup R) (k : ℕ) :
     basisElem F k = single F k 1 := rfl
+
 /-- The underlying `Finsupp` of `single F k r` is `Finsupp.single k r`. -/
 @[simp, grind =] theorem toFinsupp_single (F : FormalGroup R) (k : ℕ) (r : R) :
     (single F k r).toFinsupp = Finsupp.single k r := rfl
+
 /-- The underlying `Finsupp` of `basisElem F k` is `Finsupp.single k 1`. -/
 @[simp, grind =] theorem toFinsupp_basisElem (F : FormalGroup R) (k : ℕ) :
     (basisElem F k).toFinsupp = Finsupp.single k 1 := rfl
@@ -172,17 +184,21 @@ theorem coeff_single (F : FormalGroup R) (k n : ℕ) (r : R) :
 theorem coeff_basisElem (F : FormalGroup R) (k n : ℕ) :
     coeff F k (basisElem F n) = if n = k then 1 else 0 := by
   simp [basisElem_def]
+
 /-- `single F k 0` is `0`. -/
 @[simp, grind =] theorem single_zero (F : FormalGroup R) (k : ℕ) : single F k 0 = 0 :=
   GroupRing.ext (Finsupp.single_zero k)
+
 /-- `single F k` is additive in the scalar argument. -/
 @[simp, grind =] theorem single_add (F : FormalGroup R) (k : ℕ) (r s : R) :
     single F k (r + s) = single F k r + single F k s :=
   GroupRing.ext (Finsupp.single_add k r s)
+
 /-- Scalar multiplication on `single F k s` multiplies the scalar coordinate. -/
 @[simp, grind =] theorem smul_single (F : FormalGroup R) (r : R) (k : ℕ) (s : R) :
     r • single F k s = single F k (r * s) :=
   GroupRing.ext (Finsupp.smul_single' r k s)
+
 /-- Scaling the `k`-th basis element by `r` gives `single F k r`. -/
 @[simp, grind =] theorem smul_basisElem (F : FormalGroup R) (r : R) (k : ℕ) :
     r • basisElem F k = single F k r := by

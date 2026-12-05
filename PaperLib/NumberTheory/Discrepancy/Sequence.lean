@@ -49,8 +49,10 @@ namespace NumberTheory.Discrepancy
 
 /-- The $1$-indexed $N$-point prefix $k \mapsto \omega(k + 1)$ of $\omega$. -/
 def seqPrefix {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) : Fin N → Fin d → ℝ := fun k ↦ ω (k.val + 1)
+
 theorem seqPrefix_def {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     seqPrefix ω N = fun k ↦ ω (k.val + 1) := rfl
+
 @[simp, grind =] theorem seqPrefix_apply {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) (k : Fin N) :
     seqPrefix ω N k = ω (k.val + 1) := rfl
 
@@ -110,6 +112,7 @@ theorem linfExtremeDiscrepancy_le_card {d N : ℕ} (P : Fin N → Fin d → ℝ)
 \omega_N)$. -/
 noncomputable def seqStarDiscrepancy {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) : ℝ :=
   linfStarDiscrepancy (seqPrefix ω N) / (N : ℝ)
+
 theorem seqStarDiscrepancy_def {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     seqStarDiscrepancy ω N = linfStarDiscrepancy (seqPrefix ω N) / (N : ℝ) := rfl
 
@@ -117,17 +120,20 @@ theorem seqStarDiscrepancy_def {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) 
 \omega_N)$. -/
 noncomputable def seqExtremeDiscrepancy {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) : ℝ :=
   linfExtremeDiscrepancy (seqPrefix ω N) / (N : ℝ)
+
 theorem seqExtremeDiscrepancy_def {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     seqExtremeDiscrepancy ω N = linfExtremeDiscrepancy (seqPrefix ω N) / (N : ℝ) := rfl
 
 @[simp, grind =] theorem seqStarDiscrepancy_zero {d : ℕ} (ω : ℕ → Fin d → ℝ) :
     seqStarDiscrepancy ω 0 = 0 := by simp [seqStarDiscrepancy_def]
+
 @[simp, grind =] theorem seqExtremeDiscrepancy_zero {d : ℕ} (ω : ℕ → Fin d → ℝ) :
     seqExtremeDiscrepancy ω 0 = 0 := by simp [seqExtremeDiscrepancy_def]
 
 /-- Nonnegativity of `seqStarDiscrepancy`. -/
 theorem seqStarDiscrepancy_nonneg {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     0 ≤ seqStarDiscrepancy ω N := div_nonneg (linfStarDiscrepancy_nonneg _) (Nat.cast_nonneg N)
+
 /-- Nonnegativity of `seqExtremeDiscrepancy`. -/
 theorem seqExtremeDiscrepancy_nonneg {d : ℕ} (ω : ℕ → Fin d → ℝ) (N : ℕ) :
     0 ≤ seqExtremeDiscrepancy ω N :=
@@ -943,6 +949,7 @@ theorem radicalInverse_mem_Ico (b n : ℕ) : radicalInverse b n ∈ Set.Ico (0 :
 
 /-- Nonnegativity of `radicalInverse`. -/
 theorem radicalInverse_nonneg (b n : ℕ) : 0 ≤ radicalInverse b n := (radicalInverse_mem_Ico b n).1
+
 /-- Strict upper bound `radicalInverse b n < 1`. -/
 theorem radicalInverse_lt_one (b n : ℕ) : radicalInverse b n < 1 := (radicalInverse_mem_Ico b n).2
 
@@ -950,8 +957,10 @@ theorem radicalInverse_lt_one (b n : ℕ) : radicalInverse b n < 1 := (radicalIn
 where $p_i$ is the $i$-th prime (`Nat.nth Nat.Prime i`). -/
 noncomputable def haltonSeq (d : ℕ) : ℕ → Fin d → ℝ :=
   fun j i ↦ radicalInverse (Nat.nth Nat.Prime i.val) j
+
 theorem haltonSeq_def (d : ℕ) :
     haltonSeq d = fun j i ↦ radicalInverse (Nat.nth Nat.Prime i.val) j := rfl
+
 @[simp, grind =] theorem haltonSeq_apply (d : ℕ) (j : ℕ) (i : Fin d) :
     haltonSeq d j i = radicalInverse (Nat.nth Nat.Prime i.val) j := rfl
 

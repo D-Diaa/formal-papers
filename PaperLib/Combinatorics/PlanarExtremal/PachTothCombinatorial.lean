@@ -194,7 +194,9 @@ theorem cyclicInterleaves_three_of_noninc {i₁ j₁ i₂ j₂ : Fin 3}
 /-! ### Private distance, dihedral transport, and contraction helpers -/
 
 private def cwDist (s : ℕ) (i j : Fin s) : ℕ := (j.1 + s - i.1) % s
+
 private def ccwDist (s : ℕ) (i j : Fin s) : ℕ := (i.1 + s - 1 - j.1) % s
+
 private def halfSpan (s : ℕ) (i j : Fin s) : ℕ := min (cwDist s i j) (ccwDist s i j)
 
 private theorem dist_cases {s : ℕ} {i j : Fin s} (hni : j ≠ i ∧ (j.1 + 1) % s ≠ i.1) :

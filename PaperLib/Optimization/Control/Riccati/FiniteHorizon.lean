@@ -33,6 +33,7 @@ section PrivateHelpers
 private lemma posSemidef_quad_nonneg {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosSemidef) (v : m → ℝ) : 0 ≤ v ⬝ᵥ (S *ᵥ v) := by
   simpa only [star_trivial] using hS.dotProduct_mulVec_nonneg v
+
 private lemma posDef_quad_eq_zero_iff {m : Type*} [Fintype m] {S : Matrix m m ℝ}
     (hS : S.PosDef) (v : m → ℝ) : v ⬝ᵥ (S *ᵥ v) = 0 ↔ v = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩

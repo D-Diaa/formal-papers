@@ -139,10 +139,12 @@ diagonal entries vanish, off-diagonal entries are `±1`, and `C * Cᵀ = (card n
 def IsSkewConferenceMatrix [Ring 𝕜] [Fintype n] [DecidableEq n] (C : Matrix n n 𝕜) : Prop :=
   Cᵀ = -C ∧ (∀ i, C i i = 0) ∧ (∀ i j, i ≠ j → C i j = 1 ∨ C i j = -1) ∧
     C * Cᵀ = ((Fintype.card n - 1 : ℕ) : 𝕜) • (1 : Matrix n n 𝕜)
+
 theorem isSkewConferenceMatrix_def [Ring 𝕜] [Fintype n] [DecidableEq n] (C : Matrix n n 𝕜) :
     IsSkewConferenceMatrix C =
       (Cᵀ = -C ∧ (∀ i, C i i = 0) ∧ (∀ i j, i ≠ j → C i j = 1 ∨ C i j = -1) ∧
         C * Cᵀ = ((Fintype.card n - 1 : ℕ) : 𝕜) • (1 : Matrix n n 𝕜)) := rfl
+
 @[simp, grind =] theorem isSkewConferenceMatrix_iff [Ring 𝕜] [Fintype n] [DecidableEq n]
     {C : Matrix n n 𝕜} :
     IsSkewConferenceMatrix C ↔
@@ -158,6 +160,7 @@ def paleySkewConferenceMatrix (F : Type*) [Field F] [Fintype F] [DecidableEq F] 
     | none, some _ => 1
     | some _, none => -1
     | some x, some y => (quadraticChar F (y - x) : ℝ)
+
 theorem paleySkewConferenceMatrix_def (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
     paleySkewConferenceMatrix F =
       Matrix.of fun a b ↦ match a, b with
@@ -165,12 +168,16 @@ theorem paleySkewConferenceMatrix_def (F : Type*) [Field F] [Fintype F] [Decidab
         | none, some _ => 1
         | some _, none => -1
         | some x, some y => (quadraticChar F (y - x) : ℝ) := rfl
+
 @[simp, grind =] theorem paleySkewConferenceMatrix_none_none (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] : paleySkewConferenceMatrix F none none = 0 := rfl
+
 @[simp, grind =] theorem paleySkewConferenceMatrix_none_some (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] (x : F) : paleySkewConferenceMatrix F none (some x) = 1 := rfl
+
 @[simp, grind =] theorem paleySkewConferenceMatrix_some_none (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] (x : F) : paleySkewConferenceMatrix F (some x) none = -1 := rfl
+
 @[simp, grind =] theorem paleySkewConferenceMatrix_some_some (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] (x y : F) :
     paleySkewConferenceMatrix F (some x) (some y) = (quadraticChar F (y - x) : ℝ) := rfl
@@ -357,10 +364,12 @@ noncomputable def purelyImagGramMatrix {J : Type*} [DecidableEq J]
     (b a : ℝ) (S : Matrix J J ℝ) : Matrix J J ℂ :=
   (b : ℂ) • (1 : Matrix J J ℂ) +
     ((a : ℂ) * Complex.I) • S.map (RCLike.ofReal : ℝ → ℂ)
+
 theorem purelyImagGramMatrix_def {J : Type*} [DecidableEq J] (b a : ℝ) (S : Matrix J J ℝ) :
     purelyImagGramMatrix b a S =
       (b : ℂ) • (1 : Matrix J J ℂ) +
         ((a : ℂ) * Complex.I) • S.map (RCLike.ofReal : ℝ → ℂ) := rfl
+
 @[simp, grind =] theorem purelyImagGramMatrix_apply {J : Type*} [DecidableEq J]
     (b a : ℝ) (S : Matrix J J ℝ) (j k : J) :
     purelyImagGramMatrix b a S j k =
@@ -377,12 +386,15 @@ section MobiusAction
 def paleyMobiusFun {F : Type*} [Field F] [DecidableEq F] (a b c d : F) : Option F → Option F
   | none => if c = 0 then none else some (a / c)
   | some x => if c * x + d = 0 then none else some ((a * x + b) / (c * x + d))
+
 theorem paleyMobiusFun_def {F : Type*} [Field F] [DecidableEq F] (a b c d : F) :
     paleyMobiusFun a b c d = fun
       | none => if c = 0 then none else some (a / c)
       | some x => if c * x + d = 0 then none else some ((a * x + b) / (c * x + d)) := rfl
+
 @[simp, grind =] theorem paleyMobiusFun_none {F : Type*} [Field F] [DecidableEq F] (a b c d : F) :
     paleyMobiusFun a b c d none = if c = 0 then none else some (a / c) := rfl
+
 @[simp, grind =] theorem paleyMobiusFun_some {F : Type*} [Field F] [DecidableEq F]
     (a b c d x : F) :
     paleyMobiusFun a b c d (some x) =
@@ -423,9 +435,11 @@ def paleyMobiusPerm {F : Type*} [Field F] [DecidableEq F] (a b c d : F)
   right_inv u := by
     have hdet' : d * a - (-b) * (-c) = 1 := by linear_combination hdet
     simpa only [neg_neg] using paleyMobiusFun_inv hdet' u
+
 theorem paleyMobiusPerm_def {F : Type*} [Field F] [DecidableEq F] (a b c d : F)
     (hdet : a * d - b * c = 1) :
     (paleyMobiusPerm a b c d hdet : Option F → Option F) = paleyMobiusFun a b c d := rfl
+
 @[simp, grind =] theorem paleyMobiusPerm_apply {F : Type*} [Field F] [DecidableEq F]
     (a b c d : F) (hdet : a * d - b * c = 1) (u : Option F) :
     paleyMobiusPerm a b c d hdet u = paleyMobiusFun a b c d u := rfl
@@ -436,13 +450,16 @@ def paleyMobiusGauge {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (a c d : F) : Option F → ℤ
   | none => if c = 0 then quadraticChar F a else -quadraticChar F c
   | some x => if c * x + d = 0 then quadraticChar F c else quadraticChar F (c * x + d)
+
 theorem paleyMobiusGauge_def {F : Type*} [Field F] [Fintype F] [DecidableEq F] (a c d : F) :
     paleyMobiusGauge a c d = fun
       | none => if c = 0 then quadraticChar F a else -quadraticChar F c
       | some x => if c * x + d = 0 then quadraticChar F c else quadraticChar F (c * x + d) := rfl
+
 @[simp, grind =] theorem paleyMobiusGauge_none {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (a c d : F) :
     paleyMobiusGauge a c d none = if c = 0 then quadraticChar F a else -quadraticChar F c := rfl
+
 @[simp, grind =] theorem paleyMobiusGauge_some {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (a c d x : F) :
     paleyMobiusGauge a c d (some x) =
@@ -624,10 +641,12 @@ def slTwoMobiusHom (F : Type*) [Field F] [DecidableEq F] :
       simp [Matrix.mul_apply, Fin.sum_univ_two]
     simp only [Equiv.Perm.mul_apply, paleyMobiusPerm_apply, hm]
     exact paleyMobiusFun_comp h₂ u
+
 theorem slTwoMobiusHom_def (F : Type*) [Field F] [DecidableEq F]
     (g : Matrix.SpecialLinearGroup (Fin 2) F) :
     slTwoMobiusHom F g = paleyMobiusPerm (g.1 0 0) (g.1 0 1) (g.1 1 0) (g.1 1 1)
       (by rw [← Matrix.det_fin_two]; exact g.2) := rfl
+
 @[simp, grind =] theorem slTwoMobiusHom_apply (F : Type*) [Field F] [DecidableEq F]
     (g : Matrix.SpecialLinearGroup (Fin 2) F) (u : Option F) :
     slTwoMobiusHom F g u = paleyMobiusFun (g.1 0 0) (g.1 0 1) (g.1 1 0) (g.1 1 1) u := rfl
@@ -679,10 +698,12 @@ def pslTwoMobiusHom (F : Type*) [Field F] [DecidableEq F] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) F →* Equiv.Perm (Option F) :=
   QuotientGroup.lift (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) (slTwoMobiusHom F)
     (ker_slTwoMobiusHom F).ge
+
 theorem pslTwoMobiusHom_def (F : Type*) [Field F] [DecidableEq F] :
     pslTwoMobiusHom F =
       QuotientGroup.lift (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
         (slTwoMobiusHom F) (ker_slTwoMobiusHom F).ge := rfl
+
 @[simp, grind =] theorem pslTwoMobiusHom_mk (F : Type*) [Field F] [DecidableEq F]
     (g : Matrix.SpecialLinearGroup (Fin 2) F) :
     pslTwoMobiusHom F (g : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) =

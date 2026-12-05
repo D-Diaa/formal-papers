@@ -44,16 +44,20 @@ section DenseOpenCovers
 /-- Nonempty families of open sets in `X` with dense union (`𝒟_o(X)`). -/
 @[expose] def denseOpenCovers (X : Type*) [TopologicalSpace X] : Set (Set (Set X)) :=
   {𝒰 | 𝒰.Nonempty ∧ (∀ U ∈ 𝒰, IsOpen U) ∧ Dense (⋃₀ 𝒰)}
+
 theorem denseOpenCovers_def (X : Type*) [TopologicalSpace X] :
     denseOpenCovers X = {𝒰 | 𝒰.Nonempty ∧ (∀ U ∈ 𝒰, IsOpen U) ∧ Dense (⋃₀ 𝒰)} := rfl
+
 @[grind =] theorem mem_denseOpenCovers_iff {X : Type*} [TopologicalSpace X]
     {𝒰 : Set (Set X)} :
     𝒰 ∈ denseOpenCovers X ↔ 𝒰.Nonempty ∧ (∀ U ∈ 𝒰, IsOpen U) ∧ Dense (⋃₀ 𝒰) := Iff.rfl
+
 /-- Superset closure of $\mathcal{D}_o(X)$ among open families. -/
 theorem mem_denseOpenCovers_of_subset {X : Type*} [TopologicalSpace X] {𝒰 𝒱 : Set (Set X)}
     (h𝒰 : 𝒰 ∈ denseOpenCovers X) (hsub : 𝒰 ⊆ 𝒱) (hopen : ∀ V ∈ 𝒱, IsOpen V) :
     𝒱 ∈ denseOpenCovers X :=
   mem_denseOpenCovers_iff.mpr ⟨h𝒰.1.mono hsub, hopen, h𝒰.2.2.mono (Set.sUnion_subset_sUnion hsub)⟩
+
 /-- Characterization of $\mathcal{D}_o(X)$ by meeting every nonempty open set. -/
 theorem mem_denseOpenCovers_iff_inter_nonempty {X : Type*} [TopologicalSpace X]
     {𝒰 : Set (Set X)} : 𝒰 ∈ denseOpenCovers X ↔ 𝒰.Nonempty ∧ (∀ U ∈ 𝒰, IsOpen U) ∧
@@ -62,6 +66,7 @@ theorem mem_denseOpenCovers_iff_inter_nonempty {X : Type*} [TopologicalSpace X]
   exact and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₃_congr fun _ _ _ ↦
     ⟨fun ⟨x, hxV, U, hU, hxU⟩ ↦ ⟨U, hU, x, hxU, hxV⟩,
       fun ⟨U, hU, x, hxU, hxV⟩ ↦ ⟨x, hxV, U, hU, hxU⟩⟩
+
 /-- Every proper open cover of a nonempty topological space is a dense open cover. -/
 theorem properOpenCovers_subset_denseOpenCovers (X : Type*) [TopologicalSpace X] [Nonempty X] :
     properOpenCovers X ⊆ denseOpenCovers X := fun 𝒰 h𝒰 ↦
@@ -69,6 +74,7 @@ theorem properOpenCovers_subset_denseOpenCovers (X : Type*) [TopologicalSpace X]
   let ⟨U, hU, _⟩ := hprop.exists_mem (Classical.arbitrary X)
   mem_denseOpenCovers_iff.mpr
     ⟨⟨U, hU⟩, hopen, by rw [(isProperCover_iff.mp hprop).1]; exact dense_univ⟩
+
 /-- On any second-countable space $X$, Player II wins $G_1(\mathcal{D}_o(X), \mathcal{D}_o(X))$. -/
 theorem HasWinningSingleII.denseOpenCovers_of_secondCountableTopology (X : Type*)
     [TopologicalSpace X] [SecondCountableTopology X] :
@@ -106,6 +112,7 @@ theorem HasWinningSingleII.denseOpenCovers_of_secondCountableTopology (X : Type*
     exact ⟨⟨pick, hpick⟩, fun A hA ↦ mem_denseOpenCovers_iff.mpr ⟨⟨_, ⟨0, rfl⟩⟩,
       fun _ ⟨n, hn⟩ ↦ hn ▸ (mem_denseOpenCovers_iff.mp (hA n)).2.1 _
         (hpick (List.ofFn fun i : Fin n ↦ A i) (A n) (hA n)), fun x ↦ (hX ⟨x⟩).elim⟩⟩
+
 /-- Second-countable spaces satisfy `HasWinningFinII (denseOpenCovers X) (denseOpenCovers X)`. -/
 theorem HasWinningFinII.denseOpenCovers_of_secondCountableTopology (X : Type*)
     [TopologicalSpace X] [SecondCountableTopology X] :
@@ -134,27 +141,32 @@ theorem hasWinningSingleII_gammaCoversIn_univ_nat :
   have hsub := (hpick_spec (List.ofFn fun i : Fin n ↦ A i) (A n) (hA n)).2
   rw [List.length_ofFn] at hsub
   exact hsub (Finset.mem_coe.mpr (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)))
+
 /-- Player II wins the finite `Γ`-cover game on `ℕ`. -/
 theorem hasWinningFinII_gammaCoversIn_univ_nat :
     HasWinningFinII (gammaCoversIn (Set.univ : Set (Set ℕ)))
       (gammaCoversIn (Set.univ : Set (Set ℕ))) :=
   HasWinningFinII.of_hasWinningSingleII hasWinningSingleII_gammaCoversIn_univ_nat
+
 /-- Player I has no winning strategy in the single `Γ`-cover game on `ℕ`. -/
 theorem not_hasWinningSingleI_gammaCoversIn_univ_nat :
     ¬ HasWinningSingleI (gammaCoversIn (Set.univ : Set (Set ℕ)))
       (gammaCoversIn (Set.univ : Set (Set ℕ))) :=
   fun h ↦ not_hasWinningSingleI_and_hasWinningSingleII _ _
     ⟨h, hasWinningSingleII_gammaCoversIn_univ_nat⟩
+
 /-- Player I has no winning strategy in the finite `Γ`-cover game on `ℕ`. -/
 theorem not_hasWinningFinI_gammaCoversIn_univ_nat :
     ¬ HasWinningFinI (gammaCoversIn (Set.univ : Set (Set ℕ)))
       (gammaCoversIn (Set.univ : Set (Set ℕ))) :=
   fun h ↦ not_hasWinningFinI_and_hasWinningFinII _ _
     ⟨h, hasWinningFinII_gammaCoversIn_univ_nat⟩
+
 /-- Positive witness on `ℝ`: Player II wins `G_1(denseOpenCovers ℝ, denseOpenCovers ℝ)`. -/
 theorem hasWinningSingleII_denseOpenCovers_real :
     HasWinningSingleII (denseOpenCovers ℝ) (denseOpenCovers ℝ) :=
   HasWinningSingleII.denseOpenCovers_of_secondCountableTopology ℝ
+
 /-- Positive witness on `ℝ`: Player II wins `G_fin(properOpenCovers ℝ, properOpenCovers ℝ)`. -/
 theorem hasWinningFinII_properOpenCovers_real :
     HasWinningFinII (properOpenCovers ℝ) (properOpenCovers ℝ) := by
@@ -184,6 +196,7 @@ theorem hasWinningFinII_properOpenCovers_real :
   have hsub := (hpick_spec (List.ofFn fun i : Fin n ↦ A i) (A n) (hA n)).2
   rw [List.length_ofFn] at hsub; obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (hsub (abs_le.mp hn))
   exact Set.mem_sUnion.mpr ⟨U, Set.mem_iUnion.mpr ⟨n, hU⟩, hxU⟩
+
 private lemma ball_radius_properOpenCover {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     (Set.range fun c : ℝ ↦ Metric.ball c r) ∈ properOpenCovers ℝ := by
   refine mem_properOpenCovers_iff.mpr ⟨fun _ ⟨c, hc⟩ ↦ hc ▸ Metric.isOpen_ball,
@@ -192,6 +205,7 @@ private lemma ball_radius_properOpenCover {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1
   dsimp only at hc; have hmem : c + 2 ∈ Metric.ball c r := hc ▸ Set.mem_univ _
   rw [Metric.mem_ball, Real.dist_eq] at hmem
   simp only [add_sub_cancel_left, show |(2 : ℝ)| = 2 by norm_num] at hmem; linarith
+
 /-- Negative witness on `ℝ`: Player I wins `G_1(properOpenCovers ℝ, properOpenCovers ℝ)`. -/
 theorem hasWinningSingleI_properOpenCovers_real :
     HasWinningSingleI (properOpenCovers ℝ) (properOpenCovers ℝ) := by
@@ -208,6 +222,7 @@ theorem hasWinningSingleI_properOpenCovers_real :
   · have : r n ≤ ε n / 3 := min_le_right _ _; linarith [hε n]
   · obtain ⟨W, ⟨n, rfl⟩, hxW⟩ := (mem_properOpenCovers_iff.mp hcov).2.exists_mem x
     rw [← hc n] at hxW; exact Set.mem_iUnion.mpr ⟨n, hxW⟩
+
 /-- On discrete `ℝ`, Player I wins $G_{\mathrm{fin}}(\mathcal{D}_o, \mathcal{D}_o)$. -/
 theorem hasWinningFinI_denseOpenCovers_discrete_real :
     HasWinningFinI (@denseOpenCovers ℝ ⊥) (@denseOpenCovers ℝ ⊥) := by
@@ -227,6 +242,7 @@ theorem hasWinningFinI_denseOpenCovers_discrete_real :
       (mem_denseOpenCovers_iff.mp hdense).2.2.inter_open_nonempty {x} trivial ⟨x, rfl⟩
     (Set.mem_singleton_iff.mp hyx) ▸ hyU
   exact Cardinal.not_countable_real (huniv ▸ hcnt)
+
 /-- Separation on `ℕ`: `HasWinningSingleI ℱ 𝒢` and `HasSingleSelection ℱ 𝒢` can both hold. -/
 theorem exists_hasWinningSingleI_and_hasSingleSelection_nat :
     ∃ ℱ 𝒢 : Set (Set ℕ), ℱ.Nonempty ∧ 𝒢.Nonempty ∧
@@ -274,12 +290,14 @@ theorem exists_hasWinningSingleI_and_hasSingleSelection_nat :
      fun h ↦ by have hm : (1 : ℕ) ∈ (∅ : Set ℕ) := h ▸ Or.inl rfl; simp at hm⟩
   exact ⟨ℱ, 𝒢, ⟨{0, 1}, by simp [ℱ]⟩, ⟨∅, h0ne⟩, hI, hS1,
     fun hII ↦ not_hasWinningSingleI_and_hasWinningSingleII ℱ 𝒢 ⟨hI, hII⟩⟩
+
 /-- Sequence-target Player II winning strategy on `ℝ` for dense open covers. -/
 theorem hasWinningSeqFinII_denseOpenCovers_real :
     HasWinningSeqFinII (denseOpenCovers ℝ) {S : ℕ → Set (Set ℝ) | Dense (⋃ n, ⋃₀ S n)} :=
   let ⟨τ, hτ⟩ := hasWinningSingleII_denseOpenCovers_real
   ⟨⟨fun l A ↦ {τ.move l A}, fun l A hA ↦ by simpa using τ.move_mem l A hA⟩, fun A hA ↦ by
     simpa [Set.sUnion_range] using (mem_denseOpenCovers_iff.mp (hτ A hA)).2.2⟩
+
 /-- Sequence-target Player I winning strategy on `ℝ` for proper open covers. -/
 theorem hasWinningSeqFinI_properOpenCovers_real :
     HasWinningSeqFinI (properOpenCovers ℝ) {S : ℕ → Set (Set ℝ) | ∃ n, ⋃₀ S n = Set.univ} := by

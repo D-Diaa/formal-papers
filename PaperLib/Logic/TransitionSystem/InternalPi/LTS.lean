@@ -180,18 +180,22 @@ variable {Name : Type u} {Const : Type v} [DecidableEq Name]
 /-- Relational LTS view of `Step` on processes. -/
 def procLTS (env : ConstEnv Name Const) (μ : Action Name) :
     SetRel (Proc Name Const) (Proc Name Const) := {p | Step env μ p.1 p.2}
+
 /-- Definitional expansion of `procLTS`. -/
 lemma procLTS_def (env : ConstEnv Name Const) (μ : Action Name) :
     procLTS env μ = {p | Step env μ p.1 p.2} := by rfl
+
 @[simp] theorem mem_procLTS_iff (env : ConstEnv Name Const) (μ : Action Name)
     (P Q : Proc Name Const) : (P, Q) ∈ procLTS env μ ↔ Step env μ P Q := Iff.rfl
 
 /-- Relational LTS view of `AgentStep` on agents. -/
 def agentLTS (env : ConstEnv Name Const) (μ : Action Name) :
     SetRel (Agent Name Const) (Agent Name Const) := {p | AgentStep env μ p.1 p.2}
+
 /-- Definitional expansion of `agentLTS`. -/
 lemma agentLTS_def (env : ConstEnv Name Const) (μ : Action Name) :
     agentLTS env μ = {p | AgentStep env μ p.1 p.2} := by rfl
+
 @[simp] theorem mem_agentLTS_iff (env : ConstEnv Name Const) (μ : Action Name)
     (A B : Agent Name Const) : (A, B) ∈ agentLTS env μ ↔ AgentStep env μ A B := Iff.rfl
 
@@ -200,23 +204,27 @@ def IsPiStrongBisimulation (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) : Prop :=
   R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
     (∀ b ∈ μ.bn, b ∉ Q.fn) → ∃ Q', Step env μ Q Q' ∧ (P', Q') ∈ R
+
 /-- Definitional expansion of `IsPiStrongBisimulation`. -/
 lemma isPiStrongBisimulation_def (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
     IsPiStrongBisimulation env R =
       (R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
         (∀ b ∈ μ.bn, b ∉ Q.fn) → ∃ Q', Step env μ Q Q' ∧ (P', Q') ∈ R) := by rfl
+
 @[simp] theorem isPiStrongBisimulation_iff (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
     IsPiStrongBisimulation env R ↔
       R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
         (∀ b ∈ μ.bn, b ∉ Q.fn) → ∃ Q', Step env μ Q Q' ∧ (P', Q') ∈ R := Iff.rfl
+
 /-- Symmetry of pairs in a fresh-binder strong bisimulation. -/
 lemma IsPiStrongBisimulation.symm {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiStrongBisimulation env R)
     {P Q : Proc Name Const} (hPQ : (P, Q) ∈ R) : (Q, P) ∈ R :=
   have : R.IsSymm := hR.1
   R.symm hPQ
+
 /-- Forward step of a fresh-binder strong bisimulation. -/
 lemma IsPiStrongBisimulation.step {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiStrongBisimulation env R)
@@ -227,9 +235,11 @@ lemma IsPiStrongBisimulation.step {env : ConstEnv Name Const}
 /-- Strong bisimilarity on internal π-calculus processes (with fresh-binder side-condition). -/
 def PiStrongBisim (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   ∃ R, IsPiStrongBisimulation env R ∧ (P, Q) ∈ R
+
 /-- Definitional expansion of `PiStrongBisim`. -/
 lemma piStrongBisim_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiStrongBisim env P Q = (∃ R, IsPiStrongBisimulation env R ∧ (P, Q) ∈ R) := by rfl
+
 @[simp] theorem piStrongBisim_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiStrongBisim env P Q ↔ ∃ R, IsPiStrongBisimulation env R ∧ (P, Q) ∈ R := Iff.rfl
 
@@ -239,6 +249,7 @@ def IsPiWeakBisimulation (env : ConstEnv Name Const)
   R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
     (∀ b ∈ μ.bn, b ∉ Q.fn) →
     ∃ Q', (Q, Q') ∈ SetRel.weakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R
+
 /-- Definitional expansion of `IsPiWeakBisimulation`. -/
 lemma isPiWeakBisimulation_def (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
@@ -246,18 +257,21 @@ lemma isPiWeakBisimulation_def (env : ConstEnv Name Const)
       (R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
         (∀ b ∈ μ.bn, b ∉ Q.fn) →
         ∃ Q', (Q, Q') ∈ SetRel.weakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R) := by rfl
+
 @[simp] theorem isPiWeakBisimulation_iff (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
     IsPiWeakBisimulation env R ↔
       R.IsSymm ∧ ∀ P Q, (P, Q) ∈ R → ∀ μ P', Step env μ P P' →
         (∀ b ∈ μ.bn, b ∉ Q.fn) →
         ∃ Q', (Q, Q') ∈ SetRel.weakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R := Iff.rfl
+
 /-- Symmetry of pairs in a fresh-binder weak bisimulation. -/
 lemma IsPiWeakBisimulation.symm {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiWeakBisimulation env R)
     {P Q : Proc Name Const} (hPQ : (P, Q) ∈ R) : (Q, P) ∈ R :=
   have : R.IsSymm := hR.1
   R.symm hPQ
+
 /-- Forward step of a fresh-binder weak bisimulation. -/
 lemma IsPiWeakBisimulation.step {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiWeakBisimulation env R)
@@ -269,9 +283,11 @@ lemma IsPiWeakBisimulation.step {env : ConstEnv Name Const}
 /-- Weak bisimilarity on internal π-calculus processes (with fresh-binder side-condition). -/
 def PiWeakBisim (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   ∃ R, IsPiWeakBisimulation env R ∧ (P, Q) ∈ R
+
 /-- Definitional expansion of `PiWeakBisim`. -/
 lemma piWeakBisim_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiWeakBisim env P Q = (∃ R, IsPiWeakBisimulation env R ∧ (P, Q) ∈ R) := by rfl
+
 @[simp] theorem piWeakBisim_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiWeakBisim env P Q ↔ ∃ R, IsPiWeakBisimulation env R ∧ (P, Q) ∈ R := Iff.rfl
 
@@ -281,6 +297,7 @@ def IsPiDivWeakBisimulation (env : ConstEnv Name Const)
   IsPiWeakBisimulation env R ∧
     ∀ P Q, (P, Q) ∈ R →
       (SetRel.Diverges (procLTS env) .tau P ↔ SetRel.Diverges (procLTS env) .tau Q)
+
 /-- Definitional expansion of `IsPiDivWeakBisimulation`. -/
 lemma isPiDivWeakBisimulation_def (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
@@ -289,6 +306,7 @@ lemma isPiDivWeakBisimulation_def (env : ConstEnv Name Const)
         ∀ P Q, (P, Q) ∈ R →
           (SetRel.Diverges (procLTS env) .tau P ↔
             SetRel.Diverges (procLTS env) .tau Q)) := by rfl
+
 @[simp] theorem isPiDivWeakBisimulation_iff (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
     IsPiDivWeakBisimulation env R ↔
@@ -300,9 +318,11 @@ lemma isPiDivWeakBisimulation_def (env : ConstEnv Name Const)
 /-- Divergence-respecting weak bisimilarity on internal π-calculus processes. -/
 def PiDivWeakBisim (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   ∃ R, IsPiDivWeakBisimulation env R ∧ (P, Q) ∈ R
+
 /-- Definitional expansion of `PiDivWeakBisim`. -/
 lemma piDivWeakBisim_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiDivWeakBisim env P Q = (∃ R, IsPiDivWeakBisimulation env R ∧ (P, Q) ∈ R) := by rfl
+
 @[simp] theorem piDivWeakBisim_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiDivWeakBisim env P Q ↔ ∃ R, IsPiDivWeakBisimulation env R ∧ (P, Q) ∈ R := Iff.rfl
 
@@ -314,6 +334,7 @@ def IsPiExpansion (env : ConstEnv Name Const)
       ∃ Q', (Q, Q') ∈ SetRel.strictWeakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R) ∧
     (∀ μ Q', Step env μ Q Q' → (∀ b ∈ μ.bn, b ∉ P.fn) →
       ∃ P', (P, P') ∈ SetRel.optStep (procLTS env) .tau μ ∧ (P', Q') ∈ R)
+
 /-- Definitional expansion of `IsPiExpansion`. -/
 lemma isPiExpansion_def (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
@@ -323,6 +344,7 @@ lemma isPiExpansion_def (env : ConstEnv Name Const)
           ∃ Q', (Q, Q') ∈ SetRel.strictWeakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R) ∧
         (∀ μ Q', Step env μ Q Q' → (∀ b ∈ μ.bn, b ∉ P.fn) →
           ∃ P', (P, P') ∈ SetRel.optStep (procLTS env) .tau μ ∧ (P', Q') ∈ R)) := by rfl
+
 @[simp] theorem isPiExpansion_iff (env : ConstEnv Name Const)
     (R : SetRel (Proc Name Const) (Proc Name Const)) :
     IsPiExpansion env R ↔
@@ -331,6 +353,7 @@ lemma isPiExpansion_def (env : ConstEnv Name Const)
           ∃ Q', (Q, Q') ∈ SetRel.strictWeakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R) ∧
         (∀ μ Q', Step env μ Q Q' → (∀ b ∈ μ.bn, b ∉ P.fn) →
           ∃ P', (P, P') ∈ SetRel.optStep (procLTS env) .tau μ ∧ (P', Q') ∈ R) := Iff.rfl
+
 /-- Left-to-right transfer step of a fresh-binder expansion. -/
 lemma IsPiExpansion.step_left {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiExpansion env R)
@@ -338,6 +361,7 @@ lemma IsPiExpansion.step_left {env : ConstEnv Name Const}
     (hs : Step env μ P P') (hfr : ∀ b ∈ μ.bn, b ∉ Q.fn) :
     ∃ Q', (Q, Q') ∈ SetRel.strictWeakStep (procLTS env) .tau μ ∧ (P', Q') ∈ R :=
   (hR P Q hPQ).1 μ P' hs hfr
+
 /-- Right-to-left transfer step of a fresh-binder expansion. -/
 lemma IsPiExpansion.step_right {env : ConstEnv Name Const}
     {R : SetRel (Proc Name Const) (Proc Name Const)} (hR : IsPiExpansion env R)
@@ -349,18 +373,22 @@ lemma IsPiExpansion.step_right {env : ConstEnv Name Const}
 /-- Expansion preorder on internal π-calculus processes (`Q` expands `P`). -/
 def PiExpands (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   ∃ R, IsPiExpansion env R ∧ (P, Q) ∈ R
+
 /-- Definitional expansion of `PiExpands`. -/
 lemma piExpands_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiExpands env P Q = (∃ R, IsPiExpansion env R ∧ (P, Q) ∈ R) := by rfl
+
 @[simp] theorem piExpands_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiExpands env P Q ↔ ∃ R, IsPiExpansion env R ∧ (P, Q) ∈ R := Iff.rfl
 
 /-- Contraction preorder on internal π-calculus processes (dual of `PiExpands`). -/
 def PiContracts (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   PiExpands env Q P
+
 /-- Definitional expansion of `PiContracts`. -/
 lemma piContracts_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiContracts env P Q = PiExpands env Q P := by rfl
+
 @[simp] theorem piContracts_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiContracts env P Q ↔ PiExpands env Q P := Iff.rfl
 
@@ -368,12 +396,14 @@ lemma piContracts_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
 def PiTraceEquiv (env : ConstEnv Name Const) (P Q : Proc Name Const) : Prop :=
   ∀ s : Trace Name, Trace.IsWellFormed s (P.fn ∪ Q.fn) →
     (SetRel.HasWeakTrace (procLTS env) .tau P s ↔ SetRel.HasWeakTrace (procLTS env) .tau Q s)
+
 /-- Definitional expansion of `PiTraceEquiv`. -/
 lemma piTraceEquiv_def (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiTraceEquiv env P Q =
       (∀ s : Trace Name, Trace.IsWellFormed s (P.fn ∪ Q.fn) →
         (SetRel.HasWeakTrace (procLTS env) .tau P s ↔
           SetRel.HasWeakTrace (procLTS env) .tau Q s)) := by rfl
+
 @[simp] theorem piTraceEquiv_iff (env : ConstEnv Name Const) (P Q : Proc Name Const) :
     PiTraceEquiv env P Q ↔
       ∀ s : Trace Name, Trace.IsWellFormed s (P.fn ∪ Q.fn) →
@@ -386,6 +416,7 @@ def IsAgentWeakBisimulation (env : ConstEnv Name Const)
   R.IsSymm ∧ ∀ A B, (A, B) ∈ R → ∀ μ A', AgentStep env μ A A' →
     (∀ b ∈ μ.bn, b ∉ Agent.fn B) →
     ∃ B', (B, B') ∈ SetRel.weakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R
+
 /-- Definitional expansion of `IsAgentWeakBisimulation`. -/
 lemma isAgentWeakBisimulation_def (env : ConstEnv Name Const)
     (R : SetRel (Agent Name Const) (Agent Name Const)) :
@@ -393,18 +424,21 @@ lemma isAgentWeakBisimulation_def (env : ConstEnv Name Const)
       (R.IsSymm ∧ ∀ A B, (A, B) ∈ R → ∀ μ A', AgentStep env μ A A' →
         (∀ b ∈ μ.bn, b ∉ Agent.fn B) →
         ∃ B', (B, B') ∈ SetRel.weakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R) := by rfl
+
 @[simp] theorem isAgentWeakBisimulation_iff (env : ConstEnv Name Const)
     (R : SetRel (Agent Name Const) (Agent Name Const)) :
     IsAgentWeakBisimulation env R ↔
       R.IsSymm ∧ ∀ A B, (A, B) ∈ R → ∀ μ A', AgentStep env μ A A' →
         (∀ b ∈ μ.bn, b ∉ Agent.fn B) →
         ∃ B', (B, B') ∈ SetRel.weakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R := Iff.rfl
+
 /-- Symmetry of pairs in an agent weak bisimulation. -/
 lemma IsAgentWeakBisimulation.symm {env : ConstEnv Name Const}
     {R : SetRel (Agent Name Const) (Agent Name Const)} (hR : IsAgentWeakBisimulation env R)
     {A B : Agent Name Const} (hAB : (A, B) ∈ R) : (B, A) ∈ R :=
   have : R.IsSymm := hR.1
   R.symm hAB
+
 /-- Forward step of an agent weak bisimulation. -/
 lemma IsAgentWeakBisimulation.step {env : ConstEnv Name Const}
     {R : SetRel (Agent Name Const) (Agent Name Const)} (hR : IsAgentWeakBisimulation env R)
@@ -416,9 +450,11 @@ lemma IsAgentWeakBisimulation.step {env : ConstEnv Name Const}
 /-- Weak bisimilarity on internal π-calculus agents (with fresh-binder side-condition). -/
 def AgentWeakBisim (env : ConstEnv Name Const) (A B : Agent Name Const) : Prop :=
   ∃ R, IsAgentWeakBisimulation env R ∧ (A, B) ∈ R
+
 /-- Definitional expansion of `AgentWeakBisim`. -/
 lemma agentWeakBisim_def (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentWeakBisim env A B = (∃ R, IsAgentWeakBisimulation env R ∧ (A, B) ∈ R) := by rfl
+
 @[simp] theorem agentWeakBisim_iff (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentWeakBisim env A B ↔ ∃ R, IsAgentWeakBisimulation env R ∧ (A, B) ∈ R := Iff.rfl
 
@@ -430,6 +466,7 @@ def IsAgentExpansion (env : ConstEnv Name Const)
       ∃ B', (B, B') ∈ SetRel.strictWeakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R) ∧
     (∀ μ B', AgentStep env μ B B' → (∀ b ∈ μ.bn, b ∉ Agent.fn A) →
       ∃ A', (A, A') ∈ SetRel.optStep (agentLTS env) .tau μ ∧ (A', B') ∈ R)
+
 /-- Definitional expansion of `IsAgentExpansion`. -/
 lemma isAgentExpansion_def (env : ConstEnv Name Const)
     (R : SetRel (Agent Name Const) (Agent Name Const)) :
@@ -439,6 +476,7 @@ lemma isAgentExpansion_def (env : ConstEnv Name Const)
           ∃ B', (B, B') ∈ SetRel.strictWeakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R) ∧
         (∀ μ B', AgentStep env μ B B' → (∀ b ∈ μ.bn, b ∉ Agent.fn A) →
           ∃ A', (A, A') ∈ SetRel.optStep (agentLTS env) .tau μ ∧ (A', B') ∈ R)) := by rfl
+
 @[simp] theorem isAgentExpansion_iff (env : ConstEnv Name Const)
     (R : SetRel (Agent Name Const) (Agent Name Const)) :
     IsAgentExpansion env R ↔
@@ -447,6 +485,7 @@ lemma isAgentExpansion_def (env : ConstEnv Name Const)
           ∃ B', (B, B') ∈ SetRel.strictWeakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R) ∧
         (∀ μ B', AgentStep env μ B B' → (∀ b ∈ μ.bn, b ∉ Agent.fn A) →
           ∃ A', (A, A') ∈ SetRel.optStep (agentLTS env) .tau μ ∧ (A', B') ∈ R) := Iff.rfl
+
 /-- Left-to-right transfer step of an agent expansion. -/
 lemma IsAgentExpansion.step_left {env : ConstEnv Name Const}
     {R : SetRel (Agent Name Const) (Agent Name Const)} (hR : IsAgentExpansion env R)
@@ -454,6 +493,7 @@ lemma IsAgentExpansion.step_left {env : ConstEnv Name Const}
     (hs : AgentStep env μ A A') (hfr : ∀ b ∈ μ.bn, b ∉ Agent.fn B) :
     ∃ B', (B, B') ∈ SetRel.strictWeakStep (agentLTS env) .tau μ ∧ (A', B') ∈ R :=
   (hR A B hAB).1 μ A' hs hfr
+
 /-- Right-to-left transfer step of an agent expansion. -/
 lemma IsAgentExpansion.step_right {env : ConstEnv Name Const}
     {R : SetRel (Agent Name Const) (Agent Name Const)} (hR : IsAgentExpansion env R)
@@ -465,18 +505,22 @@ lemma IsAgentExpansion.step_right {env : ConstEnv Name Const}
 /-- Expansion preorder on internal π-calculus agents (`B` expands `A`). -/
 def AgentExpands (env : ConstEnv Name Const) (A B : Agent Name Const) : Prop :=
   ∃ R, IsAgentExpansion env R ∧ (A, B) ∈ R
+
 /-- Definitional expansion of `AgentExpands`. -/
 lemma agentExpands_def (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentExpands env A B = (∃ R, IsAgentExpansion env R ∧ (A, B) ∈ R) := by rfl
+
 @[simp] theorem agentExpands_iff (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentExpands env A B ↔ ∃ R, IsAgentExpansion env R ∧ (A, B) ∈ R := Iff.rfl
 
 /-- Contraction preorder on internal π-calculus agents (dual of `AgentExpands`). -/
 def AgentContracts (env : ConstEnv Name Const) (A B : Agent Name Const) : Prop :=
   AgentExpands env B A
+
 /-- Definitional expansion of `AgentContracts`. -/
 lemma agentContracts_def (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentContracts env A B = AgentExpands env B A := by rfl
+
 @[simp] theorem agentContracts_iff (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentContracts env A B ↔ AgentExpands env B A := Iff.rfl
 
@@ -484,12 +528,14 @@ lemma agentContracts_def (env : ConstEnv Name Const) (A B : Agent Name Const) :
 def AgentTraceEquiv (env : ConstEnv Name Const) (A B : Agent Name Const) : Prop :=
   ∀ s : Trace Name, Trace.IsWellFormed s (Agent.fn A ∪ Agent.fn B) →
     (SetRel.HasWeakTrace (agentLTS env) .tau A s ↔ SetRel.HasWeakTrace (agentLTS env) .tau B s)
+
 /-- Definitional expansion of `AgentTraceEquiv`. -/
 lemma agentTraceEquiv_def (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentTraceEquiv env A B =
       (∀ s : Trace Name, Trace.IsWellFormed s (Agent.fn A ∪ Agent.fn B) →
         (SetRel.HasWeakTrace (agentLTS env) .tau A s ↔
           SetRel.HasWeakTrace (agentLTS env) .tau B s)) := by rfl
+
 @[simp] theorem agentTraceEquiv_iff (env : ConstEnv Name Const) (A B : Agent Name Const) :
     AgentTraceEquiv env A B ↔
       ∀ s : Trace Name, Trace.IsWellFormed s (Agent.fn A ∪ Agent.fn B) →

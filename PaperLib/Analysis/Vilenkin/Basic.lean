@@ -54,7 +54,9 @@ def vilenkinModulus (m : ℕ → ℕ) : ℕ → ℕ
 theorem vilenkinModulus_def (m : ℕ → ℕ) (k : ℕ) :
     vilenkinModulus m k = match k with | 0 => 1 | j + 1 => m j * vilenkinModulus m j := by
   cases k <;> rfl
+
 @[simp, grind =] theorem vilenkinModulus_zero (m : ℕ → ℕ) : vilenkinModulus m 0 = 1 := rfl
+
 @[simp, grind =] theorem vilenkinModulus_succ (m : ℕ → ℕ) (k : ℕ) :
     vilenkinModulus m (k + 1) = m k * vilenkinModulus m k := rfl
 
@@ -64,23 +66,28 @@ theorem vilenkinModulus_eq_prod (m : ℕ → ℕ) (k : ℕ) :
   induction k with
   | zero => simp
   | succ k ih => rw [vilenkinModulus_succ, prod_range_succ, ih, mul_comm]
+
 /-- Every Vilenkin modulus is positive when all factors `m j` are nonzero. -/
 @[simp] theorem vilenkinModulus_pos (m : ℕ → ℕ) [∀ j, NeZero (m j)] (k : ℕ) :
     0 < vilenkinModulus m k := by
   induction k with | zero => simp | succ k ih => exact Nat.mul_pos (NeZero.pos (m k)) ih
+
 /-- `NeZero` instance for `vilenkinModulus m k` when every factor `m j` is nonzero. -/
 instance instNeZeroVilenkinModulus (m : ℕ → ℕ) [∀ j, NeZero (m j)] (k : ℕ) :
     NeZero (vilenkinModulus m k) := ⟨(vilenkinModulus_pos m k).ne'⟩
+
 /-- Every Vilenkin modulus divides every later Vilenkin modulus. -/
 theorem vilenkinModulus_dvd_vilenkinModulus (m : ℕ → ℕ) {k l : ℕ} (hkl : k ≤ l) :
     vilenkinModulus m k ∣ vilenkinModulus m l := by
   induction l, hkl using Nat.le_induction with
   | base => exact dvd_rfl
   | succ l _ ih => rw [vilenkinModulus_succ]; exact dvd_mul_of_dvd_right ih (m l)
+
 /-- Monotonicity of `vilenkinModulus m` when all factors are nonzero. -/
 theorem vilenkinModulus_mono (m : ℕ → ℕ) [∀ j, NeZero (m j)] {k l : ℕ} (hkl : k ≤ l) :
     vilenkinModulus m k ≤ vilenkinModulus m l :=
   Nat.le_of_dvd (vilenkinModulus_pos m l) (vilenkinModulus_dvd_vilenkinModulus m hkl)
+
 /-- Exponential lower bound `2 ^ k ≤ vilenkinModulus m k` when `2 ≤ m j` for all `j`. -/
 theorem two_pow_le_vilenkinModulus {m : ℕ → ℕ} (hm : ∀ j, 2 ≤ m j) (k : ℕ) :
     2 ^ k ≤ vilenkinModulus m k := by
@@ -114,8 +121,10 @@ theorem vilenkinModulus_succ_le {m : ℕ → ℕ} {B : ℕ} (hm : ∀ j, m j ≤
 
 /-- The `k`-th mixed-radix digit of `n : ℕ` with respect to the base sequence `m`. -/
 def vilenkinDigit (m : ℕ → ℕ) (n k : ℕ) : ℕ := (n / vilenkinModulus m k) % m k
+
 theorem vilenkinDigit_def (m : ℕ → ℕ) (n k : ℕ) :
     vilenkinDigit m n k = (n / vilenkinModulus m k) % m k := rfl
+
 @[simp, grind =] theorem vilenkinDigit_zero (m : ℕ → ℕ) (k : ℕ) :
     vilenkinDigit m 0 k = 0 := by simp [vilenkinDigit]
 
@@ -254,11 +263,14 @@ theorem vilenkinDigit_eq_of_eq_sum {m : ℕ → ℕ} {n r : ℕ} {d : ℕ → �
 /-- The normalized counting measure `(m k)⁻¹ • Measure.count` on `ZMod (m k)`. -/
 noncomputable def vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) : Measure (ZMod (m k)) :=
   (m k : ℝ≥0∞)⁻¹ • Measure.count
+
 theorem vilenkinFactorMeasure_def (m : ℕ → ℕ) (k : ℕ) :
     vilenkinFactorMeasure m k = (m k : ℝ≥0∞)⁻¹ • Measure.count := rfl
+
 @[simp] theorem vilenkinFactorMeasure_singleton (m : ℕ → ℕ) (k : ℕ) (j : ZMod (m k)) :
     vilenkinFactorMeasure m k {j} = (m k : ℝ≥0∞)⁻¹ := by
   rw [vilenkinFactorMeasure_def, smul_apply, smul_eq_mul, Measure.count_singleton, mul_one]
+
 /-- When `m k ≠ 0`, `vilenkinFactorMeasure m k` is a probability measure on `ZMod (m k)`. -/
 instance isProbabilityMeasure_vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) [NeZero (m k)] :
     IsProbabilityMeasure (vilenkinFactorMeasure m k) := by
@@ -266,10 +278,12 @@ instance isProbabilityMeasure_vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) 
   rw [vilenkinFactorMeasure_def, smul_apply, smul_eq_mul, Measure.count_univ,
     ENat.card_eq_coe_natCard, Nat.card_eq_fintype_card, ZMod.card]
   exact ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (NeZero.ne (m k))) (ENNReal.natCast_ne_top _)
+
 /-- Left translation invariance of `vilenkinFactorMeasure m k` on `ZMod (m k)`. -/
 theorem map_add_left_vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) (a : ZMod (m k)) :
     Measure.map (a + ·) (vilenkinFactorMeasure m k) = vilenkinFactorMeasure m k := by
   rw [vilenkinFactorMeasure_def, Measure.map_smul, map_add_left_eq_self]; fun_prop
+
 /-- Negation invariance of `vilenkinFactorMeasure m k` on `ZMod (m k)`. -/
 theorem map_neg_vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) :
     Measure.map Neg.neg (vilenkinFactorMeasure m k) = vilenkinFactorMeasure m k := by
@@ -278,11 +292,14 @@ theorem map_neg_vilenkinFactorMeasure (m : ℕ → ℕ) (k : ℕ) :
 /-- The normalized Haar probability measure on `VilenkinGroup m`. -/
 noncomputable def vilenkinMeasure (m : ℕ → ℕ) : Measure (VilenkinGroup m) :=
   Measure.infinitePi (vilenkinFactorMeasure m)
+
 theorem vilenkinMeasure_def (m : ℕ → ℕ) :
     vilenkinMeasure m = Measure.infinitePi (vilenkinFactorMeasure m) := rfl
+
 /-- `vilenkinMeasure m` is a probability measure on `VilenkinGroup m`. -/
 instance isProbabilityMeasure_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
     IsProbabilityMeasure (vilenkinMeasure m) := by rw [vilenkinMeasure_def]; infer_instance
+
 /-- Left translation invariance of `vilenkinMeasure m`. -/
 theorem map_add_left_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] (x : VilenkinGroup m) :
     Measure.map (fun y ↦ x + y) (vilenkinMeasure m) = vilenkinMeasure m := by
@@ -290,10 +307,12 @@ theorem map_add_left_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] (x 
   have hpi : (fun y : VilenkinGroup m ↦ fun k ↦ x k + y k) = fun y ↦ x + y := rfl
   rw [← hpi, Measure.infinitePi_map_pi _ (fun _ ↦ measurable_const_add _)]
   simp_rw [map_add_left_vilenkinFactorMeasure]
+
 /-- `IsAddLeftInvariant` instance for `vilenkinMeasure m`. -/
 instance isAddLeftInvariant_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
     (vilenkinMeasure m).IsAddLeftInvariant where
   map_add_left_eq_self := map_add_left_vilenkinMeasure m
+
 /-- Negation invariance of `vilenkinMeasure m`. -/
 theorem map_neg_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
     Measure.map Neg.neg (vilenkinMeasure m) = vilenkinMeasure m := by
@@ -301,20 +320,24 @@ theorem map_neg_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
   have hneg : (fun (y : VilenkinGroup m) k ↦ -y k) = Neg.neg := rfl
   rw [← hneg, Measure.infinitePi_map_pi _ (fun _ ↦ measurable_neg)]
   simp_rw [map_neg_vilenkinFactorMeasure]
+
 /-- `IsNegInvariant` instance for `vilenkinMeasure m`. -/
 instance isNegInvariant_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
     (vilenkinMeasure m).IsNegInvariant where
   neg_eq_self := map_neg_vilenkinMeasure m
+
 /-- Left translation `y ↦ x + y` preserves `vilenkinMeasure m`. -/
 theorem measurePreserving_add_left_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (x : VilenkinGroup m) :
     MeasurePreserving (fun y ↦ x + y) (vilenkinMeasure m) (vilenkinMeasure m) :=
   measurePreserving_add_left (vilenkinMeasure m) x
+
 /-- Left subtraction `t ↦ x - t` preserves `vilenkinMeasure m`. -/
 theorem measurePreserving_sub_left_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)]
     (x : VilenkinGroup m) :
     MeasurePreserving (fun t ↦ x - t) (vilenkinMeasure m) (vilenkinMeasure m) :=
   measurePreserving_sub_left (vilenkinMeasure m) x
+
 /-- `vilenkinMeasure m` is an additive Haar measure on `VilenkinGroup m`. -/
 instance isAddHaarMeasure_vilenkinMeasure (m : ℕ → ℕ) [∀ k, NeZero (m k)] :
     (vilenkinMeasure m).IsAddHaarMeasure :=
@@ -329,14 +352,17 @@ def vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) : Set (Vi
 
 theorem vilenkinInterval_def (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinInterval m n x = {y | ∀ k < n, y k = x k} := rfl
+
 @[simp, grind =] theorem mem_vilenkinInterval {m : ℕ → ℕ} {n : ℕ} {x y : VilenkinGroup m} :
     y ∈ vilenkinInterval m n x ↔ ∀ k < n, y k = x k := Iff.rfl
+
 @[simp] theorem vilenkinInterval_zero (m : ℕ → ℕ) (x : VilenkinGroup m) :
     vilenkinInterval m 0 x = Set.univ := by ext y; simp
 
 /-- Every point lies in its own Vilenkin interval of any order. -/
 theorem self_mem_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     x ∈ vilenkinInterval m n x := fun _ _ ↦ rfl
+
 /-- Cylinder representation of `vilenkinInterval m n x` as a finite-support product box. -/
 theorem vilenkinInterval_eq_pi (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     vilenkinInterval m n x =
@@ -344,27 +370,36 @@ theorem vilenkinInterval_eq_pi (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m)
 
 /-- The basic Vilenkin neighborhood of zero of order `n`, `I_n = vilenkinInterval m n 0`. -/
 def vilenkinZeroInterval (m : ℕ → ℕ) (n : ℕ) : Set (VilenkinGroup m) := vilenkinInterval m n 0
+
 theorem vilenkinZeroInterval_def (m : ℕ → ℕ) (n : ℕ) :
     vilenkinZeroInterval m n = vilenkinInterval m n 0 := rfl
+
 @[simp, grind =] theorem mem_vilenkinZeroInterval {m : ℕ → ℕ} {n : ℕ} {y : VilenkinGroup m} :
     y ∈ vilenkinZeroInterval m n ↔ ∀ k < n, y k = 0 := by simp [vilenkinZeroInterval]
+
 @[simp] theorem vilenkinZeroInterval_zero (m : ℕ → ℕ) :
     vilenkinZeroInterval m 0 = Set.univ := by simp [vilenkinZeroInterval]
+
 /-- Zero belongs to every `vilenkinZeroInterval m n`. -/
 theorem zero_mem_vilenkinZeroInterval (m : ℕ → ℕ) (n : ℕ) :
     (0 : VilenkinGroup m) ∈ vilenkinZeroInterval m n := fun _ _ ↦ rfl
 
 /-- The `n`-th canonical basis element `e_n = Pi.single n 1` in `VilenkinGroup m`. -/
 def vilenkinBasisElem (m : ℕ → ℕ) (n : ℕ) : VilenkinGroup m := Pi.single n 1
+
 theorem vilenkinBasisElem_def (m : ℕ → ℕ) (n : ℕ) :
     vilenkinBasisElem m n = Pi.single n 1 := rfl
+
 @[simp, grind =] theorem vilenkinBasisElem_self (m : ℕ → ℕ) (n : ℕ) :
     vilenkinBasisElem m n n = 1 := Pi.single_eq_same n 1
+
 @[simp] theorem vilenkinBasisElem_of_ne (m : ℕ → ℕ) {n k : ℕ} (h : k ≠ n) :
     vilenkinBasisElem m n k = 0 := Pi.single_eq_of_ne h 1
+
 /-- Coordinate evaluation of `(c : ℕ) • vilenkinBasisElem m n` at `n`. -/
 theorem nsmul_vilenkinBasisElem_self (m : ℕ → ℕ) (c n : ℕ) :
     ((c : ℕ) • vilenkinBasisElem m n) n = (c : ZMod (m n)) := by simp
+
 /-- Coordinate evaluation of `(c : ℕ) • vilenkinBasisElem m n` away from `n`. -/
 theorem nsmul_vilenkinBasisElem_of_ne (m : ℕ → ℕ) (c : ℕ) {n k : ℕ} (h : k ≠ n) :
     ((c : ℕ) • vilenkinBasisElem m n) k = 0 := by simp [h]
@@ -374,23 +409,28 @@ theorem isOpen_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m
     IsOpen (vilenkinInterval m n x) := by
   rw [vilenkinInterval_eq_pi]
   exact isOpen_set_pi (Finset.finite_toSet _) fun _ _ ↦ isOpen_discrete _
+
 /-- Every Vilenkin interval is closed in `VilenkinGroup m`. -/
 theorem isClosed_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     IsClosed (vilenkinInterval m n x) := by
   rw [vilenkinInterval_eq_pi]
   exact isClosed_set_pi fun _ _ ↦ isClosed_discrete _
+
 /-- Every Vilenkin interval is clopen in `VilenkinGroup m`. -/
 theorem isClopen_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     IsClopen (vilenkinInterval m n x) :=
   ⟨isClosed_vilenkinInterval m n x, isOpen_vilenkinInterval m n x⟩
+
 /-- Every `vilenkinZeroInterval m n` is clopen in `VilenkinGroup m`. -/
 theorem isClopen_vilenkinZeroInterval (m : ℕ → ℕ) (n : ℕ) :
     IsClopen (vilenkinZeroInterval m n) := isClopen_vilenkinInterval m n 0
+
 /-- Every Vilenkin interval is measurable. -/
 @[measurability] theorem measurableSet_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     MeasurableSet (vilenkinInterval m n x) := by
   rw [vilenkinInterval_eq_pi]
   exact MeasurableSet.pi (Finset.countable_toSet _) fun _ _ ↦ measurableSet_singleton _
+
 /-- Every `vilenkinZeroInterval m n` is measurable. -/
 @[measurability] theorem measurableSet_vilenkinZeroInterval (m : ℕ → ℕ) (n : ℕ) :
     MeasurableSet (vilenkinZeroInterval m n) := measurableSet_vilenkinInterval m n 0
@@ -415,11 +455,13 @@ theorem preimage_add_left_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x z : Vi
     (fun y ↦ z + y) ⁻¹' vilenkinInterval m n x = vilenkinInterval m n (x - z) := by
   ext y; simp only [Set.mem_preimage, mem_vilenkinInterval, Pi.add_apply, Pi.sub_apply]
   exact forall₂_congr fun k _ ↦ by rw [eq_sub_iff_add_eq']
+
 /-- Preimage of a Vilenkin interval under left subtraction `t ↦ x - t`. -/
 theorem preimage_sub_left_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x z : VilenkinGroup m) :
     (fun t ↦ x - t) ⁻¹' vilenkinInterval m n z = vilenkinInterval m n (x - z) := by
   ext t; simp only [Set.mem_preimage, mem_vilenkinInterval, Pi.sub_apply]
   exact forall₂_congr fun k _ ↦ by rw [sub_eq_iff_eq_add, eq_comm, add_comm, eq_sub_iff_add_eq]
+
 /-- Image of a Vilenkin interval under left translation `y ↦ z + y`. -/
 theorem image_add_left_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x z : VilenkinGroup m) :
     (fun y ↦ z + y) '' vilenkinInterval m n x = vilenkinInterval m n (z + x) := by
@@ -427,6 +469,7 @@ theorem image_add_left_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x z : Vilen
   · rintro ⟨w, hw, rfl⟩ k hk; simp [mem_vilenkinInterval.mp hw k hk]
   · intro hy; refine ⟨y - z, fun k hk ↦ ?_, add_sub_cancel z y⟩
     simp [mem_vilenkinInterval.mp hy k hk]
+
 /-- Image of `vilenkinInterval m n x` under `· - x` is `vilenkinZeroInterval m n`. -/
 theorem image_sub_right_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : VilenkinGroup m) :
     (fun y ↦ y - x) '' vilenkinInterval m n x = vilenkinZeroInterval m n := by
@@ -434,6 +477,7 @@ theorem image_sub_right_vilenkinInterval (m : ℕ → ℕ) (n : ℕ) (x : Vilenk
   · rintro ⟨w, hw, rfl⟩; exact mem_vilenkinInterval_iff_sub_mem.mp hw
   · intro hy; refine ⟨y + x, ?_, add_sub_cancel_right y x⟩
     simpa [mem_vilenkinInterval_iff_sub_mem] using hy
+
 /-- Same-level Vilenkin intervals are either equal or disjoint. -/
 theorem vilenkinInterval_eq_or_disjoint (m : ℕ → ℕ) (n : ℕ) (x y : VilenkinGroup m) :
     vilenkinInterval m n x = vilenkinInterval m n y ∨
@@ -442,23 +486,28 @@ theorem vilenkinInterval_eq_or_disjoint (m : ℕ → ℕ) (n : ℕ) (x y : Vilen
   · left; obtain ⟨z, hzx, hzy⟩ := h
     exact (vilenkinInterval_eq_of_mem hzx).symm.trans (vilenkinInterval_eq_of_mem hzy)
   · right; rwa [Set.not_nonempty_iff_eq_empty, ← Set.disjoint_iff_inter_eq_empty] at h
+
 /-- If two centers differ at `k < n` and `k < l`, their Vilenkin intervals are disjoint. -/
 theorem disjoint_vilenkinInterval_of_lt_of_ne {m : ℕ → ℕ} {n l k : ℕ}
     {x y : VilenkinGroup m} (hkn : k < n) (hkl : k < l) (hxy : x k ≠ y k) :
     Disjoint (vilenkinInterval m n x) (vilenkinInterval m l y) := by
   rw [Set.disjoint_left]; intro z hzx hzy
   exact hxy ((mem_vilenkinInterval.mp hzx k hkn).symm.trans (mem_vilenkinInterval.mp hzy k hkl))
+
 /-- If `k < n` and `x k ≠ y k`, then `I_n(x)` and `I_n(y)` are disjoint. -/
 theorem disjoint_vilenkinInterval_of_ne {m : ℕ → ℕ} {n k : ℕ} {x y : VilenkinGroup m}
     (hkn : k < n) (hxy : x k ≠ y k) : Disjoint (vilenkinInterval m n x) (vilenkinInterval m n y) :=
   disjoint_vilenkinInterval_of_lt_of_ne hkn hkn hxy
+
 /-- Nesting of Vilenkin intervals: `n ≤ l → I_l(x) ⊆ I_n(x)`. -/
 theorem vilenkinInterval_subset_of_le {m : ℕ → ℕ} {n l : ℕ} (hnl : n ≤ l)
     (x : VilenkinGroup m) : vilenkinInterval m l x ⊆ vilenkinInterval m n x :=
   fun _ hy k hk ↦ hy k (hk.trans_le hnl)
+
 /-- Nesting of basic Vilenkin neighborhoods: `n ≤ l → I_l ⊆ I_n`. -/
 theorem vilenkinZeroInterval_subset_of_le {m : ℕ → ℕ} {n l : ℕ} (hnl : n ≤ l) :
     vilenkinZeroInterval m l ⊆ vilenkinZeroInterval m n := vilenkinInterval_subset_of_le hnl 0
+
 /-- If `n ≤ l` and `y ∈ I_n(x)`, then `I_l(y) ⊆ I_n(x)`. -/
 theorem vilenkinInterval_subset_of_le_of_mem {m : ℕ → ℕ} {n l : ℕ} (hnl : n ≤ l)
     {x y : VilenkinGroup m} (hy : y ∈ vilenkinInterval m n x) :

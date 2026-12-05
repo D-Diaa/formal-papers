@@ -127,27 +127,37 @@ variable {R A M N : Type*} [CommRing R]
   [AddCommGroup N] [Module R N] [HomModule R N] [HomLeftModule R A N]
 
 @[simp] theorem mkBilin_apply (m : M) (n : N) : mkBilin R A M N m n = tmul R A m n := by rfl
+
 @[simp] theorem tmul_zero (m : M) : tmul R A m (0 : N) = 0 := map_zero (mkBilin R A M N m)
+
 @[simp] theorem zero_tmul (n : N) : tmul R A (0 : M) n = 0 := by
   change mkBilin R A M N 0 n = 0; simp
+
 @[simp] theorem tmul_add (m : M) (n₁ n₂ : N) :
     tmul R A m (n₁ + n₂) = tmul R A m n₁ + tmul R A m n₂ :=
   map_add (mkBilin R A M N m) n₁ n₂
+
 @[simp] theorem add_tmul (m₁ m₂ : M) (n : N) :
     tmul R A (m₁ + m₂) n = tmul R A m₁ n + tmul R A m₂ n := by
   change mkBilin R A M N (m₁ + m₂) n = mkBilin R A M N m₁ n + mkBilin R A M N m₂ n; simp
+
 @[simp] theorem tmul_neg (m : M) (n : N) : tmul R A m (-n) = -tmul R A m n :=
   map_neg (mkBilin R A M N m) n
+
 @[simp] theorem neg_tmul (m : M) (n : N) : tmul R A (-m) n = -tmul R A m n := by
   change mkBilin R A M N (-m) n = -mkBilin R A M N m n; simp
+
 @[simp] theorem tmul_sub (m : M) (n₁ n₂ : N) :
     tmul R A m (n₁ - n₂) = tmul R A m n₁ - tmul R A m n₂ :=
   map_sub (mkBilin R A M N m) n₁ n₂
+
 @[simp] theorem sub_tmul (m₁ m₂ : M) (n : N) :
     tmul R A (m₁ - m₂) n = tmul R A m₁ n - tmul R A m₂ n := by
   change mkBilin R A M N (m₁ - m₂) n = mkBilin R A M N m₁ n - mkBilin R A M N m₂ n; simp
+
 @[simp] theorem tmul_smul (r : R) (m : M) (n : N) : tmul R A m (r • n) = r • tmul R A m n :=
   map_smul (mkBilin R A M N m) r n
+
 @[simp] theorem smul_tmul (r : R) (m : M) (n : N) : tmul R A (r • m) n = r • tmul R A m n := by
   change mkBilin R A M N (r • m) n = r • mkBilin R A M N m n; simp
 

@@ -71,20 +71,30 @@ private theorem inner_eq_sum (u v : EuclideanSpace ℝ (Fin n)) :
 /-- Balanced symplectic multiplication on `HeisenbergGroupN n`. -/
 noncomputable instance instMul : Mul (HeisenbergGroupN n) :=
   ⟨fun η ζ ↦ ⟨η.x + ζ.x, η.y + ζ.y, η.τ + ζ.τ + 2 * (inner ℝ η.x ζ.y - inner ℝ ζ.x η.y)⟩⟩
+
 /-- Identity element `⟨0, 0, 0⟩` of `HeisenbergGroupN n`. -/
 instance instOne : One (HeisenbergGroupN n) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Inversion `⟨-η.x, -η.y, -η.τ⟩` on `HeisenbergGroupN n`. -/
 instance instInv : Inv (HeisenbergGroupN n) := ⟨fun η ↦ ⟨-η.x, -η.y, -η.τ⟩⟩
 
 @[simp, grind =] theorem mul_x (η ζ : HeisenbergGroupN n) : (η * ζ).x = η.x + ζ.x := rfl
+
 @[simp, grind =] theorem mul_y (η ζ : HeisenbergGroupN n) : (η * ζ).y = η.y + ζ.y := rfl
+
 @[simp, grind =] theorem mul_τ (η ζ : HeisenbergGroupN n) :
     (η * ζ).τ = η.τ + ζ.τ + 2 * (inner ℝ η.x ζ.y - inner ℝ ζ.x η.y) := rfl
+
 @[simp, grind =] theorem one_x : (1 : HeisenbergGroupN n).x = 0 := rfl
+
 @[simp, grind =] theorem one_y : (1 : HeisenbergGroupN n).y = 0 := rfl
+
 @[simp, grind =] theorem one_τ : (1 : HeisenbergGroupN n).τ = 0 := rfl
+
 @[simp, grind =] theorem inv_x (η : HeisenbergGroupN n) : η⁻¹.x = -η.x := rfl
+
 @[simp, grind =] theorem inv_y (η : HeisenbergGroupN n) : η⁻¹.y = -η.y := rfl
+
 @[simp, grind =] theorem inv_τ (η : HeisenbergGroupN n) : η⁻¹.τ = -η.τ := rfl
 
 /-- `HeisenbergGroupN n` is a group under balanced symplectic multiplication. -/
@@ -109,6 +119,7 @@ def equivProd :
 
 @[simp, grind =] theorem equivProd_apply (η : HeisenbergGroupN n) :
     equivProd η = (η.x, η.y, η.τ) := rfl
+
 @[simp, grind =] theorem equivProd_symm_apply
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     equivProd.symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
@@ -127,6 +138,7 @@ noncomputable def mulEquivTauCeti : HeisenbergGroupN 1 ≃* TauCeti.HeisenbergGr
 
 @[simp, grind =] theorem mulEquivTauCeti_apply (η : HeisenbergGroupN 1) :
     mulEquivTauCeti η = ⟨η.x 0, η.y 0, (η.τ + 2 * η.x 0 * η.y 0) / 4⟩ := rfl
+
 @[simp, grind =] theorem mulEquivTauCeti_symm_apply (g : TauCeti.HeisenbergGroup ℝ) :
     mulEquivTauCeti.symm g =
       ⟨EuclideanSpace.single 0 g.x, EuclideanSpace.single 0 g.y, 4 * g.z - 2 * g.x * g.y⟩ := rfl
@@ -143,9 +155,13 @@ noncomputable def swapXY : HeisenbergGroupN n ≃* HeisenbergGroupN n where
       (simp only [mul_τ, real_inner_comm η.y ζ.x, real_inner_comm ζ.y η.x]; ring)]
 
 @[simp, grind =] theorem swapXY_x (η : HeisenbergGroupN n) : (swapXY η).x = η.y := rfl
+
 @[simp, grind =] theorem swapXY_y (η : HeisenbergGroupN n) : (swapXY η).y = η.x := rfl
+
 @[simp, grind =] theorem swapXY_τ (η : HeisenbergGroupN n) : (swapXY η).τ = -η.τ := rfl
+
 @[simp, grind =] theorem swapXY_symm : (swapXY (n := n)).symm = swapXY := rfl
+
 @[simp, grind =] theorem swapXY_swapXY (η : HeisenbergGroupN n) : swapXY (swapXY η) = η := by
   ext <;> simp
 
@@ -169,15 +185,21 @@ theorem dilation_def (r : ℝ) (η : HeisenbergGroupN n) :
 
 @[simp, grind =] theorem dilation_x (r : ℝ) (η : HeisenbergGroupN n) :
     (dilation r η).x = r • η.x := rfl
+
 @[simp, grind =] theorem dilation_y (r : ℝ) (η : HeisenbergGroupN n) :
     (dilation r η).y = r • η.y := rfl
+
 @[simp, grind =] theorem dilation_τ (r : ℝ) (η : HeisenbergGroupN n) :
     (dilation r η).τ = r ^ 2 * η.τ := rfl
+
 @[simp, grind =] theorem dilation_one (η : HeisenbergGroupN n) : dilation 1 η = η := by ext <;> simp
+
 @[simp, grind =] theorem dilation_zero (η : HeisenbergGroupN n) : dilation 0 η = 1 := by
   ext <;> simp
+
 @[simp, grind =] theorem dilation_apply_one (r : ℝ) :
     dilation r (1 : HeisenbergGroupN n) = 1 := by ext <;> simp
+
 @[simp, grind =] theorem dilation_inv (r : ℝ) (η : HeisenbergGroupN n) :
     dilation r η⁻¹ = (dilation r η)⁻¹ := by ext <;> simp
 
@@ -204,6 +226,7 @@ noncomputable def dilationMulAut (r : ℝ) (hr : 0 < r) :
 
 @[simp, grind =] theorem dilationMulAut_apply (r : ℝ) (hr : 0 < r) (η : HeisenbergGroupN n) :
     dilationMulAut r hr η = dilation r η := rfl
+
 @[simp, grind =] theorem dilationMulAut_symm_apply (r : ℝ) (hr : 0 < r) (η : HeisenbergGroupN n) :
     (dilationMulAut r hr).symm η = dilation r⁻¹ η := rfl
 
@@ -369,8 +392,10 @@ noncomputable instance instMetricSpace : MetricSpace (HeisenbergGroupN n) where
 
 /-- Formula for the Korányi distance: `dist η ζ = koranyiNorm (ζ⁻¹ * η)`. -/
 theorem dist_eq (η ζ : HeisenbergGroupN n) : dist η ζ = koranyiNorm (ζ⁻¹ * η) := rfl
+
 @[simp, grind =] theorem dist_one_right (η : HeisenbergGroupN n) : dist η 1 = koranyiNorm η := by
   simp [dist_eq]
+
 @[simp, grind =] theorem dist_one_left (η : HeisenbergGroupN n) : dist 1 η = koranyiNorm η := by
   simp [dist_eq]
 
@@ -461,6 +486,7 @@ noncomputable def homeomorphProd :
 
 @[simp, grind =] theorem homeomorphProd_apply (η : HeisenbergGroupN n) :
     homeomorphProd η = (η.x, η.y, η.τ) := rfl
+
 @[simp, grind =] theorem homeomorphProd_symm_apply
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     homeomorphProd.symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
@@ -502,6 +528,7 @@ noncomputable def measurableEquivProd :
 
 @[simp, grind =] theorem measurableEquivProd_apply (η : HeisenbergGroupN n) :
     measurableEquivProd η = (η.x, η.y, η.τ) := rfl
+
 @[simp, grind =] theorem measurableEquivProd_symm_apply
     (p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) × ℝ) :
     measurableEquivProd.symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
@@ -622,17 +649,22 @@ noncomputable def coords : HeisenbergGroupN n ≃ₜ (Fin (2 * n + 1) → ℝ) w
 
 @[simp] private theorem coords_symm_x (u : Fin (2 * n + 1) → ℝ) (j : Fin n) :
     (coords.symm u).x j = u ⟨j.val, by omega⟩ := rfl
+
 @[simp] private theorem coords_symm_y (u : Fin (2 * n + 1) → ℝ) (j : Fin n) :
     (coords.symm u).y j = u ⟨n + j.val, by omega⟩ := rfl
+
 @[simp] private theorem coords_symm_τ (u : Fin (2 * n + 1) → ℝ) :
     (coords.symm u).τ = u ⟨2 * n, by omega⟩ := rfl
+
 @[simp] private theorem coords_apply_lt (η : HeisenbergGroupN n) (j : Fin n) :
     coords η ⟨j.val, by omega⟩ = η.x j := by
   change (if h1 : j.val < n then η.x ⟨j.val, h1⟩ else _) = η.x j; simp [j.isLt]
+
 @[simp] private theorem coords_apply_add (η : HeisenbergGroupN n) (j : Fin n) :
     coords η ⟨n + j.val, by omega⟩ = η.y j := by
   change (if h1 : n + j.val < n then _ else if h2 : n + j.val < 2 * n then _ else _) = η.y j
   simp [show ¬ n + j.val < n by omega, show n + j.val < 2 * n by omega]
+
 @[simp] private theorem coords_apply_last (η : HeisenbergGroupN n) :
     coords η ⟨2 * n, by omega⟩ = η.τ := by
   change (if h1 : 2 * n < n then _ else if h2 : 2 * n < 2 * n then _ else η.τ) = η.τ
@@ -916,6 +948,7 @@ variable {n : ℕ}
 noncomputable def leftFieldX (j : Fin n) (f : HeisenbergGroupN n → ℝ)
     (η : HeisenbergGroupN n) : ℝ :=
   deriv (fun s : ℝ ↦ f (η * ⟨s • EuclideanSpace.single j 1, 0, 0⟩)) 0
+
 /-- Definitional unfolding of `HeisenbergGroupN.leftFieldX`. -/
 theorem leftFieldX_def (j : Fin n) (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) :
     leftFieldX j f η = deriv (fun s : ℝ ↦ f (η * ⟨s • EuclideanSpace.single j 1, 0, 0⟩)) 0 := rfl
@@ -924,6 +957,7 @@ theorem leftFieldX_def (j : Fin n) (f : HeisenbergGroupN n → ℝ) (η : Heisen
 noncomputable def leftFieldY (j : Fin n) (f : HeisenbergGroupN n → ℝ)
     (η : HeisenbergGroupN n) : ℝ :=
   deriv (fun s : ℝ ↦ f (η * ⟨0, s • EuclideanSpace.single j 1, 0⟩)) 0
+
 /-- Definitional unfolding of `HeisenbergGroupN.leftFieldY`. -/
 theorem leftFieldY_def (j : Fin n) (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) :
     leftFieldY j f η = deriv (fun s : ℝ ↦ f (η * ⟨0, s • EuclideanSpace.single j 1, 0⟩)) 0 := rfl
@@ -931,6 +965,7 @@ theorem leftFieldY_def (j : Fin n) (f : HeisenbergGroupN n → ℝ) (η : Heisen
 /-- The central vertical derivative $T = \partial_\tau$ on `HeisenbergGroupN n`. -/
 noncomputable def centralDeriv (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) : ℝ :=
   deriv (fun s : ℝ ↦ f (η * ⟨0, 0, s⟩)) 0
+
 /-- Definitional unfolding of `HeisenbergGroupN.centralDeriv`. -/
 theorem centralDeriv_def (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) :
     centralDeriv f η = deriv (fun s : ℝ ↦ f (η * ⟨0, 0, s⟩)) 0 := rfl
@@ -938,6 +973,7 @@ theorem centralDeriv_def (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN
 /-- The **sub-Laplacian** $\Delta_{\mathrm{H}} f = \sum_{j = 1}^n (X_j^2 f + Y_j^2 f)$. -/
 noncomputable def subLaplacian (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) : ℝ :=
   ∑ j : Fin n, (leftFieldX j (leftFieldX j f) η + leftFieldY j (leftFieldY j f) η)
+
 /-- Definitional unfolding of `HeisenbergGroupN.subLaplacian`. -/
 theorem subLaplacian_def (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN n) :
     subLaplacian f η =
@@ -947,14 +983,17 @@ theorem subLaplacian_def (f : HeisenbergGroupN n → ℝ) (η : HeisenbergGroupN
 theorem leftFieldX_comp_mul_left (j : Fin n) (f : HeisenbergGroupN n → ℝ)
     (g η : HeisenbergGroupN n) : leftFieldX j (fun ξ ↦ f (g * ξ)) η = leftFieldX j f (g * η) := by
   simp only [leftFieldX_def, mul_assoc]
+
 /-- Left-invariance of `leftFieldY`. -/
 theorem leftFieldY_comp_mul_left (j : Fin n) (f : HeisenbergGroupN n → ℝ)
     (g η : HeisenbergGroupN n) : leftFieldY j (fun ξ ↦ f (g * ξ)) η = leftFieldY j f (g * η) := by
   simp only [leftFieldY_def, mul_assoc]
+
 /-- Left-invariance of `centralDeriv`. -/
 theorem centralDeriv_comp_mul_left (f : HeisenbergGroupN n → ℝ) (g η : HeisenbergGroupN n) :
     centralDeriv (fun ξ ↦ f (g * ξ)) η = centralDeriv f (g * η) := by
   simp only [centralDeriv_def, mul_assoc]
+
 /-- Left-invariance of `subLaplacian`. -/
 theorem subLaplacian_comp_mul_left (f : HeisenbergGroupN n → ℝ) (g η : HeisenbergGroupN n) :
     subLaplacian (fun ξ ↦ f (g * ξ)) η = subLaplacian f (g * η) := by
@@ -1011,6 +1050,7 @@ theorem subLaplacian_comp_dilation (r : ℝ) (f : HeisenbergGroupN n → ℝ) (�
 
 private noncomputable def dirX (j : Fin n) (p : ProdSpace n) : ProdSpace n :=
   (EuclideanSpace.single j 1, 0, -2 * p.2.1 j)
+
 private noncomputable def dirY (j : Fin n) (p : ProdSpace n) : ProdSpace n :=
   (0, EuclideanSpace.single j 1, 2 * p.1 j)
 

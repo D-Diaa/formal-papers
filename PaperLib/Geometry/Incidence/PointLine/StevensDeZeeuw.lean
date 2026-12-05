@@ -61,6 +61,7 @@ section MainTheorem
 private def pair2 {α : Type*} (a b : α) : Fin 2 → α := fun i ↦ if i = 0 then a else b
 
 @[simp] private theorem pair2_zero {α : Type*} (a b : α) : pair2 a b 0 = a := rfl
+
 @[simp] private theorem pair2_one {α : Type*} (a b : α) : pair2 a b 1 = b := rfl
 
 private theorem fin2_ext {α : Type*} {u v : Fin 2 → α} (h0 : u 0 = v 0) (h1 : u 1 = v 1) :

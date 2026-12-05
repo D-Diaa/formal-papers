@@ -35,15 +35,20 @@ namespace Automorphic.EdgeLineNonvanishing
 
 private lemma forall_fin_two {P : Fin 2 → Prop} (h0 : P 0) (h1 : P 1) : ∀ j, P j :=
   Fin.cases h0 (Fin.cases h1 fun i ↦ Fin.elim0 i)
+
 private lemma forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) : ∀ j, P j :=
   Fin.cases h0 (Fin.cases h1 (Fin.cases h2 fun i ↦ Fin.elim0 i))
+
 private lemma ne_one_of_apply_ne {N : ℕ} {χ : DirichletCharacter ℂ N} {a : ZMod N}
     (ha : IsUnit a) (hne : χ a ≠ 1) : χ ≠ 1 := fun h ↦
   hne ((congr($h a)).trans (MulChar.one_apply ha))
+
 private lemma ne_one_of_apply_neg_one {N : ℕ} {χ : DirichletCharacter ℂ N} {a : ZMod N}
     (ha : IsUnit a) (h : χ a = -1) : χ ≠ 1 := ne_one_of_apply_ne ha (h ▸ by norm_num)
+
 private lemma ne_one_of_im_ne_zero {N : ℕ} {χ : DirichletCharacter ℂ N} {a : ZMod N}
     (ha : IsUnit a) (h : (χ a).im ≠ 0) : χ ≠ 1 := ne_one_of_apply_ne ha fun h1 ↦ h (by simp [h1])
+
 private lemma ringHomComp_sq_eq_one {N : ℕ} (χ : DirichletCharacter ℤ N)
     (h : ∀ u : (ZMod N)ˣ, χ u ^ 2 = 1) : (χ.ringHomComp (Int.castRingHom ℂ)) ^ 2 = 1 := by
   rw [MulChar.ringHomComp_pow]
@@ -57,36 +62,47 @@ def primCharModThree : DirichletCharacter ℂ 3 :=
   ({ toFun := fun x ↦ if x = 1 then 1 else if x = 2 then -1 else 0, map_one' := by decide
      map_mul' := by decide, map_nonunit' := by decide } : DirichletCharacter ℤ 3).ringHomComp
     (Int.castRingHom ℂ)
+
 /-- Evaluation of `primCharModThree` at `2 : ZMod 3`. -/
 theorem primCharModThree_apply_two : primCharModThree 2 = -1 := by simp +decide [primCharModThree]
+
 /-- The quadratic character `primCharModThree` is nontrivial. -/
 theorem primCharModThree_ne_one : primCharModThree ≠ 1 :=
   ne_one_of_apply_neg_one (isUnit_iff_exists_inv.mpr ⟨2, by decide⟩) primCharModThree_apply_two
+
 /-- The character `primCharModThree` has exponent `2`. -/
 theorem primCharModThree_sq : primCharModThree ^ 2 = 1 := ringHomComp_sq_eq_one _ (by decide)
+
 /-- Self-duality `primCharModThree⁻¹ = primCharModThree` of the real character modulo `3`. -/
 theorem primCharModThree_inv : primCharModThree⁻¹ = primCharModThree :=
   inv_eq_iff_mul_eq_one.mpr (sq primCharModThree ▸ primCharModThree_sq)
+
 /-- Primitivity of `primCharModThree` at prime modulus `3`. -/
 theorem isPrimitive_primCharModThree : primCharModThree.IsPrimitive :=
   ((Nat.prime_three.dvd_iff_eq fun h1 ↦ primCharModThree_ne_one
     (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h1)).mp
       primCharModThree.conductor_dvd_level).symm
+
 /-- The unique primitive quadratic Dirichlet character modulo `4`, sending `3 ↦ -1`. -/
 def primCharModFour : DirichletCharacter ℂ 4 :=
   ({ toFun := fun x ↦ if x = 1 then 1 else if x = 3 then -1 else 0, map_one' := by decide
      map_mul' := by decide, map_nonunit' := by decide } : DirichletCharacter ℤ 4).ringHomComp
     (Int.castRingHom ℂ)
+
 /-- Evaluation of `primCharModFour` at `3 : ZMod 4`. -/
 theorem primCharModFour_apply_three : primCharModFour 3 = -1 := by simp +decide [primCharModFour]
+
 /-- The quadratic character `primCharModFour` is nontrivial. -/
 theorem primCharModFour_ne_one : primCharModFour ≠ 1 :=
   ne_one_of_apply_neg_one (isUnit_iff_exists_inv.mpr ⟨3, by decide⟩) primCharModFour_apply_three
+
 /-- The character `primCharModFour` has exponent `2`. -/
 theorem primCharModFour_sq : primCharModFour ^ 2 = 1 := ringHomComp_sq_eq_one _ (by decide)
+
 /-- Self-duality `primCharModFour⁻¹ = primCharModFour` of the real character modulo `4`. -/
 theorem primCharModFour_inv : primCharModFour⁻¹ = primCharModFour :=
   inv_eq_iff_mul_eq_one.mpr (sq primCharModFour ▸ primCharModFour_sq)
+
 /-- Primitivity of `primCharModFour` at conductor `4`. -/
 theorem isPrimitive_primCharModFour : primCharModFour.IsPrimitive := by
   rw [DirichletCharacter.isPrimitive_def]
@@ -105,6 +121,7 @@ theorem isPrimitive_primCharModFour : primCharModFour.IsPrimitive := by
     norm_num at hev
   · exact absurd hdvd (by decide)
   · rfl
+
 /-- Primitive quartic Dirichlet character modulo `5` sending the generator `2` to `Complex.I`. -/
 def quarticCharModFive : DirichletCharacter ℂ 5 where
   toFun x := if x.val = 1 then 1 else if x.val = 2 then Complex.I
@@ -131,24 +148,29 @@ def quarticCharModFive : DirichletCharacter ℂ 5 where
     · exact absurd (isUnit_iff_exists_inv.mpr ⟨3, by decide⟩) ha
     · exact absurd (isUnit_iff_exists_inv.mpr ⟨2, by decide⟩) ha
     · exact absurd (isUnit_iff_exists_inv.mpr ⟨4, by decide⟩) ha
+
 /-- Evaluation of `quarticCharModFive` at the generator `2 : ZMod 5`. -/
 theorem quarticCharModFive_apply_two : quarticCharModFive 2 = Complex.I := by
   change quarticCharModFive.toFun 2 = Complex.I
   dsimp only [quarticCharModFive]
   rw [show (2 : ZMod 5).val = 2 from by decide]
   norm_num
+
 /-- Evaluation of `quarticCharModFive⁻¹` at `2 : ZMod 5`. -/
 theorem quarticCharModFive_inv_apply_two : quarticCharModFive⁻¹ 2 = -Complex.I := by
   rw [MulChar.inv_apply_eq_inv', quarticCharModFive_apply_two, Complex.inv_I]
+
 /-- Nontriviality of `quarticCharModFive`. -/
 theorem quarticCharModFive_ne_one : quarticCharModFive ≠ 1 :=
   ne_one_of_im_ne_zero (a := 2) (isUnit_iff_exists_inv.mpr ⟨3, by decide⟩)
     (by simp [quarticCharModFive_apply_two])
+
 /-- The square `quarticCharModFive ^ 2` is the nontrivial quadratic character modulo `5`. -/
 theorem quarticCharModFive_sq_ne_one : quarticCharModFive ^ 2 ≠ 1 :=
   ne_one_of_apply_ne (a := 2) (isUnit_iff_exists_inv.mpr ⟨3, by decide⟩) <| by
     rw [MulChar.pow_apply' _ two_ne_zero, quarticCharModFive_apply_two, Complex.I_sq]
     norm_num
+
 /-- Fourth-power identity `quarticCharModFive ^ 4 = 1`. -/
 theorem quarticCharModFive_pow_four : quarticCharModFive ^ 4 = 1 := by
   ext u
@@ -172,6 +194,7 @@ theorem quarticCharModFive_pow_four : quarticCharModFive ^ 4 = 1 := by
   · norm_num [hi4]
   · norm_num [hni4]
   · norm_num
+
 /-- Exact multiplicative order `4` of `quarticCharModFive`. -/
 theorem orderOf_quarticCharModFive : orderOf quarticCharModFive = 4 := by
   rw [orderOf_eq_iff (by decide)]
@@ -183,17 +206,20 @@ theorem orderOf_quarticCharModFive : orderOf quarticCharModFive = 4 := by
     have h4 := quarticCharModFive_pow_four
     rw [show (4 : ℕ) = 3 + 1 from rfl, pow_add, pow_one, h3, one_mul] at h4
     exact quarticCharModFive_ne_one h4
+
 /-- Genuine non-self-duality `quarticCharModFive ≠ quarticCharModFive⁻¹`. -/
 theorem quarticCharModFive_ne_inv : quarticCharModFive ≠ quarticCharModFive⁻¹ := fun h ↦ by
   have hval : quarticCharModFive 2 = quarticCharModFive⁻¹ 2 := congr($h 2)
   rw [quarticCharModFive_apply_two, quarticCharModFive_inv_apply_two] at hval
   have him := congr_arg Complex.im hval
   norm_num at him
+
 /-- Primitivity of `quarticCharModFive` at prime modulus `5`. -/
 theorem isPrimitive_quarticCharModFive : quarticCharModFive.IsPrimitive :=
   ((Nat.prime_five.dvd_iff_eq fun h1 ↦ quarticCharModFive_ne_one
     (DirichletCharacter.eq_one_iff_conductor_eq_one.mpr h1)).mp
       quarticCharModFive.conductor_dvd_level).symm
+
 private lemma changeLevel_mul_inv_int {M₁ M₂ N : ℕ} (h₁ : M₁ ∣ N) (h₂ : M₂ ∣ N)
     (χ₁ : DirichletCharacter ℂ M₁) (χ₂ : DirichletCharacter ℂ M₂) {a : ℤ} (ha : IsCoprime a N) :
     (DirichletCharacter.changeLevel h₁ χ₁ * (DirichletCharacter.changeLevel h₂ χ₂)⁻¹) a =
@@ -201,10 +227,12 @@ private lemma changeLevel_mul_inv_int {M₁ M₂ N : ℕ} (h₁ : M₁ ∣ N) (h
   rw [MulChar.mul_apply, MulChar.inv_apply_eq_inv',
     DirichletCharacter.changeLevel_eq_cast_of_dvd' _ _ ha,
     DirichletCharacter.changeLevel_eq_cast_of_dvd' _ _ ha]
+
 /-- Level-`12` cross-modulus product lifting `primCharModThree` and `primCharModFour⁻¹`. -/
 noncomputable def crossCharModTwelve : DirichletCharacter ℂ 12 :=
   DirichletCharacter.changeLevel (by decide : 3 ∣ 12) primCharModThree *
     (DirichletCharacter.changeLevel (by decide : 4 ∣ 12) primCharModFour)⁻¹
+
 /-- Evaluation of `crossCharModTwelve` at `5 : ZMod 12`. -/
 theorem crossCharModTwelve_apply_five : crossCharModTwelve 5 = -1 := by
   change crossCharModTwelve (5 : ℤ) = -1
@@ -212,6 +240,7 @@ theorem crossCharModTwelve_apply_five : crossCharModTwelve 5 = -1 := by
     show ((5 : ℤ) : ZMod 3) = 2 from by decide, show ((5 : ℤ) : ZMod 4) = 1 from by decide,
     primCharModThree_apply_two, map_one]
   norm_num
+
 /-- Evaluation of `crossCharModTwelve` at `7 : ZMod 12`. -/
 theorem crossCharModTwelve_apply_seven : crossCharModTwelve 7 = -1 := by
   change crossCharModTwelve (7 : ℤ) = -1
@@ -219,13 +248,16 @@ theorem crossCharModTwelve_apply_seven : crossCharModTwelve 7 = -1 := by
     show ((7 : ℤ) : ZMod 3) = 1 from by decide, show ((7 : ℤ) : ZMod 4) = 3 from by decide,
     map_one, primCharModFour_apply_three]
   norm_num
+
 /-- Cross-modulus product nontriviality `crossCharModTwelve ≠ 1`. -/
 theorem crossCharModTwelve_ne_one : crossCharModTwelve ≠ 1 :=
   ne_one_of_apply_neg_one (isUnit_iff_exists_inv.mpr ⟨5, by decide⟩) crossCharModTwelve_apply_five
+
 /-- Level-`15` cross-modulus product lifting `quarticCharModFive` and `primCharModThree⁻¹`. -/
 noncomputable def crossCharModFifteen : DirichletCharacter ℂ 15 :=
   DirichletCharacter.changeLevel (by decide : 5 ∣ 15) quarticCharModFive *
     (DirichletCharacter.changeLevel (by decide : 3 ∣ 15) primCharModThree)⁻¹
+
 /-- Evaluation of `crossCharModFifteen` at `2 : ZMod 15`. -/
 theorem crossCharModFifteen_apply_two : crossCharModFifteen 2 = -Complex.I := by
   change crossCharModFifteen (2 : ℤ) = -Complex.I
@@ -233,14 +265,17 @@ theorem crossCharModFifteen_apply_two : crossCharModFifteen 2 = -Complex.I := by
     show ((2 : ℤ) : ZMod 5) = 2 from by decide, show ((2 : ℤ) : ZMod 3) = 2 from by decide,
     quarticCharModFive_apply_two, primCharModThree_apply_two]
   norm_num
+
 /-- Cross-modulus product nontriviality `crossCharModFifteen ≠ 1`. -/
 theorem crossCharModFifteen_ne_one : crossCharModFifteen ≠ 1 :=
   ne_one_of_im_ne_zero (a := 2) (isUnit_iff_exists_inv.mpr ⟨8, by decide⟩)
     (by simp [crossCharModFifteen_apply_two])
+
 /-- Level-`15` cross-modulus product lifting `quarticCharModFive⁻¹` and `primCharModThree⁻¹`. -/
 noncomputable def conjCrossCharModFifteen : DirichletCharacter ℂ 15 :=
   DirichletCharacter.changeLevel (by decide : 5 ∣ 15) quarticCharModFive⁻¹ *
     (DirichletCharacter.changeLevel (by decide : 3 ∣ 15) primCharModThree)⁻¹
+
 /-- Evaluation of `conjCrossCharModFifteen` at `2 : ZMod 15`. -/
 theorem conjCrossCharModFifteen_apply_two : conjCrossCharModFifteen 2 = Complex.I := by
   change conjCrossCharModFifteen (2 : ℤ) = Complex.I
@@ -248,6 +283,7 @@ theorem conjCrossCharModFifteen_apply_two : conjCrossCharModFifteen 2 = Complex.
     show ((2 : ℤ) : ZMod 5) = 2 from by decide, show ((2 : ℤ) : ZMod 3) = 2 from by decide,
     quarticCharModFive_inv_apply_two, primCharModThree_apply_two]
   norm_num
+
 /-- Cross-modulus product nontriviality `conjCrossCharModFifteen ≠ 1`. -/
 theorem conjCrossCharModFifteen_ne_one : conjCrossCharModFifteen ≠ 1 :=
   ne_one_of_im_ne_zero (a := 2) (isUnit_iff_exists_inv.mpr ⟨8, by decide⟩)
@@ -259,28 +295,34 @@ theorem conjCrossCharModFifteen_ne_one : conjCrossCharModFifteen ≠ 1 :=
 noncomputable def dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : DirichletCharacter ℂ N)
     (s : ℂ) : ℂ :=
   (∏ p ∈ S.filter Nat.Prime, (1 - χ p * (p : ℂ) ^ (-s))) * DirichletCharacter.LFunction χ s
+
 /-- Entire pole-removed Riemann zeta factor equal to `(s - 1) * riemannZeta s` away from `1`. -/
 noncomputable def mulSubOneRiemannZeta : ℂ → ℂ :=
   Function.update (fun s : ℂ ↦ (s - 1) * riemannZeta s) 1 1
+
 /-- Entire pole-removed `S`-depleted trivial Dirichlet `L`-function. -/
 noncomputable def mulSubOneDirichletLAway (S : Finset ℕ) (s : ℂ) : ℂ :=
   (∏ p ∈ S.filter Nat.Prime, (1 - (p : ℂ) ^ (-s))) * mulSubOneRiemannZeta s
+
 private lemma differentiable_primeFinsetFactor {N : ℕ} (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) :
     Differentiable ℂ (fun s : ℂ ↦ ∏ p ∈ S.filter Nat.Prime, (1 - χ p * (p : ℂ) ^ (-s))) := fun _ ↦
   DifferentiableAt.fun_finsetProd fun p hp ↦ (differentiableAt_const 1).sub
     ((differentiableAt_const (χ p)).mul (differentiableAt_id.neg.const_cpow
       (Or.inl (Nat.cast_ne_zero.mpr (Finset.mem_filter.mp hp).2.ne_zero))))
+
 /-- Differentiability of `dirichletLAway S χ` at `s` whenever `s ≠ 1` or `χ ≠ 1`. -/
 theorem differentiableAt_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : s ≠ 1 ∨ χ ≠ 1) :
     DifferentiableAt ℂ (dirichletLAway S χ) s :=
   (differentiable_primeFinsetFactor S χ s).mul
     (DirichletCharacter.differentiableAt_LFunction χ s hs)
+
 /-- When `χ ≠ 1`, `dirichletLAway S χ` is entire on all of `ℂ`. -/
 theorem differentiable_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ)
     {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) : Differentiable ℂ (dirichletLAway S χ) :=
   fun _ ↦ differentiableAt_dirichletLAway S χ (Or.inr hχ)
+
 /-- Trivial-character modulo `1` formula for `dirichletLAway`. -/
 theorem dirichletLAway_modOne_eq (S : Finset ℕ) (s : ℂ) :
     dirichletLAway S (1 : DirichletCharacter ℂ 1) s =
@@ -289,6 +331,7 @@ theorem dirichletLAway_modOne_eq (S : Finset ℕ) (s : ℂ) :
   rw [DirichletCharacter.LFunction_modOne_eq]
   exact congr_arg (· * _)
     (Finset.prod_congr rfl fun _ _ ↦ by rw [DirichletCharacter.modOne_eq_one', one_mul])
+
 /-- Level-independence of `dirichletLAway S 1` away from `s = 1` when `N.primeFactors ⊆ S`. -/
 theorem dirichletLAway_trivChar_eq_modOne {N : ℕ} [NeZero N] {S : Finset ℕ}
     (hS : N.primeFactors ⊆ S) {s : ℂ} (hs : s ≠ 1) :
@@ -318,16 +361,20 @@ theorem dirichletLAway_trivChar_eq_modOne {N : ℕ} [NeZero N] {S : Finset ℕ}
       have hnd : ¬ p ∣ N := fun hd ↦ hpN (Nat.mem_primeFactors.mpr ⟨hpr, hd, NeZero.ne N⟩)
       rw [MulChar.one_apply ((ZMod.isUnit_prime_iff_not_dvd hpr).mpr hnd), one_mul]
   rw [hunram, Finset.prod_sdiff hsub]
+
 /-- Holomorphy of `dirichletLAway S (1 : DirichletCharacter ℂ 1)` on `ℂ \ {1}`. -/
 theorem differentiableOn_dirichletLAway_modOne (S : Finset ℕ) :
     DifferentiableOn ℂ (dirichletLAway S (1 : DirichletCharacter ℂ 1)) ({1}ᶜ) :=
   fun _ hs ↦ (differentiableAt_dirichletLAway S _ (Or.inl hs)).differentiableWithinAt
+
 /-- Away from `s = 1`, `mulSubOneRiemannZeta s = (s - 1) * riemannZeta s`. -/
 theorem mulSubOneRiemannZeta_eq_of_ne_one {s : ℂ} (hs : s ≠ 1) :
     mulSubOneRiemannZeta s = (s - 1) * riemannZeta s := Function.update_of_ne hs 1 _
+
 /-- Residue normalization `mulSubOneRiemannZeta 1 = 1`. -/
 @[scoped simp] theorem mulSubOneRiemannZeta_apply_one : mulSubOneRiemannZeta 1 = 1 :=
   Function.update_self 1 1 _
+
 /-- The pole-removed Riemann zeta factor `mulSubOneRiemannZeta` is entire on `ℂ`. -/
 theorem differentiable_mulSubOneRiemannZeta : Differentiable ℂ mulSubOneRiemannZeta := fun s ↦ by
   have hne : ∀ {z : ℂ}, z ≠ 1 → DifferentiableAt ℂ mulSubOneRiemannZeta z := fun hz ↦ by
@@ -339,6 +386,7 @@ theorem differentiable_mulSubOneRiemannZeta : Differentiable ℂ mulSubOneRieman
   · refine (analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt ?_ ?_).differentiableAt
     · filter_upwards [self_mem_nhdsWithin] with z hz using hne hz
     · exact continuousAt_update_same.mpr riemannZeta_residue_one
+
 /-- Entirety of `mulSubOneDirichletLAway S` on all of `ℂ`. -/
 theorem differentiable_mulSubOneDirichletLAway (S : Finset ℕ) :
     Differentiable ℂ (mulSubOneDirichletLAway S) := fun s ↦
@@ -346,15 +394,18 @@ theorem differentiable_mulSubOneDirichletLAway (S : Finset ℕ) :
     (differentiableAt_id.neg.const_cpow
       (Or.inl (Nat.cast_ne_zero.mpr (Finset.mem_filter.mp hp).2.ne_zero)))).mul
     (differentiable_mulSubOneRiemannZeta s)
+
 /-- Away from `s = 1`, `mulSubOneDirichletLAway S s = (s - 1) * dirichletLAway S 1 s`. -/
 theorem mulSubOneDirichletLAway_eq_of_ne_one (S : Finset ℕ) {s : ℂ} (hs : s ≠ 1) :
     mulSubOneDirichletLAway S s = (s - 1) * dirichletLAway S (1 : DirichletCharacter ℂ 1) s := by
   rw [mulSubOneDirichletLAway, mulSubOneRiemannZeta_eq_of_ne_one hs, dirichletLAway_modOne_eq]
   ring
+
 /-- Evaluation of `mulSubOneDirichletLAway S` at `s = 1`. -/
 theorem mulSubOneDirichletLAway_apply_one (S : Finset ℕ) :
     mulSubOneDirichletLAway S 1 = ∏ p ∈ S.filter Nat.Prime, (1 - (p : ℂ) ^ (-1 : ℂ)) := by
   rw [mulSubOneDirichletLAway, mulSubOneRiemannZeta_apply_one, mul_one]
+
 /-- Nonvanishing of the residue `mulSubOneDirichletLAway S 1` at `s = 1`. -/
 theorem mulSubOneDirichletLAway_apply_one_ne_zero (S : Finset ℕ) :
     mulSubOneDirichletLAway S 1 ≠ 0 ∧ (∏ p ∈ S.filter Nat.Prime, (1 - (p : ℂ) ^ (-1 : ℂ))) ≠ 0 := by
@@ -364,6 +415,7 @@ theorem mulSubOneDirichletLAway_apply_one_ne_zero (S : Finset ℕ) :
       exact fun h1 ↦ (Finset.mem_filter.mp hp).2.ne_one
         (Nat.cast_injective ((Nat.cast_one (R := ℂ)).symm ▸ inv_eq_one.mp h1.symm))
   exact ⟨mulSubOneDirichletLAway_apply_one S ▸ hprod, hprod⟩
+
 /-- Punctured-neighborhood residue limit of `(s - 1) * dirichletLAway S 1 s` as `s → 1`. -/
 theorem tendsto_mul_sub_one_dirichletLAway_modOne (S : Finset ℕ) :
     Tendsto (fun s ↦ (s - 1) * dirichletLAway S (1 : DirichletCharacter ℂ 1) s) (𝓝[≠] 1)
@@ -372,6 +424,7 @@ theorem tendsto_mul_sub_one_dirichletLAway_modOne (S : Finset ℕ) :
   refine Tendsto.congr' ?_ ((differentiable_mulSubOneDirichletLAway S 1).continuousAt.tendsto
     |>.mono_left nhdsWithin_le_nhds)
   filter_upwards [self_mem_nhdsWithin] with s hs using mulSubOneDirichletLAway_eq_of_ne_one S hs
+
 private lemma one_sub_char_mul_prime_cpow_ne_zero {N : ℕ} (χ : DirichletCharacter ℂ N) {p : ℕ}
     (hp : p.Prime) {s : ℂ} (hs : 0 < s.re) : 1 - χ p * (p : ℂ) ^ (-s) ≠ 0 := by
   rw [sub_ne_zero]
@@ -382,8 +435,10 @@ private lemma one_sub_char_mul_prime_cpow_ne_zero {N : ℕ} (χ : DirichletChara
     exact Real.rpow_lt_one_of_one_lt_of_neg (Nat.one_lt_cast.mpr hp.one_lt) (neg_lt_zero.mpr hs)
   exact ((norm_mul (χ p) _).symm ▸
     (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one p)).trans_lt hcpow).ne hnorm
+
 private lemma hasProd_congr_fun {α : Type*} {f g : α → ℂ} {a : ℂ} (hf : HasProd f a)
     (hfg : ∀ x, f x = g x) : HasProd g a := funext hfg ▸ hf
+
 /-- `HasProd` Euler product representation of `dirichletLAway S χ s` on `{s : ℂ | 1 < s.re}`. -/
 theorem hasProd_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : 1 < s.re) :
@@ -415,11 +470,13 @@ theorem hasProd_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : Diric
   · simp only [f, hpS, ↓reduceIte]
     exact mul_inv_cancel₀ (one_sub_char_mul_prime_cpow_ne_zero χ p.2 (zero_lt_one.trans hs))
   · simp [f, hpS]
+
 /-- Euler product identity for `dirichletLAway S χ s` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ S then 1 else (1 - χ p.1 * (p.1 : ℂ) ^ (-s))⁻¹)) =
       dirichletLAway S χ s := (hasProd_dirichletLAway S χ hs).tprod_eq
+
 private lemma conj_dirichletChar_apply {N : ℕ} (χ : DirichletCharacter ℂ N) (a : ZMod N) :
     starRingEnd ℂ (χ a) = χ⁻¹ a := by
   by_cases ha : IsUnit a
@@ -428,12 +485,14 @@ private lemma conj_dirichletChar_apply {N : ℕ} (χ : DirichletCharacter ℂ N)
     exact eq_inv_of_mul_eq_one_left
       (by rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm, one_pow, ofReal_one])
   · rw [MulChar.map_nonunit χ ha, MulChar.map_nonunit χ⁻¹ ha, map_zero]
+
 private lemma natCast_cpow_conj (n : ℕ) (z : ℂ) :
     (n : ℂ) ^ (starRingEnd ℂ z) = starRingEnd ℂ ((n : ℂ) ^ z) := by
   have harg : (n : ℂ).arg ≠ Real.pi := by
     rw [← ofReal_natCast, arg_ofReal_of_nonneg (Nat.cast_nonneg n)]
     exact Real.pi_ne_zero.symm
   simpa [Complex.conj_natCast] using Complex.cpow_conj (n : ℂ) z harg
+
 /-- Conjugate symmetry of `dirichletLAway S χ` on `{s : ℂ | 1 < s.re}`. -/
 theorem dirichletLAway_inv_conj {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : 1 < s.re) :
@@ -450,6 +509,7 @@ theorem dirichletLAway_inv_conj {N : ℕ} [NeZero N] (S : Finset ℕ) (χ : Diri
     rcases eq_or_ne n 0 with rfl | hn
     · simp
     · simp only [LSeries.term_of_ne_zero hn, map_div₀, conj_dirichletChar_apply, natCast_cpow_conj]
+
 /-- Global conjugate symmetry of `dirichletLAway S χ` for all `s : ℂ` whenever `χ ≠ 1`. -/
 theorem dirichletLAway_inv_conj_of_ne_one {N : ℕ} [NeZero N] (S : Finset ℕ)
     {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) (s : ℂ) :
@@ -468,6 +528,7 @@ theorem dirichletLAway_inv_conj_of_ne_one {N : ℕ} [NeZero N] (S : Finset ℕ)
       dirichletLAway_inv_conj S χ (s := starRingEnd ℂ z) (by simpa using hz)
   simpa [f, g, Function.comp_apply] using hf_an.eqOn_of_preconnected_of_eventuallyEq hg_an
     isPreconnected_univ (Set.mem_univ (2 : ℂ)) hev (Set.mem_univ (starRingEnd ℂ s))
+
 /-- Nonvanishing of `dirichletLAway S χ s` across `1 ≤ s.re` (away from `s = 1` when `χ = 1`). -/
 theorem dirichletLAway_ne_zero_of_one_le_re {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) {s : ℂ} (hχs : χ ≠ 1 ∨ s ≠ 1) (hs : 1 ≤ s.re) :
@@ -475,6 +536,7 @@ theorem dirichletLAway_ne_zero_of_one_le_re {N : ℕ} [NeZero N] (S : Finset ℕ
   mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun _ hp ↦
     one_sub_char_mul_prime_cpow_ne_zero χ (Finset.mem_filter.mp hp).2 (zero_lt_one.trans_le hs))
     (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ hχs hs)
+
 private lemma tendsto_LFunction_atTop {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
     Tendsto (fun x : ℝ ↦ DirichletCharacter.LFunction χ x) atTop (𝓝 1) := by
   have habs : LSeries.abscissaOfAbsConv (χ ·) < ⊤ :=
@@ -484,6 +546,7 @@ private lemma tendsto_LFunction_atTop {N : ℕ} [NeZero N] (χ : DirichletCharac
   refine ht.congr' ?_
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
   exact (DirichletCharacter.LFunction_eq_LSeries χ (by simpa using hx)).symm
+
 private lemma tendsto_two_cpow_mul_LFunction_sub_one {N : ℕ} [NeZero N]
     (χ : DirichletCharacter ℂ N) :
     Tendsto (fun x : ℝ ↦ (2 : ℂ) ^ (x : ℂ) * (DirichletCharacter.LFunction χ x - 1))
@@ -515,6 +578,7 @@ private lemma tendsto_two_cpow_mul_LFunction_sub_one {N : ℕ} [NeZero N]
     · simp [f, show ¬ n ≤ 1 by omega, LSeries.delta, hn1]) x
   rw [← hadd, LSeries_add (LSeriesSummable_of_bounded_of_one_lt_re hf_bdd hx_re) hsum_d,
     LSeries_delta, Pi.one_apply, add_sub_cancel_right]
+
 private lemma tendsto_prime_neg_cpow_atTop {q : ℕ} (hq : q.Prime) :
     Tendsto (fun x : ℝ ↦ (q : ℂ) ^ (-(x : ℂ))) atTop (𝓝 0) := by
   have hq_pos : (0 : ℝ) < q := Nat.cast_pos.mpr hq.pos
@@ -526,6 +590,7 @@ private lemma tendsto_prime_neg_cpow_atTop {q : ℕ} (hq : q.Prime) :
   simp only [Function.comp_apply]
   rw [Real.inv_rpow hq_pos.le, ← Real.rpow_neg hq_pos.le, ofReal_cpow hq_pos.le,
     ofReal_natCast, ofReal_neg]
+
 private lemma tendsto_primeFinsetFactor_pair {N : ℕ} (S : Finset ℕ) (χ : DirichletCharacter ℂ N) :
     Tendsto (fun x : ℝ ↦ ∏ p ∈ S.filter Nat.Prime, (1 - χ p * (p : ℂ) ^ (-(x : ℂ)))) atTop (𝓝 1) ∧
     Tendsto (fun x : ℝ ↦ (2 : ℂ) ^ (x : ℂ) *
@@ -578,11 +643,13 @@ private lemma tendsto_primeFinsetFactor_pair {N : ℕ} (S : Finset ℕ) (χ : Di
           ofReal_mul, ofReal_cpow zero_le_two, ofReal_cpow hq_pos.le, ofReal_ofNat,
           ofReal_natCast, ofReal_neg]
       simpa using (h1.mul ih2).sub hr0
+
 /-- Limit `dirichletLAway S χ x → 1` as `x → +∞` along `ℝ`. -/
 theorem tendsto_dirichletLAway_atTop {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) : Tendsto (fun x : ℝ ↦ dirichletLAway S χ x) atTop (𝓝 1) := by
   unfold dirichletLAway
   simpa using (tendsto_primeFinsetFactor_pair S χ).1.mul (tendsto_LFunction_atTop χ)
+
 /-- Asymptotic recovery of the prime-`2` coefficient of `dirichletLAway S χ` as `x → +∞` in `ℝ`. -/
 theorem tendsto_two_cpow_mul_dirichletLAway_sub_one {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) :
@@ -610,25 +677,30 @@ theorem tendsto_two_cpow_mul_dirichletLAway_sub_one {N : ℕ} [NeZero N] (S : Fi
 
 /-- Ramified prime set `S₂ = {2, 3}` for the concrete degree-`2` Satake family. -/
 def rankTwoRamifiedSet : Finset ℕ := {2, 3}
+
 /-- Concrete degree-`2` Satake family `p ↦ (χ₃(p), χ₄(p) p⁻¹)` outside `S₂ = {2, 3}`. -/
 noncomputable def rankTwoSimplePoleSatake (p : ℕ) : Fin 2 → ℂ :=
   if p ∈ rankTwoRamifiedSet then 0 else ![primCharModThree p, primCharModFour p * (p : ℂ)⁻¹]
+
 /-- Global degree-`2` standard `L`-function `L^{S₂}(s, χ₃) L^{S₂}(s + 1, χ₄)`. -/
 noncomputable def rankTwoSimplePoleL (s : ℂ) : ℂ :=
   dirichletLAway rankTwoRamifiedSet primCharModThree s *
     dirichletLAway rankTwoRamifiedSet primCharModFour (s + 1)
+
 /-- Global `2 × 2` Rankin–Selberg `L`-function of `rankTwoSimplePoleSatake`. -/
 noncomputable def rankTwoSimplePoleRankinL (s : ℂ) : ℂ :=
   dirichletLAway rankTwoRamifiedSet (1 : DirichletCharacter ℂ 1) s *
     dirichletLAway rankTwoRamifiedSet crossCharModTwelve (s + 1) *
     dirichletLAway rankTwoRamifiedSet crossCharModTwelve⁻¹ (s + 1) *
     dirichletLAway rankTwoRamifiedSet (1 : DirichletCharacter ℂ 1) (s + 2)
+
 /-- Regularized `2 × 2` Rankin–Selberg continuation removing the simple pole at `s = 1`. -/
 noncomputable def rankTwoRegularizedRankinL (s : ℂ) : ℂ :=
   mulSubOneDirichletLAway rankTwoRamifiedSet s *
     dirichletLAway rankTwoRamifiedSet crossCharModTwelve (s + 1) *
     dirichletLAway rankTwoRamifiedSet crossCharModTwelve⁻¹ (s + 1) *
     dirichletLAway rankTwoRamifiedSet (1 : DirichletCharacter ℂ 1) (s + 2)
+
 private lemma prime_not_dvd_twelve_of_not_mem {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankTwoRamifiedSet) : ¬ p ∣ 3 ∧ ¬ p ∣ 4 ∧ ¬ p ∣ 12 := by
   have hp2 : p ≠ 2 := fun h ↦ hpS (by simp [rankTwoRamifiedSet, h])
@@ -637,14 +709,17 @@ private lemma prime_not_dvd_twelve_of_not_mem {p : ℕ} (hp : p.Prime)
   have hnd2 : ¬ p ∣ 2 := fun hd ↦ hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp hd).symm
   have hnd4 : ¬ p ∣ 4 := fun hd ↦ (hp.dvd_mul.mp (show p ∣ 2 * 2 from hd)).elim hnd2 hnd2
   exact ⟨hnd3, hnd4, fun hd ↦ (hp.dvd_mul.mp (show p ∣ 4 * 3 from hd)).elim hnd4 hnd3⟩
+
 private lemma norm_char_prime_eq_one {N : ℕ} (χ : DirichletCharacter ℂ N) {p : ℕ} (hp : p.Prime)
     (hndvd : ¬ p ∣ N) : ‖χ p‖ = 1 := by
   have hu : IsUnit (p : ZMod N) := (ZMod.isUnit_prime_iff_not_dvd hp).mpr hndvd
   exact hu.unit_spec ▸ DirichletCharacter.unit_norm_eq_one χ hu.unit
+
 private lemma char_mul_conj_prime {N : ℕ} (χ : DirichletCharacter ℂ N) {p : ℕ} (hp : p.Prime)
     (hnd : ¬ p ∣ N) : χ p * starRingEnd ℂ (χ p) = 1 := by
   rw [conj_dirichletChar_apply, ← MulChar.mul_apply, mul_inv_cancel,
     MulChar.one_apply ((ZMod.isUnit_prime_iff_not_dvd hp).mpr hnd)]
+
 private lemma crossChar_apply_prime {M₁ M₂ N : ℕ} (h₁ : M₁ ∣ N) (h₂ : M₂ ∣ N)
     (χ₁ : DirichletCharacter ℂ M₁) (χ₂ : DirichletCharacter ℂ M₂) {p : ℕ} (hp : p.Prime)
     (hnd : ¬ p ∣ N) :
@@ -660,6 +735,7 @@ private lemma crossChar_apply_prime {M₁ M₂ N : ℕ} (h₁ : M₁ ∣ N) (h�
   refine ⟨hfwd, ?_⟩
   rw [← conj_dirichletChar_apply, hfwd, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply,
     mul_comm]
+
 /-- Nonvanishing of `rankTwoSimplePoleSatake p 0` at unramified primes `p ∉ {2, 3}`. -/
 theorem rankTwoSimplePoleSatake_zero_ne_zero {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankTwoRamifiedSet) : rankTwoSimplePoleSatake p 0 ≠ 0 := by
@@ -667,6 +743,7 @@ theorem rankTwoSimplePoleSatake_zero_ne_zero {p : ℕ} (hp : p.Prime)
     simp only [rankTwoSimplePoleSatake, hpS, ↓reduceIte, Matrix.cons_val_zero]
     exact norm_char_prime_eq_one primCharModThree hp (prime_not_dvd_twelve_of_not_mem hp hpS).1
   exact norm_ne_zero_iff.mp (hnorm ▸ one_ne_zero)
+
 /-- Nonvanishing of `rankTwoSimplePoleSatake p 1` at unramified primes `p ∉ {2, 3}`. -/
 theorem rankTwoSimplePoleSatake_one_ne_zero {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankTwoRamifiedSet) : rankTwoSimplePoleSatake p 1 ≠ 0 := by
@@ -675,6 +752,7 @@ theorem rankTwoSimplePoleSatake_one_ne_zero {p : ℕ} (hp : p.Prime)
     ((norm_char_prime_eq_one primCharModFour hp (prime_not_dvd_twelve_of_not_mem hp hpS).2.1) ▸
       one_ne_zero)
   exact mul_ne_zero h1 (inv_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero))
+
 /-- Distinctness of the two Satake eigenvalues at every unramified prime `p ∉ {2, 3}`. -/
 theorem rankTwoSimplePoleSatake_zero_ne_one {p : ℕ} (hp : p.Prime) (hpS : p ∉ rankTwoRamifiedSet) :
     rankTwoSimplePoleSatake p 0 ≠ rankTwoSimplePoleSatake p 1 := fun heq ↦ by
@@ -685,6 +763,7 @@ theorem rankTwoSimplePoleSatake_zero_ne_one {p : ℕ} (hp : p.Prime) (hpS : p �
     norm_char_prime_eq_one primCharModFour hp (prime_not_dvd_twelve_of_not_mem hp hpS).2.1,
     one_mul] at hn
   exact (inv_lt_one_of_one_lt₀ (Nat.one_lt_cast.mpr hp.one_lt)).ne hn.symm
+
 /-- Global Satake norm bound `‖rankTwoSimplePoleSatake p j‖ ≤ 1` for all primes `p`. -/
 theorem norm_rankTwoSimplePoleSatake_le_one {p : ℕ} (hp : p.Prime) :
     ∀ j : Fin 2, ‖rankTwoSimplePoleSatake p j‖ ≤ 1 := by
@@ -697,11 +776,13 @@ theorem norm_rankTwoSimplePoleSatake_le_one {p : ℕ} (hp : p.Prime) :
         Matrix.cons_val_fin_one, norm_mul, norm_inv, Complex.norm_natCast]
       exact (mul_le_of_le_one_left (by positivity) (primCharModFour.norm_le_one p)).trans
         (inv_le_one_of_one_le₀ (Nat.one_le_cast.mpr hp.pos))
+
 private lemma differentiableAt_shifted_dirichletLAway {N : ℕ} [NeZero N] (S : Finset ℕ)
     {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) (c s : ℂ) :
     DifferentiableAt ℂ (fun z : ℂ ↦ dirichletLAway S χ (z + c)) s :=
   (differentiable_dirichletLAway S hχ (s + c)).comp s
     (differentiableAt_id.add (differentiableAt_const c))
+
 private lemma differentiableAt_trivShift (S : Finset ℕ) {c s : ℂ} (hs : -1 < s.re)
     (hc : 2 ≤ c.re) :
     DifferentiableAt ℂ (fun z : ℂ ↦ dirichletLAway S (1 : DirichletCharacter ℂ 1) (z + c)) s := by
@@ -711,6 +792,7 @@ private lemma differentiableAt_trivShift (S : Finset ℕ) {c s : ℂ} (hs : -1 <
     linarith
   exact (differentiableAt_dirichletLAway S (1 : DirichletCharacter ℂ 1) (Or.inl hne)).comp s
     (differentiableAt_id.add (differentiableAt_const c))
+
 private lemma dirichletLAway_shift_ne_zero {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) {s c : ℂ} (hs : 1 ≤ s.re) (hc : 0 ≤ c.re)
     (hχc : χ ≠ 1 ∨ 0 < c.re) : dirichletLAway S χ (s + c) ≠ 0 := by
@@ -724,25 +806,31 @@ private lemma dirichletLAway_shift_ne_zero {N : ℕ} [NeZero N] (S : Finset ℕ)
     have hr := congr_arg Complex.re heq
     simp only [add_re, one_re] at hr
     linarith
+
 private lemma dirichletLAway_one_add_ne_zero {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) {c : ℂ} (hc : 0 < c.re) : dirichletLAway S χ (1 + c) ≠ 0 :=
   dirichletLAway_shift_ne_zero S χ (by norm_num) hc.le (Or.inr hc)
+
 private lemma one_lt_add_nat_re {s : ℂ} (hs : 1 < s.re) (k : ℕ) : 1 < (s + k).re := by
   simp only [add_re, natCast_re]
   linarith [Nat.cast_nonneg (α := ℝ) k]
+
 private lemma prime_cpow_neg_add {p : ℕ} (hp : p.Prime) (s : ℂ) (k : ℕ) (c : ℂ) (hc : c = k) :
     (p : ℂ) ^ (-(s + c)) = (p : ℂ)⁻¹ ^ k * (p : ℂ) ^ (-s) := by
   rw [hc, neg_add, cpow_add _ _ (Nat.cast_ne_zero.mpr hp.ne_zero), cpow_neg (p : ℂ) (k : ℂ),
     cpow_natCast, inv_pow, mul_comm]
+
 /-- Entirety of the degree-`2` standard `L`-function `rankTwoSimplePoleL` on all of `ℂ`. -/
 theorem differentiable_rankTwoSimplePoleL : Differentiable ℂ rankTwoSimplePoleL := fun s ↦
   (differentiable_dirichletLAway rankTwoRamifiedSet primCharModThree_ne_one s).mul
     (differentiableAt_shifted_dirichletLAway rankTwoRamifiedSet primCharModFour_ne_one 1 s)
+
 /-- Edge-line nonvanishing of `rankTwoSimplePoleL` across `1 ≤ s.re`. -/
 theorem rankTwoSimplePoleL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     rankTwoSimplePoleL s ≠ 0 :=
   mul_ne_zero (dirichletLAway_ne_zero_of_one_le_re _ _ (Or.inl primCharModThree_ne_one) hs)
     (dirichletLAway_shift_ne_zero _ _ hs (by norm_num) (Or.inl primCharModFour_ne_one))
+
 /-- Degree-`2` Euler product identity for `rankTwoSimplePoleL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_rankTwoSimplePoleL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankTwoRamifiedSet then 1
@@ -756,6 +844,7 @@ theorem eulerProduct_rankTwoSimplePoleL {s : ℂ} (hs : 1 < s.re) :
   · simp only [hpS, ↓reduceIte, Fin.prod_univ_two, rankTwoSimplePoleSatake, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_fin_one, prime_cpow_neg_add p.2 s 1 1 (by norm_num),
       pow_one, mul_assoc]
+
 /-- `2 × 2` Rankin–Selberg Euler product for `rankTwoSimplePoleRankinL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_rankTwoSimplePoleRankinL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankTwoRamifiedSet then 1
@@ -784,12 +873,14 @@ theorem eulerProduct_rankTwoSimplePoleRankinL {s : ℂ} (hs : 1 < s.re) :
       (primCharModFour p.1 * starRingEnd ℂ (primCharModFour p.1)) *
       (p.1 : ℂ)⁻¹ ^ 2 by ring, char_mul_conj_prime primCharModFour p.2 hnd4, one_mul]
     ring
+
 /-- Away from `s = 1`, `rankTwoRegularizedRankinL s = (s - 1) * rankTwoSimplePoleRankinL s`. -/
 theorem rankTwoRegularizedRankinL_eq_of_ne_one {s : ℂ} (hs : s ≠ 1) :
     rankTwoRegularizedRankinL s = (s - 1) * rankTwoSimplePoleRankinL s := by
   rw [rankTwoRegularizedRankinL, rankTwoSimplePoleRankinL,
     mulSubOneDirichletLAway_eq_of_ne_one _ hs]
   ring
+
 /-- Holomorphy of `rankTwoRegularizedRankinL` across `{s : ℂ | -1 < s.re}`. -/
 theorem differentiableOn_rankTwoRegularizedRankinL :
     DifferentiableOn ℂ rankTwoRegularizedRankinL {s : ℂ | -1 < s.re} := fun s hs ↦
@@ -798,12 +889,14 @@ theorem differentiableOn_rankTwoRegularizedRankinL :
     (differentiableAt_shifted_dirichletLAway rankTwoRamifiedSet
       (inv_ne_one.mpr crossCharModTwelve_ne_one) 1 s)).mul
     (differentiableAt_trivShift rankTwoRamifiedSet hs (by norm_num))).differentiableWithinAt
+
 /-- Nonvanishing of the residue `rankTwoRegularizedRankinL 1 ≠ 0` at `s = 1`. -/
 theorem rankTwoRegularizedRankinL_apply_one_ne_zero : rankTwoRegularizedRankinL 1 ≠ 0 :=
   mul_ne_zero (mul_ne_zero (mul_ne_zero (mulSubOneDirichletLAway_apply_one_ne_zero _).1
     (dirichletLAway_one_add_ne_zero _ _ (by norm_num)))
     (dirichletLAway_one_add_ne_zero _ _ (by norm_num)))
     (dirichletLAway_one_add_ne_zero _ _ (by norm_num))
+
 /-- Punctured-neighborhood residue limit of `(s - 1) * rankTwoSimplePoleRankinL s` at `s = 1`. -/
 theorem tendsto_mul_sub_one_rankTwoSimplePoleRankinL :
     Tendsto (fun s ↦ (s - 1) * rankTwoSimplePoleRankinL s) (𝓝[≠] 1)
@@ -817,26 +910,31 @@ theorem tendsto_mul_sub_one_rankTwoSimplePoleRankinL :
 
 /-- Ramified prime set `S₃ = {3, 5}` for the concrete degree-`3` non-self-dual Satake family. -/
 def rankThreeRamifiedSet : Finset ℕ := {3, 5}
+
 /-- Concrete degree-`3` non-self-dual Satake family outside `S₃ = {3, 5}`. -/
 noncomputable def rankThreeNonSelfDualSatake (p : ℕ) : Fin 3 → ℂ :=
   if p ∈ rankThreeRamifiedSet then 0
   else ![quarticCharModFive p, quarticCharModFive⁻¹ p * (p : ℂ)⁻¹,
     primCharModThree p * ((p : ℂ) ^ 2)⁻¹]
+
 /-- Contragredient degree-`3` Satake family swapping `quarticCharModFive` and its inverse. -/
 noncomputable def rankThreeNonSelfDualDualSatake (p : ℕ) : Fin 3 → ℂ :=
   if p ∈ rankThreeRamifiedSet then 0
   else ![quarticCharModFive⁻¹ p, quarticCharModFive p * (p : ℂ)⁻¹,
     primCharModThree p * ((p : ℂ) ^ 2)⁻¹]
+
 /-- Global degree-`3` standard `L`-function of `rankThreeNonSelfDualSatake`. -/
 noncomputable def rankThreeNonSelfDualL (s : ℂ) : ℂ :=
   dirichletLAway rankThreeRamifiedSet quarticCharModFive s *
     dirichletLAway rankThreeRamifiedSet quarticCharModFive⁻¹ (s + 1) *
     dirichletLAway rankThreeRamifiedSet primCharModThree (s + 2)
+
 /-- Global degree-`3` contragredient `L`-function of `rankThreeNonSelfDualSatake`. -/
 noncomputable def rankThreeNonSelfDualDualL (s : ℂ) : ℂ :=
   dirichletLAway rankThreeRamifiedSet quarticCharModFive⁻¹ s *
     dirichletLAway rankThreeRamifiedSet quarticCharModFive (s + 1) *
     dirichletLAway rankThreeRamifiedSet primCharModThree (s + 2)
+
 /-- Global `3 × 3 = 9`-factor Rankin–Selberg `L`-function of `rankThreeNonSelfDualSatake`. -/
 noncomputable def rankThreeSimplePoleRankinL (s : ℂ) : ℂ :=
   dirichletLAway rankThreeRamifiedSet (1 : DirichletCharacter ℂ 1) s *
@@ -848,6 +946,7 @@ noncomputable def rankThreeSimplePoleRankinL (s : ℂ) : ℂ :=
     dirichletLAway rankThreeRamifiedSet conjCrossCharModFifteen (s + 3) *
     dirichletLAway rankThreeRamifiedSet conjCrossCharModFifteen⁻¹ (s + 3) *
     dirichletLAway rankThreeRamifiedSet (1 : DirichletCharacter ℂ 1) (s + 4)
+
 /-- Regularized `9`-factor Rankin–Selberg continuation removing the simple pole at `s = 1`. -/
 noncomputable def rankThreeRegularizedRankinL (s : ℂ) : ℂ :=
   mulSubOneDirichletLAway rankThreeRamifiedSet s *
@@ -859,6 +958,7 @@ noncomputable def rankThreeRegularizedRankinL (s : ℂ) : ℂ :=
     dirichletLAway rankThreeRamifiedSet conjCrossCharModFifteen (s + 3) *
     dirichletLAway rankThreeRamifiedSet conjCrossCharModFifteen⁻¹ (s + 3) *
     dirichletLAway rankThreeRamifiedSet (1 : DirichletCharacter ℂ 1) (s + 4)
+
 private lemma prime_not_dvd_fifteen_of_not_mem {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankThreeRamifiedSet) : ¬ p ∣ 3 ∧ ¬ p ∣ 5 ∧ ¬ p ∣ 15 := by
   have hp3 : p ≠ 3 := fun h ↦ hpS (by simp [rankThreeRamifiedSet, h])
@@ -866,6 +966,7 @@ private lemma prime_not_dvd_fifteen_of_not_mem {p : ℕ} (hp : p.Prime)
   have hnd3 : ¬ p ∣ 3 := fun hd ↦ hp3 ((Nat.prime_three.dvd_iff_eq hp.ne_one).mp hd).symm
   have hnd5 : ¬ p ∣ 5 := fun hd ↦ hp5 ((Nat.prime_five.dvd_iff_eq hp.ne_one).mp hd).symm
   exact ⟨hnd3, hnd5, fun hd ↦ (hp.dvd_mul.mp (show p ∣ 3 * 5 from hd)).elim hnd3 hnd5⟩
+
 /-- Pointwise conjugation between `rankThreeNonSelfDualDualSatake` and its dual. -/
 theorem rankThreeNonSelfDualDualSatake_eq_conj (p : ℕ) (j : Fin 3) :
     rankThreeNonSelfDualDualSatake p j = starRingEnd ℂ (rankThreeNonSelfDualSatake p j) := by
@@ -875,6 +976,7 @@ theorem rankThreeNonSelfDualDualSatake_eq_conj (p : ℕ) (j : Fin 3) :
   · refine forall_fin_three ?_ ?_ ?_
     all_goals simp [rankThreeNonSelfDualSatake, rankThreeNonSelfDualDualSatake, hpS,
       conj_dirichletChar_apply, primCharModThree_inv]
+
 private lemma norm_rankThreeNonSelfDualSatake_unramified {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankThreeRamifiedSet) :
     ‖rankThreeNonSelfDualSatake p 0‖ = 1 ∧ ‖rankThreeNonSelfDualSatake p 1‖ = (p : ℝ)⁻¹ ∧
@@ -884,6 +986,7 @@ private lemma norm_rankThreeNonSelfDualSatake_unramified {p : ℕ} (hp : p.Prime
   · simpa [rankThreeNonSelfDualSatake, hpS] using norm_char_prime_eq_one quarticCharModFive hp hnd5
   · simp [rankThreeNonSelfDualSatake, hpS, norm_char_prime_eq_one quarticCharModFive⁻¹ hp hnd5]
   · simp [rankThreeNonSelfDualSatake, hpS, norm_char_prime_eq_one primCharModThree hp hnd3]
+
 /-- Nonvanishing of all three Satake eigenvalues at every unramified prime `p ∉ {3, 5}`. -/
 theorem rankThreeNonSelfDualSatake_apply_ne_zero {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankThreeRamifiedSet) : ∀ j : Fin 3, rankThreeNonSelfDualSatake p j ≠ 0 := by
@@ -892,6 +995,7 @@ theorem rankThreeNonSelfDualSatake_apply_ne_zero {p : ℕ} (hp : p.Prime)
   exact forall_fin_three (norm_ne_zero_iff.mp (hn0 ▸ one_ne_zero))
     (norm_ne_zero_iff.mp (hn1 ▸ (inv_pos.mpr hp_pos).ne'))
     (norm_ne_zero_iff.mp (hn2 ▸ (inv_pos.mpr (sq_pos_of_pos hp_pos)).ne'))
+
 /-- Pairwise distinctness of the three Satake eigenvalues at every unramified prime `p ∉ {3, 5}`. -/
 theorem rankThreeNonSelfDualSatake_injective {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankThreeRamifiedSet) : Function.Injective (rankThreeNonSelfDualSatake p) := by
@@ -911,6 +1015,7 @@ theorem rankThreeNonSelfDualSatake_injective {p : ℕ} (hp : p.Prime)
   · exact fun hij ↦ absurd (hn2.symm.trans ((congr_arg (‖·‖) hij).trans hn0))
       (hsq_lt_inv.trans hinv_lt1).ne
   · exact fun hij ↦ absurd (hn2.symm.trans ((congr_arg (‖·‖) hij).trans hn1)) hsq_lt_inv.ne
+
 /-- Global Satake norm bound `‖rankThreeNonSelfDualSatake p j‖ ≤ 1` for all primes `p`. -/
 theorem norm_rankThreeNonSelfDualSatake_le_one {p : ℕ} (hp : p.Prime) :
     ∀ j : Fin 3, ‖rankThreeNonSelfDualSatake p j‖ ≤ 1 := by
@@ -930,12 +1035,14 @@ theorem norm_rankThreeNonSelfDualSatake_le_one {p : ℕ} (hp : p.Prime) :
       rw [hv2, norm_mul, norm_inv, norm_pow, Complex.norm_natCast]
       exact (mul_le_of_le_one_left (by positivity) (primCharModThree.norm_le_one p)).trans
         (inv_le_one_of_one_le₀ (by nlinarith))
+
 /-- Entirety of `rankThreeNonSelfDualL` on all of `ℂ`. -/
 theorem differentiable_rankThreeNonSelfDualL : Differentiable ℂ rankThreeNonSelfDualL := fun s ↦
   ((differentiable_dirichletLAway rankThreeRamifiedSet quarticCharModFive_ne_one s).mul
     (differentiableAt_shifted_dirichletLAway rankThreeRamifiedSet
       (inv_ne_one.mpr quarticCharModFive_ne_one) 1 s)).mul
     (differentiableAt_shifted_dirichletLAway rankThreeRamifiedSet primCharModThree_ne_one 2 s)
+
 /-- Entirety of the contragredient `L`-function `rankThreeNonSelfDualDualL` on all of `ℂ`. -/
 theorem differentiable_rankThreeNonSelfDualDualL :
     Differentiable ℂ rankThreeNonSelfDualDualL := fun s ↦
@@ -944,6 +1051,7 @@ theorem differentiable_rankThreeNonSelfDualDualL :
     (differentiableAt_shifted_dirichletLAway rankThreeRamifiedSet
       quarticCharModFive_ne_one 1 s)).mul
     (differentiableAt_shifted_dirichletLAway rankThreeRamifiedSet primCharModThree_ne_one 2 s)
+
 /-- Edge-line nonvanishing of `rankThreeNonSelfDualL` across `1 ≤ s.re`. -/
 theorem rankThreeNonSelfDualL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     rankThreeNonSelfDualL s ≠ 0 :=
@@ -952,6 +1060,7 @@ theorem rankThreeNonSelfDualL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     (dirichletLAway_shift_ne_zero _ _ hs (by norm_num)
       (Or.inl (inv_ne_one.mpr quarticCharModFive_ne_one))))
     (dirichletLAway_shift_ne_zero _ _ hs (by norm_num) (Or.inl primCharModThree_ne_one))
+
 /-- Edge-line nonvanishing of `rankThreeNonSelfDualDualL` across `1 ≤ s.re`. -/
 theorem rankThreeNonSelfDualDualL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     rankThreeNonSelfDualDualL s ≠ 0 :=
@@ -959,6 +1068,7 @@ theorem rankThreeNonSelfDualDualL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.r
     (dirichletLAway_ne_zero_of_one_le_re _ _ (Or.inl (inv_ne_one.mpr quarticCharModFive_ne_one)) hs)
     (dirichletLAway_shift_ne_zero _ _ hs (by norm_num) (Or.inl quarticCharModFive_ne_one)))
     (dirichletLAway_shift_ne_zero _ _ hs (by norm_num) (Or.inl primCharModThree_ne_one))
+
 private lemma eulerProduct_rankThreeAux (χ₀ χ₁ : DirichletCharacter ℂ 5) {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankThreeRamifiedSet then 1 else ∏ j : Fin 3,
       (1 - (![χ₀ p.1, χ₁ p.1 * (p.1 : ℂ)⁻¹, primCharModThree p.1 * ((p.1 : ℂ) ^ 2)⁻¹] :
@@ -982,6 +1092,7 @@ private lemma eulerProduct_rankThreeAux (χ₀ χ₁ : DirichletCharacter ℂ 5)
       rw [inv_pow]
     rw [hv2]
     ring
+
 /-- Degree-`3` Euler product identity for `rankThreeNonSelfDualL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_rankThreeNonSelfDualL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankThreeRamifiedSet then 1
@@ -992,6 +1103,7 @@ theorem eulerProduct_rankThreeNonSelfDualL {s : ℂ} (hs : 1 < s.re) :
   by_cases hpS : p.1 ∈ rankThreeRamifiedSet
   · simp [hpS]
   · simp [rankThreeNonSelfDualSatake, hpS]
+
 /-- Degree-`3` Euler product identity for `rankThreeNonSelfDualDualL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_rankThreeNonSelfDualDualL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankThreeRamifiedSet then 1
@@ -1003,6 +1115,7 @@ theorem eulerProduct_rankThreeNonSelfDualDualL {s : ℂ} (hs : 1 < s.re) :
   by_cases hpS : p.1 ∈ rankThreeRamifiedSet
   · simp [hpS]
   · simp [rankThreeNonSelfDualDualSatake, hpS]
+
 /-- Global conjugate symmetry between `rankThreeNonSelfDualDualL` and `rankThreeNonSelfDualL`. -/
 theorem rankThreeNonSelfDualDualL_conj (s : ℂ) :
     rankThreeNonSelfDualDualL (starRingEnd ℂ s) = starRingEnd ℂ (rankThreeNonSelfDualL s) := by
@@ -1015,12 +1128,14 @@ theorem rankThreeNonSelfDualDualL_conj (s : ℂ) :
   rw [primCharModThree_inv] at h2
   simp only [map_add, map_one, map_ofNat] at h1 h2
   rw [h0, h1, h2, map_mul, map_mul]
+
 private lemma tendsto_shifted_dirichletLAway_atTop {N : ℕ} [NeZero N] (S : Finset ℕ)
     (χ : DirichletCharacter ℂ N) (k : ℕ) :
     Tendsto (fun x : ℝ ↦ dirichletLAway S χ ((x : ℂ) + k)) atTop (𝓝 1) :=
   ((tendsto_dirichletLAway_atTop S χ).comp
     (tendsto_atTop_add_const_right atTop (k : ℝ) tendsto_id)).congr fun _ ↦ by
       simp [Function.comp_apply]
+
 private lemma tendsto_two_cpow_mul_shifted_dirichletLAway_sub_one {N : ℕ} [NeZero N]
     (S : Finset ℕ) (χ : DirichletCharacter ℂ N) (k : ℕ) :
     Tendsto (fun x : ℝ ↦ (2 : ℂ) ^ (x : ℂ) * (dirichletLAway S χ ((x : ℂ) + k) - 1))
@@ -1034,6 +1149,7 @@ private lemma tendsto_two_cpow_mul_shifted_dirichletLAway_sub_one {N : ℕ} [NeZ
       (dirichletLAway S χ ((x : ℂ) + k) - 1)) = (((2 : ℂ) ^ k)⁻¹ * (2 : ℂ) ^ k) *
       ((2 : ℂ) ^ (x : ℂ) * (dirichletLAway S χ ((x : ℂ) + k) - 1)) by ring,
     inv_mul_cancel₀ (pow_ne_zero k two_ne_zero), one_mul]
+
 /-- Prime-`2` asymptotic trace limit of `rankThreeNonSelfDualL` along the positive real axis. -/
 theorem tendsto_two_cpow_mul_rankThreeNonSelfDualL_sub_one :
     Tendsto (fun x : ℝ ↦ (2 : ℂ) ^ (x : ℂ) * (rankThreeNonSelfDualL x - 1))
@@ -1054,6 +1170,7 @@ theorem tendsto_two_cpow_mul_rankThreeNonSelfDualL_sub_one :
   refine hcomb.congr fun _ ↦ ?_
   unfold rankThreeNonSelfDualL
   ring
+
 /-- Prime-`2` asymptotic trace limit of `rankThreeNonSelfDualDualL` along the positive real axis. -/
 theorem tendsto_two_cpow_mul_rankThreeNonSelfDualDualL_sub_one :
     Tendsto (fun x : ℝ ↦ (2 : ℂ) ^ (x : ℂ) * (rankThreeNonSelfDualDualL x - 1))
@@ -1070,6 +1187,7 @@ theorem tendsto_two_cpow_mul_rankThreeNonSelfDualDualL_sub_one :
     simpa [Complex.conj_ofReal] using (natCast_cpow_conj 2 (x : ℂ)).symm
   simp only [Function.comp_apply, map_mul, map_sub, map_one, h2x,
     ← rankThreeNonSelfDualDualL_conj (x : ℂ), Complex.conj_ofReal]
+
 /-- Genuine rank-`3` global non-self-duality `rankThreeNonSelfDualL ≠ rankThreeNonSelfDualDualL`. -/
 theorem rankThreeNonSelfDualL_ne_dualL :
     rankThreeNonSelfDualL ≠ rankThreeNonSelfDualDualL := fun heq ↦ by
@@ -1078,6 +1196,7 @@ theorem rankThreeNonSelfDualL_ne_dualL :
   have him := congr_arg Complex.im
     (tendsto_nhds_unique ht1 tendsto_two_cpow_mul_rankThreeNonSelfDualDualL_sub_one)
   norm_num at him
+
 /-- `3 × 3` Rankin–Selberg Euler product for `rankThreeSimplePoleRankinL` when `1 < s.re`. -/
 theorem eulerProduct_rankThreeSimplePoleRankinL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankThreeRamifiedSet then 1
@@ -1134,12 +1253,14 @@ theorem eulerProduct_rankThreeSimplePoleRankinL {s : ℂ} (hs : 1 < s.re) :
       (primCharModThree p.1 * (p.1 : ℂ)⁻¹ ^ 2) = (primCharModThree p.1 * primCharModThree p.1) *
       (p.1 : ℂ)⁻¹ ^ 4 by ring, h3self, one_mul]
     ring
+
 /-- Away from `s = 1`, `rankThreeRegularizedRankinL s = (s - 1) * rankThreeSimplePoleRankinL s`. -/
 theorem rankThreeRegularizedRankinL_eq_of_ne_one {s : ℂ} (hs : s ≠ 1) :
     rankThreeRegularizedRankinL s = (s - 1) * rankThreeSimplePoleRankinL s := by
   rw [rankThreeRegularizedRankinL, rankThreeSimplePoleRankinL,
     mulSubOneDirichletLAway_eq_of_ne_one _ hs]
   ring
+
 /-- Holomorphy of `rankThreeRegularizedRankinL` across `{s : ℂ | -1 < s.re}`. -/
 theorem differentiableOn_rankThreeRegularizedRankinL_gt_neg_one :
     DifferentiableOn ℂ rankThreeRegularizedRankinL {s : ℂ | -1 < s.re} := fun s hs ↦
@@ -1158,6 +1279,7 @@ theorem differentiableOn_rankThreeRegularizedRankinL_gt_neg_one :
     (differentiableAt_shifted_dirichletLAway rankThreeRamifiedSet
       (inv_ne_one.mpr conjCrossCharModFifteen_ne_one) 3 s)).mul
     (differentiableAt_trivShift rankThreeRamifiedSet hs (by norm_num))).differentiableWithinAt
+
 /-- Holomorphy of `rankThreeRegularizedRankinL` across `{s : ℂ | -(1 / 2 : ℝ) < s.re}`. -/
 theorem differentiableOn_rankThreeRegularizedRankinL :
     DifferentiableOn ℂ rankThreeRegularizedRankinL {s : ℂ | -(1 / 2 : ℝ) < s.re} :=
@@ -1165,11 +1287,13 @@ theorem differentiableOn_rankThreeRegularizedRankinL :
     have h : -(1 / 2 : ℝ) < _ := hs
     change -1 < _
     linarith
+
 /-- Holomorphy of `rankThreeRegularizedRankinL` at `s = 0 < 1 / (3 + 1)`. -/
 theorem differentiableAt_rankThreeRegularizedRankinL_zero :
     DifferentiableAt ℂ rankThreeRegularizedRankinL 0 :=
   differentiableOn_rankThreeRegularizedRankinL.differentiableAt
     ((isOpen_lt continuous_const continuous_re).mem_nhds (by norm_num))
+
 /-- Nonvanishing of the residue `rankThreeRegularizedRankinL 1 ≠ 0` at `s = 1`. -/
 theorem rankThreeRegularizedRankinL_apply_one_ne_zero : rankThreeRegularizedRankinL 1 ≠ 0 :=
   mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero
@@ -1182,6 +1306,7 @@ theorem rankThreeRegularizedRankinL_apply_one_ne_zero : rankThreeRegularizedRank
       (dirichletLAway_one_add_ne_zero _ _ (by norm_num)))
       (dirichletLAway_one_add_ne_zero _ _ (by norm_num)))
     (dirichletLAway_one_add_ne_zero _ _ (by norm_num))
+
 /-- Punctured-neighborhood residue limit of `(s - 1) * rankThreeSimplePoleRankinL s` at `s = 1`. -/
 theorem tendsto_mul_sub_one_rankThreeSimplePoleRankinL :
     Tendsto (fun s ↦ (s - 1) * rankThreeSimplePoleRankinL s) (𝓝[≠] 1)
@@ -1196,20 +1321,25 @@ theorem tendsto_mul_sub_one_rankThreeSimplePoleRankinL :
 /-- Strictly unitary degree-`2` Ramanujan Satake family `p ↦ (ψ₅(p), ψ₅⁻¹(p))` away from `p = 5`. -/
 noncomputable def unitaryRankTwoSatake (p : ℕ) : Fin 2 → ℂ :=
   if p = 5 then 0 else ![quarticCharModFive p, quarticCharModFive⁻¹ p]
+
 /-- Global degree-`2` `L`-function of `unitaryRankTwoSatake`. -/
 noncomputable def unitaryRankTwoL (s : ℂ) : ℂ :=
   dirichletLAway {5} quarticCharModFive s * dirichletLAway {5} quarticCharModFive⁻¹ s
+
 /-- Strictly unitary degree-`3` Ramanujan Satake family away from `S₃ = {3, 5}`. -/
 noncomputable def unitaryRankThreeSatake (p : ℕ) : Fin 3 → ℂ :=
   if p ∈ rankThreeRamifiedSet then 0
   else ![primCharModThree p, quarticCharModFive p, quarticCharModFive⁻¹ p]
+
 /-- Global degree-`3` `L`-function of `unitaryRankThreeSatake`. -/
 noncomputable def unitaryRankThreeL (s : ℂ) : ℂ :=
   dirichletLAway rankThreeRamifiedSet primCharModThree s *
     dirichletLAway rankThreeRamifiedSet quarticCharModFive s *
     dirichletLAway rankThreeRamifiedSet quarticCharModFive⁻¹ s
+
 /-- Entire double-zero zeta modification `(s - 1) * mulSubOneRiemannZeta s`. -/
 noncomputable def doubleZeroZetaProduct (s : ℂ) : ℂ := (s - 1) * mulSubOneRiemannZeta s
+
 /-- Strict unitarity `‖unitaryRankTwoSatake p j‖ = 1` for every prime `p ≠ 5`. -/
 theorem norm_unitaryRankTwoSatake_eq_one {p : ℕ} (hp : p.Prime) (hp5 : p ≠ 5) :
     ∀ j : Fin 2, ‖unitaryRankTwoSatake p j‖ = 1 := by
@@ -1219,21 +1349,25 @@ theorem norm_unitaryRankTwoSatake_eq_one {p : ℕ} (hp : p.Prime) (hp5 : p ≠ 5
     exact norm_char_prime_eq_one quarticCharModFive hp hnd5
   · simp only [unitaryRankTwoSatake, hp5, ↓reduceIte, Matrix.cons_val_one, Matrix.cons_val_fin_one]
     exact norm_char_prime_eq_one quarticCharModFive⁻¹ hp hnd5
+
 /-- Global Ramanujan bound `‖unitaryRankTwoSatake p j‖ ≤ 1` for all primes `p`. -/
 theorem norm_unitaryRankTwoSatake_le_one {p : ℕ} (hp : p.Prime) (j : Fin 2) :
     ‖unitaryRankTwoSatake p j‖ ≤ 1 := by
   rcases eq_or_ne p 5 with rfl | hp5
   · simp [unitaryRankTwoSatake]
   · exact (norm_unitaryRankTwoSatake_eq_one hp hp5 j).le
+
 /-- Entirety of `unitaryRankTwoL` on all of `ℂ`. -/
 theorem differentiable_unitaryRankTwoL : Differentiable ℂ unitaryRankTwoL := fun s ↦
   (differentiable_dirichletLAway {5} quarticCharModFive_ne_one s).mul
     (differentiable_dirichletLAway {5} (inv_ne_one.mpr quarticCharModFive_ne_one) s)
+
 /-- Edge-line nonvanishing of `unitaryRankTwoL` across `1 ≤ s.re`. -/
 theorem unitaryRankTwoL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : unitaryRankTwoL s ≠ 0 :=
   mul_ne_zero (dirichletLAway_ne_zero_of_one_le_re {5} _ (Or.inl quarticCharModFive_ne_one) hs)
     (dirichletLAway_ne_zero_of_one_le_re {5} _
       (Or.inl (inv_ne_one.mpr quarticCharModFive_ne_one)) hs)
+
 /-- Degree-`2` Euler product identity for `unitaryRankTwoL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_unitaryRankTwoL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 = 5 then 1
@@ -1245,6 +1379,7 @@ theorem eulerProduct_unitaryRankTwoL {s : ℂ} (hs : 1 < s.re) :
   · simp [hp5]
   · simp only [hp5, Finset.mem_singleton, ↓reduceIte, Fin.prod_univ_two, unitaryRankTwoSatake,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+
 /-- Strict unitarity `‖unitaryRankThreeSatake p j‖ = 1` for every prime `p ∉ {3, 5}`. -/
 theorem norm_unitaryRankThreeSatake_eq_one {p : ℕ} (hp : p.Prime)
     (hpS : p ∉ rankThreeRamifiedSet) : ∀ j : Fin 3, ‖unitaryRankThreeSatake p j‖ = 1 := by
@@ -1260,24 +1395,28 @@ theorem norm_unitaryRankThreeSatake_eq_one {p : ℕ} (hp : p.Prime)
       simp [unitaryRankThreeSatake, hpS]
     rw [hv2]
     exact norm_char_prime_eq_one quarticCharModFive⁻¹ hp hnd5
+
 /-- Global Ramanujan bound `‖unitaryRankThreeSatake p j‖ ≤ 1` for all primes `p`. -/
 theorem norm_unitaryRankThreeSatake_le_one {p : ℕ} (hp : p.Prime) (j : Fin 3) :
     ‖unitaryRankThreeSatake p j‖ ≤ 1 := by
   by_cases hpS : p ∈ rankThreeRamifiedSet
   · simp [unitaryRankThreeSatake, hpS]
   · exact (norm_unitaryRankThreeSatake_eq_one hp hpS j).le
+
 /-- Entirety of `unitaryRankThreeL` on all of `ℂ`. -/
 theorem differentiable_unitaryRankThreeL : Differentiable ℂ unitaryRankThreeL := fun s ↦
   ((differentiable_dirichletLAway rankThreeRamifiedSet primCharModThree_ne_one s).mul
     (differentiable_dirichletLAway rankThreeRamifiedSet quarticCharModFive_ne_one s)).mul
     (differentiable_dirichletLAway rankThreeRamifiedSet
       (inv_ne_one.mpr quarticCharModFive_ne_one) s)
+
 /-- Edge-line nonvanishing of `unitaryRankThreeL` across `1 ≤ s.re`. -/
 theorem unitaryRankThreeL_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : unitaryRankThreeL s ≠ 0 :=
   mul_ne_zero (mul_ne_zero
     (dirichletLAway_ne_zero_of_one_le_re _ _ (Or.inl primCharModThree_ne_one) hs)
     (dirichletLAway_ne_zero_of_one_le_re _ _ (Or.inl quarticCharModFive_ne_one) hs))
     (dirichletLAway_ne_zero_of_one_le_re _ _ (Or.inl (inv_ne_one.mpr quarticCharModFive_ne_one)) hs)
+
 /-- Degree-`3` Euler product identity for `unitaryRankThreeL` on `{s : ℂ | 1 < s.re}`. -/
 theorem eulerProduct_unitaryRankThreeL {s : ℂ} (hs : 1 < s.re) :
     (∏' p : Nat.Primes, (if p.1 ∈ rankThreeRamifiedSet then 1
@@ -1293,17 +1432,21 @@ theorem eulerProduct_unitaryRankThreeL {s : ℂ} (hs : 1 < s.re) :
     have hv2 : (![primCharModThree p.1, quarticCharModFive p.1,
         quarticCharModFive⁻¹ p.1] : Fin 3 → ℂ) 2 = quarticCharModFive⁻¹ p.1 := rfl
     rw [hv2]
+
 /-- Entirety of `doubleZeroZetaProduct` on all of `ℂ`. -/
 theorem differentiable_doubleZeroZetaProduct : Differentiable ℂ doubleZeroZetaProduct := fun s ↦
   (differentiableAt_id.sub (differentiableAt_const 1)).mul (differentiable_mulSubOneRiemannZeta s)
+
 /-- Away from `s = 1`, `doubleZeroZetaProduct s = (s - 1) ^ 2 * riemannZeta s`. -/
 theorem doubleZeroZetaProduct_eq_sq_mul_riemannZeta {s : ℂ} (hs : s ≠ 1) :
     doubleZeroZetaProduct s = (s - 1) ^ 2 * riemannZeta s := by
   rw [doubleZeroZetaProduct, mulSubOneRiemannZeta_eq_of_ne_one hs]
   ring
+
 /-- Vanishing `doubleZeroZetaProduct 1 = 0` on the edge line `s.re = 1`. -/
 @[scoped simp] theorem doubleZeroZetaProduct_apply_one : doubleZeroZetaProduct 1 = 0 := by
   rw [doubleZeroZetaProduct, sub_self, zero_mul]
+
 /-- Unbounded growth `‖doubleZeroZetaProduct x‖ → +∞` as `x → +∞` along `ℝ`. -/
 theorem tendsto_norm_doubleZeroZetaProduct_atTop :
     Tendsto (fun x : ℝ ↦ ‖doubleZeroZetaProduct x‖) atTop atTop := by
@@ -1324,6 +1467,7 @@ theorem tendsto_norm_doubleZeroZetaProduct_atTop :
   rw [doubleZeroZetaProduct_eq_sq_mul_riemannZeta hx_ne1, norm_mul, norm_pow,
     ← ofReal_one, ← ofReal_sub, Complex.norm_of_nonneg (by linarith)]
   nlinarith
+
 /-- No `LSeries f` with finite abscissa of absolute convergence equals `doubleZeroZetaProduct`. -/
 theorem doubleZeroZetaProduct_ne_of_abscissaOfAbsConv_lt_top {f : ℕ → ℂ}
     (hf : LSeries.abscissaOfAbsConv f < ⊤) :

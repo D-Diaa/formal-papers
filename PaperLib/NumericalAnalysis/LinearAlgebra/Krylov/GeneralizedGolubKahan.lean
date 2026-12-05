@@ -56,21 +56,27 @@ theorem rectLowerBidiag_def : rectLowerBidiag γ δ = of fun (i : Fin (k + 1)) (
 
 @[simp, grind =] theorem rectLowerBidiag_apply_diag (j : Fin k) :
     rectLowerBidiag γ δ j.castSucc j = γ j := by simp [rectLowerBidiag]
+
 @[simp, grind =] theorem rectLowerBidiag_apply_subdiag (j : Fin k) :
     rectLowerBidiag γ δ j.succ j = δ j := by simp [rectLowerBidiag]
+
 /-- Main-diagonal entry `(i, j)` of `Matrix.rectLowerBidiag γ δ` when `(i : ℕ) = (j : ℕ)`. -/
 theorem rectLowerBidiag_apply_of_eq {i : Fin (k + 1)} {j : Fin k} (hij : (i : ℕ) = (j : ℕ)) :
     rectLowerBidiag γ δ i j = γ j := by simp [rectLowerBidiag, hij]
+
 /-- Subdiagonal entry `(i, j)` of `Matrix.rectLowerBidiag γ δ` when `(i : ℕ) = (j : ℕ) + 1`. -/
 theorem rectLowerBidiag_apply_of_eq_add_one {i : Fin (k + 1)} {j : Fin k}
     (hij : (i : ℕ) = (j : ℕ) + 1) : rectLowerBidiag γ δ i j = δ j := by simp [rectLowerBidiag, hij]
+
 /-- Off-band entries of `Matrix.rectLowerBidiag γ δ` vanish. -/
 theorem rectLowerBidiag_apply_of_ne {i : Fin (k + 1)} {j : Fin k}
     (hij : (i : ℕ) ≠ (j : ℕ) ∧ (i : ℕ) ≠ (j : ℕ) + 1) :
     rectLowerBidiag γ δ i j = 0 := by simp [rectLowerBidiag, hij.1, hij.2]
+
 /-- `Matrix.rectLowerBidiag γ δ` satisfies `Matrix.IsLowerBidiagonal`. -/
 theorem isLowerBidiagonal_rectLowerBidiag : (rectLowerBidiag γ δ).IsLowerBidiagonal :=
   isLowerBidiagonal_iff.mpr fun _ _ hij ↦ rectLowerBidiag_apply_of_ne γ δ hij
+
 /-- The transpose of `Matrix.rectLowerBidiag γ δ` is `Matrix.rectUpperBidiag γ δ`. -/
 theorem rectLowerBidiag_transpose : (rectLowerBidiag γ δ)ᵀ = rectUpperBidiag γ δ := by
   rw [rectLowerBidiag_def, rectUpperBidiag_def]; ext j i; rfl
@@ -194,21 +200,27 @@ variable {m n k : ℕ} {F : Matrix (Fin m) (Fin n) ℝ}
 /-- `R`-orthonormality of the left basis columns (`Uᵀ * R * U = 1`). -/
 theorem transpose_U_mul_R_mul_self (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     Uᵀ * R * U = 1 := h.1
+
 /-- `Q`-orthonormality of the right basis columns (`Vᵀ * Q * V = 1`). -/
 theorem transpose_V_mul_Q_mul_self (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     Vᵀ * Q * V = 1 := h.2.1
+
 /-- `Q`-orthogonality of `vNext` against `V` (`Vᵀ *ᵥ (Q *ᵥ vNext) = 0`). -/
 theorem transpose_V_mulVec_Q_mulVec_vNext (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     Vᵀ *ᵥ (Q *ᵥ vNext) = 0 := h.2.2.1
+
 /-- Initial scaled residual condition (`δ₁ • (fun i ↦ U i ⟨0, Nat.succ_pos k⟩) = b`). -/
 theorem smul_U_zero (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     δ₁ • (fun i ↦ U i ⟨0, Nat.succ_pos k⟩) = b := h.2.2.2.1
+
 /-- Column-`0` form of the initial scaled residual condition (`δ₁ • U.col 0 = b`). -/
 theorem smul_col_U_zero (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     δ₁ • U.col 0 = b := h.2.2.2.1
+
 /-- Forward `GenGK` matrix relation `F * Q * V = U * rectLowerBidiag γ δ`. -/
 theorem mul_Q_mul_V (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     F * Q * V = U * rectLowerBidiag γ δ := h.2.2.2.2.1
+
 /-- Adjoint `GenGK` matrix relation `Fᵀ * R * U = V * B_kᵀ + γNext • vNext e_kᵀ`. -/
 theorem transpose_F_mul_R_mul_U (h : IsGenGolubKahan F R Q b U V γ δ₁ δ γNext vNext) :
     Fᵀ * R * U =
@@ -507,6 +519,7 @@ theorem genHybrCoeff_def {k : ℕ} (γ δ : Fin k → ℝ) (δ₁ regSq : ℝ) :
     genHybrCoeff γ δ δ₁ regSq =
       (((rectLowerBidiag γ δ)ᵀ * rectLowerBidiag γ δ + regSq • 1)⁻¹ * (rectLowerBidiag γ δ)ᵀ) *ᵥ
         (δ₁ • Pi.single ⟨0, Nat.succ_pos k⟩ 1) := rfl
+
 @[simp, grind =] theorem genHybrCoeff_zero_delta {k : ℕ} (γ δ : Fin k → ℝ) (regSq : ℝ) :
     genHybrCoeff γ δ 0 regSq = 0 := by simp [genHybrCoeff]
 
@@ -519,6 +532,7 @@ noncomputable def genHybrApprox {n k : ℕ} (mPr : Fin n → ℝ) (Q : Matrix (F
 theorem genHybrApprox_def {n k : ℕ} (mPr : Fin n → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
     (V : Matrix (Fin n) (Fin k) ℝ) (γ δ : Fin k → ℝ) (δ₁ regSq : ℝ) :
     genHybrApprox mPr Q V γ δ δ₁ regSq = mPr + Q *ᵥ (V *ᵥ genHybrCoeff γ δ δ₁ regSq) := rfl
+
 @[simp, grind =] theorem genHybrApprox_zero_steps {n : ℕ} (mPr : Fin n → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) (V : Matrix (Fin n) (Fin 0) ℝ) (γ δ : Fin 0 → ℝ)
     (δ₁ regSq : ℝ) : genHybrApprox mPr Q V γ δ δ₁ regSq = mPr := by ext i; simp [genHybrApprox]
@@ -767,11 +781,14 @@ theorem mul_diagonal_mul_transpose_eq_of_eigendecomp {n k : ℕ}
 /-- Low-rank Woodbury posterior covariance filter diagonal `fun i ↦ μ⁻¹ * φ i / (φ i + μ)`. -/
 noncomputable def woodburyFilterDiag {k : ℕ} (φ : Fin k → ℝ) (μ : ℝ) : Fin k → ℝ :=
   fun i ↦ μ⁻¹ * φ i / (φ i + μ)
+
 /-- Definitional expansion of `Matrix.woodburyFilterDiag`. -/
 theorem woodburyFilterDiag_def {k : ℕ} (φ : Fin k → ℝ) (μ : ℝ) :
     woodburyFilterDiag φ μ = fun i ↦ μ⁻¹ * φ i / (φ i + μ) := rfl
+
 @[simp, grind =] theorem woodburyFilterDiag_apply {k : ℕ} (φ : Fin k → ℝ) (μ : ℝ) (i : Fin k) :
     woodburyFilterDiag φ μ i = μ⁻¹ * φ i / (φ i + μ) := rfl
+
 /-- Nonnegativity of `Matrix.woodburyFilterDiag φ μ` when `0 ≤ φ i` and `0 < μ`. -/
 theorem woodburyFilterDiag_nonneg {k : ℕ} {φ : Fin k → ℝ} {μ : ℝ}
     (hφ : ∀ i, 0 ≤ φ i) (hμ : 0 < μ) (i : Fin k) : 0 ≤ woodburyFilterDiag φ μ i :=

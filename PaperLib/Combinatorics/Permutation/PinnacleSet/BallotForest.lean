@@ -230,12 +230,15 @@ theorem pinnacleIndicator_def (n : ℕ) (P : Finset ℕ) :
 
 @[simp, grind =] theorem length_pinnacleIndicator (n : ℕ) (P : Finset ℕ) :
     (pinnacleIndicator n P).length = n := by simp [pinnacleIndicator_def]
+
 @[simp, grind =] theorem pinnacleIndicator_zero (P : Finset ℕ) :
     pinnacleIndicator 0 P = [] := rfl
+
 @[simp, grind =] theorem pinnacleIndicator_empty (n : ℕ) :
     pinnacleIndicator n ∅ = List.replicate n false := by
   refine List.ext_getElem (by simp) fun i hi _ ↦ ?_
   simp only [length_pinnacleIndicator] at hi; simp [pinnacleIndicator_def]
+
 @[simp] theorem getElem_pinnacleIndicator (n : ℕ) (P : Finset ℕ) (i : ℕ)
     (hi : i < (pinnacleIndicator n P).length) :
     (pinnacleIndicator n P)[i] = decide (i + 1 ∈ P) := by simp [pinnacleIndicator_def]
@@ -304,6 +307,7 @@ theorem supportOne_def (w : List Bool) :
 
 @[simp, grind =] theorem supportOne_nil : supportOne ([] : List Bool) = ∅ := by
   ext x; simp [mem_supportOne_iff]
+
 @[simp, grind =] theorem supportOne_singleton (b : Bool) :
     supportOne [b] = if b = true then {1} else ∅ := by
   cases b <;> ext x <;> simp [mem_supportOne_iff, eq_comm]
@@ -816,6 +820,7 @@ theorem totalVertices_def (t : BinaryTree Unit) :
     totalVertices t = t.numNodes + t.numLeaves := rfl
 
 @[simp, grind =] theorem totalVertices_nil : totalVertices (.nil : BinaryTree Unit) = 1 := rfl
+
 @[simp, grind =] theorem totalVertices_node (l r : BinaryTree Unit) :
     totalVertices (l △ r) = totalVertices l + totalVertices r + 1 := by
   simp only [totalVertices_def, _root_.BinaryTree.numNodes, _root_.BinaryTree.numLeaves]; omega
@@ -836,18 +841,22 @@ leaves and `true` (`1`) after left and right subtrees at internal nodes. -/
 
 @[simp, grind =] theorem postOrderCode_nil : postOrderCode (.nil : BinaryTree Unit) = [false] :=
   rfl
+
 @[simp, grind =] theorem postOrderCode_node (l r : BinaryTree Unit) :
     postOrderCode (l △ r) = postOrderCode l ++ postOrderCode r ++ [true] := rfl
+
 @[simp, grind =] theorem length_postOrderCode (t : BinaryTree Unit) :
     (postOrderCode t).length = totalVertices t := by
   induction t using _root_.BinaryTree.unitRecOn with
   | base => simp
   | ind l r ihl ihr => simp [ihl, ihr, Nat.add_assoc]
+
 @[simp, grind =] theorem count_false_postOrderCode (t : BinaryTree Unit) :
     (postOrderCode t).count false = t.numLeaves := by
   induction t using _root_.BinaryTree.unitRecOn with
   | base => simp
   | ind l r ihl ihr => simp [List.count_append, ihl, ihr]
+
 @[simp, grind =] theorem count_true_postOrderCode (t : BinaryTree Unit) :
     (postOrderCode t).count true = t.numNodes := by
   induction t using _root_.BinaryTree.unitRecOn with
@@ -898,6 +907,7 @@ totalVertices t}`. -/
 
 @[simp, grind =] theorem labelPostOrder_nil (m : ℕ) :
     labelPostOrder m (.nil : BinaryTree Unit) = .node (m + 1) .nil .nil := rfl
+
 @[simp, grind =] theorem labelPostOrder_node (m : ℕ) (l r : BinaryTree Unit) :
     labelPostOrder m (l △ r) =
       .node (m + totalVertices l + totalVertices r + 1)
@@ -914,6 +924,7 @@ theorem labelPostOrder_ne_nil (m : ℕ) (t : BinaryTree Unit) : labelPostOrder m
     if l = .nil ∧ r = .nil then ∅ else insert v (internalLabels l ∪ internalLabels r)
 
 @[simp, grind =] theorem internalLabels_nil : internalLabels (.nil : BinaryTree ℕ) = ∅ := rfl
+
 @[simp, grind =] theorem internalLabels_leaf (v : ℕ) :
     internalLabels (.node v .nil .nil : BinaryTree ℕ) = ∅ := rfl
 
@@ -970,6 +981,7 @@ theorem parseStep_append_pair (S : List (BinaryTree Unit)) (l r : BinaryTree Uni
 
 @[simp, grind =] theorem parseForestAux_nil (S : List (BinaryTree Unit)) :
     parseForestAux S [] = S := rfl
+
 @[simp, grind =] theorem parseForestAux_cons (S : List (BinaryTree Unit)) (b : Bool)
     (w : List Bool) : parseForestAux S (b :: w) = parseForestAux (parseStep S b) w := rfl
 
@@ -1001,12 +1013,15 @@ open scoped _root_.BinaryTree
 
 theorem forestTotalVertices_def (F : List (BinaryTree Unit)) :
     forestTotalVertices F = (F.map PaperLib.BinaryTree.totalVertices).sum := rfl
+
 @[simp, grind =] theorem forestTotalVertices_nil :
     forestTotalVertices ([] : List (BinaryTree Unit)) = 0 := rfl
+
 @[simp, grind =] theorem forestTotalVertices_cons (t : BinaryTree Unit)
     (F : List (BinaryTree Unit)) :
     forestTotalVertices (t :: F) = PaperLib.BinaryTree.totalVertices t + forestTotalVertices F := by
   simp [forestTotalVertices_def]
+
 @[simp, grind =] theorem forestTotalVertices_append (F₁ F₂ : List (BinaryTree Unit)) :
     forestTotalVertices (F₁ ++ F₂) = forestTotalVertices F₁ + forestTotalVertices F₂ := by
   simp [forestTotalVertices_def]
@@ -1017,10 +1032,13 @@ theorem forestTotalVertices_def (F : List (BinaryTree Unit)) :
 
 theorem forestNumNodes_def (F : List (BinaryTree Unit)) :
     forestNumNodes F = (F.map _root_.BinaryTree.numNodes).sum := rfl
+
 @[simp, grind =] theorem forestNumNodes_nil :
     forestNumNodes ([] : List (BinaryTree Unit)) = 0 := rfl
+
 @[simp, grind =] theorem forestNumNodes_cons (t : BinaryTree Unit) (F : List (BinaryTree Unit)) :
     forestNumNodes (t :: F) = t.numNodes + forestNumNodes F := by simp [forestNumNodes_def]
+
 @[simp, grind =] theorem forestNumNodes_append (F₁ F₂ : List (BinaryTree Unit)) :
     forestNumNodes (F₁ ++ F₂) = forestNumNodes F₁ + forestNumNodes F₂ := by
   simp [forestNumNodes_def]
@@ -1031,10 +1049,13 @@ theorem forestNumNodes_def (F : List (BinaryTree Unit)) :
 
 theorem forestNumLeaves_def (F : List (BinaryTree Unit)) :
     forestNumLeaves F = (F.map _root_.BinaryTree.numLeaves).sum := rfl
+
 @[simp, grind =] theorem forestNumLeaves_nil :
     forestNumLeaves ([] : List (BinaryTree Unit)) = 0 := rfl
+
 @[simp, grind =] theorem forestNumLeaves_cons (t : BinaryTree Unit) (F : List (BinaryTree Unit)) :
     forestNumLeaves (t :: F) = t.numLeaves + forestNumLeaves F := by simp [forestNumLeaves_def]
+
 @[simp, grind =] theorem forestNumLeaves_append (F₁ F₂ : List (BinaryTree Unit)) :
     forestNumLeaves (F₁ ++ F₂) = forestNumLeaves F₁ + forestNumLeaves F₂ := by
   simp [forestNumLeaves_def]
@@ -1058,24 +1079,29 @@ theorem forestNumLeaves_eq_forestNumNodes_add_length
 
 @[simp, grind =] theorem forestPostOrderCode_nil :
     forestPostOrderCode ([] : List (BinaryTree Unit)) = [] := rfl
+
 @[simp, grind =] theorem forestPostOrderCode_cons (t : BinaryTree Unit)
     (F : List (BinaryTree Unit)) :
     forestPostOrderCode (t :: F) = PaperLib.BinaryTree.postOrderCode t ++ forestPostOrderCode F :=
   rfl
+
 @[simp, grind =] theorem forestPostOrderCode_append (F₁ F₂ : List (BinaryTree Unit)) :
     forestPostOrderCode (F₁ ++ F₂) = forestPostOrderCode F₁ ++ forestPostOrderCode F₂ := by
   induction F₁ with | nil => simp | cons t F₁ ih => simp [ih]
+
 @[simp, grind =] theorem length_forestPostOrderCode (F : List (BinaryTree Unit)) :
     (forestPostOrderCode F).length = forestTotalVertices F := by
   induction F with
   | nil => simp
   | cons t F ih =>
     simp [ih, PaperLib.BinaryTree.totalVertices_def, _root_.BinaryTree.numLeaves_eq_numNodes_succ]
+
 @[simp, grind =] theorem count_false_forestPostOrderCode (F : List (BinaryTree Unit)) :
     (forestPostOrderCode F).count false = forestNumLeaves F := by
   induction F with
   | nil => simp
   | cons t F ih => simp [_root_.List.count_append, ih, _root_.BinaryTree.numLeaves_eq_numNodes_succ]
+
 @[simp, grind =] theorem count_true_forestPostOrderCode (F : List (BinaryTree Unit)) :
     (forestPostOrderCode F).count true = forestNumNodes F := by
   induction F with | nil => simp | cons t F ih => simp [_root_.List.count_append, ih]
@@ -1103,6 +1129,7 @@ theorem isStrictBallotWord_forestPostOrderCode (F : List (BinaryTree Unit)) :
 
 @[simp, grind =] theorem forestInternalLabelsAux_nil (m : ℕ) :
     forestInternalLabelsAux m [] = ∅ := rfl
+
 @[simp, grind =] theorem forestInternalLabelsAux_cons (m : ℕ) (t : BinaryTree Unit)
     (F : List (BinaryTree Unit)) :
     forestInternalLabelsAux m (t :: F) =
@@ -1115,6 +1142,7 @@ theorem isStrictBallotWord_forestPostOrderCode (F : List (BinaryTree Unit)) :
 
 theorem forestInternalLabels_def (F : List (BinaryTree Unit)) :
     forestInternalLabels F = forestInternalLabelsAux 0 F := rfl
+
 @[simp, grind =] theorem forestInternalLabels_nil :
     forestInternalLabels ([] : List (BinaryTree Unit)) = ∅ := rfl
 
@@ -1163,6 +1191,7 @@ trees. -/
 
 theorem parseBallotForest_def (w : List Bool) :
     parseBallotForest w = PaperLib.BinaryTree.parseForestAux [] w := rfl
+
 @[simp, grind =] theorem parseBallotForest_nil : parseBallotForest ([] : List Bool) = [] := rfl
 
 theorem parseForestAux_forestPostOrderCode (S F : List (BinaryTree Unit)) :
@@ -1259,6 +1288,7 @@ ballot words of length `n`. -/
 @[simp, grind =] theorem forestEquivStrictBallotWord_apply (n : ℕ)
     (F : { F : List (BinaryTree Unit) // forestTotalVertices F = n }) :
     (forestEquivStrictBallotWord n F).1 = forestPostOrderCode F.1 := rfl
+
 @[simp, grind =] theorem forestEquivStrictBallotWord_symm_apply (n : ℕ)
     (w : { w : List Bool // w.length = n ∧ IsStrictBallotWord w }) :
     ((forestEquivStrictBallotWord n).symm w).1 = parseBallotForest w.1 := rfl

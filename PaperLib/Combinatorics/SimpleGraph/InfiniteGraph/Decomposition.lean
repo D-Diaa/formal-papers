@@ -99,6 +99,7 @@ lemma isSubgraphPacking_def {V : Type u} {ι : Type v} {W : ι → Type w}
     IsSubgraphPacking H G G' ↔
       Pairwise (fun i j ↦ Disjoint (G' i).edgeSet (G' j).edgeSet) ∧
         ∀ i, Nonempty ((G' i).coe ≃g H i) := Iff.rfl
+
 lemma packsInto_def {V : Type u} {ι : Type v} {W : ι → Type w}
     (H : ∀ i, SimpleGraph (W i)) (G : SimpleGraph V) :
     PacksInto H G ↔ ∃ G' : ι → G.Subgraph, IsSubgraphPacking H G G' := Iff.rfl
@@ -113,8 +114,10 @@ private noncomputable def mapSubgraphIsoOfInjective {V₁ : Type u₁} {V₂ : T
       refine ⟨?_, fun h ↦ ⟨u, v, h, rfl, rfl⟩⟩
       rintro ⟨u', v', huv', hu', hv'⟩
       exact hf hu' ▸ hf hv' ▸ huv' } : K.coe ≃g (K.map f).coe).symm
+
 private def congrIndexIso {ι : Type v} {W : ι → Type w} (H : ∀ i, SimpleGraph (W i))
     {i₁ i₂ : ι} (h : i₁ = i₂) : H i₁ ≃g H i₂ := h ▸ Iso.refl
+
 private lemma IsSubgraphPacking.of_injective_hom {V₁ : Type u₁} {V₂ : Type u₂}
     {ι : Type v} {W : ι → Type w} {H : ∀ i, SimpleGraph (W i)}
     {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (f : G₁ →g G₂) (hf : Function.Injective f)
@@ -124,6 +127,7 @@ private lemma IsSubgraphPacking.of_injective_hom {V₁ : Type u₁} {V₂ : Type
   · dsimp only; rw [Subgraph.edgeSet_map, Subgraph.edgeSet_map]
     exact Set.disjoint_image_of_injective (Sym2.map.injective hf) (h.1 hij)
   · exact let ⟨e⟩ := h.2 i; ⟨(mapSubgraphIsoOfInjective f hf (G' i)).trans e⟩
+
 private lemma IsSubgraphPacking.congr_family {V : Type u} {ι : Type v}
     {W₁ : ι → Type w₁} {W₂ : ι → Type w₂}
     {H₁ : ∀ i, SimpleGraph (W₁ i)} {H₂ : ∀ i, SimpleGraph (W₂ i)}
@@ -131,6 +135,7 @@ private lemma IsSubgraphPacking.congr_family {V : Type u} {ι : Type v}
     (e : ∀ i, H₁ i ≃g H₂ i) (h : IsSubgraphPacking H₁ G G') :
     IsSubgraphPacking H₂ G G' :=
   ⟨h.1, fun i ↦ let ⟨ei⟩ := h.2 i; ⟨ei.trans (e i)⟩⟩
+
 private lemma IsSubgraphPacking.comp_injective {V : Type u} {ι : Type v₁} {ι' : Type v₂}
     {W : ι → Type w} {H : ∀ i, SimpleGraph (W i)} {G : SimpleGraph V}
     {G' : ι → G.Subgraph} {f : ι' → ι} (hf : Function.Injective f)
@@ -202,6 +207,7 @@ lemma isSubgraphDecomposition_def {V : Type u} {ι : Type v} {W : ι → Type w}
     (H : ∀ i, SimpleGraph (W i)) (G : SimpleGraph V) (G' : ι → G.Subgraph) :
     IsSubgraphDecomposition H G G' ↔
       IsSubgraphPacking H G G' ∧ (⋃ i, (G' i).edgeSet) = G.edgeSet := Iff.rfl
+
 lemma hasSubgraphDecomposition_def {V : Type u} {ι : Type v} {W : ι → Type w}
     (H : ∀ i, SimpleGraph (W i)) (G : SimpleGraph V) :
     HasSubgraphDecomposition H G ↔
@@ -242,6 +248,7 @@ private lemma image_sym2Map_edgeSet_iso {V₁ : Type u₁} {V₂ : Type u₂}
     induction y using Sym2.ind with | _ a b => exact e.map_rel_iff.mpr hy
   · induction x using Sym2.ind with | _ u v =>
     exact ⟨s(e.symm u, e.symm v), e.symm.map_rel_iff.mpr hx, by simp⟩
+
 private lemma IsSubgraphDecomposition.map_iso {V₁ : Type u₁} {V₂ : Type u₂}
     {ι : Type v} {W : ι → Type w} {H : ∀ i, SimpleGraph (W i)}
     {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (e : G₁ ≃g G₂)
@@ -351,10 +358,12 @@ lemma isSubgraphFactorization_def {V : Type u} {ι : Type v} {W : ι → Type w}
     (H : ∀ i, SimpleGraph (W i)) (G : SimpleGraph V) (G' : ι → G.Subgraph) :
     IsSubgraphFactorization H G G' ↔
       IsSubgraphDecomposition H G G' ∧ ∀ i, (G' i).IsSpanning := Iff.rfl
+
 lemma hasSubgraphFactorization_def {V : Type u} {ι : Type v} {W : ι → Type w}
     (H : ∀ i, SimpleGraph (W i)) (G : SimpleGraph V) :
     HasSubgraphFactorization H G ↔
       ∃ G' : ι → G.Subgraph, IsSubgraphFactorization H G G' := Iff.rfl
+
 lemma isSpanningFactorization_def {V : Type u} {ι : Type v}
     (G : SimpleGraph V) (F : ι → SimpleGraph V) :
     IsSpanningFactorization G F ↔
@@ -793,18 +802,23 @@ end CardinalRegularFactorizations
 section Witnesses
 
 private def fin3EdgePair : Fin 3 → Fin 3 × Fin 3 | 0 => (0, 1) | 1 => (1, 2) | 2 => (0, 2)
+
 private lemma fin3EdgePair_adj (i : Fin 3) :
     (completeGraph (Fin 3)).Adj (fin3EdgePair i).1 (fin3EdgePair i).2 := by fin_cases i <;> decide
+
 private lemma fin3_cases (x : Fin 3) : x = 0 ∨ x = 1 ∨ x = 2 := by fin_cases x <;> simp
+
 private def fin3SingleEdge (i : Fin 3) : SimpleGraph (Fin 3) where
   Adj u v := s(u, v) = s((fin3EdgePair i).1, (fin3EdgePair i).2)
   symm := ⟨fun _ _ h ↦ by rwa [Sym2.eq_swap]⟩
   loopless := ⟨fun u h ↦ by
     rcases fin3_cases i with rfl | rfl | rfl <;> rcases fin3_cases u with rfl | rfl | rfl <;>
       simp [fin3EdgePair] at h⟩
+
 private instance instDecidableRelFin3SingleEdgeAdj (i : Fin 3) :
     DecidableRel (fin3SingleEdge i).Adj := fun u v ↦
   inferInstanceAs (Decidable (s(u, v) = _))
+
 private lemma existsUnique_fin3SingleEdge_adj {u v : Fin 3} (huv : u ≠ v) :
     ∃! i : Fin 3, (fin3SingleEdge i).Adj u v := by
   rw [ExistsUnique]

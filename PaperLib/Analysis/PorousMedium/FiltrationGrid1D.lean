@@ -225,6 +225,7 @@ def uGrid (modΨ : ℝ → ℝ) (dt dx : ℝ) (v₀ : ℝ → ℝ) (n : ℕ) (k 
   (vGrid modΨ dt dx v₀ n (((k : ℝ) + 1) * dx) - vGrid modΨ dt dx v₀ n ((k : ℝ) * dx)) / dx
 
 @[simp] theorem schemeDx_def (N : ℕ) : schemeDx N = ((N : ℝ) + 1)⁻¹ := rfl
+
 @[simp] theorem schemeDt_def (L : ℝ) (N : ℕ) : schemeDt L N = (schemeDx N) ^ 2 / (2 * L) := rfl
 
 @[simp] theorem schemeGN_def (modΨ : ℝ → ℝ) (dx a b c : ℝ) :

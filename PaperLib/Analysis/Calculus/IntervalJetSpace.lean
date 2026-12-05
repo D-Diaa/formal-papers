@@ -245,21 +245,30 @@ instance instZSMul : SMul ℤ (ContDiffIccMap n a b F) := ⟨fun k u ↦ (k : �
 
 @[simp] theorem toContinuousMap_zero :
     (0 : ContDiffIccMap n a b F).toContinuousMap = 0 := by ext; rfl
+
 @[simp] theorem zero_apply (x : Set.Icc a b) : (0 : ContDiffIccMap n a b F) x = 0 := by rfl
+
 @[simp] theorem toContinuousMap_add (u v : ContDiffIccMap n a b F) :
     (u + v).toContinuousMap = u.toContinuousMap + v.toContinuousMap := by rfl
+
 @[simp] theorem add_apply (u v : ContDiffIccMap n a b F) (x : Set.Icc a b) :
     (u + v) x = u x + v x := by rfl
+
 @[simp] theorem toContinuousMap_neg (u : ContDiffIccMap n a b F) :
     (-u).toContinuousMap = -u.toContinuousMap := by rfl
+
 @[simp] theorem neg_apply (u : ContDiffIccMap n a b F) (x : Set.Icc a b) :
     (-u) x = -u x := by rfl
+
 @[simp] theorem toContinuousMap_sub (u v : ContDiffIccMap n a b F) :
     (u - v).toContinuousMap = u.toContinuousMap - v.toContinuousMap := by rfl
+
 @[simp] theorem sub_apply (u v : ContDiffIccMap n a b F) (x : Set.Icc a b) :
     (u - v) x = u x - v x := by rfl
+
 @[simp] theorem toContinuousMap_smul (c : ℝ) (u : ContDiffIccMap n a b F) :
     (c • u).toContinuousMap = c • u.toContinuousMap := by rfl
+
 @[simp] theorem smul_apply (c : ℝ) (u : ContDiffIccMap n a b F) (x : Set.Icc a b) :
     (c • u) x = c • u x := by rfl
 

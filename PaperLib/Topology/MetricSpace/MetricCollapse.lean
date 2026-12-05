@@ -580,7 +580,7 @@ noncomputable instance instMetricSpace (A : Set X) [Fact (IsClosed A)] [Fact A.N
 
 end Metric
 
-/-! ### Topological quotient comparison, compactness, and Polish properties -/
+/-! ### Topological quotient comparison, compactness, completeness, and separability -/
 
 section TopologyAndCompactness
 
@@ -727,7 +727,7 @@ instance instSecondCountableTopology [PseudoMetricSpace X] [CompactSpace X] (A :
     TopologicalSpace.isSeparable_univ_iff.mp isCompact_univ.totallyBounded.isSeparable
   exact UniformSpace.secondCountable_of_separable (MetricCollapse A)
 
-/-- The metric collapse of a compact pseudometric space is complete. -/
+/-- The metric collapse of a compact pseudometric space is complete, via compactness. -/
 instance instCompleteSpace [PseudoMetricSpace X] [CompactSpace X] (A : Set X) :
     CompleteSpace (MetricCollapse A) :=
   inferInstance

@@ -90,16 +90,19 @@ structure TorsionDecomposition (T F : ObjectProperty A) (X : A) where
   comp_eq_zero : ι ≫ π = 0 := by cat_disch
   /-- Short exactness of `0 ⟶ torsion ⟶ X ⟶ torsionFree ⟶ 0`. -/
   shortExact : (ShortComplex.mk ι π comp_eq_zero).ShortExact
+
 /-- A pair `(T, F)` admits torsion decompositions if every `X : A` has a
 `TorsionDecomposition T F X`. -/
 @[mk_iff] class HasTorsionDecomposition (T F : ObjectProperty A)
   : Prop where
   /-- Existence of a short-exact torsion decomposition for every object `X : A`. -/
   exists_decomposition (X : A) : Nonempty (TorsionDecomposition T F X)
+
 /-- Canonical chosen torsion decomposition of `X : A` under `[HasTorsionDecomposition T F]`. -/
 noncomputable def TorsionDecomposition.of (T F : ObjectProperty A) [HasTorsionDecomposition T F]
     (X : A) : TorsionDecomposition T F X :=
   (HasTorsionDecomposition.exists_decomposition (T := T) (F := F) X).some
+
 /-- **Orthogonal characterization of torsion theories with decompositions**: for isomorphism-closed
 `T, F` admitting torsion decompositions, `TorsionTheory T F` holds iff every morphism from `T` to
 `F` vanishes. -/
@@ -127,11 +130,14 @@ namespace TorsionDecomposition
 variable {T F : ObjectProperty A}
 /-- Every `D : TorsionDecomposition T F X` has monomorphic `D.ι`. -/
 instance instMonoι {X : A} (D : TorsionDecomposition T F X) : Mono D.ι := D.shortExact.mono_f
+
 /-- Every `D : TorsionDecomposition T F X` has epimorphic `D.π`. -/
 instance instEpiπ {X : A} (D : TorsionDecomposition T F X) : Epi D.π := D.shortExact.epi_g
+
 /-- The composite `D.ι ≫ D.π` of the torsion inclusion and torsion-free quotient vanishes. -/
 @[reassoc (attr := simp, grind =)]
 lemma ι_comp_π {X : A} (D : TorsionDecomposition T F X) : D.ι ≫ D.π = 0 := D.comp_eq_zero
+
 /-- Under Hom-orthogonality `Hom(T, F) = 0`, any `f : X ⟶ Y` restricts uniquely to
 `fT : D₁.torsion ⟶ D₂.torsion` with `fT ≫ D₂.ι = D₁.ι ≫ f`. -/
 theorem existsUnique_torsionMap_of_hom_eq_zero
@@ -142,6 +148,7 @@ theorem existsUnique_torsionMap_of_hom_eq_zero
     rw [assoc]; exact hHom D₁.torsion_mem D₂.torsionFree_mem (D₁.ι ≫ f ≫ D₂.π)
   obtain ⟨fT, hfT⟩ := KernelFork.IsLimit.lift' D₂.shortExact.fIsKernel (D₁.ι ≫ f) hw
   exact ⟨fT, hfT, fun g hg ↦ (cancel_mono D₂.ι).1 (hg.trans hfT.symm)⟩
+
 /-- Under Hom-orthogonality `Hom(T, F) = 0`, any `f : X ⟶ Y` descends uniquely to
 `fF : D₁.torsionFree ⟶ D₂.torsionFree` with `D₁.π ≫ fF = f ≫ D₂.π`. -/
 theorem existsUnique_torsionFreeMap_of_hom_eq_zero
@@ -151,65 +158,77 @@ theorem existsUnique_torsionFreeMap_of_hom_eq_zero
   have hw : D₁.ι ≫ (f ≫ D₂.π) = 0 := hHom D₁.torsion_mem D₂.torsionFree_mem (D₁.ι ≫ f ≫ D₂.π)
   obtain ⟨fF, hfF⟩ := CokernelCofork.IsColimit.desc' D₁.shortExact.gIsCokernel (f ≫ D₂.π) hw
   exact ⟨fF, hfF, fun g hg ↦ (cancel_epi D₁.π).1 (hg.trans hfF.symm)⟩
+
 /-- Unique existence of the induced torsion morphism for a `TorsionTheory T F`. -/
 theorem existsUnique_torsionMap (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     ∃! fT : D₁.torsion ⟶ D₂.torsion, fT ≫ D₂.ι = D₁.ι ≫ f :=
   existsUnique_torsionMap_of_hom_eq_zero (fun U _ hU hV g ↦ (hTF.torsion_iff U).1 hU g hV) D₁ D₂ f
+
 /-- Unique existence of the induced torsion-free morphism for a `TorsionTheory T F`. -/
 theorem existsUnique_torsionFreeMap (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     ∃! fF : D₁.torsionFree ⟶ D₂.torsionFree, D₁.π ≫ fF = f ≫ D₂.π :=
   existsUnique_torsionFreeMap_of_hom_eq_zero
     (fun U _ hU hV g ↦ (hTF.torsion_iff U).1 hU g hV) D₁ D₂ f
+
 /-- The canonical morphism `D₁.torsion ⟶ D₂.torsion` induced by `f : X ⟶ Y`. -/
 noncomputable def torsionMap (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     D₁.torsion ⟶ D₂.torsion :=
   (existsUnique_torsionMap hTF D₁ D₂ f).choose
+
 /-- The canonical morphism `D₁.torsionFree ⟶ D₂.torsionFree` induced by `f : X ⟶ Y`. -/
 noncomputable def torsionFreeMap (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     D₁.torsionFree ⟶ D₂.torsionFree :=
   (existsUnique_torsionFreeMap hTF D₁ D₂ f).choose
+
 /-- Naturality square `torsionMap hTF D₁ D₂ f ≫ D₂.ι = D₁.ι ≫ f` for `torsionMap`. -/
 @[reassoc (attr := simp, grind =)] lemma torsionMap_ι (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     torsionMap hTF D₁ D₂ f ≫ D₂.ι = D₁.ι ≫ f :=
   (existsUnique_torsionMap hTF D₁ D₂ f).choose_spec.1
+
 /-- Naturality square `D₁.π ≫ torsionFreeMap hTF D₁ D₂ f = f ≫ D₂.π` for `torsionFreeMap`. -/
 @[reassoc (attr := simp, grind =)] lemma π_torsionFreeMap (hTF : TorsionTheory T F)
     {X Y : A} (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y) (f : X ⟶ Y) :
     D₁.π ≫ torsionFreeMap hTF D₁ D₂ f = f ≫ D₂.π :=
   (existsUnique_torsionFreeMap hTF D₁ D₂ f).choose_spec.1
+
 /-- Uniqueness characterization of `torsionMap`. -/
 theorem eq_torsionMap_of_comm (hTF : TorsionTheory T F)
     {X Y : A} {D₁ : TorsionDecomposition T F X} {D₂ : TorsionDecomposition T F Y} {f : X ⟶ Y}
     {g : D₁.torsion ⟶ D₂.torsion} (hg : g ≫ D₂.ι = D₁.ι ≫ f) :
     g = torsionMap hTF D₁ D₂ f :=
   (existsUnique_torsionMap hTF D₁ D₂ f).choose_spec.2 g hg
+
 /-- Uniqueness characterization of `torsionFreeMap`. -/
 theorem eq_torsionFreeMap_of_comm (hTF : TorsionTheory T F)
     {X Y : A} {D₁ : TorsionDecomposition T F X} {D₂ : TorsionDecomposition T F Y} {f : X ⟶ Y}
     {g : D₁.torsionFree ⟶ D₂.torsionFree} (hg : D₁.π ≫ g = f ≫ D₂.π) :
     g = torsionFreeMap hTF D₁ D₂ f :=
   (existsUnique_torsionFreeMap hTF D₁ D₂ f).choose_spec.2 g hg
+
 /-- The identity morphism induces the identity on `D.torsion`. -/
 @[simp, grind =]
 lemma torsionMap_id (hTF : TorsionTheory T F) {X : A} (D : TorsionDecomposition T F X) :
     torsionMap hTF D D (𝟙 X) = 𝟙 D.torsion :=
   (eq_torsionMap_of_comm hTF (by rw [id_comp, comp_id])).symm
+
 /-- The identity morphism induces the identity on `D.torsionFree`. -/
 @[simp, grind =]
 lemma torsionFreeMap_id (hTF : TorsionTheory T F) {X : A} (D : TorsionDecomposition T F X) :
     torsionFreeMap hTF D D (𝟙 X) = 𝟙 D.torsionFree :=
   (eq_torsionFreeMap_of_comm hTF (by rw [comp_id, id_comp])).symm
+
 /-- Functoriality of `torsionMap` under composition of morphisms. -/
 theorem torsionMap_comp (hTF : TorsionTheory T F) {X Y Z : A}
     (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y)
     (D₃ : TorsionDecomposition T F Z) (f : X ⟶ Y) (g : Y ⟶ Z) :
     torsionMap hTF D₁ D₃ (f ≫ g) = torsionMap hTF D₁ D₂ f ≫ torsionMap hTF D₂ D₃ g :=
   (eq_torsionMap_of_comm hTF (by rw [assoc, torsionMap_ι, torsionMap_ι_assoc])).symm
+
 /-- Functoriality of `torsionFreeMap` under composition of morphisms. -/
 theorem torsionFreeMap_comp (hTF : TorsionTheory T F) {X Y Z : A}
     (D₁ : TorsionDecomposition T F X) (D₂ : TorsionDecomposition T F Y)
@@ -217,6 +236,7 @@ theorem torsionFreeMap_comp (hTF : TorsionTheory T F) {X Y Z : A}
     torsionFreeMap hTF D₁ D₃ (f ≫ g) =
       torsionFreeMap hTF D₁ D₂ f ≫ torsionFreeMap hTF D₂ D₃ g :=
   (eq_torsionFreeMap_of_comm hTF (by rw [π_torsionFreeMap_assoc, π_torsionFreeMap, assoc])).symm
+
 /-- Canonical compatible isomorphism `D₁.torsion ≅ D₂.torsion` between any two torsion
 decompositions of `X : A` under `hTF : TorsionTheory T F`. -/
 @[simps] noncomputable def torsionIso (hTF : TorsionTheory T F) {X : A}
@@ -225,6 +245,7 @@ decompositions of `X : A` under `hTF : TorsionTheory T F`. -/
   inv := torsionMap hTF D₂ D₁ (𝟙 X)
   hom_inv_id := by rw [← torsionMap_comp, id_comp, torsionMap_id]
   inv_hom_id := by rw [← torsionMap_comp, id_comp, torsionMap_id]
+
 /-- Canonical compatible isomorphism `D₁.torsionFree ≅ D₂.torsionFree` between any two torsion
 decompositions of `X : A` under `hTF : TorsionTheory T F`. -/
 @[simps] noncomputable def torsionFreeIso (hTF : TorsionTheory T F) {X : A}
@@ -233,18 +254,22 @@ decompositions of `X : A` under `hTF : TorsionTheory T F`. -/
   inv := torsionFreeMap hTF D₂ D₁ (𝟙 X)
   hom_inv_id := by rw [← torsionFreeMap_comp, id_comp, torsionFreeMap_id]
   inv_hom_id := by rw [← torsionFreeMap_comp, id_comp, torsionFreeMap_id]
+
 /-- Compatibility of `(torsionIso hTF D₁ D₂).hom` with the torsion inclusions. -/
 @[reassoc (attr := grind =)]
 lemma torsionIso_hom_ι (hTF : TorsionTheory T F) {X : A} (D₁ D₂ : TorsionDecomposition T F X) :
     (torsionIso hTF D₁ D₂).hom ≫ D₂.ι = D₁.ι := by simp
+
 /-- Compatibility of `(torsionIso hTF D₁ D₂).inv` with the torsion inclusions. -/
 @[reassoc (attr := grind =)]
 lemma torsionIso_inv_ι (hTF : TorsionTheory T F) {X : A} (D₁ D₂ : TorsionDecomposition T F X) :
     (torsionIso hTF D₁ D₂).inv ≫ D₁.ι = D₂.ι := by simp
+
 /-- Compatibility of `(torsionFreeIso hTF D₁ D₂).hom` with the torsion-free projections. -/
 @[reassoc (attr := grind =)]
 lemma π_torsionFreeIso_hom (hTF : TorsionTheory T F) {X : A} (D₁ D₂ : TorsionDecomposition T F X) :
     D₁.π ≫ (torsionFreeIso hTF D₁ D₂).hom = D₂.π := by simp
+
 /-- Compatibility of `(torsionFreeIso hTF D₁ D₂).inv` with the torsion-free projections. -/
 @[reassoc (attr := grind =)]
 lemma π_torsionFreeIso_inv (hTF : TorsionTheory T F) {X : A} (D₁ D₂ : TorsionDecomposition T F X) :
@@ -268,20 +293,24 @@ theorem ge_eq_rightOrthogonal (t : TStructure D) (n : ℤ) :
   ext Y
   rw [t.ge_iff_isGE, t.isGE_iff_orthogonal (n - 1) n (by lia), ObjectProperty.rightOrthogonal_iff]
   exact ⟨fun h X f hX ↦ h X f ⟨hX⟩, fun h X f hX ↦ h f hX.le⟩
+
 /-- In any `t`-structure `t`, `t.le n` equals `(t.ge (n + 1)).leftOrthogonal`. -/
 theorem le_eq_leftOrthogonal (t : TStructure D) (n : ℤ) :
     t.le n = (t.ge (n + 1)).leftOrthogonal := by
   ext X
   rw [t.le_iff_isLE, t.isLE_iff_orthogonal n (n + 1) rfl, ObjectProperty.leftOrthogonal_iff]
   exact ⟨fun h Y f hY ↦ h Y f ⟨hY⟩, fun h Y f hY ↦ h f hY.ge⟩
+
 /-- **Extensionality of `t`-structures by aisles**: `t₁.le = t₂.le → t₁ = t₂`. -/
 theorem ext_of_le {t₁ t₂ : TStructure D} (h : t₁.le = t₂.le) : t₁ = t₂ := by
   have hge : t₁.ge = t₂.ge := funext fun n ↦ by
     rw [t₁.ge_eq_rightOrthogonal n, t₂.ge_eq_rightOrthogonal n, h]
   cases t₁; cases t₂; subst h; subst hge; rfl
+
 /-- Two `t`-structures with the same degree-`0` aisle `t₁.le 0 = t₂.le 0` are equal. -/
 theorem ext_of_le_zero {t₁ t₂ : TStructure D} (h : t₁.le 0 = t₂.le 0) : t₁ = t₂ :=
   ext_of_le <| funext fun n ↦ by rw [← t₁.shift_le n 0 n (by lia), ← t₂.shift_le n 0 n (by lia), h]
+
 /-- The `k`-shifted `t`-structure `t⟦k⟧` with `(t.shift k).le n = t.le (n - k)` and
 `(t.shift k).ge n = t.ge (n - k)`. -/
 def shift (t : TStructure D) (k : ℤ) : TStructure D where
@@ -293,19 +322,24 @@ def shift (t : TStructure D) (k : ℤ) : TStructure D where
   le_zero_le := t.le_monotone (by lia)
   ge_one_le := t.ge_antitone (by lia)
   exists_triangle_zero_one A := t.exists_triangle A (0 - k) (1 - k) (by lia)
+
 /-- Degree-`n` aisle of the `k`-shifted `t`-structure `t.shift k`. -/
 @[simp, grind =]
 lemma shift_le_apply (t : TStructure D) (k n : ℤ) : (t.shift k).le n = t.le (n - k) := rfl
+
 /-- Degree-`n` coaisle of the `k`-shifted `t`-structure `t.shift k`. -/
 @[simp, grind =]
 lemma shift_ge_apply (t : TStructure D) (k n : ℤ) : (t.shift k).ge n = t.ge (n - k) := rfl
+
 /-- The heart of `t.shift k` equals `t.le (-k) ⊓ t.ge (-k)`. -/
 @[simp, grind =]
 lemma shift_heart (t : TStructure D) (k : ℤ) : (t.shift k).heart = t.le (-k) ⊓ t.ge (-k) := by
   ext X; simp [TStructure.heart]
+
 /-- Shifting a `t`-structure by `0` leaves it unchanged. -/
 @[simp, grind =]
 lemma shift_zero (t : TStructure D) : t.shift 0 = t := ext_of_le <| funext fun n ↦ by simp
+
 /-- Shifting a `t`-structure is additive in the shift degree. -/
 @[simp, grind =] lemma shift_shift (t : TStructure D) (k₁ k₂ : ℤ) :
     (t.shift k₁).shift k₂ = t.shift (k₁ + k₂) :=
@@ -352,57 +386,71 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShi
 /-- The Happel–Reiten–Smalø tilted degree-`n` aisle `D^{≤ n}_♯ = {X ∈ D^{≤ n}_t | H^n_t(X) ∈ T}`. -/
 def hrsLE (T : ObjectProperty t.heart.FullSubcategory) (n : ℤ) : ObjectProperty D :=
   fun X ↦ t.le n X ∧ T ((t.heartCohomology n).obj X)
+
 /-- Definitional unfolding of `t.hrsLE T n X`. -/
 lemma hrsLE_def (T : ObjectProperty t.heart.FullSubcategory) (n : ℤ) (X : D) :
     t.hrsLE T n X = (t.le n X ∧ T ((t.heartCohomology n).obj X)) := rfl
+
 /-- Membership characterization for the tilted degree-`n` aisle `t.hrsLE T n`. -/
 @[simp, grind =] lemma mem_hrsLE_iff (T : ObjectProperty t.heart.FullSubcategory) (n : ℤ) (X : D) :
     t.hrsLE T n X ↔ t.le n X ∧ T ((t.heartCohomology n).obj X) := Iff.rfl
+
 /-- The Happel–Reiten–Smalø tilted degree-`n` coaisle
 `D^{≥ n}_♯ = {X ∈ D^{≥ n - 1}_t | H^{n - 1}_t(X) ∈ F}`. -/
 def hrsGE (F : ObjectProperty t.heart.FullSubcategory) (n : ℤ) : ObjectProperty D :=
   fun X ↦ t.ge (n - 1) X ∧ F ((t.heartCohomology (n - 1)).obj X)
+
 /-- Definitional unfolding of `t.hrsGE F n X`. -/
 lemma hrsGE_def (F : ObjectProperty t.heart.FullSubcategory) (n : ℤ) (X : D) :
     t.hrsGE F n X = (t.ge (n - 1) X ∧ F ((t.heartCohomology (n - 1)).obj X)) := rfl
+
 /-- Membership characterization for the tilted degree-`n` coaisle `t.hrsGE F n`. -/
 @[simp, grind =] lemma mem_hrsGE_iff (F : ObjectProperty t.heart.FullSubcategory) (n : ℤ) (X : D) :
     t.hrsGE F n X ↔ t.ge (n - 1) X ∧ F ((t.heartCohomology (n - 1)).obj X) := Iff.rfl
+
 /-- `t.hrsLE T n` is closed under isomorphisms whenever `T` is. -/
 instance instIsClosedUnderIsomorphismsHrsLE (T : ObjectProperty t.heart.FullSubcategory)
     [T.IsClosedUnderIsomorphisms] (n : ℤ) : (t.hrsLE T n).IsClosedUnderIsomorphisms where
   of_iso e hX := ⟨(t.le n).prop_of_iso e hX.1,
     T.prop_of_iso ((t.heartCohomology n).mapIso e) hX.2⟩
+
 /-- `t.hrsGE F n` is closed under isomorphisms whenever `F` is. -/
 instance instIsClosedUnderIsomorphismsHrsGE (F : ObjectProperty t.heart.FullSubcategory)
     [F.IsClosedUnderIsomorphisms] (n : ℤ) : (t.hrsGE F n).IsClosedUnderIsomorphisms where
   of_iso e hX := ⟨(t.ge (n - 1)).prop_of_iso e hX.1,
     F.prop_of_iso ((t.heartCohomology (n - 1)).mapIso e) hX.2⟩
+
 /-- `t.hrsLE T n` contains zero objects whenever `T` is isomorphism-closed and contains zero. -/
 instance instContainsZeroHrsLE (T : ObjectProperty t.heart.FullSubcategory)
     [T.IsClosedUnderIsomorphisms] [T.ContainsZero] (n : ℤ) : (t.hrsLE T n).ContainsZero where
   exists_zero := ⟨0, isZero_zero D, (t.le n).prop_zero,
     T.prop_of_isZero ((t.heartCohomology n).map_isZero (isZero_zero D))⟩
+
 /-- `t.hrsGE F n` contains zero objects whenever `F` is isomorphism-closed and contains zero. -/
 instance instContainsZeroHrsGE (F : ObjectProperty t.heart.FullSubcategory)
     [F.IsClosedUnderIsomorphisms] [F.ContainsZero] (n : ℤ) : (t.hrsGE F n).ContainsZero where
   exists_zero := ⟨0, isZero_zero D, (t.ge (n - 1)).prop_zero,
     F.prop_of_isZero ((t.heartCohomology (n - 1)).map_isZero (isZero_zero D))⟩
+
 private noncomputable def heartCohomologyShiftIso (a n' n : ℤ) (h : a + n' = n) (X : D) :
     (t.heartCohomology n').obj (X⟦a⟧) ≅ (t.heartCohomology n).obj X :=
   t.heartCohomology₀.mapIso ((shiftFunctorAdd' D a n' n h).symm.app X)
+
 private noncomputable def heartCohomologyZeroIso : t.heartCohomology 0 ≅ t.heartCohomology₀ :=
   Functor.isoWhiskerRight (shiftFunctorZero D ℤ) t.heartCohomology₀ ≪≫
     Functor.leftUnitor t.heartCohomology₀
+
 private noncomputable def heartObjIsoZeroCohomology (U : t.heart.FullSubcategory) :
     (t.heartCohomology 0).obj U.obj ≅ U :=
   (heartCohomologyZeroIso t).app U.obj ≪≫ t.ιCompHeartCohomology₀Iso.app U
+
 private lemma le_pred_le_hrsLE (T : ObjectProperty t.heart.FullSubcategory)
     [T.IsClosedUnderIsomorphisms] [T.ContainsZero] (n : ℤ) : t.le (n - 1) ≤ t.hrsLE T n :=
   fun X hX ↦
     have : t.IsLE X (n - 1) := ⟨hX⟩
     have : t.IsLE (X⟦n⟧) (-1) := t.isLE_shift X (n - 1) n (-1) (by lia)
     ⟨t.le_monotone (by lia) X hX, T.prop_of_isZero (t.isZero_heartCohomology₀_obj_of_isLE (X⟦n⟧))⟩
+
 private lemma ge_le_hrsGE (F : ObjectProperty t.heart.FullSubcategory)
     [F.IsClosedUnderIsomorphisms] [F.ContainsZero] (n : ℤ) : t.ge n ≤ t.hrsGE F n :=
   fun X hX ↦
@@ -410,17 +458,20 @@ private lemma ge_le_hrsGE (F : ObjectProperty t.heart.FullSubcategory)
     have : t.IsGE (X⟦n - 1⟧) 1 := t.isGE_shift X n (n - 1) 1 (by lia)
     ⟨t.ge_antitone (by lia) X hX,
       F.prop_of_isZero (t.isZero_heartCohomology₀_obj_of_isGE (X⟦n - 1⟧))⟩
+
 private noncomputable def truncGEZeroIsoHeartCohomology (X : D) [t.IsLE X 0] :
     (t.truncGE 0).obj X ≅ t.heart.ι.obj ((t.heartCohomology 0).obj X) :=
   (t.truncGE 0).mapIso (asIso ((t.truncLEι 0).app X)).symm ≪≫
     (t.heartCohomology₀CompιIso.symm.app X) ≪≫
     t.heart.ι.mapIso ((heartCohomologyZeroIso t).symm.app X)
+
 private noncomputable def truncLEZeroIsoOfIsGE (Y : D) [t.IsGE Y 0] :
     (t.truncLE 0).obj Y ≅ t.heart.ι.obj ((t.heartCohomology 0).obj Y) :=
   (t.truncLE 0).mapIso (asIso ((t.truncGEπ 0).app Y)) ≪≫
     (t.truncGELEIsoLEGE 0 0).symm.app Y ≪≫
     (t.heartCohomology₀CompιIso.symm.app Y) ≪≫
     t.heart.ι.mapIso ((heartCohomologyZeroIso t).symm.app Y)
+
 private lemma hrsTilt_zero {T F : ObjectProperty t.heart.FullSubcategory}
     (hTF : Abelian.TorsionTheory T F) {X Y : D} (f : X ⟶ Y)
     (hX : t.hrsLE T 0 X) (hY : t.hrsGE F 1 Y) : f = 0 := by
@@ -440,6 +491,7 @@ private lemma hrsTilt_zero {T F : ObjectProperty t.heart.FullSubcategory}
   calc f = (t.truncGEπ 0).app X ≫ f₁ := (t.π_descTruncGE f 0).symm
     _ = (t.truncGEπ 0).app X ≫ f₀ ≫ (t.truncLEι 0).app Y := by rw [t.liftTruncLE_ι]
     _ = 0 := by rw [hf₀_zero, zero_comp, comp_zero]
+
 private lemma hrsOcta₁ (B T₀ F₀ : D) (ιD : T₀ ⟶ (t.truncGE 0).obj B)
     (πD : (t.truncGE 0).obj B ⟶ F₀) (δD : F₀ ⟶ T₀⟦(1 : ℤ)⟧)
     (hΔD : Triangle.mk ιD πD δD ∈ distTriang D) :
@@ -450,6 +502,7 @@ private lemma hrsOcta₁ (B T₀ F₀ : D) (ιD : T₀ ⟶ (t.truncGE 0).obj B)
   obtain ⟨X, u₀, k₀, hΔ₀⟩ := distinguished_cocone_triangle₁ ((t.truncGEπ 0).app B ≫ πD)
   let H₁ := someOctahedron' rfl (t.triangleLTGE_distinguished 0 B) hΔD hΔ₀
   exact ⟨X, u₀, k₀, H₁.m₁, H₁.m₃, _, hΔ₀, H₁.mem⟩
+
 private lemma hrsOcta₂ (A X F₀ : D) (u₀ : X ⟶ (t.truncLE 0).obj A)
     (v₀ : (t.truncLE 0).obj A ⟶ F₀) (k₀ : F₀ ⟶ X⟦(1 : ℤ)⟧)
     (hΔ₀ : Triangle.mk u₀ v₀ k₀ ∈ distTriang D) :
@@ -460,6 +513,7 @@ private lemma hrsOcta₂ (A X F₀ : D) (u₀ : X ⟶ (t.truncLE 0).obj A)
   obtain ⟨Y, gY, hY, hΔY⟩ := distinguished_cocone_triangle (u₀ ≫ (t.truncLEι 0).app A)
   let H₂ := someOctahedron rfl hΔ₀ (t.triangleLEGT_distinguished 0 A) hΔY
   exact ⟨Y, gY, hY, H₂.m₁, H₂.m₃, _, hΔY, H₂.mem⟩
+
 private lemma isIso_heartCohomology_map_mor₂ {X₁ X₂ X₃ : D}
     {m₁ : X₁ ⟶ X₂} {m₃ : X₂ ⟶ X₃} {w : X₃ ⟶ X₁⟦(1 : ℤ)⟧}
     (hΔ : Triangle.mk m₁ m₃ w ∈ distTriang D) (n : ℤ) [t.IsLE X₁ (n - 1)] :
@@ -478,6 +532,7 @@ private lemma isIso_heartCohomology_map_mor₂ {X₁ X₂ X₃ : D}
     (t.heartCohomology₀.homologySequence_epi_shift_map_mor₂_iff Δ hΔ n (n + 1) rfl).2
       (h1np.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
+
 private lemma isIso_heartCohomology_map_mor₁ {X₁ X₂ X₃ : D}
     {m₁ : X₁ ⟶ X₂} {m₃ : X₂ ⟶ X₃} {w : X₃ ⟶ X₁⟦(1 : ℤ)⟧}
     (hΔ : Triangle.mk m₁ m₃ w ∈ distTriang D) (n : ℤ) [t.IsGE X₃ (n + 1)] :
@@ -496,6 +551,7 @@ private lemma isIso_heartCohomology_map_mor₁ {X₁ X₂ X₃ : D}
   have : Epi ((t.heartCohomology n).map m₁) :=
     (t.heartCohomology₀.homologySequence_epi_shift_map_mor₁_iff Δ hΔ n).2 (h3n.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
+
 private lemma hrsTilt_exists_triangle {T F : ObjectProperty t.heart.FullSubcategory}
     [T.IsClosedUnderIsomorphisms] [F.IsClosedUnderIsomorphisms]
     [Abelian.HasTorsionDecomposition T F] (A : D) :
@@ -533,6 +589,7 @@ private lemma hrsTilt_exists_triangle {T F : ObjectProperty t.heart.FullSubcateg
       decomp.torsionFree_mem
   exact ⟨X, Y, ⟨hX_le.le, hX_memT⟩, ⟨by simpa using hY_ge.ge, hY_memF⟩,
     u₀ ≫ (t.truncLEι 0).app A, gY, hY, hΔY⟩
+
 /-- **Happel–Reiten–Smalø Tilting Theorem**: given `hTF : TorsionTheory T F` admitting torsion
 decompositions in `t.heart.FullSubcategory`, `(t.hrsLE T, t.hrsGE F)` is a `t`-structure on `D`. -/
 noncomputable def hrsTilt {T F : ObjectProperty t.heart.FullSubcategory}
@@ -564,10 +621,12 @@ noncomputable def hrsTilt {T F : ObjectProperty t.heart.FullSubcategory}
     let _ : T.IsClosedUnderIsomorphisms := hTF.leftOrthogonal_eq ▸ inferInstance
     let _ : F.IsClosedUnderIsomorphisms := hTF.rightOrthogonal_eq ▸ inferInstance
     exact hrsTilt_exists_triangle t A
+
 /-- The degree-`n` aisle of `t.hrsTilt hTF` is `t.hrsLE T n`. -/
 @[simp, grind =] lemma hrsTilt_le {T F : ObjectProperty t.heart.FullSubcategory}
     (hTF : Abelian.TorsionTheory T F) [Abelian.HasTorsionDecomposition T F] (n : ℤ) :
     (t.hrsTilt hTF).le n = t.hrsLE T n := rfl
+
 /-- The degree-`n` coaisle of `t.hrsTilt hTF` is `t.hrsGE F n`. -/
 @[simp, grind =] lemma hrsTilt_ge {T F : ObjectProperty t.heart.FullSubcategory}
     (hTF : Abelian.TorsionTheory T F) [Abelian.HasTorsionDecomposition T F] (n : ℤ) :
@@ -582,27 +641,34 @@ theorem le_pred_le_hrsTilt_le (n : ℤ) : t.le (n - 1) ≤ (t.hrsTilt hTF).le n 
   let _ : T.IsClosedUnderIsomorphisms := hTF.leftOrthogonal_eq ▸ inferInstance
   let _ : T.ContainsZero := hTF.leftOrthogonal_eq ▸ inferInstance
   le_pred_le_hrsLE t T n
+
 /-- Upper aisle sandwiching inclusion `D^{≤ n}_♯ ⊆ D^{≤ n}_t`. -/
 theorem hrsTilt_le_le (n : ℤ) : (t.hrsTilt hTF).le n ≤ t.le n := fun _ hX ↦ hX.1
+
 /-- Lower coaisle sandwiching inclusion `D^{≥ n}_t ⊆ D^{≥ n}_♯`. -/
 theorem ge_le_hrsTilt_ge (n : ℤ) : t.ge n ≤ (t.hrsTilt hTF).ge n :=
   let _ : F.IsClosedUnderIsomorphisms := hTF.rightOrthogonal_eq ▸ inferInstance
   let _ : F.ContainsZero := hTF.rightOrthogonal_eq ▸ inferInstance
   ge_le_hrsGE t F n
+
 /-- Upper coaisle sandwiching inclusion `D^{≥ n}_♯ ⊆ D^{≥ n - 1}_t`. -/
 theorem hrsTilt_ge_le_pred (n : ℤ) : (t.hrsTilt hTF).ge n ≤ t.ge (n - 1) := fun _ hX ↦ hX.1
+
 /-- Happel–Reiten–Smalø tilting preserves `D^-`. -/
 @[simp, grind =] theorem hrsTilt_minus : (t.hrsTilt hTF).minus = t.minus := by
   ext X; exact ⟨fun ⟨n, hX⟩ ↦ ⟨n, ⟨t.hrsTilt_le_le hTF n X hX.le⟩⟩,
     fun ⟨n, hX⟩ ↦ ⟨n + 1, ⟨t.le_pred_le_hrsTilt_le hTF (n + 1) X (by simpa using hX.le)⟩⟩⟩
+
 /-- Happel–Reiten–Smalø tilting preserves `D^+`. -/
 @[simp, grind =] theorem hrsTilt_plus : (t.hrsTilt hTF).plus = t.plus := by
   ext X; exact ⟨fun ⟨n, hX⟩ ↦ ⟨n - 1, ⟨t.hrsTilt_ge_le_pred hTF n X hX.ge⟩⟩,
     fun ⟨n, hX⟩ ↦ ⟨n, ⟨t.ge_le_hrsTilt_ge hTF n X hX.ge⟩⟩⟩
+
 /-- Happel–Reiten–Smalø tilting preserves `D^b`. -/
 @[simp, grind =] theorem hrsTilt_bounded : (t.hrsTilt hTF).bounded = t.bounded := by
   change (t.hrsTilt hTF).plus ⊓ (t.hrsTilt hTF).minus = t.plus ⊓ t.minus
   rw [t.hrsTilt_plus hTF, t.hrsTilt_minus hTF]
+
 /-- Characterization of `(t.hrsTilt hTF).heart`: `E ∈ D^{≥ -1}_t ∩ D^{≤ 0}_t`, `H^0_t(E) ∈ T`, and
 `H^{-1}_t(E) ∈ F`. -/
 theorem mem_hrsTilt_heart_iff (E : D) :
@@ -612,6 +678,7 @@ theorem mem_hrsTilt_heart_iff (E : D) :
   rw [(t.hrsTilt hTF).mem_heart_iff, ← (t.hrsTilt hTF).le_iff_isLE, ← (t.hrsTilt hTF).ge_iff_isGE,
     hrsTilt_le, hrsTilt_ge, mem_hrsLE_iff, mem_hrsGE_iff, zero_sub]
   tauto
+
 /-- For `E` in `(t.hrsTilt hTF).heart`, `(t.truncLE (-1)).obj E` lies in `(t.hrsTilt hTF).heart`. -/
 theorem truncLE_neg_one_mem_hrsTilt_heart {E : D} (hE : (t.hrsTilt hTF).heart E) :
     (t.hrsTilt hTF).heart ((t.truncLE (-1)).obj E) := by
@@ -626,6 +693,7 @@ theorem truncLE_neg_one_mem_hrsTilt_heart {E : D} (hE : (t.hrsTilt hTF).heart E)
   let eF := asIso ((t.heartCohomology (-1)).map ((t.truncLEι (-1)).app E))
   exact (t.mem_hrsTilt_heart_iff hTF _).2 ⟨(inferInstance : t.IsGE _ (-1)).ge, h_le_tilt.1,
     h_le_tilt.2, F.prop_of_iso eF.symm hF⟩
+
 /-- For `E` in `(t.hrsTilt hTF).heart`, `(t.truncGE 0).obj E` lies in `(t.hrsTilt hTF).heart`. -/
 theorem truncGE_zero_mem_hrsTilt_heart {E : D} (hE : (t.hrsTilt hTF).heart E) :
     (t.hrsTilt hTF).heart ((t.truncGE 0).obj E) := by
@@ -639,6 +707,7 @@ theorem truncGE_zero_mem_hrsTilt_heart {E : D} (hE : (t.hrsTilt hTF).heart E) :
   let _ : T.IsClosedUnderIsomorphisms := hTF.leftOrthogonal_eq ▸ inferInstance
   exact (t.mem_hrsTilt_heart_iff hTF _).2 ⟨h_ge_tilt.1, (inferInstance : t.IsLE _ 0).le,
     T.prop_of_iso (asIso ((t.heartCohomology 0).map ((t.truncGEπ 0).app E))) hT, h_ge_tilt.2⟩
+
 /-- The canonical short complex `(t.truncLE (-1)).obj E ⟶ E ⟶ (t.truncGE 0).obj E` inside
 `(t.hrsTilt hTF).heart.FullSubcategory` attached to any `E` in the tilted heart. -/
 noncomputable def hrsTiltHeartExtComplex (E : (t.hrsTilt hTF).heart.FullSubcategory) :
@@ -650,6 +719,7 @@ noncomputable def hrsTiltHeartExtComplex (E : (t.hrsTilt hTF).heart.FullSubcateg
     (ObjectProperty.hom_ext _ (comp_distTriang_mor_zero₁₂
       ((t.triangleLEGE (-1) 0 (by lia)).obj E.obj)
       (t.triangleLEGE_distinguished (-1) 0 (by lia) E.obj)))
+
 /-- The canonical `(-1, 0)`-truncation sequence `hrsTiltHeartExtComplex` of any `E` in the tilted
 heart is short exact in `(t.hrsTilt hTF).heart.FullSubcategory`. -/
 theorem hrsTiltHeartExtShortExact (E : (t.hrsTilt hTF).heart.FullSubcategory) :
@@ -657,6 +727,7 @@ theorem hrsTiltHeartExtShortExact (E : (t.hrsTilt hTF).heart.FullSubcategory) :
   ((t.hrsTilt hTF).heart_shortExact_iff_exists_distTriang _).2
     ⟨(t.truncGEδLE (-1) 0 (by lia)).app E.obj,
       t.triangleLEGE_distinguished (-1) 0 (by lia) E.obj⟩
+
 /-- Full heart extension witness for `E` in `(t.hrsTilt hTF).heart`:
 `((t.truncLE (-1)).obj E)⟦-1⟧ ∈ t.heart`, `H^{-1}_t((t.truncLE (-1)).obj E) ≅ H^{-1}_t(E) ∈ F`,
 and `(t.truncGE 0).obj E ≅ ι_t(H^0_t(E))` with `H^0_t(E) ∈ T`. -/
@@ -684,30 +755,38 @@ theorem hrsTilt_heart_extension_witness (E : (t.hrsTilt hTF).heart.FullSubcatego
 `(t.hrsTilt hTF).heart.FullSubcategory`. -/
 def hrsDualTorsion : ObjectProperty (t.hrsTilt hTF).heart.FullSubcategory :=
   fun E ↦ t.le (-1) E.obj
+
 /-- Definitional unfolding of `t.hrsDualTorsion hTF E`. -/
 lemma hrsDualTorsion_def (E : (t.hrsTilt hTF).heart.FullSubcategory) :
     t.hrsDualTorsion hTF E = t.le (-1) E.obj := rfl
+
 /-- Membership characterization for the dual torsion class `t.hrsDualTorsion hTF`. -/
 @[simp, grind =] lemma mem_hrsDualTorsion_iff (E : (t.hrsTilt hTF).heart.FullSubcategory) :
     t.hrsDualTorsion hTF E ↔ t.le (-1) E.obj := Iff.rfl
+
 /-- Dual torsion-free class `F' = {E ∈ A^♯ | E ∈ D^{≥ 0}_t}` in
 `(t.hrsTilt hTF).heart.FullSubcategory`. -/
 def hrsDualTorsionFree : ObjectProperty (t.hrsTilt hTF).heart.FullSubcategory :=
   fun E ↦ t.ge 0 E.obj
+
 /-- Definitional unfolding of `t.hrsDualTorsionFree hTF E`. -/
 lemma hrsDualTorsionFree_def (E : (t.hrsTilt hTF).heart.FullSubcategory) :
     t.hrsDualTorsionFree hTF E = t.ge 0 E.obj := rfl
+
 /-- Membership characterization for the dual torsion-free class `t.hrsDualTorsionFree hTF`. -/
 @[simp, grind =] lemma mem_hrsDualTorsionFree_iff (E : (t.hrsTilt hTF).heart.FullSubcategory) :
     t.hrsDualTorsionFree hTF E ↔ t.ge 0 E.obj := Iff.rfl
+
 /-- `t.hrsDualTorsion hTF` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsHrsDualTorsion :
     (t.hrsDualTorsion hTF).IsClosedUnderIsomorphisms where
   of_iso e h := (t.le (-1)).prop_of_iso ((t.hrsTilt hTF).heart.ι.mapIso e) h
+
 /-- `t.hrsDualTorsionFree hTF` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsHrsDualTorsionFree :
     (t.hrsDualTorsionFree hTF).IsClosedUnderIsomorphisms where
   of_iso e h := (t.ge 0).prop_of_iso ((t.hrsTilt hTF).heart.ι.mapIso e) h
+
 /-- Every object `E` of the tilted heart admits a canonical torsion decomposition with respect to
 `(t.hrsDualTorsion hTF, t.hrsDualTorsionFree hTF)` given by its `(-1, 0)`-truncation sequence. -/
 instance instHasTorsionDecompositionHrsDual :
@@ -717,12 +796,14 @@ instance instHasTorsionDecompositionHrsDual :
     (t.isGE_truncGE_obj E.obj 0 0 le_rfl).ge, (t.hrsTiltHeartExtComplex hTF E).f,
     (t.hrsTiltHeartExtComplex hTF E).g, (t.hrsTiltHeartExtComplex hTF E).zero,
     t.hrsTiltHeartExtShortExact hTF E⟩⟩
+
 /-- `(t.hrsDualTorsion hTF, t.hrsDualTorsionFree hTF)` is a torsion theory on
 `(t.hrsTilt hTF).heart.FullSubcategory`. -/
 theorem torsionTheory_hrsDual :
     Abelian.TorsionTheory (t.hrsDualTorsion hTF) (t.hrsDualTorsionFree hTF) :=
   (Abelian.torsionTheory_iff_hom_eq_zero _ _).2 fun _ _ hX hY f ↦
     ObjectProperty.hom_ext _ (t.zero_of_isLE_of_isGE f.hom (-1) 0 (by lia) ⟨hX⟩ ⟨hY⟩)
+
 /-- **Polishchuk's Involution Theorem**: tilting `t.hrsTilt hTF` at
 `(t.hrsDualTorsion hTF, t.hrsDualTorsionFree hTF)` recovers `t.shift 1`. -/
 @[simp, grind =] theorem hrsTilt_hrsDual :
@@ -768,31 +849,39 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShi
 `(P.tStructure 0).heart.FullSubcategory`. -/
 def heartTorsion (θ : ℝ) : ObjectProperty (P.tStructure 0).heart.FullSubcategory :=
   fun E ↦ P.sliceIoi θ E.obj
+
 /-- Definitional unfolding of `P.heartTorsion θ E`. -/
 lemma heartTorsion_def (θ : ℝ) (E : (P.tStructure 0).heart.FullSubcategory) :
     P.heartTorsion θ E = P.sliceIoi θ E.obj := rfl
+
 /-- Membership characterization for the phase-cut torsion class `P.heartTorsion θ`. -/
 @[simp, grind =] lemma mem_heartTorsion_iff (θ : ℝ) (E : (P.tStructure 0).heart.FullSubcategory) :
     P.heartTorsion θ E ↔ P.sliceIoi θ E.obj := Iff.rfl
+
 /-- Phase-cut torsion-free class `F_θ = {E ∈ P((0, 1]) | E ∈ P(≤ θ)}` on
 `(P.tStructure 0).heart.FullSubcategory`. -/
 def heartTorsionFree (θ : ℝ) : ObjectProperty (P.tStructure 0).heart.FullSubcategory :=
   fun E ↦ P.sliceIic θ E.obj
+
 /-- Definitional unfolding of `P.heartTorsionFree θ E`. -/
 lemma heartTorsionFree_def (θ : ℝ) (E : (P.tStructure 0).heart.FullSubcategory) :
     P.heartTorsionFree θ E = P.sliceIic θ E.obj := rfl
+
 /-- Membership characterization for the phase-cut torsion-free class `P.heartTorsionFree θ`. -/
 @[simp, grind =]
 lemma mem_heartTorsionFree_iff (θ : ℝ) (E : (P.tStructure 0).heart.FullSubcategory) :
     P.heartTorsionFree θ E ↔ P.sliceIic θ E.obj := Iff.rfl
+
 /-- `P.heartTorsion θ` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsHeartTorsion (θ : ℝ) :
     (P.heartTorsion θ).IsClosedUnderIsomorphisms where
   of_iso e h := (P.sliceIoi θ).prop_of_iso ((P.tStructure 0).heart.ι.mapIso e) h
+
 /-- `P.heartTorsionFree θ` is closed under isomorphisms. -/
 instance instIsClosedUnderIsomorphismsHeartTorsionFree (θ : ℝ) :
     (P.heartTorsionFree θ).IsClosedUnderIsomorphisms where
   of_iso e h := (P.sliceIic θ).prop_of_iso ((P.tStructure 0).heart.ι.mapIso e) h
+
 /-- For `θ ∈ [0, 1]`, `(P.heartTorsion θ, P.heartTorsionFree θ)` admits torsion decompositions in
 `(P.tStructure 0).heart.FullSubcategory`. -/
 theorem hasTorsionDecomposition_heart {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
@@ -842,6 +931,7 @@ theorem hasTorsionDecomposition_heart {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ)
       π := ObjectProperty.homMk g
       comp_eq_zero := ObjectProperty.hom_ext _ (comp_distTriang_mor_zero₁₂ (Triangle.mk f g h) hΔ)
       shortExact := ((P.tStructure 0).heart_shortExact_iff_exists_distTriang _).2 ⟨h, hΔ⟩ }⟩
+
 /-- For `θ ∈ [0, 1]`, `(P.heartTorsion θ, P.heartTorsionFree θ)` is a torsion theory on
 `(P.tStructure 0).heart.FullSubcategory`. -/
 theorem torsionTheory_heart {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
@@ -849,6 +939,7 @@ theorem torsionTheory_heart {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
   let _ := P.hasTorsionDecomposition_heart hθ
   exact (Abelian.torsionTheory_iff_hom_eq_zero _ _).2 fun _ _ hX hY f ↦
     ObjectProperty.hom_ext _ (P.hom_eq_zero_of_sliceIoi_sliceIic le_rfl hX hY f.hom)
+
 /-- **Slicing Phase-Cut Tilting Theorem**: for `P : Slicing D` and `θ ∈ [0, 1]`, the
 Happel–Reiten–Smalø tilt of `P.tStructure 0` at `(P.heartTorsion θ, P.heartTorsionFree θ)` equals
 `P.tStructure θ`. -/
@@ -899,17 +990,21 @@ section GradedBoolWitness
 /-- Torsion class `{X | IsZero (X true)}` on `GradedObject Bool (FGModuleCat.{0} ℚ)`. -/
 def gradedBoolTrueZero : ObjectProperty (GradedObject Bool (FGModuleCat.{0} ℚ)) :=
   fun X ↦ IsZero (X true)
+
 /-- Torsion-free class `{X | IsZero (X false)}` on `GradedObject Bool (FGModuleCat.{0} ℚ)`. -/
 def gradedBoolFalseZero : ObjectProperty (GradedObject Bool (FGModuleCat.{0} ℚ)) :=
   fun X ↦ IsZero (X false)
+
 /-- `gradedBoolTrueZero` is closed under isomorphisms. -/
 scoped instance instIsClosedUnderIsomorphismsGradedBoolTrueZero :
     gradedBoolTrueZero.IsClosedUnderIsomorphisms where
   of_iso e h := h.of_iso ((GradedObject.eval true).mapIso e.symm)
+
 /-- `gradedBoolFalseZero` is closed under isomorphisms. -/
 scoped instance instIsClosedUnderIsomorphismsGradedBoolFalseZero :
     gradedBoolFalseZero.IsClosedUnderIsomorphisms where
   of_iso e h := h.of_iso ((GradedObject.eval false).mapIso e.symm)
+
 /-- Every `Bool`-graded finite-dimensional `ℚ`-vector space decomposes canonically into its
 `false`-supported torsion piece and `true`-supported torsion-free piece. -/
 scoped instance instHasTorsionDecompositionGradedBool :
@@ -927,11 +1022,13 @@ scoped instance instHasTorsionDecompositionGradedBool :
         s_g := by funext b; cases b <;> simp [FX, πX]
         id := by funext b; cases b <;> simp [ιX, πX] }
     exact ⟨⟨TX, FX, isZero_zero _, isZero_zero _, ιX, πX, h0, split.shortExact⟩⟩
+
 /-- `(gradedBoolTrueZero, gradedBoolFalseZero)` is a torsion theory on
 `GradedObject Bool (FGModuleCat.{0} ℚ)`. -/
 theorem torsionTheory_gradedBool : TorsionTheory gradedBoolTrueZero gradedBoolFalseZero :=
   (torsionTheory_iff_hom_eq_zero _ _).2 fun _ _ hT hF f ↦ by
     funext b; cases b; exacts [hF.eq_of_tgt (f false) 0, hT.eq_of_src (f true) 0]
+
 /-- Authentic positive and negative witnesses for `TorsionTheory` on
 `GradedObject Bool (FGModuleCat.{0} ℚ)`: `(gradedBoolTrueZero, gradedBoolFalseZero)` is a
 nontrivial torsion theory (neither `⊥` nor `⊤`), while `(⊤, ⊤)` fails `TorsionTheory`. -/
@@ -970,6 +1067,7 @@ private lemma not_mem_tStructure_heart_of_topPhase_le {D : Type u} [Category.{v}
   rintro ⟨⟨T, hT⟩, _⟩
   have hm : 0 < T.length := (Q.tower_length_pos_iff T).2 hX
   linarith [hT ⟨0, hm⟩, Q.topPhase_eq_tower_phase hX T, Q.topPhase_eq_of_slice hX hslice]
+
 /-- Concrete nontrivial phase-cut tilting witness on `boundedDerivedAddCommGrpSlicing` over
 `DerivedCategory.Bounded AddCommGrpCat.{0}`:
 1. Tilting `P.tStructure 0` at `θ = 1 / 2` equals `P.tStructure (1 / 2)` and tilting at `θ = 1`

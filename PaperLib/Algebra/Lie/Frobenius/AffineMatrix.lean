@@ -75,6 +75,7 @@ def toProd : AffineMatrix R n p ≃ Matrix (Fin n) (Fin p) R × Matrix (Fin n) (
   right_inv _ := rfl
 
 @[simp] theorem toProd_apply (x : AffineMatrix R n p) : toProd x = (x.vec, x.mat) := rfl
+
 @[simp] theorem toProd_symm_apply (y : Matrix (Fin n) (Fin p) R × Matrix (Fin n) (Fin n) R) :
     (toProd : AffineMatrix R n p ≃ _).symm y = ⟨y.1, y.2⟩ := rfl
 
@@ -87,19 +88,28 @@ instance instModule [CommRing R] : Module R (AffineMatrix R n p) :=
   { toProd with map_add' _ _ := rfl : AffineMatrix R n p ≃+ _ }.module R
 
 @[simp] theorem zero_vec [AddCommGroup R] : (0 : AffineMatrix R n p).vec = 0 := rfl
+
 @[simp] theorem zero_mat [AddCommGroup R] : (0 : AffineMatrix R n p).mat = 0 := rfl
+
 @[simp] theorem add_vec [AddCommGroup R] (x y : AffineMatrix R n p) :
     (x + y).vec = x.vec + y.vec := rfl
+
 @[simp] theorem add_mat [AddCommGroup R] (x y : AffineMatrix R n p) :
     (x + y).mat = x.mat + y.mat := rfl
+
 @[simp] theorem neg_vec [AddCommGroup R] (x : AffineMatrix R n p) : (-x).vec = -x.vec := rfl
+
 @[simp] theorem neg_mat [AddCommGroup R] (x : AffineMatrix R n p) : (-x).mat = -x.mat := rfl
+
 @[simp] theorem sub_vec [AddCommGroup R] (x y : AffineMatrix R n p) :
     (x - y).vec = x.vec - y.vec := rfl
+
 @[simp] theorem sub_mat [AddCommGroup R] (x y : AffineMatrix R n p) :
     (x - y).mat = x.mat - y.mat := rfl
+
 @[simp] theorem smul_vec [CommRing R] (c : R) (x : AffineMatrix R n p) :
     (c • x).vec = c • x.vec := rfl
+
 @[simp] theorem smul_mat [CommRing R] (c : R) (x : AffineMatrix R n p) :
     (c • x).mat = c • x.mat := rfl
 
@@ -121,6 +131,7 @@ instance instBracket [Ring R] : Bracket (AffineMatrix R n p) (AffineMatrix R n p
 
 @[simp] theorem lie_vec [Ring R] (x y : AffineMatrix R n p) :
     ⁅x, y⁆.vec = x.mat * y.vec - y.mat * x.vec := rfl
+
 @[simp] theorem lie_mat [Ring R] (x y : AffineMatrix R n p) :
     ⁅x, y⁆.mat = x.mat * y.mat - y.mat * x.mat := rfl
 
@@ -153,6 +164,7 @@ def linearEquivProd [CommRing R] :
 
 @[simp] theorem linearEquivProd_apply [CommRing R] (x : AffineMatrix R n p) :
     linearEquivProd R n p x = (x.vec, x.mat) := rfl
+
 @[simp] theorem linearEquivProd_symm_apply [CommRing R]
     (y : Matrix (Fin n) (Fin p) R × Matrix (Fin n) (Fin n) R) :
     (linearEquivProd R n p).symm y = ⟨y.1, y.2⟩ := rfl
@@ -188,12 +200,15 @@ def reindexLieEquiv [CommRing R] {n₁ n₂ : ℕ} (e : Fin n₁ ≃ Fin n₂) :
 @[simp] theorem reindexLieEquiv_apply_vec [CommRing R] {n₁ n₂ : ℕ} (e : Fin n₁ ≃ Fin n₂)
     (x : AffineMatrix R n₁ p) :
     (reindexLieEquiv (R := R) (p := p) e x).vec = x.vec.submatrix e.symm id := rfl
+
 @[simp] theorem reindexLieEquiv_apply_mat [CommRing R] {n₁ n₂ : ℕ} (e : Fin n₁ ≃ Fin n₂)
     (x : AffineMatrix R n₁ p) :
     (reindexLieEquiv (R := R) (p := p) e x).mat = x.mat.submatrix e.symm e.symm := rfl
+
 @[simp] theorem reindexLieEquiv_symm_apply_vec [CommRing R] {n₁ n₂ : ℕ} (e : Fin n₁ ≃ Fin n₂)
     (y : AffineMatrix R n₂ p) :
     ((reindexLieEquiv (R := R) (p := p) e).symm y).vec = y.vec.submatrix e id := rfl
+
 @[simp] theorem reindexLieEquiv_symm_apply_mat [CommRing R] {n₁ n₂ : ℕ} (e : Fin n₁ ≃ Fin n₂)
     (y : AffineMatrix R n₂ p) :
     ((reindexLieEquiv (R := R) (p := p) e).symm y).mat = y.mat.submatrix e e := rfl
@@ -237,6 +252,7 @@ def translationIdealLinearEquiv : ↥(translationIdeal R n p) ≃ₗ[R] Matrix (
 
 @[simp] theorem translationIdealLinearEquiv_apply (x : translationIdeal R n p) :
     translationIdealLinearEquiv R n p x = (x : AffineMatrix R n p).vec := rfl
+
 @[simp] theorem translationIdealLinearEquiv_symm_apply (v : Matrix (Fin n) (Fin p) R) :
     ((translationIdealLinearEquiv R n p).symm v : AffineMatrix R n p) = ⟨v, 0⟩ := rfl
 
@@ -263,6 +279,7 @@ def glSubalgebraEquiv : ↥(glSubalgebra R n p) ≃ₗ⁅R⁆ Matrix (Fin n) (Fi
 
 @[simp] theorem glSubalgebraEquiv_apply (x : glSubalgebra R n p) :
     glSubalgebraEquiv R n p x = (x : AffineMatrix R n p).mat := rfl
+
 @[simp] theorem glSubalgebraEquiv_symm_apply (A : Matrix (Fin n) (Fin n) R) :
     ((glSubalgebraEquiv R n p).symm A : AffineMatrix R n p) = ⟨0, A⟩ := rfl
 
@@ -302,8 +319,10 @@ def semiDirectSumEquiv :
       (glSubalgebra R n p).incl⁆ ↥(glSubalgebra R n p)) :
     semiDirectSumEquiv R n p z = (z.left : AffineMatrix R n p) + (z.right : AffineMatrix R n p) :=
   rfl
+
 @[simp] theorem semiDirectSumEquiv_symm_apply_left (x : AffineMatrix R n p) :
     (((semiDirectSumEquiv R n p).symm x).left : AffineMatrix R n p) = ⟨x.vec, 0⟩ := rfl
+
 @[simp] theorem semiDirectSumEquiv_symm_apply_right (x : AffineMatrix R n p) :
     (((semiDirectSumEquiv R n p).symm x).right : AffineMatrix R n p) = ⟨0, x.mat⟩ := rfl
 
@@ -406,9 +425,11 @@ def dualEquiv :
 
 @[simp] theorem dualEquiv_apply (W : Matrix (Fin p) (Fin n) R) (X : Matrix (Fin n) (Fin n) R) :
     dualEquiv R n p (W, X) = traceFunctional W X := rfl
+
 @[simp] theorem dualEquiv_symm_apply_fst (F : Module.Dual R (AffineMatrix R n p))
     (j : Fin p) (i : Fin n) :
     ((dualEquiv R n p).symm F).1 j i = F ⟨Matrix.single i j 1, 0⟩ := rfl
+
 @[simp] theorem dualEquiv_symm_apply_snd (F : Module.Dual R (AffineMatrix R n p))
     (j i : Fin n) :
     ((dualEquiv R n p).symm F).2 j i = F ⟨0, Matrix.single i j 1⟩ := rfl
@@ -617,6 +638,7 @@ def blockProj (p m : ℕ) : Matrix (Fin p) (Fin p ⊕ Fin m) R :=
 
 @[simp] theorem blockProj_inl (p m : ℕ) (i j : Fin p) :
     blockProj R p m i (Sum.inl j) = if i = j then 1 else 0 := rfl
+
 @[simp] theorem blockProj_inr (p m : ℕ) (i : Fin p) (j : Fin m) :
     blockProj R p m i (Sum.inr j) = 0 := rfl
 
@@ -776,14 +798,19 @@ def canonicalPrincipalMat : (q p : ℕ) → Matrix (Fin (q * p)) (Fin (q * p)) R
       (canonicalPrincipalMat q p + 1)).submatrix (blockStepEquiv q p).symm (blockStepEquiv q p).symm
 
 @[simp] theorem canonicalW_zero (p : ℕ) : canonicalW R 0 p = 0 := rfl
+
 @[simp] theorem canonicalW_succ (q p : ℕ) :
     canonicalW R (q + 1) p = (blockProj R p (q * p)).submatrix id (blockStepEquiv q p).symm := rfl
+
 @[simp] theorem canonicalX_zero (p : ℕ) : canonicalX R 0 p = 0 := rfl
+
 @[simp] theorem canonicalX_succ (q p : ℕ) :
     canonicalX R (q + 1) p =
       (Matrix.fromBlocks 0 (canonicalW R q p) 0 (canonicalX R q p)).submatrix
         (blockStepEquiv q p).symm (blockStepEquiv q p).symm := rfl
+
 @[simp] theorem canonicalPrincipalMat_zero (p : ℕ) : canonicalPrincipalMat R 0 p = 0 := rfl
+
 @[simp] theorem canonicalPrincipalMat_succ (q p : ℕ) :
     canonicalPrincipalMat R (q + 1) p =
       (Matrix.fromBlocks (1 : Matrix (Fin p) (Fin p) R) 0 0
@@ -802,6 +829,7 @@ def canonicalFunctional (q p : ℕ) : Module.Dual R (AffineMatrix R (q * p) p) :
 def canonicalPrincipal (q p : ℕ) : AffineMatrix R (q * p) p := ⟨0, canonicalPrincipalMat R q p⟩
 
 @[simp] theorem canonicalPrincipal_vec (q p : ℕ) : (canonicalPrincipal R q p).vec = 0 := rfl
+
 @[simp] theorem canonicalPrincipal_mat (q p : ℕ) :
     (canonicalPrincipal R q p).mat = canonicalPrincipalMat R q p := rfl
 

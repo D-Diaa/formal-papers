@@ -63,6 +63,7 @@ section CumulativeRanks
 /-- The cumulative rank `R(r, N) = ∑_{n = 0}^N r(n)` of a degree-indexed rank sequence `r : ℕ → ℕ`
 up to truncation bound `N`. -/
 @[expose] def cumulativeRank (r : ℕ → ℕ) (N : ℕ) : ℕ := ∑ n ∈ Finset.range (N + 1), r n
+
 /-- Definitional expansion of `PaperLib.cumulativeRank`. -/
 theorem cumulativeRank_def (r : ℕ → ℕ) (N : ℕ) :
     cumulativeRank r N = ∑ n ∈ Finset.range (N + 1), r n := rfl
@@ -216,6 +217,7 @@ section GrowthPredicates
 /-- A rank sequence `r : ℕ → ℕ` is *elliptic* (or of *bounded support*) if there exists a degree
 bound `D` above which `r` vanishes identically. -/
 @[expose] def IsEllipticRank (r : ℕ → ℕ) : Prop := ∃ D : ℕ, ∀ n : ℕ, D < n → r n = 0
+
 /-- Definitional characterization of `PaperLib.IsEllipticRank`. -/
 @[grind =] theorem isEllipticRank_iff (r : ℕ → ℕ) :
     IsEllipticRank r ↔ ∃ D : ℕ, ∀ n : ℕ, D < n → r n = 0 := Iff.rfl
@@ -676,6 +678,7 @@ theorem cumulativeRank_binaryExpRank_add_two (N : ℕ) :
     have hpos : 1 ≤ 2 ^ (N + 1) := Nat.one_le_pow (N + 1) 2 (by omega)
     have hpow : 2 ^ (N + 1 + 1) = 2 ^ (N + 1) + 2 ^ (N + 1) := by ring
     omega
+
 private theorem mul_lt_two_pow_sub_one (C m : ℕ) :
     C * (2 * C + m + 4) < 2 ^ (2 * C + m + 3) - 1 := by
   induction m with
@@ -917,6 +920,7 @@ theorem halperin_finsupp_evenCumulativeRank_le_and_eq_iff (K : Type*) [DivisionR
   exact ⟨hevN, hoddN,
     halperin_evenCumulativeRank_le_oddCumulativeRank hnonneg h0 ha hb hrel hD hevD hoddD hN,
     halperin_evenCumulativeRank_eq_oddCumulativeRank_iff c hnonneg h0 ha hb hrel hD hevD hoddD hN⟩
+
 private theorem finrank_finsupp_unit_nat (R : Type*) [CommRing R] [Nontrivial R] (d n : ℕ) :
     Module.finrank R ((InternalGrading.finsupp R (fun _ : Unit ↦ (d : ℤ))).piece (n : ℤ)) =
       if n = d then 1 else 0 := by
@@ -929,6 +933,7 @@ private theorem finrank_finsupp_unit_nat (R : Type*) [CommRing R] [Nontrivial R]
     simp
   · have : IsEmpty { i : Unit // (d : ℤ) = (n : ℤ) } := ⟨fun ⟨_, hp⟩ ↦ h (by omega)⟩
     exact Nat.card_eq_zero.mpr (Or.inl inferInstance)
+
 private theorem finrank_prod_finsupp_unit_nat (R : Type*) [CommRing R] [Nontrivial R]
     (d₁ d₂ : ℤ) {a b : ℕ} (ha : d₁ = (a : ℤ)) (hb : d₂ = (b : ℤ)) (n : ℕ) :
     Module.finrank R
@@ -946,6 +951,7 @@ private theorem finrank_prod_finsupp_unit_nat (R : Type*) [CommRing R] [Nontrivi
     Module.Finite.of_basis (InternalGrading.finsuppPieceBasis R (fun _ : Unit ↦ (b : ℤ)) (n : ℤ))
   rw [InternalGrading.prod_piece, (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod,
     finrank_finsupp_unit_nat, finrank_finsupp_unit_nat]
+
 private theorem evenCumulativeRank_ite_single {d N : ℕ} (hd : d ≤ N) :
     evenCumulativeRank (fun n ↦ if n = d then 1 else 0) N = if Even d then 1 else 0 := by
   rw [evenCumulativeRank_def]
@@ -960,6 +966,7 @@ private theorem evenCumulativeRank_ite_single {d N : ℕ} (hd : d ≤ N) :
     · intro n hn
       have hne : n ≠ d := fun h ↦ hev (h ▸ (Finset.mem_filter.mp hn).2)
       simp [hne]
+
 private theorem oddCumulativeRank_ite_single {d N : ℕ} (hd : d ≤ N) :
     oddCumulativeRank (fun n ↦ if n = d then 1 else 0) N = if Odd d then 1 else 0 := by
   rw [oddCumulativeRank_def]
@@ -984,6 +991,7 @@ private theorem finrank_oddSphereGrading_eq (m : ℕ) :
   rw [SignedSym.oddSphereGrading_def]
   exact (show (2 * (m : ℤ) + 1) = ((2 * m + 1 : ℕ) : ℤ) by omega) ▸
     finrank_finsupp_unit_nat R (2 * m + 1) n
+
 private theorem finrank_evenSphereGrading_eq {m : ℕ} (hm : 1 ≤ m) :
     (fun n : ℕ ↦ Module.finrank R
         (((SignedSym.evenSphereEvenGrading R m).prod
@@ -991,6 +999,7 @@ private theorem finrank_evenSphereGrading_eq {m : ℕ} (hm : 1 ≤ m) :
       (fun n ↦ if n = 2 * m then 1 else 0) + (fun n ↦ if n = 4 * m - 1 then 1 else 0) :=
   funext fun n ↦
     finrank_prod_finsupp_unit_nat R (2 * (m : ℤ)) (4 * (m : ℤ) - 1) (by omega) (by omega) n
+
 private theorem finrank_complexProjGrading_eq (n : ℕ) :
     (fun k : ℕ ↦ Module.finrank R
         (((SignedSym.complexProjEvenGrading R).prod
@@ -998,6 +1007,7 @@ private theorem finrank_complexProjGrading_eq (n : ℕ) :
       (fun k ↦ if k = 2 then 1 else 0) + (fun k ↦ if k = 2 * n + 1 then 1 else 0) :=
   funext fun k ↦
     finrank_prod_finsupp_unit_nat R 2 (2 * (n : ℤ) + 1) (by omega) (by omega) k
+
 private theorem finrank_infiniteComplexProjGrading_eq :
     (fun n : ℕ ↦ Module.finrank R ((SignedSym.infiniteComplexProjGrading R).piece (n : ℤ))) =
       fun n ↦ if n = 2 then 1 else 0 := by

@@ -67,9 +67,13 @@ theorem IteratedGradientHS.ofHS_injective :
   fun _ _ ↦ IteratedGradientHS.ext
 
 instance (j : ℕ) : Zero (IteratedGradientHS E j) := ⟨⟨0⟩⟩
+
 instance (j : ℕ) : Add (IteratedGradientHS E j) := ⟨fun X Y ↦ ⟨X.ofHS + Y.ofHS⟩⟩
+
 instance (j : ℕ) : Neg (IteratedGradientHS E j) := ⟨fun X ↦ ⟨-X.ofHS⟩⟩
+
 instance (j : ℕ) : Sub (IteratedGradientHS E j) := ⟨fun X Y ↦ ⟨X.ofHS - Y.ofHS⟩⟩
+
 instance {M : Type*} [SMul M (IteratedGradient E j)] :
     SMul M (IteratedGradientHS E j) := ⟨fun c X ↦ ⟨c • X.ofHS⟩⟩
 
@@ -85,24 +89,33 @@ instance (j : ℕ) : Module ℝ (IteratedGradientHS E j) :=
 
 @[simp] theorem IteratedGradientHS.ofHS_zero :
     (0 : IteratedGradientHS E j).ofHS = 0 := by rfl
+
 @[simp] theorem IteratedGradientHS.ofHS_add (X Y : IteratedGradientHS E j) :
     (X + Y).ofHS = X.ofHS + Y.ofHS := by rfl
+
 @[simp] theorem IteratedGradientHS.ofHS_neg (X : IteratedGradientHS E j) :
     (-X).ofHS = -X.ofHS := by rfl
+
 @[simp] theorem IteratedGradientHS.ofHS_sub (X Y : IteratedGradientHS E j) :
     (X - Y).ofHS = X.ofHS - Y.ofHS := by rfl
+
 @[simp] theorem IteratedGradientHS.ofHS_smul (c : ℝ) (X : IteratedGradientHS E j) :
     (c • X).ofHS = c • X.ofHS := by rfl
+
 @[simp] theorem IteratedGradientHS.toHS_zero :
     IteratedGradientHS.toHS (0 : IteratedGradient E j) = 0 := by rfl
+
 @[simp] theorem IteratedGradientHS.toHS_add (A B : IteratedGradient E j) :
     IteratedGradientHS.toHS (A + B) = IteratedGradientHS.toHS A + IteratedGradientHS.toHS B := by
   rfl
+
 @[simp] theorem IteratedGradientHS.toHS_neg (A : IteratedGradient E j) :
     IteratedGradientHS.toHS (-A) = -IteratedGradientHS.toHS A := by rfl
+
 @[simp] theorem IteratedGradientHS.toHS_sub (A B : IteratedGradient E j) :
     IteratedGradientHS.toHS (A - B) = IteratedGradientHS.toHS A - IteratedGradientHS.toHS B := by
   rfl
+
 @[simp] theorem IteratedGradientHS.toHS_smul (c : ℝ) (A : IteratedGradient E j) :
     IteratedGradientHS.toHS (c • A) = c • IteratedGradientHS.toHS A := by
   apply IteratedGradientHS.ext; rfl

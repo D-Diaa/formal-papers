@@ -1238,7 +1238,9 @@ end StratifiedANOVA
 section Witnesses
 
 private def fin3Pair01 : Finset (Fin 3) := {0, 1}
+
 private def fin3Pair02 : Finset (Fin 3) := {0, 2}
+
 private def fin3Pair12 : Finset (Fin 3) := {1, 2}
 
 private def fin3UnequalProb (S : Finset (Fin 3)) : ℝ :=

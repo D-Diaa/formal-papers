@@ -130,8 +130,10 @@ theorem KCode.decodeTotal_eq_zero_or_encode (e : ℕ) :
 
 private def decodeOptCode (n : ℕ) : ℕ :=
   match KCode.decode n with | none => 0 | some c => c.encode + 1
+
 private def decodeDeps (n : ℕ) : List ℕ :=
   if n.unpair.1 = 0 then [] else [n.unpair.2, n.unpair.2.unpair.1, n.unpair.2.unpair.2]
+
 private def decodeStep (n : ℕ) (xs : List ℕ) : Option ℕ :=
   let t := n.unpair.1; let b := n.unpair.2
   let d₀ := xs.getD 0 0; let d₁ := xs.getD 1 0; let d₂ := xs.getD 2 0
@@ -142,11 +144,13 @@ private def decodeStep (n : ℕ) (xs : List ℕ) : Option ℕ :=
     else if b = 0 then
       if t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 9 then Nat.pair t 0 + 1 else 0
     else 0
+
 private theorem primrec_decodeDeps : Primrec decodeDeps := by
   have ht := Primrec.fst.comp Primrec.unpair; have hb := Primrec.snd.comp Primrec.unpair
   exact Primrec.ite (Primrec.eq.comp ht (.const 0)) (.const []) <|
     Primrec.list_cons.comp hb (Primrec.list_cons.comp (Primrec.fst.comp (Primrec.unpair.comp hb))
       (Primrec.list_cons.comp (Primrec.snd.comp (Primrec.unpair.comp hb)) (.const [])))
+
 private theorem primrec₂_decodeStep : Primrec₂ decodeStep := by
   have ht : Primrec (fun p : ℕ × List ℕ ↦ p.1.unpair.1) :=
     Primrec.fst.comp (Primrec.unpair.comp Primrec.fst)
@@ -167,6 +171,7 @@ private theorem primrec₂_decodeStep : Primrec₂ decodeStep := by
     Primrec.ite (Primrec.eq.comp hb (.const 0)) (Primrec.ite ((htag 0).or ((htag 1).or ((htag 2).or
       ((htag 3).or ((htag 4).or (htag 9)))))) (Primrec.succ.comp (Primrec₂.natPair.comp ht
         (.const 0))) (.const 0)) (.const 0)
+
 private theorem decodeStep_eq (n : ℕ) :
     decodeStep n ((decodeDeps n).map decodeOptCode) = some (decodeOptCode n) := by
   dsimp only [decodeStep, decodeDeps, decodeOptCode]; conv_rhs => rw [KCode.decode]; dsimp only
@@ -191,6 +196,7 @@ private theorem decodeStep_eq (n : ℕ) :
   · rcases h09 with ht | ht | ht | ht | ht | ht <;> simp [ht, KCode.encode]
   · simp only [not_or] at h09; rcases h09 with ⟨h0, h1, h2, h3, h4, h9⟩
     simp [h0, h1, h2, h3, h4, h9]
+
 private theorem primrec_decodeOptCode : Primrec decodeOptCode := by
   refine Primrec.nat_omega_rec' decodeOptCode Primrec.id primrec_decodeDeps primrec₂_decodeStep
     ?_ decodeStep_eq
@@ -208,8 +214,10 @@ instance KCode.instPrimcodable : Primcodable KCode where
 
 /-- `KCode.encode` is primitive recursive. -/
 theorem KCode.primrec_encode : Primrec KCode.encode := Primrec.encode (α := KCode)
+
 /-- `KCode.decode` is primitive recursive. -/
 theorem KCode.primrec_decode : Primrec KCode.decode := Primrec.decode (α := KCode)
+
 /-- `KCode.decodeTotal` is primitive recursive. -/
 theorem KCode.primrec_decodeTotal : Primrec KCode.decodeTotal :=
   Primrec.option_getD.comp KCode.primrec_decode (Primrec.const KCode.zero)
@@ -295,10 +303,12 @@ def KStageEvalStep (Fbase : (ℕ → ℕ) → ℕ) (α : Ordinal.{0})
 /-- Staged S1–S9 evaluation relation relative to `Fbase` up to ordinal stage `α`. -/
 noncomputable def KStageEval (Fbase : (ℕ → ℕ) → ℕ) : Ordinal.{0} → ℕ → ℕ → ℕ → Prop :=
   WellFounded.fix wellFounded_lt (KStageEvalStep Fbase)
+
 /-- Unfolding equation for `KStageEval` via `WellFounded.fix_eq`. -/
 theorem KStageEval_eq (Fbase : (ℕ → ℕ) → ℕ) (α : Ordinal.{0}) :
     KStageEval Fbase α = KStageEvalStep Fbase α (fun β _ ↦ KStageEval Fbase β) :=
   WellFounded.fix_eq wellFounded_lt (KStageEvalStep Fbase) α
+
 private theorem kStageEval_of_step {Fbase : (ℕ → ℕ) → ℕ} {α : Ordinal.{0}} {e x y : ℕ}
     (h : KStageEvalStep Fbase α (fun β _ ↦ KStageEval Fbase β) e x y) :
     KStageEval Fbase α e x y := by rw [KStageEval_eq]; exact h
@@ -361,8 +371,10 @@ theorem KStageEval.det_two {Fbase : (ℕ → ℕ) → ℕ} {α₁ α₂ : Ordina
 /-- The canonical self-consistent injective oracle `kStageInj Fbase`. -/
 noncomputable def kStageInj (Fbase : (ℕ → ℕ) → ℕ) (g : ℕ → ℕ) : ℕ :=
   kStageMinPair ω₁ (fun β _ ↦ KStageEval Fbase β) g
+
 /-- Staged Kleene S1–S9 evaluation at stage `ω₁` relative to `Fbase` and `kStageInj Fbase`. -/
 noncomputable def KEval (Fbase : (ℕ → ℕ) → ℕ) (e x y : ℕ) : Prop := KStageEval Fbase ω₁ e x y
+
 /-- Determinacy of `KEval`. -/
 theorem KEval.det {Fbase : (ℕ → ℕ) → ℕ} {e x y₁ y₂ : ℕ}
     (h₁ : KEval Fbase e x y₁) (h₂ : KEval Fbase e x y₂) : y₁ = y₂ := KStageEval.det h₁ h₂
@@ -474,52 +486,64 @@ private theorem kTree_cases_aux {e x y : ℕ} (h : KTree Fbase Finj e x y) :
 theorem KTree.zero_iff {e x y : ℕ} (he : KCode.decodeTotal e = .zero) :
     KTree Fbase Finj e x y ↔ y = 0 :=
   ⟨fun h ↦ by simpa [he] using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.zero he⟩
+
 /-- Inversion lemma for `KTree` at `KCode.succ`. -/
 @[simp] theorem KTree.succ_iff {x y : ℕ} : KTree Fbase Finj KCode.succ.encode x y ↔ y = x + 1 :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.succ⟩
+
 /-- Inversion lemma for `KTree` at `KCode.left`. -/
 @[simp] theorem KTree.left_iff {x y : ℕ} :
     KTree Fbase Finj KCode.left.encode x y ↔ y = x.unpair.1 :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.left⟩
+
 /-- Inversion lemma for `KTree` at `KCode.right`. -/
 @[simp] theorem KTree.right_iff {x y : ℕ} :
     KTree Fbase Finj KCode.right.encode x y ↔ y = x.unpair.2 :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.right⟩
+
 /-- Inversion lemma for `KTree` at `KCode.id`. -/
 @[simp] theorem KTree.id_iff {x y : ℕ} : KTree Fbase Finj KCode.id.encode x y ↔ y = x :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.id⟩
+
 /-- Inversion lemma for `KTree` at `KCode.const n`. -/
 @[simp] theorem KTree.const_iff {n x y : ℕ} : KTree Fbase Finj (KCode.const n).encode x y ↔ y = n :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun hy ↦ hy ▸ KTree.const⟩
+
 /-- Inversion lemma for `KTree` at `KCode.pair c₁ c₂`. -/
 theorem KTree.pair_iff {c₁ c₂ : KCode} {x y : ℕ} :
     KTree Fbase Finj (KCode.pair c₁ c₂).encode x y ↔ ∃ y₁ y₂,
       KTree Fbase Finj c₁.encode x y₁ ∧ KTree Fbase Finj c₂.encode x y₂ ∧ y = Nat.pair y₁ y₂ :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun ⟨_, _, h₁, h₂, hy⟩ ↦ hy ▸ KTree.pair h₁ h₂⟩
+
 /-- Inversion lemma for `KTree` at `KCode.comp c₁ c₂`. -/
 theorem KTree.comp_iff {c₁ c₂ : KCode} {x y : ℕ} :
     KTree Fbase Finj (KCode.comp c₁ c₂).encode x y ↔
       ∃ z, KTree Fbase Finj c₂.encode x z ∧ KTree Fbase Finj c₁.encode z y :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun ⟨_, h₁, h₂⟩ ↦ KTree.comp h₁ h₂⟩
+
 /-- Inversion lemma for `KTree` at `KCode.prec c₁ c₂` in the zero step. -/
 theorem KTree.prec_zero_iff {c₁ c₂ : KCode} {a y : ℕ} :
     KTree Fbase Finj (KCode.prec c₁ c₂).encode (Nat.pair a 0) y ↔ KTree Fbase Finj c₁.encode a y :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, KTree.prec_zero⟩
+
 /-- Inversion lemma for `KTree` at `KCode.prec c₁ c₂` in the successor step. -/
 theorem KTree.prec_succ_iff {c₁ c₂ : KCode} {a k y : ℕ} :
     KTree Fbase Finj (KCode.prec c₁ c₂).encode (Nat.pair a (k + 1)) y ↔
       ∃ r, KTree Fbase Finj (KCode.prec c₁ c₂).encode (Nat.pair a k) r ∧
         KTree Fbase Finj c₂.encode (Nat.pair a (Nat.pair k r)) y :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun ⟨_, h₁, h₂⟩ ↦ KTree.prec_succ h₁ h₂⟩
+
 /-- Inversion lemma for `KTree` at `KCode.s9`. -/
 theorem KTree.s9_iff {x y : ℕ} :
     KTree Fbase Finj KCode.s9.encode x y ↔ KTree Fbase Finj x.unpair.1 x.unpair.2 y :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, KTree.s9_unpair⟩
+
 /-- Inversion lemma for `KTree` at `KCode.s8Base c`. -/
 theorem KTree.s8Base_iff {c : KCode} {x y : ℕ} :
     KTree Fbase Finj (KCode.s8Base c).encode x y ↔
       ∃ g : ℕ → ℕ, (∀ k : ℕ, KTree Fbase Finj c.encode (Nat.pair x k) (g k)) ∧ y = Fbase g :=
   ⟨fun h ↦ by simpa using kTree_cases_aux h, fun ⟨_, hg, hy⟩ ↦ hy ▸ KTree.s8Base hg⟩
+
 /-- Inversion lemma for `KTree` at `KCode.s8Inj c`. -/
 theorem KTree.s8Inj_iff {c : KCode} {x y : ℕ} :
     KTree Fbase Finj (KCode.s8Inj c).encode x y ↔
@@ -620,6 +644,7 @@ theorem kTree_iff_kEval {Fbase : (ℕ → ℕ) → ℕ} {e x y : ℕ} :
     KTree Fbase (kStageInj Fbase) e x y ↔ KEval Fbase e x y :=
   ⟨kTree_to_kEval, fun h ↦
     let ⟨_, hβ, hb⟩ := kEval_iff_exists_stage.mp h; kStageEval_to_kTree hβ hb⟩
+
 /-- Equivalence between `KTree Fbase (kStageInj Fbase)` and existence of a stage `β < ω₁`. -/
 theorem kTree_iff_exists_stage {Fbase : (ℕ → ℕ) → ℕ} {e x y : ℕ} :
     KTree Fbase (kStageInj Fbase) e x y ↔ ∃ β < ω₁, KStageEval Fbase β e x y :=

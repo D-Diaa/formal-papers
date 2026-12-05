@@ -95,6 +95,7 @@ its unique remainder modulo the monic polynomial `P`. -/
 @[simp, grind =] lemma quotientSpanEquivFin_mk_apply {P : R[X]} (hP : P.Monic) (Q : R[X])
     (i : Fin P.natDegree) :
     quotientSpanEquivFin hP (Ideal.Quotient.mk (Ideal.span {P}) Q) i = (Q %ₘ P).coeff i.1 := rfl
+
 @[simp, grind =] lemma quotientSpanEquivFin_symm_apply {P : R[X]} (hP : P.Monic)
     (v : Fin P.natDegree → R) : (quotientSpanEquivFin hP).symm v =
       Ideal.Quotient.mk (Ideal.span {P}) (∑ i : Fin P.natDegree, C (v i) * X ^ i.1) := rfl
@@ -119,9 +120,11 @@ theorem quotientSpanEquivFin_mk_X_pow {P : R[X]} (hP : P.Monic) (j : Fin P.natDe
 
 @[simp, grind =] lemma mulXLinearMap_apply (P : R[X]) (x : R[X] ⧸ Ideal.span {P}) :
     mulXLinearMap P x = (X : R[X]) • x := rfl
+
 lemma mulXLinearMap_mk (P Q : R[X]) :
     mulXLinearMap P (Ideal.Quotient.mk (Ideal.span {P}) Q) =
       Ideal.Quotient.mk (Ideal.span {P}) (X * Q) := rfl
+
 lemma mulXLinearMap_pow_apply (P : R[X]) (n : ℕ) (x : R[X] ⧸ Ideal.span {P}) :
     (mulXLinearMap P ^ n) x = (X ^ n : R[X]) • x := by rw [mulXLinearMap, ← map_pow]; rfl
 
@@ -213,8 +216,10 @@ theorem isUnit_quotient_mk_X_iff (P : R[X]) :
   obtain ⟨Q, rfl⟩ := Ideal.Quotient.mk_surjective x
   change (quotientSpanXUnit h0 : R[X] ⧸ Ideal.span {P}) • Ideal.Quotient.mk (Ideal.span {P}) Q = _
   rw [smul_eq_mul, val_quotientSpanXUnit]; rfl
+
 @[simp] lemma toLinearMap_mulXLinearEquiv {P : R[X]} (h0 : IsUnit (P.coeff 0)) :
     (mulXLinearEquiv h0).toLinearMap = mulXLinearMap P := LinearMap.ext (mulXLinearEquiv_apply h0)
+
 @[simp] lemma mulXLinearEquiv_symm_apply {P : R[X]} (h0 : IsUnit (P.coeff 0))
     (x : R[X] ⧸ Ideal.span {P}) :
     (mulXLinearEquiv h0).symm x = (↑(quotientSpanXUnit h0)⁻¹ : R[X] ⧸ Ideal.span {P}) * x := rfl
@@ -400,8 +405,10 @@ variable {φ : _root_.Module.End K V} {s : ℕ} {P : Fin s → K[X]} {e : Fin s 
 
 lemma IsPrimaryFrobeniusDecomp.monic (h : IsPrimaryFrobeniusDecomp φ P e) (i : Fin s) :
     (P i).Monic := h.1 i
+
 lemma IsPrimaryFrobeniusDecomp.irreducible (h : IsPrimaryFrobeniusDecomp φ P e) (i : Fin s) :
     Irreducible (P i) := h.2.1 i
+
 lemma IsPrimaryFrobeniusDecomp.pos (h : IsPrimaryFrobeniusDecomp φ P e) (i : Fin s) :
     0 < e i := h.2.2.1 i
 
@@ -910,6 +917,7 @@ variable {S : Type*} [CommRing S]
 
 @[simp] lemma quotientEndAlgEquiv_apply (f : S[X])
     (Φ : _root_.Module.End S[X] (S[X] ⧸ Ideal.span {f})) : quotientEndAlgEquiv f Φ = Φ 1 := rfl
+
 @[simp] lemma quotientEndAlgEquiv_symm_apply (f : S[X])
     (a x : S[X] ⧸ Ideal.span {f}) : (quotientEndAlgEquiv f).symm a x = x * a := rfl
 
@@ -923,6 +931,7 @@ variable {S : Type*} [CommRing S]
 @[simp] lemma val_quotientLinearEquivMulEquivUnits_apply (f : S[X])
     (E : (S[X] ⧸ Ideal.span {f}) ≃ₗ[S[X]] (S[X] ⧸ Ideal.span {f})) :
     (quotientLinearEquivMulEquivUnits f E : S[X] ⧸ Ideal.span {f}) = E 1 := rfl
+
 @[simp] lemma quotientLinearEquivMulEquivUnits_symm_apply (f : S[X])
     (u : (S[X] ⧸ Ideal.span {f})ˣ) (x : S[X] ⧸ Ideal.span {f}) :
     (quotientLinearEquivMulEquivUnits f).symm u x = x * (u : S[X] ⧸ Ideal.span {f}) := rfl

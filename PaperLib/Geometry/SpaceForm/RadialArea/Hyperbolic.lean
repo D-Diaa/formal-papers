@@ -52,23 +52,30 @@ local notation "S₁" => Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1
 
 private lemma ne_zero_of_mem_unit_sphere (u : S₁) : (u : E) ≠ 0 := fun h0 ↦ by
   have h1 := norm_eq_of_mem_sphere u; simp [h0] at h1
+
 private lemma hasDerivAt_tanh (x : ℝ) : HasDerivAt Real.tanh (1 / Real.cosh x ^ 2) x := by
   rw [show Real.tanh = fun y ↦ Real.sinh y / Real.cosh y from funext Real.tanh_eq_sinh_div_cosh]
   exact ((Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x) (Real.cosh_pos x).ne').congr_deriv
     (by have := Real.cosh_sq_sub_sinh_sq x; field_simp [(Real.cosh_pos x).ne']; linarith)
+
 private lemma monotone_tanh : Monotone Real.tanh :=
   monotone_of_deriv_nonneg (fun x ↦ (hasDerivAt_tanh x).differentiableAt)
     fun x ↦ by rw [(hasDerivAt_tanh x).deriv]; positivity
+
 private lemma toSphere_univ_lt_top : (volume : Measure E).toSphere univ < ⊤ := by
   rw [TauCeti.toSphere_volume_apply_univ]; exact ENNReal.ofReal_lt_top
+
 private lemma norm_smul_sphere {r : ℝ} (hr : 0 ≤ r) (u : S₁) : ‖r • (u : E)‖ = r := by
   rw [norm_smul, Real.norm_of_nonneg hr, norm_eq_of_mem_sphere u, mul_one]
+
 private lemma tanh_nonneg_of_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Real.tanh x := by
   rw [Real.tanh_eq_sinh_div_cosh]
   exact div_nonneg (Real.sinh_nonneg_iff.mpr hx) (Real.cosh_pos x).le
+
 private lemma one_sub_tanh_sq (x : ℝ) : 1 - Real.tanh x ^ 2 = (Real.cosh x ^ 2)⁻¹ := by
   rw [Real.tanh_eq_sinh_div_cosh, div_pow]
   have := Real.cosh_sq_sub_sinh_sq x; field_simp [(Real.cosh_pos x).ne']; linarith
+
 private lemma continuous_curvatureSine_neg {c : ℝ} (hc : c < 0) :
     Continuous (curvatureSine c) := by
   rw [show curvatureSine c = fun t ↦ Real.sinh (Real.sqrt (-c) * t) / Real.sqrt (-c) from

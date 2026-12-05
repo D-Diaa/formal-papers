@@ -100,35 +100,41 @@ variable {m n k R : Type*} [Ring R] [Fintype m] [Fintype k] [DecidableEq m]
 def constrainedPinv (A_dag : Matrix n m R) (X_til : Matrix n k R) (B_til : Matrix m k R)
     (B_bul : Matrix k m R) : Matrix n m R :=
   A_dag * (1 - B_til * B_bul) + X_til * B_bul
+
 /-- Definitional expansion of `Matrix.constrainedPinv`. -/
 theorem constrainedPinv_def (A_dag : Matrix n m R) (X_til : Matrix n k R)
     (B_til : Matrix m k R) (B_bul : Matrix k m R) :
     constrainedPinv A_dag X_til B_til B_bul =
       A_dag * (1 - B_til * B_bul) + X_til * B_bul := by rfl
+
 /-- When `A_dag = 0`, `constrainedPinv` reduces to `X_til * B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_left (X_til : Matrix n k R) (B_til : Matrix m k R)
     (B_bul : Matrix k m R) :
     constrainedPinv (0 : Matrix n m R) X_til B_til B_bul = X_til * B_bul := by
   simp [constrainedPinv_def]
+
 /-- When `X_til = 0`, `constrainedPinv` reduces to `A_dag * (1 - B_til * B_bul)`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_mid (A_dag : Matrix n m R) (B_til : Matrix m k R)
     (B_bul : Matrix k m R) :
     constrainedPinv A_dag (0 : Matrix n k R) B_til B_bul = A_dag * (1 - B_til * B_bul) := by
   simp [constrainedPinv_def]
+
 /-- When `B_til = 0`, `constrainedPinv` reduces to `A_dag + X_til * B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_rhs (A_dag : Matrix n m R) (X_til : Matrix n k R)
     (B_bul : Matrix k m R) :
     constrainedPinv A_dag X_til (0 : Matrix m k R) B_bul = A_dag + X_til * B_bul := by
   simp [constrainedPinv_def]
+
 /-- When `B_bul = 0`, `constrainedPinv` reduces to the baseline `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_right (A_dag : Matrix n m R) (X_til : Matrix n k R)
     (B_til : Matrix m k R) :
     constrainedPinv A_dag X_til B_til (0 : Matrix k m R) = A_dag := by
   simp [constrainedPinv_def]
+
 /-- When `X_til = A_dag * B_til`, the constrained generalized pseudoinverse equals `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_eq_self_of_mul (A_dag : Matrix n m R) (B_til : Matrix m k R)
@@ -136,6 +142,7 @@ theorem constrainedPinv_eq_self_of_mul (A_dag : Matrix n m R) (B_til : Matrix m 
     constrainedPinv A_dag (A_dag * B_til) B_til B_bul = A_dag := by
   rw [constrainedPinv_def, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_assoc A_dag B_til B_bul,
     sub_add_cancel]
+
 /-- Vector action of `Matrix.constrainedPinv` on `y : m → R`. -/
 @[simp, grind =]
 theorem constrainedPinv_mulVec (A_dag : Matrix n m R) (X_til : Matrix n k R)
@@ -162,6 +169,7 @@ theorem mul_eq_one_of_isInnerInverse_of_mulVec_injective
     apply hinj; rw [mulVec_mulVec, ← Matrix.mul_assoc, hB.mul_mul_eq_self, one_mulVec]
   simpa only [mulVec_single, one_mulVec, col_apply, smul_eq_mul, Pi.smul_apply, op_smul_eq_mul,
     mul_one, Pi.single_apply, eq_comm, one_apply] using congrArg (fun v : k → R ↦ v i) hcol
+
 /-- Over a semiring `R`, if `G` is an inner `{1}`-inverse of `B : Matrix m k R` and `B.mulVec` is
 injective, then `G` is an outer `{2}`-inverse of `B`. -/
 theorem isOuterInverse_of_isInnerInverse_of_mulVec_injective
@@ -169,12 +177,14 @@ theorem isOuterInverse_of_isInnerInverse_of_mulVec_injective
     (hB : B.IsInnerInverse G) (hinj : Function.Injective B.mulVec) : B.IsOuterInverse G := by
   classical
   rw [isOuterInverse_iff, mul_eq_one_of_isInnerInverse_of_mulVec_injective hB hinj, Matrix.one_mul]
+
 /-- Over a semiring `R`, if `G` is an inner `{1}`-inverse of `B : Matrix m k R` and `B.mulVec` is
 injective, then `G` is a reflexive `{1,2}`-inverse of `B`. -/
 theorem isReflexiveInverse_of_isInnerInverse_of_mulVec_injective
     {m k R : Type*} [Semiring R] [Fintype m] [Fintype k] {B : Matrix m k R} {G : Matrix k m R}
     (hB : B.IsInnerInverse G) (hinj : Function.Injective B.mulVec) : B.IsReflexiveInverse G :=
   ⟨hB, isOuterInverse_of_isInnerInverse_of_mulVec_injective hB hinj⟩
+
 /-- Over a commutative semiring `R` with `OrzechProperty R` (in particular any field), if
 `B : Matrix m k R` has full column rank `B.rank = Fintype.card k` and `B.IsInnerInverse G`, then
 `G * B = 1`. -/
@@ -184,6 +194,7 @@ theorem mul_eq_one_of_isInnerInverse_of_rank_eq
     (hB : B.IsInnerInverse G) (hrank : B.rank = Fintype.card k) : G * B = 1 :=
   mul_eq_one_of_isInnerInverse_of_mulVec_injective hB
     ((rank_eq_card_iff_mulVec_injective (B := B)).mp hrank)
+
 /-- If `A * X_til = B_til`, `B_bul` is an inner `{1}`-inverse of `B_til`, and `B_til.mulVec` is
 injective, then `X_til * B_bul` is an outer `{2}`-inverse of `A`. -/
 theorem isOuterInverse_mul_of_isInnerInverse
@@ -197,6 +208,7 @@ theorem isOuterInverse_mul_of_isInnerInverse
   calc (X_til * B_bul) * A * (X_til * B_bul)
       = X_til * (B_bul * (A * X_til)) * B_bul := by simp only [Matrix.mul_assoc]
     _ = X_til * B_bul := by rw [hAX, hBB, Matrix.mul_one]
+
 /-- Over any commutative semiring `R` satisfying `StrongRankCondition R` (in particular any field),
 if `Fintype.card k < A.rank`, then `X_til * B_bul` cannot be an inner `{1}`-inverse of `A`. -/
 theorem not_isInnerInverse_mul_of_card_lt_rank
@@ -230,6 +242,7 @@ theorem mul_constrainedPinv {A : Matrix m n R} {A_dag : Matrix n m R} {X_til : M
     _ = A * A_dag - (A * A_dag * B_til) * B_bul + B_til * B_bul := by
           rw [Matrix.mul_sub, Matrix.mul_one, hAX, Matrix.mul_assoc (A * A_dag) B_til B_bul]
     _ = A * A_dag := by rw [hAA_B, sub_add_cancel]
+
 /-- Over a ring `R`, if `A_dag` is an inner `{1}`-inverse of `A` and `A * X_til = B_til`, then
 `constrainedPinv A_dag X_til B_til B_bul` is also an inner `{1}`-inverse of `A`. -/
 theorem isInnerInverse_constrainedPinv {A : Matrix m n R} {A_dag : Matrix n m R}
@@ -237,6 +250,7 @@ theorem isInnerInverse_constrainedPinv {A : Matrix m n R} {A_dag : Matrix n m R}
     (hA : A.IsInnerInverse A_dag) (hAX : A * X_til = B_til) :
     A.IsInnerInverse (constrainedPinv A_dag X_til B_til B_bul) := by
   rw [isInnerInverse_iff, mul_constrainedPinv B_bul hA hAX, hA.mul_mul_eq_self]
+
 /-- Over a star-ring `R`, if `A_dag` is a least-squares `{1,3}`-inverse of `A` and
 `A * X_til = B_til`, then `constrainedPinv A_dag X_til B_til B_bul` remains a least-squares
 `{1,3}`-inverse of `A`. -/
@@ -246,6 +260,7 @@ theorem isLeastSquaresInverse_constrainedPinv [StarRing R] {A : Matrix m n R}
     A.IsLeastSquaresInverse (constrainedPinv A_dag X_til B_til B_bul) :=
   ⟨isInnerInverse_constrainedPinv B_bul hA.isInnerInverse hAX,
     by rw [mul_constrainedPinv B_bul hA.isInnerInverse hAX]; exact hA.isHermitian_mul_left⟩
+
 /-- Exact solution reconstruction for `A *ᵥ x`: under `A.IsInnerInverse A_dag` and
 `A * X_til = B_til`, `A *ᵥ (constrainedPinv A_dag X_til B_til B_bul *ᵥ (A *ᵥ x)) = A *ᵥ x`. -/
 theorem mulVec_constrainedPinv_mulVec {A : Matrix m n R} {A_dag : Matrix n m R}
@@ -283,6 +298,7 @@ theorem constrainedPinv_mul_eq_of_mul_eq_one [DecidableEq k]
     _ = A_dag * (B_til - B_til * (B_bul * B_til)) + X_til * (B_bul * B_til) := by
           rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc]
     _ = X_til := by rw [hB, Matrix.mul_one, sub_self, Matrix.mul_zero, zero_add, Matrix.mul_one]
+
 /-- Exact constraint interpolation: whenever `B_til.IsInnerInverse B_bul` and `B_til.mulVec` is
 injective, `constrainedPinv A_dag X_til B_til B_bul * B_til = X_til`. -/
 theorem constrainedPinv_mul_eq (A_dag : Matrix n m R) (X_til : Matrix n k R)
@@ -292,12 +308,14 @@ theorem constrainedPinv_mul_eq (A_dag : Matrix n m R) (X_til : Matrix n k R)
   classical
   exact constrainedPinv_mul_eq_of_mul_eq_one A_dag X_til
     (mul_eq_one_of_isInnerInverse_of_mulVec_injective hB hinj)
+
 /-- Vector form of exact constraint interpolation under `B_bul * B_til = 1`. -/
 theorem constrainedPinv_mulVec_mul_eq_of_mul_eq_one [DecidableEq k]
     (A_dag : Matrix n m R) (X_til : Matrix n k R) {B_til : Matrix m k R} {B_bul : Matrix k m R}
     (hB : B_bul * B_til = 1) (z : k → R) :
     constrainedPinv A_dag X_til B_til B_bul *ᵥ (B_til *ᵥ z) = X_til *ᵥ z := by
   rw [mulVec_mulVec, constrainedPinv_mul_eq_of_mul_eq_one A_dag X_til hB]
+
 /-- Vector form of exact constraint interpolation: whenever `B_til.IsInnerInverse B_bul` and
 `B_til.mulVec` is injective, `constrainedPinv A_dag X_til B_til B_bul *ᵥ (B_til *ᵥ z) = X_til *ᵥ z`
 for all `z : k → R`. -/
@@ -306,6 +324,7 @@ theorem constrainedPinv_mulVec_mul_eq (A_dag : Matrix n m R) (X_til : Matrix n k
     (hB : B_til.IsInnerInverse B_bul) (hinj : Function.Injective B_til.mulVec) (z : k → R) :
     constrainedPinv A_dag X_til B_til B_bul *ᵥ (B_til *ᵥ z) = X_til *ᵥ z := by
   rw [mulVec_mulVec, constrainedPinv_mul_eq A_dag X_til hB hinj]
+
 /-- Columnwise exact constraint interpolation: each `B_til.col j` maps to `X_til.col j`. -/
 theorem constrainedPinv_mulVec_col (A_dag : Matrix n m R) (X_til : Matrix n k R)
     {B_til : Matrix m k R} {B_bul : Matrix k m R}
@@ -349,6 +368,7 @@ theorem rank_le_rank_constrainedPinv
     (B_bul : Matrix k m R) (hA : A.IsInnerInverse A_dag) (hAX : A * X_til = B_til) :
     A.rank ≤ (constrainedPinv A_dag X_til B_til B_bul).rank :=
   (isInnerInverse_constrainedPinv B_bul hA hAX).rank_le
+
 /-- When `G : Matrix n m R` annihilates `B_til` (`G * B_til = 0`), the constrained update reduces
 to `constrainedPinv G X_til B_til B_bul = G + X_til * B_bul`. -/
 theorem constrainedPinv_eq_add_of_mul_eq_zero
@@ -357,6 +377,7 @@ theorem constrainedPinv_eq_add_of_mul_eq_zero
     (hG : G * B_til = 0) : constrainedPinv G X_til B_til B_bul = G + X_til * B_bul := by
   rw [constrainedPinv_def, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, hG,
     Matrix.zero_mul, sub_zero]
+
 /-- When `G * B_til = 0` and `B_bul * B_til = 1`, right multiplication by `1 - B_til * B_bul`
 recovers `G` from `constrainedPinv G X_til B_til B_bul`. -/
 theorem constrainedPinv_mul_one_sub_eq_of_mul_eq_zero
@@ -368,6 +389,7 @@ theorem constrainedPinv_mul_one_sub_eq_of_mul_eq_zero
     Matrix.mul_one, ← Matrix.mul_assoc G B_til B_bul, hG, Matrix.zero_mul, sub_zero,
     Matrix.mul_sub, Matrix.mul_one, Matrix.mul_assoc X_til B_bul (B_til * B_bul),
     ← Matrix.mul_assoc B_bul B_til B_bul, hB, Matrix.one_mul, sub_self, add_zero]
+
 /-- Over a commutative ring `R`, when `G * B_til = 0` and `B_bul * B_til = 1`, the range of
 `constrainedPinv G X_til B_til B_bul` equals
 `LinearMap.range G.mulVecLin ⊔ LinearMap.range X_til.mulVecLin`. -/
@@ -389,6 +411,7 @@ theorem range_mulVecLin_constrainedPinv
   · rintro _ ⟨z, rfl⟩
     refine ⟨B_til *ᵥ z, ?_⟩
     rw [mulVecLin_apply, constrainedPinv_mulVec_mul_eq_of_mul_eq_one G X_til hB z]; rfl
+
 /-- **Additive rank enhancement.** Over a field `K`, if `G * B_til = 0`, `B_bul * B_til = 1`, and
 the column ranges of `G` and `X_til` are disjoint, then
 `(constrainedPinv G X_til B_til B_bul).rank = G.rank + X_til.rank`. -/
@@ -402,6 +425,7 @@ theorem rank_constrainedPinv_eq_add
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq
     (LinearMap.range G.mulVecLin) (LinearMap.range X_til.mulVecLin)
   rw [hdisj.eq_bot, finrank_bot, add_zero] at hsum; exact hsum
+
 /-- **Strict rank enhancement.** Under the hypotheses of `rank_constrainedPinv_eq_add`, if
 `X_til ≠ 0`, then `G.rank < (constrainedPinv G X_til B_til B_bul).rank`. -/
 theorem rank_lt_rank_constrainedPinv
@@ -443,35 +467,42 @@ variable {R M N K : Type*} [Semiring R]
 def constrainedPinv (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M) (B_til : K →ₗ[R] N)
     (B_bul : N →ₗ[R] K) : N →ₗ[R] M :=
   A_dag ∘ₗ (LinearMap.id - B_til ∘ₗ B_bul) + X_til ∘ₗ B_bul
+
 /-- Definitional composition formula for `LinearMap.constrainedPinv`. -/
 theorem constrainedPinv_def (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M) (B_til : K →ₗ[R] N)
     (B_bul : N →ₗ[R] K) :
     constrainedPinv A_dag X_til B_til B_bul =
       A_dag ∘ₗ (LinearMap.id - B_til ∘ₗ B_bul) + X_til ∘ₗ B_bul := by rfl
+
 /-- Pointwise evaluation of `LinearMap.constrainedPinv`. -/
 @[simp, grind =]
 theorem constrainedPinv_apply (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M) (B_til : K →ₗ[R] N)
     (B_bul : N →ₗ[R] K) (y : N) :
     constrainedPinv A_dag X_til B_til B_bul y =
       A_dag (y - B_til (B_bul y)) + X_til (B_bul y) := by rfl
+
 /-- When `A_dag = 0`, `LinearMap.constrainedPinv` reduces to `X_til ∘ₗ B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_left (X_til : K →ₗ[R] M) (B_til : K →ₗ[R] N) (B_bul : N →ₗ[R] K) :
     constrainedPinv (0 : N →ₗ[R] M) X_til B_til B_bul = X_til ∘ₗ B_bul := by ext y; simp
+
 /-- When `X_til = 0`, `LinearMap.constrainedPinv` reduces to
 `A_dag ∘ₗ (LinearMap.id - B_til ∘ₗ B_bul)`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_mid (A_dag : N →ₗ[R] M) (B_til : K →ₗ[R] N) (B_bul : N →ₗ[R] K) :
     constrainedPinv A_dag (0 : K →ₗ[R] M) B_til B_bul =
       A_dag ∘ₗ (LinearMap.id - B_til ∘ₗ B_bul) := by ext y; simp
+
 /-- When `B_til = 0`, `LinearMap.constrainedPinv` reduces to `A_dag + X_til ∘ₗ B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_rhs (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M) (B_bul : N →ₗ[R] K) :
     constrainedPinv A_dag X_til (0 : K →ₗ[R] N) B_bul = A_dag + X_til ∘ₗ B_bul := by ext y; simp
+
 /-- When `B_bul = 0`, `LinearMap.constrainedPinv` reduces to `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_right (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M) (B_til : K →ₗ[R] N) :
     constrainedPinv A_dag X_til B_til (0 : N →ₗ[R] K) = A_dag := by ext y; simp
+
 /-- When `X_til = A_dag ∘ₗ B_til`, `LinearMap.constrainedPinv` equals `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_eq_self_of_comp (A_dag : N →ₗ[R] M) (B_til : K →ₗ[R] N)
@@ -490,6 +521,7 @@ theorem comp_constrainedPinv {A : M →ₗ[R] N} {A_dag : N →ₗ[R] M} {X_til 
   have hAA_B : A (A_dag (B_til (B_bul y))) = B_til (B_bul y) := by
     rw [← hAXy, hA.apply_apply_apply]
   simp [map_add, map_sub, hAA_B, hAXy, sub_add_cancel]
+
 /-- Inner-inverse preservation: if `A.IsInnerInverse A_dag` and `A ∘ₗ X_til = B_til`, then
 `A.IsInnerInverse (constrainedPinv A_dag X_til B_til B_bul)`. -/
 theorem isInnerInverse_constrainedPinv {A : M →ₗ[R] N} {A_dag : N →ₗ[R] M} {X_til : K →ₗ[R] M}
@@ -498,6 +530,7 @@ theorem isInnerInverse_constrainedPinv {A : M →ₗ[R] N} {A_dag : N →ₗ[R] 
     A.IsInnerInverse (constrainedPinv A_dag X_til B_til B_bul) := by
   rw [isInnerInverse_iff, ← LinearMap.comp_assoc, comp_constrainedPinv B_bul hA hAX,
     LinearMap.comp_assoc, hA.comp_comp_eq_self]
+
 /-- Outer-inverse criterion for `X_til ∘ₗ B_bul`: if `A ∘ₗ X_til = B_til`,
 `B_til.IsInnerInverse B_bul`, and `B_til` is injective, then `(X_til ∘ₗ B_bul).IsInnerInverse A`
 (meaning `(X_til ∘ₗ B_bul) ∘ₗ A ∘ₗ (X_til ∘ₗ B_bul) = X_til ∘ₗ B_bul`). -/
@@ -511,11 +544,13 @@ theorem isOuterInverse_comp_of_isInnerInverse {A : M →ₗ[R] N} {X_til : K →
     rw [← LinearMap.comp_apply (f := A) (g := X_til), hAX]
     exact LinearMap.congr_fun hBB (B_bul y)
   simp only [comp_apply, h1]
+
 /-- Exact constraint interpolation under a left inverse `B_bul ∘ₗ B_til = LinearMap.id`. -/
 theorem constrainedPinv_comp_eq_of_comp_eq_id (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M)
     {B_til : K →ₗ[R] N} {B_bul : N →ₗ[R] K} (hB : B_bul ∘ₗ B_til = LinearMap.id) :
     constrainedPinv A_dag X_til B_til B_bul ∘ₗ B_til = X_til := by
   ext z; have hz : B_bul (B_til z) = z := LinearMap.congr_fun hB z; simp [hz]
+
 /-- Exact constraint interpolation: whenever `B_til.IsInnerInverse B_bul` and `B_til` is
 injective, `constrainedPinv A_dag X_til B_til B_bul ∘ₗ B_til = X_til`. -/
 theorem constrainedPinv_comp_eq (A_dag : N →ₗ[R] M) (X_til : K →ₗ[R] M)
@@ -568,17 +603,20 @@ variable {𝕜 H₁ H₂ K : Type*} [Ring 𝕜]
 def constrainedPinv (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁) (B_til : K →L[𝕜] H₂)
     (B_bul : H₂ →L[𝕜] K) : H₂ →L[𝕜] H₁ :=
   A_dag.comp (ContinuousLinearMap.id 𝕜 H₂ - B_til.comp B_bul) + X_til.comp B_bul
+
 /-- Definitional composition formula for `ContinuousLinearMap.constrainedPinv`. -/
 theorem constrainedPinv_def (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁)
     (B_til : K →L[𝕜] H₂) (B_bul : H₂ →L[𝕜] K) :
     constrainedPinv A_dag X_til B_til B_bul =
       A_dag.comp (ContinuousLinearMap.id 𝕜 H₂ - B_til.comp B_bul) + X_til.comp B_bul := by rfl
+
 /-- Pointwise evaluation of `ContinuousLinearMap.constrainedPinv`. -/
 @[simp, grind =]
 theorem constrainedPinv_apply (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁)
     (B_til : K →L[𝕜] H₂) (B_bul : H₂ →L[𝕜] K) (y : H₂) :
     constrainedPinv A_dag X_til B_til B_bul y =
       A_dag (y - B_til (B_bul y)) + X_til (B_bul y) := by rfl
+
 /-- The underlying `LinearMap` of `ContinuousLinearMap.constrainedPinv` is
 `LinearMap.constrainedPinv`. -/
 @[simp]
@@ -587,11 +625,13 @@ theorem toLinearMap_constrainedPinv (A_dag : H₂ →L[𝕜] H₁) (X_til : K �
     (constrainedPinv A_dag X_til B_til B_bul : H₂ →ₗ[𝕜] H₁) =
       LinearMap.constrainedPinv (A_dag : H₂ →ₗ[𝕜] H₁) (X_til : K →ₗ[𝕜] H₁)
         (B_til : K →ₗ[𝕜] H₂) (B_bul : H₂ →ₗ[𝕜] K) := by ext y; rfl
+
 /-- When `A_dag = 0`, `ContinuousLinearMap.constrainedPinv` reduces to `X_til.comp B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_left (X_til : K →L[𝕜] H₁) (B_til : K →L[𝕜] H₂)
     (B_bul : H₂ →L[𝕜] K) :
     constrainedPinv (0 : H₂ →L[𝕜] H₁) X_til B_til B_bul = X_til.comp B_bul := by ext y; simp
+
 /-- When `X_til = 0`, `ContinuousLinearMap.constrainedPinv` reduces to
 `A_dag.comp (id - B_til.comp B_bul)`. -/
 @[simp, grind =]
@@ -599,16 +639,19 @@ theorem constrainedPinv_zero_mid (A_dag : H₂ →L[𝕜] H₁) (B_til : K →L[
     (B_bul : H₂ →L[𝕜] K) :
     constrainedPinv A_dag (0 : K →L[𝕜] H₁) B_til B_bul =
       A_dag.comp (ContinuousLinearMap.id 𝕜 H₂ - B_til.comp B_bul) := by ext y; simp
+
 /-- When `B_til = 0`, `ContinuousLinearMap.constrainedPinv` equals `A_dag + X_til.comp B_bul`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_rhs (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁)
     (B_bul : H₂ →L[𝕜] K) :
     constrainedPinv A_dag X_til (0 : K →L[𝕜] H₂) B_bul = A_dag + X_til.comp B_bul := by ext y; simp
+
 /-- When `B_bul = 0`, `ContinuousLinearMap.constrainedPinv` reduces to `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_zero_right (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁)
     (B_til : K →L[𝕜] H₂) :
     constrainedPinv A_dag X_til B_til (0 : H₂ →L[𝕜] K) = A_dag := by ext y; simp
+
 /-- When `X_til = A_dag.comp B_til`, `ContinuousLinearMap.constrainedPinv` equals `A_dag`. -/
 @[simp, grind =]
 theorem constrainedPinv_eq_self_of_comp (A_dag : H₂ →L[𝕜] H₁) (B_til : K →L[𝕜] H₂)
@@ -630,6 +673,7 @@ theorem comp_constrainedPinv {A : H₁ →L[𝕜] H₂} {A_dag : H₂ →L[𝕜]
   rw [toLinearMap_comp, toLinearMap_constrainedPinv, toLinearMap_comp]
   exact LinearMap.comp_constrainedPinv (B_bul : H₂ →ₗ[𝕜] K) hA
     (by simpa only [toLinearMap_comp] using congrArg ContinuousLinearMap.toLinearMap hAX)
+
 /-- Inner `{1}`-inverse preservation for bounded linear operators. -/
 theorem isInnerInverse_constrainedPinv {A : H₁ →L[𝕜] H₂} {A_dag : H₂ →L[𝕜] H₁}
     {X_til : K →L[𝕜] H₁} {B_til : K →L[𝕜] H₂} (B_bul : H₂ →L[𝕜] K)
@@ -640,6 +684,7 @@ theorem isInnerInverse_constrainedPinv {A : H₁ →L[𝕜] H₂} {A_dag : H₂ 
   rw [toLinearMap_constrainedPinv]
   exact LinearMap.isInnerInverse_constrainedPinv (B_bul : H₂ →ₗ[𝕜] K) hA
     (by simpa only [toLinearMap_comp] using congrArg ContinuousLinearMap.toLinearMap hAX)
+
 /-- Exact bounded-operator constraint interpolation under a left inverse
 `B_bul.comp B_til = ContinuousLinearMap.id 𝕜 K`. -/
 theorem constrainedPinv_comp_eq_of_comp_eq_id (A_dag : H₂ →L[𝕜] H₁) (X_til : K →L[𝕜] H₁)
@@ -652,6 +697,7 @@ theorem constrainedPinv_comp_eq_of_comp_eq_id (A_dag : H₂ →L[𝕜] H₁) (X_
   rw [toLinearMap_comp, toLinearMap_constrainedPinv]
   exact LinearMap.constrainedPinv_comp_eq_of_comp_eq_id (A_dag : H₂ →ₗ[𝕜] H₁)
     (X_til : K →ₗ[𝕜] H₁) hB'
+
 /-- Exact bounded-operator constraint interpolation: whenever `B_bul` is an inner `{1}`-inverse
 of `B_til` and `B_til` is injective,
 `(constrainedPinv A_dag X_til B_til B_bul).comp B_til = X_til`. -/
@@ -684,6 +730,7 @@ theorem comp_constrainedPinv_moorePenrose
   have h1 : LinearMap.IsInnerInverse (A : H₁ →ₗ[𝕜] H₂) (A.moorePenrose hA : H₂ →ₗ[𝕜] H₁) :=
     (A.isMoorePenroseInverse_moorePenrose hA).comp_comp_self
   rw [comp_constrainedPinv B_bul h1 hAX, A.comp_moorePenrose_eq_starProjection_range hA]
+
 /-- Every output `constrainedPinv (A.moorePenrose hA) X_til B_til B_bul y` of the Moore–Penrose
 constrained update under `A.comp X_til = B_til` is a least-squares minimizer of `z ↦ ‖A z - y‖`. -/
 theorem constrainedPinv_moorePenrose_isLeastSquares
@@ -697,6 +744,7 @@ theorem constrainedPinv_moorePenrose_isLeastSquares
       A.range.starProjection y :=
     DFunLike.congr_fun (comp_constrainedPinv_moorePenrose A hA B_bul hAX) y
   exact (A.norm_sub_le_iff_apply_eq_starProjection _ y).mpr hproj z
+
 /-- **Hilbert-space Moore–Penrose constrained pseudoinverse.** Given closed-range operators
 `A : H₁ →L[𝕜] H₂` and `B_til : K →L[𝕜] H₂` between complete Hilbert spaces with
 `A.comp X_til = B_til` and `Function.Injective B_til`, setting
@@ -737,14 +785,17 @@ private lemma finTwoThree_mul_A_dag :
     Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]] * Matrix.of ![![(1 : ℝ), 1], ![0, 0], ![0, 0]] =
       Matrix.of ![![(1 : ℝ), 1], ![0, 0]] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+
 private lemma finTwoThree_mul_X_til :
     Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]] * Matrix.of ![![(1 : ℝ)], ![1], ![0]] =
       Matrix.of ![![(1 : ℝ)], ![0]] := by
   ext i j; fin_cases i <;> (fin_cases j; simp [Matrix.mul_apply, Fin.sum_univ_three])
+
 private lemma finTwoThree_not_outer (C : Matrix (Fin 3) (Fin 2) ℝ)
     (h11 : (C * Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]] * C) 1 1 ≠ C 1 1) :
     ¬ IsOuterInverse (Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]]) C := fun h ↦
   h11 (congrArg (fun M : Matrix (Fin 3) (Fin 2) ℝ ↦ M 1 1) h.mul_mul_eq_right)
+
 private lemma finTwoThree_not_minNorm (C : Matrix (Fin 3) (Fin 2) ℝ)
     (h10 : (C * Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]]) 1 0 ≠
       star ((C * Matrix.of ![![(1 : ℝ), 0, 0], ![0, 0, 0]]) 0 1)) :
@@ -786,6 +837,7 @@ private theorem constrainedPinv_fin_two_three_witness :
   have hNePinv : C ≠ A.pinv := fun heq ↦ hNotLS (heq ▸ isLeastSquaresInverse_pinv A)
   exact ⟨hInnerDag, hAX, hBB, isInnerInverse_constrainedPinv B_bul hInnerDag hAX,
     constrainedPinv_mul_eq_of_mul_eq_one A_dag X_til hBB, hNotOuter, hNotLS, hNotMN, hNePinv⟩
+
 /-- Companion `2 × 3` real witness starting from the true Moore–Penrose pseudoinverse `A.pinv`:
 `constrainedPinv A.pinv X_til B_til B_bul` preserves Penrose `{1,3}` and exact interpolation while
 failing `{2}` and `{4}` (so `C ≠ A.pinv`). -/
@@ -821,6 +873,7 @@ private theorem constrainedPinv_pinv_fin_two_three_witness :
   have hNePinv : C ≠ A.pinv := fun heq ↦ hNotMN (heq ▸ isMinNormInverse_pinv A)
   exact ⟨hAX, hBB, isLeastSquaresInverse_constrainedPinv B_bul (isLeastSquaresInverse_pinv A) hAX,
     constrainedPinv_mul_eq_of_mul_eq_one A.pinv X_til hBB, hNotOuter, hNotMN, hNePinv⟩
+
 /-- Concrete `2 × 2` witness with `k = Fin 1 < 2 = A.rank` where `X_til * B_bul` satisfies
 Penrose `{2}` (`A.IsOuterInverse`) while failing Penrose `{1}` (`¬ A.IsInnerInverse`). -/
 theorem isOuterInverse_mul_not_isInnerInverse_fin_two :
@@ -844,6 +897,7 @@ theorem isOuterInverse_mul_not_isInnerInverse_fin_two :
     rw [Matrix.rank_one, Fintype.card_fin]; norm_num
   exact ⟨hAX, hB, hinj, hcard, isOuterInverse_mul_of_isInnerInverse hAX hB hinj,
     not_isInnerInverse_mul_of_card_lt_rank A X_til B_bul hcard⟩
+
 /-- Concrete `2 × 2` rank-enhancement witness: `G` is a rank-`1` truncated inverse satisfying
 `G * B_til = 0`, `B_bul * B_til = 1`, and disjoint range from `X_til`, and
 `(constrainedPinv G X_til B_til B_bul).rank = 2 > 1 = G.rank`. -/

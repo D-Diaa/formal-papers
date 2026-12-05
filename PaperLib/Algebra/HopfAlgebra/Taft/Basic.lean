@@ -105,22 +105,28 @@ variable {R : Type u} [CommRing R] {n : ℕ} [NeZero n] {q : R} {hq : IsPrimitiv
 
 /-- Zero element of `HopfAlgebra.TaftHopf R n q hq`. -/
 instance instZero : Zero (TaftHopf R n q hq) := ⟨⟨fun _ ↦ 0⟩⟩
+
 /-- Coordinatewise addition on `HopfAlgebra.TaftHopf R n q hq`. -/
 instance instAdd : Add (TaftHopf R n q hq) := ⟨fun a b ↦ ⟨fun p ↦ a.coeff p + b.coeff p⟩⟩
+
 /-- Coordinatewise negation on `HopfAlgebra.TaftHopf R n q hq`. -/
 instance instNeg : Neg (TaftHopf R n q hq) := ⟨fun a ↦ ⟨fun p ↦ -a.coeff p⟩⟩
+
 /-- Coordinatewise subtraction on `HopfAlgebra.TaftHopf R n q hq`. -/
 instance instSub : Sub (TaftHopf R n q hq) := ⟨fun a b ↦ ⟨fun p ↦ a.coeff p - b.coeff p⟩⟩
 
 /-- Coordinate of `0` in `HopfAlgebra.TaftHopf R n q hq`. -/
 @[simp, grind =] theorem zero_coeff (p : ZMod n × Fin n) :
     (0 : TaftHopf R n q hq).coeff p = 0 := rfl
+
 /-- Coordinate of `a + b` in `HopfAlgebra.TaftHopf R n q hq`. -/
 @[simp, grind =] theorem add_coeff (a b : TaftHopf R n q hq) (p : ZMod n × Fin n) :
     (a + b).coeff p = a.coeff p + b.coeff p := rfl
+
 /-- Coordinate of `-a` in `HopfAlgebra.TaftHopf R n q hq`. -/
 @[simp, grind =] theorem neg_coeff (a : TaftHopf R n q hq) (p : ZMod n × Fin n) :
     (-a).coeff p = -a.coeff p := rfl
+
 /-- Coordinate of `a - b` in `HopfAlgebra.TaftHopf R n q hq`. -/
 @[simp, grind =] theorem sub_coeff (a b : TaftHopf R n q hq) (p : ZMod n × Fin n) :
     (a - b).coeff p = a.coeff p - b.coeff p := rfl
@@ -199,9 +205,11 @@ def coordEquiv : TaftHopf R n q hq ≃ₗ[R] (ZMod n × Fin n → R) where
 
 /-- Definitional action of `coordEquiv` on an element of `HopfAlgebra.TaftHopf R n q hq`. -/
 theorem coordEquiv_def (a : TaftHopf R n q hq) : coordEquiv a = a.coeff := rfl
+
 /-- Pointwise evaluation of `coordEquiv` on `a : TaftHopf R n q hq`. -/
 @[simp, grind =] theorem coordEquiv_apply (a : TaftHopf R n q hq) (p : ZMod n × Fin n) :
     coordEquiv a p = a.coeff p := rfl
+
 /-- Inverse evaluation of `coordEquiv.symm` on `f : ZMod n × Fin n → R`. -/
 @[simp, grind =] theorem coordEquiv_symm_apply (f : ZMod n × Fin n → R) :
     (coordEquiv (hq := hq)).symm f = ⟨f⟩ := rfl
@@ -353,6 +361,7 @@ private lemma pow_mod_of_pow_eq_one {A : Type*} [Monoid A] {m : ℕ} {G : A}
   conv_rhs => rw [← Nat.div_add_mod k m, pow_add, pow_mul, hG, one_pow, one_mul]
 
 private lemma mul_zero_aux (a : TaftHopf R n q hq) : a * 0 = 0 := by ext p; simp [mul_coeff]
+
 private lemma zero_mul_aux (a : TaftHopf R n q hq) : 0 * a = 0 := by ext p; simp [mul_coeff]
 
 private lemma left_distrib_aux (a b c : TaftHopf R n q hq) : a * (b + c) = a * b + a * c := by
@@ -459,6 +468,7 @@ def x : TaftHopf R n q hq := if h : 1 < n then basisElem 0 ⟨1, h⟩ else 0
 
 /-- Definitional expression for the generator `g`. -/
 theorem g_def : (g : TaftHopf R n q hq) = basisElem 1 ⟨0, NeZero.pos n⟩ := rfl
+
 /-- Definitional expression for the generator `x`. -/
 theorem x_def : (x : TaftHopf R n q hq) = if h : 1 < n then basisElem 0 ⟨1, h⟩ else 0 := rfl
 
@@ -521,6 +531,7 @@ def gUnit : (TaftHopf R n q hq)ˣ where
 
 /-- Underlying element of `gUnit` is `g`. -/
 @[simp, grind =] theorem val_gUnit : (gUnit (hq := hq) : TaftHopf R n q hq) = g := rfl
+
 /-- Underlying element of `gUnit⁻¹` is `g ^ (n - 1)`. -/
 @[simp, grind =] theorem val_inv_gUnit :
     (↑(gUnit (hq := hq))⁻¹ : TaftHopf R n q hq) = g ^ (n - 1) := rfl
@@ -658,9 +669,11 @@ def counitAlgHom : TaftHopf R n q hq →ₐ[R] R :=
 /-- Definitional evaluation of `counitAlgHom` via `liftLinearMap`. -/
 theorem counitAlgHom_def (a : TaftHopf R n q hq) :
     counitAlgHom a = liftLinearMap (hq := hq) (1 : R) 0 a := rfl
+
 /-- `counitAlgHom` evaluates to `1` on `g`. -/
 @[simp, grind =] theorem counitAlgHom_g : counitAlgHom (g : TaftHopf R n q hq) = 1 :=
   liftAlgHom_g _ _ _ _ _
+
 /-- `counitAlgHom` evaluates to `0` on `x`. -/
 @[simp, grind =] theorem counitAlgHom_x : counitAlgHom (x : TaftHopf R n q hq) = 0 :=
   liftAlgHom_x _ _ _ _ _
@@ -743,17 +756,21 @@ def antipodeLinearMap : TaftHopf R n q hq →ₗ[R] TaftHopf R n q hq :=
 /-- Definitional expression for `HopfAlgebra.TaftHopf.antipodeLinearMap`. -/
 theorem antipodeLinearMap_def (a : TaftHopf R n q hq) :
     antipodeLinearMap a = MulOpposite.unop (antipodeOpAlgHom a) := rfl
+
 /-- `antipodeLinearMap` preserves `1`. -/
 @[simp, grind =] theorem antipodeLinearMap_one :
     antipodeLinearMap (1 : TaftHopf R n q hq) = 1 := by simp [antipodeLinearMap_def]
+
 /-- `antipodeLinearMap` is anti-multiplicative: $S(a b) = S(b) S(a)$. -/
 theorem antipodeLinearMap_mul (a b : TaftHopf R n q hq) :
     antipodeLinearMap (a * b) = antipodeLinearMap b * antipodeLinearMap a := by
   simp [antipodeLinearMap_def, MulOpposite.unop_mul]
+
 /-- `antipodeLinearMap` maps `g` to `g ^ (n - 1)`. -/
 @[simp, grind =] theorem antipodeLinearMap_g :
     antipodeLinearMap (g : TaftHopf R n q hq) = g ^ (n - 1) := by
   simp [antipodeLinearMap_def, antipodeOpAlgHom]
+
 /-- `antipodeLinearMap` maps `x` to `-(g ^ (n - 1) * x)`. -/
 @[simp, grind =] theorem antipodeLinearMap_x :
     antipodeLinearMap (x : TaftHopf R n q hq) = -(g ^ (n - 1) * x) := by
@@ -879,11 +896,14 @@ noncomputable instance instBialgebra : Bialgebra R (TaftHopf R n q hq) :=
 /-- Comultiplication of `g` in `HopfAlgebra.TaftHopf R n q hq` is `g ⊗ₜ[R] g`. -/
 @[simp, grind =] theorem comul_g :
     comul (R := R) (g : TaftHopf R n q hq) = g ⊗ₜ[R] g := comulAlgHom_g
+
 /-- Comultiplication of `x` in `HopfAlgebra.TaftHopf R n q hq` is `g ⊗ₜ[R] x + x ⊗ₜ[R] 1`. -/
 @[simp, grind =] theorem comul_x :
     comul (R := R) (x : TaftHopf R n q hq) = g ⊗ₜ[R] x + x ⊗ₜ[R] 1 := comulAlgHom_x
+
 /-- Counit of `g` in `HopfAlgebra.TaftHopf R n q hq` is `1`. -/
 @[simp, grind =] theorem counit_g : counit (R := R) (g : TaftHopf R n q hq) = 1 := counitAlgHom_g
+
 /-- Counit of `x` in `HopfAlgebra.TaftHopf R n q hq` is `0`. -/
 @[simp, grind =] theorem counit_x : counit (R := R) (x : TaftHopf R n q hq) = 0 := counitAlgHom_x
 

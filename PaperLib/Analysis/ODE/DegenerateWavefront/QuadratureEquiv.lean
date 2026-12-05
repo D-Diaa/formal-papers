@@ -509,9 +509,11 @@ end TailFluxVanishing
 section TailExtensions
 private lemma extendRight_eqOn_Iio (φ : ℝ → ℝ) (ξ_p p : ℝ) :
     EqOn (fun ξ ↦ if ξ < ξ_p then φ ξ else p) φ (Iio ξ_p) := fun _ h ↦ ite_eq_left h
+
 private lemma extendRight_eventuallyEq_Iio (φ : ℝ → ℝ) {ξ_p p τ : ℝ} (hτ : τ < ξ_p) :
     (fun ξ ↦ if ξ < ξ_p then φ ξ else p) =ᶠ[𝓝 τ] φ :=
   eventually_of_mem (Iio_mem_nhds hτ) (extendRight_eqOn_Iio φ ξ_p p)
+
 private lemma extendRight_eventuallyEq_Ioi (φ : ℝ → ℝ) {ξ_p p τ : ℝ} (hτ : ξ_p < τ) :
     (fun ξ ↦ if ξ < ξ_p then φ ξ else p) =ᶠ[𝓝 τ] fun _ ↦ p :=
   eventually_of_mem (Ioi_mem_nhds hτ) fun _ (h : ξ_p < _) ↦ ite_eq_right h.not_gt

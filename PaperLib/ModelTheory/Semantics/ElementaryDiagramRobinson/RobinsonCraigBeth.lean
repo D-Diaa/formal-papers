@@ -51,6 +51,7 @@ private theorem onTerm_comp {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u�
     {L₃ : Language.{u₂, v₂}} (g : L₂ →ᴸ L₃) (f : L₁ →ᴸ L₂) {α : Type*} (t : L₁.Term α) :
     (g.comp f).onTerm t = g.onTerm (f.onTerm t) := by
   induction t with | var _ => rfl | func _ _ ih => simp only [LHom.onTerm, LHom.comp_onFunction, ih]
+
 private theorem onBoundedFormula_comp {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u₁, v₁}}
     {L₃ : Language.{u₂, v₂}} (g : L₂ →ᴸ L₃) (f : L₁ →ᴸ L₂) {α : Type*} {n : ℕ}
     (φ : L₁.BoundedFormula α n) :
@@ -63,18 +64,22 @@ private theorem onBoundedFormula_comp {L₁ : Language.{u₀, v₀}} {L₂ : Lan
     exact congrArg _ (funext fun i => onTerm_comp g f (ts i))
   | imp _ _ ih₁ ih₂ => simp only [LHom.onBoundedFormula, ih₁, ih₂]
   | all _ ih => simp only [LHom.onBoundedFormula, ih]
+
 private theorem onSentence_comp {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u₁, v₁}}
     {L₃ : Language.{u₂, v₂}} (g : L₂ →ᴸ L₃) (f : L₁ →ᴸ L₂) (φ : L₁.Sentence) :
     (g.comp f).onSentence φ = g.onSentence (f.onSentence φ) := onBoundedFormula_comp g f φ
+
 private theorem onTerm_relabel {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u₁, v₁}} (f : L₁ →ᴸ L₂)
     {α β : Type*} (g : α → β) (t : L₁.Term α) :
     f.onTerm (t.relabel g) = (f.onTerm t).relabel g := by
   induction t with | var _ => rfl | func _ _ ih => simp only [Term.relabel, LHom.onTerm, ih]
+
 private theorem onTerm_subst {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u₁, v₁}} (f : L₁ →ᴸ L₂)
     {α β : Type*} (t : L₁.Term α) (g : α → L₁.Term β) :
     f.onTerm (t.subst g) = (f.onTerm t).subst (f.onTerm ∘ g) := by
   induction t with
   | var _ => rfl | func _ _ ih => simp only [Term.subst, LHom.onTerm, Function.comp_def, ih]
+
 private theorem onBoundedFormula_subst {L₁ : Language.{u₀, v₀}} {L₂ : Language.{u₁, v₁}}
     (f : L₁ →ᴸ L₂) {α β : Type*} {n : ℕ} (φ : L₁.BoundedFormula α n) (g : α → L₁.Term β) :
     f.onBoundedFormula (φ.subst g) = (f.onBoundedFormula φ).subst (f.onTerm ∘ g) := by
@@ -95,6 +100,7 @@ private theorem onBoundedFormula_subst {L₁ : Language.{u₀, v₀}} {L₂ : La
       LHom.onBoundedFormula] at ih₁ ih₂ ⊢; rw [ih₁, ih₂]
   | all _ ih => simp only [BoundedFormula.subst, BoundedFormula.mapTermRel,
       LHom.onBoundedFormula, id_eq] at ih ⊢; rw [ih]
+
 private theorem realize_equivSentence_symm_iff {L : Language.{u, v}} {α : Type w} {M : Type w'}
     [L.Structure M] [(L.withConstants α).Structure M] [(L.lhomWithConstants α).IsExpansionOn M]
     (σ : L[[α]].Sentence) :
@@ -106,6 +112,7 @@ private theorem realize_equivSentence_symm_iff {L : Language.{u, v}} {α : Type 
       (BoundedFormula.constantsVarsEquiv σ)).Realize (fun a : α => (L.con a : M)) default ↔ _
   rw [BoundedFormula.realize_relabelEquiv, hv,
     BoundedFormula.realize_constantsVarsEquiv (L := L) (M := M) (φ := σ)]; rfl
+
 private theorem models_not_of_not_isSatisfiable_union_singleton
     {L : Language.{u, v}} {T : L.Theory} {φ : L.Sentence}
     (hunsat : ¬ (T ∪ {φ}).IsSatisfiable) : T ⊨ᵇ φ.not := by
@@ -118,6 +125,7 @@ private theorem models_not_of_not_isSatisfiable_union_singleton
     ⟨@Theory.Model.mono L M _ T (T ∪ {φ.not.not}) inferInstance Set.subset_union_left,
      Theory.model_singleton_iff.mpr hMφ⟩
   exact hunsat (Theory.Model.isSatisfiable M)
+
 private theorem isSatisfiable_union_onTheory_of_forall_conj
     {L₀ : Language.{u₀, v₀}} {L₁ : Language.{u₁, v₁}} (ι : L₀ →ᴸ L₁)
     (T : L₁.Theory) (T₀ : L₀.Theory)
@@ -161,40 +169,52 @@ section Diagrams
 /-- The positive diagram of `M`: all atomic `L[[M]]`-sentences satisfied by `M`. -/
 def positiveDiagram (L : Language.{u, v}) (M : Type w) [L.Structure M] : L[[M]].Theory :=
   { φ : L[[M]].Sentence | φ.IsAtomic ∧ M ⊨ φ }
+
 /-- Definitional unfolding of `positiveDiagram`. -/
 theorem positiveDiagram_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     positiveDiagram L M = { φ : L[[M]].Sentence | φ.IsAtomic ∧ M ⊨ φ } := by rfl
+
 /-- Membership characterization for `positiveDiagram`. -/
 @[simp] theorem mem_positiveDiagram_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {φ : L[[M]].Sentence} : φ ∈ positiveDiagram L M ↔ φ.IsAtomic ∧ M ⊨ φ := by rfl
+
 /-- The basic diagram of `M`: all quantifier-free `L[[M]]`-sentences satisfied by `M`. -/
 def basicDiagram (L : Language.{u, v}) (M : Type w) [L.Structure M] : L[[M]].Theory :=
   { φ : L[[M]].Sentence | φ.IsQF ∧ M ⊨ φ }
+
 /-- Definitional unfolding of `basicDiagram`. -/
 theorem basicDiagram_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     basicDiagram L M = { φ : L[[M]].Sentence | φ.IsQF ∧ M ⊨ φ } := by rfl
+
 /-- Membership characterization for `basicDiagram`. -/
 @[simp] theorem mem_basicDiagram_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {φ : L[[M]].Sentence} : φ ∈ basicDiagram L M ↔ φ.IsQF ∧ M ⊨ φ := by rfl
+
 /-- Every negated atomic sentence true in `M` belongs to `basicDiagram L M`. -/
 theorem mem_basicDiagram_of_isAtomic_not {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {φ : L[[M]].Sentence} (hA : φ.IsAtomic) (hM : M ⊨ φ.not) : φ.not ∈ basicDiagram L M :=
   ⟨hA.isQF.not, hM⟩
+
 /-- The full elementary diagram of `M`, agreeing with `L.elementaryDiagram M`. -/
 def fullElementaryDiagram (L : Language.{u, v}) (M : Type w) [L.Structure M] : L[[M]].Theory :=
   L.elementaryDiagram M
+
 /-- Definitional unfolding of `fullElementaryDiagram`. -/
 theorem fullElementaryDiagram_def (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     fullElementaryDiagram L M = L.elementaryDiagram M := by rfl
+
 /-- Membership characterization for `fullElementaryDiagram`. -/
 @[simp] theorem mem_fullElementaryDiagram_iff {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {φ : L[[M]].Sentence} : φ ∈ fullElementaryDiagram L M ↔ M ⊨ φ := by rfl
+
 /-- The positive diagram is contained in the basic diagram. -/
 theorem positiveDiagram_subset_basicDiagram (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     positiveDiagram L M ⊆ basicDiagram L M := fun _ h => ⟨h.1.isQF, h.2⟩
+
 /-- The basic diagram is contained in the full elementary diagram. -/
 theorem basicDiagram_subset_fullElementaryDiagram (L : Language.{u, v}) (M : Type w)
     [L.Structure M] : basicDiagram L M ⊆ fullElementaryDiagram L M := fun _ h => h.2
+
 /-- The positive diagram is contained in the full elementary diagram. -/
 theorem positiveDiagram_subset_fullElementaryDiagram (L : Language.{u, v}) (M : Type w)
     [L.Structure M] : positiveDiagram L M ⊆ fullElementaryDiagram L M :=
@@ -222,6 +242,7 @@ private theorem realize_rel_const {L : Language.{u, v}} {M : Type w} {N : Type w
   change BoundedFormula.Realize _ (default : Empty → N) default ↔ _
   dsimp only [Relations.formula, Relations.boundedFormula, BoundedFormula.Realize]
   simp only [Term.realize_relabel, withConstants_relMap_sumInl, Term.realize_constants]
+
 /-- An `L`-homomorphism `f : M →[L] N` makes `N` a model of `positiveDiagram L M`. -/
 theorem models_positiveDiagram_of_hom {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : M →[L] N) :
@@ -249,6 +270,7 @@ theorem models_positiveDiagram_of_hom {L : Language.{u, v}} {M : Type w} {N : Ty
             (Sum.elim (default : Empty → M) default) (ts i)
           rw [hse] at hti; exact hti]
       exact f.map_rel RL _ hM'
+
 /-- Any `L[[M]]`-expansion of `N` modeling `positiveDiagram L M` induces `M →[L] N`. -/
 def homOfModelsPositiveDiagram (L : Language.{u, v}) (M : Type w) (N : Type w')
     [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
@@ -268,11 +290,13 @@ def homOfModelsPositiveDiagram (L : Language.{u, v}) (M : Type w) (N : Type w')
   map_rel' {n} R x hR := (realize_rel_const (N := N) R x).mp <|
     Theory.realize_sentence_of_mem (positiveDiagram L M)
       ⟨BoundedFormula.IsAtomic.rel _ _, (realize_rel_const (N := M) R x).mpr hR⟩
+
 /-- Evaluation of `homOfModelsPositiveDiagram` at `m : M`. -/
 @[simp] theorem homOfModelsPositiveDiagram_apply (L : Language.{u, v}) (M : Type w) (N : Type w')
     [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
     [(L.lhomWithConstants M).IsExpansionOn N] [N ⊨ positiveDiagram L M] (m : M) :
     homOfModelsPositiveDiagram L M N m = (L.con m : N) := by rfl
+
 /-- `c : M → N` underlies an `L`-homomorphism iff `(N, c)` models `positiveDiagram L M`. -/
 theorem isHom_iff_models_positiveDiagram {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (c : M → N) :
@@ -282,6 +306,7 @@ theorem isHom_iff_models_positiveDiagram {L : Language.{u, v}} {M : Type w} {N :
   refine ⟨by rintro ⟨f, rfl⟩; exact models_positiveDiagram_of_hom f, fun hM => ?_⟩
   let _ : (constantsOn M).Structure N := constantsOn.structure c
   have _ : N ⊨ positiveDiagram L M := hM; exact ⟨homOfModelsPositiveDiagram L M N, rfl⟩
+
 /-- Bidirectional characterization of `L`-homomorphisms via the positive diagram. -/
 theorem exists_hom_iff_exists_expansion_models_positiveDiagram (L : Language.{u, v}) (M : Type w)
     (N : Type w') [L.Structure M] [L.Structure N] :
@@ -290,6 +315,7 @@ theorem exists_hom_iff_exists_expansion_models_positiveDiagram (L : Language.{u,
         (positiveDiagram L M) :=
   ⟨fun ⟨f⟩ => ⟨f, models_positiveDiagram_of_hom f⟩,
    fun ⟨c, hc⟩ => let ⟨f, _⟩ := (isHom_iff_models_positiveDiagram c).mpr hc; ⟨f⟩⟩
+
 /-- An `L`-embedding `f : M ↪[L] N` makes `N` a model of `basicDiagram L M`. -/
 theorem models_basicDiagram_of_embedding {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (f : M ↪[L] N) :
@@ -309,6 +335,7 @@ theorem models_basicDiagram_of_embedding {L : Language.{u, v}} {M : Type w} {N :
   have h2 : (f' ∘ (default : Fin 0 → M)) = default := funext fun i => Fin.elim0 i
   have h := hQF.realize_embedding f' (v := (default : Empty → M)) (xs := default)
   rw [h1, h2] at h; exact h.mpr hM
+
 /-- Any `L[[M]]`-expansion of `N` modeling `basicDiagram L M` induces `M ↪[L] N`. -/
 def embeddingOfModelsBasicDiagram (L : Language.{u, v}) (M : Type w) (N : Type w')
     [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
@@ -344,11 +371,13 @@ def embeddingOfModelsBasicDiagram (L : Language.{u, v}) (M : Type w) (N : Type w
         (Theory.realize_sentence_of_mem (basicDiagram L M) hmem))
         ((realize_rel_const (N := N) R x).mpr hRN),
      fun hRM => (homOfModelsPositiveDiagram L M N).map_rel R x hRM⟩
+
 /-- Evaluation of `embeddingOfModelsBasicDiagram` at `m : M`. -/
 @[simp] theorem embeddingOfModelsBasicDiagram_apply (L : Language.{u, v}) (M : Type w) (N : Type w')
     [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
     [(L.lhomWithConstants M).IsExpansionOn N] [N ⊨ basicDiagram L M] (m : M) :
     embeddingOfModelsBasicDiagram L M N m = (L.con m : N) := by rfl
+
 /-- `c : M → N` underlies an `L`-embedding iff `(N, c)` models `basicDiagram L M`. -/
 theorem isEmbedding_iff_models_basicDiagram {L : Language.{u, v}} {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] (c : M → N) :
@@ -358,6 +387,7 @@ theorem isEmbedding_iff_models_basicDiagram {L : Language.{u, v}} {M : Type w} {
   refine ⟨by rintro ⟨f, rfl⟩; exact models_basicDiagram_of_embedding f, fun hM => ?_⟩
   let _ : (constantsOn M).Structure N := constantsOn.structure c
   have _ : N ⊨ basicDiagram L M := hM; exact ⟨embeddingOfModelsBasicDiagram L M N, rfl⟩
+
 /-- Bidirectional characterization of `L`-embeddings via the basic diagram. -/
 theorem exists_embedding_iff_exists_expansion_models_basicDiagram (L : Language.{u, v}) (M : Type w)
     (N : Type w') [L.Structure M] [L.Structure N] :
@@ -366,6 +396,7 @@ theorem exists_embedding_iff_exists_expansion_models_basicDiagram (L : Language.
         (basicDiagram L M) :=
   ⟨fun ⟨f⟩ => ⟨f, models_basicDiagram_of_embedding f⟩,
    fun ⟨c, hc⟩ => let ⟨f, _⟩ := (isEmbedding_iff_models_basicDiagram c).mpr hc; ⟨f⟩⟩
+
 /-- An elementary embedding `f : M ↪ₑ[L] N` makes `N` a model of `fullElementaryDiagram L M`. -/
 theorem models_fullElementaryDiagram_of_elementaryEmbedding {L : Language.{u, v}}
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] (f : M ↪ₑ[L] N) :
@@ -381,17 +412,20 @@ theorem models_fullElementaryDiagram_of_elementaryEmbedding {L : Language.{u, v}
     funext fun x => match x with | Sum.inl _ => rfl | Sum.inr e => e.elim
   have hxs : f ∘ (default : Fin 0 → M) = default := funext fun i => Fin.elim0 i
   rw [hv, hxs] at h2; exact (BoundedFormula.realize_constantsVarsEquiv (M := N) (φ := φ)).mp h2
+
 /-- Any `L[[M]]`-expansion of `N` modeling `fullElementaryDiagram L M` induces `M ↪ₑ[L] N`. -/
 def elementaryEmbeddingOfModelsFullElementaryDiagram (L : Language.{u, v}) (M : Type w)
     (N : Type w') [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
     [(L.lhomWithConstants M).IsExpansionOn N] [h : N ⊨ fullElementaryDiagram L M] : M ↪ₑ[L] N :=
   have _ : N ⊨ L.elementaryDiagram M := h
   ElementaryEmbedding.ofModelsElementaryDiagram L M N
+
 /-- Evaluation of `elementaryEmbeddingOfModelsFullElementaryDiagram` at `m : M`. -/
 @[simp] theorem elementaryEmbeddingOfModelsFullElementaryDiagram_apply (L : Language.{u, v})
     (M : Type w) (N : Type w') [L.Structure M] [L.Structure N] [(L.withConstants M).Structure N]
     [(L.lhomWithConstants M).IsExpansionOn N] [N ⊨ fullElementaryDiagram L M] (m : M) :
     elementaryEmbeddingOfModelsFullElementaryDiagram L M N m = (L.con m : N) := by rfl
+
 /-- `c : M → N` underlies an elementary embedding iff `(N, c)` models
 `fullElementaryDiagram L M`. -/
 theorem isElementaryEmbedding_iff_models_fullElementaryDiagram {L : Language.{u, v}}
@@ -404,6 +438,7 @@ theorem isElementaryEmbedding_iff_models_fullElementaryDiagram {L : Language.{u,
   let _ : (constantsOn M).Structure N := constantsOn.structure c
   have _ : N ⊨ fullElementaryDiagram L M := hM
   exact ⟨elementaryEmbeddingOfModelsFullElementaryDiagram L M N, rfl⟩
+
 /-- Bidirectional characterization of elementary embeddings via the full elementary diagram. -/
 theorem exists_elementaryEmbedding_iff_exists_expansion_models_fullElementaryDiagram
     (L : Language.{u, v}) (M : Type w) (N : Type w') [L.Structure M] [L.Structure N] :
@@ -472,6 +507,7 @@ theorem tarskiVaught_directLimit {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
       have hdef : (e i k hik ∘ (default : Empty → G i)) = default := funext fun a => a.elim
       have hall := (e i k hik).map_boundedFormula φ.all default xs
       rw [hdef] at hall; exact (hall.mpr h) (e j k hjk b)
+
 /-- Canonical elementary embedding from stage `i` into the direct limit. -/
 noncomputable def directLimitElementaryOf {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     {G : ι → Type w} [∀ i, L.Structure (G i)] (e : ∀ i j, i ≤ j → G i ↪ₑ[L] G j)
@@ -481,6 +517,7 @@ noncomputable def directLimitElementaryOf {ι : Type*} [Preorder ι] [IsDirected
   map_formula' {_} φ xs := φ.realize_relabel_sumInr.symm.trans
     ((tarskiVaught_directLimit e (BoundedFormula.relabel Sum.inr φ) i xs).trans
       φ.realize_relabel_sumInr)
+
 /-- Evaluation of `directLimitElementaryOf` agrees with `DirectLimit.of`. -/
 @[simp] theorem directLimitElementaryOf_apply {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
     [Nonempty ι] {G : ι → Type w} [∀ i, L.Structure (G i)]
@@ -488,6 +525,7 @@ noncomputable def directLimitElementaryOf {ι : Type*} [Preorder ι] [IsDirected
     [DirectedSystem G fun i j h => (e i j h).toEmbedding] (i : ι) (x : G i) :
     directLimitElementaryOf e i x =
       Language.DirectLimit.of L ι G (fun i j h => (e i j h).toEmbedding) i x := by rfl
+
 /-- Composed elementary transition maps along an `ℕ`-chain of elementary embeddings. -/
 def natChainMap {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) : ∀ m n, m ≤ n → G m ↪ₑ[L] G n
@@ -497,21 +535,25 @@ def natChainMap {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     else by
       have hm : m = n + 1 := le_antisymm h (Nat.succ_le_of_lt (Nat.lt_of_not_ge hlt))
       subst hm; exact ElementaryEmbedding.refl L (G (n + 1))
+
 /-- Diagonal transition of `natChainMap` is the identity. -/
 @[simp] theorem natChainMap_self {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) (m : ℕ) (x : G m) :
     natChainMap step m m le_rfl x = x := by
   cases m with | zero => rfl | succ n => simp [natChainMap]
+
 /-- Step recursion for `natChainMap`. -/
 theorem natChainMap_succ {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) {m n : ℕ} (h : m ≤ n) (x : G m) :
     natChainMap step m (n + 1) (Nat.le_succ_of_le h) x = step n (natChainMap step m n h x) := by
   simp [natChainMap, h]
+
 /-- One-step transition of `natChainMap` equals `step`. -/
 @[simp] theorem natChainMap_step {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) (n : ℕ) (x : G n) :
     natChainMap step n (n + 1) (Nat.le_succ n) x = step n x := by
   rw [natChainMap_succ step le_rfl, natChainMap_self]
+
 /-- Composition law for `natChainMap`. -/
 theorem natChainMap_comp {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) {m n k : ℕ} (hmn : m ≤ n) (hnk : n ≤ k) (x : G m) :
@@ -526,12 +568,14 @@ theorem natChainMap_comp {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     · rw [natChainMap_succ step hnk', natChainMap_succ step (le_trans hmn hnk'), ih hnk']
     · have hn : n = k + 1 := le_antisymm hnk (Nat.succ_le_of_lt (Nat.lt_of_not_ge hnk'))
       subst hn; rw [natChainMap_self]
+
 /-- Every `ℕ`-chain of elementary embeddings forms a `DirectedSystem` of embeddings. -/
 instance instDirectedSystemNatChain {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) :
     DirectedSystem G (fun m n h => (natChainMap step m n h).toEmbedding) where
   map_self := natChainMap_self step
   map_map _ _ _ := natChainMap_comp step
+
 /-- Tarski–Vaught elementary chain theorem specialized to `ℕ`-chains. -/
 noncomputable def natChainDirectLimitElementaryOf {G : ℕ → Type w} [∀ n, L.Structure (G n)]
     (step : ∀ n, G n ↪ₑ[L] G (n + 1)) (n : ℕ) :
@@ -542,23 +586,29 @@ end ElementaryChain
 /-- Canonical embedding of `L₀.sum L₁'` into `L₀.sum (L₁'.sum L₂')`. -/
 def jointInl (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁}) (L₂' : Language.{u₂, v₂}) :
     L₀.sum L₁' →ᴸ L₀.sum (L₁'.sum L₂') := (LHom.id L₀).sumMap LHom.sumInl
+
 /-- Canonical embedding of `L₀.sum L₂'` into `L₀.sum (L₁'.sum L₂')`. -/
 def jointInr (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁}) (L₂' : Language.{u₂, v₂}) :
     L₀.sum L₂' →ᴸ L₀.sum (L₁'.sum L₂') := (LHom.id L₀).sumMap LHom.sumInr
+
 /-- Definitional unfolding of `jointInl`. -/
 theorem jointInl_def (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁}) (L₂' : Language.{u₂, v₂}) :
     jointInl L₀ L₁' L₂' = (LHom.id L₀).sumMap LHom.sumInl := by rfl
+
 /-- Definitional unfolding of `jointInr`. -/
 theorem jointInr_def (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁}) (L₂' : Language.{u₂, v₂}) :
     jointInr L₀ L₁' L₂' = (LHom.id L₀).sumMap LHom.sumInr := by rfl
+
 /-- `jointInl` agrees with `LHom.sumInl` on `L₀`. -/
 @[simp] theorem jointInl_comp_sumInl (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁})
     (L₂' : Language.{u₂, v₂}) : (jointInl L₀ L₁' L₂').comp LHom.sumInl = LHom.sumInl := by
   ext <;> rfl
+
 /-- `jointInr` agrees with `LHom.sumInl` on `L₀`. -/
 @[simp] theorem jointInr_comp_sumInl (L₀ : Language.{u₀, v₀}) (L₁' : Language.{u₁, v₁})
     (L₂' : Language.{u₂, v₂}) : (jointInr L₀ L₁' L₂').comp LHom.sumInl = LHom.sumInl := by
   ext <;> rfl
+
 private theorem realize_iInf_sentence {L : Language.{u, v}} {M : Type w} [L.Structure M]
     {S : Finset L.Sentence} (h : ∀ s : S, M ⊨ s.1) :
     M ⊨ (BoundedFormula.iInf (fun s : S => s.1) : L.Sentence) := by
@@ -868,6 +918,7 @@ theorem alternatingChain_jointModel
         (@Theory.realize_sentence_of_mem (L₀.sum L₂') DM sDM₂ T₂ hredT₂ φ hφ)⟩
   exact @Theory.Model.isSatisfiable (L₀.sum (L₁'.sum L₂')) _ DM ⟨ofM 0 (Classical.arbitrary M₀)⟩
     sL₁₂ (Theory.model_union_iff.mpr ⟨hmodT₁, hmodT₂⟩)
+
 /-- Robinson's Joint Consistency Theorem (complete common theory form). -/
 theorem robinsonJointConsistency_of_isComplete
     {L₀ : Language.{u₀, v₀}} {L₁' : Language.{u₁, v₁}} {L₂' : Language.{u₂, v₂}}
@@ -894,6 +945,7 @@ theorem robinsonJointConsistency_of_isComplete
         (@Theory.Model.mono _ M₁' sM₁' _ _ hM₁' h1))
       (@model_reduct_of_model_onTheory L₀ (L₀.sum L₂') LHom.sumInl M₂' sM₂' T₀
         (@Theory.Model.mono _ M₂' sM₂' _ _ hM₂' h2)) inferInstance inferInstance)
+
 /-- Abraham Robinson's Joint Consistency Theorem (general inseparability form). -/
 theorem robinsonJointConsistency
     {L₀ : Language.{u₀, v₀}} {L₁' : Language.{u₁, v₁}} {L₂' : Language.{u₂, v₂}}
@@ -941,6 +993,7 @@ theorem robinsonJointConsistency
   exact (robinsonJointConsistency_of_isComplete hT₀ Set.subset_union_right Set.subset_union_right
     hsat₁' hsat₂').mono (Set.union_subset_union (Set.image_mono Set.subset_union_left)
       (Set.image_mono Set.subset_union_left))
+
 /-- Bidirectional characterization of Robinson's Joint Consistency Theorem. -/
 theorem robinsonJointConsistency_iff
     {L₀ : Language.{u₀, v₀}} {L₁' : Language.{u₁, v₁}} {L₂' : Language.{u₂, v₂}}
@@ -962,7 +1015,9 @@ theorem robinsonJointConsistency_iff
   rw [← onSentence_comp, jointInl_comp_sumInl] at hθ1
   rw [← onSentence_comp, jointInr_comp_sumInl] at hθ2
   exact ((Sentence.realize_not (M := M) (φ := _)).mp hθ2) hθ1
+
 /-! ### Section 4: Craig's Interpolation Theorem and Beth's Definability Theorem -/
+
 /-- Craig's First-Order Interpolation Theorem (theory-entailment form). -/
 theorem craigInterpolation_theory
     {L₀ : Language.{u₀, v₀}} {L₁' : Language.{u₁, v₁}} {L₂' : Language.{u₂, v₂}}
@@ -987,6 +1042,7 @@ theorem craigInterpolation_theory
   have _ : M ⊨ ({φ₂.not} : (L₀.sum L₂').Theory) := Theory.model_singleton_iff.mpr
     (Theory.realize_sentence_of_mem TS (Set.mem_union_right _ (Set.mem_singleton _)))
   exact ((Sentence.realize_not (M := M) (φ := _)).mp (h2.realize_sentence M)) hMθ
+
 /-- Craig's First-Order Interpolation Theorem (sentence form). -/
 theorem craigInterpolation
     {L₀ : Language.{u₀, v₀}} {L₁' : Language.{u₁, v₁}} {L₂' : Language.{u₂, v₂}}
@@ -1005,6 +1061,7 @@ def ImplicitlyDefinesRel (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.Rela
     @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₁) T →
     @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T →
     ∀ x : Fin n → M, @Structure.RelMap L₁' M S₁ n R x ↔ @Structure.RelMap L₁' M S₂ n R x
+
 /-- Definitional unfolding of `ImplicitlyDefinesRel`. -/
 theorem implicitlyDefinesRel_def (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.Relations n) :
     ImplicitlyDefinesRel T R =
@@ -1014,27 +1071,32 @@ theorem implicitlyDefinesRel_def (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L�
         @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T →
         ∀ x : Fin n → M,
           @Structure.RelMap L₁' M S₁ n R x ↔ @Structure.RelMap L₁' M S₂ n R x := by rfl
+
 /-- Explicit definability of a relation symbol `R : L₁'.Relations n` over `L₀` in `T`. -/
 def ExplicitlyDefinesRel (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.Relations n) : Prop :=
   ∃ φ : L₀.Formula (Fin n),
     T ⊨ᵇ (Relations.formula (Sum.inr R : (L₀.sum L₁').Relations n) Term.var).iff
       ((LHom.sumInl : L₀ →ᴸ L₀.sum L₁').onFormula φ)
+
 /-- Definitional unfolding of `ExplicitlyDefinesRel`. -/
 theorem explicitlyDefinesRel_def (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.Relations n) :
     ExplicitlyDefinesRel T R =
       ∃ φ : L₀.Formula (Fin n),
         T ⊨ᵇ (Relations.formula (Sum.inr R : (L₀.sum L₁').Relations n) Term.var).iff
           ((LHom.sumInl : L₀ →ᴸ L₀.sum L₁').onFormula φ) := by rfl
+
 /-- Monotonicity of `ImplicitlyDefinesRel` under theory extensions. -/
 theorem ImplicitlyDefinesRel.mono {T T' : (L₀.sum L₁').Theory} {n : ℕ} {R : L₁'.Relations n}
     (h : ImplicitlyDefinesRel T R) (hsub : T ⊆ T') : ImplicitlyDefinesRel T' R := fun M _ _ S₁ S₂
   h1 h2 => h M S₁ S₂ (@Theory.Model.mono (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₁) T T' h1 hsub)
     (@Theory.Model.mono (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T T' h2 hsub)
+
 /-- Monotonicity of `ExplicitlyDefinesRel` under theory extensions. -/
 theorem ExplicitlyDefinesRel.mono {T T' : (L₀.sum L₁').Theory} {n : ℕ} {R : L₁'.Relations n}
     (h : ExplicitlyDefinesRel T R) (hsub : T ⊆ T') : ExplicitlyDefinesRel T' R :=
   let ⟨φ, hφ⟩ := h; ⟨φ, Theory.models_of_models_theory
     (fun _ hmem => Theory.models_sentence_of_mem (hsub hmem)) hφ⟩
+
 /-- Implicit definability of a function symbol `f : L₁'.Functions n` over `L₀` in `T`. -/
 def ImplicitlyDefinesFun (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Functions n) : Prop :=
   ∀ (M : Type (max (max u₀ u₁) (max v₀ v₁))) [Nonempty M] [L₀.Structure M]
@@ -1042,6 +1104,7 @@ def ImplicitlyDefinesFun (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Func
     @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₁) T →
     @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T →
     ∀ x : Fin n → M, @Structure.funMap L₁' M S₁ n f x = @Structure.funMap L₁' M S₂ n f x
+
 /-- Definitional unfolding of `ImplicitlyDefinesFun`. -/
 theorem implicitlyDefinesFun_def (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Functions n) :
     ImplicitlyDefinesFun T f =
@@ -1051,22 +1114,26 @@ theorem implicitlyDefinesFun_def (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L�
         @Theory.Model (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T →
         ∀ x : Fin n → M,
           @Structure.funMap L₁' M S₁ n f x = @Structure.funMap L₁' M S₂ n f x := by rfl
+
 /-- Explicit definability of a function symbol `f : L₁'.Functions n` over `L₀` in `T`. -/
 def ExplicitlyDefinesFun (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Functions n) : Prop :=
   ∃ φ : L₀.Formula (Fin (n + 1)),
     T ⊨ᵇ (Formula.graph (Sum.inr f : (L₀.sum L₁').Functions n)).iff
       ((LHom.sumInl : L₀ →ᴸ L₀.sum L₁').onFormula φ)
+
 /-- Definitional unfolding of `ExplicitlyDefinesFun`. -/
 theorem explicitlyDefinesFun_def (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Functions n) :
     ExplicitlyDefinesFun T f =
       ∃ φ : L₀.Formula (Fin (n + 1)),
         T ⊨ᵇ (Formula.graph (Sum.inr f : (L₀.sum L₁').Functions n)).iff
           ((LHom.sumInl : L₀ →ᴸ L₀.sum L₁').onFormula φ) := by rfl
+
 /-- Monotonicity of `ImplicitlyDefinesFun` under theory extensions. -/
 theorem ImplicitlyDefinesFun.mono {T T' : (L₀.sum L₁').Theory} {n : ℕ} {f : L₁'.Functions n}
     (h : ImplicitlyDefinesFun T f) (hsub : T ⊆ T') : ImplicitlyDefinesFun T' f := fun M _ _ S₁ S₂
   h1 h2 => h M S₁ S₂ (@Theory.Model.mono (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₁) T T' h1 hsub)
     (@Theory.Model.mono (L₀.sum L₁') M (@sumStructure L₀ L₁' M _ S₂) T T' h2 hsub)
+
 /-- Monotonicity of `ExplicitlyDefinesFun` under theory extensions. -/
 theorem ExplicitlyDefinesFun.mono {T T' : (L₀.sum L₁').Theory} {n : ℕ} {f : L₁'.Functions n}
     (h : ExplicitlyDefinesFun T f) (hsub : T ⊆ T') : ExplicitlyDefinesFun T' f :=
@@ -1198,6 +1265,7 @@ private theorem beth_explicit_of_implicit_formula {k : ℕ} (T : (L₀.sum L₁'
           ((@Sentence.realize_not _ M sExp ψconst).mpr hψ)⟩
     exact ((@Sentence.realize_not _ M sExp _).mp (@Theory.ModelsBoundedFormula.realize_sentence _
       T₂ _ h2 M sExp inferInstance inferInstance)) hθ
+
 /-- Beth's Definability Theorem for relation symbols. -/
 theorem bethDefinability_rel (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.Relations n) :
     ImplicitlyDefinesRel T R ↔ ExplicitlyDefinesRel T R := by
@@ -1220,6 +1288,7 @@ theorem bethDefinability_rel (T : (L₀.sum L₁').Theory) {n : ℕ} (R : L₁'.
       (@sumStructure L₀ L₁' M _ S) hS inferInstance x
     rwa [Formula.realize_iff, hrelReal M S x, LHom.realize_onFormula] at hr
   exact (hside S₁ h1).trans (hside S₂ h2).symm
+
 /-- Beth's Definability Theorem for function symbols. -/
 theorem bethDefinability_fun (T : (L₀.sum L₁').Theory) {n : ℕ} (f : L₁'.Functions n) :
     ImplicitlyDefinesFun T f ↔ ExplicitlyDefinesFun T f := by
@@ -1263,9 +1332,12 @@ theorem craigInterpolation_bethDefinability
       ImplicitlyDefinesFun T f ↔ ExplicitlyDefinesFun T f) :=
   ⟨fun φ₁ φ₂ h => craigInterpolation φ₁ φ₂ h,
    fun T _ R => bethDefinability_rel T R, fun T _ f => bethDefinability_fun T f⟩
+
 /-! ### Section 5: Concrete Non-Vacuity and Sharpness Witnesses -/
+
 private noncomputable def unaryPredLang : Language.{0, 0} where
   Functions _ := Empty; Relations | 1 => Unit | _ => Empty
+
 /-- Sharpness witness for diagrams: `positiveDiagram ⊊ basicDiagram ⊊ fullElementaryDiagram`. -/
 private theorem diagram_hierarchy_sharpness_witness :
     (∃ (L : Language.{0, 0}) (sM sN : L.Structure Bool) (c : Bool → Bool),
@@ -1309,6 +1381,7 @@ private theorem diagram_hierarchy_sharpness_witness :
       PUnit.{1} Bool emptyStructure emptyStructure (fun _ => false)).mpr hmod
     exact Bool.false_ne_true (((e.map_sentence (∀' ∀' ((&0) =' (&1)))).mp (fun _ _ => rfl))
       false true)
+
 /-- Positive and negative sharpness witnesses for Beth definability. -/
 private theorem bethDefinability_positive_and_negative_witness :
     (∃ (L₀ L₁' : Language.{0, 0}) (T : (L₀.sum L₁').Theory) (R : L₁'.Relations 1),
@@ -1363,6 +1436,7 @@ private theorem bethDefinability_positive_and_negative_witness :
         (fun _ => true)).mp rfl).symm
     exact ⟨unaryPredLang, T, (), @Theory.Model.isSatisfiable _ T Bool _ sB₁ hM1, hnotImp,
       fun hexp => hnotImp ((bethDefinability_rel T (n := 1) ()).mpr hexp)⟩
+
 /-- Concrete non-vacuity witness for `robinsonJointConsistency` and `craigInterpolation`. -/
 private theorem robinson_craig_nonvacuity_witness :
     ∃ (L₁' L₂' : Language.{0, 0}) (T₁ : (Language.empty.sum L₁').Theory)

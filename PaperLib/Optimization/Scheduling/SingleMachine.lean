@@ -64,6 +64,7 @@ variable {R : Type*} [AddCommGroup R] [LinearOrder R]
 def tardiness (d C : R) : R := max 0 (C - d)
 
 lemma tardiness_def (d C : R) : tardiness d C = max 0 (C - d) := rfl
+
 @[simp, grind =] lemma tardiness_apply (d C : R) : tardiness d C = max 0 (C - d) := rfl
 
 /-- Single-job tardiness is always nonnegative. -/
@@ -135,6 +136,7 @@ def startTimesAux (p : J → R) (t : R) : List J → List R
   | j :: js => t :: startTimesAux p (t + p j) js
 
 @[simp, grind =] lemma startTimesAux_nil (p : J → R) (t : R) : startTimesAux p t [] = [] := rfl
+
 @[simp, grind =] lemma startTimesAux_cons (p : J → R) (t : R) (j : J) (js : List J) :
     startTimesAux p t (j :: js) = t :: startTimesAux p (t + p j) js := rfl
 
@@ -142,7 +144,9 @@ def startTimesAux (p : J → R) (t : R) : List J → List R
 def startTimes (p : J → R) (π : List J) : List R := startTimesAux p 0 π
 
 lemma startTimes_def (p : J → R) (π : List J) : startTimes p π = startTimesAux p 0 π := rfl
+
 @[simp, grind =] lemma startTimes_nil (p : J → R) : startTimes p [] = [] := rfl
+
 @[simp, grind =] lemma startTimes_cons (p : J → R) (j : J) (js : List J) :
     startTimes p (j :: js) = 0 :: startTimesAux p (p j) js := by
   rw [startTimes_def, startTimesAux_cons, zero_add]
@@ -161,6 +165,7 @@ def completionTimesAux (p : J → R) (t : R) : List J → List R
 
 @[simp, grind =] lemma completionTimesAux_nil (p : J → R) (t : R) :
     completionTimesAux p t [] = [] := rfl
+
 @[simp, grind =] lemma completionTimesAux_cons (p : J → R) (t : R) (j : J) (js : List J) :
     completionTimesAux p t (j :: js) = (t + p j) :: completionTimesAux p (t + p j) js := rfl
 
@@ -169,7 +174,9 @@ def completionTimes (p : J → R) (π : List J) : List R := completionTimesAux p
 
 lemma completionTimes_def (p : J → R) (π : List J) :
     completionTimes p π = completionTimesAux p 0 π := rfl
+
 @[simp, grind =] lemma completionTimes_nil (p : J → R) : completionTimes p [] = [] := rfl
+
 @[simp, grind =] lemma completionTimes_cons (p : J → R) (j : J) (js : List J) :
     completionTimes p (j :: js) = p j :: completionTimesAux p (p j) js := by
   rw [completionTimes_def, completionTimesAux_cons, zero_add]
@@ -188,6 +195,7 @@ def makespanAux (p : J → R) (t : R) : List J → R
   | j :: js => makespanAux p (t + p j) js
 
 @[simp, grind =] lemma makespanAux_nil (p : J → R) (t : R) : makespanAux p t [] = t := rfl
+
 @[simp, grind =] lemma makespanAux_cons (p : J → R) (t : R) (j : J) (js : List J) :
     makespanAux p t (j :: js) = makespanAux p (t + p j) js := rfl
 
@@ -195,6 +203,7 @@ def makespanAux (p : J → R) (t : R) : List J → R
 def makespan (p : J → R) (π : List J) : R := makespanAux p 0 π
 
 lemma makespan_def (p : J → R) (π : List J) : makespan p π = makespanAux p 0 π := rfl
+
 @[simp, grind =] lemma makespan_nil (p : J → R) : makespan p [] = 0 := rfl
 
 /-- `makespanAux p t π` equals `t` plus the sum of processing times in `π`. -/
@@ -245,6 +254,7 @@ def totalCompletionTimeAux (p : J → R) (t : R) : List J → R
 
 @[simp, grind =] lemma totalCompletionTimeAux_nil (p : J → R) (t : R) :
     totalCompletionTimeAux p t [] = 0 := rfl
+
 @[simp, grind =] lemma totalCompletionTimeAux_cons (p : J → R) (t : R) (j : J) (js : List J) :
     totalCompletionTimeAux p t (j :: js) =
       (t + p j) + totalCompletionTimeAux p (t + p j) js := rfl
@@ -254,7 +264,9 @@ def totalCompletionTime (p : J → R) (π : List J) : R := totalCompletionTimeAu
 
 lemma totalCompletionTime_def (p : J → R) (π : List J) :
     totalCompletionTime p π = totalCompletionTimeAux p 0 π := rfl
+
 @[simp, grind =] lemma totalCompletionTime_nil (p : J → R) : totalCompletionTime p [] = 0 := rfl
+
 @[simp, grind =] lemma totalCompletionTime_cons (p : J → R) (j : J) (js : List J) :
     totalCompletionTime p (j :: js) = p j + totalCompletionTimeAux p (p j) js := by
   rw [totalCompletionTime_def, totalCompletionTimeAux_cons, zero_add]
@@ -323,6 +335,7 @@ def tardinessesAux (p d : J → R) (t : R) : List J → List R
 
 @[simp, grind =] lemma tardinessesAux_nil (p d : J → R) (t : R) :
     tardinessesAux p d t [] = [] := rfl
+
 @[simp, grind =] lemma tardinessesAux_cons (p d : J → R) (t : R) (j : J) (js : List J) :
     tardinessesAux p d t (j :: js) =
       tardiness (d j) (t + p j) :: tardinessesAux p d (t + p j) js := rfl
@@ -332,7 +345,9 @@ def tardinesses (p d : J → R) (π : List J) : List R := tardinessesAux p d 0 �
 
 lemma tardinesses_def (p d : J → R) (π : List J) :
     tardinesses p d π = tardinessesAux p d 0 π := rfl
+
 @[simp, grind =] lemma tardinesses_nil (p d : J → R) : tardinesses p d [] = [] := rfl
+
 @[simp, grind =] lemma tardinesses_cons (p d : J → R) (j : J) (js : List J) :
     tardinesses p d (j :: js) = tardiness (d j) (p j) :: tardinessesAux p d (p j) js := by
   rw [tardinesses_def, tardinessesAux_cons, zero_add]
@@ -357,6 +372,7 @@ def totalTardinessAux (p d : J → R) (t : R) : List J → R
 
 @[simp, grind =] lemma totalTardinessAux_nil (p d : J → R) (t : R) :
     totalTardinessAux p d t [] = 0 := rfl
+
 @[simp, grind =] lemma totalTardinessAux_cons (p d : J → R) (t : R) (j : J) (js : List J) :
     totalTardinessAux p d t (j :: js) =
       tardiness (d j) (t + p j) + totalTardinessAux p d (t + p j) js := rfl
@@ -366,7 +382,9 @@ def totalTardiness (p d : J → R) (π : List J) : R := totalTardinessAux p d 0 
 
 lemma totalTardiness_def (p d : J → R) (π : List J) :
     totalTardiness p d π = totalTardinessAux p d 0 π := rfl
+
 @[simp, grind =] lemma totalTardiness_nil (p d : J → R) : totalTardiness p d [] = 0 := rfl
+
 @[simp, grind =] lemma totalTardiness_cons (p d : J → R) (j : J) (js : List J) :
     totalTardiness p d (j :: js) = tardiness (d j) (p j) + totalTardinessAux p d (p j) js := by
   rw [totalTardiness_def, totalTardinessAux_cons, zero_add]
@@ -458,6 +476,7 @@ def IsEDD (d : J → R) (π : List J) : Prop := π.Pairwise (fun i j ↦ d i ≤
 
 lemma isEDD_def (d : J → R) (π : List J) :
     IsEDD d π = π.Pairwise (fun i j ↦ d i ≤ d j) := rfl
+
 @[simp, grind =] lemma isEDD_iff {d : J → R} {π : List J} :
     IsEDD d π ↔ π.Pairwise (fun i j ↦ d i ≤ d j) := Iff.rfl
 
@@ -481,8 +500,10 @@ def eddSort (d : J → R) (jobs : List J) : List J :=
 
 lemma eddSort_def (d : J → R) (jobs : List J) :
     eddSort d jobs = jobs.mergeSort (fun i j ↦ decide (d i ≤ d j)) := rfl
+
 @[simp, grind =] lemma eddSort_nil (d : J → R) : eddSort d [] = [] := by
   rw [eddSort_def, List.mergeSort_nil]
+
 @[simp, grind =] lemma eddSort_singleton (d : J → R) (j : J) : eddSort d [j] = [j] := by
   rw [eddSort_def, List.mergeSort_singleton]
 
@@ -492,6 +513,7 @@ theorem eddSort_perm (d : J → R) (jobs : List J) : (eddSort d jobs).Perm jobs 
 
 @[simp, grind =] theorem length_eddSort (d : J → R) (jobs : List J) :
     (eddSort d jobs).length = jobs.length := (eddSort_perm d jobs).length_eq
+
 @[simp, grind =] theorem mem_eddSort {d : J → R} {jobs : List J} {j : J} :
     j ∈ eddSort d jobs ↔ j ∈ jobs := (eddSort_perm d jobs).mem_iff
 
@@ -561,6 +583,7 @@ def Precedes (π : List J) (j k : J) : Prop :=
 
 lemma precedes_def (π : List J) (j k : J) :
     Precedes π j k = (∃ l₁ l₂ l₃ : List J, π = l₁ ++ [j] ++ l₂ ++ [k] ++ l₃) := rfl
+
 @[simp, grind =] lemma precedes_iff {π : List J} {j k : J} :
     Precedes π j k ↔ ∃ l₁ l₂ l₃ : List J, π = l₁ ++ [j] ++ l₂ ++ [k] ++ l₃ := Iff.rfl
 
@@ -654,6 +677,7 @@ lemma isMinTotalTardiness_def (p d : J → R) (jobs π : List J) :
     IsMinTotalTardiness p d jobs π =
       (π.Perm jobs ∧
         ∀ σ : List J, σ.Perm jobs → totalTardiness p d π ≤ totalTardiness p d σ) := rfl
+
 @[simp, grind =] lemma isMinTotalTardiness_iff {p d : J → R} {jobs π : List J} :
     IsMinTotalTardiness p d jobs π ↔
       π.Perm jobs ∧

@@ -301,11 +301,14 @@ end PiSchwartz
 private abbrev MixedFactor (F : Type*) [Field F] :
     ({w : InfinitePlace F // w.IsReal} ⊕ {w : InfinitePlace F // w.IsComplex}) → Type
   | .inl _ => ℝ | .inr _ => ℂ
+
 private noncomputable instance (F : Type*) [Field F] (i) :
     NormedAddCommGroup (MixedFactor F i) := by
   cases i <;> infer_instance
+
 private noncomputable instance (F : Type*) [Field F] (i) : NormedSpace ℝ (MixedFactor F i) := by
   cases i <;> infer_instance
+
 private instance (F : Type*) [Field F] (i) : FiniteDimensional ℝ (MixedFactor F i) := by
   cases i <;> infer_instance
 
@@ -874,8 +877,10 @@ end LocalTateZeta
 section ConcreteRatWitness
 private instance (v : HeightOneSpectrum (𝓞 ℚ)) : Finite (𝓞 ℚ ⧸ v.asIdeal) :=
   Ideal.finiteQuotientOfFreeOfNeBot v.asIdeal v.ne_bot
+
 private noncomputable instance (v : HeightOneSpectrum (𝓞 ℚ)) :
     MeasurableSpace (v.adicCompletion ℚ)ˣ := borel _
+
 private instance (v : HeightOneSpectrum (𝓞 ℚ)) : BorelSpace (v.adicCompletion ℚ)ˣ := ⟨rfl⟩
 
 /-- The height-one prime ideal $(2)$ of $\mathcal{O}_{\mathbb{Q}} \simeq \mathbb{Z}$. -/

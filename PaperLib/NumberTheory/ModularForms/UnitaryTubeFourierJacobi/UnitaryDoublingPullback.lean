@@ -78,8 +78,10 @@ open scoped ComplexOrder ComplexConjugate MatrixOrder
 namespace PaperLib.UnitarySimilitude
 
 private abbrev MTube (s t : Type*) := Matrix ((s ⊕ t) ⊕ s) ((s ⊕ t) ⊕ s) ℂ
+
 private abbrev MDbl (s t : Type*) :=
   Matrix (((s ⊕ t) ⊕ s) ⊕ ((s ⊕ t) ⊕ s)) (((s ⊕ t) ⊕ s) ⊕ ((s ⊕ t) ⊕ s)) ℂ
+
 private abbrev CDbl (s t : Type*) := Matrix (((s ⊕ t) ⊕ s) ⊕ ((s ⊕ t) ⊕ s)) ((s ⊕ t) ⊕ s) ℂ
 
 private lemma mul_inv_mat {m : Type*} [Fintype m] [DecidableEq m] {M : Matrix m m ℂ}

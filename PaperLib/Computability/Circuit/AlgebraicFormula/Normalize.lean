@@ -95,6 +95,7 @@ variable {F ι : Type*}
 
 @[simp] theorem hasMinFanIn_constOne (k : ℕ) :
     (.constOne : AlgFormula F ι).HasMinFanIn k := by simp [HasMinFanIn]
+
 @[simp] theorem hasMinFanIn_var (k : ℕ) (x : ι) :
     (.var x : AlgFormula F ι).HasMinFanIn k := by simp [HasMinFanIn]
 
@@ -137,6 +138,7 @@ theorem HasMinFanIn.hasMinProdFanIn {k : ℕ} {f : AlgFormula F ι} (hf : f.HasM
 
 @[simp] theorem hasExactFanIn_constOne (k : ℕ) :
     (.constOne : AlgFormula F ι).HasExactFanIn k := by simp [HasExactFanIn]
+
 @[simp] theorem hasExactFanIn_var (k : ℕ) (x : ι) :
     (.var x : AlgFormula F ι).HasExactFanIn k := by simp [HasExactFanIn]
 
@@ -188,6 +190,7 @@ theorem HasExactFanIn.hasMinFanIn {k : ℕ} {f : AlgFormula F ι} (hf : f.HasExa
 
 @[simp] theorem noAdjacentSums_constOne :
     (.constOne : AlgFormula F ι).NoAdjacentSums := by simp [NoAdjacentSums]
+
 @[simp] theorem noAdjacentSums_var (x : ι) :
     (.var x : AlgFormula F ι).NoAdjacentSums := by simp [NoAdjacentSums]
 

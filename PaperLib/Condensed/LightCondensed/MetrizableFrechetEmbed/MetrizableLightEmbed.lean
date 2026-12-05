@@ -1181,6 +1181,7 @@ section Examples
 
 -- Non-vacuity check: `cantorSpace.{u}` and `natUnionInftyObj.{u}` are nonempty.
 example : Nonempty cantorSpace.{u} := ⟨⟨fun _ ↦ false⟩⟩
+
 example : Nonempty natUnionInftyObj.{u} := ⟨⟨OnePoint.infty⟩⟩
 
 -- Concrete convergent-sequence example in `ℝ`: the harmonic sequence `n ↦ (n + 1 : ℝ)⁻¹ → 0`.

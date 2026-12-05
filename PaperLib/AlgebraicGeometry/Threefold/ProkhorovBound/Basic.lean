@@ -49,6 +49,7 @@ private def validParts : ℕ → ℕ → ℕ → (ℕ → Bool) → List (List �
   | fuel + 1, rem, minPart, ok => if rem = 0 then [[]] else
       ((List.range 25).filter fun r ↦ minPart ≤ r && r ≤ rem && ok r).flatMap fun r ↦
         (validParts fuel (rem - r) r ok).map (r :: ·)
+
 private lemma mem_validParts {fuel rem minPart : ℕ} {ok : ℕ → Bool} {L : List ℕ}
     (hmin_pos : 1 ≤ minPart) (hfuel : L.length ≤ fuel) (hsort : List.Pairwise (· ≤ ·) L)
     (hmin : ∀ x ∈ L, minPart ≤ x) (hle24 : ∀ x ∈ L, x ≤ 24) (hok : ∀ x ∈ L, ok x = true)
@@ -66,6 +67,7 @@ private lemma mem_validParts {fuel rem minPart : ℕ} {ok : ℕ → Bool} {L : L
       (fun x hx ↦ hok x (List.mem_cons_of_mem _ hx)) (by omega), rfl⟩⟩
     have ha_rem : a ≤ rem := by omega
     rw [List.mem_filter, List.mem_range]; exact ⟨by omega, by simp [ha_min, ha_rem, ha_ok]⟩
+
 private lemma sorted_finset_mem_validParts {n : ℕ} (S : Finset (Fin n)) (f : Fin n → ℕ) {rem : ℕ}
     {ok : ℕ → Bool} (hge2 : ∀ x ∈ S, 2 ≤ f x) (hle24 : ∀ x ∈ S, f x ≤ 24)
     (hok : ∀ x ∈ S, ok (f x) = true) (hsum : ∑ x ∈ S, f x = rem) :
@@ -89,12 +91,14 @@ private lemma sorted_finset_mem_validParts {n : ℕ} (S : Finset (Fin n)) (f : F
   refine ⟨ks, S.sort_nodup r, hmem, hcoe, mem_validParts (by decide) (by omega) hsort ?_ ?_ ?_
     hlsum⟩ <;> (intro x hx; rcases List.mem_map.mp hx with ⟨a, ha, rfl⟩)
   exacts [hge2 a ((hmem a).mp ha), hle24 a ((hmem a).mp ha), hok a ((hmem a).mp ha)]
+
 private def dedupInt : List ℤ → List ℤ :=
   let rec ins (x : ℤ) : List ℤ → List ℤ
     | [] => [x]
     | y :: ys => match compare x y with
       | .lt => x :: y :: ys | .eq => y :: ys | .gt => y :: ins x ys
   List.foldl (fun acc x ↦ ins x acc) []
+
 private lemma mem_dedupInt_ins (x a : ℤ) : ∀ l : List ℤ, a ∈ dedupInt.ins x l ↔ a = x ∨ a ∈ l
   | [] => by simp [dedupInt.ins]
   | y :: ys => by
@@ -102,6 +106,7 @@ private lemma mem_dedupInt_ins (x a : ℤ) : ∀ l : List ℤ, a ∈ dedupInt.in
     exacts [by rw [List.mem_cons, List.mem_cons],
       by obtain rfl := compare_eq_iff_eq.mp h; rw [List.mem_cons]; tauto,
       by rw [List.mem_cons, mem_dedupInt_ins x a ys, List.mem_cons]; tauto]
+
 private lemma mem_dedupInt {a : ℤ} {l : List ℤ} : a ∈ l → a ∈ dedupInt l := by
   suffices ∀ acc : List ℤ, (a ∈ acc ∨ a ∈ l) → a ∈ l.foldl (fun acc x ↦ dedupInt.ins x acc) acc from
     fun h ↦ this [] (Or.inr h)
@@ -110,8 +115,11 @@ private lemma mem_dedupInt {a : ℤ} {l : List ℤ} : a ∈ l → a ∈ dedupInt
   | cons x xs ih =>
     intro acc h; refine ih (dedupInt.ins x acc) ?_; rw [mem_dedupInt_ins]
     rw [List.mem_cons] at h; tauto
+
 private def addStep (acc vals : List ℤ) : List ℤ := dedupInt (acc.flatMap fun x ↦ vals.map (x + ·))
+
 private def sumReach (sets : List (List ℤ)) : List ℤ := sets.foldl addStep [0]
+
 private lemma sum_mem_sumReach {sets : List (List ℤ)} {xs : List ℤ}
     (hfor : List.Forall₂ (· ∈ ·) xs sets) : xs.sum ∈ sumReach sets := by
   change xs.sum ∈ sets.foldl addStep [0]
@@ -123,6 +131,7 @@ private lemma sum_mem_sumReach {sets : List (List ℤ)} {xs : List ℤ}
     intro acc a ha; simp only [List.sum_cons, List.foldl_cons, ← add_assoc]
     exact ih (addStep acc s) (a + x)
       (mem_dedupInt (List.mem_flatMap.mpr ⟨a, ha, List.mem_map.mpr ⟨x, hx, rfl⟩⟩))
+
 private lemma forall₂_take_drop : ∀ (n : ℕ) {xs : List ℤ} {sets : List (List ℤ)},
     List.Forall₂ (· ∈ ·) xs sets → List.Forall₂ (· ∈ ·) (xs.take n) (sets.take n) ∧
       List.Forall₂ (· ∈ ·) (xs.drop n) (sets.drop n)
@@ -130,8 +139,10 @@ private lemma forall₂_take_drop : ∀ (n : ℕ) {xs : List ℤ} {sets : List (
   | _ + 1, _, _, List.Forall₂.nil => ⟨List.Forall₂.nil, List.Forall₂.nil⟩
   | n + 1, _ :: _, _ :: _, List.Forall₂.cons hx htail =>
       let ⟨ht, hd⟩ := forall₂_take_drop n htail; ⟨List.Forall₂.cons hx ht, hd⟩
+
 private def sumDisjointAt (mid : ℕ) (sets : List (List ℤ)) (goal : ℤ) : Bool :=
   (sumReach (sets.take mid)).all fun x ↦ (sumReach (sets.drop mid)).all fun y ↦ !(x + y == goal)
+
 private lemma not_sum_eq_of_sumDisjointAt {mid : ℕ} {sets : List (List ℤ)} {xs : List ℤ}
     {goal : ℤ} (hfor : List.Forall₂ (· ∈ ·) xs sets) (hdisj : sumDisjointAt mid sets goal = true) :
     xs.sum ≠ goal := fun hsum ↦ by
@@ -140,16 +151,19 @@ private lemma not_sum_eq_of_sumDisjointAt {mid : ℕ} {sets : List (List ℤ)} {
     rw [← List.sum_append, List.take_append_drop, hsum]
   simp only [sumDisjointAt, List.all_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne] at hdisj
   exact hdisj _ (sum_mem_sumReach ht) _ (sum_mem_sumReach hd) hsplit
+
 private lemma foldr_lcm_eq (rs : List ℕ) : rs.foldr Nat.lcm 1 = (rs : Multiset ℕ).lcm := by
   induction rs with
   | nil => rfl
   | cons r rs ih => rw [List.foldr_cons, ih]; exact (Multiset.lcm_cons r rs).symm
+
 private lemma sum_map_sum_map {α β : Type*} (qs : List α) (ks : List β) (f : α → β → ℤ) :
     (qs.map fun q ↦ (ks.map fun k ↦ f q k).sum).sum =
       (ks.map fun k ↦ (qs.map fun q ↦ f q k).sum).sum := by
   induction qs with
   | nil => simp
   | cons q tail ih => simp only [List.map_cons, List.sum_cons, ih, ← List.sum_map_add]
+
 private lemma scaledWeilCorrection_eq_normalized (Q : ReidBasketPoint) (hQ : Q.IsWellFormed) :
     ∃ b ∈ (List.range (Q.r / 2 + 1)).filter (fun b ↦ decide (1 ≤ b) && (Nat.gcd Q.r b == 1)),
       ∀ i : ℤ, Q.scaledWeilCorrection i = (⟨Q.r, b⟩ : ReidBasketPoint).scaledWeilCorrection i := by
@@ -166,13 +180,16 @@ private lemma scaledWeilCorrection_eq_normalized (Q : ReidBasketPoint) (hQ : Q.I
     have hcop' := (Nat.coprime_self_sub_right hQ.b_lt_r.le).mpr hQ.coprime_r_b
     rw [List.mem_filter, List.mem_range]; have hlt := hQ.b_lt_r
     exact ⟨by omega, by simp [show 1 ≤ Q.r - Q.b by omega, hcop'.gcd_eq_one]⟩
+
 private lemma twelve_mul_lcm_weilCorrection {Q : ReidBasketPoint} (hr : 1 ≤ Q.r) {L : ℕ}
     (hdvd : Q.r ∣ L) (i : ℤ) : 12 * (L : ℚ) * Q.weilCorrection i =
       ((((L / Q.r : ℕ) : ℤ) * Q.scaledWeilCorrection i : ℤ) : ℚ) := by
   have hL : (L : ℚ) = ((L / Q.r : ℕ) : ℚ) * (Q.r : ℚ) := by
     exact_mod_cast (Nat.div_mul_cancel hdvd).symm
   rw [Int.cast_mul, Int.cast_natCast, Q.cast_scaledWeilCorrection hr i, hL]; ring
+
 private def invMod (c p : ℕ) : ℕ := ((List.range p).find? fun x ↦ (x * c) % p == 1).getD 0
+
 private lemma invMod_spec {c p : ℕ} (hp : p.Prime) (hcop : Nat.Coprime c p) :
     1 ≤ invMod c p ∧ invMod c p < p ∧ (invMod c p * c) % p = 1 := by
   have hbez := Nat.gcd_eq_gcd_ab c p; rw [hcop.gcd_eq_one, Nat.cast_one] at hbez
@@ -198,6 +215,7 @@ private lemma invMod_spec {c p : ℕ} (hp : p.Prime) (hcop : Nat.Coprime c p) :
   refine ⟨?_, hy_lt, hy_mod⟩; rcases eq_zero_or_pos y with rfl | hpos
   · rw [zero_mul, Nat.zero_mod] at hy_mod; omega
   · exact hpos
+
 private lemma invMod_eq_of_mod_eq_one {c p x : ℕ} (hp : p.Prime) (hx_lt : x < p)
     (hmod : (x * c) % p = 1) : invMod c p = x := by
   have hcop : Nat.Coprime c p := (Nat.coprime_of_dvd' fun q _ hqp hqc ↦ by
@@ -206,6 +224,7 @@ private lemma invMod_eq_of_mod_eq_one {c p x : ℕ} (hp : p.Prime) (hx_lt : x < 
   have hmeq : invMod c p ≡ x [MOD p] :=
     Nat.ModEq.cancel_right_of_coprime hcop.symm (hy_mod.trans hmod.symm)
   rwa [Nat.ModEq, Nat.mod_eq_of_lt hy_lt, Nat.mod_eq_of_lt hx_lt] at hmeq
+
 private def singleSetReach (partB : Bool) (p w r L : ℕ) (queries : List (ℕ × ℕ × ℤ)) : List ℤ :=
   let ck := r / p ^ w; let stepT := p ^ (w - 1) * ck
   let bs := (List.range (r / 2 + 1)).filter fun b ↦ decide (1 ≤ b) && (Nat.gcd r b == 1)
@@ -217,12 +236,15 @@ private def singleSetReach (partB : Bool) (p w r L : ℕ) (queries : List (ℕ �
       wt * (if n == 0 then ((L / r : ℕ) : ℤ) * Q.scaledWeilCorrection liftJT
         else ((L / r : ℕ) : ℤ) * (Q.scaledWeilCorrection (-(n : ℤ) * (ak : ℤ) + liftJT) -
           Q.scaledWeilCorrection (-(n : ℤ) * (ak : ℤ))))).sum)
+
 private def checkReach (partB : Bool) (p w : ℕ) (rs : List ℕ) (queries : List (ℕ × ℕ × ℤ)) : Bool :=
   let L := rs.foldr Nat.lcm 1
   sumDisjointAt ((rs.length + 1) / 2) (rs.map fun r ↦ singleSetReach partB p w r L queries)
     ((queries.map fun ⟨n, _, wt⟩ ↦ if n == 0 then wt * (-12 * (L : ℤ)) else 0).sum)
+
 private def okPart (partB : Bool) (p0 w0 r : ℕ) : Bool :=
   (r % p0 ^ w0 == 0) && (!partB || (Nat.gcd (r / p0 ^ w0) p0 == 1))
+
 private def reachQueries (partB : Bool) (p w : ℕ) (rs : List ℕ) : List (ℕ × ℕ × ℤ) :=
   if !partB then match p with
     | 11 => [(0, 1, 1), (0, 2, 1), (0, 3, 6), (0, 4, 3)]
@@ -236,11 +258,14 @@ private def reachQueries (partB : Bool) (p w : ℕ) (rs : List ℕ) : List (ℕ 
     | _, 1, _ => [(1, 1, 1), (2, 1, 2), (3, 1, 1), (4, 1, 4), (5, 1, 5)]
     | _, 2, _ => [(1, 1, 1), (2, 1, 1), (3, 1, 2), (4, 1, 3), (5, 1, 9)]
     | _, 3, _ => [(2, 1, 1), (4, 1, 3)] | _, _, _ => [(1, 1, 1), (2, 1, 5)]
+
 private def skipSixTen (rs : List ℕ) : Bool := rs == [6, 10]
+
 private def checkAllParts (partB : Bool) (p w N0 rem : ℕ) (skip : List ℕ → Bool) : Bool :=
   (validParts (rem / 2) rem 2 (okPart partB p w)).all fun rs ↦ skip rs ||
     let qs := reachQueries partB p w rs
     (qs.all fun q ↦ decide (q.1 ≤ N0 ∧ 1 ≤ q.2.1 ∧ q.2.1 < p)) && checkReach partB p w rs qs
+
 private lemma checkAllParts_verified :
     checkAllParts false 11 1 0 22 (fun _ ↦ false) = true ∧
     checkAllParts false 7 1 0 21 (fun rs ↦ rs == [7, 7, 7]) = true ∧
@@ -264,6 +289,7 @@ private lemma sum_nonCartierSupport_eq_list_sum {T : Type*} [AddCommGroup T] {R 
     ∑ k ∈ B.nonCartierSupport t, f k = (ks.map f).sum := by
   classical rw [← List.sum_toFinset f hnodup]
   exact Finset.sum_congr (by ext k; simp [hmem]) fun _ _ ↦ rfl
+
 private lemma addOrderOf_nsmul_eq_of_prime {T : Type*} [AddCommGroup T] {t : T} {p u : ℕ}
     (hp : p.Prime) (ht : addOrderOf t = p) (hu1 : 1 ≤ u) (hup : u < p) : addOrderOf (u • t) = p :=
   by
@@ -295,6 +321,7 @@ private lemma sum_weilCorrection_nsmul_eq_neg_one {t : T} {u : ℕ} (hu1 : 1 ≤
       rw [B.localLift_eq_zero_of_not_mem_nonCartierSupport hnot, Nat.cast_zero,
         ReidBasketPoint.weilCorrection_zero]
   linarith
+
 private lemma sum_weilCorrection_diff_neg_eq_zero {t : T} {n : ℕ} (hn1 : 1 ≤ n) (hnq : n < B.qQ)
     (u : ℕ) : ∑ k ∈ B.nonCartierSupport t,
       ((B.basket k).weilCorrection (-(n : ℤ) * B.a k + (B.localLift k (u • t) : ℤ)) -
@@ -306,6 +333,7 @@ private lemma sum_weilCorrection_diff_neg_eq_zero {t : T} {n : ℕ} (hn1 : 1 ≤
     rw [B.localResidue_def, B.localLift_eq_zero_of_not_mem_nonCartierSupport hnot, Nat.cast_zero,
       add_zero, sub_self]).symm).trans hsub.symm
   exact Finset.sum_congr rfl fun k _ ↦ by rw [B.localResidue_def]
+
 private lemma list_scaled_weilCorrection_sum (wt : ℤ) (L : ℕ) (f : Fin B.s → ℤ)
     (l : List (Fin B.s)) (hd : ∀ k ∈ l, (B.basket k).r ∣ L) :
     (wt : ℚ) * (12 * (L : ℚ) * (l.map fun k ↦ (B.basket k).weilCorrection (f k)).sum) =
@@ -318,6 +346,7 @@ private lemma list_scaled_weilCorrection_sum (wt : ℤ) (L : ℕ) (f : Fin B.s �
     rw [mul_add, mul_add, ihl (fun k hk ↦ hd k (List.mem_cons_of_mem _ hk)),
       twelve_mul_lcm_weilCorrection (hB.isWellFormed_basket a).one_le_r (hd a List.mem_cons_self)]
     push_cast; ring
+
 private lemma eliminate_reach {partB : Bool} {p w : ℕ} {t : T} (ht_ord : addOrderOf t = p)
     (hv_spec : ∀ k ∈ B.nonCartierSupport t, ∃ v : ℕ,
       v ∈ (if partB then [invMod ((B.basket k).r / p ^ w) p]
@@ -418,6 +447,7 @@ private lemma eliminate_reach {partB : Bool} {p w : ℕ} {t : T} (ht_ord : addOr
       have hs0 := hshift 0; rw [add_zero, add_zero] at hs0
       simp only [hbn, Bool.false_eq_true, ↓reduceIte, hscaled_eq]; rw [hshift, hs0]
   exact not_sum_eq_of_sumDisjointAt hfor hcheck hsum_eq
+
 private lemma keep_of_checkAllParts {partB : Bool} {p w N0 rem : ℕ} {skip : List ℕ → Bool}
     {t : T} (ht_ord : addOrderOf t = p) (hp : p.Prime) (hN0 : N0 < B.qQ)
     (hok_r : ∀ k ∈ B.nonCartierSupport t, okPart partB p w (B.basket k).r = true)
@@ -443,6 +473,7 @@ private lemma keep_of_checkAllParts {partB : Bool} {p w N0 rem : ℕ} {skip : Li
   · exact ⟨ks, hnodup, hmem_ks, hcoe, hskip⟩
   · exfalso; exact hB.eliminate_reach ht_ord hv_spec hnodup hmem_ks rfl _ (fun q hq ↦ by
       obtain ⟨_, h2, h3⟩ := of_decide_eq_true (hq_bds q hq); exact ⟨by omega, h2, h3⟩) hchk
+
 private lemma keep_partA {p : ℕ} {skip : List ℕ → Bool} {t : T} (hp : p.Prime)
     (ht : addOrderOf t = p) (hall : checkAllParts false p 1 0 (24 * p / (p + 1)) skip = true) :
     ∃ rs : List ℕ, ((B.nonCartierSupport t).val.map fun k ↦ (B.basket k).r) = (rs : Multiset ℕ) ∧
@@ -457,6 +488,7 @@ private lemma keep_partA {p : ℕ} {skip : List ℕ → Bool} {t : T} (hp : p.Pr
       rw [ht, Finset.mem_Ico] at hvk; rw [ht] at hlift
       exact ⟨vk, by simp [hvk.1, hvk.2], fun j ↦ by simpa using hlift j⟩) rfl hall
   exact ⟨ks.map fun k ↦ (B.basket k).r, hcoe, hskip⟩
+
 /-- Prime-order torsion classification (`Finset` form): for every Kawamata--Viehweg orbifold
 $\mathbb{Q}$-Fano basket $B$ over $T$ and every $t \in T$ of prime additive order $p$, one has
 $p \in \{2, 3, 5, 7\}$. -/
@@ -498,21 +530,25 @@ theorem addOrderOf_mem_of_prime {t : T} (hp : (addOrderOf t).Prime) :
       Nat.cast_one, ReidBasketPoint.weilCorrection_one_of_two_le (hr23 ▸ by decide),
       ReidBasketPoint.bmWeight_def, hr23] at hchi
     norm_num at hchi
+
 /-- Disjunctive prime-order torsion classification: $p \in \{2, 3, 5, 7\}$. -/
 theorem addOrderOf_eq_of_prime {t : T} (hp : (addOrderOf t).Prime) :
     addOrderOf t = 2 ∨ addOrderOf t = 3 ∨ addOrderOf t = 5 ∨ addOrderOf t = 7 := by
   simpa using hB.addOrderOf_mem_of_prime hp
+
 /-- Every prime $p \mid |T|$ on a Kawamata--Viehweg basket lies in $\{2, 3, 5, 7\}$. -/
 theorem prime_mem_of_dvd_card {p : ℕ} (hp : p.Prime) (hdvd : p ∣ Nat.card T) :
     p ∈ ({2, 3, 5, 7} : Finset ℕ) := by
   have := hB.finite_torsion; let _ : Fintype T := Fintype.ofFinite T; have : Fact p.Prime := ⟨hp⟩
   rw [Nat.card_eq_fintype_card] at hdvd; obtain ⟨t, ht⟩ := exists_prime_addOrderOf_dvd_card p hdvd
   exact ht ▸ hB.addOrderOf_mem_of_prime (ht ▸ hp)
+
 /-- Exact non-Cartier index multiset $\{7, 7, 7\}$ for $7$-torsion in a Kawamata--Viehweg basket. -/
 theorem nonCartierSupport_r_of_addOrderOf_eq_seven {t : T} (ht : addOrderOf t = 7) :
     (B.nonCartierSupport t).val.map (fun k ↦ (B.basket k).r) = {7, 7, 7} := by
   obtain ⟨rs, hcoe, hskip⟩ := hB.keep_partA (by decide) ht checkAllParts_verified.2.1
   rw [beq_iff_eq] at hskip; rw [hcoe, hskip]; rfl
+
 /-- Explicit cardinality $|S_t| = 3$ and local index $r_k = 7$ ($k \in S_t$) for $7$-torsion. -/
 theorem card_and_r_of_addOrderOf_eq_seven {t : T} (ht : addOrderOf t = 7) :
     (B.nonCartierSupport t).card = 3 ∧ ∀ k ∈ B.nonCartierSupport t, (B.basket k).r = 7 := by
@@ -522,6 +558,7 @@ theorem card_and_r_of_addOrderOf_eq_seven {t : T} (ht : addOrderOf t = 7) :
     Multiset.mem_map.mpr ⟨k, hk, rfl⟩
   rw [hm] at hmem; change (B.basket k).r ∈ ([7, 7, 7] : Multiset ℕ) at hmem
   rw [Multiset.mem_coe] at hmem; simpa using hmem
+
 /-- Exact non-Cartier index multiset $\{5, 5, 5, 5\}$ or $\{5, 5, 10\}$ for $5$-torsion. -/
 theorem nonCartierSupport_r_of_addOrderOf_eq_five {t : T} (ht : addOrderOf t = 5) :
     (B.nonCartierSupport t).val.map (fun k ↦ (B.basket k).r) = {5, 5, 5, 5} ∨
@@ -529,6 +566,7 @@ theorem nonCartierSupport_r_of_addOrderOf_eq_five {t : T} (ht : addOrderOf t = 5
   obtain ⟨rs, hcoe, hskip⟩ := hB.keep_partA (by decide) ht checkAllParts_verified.2.2.1
   simp only [Bool.or_eq_true, beq_iff_eq] at hskip; rcases hskip with rfl | rfl
   exacts [Or.inl (by rw [hcoe]; rfl), Or.inr (by rw [hcoe]; rfl)]
+
 private lemma localLift_M0_mod_prime {p : ℕ} (hp : p.Prime) (hpq : p ∣ B.qQ) {k : Fin B.s}
     (hpr : p ∣ (B.basket k).r) :
     B.localLift k B.M0 % p = 1 ∧ Nat.Coprime p (B.localLift k B.M0) := by
@@ -541,10 +579,12 @@ private lemma localLift_M0_mod_prime {p : ℕ} (hp : p.Prime) (hpq : p ∣ B.qQ)
   rw [Nat.ModEq, Nat.mod_eq_of_lt hp.one_lt, eq_comm] at hnat
   exact ⟨hnat, hp.coprime_iff_not_dvd.mpr fun hd ↦ by
     rw [Nat.dvd_iff_mod_eq_zero, hnat] at hd; exact one_ne_zero hd⟩
+
 private lemma r_dvd_addOrderOf_M0_mul_localLift (k : Fin B.s) :
     (B.basket k).r ∣ addOrderOf B.M0 * B.localLift k B.M0 := by
   have hz := B.localLift_nsmul_of_r_pos (hB.r_pos k) (addOrderOf B.M0) B.M0
   rw [addOrderOf_nsmul_eq_zero, B.localLift_zero] at hz; exact Nat.dvd_of_mod_eq_zero hz.symm
+
 private lemma exists_prime_power_torsion_witness {p : ℕ} (hp : p.Prime) (hpq : p ∣ B.qQ)
     (hpd : p ∣ addOrderOf B.M0) :
     let w := (addOrderOf B.M0).factorization p
@@ -649,6 +689,7 @@ private lemma exists_prime_power_torsion_witness {p : ℕ} (hp : p.Prime) (hpq :
   rw [hnum, hden, Nat.mul_mod_mul_left, mul_comm (p ^ (w - 1) * ck)]; congr 1
   conv_lhs => rw [Nat.mul_mod]
   conv_rhs => rw [Nat.mul_mod, Nat.mod_mod]
+
 /-- Prokhorov's index bound: for every Kawamata--Viehweg orbifold $\mathbb{Q}$-Fano basket $B$
 over $T$, if $q_{\mathrm{W}}(B) \neq q_{\mathbb{Q}}(B)$, then $q_{\mathbb{Q}}(B) \le 4$. -/
 theorem qQ_le_four_of_fanoWeilIndex_ne (hne : B.fanoWeilIndex ≠ B.qQ) : B.qQ ≤ 4 := by
@@ -720,15 +761,18 @@ theorem qQ_le_four_of_fanoWeilIndex_ne (hne : B.fanoWeilIndex ≠ B.qQ) : B.qQ �
     exact hfalse_of (by omega) (by omega) rfl hc_ver.2.1
   · have hw_le1 : w ≤ 1 := hpow_le (by decide)
     exact hfalse_of (by omega) (by omega) rfl hc_ver.1
+
 /-- Whenever $q_{\mathbb{Q}}(B) \ge 5$ on a Kawamata--Viehweg basket,
 $q_{\mathrm{W}}(B) = q_{\mathbb{Q}}(B)$. -/
 theorem fanoWeilIndex_eq_qQ_of_five_le (hq : 5 ≤ B.qQ) : B.fanoWeilIndex = B.qQ := by
   by_contra hne; exact absurd (hB.qQ_le_four_of_fanoWeilIndex_ne hne) (by omega)
+
 /-- Whenever $q_{\mathbb{Q}}(B) \ge 5$ on a Kawamata--Viehweg basket,
 $\gcd(q_{\mathbb{Q}}(B), r(B)) = 1$. -/
 theorem coprime_qQ_gorensteinIndex_of_five_le (hq : 5 ≤ B.qQ) :
     Nat.Coprime B.qQ B.gorensteinIndex :=
   hB.fanoWeilIndex_eq_qQ_iff_coprime_gorensteinIndex.mp (hB.fanoWeilIndex_eq_qQ_of_five_le hq)
+
 /-- Whenever $q_{\mathbb{Q}}(B) \ge 5$ on a Kawamata--Viehweg basket,
 $\gcd(q_{\mathbb{Q}}(B), |T|) = 1$. -/
 theorem coprime_qQ_card_of_five_le (hq : 5 ≤ B.qQ) : Nat.Coprime B.qQ (Nat.card T) :=
@@ -754,12 +798,14 @@ theorem addOrderOf_mem_of_mem_range_of_prime {c : WeilCl[K, X]} (hc : c ∈ P.to
   obtain ⟨t, rfl⟩ := hc
   rw [addOrderOf_injective P.torsionHom hP.torsionHom_injective] at hp ⊢
   exact hP.isKawamataViehweg.addOrderOf_mem_of_prime hp
+
 /-- Whenever $q_{\mathbb{Q}}(B) \ge 5$ on a polarized projective threefold $X$ over $K$, $-[K_X]$ is
 $q_{\mathbb{Q}}(B)$-divisible in $\mathrm{Cl}(X)$. -/
 theorem exists_qQ_zsmul_eq_neg_canonical_of_five_le (hq : 5 ≤ P.basket.qQ) :
     ∃ D : WeilCl[K, X], (P.basket.qQ : ℤ) • D = -P.canonicalClass := by
   rw [← hP.isKawamataViehweg.fanoWeilIndex_eq_qQ_of_five_le hq]
   exact hP.exists_fanoWeilIndex_zsmul_eq_neg_canonical
+
 /-- Contrapositively, when $[A_X]$ is $\mathbb{Z}$-torsion-free modulo $\mathrm{im}(\iota)$,
 non-divisibility of $-[K_X]$ by $q_{\mathbb{Q}}(B)$ in $\mathbb{Z}[A_X] + \mathrm{im}(\iota)$
 implies $q_{\mathbb{Q}}(B) \le 4$. -/

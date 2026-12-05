@@ -88,11 +88,13 @@ def IsLieSuperHom (f : L →ₗ[R] A) : Prop :=
   (∀ ⦃i : ZMod 2⦄ ⦃x : L⦄, x ∈ ℒ i → f x ∈ 𝒜 i) ∧
     ∀ ⦃i j : ZMod 2⦄ ⦃x y : L⦄, x ∈ ℒ i → y ∈ ℒ j →
       f (bracket ℒ x y) = Superalgebra.supercommutator i j (f x) (f y)
+
 theorem isLieSuperHom_def (f : L →ₗ[R] A) :
     IsLieSuperHom ℒ 𝒜 f =
       ((∀ ⦃i : ZMod 2⦄ ⦃x : L⦄, x ∈ ℒ i → f x ∈ 𝒜 i) ∧
         ∀ ⦃i j : ZMod 2⦄ ⦃x y : L⦄, x ∈ ℒ i → y ∈ ℒ j →
           f (bracket ℒ x y) = Superalgebra.supercommutator i j (f x) (f y)) := rfl
+
 @[simp, grind =] theorem isLieSuperHom_iff {f : L →ₗ[R] A} :
     IsLieSuperHom ℒ 𝒜 f ↔
       (∀ (i : ZMod 2) (x : L), x ∈ ℒ i → f x ∈ 𝒜 i) ∧
@@ -100,6 +102,7 @@ theorem isLieSuperHom_def (f : L →ₗ[R] A) :
           f (bracket ℒ x y) = Superalgebra.supercommutator i j (f x) (f y) :=
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨fun _ _ hx ↦ h₁ hx, fun _ _ _ _ hx hy ↦ h₂ hx hy⟩,
    fun ⟨h₁, h₂⟩ ↦ ⟨fun _ _ hx ↦ h₁ _ _ hx, fun _ _ _ _ hx hy ↦ h₂ _ _ _ _ hx hy⟩⟩
+
 /-- The zero `R`-linear map is trivially a Lie superalgebra morphism. -/
 theorem isLieSuperHom_zero : IsLieSuperHom ℒ 𝒜 (0 : L →ₗ[R] A) :=
   ⟨fun _ _ _ ↦ zero_mem _, fun _ _ _ _ _ _ ↦ by simp⟩
@@ -116,15 +119,18 @@ variable {f : L →ₗ[R] A}
 /-- Parity preservation of a Lie superalgebra morphism `f : L →ₗ[R] A`. -/
 theorem IsLieSuperHom.map_mem (hf : IsLieSuperHom ℒ 𝒜 f) {i : ZMod 2} {x : L} (hx : x ∈ ℒ i) :
     f x ∈ 𝒜 i := hf.1 hx
+
 /-- Every `IsLieSuperHom` is a homogeneous `R`-linear map of even degree `0`. -/
 theorem IsLieSuperHom.isHomogeneous_zero (hf : IsLieSuperHom ℒ 𝒜 f) :
     TauCeti.LinearMap.IsHomogeneous f ℒ 𝒜 0 :=
   TauCeti.LinearMap.isHomogeneous_def.mpr fun _ _ hx ↦ by rw [add_zero]; exact hf.map_mem hx
+
 /-- Superbracket-to-supercommutator intertwining of a Lie superalgebra morphism on homogeneous
 elements. -/
 theorem IsLieSuperHom.map_bracket (hf : IsLieSuperHom ℒ 𝒜 f) {i j : ZMod 2} {x y : L}
     (hx : x ∈ ℒ i) (hy : y ∈ ℒ j) :
     f (bracket ℒ x y) = Superalgebra.supercommutator i j (f x) (f y) := hf.2 hx hy
+
 /-- Composing a Lie superalgebra morphism `f : L →ₗ[R] A` with a parity-preserving `R`-algebra
 homomorphism `g : A →ₐ[R] B` yields a Lie superalgebra morphism `g.toLinearMap.comp f`. -/
 theorem IsLieSuperHom.comp_algHom (hf : IsLieSuperHom ℒ 𝒜 f) (g : A →ₐ[R] B)
@@ -180,9 +186,11 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 /-- Associative unital ring structure on `UniversalEnveloping R ℒ`. -/
 instance instRingUniversalEnveloping : Ring (UniversalEnveloping R ℒ) :=
   inferInstanceAs (Ring (RingQuot (EnvelopingRel ℒ)))
+
 /-- Default `0` inhabitant on `UniversalEnveloping R ℒ`. -/
 instance instInhabitedUniversalEnveloping : Inhabited (UniversalEnveloping R ℒ) :=
   inferInstanceAs (Inhabited (RingQuot (EnvelopingRel ℒ)))
+
 /-- Canonical `R`-algebra structure on `UniversalEnveloping R ℒ`. -/
 instance instAlgebraUniversalEnveloping : Algebra R (UniversalEnveloping R ℒ) :=
   inferInstanceAs (Algebra R (RingQuot (EnvelopingRel ℒ)))
@@ -196,11 +204,13 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 `TensorAlgebra R L →ₐ[R] UniversalEnveloping R ℒ`. -/
 def mkAlgHom : TensorAlgebra R L →ₐ[R] UniversalEnveloping R ℒ :=
   RingQuot.mkAlgHom R (EnvelopingRel ℒ)
+
 theorem mkAlgHom_def : mkAlgHom ℒ = RingQuot.mkAlgHom R (EnvelopingRel ℒ) := rfl
 
 /-- Canonical `R`-linear map `ι ℒ : L →ₗ[R] UniversalEnveloping R ℒ` embedding `L` into its
 universal enveloping superalgebra. -/
 def ι : L →ₗ[R] UniversalEnveloping R ℒ := (mkAlgHom ℒ).toLinearMap.comp (TensorAlgebra.ι R)
+
 theorem ι_def : ι ℒ = (mkAlgHom ℒ).toLinearMap.comp (TensorAlgebra.ι R) := rfl
 
 /-- In `UniversalEnveloping R ℒ`, the Koszul supercommutator of homogeneous generators `x ∈ ℒ i`
@@ -274,6 +284,7 @@ def lift (f : L →ₗ[R] A) (hf : IsLieSuperHom ℒ 𝒜 f) : UniversalEnvelopi
       rw [map_sub, map_mul, map_units_smul_ring, map_mul, TensorAlgebra.lift_ι_apply,
         TensorAlgebra.lift_ι_apply, TensorAlgebra.lift_ι_apply, hf.map_bracket hx hy,
         supercommutator_def]⟩
+
 theorem lift_def (f : L →ₗ[R] A) (hf : IsLieSuperHom ℒ 𝒜 f) :
     lift ℒ 𝒜 f hf =
       RingQuot.liftAlgHom R
@@ -282,11 +293,13 @@ theorem lift_def (f : L →ₗ[R] A) (hf : IsLieSuperHom ℒ 𝒜 f) :
           rw [map_sub, map_mul, map_units_smul_ring, map_mul, TensorAlgebra.lift_ι_apply,
             TensorAlgebra.lift_ι_apply, TensorAlgebra.lift_ι_apply, hf.map_bracket hx hy,
             supercommutator_def]⟩ := rfl
+
 @[simp, grind =] theorem lift_ι_apply (f : L →ₗ[R] A) (hf : IsLieSuperHom ℒ 𝒜 f) (x : L) :
     lift ℒ 𝒜 f hf (ι ℒ x) = f x := by
   change RingQuot.liftAlgHom R ⟨TensorAlgebra.lift R f, _⟩
     (RingQuot.mkAlgHom R (EnvelopingRel ℒ) (TensorAlgebra.ι R x)) = f x
   rw [RingQuot.liftAlgHom_mkAlgHom_apply, TensorAlgebra.lift_ι_apply]
+
 @[simp, grind =] theorem lift_comp_ι (f : L →ₗ[R] A) (hf : IsLieSuperHom ℒ 𝒜 f) :
     (lift ℒ 𝒜 f hf).toLinearMap.comp (ι ℒ) = f :=
   LinearMap.ext (lift_ι_apply ℒ 𝒜 f hf)
@@ -333,51 +346,76 @@ private structure SuperDouble (B : Type*) where
   snd : B
 
 private instance {B : Type*} [Zero B] : Zero (SuperDouble B) := ⟨⟨0, 0⟩⟩
+
 private instance {B : Type*} [Zero B] [One B] : One (SuperDouble B) := ⟨⟨1, 0⟩⟩
+
 private instance {B : Type*} [Add B] : Add (SuperDouble B) :=
   ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 private instance {B : Type*} [Neg B] : Neg (SuperDouble B) := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 private instance {B : Type*} [Sub B] : Sub (SuperDouble B) :=
   ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
+
 private instance {B : Type*} [Add B] [Mul B] : Mul (SuperDouble B) :=
   ⟨fun p q ↦ ⟨p.fst * q.fst + p.snd * q.snd, p.fst * q.snd + p.snd * q.fst⟩⟩
+
 private instance {S B : Type*} [SMul S B] : SMul S (SuperDouble B) :=
   ⟨fun s p ↦ ⟨s • p.fst, s • p.snd⟩⟩
+
 private instance {B : Type*} [Zero B] [NatCast B] : NatCast (SuperDouble B) := ⟨fun n ↦ ⟨n, 0⟩⟩
+
 private instance {B : Type*} [Zero B] [IntCast B] : IntCast (SuperDouble B) := ⟨fun z ↦ ⟨z, 0⟩⟩
 
 @[simp] private lemma superDouble_zero_fst {B : Type*} [Zero B] : (0 : SuperDouble B).fst = 0 := rfl
+
 @[simp] private lemma superDouble_zero_snd {B : Type*} [Zero B] : (0 : SuperDouble B).snd = 0 := rfl
+
 @[simp] private lemma superDouble_one_fst {B : Type*} [Zero B] [One B] :
     (1 : SuperDouble B).fst = 1 := rfl
+
 @[simp] private lemma superDouble_one_snd {B : Type*} [Zero B] [One B] :
     (1 : SuperDouble B).snd = 0 := rfl
+
 @[simp] private lemma superDouble_add_fst {B : Type*} [Add B] (p q : SuperDouble B) :
     (p + q).fst = p.fst + q.fst := rfl
+
 @[simp] private lemma superDouble_add_snd {B : Type*} [Add B] (p q : SuperDouble B) :
     (p + q).snd = p.snd + q.snd := rfl
+
 @[simp] private lemma superDouble_neg_fst {B : Type*} [Neg B] (p : SuperDouble B) :
     (-p).fst = -p.fst := rfl
+
 @[simp] private lemma superDouble_neg_snd {B : Type*} [Neg B] (p : SuperDouble B) :
     (-p).snd = -p.snd := rfl
+
 @[simp] private lemma superDouble_sub_fst {B : Type*} [Sub B] (p q : SuperDouble B) :
     (p - q).fst = p.fst - q.fst := rfl
+
 @[simp] private lemma superDouble_sub_snd {B : Type*} [Sub B] (p q : SuperDouble B) :
     (p - q).snd = p.snd - q.snd := rfl
+
 @[simp] private lemma superDouble_mul_fst {B : Type*} [Add B] [Mul B] (p q : SuperDouble B) :
     (p * q).fst = p.fst * q.fst + p.snd * q.snd := rfl
+
 @[simp] private lemma superDouble_mul_snd {B : Type*} [Add B] [Mul B] (p q : SuperDouble B) :
     (p * q).snd = p.fst * q.snd + p.snd * q.fst := rfl
+
 @[simp] private lemma superDouble_smul_fst {S B : Type*} [SMul S B] (s : S) (p : SuperDouble B) :
     (s • p).fst = s • p.fst := rfl
+
 @[simp] private lemma superDouble_smul_snd {S B : Type*} [SMul S B] (s : S) (p : SuperDouble B) :
     (s • p).snd = s • p.snd := rfl
+
 @[simp] private lemma superDouble_natCast_fst {B : Type*} [Zero B] [NatCast B] (n : ℕ) :
     (n : SuperDouble B).fst = n := rfl
+
 @[simp] private lemma superDouble_natCast_snd {B : Type*} [Zero B] [NatCast B] (n : ℕ) :
     (n : SuperDouble B).snd = 0 := rfl
+
 @[simp] private lemma superDouble_intCast_fst {B : Type*} [Zero B] [IntCast B] (z : ℤ) :
     (z : SuperDouble B).fst = z := rfl
+
 @[simp] private lemma superDouble_intCast_snd {B : Type*} [Zero B] [IntCast B] (z : ℤ) :
     (z : SuperDouble B).snd = 0 := rfl
 
@@ -424,16 +462,20 @@ private instance {R B : Type*} [CommRing R] [Ring B] [Algebra R B] : Algebra R (
 
 @[simp] private lemma superDouble_algebraMap_fst {R B : Type*} [CommRing R] [Ring B] [Algebra R B]
     (r : R) : (algebraMap R (SuperDouble B) r).fst = algebraMap R B r := rfl
+
 @[simp] private lemma superDouble_algebraMap_snd {R B : Type*} [CommRing R] [Ring B] [Algebra R B]
     (r : R) : (algebraMap R (SuperDouble B) r).snd = 0 := rfl
 
 private def superDoubleFstLinear {R B : Type*} [CommRing R] [Ring B] [Algebra R B] :
     SuperDouble B →ₗ[R] B := ⟨⟨SuperDouble.fst, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private def superDoubleSndLinear {R B : Type*} [CommRing R] [Ring B] [Algebra R B] :
     SuperDouble B →ₗ[R] B := ⟨⟨SuperDouble.snd, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩
+
 private def superDoubleGrading (R B : Type*) [CommRing R] [Ring B] [Algebra R B]
     (i : ZMod 2) : Submodule R (SuperDouble B) :=
   if i = 0 then LinearMap.ker superDoubleSndLinear else LinearMap.ker superDoubleFstLinear
+
 private def superDoubleSumHom {R B : Type*} [CommRing R] [Ring B] [Algebra R B] :
     SuperDouble B →ₐ[R] B where
   toFun p := p.fst + p.snd
@@ -512,12 +554,16 @@ private def envelopingDoubleHom :
     UniversalEnveloping R ℒ →ₐ[R] SuperDouble (UniversalEnveloping R ℒ) :=
   lift ℒ (superDoubleGrading R (UniversalEnveloping R ℒ))
     (toSuperDoubleLinear ℒ) (isLieSuperHom_toSuperDoubleLinear ℒ)
+
 private def envelopingFst : UniversalEnveloping R ℒ →ₗ[R] UniversalEnveloping R ℒ :=
   superDoubleFstLinear.comp (envelopingDoubleHom ℒ).toLinearMap
+
 private def envelopingSnd : UniversalEnveloping R ℒ →ₗ[R] UniversalEnveloping R ℒ :=
   superDoubleSndLinear.comp (envelopingDoubleHom ℒ).toLinearMap
+
 @[simp] private lemma envelopingFst_apply (u : UniversalEnveloping R ℒ) :
     envelopingFst ℒ u = (envelopingDoubleHom ℒ u).fst := rfl
+
 @[simp] private lemma envelopingSnd_apply (u : UniversalEnveloping R ℒ) :
     envelopingSnd ℒ u = (envelopingDoubleHom ℒ u).snd := rfl
 
@@ -754,12 +800,14 @@ def IsInvariantSuperBilin (B : L →ₗ[R] L →ₗ[R] R) : Prop :=
     (∀ ⦃i j : ZMod 2⦄ ⦃x y : L⦄, x ∈ ℒ i → y ∈ ℒ j →
       B x y = Superalgebra.koszulSign i j • B y x) ∧
     ∀ x y z : L, B (bracket ℒ x y) z = B x (bracket ℒ y z)
+
 theorem isInvariantSuperBilin_def (B : L →ₗ[R] L →ₗ[R] R) :
     IsInvariantSuperBilin ℒ B =
       ((∀ ⦃i j : ZMod 2⦄ ⦃x y : L⦄, x ∈ ℒ i → y ∈ ℒ j → i + j ≠ 0 → B x y = 0) ∧
         (∀ ⦃i j : ZMod 2⦄ ⦃x y : L⦄, x ∈ ℒ i → y ∈ ℒ j →
           B x y = Superalgebra.koszulSign i j • B y x) ∧
         ∀ x y z : L, B (bracket ℒ x y) z = B x (bracket ℒ y z)) := rfl
+
 @[simp, grind =] theorem isInvariantSuperBilin_iff {B : L →ₗ[R] L →ₗ[R] R} :
     IsInvariantSuperBilin ℒ B ↔
       (∀ (i j : ZMod 2) (x y : L), x ∈ ℒ i → y ∈ ℒ j → i + j ≠ 0 → B x y = 0) ∧
@@ -770,6 +818,7 @@ theorem isInvariantSuperBilin_def (B : L →ₗ[R] L →ₗ[R] R) :
     ⟨fun _ _ _ _ hx hy hij ↦ h₁ hx hy hij, fun _ _ _ _ hx hy ↦ h₂ hx hy, h₃⟩,
    fun ⟨h₁, h₂, h₃⟩ ↦
     ⟨fun _ _ _ _ hx hy hij ↦ h₁ _ _ _ _ hx hy hij, fun _ _ _ _ hx hy ↦ h₂ _ _ _ _ hx hy, h₃⟩⟩
+
 /-- The zero bilinear form is an invariant supersymmetric bilinear form. -/
 theorem isInvariantSuperBilin_zero : IsInvariantSuperBilin ℒ (0 : L →ₗ[R] L →ₗ[R] R) :=
   ⟨fun _ _ _ _ _ _ _ ↦ rfl, fun _ _ _ _ _ _ ↦ by simp, fun _ _ _ ↦ rfl⟩
@@ -785,19 +834,23 @@ variable {B B₁ B₂ : L →ₗ[R] L →ₗ[R] R}
 theorem IsInvariantSuperBilin.orthog_of_add_ne_zero (hB : IsInvariantSuperBilin ℒ B)
     {i j : ZMod 2} {x y : L} (hx : x ∈ ℒ i) (hy : y ∈ ℒ j) (hij : i + j ≠ 0) : B x y = 0 :=
   hB.1 hx hy hij
+
 /-- Parity orthogonality `B x y = 0` when `x ∈ ℒ i`, `y ∈ ℒ j`, and `i ≠ j`. -/
 theorem IsInvariantSuperBilin.orthog_of_ne (hB : IsInvariantSuperBilin ℒ B)
     {i j : ZMod 2} {x y : L} (hx : x ∈ ℒ i) (hy : y ∈ ℒ j) (hij : i ≠ j) : B x y = 0 :=
   hB.orthog_of_add_ne_zero hx hy fun h ↦
     hij (by rcases eq_zero_or_eq_one i with rfl | rfl <;>
       rcases eq_zero_or_eq_one j with rfl | rfl <;> simp_all)
+
 /-- Koszul supersymmetry `B x y = (-1)^(i*j) • B y x` on homogeneous elements. -/
 theorem IsInvariantSuperBilin.supersymm (hB : IsInvariantSuperBilin ℒ B)
     {i j : ZMod 2} {x y : L} (hx : x ∈ ℒ i) (hy : y ∈ ℒ j) :
     B x y = Superalgebra.koszulSign i j • B y x := hB.2.1 hx hy
+
 /-- Associativity (`ad`-invariance) `B [x, y] z = B x [y, z]` of `B`. -/
 theorem IsInvariantSuperBilin.invariant (hB : IsInvariantSuperBilin ℒ B) (x y z : L) :
     B (bracket ℒ x y) z = B x (bracket ℒ y z) := hB.2.2 x y z
+
 /-- Superderivation skew-adjointness `B [z, x] y = -((-1)^(k*i) • B x [z, y])` for `z ∈ ℒ k`,
 `x ∈ ℒ i`, and arbitrary `y : L`. -/
 theorem IsInvariantSuperBilin.bracket_left_skew (hB : IsInvariantSuperBilin ℒ B)
@@ -805,6 +858,7 @@ theorem IsInvariantSuperBilin.bracket_left_skew (hB : IsInvariantSuperBilin ℒ 
     B (bracket ℒ z x) y = -(Superalgebra.koszulSign k i • B x (bracket ℒ z y)) := by
   rw [bracket_skew hz hx, map_neg, LinearMap.neg_apply, map_units_smul_linear,
     LinearMap.smul_apply, hB.invariant]
+
 /-- Sum of two invariant supersymmetric bilinear forms. -/
 theorem IsInvariantSuperBilin.add (h₁ : IsInvariantSuperBilin ℒ B₁)
     (h₂ : IsInvariantSuperBilin ℒ B₂) : IsInvariantSuperBilin ℒ (B₁ + B₂) :=
@@ -812,16 +866,19 @@ theorem IsInvariantSuperBilin.add (h₁ : IsInvariantSuperBilin ℒ B₁)
       h₂.orthog_of_add_ne_zero hx hy hij],
    fun _ _ _ _ hx hy ↦ by simp [h₁.supersymm hx hy, h₂.supersymm hx hy, smul_add],
    fun x y z ↦ by simp [h₁.invariant x y z, h₂.invariant x y z]⟩
+
 /-- Negation of an invariant supersymmetric bilinear form. -/
 theorem IsInvariantSuperBilin.neg (hB : IsInvariantSuperBilin ℒ B) :
     IsInvariantSuperBilin ℒ (-B) :=
   ⟨fun _ _ _ _ hx hy hij ↦ by simp [hB.orthog_of_add_ne_zero hx hy hij],
    fun _ _ _ _ hx hy ↦ by simp [hB.supersymm hx hy],
    fun x y z ↦ by simp [hB.invariant x y z]⟩
+
 /-- Difference of two invariant supersymmetric bilinear forms. -/
 theorem IsInvariantSuperBilin.sub (h₁ : IsInvariantSuperBilin ℒ B₁)
     (h₂ : IsInvariantSuperBilin ℒ B₂) : IsInvariantSuperBilin ℒ (B₁ - B₂) := by
   rw [sub_eq_add_neg]; exact h₁.add h₂.neg
+
 /-- Scalar multiple `c • B` of an invariant supersymmetric bilinear form by `c : R`. -/
 theorem IsInvariantSuperBilin.smul (hB : IsInvariantSuperBilin ℒ B) (c : R) :
     IsInvariantSuperBilin ℒ (c • B) :=
@@ -873,6 +930,7 @@ noncomputable def supertraceBilin {R L V : Type*} [CommRing R] [AddCommGroup L] 
     (fun _ _ _ ↦ by rw [map_smul, LinearMap.smul_comp, map_smul])
     (fun _ _ _ ↦ by rw [map_add, LinearMap.comp_add, map_add])
     (fun _ _ _ ↦ by rw [map_smul, LinearMap.comp_smul, map_smul])
+
 theorem supertraceBilin_def {R L V : Type*} [CommRing R] [AddCommGroup L] [Module R L]
     [AddCommGroup V] [Module R V] [Module.Free R V] [Module.Finite R V]
     (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition 𝒱] (ρ : L →ₗ[R] Module.End R V) :
@@ -882,6 +940,7 @@ theorem supertraceBilin_def {R L V : Type*} [CommRing R] [AddCommGroup L] [Modul
         (fun _ _ _ ↦ by rw [map_smul, LinearMap.smul_comp, map_smul])
         (fun _ _ _ ↦ by rw [map_add, LinearMap.comp_add, map_add])
         (fun _ _ _ ↦ by rw [map_smul, LinearMap.comp_smul, map_smul]) := rfl
+
 @[simp, grind =] theorem supertraceBilin_apply {R L V : Type*} [CommRing R] [AddCommGroup L]
     [Module R L] [AddCommGroup V] [Module R V] [Module.Free R V] [Module.Finite R V]
     (𝒱 : ZMod 2 → Submodule R V) [DirectSum.Decomposition 𝒱]
@@ -960,6 +1019,7 @@ variable (ℒ : ZMod 2 → Submodule R L) [DirectSum.Decomposition ℒ] [LieSupe
 `UniversalEnveloping R ℒ` associated to finite families `e, eDual : κ → L`. -/
 def quadraticCasimir [Fintype κ] (e eDual : κ → L) : UniversalEnveloping R ℒ :=
   ∑ a : κ, ι ℒ (eDual a) * ι ℒ (e a)
+
 theorem quadraticCasimir_def [Fintype κ] (e eDual : κ → L) :
     quadraticCasimir ℒ e eDual = ∑ a : κ, ι ℒ (eDual a) * ι ℒ (e a) := rfl
 
@@ -1111,6 +1171,7 @@ section Gl11Witnesses
 def gl11Grading : ZMod 2 → Submodule ℚ (Module.End ℚ (ℚ × ℚ)) :=
   TauCeti.LinearMap.homogeneousSubmodule (R := ℚ) (S := ℚ)
     (prodGrading ℚ ℚ ℚ) (prodGrading ℚ ℚ ℚ)
+
 theorem gl11Grading_def :
     gl11Grading =
       TauCeti.LinearMap.homogeneousSubmodule (R := ℚ) (S := ℚ)
@@ -1121,11 +1182,13 @@ instance instDecompositionGl11Grading : DirectSum.Decomposition gl11Grading :=
   inferInstanceAs (DirectSum.Decomposition
     (TauCeti.LinearMap.homogeneousSubmodule (R := ℚ) (S := ℚ)
       (prodGrading ℚ ℚ ℚ) (prodGrading ℚ ℚ ℚ)))
+
 /-- Computable `ℚ`-superalgebra structure on `Module.End ℚ (ℚ × ℚ)` via `gl11Grading`. -/
 instance instGradedAlgebraGl11Grading : GradedAlgebra gl11Grading :=
   inferInstanceAs (GradedAlgebra
     (TauCeti.LinearMap.homogeneousSubmodule (R := ℚ) (S := ℚ)
       (prodGrading ℚ ℚ ℚ) (prodGrading ℚ ℚ ℚ)))
+
 /-- Canonical Lie superalgebra structure on `gl(1|1) = Module.End ℚ (ℚ × ℚ)`. -/
 instance instLieSuperalgebraGl11Grading : LieSuperalgebra ℚ gl11Grading :=
   ofGradedAlgebra gl11Grading
@@ -1167,16 +1230,20 @@ private def gl11DualPermEquiv : (Fin 4 → ℚ) ≃ₗ[ℚ] (Fin 4 → ℚ) :=
 /-- Homogeneous `ℚ`-basis `(E₀₀, E₁₁, E₀₁, E₁₀)` of `gl(1|1) = Module.End ℚ (ℚ × ℚ)`. -/
 @[no_expose] noncomputable def gl11Basis : Module.Basis (Fin 4) ℚ (Module.End ℚ (ℚ × ℚ)) :=
   (Pi.basisFun ℚ (Fin 4)).map gl11VecEquiv
+
 /-- Supertrace-dual `ℚ`-basis `(E₀₀, -E₁₁, E₁₀, -E₀₁)` of `gl(1|1) = Module.End ℚ (ℚ × ℚ)`. -/
 @[no_expose] noncomputable def gl11DualBasis : Module.Basis (Fin 4) ℚ (Module.End ℚ (ℚ × ℚ)) :=
   (Pi.basisFun ℚ (Fin 4)).map (gl11DualPermEquiv.trans gl11VecEquiv)
+
 /-- Homogeneous parities `(0, 0, 1, 1)` of `gl11Basis` and `gl11DualBasis`. -/
 def gl11Deg (a : Fin 4) : ZMod 2 := if a.val < 2 then 0 else 1
+
 theorem gl11Deg_def (a : Fin 4) : gl11Deg a = if a.val < 2 then 0 else 1 := rfl
 
 private lemma gl11Basis_apply_eval (a : Fin 4) (p : ℚ × ℚ) :
     gl11Basis a p = gl11EndOfVec (Pi.single a 1) p := by
   simp [gl11Basis, gl11VecEquiv, Pi.basisFun_apply]
+
 private lemma gl11DualBasis_apply_eval (a : Fin 4) (p : ℚ × ℚ) :
     gl11DualBasis a p = gl11EndOfVec (gl11DualPermEquiv (Pi.single a 1)) p := by
   simp [gl11DualBasis, gl11VecEquiv, Pi.basisFun_apply]
@@ -1247,6 +1314,7 @@ theorem gl11SupertraceBilin_ne_zero :
 /-- Concrete quadratic Casimir element of `gl(1|1)` in `UniversalEnveloping ℚ gl11Grading`. -/
 noncomputable def gl11Casimir : UniversalEnveloping ℚ gl11Grading :=
   quadraticCasimir gl11Grading gl11Basis gl11DualBasis
+
 theorem gl11Casimir_def : gl11Casimir = quadraticCasimir gl11Grading gl11Basis gl11DualBasis := rfl
 
 /-- `gl11Casimir` is even (`∈ envelopingGrading ℚ gl11Grading 0`) and central in
@@ -1265,9 +1333,11 @@ private noncomputable def gl11ShiftedRep :
     Module.End ℚ (ℚ × ℚ) →ₗ[ℚ] Module.End ℚ (ℚ × ℚ) :=
   LinearMap.id +
     (Superalgebra.supertrace (prodGrading ℚ ℚ ℚ)).smulRight (1 : Module.End ℚ (ℚ × ℚ))
+
 private lemma gl11ShiftedRep_apply (X : Module.End ℚ (ℚ × ℚ)) :
     gl11ShiftedRep X =
       X + Superalgebra.supertrace (prodGrading ℚ ℚ ℚ) X • (1 : Module.End ℚ (ℚ × ℚ)) := rfl
+
 private lemma gl11ShiftedRep_eval (f : Module.End ℚ (ℚ × ℚ)) (p : ℚ × ℚ) :
     gl11ShiftedRep f p = f p + ((f (1, 0)).1 - (f (0, 1)).2) • p := by
   change f p + Superalgebra.supertrace (prodGrading ℚ ℚ ℚ) f • p =

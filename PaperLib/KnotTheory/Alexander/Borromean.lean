@@ -129,29 +129,37 @@ namespace BorromeanGroup
 /-- First Borromean defining relator $r = [x_0, [x_2, x_1^{-1}]] \in F_3$. -/
 def relR : FreeGroup (Fin 3) :=
   ⁅FreeGroup.of (0 : Fin 3), ⁅FreeGroup.of (2 : Fin 3), (FreeGroup.of (1 : Fin 3))⁻¹⁆⁆
+
 lemma relR_def : relR =
     ⁅FreeGroup.of (0 : Fin 3), ⁅FreeGroup.of (2 : Fin 3), (FreeGroup.of (1 : Fin 3))⁻¹⁆⁆ := by
   rw [relR]
+
 /-- Second Borromean defining relator $s = [x_1, [x_0, x_2^{-1}]] \in F_3$. -/
 def relS : FreeGroup (Fin 3) :=
   ⁅FreeGroup.of (1 : Fin 3), ⁅FreeGroup.of (0 : Fin 3), (FreeGroup.of (2 : Fin 3))⁻¹⁆⁆
+
 lemma relS_def : relS =
     ⁅FreeGroup.of (1 : Fin 3), ⁅FreeGroup.of (0 : Fin 3), (FreeGroup.of (2 : Fin 3))⁻¹⁆⁆ := by
   rw [relS]
+
 /-- Third Wirtinger relator $w = [x_2, [x_1, x_0^{-1}]] \in F_3$. -/
 def relW : FreeGroup (Fin 3) :=
   ⁅FreeGroup.of (2 : Fin 3), ⁅FreeGroup.of (1 : Fin 3), (FreeGroup.of (0 : Fin 3))⁻¹⁆⁆
+
 lemma relW_def : relW =
     ⁅FreeGroup.of (2 : Fin 3), ⁅FreeGroup.of (1 : Fin 3), (FreeGroup.of (0 : Fin 3))⁻¹⁆⁆ := by
   rw [relW]
 
 /-- Two-element defining relator set $\{r, s\} \subseteq F_3$ of the Borromean link group. -/
 def relSet : Set (FreeGroup (Fin 3)) := {relR, relS}
+
 @[simp, grind =] lemma mem_relSet_iff (u : FreeGroup (Fin 3)) :
     u ∈ relSet ↔ u = relR ∨ u = relS := by
   simp only [relSet, Set.mem_insert_iff, Set.mem_singleton_iff]
+
 /-- Symmetric three-element Wirtinger relator set $\{r, s, w\} \subseteq F_3$. -/
 def wirtingerRelSet : Set (FreeGroup (Fin 3)) := {relR, relS, relW}
+
 @[simp, grind =] lemma mem_wirtingerRelSet_iff (u : FreeGroup (Fin 3)) :
     u ∈ wirtingerRelSet ↔ u = relR ∨ u = relS ∨ u = relW := by
   simp only [wirtingerRelSet, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -164,32 +172,47 @@ end BorromeanGroup
 namespace BorromeanGroup
 
 lemma borromeanGroup_def : BorromeanGroup = PresentedGroup relSet := rfl
+
 /-- Group structure on `PaperLib.KnotTheory.BorromeanGroup`. -/
 instance instGroup : Group BorromeanGroup := inferInstanceAs (Group (PresentedGroup relSet))
+
 /-- Quotient homomorphism $F_3 \to G_B$. -/
 def mk : FreeGroup (Fin 3) →* BorromeanGroup := PresentedGroup.mk relSet
+
 /-- First meridian generator $a = \bar{x}_0 \in G_B$. -/
 def a : BorromeanGroup := PresentedGroup.of (rels := relSet) 0
+
 lemma a_def : a = PresentedGroup.of (rels := relSet) 0 := by rw [a]
+
 /-- Second meridian generator $b = \bar{x}_1 \in G_B$. -/
 def b : BorromeanGroup := PresentedGroup.of (rels := relSet) 1
+
 lemma b_def : b = PresentedGroup.of (rels := relSet) 1 := by rw [b]
+
 /-- Third meridian generator $c = \bar{x}_2 \in G_B$. -/
 def c : BorromeanGroup := PresentedGroup.of (rels := relSet) 2
+
 lemma c_def : c = PresentedGroup.of (rels := relSet) 2 := by rw [c]
 
 @[simp, grind =] lemma mk_of_zero : mk (FreeGroup.of 0) = a := by rw [mk, a]; rfl
+
 @[simp, grind =] lemma mk_of_one : mk (FreeGroup.of 1) = b := by rw [mk, b]; rfl
+
 @[simp, grind =] lemma mk_of_two : mk (FreeGroup.of 2) = c := by rw [mk, c]; rfl
+
 @[simp, grind =] lemma mk_relR : mk relR = 1 := PresentedGroup.one_of_mem (rels := relSet) (by simp)
+
 @[simp, grind =] lemma mk_relS : mk relS = 1 := PresentedGroup.one_of_mem (rels := relSet) (by simp)
 
 /-- First defining commutator relation $[a, [c, b^{-1}]] = 1$ in $G_B$. -/
 theorem rel_r : ⁅a, ⁅c, b⁻¹⁆⁆ = 1 := by have h := mk_relR; rw [relR_def] at h; simpa using h
+
 /-- Second defining commutator relation $[b, [a, c^{-1}]] = 1$ in $G_B$. -/
 theorem rel_s : ⁅b, ⁅a, c⁻¹⁆⁆ = 1 := by have h := mk_relS; rw [relS_def] at h; simpa using h
+
 /-- Redundant third Wirtinger commutator relation $[c, [b, a^{-1}]] = 1$ in $G_B$. -/
 theorem rel_w : ⁅c, ⁅b, a⁻¹⁆⁆ = 1 := borromean_third_relator_eq_one rel_r rel_s
+
 @[simp, grind =] lemma mk_relW : mk relW = 1 := by simpa [relW_def] using rel_w
 
 private lemma lift_rels {G : Type*} [Group G] {u v z : G}
@@ -202,15 +225,19 @@ private lemma lift_rels {G : Type*} [Group G] {u v z : G}
 /-- Universal lift from `PaperLib.KnotTheory.BorromeanGroup` to any group $G$. -/
 def lift {G : Type*} [Group G] (u v z : G) (hr : ⁅u, ⁅z, v⁻¹⁆⁆ = 1) (hs : ⁅v, ⁅u, z⁻¹⁆⁆ = 1) :
     BorromeanGroup →* G := PresentedGroup.toGroup (rels := relSet) (lift_rels hr hs)
+
 @[simp, grind =] lemma lift_a {G : Type*} [Group G] (u v z : G)
     (hr : ⁅u, ⁅z, v⁻¹⁆⁆ = 1) (hs : ⁅v, ⁅u, z⁻¹⁆⁆ = 1) : lift u v z hr hs a = u :=
   PresentedGroup.toGroup.of (rels := relSet) (lift_rels hr hs) (x := (0 : Fin 3))
+
 @[simp, grind =] lemma lift_b {G : Type*} [Group G] (u v z : G)
     (hr : ⁅u, ⁅z, v⁻¹⁆⁆ = 1) (hs : ⁅v, ⁅u, z⁻¹⁆⁆ = 1) : lift u v z hr hs b = v :=
   PresentedGroup.toGroup.of (rels := relSet) (lift_rels hr hs) (x := (1 : Fin 3))
+
 @[simp, grind =] lemma lift_c {G : Type*} [Group G] (u v z : G)
     (hr : ⁅u, ⁅z, v⁻¹⁆⁆ = 1) (hs : ⁅v, ⁅u, z⁻¹⁆⁆ = 1) : lift u v z hr hs c = z :=
   PresentedGroup.toGroup.of (rels := relSet) (lift_rels hr hs) (x := (2 : Fin 3))
+
 @[ext] lemma hom_ext {G : Type*} [Group G] {f g : BorromeanGroup →* G}
     (ha : f a = g a) (hb : f b = g b) (hc : f c = g c) : f = g :=
   PresentedGroup.ext (rels := relSet) fun i ↦ by fin_cases i <;> assumption
@@ -228,23 +255,33 @@ def wirtingerEquiv : BorromeanGroup ≃* PresentedGroup wirtingerRelSet :=
           (Subgroup.normalClosure_mono fun u hu ↦ by
             rcases (mem_relSet_iff u).mp hu with rfl | rfl <;> simp)
       simpa using hnc.symm)
+
 @[simp, grind =] lemma wirtingerEquiv_mk (w : FreeGroup (Fin 3)) :
     wirtingerEquiv (mk w) = PresentedGroup.mk wirtingerRelSet w := by rw [wirtingerEquiv, mk]; rfl
+
 @[simp, grind =] lemma wirtingerEquiv_symm_mk (w : FreeGroup (Fin 3)) :
     wirtingerEquiv.symm (PresentedGroup.mk wirtingerRelSet w) = mk w := by
   rw [wirtingerEquiv, mk]; rfl
 
 private def rotHom : BorromeanGroup →* BorromeanGroup := lift b c a rel_s rel_w
+
 private def rotInvHom : BorromeanGroup →* BorromeanGroup := lift c a b rel_w rel_r
+
 /-- Order-$3$ cyclic permutation automorphism $(a, b, c) \mapsto (b, c, a)$ of $G_B$. -/
 def rotEquiv : BorromeanGroup ≃* BorromeanGroup :=
   MonoidHom.toMulEquiv rotHom rotInvHom (by ext <;> simp [rotHom, rotInvHom])
     (by ext <;> simp [rotHom, rotInvHom])
+
 @[simp, grind =] lemma rotEquiv_a : rotEquiv a = b := by simp [rotEquiv, rotHom]
+
 @[simp, grind =] lemma rotEquiv_b : rotEquiv b = c := by simp [rotEquiv, rotHom]
+
 @[simp, grind =] lemma rotEquiv_c : rotEquiv c = a := by simp [rotEquiv, rotHom]
+
 @[simp, grind =] lemma rotEquiv_symm_a : rotEquiv.symm a = c := by simp [rotEquiv, rotInvHom]
+
 @[simp, grind =] lemma rotEquiv_symm_b : rotEquiv.symm b = a := by simp [rotEquiv, rotInvHom]
+
 @[simp, grind =] lemma rotEquiv_symm_c : rotEquiv.symm c = b := by simp [rotEquiv, rotInvHom]
 
 /-- The cyclic permutation automorphism `PaperLib.KnotTheory.BorromeanGroup.rotEquiv` has cube equal
@@ -284,15 +321,19 @@ def abelianizationEquiv : Group.Abelianization BorromeanGroup ≃* Multiplicativ
         lift_a, lift_b, lift_c, toAdd_mul, toAdd_zpow, toAdd_ofAdd, Pi.add_apply, Pi.smul_apply,
         smul_eq_mul]
       fin_cases i <;> simp))
+
 @[simp, grind =] lemma abelianizationEquiv_of_a :
     abelianizationEquiv (Group.Abelianization.of a) = Multiplicative.ofAdd (Pi.single 0 1) := by
   simp [abelianizationEquiv, toMultFinThree]
+
 @[simp, grind =] lemma abelianizationEquiv_of_b :
     abelianizationEquiv (Group.Abelianization.of b) = Multiplicative.ofAdd (Pi.single 1 1) := by
   simp [abelianizationEquiv, toMultFinThree]
+
 @[simp, grind =] lemma abelianizationEquiv_of_c :
     abelianizationEquiv (Group.Abelianization.of c) = Multiplicative.ofAdd (Pi.single 2 1) := by
   simp [abelianizationEquiv, toMultFinThree]
+
 @[simp, grind =] lemma abelianizationEquiv_symm_ofAdd (v : Fin 3 → ℤ) :
     abelianizationEquiv.symm (Multiplicative.ofAdd v) =
       (Group.Abelianization.of a) ^ (v 0) * (Group.Abelianization.of b) ^ (v 1) *
@@ -301,25 +342,34 @@ def abelianizationEquiv : Group.Abelianization BorromeanGroup ≃* Multiplicativ
 /-- Brunnian quotient homomorphism $G_B \twoheadrightarrow F_2$ killing $c \mapsto 1$. -/
 def brunnianQuot : BorromeanGroup →* FreeGroup (Fin 2) :=
   lift (FreeGroup.of 0) (FreeGroup.of 1) 1 (by simp) (by simp)
+
 lemma brunnianQuot_def :
     brunnianQuot = lift (FreeGroup.of 0) (FreeGroup.of 1) 1 (by simp) (by simp) := by
   rw [brunnianQuot]
+
 @[simp, grind =] lemma brunnianQuot_a : brunnianQuot a = FreeGroup.of 0 := lift_a ..
+
 @[simp, grind =] lemma brunnianQuot_b : brunnianQuot b = FreeGroup.of 1 := lift_b ..
+
 @[simp, grind =] lemma brunnianQuot_c : brunnianQuot c = 1 := lift_c ..
 
 /-- Splitting homomorphism $F_2 \to G_B$ sending $(x_0, x_1) \mapsto (a, b)$. -/
 def brunnianSection : FreeGroup (Fin 2) →* BorromeanGroup := FreeGroup.lift ![a, b]
+
 lemma brunnianSection_def : brunnianSection = FreeGroup.lift ![a, b] := by rw [brunnianSection]
+
 @[simp, grind =] lemma brunnianSection_of_zero : brunnianSection (FreeGroup.of 0) = a := by
   simp [brunnianSection]
+
 @[simp, grind =] lemma brunnianSection_of_one : brunnianSection (FreeGroup.of 1) = b := by
   simp [brunnianSection]
+
 /-- `PaperLib.KnotTheory.BorromeanGroup.brunnianSection` is a right-inverse section of
 `brunnianQuot`. -/
 @[simp, grind =] theorem brunnianQuot_comp_brunnianSection :
     brunnianQuot.comp brunnianSection = MonoidHom.id (FreeGroup (Fin 2)) :=
   FreeGroup.ext_hom _ _ fun i ↦ by fin_cases i <;> simp
+
 /-- Killing $c \mapsto 1$ defines a surjective homomorphism $G_B \twoheadrightarrow F_2$. -/
 theorem brunnianQuot_surjective : Function.Surjective brunnianQuot :=
   Function.RightInverse.surjective (DFunLike.congr_fun brunnianQuot_comp_brunnianSection)
@@ -328,9 +378,11 @@ theorem brunnianQuot_surjective : Function.Surjective brunnianQuot :=
 noncomputable def toGroupRingHom :
     MonoidAlgebra ℤ (FreeGroup (Fin 3)) →+* MonoidAlgebra ℤ BorromeanGroup :=
   MonoidAlgebra.mapDomainRingHom ℤ mk
+
 @[simp, grind =] lemma toGroupRingHom_single (w : FreeGroup (Fin 3)) (n : ℤ) :
     toGroupRingHom (MonoidAlgebra.single w n) = MonoidAlgebra.single (mk w) n := by
   simp [toGroupRingHom]
+
 @[grind =] lemma toGroupRingHom_of (w : FreeGroup (Fin 3)) :
     toGroupRingHom (MonoidAlgebra.of ℤ (FreeGroup (Fin 3)) w) =
       MonoidAlgebra.of ℤ BorromeanGroup (mk w) := by simp [MonoidAlgebra.of_apply]
@@ -338,9 +390,11 @@ noncomputable def toGroupRingHom :
 /-- The $2 \times 3$ Fox Jacobian matrix $J_B$ of $(r, s)$ over $\mathbb{Z}[G_B]$. -/
 noncomputable def foxJacobian : Matrix (Fin 2) (Fin 3) (MonoidAlgebra ℤ BorromeanGroup) :=
   PaperLib.FreeGroup.foxJacobianMatrix ![relR, relS] toGroupRingHom
+
 lemma foxJacobian_def :
     foxJacobian = PaperLib.FreeGroup.foxJacobianMatrix ![relR, relS] toGroupRingHom := by
   rw [foxJacobian]
+
 @[simp, grind =] lemma foxJacobian_apply (i : Fin 2) (j : Fin 3) :
     foxJacobian i j = toGroupRingHom (FreeGroup.foxGroupDeriv j (![relR, relS] i)) := by
   rw [foxJacobian, PaperLib.FreeGroup.foxJacobianMatrix_apply]
@@ -399,6 +453,7 @@ noncomputable def reducedMinorZero : Matrix (Fin 2) (Fin 2) (MonoidAlgebra ℤ B
         (MonoidAlgebra.of ℤ BorromeanGroup b - 1) *
           MonoidAlgebra.of ℤ BorromeanGroup (a * c⁻¹ * a⁻¹) *
           (1 - MonoidAlgebra.of ℤ BorromeanGroup a)]]
+
 lemma reducedMinorZero_def : reducedMinorZero = Matrix.of
     ![![MonoidAlgebra.of ℤ BorromeanGroup (c * b⁻¹ * c⁻¹) *
           (1 - MonoidAlgebra.of ℤ BorromeanGroup c),
@@ -407,15 +462,19 @@ lemma reducedMinorZero_def : reducedMinorZero = Matrix.of
         (MonoidAlgebra.of ℤ BorromeanGroup b - 1) *
           MonoidAlgebra.of ℤ BorromeanGroup (a * c⁻¹ * a⁻¹) *
           (1 - MonoidAlgebra.of ℤ BorromeanGroup a)]] := by rw [reducedMinorZero]
+
 @[simp, grind =] lemma reducedMinorZero_zero_zero : reducedMinorZero 0 0 =
     MonoidAlgebra.of ℤ BorromeanGroup (c * b⁻¹ * c⁻¹) *
       (1 - MonoidAlgebra.of ℤ BorromeanGroup c) := by rw [reducedMinorZero]; rfl
+
 @[simp, grind =] lemma reducedMinorZero_zero_one :
     reducedMinorZero 0 1 = 1 - MonoidAlgebra.of ℤ BorromeanGroup (c * b⁻¹ * c⁻¹) := by
   rw [reducedMinorZero]; rfl
+
 @[simp, grind =] lemma reducedMinorZero_one_zero :
     reducedMinorZero 1 0 = 1 - MonoidAlgebra.of ℤ BorromeanGroup ⁅a, c⁻¹⁆ := by
   rw [reducedMinorZero]; rfl
+
 @[simp, grind =] lemma reducedMinorZero_one_one : reducedMinorZero 1 1 =
     (MonoidAlgebra.of ℤ BorromeanGroup b - 1) * MonoidAlgebra.of ℤ BorromeanGroup (a * c⁻¹ * a⁻¹) *
       (1 - MonoidAlgebra.of ℤ BorromeanGroup a) := by rw [reducedMinorZero]; rfl

@@ -44,6 +44,7 @@ open Computability
 section PolyTimeReduction
 
 private abbrev idB : List Bool → List Bool := id
+
 private abbrev idSym : List StepDetSymbol → List StepDetSymbol := id
 
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]

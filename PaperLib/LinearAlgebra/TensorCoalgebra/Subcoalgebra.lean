@@ -55,17 +55,21 @@ noncomputable def mapEquiv (e : M ≃ₗ[R] N) :
 `ReducedTensorWords.map e.toLinearMap`. -/
 theorem mapEquiv_def (e : M ≃ₗ[R] N) :
     (mapEquiv e).toLinearMap = ReducedTensorWords.map (R := R) e.toLinearMap := (rfl)
+
 /-- Pointwise evaluation of `ReducedTensorWords.mapEquiv e` coincides with
 `ReducedTensorWords.map e.toLinearMap`. -/
 @[simp, grind =] theorem mapEquiv_apply (e : M ≃ₗ[R] N) (w : ReducedTensorWords R M) :
     mapEquiv e w = ReducedTensorWords.map (R := R) e.toLinearMap w := (rfl)
+
 /-- Inverse evaluation of `ReducedTensorWords.mapEquiv e` coincides with
 `ReducedTensorWords.map e.symm.toLinearMap`. -/
 @[grind =] theorem mapEquiv_symm_apply (e : M ≃ₗ[R] N) (w : ReducedTensorWords R N) :
     (mapEquiv e).symm w = ReducedTensorWords.map (R := R) e.symm.toLinearMap w := (rfl)
+
 /-- The inverse of `ReducedTensorWords.mapEquiv e` equals `ReducedTensorWords.mapEquiv e.symm`. -/
 @[simp] theorem mapEquiv_symm (e : M ≃ₗ[R] N) : (mapEquiv e).symm = mapEquiv e.symm :=
   LinearEquiv.ext fun _ ↦ rfl
+
 /-- `ReducedTensorWords.mapEquiv` sends the identity linear equivalence to the identity. -/
 @[simp] theorem mapEquiv_refl :
     mapEquiv (LinearEquiv.refl R M) = LinearEquiv.refl R (ReducedTensorWords R M) :=
@@ -130,17 +134,21 @@ noncomputable def mapCoalgHom (f : M →ₗ[R] N) : TensorWords R M →ₗc[R] T
 /-- The underlying linear map of `TensorWords.mapCoalgHom f` is `TensorWords.map f`. -/
 theorem mapCoalgHom_def (f : M →ₗ[R] N) :
     (mapCoalgHom f : TensorWords R M →ₗ[R] TensorWords R N) = map f := (rfl)
+
 /-- Pointwise evaluation of `TensorWords.mapCoalgHom f` coincides with `TensorWords.map f`. -/
 @[simp, grind =] theorem mapCoalgHom_apply (f : M →ₗ[R] N) (w : TensorWords R M) :
     mapCoalgHom f w = map f w := (rfl)
+
 /-- Functoriality of `TensorWords.mapCoalgHom` on the identity map. -/
 @[simp] theorem mapCoalgHom_id :
     mapCoalgHom (LinearMap.id : M →ₗ[R] M) = CoalgHom.id R (TensorWords R M) :=
   CoalgHom.linearMapOfClass_injective map_id
+
 /-- Functoriality of `TensorWords.mapCoalgHom` under composition of linear maps. -/
 @[simp] theorem mapCoalgHom_comp (g : N →ₗ[R] P) (f : M →ₗ[R] N) :
     mapCoalgHom (g ∘ₗ f) = (mapCoalgHom g).comp (mapCoalgHom f) :=
   CoalgHom.linearMapOfClass_injective (map_comp g f)
+
 /-- `TensorWords.mapCoalgHom f` intertwines the canonical coaugmentations of `TensorWords R M`
 and `TensorWords R N`. -/
 @[simp] theorem mapCoalgHom_comp_coaugmentation (f : M →ₗ[R] N) :
@@ -157,16 +165,20 @@ noncomputable def mapCoalgEquiv (e : M ≃ₗ[R] N) : TensorWords R M ≃ₗc[R]
 /-- The underlying coalgebra homomorphism of `mapCoalgEquiv e` is `mapCoalgHom e.toLinearMap`. -/
 theorem mapCoalgEquiv_def (e : M ≃ₗ[R] N) :
     (mapCoalgEquiv e : TensorWords R M →ₗc[R] TensorWords R N) = mapCoalgHom e.toLinearMap := (rfl)
+
 /-- Pointwise evaluation of `mapCoalgEquiv e` coincides with `TensorWords.map e.toLinearMap`. -/
 @[simp, grind =] theorem mapCoalgEquiv_apply (e : M ≃ₗ[R] N) (w : TensorWords R M) :
     mapCoalgEquiv e w = map e.toLinearMap w := (rfl)
+
 /-- Inverse evaluation of `mapCoalgEquiv e` coincides with `TensorWords.map e.symm.toLinearMap`.
 -/
 @[grind =] theorem mapCoalgEquiv_symm_apply (e : M ≃ₗ[R] N) (w : TensorWords R N) :
     (mapCoalgEquiv e).symm w = map e.symm.toLinearMap w := (rfl)
+
 /-- The inverse of `mapCoalgEquiv e` equals `mapCoalgEquiv e.symm`. -/
 @[simp] theorem mapCoalgEquiv_symm (e : M ≃ₗ[R] N) :
     (mapCoalgEquiv e).symm = mapCoalgEquiv e.symm := CoalgEquiv.ext fun _ ↦ rfl
+
 /-- `mapCoalgEquiv` sends the identity linear equivalence to `CoalgEquiv.refl`. -/
 @[simp] theorem mapCoalgEquiv_refl :
     mapCoalgEquiv (LinearEquiv.refl R M) = CoalgEquiv.refl R (TensorWords R M) :=
@@ -189,6 +201,7 @@ variable (R M) in
 /-- Definitional unfolding of `TauCeti.TensorWords.ofLetter`. -/
 theorem ofLetter_def : ofLetter R M = reducedInclusion R M ∘ₗ ReducedTensorWords.ofLetter R M :=
   (rfl)
+
 /-- Embedding `ReducedTensorWords.ofLetter R M m` via `reducedInclusion R M` equals
 `ofLetter R M m`. -/
 @[simp, grind =] theorem ofLetter_apply_eq_reducedInclusion (m : M) :
@@ -234,9 +247,11 @@ theorem letter_apply (w : TensorWords R M) :
 /-- `letter R M` retracts `ofLetter R M` on every element `m : M`. -/
 @[simp, grind =] theorem letter_ofLetter (m : M) : letter R M (ofLetter R M m) = m :=
   LinearMap.congr_fun letter_comp_ofLetter m
+
 /-- `letter R M` annihilates the empty word `1 : TensorWords R M`. -/
 @[simp] theorem letter_one : letter R M (1 : TensorWords R M) = 0 := by
   rw [letter_def, LinearMap.comp_apply, reducedProjection_one, map_zero]
+
 /-- `letter R M` restricted along `reducedInclusion R M` agrees with
 `ReducedTensorWords.letter R M`. -/
 @[simp] theorem letter_reducedInclusion (w : ReducedTensorWords R M) :
@@ -354,9 +369,11 @@ noncomputable def primitiveEquiv :
 theorem primitiveEquiv_def (m : M) :
     primitiveEquiv R M m =
       ⟨ofLetter R M m, Coalgebra.mem_skewPrimitive.mpr (isPrimitiveElem_ofLetter m)⟩ := (rfl)
+
 /-- Coercing `primitiveEquiv R M m` back to `TensorWords R M` yields `ofLetter R M m`. -/
 @[simp, grind =] theorem coe_primitiveEquiv_apply (m : M) :
     (primitiveEquiv R M m : TensorWords R M) = ofLetter R M m := (rfl)
+
 /-- Inverse evaluation of `primitiveEquiv R M` extracts the single-letter projection
 `letter R M x.1`. -/
 @[simp, grind =] theorem primitiveEquiv_symm_apply
@@ -487,10 +504,12 @@ noncomputable def filtration (n : ℕ) : Submodule R (TensorWords R M) :=
 /-- Definitional formula for `filtration R M n` as a bounded supremum of homogeneous summands. -/
 theorem filtration_def (n : ℕ) :
     filtration R M n = ⨆ (k : ℕ) (_ : k ≤ n), LinearMap.range (of R M k) := (rfl)
+
 /-- Every homogeneous tensor word of length `k ≤ n` belongs to `filtration R M n`. -/
 theorem of_mem_filtration {k n : ℕ} (hk : k ≤ n) (z : TensorPower R k M) :
     of R M k z ∈ filtration R M n :=
   Submodule.mem_iSup_of_mem k (Submodule.mem_iSup_of_mem hk ⟨z, rfl⟩)
+
 /-- `filtration R M n ≤ p` iff `p` contains `LinearMap.range (of R M k)` for all `k ≤ n`. -/
 theorem filtration_le_iff {n : ℕ} {p : Submodule R (TensorWords R M)} :
     filtration R M n ≤ p ↔ ∀ k ≤ n, LinearMap.range (of R M k) ≤ p := by
@@ -578,6 +597,7 @@ noncomputable def filtrationSubcoalgebra (n : ℕ) : TauCeti.Subcoalgebra R (Ten
 /-- The underlying `R`-submodule of `filtrationSubcoalgebra R M n` is `filtration R M n`. -/
 theorem filtrationSubcoalgebra_def (n : ℕ) :
     (filtrationSubcoalgebra R M n).toSubmodule = filtration R M n := (rfl)
+
 /-- Membership in `filtrationSubcoalgebra R M n` coincides with membership in `filtration R M n`.
 -/
 @[simp, grind =] theorem mem_filtrationSubcoalgebra_iff {n : ℕ} {x : TensorWords R M} :
@@ -592,6 +612,7 @@ noncomputable def symmetricSubmodule : Submodule R (TensorWords R M) :=
 theorem symmetricSubmodule_def :
     symmetricSubmodule R M =
       ⨅ n : ℕ, (TensorPower.symmetricTensors R M n).comap (component R M n) := (rfl)
+
 /-- A tensor word belongs to `symmetricSubmodule R M` iff every homogeneous component
 `component R M n x` belongs to `TensorPower.symmetricTensors R M n`. -/
 @[simp, grind =] theorem mem_symmetricSubmodule_iff {x : TensorWords R M} :
@@ -890,6 +911,7 @@ noncomputable def symmetricSubcoalgebra [Module.Free R M] :
 /-- The underlying `R`-submodule of `symmetricSubcoalgebra R M` is `symmetricSubmodule R M`. -/
 theorem symmetricSubcoalgebra_def [Module.Free R M] :
     (symmetricSubcoalgebra R M).toSubmodule = symmetricSubmodule R M := (rfl)
+
 /-- Membership in `symmetricSubcoalgebra R M` coincides with membership in
 `symmetricSubmodule R M`. -/
 @[simp, grind =] theorem mem_symmetricSubcoalgebra_iff [Module.Free R M] {x : TensorWords R M} :

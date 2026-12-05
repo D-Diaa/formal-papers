@@ -3,12 +3,27 @@ module
 public import PaperLib.Probability.SingularSPDE.MicroscopicLimit.InterpBridge
 
 /-!
-# Spatial Pairing and Rescaled Martingale Bridge
+# Spatial Pairing and Rescaled Filtrations
 
-Establishes deterministic cell-integral comparisons between continuous spatial pairings of
-`spatialLinearInterp` and rescaled discrete lattice sums (`abs_lineSpatialPairing_*_sub_le`),
-smooth compactly supported test-function bounds, rescaled filtrations (`rescaledFiltration`),
-and stochastic martingale/pairing bridge estimates on `[0, T]` and `[ε, T]`.
+Defines the macroscopically rescaled filtration (`rescaledFiltration`) and establishes
+deterministic bounds for smooth compactly supported test functions together with cell-integral
+comparisons between continuous spatial pairings of `spatialLinearInterp` and rescaled discrete
+lattice sums.
+
+## Main definitions
+
+* `rescaledFiltration`: the macroscopically rescaled filtration `s ↦ ℱ (N^2 * s)`.
+
+## Main results
+
+* `exists_bounds_of_contDiff_hasCompactSupport`, `exists_exp_bounds_of_contDiff_hasCompactSupport`:
+  uniform, Lipschitz, and exponential decay bounds for smooth compactly supported test functions.
+* `abs_second_diff_sub_deriv2_le`: third-order symmetric second-difference estimate.
+* `abs_lineSpatialPairing_spatialLinearInterp_sub_le`: linear spatial-pairing comparison between
+  `spatialLinearInterp` and the rescaled lattice sum.
+* `abs_lineSpatialPairing_spatialLinearInterp_sq_sub_le`: quadratic spatial-pairing comparison.
+* `abs_lineSpatialPairing_deriv2_sub_discreteLaplacian_le`: comparison between pairings with `φ''`
+  and the rescaled discrete Laplacian sum.
 -/
 
 @[expose] public section

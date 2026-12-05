@@ -362,8 +362,11 @@ private noncomputable def splitQuatToPadicMat (ℓ : ℕ) [Fact ℓ.Prime] :
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp
 
 private def splitE₀₀ : ℍ[ℚ,((1 : ℚˣ) : ℚ),((1 : ℚˣ) : ℚ)] := ⟨1 / 2, 1 / 2, 0, 0⟩
+
 private def splitE₀₁ : ℍ[ℚ,((1 : ℚˣ) : ℚ),((1 : ℚˣ) : ℚ)] := ⟨0, 0, 1 / 2, 1 / 2⟩
+
 private def splitE₁₀ : ℍ[ℚ,((1 : ℚˣ) : ℚ),((1 : ℚˣ) : ℚ)] := ⟨0, 0, 1 / 2, -1 / 2⟩
+
 private def splitE₁₁ : ℍ[ℚ,((1 : ℚˣ) : ℚ),((1 : ℚˣ) : ℚ)] := ⟨1 / 2, -1 / 2, 0, 0⟩
 
 private lemma splitE₀₀_mem : splitE₀₀ ∈ splitQuatMatOrder :=

@@ -67,11 +67,13 @@ $\{t + \Omega : t \in T\}$ are pairwise a.e. disjoint and cover $\mathbb{R}^d$ a
     ∃ T : Set (EuclideanSpace ℝ (Fin d)), T.Countable ∧
       (∀ t₁ ∈ T, ∀ t₂ ∈ T, t₁ ≠ t₂ → volume ((t₁ +ᵥ Ω) ∩ (t₂ +ᵥ Ω)) = 0) ∧
       volume (Set.univ \ ⋃ t ∈ T, t +ᵥ Ω) = 0
+
 lemma isTranslationalTile_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     IsTranslationalTile Ω = (MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧
       ∃ T : Set (EuclideanSpace ℝ (Fin d)), T.Countable ∧
         (∀ t₁ ∈ T, ∀ t₂ ∈ T, t₁ ≠ t₂ → volume ((t₁ +ᵥ Ω) ∩ (t₂ +ᵥ Ω)) = 0) ∧
         volume (Set.univ \ ⋃ t ∈ T, t +ᵥ Ω) = 0) := rfl
+
 @[grind =] lemma isTranslationalTile_iff {Ω : Set (EuclideanSpace ℝ (Fin d))} :
     IsTranslationalTile Ω ↔ MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧
       ∃ T : Set (EuclideanSpace ℝ (Fin d)), T.Countable ∧
@@ -80,13 +82,16 @@ lemma isTranslationalTile_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
 section TileProjections
 variable {Ω : Set (EuclideanSpace ℝ (Fin d))}
 lemma IsTranslationalTile.measurableSet (h : IsTranslationalTile Ω) : MeasurableSet Ω := h.1
+
 lemma IsTranslationalTile.volume_pos (h : IsTranslationalTile Ω) : 0 < volume Ω := h.2.1
+
 lemma IsTranslationalTile.volume_lt_top (h : IsTranslationalTile Ω) : volume Ω < ⊤ := h.2.2.1
 end TileProjections
 /-- The empty set is not a translational tile. -/
 @[simp] theorem not_isTranslationalTile_empty :
     ¬ IsTranslationalTile (∅ : Set (EuclideanSpace ℝ (Fin d))) := fun h ↦ by
   have := h.volume_pos; simp at this
+
 /-- A measurable set $\Omega$ of positive finite volume is a translational tile if and only if
 some translation set $T$ covers almost every $x \in \mathbb{R}^d$ uniquely; countability of $T$ is
 automatic from $\sigma$-finiteness of Lebesgue measure. -/
@@ -124,12 +129,14 @@ theorem isTranslationalTile_iff_exists_ae_unique {Ω : Set (EuclideanSpace ℝ (
       exact Measure.countable_meas_pos_of_disjoint_iUnion₀
         (fun t : T ↦ (hmeas.const_vadd t.1).nullMeasurableSet) hpa
     exact ⟨T, Set.to_countable T, hdisj, hcov⟩
+
 private lemma vadd_ae_eq_vadd {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
     (hae : Ω =ᵐ[volume] Ω') (t : EuclideanSpace ℝ (Fin d)) :
     (t +ᵥ Ω : Set (EuclideanSpace ℝ (Fin d))) =ᵐ[volume] (t +ᵥ Ω') := by
   have hs : ∀ s₁ s₂ : Set (EuclideanSpace ℝ (Fin d)), (t +ᵥ s₁) \ (t +ᵥ s₂) = t +ᵥ (s₁ \ s₂) :=
     fun _ _ ↦ by ext x; simp [Set.mem_vadd_set_iff_neg_vadd_mem]
   rw [ae_eq_set, hs, hs, measure_vadd, measure_vadd]; exact ae_eq_set.mp hae
+
 /-- Translational tiling is invariant under modifying the tile on a Lebesgue null set. -/
 theorem IsTranslationalTile.congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
     (h : IsTranslationalTile Ω) (hmeas : MeasurableSet Ω') (hae : Ω =ᵐ[volume] Ω') :
@@ -146,11 +153,13 @@ theorem IsTranslationalTile.congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
   · right; obtain ⟨t, ht, hxt⟩ := Set.mem_iUnion₂.mp hmem
     exact Set.mem_iUnion₂.mpr ⟨t, ht, hxt, fun hxt' ↦ hnot (Set.mem_iUnion₂.mpr ⟨t, ht, hxt'⟩)⟩
   · exact Or.inl ⟨hx, hmem⟩
+
 /-- Two Borel sets coinciding almost everywhere tile simultaneously. -/
 theorem isTranslationalTile_congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
     (hmeas : MeasurableSet Ω) (hmeas' : MeasurableSet Ω') (hae : Ω =ᵐ[volume] Ω') :
     IsTranslationalTile Ω ↔ IsTranslationalTile Ω' :=
   ⟨fun h ↦ h.congr_ae hmeas' hae, fun h ↦ h.congr_ae hmeas hae.symm⟩
+
 /-- Translational tiling is preserved under translating the tile by any vector `a`. -/
 theorem IsTranslationalTile.vadd {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (h : IsTranslationalTile Ω) (a : EuclideanSpace ℝ (Fin d)) :
@@ -170,10 +179,12 @@ theorem IsTranslationalTile.vadd {Ω : Set (EuclideanSpace ℝ (Fin d))}
       constructor <;> intro hnot ⟨t, ht, hmem⟩ <;> apply hnot <;>
         exact ⟨t, ht, by convert hmem using 1; abel⟩,
       measure_vadd, hcov]
+
 /-- A set `Ω` is a translational tile if and only if any translate `a +ᵥ Ω` is. -/
 @[simp] theorem isTranslationalTile_vadd_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (a : EuclideanSpace ℝ (Fin d)) : IsTranslationalTile (a +ᵥ Ω) ↔ IsTranslationalTile Ω :=
   ⟨fun h ↦ by simpa [vadd_vadd] using h.vadd (-a), fun h ↦ h.vadd a⟩
+
 /-- Any Borel fundamental domain of positive finite Lebesgue measure for a countable additive
 subgroup of `EuclideanSpace ℝ (Fin d)` is a translational tile. -/
 theorem isTranslationalTile_of_isAddFundamentalDomain
@@ -189,17 +200,21 @@ theorem isTranslationalTile_of_isAddFundamentalDomain
   rintro x ⟨_, hnot⟩ ⟨g, hgx⟩; apply hnot; refine Set.mem_iUnion₂.mpr ⟨(-g : G), (-g).2, ?_⟩
   change (g : EuclideanSpace ℝ (Fin d)) + x ∈ Ω at hgx
   simpa [Set.mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add] using hgx
+
 /-- The half-open unit cube $[0, 1)^d$ tiles $\mathbb{R}^d$ by $\mathbb{Z}^d$-translations. -/
 theorem isTranslationalTile_unitCubeIco (d : ℕ) : IsTranslationalTile (unitCubeIco d) :=
   isTranslationalTile_of_isAddFundamentalDomain (measurableSet_unitCubeIco d)
     (by simp) (by simp) (isAddFundamentalDomain_unitCubeIco d)
+
 /-- Every translate $a + [0, 1)^d$ of the half-open unit cube tiles $\mathbb{R}^d$. -/
 theorem isTranslationalTile_vadd_unitCubeIco (a : EuclideanSpace ℝ (Fin d)) :
     IsTranslationalTile (a +ᵥ unitCubeIco d) := (isTranslationalTile_unitCubeIco d).vadd a
+
 /-- The centered half-open unit cube $[-\frac{1}{2}, \frac{1}{2})^d$ tiles $\mathbb{R}^d$. -/
 theorem isTranslationalTile_centeredCube (d : ℕ) : IsTranslationalTile (centeredCube d) :=
   isTranslationalTile_of_isAddFundamentalDomain (measurableSet_centeredCube d)
     (by simp) (by simp) (isAddFundamentalDomain_centeredCube d)
+
 /-- The closed unit cube $[0, 1]^d$ tiles $\mathbb{R}^d$ up to Lebesgue measure zero. -/
 theorem isTranslationalTile_unitCube (d : ℕ) : IsTranslationalTile (unitCubeIcc d) :=
   (isTranslationalTile_unitCubeIco d).congr_ae (measurableSet_unitCubeIcc d)
@@ -223,17 +238,22 @@ spectral probability measure. -/
 @[expose] def IsSpectralSet (Ω : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧
     IsSpectralMeasure ((volume Ω)⁻¹ • volume.restrict Ω)
+
 lemma isSpectralSet_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     IsSpectralSet Ω = (MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧
       IsSpectralMeasure ((volume Ω)⁻¹ • volume.restrict Ω)) := rfl
+
 @[grind =] lemma isSpectralSet_iff {Ω : Set (EuclideanSpace ℝ (Fin d))} :
     IsSpectralSet Ω ↔ MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧
       IsSpectralMeasure ((volume Ω)⁻¹ • volume.restrict Ω) := Iff.rfl
 section SpectralProjections
 variable {Ω : Set (EuclideanSpace ℝ (Fin d))}
 lemma IsSpectralSet.measurableSet (h : IsSpectralSet Ω) : MeasurableSet Ω := h.1
+
 lemma IsSpectralSet.volume_pos (h : IsSpectralSet Ω) : 0 < volume Ω := h.2.1
+
 lemma IsSpectralSet.volume_lt_top (h : IsSpectralSet Ω) : volume Ω < ⊤ := h.2.2.1
+
 lemma IsSpectralSet.isSpectralMeasure (h : IsSpectralSet Ω) :
     IsSpectralMeasure ((volume Ω)⁻¹ • volume.restrict Ω) := h.2.2.2
 end SpectralProjections
@@ -241,6 +261,7 @@ end SpectralProjections
 @[simp] theorem not_isSpectralSet_empty :
     ¬ IsSpectralSet (∅ : Set (EuclideanSpace ℝ (Fin d))) := fun h ↦ by
   have := h.volume_pos; simp at this
+
 /-- Spectrality of a Borel set is invariant under null-set modification. -/
 theorem IsSpectralSet.congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
     (h : IsSpectralSet Ω) (hmeas : MeasurableSet Ω') (hae : Ω =ᵐ[volume] Ω') :
@@ -248,11 +269,13 @@ theorem IsSpectralSet.congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
   obtain ⟨_, hpos, hfin, hspec⟩ := isSpectralSet_iff.mp h
   rw [isSpectralSet_iff, measure_congr hae.symm, Measure.restrict_congr_set hae.symm]
   exact ⟨hmeas, hpos, hfin, hspec⟩
+
 /-- Two Borel sets coinciding almost everywhere are spectral simultaneously. -/
 theorem isSpectralSet_congr_ae {Ω Ω' : Set (EuclideanSpace ℝ (Fin d))}
     (hmeas : MeasurableSet Ω) (hmeas' : MeasurableSet Ω') (hae : Ω =ᵐ[volume] Ω') :
     IsSpectralSet Ω ↔ IsSpectralSet Ω' :=
   ⟨fun h ↦ h.congr_ae hmeas' hae, fun h ↦ h.congr_ae hmeas hae.symm⟩
+
 /-- Translating a spectral set preserves spectrality (with the same spectrum). -/
 theorem IsSpectralSet.vadd {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (h : IsSpectralSet Ω) (a : EuclideanSpace ℝ (Fin d)) : IsSpectralSet (a +ᵥ Ω) := by
@@ -267,10 +290,12 @@ theorem IsSpectralSet.vadd {Ω : Set (EuclideanSpace ℝ (Fin d))}
       ((volume Ω)⁻¹ • volume.restrict Ω).map (· + a) by
     rw [measure_vadd, Measure.map_smul _ (measurable_add_const a).aemeasurable, hrest]]
   exact hΛ.map_add_const a
+
 /-- A set `Ω` is a spectral set if and only if any translate `a +ᵥ Ω` is. -/
 @[simp] theorem isSpectralSet_vadd_iff {Ω : Set (EuclideanSpace ℝ (Fin d))}
     (a : EuclideanSpace ℝ (Fin d)) : IsSpectralSet (a +ᵥ Ω) ↔ IsSpectralSet Ω :=
   ⟨fun h ↦ by simpa [vadd_vadd] using h.vadd (-a), fun h ↦ h.vadd a⟩
+
 private lemma volume_pi_Ico_euclidean (a b : Fin d → ℝ) :
     volume {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Ico (a i) (b i)} =
       ∏ i : Fin d, ENNReal.ofReal (b i - a i) := by
@@ -281,8 +306,10 @@ private lemma volume_pi_Ico_euclidean (a b : Fin d → ℝ) :
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin d)).measure_preimage
       (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico).nullMeasurableSet, volume_pi_pi]
   simp [Real.volume_Ico]
+
 private def boxInt (a b u : ℝ) : ℂ :=
   ∫ t in a..b, Complex.exp (-(2 * Real.pi * u * t : ℝ) * Complex.I)
+
 /-- Product factorization of the Fourier transform of Lebesgue measure restricted to a coordinate
 half-open box $\prod_i [a_i, b_i)$. -/
 theorem fourierMeasure_restrict_pi_Ico (a b : Fin d → ℝ) (hab : ∀ i, a i ≤ b i)
@@ -307,6 +334,7 @@ theorem fourierMeasure_restrict_pi_Ico (a b : Fin d → ℝ) (hab : ∀ i, a i �
     (f := fun i t ↦ Complex.exp (-(2 * Real.pi * ξ i * t : ℝ) * Complex.I))]
   exact Finset.prod_congr rfl fun i _ ↦ by
     rw [intervalIntegral.integral_of_le (hab i), setIntegral_congr_set Ico_ae_eq_Ioc]
+
 private lemma tsum_norm_boxInt_unit_sq (a ξ : ℝ) :
     ∑' n : ℤ, ‖boxInt a (a + 1) (ξ + n)‖ ^ 2 = 1 := by
   have hab : a < a + 1 := lt_add_one a
@@ -322,6 +350,7 @@ private lemma tsum_norm_boxInt_unit_sq (a ξ : ℝ) :
   refine intervalIntegral.integral_congr fun t _ ↦ ?_
   rw [fourier_coe_apply, smul_eq_mul]; dsimp only [f]
   rw [← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma ennreal_tsum_pi_prod {n : ℕ} (f : Fin n → ℤ → ℝ≥0∞) :
     (∑' k : Fin n → ℤ, ∏ i : Fin n, f i (k i)) = ∏ i : Fin n, ∑' m : ℤ, f i m := by
   induction n with
@@ -333,6 +362,7 @@ private lemma ennreal_tsum_pi_prod {n : ℕ} (f : Fin n → ℤ → ℝ≥0∞) 
       f 0 p.1 * ∏ i : Fin n, f i.succ (p.2 i) from fun p ↦ by rw [Fin.prod_univ_succ]; simp [e]]
     rw [tsum_prod', Fin.prod_univ_succ, ← ih (fun i ↦ f i.succ)]
     simp_rw [ENNReal.tsum_mul_left]; rw [ENNReal.tsum_mul_right]
+
 /-- Lebesgue measure restricted to any unit-side coordinate box $\prod_i [a_i, a_i + 1)$ forms a
 spectral pair with the integer lattice $\mathbb{Z}^d$. -/
 theorem isSpectralPair_restrict_pi_unit_Ico (a : Fin d → ℝ) :
@@ -368,16 +398,19 @@ theorem isSpectralPair_restrict_pi_unit_Ico (a : Fin d → ℝ) :
       rw [ENNReal.ofReal_sum_of_nonneg (fun k _ ↦ hprod_nn k), ← henn]; exact sum_le_tsum u
   have htr := congrArg ENNReal.toReal (henn ▸ ENNReal.ofReal_tsum_of_nonneg hprod_nn hprod_sum)
   rwa [ENNReal.toReal_ofReal (tsum_nonneg hprod_nn), ENNReal.toReal_one] at htr
+
 /-- Lebesgue measure restricted to $[0, 1)^d$ forms a spectral pair with $\mathbb{Z}^d$. -/
 theorem isSpectralPair_restrict_unitCubeIco (d : ℕ) :
     IsSpectralPair (volume.restrict (unitCubeIco d)) (Set.range (zLatticeVec (d := d))) := by
   simpa only [zero_add, ← unitCubeIco_def] using
     isSpectralPair_restrict_pi_unit_Ico (fun _ : Fin d ↦ (0 : ℝ))
+
 /-- The half-open unit cube $[0, 1)^d$ is a spectral set in $\mathbb{R}^d$. -/
 theorem isSpectralSet_unitCubeIco (d : ℕ) : IsSpectralSet (unitCubeIco d) := by
   rw [isSpectralSet_iff, volume_unitCubeIco, inv_one, one_smul]
   exact ⟨measurableSet_unitCubeIco d, zero_lt_one, ENNReal.one_lt_top,
     ⟨_, isSpectralPair_restrict_unitCubeIco d⟩⟩
+
 /-- Lebesgue measure restricted to $[-\frac{1}{2}, \frac{1}{2})^d$ forms a spectral pair with
 $\mathbb{Z}^d$. -/
 theorem isSpectralPair_restrict_centeredCube (d : ℕ) :
@@ -386,15 +419,18 @@ theorem isSpectralPair_restrict_centeredCube (d : ℕ) :
     {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Ico (-(1 / 2 : ℝ)) (-(1 / 2) + 1)} by
       ext x; simp only [mem_centeredCube_iff, Set.mem_ofPred_eq, Set.mem_Ico]; norm_num]
   exact isSpectralPair_restrict_pi_unit_Ico (fun _ ↦ -(1 / 2))
+
 /-- The centered half-open unit cube $[-\frac{1}{2}, \frac{1}{2})^d$ is a spectral set. -/
 theorem isSpectralSet_centeredCube (d : ℕ) : IsSpectralSet (centeredCube d) := by
   rw [isSpectralSet_iff, volume_centeredCube, inv_one, one_smul]
   exact ⟨measurableSet_centeredCube d, zero_lt_one, ENNReal.one_lt_top,
     ⟨_, isSpectralPair_restrict_centeredCube d⟩⟩
+
 /-- Lebesgue measure restricted to $[0, 1]^d$ forms a spectral pair with $\mathbb{Z}^d$. -/
 theorem isSpectralPair_restrict_unitCube (d : ℕ) :
     IsSpectralPair (volume.restrict (unitCubeIcc d)) (Set.range (zLatticeVec (d := d))) := by
   rw [← volume_restrict_unitCubeIco_eq]; exact isSpectralPair_restrict_unitCubeIco d
+
 /-- The closed unit cube $[0, 1]^d$ is a spectral set in $\mathbb{R}^d$. -/
 theorem isSpectralSet_unitCube (d : ℕ) : IsSpectralSet (unitCubeIcc d) :=
   (isSpectralSet_unitCubeIco d).congr_ae (measurableSet_unitCubeIcc d)
@@ -407,8 +443,10 @@ section NegativeWitnesses
 private def gappedSlab (d : ℕ) [NeZero d] : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | (x 0 ∈ Set.Ico (0 : ℝ) 1 ∨ x 0 ∈ Set.Ico (2 : ℝ) 4) ∧
     ∀ i : Fin d, i ≠ 0 → x i ∈ Set.Ico (0 : ℝ) 1}
+
 private def gappedSlabRight (d : ℕ) [NeZero d] : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i : Fin d, x i ∈ Set.Ico (if i = 0 then (2 : ℝ) else 0) (if i = 0 then 4 else 1)}
+
 private lemma gappedSlab_eq_union (d : ℕ) [NeZero d] :
     gappedSlab d = unitCubeIco d ∪ gappedSlabRight d := by
   ext x; simp only [gappedSlab, unitCubeIco_def, gappedSlabRight, Set.mem_union, Set.mem_ofPred_eq]
@@ -419,11 +457,13 @@ private lemma gappedSlab_eq_union (d : ℕ) [NeZero d] :
   · rcases h with h | h
     · exact ⟨Or.inl (h 0), fun i _ ↦ h i⟩
     · exact ⟨Or.inr (by simpa using h 0), fun i hi ↦ by simpa [hi] using h i⟩
+
 private lemma disjoint_unitCubeIco_gappedSlabRight (d : ℕ) [NeZero d] :
     Disjoint (unitCubeIco d) (gappedSlabRight d) :=
   Set.disjoint_left.mpr fun x h1 h2 ↦ by
     have h1' := mem_unitCubeIco_iff.mp h1 0; have h2' := h2 0
     simp only [ite_true, Set.mem_Ico] at h1' h2'; linarith
+
 private lemma measurableSet_gappedSlabRight (d : ℕ) [NeZero d] :
     MeasurableSet (gappedSlabRight d) := by
   rw [show gappedSlabRight d = (EuclideanSpace.equiv (Fin d) ℝ) ⁻¹' (Set.univ.pi fun i : Fin d ↦
@@ -431,20 +471,25 @@ private lemma measurableSet_gappedSlabRight (d : ℕ) [NeZero d] :
     ext x; simp only [gappedSlabRight, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_univ_pi]; rfl]
   exact (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico).preimage
     (EuclideanSpace.equiv (Fin d) ℝ).continuous.measurable
+
 private lemma measurableSet_gappedSlab (d : ℕ) [NeZero d] : MeasurableSet (gappedSlab d) :=
   gappedSlab_eq_union d ▸ (measurableSet_unitCubeIco d).union (measurableSet_gappedSlabRight d)
+
 private lemma volume_gappedSlabRight (d : ℕ) [NeZero d] : volume (gappedSlabRight d) = 2 := by
   dsimp only [gappedSlabRight]
   rw [volume_pi_Ico_euclidean, Fintype.prod_eq_mul_prod_compl (0 : Fin d),
     Finset.prod_eq_one (fun i hi ↦ by have hne : i ≠ 0 := (by simpa using hi); simp [hne]),
     mul_one]; norm_num
+
 private lemma volume_gappedSlab (d : ℕ) [NeZero d] : volume (gappedSlab d) = 3 := by
   rw [gappedSlab_eq_union, measure_union (disjoint_unitCubeIco_gappedSlabRight d)
     (measurableSet_gappedSlabRight d), volume_unitCubeIco, volume_gappedSlabRight]; norm_num
+
 private lemma volume_pi_Ico_pos {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ i, a i < b i) :
     0 < volume {x : EuclideanSpace ℝ (Fin d) | ∀ i, x i ∈ Set.Ico (a i) (b i)} := by
   rw [volume_pi_Ico_euclidean, ← ENNReal.ofReal_prod_of_nonneg fun i _ ↦ sub_nonneg.mpr (hab i).le]
   exact ENNReal.ofReal_pos.mpr (Finset.prod_pos fun i _ ↦ sub_pos.mpr (hab i))
+
 private lemma not_isTranslationalTile_gappedSlab (d : ℕ) [NeZero d] :
     ¬ IsTranslationalTile (gappedSlab d) := by
   intro h; obtain ⟨_, _, _, T, _, hdisj, hcov⟩ := isTranslationalTile_iff.mp h
@@ -509,6 +554,7 @@ private lemma not_isTranslationalTile_gappedSlab (d : ℕ) [NeZero d] :
     have hyi := hy.2 i hi; rw [Set.mem_Ico] at hxi hyi; have hyi_eq := hyx_coord i
     by_cases hti : 0 ≤ t i <;> simp only [hti, ite_true, ite_false] at hzi <;>
       exact ⟨by linarith, by linarith⟩
+
 private lemma boxInt_eq_div (a b : ℝ) {u : ℝ} (hu : u ≠ 0) :
     boxInt a b u = (Complex.exp (-(2 * Real.pi * u * b : ℝ) * Complex.I) -
       Complex.exp (-(2 * Real.pi * u * a : ℝ) * Complex.I)) /
@@ -525,6 +571,7 @@ private lemma boxInt_eq_div (a b : ℝ) {u : ℝ} (hu : u ≠ 0) :
     simpa [mul_one, mul_div_cancel_right₀ _ hc, harg x] using h1.cexp.div_const c
   rw [boxInt, intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (Continuous.intervalIntegrable (by fun_prop) a b), sub_div, harg b, harg a]
+
 private lemma boxInt_eq_zero_of_mul_int {a b u : ℝ} (hu : u ≠ 0)
     (ha : ∃ ka : ℤ, u * a = ka) (hb : ∃ kb : ℤ, u * b = kb) : boxInt a b u = 0 := by
   obtain ⟨ka, hka⟩ := ha; obtain ⟨kb, hkb⟩ := hb
@@ -533,6 +580,7 @@ private lemma boxInt_eq_zero_of_mul_int {a b u : ℝ} (hu : u ≠ 0)
     Complex.exp_eq_one_iff.mpr ⟨-k, by
       rw [show 2 * Real.pi * u * r = 2 * Real.pi * (u * r) by ring, hk]; push_cast; ring⟩
   rw [boxInt_eq_div a b hu, hexp1 b kb hkb, hexp1 a ka hka, sub_self, zero_div]
+
 private lemma fourierMeasure_normalized_gappedSlab {d : ℕ} [NeZero d]
     (ξ : EuclideanSpace ℝ (Fin d)) :
     fourierMeasure ((volume (gappedSlab d))⁻¹ • volume.restrict (gappedSlab d)) ξ =
@@ -562,6 +610,7 @@ private lemma fourierMeasure_normalized_gappedSlab {d : ℕ} [NeZero d]
       (if (0 : Fin d) = 0 then 4 else 1) (ξ 0) * ∏ i ∈ ({(0 : Fin d)}ᶜ : Finset (Fin d)),
         boxInt (if i = 0 then 2 else 0) (if i = 0 then 4 else 1) (ξ i)) = _
   rw [htail]; simp only [ite_true]; ring
+
 private lemma add_boxInt_ne_zero {u : ℝ} (hu : ∀ k : ℤ, u ≠ k) :
     boxInt 0 1 u + boxInt 2 4 u ≠ 0 := by
   have hu0 : u ≠ 0 := by simpa using hu 0
@@ -607,6 +656,7 @@ private lemma add_boxInt_ne_zero {u : ℝ} (hu : ∀ k : ℤ, u ≠ k) :
     have hz3 : z ^ 3 = 1 := by linear_combination (z - 1) * hquad
     have hnorm2 : ‖z ^ 2‖ = 2 := by rw [show z ^ 2 = -2 by linear_combination hpoly - hz3]; norm_num
     rw [norm_pow, hnz, one_pow] at hnorm2; norm_num at hnorm2
+
 private lemma not_isSpectralSet_gappedSlab (d : ℕ) [NeZero d] :
     ¬ IsSpectralSet (gappedSlab d) := by
   rintro ⟨_, _, _, Λ₀, hΛ₀⟩
@@ -678,6 +728,7 @@ private lemma not_isSpectralSet_gappedSlab (d : ℕ) [NeZero d] :
     exact tsum_congr fun l ↦ by
       rw [hμ_eq_third_ν l.1 l.2, norm_mul, show ‖(3 : ℂ)⁻¹‖ = (3 : ℝ)⁻¹ by norm_num]; ring
   linarith [spectralSum_le_one_of_orthonormal horth_ν ξ₀]
+
 /-- Combined negative witness: in every positive dimension $d \ge 1$, there exists a Borel set
 $\Omega \subseteq \mathbb{R}^d$ with $0 < \mathrm{vol}(\Omega) < \infty$ that is neither a
 spectral set nor a translational tile. -/
@@ -687,6 +738,7 @@ theorem exists_not_isSpectralSet_and_not_isTranslationalTile (d : ℕ) [NeZero d
   ⟨gappedSlab d, measurableSet_gappedSlab d,
     by rw [volume_gappedSlab]; norm_num, by rw [volume_gappedSlab]; norm_num,
     not_isSpectralSet_gappedSlab d, not_isTranslationalTile_gappedSlab d⟩
+
 /-- In every positive dimension $d \ge 1$, there exists a Borel set $\Omega \subseteq \mathbb{R}^d$
 with $0 < \mathrm{vol}(\Omega) < \infty$ that does not tile $\mathbb{R}^d$ by translations. -/
 theorem exists_not_isTranslationalTile (d : ℕ) [NeZero d] :
@@ -694,6 +746,7 @@ theorem exists_not_isTranslationalTile (d : ℕ) [NeZero d] :
       MeasurableSet Ω ∧ 0 < volume Ω ∧ volume Ω < ⊤ ∧ ¬ IsTranslationalTile Ω :=
   let ⟨Ω, hm, hp, hf, _, hnt⟩ := exists_not_isSpectralSet_and_not_isTranslationalTile d
   ⟨Ω, hm, hp, hf, hnt⟩
+
 /-- In every positive dimension $d \ge 1$, there exists a Borel set $\Omega \subseteq \mathbb{R}^d$
 with $0 < \mathrm{vol}(\Omega) < \infty$ that is not a spectral set. -/
 theorem exists_not_isSpectralSet (d : ℕ) [NeZero d] :
@@ -716,14 +769,17 @@ formalized strictly as a (under standard Lean axioms) `Prop` predicate, never an
   ∀ Ω : Set (EuclideanSpace ℝ (Fin d)),
     MeasurableSet Ω → 0 < volume Ω → volume Ω < ⊤ →
       (IsSpectralSet Ω ↔ IsTranslationalTile Ω)
+
 lemma fugledeConjecture_def (d : ℕ) :
     FugledeConjecture d = (∀ Ω : Set (EuclideanSpace ℝ (Fin d)),
       MeasurableSet Ω → 0 < volume Ω → volume Ω < ⊤ →
         (IsSpectralSet Ω ↔ IsTranslationalTile Ω)) := rfl
+
 @[grind =] lemma fugledeConjecture_iff {d : ℕ} :
     FugledeConjecture d ↔ ∀ Ω : Set (EuclideanSpace ℝ (Fin d)),
       MeasurableSet Ω → 0 < volume Ω → volume Ω < ⊤ →
         (IsSpectralSet Ω ↔ IsTranslationalTile Ω) := Iff.rfl
+
 /-- Unconditional quantifier reformulation of `FugledeConjecture`: since both `IsSpectralSet` and
 `IsTranslationalTile` carry the measurability and positive-finite-volume guards, the hypotheses
 on $\Omega$ can be dropped without changing the statement. -/
@@ -736,6 +792,7 @@ theorem fugledeConjecture_iff_isSpectralSet (d : ℕ) :
   · exact h Ω hg.1 hg.2.1 hg.2.2
   · exact ⟨fun hs ↦ absurd ⟨hs.measurableSet, hs.volume_pos, hs.volume_lt_top⟩ hg,
       fun ht ↦ absurd ⟨ht.measurableSet, ht.volume_pos, ht.volume_lt_top⟩ hg⟩
+
 /-- Equivalent formulation of `FugledeConjecture` stating `IsSpectralMeasure` on the normalized
 Lebesgue measure directly. -/
 theorem fugledeConjecture_iff_isSpectralMeasure (d : ℕ) :
@@ -749,6 +806,7 @@ theorem fugledeConjecture_iff_isSpectralMeasure (d : ℕ) :
   rw [isSpectralSet_iff]
   exact ⟨fun h ↦ ⟨fun hs ↦ h.mp ⟨hm, hp, hf, hs⟩, fun ht ↦ (h.mpr ht).2.2.2⟩,
     fun h ↦ ⟨fun ⟨_, _, _, hs⟩ ↦ h.mp hs, fun ht ↦ ⟨hm, hp, hf, h.mpr ht⟩⟩⟩
+
 /-- Degenerate base case: Fuglede's conjecture holds unconditionally in dimension $d = 0$, where
 the only subset of positive volume is the full singleton space `unitCubeIcc 0`. -/
 @[simp] theorem fugledeConjecture_zero : FugledeConjecture 0 := by
@@ -759,12 +817,14 @@ the only subset of positive volume is the full singleton space `unitCubeIcc 0`. 
     ext y; simp only [mem_unitCubeIcc_iff, IsEmpty.forall_iff, iff_true]
     exact Subsingleton.elim x y ▸ hx
   rw [huniv]; exact ⟨fun _ ↦ isTranslationalTile_unitCube 0, fun _ ↦ isSpectralSet_unitCube 0⟩
+
 /-- Under standard Lean axioms, conditional transfer: under `FugledeConjecture d`, every set is
 spectral if and only
 if it is a translational tile. -/
 theorem isSpectralSet_iff_isTranslationalTile_of_fugledeConjecture {d : ℕ}
     (h : FugledeConjecture d) (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     IsSpectralSet Ω ↔ IsTranslationalTile Ω := (fugledeConjecture_iff_isSpectralSet d).mp h Ω
+
 /-- Under standard Lean axioms, conditional transfer for the normalized Lebesgue measure under
 `FugledeConjecture d`. -/
 theorem isSpectralMeasure_iff_isTranslationalTile_of_fugledeConjecture {d : ℕ}

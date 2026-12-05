@@ -49,6 +49,7 @@ private lemma totalDegree_homogeneousComponent_le_self {d : ℕ} (m : ℕ)
     (p : MvPolynomial (Fin d) ℝ) : (MvPolynomial.homogeneousComponent m p).totalDegree ≤ m := by
   by_cases h0 : MvPolynomial.homogeneousComponent m p = 0 <;>
     [simp [h0]; exact ((MvPolynomial.homogeneousComponent_isHomogeneous m p).totalDegree h0).le]
+
 private lemma eq_sum_homogeneousComponent_of_le {d m : ℕ} {u : MvPolynomial (Fin d) ℝ}
     (hu : u.totalDegree ≤ m) :
     u = ∑ k ∈ Finset.range (m + 1), MvPolynomial.homogeneousComponent k u := by
@@ -56,52 +57,64 @@ private lemma eq_sum_homogeneousComponent_of_le {d m : ℕ} {u : MvPolynomial (F
   exact Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hu 1)) fun k _ hk ↦
     MvPolynomial.homogeneousComponent_eq_zero k u
       (by simp only [Finset.mem_range, not_lt] at hk; omega)
+
 /-- Algebraic Euler radial derivative `∑ i, X i * pderiv i u` on `MvPolynomial (Fin d) ℝ`. -/
 def eulerDeriv (d : ℕ) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] MvPolynomial (Fin d) ℝ :=
   ∑ i : Fin d, LinearMap.mulLeft ℝ (MvPolynomial.X i) ∘ₗ (MvPolynomial.pderiv i :
       Derivation ℝ (MvPolynomial (Fin d) ℝ) (MvPolynomial (Fin d) ℝ)).toLinearMap
+
 /-- Definitional unfolding of `eulerDeriv`. -/
 theorem eulerDeriv_def (d : ℕ) :
     eulerDeriv d = ∑ i : Fin d, LinearMap.mulLeft ℝ (MvPolynomial.X i) ∘ₗ (MvPolynomial.pderiv i :
         Derivation ℝ (MvPolynomial (Fin d) ℝ) (MvPolynomial (Fin d) ℝ)).toLinearMap := by rfl
+
 @[simp, grind =] theorem eulerDeriv_apply (d : ℕ) (u : MvPolynomial (Fin d) ℝ) :
     eulerDeriv d u = ∑ i : Fin d, MvPolynomial.X i * MvPolynomial.pderiv i u := by
   rw [eulerDeriv_def]; simp
+
 /-- Euler's homogeneous polynomial identity `eulerDeriv d q = (k : ℝ) • q`. -/
 theorem eulerDeriv_of_isHomogeneous {d k : ℕ} {q : MvPolynomial (Fin d) ℝ}
     (hq : q.IsHomogeneous k) : eulerDeriv d q = (k : ℝ) • q := by
   rw [eulerDeriv_apply, hq.sum_X_mul_pderiv, Nat.cast_smul_eq_nsmul]
+
 /-- Smooth directional derivative `⟨x, ∇u(x)⟩` of polynomial evaluation matches `eulerDeriv`. -/
 theorem fderiv_eval_euclidean_self_eq_eulerDeriv {d : ℕ} (u : MvPolynomial (Fin d) ℝ) (x :
     EuclideanSpace ℝ (Fin d)) : fderiv ℝ (fun y : EuclideanSpace ℝ (Fin d) ↦ MvPolynomial.eval y
     u) x x = MvPolynomial.eval x (eulerDeriv d u) := by
   rw [MvPolynomial.fderiv_eval_euclidean_apply, eulerDeriv_apply, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_mul, MvPolynomial.eval_X, mul_comm]
+
 /-- Algebraic unit-ball Jacobi differential operator
 `Δ - ⟨x, ∇⟩² - (2μ + d - 1) ⟨x, ∇⟩` on `MvPolynomial (Fin d) ℝ`. -/
 def ballJacobiPolyDiffOp (d : ℕ) (μ : ℝ) : MvPolynomial (Fin d) ℝ →ₗ[ℝ] MvPolynomial (Fin d) ℝ :=
   MvPolynomial.laplacian - eulerDeriv d ∘ₗ eulerDeriv d - (2 * μ + (d : ℝ) - 1) • eulerDeriv d
+
 /-- Definitional unfolding of `ballJacobiPolyDiffOp`. -/
 theorem ballJacobiPolyDiffOp_def (d : ℕ) (μ : ℝ) :
     ballJacobiPolyDiffOp d μ = MvPolynomial.laplacian - eulerDeriv d ∘ₗ eulerDeriv d -
       (2 * μ + (d : ℝ) - 1) • eulerDeriv d := by rfl
+
 @[simp, grind =] theorem ballJacobiPolyDiffOp_apply (d : ℕ) (μ : ℝ) (u : MvPolynomial (Fin d) ℝ) :
     ballJacobiPolyDiffOp d μ u = MvPolynomial.laplacian u - eulerDeriv d (eulerDeriv d u) -
       (2 * μ + (d : ℝ) - 1) • eulerDeriv d u := by rw [ballJacobiPolyDiffOp_def]; simp
+
 /-- Smooth second-order differential operator
 `Δf(x) - D(y ↦ Df(y)(y))(x)(x) - (2μ + d - 1) Df(x)(x)` on `EuclideanSpace ℝ (Fin d)`. -/
 def ballJacobiSmoothDiffOp (d : ℕ) (μ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Laplacian.laplacian f x - fderiv ℝ (fun y ↦ fderiv ℝ f y y) x x -
     (2 * μ + (d : ℝ) - 1) * fderiv ℝ f x x
+
 /-- Unapplied definitional unfolding of `ballJacobiSmoothDiffOp`. -/
 theorem ballJacobiSmoothDiffOp_def (d : ℕ) (μ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     ballJacobiSmoothDiffOp d μ f = fun x ↦ Laplacian.laplacian f x -
       fderiv ℝ (fun y ↦ fderiv ℝ f y y) x x - (2 * μ + (d : ℝ) - 1) * fderiv ℝ f x x := by rfl
+
 @[simp, grind =] theorem ballJacobiSmoothDiffOp_apply (d : ℕ) (μ : ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     ballJacobiSmoothDiffOp d μ f x = Laplacian.laplacian f x -
       fderiv ℝ (fun y ↦ fderiv ℝ f y y) x x - (2 * μ + (d : ℝ) - 1) * fderiv ℝ f x x := by rfl
+
 /-- Bridge between the algebraic polynomial operator `ballJacobiPolyDiffOp` and the smooth
 Fréchet-Laplacian operator `ballJacobiSmoothDiffOp` on `EuclideanSpace ℝ (Fin d)`. -/
 theorem eval_ballJacobiPolyDiffOp_eq_smooth (d : ℕ) (μ : ℝ) (u : MvPolynomial (Fin d) ℝ) (x :
@@ -115,15 +128,18 @@ theorem eval_ballJacobiPolyDiffOp_eq_smooth (d : ℕ) (μ : ℝ) (u : MvPolynomi
     rw [funext he1]; exact fderiv_eval_euclidean_self_eq_eulerDeriv (eulerDeriv d u) x
   rw [ballJacobiPolyDiffOp_apply, ballJacobiSmoothDiffOp_apply, map_sub, map_sub,
     MvPolynomial.smul_eval, ← hlap, he2, he1 x]
+
 private lemma ballJacobiPolyDiffOp_of_isHomogeneous {d k : ℕ} (μ : ℝ) {q : MvPolynomial (Fin d) ℝ}
     (hq : q.IsHomogeneous k) : ballJacobiPolyDiffOp d μ q = MvPolynomial.laplacian q - ((k : ℝ) *
     ((k : ℝ) + 2 * μ + (d : ℝ) - 1)) • q := by
   rw [ballJacobiPolyDiffOp_apply, eulerDeriv_of_isHomogeneous hq, map_smul,
     eulerDeriv_of_isHomogeneous hq, smul_smul]; module
+
 private lemma totalDegree_laplacian_of_isHomogeneous {d k : ℕ} {q : MvPolynomial (Fin d) ℝ}
     (hq : q.IsHomogeneous k) : (MvPolynomial.laplacian q).totalDegree ≤ k - 2 := by
   by_cases h0 : MvPolynomial.laplacian q = 0 <;>
     [simp [h0]; exact (hq.laplacian.totalDegree h0).le]
+
 /-- `ballJacobiPolyDiffOp d μ` preserves `polyLeSubmodule d m` for every degree bound `m`. -/
 theorem ballJacobiPolyDiffOp_mem_polyLeSubmodule {d m : ℕ} (μ : ℝ) {u : MvPolynomial (Fin d) ℝ}
     (hu : u ∈ polyLeSubmodule d m) : ballJacobiPolyDiffOp d μ u ∈ polyLeSubmodule d m := by
@@ -135,6 +151,7 @@ theorem ballJacobiPolyDiffOp_mem_polyLeSubmodule {d m : ℕ} (μ : ℝ) {u : MvP
   exact sub_mem (mem_polyLeSubmodule.mpr ((totalDegree_laplacian_of_isHomogeneous hhom).trans
     (by omega))) (Submodule.smul_mem _ _ (mem_polyLeSubmodule.mpr
       ((totalDegree_homogeneousComponent_le_self k u).trans (by omega))))
+
 private lemma ballJacobiPolyDiffOp_add_eig_mem_polyLeSubmodule {d n : ℕ} (μ : ℝ) {u : MvPolynomial
     (Fin d) ℝ} (hu : u ∈ polyLeSubmodule d n) : ballJacobiPolyDiffOp d μ u + ((n : ℝ) * ((n : ℝ) +
     2 * μ + (d : ℝ) - 1)) • u ∈ polyLeSubmodule d (n - 1) := by
@@ -155,6 +172,7 @@ private lemma ballJacobiPolyDiffOp_add_eig_mem_polyLeSubmodule {d n : ℕ} (μ :
     mem_polyLeSubmodule.mpr ((totalDegree_homogeneousComponent_le_self k u).trans (by omega))
   exact add_mem (ballJacobiPolyDiffOp_mem_polyLeSubmodule μ hk_mem)
     (Submodule.smul_mem _ _ hk_mem)
+
 private lemma radial_moment_recurrence {A : ℕ} (hA : 1 ≤ A) {μ : ℝ} (hμ : -1 / 2 < μ) : (A : ℝ) *
     (∫ r in Set.Ioo (0 : ℝ) 1, r ^ (A - 1) * (1 - r ^ 2) ^ (μ - 1 / 2)) = ((A : ℝ) + 2 * μ + 1) *
     (∫ r in Set.Ioo (0 : ℝ) 1, r ^ (A + 1) * (1 - r ^ 2) ^ (μ - 1 / 2)) := by
@@ -190,6 +208,7 @@ private lemma radial_moment_recurrence {A : ℕ} (hA : 1 ≤ A) {μ : ℝ} (hμ 
     integral_Ioc_eq_integral_Ioo] at hftc
   dsimp only [f'] at hftc
   rw [integral_sub hint1 hint2, integral_const_mul, integral_const_mul] at hftc; linarith
+
 private lemma inner_normSq_pow_mul_harmonic {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : -1 / 2 < μ)
     (k₁ k₂ : ℕ) {l₁ l₂ : ℕ} {h₁ h₂ : MvPolynomial (Fin d) ℝ}
     (hh₁ : h₁ ∈ MvPolynomial.harmonicSubmodule (Fin d) ℝ l₁)
@@ -247,6 +266,7 @@ private lemma inner_normSq_pow_mul_harmonic {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} 
       MvPolynomial.sphereEval h₁ θ * MvPolynomial.sphereEval h₂ θ ∂volume.toSphere := by
     rw [← mul_assoc, ← mul_assoc, ← pow_add]; congr 3; omega
   simp_rw [hcombine, integral_mul_const]; ring
+
 private lemma ballJacobiPolyDiffOp_normSq_pow_mul {d k l : ℕ} (μ : ℝ) {h : MvPolynomial (Fin d) ℝ}
     (hh : h ∈ MvPolynomial.harmonicSubmodule (Fin d) ℝ l) : ballJacobiPolyDiffOp d μ
     (MvPolynomial.normSq (Fin d) ℝ ^ k * h) = (2 * (k : ℝ) * (2 * (l : ℝ) + (d : ℝ) + 2 * (k : ℝ)
@@ -264,6 +284,7 @@ private lemma ballJacobiPolyDiffOp_normSq_pow_mul {d k l : ℕ} (μ : ℝ) {h : 
     rw [Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ] at hlap_k
     rw [ballJacobiPolyDiffOp_of_isHomogeneous μ hhom_k, hlap_k, Nat.add_sub_cancel]
     congr 1 <;> (congr 1; push_cast; ring)
+
 /-- Formal symmetry of `ballJacobiPolyDiffOp d μ` with respect to `ballJacobiMeasure d μ`
 for `1 ≤ d` and `-1 / 2 < μ`. -/
 theorem integral_eval_ballJacobiPolyDiffOp_mul {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : -1 / 2 < μ) (u v
@@ -326,6 +347,7 @@ theorem integral_eval_ballJacobiPolyDiffOp_mul {d : ℕ} (hd : 1 ≤ d) {μ : �
     · rw [MvPolynomial.integral_sphereEval_mul_toSphere_eq_zero_of_ne hh₁ hh₂ hl]; ring
   exact hsymm_swap (hspan_all (fun k₂ l₂ h₂ hh₂ ↦
     hsymm_swap (hspan_all (fun k₁ l₁ h₁ hh₁ ↦ hbasis_pair k₁ l₁ h₁ hh₁ k₂ l₂ h₂ hh₂) u)) v)
+
 /-- **Eigenfunction differential equation** on the unit ball: every orthogonal polynomial
 `u ∈ ballOrthogonalSubmodule d μ n` (`1 ≤ d`, `-1 / 2 < μ`) is an eigenfunction of
 `ballJacobiPolyDiffOp d μ` with eigenvalue `-n(n + 2μ + d - 1)`. -/
@@ -356,6 +378,7 @@ theorem ballJacobiPolyDiffOp_eq_neg_eig {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ
       rwa [← map_smul, ← map_add] at h1
     have hw0 : w = 0 := toBallLp_injective hμ (by simpa using inner_self_eq_zero.mp hTw)
     rw [eq_neg_of_add_eq_zero_left hw0, ← neg_smul]
+
 /-- Smooth formulation of the unit-ball eigenfunction differential equation for every
 `u ∈ ballOrthogonalSubmodule d μ n` (`1 ≤ d`, `-1 / 2 < μ`). -/
 theorem ballJacobiSmoothDiffOp_eval_eq_neg_eig {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : -1 / 2 < μ) {n :
@@ -385,12 +408,14 @@ private lemma exists_linearIsometryEquiv_single_zero {d : ℕ}
         real_inner_comm e₀ v]; ring
     simp only [RCLike.ofReal_real_eq_id, id_eq]
     rw [two_smul ℕ, ← add_smul, ← two_mul, h2, one_smul, add_sub_cancel_left]
+
 private def reprodSubOfBasis {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) {J : Type*} [Fintype J]
     (b : OrthonormalBasis J ℝ (ballOrthogonalLpSubmodule d μ n))
     (y : EuclideanSpace ℝ (Fin d)) : ballOrthogonalSubmodule d μ n :=
   ∑ j : J, MvPolynomial.eval y
     (((ballOrthogonalEquivLp hμ n).symm (b j) : ballOrthogonalSubmodule d μ n) :
       MvPolynomial (Fin d) ℝ) • (ballOrthogonalEquivLp hμ n).symm (b j)
+
 private lemma integral_reprodSubOfBasis {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ) {J : Type*}
     [Fintype J] (b : OrthonormalBasis J ℝ (ballOrthogonalLpSubmodule d μ n)) {p : MvPolynomial
     (Fin d) ℝ} (hp : p ∈ ballOrthogonalSubmodule d μ n) (y : EuclideanSpace ℝ (Fin d)) : ∫ x,
@@ -410,6 +435,7 @@ private lemma integral_reprodSubOfBasis {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
   rw [Submodule.coe_sum, map_sum] at hval; rw [hval]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [Submodule.coe_smul_of_tower, MvPolynomial.smul_eval, mul_comm]
+
 /-- Reproducing-kernel polynomial `x ↦ P_n^μ(x, y)` in `ballOrthogonalSubmodule d μ n`
 at base point `y` for `-1 / 2 < μ` (and `0` outside that parameter range). -/
 def ballReprodKernelPoly (d : ℕ) (μ : ℝ) (n : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
@@ -417,6 +443,7 @@ def ballReprodKernelPoly (d : ℕ) (μ : ℝ) (n : ℕ) (y : EuclideanSpace ℝ 
   classical exact if hμ : -1 / 2 < μ then
     (reprodSubOfBasis hμ n (stdOrthonormalBasis ℝ (ballOrthogonalLpSubmodule d μ n)) y :
       MvPolynomial (Fin d) ℝ) else 0
+
 /-- Definitional unfolding of `ballReprodKernelPoly` in terms of `stdOrthonormalBasis`. -/
 theorem ballReprodKernelPoly_def (d : ℕ) (μ : ℝ) (n : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
     ballReprodKernelPoly d μ n y = by
@@ -430,23 +457,28 @@ theorem ballReprodKernelPoly_def (d : ℕ) (μ : ℝ) (n : ℕ) (y : EuclideanSp
             (stdOrthonormalBasis ℝ (ballOrthogonalLpSubmodule d μ n) j) :
               ballOrthogonalSubmodule d μ n) : MvPolynomial (Fin d) ℝ) else 0 := by
   classical dsimp only [ballReprodKernelPoly, reprodSubOfBasis]; split_ifs with hμ <;> simp
+
 /-- Membership `ballReprodKernelPoly d μ n y ∈ ballOrthogonalSubmodule d μ n`. -/
 theorem ballReprodKernelPoly_mem (d : ℕ) (μ : ℝ) (n : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
     ballReprodKernelPoly d μ n y ∈ ballOrthogonalSubmodule d μ n := by
   classical dsimp only [ballReprodKernelPoly]; split_ifs with hμ
   · exact (reprodSubOfBasis hμ n _ y).2
   · exact Submodule.zero_mem _
+
 /-- Exact-degree reproducing kernel $P_n^\mu(x, y)$ of `ballOrthogonalSubmodule d μ n` on
 `EuclideanSpace ℝ (Fin d)`. -/
 def ballReprodKernel (d : ℕ) (μ : ℝ) (n : ℕ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   MvPolynomial.eval x (ballReprodKernelPoly d μ n y)
+
 /-- Unapplied definitional unfolding of `ballReprodKernel`. -/
 theorem ballReprodKernel_def (d : ℕ) (μ : ℝ) (n : ℕ) :
     ballReprodKernel d μ n = fun (x y : EuclideanSpace ℝ (Fin d)) ↦
       MvPolynomial.eval x (ballReprodKernelPoly d μ n y) := by rfl
+
 @[simp, grind =] theorem ballReprodKernel_apply (d : ℕ) (μ : ℝ) (n : ℕ)
     (x y : EuclideanSpace ℝ (Fin d)) :
     ballReprodKernel d μ n x y = MvPolynomial.eval x (ballReprodKernelPoly d μ n y) := by rfl
+
 /-- Reproducing property of `ballReprodKernel d μ n` on `ballOrthogonalSubmodule d μ n`
 for `-1 / 2 < μ`. -/
 theorem integral_eval_mul_ballReprodKernel_eq_eval {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {p :
@@ -458,6 +490,7 @@ theorem integral_eval_mul_ballReprodKernel_eq_eval {d : ℕ} {μ : ℝ} (hμ : -
       (ballOrthogonalLpSubmodule d μ n)) y : MvPolynomial (Fin d) ℝ) := by
     dsimp only [ballReprodKernelPoly]; split_ifs with hμ' <;> [rfl; exact absurd hμ hμ']
   simp_rw [ballReprodKernel_apply, hpoly]; exact integral_reprodSubOfBasis hμ n _ hp y
+
 /-- Uniqueness of `ballReprodKernelPoly d μ n y` in `ballOrthogonalSubmodule d μ n` from its
 reproducing integrals against `ballOrthogonalSubmodule d μ n`. -/
 theorem eq_ballReprodKernelPoly_of_forall_integral {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ} {y :
@@ -474,6 +507,7 @@ theorem eq_ballReprodKernelPoly_of_forall_integral {d : ℕ} {μ : ℝ} (hμ : -
     by rw [inner_sub_right, h1, h2, sub_self]
   rw [← map_sub] at h0
   exact sub_eq_zero.mp (toBallLp_injective hμ (by simpa [D] using inner_self_eq_zero.mp h0))
+
 /-- Basis-independent expansion of `ballReprodKernel d μ n` over any orthonormal basis `b` of
 `ballOrthogonalLpSubmodule d μ n`. -/
 theorem ballReprodKernel_eq_sum_orthonormalBasis {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ)
@@ -492,6 +526,7 @@ theorem ballReprodKernel_eq_sum_orthonormalBasis {d : ℕ} {μ : ℝ} (hμ : -1 
   rw [Submodule.coe_sum, map_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     rw [Submodule.coe_smul_of_tower, MvPolynomial.smul_eval, mul_comm]
+
 /-- Symmetry `ballReprodKernel d μ n x y = ballReprodKernel d μ n y x`. -/
 theorem ballReprodKernel_symm (d : ℕ) (μ : ℝ) (n : ℕ) (x y : EuclideanSpace ℝ (Fin d)) :
     ballReprodKernel d μ n x y = ballReprodKernel d μ n y x := by
@@ -502,6 +537,7 @@ theorem ballReprodKernel_symm (d : ℕ) (μ : ℝ) (n : ℕ) (x y : EuclideanSpa
       (stdOrthonormalBasis ℝ (ballOrthogonalLpSubmodule d μ n))]
     exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
   · classical simp [ballReprodKernel_apply, ballReprodKernelPoly, hμ]
+
 /-- Degree-zero reproducing kernel `ballReprodKernel d μ 0 x y = 1` for `-1 / 2 < μ`. -/
 theorem ballReprodKernel_zero {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
     (x y : EuclideanSpace ℝ (Fin d)) : ballReprodKernel d μ 0 x y = 1 := by
@@ -514,6 +550,7 @@ theorem ballReprodKernel_zero {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ)
     rw [MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp (Nat.eq_zero_of_le_zero hp)]
     simp [measureReal_def]
   rw [ballReprodKernel_apply, ← h1_eq, map_one]
+
 /-- Orthogonality of `ballReprodKernel d μ n · y` against polynomials of total degree `< n`. -/
 theorem integral_eval_mul_ballReprodKernel_eq_zero_of_lt {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) {n : ℕ}
     {q : MvPolynomial (Fin d) ℝ} (hq : q.totalDegree < n) (y : EuclideanSpace ℝ (Fin d)) : ∫ x,
@@ -521,6 +558,7 @@ theorem integral_eval_mul_ballReprodKernel_eq_zero_of_lt {d : ℕ} {μ : ℝ} (h
   simpa only [ballReprodKernel_apply, mul_comm] using
     integral_eval_mul_eq_zero_of_mem_ballOrthogonalSubmodule_of_lt hμ
       (ballReprodKernelPoly_mem d μ n y) hq
+
 /-- Partial-sum reproducing property: summing `ballReprodKernel d μ m` for `m ≤ n` reproduces
 every polynomial of total degree `≤ n`. -/
 theorem sum_integral_eval_mul_ballReprodKernel_eq_eval {d : ℕ} {μ : ℝ} (hμ : -1 / 2 < μ) (n : ℕ)
@@ -551,6 +589,7 @@ theorem sum_integral_eval_mul_ballReprodKernel_eq_eval {d : ℕ} {μ : ℝ} (hμ
       ⟪toBallLp d μ q, toBallLp d μ (ballReprodKernelPoly d μ m y)⟫ = MvPolynomial.eval y q :=
     hle (mem_polyLeSubmodule.mpr hq)
   simpa only [ballReprodKernel_apply, inner_toBallLp_eq_integral hμ] using hmem
+
 /-- Zonal slice integral identity on the unit ball (`0 < μ`) for functions integrable with respect
 to `Polynomial.jacobiMeasure (μ + (d - 2)/2) (μ + (d - 2)/2)`. -/
 theorem ballJacobi_zonal_integral_pos_of_integrable {d : ℕ} {μ : ℝ} (hμ : 0 < μ)
@@ -604,6 +643,7 @@ theorem ballJacobi_zonal_integral_pos_of_integrable {d : ℕ} {μ : ℝ} (hμ : 
       fun _ ↦ by dsimp only [F₀]; rw [ballCons_zero]]
     rw [integral_const, measureReal_def, measure_univ, ENNReal.toReal_one, one_smul]
   rw [hL_congr] at hL; rw [hR_congr, hβ_eq] at hR; exact hL.symm.trans (heq_int.trans hR)
+
 /-- **Zonal integral identity** on the unit ball for `1 ≤ d`, `0 < μ`, and continuous `h`. -/
 theorem ballJacobi_zonal_integral_pos {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : 0 < μ) {v :
     EuclideanSpace ℝ (Fin d)} (hv : v ∈ Metric.closedBall 0 1) {h : ℝ → ℝ} (hh : ContinuousOn h
@@ -614,6 +654,7 @@ theorem ballJacobi_zonal_integral_pos {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ :
   have hd_cast : (1 : ℝ) ≤ d := by exact_mod_cast hd
   exact ballJacobi_zonal_integral_pos_of_integrable hμ hv
     (Polynomial.integrable_of_continuousOn_jacobiMeasure (by linarith) (by linarith) hh)
+
 private lemma inner_add_sqrt_mem_Icc {d : ℕ} {u v : EuclideanSpace ℝ (Fin d)} (hu : u ∈
     Metric.closedBall 0 1) (hv : v ∈ Metric.closedBall 0 1) {r : ℝ} (hr : r ∈ Set.Icc (-1 : ℝ) 1)
     : ⟪u, v⟫ + Real.sqrt (1 - ‖u‖ ^ 2) * Real.sqrt (1 - ‖v‖ ^ 2) * r ∈ Set.Icc (-1 : ℝ) 1 := by
@@ -636,10 +677,12 @@ private lemma inner_add_sqrt_mem_Icc {d : ℕ} {u v : EuclideanSpace ℝ (Fin d)
     _ ≤ ‖u‖ * ‖v‖ + su * sv * 1 := add_le_add (abs_real_inner_le_norm u v)
         (mul_le_mul_of_nonneg_left (abs_le.mpr hr) (by positivity))
     _ ≤ 1 := by linarith
+
 private lemma continuousAt_gamma_add {c x₀ : ℝ} (hpos : 0 < x₀ + c) :
     ContinuousAt (fun x : ℝ ↦ Real.Gamma (x + c)) x₀ :=
   (Real.differentiableAt_Gamma fun m ↦ by linarith [Nat.cast_nonneg (α := ℝ) m]).continuousAt.comp
     (continuous_id.add continuous_const).continuousAt
+
 private lemma continuousAt_ballJacobiNormConst (d : ℕ) {μ₀ : ℝ} (hμ₀ : -1 / 2 < μ₀) :
     ContinuousAt (ballJacobiNormConst d) μ₀ := by
   rw [funext (ballJacobiNormConst_def d)]
@@ -648,6 +691,7 @@ private lemma continuousAt_ballJacobiNormConst (d : ℕ) {μ₀ : ℝ} (hμ₀ :
     (continuousAt_const.mul (continuousAt_gamma_add (by linarith)))
     (mul_ne_zero (Real.rpow_pos_of_pos Real.pi_pos _).ne'
       (Real.Gamma_pos_of_pos (by linarith)).ne')
+
 private lemma continuousAt_gegenbauerWeightConst {b₀ : ℝ} (hb₀ : -1 / 2 < b₀) :
     ContinuousAt Polynomial.gegenbauerWeightConst b₀ := by
   rw [funext Polynomial.gegenbauerWeightConst_def]
@@ -655,6 +699,7 @@ private lemma continuousAt_gegenbauerWeightConst {b₀ : ℝ} (hb₀ : -1 / 2 < 
     (continuousAt_const.mul (continuousAt_gamma_add (by linarith)))
     (mul_ne_zero (Real.Gamma_pos_of_pos (by norm_num : (0 : ℝ) < 1 / 2)).ne'
       (Real.Gamma_pos_of_pos (by linarith)).ne')
+
 private lemma tendsto_ballJacobiMeasure_zero {d : ℕ} {K : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     {K₀ : EuclideanSpace ℝ (Fin d) → ℝ} {M : ℝ} (hM_nn : 0 ≤ M)
     (haesm : ∀ᶠ μ in nhdsWithin (0 : ℝ) (Set.Ioi 0),
@@ -693,12 +738,14 @@ private lemma tendsto_ballJacobiMeasure_zero {d : ℕ} {K : ℝ → EuclideanSpa
         (Real.continuousAt_const_rpow hu2.ne') (continuous_id.sub continuous_const).continuousAt
     simp_rw [ballJacobiWeight_apply]
     exact (hlim u hu).mul (hca.tendsto.mono_left nhdsWithin_le_nhds)
+
 private lemma intervalIntegrable_one_sub_sq_rpow {α : ℝ} (hα : -1 < α) :
     IntervalIntegrable (fun r : ℝ ↦ (1 - r ^ 2) ^ α) volume (-1) 1 := by
   refine (Polynomial.intervalIntegrable_jacobiWeight_mul (α := α) (β := α) hα hα
     (f := fun _ : ℝ ↦ (1 : ℝ)) continuousOn_const).congr fun r hr ↦ ?_
   rw [Set.uIoc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hr
   rw [mul_one, ← Real.mul_rpow (by linarith [hr.2]) (by linarith [hr.1])]; congr 1; ring
+
 /-- **Boundary zonal integral identity** (`μ = 0`, `1 ≤ d`) obtained as the `μ → 0⁺` limit of
 `ballJacobi_zonal_integral_pos`. -/
 theorem ballJacobi_zonal_integral_zero {d : ℕ} (hd : 1 ≤ d) {v : EuclideanSpace ℝ (Fin d)} (hv : v
@@ -840,6 +887,7 @@ private lemma finset_sum_continuous {ι X : Type*} [TopologicalSpace X] (s : Fin
     simp_rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma finset_sum_tendsto {ι α : Type*} {l : Filter α} (s : Finset ι)
     {f : ι → α → ℝ} {g : ι → ℝ} (hf : ∀ i ∈ s, Filter.Tendsto (f i) l (nhds (g i))) :
     Filter.Tendsto (fun a ↦ ∑ i ∈ s, f i a) l (nhds (∑ i ∈ s, g i)) := by
@@ -850,6 +898,7 @@ private lemma finset_sum_tendsto {ι α : Type*} {l : Filter α} (s : Finset ι)
     simp_rw [Finset.sum_insert ha]
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
 private lemma intervalIntegrable_sum_range {m : ℕ} {f : ℕ → ℝ → ℝ} {a b : ℝ}
     (hf : ∀ k ∈ Finset.range m, IntervalIntegrable (f k) volume a b) :
     IntervalIntegrable (fun r ↦ ∑ k ∈ Finset.range m, f k r) volume a b := by
@@ -859,6 +908,7 @@ private lemma intervalIntegrable_sum_range {m : ℕ} {f : ℕ → ℝ → ℝ} {
     simp_rw [Finset.sum_range_succ]
     exact (ih fun k hk ↦ hf k (Finset.mem_range.mpr (Nat.lt_succ_of_lt
       (Finset.mem_range.mp hk)))).add (hf m (Finset.mem_range.mpr (Nat.lt_succ_self m)))
+
 private lemma intervalIntegral_sum_range {m : ℕ} {f : ℕ → ℝ → ℝ} {a b : ℝ}
     (hf : ∀ k ∈ Finset.range m, IntervalIntegrable (f k) volume a b) :
     (∫ r in a..b, ∑ k ∈ Finset.range m, f k r) = ∑ k ∈ Finset.range m, ∫ r in a..b, f k r := by
@@ -870,15 +920,19 @@ private lemma intervalIntegral_sum_range {m : ℕ} {f : ℕ → ℝ → ℝ} {a 
     simp_rw [Finset.sum_range_succ]
     rw [intervalIntegral.integral_add (intervalIntegrable_sum_range hm)
       (hf m (Finset.mem_range.mpr (Nat.lt_succ_self m))), ih hm]
+
 private def innerMvPoly {d : ℕ} (y : EuclideanSpace ℝ (Fin d)) : MvPolynomial (Fin d) ℝ :=
   ∑ i : Fin d, MvPolynomial.C (y i) * MvPolynomial.X i
+
 private lemma eval_innerMvPoly {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     MvPolynomial.eval x (innerMvPoly y) = ⟪x, y⟫ := by
   simp [innerMvPoly, PiLp.inner_apply, mul_comm]
+
 private lemma totalDegree_innerMvPoly_le {d : ℕ} (y : EuclideanSpace ℝ (Fin d)) :
     (innerMvPoly y).totalDegree ≤ 1 :=
   MvPolynomial.totalDegree_finsetSum_le fun _ _ ↦
     (MvPolynomial.totalDegree_mul _ _).trans (by simp)
+
 private lemma totalDegree_one_sub_normSq_le (d : ℕ) :
     (1 - MvPolynomial.normSq (Fin d) ℝ).totalDegree ≤ 2 := by
   have hnsq : (MvPolynomial.normSq (Fin d) ℝ).totalDegree ≤ 2 := by
@@ -886,13 +940,16 @@ private lemma totalDegree_one_sub_normSq_le (d : ℕ) :
     · simp [h0]
     · exact ((MvPolynomial.isHomogeneous_normSq (σ := Fin d) (R := ℝ)).totalDegree h0).le
   exact (MvPolynomial.totalDegree_sub _ _).trans (max_le (by simp) hnsq)
+
 private lemma eval_one_sub_normSq {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     MvPolynomial.eval x (1 - MvPolynomial.normSq (Fin d) ℝ) = 1 - ‖x‖ ^ 2 := by
   rw [map_sub, map_one, MvPolynomial.eval_normSq, PiLp.norm_sq_eq_of_L2]
   congr 1; exact Finset.sum_congr rfl fun _ _ ↦ by rw [Real.norm_eq_abs, sq_abs]
+
 private def evenBasisMvPoly {d : ℕ} (y : EuclideanSpace ℝ (Fin d)) (j l : ℕ) :
     MvPolynomial (Fin d) ℝ :=
   innerMvPoly y ^ (j - 2 * l) * (1 - MvPolynomial.normSq (Fin d) ℝ) ^ l
+
 private lemma totalDegree_evenBasisMvPoly_le {d : ℕ} (y : EuclideanSpace ℝ (Fin d))
     {j l : ℕ} (hl : 2 * l ≤ j) : (evenBasisMvPoly y j l).totalDegree ≤ j := by
   have h1 : (innerMvPoly y ^ (j - 2 * l)).totalDegree ≤ j - 2 * l :=
@@ -901,16 +958,19 @@ private lemma totalDegree_evenBasisMvPoly_le {d : ℕ} (y : EuclideanSpace ℝ (
     (MvPolynomial.totalDegree_pow _ _).trans
       (by have := totalDegree_one_sub_normSq_le d; nlinarith)
   exact (MvPolynomial.totalDegree_mul _ _).trans (by omega)
+
 private def evenMomentMvPoly {d : ℕ} (P : ℝ[X]) (n : ℕ) (y : EuclideanSpace ℝ (Fin d))
     (mom : ℕ → ℝ) : MvPolynomial (Fin d) ℝ :=
   ∑ j ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (j / 2 + 1),
     (P.coeff j * (j.choose (2 * l) : ℝ) * (1 - ‖y‖ ^ 2) ^ l * mom (2 * l)) • evenBasisMvPoly y j l
+
 private lemma evenMomentMvPoly_mem_polyLeSubmodule {d : ℕ} (P : ℝ[X]) (n : ℕ) (y : EuclideanSpace
     ℝ (Fin d)) (mom : ℕ → ℝ) : evenMomentMvPoly P n y mom ∈ polyLeSubmodule d n := by
   refine Submodule.sum_mem _ fun j hj ↦ Submodule.sum_mem _ fun l hl ↦
     Submodule.smul_mem _ _ (mem_polyLeSubmodule.mpr ?_)
   rw [Finset.mem_range] at hj hl
   exact (totalDegree_evenBasisMvPoly_le y (by omega)).trans (by omega)
+
 private lemma sum_range_div_two_eq {g : ℕ → ℝ} (hg : ∀ k, Odd k → g k = 0) (j : ℕ) :
     ∑ l ∈ Finset.range (j / 2 + 1), g (2 * l) = ∑ k ∈ Finset.range (j + 1), g k := by
   induction j with
@@ -922,6 +982,7 @@ private lemma sum_range_div_two_eq {g : ℕ → ℝ} (hg : ∀ k, Odd k → g k 
     · rw [show (2 * m + 1 + 1) / 2 = (2 * m + 1) / 2 + 1 by omega, Finset.sum_range_succ, ih]
       conv_rhs => rw [Finset.sum_range_succ]
       rw [show 2 * ((2 * m + 1) / 2 + 1) = 2 * m + 1 + 1 by omega]
+
 private lemma eval_evenMomentMvPoly {d : ℕ} (P : ℝ[X]) (n : ℕ) {x y : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ Metric.closedBall 0 1) (hy : y ∈ Metric.closedBall 0 1) {mom : ℕ → ℝ} (hmom : ∀ k,
     Odd k → mom k = 0) : MvPolynomial.eval x (evenMomentMvPoly P n y mom) = ∑ j ∈ Finset.range (n
@@ -935,8 +996,10 @@ private lemma eval_evenMomentMvPoly {d : ℕ} (P : ℝ[X]) (n : ℕ) {x y : Eucl
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [MvPolynomial.smul_eval, map_mul, map_pow, map_pow, eval_innerMvPoly, eval_one_sub_normSq,
     mul_pow, pow_mul, pow_mul, Real.sq_sqrt hx2, Real.sq_sqrt hy2]; ring
+
 private def posMom (μ : ℝ) (k : ℕ) : ℝ := Polynomial.gegenbauerWeightConst (μ - 1 / 2) *
     ∫ r in (-1 : ℝ)..1, r ^ k * (1 - r ^ 2) ^ (μ - 1)
+
 private lemma intervalIntegrable_pow_one_sub_sq {μ : ℝ} (hμ : 0 < μ) (k : ℕ) :
     IntervalIntegrable (fun r : ℝ ↦ r ^ k * (1 - r ^ 2) ^ (μ - 1)) volume (-1) 1 := by
   refine (Polynomial.intervalIntegrable_jacobiWeight_mul (α := μ - 1) (β := μ - 1)
@@ -945,6 +1008,7 @@ private lemma intervalIntegrable_pow_one_sub_sq {μ : ℝ} (hμ : 0 < μ) (k : �
   rw [Set.uIoc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hr
   rw [← Real.mul_rpow (by linarith [hr.2]) (by linarith [hr.1]),
     show (1 - r) * (1 + r) = 1 - r ^ 2 by ring, mul_comm]
+
 private lemma posMom_of_odd {μ : ℝ} (k : ℕ) (hk : Odd k) : posMom μ k = 0 := by
   have hsub := intervalIntegral.integral_comp_neg (a := (-1 : ℝ)) (b := 1)
     (fun r : ℝ ↦ r ^ k * (1 - r ^ 2) ^ (μ - 1))
@@ -956,6 +1020,7 @@ private lemma posMom_of_odd {μ : ℝ} (k : ℕ) (hk : Odd k) : posMom μ k = 0 
   rw [hneg] at hsub
   have h0 : ∫ r in (-1 : ℝ)..1, r ^ k * (1 - r ^ 2) ^ (μ - 1) = 0 := by linarith
   simp [posMom, h0]
+
 private lemma eval_evenMomentMvPoly_posMom {d : ℕ} {μ : ℝ} (hμ : 0 < μ) {P : ℝ[X]} {n : ℕ} (hP :
     P.natDegree ≤ n) {x y : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Metric.closedBall 0 1) (hy : y ∈
     Metric.closedBall 0 1) : MvPolynomial.eval x (evenMomentMvPoly P n y (posMom μ)) =
@@ -977,9 +1042,12 @@ private lemma eval_evenMomentMvPoly_posMom {d : ℕ} {μ : ℝ} (hμ : 0 < μ) {
     (intervalIntegrable_pow_one_sub_sq hμ k).const_mul _, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [intervalIntegral.integral_const_mul]; dsimp only [posMom, a, b]; ring
+
 private def zeroMom (k : ℕ) : ℝ := ((1 : ℝ) ^ k + (-1 : ℝ) ^ k) / 2
+
 private lemma zeroMom_of_odd (k : ℕ) (hk : Odd k) : zeroMom k = 0 := by
   simp [zeroMom, hk.neg_one_pow]
+
 private lemma eval_evenMomentMvPoly_zeroMom {d : ℕ} {P : ℝ[X]} {n : ℕ} (hP : P.natDegree ≤ n) {x y
     : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Metric.closedBall 0 1) (hy : y ∈ Metric.closedBall 0 1)
     : MvPolynomial.eval x (evenMomentMvPoly P n y zeroMom) = (P.eval (⟪x, y⟫ + Real.sqrt (1 - ‖x‖
@@ -997,10 +1065,12 @@ private lemma eval_evenMomentMvPoly_zeroMom {d : ℕ} {P : ℝ[X]} {n : ℕ} (hP
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← mul_add, mul_div_assoc, ← Finset.sum_add_distrib, Finset.sum_div]
   exact congrArg (P.coeff j * ·) (Finset.sum_congr rfl fun k _ ↦ by dsimp only [zeroMom]; ring)
+
 private def compLinearMvPoly {d : ℕ} (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     (p : MvPolynomial (Fin d) ℝ) : MvPolynomial (Fin d) ℝ :=
   MvPolynomial.aeval (fun i : Fin d ↦
     ∑ j : Fin d, MvPolynomial.C (L (EuclideanSpace.single j 1) i) * MvPolynomial.X j) p
+
 private lemma eval_compLinearMvPoly {d : ℕ}
     (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     (p : MvPolynomial (Fin d) ℝ) (w : EuclideanSpace ℝ (Fin d)) :
@@ -1020,6 +1090,7 @@ private lemma eval_compLinearMvPoly {d : ℕ}
     conv_rhs => rw [hw, map_sum]
     rw [WithLp.ofLp_sum, Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ ↦ by simp [mul_comm]
+
 private lemma totalDegree_compLinearMvPoly_le {d : ℕ}
     (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) (p : MvPolynomial (Fin d) ℝ) :
     (compLinearMvPoly L p).totalDegree ≤ p.totalDegree := by
@@ -1038,6 +1109,7 @@ private lemma totalDegree_compLinearMvPoly_le {d : ℕ}
   have hs_le : ∑ i ∈ s.support, s i ≤ p.totalDegree :=
     Finset.le_sup (f := fun t : Fin d →₀ ℕ ↦ t.sum fun _ e ↦ e) hs
   exact (MvPolynomial.totalDegree_mul _ _).trans (by simp [hprod.trans hs_le])
+
 private lemma evenMomentMvPoly_eq_ballReprodKernelPoly_pos {d : ℕ} (hd : 1 ≤ d) {μ : ℝ}
     (hμ : 0 < μ) (n : ℕ) {y : EuclideanSpace ℝ (Fin d)} (hy : y ∈ Metric.closedBall 0 1) :
     evenMomentMvPoly (Polynomial.zonalGegenbauerPoly (μ + ((d : ℝ) - 1) / 2) n) n y (posMom μ) =
@@ -1141,6 +1213,7 @@ private lemma evenMomentMvPoly_eq_ballReprodKernelPoly_pos {d : ℕ} (hd : 1 ≤
   · exact hsum
   · intro m _ hmn; exact integral_eval_mul_eq_zero_of_ne hμ' hmn.symm hp (hQm_mem m)
   · intro hnot; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self n)) hnot
+
 /-- **Addition formula on the unit ball (`0 < μ`)**: for `1 ≤ d`, `0 < μ`, and
 `x, y ∈ Metric.closedBall 0 1`, `ballReprodKernel d μ n x y` is the ultraspherical integral of
 `Polynomial.zonalGegenbauerPoly (μ + (d - 1)/2) n`. -/
@@ -1151,6 +1224,7 @@ theorem ballReprodKernel_eq_integral {d : ℕ} (hd : 1 ≤ d) {μ : ℝ} (hμ : 
     (1 - ‖x‖ ^ 2) * Real.sqrt (1 - ‖y‖ ^ 2)) * (1 - r ^ 2) ^ (μ - 1) := by
   rw [ballReprodKernel_apply, ← evenMomentMvPoly_eq_ballReprodKernelPoly_pos hd hμ n hy,
     eval_evenMomentMvPoly_posMom hμ (Polynomial.natDegree_zonalGegenbauerPoly_le _ n) hx hy]
+
 private lemma continuous_ringChoose (k : ℕ) : Continuous (fun s : ℝ ↦ Ring.choose s k) := by
   have heq : (fun s : ℝ ↦ Ring.choose s k) =
       fun s : ℝ ↦ (ascPochhammer ℝ k).eval (s - (k : ℝ) + 1) / (k ! : ℝ) := by
@@ -1165,6 +1239,7 @@ private lemma continuous_ringChoose (k : ℕ) : Continuous (fun s : ℝ ↦ Ring
   rw [heq]
   exact ((ascPochhammer ℝ k).continuous.comp
     ((continuous_id.sub continuous_const).add continuous_const)).div_const _
+
 private lemma continuous_coeff_jacobiPoly_diag (m j : ℕ) :
     Continuous (fun b : ℝ ↦ (Polynomial.jacobiPoly ℝ (b - 1 / 2) (b - 1 / 2) m).coeff j) := by
   let Qk (k : ℕ) : ℝ[X] := (Polynomial.C (2 : ℝ)⁻¹ * (Polynomial.X - 1)) ^ (m - k) *
@@ -1181,6 +1256,7 @@ private lemma continuous_coeff_jacobiPoly_diag (m j : ℕ) :
     (continuous_id.sub continuous_const).add continuous_const
   exact (((continuous_ringChoose k).comp hsh).mul
     ((continuous_ringChoose (m - k)).comp hsh)).mul continuous_const
+
 private lemma continuousAt_coeff_zonalGegenbauerPoly {b₀ : ℝ} (hb₀ : -1 / 2 < b₀) (m j : ℕ) :
     ContinuousAt (fun b : ℝ ↦ (Polynomial.zonalGegenbauerPoly b m).coeff j) b₀ := by
   rcases eq_or_ne m 0 with rfl | hm0
@@ -1231,6 +1307,7 @@ private lemma continuousAt_coeff_zonalGegenbauerPoly {b₀ : ℝ} (hb₀ : -1 / 
     exact (hev_one.continuousAt.div hnorm_ca
       (Polynomial.normalizedJacobiNormSq_ne_zero (by linarith) (by linarith) m)).mul
       (continuous_coeff_jacobiPoly_diag m j).continuousAt
+
 /-- **Boundary addition formula on the unit ball (`μ = 0`)**: for `1 ≤ d` and
 `x, y ∈ Metric.closedBall 0 1`, `ballReprodKernel d 0 n x y` is the symmetric endpoint average of
 `Polynomial.zonalGegenbauerPoly ((d - 1)/2) n`. -/

@@ -735,7 +735,9 @@ section ContainerTheorem
 variable {V : Type*} [LinearOrder V]
 
 private noncomputable def shrinkBeta (K : ℝ) : ℝ := 1 / (16 * K)
+
 private noncomputable def shrinkSatConst (k : ℕ) (K : ℝ) : ℝ := (k : ℝ) * (2 : ℝ) ^ (k - 1) * K
+
 private noncomputable def shrinkNextK (k : ℕ) (K : ℝ) : ℝ :=
   16 * K ^ 2 * ((k : ℝ) * (2 : ℝ) ^ (k - 1) + 1)
 

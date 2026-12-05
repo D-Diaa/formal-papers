@@ -324,6 +324,7 @@ theorem hermiteℝ_eq_prod_sub_of_strictMono_roots {n : ℕ} {ξ : Fin n → ℝ
 strictly increasing `n`-tuple of real roots of `TauCeti.hermiteℝ n`. -/
 noncomputable def gaussHermiteNodes (n : ℕ) : Fin n → ℝ :=
   Classical.choose (existsUnique_strictMono_roots_hermiteℝ n)
+
 theorem gaussHermiteNodes_def (n : ℕ) :
     gaussHermiteNodes n = Classical.choose (existsUnique_strictMono_roots_hermiteℝ n) := rfl
 
@@ -381,6 +382,7 @@ theorem gaussHermiteNodes_one : gaussHermiteNodes 1 0 = 0 := by
 given by `∫ x, (Lagrange.basis Finset.univ (gaussHermiteNodes n) i).eval x ∂(gaussianReal 0 1)`. -/
 noncomputable def gaussHermiteWeight (n : ℕ) (i : Fin n) : ℝ :=
   ∫ x, (Lagrange.basis Finset.univ (gaussHermiteNodes n) i).eval x ∂(gaussianReal 0 1)
+
 theorem gaussHermiteWeight_def (n : ℕ) (i : Fin n) :
     gaussHermiteWeight n i =
       ∫ x, (Lagrange.basis Finset.univ (gaussHermiteNodes n) i).eval x ∂(gaussianReal 0 1) := rfl
@@ -393,8 +395,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 `∑ i : Fin n, gaussHermiteWeight n i • f (gaussHermiteNodes n i)`. -/
 noncomputable def gaussHermiteEval (n : ℕ) (f : ℝ → E) : E :=
   ∑ i : Fin n, gaussHermiteWeight n i • f (gaussHermiteNodes n i)
+
 theorem gaussHermiteEval_def (n : ℕ) (f : ℝ → E) :
     gaussHermiteEval n f = ∑ i : Fin n, gaussHermiteWeight n i • f (gaussHermiteNodes n i) := rfl
+
 @[simp, grind =] theorem gaussHermiteEval_apply (n : ℕ) (f : ℝ → E) :
     gaussHermiteEval n f = ∑ i : Fin n, gaussHermiteWeight n i • f (gaussHermiteNodes n i) := rfl
 
@@ -641,11 +645,13 @@ noncomputable def tensorGaussHermiteEval (N : Fin m → ℕ) (f : (Fin m → ℝ
   ∑ idx : (k : Fin m) → Fin (N k),
     (∏ k : Fin m, gaussHermiteWeight (N k) (idx k)) •
       f (fun k ↦ gaussHermiteNodes (N k) (idx k))
+
 theorem tensorGaussHermiteEval_def (N : Fin m → ℕ) (f : (Fin m → ℝ) → E) :
     tensorGaussHermiteEval N f =
       ∑ idx : (k : Fin m) → Fin (N k),
         (∏ k : Fin m, gaussHermiteWeight (N k) (idx k)) •
           f (fun k ↦ gaussHermiteNodes (N k) (idx k)) := rfl
+
 @[simp, grind =] theorem tensorGaussHermiteEval_apply (N : Fin m → ℕ) (f : (Fin m → ℝ) → E) :
     tensorGaussHermiteEval N f =
       ∑ idx : (k : Fin m) → Fin (N k),

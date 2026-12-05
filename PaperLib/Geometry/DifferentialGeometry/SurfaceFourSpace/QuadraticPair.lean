@@ -111,6 +111,7 @@ theorem eval₂_def (Q : QuadraticPair) (x y : ℝ) :
     Q.eval₂ x y = Q.l * x ^ 2 + 2 * Q.m * x * y + Q.n * y ^ 2 := rfl
 
 @[simp] theorem eval₁_zero (Q : QuadraticPair) : Q.eval₁ 0 0 = 0 := by simp [eval₁]
+
 @[simp] theorem eval₂_zero (Q : QuadraticPair) : Q.eval₂ 0 0 = 0 := by simp [eval₂]
 
 @[simp] theorem eval₁_smul (Q : QuadraticPair) (t x y : ℝ) :
@@ -132,13 +133,19 @@ def mat₂ (Q : QuadraticPair) : Matrix (Fin 2) (Fin 2) ℝ :=
     | 0, 0 => Q.l | 0, 1 => Q.m | 1, 0 => Q.m | 1, 1 => Q.n
 
 @[simp] theorem mat₁_zero_zero (Q : QuadraticPair) : Q.mat₁ 0 0 = Q.a := rfl
+
 @[simp] theorem mat₁_zero_one (Q : QuadraticPair) : Q.mat₁ 0 1 = Q.b := rfl
+
 @[simp] theorem mat₁_one_zero (Q : QuadraticPair) : Q.mat₁ 1 0 = Q.b := rfl
+
 @[simp] theorem mat₁_one_one (Q : QuadraticPair) : Q.mat₁ 1 1 = Q.c := rfl
 
 @[simp] theorem mat₂_zero_zero (Q : QuadraticPair) : Q.mat₂ 0 0 = Q.l := rfl
+
 @[simp] theorem mat₂_zero_one (Q : QuadraticPair) : Q.mat₂ 0 1 = Q.m := rfl
+
 @[simp] theorem mat₂_one_zero (Q : QuadraticPair) : Q.mat₂ 1 0 = Q.m := rfl
+
 @[simp] theorem mat₂_one_one (Q : QuadraticPair) : Q.mat₂ 1 1 = Q.n := rfl
 
 /-- The matrix `Q.mat₁` is symmetric. -/
@@ -457,14 +464,19 @@ theorem act_act (Q : QuadraticPair) (A₁ B₁ A₂ B₂ : Matrix (Fin 2) (Fin 2
 
 @[simp] theorem actTarget_a (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).a = B 0 0 * Q.a + B 0 1 * Q.l := rfl
+
 @[simp] theorem actTarget_b (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).b = B 0 0 * Q.b + B 0 1 * Q.m := rfl
+
 @[simp] theorem actTarget_c (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).c = B 0 0 * Q.c + B 0 1 * Q.n := rfl
+
 @[simp] theorem actTarget_l (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).l = B 1 0 * Q.a + B 1 1 * Q.l := rfl
+
 @[simp] theorem actTarget_m (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).m = B 1 0 * Q.b + B 1 1 * Q.m := rfl
+
 @[simp] theorem actTarget_n (Q : QuadraticPair) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     (Q.actTarget B).n = B 1 0 * Q.c + B 1 1 * Q.n := rfl
 
@@ -890,8 +902,11 @@ theorem embed_def (S : MongeSurface4) (p : ℝ × ℝ) :
     S.embed p = WithLp.toLp 2 ![p.1, p.2, S.f₁ p, S.f₂ p] := rfl
 
 @[simp] theorem embed_apply_zero (S : MongeSurface4) (p : ℝ × ℝ) : S.embed p 0 = p.1 := rfl
+
 @[simp] theorem embed_apply_one (S : MongeSurface4) (p : ℝ × ℝ) : S.embed p 1 = p.2 := rfl
+
 @[simp] theorem embed_apply_two (S : MongeSurface4) (p : ℝ × ℝ) : S.embed p 2 = S.f₁ p := rfl
+
 @[simp] theorem embed_apply_three (S : MongeSurface4) (p : ℝ × ℝ) : S.embed p 3 = S.f₂ p := rfl
 
 /-- The height function family `H_u(p) = ⟪S.embed p, u⟫` along a direction

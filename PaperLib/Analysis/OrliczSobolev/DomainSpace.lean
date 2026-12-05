@@ -433,23 +433,34 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
   (WithLp.sndL 1 ℝ _ _).comp (orliczW1PhiSubmodule E Φ μ Ω).toSubmodule.subtypeL
 
 @[simp] theorem valL_apply (u : OrliczW1Phi E Φ μ Ω) : valL u = OrliczW1Phi.val u := rfl
+
 @[simp] theorem gradL_apply (u : OrliczW1Phi E Φ μ Ω) : gradL u = OrliczW1Phi.grad u := rfl
+
 @[simp] theorem val_zero : OrliczW1Phi.val (0 : OrliczW1Phi E Φ μ Ω) = 0 := rfl
+
 @[simp] theorem grad_zero : OrliczW1Phi.grad (0 : OrliczW1Phi E Φ μ Ω) = 0 := rfl
+
 @[simp] theorem val_add (u v : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.val (u + v) = OrliczW1Phi.val u + OrliczW1Phi.val v := rfl
+
 @[simp] theorem grad_add (u v : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.grad (u + v) = OrliczW1Phi.grad u + OrliczW1Phi.grad v := rfl
+
 @[simp] theorem val_sub (u v : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.val (u - v) = OrliczW1Phi.val u - OrliczW1Phi.val v := rfl
+
 @[simp] theorem grad_sub (u v : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.grad (u - v) = OrliczW1Phi.grad u - OrliczW1Phi.grad v := rfl
+
 @[simp] theorem val_neg (u : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.val (-u) = -OrliczW1Phi.val u := rfl
+
 @[simp] theorem grad_neg (u : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.grad (-u) = -OrliczW1Phi.grad u := rfl
+
 @[simp] theorem val_smul (r : ℝ) (u : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.val (r • u) = r • OrliczW1Phi.val u := rfl
+
 @[simp] theorem grad_smul (r : ℝ) (u : OrliczW1Phi E Φ μ Ω) :
     OrliczW1Phi.grad (r • u) = r • OrliczW1Phi.grad u := rfl
 
@@ -469,6 +480,7 @@ Fréchet derivative witness on `Ω`. -/
 @[simp] theorem val_mk (u : OrliczSpace ℝ Φ (μ.restrict Ω)) (g : OrliczSpace E Φ (μ.restrict Ω))
     (h : TauCeti.HasWeakFDerivOn μ Ω u (fun x ↦ innerSL ℝ (g x))) :
     OrliczW1Phi.val (mk u g h) = u := rfl
+
 @[simp] theorem grad_mk (u : OrliczSpace ℝ Φ (μ.restrict Ω)) (g : OrliczSpace E Φ (μ.restrict Ω))
     (h : TauCeti.HasWeakFDerivOn μ Ω u (fun x ↦ innerSL ℝ (g x))) :
     OrliczW1Phi.grad (mk u g h) = g := rfl
@@ -476,12 +488,15 @@ Fréchet derivative witness on `Ω`. -/
 /-- The `OrliczW1Phi` graph norm equals `‖val u‖ + ‖grad u‖`. -/
 theorem norm_eq_add (u : OrliczW1Phi E Φ μ Ω) :
     ‖u‖ = ‖OrliczW1Phi.val u‖ + ‖OrliczW1Phi.grad u‖ := WithLp.prod_norm_eq_of_L1 u.1
+
 /-- The `OrliczSpace` norm of `val u` is bounded by the `OrliczW1Phi` graph norm `‖u‖`. -/
 theorem norm_val_le (u : OrliczW1Phi E Φ μ Ω) : ‖OrliczW1Phi.val u‖ ≤ ‖u‖ := by
   rw [norm_eq_add]; exact le_add_of_nonneg_right (norm_nonneg _)
+
 /-- The `OrliczSpace` norm of `grad u` is bounded by the `OrliczW1Phi` graph norm `‖u‖`. -/
 theorem norm_grad_le (u : OrliczW1Phi E Φ μ Ω) : ‖OrliczW1Phi.grad u‖ ≤ ‖u‖ := by
   rw [norm_eq_add]; exact le_add_of_nonneg_left (norm_nonneg _)
+
 /-- Every `u : OrliczW1Phi E Φ μ Ω` has weak Fréchet derivative `x ↦ innerSL ℝ (grad u x)`
 on `Ω`. -/
 theorem hasWeakFDerivOn (u : OrliczW1Phi E Φ μ Ω) :
@@ -643,23 +658,34 @@ variable {E : Type*} [MeasurableSpace E] [NormedAddCommGroup E] [InnerProductSpa
   OrliczW1Phi.gradL.comp (orliczW1Phi0Submodule E Φ μ Ω).toSubmodule.subtypeL
 
 @[simp] theorem valL_apply (u : OrliczW1Phi0 E Φ μ Ω) : valL u = OrliczW1Phi0.val u := rfl
+
 @[simp] theorem gradL_apply (u : OrliczW1Phi0 E Φ μ Ω) : gradL u = OrliczW1Phi0.grad u := rfl
+
 @[simp] theorem val_zero : OrliczW1Phi0.val (0 : OrliczW1Phi0 E Φ μ Ω) = 0 := rfl
+
 @[simp] theorem grad_zero : OrliczW1Phi0.grad (0 : OrliczW1Phi0 E Φ μ Ω) = 0 := rfl
+
 @[simp] theorem val_add (u v : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.val (u + v) = OrliczW1Phi0.val u + OrliczW1Phi0.val v := rfl
+
 @[simp] theorem grad_add (u v : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.grad (u + v) = OrliczW1Phi0.grad u + OrliczW1Phi0.grad v := rfl
+
 @[simp] theorem val_sub (u v : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.val (u - v) = OrliczW1Phi0.val u - OrliczW1Phi0.val v := rfl
+
 @[simp] theorem grad_sub (u v : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.grad (u - v) = OrliczW1Phi0.grad u - OrliczW1Phi0.grad v := rfl
+
 @[simp] theorem val_neg (u : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.val (-u) = -OrliczW1Phi0.val u := rfl
+
 @[simp] theorem grad_neg (u : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.grad (-u) = -OrliczW1Phi0.grad u := rfl
+
 @[simp] theorem val_smul (r : ℝ) (u : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.val (r • u) = r • OrliczW1Phi0.val u := rfl
+
 @[simp] theorem grad_smul (r : ℝ) (u : OrliczW1Phi0 E Φ μ Ω) :
     OrliczW1Phi0.grad (r • u) = r • OrliczW1Phi0.grad u := rfl
 
@@ -673,12 +699,15 @@ theorem ext {u v : OrliczW1Phi0 E Φ μ Ω}
 /-- The `OrliczW1Phi0` graph norm equals `‖val u‖ + ‖grad u‖`. -/
 theorem norm_eq_add (u : OrliczW1Phi0 E Φ μ Ω) :
     ‖u‖ = ‖OrliczW1Phi0.val u‖ + ‖OrliczW1Phi0.grad u‖ := OrliczW1Phi.norm_eq_add u.1
+
 /-- The `OrliczSpace` norm of `val u` is bounded by `‖u‖`. -/
 theorem norm_val_le (u : OrliczW1Phi0 E Φ μ Ω) : ‖OrliczW1Phi0.val u‖ ≤ ‖u‖ :=
   OrliczW1Phi.norm_val_le u.1
+
 /-- The `OrliczSpace` norm of `grad u` is bounded by `‖u‖`. -/
 theorem norm_grad_le (u : OrliczW1Phi0 E Φ μ Ω) : ‖OrliczW1Phi0.grad u‖ ≤ ‖u‖ :=
   OrliczW1Phi.norm_grad_le u.1
+
 /-- Every `u : OrliczW1Phi0 E Φ μ Ω` has weak Fréchet derivative `x ↦ innerSL ℝ (grad u x)`
 on `Ω`. -/
 theorem hasWeakFDerivOn (u : OrliczW1Phi0 E Φ μ Ω) :
@@ -1069,12 +1098,16 @@ instance instSMul : SMul ℝ (OrliczW1Phi0Grad E Φ μ Ω) where
   smul r u := ⟨r • u.toOrliczW1Phi0⟩
 
 @[simp] theorem toOrliczW1Phi0_zero : (0 : OrliczW1Phi0Grad E Φ μ Ω).toOrliczW1Phi0 = 0 := rfl
+
 @[simp] theorem toOrliczW1Phi0_add (u v : OrliczW1Phi0Grad E Φ μ Ω) :
     (u + v).toOrliczW1Phi0 = u.toOrliczW1Phi0 + v.toOrliczW1Phi0 := rfl
+
 @[simp] theorem toOrliczW1Phi0_sub (u v : OrliczW1Phi0Grad E Φ μ Ω) :
     (u - v).toOrliczW1Phi0 = u.toOrliczW1Phi0 - v.toOrliczW1Phi0 := rfl
+
 @[simp] theorem toOrliczW1Phi0_neg (u : OrliczW1Phi0Grad E Φ μ Ω) :
     (-u).toOrliczW1Phi0 = -u.toOrliczW1Phi0 := rfl
+
 @[simp] theorem toOrliczW1Phi0_smul (r : ℝ) (u : OrliczW1Phi0Grad E Φ μ Ω) :
     (r • u).toOrliczW1Phi0 = r • u.toOrliczW1Phi0 := rfl
 
@@ -1140,6 +1173,7 @@ theorem norm_toOrliczW1Phi0_le [Nontrivial E] (hΩ : Bornology.IsBounded (Ω : S
 
 @[simp] theorem toOrliczW1Phi0CLE_apply [Nontrivial E] (hΩ : Bornology.IsBounded (Ω : Set E))
     (u : OrliczW1Phi0Grad E Φ μ Ω) : toOrliczW1Phi0CLE hΩ u = u.toOrliczW1Phi0 := rfl
+
 @[simp] theorem toOrliczW1Phi0CLE_symm_apply [Nontrivial E] (hΩ : Bornology.IsBounded (Ω : Set E))
     (u : OrliczW1Phi0 E Φ μ Ω) : (toOrliczW1Phi0CLE hΩ).symm u = ⟨u⟩ := rfl
 

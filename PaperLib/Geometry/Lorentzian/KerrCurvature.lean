@@ -39,15 +39,19 @@ namespace Lorentzian
 local notation "E4" => EuclideanSpace ℝ (Fin 4)
 
 private def proj4 (i : Fin 4) : E4 →L[ℝ] ℝ := EuclideanSpace.proj i
+
 private lemma fin4_cases (i : Fin 4) : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> decide
+
 private lemma ord4_cases {a b : Fin 4} (h : a < b) :
     (a = 0 ∧ b = 1) ∨ (a = 0 ∧ b = 2) ∨ (a = 0 ∧ b = 3) ∨
       (a = 1 ∧ b = 2) ∨ (a = 1 ∧ b = 3) ∨ (a = 2 ∧ b = 3) := by omega
+
 private def mux4 {α : Type*} (a₀ a₁ a₂ a₃ : α) : Fin 4 → α
   | 0 => a₀ | 1 => a₁ | 2 => a₂ | 3 => a₃
 
 private lemma sig_val_ne {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     kerrNUTSigma a₀ n₀ x.1 ≠ 0 := kerrNUTSigma_ne_zero x.2
+
 private lemma P_val_ne {a₀ n₀ : ℝ} (x : kerrNUTDomain a₀ n₀) :
     kerrNUTP x.1 ≠ 0 := kerrNUTP_ne_zero x.2
 
@@ -109,15 +113,22 @@ private lemma eq_of_forall_rationalFrame_eq (M₀ a₀ n₀ : ℝ) {x : kerrNUTD
 /-! ### 1. Lie Brackets and Levi-Civita Connection on `kerrNUTRationalFrame` -/
 
 private structure RYV where (val dr dy : ℝ)
+
 private abbrev RYV.const (c : ℝ) : RYV := ⟨c, 0, 0⟩
+
 private abbrev RYV.neg (a : RYV) : RYV := ⟨-a.val, -a.dr, -a.dy⟩
+
 private abbrev RYV.add (a b : RYV) : RYV := ⟨a.val + b.val, a.dr + b.dr, a.dy + b.dy⟩
+
 private abbrev RYV.sub (a b : RYV) : RYV := ⟨a.val - b.val, a.dr - b.dr, a.dy - b.dy⟩
+
 private abbrev RYV.mul (a b : RYV) : RYV :=
   ⟨a.val * b.val, a.dr * b.val + a.val * b.dr, a.dy * b.val + a.val * b.dy⟩
+
 private abbrev RYV.div (a b : RYV) : RYV :=
   ⟨a.val / b.val, (a.dr * b.val - a.val * b.dr) / b.val ^ 2,
     (a.dy * b.val - a.val * b.dy) / b.val ^ 2⟩
+
 private abbrev RYV.sq (a : RYV) : RYV := ⟨a.val ^ 2, 2 * a.val * a.dr, 2 * a.val * a.dy⟩
 
 private def RYF (z : E4) (f : E4 → ℝ) (v : RYV) : Prop :=
@@ -125,31 +136,38 @@ private def RYF (z : E4) (f : E4 → ℝ) (v : RYV) : Prop :=
 
 private lemma ryf_const (z : E4) (c : ℝ) : RYF z (fun _ ↦ c) (RYV.const c) :=
   ⟨rfl, by simpa using hasFDerivAt_const c z⟩
+
 private lemma ryf_r (z : E4) : RYF z (fun w ↦ w 1) ⟨z 1, 1, 0⟩ :=
   ⟨rfl, by simpa [proj4] using (proj4 1).hasFDerivAt (x := z)⟩
+
 private lemma ryf_y (z : E4) : RYF z (fun w ↦ w 2) ⟨z 2, 0, 1⟩ :=
   ⟨rfl, by simpa [proj4] using (proj4 2).hasFDerivAt (x := z)⟩
+
 private lemma ryf_congr_v {z : E4} {f : E4 → ℝ} {a b : RYV} (h : RYF z f a)
     (hv : a.val = b.val) (hdr : a.dr = b.dr) (hdy : a.dy = b.dy) : RYF z f b :=
   ⟨h.1.trans hv, hdr ▸ hdy ▸ h.2⟩
+
 private lemma ryf_neg {z : E4} {f : E4 → ℝ} {a : RYV} (h : RYF z f a) :
     RYF z (fun w ↦ -f w) a.neg :=
   ⟨congrArg Neg.neg h.1, by
     rw [show (-a.dr) • proj4 1 + (-a.dy) • proj4 2 = -(a.dr • proj4 1 + a.dy • proj4 2) by
       ext w; simp; ring]
     exact h.2.neg⟩
+
 private lemma ryf_add {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (hg : RYF z g b) :
     RYF z (fun w ↦ f w + g w) (a.add b) :=
   ⟨congrArg₂ (· + ·) hf.1 hg.1, by
     rw [show (a.dr + b.dr) • proj4 1 + (a.dy + b.dy) • proj4 2 =
       (a.dr • proj4 1 + a.dy • proj4 2) + (b.dr • proj4 1 + b.dy • proj4 2) by ext w; simp; ring]
     exact hf.2.add hg.2⟩
+
 private lemma ryf_sub {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (hg : RYF z g b) :
     RYF z (fun w ↦ f w - g w) (a.sub b) :=
   ⟨congrArg₂ (· - ·) hf.1 hg.1, by
     rw [show (a.dr - b.dr) • proj4 1 + (a.dy - b.dy) • proj4 2 =
       (a.dr • proj4 1 + a.dy • proj4 2) - (b.dr • proj4 1 + b.dy • proj4 2) by ext w; simp; ring]
     exact hf.2.sub hg.2⟩
+
 private lemma ryf_mul {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (hg : RYF z g b) :
     RYF z (fun w ↦ f w * g w) (a.mul b) :=
   ⟨congrArg₂ (· * ·) hf.1 hg.1, by
@@ -157,6 +175,7 @@ private lemma ryf_mul {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (
       f z • (b.dr • proj4 1 + b.dy • proj4 2) + g z • (a.dr • proj4 1 + a.dy • proj4 2) by
       ext w; simp [hf.1, hg.1]; ring]
     exact hf.2.mul hg.2⟩
+
 private lemma ryf_div {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (hg : RYF z g b)
     (hb : b.val ≠ 0) : RYF z (fun w ↦ f w / g w) (a.div b) := by
   refine ⟨congrArg₂ (· / ·) hf.1 hg.1, ?_⟩
@@ -167,6 +186,7 @@ private lemma ryf_div {z : E4} {f g : E4 → ℝ} {a b : RYV} (hf : RYF z f a) (
     ext w; simp [hf.1, hg.1]; field_simp [hb]; ring
   rw [show (fun w ↦ f w / g w) = fun w ↦ f w * (g w)⁻¹ from funext fun _ ↦ div_eq_mul_inv _ _, ← hd]
   exact hf.2.mul ((hasDerivAt_inv (hg.1.symm ▸ hb)).comp_hasFDerivAt z hg.2)
+
 private lemma ryf_sq {z : E4} {f : E4 → ℝ} {a : RYV} (hf : RYF z f a) :
     RYF z (fun w ↦ f w ^ 2) a.sq := by
   simpa only [← sq] using ryf_congr_v (ryf_mul hf hf) (by ring) (by ring) (by ring)
@@ -175,6 +195,7 @@ private lemma RYF.mdiffAt {a₀ n₀ : ℝ} {x : kerrNUTDomain a₀ n₀} {f : E
     (h : RYF x.1 f v) : MDiffAt (fun y : kerrNUTDomain a₀ n₀ ↦ f y.1) x :=
   h.2.differentiableAt.mdifferentiableAt.comp x
     (contMDiff_subtype_val.mdifferentiableAt one_ne_zero)
+
 private lemma RYF.mvfderiv_eq {a₀ n₀ : ℝ} {x : kerrNUTDomain a₀ n₀} {f : E4 → ℝ} {v : RYV}
     (h : RYF x.1 f v) (i : Fin 4) :
     mvfderiv 𝓘(ℝ, E4) (fun y : kerrNUTDomain a₀ n₀ ↦ f y.1) x (kerrNUTRationalFrame a₀ n₀ i x) =
@@ -190,20 +211,25 @@ private lemma ryf_rho (a₀ n₀ : ℝ) (z : E4) :
     RYF z (kerrNUTRho a₀ n₀) ⟨kerrNUTRho a₀ n₀ z, 0, a₀⟩ :=
   ryf_congr_v (ryf_add (ryf_const z n₀) (ryf_mul (ryf_const z a₀) (ryf_y z)))
     rfl (by ring) (by ring)
+
 private lemma ryf_sig (a₀ n₀ : ℝ) (z : E4) :
     RYF z (kerrNUTSigma a₀ n₀) ⟨kerrNUTSigma a₀ n₀ z, 2 * z 1, 2 * a₀ * kerrNUTRho a₀ n₀ z⟩ :=
   ryf_congr_v (ryf_add (ryf_sq (ryf_r z)) (ryf_sq (ryf_rho a₀ n₀ z))) rfl (by ring) (by ring)
+
 private lemma ryf_del (M₀ a₀ n₀ : ℝ) (z : E4) :
     RYF z (kerrNUTDelta M₀ a₀ n₀) ⟨kerrNUTDelta M₀ a₀ n₀ z, 2 * (z 1 - M₀), 0⟩ :=
   ryf_congr_v (ryf_sub (ryf_add (ryf_sub (ryf_sq (ryf_r z))
     (ryf_mul (ryf_const z (2 * M₀)) (ryf_r z))) (ryf_sq (ryf_const z a₀)))
     (ryf_sq (ryf_const z n₀))) rfl (by ring) (by ring)
+
 private lemma ryf_P (z : E4) : RYF z kerrNUTP ⟨kerrNUTP z, 0, -2 * z 2⟩ :=
   ryf_congr_v (ryf_sub (ryf_const z 1) (ryf_sq (ryf_y z))) rfl (by ring) (by ring)
+
 private lemma ryf_A (a₀ n₀ : ℝ) (z : E4) :
     RYF z (kerrNUTA a₀ n₀) ⟨kerrNUTA a₀ n₀ z, 0, -2 * kerrNUTRho a₀ n₀ z⟩ :=
   ryf_congr_v (ryf_sub (ryf_mul (ryf_const z a₀) (ryf_P z))
     (ryf_mul (ryf_const z (2 * n₀)) (ryf_y z))) rfl (by ring) (by rw [kerrNUTRho_def]; ring)
+
 private lemma ryf_B (a₀ n₀ : ℝ) (z : E4) :
     RYF z (kerrNUTB a₀ n₀) ⟨kerrNUTB a₀ n₀ z, 2 * z 1, 0⟩ :=
   ryf_congr_v (ryf_add (ryf_add (ryf_sq (ryf_r z)) (ryf_sq (ryf_const z a₀)))
@@ -475,6 +501,7 @@ of `kerrNUTRationalFrame a₀ n₀` via Koszul's formula. -/
 @[expose] def kerrNUTN1 (M₀ a₀ n₀ : ℝ) (z : E4) : ℝ :=
   let ρ := kerrNUTRho a₀ n₀ z
   M₀ * (z 1 ^ 3 - 3 * z 1 * ρ ^ 2) + n₀ * (3 * z 1 ^ 2 * ρ - ρ ^ 3)
+
 theorem kerrNUTN1_def (M₀ a₀ n₀ : ℝ) (z : E4) :
     kerrNUTN1 M₀ a₀ n₀ z =
       M₀ * (z 1 ^ 3 - 3 * z 1 * kerrNUTRho a₀ n₀ z ^ 2) +
@@ -484,6 +511,7 @@ theorem kerrNUTN1_def (M₀ a₀ n₀ : ℝ) (z : E4) :
 @[expose] def kerrNUTN2 (M₀ a₀ n₀ : ℝ) (z : E4) : ℝ :=
   let ρ := kerrNUTRho a₀ n₀ z
   n₀ * (z 1 ^ 3 - 3 * z 1 * ρ ^ 2) - M₀ * (3 * z 1 ^ 2 * ρ - ρ ^ 3)
+
 theorem kerrNUTN2_def (M₀ a₀ n₀ : ℝ) (z : E4) :
     kerrNUTN2 M₀ a₀ n₀ z =
       n₀ * (z 1 ^ 3 - 3 * z 1 * kerrNUTRho a₀ n₀ z ^ 2) -

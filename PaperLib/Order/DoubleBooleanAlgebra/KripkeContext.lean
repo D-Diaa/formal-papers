@@ -285,36 +285,52 @@ instance instDoubleBooleanAlgebra : DoubleBooleanAlgebra (ComplexAlgebra I R S) 
 
 @[simp, grind =] theorem toSemiconcept_inf (p q : ComplexAlgebra I R S) :
     (p ⊓ q).toSemiconcept = p.toSemiconcept ⊓ q.toSemiconcept := rfl
+
 @[simp, grind =] theorem toSemiconcept_sup (p q : ComplexAlgebra I R S) :
     (p ⊔ q).toSemiconcept = p.toSemiconcept ⊔ q.toSemiconcept := rfl
+
 @[simp, grind =] theorem toSemiconcept_neg (p : ComplexAlgebra I R S) :
     (neg p).toSemiconcept = neg p.toSemiconcept := rfl
+
 @[simp, grind =] theorem toSemiconcept_opp (p : ComplexAlgebra I R S) :
     (opp p).toSemiconcept = opp p.toSemiconcept := rfl
+
 @[simp, grind =] theorem toSemiconcept_top :
     (⊤ : ComplexAlgebra I R S).toSemiconcept = (⊤ : Semiconcept G M I) := rfl
+
 @[simp, grind =] theorem toSemiconcept_bot :
     (⊥ : ComplexAlgebra I R S).toSemiconcept = (⊥ : Semiconcept G M I) := rfl
 
 @[simp, grind =] theorem inf_extent (p q : ComplexAlgebra I R S) :
     (p ⊓ q).extent = p.extent ∩ q.extent := rfl
+
 @[simp, grind =] theorem inf_intent (p q : ComplexAlgebra I R S) :
     (p ⊓ q).intent = upperPolar I (p.extent ∩ q.extent) := rfl
+
 @[simp, grind =] theorem sup_extent (p q : ComplexAlgebra I R S) :
     (p ⊔ q).extent = lowerPolar I (p.intent ∩ q.intent) := rfl
+
 @[simp, grind =] theorem sup_intent (p q : ComplexAlgebra I R S) :
     (p ⊔ q).intent = p.intent ∩ q.intent := rfl
+
 @[simp, grind =] theorem neg_extent (p : ComplexAlgebra I R S) :
     (neg p).extent = p.extentᶜ := rfl
+
 @[simp, grind =] theorem neg_intent (p : ComplexAlgebra I R S) :
     (neg p).intent = upperPolar I p.extentᶜ := rfl
+
 @[simp, grind =] theorem opp_extent (p : ComplexAlgebra I R S) :
     (opp p).extent = lowerPolar I p.intentᶜ := rfl
+
 @[simp, grind =] theorem opp_intent (p : ComplexAlgebra I R S) :
     (opp p).intent = p.intentᶜ := rfl
+
 @[simp, grind =] theorem top_extent : (⊤ : ComplexAlgebra I R S).extent = Set.univ := rfl
+
 @[simp, grind =] theorem top_intent : (⊤ : ComplexAlgebra I R S).intent = ∅ := rfl
+
 @[simp, grind =] theorem bot_extent : (⊥ : ComplexAlgebra I R S).extent = ∅ := rfl
+
 @[simp, grind =] theorem bot_intent : (⊥ : ComplexAlgebra I R S).intent = Set.univ := rfl
 
 /-- Characterization of `⊑` on `ComplexAlgebra I R S` via extent and intent inclusion. -/
@@ -356,17 +372,22 @@ instance instDoubleBooleanOperators : DoubleBooleanOperators (ComplexAlgebra I R
 
 @[simp, grind =] theorem toSemiconcept_opI (p : ComplexAlgebra I R S) :
     (opI p).toSemiconcept = complexOpI I R p.toSemiconcept := rfl
+
 @[simp, grind =] theorem toSemiconcept_opC (p : ComplexAlgebra I R S) :
     (opC p).toSemiconcept = complexOpC I S p.toSemiconcept := rfl
+
 @[simp, grind =] theorem opI_extent (p : ComplexAlgebra I R S) :
     (opI p).extent = lowerApprox R p.extent := by
   rw [extent_def, toSemiconcept_opI, complexOpI_extent, extent_def]
+
 @[simp, grind =] theorem opI_intent (p : ComplexAlgebra I R S) :
     (opI p).intent = upperPolar I (lowerApprox R p.extent) := by
   rw [intent_def, toSemiconcept_opI, complexOpI_intent, extent_def]
+
 @[simp, grind =] theorem opC_extent (p : ComplexAlgebra I R S) :
     (opC p).extent = lowerPolar I (lowerApprox S p.intent) := by
   rw [extent_def, toSemiconcept_opC, complexOpC_extent, intent_def]
+
 @[simp, grind =] theorem opC_intent (p : ComplexAlgebra I R S) :
     (opC p).intent = lowerApprox S p.intent := by
   rw [intent_def, toSemiconcept_opC, complexOpC_intent, intent_def]

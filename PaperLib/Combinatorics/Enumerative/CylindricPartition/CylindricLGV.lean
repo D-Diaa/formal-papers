@@ -48,6 +48,7 @@ section QBinomAndBox
 `0 ≤ a` and `0 ≤ b`, and `0` otherwise. -/
 @[expose] def qBinomZ {R : Type*} [CommRing R] (q : R) (a b : ℤ) : R :=
   if 0 ≤ a ∧ 0 ≤ b then QAnalogue.qBinom q a.toNat b.toNat else 0
+
 theorem qBinomZ_def {R : Type*} [CommRing R] (q : R) (a b : ℤ) :
     qBinomZ q a b = if 0 ≤ a ∧ 0 ≤ b then QAnalogue.qBinom q a.toNat b.toNat else 0 := rfl
 
@@ -76,6 +77,7 @@ private theorem two_mul_choose2 (n : ℤ) : 2 * (n * (n - 1) / 2) = n * (n - 1) 
 /-- Finite set of zero-sum winding vectors `k : Fin r → ℤ` with every coordinate in `[-B, B]`. -/
 @[expose] def zeroSumBox (r : ℕ) (B : ℤ) : Finset (Fin r → ℤ) :=
   (Fintype.piFinset (fun _ : Fin r ↦ Finset.Icc (-B) B)).filter (fun k ↦ ∑ i : Fin r, k i = 0)
+
 theorem zeroSumBox_def (r : ℕ) (B : ℤ) :
     zeroSumBox r B = (Fintype.piFinset (fun _ : Fin r ↦ Finset.Icc (-B) B)).filter
       (fun k ↦ ∑ i : Fin r, k i = 0) := rfl
@@ -118,22 +120,26 @@ variable {r : ℕ}
 
 /-- Base starting point `A_i = (i, -i)` of the `i`-th lattice path. -/
 @[expose] def cylStart (i : Fin r) : ℤ × ℤ := ((i.val : ℤ), -(i.val : ℤ))
+
 theorem cylStart_def (i : Fin r) : cylStart i = ((i.val : ℤ), -(i.val : ℤ)) := rfl
 
 /-- Base ending point `E_j = (L - ν_j + j, N - j)` of the `j`-th lattice path. -/
 @[expose] def cylEnd (c : Fin r → ℕ) (N L : ℕ) (j : Fin r) : ℤ × ℤ :=
   ((L : ℤ) - (profileTail c j : ℤ) + (j.val : ℤ), (N : ℤ) - (j.val : ℤ))
+
 theorem cylEnd_def (c : Fin r → ℕ) (N L : ℕ) (j : Fin r) :
     cylEnd c N L j = ((L : ℤ) - (profileTail c j : ℤ) + (j.val : ℤ), (N : ℤ) - (j.val : ℤ)) := rfl
 
 /-- Cylinder period vector `v = (d + r, -r)` where `d = profileSum c`. -/
 @[expose] def cylPeriod (c : Fin r → ℕ) : ℤ × ℤ := (((profileSum c + r : ℕ) : ℤ), -(r : ℤ))
+
 theorem cylPeriod_def (c : Fin r → ℕ) :
     cylPeriod c = (((profileSum c + r : ℕ) : ℤ), -(r : ℤ)) := rfl
 
 /-- Shifted starting point `A_i + m * v`. -/
 @[expose] def cylShiftStart (c : Fin r → ℕ) (i : Fin r) (m : ℤ) : ℤ × ℤ :=
   ((i.val : ℤ) + m * (cylPeriod c).1, -(i.val : ℤ) + m * (cylPeriod c).2)
+
 theorem cylShiftStart_def (c : Fin r → ℕ) (i : Fin r) (m : ℤ) :
     cylShiftStart c i m =
       ((i.val : ℤ) + m * (cylPeriod c).1, -(i.val : ℤ) + m * (cylPeriod c).2) := rfl
@@ -141,6 +147,7 @@ theorem cylShiftStart_def (c : Fin r → ℕ) (i : Fin r) (m : ℤ) :
 /-- Shifted ending point `E_j + m * v`. -/
 @[expose] def cylShiftEnd (c : Fin r → ℕ) (N L : ℕ) (j : Fin r) (m : ℤ) : ℤ × ℤ :=
   ((cylEnd c N L j).1 + m * (cylPeriod c).1, (cylEnd c N L j).2 + m * (cylPeriod c).2)
+
 theorem cylShiftEnd_def (c : Fin r → ℕ) (N L : ℕ) (j : Fin r) (m : ℤ) :
     cylShiftEnd c N L j m =
       ((cylEnd c N L j).1 + m * (cylPeriod c).1, (cylEnd c N L j).2 + m * (cylPeriod c).2) := rfl
@@ -149,11 +156,13 @@ theorem cylShiftEnd_def (c : Fin r → ℕ) (N L : ℕ) (j : Fin r) (m : ℤ) :
 East--North lattice path and invariant under translation by `cylPeriod c`. -/
 @[expose] def cylPotential (c : Fin r → ℕ) (p : ℤ × ℤ) : ℤ :=
   (r : ℤ) * p.1 + ((profileSum c + r : ℕ) : ℤ) * p.2
+
 theorem cylPotential_def (c : Fin r → ℕ) (p : ℤ × ℤ) :
     cylPotential c p = (r : ℤ) * p.1 + ((profileSum c + r : ℕ) : ℤ) * p.2 := rfl
 
 /-- Canonical cylinder vertex class key `(cylPotential c p, p.2 % r)`. -/
 @[expose] def cylKey (c : Fin r → ℕ) (p : ℤ × ℤ) : ℤ × ℤ := (cylPotential c p, p.2 % (r : ℤ))
+
 theorem cylKey_def (c : Fin r → ℕ) (p : ℤ × ℤ) :
     cylKey c p = (cylPotential c p, p.2 % (r : ℤ)) := rfl
 
@@ -174,10 +183,12 @@ theorem cylKey_add_mul_period (c : Fin r → ℕ) (p : ℤ × ℤ) (m : ℤ) :
 @[expose] def windingPhi (c : Fin r → ℕ) (k : Fin r → ℤ) : ℤ :=
   ∑ i : Fin r,
     ((r : ℤ) * ((profileSum c + r : ℕ) : ℤ) * (k i * (k i - 1) / 2) + (r : ℤ) * (i.val : ℤ) * k i)
+
 theorem windingPhi_def (c : Fin r → ℕ) (k : Fin r → ℤ) :
     windingPhi c k = ∑ i : Fin r,
       ((r : ℤ) * ((profileSum c + r : ℕ) : ℤ) * (k i * (k i - 1) / 2) +
         (r : ℤ) * (i.val : ℤ) * k i) := rfl
+
 @[simp, grind =] theorem windingPhi_zero (c : Fin r → ℕ) :
     windingPhi c (fun _ ↦ 0) = 0 := by simp [windingPhi_def]
 
@@ -205,6 +216,7 @@ equals the partition size `|Λ|`. -/
 @[expose] def cylConfigWeight {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) : ℤ :=
   (∑ i : Fin r, eastHeightSum (cylShiftStart c i (cfg.k i)) (cfg.paths i).steps) -
     windingPhi c cfg.k + ∑ i : Fin r, (i.val : ℤ) * ((L : ℤ) - (profileTail c i : ℤ))
+
 theorem cylConfigWeight_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) :
     cylConfigWeight cfg =
       (∑ i : Fin r, eastHeightSum (cylShiftStart c i (cfg.k i)) (cfg.paths i).steps) -
@@ -214,6 +226,7 @@ theorem cylConfigWeight_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N
 @[expose] def pathKeys {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) (i : Fin r) :
     Finset (ℤ × ℤ) :=
   (cfg.paths i).vertices.image (cylKey c)
+
 theorem pathKeys_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) (i : Fin r) :
     pathKeys cfg i = (cfg.paths i).vertices.image (cylKey c) := rfl
 
@@ -229,6 +242,7 @@ theorem pathKeys_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) (i 
     Finset (ℤ × ℤ) :=
   (Finset.univ.biUnion (pathKeys cfg)).filter fun key ↦
     2 ≤ (Finset.univ.filter fun i : Fin r ↦ key ∈ pathKeys cfg i).card
+
 theorem collisionKeys_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) :
     collisionKeys cfg = (Finset.univ.biUnion (pathKeys cfg)).filter fun key ↦
       2 ≤ (Finset.univ.filter fun i : Fin r ↦ key ∈ pathKeys cfg i).card := rfl
@@ -236,6 +250,7 @@ theorem collisionKeys_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L
 /-- A configuration is cylindrically non-intersecting iff it has no colliding cylinder keys. -/
 @[expose] def IsCylNonIntersecting {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) : Prop :=
   collisionKeys cfg = ∅
+
 theorem isCylNonIntersecting_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L) :
     IsCylNonIntersecting cfg ↔ collisionKeys cfg = ∅ := Iff.rfl
 
@@ -419,6 +434,7 @@ theorem eastHeightSum_cylShiftStart_add {c : Fin r → ℕ} (i : Fin r) (k δ : 
   if i = a then (cfg.paths a).steps.take t_a ++ (cfg.paths b).steps.drop t_b
   else if i = b then (cfg.paths b).steps.take t_b ++ (cfg.paths a).steps.drop t_a
   else (cfg.paths i).steps
+
 theorem swapSteps_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L)
     (a b : Fin r) (t_a t_b : ℕ) (i : Fin r) :
     swapSteps cfg a b t_a t_b i =
@@ -429,6 +445,7 @@ theorem swapSteps_def {c : Fin r → ℕ} {N L : ℕ} (cfg : CylConfig c N L)
 /-- Tail-swapped winding vector for paths `a` and `b` with shift `m`. -/
 @[expose] def swapWinding (k : Fin r → ℤ) (a b : Fin r) (m : ℤ) (i : Fin r) : ℤ :=
   if i = a then k a - m else if i = b then k b + m else k i
+
 theorem swapWinding_def (k : Fin r → ℤ) (a b : Fin r) (m : ℤ) (i : Fin r) :
     swapWinding k a b m i = if i = a then k a - m else if i = b then k b + m else k i := rfl
 
@@ -474,10 +491,12 @@ theorem sum_swapWinding (k : Fin r → ℤ) {a b : Fin r} (hab : a ≠ b) (m : �
     (hkey : cylKey c ((cfg.paths a).vertex t_a) = cylKey c ((cfg.paths b).vertex t_b)) :
     (swapConfig cfg a b hab t_a t_b hkey).k = swapWinding cfg.k a b
       ((((cfg.paths b).vertex t_b).2 - ((cfg.paths a).vertex t_a).2) / (r : ℤ)) := rfl
+
 @[simp] private theorem swapConfig_perm [NeZero r] {c : Fin r → ℕ} {N L : ℕ}
     (cfg : CylConfig c N L) (a b : Fin r) (hab : a ≠ b) (t_a t_b : ℕ)
     (hkey : cylKey c ((cfg.paths a).vertex t_a) = cylKey c ((cfg.paths b).vertex t_b)) :
     (swapConfig cfg a b hab t_a t_b hkey).perm = cfg.perm * Equiv.swap a b := rfl
+
 @[simp] private theorem swapConfig_steps [NeZero r] {c : Fin r → ℕ} {N L : ℕ}
     (cfg : CylConfig c N L) (a b : Fin r) (hab : a ≠ b) (t_a t_b : ℕ)
     (hkey : cylKey c ((cfg.paths a).vertex t_a) = cylKey c ((cfg.paths b).vertex t_b)) (i : Fin r) :
@@ -682,7 +701,9 @@ private theorem swapConfig_involutive [NeZero r] {c : Fin r → ℕ} {N L : ℕ}
 /-- Linear lexicographic embedding `ℤ × ℤ → ℤ ×ₗ ℤ` used to choose the canonical first
 colliding cylinder vertex class `(pot, y mod r)`. -/
 @[expose] def lexKey (p : ℤ × ℤ) : ℤ ×ₗ ℤ := toLex p
+
 theorem lexKey_def (p : ℤ × ℤ) : lexKey p = toLex p := rfl
+
 @[simp, grind =] theorem ofLex_lexKey (p : ℤ × ℤ) : ofLex (lexKey p) = p := rfl
 
 /-- Canonical sign-reversing involution on `CylConfig c N L`: fixes non-intersecting configurations

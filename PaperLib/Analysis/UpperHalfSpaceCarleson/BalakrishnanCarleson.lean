@@ -231,7 +231,7 @@ theorem balakrishnanCarlesonSeminorm_isotropicDilation {α γ A c : ℝ} (hα_gt
 
 end BalakrishnanCarlesonDef
 
-/-! ### 2. Unified Tonelli box estimate and forward Carleson equivalence (`α ∈ (-1, 1)`) -/
+/-! ### 2. Unified Tonelli box estimate and forward Carleson bound (`α ∈ (-1, 1)`) -/
 
 section ForwardCarleson
 

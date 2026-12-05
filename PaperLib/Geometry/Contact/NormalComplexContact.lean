@@ -128,7 +128,9 @@ private def dual : ComplexAlmostContactMetricStructure I M where
   inner_G_right := S.inner_H_right
 
 private theorem dual_J (x : M) (w : TangentSpace I x) : S.dual.J x w = -S.J x w := rfl
+
 private theorem dual_G (x : M) (w : TangentSpace I x) : S.dual.G x w = S.H x w := rfl
+
 private theorem dual_U (x : M) : S.dual.U x = S.V x := rfl
 
 private theorem dual_V (x : M) : S.dual.V x = S.U x := by

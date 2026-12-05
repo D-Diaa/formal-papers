@@ -41,38 +41,46 @@ variable {F : Type*} [Field F] [Fintype F] {t : ClassicalPolarType}
   (ht : t.AdmissibleField F) (d : ℕ)
 /-- Generators (maximal totally singular subspaces of vectorial dimension `d`) of `(F, t, d)`. -/
 abbrev PolarGenerator := {W : Submodule F (ClassicalPolarAmbient F t d) // IsGenerator ht d W}
+
 /-- Panels (totally singular subspaces of vectorial dimension `d - 1`) of `(F, t, d)`. -/
 abbrev PolarPanel :=
   {H : Submodule F (ClassicalPolarAmbient F t d) //
     IsSingularSubspace ht d H ∧ Module.finrank F H = d - 1}
+
 /-- Canonical `Fintype` instance on `SimpleGraph.PolarGenerator`. -/
 noncomputable instance instFintypePolarGenerator : Fintype (PolarGenerator ht d) :=
   let _ : Finite (ClassicalPolarAmbient F t d) := Module.finite_of_finite F
   let _ : Finite (Submodule F (ClassicalPolarAmbient F t d)) :=
     Finite.of_injective SetLike.coe SetLike.coe_injective
   Fintype.ofFinite _
+
 /-- Canonical `Fintype` instance on `SimpleGraph.PolarPanel`. -/
 noncomputable instance instFintypePolarPanel : Fintype (PolarPanel ht d) :=
   let _ : Finite (ClassicalPolarAmbient F t d) := Module.finite_of_finite F
   let _ : Finite (Submodule F (ClassicalPolarAmbient F t d)) :=
     Finite.of_injective SetLike.coe SetLike.coe_injective
   Fintype.ofFinite _
+
 /-- The **dual polar graph** on `PolarGenerator ht d`: `X ~ Y ↔ finrank (X ⊓ Y) + 1 = d`. -/
 @[expose] def dualPolarGraph : SimpleGraph (PolarGenerator ht d) where
   Adj X Y := Module.finrank F ↥(X.1 ⊓ Y.1) + 1 = d
   symm := ⟨fun _ _ h ↦ by rwa [inf_comm]⟩
   loopless := ⟨fun X h ↦ by rw [inf_idem, (isGenerator_iff ht d).mp X.2 |>.2] at h; omega⟩
+
 /-- Definitional unfolding of `SimpleGraph.dualPolarGraph` adjacency. -/
 theorem dualPolarGraph_def :
     (dualPolarGraph ht d).Adj = fun X Y : PolarGenerator ht d ↦
       Module.finrank F ↥(X.1 ⊓ Y.1) + 1 = d := rfl
+
 /-- Adjacency characterization in `SimpleGraph.dualPolarGraph`. -/
 @[simp, grind =]
 theorem dualPolarGraph_adj {X Y : PolarGenerator ht d} :
     (dualPolarGraph ht d).Adj X Y ↔ Module.finrank F ↥(X.1 ⊓ Y.1) + 1 = d := Iff.rfl
+
 /-- At rank `d = 0`, `SimpleGraph.dualPolarGraph` is the edgeless graph `⊥`. -/
 @[simp, grind =]
 theorem dualPolarGraph_zero_eq_bot : dualPolarGraph ht 0 = ⊥ := by ext X Y; simp
+
 /-- At rank `d = 1`, `SimpleGraph.dualPolarGraph` is the complete graph `⊤`. -/
 @[simp, grind =]
 theorem dualPolarGraph_one_eq_top : dualPolarGraph ht 1 = ⊤ := by
@@ -85,14 +93,17 @@ theorem dualPolarGraph_one_eq_top : dualPolarGraph ht 1 = ⊤ := by
   have hm2 := Submodule.finrank_mono (inf_le_right : X.1 ⊓ Y.1 ≤ Y.1)
   exact hne <| Subtype.ext <| (Submodule.eq_of_le_of_finrank_eq inf_le_left (by omega)).symm.trans
     (Submodule.eq_of_le_of_finrank_eq inf_le_right (by omega))
+
 /-- The panel pencil `dualPolarPencil ht d H` of all generators containing a panel `H`. -/
 noncomputable def dualPolarPencil (H : PolarPanel ht d) : Finset (PolarGenerator ht d) := by
   classical exact Finset.univ.filter fun W : PolarGenerator ht d ↦ H.1 ≤ W.1
+
 /-- Definitional `Finset.filter` characterization of `SimpleGraph.dualPolarPencil`. -/
 theorem dualPolarPencil_def (H : PolarPanel ht d)
     [DecidablePred fun W : PolarGenerator ht d ↦ H.1 ≤ W.1] :
     dualPolarPencil ht d H = Finset.univ.filter fun W : PolarGenerator ht d ↦ H.1 ≤ W.1 := by
   classical ext W; simp [dualPolarPencil]
+
 /-- Membership in `dualPolarPencil ht d H` holds iff `H.1 ≤ W.1`. -/
 @[simp, grind =]
 theorem mem_dualPolarPencil {H : PolarPanel ht d} {W : PolarGenerator ht d} :
@@ -105,13 +116,17 @@ variable {F : Type*} [Field F] [Fintype F] {t : ClassicalPolarType}
 /-- Every generator in `PolarGenerator ht d` is a totally singular subspace. -/
 theorem PolarGenerator.isSingular (W : PolarGenerator ht d) : IsSingularSubspace ht d W.1 :=
   ((isGenerator_iff ht d).mp W.2).1
+
 /-- Every generator in `PolarGenerator ht d` has vectorial dimension `d`. -/
 theorem PolarGenerator.finrank_eq (W : PolarGenerator ht d) : Module.finrank F W.1 = d :=
   ((isGenerator_iff ht d).mp W.2).2
+
 /-- Every panel in `PolarPanel ht d` is a totally singular subspace. -/
 theorem PolarPanel.isSingular (H : PolarPanel ht d) : IsSingularSubspace ht d H.1 := H.2.1
+
 /-- Every panel in `PolarPanel ht d` has vectorial dimension `d - 1`. -/
 theorem PolarPanel.finrank_eq (H : PolarPanel ht d) : Module.finrank F H.1 = d - 1 := H.2.2
+
 private lemma finrank_inf_lt_of_ne {X Y : PolarGenerator ht d} (hne : X ≠ Y) :
     Module.finrank F ↥(X.1 ⊓ Y.1) < d := by
   by_contra! hge
@@ -120,6 +135,7 @@ private lemma finrank_inf_lt_of_ne {X Y : PolarGenerator ht d} (hne : X ≠ Y) :
   exact hne <| Subtype.ext <|
     (Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [X.finrank_eq ht]; omega)).symm.trans
       (Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [Y.finrank_eq ht]; omega))
+
 /-- Polar isometries of `ClassicalPolarAmbient F t d` act on `dualPolarGraph ht d`. -/
 @[expose] def dualPolarGraphIsoOfPolarIsometry
     {Φ : ClassicalPolarAmbient F t d ≃ₗ[F] ClassicalPolarAmbient F t d}
@@ -136,22 +152,26 @@ private lemma finrank_inf_lt_of_ne {X Y : PolarGenerator ht d} (hne : X ≠ Y) :
     change Module.finrank F ↥(X.1.map Φ.toLinearMap ⊓ Y.1.map Φ.toLinearMap) + 1 = d ↔
       Module.finrank F ↥(X.1 ⊓ Y.1) + 1 = d
     rw [← Submodule.map_inf Φ.toLinearMap Φ.injective, LinearEquiv.finrank_map_eq]
+
 /-- Forward action of `dualPolarGraphIsoOfPolarIsometry` on the underlying subspace. -/
 @[simp, grind =]
 theorem dualPolarGraphIsoOfPolarIsometry_apply_val
     {Φ : ClassicalPolarAmbient F t d ≃ₗ[F] ClassicalPolarAmbient F t d}
     (hΦ : IsPolarIsometry ht d Φ) (W : PolarGenerator ht d) :
     (dualPolarGraphIsoOfPolarIsometry ht hΦ W).1 = W.1.map Φ.toLinearMap := rfl
+
 /-- Inverse action of `dualPolarGraphIsoOfPolarIsometry` on the underlying subspace. -/
 @[simp, grind =]
 theorem dualPolarGraphIsoOfPolarIsometry_symm_apply_val
     {Φ : ClassicalPolarAmbient F t d ≃ₗ[F] ClassicalPolarAmbient F t d}
     (hΦ : IsPolarIsometry ht d Φ) (W : PolarGenerator ht d) :
     ((dualPolarGraphIsoOfPolarIsometry ht hΦ).symm W).1 = W.1.map Φ.symm.toLinearMap := rfl
+
 /-- `dualPolarGraph ht d` is vertex-transitive by Witt transitivity on generators. -/
 theorem isVertexTransitive_dualPolarGraph : (dualPolarGraph ht d).IsVertexTransitive := fun X Y ↦
   let ⟨_, hΦ, hmap⟩ := exists_isPolarIsometry_map_generator_eq ht X.2 Y.2
   ⟨dualPolarGraphIsoOfPolarIsometry ht hΦ, Subtype.ext hmap⟩
+
 /-- Witt transitivity on incident `(generator, panel)` pairs in `dualPolarGraph ht d`. -/
 theorem exists_dualPolarGraphIso_map_generator_and_panel_eq
     {X₁ X₂ : PolarGenerator ht d} {H₁ H₂ : PolarPanel ht d}
@@ -177,10 +197,12 @@ section OppStdGenerator
   add_mem' hu hv := ⟨by simp [hu.1, hv.1], by simp [hu.2, hv.2]⟩
   zero_mem' := ⟨rfl, rfl⟩
   smul_mem' _ _ hv := ⟨by simp [hv.1], by simp [hv.2]⟩
+
 /-- Membership characterization for `oppStdGenerator`. -/
 @[simp, grind =]
 theorem mem_oppStdGenerator_iff {F : Type*} [Field F] {t : ClassicalPolarType} {d : ℕ}
     {v : ClassicalPolarAmbient F t d} : v ∈ oppStdGenerator F t d ↔ v.1 = 0 ∧ v.2.2 = 0 := Iff.rfl
+
 /-- `stdGenerator` and `oppStdGenerator` intersect trivially. -/
 theorem stdGenerator_inf_oppStdGenerator_eq_bot (F : Type*) [Field F] (t : ClassicalPolarType)
     (d : ℕ) : stdGenerator F t d ⊓ oppStdGenerator F t d = ⊥ := by
@@ -196,10 +218,12 @@ private lemma corePolarEval_zero_left (ht_ne : t ≠ .symplectic) (b : Classical
     corePolarEval t ht 0 b = 0 := by
   have h := polarEval_zero_left ht 0 ((0, 0, b) : ClassicalPolarAmbient F t 0)
   rw [polarEval_def, ite_eq_right_iff.mpr fun h1 ↦ absurd h1 ht_ne] at h; simpa using h
+
 private lemma corePolarEval_zero_right (ht_ne : t ≠ .symplectic) (a : ClassicalPolarCore F t) :
     corePolarEval t ht a 0 = 0 := by
   have h := polarEval_zero_right ht 0 ((0, 0, a) : ClassicalPolarAmbient F t 0)
   rw [polarEval_def, ite_eq_right_iff.mpr fun h1 ↦ absurd h1 ht_ne] at h; simpa using h
+
 private lemma core_eq_zero_of_snd_fst_eq_zero {d : ℕ} {v : ClassicalPolarAmbient F t d}
     (hv21 : v.2.1 = 0) (hvs : isSingularVec ht d v) : v.2.2 = 0 :=
   ((mem_stdGenerator_iff).mp (mem_stdGenerator_of_mem_perp_of_isSingularVec ht
@@ -208,6 +232,7 @@ private lemma core_eq_zero_of_snd_fst_eq_zero {d : ℕ} {v : ClassicalPolarAmbie
       · simp [hs.1, hv21]
       · have h0 : polarInvolution ht ∘ (0 : Fin d → F) = 0 := funext fun _ ↦ map_zero _
         simp [hs.1, hs.2, h0, hv21, corePolarEval_zero_left ht hsym v.2.2]) hvs)).2
+
 private lemma isSingularSubspace_oppStdGenerator (d : ℕ) :
     IsSingularSubspace ht d (oppStdGenerator F t d) := by
   rw [isSingularSubspace_iff]; intro u ⟨hu1, hu2⟩
@@ -223,6 +248,7 @@ private lemma isSingularSubspace_oppStdGenerator (d : ℕ) :
   · by_cases hh : t.isHermitian = true
     · rw [isSingularVec_of_isHermitian ht hh]; exact hpair u ⟨hu1, hu2⟩
     · simp [isSingularVec_def, hq, hh]
+
 /-- `oppStdGenerator F t d` is a generator of `ClassicalPolarAmbient F t d`. -/
 theorem isGenerator_oppStdGenerator (d : ℕ) : IsGenerator ht d (oppStdGenerator F t d) := by
   rw [isGenerator_iff]; refine ⟨isSingularSubspace_oppStdGenerator ht d, ?_⟩
@@ -230,6 +256,7 @@ theorem isGenerator_oppStdGenerator (d : ℕ) : IsGenerator ht d (oppStdGenerato
     ⟨⟨⟨fun v ↦ v.1.2.1, fun _ _ ↦ rfl⟩, fun _ _ ↦ rfl⟩, fun y ↦ ⟨(0, y, 0), rfl, rfl⟩,
       fun ⟨_, hv⟩ ↦ Subtype.ext (Prod.ext hv.1.symm (Prod.ext rfl hv.2.symm)), fun _ ↦ rfl⟩
   rw [LinearEquiv.finrank_eq e, Module.finrank_fin_fun]
+
 private lemma isSingularSubspace_sup_of_le_perp {d : ℕ}
     {A B : Submodule F (ClassicalPolarAmbient F t d)} (hA : IsSingularSubspace ht d A)
     (hB : IsSingularSubspace ht d B) (hAB : B ≤ perpSubmodule ht d A) :
@@ -244,15 +271,18 @@ private lemma isSingularSubspace_sup_of_le_perp {d : ℕ}
   rw [polarEval_add_left, polarEval_add_right, polarEval_add_right, (hA a ha).2 a' ha',
     hAB0 a ha b' hb', (polarEval_eq_zero_comm ht d a' b).mp (hAB0 a' ha' b hb),
     (hB b hb).2 b' hb', add_zero, add_zero]
+
 private lemma le_perpSubmodule_of_le {d : ℕ} {A B : Submodule F (ClassicalPolarAmbient F t d)}
     (hB : IsSingularSubspace ht d B) (hAB : A ≤ B) : B ≤ perpSubmodule ht d A :=
   fun _ hw ↦ (mem_perpSubmodule_iff ht).mpr fun s hs ↦
     ((isSingularSubspace_iff ht d).mp hB s (hAB hs)).2 _ hw
+
 private lemma inf_panel_inf_perp {d : ℕ} (H : PolarPanel ht d) (U : PolarGenerator ht d) :
     H.1 ⊓ (U.1 ⊓ perpSubmodule ht d H.1) = U.1 ⊓ H.1 :=
   le_antisymm (le_inf (inf_le_right.trans inf_le_left) inf_le_left)
     (le_inf inf_le_right (le_inf inf_le_left
       (inf_le_right.trans (le_perpSubmodule_of_le ht (H.isSingular ht) le_rfl))))
+
 private lemma finrank_inf_perpSubmodule_panel {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) :
     Module.finrank F ↥(U.1 ⊓ perpSubmodule ht d H.1) = Module.finrank F ↥(U.1 ⊓ H.1) + 1 := by
@@ -271,6 +301,7 @@ private lemma finrank_inf_perpSubmodule_panel {d : ℕ} (hd : 1 ≤ d) (H : Pola
     (hU_sing.mono (inf_le_left : U.1 ⊓ H.1 ≤ _))
   have hmod2 := Submodule.finrank_sup_add_finrank_inf_eq U.1 (perpSubmodule ht d H.1)
   rw [hU_dim] at hmod2; omega
+
 private lemma isGenerator_gateGenerator {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) : IsGenerator ht d (H.1 ⊔ (U.1 ⊓ perpSubmodule ht d H.1)) :=
   (isGenerator_iff ht d).mpr ⟨isSingularSubspace_sup_of_le_perp ht (H.isSingular ht)
@@ -278,12 +309,15 @@ private lemma isGenerator_gateGenerator {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel
     have hmod := Submodule.finrank_sup_add_finrank_inf_eq H.1 (U.1 ⊓ perpSubmodule ht d H.1)
     have hp := finrank_inf_perpSubmodule_panel ht hd H U
     rw [inf_panel_inf_perp ht H U, H.finrank_eq ht] at hmod; omega⟩
+
 private noncomputable def gateGenerator {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) : PolarGenerator ht d :=
   ⟨H.1 ⊔ (U.1 ⊓ perpSubmodule ht d H.1), isGenerator_gateGenerator ht hd H U⟩
+
 private lemma gateGenerator_mem_pencil {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) : gateGenerator ht hd H U ∈ dualPolarPencil ht d H :=
   (mem_dualPolarPencil ht d).mpr le_sup_left
+
 private lemma finrank_inf_gateGenerator {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) :
     Module.finrank F ↥(U.1 ⊓ (gateGenerator ht hd H U).1) =
@@ -292,6 +326,7 @@ private lemma finrank_inf_gateGenerator {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel
     ((gateGenerator ht hd H U).isSingular ht) (le_sup_left : H.1 ≤ _)
   rw [le_antisymm (inf_le_inf_left U.1 hle_perp) (le_inf inf_le_left le_sup_right),
     finrank_inf_perpSubmodule_panel ht hd H U]
+
 private lemma inf_eq_of_mem_dualPolarPencil_ne_gate {d : ℕ} (hd : 1 ≤ d) {H : PolarPanel ht d}
     {U W : PolarGenerator ht d} (hW : W ∈ dualPolarPencil ht d H)
     (hne : W ≠ gateGenerator ht hd H U) : U.1 ⊓ W.1 = U.1 ⊓ H.1 := by
@@ -306,11 +341,13 @@ private lemma inf_eq_of_mem_dualPolarPencil_ne_gate {d : ℕ} (hd : 1 ≤ d) {H 
   rw [finrank_inf_perpSubmodule_panel ht hd H U] at hlt
   have hle_dim := Submodule.finrank_mono hsub1
   exact (Submodule.eq_of_le_of_finrank_eq hsub1 (by omega)).symm
+
 /-- For `1 ≤ d`, every panel pencil meets every generator non-trivially. -/
 theorem exists_dualPolarPencil_inf_ne_bot {d : ℕ} (hd : 1 ≤ d) (H : PolarPanel ht d)
     (U : PolarGenerator ht d) : ∃ W ∈ dualPolarPencil ht d H, W.1 ⊓ U.1 ≠ ⊥ := by
   refine ⟨gateGenerator ht hd H U, gateGenerator_mem_pencil ht hd H U, fun hbot ↦ ?_⟩
   have h := finrank_inf_gateGenerator ht hd H U; rw [inf_comm, hbot, finrank_bot] at h; omega
+
 private lemma finrank_inf_le_add_one_of_adj {d : ℕ} {A B C : PolarGenerator ht d}
     (hadj : (dualPolarGraph ht d).Adj A B) :
     Module.finrank F ↥(B.1 ⊓ C.1) ≤ Module.finrank F ↥(A.1 ⊓ C.1) + 1 := by
@@ -320,12 +357,14 @@ private lemma finrank_inf_le_add_one_of_adj {d : ℕ} {A B C : PolarGenerator ht
   have hinf := Submodule.finrank_mono (le_inf (inf_le_left.trans inf_le_left)
     (inf_le_right.trans inf_le_right) : (A.1 ⊓ B.1) ⊓ (B.1 ⊓ C.1) ≤ A.1 ⊓ C.1)
   rw [dualPolarGraph_adj] at hadj; omega
+
 private lemma sub_finrank_inf_le_length_walk {d : ℕ} {X Y : PolarGenerator ht d}
     (w : (dualPolarGraph ht d).Walk X Y) : d - Module.finrank F ↥(X.1 ⊓ Y.1) ≤ w.length := by
   induction w with
   | @nil U => rw [inf_idem, U.finrank_eq ht, Nat.sub_self]; exact Nat.zero_le _
   | @cons _ _ C hadj _ ih =>
     have := finrank_inf_le_add_one_of_adj ht (C := C) hadj; simp only [Walk.length_cons]; omega
+
 private lemma exists_walk_dualPolarGraph_of_sub_eq {d : ℕ} :
     ∀ (k : ℕ) (X Y : PolarGenerator ht d),
       d - Module.finrank F ↥(X.1 ⊓ Y.1) = k → ∃ w : (dualPolarGraph ht d).Walk X Y, w.length = k
@@ -366,11 +405,13 @@ private lemma exists_walk_dualPolarGraph_of_sub_eq {d : ℕ} :
     have hge := Submodule.finrank_mono hle_inf; rw [hH_dim] at hge
     obtain ⟨w, hw⟩ := exists_walk_dualPolarGraph_of_sub_eq k X' Y (by omega)
     exact ⟨.cons ((dualPolarGraph_adj ht d).mpr (by omega)) w, by simp [hw]⟩
+
 /-- The dual polar graph `dualPolarGraph ht d` is connected for every rank `d : ℕ`. -/
 theorem connected_dualPolarGraph (d : ℕ) : (dualPolarGraph ht d).Connected := by
   let _ : Nonempty (PolarGenerator ht d) := ⟨⟨stdGenerator F t d, isGenerator_stdGenerator ht d⟩⟩
   exact Connected.mk fun X Y ↦
     let ⟨w, _⟩ := exists_walk_dualPolarGraph_of_sub_eq ht _ X Y rfl; ⟨w⟩
+
 /-- Extended shortest-path distance in `dualPolarGraph ht d`. -/
 @[simp, grind =]
 theorem edist_dualPolarGraph {d : ℕ} (X Y : PolarGenerator ht d) :
@@ -378,11 +419,13 @@ theorem edist_dualPolarGraph {d : ℕ} (X Y : PolarGenerator ht d) :
   refine le_antisymm ?_ (le_iInf fun w ↦ Nat.cast_le.mpr (sub_finrank_inf_le_length_walk ht w))
   obtain ⟨w, hw⟩ := exists_walk_dualPolarGraph_of_sub_eq ht _ X Y rfl
   exact (edist_le w).trans_eq (by simp [hw])
+
 /-- Shortest-path distance in `dualPolarGraph ht d`: `dist X Y = d - finrank (X ⊓ Y)`. -/
 @[simp, grind =]
 theorem dist_dualPolarGraph {d : ℕ} (X Y : PolarGenerator ht d) :
     (dualPolarGraph ht d).dist X Y = d - Module.finrank F ↥(X.1 ⊓ Y.1) := by
   rw [SimpleGraph.dist, edist_dualPolarGraph, ENat.toNat_natCast]
+
 /-- Extended diameter of `dualPolarGraph ht d` equals `d`. -/
 @[simp, grind =]
 theorem ediam_dualPolarGraph (d : ℕ) : (dualPolarGraph ht d).ediam = d := by
@@ -394,6 +437,7 @@ theorem ediam_dualPolarGraph (d : ℕ) : (dualPolarGraph ht d).ediam = d := by
       rw [edist_dualPolarGraph]; dsimp only [X₀, Y₀]
       rw [stdGenerator_inf_oppStdGenerator_eq_bot, finrank_bot, Nat.sub_zero]
     exact hed ▸ edist_le_ediam
+
 /-- Diameter of `dualPolarGraph ht d` equals `d`. -/
 @[simp, grind =]
 theorem diam_dualPolarGraph (d : ℕ) : (dualPolarGraph ht d).diam = d := by
@@ -406,51 +450,63 @@ section EnumerationsAndDistanceRegularity
 /-- Residue generator count $N_{\mathrm{rk}}(t, q) = \prod_{j=0}^{\mathrm{rk}-1}(q^e q^j + 1)$. -/
 @[expose] def dualPolarResidueCount (q qPowE rk : ℕ) : ℕ :=
   ∏ j ∈ Finset.range rk, (qPowE * q ^ j + 1)
+
 /-- Definitional expansion of `SimpleGraph.dualPolarResidueCount`. -/
 theorem dualPolarResidueCount_def (q qPowE rk : ℕ) :
     dualPolarResidueCount q qPowE rk = ∏ j ∈ Finset.range rk, (qPowE * q ^ j + 1) := rfl
+
 /-- At rank `0`, `dualPolarResidueCount q qPowE 0 = 1`. -/
 @[simp, grind =]
 theorem dualPolarResidueCount_zero (q qPowE : ℕ) : dualPolarResidueCount q qPowE 0 = 1 := by
   simp [dualPolarResidueCount]
+
 /-- Step identity for `dualPolarResidueCount`. -/
 theorem dualPolarResidueCount_succ (q qPowE rk : ℕ) :
     dualPolarResidueCount q qPowE (rk + 1) =
       dualPolarResidueCount q qPowE rk * (qPowE * q ^ rk + 1) := by
   simp [dualPolarResidueCount, Finset.prod_range_succ]
+
 /-- Distance-$i$ sphere size $k_i = (q^e)^i q^{\binom{i}{2}} \binom{d}{i}_q$ in
 $\Delta(t, d, q)$. -/
 @[expose] def dualPolarSphereCard (q qPowE d i : ℕ) : ℕ :=
   qPowE ^ i * q ^ i.choose 2 * qBinom q d i
+
 /-- Definitional expansion of `SimpleGraph.dualPolarSphereCard`. -/
 theorem dualPolarSphereCard_def (q qPowE d i : ℕ) :
     dualPolarSphereCard q qPowE d i = qPowE ^ i * q ^ i.choose 2 * qBinom q d i := rfl
+
 /-- Sphere `0` has cardinality `1`. -/
 @[simp, grind =]
 theorem dualPolarSphereCard_zero (q qPowE d : ℕ) : dualPolarSphereCard q qPowE d 0 = 1 := by
   simp [dualPolarSphereCard, qBinom_zero_right]
+
 /-- Antipodal sphere `d` has cardinality `(qPowE)^d * q^(d.choose 2)`. -/
 @[simp, grind =]
 theorem dualPolarSphereCard_self (q qPowE d : ℕ) :
     dualPolarSphereCard q qPowE d d = qPowE ^ d * q ^ d.choose 2 := by
   simp [dualPolarSphereCard, qBinom_self]
+
 /-- Out-of-range spheres (`d < i`) have cardinality `0`. -/
 @[simp, grind =]
 theorem dualPolarSphereCard_eq_zero_of_lt (q qPowE : ℕ) {d i : ℕ} (h : d < i) :
     dualPolarSphereCard q qPowE d i = 0 := by
   simp [dualPolarSphereCard, qBinom_eq_zero_of_lt q h]
+
 /-- Canonical intersection array of $\Delta(t, d, \mathbb{F}_q)$. -/
 @[expose] def dualPolarIntersectionArray (q qPowE d : ℕ) : IntersectionArray d where
   b i := qPowE * q ^ i.1 * qBinom q (d - i.1) 1
   c i := qBinom q (i.1 + 1) 1
+
 /-- Definitional expansion of `SimpleGraph.dualPolarIntersectionArray`. -/
 theorem dualPolarIntersectionArray_def (q qPowE d : ℕ) :
     dualPolarIntersectionArray q qPowE d =
       ⟨fun i ↦ qPowE * q ^ i.1 * qBinom q (d - i.1) 1, fun i ↦ qBinom q (i.1 + 1) 1⟩ := rfl
+
 /-- Forward parameter `b` of `dualPolarIntersectionArray`. -/
 @[simp, grind =]
 theorem dualPolarIntersectionArray_b (q qPowE d : ℕ) (i : Fin d) :
     (dualPolarIntersectionArray q qPowE d).b i = qPowE * q ^ i.1 * qBinom q (d - i.1) 1 := rfl
+
 /-- Backward parameter `c` of `dualPolarIntersectionArray`. -/
 @[simp, grind =]
 theorem dualPolarIntersectionArray_c (q qPowE d : ℕ) (i : Fin d) :
@@ -1254,24 +1310,29 @@ section ConcreteWitnesses
 theorem admissibleField_symplectic_zmod_two :
     ClassicalPolarType.symplectic.AdmissibleField (ZMod 2) :=
   ClassicalPolarType.admissibleField_iff.mpr (by decide)
+
 /-- `ZMod 2` is admissible for `parabolic`. -/
 theorem admissibleField_parabolic_zmod_two :
     ClassicalPolarType.parabolic.AdmissibleField (ZMod 2) :=
   ClassicalPolarType.admissibleField_iff.mpr (by decide)
+
 /-- `ZMod 2` is admissible for `hyperbolic`. -/
 theorem admissibleField_hyperbolic_zmod_two :
     ClassicalPolarType.hyperbolic.AdmissibleField (ZMod 2) :=
   ClassicalPolarType.admissibleField_iff.mpr (by decide)
+
 /-- Witness on $W(3, \mathbb{F}_2)$: total generator count $N_2 = 15$. -/
 theorem card_polarGenerator_symplectic_zmod_two :
     Fintype.card (PolarGenerator admissibleField_symplectic_zmod_two 2) = 15 := by
   rw [natCard_polarGenerator, dualPolarResidueCount_def, ZMod.card,
     ClassicalPolarType.qPowE_symplectic]; decide
+
 /-- Witness on $W(3, \mathbb{F}_2)$: every panel pencil has cardinality `3`. -/
 theorem card_dualPolarPencil_symplectic_zmod_two
     (H : PolarPanel admissibleField_symplectic_zmod_two 2) :
     (dualPolarPencil admissibleField_symplectic_zmod_two 2 H).card = 3 := by
   rw [card_dualPolarPencil _ (by decide), ZMod.card, ClassicalPolarType.qPowE_symplectic]
+
 /-- Witness on $W(3, \mathbb{F}_2)$: every generator has `8` opposite generators ($k_2 = 8$). -/
 theorem card_opposite_generators_symplectic_zmod_two
     (U : PolarGenerator admissibleField_symplectic_zmod_two 2)
@@ -1280,9 +1341,11 @@ theorem card_opposite_generators_symplectic_zmod_two
     (Finset.univ.filter fun W ↦
       (dualPolarGraph admissibleField_symplectic_zmod_two 2).dist U W = 2).card = 8 := by
   rw [card_opposite_generators, ZMod.card, ClassicalPolarType.qPowE_symplectic]; decide
+
 /-- Witness on parabolic $Q(4, \mathbb{F}_2)$: exact diameter equals `2`. -/
 theorem diam_dualPolarGraph_parabolic_zmod_two :
     (dualPolarGraph admissibleField_parabolic_zmod_two 2).diam = 2 := diam_dualPolarGraph _ 2
+
 /-- Witness on hyperbolic $Q^+(3, \mathbb{F}_2)$: total generator count $N_2 = 6$. -/
 theorem card_polarGenerator_hyperbolic_zmod_two :
     Fintype.card (PolarGenerator admissibleField_hyperbolic_zmod_two 2) = 6 := by

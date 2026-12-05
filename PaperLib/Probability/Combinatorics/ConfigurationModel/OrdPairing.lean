@@ -55,12 +55,14 @@ structure ExplorationState {V : Type*} (d : V → ℕ) where
 /-- Remaining unpaired stub count `|living| + 1_{inHand ≠ none}`. -/
 def nRem {V : Type*} {d : V → ℕ} (st : ExplorationState d) : ℕ :=
   #st.living + if st.inHand.isSome then 1 else 0
+
 theorem nRem_def {V : Type*} {d : V → ℕ} (st : ExplorationState d) :
     nRem st = #st.living + if st.inHand.isSome then 1 else 0 := by rfl
 
 /-- Number of active stubs (living stubs incident to awake vertices, plus the stub in hand). -/
 def activeCount {V : Type*} [DecidableEq V] {d : V → ℕ} (st : ExplorationState d) : ℕ :=
   #(st.living.filter fun x ↦ x.1 ∈ st.awake) + if st.inHand.isSome then 1 else 0
+
 theorem activeCount_def {V : Type*} [DecidableEq V] {d : V → ℕ} (st : ExplorationState d) :
     activeCount st =
       #(st.living.filter fun x ↦ x.1 ∈ st.awake) + if st.inHand.isSome then 1 else 0 := by rfl
@@ -216,16 +218,20 @@ def runExplore (d : V → ℕ) (v₀ : V) {m : ℕ} (ord : StubOrder d m) : ℕ 
   | 0 => initState d v₀
   | r + 1 =>
     if h : r < 2 * m then stepState (runExplore d v₀ ord r) (ord ⟨r, h⟩) else runExplore d v₀ ord r
+
 @[simp] theorem runExplore_zero (d : V → ℕ) (v₀ : V) {m : ℕ} (ord : StubOrder d m) :
     runExplore d v₀ ord 0 = initState d v₀ := by rfl
+
 theorem runExplore_succ (d : V → ℕ) (v₀ : V) {m : ℕ} (ord : StubOrder d m) (r : ℕ) :
     runExplore d v₀ ord (r + 1) =
       if h : r < 2 * m then stepState (runExplore d v₀ ord r) (ord ⟨r, h⟩)
       else runExplore d v₀ ord r := by rfl
+
 theorem runExplore_succ_of_lt (d : V → ℕ) (v₀ : V) {m : ℕ} (ord : StubOrder d m) {r : ℕ}
     (hr : r < 2 * m) :
     runExplore d v₀ ord (r + 1) = stepState (runExplore d v₀ ord r) (ord ⟨r, hr⟩) := by
   rw [runExplore_succ]; simp only [hr, ↓reduceDIte]
+
 theorem runExplore_succ_of_le (d : V → ℕ) (v₀ : V) {m : ℕ} (ord : StubOrder d m) {r : ℕ}
     (hr : 2 * m ≤ r) : runExplore d v₀ ord (r + 1) = runExplore d v₀ ord r := by
   rw [runExplore_succ]; simp only [Nat.not_lt.mpr hr, ↓reduceDIte]
@@ -236,6 +242,7 @@ variable {d : V → ℕ} {m : ℕ}
 /-- Predicate asserting that rank `r` performs a genuine pairing step. -/
 def isPairStep (ord : StubOrder d m) (v₀ : V) (r : ℕ) : Prop :=
   ∃ h : r < 2 * m, ord ⟨r, h⟩ ∈ (runExplore d v₀ ord r).living
+
 theorem isPairStep_iff (ord : StubOrder d m) (v₀ : V) (r : ℕ) :
     isPairStep ord v₀ r ↔ ∃ h : r < 2 * m, ord ⟨r, h⟩ ∈ (runExplore d v₀ ord r).living := by rfl
 
@@ -246,6 +253,7 @@ def awakeMid (v₀ : V) (ord : StubOrder d m) (r : ℕ) : Finset V :=
       insert (ord ⟨r, h⟩).1 (runExplore d v₀ ord r).awake
     else (runExplore d v₀ ord r).awake
   else (runExplore d v₀ ord r).awake
+
 theorem awakeMid_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     awakeMid v₀ ord r = if h : r < 2 * m then
       if ord ⟨r, h⟩ ∈ (runExplore d v₀ ord r).living then
@@ -257,6 +265,7 @@ theorem awakeMid_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
 def livingMid (v₀ : V) (ord : StubOrder d m) (r : ℕ) : Finset (Stub d) :=
   if h : r < 2 * m then (runExplore d v₀ ord r).living.erase (ord ⟨r, h⟩)
   else (runExplore d v₀ ord r).living
+
 theorem livingMid_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     livingMid v₀ ord r = if h : r < 2 * m then (runExplore d v₀ ord r).living.erase (ord ⟨r, h⟩)
       else (runExplore d v₀ ord r).living := by rfl
@@ -266,6 +275,7 @@ def isCompEnd (v₀ : V) (ord : StubOrder d m) (r : ℕ) : Prop :=
   ∃ h : r < 2 * m, ord ⟨r, h⟩ ∈ (runExplore d v₀ ord r).living ∧
     ((runExplore d v₀ ord r).living.erase (ord ⟨r, h⟩)).filter
       (fun x ↦ x.1 ∈ insert (ord ⟨r, h⟩).1 (runExplore d v₀ ord r).awake) = ∅
+
 theorem isCompEnd_iff (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     isCompEnd v₀ ord r ↔ ∃ h : r < 2 * m, ord ⟨r, h⟩ ∈ (runExplore d v₀ ord r).living ∧
       ((runExplore d v₀ ord r).living.erase (ord ⟨r, h⟩)).filter
@@ -499,6 +509,7 @@ def configOfOrd (hm : degreeSequenceSum d = 2 * m) (v₀ : V) (ord : StubOrder d
     Configuration d :=
   FixedPointFreeInvolution.ofFun (runExplore d v₀ ord (2 * m)).partner
     (runExplore_stateInv v₀ ord le_rfl).partner_inv (runExplore_end hm v₀ ord).2.2.2
+
 @[simp] theorem configOfOrd_apply (hm : degreeSequenceSum d = 2 * m)
     (v₀ : V) (ord : StubOrder d m) (s : Stub d) :
     configOfOrd hm v₀ ord s = (runExplore d v₀ ord (2 * m)).partner s := by rfl
@@ -927,6 +938,7 @@ theorem comp_of_active_interval (hm : degreeSequenceSum d = 2 * m)
 /-- Unperturbed active-stub difference `nRem(r) - unpertStubCount(r)` in `ℤ`. -/
 def unpertActive (v₀ : V) (ord : StubOrder d m) (r : ℕ) : ℤ :=
   (nRem (runExplore d v₀ ord r) : ℤ) - (unpertStubCount ord r : ℤ)
+
 theorem unpertActive_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     unpertActive v₀ ord r = (nRem (runExplore d v₀ ord r) : ℤ) - (unpertStubCount ord r : ℤ) := by
   rfl
@@ -934,6 +946,7 @@ theorem unpertActive_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
 /-- Awake vertices all of whose stubs still have rank at least `r`. -/
 def excessAwake (v₀ : V) (ord : StubOrder d m) (r : ℕ) : Finset V :=
   (runExplore d v₀ ord r).awake.filter fun v ↦ ∀ i : Fin (d v), r ≤ (ord.symm ⟨v, i⟩).1
+
 theorem excessAwake_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     excessAwake v₀ ord r =
       (runExplore d v₀ ord r).awake.filter fun v ↦ ∀ i : Fin (d v), r ≤ (ord.symm ⟨v, i⟩).1 := by
@@ -941,18 +954,21 @@ theorem excessAwake_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
 
 /-- Total stub count of `excessAwake` vertices at rank `r`. -/
 def excessStubs (v₀ : V) (ord : StubOrder d m) (r : ℕ) : ℕ := ∑ v ∈ excessAwake v₀ ord r, d v
+
 theorem excessStubs_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     excessStubs v₀ ord r = ∑ v ∈ excessAwake v₀ ord r, d v := by rfl
 
 /-- Mid-step awake vertices all of whose stubs have rank at least `r + 1`. -/
 def excessAwakeMid (v₀ : V) (ord : StubOrder d m) (r : ℕ) : Finset V :=
   (awakeMid v₀ ord r).filter fun v ↦ ∀ i : Fin (d v), r + 1 ≤ (ord.symm ⟨v, i⟩).1
+
 theorem excessAwakeMid_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     excessAwakeMid v₀ ord r =
       (awakeMid v₀ ord r).filter fun v ↦ ∀ i : Fin (d v), r + 1 ≤ (ord.symm ⟨v, i⟩).1 := by rfl
 
 /-- Total stub count of `excessAwakeMid` vertices at rank `r`. -/
 def excessStubsMid (v₀ : V) (ord : StubOrder d m) (r : ℕ) : ℕ := ∑ v ∈ excessAwakeMid v₀ ord r, d v
+
 theorem excessStubsMid_def (v₀ : V) (ord : StubOrder d m) (r : ℕ) :
     excessStubsMid v₀ ord r = ∑ v ∈ excessAwakeMid v₀ ord r, d v := by rfl
 

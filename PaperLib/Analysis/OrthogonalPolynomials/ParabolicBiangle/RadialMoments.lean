@@ -48,6 +48,7 @@ open scoped Topology ENNReal Polynomial RealInnerProductSpace
 namespace PaperLib.ParabolicBiangle
 
 private abbrev JB := Polynomial.jacobiBetaConst
+
 private abbrev GW := Polynomial.gegenbauerWeightConst
 
 section MomentsAndPolynomialReduction

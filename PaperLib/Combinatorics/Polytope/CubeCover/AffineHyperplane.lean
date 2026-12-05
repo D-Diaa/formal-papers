@@ -71,8 +71,10 @@ variable {K V P : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [AddTors
 submodule `H.direction` is a coatom in `Submodule K V`. -/
 @[expose] def IsHyperplane (H : AffineSubspace K P) : Prop :=
   (H : Set P).Nonempty ∧ IsCoatom H.direction
+
 lemma isHyperplane_def (H : AffineSubspace K P) :
     IsHyperplane H = ((H : Set P).Nonempty ∧ IsCoatom H.direction) := rfl
+
 @[simp, grind =] lemma isHyperplane_iff (H : AffineSubspace K P) :
     IsHyperplane H ↔ (H : Set P).Nonempty ∧ IsCoatom H.direction := Iff.rfl
 
@@ -152,8 +154,10 @@ this is an affine hyperplane with normal vector `a`. -/
   smul_vsub_vadd_mem' t p₁ p₂ p₃ h₁ h₂ h₃ := by
     change ⟪a, t • (p₁ - p₂) + p₃⟫ = b
     rw [inner_add_right, inner_smul_right, inner_sub_right, h₁, h₂, h₃]; ring
+
 lemma innerEqHyperplane_def (a : E) (b : ℝ) :
     (innerEqHyperplane a b : Set E) = {x : E | ⟪a, x⟫ = b} := rfl
+
 @[simp, grind =] lemma mem_innerEqHyperplane_iff {a x : E} {b : ℝ} :
     x ∈ innerEqHyperplane a b ↔ ⟪a, x⟫ = b := Iff.rfl
 
@@ -216,8 +220,10 @@ lemma innerEqHyperplane_eq_iff {a : E} (ha : a ≠ 0) {b₁ b₂ : ℝ} :
 `H = innerEqHyperplane a b` for some `b : ℝ`. -/
 @[expose] def IsNormalVec (H : AffineSubspace ℝ E) (a : E) : Prop :=
   a ≠ 0 ∧ ∃ b : ℝ, H = innerEqHyperplane a b
+
 lemma isNormalVec_def (H : AffineSubspace ℝ E) (a : E) :
     IsNormalVec H a = (a ≠ 0 ∧ ∃ b : ℝ, H = innerEqHyperplane a b) := rfl
+
 @[grind =] lemma isNormalVec_iff {H : AffineSubspace ℝ E} {a : E} :
     IsNormalVec H a ↔ a ≠ 0 ∧ ∃ b : ℝ, H = innerEqHyperplane a b := Iff.rfl
 
@@ -311,7 +317,9 @@ variable {ι : Type*}
 
 /-- Canonical embedding of Boolean configurations `x : ι → Bool` into `EuclideanSpace ℝ ι`. -/
 @[expose] def euclidVertex (x : ι → Bool) : EuclideanSpace ℝ ι := WithLp.toLp 2 (vertex x)
+
 lemma euclidVertex_def (x : ι → Bool) : euclidVertex x = WithLp.toLp 2 (vertex x) := rfl
+
 @[simp, grind =] lemma euclidVertex_apply (x : ι → Bool) (i : ι) :
     euclidVertex x i = if x i then 1 else 0 := rfl
 
@@ -344,8 +352,10 @@ private lemma inner_single_left [Fintype ι] [DecidableEq ι] (i : ι) (c : ℝ)
 /-- The set `{0, 1}^ι` of Boolean hypercube vertices inside `EuclideanSpace ℝ ι`. -/
 @[expose] def hypercubeVertices (ι : Type*) : Set (EuclideanSpace ℝ ι) :=
   {v | ∀ i, v i = 0 ∨ v i = 1}
+
 lemma hypercubeVertices_def (ι : Type*) :
     hypercubeVertices ι = {v | ∀ i, v i = 0 ∨ v i = 1} := rfl
+
 @[grind =] lemma mem_hypercubeVertices_iff {v : EuclideanSpace ℝ ι} :
     v ∈ hypercubeVertices ι ↔ ∀ i, v i = 0 ∨ v i = 1 := Iff.rfl
 
@@ -371,8 +381,10 @@ lemma mem_hypercubeVertices_iff_isBoolVec {v : EuclideanSpace ℝ ι} :
 /-- Finite coordinate support `{i : ι | a i ≠ 0}` of a vector `a : EuclideanSpace ℝ ι`. -/
 @[expose] noncomputable def vecSupport [Fintype ι] (a : EuclideanSpace ℝ ι) : Finset ι := by
   classical exact Finset.univ.filter fun i ↦ a i ≠ 0
+
 lemma vecSupport_def [Fintype ι] (a : EuclideanSpace ℝ ι) :
     vecSupport a = by classical exact Finset.univ.filter fun i ↦ a i ≠ 0 := rfl
+
 @[simp, grind =] lemma mem_vecSupport_iff [Fintype ι] {a : EuclideanSpace ℝ ι} {i : ι} :
     i ∈ vecSupport a ↔ a i ≠ 0 := by classical simp [vecSupport_def]
 
@@ -389,8 +401,10 @@ lemma coe_vecSupport [Fintype ι] (a : EuclideanSpace ℝ ι) :
 /-- Coordinate flip of `v : EuclideanSpace ℝ ι` at index `i`, replacing `v i` by `1 - v i`. -/
 @[expose] noncomputable def flipCoord (v : EuclideanSpace ℝ ι) (i : ι) : EuclideanSpace ℝ ι := by
   classical exact WithLp.toLp 2 (Function.update v.ofLp i (1 - v i))
+
 lemma flipCoord_def (v : EuclideanSpace ℝ ι) (i : ι) :
     flipCoord v i = by classical exact WithLp.toLp 2 (Function.update v.ofLp i (1 - v i)) := rfl
+
 @[simp] lemma flipCoord_apply_self (v : EuclideanSpace ℝ ι) (i : ι) :
     flipCoord v i i = 1 - v i := by
   classical change Function.update v.ofLp i (1 - v i) i = 1 - v i; simp
@@ -450,8 +464,10 @@ variable {ι : Type*} [Fintype ι]
 normal vector `a` to `H` satisfies `a i ≠ 0`. -/
 @[expose] def HasNonzeroNormalCoord (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) (i : ι) : Prop :=
   ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ a i ≠ 0
+
 lemma hasNonzeroNormalCoord_def (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) (i : ι) :
     HasNonzeroNormalCoord H i = (∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ a i ≠ 0) := rfl
+
 @[grind =] lemma hasNonzeroNormalCoord_iff
     {H : AffineSubspace ℝ (EuclideanSpace ℝ ι)} {i : ι} :
     HasNonzeroNormalCoord H i ↔ ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ a i ≠ 0 := Iff.rfl
@@ -518,9 +534,11 @@ theorem hasNonzeroNormalCoord_iff_not_segment_subset
 every `H ∈ ℋ` is an affine hyperplane and their union covers `hypercubeVertices ι`. -/
 @[expose] def IsAffineCubeCover (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) : Prop :=
   (∀ H ∈ ℋ, IsHyperplane H) ∧ ∀ v ∈ hypercubeVertices ι, ∃ H ∈ ℋ, v ∈ H
+
 lemma isAffineCubeCover_def (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) :
     IsAffineCubeCover ℋ =
       ((∀ H ∈ ℋ, IsHyperplane H) ∧ ∀ v ∈ hypercubeVertices ι, ∃ H ∈ ℋ, v ∈ H) := rfl
+
 @[grind =] lemma isAffineCubeCover_iff
     {ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))} :
     IsAffineCubeCover ℋ ↔
@@ -568,9 +586,11 @@ theorem exists_isAffineCubeCover_card_two [Nonempty ι] :
 every `H ∈ ℋ` has nonzero normal coordinate in every direction `i : ι`. -/
 @[expose] def IsSkewCubeCover (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) : Prop :=
   IsAffineCubeCover ℋ ∧ ∀ H ∈ ℋ, ∀ i : ι, HasNonzeroNormalCoord H i
+
 lemma isSkewCubeCover_def (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) :
     IsSkewCubeCover ℋ =
       (IsAffineCubeCover ℋ ∧ ∀ H ∈ ℋ, ∀ i : ι, HasNonzeroNormalCoord H i) := rfl
+
 @[grind =] lemma isSkewCubeCover_iff
     {ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))} :
     IsSkewCubeCover ℋ ↔
@@ -628,9 +648,11 @@ variable {ι : Type*}
 `hypercubeVertices ι` and they differ in a unique coordinate `i : ι`. -/
 @[expose] def IsHypercubeEdge (v v' : EuclideanSpace ℝ ι) : Prop :=
   v ∈ hypercubeVertices ι ∧ v' ∈ hypercubeVertices ι ∧ ∃! i : ι, v i ≠ v' i
+
 lemma isHypercubeEdge_def (v v' : EuclideanSpace ℝ ι) :
     IsHypercubeEdge v v' =
       (v ∈ hypercubeVertices ι ∧ v' ∈ hypercubeVertices ι ∧ ∃! i : ι, v i ≠ v' i) := rfl
+
 @[grind =] lemma isHypercubeEdge_iff {v v' : EuclideanSpace ℝ ι} :
     IsHypercubeEdge v v' ↔
       v ∈ hypercubeVertices ι ∧ v' ∈ hypercubeVertices ι ∧ ∃! i : ι, v i ≠ v' i := Iff.rfl
@@ -678,8 +700,10 @@ variable {ι : Type*} [Fintype ι]
 @[expose] def SlicesEdge (H : AffineSubspace ℝ (EuclideanSpace ℝ ι))
     (v v' : EuclideanSpace ℝ ι) : Prop :=
   ∃! x : EuclideanSpace ℝ ι, x ∈ openSegment ℝ v v' ∧ x ∈ H
+
 lemma slicesEdge_def (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) (v v' : EuclideanSpace ℝ ι) :
     SlicesEdge H v v' = ∃! x : EuclideanSpace ℝ ι, x ∈ openSegment ℝ v v' ∧ x ∈ H := rfl
+
 @[grind =] lemma slicesEdge_iff
     {H : AffineSubspace ℝ (EuclideanSpace ℝ ι)} {v v' : EuclideanSpace ℝ ι} :
     SlicesEdge H v v' ↔ ∃! x : EuclideanSpace ℝ ι, x ∈ openSegment ℝ v v' ∧ x ∈ H := Iff.rfl
@@ -783,9 +807,11 @@ an affine hyperplane and every hypercube edge is sliced by at least one `H ∈ �
 @[expose] def SlicesAllEdges (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) : Prop :=
   (∀ H ∈ ℋ, IsHyperplane H) ∧
     ∀ v v' : EuclideanSpace ℝ ι, IsHypercubeEdge v v' → ∃ H ∈ ℋ, SlicesEdge H v v'
+
 lemma slicesAllEdges_def (ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))) :
     SlicesAllEdges ℋ = ((∀ H ∈ ℋ, IsHyperplane H) ∧
       ∀ v v' : EuclideanSpace ℝ ι, IsHypercubeEdge v v' → ∃ H ∈ ℋ, SlicesEdge H v v') := rfl
+
 @[grind =] lemma slicesAllEdges_iff
     {ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ ι))} :
     SlicesAllEdges ℋ ↔ (∀ H ∈ ℋ, IsHyperplane H) ∧
@@ -870,8 +896,10 @@ theorem two_le_card_of_slicesAllEdges (hι : 2 ≤ Fintype.card ι)
 satisfying `0 ≤ a i` for every `i : ι`. -/
 @[expose] def HasNonnegNormal (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) : Prop :=
   ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, 0 ≤ a i
+
 lemma hasNonnegNormal_def (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) :
     HasNonnegNormal H = (∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, 0 ≤ a i) := rfl
+
 @[grind =] lemma hasNonnegNormal_iff {H : AffineSubspace ℝ (EuclideanSpace ℝ ι)} :
     HasNonnegNormal H ↔ ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, 0 ≤ a i := Iff.rfl
 
@@ -929,9 +957,11 @@ theorem card_le_card_of_hasNonnegNormal_slicesAllEdges
 every coordinate is an integer. -/
 @[expose] def HasIntNormal (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) : Prop :=
   ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, ∃ z : ℤ, a i = (z : ℝ)
+
 lemma hasIntNormal_def (H : AffineSubspace ℝ (EuclideanSpace ℝ ι)) :
     HasIntNormal H =
       (∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, ∃ z : ℤ, a i = (z : ℝ)) := rfl
+
 @[grind =] lemma hasIntNormal_iff {H : AffineSubspace ℝ (EuclideanSpace ℝ ι)} :
     HasIntNormal H ↔
       ∃ a : EuclideanSpace ℝ ι, IsNormalVec H a ∧ ∀ i : ι, ∃ z : ℤ, a i = (z : ℝ) := Iff.rfl
@@ -1054,10 +1084,12 @@ section Conjecture
 @[expose] def EdgeSlicingLinearConjectureFor (c : ℝ) (n : ℕ) : Prop :=
   ∀ ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))),
     SlicesAllEdges ℋ → c * (n : ℝ) ≤ (ℋ.card : ℝ)
+
 lemma edgeSlicingLinearConjectureFor_def (c : ℝ) (n : ℕ) :
     EdgeSlicingLinearConjectureFor c n =
       (∀ ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))),
         SlicesAllEdges ℋ → c * (n : ℝ) ≤ (ℋ.card : ℝ)) := rfl
+
 @[grind =] lemma edgeSlicingLinearConjectureFor_iff {c : ℝ} {n : ℕ} :
     EdgeSlicingLinearConjectureFor c n ↔
       ∀ ℋ : Finset (AffineSubspace ℝ (EuclideanSpace ℝ (Fin n))),
@@ -1067,9 +1099,11 @@ lemma edgeSlicingLinearConjectureFor_def (c : ℝ) (n : ℕ) :
 that slicing all edges of `[0, 1]^n` requires at least `c * n` affine hyperplanes for every `n`. -/
 @[expose] def EdgeSlicingLinearConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, EdgeSlicingLinearConjectureFor c n
+
 lemma edgeSlicingLinearConjecture_def :
     EdgeSlicingLinearConjecture =
       (∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, EdgeSlicingLinearConjectureFor c n) := rfl
+
 @[grind =] lemma edgeSlicingLinearConjecture_iff :
     EdgeSlicingLinearConjecture ↔
       ∃ c : ℝ, 0 < c ∧ ∀ n : ℕ, EdgeSlicingLinearConjectureFor c n := Iff.rfl

@@ -206,11 +206,13 @@ theorem IsQuadBounded.inf {f g : Set.Ici (0 : ℝ) → ℝ} (hf : IsQuadBounded 
 
 /-- `HasQuadLimit` holds for the zero function. -/
 theorem hasQuadLimit_zero : HasQuadLimit (0 : Set.Ici (0 : ℝ) → ℝ) := ⟨0, by simp⟩
+
 /-- `HasQuadLimit` is closed under addition. -/
 theorem HasQuadLimit.add {f g : Set.Ici (0 : ℝ) → ℝ} (hf : HasQuadLimit f)
     (hg : HasQuadLimit g) : HasQuadLimit (f + g) := by
   obtain ⟨ℓ₁, h₁⟩ := hf; obtain ⟨ℓ₂, h₂⟩ := hg
   exact ⟨ℓ₁ + ℓ₂, (h₁.add h₂).congr fun x ↦ by simp [Pi.add_apply, add_div]⟩
+
 /-- `HasQuadLimit` is closed under scalar multiplication. -/
 theorem HasQuadLimit.smul {f : Set.Ici (0 : ℝ) → ℝ} (c : ℝ) (hf : HasQuadLimit f) :
     HasQuadLimit (c • f) := by
@@ -311,12 +313,16 @@ instance : SMul ℝ QuadWeightedSpace where
 
 @[simp, grind =]
 theorem zero_apply (x : Set.Ici (0 : ℝ)) : (0 : QuadWeightedSpace) x = 0 := rfl
+
 @[simp, grind =]
 theorem add_apply (f g : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) : (f + g) x = f x + g x := rfl
+
 @[simp, grind =]
 theorem neg_apply (f : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) : (-f) x = -f x := rfl
+
 @[simp, grind =]
 theorem sub_apply (f g : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) : (f - g) x = f x - g x := rfl
+
 @[simp, grind =]
 theorem smul_apply (c : ℝ) (f : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) :
     (c • f) x = c * f x := rfl
@@ -466,8 +472,10 @@ def sq : QuadWeightedSpace where
 
 @[simp, grind =]
 theorem one_apply (x : Set.Ici (0 : ℝ)) : one x = 1 := rfl
+
 @[simp, grind =]
 theorem id_apply (x : Set.Ici (0 : ℝ)) : id x = (x : ℝ) := rfl
+
 @[simp, grind =]
 theorem sq_apply (x : Set.Ici (0 : ℝ)) : sq x = (x : ℝ) ^ 2 := rfl
 
@@ -1209,6 +1217,7 @@ private noncomputable def shiftQuadOp (n : ℕ) : QuadWeightedSpace →ₚ[ℝ] 
   compQuadWeighted
     (fun k x ↦ ⟨(x : ℝ) + 1 / ((k : ℝ) + 1), add_nonneg x.2 (by positivity)⟩)
     (fun _ ↦ Continuous.subtype_mk (continuous_subtype_val.add continuous_const) _) n
+
 private lemma shiftQuadOp_apply (n : ℕ) (f : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) :
     shiftQuadOp n f x = ((1 + (x : ℝ) ^ 2) / (1 + ((x : ℝ) + 1 / ((n : ℝ) + 1)) ^ 2)) *
       f ⟨(x : ℝ) + 1 / ((n : ℝ) + 1), add_nonneg x.2 (by positivity)⟩ := rfl
@@ -1303,6 +1312,7 @@ private noncomputable def dilateQuadOp (n : ℕ) : QuadWeightedSpace →ₚ[ℝ]
   compQuadWeighted
     (fun k x ↦ ⟨(1 + 1 / ((k : ℝ) + 1)) * (x : ℝ), mul_nonneg (by positivity) x.2⟩)
     (fun _ ↦ Continuous.subtype_mk (continuous_const.mul continuous_subtype_val) _) n
+
 private lemma dilateQuadOp_apply (n : ℕ) (f : QuadWeightedSpace) (x : Set.Ici (0 : ℝ)) :
     dilateQuadOp n f x = ((1 + (x : ℝ) ^ 2) / (1 + ((1 + 1 / ((n : ℝ) + 1)) * (x : ℝ)) ^ 2)) *
       f ⟨(1 + 1 / ((n : ℝ) + 1)) * (x : ℝ), mul_nonneg (by positivity) x.2⟩ := rfl
@@ -1384,6 +1394,7 @@ private noncomputable def oscQuadFun : QuadWeightedSpace where
     rw [abs_mul, abs_of_pos (by positivity : 0 < 1 + (x : ℝ) ^ 2), one_mul]
     exact (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by positivity)).trans_eq
       (mul_one _)⟩
+
 private lemma oscQuadFun_apply (x : Set.Ici (0 : ℝ)) :
     oscQuadFun x = (1 + (x : ℝ) ^ 2) * Real.cos (Real.pi * (x : ℝ)) := rfl
 

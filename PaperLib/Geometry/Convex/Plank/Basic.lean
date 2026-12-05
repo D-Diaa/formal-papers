@@ -86,8 +86,11 @@ variable {E : Type*} [NormedAddCommGroup E]
 def width (P : Plank E) : ℝ := ‖P.crossNormal‖
 
 lemma width_def (P : Plank E) : P.width = ‖P.crossNormal‖ := rfl
+
 lemma width_pos (P : Plank E) : 0 < P.width := norm_pos_iff.mpr P.crossNormal_ne_zero
+
 lemma width_ne_zero (P : Plank E) : P.width ≠ 0 := P.width_pos.ne'
+
 lemma width_nonneg (P : Plank E) : 0 ≤ P.width := P.width_pos.le
 
 /-- Negating both the cross-normal vector and the shift leaves the geometric plank unchanged. -/
@@ -97,7 +100,9 @@ def negNormal (P : Plank E) : Plank E where
   crossNormal_ne_zero := neg_ne_zero.mpr P.crossNormal_ne_zero
 
 @[simp] lemma crossNormal_negNormal (P : Plank E) : P.negNormal.crossNormal = -P.crossNormal := rfl
+
 @[simp] lemma shift_negNormal (P : Plank E) : P.negNormal.shift = -P.shift := rfl
+
 @[simp] lemma width_negNormal (P : Plank E) : P.negNormal.width = P.width := by simp [width]
 
 variable [NormedSpace ℝ E]
@@ -667,6 +672,7 @@ lemma bangSet_def (C : Finset (Plank E)) :
     x ∈ bangSet C ↔ ∃ ε : C → Bool, bangPoint (fun P : C ↦ P.1) ε = x := Iff.rfl
 
 lemma nonempty_bangSet (C : Finset (Plank E)) : (bangSet C).Nonempty := nonempty_bangSetFamily _
+
 lemma finite_bangSet (C : Finset (Plank E)) : (bangSet C).Finite := finite_bangSetFamily _
 
 end BangModule

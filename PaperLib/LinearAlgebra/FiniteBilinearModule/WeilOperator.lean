@@ -147,6 +147,7 @@ def chargeConj : (A → ℂ) →ₗ[ℂ] (A → ℂ) where
   toFun f x := f (-x)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
 /-- Explicit function formula defining `chargeConj`. -/
 theorem chargeConj_def (f : A → ℂ) : A.chargeConj f = fun x ↦ f (-x) := by rfl
 

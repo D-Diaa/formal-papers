@@ -79,22 +79,33 @@ def j : SplitQuaternion R := ⟨0, 0, 1, 0⟩
 def k : SplitQuaternion R := ⟨0, 0, 0, 1⟩
 
 theorem i_def : (i : SplitQuaternion R) = ⟨0, 1, 0, 0⟩ := by rfl
+
 theorem j_def : (j : SplitQuaternion R) = ⟨0, 0, 1, 0⟩ := by rfl
+
 theorem k_def : (k : SplitQuaternion R) = ⟨0, 0, 0, 1⟩ := by rfl
 
 @[simp, grind =] theorem re_i : (i : SplitQuaternion R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_i : (i : SplitQuaternion R).imI = 1 := by rfl
+
 @[simp, grind =] theorem imJ_i : (i : SplitQuaternion R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imK_i : (i : SplitQuaternion R).imK = 0 := by rfl
 
 @[simp, grind =] theorem re_j : (j : SplitQuaternion R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_j : (j : SplitQuaternion R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_j : (j : SplitQuaternion R).imJ = 1 := by rfl
+
 @[simp, grind =] theorem imK_j : (j : SplitQuaternion R).imK = 0 := by rfl
 
 @[simp, grind =] theorem re_k : (k : SplitQuaternion R).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_k : (k : SplitQuaternion R).imI = 0 := by rfl
+
 @[simp, grind =] theorem imJ_k : (k : SplitQuaternion R).imJ = 0 := by rfl
+
 @[simp, grind =] theorem imK_k : (k : SplitQuaternion R).imK = 1 := by rfl
 
 /-- The pure (imaginary) part `⟨0, q.imI, q.imJ, q.imK⟩` of a split quaternion `q`. -/
@@ -107,9 +118,13 @@ theorem im_eq_quaternionAlgebra_im (q : SplitQuaternion R) :
     im q = QuaternionAlgebra.im q := by rfl
 
 @[simp, grind =] theorem re_im (q : SplitQuaternion R) : (im q).re = 0 := by rfl
+
 @[simp, grind =] theorem imI_im (q : SplitQuaternion R) : (im q).imI = q.imI := by rfl
+
 @[simp, grind =] theorem imJ_im (q : SplitQuaternion R) : (im q).imJ = q.imJ := by rfl
+
 @[simp, grind =] theorem imK_im (q : SplitQuaternion R) : (im q).imK = q.imK := by rfl
+
 @[simp, grind =] theorem im_idem (q : SplitQuaternion R) : im (im q) = im q := by rfl
 
 end BasisUnits
@@ -146,7 +161,9 @@ variable {R : Type*} [CommRing R]
 @[simp, grind =] theorem i_mul_k : (i : SplitQuaternion R) * k = -j := by ext <;> simp
 
 @[simp] theorem star_i : star (i : SplitQuaternion R) = -i := by ext <;> simp
+
 @[simp] theorem star_j : star (j : SplitQuaternion R) = -j := by ext <;> simp
+
 @[simp] theorem star_k : star (k : SplitQuaternion R) = -k := by ext <;> simp
 
 /-- Scalar coordinate of a product in `SplitQuaternion R`. -/
@@ -185,15 +202,25 @@ theorem normForm_apply_eq (q : SplitQuaternion R) :
   rw [normForm_apply_eq]; simp
 
 @[simp] theorem im_zero : im (0 : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem im_one : im (1 : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem im_coe (r : R) : im (r : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem im_i : im (i : SplitQuaternion R) = i := by ext <;> simp
+
 @[simp] theorem im_j : im (j : SplitQuaternion R) = j := by ext <;> simp
+
 @[simp] theorem im_k : im (k : SplitQuaternion R) = k := by ext <;> simp
+
 @[simp] theorem im_add (p q : SplitQuaternion R) : im (p + q) = im p + im q := by ext <;> simp
+
 @[simp] theorem im_neg (q : SplitQuaternion R) : im (-q) = -im q := by ext <;> simp
+
 @[simp] theorem im_sub (p q : SplitQuaternion R) : im (p - q) = im p - im q := by ext <;> simp
+
 @[simp] theorem im_smul (r : R) (q : SplitQuaternion R) : im (r • q) = r • im q := by ext <;> simp
+
 @[simp] theorem star_im (q : SplitQuaternion R) : star (im q) = -im q := by ext <;> simp
 
 /-- Every split quaternion decomposes as its scalar part plus its pure part `im q`. -/
@@ -232,22 +259,33 @@ def conjJ (q : SplitQuaternion R) : SplitQuaternion R := ⟨q.re, q.imI, -q.imJ,
 def conjK (q : SplitQuaternion R) : SplitQuaternion R := ⟨q.re, q.imI, q.imJ, -q.imK⟩
 
 theorem conjI_def (q : SplitQuaternion R) : conjI q = ⟨q.re, -q.imI, q.imJ, q.imK⟩ := by rfl
+
 theorem conjJ_def (q : SplitQuaternion R) : conjJ q = ⟨q.re, q.imI, -q.imJ, q.imK⟩ := by rfl
+
 theorem conjK_def (q : SplitQuaternion R) : conjK q = ⟨q.re, q.imI, q.imJ, -q.imK⟩ := by rfl
 
 @[simp, grind =] theorem re_conjI (q : SplitQuaternion R) : (conjI q).re = q.re := by rfl
+
 @[simp, grind =] theorem imI_conjI (q : SplitQuaternion R) : (conjI q).imI = -q.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjI (q : SplitQuaternion R) : (conjI q).imJ = q.imJ := by rfl
+
 @[simp, grind =] theorem imK_conjI (q : SplitQuaternion R) : (conjI q).imK = q.imK := by rfl
 
 @[simp, grind =] theorem re_conjJ (q : SplitQuaternion R) : (conjJ q).re = q.re := by rfl
+
 @[simp, grind =] theorem imI_conjJ (q : SplitQuaternion R) : (conjJ q).imI = q.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjJ (q : SplitQuaternion R) : (conjJ q).imJ = -q.imJ := by rfl
+
 @[simp, grind =] theorem imK_conjJ (q : SplitQuaternion R) : (conjJ q).imK = q.imK := by rfl
 
 @[simp, grind =] theorem re_conjK (q : SplitQuaternion R) : (conjK q).re = q.re := by rfl
+
 @[simp, grind =] theorem imI_conjK (q : SplitQuaternion R) : (conjK q).imI = q.imI := by rfl
+
 @[simp, grind =] theorem imJ_conjK (q : SplitQuaternion R) : (conjK q).imJ = q.imJ := by rfl
+
 @[simp, grind =] theorem imK_conjK (q : SplitQuaternion R) : (conjK q).imK = -q.imK := by rfl
 
 end Defs
@@ -269,35 +307,53 @@ variable {R : Type*} [CommRing R]
   ext <;> simp
 
 @[simp] theorem conjI_zero : conjI (0 : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem conjI_one : conjI (1 : SplitQuaternion R) = 1 := by ext <;> simp
+
 @[simp] theorem conjI_coe (r : R) : conjI (r : SplitQuaternion R) = r := by ext <;> simp
+
 @[simp] theorem conjI_add (p q : SplitQuaternion R) : conjI (p + q) = conjI p + conjI q := by
   ext <;> simp [add_comm]
+
 @[simp] theorem conjI_neg (q : SplitQuaternion R) : conjI (-q) = -conjI q := by ext <;> simp
+
 @[simp] theorem conjI_sub (p q : SplitQuaternion R) : conjI (p - q) = conjI p - conjI q := by
   ext <;> simp [sub_eq_add_neg]
+
 @[simp] theorem conjI_smul (r : R) (q : SplitQuaternion R) : conjI (r • q) = r • conjI q := by
   ext <;> simp
 
 @[simp] theorem conjJ_zero : conjJ (0 : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem conjJ_one : conjJ (1 : SplitQuaternion R) = 1 := by ext <;> simp
+
 @[simp] theorem conjJ_coe (r : R) : conjJ (r : SplitQuaternion R) = r := by ext <;> simp
+
 @[simp] theorem conjJ_add (p q : SplitQuaternion R) : conjJ (p + q) = conjJ p + conjJ q := by
   ext <;> simp [add_comm]
+
 @[simp] theorem conjJ_neg (q : SplitQuaternion R) : conjJ (-q) = -conjJ q := by ext <;> simp
+
 @[simp] theorem conjJ_sub (p q : SplitQuaternion R) : conjJ (p - q) = conjJ p - conjJ q := by
   ext <;> simp [sub_eq_add_neg]
+
 @[simp] theorem conjJ_smul (r : R) (q : SplitQuaternion R) : conjJ (r • q) = r • conjJ q := by
   ext <;> simp
 
 @[simp] theorem conjK_zero : conjK (0 : SplitQuaternion R) = 0 := by ext <;> simp
+
 @[simp] theorem conjK_one : conjK (1 : SplitQuaternion R) = 1 := by ext <;> simp
+
 @[simp] theorem conjK_coe (r : R) : conjK (r : SplitQuaternion R) = r := by ext <;> simp
+
 @[simp] theorem conjK_add (p q : SplitQuaternion R) : conjK (p + q) = conjK p + conjK q := by
   ext <;> simp [add_comm]
+
 @[simp] theorem conjK_neg (q : SplitQuaternion R) : conjK (-q) = -conjK q := by ext <;> simp
+
 @[simp] theorem conjK_sub (p q : SplitQuaternion R) : conjK (p - q) = conjK p - conjK q := by
   ext <;> simp [sub_eq_add_neg]
+
 @[simp] theorem conjK_smul (r : R) (q : SplitQuaternion R) : conjK (r • q) = r • conjK q := by
   ext <;> simp
 
@@ -491,8 +547,10 @@ theorem eq_zero_or_isElliptic_or_isHyperbolic_or_isParabolic (q : SplitQuaternio
     · exact Or.inr (Or.inr (Or.inl hneg))
 
 theorem not_isElliptic_zero : ¬ IsElliptic (0 : SplitQuaternion ℝ) := by simp [normForm_apply_eq]
+
 theorem not_isHyperbolic_zero : ¬ IsHyperbolic (0 : SplitQuaternion ℝ) := by
   simp [normForm_apply_eq]
+
 theorem not_isParabolic_zero : ¬ IsParabolic (0 : SplitQuaternion ℝ) := by simp
 
 theorem IsElliptic.ne_zero {q : SplitQuaternion ℝ} (hq : IsElliptic q) : q ≠ 0 := by
@@ -883,14 +941,18 @@ theorem normForm_eq_re_sq_add_pureNormSq (q : SplitQuaternion ℝ) :
   rw [normForm_apply_eq, pureNormSq_def]; ring
 
 @[simp] theorem pureNormSq_zero : pureNormSq (0 : SplitQuaternion ℝ) = 0 := by simp [pureNormSq_def]
+
 @[simp] theorem pureNormSq_coe (r : ℝ) : pureNormSq (r : SplitQuaternion ℝ) = 0 := by
   simp [pureNormSq_def]
+
 @[simp] theorem pureNormSq_im (q : SplitQuaternion ℝ) : pureNormSq (im q) = pureNormSq q := by
   simp [pureNormSq_def]
+
 @[simp] theorem pureNormSq_smul (r : ℝ) (q : SplitQuaternion ℝ) :
     pureNormSq (r • q) = r ^ 2 * pureNormSq q := by
   simp only [pureNormSq_def, QuaternionAlgebra.imI_smul, QuaternionAlgebra.imJ_smul,
     QuaternionAlgebra.imK_smul]; ring
+
 @[simp] theorem pureNormSq_coe_add (r : ℝ) (q : SplitQuaternion ℝ) :
     pureNormSq ((r : SplitQuaternion ℝ) + q) = pureNormSq q := by simp [pureNormSq_def]
 

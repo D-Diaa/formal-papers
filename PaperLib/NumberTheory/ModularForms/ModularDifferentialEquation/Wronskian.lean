@@ -134,6 +134,7 @@ private lemma normalizedDerivOfComplex_sum_smul {ι : Type*} (s : Finset ι) (c 
           MDifferentiable.const_smul (c i) (hg i (Finset.mem_insert_of_mem hi))),
       normalizedDerivOfComplex_smul _ _ (hg a (Finset.mem_insert_self a s)),
       ih (fun i hi ↦ hg i (Finset.mem_insert_of_mem hi))]
+
 private lemma iterate_normalizedDerivOfComplex_sum_smul {m : ℕ} {y : Fin (m + 1) → ℍ → ℂ}
     (hy : ∀ s, MDiff (y s)) (c : Fin (m + 1) → ℂ) (j : ℕ) :
     (normalizedDerivOfComplex)^[j] (∑ s, c s • y s) =
@@ -152,6 +153,7 @@ theorem wronskianMatrix_sum_smul {m : ℕ} {y : Fin (m + 1) → ℍ → ℂ}
     wronskianMatrix (fun t ↦ ∑ s, A s t • y s) τ = wronskianMatrix y τ * A := by
   ext j t; rw [wronskianMatrix_apply, iterate_normalizedDerivOfComplex_sum_smul hy]
   simp [wronskianMatrix_apply, Matrix.mul_apply, Finset.sum_apply, mul_comm]
+
 /-- Scalar change of columns multiplies `PaperLib.Derivative.wronskianDet` by the matrix
 determinant. -/
 theorem wronskianDet_sum_smul {m : ℕ} {y : Fin (m + 1) → ℍ → ℂ}
@@ -172,12 +174,14 @@ private lemma iterate_normalizedDerivOfComplex_eq_iteratedDeriv (g : ℍ → ℂ
       have hcoe := congrArg UpperHalfPlane.coe (ofComplex_apply_of_im_pos hw)
       simpa [Function.comp_apply, hcoe] using ih (ofComplex w)
     rw [hev.deriv_eq, deriv_const_mul_field, ← iteratedDeriv_succ, pow_succ']; ring
+
 private lemma differentiableOn_iteratedDeriv_of_isOpen {U : Set ℂ} (hU : IsOpen U)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g U) (j : ℕ) :
     DifferentiableOn ℂ (iteratedDeriv j g) U := by
   induction j with
   | zero => simpa using hg
   | succ j ih => rw [iteratedDeriv_succ]; exact ih.deriv hU
+
 private lemma differentiableOn_matrix_det {n : ℕ} {U : Set ℂ} {A : ℂ → Matrix (Fin n) (Fin n) ℂ}
     (hA : ∀ i j, DifferentiableOn ℂ (fun z ↦ A z i j) U) :
     DifferentiableOn ℂ (fun z ↦ (A z).det) U := by
@@ -191,6 +195,7 @@ private lemma differentiableOn_matrix_det {n : ℕ} {U : Set ℂ} {A : ℂ → M
     | empty => simp [differentiableOn_const]
     | insert a s ha ih => simpa [Finset.prod_insert ha] using (hA (σ a) a).fun_mul ih
   exact (hprod Finset.univ).const_mul ((Equiv.Perm.sign σ : ℤ) : ℂ)
+
 private lemma differentiableOn_adjugate_apply {n : ℕ} {U : Set ℂ}
     {A : ℂ → Matrix (Fin n) (Fin n) ℂ}
     (hA : ∀ i j, DifferentiableOn ℂ (fun z ↦ A z i j) U) (i j : Fin n) :
@@ -431,6 +436,7 @@ def quasiModularOrbitBasis (r : ℕ) (F : Fin (r + 1) → ℍ → ℂ) (s : Fin 
       ((r - (m : ℕ)).choose ((s : ℕ) - (m : ℕ)) : ℂ) *
         (2 * Real.pi * Complex.I)⁻¹ ^ (m : ℕ) * (τ : ℂ) ^ ((s : ℕ) - (m : ℕ)) * F m τ
     else 0
+
 /-- Pointwise evaluation formula for `PaperLib.ModularForm.quasiModularOrbitBasis`. -/
 @[grind =] theorem quasiModularOrbitBasis_apply (r : ℕ) (F : Fin (r + 1) → ℍ → ℂ)
     (s : Fin (r + 1)) (τ : ℍ) :
@@ -587,6 +593,7 @@ def symPowMatrix (r : ℕ) (γ : SL(2, ℤ)) : Matrix (Fin (r + 1)) (Fin (r + 1)
     (((Polynomial.C (γ 0 0 : ℂ) * Polynomial.X + Polynomial.C (γ 1 0 : ℂ)) ^ (s : ℕ) *
       (Polynomial.C (γ 0 1 : ℂ) * Polynomial.X +
         Polynomial.C (γ 1 1 : ℂ)) ^ (r - (s : ℕ))).coeff (t : ℕ))
+
 /-- Entrywise polynomial-coefficient formula for `PaperLib.ModularForm.symPowMatrix`. -/
 @[grind =] theorem symPowMatrix_apply (r : ℕ) (γ : SL(2, ℤ)) (s t : Fin (r + 1)) :
     symPowMatrix r γ s t =
@@ -750,6 +757,7 @@ private lemma det_symPowMatrix_neg_one (r : ℕ) :
     · rw [ite_eq_right (Fin.val_ne_of_ne (Ne.symm hst))]; simp [hst]
   rw [hmat, Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one, ← pow_mul]
   exact (Nat.even_mul_succ_self r).neg_one_pow
+
 private lemma det_symPowMatrix_T (r : ℕ) : (symPowMatrix r ModularGroup.T).det = 1 := by
   have h00 : (ModularGroup.T 0 0 : ℤ) = 1 := by decide
   have h10 : (ModularGroup.T 1 0 : ℤ) = 0 := by decide

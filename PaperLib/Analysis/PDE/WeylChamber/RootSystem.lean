@@ -44,11 +44,16 @@ private theorem hasOrthogonalProjection_span_singleton (α : E) :
 
 /-- The reflection hyperplane `H_α = (ℝ ∙ α)ᗮ` orthogonal to `α : E`. -/
 def weylWall (α : E) : Submodule ℝ E := (Submodule.span ℝ {α})ᗮ
+
 theorem weylWall_def (α : E) : weylWall α = (Submodule.span ℝ {α})ᗮ := rfl
+
 @[simp, grind =] theorem mem_weylWall_iff {α x : E} : x ∈ weylWall α ↔ ⟪x, α⟫_ℝ = 0 := by
   rw [weylWall_def, Submodule.mem_orthogonal_singleton_iff_inner_left]
+
 @[simp] theorem weylWall_zero : weylWall (0 : E) = ⊤ := by ext x; simp
+
 @[simp] theorem weylWall_neg (α : E) : weylWall (-α) = weylWall α := by ext x; simp
+
 theorem weylWall_ne_top {α : E} (hα : α ≠ 0) : weylWall α ≠ ⊤ := fun htop ↦
   hα <| inner_self_eq_zero.mp <| mem_weylWall_iff.mp <| htop ▸ Submodule.mem_top
 
@@ -58,37 +63,50 @@ instance instHasOrthogonalProjectionWeylWall (α : E) : (weylWall α).HasOrthogo
 
 /-- The orthogonal reflection `s_α : E ≃ₗᵢ[ℝ] E` across `weylWall α`. -/
 def weylReflection (α : E) : E ≃ₗᵢ[ℝ] E := (weylWall α).reflection
+
 theorem weylReflection_def (α : E) : weylReflection α = (weylWall α).reflection := rfl
+
 @[simp, grind =] theorem weylReflection_apply (α x : E) :
     weylReflection α x = x - (2 * ⟪α, x⟫_ℝ / ‖α‖ ^ 2) • α := by
   have := hasOrthogonalProjection_span_singleton α; dsimp only [weylReflection, weylWall]
   rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
   simp only [RCLike.ofReal_real_eq_id, id_eq]; rw [neg_sub, two_smul, ← add_smul]; congr 2; ring
+
 @[simp] theorem weylReflection_symm (α : E) : (weylReflection α).symm = weylReflection α :=
   Submodule.reflection_symm
+
 @[simp] theorem weylReflection_inv (α : E) : (weylReflection α)⁻¹ = weylReflection α :=
   Submodule.reflection_inv
+
 @[simp] theorem weylReflection_self (α : E) : weylReflection α * weylReflection α = 1 :=
   Submodule.reflection_mul_reflection (weylWall α)
+
 theorem weylReflection_weylReflection (α x : E) : weylReflection α (weylReflection α x) = x :=
   Submodule.reflection_reflection (weylWall α) x
+
 theorem weylReflection_involutive (α : E) : Function.Involutive (weylReflection α) :=
   weylReflection_weylReflection α
+
 /-- Reflecting `α` across `weylWall α` negates `α`. -/
 theorem weylReflection_apply_self {α : E} : weylReflection α α = -α := by
   have := hasOrthogonalProjection_span_singleton α; dsimp only [weylReflection, weylWall]
   exact Submodule.reflection_orthogonalComplement_singleton_eq_neg α
+
 theorem weylReflection_eq_self_iff {α x : E} : weylReflection α x = x ↔ ⟪x, α⟫_ℝ = 0 := by
   rw [weylReflection_def, Submodule.reflection_eq_self_iff, mem_weylWall_iff]
+
 @[simp] theorem weylReflection_zero : weylReflection (0 : E) = 1 := by ext x; simp
+
 @[simp] theorem weylReflection_neg (α : E) : weylReflection (-α) = weylReflection α := by
   ext x; simp [inner_neg_left, smul_neg, neg_div]
+
 /-- If `α ≠ 0`, then `weylReflection α` is not the identity isometry. -/
 theorem weylReflection_ne_one {α : E} (hα : α ≠ 0) : weylReflection α ≠ 1 := fun h1 ↦ by
   have hself : weylReflection α α = α := by simpa using DFunLike.congr_fun h1 α
   rw [weylReflection_apply_self] at hself
   have htwo : (2 : ℝ) • α = 0 := by rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hself.symm
   exact hα ((smul_eq_zero.mp htwo).resolve_left two_ne_zero)
+
 /-- Conjugating `weylReflection α` by `u : E ≃ₗᵢ[ℝ] E` gives `weylReflection (u α)`. -/
 theorem weylReflection_apply_linearIsometryEquiv (u : E ≃ₗᵢ[ℝ] E) (α : E) :
     weylReflection (u α) = u * weylReflection α * u⁻¹ := by
@@ -119,49 +137,64 @@ reflection `weylReflection α` (`α ∈ R`). -/
 def IsFiniteEuclideanRootSystem (R : Set E) : Prop :=
   R.Finite ∧ (0 : E) ∉ R ∧ (∀ α ∈ R, R ∩ (Submodule.span ℝ {α} : Set E) = {α, -α}) ∧
     (∀ α ∈ R, weylReflection α '' R = R)
+
 theorem isFiniteEuclideanRootSystem_def (R : Set E) :
     IsFiniteEuclideanRootSystem R = (R.Finite ∧ (0 : E) ∉ R ∧
       (∀ α ∈ R, R ∩ (Submodule.span ℝ {α} : Set E) = {α, -α}) ∧
       (∀ α ∈ R, weylReflection α '' R = R)) := rfl
+
 @[simp, grind =] theorem isFiniteEuclideanRootSystem_iff {R : Set E} :
     IsFiniteEuclideanRootSystem R ↔ R.Finite ∧ (0 : E) ∉ R ∧
       (∀ α ∈ R, R ∩ (Submodule.span ℝ {α} : Set E) = {α, -α}) ∧
       (∀ α ∈ R, weylReflection α '' R = R) := Iff.rfl
+
 theorem IsFiniteEuclideanRootSystem.finite {R : Set E} (hR : IsFiniteEuclideanRootSystem R) :
     R.Finite := hR.1
+
 theorem IsFiniteEuclideanRootSystem.zero_notMem {R : Set E} (hR : IsFiniteEuclideanRootSystem R) :
     (0 : E) ∉ R := hR.2.1
+
 theorem IsFiniteEuclideanRootSystem.ne_zero {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {α : E} (hα : α ∈ R) : α ≠ 0 := fun h0 ↦ hR.zero_notMem (h0 ▸ hα)
+
 theorem IsFiniteEuclideanRootSystem.inter_span_singleton {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {α : E} (hα : α ∈ R) :
     R ∩ (Submodule.span ℝ {α} : Set E) = {α, -α} := hR.2.2.1 α hα
+
 theorem IsFiniteEuclideanRootSystem.neg_mem {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {α : E} (hα : α ∈ R) : -α ∈ R :=
   ((hR.inter_span_singleton hα ▸ Or.inr rfl) : -α ∈ R ∩ (Submodule.span ℝ {α} : Set E)).1
+
 theorem IsFiniteEuclideanRootSystem.eq_or_eq_neg_of_smul_mem {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {α : E} (hα : α ∈ R) {c : ℝ} (hc : c • α ∈ R) :
     c • α = α ∨ c • α = -α := by
   have hmem : c • α ∈ R ∩ (Submodule.span ℝ {α} : Set E) :=
     ⟨hc, Submodule.smul_mem _ c (Submodule.subset_span (Set.mem_singleton α))⟩
   rwa [hR.inter_span_singleton hα, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
+
 theorem IsFiniteEuclideanRootSystem.image_weylReflection {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {α : E} (hα : α ∈ R) :
     weylReflection α '' R = R := hR.2.2.2 α hα
+
 theorem IsFiniteEuclideanRootSystem.mapsTo_weylReflection {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {α : E} (hα : α ∈ R) :
     Set.MapsTo (weylReflection α) R R :=
   Set.mapsTo_iff_image_subset.mpr (hR.image_weylReflection hα).subset
+
 theorem IsFiniteEuclideanRootSystem.weylReflection_mem {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {α β : E} (hα : α ∈ R) (hβ : β ∈ R) :
     weylReflection α β ∈ R := hR.mapsTo_weylReflection hα hβ
+
 theorem isFiniteEuclideanRootSystem_empty : IsFiniteEuclideanRootSystem (∅ : Set E) := by simp
 
 /-- The Weyl reflection group `W(R) ≤ (E ≃ₗᵢ[ℝ] E)` generated by `{weylReflection α | α ∈ R}`. -/
 def weylGroup (R : Set E) : Subgroup (E ≃ₗᵢ[ℝ] E) := Subgroup.closure (weylReflection '' R)
+
 theorem weylGroup_def (R : Set E) : weylGroup R = Subgroup.closure (weylReflection '' R) := rfl
+
 theorem weylReflection_mem_weylGroup {R : Set E} {α : E} (hα : α ∈ R) :
     weylReflection α ∈ weylGroup R := Subgroup.subset_closure ⟨α, hα, rfl⟩
+
 /-- Every element `g ∈ weylGroup R` preserves `R` setwise (`g '' R = R`). -/
 theorem image_rootSystem_of_mem_weylGroup {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {g : E ≃ₗᵢ[ℝ] E} (hg : g ∈ weylGroup R) : g '' R = R := by
@@ -171,6 +204,7 @@ theorem image_rootSystem_of_mem_weylGroup {R : Set E} (hR : IsFiniteEuclideanRoo
   | mul f₁ f₂ _ _ ih₁ ih₂ => change (f₁ ∘ f₂) '' R = R; rw [Set.image_comp, ih₂, ih₁]
   | inv f _ ih => calc (f⁻¹ : E ≃ₗᵢ[ℝ] E) '' R = f.symm '' (f '' R) := by rw [ih]; rfl
       _ = R := f.toEquiv.symm_image_image R
+
 /-- Every element `g ∈ weylGroup R` maps `R` into `R`. -/
 theorem mapsTo_rootSystem_of_mem_weylGroup {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {g : E ≃ₗᵢ[ℝ] E} (hg : g ∈ weylGroup R) : Set.MapsTo g R R :=
@@ -178,9 +212,12 @@ theorem mapsTo_rootSystem_of_mem_weylGroup {R : Set E} (hR : IsFiniteEuclideanRo
 
 /-- The union `⋃ α ∈ R, H_α` of all root hyperplanes of `R`. -/
 def weylWallUnion (R : Set E) : Set E := ⋃ α ∈ R, (weylWall α : Set E)
+
 theorem weylWallUnion_def (R : Set E) : weylWallUnion R = ⋃ α ∈ R, (weylWall α : Set E) := rfl
+
 @[simp, grind =] theorem mem_weylWallUnion_iff {R : Set E} {x : E} :
     x ∈ weylWallUnion R ↔ ∃ α ∈ R, ⟪x, α⟫_ℝ = 0 := by simp [weylWallUnion_def]
+
 /-- For any finite `R ⊆ E` with `0 ∉ R`, the wall complement `(weylWallUnion R)ᶜ` is nonempty. -/
 theorem exists_notMem_weylWallUnion {R : Set E} (hR : R.Finite) (h0 : (0 : E) ∉ R) :
     (weylWallUnion R)ᶜ.Nonempty := by
@@ -202,16 +239,22 @@ theorem exists_notMem_weylWallUnion {R : Set E} (hR : R.Finite) (h0 : (0 : E) �
 
 /-- The positive roots `R₊ = {α ∈ R | 0 < ⟪α, x₀⟫}` determined by `x₀ : E`. -/
 def posRoots (R : Set E) (x₀ : E) : Set E := {α ∈ R | 0 < ⟪α, x₀⟫_ℝ}
+
 theorem posRoots_def (R : Set E) (x₀ : E) : posRoots R x₀ = {α ∈ R | 0 < ⟪α, x₀⟫_ℝ} := rfl
+
 @[simp, grind =] theorem mem_posRoots_iff {R : Set E} {x₀ α : E} :
     α ∈ posRoots R x₀ ↔ α ∈ R ∧ 0 < ⟪α, x₀⟫_ℝ := Iff.rfl
+
 theorem posRoots_subset {R : Set E} {x₀ : E} : posRoots R x₀ ⊆ R := fun _ h ↦ h.1
+
 theorem finite_posRoots {R : Set E} (hR : R.Finite) (x₀ : E) : (posRoots R x₀).Finite :=
   hR.subset posRoots_subset
+
 theorem neg_notMem_posRoots {R : Set E} {x₀ α : E} (hα : α ∈ posRoots R x₀) :
     -α ∉ posRoots R x₀ := fun hneg ↦ by
   have h1 := hα.2; have h2 : 0 < -⟪α, x₀⟫_ℝ := by simpa [inner_neg_left] using hneg.2
   linarith
+
 theorem mem_posRoots_or_neg_mem_posRoots {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) {α : E} (hα : α ∈ R) :
     α ∈ posRoots R x₀ ∨ -α ∈ posRoots R x₀ := by
@@ -222,26 +265,35 @@ theorem mem_posRoots_or_neg_mem_posRoots {R : Set E} (hR : IsFiniteEuclideanRoot
 
 /-- The fundamental open Weyl chamber `C₊ = {x : E | ∀ α ∈ posRoots R x₀, 0 < ⟪x, α⟫}`. -/
 def weylChamber (R : Set E) (x₀ : E) : Set E := {x : E | ∀ α ∈ posRoots R x₀, 0 < ⟪x, α⟫_ℝ}
+
 theorem weylChamber_def (R : Set E) (x₀ : E) :
     weylChamber R x₀ = {x : E | ∀ α ∈ posRoots R x₀, 0 < ⟪x, α⟫_ℝ} := rfl
+
 @[simp, grind =] theorem mem_weylChamber_iff {R : Set E} {x₀ x : E} :
     x ∈ weylChamber R x₀ ↔ ∀ α ∈ posRoots R x₀, 0 < ⟪x, α⟫_ℝ := Iff.rfl
+
 @[simp] theorem weylChamber_empty (x₀ : E) : weylChamber (∅ : Set E) x₀ = Set.univ := by
   ext x; simp [posRoots_def]
+
 /-- When `R` is finite, `weylChamber R x₀` is an open subset of `E`. -/
 theorem isOpen_weylChamber {R : Set E} (hR : R.Finite) (x₀ : E) : IsOpen (weylChamber R x₀) := by
   have heq : weylChamber R x₀ = ⋂ α ∈ posRoots R x₀, {x : E | 0 < ⟪x, α⟫_ℝ} := by ext x; simp
   rw [heq]; exact (finite_posRoots hR x₀).isOpen_biInter fun _ _ ↦
     isOpen_lt continuous_const (continuous_id.inner continuous_const)
+
 /-- The fundamental open Weyl chamber bundled as an element of `TopologicalSpace.Opens E`. -/
 def weylChamberOpen {R : Set E} (hR : R.Finite) (x₀ : E) : TopologicalSpace.Opens E :=
   ⟨weylChamber R x₀, isOpen_weylChamber hR x₀⟩
+
 theorem weylChamberOpen_def {R : Set E} (hR : R.Finite) (x₀ : E) :
     weylChamberOpen hR x₀ = ⟨weylChamber R x₀, isOpen_weylChamber hR x₀⟩ := rfl
+
 @[simp] theorem coe_weylChamberOpen {R : Set E} (hR : R.Finite) (x₀ : E) :
     (weylChamberOpen hR x₀ : Set E) = weylChamber R x₀ := rfl
+
 @[simp] theorem mem_weylChamberOpen_iff {R : Set E} (hR : R.Finite) {x₀ x : E} :
     x ∈ weylChamberOpen hR x₀ ↔ x ∈ weylChamber R x₀ := Iff.rfl
+
 /-- The fundamental Weyl chamber `weylChamber R x₀` is convex. -/
 theorem convex_weylChamber (R : Set E) (x₀ : E) : Convex ℝ (weylChamber R x₀) := by
   intro x hx y hy a b ha hb hab α hα
@@ -249,9 +301,11 @@ theorem convex_weylChamber (R : Set E) (x₀ : E) : Convex ℝ (weylChamber R x�
   rcases ha.eq_or_lt with rfl | ha_pos
   · rw [zero_add] at hab; subst hab; simpa using hy α hα
   · exact add_pos_of_pos_of_nonneg (mul_pos ha_pos (hx α hα)) (mul_nonneg hb (hy α hα).le)
+
 /-- Every vector `x₀ : E` belongs to its associated fundamental Weyl chamber `weylChamber R x₀`. -/
 theorem mem_weylChamber_self {R : Set E} {x₀ : E} : x₀ ∈ weylChamber R x₀ := fun _ hα ↦ by
   rw [real_inner_comm]; exact hα.2
+
 /-- The closure of `weylChamber R x₀` is `{x : E | ∀ α ∈ posRoots R x₀, 0 ≤ ⟪x, α⟫}`. -/
 theorem closure_weylChamber_eq (R : Set E) (x₀ : E) :
     closure (weylChamber R x₀) = {x : E | ∀ α ∈ posRoots R x₀, 0 ≤ ⟪x, α⟫_ℝ} := by
@@ -339,16 +393,21 @@ private theorem inner_pos_of_mem_span_nnreal_of_ne_zero {S : Set E} (hS : S.Fini
 consisting of indecomposable positive roots. -/
 def weylSimpleRoots (R : Set E) (x₀ : E) : Set E :=
   {α ∈ posRoots R x₀ | α ∉ Submodule.span NNReal (posRoots R x₀ \ {α})}
+
 theorem weylSimpleRoots_def (R : Set E) (x₀ : E) :
     weylSimpleRoots R x₀ =
       {α ∈ posRoots R x₀ | α ∉ Submodule.span NNReal (posRoots R x₀ \ {α})} := rfl
+
 @[simp, grind =] theorem mem_weylSimpleRoots_iff {R : Set E} {x₀ α : E} :
     α ∈ weylSimpleRoots R x₀ ↔
       α ∈ posRoots R x₀ ∧ α ∉ Submodule.span NNReal (posRoots R x₀ \ {α}) := Iff.rfl
+
 theorem weylSimpleRoots_subset_posRoots {R : Set E} {x₀ : E} :
     weylSimpleRoots R x₀ ⊆ posRoots R x₀ := fun _ h ↦ h.1
+
 theorem weylSimpleRoots_subset {R : Set E} {x₀ : E} :
     weylSimpleRoots R x₀ ⊆ R := weylSimpleRoots_subset_posRoots.trans posRoots_subset
+
 theorem finite_weylSimpleRoots {R : Set E} (hR : R.Finite) (x₀ : E) :
     (weylSimpleRoots R x₀).Finite := (finite_posRoots hR x₀).subset weylSimpleRoots_subset_posRoots
 
@@ -750,6 +809,7 @@ theorem natCard_weylGroup_le_factorial {R : Set E} (hR : IsFiniteEuclideanRootSy
         Nat.card_le_card_of_injective (weylGroupToPerm hR) (weylGroupToPerm_injective hR)
     _ = (Nat.card ↥R).factorial := by
         rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_perm]
+
 /-- The open Weyl chamber is cut out by strict positivity on `weylSimpleRoots R x₀`. -/
 theorem weylChamber_eq_of_weylSimpleRoots {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) :
@@ -759,10 +819,12 @@ theorem weylChamber_eq_of_weylSimpleRoots {R : Set E} (hR : IsFiniteEuclideanRoo
   exact inner_pos_of_mem_span_nnreal_of_ne_zero (finite_weylSimpleRoots hR.finite x₀)
     (fun α hα ↦ by rw [real_inner_comm]; exact hx α hα)
     (posRoots_subset_span_nnreal_weylSimpleRoots hR hx₀ hγ) (hR.ne_zero (posRoots_subset hγ))
+
 theorem mem_weylChamber_iff_weylSimpleRoots {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ x : E} (hx₀ : x₀ ∉ weylWallUnion R) :
     x ∈ weylChamber R x₀ ↔ ∀ α ∈ weylSimpleRoots R x₀, 0 < ⟪x, α⟫_ℝ := by
   rw [weylChamber_eq_of_weylSimpleRoots hR hx₀]; rfl
+
 /-- The closed Weyl chamber is cut out by nonnegativity on `weylSimpleRoots R x₀`. -/
 theorem closure_weylChamber_eq_of_weylSimpleRoots {R : Set E} (hR : IsFiniteEuclideanRootSystem R)
     {x₀ : E} (hx₀ : x₀ ∉ weylWallUnion R) :
@@ -772,6 +834,7 @@ theorem closure_weylChamber_eq_of_weylSimpleRoots {R : Set E} (hR : IsFiniteEucl
   rw [real_inner_comm]
   exact inner_nonneg_of_mem_span_nnreal (fun α hα ↦ by rw [real_inner_comm]; exact hx α hα)
     (posRoots_subset_span_nnreal_weylSimpleRoots hR hx₀ hγ)
+
 theorem mem_closure_weylChamber_iff_weylSimpleRoots {R : Set E}
     (hR : IsFiniteEuclideanRootSystem R) {x₀ x : E} (hx₀ : x₀ ∉ weylWallUnion R) :
     x ∈ closure (weylChamber R x₀) ↔ ∀ α ∈ weylSimpleRoots R x₀, 0 ≤ ⟪x, α⟫_ℝ := by

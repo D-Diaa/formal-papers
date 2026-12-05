@@ -334,6 +334,7 @@ def Stratification.singleton {Y : Set X} (hY_ne : Y.Nonempty) (hY_lc : IsLocally
     Stratification X Y Unit where
   stratum := singletonStrata Y
   isStratification := isStratification_singleton hY_ne hY_lc
+
 /-- The stratum family of `Stratification.singleton hY_ne hY_lc` is `singletonStrata Y`. -/
 @[simp, grind =] theorem Stratification.singleton_stratum {Y : Set X} (hY_ne : Y.Nonempty)
     (hY_lc : IsLocallyClosed Y) :

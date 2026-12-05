@@ -457,16 +457,27 @@ private instance : Ring (DvrExtAlgebra κ) where
   intCast_negSucc _ := ext (Int.cast_negSucc _) neg_zero.symm
 
 @[simp] private theorem fst_zero : (0 : DvrExtAlgebra κ).val.1 = 0 := rfl
+
 @[simp] private theorem snd_zero : (0 : DvrExtAlgebra κ).val.2 = 0 := rfl
+
 @[simp] private theorem fst_one : (1 : DvrExtAlgebra κ).val.1 = 1 := rfl
+
 @[simp] private theorem snd_one : (1 : DvrExtAlgebra κ).val.2 = 0 := rfl
+
 @[simp] private theorem fst_add (x y : DvrExtAlgebra κ) : (x + y).val.1 = x.val.1 + y.val.1 := rfl
+
 @[simp] private theorem snd_add (x y : DvrExtAlgebra κ) : (x + y).val.2 = x.val.2 + y.val.2 := rfl
+
 @[simp] private theorem fst_zsmul (z : ℤ) (x : DvrExtAlgebra κ) : (z • x).val.1 = z • x.val.1 := rfl
+
 @[simp] private theorem snd_zsmul (z : ℤ) (x : DvrExtAlgebra κ) : (z • x).val.2 = z • x.val.2 := rfl
+
 @[simp] private theorem fst_intCast (n : ℤ) : (n : DvrExtAlgebra κ).val.1 = n := rfl
+
 @[simp] private theorem snd_intCast (n : ℤ) : (n : DvrExtAlgebra κ).val.2 = 0 := rfl
+
 @[simp] private theorem fst_mul (x y : DvrExtAlgebra κ) : (x * y).val.1 = x.val.1 * y.val.1 := rfl
+
 @[simp] private theorem snd_mul (x y : DvrExtAlgebra κ) :
     (x * y).val.2 = x.val.2 * y.val.1 + negSignAlgHom κ x.val.1 * y.val.2 +
       x.val.2 * ofUnit (-1 : κˣ) * y.val.2 := rfl
@@ -1368,7 +1379,7 @@ private noncomputable def liftDegreeAlgebra {R B : Type*} [CommRing R] [AddCommG
 /-- **Universal property of $K_n^{\mathrm{M}}(R)$ in arbitrary degree**: any
 $\mathbb{Z}$-multilinear map $f : (\mathrm{Fin}\; n \to \mathrm{Additive}(R^\times)) \to B$
 vanishing whenever two consecutive slots $i, i+1$ satisfy $(u_i : R) + (u_{i+1} : R) = 1$ descends
-uniquely to an additive homomorphism $K_n^{\mathrm{M}}(R) \to_+ B$. -/
+to an additive homomorphism $K_n^{\mathrm{M}}(R) \to_+ B$. -/
 noncomputable def liftDegree {R B : Type*} [CommRing R] [AddCommGroup B] {n : ℕ}
     (f : (Fin n → Additive Rˣ) →ₘₗ[ℤ] B)
     (hf : ∀ (v : Fin n → Additive Rˣ) (i : ℕ) (hi : i + 1 < n) (u w : Rˣ),

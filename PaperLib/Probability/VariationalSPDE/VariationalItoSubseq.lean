@@ -740,7 +740,7 @@ private lemma integrableOn_smoothState_sub_sq_of_stepA {Ω V H : Type*}
 /-- **Step D**: extracts a strictly increasing sequence `lam k ≥ k + 1` together with smoothed
 martingales `M_seq k` and a continuous pathwise limit `M_lim` such that on a full-measure event:
 1. `M_seq k → M_lim` uniformly on `[0, T]`,
-2. `‖X_{lam k} t‖^2 → Φ t` uniformly on `[0, T]` (with `Φ` the variational Itô RHS),
+2. `‖X_{lam k} t‖^2 → Φ t` pointwise on `[0, T]` (with `Φ` the variational Itô RHS),
 3. `⟪X_{lam k} t, ι v⟫ → ⟪X₀, ι v⟫ + ∫_0^t η(v) + ⟪I t, ι v⟫` for all `t ≤ T` and `v : V`,
 4. `X_{lam k} s → ι(u s)` strongly for Lebesgue-a.e. `s ∈ [0, T]`, and
 5. `E[∫_0^T ‖X_{lam k} - ι ∘ u‖^2] < (1 / 2) ^ k` and `E[sup ‖X_{lam k}‖^2] ≤ C_unif`. -/

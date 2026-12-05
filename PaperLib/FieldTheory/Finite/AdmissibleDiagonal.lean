@@ -1352,7 +1352,9 @@ theorem not_isPermutation_diagPowerSum_of_one_lt_gcd_of_isPAdmissible
   · exact not_isPermutation_diagPowerSum_of_isPAdmissible hcard hk hℓ hd3 hadm
 
 local instance instFactPrimeTwoAdmDiag : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeAdmDiag : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 local instance instFactPrimeFiveAdmDiag : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 /-- Concrete non-vacuity witnesses for `(p, r)`-admissibility and non-permutation diagonal power

@@ -61,6 +61,7 @@ noncomputable def arcMulEquiv : Matrix.GeneralLinearGroup m (PowerSeries R) ≃*
   (MonoidHom.ofInjective (Matrix.GeneralLinearGroup.map_injective (n := m)
     (f := algebraMap (PowerSeries R) (LaurentSeries R)) HahnSeries.ofPowerSeries_injective)).trans
     (MulEquiv.subgroupCongr (arcGL_def m R).symm)
+
 /-- Definitional unfolding of `AlgebraicGeometry.Parahoric.arcMulEquiv`. -/
 theorem arcMulEquiv_def :
     (arcMulEquiv : Matrix.GeneralLinearGroup m (PowerSeries R) ≃* arcGL m R) =
@@ -311,6 +312,7 @@ noncomputable def parahoricFlagProj {H₁ H₂ : Subgroup (Matrix.GeneralLinearG
   Quotient.map' id fun a b (hab : QuotientGroup.leftRel (parahoricSubgroup H₁) a b) ↦
     QuotientGroup.leftRel_apply.mpr
       (parahoricSubgroup_le_iff.mpr h (QuotientGroup.leftRel_apply.mp hab))
+
 /-- Definitional unfolding of `AlgebraicGeometry.Parahoric.parahoricFlagProj`. -/
 theorem parahoricFlagProj_def {H₁ H₂ : Subgroup (Matrix.GeneralLinearGroup m R)} (h : H₁ ≤ H₂) :
     parahoricFlagProj h =
@@ -524,6 +526,7 @@ variable (m R) in
 \mathrm{L}\mathrm{GL}_m(R)$. -/
 noncomputable def iwahoriSubgroup : Subgroup (LoopGL m R) :=
   parahoricSubgroup (TauCeti.upperTriangularGroup m R)
+
 variable (m R) in
 /-- Definitional unfolding of `AlgebraicGeometry.Parahoric.iwahoriSubgroup`. -/
 theorem iwahoriSubgroup_def :

@@ -546,6 +546,7 @@ theorem hom_ext {X Y : LinCat C} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g :=
 def inclusion : LinCat C ⥤ C := wideSubcategoryInclusion (revDiffLinearProperty C)
 
 @[simp] theorem inclusion_obj (X : LinCat C) : (inclusion (C := C)).obj X = X.obj := rfl
+
 @[simp]
 theorem inclusion_map {X Y : LinCat C} (f : X ⟶ Y) : (inclusion (C := C)).map f = f.hom := rfl
 
@@ -605,19 +606,27 @@ instance instCartesianMonoidalCategory : CartesianMonoidalCategory (LinCat C) wh
           (by simpa using congrArg InducedWideCategory.Hom.hom hg)
 
 @[simp] theorem tensorUnit_obj : (𝟙_ (LinCat C)).obj = 𝟙_ C := rfl
+
 @[simp] theorem tensorObj_obj (X Y : LinCat C) : (X ⊗ Y).obj = X.obj ⊗ Y.obj := rfl
+
 @[simp]
 theorem tensorHom_hom {X₁ Y₁ X₂ Y₂ : LinCat C} (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) :
     (f ⊗ₘ g).hom = f.hom ⊗ₘ g.hom := rfl
+
 @[simp]
 theorem whiskerLeft_hom (X : LinCat C) {Y₁ Y₂ : LinCat C} (g : Y₁ ⟶ Y₂) :
     (X ◁ g).hom = X.obj ◁ g.hom := rfl
+
 @[simp]
 theorem whiskerRight_hom {X₁ X₂ : LinCat C} (f : X₁ ⟶ X₂) (Y : LinCat C) :
     (f ▷ Y).hom = f.hom ▷ Y.obj := rfl
+
 @[simp] theorem fst_hom (X Y : LinCat C) : (fst X Y).hom = fst X.obj Y.obj := rfl
+
 @[simp] theorem snd_hom (X Y : LinCat C) : (snd X Y).hom = snd X.obj Y.obj := rfl
+
 @[simp] theorem toUnit_hom (X : LinCat C) : (toUnit X).hom = toUnit X.obj := rfl
+
 @[simp]
 theorem lift_hom {T X Y : LinCat C} (f : T ⟶ X) (g : T ⟶ Y) :
     (lift f g).hom = lift f.hom g.hom := rfl
@@ -655,10 +664,13 @@ instance instCartesianLeftAdditive : CartesianLeftAdditive (LinCat C) where
   zero_snd := hom_ext CartesianLeftAdditive.zero_snd
 
 @[simp] theorem zero_hom (X Y : LinCat C) : (0 : X ⟶ Y).hom = 0 := rfl
+
 @[simp] theorem add_hom {X Y : LinCat C} (f g : X ⟶ Y) : (f + g).hom = f.hom + g.hom := rfl
+
 @[simp]
 theorem inl_hom (X Y : LinCat C) :
     (CartesianLeftAdditive.inl X Y).hom = CartesianLeftAdditive.inl X.obj Y.obj := rfl
+
 @[simp]
 theorem inr_hom (X Y : LinCat C) :
     (CartesianLeftAdditive.inr X Y).hom = CartesianLeftAdditive.inr X.obj Y.obj := rfl
@@ -693,27 +705,37 @@ theorem dagger_def {X Y : LinCat C} (f : X ⟶ Y) :
     dagger f = ⟨revDagger f.hom, (inferInstance : IsRevDiffLinear _)⟩ := rfl
 
 @[simp] theorem dagger_hom {X Y : LinCat C} (f : X ⟶ Y) : (dagger f).hom = revDagger f.hom := rfl
+
 @[simp] theorem dagger_id (X : LinCat C) : dagger (𝟙 X) = 𝟙 X := by ext; simp
+
 @[simp]
 theorem dagger_comp {X Y Z : LinCat C} (f : X ⟶ Y) (g : Y ⟶ Z) :
     dagger (f ≫ g) = dagger g ≫ dagger f := by ext; simp
+
 @[simp] theorem dagger_dagger {X Y : LinCat C} (f : X ⟶ Y) : dagger (dagger f) = f := by ext; simp
+
 @[simp] theorem dagger_zero (X Y : LinCat C) : dagger (0 : X ⟶ Y) = 0 := by ext; simp
+
 @[simp]
 theorem dagger_add {X Y : LinCat C} (f g : X ⟶ Y) :
     dagger (f + g) = dagger f + dagger g := by ext; simp
+
 @[simp]
 theorem dagger_fst (X Y : LinCat C) :
     dagger (fst X Y) = CartesianLeftAdditive.inl X Y := by ext; simp
+
 @[simp]
 theorem dagger_snd (X Y : LinCat C) :
     dagger (snd X Y) = CartesianLeftAdditive.inr X Y := by ext; simp
+
 @[simp]
 theorem dagger_inl (X Y : LinCat C) :
     dagger (CartesianLeftAdditive.inl X Y) = fst X Y := by ext; simp
+
 @[simp]
 theorem dagger_inr (X Y : LinCat C) :
     dagger (CartesianLeftAdditive.inr X Y) = snd X Y := by ext; simp
+
 @[simp]
 theorem dagger_tensorHom {X₁ Y₁ X₂ Y₂ : LinCat C} (φ : X₁ ⟶ Y₁) (ψ : X₂ ⟶ Y₂) :
     dagger (φ ⊗ₘ ψ) = dagger φ ⊗ₘ dagger ψ := by ext; simp
@@ -893,6 +915,7 @@ instance instCartesianMonoidalCategory : CartesianMonoidalCategory (MatrixCRDCat
   CartesianMonoidalCategory.ofChosenFiniteProducts terminalLimitCone binaryProductLimitCone
 
 @[simp] theorem tensorUnit_dim : (𝟙_ (MatrixCRDCat R)).dim = 0 := rfl
+
 @[simp] theorem tensorObj_dim (X Y : MatrixCRDCat R) : (X ⊗ Y).dim = X.dim + Y.dim := rfl
 
 /-- `CartesianLeftAdditive` structure on `MatrixCRDCat R` via matrix addition and bilinearity of
@@ -915,11 +938,15 @@ def tr {X Y : MatrixCRDCat R} (A : X ⟶ Y) : Y ⟶ X := Matrix.transpose A
 theorem tr_def {X Y : MatrixCRDCat R} (A : X ⟶ Y) : tr A = Matrix.transpose A := rfl
 
 private lemma tr_id (X : MatrixCRDCat R) : tr (𝟙 X) = 𝟙 X := Matrix.transpose_one
+
 private lemma tr_comp {X Y Z : MatrixCRDCat R} (A : X ⟶ Y) (B : Y ⟶ Z) :
     tr (A ≫ B) = tr B ≫ tr A := Matrix.transpose_mul B A
+
 private lemma tr_zero (X Y : MatrixCRDCat R) : tr (0 : X ⟶ Y) = 0 := Matrix.transpose_zero
+
 private lemma tr_add {X Y : MatrixCRDCat R} (A B : X ⟶ Y) : tr (A + B) = tr A + tr B :=
   Matrix.transpose_add A B
+
 private lemma tr_tr {X Y : MatrixCRDCat R} (A : X ⟶ Y) : tr (tr A) = A :=
   Matrix.transpose_transpose A
 
@@ -933,6 +960,7 @@ private lemma tr_snd (X Y : MatrixCRDCat R) :
 
 private lemma add_comp_matrix {X Y Z : MatrixCRDCat R} (A B : X ⟶ Y) (D : Y ⟶ Z) :
     (A + B) ≫ D = A ≫ D + B ≫ D := Matrix.mul_add D A B
+
 private lemma zero_comp_matrix {X Y Z : MatrixCRDCat R} (D : Y ⟶ Z) :
     (0 : X ⟶ Y) ≫ D = 0 := Matrix.mul_zero D
 

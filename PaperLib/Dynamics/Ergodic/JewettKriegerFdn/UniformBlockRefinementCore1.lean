@@ -745,7 +745,7 @@ theorem strictly_ergodic_minimal_of_uniform_partition
 
 end ItineraryCoding
 
-/-! ### Section 3: Combinatorial Block-Averaging and Spacer-Tiling Uniform Block Coding -/
+/-! ### Section 3: Combinatorial Block-Averaging -/
 
 section SpacerTiling
 

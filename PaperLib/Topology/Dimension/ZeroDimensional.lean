@@ -104,9 +104,11 @@ theorem HasLargeInductiveDimensionLT.hasCoveringDimLT {m : ℕ}
             hex ⟨j, hj⟩, Set.ncard_empty]; exact Nat.zero_le 1
       exact (Set.ncard_union_le {i : Fin k | x ∈ H i} {i : Fin k | x ∈ W i}).trans
         (by have := hWcard x; omega)
+
 /-- **Vedenisov's inequality** (`HasLargeInductiveDimensionLE` form). -/
 theorem HasLargeInductiveDimensionLE.hasCoveringDimLE {n : ℕ}
     (h : HasLargeInductiveDimensionLE X n) : HasCoveringDimLE X n := h.hasCoveringDimLT
+
 variable (X) in
 /-- **Vedenisov's inequality**: for every normal space $X$, $\dim X \le \mathrm{Ind}(X)$. -/
 theorem coveringDim_le_largeInductiveDimension : coveringDim X ≤ largeInductiveDimension X :=
@@ -139,23 +141,28 @@ theorem hasCoveringDimLE_zero_iff_ultranormalSpace :
       (fun k ↦ Fin.elim0 k) j) i hxi⟩
   mpr h := have := h
     (hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.mpr h).hasCoveringDimLE
+
 /-- Unconditionally on any topological space $X$, $\dim X \le 0$ iff $X$ is ultranormal. -/
 theorem coveringDim_le_zero_iff_ultranormalSpace : coveringDim X ≤ 0 ↔ UltranormalSpace X := by
   simpa using (coveringDim_le_iff (X := X)).trans hasCoveringDimLE_zero_iff_ultranormalSpace
+
 /-- Unconditionally, `HasCoveringDimLE X 0` holds iff `HasLargeInductiveDimensionLE X 0` holds. -/
 theorem hasCoveringDimLE_zero_iff_hasLargeInductiveDimensionLE_zero :
     HasCoveringDimLE X 0 ↔ HasLargeInductiveDimensionLE X 0 :=
   hasCoveringDimLE_zero_iff_ultranormalSpace.trans
     hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.symm
+
 /-- Unconditionally, $\dim X \le 0$ iff $\mathrm{Ind}(X) \le 0$. -/
 theorem coveringDim_le_zero_iff_largeInductiveDimension_le_zero :
     coveringDim X ≤ 0 ↔ largeInductiveDimension X ≤ 0 :=
   coveringDim_le_zero_iff_ultranormalSpace.trans
     largeInductiveDimension_le_zero_iff_ultranormalSpace.symm
+
 /-- Every $T_1$ space with covering dimension at most $0$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_of_hasCoveringDimLE_zero [T1Space X] (h : HasCoveringDimLE X 0) :
     ZeroDimensionalSpace X := zeroDimensionalSpace_def'.mpr
   (hasCoveringDimLE_zero_iff_hasLargeInductiveDimensionLE_zero.mp h).hasSmallInductiveDimensionLE
+
 /-- Every Lindelöf zero-dimensional space is ultranormal. -/
 theorem ultranormalSpace_of_lindelofSpace_zeroDimensionalSpace [LindelofSpace X]
     [ZeroDimensionalSpace X] : UltranormalSpace X where
@@ -204,11 +211,13 @@ theorem ultranormalSpace_of_lindelofSpace_zeroDimensionalSpace [LindelofSpace X]
       obtain ⟨n, hxn⟩ := hDcov x
       exact (hUsub (f n).1).elim (fun hA' ↦ (hA' hxn.1 hxA).elim) fun hB' ↦
         mem_iUnion₂.mpr ⟨n, hB', hxn⟩
+
 variable (X) [ZeroDimensionalSpace X] in
 /-- Every Lindelöf zero-dimensional space satisfies `HasCoveringDimLE X 0`. -/
 theorem hasCoveringDimLE_zero_of_lindelofSpace_zeroDimensionalSpace [LindelofSpace X] :
     HasCoveringDimLE X 0 := hasCoveringDimLE_zero_iff_ultranormalSpace.mpr
   ultranormalSpace_of_lindelofSpace_zeroDimensionalSpace
+
 variable (X) in
 /-- Every nonempty zero-dimensional space has $\mathrm{ind}(X) = 0$. -/
 theorem smallInductiveDimension_eq_zero_of_zeroDimensionalSpace [Nonempty X]
@@ -229,18 +238,22 @@ theorem zeroDimensionalSpace_lindelof_t1_tfae : List.TFAE [smallInductiveDimensi
     have := h; simpa using
       coveringDim_le_iff.mpr (hasCoveringDimLE_zero_of_lindelofSpace_zeroDimensionalSpace X)
   tfae_finish
+
 /-- On Lindelöf $T_1$ $X$, $\mathrm{ind}(X) \le 0 \iff \mathrm{Ind}(X) \le 0$. -/
 theorem smallInductiveDimension_le_zero_iff_largeInductiveDimension_le_zero :
     smallInductiveDimension X ≤ 0 ↔ largeInductiveDimension X ≤ 0 :=
   (zeroDimensionalSpace_lindelof_t1_tfae X).out 1 2
+
 /-- On Lindelöf $T_1$ $X$, $\mathrm{Ind}(X) \le 0 \iff \mathrm{ZeroDimensionalSpace}\,X$. -/
 theorem largeInductiveDimension_le_zero_iff_zeroDimensionalSpace :
     largeInductiveDimension X ≤ 0 ↔ ZeroDimensionalSpace X :=
   (zeroDimensionalSpace_lindelof_t1_tfae X).out 2 4
+
 /-- On Lindelöf $T_1$ $X$, $\dim X \le 0 \iff \mathrm{ZeroDimensionalSpace}\,X$. -/
 theorem coveringDim_le_zero_iff_zeroDimensionalSpace :
     coveringDim X ≤ 0 ↔ ZeroDimensionalSpace X :=
   (zeroDimensionalSpace_lindelof_t1_tfae X).out 3 4
+
 /-- On Lindelöf $T_1$ $X$, $\mathrm{ind}(X) \le 0 \iff \dim X \le 0$. -/
 theorem smallInductiveDimension_le_zero_iff_coveringDim_le_zero :
     smallInductiveDimension X ≤ 0 ↔ coveringDim X ≤ 0 :=
@@ -254,6 +267,7 @@ theorem largeInductiveDimension_eq_zero_of_zeroDimensionalSpace :
   (hasLargeInductiveDimensionLE_zero_iff_ultranormalSpace.mpr
     ultranormalSpace_of_lindelofSpace_zeroDimensionalSpace)
   (hasLargeInductiveDimensionLT_zero_iff.not.mpr (not_isEmpty_of_nonempty X))
+
 /-- Every nonempty Lindelöf zero-dimensional space has $\dim X = 0$. -/
 theorem coveringDim_eq_zero_of_zeroDimensionalSpace : coveringDim X = 0 :=
   coveringDim_eq_zero_of_hasCoveringDimLE_zero
@@ -268,12 +282,14 @@ theorem hasCoveringDimLE_zero_of_countable_isClosed_cover_ultranormalSpace {F : 
     (hF_ultra : ∀ i, UltranormalSpace (F i)) : HasCoveringDimLE X 0 :=
   hasCoveringDimLE_of_countable_isClosed_cover hF_closed hF_cov fun i ↦
     hasCoveringDimLE_zero_iff_ultranormalSpace.mpr (hF_ultra i)
+
 /-- **Countable closed ultranormal sum theorem**. -/
 theorem ultranormalSpace_of_countable_isClosed_cover {F : ι → Set X}
     (hF_closed : ∀ i, IsClosed (F i)) (hF_cov : (⋃ i, F i) = univ)
     (hF_ultra : ∀ i, UltranormalSpace (F i)) : UltranormalSpace X :=
   hasCoveringDimLE_zero_iff_ultranormalSpace.mp
     (hasCoveringDimLE_zero_of_countable_isClosed_cover_ultranormalSpace hF_closed hF_cov hF_ultra)
+
 /-- **Countable closed zero-dimensional sum theorem** on normal second-countable $T_1$ spaces. -/
 theorem zeroDimensionalSpace_of_countable_isClosed_cover [SecondCountableTopology X] [T1Space X]
     {F : ι → Set X} (hF_closed : ∀ i, IsClosed (F i)) (hF_cov : (⋃ i, F i) = univ)
@@ -301,6 +317,7 @@ theorem Metric.zeroDimensionalSpace_iff_forall_pos_exists_isClopen_diam_le
     obtain ⟨u, huc, hxu, hb, hd⟩ := h x (ε / 2) (half_pos hε)
     exact ⟨u, huc, hxu, fun y hy ↦ hball <| Metric.mem_ball.mpr <|
       (Metric.dist_le_diam_of_mem hb hy hxu).trans_lt (hd.trans_lt (half_lt_self hε))⟩
+
 /-- Empty-frontier small-neighborhood characterization of `ZeroDimensionalSpace`. -/
 theorem Metric.zeroDimensionalSpace_iff_forall_pos_exists_frontier_eq_empty_diam_le
     {M : Type*} [PseudoMetricSpace M] : ZeroDimensionalSpace M ↔
@@ -312,6 +329,7 @@ theorem Metric.zeroDimensionalSpace_iff_forall_pos_exists_frontier_eq_empty_diam
     ⟨fun h ↦ ⟨h.isOpen, h.frontier_eq⟩, fun ⟨ho, hf⟩ ↦
       ⟨closure_subset_iff_isClosed.mp (sdiff_eq_empty.mp (ho.frontier_eq ▸ hf)), ho⟩⟩
   tauto
+
 /-- Pairwise-distance clopen-neighborhood characterization of `ZeroDimensionalSpace`. -/
 theorem Metric.zeroDimensionalSpace_iff_forall_pos_exists_isClopen_dist_le
     {M : Type*} [PseudoMetricSpace M] : ZeroDimensionalSpace M ↔
@@ -322,8 +340,10 @@ theorem Metric.zeroDimensionalSpace_iff_forall_pos_exists_isClopen_dist_le
     and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨fun ⟨hb, hd⟩ _ hy _ hz ↦
       (Metric.dist_le_diam_of_mem hb hy hz).trans hd, fun hd ↦
         ⟨Metric.isBounded_iff.mpr ⟨ε, hd⟩, Metric.diam_le_of_forall_dist_le hε.le hd⟩⟩
+
 /-- Positive `[Nontrivial]` witness: discrete $\mathbb{Z}$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_int : ZeroDimensionalSpace ℤ := inferInstance
+
 /-- Negative `[Nontrivial]` witness: $\mathbb{R}$ is not zero-dimensional. -/
 theorem not_zeroDimensionalSpace_real : ¬ ZeroDimensionalSpace ℝ := fun h ↦ have := h
   not_ultranormalSpace_real ultranormalSpace_of_lindelofSpace_zeroDimensionalSpace
@@ -357,6 +377,7 @@ theorem exists_pairwiseDisjoint_isOpen_of_disjoint_closure_left {m : ℕ} {A U :
     · exact fun i' ↦ Fin.cases
         (fun _ ↦ hGHdisj.symm.mono ((hW'sub i').2.trans inter_subset_right) inter_subset_right)
         fun _ hij ↦ hW'disj fun heq ↦ hij (congrArg Fin.succ heq)
+
 /-- **Finite zero-dimensional union theorem** on completely normal spaces. -/
 theorem hasCoveringDimLT_of_finite_cover_hasCoveringDimLE_zero {α : Type*} [Fintype α]
     {Z : α → Set X} (hZ_cov : (⋃ r, Z r) = univ) (hZ_dim : ∀ r, HasCoveringDimLE (Z r) 0) :
@@ -409,6 +430,7 @@ theorem hasCoveringDimLT_of_finite_cover_hasCoveringDimLE_zero {α : Type*} [Fin
     (by rw [Set.ncard_univ, Nat.card_eq_fintype_card])
   exact (Set.ncard_le_ncard hsub).trans <| (Set.ncard_image_le (toFinite _)).trans <|
     (by rw [Set.ncard_univ]; rfl : (univ : Set S).ncard = S.ncard).trans_le hScard
+
 /-- Bound $\dim\bigl(\bigcup_{r=0}^d Z_r\bigr) \le d$ when `HasCoveringDimLE (Z r) 0`. -/
 theorem coveringDim_iUnion_fin_succ_le {d : ℕ} (Z : Fin (d + 1) → Set X)
     (hZ_dim : ∀ r, HasCoveringDimLE (Z r) 0) : coveringDim (⋃ r, Z r : Set X) ≤ d := by
@@ -418,12 +440,14 @@ theorem coveringDim_iUnion_fin_succ_le {d : ℕ} (Z : Fin (d + 1) → Set X)
   have hlt := hasCoveringDimLT_of_finite_cover_hasCoveringDimLE_zero hcov fun r ↦
     (Set.subtypePreimageHomeomorph (subset_iUnion Z r)).hasCoveringDimLE 0 |>.mpr (hZ_dim r)
   rw [Fintype.card_fin] at hlt; exact coveringDim_le_iff.mpr hlt
+
 /-- Second-countable specialization of `hasCoveringDimLT_of_finite_cover_hasCoveringDimLE_zero`. -/
 theorem hasCoveringDimLT_of_finite_cover_zeroDimensionalSpace [SecondCountableTopology X]
     {α : Type*} [Fintype α] {Z : α → Set X} (hZ_cov : (⋃ r, Z r) = univ)
     (hZ_dim : ∀ r, ZeroDimensionalSpace (Z r)) : HasCoveringDimLT X (Fintype.card α) :=
   hasCoveringDimLT_of_finite_cover_hasCoveringDimLE_zero hZ_cov fun r ↦
     let _ := hZ_dim r; hasCoveringDimLE_zero_of_lindelofSpace_zeroDimensionalSpace (Z r)
+
 /-- Second-countable specialization of `coveringDim_iUnion_fin_succ_le`. -/
 theorem coveringDim_iUnion_fin_succ_le_of_zeroDimensionalSpace [SecondCountableTopology X] {d : ℕ}
     (Z : Fin (d + 1) → Set X) (hZ_dim : ∀ r, ZeroDimensionalSpace (Z r)) :
@@ -435,27 +459,33 @@ section RationalCoordinateStrata
 /-- Rational-coordinate stratum $Y_{n, k} \subseteq \mathbb{R}^n$. -/
 def rationalCoordStratum (n k : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | {j : Fin n | x j ∈ range ((↑) : ℚ → ℝ)}.ncard = k}
+
 /-- Definitional formula for `rationalCoordStratum`. -/
 theorem rationalCoordStratum_def (n k : ℕ) : rationalCoordStratum n k =
     {x | {j : Fin n | x j ∈ range ((↑) : ℚ → ℝ)}.ncard = k} := rfl
+
 /-- Membership characterization of `rationalCoordStratum`. -/
 @[simp, grind =] theorem mem_rationalCoordStratum_iff {n k : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ rationalCoordStratum n k ↔
       {j | x j ∈ range ((↑) : ℚ → ℝ)}.ncard = k := Iff.rfl
+
 /-- Rational-coordinate cell $C_{n, S, q} \subseteq \mathbb{R}^n$. -/
 def rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q : Fin n → ℚ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (∀ j ∈ S, x j = (q j : ℝ)) ∧ ∀ j ∉ S, x j ∉ range ((↑) : ℚ → ℝ)}
+
 /-- Definitional formula for `rationalCoordCell`. -/
 theorem rationalCoordCell_def (n : ℕ) (S : Finset (Fin n)) (q : Fin n → ℚ) :
     rationalCoordCell n S q = {x | (∀ j ∈ S, x j = (q j : ℝ)) ∧
       ∀ j ∉ S, x j ∉ range ((↑) : ℚ → ℝ)} := rfl
+
 /-- Membership characterization of `rationalCoordCell`. -/
 @[simp, grind =]
 theorem mem_rationalCoordCell_iff {n : ℕ} {S : Finset (Fin n)} {q : Fin n → ℚ}
     {x : EuclideanSpace ℝ (Fin n)} : x ∈ rationalCoordCell n S q ↔
       (∀ j ∈ S, x j = (q j : ℝ)) ∧
         ∀ j ∉ S, x j ∉ range ((↑) : ℚ → ℝ) := Iff.rfl
+
 /-- Every rational-coordinate cell $C_{n, S, q}$ is contained in $Y_{n, |S|}$. -/
 theorem rationalCoordCell_subset_rationalCoordStratum (n : ℕ) (S : Finset (Fin n))
     (q : Fin n → ℚ) :
@@ -463,6 +493,7 @@ theorem rationalCoordCell_subset_rationalCoordStratum (n : ℕ) (S : Finset (Fin
   rw [mem_rationalCoordStratum_iff, show {j : Fin n | x j ∈ range ((↑) : ℚ → ℝ)} =
     (S : Set (Fin n)) from Set.ext fun j ↦ ⟨fun hj ↦ by by_contra hjS; exact hx.2 j hjS hj,
       fun hjS ↦ ⟨q j, (hx.1 j hjS).symm⟩⟩, Set.ncard_coe_finset]
+
 /-- Each cell $C_{n, S, q}$ is relatively closed inside the stratum $Y_{n, |S|}$. -/
 theorem isClosed_preimage_rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q : Fin n → ℚ) :
     IsClosed ((Subtype.val : rationalCoordStratum n S.card → _) ⁻¹'
@@ -478,6 +509,7 @@ theorem isClosed_preimage_rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q : 
     rw [Set.ncard_insert_of_notMem (by simpa using hjS), Set.ncard_coe_finset] at hle; omega
   exact heq ▸ (isClosed_biInter fun j _ ↦
     isClosed_eq (PiLp.continuous_apply 2 _ j) continuous_const).preimage continuous_subtype_val
+
 /-- Every rational-coordinate cell $C_{n, S, q}$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q : Fin n → ℚ) :
     ZeroDimensionalSpace (rationalCoordCell n S q) := by
@@ -527,11 +559,13 @@ theorem zeroDimensionalSpace_rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q
           rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
             Real.sqrt_mul (Nat.cast_nonneg n), Real.sqrt_sq (by positivity)]
       _ = ε := by dsimp [δ]; field_simp [hnpos.ne']
+
 /-- Every rational-coordinate cell $C_{n, S, q}$ has covering dimension at most $0$. -/
 theorem hasCoveringDimLE_rationalCoordCell (n : ℕ) (S : Finset (Fin n)) (q : Fin n → ℚ) :
     HasCoveringDimLE (rationalCoordCell n S q) 0 :=
   have := zeroDimensionalSpace_rationalCoordCell n S q
   hasCoveringDimLE_zero_of_lindelofSpace_zeroDimensionalSpace _
+
 /-- Cell decomposition $Y_{n, k} = \bigcup_{|S| = k} \bigcup_{q \in \mathbb{Q}^n} C_{n, S, q}$. -/
 theorem rationalCoordStratum_eq_iUnion_rationalCoordCell (n k : ℕ) :
     rationalCoordStratum n k = ⋃ (S : {S : Finset (Fin n) // S.card = k}) (q : Fin n → ℚ),
@@ -547,6 +581,7 @@ theorem rationalCoordStratum_eq_iUnion_rationalCoordCell (n k : ℕ) :
         fun j hjS ↦ by simpa [S] using hjS⟩⟩
   · rcases mem_iUnion.mp hx with ⟨⟨S, rfl⟩, hx'⟩; obtain ⟨q, hxq⟩ := mem_iUnion.mp hx'
     exact rationalCoordCell_subset_rationalCoordStratum n S q hxq
+
 /-- Every rational-coordinate stratum $Y_{n, k}$ has covering dimension at most $0$. -/
 theorem hasCoveringDimLE_rationalCoordStratum (n k : ℕ) :
     HasCoveringDimLE (rationalCoordStratum n k) 0 := by
@@ -563,16 +598,19 @@ theorem hasCoveringDimLE_rationalCoordStratum (n k : ℕ) :
   subst hSc; exact (Set.subtypePreimageHomeomorph
     (rationalCoordCell_subset_rationalCoordStratum n S q)).hasCoveringDimLE 0 |>.mpr
       (hasCoveringDimLE_rationalCoordCell n S q)
+
 /-- Every rational-coordinate stratum $Y_{n, k}$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_rationalCoordStratum (n k : ℕ) :
     ZeroDimensionalSpace (rationalCoordStratum n k) :=
   zeroDimensionalSpace_of_hasCoveringDimLE_zero (hasCoveringDimLE_rationalCoordStratum n k)
+
 /-- Partition of $\mathbb{R}^n$ into the $n + 1$ rational-coordinate strata $Y_{n, k}$. -/
 theorem iUnion_rationalCoordStratum_eq_univ (n : ℕ) :
     (⋃ k : Fin (n + 1), rationalCoordStratum n k.1) = univ := eq_univ_of_forall fun x ↦
   have hle : {j : Fin n | x j ∈ range ((↑) : ℚ → ℝ)}.ncard ≤ n := (Set.ncard_le_ncard
     (subset_univ _)).trans_eq (by rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin])
   mem_iUnion.mpr ⟨⟨_, Nat.lt_succ_of_le hle⟩, rfl⟩
+
 /-- The union of the $n + 1$ rational-coordinate strata of $\mathbb{R}^n$ has covering dimension
 at most $n$. -/
 theorem hasCoveringDimLE_iUnion_rationalCoordStratum (n : ℕ) :

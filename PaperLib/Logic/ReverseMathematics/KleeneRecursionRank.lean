@@ -48,19 +48,30 @@ namespace KleeneS1S9
 open scoped Ordinal
 
 private theorem kEncode_zero : KCode.zero.encode = Nat.pair 0 0 := rfl
+
 private theorem kEncode_succ : KCode.succ.encode = Nat.pair 1 0 := rfl
+
 private theorem kEncode_left : KCode.left.encode = Nat.pair 2 0 := rfl
+
 private theorem kEncode_right : KCode.right.encode = Nat.pair 3 0 := rfl
+
 private theorem kEncode_id : KCode.id.encode = Nat.pair 4 0 := rfl
+
 private theorem kEncode_const (n : ℕ) : (KCode.const n).encode = Nat.pair 5 n := rfl
+
 private theorem kEncode_pair (c₁ c₂ : KCode) :
     (KCode.pair c₁ c₂).encode = Nat.pair 6 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_comp (c₁ c₂ : KCode) :
     (KCode.comp c₁ c₂).encode = Nat.pair 7 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_prec (c₁ c₂ : KCode) :
     (KCode.prec c₁ c₂).encode = Nat.pair 8 (Nat.pair c₁.encode c₂.encode) := rfl
+
 private theorem kEncode_s9 : KCode.s9.encode = Nat.pair 9 0 := rfl
+
 private theorem kEncode_s8Base (c : KCode) : (KCode.s8Base c).encode = Nat.pair 10 c.encode := rfl
+
 private theorem kEncode_s8Inj (c : KCode) : (KCode.s8Inj c).encode = Nat.pair 11 c.encode := rfl
 
 private theorem kStageEvalStep_iff (Fbase : (ℕ → ℕ) → ℕ) (α : Ordinal.{0})

@@ -905,10 +905,13 @@ theorem crankNicolsonWeights_def (h : K) (p : Fin 2 × Fin 2) :
 
 @[simp, grind =]
 theorem crankNicolsonWeights_zero_zero (h : K) : crankNicolsonWeights h (0, 0) = -1 / h := rfl
+
 @[simp, grind =]
 theorem crankNicolsonWeights_one_zero (h : K) : crankNicolsonWeights h (1, 0) = 1 / h := rfl
+
 @[simp, grind =]
 theorem crankNicolsonWeights_zero_one (h : K) : crankNicolsonWeights h (0, 1) = -1 / 2 := rfl
+
 @[simp, grind =]
 theorem crankNicolsonWeights_one_one (h : K) : crankNicolsonWeights h (1, 1) = -1 / 2 := rfl
 
@@ -947,17 +950,22 @@ theorem hermiteObreshkovWeights_def (h : K) (p : Fin 2 × Fin 3) :
 @[simp, grind =]
 theorem hermiteObreshkovWeights_zero_zero (h : K) :
     hermiteObreshkovWeights h (0, 0) = -12 / h ^ 2 := rfl
+
 @[simp, grind =]
 theorem hermiteObreshkovWeights_one_zero (h : K) :
     hermiteObreshkovWeights h (1, 0) = 12 / h ^ 2 := rfl
+
 @[simp, grind =]
 theorem hermiteObreshkovWeights_zero_one (h : K) :
     hermiteObreshkovWeights h (0, 1) = -6 / h := rfl
+
 @[simp, grind =]
 theorem hermiteObreshkovWeights_one_one (h : K) :
     hermiteObreshkovWeights h (1, 1) = -6 / h := rfl
+
 @[simp, grind =]
 theorem hermiteObreshkovWeights_zero_two (h : K) : hermiteObreshkovWeights h (0, 2) = -1 := rfl
+
 @[simp, grind =]
 theorem hermiteObreshkovWeights_one_two (h : K) : hermiteObreshkovWeights h (1, 2) = 1 := rfl
 

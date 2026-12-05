@@ -152,24 +152,35 @@ variable {act : A →ₗ[R] V →ₗ[R] V}
 
 /-- Zero element of `TrivialExt act`. -/
 instance instZero : Zero (TrivialExt act) := ⟨⟨0, 0⟩⟩
+
 /-- Inhabited instance for `TrivialExt act`. -/
 instance instInhabited : Inhabited (TrivialExt act) := ⟨0⟩
+
 /-- Componentwise addition on `TrivialExt act`. -/
 instance instAdd : Add (TrivialExt act) := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Componentwise `R`-scalar multiplication on `TrivialExt act`. -/
 instance instSMul : SMul R (TrivialExt act) := ⟨fun r u ↦ ⟨r • u.fst, r • u.snd⟩⟩
+
 /-- Split null extension multiplication on `TrivialExt act`. -/
 instance instMul : Mul (TrivialExt act) :=
   ⟨fun u v ↦ ⟨act u.snd v.fst + act v.snd u.fst, u.snd * v.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : TrivialExt act).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : TrivialExt act).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : TrivialExt act) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : TrivialExt act) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem smul_fst (r : R) (u : TrivialExt act) : (r • u).fst = r • u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (r : R) (u : TrivialExt act) : (r • u).snd = r • u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : TrivialExt act) :
     (u * v).fst = act u.snd v.fst + act v.snd u.fst := rfl
+
 @[simp, grind =] theorem mul_snd (u v : TrivialExt act) : (u * v).snd = u.snd * v.snd := rfl
 
 /-- Additive commutative monoid structure on `TrivialExt act`. -/
@@ -183,6 +194,7 @@ instance instAddCommMonoid : AddCommMonoid (TrivialExt act) where
   add_comm u v := by ext <;> exact add_comm _ _
 
 @[simp] theorem nsmul_fst (n : ℕ) (u : TrivialExt act) : (n • u).fst = n • u.fst := rfl
+
 @[simp] theorem nsmul_snd (n : ℕ) (u : TrivialExt act) : (n • u).snd = n • u.snd := rfl
 
 /-- `R`-module structure on `TrivialExt act`. -/
@@ -279,9 +291,13 @@ def sndHom : TrivialExt act →ₙₐ[R] A where
 
 @[simp, grind =] theorem inl_fst (x : AbelianAlg V) :
     (inl (act := act) x).fst = (toAbelianAlg R V).symm x := by rfl
+
 @[simp, grind =] theorem inl_snd (x : AbelianAlg V) : (inl (act := act) x).snd = 0 := by rfl
+
 @[simp, grind =] theorem inr_fst (a : A) : (inr (act := act) a).fst = 0 := by rfl
+
 @[simp, grind =] theorem inr_snd (a : A) : (inr (act := act) a).snd = a := by rfl
+
 @[simp, grind =] theorem sndHom_apply (u : TrivialExt act) : sndHom u = u.snd := by rfl
 
 /-- `inl` is injective. -/
@@ -318,12 +334,16 @@ variable {act : A →ₗ[R] V →ₗ[R] V}
 
 /-- Componentwise negation on `TrivialExt act`. -/
 instance instNeg : Neg (TrivialExt act) := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Componentwise subtraction on `TrivialExt act`. -/
 instance instSub : Sub (TrivialExt act) := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
 
 @[simp, grind =] theorem neg_fst (u : TrivialExt act) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : TrivialExt act) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : TrivialExt act) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : TrivialExt act) : (u - v).snd = u.snd - v.snd := rfl
 
 /-- Additive commutative group structure on `TrivialExt act`. -/
@@ -347,6 +367,7 @@ instance instAddCommGroup : AddCommGroup (TrivialExt act) :=
     neg_add_cancel := fun u ↦ by ext <;> exact neg_add_cancel _ }
 
 @[simp] theorem zsmul_fst (z : ℤ) (u : TrivialExt act) : (z • u).fst = z • u.fst := rfl
+
 @[simp] theorem zsmul_snd (z : ℤ) (u : TrivialExt act) : (z • u).snd = z • u.snd := rfl
 
 /-- `NonUnitalNonAssocRing` structure on `TrivialExt act`. -/
@@ -417,23 +438,31 @@ variable {R A V : Type*} [Semiring R] [AddCommMonoid A] [Module R A]
 
 /-- Identity element `(0, 1)` of `LinearSemidirectGroup R A V`. -/
 instance instOne : One (LinearSemidirectGroup R A V) := ⟨⟨0, 1⟩⟩
+
 /-- Inhabited instance for `LinearSemidirectGroup R A V`. -/
 instance instInhabited : Inhabited (LinearSemidirectGroup R A V) := ⟨1⟩
+
 /-- Multiplication `(r, α) * (r', α') = (r' + r ∘ α', α * α')`. -/
 instance instMul : Mul (LinearSemidirectGroup R A V) :=
   ⟨fun p q ↦ ⟨q.lin + p.lin.comp (q.aut : A →ₗ[R] A), p.aut * q.aut⟩⟩
+
 /-- Inversion `(r, α)⁻¹ = (-(r ∘ α⁻¹), α⁻¹)`. -/
 instance instInv : Inv (LinearSemidirectGroup R A V) :=
   ⟨fun p ↦ ⟨-(p.lin.comp (↑p.aut⁻¹ : A →ₗ[R] A)), p.aut⁻¹⟩⟩
 
 @[simp, grind =] theorem one_lin : (1 : LinearSemidirectGroup R A V).lin = 0 := rfl
+
 @[simp, grind =] theorem one_aut : (1 : LinearSemidirectGroup R A V).aut = 1 := rfl
+
 @[simp, grind =] theorem mul_lin (p q : LinearSemidirectGroup R A V) :
     (p * q).lin = q.lin + p.lin.comp (q.aut : A →ₗ[R] A) := rfl
+
 @[simp, grind =] theorem mul_aut (p q : LinearSemidirectGroup R A V) :
     (p * q).aut = p.aut * q.aut := rfl
+
 @[simp, grind =] theorem inv_lin (p : LinearSemidirectGroup R A V) :
     p⁻¹.lin = -(p.lin.comp (↑p.aut⁻¹ : A →ₗ[R] A)) := rfl
+
 @[simp, grind =] theorem inv_aut (p : LinearSemidirectGroup R A V) : p⁻¹.aut = p.aut⁻¹ := rfl
 
 private theorem val_mul_eq_comp (α β : LinearMap.GeneralLinearGroup R A) :

@@ -68,10 +68,13 @@ def map (H : HesseCurve R) (f : R →+* S) : HesseCurve S := ⟨f H.μ⟩
 
 /-- Definitional unfolding of `HesseCurve.map`. -/
 theorem map_def (H : HesseCurve R) (f : R →+* S) : H.map f = ⟨f H.μ⟩ := by rfl
+
 /-- The pencil parameter of `H.map f` is `f H.μ`. -/
 @[simp, grind =] theorem map_μ (H : HesseCurve R) (f : R →+* S) : (H.map f).μ = f H.μ := by rfl
+
 /-- Mapping a Hesse curve along `RingHom.id R` is the identity. -/
 @[simp] theorem map_id (H : HesseCurve R) : H.map (RingHom.id R) = H := by rfl
+
 /-- Functoriality of `HesseCurve.map` under composition of ring homomorphisms. -/
 @[simp] theorem map_map (H : HesseCurve R) (f : R →+* S) (g : S →+* T) :
     (H.map f).map g = H.map (g.comp f) := by rfl
@@ -94,9 +97,11 @@ def baseChange (H : HesseCurve R) (S : Type*) [Semiring S] [Algebra R S] : Hesse
 /-- Definitional unfolding of `HesseCurve.baseChange`. -/
 theorem baseChange_def (H : HesseCurve R) (S : Type*) [Semiring S] [Algebra R S] :
     H.baseChange S = H.map (algebraMap R S) := by rfl
+
 /-- The pencil parameter of `H.baseChange S` is `algebraMap R S H.μ`. -/
 @[simp, grind =] theorem baseChange_μ (H : HesseCurve R) (S : Type*) [Semiring S] [Algebra R S] :
     (H.baseChange S).μ = algebraMap R S H.μ := by rfl
+
 /-- Base-changing a Hesse curve to its own base ring is the identity. -/
 @[simp] theorem baseChange_self (H : HesseCurve R) : H.baseChange R = H := by rfl
 
@@ -120,10 +125,13 @@ def swapCoords (P : R × R × R) : R × R × R := (P.2.1, P.1, P.2.2)
 
 /-- Definitional unfolding of `HesseCurve.swapCoords`. -/
 theorem swapCoords_def (P : R × R × R) : swapCoords P = (P.2.1, P.1, P.2.2) := by rfl
+
 /-- The first coordinate of `swapCoords P` is `P.2.1`. -/
 @[simp, grind =] theorem swapCoords_fst (P : R × R × R) : (swapCoords P).1 = P.2.1 := by rfl
+
 /-- The second coordinate of `swapCoords P` is `P.1`. -/
 @[simp, grind =] theorem swapCoords_snd_fst (P : R × R × R) : (swapCoords P).2.1 = P.1 := by rfl
+
 /-- The third coordinate of `swapCoords P` is `P.2.2`. -/
 @[simp, grind =] theorem swapCoords_snd_snd (P : R × R × R) : (swapCoords P).2.2 = P.2.2 := by rfl
 
@@ -146,6 +154,7 @@ def cubicForm (H : HesseCurve R) (U V W : R) : R := U ^ 3 + V ^ 3 + W ^ 3 - 3 * 
 /-- Definitional unfolding of `HesseCurve.cubicForm`. -/
 theorem cubicForm_def (H : HesseCurve R) (U V W : R) :
     H.cubicForm U V W = U ^ 3 + V ^ 3 + W ^ 3 - 3 * H.μ * U * V * W := by rfl
+
 /-- `HesseCurve.cubicForm` vanishes at `(0, 0, 0)`. -/
 @[simp, grind =] theorem cubicForm_zero (H : HesseCurve R) : H.cubicForm 0 0 0 = 0 := by
   simp [cubicForm]
@@ -154,16 +163,20 @@ theorem cubicForm_def (H : HesseCurve R) (U V W : R) :
 theorem cubicForm_smul (H : HesseCurve R) (c U V W : R) :
     H.cubicForm (c * U) (c * V) (c * W) = c ^ 3 * H.cubicForm U V W := by
   rw [cubicForm_def, cubicForm_def]; ring
+
 /-- Negating all three coordinates negates `HesseCurve.cubicForm`. -/
 @[simp] theorem cubicForm_neg (H : HesseCurve R) (U V W : R) :
     H.cubicForm (-U) (-V) (-W) = -H.cubicForm U V W := by
   rw [cubicForm_def, cubicForm_def]; ring
+
 /-- Symmetry of `HesseCurve.cubicForm` under swapping the first two coordinates. -/
 theorem cubicForm_swap_fst_snd (H : HesseCurve R) (U V W : R) :
     H.cubicForm V U W = H.cubicForm U V W := by rw [cubicForm_def, cubicForm_def]; ring
+
 /-- Cyclic $A_3$-invariance of `HesseCurve.cubicForm`. -/
 theorem cubicForm_rotate (H : HesseCurve R) (U V W : R) :
     H.cubicForm V W U = H.cubicForm U V W := by rw [cubicForm_def, cubicForm_def]; ring
+
 /-- Ring homomorphisms commute with `HesseCurve.cubicForm`. -/
 @[simp] theorem map_cubicForm (H : HesseCurve R) (f : R →+* S) (U V W : R) :
     f (H.cubicForm U V W) = (H.map f).cubicForm (f U) (f V) (f W) := by
@@ -223,10 +236,13 @@ def originTriple : R × R × R := (1, -1, 0)
 
 /-- Definitional unfolding of `HesseCurve.originTriple`. -/
 theorem originTriple_def : (originTriple : R × R × R) = (1, -1, 0) := by rfl
+
 /-- The first coordinate of `originTriple` is `1`. -/
 @[simp, grind =] theorem originTriple_fst : (originTriple : R × R × R).1 = 1 := by rfl
+
 /-- The second coordinate of `originTriple` is `-1`. -/
 @[simp, grind =] theorem originTriple_snd_fst : (originTriple : R × R × R).2.1 = -1 := by rfl
+
 /-- The third coordinate of `originTriple` is `0`. -/
 @[simp, grind =] theorem originTriple_snd_snd : (originTriple : R × R × R).2.2 = 0 := by rfl
 
@@ -235,10 +251,13 @@ def flexTriple : R × R × R := (0, -1, 1)
 
 /-- Definitional unfolding of `HesseCurve.flexTriple`. -/
 theorem flexTriple_def : (flexTriple : R × R × R) = (0, -1, 1) := by rfl
+
 /-- The first coordinate of `flexTriple` is `0`. -/
 @[simp, grind =] theorem flexTriple_fst : (flexTriple : R × R × R).1 = 0 := by rfl
+
 /-- The second coordinate of `flexTriple` is `-1`. -/
 @[simp, grind =] theorem flexTriple_snd_fst : (flexTriple : R × R × R).2.1 = -1 := by rfl
+
 /-- The third coordinate of `flexTriple` is `1`. -/
 @[simp, grind =] theorem flexTriple_snd_snd : (flexTriple : R × R × R).2.2 = 1 := by rfl
 
@@ -256,12 +275,15 @@ theorem hesseAdd_def (P₁ P₂ : R × R × R) :
       (P₁.2.1 ^ 2 * P₂.1 * P₂.2.2 - P₂.2.1 ^ 2 * P₁.1 * P₁.2.2,
         P₁.1 ^ 2 * P₂.2.1 * P₂.2.2 - P₂.1 ^ 2 * P₁.2.1 * P₁.2.2,
         P₁.2.2 ^ 2 * P₂.1 * P₂.2.1 - P₂.2.2 ^ 2 * P₁.1 * P₁.2.1) := by rfl
+
 /-- First coordinate of the projective sum `hesseAdd P₁ P₂`. -/
 @[simp, grind =] theorem hesseAdd_fst (P₁ P₂ : R × R × R) :
     (hesseAdd P₁ P₂).1 = P₁.2.1 ^ 2 * P₂.1 * P₂.2.2 - P₂.2.1 ^ 2 * P₁.1 * P₁.2.2 := by rfl
+
 /-- Second coordinate of the projective sum `hesseAdd P₁ P₂`. -/
 @[simp, grind =] theorem hesseAdd_snd_fst (P₁ P₂ : R × R × R) :
     (hesseAdd P₁ P₂).2.1 = P₁.1 ^ 2 * P₂.2.1 * P₂.2.2 - P₂.1 ^ 2 * P₁.2.1 * P₁.2.2 := by rfl
+
 /-- Third coordinate of the projective sum `hesseAdd P₁ P₂`. -/
 @[simp, grind =] theorem hesseAdd_snd_snd (P₁ P₂ : R × R × R) :
     (hesseAdd P₁ P₂).2.2 = P₁.2.2 ^ 2 * P₂.1 * P₂.2.1 - P₂.2.2 ^ 2 * P₁.1 * P₁.2.1 := by rfl
@@ -281,12 +303,15 @@ def hesseDbl (P : R × R × R) : R × R × R :=
 theorem hesseDbl_def (P : R × R × R) :
     hesseDbl P = (P.2.1 * (P.1 ^ 3 - P.2.2 ^ 3), P.1 * (P.2.2 ^ 3 - P.2.1 ^ 3),
       P.2.2 * (P.2.1 ^ 3 - P.1 ^ 3)) := by rfl
+
 /-- First coordinate of the projective double `hesseDbl P`. -/
 @[simp, grind =] theorem hesseDbl_fst (P : R × R × R) :
     (hesseDbl P).1 = P.2.1 * (P.1 ^ 3 - P.2.2 ^ 3) := by rfl
+
 /-- Second coordinate of the projective double `hesseDbl P`. -/
 @[simp, grind =] theorem hesseDbl_snd_fst (P : R × R × R) :
     (hesseDbl P).2.1 = P.1 * (P.2.2 ^ 3 - P.2.1 ^ 3) := by rfl
+
 /-- Third coordinate of the projective double `hesseDbl P`. -/
 @[simp, grind =] theorem hesseDbl_snd_snd (P : R × R × R) :
     (hesseDbl P).2.2 = P.2.2 * (P.2.1 ^ 3 - P.1 ^ 3) := by rfl
@@ -347,6 +372,7 @@ theorem HomogEquation.hesseDbl {H : HesseCurve R} {P : R × R × R}
 /-- Adding `originTriple` on the left gives $O \boxplus (U, V, W) = (W U, W V, W^2)$. -/
 @[simp] theorem hesseAdd_originTriple_left (P : R × R × R) :
     hesseAdd originTriple P = (P.2.2 * P.1, P.2.2 * P.2.1, P.2.2 ^ 2) := by ext <;> simp <;> ring
+
 /-- Adding `originTriple` on the right gives $(U, V, W) \boxplus O = (-W U, -W V, -W^2)$. -/
 @[simp] theorem hesseAdd_originTriple_right (P : R × R × R) :
     hesseAdd P originTriple = (-P.2.2 * P.1, -P.2.2 * P.2.1, -P.2.2 ^ 2) := by ext <;> simp <;> ring
@@ -355,10 +381,12 @@ theorem HomogEquation.hesseDbl {H : HesseCurve R} {P : R × R × R}
 @[simp] theorem hesseDbl_originTriple : hesseDbl (originTriple : R × R × R) = (-1, 1, 0) := by
   ext <;> simp only [hesseDbl_fst, hesseDbl_snd_fst, hesseDbl_snd_snd, originTriple_fst,
     originTriple_snd_fst, originTriple_snd_snd] <;> ring
+
 /-- Projective double of `flexTriple = (0, -1, 1)` equals $(1, 0, -1)$. -/
 @[simp] theorem hesseDbl_flexTriple : hesseDbl (flexTriple : R × R × R) = (1, 0, -1) := by
   ext <;> simp only [hesseDbl_fst, hesseDbl_snd_fst, hesseDbl_snd_snd, flexTriple_fst,
     flexTriple_snd_fst, flexTriple_snd_snd] <;> ring
+
 /-- Projective double of `flexTriple` agrees with $-\mathrm{swapCoords}(\mathrm{flexTriple})$. -/
 theorem hesseDbl_flexTriple_eq_neg_swapCoords :
     hesseDbl (flexTriple : R × R × R) = -swapCoords flexTriple := by
@@ -595,16 +623,21 @@ def hesseWeierstrass (μ : R) : WeierstrassCurve R where
 /-- Definitional unfolding of `WeierstrassCurve.hesseWeierstrass`. -/
 theorem hesseWeierstrass_def (μ : R) :
     hesseWeierstrass μ = ⟨3 * (μ + 2), 0, 9 * (μ ^ 2 + μ + 1), 0, 0⟩ := by rfl
+
 /-- The coefficient `a₁` of `hesseWeierstrass μ` is `3 * (μ + 2)`. -/
 @[simp, grind =] theorem hesseWeierstrass_a₁ (μ : R) :
     (hesseWeierstrass μ).a₁ = 3 * (μ + 2) := by rfl
+
 /-- The coefficient `a₂` of `hesseWeierstrass μ` is `0`. -/
 @[simp, grind =] theorem hesseWeierstrass_a₂ (μ : R) : (hesseWeierstrass μ).a₂ = 0 := by rfl
+
 /-- The coefficient `a₃` of `hesseWeierstrass μ` is `9 * (μ ^ 2 + μ + 1)`. -/
 @[simp, grind =] theorem hesseWeierstrass_a₃ (μ : R) :
     (hesseWeierstrass μ).a₃ = 9 * (μ ^ 2 + μ + 1) := by rfl
+
 /-- The coefficient `a₄` of `hesseWeierstrass μ` is `0`. -/
 @[simp, grind =] theorem hesseWeierstrass_a₄ (μ : R) : (hesseWeierstrass μ).a₄ = 0 := by rfl
+
 /-- The coefficient `a₆` of `hesseWeierstrass μ` is `0`. -/
 @[simp, grind =] theorem hesseWeierstrass_a₆ (μ : R) : (hesseWeierstrass μ).a₆ = 0 := by rfl
 
@@ -612,20 +645,24 @@ theorem hesseWeierstrass_def (μ : R) :
 @[simp, grind =] theorem hesseWeierstrass_b₂ (μ : R) :
     (hesseWeierstrass μ).b₂ = 9 * (μ + 2) ^ 2 := by
   simp only [b₂, hesseWeierstrass_a₁, hesseWeierstrass_a₂]; ring
+
 /-- The Tate invariant `b₄` of `hesseWeierstrass μ` is `27 * (μ + 2) * (μ ^ 2 + μ + 1)`. -/
 @[simp, grind =] theorem hesseWeierstrass_b₄ (μ : R) :
     (hesseWeierstrass μ).b₄ = 27 * (μ + 2) * (μ ^ 2 + μ + 1) := by
   simp only [b₄, hesseWeierstrass_a₁, hesseWeierstrass_a₃, hesseWeierstrass_a₄]; ring
+
 /-- The Tate invariant `b₆` of `hesseWeierstrass μ` is `81 * (μ ^ 2 + μ + 1) ^ 2`. -/
 @[simp, grind =] theorem hesseWeierstrass_b₆ (μ : R) :
     (hesseWeierstrass μ).b₆ = 81 * (μ ^ 2 + μ + 1) ^ 2 := by
   simp only [b₆, hesseWeierstrass_a₃, hesseWeierstrass_a₆]; ring
+
 /-- The Tate invariant `b₈` of `hesseWeierstrass μ` is `0`. -/
 @[simp, grind =] theorem hesseWeierstrass_b₈ (μ : R) : (hesseWeierstrass μ).b₈ = 0 := by simp [b₈]
 
 /-- `hesseWeierstrass` commutes with ring homomorphisms. -/
 @[simp] theorem map_hesseWeierstrass (μ : R) (f : R →+* S) :
     (hesseWeierstrass μ).map f = hesseWeierstrass (f μ) := by ext <;> simp [map_ofNat]
+
 /-- `hesseWeierstrass` commutes with algebra base change. -/
 @[simp] theorem baseChange_hesseWeierstrass (A : Type*) [CommRing A] [Algebra R A] (μ : R) :
     (hesseWeierstrass μ).baseChange A = hesseWeierstrass (algebraMap R A μ) :=
@@ -635,10 +672,12 @@ theorem hesseWeierstrass_def (μ : R) :
 @[simp, grind =] theorem hesseWeierstrass_c₄ (μ : R) :
     (hesseWeierstrass μ).c₄ = 81 * μ * (μ ^ 3 + 8) := by
   rw [c₄, hesseWeierstrass_b₂, hesseWeierstrass_b₄]; ring
+
 /-- Closed form $c_6(W_{\mathrm{Hesse}}(\mu)) = -729(\mu^6 - 20\mu^3 - 8)$. -/
 @[simp, grind =] theorem hesseWeierstrass_c₆ (μ : R) :
     (hesseWeierstrass μ).c₆ = -729 * (μ ^ 6 - 20 * μ ^ 3 - 8) := by
   rw [c₆, hesseWeierstrass_b₂, hesseWeierstrass_b₄, hesseWeierstrass_b₆]; ring
+
 /-- Closed form $\Delta(W_{\mathrm{Hesse}}(\mu)) = 3^9(\mu^3 - 1)^3$. -/
 @[simp, grind =] theorem hesseWeierstrass_Δ (μ : R) :
     (hesseWeierstrass μ).Δ = 3 ^ 9 * (μ ^ 3 - 1) ^ 3 := by
@@ -650,10 +689,12 @@ theorem isElliptic_hesseWeierstrass_iff (μ : R) :
     (hesseWeierstrass μ).IsElliptic ↔ IsUnit (3 : R) ∧ IsUnit (μ ^ 3 - 1) := by
   rw [isElliptic_iff, hesseWeierstrass_Δ, IsUnit.mul_iff,
     isUnit_pow_iff (by decide : (9 : ℕ) ≠ 0), isUnit_pow_iff three_ne_zero]
+
 /-- `hesseWeierstrass μ` is elliptic iff `levelThreeNormalForm μ` is elliptic. -/
 theorem isElliptic_hesseWeierstrass_iff_levelThreeNormalForm (μ : R) :
     (hesseWeierstrass μ).IsElliptic ↔ (levelThreeNormalForm μ).IsElliptic := by
   rw [isElliptic_hesseWeierstrass_iff, isElliptic_levelThreeNormalForm_iff]
+
 /-- The origin `(0, 0)` lies on the affine Hesse--Weierstrass curve for every $\mu$. -/
 theorem equation_hesseWeierstrass_zero (μ : R) : (hesseWeierstrass μ).toAffine.Equation 0 0 :=
   Affine.equation_zero.mpr (hesseWeierstrass_a₆ μ)
@@ -711,9 +752,11 @@ theorem isElliptic_iff_hesseWeierstrass {R : Type*} [CommRing R] (H : HesseCurve
 /-- Elliptic witness over $\mathbb{Q}$: the Fermat cubic ($\mu = 0$) is elliptic. -/
 theorem isElliptic_mk_zero_rat : (HesseCurve.mk (0 : ℚ)).IsElliptic :=
   ⟨isUnit_iff_ne_zero.mpr (by norm_num), isUnit_iff_ne_zero.mpr (by norm_num)⟩
+
 /-- Singular witness over $\mathbb{Q}$: the triangle cubic ($\mu = 1$) is not elliptic. -/
 theorem not_isElliptic_mk_one_rat : ¬ (HesseCurve.mk (1 : ℚ)).IsElliptic := by
   rw [isElliptic_iff]; rintro ⟨-, h1⟩; norm_num at h1
+
 /-- Both elliptic and non-elliptic Hesse curves exist over $\mathbb{Q}$. -/
 theorem exists_isElliptic_and_exists_not_isElliptic_rat :
     (∃ H : HesseCurve ℚ, H.IsElliptic) ∧ (∃ H : HesseCurve ℚ, ¬ H.IsElliptic) :=
@@ -820,6 +863,7 @@ noncomputable def toWeierstrassGL {μ : R} (hμ : IsUnit (μ ^ 3 - 1)) :
 /-- The underlying matrix of `toWeierstrassGL hμ` is `toWeierstrassMatrix μ`. -/
 @[simp] theorem coe_toWeierstrassGL {μ : R} (hμ : IsUnit (μ ^ 3 - 1)) :
     (toWeierstrassGL hμ : Matrix (Fin 3) (Fin 3) R) = toWeierstrassMatrix μ := by rfl
+
 /-- The underlying matrix of `(toWeierstrassGL hμ)⁻¹` is `fromWeierstrassMatrix hμ`. -/
 theorem coe_toWeierstrassGL_inv {μ : R} (hμ : IsUnit (μ ^ 3 - 1)) :
     (((toWeierstrassGL hμ)⁻¹ : Matrix.GeneralLinearGroup (Fin 3) R) :
@@ -834,6 +878,7 @@ def affineChartToWeierstrassCoords (μ : R) (P : R × R × R) : R × R :=
 /-- First coordinate of `affineChartToWeierstrassCoords μ P`. -/
 @[simp, grind =] theorem affineChartToWeierstrassCoords_fst (μ : R) (P : R × R × R) :
     (affineChartToWeierstrassCoords μ P).1 = -3 * (μ ^ 2 + μ + 1) * (P.1 + P.2.1 + P.2.2) := by rfl
+
 /-- Second coordinate of `affineChartToWeierstrassCoords μ P`. -/
 @[simp, grind =] theorem affineChartToWeierstrassCoords_snd (μ : R) (P : R × R × R) :
     (affineChartToWeierstrassCoords μ P).2 = 9 * (μ ^ 2 + μ + 1) * (μ * P.1 + P.2.1 + P.2.2) := by
@@ -922,6 +967,7 @@ noncomputable def affineChartEquiv {μ : R} (h3 : IsUnit (3 : R)) (hμ : IsUnit 
     ((affineChartEquiv h3 hμ P :
       {Q : R × R // (WeierstrassCurve.hesseWeierstrass μ).toAffine.Equation Q.1 Q.2}) : R × R) =
       affineChartToWeierstrassCoords μ P.1 := by rfl
+
 /-- Coercing `(affineChartEquiv h3 hμ).symm Q` gives `weierstrassCoordsToAffineChart h3 hμ Q.1`. -/
 @[simp] theorem coe_affineChartEquiv_symm_apply {μ : R} (h3 : IsUnit (3 : R))
     (hμ : IsUnit (μ ^ 3 - 1))

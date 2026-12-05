@@ -240,9 +240,13 @@ instance : Module ℂ (FormHilbert a) where
   zero_smul _ := FormHilbert.ext (zero_smul _ _)
 
 @[simp, grind =] lemma val_zero : (0 : FormHilbert a).val = 0 := rfl
+
 @[simp, grind =] lemma val_add (u v : FormHilbert a) : (u + v).val = u.val + v.val := rfl
+
 @[simp, grind =] lemma val_neg (u : FormHilbert a) : (-u).val = -u.val := rfl
+
 @[simp, grind =] lemma val_sub (u v : FormHilbert a) : (u - v).val = u.val - v.val := rfl
+
 @[simp, grind =] lemma val_smul (c : ℂ) (u : FormHilbert a) : (c • u).val = c • u.val := rfl
 
 /-- The Hermitian inner product on `FormHilbert a`. -/

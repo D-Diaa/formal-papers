@@ -58,23 +58,28 @@ namespace TStructure
 @[mk_iff] class IsBounded (t : TStructure D) : Prop where
   /-- Every object of `D` belongs to `t.bounded`. -/
   bounded_eq_top : t.bounded = ⊤
+
 /-- Characterization of `TStructure.IsBounded` via degree bounds `t.IsGE X a` and `t.IsLE X b`. -/
 @[grind =] theorem isBounded_iff_forall (t : TStructure D) :
     t.IsBounded ↔ ∀ X : D, ∃ a b : ℤ, t.IsGE X a ∧ t.IsLE X b := by
   rw [isBounded_iff, eq_top_iff]
   exact ⟨fun h X ↦ let ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := h X trivial; ⟨a, b, ha, hb⟩,
     fun h X _ ↦ let ⟨a, b, ha, hb⟩ := h X; ⟨⟨a, ha⟩, ⟨b, hb⟩⟩⟩
+
 /-- Under `[t.IsBounded]`, every object `X : D` admits bounds `t.IsGE X a` and `t.IsLE X b`. -/
 theorem exists_isGE_and_isLE (t : TStructure D) [t.IsBounded] (X : D) :
     ∃ a b : ℤ, t.IsGE X a ∧ t.IsLE X b := (t.isBounded_iff_forall).mp ‹_› X
+
 /-- Every bounded `t`-structure on a triangulated category is non-degenerate. -/
 theorem IsBounded.isNonDegenerate [IsTriangulated D] (t : TStructure D) [t.IsBounded] :
     t.IsNonDegenerate := t.isNonDegenerate_of_bounded_eq_top IsBounded.bounded_eq_top
+
 /-- On `t.bounded.FullSubcategory`, the induced `t`-structure `t.onBounded` is bounded. -/
 instance instIsBoundedOnBounded [IsTriangulated D] (t : TStructure D) : t.onBounded.IsBounded :=
   (isBounded_iff_forall _).mpr fun ⟨X, ⟨a, ha⟩, ⟨b, hb⟩⟩ ↦
     ⟨a, b, (t.bounded.tStructure_isGE_iff t ⟨X, _⟩ a).mpr ha,
       (t.bounded.tStructure_isLE_iff t ⟨X, _⟩ b).mpr hb⟩
+
 /-- `DerivedCategory.TStructure.t` on `DerivedCategory (ModuleCat.{0} ℚ)` is not bounded. -/
 theorem not_isBounded_derivedCategory_rat :
     let _ : HasDerivedCategory.{1} (ModuleCat.{0} ℚ) := HasDerivedCategory.standard _
@@ -144,6 +149,7 @@ theorem isZSemistable_iff_epi {Z : AbelianStabilityFunction A} {E : A} :
       exact (Complex.bridgelandPhase_le_add_iff (Z.charge_mem_upperHalfPlane hF)
         (Z.charge_mem_upperHalfPlane hQ)).mpr ((Complex.bridgelandPhase_add_le_iff
           (Z.charge_mem_upperHalfPlane hF) (Z.charge_mem_upperHalfPlane hQ)).mp hle)
+
 /-- Epimorphism characterization of `Z`-stability. -/
 theorem isZStable_iff_epi {Z : AbelianStabilityFunction A} {E : A} :
     IsZStable Z E ↔ ¬ IsZero E ∧ ∀ ⦃Q : A⦄ (p : E ⟶ Q) [Epi p], ¬ IsZero Q → ¬ IsIso p →
@@ -168,6 +174,7 @@ theorem isZStable_iff_epi {Z : AbelianStabilityFunction A} {E : A} :
     exact (Complex.bridgelandPhase_lt_add_iff (Z.charge_mem_upperHalfPlane hF)
       (Z.charge_mem_upperHalfPlane hQ)).mpr ((Complex.bridgelandPhase_add_lt_iff
         (Z.charge_mem_upperHalfPlane hF) (Z.charge_mem_upperHalfPlane hQ)).mp hlt)
+
 /-- Phase Hom-vanishing: if `φ(Z([Y])) < φ(Z([X]))`, every morphism `f : X ⟶ Y` vanishes. -/
 theorem IsZSemistable.hom_eq_zero {Z : AbelianStabilityFunction A} {X Y : A}
     (hX : IsZSemistable Z X) (hY : IsZSemistable Z Y)
@@ -178,6 +185,7 @@ theorem IsZSemistable.hom_eq_zero {Z : AbelianStabilityFunction A} {X Y : A}
     hf (by rw [← Limits.image.fac f, h0.eq_of_src (Limits.image.ι f) 0, comp_zero])
   linarith [(isZSemistable_iff_epi.mp hX).2 (Limits.factorThruImage f) hI,
     (isZSemistable_iff.mp hY).2 (Limits.image.ι f) hI]
+
 /-- Equal-phase Schur rigidity for `Z`-stable objects: nonzero morphisms are isomorphisms. -/
 theorem IsZStable.isIso_of_ne_zero {Z : AbelianStabilityFunction A} {X Y : A} (hX : IsZStable Z X)
     (hY : IsZStable Z Y) (hφ : (Z.charge (AbelianK0.of X)).bridgelandPhase =
@@ -225,6 +233,7 @@ private lemma zero_step_shortExact (X : A) :
   ShortComplex.Splitting.shortExact
     { r := 0, s := 𝟙 X, f_r := (Limits.isZero_zero A).eq_of_src _ _, s_g := id_comp _,
       id := by change (0 : X ⟶ 0) ≫ (0 : 0 ⟶ X) + 𝟙 X ≫ 𝟙 X = 𝟙 X; simp }
+
 /-- Empty Harder–Narasimhan chain of a zero object `E : A`. -/
 noncomputable def ofIsZero (Z : AbelianStabilityFunction A) {E : A} (hE : IsZero E) :
     AbelianHarderNarasimhanChain Z E :=
@@ -233,6 +242,7 @@ noncomputable def ofIsZero (Z : AbelianStabilityFunction A) {E : A} (hE : IsZero
     mor₂ := fun i ↦ Fin.elim0 i, zero_comp_step := fun i ↦ Fin.elim0 i,
     shortExact := fun i ↦ Fin.elim0 i, grade_semistable := fun i ↦ Fin.elim0 i,
     phase_strictAnti := fun i ↦ Fin.elim0 i }
+
 /-- Length-`1` Harder–Narasimhan chain of a `Z`-semistable object `E : A`. -/
 noncomputable def single {Z : AbelianStabilityFunction A} {E : A} (hE : IsZSemistable Z E) :
     AbelianHarderNarasimhanChain Z E :=
@@ -240,6 +250,7 @@ noncomputable def single {Z : AbelianStabilityFunction A} {E : A} (hE : IsZSemis
     isoLast := Iso.refl E, mor₁ := fun ⟨0, _⟩ ↦ 0, mor₂ := fun ⟨0, _⟩ ↦ 𝟙 E,
     zero_comp_step := fun ⟨0, _⟩ ↦ zero_comp, shortExact := fun ⟨0, _⟩ ↦ zero_step_shortExact E,
     grade_semistable := fun ⟨0, _⟩ ↦ hE, phase_strictAnti := fun _ _ hij ↦ by omega }
+
 /-- Length-`2` Harder–Narasimhan chain from `0 → X₁ → E → X₃ → 0` with `φ(X₃) < φ(X₁)`. -/
 noncomputable def twoStep {Z : AbelianStabilityFunction A} {X₁ E X₃ : A} {f : X₁ ⟶ E}
     {g : E ⟶ X₃} {h0 : f ≫ g = 0} (hSES : (ShortComplex.mk f g h0).ShortExact)
@@ -254,10 +265,12 @@ noncomputable def twoStep {Z : AbelianStabilityFunction A} {X₁ E X₃ : A} {f 
   shortExact | ⟨0, _⟩ => zero_step_shortExact X₁ | ⟨1, _⟩ => hSES
   grade_semistable | ⟨0, _⟩ => h₁ | ⟨1, _⟩ => h₃
   phase_strictAnti i j hij := by fin_cases i <;> fin_cases j <;> simp [hφ] at hij ⊢
+
 /-- Each graded factor of an abelian Harder–Narasimhan chain is nonzero. -/
 theorem not_isZero_grade {Z : AbelianStabilityFunction A} {E : A}
     (C : AbelianHarderNarasimhanChain Z E) (i : Fin C.length) : ¬ IsZero (C.grade i) :=
   (isZSemistable_iff.mp (C.grade_semistable i)).1
+
 private lemma exists_mono_from_first {Z : AbelianStabilityFunction A} {E : A}
     (C : AbelianHarderNarasimhanChain Z E) (hm : 0 < C.length) :
     ∃ ι : C.grade ⟨0, hm⟩ ⟶ E, Mono ι ∧ ι ≠ 0 := by
@@ -277,6 +290,7 @@ private lemma exists_mono_from_first {Z : AbelianStabilityFunction A} {E : A}
   refine ⟨ι₁ ≫ C.isoLast.hom, mono_comp _ _, fun h0 ↦ C.not_isZero_grade ⟨0, hm⟩ ?_⟩
   exact (IsZero.iff_id_eq_zero _).mpr
     ((@cancel_mono _ _ _ _ _ (ι₁ ≫ C.isoLast.hom) (mono_comp _ _) _ _).mp (by simp [h0]))
+
 private lemma exists_epi_to_last {Z : AbelianStabilityFunction A} {E : A}
     (C : AbelianHarderNarasimhanChain Z E) (hm : 0 < C.length) :
     ∃ π : E ⟶ C.grade ⟨C.length - 1, Nat.sub_lt hm zero_lt_one⟩, Epi π ∧ π ≠ 0 := by
@@ -288,12 +302,14 @@ private lemma exists_epi_to_last {Z : AbelianStabilityFunction A} {E : A}
   refine ⟨π, epi_comp _ _, fun h0 ↦ C.not_isZero_grade lastIdx ?_⟩
   exact (IsZero.iff_id_eq_zero _).mpr
     ((@cancel_epi _ _ _ _ _ π (epi_comp _ _) _ _).mp (by simp [h0]))
+
 /-- An abelian Harder–Narasimhan chain of `E` has positive length if and only if `¬ IsZero E`. -/
 theorem chain_length_pos_iff {Z : AbelianStabilityFunction A} {E : A}
     (C : AbelianHarderNarasimhanChain Z E) : 0 < C.length ↔ ¬ IsZero E :=
   ⟨fun hm hE ↦ let ⟨ι, _, hι⟩ := C.exists_mono_from_first hm; hι (hE.eq_of_tgt ι 0),
     fun hE ↦ Nat.pos_of_ne_zero fun h0 ↦
       hE (((Fin.ext h0 : Fin.last C.length = 0) ▸ C.isZero_zero).of_iso C.isoLast.symm)⟩
+
 private lemma hom_eq_zero_of_semistable_gt_chain {Z : AbelianStabilityFunction A} {X E : A}
     (hX : IsZSemistable Z X) (C : AbelianHarderNarasimhanChain Z E)
     (hgt : ∀ j : Fin C.length, (Z.charge (AbelianK0.of (C.grade j))).bridgelandPhase <
@@ -308,6 +324,7 @@ private lemma hom_eq_zero_of_semistable_gt_chain {Z : AbelianStabilityFunction A
     let fk := (C.shortExact idx).fIsKernel; let l := fk.lift (KernelFork.ofι g hg₂)
     have hg' : l ≫ C.mor₁ idx = g := fk.fac (KernelFork.ofι g hg₂) WalkingParallelPair.zero
     rw [← hg', ih (Nat.le_of_succ_le hk) l, zero_comp]
+
 private lemma hom_eq_zero_of_chain_gt_semistable {Z : AbelianStabilityFunction A} {E Y : A}
     (C : AbelianHarderNarasimhanChain Z E) (hY : IsZSemistable Z Y)
     (hgt : ∀ i : Fin C.length, (Z.charge (AbelianK0.of Y)).bridgelandPhase <
@@ -328,12 +345,15 @@ namespace AbelianStabilityFunction
 /-- `Z` has the Harder–Narasimhan property if every object admits a Harder–Narasimhan chain. -/
 def HasHarderNarasimhan (Z : AbelianStabilityFunction A) : Prop :=
   ∀ E : A, Nonempty (AbelianHarderNarasimhanChain Z E)
+
 /-- Definitional expansion of `AbelianStabilityFunction.HasHarderNarasimhan`. -/
 theorem hasHarderNarasimhan_def (Z : AbelianStabilityFunction A) :
     Z.HasHarderNarasimhan = ∀ E : A, Nonempty (AbelianHarderNarasimhanChain Z E) := (rfl)
+
 /-- Characterization of `AbelianStabilityFunction.HasHarderNarasimhan`. -/
 @[grind =] theorem hasHarderNarasimhan_iff {Z : AbelianStabilityFunction A} :
     Z.HasHarderNarasimhan ↔ ∀ E : A, Nonempty (AbelianHarderNarasimhanChain Z E) := Iff.rfl
+
 /-- Uniqueness of the initial (maximal) Harder–Narasimhan phase of a nonzero object `E : A`. -/
 theorem abelianTopPhase_eq (Z : AbelianStabilityFunction A) {E : A}
     (C₁ C₂ : AbelianHarderNarasimhanChain Z E) (hE : ¬ IsZero E) :
@@ -348,6 +368,7 @@ theorem abelianTopPhase_eq (Z : AbelianStabilityFunction A) {E : A}
       exact hι (C'.hom_eq_zero_of_semistable_gt_chain (C.grade_semistable ⟨0, hm⟩) (fun j ↦
         (C'.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.zero_le j.1))).trans_lt hlt) ι)
   exact le_antisymm (hle C₁ C₂) (hle C₂ C₁)
+
 /-- Uniqueness of the terminal (minimal) Harder–Narasimhan phase of a nonzero object `E : A`. -/
 theorem abelianBotPhase_eq (Z : AbelianStabilityFunction A) {E : A}
     (C₁ C₂ : AbelianHarderNarasimhanChain Z E) (hE : ¬ IsZero E) :
@@ -369,29 +390,34 @@ theorem abelianBotPhase_eq (Z : AbelianStabilityFunction A) {E : A}
         (fun j ↦ hlt.trans_le
           (C'.phase_strictAnti.antitone (Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt j.2)))) π)
   exact le_antisymm (hle C₂ C₁) (hle C₁ C₂)
+
 /-- Canonical maximal (initial) Harder–Narasimhan phase `φ⁺_Z(E)` of a nonzero object `E : A`. -/
 noncomputable def topPhase (Z : AbelianStabilityFunction A) (hHN : Z.HasHarderNarasimhan)
     (E : A) (hE : ¬ IsZero E) : ℝ :=
   let C := (hHN E).some
   (Z.charge (AbelianK0.of (C.grade ⟨0, C.chain_length_pos_iff.mpr hE⟩))).bridgelandPhase
+
 /-- Canonical minimal (terminal) Harder–Narasimhan phase `φ⁻_Z(E)` of a nonzero object `E : A`. -/
 noncomputable def botPhase (Z : AbelianStabilityFunction A) (hHN : Z.HasHarderNarasimhan)
     (E : A) (hE : ¬ IsZero E) : ℝ :=
   let C := (hHN E).some
   (Z.charge (AbelianK0.of (C.grade
     ⟨C.length - 1, Nat.sub_lt (C.chain_length_pos_iff.mpr hE) zero_lt_one⟩))).bridgelandPhase
+
 /-- `Z.topPhase hHN E hE` agrees with the initial phase of any Harder–Narasimhan chain of `E`. -/
 theorem topPhase_eq_chain_phase (Z : AbelianStabilityFunction A) (hHN : Z.HasHarderNarasimhan)
     {E : A} (hE : ¬ IsZero E) (C : AbelianHarderNarasimhanChain Z E) :
     Z.topPhase hHN E hE =
       (Z.charge (AbelianK0.of (C.grade ⟨0, C.chain_length_pos_iff.mpr hE⟩))).bridgelandPhase :=
   Z.abelianTopPhase_eq (hHN E).some C hE
+
 /-- `Z.botPhase hHN E hE` agrees with the terminal phase of any Harder–Narasimhan chain of `E`. -/
 theorem botPhase_eq_chain_phase (Z : AbelianStabilityFunction A) (hHN : Z.HasHarderNarasimhan)
     {E : A} (hE : ¬ IsZero E) (C : AbelianHarderNarasimhanChain Z E) :
     Z.botPhase hHN E hE = (Z.charge (AbelianK0.of (C.grade
       ⟨C.length - 1, Nat.sub_lt (C.chain_length_pos_iff.mpr hE) zero_lt_one⟩))).bridgelandPhase :=
   Z.abelianBotPhase_eq (hHN E).some C hE
+
 /-- For every nonzero object `E : A`, `Z.botPhase hHN E hE ≤ Z.topPhase hHN E hE`. -/
 theorem botPhase_le_topPhase (Z : AbelianStabilityFunction A) (hHN : Z.HasHarderNarasimhan)
     (E : A) (hE : ¬ IsZero E) : Z.botPhase hHN E hE ≤ Z.topPhase hHN E hE :=
@@ -416,10 +442,12 @@ private lemma isZero_heartCohomology_outside_Icc (X : D) (a b : ℤ) (ha : t.IsG
   · have : t.IsLE (X⟦n⟧) (b - n) := t.isLE_shift X b n (b - n) (by lia)
     have : t.IsLE (X⟦n⟧) (-1) := t.isLE_of_le (X⟦n⟧) (b - n) (-1) (by lia)
     exact t.isZero_heartCohomology₀_obj_of_isLE (X⟦n⟧)
+
 private lemma exists_finset_isZero_heartCohomology [t.IsBounded] (X : D) :
     ∃ s : Finset ℤ, ∀ n ∉ s, IsZero ((t.heartCohomology n).obj X) :=
   let ⟨a, b, ha, hb⟩ := t.exists_isGE_and_isLE X
   ⟨Finset.Icc a b, fun _ hn ↦ isZero_heartCohomology_outside_Icc t X a b ha hb hn⟩
+
 /-- Canonical isomorphism identifying `(t.truncGE b).obj X` (`[t.IsLE X b]`)
 with `(ι_t(H^b_t(τ_{≥ b} X)))⟦-b⟧`. -/
 noncomputable def truncGEIsoHeartShift (X : D) (b : ℤ) [t.IsLE X b] :
@@ -438,15 +466,18 @@ theorem of_heart_shortExact {S : ShortComplex t.heart.FullSubcategory} (hS : S.S
       TriangulatedK0.of (t.heart.ι.obj S.X₁) + TriangulatedK0.of (t.heart.ι.obj S.X₃) :=
   let ⟨_, hT⟩ := (t.heart_shortExact_iff_exists_distTriang S).mp hS
   TriangulatedK0.of_distTriang hT
+
 /-- Canonical group homomorphism `K₀(t.heart) →+ K₀(D)` sending `[A] ↦ [ι_t(A)]`. -/
 noncomputable def heartToTriangulatedK0 : AbelianK0 t.heart.FullSubcategory →+ TriangulatedK0 D :=
   AbelianK0.lift
     { obj := fun A ↦ TriangulatedK0.of (t.heart.ι.obj A)
       map_shortExact := fun _ hS ↦ t.of_heart_shortExact hS }
+
 /-- Evaluation of `t.heartToTriangulatedK0` on a heart object class `AbelianK0.of A`. -/
 @[simp, grind =] theorem heartToTriangulatedK0_of (A : t.heart.FullSubcategory) :
     t.heartToTriangulatedK0 (AbelianK0.of A) = TriangulatedK0.of A.obj :=
   AbelianK0.lift_of _ A
+
 private lemma sum_negOnePow_of_heartCohomology_eq_of_isZero (X : D) {s s' : Finset ℤ}
     (hs : ∀ n ∉ s, IsZero ((t.heartCohomology n).obj X))
     (hs' : ∀ n ∉ s', IsZero ((t.heartCohomology n).obj X)) :
@@ -457,6 +488,7 @@ private lemma sum_negOnePow_of_heartCohomology_eq_of_isZero (X : D) {s s' : Fins
     (fun n ↦ (AbelianK0.of ((t.heartCohomology n).obj X) : _))
     (fun n _ hn ↦ AbelianK0.of_eq_zero_of_isZero (hs n hn))
     (fun n _ hn ↦ AbelianK0.of_eq_zero_of_isZero (hs' n hn))
+
 /-- Additivity of the alternating `t`-cohomology Euler characteristic on distinguished triangles. -/
 theorem sum_negOnePow_of_heartCohomology_of_distTriang {T : Triangle D} (hT : T ∈ distTriang D)
     {s : Finset ℤ} (h₁ : ∀ n ∉ s, IsZero ((t.heartCohomology n).obj T.obj₁))
@@ -520,9 +552,11 @@ private noncomputable def heartCohomologyEulerChar :
       sum_negOnePow_of_heartCohomology_eq_of_isZero t T.obj₃
         (exists_finset_isZero_heartCohomology t T.obj₃).choose_spec h₃]
     exact t.sum_negOnePow_of_heartCohomology_of_distTriang hT h₁ h₃
+
 /-- Alternating `t`-cohomology Euler characteristic homomorphism `K₀(D) →+ K₀(t.heart)`. -/
 noncomputable def triangulatedToHeartK0 : TriangulatedK0 D →+ AbelianK0 t.heart.FullSubcategory :=
   TriangulatedK0.lift (heartCohomologyEulerChar t)
+
 /-- On any finite support `s`, `triangulatedToHeartK0 [X] = ∑ n ∈ s, (-1)^n [H^n_t X]`. -/
 theorem triangulatedToHeartK0_of (X : D) {s : Finset ℤ}
     (hs : ∀ n ∉ s, IsZero ((t.heartCohomology n).obj X)) :
@@ -531,6 +565,7 @@ theorem triangulatedToHeartK0_of (X : D) {s : Finset ℤ}
   rw [triangulatedToHeartK0, TriangulatedK0.lift_of]
   exact sum_negOnePow_of_heartCohomology_eq_of_isZero t X
     (exists_finset_isZero_heartCohomology t X).choose_spec hs
+
 /-- Evaluation of `t.triangulatedToHeartK0` on the class of a heart object `A.obj`. -/
 @[simp, grind =] theorem triangulatedToHeartK0_of_ι (A : t.heart.FullSubcategory) :
     t.triangulatedToHeartK0 (TriangulatedK0.of A.obj) = AbelianK0.of A := by
@@ -541,6 +576,7 @@ theorem triangulatedToHeartK0_of (X : D) {s : Finset ℤ}
     Finset.sum_singleton, Int.negOnePow_zero, Units.val_one, one_smul]
   exact AbelianK0.of_congr (t.heartCohomology₀.mapIso
     ((shiftFunctorZero D ℤ).app (t.heart.ι.obj A)) ≪≫ t.ιCompHeartCohomology₀Iso.app A)
+
 private lemma heartToTriangulatedK0_comp_triangulatedToHeartK0 :
     t.heartToTriangulatedK0.comp t.triangulatedToHeartK0 = AddMonoidHom.id (TriangulatedK0 D) := by
   refine TriangulatedK0.hom_ext fun X ↦ ?_
@@ -566,35 +602,42 @@ private lemma heartToTriangulatedK0_comp_triangulatedToHeartK0 :
         rw [TriangulatedK0.of_congr (truncGEIsoHeartShift t Y b), TriangulatedK0.of_shift]; rfl
       rw [hrel, map_add, map_add, hlt_eq, hge_class, map_zsmul, map_zsmul,
         triangulatedToHeartK0_of_ι, heartToTriangulatedK0_of]
+
 /-- **Grothendieck Group Isomorphism for Bounded `t`-Structures**: `K₀(t.heart) ≃+ K₀(D)`. -/
 noncomputable def heartK0Equiv : AbelianK0 t.heart.FullSubcategory ≃+ TriangulatedK0 D :=
   AddMonoidHom.toAddEquiv t.heartToTriangulatedK0 t.triangulatedToHeartK0
     (AbelianK0.hom_ext fun A ↦ by rw [AddMonoidHom.comp_apply, heartToTriangulatedK0_of,
       triangulatedToHeartK0_of_ι, AddMonoidHom.id_apply])
     (heartToTriangulatedK0_comp_triangulatedToHeartK0 t)
+
 /-- The underlying additive homomorphism of `t.heartK0Equiv` is `t.heartToTriangulatedK0`. -/
 @[simp, grind =] theorem heartK0Equiv_toAddMonoidHom :
     (t.heartK0Equiv : AbelianK0 t.heart.FullSubcategory →+ TriangulatedK0 D) =
       t.heartToTriangulatedK0 := by ext A; rfl
+
 /-- The underlying additive homomorphism of `t.heartK0Equiv.symm` is `t.triangulatedToHeartK0`. -/
 @[simp, grind =] theorem heartK0Equiv_symm_toAddMonoidHom :
     (t.heartK0Equiv.symm : TriangulatedK0 D →+ AbelianK0 t.heart.FullSubcategory) =
       t.triangulatedToHeartK0 := by ext X; rfl
+
 /-- Evaluation of `t.heartK0Equiv` on a heart object class `AbelianK0.of A`. -/
 @[simp, grind =] theorem heartK0Equiv_of (A : t.heart.FullSubcategory) :
     t.heartK0Equiv (AbelianK0.of A) = TriangulatedK0.of A.obj :=
   (DFunLike.congr_fun t.heartK0Equiv_toAddMonoidHom (AbelianK0.of A)).trans
     (t.heartToTriangulatedK0_of A)
+
 /-- Evaluation of `t.heartK0Equiv.symm` on the class of a heart object `A.obj`. -/
 @[simp, grind =] theorem heartK0Equiv_symm_of_ι (A : t.heart.FullSubcategory) :
     t.heartK0Equiv.symm (TriangulatedK0.of A.obj) = AbelianK0.of A :=
   t.triangulatedToHeartK0_of_ι A
+
 /-- Evaluation of `t.heartK0Equiv.symm` on `[X]` over any finite cohomological support `s`. -/
 theorem heartK0Equiv_symm_of (X : D) {s : Finset ℤ}
     (hs : ∀ n ∉ s, IsZero ((t.heartCohomology n).obj X)) :
     t.heartK0Equiv.symm (TriangulatedK0.of X) =
       ∑ n ∈ s, (n.negOnePow : ℤ) • AbelianK0.of ((t.heartCohomology n).obj X) :=
   t.triangulatedToHeartK0_of X hs
+
 /-- In `TriangulatedK0 D`, `[X] = ∑ n ∈ s, (-1)^n [ι_t(H^n_t(X))]`. -/
 theorem of_eq_sum_heartCohomology (X : D) {s : Finset ℤ}
     (hs : ∀ n ∉ s, IsZero ((t.heartCohomology n).obj X)) :

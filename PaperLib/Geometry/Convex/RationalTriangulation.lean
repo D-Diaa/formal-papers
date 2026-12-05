@@ -79,16 +79,21 @@ instance instDecidableEq : DecidableEq (RatAffineForm n) :=
 
 /-- Constant rational affine form $x \mapsto c$. -/
 def constForm (c : ℚ) : RatAffineForm n := ⟨c, 0⟩
+
 /-- Coordinate projection rational affine form $x \mapsto x_i$. -/
 def varForm (i : Fin n) : RatAffineForm n := ⟨0, Pi.single i 1⟩
+
 /-- Pointwise negation of a rational affine form. -/
 def neg (g : RatAffineForm n) : RatAffineForm n := ⟨-g.const, -g.coeffs⟩
+
 /-- Pointwise difference of two rational affine forms. -/
 def sub (g₁ g₂ : RatAffineForm n) : RatAffineForm n := ⟨g₁.const - g₂.const, g₁.coeffs - g₂.coeffs⟩
+
 /-- Embed an `IntAffineForm n` as a `RatAffineForm n`. -/
 def ofInt (h : IntAffineForm n) : RatAffineForm n := ⟨(h.const : ℚ), fun i ↦ (h.coeffs i : ℚ)⟩
 
 @[simp, grind =] theorem ofInt_const (h : IntAffineForm n) : (ofInt h).const = (h.const : ℚ) := rfl
+
 @[simp, grind =] theorem ofInt_coeffs (h : IntAffineForm n) (i : Fin n) :
     (ofInt h).coeffs i = (h.coeffs i : ℚ) := rfl
 
@@ -98,6 +103,7 @@ instance instNontrivial : Nontrivial (RatAffineForm n) :=
 
 /-- Rational evaluation $g_{\mathbb{Q}}(x) = q_0 + \sum_{i=0}^{n-1} q_i x_i$ on `Fin n → ℚ`. -/
 def evalRat (g : RatAffineForm n) (x : Fin n → ℚ) : ℚ := g.const + ∑ i : Fin n, g.coeffs i * x i
+
 /-- Definitional unfolding of `RatAffineForm.evalRat`. -/
 theorem evalRat_def (g : RatAffineForm n) (x : Fin n → ℚ) :
     g.evalRat x = g.const + ∑ i : Fin n, g.coeffs i * x i := rfl
@@ -105,23 +111,28 @@ theorem evalRat_def (g : RatAffineForm n) (x : Fin n → ℚ) :
 /-- Real evaluation $g_{\mathbb{R}}(x) = q_0 + \sum_{i=0}^{n-1} q_i x_i$ on `Fin n → ℝ`. -/
 def evalReal (g : RatAffineForm n) (x : Fin n → ℝ) : ℝ :=
   (g.const : ℝ) + ∑ i : Fin n, (g.coeffs i : ℝ) * x i
+
 /-- Definitional unfolding of `RatAffineForm.evalReal`. -/
 theorem evalReal_def (g : RatAffineForm n) (x : Fin n → ℝ) :
     g.evalReal x = (g.const : ℝ) + ∑ i : Fin n, (g.coeffs i : ℝ) * x i := rfl
 
 @[simp, grind =] theorem evalReal_constForm (c : ℚ) (x : Fin n → ℝ) :
     (constForm c : RatAffineForm n).evalReal x = (c : ℝ) := by simp [evalReal_def, constForm]
+
 @[simp, grind =] theorem evalReal_varForm (i : Fin n) (x : Fin n → ℝ) :
     (varForm i).evalReal x = x i := by
   simp only [evalReal_def, varForm, Rat.cast_zero, zero_add, Pi.single_apply]
   rw [Finset.sum_eq_single i (fun _ _ hj ↦ by simp [hj]) (fun h ↦ (h (Finset.mem_univ i)).elim)]
   simp
+
 @[simp, grind =] theorem evalReal_neg (g : RatAffineForm n) (x : Fin n → ℝ) :
     g.neg.evalReal x = -g.evalReal x := by
   simp [evalReal_def, neg, Finset.sum_neg_distrib]; ring
+
 @[simp, grind =] theorem evalReal_sub (g₁ g₂ : RatAffineForm n) (x : Fin n → ℝ) :
     (g₁.sub g₂).evalReal x = g₁.evalReal x - g₂.evalReal x := by
   simp [evalReal_def, sub, sub_mul, Finset.sum_sub_distrib]; ring
+
 @[simp, grind =] theorem ofInt_evalReal (h : IntAffineForm n) (x : Fin n → ℝ) :
     (ofInt h).evalReal x = h.evalReal x := by simp [evalReal_def, IntAffineForm.evalReal_def]
 
@@ -145,12 +156,14 @@ def toContAffineMap (g : RatAffineForm n) : (Fin n → ℝ) →ᴬ[ℝ] ℝ :=
   ContinuousAffineMap.const ℝ (Fin n → ℝ) (g.const : ℝ) +
     (∑ i : Fin n, (g.coeffs i : ℝ) •
       (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i)).toContinuousAffineMap
+
 /-- Definitional unfolding of `RatAffineForm.toContAffineMap`. -/
 theorem toContAffineMap_def (g : RatAffineForm n) :
     g.toContAffineMap = ContinuousAffineMap.const ℝ (Fin n → ℝ) (g.const : ℝ) +
       (∑ i : Fin n, (g.coeffs i : ℝ) •
         (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n ↦ ℝ) i)).toContinuousAffineMap :=
   rfl
+
 /-- Applying `g.toContAffineMap` evaluates `g.evalReal`. -/
 @[simp, grind =] theorem toContAffineMap_apply (g : RatAffineForm n) (x : Fin n → ℝ) :
     g.toContAffineMap x = g.evalReal x := by simp [toContAffineMap_def, evalReal_def]
@@ -163,13 +176,17 @@ section RatToRealAndPolyhedra
 
 /-- Embed a rational vector `q : Fin n → ℚ` into `Fin n → ℝ` coordinatewise. -/
 def ratToRealVec {n : ℕ} (q : Fin n → ℚ) : Fin n → ℝ := fun i ↦ (q i : ℝ)
+
 /-- Definitional unfolding of `ratToRealVec`. -/
 theorem ratToRealVec_def {n : ℕ} (q : Fin n → ℚ) : ratToRealVec q = fun i ↦ (q i : ℝ) := rfl
+
 @[simp, grind =] theorem ratToRealVec_apply {n : ℕ} (q : Fin n → ℚ) (i : Fin n) :
     ratToRealVec q i = (q i : ℝ) := rfl
+
 /-- The canonical embedding `ratToRealVec : (Fin n → ℚ) → (Fin n → ℝ)` is injective. -/
 theorem ratToRealVec_injective (n : ℕ) : Function.Injective (ratToRealVec (n := n)) :=
   fun _ _ h ↦ funext fun i ↦ Rat.cast_injective (congrFun h i)
+
 @[simp, grind =] theorem evalReal_ratToRealVec {n : ℕ} (g : RatAffineForm n) (q : Fin n → ℚ) :
     g.evalReal (ratToRealVec q) = (g.evalRat q : ℝ) := by
   simp [RatAffineForm.evalReal_def, RatAffineForm.evalRat_def]
@@ -191,9 +208,11 @@ theorem centroid_ratToRealVec_mem_range {n : ℕ} {s : Finset (Fin n → ℝ)} (
 /-- The rational half-space polyhedron `{x : Fin n → ℝ | ∀ g ∈ S, g.evalReal x ≤ 0}`. -/
 def ratPolyhedronOfForms {n : ℕ} (S : Finset (RatAffineForm n)) : Set (Fin n → ℝ) :=
   {x : Fin n → ℝ | ∀ g ∈ S, g.evalReal x ≤ 0}
+
 /-- Definitional unfolding of `ratPolyhedronOfForms`. -/
 theorem ratPolyhedronOfForms_def {n : ℕ} (S : Finset (RatAffineForm n)) :
     ratPolyhedronOfForms S = {x : Fin n → ℝ | ∀ g ∈ S, g.evalReal x ≤ 0} := rfl
+
 @[simp, grind =] theorem mem_ratPolyhedronOfForms_iff {n : ℕ} {S : Finset (RatAffineForm n)}
     {x : Fin n → ℝ} : x ∈ ratPolyhedronOfForms S ↔ ∀ g ∈ S, g.evalReal x ≤ 0 := Iff.rfl
 
@@ -231,9 +250,11 @@ def unitCubeForms (n : ℕ) : Finset (RatAffineForm n) :=
 /-- The rational convex polyhedron `{x ∈ unitCube n | ∀ g ∈ S, g.evalReal x ≤ 0}`. -/
 def ratPolyhedron (n : ℕ) (S : Finset (RatAffineForm n)) : Set (Fin n → ℝ) :=
   {x ∈ unitCube n | ∀ g ∈ S, g.evalReal x ≤ 0}
+
 /-- Definitional unfolding of `ratPolyhedron`. -/
 theorem ratPolyhedron_def (n : ℕ) (S : Finset (RatAffineForm n)) :
     ratPolyhedron n S = {x ∈ unitCube n | ∀ g ∈ S, g.evalReal x ≤ 0} := rfl
+
 @[simp, grind =] theorem mem_ratPolyhedron_iff {n : ℕ} {S : Finset (RatAffineForm n)}
     {x : Fin n → ℝ} :
     x ∈ ratPolyhedron n S ↔ x ∈ unitCube n ∧ ∀ g ∈ S, g.evalReal x ≤ 0 := Iff.rfl

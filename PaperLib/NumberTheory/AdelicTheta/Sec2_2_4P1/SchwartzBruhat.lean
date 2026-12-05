@@ -737,14 +737,19 @@ instance : SMul ℝ (SchwartzBruhat K) where
     exact (schwartzBruhatSubmodule K).smul_mem (c : ℂ) f.mem_submodule'⟩
 
 @[simp] theorem zero_apply (x : AdeleRing (𝓞 K) K) : (0 : SchwartzBruhat K) x = 0 := by rfl
+
 @[simp] theorem add_apply (f g : SchwartzBruhat K) (x : AdeleRing (𝓞 K) K) :
     (f + g) x = f x + g x := by rfl
+
 @[simp] theorem neg_apply (f : SchwartzBruhat K) (x : AdeleRing (𝓞 K) K) :
     (-f) x = -f x := by rfl
+
 @[simp] theorem sub_apply (f g : SchwartzBruhat K) (x : AdeleRing (𝓞 K) K) :
     (f - g) x = f x - g x := by rfl
+
 @[simp] theorem smul_apply (c : ℂ) (f : SchwartzBruhat K) (x : AdeleRing (𝓞 K) K) :
     (c • f) x = c * f x := by rfl
+
 @[simp] theorem real_smul_apply (c : ℝ) (f : SchwartzBruhat K) (x : AdeleRing (𝓞 K) K) :
     (c • f) x = (c : ℂ) * f x := by
   change c • f x = (c : ℂ) * f x

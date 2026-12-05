@@ -533,10 +533,13 @@ private lemma inl_mem_hull_bipartite {α β : Type*} (R : α → β → Prop) (P
 
 private noncomputable def bmem {α : Type*} (P : Set α) (x : α) : Bool := by
   classical exact decide (x ∈ P)
+
 private lemma bmem_eq_true {α : Type*} {P : Set α} {x : α} : bmem P x = true ↔ x ∈ P := by
   classical simp [bmem]
+
 private lemma bmem_eq_false {α : Type*} {P : Set α} {x : α} : bmem P x = false ↔ x ∉ P := by
   classical simp [bmem]
+
 private lemma bmem_insert_ite {α : Type*} [DecidableEq α] (P : Set α) (x y : α) :
     bmem (insert x P) y = if y = x then true else bmem P y := by
   by_cases h : y = x
@@ -635,17 +638,22 @@ private structure S6 where
 
 private def get6 (s : S6) : Fin 6 → Bool
   | 0 => s.a0 | 1 => s.a1 | 2 => s.a2 | 3 => s.b0 | 4 => s.b1 | 5 => s.b2
+
 private def set6 (s : S6) : Fin 6 → S6
   | 0 => { s with a0 := true } | 1 => { s with a1 := true } | 2 => { s with a2 := true }
   | 3 => { s with b0 := true } | 4 => { s with b1 := true } | 5 => { s with b2 := true }
+
 private def elem6 : Fin 6 → Fin 3 ⊕ Fin 3
   | 0 => Sum.inl 0 | 1 => Sum.inl 1 | 2 => Sum.inl 2
   | 3 => Sum.inr 0 | 4 => Sum.inr 1 | 5 => Sum.inr 2
+
 private noncomputable def state6 (P : Set (Fin 3 ⊕ Fin 3)) : S6 :=
   ⟨bmem P (Sum.inl 0), bmem P (Sum.inl 1), bmem P (Sum.inl 2),
     bmem P (Sum.inr 0), bmem P (Sum.inr 1), bmem P (Sum.inr 2)⟩
+
 private def isFull6 (s : S6) : Bool :=
   (s.a0 || s.b1 || s.b2) && (s.a1 || s.b0 || s.b1) && (s.a2 || s.b0)
+
 private def val6 (s : S6) : ℕ :=
   let even := xor (xor s.a0 s.a1) (xor s.a2 (xor s.b0 (xor s.b1 s.b2))) == false
   match s.a0 || s.b1 || s.b2, s.a1 || s.b0 || s.b1, s.a2 || s.b0 with
@@ -656,23 +664,30 @@ private def val6 (s : S6) : ℕ :=
   | true,  false, true  => if even then 1 else 0
   | false, true,  true  => if even then 1 else 0
   | _,     _,     _     => 0
+
 private def fin6List : List (Fin 6) := [0, 1, 2, 3, 4, 5]
+
 private def cert6Step (s : S6) : Bool :=
   if isFull6 s then true else
     (fin6List.all fun i ↦ get6 s i || isFull6 (set6 s i) || val6 (set6 s i) != val6 s) &&
       ((List.range (val6 s)).all fun k ↦
         fin6List.any fun i ↦ !get6 s i && !isFull6 (set6 s i) && val6 (set6 s i) == k)
+
 private lemma cert6_all :
     ∀ a0 a1 a2 b0 b1 b2 : Bool, cert6Step ⟨a0, a1, a2, b0, b1, b2⟩ = true := by decide
+
 private lemma get6_state6 (P : Set (Fin 3 ⊕ Fin 3)) (i : Fin 6) :
     get6 (state6 P) i = bmem P (elem6 i) := by fin_cases i <;> rfl
+
 private lemma state6_insert (P : Set (Fin 3 ⊕ Fin 3)) (i : Fin 6) :
     state6 (insert (elem6 i) P) = set6 (state6 P) i := by
   fin_cases i <;> simp [state6, elem6, set6, bmem_insert_ite, Fin.ext_iff]
+
 private lemma elem6_surj (x : Fin 3 ⊕ Fin 3) : ∃ i : Fin 6, elem6 i = x := by
   rcases x with a | b <;> [fin_cases a; fin_cases b] <;>
     (first | exact ⟨0, rfl⟩ | exact ⟨1, rfl⟩ | exact ⟨2, rfl⟩ |
       exact ⟨3, rfl⟩ | exact ⟨4, rfl⟩ | exact ⟨5, rfl⟩)
+
 private def rel6 (a b : Fin 3) : Prop :=
   (b = 0 ∧ (a = 1 ∨ a = 2)) ∨ (b = 1 ∧ (a = 0 ∨ a = 1)) ∨ (b = 2 ∧ a = 0)
 

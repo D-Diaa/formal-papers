@@ -136,17 +136,23 @@ variable (G : Type*) [AddGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
 /-- Canonical normalized probability Haar measure on a compact Borel additive topological group. -/
 noncomputable def addHaarProb : Measure G :=
   Measure.addHaarMeasure (⊤ : TopologicalSpace.PositiveCompacts G)
+
 /-- Definitional unfolding of `MeasureTheory.Measure.addHaarProb`. -/
 theorem addHaarProb_def :
     addHaarProb G = Measure.addHaarMeasure (⊤ : TopologicalSpace.PositiveCompacts G) := rfl
+
 instance isProbabilityMeasure_addHaarProb : IsProbabilityMeasure (addHaarProb G) :=
   ⟨by rw [addHaarProb_def, ← TopologicalSpace.PositiveCompacts.coe_top]; exact addHaarMeasure_self⟩
+
 instance isAddHaarMeasure_addHaarProb : (addHaarProb G).IsAddHaarMeasure :=
   isAddHaarMeasure_addHaarMeasure (⊤ : TopologicalSpace.PositiveCompacts G)
+
 instance isAddRightInvariant_addHaarProb : (addHaarProb G).IsAddRightInvariant :=
   isAddRightInvariant_of_isAddHaarMeasure_of_isFiniteMeasure (addHaarProb G)
+
 instance isNegInvariant_addHaarProb : (addHaarProb G).IsNegInvariant :=
   isNegInvariant_of_isAddHaarMeasure_of_isFiniteMeasure (addHaarProb G)
+
 @[grind =] theorem addHaarProb_univ : addHaarProb G Set.univ = 1 := measure_univ
 
 variable {G} in
@@ -329,6 +335,7 @@ variable [Module.Finite ℤ_[p] M]
 /-- Every $\mathbb{Z}_p$-submodule of a finitely generated $\mathbb{Z}_p$-module is FG. -/
 theorem module_finite_submodule_padicInt (S : Submodule ℤ_[p] M) : Module.Finite ℤ_[p] S :=
   Module.Finite.iff_fg.mpr (IsNoetherian.noetherian S)
+
 /-- A finite-index $\mathbb{Z}_p$-submodule of a finite free $\mathbb{Z}_p$-module has full rank.
 -/
 theorem finrank_submodule_eq_of_finite_quotient [Module.Free ℤ_[p] M]
@@ -347,6 +354,7 @@ theorem finrank_submodule_eq_of_finite_quotient [Module.Free ℤ_[p] M]
   have hinj : Function.Injective f := fun x y hxy ↦
     smul_right_injective M hne (by simpa [f] using congrArg Subtype.val hxy)
   exact LinearMap.finrank_le_finrank_of_injective hinj
+
 /-- A submodule of a finite free $\mathbb{Z}_p$-module has finite quotient iff it has full rank. -/
 theorem finite_quotient_iff_finrank_eq [Module.Free ℤ_[p] M] (S : Submodule ℤ_[p] M) :
     Finite (M ⧸ S) ↔ Module.finrank ℤ_[p] S = Module.finrank ℤ_[p] M := by
@@ -355,6 +363,7 @@ theorem finite_quotient_iff_finrank_eq [Module.Free ℤ_[p] M] (S : Submodule �
   have : ∀ i, Finite (ℤ_[p] ⧸ Ideal.span {Submodule.smithNormalFormCoeffs b h i}) := fun i ↦
     PadicInt.finite_quotient_span (Submodule.smithNormalFormCoeffs_ne_zero b h i)
   exact Finite.of_equiv _ (S.quotientEquivPiSpan b h).symm.toEquiv
+
 /-- A finite-index $\mathbb{Z}_p$-submodule of `Fin a → ℤ_[p]` has rank `a`. -/
 theorem finrank_submodule_pi_eq_of_finite_quotient {a : ℕ}
     {S : Submodule ℤ_[p] (Fin a → ℤ_[p])} (hfin : Finite ((Fin a → ℤ_[p]) ⧸ S)) :
@@ -389,6 +398,7 @@ theorem isCompact_submodule_padicInt (S : Submodule ℤ_[p] M) : IsCompact (S : 
       exact ⟨fun i ↦ g (e i), (Fintype.sum_equiv e (fun i ↦ g (e i) • (e i : M))
         (fun y ↦ g y.1 • y.1) (fun _ ↦ rfl)).trans (Finset.sum_attach s (fun y ↦ g y • y))⟩
   rw [← hrange]; exact isCompact_range hcont
+
 /-- Submodules of finitely generated topological $\mathbb{Z}_p$-modules are compact subspaces. -/
 scoped instance instCompactSpaceSubmodulePadicInt (S : Submodule ℤ_[p] M) :
     CompactSpace S :=
@@ -397,6 +407,7 @@ variable [T2Space M]
 /-- Submodules of finitely generated Hausdorff topological $\mathbb{Z}_p$-modules are closed. -/
 theorem isClosed_submodule_padicInt (S : Submodule ℤ_[p] M) : IsClosed (S : Set M) :=
   (isCompact_submodule_padicInt S).isClosed
+
 /-- Submodules of finitely generated Hausdorff Borel $\mathbb{Z}_p$-modules are measurable. -/
 theorem measurableSet_submodule_padicInt [MeasurableSpace M] [BorelSpace M]
     (S : Submodule ℤ_[p] M) : MeasurableSet (S : Set M) :=
@@ -430,6 +441,7 @@ theorem addHaarProb_submodule_of_finite_quotient
           ((Nat.card (M ⧸ S) : ℝ≥0∞) * addHaarProb M (S : Set M)) := by
         rw [← mul_assoc, ENNReal.inv_mul_cancel hne0 (ENNReal.natCast_ne_top _), one_mul]
     _ = (Nat.card (M ⧸ S) : ℝ≥0∞)⁻¹ := by rw [hmul, mul_one]
+
 /-- An infinite-index $\mathbb{Z}_p$-submodule $S \le M$ has Haar probability measure $0$. -/
 theorem addHaarProb_submodule_of_infinite_quotient (S : Submodule ℤ_[p] M)
     (hinf : Infinite (M ⧸ S)) : addHaarProb M (S : Set M) = 0 := by
@@ -468,6 +480,7 @@ theorem addHaarProb_submodule_padicInt {a : ℕ} (S : Submodule ℤ_[p] (Fin a �
       ENat.toENNReal_coe]
   · rw [addHaarProb_submodule_of_infinite_quotient S hinf, ENat.card_eq_top_of_infinite,
       ENat.toENNReal_top, ENNReal.inv_top]
+
 /-- Real-valued Haar probability measure of a $\mathbb{Z}_p$-submodule $S \le \mathbb{Z}_p^a$. -/
 theorem addHaarProb_real_submodule_padicInt {a : ℕ} (S : Submodule ℤ_[p] (Fin a → ℤ_[p])) :
     (addHaarProb (Fin a → ℤ_[p])).real (S : Set (Fin a → ℤ_[p])) =
@@ -493,11 +506,13 @@ theorem addHaarProb_range_mulVecLin_le {a c : ℕ} (S : Submodule ℤ_[p] (Fin a
   rw [hpre, (Matrix.measurePreserving_colAddEquiv (m := Fin a) (n := Fin c)
     (R := ℤ_[p])).measure_preimage hmeas.nullMeasurableSet, addHaarProb_fun, Measure.pi_pi]
   simp [addHaarProb_submodule_padicInt]
+
 /-- Finite-index specialization of `addHaarProb_range_mulVecLin_le`. -/
 theorem addHaarProb_range_mulVecLin_le_of_finite {a c : ℕ} (S : Submodule ℤ_[p] (Fin a → ℤ_[p]))
     (hfin : Finite ((Fin a → ℤ_[p]) ⧸ S)) : addHaarProb (Matrix (Fin a) (Fin c) ℤ_[p])
       {M | LinearMap.range M.mulVecLin ≤ S} = (Nat.card ((Fin a → ℤ_[p]) ⧸ S) : ℝ≥0∞)⁻¹ ^ c := by
   rw [addHaarProb_range_mulVecLin_le, ENat.card_eq_coe_natCard, ENat.toENNReal_coe]
+
 /-- Infinite-index specialization of `addHaarProb_range_mulVecLin_le`. -/
 theorem addHaarProb_range_mulVecLin_le_of_infinite {a c : ℕ}
     (S : Submodule ℤ_[p] (Fin a → ℤ_[p])) (hinf : Infinite ((Fin a → ℤ_[p]) ⧸ S)) :
@@ -506,6 +521,7 @@ theorem addHaarProb_range_mulVecLin_le_of_infinite {a c : ℕ}
   rw [addHaarProb_range_mulVecLin_le, ENat.card_eq_top_of_infinite, ENat.toENNReal_top,
     ENNReal.inv_top]
   rcases eq_or_ne c 0 with rfl | hc <;> simp [*]
+
 /-- Case-split form of `addHaarProb_range_mulVecLin_le`. -/
 theorem addHaarProb_range_mulVecLin_le_ite {a c : ℕ} (S : Submodule ℤ_[p] (Fin a → ℤ_[p])) :
     addHaarProb (Matrix (Fin a) (Fin c) ℤ_[p]) {M | LinearMap.range M.mulVecLin ≤ S} =
@@ -515,6 +531,7 @@ theorem addHaarProb_range_mulVecLin_le_ite {a c : ℕ} (S : Submodule ℤ_[p] (F
   rcases finite_or_infinite ((Fin a → ℤ_[p]) ⧸ S) with hfin | hinf
   · simp [hfin, addHaarProb_range_mulVecLin_le_of_finite S hfin]
   · simp [not_finite_iff_infinite.mpr hinf, addHaarProb_range_mulVecLin_le_of_infinite S hinf]
+
 /-- Real-valued probability that a Haar-random $a \times c$ matrix over $\mathbb{Z}_p$ has image
 contained in $S \le \mathbb{Z}_p^a$. -/
 theorem addHaarProb_real_range_mulVecLin_le {a c : ℕ} (S : Submodule ℤ_[p] (Fin a → ℤ_[p])) :
@@ -540,6 +557,7 @@ theorem linearIndependent_rows_iff_surjective_mulVecLin {F m n : Type*} [Field F
   rw [show Function.Surjective A.mulVecLin ↔ Function.Surjective A.mulVec from Iff.rfl,
     mulVec_surjective_iff_rank_eq_card, rank_eq_finrank_span_row,
     linearIndependent_iff_card_eq_finrank_span, eq_comm, Set.finrank]
+
 /-- Over a finite field `F`, the number of `a × c` matrices with surjective `mulVecLin`. -/
 theorem natCard_surjective_mulVecLin_field {F : Type*} [Field F] [Fintype F] (a c : ℕ) :
     Nat.card {A : Matrix (Fin a) (Fin c) F // Function.Surjective A.mulVecLin} =
@@ -593,6 +611,7 @@ theorem surjective_mulVecLin_iff_map_toZMod {m n : Type*} [Finite m] [Fintype n]
       ext j; simp [Finset.sum_apply, Pi.single_apply]
     rw [hdecomp]; exact Submodule.sum_mem _ fun i _ ↦
       Submodule.smul_mem_smul (I.neg_mem (hmem i) |> fun h ↦ by simpa using h) trivial
+
 /-- The set of matrices `M : Matrix m n ℤ_[p]` with surjective `M.mulVecLin` is measurable. -/
 theorem measurableSet_surjective_mulVecLin {m n : Type*} [Finite m] [Fintype n]
     [MeasurableSpace ℤ_[p]] [BorelSpace ℤ_[p]] :
@@ -613,6 +632,7 @@ private lemma prod_Icc_one_sub_prime_inv_eq_of_lt {a c : ℕ} (hca : c < a) :
     (∏ i ∈ Finset.Icc ((c : ℤ) - a + 1) (c : ℤ), (1 - (p : ℝ)⁻¹ ^ i)) = 0 := by
   have h0 : (0 : ℤ) ∈ Finset.Icc ((c : ℤ) - a + 1) (c : ℤ) := Finset.mem_Icc.mpr (by omega)
   exact Finset.prod_eq_zero h0 (by simp)
+
 private lemma prod_Icc_one_sub_prime_inv_nonneg (a c : ℕ) :
     0 ≤ ∏ i ∈ Finset.Icc ((c : ℤ) - a + 1) (c : ℤ), (1 - (p : ℝ)⁻¹ ^ i) := by
   by_cases hac : a ≤ c
@@ -624,6 +644,7 @@ private lemma prod_Icc_one_sub_prime_inv_nonneg (a c : ℕ) :
         (inv_le_one_of_one_le₀ (by exact_mod_cast hp.out.one_lt.le))
     linarith
   · rw [prod_Icc_one_sub_prime_inv_eq_of_lt (lt_of_not_ge hac)]
+
 private lemma ofReal_prod_Icc_one_sub_prime_inv (a c : ℕ) :
     ENNReal.ofReal (∏ i ∈ Finset.Icc ((c : ℤ) - a + 1) (c : ℤ), (1 - (p : ℝ)⁻¹ ^ i)) =
       if a ≤ c then (∏ i : Fin a, (p ^ c - p ^ (i : ℕ)) : ℕ) / ((p ^ (c * a) : ℕ) : ℝ≥0∞)
@@ -682,6 +703,7 @@ theorem addHaarProb_surjective_mulVecLin (a c : ℕ) :
       ℝ≥0∞) / (Nat.card (Matrix (Fin a) (Fin c) (ZMod p)) : ℝ≥0∞) = _
   rw [hcard_mat, hcard_surj, ofReal_prod_Icc_one_sub_prime_inv]
   by_cases hac : a ≤ c <;> simp [hac]
+
 /-- Real-valued Haar probability of surjectivity for $a \times c$ $p$-adic matrices. -/
 theorem addHaarProb_real_surjective_mulVecLin (a c : ℕ) :
     (addHaarProb (Matrix (Fin a) (Fin c) ℤ_[p])).real {M | Function.Surjective M.mulVecLin} =
@@ -781,6 +803,7 @@ theorem addHaarProb_surjective_comp_constr (c : ℕ) (f : B →ₗ[ℤ_[p]] A)
     rw [LinearMap.comp_assoc, LinearMap.comp_assoc, heA]
   rw [← φ.addHaarProb_preimage hφ hφs, ← hpre,
     addHaarProb_surjective_comp_mulVecLin f' (eA.surjective.comp (hf.comp eB.surjective))]
+
 /-- Real-valued version of `MeasureTheory.Measure.addHaarProb_surjective_comp_constr`. -/
 theorem addHaarProb_real_surjective_comp_constr (c : ℕ) (f : B →ₗ[ℤ_[p]] A)
     (hf : Function.Surjective f) : (addHaarProb (Fin c → B)).real
@@ -788,6 +811,7 @@ theorem addHaarProb_real_surjective_comp_constr (c : ℕ) (f : B →ₗ[ℤ_[p]]
       ∏ i ∈ Finset.Icc ((c : ℤ) - Module.finrank ℤ_[p] A + 1) (c : ℤ), (1 - (p : ℝ)⁻¹ ^ i) := by
   rw [measureReal_def, addHaarProb_surjective_comp_constr c f hf,
     ENNReal.toReal_ofReal (prod_Icc_one_sub_prime_inv_nonneg _ c)]
+
 /-- Linear-equivalence variant of `addHaarProb_surjective_comp_constr`. -/
 theorem addHaarProb_surjective_comp_linearEquiv {C : Type*} [AddCommGroup C] [Module ℤ_[p] C]
     (c : ℕ) (f : B →ₗ[ℤ_[p]] A) (hf : Function.Surjective f) (e : C ≃ₗ[ℤ_[p]] (Fin c → ℤ_[p])) :
@@ -800,6 +824,7 @@ theorem addHaarProb_surjective_comp_linearEquiv {C : Type*} [AddCommGroup C] [Mo
       {v : Fin c → B | Function.Surjective (f ∘ₗ (Pi.basisFun ℤ_[p] (Fin c)).constr ℤ_[p] v)} :=
     Set.ext fun v ↦ e.toEquiv.surjective_comp (f ∘ₗ (Pi.basisFun ℤ_[p] (Fin c)).constr ℤ_[p] v)
   rw [hset]; exact addHaarProb_surjective_comp_constr c f hf
+
 /-- Basis variant of `addHaarProb_surjective_comp_constr`. -/
 theorem addHaarProb_surjective_comp_basis {C : Type*} [AddCommGroup C] [Module ℤ_[p] C]
     (c : ℕ) (f : B →ₗ[ℤ_[p]] A) (hf : Function.Surjective f) (bC : Module.Basis (Fin c) ℤ_[p] C) :
@@ -818,6 +843,7 @@ theorem addHaarProb_surjective_comp_basis {C : Type*} [AddCommGroup C] [Module �
         Module.Basis.constr_basis]
     simp only [Set.mem_ofPred_eq, hc]
   rw [hset]; exact addHaarProb_surjective_comp_linearEquiv c f hf bC.equivFun
+
 /-- Compact topological group model `H ≃+ (C →ₗ[ℤ_[p]] B)` variant of surjective composition. -/
 theorem addHaarProb_surjective_comp_addEquiv {C H : Type*} [AddCommGroup C] [Module ℤ_[p] C]
     [Module.Free ℤ_[p] C] [Module.Finite ℤ_[p] C] [AddCommGroup H] [TopologicalSpace H]

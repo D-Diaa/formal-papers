@@ -203,32 +203,42 @@ theorem timeDeriv_def (u : BochnerEvolutionSpace ι p q a b) : timeDeriv u = tim
 
 @[simp, grind =] theorem valueL_apply (u : BochnerEvolutionSpace ι p q a b) :
     valueL u = value u := by rfl
+
 @[simp, grind =] theorem timeDerivL_apply (u : BochnerEvolutionSpace ι p q a b) :
     timeDerivL u = timeDeriv u := by rfl
 
 private theorem value_coe (u : BochnerEvolutionSpace ι p q a b) : value u = WithLp.fst u.1 := rfl
+
 private theorem timeDeriv_coe (u : BochnerEvolutionSpace ι p q a b) :
     timeDeriv u = WithLp.snd u.1 := rfl
 
 @[simp, grind =] theorem value_add (u v : BochnerEvolutionSpace ι p q a b) :
     value (u + v) = value u + value v := valueL.map_add u v
+
 @[simp, grind =] theorem value_smul (c : ℝ) (u : BochnerEvolutionSpace ι p q a b) :
     value (c • u) = c • value u := valueL.map_smul c u
+
 @[simp, grind =] theorem value_zero : value (0 : BochnerEvolutionSpace ι p q a b) = 0 :=
   valueL.map_zero
+
 @[simp, grind =] theorem value_neg (u : BochnerEvolutionSpace ι p q a b) :
     value (-u) = -value u := valueL.map_neg u
+
 @[simp, grind =] theorem value_sub (u v : BochnerEvolutionSpace ι p q a b) :
     value (u - v) = value u - value v := valueL.map_sub u v
 
 @[simp, grind =] theorem timeDeriv_add (u v : BochnerEvolutionSpace ι p q a b) :
     timeDeriv (u + v) = timeDeriv u + timeDeriv v := timeDerivL.map_add u v
+
 @[simp, grind =] theorem timeDeriv_smul (c : ℝ) (u : BochnerEvolutionSpace ι p q a b) :
     timeDeriv (c • u) = c • timeDeriv u := timeDerivL.map_smul c u
+
 @[simp, grind =] theorem timeDeriv_zero : timeDeriv (0 : BochnerEvolutionSpace ι p q a b) = 0 :=
   timeDerivL.map_zero
+
 @[simp, grind =] theorem timeDeriv_neg (u : BochnerEvolutionSpace ι p q a b) :
     timeDeriv (-u) = -timeDeriv u := timeDerivL.map_neg u
+
 @[simp, grind =] theorem timeDeriv_sub (u v : BochnerEvolutionSpace ι p q a b) :
     timeDeriv (u - v) = timeDeriv u - timeDeriv v := timeDerivL.map_sub u v
 
@@ -325,12 +335,15 @@ def equivEvolutionSpace (ι : V →L[ℝ] H) (a b : ℝ) :
 
 @[simp, grind =] theorem value_equivEvolutionSpace (u : BochnerEvolutionSpace ι 2 2 a b) :
     EvolutionSpace.value (equivEvolutionSpace ι a b u) = value u := EvolutionSpace.value_mk _ _ _
+
 @[simp, grind =] theorem timeDeriv_equivEvolutionSpace (u : BochnerEvolutionSpace ι 2 2 a b) :
     EvolutionSpace.timeDeriv (equivEvolutionSpace ι a b u) = timeDeriv u :=
   EvolutionSpace.timeDeriv_mk _ _ _
+
 @[simp, grind =] theorem value_equivEvolutionSpace_symm (v : EvolutionSpace ι a b) :
     value ((equivEvolutionSpace ι a b).symm v) = EvolutionSpace.value v :=
   value_mk _ _ (EvolutionSpace.hasWeakLineDerivOn v)
+
 @[simp, grind =] theorem timeDeriv_equivEvolutionSpace_symm (v : EvolutionSpace ι a b) :
     timeDeriv ((equivEvolutionSpace ι a b).symm v) = EvolutionSpace.timeDeriv v :=
   timeDeriv_mk _ _ (EvolutionSpace.hasWeakLineDerivOn v)

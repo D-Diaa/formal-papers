@@ -92,8 +92,11 @@ noncomputable instance instModule : Module K (PolyZeroMod K) where
   zero_smul _ := ext (zero_smul _ _)
 
 @[simp] theorem poly_zero : (0 : PolyZeroMod K).poly = 0 := by rfl
+
 @[simp] theorem poly_add (a b : PolyZeroMod K) : (a + b).poly = a.poly + b.poly := by rfl
+
 @[simp] theorem poly_neg (a : PolyZeroMod K) : (-a).poly = -a.poly := by rfl
+
 @[simp] theorem poly_smul (r : K) (a : PolyZeroMod K) : (r • a).poly = r • a.poly := by rfl
 
 instance instNontrivial : Nontrivial (PolyZeroMod K) :=

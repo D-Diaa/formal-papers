@@ -92,12 +92,16 @@ theorem Continuous.median {f g h : α → M} (hf : Continuous f) (hg : Continuou
 namespace MedianAlgebra
 theorem continuous_median_left (y z : M) : Continuous (fun x ↦ median x y z) :=
   Continuous.median continuous_id continuous_const continuous_const
+
 theorem continuous_median_mid (x z : M) : Continuous (fun y ↦ median x y z) :=
   Continuous.median continuous_const continuous_id continuous_const
+
 theorem continuous_median_right (x y : M) : Continuous (fun z ↦ median x y z) :=
   Continuous.median continuous_const continuous_const continuous_id
+
 theorem continuous_median_pair_left (x : M) : Continuous (fun p : M × M ↦ median x p.1 p.2) :=
   Continuous.median continuous_const continuous_fst continuous_snd
+
 theorem continuous_median_pair_right (z : M) : Continuous (fun p : M × M ↦ median p.1 p.2 z) :=
   Continuous.median continuous_fst continuous_snd continuous_const
 end MedianAlgebra
@@ -106,9 +110,11 @@ end ContinuousMedianLemmas
 /-- Discrete topology makes `Bool` a topological median algebra. -/
 instance Bool.instContinuousMedian : MedianAlgebra.ContinuousMedian Bool :=
   ⟨continuous_of_discreteTopology⟩
+
 /-- Discrete topology makes `ZMod 2` a topological median algebra. -/
 instance ZMod.instContinuousMedianTwo : MedianAlgebra.ContinuousMedian (ZMod 2) :=
   ⟨continuous_of_discreteTopology⟩
+
 /-- Arbitrary product of topological median algebras is a topological median algebra. -/
 instance Pi.instContinuousMedian {ι : Type*} {M : ι → Type*} [∀ i, MedianAlgebra (M i)]
     [∀ i, TopologicalSpace (M i)] [∀ i, MedianAlgebra.ContinuousMedian (M i)] :
@@ -116,6 +122,7 @@ instance Pi.instContinuousMedian {ι : Type*} {M : ι → Type*} [∀ i, MedianA
   ⟨continuous_pi fun i ↦ Continuous.median ((continuous_apply i).comp continuous_fst)
     ((continuous_apply i).comp (continuous_fst.comp continuous_snd))
     ((continuous_apply i).comp (continuous_snd.comp continuous_snd))⟩
+
 /-- Binary product of topological median algebras is a topological median algebra. -/
 instance Prod.instContinuousMedian {M N : Type*} [MedianAlgebra M] [MedianAlgebra N]
     [TopologicalSpace M] [TopologicalSpace N] [MedianAlgebra.ContinuousMedian M]
@@ -126,6 +133,7 @@ instance Prod.instContinuousMedian {M N : Type*} [MedianAlgebra M] [MedianAlgebr
     (Continuous.median (continuous_snd.comp continuous_fst)
       (continuous_snd.comp (continuous_fst.comp continuous_snd))
       (continuous_snd.comp (continuous_snd.comp continuous_snd)))⟩
+
 /-- Any median subalgebra of a topological median algebra inherits `ContinuousMedian`. -/
 instance Subtype.instContinuousMedian {M : Type*} [MedianAlgebra M] [TopologicalSpace M]
     [MedianAlgebra.ContinuousMedian M] (S : Set M) [IsMedianSubalgebra S] :
@@ -150,46 +158,66 @@ instance instFunLike : FunLike (ContinuousMedianHom M N) M N where
   coe f := f.toFun
   coe_injective f g h := by
     cases f with | mk mf _ => cases g with | mk mg _ => congr 1; exact DFunLike.coe_injective h
+
 instance instContinuousMapClass : ContinuousMapClass (ContinuousMedianHom M N) M N where
   map_continuous f := f.continuous_toFun
+
 @[ext] theorem ext {f g : ContinuousMedianHom M N} (h : ∀ x : M, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 @[simp] lemma coe_toMedianHom (f : ContinuousMedianHom M N) : ⇑f.toMedianHom = f := rfl
+
 @[simp] lemma coe_mk (f : MedianHom M N) (hf : Continuous f) : ⇑(mk f hf) = f := rfl
+
 /-- Underlying continuous map `C(M, N)` of a `ContinuousMedianHom`. -/
 @[expose] def toContinuousMap (f : ContinuousMedianHom M N) : C(M, N) := ⟨f, f.continuous_toFun⟩
+
 @[simp] lemma coe_toContinuousMap (f : ContinuousMedianHom M N) : ⇑f.toContinuousMap = f := rfl
+
 protected theorem continuous (f : ContinuousMedianHom M N) : Continuous f := f.continuous_toFun
+
 @[simp, grind =] theorem map_median (f : ContinuousMedianHom M N) (x y z : M) :
     f (median x y z) = median (f x) (f y) (f z) := f.toMedianHom.map_median x y z
+
 variable (M) in
 /-- Identity continuous median homomorphism on `M`. -/
 @[expose] protected def id : ContinuousMedianHom M M := ⟨MedianHom.id M, continuous_id⟩
+
 @[simp, grind =] lemma id_apply (x : M) : ContinuousMedianHom.id M x = x := rfl
+
 /-- Composition of continuous median homomorphisms. -/
 @[expose] def comp (g : ContinuousMedianHom N P) (f : ContinuousMedianHom M N) :
     ContinuousMedianHom M P :=
   ⟨g.toMedianHom.comp f.toMedianHom, g.continuous.comp f.continuous⟩
+
 @[simp, grind =] lemma comp_apply (g : ContinuousMedianHom N P) (f : ContinuousMedianHom M N)
     (x : M) : (g.comp f) x = g (f x) := rfl
+
 @[simp] lemma comp_id (f : ContinuousMedianHom M N) : f.comp (ContinuousMedianHom.id M) = f := rfl
+
 @[simp] lemma id_comp (f : ContinuousMedianHom M N) : (ContinuousMedianHom.id N).comp f = f := rfl
+
 /-- Continuous subtype inclusion `S → M` of a median subalgebra `S`. -/
 @[expose] def subtypeHom (S : Set M) [IsMedianSubalgebra S] : ContinuousMedianHom S M :=
   ⟨IsMedianSubalgebra.subtypeHom S, continuous_subtype_val⟩
+
 @[simp, grind =] lemma subtypeHom_apply (S : Set M) [IsMedianSubalgebra S] (x : S) :
     subtypeHom S x = x := rfl
+
 /-- Continuous coordinate projection `(∀ i, N i) → N i`. -/
 @[expose] def proj {ι : Type*} {N : ι → Type*} [∀ i, MedianAlgebra (N i)]
     [∀ i, TopologicalSpace (N i)] (i : ι) : ContinuousMedianHom (∀ i, N i) (N i) :=
   ⟨Pi.projMedianHom i, continuous_apply i⟩
+
 @[simp, grind =] lemma proj_apply {ι : Type*} {N : ι → Type*} [∀ i, MedianAlgebra (N i)]
     [∀ i, TopologicalSpace (N i)] (i : ι) (f : ∀ i, N i) : proj i f = f i := rfl
+
 /-- Universal continuous pairing homomorphism into an indexed product of median algebras. -/
 @[expose] def medianHomPi {ι : Type*} {N : ι → Type*} [∀ i, MedianAlgebra (N i)]
     [∀ i, TopologicalSpace (N i)] (f : ∀ i, ContinuousMedianHom M (N i)) :
     ContinuousMedianHom M (∀ i, N i) :=
   ⟨Pi.medianHomPi fun i ↦ (f i).toMedianHom, continuous_pi fun i ↦ (f i).continuous⟩
+
 @[simp, grind =] lemma medianHomPi_apply {ι : Type*} {N : ι → Type*} [∀ i, MedianAlgebra (N i)]
     [∀ i, TopologicalSpace (N i)] (f : ∀ i, ContinuousMedianHom M (N i)) (x : M) (i : ι) :
     medianHomPi f x i = f i x := rfl
@@ -215,57 +243,80 @@ instance instEquivLike : EquivLike (ContinuousMedianEquiv M N) M N where
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁ with | mk me₁ _ _ => cases e₂ with | mk me₂ _ _ =>
     congr 1; exact DFunLike.coe_injective h₁
+
 @[ext] theorem ext {e₁ e₂ : ContinuousMedianEquiv M N} (h : ∀ x : M, e₁ x = e₂ x) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
+
 @[simp] lemma coe_toMedianEquiv (e : ContinuousMedianEquiv M N) : ⇑e.toMedianEquiv = e := rfl
+
 @[simp] lemma coe_mk (e : MedianEquiv M N) (hf : Continuous e) (hg : Continuous e.symm) :
     ⇑(mk e hf hg) = e := rfl
+
 /-- Underlying homeomorphism `M ≃ₜ N` of a `ContinuousMedianEquiv`. -/
 @[expose] def toHomeomorph (e : ContinuousMedianEquiv M N) : M ≃ₜ N :=
   ⟨e.toEquiv, e.continuous_toFun, e.continuous_invFun⟩
+
 @[simp] lemma coe_toHomeomorph (e : ContinuousMedianEquiv M N) : ⇑e.toHomeomorph = e := rfl
+
 /-- Underlying `ContinuousMedianHom` of a `ContinuousMedianEquiv`. -/
 @[expose] def toContinuousMedianHom (e : ContinuousMedianEquiv M N) : ContinuousMedianHom M N :=
   ⟨e.toMedianEquiv.toMedianHom, e.continuous_toFun⟩
+
 @[simp] lemma coe_toContinuousMedianHom (e : ContinuousMedianEquiv M N) :
     ⇑e.toContinuousMedianHom = e := rfl
+
 protected theorem continuous (e : ContinuousMedianEquiv M N) : Continuous e := e.continuous_toFun
+
 protected theorem bijective (e : ContinuousMedianEquiv M N) : Function.Bijective e :=
   EquivLike.bijective e
+
 protected theorem injective (e : ContinuousMedianEquiv M N) : Function.Injective e :=
   EquivLike.injective e
+
 protected theorem surjective (e : ContinuousMedianEquiv M N) : Function.Surjective e :=
   EquivLike.surjective e
+
 @[simp, grind =] theorem map_median (e : ContinuousMedianEquiv M N) (x y z : M) :
     e (median x y z) = median (e x) (e y) (e z) := e.map_median' x y z
+
 variable (M) in
 /-- Identity continuous median equivalence on `M`. -/
 @[expose, refl] def refl : ContinuousMedianEquiv M M :=
   ⟨MedianEquiv.refl M, continuous_id, continuous_id⟩
+
 @[simp, grind =] lemma refl_apply (x : M) : refl M x = x := rfl
+
 /-- Inverse of a continuous median equivalence. -/
 @[expose, symm] def symm (e : ContinuousMedianEquiv M N) : ContinuousMedianEquiv N M :=
   ⟨e.toMedianEquiv.symm, e.continuous_invFun, e.continuous_toFun⟩
+
 protected theorem continuous_symm (e : ContinuousMedianEquiv M N) : Continuous e.symm :=
   e.continuous_invFun
+
 @[simp, grind =] lemma symm_symm (e : ContinuousMedianEquiv M N) : e.symm.symm = e := rfl
+
 @[simp, grind =] lemma symm_apply_apply (e : ContinuousMedianEquiv M N) (x : M) :
     e.symm (e x) = x := e.toEquiv.symm_apply_apply x
+
 @[simp, grind =] lemma apply_symm_apply (e : ContinuousMedianEquiv M N) (y : N) :
     e (e.symm y) = y := e.toEquiv.apply_symm_apply y
+
 /-- Composition of continuous median equivalences in diagram order. -/
 @[expose, trans] def trans (e₁ : ContinuousMedianEquiv M N) (e₂ : ContinuousMedianEquiv N P) :
     ContinuousMedianEquiv M P :=
   ⟨e₁.toMedianEquiv.trans e₂.toMedianEquiv,
     e₂.continuous.comp e₁.continuous, e₁.continuous_symm.comp e₂.continuous_symm⟩
+
 @[simp, grind =] lemma trans_apply (e₁ : ContinuousMedianEquiv M N)
     (e₂ : ContinuousMedianEquiv N P) (x : M) : (e₁.trans e₂) x = e₂ (e₁ x) := rfl
+
 /-- Upgrades any continuous bijective `ContinuousMedianHom` from a compact space to a Hausdorff
 space to a `ContinuousMedianEquiv`. -/
 @[expose] noncomputable def ofContinuousBijective [CompactSpace M] [T2Space N]
     (f : ContinuousMedianHom M N) (hf : Function.Bijective f) : ContinuousMedianEquiv M N :=
   let h : M ≃ₜ N := f.continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf)
   ⟨{ toEquiv := h.toEquiv, map_median' := f.map_median }, h.continuous_toFun, h.continuous_invFun⟩
+
 @[simp, grind =] lemma ofContinuousBijective_apply [CompactSpace M] [T2Space N]
     (f : ContinuousMedianHom M N) (hf : Function.Bijective f) (x : M) :
     ofContinuousBijective f hf x = f x := rfl
@@ -362,6 +413,7 @@ open MedianAlgebra
 
 instance Bool.instLocallyOpenConvexMedian : LocallyOpenConvexMedian Bool :=
   locallyOpenConvexMedian_of_discreteTopology Bool
+
 instance ZMod.instLocallyOpenConvexMedianTwo : LocallyOpenConvexMedian (ZMod 2) :=
   locallyOpenConvexMedian_of_discreteTopology (ZMod 2)
 
@@ -464,9 +516,11 @@ locally open-convex, compact, Hausdorff, and second countable. -/
 @[expose] def IsSclocc (M : Type*) [MedianAlgebra M] [TopologicalSpace M] : Prop :=
   ContinuousMedian M ∧ LocallyOpenConvexMedian M ∧ CompactSpace M ∧ T2Space M ∧
     SecondCountableTopology M
+
 lemma isSclocc_def (M : Type*) [MedianAlgebra M] [TopologicalSpace M] :
     IsSclocc M = (ContinuousMedian M ∧ LocallyOpenConvexMedian M ∧ CompactSpace M ∧ T2Space M ∧
       SecondCountableTopology M) := rfl
+
 lemma isSclocc_iff {M : Type*} [MedianAlgebra M] [TopologicalSpace M] :
     IsSclocc M ↔ ContinuousMedian M ∧ LocallyOpenConvexMedian M ∧ CompactSpace M ∧ T2Space M ∧
       SecondCountableTopology M := Iff.rfl
@@ -476,11 +530,16 @@ section EquivAndSclocc
 variable {M N : Type*} [MedianAlgebra M] [MedianAlgebra N] [TopologicalSpace M] [TopologicalSpace N]
 
 theorem IsSclocc.continuousMedian (h : IsSclocc M) : ContinuousMedian M := h.1
+
 theorem IsSclocc.locallyOpenConvexMedian (h : IsSclocc M) : LocallyOpenConvexMedian M := h.2.1
+
 theorem IsSclocc.locallyConvexMedian (h : IsSclocc M) : LocallyConvexMedian M :=
   let _ := h.2.1; inferInstance
+
 theorem IsSclocc.compactSpace (h : IsSclocc M) : CompactSpace M := h.2.2.1
+
 theorem IsSclocc.t2Space (h : IsSclocc M) : T2Space M := h.2.2.2.1
+
 theorem IsSclocc.secondCountableTopology (h : IsSclocc M) : SecondCountableTopology M := h.2.2.2.2
 
 /-- Countable products of sclocc median algebras are sclocc. -/
@@ -646,24 +705,33 @@ theorem continuous_gateProj [CompactSpace M] [T2Space M] [ContinuousMedian M]
 /-- A half-space `h` is **admissible** if `h` is open and `hᶜ` has nonempty interior. -/
 @[expose] def IsAdmissibleHalfSpace (h : Set M) : Prop :=
   IsHalfSpace h ∧ IsOpen h ∧ (interior hᶜ).Nonempty
+
 lemma isAdmissibleHalfSpace_def (h : Set M) :
     IsAdmissibleHalfSpace h = (IsHalfSpace h ∧ IsOpen h ∧ (interior hᶜ).Nonempty) := rfl
+
 @[grind =] lemma isAdmissibleHalfSpace_iff {h : Set M} :
     IsAdmissibleHalfSpace h ↔ IsHalfSpace h ∧ IsOpen h ∧ (interior hᶜ).Nonempty := Iff.rfl
+
 theorem IsAdmissibleHalfSpace.isHalfSpace {h : Set M} (hh : IsAdmissibleHalfSpace h) :
     IsHalfSpace h := hh.1
+
 theorem IsAdmissibleHalfSpace.isOpen {h : Set M} (hh : IsAdmissibleHalfSpace h) : IsOpen h := hh.2.1
+
 theorem IsAdmissibleHalfSpace.interior_compl_nonempty {h : Set M}
     (hh : IsAdmissibleHalfSpace h) : (interior hᶜ).Nonempty := hh.2.2
 
 /-- A half-space `h` is **clopen** if `h` is both open and closed. -/
 @[expose] def IsClopenHalfSpace (h : Set M) : Prop := IsHalfSpace h ∧ IsClopen h
+
 lemma isClopenHalfSpace_def (h : Set M) :
     IsClopenHalfSpace h = (IsHalfSpace h ∧ IsClopen h) := rfl
+
 @[simp, grind =] lemma isClopenHalfSpace_iff {h : Set M} :
     IsClopenHalfSpace h ↔ IsHalfSpace h ∧ IsClopen h := Iff.rfl
+
 theorem IsClopenHalfSpace.compl {h : Set M} (hh : IsClopenHalfSpace h) :
     IsClopenHalfSpace hᶜ := ⟨hh.1.compl, hh.2.compl⟩
+
 theorem IsClopenHalfSpace.isAdmissibleHalfSpace {h : Set M} (hh : IsClopenHalfSpace h) :
     IsAdmissibleHalfSpace h :=
   ⟨hh.1, hh.2.isOpen, by rw [hh.2.compl.isOpen.interior_eq]; exact hh.1.compl_nonempty⟩
@@ -671,8 +739,10 @@ theorem IsClopenHalfSpace.isAdmissibleHalfSpace {h : Set M} (hh : IsClopenHalfSp
 variable (M) in
 /-- The set of clopen half-spaces in `M`. -/
 @[expose] def clopenHalfSpaces : Set (HalfSpace M) := {h : HalfSpace M | IsClopen (h : Set M)}
+
 lemma clopenHalfSpaces_def :
     clopenHalfSpaces M = {h : HalfSpace M | IsClopen (h : Set M)} := rfl
+
 @[simp, grind =] lemma mem_clopenHalfSpaces_iff {h : HalfSpace M} :
     h ∈ clopenHalfSpaces M ↔ IsClopen (h : Set M) := Iff.rfl
 
@@ -680,8 +750,10 @@ variable (M) in
 /-- The set of clopen walls in `M` (walls admitting a clopen half-space representative). -/
 @[expose] def clopenWalls : Set (Wall M) :=
   {w : Wall M | ∃ h : HalfSpace M, h.toWall = w ∧ IsClopen (h : Set M)}
+
 lemma clopenWalls_def :
     clopenWalls M = {w : Wall M | ∃ h : HalfSpace M, h.toWall = w ∧ IsClopen (h : Set M)} := rfl
+
 @[grind =] lemma mem_clopenWalls_iff {w : Wall M} :
     w ∈ clopenWalls M ↔ ∃ h : HalfSpace M, h.toWall = w ∧ IsClopen (h : Set M) := Iff.rfl
 

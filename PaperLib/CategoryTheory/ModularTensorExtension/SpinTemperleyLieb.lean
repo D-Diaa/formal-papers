@@ -980,6 +980,7 @@ namespace SpinTL
 def of (A : ℂˣ) (n : ℕ) : SpinTL A := ⟨n⟩
 
 @[simp] lemma len_of (A : ℂˣ) (n : ℕ) : (of A n).len = n := rfl
+
 @[simp] lemma of_len {A : ℂˣ} (X : SpinTL A) : of A X.len = X := rfl
 
 /-- The loop parameter `δ = -(A² + A⁻²)`. -/
@@ -1008,6 +1009,7 @@ instance instCategory (A : ℂˣ) : Category.{0} (SpinTL A) where
   Hom.ext h
 
 @[simp] lemma id_val {A : ℂˣ} (X : SpinTL A) : (𝟙 X : X ⟶ X).val = 1 := rfl
+
 @[simp] lemma comp_val {A : ℂˣ} {X Y Z : SpinTL A} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).val = g.val * f.val := rfl
 
@@ -1046,9 +1048,12 @@ instance instAddCommGroupHom {A : ℂˣ} (X Y : SpinTL A) : AddCommGroup (X ⟶ 
   sub_eq_add_neg f g := Hom.ext (sub_eq_add_neg f.val g.val)
 
 @[simp] lemma zero_val {A : ℂˣ} (X Y : SpinTL A) : (0 : X ⟶ Y).val = 0 := rfl
+
 @[simp] lemma add_val {A : ℂˣ} {X Y : SpinTL A} (f g : X ⟶ Y) :
     (f + g).val = f.val + g.val := rfl
+
 @[simp] lemma neg_val {A : ℂˣ} {X Y : SpinTL A} (f : X ⟶ Y) : (-f).val = -f.val := rfl
+
 @[simp] lemma sub_val {A : ℂˣ} {X Y : SpinTL A} (f g : X ⟶ Y) :
     (f - g).val = f.val - g.val := rfl
 
@@ -1087,6 +1092,7 @@ instance instMonoidalCategoryStruct (A : ℂˣ) : MonoidalCategoryStruct (SpinTL
   rightUnitor X := eqToIso (SpinTL.ext (Nat.add_zero X.len))
 
 @[simp] lemma tensorObj_len {A : ℂˣ} (X Y : SpinTL A) : (X ⊗ Y).len = X.len + Y.len := rfl
+
 @[simp] lemma tensorUnit_len (A : ℂˣ) : (𝟙_ (SpinTL A)).len = 0 := rfl
 
 @[simp]

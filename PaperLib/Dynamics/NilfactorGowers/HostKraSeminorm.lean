@@ -36,17 +36,20 @@ open scoped BigOperators ENNReal Topology InnerProductSpace
 section VanDerCorputHelpers
 private lemma tendsto_const_mul_inv_nat (C : ℝ) : Tendsto (fun N : ℕ ↦ C * (N : ℝ)⁻¹) atTop (𝓝 0) :=
   by simpa using (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul C
+
 private lemma sum_shift_offset {M : Type*} [AddCommMonoid M] (f : ℕ → M) {L N K h : ℕ} (hhK : h ≤ K)
     (hNK : N + K ≤ L) : (∑ m ∈ range L, if K ≤ m + h ∧ m + h - K < N then f (m + h - K) else 0) = ∑
     n ∈ range N, f n := by
   rw [← sum_filter]; symm; refine sum_bij' (fun n _ ↦ n + (K - h)) (fun m _ ↦ m + h - K) ?_ ?_ ?_ ?_
     (fun n hn ↦ by simp only [mem_range] at hn; congr 1; omega) <;>
     (intro x hx; simp only [mem_filter, mem_range] at hx ⊢; omega)
+
 private lemma sum_shift_window {M : Type*} [AddCommMonoid M] (f : ℕ → M) {N H : ℕ} (hH : 1 ≤ H) : H
     • ∑ n ∈ range N, f n = ∑ m ∈ range (N + H - 1), ∑ h ∈ range H, if H - 1 ≤ m + h ∧ m + h - (H -
     1) < N then f (m + h - (H - 1)) else 0 := by
   rw [sum_comm, sum_congr rfl fun h hh ↦ sum_shift_offset f (by have := mem_range.mp hh; omega)
     (by omega), sum_const, card_range]
+
 private lemma sum_offdiag_shift_window (g : ℕ → ℕ → ℝ) {N H : ℕ} (hH : 1 ≤ H) : (∑ m ∈ range (N + H
     - 1), ∑ h₁ ∈ range H, ∑ h₂ ∈ Ico (h₁ + 1) H, if (H - 1 ≤ m + h₁ ∧ m + h₁ - (H - 1) < N) ∧ (H - 1
     ≤ m + h₂ ∧ m + h₂ - (H - 1) < N) then g (m + h₁ - (H - 1)) (m + h₂ - (H - 1)) else 0) = ∑ h ∈
@@ -82,6 +85,7 @@ private lemma norm_sum_range_sq_eq {M : ℕ} (v : ℕ → E) : ‖∑ h ∈ rang
       exact sum_congr rfl fun h₁ hh₁ ↦ by
         rw [Nat.Ico_succ_right_eq_insert_Ico (Nat.succ_le_of_lt (mem_range.mp hh₁)),
           sum_insert right_notMem_Ico, add_comm]]; ring
+
 /-- **Exact quantitative finite van der Corput inequality in an inner product space.** -/
 theorem norm_sq_cesaro_le_vanDerCorput_exact {u : ℕ → E} {N H : ℕ} {B : ℝ} (hN : 1 ≤ N) (hH : 1 ≤ H)
     (hB : 0 ≤ B) (hu : ∀ n < N, ‖u n‖ ≤ B) : ‖(N : 𝕜)⁻¹ • ∑ n ∈ range N, u n‖ ^ 2 ≤ ((N + H - 1 : ℝ)
@@ -123,6 +127,7 @@ theorem norm_sq_cesaro_le_vanDerCorput_exact {u : ℕ → E} {N H : ℕ} {B : �
     field_simp [pow_ne_zero 2 hHp.ne']] at hmul
   rw [norm_smul, norm_inv, RCLike.norm_natCast, mul_pow, inv_pow, ← div_eq_inv_mul,
     div_le_iff₀ (pow_pos hNp 2)]; exact hmul.trans_eq (by field_simp [hNp.ne', hHp.ne'])
+
 /-- **Simplified finite van der Corput upper bound** for bounded sequences (`1 ≤ H ≤ N`). -/
 theorem norm_sq_cesaro_le_vanDerCorput {u : ℕ → E} {N H : ℕ} {B : ℝ} (hH : 1 ≤ H) (hHN : H ≤ N) (hu
     : ∀ n, ‖u n‖ ≤ B) : ‖(N : 𝕜)⁻¹ • ∑ n ∈ range N, u n‖ ^ 2 ≤ 2 * B ^ 2 / (H : ℝ) + 2 * B ^ 2 * (H
@@ -179,6 +184,7 @@ theorem norm_sq_cesaro_le_vanDerCorput {u : ℕ → E} {N H : ℕ} {B : ℝ} (hH
     (mul_le_mul_of_nonneg_right hcf (by positivity)).trans_eq <|
       (by field_simp [hNp.ne', hHp.ne']; ring : _ = 2 * B ^ 2 * H / N +
         (4 / H) * ∑ h ∈ Ico 1 H, ‖(N : 𝕜)⁻¹ • ∑ n ∈ range N, inner 𝕜 (u n) (u (n + h))‖); linarith
+
 /-- **Generalized Cesàro-in-lag Hilbert-space van der Corput lemma.** -/
 theorem tendsto_cesaro_zero_of_cesaro_inner_tendsto {u : ℕ → E} {B : ℝ} {L : ℕ → 𝕜} (hu : ∀ n, ‖u n‖
     ≤ B) (hL : ∀ h ≥ 1, Tendsto (fun N : ℕ ↦ (N : 𝕜)⁻¹ • ∑ n ∈ range N, inner 𝕜 (u n) (u (n + h)))
@@ -209,6 +215,7 @@ theorem tendsto_cesaro_zero_of_cesaro_inner_tendsto {u : ℕ → E} {B : ℝ} {L
       simpa only [div_eq_mul_inv] using hN₀ N (le_trans (le_max_left N₀ H) hN))
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]; nlinarith [norm_nonneg ((N : 𝕜)⁻¹ •
     ∑ n ∈ range N, u n)]
+
 /-- **Asymptotic Hilbert-space van der Corput differencing lemma.** -/
 theorem tendsto_cesaro_zero_of_vanDerCorput {u : ℕ → E} (hbdd : ∃ B ≥ 0, ∀ n, ‖u n‖ ≤ B) (hcorr : ∀
     h ≥ 1, Tendsto (fun N : ℕ ↦ (N : 𝕜)⁻¹ • ∑ n ∈ range N, inner 𝕜 (u n) (u (n + h))) atTop (𝓝 0)) :
@@ -231,6 +238,7 @@ theorem exists_nontrivial_vanDerCorput_witness : ∃ (u v : ℕ → ℂ), Nontri
       eventually_atTop.mpr ⟨1, fun N hN ↦ by
         dsimp only; rw [sum_const, card_range, nsmul_eq_mul, mul_one, smul_eq_mul,
           inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (by omega))]⟩
+
 /-- **Periodic Cesàro limit formula** for `N`-periodic sequences (`1 ≤ N`). -/
 theorem tendsto_cesaro_periodic {Φ : ℕ → ℝ} {N : ℕ} (hN : 1 ≤ N) (hper : ∀ k, Φ (k + N) = Φ k) :
     Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ h ∈ range H, Φ h) atTop
@@ -263,23 +271,30 @@ section PureDefs
 variable {X : Type*}
 /-- The **dynamical multiplicative derivative** `(Δ_{T, h} f)(x) = f (T^[h] x) * conj (f x)`. -/
 def dynMulDeriv (T : X → X) (h : ℕ) (f : X → ℂ) (x : X) : ℂ := f (T^[h] x) * starRingEnd ℂ (f x)
+
 /-- Unfolding formula for `MeasureTheory.dynMulDeriv`. -/
 lemma dynMulDeriv_def (T : X → X) (h : ℕ) (f : X → ℂ) : dynMulDeriv T h f = fun x ↦ f (T^[h] x) *
     starRingEnd ℂ (f x) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.dynMulDeriv`. -/
 @[simp, grind =] lemma dynMulDeriv_apply (T : X → X) (h : ℕ) (f : X → ℂ) (x : X) : dynMulDeriv T h f
     x = f (T^[h] x) * starRingEnd ℂ (f x) := by rfl
+
 /-- At lag `0`, `dynMulDeriv T 0 f x = ‖f x‖ ^ 2`. -/
 @[grind =] lemma dynMulDeriv_zero (T : X → X) (f : X → ℂ) (x : X) : dynMulDeriv T 0 f x =
     ‖f x‖ ^ 2 := by simp only [dynMulDeriv_apply, iterate_zero, id_eq]; exact Complex.mul_conj' _
+
 /-- The conjugated tensor-product observable `(f ⊗ conj g)(x, y) = f x * conj (g y)` on `X × X`. -/
 def prodConjObs (f g : X → ℂ) (z : X × X) : ℂ := f z.1 * starRingEnd ℂ (g z.2)
+
 /-- Definitional unfolding of `MeasureTheory.prodConjObs`. -/
 lemma prodConjObs_def (f g : X → ℂ) : prodConjObs f g = fun z : X × X ↦ f z.1 * starRingEnd ℂ (g
     z.2) := by rfl
+
 /-- Pointwise evaluation of `MeasureTheory.prodConjObs`. -/
 @[simp, grind =] lemma prodConjObs_apply (f g : X → ℂ) (z : X × X) : prodConjObs f g z = f z.1 *
     starRingEnd ℂ (g z.2) := by rfl
+
 /-- `MeasureTheory.prodConjObs` vanishes when its first argument is zero. -/
 @[simp, grind =] lemma prodConjObs_zero_left (g : X → ℂ) : prodConjObs 0 g = 0 := by ext; simp
 end PureDefs
@@ -293,17 +308,21 @@ noncomputable def hostKraPower (T : X → X) (μ : Measure X) (hT : MeasurePrese
       classical exact if hf : MemLp f 2 μ then ‖metProjection (𝕜 := ℂ) T hT (hf.toLp f)‖ ^ 2 else 0
   | d + 2, f => Filter.limsup (fun H : ℕ ↦
       (H : ℝ)⁻¹ * ∑ h ∈ range H, hostKraPower T μ hT (d + 1) (dynMulDeriv T h f)) atTop
+
 /-- The degree-$0$ Host–Kra–Gowers uniformity power vanishes identically. -/
 @[simp, grind =] lemma hostKraPower_zero (hT : MeasurePreserving T μ μ) (f : X → ℂ) : hostKraPower T
     μ hT 0 f = 0 := by rfl
+
 /-- On `L²(μ)`, the degree-$1$ Host–Kra–Gowers power is `‖metProjection T hT f‖ ^ 2`. -/
 @[grind =] lemma hostKraPower_one_of_memLp (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf :
     MemLp f 2 μ) : hostKraPower T μ hT 1 f = ‖metProjection (𝕜 := ℂ) T hT (hf.toLp f)‖ ^ 2 := by
   simp [hostKraPower, hf]
+
 /-- Recursive Cesàro `limsup` formula for `hostKraPower` at degree `d + 2`. -/
 @[simp, grind =] lemma hostKraPower_succ_succ (hT : MeasurePreserving T μ μ) (d : ℕ) (f : X → ℂ) :
     hostKraPower T μ hT (d + 2) f = Filter.limsup (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ h ∈ range H,
     hostKraPower T μ hT (d + 1) (dynMulDeriv T h f)) atTop := by rfl
+
 /-- Recursive unfolding formula for `MeasureTheory.hostKraPower`. -/
 lemma hostKraPower_def (hT : MeasurePreserving T μ μ) (d : ℕ) (f : X → ℂ) :
     hostKraPower T μ hT d f = match d with
@@ -314,15 +333,19 @@ lemma hostKraPower_def (hT : MeasurePreserving T μ μ) (d : ℕ) (f : X → ℂ
       | d + 2 => Filter.limsup (fun H : ℕ ↦
           (H : ℝ)⁻¹ * ∑ h ∈ range H, hostKraPower T μ hT (d + 1) (dynMulDeriv T h f)) atTop := by
   cases d with | zero => rfl | succ k => cases k <;> rfl
+
 /-- The **Host–Kra–Gowers dynamical uniformity seminorm** `𝒩_d(T, μ; f)^{1/2^d}`. -/
 noncomputable def hostKraSeminorm (T : X → X) (μ : Measure X) (hT : MeasurePreserving T μ μ)
     (d : ℕ) (f : X → ℂ) : ℝ := (hostKraPower T μ hT d f) ^ ((1 : ℝ) / (2 ^ d : ℝ))
+
 /-- Unfolding formula for `MeasureTheory.hostKraSeminorm`. -/
 lemma hostKraSeminorm_def (hT : MeasurePreserving T μ μ) (d : ℕ) (f : X → ℂ) : hostKraSeminorm T μ
     hT d f = (hostKraPower T μ hT d f) ^ ((1 : ℝ) / (2 ^ d : ℝ)) := by rfl
+
 /-- The degree-$0$ Host–Kra–Gowers uniformity seminorm vanishes identically. -/
 @[simp, grind =] lemma hostKraSeminorm_zero_deg (hT : MeasurePreserving T μ μ) (f : X → ℂ) :
     hostKraSeminorm T μ hT 0 f = 0 := by simp [hostKraSeminorm]
+
 /-- Vanishing of the degree-$2$ Host–Kra–Gowers seminorm at `0`. -/
 @[simp, grind =] theorem hostKraSeminorm_two_zero (hT : MeasurePreserving T μ μ) :
     hostKraSeminorm T μ hT 2 0 = 0 := by
@@ -330,14 +353,17 @@ lemma hostKraSeminorm_def (hT : MeasurePreserving T μ μ) (d : ℕ) (f : X → 
     rw [show dynMulDeriv T h 0 = 0 by ext; simp, hostKraPower_one_of_memLp hT MemLp.zero]; simp
   simp only [hostKraSeminorm_def, hostKraPower_succ_succ, h1, sum_const_zero, mul_zero,
     limsup_const]; norm_num
+
 /-- Tensor-product observables of `L²(μ)` functions lie in `L²(μ.prod μ)`. -/
 lemma memLp_two_prodConjObs {f g : X → ℂ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     MemLp (prodConjObs f g) 2 (μ.prod μ) := hf.mul_prod
   ((RCLike.conjCLE (K := ℂ)).toContinuousLinearMap.comp_memLp' hg)
+
 /-- Dynamical multiplicative derivatives preserve `MemLp · ⊤ μ`. -/
 theorem MemLp.dynMulDeriv (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) (h : ℕ) :
     MemLp (MeasureTheory.dynMulDeriv T h f) ⊤ μ := (hf.comp_measurePreserving (hT.iterate h)).mul
     ((RCLike.conjCLE (K := ℂ)).toContinuousLinearMap.comp_memLp' hf)
+
 /-- Essential-supremum bound `‖Δ_{T, h} f‖_{L^∞(μ)} ≤ ‖f‖_{L^∞(μ)}^2`. -/
 theorem eLpNorm_dynMulDeriv_top_le (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) (h
     : ℕ) : eLpNorm (dynMulDeriv T h f) ⊤ μ ≤ eLpNorm f ⊤ μ ^ 2 := by
@@ -358,6 +384,7 @@ noncomputable def diagBoxInner2 (T : X → X) (μ : Measure X) [SFinite μ] (hT 
         ((memLp_two_prodConjObs h.1 h.2.2.1).toLp (prodConjObs f₀₀ f₁₀)))
       (metProjection (𝕜 := ℂ) (Prod.map T T) (hT.prod hT)
         ((memLp_two_prodConjObs h.2.1 h.2.2.2).toLp (prodConjObs f₀₁ f₁₁))) else 0
+
 /-- The **diagonal-square $U^2$ seminorm** on `(X × X, μ.prod μ)`. -/
 noncomputable def diagU2Seminorm (T : X → X) (μ : Measure X) [SFinite μ] (hT : MeasurePreserving T μ
     μ) (f : X → ℂ) : ℝ := by
@@ -371,8 +398,10 @@ end SFiniteDefs
 section MetProjectionHelpers
 private lemma sq_rpow_half {x : ℝ} (hx : 0 ≤ x) : (x ^ 2) ^ (1 / 2 : ℝ) = x := by
   rw [← Real.rpow_natCast x 2, ← Real.rpow_mul hx]; norm_num
+
 private lemma pow_four_rpow_quarter {x : ℝ} (hx : 0 ≤ x) : (x ^ 4) ^ (1 / 4 : ℝ) = x := by
   rw [← Real.rpow_natCast x 4, ← Real.rpow_mul hx]; norm_num
+
 private lemma cesaro_le_of_forall_le {a : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M) (ha : ∀ h, a h ≤ M) (H : ℕ) :
     (H : ℝ)⁻¹ * ∑ h ∈ range H, a h ≤ M := by
   rcases eq_or_ne H 0 with rfl | hH0; · simpa using hM
@@ -383,18 +412,21 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X}
 private lemma integral_mul_conj_iter (T : X → X) (u v : X → ℂ) (h : ℕ) : ∫ x, u x * starRingEnd ℂ (v
     (T^[h] x)) ∂μ = starRingEnd ℂ (∫ x, starRingEnd ℂ (u x) * v (T^[h] x) ∂μ) := by
   rw [← integral_conj]; congr 1; ext x; simp [map_mul]
+
 private lemma eLpNorm_dynMulDeriv_toReal_pow_le (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf :
     MemLp f ⊤ μ) (d h : ℕ) : (eLpNorm (dynMulDeriv T h f) ⊤ μ).toReal ^ (2 ^ d) ≤ (eLpNorm f ⊤
     μ).toReal ^ (2 ^ (d + 1)) := by
   have hle := (ENNReal.toReal_le_toReal (hf.dynMulDeriv hT h).eLpNorm_lt_top.ne (ENNReal.pow_ne_top
     hf.eLpNorm_lt_top.ne)).mpr (eLpNorm_dynMulDeriv_top_le hT hf h); rw [ENNReal.toReal_pow] at hle
   exact (pow_le_pow_left₀ ENNReal.toReal_nonneg hle _).trans_eq (by rw [← pow_mul, ← pow_succ'])
+
 private lemma norm_metProjection_le_self (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
     ‖metProjection (𝕜 := ℂ) T hT g‖ ≤ ‖g‖ := by
   let P := metProjection (𝕜 := ℂ) T hT g; have hpyth :=
     norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero P (g - P)
       ((sub_metProjection_mem_orthogonal (𝕜 := ℂ) T hT g) P (metProjection_mem_fixedSpace T hT g))
   rw [add_sub_cancel] at hpyth; nlinarith [mul_self_nonneg ‖g - P‖, norm_nonneg P, norm_nonneg g]
+
 private lemma inner_metProjection_right (hT : MeasurePreserving T μ μ) (u v : Lp ℂ 2 μ) :
     inner ℂ u (metProjection (𝕜 := ℂ) T hT v) =
       inner ℂ (metProjection (𝕜 := ℂ) T hT u) (metProjection (𝕜 := ℂ) T hT v) := by
@@ -404,9 +436,11 @@ private lemma inner_metProjection_right (hT : MeasurePreserving T μ μ) (u v : 
       (metProjection_mem_fixedSpace (𝕜 := ℂ) T hT v), map_zero]
   calc inner ℂ u Pv = inner ℂ (Pu + (u - Pu)) Pv := by rw [add_sub_cancel]
     _ = inner ℂ Pu Pv := by rw [inner_add_left, horth, add_zero]
+
 private lemma inner_metProjection_self_eq_norm_sq (hT : MeasurePreserving T μ μ) (g : Lp ℂ 2 μ) :
     inner ℂ g (metProjection (𝕜 := ℂ) T hT g) = ((‖metProjection (𝕜 := ℂ) T hT g‖ ^ 2 : ℝ) : ℂ) :=
   by rw [inner_metProjection_right hT g g, inner_self_eq_norm_sq_to_K]; norm_cast
+
 private lemma tendsto_cesaro_inner_iterate (hT : MeasurePreserving T μ μ) (u v : Lp ℂ 2 μ) : Tendsto
     (fun H : ℕ ↦ (H : ℝ)⁻¹ • ∑ h ∈ range H, inner ℂ u ((Lp.compMeasurePreserving T hT)^[h] v)) atTop
     (𝓝 (inner ℂ u (metProjection (𝕜 := ℂ) T hT v))) := ((innerSL ℂ u).continuous.tendsto _ |>.comp
@@ -414,6 +448,7 @@ private lemma tendsto_cesaro_inner_iterate (hT : MeasurePreserving T μ μ) (u v
       simp only [Function.comp_apply, innerSL_apply_apply, birkhoffAverage, birkhoffSum,
         inner_smul_right, inner_sum, Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_natCast,
         LinearIsometry.coe_toContinuousLinearMap, Lp.coe_compMeasurePreservingₗᵢ, Function.id_def]
+
 private lemma norm_sq_toLp_two_eq_integral {f : X → ℂ} (hf2 : MemLp f 2 μ) :
     ‖hf2.toLp f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
   rw [Lp.norm_toLp, hf2.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
@@ -443,6 +478,7 @@ private lemma metProjection_compMeasurePreserving_semiconj (hS : MeasurePreservi
       exact congrArg _ (sum_congr rfl fun k _ ↦ h1Step.iterate_right k g)
   simpa only [V, LinearIsometry.coe_toContinuousLinearMap, Lp.compMeasurePreservingₗᵢ_apply] using
     tendsto_nhds_unique (birkhoffAverage_tendsto_metProjection (𝕜 := ℂ) S hS (V g)) hlim2
+
 /-- **Factor pullback invariance of `hostKraPower`.** -/
 theorem hostKraPower_comp_measurePreserving [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hS : MeasurePreserving S ν ν) (hT : MeasurePreserving T μ μ) (hπ : MeasurePreserving π ν μ)
@@ -462,12 +498,14 @@ theorem hostKraPower_comp_measurePreserving [IsFiniteMeasure μ] [IsFiniteMeasur
       refine sum_congr rfl fun h _ ↦ ?_; rw [show dynMulDeriv S h (f ∘ π) = dynMulDeriv T h f ∘ π
         by ext y; simp only [dynMulDeriv_apply, Function.comp_apply, (hcomm.iterate_right h).eq y]]
       exact hostKraPower_comp_measurePreserving hS hT hπ hcomm (d + 1) (hf.dynMulDeriv hT h)
+
 /-- **Factor pullback invariance of `hostKraSeminorm`.** -/
 theorem hostKraSeminorm_comp_measurePreserving [IsFiniteMeasure μ] [IsFiniteMeasure ν] (hS :
     MeasurePreserving S ν ν) (hT : MeasurePreserving T μ μ) (hπ : MeasurePreserving π ν μ) (hcomm :
     Function.Semiconj π S T) (d : ℕ) {f : X → ℂ} (hf : MemLp f ⊤ μ) : hostKraSeminorm S ν hS d (f ∘
     π) = hostKraSeminorm T μ hT d f := by
   simp_rw [hostKraSeminorm_def]; rw [hostKraPower_comp_measurePreserving hS hT hπ hcomm d hf]
+
 /-- **Shift invariance of `hostKraSeminorm` for all degrees.** -/
 theorem hostKraSeminorm_comp_self [IsFiniteMeasure μ] (hT : MeasurePreserving T μ μ) (d : ℕ) {f : X
     → ℂ} (hf : MemLp f ⊤ μ) : hostKraSeminorm T μ hT d (f ∘ T) = hostKraSeminorm T μ hT d f :=
@@ -484,6 +522,7 @@ lemma diagBoxInner2_def (hT : MeasurePreserving T μ μ) (f₀₀ f₀₁ f₁�
             ((memLp_two_prodConjObs h.1 h.2.2.1).toLp (prodConjObs f₀₀ f₁₀)))
           (metProjection (𝕜 := ℂ) (Prod.map T T) (hT.prod hT)
             ((memLp_two_prodConjObs h.2.1 h.2.2.2).toLp (prodConjObs f₀₁ f₁₁))) else 0 := by rfl
+
 /-- Formula for `MeasureTheory.diagBoxInner2` on four `L²(μ)` observables. -/
 @[grind =] lemma diagBoxInner2_of_memLp (hT : MeasurePreserving T μ μ) {f₀₀ f₀₁ f₁₀ f₁₁ :
     X → ℂ} (hf₀₀ : MemLp f₀₀ 2 μ) (hf₀₁ : MemLp f₀₁ 2 μ) (hf₁₀ : MemLp f₁₀ 2 μ) (hf₁₁ : MemLp f₁₁ 2
@@ -491,30 +530,36 @@ lemma diagBoxInner2_def (hT : MeasurePreserving T μ μ) (f₀₀ f₀₁ f₁�
       (hT.prod hT) ((memLp_two_prodConjObs hf₀₀ hf₁₀).toLp (prodConjObs f₀₀ f₁₀))) (metProjection
       (𝕜 := ℂ) (Prod.map T T) (hT.prod hT) ((memLp_two_prodConjObs hf₀₁ hf₁₁).toLp
       (prodConjObs f₀₁ f₁₁))) := by simp [diagBoxInner2, hf₀₀, hf₀₁, hf₁₀, hf₁₁]
+
 /-- Definitional unfolding of `MeasureTheory.diagU2Seminorm`. -/
 lemma diagU2Seminorm_def (hT : MeasurePreserving T μ μ) (f : X → ℂ) : diagU2Seminorm T μ hT f = by
   classical
   exact if hf : MemLp f 2 μ then
     ‖metProjection (𝕜 := ℂ) (Prod.map T T) (hT.prod hT)
       ((memLp_two_prodConjObs hf hf).toLp (prodConjObs f f))‖ ^ (1 / 2 : ℝ) else 0 := by rfl
+
 /-- Formula for `MeasureTheory.diagU2Seminorm` on an `L²(μ)` observable. -/
 @[grind =] lemma diagU2Seminorm_of_memLp (hT : MeasurePreserving T μ μ) {f : X → ℂ}
     (hf : MemLp f 2 μ) : diagU2Seminorm T μ hT f = ‖metProjection (𝕜 := ℂ) (Prod.map T T)
       (hT.prod hT) ((memLp_two_prodConjObs hf hf).toLp (prodConjObs f f))‖ ^ (1 / 2 : ℝ) := by
   simp [diagU2Seminorm, hf]
+
 /-- Nonnegativity of `MeasureTheory.diagU2Seminorm`. -/
 lemma diagU2Seminorm_nonneg (hT : MeasurePreserving T μ μ) (f : X → ℂ) :
     0 ≤ diagU2Seminorm T μ hT f := by
   classical rw [diagU2Seminorm_def]; split_ifs; exacts [Real.rpow_nonneg (norm_nonneg _) _, le_rfl]
+
 /-- Fourth power of `diagU2Seminorm` on `L²(μ)` equals the squared `L²(μ × μ)` projection norm. -/
 lemma diagU2Seminorm_pow_four_of_memLp (hT : MeasurePreserving T μ μ) {f : X → ℂ}
     (hf : MemLp f 2 μ) : diagU2Seminorm T μ hT f ^ 4 = ‖metProjection (𝕜 := ℂ) (Prod.map T T)
       (hT.prod hT) ((memLp_two_prodConjObs hf hf).toLp (prodConjObs f f))‖ ^ 2 := by
   rw [diagU2Seminorm_of_memLp hT hf, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]; norm_num
+
 private lemma re_diagBoxInner2_self (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f 2 μ) :
     Complex.re (diagBoxInner2 T μ hT f f f f) = diagU2Seminorm T μ hT f ^ 4 := by
   rw [diagBoxInner2_of_memLp hT hf hf hf hf, ← RCLike.re_eq_complex_re, inner_self_eq_norm_sq (𝕜 :=
     ℂ), diagU2Seminorm_pow_four_of_memLp hT hf]
+
 private lemma tendsto_cesaro_diagBoxInner2_of_memLp (hT : MeasurePreserving T μ μ) {f₀₀ f₀₁ f₁₀ f₁₁
     : X → ℂ} (hf₀₀ : MemLp f₀₀ 2 μ) (hf₀₁ : MemLp f₀₁ 2 μ) (hf₁₀ : MemLp f₁₀ 2 μ) (hf₁₁ : MemLp f₁₁
     2 μ) : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ • ∑ h ∈ range H, (∫ x, starRingEnd ℂ (f₀₀ x) * f₀₁ (T^[h]
@@ -534,6 +579,7 @@ private lemma tendsto_cesaro_diagBoxInner2_of_memLp (hT : MeasurePreserving T μ
   rw [hzu, hzv, Function.comp_apply, show (Prod.map T T)^[h] z = (T^[h] z.1, T^[h] z.2) by
     rw [Prod.map_iterate]; rfl, RCLike.inner_apply, prodConjObs_apply, prodConjObs_apply, map_mul,
     RingHomCompTriple.comp_apply, RingHom.id_apply]; ring
+
 private lemma tendsto_cesaro_norm_sq_corr_pair (hT : MeasurePreserving T μ μ) {u v : X → ℂ} (hu :
     MemLp u 2 μ) (hv : MemLp v 2 μ) : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ h ∈ range H,
     ‖∫ x, starRingEnd ℂ (u x) * v (T^[h] x) ∂μ‖ ^ 2) atTop (𝓝 (Complex.re (diagBoxInner2 T μ hT u v
@@ -542,6 +588,7 @@ private lemma tendsto_cesaro_norm_sq_corr_pair (hT : MeasurePreserving T μ μ) 
   dsimp only [Function.comp_apply]; rw [Complex.real_smul, Complex.re_ofReal_mul, Complex.re_sum]
   exact congrArg _ (sum_congr rfl fun h _ ↦ by
     rw [integral_mul_conj_iter T u v h, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re])
+
 private lemma norm_diagBoxInner2_pair_le (hT : MeasurePreserving T μ μ) {u v : X → ℂ} (hu : MemLp u
     2 μ) (hv : MemLp v 2 μ) : ‖diagBoxInner2 T μ hT u v u v‖ ≤ diagU2Seminorm T μ hT u ^ 2 *
     diagU2Seminorm T μ hT v ^ 2 := by
@@ -550,6 +597,7 @@ private lemma norm_diagBoxInner2_pair_le (hT : MeasurePreserving T μ μ) {u v :
     rw [diagU2Seminorm_of_memLp hT hw, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
     norm_num
   rw [diagBoxInner2_of_memLp hT hu hv hu hv, ← hsq hu, ← hsq hv]; exact norm_inner_le_norm _ _
+
 /-- **Dynamical $2$-box Cauchy–Schwarz inequality.** -/
 theorem norm_diagBoxInner2_le (hT : MeasurePreserving T μ μ) (f₀₀ f₀₁ f₁₀ f₁₁ : X → ℂ) :
     ‖diagBoxInner2 T μ hT f₀₀ f₀₁ f₁₀ f₁₁‖ ≤ diagU2Seminorm T μ hT f₀₀ * diagU2Seminorm T μ hT f₀₁ *
@@ -585,11 +633,13 @@ theorem norm_diagBoxInner2_le (hT : MeasurePreserving T μ μ) (f₀₀ f₀₁ 
             diagU2Seminorm T μ hT f₁₀ * diagU2Seminorm T μ hT f₁₁) ^ 2)
     exact le_of_pow_le_pow_left₀ two_ne_zero hrhs_nn hprod_sq
   · simp only [diagBoxInner2_def, h, ↓reduceDIte, norm_zero]; exact hrhs_nn
+
 /-- Vanishing of `diagU2Seminorm` at `0`. -/
 @[grind =] theorem diagU2Seminorm_zero (hT : MeasurePreserving T μ μ) :
     diagU2Seminorm T μ hT 0 = 0 := by
   rw [diagU2Seminorm_of_memLp hT MemLp.zero, show (memLp_two_prodConjObs (μ := μ) MemLp.zero
     MemLp.zero).toLp (prodConjObs (0 : X → ℂ) 0) = 0 by simp, map_zero, norm_zero]; norm_num
+
 /-- Scalar homogeneity `‖c • f‖_{U²_{diag}} = ‖c‖ ‖f‖_{U²_{diag}}`. -/
 theorem diagU2Seminorm_smul (hT : MeasurePreserving T μ μ) (c : ℂ) (f : X → ℂ) : diagU2Seminorm T μ
     hT (c • f) = ‖c‖ * diagU2Seminorm T μ hT f := by
@@ -608,6 +658,7 @@ theorem diagU2Seminorm_smul (hT : MeasurePreserving T μ μ) (c : ℂ) (f : X �
       sq_rpow_half (norm_nonneg c)]
   · have hcf : ¬ MemLp (c • f) 2 μ := fun h ↦
       hf (by simpa [inv_smul_smul₀ hc] using h.const_smul c⁻¹); simp [diagU2Seminorm_def, hcf, hf]
+
 /-- Shift invariance `‖f ∘ T‖_{U²_{diag}(T, μ)} = ‖f‖_{U²_{diag}(T, μ)}` for `f ∈ L^2(μ)`. -/
 theorem diagU2Seminorm_comp_measurePreserving_self (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf :
     MemLp f 2 μ) : diagU2Seminorm T μ hT (f ∘ T) = diagU2Seminorm T μ hT f := by
@@ -622,6 +673,7 @@ theorem diagU2Seminorm_comp_measurePreserving_self (hT : MeasurePreserving T μ 
         with z hz1 hz2 hz3; rw [hz1, hz2, hz3]; rfl,
     metProjection_compMeasurePreserving_semiconj (hT.prod hT) (hT.prod hT) (hT.prod hT)
       (fun _ ↦ rfl), ← Lp.compMeasurePreservingₗᵢ_apply (𝕜 := ℂ), LinearIsometry.norm_map]
+
 /-- Complex-conjugation invariance `‖conj ∘ f‖_{U²_{diag}(T, μ)} = ‖f‖_{U²_{diag}(T, μ)}`. -/
 theorem diagU2Seminorm_conj (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f 2 μ) :
     diagU2Seminorm T μ hT (fun x ↦ starRingEnd ℂ (f x)) = diagU2Seminorm T μ hT f := by
@@ -633,6 +685,7 @@ theorem diagU2Seminorm_conj (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf
     congrArg ((H : ℝ)⁻¹ * ·) (sum_congr rfl fun h _ ↦ ?_))
     (tendsto_cesaro_norm_sq_corr_pair hT hf hf)
   simp [integral_mul_conj_iter T f f h]
+
 /-- **Triangle inequality (subadditivity) of `diagU2Seminorm`.** -/
 theorem diagU2Seminorm_add_le (hT : MeasurePreserving T μ μ) {f g : X → ℂ} (hf : MemLp f 2 μ)
     (hg : MemLp g 2 μ) :
@@ -671,6 +724,7 @@ private lemma norm_sq_toLp_le_measure_mul_eLpNorm_top_sq {f : X → ℂ} (hf : M
     ENNReal.toReal_rpow, ← measureReal_def] at hle
   exact (pow_le_pow_left₀ ENNReal.toReal_nonneg hle 2).trans_eq (by rw [mul_pow,
     ← Real.rpow_natCast (μ.real Set.univ ^ _), ← Real.rpow_mul measureReal_nonneg]; norm_num; ring)
+
 private lemma hostKraPower_bounds_aux (hT : MeasurePreserving T μ μ) :
     ∀ (d : ℕ), 1 ≤ d → ∀ {f : X → ℂ}, MemLp f ⊤ μ → 0 ≤ hostKraPower T μ hT d f ∧
       hostKraPower T μ hT d f ≤ μ.real Set.univ * (eLpNorm f ⊤ μ).toReal ^ (2 ^ d)
@@ -691,13 +745,16 @@ private lemma hostKraPower_bounds_aux (hT : MeasurePreserving T μ μ) :
           ⟨M, eventually_map.mpr (Eventually.of_forall hle)⟩, limsup_le_of_le
           (IsBoundedUnder.isCoboundedUnder_le ⟨0, eventually_map.mpr (Eventually.of_forall hnn)⟩)
           (Eventually.of_forall hle)⟩
+
 /-- Nonnegativity of `hostKraPower` for every `1 ≤ d` and `f ∈ L^∞(μ)` on a finite measure space. -/
 theorem hostKraPower_nonneg (hT : MeasurePreserving T μ μ) {d : ℕ} (hd : 1 ≤ d) {f : X → ℂ}
     (hf : MemLp f ⊤ μ) : 0 ≤ hostKraPower T μ hT d f := (hostKraPower_bounds_aux hT d hd hf).1
+
 /-- Upper bound `hostKraPower T μ hT d f ≤ μ(X) ‖f‖_{L^∞(μ)}^{2^d}` for `1 ≤ d` and `f ∈ L^∞(μ)`. -/
 theorem hostKraPower_le (hT : MeasurePreserving T μ μ) {d : ℕ} (hd : 1 ≤ d) {f : X → ℂ} (hf : MemLp
     f ⊤ μ) : hostKraPower T μ hT d f ≤ μ.real Set.univ * (eLpNorm f ⊤ μ).toReal ^ (2 ^ d) :=
   (hostKraPower_bounds_aux hT d hd hf).2
+
 /-- Explicit `IsBoundedUnder (· ≤ ·)` guard on the Cesàro sequence defining `hostKraPower`. -/
 theorem isBoundedUnder_cesaro_hostKraPower_dynMulDeriv (hT : MeasurePreserving T μ μ) {d : ℕ} (hd :
     1 ≤ d) {f : X → ℂ} (hf : MemLp f ⊤ μ) : IsBoundedUnder (· ≤ ·) atTop (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑
@@ -707,6 +764,7 @@ theorem isBoundedUnder_cesaro_hostKraPower_dynMulDeriv (hT : MeasurePreserving T
       (mul_nonneg measureReal_nonneg (pow_nonneg ENNReal.toReal_nonneg _)) fun h ↦
         (hostKraPower_le hT hd (hf.dynMulDeriv hT h)).trans (mul_le_mul_of_nonneg_left
           (eLpNorm_dynMulDeriv_toReal_pow_le hT hf d h) measureReal_nonneg)⟩
+
 /-- Explicit `IsCoboundedUnder (· ≤ ·)` guard on the Cesàro sequence defining `hostKraPower`. -/
 theorem isCoboundedUnder_cesaro_hostKraPower_dynMulDeriv (hT : MeasurePreserving T μ μ) {d : ℕ} (hd
     : 1 ≤ d) {f : X → ℂ} (hf : MemLp f ⊤ μ) : IsCoboundedUnder (· ≤ ·) atTop (fun H : ℕ ↦ (H : ℝ)⁻¹
@@ -714,10 +772,12 @@ theorem isCoboundedUnder_cesaro_hostKraPower_dynMulDeriv (hT : MeasurePreserving
   IsBoundedUnder.isCoboundedUnder_le ⟨0, eventually_map.mpr <| Eventually.of_forall fun H ↦
     mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg H))
       (sum_nonneg fun h _ ↦ hostKraPower_nonneg hT hd (hf.dynMulDeriv hT h))⟩
+
 /-- Nonnegativity of `hostKraSeminorm`. -/
 theorem hostKraSeminorm_nonneg (hT : MeasurePreserving T μ μ) {d : ℕ} (hd : 1 ≤ d) {f : X → ℂ}
     (hf : MemLp f ⊤ μ) : 0 ≤ hostKraSeminorm T μ hT d f := Real.rpow_nonneg
   (hostKraPower_nonneg hT hd hf) _
+
 /-- **Degree-$1$ Cesàro correlation limit.** -/
 theorem tendsto_cesaro_integral_dynMulDeriv (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf : MemLp f
     ⊤ μ) : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ • ∑ h ∈ range H, ∫ x, dynMulDeriv T h f x ∂μ) atTop (𝓝
@@ -729,6 +789,7 @@ theorem tendsto_cesaro_integral_dynMulDeriv (hT : MeasurePreserving T μ μ) {f 
   filter_upwards [hf2.coeFn_toLp, (Lp.coeFn_iterate_compMeasurePreserving g hT h).trans
     ((hT.iterate h).quasiMeasurePreserving.ae_eq_comp hf2.coeFn_toLp)] with x hx1 hx2
   rw [hx1, hx2, RCLike.inner_apply, dynMulDeriv_apply]; rfl
+
 /-- **Diagonal-square Cesàro correlation-square limit** on any finite measure space. -/
 theorem tendsto_cesaro_norm_sq_integral_dynMulDeriv (hT : MeasurePreserving T μ μ) {f : X → ℂ} (hf :
     MemLp f ⊤ μ) : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ h ∈ range H, ‖∫ x, dynMulDeriv T h f x ∂μ‖ ^
@@ -764,6 +825,7 @@ theorem hostKraSeminorm_one_eq_norm_integral (hT : MeasurePreserving T μ μ) (h
     (hf.toLp f) = Lp.const 2 μ c from Lp.ext (hc.trans (Lp.coeFn_const 2 μ c).symm), Lp.norm_const 2
     μ c two_ne_zero, probReal_univ, Real.one_rpow, mul_one, hc_eq, pow_one, sq_rpow_half
     (norm_nonneg c)]
+
 /-- **Convergence of the degree-$2$ Host–Kra Cesàro averages under ergodicity.** -/
 theorem tendsto_cesaro_hostKraPower_one_dynMulDeriv (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic
     T μ) {f : X → ℂ} (hf : MemLp f ⊤ μ) : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹ * ∑ h ∈ range H,
@@ -773,18 +835,21 @@ theorem tendsto_cesaro_hostKraPower_one_dynMulDeriv (hT : MeasurePreserving T μ
   rw [← hostKraSeminorm_one_eq_norm_integral hT hT_erg ((hf.dynMulDeriv hT h).mono_exponent le_top),
     hostKraSeminorm_def, pow_one, ← Real.rpow_natCast, ← Real.rpow_mul (hostKraPower_nonneg hT
     le_rfl (hf.dynMulDeriv hT h))]; norm_num
+
 /-- **Ergodic identification at degree $2$.** -/
 theorem hostKraSeminorm_two_eq_diagU2Seminorm (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ)
     {f : X → ℂ} (hf : MemLp f ⊤ μ) : hostKraSeminorm T μ hT 2 f = diagU2Seminorm T μ hT f := by
   rw [hostKraSeminorm_def, hostKraPower_succ_succ, (tendsto_cesaro_hostKraPower_one_dynMulDeriv hT
     hT_erg hf).limsup_eq, show (1 : ℝ) / (2 : ℝ) ^ (2 : ℕ) = 1 / 4 by norm_num,
     pow_four_rpow_quarter (diagU2Seminorm_nonneg hT f)]
+
 /-- Scalar homogeneity `‖c • f‖_{U^2(T, μ)} = ‖c‖ ‖f‖_{U^2(T, μ)}` under ergodicity. -/
 theorem hostKraSeminorm_two_smul (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) (c : ℂ)
     {f : X → ℂ} (hf : MemLp f ⊤ μ) :
     hostKraSeminorm T μ hT 2 (c • f) = ‖c‖ * hostKraSeminorm T μ hT 2 f := by
   rw [hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg (hf.const_smul c),
     hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg hf, diagU2Seminorm_smul]
+
 /-- **Triangle inequality of `hostKraSeminorm` at degree $2$** on an ergodic probability space. -/
 theorem hostKraSeminorm_two_add_le (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f g : X →
     ℂ} (hf : MemLp f ⊤ μ) (hg : MemLp g ⊤ μ) : hostKraSeminorm T μ hT 2 (f + g) ≤ hostKraSeminorm T
@@ -792,6 +857,7 @@ theorem hostKraSeminorm_two_add_le (hT : MeasurePreserving T μ μ) (hT_erg : Er
   rw [hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg (hf.add hg),
     hostKraSeminorm_two_eq_diagU2Seminorm hT hT_erg hf, hostKraSeminorm_two_eq_diagU2Seminorm hT
       hT_erg hg]; exact diagU2Seminorm_add_le hT (hf.mono_exponent le_top) (hg.mono_exponent le_top)
+
 private lemma diagU2Seminorm_pow_four_le_sq_integral (hT : MeasurePreserving T μ μ) {u : X → ℂ} (hu
     : MemLp u 2 μ) : diagU2Seminorm T μ hT u ^ 4 ≤ (∫ x, ‖u x‖ ^ 2 ∂μ) ^ 2 := by
   rw [diagU2Seminorm_pow_four_of_memLp hT hu]; refine (pow_le_pow_left₀ (norm_nonneg _)
@@ -799,6 +865,7 @@ private lemma diagU2Seminorm_pow_four_le_sq_integral (hT : MeasurePreserving T �
       rw [norm_sq_toLp_two_eq_integral (memLp_two_prodConjObs hu hu), show (fun z : X × X ↦
         ‖prodConjObs u u z‖ ^ 2) = fun z ↦ ‖u z.1‖ ^ 2 * ‖u z.2‖ ^ 2 by ext; simp [prodConjObs,
         mul_pow], integral_prod_mul (fun x ↦ ‖u x‖ ^ 2) (fun y ↦ ‖u y‖ ^ 2), sq])
+
 /-- **Degree-$1$-to-$2$ monotonicity on an ergodic probability space.** -/
 theorem hostKraSeminorm_one_le_two (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f : X → ℂ}
     (hf : MemLp f ⊤ μ) : hostKraSeminorm T μ hT 1 f ≤ hostKraSeminorm T μ hT 2 f := by
@@ -818,6 +885,7 @@ theorem hostKraSeminorm_one_le_two (hT : MeasurePreserving T μ μ) (hT_erg : Er
     (by positivity : 4 ≠ 0) (diagU2Seminorm_nonneg hT f) ?_
   rw [hostKraSeminorm_def, pow_one, ← Real.rpow_natCast, ← Real.rpow_mul (hostKraPower_nonneg hT
     le_rfl hf)]; norm_num; exact_mod_cast hle
+
 /-- **Degree-$2$-to-$L^2$ upper bound on an ergodic probability space.** -/
 theorem hostKraSeminorm_two_le_l2 (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f : X → ℂ}
     (hf : MemLp f ⊤ μ) : hostKraSeminorm T μ hT 2 f ≤ (∫ x, ‖f x‖ ^ 2 ∂μ) ^ (1 / 2 : ℝ) := by
@@ -826,6 +894,7 @@ theorem hostKraSeminorm_two_le_l2 (hT : MeasurePreserving T μ μ) (hT_erg : Erg
       rw [← Real.rpow_natCast (_ ^ (1 / 2 : ℝ)) 4, ← Real.rpow_mul (integral_nonneg fun _ ↦
         sq_nonneg _), show (1 / 2 : ℝ) * (4 : ℕ) = (2 : ℕ) by norm_num, Real.rpow_natCast]
       exact diagU2Seminorm_pow_four_le_sq_integral hT (hf.mono_exponent le_top))
+
 /-- **$L^2$-to-$L^4$ norm inequality on a probability space.** -/
 theorem l2_norm_le_l4_norm {f : X → ℂ} (hf : MemLp f ⊤ μ) : (∫ x, ‖f x‖ ^ 2 ∂μ) ^ (1 / 2 : ℝ) ≤ (∫
     x, ‖f x‖ ^ 4 ∂μ) ^ (1 / 4 : ℝ) := by
@@ -837,6 +906,7 @@ theorem l2_norm_le_l4_norm {f : X → ℂ} (hf : MemLp f ⊤ μ) : (∫ x, ‖f 
   simp only [ENNReal.toReal_ofNat, ← one_div] at hle; rw [ENNReal.toReal_ofReal (Real.rpow_nonneg
     (integral_nonneg fun _ ↦ by positivity) _), ENNReal.toReal_ofReal (Real.rpow_nonneg
     (integral_nonneg fun _ ↦ by positivity) _)] at hle; norm_cast at hle
+
 /-- **Combined ergodic probability monotonicity chain** `‖f‖_{U^1} ≤ ‖f‖_{U^2} ≤ ‖f‖_{L^2} ≤
 ‖f‖_{L^4}`. -/
 theorem hostKraSeminorm_two_le_l4 (hT : MeasurePreserving T μ μ) (hT_erg : Ergodic T μ) {f : X → ℂ}
@@ -852,21 +922,26 @@ open MeasureTheory
 /-- Normalized counting uniform probability measure `N⁻¹ • Measure.count` on `ZMod N`. -/
 noncomputable def uniformMeasure (N : ℕ) [NeZero N] : Measure (ZMod N) :=
   (Fintype.card (ZMod N) : ℝ≥0∞)⁻¹ • .count
+
 /-- Definitional unfolding of `ZMod.uniformMeasure`. -/
 lemma uniformMeasure_def (N : ℕ) [NeZero N] :
     uniformMeasure N = (Fintype.card (ZMod N) : ℝ≥0∞)⁻¹ • .count := by rfl
+
 /-- Every singleton has `ZMod.uniformMeasure N` equal to `(N : ℝ≥0∞)⁻¹`. -/
 @[simp, grind =] lemma uniformMeasure_singleton (N : ℕ) [NeZero N] (x : ZMod N) :
     uniformMeasure N {x} = (N : ℝ≥0∞)⁻¹ := by simp [uniformMeasure]
+
 /-- Every singleton has real `ZMod.uniformMeasure N` equal to `(N : ℝ)⁻¹`. -/
 @[simp, grind =] lemma measureReal_uniformMeasure_singleton (N : ℕ) [NeZero N] (x : ZMod N) :
     (uniformMeasure N).real {x} = (N : ℝ)⁻¹ := by simp [uniformMeasure, measureReal_def]
+
 /-- `ZMod.uniformMeasure N` is a probability measure whenever `[NeZero N]`. -/
 instance instIsProbabilityMeasureUniformMeasure (N : ℕ) [NeZero N] :
     IsProbabilityMeasure (uniformMeasure N) := ⟨by
   rw [uniformMeasure_def, smul_apply, Measure.count_univ, ENat.card_eq_coe_fintype_card, ZMod.card,
     ENat.toENNReal_coe, smul_eq_mul, ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (NeZero.ne N))
     (ENNReal.natCast_ne_top N)]⟩
+
 /-- Bochner integration against `ZMod.uniformMeasure N` equals finite expectation `𝔼 x, f x`. -/
 @[simp, grind =] theorem integral_uniformMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     E] [CompleteSpace E] [Module ℚ≥0 E] [IsScalarTower ℚ≥0 ℝ E] (N : ℕ) [NeZero N] (f : ZMod N → E)
@@ -874,6 +949,7 @@ instance instIsProbabilityMeasureUniformMeasure (N : ℕ) [NeZero N] :
   rw [integral_fintype Integrable.of_finite]; simp only [measureReal_uniformMeasure_singleton,
     ← smul_sum, expect_univ, ZMod.card, ← NNRat.cast_smul_eq_nnqsmul ℝ, NNRat.cast_inv,
     NNRat.cast_natCast]
+
 /-- Right translation `(· + a)` preserves `ZMod.uniformMeasure N`. -/
 theorem measurePreserving_add_right (N : ℕ) [NeZero N] (a : ZMod N) : MeasurePreserving (· + a)
     (uniformMeasure N) (uniformMeasure N) := by
@@ -886,9 +962,11 @@ theorem measurePreserving_add_right (N : ℕ) [NeZero N] (a : ZMod N) : MeasureP
     (fun _ _ _ _ h ↦ add_right_cancel h)
     (fun y hy ↦ ⟨y - a, by simpa [Set.Finite.mem_toFinset] using Set.Finite.mem_toFinset _ |>.mp hy,
       sub_add_cancel y a⟩)
+
 /-- Unit translation `(· + 1)` preserves `ZMod.uniformMeasure N`. -/
 theorem measurePreserving_add_one (N : ℕ) [NeZero N] : MeasurePreserving (· + 1) (uniformMeasure N)
     (uniformMeasure N) := measurePreserving_add_right N 1
+
 /-- Unit translation `(· + 1)` on `(ZMod N, uniformMeasure N)` is ergodic. -/
 theorem ergodic_add_one (N : ℕ) [NeZero N] : Ergodic (· + 1) (uniformMeasure N) := by
   refine Ergodic.of_preimage_eq (measurePreserving_add_one N) fun s _ hs ↦ ?_
@@ -900,24 +978,29 @@ theorem ergodic_add_one (N : ℕ) [NeZero N] : Ergodic (· + 1) (uniformMeasure 
       simpa [ZMod.natCast_zmod_val] using (hstep x.val).mpr h0
   · exact eventuallyEmptyOrUniv_iff.mpr <| .inr <| .of_forall fun x hx ↦
       h0 ((hstep x.val).mp (by rwa [ZMod.natCast_zmod_val]))
+
 /-- Degree-$1$ Host–Kra seminorm on `(ZMod N, uniformMeasure N, (· + 1))` is `‖𝔼 x, f x‖`. -/
 theorem hostKraSeminorm_one_add_one (N : ℕ) [NeZero N] (f : ZMod N → ℂ) : hostKraSeminorm (· + 1)
     (uniformMeasure N) (measurePreserving_add_one N) 1 f = ‖𝔼 x : ZMod N, f x‖ := by
   rw [hostKraSeminorm_one_eq_norm_integral (measurePreserving_add_one N) (ergodic_add_one N)
     MemLp.of_discrete, integral_uniformMeasure]
+
 /-- Degree-$1$ Host–Kra power on `(ZMod N, uniformMeasure N, (· + 1))` is `‖𝔼 x, f x‖ ^ 2`. -/
 theorem hostKraPower_one_add_one (N : ℕ) [NeZero N] (f : ZMod N → ℂ) : hostKraPower (· + 1)
     (uniformMeasure N) (measurePreserving_add_one N) 1 f = ‖𝔼 x : ZMod N, f x‖ ^ 2 := by
   rw [← hostKraSeminorm_one_add_one N f, hostKraSeminorm_def, pow_one, ← Real.rpow_natCast, ←
     Real.rpow_mul (hostKraPower_nonneg (measurePreserving_add_one N) le_rfl MemLp.of_discrete)]
   norm_num
+
 private lemma iterate_add_one (N h : ℕ) (x : ZMod N) : (· + 1 : ZMod N → ZMod N)^[h] x = x + h :=
   Nat.rec (by simp) (fun _ ih ↦ by rw [iterate_succ_apply', ih, Nat.cast_succ, add_assoc]) h
+
 private lemma sum_range_natCast_eq_sum (N : ℕ) [NeZero N] (g : ZMod N → ℝ) : ∑ r ∈ range N, g r =
     ∑ t : ZMod N, g t := sum_bij (fun r _ ↦ (r : ZMod N)) (fun _ _ ↦ mem_univ _) (fun _ hr₁ _ hr₂ h
   ↦ by simpa [ZMod.val_natCast_of_lt (mem_range.mp hr₁), ZMod.val_natCast_of_lt (mem_range.mp hr₂)]
     using congrArg ZMod.val h) (fun t _ ↦ ⟨t.val, mem_range.mpr (ZMod.val_lt t),
   ZMod.natCast_zmod_val t⟩) fun _ _ ↦ rfl
+
 /-- Recursive expectation formula for `hostKraPower` on `(ZMod N, uniformMeasure N, (· + 1))`. -/
 theorem hostKraPower_succ_add_one (N : ℕ) [NeZero N] {d : ℕ} (hd : 1 ≤ d) (f : ZMod N → ℂ) :
     hostKraPower (· + 1) (uniformMeasure N) (measurePreserving_add_one N) (d + 1) f = 𝔼 t : ZMod N,
@@ -933,6 +1016,7 @@ theorem hostKraPower_succ_add_one (N : ℕ) [NeZero N] {d : ℕ} (hd : 1 ≤ d) 
   rw [hostKraPower_succ_succ]; simp_rw [hderiv]; refine hlim.limsup_eq.trans
     ((congrArg ((N : ℝ)⁻¹ * ·) (sum_range_natCast_eq_sum N g)).trans ?_)
   rw [expect_univ, ZMod.card, NNRat.smul_def, NNRat.cast_inv, NNRat.cast_natCast]
+
 /-- **Finite cyclic group Host–Kra power bridge:** on `(ZMod N, uniformMeasure N, (· + 1))`, for
 every `1 ≤ d` and `f : ZMod N → ℂ`, `hostKraPower` equals `(AddCommGroup.gowersBoxDiag d f).re`. -/
 theorem hostKraPower_add_one_eq_gowersBoxDiag_re (N : ℕ) [NeZero N] {d : ℕ} (hd : 1 ≤ d)
@@ -950,6 +1034,7 @@ theorem hostKraPower_add_one_eq_gowersBoxDiag_re (N : ℕ) [NeZero N] {d : ℕ} 
     rw [show k + 1 + 1 = (k + 1) + 1 from rfl, hostKraPower_succ_add_one N hk1 f,
       AddCommGroup.gowersBoxDiag_succ_eq_expect_mulDeriv hk1 f, hexp, Complex.ofReal_re]
     exact expect_congr rfl fun t _ ↦ by rw [← AddCommGroup.mulDeriv_def t f, ih _]
+
 /-- **Finite cyclic group Gowers-norm bridge:** on `(ZMod N, uniformMeasure N, (· + 1))`, for every
 `1 ≤ d` and `f : ZMod N → ℂ`, `hostKraSeminorm` equals `AddCommGroup.gowersNorm d f`. -/
 @[simp, grind =] theorem hostKraSeminorm_add_one_eq_gowersNorm (N : ℕ) [NeZero N] {d : ℕ}
@@ -957,6 +1042,7 @@ theorem hostKraPower_add_one_eq_gowersBoxDiag_re (N : ℕ) [NeZero N] {d : ℕ} 
       (measurePreserving_add_one N) d f = AddCommGroup.gowersNorm d f := by
   rw [hostKraSeminorm_def, hostKraPower_add_one_eq_gowersBoxDiag_re N hd f,
     AddCommGroup.gowersNorm_def]
+
 /-- **Nontrivial strict separation between `U^1` and `U^2` on `ZMod 2`.** -/
 theorem _root_.MeasureTheory.exists_nontrivial_hostKraSeminorm_one_lt_two : ∃ (μ : Measure (ZMod 2))
     (hT : MeasurePreserving (· + 1) μ μ) (f : ZMod 2 → ℂ), Nontrivial (ZMod 2) ∧

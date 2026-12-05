@@ -130,12 +130,15 @@ variable (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K] [IsNonarchim
 /-- The **normalized local Hasse invariant** `Additive (BrauerGroup K) ≃+ ℚ/ℤ` of `K`. -/
 noncomputable def localInv : Additive (BrauerGroup K) ≃+ AddCircle (1 : ℚ) :=
   (ClassFieldTheory.brauerGroupEquivBr K).trans (ClassFieldTheory.invMap K)
+
 /-- Definitional characterization of `localInv K` via `brauerGroupEquivBr` and `invMap`. -/
 theorem localInv_def : localInv K =
     (ClassFieldTheory.brauerGroupEquivBr K).trans (ClassFieldTheory.invMap K) := (rfl)
+
 /-- Evaluation of `localInv K` on an additive Brauer class `x`. -/
 @[simp, grind =] theorem localInv_apply (x : Additive (BrauerGroup K)) :
     localInv K x = ClassFieldTheory.invMap K (ClassFieldTheory.brauerGroupEquivBr K x) := (rfl)
+
 /-- Evaluation of `(localInv K).symm` on an element `r : AddCircle (1 : ℚ)`. -/
 @[simp] theorem localInv_symm_apply (r : AddCircle (1 : ℚ)) :
     (localInv K).symm r =
@@ -225,10 +228,12 @@ noncomputable def archimedeanInv {K : Type} [Field K] (w : InfinitePlace K) :
     Additive (BrauerGroup w.Completion) →+ AddCircle (1 : ℚ) :=
   (ClassFieldTheory.infiniteInvMap w).comp
     (ClassFieldTheory.brauerGroupEquivBr w.Completion).toAddMonoidHom
+
 /-- Definitional characterization of `archimedeanInv w` via `infiniteInvMap`. -/
 theorem archimedeanInv_def {K : Type} [Field K] (w : InfinitePlace K) :
     archimedeanInv w = (ClassFieldTheory.infiniteInvMap w).comp
       (ClassFieldTheory.brauerGroupEquivBr w.Completion).toAddMonoidHom := (rfl)
+
 /-- Evaluation of `archimedeanInv w` on an additive Brauer class over `w.Completion`. -/
 @[simp, grind =] theorem archimedeanInv_apply {K : Type} [Field K] (w : InfinitePlace K)
     (y : Additive (BrauerGroup w.Completion)) : archimedeanInv w y =
@@ -240,6 +245,7 @@ theorem archimedeanInv_injective {K : Type} [Field K] (w : InfinitePlace K) :
     Function.Injective (archimedeanInv w) :=
   (ClassFieldTheory.infiniteInvMap_injective w).comp
     (ClassFieldTheory.brauerGroupEquivBr w.Completion).injective
+
 /-- `archimedeanInv w y` vanishes if and only if `y = 0`. -/
 theorem archimedeanInv_eq_zero_iff {K : Type} [Field K] (w : InfinitePlace K)
     (y : Additive (BrauerGroup w.Completion)) : archimedeanInv w y = 0 ↔ y = 0 :=
@@ -335,10 +341,12 @@ theorem index_eq_one_or_two_of_infinitePlace {K : Type} [Field K] (w : InfiniteP
 noncomputable def finiteInvAt (K : Type) [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) : Additive (BrauerGroup K) →+ AddCircle (1 : ℚ) :=
   (ClassFieldTheory.finiteInvAt K v).comp (ClassFieldTheory.brauerGroupEquivBr K).toAddMonoidHom
+
 /-- Definitional characterization of `finiteInvAt K v` via `ClassFieldTheory.finiteInvAt`. -/
 theorem finiteInvAt_def (K : Type) [Field K] [NumberField K] (v : HeightOneSpectrum (𝓞 K)) :
     finiteInvAt K v = (ClassFieldTheory.finiteInvAt K v).comp
       (ClassFieldTheory.brauerGroupEquivBr K).toAddMonoidHom := (rfl)
+
 /-- Evaluation of `finiteInvAt K v` on an additive global Brauer class. -/
 @[simp, grind =] theorem finiteInvAt_apply (K : Type) [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) (x : Additive (BrauerGroup K)) : finiteInvAt K v x =
@@ -351,6 +359,7 @@ theorem finiteInvAt_ofMul_eq_localInv_baseChange (K : Type) [Field K] [NumberFie
       localInv (v.adicCompletion K) (Additive.ofMul (baseChange K (v.adicCompletion K) x)) := by
   rw [finiteInvAt_apply, ClassFieldTheory.finiteInvAt_apply, localInv_apply,
     ClassFieldTheory.brauerGroupEquivBr_baseChange]
+
 /-- `finiteInvAt K v` vanishes on `x` iff `x` splits over `v.adicCompletion K`. -/
 theorem finiteInvAt_ofMul_eq_zero_iff (K : Type) [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) (x : BrauerGroup K) :
@@ -361,10 +370,12 @@ theorem finiteInvAt_ofMul_eq_zero_iff (K : Type) [Field K] [NumberField K]
 noncomputable def infiniteInvAt (K : Type) [Field K] (w : InfinitePlace K) :
     Additive (BrauerGroup K) →+ AddCircle (1 : ℚ) :=
   (ClassFieldTheory.infiniteInvAt K w).comp (ClassFieldTheory.brauerGroupEquivBr K).toAddMonoidHom
+
 /-- Definitional characterization of `infiniteInvAt K w` via `ClassFieldTheory.infiniteInvAt`. -/
 theorem infiniteInvAt_def (K : Type) [Field K] (w : InfinitePlace K) :
     infiniteInvAt K w = (ClassFieldTheory.infiniteInvAt K w).comp
       (ClassFieldTheory.brauerGroupEquivBr K).toAddMonoidHom := (rfl)
+
 /-- Evaluation of `infiniteInvAt K w` on an additive Brauer class. -/
 @[simp, grind =] theorem infiniteInvAt_apply (K : Type) [Field K] (w : InfinitePlace K)
     (x : Additive (BrauerGroup K)) : infiniteInvAt K w x =
@@ -377,15 +388,18 @@ theorem infiniteInvAt_ofMul_eq_archimedeanInv_baseChange (K : Type) [Field K]
       archimedeanInv w (Additive.ofMul (baseChange K w.Completion x)) := by
   rw [infiniteInvAt_apply, ClassFieldTheory.infiniteInvAt_apply, archimedeanInv_apply,
     ClassFieldTheory.brauerGroupEquivBr_baseChange]
+
 /-- `infiniteInvAt K w` vanishes on `x` iff `x` splits over `w.Completion`. -/
 theorem infiniteInvAt_ofMul_eq_zero_iff (K : Type) [Field K] (w : InfinitePlace K)
     (x : BrauerGroup K) :
     infiniteInvAt K w (Additive.ofMul x) = 0 ↔ baseChange K w.Completion x = 1 := by
   rw [infiniteInvAt_ofMul_eq_archimedeanInv_baseChange, archimedeanInv_eq_zero_iff, ofMul_eq_zero]
+
 /-- At any complex archimedean place `w`, `infiniteInvAt K w` vanishes identically. -/
 theorem infiniteInvAt_eq_zero_of_isComplex (K : Type) [Field K] (w : InfinitePlace K)
     (hw : w.IsComplex) (x : Additive (BrauerGroup K)) : infiniteInvAt K w x = 0 :=
   ClassFieldTheory.infiniteInvAt_eq_zero_of_isComplex K w hw _
+
 /-- At every archimedean place `w`, `infiniteInvAt K w x` lies in the `2`-torsion of `ℚ/ℤ`. -/
 theorem infiniteInvAt_mem_torsionBy_two (K : Type) [Field K] (w : InfinitePlace K)
     (x : Additive (BrauerGroup K)) :

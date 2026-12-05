@@ -103,19 +103,25 @@ variable {α : Type*}
 
 /-- Positive $\rho$-persistence subset $X_+ = \{x \in X : \rho(x) > 0\}$. -/
 def positivePersistenceSet (X : Set α) (ρ : α → ℝ) : Set α := {x ∈ X | 0 < ρ x}
+
 lemma positivePersistenceSet_def (X : Set α) (ρ : α → ℝ) :
     positivePersistenceSet X ρ = {x ∈ X | 0 < ρ x} := rfl
+
 @[simp, grind =] lemma mem_positivePersistenceSet_iff {X : Set α} {ρ : α → ℝ} {x : α} :
     x ∈ positivePersistenceSet X ρ ↔ x ∈ X ∧ 0 < ρ x := Iff.rfl
+
 /-- Inclusion $X_+ \subseteq X$. -/
 lemma positivePersistenceSet_subset (X : Set α) (ρ : α → ℝ) : positivePersistenceSet X ρ ⊆ X :=
   fun _ hx ↦ hx.1
 
 /-- Boundary $\rho$-extinction subset $X_0 = \{x \in X : \rho(x) = 0\}$. -/
 def extinctionSet (X : Set α) (ρ : α → ℝ) : Set α := {x ∈ X | ρ x = 0}
+
 lemma extinctionSet_def (X : Set α) (ρ : α → ℝ) : extinctionSet X ρ = {x ∈ X | ρ x = 0} := rfl
+
 @[simp, grind =] lemma mem_extinctionSet_iff {X : Set α} {ρ : α → ℝ} {x : α} :
     x ∈ extinctionSet X ρ ↔ x ∈ X ∧ ρ x = 0 := Iff.rfl
+
 /-- Inclusion $X_0 \subseteq X$. -/
 lemma extinctionSet_subset (X : Set α) (ρ : α → ℝ) : extinctionSet X ρ ⊆ X := fun _ hx ↦ hx.1
 
@@ -175,13 +181,17 @@ open Filter Topology
 
 /-- Asymptotic upper limit $f^\infty = \limsup_{t \to +\infty} f(t)$. -/
 noncomputable def trajLimsup (f : ℝ → ℝ) : ℝ := Filter.limsup f Filter.atTop
+
 lemma trajLimsup_def (f : ℝ → ℝ) : trajLimsup f = Filter.limsup f Filter.atTop := rfl
 
 /-- Asymptotic lower limit $f_\infty = \liminf_{t \to +\infty} f(t)$. -/
 noncomputable def trajLiminf (f : ℝ → ℝ) : ℝ := Filter.liminf f Filter.atTop
+
 lemma trajLiminf_def (f : ℝ → ℝ) : trajLiminf f = Filter.liminf f Filter.atTop := rfl
+
 lemma trajLimsup_congr {f g : ℝ → ℝ} (h : f =ᶠ[atTop] g) : trajLimsup f = trajLimsup g :=
   Filter.limsup_congr h
+
 lemma trajLiminf_congr {f g : ℝ → ℝ} (h : f =ᶠ[atTop] g) : trajLiminf f = trajLiminf g :=
   Filter.liminf_congr h
 
@@ -218,6 +228,7 @@ lemma trajLimsup_le_of_eventually_le {f : ℝ → ℝ} {a : ℝ}
 /-- If $f(t) \to a$, then $f^\infty = a$. -/
 lemma _root_.Filter.Tendsto.trajLimsup_eq {f : ℝ → ℝ} {a : ℝ} (h : Tendsto f atTop (𝓝 a)) :
     trajLimsup f = a := h.limsup_eq
+
 /-- If $f(t) \to a$, then $f_\infty = a$. -/
 lemma _root_.Filter.Tendsto.trajLiminf_eq {f : ℝ → ℝ} {a : ℝ} (h : Tendsto f atTop (𝓝 a)) :
     trajLiminf f = a := h.liminf_eq
@@ -239,6 +250,7 @@ variable {E : Type*}
 $\limsup_{t \to +\infty} \rho(S_t x) > \varepsilon$ on $X_+$. -/
 def IsUniformlyWeaklyPersistentOn (S : ℝ → E → E) (X : Set E) (ρ : E → ℝ) : Prop :=
   ∃ ε > 0, ∀ x ∈ X, 0 < ρ x → ε < Filter.limsup (fun t ↦ ρ (S t x)) Filter.atTop
+
 @[simp, grind =] lemma isUniformlyWeaklyPersistentOn_iff {S : ℝ → E → E} {X : Set E} {ρ : E → ℝ} :
     IsUniformlyWeaklyPersistentOn S X ρ ↔
       ∃ ε > 0, ∀ x ∈ X, 0 < ρ x → ε < Filter.limsup (fun t ↦ ρ (S t x)) Filter.atTop := Iff.rfl
@@ -247,6 +259,7 @@ def IsUniformlyWeaklyPersistentOn (S : ℝ → E → E) (X : Set E) (ρ : E → 
 $\liminf_{t \to +\infty} \rho(S_t x) > \varepsilon$ on $X_+$. -/
 def IsUniformlyPersistentOn (S : ℝ → E → E) (X : Set E) (ρ : E → ℝ) : Prop :=
   ∃ ε > 0, ∀ x ∈ X, 0 < ρ x → ε < Filter.liminf (fun t ↦ ρ (S t x)) Filter.atTop
+
 @[simp, grind =] lemma isUniformlyPersistentOn_iff {S : ℝ → E → E} {X : Set E} {ρ : E → ℝ} :
     IsUniformlyPersistentOn S X ρ ↔
       ∃ ε > 0, ∀ x ∈ X, 0 < ρ x → ε < Filter.liminf (fun t ↦ ρ (S t x)) Filter.atTop := Iff.rfl
@@ -308,6 +321,7 @@ variable {E : Type*} [TopologicalSpace E]
 /-- Weak $\rho$-repulsion of a point $z \in E$ on $X$: no trajectory from $X_+$ converges to $z$. -/
 def IsWeaklyRhoRepellingPoint (S : ℝ → E → E) (X : Set E) (ρ : E → ℝ) (z : E) : Prop :=
   ∀ x ∈ X, 0 < ρ x → ¬ Tendsto (fun t ↦ S t x) atTop (𝓝 z)
+
 @[simp, grind =] lemma isWeaklyRhoRepellingPoint_iff {S : ℝ → E → E} {X : Set E} {ρ : E → ℝ}
     {z : E} : IsWeaklyRhoRepellingPoint S X ρ z ↔
       ∀ x ∈ X, 0 < ρ x → ¬ Tendsto (fun t ↦ S t x) atTop (𝓝 z) := Iff.rfl
@@ -315,9 +329,11 @@ def IsWeaklyRhoRepellingPoint (S : ℝ → E → E) (X : Set E) (ρ : E → ℝ)
 /-- Weak $\rho$-repulsion of $M \subseteq E$ on $X$: no orbit from $X_+$ tends to `nhdsSet M`. -/
 def IsWeaklyRhoRepellingSet (S : ℝ → E → E) (X M : Set E) (ρ : E → ℝ) : Prop :=
   ∀ x ∈ X, 0 < ρ x → ¬ Tendsto (fun t ↦ S t x) atTop (nhdsSet M)
+
 @[simp, grind =] lemma isWeaklyRhoRepellingSet_iff {S : ℝ → E → E} {X M : Set E} {ρ : E → ℝ} :
     IsWeaklyRhoRepellingSet S X M ρ ↔
       ∀ x ∈ X, 0 < ρ x → ¬ Tendsto (fun t ↦ S t x) atTop (nhdsSet M) := Iff.rfl
+
 /-- Weak $\rho$-repulsion of a singleton $\{z\}$ is equivalent to weak $\rho$-repulsion of $z$. -/
 lemma isWeaklyRhoRepellingSet_singleton_iff {S : ℝ → E → E} {X : Set E}
     {ρ : E → ℝ} {z : E} :
@@ -542,6 +558,7 @@ open Set Filter Topology
 @[simp] lemma positivePersistenceSet_Ici_zero_id :
     positivePersistenceSet (Ici (0 : ℝ)) id = Ioi 0 :=
   Set.ext fun _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨h.le, h⟩⟩
+
 @[simp] lemma extinctionSet_Ici_zero_id : extinctionSet (Ici (0 : ℝ)) id = {0} :=
   Set.ext fun _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨h.symm.le, h⟩⟩
 
@@ -582,6 +599,7 @@ theorem not_isUniformlyWeaklyPersistentOn_expContractionFlow_one :
   have h0 : Filter.limsup (fun t ↦ id (expContractionFlow (E := ℝ) 1 t 1)) atTop = 0 :=
     (tendsto_expContractionFlow_one_real 1).limsup_eq
   linarith [hlim 1 zero_le_one zero_lt_one]
+
 /-- Negative witness: `expContractionFlow 1` is not uniformly $\mathrm{id}$-persistent. -/
 theorem not_isUniformlyPersistentOn_expContractionFlow_one :
     ¬ IsUniformlyPersistentOn (expContractionFlow (E := ℝ) 1) (Ici 0) id := by
@@ -589,10 +607,12 @@ theorem not_isUniformlyPersistentOn_expContractionFlow_one :
   have h0 : Filter.liminf (fun t ↦ id (expContractionFlow (E := ℝ) 1 t 1)) atTop = 0 :=
     (tendsto_expContractionFlow_one_real 1).liminf_eq
   linarith [hlim 1 zero_le_one zero_lt_one]
+
 /-- Negative witness: $0$ is not weakly $\mathrm{id}$-repelling under `expContractionFlow 1`. -/
 theorem not_isWeaklyRhoRepellingPoint_expContractionFlow_one :
     ¬ IsWeaklyRhoRepellingPoint (expContractionFlow (E := ℝ) 1) (Ici 0) id 0 :=
   fun h ↦ h 1 zero_le_one zero_lt_one (tendsto_expContractionFlow_one_real 1)
+
 /-- Negative witness: $\{0\}$ is not weakly $\mathrm{id}$-repelling under `expContractionFlow 1`. -/
 theorem not_isWeaklyRhoRepellingSet_expContractionFlow_one :
     ¬ IsWeaklyRhoRepellingSet (expContractionFlow (E := ℝ) 1) (Ici 0) {0} id :=
@@ -604,10 +624,12 @@ theorem isWeaklyRhoRepellingPoint_expContractionFlow_zero :
     IsWeaklyRhoRepellingPoint (expContractionFlow (E := ℝ) 0) (Ici 0) id 0 := by
   intro x _ hx htend; rw [expContractionFlow_zero_fun] at htend
   exact absurd (tendsto_nhds_unique tendsto_const_nhds htend) hx.ne'
+
 /-- Positive witness: $\{0\}$ is weakly $\mathrm{id}$-repelling under `expContractionFlow 0`. -/
 theorem isWeaklyRhoRepellingSet_expContractionFlow_zero :
     IsWeaklyRhoRepellingSet (expContractionFlow (E := ℝ) 0) (Ici 0) {0} id :=
   isWeaklyRhoRepellingSet_singleton_iff.mpr isWeaklyRhoRepellingPoint_expContractionFlow_zero
+
 /-- Separation witness: `expContractionFlow 0` is not uniformly weakly $\mathrm{id}$-persistent. -/
 theorem not_isUniformlyWeaklyPersistentOn_expContractionFlow_zero :
     ¬ IsUniformlyWeaklyPersistentOn (expContractionFlow (E := ℝ) 0) (Ici 0) id := by
@@ -615,6 +637,7 @@ theorem not_isUniformlyWeaklyPersistentOn_expContractionFlow_zero :
   have hsup : Filter.limsup (fun t ↦ id (expContractionFlow (E := ℝ) 0 t (ε / 2)))
       atTop = ε / 2 := by simp only [id_def, expContractionFlow_zero_fun, Filter.limsup_const]
   linarith [hlim (ε / 2) (half_pos hε).le (half_pos hε)]
+
 /-- Separation witness: `expContractionFlow 0` is not uniformly $\mathrm{id}$-persistent. -/
 theorem not_isUniformlyPersistentOn_expContractionFlow_zero :
     ¬ IsUniformlyPersistentOn (expContractionFlow (E := ℝ) 0) (Ici 0) id := by
@@ -622,12 +645,14 @@ theorem not_isUniformlyPersistentOn_expContractionFlow_zero :
   have hinf : Filter.liminf (fun t ↦ id (expContractionFlow (E := ℝ) 0 t (ε / 2)))
       atTop = ε / 2 := by simp only [id_def, expContractionFlow_zero_fun, Filter.liminf_const]
   linarith [hlim (ε / 2) (half_pos hε).le (half_pos hε)]
+
 /-- Positive witness: `expContractionFlow 0` is uniformly $\mathrm{id}$-persistent on
 $[1, \infty)$. -/
 theorem isUniformlyPersistentOn_expContractionFlow_zero_Ici_one :
     IsUniformlyPersistentOn (expContractionFlow (E := ℝ) 0) (Ici 1) id := by
   refine ⟨1 / 2, by norm_num, fun x hx _ ↦ ?_⟩
   simp only [id_def, expContractionFlow_zero_fun, Filter.liminf_const]; linarith [mem_Ici.mp hx]
+
 /-- Positive witness: `expContractionFlow 0` is uniformly weakly $\mathrm{id}$-persistent on
 $[1, \infty)$. -/
 theorem isUniformlyWeaklyPersistentOn_expContractionFlow_zero_Ici_one :
@@ -651,10 +676,12 @@ theorem isWeaklyRhoRepellingPoint_expContractionFlow_neg_one :
     (Metric.tendsto_nhds.mp htend) 1 zero_lt_one |>.mono fun _ h ↦ by
       rw [Real.dist_eq, sub_zero, abs_lt] at h; exact h.2
   obtain ⟨_, h1, h2⟩ := (hev1.and hev2).exists; exact not_lt_of_ge h1 h2
+
 /-- Positive witness: $\{0\}$ is weakly $\mathrm{id}$-repelling under `expContractionFlow (-1)`. -/
 theorem isWeaklyRhoRepellingSet_expContractionFlow_neg_one :
     IsWeaklyRhoRepellingSet (expContractionFlow (E := ℝ) (-1)) (Ici 0) {0} id :=
   isWeaklyRhoRepellingSet_singleton_iff.mpr isWeaklyRhoRepellingPoint_expContractionFlow_neg_one
+
 /-- Positive witness: `expContractionFlow (-1)` with $\rho(x) = \min(x, 1)$ is uniformly
 persistent. -/
 theorem isUniformlyPersistentOn_expContractionFlow_neg_one_min :
@@ -664,12 +691,14 @@ theorem isUniformlyPersistentOn_expContractionFlow_neg_one_min :
     tendsto_const_nhds.congr' ((tendsto_atTop_expContractionFlow_neg_one
       (lt_min_iff.mp hx).1).eventually_ge_atTop 1 |>.mono fun _ h ↦ (min_eq_right h).symm)
   rw [ht.liminf_eq]; norm_num
+
 /-- Positive witness: `expContractionFlow (-1)` with $\rho(x) = \min(x, 1)$ is uniformly weakly
 persistent. -/
 theorem isUniformlyWeaklyPersistentOn_expContractionFlow_neg_one_min :
     IsUniformlyWeaklyPersistentOn (expContractionFlow (E := ℝ) (-1)) (Ici 0) (fun x ↦ min x 1) :=
   isUniformlyPersistentOn_expContractionFlow_neg_one_min.isUniformlyWeaklyPersistentOn
     fun _ _ _ ↦ ⟨1, eventually_map.mpr <| Eventually.of_forall fun _ ↦ min_le_right _ 1⟩
+
 /-- Positive normed-space witness with $\rho(x) = \min(\|x\|, 1)$. -/
 theorem isUniformlyPersistentOn_expContractionFlow_neg_one_norm_min
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :

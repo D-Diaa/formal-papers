@@ -78,12 +78,14 @@ theorem Iso.closedOutNeighborhood_apply {D : Digraph V} {E : Digraph W} (φ : D.
     E.closedOutNeighborhood (φ v) = φ '' D.closedOutNeighborhood v := by
   rw [closedOutNeighborhood_def, closedOutNeighborhood_def, φ.outNeighborSet_apply,
     Set.image_insert_eq]
+
 /-- A digraph isomorphism maps closed in-neighborhoods to closed in-neighborhoods. -/
 theorem Iso.closedInNeighborhood_apply {D : Digraph V} {E : Digraph W} (φ : D.Iso E) (v : V) :
     E.closedInNeighborhood (φ v) = φ '' D.closedInNeighborhood v := by
   rw [← closedOutNeighborhood_reverse, ← closedOutNeighborhood_reverse, ← φ.reverse_apply,
     φ.reverse.closedOutNeighborhood_apply v]
   rfl
+
 /-- In a finite loopless digraph, `(D.closedOutNeighborhood v).ncard = D.outDegree v + 1`. -/
 theorem IsLoopless.ncard_closedOutNeighborhood [Fintype V] {D : Digraph V} (hD : D.IsLoopless)
     (v : V) : (D.closedOutNeighborhood v).ncard = D.outDegree v + 1 := by
@@ -101,6 +103,7 @@ theorem IsTournament.inter_closedOutNeighborhood_closedInNeighborhood {T : Digra
   · rfl
   · rcases hin with rfl | huv
     exacts [rfl, (hT.isOriented.not_adj_symm hvu huv).elim]
+
 /-- In a tournament `T`, `T.closedOutNeighborhood v` and `T.inNeighborSet v` are disjoint. -/
 theorem IsTournament.disjoint_closedOutNeighborhood_inNeighborSet {T : Digraph V}
     (hT : T.IsTournament) (v : V) :
@@ -108,11 +111,13 @@ theorem IsTournament.disjoint_closedOutNeighborhood_inNeighborSet {T : Digraph V
   Set.disjoint_left.mpr fun _ hu hvu ↦
     hu.elim (fun heq ↦ hT.isLoopless.not_adj_self v (heq ▸ hvu))
       (fun hvw ↦ hT.isOriented.not_adj_symm hvw hvu)
+
 /-- In a tournament `T`, `T.closedInNeighborhood v` and `T.outNeighborSet v` are disjoint. -/
 theorem IsTournament.disjoint_closedInNeighborhood_outNeighborSet {T : Digraph V}
     (hT : T.IsTournament) (v : V) :
     Disjoint (T.closedInNeighborhood v) (T.outNeighborSet v) := by
   simpa using (isTournament_reverse_iff.mpr hT).disjoint_closedOutNeighborhood_inNeighborSet v
+
 /-- In a tournament `T`, `T.closedInNeighborhood v` and `T.outNeighborSet v` cover `Set.univ`. -/
 theorem IsTournament.closedInNeighborhood_union_outNeighborSet {T : Digraph V}
     (hT : T.IsTournament) (v : V) :
@@ -121,6 +126,7 @@ theorem IsTournament.closedInNeighborhood_union_outNeighborSet {T : Digraph V}
     Set.mem_univ, iff_true]
   by_cases huv : u = v
   exacts [.inl (.inl huv), (hT.adj_or_adj huv).elim (fun h ↦ .inl (.inr h)) .inr]
+
 /-- In a tournament `T`, `T.closedOutNeighborhood v` and `T.inNeighborSet v` cover `Set.univ`. -/
 theorem IsTournament.closedOutNeighborhood_union_inNeighborSet {T : Digraph V}
     (hT : T.IsTournament) (v : V) :
@@ -164,26 +170,32 @@ variable {V : Type*}
 and `D.Adj v u`, and `0` otherwise. -/
 noncomputable def tournamentGameMatrix (D : Digraph V) (u v : V) : ℝ := by
   classical exact if D.Adj u v then 1 else if D.Adj v u then -1 else 0
+
 /-- Definitional characterization of `Digraph.tournamentGameMatrix` under decidable adjacency. -/
 lemma tournamentGameMatrix_def (D : Digraph V) [DecidableRel D.Adj] (u v : V) :
     D.tournamentGameMatrix u v = if D.Adj u v then 1 else if D.Adj v u then -1 else 0 := by
   rw [tournamentGameMatrix]; split_ifs <;> rfl
+
 /-- At any arc `(u, v)` of `D`, `D.tournamentGameMatrix u v = 1`. -/
 theorem tournamentGameMatrix_of_adj {D : Digraph V} {u v : V} (h : D.Adj u v) :
     D.tournamentGameMatrix u v = 1 := by
   classical rw [tournamentGameMatrix_def, ite_eq_left h]
+
 /-- At any pair `(u, v)` with neither `(u, v)` nor `(v, u)` in `D`,
 `D.tournamentGameMatrix u v = 0`. -/
 theorem tournamentGameMatrix_of_not_adj {D : Digraph V} {u v : V}
     (huv : ¬ D.Adj u v) (hvu : ¬ D.Adj v u) : D.tournamentGameMatrix u v = 0 := by
   classical rw [tournamentGameMatrix_def, ite_eq_right huv, ite_eq_right hvu]
+
 /-- At any vertex `v` without a self-loop (`¬ D.Adj v v`), `D.tournamentGameMatrix v v = 0`. -/
 theorem tournamentGameMatrix_self {D : Digraph V} {v : V} (h : ¬ D.Adj v v) :
     D.tournamentGameMatrix v v = 0 := tournamentGameMatrix_of_not_adj h h
+
 /-- In an oriented digraph `D`, a reverse arc `(v, u)` gives `D.tournamentGameMatrix u v = -1`. -/
 theorem IsOriented.tournamentGameMatrix_of_adj_symm {D : Digraph V} (hD : D.IsOriented)
     {u v : V} (h : D.Adj v u) : D.tournamentGameMatrix u v = -1 := by
   classical rw [tournamentGameMatrix_def, ite_eq_right (hD.not_adj_symm h), ite_eq_left h]
+
 /-- In an oriented digraph `D`, `D.tournamentGameMatrix` is skew-symmetric. -/
 theorem IsOriented.tournamentGameMatrix_skew {D : Digraph V} (hD : D.IsOriented) (u v : V) :
     D.tournamentGameMatrix u v = - D.tournamentGameMatrix v u := by
@@ -193,6 +205,7 @@ theorem IsOriented.tournamentGameMatrix_skew {D : Digraph V} (hD : D.IsOriented)
     · rw [hD.tournamentGameMatrix_of_adj_symm hvu, tournamentGameMatrix_of_adj hvu]
     · rw [tournamentGameMatrix_of_not_adj huv hvu,
         tournamentGameMatrix_of_not_adj hvu huv, neg_zero]
+
 /-- In a finite oriented digraph `D`, the bilinear payoff of `D.tournamentGameMatrix` vanishes on
 every diagonal pair `(p, p)`. -/
 theorem IsOriented.matrixBilinearPayoff_tournamentGameMatrix_self [Fintype V] {D : Digraph V}

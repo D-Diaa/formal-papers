@@ -572,12 +572,15 @@ private lemma heckeParabolicSubgroup_three_or_four {m : ℕ} (hm : m = 3 ∨ m =
 /-- At $k = 3$, $\Gamma_3 = \langle U_1, L_3 \rangle$ coincides with $\Gamma_1(3)$. -/
 theorem heckeParabolicSubgroup_three : heckeParabolicSubgroup 3 = Gamma1 3 :=
   heckeParabolicSubgroup_three_or_four (Or.inl rfl)
+
 /-- At $k = -3$, $\Gamma_{-3} = \langle U_1, L_{-3} \rangle$ coincides with $\Gamma_1(3)$. -/
 theorem heckeParabolicSubgroup_neg_three : heckeParabolicSubgroup (-3) = Gamma1 3 :=
   (heckeParabolicSubgroup_neg 3).trans heckeParabolicSubgroup_three
+
 /-- At $k = 4$, $\Gamma_4 = \langle U_1, L_4 \rangle$ coincides with $\Gamma_1(4)$. -/
 theorem heckeParabolicSubgroup_four : heckeParabolicSubgroup 4 = Gamma1 4 :=
   heckeParabolicSubgroup_three_or_four (Or.inr rfl)
+
 /-- At $k = -4$, $\Gamma_{-4} = \langle U_1, L_{-4} \rangle$ coincides with $\Gamma_1(4)$. -/
 theorem heckeParabolicSubgroup_neg_four : heckeParabolicSubgroup (-4) = Gamma1 4 :=
   (heckeParabolicSubgroup_neg 4).trans heckeParabolicSubgroup_four
@@ -982,18 +985,22 @@ theorem isCongruenceSubgroup_heckeParabolicSubgroup_iff_abs_le_four {k : ℤ} (h
 theorem isFormArithmetic_heckeHypergeometricGroup_one :
     GeneralLinearGroup.IsFormArithmetic (TauCeti.JFin 1 ℤ) (heckeHypergeometricGroup 1) :=
   (isFormArithmetic_heckeHypergeometricGroup_iff_abs_le_four one_ne_zero).mpr (by norm_num)
+
 /-- Positive witness ($k = 1$): `heckeHypergeometricGroup 1` is arithmetic in `GL (Fin 2) ℤ`. -/
 theorem isArithmeticSubgroup_heckeHypergeometricGroup_one :
     GeneralLinearGroup.IsArithmeticSubgroup (heckeHypergeometricGroup 1) :=
   (isArithmeticSubgroup_heckeHypergeometricGroup_iff_abs_le_four one_ne_zero).mpr (by norm_num)
+
 /-- Thin witness ($k = 5$): `heckeHypergeometricGroup 5` is not $J_2$-form-arithmetic. -/
 theorem not_isFormArithmetic_heckeHypergeometricGroup_five :
     ¬ GeneralLinearGroup.IsFormArithmetic (TauCeti.JFin 1 ℤ) (heckeHypergeometricGroup 5) := by
   rw [isFormArithmetic_heckeHypergeometricGroup_iff_abs_le_four (by decide)]; norm_num
+
 /-- Thin witness ($k = 5$): `heckeHypergeometricGroup 5` is not arithmetic in `GL (Fin 2) ℤ`. -/
 theorem not_isArithmeticSubgroup_heckeHypergeometricGroup_five :
     ¬ GeneralLinearGroup.IsArithmeticSubgroup (heckeHypergeometricGroup 5) := by
   rw [isArithmeticSubgroup_heckeHypergeometricGroup_iff_abs_le_four (by decide)]; norm_num
+
 /-- Non-congruence witness ($k = 5$): `heckeParabolicSubgroup 5` is not a congruence subgroup. -/
 theorem SpecialLinearGroup.not_isCongruenceSubgroup_heckeParabolicSubgroup_five :
     ¬ CongruenceSubgroup.IsCongruenceSubgroup (SpecialLinearGroup.heckeParabolicSubgroup 5) := by

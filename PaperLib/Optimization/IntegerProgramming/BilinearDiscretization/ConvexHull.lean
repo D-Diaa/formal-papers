@@ -89,9 +89,11 @@ section DiscreteBilinearSet
 \{(r, f) \in \mathbb{R}_+^2 \mid f \le \gamma,\; f r \le \upsilon,\; r \in \Psi\}$. -/
 def discreteBilinearSet (Ψ : Finset ℝ) (γ υ : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.2 * p.1 ≤ υ ∧ p.1 ∈ Ψ}
+
 /-- Defining formula of `discreteBilinearSet`. -/
 theorem discreteBilinearSet_def (Ψ : Finset ℝ) (γ υ : ℝ) : discreteBilinearSet Ψ γ υ =
     {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.2 * p.1 ≤ υ ∧ p.1 ∈ Ψ} := by rfl
+
 @[grind =]
 theorem mem_discreteBilinearSet_iff {Ψ : Finset ℝ} {γ υ : ℝ} {p : ℝ × ℝ} :
     p ∈ discreteBilinearSet Ψ γ υ ↔
@@ -158,9 +160,11 @@ theorem discreteBilinearSet_eq_biUnion_segment {Ψ : Finset ℝ} {γ υ : ℝ}
 $S_1(\gamma, \upsilon) \subseteq [0, 1] \times [0, \gamma]$. -/
 def continuousBoundedBilinearSet (γ υ : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.1 ≤ 1 ∧ p.2 * p.1 ≤ υ}
+
 /-- Defining formula of `continuousBoundedBilinearSet`. -/
 theorem continuousBoundedBilinearSet_def (γ υ : ℝ) : continuousBoundedBilinearSet γ υ =
     {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.1 ≤ 1 ∧ p.2 * p.1 ≤ υ} := by rfl
+
 @[grind =]
 theorem mem_continuousBoundedBilinearSet_iff {γ υ : ℝ} {p : ℝ × ℝ} :
     p ∈ continuousBoundedBilinearSet γ υ ↔
@@ -181,6 +185,7 @@ section ThresholdsAndSlopes
 /-- Largest grid value $\mu^- \in \Psi$ with $\mu^- \le \upsilon / \gamma$ (or $0$ if empty). -/
 noncomputable def gridMuMinus (Ψ : Finset ℝ) (γ υ : ℝ) : ℝ :=
   if h : (Ψ.filter (fun r ↦ r ≤ υ / γ)).Nonempty then (Ψ.filter (fun r ↦ r ≤ υ / γ)).max' h else 0
+
 /-- Defining formula of `gridMuMinus`. -/
 theorem gridMuMinus_def (Ψ : Finset ℝ) (γ υ : ℝ) : gridMuMinus Ψ γ υ =
     if h : (Ψ.filter (fun r ↦ r ≤ υ / γ)).Nonempty then
@@ -189,6 +194,7 @@ theorem gridMuMinus_def (Ψ : Finset ℝ) (γ υ : ℝ) : gridMuMinus Ψ γ υ =
 /-- Smallest grid value $\mu^+ \in \Psi$ with $\upsilon / \gamma < \mu^+$ (or $1$ if empty). -/
 noncomputable def gridMuPlus (Ψ : Finset ℝ) (γ υ : ℝ) : ℝ :=
   if h : (Ψ.filter (fun r ↦ υ / γ < r)).Nonempty then (Ψ.filter (fun r ↦ υ / γ < r)).min' h else 1
+
 /-- Defining formula of `gridMuPlus`. -/
 theorem gridMuPlus_def (Ψ : Finset ℝ) (γ υ : ℝ) : gridMuPlus Ψ γ υ =
     if h : (Ψ.filter (fun r ↦ υ / γ < r)).Nonempty then
@@ -270,6 +276,7 @@ theorem gridMuPlus_pos {Ψ : Finset ℝ} {γ υ : ℝ} (hυ : 0 ≤ υ) (hυγ :
 /-- Closed-form lower threshold $\mu^- = 2^{1-n} \lfloor \upsilon / (2^{1-n} \gamma) \rfloor$. -/
 noncomputable def dyadicMuMinus (n : ℕ) (γ υ : ℝ) : ℝ :=
   (2 : ℝ) ^ (1 - (n : ℤ)) * (⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ : ℝ)
+
 /-- Defining formula of `dyadicMuMinus`. -/
 theorem dyadicMuMinus_def (n : ℕ) (γ υ : ℝ) : dyadicMuMinus n γ υ =
     (2 : ℝ) ^ (1 - (n : ℤ)) * (⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ : ℝ) := by rfl
@@ -278,6 +285,7 @@ theorem dyadicMuMinus_def (n : ℕ) (γ υ : ℝ) : dyadicMuMinus n γ υ =
 $\mu^+ = 2^{1-n} (\lfloor \upsilon / (2^{1-n} \gamma) \rfloor + 1)$. -/
 noncomputable def dyadicMuPlus (n : ℕ) (γ υ : ℝ) : ℝ :=
   (2 : ℝ) ^ (1 - (n : ℤ)) * ((⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ : ℝ) + 1)
+
 /-- Defining formula of `dyadicMuPlus`. -/
 theorem dyadicMuPlus_def (n : ℕ) (γ υ : ℝ) : dyadicMuPlus n γ υ =
     (2 : ℝ) ^ (1 - (n : ℤ)) * ((⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ : ℝ) + 1) := by rfl
@@ -292,6 +300,7 @@ private lemma two_pow_sub_one_mul_zpow {n : ℕ} (hn : 1 ≤ n) :
   rw [Nat.cast_pow, Nat.cast_ofNat, ← zpow_natCast, ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
   have hexp : ((n - 1 : ℕ) : ℤ) + (1 - (n : ℤ)) = 0 := by omega
   rw [hexp, zpow_zero]
+
 private lemma dyadic_floor_bounds {n : ℕ} {γ υ : ℝ} (hn : 1 ≤ n) (hυ : 0 ≤ υ) (hυγ : υ < γ) :
     0 ≤ ⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ ∧
       ⌊υ / ((2 : ℝ) ^ (1 - (n : ℤ)) * γ)⌋ < ((2 ^ (n - 1) : ℕ) : ℤ) := by
@@ -399,6 +408,7 @@ theorem gridMuPlus_eq_dyadicMuPlus {Ψ : Finset ℝ} {n : ℕ} {γ υ : ℝ}
 /-- Chord slope $\delta = (\gamma - \upsilon) / (\mu^- - 1)$ connecting $(\mu^-, \gamma)$ and
 $(1, \upsilon)$. -/
 noncomputable def roundingSlopeDelta (μMinus γ υ : ℝ) : ℝ := (γ - υ) / (μMinus - 1)
+
 /-- Defining formula of `roundingSlopeDelta`. -/
 theorem roundingSlopeDelta_def (μMinus γ υ : ℝ) :
     roundingSlopeDelta μMinus γ υ = (γ - υ) / (μMinus - 1) := by rfl
@@ -406,12 +416,14 @@ theorem roundingSlopeDelta_def (μMinus γ υ : ℝ) :
 /-- Adjacent-threshold slope $\varepsilon = (\gamma - \upsilon / \mu^+) / (\mu^- - \mu^+)$. -/
 noncomputable def roundingSlopeEps (μMinus μPlus γ υ : ℝ) : ℝ :=
   (γ - υ / μPlus) / (μMinus - μPlus)
+
 /-- Defining formula of `roundingSlopeEps`. -/
 theorem roundingSlopeEps_def (μMinus μPlus γ υ : ℝ) :
     roundingSlopeEps μMinus μPlus γ υ = (γ - υ / μPlus) / (μMinus - μPlus) := by rfl
 
 /-- Hyperbola secant slope $(\upsilon / \mu^+ - \upsilon) / (\mu^+ - 1)$. -/
 noncomputable def roundingSlopeSecant (μPlus υ : ℝ) : ℝ := (υ / μPlus - υ) / (μPlus - 1)
+
 /-- Defining formula of `roundingSlopeSecant`. -/
 theorem roundingSlopeSecant_def (μPlus υ : ℝ) :
     roundingSlopeSecant μPlus υ = (υ / μPlus - υ) / (μPlus - 1) := by rfl
@@ -484,6 +496,7 @@ def SatisfiesRoundingCuts (μMinus μPlus γ υ r f : ℝ) : Prop :=
     (roundingSlopeDelta μMinus γ υ < roundingSlopeEps μMinus μPlus γ υ →
       f ≤ roundingSlopeEps μMinus μPlus γ υ * (r - μMinus) + γ ∧
         f ≤ roundingSlopeSecant μPlus υ * (r - 1) + υ)
+
 /-- Defining condition of `SatisfiesRoundingCuts`. -/
 theorem satisfiesRoundingCuts_def (μMinus μPlus γ υ r f : ℝ) :
     SatisfiesRoundingCuts μMinus μPlus γ υ r f ↔
@@ -513,10 +526,12 @@ theorem satisfiesRoundingCuts_iff_of_lt {μMinus μPlus γ υ r f : ℝ}
 def roundingCutPolyhedron (μMinus μPlus γ υ : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.1 ≤ 1 ∧
     SatisfiesRoundingCuts μMinus μPlus γ υ p.1 p.2}
+
 /-- Defining formula of `roundingCutPolyhedron`. -/
 theorem roundingCutPolyhedron_def (μMinus μPlus γ υ : ℝ) : roundingCutPolyhedron μMinus μPlus γ υ =
     {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.2 ≤ γ ∧ p.1 ≤ 1 ∧
       SatisfiesRoundingCuts μMinus μPlus γ υ p.1 p.2} := by rfl
+
 @[grind =]
 theorem mem_roundingCutPolyhedron_iff {μMinus μPlus γ υ : ℝ} {p : ℝ × ℝ} :
     p ∈ roundingCutPolyhedron μMinus μPlus γ υ ↔
@@ -559,6 +574,7 @@ private lemma div_le_affine_of_mem_Icc {a r υ m c : ℝ}
       div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hυ ha1.le) (by linarith)) (by linarith))
         (mul_pos ha hr).le
     exact le_of_mul_le_mul_left (by linarith) ha1
+
 private lemma case2_slope_props {μMinus μPlus γ υ : ℝ}
     (hμ0 : 0 ≤ μMinus) (hμμ : μMinus < μPlus) (hμ1 : μPlus ≤ 1)
     (hυ : 0 ≤ υ) (hυγ : υ < γ) (hγμ : υ / γ < μPlus)
@@ -640,6 +656,7 @@ private lemma convex_mem_segment_of_le {C : Set (ℝ × ℝ)} (hC : Convex ℝ C
       (r, ((x₂ - r) / (x₂ - x₁)) * y₁ + ((r - x₁) / (x₂ - x₁)) * y₂) := by
     refine Prod.ext ?_ rfl; dsimp; field_simp [hpos.ne']; ring
   exact heq ▸ hC hp₁ hp₂ ha hb hab
+
 private lemma convex_mem_vertical_of_le {C : Set (ℝ × ℝ)} (hC : Convex ℝ C)
     {r f Y : ℝ} (h0 : (r, 0) ∈ C) (hY : (r, Y) ∈ C) (hf0 : 0 ≤ f) (hfY : f ≤ Y) : (r, f) ∈ C := by
   by_cases hY0 : Y = 0
@@ -651,6 +668,7 @@ private lemma convex_mem_vertical_of_le {C : Set (ℝ × ℝ)} (hC : Convex ℝ 
     have heq : ((Y - f) / Y) • (r, (0 : ℝ)) + (f / Y) • (r, Y) = (r, f) := by
       refine Prod.ext ?_ ?_ <;> (dsimp; field_simp [hYpos.ne']; ring)
     exact heq ▸ hC h0 hY ha hb hab
+
 private lemma convex_mem_under_chord {C : Set (ℝ × ℝ)} (hC : Convex ℝ C)
     {x₁ x₂ y₁ y₂ r f Y : ℝ} (hr_base : (r, (0 : ℝ)) ∈ C)
     (hp₁ : (x₁, y₁) ∈ C) (hp₂ : (x₂, y₂) ∈ C)
@@ -658,11 +676,13 @@ private lemma convex_mem_under_chord {C : Set (ℝ × ℝ)} (hC : Convex ℝ C)
     (hY : ((x₂ - r) / (x₂ - x₁)) * y₁ + ((r - x₁) / (x₂ - x₁)) * y₂ = Y) : (r, f) ∈ C := by
   have hseg := convex_mem_segment_of_le hC hp₁ hp₂ hx₁ hx₂ hlt
   rw [hY] at hseg; exact convex_mem_vertical_of_le hC hr_base hseg hf0 hfY
+
 private lemma base_mem_convexHull_of_corners {V : Set (ℝ × ℝ)} {r : ℝ}
     (h00 : ((0 : ℝ), (0 : ℝ)) ∈ V) (h10 : ((1 : ℝ), (0 : ℝ)) ∈ V)
     (hr0 : 0 ≤ r) (hr1 : r ≤ 1) : (r, (0 : ℝ)) ∈ convexHull ℝ V := by
   simpa using convex_mem_segment_of_le (convex_convexHull ℝ V)
     (subset_convexHull ℝ V h00) (subset_convexHull ℝ V h10) hr0 hr1 zero_lt_one
+
 private lemma left_strip_mem_convexHull {C : Set (ℝ × ℝ)} (hC : Convex ℝ C)
     {μMinus γ r f : ℝ} (hr_base : (r, (0 : ℝ)) ∈ C)
     (hv0γ : ((0 : ℝ), γ) ∈ C) (hvμγ : (μMinus, γ) ∈ C)
@@ -838,6 +858,7 @@ private lemma mem_extremePoints_of_linear_unique {S : Set (ℝ × ℝ)} {v : ℝ
   have hsum : a * (c₁ * v.1 + c₂ * v.2) + b * (c₁ * v.1 + c₂ * v.2) =
       c₁ * v.1 + c₂ * v.2 := by rw [← add_mul, hab, one_mul]
   linarith [mul_lt_mul_of_pos_left hlt ha, mul_le_mul_of_nonneg_left hb2 hb.le]
+
 private lemma box_corner_mem_extremePoints {μMinus μPlus γ υ : ℝ}
     (h00 : ((0 : ℝ), (0 : ℝ)) ∈ roundingCutPolyhedron μMinus μPlus γ υ)
     (h0γ : ((0 : ℝ), γ) ∈ roundingCutPolyhedron μMinus μPlus γ υ)
@@ -852,6 +873,7 @@ private lemma box_corner_mem_extremePoints {μMinus μPlus γ υ : ℝ}
     mem_extremePoints_of_linear_unique h10 1 (-1)
       (fun p hp ↦ by dsimp; linarith [hp.2.1, hp.2.2.2.1])
       (fun p hp heq ↦ by dsimp at heq; ext <;> dsimp <;> linarith [hp.2.1, hp.2.2.2.1])⟩
+
 private lemma left_cut_vertex_mem_extremePoints {S : Set (ℝ × ℝ)} {s μMinus γ : ℝ}
     (hv : (μMinus, γ) ∈ S) (hs : s < 0)
     (hbnd : ∀ p ∈ S, p.2 ≤ γ ∧ p.2 ≤ s * (p.1 - μMinus) + γ) : (μMinus, γ) ∈ S.extremePoints ℝ := by
@@ -860,6 +882,7 @@ private lemma left_cut_vertex_mem_extremePoints {S : Set (ℝ × ℝ)} {s μMinu
   dsimp at heq; rcases hbnd p hp with ⟨hfγ, hcut⟩
   have hmul_eq : s * (p.1 - μMinus) = 0 := by linarith
   exact Prod.ext (sub_eq_zero.1 ((mul_eq_zero.1 hmul_eq).resolve_left hs.ne)) (by linarith)
+
 private lemma right_cut_vertex_mem_extremePoints {S : Set (ℝ × ℝ)} {s υ : ℝ}
     (hv : ((1 : ℝ), υ) ∈ S) (hbnd : ∀ p ∈ S, p.1 ≤ 1 ∧ p.2 ≤ s * (p.1 - 1) + υ) :
     ((1 : ℝ), υ) ∈ S.extremePoints ℝ := by
@@ -1004,12 +1027,14 @@ section LiftedTangentAndSecant
 
 /-- Lifted tangent inequality (LTI) residual $(\upsilon / \rho) r + \rho f - 2 w$. -/
 noncomputable def liftedTangentResidual (υ ρ r f w : ℝ) : ℝ := (υ / ρ) * r + ρ * f - 2 * w
+
 /-- Defining formula of `liftedTangentResidual`. -/
 theorem liftedTangentResidual_def (υ ρ r f w : ℝ) :
     liftedTangentResidual υ ρ r f w = (υ / ρ) * r + ρ * f - 2 * w := by rfl
 
 /-- Linear upper bound $\frac{1}{2}((\upsilon / \rho) r + \rho f)$ induced by the LTI at $\rho$. -/
 noncomputable def liftedTangentUpperBound (υ ρ r f : ℝ) : ℝ := ((υ / ρ) * r + ρ * f) / 2
+
 /-- Defining formula of `liftedTangentUpperBound`. -/
 theorem liftedTangentUpperBound_def (υ ρ r f : ℝ) :
     liftedTangentUpperBound υ ρ r f = ((υ / ρ) * r + ρ * f) / 2 := by rfl
@@ -1058,6 +1083,7 @@ theorem liftedTangentResidual_eq_zero_iff {υ ρ r f : ℝ}
 $\frac{\upsilon}{r_1 + r_2} r + \frac{r_1 r_2}{r_1 + r_2} f - w$. -/
 noncomputable def liftedSecantResidual (υ r₁ r₂ r f w : ℝ) : ℝ :=
   (υ / (r₁ + r₂)) * r + (r₁ * r₂ / (r₁ + r₂)) * f - w
+
 /-- Defining formula of `liftedSecantResidual`. -/
 theorem liftedSecantResidual_def (υ r₁ r₂ r f w : ℝ) : liftedSecantResidual υ r₁ r₂ r f w =
     (υ / (r₁ + r₂)) * r + (r₁ * r₂ / (r₁ + r₂)) * f - w := by rfl
@@ -1066,6 +1092,7 @@ theorem liftedSecantResidual_def (υ r₁ r₂ r f w : ℝ) : liftedSecantResidu
 lifted secant inequality. -/
 noncomputable def liftedSecantUpperBound (υ r₁ r₂ r f : ℝ) : ℝ :=
   (υ / (r₁ + r₂)) * r + (r₁ * r₂ / (r₁ + r₂)) * f
+
 /-- Defining formula of `liftedSecantUpperBound`. -/
 theorem liftedSecantUpperBound_def (υ r₁ r₂ r f : ℝ) : liftedSecantUpperBound υ r₁ r₂ r f =
     (υ / (r₁ + r₂)) * r + (r₁ * r₂ / (r₁ + r₂)) * f := by rfl

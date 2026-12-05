@@ -92,10 +92,13 @@ theorem intCast_injective {ι : Type*} : Function.Injective (intCast (ι := ι))
   fun _ _ h ↦ funext fun i ↦ Int.cast_injective (congrFun h i)
 
 @[simp] lemma intCast_zero {ι : Type*} : intCast (0 : ι → ℤ) = 0 := by funext i; simp [intCast]
+
 @[simp] lemma intCast_add {ι : Type*} (z w : ι → ℤ) :
     intCast (z + w) = intCast z + intCast w := by funext i; simp [intCast]
+
 @[simp] lemma intCast_sub {ι : Type*} (z w : ι → ℤ) :
     intCast (z - w) = intCast z - intCast w := by funext i; simp [intCast]
+
 lemma intCast_smul_nat {ι : Type*} (k : ℕ) (z : ι → ℤ) :
     intCast (k • z) = (k : ℝ) • intCast z := by funext i; simp [intCast]
 

@@ -49,11 +49,13 @@ def IsUniformlySeparatedSeq {ι : Type*} (z : ι → ℂ) : Prop :=
   (∀ k, z k ∈ ball (0 : ℂ) 1) ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ k : ι,
     (Multipliable fun j : {j : ι // j ≠ k} ↦ TauCeti.pseudoHyperbolicExpr (z j.1) (z k)) ∧
       δ ≤ ∏' j : {j : ι // j ≠ k}, TauCeti.pseudoHyperbolicExpr (z j.1) (z k)
+
 /-- Explicit propositional formula for `Complex.IsUniformlySeparatedSeq`. -/
 theorem isUniformlySeparatedSeq_def {ι : Type*} (z : ι → ℂ) :
     IsUniformlySeparatedSeq z = ((∀ k, z k ∈ ball (0 : ℂ) 1) ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ k : ι,
       (Multipliable fun j : {j : ι // j ≠ k} ↦ TauCeti.pseudoHyperbolicExpr (z j.1) (z k)) ∧
         δ ≤ ∏' j : {j : ι // j ≠ k}, TauCeti.pseudoHyperbolicExpr (z j.1) (z k)) := rfl
+
 /-- Definitional characterization of `Complex.IsUniformlySeparatedSeq`. -/
 @[simp, grind =]
 theorem isUniformlySeparatedSeq_iff {ι : Type*} {z : ι → ℂ} :
@@ -74,6 +76,7 @@ theorem isBlaschkeSeq_def {ι : Type*} (z : ι → ℂ) :
 @[simp, grind =]
 theorem isBlaschkeSeq_iff {ι : Type*} {z : ι → ℂ} :
     IsBlaschkeSeq z ↔ (∀ k, z k ∈ ball (0 : ℂ) 1) ∧ Summable (fun k : ι ↦ 1 - ‖z k‖) := Iff.rfl
+
 private lemma summable_of_exp_prod_ge {α : Type*} {u f : α → ℝ} {c δ : ℝ}
     (hu0 : ∀ a, 0 ≤ u a) (hf0 : ∀ a, 0 ≤ f a) (hf1 : ∀ a, f a ≤ 1)
     (hc : 0 < c) (hδ : 0 < δ) (hfe : ∀ a, f a ≤ Real.exp (-c * u a))
@@ -90,6 +93,7 @@ private lemma summable_of_exp_prod_ge {α : Type*} {u f : α → ℝ} {c δ : �
           congr 1; simp_rw [neg_mul]; rw [Finset.sum_neg_distrib, ← Finset.mul_sum]
   have hlog := Real.log_le_log hδ hle
   rw [Real.log_exp] at hlog; rw [le_div_iff₀' hc]; linarith
+
 private lemma pseudoHyperbolicExpr_le_exp_of_norm_lt_one {w a : ℂ} (hw : ‖w‖ < 1) (ha : ‖a‖ < 1) :
     TauCeti.pseudoHyperbolicExpr w a ≤ Real.exp (-((1 - ‖a‖ ^ 2) / 8) * (1 - ‖w‖)) := by
   set c : ℝ := (1 - ‖a‖ ^ 2) / 8
@@ -185,9 +189,11 @@ theorem not_isUniformlySeparatedSeq_const_zero : ¬ IsUniformlySeparatedSeq (fun
 $\frac{\bar{a}}{\|a\|} \frac{a - z}{1 - \bar{a} z}$ if $a \ne 0$. -/
 noncomputable def normalizedBlaschkeFactor (a z : ℂ) : ℂ :=
   if a = 0 then z else (starRingEnd ℂ a / (‖a‖ : ℂ)) * ((a - z) / (1 - starRingEnd ℂ a * z))
+
 /-- Explicit formula for `Complex.normalizedBlaschkeFactor`. -/
 theorem normalizedBlaschkeFactor_def (a z : ℂ) : normalizedBlaschkeFactor a z = if a = 0 then z
       else (starRingEnd ℂ a / (‖a‖ : ℂ)) * ((a - z) / (1 - starRingEnd ℂ a * z)) := rfl
+
 /-- At center $a = 0$, the normalized Blaschke factor reduces to the identity map $z \mapsto z$. -/
 @[simp, grind =]
 theorem normalizedBlaschkeFactor_zero (z : ℂ) : normalizedBlaschkeFactor 0 z = z := by
@@ -203,6 +209,7 @@ theorem norm_normalizedBlaschkeFactor_eq_pseudoHyperbolicExpr (a z : ℂ) :
     rw [normalizedBlaschkeFactor, ite_eq_right_iff.mpr fun h ↦ absurd h ha0, norm_mul, norm_div,
       norm_conj, Complex.norm_of_nonneg hapos.le, div_self hapos.ne', one_mul,
       TauCeti.pseudoHyperbolicExpr_eq_norm_div_norm, norm_div, norm_sub_rev]
+
 private lemma norm_normalizedBlaschkeFactor_le_one {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ < 1) :
     ‖normalizedBlaschkeFactor a z‖ ≤ 1 := by
   rw [norm_normalizedBlaschkeFactor_eq_pseudoHyperbolicExpr]
@@ -218,6 +225,7 @@ theorem norm_normalizedBlaschkeFactor_eq_one_of_norm_eq_one {a z : ℂ}
   have hid := TauCeti.norm_sq_one_sub_conj_mul_sub_norm_sq_sub z a
   rw [hz, one_pow, sub_self, zero_mul, sub_eq_zero] at hid
   rw [(sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hid.symm, div_self hden_pos.ne']
+
 private lemma normalizedBlaschkeFactor_eq_zero_iff {a z : ℂ} (ha : ‖a‖ < 1) (hz : ‖z‖ ≤ 1) :
     normalizedBlaschkeFactor a z = 0 ↔ z = a := by
   by_cases ha0 : a = 0
@@ -248,6 +256,7 @@ theorem one_sub_normalizedBlaschkeFactor {a z : ℂ} (ha0 : a ≠ 0)
     _ = (1 - ↑‖a‖) * (↑‖a‖ + ((starRingEnd ℂ a / ↑‖a‖) * ↑‖a‖) * z) := by
         rw [Complex.conj_mul' a, h1]; ring
     _ = (1 - ↑‖a‖) * (1 + starRingEnd ℂ a / ↑‖a‖ * z) * ↑‖a‖ := by ring
+
 private lemma norm_normalizedBlaschkeFactor_sub_one_le {a z : ℂ} {r : ℝ}
     (ha0 : a ≠ 0) (ha : ‖a‖ < 1) (hr1 : r < 1) (hz : z ∈ closedBall (0 : ℂ) r) :
     ‖normalizedBlaschkeFactor a z - 1‖ ≤ ((1 + r) / (1 - r)) * (1 - ‖a‖) := by
@@ -274,6 +283,7 @@ private lemma norm_normalizedBlaschkeFactor_sub_one_le {a z : ℂ} {r : ℝ}
     _ ≤ (((1 + r) / (1 - r)) * (1 - ‖a‖)) * ‖1 - starRingEnd ℂ a * z‖ :=
         mul_le_mul_of_nonneg_left hden_ge
           (mul_nonneg (div_nonneg (by linarith) (sub_nonneg.mpr hr1.le)) ha_nonneg)
+
 private lemma differentiableOn_normalizedBlaschkeFactor {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
     DifferentiableOn ℂ (normalizedBlaschkeFactor a) (ball (0 : ℂ) 1) := by
   by_cases ha0 : a = 0
@@ -286,6 +296,7 @@ private lemma differentiableOn_normalizedBlaschkeFactor {a : ℂ} (ha : a ∈ ba
     exact (differentiableOn_const _).mul (((differentiableOn_const a).sub differentiableOn_id).div
       ((differentiableOn_const 1).sub ((differentiableOn_const _).mul differentiableOn_id))
       fun _ hz ↦ TauCeti.one_sub_conj_mul_ne_zero_of_mem_ball hz ha)
+
 private lemma continuousOn_normalizedBlaschkeFactor {a : ℂ} (ha : a ∈ ball (0 : ℂ) 1) :
     ContinuousOn (normalizedBlaschkeFactor a) (closedBall (0 : ℂ) 1) := by
   by_cases ha0 : a = 0
@@ -302,6 +313,7 @@ private lemma continuousOn_normalizedBlaschkeFactor {a : ℂ} (ha : a ∈ ball (
     exact continuousOn_const.mul (hnum.div hden fun _ hz ↦
       TauCeti.one_sub_conj_mul_ne_zero_of_norm_le_one_of_norm_lt_one
         (mem_closedBall_zero_iff.mp hz) (mem_ball_zero_iff.mp ha))
+
 private lemma hasProdUniformlyOn_closedBall_normalizedBlaschkeFactor {ι : Type*} {a : ι → ℂ}
     (ha : IsBlaschkeSeq a) {r : ℝ} (hr1 : r < 1) :
     HasProdUniformlyOn (fun i w ↦ normalizedBlaschkeFactor (a i) w)
@@ -318,6 +330,7 @@ private lemma hasProdUniformlyOn_closedBall_normalizedBlaschkeFactor {ι : Type*
     exact norm_normalizedBlaschkeFactor_sub_one_le hi0 (mem_ball_zero_iff.mp (ha.1 i)) hr1 hw
   simpa [g] using Summable.hasProdUniformlyOn_one_add (isCompact_closedBall 0 r)
     (ha.2.mul_left ((1 + r) / (1 - r))) hbound hcts
+
 private lemma summable_norm_normalizedBlaschkeFactor_sub_one {ι : Type*} {a : ι → ℂ}
     (ha : IsBlaschkeSeq a) {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
     Summable (fun i : ι ↦ ‖normalizedBlaschkeFactor (a i) w - 1‖) := by
@@ -334,9 +347,11 @@ associated to a unimodular phase $u \in S^1$ (`Circle`) and an indexed sequence 
 \mathbb{C}$. -/
 noncomputable def blaschkeSeqMap {ι : Type*} (u : Circle) (z : ι → ℂ) (w : ℂ) : ℂ :=
   (u : ℂ) * ∏' k : ι, normalizedBlaschkeFactor (z k) w
+
 /-- Explicit formula for `Complex.blaschkeSeqMap`. -/
 theorem blaschkeSeqMap_def {ι : Type*} (u : Circle) (z : ι → ℂ) (w : ℂ) :
     blaschkeSeqMap u z w = (u : ℂ) * ∏' k : ι, normalizedBlaschkeFactor (z k) w := rfl
+
 private lemma norm_blaschkeSeqMap_le_one {ι : Type*} (u : Circle) {z : ι → ℂ}
     (hz : IsBlaschkeSeq z) {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
     ‖blaschkeSeqMap u z w‖ ≤ 1 := by
@@ -377,10 +392,12 @@ sequence $z : \iota \to \mathbb{C}$ in $B(0, 1)$. -/
 noncomputable def blaschkeSeqHInfty {ι : Type*} (u : Circle) {z : ι → ℂ}
     (hz : IsBlaschkeSeq z) : HInftyBanachAlg (ball (0 : ℂ) 1) :=
   toHInftyBanachAlg (isBoundedHolomorphicOn_blaschkeSeqMap u hz)
+
 /-- Explicit construction of `Complex.blaschkeSeqHInfty`. -/
 theorem blaschkeSeqHInfty_def {ι : Type*} (u : Circle) {z : ι → ℂ} (hz : IsBlaschkeSeq z) :
     blaschkeSeqHInfty u hz =
       toHInftyBanachAlg (isBoundedHolomorphicOn_blaschkeSeqMap u hz) := rfl
+
 /-- Pointwise evaluation of `Complex.blaschkeSeqHInfty` on $B(0, 1)$. -/
 @[simp, grind =]
 theorem coe_blaschkeSeqHInfty_apply {ι : Type*} (u : Circle) {z : ι → ℂ}
@@ -428,12 +445,14 @@ def IsInterpolatingBlaschkeElement (B : HInftyBanachAlg (ball (0 : ℂ) 1)) : Pr
   (∃ (u : Circle) (s : Finset ℂ) (hs : ∀ a ∈ s.val, ‖a‖ < 1), B = finiteBlaschkeHInfty u hs) ∨
     (∃ (u : Circle) (z : ℕ → ℂ) (hz : IsUniformlySeparatedSeq z),
       B = blaschkeSeqHInfty u hz.isBlaschkeSeq)
+
 /-- Explicit propositional formula for `Complex.IsInterpolatingBlaschkeElement`. -/
 theorem isInterpolatingBlaschkeElement_def (B : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     IsInterpolatingBlaschkeElement B =
       ((∃ (u : Circle) (s : Finset ℂ) (hs : ∀ a ∈ s.val, ‖a‖ < 1), B = finiteBlaschkeHInfty u hs) ∨
         (∃ (u : Circle) (z : ℕ → ℂ) (hz : IsUniformlySeparatedSeq z),
           B = blaschkeSeqHInfty u hz.isBlaschkeSeq)) := rfl
+
 /-- Definitional characterization of `Complex.IsInterpolatingBlaschkeElement`. -/
 @[simp, grind =]
 theorem isInterpolatingBlaschkeElement_iff {B : HInftyBanachAlg (ball (0 : ℂ) 1)} :

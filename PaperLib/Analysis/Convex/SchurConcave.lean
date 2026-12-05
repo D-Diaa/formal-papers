@@ -61,10 +61,12 @@ def IsSymmetricSet (s : Set (Fin n → ℝ)) : Prop :=
 
 theorem isSymmetricSet_def {s : Set (Fin n → ℝ)} :
     IsSymmetricSet s ↔ ∀ ⦃x⦄, x ∈ s → ∀ σ : Equiv.Perm (Fin n), x ∘ σ ∈ s := by rw [IsSymmetricSet]
+
 theorem isSymmetricSet_iff {s : Set (Fin n → ℝ)} :
     IsSymmetricSet s ↔ ∀ ⦃x⦄, x ∈ s → ∀ σ : Equiv.Perm (Fin n), x ∘ σ ∈ s := isSymmetricSet_def
 
 theorem isSymmetricSet_empty : IsSymmetricSet (∅ : Set (Fin n → ℝ)) := fun _ hx _ ↦ False.elim hx
+
 theorem isSymmetricSet_univ : IsSymmetricSet (Set.univ : Set (Fin n → ℝ)) :=
   fun _ _ _ ↦ Set.mem_univ _
 
@@ -75,9 +77,11 @@ theorem isSymmetricSet_pi (I : Set ℝ) : IsSymmetricSet {x : Fin n → ℝ | �
 /-- The nonnegative orthant `{x : Fin n → ℝ | ∀ i, 0 ≤ x i}` is symmetric. -/
 theorem isSymmetricSet_nonneg : IsSymmetricSet {x : Fin n → ℝ | ∀ i, 0 ≤ x i} :=
   isSymmetricSet_pi (Set.Ici 0)
+
 /-- The strictly positive orthant `{x : Fin n → ℝ | ∀ i, 0 < x i}` is symmetric. -/
 theorem isSymmetricSet_pos : IsSymmetricSet {x : Fin n → ℝ | ∀ i, 0 < x i} :=
   isSymmetricSet_pi (Set.Ioi 0)
+
 private lemma convex_pi_setOf {I : Set ℝ} (hI : Convex ℝ I) :
     Convex ℝ {x : Fin n → ℝ | ∀ i, x i ∈ I} :=
   fun _ hu _ hv _ _ ha hb hab i ↦ hI (hu i) (hv i) ha hb hab
@@ -85,11 +89,14 @@ private lemma convex_pi_setOf {I : Set ℝ} (hI : Convex ℝ I) :
 namespace IsSymmetricSet
 theorem inter {s t : Set (Fin n → ℝ)} (hs : IsSymmetricSet s) (ht : IsSymmetricSet t) :
     IsSymmetricSet (s ∩ t) := fun _ hx σ ↦ ⟨hs hx.1 σ, ht hx.2 σ⟩
+
 theorem union {s t : Set (Fin n → ℝ)} (hs : IsSymmetricSet s) (ht : IsSymmetricSet t) :
     IsSymmetricSet (s ∪ t) :=
   fun _ hx σ ↦ hx.elim (fun h ↦ Or.inl (hs h σ)) (fun h ↦ Or.inr (ht h σ))
+
 theorem incSort_mem {s : Set (Fin n → ℝ)} (hs : IsSymmetricSet s) {x : Fin n → ℝ} (hx : x ∈ s) :
     incSort x ∈ s := by rw [incSort_def]; exact hs hx (Tuple.sort x)
+
 theorem decSort_mem {s : Set (Fin n → ℝ)} (hs : IsSymmetricSet s) {x : Fin n → ℝ} (hx : x ∈ s) :
     decSort x ∈ s := by rw [decSort_eq_comp_sortDesc]; exact hs hx (Tuple.sortDesc x)
 end IsSymmetricSet
@@ -166,15 +173,19 @@ def IsPermInvariant (φ : (Fin n → ℝ) → ℝ) : Prop :=
 theorem isPermInvariantOn_def {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsPermInvariantOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ σ : Equiv.Perm (Fin n), φ (x ∘ σ) = φ x := by
   rw [IsPermInvariantOn]
+
 theorem isPermInvariantOn_iff {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsPermInvariantOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ σ : Equiv.Perm (Fin n), φ (x ∘ σ) = φ x :=
   isPermInvariantOn_def
+
 theorem isPermInvariant_def {φ : (Fin n → ℝ) → ℝ} :
     IsPermInvariant φ ↔ ∀ (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)), φ (x ∘ σ) = φ x := by
   rw [IsPermInvariant]
+
 theorem isPermInvariant_iff {φ : (Fin n → ℝ) → ℝ} :
     IsPermInvariant φ ↔ ∀ (x : Fin n → ℝ) (σ : Equiv.Perm (Fin n)), φ (x ∘ σ) = φ x :=
   isPermInvariant_def
+
 theorem isPermInvariant_iff_isPermInvariantOn_univ {φ : (Fin n → ℝ) → ℝ} :
     IsPermInvariant φ ↔ IsPermInvariantOn Set.univ φ :=
   ⟨fun h x _ σ ↦ h x σ, fun h x σ ↦ h (Set.mem_univ x) σ⟩
@@ -182,8 +193,10 @@ theorem isPermInvariant_iff_isPermInvariantOn_univ {φ : (Fin n → ℝ) → ℝ
 namespace IsPermInvariant
 theorem isPermInvariantOn {φ : (Fin n → ℝ) → ℝ} (h : IsPermInvariant φ) (s : Set (Fin n → ℝ)) :
     IsPermInvariantOn s φ := fun x _ σ ↦ h x σ
+
 theorem apply_incSort_eq {φ : (Fin n → ℝ) → ℝ} (h : IsPermInvariant φ) (x : Fin n → ℝ) :
     φ (incSort x) = φ x := by rw [incSort_def]; exact h x (Tuple.sort x)
+
 theorem apply_decSort_eq {φ : (Fin n → ℝ) → ℝ} (h : IsPermInvariant φ) (x : Fin n → ℝ) :
     φ (decSort x) = φ x := by rw [decSort_eq_comp_sortDesc]; exact h x (Tuple.sortDesc x)
 end IsPermInvariant
@@ -191,12 +204,15 @@ end IsPermInvariant
 namespace IsPermInvariantOn
 theorem mono {s t : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ}
     (h : IsPermInvariantOn t φ) (hst : s ⊆ t) : IsPermInvariantOn s φ := fun _ hx σ ↦ h (hst hx) σ
+
 theorem apply_incSort_eq {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ}
     (h : IsPermInvariantOn s φ) {x : Fin n → ℝ} (hx : x ∈ s) : φ (incSort x) = φ x := by
   rw [incSort_def]; exact h hx (Tuple.sort x)
+
 theorem apply_decSort_eq {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ}
     (h : IsPermInvariantOn s φ) {x : Fin n → ℝ} (hx : x ∈ s) : φ (decSort x) = φ x := by
   rw [decSort_eq_comp_sortDesc]; exact h hx (Tuple.sortDesc x)
+
 theorem eq_of_incSort_eq {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ}
     (h : IsPermInvariantOn s φ) {x y : Fin n → ℝ} (hy : y ∈ s) (hsort : incSort x = incSort y) :
     φ x = φ y := by obtain ⟨σ, rfl⟩ := incSort_eq_iff_exists_perm.mp hsort; exact h hy σ
@@ -250,26 +266,35 @@ def IsSchurConcave (φ : (Fin n → ℝ) → ℝ) : Prop :=
 theorem isSchurConvexOn_def {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvexOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → MajorizedBy x y → φ x ≤ φ y := by
   rw [IsSchurConvexOn]
+
 theorem isSchurConvexOn_iff {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvexOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → MajorizedBy x y → φ x ≤ φ y :=
   isSchurConvexOn_def
+
 theorem isSchurConvex_def {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvex φ ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → φ x ≤ φ y := by rw [IsSchurConvex]
+
 theorem isSchurConvex_iff {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvex φ ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → φ x ≤ φ y := isSchurConvex_def
+
 theorem isSchurConcaveOn_def {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcaveOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → MajorizedBy x y → φ y ≤ φ x := by
   rw [IsSchurConcaveOn]
+
 theorem isSchurConcaveOn_iff {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcaveOn s φ ↔ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → MajorizedBy x y → φ y ≤ φ x :=
   isSchurConcaveOn_def
+
 theorem isSchurConcave_def {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcave φ ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → φ y ≤ φ x := by rw [IsSchurConcave]
+
 theorem isSchurConcave_iff {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcave φ ↔ ∀ ⦃x y : Fin n → ℝ⦄, MajorizedBy x y → φ y ≤ φ x := isSchurConcave_def
+
 theorem isSchurConvex_iff_isSchurConvexOn_univ {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvex φ ↔ IsSchurConvexOn Set.univ φ :=
   ⟨fun h _ _ _ _ hxy ↦ h hxy, fun h _ _ hxy ↦ h (Set.mem_univ _) (Set.mem_univ _) hxy⟩
+
 theorem isSchurConcave_iff_isSchurConcaveOn_univ {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcave φ ↔ IsSchurConcaveOn Set.univ φ :=
   ⟨fun h _ _ _ _ hxy ↦ h hxy, fun h _ _ hxy ↦ h (Set.mem_univ _) (Set.mem_univ _) hxy⟩
@@ -278,21 +303,27 @@ theorem isSchurConcave_iff_isSchurConcaveOn_univ {φ : (Fin n → ℝ) → ℝ} 
 theorem isSchurConcaveOn_iff_neg_isSchurConvexOn {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcaveOn s φ ↔ IsSchurConvexOn s (-φ) := by
   simp only [isSchurConcaveOn_iff, isSchurConvexOn_iff, Pi.neg_apply, neg_le_neg_iff]
+
 theorem isSchurConvexOn_iff_neg_isSchurConcaveOn {s : Set (Fin n → ℝ)} {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvexOn s φ ↔ IsSchurConcaveOn s (-φ) := by
   simp only [isSchurConvexOn_iff, isSchurConcaveOn_iff, Pi.neg_apply, neg_le_neg_iff]
+
 theorem isSchurConcave_iff_neg_isSchurConvex {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConcave φ ↔ IsSchurConvex (-φ) := by
   simp only [isSchurConcave_iff, isSchurConvex_iff, Pi.neg_apply, neg_le_neg_iff]
+
 theorem isSchurConvex_iff_neg_isSchurConcave {φ : (Fin n → ℝ) → ℝ} :
     IsSchurConvex φ ↔ IsSchurConcave (-φ) := by
   simp only [isSchurConvex_iff, isSchurConcave_iff, Pi.neg_apply, neg_le_neg_iff]
 
 theorem isSchurConvexOn_const (s : Set (Fin n → ℝ)) (c : ℝ) : IsSchurConvexOn s (fun _ ↦ c) :=
   fun _ _ _ _ _ ↦ le_rfl
+
 theorem isSchurConcaveOn_const (s : Set (Fin n → ℝ)) (c : ℝ) : IsSchurConcaveOn s (fun _ ↦ c) :=
   fun _ _ _ _ _ ↦ le_rfl
+
 theorem isSchurConvex_const (c : ℝ) : IsSchurConvex (fun _ : Fin n → ℝ ↦ c) := fun _ _ _ ↦ le_rfl
+
 theorem isSchurConcave_const (c : ℝ) : IsSchurConcave (fun _ : Fin n → ℝ ↦ c) := fun _ _ _ ↦ le_rfl
 
 namespace IsSchurConvexOn
@@ -300,19 +331,26 @@ variable {s t : Set (Fin n → ℝ)} {φ ψ : (Fin n → ℝ) → ℝ}
 
 theorem mono (hφ : IsSchurConvexOn t φ) (hst : s ⊆ t) : IsSchurConvexOn s φ :=
   fun _ hx _ hy hxy ↦ hφ (hst hx) (hst hy) hxy
+
 theorem neg (hφ : IsSchurConvexOn s φ) : IsSchurConcaveOn s (-φ) :=
   isSchurConvexOn_iff_neg_isSchurConcaveOn.mp hφ
+
 theorem add (hφ : IsSchurConvexOn s φ) (hψ : IsSchurConvexOn s ψ) : IsSchurConvexOn s (φ + ψ) :=
   fun _ hx _ hy hxy ↦ add_le_add (hφ hx hy hxy) (hψ hx hy hxy)
+
 theorem smul (hφ : IsSchurConvexOn s φ) {c : ℝ} (hc : 0 ≤ c) : IsSchurConvexOn s (c • φ) :=
   fun _ hx _ hy hxy ↦ mul_le_mul_of_nonneg_left (hφ hx hy hxy) hc
+
 theorem comp_monotone (hφ : IsSchurConvexOn s φ) {g : ℝ → ℝ} (hg : Monotone g) :
     IsSchurConvexOn s (g ∘ φ) := fun _ hx _ hy hxy ↦ hg (hφ hx hy hxy)
+
 theorem comp_antitone (hφ : IsSchurConvexOn s φ) {g : ℝ → ℝ} (hg : Antitone g) :
     IsSchurConcaveOn s (g ∘ φ) := fun _ hx _ hy hxy ↦ hg (hφ hx hy hxy)
+
 theorem comp_monotoneOn (hφ : IsSchurConvexOn s φ) {u : Set ℝ} {g : ℝ → ℝ}
     (hg : MonotoneOn g u) (hmaps : Set.MapsTo φ s u) : IsSchurConvexOn s (g ∘ φ) :=
   fun _ hx _ hy hxy ↦ hg (hmaps hx) (hmaps hy) (hφ hx hy hxy)
+
 theorem comp_antitoneOn (hφ : IsSchurConvexOn s φ) {u : Set ℝ} {g : ℝ → ℝ}
     (hg : AntitoneOn g u) (hmaps : Set.MapsTo φ s u) : IsSchurConcaveOn s (g ∘ φ) :=
   fun _ hx _ hy hxy ↦ hg (hmaps hx) (hmaps hy) (hφ hx hy hxy)
@@ -328,6 +366,7 @@ theorem isPermInvariantOn (hφ : IsSchurConvexOn s φ) (hs : IsSymmetricSet s) :
 theorem apply_incSort_eq (hφ : IsSchurConvexOn s φ) (hs : IsSymmetricSet s)
     {x : Fin n → ℝ} (hx : x ∈ s) : φ (incSort x) = φ x :=
   (hφ.isPermInvariantOn hs).apply_incSort_eq hx
+
 theorem apply_decSort_eq (hφ : IsSchurConvexOn s φ) (hs : IsSymmetricSet s)
     {x : Fin n → ℝ} (hx : x ∈ s) : φ (decSort x) = φ x :=
   (hφ.isPermInvariantOn hs).apply_decSort_eq hx
@@ -338,19 +377,26 @@ variable {s t : Set (Fin n → ℝ)} {φ ψ : (Fin n → ℝ) → ℝ}
 
 theorem mono (hφ : IsSchurConcaveOn t φ) (hst : s ⊆ t) : IsSchurConcaveOn s φ :=
   fun _ hx _ hy hxy ↦ hφ (hst hx) (hst hy) hxy
+
 theorem neg (hφ : IsSchurConcaveOn s φ) : IsSchurConvexOn s (-φ) :=
   isSchurConcaveOn_iff_neg_isSchurConvexOn.mp hφ
+
 theorem add (hφ : IsSchurConcaveOn s φ) (hψ : IsSchurConcaveOn s ψ) : IsSchurConcaveOn s (φ + ψ) :=
   fun _ hx _ hy hxy ↦ add_le_add (hφ hx hy hxy) (hψ hx hy hxy)
+
 theorem smul (hφ : IsSchurConcaveOn s φ) {c : ℝ} (hc : 0 ≤ c) : IsSchurConcaveOn s (c • φ) :=
   fun _ hx _ hy hxy ↦ mul_le_mul_of_nonneg_left (hφ hx hy hxy) hc
+
 theorem comp_monotone (hφ : IsSchurConcaveOn s φ) {g : ℝ → ℝ} (hg : Monotone g) :
     IsSchurConcaveOn s (g ∘ φ) := fun _ hx _ hy hxy ↦ hg (hφ hx hy hxy)
+
 theorem comp_antitone (hφ : IsSchurConcaveOn s φ) {g : ℝ → ℝ} (hg : Antitone g) :
     IsSchurConvexOn s (g ∘ φ) := fun _ hx _ hy hxy ↦ hg (hφ hx hy hxy)
+
 theorem comp_monotoneOn (hφ : IsSchurConcaveOn s φ) {u : Set ℝ} {g : ℝ → ℝ}
     (hg : MonotoneOn g u) (hmaps : Set.MapsTo φ s u) : IsSchurConcaveOn s (g ∘ φ) :=
   fun _ hx _ hy hxy ↦ hg (hmaps hy) (hmaps hx) (hφ hx hy hxy)
+
 theorem comp_antitoneOn (hφ : IsSchurConcaveOn s φ) {u : Set ℝ} {g : ℝ → ℝ}
     (hg : AntitoneOn g u) (hmaps : Set.MapsTo φ s u) : IsSchurConvexOn s (g ∘ φ) :=
   fun _ hx _ hy hxy ↦ hg (hmaps hy) (hmaps hx) (hφ hx hy hxy)
@@ -363,6 +409,7 @@ theorem isPermInvariantOn (hφ : IsSchurConcaveOn s φ) (hs : IsSymmetricSet s) 
 theorem apply_incSort_eq (hφ : IsSchurConcaveOn s φ) (hs : IsSymmetricSet s)
     {x : Fin n → ℝ} (hx : x ∈ s) : φ (incSort x) = φ x :=
   (hφ.isPermInvariantOn hs).apply_incSort_eq hx
+
 theorem apply_decSort_eq (hφ : IsSchurConcaveOn s φ) (hs : IsSymmetricSet s)
     {x : Fin n → ℝ} (hx : x ∈ s) : φ (decSort x) = φ x :=
   (hφ.isPermInvariantOn hs).apply_decSort_eq hx
@@ -372,21 +419,29 @@ namespace IsSchurConvex
 variable {φ ψ : (Fin n → ℝ) → ℝ}
 theorem isSchurConvexOn (hφ : IsSchurConvex φ) (s : Set (Fin n → ℝ)) : IsSchurConvexOn s φ :=
   fun _ _ _ _ hxy ↦ hφ hxy
+
 theorem neg (hφ : IsSchurConvex φ) : IsSchurConcave (-φ) :=
   isSchurConvex_iff_neg_isSchurConcave.mp hφ
+
 theorem add (hφ : IsSchurConvex φ) (hψ : IsSchurConvex ψ) : IsSchurConvex (φ + ψ) :=
   fun _ _ hxy ↦ add_le_add (hφ hxy) (hψ hxy)
+
 theorem smul (hφ : IsSchurConvex φ) {c : ℝ} (hc : 0 ≤ c) : IsSchurConvex (c • φ) :=
   fun _ _ hxy ↦ mul_le_mul_of_nonneg_left (hφ hxy) hc
+
 theorem comp_monotone (hφ : IsSchurConvex φ) {g : ℝ → ℝ} (hg : Monotone g) :
     IsSchurConvex (g ∘ φ) := fun _ _ hxy ↦ hg (hφ hxy)
+
 theorem comp_antitone (hφ : IsSchurConvex φ) {g : ℝ → ℝ} (hg : Antitone g) :
     IsSchurConcave (g ∘ φ) := fun _ _ hxy ↦ hg (hφ hxy)
+
 theorem isPermInvariant (hφ : IsSchurConvex φ) : IsPermInvariant φ :=
   isPermInvariant_iff_isPermInvariantOn_univ.mpr
     ((isSchurConvex_iff_isSchurConvexOn_univ.mp hφ).isPermInvariantOn isSymmetricSet_univ)
+
 theorem apply_incSort_eq (hφ : IsSchurConvex φ) (x : Fin n → ℝ) : φ (incSort x) = φ x :=
   hφ.isPermInvariant.apply_incSort_eq x
+
 theorem apply_decSort_eq (hφ : IsSchurConvex φ) (x : Fin n → ℝ) : φ (decSort x) = φ x :=
   hφ.isPermInvariant.apply_decSort_eq x
 end IsSchurConvex
@@ -395,21 +450,29 @@ namespace IsSchurConcave
 variable {φ ψ : (Fin n → ℝ) → ℝ}
 theorem isSchurConcaveOn (hφ : IsSchurConcave φ) (s : Set (Fin n → ℝ)) : IsSchurConcaveOn s φ :=
   fun _ _ _ _ hxy ↦ hφ hxy
+
 theorem neg (hφ : IsSchurConcave φ) : IsSchurConvex (-φ) :=
   isSchurConcave_iff_neg_isSchurConvex.mp hφ
+
 theorem add (hφ : IsSchurConcave φ) (hψ : IsSchurConcave ψ) : IsSchurConcave (φ + ψ) :=
   fun _ _ hxy ↦ add_le_add (hφ hxy) (hψ hxy)
+
 theorem smul (hφ : IsSchurConcave φ) {c : ℝ} (hc : 0 ≤ c) : IsSchurConcave (c • φ) :=
   fun _ _ hxy ↦ mul_le_mul_of_nonneg_left (hφ hxy) hc
+
 theorem comp_monotone (hφ : IsSchurConcave φ) {g : ℝ → ℝ} (hg : Monotone g) :
     IsSchurConcave (g ∘ φ) := fun _ _ hxy ↦ hg (hφ hxy)
+
 theorem comp_antitone (hφ : IsSchurConcave φ) {g : ℝ → ℝ} (hg : Antitone g) :
     IsSchurConvex (g ∘ φ) := fun _ _ hxy ↦ hg (hφ hxy)
+
 theorem isPermInvariant (hφ : IsSchurConcave φ) : IsPermInvariant φ :=
   isPermInvariant_iff_isPermInvariantOn_univ.mpr
     ((isSchurConcave_iff_isSchurConcaveOn_univ.mp hφ).isPermInvariantOn isSymmetricSet_univ)
+
 theorem apply_incSort_eq (hφ : IsSchurConcave φ) (x : Fin n → ℝ) : φ (incSort x) = φ x :=
   hφ.isPermInvariant.apply_incSort_eq x
+
 theorem apply_decSort_eq (hφ : IsSchurConcave φ) (x : Fin n → ℝ) : φ (decSort x) = φ x :=
   hφ.isPermInvariant.apply_decSort_eq x
 end IsSchurConcave
@@ -596,6 +659,7 @@ theorem _root_.ConcaveOn.isSchurConcaveOn_sum {I : Set ℝ} {g : ℝ → ℝ} (h
 theorem _root_.ConvexOn.isSchurConvex_sum {g : ℝ → ℝ} (hg : ConvexOn ℝ Set.univ g) :
     IsSchurConvex (fun x : Fin n → ℝ ↦ ∑ i, g (x i)) :=
   fun _ _ hxy ↦ hxy.sum_comp_le_of_convexOn hg fun _ ↦ Set.mem_univ _
+
 theorem _root_.ConcaveOn.isSchurConcave_sum {g : ℝ → ℝ} (hg : ConcaveOn ℝ Set.univ g) :
     IsSchurConcave (fun x : Fin n → ℝ ↦ ∑ i, g (x i)) :=
   fun _ _ hxy ↦ hxy.sum_comp_ge_of_concaveOn hg fun _ ↦ Set.mem_univ _

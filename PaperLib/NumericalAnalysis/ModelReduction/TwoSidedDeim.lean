@@ -63,15 +63,19 @@ variable [Semiring R]
 -/
 def twoSidedLift (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X_hat : Matrix k_l k_r R) :
     Matrix m n R := U_l * X_hat * U_rᵀ
+
 /-- Unfolded definition of `Matrix.twoSidedLift`. -/
 theorem twoSidedLift_def (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X_hat : Matrix k_l k_r R) :
     twoSidedLift U_l U_r X_hat = U_l * X_hat * U_rᵀ := by rfl
+
 @[simp, grind =] theorem twoSidedLift_apply (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X_hat : Matrix k_l k_r R) (i : m) (j : n) :
     twoSidedLift U_l U_r X_hat i j = ∑ b : k_r, (∑ a : k_l, U_l i a * X_hat a b) * U_r j b := by
   simp [twoSidedLift_def, Matrix.mul_apply]
+
 @[simp, grind =] theorem twoSidedLift_zero (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     twoSidedLift U_l U_r 0 = 0 := by simp [twoSidedLift_def]
+
 @[simp, grind =] theorem twoSidedLift_add (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X_hat Y_hat : Matrix k_l k_r R) :
     twoSidedLift U_l U_r (X_hat + Y_hat) =
@@ -91,25 +95,30 @@ variable [CommSemiring R]
 @[simp, grind =] theorem twoSidedLift_smul (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (c : R)
     (X_hat : Matrix k_l k_r R) :
     twoSidedLift U_l U_r (c • X_hat) = c • twoSidedLift U_l U_r X_hat := by simp [twoSidedLift_def]
+
 /-- `Matrix.twoSidedLift` bundled as an `R`-linear map `Matrix k_l k_r R →ₗ[R] Matrix m n R`. -/
 def twoSidedLiftLinearMap (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     Matrix k_l k_r R →ₗ[R] Matrix m n R where
   toFun := twoSidedLift U_l U_r
   map_add' := twoSidedLift_add U_l U_r
   map_smul' := twoSidedLift_smul U_l U_r
+
 /-- Unfolded definition of `Matrix.twoSidedLiftLinearMap`. -/
 theorem twoSidedLiftLinearMap_def (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     twoSidedLiftLinearMap U_l U_r =
       { toFun := twoSidedLift U_l U_r, map_add' := twoSidedLift_add U_l U_r,
         map_smul' := twoSidedLift_smul U_l U_r } := by rfl
+
 @[simp, grind =] theorem twoSidedLiftLinearMap_apply (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X_hat : Matrix k_l k_r R) :
     twoSidedLiftLinearMap U_l U_r X_hat = twoSidedLift U_l U_r X_hat := by rfl
+
 /-- Transpose duality for `Matrix.twoSidedLift`. -/
 @[simp, grind =] theorem transpose_twoSidedLift (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X_hat : Matrix k_l k_r R) :
     (twoSidedLift U_l U_r X_hat)ᵀ = twoSidedLift U_r U_l X_hatᵀ := by
   simp only [twoSidedLift_def, transpose_mul, transpose_transpose, Matrix.mul_assoc]
+
 /-- Kronecker vectorization of `Matrix.twoSidedLift`. -/
 theorem vec_twoSidedLift (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X_hat : Matrix k_l k_r R) :
     (twoSidedLift U_l U_r X_hat).vec = (U_r ⊗ₖ U_l) *ᵥ X_hat.vec := by
@@ -126,27 +135,34 @@ variable [Semiring R]
 /-- Two-sided matrix projection $\mathcal{P}_{U_l, U_r}(X) = U_l^{\mathsf{T}} X U_r$. -/
 def twoSidedProj (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X : Matrix m n R) :
     Matrix k_l k_r R := U_lᵀ * X * U_r
+
 /-- Unfolded definition of `Matrix.twoSidedProj`. -/
 theorem twoSidedProj_def (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X : Matrix m n R) :
     twoSidedProj U_l U_r X = U_lᵀ * X * U_r := by rfl
+
 @[simp, grind =] theorem twoSidedProj_apply (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X : Matrix m n R) (a : k_l) (b : k_r) :
     twoSidedProj U_l U_r X a b = ∑ j : n, (∑ i : m, U_l i a * X i j) * U_r j b := by
   simp [twoSidedProj_def, Matrix.mul_apply]
+
 @[simp, grind =] theorem twoSidedProj_zero (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     twoSidedProj U_l U_r 0 = 0 := by simp [twoSidedProj_def]
+
 @[simp, grind =] theorem twoSidedProj_add (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X Y : Matrix m n R) :
     twoSidedProj U_l U_r (X + Y) = twoSidedProj U_l U_r X + twoSidedProj U_l U_r Y := by
   simp [twoSidedProj_def, Matrix.mul_add, Matrix.add_mul]
+
 /-- Two-sided ambient projector
 $\Pi_{U_l, U_r}(X) = (U_l U_l^{\mathsf{T}}) X (U_r U_r^{\mathsf{T}})$. -/
 def twoSidedOrthProj [Fintype k_l] [Fintype k_r] (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X : Matrix m n R) : Matrix m n R := (U_l * U_lᵀ) * X * (U_r * U_rᵀ)
+
 /-- Unfolded definition of `Matrix.twoSidedOrthProj`. -/
 theorem twoSidedOrthProj_def [Fintype k_l] [Fintype k_r] (U_l : Matrix m k_l R)
     (U_r : Matrix n k_r R) (X : Matrix m n R) :
     twoSidedOrthProj U_l U_r X = (U_l * U_lᵀ) * X * (U_r * U_rᵀ) := by rfl
+
 /-- Factorization of `Matrix.twoSidedOrthProj` as `twoSidedLift` composed with `twoSidedProj`. -/
 theorem twoSidedOrthProj_eq_twoSidedLift_twoSidedProj [Fintype k_l] [Fintype k_r]
     (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X : Matrix m n R) :
@@ -165,29 +181,35 @@ variable [CommSemiring R]
 @[simp, grind =] theorem twoSidedProj_smul (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (c : R)
     (X : Matrix m n R) :
     twoSidedProj U_l U_r (c • X) = c • twoSidedProj U_l U_r X := by simp [twoSidedProj_def]
+
 /-- `Matrix.twoSidedProj` bundled as an `R`-linear map `Matrix m n R →ₗ[R] Matrix k_l k_r R`. -/
 def twoSidedProjLinearMap (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     Matrix m n R →ₗ[R] Matrix k_l k_r R where
   toFun := twoSidedProj U_l U_r
   map_add' := twoSidedProj_add U_l U_r
   map_smul' := twoSidedProj_smul U_l U_r
+
 /-- Unfolded definition of `Matrix.twoSidedProjLinearMap`. -/
 theorem twoSidedProjLinearMap_def (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) :
     twoSidedProjLinearMap U_l U_r =
       { toFun := twoSidedProj U_l U_r, map_add' := twoSidedProj_add U_l U_r,
         map_smul' := twoSidedProj_smul U_l U_r } := by rfl
+
 @[simp, grind =] theorem twoSidedProjLinearMap_apply (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X : Matrix m n R) : twoSidedProjLinearMap U_l U_r X = twoSidedProj U_l U_r X := by rfl
+
 /-- Transpose duality for `Matrix.twoSidedProj`. -/
 @[simp, grind =] theorem transpose_twoSidedProj (U_l : Matrix m k_l R) (U_r : Matrix n k_r R)
     (X : Matrix m n R) : (twoSidedProj U_l U_r X)ᵀ = twoSidedProj U_r U_l Xᵀ := by
   simp only [twoSidedProj_def, transpose_mul, transpose_transpose, Matrix.mul_assoc]
+
 /-- Transpose duality for `Matrix.twoSidedOrthProj`. -/
 @[simp, grind =] theorem transpose_twoSidedOrthProj [Fintype k_l] [Fintype k_r]
     (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X : Matrix m n R) :
     (twoSidedOrthProj U_l U_r X)ᵀ = twoSidedOrthProj U_r U_l Xᵀ := by
   rw [twoSidedOrthProj_eq_twoSidedLift_twoSidedProj, transpose_twoSidedLift, transpose_twoSidedProj,
     ← twoSidedOrthProj_eq_twoSidedLift_twoSidedProj]
+
 /-- Frobenius trace adjointness between `Matrix.twoSidedLift` and `Matrix.twoSidedProj`. -/
 theorem trace_transpose_twoSidedLift_mul [Fintype k_l] [Fintype k_r] (U_l : Matrix m k_l R)
     (U_r : Matrix n k_r R) (X_hat : Matrix k_l k_r R) (Y : Matrix m n R) :
@@ -197,15 +219,18 @@ theorem trace_transpose_twoSidedLift_mul [Fintype k_l] [Fintype k_r] (U_l : Matr
         simp only [twoSidedLift_def, transpose_mul, transpose_transpose, Matrix.mul_assoc]
     _ = ((X_hatᵀ * U_lᵀ * Y) * U_r).trace := trace_mul_comm _ _
     _ = (X_hatᵀ * twoSidedProj U_l U_r Y).trace := by simp only [twoSidedProj_def, Matrix.mul_assoc]
+
 private lemma trace_transpose_mul_twoSidedLift [Fintype k_l] [Fintype k_r] (U_l : Matrix m k_l R)
     (U_r : Matrix n k_r R) (Y : Matrix m n R) (X_hat : Matrix k_l k_r R) :
     (Yᵀ * twoSidedLift U_l U_r X_hat).trace = ((twoSidedProj U_l U_r Y)ᵀ * X_hat).trace := by
   rw [← trace_transpose, transpose_mul, transpose_transpose, trace_transpose_twoSidedLift_mul,
     ← trace_transpose, transpose_mul, transpose_transpose]
+
 /-- Kronecker vectorization of `Matrix.twoSidedProj`. -/
 theorem vec_twoSidedProj (U_l : Matrix m k_l R) (U_r : Matrix n k_r R) (X : Matrix m n R) :
     (twoSidedProj U_l U_r X).vec = (U_rᵀ ⊗ₖ U_lᵀ) *ᵥ X.vec :=
   (kronecker_mulVec_vec U_lᵀ X U_rᵀ).symm
+
 /-- Kronecker vectorization of `Matrix.twoSidedOrthProj`. -/
 theorem vec_twoSidedOrthProj [Fintype k_l] [Fintype k_r] (U_l : Matrix m k_l R)
     (U_r : Matrix n k_r R) (X : Matrix m n R) :
@@ -239,31 +264,37 @@ theorem twoSidedProj_twoSidedLift [Semiring R] {U_l : Matrix m k_l R} {U_r : Mat
       = (U_lᵀ * U_l) * X_hat * (U_rᵀ * U_r) := by
         simp only [twoSidedProj_def, twoSidedLift_def, Matrix.mul_assoc]
     _ = X_hat := by rw [hUl, hUr, Matrix.one_mul, Matrix.mul_one]
+
 /-- Injectivity of `Matrix.twoSidedLift` under orthonormal columns. -/
 theorem twoSidedLift_injective [Semiring R] {U_l : Matrix m k_l R} {U_r : Matrix n k_r R}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) : Function.Injective (twoSidedLift U_l U_r) :=
   Function.LeftInverse.injective (twoSidedProj_twoSidedLift hUl hUr)
+
 /-- Range exactness of `Matrix.twoSidedOrthProj` on `Matrix.twoSidedLift`. -/
 theorem twoSidedOrthProj_twoSidedLift [Semiring R] {U_l : Matrix m k_l R} {U_r : Matrix n k_r R}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X_hat : Matrix k_l k_r R) :
     twoSidedOrthProj U_l U_r (twoSidedLift U_l U_r X_hat) = twoSidedLift U_l U_r X_hat := by
   rw [twoSidedOrthProj_eq_twoSidedLift_twoSidedProj, twoSidedProj_twoSidedLift hUl hUr]
+
 /-- Invariance of `Matrix.twoSidedProj` after applying `Matrix.twoSidedOrthProj`. -/
 theorem twoSidedProj_twoSidedOrthProj [Semiring R] {U_l : Matrix m k_l R} {U_r : Matrix n k_r R}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X : Matrix m n R) :
     twoSidedProj U_l U_r (twoSidedOrthProj U_l U_r X) = twoSidedProj U_l U_r X := by
   rw [twoSidedOrthProj_eq_twoSidedLift_twoSidedProj, twoSidedProj_twoSidedLift hUl hUr]
+
 /-- Idempotence of `Matrix.twoSidedOrthProj` under orthonormal columns. -/
 theorem twoSidedOrthProj_idem [Semiring R] {U_l : Matrix m k_l R} {U_r : Matrix n k_r R}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X : Matrix m n R) :
     twoSidedOrthProj U_l U_r (twoSidedOrthProj U_l U_r X) = twoSidedOrthProj U_l U_r X := by
   rw [twoSidedOrthProj_eq_twoSidedLift_twoSidedProj, twoSidedProj_twoSidedOrthProj hUl hUr,
     ← twoSidedOrthProj_eq_twoSidedLift_twoSidedProj]
+
 /-- Galerkin orthogonality of the projection residual $X - \Pi_{U_l, U_r}(X)$. -/
 theorem twoSidedProj_sub_twoSidedOrthProj [Ring R] {U_l : Matrix m k_l R} {U_r : Matrix n k_r R}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X : Matrix m n R) :
     twoSidedProj U_l U_r (X - twoSidedOrthProj U_l U_r X) = 0 := by
   rw [twoSidedProj_sub, twoSidedProj_twoSidedOrthProj hUl hUr, sub_self]
+
 /-- **Frobenius inner-product preservation** under orthonormal columns. -/
 theorem trace_transpose_twoSidedLift_mul_twoSidedLift [CommSemiring R] {U_l : Matrix m k_l R}
     {U_r : Matrix n k_r R} (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1)
@@ -291,6 +322,7 @@ theorem trace_sub_twoSidedLift_pythagorean [CommRing R] {U_l : Matrix m k_l R}
   rw [hsplit, transpose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, trace_add, trace_add,
     trace_add, hcross1, hcross2, add_zero, zero_add,
     trace_transpose_twoSidedLift_mul_twoSidedLift hUl hUr]
+
 /-- **Pythagorean Frobenius energy decomposition**. -/
 theorem trace_sub_twoSidedOrthProj_add_trace_twoSidedProj [CommRing R] {U_l : Matrix m k_l R}
     {U_r : Matrix n k_r R} (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X : Matrix m n R) :
@@ -302,6 +334,7 @@ private lemma trace_transpose_mul_self_nonneg {p q : Type*} [Fintype p] [Fintype
     (Z : Matrix p q ℝ) : 0 ≤ (Zᵀ * Z).trace := by
   simp only [Matrix.trace, diag_apply, Matrix.mul_apply, transpose_apply]
   exact Finset.sum_nonneg fun j _ ↦ Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (Z i j)
+
 private lemma trace_transpose_mul_self_eq_zero_iff {p q : Type*} [Fintype p] [Fintype q]
     {Z : Matrix p q ℝ} : (Zᵀ * Z).trace = 0 ↔ Z = 0 := by
   refine ⟨fun htr ↦ ?_, fun h0 ↦ by simp [h0]⟩
@@ -320,6 +353,7 @@ theorem trace_sub_twoSidedOrthProj_le {U_l : Matrix m k_l ℝ} {U_r : Matrix n k
       ((X - twoSidedLift U_l U_r M)ᵀ * (X - twoSidedLift U_l U_r M)).trace := by
   rw [trace_sub_twoSidedLift_pythagorean hUl hUr X M]
   exact le_add_of_nonneg_right (trace_transpose_mul_self_nonneg _)
+
 /-- **Uniqueness of the two-sided Frobenius best approximant**. -/
 theorem trace_sub_twoSidedLift_eq_iff {U_l : Matrix m k_l ℝ} {U_r : Matrix n k_r ℝ}
     (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1) (X : Matrix m n ℝ) (M : Matrix k_l k_r ℝ) :
@@ -341,6 +375,7 @@ theorem twoSidedProj_mul_left_twoSidedLift [Semiring R] [DecidableEq k_r] (U_l :
       = (U_lᵀ * A₁ * U_l) * X_hat * (U_rᵀ * U_r) := by
         simp only [twoSidedProj_def, twoSidedLift_def, Matrix.mul_assoc]
     _ = (U_lᵀ * A₁ * U_l) * X_hat := by rw [hUr, Matrix.mul_one]
+
 /-- Exact two-sided Galerkin projection of a right linear term when $U_l^{\mathsf{T}} U_l = 1$. -/
 theorem twoSidedProj_twoSidedLift_mul_right [Semiring R] [DecidableEq k_l] {U_l : Matrix m k_l R}
     (hUl : U_lᵀ * U_l = 1) (U_r : Matrix n k_r R) (A₂ : Matrix n n R) (X_hat : Matrix k_l k_r R) :
@@ -349,6 +384,7 @@ theorem twoSidedProj_twoSidedLift_mul_right [Semiring R] [DecidableEq k_l] {U_l 
       = (U_lᵀ * U_l) * X_hat * (U_rᵀ * A₂ * U_r) := by
         simp only [twoSidedProj_def, twoSidedLift_def, Matrix.mul_assoc]
     _ = X_hat * (U_rᵀ * A₂ * U_r) := by rw [hUl, Matrix.one_mul]
+
 /-- **Exact two-sided Galerkin projection of Sylvester linear terms**. -/
 theorem twoSidedProj_sylvester_add [Semiring R] [DecidableEq k_l] [DecidableEq k_r]
     {U_l : Matrix m k_l R} {U_r : Matrix n k_r R} (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1)
@@ -357,6 +393,7 @@ theorem twoSidedProj_sylvester_add [Semiring R] [DecidableEq k_l] [DecidableEq k
       (U_lᵀ * A₁ * U_l) * X_hat + X_hat * (U_rᵀ * A₂ * U_r) := by
   rw [twoSidedProj_add, twoSidedProj_mul_left_twoSidedLift U_l hUr,
     twoSidedProj_twoSidedLift_mul_right hUl U_r]
+
 /-- **Exact two-sided Galerkin projection of transposed-right Sylvester terms**. -/
 theorem twoSidedProj_sylvester_add_transpose [CommSemiring R] [DecidableEq k_l] [DecidableEq k_r]
     {U_l : Matrix m k_l R} {U_r : Matrix n k_r R} (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1)
@@ -365,6 +402,7 @@ theorem twoSidedProj_sylvester_add_transpose [CommSemiring R] [DecidableEq k_l] 
       (U_lᵀ * A₁ * U_l) * X_hat + X_hat * (U_rᵀ * A₂ * U_r)ᵀ := by
   rw [twoSidedProj_sylvester_add hUl hUr]
   simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
+
 /-- Intertwining of `Matrix.sylvesterAddLinearMap` with `twoSidedLift` and `twoSidedProj`. -/
 theorem twoSidedProj_sylvesterAddLinearMap [CommSemiring R] [DecidableEq k_l] [DecidableEq k_r]
     {U_l : Matrix m k_l R} {U_r : Matrix n k_r R} (hUl : U_lᵀ * U_l = 1) (hUr : U_rᵀ * U_r = 1)
@@ -381,6 +419,7 @@ variable {m n k k_l k_r R : Type*} [Fintype m]
 private lemma mulVec_injective_of_transpose_mul_self [Fintype k] [DecidableEq k] [Semiring R]
     {U : Matrix m k R} (hU : Uᵀ * U = 1) : Function.Injective U.mulVec := fun v w hvw ↦ by
   simpa only [mulVec_mulVec, hU, one_mulVec] using congrArg (Uᵀ *ᵥ ·) hvw
+
 private lemma dotProduct_transpose_mul_mul_mulVec [Fintype k] (A : Matrix m m ℝ)
     (U : Matrix m k ℝ) (v : k → ℝ) :
     v ⬝ᵥ ((Uᵀ * A * U) *ᵥ v) = (U *ᵥ v) ⬝ᵥ (A *ᵥ (U *ᵥ v)) := by
@@ -391,6 +430,7 @@ theorem IsAccretive.transpose_mul_mul_same [DecidableEq m] [Fintype k] [Decidabl
     {A : Matrix m m ℝ} (hA : A.IsAccretive) (U : Matrix m k ℝ) : (Uᵀ * A * U).IsAccretive := by
   rw [isAccretive_real_iff_dotProduct] at hA ⊢
   intro v; rw [dotProduct_transpose_mul_mul_mulVec]; exact hA (U *ᵥ v)
+
 /-- Congruence $U^{\mathsf{T}} A U$ preserves `Matrix.IsStrictlyAccretive` when `Uᵀ * U = 1`. -/
 theorem IsStrictlyAccretive.transpose_mul_mul_same [DecidableEq m] [Fintype k] [DecidableEq k]
     {A : Matrix m m ℝ} (hA : A.IsStrictlyAccretive) {U : Matrix m k ℝ} (hU : Uᵀ * U = 1) :
@@ -399,10 +439,12 @@ theorem IsStrictlyAccretive.transpose_mul_mul_same [DecidableEq m] [Fintype k] [
   intro v hv; rw [dotProduct_transpose_mul_mul_mulVec]
   exact hA (U *ᵥ v) fun h0 ↦
     hv (mulVec_injective_of_transpose_mul_self hU (h0.trans (mulVec_zero U).symm))
+
 /-- Congruence $U^{\mathsf{T}} A U$ preserves `Matrix.PosSemidef` over `ℝ` for every `U`. -/
 theorem PosSemidef.transpose_mul_mul_same_real [Finite k] {A : Matrix m m ℝ} (hA : A.PosSemidef)
     (U : Matrix m k ℝ) : (Uᵀ * A * U).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using hA.conjTranspose_mul_mul_same U
+
 /-- Congruence $U^{\mathsf{T}} A U$ preserves `Matrix.PosDef` over `ℝ` when `Uᵀ * U = 1`. -/
 theorem PosDef.transpose_mul_mul_same_of_transpose_mul_self [Finite k] [DecidableEq k]
     {A : Matrix m m ℝ} (hA : A.PosDef) {U : Matrix m k ℝ} (hU : Uᵀ * U = 1) :
@@ -421,6 +463,7 @@ theorem existsUnique_twoSidedGalerkin_sylvesterAdd_left [Fintype n] [Fintype k_l
   classical
   exact existsUnique_sylvesterAdd_of_isStrictlyAccretive_left
     (hA₁.transpose_mul_mul_same hUl) (hA₂.transpose_mul_mul_same U_r) F_hat
+
 /-- **Unique solvability of reduced right-strictly-accretive Sylvester equations**. -/
 theorem existsUnique_twoSidedGalerkin_sylvesterAdd_right [Fintype n] [Fintype k_l] [Fintype k_r]
     [DecidableEq m] [DecidableEq n] [DecidableEq k_r] {A₁ : Matrix m m ℝ} {A₂ : Matrix n n ℝ}
@@ -445,6 +488,7 @@ $\Phi_l (D_l^{\mathsf{T}} \Phi_l)^{-1} D_l^{\mathsf{T}} Y D_r (\Phi_r^{\mathsf{T
 noncomputable def twoSidedDeim (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (Y : Matrix m n ℝ) : Matrix m n ℝ :=
   Φ_l * (D_lᵀ * Φ_l)⁻¹ * D_lᵀ * Y * D_r * (Φ_rᵀ * D_r)⁻¹ * Φ_rᵀ
+
 /-- Unfolded definition of `Matrix.twoSidedDeim`. -/
 theorem twoSidedDeim_def (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (Y : Matrix m n ℝ) :
@@ -463,34 +507,41 @@ theorem twoSidedDeim_eq_deimProj_mul_transpose (Φ_l D_l : Matrix m p_l ℝ)
             Matrix.mul_assoc]
       _ = D_r * (Φ_rᵀ * D_r)⁻¹ * Φ_rᵀ := by rw [transpose_mul, transpose_transpose]
   rw [twoSidedDeim_def, deimProj_def, htr]; simp only [Matrix.mul_assoc]
+
 /-- Representation of `Matrix.twoSidedDeim` as a `Matrix.twoSidedLift` along `Φ_l` and `Φ_r`. -/
 theorem twoSidedDeim_eq_twoSidedLift (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (Y : Matrix m n ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r Y =
       twoSidedLift Φ_l Φ_r ((D_lᵀ * Φ_l)⁻¹ * (D_lᵀ * Y * D_r) * (Φ_rᵀ * D_r)⁻¹) := by
   simp only [twoSidedDeim_def, twoSidedLift_def, Matrix.mul_assoc]
+
 @[simp, grind =] theorem twoSidedDeim_zero (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r 0 = 0 := by simp [twoSidedDeim_eq_deimProj_mul_transpose]
+
 @[simp, grind =] theorem twoSidedDeim_add (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (X Y : Matrix m n ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r (X + Y) =
       twoSidedDeim Φ_l D_l Φ_r D_r X + twoSidedDeim Φ_l D_l Φ_r D_r Y := by
   simp [twoSidedDeim_eq_deimProj_mul_transpose, Matrix.mul_add, Matrix.add_mul]
+
 @[simp, grind =] theorem twoSidedDeim_sub (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (X Y : Matrix m n ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r (X - Y) =
       twoSidedDeim Φ_l D_l Φ_r D_r X - twoSidedDeim Φ_l D_l Φ_r D_r Y := by
   simp [twoSidedDeim_eq_deimProj_mul_transpose, Matrix.mul_sub, Matrix.sub_mul]
+
 @[simp, grind =] theorem twoSidedDeim_smul (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (c : ℝ) (Y : Matrix m n ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r (c • Y) = c • twoSidedDeim Φ_l D_l Φ_r D_r Y := by
   simp [twoSidedDeim_eq_deimProj_mul_transpose]
+
 /-- Transpose duality of `Matrix.twoSidedDeim`. -/
 @[simp, grind =] theorem transpose_twoSidedDeim (Φ_l D_l : Matrix m p_l ℝ)
     (Φ_r D_r : Matrix n p_r ℝ) (Y : Matrix m n ℝ) :
     (twoSidedDeim Φ_l D_l Φ_r D_r Y)ᵀ = twoSidedDeim Φ_r D_r Φ_l D_l Yᵀ := by
   rw [twoSidedDeim_eq_deimProj_mul_transpose, twoSidedDeim_eq_deimProj_mul_transpose]
   simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
+
 /-- **Kronecker vectorization of `Matrix.twoSidedDeim`**. -/
 theorem vec_twoSidedDeim (Φ_l D_l : Matrix m p_l ℝ) (Φ_r D_r : Matrix n p_r ℝ)
     (Y : Matrix m n ℝ) :
@@ -509,6 +560,7 @@ theorem twoSidedDeim_idem {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r : Matrix n p_r
           (deimProj Φ_r D_r * deimProj Φ_r D_r)ᵀ := by simp only [transpose_mul, Matrix.mul_assoc]
     _ = deimProj Φ_l D_l * Y * (deimProj Φ_r D_r)ᵀ := by
         rw [deimProj_mul_self hInvl, deimProj_mul_self hInvr]
+
 /-- **Subspace exactness of `Matrix.twoSidedDeim`** on $\Phi_l M \Phi_r^{\mathsf{T}}$. -/
 theorem twoSidedDeim_mul_transpose {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r : Matrix n p_r ℝ}
     (hInvl : IsUnit (D_lᵀ * Φ_l)) (hInvr : IsUnit (D_rᵀ * Φ_r)) (M : Matrix p_l p_r ℝ) :
@@ -518,11 +570,13 @@ theorem twoSidedDeim_mul_transpose {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r : Mat
       = (deimProj Φ_l D_l * Φ_l) * M * (deimProj Φ_r D_r * Φ_r)ᵀ := by
         simp only [transpose_mul, Matrix.mul_assoc]
     _ = Φ_l * M * Φ_rᵀ := by rw [deimProj_mul_left hInvl, deimProj_mul_left hInvr]
+
 /-- Subspace exactness of `Matrix.twoSidedDeim` stated via `Matrix.twoSidedLift`. -/
 theorem twoSidedDeim_twoSidedLift {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r : Matrix n p_r ℝ}
     (hInvl : IsUnit (D_lᵀ * Φ_l)) (hInvr : IsUnit (D_rᵀ * Φ_r)) (M : Matrix p_l p_r ℝ) :
     twoSidedDeim Φ_l D_l Φ_r D_r (twoSidedLift Φ_l Φ_r M) = twoSidedLift Φ_l Φ_r M := by
   rw [twoSidedLift_def]; exact twoSidedDeim_mul_transpose hInvl hInvr M
+
 /-- **Generalized submatrix interpolation**:
 `D_lᵀ * twoSidedDeim Φ_l D_l Φ_r D_r Y * D_r = D_lᵀ * Y * D_r`. -/
 theorem transpose_mul_twoSidedDeim_mul {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r : Matrix n p_r ℝ}
@@ -536,6 +590,7 @@ theorem transpose_mul_twoSidedDeim_mul {Φ_l D_l : Matrix m p_l ℝ} {Φ_r D_r :
       = (D_lᵀ * deimProj Φ_l D_l) * Y * ((deimProj Φ_r D_r)ᵀ * D_r) := by
         simp only [Matrix.mul_assoc]
     _ = D_lᵀ * Y * D_r := by rw [transpose_mul_deimProj hInvl, hPr]
+
 /-- Bilateral residual decomposition for `Matrix.twoSidedDeim` relative to `twoSidedLift Φ_l Φ_r M`.
 -/
 theorem sub_twoSidedDeim_eq_add [DecidableEq m] [DecidableEq n] {Φ_l D_l : Matrix m p_l ℝ}
@@ -555,17 +610,20 @@ theorem sub_twoSidedDeim_eq_add [DecidableEq m] [DecidableEq n] {Φ_l D_l : Matr
 noncomputable def twoSidedPodDeim (U_l : Matrix m k_l ℝ) (Φ_l D_l : Matrix m p_l ℝ)
     (U_r : Matrix n k_r ℝ) (Φ_r D_r : Matrix n p_r ℝ) (Y : Matrix m n ℝ) : Matrix k_l k_r ℝ :=
   twoSidedProj U_l U_r (twoSidedDeim Φ_l D_l Φ_r D_r Y)
+
 /-- Unfolded definition of `Matrix.twoSidedPodDeim`. -/
 theorem twoSidedPodDeim_def (U_l : Matrix m k_l ℝ) (Φ_l D_l : Matrix m p_l ℝ)
     (U_r : Matrix n k_r ℝ) (Φ_r D_r : Matrix n p_r ℝ) (Y : Matrix m n ℝ) :
     twoSidedPodDeim U_l Φ_l D_l U_r Φ_r D_r Y =
       twoSidedProj U_l U_r (twoSidedDeim Φ_l D_l Φ_r D_r Y) := by rfl
+
 /-- **Offline-online factored formula for `Matrix.twoSidedPodDeim`**. -/
 theorem twoSidedPodDeim_eq_offline_mul (U_l : Matrix m k_l ℝ) (Φ_l D_l : Matrix m p_l ℝ)
     (U_r : Matrix n k_r ℝ) (Φ_r D_r : Matrix n p_r ℝ) (Y : Matrix m n ℝ) :
     twoSidedPodDeim U_l Φ_l D_l U_r Φ_r D_r Y =
       (U_lᵀ * Φ_l * (D_lᵀ * Φ_l)⁻¹) * (D_lᵀ * Y * D_r) * ((Φ_rᵀ * D_r)⁻¹ * Φ_rᵀ * U_r) := by
   simp only [twoSidedPodDeim_def, twoSidedProj_def, twoSidedDeim_def, Matrix.mul_assoc]
+
 /-- `Matrix.twoSidedPodDeim` expressed symmetrically via `Matrix.twoSidedLift`. -/
 theorem twoSidedPodDeim_eq_twoSidedLift (U_l : Matrix m k_l ℝ) (Φ_l D_l : Matrix m p_l ℝ)
     (U_r : Matrix n k_r ℝ) (Φ_r D_r : Matrix n p_r ℝ) (Y : Matrix m n ℝ) :
@@ -589,22 +647,26 @@ variable {m n e k_l k_r r_l r_r σ : Type*}
 theorem mul_deimSelectionMatrix [Fintype n] [DecidableEq n] (Y : Matrix m n ℝ) (p_r : r_r → n) :
     Y * deimSelectionMatrix p_r = Y.submatrix id p_r := by
   ext i j; simp [Matrix.mul_apply, deimSelectionMatrix_apply]
+
 /-- Left selection commutes with every entrywise function `φ : ℝ → ℝ`. -/
 theorem transpose_deimSelectionMatrix_mul_map [Fintype m] [DecidableEq m] (p_l : r_l → m)
     (Y : Matrix m n ℝ) (φ : ℝ → ℝ) :
     (deimSelectionMatrix p_l)ᵀ * Y.map φ = ((deimSelectionMatrix p_l)ᵀ * Y).map φ := by
   rw [transpose_deimSelectionMatrix_mul, transpose_deimSelectionMatrix_mul]; rfl
+
 /-- Right selection commutes with every entrywise function `φ : ℝ → ℝ`. -/
 theorem map_mul_deimSelectionMatrix [Fintype n] [DecidableEq n] (Y : Matrix m n ℝ)
     (p_r : r_r → n) (φ : ℝ → ℝ) :
     Y.map φ * deimSelectionMatrix p_r = (Y * deimSelectionMatrix p_r).map φ := by
   rw [mul_deimSelectionMatrix, mul_deimSelectionMatrix]; rfl
+
 /-- **Right Hadamard-selection distributivity**. -/
 theorem hadamard_mul_deimSelectionMatrix [Fintype n] [DecidableEq n] (X Y : Matrix m n ℝ)
     (p_r : r_r → n) :
     (X ⊙ Y) * deimSelectionMatrix p_r =
       (X * deimSelectionMatrix p_r) ⊙ (Y * deimSelectionMatrix p_r) := by
   rw [mul_deimSelectionMatrix, mul_deimSelectionMatrix, mul_deimSelectionMatrix, submatrix_hadamard]
+
 /-- **Left Hadamard-selection distributivity**. -/
 theorem transpose_deimSelectionMatrix_mul_hadamard [Fintype m] [DecidableEq m] (p_l : r_l → m)
     (X Y : Matrix m n ℝ) :
@@ -622,6 +684,7 @@ theorem transpose_deimSelectionMatrix_mul_deimSelectionMatrix (p_l : r_l → m) 
     (Y : Matrix m n ℝ) :
     (deimSelectionMatrix p_l)ᵀ * Y * deimSelectionMatrix p_r = Y.submatrix p_l p_r := by
   rw [transpose_deimSelectionMatrix_mul, mul_deimSelectionMatrix]; rfl
+
 /-- Entrywise interpolation of `Matrix.twoSidedDeim` at all selected index pairs `(p_l i, p_r j)`.
 -/
 theorem twoSidedDeim_selection_interp_apply [Fintype r_l] [Fintype r_r]
@@ -634,6 +697,7 @@ theorem twoSidedDeim_selection_interp_apply [Fintype r_l] [Fintype r_r]
   rw [transpose_deimSelectionMatrix_mul_deimSelectionMatrix,
     transpose_deimSelectionMatrix_mul_deimSelectionMatrix] at hsub
   exact congrFun (congrFun hsub i) j
+
 /-- Compressed submatrix evaluation of `twoSidedLift U_l U_r X_hat`. -/
 theorem transpose_deimSelectionMatrix_mul_twoSidedLift_mul [Fintype k_l] [Fintype k_r]
     (p_l : r_l → m) (p_r : r_r → n) (U_l : Matrix m k_l ℝ) (U_r : Matrix n k_r ℝ)
@@ -641,24 +705,28 @@ theorem transpose_deimSelectionMatrix_mul_twoSidedLift_mul [Fintype k_l] [Fintyp
     (deimSelectionMatrix p_l)ᵀ * twoSidedLift U_l U_r X_hat * deimSelectionMatrix p_r =
       ((deimSelectionMatrix p_l)ᵀ * U_l) * X_hat * (U_rᵀ * deimSelectionMatrix p_r) := by
   simp only [twoSidedLift_def, Matrix.mul_assoc]
+
 /-- **Two-sided elementwise map compression** for any `φ : ℝ → ℝ`. -/
 theorem transpose_deimSelectionMatrix_mul_map_mul (p_l : r_l → m) (p_r : r_r → n)
     (Y : Matrix m n ℝ) (φ : ℝ → ℝ) :
     (deimSelectionMatrix p_l)ᵀ * Y.map φ * deimSelectionMatrix p_r =
       ((deimSelectionMatrix p_l)ᵀ * Y * deimSelectionMatrix p_r).map φ := by
   rw [transpose_deimSelectionMatrix_mul_map, map_mul_deimSelectionMatrix]
+
 /-- Two-sided elementwise `abs` compression for `Matrix.deimSelectionMatrix`. -/
 theorem transpose_deimSelectionMatrix_mul_map_abs_mul (p_l : r_l → m) (p_r : r_r → n)
     (Y : Matrix m n ℝ) :
     (deimSelectionMatrix p_l)ᵀ * Y.map abs * deimSelectionMatrix p_r =
       ((deimSelectionMatrix p_l)ᵀ * Y * deimSelectionMatrix p_r).map abs :=
   transpose_deimSelectionMatrix_mul_map_mul p_l p_r Y abs
+
 /-- Two-sided elementwise square `fun x ↦ x ^ 2` compression for `Matrix.deimSelectionMatrix`. -/
 theorem transpose_deimSelectionMatrix_mul_map_sq_mul (p_l : r_l → m) (p_r : r_r → n)
     (Y : Matrix m n ℝ) :
     (deimSelectionMatrix p_l)ᵀ * Y.map (fun x ↦ x ^ 2) * deimSelectionMatrix p_r =
       ((deimSelectionMatrix p_l)ᵀ * Y * deimSelectionMatrix p_r).map (fun x ↦ x ^ 2) :=
   transpose_deimSelectionMatrix_mul_map_mul p_l p_r Y (fun x ↦ x ^ 2)
+
 /-- **Two-sided Hadamard-selection distributivity**. -/
 theorem transpose_deimSelectionMatrix_mul_hadamard_mul (p_l : r_l → m) (p_r : r_r → n)
     (X Y : Matrix m n ℝ) :

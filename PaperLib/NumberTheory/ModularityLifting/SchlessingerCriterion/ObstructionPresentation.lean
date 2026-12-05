@@ -77,6 +77,7 @@ noncomputable def presMvPowerSeriesCNLAlg (d : ℕ) : CNLAlg O k :=
     isAdicComplete_mvPowerSeries_maximalIdeal d
   ⟨MvPowerSeries (Fin d) O, mvPowAug O k d,
     mvPowAug_surjective (IsResidueAlgebra.surjective (O := O) (k := k)) d⟩
+
 /-- Complete Noetherian local power-series quotient `O⟦X₁, …, X_d⟧ ⧸ J ∈ Ĉ_O`. -/
 noncomputable def presMvPowerSeriesQuotCNLAlg (d : ℕ) (J : Ideal (MvPowerSeries (Fin d) O))
     (hJ : J ≤ maximalIdeal (MvPowerSeries (Fin d) O)) : CNLAlg O k :=
@@ -93,6 +94,7 @@ def presQuotientEqCNLEquiv (R : CNLAlg O k) {J₁ J₂ : Ideal R.carrier}
     obtain ⟨_, rfl⟩ := Ideal.Quotient.mk_surjective (I := J₁) x
     subst heq
     rfl
+
 /-- Canonical `CNLEquiv` identifying the zero-ideal quotient `R.quotient ⊥ bot_le` with `R`. -/
 def presQuotientBotCNLEquiv (R : CNLAlg O k) : CNLEquiv (R.quotient ⊥ bot_le) R :=
   CNLEquiv.ofCNLHomInv
@@ -114,11 +116,13 @@ section RelationsCotangent
 noncomputable def relationsSubmodule {O : Type u} [CommRing O] [IsLocalRing O] {d : ℕ}
     (J : Ideal (MvPowerSeries (Fin d) O)) : Submodule (MvPowerSeries (Fin d) O) ↥J :=
   Submodule.comap J.subtype (maximalIdeal (MvPowerSeries (Fin d) O) • J)
+
 /-- Membership in `relationsSubmodule J` is membership of the underlying series in `𝔪_S * J`. -/
 @[scoped simp] theorem mem_relationsSubmodule_iff {O : Type u} [CommRing O] [IsLocalRing O]
     {d : ℕ} {J : Ideal (MvPowerSeries (Fin d) O)} {x : ↥J} :
     x ∈ relationsSubmodule J ↔ x.1 ∈ maximalIdeal (MvPowerSeries (Fin d) O) * J := by
   rw [relationsSubmodule, Submodule.mem_comap, Submodule.subtype_apply, smul_eq_mul]
+
 /-- The *reduced relation space* `J / 𝔪_S J` of an ideal `J` of `MvPowerSeries (Fin d) O`. -/
 def RelationsCotangent (O _k : Type u) [CommRing O] [IsLocalRing O]
     {d : ℕ} (J : Ideal (MvPowerSeries (Fin d) O)) : Type u := ↥J ⧸ relationsSubmodule J
@@ -129,37 +133,45 @@ noncomputable scoped instance instAddCommGroupRelationsCotangent
     (J : Ideal (MvPowerSeries (Fin d) O)) :
     AddCommGroup (RelationsCotangent O k J) :=
   Submodule.Quotient.addCommGroup (relationsSubmodule J)
+
 variable (O k) in
 /-- Quotient projection `↥J → RelationsCotangent O k J`. -/
 noncomputable def RelationsCotangent.mk (J : Ideal (MvPowerSeries (Fin d) O)) (x : ↥J) :
     RelationsCotangent O k J := Quotient.mk'' x
+
 variable (O k) in
 /-- Surjectivity of `RelationsCotangent.mk O k J`. -/
 theorem RelationsCotangent.mk_surjective (J : Ideal (MvPowerSeries (Fin d) O)) :
     Function.Surjective (RelationsCotangent.mk O k J) :=
   fun q ↦ Quotient.inductionOn' q fun x ↦ ⟨x, rfl⟩
+
 /-- `RelationsCotangent.mk O k J` preserves `0`. -/
 @[simp, grind =] theorem RelationsCotangent.mk_zero (J : Ideal (MvPowerSeries (Fin d) O)) :
     RelationsCotangent.mk O k J 0 = 0 := rfl
+
 /-- Additivity of `RelationsCotangent.mk O k J`. -/
 @[simp, grind =] theorem RelationsCotangent.mk_add (J : Ideal (MvPowerSeries (Fin d) O))
     (x y : ↥J) : RelationsCotangent.mk O k J (x + y) =
       RelationsCotangent.mk O k J x + RelationsCotangent.mk O k J y := rfl
+
 /-- Subtraction compatibility of `RelationsCotangent.mk O k J`. -/
 @[simp, grind =] theorem RelationsCotangent.mk_sub (J : Ideal (MvPowerSeries (Fin d) O))
     (x y : ↥J) : RelationsCotangent.mk O k J (x - y) =
       RelationsCotangent.mk O k J x - RelationsCotangent.mk O k J y := rfl
+
 /-- `RelationsCotangent.mk O k J x = 0` iff `x.1 ∈ 𝔪_S * J`. -/
 @[simp, grind =] theorem RelationsCotangent.mk_eq_zero_iff {J : Ideal (MvPowerSeries (Fin d) O)}
     {x : ↥J} :
     RelationsCotangent.mk O k J x = 0 ↔ x.1 ∈ maximalIdeal (MvPowerSeries (Fin d) O) * J := by
   rw [RelationsCotangent.mk, Submodule.Quotient.mk''_eq_mk]
   exact (Submodule.Quotient.mk_eq_zero (relationsSubmodule J)).trans mem_relationsSubmodule_iff
+
 /-- Equality criterion for classes in `RelationsCotangent O k J`. -/
 theorem RelationsCotangent.mk_eq_mk_iff {J : Ideal (MvPowerSeries (Fin d) O)} {x y : ↥J} :
     RelationsCotangent.mk O k J x = RelationsCotangent.mk O k J y ↔
       (x - y).1 ∈ maximalIdeal (MvPowerSeries (Fin d) O) * J := by
   rw [← sub_eq_zero, ← RelationsCotangent.mk_sub, RelationsCotangent.mk_eq_zero_iff]
+
 /-- Eliminator out of `RelationsCotangent O k J` from a function invariant modulo `𝔪_S * J`. -/
 noncomputable def RelationsCotangent.lift (J : Ideal (MvPowerSeries (Fin d) O)) {α : Sort*}
     (f : ↥J → α)
@@ -167,6 +179,7 @@ noncomputable def RelationsCotangent.lift (J : Ideal (MvPowerSeries (Fin d) O)) 
     (q : RelationsCotangent O k J) : α :=
   Quotient.liftOn' q f fun x₁ x₂ h ↦
     hf x₁ x₂ (mem_relationsSubmodule_iff.mp ((Submodule.quotientRel_def _).mp h))
+
 /-- Evaluation of `RelationsCotangent.lift` on `RelationsCotangent.mk O k J x`. -/
 @[simp, grind =] theorem RelationsCotangent.lift_mk (J : Ideal (MvPowerSeries (Fin d) O))
     {α : Sort*} (f : ↥J → α)
@@ -190,21 +203,25 @@ theorem RelationsCotangent.smul_sub_mem_maximalIdeal_mul {J : Ideal (MvPowerSeri
     ring
   rw [hid]
   exact add_mem (Ideal.mul_mem_mul hdiff x₁.2) (Ideal.mul_mem_left _ s₂ hx)
+
 /-- Scaling `RelationsCotangent.mk O k J x` depends only on `mvPowAug O k d s`. -/
 theorem RelationsCotangent.mk_smul_eq_of_mvPowAug_eq {J : Ideal (MvPowerSeries (Fin d) O)}
     {s₁ s₂ : MvPowerSeries (Fin d) O} (hs : mvPowAug O k d s₁ = mvPowAug O k d s₂) (x : ↥J) :
     RelationsCotangent.mk O k J (s₁ • x) = RelationsCotangent.mk O k J (s₂ • x) :=
   RelationsCotangent.mk_eq_mk_iff.mpr
     (RelationsCotangent.smul_sub_mem_maximalIdeal_mul hs (by simp))
+
 variable (O k d) in
 /-- Chosen lift in `MvPowerSeries (Fin d) O` of a residue scalar `c : k`. -/
 noncomputable def RelationsCotangent.scalarLift (c : k) : MvPowerSeries (Fin d) O :=
   (mvPowAug_surjective (IsResidueAlgebra.surjective (O := O) (k := k)) d c).choose
+
 variable (O k d) in
 /-- Right-inverse property `mvPowAug O k d (scalarLift O k d c) = c`. -/
 @[grind =] theorem RelationsCotangent.mvPowAug_scalarLift (c : k) :
     mvPowAug O k d (RelationsCotangent.scalarLift O k d c) = c :=
   (mvPowAug_surjective (IsResidueAlgebra.surjective (O := O) (k := k)) d c).choose_spec
+
 /-- Scalar action of `k` on `RelationsCotangent O k J` via lifted power-series scalars. -/
 noncomputable def RelationsCotangent.smul (J : Ideal (MvPowerSeries (Fin d) O)) (c : k)
     (q : RelationsCotangent O k J) : RelationsCotangent O k J :=
@@ -212,10 +229,12 @@ noncomputable def RelationsCotangent.smul (J : Ideal (MvPowerSeries (Fin d) O)) 
     (fun x ↦ RelationsCotangent.mk O k J (RelationsCotangent.scalarLift O k d c • x))
     (fun _ _ hx ↦ RelationsCotangent.mk_eq_mk_iff.mpr
       (RelationsCotangent.smul_sub_mem_maximalIdeal_mul (k := k) rfl hx)) q
+
 /-- Evaluation of `RelationsCotangent.smul` on `RelationsCotangent.mk O k J x`. -/
 @[simp, grind =] theorem RelationsCotangent.smul_mk (J : Ideal (MvPowerSeries (Fin d) O))
     (c : k) (x : ↥J) : RelationsCotangent.smul J c (RelationsCotangent.mk O k J x) =
       RelationsCotangent.mk O k J (RelationsCotangent.scalarLift O k d c • x) := rfl
+
 /-- Canonical `k`-vector space structure on `RelationsCotangent O k J` (`J / 𝔪_S J`). -/
 noncomputable scoped instance instModuleRelationsCotangent (J : Ideal (MvPowerSeries (Fin d) O)) :
     Module k (RelationsCotangent O k J) where
@@ -262,12 +281,14 @@ noncomputable scoped instance instModuleRelationsCotangent (J : Ideal (MvPowerSe
     refine (RelationsCotangent.mk_smul_eq_of_mvPowAug_eq (s₂ := 0) ?_ x).trans ?_
     · rw [RelationsCotangent.mvPowAug_scalarLift, map_zero]
     · rw [zero_smul, RelationsCotangent.mk_zero]
+
 /-- Power-series scalar compatibility `(mvPowAug O k d s) • mk x = mk (s • x)` on `J / 𝔪_S J`. -/
 @[grind =] theorem RelationsCotangent.mvPowAug_smul_mk
     (J : Ideal (MvPowerSeries (Fin d) O)) (s : MvPowerSeries (Fin d) O) (x : ↥J) :
     mvPowAug O k d s • RelationsCotangent.mk O k J x = RelationsCotangent.mk O k J (s • x) :=
   RelationsCotangent.mk_smul_eq_of_mvPowAug_eq
     (RelationsCotangent.mvPowAug_scalarLift O k d (mvPowAug O k d s)) x
+
 /-- Over a Noetherian local ring `O`, `RelationsCotangent O k J` is finite-dimensional over `k`. -/
 scoped instance instModuleFiniteRelationsCotangent [IsNoetherianRing O]
     (J : Ideal (MvPowerSeries (Fin d) O)) : Module.Finite k (RelationsCotangent O k J) := by
@@ -314,11 +335,13 @@ noncomputable def presMvPowEvalPoint {A : ArtinLocalAlg O k}
         change mvPowAug O k d (MvPowerSeries.X i) = 0
         simp
     exact h1.trans h2.symm⟩
+
 /-- `presMvPowEvalPoint a ha` sends `MvPowerSeries.X i` to `a i`. -/
 @[scoped simp, grind =] theorem presMvPowEvalPoint_apply_X {A : ArtinLocalAlg O k}
     (a : Fin d → A.obj.left) (ha : ∀ i, a i ∈ maximalIdeal A.obj.left) (i : Fin d) :
     (presMvPowEvalPoint (k := k) a ha).1 (MvPowerSeries.X i) = a i :=
   mvPowerSeriesEvalOfNilpotent_X (exists_maximalIdeal_pow_eq_bot A).choose_spec a ha i
+
 /-- Uniqueness of `presMvPowEvalPoint a ha` from its values on `MvPowerSeries.X i`. -/
 theorem presMvPowEvalPoint_eq_of_apply_X {A : ArtinLocalAlg O k}
     (a : Fin d → A.obj.left) (ha : ∀ i, a i ∈ maximalIdeal A.obj.left)
@@ -326,6 +349,7 @@ theorem presMvPowEvalPoint_eq_of_apply_X {A : ArtinLocalAlg O k}
     (hφ : ∀ i, φ.1 (MvPowerSeries.X i) = a i) : presMvPowEvalPoint (k := k) a ha = φ :=
   Subtype.ext (mvPowerSeriesEvalOfNilpotent_unique (Λ := O)
     (exists_maximalIdeal_pow_eq_bot A).choose_spec a ha φ.1 hφ).symm
+
 /-- Functoriality of `presMvPowEvalPoint` along morphisms `g : A ⟶ B` in `ArtinLocalAlg O k`. -/
 theorem proRepFunctor_map_presMvPowEvalPoint {A B : ArtinLocalAlg O k} (g : A ⟶ B)
     (a : Fin d → A.obj.left) (ha : ∀ i, a i ∈ maximalIdeal A.obj.left)
@@ -335,6 +359,7 @@ theorem proRepFunctor_map_presMvPowEvalPoint {A B : ArtinLocalAlg O k} (g : A �
   (presMvPowEvalPoint_eq_of_apply_X (fun i ↦ g.hom.left.hom (a i)) hb _ fun i ↦ by
     change g.hom.left.hom ((presMvPowEvalPoint (k := k) a ha).1 (MvPowerSeries.X i)) = _
     rw [presMvPowEvalPoint_apply_X]).symm
+
 private noncomputable def mvPowEndNatTrans (Y : Fin d → MvPowerSeries (Fin d) O)
     (hY : ∀ i : Fin d, Y i ∈ maximalIdeal (MvPowerSeries (Fin d) O)) :
     proRepFunctor (presMvPowerSeriesCNLAlg O k d) ⟶
@@ -346,10 +371,12 @@ private noncomputable def mvPowEndNatTrans (Y : Fin d → MvPowerSeries (Fin d) 
       (fun i ↦ proRepFunctor_mem_maximalIdeal φ (hY i))
       (fun i ↦ proRepFunctor_mem_maximalIdeal
         ((proRepFunctor (presMvPowerSeriesCNLAlg O k d)).map g φ) (hY i))).symm
+
 private noncomputable def mvPowerSeriesEndOfMaximalIdeal (Y : Fin d → MvPowerSeries (Fin d) O)
     (hY : ∀ i : Fin d, Y i ∈ maximalIdeal (MvPowerSeries (Fin d) O)) :
     CNLHom (presMvPowerSeriesCNLAlg O k d) (presMvPowerSeriesCNLAlg O k d) :=
   cnlHomOfNatTrans (mvPowEndNatTrans (k := k) Y hY)
+
 private lemma mvPowerSeriesEndOfMaximalIdeal_X (Y : Fin d → MvPowerSeries (Fin d) O)
     (hY : ∀ i : Fin d, Y i ∈ maximalIdeal (MvPowerSeries (Fin d) O)) (i : Fin d) :
     (mvPowerSeriesEndOfMaximalIdeal (O := O) (k := k) Y hY).hom (MvPowerSeries.X i) = Y i := by
@@ -360,6 +387,7 @@ private lemma mvPowerSeriesEndOfMaximalIdeal_X (Y : Fin d → MvPowerSeries (Fin
     ((presMvPowEvalPoint_apply_X (k := k) (fun j ↦ p_n.1 (Y j))
       (fun j ↦ proRepFunctor_mem_maximalIdeal p_n (hY j)) i).trans
       (cnlPowQuotPoint_apply P (n + 1) (Nat.succ_pos n) (Y i)))
+
 private lemma comp_mvPowerSeriesEndOfMaximalIdeal_eq (Y : Fin d → MvPowerSeries (Fin d) O)
     (hY : ∀ i : Fin d, Y i ∈ maximalIdeal (MvPowerSeries (Fin d) O)) (A : ArtinLocalAlg O k)
     (φ : (proRepFunctor (presMvPowerSeriesCNLAlg O k d)).obj A)
@@ -393,6 +421,7 @@ private lemma exists_pow_inf_le_maximalIdeal_mul {O : Type u} [CommRing O] [IsNo
   have hpow_le : 𝔪 ^ (n - k₀) ≤ 𝔪 := (Ideal.pow_le_pow_right hsub_pos).trans (pow_one 𝔪).le
   have hmem := Submodule.smul_mono hpow_le inf_le_right hx'
   rwa [smul_eq_mul] at hmem
+
 private lemma sup_pow_inf_eq_maximalIdeal_mul {S : Type u} [CommRing S] [IsLocalRing S]
     {J : Ideal S} {n : ℕ} (hAR : maximalIdeal S ^ n ⊓ J ≤ maximalIdeal S * J) :
     (maximalIdeal S * J ⊔ maximalIdeal S ^ n) ⊓ J = maximalIdeal S * J := by
@@ -402,6 +431,7 @@ private lemma sup_pow_inf_eq_maximalIdeal_mul {S : Type u} [CommRing S] [IsLocal
     have hsub : a + b - a ∈ J := sub_mem hxJ (Ideal.mul_le_right ha)
     rwa [add_sub_cancel_left] at hsub
   exact add_mem ha (hAR ⟨hb, hbJ⟩)
+
 private lemma mul_sup_pow_le_maximalIdeal_mul_sup_pow {S : Type u} [CommRing S] [IsLocalRing S]
     (J : Ideal S) (n : ℕ) :
     maximalIdeal S * (J ⊔ maximalIdeal S ^ n) ≤ maximalIdeal S * J ⊔ maximalIdeal S ^ n := by
@@ -426,6 +456,7 @@ private lemma mvPowQuotArtinHom_mem_ker_iff {hπ : Function.Surjective (algebraM
       MvPowerSeries (Fin d) O ⧸ I₂) = Ideal.Quotient.mk I₂ s := mvPowQuotArtinHom_apply_mk hle s
   exact ⟨fun hk ↦ Ideal.Quotient.eq_zero_iff_mem.mp (h.symm.trans hk),
     fun hs ↦ h.trans (Ideal.Quotient.eq_zero_iff_mem.mpr hs)⟩
+
 private lemma isAnnihilatedHom_mvPowQuotArtinHom {hπ : Function.Surjective (algebraMap O k)}
     {I₁ I₂ : Ideal (MvPowerSeries (Fin d) O)} {h₁ : I₁ ≤ maximalIdeal (MvPowerSeries (Fin d) O)}
     {hp₁ : ∃ N : ℕ, maximalIdeal (MvPowerSeries (Fin d) O) ^ N ≤ I₁}
@@ -459,20 +490,24 @@ private noncomputable def artinReesBase {J : Ideal (MvPowerSeries (Fin d) O)}
   mvPowQuotArtin O k (IsResidueAlgebra.surjective (O := O) (k := k)) d
     (J ⊔ maximalIdeal (MvPowerSeries (Fin d) O) ^ n)
     (sup_le hJ_max (Ideal.pow_le_self (by omega))) ⟨n, le_sup_right⟩
+
 private noncomputable def artinReesTotal (J : Ideal (MvPowerSeries (Fin d) O)) {n : ℕ}
     (hn1 : 1 ≤ n) : ArtinLocalAlg O k :=
   mvPowQuotArtin O k (IsResidueAlgebra.surjective (O := O) (k := k)) d
     (maximalIdeal (MvPowerSeries (Fin d) O) * J ⊔ maximalIdeal (MvPowerSeries (Fin d) O) ^ n)
     (sup_le Ideal.mul_le_left (Ideal.pow_le_self (by omega))) ⟨n, le_sup_right⟩
+
 private noncomputable def artinReesExtHom {J : Ideal (MvPowerSeries (Fin d) O)}
     (hJ_max : J ≤ maximalIdeal (MvPowerSeries (Fin d) O)) {n : ℕ} (hn1 : 1 ≤ n) :
     artinReesTotal (k := k) J hn1 ⟶ artinReesBase (k := k) hJ_max hn1 :=
   mvPowQuotArtinHom (sup_le_sup_right Ideal.mul_le_right _)
+
 private instance instIsAnnihilatedHomArtinReesExtHom {J : Ideal (MvPowerSeries (Fin d) O)}
     (hJ_max : J ≤ maximalIdeal (MvPowerSeries (Fin d) O)) {n : ℕ} (hn1 : 1 ≤ n) :
     IsAnnihilatedHom (artinReesExtHom (k := k) hJ_max hn1) :=
   isAnnihilatedHom_mvPowQuotArtinHom (sup_le_sup_right Ideal.mul_le_right _)
     (mul_sup_pow_le_maximalIdeal_mul_sup_pow J n)
+
 private noncomputable def relationsToAnnihilatedKerEquiv {J : Ideal (MvPowerSeries (Fin d) O)}
     (hJ_max : J ≤ maximalIdeal (MvPowerSeries (Fin d) O)) {n : ℕ} (hn1 : 1 ≤ n)
     (hAR : maximalIdeal (MvPowerSeries (Fin d) O) ^ n ⊓ J ≤
@@ -533,6 +568,7 @@ private lemma false_of_ideal_map_lt_artinian_ringEquiv {A : Type*} [CommRing A]
     fun _ _ h ↦ (strictAnti_nat_of_succ_lt hstep).antitone h⟩
   obtain ⟨ν, hν⟩ := IsArtinian.monotone_stabilizes f
   exact (hstep ν).ne (congrArg OrderDual.ofDual (hν (ν + 1) (Nat.le_succ ν))).symm
+
 private lemma map_maximalIdeal_pow_ringEquiv {S : Type*} [CommRing S] [IsLocalRing S]
     (e : S ≃+* S) (n : ℕ) : (maximalIdeal S ^ n).map e.toRingHom = maximalIdeal S ^ n := by
   have hker : RingHom.ker e.toRingHom ≤ maximalIdeal S := by
@@ -542,6 +578,7 @@ private lemma map_maximalIdeal_pow_ringEquiv {S : Type*} [CommRing S] [IsLocalRi
     IsLocalRing.eq_maximalIdeal
       (Ideal.IsMaximal.map_of_surjective_of_ker_le (f := e.toRingHom) e.surjective hker)
   rw [Ideal.map_pow, hmax]
+
 private lemma false_of_mvPowerSeriesAut_map_ideal_lt {O : Type u} [CommRing O] [IsNoetherianRing O]
     [IsLocalRing O] {d : ℕ} (Φ_aut : MvPowerSeries (Fin d) O ≃ₐ[O] MvPowerSeries (Fin d) O)
     {J I_ℓ : Ideal (MvPowerSeries (Fin d) O)} {n : ℕ} (hn1 : 1 ≤ n)
@@ -596,6 +633,7 @@ private noncomputable def tensorDualPairing (ω : V ⊗[k] K) : Module.Dual k V 
     induction ω using TensorProduct.inductionOn with
     | tmul _ _ => simp
     | add _ _ ih₁ ih₂ => simp only [map_add, smul_add, ih₁, ih₂]
+
 private lemma eq_sum_basis_tmul_tensorDualPairing {r : ℕ} (b : Module.Basis (Fin r) k V)
     (ω : V ⊗[k] K) : ω = ∑ j : Fin r, b j ⊗ₜ[k] tensorDualPairing ω (b.coord j) := by
   induction ω using TensorProduct.inductionOn with
@@ -612,6 +650,7 @@ private lemma eq_sum_basis_tmul_tensorDualPairing {r : ℕ} (b : Module.Basis (F
       fun _ ↦ by simp [tensorDualPairing]
     simp_rw [hpair, TensorProduct.tmul_add, Finset.sum_add_distrib]
     exact congrArg₂ (· + ·) ih₁ ih₂
+
 private lemma finrank_le_of_forall_lTensor_eq_zero [Module.Finite k V]
     (ω : V ⊗[k] K) (hann : ∀ ℓ : Module.Dual k K, LinearMap.lTensor V ℓ ω = 0 → ℓ = 0) :
     Module.finrank k K ≤ Module.finrank k V := by
@@ -817,6 +856,7 @@ private lemma exists_ob_annihilatedKer_trivial_annihilator {O k : Type u} [CommR
           ψ.1 (Ideal.Quotient.mk J f : R.carrier) := DFunLike.congr_fun hπB_comp f
       exact (hev.trans (congrArg ψ.1 (Ideal.Quotient.eq_zero_iff_mem.mpr hf))).trans (map_zero ψ.1)
   exact false_of_mvPowerSeriesAut_map_ideal_lt Φ_aut hn1 hpow_ℓ hle_ℓR hmapJ ht₀_R ht₀_not_ℓ
+
 /-- Equivalence between `IsFormallySmoothNatTrans` and `IsSmallExtSmoothNatTrans`. -/
 theorem isFormallySmoothNatTrans_iff_isSmallExtSmoothNatTrans {O k : Type u} [CommRing O]
     [Field k] [Algebra O k] {F G : ArtinLocalAlg O k ⥤ Type w} (η : F ⟶ G) :
@@ -827,6 +867,7 @@ theorem isFormallySmoothNatTrans_iff_isSmallExtSmoothNatTrans {O k : Type u} [Co
     exact ⟨x', Subtype.ext (Prod.ext (congrArg (·.1.1) hx') (congrArg (·.1.2) hx'))⟩
   · obtain ⟨x', hx'⟩ := h p hp ⟨(x, y'), hxy.symm⟩
     exact ⟨x', Subtype.ext (Prod.ext (congrArg (·.1.1) hx') (congrArg (·.1.2) hx'))⟩
+
 /-- **Obstruction Presentation Bound** (Mazur 1989, §1.6, Prop. 2 and Böckle 2013, Prop. 2.2 &
 Thm. 2.4, `\label{thm:ml-sc-obstruction-presentation}` (1)). -/
 theorem finrank_relationsCotangent_le_obstruction {O k : Type u} [CommRing O] [IsNoetherianRing O]
@@ -917,6 +958,7 @@ theorem exists_span_range_eq_of_finrank_relationsCotangent_le {d₁ d₂ : ℕ}
   have hdecomp : x = y.1 + (x - y.1) := by ring
   rw [hdecomp]
   exact Submodule.add_mem_sup hy_N hdiff_mul
+
 /-- Nakayama identity: `J.spanFinrank = finrank k (RelationsCotangent O k J)`. -/
 theorem spanFinrank_eq_finrank_relationsCotangent {d : ℕ} (J : Ideal (MvPowerSeries (Fin d) O)) :
     J.spanFinrank = Module.finrank k (RelationsCotangent O k J) := by
@@ -977,6 +1019,7 @@ theorem exists_relations_span_le_obstruction {V : Type z} [AddCommGroup V] [Modu
   obtain ⟨f, hfJ, hspan⟩ := exists_span_range_eq_of_finrank_relationsCotangent_le J
     (finrank_relationsCotangent_le_obstruction O_D hO J hJ η)
   exact ⟨f, fun j ↦ hJ (hfJ j), hspan⟩
+
 /-- Explicit `Ĉ_O`-isomorphism packaging of `\label{thm:ml-sc-obstruction-presentation}` (2). -/
 theorem exists_obstruction_presentation_cnlEquiv {V : Type z} [AddCommGroup V] [Module k V]
     [Module.Finite k V] (O_D : ObstructionTheory D V) (hO : O_D.IsComplete) {d₁ : ℕ}
@@ -992,6 +1035,7 @@ theorem exists_obstruction_presentation_cnlEquiv {V : Type z} [AddCommGroup V] [
               (firstOrderMvIdeal_le_maximalIdeal O d₁)))) := by
   obtain ⟨f, hf, hspan⟩ := exists_relations_span_le_obstruction O_D hO J hJ η
   exact ⟨f, hf, hspan, ⟨presQuotientEqCNLEquiv (presMvPowerSeriesCNLAlg O k d₁) hspan⟩⟩
+
 /-- Unobstructed case (`\label{thm:ml-sc-obstruction-presentation}` (3), subsingleton): `J = ⊥`. -/
 theorem ideal_eq_bot_of_subsingleton_obstruction {V : Type z} [AddCommGroup V] [Module k V]
     [Subsingleton V] (O_D : ObstructionTheory D V) (hO : O_D.IsComplete) {d₁ : ℕ}
@@ -1004,6 +1048,7 @@ theorem ideal_eq_bot_of_subsingleton_obstruction {V : Type z} [AddCommGroup V] [
   rw [hspan, Ideal.span_eq_bot]
   rintro _ ⟨j, rfl⟩
   exact Fin.elim0 (hd0 ▸ j)
+
 /-- Canonical `CNLEquiv` `R ≃ presMvPowerSeriesCNLAlg O k d₁` when `[Subsingleton V]`. -/
 noncomputable def unobstructedQuotientCNLEquiv {V : Type z} [AddCommGroup V] [Module k V]
     [Subsingleton V] (O_D : ObstructionTheory D V) (hO : O_D.IsComplete) {d₁ : ℕ}
@@ -1015,6 +1060,7 @@ noncomputable def unobstructedQuotientCNLEquiv {V : Type z} [AddCommGroup V] [Mo
   (presQuotientEqCNLEquiv (presMvPowerSeriesCNLAlg O k d₁)
     (h₂ := bot_le) (ideal_eq_bot_of_subsingleton_obstruction O_D hO J hJ η)).trans
     (presQuotientBotCNLEquiv (presMvPowerSeriesCNLAlg O k d₁))
+
 /-- Numerical `d₂ = 0` form of `\label{thm:ml-sc-obstruction-presentation}` (3). -/
 theorem ideal_eq_bot_of_finrank_obstruction_eq_zero {V : Type z} [AddCommGroup V] [Module k V]
     [Module.Finite k V] (O_D : ObstructionTheory D V) (hO : O_D.IsComplete)
@@ -1027,6 +1073,7 @@ theorem ideal_eq_bot_of_finrank_obstruction_eq_zero {V : Type z} [AddCommGroup V
   let _ : Subsingleton V := Module.finrank_zero_iff.mp hd₂
   exact ⟨ideal_eq_bot_of_subsingleton_obstruction O_D hO J hJ η,
     ⟨unobstructedQuotientCNLEquiv O_D hO J hJ η⟩⟩
+
 /-- Intrinsic unobstructed-functor form of `\label{thm:ml-sc-obstruction-presentation}` (3). -/
 theorem ideal_eq_bot_of_isUnobstructedFunctor [IsUnobstructedFunctor D] {d₁ : ℕ}
     (J : Ideal (MvPowerSeries (Fin d₁) O)) (hJ : J ≤ firstOrderMvIdeal O d₁)
@@ -1036,6 +1083,7 @@ theorem ideal_eq_bot_of_isUnobstructedFunctor [IsUnobstructedFunctor D] {d₁ : 
   ideal_eq_bot_of_subsingleton_obstruction (V := PUnit.{1})
     (ObstructionTheory.zero D : ObstructionTheory D PUnit.{1})
     ((ObstructionTheory.isComplete_zero_iff.{u, u, u, 0} D).mpr inferInstance) J hJ η
+
 /-- Canonical `CNLEquiv` `R ≃ presMvPowerSeriesCNLAlg O k d₁` when `[IsUnobstructedFunctor D]`. -/
 noncomputable def unobstructedFunctorCNLEquiv [IsUnobstructedFunctor D] {d₁ : ℕ}
     (J : Ideal (MvPowerSeries (Fin d₁) O)) (hJ : J ≤ firstOrderMvIdeal O d₁)
@@ -1060,6 +1108,7 @@ noncomputable def maxIdealPowNatTrans :
   app _ := TypeCat.ofHom fun φ ↦
     ⟨φ.1 (MvPowerSeries.X 0), proRepFunctor_mem_maximalIdeal φ (presX_mem_maximalIdeal 0)⟩
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Isomorphism `proRepFunctor (presMvPowerSeriesCNLAlg O k 1) ≅ maxIdealDefFunctor O k`. -/
 noncomputable def maxIdealPowNatIso :
     proRepFunctor (presMvPowerSeriesCNLAlg O k 1) ≅ maxIdealDefFunctor O k where
@@ -1090,6 +1139,7 @@ theorem padic_maxIdealDefFunctor_presentation_witness (p : ℕ) [Fact p.Prime] :
         (P₁.quotient J (hJ.trans (firstOrderMvIdeal_le_maximalIdeal ℤ_[p] 1))) P₁)) :=
   ⟨Iso.isIso_hom _, fun J hJ η _ ↦
     ⟨ideal_eq_bot_of_isUnobstructedFunctor J hJ η, ⟨unobstructedFunctorCNLEquiv J hJ η⟩⟩⟩
+
 /-- Equicharacteristic unobstructed witness over `(O = k, k = k)` (`J = ⊥`). -/
 theorem field_maxIdealDefFunctor_presentation_witness (k : Type u) [Field k] :
     let P₁ := presMvPowerSeriesCNLAlg k k 1
@@ -1103,19 +1153,23 @@ theorem field_maxIdealDefFunctor_presentation_witness (k : Type u) [Field k] :
         (P₁.quotient J (hJ.trans (firstOrderMvIdeal_le_maximalIdeal k 1))) P₁)) :=
   ⟨Iso.isIso_hom _, fun J hJ η _ ↦
     ⟨ideal_eq_bot_of_isUnobstructedFunctor J hJ η, ⟨unobstructedFunctorCNLEquiv J hJ η⟩⟩⟩
+
 /-- The defining quadratic relation ideal `(X_0^2)` inside `MvPowerSeries (Fin 1) k`. -/
 noncomputable def sqZeroRelIdeal (k : Type u) [Field k] : Ideal (MvPowerSeries (Fin 1) k) :=
   Ideal.span {(MvPowerSeries.X (0 : Fin 1) : MvPowerSeries (Fin 1) k) ^ 2}
+
 /-- Inclusion `sqZeroRelIdeal k ≤ firstOrderMvIdeal k 1`. -/
 theorem sqZeroRelIdeal_le_firstOrderMvIdeal (k : Type u) [Field k] :
     sqZeroRelIdeal k ≤ firstOrderMvIdeal k 1 := by
   rw [sqZeroRelIdeal, Ideal.span_singleton_le_iff_mem, firstOrderMvIdeal_eq_map_sup_span_X_sq]
   exact Ideal.mem_sup_right
     (Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self (f := MvPowerSeries.X) 0)) 2)
+
 /-- Obstructed complete local power-series quotient `k⟦X₀⟧ ⧸ (X₀²) ∈ Ĉ_k`. -/
 noncomputable abbrev sqZeroQuotCNLAlg (k : Type u) [Field k] : CNLAlg k k :=
   (presMvPowerSeriesCNLAlg k k 1).quotient (sqZeroRelIdeal k)
     ((sqZeroRelIdeal_le_firstOrderMvIdeal k).trans (firstOrderMvIdeal_le_maximalIdeal k 1))
+
 /-- Universal morphism `proRepFunctor (sqZeroQuotCNLAlg k) ⟶ sqZeroMaxIdealDefFunctor k k`. -/
 noncomputable def sqZeroQuotNatTrans (k : Type u) [Field k] :
     proRepFunctor (sqZeroQuotCNLAlg k) ⟶ sqZeroMaxIdealDefFunctor k k where
@@ -1136,6 +1190,7 @@ noncomputable def sqZeroQuotNatTrans (k : Type u) [Field k] :
             exact Ideal.mem_span_singleton_self _
           exact (map_mul φ.1 xBar xBar).symm.trans ((congrArg φ.1 hx_sq).trans (map_zero φ.1))⟩⟩
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ ↦ Subtype.ext rfl
+
 /-- Isomorphism `proRepFunctor (sqZeroQuotCNLAlg k) ≅ sqZeroMaxIdealDefFunctor k k`. -/
 noncomputable def sqZeroQuotNatIso (k : Type u) [Field k] :
     proRepFunctor (sqZeroQuotCNLAlg k) ≅ sqZeroMaxIdealDefFunctor k k where
@@ -1176,14 +1231,17 @@ noncomputable def sqZeroQuotNatIso (k : Type u) [Field k] :
   inv_hom_id := NatTrans.ext <| funext fun _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦
     Subtype.ext <| presMvPowEvalPoint_apply_X (O := k) (k := k)
       (fun _ : Fin 1 ↦ x.1) (fun _ ↦ x.2.1) 0
+
 /-- Identification `(sqZeroQuotNatIso k).hom = sqZeroQuotNatTrans k`. -/
 @[scoped simp, grind =] theorem sqZeroQuotNatIso_hom (k : Type u) [Field k] :
     (sqZeroQuotNatIso k).hom = sqZeroQuotNatTrans k := rfl
+
 /-- `IsIso` instance on `sqZeroQuotNatTrans k`. -/
 scoped instance instIsIsoSqZeroQuotNatTrans
     (k : Type u) [Field k] : IsIso (sqZeroQuotNatTrans k) := by
   rw [← sqZeroQuotNatIso_hom]
   infer_instance
+
 /-- Sharpness of `\ref{thm:ml-sc-obstruction-presentation}` (1): `finrank = 1` on `(X₀²)`. -/
 theorem finrank_relationsCotangent_sqZeroRelIdeal (k : Type u) [Field k] :
     Module.finrank k (RelationsCotangent k k (sqZeroRelIdeal k)) = 1 := by
@@ -1212,6 +1270,7 @@ theorem finrank_relationsCotangent_sqZeroRelIdeal (k : Type u) [Field k] :
     exact not_isUnobstructedFunctor_sqZeroMaxIdealDefFunctor k k
       (isUnobstructedFunctor_of_isFormallySmoothNatTrans isoF.hom)
   omega
+
 /-- Packaged obstructed witness on `sqZeroMaxIdealDefFunctor k k` (`d₁ = 1, d₂ = 1, V = k`). -/
 theorem sqZeroMaxIdealDefFunctor_presentation_witness (k : Type u) [Field k] :
     IsIso (sqZeroQuotNatTrans k) ∧

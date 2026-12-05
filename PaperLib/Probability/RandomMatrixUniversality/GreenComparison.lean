@@ -64,9 +64,11 @@ def symmElementary (i j : n) : Matrix n n ℂ :=
 /-- Definitional expansion of `Matrix.symmElementary`. -/
 theorem symmElementary_def (i j : n) : symmElementary i j =
     if i = j then Matrix.single i i 1 else Matrix.single i j 1 + Matrix.single j i 1 := (rfl)
+
 /-- On the diagonal `i = j`, `Matrix.symmElementary i i` equals `Matrix.single i i 1`. -/
 @[simp, grind =] theorem symmElementary_self (i : n) :
     symmElementary i i = Matrix.single i i 1 := by simp [symmElementary_def]
+
 /-- Off the diagonal `i ≠ j`, `Matrix.symmElementary i j` equals `E_{ij} + E_{ji}`. -/
 @[simp, grind =] theorem symmElementary_of_ne {i j : n} (hij : i ≠ j) :
     symmElementary i j = Matrix.single i j 1 + Matrix.single j i 1 := by
@@ -93,9 +95,11 @@ def skewHermitianElementary (i j : n) : Matrix n n ℂ :=
 /-- Definitional expansion of `Matrix.skewHermitianElementary`. -/
 theorem skewHermitianElementary_def (i j : n) : skewHermitianElementary i j =
     if i = j then 0 else Complex.I • (Matrix.single i j 1 - Matrix.single j i 1) := (rfl)
+
 /-- On the diagonal `i = j`, `Matrix.skewHermitianElementary i i` vanishes. -/
 @[simp, grind =] theorem skewHermitianElementary_self (i : n) :
     skewHermitianElementary i i = 0 := by simp [skewHermitianElementary_def]
+
 /-- Off the diagonal `i ≠ j`, `Matrix.skewHermitianElementary i j` equals `i (E_{ij} - E_{ji})`. -/
 @[simp, grind =] theorem skewHermitianElementary_of_ne {i j : n} (hij : i ≠ j) :
     skewHermitianElementary i j = Complex.I • (Matrix.single i j 1 - Matrix.single j i 1) := by

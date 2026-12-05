@@ -95,6 +95,7 @@ theorem isQuasiFullyFaithful_quotientFunctor_iff (I : DGMorphismIdeal R C) :
       obtain ⟨w, _, hdw⟩ := hac X Y n hxdb_mem
         (by rw [map_sub, hdx, HomologicalComplex.d_comp_d_apply, sub_self])
       exact ⟨b + w, by rw [map_add, hdw, add_sub_cancel]⟩
+
 /-- **Acyclic Morphism Ideal Criterion for Quotient Quasi-Equivalences**: `I.quotientFunctor` is a
 quasi-equivalence if and only if `I` is acyclic. -/
 theorem isQuasiEquivalence_quotientFunctor_iff (I : DGMorphismIdeal R C) :
@@ -102,6 +103,7 @@ theorem isQuasiEquivalence_quotientFunctor_iff (I : DGMorphismIdeal R C) :
   rw [EnrichedFunctor.isQuasiEquivalence_iff_isQuasiFullyFaithful_and_essSurj,
     isQuasiFullyFaithful_quotientFunctor_iff]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, I.essSurj_mapDGHomotopyCategory_quotientFunctor⟩⟩
+
 /-- **Three-Way Equivalence for Acyclic Differential Graded Morphism Ideals**:
 `I.IsAcyclic`, `I.quotientFunctor.IsQuasiFullyFaithful`, and `I.quotientFunctor.IsQuasiEquivalence`
 are equivalent. -/
@@ -111,10 +113,12 @@ theorem tfae_isAcyclic_quotientFunctor (I : DGMorphismIdeal R C) :
   tfae_have 1 ↔ 2 := I.isQuasiFullyFaithful_quotientFunctor_iff.symm
   tfae_have 3 ↔ 1 := I.isQuasiEquivalence_quotientFunctor_iff
   tfae_finish
+
 /-- When `I` is acyclic, `H⁰(I.quotientFunctor) : H⁰(C) ⥤ H⁰(I.Quotient)` is an equivalence. -/
 theorem IsAcyclic.isEquivalence_mapDGHomotopyCategory_quotientFunctor {I : DGMorphismIdeal R C}
     (hI : I.IsAcyclic) : I.quotientFunctor.mapDGHomotopyCategory.IsEquivalence :=
   ((I.isQuasiEquivalence_quotientFunctor_iff).mpr hI).isEquivalence_mapDGHomotopyCategory
+
 /-- The **opposite differential graded morphism ideal** `I.op : DGMorphismIdeal R Cᵒᵖ`. -/
 def op (I : DGMorphismIdeal R C) : DGMorphismIdeal R Cᵒᵖ where
   hom X Y n := I.hom Y.unop X.unop n
@@ -127,9 +131,11 @@ def op (I : DGMorphismIdeal R C) : DGMorphismIdeal R Cᵒᵖ where
     rcases X with ⟨X⟩; rcases Y with ⟨Y⟩; rcases Z with ⟨Z⟩
     rw [dgComp_op (R := R) (C := C) (X := X) (Y := Y) (Z := Z) f g h, Units.smul_def]
     exact (I.hom Z X n).toAddSubgroup.zsmul_mem (I.dgComp_mem_left g (add_comm p q ▸ h) hf) _
+
 /-- Morphism submodules of `I.op` swap source and target objects in `C`. -/
 @[simp, grind =] theorem op_hom (I : DGMorphismIdeal R C) (X Y : Cᵒᵖ) (n : ℤ) :
     I.op.hom X Y n = I.hom Y.unop X.unop n := rfl
+
 /-- Inverse operation transporting a differential graded morphism ideal on `Cᵒᵖ` back to `C`. -/
 def unop (J : DGMorphismIdeal R Cᵒᵖ) : DGMorphismIdeal R C where
   hom X Y n := J.hom (Opposite.op Y) (Opposite.op X) n
@@ -156,13 +162,17 @@ def unop (J : DGMorphismIdeal R Cᵒᵖ) : DGMorphismIdeal R C where
       (J.hom (Opposite.op Z) (Opposite.op X) (p + q)).toAddSubgroup.zsmul_mem hcomp
         (q * p).negOnePow
     simpa only [smul_smul, ← Units.val_mul, Int.units_mul_self, Units.val_one, one_smul] using hsmul
+
 /-- Morphism submodules of `J.unop` swap and un-op source and target objects in `Cᵒᵖ`. -/
 @[simp, grind =] theorem unop_hom (J : DGMorphismIdeal R Cᵒᵖ) (X Y : C) (n : ℤ) :
     J.unop.hom X Y n = J.hom (Opposite.op Y) (Opposite.op X) n := rfl
+
 /-- Applying `unop` to `I.op` recovers `I`. -/
 @[simp] theorem unop_op (I : DGMorphismIdeal R C) : I.op.unop = I := rfl
+
 /-- Applying `op` to `J.unop` recovers `J`. -/
 @[simp] theorem op_unop (J : DGMorphismIdeal R Cᵒᵖ) : J.unop.op = J := rfl
+
 /-- Order isomorphism between differential graded morphism ideals of `C` and of `Cᵒᵖ`. -/
 def opOrderIso : DGMorphismIdeal R C ≃o DGMorphismIdeal R Cᵒᵖ where
   toFun := op
@@ -172,21 +182,28 @@ def opOrderIso : DGMorphismIdeal R C ≃o DGMorphismIdeal R Cᵒᵖ where
   map_rel_iff' {_ _} := by
     dsimp only [Equiv.coe_fn_mk]
     exact ⟨fun h X Y n ↦ h (Opposite.op Y) (Opposite.op X) n, fun h X Y n ↦ h Y.unop X.unop n⟩
+
 /-- Forward map of `opOrderIso` is `op`. -/
 @[simp, grind =] theorem opOrderIso_apply (I : DGMorphismIdeal R C) : opOrderIso I = I.op := rfl
+
 /-- Inverse map of `opOrderIso` is `unop`. -/
 @[simp, grind =] theorem opOrderIso_symm_apply (J : DGMorphismIdeal R Cᵒᵖ) :
     opOrderIso.symm J = J.unop := rfl
+
 /-- Opposite of the zero ideal `⊥` is `⊥`. -/
 @[simp] theorem op_bot : (⊥ : DGMorphismIdeal R C).op = ⊥ := opOrderIso.map_bot
+
 /-- Opposite of the improper ideal `⊤` is `⊤`. -/
 @[simp] theorem op_top : (⊤ : DGMorphismIdeal R C).op = ⊤ := opOrderIso.map_top
+
 /-- Opposite distributes over binary infima of morphism ideals. -/
 @[simp] theorem op_inf (I J : DGMorphismIdeal R C) : (I ⊓ J).op = I.op ⊓ J.op :=
   opOrderIso.map_inf I J
+
 /-- Opposite distributes over binary suprema of morphism ideals. -/
 @[simp] theorem op_sup (I J : DGMorphismIdeal R C) : (I ⊔ J).op = I.op ⊔ J.op :=
   opOrderIso.map_sup I J
+
 /-- Taking the opposite ideal preserves and reflects acyclicity. -/
 @[simp↓, grind =] theorem isAcyclic_op_iff (I : DGMorphismIdeal R C) :
     I.op.IsAcyclic ↔ I.IsAcyclic := by
@@ -205,14 +222,17 @@ variable {P : C → Prop}
     rintro _ _ rfl rfl g hg; rw [eq_of_heq hg]
   exact hgen _ _ (DGFullSubcategory.inclusion_obj R X) (DGFullSubcategory.inclusion_obj R Y)
     _ (DGFullSubcategory.inclusion_dgMap_heq (R := R) (P := P) f)
+
 /-- Restriction along `DGFullSubcategory.inclusion` preserves `⊥`. -/
 @[simp] theorem comap_inclusion_bot :
     comap (DGFullSubcategory.inclusion (R := R) (P := P)) ⊥ = ⊥ :=
   DGMorphismIdeal.ext <| funext fun X ↦ funext fun Y ↦ funext fun n ↦ comap_inclusion_hom ⊥ X Y n
+
 /-- Restriction along `DGFullSubcategory.inclusion` preserves `⊤`. -/
 @[simp] theorem comap_inclusion_top :
     comap (DGFullSubcategory.inclusion (R := R) (P := P)) ⊤ = ⊤ :=
   DGMorphismIdeal.ext <| funext fun X ↦ funext fun Y ↦ funext fun n ↦ comap_inclusion_hom ⊤ X Y n
+
 /-- Restriction along `DGFullSubcategory.inclusion` preserves arbitrary infima `sInf`. -/
 @[simp] theorem comap_inclusion_sInf (S : Set (DGMorphismIdeal R C)) :
     comap (DGFullSubcategory.inclusion (R := R) (P := P)) (sInf S) =
@@ -220,6 +240,7 @@ variable {P : C → Prop}
   refine DGMorphismIdeal.ext <| funext fun X ↦ funext fun Y ↦ funext fun n ↦ ?_
   rw [comap_inclusion_hom, sInf_hom, sInf_hom, iInf_image]
   exact iInf_congr fun I ↦ iInf_congr fun _ ↦ (comap_inclusion_hom I X Y n).symm
+
 /-- Restriction along `DGFullSubcategory.inclusion` preserves arbitrary suprema `sSup`. -/
 @[simp] theorem comap_inclusion_sSup (S : Set (DGMorphismIdeal R C)) :
     comap (DGFullSubcategory.inclusion (R := R) (P := P)) (sSup S) =
@@ -227,6 +248,7 @@ variable {P : C → Prop}
   refine DGMorphismIdeal.ext <| funext fun X ↦ funext fun Y ↦ funext fun n ↦ ?_
   rw [comap_inclusion_hom, sSup_hom, sSup_hom, iSup_image]
   exact iSup_congr fun I ↦ iSup_congr fun _ ↦ (comap_inclusion_hom I X Y n).symm
+
 /-- Restricting an acyclic differential graded morphism ideal to `DGFullSubcategory P` preserves
 acyclicity. -/
 theorem IsAcyclic.comap_inclusion {I : DGMorphismIdeal R C} (hI : I.IsAcyclic) :
@@ -252,10 +274,12 @@ private noncomputable def uliftSingleObjData {R A : Type v} [CommRing R] [Ring A
   comp_assoc hpq hqr h f g k := dgComp_assoc R f g k hpq hqr h
   id_comp g := dgId_dgComp R g
   comp_id f := dgComp_dgId R f
+
 private noncomputable instance instDGCategoryULiftSingleObj {R A : Type v} [CommRing R] [Ring A]
     [Algebra R A] {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {d : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 d) : DGCategory R (ULift.{v} (DGSingleObj hA)) :=
   (uliftSingleObjData hA).toDGCategory
+
 private noncomputable def uliftSingleObjIdealIso {R A : Type v} [CommRing R] [Ring A]
     [Algebra R A] {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {d : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 d) :
@@ -300,6 +324,7 @@ private noncomputable def uliftSingleObjIdealIso {R A : Type v} [CommRing R] [Ri
     obtain rfl : X = DGSingleObj.star hA := Subsingleton.elim _ _
     obtain rfl : Y = DGSingleObj.star hA := Subsingleton.elim _ _
     exact h ⟨DGSingleObj.star hA⟩ ⟨DGSingleObj.star hA⟩ n
+
 private lemma isAcyclic_uliftSingleObjIdealIso_iff {R A : Type v} [CommRing R] [Ring A]
     [Algebra R A] {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {d : A →ₗ[R] A}
     {hA : IsDGAlgebra 𝒜 d} (I : DGMorphismIdeal R (DGSingleObj hA)) :
@@ -309,6 +334,7 @@ private lemma isAcyclic_uliftSingleObjIdealIso_iff {R A : Type v} [CommRing R] [
   obtain rfl : X = DGSingleObj.star hA := Subsingleton.elim _ _
   obtain rfl : Y = DGSingleObj.star hA := Subsingleton.elim _ _
   exact hac ⟨DGSingleObj.star hA⟩ ⟨DGSingleObj.star hA⟩ n hf hdf
+
 private lemma uliftSingleObjIdeal_ne_bot_and_ne_top {R A : Type v} [CommRing R] [Ring A]
     [Algebra R A] {𝒜 : ℤ → Submodule R A} [GradedAlgebra 𝒜] {d : A →ₗ[R] A}
     (hA : IsDGAlgebra 𝒜 d) {J : TwoSidedIdeal A} (hJ : IsDGIdeal 𝒜 d J)
@@ -319,6 +345,7 @@ private lemma uliftSingleObjIdeal_ne_bot_and_ne_top {R A : Type v} [CommRing R] 
   refine ⟨fun heq ↦ hbot (le_bot_iff.mp ?_), fun heq ↦ htop (top_le_iff.mp ?_)⟩
   · exact (e.le_iff_le (x := ⟨J, hJ⟩) (y := ⟨⊥, IsDGIdeal.bot⟩)).mp (heq.le.trans bot_le)
   · exact (e.le_iff_le (x := ⟨⊤, IsDGIdeal.top⟩) (y := ⟨J, hJ⟩)).mp (le_top.trans heq.ge)
+
 /-- Over any nontrivial commutative ring `R`, there exists a differential graded category `C` over
 `R` and a proper nonzero (`I ≠ ⊥ ∧ I ≠ ⊤`) acyclic differential graded morphism ideal `I` of `C`. -/
 theorem exists_proper_nontrivial_isAcyclic_dgMorphismIdeal (R : Type v) [CommRing R]
@@ -333,6 +360,7 @@ theorem exists_proper_nontrivial_isAcyclic_dgMorphismIdeal (R : Type v) [CommRin
     uliftSingleObjIdealIso hA ((DGSingleObj.dgMorphismIdealOrderIso hA).symm ⟨J, hJ⟩),
     hbot, htop, ?_⟩
   rwa [isAcyclic_uliftSingleObjIdealIso_iff, DGSingleObj.isAcyclic_dgMorphismIdealOrderIso_symm_iff]
+
 /-- Over any nontrivial commutative ring `R`, there exists a differential graded category `C` over
 `R` and a proper nonzero (`I ≠ ⊥ ∧ I ≠ ⊤`) differential graded morphism ideal `I` of `C` that is
 not acyclic (`¬ I.IsAcyclic`). -/

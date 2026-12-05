@@ -131,8 +131,10 @@ section MollificationAndIBP
 
 private noncomputable abbrev kpBump (n : ℕ) : ContDiffBump (0 : E₂) :=
   ContDiffBump.shrinking one_pos n
+
 private abbrev kpMoll (n : ℕ) (g : E₂ → ℝ) : E₂ → ℝ :=
   (kpBump n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] g
+
 private lemma lsmul_flip_eq :
     (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ).flip =
       ContinuousLinearMap.lsmul ℝ ℝ := by ext; simp
@@ -294,13 +296,18 @@ private lemma integral_mul_mul_fderiv_eq_neg_half {a u : E₂ → ℝ}
   linarith
 
 private noncomputable def kpCutoffBump : ContDiffBump (0 : E₂) := ⟨1, 2, one_pos, one_lt_two⟩
+
 private def kpRadialCutoff (R : ℝ) (z : E₂) : ℝ := kpCutoffBump (R⁻¹ • z)
+
 private lemma kpRadialCutoff_contDiff (R : ℝ) : ContDiff ℝ ∞ (kpRadialCutoff R) :=
   kpCutoffBump.contDiff.comp (contDiff_id.const_smul R⁻¹)
+
 private lemma kpRadialCutoff_hasCompactSupport {R : ℝ} (hR : 0 < R) :
     HasCompactSupport (kpRadialCutoff R) :=
   kpCutoffBump.hasCompactSupport.comp_smul (inv_ne_zero hR.ne')
+
 private lemma kpRadialCutoff_nonneg (R : ℝ) (z : E₂) : 0 ≤ kpRadialCutoff R z := kpCutoffBump.nonneg
+
 private lemma kpRadialCutoff_le_one (R : ℝ) (z : E₂) : kpRadialCutoff R z ≤ 1 := kpCutoffBump.le_one
 
 private lemma kpRadialCutoff_eq_one {R : ℝ} (hR : 0 < R) {z : E₂} (hz : ‖z‖ ≤ R) :

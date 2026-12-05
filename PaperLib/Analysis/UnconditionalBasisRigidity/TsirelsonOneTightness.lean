@@ -215,6 +215,7 @@ end SubsequenceL1Failure
 section GridAndMoments
 
 private def totGridScalar (L : ℕ) (q : Fin L) : ℝ := -1 + (2 * (q.1 : ℝ) + 1) / (L : ℝ)
+
 private def totGridBucket {L : ℕ} (hL : 1 ≤ L) (x : ℝ) : Fin L :=
   ⟨min (L - 1) ⌊(x + 1) * (L : ℝ) / 2⌋₊, by omega⟩
 
@@ -827,19 +828,26 @@ private def kpBlockState (C₁ : ℝ) : ℕ → ℕ × ℕ × ℝ × ℝ
     (max (prev.1 + prev.2.1) sz, sz, lam, max prev.2.2.2 ((2 : ℝ) ^ (k + 3) * (sz : ℝ)))
 
 private def kpStart (C₁ : ℝ) (k : ℕ) : ℕ := (kpBlockState C₁ k).1
+
 private def kpSz (C₁ : ℝ) (k : ℕ) : ℕ := (kpBlockState C₁ k).2.1
+
 private def kpLam (C₁ : ℝ) (k : ℕ) : ℝ := (kpBlockState C₁ k).2.2.1
+
 private def kpMaxAfter (C₁ : ℝ) (k : ℕ) : ℝ := (kpBlockState C₁ k).2.2.2
 
 private lemma one_le_kpSz (C₁ : ℝ) (k : ℕ) : 1 ≤ kpSz C₁ k := by
   cases k <;> simp [kpSz, kpBlockState]
+
 private lemma kpSz_le_kpStart (C₁ : ℝ) (k : ℕ) : kpSz C₁ k ≤ kpStart C₁ k := by
   cases k <;> [exact le_rfl; exact le_max_right _ _]
+
 private lemma kpEnd_le_kpStart_succ (C₁ : ℝ) (k : ℕ) :
     kpStart C₁ k + kpSz C₁ k ≤ kpStart C₁ (k + 1) := le_max_left _ _
+
 private lemma kpStart_strictMono (C₁ : ℝ) : StrictMono (kpStart C₁) :=
   strictMono_nat_of_lt_succ fun k ↦ by
     have := one_le_kpSz C₁ k; have := kpEnd_le_kpStart_succ C₁ k; omega
+
 private lemma kpEnd_mono (C₁ : ℝ) {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     kpStart C₁ k₁ + kpSz C₁ k₁ ≤ kpStart C₁ k₂ + kpSz C₁ k₂ := by
   induction h with

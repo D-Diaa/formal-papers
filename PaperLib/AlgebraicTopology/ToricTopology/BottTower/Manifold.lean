@@ -344,10 +344,12 @@ lemma gaugeCoeff_eq_one_of_eq_one (B : GeneralizedBottTower h)
 def bottAffineCoordRaw (B : GeneralizedBottTower h) (k : ∀ i : Fin h, Fin (B.fiberDim i + 1))
     (w : ∀ i : Fin h, Fin (B.fiberDim i + 1) → ℂ) : BottModelSpace B :=
   fun i j ↦ torusActionRaw B (gaugeCoeff B k w) w i ((k i).succAbove j)
+
 lemma bottAffineCoordRaw_def (B : GeneralizedBottTower h) (k : ∀ i : Fin h, Fin (B.fiberDim i + 1))
     (w : ∀ i : Fin h, Fin (B.fiberDim i + 1) → ℂ) (i : Fin h) (j : Fin (B.fiberDim i)) :
     bottAffineCoordRaw B k w i j = torusActionRaw B (gaugeCoeff B k w) w i ((k i).succAbove j) := by
   rfl
+
 lemma bottAffineCoordRaw_torusActionRaw (B : GeneralizedBottTower h)
     (k : ∀ i : Fin h, Fin (B.fiberDim i + 1)) {g : Fin h → ℂ} (hg : ∀ i, g i ≠ 0)
     (w : ∀ i : Fin h, Fin (B.fiberDim i + 1) → ℂ) :
@@ -357,20 +359,25 @@ lemma bottAffineCoordRaw_torusActionRaw (B : GeneralizedBottTower h)
     ext l; rw [gaugeCoeff_torusActionRaw B k hg w l, mul_comm, ← mul_assoc,
       mul_inv_cancel₀ (hg l), one_mul]
   rw [hmul]
+
 /-- Insert `1` at coordinate `k i` in each stage of an affine coordinate tuple `z`. -/
 def insertRaw (B : GeneralizedBottTower h) (k : ∀ i : Fin h, Fin (B.fiberDim i + 1))
     (z : BottModelSpace B) (i : Fin h) : Fin (B.fiberDim i + 1) → ℂ :=
   Fin.insertNth (α := fun _ ↦ ℂ) (k i) 1 (z i)
+
 lemma insertRaw_def (B : GeneralizedBottTower h) (k : ∀ i : Fin h, Fin (B.fiberDim i + 1))
     (z : BottModelSpace B) (i : Fin h) :
     insertRaw B k z i = Fin.insertNth (α := fun _ ↦ ℂ) (k i) 1 (z i) := by rfl
+
 @[simp] lemma insertRaw_self (B : GeneralizedBottTower h) (k : ∀ i : Fin h, Fin (B.fiberDim i + 1))
     (z : BottModelSpace B) (i : Fin h) : insertRaw B k z i (k i) = 1 :=
   Fin.insertNth_apply_same (α := fun _ ↦ ℂ) (k i) 1 (z i)
+
 @[simp] lemma insertRaw_succAbove (B : GeneralizedBottTower h)
     (k : ∀ i : Fin h, Fin (B.fiberDim i + 1)) (z : BottModelSpace B) (i : Fin h)
     (j : Fin (B.fiberDim i)) : insertRaw B k z i ((k i).succAbove j) = z i j :=
   Fin.insertNth_apply_succAbove (α := fun _ ↦ ℂ) (k i) 1 (z i) j
+
 /-- Affine chart domain `bottAffineOpen B k` where coordinate `k i` is nonzero in every stage. -/
 def bottAffineOpen (B : GeneralizedBottTower h)
     (k : ∀ i : Fin h, Fin (B.fiberDim i + 1)) : Set (GeneralizedBottManifold B) :=

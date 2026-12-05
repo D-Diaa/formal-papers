@@ -58,20 +58,25 @@ private lemma clm_id_pow (n : ℕ) :
     (ContinuousLinearMap.id ℝ X) ^ n = ContinuousLinearMap.id ℝ X := by induction n with
   | zero => rw [pow_zero, ContinuousLinearMap.one_def]
   | succ k ih => rw [pow_succ', ih, ContinuousLinearMap.mul_def, ContinuousLinearMap.id_comp]
+
 /-- Lax–Richtmyer stability of `E_h` on `[0, T]` for step sizes `h ∈ (0, h₀]`. -/
 def IsLaxRichtmyerStable (E_h : ℝ → X →L[ℝ] X) (h₀ T : ℝ) : Prop :=
   ∃ K ≥ 0, ∀ h ∈ Set.Ioc 0 h₀, ∀ n : ℕ, (n : ℝ) * h ≤ T → ‖(E_h h) ^ n‖ ≤ K
+
 /-- Definitional equality unfolding `IsLaxRichtmyerStable`. -/
 lemma isLaxRichtmyerStable_def (E_h : ℝ → X →L[ℝ] X) (h₀ T : ℝ) : IsLaxRichtmyerStable E_h h₀ T =
     (∃ K ≥ 0, ∀ h ∈ Set.Ioc 0 h₀, ∀ n : ℕ, (n : ℝ) * h ≤ T → ‖(E_h h) ^ n‖ ≤ K) := rfl
+
 /-- Characterization of `IsLaxRichtmyerStable` via uniform power bounds on `(0, h₀]` up to `T`. -/
 @[simp, grind =] lemma isLaxRichtmyerStable_iff {E_h : ℝ → X →L[ℝ] X} {h₀ T : ℝ} :
     IsLaxRichtmyerStable E_h h₀ T ↔
       ∃ K ≥ 0, ∀ h ∈ Set.Ioc 0 h₀, ∀ n : ℕ, (n : ℝ) * h ≤ T → ‖(E_h h) ^ n‖ ≤ K := Iff.rfl
+
 /-- Positive witness: the constant identity evolution `E_h h = id` is Lax–Richtmyer stable. -/
 theorem isLaxRichtmyerStable_id (h₀ T : ℝ) :
     IsLaxRichtmyerStable (fun _ : ℝ ↦ ContinuousLinearMap.id ℝ X) h₀ T :=
   ⟨1, zero_le_one, fun _ _ n _ ↦ by rw [clm_id_pow]; exact ContinuousLinearMap.norm_id_le⟩
+
 /-- Negative separation witness: on nontrivial `X`, `E_h h = 2 • id` is Lax–Richtmyer unstable. -/
 theorem not_isLaxRichtmyerStable_two_smul_id [Nontrivial X] {h₀ T : ℝ} (hh₀ : 0 < h₀) (hT : 0 < T) :
     ¬ IsLaxRichtmyerStable (fun _ : ℝ ↦ (2 : ℝ) • ContinuousLinearMap.id ℝ X) h₀ T := by
@@ -98,12 +103,14 @@ private lemma id_realOperator_apply (t : ℝ) (x : X) :
   rcases le_or_gt t 0 with ht | ht
   · exact (StronglyContinuousSemigroup.id X).realOperator_of_nonpos_apply ht x
   · rw [← Real.coe_toNNReal t ht.le, realOperator_coe, id_apply_apply]
+
 private lemma realOperator_natCast_mul (E : StronglyContinuousSemigroup X) {h : ℝ} (hh : 0 ≤ h)
     (n : ℕ) : E.realOperator ((n : ℝ) * h) = (E.realOperator h) ^ n := by
   have hh_coe : (h.toNNReal : ℝ) = h := Real.coe_toNNReal h hh
   have hnh_coe : (((n : ℝ≥0) * h.toNNReal : ℝ≥0) : ℝ) = (n : ℝ) * h := by
     rw [NNReal.coe_mul, NNReal.coe_natCast, hh_coe]
   rw [← hnh_coe, E.realOperator_coe, E.map_natCast_mul, ← E.realOperator_coe, hh_coe]
+
 private lemma pow_apply_sub_realOperator_eq_sum (E : StronglyContinuousSemigroup X) (Φ : X →L[ℝ] X)
     {h : ℝ} (hh : 0 ≤ h) (n : ℕ) (u : X) :
     (Φ ^ n) u - E.realOperator ((n : ℝ) * h) u = ∑ m ∈ Finset.range n,
@@ -122,46 +129,55 @@ private lemma pow_apply_sub_realOperator_eq_sum (E : StronglyContinuousSemigroup
       congr 2; push_cast; ring
     rw [hsum, show n + 1 - 1 - n = 0 by omega, pow_zero, ContinuousLinearMap.one_def,
       ContinuousLinearMap.id_apply, sub_apply, hstep, map_sub, pow_succ', mul_apply_eq_comp]; abel
+
 /-- Trajectory consistency of `E_h` with `E` on `[0, T]` along `D ⊆ X`. -/
 def IsConsistentOn (E : StronglyContinuousSemigroup X) (E_h : ℝ → X →L[ℝ] X) (D : Set X)
     (h₀ T : ℝ) : Prop :=
   ∀ v ∈ D, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀, ∀ h ∈ Set.Ioc 0 δ, ∀ t ∈ Set.Icc 0 T,
     ‖(E_h h - E.realOperator h) (E.realOperator t v)‖ ≤ ε * h
+
 /-- Definitional equality unfolding `IsConsistentOn`. -/
 lemma isConsistentOn_def (E : StronglyContinuousSemigroup X) (E_h : ℝ → X →L[ℝ] X) (D : Set X)
     (h₀ T : ℝ) : E.IsConsistentOn E_h D h₀ T = (∀ v ∈ D, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀,
       ∀ h ∈ Set.Ioc 0 δ, ∀ t ∈ Set.Icc 0 T,
         ‖(E_h h - E.realOperator h) (E.realOperator t v)‖ ≤ ε * h) := rfl
+
 /-- Characterization of `IsConsistentOn` via local $o(h)$ trajectory defects along `D`. -/
 @[simp, grind =] lemma isConsistentOn_iff {E : StronglyContinuousSemigroup X}
     {E_h : ℝ → X →L[ℝ] X} {D : Set X} {h₀ T : ℝ} : E.IsConsistentOn E_h D h₀ T ↔
       ∀ v ∈ D, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀, ∀ h ∈ Set.Ioc 0 δ, ∀ t ∈ Set.Icc 0 T,
         ‖(E_h h - E.realOperator h) (E.realOperator t v)‖ ≤ ε * h := Iff.rfl
+
 /-- Uniform-in-time Lax–Richtmyer convergence of `E_h` to `E` on `[0, T]`. -/
 def IsLaxRichtmyerConvergent (E : StronglyContinuousSemigroup X) (E_h : ℝ → X →L[ℝ] X)
     (h₀ T : ℝ) : Prop :=
   ∀ u : X, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀, ∀ h ∈ Set.Ioc 0 δ, ∀ n : ℕ, (n : ℝ) * h ≤ T →
     ‖((E_h h) ^ n) u - E.realOperator ((n : ℝ) * h) u‖ ≤ ε
+
 /-- Definitional equality unfolding `IsLaxRichtmyerConvergent`. -/
 lemma isLaxRichtmyerConvergent_def (E : StronglyContinuousSemigroup X) (E_h : ℝ → X →L[ℝ] X)
     (h₀ T : ℝ) : E.IsLaxRichtmyerConvergent E_h h₀ T = (∀ u : X, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀,
       ∀ h ∈ Set.Ioc 0 δ, ∀ n : ℕ, (n : ℝ) * h ≤ T →
         ‖((E_h h) ^ n) u - E.realOperator ((n : ℝ) * h) u‖ ≤ ε) := rfl
+
 /-- Characterization of `IsLaxRichtmyerConvergent` via uniform-in-time convergence on `[0, T]`. -/
 @[simp, grind =] lemma isLaxRichtmyerConvergent_iff {E : StronglyContinuousSemigroup X}
     {E_h : ℝ → X →L[ℝ] X} {h₀ T : ℝ} : E.IsLaxRichtmyerConvergent E_h h₀ T ↔
       ∀ u : X, ∀ ε > 0, ∃ δ ∈ Set.Ioc 0 h₀, ∀ h ∈ Set.Ioc 0 δ, ∀ n : ℕ, (n : ℝ) * h ≤ T →
         ‖((E_h h) ^ n) u - E.realOperator ((n : ℝ) * h) u‖ ≤ ε := Iff.rfl
+
 /-- Positive witness: `E.realOperator` is consistent with `E` along every `D ⊆ X` when `0 < h₀`. -/
 theorem isConsistentOn_realOperator (E : StronglyContinuousSemigroup X) (D : Set X) {h₀ : ℝ}
     (hh₀ : 0 < h₀) (T : ℝ) : E.IsConsistentOn E.realOperator D h₀ T :=
   fun _ _ _ hε ↦ ⟨h₀, ⟨hh₀, le_rfl⟩, fun h hh _ _ ↦ by
     rw [sub_self, zero_apply, norm_zero]; exact mul_nonneg hε.le hh.1.le⟩
+
 /-- Positive witness: `E.realOperator` is Lax–Richtmyer convergent to `E` when `0 < h₀`. -/
 theorem isLaxRichtmyerConvergent_realOperator (E : StronglyContinuousSemigroup X) {h₀ : ℝ}
     (hh₀ : 0 < h₀) (T : ℝ) : E.IsLaxRichtmyerConvergent E.realOperator h₀ T :=
   fun _ _ hε ↦ ⟨h₀, ⟨hh₀, le_rfl⟩, fun h hh n _ ↦ by
     rw [← E.realOperator_natCast_mul hh.1.le n, sub_self, norm_zero]; exact hε.le⟩
+
 /-- Negative separation witness: on nontrivial `X`, `E_h h = 2 • id` is inconsistent with `id X`. -/
 theorem not_isConsistentOn_id_two_smul_id [Nontrivial X] {h₀ T : ℝ} (hh₀ : 0 < h₀) (hT : 0 ≤ T) :
     ¬ (StronglyContinuousSemigroup.id X).IsConsistentOn
@@ -176,6 +192,7 @@ theorem not_isConsistentOn_id_two_smul_id [Nontrivial X] {h₀ T : ℝ} (hh₀ :
   have h_half : ‖v‖ / (2 * h₀) * δ ≤ ‖v‖ / 2 :=
     (mul_le_mul_of_nonneg_left hδ_le h_coeff).trans_eq (by field_simp [hh₀.ne'])
   linarith [h_est.trans h_half]
+
 /-- Negative separation witness: on nontrivial `X`, `E_h h = 2 • id` fails to converge to `id X`. -/
 theorem not_isLaxRichtmyerConvergent_id_two_smul_id [Nontrivial X] (h₀ : ℝ) {T : ℝ} (hT : 0 < T) :
     ¬ (StronglyContinuousSemigroup.id X).IsLaxRichtmyerConvergent
@@ -198,6 +215,7 @@ theorem isLaxRichtmyerStable_realOperator (E : StronglyContinuousSemigroup X) (h
     mul_nonneg (zero_le_one.trans hb.one_le) (Real.exp_nonneg _), fun h hh n hnT ↦ ?_⟩
   rw [← E.realOperator_natCast_mul hh.1.le n]; exact hb.norm_le_mul_exp_max_zero_mul_of_le
     (mul_nonneg (Nat.cast_nonneg n) hh.1.le) (hnT.trans (le_max_left T 0))
+
 private lemma isLaxRichtmyerConvergent_of_isLaxRichtmyerStable {E : StronglyContinuousSemigroup X}
     {E_h : ℝ → X →L[ℝ] X} {D : Set X} {h₀ T : ℝ} (hT : 0 < T) (hD : Dense D)
     (h_cons : E.IsConsistentOn E_h D h₀ T) (h_stab : IsLaxRichtmyerStable E_h h₀ T) :
@@ -244,6 +262,7 @@ private lemma isLaxRichtmyerConvergent_of_isLaxRichtmyerStable {E : StronglyCont
     rw [show ‖(E_h h) ^ n‖ * ‖u - v‖ + ‖E.realOperator ((n : ℝ) * h)‖ * ‖u - v‖ =
       (‖(E_h h) ^ n‖ + ‖E.realOperator ((n : ℝ) * h)‖) * ‖u - v‖ by ring]; gcongr
   exact (add_le_add_left h_uv _).trans_eq (by field_simp [hKM_pos.ne']; ring)
+
 private lemma IsLaxRichtmyerConvergent.isLaxRichtmyerStable {E : StronglyContinuousSemigroup X}
     {E_h : ℝ → X →L[ℝ] X} {h₀ T : ℝ}
     (h_bdd : ∀ δ ∈ Set.Ioc 0 h₀, ∃ B ≥ 0, ∀ h ∈ Set.Icc δ h₀, ‖E_h h‖ ≤ B)
@@ -277,6 +296,7 @@ private lemma IsLaxRichtmyerConvergent.isLaxRichtmyerStable {E : StronglyContinu
   obtain ⟨C', hC'⟩ := banach_steinhaus (g := fun i : Idx ↦ (E_h i.1.1) ^ i.1.2) h_ptwise
   exact ⟨max C' 0, le_max_right _ _, fun h hh n hnT ↦
     (hC' ⟨(h, n), hh, hnT⟩).trans (le_max_left _ _)⟩
+
 /-- **Lax–Richtmyer Equivalence Theorem** on a Banach space `X` (`0 < T`). -/
 theorem isLaxRichtmyerConvergent_iff_isLaxRichtmyerStable (E : StronglyContinuousSemigroup X)
     {E_h : ℝ → X →L[ℝ] X} {D : Set X} {h₀ T : ℝ} (hT : 0 < T)
@@ -293,20 +313,26 @@ end TauCeti.Semigroups
 section HartenRusanovTVD
 /-- Summability of forward differences `j ↦ |u (j + 1) - u j|` on `ℤ`. -/
 def HasBoundedDiscreteTV (u : ℤ → ℝ) : Prop := Summable fun j : ℤ ↦ |u (j + 1) - u j|
+
 /-- Definitional equality unfolding `HasBoundedDiscreteTV`. -/
 lemma hasBoundedDiscreteTV_def (u : ℤ → ℝ) :
     HasBoundedDiscreteTV u = Summable (fun j : ℤ ↦ |u (j + 1) - u j|) := rfl
+
 /-- Characterization of `HasBoundedDiscreteTV` as summability of forward differences on `ℤ`. -/
 @[simp, grind =] lemma hasBoundedDiscreteTV_iff {u : ℤ → ℝ} :
     HasBoundedDiscreteTV u ↔ Summable fun j : ℤ ↦ |u (j + 1) - u j| := Iff.rfl
+
 /-- Discrete total variation `∑' j : ℤ, |u (j + 1) - u j|` of `u : ℤ → ℝ`. -/
 def discreteTotalVariation (u : ℤ → ℝ) : ℝ := ∑' j : ℤ, |u (j + 1) - u j|
+
 /-- Definitional unfolding of `discreteTotalVariation`. -/
 lemma discreteTotalVariation_def (u : ℤ → ℝ) :
     discreteTotalVariation u = ∑' j : ℤ, |u (j + 1) - u j| := rfl
+
 /-- Constant sequences on `ℤ` have zero discrete total variation. -/
 @[simp] theorem discreteTotalVariation_const (c : ℝ) :
     discreteTotalVariation (fun _ : ℤ ↦ c) = 0 := by simp [discreteTotalVariation]
+
 /-- Positive witness: the discrete Heaviside step on `ℤ` satisfies `HasBoundedDiscreteTV`. -/
 theorem hasBoundedDiscreteTV_unitStep :
     HasBoundedDiscreteTV (fun j : ℤ ↦ if 0 ≤ j then (1 : ℝ) else 0) :=
@@ -315,6 +341,7 @@ theorem hasBoundedDiscreteTV_unitStep :
     by_cases h0 : 0 ≤ j
     · simp [h0, show 0 ≤ j + 1 by omega]
     · simp [h0, show ¬ 0 ≤ j + 1 by omega]
+
 /-- Nontrivial total-variation witness: the discrete Heaviside step on `ℤ` has variation `1`. -/
 theorem discreteTotalVariation_unitStep :
     discreteTotalVariation (fun j : ℤ ↦ if 0 ≤ j then (1 : ℝ) else 0) = 1 := by
@@ -324,12 +351,14 @@ theorem discreteTotalVariation_unitStep :
     by_cases h0 : 0 ≤ j
     · simp [h0, show 0 ≤ j + 1 by omega]
     · simp [h0, show ¬ 0 ≤ j + 1 by omega]
+
 /-- Positive witness: the indicator of `0` on `ℤ` satisfies `HasBoundedDiscreteTV`. -/
 theorem hasBoundedDiscreteTV_indicator_zero :
     HasBoundedDiscreteTV (fun j : ℤ ↦ if j = 0 then (1 : ℝ) else 0) :=
   summable_of_ne_finset_zero (s := {(-1 : ℤ), 0}) fun j hj ↦ by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
     simp [hj.2, show j + 1 ≠ 0 by omega]
+
 /-- Nontrivial total-variation witness: the indicator of `0` on `ℤ` has variation `2`. -/
 theorem discreteTotalVariation_indicator_zero :
     discreteTotalVariation (fun j : ℤ ↦ if j = 0 then (1 : ℝ) else 0) = 2 := by
@@ -338,37 +367,46 @@ theorem discreteTotalVariation_indicator_zero :
   · intro j hj
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj
     simp [hj.2, show j + 1 ≠ 0 by omega]
+
 /-- Negative separation witness: `j ↦ (j : ℝ)` does not have bounded discrete total variation. -/
 theorem not_hasBoundedDiscreteTV_intCast : ¬ HasBoundedDiscreteTV (fun j : ℤ ↦ (j : ℝ)) := by
   rw [hasBoundedDiscreteTV_iff, show (fun j : ℤ ↦ |((j + 1 : ℤ) : ℝ) - (j : ℝ)|) =
     fun _ : ℤ ↦ (1 : ℝ) by ext j; push_cast; simp]
   intro h; have hnat : Summable (fun _ : ℕ ↦ (1 : ℝ)) := h.comp_injective Int.ofNat_injective
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hnat.tendsto_atTop_zero)
+
 /-- Conservative finite-volume step on `ℤ` with mesh ratio `lam` and numerical flux `fHat`. -/
 def conservativeFVStep (lam : ℝ) (fHat : ℝ → ℝ → ℝ) (u : ℤ → ℝ) (j : ℤ) : ℝ :=
   u j - lam * (fHat (u j) (u (j + 1)) - fHat (u (j - 1)) (u j))
+
 /-- Definitional unfolding of `conservativeFVStep`. -/
 lemma conservativeFVStep_def (lam : ℝ) (fHat : ℝ → ℝ → ℝ) (u : ℤ → ℝ) :
     conservativeFVStep lam fHat u =
       fun j : ℤ ↦ u j - lam * (fHat (u j) (u (j + 1)) - fHat (u (j - 1)) (u j)) := rfl
+
 /-- Pointwise evaluation of `conservativeFVStep` at cell index `j : ℤ`. -/
 @[simp, grind =] lemma conservativeFVStep_apply (lam : ℝ) (fHat : ℝ → ℝ → ℝ) (u : ℤ → ℝ)
     (j : ℤ) : conservativeFVStep lam fHat u j =
       u j - lam * (fHat (u j) (u (j + 1)) - fHat (u (j - 1)) (u j)) := rfl
+
 /-- Rusanov / local Lax–Friedrichs flux `(1 / 2) * (f uL + f uR) - (α / 2) * (uR - uL)`. -/
 def rusanovFlux (f : ℝ → ℝ) (α uL uR : ℝ) : ℝ := (1 / 2 : ℝ) * (f uL + f uR) - (α / 2) * (uR - uL)
+
 /-- Definitional unfolding of `rusanovFlux`. -/
 lemma rusanovFlux_def (f : ℝ → ℝ) (α uL uR : ℝ) :
     rusanovFlux f α uL uR = (1 / 2 : ℝ) * (f uL + f uR) - (α / 2) * (uR - uL) := rfl
+
 /-- Diagonal consistency of the Rusanov flux: `rusanovFlux f α w w = f w`. -/
 @[simp, grind =] theorem rusanovFlux_diag (f : ℝ → ℝ) (α w : ℝ) : rusanovFlux f α w w = f w := by
   rw [rusanovFlux_def]; ring
+
 /-- Every sequence `u ∈ ℓ¹(ℤ)` (`lp (fun _ : ℤ ↦ ℝ) 1`) satisfies `HasBoundedDiscreteTV u`. -/
 theorem lp.hasBoundedDiscreteTV (u : lp (fun _ : ℤ ↦ ℝ) 1) : HasBoundedDiscreteTV u := by
   have hu_sum : Summable (fun j : ℤ ↦ |u j|) := by
     simpa using (lp.memℓp u).summable (by simp : 0 < (1 : ℝ≥0∞).toReal)
   exact (((Equiv.addRight (1 : ℤ)).summable_iff.mpr hu_sum).add hu_sum).of_nonneg_of_le
     (fun _ ↦ abs_nonneg _) fun j ↦ abs_sub (u (j + 1)) (u j)
+
 /-- For every `u ∈ ℓ¹(ℤ)` (`lp (fun _ : ℤ ↦ ℝ) 1`), `discreteTotalVariation u ≤ 2 * ‖u‖`. -/
 theorem lp.discreteTotalVariation_le_two_mul_norm (u : lp (fun _ : ℤ ↦ ℝ) 1) :
     discreteTotalVariation u ≤ 2 * ‖u‖ := by
@@ -379,11 +417,13 @@ theorem lp.discreteTotalVariation_le_two_mul_norm (u : lp (fun _ : ℤ ↦ ℝ) 
   rw [discreteTotalVariation_def, ← hsum_add.tsum_eq]
   exact Summable.tsum_le_tsum (fun j ↦ abs_sub (u (j + 1)) (u j))
     (lp.hasBoundedDiscreteTV u) hsum_add.summable
+
 private lemma summable_mul_of_unit_interval {Δ : ℤ → ℝ} (w : ℤ → ℝ) (hΔ : Summable Δ)
     (hΔ_nn : ∀ k, 0 ≤ Δ k) (hw0 : ∀ k, 0 ≤ w k) (hw1 : ∀ k, w k ≤ 1) :
     Summable (fun k : ℤ ↦ w k * Δ k) :=
   hΔ.of_nonneg_of_le (fun k ↦ mul_nonneg (hw0 k) (hΔ_nn k))
     (fun k ↦ mul_le_of_le_one_left (hΔ_nn k) (hw1 k))
+
 private lemma hartenIncremental_tvd_aux {u uPlus C D : ℤ → ℝ} (hu : HasBoundedDiscreteTV u)
     (h_inc : ∀ j : ℤ, uPlus j = u j + C j * (u (j + 1) - u j) - D (j - 1) * (u j - u (j - 1)))
     (hC : ∀ j : ℤ, 0 ≤ C j) (hD : ∀ j : ℤ, 0 ≤ D j) (hCD : ∀ j : ℤ, C j + D j ≤ 1) :
@@ -425,12 +465,14 @@ private lemma hartenIncremental_tvd_aux {u uPlus C D : ℤ → ℝ} (hu : HasBou
     show (∑' j : ℤ, D (j - 1) * Δ (j - 1)) = ∑' j : ℤ, D j * Δ j from hD_tsum,
     ← Summable.tsum_add h0_sum hC_base, ← Summable.tsum_add (h0_sum.add hC_base) hD_base]
   exact tsum_congr fun j ↦ by ring
+
 /-- **Harten's Incremental TVD Theorem (summability)**. -/
 theorem hasBoundedDiscreteTV_of_hartenIncremental {u uPlus C D : ℤ → ℝ}
     (hu : HasBoundedDiscreteTV u)
     (h_inc : ∀ j : ℤ, uPlus j = u j + C j * (u (j + 1) - u j) - D (j - 1) * (u j - u (j - 1)))
     (hC : ∀ j : ℤ, 0 ≤ C j) (hD : ∀ j : ℤ, 0 ≤ D j) (hCD : ∀ j : ℤ, C j + D j ≤ 1) :
     HasBoundedDiscreteTV uPlus := (hartenIncremental_tvd_aux hu h_inc hC hD hCD).1
+
 /-- **Harten's Incremental TVD Theorem (TVD bound)**. -/
 theorem discreteTotalVariation_le_of_hartenIncremental {u uPlus C D : ℤ → ℝ}
     (hu : HasBoundedDiscreteTV u)
@@ -438,6 +480,7 @@ theorem discreteTotalVariation_le_of_hartenIncremental {u uPlus C D : ℤ → �
     (hC : ∀ j : ℤ, 0 ≤ C j) (hD : ∀ j : ℤ, 0 ≤ D j) (hCD : ∀ j : ℤ, C j + D j ≤ 1) :
     discreteTotalVariation uPlus ≤ discreteTotalVariation u :=
   (hartenIncremental_tvd_aux hu h_inc hC hD hCD).2
+
 /-- **Harten's Pointwise Maximum Principle** under `0 ≤ C j`, `0 ≤ D j`, `C j + D (j - 1) ≤ 1`. -/
 theorem mem_Icc_of_hartenIncremental {u uPlus C D : ℤ → ℝ} {m M : ℝ}
     (h_inc : ∀ j : ℤ, uPlus j = u j + C j * (u (j + 1) - u j) - D (j - 1) * (u j - u (j - 1)))
@@ -452,6 +495,7 @@ theorem mem_Icc_of_hartenIncremental {u uPlus C D : ℤ → ℝ} {m M : ℝ}
     by linarith [mul_le_mul_of_nonneg_left (hu_bdd j).2 hw0,
       mul_le_mul_of_nonneg_left (hu_bdd (j + 1)).2 (hC j),
       mul_le_mul_of_nonneg_left (hu_bdd (j - 1)).2 (hD (j - 1))]⟩
+
 private lemma rusanov_harten_coeffs {f : ℝ → ℝ} {aMax α lam : ℝ}
     (hf : ∀ a b : ℝ, |f b - f a| ≤ aMax * |b - a|) (hα : aMax ≤ α)
     (hlam : 0 ≤ lam) (hcfl : lam * α ≤ 1) (u : ℤ → ℝ) :
@@ -479,6 +523,7 @@ private lemma rusanov_harten_coeffs {f : ℝ → ℝ} {aMax α lam : ℝ}
     dsimp only [conservativeFVStep, rusanovFlux]; linear_combination -lam * (1 / 2) * hflux
   · exact mul_nonneg (div_nonneg hlam zero_le_two) (by linarith [(abs_le.mp (hq_abs j)).2])
   · exact mul_nonneg (div_nonneg hlam zero_le_two) (by linarith [(abs_le.mp (hq_abs j)).1])
+
 /-- **Rusanov / Lax–Friedrichs CFL Theorem (TV summability)** under `aMax ≤ α`, `lam * α ≤ 1`. -/
 theorem hasBoundedDiscreteTV_conservativeFVStep_rusanovFlux {f : ℝ → ℝ} {aMax α lam : ℝ}
     (hf : ∀ a b : ℝ, |f b - f a| ≤ aMax * |b - a|) (hα : aMax ≤ α)
@@ -486,6 +531,7 @@ theorem hasBoundedDiscreteTV_conservativeFVStep_rusanovFlux {f : ℝ → ℝ} {a
     HasBoundedDiscreteTV (conservativeFVStep lam (rusanovFlux f α) u) := by
   let ⟨_, _, h_inc, hC, hD, hCD⟩ := rusanov_harten_coeffs hf hα hlam hcfl u
   exact hasBoundedDiscreteTV_of_hartenIncremental hu h_inc hC hD hCD
+
 /-- **Rusanov / Lax–Friedrichs CFL Theorem (TVD bound)** under `aMax ≤ α`, `lam * α ≤ 1`. -/
 theorem discreteTotalVariation_conservativeFVStep_rusanovFlux_le {f : ℝ → ℝ} {aMax α lam : ℝ}
     (hf : ∀ a b : ℝ, |f b - f a| ≤ aMax * |b - a|) (hα : aMax ≤ α)
@@ -494,6 +540,7 @@ theorem discreteTotalVariation_conservativeFVStep_rusanovFlux_le {f : ℝ → �
       discreteTotalVariation u := by
   obtain ⟨C, D, h_inc, hC, hD, hCD⟩ := rusanov_harten_coeffs hf hα hlam hcfl u
   exact discreteTotalVariation_le_of_hartenIncremental hu h_inc hC hD hCD
+
 /-- **Rusanov / Lax–Friedrichs Pointwise Maximum Principle** under `aMax ≤ α`, `lam * α ≤ 1`. -/
 theorem conservativeFVStep_rusanovFlux_bounds {f : ℝ → ℝ} {aMax α lam m M : ℝ}
     (hf : ∀ a b : ℝ, |f b - f a| ≤ aMax * |b - a|) (hα : aMax ≤ α)
@@ -529,42 +576,53 @@ private lemma norm_pow_le_exp_of_step {Φ : X →L[ℝ] X} {r h : ℝ}
   · simpa [ContinuousLinearMap.one_def] using ContinuousLinearMap.norm_id_le
   · exact (norm_pow_le' _ hn).trans ((pow_le_pow_left₀ (norm_nonneg _) hstep n).trans_eq
       (by rw [← Real.exp_nat_mul]; congr 1; ring))
+
 private lemma norm_pow_le_one_of_step {Φ : X →L[ℝ] X} (hstep : ‖Φ‖ ≤ 1) (n : ℕ) : ‖Φ ^ n‖ ≤ 1 := by
   simpa using norm_pow_le_exp_of_step (r := 0) (h := 0) (by simpa using hstep) n
+
 /-- Lie–Trotter splitting propagator `(SA.realOperator h).comp (SB.realOperator h)`. -/
 def StronglyContinuousSemigroup.lieTrotterStep
     (SA SB : StronglyContinuousSemigroup X) (h : ℝ) : X →L[ℝ] X :=
   (SA.realOperator h).comp (SB.realOperator h)
+
 /-- Definitional unfolding of `StronglyContinuousSemigroup.lieTrotterStep`. -/
 lemma StronglyContinuousSemigroup.lieTrotterStep_def
     (SA SB : StronglyContinuousSemigroup X) (h : ℝ) :
     SA.lieTrotterStep SB h = (SA.realOperator h).comp (SB.realOperator h) := rfl
+
 /-- Evaluation of `StronglyContinuousSemigroup.lieTrotterStep` on a vector `u : X`. -/
 @[simp, grind =] lemma StronglyContinuousSemigroup.lieTrotterStep_apply
     (SA SB : StronglyContinuousSemigroup X) (h : ℝ) (u : X) :
     SA.lieTrotterStep SB h u = SA.realOperator h (SB.realOperator h u) := rfl
+
 /-- Strang–Marchuk symmetric splitting propagator for `C₀`-semigroups. -/
 def StronglyContinuousSemigroup.strangStep
     (SA SB : StronglyContinuousSemigroup X) (h : ℝ) : X →L[ℝ] X :=
   (SA.realOperator (h / 2)).comp ((SB.realOperator h).comp (SA.realOperator (h / 2)))
+
 /-- Definitional unfolding of `StronglyContinuousSemigroup.strangStep`. -/
 lemma StronglyContinuousSemigroup.strangStep_def (SA SB : StronglyContinuousSemigroup X) (h : ℝ) :
     SA.strangStep SB h =
       (SA.realOperator (h / 2)).comp ((SB.realOperator h).comp (SA.realOperator (h / 2))) := rfl
+
 /-- Evaluation of `StronglyContinuousSemigroup.strangStep` on a vector `u : X`. -/
 @[simp, grind =] lemma StronglyContinuousSemigroup.strangStep_apply
     (SA SB : StronglyContinuousSemigroup X) (h : ℝ) (u : X) : SA.strangStep SB h u =
       SA.realOperator (h / 2) (SB.realOperator h (SA.realOperator (h / 2) u)) := rfl
+
 /-- Real-time Strang–Marchuk splitting propagator for `C₀`-groups `UA` and `UB`. -/
 def StronglyContinuousGroup.strangStep (UA UB : StronglyContinuousGroup X) (h : ℝ) : X →L[ℝ] X :=
   (UA (h / 2)).comp ((UB h).comp (UA (h / 2)))
+
 /-- Definitional unfolding of `StronglyContinuousGroup.strangStep`. -/
 lemma StronglyContinuousGroup.strangStep_def (UA UB : StronglyContinuousGroup X) (h : ℝ) :
     UA.strangStep UB h = (UA (h / 2)).comp ((UB h).comp (UA (h / 2))) := rfl
+
 /-- Evaluation of `StronglyContinuousGroup.strangStep` on a vector `u : X`. -/
 @[simp, grind =] lemma StronglyContinuousGroup.strangStep_apply
     (UA UB : StronglyContinuousGroup X) (h : ℝ) (u : X) :
     UA.strangStep UB h u = UA (h / 2) (UB h (UA (h / 2) u)) := rfl
+
 /-- Unconditional quasi-contractivity of Lie–Trotter splitting under `(ω_A, 1)` and `(ω_B, 1)`. -/
 theorem StronglyContinuousSemigroup.norm_lieTrotterStep_pow_le
     {SA SB : StronglyContinuousSemigroup X} {ω_A ω_B h : ℝ}
@@ -573,6 +631,7 @@ theorem StronglyContinuousSemigroup.norm_lieTrotterStep_pow_le
   norm_pow_le_exp_of_step ((ContinuousLinearMap.opNorm_comp_le _ _).trans
     ((mul_le_mul (hSA.bound h hh) (hSB.bound h hh) (norm_nonneg _) (by positivity)).trans_eq
       (by rw [one_mul, one_mul, ← Real.exp_add]; congr 1; ring))) n
+
 /-- Unconditional quasi-contractivity of Strang splitting under `(ω_A, 1)` and `(ω_B, 1)`. -/
 theorem StronglyContinuousSemigroup.norm_strangStep_pow_le
     {SA SB : StronglyContinuousSemigroup X} {ω_A ω_B h : ℝ}
@@ -586,6 +645,7 @@ theorem StronglyContinuousSemigroup.norm_strangStep_pow_le
   exact (mul_le_mul (hSA.bound (h / 2) hh2) (mul_le_mul (hSB.bound h hh) (hSA.bound (h / 2) hh2)
     (norm_nonneg _) (by positivity)) (by positivity) (by positivity)).trans_eq
     (by rw [one_mul, one_mul, ← Real.exp_add, ← Real.exp_add]; congr 1; ring)
+
 /-- Unconditional contractivity of Lie–Trotter splitting on contraction semigroups. -/
 theorem ContractionSemigroup.norm_lieTrotterStep_pow_le
     (SA SB : ContractionSemigroup X) (h : ℝ) (n : ℕ) :
@@ -594,6 +654,7 @@ theorem ContractionSemigroup.norm_lieTrotterStep_pow_le
   have h1 := mul_le_mul (SA.contracting_real h) (SB.contracting_real h) (norm_nonneg _) zero_le_one
   exact norm_pow_le_one_of_step
     ((ContinuousLinearMap.opNorm_comp_le _ _).trans (h1.trans_eq (one_mul 1))) n
+
 /-- Unconditional contractivity of Strang splitting on contraction semigroups. -/
 theorem ContractionSemigroup.norm_strangStep_pow_le
     (SA SB : ContractionSemigroup X) (h : ℝ) (n : ℕ) :
@@ -603,28 +664,36 @@ theorem ContractionSemigroup.norm_strangStep_pow_le
     ((mul_le_mul (SA.contracting_real (h / 2))
       (mul_le_mul (SB.contracting_real h) (SA.contracting_real (h / 2)) (norm_nonneg _) zero_le_one)
       (by positivity) zero_le_one).trans_eq (by norm_num))) n
+
 /-- Left time-reversibility `(UA.strangStep UB (-h)).comp (UA.strangStep UB h) = id`. -/
 theorem StronglyContinuousGroup.strangStep_neg_comp_strangStep
     (UA UB : StronglyContinuousGroup X) (h : ℝ) :
     (UA.strangStep UB (-h)).comp (UA.strangStep UB h) = ContinuousLinearMap.id ℝ X := by
   ext x; simp [neg_div]
+
 /-- Right time-reversibility `(UA.strangStep UB h).comp (UA.strangStep UB (-h)) = id`. -/
 theorem StronglyContinuousGroup.strangStep_comp_strangStep_neg
     (UA UB : StronglyContinuousGroup X) (h : ℝ) :
     (UA.strangStep UB h).comp (UA.strangStep UB (-h)) = ContinuousLinearMap.id ℝ X := by
   simpa only [neg_neg] using UA.strangStep_neg_comp_strangStep UB (-h)
+
 /-- Bounded-operator commutator `[P, Q] := P ∘L Q - Q ∘L P` on `X →L[ℝ] X`. -/
 def clmCommutator (P Q : X →L[ℝ] X) : X →L[ℝ] X := P.comp Q - Q.comp P
+
 /-- Definitional unfolding of `clmCommutator`. -/
 lemma clmCommutator_def (P Q : X →L[ℝ] X) : clmCommutator P Q = P.comp Q - Q.comp P := rfl
+
 /-- Evaluation of `clmCommutator P Q` on a vector `x : X`. -/
 @[simp, grind =] lemma clmCommutator_apply (P Q : X →L[ℝ] X) (x : X) :
     clmCommutator P Q x = P (Q x) - Q (P x) := rfl
+
 /-- Self-commutator vanishes: `[P, P] = 0`. -/
 @[simp, grind =] lemma clmCommutator_self (P : X →L[ℝ] X) : clmCommutator P P = 0 := sub_self _
+
 /-- Skew-symmetry of the bounded-operator commutator: `clmCommutator P Q = -clmCommutator Q P`. -/
 lemma clmCommutator_swap (P Q : X →L[ℝ] X) : clmCommutator P Q = -clmCommutator Q P := by
   ext x; simp
+
 private lemma hasGrowthBound_omegaBar {SA SB SAB : StronglyContinuousSemigroup X}
     {ω_A ω_B ω_AB : ℝ} (hSA : SA.HasGrowthBound ω_A 1) (hSB : SB.HasGrowthBound ω_B 1)
     (hSAB : SAB.HasGrowthBound ω_AB 1) :
@@ -635,11 +704,13 @@ private lemma hasGrowthBound_omegaBar {SA SB SAB : StronglyContinuousSemigroup X
     hSA.mono_omega ((le_max_left ω_A ω_B).trans (le_max_left (max ω_A ω_B) (max ω_AB 0))),
     hSB.mono_omega ((le_max_right ω_A ω_B).trans (le_max_left (max ω_A ω_B) (max ω_AB 0))),
     hSAB.mono_omega ((le_max_left ω_AB 0).trans (le_max_right (max ω_A ω_B) (max ω_AB 0)))⟩
+
 private lemma norm_realOperator_apply_le_of_hasGrowthBound_one
     {S : StronglyContinuousSemigroup X} {ω t : ℝ} (hb : S.HasGrowthBound ω 1) (ht : 0 ≤ t)
     (x : X) : ‖S.realOperator t x‖ ≤ Real.exp (ω * t) * ‖x‖ :=
   ((ContinuousLinearMap.le_opNorm _ _).trans
     (mul_le_mul_of_nonneg_right (hb.bound t ht) (norm_nonneg x))).trans_eq (by ring)
+
 private lemma norm_three_semigroups_comm_le
     {S₁ S₂ S₃ : StronglyContinuousSemigroup X} {ω t₁ t₂ t₃ : ℝ}
     (h₁ : S₁.HasGrowthBound ω 1) (h₂ : S₂.HasGrowthBound ω 1) (h₃ : S₃.HasGrowthBound ω 1)
@@ -655,6 +726,7 @@ private lemma norm_three_semigroups_comm_le
   rw [show Real.exp (ω * t₁) * (‖K‖ * (Real.exp (ω * t₂) * (Real.exp (ω * t₃) * ‖v‖))) =
     ‖K‖ * (Real.exp (ω * t₁) * Real.exp (ω * t₂) * Real.exp (ω * t₃)) * ‖v‖ by ring,
     ← Real.exp_add, ← Real.exp_add]; congr 3; ring
+
 private lemma norm_sab_apply_le {SAB : StronglyContinuousSemigroup X} {ω h s c m : ℝ} {z : X}
     (hω : 0 ≤ ω) (hSAB : SAB.HasGrowthBound ω 1) (hs : s ≤ h) (hc : 0 ≤ c) (hm : 0 ≤ m)
     (hz : ‖z‖ ≤ (c * Real.exp (2 * ω * s)) * m) :
@@ -665,6 +737,7 @@ private lemma norm_sab_apply_le {SAB : StronglyContinuousSemigroup X} {ω h s c 
     (mul_le_mul_of_nonneg_left hz (Real.exp_nonneg _))).trans ?_
   rw [show Real.exp (ω * (h - s)) * (c * Real.exp (2 * ω * s) * m) =
     c * (Real.exp (ω * (h - s)) * Real.exp (2 * ω * s)) * m by ring]; gcongr
+
 private lemma norm_pow_sub_realOperator_le_of_local
     {S : StronglyContinuousSemigroup X} {Φ : X →L[ℝ] X} {ωBar h T L : ℝ}
     (hω : 0 ≤ ωBar) (hS : S.HasGrowthBound ωBar 1) (hh : 0 ≤ h) (hL : 0 ≤ L)
@@ -695,6 +768,7 @@ private lemma norm_pow_sub_realOperator_le_of_local
     (L * Real.exp (2 * ωBar * h) * (Real.exp (ωBar * ((m : ℝ) * h)) * ‖u₀‖)) =
     L * (Real.exp (2 * ωBar * (((n - 1 - m : ℕ) : ℝ) * h)) * Real.exp (2 * ωBar * h) *
       Real.exp (ωBar * ((m : ℝ) * h))) * ‖u₀‖ by ring]; gcongr
+
 private lemma norm_integral_le_mul_sub {a b C : ℝ} {f : ℝ → X} (hab : a ≤ b)
     (hf : ∀ t ∈ Set.Ioc a b, ‖f t‖ ≤ C) : ‖∫ t in a..b, f t‖ ≤ C * (b - a) :=
   (intervalIntegral.norm_integral_le_of_norm_le_const fun t ht ↦
@@ -708,6 +782,7 @@ private lemma exp_smul_apply_comm (C : X →L[ℝ] X) (t : ℝ) (x : X) :
     exp (t • C) (C x) = C (exp (t • C) x) := by
   simpa only [mul_apply_eq_comp] using congr_arg (fun L : X →L[ℝ] X ↦ L x)
     ((hasDerivAt_exp_smul_const C t).unique (hasDerivAt_exp_smul_const' C t))
+
 private lemma hasDerivAt_exp_const_sub_smul_apply (C : X →L[ℝ] X) (r τ : ℝ) (w : X) :
     HasDerivAt (fun u : ℝ ↦ exp ((r - u) • C) w) (-(C (exp ((r - τ) • C) w))) τ := by
   have hrew : ∀ u : ℝ, exp ((r - u) • C) w = exp (u • (-C)) (exp (r • C) w) := fun u ↦ by
@@ -718,6 +793,7 @@ private lemma hasDerivAt_exp_const_sub_smul_apply (C : X →L[ℝ] X) (r τ : �
   refine ((hasDerivAt_exp_smul_const' (-C) τ).clm_apply
     (hasDerivAt_const τ (exp (r • C) w))).congr_deriv ?_
   rw [hrew τ]; simp only [mul_apply_eq_comp, neg_apply, map_zero, add_zero]
+
 private lemma hasDerivAt_exp_half_smul_apply (C : X →L[ℝ] X) {g : ℝ → X} {g' : X} {s : ℝ}
     (hg : HasDerivAt g g' s) : HasDerivAt (fun u : ℝ ↦ exp ((u / 2) • C) (g u))
       ((1 / 2 : ℝ) • C (exp ((s / 2) • C) (g s)) + exp ((s / 2) • C) g') s := by
@@ -727,9 +803,11 @@ private lemma hasDerivAt_exp_half_smul_apply (C : X →L[ℝ] X) {g : ℝ → X}
     fun u : ℝ ↦ exp (u • ((1 / 2 : ℝ) • C)) (g u) by ext u; rw [hhalf]]
   refine ((hasDerivAt_exp_smul_const' ((1 / 2 : ℝ) • C) s).clm_apply hg).congr_deriv ?_
   rw [← hhalf s]; simp only [mul_apply_eq_comp, smul_apply]
+
 private lemma continuous_exp_sandwich (C K : X →L[ℝ] X) (r : ℝ) (w : X) :
     Continuous (fun τ : ℝ ↦ exp (τ • C) (K (exp ((r - τ) • C) w))) := by
   let +nondep : NormedAlgebra ℚ (X →L[ℝ] X) := .restrictScalars ℚ ℝ _; fun_prop
+
 private lemma exp_commutator_integral (C G : X →L[ℝ] X) (a b r : ℝ) (w : X) :
     ∫ τ in a..b, exp (τ • C) (clmCommutator C G (exp ((r - τ) • C) w)) =
       exp (b • C) (G (exp ((r - b) • C) w)) - exp (a • C) (G (exp ((r - a) • C) w)) := by
@@ -742,6 +820,7 @@ private lemma exp_commutator_integral (C G : X →L[ℝ] X) (a b r : ℝ) (w : X
     simp only [mul_apply_eq_comp, map_neg, clmCommutator_apply, map_sub]; abel
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (fun τ _ ↦ hderiv τ)
     ((continuous_exp_sandwich C (clmCommutator C G) r w).intervalIntegrable a b)
+
 private lemma exp_duhamel_defect (M : X →L[ℝ] X) {ψ ψ' : ℝ → X}
     (hψ : ∀ s : ℝ, HasDerivAt ψ (ψ' s) s) (hψ'_cont : Continuous ψ') (h : ℝ) :
     ψ h - exp (h • M) (ψ 0) = ∫ s in (0 : ℝ)..h, exp ((h - s) • M) (ψ' s - M (ψ s)) := by
@@ -763,15 +842,18 @@ private lemma exp_duhamel_defect (M : X →L[ℝ] X) {ψ ψ' : ℝ → X}
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hderiv s)
     (hcont.intervalIntegrable 0 h)]
   simp only [sub_self, sub_zero, zero_smul, exp_zero, one_apply_eq_self]
+
 private lemma integral_linear_zero (c b : ℝ) : ∫ s in (0 : ℝ)..b, c * s = c * b ^ 2 / 2 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ c * x ^ 2 / 2)
     (f' := fun s ↦ c * s) (fun s _ ↦ (((hasDerivAt_pow 2 s).const_mul c).div_const 2).congr_deriv
       (by push_cast; ring)) ((continuous_const.mul continuous_id).intervalIntegrable 0 b)]; ring
+
 private lemma integral_sq_zero (c b : ℝ) : ∫ s in (0 : ℝ)..b, c * s ^ 2 = c * b ^ 3 / 3 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ c * x ^ 3 / 3)
     (f' := fun s ↦ c * s ^ 2) (fun s _ ↦
       (((hasDerivAt_pow 3 s).const_mul c).div_const 3).congr_deriv (by push_cast; ring))
     ((continuous_const.mul (continuous_pow 2)).intervalIntegrable 0 b)]; ring
+
 private lemma integral_strang_theta (c₁ c₂ s : ℝ) :
     ∫ θ in (0 : ℝ)..(s / 2), (c₁ * (s / 2 - θ) + c₂ * (2 * θ)) = (c₁ / 8 + c₂ / 4) * s ^ 2 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
@@ -790,6 +872,7 @@ private lemma ofBounded_commutator_integral (C G : X →L[ℝ] X) {a b r : ℝ}
   refine intervalIntegral.integral_congr fun τ hτ ↦ ?_; rw [Set.uIcc_of_le hab] at hτ
   rw [ofBounded_realOperator_of_nonneg C (ha.trans hτ.1),
     ofBounded_realOperator_of_nonneg C (sub_nonneg.mpr (hτ.2.trans hbr))]
+
 /-- **Commutator Exchange Identity** (`r ≥ 0`). -/
 theorem ofBounded_commutator_exchange (C G : X →L[ℝ] X) {r : ℝ} (hr : 0 ≤ r) (w : X) :
     (((ofBounded C).realOperator r).comp G - G.comp ((ofBounded C).realOperator r)) w =
@@ -799,6 +882,7 @@ theorem ofBounded_commutator_exchange (C G : X →L[ℝ] X) {r : ℝ} (hr : 0 �
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
     ofBounded_realOperator_of_nonneg C hr]
   simp only [sub_self, sub_zero, zero_smul, exp_zero, one_apply_eq_self]
+
 /-- **Jahnke–Lubich Exact Local Error Representation for Lie–Trotter Splitting** (`h ≥ 0`). -/
 theorem lieTrotterStep_ofBounded_sub_eq (A B : X →L[ℝ] X) {h : ℝ} (hh : 0 ≤ h) (u : X) :
     ((ofBounded A).lieTrotterStep (ofBounded B) h) u - (ofBounded (A + B)).realOperator h u =
@@ -830,6 +914,7 @@ theorem lieTrotterStep_ofBounded_sub_eq (A B : X →L[ℝ] X) {h : ℝ} (hh : 0 
       ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
       ofBounded_realOperator_of_nonneg A hs.1]; simp only [ψ, ψ', add_apply]; abel
   rw [hdef, ofBounded_realOperator_of_nonneg (A + B) (sub_nonneg.mpr hs.2)]
+
 /-- **Jahnke–Lubich Exact Local Error Representation for Strang Splitting** (`h ≥ 0`). -/
 theorem strangStep_ofBounded_sub_eq (A B : X →L[ℝ] X) {h : ℝ} (hh : 0 ≤ h) (u : X) :
     ((ofBounded A).strangStep (ofBounded B) h) u - (ofBounded (A + B)).realOperator h u =
@@ -924,6 +1009,7 @@ theorem strangStep_ofBounded_sub_eq (A B : X →L[ℝ] X) {h : ℝ} (hh : 0 ≤ 
   rw [ofBounded_realOperator_of_nonneg (A + B) (sub_nonneg.mpr hs.2),
     show (∫ θ in (0 : ℝ)..(s / 2), (I₁ s θ + I₂ s θ)) = -(ψ' s - (A + B) (ψ s)) from hθ_int,
     map_neg, neg_neg]
+
 private lemma norm_lieTrotterStep_ofBounded_sub_le {A B : X →L[ℝ] X} {ω_A ω_B ω_AB h : ℝ}
     (hSA : (ofBounded A).HasGrowthBound ω_A 1) (hSB : (ofBounded B).HasGrowthBound ω_B 1)
     (hSAB : (ofBounded (A + B)).HasGrowthBound ω_AB 1) (hh : 0 ≤ h) (v : X) :
@@ -946,6 +1032,7 @@ private lemma norm_lieTrotterStep_ofBounded_sub_le {A B : X →L[ℝ] X} {ω_A �
           (clmCommutator A B) v).trans_eq (by ring)
   exact (norm_sab_apply_le hω hSAB' hs.2 (norm_nonneg _) (mul_nonneg (norm_nonneg v) hs.1.le)
     hinner).trans_eq (by dsimp only [C_h]; ring)
+
 private lemma norm_strangStep_ofBounded_sub_le {A B : X →L[ℝ] X} {ω_A ω_B ω_AB h : ℝ}
     (hSA : (ofBounded A).HasGrowthBound ω_A 1) (hSB : (ofBounded B).HasGrowthBound ω_B 1)
     (hSAB : (ofBounded (A + B)).HasGrowthBound ω_AB 1) (hh : 0 ≤ h) (v : X) :
@@ -996,6 +1083,7 @@ private lemma norm_strangStep_ofBounded_sub_le {A B : X →L[ℝ] X} {ω_A ω_B 
       dsimp only [c₂]; linear_combination ‖K₂‖ * ‖v‖ * he
   exact (norm_sab_apply_le hω hSAB' hs.2 (by positivity) (by positivity) hθ_bound).trans_eq
     (by dsimp only [C_h]; ring)
+
 /-- **Global `O(h)` Convergence Bound for Lie–Trotter Splitting** (`h ≥ 0`, `(n : ℝ) * h ≤ T`). -/
 theorem norm_lieTrotterStep_ofBounded_pow_sub_le {A B : X →L[ℝ] X} {ω_A ω_B ω_AB h T : ℝ}
     (hSA : (ofBounded A).HasGrowthBound ω_A 1) (hSB : (ofBounded B).HasGrowthBound ω_B 1)
@@ -1010,6 +1098,7 @@ theorem norm_lieTrotterStep_ofBounded_pow_sub_le {A B : X →L[ℝ] X} {ω_A ω_
     (L := (‖clmCommutator A B‖ / 2) * h ^ 2) (by positivity)
     (fun m ↦ by simpa only [two_mul] using norm_lieTrotterStep_pow_le hSA' hSB' hh m)
     (norm_lieTrotterStep_ofBounded_sub_le hSA hSB hSAB hh) hnT u₀).trans_eq (by ring)
+
 /-- **Global `O(h²)` Convergence Bound for Strang Splitting** (`h ≥ 0`, `(n : ℝ) * h ≤ T`). -/
 theorem norm_strangStep_ofBounded_pow_sub_le {A B : X →L[ℝ] X} {ω_A ω_B ω_AB h T : ℝ}
     (hSA : (ofBounded A).HasGrowthBound ω_A 1) (hSB : (ofBounded B).HasGrowthBound ω_B 1)

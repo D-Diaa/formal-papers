@@ -55,7 +55,9 @@ theorem isCagladBVZero_iff (f : ℝ≥0 → ℝ) :
     IsCagladBVZero f ↔ f 0 = 0 ∧ IsCaglad f ∧ LocallyBoundedVariationOn f Set.univ := Iff.rfl
 
 theorem IsCagladBVZero.apply_zero {f : ℝ≥0 → ℝ} (hf : IsCagladBVZero f) : f 0 = 0 := hf.1
+
 theorem IsCagladBVZero.isCaglad {f : ℝ≥0 → ℝ} (hf : IsCagladBVZero f) : IsCaglad f := hf.2.1
+
 theorem IsCagladBVZero.locallyBoundedVariationOn {f : ℝ≥0 → ℝ} (hf : IsCagladBVZero f) :
     LocallyBoundedVariationOn f Set.univ := hf.2.2
 

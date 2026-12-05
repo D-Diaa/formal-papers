@@ -155,10 +155,13 @@ instance instCoeOutRingEquiv : CoeOut (𝒜 ≃+*ᵍ ℬ) (A ≃+* B) := ⟨toRi
 
 /-- Coercing `e.toRingEquiv` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toRingEquiv (e : 𝒜 ≃+*ᵍ ℬ) : ⇑e.toRingEquiv = e := rfl
+
 /-- Coercing `e.toGradedRingHom` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toGradedRingHom (e : 𝒜 ≃+*ᵍ ℬ) : ⇑e.toGradedRingHom = e := rfl
+
 /-- Applying `e.toGradedRingHom` agrees with applying `e`. -/
 @[simp] theorem toGradedRingHom_apply (e : 𝒜 ≃+*ᵍ ℬ) (x : A) : e.toGradedRingHom x = e x := rfl
+
 /-- The underlying `RingHom` of `e.toGradedRingHom` agrees with that of `e.toRingEquiv`. -/
 @[simp] theorem toRingHom_toGradedRingHom (e : 𝒜 ≃+*ᵍ ℬ) :
     e.toGradedRingHom.toRingHom = e.toRingEquiv.toRingHom := rfl
@@ -192,10 +195,13 @@ theorem refl_def :
 
 /-- The identity graded semiring equivalence acts as the identity on elements. -/
 @[simp, grind =] theorem refl_apply (x : A) : GradedRingEquiv.refl 𝒜 x = x := rfl
+
 /-- The coerced function of `GradedRingEquiv.refl 𝒜` is `id`. -/
 @[simp] theorem coe_refl : ⇑(GradedRingEquiv.refl 𝒜) = _root_.id := rfl
+
 /-- The underlying `RingEquiv` of `GradedRingEquiv.refl 𝒜` is `RingEquiv.refl A`. -/
 @[simp] theorem refl_toRingEquiv : (GradedRingEquiv.refl 𝒜).toRingEquiv = RingEquiv.refl A := rfl
+
 /-- The underlying `GradedRingHom` of `GradedRingEquiv.refl 𝒜` is `GradedRingHom.id 𝒜`. -/
 @[simp] theorem refl_toGradedRingHom :
     (GradedRingEquiv.refl 𝒜).toGradedRingHom = GradedRingHom.id 𝒜 := rfl
@@ -225,21 +231,27 @@ theorem symmToGradedRingHom_def (e : 𝒜 ≃+*ᵍ ℬ) :
 /-- Applying `e.symmToGradedRingHom` agrees with applying `e.symm`. -/
 @[simp, grind =] theorem symmToGradedRingHom_apply (e : 𝒜 ≃+*ᵍ ℬ) (y : B) :
     e.symmToGradedRingHom y = GradedRingEquiv.symm e y := rfl
+
 /-- The underlying `RingEquiv` of `e.symm` is `e.toRingEquiv.symm`. -/
 @[simp] theorem symm_toRingEquiv (e : 𝒜 ≃+*ᵍ ℬ) :
     (GradedRingEquiv.symm e).toRingEquiv = e.toRingEquiv.symm := rfl
+
 /-- Coercing `e.toRingEquiv.symm` to a function agrees with coercing `e.symm`. -/
 @[simp] theorem coe_symm_toRingEquiv (e : 𝒜 ≃+*ᵍ ℬ) :
     ⇑e.toRingEquiv.symm = ⇑(GradedRingEquiv.symm e) := rfl
+
 /-- Taking the inverse of a graded semiring equivalence twice returns the original equivalence. -/
 @[simp, grind =] theorem symm_symm (e : 𝒜 ≃+*ᵍ ℬ) :
     GradedRingEquiv.symm (GradedRingEquiv.symm e) = e := rfl
+
 /-- Applying `e` after `e.symm` yields the identity on `B`. -/
 @[simp, grind =] theorem apply_symm_apply (e : 𝒜 ≃+*ᵍ ℬ) (y : B) :
     e (GradedRingEquiv.symm e y) = y := e.toRingEquiv.apply_symm_apply y
+
 /-- Applying `e.symm` after `e` yields the identity on `A`. -/
 @[simp, grind =] theorem symm_apply_apply (e : 𝒜 ≃+*ᵍ ℬ) (x : A) :
     GradedRingEquiv.symm e (e x) = x := e.toRingEquiv.symm_apply_apply x
+
 /-- The inverse of the identity graded semiring equivalence is itself. -/
 @[simp] theorem symm_refl :
     GradedRingEquiv.symm (GradedRingEquiv.refl 𝒜) = GradedRingEquiv.refl 𝒜 := rfl
@@ -259,43 +271,54 @@ theorem trans_def (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
 /-- Applying the composition `e₁.trans e₂` evaluates `e₂ (e₁ x)`. -/
 @[simp, grind =] theorem trans_apply (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) (x : A) :
     GradedRingEquiv.trans e₁ e₂ x = e₂ (e₁ x) := rfl
+
 /-- Coercing `e₁.trans e₂` to a function gives `e₂ ∘ e₁`. -/
 @[simp] theorem coe_trans (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
     ⇑(GradedRingEquiv.trans e₁ e₂) = e₂ ∘ e₁ := rfl
+
 /-- The underlying `RingEquiv` of `e₁.trans e₂` is `e₁.toRingEquiv.trans e₂.toRingEquiv`. -/
 @[simp] theorem trans_toRingEquiv (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
     (GradedRingEquiv.trans e₁ e₂).toRingEquiv = e₁.toRingEquiv.trans e₂.toRingEquiv := rfl
+
 /-- The underlying `GradedRingHom` of `e₁.trans e₂` is
 `e₂.toGradedRingHom.comp e₁.toGradedRingHom`. -/
 @[simp] theorem trans_toGradedRingHom (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
     (GradedRingEquiv.trans e₁ e₂).toGradedRingHom =
       e₂.toGradedRingHom.comp e₁.toGradedRingHom := rfl
+
 /-- Composing the identity equivalence on the left with `e` yields `e`. -/
 @[simp] theorem refl_trans (e : 𝒜 ≃+*ᵍ ℬ) :
     GradedRingEquiv.trans (GradedRingEquiv.refl 𝒜) e = e := ext fun _ ↦ rfl
+
 /-- Composing `e` on the right with the identity equivalence yields `e`. -/
 @[simp] theorem trans_refl (e : 𝒜 ≃+*ᵍ ℬ) :
     GradedRingEquiv.trans e (GradedRingEquiv.refl ℬ) = e := ext fun _ ↦ rfl
+
 /-- Applying the inverse of `e₁.trans e₂` evaluates `e₁.symm (e₂.symm z)`. -/
 @[simp, grind =] theorem symm_trans_apply (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) (z : C) :
     GradedRingEquiv.symm (GradedRingEquiv.trans e₁ e₂) z =
       GradedRingEquiv.symm e₁ (GradedRingEquiv.symm e₂ z) := rfl
+
 /-- The inverse of `e₁.trans e₂` is `e₂.symm.trans e₁.symm`. -/
 @[simp] theorem symm_trans (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) :
     GradedRingEquiv.symm (GradedRingEquiv.trans e₁ e₂) =
       GradedRingEquiv.trans (GradedRingEquiv.symm e₂) (GradedRingEquiv.symm e₁) := rfl
+
 /-- Composing `e` with `e.symm` yields the identity equivalence on `𝒜`. -/
 @[simp] theorem self_trans_symm (e : 𝒜 ≃+*ᵍ ℬ) :
     GradedRingEquiv.trans e (GradedRingEquiv.symm e) = GradedRingEquiv.refl 𝒜 :=
   ext fun x ↦ symm_apply_apply e x
+
 /-- Composing `e.symm` with `e` yields the identity equivalence on `ℬ`. -/
 @[simp] theorem symm_trans_self (e : 𝒜 ≃+*ᵍ ℬ) :
     GradedRingEquiv.trans (GradedRingEquiv.symm e) e = GradedRingEquiv.refl ℬ :=
   ext fun y ↦ apply_symm_apply e y
+
 /-- Composing `e.toGradedRingHom` with `e.symmToGradedRingHom` yields the identity on `ℬ`. -/
 @[simp] theorem toGradedRingHom_comp_symm (e : 𝒜 ≃+*ᵍ ℬ) :
     e.toGradedRingHom.comp e.symmToGradedRingHom = GradedRingHom.id ℬ :=
   GradedRingHom.ext fun y ↦ apply_symm_apply e y
+
 /-- Composing `e.symmToGradedRingHom` with `e.toGradedRingHom` yields the identity on `𝒜`. -/
 @[simp] theorem symm_comp_toGradedRingHom (e : 𝒜 ≃+*ᵍ ℬ) :
     e.symmToGradedRingHom.comp e.toGradedRingHom = GradedRingHom.id 𝒜 :=
@@ -313,14 +336,19 @@ instance instGroup : Group (𝒜 ≃+*ᵍ 𝒜) where
 
 /-- The identity element of `𝒜 ≃+*ᵍ 𝒜` is `GradedRingEquiv.refl 𝒜`. -/
 theorem one_def : (1 : 𝒜 ≃+*ᵍ 𝒜) = GradedRingEquiv.refl 𝒜 := rfl
+
 /-- Multiplication in `𝒜 ≃+*ᵍ 𝒜` is reverse composition `GradedRingEquiv.trans e₂ e₁`. -/
 theorem mul_def (e₁ e₂ : 𝒜 ≃+*ᵍ 𝒜) : e₁ * e₂ = GradedRingEquiv.trans e₂ e₁ := rfl
+
 /-- Inversion in `𝒜 ≃+*ᵍ 𝒜` is `GradedRingEquiv.symm`. -/
 theorem inv_def (e : 𝒜 ≃+*ᵍ 𝒜) : e⁻¹ = GradedRingEquiv.symm e := rfl
+
 /-- The identity automorphism acts as the identity on elements of `A`. -/
 @[simp, grind =] theorem one_apply (x : A) : (1 : 𝒜 ≃+*ᵍ 𝒜) x = x := rfl
+
 /-- Product of automorphisms acts by composition `(e₁ * e₂) x = e₁ (e₂ x)`. -/
 @[simp, grind =] theorem mul_apply (e₁ e₂ : 𝒜 ≃+*ᵍ 𝒜) (x : A) : (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 /-- Inverse automorphism acts as `GradedRingEquiv.symm`. -/
 @[simp, grind =] theorem inv_apply (e : 𝒜 ≃+*ᵍ 𝒜) (x : A) :
     e⁻¹ x = GradedRingEquiv.symm e x := rfl
@@ -345,17 +373,21 @@ theorem gradedAddEquiv_def [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
 /-- Coercing `e.gradedAddEquiv i x` to `B` agrees with applying `e` to `x`. -/
 @[simp, grind =] theorem coe_gradedAddEquiv_apply [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     (e : 𝒜 ≃+*ᵍ ℬ) (i : ι) (x : ↥(𝒜 i)) : (e.gradedAddEquiv i x : B) = e x := rfl
+
 /-- Coercing `(e.gradedAddEquiv i).symm y` to `A` agrees with applying `e.symm` to `y`. -/
 @[simp, grind =] theorem coe_gradedAddEquiv_symm_apply [AddSubmonoidClass σ A]
     [AddSubmonoidClass τ B] (e : 𝒜 ≃+*ᵍ ℬ) (i : ι) (y : ↥(ℬ i)) :
     ((e.gradedAddEquiv i).symm y : A) = GradedRingEquiv.symm e y := rfl
+
 /-- The inverse of `e.gradedAddEquiv i` is `e.symm.gradedAddEquiv i`. -/
 @[simp] theorem gradedAddEquiv_symm [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     (e : 𝒜 ≃+*ᵍ ℬ) (i : ι) :
     (e.gradedAddEquiv i).symm = (GradedRingEquiv.symm e).gradedAddEquiv i := rfl
+
 /-- The identity equivalence induces the identity `AddEquiv` on every component `𝒜 i`. -/
 @[simp] theorem gradedAddEquiv_refl [AddSubmonoidClass σ A] (i : ι) :
     (GradedRingEquiv.refl 𝒜).gradedAddEquiv i = AddEquiv.refl ↥(𝒜 i) := AddEquiv.ext fun _ ↦ rfl
+
 /-- `gradedAddEquiv` preserves composition of graded semiring equivalences. -/
 @[simp] theorem gradedAddEquiv_trans [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     [AddSubmonoidClass ψ C] (e₁ : 𝒜 ≃+*ᵍ ℬ) (e₂ : ℬ ≃+*ᵍ 𝒞) (i : ι) :
@@ -377,24 +409,29 @@ theorem gradedZeroRingEquiv_def [AddSubmonoidClass σ A] [AddSubmonoidClass τ B
 @[simp, grind =] theorem coe_gradedZeroRingEquiv_apply [AddSubmonoidClass σ A]
     [AddSubmonoidClass τ B] [AddMonoid ι] [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
     (e : 𝒜 ≃+*ᵍ ℬ) (x : ↥(𝒜 0)) : (e.gradedZeroRingEquiv x : B) = e x := rfl
+
 /-- Coercing `e.gradedZeroRingEquiv.symm y` to `A` agrees with applying `e.symm` to `y`. -/
 @[simp, grind =] theorem coe_gradedZeroRingEquiv_symm_apply [AddSubmonoidClass σ A]
     [AddSubmonoidClass τ B] [AddMonoid ι] [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
     (e : 𝒜 ≃+*ᵍ ℬ) (y : ↥(ℬ 0)) :
     (e.gradedZeroRingEquiv.symm y : A) = GradedRingEquiv.symm e y := rfl
+
 /-- The underlying `RingHom` of `e.gradedZeroRingEquiv` is `e.toGradedRingHom.gradedZeroRingHom`. -/
 @[simp] theorem toRingHom_gradedZeroRingEquiv [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     [AddMonoid ι] [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ] (e : 𝒜 ≃+*ᵍ ℬ) :
     (e.gradedZeroRingEquiv : ↥(𝒜 0) →+* ↥(ℬ 0)) = e.toGradedRingHom.gradedZeroRingHom := rfl
+
 /-- The inverse of `e.gradedZeroRingEquiv` is `e.symm.gradedZeroRingEquiv`. -/
 @[simp] theorem gradedZeroRingEquiv_symm [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     [AddMonoid ι] [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ] (e : 𝒜 ≃+*ᵍ ℬ) :
     e.gradedZeroRingEquiv.symm = (GradedRingEquiv.symm e).gradedZeroRingEquiv := rfl
+
 /-- The identity equivalence induces the identity `RingEquiv` on the degree-`0` subsemiring. -/
 @[simp] theorem gradedZeroRingEquiv_refl [AddSubmonoidClass σ A] [AddMonoid ι]
     [SetLike.GradedMonoid 𝒜] :
     (GradedRingEquiv.refl 𝒜).gradedZeroRingEquiv = RingEquiv.refl ↥(𝒜 0) :=
   RingEquiv.ext fun _ ↦ rfl
+
 /-- `gradedZeroRingEquiv` preserves composition of graded semiring equivalences. -/
 @[simp] theorem gradedZeroRingEquiv_trans [AddSubmonoidClass σ A] [AddSubmonoidClass τ B]
     [AddSubmonoidClass ψ C] [AddMonoid ι] [SetLike.GradedMonoid 𝒜] [SetLike.GradedMonoid ℬ]
@@ -432,10 +469,12 @@ theorem ofGraded_def (e : A ≃+* B) (he : ∀ ⦃i : ι⦄ ⦃x : A⦄, x ∈ �
 @[simp, grind =] theorem ofGraded_apply (e : A ≃+* B)
     (he : ∀ ⦃i : ι⦄ ⦃x : A⦄, x ∈ 𝒜 i → e x ∈ ℬ i) (x : A) :
     (ofGraded e he : 𝒜 ≃+*ᵍ ℬ) x = e x := rfl
+
 /-- Applying the inverse of `GradedRingEquiv.ofGraded e he` agrees with applying `e.symm`. -/
 @[simp, grind =] theorem ofGraded_symm_apply (e : A ≃+* B)
     (he : ∀ ⦃i : ι⦄ ⦃x : A⦄, x ∈ 𝒜 i → e x ∈ ℬ i) (y : B) :
     GradedRingEquiv.symm (ofGraded e he : 𝒜 ≃+*ᵍ ℬ) y = e.symm y := rfl
+
 /-- The underlying `RingEquiv` of `GradedRingEquiv.ofGraded e he` is `e`. -/
 @[simp] theorem ofGraded_toRingEquiv (e : A ≃+* B)
     (he : ∀ ⦃i : ι⦄ ⦃x : A⦄, x ∈ 𝒜 i → e x ∈ ℬ i) :
@@ -454,9 +493,11 @@ theorem ofBijective_def (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Bijective f) :
 /-- Applying `GradedRingEquiv.ofBijective f hf` agrees with applying `f`. -/
 @[simp, grind =] theorem ofBijective_apply (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Bijective f) (x : A) :
     ofBijective f hf x = f x := rfl
+
 /-- The underlying `GradedRingHom` of `GradedRingEquiv.ofBijective f hf` is `f`. -/
 @[simp] theorem ofBijective_toGradedRingHom (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Bijective f) :
     (ofBijective f hf).toGradedRingHom = f := GradedRingHom.ext fun _ ↦ rfl
+
 /-- Applying the inverse of `GradedRingEquiv.ofBijective f hf` to `f x` returns `x`. -/
 @[simp, grind =] theorem ofBijective_symm_apply_apply (f : 𝒜 →+*ᵍ ℬ)
     (hf : Function.Bijective f) (x : A) :
@@ -561,15 +602,20 @@ theorem toGradedRingEquiv_def (e : 𝒜 ≃ₐᵍ[R] ℬ) :
 
 /-- Coercing `e.toAlgEquiv` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toAlgEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) : ⇑e.toAlgEquiv = e := rfl
+
 /-- Coercing `e.toGradedAlgHom` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toGradedAlgHom (e : 𝒜 ≃ₐᵍ[R] ℬ) : ⇑e.toGradedAlgHom = e := rfl
+
 /-- Applying `e.toGradedAlgHom` agrees with applying `e`. -/
 @[simp] theorem toGradedAlgHom_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (x : A) : e.toGradedAlgHom x = e x := rfl
+
 /-- Coercing `e.toGradedRingEquiv` to a function agrees with coercing `e`. -/
 @[simp] theorem coe_toGradedRingEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) : ⇑e.toGradedRingEquiv = e := rfl
+
 /-- Applying `e.toGradedRingEquiv` agrees with applying `e`. -/
 @[simp] theorem toGradedRingEquiv_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (x : A) :
     e.toGradedRingEquiv x = e x := rfl
+
 /-- The underlying `GradedRingHom` of `e.toGradedRingEquiv` agrees with that of
 `e.toGradedAlgHom`. -/
 @[simp] theorem toGradedRingEquiv_toGradedRingHom (e : 𝒜 ≃ₐᵍ[R] ℬ) :
@@ -609,14 +655,18 @@ theorem refl_def :
 
 /-- The identity graded `R`-algebra equivalence acts as the identity on elements. -/
 @[simp, grind =] theorem refl_apply (x : A) : GradedAlgEquiv.refl R 𝒜 x = x := rfl
+
 /-- The coerced function of `GradedAlgEquiv.refl R 𝒜` is `id`. -/
 @[simp] theorem coe_refl : ⇑(GradedAlgEquiv.refl R 𝒜) = _root_.id := rfl
+
 /-- The underlying `AlgEquiv` of `GradedAlgEquiv.refl R 𝒜` is `AlgEquiv.refl`. -/
 @[simp] theorem refl_toAlgEquiv :
     (GradedAlgEquiv.refl R 𝒜).toAlgEquiv = AlgEquiv.refl (R := R) (A₁ := A) := rfl
+
 /-- The underlying `GradedAlgHom` of `GradedAlgEquiv.refl R 𝒜` is `GradedAlgHom.id R 𝒜`. -/
 @[simp] theorem refl_toGradedAlgHom :
     (GradedAlgEquiv.refl R 𝒜).toGradedAlgHom = GradedAlgHom.id R 𝒜 := rfl
+
 /-- The underlying `GradedRingEquiv` of `GradedAlgEquiv.refl R 𝒜` is `GradedRingEquiv.refl 𝒜`. -/
 @[simp] theorem refl_toGradedRingEquiv :
     (GradedAlgEquiv.refl R 𝒜).toGradedRingEquiv = GradedRingEquiv.refl 𝒜 := rfl
@@ -643,24 +693,31 @@ theorem symmToGradedAlgHom_def (e : 𝒜 ≃ₐᵍ[R] ℬ) :
 /-- Applying `e.symmToGradedAlgHom` agrees with applying `e.symm`. -/
 @[simp, grind =] theorem symmToGradedAlgHom_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (y : B) :
     e.symmToGradedAlgHom y = GradedAlgEquiv.symm e y := rfl
+
 /-- The underlying `AlgEquiv` of `e.symm` is `e.toAlgEquiv.symm`. -/
 @[simp] theorem symm_toAlgEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     (GradedAlgEquiv.symm e).toAlgEquiv = e.toAlgEquiv.symm := rfl
+
 /-- Coercing `e.toAlgEquiv.symm` to a function agrees with coercing `e.symm`. -/
 @[simp] theorem coe_symm_toAlgEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     ⇑e.toAlgEquiv.symm = ⇑(GradedAlgEquiv.symm e) := rfl
+
 /-- The underlying `GradedRingEquiv` of `e.symm` is `e.toGradedRingEquiv.symm`. -/
 @[simp] theorem symm_toGradedRingEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     (GradedAlgEquiv.symm e).toGradedRingEquiv = GradedRingEquiv.symm e.toGradedRingEquiv := rfl
+
 /-- Taking the inverse of a graded `R`-algebra equivalence twice returns `e`. -/
 @[simp, grind =] theorem symm_symm (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     GradedAlgEquiv.symm (GradedAlgEquiv.symm e) = e := rfl
+
 /-- Applying `e` after `e.symm` yields the identity on `B`. -/
 @[simp, grind =] theorem apply_symm_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (y : B) :
     e (GradedAlgEquiv.symm e y) = y := e.toAlgEquiv.apply_symm_apply y
+
 /-- Applying `e.symm` after `e` yields the identity on `A`. -/
 @[simp, grind =] theorem symm_apply_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (x : A) :
     GradedAlgEquiv.symm e (e x) = x := e.toAlgEquiv.symm_apply_apply x
+
 /-- The inverse of the identity graded `R`-algebra equivalence is itself. -/
 @[simp] theorem symm_refl :
     GradedAlgEquiv.symm (GradedAlgEquiv.refl R 𝒜) = GradedAlgEquiv.refl R 𝒜 := rfl
@@ -678,46 +735,58 @@ theorem trans_def (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) 
 /-- Applying the composition `e₁.trans e₂` evaluates `e₂ (e₁ x)`. -/
 @[simp, grind =] theorem trans_apply (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) (x : A) :
     GradedAlgEquiv.trans e₁ e₂ x = e₂ (e₁ x) := rfl
+
 /-- Coercing `e₁.trans e₂` to a function gives `e₂ ∘ e₁`. -/
 @[simp] theorem coe_trans (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     ⇑(GradedAlgEquiv.trans e₁ e₂) = e₂ ∘ e₁ := rfl
+
 /-- The underlying `AlgEquiv` of `e₁.trans e₂` is `e₁.toAlgEquiv.trans e₂.toAlgEquiv`. -/
 @[simp] theorem trans_toAlgEquiv (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     (GradedAlgEquiv.trans e₁ e₂).toAlgEquiv = e₁.toAlgEquiv.trans e₂.toAlgEquiv := rfl
+
 /-- The underlying `GradedAlgHom` of `e₁.trans e₂` is `e₂.toGradedAlgHom.comp e₁.toGradedAlgHom`. -/
 @[simp] theorem trans_toGradedAlgHom (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     (GradedAlgEquiv.trans e₁ e₂).toGradedAlgHom = e₂.toGradedAlgHom.comp e₁.toGradedAlgHom := rfl
+
 /-- The underlying `GradedRingEquiv` of `e₁.trans e₂` is the composition of underlying
 `GradedRingEquiv`s. -/
 @[simp] theorem trans_toGradedRingEquiv (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     (GradedAlgEquiv.trans e₁ e₂).toGradedRingEquiv =
       GradedRingEquiv.trans e₁.toGradedRingEquiv e₂.toGradedRingEquiv := rfl
+
 /-- Composing the identity equivalence on the left with `e` yields `e`. -/
 @[simp] theorem refl_trans (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     GradedAlgEquiv.trans (GradedAlgEquiv.refl R 𝒜) e = e := ext fun _ ↦ rfl
+
 /-- Composing `e` on the right with the identity equivalence yields `e`. -/
 @[simp] theorem trans_refl (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     GradedAlgEquiv.trans e (GradedAlgEquiv.refl R ℬ) = e := ext fun _ ↦ rfl
+
 /-- Applying the inverse of `e₁.trans e₂` evaluates `e₁.symm (e₂.symm z)`. -/
 @[simp, grind =] theorem symm_trans_apply (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) (z : C) :
     GradedAlgEquiv.symm (GradedAlgEquiv.trans e₁ e₂) z =
       GradedAlgEquiv.symm e₁ (GradedAlgEquiv.symm e₂ z) := rfl
+
 /-- The inverse of `e₁.trans e₂` is `e₂.symm.trans e₁.symm`. -/
 @[simp] theorem symm_trans (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     GradedAlgEquiv.symm (GradedAlgEquiv.trans e₁ e₂) =
       GradedAlgEquiv.trans (GradedAlgEquiv.symm e₂) (GradedAlgEquiv.symm e₁) := rfl
+
 /-- Composing `e` with `e.symm` yields the identity equivalence on `𝒜`. -/
 @[simp] theorem self_trans_symm (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     GradedAlgEquiv.trans e (GradedAlgEquiv.symm e) = GradedAlgEquiv.refl R 𝒜 :=
   ext fun x ↦ symm_apply_apply e x
+
 /-- Composing `e.symm` with `e` yields the identity equivalence on `ℬ`. -/
 @[simp] theorem symm_trans_self (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     GradedAlgEquiv.trans (GradedAlgEquiv.symm e) e = GradedAlgEquiv.refl R ℬ :=
   ext fun y ↦ apply_symm_apply e y
+
 /-- Composing `e.toGradedAlgHom` with `e.symmToGradedAlgHom` yields the identity on `ℬ`. -/
 @[simp] theorem toGradedAlgHom_comp_symm (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     e.toGradedAlgHom.comp e.symmToGradedAlgHom = GradedAlgHom.id R ℬ :=
   GradedAlgHom.ext fun y ↦ apply_symm_apply e y
+
 /-- Composing `e.symmToGradedAlgHom` with `e.toGradedAlgHom` yields the identity on `𝒜`. -/
 @[simp] theorem symm_comp_toGradedAlgHom (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     e.symmToGradedAlgHom.comp e.toGradedAlgHom = GradedAlgHom.id R 𝒜 :=
@@ -735,14 +804,19 @@ instance instGroup : Group (𝒜 ≃ₐᵍ[R] 𝒜) where
 
 /-- The identity element of `𝒜 ≃ₐᵍ[R] 𝒜` is `GradedAlgEquiv.refl R 𝒜`. -/
 theorem one_def : (1 : 𝒜 ≃ₐᵍ[R] 𝒜) = GradedAlgEquiv.refl R 𝒜 := rfl
+
 /-- Multiplication in `𝒜 ≃ₐᵍ[R] 𝒜` is reverse composition `GradedAlgEquiv.trans e₂ e₁`. -/
 theorem mul_def (e₁ e₂ : 𝒜 ≃ₐᵍ[R] 𝒜) : e₁ * e₂ = GradedAlgEquiv.trans e₂ e₁ := rfl
+
 /-- Inversion in `𝒜 ≃ₐᵍ[R] 𝒜` is `GradedAlgEquiv.symm`. -/
 theorem inv_def (e : 𝒜 ≃ₐᵍ[R] 𝒜) : e⁻¹ = GradedAlgEquiv.symm e := rfl
+
 /-- The identity automorphism acts as the identity on elements of `A`. -/
 @[simp, grind =] theorem one_apply (x : A) : (1 : 𝒜 ≃ₐᵍ[R] 𝒜) x = x := rfl
+
 /-- Product of automorphisms acts by composition `(e₁ * e₂) x = e₁ (e₂ x)`. -/
 @[simp, grind =] theorem mul_apply (e₁ e₂ : 𝒜 ≃ₐᵍ[R] 𝒜) (x : A) : (e₁ * e₂) x = e₁ (e₂ x) := rfl
+
 /-- Inverse automorphism acts as `GradedAlgEquiv.symm`. -/
 @[simp, grind =] theorem inv_apply (e : 𝒜 ≃ₐᵍ[R] 𝒜) (x : A) :
     e⁻¹ x = GradedAlgEquiv.symm e x := rfl
@@ -758,9 +832,11 @@ theorem ofBijective_def (f : 𝒜 →ₐᵍ[R] ℬ) (hf : Function.Bijective f) 
 /-- Applying `GradedAlgEquiv.ofBijective f hf` agrees with applying `f`. -/
 @[simp, grind =] theorem ofBijective_apply (f : 𝒜 →ₐᵍ[R] ℬ) (hf : Function.Bijective f) (x : A) :
     ofBijective f hf x = f x := rfl
+
 /-- The underlying `GradedAlgHom` of `GradedAlgEquiv.ofBijective f hf` is `f`. -/
 @[simp] theorem ofBijective_toGradedAlgHom (f : 𝒜 →ₐᵍ[R] ℬ) (hf : Function.Bijective f) :
     (ofBijective f hf).toGradedAlgHom = f := GradedAlgHom.ext fun _ ↦ rfl
+
 /-- Applying the inverse of `GradedAlgEquiv.ofBijective f hf` to `f x` returns `x`. -/
 @[simp, grind =] theorem ofBijective_symm_apply_apply (f : 𝒜 →ₐᵍ[R] ℬ)
     (hf : Function.Bijective f) (x : A) :
@@ -781,20 +857,25 @@ theorem gradedLinearEquiv_def (e : 𝒜 ≃ₐᵍ[R] ℬ) (i : ι) :
 /-- Coercing `e.gradedLinearEquiv i x` to `B` agrees with applying `e` to `x`. -/
 @[simp, grind =] theorem coe_gradedLinearEquiv_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (i : ι) (x : ↥(𝒜 i)) :
     (e.gradedLinearEquiv i x : B) = e x := rfl
+
 /-- Coercing `(e.gradedLinearEquiv i).symm y` to `A` agrees with applying `e.symm` to `y`. -/
 @[simp, grind =] theorem coe_gradedLinearEquiv_symm_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (i : ι) (y : ↥(ℬ i)) :
     ((e.gradedLinearEquiv i).symm y : A) = GradedAlgEquiv.symm e y := rfl
+
 /-- The underlying `AddEquiv` of `e.gradedLinearEquiv i` is
 `e.toGradedRingEquiv.gradedAddEquiv i`. -/
 @[simp] theorem gradedLinearEquiv_toAddEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) (i : ι) :
     (e.gradedLinearEquiv i).toAddEquiv = e.toGradedRingEquiv.gradedAddEquiv i := rfl
+
 /-- The inverse of `e.gradedLinearEquiv i` is `e.symm.gradedLinearEquiv i`. -/
 @[simp] theorem gradedLinearEquiv_symm (e : 𝒜 ≃ₐᵍ[R] ℬ) (i : ι) :
     (e.gradedLinearEquiv i).symm = (GradedAlgEquiv.symm e).gradedLinearEquiv i := rfl
+
 /-- The identity equivalence induces the identity `LinearEquiv` on every component `𝒜 i`. -/
 @[simp] theorem gradedLinearEquiv_refl (i : ι) :
     (GradedAlgEquiv.refl R 𝒜).gradedLinearEquiv i = LinearEquiv.refl R ↥(𝒜 i) :=
   LinearEquiv.ext fun _ ↦ rfl
+
 /-- `gradedLinearEquiv` preserves composition of graded `R`-algebra equivalences. -/
 @[simp] theorem gradedLinearEquiv_trans (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) (i : ι) :
     (GradedAlgEquiv.trans e₁ e₂).gradedLinearEquiv i =
@@ -825,25 +906,31 @@ theorem gradedZeroAlgEquiv_def (e : 𝒜 ≃ₐᵍ[R] ℬ) :
 @[simp] theorem toAlgHom_gradedZeroAlgEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     e.gradedZeroAlgEquiv.toAlgHom =
       PaperLib.GradedAlgHom.gradeZeroAlgHom e.toGradedAlgHom := rfl
+
 /-- Coercing `e.gradedZeroAlgEquiv x` to `B` agrees with applying `e` to `x`. -/
 @[simp, grind =] theorem coe_gradedZeroAlgEquiv_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (x : ↥(𝒜 0)) :
     (e.gradedZeroAlgEquiv x : B) = e x := rfl
+
 /-- Coercing `e.gradedZeroAlgEquiv.symm y` to `A` agrees with applying `e.symm` to `y`. -/
 @[simp, grind =] theorem coe_gradedZeroAlgEquiv_symm_apply (e : 𝒜 ≃ₐᵍ[R] ℬ) (y : ↥(ℬ 0)) :
     (e.gradedZeroAlgEquiv.symm y : A) = GradedAlgEquiv.symm e y := rfl
+
 /-- The underlying `RingEquiv` of `e.gradedZeroAlgEquiv` is
 `e.toGradedRingEquiv.gradedZeroRingEquiv`. -/
 @[simp] theorem toRingEquiv_gradedZeroAlgEquiv (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     e.gradedZeroAlgEquiv.toRingEquiv = e.toGradedRingEquiv.gradedZeroRingEquiv :=
   RingEquiv.ext fun _ ↦ rfl
+
 /-- The inverse of `e.gradedZeroAlgEquiv` is `e.symm.gradedZeroAlgEquiv`. -/
 @[simp] theorem gradedZeroAlgEquiv_symm (e : 𝒜 ≃ₐᵍ[R] ℬ) :
     e.gradedZeroAlgEquiv.symm = (GradedAlgEquiv.symm e).gradedZeroAlgEquiv :=
   AlgEquiv.ext fun _ ↦ rfl
+
 /-- The identity equivalence induces the identity `AlgEquiv` on the degree-`0` subalgebra. -/
 @[simp] theorem gradedZeroAlgEquiv_refl :
     (GradedAlgEquiv.refl R 𝒜).gradedZeroAlgEquiv = AlgEquiv.refl (R := R) (A₁ := ↥(𝒜 0)) :=
   AlgEquiv.ext fun _ ↦ rfl
+
 /-- `gradedZeroAlgEquiv` preserves composition of graded `R`-algebra equivalences. -/
 @[simp] theorem gradedZeroAlgEquiv_trans (e₁ : 𝒜 ≃ₐᵍ[R] ℬ) (e₂ : ℬ ≃ₐᵍ[R] 𝒞) :
     (GradedAlgEquiv.trans e₁ e₂).gradedZeroAlgEquiv =

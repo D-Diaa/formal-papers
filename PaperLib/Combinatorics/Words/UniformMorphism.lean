@@ -59,11 +59,15 @@ along `w`. -/
 def subst (f : α → List β) (w : List α) : List β := w.flatMap f
 
 lemma subst_def (f : α → List β) (w : List α) : subst f w = w.flatMap f := rfl
+
 @[simp, grind =] lemma subst_nil (f : α → List β) : subst f [] = [] := rfl
+
 @[grind =] lemma subst_singleton (f : α → List β) (a : α) : subst f [a] = f a :=
   List.flatMap_singleton f a
+
 @[simp, grind =] lemma subst_cons (f : α → List β) (a : α) (w : List α) :
     subst f (a :: w) = f a ++ subst f w := rfl
+
 @[simp, grind =] lemma subst_append (f : α → List β) (u v : List α) :
     subst f (u ++ v) = subst f u ++ subst f v := List.flatMap_append
 
@@ -82,9 +86,11 @@ lemma subst_subst (g : β → List γ) (f : α → List β) (w : List α) :
 /-- Word substitutions preserve the prefix relation. -/
 lemma subst_prefix_of_prefix {f : α → List β} {u v : List α} (h : u <+: v) :
     subst f u <+: subst f v := h.flatMap f
+
 /-- Word substitutions preserve the suffix relation. -/
 lemma subst_suffix_of_suffix {f : α → List β} {u v : List α} (h : u <:+ v) :
     subst f u <:+ subst f v := h.flatMap f
+
 /-- Word substitutions preserve the infix relation. -/
 lemma subst_infix_of_infix {f : α → List β} {u v : List α} (h : u <:+: v) :
     subst f u <:+: subst f v := h.flatMap f
@@ -101,8 +107,10 @@ lemma count_subst [DecidableEq β] (f : α → List β) (w : List α) (b : β) :
   induction w with | nil => simp | cons _ _ ih => simp [ih]
 
 @[simp, grind =] lemma subst_iter_zero (f : α → List α) (w : List α) : (subst f)^[0] w = w := rfl
+
 lemma subst_iter_succ (f : α → List α) (n : ℕ) (w : List α) :
     (subst f)^[n + 1] w = subst f ((subst f)^[n] w) := Function.iterate_succ_apply' (subst f) n w
+
 lemma subst_iter_succ_left (f : α → List α) (n : ℕ) (w : List α) :
     (subst f)^[n + 1] w = (subst f)^[n] (subst f w) := Function.iterate_succ_apply (subst f) n w
 
@@ -132,10 +140,12 @@ lemma subst_iter_eq_subst (f : α → List α) (n : ℕ) (w : List α) :
 lemma subst_iter_prefix_of_prefix (f : α → List α) (n : ℕ) {u v : List α} (h : u <+: v) :
     (subst f)^[n] u <+: (subst f)^[n] v := by
   rcases h with ⟨t, rfl⟩; rw [subst_iter_append]; exact prefix_append _ _
+
 /-- Iterated word substitutions preserve the suffix relation. -/
 lemma subst_iter_suffix_of_suffix (f : α → List α) (n : ℕ) {u v : List α} (h : u <:+ v) :
     (subst f)^[n] u <:+ (subst f)^[n] v := by
   rcases h with ⟨t, rfl⟩; rw [subst_iter_append]; exact suffix_append _ _
+
 /-- Iterated word substitutions preserve the infix relation. -/
 lemma subst_iter_infix_of_infix (f : α → List α) (n : ℕ) {u v : List α} (h : u <:+: v) :
     (subst f)^[n] u <:+: (subst f)^[n] v := by
@@ -147,9 +157,11 @@ def substFreeMonoidHom (f : α → List β) : FreeMonoid α →* FreeMonoid β :
 
 lemma substFreeMonoidHom_def (f : α → List β) :
     substFreeMonoidHom f = FreeMonoid.lift (fun a ↦ FreeMonoid.ofList (f a)) := rfl
+
 @[simp, grind =] lemma substFreeMonoidHom_of (f : α → List β) (a : α) :
     substFreeMonoidHom f (FreeMonoid.of a) = FreeMonoid.ofList (f a) :=
   FreeMonoid.lift_eval_of _ a
+
 @[simp, grind =] lemma toList_substFreeMonoidHom (f : α → List β) (x : FreeMonoid α) :
     (substFreeMonoidHom f x).toList = subst f x.toList := by
   induction x using FreeMonoid.mulRecOn with
@@ -157,8 +169,10 @@ lemma substFreeMonoidHom_def (f : α → List β) :
   | of_mul a xs ih =>
     rw [map_mul, FreeMonoid.toList_mul, substFreeMonoidHom_of, FreeMonoid.toList_ofList,
       FreeMonoid.toList_of_mul, subst_cons, ih]
+
 @[simp, grind =] lemma substFreeMonoidHom_ofList (f : α → List β) (w : List α) :
     substFreeMonoidHom f (FreeMonoid.ofList w) = FreeMonoid.ofList (subst f w) := by ext1; simp
+
 /-- Underlying list of `substFreeMonoidHom f (FreeMonoid.ofList w)` equals `subst f w`. -/
 lemma toList_substFreeMonoidHom_ofList (f : α → List β) (w : List α) :
     (substFreeMonoidHom f (FreeMonoid.ofList w)).toList = subst f w := by simp
@@ -171,10 +185,13 @@ variable {α β γ : Type*}
 
 /-- A substitution `f : α → List β` is `k`-uniform if `(f a).length = k` for every `a : α`. -/
 def IsUniformSubst (k : ℕ) (f : α → List β) : Prop := ∀ a : α, (f a).length = k
+
 lemma isUniformSubst_def (k : ℕ) (f : α → List β) :
     IsUniformSubst k f = ∀ a : α, (f a).length = k := rfl
+
 @[simp, grind =] lemma isUniformSubst_iff {k : ℕ} {f : α → List β} :
     IsUniformSubst k f ↔ ∀ a : α, (f a).length = k := Iff.rfl
+
 lemma IsUniformSubst.length_eq {k : ℕ} {f : α → List β} (hf : IsUniformSubst k f) (a : α) :
     (f a).length = k := hf a
 
@@ -260,6 +277,7 @@ lemma take_subst_mul {k : ℕ} {f : α → List β}
     have hlen_sub : (subst f w).length ≤ k * m := by
       rw [length_subst_of_isUniformSubst hf]; exact Nat.mul_le_mul_left k hlen_w
     rw [take_of_length_le hlen_sub, take_of_length_le hlen_w]
+
 /-- Suffix deletion at multiples of `k` commutes with `k`-uniform substitutions. -/
 lemma drop_subst_mul {k : ℕ} {f : α → List β}
     (hf : IsUniformSubst k f) (w : List α) (m : ℕ) :
@@ -272,17 +290,20 @@ lemma drop_subst_mul {k : ℕ} {f : α → List β}
     have hlen_sub : (subst f w).length ≤ k * m := by
       rw [length_subst_of_isUniformSubst hf]; exact Nat.mul_le_mul_left k hlen_w
     rw [drop_eq_nil_of_le hlen_sub, drop_eq_nil_of_le hlen_w, subst_nil]
+
 /-- Taking a length-`k * m` slice at `k * i` from `subst f w` yields
 `subst f ((w.drop i).take m)`. -/
 lemma take_drop_subst_mul {k : ℕ} {f : α → List β}
     (hf : IsUniformSubst k f) (w : List α) (i m : ℕ) :
     ((subst f w).drop (k * i)).take (k * m) = subst f ((w.drop i).take m) := by
   rw [drop_subst_mul hf, take_subst_mul hf]
+
 /-- Block slice of `subst f (infPrefix w n)` equals `subst f (infSlice w i m)` for `i + m ≤ n`. -/
 lemma take_drop_subst_infPrefix {k : ℕ} {f : α → List β}
     (hf : IsUniformSubst k f) (w : ℕ → α) {i m n : ℕ} (h : i + m ≤ n) :
     ((subst f (infPrefix w n)).drop (k * i)).take (k * m) = subst f (infSlice w i m) := by
   rw [take_drop_subst_mul hf, infPrefix_drop, infSlice_take, Nat.min_eq_left (by omega)]
+
 /-- Block slice characterization: if `∀ q, infSlice u (k * q) k = f (w q)`, then
 `infSlice u (k * i) (k * m) = subst f (infSlice w i m)`. -/
 lemma infSlice_subst {u : ℕ → β} {w : ℕ → α} {f : α → List β} {k : ℕ}
@@ -293,24 +314,29 @@ lemma infSlice_subst {u : ℕ → β} {w : ℕ → α} {f : α → List β} {k :
   | succ m ih =>
     rw [Nat.mul_succ, infSlice_add, ih, ← Nat.mul_add, hblock (i + m),
       infSlice_succ, subst_append, subst_singleton]
+
 /-- Block prefix characterization: if `∀ q, infSlice u (k * q) k = f (w q)`, then
 `infPrefix u (k * m) = subst f (infPrefix w m)`. -/
 lemma infPrefix_subst {u : ℕ → β} {w : ℕ → α} {f : α → List β} {k : ℕ}
     (hblock : ∀ q, infSlice u (k * q) k = f (w q)) (m : ℕ) :
     infPrefix u (k * m) = subst f (infPrefix w m) := by
   simpa only [infSlice_zero_left, Nat.mul_zero] using infSlice_subst hblock 0 m
+
 /-- Action of a positive-length `k`-uniform substitution `f : α → List β` on `w : ℕ → α`. -/
 def substInf {k : ℕ} (hk : 0 < k) (f : α → List β) (hf : IsUniformSubst k f)
     (w : ℕ → α) (n : ℕ) : β :=
   (f (w (n / k)))[n % k]'(by rw [hf]; exact Nat.mod_lt n hk)
+
 lemma substInf_def {k : ℕ} (hk : 0 < k) (f : α → List β) (hf : IsUniformSubst k f)
     (w : ℕ → α) (n : ℕ) :
     substInf hk f hf w n = (f (w (n / k)))[n % k]'(by rw [hf]; exact Nat.mod_lt n hk) := rfl
+
 lemma substInf_mul_add {k : ℕ} (hk : 0 < k) {f : α → List β} (hf : IsUniformSubst k f)
     (w : ℕ → α) (q : ℕ) {r : ℕ} (hr : r < k) :
     substInf hk f hf w (k * q + r) = (f (w q))[r]'(by rw [hf]; exact hr) := by
   simp only [substInf_def, Nat.mul_add_div hk, Nat.div_eq_of_lt hr, Nat.add_zero,
     Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
+
 /-- Contiguous slice of `substInf` on multiples of `k` equals `subst f` of the slice of `w`. -/
 lemma infSlice_substInf {k : ℕ} (hk : 0 < k) {f : α → List β} (hf : IsUniformSubst k f)
     (w : ℕ → α) (i m : ℕ) :
@@ -318,6 +344,7 @@ lemma infSlice_substInf {k : ℕ} (hk : 0 < k) {f : α → List β} (hf : IsUnif
   refine infSlice_subst (fun q ↦ ?_) i m
   refine ext_getElem (by rw [length_infSlice, hf]) fun r hr _ ↦ ?_
   rw [length_infSlice] at hr; rw [getElem_infSlice]; exact substInf_mul_add hk hf w q hr
+
 /-- Prefix of `substInf` of length `k * m` equals `subst f` of `infPrefix w m`. -/
 lemma infPrefix_substInf {k : ℕ} (hk : 0 < k) {f : α → List β} (hf : IsUniformSubst k f)
     (w : ℕ → α) (m : ℕ) :
@@ -332,8 +359,10 @@ variable {α : Type*}
 /-- The right-infinite fixed-point word generated by iterating `f : α → List α` starting from `a`,
 defined without `[Inhabited α]` by `((subst f)^[n + 1] [a]).getD n a`. -/
 def morphFixedPoint (f : α → List α) (a : α) (n : ℕ) : α := ((subst f)^[n + 1] [a]).getD n a
+
 lemma morphFixedPoint_def (f : α → List α) (a : α) (n : ℕ) :
     morphFixedPoint f a n = ((subst f)^[n + 1] [a]).getD n a := rfl
+
 @[simp, grind =] lemma morphFixedPoint_zero {f : α → List α} {a : α} (ha : ∃ t, f a = a :: t) :
     morphFixedPoint f a 0 = a := by rcases ha with ⟨t, ht⟩; simp [morphFixedPoint_def, ht]
 
@@ -382,6 +411,7 @@ theorem infPrefix_morphFixedPoint_pow {k : ℕ} {f : α → List α} {a : α}
   · rw [getElem_infPrefix]; rw [length_infPrefix] at hj
     exact morphFixedPoint_eq_getElem hf hk ha
       (by rwa [length_subst_iter_of_isUniformSubst hf, length_singleton, Nat.mul_one])
+
 /-- Self-similarity on prefixes: `subst f (infPrefix (morphFixedPoint f a) m)` equals
 `infPrefix (morphFixedPoint f a) (k * m)`. -/
 theorem subst_infPrefix_morphFixedPoint {k : ℕ} {f : α → List α} {a : α}
@@ -399,6 +429,7 @@ theorem subst_infPrefix_morphFixedPoint {k : ℕ} {f : α → List α} {a : α}
     _ = (infPrefix (morphFixedPoint f a) (k ^ (m + 1))).take (k * m) := by
           rw [infPrefix_morphFixedPoint_pow hf hk ha (m + 1)]
     _ = infPrefix (morphFixedPoint f a) (k * m) := by rw [infPrefix_take, Nat.min_eq_left hkm]
+
 /-- Self-similarity on contiguous slices: `subst f (infSlice (morphFixedPoint f a) i m)` equals
 `infSlice (morphFixedPoint f a) (k * i) (k * m)`. -/
 theorem subst_infSlice_morphFixedPoint {k : ℕ} {f : α → List α} {a : α}
@@ -413,6 +444,7 @@ theorem subst_infSlice_morphFixedPoint {k : ℕ} {f : α → List α} {a : α}
       subst_infPrefix_morphFixedPoint hf hk ha (i + m), Nat.mul_add, infPrefix_add,
       subst_infPrefix_morphFixedPoint hf hk ha i]
   exact append_cancel_left heq
+
 /-- Each aligned block `infSlice (morphFixedPoint f a) (k * i) k` equals
 `f (morphFixedPoint f a i)`. -/
 lemma infSlice_morphFixedPoint_mul {k : ℕ} {f : α → List α} {a : α}
@@ -420,6 +452,7 @@ lemma infSlice_morphFixedPoint_mul {k : ℕ} {f : α → List α} {a : α}
     infSlice (morphFixedPoint f a) (k * i) k = f (morphFixedPoint f a i) := by
   simpa only [Nat.mul_one, infSlice_one, subst_singleton] using
     (subst_infSlice_morphFixedPoint hf hk ha i 1).symm
+
 /-- Block-coordinate fixed-point equation at `k * q + r` (`r < k`). -/
 lemma morphFixedPoint_mul_add {k : ℕ} {f : α → List α} {a : α}
     (hf : IsUniformSubst k f) (hk : 2 ≤ k) (ha : ∃ t, f a = a :: t)
@@ -429,6 +462,7 @@ lemma morphFixedPoint_mul_add {k : ℕ} {f : α → List α} {a : α}
   rw [getElem?_eq_getElem (by rw [length_infSlice]; exact hr),
     getElem?_eq_getElem (by rw [hf]; exact hr), getElem_infSlice, Option.some.injEq] at hget
   exact hget
+
 /-- Division-remainder fixed-point equation for `morphFixedPoint f a`. -/
 lemma morphFixedPoint_div_mod {k : ℕ} {f : α → List α} {a : α}
     (hf : IsUniformSubst k f) (hk : 2 ≤ k) (ha : ∃ t, f a = a :: t) (n : ℕ) :
@@ -436,6 +470,7 @@ lemma morphFixedPoint_div_mod {k : ℕ} {f : α → List α} {a : α}
       (f (morphFixedPoint f a (n / k)))[n % k]'(by rw [hf]; exact Nat.mod_lt n (by omega)) := by
   simpa only [Nat.div_add_mod] using
     morphFixedPoint_mul_add hf hk ha (n / k) (Nat.mod_lt n (by omega))
+
 /-- A finite word `u` is a factor of `morphFixedPoint f a` iff `u` is an infix of some iterate
 `(subst f)^[n] [a]`. -/
 theorem isFactorOfInf_morphFixedPoint_iff {k : ℕ} {f : α → List α} {a : α}
@@ -448,6 +483,7 @@ theorem isFactorOfInf_morphFixedPoint_iff {k : ℕ} {f : α → List α} {a : α
     rw [← infPrefix_morphFixedPoint_pow hf hk ha m]
     exact (infPrefix_prefix_of_le (le_pow_of_two_le hk m)).isInfix
   · rintro ⟨n, hn⟩; exact ⟨k ^ n, by rwa [infPrefix_morphFixedPoint_pow hf hk ha n]⟩
+
 /-- Factors of `morphFixedPoint f a` are closed under `subst f`. -/
 theorem isFactorOfInf_subst_morphFixedPoint {k : ℕ} {f : α → List α} {a : α}
     (hf : IsUniformSubst k f) (hk : 2 ≤ k) (ha : ∃ t, f a = a :: t)
@@ -520,10 +556,13 @@ section FactorPreimageDecompositions
 variable {α β : Type*}
 private lemma mul_div_le (n k : ℕ) : k * (n / k) ≤ n := by
   rw [Nat.mul_comm]; exact Nat.div_mul_le_self n k
+
 private lemma lt_mul_div_add_k {n k : ℕ} (hk : 0 < k) : n < k * (n / k) + k := by
   have hlt := Nat.lt_mul_div_succ n hk; rwa [Nat.mul_add, Nat.mul_one] at hlt
+
 private lemma le_mul_ceilDiv {n k : ℕ} (hk : 1 ≤ k) : n ≤ k * ((n + k - 1) / k) := by
   have hlt := lt_mul_div_add_k (n := n + k - 1) hk; omega
+
 private lemma mul_ceilDiv_le (n k : ℕ) : k * ((n + k - 1) / k) ≤ n + k - 1 :=
   mul_div_le (n + k - 1) k
 
@@ -721,11 +760,15 @@ variable {α β γ : Type*}
 `g (σ a) = (f a).map σ` for every `a : α`. -/
 def IsEquivariantSubst (σ : α → β) (f : α → List α) (g : β → List β) : Prop :=
   ∀ a : α, g (σ a) = (f a).map σ
+
 lemma isEquivariantSubst_def (σ : α → β) (f : α → List α) (g : β → List β) :
     IsEquivariantSubst σ f g = ∀ a : α, g (σ a) = (f a).map σ := rfl
+
 @[simp, grind =] lemma isEquivariantSubst_iff {σ : α → β} {f : α → List α} {g : β → List β} :
     IsEquivariantSubst σ f g ↔ ∀ a : α, g (σ a) = (f a).map σ := Iff.rfl
+
 lemma isEquivariantSubst_id (f : α → List α) : IsEquivariantSubst id f f := fun a ↦ by simp
+
 lemma isEquivariantSubst_comp {σ : α → β} {τ : β → γ}
     {f : α → List α} {g : β → List β} {h : γ → List γ}
     (h₁ : IsEquivariantSubst σ f g) (h₂ : IsEquivariantSubst τ g h) :
@@ -758,6 +801,7 @@ theorem morphFixedPoint_comp {σ : α → β} {f : α → List α} {g : β → L
     (h : IsEquivariantSubst σ f g) (a : α) :
     morphFixedPoint g (σ a) = σ ∘ morphFixedPoint f a :=
   funext (morphFixedPoint_comp_apply h a)
+
 lemma isUniformSubst_of_isEquivariantSubst {σ : α → β} {f : α → List α} {g : β → List β}
     {k : ℕ} (h : IsEquivariantSubst σ f g) (hsurj : Function.Surjective σ)
     (hf : IsUniformSubst k f) : IsUniformSubst k g := by
@@ -767,10 +811,14 @@ section UniformMorphismWitnesses
 /-- The `2`-uniform Thue–Morse substitution on `Bool`: `false ↦ [false, true]`,
 `true ↦ [true, false]`. -/
 def thueMorseSubst (b : Bool) : List Bool := if b then [true, false] else [false, true]
+
 lemma thueMorseSubst_def (b : Bool) :
     thueMorseSubst b = if b then [true, false] else [false, true] := rfl
+
 @[simp, grind =] lemma thueMorseSubst_false : thueMorseSubst false = [false, true] := rfl
+
 @[simp, grind =] lemma thueMorseSubst_true : thueMorseSubst true = [true, false] := rfl
+
 /-- `thueMorseSubst` is `2`-uniform. -/
 theorem isUniformSubst_thueMorseSubst : IsUniformSubst 2 thueMorseSubst := by
   intro b; cases b <;> rfl
@@ -788,9 +836,11 @@ theorem morphFixedPoint_thueMorseSubst :
     morphFixedPoint_wordBlock TauCeti.thueMorseMorphism (by decide : 2 ≤ 2)
       TauCeti.isProlongable_thueMorseMorphism,
     TauCeti.fixedPoint_thueMorseMorphism]
+
 /-- Boolean negation is equivariant for `thueMorseSubst`. -/
 theorem isEquivariantSubst_not_thueMorseSubst :
     IsEquivariantSubst (! ·) thueMorseSubst thueMorseSubst := by intro b; cases b <;> rfl
+
 /-- The length-`8` prefix of `morphFixedPoint thueMorseSubst false`. -/
 theorem infPrefix_morphFixedPoint_thueMorseSubst_three :
     infPrefix (morphFixedPoint thueMorseSubst false) 8 =
@@ -798,20 +848,24 @@ theorem infPrefix_morphFixedPoint_thueMorseSubst_three :
   have hpow := infPrefix_morphFixedPoint_pow (f := thueMorseSubst) (a := false)
     isUniformSubst_thueMorseSubst (by decide : 2 ≤ 2) ⟨[true], rfl⟩ 3
   rw [show (2 : ℕ) ^ 3 = 8 from rfl] at hpow; rw [hpow]; decide
+
 /-- Starting `thueMorseSubst` at `true` yields `(! ·) ∘ morphFixedPoint thueMorseSubst false`. -/
 theorem morphFixedPoint_thueMorseSubst_true :
     morphFixedPoint thueMorseSubst true = (! ·) ∘ morphFixedPoint thueMorseSubst false := by
   simpa using morphFixedPoint_comp isEquivariantSubst_not_thueMorseSubst false
+
 /-- Each letter occurs `w.length` times in `subst thueMorseSubst w`. -/
 theorem count_thueMorseSubst (w : List Bool) (b : Bool) :
     (subst thueMorseSubst w).count b = w.length := by
   rw [count_subst]; induction w with
   | nil => simp | cons x _ ih => cases x <;> cases b <;> simp [ih, Nat.add_comm]
+
 /-- `[false, true, true, false]` is a factor of `morphFixedPoint thueMorseSubst false`. -/
 theorem isFactorOfInf_thueMorseSubst_witness :
     IsFactorOfInf [false, true, true, false] (morphFixedPoint thueMorseSubst false) := by
   rw [isFactorOfInf_morphFixedPoint_iff isUniformSubst_thueMorseSubst (by decide : 2 ≤ 2)
     (ha := ⟨[true], rfl⟩)]; exact ⟨2, infix_rfl⟩
+
 /-- Concrete slice preimage witness for `thueMorseSubst`. -/
 theorem thueMorseSubst_slice_preimage_witness :
     infSlice (morphFixedPoint thueMorseSubst false) 1 4 <:+:
@@ -819,44 +873,57 @@ theorem thueMorseSubst_slice_preimage_witness :
   simpa only [show (1 : ℕ) / 2 = 0 from rfl, show (1 + 4 + 2 - 1) / 2 - 0 = 3 from rfl] using
     (infSlice_morphFixedPoint_infix_subst isUniformSubst_thueMorseSubst (by decide : 2 ≤ 2)
       ⟨[true], rfl⟩ 1 4).1
+
 /-- A `3`-uniform cyclic substitution on `Fin 3`:
 `0 ↦ [0, 1, 2]`, `1 ↦ [1, 2, 0]`, `2 ↦ [2, 0, 1]`. -/
 def ternaryCyclicSubst (x : Fin 3) : List (Fin 3) := [x, x + 1, x + 2]
+
 lemma ternaryCyclicSubst_def (x : Fin 3) : ternaryCyclicSubst x = [x, x + 1, x + 2] := rfl
+
 @[simp, grind =] lemma ternaryCyclicSubst_zero : ternaryCyclicSubst 0 = [0, 1, 2] := rfl
+
 @[simp, grind =] lemma ternaryCyclicSubst_one : ternaryCyclicSubst 1 = [1, 2, 0] := rfl
+
 @[simp, grind =] lemma ternaryCyclicSubst_two : ternaryCyclicSubst 2 = [2, 0, 1] := rfl
+
 /-- `ternaryCyclicSubst` is `3`-uniform. -/
 theorem isUniformSubst_ternaryCyclicSubst : IsUniformSubst 3 ternaryCyclicSubst := fun _ ↦ rfl
+
 /-- Cyclic shift `(· + 1)` on `Fin 3` is equivariant for `ternaryCyclicSubst`. -/
 theorem isEquivariantSubst_succ_ternaryCyclicSubst :
     IsEquivariantSubst (· + 1) ternaryCyclicSubst ternaryCyclicSubst := by
   intro x; fin_cases x <;> decide
+
 /-- The length-`9` prefix of `morphFixedPoint ternaryCyclicSubst 0`. -/
 theorem infPrefix_morphFixedPoint_ternaryCyclicSubst_two :
     infPrefix (morphFixedPoint ternaryCyclicSubst 0) 9 = [0, 1, 2, 1, 2, 0, 2, 0, 1] := by
   have hpow := infPrefix_morphFixedPoint_pow (f := ternaryCyclicSubst) (a := 0)
     isUniformSubst_ternaryCyclicSubst (by decide : 2 ≤ 3) ⟨[1, 2], rfl⟩ 2
   rw [show (3 : ℕ) ^ 2 = 9 from rfl] at hpow; rw [hpow]; decide
+
 /-- Starting `ternaryCyclicSubst` at `1` shifts the fixed point starting at `0` by `+ 1`. -/
 theorem morphFixedPoint_ternaryCyclicSubst_one :
     morphFixedPoint ternaryCyclicSubst 1 = (· + 1) ∘ morphFixedPoint ternaryCyclicSubst 0 := by
   simpa using morphFixedPoint_comp isEquivariantSubst_succ_ternaryCyclicSubst 0
+
 /-- Every letter `c : Fin 3` occurs `w.length` times in `subst ternaryCyclicSubst w`. -/
 theorem count_ternaryCyclicSubst (w : List (Fin 3)) (c : Fin 3) :
     (subst ternaryCyclicSubst w).count c = w.length := by
   rw [count_subst]; induction w with
   | nil => simp
   | cons x _ ih => rw [map_cons, sum_cons, ih]; fin_cases x <;> fin_cases c <;> simp [Nat.add_comm]
+
 /-- `[1, 2, 0, 2]` is a factor of `morphFixedPoint ternaryCyclicSubst 0`. -/
 theorem isFactorOfInf_ternaryCyclicSubst_witness :
     IsFactorOfInf ([1, 2, 0, 2] : List (Fin 3)) (morphFixedPoint ternaryCyclicSubst 0) := by
   rw [isFactorOfInf_morphFixedPoint_iff isUniformSubst_ternaryCyclicSubst (by decide : 2 ≤ 3)
     (ha := ⟨[1, 2], rfl⟩)]; exact ⟨2, [0, 1, 2], [0, 1], rfl⟩
+
 /-- Non-uniformity benchmark witness: the Fibonacci substitution is not `2`-uniform. -/
 theorem not_isUniformSubst_fibonacci :
     ¬ IsUniformSubst 2 (fun b : Bool ↦ if b then [false] else [false, true]) := by
   intro h; have h1 := h true; simp at h1
+
 /-- Non-uniformity sharpness witness: `thueMorseSubst` is not `3`-uniform. -/
 theorem not_isUniformSubst_three_thueMorse : ¬ IsUniformSubst 3 thueMorseSubst := by
   intro h; have h0 := h false; simp at h0

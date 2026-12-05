@@ -165,6 +165,7 @@ theorem elementsGrpdIso_def (G : Type u) [Group G] (X : Type u) [MulAction G X] 
 
 @[simp, grind =] theorem elementsGrpdIso_hom (G : Type u) [Group G] (X : Type u) [MulAction G X] :
     (elementsGrpdIso G X).hom = (elementsEquivalence G X).functor := rfl
+
 @[simp, grind =] theorem elementsGrpdIso_inv (G : Type u) [Group G] (X : Type u) [MulAction G X] :
     (elementsGrpdIso G X).inv = (elementsEquivalence G X).inverse := rfl
 
@@ -551,6 +552,7 @@ coset `gH`. -/
 
 @[simp, grind =] theorem toQuotient_mk (g : G) (y : Y) :
     toQuotient G H Y (mk H g y) = (g : G ⧸ H) := rfl
+
 @[simp, grind =] theorem toQuotient_incl (y : Y) :
     toQuotient G H Y (incl G H Y y) = ((1 : G) : G ⧸ H) := rfl
 
@@ -671,6 +673,7 @@ theorem punitEquivQuotient_def : punitEquivQuotient G H =
 
 @[simp, grind =] theorem punitEquivQuotient_mk (g : G) (u : PUnit) :
     punitEquivQuotient G H (mk H g u) = (g : G ⧸ H) := rfl
+
 @[simp, grind =] theorem punitEquivQuotient_incl (u : PUnit) :
     punitEquivQuotient G H (incl G H PUnit u) = ((1 : G) : G ⧸ H) := rfl
 
@@ -789,6 +792,7 @@ theorem mapEquiv_def {M : Type*} [Monoid M] {X Y : Type*} [MulAction M X] [MulAc
 @[simp, grind =] theorem mapEquiv_functor {M : Type*} [Monoid M] {X Y : Type*} [MulAction M X]
     [MulAction M Y] (e : X ≃[M] Y) :
     (mapEquiv e).functor = map (MonoidHom.id M) e.toMulActionHom := rfl
+
 @[simp, grind =] theorem mapEquiv_inverse {M : Type*} [Monoid M] {X Y : Type*} [MulAction M X]
     [MulAction M Y] (e : X ≃[M] Y) :
     (mapEquiv e).inverse = map (MonoidHom.id M) (MulActionEquiv.symm e).toMulActionHom := rfl

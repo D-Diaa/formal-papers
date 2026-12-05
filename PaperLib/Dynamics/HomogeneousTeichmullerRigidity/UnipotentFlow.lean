@@ -1176,22 +1176,32 @@ theorem not_isRatnerOrbitClosureRigid_multiplicativeReal_bot :
     ⟨Multiplicative.ofAdd a, htopL (Subgroup.mem_top _)⟩ (hs.preimage he_meas)
 
 private inductive TwoBit | zero | one deriving DecidableEq
+
 private instance : CommGroup TwoBit where
   one := .zero; mul a b := if a = b then .zero else .one; inv a := a
   mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
   one_mul a := (by cases a <;> rfl); mul_one a := (by cases a <;> rfl)
   inv_mul_cancel a := (by cases a <;> rfl); mul_comm a b := by cases a <;> cases b <;> rfl
+
 private instance : Fintype TwoBit := ⟨{.zero, .one}, fun a ↦ by cases a <;> simp⟩
+
 private instance : TopologicalSpace TwoBit := ⊥
+
 private instance : DiscreteTopology TwoBit := ⟨rfl⟩
+
 private instance : MeasurableSpace TwoBit := ⊤
+
 private instance : BorelSpace TwoBit :=
   ⟨le_antisymm (fun s _ ↦ MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s)) le_top⟩
+
 private abbrev CantorSeq := ℤ → TwoBit
+
 private def cantorShift (k : ℤ) (a : CantorSeq) : CantorSeq := fun n ↦ a (n + k)
+
 private structure CantorShiftGroup where
   seq : CantorSeq
   shift : ℤ
+
 private instance : Group CantorShiftGroup where
   one := ⟨1, 0⟩; mul x y := ⟨x.seq * cantorShift x.shift y.seq, x.shift + y.shift⟩
   inv x := ⟨cantorShift (-x.shift) x.seq⁻¹, -x.shift⟩
@@ -1206,8 +1216,10 @@ private instance : Group CantorShiftGroup where
   inv_mul_cancel := fun ⟨a, i⟩ ↦
     show CantorShiftGroup.mk (cantorShift (-i) a⁻¹ * cantorShift (-i) a) (-i + i) = ⟨1, 0⟩ from
     congrArg₂ _ (funext fun _ ↦ by simp [cantorShift]) (neg_add_cancel i)
+
 private instance : TopologicalSpace CantorShiftGroup :=
   TopologicalSpace.induced (fun x : CantorShiftGroup ↦ (x.seq, x.shift)) inferInstance
+
 private instance : IsTopologicalGroup CantorShiftGroup := by
   have hdom : Continuous (fun x : CantorShiftGroup ↦ (x.seq, x.shift)) := continuous_induced_dom
   have hseq := continuous_fst.comp hdom; have hsh := continuous_snd.comp hdom
@@ -1225,11 +1237,14 @@ private instance : IsTopologicalGroup CantorShiftGroup := by
   have : ContinuousInv CantorShiftGroup :=
     ⟨continuous_induced_rng.mpr <| (hact hsh.neg hseq.inv).prodMk hsh.neg⟩
   exact ⟨⟩
+
 private def shiftSubgroup : Subgroup CantorShiftGroup where
   carrier := {x | x.seq = 1}; one_mem' := rfl
   mul_mem' {x y} hx hy := by change x.seq * cantorShift x.shift y.seq = 1; rw [hx, hy, one_mul]; rfl
   inv_mem' {x} hx := by change cantorShift (-x.shift) x.seq⁻¹ = 1; rw [hx, inv_one]; rfl
+
 private abbrev CantorQuot := CantorShiftGroup ⧸ shiftSubgroup
+
 private def shiftQuotHomeomorph : CantorQuot ≃ₜ CantorSeq where
   toFun := Quotient.lift (fun x : CantorShiftGroup ↦ x.seq) fun x y hxy ↦ by
     have h1 : cantorShift (-x.shift) x.seq⁻¹ * cantorShift (-x.shift) y.seq = 1 :=
@@ -1246,15 +1261,20 @@ private def shiftQuotHomeomorph : CantorQuot ≃ₜ CantorSeq where
     continuous_fst.comp (continuous_induced_dom (f := fun x : CantorShiftGroup ↦ (x.seq, x.shift)))
   continuous_invFun := QuotientGroup.continuous_mk.comp <|
     continuous_induced_rng.mpr (continuous_id.prodMk continuous_const)
+
 private noncomputable def biasedBitMeasure : Measure TwoBit :=
   (3⁻¹ : ℝ≥0∞) • Measure.dirac .zero + (2 / 3 : ℝ≥0∞) • Measure.dirac .one
+
 private instance : IsProbabilityMeasure biasedBitMeasure := ⟨by
   simp only [biasedBitMeasure, FunLike.coe_add, Pi.add_apply, smul_apply, measure_univ,
     smul_eq_mul, mul_one]
   rw [← one_div, ← ENNReal.add_div, show (1 : ℝ≥0∞) + 2 = 3 by norm_num,
     ENNReal.div_self (by norm_num) (by norm_num)]⟩
+
 private noncomputable def μB : Measure CantorSeq := Measure.infinitePi fun _ : ℤ ↦ biasedBitMeasure
+
 private instance : IsProbabilityMeasure μB := by unfold μB; infer_instance
+
 private lemma μB_openPos : μB.IsOpenPosMeasure := ⟨fun U hU ⟨x, hx⟩ ↦ by
   obtain ⟨F, t, hxt, hsub⟩ := (isOpen_pi_iff.mp hU) x hx
   have hne : μB ((F : Set ℤ).pi fun i ↦ ({x i} : Set TwoBit)) ≠ 0 := by
@@ -1263,9 +1283,11 @@ private lemma μB_openPos : μB.IsOpenPosMeasure := ⟨fun U hU ⟨x, hx⟩ ↦ 
       cases x i <;> simp [biasedBitMeasure, Measure.dirac_apply' _ MeasurableSet.of_discrete]
   exact fun h0 ↦ hne <| le_antisymm (h0 ▸ measure_mono
     ((Set.pi_mono fun i hi ↦ Set.singleton_subset_iff.mpr (hxt i hi).2).trans hsub)) bot_le⟩
+
 private lemma measurePreserving_cantorShift (k : ℤ) : MeasurePreserving (cantorShift k) μB μB :=
   ⟨Measurable.of_eval fun n ↦ measurable_pi_apply (n + k),
    Measure.map_infinitePi_infinitePi_of_inj (add_left_injective k)⟩
+
 private lemma ergodic_biasedCantorShift {s : Set CantorSeq} (hs : MeasurableSet s)
     (hinv : ∀ k : ℤ, cantorShift k ⁻¹' s =ᵐ[μB] s) : μB s = 0 ∨ μB sᶜ = 0 := by
   set a := μB.real s

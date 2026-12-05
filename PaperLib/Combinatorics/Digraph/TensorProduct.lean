@@ -841,13 +841,16 @@ end TensorWalks
 section CycleWitnesses
 
 private def modTwo (k : ℕ) : Fin 2 := ⟨k % 2, Nat.mod_lt _ (by decide)⟩
+
 private def modThree (k : ℕ) : Fin 3 := ⟨k % 3, Nat.mod_lt _ (by decide)⟩
 
 @[simp] private lemma modTwo_zero : modTwo 0 = 0 := rfl
+
 private lemma modTwo_succ (k : ℕ) : modTwo (k + 1) = modTwo k + 1 := by
   ext; change (k + 1) % 2 = (k % 2 + 1) % 2; omega
 
 @[simp] private lemma modThree_zero : modThree 0 = 0 := rfl
+
 private lemma modThree_succ (k : ℕ) : modThree (k + 1) = modThree k + 1 := by
   ext; change (k + 1) % 3 = (k % 3 + 1) % 3; omega
 

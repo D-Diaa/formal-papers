@@ -106,32 +106,43 @@ variable {V : Type*} [DecidableEq V]
 
 /-- Symmetric purely imaginary off-diagonal generator `i(E_{ij} + E_{ji})`. -/
 def suSymm (i j : V) : Matrix V V ℂ := Complex.I • (Matrix.single i j 1 + Matrix.single j i 1)
+
 theorem suSymm_def (i j : V) :
     suSymm i j = Complex.I • (Matrix.single i j 1 + Matrix.single j i 1) := by rfl
+
 @[simp, grind =] theorem suSymm_apply (i j a b : V) : suSymm i j a b =
     Complex.I * ((if i = a ∧ j = b then 1 else 0) + (if j = a ∧ i = b then 1 else 0)) := by
   simp [suSymm_def, Matrix.single]
+
 /-- `suSymm` is symmetric in its two indices. -/
 theorem suSymm_comm (i j : V) : suSymm i j = suSymm j i := by rw [suSymm_def, suSymm_def, add_comm]
 
 /-- Skew-symmetric real generator `E_{ij} - E_{ji}` of `su(V)`. -/
 def suSkew (i j : V) : Matrix V V ℂ := Matrix.single i j 1 - Matrix.single j i 1
+
 theorem suSkew_def (i j : V) : suSkew i j = Matrix.single i j 1 - Matrix.single j i 1 := by rfl
+
 @[simp, grind =] theorem suSkew_apply (i j a b : V) :
     suSkew i j a b = (if i = a ∧ j = b then 1 else 0) - (if j = a ∧ i = b then 1 else 0) := by
   simp [suSkew_def, Matrix.single]
+
 @[simp] theorem suSkew_self (i : V) : suSkew i i = 0 := by rw [suSkew_def, sub_self]
+
 /-- `suSkew` is antisymmetric in its two indices. -/
 theorem suSkew_skew (i j : V) : suSkew j i = -suSkew i j := by rw [suSkew_def, suSkew_def, neg_sub]
 
 /-- Traceless diagonal purely imaginary generator `i(E_{ii} - E_{jj})` of `su(V)`. -/
 def suDiag (i j : V) : Matrix V V ℂ := Complex.I • (Matrix.single i i 1 - Matrix.single j j 1)
+
 theorem suDiag_def (i j : V) :
     suDiag i j = Complex.I • (Matrix.single i i 1 - Matrix.single j j 1) := by rfl
+
 @[simp, grind =] theorem suDiag_apply (i j a b : V) : suDiag i j a b =
     Complex.I * ((if i = a ∧ i = b then 1 else 0) - (if j = a ∧ j = b then 1 else 0)) := by
   simp [suDiag_def, Matrix.single]
+
 @[simp] theorem suDiag_self (i : V) : suDiag i i = 0 := by rw [suDiag_def, sub_self, smul_zero]
+
 /-- `suDiag` is antisymmetric in its two indices. -/
 theorem suDiag_skew (i j : V) : suDiag j i = -suDiag i j := by
   rw [suDiag_def, suDiag_def, ← smul_neg, neg_sub]
@@ -440,9 +451,11 @@ nonzero pairwise differences `d i - d j` (`i ≠ j`) are pairwise distinct. -/
 def IsStronglyRegular {V : Type*} (d : V → ℝ) : Prop :=
   Function.Injective d ∧
     ∀ i j k l : V, i ≠ j → k ≠ l → d i - d j = d k - d l → i = k ∧ j = l
+
 theorem isStronglyRegular_def {V : Type*} (d : V → ℝ) :
     IsStronglyRegular d ↔ Function.Injective d ∧
       ∀ i j k l : V, i ≠ j → k ≠ l → d i - d j = d k - d l → i = k ∧ j = l := by rfl
+
 @[simp, grind =] theorem isStronglyRegular_iff {V : Type*} {d : V → ℝ} :
     IsStronglyRegular d ↔ Function.Injective d ∧
       ∀ i j k l : V, i ≠ j → k ≠ l → d i - d j = d k - d l → i = k ∧ j = l := by rfl
@@ -453,10 +466,13 @@ def supportGraph {V : Type*} (B : Matrix V V ℝ) : SimpleGraph V where
   Adj i j := i ≠ j ∧ B i j ≠ 0 ∧ B j i ≠ 0
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.2, h.2.1⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
+
 theorem supportGraph_def {V : Type*} (B : Matrix V V ℝ) (i j : V) :
     (supportGraph B).Adj i j ↔ i ≠ j ∧ B i j ≠ 0 ∧ B j i ≠ 0 := by rfl
+
 @[simp, grind =] theorem supportGraph_adj {V : Type*} (B : Matrix V V ℝ) (i j : V) :
     (supportGraph B).Adj i j ↔ i ≠ j ∧ B i j ≠ 0 ∧ B j i ≠ 0 := by rfl
+
 /-- For symmetric `Bᵀ = B`, adjacency in `supportGraph B` simplifies to `i ≠ j ∧ B i j ≠ 0`. -/
 theorem supportGraph_adj_of_transpose_eq {V : Type*} {B : Matrix V V ℝ} (hB : Bᵀ = B) (i j : V) :
     (supportGraph B).Adj i j ↔ i ≠ j ∧ B i j ≠ 0 := by
@@ -777,15 +793,19 @@ section Witnesses
 
 /-- Symmetric zero-diagonal coupling matrix on `Fin 2` with unit off-diagonal entries. -/
 def offDiagOneTwo : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun i j ↦ if i = j then 0 else 1
+
 theorem offDiagOneTwo_def :
     offDiagOneTwo = Matrix.of fun i j : Fin 2 ↦ if i = j then 0 else 1 := by rfl
+
 @[simp, grind =] theorem offDiagOneTwo_apply (i j : Fin 2) :
     offDiagOneTwo i j = if i = j then 0 else 1 := by rfl
+
 /-- Concrete `Fin 2` strongly regular spectrum `i ↦ (i : ℝ)`. -/
 theorem isStronglyRegular_fin_two_witness : IsStronglyRegular (fun i : Fin 2 ↦ (i : ℝ)) := by
   refine ⟨fun i j h ↦ ?_, fun i j k l hij hkl h ↦ ?_⟩
   · fin_cases i <;> fin_cases j <;> simp_all
   · fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp_all <;> norm_num at h
+
 /-- Concrete `Fin 2` witness that `offDiagOneTwo` and `i ↦ (i : ℝ)` generate `su (Fin 2)`. -/
 theorem lieSpan_diag_symm_eq_su_fin_two :
     LieSubalgebra.lieSpan ℝ (Matrix (Fin 2) (Fin 2) ℂ)
@@ -799,16 +819,20 @@ theorem lieSpan_diag_symm_eq_su_fin_two :
 /-- Symmetric zero-diagonal path-graph adjacency matrix `0 — 1 — 2` on `Fin 3`. -/
 def chainAdjThree : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j ↦
   if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then 1 else 0
+
 theorem chainAdjThree_def : chainAdjThree = Matrix.of fun i j : Fin 3 ↦
     if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then 1 else 0 := by rfl
+
 @[simp, grind =] theorem chainAdjThree_apply (i j : Fin 3) : chainAdjThree i j =
     if (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then 1 else 0 := by rfl
+
 /-- Concrete `Fin 3` strongly regular spectrum `(0, 1, 4)`. -/
 theorem isStronglyRegular_fin_three_witness :
     IsStronglyRegular (fun i : Fin 3 ↦ ((i : ℕ) ^ 2 : ℝ)) := by
   refine ⟨fun i j h ↦ ?_, fun i j k l hij hkl h ↦ ?_⟩
   · fin_cases i <;> fin_cases j <;> simp_all <;> norm_num at h
   · fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp_all <;> norm_num at h
+
 /-- Concrete `Fin 3` witness that `chainAdjThree` and `(0, 1, 4)` generate `su (Fin 3)`. -/
 theorem lieSpan_diag_symm_eq_su_fin_three :
     LieSubalgebra.lieSpan ℝ (Matrix (Fin 3) (Fin 3) ℂ)
@@ -819,6 +843,7 @@ theorem lieSpan_diag_symm_eq_su_fin_three :
   rw [SimpleGraph.connected_iff_exists_forall_reachable]; refine ⟨1, fun w ↦ ?_⟩
   fin_cases w <;> [exact SimpleGraph.Adj.reachable (by simp);
     exact SimpleGraph.Reachable.refl 1; exact SimpleGraph.Adj.reachable (by simp)]
+
 /-- Sharpness witness: `i ↦ (i : ℝ)` on `Fin 3` is injective yet fails to be strongly regular
 because `1 - 0 = 2 - 1`. -/
 theorem not_isStronglyRegular_fin_three_id : ¬IsStronglyRegular (fun i : Fin 3 ↦ (i : ℝ)) :=

@@ -33,15 +33,20 @@ variable {N : ℕ} {E : Type u} [PseudoEMetricSpace E]
 
 /-- Squared `ℓ²` extended path distance `∑ t : Fin N, edist (x t) (y t) ^ 2` on `Fin N → E`. -/
 def pathSqEDist (x y : Fin N → E) : ℝ≥0∞ := ∑ t : Fin N, edist (x t) (y t) ^ 2
+
 lemma pathSqEDist_def (x y : Fin N → E) :
     pathSqEDist x y = ∑ t : Fin N, edist (x t) (y t) ^ 2 := rfl
+
 @[simp] lemma pathSqEDist_self (x : Fin N → E) : pathSqEDist x x = 0 := by simp [pathSqEDist]
+
 lemma pathSqEDist_comm (x y : Fin N → E) : pathSqEDist x y = pathSqEDist y x := by
   simp only [pathSqEDist, edist_comm]
+
 lemma edist_toLp_eq_pathSqEDist (x y : Fin N → E) :
     edist (WithLp.toLp 2 x) (WithLp.toLp 2 y) = pathSqEDist x y ^ (1 / 2 : ℝ) := by
   simpa [ENNReal.rpow_two, pathSqEDist] using PiLp.edist_eq_sum
     (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (WithLp.toLp 2 x) (WithLp.toLp 2 y)
+
 lemma pathSqEDist_eq_edist_toLp_sq (x y : Fin N → E) :
     pathSqEDist x y = edist (WithLp.toLp 2 x) (WithLp.toLp 2 y) ^ 2 := by
   rw [edist_toLp_eq_pathSqEDist, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]; simp
@@ -126,16 +131,21 @@ def adaptedWasserstein2DistProcess (X : FilteredProcess.{u, v} N E)
 lemma adaptedWasserstein2EDist_def (μ ν : Measure (Fin N → E)) : adaptedWasserstein2EDist μ ν =
     ⨅ (π : Measure ((Fin N → E) × (Fin N → E))) (_ : IsBicausalCoupling π μ ν),
       (∫⁻ z, pathSqEDist z.1 z.2 ∂π) ^ (1 / 2 : ℝ) := rfl
+
 lemma adaptedWasserstein2Dist_def (μ ν : Measure (Fin N → E)) :
     adaptedWasserstein2Dist μ ν = (adaptedWasserstein2EDist μ ν).toReal := rfl
+
 lemma adaptedWasserstein2Dist_nonneg (μ ν : Measure (Fin N → E)) :
     0 ≤ adaptedWasserstein2Dist μ ν := ENNReal.toReal_nonneg
+
 lemma adaptedWasserstein2EDist_le_of_isBicausal {π : Measure ((Fin N → E) × (Fin N → E))}
     {μ ν : Measure (Fin N → E)} (hπ : IsBicausalCoupling π μ ν) :
     adaptedWasserstein2EDist μ ν ≤ (∫⁻ z, pathSqEDist z.1 z.2 ∂π) ^ (1 / 2 : ℝ) := iInf₂_le π hπ
+
 lemma le_adaptedWasserstein2EDist {μ ν : Measure (Fin N → E)} {a : ℝ≥0∞}
     (h : ∀ π, IsBicausalCoupling π μ ν → a ≤ (∫⁻ z, pathSqEDist z.1 z.2 ∂π) ^ (1 / 2 : ℝ)) :
     a ≤ adaptedWasserstein2EDist μ ν := le_iInf₂ h
+
 lemma adaptedWasserstein2EDist_lt_iff {μ ν : Measure (Fin N → E)} {a : ℝ≥0∞} :
     adaptedWasserstein2EDist μ ν < a ↔
       ∃ π, IsBicausalCoupling π μ ν ∧ (∫⁻ z, pathSqEDist z.1 z.2 ∂π) ^ (1 / 2 : ℝ) < a := by
@@ -614,8 +624,10 @@ private lemma half_add_half : (2 : ℝ≥0∞)⁻¹ + 2⁻¹ = 1 := by rw [← o
 
 instance instIsProbabilityMeasure_twoStepSplit (ε : ℝ) :
     IsProbabilityMeasure (twoStepSplitMeasure ε) := ⟨by simp [twoStepSplitMeasure, half_add_half]⟩
+
 instance instIsProbabilityMeasure_twoStepDelayed :
     IsProbabilityMeasure twoStepDelayedMeasure := ⟨by simp [twoStepDelayedMeasure, half_add_half]⟩
+
 instance instIsProbabilityMeasure_twoStepAnticipatory (ε : ℝ) :
     IsProbabilityMeasure (twoStepAnticipatoryCoupling ε) :=
   ⟨by simp [twoStepAnticipatoryCoupling, half_add_half]⟩

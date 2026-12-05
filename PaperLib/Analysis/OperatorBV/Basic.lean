@@ -86,10 +86,13 @@ def adjointSymbolCLM (A : E →L[ℝ] (V →L[ℝ] W)) : E →L[ℝ] (W →L[ℝ
 /-- Definitional expansion of `adjointSymbolCLM` as a function. -/
 theorem adjointSymbolCLM_def (A : E →L[ℝ] (V →L[ℝ] W)) :
     (adjointSymbolCLM A : E → W →L[ℝ] V) = adjointSymbol A := (rfl)
+
 @[simp, grind =] theorem adjointSymbolCLM_apply (A : E →L[ℝ] (V →L[ℝ] W)) (ξ : E) :
     adjointSymbolCLM A ξ = adjointSymbol A ξ := (rfl)
+
 @[simp] theorem adjointSymbolCLM_zero : adjointSymbolCLM (0 : E →L[ℝ] (V →L[ℝ] W)) = 0 := by
   ext ξ w; rw [adjointSymbolCLM_apply, adjointSymbol_def]; simp
+
 @[simp, grind =] theorem adjointSymbolCLM_adjointSymbolCLM (A : E →L[ℝ] (V →L[ℝ] W)) :
     adjointSymbolCLM (adjointSymbolCLM A) = A := by
   ext ξ v
@@ -202,16 +205,19 @@ to `μ`: the supremum of `∫ ⟪u, firstOrderApply (adjointSymbolCLM A) φ⟫ �
 def aTotalVariationOn (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens E) (u : E → V) :
     ℝ≥0∞ := ⨆ (φ : 𝓓^{1}(Ω, W)) (_ : ∀ x, ‖φ x‖ ≤ 1),
   ENNReal.ofReal (∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ)
+
 /-- Definitional expansion of `aTotalVariationOn`. -/
 theorem aTotalVariationOn_def : aTotalVariationOn A μ Ω u = ⨆ (φ : 𝓓^{1}(Ω, W))
     (_ : ∀ x, ‖φ x‖ ≤ 1),
     ENNReal.ofReal (∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ) := (rfl)
+
 /-- Every admissible `C¹` test field pairing bounds `aTotalVariationOn` from below. -/
 theorem ofReal_integral_le_aTotalVariationOn (φ : 𝓓^{1}(Ω, W)) (hφ : ∀ x, ‖φ x‖ ≤ 1) :
     ENNReal.ofReal (∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ) ≤
       aTotalVariationOn A μ Ω u :=
   le_iSup₂ (f := fun (φ : 𝓓^{1}(Ω, W)) (_ : ∀ x, ‖φ x‖ ≤ 1) ↦
     ENNReal.ofReal (∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ)) φ hφ
+
 /-- Upper bounds for `aTotalVariationOn` are tested on admissible `C¹` test fields. -/
 theorem aTotalVariationOn_le_iff {c : ℝ≥0∞} : aTotalVariationOn A μ Ω u ≤ c ↔
     ∀ φ : 𝓓^{1}(Ω, W), (∀ x, ‖φ x‖ ≤ 1) →
@@ -231,17 +237,20 @@ theorem ofReal_abs_integral_le_aTotalVariationOn (φ : 𝓓^{1}(Ω, W)) (hφ : �
 
 @[simp, grind =] theorem aTotalVariationOn_zero : aTotalVariationOn A μ Ω 0 = 0 := by
   simp [aTotalVariationOn_def]
+
 /-- **Locality.** `aTotalVariationOn` on `Ω` depends only on `u` almost everywhere on `Ω`. -/
 theorem aTotalVariationOn_congr_ae (h : u =ᵐ[μ.restrict Ω] v) :
     aTotalVariationOn A μ Ω u = aTotalVariationOn A μ Ω v := by
   simp_rw [aTotalVariationOn_def]; congr 1 with φ
   rw [integral_inner_congr_ae_of_tsupport_subset h
     ((tsupport_firstOrderApply_subset (adjointSymbolCLM A) φ).trans φ.tsupport_subset)]
+
 /-- **Monotonicity in the open set.** Shrinking `Ω` does not increase `aTotalVariationOn`. -/
 theorem aTotalVariationOn_mono (h : Ω' ≤ Ω) :
     aTotalVariationOn A μ Ω' u ≤ aTotalVariationOn A μ Ω u :=
   aTotalVariationOn_le_iff.mpr fun φ hφ ↦ ofReal_integral_le_aTotalVariationOn
     (A := A) (μ := μ) (u := u) ⟨φ, φ.contDiff, φ.hasCompactSupport, φ.tsupport_subset.trans h⟩ hφ
+
 @[simp, grind =] theorem aTotalVariationOn_neg :
     aTotalVariationOn A μ Ω (-u) = aTotalVariationOn A μ Ω u := by
   have key (w : E → V) : aTotalVariationOn A μ Ω (-w) ≤ aTotalVariationOn A μ Ω w :=
@@ -257,6 +266,7 @@ private theorem aTotalVariationOn_smul_of_nonneg {c : ℝ} (hc : 0 ≤ c) :
   simp_rw [aTotalVariationOn_def, ENNReal.mul_iSup]
   refine iSup_congr fun φ ↦ iSup_congr fun _ ↦ ?_
   rw [← ENNReal.ofReal_mul hc, ← integral_const_mul]; congr 2 with x; simp [real_inner_smul_left]
+
 /-- Scaling homogeneity: `|A(c u)|(Ω) = ‖c‖ₑ * |A u|(Ω)`. -/
 theorem aTotalVariationOn_smul (c : ℝ) :
     aTotalVariationOn A μ Ω (c • u) = ‖c‖ₑ * aTotalVariationOn A μ Ω u := by
@@ -264,6 +274,7 @@ theorem aTotalVariationOn_smul (c : ℝ) :
   · rw [abs_of_nonneg hc, aTotalVariationOn_smul_of_nonneg hc]
   · rw [abs_of_nonpos hc, ← aTotalVariationOn_smul_of_nonneg (neg_nonneg.mpr hc), neg_smul,
       aTotalVariationOn_neg]
+
 /-- A `C¹` test field bounded pointwise by `c` pairs to at most `c |A u|(Ω)`. -/
 theorem ofReal_abs_integral_le_ofReal_mul_aTotalVariationOn (φ : 𝓓^{1}(Ω, W)) {c : ℝ}
     (hφ : ∀ x, ‖φ x‖ ≤ c) : ENNReal.ofReal |∫ x, ⟪u x,
@@ -432,25 +443,32 @@ def HasWeakFirstOrderDerivOn (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) 
     (u : E → V) (g : E → W) : Prop :=
   LocallyIntegrableOn u Ω μ ∧ LocallyIntegrableOn g Ω μ ∧ ∀ φ : 𝓓^{1}(Ω, W),
     ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ x, ⟪g x, φ x⟫_ℝ ∂μ
+
 theorem hasWeakFirstOrderDerivOn_def {u : E → V} {g : E → W} :
     HasWeakFirstOrderDerivOn A μ Ω u g = (LocallyIntegrableOn u Ω μ ∧ LocallyIntegrableOn g Ω μ ∧
       ∀ φ : 𝓓^{1}(Ω, W),
         ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ x, ⟪g x, φ x⟫_ℝ ∂μ) := (rfl)
+
 @[simp, grind =] theorem hasWeakFirstOrderDerivOn_iff {u : E → V} {g : E → W} :
     HasWeakFirstOrderDerivOn A μ Ω u g ↔ (LocallyIntegrableOn u Ω μ ∧ LocallyIntegrableOn g Ω μ ∧
       ∀ φ : 𝓓^{1}(Ω, W),
         ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ x, ⟪g x, φ x⟫_ℝ ∂μ) :=
   (Iff.rfl)
+
 theorem HasWeakFirstOrderDerivOn.locallyIntegrableOn {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) : LocallyIntegrableOn u Ω μ := h.1
+
 theorem HasWeakFirstOrderDerivOn.locallyIntegrableOn_deriv {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) : LocallyIntegrableOn g Ω μ := h.2.1
+
 theorem HasWeakFirstOrderDerivOn.integral_inner_firstOrderApply_eq_neg {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) (φ : 𝓓^{1}(Ω, W)) :
     ∫ x, ⟪u x, firstOrderApply (adjointSymbolCLM A) φ x⟫_ℝ ∂μ = -∫ x, ⟪g x, φ x⟫_ℝ ∂μ := h.2.2 φ
+
 theorem hasWeakFirstOrderDerivOn_zero :
     HasWeakFirstOrderDerivOn A μ Ω (0 : E → V) (0 : E → W) :=
   ⟨locallyIntegrableOn_zero, locallyIntegrableOn_zero, fun _ ↦ by simp⟩
+
 theorem HasWeakFirstOrderDerivOn.neg {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) : HasWeakFirstOrderDerivOn A μ Ω (-u) (-g) :=
   ⟨h.1.neg, h.2.1.neg, fun φ ↦ by simp only [Pi.neg_apply, inner_neg_left, integral_neg, h.2.2 φ]⟩
@@ -478,10 +496,12 @@ theorem HasWeakFirstOrderDerivOn.sub [OpensMeasurableSpace E] {u₁ u₂ : E →
     (h₁ : HasWeakFirstOrderDerivOn A μ Ω u₁ g₁) (h₂ : HasWeakFirstOrderDerivOn A μ Ω u₂ g₂) :
     HasWeakFirstOrderDerivOn A μ Ω (u₁ - u₂) (g₁ - g₂) := by
   simpa only [sub_eq_add_neg] using h₁.add h₂.neg
+
 theorem HasWeakFirstOrderDerivOn.smul {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) (c : ℝ) :
     HasWeakFirstOrderDerivOn A μ Ω (c • u) (c • g) := ⟨h.1.smul c, h.2.1.smul c, fun φ ↦ by
   simp only [Pi.smul_apply, real_inner_smul_left, integral_const_mul, h.2.2 φ, mul_neg]⟩
+
 theorem HasWeakFirstOrderDerivOn.congr_ae {u v : E → V} {g₁ g₂ : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g₁) (huv : u =ᵐ[μ.restrict Ω] v)
     (hg : g₁ =ᵐ[μ.restrict Ω] g₂) : HasWeakFirstOrderDerivOn A μ Ω v g₂ :=
@@ -489,6 +509,7 @@ theorem HasWeakFirstOrderDerivOn.congr_ae {u v : E → V} {g₁ g₂ : E → W}
     rw [← integral_inner_congr_ae_of_tsupport_subset huv
         ((tsupport_firstOrderApply_subset (adjointSymbolCLM A) φ).trans φ.tsupport_subset),
       ← integral_inner_congr_ae_of_tsupport_subset hg φ.tsupport_subset, h.2.2 φ]⟩
+
 theorem HasWeakFirstOrderDerivOn.mono {u : E → V} {g : E → W}
     (h : HasWeakFirstOrderDerivOn A μ Ω u g) (hΩ : Ω' ≤ Ω) : HasWeakFirstOrderDerivOn A μ Ω' u g :=
   ⟨h.1.mono_set hΩ, h.2.1.mono_set hΩ, fun φ ↦
@@ -702,6 +723,7 @@ theorem aTotalVariationOn_eq_zero_of_contDiffOn [BorelSpace E] [μ.IsAddHaarMeas
   rw [hP.aTotalVariationOn_eq_setLIntegral_enorm,
     setLIntegral_congr_fun Ω.isOpen.measurableSet (g := fun _ ↦ 0) fun x hx ↦ by simp [hAP x hx],
     lintegral_zero]
+
 /-- **Kernel invariance.** Adding a `C¹` solution `P` of `A(D) P = 0` on `Ω` leaves
 `aTotalVariationOn` unchanged for locally integrable `u`. -/
 theorem aTotalVariationOn_add_of_firstOrderApply_eq_zero [BorelSpace E] [μ.IsAddHaarMeasure]
@@ -885,27 +907,39 @@ variable {E V W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Finit
 /-- `MemBVA A μ Ω u` means `u` is integrable on `Ω` with finite `A`-total variation on `Ω`. -/
 def MemBVA (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens E) (u : E → V) : Prop :=
   IntegrableOn u Ω μ ∧ aTotalVariationOn A μ Ω u < ⊤
+
 theorem memBVA_def : MemBVA A μ Ω u = (IntegrableOn u Ω μ ∧ aTotalVariationOn A μ Ω u < ⊤) := (rfl)
+
 @[simp, grind =] theorem memBVA_iff :
     MemBVA A μ Ω u ↔ IntegrableOn u Ω μ ∧ aTotalVariationOn A μ Ω u < ⊤ := (Iff.rfl)
+
 theorem MemBVA.integrableOn (hu : MemBVA A μ Ω u) : IntegrableOn u Ω μ := hu.1
+
 theorem MemBVA.aTotalVariationOn_lt_top (hu : MemBVA A μ Ω u) :
     aTotalVariationOn A μ Ω u < ⊤ := hu.2
+
 theorem MemBVA.mono (hu : MemBVA A μ Ω u) (hΩ : Ω' ≤ Ω) : MemBVA A μ Ω' u :=
   ⟨hu.1.mono_set hΩ, (aTotalVariationOn_mono hΩ).trans_lt hu.2⟩
+
 theorem memBVA_congr_ae (h : u =ᵐ[μ.restrict Ω] v) : MemBVA A μ Ω u ↔ MemBVA A μ Ω v := by
   rw [memBVA_iff, memBVA_iff, aTotalVariationOn_congr_ae h]
   exact and_congr (integrable_congr h) Iff.rfl
+
 theorem MemBVA.zero : MemBVA A μ Ω 0 := ⟨integrableOn_zero, by simp⟩
+
 theorem MemBVA.neg (hu : MemBVA A μ Ω u) : MemBVA A μ Ω (-u) := ⟨hu.1.neg, by simpa using hu.2⟩
+
 theorem memBVA_neg_iff : MemBVA A μ Ω (-u) ↔ MemBVA A μ Ω u :=
   ⟨fun hu ↦ by simpa using hu.neg, MemBVA.neg⟩
+
 theorem MemBVA.smul (hu : MemBVA A μ Ω u) (c : ℝ) : MemBVA A μ Ω (c • u) :=
   ⟨hu.1.smul c, by rw [aTotalVariationOn_smul]; exact ENNReal.mul_lt_top (by finiteness) hu.2⟩
+
 theorem MemBVA.add [OpensMeasurableSpace E] (hu : MemBVA A μ Ω u) (hv : MemBVA A μ Ω v) :
     MemBVA A μ Ω (u + v) :=
   ⟨hu.1.add hv.1, (aTotalVariationOn_add_le hu.1.locallyIntegrableOn).trans_lt
     (ENNReal.add_lt_top.mpr ⟨hu.2, hv.2⟩)⟩
+
 theorem MemBVA.sub [OpensMeasurableSpace E] (hu : MemBVA A μ Ω u) (hv : MemBVA A μ Ω v) :
     MemBVA A μ Ω (u - v) := by simpa only [sub_eq_add_neg] using hu.add hv.neg
 
@@ -928,6 +962,7 @@ def bvaSubmodule (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens 
     intro c u hu; simp only [Set.mem_ofPred_eq] at hu ⊢
     rw [aTotalVariationOn_congr_ae (Lp.coeFn_smul c u), aTotalVariationOn_smul]
     exact ENNReal.mul_lt_top (by finiteness) hu
+
 @[simp, grind =] theorem mem_bvaSubmodule_iff (u : E →₁[μ.restrict Ω] V) :
     u ∈ bvaSubmodule A μ Ω ↔ aTotalVariationOn A μ Ω u < ⊤ := (Iff.rfl)
 
@@ -940,13 +975,19 @@ structure BVA (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens E) 
 namespace BVA
 /-- The underlying `L¹(Ω; V)` class of a `BVA` element. -/
 def toLp (u : BVA A μ Ω) : E →₁[μ.restrict Ω] V := u.toSubmodule.1
+
 instance : CoeFun (BVA A μ Ω) (fun _ ↦ E → V) := ⟨fun u ↦ u.toLp⟩
+
 theorem toLp_injective : Function.Injective (toLp : BVA A μ Ω → E →₁[μ.restrict Ω] V) := by
   rintro ⟨u⟩ ⟨v⟩ h; congr 1; exact Subtype.ext h
+
 @[ext] theorem ext {u v : BVA A μ Ω} (h : (u : E → V) =ᵐ[μ.restrict Ω] v) : u = v :=
   toLp_injective (Lp.ext h)
+
 theorem integrableOn (u : BVA A μ Ω) : IntegrableOn (u : E → V) Ω μ := L1.integrable_coeFn u.toLp
+
 theorem aTotalVariationOn_lt_top (u : BVA A μ Ω) : aTotalVariationOn A μ Ω u < ⊤ := u.toSubmodule.2
+
 theorem memBVA (u : BVA A μ Ω) : MemBVA A μ Ω u := ⟨u.integrableOn, u.aTotalVariationOn_lt_top⟩
 
 /-- Construct a `BVA` class from a function satisfying `MemBVA`. -/
@@ -954,44 +995,65 @@ def ofFunction (u : E → V) (hu : MemBVA A μ Ω u) : BVA A μ Ω :=
   ⟨⟨hu.integrableOn.integrable.toL1 u, (mem_bvaSubmodule_iff _).mpr <| by
     rw [aTotalVariationOn_congr_ae hu.integrableOn.integrable.coeFn_toL1]
     exact hu.aTotalVariationOn_lt_top⟩⟩
+
 theorem toLp_ofFunction (u : E → V) (hu : MemBVA A μ Ω u) :
     (ofFunction u hu).toLp = hu.integrableOn.integrable.toL1 u := (rfl)
+
 theorem coeFn_ofFunction (u : E → V) (hu : MemBVA A μ Ω u) :
     (ofFunction u hu : E → V) =ᵐ[μ.restrict Ω] u := hu.integrableOn.integrable.coeFn_toL1
+
 @[simp] theorem aTotalVariationOn_ofFunction (u : E → V) (hu : MemBVA A μ Ω u) :
     aTotalVariationOn A μ Ω (ofFunction u hu) = aTotalVariationOn A μ Ω u :=
   aTotalVariationOn_congr_ae (coeFn_ofFunction u hu)
+
 @[simp] theorem ofFunction_coeFn (u : BVA A μ Ω) : ofFunction u u.memBVA = u :=
   ext (coeFn_ofFunction u u.memBVA)
 
 instance : Zero (BVA A μ Ω) := ⟨⟨0⟩⟩
+
 instance : Add (BVA A μ Ω) := ⟨fun u v ↦ ⟨u.toSubmodule + v.toSubmodule⟩⟩
+
 instance : Neg (BVA A μ Ω) := ⟨fun u ↦ ⟨-u.toSubmodule⟩⟩
+
 instance : Sub (BVA A μ Ω) := ⟨fun u v ↦ ⟨u.toSubmodule - v.toSubmodule⟩⟩
+
 instance : SMul ℝ (BVA A μ Ω) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℕ (BVA A μ Ω) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 instance : SMul ℤ (BVA A μ Ω) := ⟨fun c u ↦ ⟨c • u.toSubmodule⟩⟩
+
 @[simp] theorem toLp_zero : (0 : BVA A μ Ω).toLp = 0 := (rfl)
+
 @[simp] theorem toLp_add (u v : BVA A μ Ω) : (u + v).toLp = u.toLp + v.toLp := (rfl)
+
 @[simp] theorem toLp_neg (u : BVA A μ Ω) : (-u).toLp = -u.toLp := (rfl)
+
 @[simp] theorem toLp_sub (u v : BVA A μ Ω) : (u - v).toLp = u.toLp - v.toLp := (rfl)
+
 @[simp] theorem toLp_smul (c : ℝ) (u : BVA A μ Ω) : (c • u).toLp = c • u.toLp := (rfl)
+
 @[simp] theorem toLp_nsmul (c : ℕ) (u : BVA A μ Ω) : (c • u).toLp = c • u.toLp := (rfl)
+
 @[simp] theorem toLp_zsmul (c : ℤ) (u : BVA A μ Ω) : (c • u).toLp = c • u.toLp := (rfl)
 
 instance : AddCommGroup (BVA A μ Ω) :=
   Function.Injective.addCommGroup toLp toLp_injective toLp_zero toLp_add toLp_neg toLp_sub
     (fun u n ↦ toLp_nsmul n u) (fun u n ↦ toLp_zsmul n u)
+
 instance : Module ℝ (BVA A μ Ω) :=
   Function.Injective.module ℝ ({ toFun := toLp, map_zero' := toLp_zero, map_add' := toLp_add } :
     BVA A μ Ω →+ (E →₁[μ.restrict Ω] V)) toLp_injective toLp_smul
+
 theorem coeFn_sub (u v : BVA A μ Ω) :
     (u - v : BVA A μ Ω) =ᵐ[μ.restrict Ω] (u : E → V) - v := Lp.coeFn_sub u.toLp v.toLp
 
 /-- The `BVA` norm is `‖u‖_{L¹(Ω)} + (aTotalVariationOn A μ Ω u).toReal`. -/
 instance instNorm : Norm (BVA A μ Ω) where norm u := ‖u.toLp‖ + (aTotalVariationOn A μ Ω u).toReal
+
 /-- Characteristic formula for the `BVA` norm. -/
 theorem norm_def (u : BVA A μ Ω) : ‖u‖ = ‖u.toLp‖ + (aTotalVariationOn A μ Ω u).toReal := (rfl)
+
 private theorem norm_smul_eq (c : ℝ) (u : BVA A μ Ω) : ‖c • u‖ = ‖c‖ * ‖u‖ := by
   rw [norm_def, norm_def, toLp_smul, aTotalVariationOn_congr_ae (Lp.coeFn_smul c u.toLp),
     aTotalVariationOn_smul]; simp [norm_smul, ENNReal.toReal_mul, mul_add]
@@ -1016,9 +1078,11 @@ instance instNormedAddCommGroup : NormedAddCommGroup (BVA A μ Ω) :=
       by rintro rfl; rw [norm_def, toLp_zero,
         aTotalVariationOn_congr_ae (Lp.coeFn_zero V 1 (μ.restrict Ω))]; simp⟩ }
   NormedAddCommGroup.ofCore core
+
 /-- `BVA A μ Ω` is a normed real vector space. -/
 instance instNormedSpace : NormedSpace ℝ (BVA A μ Ω) where
   norm_smul_le c u := by exact (norm_smul_eq c u).le
+
 theorem norm_toLp_le (u : BVA A μ Ω) : ‖u.toLp‖ ≤ ‖u‖ := by
   rw [norm_def]; exact le_add_of_nonneg_right ENNReal.toReal_nonneg
 
@@ -1026,7 +1090,9 @@ theorem norm_toLp_le (u : BVA A μ Ω) : ‖u.toLp‖ ≤ ‖u‖ := by
 def toLpCLM : BVA A μ Ω →L[ℝ] (E →₁[μ.restrict Ω] V) :=
   ({ toFun := toLp, map_add' := toLp_add, map_smul' := toLp_smul } :
     BVA A μ Ω →ₗ[ℝ] (E →₁[μ.restrict Ω] V)).mkContinuous 1 fun u ↦ by simpa using norm_toLp_le u
+
 @[simp] theorem toLpCLM_apply (u : BVA A μ Ω) : toLpCLM u = u.toLp := (rfl)
+
 theorem toLpCLM_injective : Function.Injective (toLpCLM : BVA A μ Ω →L[ℝ] _) := toLp_injective
 
 private theorem variation_sub_limit_le {u : ℕ → BVA A μ Ω} {v : E →₁[μ.restrict Ω] V}
@@ -1134,10 +1200,12 @@ def StrictTendstoBVA (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Op
     {ι : Type*} (u : ι → E → V) (u₀ : E → V) (l : Filter ι) : Prop :=
   Tendsto (fun i ↦ ∫⁻ x in Ω, ‖u i x - u₀ x‖ₑ ∂μ) l (𝓝 0) ∧
     Tendsto (fun i ↦ aTotalVariationOn A μ Ω (u i)) l (𝓝 (aTotalVariationOn A μ Ω u₀))
+
 theorem strictTendstoBVA_def (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E) (Ω : Opens E)
     {ι : Type*} (u : ι → E → V) (u₀ : E → V) (l : Filter ι) :
     StrictTendstoBVA A μ Ω u u₀ l = (Tendsto (fun i ↦ ∫⁻ x in Ω, ‖u i x - u₀ x‖ₑ ∂μ) l (𝓝 0) ∧
       Tendsto (fun i ↦ aTotalVariationOn A μ Ω (u i)) l (𝓝 (aTotalVariationOn A μ Ω u₀))) := (rfl)
+
 @[simp, grind =] theorem strictTendstoBVA_iff (A : E →L[ℝ] (V →L[ℝ] W)) (μ : Measure E)
     (Ω : Opens E) {ι : Type*} (u : ι → E → V) (u₀ : E → V) (l : Filter ι) :
     StrictTendstoBVA A μ Ω u u₀ l ↔ (Tendsto (fun i ↦ ∫⁻ x in Ω, ‖u i x - u₀ x‖ₑ ∂μ) l (𝓝 0) ∧

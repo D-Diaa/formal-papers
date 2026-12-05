@@ -409,16 +409,19 @@ theorem mem_integralGL_iff {g : GL (Fin n) K} :
         Subring.coe_subtype, Matrix.one_apply, apply_ite 𝒪[K].subtype, map_one, map_zero] using
         congrFun (congrFun g.inv_mul i) j
     exact ⟨⟨M, Minv, hmul, hinv_mul⟩, Units.ext (Matrix.ext fun _ _ ↦ rfl)⟩
+
 /-- Every permutation matrix lies in `integralGL K n`. -/
 theorem permutationGL_mem_integralGL (σ : Equiv.Perm (Fin n)) :
     TauCeti.permutationGL (k := K) σ ∈ integralGL K n :=
   ⟨TauCeti.permutationGL (k := 𝒪[K]) σ, TauCeti.map_permutationGL 𝒪[K].subtype σ⟩
+
 /-- Every elementary transvection `1 + c E_{i,j}` with parameter `c ∈ 𝒪[K]` lies in
 `integralGL K n`. -/
 theorem transvectionUnit_mem_integralGL {i j : Fin n} (hij : i ≠ j) {c : K} (hc : c ∈ 𝒪[K]) :
     TauCeti.transvectionUnit hij c ∈ integralGL K n :=
   ⟨TauCeti.transvectionUnit hij (⟨c, hc⟩ : 𝒪[K]),
     TauCeti.map_transvectionUnit 𝒪[K].subtype hij (⟨c, hc⟩ : 𝒪[K])⟩
+
 /-- The mirabolic block embedding `glBlockSucc` carries `integralGL K m` into
 `integralGL K (m + 1)`. -/
 theorem glBlockSucc_mem_integralGL {k : GL (Fin m) K} (hk : k ∈ integralGL K m) :
@@ -753,6 +756,7 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
   rw [Matrix.GeneralLinearGroup.map_det]
   exact (Valuation.Integers.isUnit_iff_valuation_eq_one
     (Valuation.integer.integers (valuation K))).mp k₀.det.isUnit
+
 /-- Every diagonal unit of an element in `upperBorelGL K n ⊓ integralGL K n` has normalized
 valuation `1`. -/
 @[scoped simp] theorem normalizedValuation_borelDiagUnit_of_mem_integralGL (b : upperBorelGL K n)
@@ -760,6 +764,7 @@ valuation `1`. -/
     TauCeti.normalizedValuation K (borelDiagUnit b i) = 1 :=
   (TauCeti.normalizedValuation_eq_one_iff _).mpr
     (valuation_borelDiagUnit_eq_one_of_mem_integralGL b hbK i)
+
 /-- **Iwasawa Coweight Well-Definedness**: if $b_1 k_1 = b_2 k_2$ with $b_1, b_2 \in B_n(K)$ and
 $k_1, k_2 \in \mathrm{GL}_n(\mathcal{O}_K)$, then for every $i$, the diagonal units of $b_1$ and
 $b_2$ have identical `TauCeti.normalizedValuation`. -/
@@ -804,18 +809,21 @@ theorem iwasawaCoweight_eq_of_eq_mul {g b k : GL (Fin n) K}
   change (TauCeti.normalizedValuation K (borelDiagUnit ⟨b₀, hb₀⟩ i)).toAdd = _
   rw [normalizedValuation_borelDiagUnit_eq_of_mul_eq ⟨b₀, hb₀⟩ ⟨b, hb⟩ hk₀ hk
     (hg₀.symm.trans hgk) i]
+
 /-- On an element `b ∈ upperBorelGL K n`, `iwasawaCoweight K b` reads off the additive normalized
 valuations of its diagonal entries. -/
 theorem iwasawaCoweight_of_mem_upperBorelGL {b : GL (Fin n) K} (hb : b ∈ upperBorelGL K n) :
     iwasawaCoweight K b =
       fun i ↦ (TauCeti.normalizedValuation K (borelDiagUnit ⟨b, hb⟩ i)).toAdd :=
   iwasawaCoweight_eq_of_eq_mul hb (one_mem _) (mul_one b).symm
+
 /-- The identity matrix has zero Iwasawa coweight. -/
 @[simp] theorem iwasawaCoweight_one : iwasawaCoweight K (1 : GL (Fin n) K) = 0 := by
   rw [iwasawaCoweight_of_mem_upperBorelGL (one_mem _)]
   funext i
   have h1 : (⟨(1 : GL (Fin n) K), one_mem _⟩ : upperBorelGL K n) = 1 := rfl
   rw [h1, map_one, Pi.one_apply, map_one, toAdd_one, Pi.zero_apply]
+
 /-- Every matrix in `integralGL K n` has zero Iwasawa coweight. -/
 theorem iwasawaCoweight_eq_zero_of_mem_integralGL {k : GL (Fin n) K} (hk : k ∈ integralGL K n) :
     iwasawaCoweight K k = 0 := by
@@ -823,12 +831,14 @@ theorem iwasawaCoweight_eq_zero_of_mem_integralGL {k : GL (Fin n) K} (hk : k ∈
   funext i
   have h1 : (⟨(1 : GL (Fin n) K), one_mem _⟩ : upperBorelGL K n) = 1 := rfl
   rw [h1, map_one, Pi.one_apply, map_one, toAdd_one, Pi.zero_apply]
+
 /-- Right-`integralGL` invariance of `iwasawaCoweight`. -/
 @[simp] theorem iwasawaCoweight_mul_integralGL (g : GL (Fin n) K) {k : GL (Fin n) K}
     (hk : k ∈ integralGL K n) : iwasawaCoweight K (g * k) = iwasawaCoweight K g := by
   obtain ⟨b, hb, k₀, hk₀, rfl⟩ := exists_mem_upperBorelGL_mul_mem_integralGL g
   rw [mul_assoc, iwasawaCoweight_eq_of_eq_mul hb (mul_mem hk₀ hk) rfl,
     iwasawaCoweight_eq_of_eq_mul hb hk₀ rfl]
+
 /-- Left-`upperUnipotentGL` invariance of `iwasawaCoweight`. -/
 @[simp] theorem iwasawaCoweight_upperUnipotent_mul {u : GL (Fin n) K}
     (hu : u ∈ upperUnipotentGL K n) (g : GL (Fin n) K) :
@@ -842,6 +852,7 @@ theorem iwasawaCoweight_eq_zero_of_mem_integralGL {k : GL (Fin n) K} (hk : k ∈
     (borelDiagUnit_eq_one_iff_mem_upperUnipotentGL ⟨u, huB⟩).mpr hu
   funext i
   rw [hsub, map_mul, hu1, one_mul]
+
 /-- Left-translation by `diagTorus t` shifts `iwasawaCoweight` by the valuations of `t`. -/
 theorem iwasawaCoweight_diagTorus_mul (t : Fin n → Kˣ) (g : GL (Fin n) K) :
     iwasawaCoweight K (diagTorus t * g) =
@@ -854,11 +865,13 @@ theorem iwasawaCoweight_diagTorus_mul (t : Fin n → Kˣ) (g : GL (Fin n) K) :
       ⟨diagTorus t, htB⟩ * ⟨b, hb⟩ := rfl
   funext i
   rw [hsub, map_mul, borelDiagUnit_diagTorus, Pi.mul_apply, map_mul, toAdd_mul]
+
 /-- `iwasawaCoweight` on `diagTorus t` equals the coordinate normalized valuations of `t`. -/
 @[simp] theorem iwasawaCoweight_diagTorus (t : Fin n → Kˣ) :
     iwasawaCoweight K (diagTorus t) = fun i ↦ (TauCeti.normalizedValuation K (t i)).toAdd := by
   simpa only [mul_one, iwasawaCoweight_one, Pi.zero_apply, add_zero] using
     iwasawaCoweight_diagTorus_mul t (1 : GL (Fin n) K)
+
 /-- For any uniformizer `ϖ` of `K`, `iwasawaCoweight K (coweightDiag ϖ μ) = μ`. -/
 theorem iwasawaCoweight_coweightDiag {ϖ : Kˣ} (hϖ : TauCeti.IsUniformizer K ϖ) (μ : Fin n → ℤ) :
     iwasawaCoweight K (coweightDiag ϖ μ) = μ := by
@@ -866,6 +879,7 @@ theorem iwasawaCoweight_coweightDiag {ϖ : Kˣ} (hϖ : TauCeti.IsUniformizer K �
   funext i
   rw [TauCeti.normalizedValuation_zpow_of_eq_ofAdd_one (TauCeti.isUniformizer_def ϖ |>.mp hϖ),
     toAdd_ofAdd]
+
 /-- Left-translation by `coweightDiag ϖ μ` for a uniformizer `ϖ` adds `μ` to `iwasawaCoweight`. -/
 theorem iwasawaCoweight_coweightDiag_mul {ϖ : Kˣ} (hϖ : TauCeti.IsUniformizer K ϖ)
     (μ : Fin n → ℤ) (g : GL (Fin n) K) :
@@ -955,21 +969,25 @@ section SphericalAndSchwartz
 /-- The Weyl $2\rho$-exponent weight $i \mapsto (n - 1 - 2i) \in \mathbb{Z}$ on `Fin n` governing
 the Borel modular character $\delta_{B_n}$. -/
 def weylTwoRhoWeight (n : ℕ) (i : Fin n) : ℤ := (n : ℤ) - 1 - 2 * (i : ℤ)
+
 /-- Definitional formula for `weylTwoRhoWeight`. -/
 theorem weylTwoRhoWeight_def (n : ℕ) (i : Fin n) :
     weylTwoRhoWeight n i = (n : ℤ) - 1 - 2 * (i : ℤ) := rfl
+
 /-- Order-reversal antisymmetry of `weylTwoRhoWeight`: reversing `Fin n` negates the weight. -/
 @[simp] theorem weylTwoRhoWeight_rev (n : ℕ) (i : Fin n) :
     weylTwoRhoWeight n i.rev = -weylTwoRhoWeight n i := by
   rw [weylTwoRhoWeight_def, weylTwoRhoWeight_def, Fin.val_rev]
   have hi : (i : ℕ) + 1 ≤ n := i.isLt
   omega
+
 /-- The sum of `weylTwoRhoWeight n` over `Fin n` vanishes identically. -/
 @[scoped simp] theorem sum_weylTwoRhoWeight (n : ℕ) : ∑ i : Fin n, weylTwoRhoWeight n i = 0 := by
   have hrev : ∑ i : Fin n, weylTwoRhoWeight n i = ∑ i : Fin n, weylTwoRhoWeight n i.rev :=
     (Equiv.Perm.sum_comp Fin.revPerm Finset.univ (weylTwoRhoWeight n) (by simp)).symm
   simp only [weylTwoRhoWeight_rev, Finset.sum_neg_distrib] at hrev
   omega
+
 /-- Step shift of `weylTwoRhoWeight` along `Fin.castSucc : Fin m → Fin (m + 1)`. -/
 theorem weylTwoRhoWeight_succ_castSucc (m : ℕ) (i : Fin m) :
     weylTwoRhoWeight (m + 1) i.castSucc = weylTwoRhoWeight m i + 1 := by
@@ -1111,11 +1129,13 @@ variable {K : Type*} [Field K] [ValuativeRel K] {n : ℕ}
 coordinates in the valuation ring $\mathcal{O}_K$. -/
 def IsIntegralBottomRow (g : GL (Fin (n + 1)) K) : Prop :=
   ∀ j : Fin (n + 1), (g : Matrix (Fin (n + 1)) (Fin (n + 1)) K) (Fin.last n) j ∈ 𝒪[K]
+
 /-- Definitional unfolding of `IsIntegralBottomRow`. -/
 theorem isIntegralBottomRow_iff {g : GL (Fin (n + 1)) K} :
     IsIntegralBottomRow g ↔
       ∀ j : Fin (n + 1), (g : Matrix (Fin (n + 1)) (Fin (n + 1)) K) (Fin.last n) j ∈ 𝒪[K] :=
   Iff.rfl
+
 /-- The identity matrix has an integral bottom row. -/
 @[simp] theorem isIntegralBottomRow_one : IsIntegralBottomRow (1 : GL (Fin (n + 1)) K) := by
   intro j
@@ -1123,11 +1143,13 @@ theorem isIntegralBottomRow_iff {g : GL (Fin (n + 1)) K} :
   split_ifs
   · exact 𝒪[K].one_mem
   · exact 𝒪[K].zero_mem
+
 /-- Left-`upperUnipotentGL` invariance of `IsIntegralBottomRow`. -/
 @[simp] theorem isIntegralBottomRow_upperUnipotent_mul {u : GL (Fin (n + 1)) K}
     (hu : u ∈ upperUnipotentGL K (n + 1)) (g : GL (Fin (n + 1)) K) :
     IsIntegralBottomRow (u * g) ↔ IsIntegralBottomRow g := by
   simp only [isIntegralBottomRow_iff, upperUnipotentGL_mul_apply_last hu]
+
 /-- Right-`integralGL` invariance of `IsIntegralBottomRow`. -/
 @[simp] theorem isIntegralBottomRow_mul_integralGL (g : GL (Fin (n + 1)) K) {k : GL (Fin (n + 1)) K}
     (hk : k ∈ integralGL K (n + 1)) : IsIntegralBottomRow (g * k) ↔ IsIntegralBottomRow g := by
@@ -1144,18 +1166,22 @@ theorem isIntegralBottomRow_iff {g : GL (Fin (n + 1)) K} :
 semiring $R$, taking $1$ if row `Fin.last n` of $g$ lies in $\mathcal{O}_K^{n+1}$ and $0$ else. -/
 noncomputable def bottomRowSchwartz (R : Type*) [Semiring R] (g : GL (Fin (n + 1)) K) : R :=
   @ite R (IsIntegralBottomRow g) (Classical.propDecidable _) 1 0
+
 /-- Evaluation of `bottomRowSchwartz` when `IsIntegralBottomRow g` holds. -/
 theorem bottomRowSchwartz_eq_one_of_isIntegralBottomRow (R : Type*) [Semiring R]
     {g : GL (Fin (n + 1)) K} (hg : IsIntegralBottomRow g) : bottomRowSchwartz R g = 1 :=
   ite_eq_left hg
+
 /-- Evaluation of `bottomRowSchwartz` when `IsIntegralBottomRow g` fails. -/
 theorem bottomRowSchwartz_eq_zero_of_not_isIntegralBottomRow (R : Type*) [Semiring R]
     {g : GL (Fin (n + 1)) K} (hg : ¬IsIntegralBottomRow g) : bottomRowSchwartz R g = 0 :=
   ite_eq_right hg
+
 /-- At the identity matrix, `bottomRowSchwartz R 1 = 1`. -/
 @[simp] theorem bottomRowSchwartz_one (R : Type*) [Semiring R] :
     bottomRowSchwartz R (1 : GL (Fin (n + 1)) K) = 1 :=
   bottomRowSchwartz_eq_one_of_isIntegralBottomRow R isIntegralBottomRow_one
+
 /-- Left-`upperUnipotentGL` invariance of `bottomRowSchwartz`. -/
 @[simp] theorem bottomRowSchwartz_upperUnipotent_mul (R : Type*) [Semiring R]
     {u : GL (Fin (n + 1)) K} (hu : u ∈ upperUnipotentGL K (n + 1)) (g : GL (Fin (n + 1)) K) :
@@ -1167,6 +1193,7 @@ theorem bottomRowSchwartz_eq_zero_of_not_isIntegralBottomRow (R : Type*) [Semiri
   · rw [bottomRowSchwartz_eq_zero_of_not_isIntegralBottomRow R hg,
       bottomRowSchwartz_eq_zero_of_not_isIntegralBottomRow R
         (fun h ↦ hg ((isIntegralBottomRow_upperUnipotent_mul hu g).mp h))]
+
 /-- Right-`integralGL` invariance of `bottomRowSchwartz`. -/
 @[simp] theorem bottomRowSchwartz_mul_integralGL (R : Type*) [Semiring R]
     (g : GL (Fin (n + 1)) K) {k : GL (Fin (n + 1)) K} (hk : k ∈ integralGL K (n + 1)) :
@@ -1270,22 +1297,27 @@ variable (p : ℕ) [Fact p.Prime]
 /-- The canonical uniformizer $p \in \mathbb{Q}_p^\times$ of the $p$-adic field `ℚ_[p]`. -/
 noncomputable def padicUniformizer : ℚ_[p]ˣ :=
   Units.mk0 (p : ℚ_[p]) (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
+
 /-- Underlying `ℚ_[p]` value of `padicUniformizer p`. -/
 @[scoped simp] theorem coe_padicUniformizer :
     ((padicUniformizer p : ℚ_[p]ˣ) : ℚ_[p]) = (p : ℚ_[p]) := rfl
+
 /-- `padicUniformizer p` is a uniformizer of `ℚ_[p]`. -/
 theorem isUniformizer_padicUniformizer : TauCeti.IsUniformizer ℚ_[p] (padicUniformizer p) :=
   TauCeti.Padic.isUniformizer_natCast_self p
+
 /-- Additive normalized valuation of `padicUniformizer p` equals `1`. -/
 theorem toAdd_normalizedValuation_padicUniformizer :
     (TauCeti.normalizedValuation ℚ_[p] (padicUniformizer p)).toAdd = 1 := by
   rw [(TauCeti.isUniformizer_def (padicUniformizer p)).mp (isUniformizer_padicUniformizer p),
     toAdd_ofAdd]
+
 /-- Explicit non-upper-triangular lower-unipotent matrix
 $\begin{psmallmatrix} 1 & 0 \\ p^{-1} & 1 \end{psmallmatrix} \in \mathrm{GL}_2(\mathbb{Q}_p)$
 realizing the nontrivial Bruhat cell of $\mathrm{GL}_2(\mathbb{Q}_p)$. -/
 noncomputable def padicLowerUnipotentTwo : GL (Fin 2) ℚ_[p] :=
   TauCeti.transvectionUnit (by decide : (1 : Fin 2) ≠ 0) (((padicUniformizer p)⁻¹ : ℚ_[p]ˣ) : ℚ_[p])
+
 /-- Diagonal entries of `padicLowerUnipotentTwo p` are both equal to `1`. -/
 @[scoped simp] theorem padicLowerUnipotentTwo_diag (i : Fin 2) :
     (padicLowerUnipotentTwo p : Matrix (Fin 2) (Fin 2) ℚ_[p]) i i = 1 := by
@@ -1293,6 +1325,7 @@ noncomputable def padicLowerUnipotentTwo : GL (Fin 2) ℚ_[p] :=
   refine forall_fin_two ?_ ?_
   · simp [padicLowerUnipotentTwo, Matrix.transvection]
   · simp [padicLowerUnipotentTwo, Matrix.transvection]
+
 /-- Lower-left `(1, 0)` entry of `padicLowerUnipotentTwo p` is `p⁻¹`. -/
 @[scoped simp] theorem padicLowerUnipotentTwo_one_zero :
     (padicLowerUnipotentTwo p : Matrix (Fin 2) (Fin 2) ℚ_[p]) 1 0 = (p : ℚ_[p])⁻¹ := by

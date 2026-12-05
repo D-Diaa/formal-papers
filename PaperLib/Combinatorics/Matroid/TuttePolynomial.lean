@@ -57,10 +57,12 @@ noncomputable def charPoly (M : Matroid α) : Polynomial ℤ :=
 lemma charPoly_def (M : Matroid α) :
     M.charPoly = ∑ᶠ A : {A : Set α // A ⊆ M.E},
       (-1 : Polynomial ℤ) ^ (A : Set α).ncard * Polynomial.X ^ M.corank (A : Set α) := rfl
+
 private lemma map_finsum_mem_of_finite {γ R S F : Type*} [AddCommMonoid R] [AddCommMonoid S]
     [FunLike F R S] [AddMonoidHomClass F R S] (g : F) {s : Set γ} (hs : s.Finite) (f : γ → R) :
     g (∑ᶠ x ∈ s, f x) = ∑ᶠ x ∈ s, g (f x) :=
   (AddMonoidHom.ofClass g).map_finsum_mem f hs
+
 private lemma induction_ncard_ground (P : ∀ M : Matroid α, [M.Finite] → Prop)
     (hbase : ∀ M : Matroid α, [M.Finite] → M.E = ∅ → P M)
     (hstep : ∀ M : Matroid α, [M.Finite] → M.E.Nonempty →
@@ -73,20 +75,25 @@ private lemma induction_ncard_ground (P : ∀ M : Matroid α, [M.Finite] → Pro
     intro M _ hle; rcases eq_or_lt_of_le hle with _ | hlt
     · exact hstep M (nonempty_of_ncard_ne_zero (by omega)) fun N _ _ ↦ ih N (by omega)
     · exact ih M (Nat.lt_succ_iff.mp hlt)
+
 private lemma deleteElem_ncard_lt [M.Finite] (he : e ∈ M.E) : (M ＼ {e}).E.ncard < M.E.ncard := by
   have h := ncard_sdiff_singleton_add_one he M.ground_finite; rw [delete_ground]; omega
+
 private lemma contractElem_ncard_lt [M.Finite] (he : e ∈ M.E) : (M ／ {e}).E.ncard < M.E.ncard := by
   have h := ncard_sdiff_singleton_add_one he M.ground_finite; rw [contract_ground]; omega
+
 private lemma tuttePoly_eq_finsum_powerset (M : Matroid α) :
     M.tuttePoly = ∑ᶠ A ∈ 𝒫 M.E,
       (MvPolynomial.X 0 - 1) ^ M.corank A * (MvPolynomial.X 1 - 1) ^ M.nullity A :=
   M.tuttePoly_def.trans <| finsum_subtype_eq_finsum_cond
     (f := fun A ↦ (MvPolynomial.X 0 - 1) ^ M.corank A * (MvPolynomial.X 1 - 1) ^ M.nullity A)
     (· ⊆ M.E)
+
 private lemma charPoly_eq_finsum_powerset (M : Matroid α) :
     M.charPoly = ∑ᶠ A ∈ 𝒫 M.E, (-1 : Polynomial ℤ) ^ A.ncard * Polynomial.X ^ M.corank A :=
   M.charPoly_def.trans <| finsum_subtype_eq_finsum_cond
     (f := fun A ↦ (-1 : Polynomial ℤ) ^ A.ncard * Polynomial.X ^ M.corank A) (· ⊆ M.E)
+
 private lemma iso_bijOn_powerset {N : Matroid β} (f : M.Iso N) : BijOn f.image (𝒫 M.E) (𝒫 N.E) :=
   ⟨fun _ _ ↦ f.image_subset_ground _,
     fun _ hA _ hB h ↦ by rw [← f.symm_image_image hA, h, f.symm_image_image hB],
@@ -114,9 +121,11 @@ theorem Iso.charPoly_eq {N : Matroid β} (f : M.Iso N) : M.charPoly = N.charPoly
 @[simp] theorem emptyOn_charPoly : (emptyOn α).charPoly = 1 := by
   rw [charPoly_eq_finsum_powerset, emptyOn_ground, powerset_empty, finsum_mem_singleton,
     ncard_empty, ← emptyOn_ground (α := α), corank_ground, pow_zero, pow_zero, mul_one]
+
 private lemma rk_insert_loop_eq (he : M.IsLoop e) (A : Set α) [RankFinite M] :
     M.rk (insert e A) = M.rk A :=
   (M.mem_closure_iff_rk_insert_eq (M.isRkFinite_set A) he.mem_ground).mp (he.mem_closure A)
+
 private lemma rk_insert_coloop_eq (he : M.IsColoop e) {A : Set α} (heA : e ∉ A) [RankFinite M] :
     M.rk (insert e A) = M.rk A + 1 := by
   obtain ⟨I, hI⟩ := M.exists_isBasis' A
@@ -125,25 +134,30 @@ private lemma rk_insert_coloop_eq (he : M.IsColoop e) {A : Set α} (heA : e ∉ 
     exact hI.isBasis_inter_ground.insert_isBasis_insert (he.insert_indep_of_indep hI.indep)
   rw [hbasis.rk_eq_ncard, hI.rk_eq_ncard,
     ncard_insert_of_notMem (fun h ↦ heA (hI.subset h)) hI.indep.finite]
+
 private lemma corank_deleteElem_of_not_isColoop (hc : ¬ M.IsColoop e)
     {A : Set α} (hA : A ⊆ M.E \ {e}) : (M ＼ {e}).corank A = M.corank A := by
   rw [corank_def, corank_def, deleteElem_rank_eq_of_not_isColoop hc, delete_rk_eq,
     sdiff_singleton_eq_self (fun h ↦ (hA h).2 rfl)]
+
 private lemma nullity_deleteElem {A : Set α} (hA : A ⊆ M.E \ {e}) :
     (M ＼ {e}).nullity A = M.nullity A := by
   rw [nullity_def, nullity_def, delete_ground, inter_eq_self_of_subset_left hA,
     inter_eq_self_of_subset_left (hA.trans sdiff_subset), delete_rk_eq,
     sdiff_singleton_eq_self (fun h ↦ (hA h).2 rfl)]
+
 private lemma corank_insert_eq_contractElem_corank [RankFinite M] (hl : M.IsNonloop e)
     (A : Set α) : (M ／ {e}).corank A = M.corank (insert e A) := by
   have h1 := M.contract_rk_add_rk_eq {e} A
   rw [union_singleton, hl.indep.rk_eq_ncard, ncard_singleton] at h1
   have h2 := hl.contractElem_rank_add_one_eq
   have h3 := (M ／ {e}).rk_add_corank A; have h4 := M.rk_add_corank (insert e A); omega
+
 private lemma rk_add_nullity_of_subset [M.Finite] {A : Set α} (hA : A ⊆ M.E) :
     M.rk A + M.nullity A = A.ncard := by
   have hsub : A ∩ M.E = A := inter_eq_self_of_subset_left hA
   simpa [hsub] using M.rk_add_nullity (X := A) (hsub.symm ▸ M.set_finite A hA)
+
 private lemma nullity_insert_eq_contractElem_nullity [M.Finite] (hl : M.IsNonloop e)
     {A : Set α} (hA : A ⊆ M.E \ {e}) : (M ／ {e}).nullity A = M.nullity (insert e A) := by
   have h1 := M.contract_rk_add_rk_eq {e} A
@@ -210,6 +224,7 @@ theorem tuttePoly_eq_add_of_not_isLoop_of_not_isColoop [M.Finite] (he : e ∈ M.
     (finsum_mem_congr rfl fun A hA ↦ by
       rw [corank_insert_eq_contractElem_corank hnl A,
         nullity_insert_eq_contractElem_nullity hnl hA])
+
 private instance disjointSum_finite [M.Finite] [N.Finite] (h : Disjoint M.E N.E) :
     (M.disjointSum N h).Finite :=
   ⟨M.disjointSum_ground_eq (N := N) (h := h) ▸ M.ground_finite.union N.ground_finite⟩
@@ -294,6 +309,7 @@ private lemma finsum_mem_one_eq_ncard {γ : Type*} {s : Set γ} (hs : s.Finite) 
     (∑ᶠ _ ∈ s, (1 : ℤ)) = s.ncard := by
   rw [finsum_mem_eq_finite_toFinset_sum _ hs, Finset.sum_const, nsmul_eq_mul, mul_one,
     ncard_eq_toFinset_card s hs]
+
 private lemma finsum_mem_ite_one_eq_ncard {s : Set α} (hs : s.Finite)
     (P : Set α → Prop) [DecidablePred P] (hP : ∀ A, P A → A ⊆ s) :
     (∑ᶠ A ∈ 𝒫 s, (if P A then (1 : ℤ) else 0)) = ({A | P A}.ncard : ℤ) := by
@@ -303,6 +319,7 @@ private lemma finsum_mem_ite_one_eq_ncard {s : Set α} (hs : s.Finite)
   have h2 : ∑ᶠ A ∈ 𝒫 s \ {A | P A}, (if P A then (1 : ℤ) else 0) = 0 :=
     finsum_mem_eq_zero_of_forall_eq_zero fun _ hA ↦ ite_eq_right hA.2
   rw [← finsum_mem_add_sdiff (fun A hA ↦ hP A hA) hs.powerset, h1, h2, add_zero]
+
 private lemma finsum_powerset_neg_one_pow_ncard {s : Set α} (hs : s.Finite) (hne : s.Nonempty) :
     ∑ᶠ A ∈ 𝒫 s, (-1 : ℤ) ^ A.ncard = 0 := by
   obtain ⟨x, hx⟩ := hne

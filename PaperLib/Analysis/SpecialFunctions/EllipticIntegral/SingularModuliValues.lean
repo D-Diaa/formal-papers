@@ -81,8 +81,11 @@ private noncomputable def Q35.val (x : Q35) : ℝ :=
   (x.c0 : ℝ) + (x.c3 : ℝ) * √3 + (x.c5 : ℝ) * √5 + (x.c15 : ℝ) * (√3 * √5)
 
 private lemma sq_sqrt2 : (√2 : ℝ) ^ 2 = 2 := sq_sqrt zero_le_two
+
 private lemma sq_sqrt3 : (√3 : ℝ) ^ 2 = 3 := sq_sqrt (by norm_num)
+
 private lemma sq_sqrt5 : (√5 : ℝ) ^ 2 = 5 := sq_sqrt (by norm_num)
+
 private lemma sqrt15_eq : (√15 : ℝ) = √3 * √5 := by
   rw [show (15 : ℝ) = 3 * 5 by norm_num, sqrt_mul (by norm_num)]
 

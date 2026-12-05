@@ -351,16 +351,22 @@ variable {d : ℕ}
 instance : FunLike (BohrEuc d) (EuclideanSpace ℝ (Fin d)) Circle where
   coe := BohrEuc.toFun
   coe_injective f g h := by cases f; cases g; congr
+
 @[ext] theorem ext {χ ψ : BohrEuc d} (h : ∀ y : EuclideanSpace ℝ (Fin d), χ y = ψ y) : χ = ψ :=
   DFunLike.ext χ ψ h
+
 @[simp] theorem coe_mk (f : EuclideanSpace ℝ (Fin d) → Circle) (h0 : f 0 = 1)
     (hadd : ∀ x y : EuclideanSpace ℝ (Fin d), f (x + y) = f x * f y)
     (y : EuclideanSpace ℝ (Fin d)) : (⟨f, h0, hadd⟩ : BohrEuc d) y = f y := rfl
+
 @[simp] theorem map_zero (χ : BohrEuc d) : χ 0 = 1 := χ.map_zero'
+
 @[simp] theorem map_add (χ : BohrEuc d) (x y : EuclideanSpace ℝ (Fin d)) :
     χ (x + y) = χ x * χ y := χ.map_add' x y
+
 @[simp] theorem map_neg (χ : BohrEuc d) (y : EuclideanSpace ℝ (Fin d)) : χ (-y) = (χ y)⁻¹ := by
   apply eq_inv_of_mul_eq_one_left; rw [← χ.map_add, neg_add_cancel, χ.map_zero]
+
 @[simp] theorem map_sub (χ : BohrEuc d) (x y : EuclideanSpace ℝ (Fin d)) :
     χ (x - y) = χ x / χ y := by rw [sub_eq_add_neg, χ.map_add, χ.map_neg, div_eq_mul_inv]
 
@@ -378,9 +384,12 @@ instance : CommGroup (BohrEuc d) where
   div_eq_mul_inv _ _ := BohrEuc.ext fun y ↦ div_eq_mul_inv _ _
 
 @[simp] theorem one_apply (y : EuclideanSpace ℝ (Fin d)) : (1 : BohrEuc d) y = 1 := rfl
+
 @[simp] theorem mul_apply (χ ψ : BohrEuc d) (y : EuclideanSpace ℝ (Fin d)) :
     (χ * ψ) y = χ y * ψ y := rfl
+
 @[simp] theorem inv_apply (χ : BohrEuc d) (y : EuclideanSpace ℝ (Fin d)) : χ⁻¹ y = (χ y)⁻¹ := rfl
+
 @[simp] theorem div_apply (χ ψ : BohrEuc d) (y : EuclideanSpace ℝ (Fin d)) :
     (χ / ψ) y = χ y / ψ y := rfl
 
@@ -392,9 +401,11 @@ instance : TopologicalSpace (BohrEuc d) :=
 
 theorem isInducing_coeFun :
     IsInducing (fun χ : BohrEuc d ↦ (χ : EuclideanSpace ℝ (Fin d) → Circle)) := ⟨rfl⟩
+
 @[continuity, fun_prop] theorem continuous_coeFun :
     Continuous (fun χ : BohrEuc d ↦ (χ : EuclideanSpace ℝ (Fin d) → Circle)) :=
   isInducing_coeFun.continuous
+
 @[continuity, fun_prop] theorem continuous_eval (y : EuclideanSpace ℝ (Fin d)) :
     Continuous (fun χ : BohrEuc d ↦ χ y) := (continuous_apply y).comp continuous_coeFun
 
@@ -421,7 +432,9 @@ theorem isClosedEmbedding_coeFun :
   isClosed_range := isClosed_range_coeFun
 
 instance : T2Space (BohrEuc d) := isClosedEmbedding_coeFun.isEmbedding.t2Space
+
 instance : CompactSpace (BohrEuc d) := isClosedEmbedding_coeFun.compactSpace
+
 instance : IsTopologicalGroup (BohrEuc d) where
   continuous_mul := by
     rw [isInducing_coeFun.continuous_iff]
@@ -430,7 +443,9 @@ instance : IsTopologicalGroup (BohrEuc d) where
   continuous_inv := by
     rw [isInducing_coeFun.continuous_iff]
     exact continuous_pi fun y ↦ (continuous_eval y).inv
+
 instance : MeasurableSpace (BohrEuc d) := borel (BohrEuc d)
+
 instance : BorelSpace (BohrEuc d) := ⟨rfl⟩
 
 end GroupAndTopology
@@ -451,13 +466,17 @@ theorem bohrEucEvalChar_def (y : EuclideanSpace ℝ (Fin d)) :
     bohrEucEvalChar y =
       { toFun := fun χ ↦ χ y, map_one' := rfl, map_mul' := fun _ _ ↦ rfl,
         continuous_toFun := continuous_eval y } := rfl
+
 @[simp, grind =] theorem bohrEucEvalChar_apply (y : EuclideanSpace ℝ (Fin d)) (χ : BohrEuc d) :
     bohrEucEvalChar y χ = χ y := rfl
+
 @[simp] theorem bohrEucEvalChar_zero : bohrEucEvalChar (0 : EuclideanSpace ℝ (Fin d)) = 1 :=
   PontryaginDual.ext fun χ ↦ χ.map_zero
+
 theorem bohrEucEvalChar_add (y₁ y₂ : EuclideanSpace ℝ (Fin d)) :
     bohrEucEvalChar (y₁ + y₂) = bohrEucEvalChar y₁ * bohrEucEvalChar y₂ :=
   PontryaginDual.ext fun χ ↦ χ.map_add y₁ y₂
+
 theorem bohrEucEvalChar_neg (y : EuclideanSpace ℝ (Fin d)) :
     bohrEucEvalChar (-y) = (bohrEucEvalChar y)⁻¹ :=
   PontryaginDual.ext fun χ ↦ χ.map_neg y
@@ -468,6 +487,7 @@ def bohrEucEvalCharHom :
   toFun y := bohrEucEvalChar y.toAdd
   map_one' := bohrEucEvalChar_zero
   map_mul' y₁ y₂ := bohrEucEvalChar_add y₁.toAdd y₂.toAdd
+
 @[simp, grind =] theorem bohrEucEvalCharHom_apply (y : Multiplicative (EuclideanSpace ℝ (Fin d))) :
     bohrEucEvalCharHom y = bohrEucEvalChar y.toAdd := rfl
 
@@ -481,13 +501,17 @@ def euclidToBohr (t : EuclideanSpace ℝ (Fin d)) : BohrEuc d where
 theorem euclidToBohr_def (t : EuclideanSpace ℝ (Fin d)) :
     euclidToBohr t = ⟨fun y ↦ Circle.exp ⟪t, y⟫_ℝ, by simp,
       fun y₁ y₂ ↦ by rw [inner_add_right, Circle.exp_add]⟩ := rfl
+
 @[simp, grind =] theorem euclidToBohr_apply (t y : EuclideanSpace ℝ (Fin d)) :
     euclidToBohr t y = Circle.exp ⟪t, y⟫_ℝ := rfl
+
 @[simp] theorem euclidToBohr_zero : euclidToBohr (0 : EuclideanSpace ℝ (Fin d)) = 1 := by
   ext y; simp
+
 theorem euclidToBohr_add (t₁ t₂ : EuclideanSpace ℝ (Fin d)) :
     euclidToBohr (t₁ + t₂) = euclidToBohr t₁ * euclidToBohr t₂ := by
   ext y; simp [inner_add_left, Circle.exp_add]
+
 theorem euclidToBohr_neg (t : EuclideanSpace ℝ (Fin d)) :
     euclidToBohr (-t) = (euclidToBohr t)⁻¹ := by ext y; simp [inner_neg_left]
 
@@ -496,6 +520,7 @@ def euclidToBohrHom : Multiplicative (EuclideanSpace ℝ (Fin d)) →* BohrEuc d
   toFun t := euclidToBohr t.toAdd
   map_one' := euclidToBohr_zero
   map_mul' t₁ t₂ := euclidToBohr_add t₁.toAdd t₂.toAdd
+
 @[simp, grind =] theorem euclidToBohrHom_apply (t : Multiplicative (EuclideanSpace ℝ (Fin d))) :
     euclidToBohrHom t = euclidToBohr t.toAdd := rfl
 
@@ -595,6 +620,7 @@ def bohrEval (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) : C(BohrEuc d, �
 
 theorem bohrEval_def (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) (χ : BohrEuc d) :
     bohrEval a χ = ∑' y : EuclideanSpace ℝ (Fin d), a.ofConv y * (χ y : ℂ) := rfl
+
 theorem bohrEval_apply (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d)))
     (χ : BohrEuc d) :
     bohrEval a χ = ∑' y : EuclideanSpace ℝ (Fin d), a.ofConv y * (χ y : ℂ) := rfl
@@ -612,6 +638,7 @@ theorem norm_bohrEval_le (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) : �
 
 @[simp] theorem bohrEval_zero : bohrEval (0 : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) = 0 := by
   ext χ; simp [bohrEval_apply]
+
 @[simp] theorem bohrEval_single (y : EuclideanSpace ℝ (Fin d)) (c : ℂ) :
     bohrEval (AddLpOneAlgebra.single y c) =
       c • PontryaginDual.toContinuousMapℂ (bohrEucEvalChar y) := by
@@ -620,19 +647,23 @@ theorem norm_bohrEval_le (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) : �
     bohrEucEvalChar_apply, tsum_eq_single y
     (fun z hz ↦ by rw [AddLpOneAlgebra.ofConv_single_of_ne c hz, zero_mul]),
     AddLpOneAlgebra.ofConv_single_self]
+
 @[simp] theorem bohrEval_one : bohrEval (1 : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) = 1 := by
   ext χ; rw [AddLpOneAlgebra.one_def, bohrEval_single]; simp
+
 @[simp] theorem bohrEval_add (a b : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) :
     bohrEval (a + b) = bohrEval a + bohrEval b := by
   ext χ
   simp only [ContinuousMap.add_apply, bohrEval_apply, AddLpOneAlgebra.ofConv_add_apply, add_mul]
   exact (summable_bohrEval_term a χ).tsum_add (summable_bohrEval_term b χ)
+
 @[simp] theorem bohrEval_smul (c : ℂ) (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) :
     bohrEval (c • a) = c • bohrEval a := by
   ext χ
   simp only [ContinuousMap.smul_apply, smul_eq_mul, bohrEval_apply,
     AddLpOneAlgebra.ofConv_smul_apply, mul_assoc]
   exact (summable_bohrEval_term a χ).tsum_mul_left c
+
 @[simp] theorem bohrEval_mul (a b : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) :
     bohrEval (a * b) = bohrEval a * bohrEval b := by
   ext χ; rw [ContinuousMap.mul_apply, bohrEval_apply, bohrEval_apply, bohrEval_apply]
@@ -646,6 +677,7 @@ theorem norm_bohrEval_le (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) : �
   have hχ : (χ y₁ : ℂ) * (χ (y - y₁) : ℂ) = (χ y : ℂ) := by
     rw [← Circle.coe_mul, ← χ.map_add, add_sub_cancel]
   rw [← hχ]; ring
+
 @[simp] theorem bohrEval_star (a : AddLpOneAlgebra (EuclideanSpace ℝ (Fin d))) :
     bohrEval (star a) = star (bohrEval a) := by
   ext χ; rw [ContinuousMap.star_apply, bohrEval_apply, bohrEval_apply]

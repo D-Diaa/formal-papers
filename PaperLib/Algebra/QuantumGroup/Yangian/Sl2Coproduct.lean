@@ -53,44 +53,64 @@ section CommHelpers
 private abbrev comm {A : Type*} [Ring A] (a b : A) : A := a * b - b * a
 
 private lemma comm_self {A : Type*} [Ring A] (a : A) : comm a a = 0 := sub_self _
+
 private lemma comm_anticomm {A : Type*} [Ring A] (a b : A) : comm a b = -comm b a := by
   simp only [comm]; abel
+
 private lemma comm_add_left {A : Type*} [Ring A] (a b c : A) :
     comm (a + b) c = comm a c + comm b c := by simp only [comm]; noncomm_ring
+
 private lemma comm_add_right {A : Type*} [Ring A] (a b c : A) :
     comm a (b + c) = comm a b + comm a c := by simp only [comm]; noncomm_ring
+
 private lemma comm_sub_left {A : Type*} [Ring A] (a b c : A) :
     comm (a - b) c = comm a c - comm b c := by simp only [comm]; noncomm_ring
+
 private lemma comm_sub_right {A : Type*} [Ring A] (a b c : A) :
     comm a (b - c) = comm a b - comm a c := by simp only [comm]; noncomm_ring
+
 private lemma comm_smul_left {A : Type*} [Ring A] [Algebra ℂ A] (c : ℂ) (a b : A) :
     comm (c • a) b = c • comm a b := by
   simp only [comm, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub]
+
 private lemma comm_smul_right {A : Type*} [Ring A] [Algebra ℂ A] (c : ℂ) (a b : A) :
     comm a (c • b) = c • comm a b := by
   simp only [comm, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub]
+
 private lemma comm_neg_right {A : Type*} [Ring A] (a b : A) : comm a (-b) = -comm a b := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_one_right {A : Type*} [Ring A] (a : A) : comm a 1 = 0 := by
   simp only [comm]; noncomm_ring
+
 private lemma comm_mul_left {A : Type*} [Ring A] (a b c : A) :
     comm (a * b) c = a * comm b c + comm a c * b := by simp only [comm]; noncomm_ring
+
 private lemma comm_mul_right {A : Type*} [Ring A] (a b c : A) :
     comm a (b * c) = comm a b * c + b * comm a c := by simp only [comm]; noncomm_ring
+
 private lemma comm_sq_right {A : Type*} [Ring A] (a b : A) :
     comm a (b ^ 2) = comm a b * b + b * comm a b := by rw [sq, comm_mul_right]
+
 private lemma half_mul_two : ((1 : ℂ) / 2) * 2 = 1 := by norm_num
+
 private lemma two_mul_half : (2 : ℂ) * ((1 : ℂ) / 2) = 1 := by norm_num
+
 private lemma two_c_smul {A : Type*} [Ring A] [Algebra ℂ A] (x : A) : (2 : ℂ) • x = x + x := by
   rw [← one_add_one_eq_two, add_smul, one_smul]
 
 private lemma comm_h (r s : ℕ) : comm (sl2H r) (sl2H s) = 0 := sub_eq_zero.mpr (sl2H_comm r s)
+
 private lemma comm_h0_e (s : ℕ) : comm (sl2H 0) (sl2E s) = (2 : ℂ) • sl2E s :=
   sl2H_zero_comm_sl2E s
+
 private lemma comm_h0_f (s : ℕ) : comm (sl2H 0) (sl2F s) = -((2 : ℂ) • sl2F s) := by
   rw [comm, sl2H_zero_comm_sl2F s, neg_smul]
+
 private lemma comm_e_f (r s : ℕ) : comm (sl2E r) (sl2F s) = sl2H (r + s) := sl2E_comm_sl2F r s
+
 private lemma comm_e1_e0 : comm (sl2E 1) (sl2E 0) = sl2E 0 ^ 2 := sl2E_succ_comm_sl2E_self 0
+
 private lemma comm_f1_f0 : comm (sl2F 1) (sl2F 0) = -(sl2F 0 ^ 2) := sl2F_succ_comm_sl2F_self 0
 
 end CommHelpers

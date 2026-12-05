@@ -76,8 +76,10 @@ lemma polarPoint3D_def (r θ φ : ℝ) : polarPoint3D r θ φ =
 
 @[simp, grind =] lemma polarPoint3D_zero (r θ φ : ℝ) :
     polarPoint3D r θ φ 0 = r * Real.sin θ * Real.cos φ := rfl
+
 @[simp, grind =] lemma polarPoint3D_one (r θ φ : ℝ) :
     polarPoint3D r θ φ 1 = r * Real.sin θ * Real.sin φ := rfl
+
 @[simp, grind =] lemma polarPoint3D_two (r θ φ : ℝ) :
     polarPoint3D r θ φ 2 = r * Real.cos θ := rfl
 

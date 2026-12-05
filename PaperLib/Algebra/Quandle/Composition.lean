@@ -51,12 +51,15 @@ namespace Shelf
 
 /-- A shelf `S` is commutative if `x ◃ y = y ◃ x` holds for all `x y : S`. -/
 def IsCommutative (S : Type*) [Shelf S] : Prop := ∀ x y : S, x ◃ y = y ◃ x
+
 /-- Definitional unfolding of `Shelf.IsCommutative`. -/
 theorem isCommutative_def (S : Type*) [Shelf S] :
     IsCommutative S = ∀ x y : S, x ◃ y = y ◃ x := rfl
+
 /-- Characterization of `Shelf.IsCommutative S` as `∀ x y : S, x ◃ y = y ◃ x`. -/
 @[simp, grind =] theorem isCommutative_iff {S : Type*} [Shelf S] :
     IsCommutative S ↔ ∀ x y : S, x ◃ y = y ◃ x := Iff.rfl
+
 /-- Symmetry of `◃` in a commutative shelf. -/
 theorem IsCommutative.act_comm {S : Type*} [Shelf S] (h : IsCommutative S) (x y : S) :
     x ◃ y = y ◃ x := h x y
@@ -86,9 +89,11 @@ theorem IsCommutative.pi {ι : Type*} {S : ι → Type*} [∀ i, Shelf (S i)]
 /-- A shelf `S` is Latin (right-quasigroup in the left-action convention) if right translation
 `x ↦ x ◃ y` is bijective for every `y : S`. -/
 def IsLatin (S : Type*) [Shelf S] : Prop := ∀ y : S, Function.Bijective (fun x : S ↦ x ◃ y)
+
 /-- Definitional unfolding of `Shelf.IsLatin`. -/
 theorem isLatin_def (S : Type*) [Shelf S] :
     IsLatin S = ∀ y : S, Function.Bijective (fun x : S ↦ x ◃ y) := rfl
+
 /-- Characterization of `Shelf.IsLatin S` by bijectivity of every right translation `x ↦ x ◃ y`. -/
 @[simp, grind =] theorem isLatin_iff {S : Type*} [Shelf S] :
     IsLatin S ↔ ∀ y : S, Function.Bijective (fun x : S ↦ x ◃ y) := Iff.rfl
@@ -227,33 +232,44 @@ variable {G H K : Type*} [Group G] [Group H] [Group K]
 
 /-- Extracting `.val` after `Quandle.GenAlexander.ofVal` recovers `g`. -/
 @[simp] theorem val_ofVal {φ : MulAut G} (g : G) : (ofVal g : GenAlexander G φ).val = g := rfl
+
 /-- Wrapping `x.val` via `Quandle.GenAlexander.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val {φ : MulAut G} (x : GenAlexander G φ) : ofVal x.val = x := rfl
+
 variable (G) in
 /-- Canonical bijection between `Quandle.GenAlexander G φ` and `G`. -/
 def equiv (φ : MulAut G) : GenAlexander G φ ≃ G := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Quandle.GenAlexander.equiv G φ`. -/
 @[simp, grind =] theorem equiv_apply {φ : MulAut G} (x : GenAlexander G φ) :
     equiv G φ x = x.val := rfl
+
 /-- Evaluation of `(Quandle.GenAlexander.equiv G φ).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply {φ : MulAut G} (g : G) :
     (equiv G φ).symm g = ofVal g := rfl
+
 /-- `Quandle.GenAlexander G φ` is always nonempty (`ofVal 1`). -/
 instance instNonempty (φ : MulAut G) : Nonempty (GenAlexander G φ) := ⟨ofVal 1⟩
+
 /-- `Quandle.GenAlexander G φ` is inhabited by `ofVal 1`. -/
 instance instInhabited (φ : MulAut G) : Inhabited (GenAlexander G φ) := ⟨ofVal 1⟩
+
 /-- `Quandle.GenAlexander G φ` is a subsingleton whenever `G` is a subsingleton. -/
 instance instSubsingleton (φ : MulAut G) [Subsingleton G] : Subsingleton (GenAlexander G φ) :=
   (equiv G φ).injective.subsingleton
+
 /-- `Quandle.GenAlexander G φ` is nontrivial whenever `G` is nontrivial. -/
 instance instNontrivial (φ : MulAut G) [Nontrivial G] : Nontrivial (GenAlexander G φ) :=
   (equiv G φ).symm.injective.nontrivial
+
 /-- `Quandle.GenAlexander G φ` is finite whenever `G` is finite. -/
 instance instFinite (φ : MulAut G) [Finite G] : Finite (GenAlexander G φ) :=
   Finite.of_equiv G (equiv G φ).symm
+
 /-- `Quandle.GenAlexander G φ` carries a canonical `Fintype` structure whenever `G` does. -/
 instance instFintype (φ : MulAut G) [Fintype G] : Fintype (GenAlexander G φ) :=
   Fintype.ofEquiv G (equiv G φ).symm
+
 /-- `Quandle.GenAlexander G φ` inherits decidable equality from `G`. -/
 instance instDecidableEq (φ : MulAut G) [DecidableEq G] : DecidableEq (GenAlexander G φ) :=
   (equiv G φ).decidableEq
@@ -283,6 +299,7 @@ instance instQuandle (φ : MulAut G) : Quandle (GenAlexander G φ) where
 /-- Forward quandle operation on `Quandle.GenAlexander G φ`: `φ (y * x⁻¹) * x`. -/
 @[simp, grind =] theorem act_eq {φ : MulAut G} (x y : GenAlexander G φ) :
     x ◃ y = ofVal (φ (y.val * x.val⁻¹) * x.val) := rfl
+
 /-- Inverse quandle operation on `Quandle.GenAlexander G φ`: `φ.symm (y * x⁻¹) * x`. -/
 @[simp, grind =] theorem invAct_eq {φ : MulAut G} (x y : GenAlexander G φ) :
     x ◃⁻¹ y = ofVal (φ.symm (y.val * x.val⁻¹) * x.val) := rfl
@@ -293,13 +310,16 @@ def map (φ : MulAut G) (ψ : MulAut H) (f : G →* H) (hf : ∀ g, f (φ g) = �
     GenAlexander G φ →◃ GenAlexander H ψ where
   toFun x := ofVal (f x.val)
   map_act' {x y} := by ext; simp [hf]
+
 /-- Evaluation of `Quandle.GenAlexander.map φ ψ f hf`. -/
 @[simp, grind =] theorem map_apply (φ : MulAut G) (ψ : MulAut H) (f : G →* H)
     (hf : ∀ g, f (φ g) = ψ (f g)) (x : GenAlexander G φ) :
     map φ ψ f hf x = ofVal (φ := ψ) (f x.val) := rfl
+
 /-- `Quandle.GenAlexander.map` sends `MonoidHom.id G` to `ShelfHom.id (GenAlexander G φ)`. -/
 @[simp] theorem map_id (φ : MulAut G) :
     map φ φ (MonoidHom.id G) (fun _ ↦ rfl) = ShelfHom.id (GenAlexander G φ) := by ext x; rfl
+
 /-- Composition law for `Quandle.GenAlexander.map`. -/
 theorem map_comp (φ : MulAut G) (ψ : MulAut H) (χ : MulAut K)
     (g : H →* K) (hg : ∀ h, g (ψ h) = χ (g h))
@@ -313,18 +333,22 @@ def mapEquiv (φ : MulAut G) (ψ : MulAut H) (e : G ≃* H) (he : ∀ g, e (φ g
     GenAlexander G φ ≃◃ GenAlexander H ψ :=
   { (equiv G φ).trans (e.toEquiv.trans (equiv H ψ).symm) with
     map_act' := by intro x y; ext; simp [he] }
+
 /-- Evaluation of `Quandle.GenAlexander.mapEquiv φ ψ e he`. -/
 @[simp, grind =] theorem mapEquiv_apply (φ : MulAut G) (ψ : MulAut H) (e : G ≃* H)
     (he : ∀ g, e (φ g) = ψ (e g)) (x : GenAlexander G φ) :
     mapEquiv φ ψ e he x = ofVal (φ := ψ) (e x.val) := rfl
+
 /-- Evaluation of `(Quandle.GenAlexander.mapEquiv φ ψ e he).symm`. -/
 @[simp, grind =] theorem mapEquiv_symm_apply (φ : MulAut G) (ψ : MulAut H) (e : G ≃* H)
     (he : ∀ g, e (φ g) = ψ (e g)) (y : GenAlexander H ψ) :
     (mapEquiv φ ψ e he).symm y = ofVal (φ := φ) (e.symm y.val) := rfl
+
 /-- `Quandle.GenAlexander.mapEquiv` preserves `MulEquiv.refl G`. -/
 @[simp] theorem mapEquiv_refl (φ : MulAut G) :
     mapEquiv φ φ (MulEquiv.refl G) (fun _ ↦ rfl) = ShelfEquiv.refl (GenAlexander G φ) := by
   ext x; rfl
+
 /-- Composition law for `Quandle.GenAlexander.mapEquiv`. -/
 theorem mapEquiv_trans (φ : MulAut G) (ψ : MulAut H) (χ : MulAut K)
     (e₁ : G ≃* H) (he₁ : ∀ g, e₁ (φ g) = ψ (e₁ g))
@@ -350,33 +374,44 @@ variable {M N P : Type*} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P]
 
 /-- Extracting `.val` after `Quandle.AddAlexander.ofVal` recovers `m`. -/
 @[simp] theorem val_ofVal {φ : AddAut M} (m : M) : (ofVal m : AddAlexander M φ).val = m := rfl
+
 /-- Wrapping `x.val` via `Quandle.AddAlexander.ofVal` recovers `x`. -/
 @[simp] theorem ofVal_val {φ : AddAut M} (x : AddAlexander M φ) : ofVal x.val = x := rfl
+
 variable (M) in
 /-- Canonical bijection between `Quandle.AddAlexander M φ` and `M`. -/
 def equiv (φ : AddAut M) : AddAlexander M φ ≃ M := ⟨val, ofVal, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Evaluation of `Quandle.AddAlexander.equiv M φ`. -/
 @[simp, grind =] theorem equiv_apply {φ : AddAut M} (x : AddAlexander M φ) :
     equiv M φ x = x.val := rfl
+
 /-- Evaluation of `(Quandle.AddAlexander.equiv M φ).symm`. -/
 @[simp, grind =] theorem equiv_symm_apply {φ : AddAut M} (m : M) :
     (equiv M φ).symm m = ofVal m := rfl
+
 /-- `Quandle.AddAlexander M φ` is always nonempty (`ofVal 0`). -/
 instance instNonempty (φ : AddAut M) : Nonempty (AddAlexander M φ) := ⟨ofVal 0⟩
+
 /-- `Quandle.AddAlexander M φ` is inhabited by `ofVal 0`. -/
 instance instInhabited (φ : AddAut M) : Inhabited (AddAlexander M φ) := ⟨ofVal 0⟩
+
 /-- `Quandle.AddAlexander M φ` is a subsingleton whenever `M` is a subsingleton. -/
 instance instSubsingleton (φ : AddAut M) [Subsingleton M] : Subsingleton (AddAlexander M φ) :=
   (equiv M φ).injective.subsingleton
+
 /-- `Quandle.AddAlexander M φ` is nontrivial whenever `M` is nontrivial. -/
 instance instNontrivial (φ : AddAut M) [Nontrivial M] : Nontrivial (AddAlexander M φ) :=
   (equiv M φ).symm.injective.nontrivial
+
 /-- `Quandle.AddAlexander M φ` is finite whenever `M` is finite. -/
 instance instFinite (φ : AddAut M) [Finite M] : Finite (AddAlexander M φ) :=
   Finite.of_equiv M (equiv M φ).symm
+
 /-- `Quandle.AddAlexander M φ` carries a canonical `Fintype` structure whenever `M` does. -/
 instance instFintype (φ : AddAut M) [Fintype M] : Fintype (AddAlexander M φ) :=
   Fintype.ofEquiv M (equiv M φ).symm
+
 /-- `Quandle.AddAlexander M φ` inherits decidable equality from `M`. -/
 instance instDecidableEq (φ : AddAut M) [DecidableEq M] : DecidableEq (AddAlexander M φ) :=
   (equiv M φ).decidableEq
@@ -396,6 +431,7 @@ instance instQuandle (φ : AddAut M) : Quandle (AddAlexander M φ) where
 /-- Forward quandle operation on `Quandle.AddAlexander M φ`: `φ y + x - φ x`. -/
 @[simp, grind =] theorem act_eq {φ : AddAut M} (x y : AddAlexander M φ) :
     x ◃ y = ofVal (φ y.val + x.val - φ x.val) := rfl
+
 /-- Inverse quandle operation on `Quandle.AddAlexander M φ`: `φ.symm y + x - φ.symm x`. -/
 @[simp, grind =] theorem invAct_eq {φ : AddAut M} (x y : AddAlexander M φ) :
     x ◃⁻¹ y = ofVal (φ.symm y.val + x.val - φ.symm x.val) := rfl
@@ -406,13 +442,16 @@ def map (φ : AddAut M) (ψ : AddAut N) (f : M →+ N) (hf : ∀ m, f (φ m) = �
     AddAlexander M φ →◃ AddAlexander N ψ where
   toFun x := ofVal (f x.val)
   map_act' {x y} := by ext; simp [hf]
+
 /-- Evaluation of `Quandle.AddAlexander.map φ ψ f hf`. -/
 @[simp, grind =] theorem map_apply (φ : AddAut M) (ψ : AddAut N) (f : M →+ N)
     (hf : ∀ m, f (φ m) = ψ (f m)) (x : AddAlexander M φ) :
     map φ ψ f hf x = ofVal (φ := ψ) (f x.val) := rfl
+
 /-- `Quandle.AddAlexander.map` sends `AddMonoidHom.id M` to `ShelfHom.id (AddAlexander M φ)`. -/
 @[simp] theorem map_id (φ : AddAut M) :
     map φ φ (AddMonoidHom.id M) (fun _ ↦ rfl) = ShelfHom.id (AddAlexander M φ) := by ext x; rfl
+
 /-- Composition law for `Quandle.AddAlexander.map`. -/
 theorem map_comp (φ : AddAut M) (ψ : AddAut N) (χ : AddAut P)
     (g : N →+ P) (hg : ∀ n, g (ψ n) = χ (g n))
@@ -426,18 +465,22 @@ def mapEquiv (φ : AddAut M) (ψ : AddAut N) (e : M ≃+ N) (he : ∀ m, e (φ m
     AddAlexander M φ ≃◃ AddAlexander N ψ :=
   { (equiv M φ).trans (e.toEquiv.trans (equiv N ψ).symm) with
     map_act' := by intro x y; ext; simp [he] }
+
 /-- Evaluation of `Quandle.AddAlexander.mapEquiv φ ψ e he`. -/
 @[simp, grind =] theorem mapEquiv_apply (φ : AddAut M) (ψ : AddAut N) (e : M ≃+ N)
     (he : ∀ m, e (φ m) = ψ (e m)) (x : AddAlexander M φ) :
     mapEquiv φ ψ e he x = ofVal (φ := ψ) (e x.val) := rfl
+
 /-- Evaluation of `(Quandle.AddAlexander.mapEquiv φ ψ e he).symm`. -/
 @[simp, grind =] theorem mapEquiv_symm_apply (φ : AddAut M) (ψ : AddAut N) (e : M ≃+ N)
     (he : ∀ m, e (φ m) = ψ (e m)) (y : AddAlexander N ψ) :
     (mapEquiv φ ψ e he).symm y = ofVal (φ := φ) (e.symm y.val) := rfl
+
 /-- `Quandle.AddAlexander.mapEquiv` preserves `AddEquiv.refl M`. -/
 @[simp] theorem mapEquiv_refl (φ : AddAut M) :
     mapEquiv φ φ (AddEquiv.refl M) (fun _ ↦ rfl) = ShelfEquiv.refl (AddAlexander M φ) := by
   ext x; rfl
+
 /-- Composition law for `Quandle.AddAlexander.mapEquiv`. -/
 theorem mapEquiv_trans (φ : AddAut M) (ψ : AddAut N) (χ : AddAut P)
     (e₁ : M ≃+ N) (he₁ : ∀ m, e₁ (φ m) = ψ (e₁ m))
@@ -510,6 +553,7 @@ def conjEquivOpposite (G : Type*) [Group G] : Conj G ≃◃ (Conj G)ᵐᵒᵖ wh
 /-- Evaluation of `Quandle.conjEquivOpposite G` at `x : Conj G`. -/
 @[simp, grind =] theorem conjEquivOpposite_apply {G : Type*} [Group G] (x : Conj G) :
     conjEquivOpposite G x = MulOpposite.op ((x : G)⁻¹ : Conj G) := rfl
+
 /-- Evaluation of `(Quandle.conjEquivOpposite G).symm` at `y : (Conj G)ᵐᵒᵖ`. -/
 @[simp, grind =] theorem conjEquivOpposite_symm_apply {G : Type*} [Group G] (y : (Conj G)ᵐᵒᵖ) :
     (conjEquivOpposite G).symm y = (((MulOpposite.unop y : Conj G) : G)⁻¹ : Conj G) := rfl
@@ -639,12 +683,15 @@ namespace Quandle
 /-- Left-action composition of two binary operations `op₁, op₂ : Q → Q → Q` on the same carrier:
 `compOp op₁ op₂ x y = op₂ x (op₁ x y)`, so left translation by `x` is `(op₂ x) ∘ (op₁ x)`. -/
 def compOp {Q : Type*} (op₁ op₂ : Q → Q → Q) (x y : Q) : Q := op₂ x (op₁ x y)
+
 /-- Definitional unfolding of `Quandle.compOp`. -/
 theorem compOp_def {Q : Type*} (op₁ op₂ : Q → Q → Q) :
     compOp op₁ op₂ = fun x y ↦ op₂ x (op₁ x y) := rfl
+
 /-- Evaluation of `Quandle.compOp op₁ op₂` on `x y : Q`. -/
 @[simp, grind =] theorem compOp_apply {Q : Type*} (op₁ op₂ : Q → Q → Q) (x y : Q) :
     compOp op₁ op₂ x y = op₂ x (op₁ x y) := rfl
+
 /-- Associativity of binary operation composition `Quandle.compOp`. -/
 theorem compOp_assoc {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) :
     compOp (compOp op₁ op₂) op₃ = compOp op₁ (compOp op₂ op₃) := rfl
@@ -652,15 +699,19 @@ theorem compOp_assoc {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) :
 /-- Left-action composition of three binary operations `op₁, op₂, op₃ : Q → Q → Q` on `Q`:
 `compOp₃ op₁ op₂ op₃ x y = op₃ x (op₂ x (op₁ x y))`. -/
 def compOp₃ {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) (x y : Q) : Q := op₃ x (op₂ x (op₁ x y))
+
 /-- Definitional unfolding of `Quandle.compOp₃`. -/
 theorem compOp₃_def {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) :
     compOp₃ op₁ op₂ op₃ = fun x y ↦ op₃ x (op₂ x (op₁ x y)) := rfl
+
 /-- Evaluation of `Quandle.compOp₃ op₁ op₂ op₃` on `x y : Q`. -/
 @[simp, grind =] theorem compOp₃_apply {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) (x y : Q) :
     compOp₃ op₁ op₂ op₃ x y = op₃ x (op₂ x (op₁ x y)) := rfl
+
 /-- Left-associated factorization of `Quandle.compOp₃` via `Quandle.compOp`. -/
 theorem compOp₃_eq_compOp_left {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) :
     compOp₃ op₁ op₂ op₃ = compOp (compOp op₁ op₂) op₃ := rfl
+
 /-- Right-associated factorization of `Quandle.compOp₃` via `Quandle.compOp`. -/
 theorem compOp₃_eq_compOp_right {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q) :
     compOp₃ op₁ op₂ op₃ = compOp op₁ (compOp op₂ op₃) := rfl
@@ -670,9 +721,11 @@ theorem compOp₃_eq_compOp_right {Q : Type*} (op₁ op₂ op₃ : Q → Q → Q
 `op₂ x (op₁ y z) = op₁ (op₂ x y) (op₂ x z)` for all `x y z : Q`. -/
 def IsDistributiveOver {Q : Type*} (op₂ op₁ : Q → Q → Q) : Prop :=
   ∀ x y z : Q, op₂ x (op₁ y z) = op₁ (op₂ x y) (op₂ x z)
+
 /-- Definitional unfolding of `Quandle.IsDistributiveOver`. -/
 theorem isDistributiveOver_def {Q : Type*} (op₂ op₁ : Q → Q → Q) :
     IsDistributiveOver op₂ op₁ = ∀ x y z : Q, op₂ x (op₁ y z) = op₁ (op₂ x y) (op₂ x z) := rfl
+
 /-- Characterization of `Quandle.IsDistributiveOver op₂ op₁`. -/
 @[simp, grind =] theorem isDistributiveOver_iff {Q : Type*} {op₂ op₁ : Q → Q → Q} :
     IsDistributiveOver op₂ op₁ ↔ ∀ x y z : Q, op₂ x (op₁ y z) = op₁ (op₂ x y) (op₂ x z) :=
@@ -738,14 +791,17 @@ def comp {Q : Type*} (q₁ q₂ : Quandle Q)
 @[simp] theorem comp_act {Q : Type*} (q₁ q₂ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act) :
     (comp q₁ q₂ h₁₂ h₂₁).act = compOp q₁.act q₂.act := rfl
+
 /-- Inverse action of `Quandle.comp q₁ q₂ h₁₂ h₂₁` is `Quandle.compOp q₂.invAct q₁.invAct`. -/
 @[simp] theorem comp_invAct {Q : Type*} (q₁ q₂ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act) :
     (comp q₁ q₂ h₁₂ h₂₁).invAct = compOp q₂.invAct q₁.invAct := rfl
+
 /-- Pointwise evaluation of `(Quandle.comp q₁ q₂ h₁₂ h₂₁).act x y`. -/
 @[grind =] theorem comp_act_apply {Q : Type*} (q₁ q₂ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act) (x y : Q) :
     (comp q₁ q₂ h₁₂ h₂₁).act x y = q₂.act x (q₁.act x y) := rfl
+
 /-- Pointwise evaluation of `(Quandle.comp q₁ q₂ h₁₂ h₂₁).invAct x y`. -/
 @[grind =] theorem comp_invAct_apply {Q : Type*} (q₁ q₂ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act) (x y : Q) :
@@ -774,18 +830,21 @@ def comp₃ {Q : Type*} (q₁ q₂ q₃ : Quandle Q)
     (h₁₃ : IsDistributiveOver q₃.act q₁.act) (h₃₁ : IsDistributiveOver q₁.act q₃.act)
     (h₂₃ : IsDistributiveOver q₃.act q₂.act) (h₃₂ : IsDistributiveOver q₂.act q₃.act) :
     (comp₃ q₁ q₂ q₃ h₁₂ h₂₁ h₁₃ h₃₁ h₂₃ h₃₂).act = compOp₃ q₁.act q₂.act q₃.act := rfl
+
 /-- Inverse action of `Quandle.comp₃` is `Quandle.compOp₃ q₃.invAct q₂.invAct q₁.invAct`. -/
 @[simp] theorem comp₃_invAct {Q : Type*} (q₁ q₂ q₃ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act)
     (h₁₃ : IsDistributiveOver q₃.act q₁.act) (h₃₁ : IsDistributiveOver q₁.act q₃.act)
     (h₂₃ : IsDistributiveOver q₃.act q₂.act) (h₃₂ : IsDistributiveOver q₂.act q₃.act) :
     (comp₃ q₁ q₂ q₃ h₁₂ h₂₁ h₁₃ h₃₁ h₂₃ h₃₂).invAct = compOp₃ q₃.invAct q₂.invAct q₁.invAct := rfl
+
 /-- Pointwise evaluation of `(Quandle.comp₃ ...).act x y`. -/
 @[grind =] theorem comp₃_act_apply {Q : Type*} (q₁ q₂ q₃ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act)
     (h₁₃ : IsDistributiveOver q₃.act q₁.act) (h₃₁ : IsDistributiveOver q₁.act q₃.act)
     (h₂₃ : IsDistributiveOver q₃.act q₂.act) (h₃₂ : IsDistributiveOver q₂.act q₃.act) (x y : Q) :
     (comp₃ q₁ q₂ q₃ h₁₂ h₂₁ h₁₃ h₃₁ h₂₃ h₃₂).act x y = q₃.act x (q₂.act x (q₁.act x y)) := rfl
+
 /-- Pointwise evaluation of `(Quandle.comp₃ ...).invAct x y`. -/
 @[grind =] theorem comp₃_invAct_apply {Q : Type*} (q₁ q₂ q₃ : Quandle Q)
     (h₁₂ : IsDistributiveOver q₂.act q₁.act) (h₂₁ : IsDistributiveOver q₁.act q₂.act)

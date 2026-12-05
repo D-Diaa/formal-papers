@@ -58,10 +58,12 @@ left and right tensor functors. -/
       (∀ X : C, (tensorLeft X).IsTriangulated) ∧ (∀ X : C, (tensorRight X).IsTriangulated) :=
   ⟨fun h ↦ ⟨h.toMonoidalPreadditive, h.isTriangulated_tensorLeft, h.isTriangulated_tensorRight⟩,
     fun ⟨_, hL, hR⟩ ↦ { isTriangulated_tensorLeft := hL, isTriangulated_tensorRight := hR }⟩
+
 /-- A symmetric monoidal triangulated category `C` is *tensor-triangulated* if it is
 tensor-pretriangulated. -/
 class IsTensorTriangulated [IsTriangulated C] [SymmetricCategory C] : Prop
     extends IsTensorPretriangulated C
+
 /-- Characterization of `IsTensorTriangulated C` as `IsTensorPretriangulated C` on a symmetric
 monoidal triangulated category. -/
 @[simp, grind =] lemma isTensorTriangulated_iff [IsTriangulated C] [SymmetricCategory C] :
@@ -74,6 +76,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [Mon
 /-- Left tensoring `X ⊗ Z` with a zero object `Z` produces a zero object. -/
 lemma isZero_tensorLeft (X : C) {Z : C} (hZ : IsZero Z) : IsZero (X ⊗ Z) :=
   (tensorLeft X).map_isZero hZ
+
 /-- Right tensoring `Z ⊗ X` with a zero object `Z` produces a zero object. -/
 lemma isZero_tensorRight {Z : C} (hZ : IsZero Z) (X : C) : IsZero (Z ⊗ X) :=
   (tensorRight X).map_isZero hZ
@@ -86,6 +89,7 @@ variable (C₁ C₂) [MonoidalCategory C₁] [MonoidalCategory C₂]
 /-- `Prod.fst C₁ C₂ : C₁ × C₂ ⥤ C₁` is strict monoidal. -/
 instance instMonoidalProdFst : (CategoryTheory.Prod.fst C₁ C₂).Monoidal :=
   Functor.CoreMonoidal.toMonoidal { εIso := Iso.refl _, μIso := fun _ _ ↦ Iso.refl _ }
+
 /-- `Prod.snd C₁ C₂ : C₁ × C₂ ⥤ C₂` is strict monoidal. -/
 instance instMonoidalProdSnd : (CategoryTheory.Prod.snd C₁ C₂).Monoidal :=
   Functor.CoreMonoidal.toMonoidal { εIso := Iso.refl _, μIso := fun _ _ ↦ Iso.refl _ }
@@ -99,8 +103,10 @@ instance instBraidedCategoryProd : BraidedCategory (C₁ × C₂) where
   braiding_naturality_left {_ _} _ _ := by ext <;> simp
   hexagon_forward _ _ _ := by ext <;> simp
   hexagon_reverse _ _ _ := by ext <;> simp
+
 /-- First component of the product braiding morphism `(β_ X Y).hom` on `C₁ × C₂`. -/
 @[simp] lemma prod_braiding_hom_fst (X Y : C₁ × C₂) : ((β_ X Y).hom).1 = (β_ X.1 Y.1).hom := rfl
+
 /-- Second component of the product braiding morphism `(β_ X Y).hom` on `C₁ × C₂`. -/
 @[simp] lemma prod_braiding_hom_snd (X Y : C₁ × C₂) : ((β_ X Y).hom).2 = (β_ X.2 Y.2).hom := rfl
 end BraidedProd
@@ -168,6 +174,7 @@ instance instIsTensorPretriangulatedProd
     inferInstanceAs (((tensorLeft X.1).prod (tensorLeft X.2)).IsTriangulated)
   isTriangulated_tensorRight X :=
     inferInstanceAs (((tensorRight X.1).prod (tensorRight X.2)).IsTriangulated)
+
 /-- `C₁ × C₂` of symmetric tensor-triangulated categories is tensor-triangulated. -/
 instance instIsTensorTriangulatedProd [IsTriangulated C₁] [IsTriangulated C₂]
     [SymmetricCategory C₁] [SymmetricCategory C₂]
@@ -183,24 +190,30 @@ section MonoidalIdeals
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 /-- An object property `P` on `C` is a *left tensor-ideal* (`TensorLE ⊤ P P`). -/
 class IsLeftTensorIdeal (P : ObjectProperty C) : Prop extends TensorLE ⊤ P P
+
 /-- Characterization of `P.IsLeftTensorIdeal` as closure under left tensoring by all objects. -/
 @[simp, grind =] lemma isLeftTensorIdeal_iff (P : ObjectProperty C) :
     P.IsLeftTensorIdeal ↔ ∀ (X Y : C), P Y → P (X ⊗ Y) :=
   ⟨fun _ X _ hY ↦ prop_tensor (P₁ := ⊤) (X₁ := X) trivial hY,
     fun h ↦ { prop_tensor := fun X Y _ hY ↦ h X Y hY }⟩
+
 /-- Left tensor absorption: if `P` is a left tensor-ideal and `P Y`, then `P (X ⊗ Y)`. -/
 lemma prop_tensor_left (P : ObjectProperty C) [P.IsLeftTensorIdeal] (X : C) {Y : C} (hY : P Y) :
     P (X ⊗ Y) := prop_tensor (P₁ := ⊤) (X₁ := X) trivial hY
+
 /-- An object property `P` on `C` is a *right tensor-ideal* (`TensorLE P ⊤ P`). -/
 class IsRightTensorIdeal (P : ObjectProperty C) : Prop extends TensorLE P ⊤ P
+
 /-- Characterization of `P.IsRightTensorIdeal` as closure under right tensoring by all objects. -/
 @[simp, grind =] lemma isRightTensorIdeal_iff (P : ObjectProperty C) :
     P.IsRightTensorIdeal ↔ ∀ (X Y : C), P X → P (X ⊗ Y) :=
   ⟨fun _ _ Y hX ↦ prop_tensor (P₂ := ⊤) (X₂ := Y) hX trivial,
     fun h ↦ { prop_tensor := fun X Y hX _ ↦ h X Y hX }⟩
+
 /-- Right tensor absorption: if `P` is a right tensor-ideal and `P X`, then `P (X ⊗ Y)`. -/
 lemma prop_tensor_right (P : ObjectProperty C) [P.IsRightTensorIdeal] {X : C} (hX : P X) (Y : C) :
     P (X ⊗ Y) := prop_tensor (P₂ := ⊤) (X₂ := Y) hX trivial
+
 /-- An object property `P` on `C` is a *two-sided tensor-ideal* if it is both left and right. -/
 class IsTensorIdeal (P : ObjectProperty C) : Prop extends P.IsLeftTensorIdeal where
   /-- Right tensor absorption: `P X → P (X ⊗ Y)`. -/
@@ -211,60 +224,73 @@ attribute [instance] IsTensorIdeal.toIsRightTensorIdeal
     P.IsTensorIdeal ↔ P.IsLeftTensorIdeal ∧ P.IsRightTensorIdeal :=
   ⟨fun h ↦ ⟨h.toIsLeftTensorIdeal, h.toIsRightTensorIdeal⟩,
     fun ⟨hL, hR⟩ ↦ { toIsLeftTensorIdeal := hL, toIsRightTensorIdeal := hR }⟩
+
 /-- Every left tensor-ideal is closed under internal tensor products `TensorLE P P P`. -/
 instance instTensorLESelfOfIsLeftTensorIdeal (P : ObjectProperty C) [P.IsLeftTensorIdeal] :
     TensorLE P P P where prop_tensor X _ _ hY := P.prop_tensor_left X hY
+
 /-- In a braided monoidal category, an isomorphism-closed `P` is left iff right tensor-ideal. -/
 theorem isLeftTensorIdeal_iff_isRightTensorIdeal [BraidedCategory C] (P : ObjectProperty C)
     [P.IsClosedUnderIsomorphisms] : P.IsLeftTensorIdeal ↔ P.IsRightTensorIdeal := by
   rw [isLeftTensorIdeal_iff, isRightTensorIdeal_iff]
   exact ⟨fun h X Y hX ↦ P.prop_of_iso (β_ Y X) (h Y X hX),
     fun h X Y hY ↦ P.prop_of_iso (β_ Y X) (h Y X hY)⟩
+
 /-- In a braided monoidal category, an isomorphism-closed left tensor-ideal is two-sided. -/
 lemma IsLeftTensorIdeal.isTensorIdeal [BraidedCategory C] (P : ObjectProperty C)
     [P.IsClosedUnderIsomorphisms] [h : P.IsLeftTensorIdeal] : P.IsTensorIdeal :=
   { toIsLeftTensorIdeal := h
     toIsRightTensorIdeal := (isLeftTensorIdeal_iff_isRightTensorIdeal P).1 h }
+
 /-- In a braided monoidal category, an isomorphism-closed right tensor-ideal is two-sided. -/
 lemma IsRightTensorIdeal.isTensorIdeal [BraidedCategory C] (P : ObjectProperty C)
     [P.IsClosedUnderIsomorphisms] [h : P.IsRightTensorIdeal] : P.IsTensorIdeal :=
   { toIsLeftTensorIdeal := (isLeftTensorIdeal_iff_isRightTensorIdeal P).2 h
     toIsRightTensorIdeal := h }
+
 /-- **Unit criterion for improperness**: `P = ⊤ ↔ P (𝟙_ C)` for an isomorphism-closed right
 tensor-ideal `P`. -/
 theorem eq_top_iff_mem_unit (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
     [P.IsRightTensorIdeal] : P = ⊤ ↔ P (𝟙_ C) :=
   ⟨fun h ↦ h ▸ trivial, fun h1 ↦ by
     ext X; exact ⟨fun _ ↦ trivial, fun _ ↦ P.prop_of_iso (λ_ X) (P.prop_tensor_right h1 X)⟩⟩
+
 /-- **Unit criterion for properness**: `P ≠ ⊤ ↔ ¬ P (𝟙_ C)` for an isomorphism-closed right
 tensor-ideal `P`. -/
 theorem ne_top_iff_not_mem_unit (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
     [P.IsRightTensorIdeal] : P ≠ ⊤ ↔ ¬ P (𝟙_ C) := (eq_top_iff_mem_unit P).not
+
 /-- `⊤` is a two-sided tensor-ideal. -/
 instance instIsTensorIdealTop : (⊤ : ObjectProperty C).IsTensorIdeal where
   toIsLeftTensorIdeal := { prop_tensor := fun _ _ _ _ ↦ trivial }
   toIsRightTensorIdeal := { prop_tensor := fun _ _ _ _ ↦ trivial }
+
 /-- Binary intersection of left tensor-ideals is a left tensor-ideal. -/
 instance instIsLeftTensorIdealInf (P Q : ObjectProperty C)
     [P.IsLeftTensorIdeal] [Q.IsLeftTensorIdeal] : (P ⊓ Q).IsLeftTensorIdeal where
   prop_tensor X _ _ hY := ⟨P.prop_tensor_left X hY.1, Q.prop_tensor_left X hY.2⟩
+
 /-- Binary intersection of right tensor-ideals is a right tensor-ideal. -/
 instance instIsRightTensorIdealInf (P Q : ObjectProperty C)
     [P.IsRightTensorIdeal] [Q.IsRightTensorIdeal] : (P ⊓ Q).IsRightTensorIdeal where
   prop_tensor _ Y hX _ := ⟨P.prop_tensor_right hX.1 Y, Q.prop_tensor_right hX.2 Y⟩
+
 /-- Binary intersection of two-sided tensor-ideals is a two-sided tensor-ideal. -/
 instance instIsTensorIdealInf (P Q : ObjectProperty C)
     [P.IsTensorIdeal] [Q.IsTensorIdeal] : (P ⊓ Q).IsTensorIdeal where
+
 /-- Arbitrary intersection of left tensor-ideals is a left tensor-ideal. -/
 instance instIsLeftTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
     [∀ i, (P i).IsLeftTensorIdeal] : (⨅ i, P i).IsLeftTensorIdeal where
   prop_tensor X _ _ hY := by
     rw [iInf_apply, iInf_Prop_eq] at hY ⊢; exact fun i ↦ (P i).prop_tensor_left X (hY i)
+
 /-- Arbitrary intersection of right tensor-ideals is a right tensor-ideal. -/
 instance instIsRightTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
     [∀ i, (P i).IsRightTensorIdeal] : (⨅ i, P i).IsRightTensorIdeal where
   prop_tensor _ Y hX _ := by
     rw [iInf_apply, iInf_Prop_eq] at hX ⊢; exact fun i ↦ (P i).prop_tensor_right (hX i) Y
+
 /-- Arbitrary intersection of two-sided tensor-ideals is a two-sided tensor-ideal. -/
 instance instIsTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
     [∀ i, (P i).IsTensorIdeal] : (⨅ i, P i).IsTensorIdeal where
@@ -288,6 +314,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C] [HasShi
 closed under retracts, and a two-sided tensor-ideal. -/
 class IsThickTensorIdeal (P : ObjectProperty C) : Prop extends
     P.IsTriangulated, P.IsStableUnderRetracts, P.IsTensorIdeal
+
 /-- Characterization of `P.IsThickTensorIdeal` as a retract-closed triangulated two-sided
 tensor-ideal. -/
 @[simp, grind =] lemma isThickTensorIdeal_iff (P : ObjectProperty C) :
@@ -295,10 +322,12 @@ tensor-ideal. -/
   ⟨fun h ↦ ⟨h.toIsTriangulated, h.toIsStableUnderRetracts, h.toIsTensorIdeal⟩,
     fun ⟨hT, hR, hI⟩ ↦
       { toIsTriangulated := hT, toIsStableUnderRetracts := hR, toIsTensorIdeal := hI }⟩
+
 /-- A thick tensor-ideal `P` is *radical* if `P (TauCeti.tensorPow X m) → P X` for all `m ≥ 1`. -/
 class IsRadicalTensorIdeal (P : ObjectProperty C) : Prop extends P.IsThickTensorIdeal where
   /-- Membership of a positive tensor power `X^{\otimes m}` (`m ≥ 1`) in `P` implies `P X`. -/
   of_tensorPow {X : C} {m : ℕ} (hm : 1 ≤ m) : P (TauCeti.tensorPow X m) → P X
+
 /-- Characterization of `P.IsRadicalTensorIdeal` as a thick tensor-ideal reflecting positive tensor
 powers. -/
 @[simp, grind =] lemma isRadicalTensorIdeal_iff (P : ObjectProperty C) :
@@ -306,20 +335,24 @@ powers. -/
       P.IsThickTensorIdeal ∧ ∀ (X : C) (m : ℕ), 1 ≤ m → P (TauCeti.tensorPow X m) → P X :=
   ⟨fun h ↦ ⟨h.toIsThickTensorIdeal, fun _ _ hm hXm ↦ h.of_tensorPow hm hXm⟩,
     fun ⟨hT, hpow⟩ ↦ { toIsThickTensorIdeal := hT, of_tensorPow := fun hm hXm ↦ hpow _ _ hm hXm }⟩
+
 /-- In a radical thick tensor-ideal `P`, `P (TauCeti.tensorPow X m)` with `1 ≤ m` implies `P X`. -/
 lemma prop_of_tensorPow (P : ObjectProperty C) [P.IsRadicalTensorIdeal] {X : C} {m : ℕ}
     (hm : 1 ≤ m) (hXm : P (TauCeti.tensorPow X m)) : P X := IsRadicalTensorIdeal.of_tensorPow hm hXm
+
 /-- In a radical thick tensor-ideal `P`, `P (TauCeti.tensorPow X m)` holds iff `P X` for `m ≥ 1`. -/
 lemma tensorPow_mem_iff (P : ObjectProperty C) [P.IsRadicalTensorIdeal] (X : C) {m : ℕ}
     (hm : 1 ≤ m) : P (TauCeti.tensorPow X m) ↔ P X :=
   ⟨P.prop_of_tensorPow hm, fun hX ↦ by
     cases m with | zero => omega | succ k => exact P.prop_tensor_right hX (TauCeti.tensorPow X k)⟩
+
 /-- A thick tensor-ideal `P` is *prime* if `∃ W : C, ¬ P W` and `P (X ⊗ Y) → P X ∨ P Y`. -/
 class IsPrimeThickIdeal (P : ObjectProperty C) : Prop extends P.IsThickTensorIdeal where
   /-- Existence of an object outside `P` (properness). -/
   exists_not_mem : ∃ W : C, ¬ P W
   /-- Prime tensor-product property: `P (X ⊗ Y)` implies `P X` or `P Y`. -/
   mem_or_mem_of_tensor {X Y : C} : P (X ⊗ Y) → P X ∨ P Y
+
 /-- Characterization of `P.IsPrimeThickIdeal` as a proper thick tensor-ideal satisfying the prime
 tensor-product property. -/
 @[simp, grind =] lemma isPrimeThickIdeal_iff (P : ObjectProperty C) :
@@ -328,36 +361,44 @@ tensor-product property. -/
   ⟨fun h ↦ ⟨h.toIsThickTensorIdeal, h.exists_not_mem, fun _ _ hXY ↦ h.mem_or_mem_of_tensor hXY⟩,
     fun ⟨hT, hne, hpr⟩ ↦
       { toIsThickTensorIdeal := hT, exists_not_mem := hne, mem_or_mem_of_tensor := hpr _ _ }⟩
+
 /-- A prime thick tensor-ideal `P` contains `X ⊗ Y` if and only if it contains `X` or `Y`. -/
 lemma prop_tensor_iff_of_isPrimeThickIdeal (P : ObjectProperty C) [P.IsPrimeThickIdeal]
     (X Y : C) : P (X ⊗ Y) ↔ P X ∨ P Y :=
   ⟨IsPrimeThickIdeal.mem_or_mem_of_tensor,
     fun h ↦ h.elim (fun hX ↦ P.prop_tensor_right hX Y) (fun hY ↦ P.prop_tensor_left X hY)⟩
+
 /-- Every prime thick tensor-ideal is proper (`P ≠ ⊤`). -/
 lemma IsPrimeThickIdeal.ne_top (P : ObjectProperty C) [P.IsPrimeThickIdeal] : P ≠ ⊤ := by
   obtain ⟨W, hW⟩ := IsPrimeThickIdeal.exists_not_mem (P := P); exact fun h ↦ hW (h ▸ trivial)
+
 /-- Every prime thick tensor-ideal omits the monoidal unit `𝟙_ C`. -/
 lemma IsPrimeThickIdeal.not_mem_unit (P : ObjectProperty C) [P.IsPrimeThickIdeal] : ¬ P (𝟙_ C) :=
   (ne_top_iff_not_mem_unit P).mp (IsPrimeThickIdeal.ne_top P)
+
 /-- `⊤` is a thick tensor-ideal. -/
 instance instIsThickTensorIdealTop : (⊤ : ObjectProperty C).IsThickTensorIdeal where
   toIsTriangulated := { exists_zero := ⟨0, isZero_zero C, trivial⟩
                         isStableUnderShiftBy := fun _ ↦ { le_shift := fun _ _ ↦ trivial }
                         toIsTriangulatedClosed₂ := .mk' fun _ _ _ _ ↦ trivial }
+
 /-- `⊤` is a radical thick tensor-ideal. -/
 instance instIsRadicalTensorIdealTop : (⊤ : ObjectProperty C).IsRadicalTensorIdeal where
   of_tensorPow _ _ := trivial
+
 /-- `IsZero` in a tensor-pretriangulated category is a thick tensor-ideal. -/
 instance instIsThickTensorIdealIsZero
     [∀ X : C, (tensorLeft X).CommShift ℤ] [∀ X : C, (tensorRight X).CommShift ℤ]
     [IsTensorPretriangulated C] : ObjectProperty.IsThickTensorIdeal (IsZero (C := C)) where
   toIsLeftTensorIdeal := { prop_tensor := fun X _ _ hY ↦ isZero_tensorLeft X hY }
   toIsRightTensorIdeal := { prop_tensor := fun _ Y hX _ ↦ isZero_tensorRight hX Y }
+
 /-- Binary intersection of thick tensor-ideals is a thick tensor-ideal. -/
 instance instIsThickTensorIdealInf (P Q : ObjectProperty C)
     [P.IsThickTensorIdeal] [Q.IsThickTensorIdeal] : (P ⊓ Q).IsThickTensorIdeal where
   toIsStableUnderRetracts :=
     { of_retract := fun r h ↦ ⟨P.prop_of_retract r h.1, Q.prop_of_retract r h.2⟩ }
+
 /-- Arbitrary intersection of thick tensor-ideals is a thick tensor-ideal. -/
 instance instIsThickTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
     [∀ i, (P i).IsThickTensorIdeal] : (⨅ i, P i).IsThickTensorIdeal where
@@ -371,10 +412,12 @@ instance instIsThickTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
       toIsTriangulatedClosed₂ := .mk' fun T hT h₁ h₃ ↦ by
         rw [iInf_apply, iInf_Prop_eq] at h₁ h₃ ⊢
         exact fun i ↦ (P i).ext_of_isTriangulatedClosed₂ T hT (h₁ i) (h₃ i) }
+
 /-- Binary intersection of radical thick tensor-ideals is radical. -/
 instance instIsRadicalTensorIdealInf (P Q : ObjectProperty C)
     [P.IsRadicalTensorIdeal] [Q.IsRadicalTensorIdeal] : (P ⊓ Q).IsRadicalTensorIdeal where
   of_tensorPow hm h := ⟨P.prop_of_tensorPow hm h.1, Q.prop_of_tensorPow hm h.2⟩
+
 /-- Arbitrary intersection of radical thick tensor-ideals is radical. -/
 instance instIsRadicalTensorIdealIInf {ι : Sort*} (P : ι → ObjectProperty C)
     [∀ i, (P i).IsRadicalTensorIdeal] : (⨅ i, P i).IsRadicalTensorIdeal where
@@ -424,28 +467,34 @@ private noncomputable def mapTensorPowIso (F : C ⥤ D) [F.Monoidal] (X : C) :
   | 0 => (Functor.Monoidal.εIso F).symm
   | m + 1 => (Functor.Monoidal.μIso F X (TauCeti.tensorPow X m)).symm ≪≫
       whiskerLeftIso (F.obj X) (mapTensorPowIso F X m)
+
 /-- Strong monoidal pullback preserves left tensor-ideals. -/
 instance instIsLeftTensorIdealInverseImage (R : ObjectProperty D) [R.IsClosedUnderIsomorphisms]
     [R.IsLeftTensorIdeal] (F : C ⥤ D) [F.Monoidal] : (R.inverseImage F).IsLeftTensorIdeal where
   prop_tensor X Y _ hY :=
     R.prop_of_iso (Functor.Monoidal.μIso F X Y) (R.prop_tensor_left (F.obj X) hY)
+
 /-- Strong monoidal pullback preserves right tensor-ideals. -/
 instance instIsRightTensorIdealInverseImage (R : ObjectProperty D) [R.IsClosedUnderIsomorphisms]
     [R.IsRightTensorIdeal] (F : C ⥤ D) [F.Monoidal] : (R.inverseImage F).IsRightTensorIdeal where
   prop_tensor X Y hX _ :=
     R.prop_of_iso (Functor.Monoidal.μIso F X Y) (R.prop_tensor_right hX (F.obj Y))
+
 /-- Strong monoidal pullback preserves two-sided tensor-ideals. -/
 instance instIsTensorIdealInverseImage (R : ObjectProperty D) [R.IsClosedUnderIsomorphisms]
     [R.IsTensorIdeal] (F : C ⥤ D) [F.Monoidal] : (R.inverseImage F).IsTensorIdeal where
+
 /-- Strong monoidal triangulated pullback preserves thick tensor-ideals. -/
 instance instIsThickTensorIdealInverseImage (R : ObjectProperty D) [R.IsThickTensorIdeal]
     (F : C ⥤ D) [F.Monoidal] [F.CommShift ℤ] [F.IsTriangulated] :
     (R.inverseImage F).IsThickTensorIdeal where
+
 /-- Strong monoidal triangulated pullback preserves radical thick tensor-ideals. -/
 instance instIsRadicalTensorIdealInverseImage (R : ObjectProperty D) [R.IsRadicalTensorIdeal]
     (F : C ⥤ D) [F.Monoidal] [F.CommShift ℤ] [F.IsTriangulated] :
     (R.inverseImage F).IsRadicalTensorIdeal where
   of_tensorPow {X m} hm hXm := R.prop_of_tensorPow hm (R.prop_of_iso (mapTensorPowIso F X m) hXm)
+
 /-- Strong monoidal triangulated pullback preserves prime thick tensor-ideals. -/
 instance instIsPrimeThickIdealInverseImage (R : ObjectProperty D) [R.IsPrimeThickIdeal]
     (F : C ⥤ D) [F.Monoidal] [F.CommShift ℤ] [F.IsTriangulated] :
@@ -466,10 +515,12 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [HasZeroObject C₁] [Preaddi
 prime. -/
 lemma isPrimeThickIdeal_inverseImage_fst (P₁ : ObjectProperty C₁) [P₁.IsPrimeThickIdeal] :
     (P₁.inverseImage (CategoryTheory.Prod.fst C₁ C₂)).IsPrimeThickIdeal := inferInstance
+
 /-- Coordinate preimage `P₂.inverseImage (Prod.snd C₁ C₂)` of a prime thick tensor-ideal is
 prime. -/
 lemma isPrimeThickIdeal_inverseImage_snd (P₂ : ObjectProperty C₂) [P₂.IsPrimeThickIdeal] :
     (P₂.inverseImage (CategoryTheory.Prod.snd C₁ C₂)).IsPrimeThickIdeal := inferInstance
+
 /-- Coordinate pullbacks of prime thick tensor-ideals along `Prod.fst` and `Prod.snd` are
 distinct. -/
 theorem inverseImage_fst_ne_inverseImage_snd (P₁ : ObjectProperty C₁) [P₁.IsPrimeThickIdeal]
@@ -499,22 +550,29 @@ variable {C}
 /-- The *Balmer support* $\mathrm{supp}(X) = \{\mathcal{P} \in \mathrm{Spc}(C) \mid X \notin
 \mathcal{P}\}$ of `X : C`. -/
 def balmerSupport (X : C) : Set (BalmerSpectrum C) := {P | ¬ P.carrier X}
+
 /-- Definitional unfolding of `balmerSupport X`. -/
 lemma balmerSupport_def (X : C) : balmerSupport X = {P : BalmerSpectrum C | ¬ P.carrier X} := rfl
+
 /-- Membership criterion for `balmerSupport X`: `P ∈ balmerSupport X ↔ ¬ P.carrier X`. -/
 @[simp, grind =] lemma mem_balmerSupport_iff (P : BalmerSpectrum C) (X : C) :
     P ∈ balmerSupport X ↔ ¬ P.carrier X := Iff.rfl
+
 /-- The *open complement* $U(X) = \{\mathcal{P} \in \mathrm{Spc}(C) \mid X \in \mathcal{P}\}$ of
 `balmerSupport X`. -/
 def balmerOpen (X : C) : Set (BalmerSpectrum C) := {P | P.carrier X}
+
 /-- Definitional unfolding of `balmerOpen X`. -/
 lemma balmerOpen_def (X : C) : balmerOpen X = {P : BalmerSpectrum C | P.carrier X} := rfl
+
 /-- Membership criterion for `balmerOpen X`: `P ∈ balmerOpen X ↔ P.carrier X`. -/
 @[simp, grind =] lemma mem_balmerOpen_iff (P : BalmerSpectrum C) (X : C) :
     P ∈ balmerOpen X ↔ P.carrier X := Iff.rfl
+
 /-- `balmerOpen X` is the set complement of `balmerSupport X` in `BalmerSpectrum C`. -/
 lemma balmerOpen_eq_compl_balmerSupport (X : C) : balmerOpen X = (balmerSupport X)ᶜ := by
   ext P; simp
+
 /-- `balmerSupport X` is the set complement of `balmerOpen X` in `BalmerSpectrum C`. -/
 lemma balmerSupport_eq_compl_balmerOpen (X : C) : balmerSupport X = (balmerOpen X)ᶜ := by
   ext P; simp
@@ -526,66 +584,83 @@ end BalmerSpectrum
 /-- Every `balmerOpen X` is open in `BalmerSpectrum C`. -/
 theorem isOpen_balmerOpen (X : C) : IsOpen (balmerOpen X) :=
   TopologicalSpace.isOpen_generateFrom_of_mem ⟨X, rfl⟩
+
 /-- Every `balmerSupport X` is closed in `BalmerSpectrum C`. -/
 theorem isClosed_balmerSupport (X : C) : IsClosed (balmerSupport X) := by
   rw [balmerSupport_eq_compl_balmerOpen]; exact (isOpen_balmerOpen X).isClosed_compl
+
 /-- Every zero object has empty Balmer support. -/
 theorem balmerSupport_of_isZero {X : C} (hX : IsZero X) :
     balmerSupport X = (∅ : Set (BalmerSpectrum C)) := by
   ext P; simpa using P.carrier.prop_of_isZero hX
+
 /-- `0 : C` has empty Balmer support. -/
 @[simp, grind =] theorem balmerSupport_zero : balmerSupport (0 : C) = ∅ :=
   balmerSupport_of_isZero (isZero_zero C)
+
 /-- `𝟙_ C` has full Balmer support `Set.univ`. -/
 @[simp, grind =] theorem balmerSupport_unit : balmerSupport (𝟙_ C) = Set.univ := by
   ext P; simpa using ObjectProperty.IsPrimeThickIdeal.not_mem_unit P.carrier
+
 /-- Isomorphic objects have identical Balmer supports. -/
 theorem balmerSupport_iso {X Y : C} (e : X ≅ Y) : balmerSupport X = balmerSupport Y := by
   ext P; exact not_congr (P.carrier.prop_iff_of_iso e)
+
 /-- Shifting by `k : ℤ` preserves Balmer support. -/
 @[simp, grind =] theorem balmerSupport_shift (X : C) (k : ℤ) :
     balmerSupport (X⟦k⟧) = balmerSupport X := by
   ext P; exact not_congr (P.carrier.prop_shift_iff_of_isStableUnderShift X k)
+
 /-- `balmerSupport (X ⊞ Y) = balmerSupport X ∪ balmerSupport Y`. -/
 @[simp, grind =] theorem balmerSupport_biprod (X Y : C) [HasBinaryBiproduct X Y] :
     balmerSupport (X ⊞ Y) = balmerSupport X ∪ balmerSupport Y := by
   ext P; simp only [mem_balmerSupport_iff, Set.mem_union, P.carrier.prop_biprod_iff, not_and_or]
+
 /-- In any distinguished triangle `T`, `balmerSupport T.obj₂ ⊆ balmerSupport T.obj₁ ∪
 balmerSupport T.obj₃`. -/
 theorem balmerSupport_distTriang_subset (T : Triangle C) (hT : T ∈ distTriang C) :
     balmerSupport T.obj₂ ⊆ balmerSupport T.obj₁ ∪ balmerSupport T.obj₃ := by
   intro P hP; rw [Set.mem_union, mem_balmerSupport_iff, mem_balmerSupport_iff]
   by_contra! h; exact hP (P.carrier.ext_of_isTriangulatedClosed₂ T hT h.1 h.2)
+
 /-- `balmerSupport (X ⊗ Y) = balmerSupport X ∩ balmerSupport Y`. -/
 @[simp, grind =] theorem balmerSupport_tensor (X Y : C) :
     balmerSupport (X ⊗ Y) = balmerSupport X ∩ balmerSupport Y := by
   ext P; simp only [mem_balmerSupport_iff, Set.mem_inter_iff,
     P.carrier.prop_tensor_iff_of_isPrimeThickIdeal, not_or]
+
 /-- For every `m ≥ 1`, `balmerSupport (TauCeti.tensorPow X m) = balmerSupport X`. -/
 theorem balmerSupport_tensorPow (X : C) {m : ℕ} (hm : 1 ≤ m) :
     balmerSupport (TauCeti.tensorPow X m) = balmerSupport X := by
   ext P; exact not_congr (P.carrier.tensorPow_mem_iff X hm)
+
 /-- Every zero object has full open complement `Set.univ` in `BalmerSpectrum C`. -/
 theorem balmerOpen_of_isZero {X : C} (hX : IsZero X) :
     balmerOpen X = (Set.univ : Set (BalmerSpectrum C)) := by
   rw [balmerOpen_eq_compl_balmerSupport, balmerSupport_of_isZero hX, Set.compl_empty]
+
 /-- `balmerOpen (0 : C) = Set.univ`. -/
 @[simp, grind =] theorem balmerOpen_zero : balmerOpen (0 : C) = Set.univ :=
   balmerOpen_of_isZero (isZero_zero C)
+
 /-- `balmerOpen (𝟙_ C) = ∅`. -/
 @[simp, grind =] theorem balmerOpen_unit : balmerOpen (𝟙_ C) = ∅ := by
   rw [balmerOpen_eq_compl_balmerSupport, balmerSupport_unit, Set.compl_univ]
+
 /-- Isomorphic objects have equal `balmerOpen` sets. -/
 theorem balmerOpen_iso {X Y : C} (e : X ≅ Y) : balmerOpen X = balmerOpen Y := by
   rw [balmerOpen_eq_compl_balmerSupport, balmerOpen_eq_compl_balmerSupport, balmerSupport_iso e]
+
 /-- `balmerOpen (X⟦k⟧) = balmerOpen X`. -/
 @[simp, grind =] theorem balmerOpen_shift (X : C) (k : ℤ) : balmerOpen (X⟦k⟧) = balmerOpen X := by
   rw [balmerOpen_eq_compl_balmerSupport, balmerOpen_eq_compl_balmerSupport, balmerSupport_shift]
+
 /-- `balmerOpen (X ⊗ Y) = balmerOpen X ∪ balmerOpen Y`. -/
 @[simp, grind =] theorem balmerOpen_tensor (X Y : C) :
     balmerOpen (X ⊗ Y) = balmerOpen X ∪ balmerOpen Y := by
   rw [balmerOpen_eq_compl_balmerSupport, balmerSupport_tensor, Set.compl_inter,
     ← balmerOpen_eq_compl_balmerSupport, ← balmerOpen_eq_compl_balmerSupport]
+
 /-- `balmerOpen (X ⊞ Y) = balmerOpen X ∩ balmerOpen Y`. -/
 @[simp, grind =] theorem balmerOpen_biprod (X Y : C) [HasBinaryBiproduct X Y] :
     balmerOpen (X ⊞ Y) = balmerOpen X ∩ balmerOpen Y := by
@@ -603,6 +678,7 @@ theorem isTopologicalBasis_balmerOpen [HasBinaryBiproducts C] :
         h₁ ▸ h₂ ▸ (balmerOpen_biprod X₁ X₂).subset⟩
     sUnion_eq := Set.eq_univ_of_forall fun _ ↦ ⟨balmerOpen (0 : C), ⟨0, rfl⟩, by simp⟩
     eq_generateFrom := rfl }
+
 /-- **Specialization order on the Balmer spectrum**: `Q ∈ closure {P} ↔ Q.carrier ≤ P.carrier`. -/
 theorem mem_closure_singleton_iff (P Q : BalmerSpectrum C) :
     Q ∈ closure ({P} : Set (BalmerSpectrum C)) ↔ Q.carrier ≤ P.carrier := by
@@ -619,6 +695,7 @@ theorem mem_closure_singleton_iff (P Q : BalmerSpectrum C) :
     | sUnion _ _ ih =>
       obtain ⟨S, hS𝒜, hqS⟩ := hQV; obtain ⟨x, hpS, hxP⟩ := ih S hS𝒜 hqS
       exact ⟨x, ⟨S, hS𝒜, hpS⟩, hxP⟩
+
 /-- `BalmerSpectrum C` satisfies the $T_0$ separation axiom (Kolmogorov space). -/
 instance instT0Space : T0Space (BalmerSpectrum C) := by
   rw [t0Space_iff_or_notMem_closure]
@@ -637,30 +714,37 @@ def comap (F : C ⥤ D) [Functor.Monoidal F] [Functor.CommShift F ℤ] [Functor.
   toFun Q := ⟨Q.carrier.inverseImage F, inferInstance⟩
   continuous_toFun := continuous_generateFrom_iff.mpr fun _ ⟨X, hX⟩ ↦
     hX ▸ isOpen_balmerOpen (F.obj X)
+
 /-- Definitional unfolding of `BalmerSpectrum.comap F`. -/
 lemma comap_def (F : C ⥤ D) [Functor.Monoidal F] [Functor.CommShift F ℤ]
     [Functor.IsTriangulated F] :
     comap F = ⟨fun Q ↦ ⟨Q.carrier.inverseImage F, inferInstance⟩, (comap F).continuous_toFun⟩ :=
   rfl
+
 /-- The underlying ideal of `comap F Q` is the inverse image `Q.carrier.inverseImage F`. -/
 @[simp, grind =] lemma comap_apply (F : C ⥤ D) [Functor.Monoidal F] [Functor.CommShift F ℤ]
     [Functor.IsTriangulated F] (Q : BalmerSpectrum D) :
     (comap F Q).carrier = Q.carrier.inverseImage F := rfl
+
 /-- Pointwise membership in `(comap F Q).carrier` is membership of `F.obj X` in `Q.carrier`. -/
 @[simp, grind =] lemma comap_carrier_apply (F : C ⥤ D) [Functor.Monoidal F] [Functor.CommShift F ℤ]
     [Functor.IsTriangulated F] (Q : BalmerSpectrum D) (X : C) :
     (comap F Q).carrier X ↔ Q.carrier (F.obj X) := Iff.rfl
+
 /-- `comap F ⁻¹' balmerSupport X = balmerSupport (F.obj X)`. -/
 @[simp, grind =] theorem preimage_balmerSupport (F : C ⥤ D) [Functor.Monoidal F]
     [Functor.CommShift F ℤ] [Functor.IsTriangulated F] (X : C) :
     comap F ⁻¹' balmerSupport X = balmerSupport (F.obj X) := rfl
+
 /-- `comap F ⁻¹' balmerOpen X = balmerOpen (F.obj X)`. -/
 @[simp, grind =] theorem preimage_balmerOpen (F : C ⥤ D) [Functor.Monoidal F]
     [Functor.CommShift F ℤ] [Functor.IsTriangulated F] (X : C) :
     comap F ⁻¹' balmerOpen X = balmerOpen (F.obj X) := rfl
+
 /-- `BalmerSpectrum.comap` sends `𝟭 C` to `ContinuousMap.id (BalmerSpectrum C)`. -/
 @[simp, grind =] theorem comap_id : comap (𝟭 C) = ContinuousMap.id (BalmerSpectrum C) := by
   ext P X; rfl
+
 /-- `BalmerSpectrum.comap` reverses functor composition. -/
 @[simp, grind =] theorem comap_comp (F : C ⥤ D) [Functor.Monoidal F] [Functor.CommShift F ℤ]
     [Functor.IsTriangulated F] (G : D ⥤ E) [Functor.Monoidal G] [Functor.CommShift G ℤ]
@@ -676,12 +760,15 @@ variable {C : Type u} [Category.{v} C]
 /-- An object `X : C` has *chromatic type `n`* relative to `ℱ : ℕ → ObjectProperty C` if
 `ℱ n X ∧ ¬ ℱ (n + 1) X`. -/
 def IsChromaticType (ℱ : ℕ → ObjectProperty C) (n : ℕ) (X : C) : Prop := ℱ n X ∧ ¬ ℱ (n + 1) X
+
 /-- Definitional unfolding of `IsChromaticType ℱ n X`. -/
 lemma isChromaticType_def (ℱ : ℕ → ObjectProperty C) (n : ℕ) (X : C) :
     IsChromaticType ℱ n X = (ℱ n X ∧ ¬ ℱ (n + 1) X) := rfl
+
 /-- Characterization of `IsChromaticType ℱ n X` as `ℱ n X ∧ ¬ ℱ (n + 1) X`. -/
 @[grind =] lemma isChromaticType_iff (ℱ : ℕ → ObjectProperty C) (n : ℕ) (X : C) :
     IsChromaticType ℱ n X ↔ ℱ n X ∧ ¬ ℱ (n + 1) X := Iff.rfl
+
 /-- **Uniqueness of chromatic type** along an antitone filtration `ℱ`. -/
 theorem IsChromaticType.eq {ℱ : ℕ → ObjectProperty C} (hℱ : Antitone ℱ) {m n : ℕ} {X : C}
     (hm : IsChromaticType ℱ m X) (hn : IsChromaticType ℱ n X) : m = n := by
@@ -689,42 +776,50 @@ theorem IsChromaticType.eq {ℱ : ℕ → ObjectProperty C} (hℱ : Antitone ℱ
   · exact absurd (hℱ (Nat.succ_le_of_lt hlt) X hn.1) hm.2
   · rfl
   · exact absurd (hℱ (Nat.succ_le_of_lt hgt) X hm.1) hn.2
+
 /-- Chromatic type transfers along isomorphisms when each filtration stage is isomorphism-closed. -/
 lemma IsChromaticType.of_iso {ℱ : ℕ → ObjectProperty C}
     [∀ n, (ℱ n).IsClosedUnderIsomorphisms] {n : ℕ} {X Y : C} (e : X ≅ Y)
     (hX : IsChromaticType ℱ n X) : IsChromaticType ℱ n Y :=
   ⟨(ℱ n).prop_of_iso e hX.1, fun hY ↦ hX.2 ((ℱ (n + 1)).prop_of_iso e.symm hY)⟩
+
 /-- Isomorphic objects have the same chromatic type when each stage is isomorphism-closed. -/
 theorem isChromaticType_iff_of_iso {ℱ : ℕ → ObjectProperty C}
     [∀ n, (ℱ n).IsClosedUnderIsomorphisms] (n : ℕ) {X Y : C} (e : X ≅ Y) :
     IsChromaticType ℱ n X ↔ IsChromaticType ℱ n Y :=
   ⟨IsChromaticType.of_iso e, IsChromaticType.of_iso e.symm⟩
+
 /-- Chromatic type is invariant under all `ℤ`-shifts when each stage is shift-stable and
 isomorphism-closed. -/
 @[simp, grind =] theorem isChromaticType_shift_iff [HasShift C ℤ] (ℱ : ℕ → ObjectProperty C)
     [∀ n, (ℱ n).IsStableUnderShift ℤ] [∀ n, (ℱ n).IsClosedUnderIsomorphisms]
     (n : ℕ) (X : C) (k : ℤ) : IsChromaticType ℱ n (X⟦k⟧) ↔ IsChromaticType ℱ n X := by
   simp only [isChromaticType_iff, ObjectProperty.prop_shift_iff_of_isStableUnderShift]
+
 /-- No object in `⨅ k, ℱ k` has finite chromatic type. -/
 theorem not_isChromaticType_of_mem_iInf {ℱ : ℕ → ObjectProperty C} {X : C}
     (hX : (⨅ k, ℱ k) X) (n : ℕ) : ¬ IsChromaticType ℱ n X := by
   rw [iInf_apply, iInf_Prop_eq] at hX; exact fun h ↦ h.2 (hX (n + 1))
+
 /-- `0 : C` never has finite chromatic type when each stage contains zero and is
 isomorphism-closed. -/
 @[simp] theorem not_isChromaticType_zero [HasZeroObject C] (ℱ : ℕ → ObjectProperty C)
     [∀ n, (ℱ n).ContainsZero] [∀ n, (ℱ n).IsClosedUnderIsomorphisms] (n : ℕ) :
     ¬ IsChromaticType ℱ n (0 : C) := fun h ↦ h.2 (ℱ (n + 1)).prop_zero
+
 /-- Left tensor absorption into stage `n`: if `Y ∈ ℱ n` for a left tensor-ideal `ℱ n`, then
 `X ⊗ Y ∈ ℱ n`. -/
 lemma mem_of_isChromaticType_tensor_left [MonoidalCategory C] {ℱ : ℕ → ObjectProperty C}
     {n : ℕ} [(ℱ n).IsLeftTensorIdeal] (X : C) {Y : C} (hY : ℱ n Y) :
     ℱ n (X ⊗ Y) := (ℱ n).prop_tensor_left X hY
+
 /-- **Tensor absorption of chromatic type**: along an antitone filtration `ℱ` of left
 tensor-ideals, if `Y ∈ ℱ n`, then `X ⊗ Y` cannot have chromatic type `k` for any `k < n`. -/
 theorem not_isChromaticType_tensor_of_lt [MonoidalCategory C] {ℱ : ℕ → ObjectProperty C}
     (hℱ : Antitone ℱ) {n k : ℕ} [(ℱ n).IsLeftTensorIdeal] (X : C) {Y : C} (hY : ℱ n Y)
     (hk : k < n) : ¬ IsChromaticType ℱ k (X ⊗ Y) :=
   fun hkXY ↦ hkXY.2 (hℱ (Nat.succ_le_of_lt hk) _ ((ℱ n).prop_tensor_left X hY))
+
 /-- **Extension bound on chromatic type**: in a distinguished triangle `T` with
 `T.obj₁, T.obj₃ ∈ ℱ (n + 1)`, `T.obj₂` cannot have chromatic type `k` for any `k ≤ n`. -/
 theorem not_isChromaticType_of_distTriang [HasZeroObject C] [Preadditive C] [HasShift C ℤ]
@@ -763,6 +858,7 @@ theorem isPrimeThickIdeal_isZero_of_retract_shift_unit
       (hz.of_iso e₁.symm)
     exact hunit ((ObjectProperty.prop_shift_iff_of_isStableUnderShift (IsZero (C := C)) (𝟙_ C)
       d₂).mp (hz1.of_iso (λ_ ((𝟙_ C)⟦d₂⟧)).symm))
+
 /-- Under the same retract-of-shifted-unit hypothesis, `IsZero` is the unique prime thick
 tensor-ideal of `C`. -/
 theorem eq_isZero_of_isPrimeThickIdeal_of_retract_shift_unit
@@ -787,66 +883,85 @@ variable (K : Type) [Field K]
 /-- Category structure on `PeriodicVectorCat K`. -/
 noncomputable instance instCategory : Category (PeriodicVectorCat K) :=
   inferInstanceAs (Category (FGModuleCat.{0} K))
+
 /-- Preadditive structure on `PeriodicVectorCat K`. -/
 noncomputable instance instPreadditive : Preadditive (PeriodicVectorCat K) :=
   inferInstanceAs (Preadditive (FGModuleCat.{0} K))
+
 /-- Zero-object structure on `PeriodicVectorCat K`. -/
 noncomputable instance instHasZeroObject : HasZeroObject (PeriodicVectorCat K) :=
   inferInstanceAs (HasZeroObject (FGModuleCat.{0} K))
+
 /-- Monoidal category structure on `PeriodicVectorCat K`. -/
 noncomputable instance instMonoidalCategory : MonoidalCategory (PeriodicVectorCat K) :=
   inferInstanceAs (MonoidalCategory (FGModuleCat.{0} K))
+
 /-- Symmetric monoidal structure on `PeriodicVectorCat K`. -/
 noncomputable instance instSymmetricCategory : SymmetricCategory (PeriodicVectorCat K) :=
   inferInstanceAs (SymmetricCategory (FGModuleCat.{0} K))
+
 /-- Preadditivity of tensoring on `PeriodicVectorCat K`. -/
 instance instMonoidalPreadditive : MonoidalPreadditive (PeriodicVectorCat K) :=
   inferInstanceAs (MonoidalPreadditive (FGModuleCat.{0} K))
+
 /-- Finite biproducts on `PeriodicVectorCat K`. -/
 noncomputable instance instHasFiniteBiproducts : HasFiniteBiproducts (PeriodicVectorCat K) :=
   let _ : HasFiniteBiproducts (FGModuleCat.{0} K) := Abelian.hasFiniteBiproducts
   inferInstanceAs (HasFiniteBiproducts (FGModuleCat.{0} K))
+
 /-- Finite products on `PeriodicVectorCat K`. -/
 noncomputable instance instHasFiniteProducts : HasFiniteProducts (PeriodicVectorCat K) :=
   hasFiniteProducts_of_hasFiniteBiproducts (PeriodicVectorCat K)
+
 /-- Trivial `ℤ`-shift on `PeriodicVectorCat K`. -/
 noncomputable instance instHasShift : HasShift (PeriodicVectorCat K) ℤ :=
   hasShiftMk (PeriodicVectorCat K) ℤ
     { F := fun _ ↦ 𝟭 (PeriodicVectorCat K), zero := Iso.refl _, add := fun _ _ ↦ Iso.refl _ }
+
 /-- The `ℤ`-shift on `PeriodicVectorCat K` acts as the identity on objects. -/
 @[simp, grind =] lemma shift_obj (X : PeriodicVectorCat K) (n : ℤ) : X⟦n⟧ = X := rfl
+
 /-- The `ℤ`-shift on `PeriodicVectorCat K` acts as the identity on morphisms. -/
 @[simp, grind =] lemma shift_map {X Y : PeriodicVectorCat K} (f : X ⟶ Y) (n : ℤ) : f⟦n⟧' = f := rfl
+
 /-- Forward component of `shiftFunctorZero` on `PeriodicVectorCat K`. -/
 @[simp] lemma shiftZero_hom_app (X : PeriodicVectorCat K) :
     (shiftFunctorZero (PeriodicVectorCat K) ℤ).hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of `shiftFunctorZero` on `PeriodicVectorCat K`. -/
 @[simp] lemma shiftZero_inv_app (X : PeriodicVectorCat K) :
     (shiftFunctorZero (PeriodicVectorCat K) ℤ).inv.app X = 𝟙 X := rfl
+
 /-- Forward component of `shiftFunctorAdd` on `PeriodicVectorCat K`. -/
 @[simp] lemma shiftAdd_hom_app (a b : ℤ) (X : PeriodicVectorCat K) :
     (shiftFunctorAdd (PeriodicVectorCat K) a b).hom.app X = 𝟙 X := rfl
+
 /-- Inverse component of `shiftFunctorAdd` on `PeriodicVectorCat K`. -/
 @[simp] lemma shiftAdd_inv_app (a b : ℤ) (X : PeriodicVectorCat K) :
     (shiftFunctorAdd (PeriodicVectorCat K) a b).inv.app X = 𝟙 X := rfl
+
 /-- Additivity of the `ℤ`-shift on `PeriodicVectorCat K`. -/
 instance instAdditiveShiftFunctor (n : ℤ) :
     (CategoryTheory.shiftFunctor (PeriodicVectorCat K) n).Additive :=
   inferInstanceAs (𝟭 (FGModuleCat.{0} K)).Additive
+
 /-- Left tensoring on `PeriodicVectorCat K` commutes with the `ℤ`-shift. -/
 noncomputable instance instCommShiftTensorLeft (X : PeriodicVectorCat K) :
     (tensorLeft X).CommShift ℤ where
   commShiftIso _ := Iso.refl _
   commShiftIso_zero := by ext Y; rw [Functor.CommShift.isoZero_hom_app]; simp
   commShiftIso_add _ _ := by ext Y; rw [Functor.CommShift.isoAdd_hom_app]; simp
+
 /-- Right tensoring on `PeriodicVectorCat K` commutes with the `ℤ`-shift. -/
 noncomputable instance instCommShiftTensorRight (X : PeriodicVectorCat K) :
     (tensorRight X).CommShift ℤ where
   commShiftIso _ := Iso.refl _
   commShiftIso_zero := by ext Y; rw [Functor.CommShift.isoZero_hom_app]; simp
   commShiftIso_add _ _ := by ext Y; rw [Functor.CommShift.isoAdd_hom_app]; simp
+
 /-- View an object of `PeriodicVectorCat K` in `FGModuleCat K`. -/
 abbrev asFG (X : PeriodicVectorCat K) : FGModuleCat.{0} K := X
+
 /-- View an object of `FGModuleCat K` in `PeriodicVectorCat K`. -/
 abbrev ofFG (X : FGModuleCat.{0} K) : PeriodicVectorCat K := X
 
@@ -865,8 +980,10 @@ noncomputable def toPerComplex :
              d_comp_d' := fun _ _ _ _ _ ↦ Limits.zero_comp }
   map {M N} φ := { f := fun _ ↦ (φ : asFG K M ⟶ asFG K N)
                    comm' := fun _ _ _ ↦ (Limits.comp_zero).trans Limits.zero_comp.symm }
+
 /-- Additivity of `toPerComplex K`. -/
 instance instAdditiveToPerComplex : (toPerComplex K).Additive where
+
 /-- Shift compatibility of `toPerComplex K`. -/
 noncomputable instance instCommShiftToPerComplex : (toPerComplex K).CommShift ℤ where
   commShiftIso _ := NatIso.ofComponents
@@ -889,6 +1006,7 @@ noncomputable instance instCommShiftToPerComplex : (toPerComplex K).CommShift �
 noncomputable def toPerHomotopy :
     PeriodicVectorCat K ⥤ HomotopyCategory (FGModuleCat.{0} K) (ComplexShape.up (ZMod 1)) :=
   toPerComplex K ⋙ HomotopyCategory.quotient (FGModuleCat.{0} K) (ComplexShape.up (ZMod 1))
+
 /-- `toPerHomotopy K` is an equivalence of categories. -/
 noncomputable instance instIsEquivalenceToPerHomotopy : (toPerHomotopy K).IsEquivalence where
   faithful := ⟨fun {M N} _ _ h ↦ by
@@ -917,19 +1035,23 @@ noncomputable instance instIsEquivalenceToPerHomotopy : (toPerHomotopy K).IsEqui
 noncomputable def perEquiv :
     PeriodicVectorCat K ≌ HomotopyCategory (FGModuleCat.{0} K) (ComplexShape.up (ZMod 1)) :=
   (toPerHomotopy K).asEquivalence
+
 /-- Shift compatibility of `(perEquiv K).inverse`. -/
 noncomputable instance instCommShiftPerEquivInverse : (perEquiv K).inverse.CommShift ℤ := by
   have : (perEquiv K).functor.CommShift ℤ := by
     change (toPerHomotopy K).CommShift ℤ; dsimp [toPerHomotopy]; infer_instance
   exact (perEquiv K).commShiftInverse ℤ
+
 /-- Additivity of `(perEquiv K).inverse`. -/
 instance instAdditivePerEquivInverse : (perEquiv K).inverse.Additive := by
   have : (perEquiv K).functor.Additive := by
     change (toPerHomotopy K).Additive; dsimp [toPerHomotopy]; infer_instance
   exact (perEquiv K).inverse_additive
+
 /-- Pretriangulated structure on `PeriodicVectorCat K`. -/
 noncomputable instance instPretriangulated : Pretriangulated (PeriodicVectorCat K) :=
   Triangulated.Localization.pretriangulated (perEquiv K).inverse (MorphismProperty.isomorphisms _)
+
 /-- Triangulated structure (octahedral axiom) on `PeriodicVectorCat K`. -/
 instance instIsTriangulated : IsTriangulated (PeriodicVectorCat K) := by
   have : (perEquiv K).inverse.IsTriangulated :=
@@ -1007,8 +1129,10 @@ instance instIsTriangulatedTensorRight (X : PeriodicVectorCat K) :
 
 /-- `PeriodicVectorCat K` is a tensor-pretriangulated category. -/
 instance instIsTensorPretriangulated : IsTensorPretriangulated (PeriodicVectorCat K) where
+
 /-- `PeriodicVectorCat K` is a symmetric tensor-triangulated category. -/
 instance instIsTensorTriangulated : IsTensorTriangulated (PeriodicVectorCat K) where
+
 /-- The monoidal unit `𝟙_ (PeriodicVectorCat K)` is nonzero. -/
 theorem not_isZero_unit : ¬ IsZero (𝟙_ (PeriodicVectorCat K)) := by
   intro h0
@@ -1018,9 +1142,11 @@ theorem not_isZero_unit : ¬ IsZero (𝟙_ (PeriodicVectorCat K)) := by
   have h1 : (1 : K) = 0 := by
     simpa using LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hid) (1 : K)
   exact one_ne_zero h1
+
 /-- `PeriodicVectorCat K` is nontrivial (`0 ≠ 𝟙_`). -/
 instance instNontrivial : Nontrivial (PeriodicVectorCat K) :=
   ⟨0, 𝟙_ (PeriodicVectorCat K), fun h ↦ not_isZero_unit K (h ▸ Limits.isZero_zero _)⟩
+
 /-- Every nonzero object of `PeriodicVectorCat K` admits the monoidal unit as a retract. -/
 theorem retract_unit_of_not_isZero {X : PeriodicVectorCat K} (hX : ¬ IsZero X) :
     Nonempty (Retract (𝟙_ (PeriodicVectorCat K)) X) := by
@@ -1033,11 +1159,13 @@ theorem retract_unit_of_not_isZero {X : PeriodicVectorCat K} (hX : ¬ IsZero X) 
     let uFam : Fin (d + 1) → PeriodicVectorCat K := fun _ ↦ 𝟙_ (PeriodicVectorCat K)
     exact ⟨Retract.trans { i := biproduct.ι uFam 0, r := biproduct.π uFam 0
                            retract := biproduct.ι_π_self uFam 0 } eX.symm.retract⟩
+
 /-- The zero ideal `IsZero` is a prime thick tensor-ideal of `PeriodicVectorCat K`. -/
 instance isPrimeThickIdeal_isZero :
     ObjectProperty.IsPrimeThickIdeal (IsZero (C := PeriodicVectorCat K)) :=
   ObjectProperty.isPrimeThickIdeal_isZero_of_retract_shift_unit
     (not_isZero_unit K) (fun _ hX ↦ ⟨0, retract_unit_of_not_isZero K hX⟩)
+
 /-- `BalmerSpectrum (PeriodicVectorCat K)` is uniquely inhabited by `IsZero`. -/
 @[instance_reducible]
 noncomputable def uniqueBalmerSpectrum : Unique (BalmerSpectrum (PeriodicVectorCat K)) where
@@ -1045,23 +1173,28 @@ noncomputable def uniqueBalmerSpectrum : Unique (BalmerSpectrum (PeriodicVectorC
   uniq P := BalmerSpectrum.ext <|
     ObjectProperty.eq_isZero_of_isPrimeThickIdeal_of_retract_shift_unit
       (fun _ hX ↦ ⟨0, retract_unit_of_not_isZero K hX⟩) P.carrier
+
 /-- First coordinate prime point $\pi_1^{-1}(0)$ in the product Balmer spectrum. -/
 def fstZeroPrime : BalmerSpectrum (PeriodicVectorCat K × PeriodicVectorCat K) :=
   ⟨ObjectProperty.inverseImage (IsZero (C := PeriodicVectorCat K)) (CategoryTheory.Prod.fst _ _),
     inferInstance⟩
+
 /-- Second coordinate prime point $\pi_2^{-1}(0)$ in the product Balmer spectrum. -/
 def sndZeroPrime : BalmerSpectrum (PeriodicVectorCat K × PeriodicVectorCat K) :=
   ⟨ObjectProperty.inverseImage (IsZero (C := PeriodicVectorCat K)) (CategoryTheory.Prod.snd _ _),
     inferInstance⟩
+
 /-- `fstZeroPrime K` and `sndZeroPrime K` are distinct prime thick tensor-ideals. -/
 theorem fstZeroPrime_ne_sndZeroPrime : fstZeroPrime K ≠ sndZeroPrime K :=
   fun h ↦ ObjectProperty.inverseImage_fst_ne_inverseImage_snd
     (IsZero (C := PeriodicVectorCat K)) (IsZero (C := PeriodicVectorCat K))
     (congrArg BalmerSpectrum.carrier h)
+
 /-- `BalmerSpectrum (PeriodicVectorCat K × PeriodicVectorCat K)` is nontrivial. -/
 instance instNontrivialBalmerSpectrumProd :
     Nontrivial (BalmerSpectrum (PeriodicVectorCat K × PeriodicVectorCat K)) :=
   ⟨fstZeroPrime K, sndZeroPrime K, fstZeroPrime_ne_sndZeroPrime K⟩
+
 /-- The Balmer supports of `(𝟙_, 0)` and `(0, 𝟙_)` in the product category are distinct. -/
 theorem balmerSupport_unit_zero_ne_zero_unit :
     balmerSupport ((𝟙_ (PeriodicVectorCat K), (0 : PeriodicVectorCat K)) :
@@ -1073,10 +1206,12 @@ theorem balmerSupport_unit_zero_ne_zero_unit :
       balmerSupport ((𝟙_ (PeriodicVectorCat K), (0 : PeriodicVectorCat K)) :
         PeriodicVectorCat K × PeriodicVectorCat K) := not_isZero_unit K
   rw [h] at hmem; exact hmem (Limits.isZero_zero (PeriodicVectorCat K))
+
 /-- Negative witness: the improper thick tensor-ideal `⊤` on `PeriodicVectorCat K` is not prime. -/
 theorem not_isPrimeThickIdeal_top :
     ¬ ObjectProperty.IsPrimeThickIdeal (⊤ : ObjectProperty (PeriodicVectorCat K)) :=
   fun h ↦ @ObjectProperty.IsPrimeThickIdeal.ne_top _ _ _ _ _ _ _ _ _ h rfl
+
 /-- Negative witness: `IsZero` on `PeriodicVectorCat K × PeriodicVectorCat K` is not prime. -/
 theorem not_isPrimeThickIdeal_isZero_prod :
     ¬ ObjectProperty.IsPrimeThickIdeal
@@ -1096,6 +1231,7 @@ theorem not_isPrimeThickIdeal_isZero_prod :
     h₁ | h₂
   · exact not_isZero_unit K ((CategoryTheory.Prod.fst _ _).map_isZero h₁)
   · exact not_isZero_unit K ((CategoryTheory.Prod.snd _ _).map_isZero h₂)
+
 /-- Descending filtration $\mathcal{C}_0 = \top \supseteq \mathcal{C}_1 = \pi_1^{-1}(0) \supseteq
 \mathcal{C}_2 = 0$ of thick tensor-ideals on `PeriodicVectorCat K × PeriodicVectorCat K`. -/
 def chromaticFiltration : ℕ → ObjectProperty (PeriodicVectorCat K × PeriodicVectorCat K)
@@ -1103,6 +1239,7 @@ def chromaticFiltration : ℕ → ObjectProperty (PeriodicVectorCat K × Periodi
   | 1 => ObjectProperty.inverseImage (IsZero (C := PeriodicVectorCat K))
       (CategoryTheory.Prod.fst _ _)
   | _ + 2 => IsZero (C := PeriodicVectorCat K × PeriodicVectorCat K)
+
 /-- Each stage of `chromaticFiltration K` is a thick tensor-ideal. -/
 instance instIsThickTensorIdealChromaticFiltration (n : ℕ) :
     (chromaticFiltration K n).IsThickTensorIdeal := by
@@ -1112,6 +1249,7 @@ instance instIsThickTensorIdealChromaticFiltration (n : ℕ) :
     exact inferInstanceAs ((ObjectProperty.inverseImage
       (IsZero (C := PeriodicVectorCat K)) _).IsThickTensorIdeal)
   | _ + 2 => exact inferInstanceAs (ObjectProperty.IsThickTensorIdeal (IsZero (C := _)))
+
 /-- `chromaticFiltration K` is an antitone chain of object properties. -/
 theorem antitone_chromaticFiltration : Antitone (chromaticFiltration K) := by
   refine antitone_nat_of_succ_le fun n ↦ ?_
@@ -1119,12 +1257,14 @@ theorem antitone_chromaticFiltration : Antitone (chromaticFiltration K) := by
   | 0 => exact fun _ _ ↦ trivial
   | 1 => exact fun _ hX ↦ (CategoryTheory.Prod.fst _ _).map_isZero hX
   | _ + 2 => exact le_rfl
+
 /-- `(𝟙_, 0)` has chromatic type `0` relative to `chromaticFiltration K`. -/
 theorem isChromaticType_zero_unit_zero :
     IsChromaticType (chromaticFiltration K) 0
       ((𝟙_ (PeriodicVectorCat K), (0 : PeriodicVectorCat K)) :
         PeriodicVectorCat K × PeriodicVectorCat K) :=
   ⟨trivial, not_isZero_unit K⟩
+
 /-- `(0, 𝟙_)` has chromatic type `1` relative to `chromaticFiltration K`. -/
 theorem isChromaticType_one_zero_unit :
     IsChromaticType (chromaticFiltration K) 1

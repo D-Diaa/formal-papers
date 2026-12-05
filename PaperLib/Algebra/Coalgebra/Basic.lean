@@ -67,9 +67,11 @@ theorem isGroupLikeElem_single_one {X : Type*} (x : X) :
 /-- The standard basis element `Finsupp.single x 1` bundled in `GroupLike R (X →₀ R)`. -/
 noncomputable def singleGroupLike {X : Type*} (x : X) : GroupLike R (X →₀ R) :=
   ⟨Finsupp.single x 1, isGroupLikeElem_single_one R x⟩
+
 /-- Definitional unfolding of `Finsupp.singleGroupLike`. -/
 theorem singleGroupLike_def {X : Type*} (x : X) :
     singleGroupLike R x = ⟨Finsupp.single x 1, isGroupLikeElem_single_one R x⟩ := (rfl)
+
 /-- Underlying element of `Finsupp.singleGroupLike R x` is `Finsupp.single x 1`. -/
 @[simp, grind =] theorem val_singleGroupLike {X : Type*} (x : X) :
     (singleGroupLike R x : X →₀ R) = Finsupp.single x 1 := (rfl)
@@ -81,20 +83,25 @@ noncomputable def mapDomainCoalgHom {X Y : Type*} (φ : X → Y) :
   toLinearMap := Finsupp.lmapDomain R R φ
   counit_comp := by ext x; simp
   map_comp_comul := by ext x; simp
+
 /-- Definitional underlying linear map of `Finsupp.mapDomainCoalgHom`. -/
 theorem mapDomainCoalgHom_def {X Y : Type*} (φ : X → Y) :
     (mapDomainCoalgHom R φ : (X →₀ R) →ₗ[R] (Y →₀ R)) = Finsupp.lmapDomain R R φ := (rfl)
+
 /-- Evaluation of `Finsupp.mapDomainCoalgHom R φ` on `f` equals `Finsupp.mapDomain φ f`. -/
 @[simp, grind =] theorem mapDomainCoalgHom_apply {X Y : Type*} (φ : X → Y) (f : X →₀ R) :
     mapDomainCoalgHom R φ f = Finsupp.mapDomain φ f := (rfl)
+
 /-- Evaluation of `Finsupp.mapDomainCoalgHom` on a basis generator `Finsupp.single x r`. -/
 @[grind =] theorem mapDomainCoalgHom_single {X Y : Type*} (φ : X → Y) (x : X) (r : R) :
     mapDomainCoalgHom R φ (Finsupp.single x r) = Finsupp.single (φ x) r :=
   Finsupp.mapDomain_single
+
 /-- `Finsupp.mapDomainCoalgHom` sends the identity map on `X` to `CoalgHom.id R (X →₀ R)`. -/
 @[simp] theorem mapDomainCoalgHom_id {X : Type*} :
     mapDomainCoalgHom R (id : X → X) = CoalgHom.id R (X →₀ R) :=
   CoalgHom.ext fun _ ↦ Finsupp.mapDomain_id
+
 /-- `Finsupp.mapDomainCoalgHom` preserves composition of maps of types. -/
 @[simp] theorem mapDomainCoalgHom_comp {X Y Z : Type*} (ψ : Y → Z) (φ : X → Y) :
     mapDomainCoalgHom R (ψ ∘ φ) = (mapDomainCoalgHom R ψ).comp (mapDomainCoalgHom R φ) :=
@@ -107,19 +114,24 @@ noncomputable def domCongrCoalgEquiv {X Y : Type*} (e : X ≃ Y) :
   CoalgEquiv.ofCoalgHom (mapDomainCoalgHom R e) (mapDomainCoalgHom R e.symm)
     (by rw [← mapDomainCoalgHom_comp, e.self_comp_symm, mapDomainCoalgHom_id])
     (by rw [← mapDomainCoalgHom_comp, e.symm_comp_self, mapDomainCoalgHom_id])
+
 /-- Definitional underlying coalgebra homomorphism of `Finsupp.domCongrCoalgEquiv`. -/
 theorem domCongrCoalgEquiv_def {X Y : Type*} (e : X ≃ Y) :
     (domCongrCoalgEquiv R e : (X →₀ R) →ₗc[R] (Y →₀ R)) = mapDomainCoalgHom R e := (rfl)
+
 /-- Forward evaluation of `Finsupp.domCongrCoalgEquiv R e` equals `Finsupp.mapDomain e`. -/
 @[simp, grind =] theorem domCongrCoalgEquiv_apply {X Y : Type*} (e : X ≃ Y) (f : X →₀ R) :
     domCongrCoalgEquiv R e f = Finsupp.mapDomain e f := (rfl)
+
 /-- Inverse evaluation of `Finsupp.domCongrCoalgEquiv R e` equals `Finsupp.mapDomain e.symm`. -/
 @[simp, grind =] theorem domCongrCoalgEquiv_symm_apply {X Y : Type*} (e : X ≃ Y) (g : Y →₀ R) :
     (domCongrCoalgEquiv R e).symm g = Finsupp.mapDomain e.symm g := (rfl)
+
 /-- `Finsupp.domCongrCoalgEquiv` sends `Equiv.refl X` to `CoalgEquiv.refl R (X →₀ R)`. -/
 @[simp] theorem domCongrCoalgEquiv_refl {X : Type*} :
     domCongrCoalgEquiv R (Equiv.refl X) = CoalgEquiv.refl R (X →₀ R) :=
   CoalgEquiv.ext fun _ ↦ Finsupp.mapDomain_id
+
 /-- `Finsupp.domCongrCoalgEquiv` preserves transitivity of type equivalences. -/
 @[simp] theorem domCongrCoalgEquiv_trans {X Y Z : Type*} (e₁ : X ≃ Y) (e₂ : Y ≃ Z) :
     domCongrCoalgEquiv R (e₁.trans e₂) =
@@ -151,16 +163,19 @@ noncomputable def liftGroupLikeCoalgHom {R C X : Type*} [CommSemiring R]
   map_comp_comul := by
     refine Finsupp.lhom_ext' fun x ↦ LinearMap.ext_ring ?_
     simp [(σ x).isGroupLikeElem_val.comul_eq_tmul_self]
+
 /-- Definitional underlying linear map of `Finsupp.liftGroupLikeCoalgHom`. -/
 theorem liftGroupLikeCoalgHom_def {R C X : Type*} [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (σ : X → GroupLike R C) :
     (liftGroupLikeCoalgHom σ : (X →₀ R) →ₗ[R] C) =
       Finsupp.linearCombination R (fun x ↦ (σ x : C)) := (rfl)
+
 /-- Evaluation of `Finsupp.liftGroupLikeCoalgHom σ` on a basis generator `Finsupp.single x r`. -/
 @[simp, grind =] theorem liftGroupLikeCoalgHom_single {R C X : Type*} [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (σ : X → GroupLike R C) (x : X) (r : R) :
     liftGroupLikeCoalgHom σ (Finsupp.single x r) = r • (σ x : C) :=
   Finsupp.linearCombination_single (R := R) (v := fun x ↦ (σ x : C)) r x
+
 /-- Evaluation of `Finsupp.liftGroupLikeCoalgHom σ` on `f : X →₀ R` as a finite sum. -/
 theorem liftGroupLikeCoalgHom_apply {R C X : Type*} [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (σ : X → GroupLike R C) (f : X →₀ R) :
@@ -176,15 +191,18 @@ noncomputable def liftGroupLikeCoalgHomEquiv (R X C : Type*) [CommSemiring R]
   invFun := liftGroupLikeCoalgHom
   left_inv f := coalgHom_ext_single fun x ↦ by simp
   right_inv σ := funext fun x ↦ GroupLike.ext (by simp)
+
 /-- Definitional evaluation of `Finsupp.liftGroupLikeCoalgHomEquiv`. -/
 theorem liftGroupLikeCoalgHomEquiv_def (R X C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (f : (X →₀ R) →ₗc[R] C) (x : X) :
     liftGroupLikeCoalgHomEquiv R X C f x =
       ⟨f (Finsupp.single x 1), (isGroupLikeElem_single_one R x).map f⟩ := (rfl)
+
 /-- Forward evaluation of `Finsupp.liftGroupLikeCoalgHomEquiv` coerces to `f (single x 1)`. -/
 @[simp, grind =] theorem liftGroupLikeCoalgHomEquiv_apply (R X C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (f : (X →₀ R) →ₗc[R] C) (x : X) :
     (liftGroupLikeCoalgHomEquiv R X C f x : C) = f (Finsupp.single x 1) := (rfl)
+
 /-- Inverse evaluation of `Finsupp.liftGroupLikeCoalgHomEquiv` equals `liftGroupLikeCoalgHom`. -/
 @[simp, grind =] theorem liftGroupLikeCoalgHomEquiv_symm_apply (R X C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (σ : X → GroupLike R C) :
@@ -263,14 +281,17 @@ noncomputable def singleGroupLikeEquiv (R X : Type*) [CommRing R]
       obtain ⟨x, hx, -⟩ := (isGroupLikeElem_iff_existsUnique_single_one (R := R)).mp
         g.isGroupLikeElem_val
       exact ⟨x, GroupLike.ext hx.symm⟩⟩
+
 /-- Definitional forward evaluation of `Finsupp.singleGroupLikeEquiv`. -/
 theorem singleGroupLikeEquiv_def (R X : Type*) [CommRing R]
     [ConnectedSpace (PrimeSpectrum R)] (x : X) :
     singleGroupLikeEquiv R X x = singleGroupLike R x := (rfl)
+
 /-- Forward evaluation of `Finsupp.singleGroupLikeEquiv` coerces to `Finsupp.single x 1`. -/
 @[simp, grind =] theorem singleGroupLikeEquiv_apply (R X : Type*) [CommRing R]
     [ConnectedSpace (PrimeSpectrum R)] (x : X) :
     (singleGroupLikeEquiv R X x : X →₀ R) = Finsupp.single x 1 := (rfl)
+
 /-- Applying `(singleGroupLikeEquiv R X).symm` to `singleGroupLike R x` recovers `x`. -/
 @[simp] theorem singleGroupLikeEquiv_symm_singleGroupLike (R X : Type*) [CommRing R]
     [ConnectedSpace (PrimeSpectrum R)] (x : X) :
@@ -295,10 +316,12 @@ noncomputable def mapDomainCoalgHomEquiv (R X Y : Type*) [CommRing R]
       (liftGroupLikeCoalgHomEquiv R X (Y →₀ R) f x))
     rw [singleGroupLikeEquiv_apply, liftGroupLikeCoalgHomEquiv_apply] at happ
     exact (mapDomainCoalgHom_single R _ x 1).trans happ
+
 /-- Forward evaluation of `Finsupp.mapDomainCoalgHomEquiv` equals `mapDomainCoalgHom`. -/
 @[simp, grind =] theorem mapDomainCoalgHomEquiv_apply (R X Y : Type*) [CommRing R]
     [ConnectedSpace (PrimeSpectrum R)] (φ : X → Y) :
     mapDomainCoalgHomEquiv R X Y φ = mapDomainCoalgHom R φ := (rfl)
+
 /-- Inverse evaluation of `Finsupp.mapDomainCoalgHomEquiv` recovers the underlying map `X → Y`. -/
 @[simp, grind =] theorem mapDomainCoalgHomEquiv_symm_apply (R X Y : Type*) [CommRing R]
     [ConnectedSpace (PrimeSpectrum R)] (f : (X →₀ R) →ₗc[R] (Y →₀ R)) (x : X) :
@@ -321,9 +344,11 @@ variable (R C : Type*) [CommSemiring R] [AddCommMonoid C] [Module R C] [Coalgebr
 `evalGroupLikeCoalgHom R C : (GroupLike R C →₀ R) →ₗc[R] C` sending `single g r` to `r • g.val`. -/
 noncomputable def evalGroupLikeCoalgHom : (GroupLike R C →₀ R) →ₗc[R] C :=
   Finsupp.liftGroupLikeCoalgHom id
+
 /-- Definitional unfolding of `Coalgebra.evalGroupLikeCoalgHom`. -/
 theorem evalGroupLikeCoalgHom_def :
     evalGroupLikeCoalgHom R C = Finsupp.liftGroupLikeCoalgHom id := (rfl)
+
 /-- Evaluation of `Coalgebra.evalGroupLikeCoalgHom R C` on a basis generator `single g r`. -/
 @[simp, grind =] theorem evalGroupLikeCoalgHom_single (g : GroupLike R C) (r : R) :
     evalGroupLikeCoalgHom R C (Finsupp.single g r) = r • (g : C) :=
@@ -397,11 +422,13 @@ noncomputable def evalGroupLikeCoalgEquiv
     (hspan : Submodule.span K (Set.range (GroupLike.val (R := K) (A := C))) = ⊤) :
     (GroupLike K C →₀ K) ≃ₗc[K] C :=
   CoalgEquiv.ofBijective ((bijective_evalGroupLikeCoalgHom_iff_span_eq_top K C).mpr hspan)
+
 /-- Forward evaluation of `Coalgebra.evalGroupLikeCoalgEquiv` equals `evalGroupLikeCoalgHom`. -/
 @[simp, grind =] theorem evalGroupLikeCoalgEquiv_apply
     (hspan : Submodule.span K (Set.range (GroupLike.val (R := K) (A := C))) = ⊤)
     (f : GroupLike K C →₀ K) :
     evalGroupLikeCoalgEquiv K C hspan f = evalGroupLikeCoalgHom K C f := (rfl)
+
 /-- Underlying coalgebra homomorphism of `Coalgebra.evalGroupLikeCoalgEquiv`. -/
 @[simp] theorem evalGroupLikeCoalgEquiv_toCoalgHom
     (hspan : Submodule.span K (Set.range (GroupLike.val (R := K) (A := C))) = ⊤) :
@@ -421,10 +448,12 @@ def GroupLike.toCoalgHom {R C : Type*} [CommSemiring R]
   toLinearMap := LinearMap.toSpanSingleton R C (g : C)
   counit_comp := by ext; simp [g.isGroupLikeElem_val.counit_eq_one]
   map_comp_comul := by ext; simp [g.isGroupLikeElem_val.comul_eq_tmul_self]
+
 /-- Definitional underlying linear map of `GroupLike.toCoalgHom`. -/
 theorem GroupLike.toCoalgHom_def {R C : Type*} [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (g : GroupLike R C) :
     (g.toCoalgHom : R →ₗ[R] C) = LinearMap.toSpanSingleton R C (g : C) := (rfl)
+
 /-- Evaluation of `GroupLike.toCoalgHom` sends `r` to `r • (g : C)`. -/
 @[simp, grind =] theorem GroupLike.toCoalgHom_apply {R C : Type*} [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (g : GroupLike R C) (r : R) :
@@ -443,14 +472,17 @@ def coalgHomRingEquivGroupLike (R C : Type*) [CommSemiring R]
   invFun := GroupLike.toCoalgHom
   left_inv η := CoalgHom.ext_of_ring (by simp)
   right_inv g := GroupLike.ext (by simp)
+
 /-- Definitional evaluation of `Coalgebra.coalgHomRingEquivGroupLike`. -/
 theorem coalgHomRingEquivGroupLike_def (R C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (η : R →ₗc[R] C) :
     coalgHomRingEquivGroupLike R C η = ⟨η 1, (isGroupLikeElem_self.mpr rfl).map η⟩ := (rfl)
+
 /-- Forward evaluation of `Coalgebra.coalgHomRingEquivGroupLike` coerces to `η 1`. -/
 @[simp, grind =] theorem coalgHomRingEquivGroupLike_apply (R C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (η : R →ₗc[R] C) :
     (coalgHomRingEquivGroupLike R C η : C) = η 1 := (rfl)
+
 /-- Inverse evaluation of `Coalgebra.coalgHomRingEquivGroupLike` equals `GroupLike.toCoalgHom`. -/
 @[simp, grind =] theorem coalgHomRingEquivGroupLike_symm_apply (R C : Type*) [CommSemiring R]
     [AddCommMonoid C] [Module R C] [Coalgebra R C] (g : GroupLike R C) :
@@ -472,10 +504,13 @@ variable (R C : Type*) [CommSemiring R] [AddCommMonoid C] [Module R C] [Coalgebr
 
 /-- The distinguished group-like unit element `e := η(1)` of a coaugmented `R`-coalgebra `C`. -/
 def coaugUnit : C := Coaugmented.coaug (R := R) (C := C) 1
+
 /-- Definitional unfolding of `Coalgebra.coaugUnit`. -/
 theorem coaugUnit_def : coaugUnit R C = Coaugmented.coaug (R := R) (C := C) 1 := (rfl)
+
 /-- Evaluation of `Coaugmented.coaug` at `1` equals `coaugUnit R C`. -/
 @[grind =] theorem coaug_one : Coaugmented.coaug (R := R) (C := C) 1 = coaugUnit R C := (rfl)
+
 /-- Evaluation of `Coaugmented.coaug` at `r : R` equals `r • coaugUnit R C`. -/
 @[simp, grind =] theorem coaug_apply (r : R) :
     Coaugmented.coaug (R := R) (C := C) r = r • coaugUnit R C := by
@@ -487,11 +522,14 @@ theorem isGroupLikeElem_coaugUnit : IsGroupLikeElem R (coaugUnit R C) :=
 
 /-- `coaugUnit R C` bundled as an element of `GroupLike R C`. -/
 def coaugGroupLike : GroupLike R C := ⟨coaugUnit R C, isGroupLikeElem_coaugUnit R C⟩
+
 /-- Definitional unfolding of `Coalgebra.coaugGroupLike`. -/
 theorem coaugGroupLike_def :
     coaugGroupLike R C = ⟨coaugUnit R C, isGroupLikeElem_coaugUnit R C⟩ := (rfl)
+
 /-- Underlying element of `Coalgebra.coaugGroupLike R C` is `coaugUnit R C`. -/
 @[simp, grind =] theorem val_coaugGroupLike : (coaugGroupLike R C : C) = coaugUnit R C := (rfl)
+
 /-- The counit evaluates to `1` on the coaugmentation unit `coaugUnit R C`. -/
 @[simp] theorem counit_coaugUnit : counit (R := R) (coaugUnit R C) = 1 :=
   (isGroupLikeElem_coaugUnit R C).counit_eq_one
@@ -529,19 +567,24 @@ variable (R C : Type*) [CommRing R] [AddCommGroup C] [Module R C] [Coalgebra R C
 /-- The canonical projection `π(c) := c - ε(c) • e` onto `ker ε` in a coaugmented `R`-coalgebra. -/
 def coaugProj : C →ₗ[R] C :=
   LinearMap.id - LinearMap.toSpanSingleton R C (coaugUnit R C) ∘ₗ counit (R := R) (A := C)
+
 /-- Definitional unfolding of `Coalgebra.coaugProj`. -/
 theorem coaugProj_def :
     coaugProj R C =
       LinearMap.id - LinearMap.toSpanSingleton R C (coaugUnit R C) ∘ₗ counit (R := R) (A := C) :=
   (rfl)
+
 /-- Evaluation of `Coalgebra.coaugProj R C` on `c` equals `c - ε(c) • coaugUnit R C`. -/
 @[simp, grind =] theorem coaugProj_apply (c : C) :
     coaugProj R C c = c - counit (R := R) c • coaugUnit R C := (rfl)
+
 /-- The counit vanishes on every image `coaugProj R C c`. -/
 theorem counit_coaugProj_apply (c : C) :
     counit (R := R) (coaugProj R C c) = 0 := by simp
+
 /-- `coaugProj R C` annihilates the distinguished group-like unit `coaugUnit R C`. -/
 theorem coaugProj_coaugUnit : coaugProj R C (coaugUnit R C) = 0 := by simp
+
 /-- `coaugProj R C` annihilates every element `Coaugmented.coaug r` in the image of the
 coaugmentation. -/
 theorem coaugProj_coaug_apply (r : R) :
@@ -595,11 +638,13 @@ def coaugSplitEquiv : C ≃ₗ[R] R × LinearMap.ker (counit (R := R) (A := C)) 
   right_inv := fun ⟨r, ⟨x, hx⟩⟩ ↦ by
     have hx0 : counit (R := R) x = 0 := LinearMap.mem_ker.mp hx
     ext <;> simp [hx0]
+
 /-- Forward evaluation of `Coalgebra.coaugSplitEquiv R C` sends `c` to `(ε(c), π(c))`. -/
 @[simp, grind =] theorem coaugSplitEquiv_apply (c : C) :
     coaugSplitEquiv R C c =
       (counit (R := R) c,
         ⟨coaugProj R C c, LinearMap.mem_ker.mpr (counit_coaugProj_apply R C c)⟩) := (rfl)
+
 /-- Inverse evaluation of `Coalgebra.coaugSplitEquiv R C` sends `p` to `η(p.1) + p.2`. -/
 @[simp, grind =] theorem coaugSplitEquiv_symm_apply
     (p : R × LinearMap.ker (counit (R := R) (A := C))) :
@@ -617,11 +662,13 @@ instance instIsCoidealKerCounitOfCoaugmented :
 def reducedComul : C →ₗ[R] C ⊗[R] C :=
   comul (R := R) (A := C) - _root_.TensorProduct.mk R C C (coaugUnit R C) -
     (_root_.TensorProduct.mk R C C).flip (coaugUnit R C)
+
 /-- Definitional unfolding of `Coalgebra.reducedComul`. -/
 theorem reducedComul_def :
     reducedComul R C =
       comul (R := R) (A := C) - _root_.TensorProduct.mk R C C (coaugUnit R C) -
         (_root_.TensorProduct.mk R C C).flip (coaugUnit R C) := (rfl)
+
 /-- Evaluation of `Coalgebra.reducedComul R C` on `c` equals `Δ(c) - e ⊗ₜ c - c ⊗ₜ e`. -/
 @[simp, grind =] theorem reducedComul_apply (c : C) :
     reducedComul R C c =

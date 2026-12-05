@@ -244,22 +244,29 @@ theorem cycleType_one {n : ℕ} (γ : ConjClasses G) :
 
 private def partialCycleWord {ι : Type*} (π : TauCeti.WreathProduct G ι) (x₀ : ι) (k : ℕ) : G :=
   ((List.range k).reverse.map fun r ↦ π.left ((π.right ^ r) x₀)).prod
+
 private lemma partialCycleWord_zero {ι : Type*} (π : TauCeti.WreathProduct G ι) (x₀ : ι) :
     partialCycleWord π x₀ 0 = 1 := by simp [partialCycleWord]
+
 private lemma partialCycleWord_succ {ι : Type*} (π : TauCeti.WreathProduct G ι) (x₀ : ι) (k : ℕ) :
     partialCycleWord π x₀ (k + 1) = π.left ((π.right ^ k) x₀) * partialCycleWord π x₀ k := by
   simp [partialCycleWord, List.range_succ]
+
 private lemma partialCycleWord_natCard_orbit {ι : Type*} (π : TauCeti.WreathProduct G ι) (x₀ : ι) :
     partialCycleWord π x₀ (Nat.card (MulAction.orbit (Subgroup.zpowers π.right) x₀)) =
       π.cycleWord x₀ := by rw [TauCeti.WreathProduct.cycleWord_def]; rfl
+
 private lemma finCongr_finRotate {a b : ℕ} (h : a = b) (j : Fin a) :
     finCongr h (finRotate a j) = finRotate b (finCongr h j) := by subst h; rfl
+
 private noncomputable def orbitBase {n : ℕ} (σ : Equiv.Perm (Fin n))
     (O : MulAction.orbitRel.Quotient (Subgroup.zpowers σ) (Fin n)) : Fin n :=
   O.nonempty_orbit.choose
+
 private lemma orbitBase_mem {n : ℕ} (σ : Equiv.Perm (Fin n))
     (O : MulAction.orbitRel.Quotient (Subgroup.zpowers σ) (Fin n)) :
     orbitBase σ O ∈ O.orbit := O.nonempty_orbit.choose_spec
+
 private lemma orbit_eq_orbit_orbitBase {n : ℕ} (σ : Equiv.Perm (Fin n))
     (O : MulAction.orbitRel.Quotient (Subgroup.zpowers σ) (Fin n)) :
     O.orbit = MulAction.orbit (Subgroup.zpowers σ) (orbitBase σ O) := by

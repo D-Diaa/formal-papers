@@ -596,21 +596,27 @@ section CapIntegrals
 
 private lemma integral_cos_zero_two_pi_aux : ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.cos φ = 0 := by
   simp [integral_cos]
+
 private lemma integral_sin_zero_two_pi_aux : ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.sin φ = 0 := by
   simp [integral_sin]
+
 private lemma integral_cos_sq_zero_two_pi_aux :
     ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.cos φ ^ 2 = Real.pi := by
   rw [integral_cos_sq]; simp [Real.sin_two_pi]
+
 private lemma integral_sin_sq_zero_two_pi_aux :
     ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.sin φ ^ 2 = Real.pi := by
   rw [integral_sin_sq]; simp [Real.sin_two_pi]
+
 private lemma integral_cos_mul_sin_zero_two_pi_aux :
     ∫ φ in (0 : ℝ)..(2 * Real.pi), Real.cos φ * Real.sin φ = 0 := by
   rw [show (fun φ : ℝ ↦ Real.cos φ * Real.sin φ) = fun φ ↦ Real.sin φ * Real.cos φ from
     funext fun _ ↦ mul_comm _ _, integral_sin_mul_cos₁]; simp [Real.sin_two_pi]
+
 private lemma crossProduct3D_add_left_aux (u v w : EuclideanSpace ℝ (Fin 3)) :
     crossProduct3D (u + v) w = crossProduct3D u w + crossProduct3D v w := by
   ext i; fin_cases i <;> simp <;> ring
+
 private lemma crossProduct3D_smul_left_aux (α : ℝ) (u w : EuclideanSpace ℝ (Fin 3)) :
     crossProduct3D (α • u) w = α • crossProduct3D u w := by
   ext i; fin_cases i <;> simp <;> ring

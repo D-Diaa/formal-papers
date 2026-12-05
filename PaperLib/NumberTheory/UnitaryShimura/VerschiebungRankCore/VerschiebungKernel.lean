@@ -119,18 +119,22 @@ def verschiebungAddHom (p : ℕ) {m n R : Type*} [Fintype n]
 @[scoped simp] theorem verschiebungAddHom_apply (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) (v : n → R) (i : m) :
     verschiebungAddHom p A v i = ∑ j : n, A i j * (v j) ^ p := rfl
+
 /-- Vector-level agreement between `verschiebungAddHom p A` and `semilinearEval p A`. -/
 theorem verschiebungAddHom_eq_semilinearEval (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) (v : n → R) :
     verschiebungAddHom p A v = semilinearEval p A v := rfl
+
 /-- Matrix-vector product representation $V_A(v) = A \cdot v^{(p)}$ of `verschiebungAddHom`. -/
 theorem verschiebungAddHom_eq_mulVec (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) (v : n → R) :
     verschiebungAddHom p A v = A.mulVec (fun j ↦ (v j) ^ p) := rfl
+
 /-- Explicit `frobenius R p` form of `verschiebungAddHom_eq_mulVec`. -/
 theorem verschiebungAddHom_eq_mulVec_frobenius (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) (v : n → R) :
     verschiebungAddHom p A v = A.mulVec (fun j ↦ frobenius R p (v j)) := rfl
+
 /-- **$p$-Semilinear Scaling Law**: $V_A(c \cdot v) = c^p \cdot V_A(v)$ for all $c \in R$ and
 $v \in R^n$. -/
 theorem verschiebungAddHom_smul (p : ℕ) {m n R : Type*} [Fintype n]
@@ -140,17 +144,20 @@ theorem verschiebungAddHom_smul (p : ℕ) {m n R : Type*} [Fintype n]
   simp only [verschiebungAddHom_apply, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
+
 /-- `frobenius R p`-form of the $p$-semilinear scaling law for `verschiebungAddHom`. -/
 theorem verschiebungAddHom_smul_frobenius (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) (c : R) (v : n → R) :
     verschiebungAddHom p A (c • v) = frobenius R p c • verschiebungAddHom p A v :=
   verschiebungAddHom_smul p A c v
+
 /-- The zero matrix induces the zero Verschiebung operator. -/
 @[scoped simp] theorem verschiebungAddHom_zero_matrix (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] :
     verschiebungAddHom p (0 : Matrix m n R) = 0 := by
   refine AddMonoidHom.ext fun v ↦ funext fun i ↦ ?_
   simp
+
 /-- Addition of matrices corresponds to pointwise addition of Verschiebung operators. -/
 theorem verschiebungAddHom_add_matrix (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A B : Matrix m n R) :
@@ -158,6 +165,7 @@ theorem verschiebungAddHom_add_matrix (p : ℕ) {m n R : Type*} [Fintype n]
   refine AddMonoidHom.ext fun v ↦ funext fun i ↦ ?_
   simp only [verschiebungAddHom_apply, Matrix.add_apply, add_mul, Finset.sum_add_distrib,
     AddMonoidHom.add_apply, Pi.add_apply]
+
 /-- Negation of matrices corresponds to negation of Verschiebung operators. -/
 theorem verschiebungAddHom_neg_matrix (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A : Matrix m n R) :
@@ -165,11 +173,13 @@ theorem verschiebungAddHom_neg_matrix (p : ℕ) {m n R : Type*} [Fintype n]
   refine AddMonoidHom.ext fun v ↦ funext fun i ↦ ?_
   simp only [verschiebungAddHom_apply, Matrix.neg_apply, neg_mul, Finset.sum_neg_distrib,
     AddMonoidHom.neg_apply, Pi.neg_apply]
+
 /-- Subtraction of matrices corresponds to subtraction of Verschiebung operators. -/
 theorem verschiebungAddHom_sub_matrix (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (A B : Matrix m n R) :
     verschiebungAddHom p (A - B) = verschiebungAddHom p A - verschiebungAddHom p B := by
   rw [sub_eq_add_neg, verschiebungAddHom_add_matrix, verschiebungAddHom_neg_matrix, sub_eq_add_neg]
+
 /-- Left scalar multiplication on the matrix scales the output of `verschiebungAddHom` linearly. -/
 theorem verschiebungAddHom_smul_matrix (p : ℕ) {m n R : Type*} [Fintype n]
     [CommRing R] [CharP R p] [Fact p.Prime] (c : R) (A : Matrix m n R) (v : n → R) :
@@ -177,6 +187,7 @@ theorem verschiebungAddHom_smul_matrix (p : ℕ) {m n R : Type*} [Fintype n]
   funext i
   simp only [verschiebungAddHom_apply, Matrix.smul_apply, smul_eq_mul, mul_assoc,
     Finset.mul_sum, Pi.smul_apply]
+
 /-- At the identity matrix $I_n$ (Tate multiplicative model), `verschiebungAddHom` acts as the
 coordinatewise $p$-th power Frobenius map. -/
 @[scoped simp]
@@ -1091,14 +1102,19 @@ $N = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ modeling a non-superspecial s
 Dieudonn\'e / Hasse--Witt operator of $a$-number $1$ and $p$-rank $0$. -/
 def nilpotentJordanTwo (R : Type*) [Zero R] [One R] : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of ![![0, 1], ![0, 0]]
+
 @[scoped simp] theorem nilpotentJordanTwo_zero_one (R : Type*) [Zero R] [One R] :
     nilpotentJordanTwo R 0 1 = 1 := rfl
+
 @[scoped simp] theorem nilpotentJordanTwo_zero_zero (R : Type*) [Zero R] [One R] :
     nilpotentJordanTwo R 0 0 = 0 := rfl
+
 @[scoped simp] theorem nilpotentJordanTwo_one_zero (R : Type*) [Zero R] [One R] :
     nilpotentJordanTwo R 1 0 = 0 := rfl
+
 @[scoped simp] theorem nilpotentJordanTwo_one_one (R : Type*) [Zero R] [One R] :
     nilpotentJordanTwo R 1 1 = 0 := rfl
+
 /-- Entrywise Frobenius leaves `nilpotentJordanTwo R` fixed because its entries lie in $\{0, 1\}$.
 -/
 @[scoped simp] theorem frobMatrix_nilpotentJordanTwo (p : ℕ) {R : Type*}
@@ -1112,6 +1128,7 @@ def nilpotentJordanTwo (R : Type*) [Zero R] [One R] : Matrix (Fin 2) (Fin 2) R :
   · fin_cases j
     · simp [nilpotentJordanTwo]
     · simp [nilpotentJordanTwo]
+
 /-- At step $m = 2$, the iterated Hasse--Witt product of `nilpotentJordanTwo R` vanishes. -/
 @[scoped simp] theorem iterHasseMatrix_two_nilpotentJordanTwo (p : ℕ) {R : Type*}
     [CommRing R] [CharP R p] [Fact p.Prime] :
@@ -1343,7 +1360,9 @@ theorem isHasseNilpotent_legendreProductMatrix_iff (p : ℕ) [Fact p.Prime] {R :
     · simp [h2]
 
 local instance instFactPrimeThreeVK : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactPrimeFiveVK : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSevenVK : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Concrete characteristic-$3$ and characteristic-$5$ operator dichotomy on Legendre curves:

@@ -25,9 +25,11 @@ section DiscreteOperatorsAndRescaling
 /-- Nearest-neighbor discrete Laplacian $(\Delta_{\mathrm{disc}} u)(x) = u(x + 1) + u(x - 1) -
 2 u(x)$ on $\mathbb{Z}$. -/
 def intDiscreteLaplacian (u : ℤ → ℝ) (x : ℤ) : ℝ := u (x + 1) + u (x - 1) - 2 * u x
+
 /-- Definitional formula for `intDiscreteLaplacian`. -/
 lemma intDiscreteLaplacian_def (u : ℤ → ℝ) (x : ℤ) :
     intDiscreteLaplacian u x = u (x + 1) + u (x - 1) - 2 * u x := rfl
+
 /-- `intDiscreteLaplacian` annihilates the zero function. -/
 @[grind =] lemma intDiscreteLaplacian_zero (x : ℤ) : intDiscreteLaplacian 0 x = 0 := by
   simp [intDiscreteLaplacian_def]

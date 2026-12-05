@@ -73,6 +73,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 private theorem norm_toLp_pos_of_ne_zero {Ω : Set E} {s : ℝ} {A : E → E}
     {u : MagneticFracDirichlet Ω s A} (hu : u ≠ 0) : 0 < ‖u.toLp‖ :=
   norm_pos_iff.mpr fun h0 ↦ hu (toLp_injective (h0.trans toLp_zero.symm))
+
 private theorem ofReal_lp_norm_sq_eq {F : Type*} [NormedAddCommGroup F]
     (g : Lp F 2 (volume : Measure E)) : ENNReal.ofReal (‖g‖ ^ 2) = ∫⁻ x : E, ‖g x‖ₑ ^ 2 := by
   have heq : eLpNorm g 2 (volume : Measure E) ^ 2 = ∫⁻ x : E, ‖g x‖ₑ ^ 2 := by
@@ -99,6 +100,7 @@ theorem firstEigenvalue_def (Ω : Set E) (s : ℝ) (A : E → E) :
     firstEigenvalue Ω s A =
       sInf ((fun u : MagneticFracDirichlet Ω s A ↦ ‖u‖ ^ 2 / ‖u.toLp‖ ^ 2) '' {u | u ≠ 0}) := by
   rfl
+
 private theorem bddBelow_rayleigh (Ω : Set E) (s : ℝ) (A : E → E) :
     BddBelow ((fun u : MagneticFracDirichlet Ω s A ↦ ‖u‖ ^ 2 / ‖u.toLp‖ ^ 2) '' {u | u ≠ 0}) :=
   ⟨0, by rintro _ ⟨u, -, rfl⟩; positivity⟩
@@ -174,6 +176,7 @@ private theorem norm_compLp_le_of_opNorm_le_one (L : ℂ →L[ℝ] ℝ) (hL : �
   refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_mono_ae (Lp.aestronglyMeasurable _) ?_)
   filter_upwards [L.coeFn_compLp f] with x hx
   rw [hx]; exact (L.le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) hL)
+
 private theorem memLp_magneticDiffFun_of_lintegral_lt_top {s : ℝ} {A : E → E}
     (hA : PaperLib.MeasureTheory.LocallyEssBounded A volume) {f : Lp ℂ 2 (volume : Measure E)}
     (hlt : (∫⁻ p : E × E,
@@ -198,6 +201,7 @@ private theorem memLp_magneticDiffFun_of_lintegral_lt_top {s : ℝ} {A : E → E
         ← ENNReal.ofReal_mul hden.le, mul_div_cancel₀ _ hden.ne',
         ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
   simp_rw [hpt]; exact ENNReal.rpow_lt_top_of_nonneg (by positivity) hlt.ne
+
 private theorem lintegral_zeroPot_shift_eq {s : ℝ} {η : E → ℂ} (hη_meas : Measurable η)
     (v : E) {g : Lp ℂ 2 (volume : Measure E)} (hg : (g : E → ℂ) =ᵐ[volume] fun x ↦ η (x - v)) :
     (∫⁻ p : E × E,
@@ -226,6 +230,7 @@ private theorem ae_prod_ne :
     ∀ᵐ p : E × E ∂((volume : Measure E).prod (volume : Measure E)), p.1 ≠ p.2 := by
   have h0 : ∀ᵐ h : E ∂(volume : Measure E), h ≠ 0 := by rw [ae_iff]; simp
   simpa [sub_ne_zero] using (quasiMeasurePreserving_sub (volume : Measure E) volume).ae h0
+
 private theorem two_mul_add_enorm_sq {z w : ℂ} :
     ‖z + w‖ₑ ^ 2 ≤ 2 * ‖z‖ₑ ^ 2 + 2 * ‖w‖ₑ ^ 2 := by
   rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm,
@@ -236,6 +241,7 @@ private theorem two_mul_add_enorm_sq {z w : ℂ} :
   refine ENNReal.ofReal_le_ofReal ?_
   have h := norm_add_le z w
   nlinarith [sq_nonneg (‖z‖ - ‖w‖), norm_nonneg z, norm_nonneg w, norm_nonneg (z + w)]
+
 private theorem lintegral_phase_diff_on_ball_prod_le {Ω : Set E} {s : ℝ} {A : E → E}
     (hs₁ : s < 1) (hΩ : Bornology.IsBounded Ω)
     (hA : PaperLib.MeasureTheory.LocallyEssBounded A volume) :
@@ -325,6 +331,7 @@ private theorem lintegral_phase_diff_on_ball_prod_le {Ω : Set E} {s : ℝ} {A :
         mul_le_mul_of_nonneg_left hton zero_le
     _ = ENNReal.ofReal (M ^ 2 * I₀) * ENNReal.ofReal (‖f‖ ^ 2) := by
         rw [← ofReal_lp_norm_sq_eq f, ← mul_assoc, ← ENNReal.ofReal_mul (sq_nonneg M)]
+
 private theorem lintegral_mag_nonmag_both {Ω : Set E} {s : ℝ} {A : E → E}
     (hs₁ : s < 1) (hΩ : Bornology.IsBounded Ω)
     (hA : PaperLib.MeasureTheory.LocallyEssBounded A volume) :
@@ -413,6 +420,7 @@ private theorem lintegral_mag_nonmag_both {Ω : Set E} {s : ℝ} {A : E → E}
       f p.1 - magneticPhase A p.1 p.2 * f p.2 by ring] at htri
     simp only [D, div_eq_mul_inv]
     exact (mul_le_mul_of_nonneg_right htri zero_le).trans_eq (by ring)
+
 private theorem gagliardoLIntegral_eq_lintegral_div (s : ℝ)
     (v : Lp ℝ 2 (volume : Measure E)) :
     RealFracSobolev.gagliardoLIntegral s v =
@@ -450,6 +458,7 @@ private theorem gagliardoLIntegral_eq_lintegral_div (s : ℝ)
           ∂((volume : Measure E).prod (volume : Measure E)) := (lintegral_prod _ hm_prod).symm
     _ = _ := lintegral_congr fun p ↦ by
           rw [div_eq_mul_inv, mul_comm _ (‖p.1 - p.2‖ₑ ^ α)⁻¹, ← ENNReal.rpow_neg]
+
 private theorem mem_sobolev_of_gagliardoLIntegral_lt_top {s : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1)
     {v : Lp ℝ 2 (volume : Measure E)} (hgag : RealFracSobolev.gagliardoLIntegral s v < ⊤) :
     TemperedDistribution.MemSobolev s 2
@@ -477,6 +486,7 @@ private theorem mem_sobolev_of_gagliardoLIntegral_lt_top {s : ℝ} (hs₀ : 0 < 
       ← ENNReal.ofReal_pow (Real.rpow_nonneg (by positivity) s), ← Real.rpow_natCast,
       ← Real.rpow_mul (by positivity), Nat.cast_ofNat, mul_comm s 2]
   simp_rw [hpt]; exact ENNReal.rpow_lt_top_of_nonneg (by positivity) hfour_lt.ne
+
 private theorem exists_nonmag_gagliardo_bound {Ω : Set E} {s : ℝ} {A : E → E}
     (hs₀ : 0 < s) (hs₁ : s < 1) (hΩ : Bornology.IsBounded Ω)
     (hA : PaperLib.MeasureTheory.LocallyEssBounded A volume) :
@@ -496,6 +506,7 @@ private theorem exists_nonmag_gagliardo_bound {Ω : Set E} {s : ℝ} {A : E → 
         rw [ENNReal.ofReal_mul hCP_pos.le, ← mul_assoc, ← ENNReal.ofReal_mul hK_nn,
           show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, ← add_mul,
           ← ENNReal.ofReal_add zero_le_two (mul_nonneg hK_nn hCP_pos.le)]
+
 private theorem gagliardoLIntegral_compLp_le {Ω : Set E} {s : ℝ} {A : E → E}
     (L : ℂ →L[ℝ] ℝ) (hL : ‖L‖ ≤ 1) (u : MagneticFracDirichlet Ω s A) :
     RealFracSobolev.gagliardoLIntegral s (L.compLp u.toLp) ≤
@@ -820,6 +831,7 @@ theorem nontrivial_of_two_mul_lt_finrank {s : ℝ} (hs₀ : 0 < s)
     have hreal : (0 : ℝ) < (Module.finrank ℝ E : ℝ) := by linarith
     exact_mod_cast hreal
   exact Module.nontrivial_of_finrank_pos hpos
+
 private theorem tendsto_eLpNorm_ball_of_weak_real {s r : ℝ} (hs₀ : 0 < s)
     (hN : 2 * s < (Module.finrank ℝ E : ℝ)) (hr2 : 2 ≤ r) (hr_lt : r < RealFracSobolev.critExp E s)
     (R : ℝ) {w : ℕ → RealFracSobolev E s} {w₀ : RealFracSobolev E s}
@@ -857,6 +869,7 @@ private theorem tendsto_eLpNorm_ball_of_weak_real {s r : ℝ} (hs₀ : 0 < s)
       ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ by positivity)]
   rw [eLpNorm_congr_ae hae, ← heq, ← Real.rpow_mul ENNReal.toReal_nonneg,
     mul_inv_cancel₀ hr_pos.ne', Real.rpow_one]
+
 private theorem tsum_lt_top_of_tail_geom {a : ℕ → ℝ≥0∞} (m : ℕ)
     (hhead : ∀ k < m, a k < ⊤) (htail : ∀ k ≥ m, a k ≤ (2⁻¹ : ℝ≥0∞) ^ k) :
     (∑' k : ℕ, a k) < ⊤ := by
@@ -937,6 +950,7 @@ private theorem exists_eLpNorm_restrict_le_mul_norm {Ω : Set E} {s q : ℝ} {A 
         gcongr; exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hcrit_bound
     _ = ENNReal.ofReal (C₀ * fac) * ENNReal.ofReal ‖u‖ := by
         rw [ENNReal.ofReal_mul hC₀_pos.le]; ring
+
 private theorem memLp_restrict_of_le_critExp {Ω : Set E} {s q : ℝ} {A : E → E}
     (hs₀ : 0 < s) (hs₁ : s < 1) (hN : 2 * s < (Module.finrank ℝ E : ℝ))
     (hΩ : Bornology.IsBounded Ω) (hq1 : 1 ≤ q) (hq : q ≤ RealFracSobolev.critExp E s)
@@ -989,6 +1003,7 @@ theorem coeFn_toLpQCLM {Ω : Set E} {s q : ℝ} {A : E → E}
     (hq : q ≤ RealFracSobolev.critExp E s) (u : MagneticFracDirichlet Ω s A) :
     toLpQCLM hs₀ hs₁ hN hΩ hq u =ᵐ[(volume : Measure E).restrict Ω] u.toLp :=
   (memLp_restrict_of_le_critExp hs₀ hs₁ hN hΩ (ENNReal.one_le_ofReal.mp Fact.out) hq u).coeFn_toLp
+
 private theorem tendsto_toWeakSpace_of_tendsto_inner {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {u : ℕ → H} {v : H}
     (h : ∀ z : H, Tendsto (fun k ↦ ⟪z, u k⟫_ℝ) atTop (𝓝 ⟪z, v⟫_ℝ)) :
@@ -1088,6 +1103,7 @@ theorem tendsto_toLpQCLM_of_weak {Ω : Set E} {s q : ℝ} {A : E → E}
   rw [tendsto_iff_norm_sub_tendsto_zero]
   exact squeeze_zero (fun _ ↦ norm_nonneg _) hle
     (by simpa only [add_zero, mul_zero] using (hre_norm.add him_norm).const_mul fac)
+
 private theorem isCompactOperator_of_weak_to_strong {H F : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] [NormedAddCommGroup F] [NormedSpace ℝ F]
     {J : H →L[ℝ] F}
@@ -1136,6 +1152,7 @@ theorem isCompactOperator_toLpQCLM {Ω : Set E} {s q : ℝ} {A : E → E}
     tendsto_toLpQCLM_of_weak hs₀ hs₁ hN hΩ hA hq fun z ↦ ?_
   simpa only [innerSL_apply_apply] using
     (tendsto_toWeakSpace_iff_forall_eval_tendsto.mp hw) (innerSL ℝ z)
+
 private theorem eLpNorm_tsum_le_tsum_eLpNorm {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {p : ℝ≥0∞} (hp : 1 ≤ p) {g : ℕ → α → ℝ≥0∞} (hg : ∀ k, AEMeasurable (g k) μ) :
     eLpNorm (fun x ↦ ∑' k : ℕ, g k x) p μ ≤ ∑' k : ℕ, eLpNorm (g k) p μ := by

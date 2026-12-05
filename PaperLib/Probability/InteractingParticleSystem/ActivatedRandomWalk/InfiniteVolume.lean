@@ -72,14 +72,17 @@ variable {d : ℕ}
 noncomputable def infiniteFlatOdometer (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ)
     (ω : ARWStack (Fin d → ℤ)) (x : Fin d → ℤ) : ℕ∞ :=
   ⨆ N : ℕ, leastActionFlatOdometer (latticeBox d N) (initConfig η₀) ω x
+
 /-- Definitional expansion of `infiniteFlatOdometer`. -/
 theorem infiniteFlatOdometer_def (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ))
     (x : Fin d → ℤ) : infiniteFlatOdometer d η₀ ω x =
       ⨆ N : ℕ, leastActionFlatOdometer (latticeBox d N) (initConfig η₀) ω x := rfl
+
 /-- Infinite-volume movement odometer on `ℤ^d` as the supremum of finite-box move odometers. -/
 noncomputable def infiniteMoveOdometer (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ)
     (ω : ARWStack (Fin d → ℤ)) (x : Fin d → ℤ) : ℕ∞ :=
   ⨆ N : ℕ, leastActionMoveOdometer (latticeBox d N) (initConfig η₀) ω x
+
 /-- Definitional expansion of `infiniteMoveOdometer`. -/
 theorem infiniteMoveOdometer_def (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ))
     (x : Fin d → ℤ) : infiniteMoveOdometer d η₀ ω x =
@@ -522,12 +525,15 @@ variable {d : ℕ}
 /-- The pair `(η₀, ω)` stays active on `ℤ^d` if every site has infinite movement odometer. -/
 def StaysActive (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ)) : Prop :=
   ∀ x : Fin d → ℤ, infiniteMoveOdometer d η₀ ω x = ⊤
+
 /-- Logical characterization of `StaysActive`. -/
 theorem staysActive_iff (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ)) :
     StaysActive d η₀ ω ↔ ∀ x : Fin d → ℤ, infiniteMoveOdometer d η₀ ω x = ⊤ := Iff.rfl
+
 /-- The pair `(η₀, ω)` fixates locally on `ℤ^d` if every site has finite movement odometer. -/
 def FixatesLocally (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ)) : Prop :=
   ∀ x : Fin d → ℤ, infiniteMoveOdometer d η₀ ω x < ⊤
+
 /-- Logical characterization of `FixatesLocally`. -/
 theorem fixatesLocally_iff (d : ℕ) (η₀ : (Fin d → ℤ) → ℕ) (ω : ARWStack (Fin d → ℤ)) :
     FixatesLocally d η₀ ω ↔ ∀ x : Fin d → ℤ, infiniteMoveOdometer d η₀ ω x < ⊤ := Iff.rfl
@@ -860,6 +866,7 @@ variable {d : ℕ}
 /-- Diagonal spatial lattice shift on `((Fin d → ℤ) → ℕ) × ARWStack (Fin d → ℤ)`. -/
 def arwProdShift (h : Fin d → ℤ) (q : ((Fin d → ℤ) → ℕ) × ARWStack (Fin d → ℤ)) :
     ((Fin d → ℤ) → ℕ) × ARWStack (Fin d → ℤ) := (latticeShift h q.1, arwLatticeShift h q.2)
+
 /-- Componentwise evaluation of `arwProdShift`. -/
 @[simp] theorem arwProdShift_apply (h : Fin d → ℤ) (η : (Fin d → ℤ) → ℕ)
     (ω : ARWStack (Fin d → ℤ)) :
@@ -973,6 +980,7 @@ theorem staysActive_ae_iff_origin_eq_top_ae [NeZero d] {ν : Measure ((Fin d →
 def IsErgodicInitialLawOfDensity (d : ℕ) (ν : Measure ((Fin d → ℤ) → ℕ)) (ζ : ℝ) : Prop :=
   IsErgodicLatticeShift d ν ∧ Integrable (fun η : (Fin d → ℤ) → ℕ ↦ (η 0 : ℝ)) ν ∧
     ∫ η, (η 0 : ℝ) ∂ν = ζ
+
 /-- Logical characterization of `IsErgodicInitialLawOfDensity`. -/
 theorem isErgodicInitialLawOfDensity_iff (d : ℕ) (ν : Measure ((Fin d → ℤ) → ℕ)) (ζ : ℝ) :
     IsErgodicInitialLawOfDensity d ν ζ ↔
@@ -1082,12 +1090,14 @@ noncomputable def arwCriticalDensity (d : ℕ) (lam : ℝ) : ℝ :=
   sInf {ρ : ℝ | 0 ≤ ρ ∧ ∀ (ν : Measure ((Fin d → ℤ) → ℕ)) (ζ : ℝ),
     IsErgodicInitialLawOfDensity d ν ζ → ρ < ζ →
       ∀ᵐ q ∂ν.prod (arwStackMeasure (latticeNeighbors d) lam), StaysActive d q.1 q.2}
+
 /-- Definitional expansion of `arwCriticalDensity`. -/
 theorem arwCriticalDensity_def (d : ℕ) (lam : ℝ) :
     arwCriticalDensity d lam =
       sInf {ρ : ℝ | 0 ≤ ρ ∧ ∀ (ν : Measure ((Fin d → ℤ) → ℕ)) (ζ : ℝ),
         IsErgodicInitialLawOfDensity d ν ζ → ρ < ζ →
           ∀ᵐ q ∂ν.prod (arwStackMeasure (latticeNeighbors d) lam), StaysActive d q.1 q.2} := rfl
+
 /-- The ARW critical density is always nonnegative. -/
 theorem arwCriticalDensity_nonneg (d : ℕ) (lam : ℝ) : 0 ≤ arwCriticalDensity d lam :=
   Real.sInf_nonneg fun _ h ↦ h.1

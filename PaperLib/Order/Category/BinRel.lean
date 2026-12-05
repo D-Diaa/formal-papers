@@ -76,19 +76,29 @@ def HasRightBounds : Prop := ∀ b : α, ∃ a : α, r b a
 def HasLeftBounds : Prop := ∀ b : α, ∃ a : α, r a b
 
 lemma hasMaximum_def : HasMaximum r = (∃ a : α, ∀ b : α, r b a) := rfl
+
 @[simp, grind =] lemma hasMaximum_iff : HasMaximum r ↔ ∃ a : α, ∀ b : α, r b a := Iff.rfl
+
 lemma hasMinimum_def : HasMinimum r = (∃ a : α, ∀ b : α, r a b) := rfl
+
 @[simp, grind =] lemma hasMinimum_iff : HasMinimum r ↔ ∃ a : α, ∀ b : α, r a b := Iff.rfl
+
 lemma hasRightBounds_def : HasRightBounds r = (∀ b : α, ∃ a : α, r b a) := rfl
+
 @[simp, grind =] lemma hasRightBounds_iff : HasRightBounds r ↔ ∀ b : α, ∃ a : α, r b a := Iff.rfl
+
 lemma hasLeftBounds_def : HasLeftBounds r = (∀ b : α, ∃ a : α, r a b) := rfl
+
 @[simp, grind =] lemma hasLeftBounds_iff : HasLeftBounds r ↔ ∀ b : α, ∃ a : α, r a b := Iff.rfl
 
 lemma HasMaximum.hasRightBounds {r : α → α → Prop} (h : HasMaximum r) : HasRightBounds r :=
   let ⟨a, ha⟩ := h; fun b ↦ ⟨a, ha b⟩
+
 lemma HasMinimum.hasLeftBounds {r : α → α → Prop} (h : HasMinimum r) : HasLeftBounds r :=
   let ⟨a, ha⟩ := h; fun b ↦ ⟨a, ha b⟩
+
 lemma hasMaximum_swap_iff : HasMaximum (Function.swap r) ↔ HasMinimum r := Iff.rfl
+
 lemma hasRightBounds_swap_iff : HasRightBounds (Function.swap r) ↔ HasLeftBounds r :=
   Iff.rfl
 
@@ -101,24 +111,28 @@ variable {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
 lemma HasMaximum.of_relIso (e : r ≃r s) (h : HasMaximum r) : HasMaximum s := by
   obtain ⟨a, ha⟩ := h
   exact ⟨e a, fun b ↦ by rw [← e.apply_symm_apply b, e.map_rel_iff]; exact ha (e.symm b)⟩
+
 lemma hasMaximum_congr (e : r ≃r s) : HasMaximum r ↔ HasMaximum s :=
   ⟨fun h ↦ h.of_relIso e, fun h ↦ h.of_relIso e.symm⟩
 
 lemma HasMinimum.of_relIso (e : r ≃r s) (h : HasMinimum r) : HasMinimum s := by
   obtain ⟨a, ha⟩ := h
   exact ⟨e a, fun b ↦ by rw [← e.apply_symm_apply b, e.map_rel_iff]; exact ha (e.symm b)⟩
+
 lemma hasMinimum_congr (e : r ≃r s) : HasMinimum r ↔ HasMinimum s :=
   ⟨fun h ↦ h.of_relIso e, fun h ↦ h.of_relIso e.symm⟩
 
 lemma HasRightBounds.of_relIso (e : r ≃r s) (h : HasRightBounds r) : HasRightBounds s := fun b ↦ by
   obtain ⟨a, ha⟩ := h (e.symm b)
   exact ⟨e a, by rw [← e.apply_symm_apply b, e.map_rel_iff]; exact ha⟩
+
 lemma hasRightBounds_congr (e : r ≃r s) : HasRightBounds r ↔ HasRightBounds s :=
   ⟨fun h ↦ h.of_relIso e, fun h ↦ h.of_relIso e.symm⟩
 
 lemma HasLeftBounds.of_relIso (e : r ≃r s) (h : HasLeftBounds r) : HasLeftBounds s := fun b ↦ by
   obtain ⟨a, ha⟩ := h (e.symm b)
   exact ⟨e a, by rw [← e.apply_symm_apply b, e.map_rel_iff]; exact ha⟩
+
 lemma hasLeftBounds_congr (e : r ≃r s) : HasLeftBounds r ↔ HasLeftBounds s :=
   ⟨fun h ↦ h.of_relIso e, fun h ↦ h.of_relIso e.symm⟩
 
@@ -147,6 +161,7 @@ attribute [coe] BinRelCat.carrier
 
 /-- The carrier coercion of `BinRelCat.of α r` is `α`. -/
 lemma coe_of (α : Type u) (r : α → α → Prop) : (of α r : Type u) = α := rfl
+
 @[simp] lemma rel_of (α : Type u) (r : α → α → Prop) : (of α r).rel = r := rfl
 
 /-- Morphisms in `BinRelCat` wrap relation homomorphisms `X.rel →r Y.rel`. -/
@@ -177,26 +192,35 @@ abbrev ofHom {X Y : Type u} {r : X → X → Prop} {s : Y → Y → Prop} (f : r
 
 lemma coe_ofHom {X Y : Type u} {r : X → X → Prop} {s : Y → Y → Prop} (f : r →r s) :
     ((ofHom f : of X r ⟶ of Y s) : X → Y) = f := rfl
+
 @[simp, grind =] lemma ofHom_apply {X Y : Type u} {r : X → X → Prop} {s : Y → Y → Prop}
     (f : r →r s) (x : X) : ofHom f x = f x := rfl
 
 /-- Two morphisms in `BinRelCat` are equal if they agree pointwise on the carrier. -/
 @[ext] lemma ext {X Y : BinRelCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 /-- Two morphisms in `BinRelCat` are equal if their underlying `RelHom`s are equal. -/
 @[ext] lemma hom_ext {X Y : BinRelCat.{u}} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
 
 @[simp] lemma hom_id {X : BinRelCat.{u}} : (𝟙 X : X ⟶ X).hom = RelHom.id X.rel := rfl
+
 lemma id_apply (X : BinRelCat.{u}) (x : X) : (𝟙 X : X ⟶ X) x = x := rfl
+
 @[simp] lemma hom_comp {X Y Z : BinRelCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 lemma comp_apply {X Y Z : BinRelCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (x : X) :
     (f ≫ g) x = g (f x) := rfl
+
 @[simp] lemma ofHom_id {X : Type u} {r : X → X → Prop} : ofHom (RelHom.id r) = 𝟙 (of X r) := rfl
+
 @[simp] lemma ofHom_comp {X Y Z : Type u} {r : X → X → Prop} {s : Y → Y → Prop} {t : Z → Z → Prop}
     (f : r →r s) (g : s →r t) : ofHom (g.comp f) = ofHom f ≫ ofHom g := rfl
+
 lemma inv_hom_apply {X Y : BinRelCat.{u}} (e : X ≅ Y) (x : X) : e.inv (e.hom x) = x := by simp
+
 lemma hom_inv_apply {X Y : BinRelCat.{u}} (e : X ≅ Y) (y : Y) : e.hom (e.inv y) = y := by simp
 
 /-- Default inhabitant of `BinRelCat`, given by `PUnit` with the everywhere-true relation. -/
@@ -212,6 +236,7 @@ def Iso.mk {X Y : BinRelCat.{u}} (e : X.rel ≃r Y.rel) : X ≅ Y where
 
 @[simp, grind =] lemma Iso.mk_hom_apply {X Y : BinRelCat.{u}} (e : X.rel ≃r Y.rel) (x : X) :
     (Iso.mk e).hom x = e x := rfl
+
 @[simp, grind =] lemma Iso.mk_inv_apply {X Y : BinRelCat.{u}} (e : X.rel ≃r Y.rel) (y : Y) :
     (Iso.mk e).inv y = e.symm y := rfl
 
@@ -228,6 +253,7 @@ def RelIsoOfIso {X Y : BinRelCat.{u}} (e : X ≅ Y) : X.rel ≃r Y.rel where
 
 @[simp] lemma RelIsoOfIso_isoMk {X Y : BinRelCat.{u}} (e : X.rel ≃r Y.rel) :
     RelIsoOfIso (Iso.mk e) = e := RelIso.ext fun _ ↦ rfl
+
 @[simp] lemma isoMk_relIsoOfIso {X Y : BinRelCat.{u}} (e : X ≅ Y) :
     Iso.mk (RelIsoOfIso e) = e := CategoryTheory.Iso.ext (ext fun _ ↦ rfl)
 
@@ -244,47 +270,73 @@ variable (X : BinRelCat.{u})
 
 /-- A `BinRelCat` object is reflexive if its relation satisfies `Std.Refl`. -/
 def IsReflexive : Prop := Std.Refl X.rel
+
 /-- A `BinRelCat` object is transitive if its relation satisfies `IsTrans`. -/
 def IsTransitive : Prop := IsTrans X X.rel
+
 /-- A `BinRelCat` object is symmetric if its relation satisfies `Std.Symm`. -/
 def IsSymmetric : Prop := Std.Symm X.rel
+
 /-- A `BinRelCat` object is antisymmetric if its relation satisfies `Std.Antisymm`. -/
 def IsAntisymmetric : Prop := Std.Antisymm X.rel
+
 /-- A `BinRelCat` object has a maximum if its relation satisfies `Rel.HasMaximum`. -/
 def HasMaximum : Prop := Rel.HasMaximum X.rel
+
 /-- A `BinRelCat` object has a minimum if its relation satisfies `Rel.HasMinimum`. -/
 def HasMinimum : Prop := Rel.HasMinimum X.rel
+
 /-- A `BinRelCat` object has right bounds if its relation satisfies `Rel.HasRightBounds`. -/
 def HasRightBounds : Prop := Rel.HasRightBounds X.rel
+
 /-- A `BinRelCat` object has left bounds if its relation satisfies `Rel.HasLeftBounds`. -/
 def HasLeftBounds : Prop := Rel.HasLeftBounds X.rel
 
 lemma isReflexive_def : X.IsReflexive = Std.Refl X.rel := rfl
+
 @[simp, grind =] lemma isReflexive_iff : X.IsReflexive ↔ ∀ x : X, X.rel x x :=
   ⟨fun h x ↦ h.refl x, fun h ↦ ⟨h⟩⟩
+
 lemma isReflexive_iff_refl : X.IsReflexive ↔ Std.Refl X.rel := Iff.rfl
+
 lemma isTransitive_def : X.IsTransitive = IsTrans X X.rel := rfl
+
 @[simp, grind =] lemma isTransitive_iff :
     X.IsTransitive ↔ ∀ x y z : X, X.rel x y → X.rel y z → X.rel x z :=
   ⟨fun h ↦ h.trans, fun h ↦ ⟨h⟩⟩
+
 lemma isTransitive_iff_isTrans : X.IsTransitive ↔ IsTrans X X.rel := Iff.rfl
+
 lemma isSymmetric_def : X.IsSymmetric = Std.Symm X.rel := rfl
+
 @[simp, grind =] lemma isSymmetric_iff :
     X.IsSymmetric ↔ ∀ x y : X, X.rel x y → X.rel y x := ⟨fun h ↦ h.symm, fun h ↦ ⟨h⟩⟩
+
 lemma isSymmetric_iff_symm : X.IsSymmetric ↔ Std.Symm X.rel := Iff.rfl
+
 lemma isAntisymmetric_def : X.IsAntisymmetric = Std.Antisymm X.rel := rfl
+
 @[simp, grind =] lemma isAntisymmetric_iff :
     X.IsAntisymmetric ↔ ∀ x y : X, X.rel x y → X.rel y x → x = y :=
   ⟨fun h ↦ h.antisymm, fun h ↦ ⟨h⟩⟩
+
 lemma isAntisymmetric_iff_antisymm : X.IsAntisymmetric ↔ Std.Antisymm X.rel := Iff.rfl
+
 lemma hasMaximum_def : X.HasMaximum = Rel.HasMaximum X.rel := rfl
+
 @[simp, grind =] lemma hasMaximum_iff : X.HasMaximum ↔ ∃ a : X, ∀ b : X, X.rel b a := Iff.rfl
+
 lemma hasMinimum_def : X.HasMinimum = Rel.HasMinimum X.rel := rfl
+
 @[simp, grind =] lemma hasMinimum_iff : X.HasMinimum ↔ ∃ a : X, ∀ b : X, X.rel a b := Iff.rfl
+
 lemma hasRightBounds_def : X.HasRightBounds = Rel.HasRightBounds X.rel := rfl
+
 @[simp, grind =] lemma hasRightBounds_iff : X.HasRightBounds ↔ ∀ b : X, ∃ a : X, X.rel b a :=
   Iff.rfl
+
 lemma hasLeftBounds_def : X.HasLeftBounds = Rel.HasLeftBounds X.rel := rfl
+
 @[simp, grind =] lemma hasLeftBounds_iff : X.HasLeftBounds ↔ ∀ b : X, ∃ a : X, X.rel a b :=
   Iff.rfl
 
@@ -317,18 +369,25 @@ private lemma isAntisymmetric_of_relIso {α β : Type u} {r : α → α → Prop
 
 lemma isReflexive_congr (e : X ≅ Y) : X.IsReflexive ↔ Y.IsReflexive :=
   ⟨isReflexive_of_relIso (RelIsoOfIso e), isReflexive_of_relIso (RelIsoOfIso e).symm⟩
+
 lemma isTransitive_congr (e : X ≅ Y) : X.IsTransitive ↔ Y.IsTransitive :=
   ⟨isTransitive_of_relIso (RelIsoOfIso e), isTransitive_of_relIso (RelIsoOfIso e).symm⟩
+
 lemma isSymmetric_congr (e : X ≅ Y) : X.IsSymmetric ↔ Y.IsSymmetric :=
   ⟨isSymmetric_of_relIso (RelIsoOfIso e), isSymmetric_of_relIso (RelIsoOfIso e).symm⟩
+
 lemma isAntisymmetric_congr (e : X ≅ Y) : X.IsAntisymmetric ↔ Y.IsAntisymmetric :=
   ⟨isAntisymmetric_of_relIso (RelIsoOfIso e), isAntisymmetric_of_relIso (RelIsoOfIso e).symm⟩
+
 lemma hasMaximum_congr (e : X ≅ Y) : X.HasMaximum ↔ Y.HasMaximum :=
   Rel.hasMaximum_congr (RelIsoOfIso e)
+
 lemma hasMinimum_congr (e : X ≅ Y) : X.HasMinimum ↔ Y.HasMinimum :=
   Rel.hasMinimum_congr (RelIsoOfIso e)
+
 lemma hasRightBounds_congr (e : X ≅ Y) : X.HasRightBounds ↔ Y.HasRightBounds :=
   Rel.hasRightBounds_congr (RelIsoOfIso e)
+
 lemma hasLeftBounds_congr (e : X ≅ Y) : X.HasLeftBounds ↔ Y.HasLeftBounds :=
   Rel.hasLeftBounds_congr (RelIsoOfIso e)
 
@@ -364,6 +423,7 @@ instance hasForgetToBinRelCat : HasForget₂ Preord.{u} BinRelCat.{u} where
 
 lemma toBinRelCat_obj_isReflexive (X : Preord.{u}) : (toBinRelCat.obj X).IsReflexive :=
   ⟨fun (a : X) ↦ le_refl a⟩
+
 lemma toBinRelCat_obj_isTransitive (X : Preord.{u}) : (toBinRelCat.obj X).IsTransitive :=
   ⟨fun _ _ _ hab hbc ↦ le_trans (α := X) hab hbc⟩
 
@@ -394,8 +454,10 @@ instance hasForgetToBinRelCat : HasForget₂ PartOrd.{u} BinRelCat.{u} where
 
 lemma toBinRelCat_obj_isReflexive (X : PartOrd.{u}) : (toBinRelCat.obj X).IsReflexive :=
   ⟨fun (a : X) ↦ le_refl a⟩
+
 lemma toBinRelCat_obj_isTransitive (X : PartOrd.{u}) : (toBinRelCat.obj X).IsTransitive :=
   ⟨fun _ _ _ hab hbc ↦ le_trans (α := X) hab hbc⟩
+
 lemma toBinRelCat_obj_isAntisymmetric (X : PartOrd.{u}) : (toBinRelCat.obj X).IsAntisymmetric :=
   ⟨fun _ _ hab hba ↦ le_antisymm (α := X) hab hba⟩
 
@@ -542,6 +604,7 @@ section IsCompletePreorder
 variable {α : Type u} [Preorder α]
 
 lemma isCompletePreorder_def : IsCompletePreorder α = ∀ s : Set α, ∃ b : α, IsLUB s b := rfl
+
 @[simp, grind =] lemma isCompletePreorder_iff :
     IsCompletePreorder α ↔ ∀ s : Set α, ∃ b : α, IsLUB s b := Iff.rfl
 
@@ -645,10 +708,14 @@ instance instOrderHomClass : OrderHomClass (CompletePreordHom α β) α β where
   map_rel f _ _ h := f.monotone' h
 
 @[simp] lemma toFun_eq_coe (f : CompletePreordHom α β) : f.toFun = f := rfl
+
 @[simp] lemma coe_toOrderHom (f : CompletePreordHom α β) : (f.toOrderHom : α → β) = f := rfl
+
 @[ext] lemma ext {f g : CompletePreordHom α β} (h : ∀ a, f a = g a) : f = g := DFunLike.ext f g h
+
 lemma map_isLUB (f : CompletePreordHom α β) {s : Set α} {b : α} (h : IsLUB s b) :
     IsLUB (f '' s) (f b) := f.map_isLUB' h
+
 lemma map_isGLB (f : CompletePreordHom α β) {s : Set α} {d : α} (h : IsGLB s d) :
     IsGLB (f '' s) (f d) := f.map_isGLB' h
 
@@ -664,8 +731,10 @@ protected def comp (g : CompletePreordHom β γ) (f : CompletePreordHom α β) :
 
 @[simp] lemma comp_id (f : CompletePreordHom α β) : f.comp (CompletePreordHom.id α) = f :=
   ext fun _ ↦ rfl
+
 @[simp] lemma id_comp (f : CompletePreordHom α β) : (CompletePreordHom.id β).comp f = f :=
   ext fun _ ↦ rfl
+
 lemma comp_assoc {δ : Type*} [Preorder δ] (f : CompletePreordHom α β)
     (g : CompletePreordHom β γ) (h : CompletePreordHom γ δ) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl
@@ -692,10 +761,13 @@ variable {α β : Type*} [CompleteLattice α] [CompleteLattice β]
 
 @[simp] lemma map_sSup (f : CompletePreordHom α β) (s : Set α) : f (sSup s) = sSup (f '' s) :=
   (f.map_isLUB (isLUB_sSup s)).sSup_eq.symm
+
 @[simp] lemma map_sInf (f : CompletePreordHom α β) (s : Set α) : f (sInf s) = sInf (f '' s) :=
   (f.map_isGLB (isGLB_sInf s)).sInf_eq.symm
+
 @[simp] lemma map_iSup (f : CompletePreordHom α β) {ι : Sort*} (g : ι → α) :
     f (⨆ i, g i) = ⨆ i, f (g i) := by rw [iSup, map_sSup, ← Set.range_comp, iSup]; rfl
+
 @[simp] lemma map_iInf (f : CompletePreordHom α β) {ι : Sort*} (g : ι → α) :
     f (⨅ i, g i) = ⨅ i, f (g i) := by rw [iInf, map_sInf, ← Set.range_comp, iInf]; rfl
 
@@ -762,15 +834,21 @@ abbrev ofHom {X Y : CompletePreordCat.{u}} (f : CompletePreordHom X Y) : X ⟶ Y
 
 @[ext] lemma ext {X Y : CompletePreordCat.{u}} {f g : X ⟶ Y} (w : ∀ x : X, f x = g x) : f = g :=
   ConcreteCategory.hom_ext _ _ w
+
 @[ext] lemma hom_ext {X Y : CompletePreordCat.{u}} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
+
 @[simp] lemma hom_id {X : CompletePreordCat.{u}} :
     (𝟙 X : X ⟶ X).hom = CompletePreordHom.id X := rfl
+
 lemma id_apply (X : CompletePreordCat.{u}) (x : X) : (𝟙 X : X ⟶ X) x = x := rfl
+
 @[simp] lemma hom_comp {X Y Z : CompletePreordCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
+
 lemma comp_apply {X Y Z : CompletePreordCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (x : X) :
     (f ≫ g) x = g (f x) := rfl
+
 @[simp, grind =] lemma ofHom_apply {X Y : CompletePreordCat.{u}} (f : CompletePreordHom X Y)
     (x : X) : ofHom f x = f x := rfl
 
@@ -872,20 +950,25 @@ def completePreordFunctor (R : Type u) : (Type v)ᵒᵖ ⥤ CompletePreordCat.{m
 
 @[simp] lemma completePreordFunctor_obj_carrier (R : Type u) (I : (Type v)ᵒᵖ) :
     ((completePreordFunctor R).obj I : Type (max u v)) = (I.unop → Set R) := rfl
+
 @[simp] lemma completePreordFunctor_map_apply (R : Type u) {I J : (Type v)ᵒᵖ} (f : I ⟶ J)
     (g : I.unop → Set R) : (completePreordFunctor R).map f g = g ∘ f.unop := rfl
+
 lemma completePreordFunctor_map_sSup (R : Type u) {I J : (Type v)ᵒᵖ} (f : I ⟶ J)
     (s : Set (I.unop → Set R)) :
     (completePreordFunctor R).map f (sSup s) = sSup ((completePreordFunctor R).map f '' s) :=
   ((completePreordFunctor R).map f).hom.map_sSup s
+
 lemma completePreordFunctor_map_sInf (R : Type u) {I J : (Type v)ᵒᵖ} (f : I ⟶ J)
     (s : Set (I.unop → Set R)) :
     (completePreordFunctor R).map f (sInf s) = sInf ((completePreordFunctor R).map f '' s) :=
   ((completePreordFunctor R).map f).hom.map_sInf s
+
 lemma completePreordFunctor_map_iSup (R : Type u) {I J : (Type v)ᵒᵖ} (f : I ⟶ J)
     {ι : Sort*} (g : ι → (I.unop → Set R)) :
     (completePreordFunctor R).map f (⨆ k, g k) = ⨆ k, (completePreordFunctor R).map f (g k) :=
   ((completePreordFunctor R).map f).hom.map_iSup g
+
 lemma completePreordFunctor_map_iInf (R : Type u) {I J : (Type v)ᵒᵖ} (f : I ⟶ J)
     {ι : Sort*} (g : ι → (I.unop → Set R)) :
     (completePreordFunctor R).map f (⨅ k, g k) = ⨅ k, (completePreordFunctor R).map f (g k) :=

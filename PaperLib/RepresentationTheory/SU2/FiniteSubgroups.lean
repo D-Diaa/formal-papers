@@ -27,39 +27,60 @@ open MulAction Subgroup
 namespace Quaternion
 section KleinInternal
 private abbrev UQ := unitary ℍ[ℝ]
+
 private noncomputable abbrev Q8 := binaryDihedralUnitarySubgroup 2
+
 private noncomputable abbrev Tst := binaryTetrahedralSubgroup
+
 private noncomputable abbrev Ost := binaryOctahedralSubgroup
+
 private noncomputable abbrev Ist := binaryIcosahedralSubgroup
+
 private noncomputable abbrev octG := octahedralGen
+
 private noncomputable abbrev icoG := icosahedralGen
+
 private noncomputable abbrev cycU := cyclicUnitarySubgroup
+
 private noncomputable abbrev cycG := cyclicUnitaryGenerator
+
 private noncomputable abbrev rot2 := binaryDihedralUnitaryRotation
+
 private abbrev S2 := {v : EuclideanSpace ℝ (Fin 3) // ‖v‖ = 1}
+
 private noncomputable abbrev rotSp := unitSphereRotHom
+
 private noncomputable abbrev rotH (Γ : Subgroup UQ) := Γ.map unitSphereRotHom
+
 private abbrev conjG (Γ : Subgroup UQ) (u : UQ) := Γ.map (MulAut.conj u).toMonoidHom
+
 private abbrev anti := unitSphereAntipode
 
 private lemma unitary_normSq (q : UQ) : normSq (q : ℍ[ℝ]) = 1 :=
   (mem_unitary_iff_normSq_eq_one _).mp q.2
+
 private lemma unitary_conj_val (u q : UQ) :
     ((u * q * u⁻¹ : UQ) : ℍ[ℝ]) = (u : ℍ[ℝ]) * (q : ℍ[ℝ]) * star (u : ℍ[ℝ]) := by
   rw [Submonoid.coe_mul, Submonoid.coe_mul, ← Unitary.star_eq_inv, Unitary.coe_star]
+
 private lemma re_conj_unitary (v u : UQ) : ((v * u * v⁻¹ : UQ) : ℍ[ℝ]).re = (u : ℍ[ℝ]).re := by
   rw [unitary_conj_val, show ((v : ℍ[ℝ]) * (u : ℍ[ℝ]) * star (v : ℍ[ℝ])).re =
     (u : ℍ[ℝ]).re * normSq (v : ℍ[ℝ]) by simp [normSq_def']; ring, unitary_normSq v, mul_one]
+
 private lemma card_map_conj {G : Type*} [Group G] (K : Subgroup G) (u : G) :
     Nat.card (K.map (MulAut.conj u).toMonoidHom) = Nat.card K :=
   Nat.card_congr (MulEquiv.subgroupMap (MulAut.conj u) K).toEquiv.symm
+
 private lemma unitI_mem_Q8 : unitI ∈ Q8 :=
   (show unitI = rot2 2 by ext <;> simp) ▸ binaryDihedralUnitaryRotation_mem 2
+
 private lemma unitK_mem_Q8 : unitK ∈ Q8 :=
   (show unitK = unitI * unitJ by ext <;> simp) ▸
     mul_mem unitI_mem_Q8 (unitJ_mem_binaryDihedralUnitarySubgroup 2)
+
 private lemma conj_neg_unitary (w x : UQ) : w * (-x) * w⁻¹ = -(w * x * w⁻¹) :=
   Subtype.ext (by simp [Unitary.coe_neg])
+
 private lemma conj_Q8_mem_normalizer {s : UQ} (hI : s * unitI * s⁻¹ ∈ Q8)
     (hJ : s * unitJ * s⁻¹ ∈ Q8) : s ∈ Subgroup.normalizer (Q8 : Set UQ) := by
   have hm : Q8.map (MulAut.conj s).toMonoidHom ≤ Q8 := Subgroup.map_le_iff_le_comap.mpr (by
@@ -70,6 +91,7 @@ private lemma conj_Q8_mem_normalizer {s : UQ} (hI : s * unitI * s⁻¹ ∈ Q8)
   have heq := Subgroup.eq_of_le_of_card_ge hm (by rw [card_map_conj])
   refine Subgroup.mem_normalizer_iff.mpr fun q ↦ ⟨fun hq ↦ heq ▸ ⟨q, hq, rfl⟩, fun hq ↦ ?_⟩
   obtain ⟨r, hr, hrq⟩ := heq.symm ▸ hq; exact (MulAut.conj s).injective hrq ▸ hr
+
 private lemma comm_of_sq {G : Type*} [Group G] (hs : ∀ x : G, x ^ 2 = 1) (a b : G) :
     a * b = b * a := by
   have hi (x : G) : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by simpa [sq] using hs x)
@@ -153,6 +175,7 @@ private lemma card_sylow_of_dvd {G : Type*} [Group G] [Finite G] {p k m : ℕ} [
   rw [hc, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero)
     (fun (h0 : m = 0) ↦ hm (h0 ▸ dvd_zero p)), Finsupp.add_apply, hp.factorization_pow,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
+
 private lemma fixed_poles_of_mem_map {Γ : Subgroup UQ} {h : rotH Γ} (hh : h ≠ 1) :
     ∃ N : S2, ∀ q : S2, (h • q : S2) = q ↔ q = N ∨ q = anti N := by
   obtain ⟨u, _, hu⟩ := h.2
@@ -161,14 +184,18 @@ private lemma fixed_poles_of_mem_map {Γ : Subgroup UQ} {h : rotH Γ} (hh : h �
     (fun hm1 ↦ hh (Subtype.ext (by
       rw [← hu, hm1]; exact MonoidHom.mem_ker.mp (mem_ker_unitSphereRotHom.mpr (.inr rfl)))))
   exact ⟨N, fun q ↦ by change h.1 q = q ↔ _; rw [← hu]; exact hN q⟩
+
 private lemma finite_map {G H : Type*} [Group G] [Group H] (f : G →* H) (K : Subgroup G)
     [Finite K] : Finite (K.map f) := Finite.of_surjective _ (f.subgroupMap_surjective K)
+
 private lemma orderOf_prime_ne1 {G : Type*} [Group G] {p : ℕ} (hp : Nat.Prime p)
     {x : G} (hx1 : x ≠ 1) (hd : orderOf x ∣ p) : orderOf x = p :=
   (hp.eq_one_or_self_of_dvd _ hd).resolve_left (mt orderOf_eq_one_iff.mp hx1)
+
 private lemma orderOf_sub_prime {G : Type*} [Group G] {K : Subgroup G} {p : ℕ}
     (hp : Nat.Prime p) (hc : Nat.card K = p) {x : K} (hx : x ≠ 1) : orderOf x.1 = p :=
   Subgroup.orderOf_mk x.1 x.2 ▸ orderOf_prime_ne1 hp hx (hc ▸ orderOf_dvd_natCard x)
+
 private lemma exists_pow_lt_zpowers {G : Type*} [Group G] {g x : G} (hp : 0 < orderOf g)
     (hx : x ∈ Subgroup.zpowers g) : ∃ m < orderOf g, g ^ m = x := by
   obtain ⟨k, hk⟩ : x ∈ (Submonoid.powers g : Set G) :=
@@ -249,21 +276,26 @@ private lemma pole_orbit_diophantine (Γ : Subgroup UQ) [Finite Γ] :
 
 private lemma fin3_eq {a b c : Fin 3} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (i : Fin 3) :
     i = a ∨ i = b ∨ i = c := by decide +revert
+
 private lemma eq_of_fin3_ne {a b c i : Fin 3} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     {f : Fin 3 → ℕ} (hb : f i ≠ f b) (hc : f i ≠ f c) : i = a := by
   rcases fin3_eq hab hac hbc i with rfl | rfl | rfl <;> simp_all
+
 private lemma card_stab_smul {G α : Type*} [Group G] [MulAction G α] (g : G) (x : α) :
     Nat.card (stabilizer G (g • x)) = Nat.card (stabilizer G x) := by
   rw [MulAction.stabilizer_smul_eq_stabilizer_map_conj]; exact card_map_conj _ g
+
 private lemma exists_ne1_card {G : Type*} [Group G] (h : 2 ≤ Nat.card G) : ∃ x : G, x ≠ 1 := by
   by_contra hall; push Not at hall; have : Unique G := ⟨⟨1⟩, hall⟩
   have := Nat.card_unique (α := G); omega
+
 private lemma card2_eq {α : Type*} [Finite α] (hc : Nat.card α = 2) (a b x : α) (hab : a ≠ b) :
     x = a ∨ x = b := by
   by_contra! h; let _ := Fintype.ofFinite α
   have hle := Fintype.card_le_of_injective (fun t : Fin 3 ↦ ![a, b, x] t) fun i j hij ↦ by
     fin_cases i <;> fin_cases j <;> simp_all [Ne.symm]
   rw [Fintype.card_fin, ← Nat.card_eq_fintype_card, hc] at hle; omega
+
 private lemma orderOf_stab_ne1 {Γ : Subgroup UQ} {s : ℕ} {p : Fin s → S2}
     (horb : ∀ q : S2, (∃ h : rotH Γ, h ≠ 1 ∧ (h • q : S2) = q) →
       ∃ i : Fin s, ∃ g : rotH Γ, g • p i = q)
@@ -277,6 +309,7 @@ private lemma orderOf_stab_ne1 {Γ : Subgroup UQ} {s : ℕ} {p : Fin s → S2}
   have ho : orderOf (⟨g⁻¹ * h * g, hm⟩ : stabilizer (rotH Γ) (p i)) = orderOf h := by
     rw [Subgroup.orderOf_mk, show g⁻¹ * h * g = MulAut.conj g⁻¹ h by simp, MulEquiv.orderOf_eq]
   exact ⟨i, ho ▸ orderOf_dvd_natCard _⟩
+
 private lemma orderOf_stab_cases {Γ : Subgroup UQ} [Finite Γ] {p : Fin 3 → S2} {a b c : Fin 3}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (horb : ∀ q : S2, (∃ h : rotH Γ, h ≠ 1 ∧ (h • q : S2) = q) →
@@ -289,6 +322,7 @@ private lemma orderOf_stab_cases {Γ : Subgroup UQ} [Finite Γ] {p : Fin 3 → S
   have := orderOf_pos h; have := mt orderOf_eq_one_iff.mp hh1; refine .inr ⟨by omega, ?_⟩
   rcases fin3_eq hab hac hbc i with rfl | rfl | rfl
   exacts [.inl hd, .inr (.inl hd), .inr (.inr hd)]
+
 private lemma toPerm_ker_bounds {H : Type*} [Group H] [Finite H] (P : Subgroup H)
     (hi : P.index = 3) : let ψ := MulAction.toPermHom H (H ⧸ P)
     ψ.ker ≤ P ∧ Nat.card H ≤ 6 * Nat.card ψ.ker ∧ Nat.card ψ.ker ∣ Nat.card P := by
@@ -548,8 +582,10 @@ private lemma exists_conj_octahedral_case (Γ : Subgroup UQ) [Finite Γ] {p : Fi
 
 private def reChoiceCode : Fin 5 → ℤ × ℤ
   | 0 => (0, 0) | 1 => (2, 0) | 2 => (8, 0) | 3 => (3, -1) | 4 => (3, 1)
+
 private noncomputable def reChoiceVal (i : Fin 5) : ℝ :=
   (((reChoiceCode i).1 : ℝ) + ((reChoiceCode i).2 : ℝ) * Real.sqrt 5) / 8
+
 private lemma re_sq_of_mem_cyclic_ten {u : UQ}
     (hm : ∃ n ∈ ({1, 2, 3, 5} : Set ℕ), ∃ v : UQ,
       u ∈ (cyclicUnitarySubgroup (2 * n)).comap (MulAut.conj v).toMonoidHom) :
@@ -593,6 +629,7 @@ private lemma re_sq_of_mem_cyclic_ten {u : UQ}
       ⟨3, by rw [hc 2 5 (2 * Real.pi / 5) (by push_cast; ring), h3]⟩,
       ⟨3, by rw [hc 3 5 (Real.pi - 2 * Real.pi / 5) (by push_cast; ring), hsub, h3]⟩,
       ⟨4, by rw [hc 4 5 (Real.pi - Real.pi / 5) (by push_cast; ring), hsub, h4]⟩]
+
 private lemma exists_octahedral_conj_eq_icosahedralGen {g : UQ}
     (hre : (g : ℍ[ℝ]).re = (Real.sqrt 5 - 1) / 4)
     (hi : ∃ i : Fin 5, (g : ℍ[ℝ]).imI ^ 2 = reChoiceVal i)

@@ -90,6 +90,7 @@ theorem div_mod_unique {a b q₁ r₁ q₂ r₂ : M}
 /-- Internal Euclidean quotient $a / b$ in `ExpArith M` ($0$ if no quotient exists). -/
 noncomputable def divM (a b : M) : M :=
   by classical exact if h : (∃ q r : M, a = b * q + r ∧ r < b) then Classical.choose h else 0
+
 theorem divM_def (a b : M) :
     divM a b = (by classical exact
       if h : (∃ q r : M, a = b * q + r ∧ r < b) then Classical.choose h else 0) := rfl
@@ -98,6 +99,7 @@ theorem divM_def (a b : M) :
 noncomputable def modM (a b : M) : M :=
   by classical exact
     if h : (∃ q r : M, a = b * q + r ∧ r < b) then Classical.choose (Classical.choose_spec h) else a
+
 theorem modM_def (a b : M) :
     modM a b = (by classical exact
       if h : (∃ q r : M, a = b * q + r ∧ r < b) then Classical.choose (Classical.choose_spec h)
@@ -117,11 +119,13 @@ theorem mul_divM_add_modM {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {a 
     b * divM a b + modM a b = a := by
   obtain ⟨q, r, heq, hr⟩ := exists_div_mod_of_isigma0 hI0 hb
   obtain ⟨hq, hr'⟩ := divM_eq_and_modM_eq heq hr; rw [hq, hr', ← heq]
+
 /-- Remainder bound $\mathrm{modM}\,a\,b < b$ under $\mathsf{I}\Sigma^0_0$. -/
 theorem modM_lt {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {a b : M} (hb : 0 < b) :
     modM a b < b := by
   obtain ⟨q, r, heq, hr⟩ := exists_div_mod_of_isigma0 hI0 hb
   rw [(divM_eq_and_modM_eq heq hr).2]; exact hr
+
 /-- Quotient bound $\mathrm{divM}\,a\,b \le a$ when $b > 0$. -/
 theorem divM_le {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {a b : M} (hb : 0 < b) :
     divM a b ≤ a := by
@@ -133,6 +137,7 @@ theorem divM_le {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) {a b : M} (hb
 
 /-- Internal Cantor pairing $\langle x, y \rangle = \lfloor (x + y)(x + y + 1)/2 \rfloor + y$. -/
 noncomputable def mPair (x y : M) : M := divM ((x + y) * (x + y + 1)) 2 + y
+
 theorem mPair_def (x y : M) : mPair x y = divM ((x + y) * (x + y + 1)) 2 + y := rfl
 
 /-- Every $n(n + 1)$ is even in any `ExpArith` model of $\mathsf{I}\Sigma^0_0$. -/
@@ -232,13 +237,16 @@ theorem exists_mPair_eq {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (p : 
 /-- First projection of internal Cantor pairing. -/
 noncomputable def mUnpair1 (p : M) : M :=
   by classical exact if h : (∃ x y : M, mPair x y = p) then Classical.choose h else 0
+
 theorem mUnpair1_def (p : M) :
     mUnpair1 p = (by classical exact
       if h : (∃ x y : M, mPair x y = p) then Classical.choose h else 0) := rfl
+
 /-- Second projection of internal Cantor pairing. -/
 noncomputable def mUnpair2 (p : M) : M :=
   by classical exact
     if h : (∃ x y : M, mPair x y = p) then Classical.choose (Classical.choose_spec h) else 0
+
 theorem mUnpair2_def (p : M) :
     mUnpair2 p = (by classical exact
       if h : (∃ x y : M, mPair x y = p) then Classical.choose (Classical.choose_spec h)
@@ -250,29 +258,36 @@ theorem mUnpair1_mPair {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x y :
   have hex : ∃ x' y' : M, mPair x' y' = mPair x y := ⟨x, y, rfl⟩
   rw [mUnpair1_def]; split_ifs
   exact (mPair_injective hI0 (Classical.choose_spec (Classical.choose_spec hex))).1
+
 theorem mUnpair2_mPair {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x y : M) :
     mUnpair2 (mPair x y) = y := by
   classical
   have hex : ∃ x' y' : M, mPair x' y' = mPair x y := ⟨x, y, rfl⟩
   rw [mUnpair2_def]; split_ifs
   exact (mPair_injective hI0 (Classical.choose_spec (Classical.choose_spec hex))).2
+
 theorem mPair_mUnpair {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (p : M) :
     mPair (mUnpair1 p) (mUnpair2 p) = p := by
   obtain ⟨x, y, _, _, rfl⟩ := exists_mPair_eq hI0 p
   rw [mUnpair1_mPair hI0, mUnpair2_mPair hI0]
+
 theorem le_mPair_left {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x y : M) : x ≤ mPair x y := by
   obtain ⟨x', y', hx', _, hmp⟩ := exists_mPair_eq hI0 (mPair x y)
   obtain ⟨rfl, _⟩ := mPair_injective hI0 hmp; exact hx'
+
 theorem le_mPair_right {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x y : M) : y ≤ mPair x y := by
   obtain ⟨x', y', _, hy', hmp⟩ := exists_mPair_eq hI0 (mPair x y)
   obtain ⟨_, rfl⟩ := mPair_injective hI0 hmp; exact hy'
 
 /-- Binary bit extraction: the $i$-th binary digit $\lfloor x / 2^i \rfloor \bmod 2$. -/
 noncomputable def bitM (x i : M) : M := modM (divM x (exp2 i)) 2
+
 theorem bitM_def (x i : M) : bitM x i = modM (divM x (exp2 i)) 2 := rfl
+
 /-- Every extracted bit is at most $1$ under $\mathsf{I}\Sigma^0_0$. -/
 theorem bitM_le_one {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x i : M) : bitM x i ≤ 1 :=
   lt_add_one_iff.mp (by rw [one_add_one_eq_two]; exact modM_lt hI0 two_pos)
+
 /-- Every extracted bit is $0$ or $1$ under $\mathsf{I}\Sigma^0_0$. -/
 theorem bitM_eq_zero_or_one {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (x i : M) :
     bitM x i = 0 ∨ bitM x i = 1 := by
@@ -282,14 +297,19 @@ theorem bitM_eq_zero_or_one {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (
 
 /-- Base-$2^k$ finite sequence entry: $\lfloor \mathrm{code} / 2^{k \cdot i} \rfloor \bmod 2^k$. -/
 noncomputable def seqAt (k code i : M) : M := modM (divM code (exp2 (k * i))) (exp2 k)
+
 theorem seqAt_def (k code i : M) : seqAt k code i = modM (divM code (exp2 (k * i))) (exp2 k) := rfl
+
 theorem seqAt_lt {𝒮 : Set (Set M)} (hI0 : ModelsISigma 0 M 𝒮) (k code i : M) :
     seqAt k code i < exp2 k := modM_lt hI0 (exp2_pos k)
+
 theorem seqAt_zero (k i : M) : seqAt k 0 i = 0 := by
   rw [seqAt_def, (divM_eq_and_modM_eq (q := 0) (r := 0) (by simp) (exp2_pos _)).1]
   exact (divM_eq_and_modM_eq (q := 0) (r := 0) (by simp) (exp2_pos _)).2
+
 theorem bitM_eq_seqAt_one (x i : M) : bitM x i = seqAt 1 x i := by
   rw [bitM_def, seqAt_def, one_mul, exp2_one]
+
 theorem bitM_zero (i : M) : bitM 0 i = 0 := by rw [bitM_eq_seqAt_one, seqAt_zero]
 
 /-- Appending an entry $val < 2^k$ at index $n$ to a sequence code $< 2^{k n}$. -/
@@ -330,6 +350,7 @@ end ArithOps
 
 @[simp, grind =] theorem divM_nat {a b : ℕ} (hb : 0 < b) : divM a b = a / b :=
   (divM_eq_and_modM_eq (Nat.div_add_mod a b).symm (Nat.mod_lt a hb)).1
+
 @[simp, grind =] theorem modM_nat {a b : ℕ} (hb : 0 < b) : modM a b = a % b :=
   (divM_eq_and_modM_eq (Nat.div_add_mod a b).symm (Nat.mod_lt a hb)).2
 
@@ -337,8 +358,10 @@ end ArithOps
 def mPairEqFormula {m k : ℕ} (tx ty tp : L2Term m) : L2Formula m k :=
   .eq (.add (.mul (.add tx ty) (.add (.add tx ty) .one)) (.mul (.add .one .one) ty))
     (.mul (.add .one .one) tp)
+
 theorem isSigma0_mPairEqFormula {m k : ℕ} (tx ty tp : L2Term m) :
     (mPairEqFormula (k := k) tx ty tp).IsSigma0 := .eq _ _
+
 theorem holds_mPairEqFormula_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
     (hI0 : ModelsISigma 0 M 𝒮) {m k : ℕ} (tx ty tp : L2Term m) (v : Fin m → M)
     (S : Fin k → Set M) :
@@ -391,9 +414,11 @@ theorem holds_seqAtEqFormula_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
 /-- $\Sigma^0_0$ graph formula for `bitM tx ti = tv`. -/
 def bitMEqFormula {m k : ℕ} (tx ti tv : L2Term m) : L2Formula m k :=
   seqAtEqFormula .one tx ti tv
+
 theorem isSigma0_bitMEqFormula {m k : ℕ} (tx ti tv : L2Term m) :
     (bitMEqFormula (k := k) tx ti tv).IsSigma0 :=
   isSigma0_seqAtEqFormula .one tx ti tv
+
 theorem holds_bitMEqFormula_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
     (hI0 : ModelsISigma 0 M 𝒮) {m k : ℕ} (tx ti tv : L2Term m) (v : Fin m → M)
     (S : Fin k → Set M) :
@@ -468,8 +493,10 @@ end ExpArith
 graph $\{\langle x, f(x) \rangle \mid x \in M\}$ belongs to $\mathcal{S}$. -/
 def IsCodedFun (M : Type*) [ExpArith M] (𝒮 : Set (Set M)) (f : M → M) : Prop :=
   {p : M | ∃ x : M, p = ExpArith.mPair x (f x)} ∈ 𝒮
+
 theorem isCodedFun_def (M : Type*) [ExpArith M] (𝒮 : Set (Set M)) (f : M → M) :
     IsCodedFun M 𝒮 f = ({p : M | ∃ x : M, p = ExpArith.mPair x (f x)} ∈ 𝒮) := rfl
+
 @[simp, grind =] theorem isCodedFun_iff {M : Type*} [ExpArith M] {𝒮 : Set (Set M)}
     {f : M → M} :
     IsCodedFun M 𝒮 f ↔ {p : M | ∃ x : M, p = ExpArith.mPair x (f x)} ∈ 𝒮 := Iff.rfl
@@ -640,6 +667,7 @@ def IsCardMaskTrace {M : Type*} [ExpArith M] (a A c : M) : Prop :=
   c < exp2 ((a + 1) * (a + 1)) ∧
   seqAt (a + 1) c 0 = 0 ∧
   ∀ i < a, seqAt (a + 1) c (i + 1) = seqAt (a + 1) c i + bitM A i
+
 theorem isCardMaskTrace_def {M : Type*} [ExpArith M] (a A c : M) :
     IsCardMaskTrace a A c = (c < exp2 ((a + 1) * (a + 1)) ∧ seqAt (a + 1) c 0 = 0 ∧
       ∀ i < a, seqAt (a + 1) c (i + 1) = seqAt (a + 1) c i + bitM A i) := rfl
@@ -648,6 +676,7 @@ theorem isCardMaskTrace_def {M : Type*} [ExpArith M] (a A c : M) :
 noncomputable def cardMask {M : Type*} [ExpArith M] (a A : M) : M :=
   by classical exact
     if h : ∃ c : M, IsCardMaskTrace a A c then seqAt (a + 1) (Classical.choose h) a else 0
+
 theorem cardMask_def {M : Type*} [ExpArith M] (a A : M) :
     cardMask a A = (by classical exact
       if h : ∃ c : M, IsCardMaskTrace a A c then seqAt (a + 1) (Classical.choose h) a else 0) := rfl

@@ -54,6 +54,7 @@ def IsAnticommutativeMul (A : Type*) [Mul A] [Zero A] : Prop := ∀ x : A, x * x
 
 theorem isAnticommutativeMul_def (A : Type*) [Mul A] [Zero A] :
     IsAnticommutativeMul A = ∀ x : A, x * x = 0 := rfl
+
 @[simp, grind =] theorem isAnticommutativeMul_iff (A : Type*) [Mul A] [Zero A] :
     IsAnticommutativeMul A ↔ ∀ x : A, x * x = 0 := Iff.rfl
 
@@ -78,6 +79,7 @@ def algJacobian {A : Type*} [Add A] [Mul A] (x y z : A) : A :=
 
 theorem algJacobian_def {A : Type*} [Add A] [Mul A] :
     algJacobian (A := A) = fun x y z ↦ (x * y) * z + (y * z) * x + (z * x) * y := rfl
+
 theorem algJacobian_apply {A : Type*} [Add A] [Mul A] (x y z : A) :
     algJacobian x y z = (x * y) * z + (y * z) * x + (z * x) * y := rfl
 
@@ -93,16 +95,21 @@ section SemiringJacobian
 variable {A : Type*} [NonUnitalNonAssocSemiring A]
 @[simp, grind =] theorem algJacobian_zero_left (y z : A) :
     algJacobian (0 : A) y z = 0 := by simp [algJacobian_apply]
+
 @[simp, grind =] theorem algJacobian_zero_middle (x z : A) :
     algJacobian x (0 : A) z = 0 := by simp [algJacobian_apply]
+
 @[simp, grind =] theorem algJacobian_zero_right (x y : A) :
     algJacobian x y (0 : A) = 0 := by simp [algJacobian_apply]
+
 theorem algJacobian_add_left (x₁ x₂ y z : A) :
     algJacobian (x₁ + x₂) y z = algJacobian x₁ y z + algJacobian x₂ y z := by
   simp only [algJacobian_apply, add_mul, mul_add]; abel
+
 theorem algJacobian_add_middle (x y₁ y₂ z : A) :
     algJacobian x (y₁ + y₂) z = algJacobian x y₁ z + algJacobian x y₂ z := by
   simp only [algJacobian_apply, add_mul, mul_add]; abel
+
 theorem algJacobian_add_right (x y z₁ z₂ : A) :
     algJacobian x y (z₁ + z₂) = algJacobian x y z₁ + algJacobian x y z₂ := by
   simp only [algJacobian_apply, add_mul, mul_add]; abel
@@ -114,9 +121,11 @@ variable {R A : Type*} [CommSemiring R] [NonUnitalNonAssocSemiring A] [Module R 
 @[simp, grind =] theorem algJacobian_smul_left (r : R) (x y z : A) :
     algJacobian (r • x) y z = r • algJacobian x y z := by
   simp only [algJacobian_apply, smul_mul_assoc, mul_smul_comm, smul_add]
+
 @[simp, grind =] theorem algJacobian_smul_middle (r : R) (x y z : A) :
     algJacobian x (r • y) z = r • algJacobian x y z := by
   simp only [algJacobian_apply, smul_mul_assoc, mul_smul_comm, smul_add]
+
 @[simp, grind =] theorem algJacobian_smul_right (r : R) (x y z : A) :
     algJacobian x y (r • z) = r • algJacobian x y z := by
   simp only [algJacobian_apply, smul_mul_assoc, mul_smul_comm, smul_add]
@@ -127,9 +136,11 @@ variable {A : Type*} [NonUnitalNonAssocRing A]
 @[simp, grind =] theorem algJacobian_neg_left (x y z : A) :
     algJacobian (-x) y z = -algJacobian x y z := by
   simp only [algJacobian_apply, neg_mul, mul_neg]; abel
+
 @[simp, grind =] theorem algJacobian_neg_middle (x y z : A) :
     algJacobian x (-y) z = -algJacobian x y z := by
   simp only [algJacobian_apply, neg_mul, mul_neg]; abel
+
 @[simp, grind =] theorem algJacobian_neg_right (x y z : A) :
     algJacobian x y (-z) = -algJacobian x y z := by
   simp only [algJacobian_apply, neg_mul, mul_neg]; abel
@@ -172,6 +183,7 @@ def IsLieAlg (A : Type*) [NonUnitalNonAssocRing A] : Prop :=
 
 theorem isLieAlg_def (A : Type*) [NonUnitalNonAssocRing A] :
     IsLieAlg A = (IsAnticommutativeMul A ∧ ∀ x y z : A, algJacobian x y z = 0) := rfl
+
 @[simp, grind =] theorem isLieAlg_iff (A : Type*) [NonUnitalNonAssocRing A] :
     IsLieAlg A ↔ IsAnticommutativeMul A ∧ ∀ x y z : A, algJacobian x y z = 0 := Iff.rfl
 
@@ -183,6 +195,7 @@ def IsMalcevAlg (A : Type*) [NonUnitalNonAssocRing A] : Prop :=
 theorem isMalcevAlg_def (A : Type*) [NonUnitalNonAssocRing A] :
     IsMalcevAlg A =
       (IsAnticommutativeMul A ∧ ∀ x y z : A, algJacobian x y (x * z) = algJacobian x y z * x) := rfl
+
 @[simp, grind =] theorem isMalcevAlg_iff (A : Type*) [NonUnitalNonAssocRing A] :
     IsMalcevAlg A ↔
       IsAnticommutativeMul A ∧ ∀ x y z : A, algJacobian x y (x * z) = algJacobian x y z * x :=
@@ -196,6 +209,7 @@ def IsTortkaraAlg (A : Type*) [NonUnitalNonAssocRing A] : Prop :=
 theorem isTortkaraAlg_def (A : Type*) [NonUnitalNonAssocRing A] :
     IsTortkaraAlg A =
       (IsAnticommutativeMul A ∧ ∀ a b c : A, (a * b) * (c * b) = algJacobian a b c * b) := rfl
+
 @[simp, grind =] theorem isTortkaraAlg_iff (A : Type*) [NonUnitalNonAssocRing A] :
     IsTortkaraAlg A ↔
       IsAnticommutativeMul A ∧ ∀ a b c : A, (a * b) * (c * b) = algJacobian a b c * b := Iff.rfl
@@ -217,21 +231,29 @@ def MulBracket (A : Type*) : Type _ := A
 namespace MulBracket
 /-- Wraps an element of `A` into `MulBracket A`. -/
 def of {A : Type*} (x : A) : MulBracket A := x
+
 /-- Unwraps an element of `MulBracket A` back to `A`. -/
 def val {A : Type*} (x : MulBracket A) : A := x
+
 @[simp, grind =] theorem val_of {A : Type*} (x : A) : val (of x) = x := rfl
+
 @[simp, grind =] theorem of_val {A : Type*} (x : MulBracket A) : of (val x) = x := rfl
+
 /-- Underlying `AddCommGroup` structure on `MulBracket A`. -/
 instance instAddCommGroup {A : Type*} [NonUnitalNonAssocRing A] :
     AddCommGroup (MulBracket A) := inferInstanceAs (AddCommGroup A)
+
 /-- Binary bracket `⁅x, y⁆ = x * y` on `MulBracket A`. -/
 instance instBracket {A : Type*} [NonUnitalNonAssocRing A] :
     Bracket (MulBracket A) (MulBracket A) := ⟨fun x y ↦ of (val x * val y)⟩
+
 /-- Underlying `Module R` structure on `MulBracket A`. -/
 instance instModule {R A : Type*} [CommRing R] [NonUnitalNonAssocRing A] [Module R A] :
     Module R (MulBracket A) := inferInstanceAs (Module R A)
+
 @[simp, grind =] theorem lie_val {A : Type*} [NonUnitalNonAssocRing A] (x y : MulBracket A) :
     val ⁅x, y⁆ = val x * val y := rfl
+
 @[simp, grind =] theorem malcevJacobian_val {A : Type*} [NonUnitalNonAssocRing A]
     (x y z : MulBracket A) : val (malcevJacobian x y z) = algJacobian (val x) (val y) (val z) :=
   rfl
@@ -302,6 +324,7 @@ def IsMetabelianAlg (A : Type*) [Mul A] [Zero A] : Prop :=
 
 theorem isMetabelianAlg_def (A : Type*) [Mul A] [Zero A] :
     IsMetabelianAlg A = ∀ x y z w : A, (x * y) * (z * w) = 0 := rfl
+
 @[simp, grind =] theorem isMetabelianAlg_iff (A : Type*) [Mul A] [Zero A] :
     IsMetabelianAlg A ↔ ∀ x y z w : A, (x * y) * (z * w) = 0 := Iff.rfl
 
@@ -383,6 +406,7 @@ def lowerCentralSubmodule : ℕ → Submodule R A
       mulSubmodule R (lowerCentralSubmodule k) ⊤ ⊔ mulSubmodule R ⊤ (lowerCentralSubmodule k)
 
 @[simp, grind =] theorem lowerCentralSubmodule_zero : lowerCentralSubmodule R A 0 = ⊤ := rfl
+
 theorem lowerCentralSubmodule_succ (k : ℕ) :
     lowerCentralSubmodule R A (k + 1) =
       mulSubmodule R (lowerCentralSubmodule R A k) ⊤ ⊔
@@ -425,6 +449,7 @@ def IsNilpotentAlg : Prop := ∃ m : ℕ, lowerCentralSubmodule R A m = ⊥
 
 theorem isNilpotentAlg_def :
     IsNilpotentAlg R A = ∃ m : ℕ, lowerCentralSubmodule R A m = ⊥ := rfl
+
 @[simp, grind =] theorem isNilpotentAlg_iff :
     IsNilpotentAlg R A ↔ ∃ m : ℕ, lowerCentralSubmodule R A m = ⊥ := Iff.rfl
 end LowerCentral
@@ -815,23 +840,29 @@ def heisenbergMul : (Fin 3 → R) →ₗ[R] (Fin 3 → R) →ₗ[R] (Fin 3 → R
 
 @[simp, grind =] theorem heisenbergMul_apply (x y : Fin 3 → R) (i : Fin 3) :
     heisenbergMul R x y i = match i with | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 - x 1 * y 0 := rfl
+
 /-- The 3-dimensional Heisenberg algebra is anticommutative. -/
 theorem isAnticommutativeMul_heisenberg :
     IsAnticommutativeMul (LinearMap.BilinAlg (heisenbergMul R)) := fun _ ↦ by
   ext i; fin_cases i <;> simp [heisenbergMul_apply]; ring
+
 /-- The 3-dimensional Heisenberg algebra is a Lie algebra. -/
 theorem isLieAlg_heisenberg : IsLieAlg (LinearMap.BilinAlg (heisenbergMul R)) :=
   ⟨isAnticommutativeMul_heisenberg R, fun _ _ _ ↦ by
     ext i; fin_cases i <;> simp [algJacobian_apply, heisenbergMul_apply]⟩
+
 /-- The 3-dimensional Heisenberg algebra is metabelian. -/
 theorem isMetabelianAlg_heisenberg : IsMetabelianAlg (LinearMap.BilinAlg (heisenbergMul R)) :=
   fun _ _ _ _ ↦ by ext i; fin_cases i <;> simp [heisenbergMul_apply]
+
 /-- The 3-dimensional Heisenberg algebra is Tortkara. -/
 theorem isTortkaraAlg_heisenberg : IsTortkaraAlg (LinearMap.BilinAlg (heisenbergMul R)) :=
   (isLieAlg_heisenberg R).isTortkaraAlg_of_isMetabelianAlg (isMetabelianAlg_heisenberg R)
+
 /-- The 3-dimensional Heisenberg algebra is Malcev. -/
 theorem isMalcevAlg_heisenberg : IsMalcevAlg (LinearMap.BilinAlg (heisenbergMul R)) :=
   (isLieAlg_heisenberg R).isMalcevAlg
+
 /-- The 3-dimensional Heisenberg algebra is nilpotent. -/
 theorem isNilpotentAlg_heisenberg : IsNilpotentAlg R (LinearMap.BilinAlg (heisenbergMul R)) :=
   isNilpotentAlg_of_shift R (by omega) (heisenbergMul R) (isAnticommutativeMul_heisenberg R)
@@ -840,6 +871,7 @@ theorem isNilpotentAlg_heisenberg : IsNilpotentAlg R (LinearMap.BilinAlg (heisen
       · rfl
       · rfl
       · simp [heisenbergMul_apply, hx 0 (by omega), hx 1 (by omega)]
+
 /-- Over any nontrivial commutative ring `R`, the Heisenberg algebra has a nonzero product. -/
 theorem exists_mul_ne_zero_heisenberg [Nontrivial R] :
     ∃ x y : LinearMap.BilinAlg (heisenbergMul R), x * y ≠ 0 := by
@@ -865,19 +897,23 @@ def tortkaraNonMalcevMul : (Fin 5 → R) →ₗ[R] (Fin 5 → R) →ₗ[R] (Fin 
     tortkaraNonMalcevMul R x y i = match i with
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 - x 1 * y 0
       | 3 => x 0 * y 2 - x 2 * y 0 | 4 => x 1 * y 3 - x 3 * y 1 := rfl
+
 /-- The 5-dimensional witness `tortkaraNonMalcevMul R` is anticommutative. -/
 theorem isAnticommutativeMul_tortkaraNonMalcev :
     IsAnticommutativeMul (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) := fun _ ↦ by
   ext i; fin_cases i <;> simp [tortkaraNonMalcevMul_apply] <;> ring
+
 /-- The 5-dimensional witness `tortkaraNonMalcevMul R` is metabelian. -/
 theorem isMetabelianAlg_tortkaraNonMalcev :
     IsMetabelianAlg (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) := fun _ _ _ _ ↦ by
   ext i; fin_cases i <;> simp [tortkaraNonMalcevMul_apply]
+
 /-- The 5-dimensional witness `tortkaraNonMalcevMul R` is a Tortkara algebra. -/
 theorem isTortkaraAlg_tortkaraNonMalcev :
     IsTortkaraAlg (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) :=
   ⟨isAnticommutativeMul_tortkaraNonMalcev R, fun _ _ _ ↦ by
     ext i; fin_cases i <;> simp [algJacobian_apply, tortkaraNonMalcevMul_apply]; ring⟩
+
 /-- The 5-dimensional witness `tortkaraNonMalcevMul R` is nilpotent. -/
 theorem isNilpotentAlg_tortkaraNonMalcev :
     IsNilpotentAlg R (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) :=
@@ -890,6 +926,7 @@ theorem isNilpotentAlg_tortkaraNonMalcev :
       · simp [tortkaraNonMalcevMul_apply, hx 0 (by omega), hx 1 (by omega)]
       · simp at hj; simp [tortkaraNonMalcevMul_apply, hx 0 (by omega), hx 2 (by omega)]
       · simp at hj; simp [tortkaraNonMalcevMul_apply, hx 1 (by omega), hx 3 (by omega)]
+
 /-- Over any nontrivial commutative ring `R`, `tortkaraNonMalcevMul R` is not a Malcev algebra. -/
 theorem not_isMalcevAlg_tortkaraNonMalcev [Nontrivial R] :
     ¬ IsMalcevAlg (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) := by
@@ -899,6 +936,7 @@ theorem not_isMalcevAlg_tortkaraNonMalcev [Nontrivial R] :
   simp only [algJacobian_apply, LinearMap.BilinAlg.add_val, LinearMap.BilinAlg.mul_val,
     tortkaraNonMalcevMul_apply, stdBasisVec] at hm
   norm_num at hm
+
 /-- Over any nontrivial commutative ring `R`, `tortkaraNonMalcevMul R` is not a Lie algebra. -/
 theorem not_isLieAlg_tortkaraNonMalcev [Nontrivial R] :
     ¬ IsLieAlg (LinearMap.BilinAlg (tortkaraNonMalcevMul R)) :=
@@ -923,17 +961,21 @@ def lieNonTortkaraMul : (Fin 6 → R) →ₗ[R] (Fin 6 → R) →ₗ[R] (Fin 6 �
       | 0 => 0 | 1 => 0 | 2 => x 0 * y 1 - x 1 * y 0 | 3 => x 0 * y 2 - x 2 * y 0
       | 4 => (x 0 * y 3 - x 3 * y 0) + (x 1 * y 2 - x 2 * y 1)
       | 5 => (x 1 * y 4 - x 4 * y 1) - (x 2 * y 3 - x 3 * y 2) := rfl
+
 /-- The 6-dimensional witness `lieNonTortkaraMul R` is anticommutative. -/
 theorem isAnticommutativeMul_lieNonTortkara :
     IsAnticommutativeMul (LinearMap.BilinAlg (lieNonTortkaraMul R)) := fun _ ↦ by
   ext i; fin_cases i <;> simp [lieNonTortkaraMul_apply] <;> ring
+
 /-- The 6-dimensional witness `lieNonTortkaraMul R` is a Lie algebra. -/
 theorem isLieAlg_lieNonTortkara : IsLieAlg (LinearMap.BilinAlg (lieNonTortkaraMul R)) :=
   ⟨isAnticommutativeMul_lieNonTortkara R, fun _ _ _ ↦ by
     ext i; fin_cases i <;> simp [algJacobian_apply, lieNonTortkaraMul_apply] <;> ring⟩
+
 /-- The 6-dimensional witness `lieNonTortkaraMul R` is a Malcev algebra. -/
 theorem isMalcevAlg_lieNonTortkara : IsMalcevAlg (LinearMap.BilinAlg (lieNonTortkaraMul R)) :=
   (isLieAlg_lieNonTortkara R).isMalcevAlg
+
 /-- The 6-dimensional witness `lieNonTortkaraMul R` is nilpotent. -/
 theorem isNilpotentAlg_lieNonTortkara :
     IsNilpotentAlg R (LinearMap.BilinAlg (lieNonTortkaraMul R)) :=
@@ -949,6 +991,7 @@ theorem isNilpotentAlg_lieNonTortkara :
           hx 2 (by omega), hx 3 (by omega)]
       · simp at hj; simp [lieNonTortkaraMul_apply, hx 1 (by omega), hx 2 (by omega),
           hx 3 (by omega), hx 4 (by omega)]
+
 /-- Over any nontrivial commutative ring `R`, `lieNonTortkaraMul R` is not a Tortkara algebra. -/
 theorem not_isTortkaraAlg_lieNonTortkara [Nontrivial R] :
     ¬ IsTortkaraAlg (LinearMap.BilinAlg (lieNonTortkaraMul R)) := by
@@ -958,6 +1001,7 @@ theorem not_isTortkaraAlg_lieNonTortkara [Nontrivial R] :
   simp only [algJacobian_apply, LinearMap.BilinAlg.add_val, LinearMap.BilinAlg.mul_val,
     lieNonTortkaraMul_apply, stdBasisVec] at ht
   norm_num at ht
+
 /-- Over any nontrivial commutative ring `R`, `lieNonTortkaraMul R` is not metabelian. -/
 theorem not_isMetabelianAlg_lieNonTortkara [Nontrivial R] :
     ¬ IsMetabelianAlg (LinearMap.BilinAlg (lieNonTortkaraMul R)) :=

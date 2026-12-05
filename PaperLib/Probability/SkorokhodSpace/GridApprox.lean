@@ -260,7 +260,9 @@ lemma stepApprox_def (N : ℕ) (x : SkorokhodSpace ℝ) :
     stepApprox N x t = x ((⌊(2 : ℝ) ^ N * (t : ℝ)⌋₊ : ℝ≥0) / (2 : ℝ≥0) ^ N) := rfl
 
 lemma stepApprox_zero (N : ℕ) (x : SkorokhodSpace ℝ) : stepApprox N x 0 = x 0 := by simp
+
 @[simp] lemma stepApprox_const (N : ℕ) (c : ℝ) : stepApprox N (const c) = const c := by ext t; simp
+
 @[simp] lemma stepApprox_zero_path (N : ℕ) : stepApprox N (0 : SkorokhodSpace ℝ) = 0 :=
   stepApprox_const N 0
 
@@ -272,10 +274,13 @@ lemma stepApprox_grid (N k : ℕ) (x : SkorokhodSpace ℝ) :
 
 lemma stepApprox_add (N : ℕ) (x y : SkorokhodSpace ℝ) :
     stepApprox N (x + y) = stepApprox N x + stepApprox N y := by ext t; simp
+
 lemma stepApprox_neg (N : ℕ) (x : SkorokhodSpace ℝ) : stepApprox N (-x) = -stepApprox N x := by
   ext t; simp
+
 lemma stepApprox_sub (N : ℕ) (x y : SkorokhodSpace ℝ) :
     stepApprox N (x - y) = stepApprox N x - stepApprox N y := by ext t; simp
+
 lemma stepApprox_smul (N : ℕ) (c : ℝ) (x : SkorokhodSpace ℝ) :
     stepApprox N (c • x) = c • stepApprox N x := by ext t; simp
 
@@ -287,6 +292,7 @@ noncomputable def stepApproxLinearMap (N : ℕ) : SkorokhodSpace ℝ →ₗ[ℝ]
 
 @[simp] lemma stepApproxLinearMap_apply (N : ℕ) (x : SkorokhodSpace ℝ) :
     stepApproxLinearMap N x = stepApprox N x := rfl
+
 @[simp] lemma stepApprox_idempotent (N : ℕ) (x : SkorokhodSpace ℝ) :
     stepApprox N (stepApprox N x) = stepApprox N x := by ext t; exact stepApprox_grid N _ x
 
@@ -1303,10 +1309,13 @@ def levyPath (hX : IsLevyProcess P X) (ω : Ω) : SkorokhodSpace ℝ :=
 
 lemma levyPath_def (hX : IsLevyProcess P X) (ω : Ω) :
     levyPath hX ω = ⟨fun t : ℝ≥0 ↦ X (t : ℝ) ω, hX.isCadlag ω⟩ := rfl
+
 @[simp, grind =] lemma levyPath_apply (hX : IsLevyProcess P X) (ω : Ω) (t : ℝ≥0) :
     levyPath hX ω t = X (t : ℝ) ω := rfl
+
 lemma levyPath_zero (hX : IsLevyProcess P X) (ω : Ω) : levyPath hX ω 0 = 0 :=
   hX.zero_apply ω
+
 @[fun_prop] theorem measurable_levyPath (hX : IsLevyProcess P X) : Measurable (levyPath hX) :=
   measurable_to_skorokhodSpace fun t ↦ hX.measurable_eval t.2
 

@@ -45,8 +45,10 @@ variable {L : Language.{u, v}}
 def craigTautPow (L : Language.{u, v}) : ℕ → L.Sentence
   | 0 => ⊤
   | n + 1 => craigTautPow L n ⊓ ⊤
+
 @[simp, grind =]
 theorem craigTautPow_zero (L : Language.{u, v}) : craigTautPow L 0 = ⊤ := rfl
+
 @[simp, grind =]
 theorem craigTautPow_succ (L : Language.{u, v}) (n : ℕ) :
     craigTautPow L (n + 1) = craigTautPow L n ⊓ ⊤ := rfl
@@ -82,9 +84,11 @@ private lemma craigTautPow_injective (L : Language.{u, v}) :
 /-- Craig padding `craigPad n φ := craigTautPow L n ⊓ φ`, pairing a sentence `φ` with a witness
 index `n`. -/
 def craigPad {L : Language.{u, v}} (n : ℕ) (φ : L.Sentence) : L.Sentence := craigTautPow L n ⊓ φ
+
 /-- Definitional unfolding of `craigPad`. -/
 theorem craigPad_def {L : Language.{u, v}} (n : ℕ) (φ : L.Sentence) :
     craigPad n φ = craigTautPow L n ⊓ φ := rfl
+
 /-- `craigPad n φ` holds in `M` if and only if `φ` holds in `M`. -/
 @[simp, grind =]
 theorem realize_craigPad_iff {L : Language.{u, v}} (M : Type w) [L.Structure M]
@@ -104,8 +108,10 @@ section CraigCoding
 def craigTautPowCode : ℕ → ℕ
   | 0 => topCode
   | n + 1 => andCode (craigTautPowCode n) topCode
+
 @[simp, grind =]
 theorem craigTautPowCode_zero : craigTautPowCode 0 = topCode := rfl
+
 @[simp, grind =]
 theorem craigTautPowCode_succ (n : ℕ) :
     craigTautPowCode (n + 1) = andCode (craigTautPowCode n) topCode := rfl
@@ -128,8 +134,10 @@ theorem encodeSentence_craigTautPow {L : Language.{0, 0}} [ComputableLanguage L]
 
 /-- Gödel code constructor for `craigPad n φ` given `n` and `encodeSentence φ`. -/
 def craigPadCode (n c : ℕ) : ℕ := andCode (craigTautPowCode n) c
+
 /-- Definitional unfolding of `craigPadCode`. -/
 theorem craigPadCode_def (n c : ℕ) : craigPadCode n c = andCode (craigTautPowCode n) c := rfl
+
 /-- `craigPadCode` is binary primitive recursive. -/
 theorem primrec₂_craigPadCode : Primrec₂ craigPadCode :=
   primrec₂_andCode.comp (primrec_craigTautPowCode.comp Primrec.fst) Primrec.snd
@@ -165,8 +173,10 @@ variable {L : Language.{0, 0}} [ComputableLanguage L]
 
 private noncomputable def craigWitness (T : L.Theory) (hT : T.IsRE) : ℕ → ℕ → Bool :=
   Classical.choose (rePred_iff_exists_primrec₂_bool.mp hT)
+
 private lemma craigWitness_primrec (T : L.Theory) (hT : T.IsRE) : Primrec₂ (craigWitness T hT) :=
   (Classical.choose_spec (rePred_iff_exists_primrec₂_bool.mp hT)).1
+
 private lemma craigWitness_spec (T : L.Theory) (hT : T.IsRE) (c : ℕ) :
     theoryCodes L T c ↔ ∃ n, craigWitness T hT c n = true :=
   (Classical.choose_spec (rePred_iff_exists_primrec₂_bool.mp hT)).2 c
@@ -308,12 +318,15 @@ theorem infinite_symbols_foMorleyize (L : Language.{u, v}) : Infinite L.foMorley
 def lhomFoMorleyize (L : Language.{u, v}) : L →ᴸ L.foMorleyize where
   onFunction _ f := f
   onRelation _ R := Sum.inl R
+
 @[simp, grind =]
 theorem lhomFoMorleyize_onFunction (L : Language.{u, v}) {n : ℕ} (f : L.Functions n) :
     (lhomFoMorleyize L).onFunction f = f := rfl
+
 @[simp, grind =]
 theorem lhomFoMorleyize_onRelation (L : Language.{u, v}) {n : ℕ} (R : L.Relations n) :
     (lhomFoMorleyize L).onRelation R = Sum.inl R := rfl
+
 /-- The canonical inclusion `lhomFoMorleyize L : L →ᴸ L.foMorleyize` is injective on symbols. -/
 theorem lhomFoMorleyize_injective (L : Language.{u, v}) : (lhomFoMorleyize L).Injective :=
   ⟨fun h ↦ h, fun h ↦ Sum.inl_injective h⟩
@@ -325,14 +338,17 @@ def foMorleyExpansion (L : Language.{u, v}) (M : Type w) [L.Structure M] :
     L.foMorleyize.Structure M where
   funMap f x := Structure.funMap (L := L) f x
   RelMap | Sum.inl R, x => Structure.RelMap R x | Sum.inr φ, x => φ.Realize Empty.elim x
+
 @[simp, grind =]
 theorem foMorleyExpansion_funMap (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (f : L.Functions n) (x : Fin n → M) :
     (foMorleyExpansion L M).funMap f x = Structure.funMap (L := L) f x := rfl
+
 @[simp, grind =]
 theorem foMorleyExpansion_relMap_inl (L : Language.{u, v}) (M : Type w) [L.Structure M] {n : ℕ}
     (R : L.Relations n) (x : Fin n → M) :
     (foMorleyExpansion L M).RelMap (Sum.inl R) x ↔ Structure.RelMap R x := Iff.rfl
+
 @[simp, grind =]
 theorem foMorleyExpansion_relMap_foMorleyRel (L : Language.{u, v}) (M : Type w) [L.Structure M]
     {n : ℕ} (φ : L.BoundedFormula Empty n) (x : Fin n → M) :
@@ -388,9 +404,11 @@ inductive IsMorleyizationAxiom (L : Language.{u, v}) : L.foMorleyize.Sentence �
 /-- The inductive `Π₂` Morleyization axiom theory `morleyizationAxioms L`. -/
 def morleyizationAxioms (L : Language.{u, v}) : L.foMorleyize.Theory :=
   {σ | IsMorleyizationAxiom L σ}
+
 /-- Definitional unfolding of `morleyizationAxioms`. -/
 theorem morleyizationAxioms_def (L : Language.{u, v}) :
     morleyizationAxioms L = {σ | IsMorleyizationAxiom L σ} := rfl
+
 @[simp, grind =]
 theorem mem_morleyizationAxioms_iff {L : Language.{u, v}} {σ : L.foMorleyize.Sentence} :
     σ ∈ morleyizationAxioms L ↔ IsMorleyizationAxiom L σ := Iff.rfl
@@ -507,14 +525,17 @@ L.Functions`). -/
 def unFoMorleyizeTerm {L : Language.{u, v}} {α : Type*} : L.foMorleyize.Term α → L.Term α
   | .var a => .var a
   | .func f ts => .func f (fun i ↦ unFoMorleyizeTerm (ts i))
+
 @[simp, grind =]
 theorem unFoMorleyizeTerm_var {L : Language.{u, v}} {α : Type*} (a : α) :
     unFoMorleyizeTerm (Term.var a : L.foMorleyize.Term α) = Term.var a := rfl
+
 @[simp, grind =]
 theorem unFoMorleyizeTerm_func {L : Language.{u, v}} {α : Type*} {n : ℕ}
     (f : L.Functions n) (ts : Fin n → L.foMorleyize.Term α) :
     unFoMorleyizeTerm (Term.func (L := L.foMorleyize) f ts) =
       Term.func f (fun i ↦ unFoMorleyizeTerm (ts i)) := rfl
+
 @[simp, grind =]
 theorem lhomFoMorleyize_onTerm_unFoMorleyizeTerm {L : Language.{u, v}} {α : Type*}
     (t : L.foMorleyize.Term α) : (lhomFoMorleyize L).onTerm (unFoMorleyizeTerm t) = t := by
@@ -580,32 +601,39 @@ def unFoMorleyize {L : Language.{u, v}} :
   | _, .rel (.inr φ) ts => substBoundMorley φ (fun i ↦ unFoMorleyizeTerm (ts i))
   | _, .imp ψ₁ ψ₂ => (unFoMorleyize ψ₁).imp (unFoMorleyize ψ₂)
   | _, .all ψ => (unFoMorleyize ψ).all
+
 @[simp, grind =]
 theorem unFoMorleyize_falsum {L : Language.{u, v}} {k : ℕ} :
     unFoMorleyize (⊥ : L.foMorleyize.BoundedFormula Empty k) = ⊥ := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_equal {L : Language.{u, v}} {k : ℕ}
     (t₁ t₂ : L.foMorleyize.Term (Empty ⊕ Fin k)) :
     unFoMorleyize (BoundedFormula.equal t₁ t₂) =
       BoundedFormula.equal (unFoMorleyizeTerm t₁) (unFoMorleyizeTerm t₂) := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_rel_inl {L : Language.{u, v}} {k n : ℕ} (R : L.Relations n)
     (ts : Fin n → L.foMorleyize.Term (Empty ⊕ Fin k)) :
     unFoMorleyize (BoundedFormula.rel (Sum.inl R : L.foMorleyize.Relations n) ts) =
       BoundedFormula.rel R (fun i ↦ unFoMorleyizeTerm (ts i)) := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_rel_inr {L : Language.{u, v}} {k n : ℕ} (φ : L.BoundedFormula Empty n)
     (ts : Fin n → L.foMorleyize.Term (Empty ⊕ Fin k)) :
     unFoMorleyize (BoundedFormula.rel (foMorleyRel φ) ts) =
       substBoundMorley φ (fun i ↦ unFoMorleyizeTerm (ts i)) := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_imp {L : Language.{u, v}} {k : ℕ}
     (ψ₁ ψ₂ : L.foMorleyize.BoundedFormula Empty k) :
     unFoMorleyize (ψ₁ ⟹ ψ₂) = unFoMorleyize ψ₁ ⟹ unFoMorleyize ψ₂ := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_not {L : Language.{u, v}} {k : ℕ}
     (ψ : L.foMorleyize.BoundedFormula Empty k) :
     unFoMorleyize (∼ψ) = ∼(unFoMorleyize ψ) := rfl
+
 @[simp, grind =]
 theorem unFoMorleyize_all {L : Language.{u, v}} {k : ℕ}
     (ψ : L.foMorleyize.BoundedFormula Empty (k + 1)) :
@@ -657,10 +685,12 @@ section FoMorleyTheory
 relation symbol `foMorleyRel σ` for each sentence `σ ∈ T`. -/
 def foMorleyTheory {L : Language.{u, v}} (T : L.Theory) : L.foMorleyize.Theory :=
   morleyizationAxioms L ∪ {BoundedFormula.rel (foMorleyRel σ) finZeroElim | σ ∈ T}
+
 /-- Definitional unfolding of `foMorleyTheory`. -/
 theorem foMorleyTheory_def {L : Language.{u, v}} (T : L.Theory) :
     foMorleyTheory T =
       morleyizationAxioms L ∪ {BoundedFormula.rel (foMorleyRel σ) finZeroElim | σ ∈ T} := rfl
+
 @[simp, grind =]
 theorem mem_foMorleyTheory_iff {L : Language.{u, v}} (T : L.Theory)
     (ψ : L.foMorleyize.Sentence) :

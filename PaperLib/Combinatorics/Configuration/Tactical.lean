@@ -87,18 +87,22 @@ variable {P L : Type*} [Membership P L]
 lemma PartialLinear.eq_of_ne_point [PartialLinear P L] {p₁ p₂ : P} {l₁ l₂ : L} (hne : p₁ ≠ p₂)
     (h₁₁ : p₁ ∈ l₁) (h₂₁ : p₂ ∈ l₁) (h₁₂ : p₁ ∈ l₂) (h₂₂ : p₂ ∈ l₂) : l₁ = l₂ :=
   (PartialLinear.eq_or_eq h₁₁ h₂₁ h₁₂ h₂₂).resolve_left hne
+
 /-- Two points lying on two distinct lines in a partial linear configuration are equal. -/
 lemma PartialLinear.eq_of_ne_line [PartialLinear P L] {p₁ p₂ : P} {l₁ l₂ : L} (hne : l₁ ≠ l₂)
     (h₁₁ : p₁ ∈ l₁) (h₂₁ : p₂ ∈ l₁) (h₁₂ : p₁ ∈ l₂) (h₂₂ : p₂ ∈ l₂) : p₁ = p₂ :=
   (PartialLinear.eq_or_eq h₁₁ h₂₁ h₁₂ h₂₂).resolve_right hne
+
 /-- Through two distinct points in a partial linear configuration there is at most one line. -/
 lemma PartialLinear.subsingleton_linesThrough [PartialLinear P L] {p₁ p₂ : P} (hne : p₁ ≠ p₂) :
     Subsingleton {l : L // p₁ ∈ l ∧ p₂ ∈ l} :=
   ⟨fun l₁ l₂ ↦ Subtype.ext (PartialLinear.eq_of_ne_point hne l₁.2.1 l₁.2.2 l₂.2.1 l₂.2.2)⟩
+
 /-- On two distinct lines in a partial linear configuration there is at most one common point. -/
 lemma PartialLinear.subsingleton_pointsOn [PartialLinear P L] {l₁ l₂ : L} (hne : l₁ ≠ l₂) :
     Subsingleton {p : P // p ∈ l₁ ∧ p ∈ l₂} :=
   ⟨fun p₁ p₂ ↦ Subtype.ext (PartialLinear.eq_of_ne_line hne p₁.2.1 p₂.2.1 p₁.2.2 p₂.2.2)⟩
+
 /-- Every `Configuration.Nondegenerate` configuration is partial linear. -/
 instance instPartialLinearOfNondegenerate [Nondegenerate P L] : PartialLinear P L where
   eq_or_eq := Nondegenerate.eq_or_eq
@@ -297,6 +301,7 @@ def pointsOnEquiv (e : Iso P₁ L₁ P₂ L₂) (l : L₁) :
 @[simp, grind =] lemma lineCount_eq (e : Iso P₁ L₁ P₂ L₂) (p : P₁) :
     lineCount L₂ (e.pointEquiv p) = lineCount L₁ p :=
   (Nat.card_congr (e.linesThroughEquiv p)).symm
+
 /-- Incidence isomorphisms preserve line degrees (`Configuration.pointCount`). -/
 @[simp, grind =] lemma pointCount_eq (e : Iso P₁ L₁ P₂ L₂) (l : L₁) :
     pointCount P₂ (e.lineEquiv l) = pointCount P₁ l :=
@@ -308,6 +313,7 @@ lemma partialLinear (e : Iso P₁ L₁ P₂ L₂) [PartialLinear P₁ L₁] : Pa
     (PartialLinear.eq_or_eq (e.symm.mem_iff.mpr h₁₁) (e.symm.mem_iff.mpr h₂₁)
       (e.symm.mem_iff.mpr h₁₂) (e.symm.mem_iff.mpr h₂₂)).imp
       (fun hp ↦ e.pointEquiv.symm.injective hp) (fun hl ↦ e.lineEquiv.symm.injective hl)
+
 /-- Partial linearity is invariant under incidence isomorphism. -/
 lemma partialLinear_iff (e : Iso P₁ L₁ P₂ L₂) : PartialLinear P₁ L₁ ↔ PartialLinear P₂ L₂ :=
   ⟨fun h ↦ @partialLinear _ _ _ _ _ _ e h, fun h ↦ @partialLinear _ _ _ _ _ _ e.symm h⟩
@@ -321,6 +327,7 @@ lemma nondegenerate (e : Iso P₁ L₁ P₂ L₂) [Nondegenerate P₁ L₁] : No
     obtain ⟨l, hl⟩ := Nondegenerate.exists_line (L := L₁) (e.pointEquiv.symm p)
     exact ⟨e.lineEquiv l, mt e.mem_lineEquiv_iff.mp hl⟩
   eq_or_eq := e.partialLinear.eq_or_eq
+
 /-- Nondegeneracy is invariant under incidence isomorphism. -/
 lemma nondegenerate_iff (e : Iso P₁ L₁ P₂ L₂) : Nondegenerate P₁ L₁ ↔ Nondegenerate P₂ L₂ :=
   ⟨fun h ↦ @nondegenerate _ _ _ _ _ _ e h, fun h ↦ @nondegenerate _ _ _ _ _ _ e.symm h⟩
@@ -395,40 +402,55 @@ lemma mem_iff (f : Collineation P L) {p : P} {l : L} :
 
 /-- Identity collineation. -/
 instance instOne : One (Collineation P L) := ⟨⟨Iso.refl P L⟩⟩
+
 /-- Composition of collineations (`(f * g) p = f (g p)`). -/
 instance instMul : Mul (Collineation P L) := ⟨fun f g ↦ ⟨g.toIso.trans f.toIso⟩⟩
+
 /-- Inverse collineation. -/
 instance instInv : Inv (Collineation P L) := ⟨fun f ↦ ⟨f.toIso.symm⟩⟩
+
 /-- Division of collineations (`f / g = f * g⁻¹`). -/
 instance instDiv : Div (Collineation P L) := ⟨fun f g ↦ f * g⁻¹⟩
 
 /-- Definitional unfolding of the identity collineation `1`. -/
 lemma one_def : (1 : Collineation P L) = ⟨Iso.refl P L⟩ := rfl
+
 /-- Definitional unfolding of collineation multiplication `f * g`. -/
 lemma mul_def (f g : Collineation P L) : f * g = ⟨g.toIso.trans f.toIso⟩ := rfl
+
 /-- Definitional unfolding of collineation inversion `f⁻¹`. -/
 lemma inv_def (f : Collineation P L) : f⁻¹ = ⟨f.toIso.symm⟩ := rfl
+
 /-- Definitional unfolding of collineation division `f / g`. -/
 lemma div_def (f g : Collineation P L) : f / g = f * g⁻¹ := rfl
+
 /-- The underlying incidence isomorphism of `1` is `Configuration.Iso.refl`. -/
 @[simp, grind =] lemma one_toIso : (1 : Collineation P L).toIso = Iso.refl P L := rfl
+
 /-- The underlying incidence isomorphism of `f * g` is `g.toIso.trans f.toIso`. -/
 @[simp, grind =] lemma mul_toIso (f g : Collineation P L) :
     (f * g).toIso = g.toIso.trans f.toIso := rfl
+
 /-- The underlying incidence isomorphism of `f⁻¹` is `f.toIso.symm`. -/
 @[simp, grind =] lemma inv_toIso (f : Collineation P L) : f⁻¹.toIso = f.toIso.symm := rfl
+
 /-- The point bijection of the identity collineation is `Equiv.refl P`. -/
 lemma one_pointEquiv : (1 : Collineation P L).pointEquiv = Equiv.refl P := rfl
+
 /-- The line bijection of the identity collineation is `Equiv.refl L`. -/
 lemma one_lineEquiv : (1 : Collineation P L).lineEquiv = Equiv.refl L := rfl
+
 /-- The point bijection of `f * g` is `f.pointEquiv * g.pointEquiv`. -/
 lemma mul_pointEquiv (f g : Collineation P L) :
     (f * g).pointEquiv = f.pointEquiv * g.pointEquiv := rfl
+
 /-- The line bijection of `f * g` is `f.lineEquiv * g.lineEquiv`. -/
 lemma mul_lineEquiv (f g : Collineation P L) :
     (f * g).lineEquiv = f.lineEquiv * g.lineEquiv := rfl
+
 /-- The point bijection of `f⁻¹` is `f.pointEquiv⁻¹`. -/
 lemma inv_pointEquiv (f : Collineation P L) : f⁻¹.pointEquiv = f.pointEquiv⁻¹ := rfl
+
 /-- The line bijection of `f⁻¹` is `f.lineEquiv⁻¹`. -/
 lemma inv_lineEquiv (f : Collineation P L) : f⁻¹.lineEquiv = f.lineEquiv⁻¹ := rfl
 
@@ -447,6 +469,7 @@ def pointPermHom : Collineation P L →* Equiv.Perm P := ⟨⟨fun f ↦ f.point
 lemma pointPermHom_def :
     (pointPermHom : Collineation P L →* Equiv.Perm P) =
       ⟨⟨fun f ↦ f.pointEquiv, rfl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 /-- Evaluation of `Configuration.Collineation.pointPermHom` on a collineation `f`. -/
 @[simp, grind =] lemma pointPermHom_apply (f : Collineation P L) :
     pointPermHom f = f.pointEquiv := rfl
@@ -458,6 +481,7 @@ def linePermHom : Collineation P L →* Equiv.Perm L := ⟨⟨fun f ↦ f.lineEq
 lemma linePermHom_def :
     (linePermHom : Collineation P L →* Equiv.Perm L) =
       ⟨⟨fun f ↦ f.lineEquiv, rfl⟩, fun _ _ ↦ rfl⟩ := rfl
+
 /-- Evaluation of `Configuration.Collineation.linePermHom` on a collineation `f`. -/
 @[simp, grind =] lemma linePermHom_apply (f : Collineation P L) : linePermHom f = f.lineEquiv := rfl
 end Collineation
@@ -472,6 +496,7 @@ def IsPolarity (π : Iso P L (Dual L) (Dual P)) : Prop := ∀ p : P, π.lineEqui
 /-- Definitional unfolding of `Configuration.IsPolarity`. -/
 lemma isPolarity_def (π : Iso P L (Dual L) (Dual P)) :
     IsPolarity π = ∀ p : P, π.lineEquiv (π.pointEquiv p) = p := rfl
+
 /-- Explicit characterization of `Configuration.IsPolarity`. -/
 @[simp, grind =] lemma isPolarity_iff {π : Iso P L (Dual L) (Dual P)} :
     IsPolarity π ↔ ∀ p : P, π.lineEquiv (π.pointEquiv p) = p := Iff.rfl
@@ -511,6 +536,7 @@ def IsAbsolutePoint (π : Iso P L (Dual L) (Dual P)) (p : P) : Prop :=
 /-- Definitional unfolding of `Configuration.IsAbsolutePoint`. -/
 lemma isAbsolutePoint_def (π : Iso P L (Dual L) (Dual P)) (p : P) :
     IsAbsolutePoint π p = (p ∈ Dual.ofDual (π.pointEquiv p)) := rfl
+
 /-- Explicit characterization of `Configuration.IsAbsolutePoint`. -/
 @[simp, grind =] lemma isAbsolutePoint_iff {π : Iso P L (Dual L) (Dual P)} {p : P} :
     IsAbsolutePoint π p ↔ p ∈ Dual.ofDual (π.pointEquiv p) := Iff.rfl
@@ -523,6 +549,7 @@ def IsAbsoluteLine (π : Iso P L (Dual L) (Dual P)) (l : L) : Prop :=
 /-- Definitional unfolding of `Configuration.IsAbsoluteLine`. -/
 lemma isAbsoluteLine_def (π : Iso P L (Dual L) (Dual P)) (l : L) :
     IsAbsoluteLine π l = (Dual.ofDual (π.lineEquiv l) ∈ l) := rfl
+
 /-- Explicit characterization of `Configuration.IsAbsoluteLine`. -/
 @[simp, grind =] lemma isAbsoluteLine_iff {π : Iso P L (Dual L) (Dual P)} {l : L} :
     IsAbsoluteLine π l ↔ Dual.ofDual (π.lineEquiv l) ∈ l := Iff.rfl
@@ -553,6 +580,7 @@ def IsPolarity.absoluteEquiv {π : Iso P L (Dual L) (Dual P)} (hπ : IsPolarity 
 @[simp, grind =] lemma IsPolarity.coe_absoluteEquiv {π : Iso P L (Dual L) (Dual P)}
     (hπ : IsPolarity π) (p : {p : P // IsAbsolutePoint π p}) :
     (hπ.absoluteEquiv p : L) = Dual.ofDual (π.pointEquiv p.1) := rfl
+
 /-- Underlying point of `hπ.absoluteEquiv.symm l` is `Dual.ofDual (π.lineEquiv l.1)`. -/
 @[simp, grind =] lemma IsPolarity.coe_absoluteEquiv_symm {π : Iso P L (Dual L) (Dual P)}
     (hπ : IsPolarity π) (l : {l : L // IsAbsoluteLine π l}) :
@@ -604,6 +632,7 @@ class IsPointRegular (P L : Type*) [Membership P L] (r : ℕ) : Prop where
   finite_linesThrough : ∀ p : P, Finite {l : L // p ∈ l} := by intro _; infer_instance
   /-- Every point has `lineCount` equal to `r`. -/
   lineCount_eq : ∀ p : P, lineCount L p = r
+
 /-- A configuration `(P, L)` is *line-regular* of degree `k` if every line has a finite range of
 `k` incident points. -/
 class IsLineRegular (P L : Type*) [Membership P L] (k : ℕ) : Prop where
@@ -611,10 +640,12 @@ class IsLineRegular (P L : Type*) [Membership P L] (k : ℕ) : Prop where
   finite_pointsOn : ∀ l : L, Finite {p : P // p ∈ l} := by intro _; infer_instance
   /-- Every line has `pointCount` equal to `k`. -/
   pointCount_eq : ∀ l : L, pointCount P l = k
+
 /-- A configuration `(P, L)` is *tactical* with bidegree `(r, k)` if every point has a finite
 pencil of `r` lines and every line has a finite range of `k` points. -/
 class IsTactical (P L : Type*) [Membership P L] (r k : ℕ) : Prop extends
     IsPointRegular P L r, IsLineRegular P L k
+
 /-- A configuration `(P, L)` is *symmetric* of degree `k` if it is `(k, k)`-tactical. -/
 class IsSymmetricConfig (P L : Type*) [Membership P L] (k : ℕ) : Prop extends IsTactical P L k k
 
@@ -624,10 +655,12 @@ variable {P L : Type*} [Membership P L] {r k : ℕ}
 @[simp, grind =] lemma isPointRegular_iff :
     IsPointRegular P L r ↔ (∀ p : P, Finite {l : L // p ∈ l}) ∧ ∀ p : P, lineCount L p = r :=
   ⟨fun h ↦ ⟨h.finite_linesThrough, h.lineCount_eq⟩, fun ⟨hf, h⟩ ↦ ⟨hf, h⟩⟩
+
 /-- Explicit characterization of `Configuration.IsLineRegular`. -/
 @[simp, grind =] lemma isLineRegular_iff :
     IsLineRegular P L k ↔ (∀ l : L, Finite {p : P // p ∈ l}) ∧ ∀ l : L, pointCount P l = k :=
   ⟨fun h ↦ ⟨h.finite_pointsOn, h.pointCount_eq⟩, fun ⟨hf, h⟩ ↦ ⟨hf, h⟩⟩
+
 /-- Explicit characterization of `Configuration.IsTactical`. -/
 @[simp, grind =] lemma isTactical_iff : IsTactical P L r k ↔
     ((∀ p : P, Finite {l : L // p ∈ l}) ∧ ∀ p : P, lineCount L p = r) ∧
@@ -635,6 +668,7 @@ variable {P L : Type*} [Membership P L] {r k : ℕ}
   ⟨fun h ↦ ⟨⟨h.finite_linesThrough, h.lineCount_eq⟩, h.finite_pointsOn, h.pointCount_eq⟩,
     fun ⟨⟨hfp, hp⟩, hfl, hl⟩ ↦ { finite_linesThrough := hfp, lineCount_eq := hp,
                                  finite_pointsOn := hfl, pointCount_eq := hl }⟩
+
 /-- Explicit characterization of `Configuration.IsSymmetricConfig`. -/
 @[simp, grind =] lemma isSymmetricConfig_iff : IsSymmetricConfig P L k ↔
     ((∀ p : P, Finite {l : L // p ∈ l}) ∧ ∀ p : P, lineCount L p = k) ∧
@@ -648,20 +682,25 @@ namespace Dual
 instance instIsLineRegular [IsPointRegular P L r] : IsLineRegular (Dual L) (Dual P) r where
   finite_pointsOn p := IsPointRegular.finite_linesThrough (L := L) (r := r) (ofDual p)
   pointCount_eq p := IsPointRegular.lineCount_eq (L := L) (ofDual p)
+
 /-- Line-regularity of `(P, L)` becomes point-regularity of `(Dual L, Dual P)`. -/
 instance instIsPointRegular [IsLineRegular P L k] : IsPointRegular (Dual L) (Dual P) k where
   finite_linesThrough l := IsLineRegular.finite_pointsOn (P := P) (k := k) (ofDual l)
   lineCount_eq l := IsLineRegular.pointCount_eq (P := P) (ofDual l)
+
 /-- Duality swaps the bidegree `(r, k)` of a tactical configuration to `(k, r)`. -/
 instance instIsTactical [IsTactical P L r k] : IsTactical (Dual L) (Dual P) k r where
+
 /-- Duality preserves `k`-symmetric configurations. -/
 instance instIsSymmetricConfig [IsSymmetricConfig P L k] :
     IsSymmetricConfig (Dual L) (Dual P) k where
+
 /-- Point-regularity of the dual configuration is equivalent to line-regularity of `(P, L)`. -/
 lemma isPointRegular_iff_isLineRegular :
     IsPointRegular (Dual L) (Dual P) k ↔ IsLineRegular P L k :=
   ⟨fun h ↦ ⟨fun l ↦ h.finite_linesThrough (toDual l),
     fun l ↦ h.lineCount_eq (toDual l)⟩, fun _ ↦ inferInstance⟩
+
 /-- Line-regularity of the dual configuration is equivalent to point-regularity of `(P, L)`. -/
 lemma isLineRegular_iff_isPointRegular :
     IsLineRegular (Dual L) (Dual P) r ↔ IsPointRegular P L r :=
@@ -680,6 +719,7 @@ lemma Iso.isPointRegular_iff (e : Iso P₁ L₁ P₂ L₂) :
     (e.symm.linesThroughEquiv p).symm, fun p ↦ (e.symm.lineCount_eq p).symm.trans (h _)⟩,
     fun ⟨hf, h⟩ ↦ ⟨fun p ↦ @Finite.of_equiv _ _ (hf (e.pointEquiv p))
     (e.linesThroughEquiv p).symm, fun p ↦ (e.lineCount_eq p).symm.trans (h _)⟩⟩
+
 /-- Line-regularity is invariant under incidence isomorphism. -/
 lemma Iso.isLineRegular_iff (e : Iso P₁ L₁ P₂ L₂) :
     IsLineRegular P₁ L₁ k ↔ IsLineRegular P₂ L₂ k := by
@@ -688,12 +728,14 @@ lemma Iso.isLineRegular_iff (e : Iso P₁ L₁ P₂ L₂) :
     (e.symm.pointsOnEquiv l).symm, fun l ↦ (e.symm.pointCount_eq l).symm.trans (h _)⟩,
     fun ⟨hf, h⟩ ↦ ⟨fun l ↦ @Finite.of_equiv _ _ (hf (e.lineEquiv l))
     (e.pointsOnEquiv l).symm, fun l ↦ (e.pointCount_eq l).symm.trans (h _)⟩⟩
+
 /-- Tactical regularity is invariant under incidence isomorphism. -/
 lemma Iso.isTactical_iff (e : Iso P₁ L₁ P₂ L₂) : IsTactical P₁ L₁ r k ↔ IsTactical P₂ L₂ r k := by
   rw [Configuration.isTactical_iff, Configuration.isTactical_iff,
     ← Configuration.isPointRegular_iff, ← Configuration.isLineRegular_iff,
     ← Configuration.isPointRegular_iff, ← Configuration.isLineRegular_iff,
     e.isPointRegular_iff, e.isLineRegular_iff]
+
 /-- Symmetric regularity is invariant under incidence isomorphism. -/
 lemma Iso.isSymmetricConfig_iff (e : Iso P₁ L₁ P₂ L₂) :
     IsSymmetricConfig P₁ L₁ k ↔ IsSymmetricConfig P₂ L₂ k := by
@@ -901,9 +943,11 @@ def equiv (n : ℕ) (D : Finset (ZMod n)) : CyclicLine n D ≃ ZMod n :=
 /-- Definitional unfolding of `Configuration.CyclicLine.equiv`. -/
 lemma equiv_def (n : ℕ) (D : Finset (ZMod n)) :
     equiv n D = ⟨CyclicLine.shift, fun s ↦ ⟨s⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ := rfl
+
 /-- Applying `Configuration.CyclicLine.equiv` extracts the translation shift. -/
 @[simp, grind =] lemma equiv_apply {n : ℕ} {D : Finset (ZMod n)} (l : CyclicLine n D) :
     equiv n D l = l.shift := rfl
+
 /-- Applying `(Configuration.CyclicLine.equiv n D).symm` wraps a shift as a cyclic line. -/
 @[simp, grind =] lemma equiv_symm_apply {n : ℕ} {D : Finset (ZMod n)} (s : ZMod n) :
     (equiv n D).symm s = ⟨s⟩ := rfl
@@ -911,9 +955,11 @@ lemma equiv_def (n : ℕ) (D : Finset (ZMod n)) :
 /-- `Fintype` structure on `CyclicLine n D` for `[NeZero n]`. -/
 instance instFintype (n : ℕ) [NeZero n] (D : Finset (ZMod n)) :
     Fintype (CyclicLine n D) := Fintype.ofEquiv (ZMod n) (equiv n D).symm
+
 /-- `Nontrivial` structure on `CyclicLine n D` whenever `Nontrivial (ZMod n)`. -/
 instance instNontrivial (n : ℕ) [Nontrivial (ZMod n)] (D : Finset (ZMod n)) :
     Nontrivial (CyclicLine n D) := (equiv n D).nontrivial
+
 /-- Cyclic difference incidence: `p ∈ l` iff `p - l.shift ∈ D`. -/
 instance instMembership (n : ℕ) (D : Finset (ZMod n)) :
     Membership (ZMod n) (CyclicLine n D) := ⟨fun l p ↦ p - l.shift ∈ D⟩
@@ -921,6 +967,7 @@ instance instMembership (n : ℕ) (D : Finset (ZMod n)) :
 /-- Characterization of point-line incidence in `Configuration.CyclicLine n D`. -/
 @[simp, grind =] lemma mem_iff {n : ℕ} {D : Finset (ZMod n)} {p : ZMod n}
     {l : CyclicLine n D} : p ∈ l ↔ p - l.shift ∈ D := Iff.rfl
+
 /-- Decidable point-line incidence on `CyclicLine n D`. -/
 instance instDecidableMem (n : ℕ) (D : Finset (ZMod n)) (p : ZMod n)
     (l : CyclicLine n D) : Decidable (p ∈ l) := inferInstanceAs (Decidable (p - l.shift ∈ D))
@@ -929,6 +976,7 @@ instance instDecidableMem (n : ℕ) (D : Finset (ZMod n)) (p : ZMod n)
 @[simp, grind =] lemma card_eq (n : ℕ) (D : Finset (ZMod n)) :
     Nat.card (CyclicLine n D) = n := by
   rw [Nat.card_congr (equiv n D), Nat.card_zmod]
+
 /-- The `Fintype.card` of `Configuration.CyclicLine n D` equals `n` for `[NeZero n]`. -/
 @[simp, grind =] lemma fintypeCard_eq (n : ℕ) [NeZero n] (D : Finset (ZMod n)) :
     Fintype.card (CyclicLine n D) = n := by
@@ -951,6 +999,7 @@ def pointsOnEquiv {n : ℕ} (D : Finset (ZMod n)) (l : CyclicLine n D) :
     (p : ZMod n) : lineCount (CyclicLine n D) p = D.card := by
   rw [lineCount, Nat.card_eq_fintype_card, Fintype.card_congr (linesThroughEquiv D p),
     Fintype.card_coe]
+
 /-- Every line `l : CyclicLine n D` (`[NeZero n]`) contains `D.card` points of `ZMod n`. -/
 @[simp, grind =] lemma pointCount_eq {n : ℕ} [NeZero n] (D : Finset (ZMod n))
     (l : CyclicLine n D) : pointCount (ZMod n) l = D.card := by
@@ -977,13 +1026,17 @@ end CyclicLine
 
 /-- Base difference pair `{0, 1}` on `ZMod 4`, realizing the `4`-cycle configuration. -/
 def zmodFourPairSet : Finset (ZMod 4) := {0, 1}
+
 /-- Definitional unfolding of `Configuration.zmodFourPairSet`. -/
 lemma zmodFourPairSet_def : zmodFourPairSet = ({0, 1} : Finset (ZMod 4)) := rfl
+
 /-- Line type of the `4`-cycle configuration on `ZMod 4`. -/
 abbrev ZModFourCycleLine : Type := CyclicLine 4 zmodFourPairSet
+
 /-- The `4`-cycle configuration `(ZMod 4, ZModFourCycleLine)` is partial linear. -/
 instance instPartialLinearZModFourCycle : PartialLinear (ZMod 4) ZModFourCycleLine :=
   CyclicLine.partialLinear_of_sub_inj (by decide)
+
 /-- The `4`-cycle configuration `(ZMod 4, ZModFourCycleLine)` is `2`-symmetric. -/
 instance instIsSymmetricConfigZModFourCycle : IsSymmetricConfig (ZMod 4) ZModFourCycleLine 2 where
   lineCount_eq p := (CyclicLine.lineCount_eq zmodFourPairSet p).trans (by decide)
@@ -1000,17 +1053,22 @@ theorem card_zmodFourCycle_gt_bound :
 
 /-- Planar cyclic difference set `{0, 1, 3}` in `ZMod 7` realizing the Fano plane `PG(2, 2)`. -/
 def fanoDiffSet : Finset (ZMod 7) := {0, 1, 3}
+
 /-- Definitional unfolding of `Configuration.fanoDiffSet`. -/
 lemma fanoDiffSet_def : fanoDiffSet = ({0, 1, 3} : Finset (ZMod 7)) := rfl
+
 /-- Line type of the cyclic Fano configuration on `ZMod 7`. -/
 abbrev FanoCyclicLine : Type := CyclicLine 7 fanoDiffSet
+
 /-- Dual incidence instance for `FanoCyclicLine`. -/
 instance instMembershipDualFanoCyclicLine :
     Membership (Dual FanoCyclicLine) (Dual (ZMod 7)) :=
   Configuration.instMembershipDual (ZMod 7) FanoCyclicLine
+
 /-- The cyclic Fano configuration `(ZMod 7, FanoCyclicLine)` is partial linear. -/
 instance instPartialLinearFanoCyclic : PartialLinear (ZMod 7) FanoCyclicLine :=
   CyclicLine.partialLinear_of_sub_inj (by decide)
+
 /-- The cyclic Fano configuration `(ZMod 7, FanoCyclicLine)` is `3`-symmetric. -/
 instance instIsSymmetricConfigFanoCyclic : IsSymmetricConfig (ZMod 7) FanoCyclicLine 3 where
   lineCount_eq p := (CyclicLine.lineCount_eq fanoDiffSet p).trans (by decide)
@@ -1034,18 +1092,22 @@ def fanoPolarity : Iso (ZMod 7) FanoCyclicLine (Dual FanoCyclicLine) (Dual (ZMod
   mem_iff' {p l} := by
     change Dual.toDual (⟨-p⟩ : FanoCyclicLine) ∈ Dual.toDual (-l.shift) ↔ p ∈ l
     rw [Dual.mem_toDual, CyclicLine.mem_iff, CyclicLine.mem_iff, neg_sub_neg]
+
 /-- Definitional unfolding of `Configuration.fanoPolarity.pointEquiv`. -/
 lemma fanoPolarity_pointEquiv_def :
     fanoPolarity.pointEquiv = ⟨fun p ↦ Dual.toDual ⟨-p⟩, fun l ↦ -(Dual.ofDual l).shift,
       neg_neg, fun _ ↦ Dual.ofDual.injective (CyclicLine.ext (neg_neg _))⟩ := rfl
+
 /-- Definitional unfolding of `Configuration.fanoPolarity.lineEquiv`. -/
 lemma fanoPolarity_lineEquiv_def :
     fanoPolarity.lineEquiv = ⟨fun l ↦ Dual.toDual (-l.shift), fun p ↦ ⟨-(Dual.ofDual p)⟩,
       fun _ ↦ CyclicLine.ext (neg_neg _),
       fun p ↦ Dual.ofDual.injective (neg_neg (Dual.ofDual p))⟩ := rfl
+
 /-- Evaluation of `Configuration.fanoPolarity.pointEquiv` on a point `p : ZMod 7`. -/
 @[simp, grind =] lemma fanoPolarity_pointEquiv_apply (p : ZMod 7) :
     Dual.ofDual (fanoPolarity.pointEquiv p) = ⟨-p⟩ := rfl
+
 /-- Evaluation of `Configuration.fanoPolarity.lineEquiv` on a line `l : FanoCyclicLine`. -/
 @[simp, grind =] lemma fanoPolarity_lineEquiv_apply (l : FanoCyclicLine) :
     Dual.ofDual (fanoPolarity.lineEquiv l) = -l.shift := rfl

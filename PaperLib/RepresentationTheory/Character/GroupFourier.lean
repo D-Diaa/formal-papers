@@ -81,8 +81,10 @@ section Semiring
 variable [Semiring R]
 /-- Finite-group convolution $(f \star g)(x) = \sum_{y \in G} f(y)\,g(y^{-1} x)$ on $G$. -/
 def groupConv (f g : G → R) : G → R := fun x ↦ ∑ y : G, f y * g (y⁻¹ * x)
+
 /-- Explicit definition of `TauCeti.groupConv`. -/
 theorem groupConv_def (f g : G → R) : groupConv f g = fun x ↦ ∑ y : G, f y * g (y⁻¹ * x) := (rfl)
+
 @[simp, grind =] theorem groupConv_apply (f g : G → R) (x : G) :
     groupConv f g x = ∑ y : G, f y * g (y⁻¹ * x) := (rfl)
 
@@ -110,6 +112,7 @@ theorem groupConv_assoc (f g h : G → R) :
   funext x; simp [groupConv_apply, add_mul, Finset.sum_add_distrib]
 
 @[simp, grind =] theorem groupConv_zero (f : G → R) : groupConv f 0 = 0 := by funext x; simp
+
 @[simp, grind =] theorem zero_groupConv (f : G → R) : groupConv 0 f = 0 := by funext x; simp
 
 /-- Right identity law for finite-group convolution with `Pi.single 1 1`. -/
@@ -135,8 +138,10 @@ def groupConvPow [DecidableEq G] (f : G → R) : ℕ → G → R
 
 @[simp, grind =] theorem groupConvPow_zero [DecidableEq G] (f : G → R) :
     groupConvPow f 0 = Pi.single 1 1 := (rfl)
+
 @[simp, grind =] theorem groupConvPow_succ [DecidableEq G] (f : G → R) (k : ℕ) :
     groupConvPow f (k + 1) = groupConv f (groupConvPow f k) := (rfl)
+
 @[grind =] theorem groupConvPow_one [DecidableEq G] (f : G → R) : groupConvPow f 1 = f := by
   rw [groupConvPow_succ, groupConvPow_zero, groupConv_pi_single_one]
 
@@ -161,6 +166,7 @@ variable [CommSemiring R]
 @[simp, grind =] theorem smul_groupConv (c : R) (f g : G → R) :
     groupConv (c • f) g = c • groupConv f g := by
   funext x; simp [groupConv_apply, Finset.mul_sum, mul_assoc]
+
 @[simp, grind =] theorem groupConv_smul (c : R) (f g : G → R) :
     groupConv f (c • g) = c • groupConv f g := by
   funext x; simp [groupConv_apply, Finset.mul_sum, mul_left_comm]
@@ -253,22 +259,29 @@ private lemma exists_rep_ne_one_of_isEmpty_equiv_trivial [FiniteDimensional ℂ 
 variable [Fintype G]
 /-- Operator-valued group Fourier transform $\widehat{f}(\rho) = \sum_{s \in G} f(s)\,\rho(s)$. -/
 def fourierTransform (f : G → ℂ) (ρ : Representation ℂ G V) : V →ₗ[ℂ] V := ∑ s : G, f s • ρ s
+
 /-- Explicit definition of `TauCeti.fourierTransform`. -/
 theorem fourierTransform_def (f : G → ℂ) (ρ : Representation ℂ G V) :
     fourierTransform f ρ = ∑ s : G, f s • ρ s := (rfl)
+
 @[simp, grind =] theorem fourierTransform_apply (f : G → ℂ) (ρ : Representation ℂ G V) (v : V) :
     fourierTransform f ρ v = ∑ s : G, f s • ρ s v := by simp [fourierTransform_def]
+
 @[simp, grind =] theorem fourierTransform_zero (ρ : Representation ℂ G V) :
     fourierTransform (0 : G → ℂ) ρ = 0 := by simp [fourierTransform_def]
+
 @[simp, grind =] theorem fourierTransform_add (f g : G → ℂ) (ρ : Representation ℂ G V) :
     fourierTransform (f + g) ρ = fourierTransform f ρ + fourierTransform g ρ := by
   simp [fourierTransform_def, add_smul, Finset.sum_add_distrib]
+
 @[simp, grind =] theorem fourierTransform_smul (c : ℂ) (f : G → ℂ) (ρ : Representation ℂ G V) :
     fourierTransform (c • f) ρ = c • fourierTransform f ρ := by
   simp [fourierTransform_def, Finset.smul_sum, mul_smul]
+
 @[simp, grind =] theorem fourierTransform_neg (f : G → ℂ) (ρ : Representation ℂ G V) :
     fourierTransform (-f) ρ = -fourierTransform f ρ := by
   simp [fourierTransform_def, Finset.sum_neg_distrib]
+
 @[simp, grind =] theorem fourierTransform_sub (f g : G → ℂ) (ρ : Representation ℂ G V) :
     fourierTransform (f - g) ρ = fourierTransform f ρ - fourierTransform g ρ := by
   simp [sub_eq_add_neg]
@@ -871,9 +884,11 @@ section RightWalkMatrixDef
 variable {G : Type*} [Group G]
 /-- Right-invariant random-walk transition matrix $P_\nu(s, t) = \nu(t s^{-1})$ on $G$. -/
 def rightWalkMatrix (ν : G → ℂ) : Matrix G G ℂ := Matrix.of fun s t ↦ ν (t * s⁻¹)
+
 /-- Explicit definition of `TauCeti.rightWalkMatrix`. -/
 theorem rightWalkMatrix_def (ν : G → ℂ) :
     rightWalkMatrix ν = Matrix.of fun s t ↦ ν (t * s⁻¹) := (rfl)
+
 @[simp, grind =] theorem rightWalkMatrix_apply (ν : G → ℂ) (s t : G) :
     rightWalkMatrix ν s t = ν (t * s⁻¹) := (rfl)
 end RightWalkMatrixDef

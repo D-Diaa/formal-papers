@@ -79,9 +79,11 @@ private lemma mat2_ext {α : Type*} {A B : Matrix (Fin 2) (Fin 2) α} (h00 : A 0
 private lemma conj_cos_half (θ : ℝ) :
     starRingEnd ℂ (Complex.cos ((θ : ℂ) / 2)) = Complex.cos ((θ : ℂ) / 2) := by
   rw [← Complex.ofReal_ofNat, ← Complex.ofReal_div, ← Complex.ofReal_cos, Complex.conj_ofReal]
+
 private lemma conj_sin_half (θ : ℝ) :
     starRingEnd ℂ (Complex.sin ((θ : ℂ) / 2)) = Complex.sin ((θ : ℂ) / 2) := by
   rw [← Complex.ofReal_ofNat, ← Complex.ofReal_div, ← Complex.ofReal_sin, Complex.conj_ofReal]
+
 private lemma conj_exp_I_half (s θ : ℝ) :
     starRingEnd ℂ (Complex.exp (s * Complex.I * ((θ / 2 : ℝ) : ℂ))) =
       Complex.exp ((-s) * Complex.I * ((θ / 2 : ℝ) : ℂ)) := by
@@ -92,6 +94,7 @@ private lemma conj_exp_I_half (s θ : ℝ) :
 theorem hadamardMat_conjTranspose_mul_self :
     QuantumInformation.hadamardMatᴴ * QuantumInformation.hadamardMat = 1 :=
   Matrix.mem_unitaryGroup_iff'.mp QuantumInformation.hadamardMat_mem_unitaryGroup
+
 /-- Right-inverse unitarity of `QuantumInformation.hadamardMat`: $H H^\dagger = I_2$. -/
 theorem hadamardMat_mul_conjTranspose :
     QuantumInformation.hadamardMat * QuantumInformation.hadamardMatᴴ = 1 :=
@@ -102,6 +105,7 @@ theorem hadamardMat_mul_conjTranspose :
     QuantumInformation.pauliXMat.map Complex.ofReal *
         QuantumInformation.pauliXMat.map Complex.ofReal = 1 := by
   apply mat2_ext <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
 /-- Left-inverse unitarity of complexified Pauli-$X$. -/
 theorem pauliXMat_map_conjTranspose_mul_self :
     (QuantumInformation.pauliXMat.map Complex.ofReal)ᴴ *
@@ -111,16 +115,20 @@ theorem pauliXMat_map_conjTranspose_mul_self :
 /-- Adjoint phase gate matrix $S^\dagger = \mathrm{diag}(1, -i)$. -/
 noncomputable def phaseSDagMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else -Complex.I
+
 /-- Entrywise evaluation of `phaseSDagMat`. -/
 @[simp, grind =] lemma phaseSDagMat_apply (i j : Fin 2) :
     phaseSDagMat i j = if i = j then (if i = 0 then 1 else -Complex.I) else 0 := by
   dsimp only [phaseSDagMat]; rw [Matrix.diagonal_apply]
+
 /-- Left-inverse unitarity of `phaseSDagMat`: $(S^\dagger)^\dagger S^\dagger = I_2$. -/
 @[simp] theorem phaseSDagMat_conjTranspose_mul_self : phaseSDagMatᴴ * phaseSDagMat = 1 := by
   apply mat2_ext <;> simp [Matrix.mul_apply]
+
 /-- Right-inverse unitarity of `phaseSDagMat`: $S^\dagger (S^\dagger)^\dagger = I_2$. -/
 @[simp] theorem phaseSDagMat_mul_conjTranspose : phaseSDagMat * phaseSDagMatᴴ = 1 := by
   apply mat2_ext <;> simp [Matrix.mul_apply]
+
 /-- `phaseSDagMat` belongs to $\mathrm{U}(2)$. -/
 theorem phaseSDagMat_mem_unitaryGroup : phaseSDagMat ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr phaseSDagMat_mul_conjTranspose
@@ -128,24 +136,31 @@ theorem phaseSDagMat_mem_unitaryGroup : phaseSDagMat ∈ Matrix.unitaryGroup (Fi
 /-- Single-qubit phase gate matrix $U_1(\lambda) = \mathrm{diag}(1, e^{i\lambda})$. -/
 noncomputable def u1Mat (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal fun i : Fin 2 ↦ if i = 0 then 1 else Complex.exp (Complex.I * (lam : ℂ))
+
 /-- Entrywise evaluation of `u1Mat`. -/
 @[simp, grind =] lemma u1Mat_apply (lam : ℝ) (i j : Fin 2) : u1Mat lam i j =
     if i = j then (if i = 0 then 1 else Complex.exp (Complex.I * (lam : ℂ))) else 0 := by
   dsimp only [u1Mat]; rw [Matrix.diagonal_apply]
+
 /-- At angle $0$, `u1Mat 0 = 1`. -/
 @[simp] theorem u1Mat_zero : u1Mat 0 = 1 := by apply mat2_ext <;> simp
+
 /-- Additive composition law $U_1(\lambda_1 + \lambda_2) = U_1(\lambda_1) U_1(\lambda_2)$. -/
 theorem u1Mat_add (lam₁ lam₂ : ℝ) : u1Mat (lam₁ + lam₂) = u1Mat lam₁ * u1Mat lam₂ := by
   apply mat2_ext <;> simp [Matrix.mul_apply, ← Complex.exp_add, mul_add]
+
 /-- Conjugate transpose of `u1Mat lam` equals `u1Mat (-lam)`. -/
 lemma u1Mat_conjTranspose (lam : ℝ) : (u1Mat lam)ᴴ = u1Mat (-lam) := by
   apply mat2_ext <;> simp [← Complex.exp_conj]
+
 /-- Left-inverse unitarity of `u1Mat lam`. -/
 @[simp] theorem u1Mat_conjTranspose_mul_self (lam : ℝ) : (u1Mat lam)ᴴ * u1Mat lam = 1 := by
   rw [u1Mat_conjTranspose, ← u1Mat_add, neg_add_cancel, u1Mat_zero]
+
 /-- Right-inverse unitarity of `u1Mat lam`. -/
 @[simp] theorem u1Mat_mul_conjTranspose (lam : ℝ) : u1Mat lam * (u1Mat lam)ᴴ = 1 := by
   rw [u1Mat_conjTranspose, ← u1Mat_add, add_neg_cancel, u1Mat_zero]
+
 /-- For every $\lambda \in \mathbb{R}$, `u1Mat lam` belongs to $\mathrm{U}(2)$. -/
 theorem u1Mat_mem_unitaryGroup (lam : ℝ) : u1Mat lam ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr (u1Mat_mul_conjTranspose lam)
@@ -154,14 +169,18 @@ theorem u1Mat_mem_unitaryGroup (lam : ℝ) : u1Mat lam ∈ Matrix.unitaryGroup (
 noncomputable def rxMat (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = j then (Real.cos (θ / 2) : ℂ) else -(Complex.I * (Real.sin (θ / 2) : ℂ))
+
 /-- Entrywise evaluation of `rxMat`. -/
 @[simp, grind =] lemma rxMat_apply (θ : ℝ) (i j : Fin 2) : rxMat θ i j =
     if i = j then (Real.cos (θ / 2) : ℂ) else -(Complex.I * (Real.sin (θ / 2) : ℂ)) := by rfl
+
 /-- At angle $0$, `rxMat 0 = 1`. -/
 @[simp] theorem rxMat_zero : rxMat 0 = 1 := by apply mat2_ext <;> simp
+
 /-- Conjugate transpose of `rxMat θ` equals `rxMat (-θ)`. -/
 lemma rxMat_conjTranspose (θ : ℝ) : (rxMat θ)ᴴ = rxMat (-θ) := by
   apply mat2_ext <;> simp [neg_div, conj_cos_half, conj_sin_half]
+
 /-- Additive composition law $R_x(\theta_1 + \theta_2) = R_x(\theta_1) R_x(\theta_2)$. -/
 theorem rxMat_add (θ₁ θ₂ : ℝ) : rxMat (θ₁ + θ₂) = rxMat θ₁ * rxMat θ₂ := by
   apply mat2_ext <;>
@@ -170,12 +189,15 @@ theorem rxMat_add (θ₁ θ₂ : ℝ) : rxMat (θ₁ + θ₂) = rxMat θ₁ * rx
   · ring
   · ring
   · ring_nf; simp [Complex.I_sq]; ring
+
 /-- Left-inverse unitarity of `rxMat θ`. -/
 @[simp] theorem rxMat_conjTranspose_mul_self (θ : ℝ) : (rxMat θ)ᴴ * rxMat θ = 1 := by
   rw [rxMat_conjTranspose, ← rxMat_add, neg_add_cancel, rxMat_zero]
+
 /-- Right-inverse unitarity of `rxMat θ`. -/
 @[simp] theorem rxMat_mul_conjTranspose (θ : ℝ) : rxMat θ * (rxMat θ)ᴴ = 1 := by
   rw [rxMat_conjTranspose, ← rxMat_add, add_neg_cancel, rxMat_zero]
+
 /-- For every $\theta \in \mathbb{R}$, `rxMat θ` belongs to $\mathrm{U}(2)$. -/
 theorem rxMat_mem_unitaryGroup (θ : ℝ) : rxMat θ ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr (rxMat_mul_conjTranspose θ)
@@ -185,25 +207,32 @@ noncomputable def ryMat (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = j then (Real.cos (θ / 2) : ℂ)
     else if i = 0 then -(Real.sin (θ / 2) : ℂ) else (Real.sin (θ / 2) : ℂ)
+
 /-- Entrywise evaluation of `ryMat`. -/
 @[simp, grind =] lemma ryMat_apply (θ : ℝ) (i j : Fin 2) : ryMat θ i j =
     if i = j then (Real.cos (θ / 2) : ℂ)
     else if i = 0 then -(Real.sin (θ / 2) : ℂ) else (Real.sin (θ / 2) : ℂ) := by rfl
+
 /-- At angle $0$, `ryMat 0 = 1`. -/
 @[simp] theorem ryMat_zero : ryMat 0 = 1 := by apply mat2_ext <;> simp
+
 /-- Conjugate transpose of `ryMat θ` equals `ryMat (-θ)`. -/
 lemma ryMat_conjTranspose (θ : ℝ) : (ryMat θ)ᴴ = ryMat (-θ) := by
   apply mat2_ext <;> simp [neg_div, conj_cos_half, conj_sin_half]
+
 /-- Additive composition law $R_y(\theta_1 + \theta_2) = R_y(\theta_1) R_y(\theta_2)$. -/
 theorem ryMat_add (θ₁ θ₂ : ℝ) : ryMat (θ₁ + θ₂) = ryMat θ₁ * ryMat θ₂ := by
   apply mat2_ext <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, add_div, Complex.cos_add, Complex.sin_add] <;> ring
+
 /-- Left-inverse unitarity of `ryMat θ`. -/
 @[simp] theorem ryMat_conjTranspose_mul_self (θ : ℝ) : (ryMat θ)ᴴ * ryMat θ = 1 := by
   rw [ryMat_conjTranspose, ← ryMat_add, neg_add_cancel, ryMat_zero]
+
 /-- Right-inverse unitarity of `ryMat θ`. -/
 @[simp] theorem ryMat_mul_conjTranspose (θ : ℝ) : ryMat θ * (ryMat θ)ᴴ = 1 := by
   rw [ryMat_conjTranspose, ← ryMat_add, add_neg_cancel, ryMat_zero]
+
 /-- For every $\theta \in \mathbb{R}$, `ryMat θ` belongs to $\mathrm{U}(2)$. -/
 theorem ryMat_mem_unitaryGroup (θ : ℝ) : ryMat θ ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr (ryMat_mul_conjTranspose θ)
@@ -214,27 +243,34 @@ noncomputable def rzMat (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.diagonal fun i : Fin 2 ↦ if i = 0
     then Complex.exp (-(Complex.I * ((θ / 2 : ℝ) : ℂ)))
     else Complex.exp (Complex.I * ((θ / 2 : ℝ) : ℂ))
+
 /-- Entrywise evaluation of `rzMat`. -/
 @[simp, grind =] lemma rzMat_apply (θ : ℝ) (i j : Fin 2) : rzMat θ i j =
     if i = j then (if i = 0 then Complex.exp (-(Complex.I * ((θ / 2 : ℝ) : ℂ)))
       else Complex.exp (Complex.I * ((θ / 2 : ℝ) : ℂ))) else 0 := by
   dsimp only [rzMat]; rw [Matrix.diagonal_apply]
+
 /-- At angle $0$, `rzMat 0 = 1`. -/
 @[simp] theorem rzMat_zero : rzMat 0 = 1 := by apply mat2_ext <;> simp
+
 /-- Additive composition law $R_z(\theta_1 + \theta_2) = R_z(\theta_1) R_z(\theta_2)$. -/
 theorem rzMat_add (θ₁ θ₂ : ℝ) : rzMat (θ₁ + θ₂) = rzMat θ₁ * rzMat θ₂ := by
   apply mat2_ext <;> simp [Matrix.mul_apply, ← Complex.exp_add, add_div] <;> congr 1 <;> ring
+
 /-- Conjugate transpose of `rzMat θ` equals `rzMat (-θ)`. -/
 lemma rzMat_conjTranspose (θ : ℝ) : (rzMat θ)ᴴ = rzMat (-θ) := by
   apply mat2_ext <;> simp [neg_div]
   · simpa [neg_div] using conj_exp_I_half (-1) θ
   · simpa [neg_div] using conj_exp_I_half 1 θ
+
 /-- Left-inverse unitarity of `rzMat θ`. -/
 @[simp] theorem rzMat_conjTranspose_mul_self (θ : ℝ) : (rzMat θ)ᴴ * rzMat θ = 1 := by
   rw [rzMat_conjTranspose, ← rzMat_add, neg_add_cancel, rzMat_zero]
+
 /-- Right-inverse unitarity of `rzMat θ`. -/
 @[simp] theorem rzMat_mul_conjTranspose (θ : ℝ) : rzMat θ * (rzMat θ)ᴴ = 1 := by
   rw [rzMat_conjTranspose, ← rzMat_add, add_neg_cancel, rzMat_zero]
+
 /-- For every $\theta \in \mathbb{R}$, `rzMat θ` belongs to $\mathrm{U}(2)$. -/
 theorem rzMat_mem_unitaryGroup (θ : ℝ) : rzMat θ ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr (rzMat_mul_conjTranspose θ)
@@ -264,10 +300,12 @@ noncomputable def unitaryOfMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
       ((∑ i : ι, ‖x.ofLp i‖ ^ 2 : ℝ) : ℂ)
     rw [hid, hid, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hU,
       Matrix.one_mulVec]
+
 /-- Vector evaluation of `unitaryOfMatrix U hU`. -/
 @[simp, grind =] lemma unitaryOfMatrix_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : Matrix ι ι ℂ) (hU : Uᴴ * U = 1) (x : EuclideanSpace ℂ ι) :
     unitaryOfMatrix U hU x = WithLp.toLp 2 (U *ᵥ x.ofLp) := by rfl
+
 /-- Inverse of `unitaryOfMatrix U hU` is `unitaryOfMatrix Uᴴ _`. -/
 lemma unitaryOfMatrix_symm {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : Matrix ι ι ℂ) (hU : Uᴴ * U = 1) : (unitaryOfMatrix U hU).symm =
@@ -281,17 +319,21 @@ private lemma fin2_eval (U : Matrix (Fin 2) (Fin 2) ℂ) (hU : Uᴴ * U = 1) (j 
 /-- Single-qubit Hadamard gate on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def hadamardEquiv : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix QuantumInformation.hadamardMat hadamardMat_conjTranspose_mul_self
+
 /-- Evaluation of `hadamardEquiv`. -/
 @[grind =] lemma hadamardEquiv_apply (x : EuclideanSpace ℂ (Fin 2)) :
     hadamardEquiv x = WithLp.toLp 2 (QuantumInformation.hadamardMat *ᵥ x.ofLp) := by rfl
+
 /-- Action of `hadamardEquiv` on $|0\rangle$. -/
 @[simp] theorem hadamardEquiv_zero : hadamardEquiv (EuclideanSpace.single 0 1) =
     (1 / (Real.sqrt 2 : ℂ)) • (EuclideanSpace.single 0 1 + EuclideanSpace.single 1 1) := by
   dsimp only [hadamardEquiv]; rw [fin2_eval]; simp [one_div, smul_add]
+
 /-- Action of `hadamardEquiv` on $|1\rangle$. -/
 @[simp] theorem hadamardEquiv_one : hadamardEquiv (EuclideanSpace.single 1 1) =
     (1 / (Real.sqrt 2 : ℂ)) • (EuclideanSpace.single 0 1 - EuclideanSpace.single 1 1) := by
   dsimp only [hadamardEquiv]; rw [fin2_eval]; simp [one_div, sub_eq_add_neg]
+
 /-- `hadamardEquiv` is self-inverse. -/
 @[simp] theorem hadamardEquiv_symm : hadamardEquiv.symm = hadamardEquiv := by
   dsimp only [hadamardEquiv]; rw [unitaryOfMatrix_symm]; ext x i
@@ -300,13 +342,16 @@ noncomputable def hadamardEquiv : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] Eucl
 /-- Single-qubit $S^\dagger$ gate on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def phaseSDagEquiv : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix phaseSDagMat phaseSDagMat_conjTranspose_mul_self
+
 /-- Evaluation of `phaseSDagEquiv`. -/
 @[grind =] lemma phaseSDagEquiv_apply (x : EuclideanSpace ℂ (Fin 2)) :
     phaseSDagEquiv x = WithLp.toLp 2 (phaseSDagMat *ᵥ x.ofLp) := by rfl
+
 /-- Action of `phaseSDagEquiv` on $|0\rangle$. -/
 @[simp] theorem phaseSDagEquiv_zero :
     phaseSDagEquiv (EuclideanSpace.single 0 1) = EuclideanSpace.single 0 1 := by
   dsimp only [phaseSDagEquiv]; rw [fin2_eval]; simp
+
 /-- Action of `phaseSDagEquiv` on $|1\rangle$. -/
 @[simp] theorem phaseSDagEquiv_one :
     phaseSDagEquiv (EuclideanSpace.single 1 1) = (-Complex.I) • EuclideanSpace.single 1 1 := by
@@ -315,13 +360,16 @@ noncomputable def phaseSDagEquiv : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] Euc
 /-- Single-qubit phase gate $U_1(\lambda)$ on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def u1Equiv (lam : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix (u1Mat lam) (u1Mat_conjTranspose_mul_self lam)
+
 /-- Evaluation of `u1Equiv`. -/
 @[grind =] lemma u1Equiv_apply (lam : ℝ) (x : EuclideanSpace ℂ (Fin 2)) :
     u1Equiv lam x = WithLp.toLp 2 (u1Mat lam *ᵥ x.ofLp) := by rfl
+
 /-- Action of `u1Equiv lam` on $|0\rangle$. -/
 @[simp] theorem u1Equiv_zero (lam : ℝ) :
     u1Equiv lam (EuclideanSpace.single 0 1) = EuclideanSpace.single 0 1 := by
   dsimp only [u1Equiv]; rw [fin2_eval]; simp
+
 /-- Action of `u1Equiv lam` on $|1\rangle$. -/
 @[simp] theorem u1Equiv_one (lam : ℝ) : u1Equiv lam (EuclideanSpace.single 1 1) =
     Complex.exp (Complex.I * (lam : ℂ)) • EuclideanSpace.single 1 1 := by
@@ -331,22 +379,27 @@ noncomputable def u1Equiv (lam : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ
 noncomputable def pauliXEquiv : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix (QuantumInformation.pauliXMat.map Complex.ofReal)
     pauliXMat_map_conjTranspose_mul_self
+
 /-- Evaluation of `pauliXEquiv`. -/
 @[grind =] lemma pauliXEquiv_apply (x : EuclideanSpace ℂ (Fin 2)) :
     pauliXEquiv x =
       WithLp.toLp 2 (QuantumInformation.pauliXMat.map Complex.ofReal *ᵥ x.ofLp) := by rfl
+
 /-- Action of `pauliXEquiv` on $|0\rangle$. -/
 @[simp] theorem pauliXEquiv_zero :
     pauliXEquiv (EuclideanSpace.single 0 1) = EuclideanSpace.single 1 1 := by
   dsimp only [pauliXEquiv]; rw [fin2_eval]; simp
+
 /-- Action of `pauliXEquiv` on $|1\rangle$. -/
 @[simp] theorem pauliXEquiv_one :
     pauliXEquiv (EuclideanSpace.single 1 1) = EuclideanSpace.single 0 1 := by
   dsimp only [pauliXEquiv]; rw [fin2_eval]; simp
+
 /-- `pauliXEquiv` is self-inverse. -/
 @[simp] theorem pauliXEquiv_symm : pauliXEquiv.symm = pauliXEquiv := by
   dsimp only [pauliXEquiv]; rw [unitaryOfMatrix_symm]; ext x i; revert i; rw [Fin.forall_fin_two]
   constructor <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- Bridge identifying `pauliXEquiv` with `QuantumInformation.pauliXLinearIsometryEquiv 0`. -/
 theorem pauliXEquiv_eq_conj_singleQubitSpaceEquiv :
     (QuantumInformation.singleQubitSpaceEquiv.symm.trans
@@ -359,14 +412,17 @@ theorem pauliXEquiv_eq_conj_singleQubitSpaceEquiv :
 /-- Single-qubit $X$-rotation gate $R_x(\theta)$ on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def rxEquiv (θ : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix (rxMat θ) (rxMat_conjTranspose_mul_self θ)
+
 /-- Evaluation of `rxEquiv`. -/
 @[grind =] lemma rxEquiv_apply (θ : ℝ) (x : EuclideanSpace ℂ (Fin 2)) :
     rxEquiv θ x = WithLp.toLp 2 (rxMat θ *ᵥ x.ofLp) := by rfl
+
 /-- Action of `rxEquiv θ` on $|0\rangle$. -/
 @[simp] theorem rxEquiv_zero (θ : ℝ) : rxEquiv θ (EuclideanSpace.single 0 1) =
     (Real.cos (θ / 2) : ℂ) • EuclideanSpace.single 0 1 -
       (Complex.I * (Real.sin (θ / 2) : ℂ)) • EuclideanSpace.single 1 1 := by
   dsimp only [rxEquiv]; rw [fin2_eval]; simp [sub_eq_add_neg]
+
 /-- Action of `rxEquiv θ` on $|1\rangle$. -/
 @[simp] theorem rxEquiv_one (θ : ℝ) : rxEquiv θ (EuclideanSpace.single 1 1) =
     -(Complex.I * (Real.sin (θ / 2) : ℂ)) • EuclideanSpace.single 0 1 +
@@ -376,19 +432,23 @@ noncomputable def rxEquiv (θ : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ]
 /-- Single-qubit $Y$-rotation gate $R_y(\theta)$ on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def ryEquiv (θ : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix (ryMat θ) (ryMat_conjTranspose_mul_self θ)
+
 /-- Evaluation of `ryEquiv`. -/
 @[grind =] lemma ryEquiv_apply (θ : ℝ) (x : EuclideanSpace ℂ (Fin 2)) :
     ryEquiv θ x = WithLp.toLp 2 (ryMat θ *ᵥ x.ofLp) := by rfl
+
 /-- Action of `ryEquiv θ` on $|0\rangle$. -/
 @[simp] theorem ryEquiv_zero (θ : ℝ) : ryEquiv θ (EuclideanSpace.single 0 1) =
     (Real.cos (θ / 2) : ℂ) • EuclideanSpace.single 0 1 +
       (Real.sin (θ / 2) : ℂ) • EuclideanSpace.single 1 1 := by
   dsimp only [ryEquiv]; rw [fin2_eval]; simp
+
 /-- Action of `ryEquiv θ` on $|1\rangle$. -/
 @[simp] theorem ryEquiv_one (θ : ℝ) : ryEquiv θ (EuclideanSpace.single 1 1) =
     -(Real.sin (θ / 2) : ℂ) • EuclideanSpace.single 0 1 +
       (Real.cos (θ / 2) : ℂ) • EuclideanSpace.single 1 1 := by
   dsimp only [ryEquiv]; rw [fin2_eval]; simp
+
 /-- On $|0\rangle$, `ryEquiv θ` agrees with `QuantumQuery.planeRotation (θ / 2)`. -/
 theorem ryEquiv_single_zero_eq_planeRotation (θ : ℝ) : ryEquiv θ (EuclideanSpace.single 0 1) =
     QuantumQuery.planeRotation (θ / 2) (EuclideanSpace.single 0 1) := by
@@ -397,13 +457,16 @@ theorem ryEquiv_single_zero_eq_planeRotation (θ : ℝ) : ryEquiv θ (EuclideanS
 /-- Single-qubit $Z$-rotation gate $R_z(\theta)$ on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def rzEquiv (θ : ℝ) : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2) :=
   unitaryOfMatrix (rzMat θ) (rzMat_conjTranspose_mul_self θ)
+
 /-- Evaluation of `rzEquiv`. -/
 @[grind =] lemma rzEquiv_apply (θ : ℝ) (x : EuclideanSpace ℂ (Fin 2)) :
     rzEquiv θ x = WithLp.toLp 2 (rzMat θ *ᵥ x.ofLp) := by rfl
+
 /-- Action of `rzEquiv θ` on $|0\rangle$. -/
 @[simp] theorem rzEquiv_zero (θ : ℝ) : rzEquiv θ (EuclideanSpace.single 0 1) =
     Complex.exp (-(Complex.I * ((θ / 2 : ℝ) : ℂ))) • EuclideanSpace.single 0 1 := by
   dsimp only [rzEquiv]; rw [fin2_eval]; simp
+
 /-- Action of `rzEquiv θ` on $|1\rangle$. -/
 @[simp] theorem rzEquiv_one (θ : ℝ) : rzEquiv θ (EuclideanSpace.single 1 1) =
     Complex.exp (Complex.I * ((θ / 2 : ℝ) : ℂ)) • EuclideanSpace.single 1 1 := by
@@ -419,16 +482,20 @@ section TensorAndControlled
 noncomputable def tensorState {ι₁ ι₂ : Type*}
     (u : EuclideanSpace ℂ ι₁) (v : EuclideanSpace ℂ ι₂) : EuclideanSpace ℂ (ι₁ × ι₂) :=
   WithLp.toLp 2 fun p ↦ u.ofLp p.1 * v.ofLp p.2
+
 /-- Coordinate evaluation of `tensorState`. -/
 @[simp, grind =] lemma tensorState_apply {ι₁ ι₂ : Type*} (u : EuclideanSpace ℂ ι₁)
     (v : EuclideanSpace ℂ ι₂) (i₁ : ι₁) (i₂ : ι₂) :
     (tensorState u v).ofLp (i₁, i₂) = u.ofLp i₁ * v.ofLp i₂ := by rfl
+
 @[simp] lemma tensorState_add_left {ι₁ ι₂ : Type*} (u₁ u₂ : EuclideanSpace ℂ ι₁)
     (v : EuclideanSpace ℂ ι₂) : tensorState (u₁ + u₂) v = tensorState u₁ v + tensorState u₂ v := by
   ext ⟨i₁, i₂⟩; simp [add_mul]
+
 @[simp] lemma tensorState_smul_left {ι₁ ι₂ : Type*} (c : ℂ) (u : EuclideanSpace ℂ ι₁)
     (v : EuclideanSpace ℂ ι₂) : tensorState (c • u) v = c • tensorState u v := by
   ext ⟨i₁, i₂⟩; simp [mul_assoc]
+
 /-- Tensor product of standard basis vectors equals the product basis vector. -/
 @[simp] theorem tensorState_single {ι₁ ι₂ : Type*} [DecidableEq ι₁] [DecidableEq ι₂]
     (i₁ : ι₁) (i₂ : ι₂) : tensorState (EuclideanSpace.single i₁ (1 : ℂ))
@@ -440,6 +507,7 @@ noncomputable def tensorState {ι₁ ι₂ : Type*}
 noncomputable def tensorLeftOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₁ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₁) :
     EuclideanSpace ℂ (ι₁ × ι₂) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι₁ × ι₂) := QuantumQuery.tensorRight U
+
 /-- Coordinate evaluation of `tensorLeftOp U`. -/
 @[simp, grind =] lemma tensorLeftOp_apply {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₁ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₁)
@@ -447,6 +515,7 @@ noncomputable def tensorLeftOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι
     (tensorLeftOp U v).ofLp (a, b) = (U (WithLp.toLp 2 fun a' ↦ v.ofLp (a', b))).ofLp a := by
   dsimp only [tensorLeftOp]; simpa using
     congrArg (fun w : EuclideanSpace ℂ ι₁ ↦ w.ofLp a) (QuantumQuery.tensorRight_slice U v b)
+
 /-- Action of `tensorLeftOp U` on a product state $u \otimes w$. -/
 @[simp] theorem tensorLeftOp_tensorState {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₁ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₁)
@@ -456,6 +525,7 @@ noncomputable def tensorLeftOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι
     (by ext a'; simp [mul_comm] :
       WithLp.toLp 2 (fun a' ↦ (tensorState u w).ofLp (a', b)) = w.ofLp b • u),
     map_smul, PiLp.smul_apply, smul_eq_mul, tensorState_apply, mul_comm]
+
 /-- Action of `tensorLeftOp U` on $|i_1, i_2\rangle$. -/
 @[simp] theorem tensorLeftOp_single {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     [DecidableEq ι₁] [DecidableEq ι₂]
@@ -463,6 +533,7 @@ noncomputable def tensorLeftOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι
     tensorLeftOp U (EuclideanSpace.single (i₁, i₂) 1) =
       tensorState (U (EuclideanSpace.single i₁ 1)) (EuclideanSpace.single i₂ 1) := by
   rw [← tensorState_single, tensorLeftOp_tensorState]
+
 /-- Inverse of `tensorLeftOp U` is `tensorLeftOp U.symm`. -/
 @[simp] theorem tensorLeftOp_symm {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₁ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₁) :
@@ -480,6 +551,7 @@ noncomputable def tensorRightOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype �
     EuclideanSpace ℂ (ι₁ × ι₂) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (ι₁ × ι₂) :=
   let swap := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Equiv.prodComm ι₁ ι₂)
   (swap.trans (tensorLeftOp U)).trans swap.symm
+
 /-- Coordinate evaluation of `tensorRightOp U`. -/
 @[simp, grind =] lemma tensorRightOp_apply {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₂)
@@ -489,6 +561,7 @@ noncomputable def tensorRightOp {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype �
     LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.piLpCongrLeft_symm,
     LinearIsometryEquiv.piLpCongrLeft_apply]
   exact tensorLeftOp_apply U _ b a
+
 /-- Action of `tensorRightOp U` on a product state $w \otimes u$. -/
 @[simp] theorem tensorRightOp_tensorState {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (U : EuclideanSpace ℂ ι₂ ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι₂)
@@ -521,16 +594,19 @@ noncomputable def controlledOp {ι : Type*} [Fintype ι]
       Fin.sum_univ_two]; congr 1
     have hU := EuclideanSpace.norm_sq_eq (U (WithLp.toLp 2 fun i ↦ v.ofLp (1, i)))
     rw [LinearIsometryEquiv.norm_map, EuclideanSpace.norm_sq_eq] at hU; simpa using hU.symm
+
 /-- Definitional expansion of `controlledOp`. -/
 lemma controlledOp_def {ι : Type*} [Fintype ι]
     (U : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι) (v : EuclideanSpace ℂ (Fin 2 × ι)) :
     controlledOp U v = WithLp.toLp 2 fun p ↦ if p.1 = 0 then v.ofLp (0, p.2) else
       (U (WithLp.toLp 2 fun i ↦ v.ofLp (1, i))).ofLp p.2 := by rfl
+
 /-- Coordinate evaluation of `controlledOp U`. -/
 @[simp, grind =] lemma controlledOp_apply {ι : Type*} [Fintype ι]
     (U : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι)
     (v : EuclideanSpace ℂ (Fin 2 × ι)) (b : Fin 2) (i : ι) : (controlledOp U v).ofLp (b, i) =
       if b = 0 then v.ofLp (0, i) else (U (WithLp.toLp 2 fun j ↦ v.ofLp (1, j))).ofLp i := by rfl
+
 /-- Action of `controlledOp U` when control is `0` ($|0\rangle \otimes w$). -/
 @[simp] theorem controlledOp_tensorState_zero {ι : Type*} [Fintype ι]
     (U : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι) (w : EuclideanSpace ℂ ι) :
@@ -541,6 +617,7 @@ lemma controlledOp_def {ι : Type*} [Fintype ι]
   rw [(by ext j; simp [EuclideanSpace.single] : WithLp.toLp 2 (fun j ↦
       (tensorState (EuclideanSpace.single (0 : Fin 2) (1 : ℂ)) w).ofLp (1, j)) = 0),
     map_zero, PiLp.zero_apply]; simp [EuclideanSpace.single]
+
 /-- Action of `controlledOp U` when control is `1` ($|1\rangle \otimes w$). -/
 @[simp] theorem controlledOp_tensorState_one {ι : Type*} [Fintype ι]
     (U : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι) (w : EuclideanSpace ℂ ι) :
@@ -551,6 +628,7 @@ lemma controlledOp_def {ι : Type*} [Fintype ι]
   rw [(by ext j; simp [EuclideanSpace.single] : WithLp.toLp 2 (fun j ↦
     (tensorState (EuclideanSpace.single (1 : Fin 2) (1 : ℂ)) w).ofLp (1, j)) = w)]
   simp [EuclideanSpace.single]
+
 /-- Inverse of `controlledOp U` is `controlledOp U.symm`. -/
 @[simp] theorem controlledOp_symm {ι : Type*} [Fintype ι]
     (U : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι) :
@@ -569,11 +647,13 @@ private lemma prodFin2_mat_ext {m : ℕ} {A B : Matrix (Fin 2 × Fin m) (Fin 2 �
 def controlledMat {m : ℕ} (U : Matrix (Fin m) (Fin m) ℂ) :
     Matrix (Fin 2 × Fin m) (Fin 2 × Fin m) ℂ := Matrix.of fun p q ↦
   if p.1 = q.1 then (if p.1 = 0 then (1 : Matrix (Fin m) (Fin m) ℂ) else U) p.2 q.2 else 0
+
 /-- Entrywise evaluation of `controlledMat U`. -/
 @[simp, grind =] lemma controlledMat_apply {m : ℕ} (U : Matrix (Fin m) (Fin m) ℂ)
     (p q : Fin 2 × Fin m) : controlledMat U p q =
     if p.1 = q.1 then (if p.1 = 0 then (1 : Matrix (Fin m) (Fin m) ℂ) else U) p.2 q.2 else 0 := by
       rfl
+
 /-- Block-matrix identification: `controlledMat U` is `Matrix.fromBlocks 1 0 0 U`. -/
 theorem controlledMat_eq_fromBlocks {m : ℕ} (U : Matrix (Fin m) (Fin m) ℂ) :
     let e : Fin 2 × Fin m ≃ Fin m ⊕ Fin m :=
@@ -582,32 +662,39 @@ theorem controlledMat_eq_fromBlocks {m : ℕ} (U : Matrix (Fin m) (Fin m) ℂ) :
        fun ⟨b, i⟩ ↦ by fin_cases b <;> rfl, fun s ↦ by cases s <;> rfl⟩
     controlledMat U = (Matrix.fromBlocks (1 : Matrix (Fin m) (Fin m) ℂ) 0 0 U).submatrix e e := by
   intro e; apply prodFin2_mat_ext <;> intro i j <;> simp [e]
+
 /-- Conjugate transpose commutes with `controlledMat`. -/
 @[simp] lemma controlledMat_conjTranspose {m : ℕ} (U : Matrix (Fin m) (Fin m) ℂ) :
     (controlledMat U)ᴴ = controlledMat Uᴴ := by
   apply prodFin2_mat_ext <;> intro i j <;> simp [Matrix.one_apply, eq_comm]
+
 /-- Multiplicativity of `controlledMat`. -/
 @[simp] theorem controlledMat_mul {m : ℕ} (U V : Matrix (Fin m) (Fin m) ℂ) :
     controlledMat U * controlledMat V = controlledMat (U * V) := by
   apply prodFin2_mat_ext <;> intro i j <;>
     simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply]
+
 /-- Controlled identity matrix equals the identity matrix. -/
 @[simp] theorem controlledMat_one {m : ℕ} : controlledMat (1 : Matrix (Fin m) (Fin m) ℂ) = 1 := by
   apply prodFin2_mat_ext <;> intro i j <;> simp [Matrix.one_apply, Prod.mk.injEq]
+
 /-- Left-inverse unitarity of `controlledMat U`. -/
 theorem controlledMat_conjTranspose_mul_self {m : ℕ} {U : Matrix (Fin m) (Fin m) ℂ}
     (hU : Uᴴ * U = 1) : (controlledMat U)ᴴ * controlledMat U = 1 := by
   rw [controlledMat_conjTranspose, controlledMat_mul, hU, controlledMat_one]
+
 /-- Right-inverse unitarity of `controlledMat U`. -/
 theorem controlledMat_mul_conjTranspose {m : ℕ} {U : Matrix (Fin m) (Fin m) ℂ}
     (hU : U * Uᴴ = 1) : controlledMat U * (controlledMat U)ᴴ = 1 := by
   rw [controlledMat_conjTranspose, controlledMat_mul, hU, controlledMat_one]
+
 /-- If $U \in \mathrm{U}(m)$, then `controlledMat U` is unitary. -/
 theorem controlledMat_mem_unitaryGroup {m : ℕ} {U : Matrix (Fin m) (Fin m) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin m) ℂ) :
     controlledMat U ∈ Matrix.unitaryGroup (Fin 2 × Fin m) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr
     (controlledMat_mul_conjTranspose (Matrix.mem_unitaryGroup_iff.mp hU))
+
 /-- Bridge identifying `unitaryOfMatrix (controlledMat U)` with `controlledOp`. -/
 theorem unitaryOfMatrix_controlledMat {m : ℕ} {U : Matrix (Fin m) (Fin m) ℂ} (hU : Uᴴ * U = 1) :
     unitaryOfMatrix (controlledMat U) (controlledMat_conjTranspose_mul_self hU) =
@@ -619,9 +706,11 @@ theorem unitaryOfMatrix_controlledMat {m : ℕ} {U : Matrix (Fin m) (Fin m) ℂ}
 noncomputable def bellStateOp :
     EuclideanSpace ℂ (Fin 2 × Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2 × Fin 2) :=
   (tensorLeftOp hadamardEquiv).trans (controlledOp pauliXEquiv)
+
 /-- Evaluation of `bellStateOp`. -/
 @[grind =] lemma bellStateOp_apply (v : EuclideanSpace ℂ (Fin 2 × Fin 2)) :
     bellStateOp v = controlledOp pauliXEquiv (tensorLeftOp hadamardEquiv v) := by rfl
+
 /-- `bellStateOp` maps $|0,0\rangle$ to $\frac{1}{\sqrt{2}}(|0,0\rangle + |1,1\rangle)$. -/
 @[simp] theorem bellStateOp_zero_zero : bellStateOp (EuclideanSpace.single (0, 0) 1) =
     (1 / (Real.sqrt 2 : ℂ)) •
@@ -629,6 +718,7 @@ noncomputable def bellStateOp :
   rw [bellStateOp_apply, tensorLeftOp_single, hadamardEquiv_zero, tensorState_smul_left,
     tensorState_add_left, map_smul, map_add, controlledOp_tensorState_zero,
     controlledOp_tensorState_one, pauliXEquiv_zero, tensorState_single, tensorState_single]
+
 /-- The Bell state produced by `bellStateOp` on $|0,0\rangle$ is normalized. -/
 theorem isNormalizedState_bellStateOp :
     QuantumInformation.IsNormalizedState (bellStateOp (EuclideanSpace.single (0, 0) 1)) := by
@@ -679,11 +769,13 @@ noncomputable def qubitGateOp (n : ℕ) (q : Fin n)
     QuantumInformation.QubitSpace n ≃ₗᵢ[ℂ] QuantumInformation.QubitSpace n :=
   let Φ := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (qubitSplitEquiv q)
   (Φ.trans (tensorLeftOp U)).trans Φ.symm
+
 /-- Definitional expansion of `qubitGateOp`. -/
 lemma qubitGateOp_def (n : ℕ) (q : Fin n)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) : qubitGateOp n q U =
     let Φ := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (qubitSplitEquiv q)
     (Φ.trans (tensorLeftOp U)).trans Φ.symm := by rfl
+
 /-- Coordinate evaluation of `qubitGateOp n q U`. -/
 @[simp, grind =] lemma qubitGateOp_apply (n : ℕ) (q : Fin n)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2))
@@ -735,6 +827,7 @@ theorem qubitGateOp_ket (n : ℕ) (q : Fin n)
     have hneu : ∀ b, y ≠ Function.update x q b := fun b heq ↦
       hj₀ne (by simpa [hj₀q] using congrFun heq j₀)
     simp [hneu false, hneu true]
+
 /-- Single-site `pauliXEquiv` agrees with `QuantumInformation.pauliXLinearIsometryEquiv`. -/
 theorem qubitGateOp_pauliXEquiv (n : ℕ) (q : Fin n) :
     qubitGateOp n q pauliXEquiv = QuantumInformation.pauliXLinearIsometryEquiv q := by
@@ -742,6 +835,7 @@ theorem qubitGateOp_pauliXEquiv (n : ℕ) (q : Fin n) :
     QuantumInformation.pauliXOp_apply, pauliXEquiv_apply, WithLp.ofLp_toLp]
   cases hx : x q <;> simp [hx, finTwoEquiv, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
     QuantumInformation.bitFlip_apply]
+
 /-- Inverse of `qubitGateOp n q U` is `qubitGateOp n q U.symm`. -/
 @[simp] theorem qubitGateOp_symm (n : ℕ) (q : Fin n)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) :
@@ -755,11 +849,13 @@ noncomputable def qubitControlledOp (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     QuantumInformation.QubitSpace n ≃ₗᵢ[ℂ] QuantumInformation.QubitSpace n :=
   let Ψ := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (qubitSplitTwoEquiv c t hct)
   (Ψ.trans (controlledOp (tensorLeftOp U))).trans Ψ.symm
+
 /-- Definitional expansion of `qubitControlledOp`. -/
 lemma qubitControlledOp_def (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) : qubitControlledOp n c t hct U =
     let Ψ := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (qubitSplitTwoEquiv c t hct)
     (Ψ.trans (controlledOp (tensorLeftOp U))).trans Ψ.symm := by rfl
+
 /-- Coordinate evaluation of `qubitControlledOp n c t hct U`. -/
 @[simp, grind =] lemma qubitControlledOp_apply (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2))
@@ -785,6 +881,7 @@ lemma qubitControlledOp_def (n : ℕ) (c t : Fin n) (hct : c ≠ t)
         ext b; rw [WithLp.ofLp_toLp, WithLp.ofLp_toLp, LinearIsometryEquiv.piLpCongrLeft_apply,
           Equiv.piCongrLeft'_apply, (by rw [hc, h1t] : (1 : Fin 2) = finTwoEquiv.symm (x c))]
         exact congrArg ψ.ofLp (qubitSplitTwoEquiv_symm_eq hct x b)))
+
 /-- Action of `qubitControlledOp` on $|x\rangle$ when $x_c = \mathrm{false}$. -/
 @[simp] theorem qubitControlledOp_ket_false (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) {x : Fin n → Bool}
@@ -796,6 +893,7 @@ lemma qubitControlledOp_def (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     have hslice := ket_update_slice_zero (q := t) hct (y := y) (x := x) (by simp [hyc, hc])
     simp only [↓reduceIte, qubitGateOp_apply]
     rw [hslice, map_zero, PiLp.zero_apply, QuantumInformation.ket_apply, ite_eq_right hyx]
+
 /-- Action of `qubitControlledOp` on $|x\rangle$ when $x_c = \mathrm{true}$. -/
 @[simp] theorem qubitControlledOp_ket_true (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) {x : Fin n → Bool}
@@ -809,12 +907,14 @@ lemma qubitControlledOp_def (n : ℕ) (c t : Fin n) (hct : c ≠ t)
       exact Bool.noConfusion h'
     simp [QuantumInformation.ket_apply, hne, qubitGateOp_ket, hneu false, hneu true]
   · simp
+
 /-- Action of `qubitControlledOp` on an arbitrary ket $|x\rangle$. -/
 theorem qubitControlledOp_ket (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) (x : Fin n → Bool) :
     qubitControlledOp n c t hct U (QuantumInformation.ket x) =
       if x c then qubitGateOp n t U (QuantumInformation.ket x) else QuantumInformation.ket x := by
   cases hc : x c <;> simp [hc]
+
 /-- Inverse of `qubitControlledOp n c t hct U` is `qubitControlledOp n c t hct U.symm`. -/
 @[simp] theorem qubitControlledOp_symm (n : ℕ) (c t : Fin n) (hct : c ≠ t)
     (U : EuclideanSpace ℂ (Fin 2) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin 2)) :
@@ -827,16 +927,19 @@ noncomputable def qubitSwapOp (n : ℕ) (q₁ q₂ : Fin n) :
     QuantumInformation.QubitSpace n ≃ₗᵢ[ℂ] QuantumInformation.QubitSpace n :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (Equiv.piCongrLeft' (fun _ : Fin n ↦ Bool) (Equiv.swap q₁ q₂))
+
 /-- Definitional expansion of `qubitSwapOp`. -/
 lemma qubitSwapOp_def (n : ℕ) (q₁ q₂ : Fin n) : qubitSwapOp n q₁ q₂ =
     LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
       (Equiv.piCongrLeft' (fun _ : Fin n ↦ Bool) (Equiv.swap q₁ q₂)) := by rfl
+
 /-- Coordinate evaluation of `qubitSwapOp n q₁ q₂`. -/
 @[simp, grind =] lemma qubitSwapOp_apply (n : ℕ) (q₁ q₂ : Fin n)
     (ψ : QuantumInformation.QubitSpace n) (x : Fin n → Bool) :
     (qubitSwapOp n q₁ q₂ ψ).ofLp x = ψ.ofLp (x ∘ Equiv.swap q₁ q₂) := by
   rw [qubitSwapOp_def, LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply,
     Equiv.piCongrLeft'_symm]; simp [Equiv.symm_swap]; rfl
+
 /-- Action of `qubitSwapOp n q₁ q₂` on $|x\rangle$. -/
 @[simp] theorem qubitSwapOp_ket (n : ℕ) (q₁ q₂ : Fin n) (x : Fin n → Bool) :
     qubitSwapOp n q₁ q₂ (QuantumInformation.ket x) =
@@ -844,12 +947,14 @@ lemma qubitSwapOp_def (n : ℕ) (q₁ q₂ : Fin n) : qubitSwapOp n q₁ q₂ =
   ext y; rw [qubitSwapOp_apply, QuantumInformation.ket_apply, QuantumInformation.ket_apply]
   simp [(⟨by rintro rfl; ext j; simp, by rintro rfl; ext j; simp⟩ :
     y ∘ Equiv.swap q₁ q₂ = x ↔ y = x ∘ Equiv.swap q₁ q₂)]
+
 /-- `qubitSwapOp` is self-inverse. -/
 @[simp] theorem qubitSwapOp_symm (n : ℕ) (q₁ q₂ : Fin n) :
     (qubitSwapOp n q₁ q₂).symm = qubitSwapOp n q₁ q₂ := by
   ext ψ x; rw [qubitSwapOp_def, LinearIsometryEquiv.piLpCongrLeft_symm,
     LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply, Equiv.symm_symm]
   exact (qubitSwapOp_apply n q₁ q₂ ψ x).symm
+
 /-- Three-CNOT decomposition of `qubitSwapOp` for $q_1 \ne q_2$. -/
 theorem qubitSwapOp_eq_three_cnots (n : ℕ) (q₁ q₂ : Fin n) (h : q₁ ≠ q₂) :
     ((qubitControlledOp n q₁ q₂ h pauliXEquiv).trans
@@ -868,10 +973,12 @@ theorem qubitSwapOp_eq_three_cnots (n : ℕ) (q₁ q₂ : Fin n) (h : q₁ ≠ q
 noncomputable def bellCircuitQubit :
     QuantumInformation.QubitSpace 2 ≃ₗᵢ[ℂ] QuantumInformation.QubitSpace 2 :=
   (qubitGateOp 2 0 hadamardEquiv).trans (qubitControlledOp 2 0 1 (by decide) pauliXEquiv)
+
 /-- Evaluation of `bellCircuitQubit`. -/
 @[grind =] lemma bellCircuitQubit_apply (ψ : QuantumInformation.QubitSpace 2) :
     bellCircuitQubit ψ =
       qubitControlledOp 2 0 1 (by decide) pauliXEquiv (qubitGateOp 2 0 hadamardEquiv ψ) := by rfl
+
 /-- `bellCircuitQubit` maps $|00\rangle$ to $\frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)$. -/
 @[simp] theorem bellCircuitQubit_ket_zero :
     bellCircuitQubit (QuantumInformation.ket ![false, false]) =
@@ -890,6 +997,7 @@ noncomputable def bellCircuitQubit :
   norm_num; rw [qubitControlledOp_ket_false _ _ _ _ _ (rfl : _ = false),
     qubitControlledOp_ket_true _ _ _ _ _ (rfl : _ = true), qubitGateOp_pauliXEquiv,
     QuantumInformation.pauliXLinearIsometryEquiv_apply, QuantumInformation.pauliXOp_ket, h3]
+
 /-- The output state of `bellCircuitQubit` on $|00\rangle$ is normalized. -/
 theorem isNormalizedState_bellCircuitQubit : QuantumInformation.IsNormalizedState
     (bellCircuitQubit (QuantumInformation.ket ![false, false])) := by
@@ -913,14 +1021,17 @@ noncomputable def globalPhaseOp (ω : ℂ) (hω : ‖ω‖ = 1) {ι : Type*} [Fi
     have hne : ω ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hω; exact one_ne_zero hω.symm
     change ω • (ω⁻¹ • x) = x; rw [smul_smul, mul_inv_cancel₀ hne, one_smul]
   norm_map' x := by change ‖ω • x‖ = ‖x‖; rw [norm_smul, hω, one_mul]
+
 /-- Evaluation of `globalPhaseOp`. -/
 @[simp, grind =] lemma globalPhaseOp_apply (ω : ℂ) (hω : ‖ω‖ = 1) {ι : Type*} [Fintype ι]
     (x : EuclideanSpace ℂ ι) : globalPhaseOp ω hω x = ω • x := by rfl
 
 /-- Phase normalization factor `z ↦ z / ‖z‖` (or `1` if `z = 0`). -/
 noncomputable def phaseFactor (z : ℂ) : ℂ := if z = 0 then 1 else z / (‖z‖ : ℂ)
+
 lemma norm_phaseFactor (z : ℂ) : ‖phaseFactor z‖ = 1 := by
   by_cases hz : z = 0 <;> simp [phaseFactor, hz]
+
 lemma phaseFactor_inv_mul (z : ℂ) : (phaseFactor z)⁻¹ * z = (‖z‖ : ℂ) := by
   by_cases hz : z = 0 <;> simp [phaseFactor, hz, inv_div]
 
@@ -934,6 +1045,7 @@ noncomputable def statePrepUnitary {n : ℕ} (hn : 0 < n) (v : EuclideanSpace �
   have hw0 : ∃ r : ℝ, 0 ≤ r ∧ (ω⁻¹ • v).ofLp idx0 = (r : ℂ) :=
     ⟨‖v.ofLp idx0‖, norm_nonneg _, phaseFactor_inv_mul (v.ofLp idx0)⟩
   (QuantumQuery.unitaryFromZeroReal hn (ω⁻¹ • v) hw hw0).trans (globalPhaseOp ω hω)
+
 /-- `statePrepUnitary hn v hv` maps $|0\rangle$ to $v$. -/
 @[simp] theorem statePrepUnitary_zero {n : ℕ} (hn : 0 < n) (v : EuclideanSpace ℂ (Fin n))
     (hv : ‖v‖ = 1) : statePrepUnitary hn v hv (EuclideanSpace.single ⟨0, hn⟩ 1) = v := by
@@ -943,11 +1055,13 @@ noncomputable def statePrepUnitary {n : ℕ} (hn : 0 < n) (v : EuclideanSpace �
     have hn' := norm_phaseFactor (v.ofLp ⟨0, hn⟩); rw [h0, norm_zero] at hn'
     exact one_ne_zero hn'.symm
   rw [mul_inv_cancel₀ hne, one_smul]
+
 /-- `statePrepUnitary` preserves and reflects normalized states. -/
 theorem isNormalizedState_statePrepUnitary_iff {n : ℕ} (hn : 0 < n) (v : EuclideanSpace ℂ (Fin n))
     (hv : ‖v‖ = 1) (x : EuclideanSpace ℂ (Fin n)) : QuantumInformation.IsNormalizedState
       (statePrepUnitary hn v hv x) ↔ QuantumInformation.IsNormalizedState x := by
   simp only [QuantumInformation.isNormalizedState_iff, LinearIsometryEquiv.norm_map]
+
 /-- When $v_0 \in \mathbb{R}_{\ge 0}$, `statePrepUnitary` equals `QuantumQuery.unitaryFromZeroReal`.
 -/
 theorem statePrepUnitary_eq_unitaryFromZeroReal {n : ℕ} (hn : 0 < n) (v : EuclideanSpace ℂ (Fin n))
@@ -975,11 +1089,13 @@ section Witnesses
 theorem controlledMat_pauliX_mem_unitaryGroup : controlledMat
     (QuantumInformation.pauliXMat.map Complex.ofReal) ∈ Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ :=
   controlledMat_mem_unitaryGroup QuantumInformation.pauliXMat_map_mem_unitaryGroup
+
 /-- Negative unitarity witness on `Fin 2`: `pauliZProjector.map Complex.ofReal` is not unitary. -/
 theorem pauliZProjector_map_not_mem_unitaryGroup :
     QuantumInformation.pauliZProjector.map Complex.ofReal ∉ Matrix.unitaryGroup (Fin 2) ℂ := by
   intro hU; have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0)
     (Matrix.mem_unitaryGroup_iff.mp hU); simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
+
 /-- Negative unitarity witness on `Fin 2 × Fin 2`: controlling a projector is non-unitary. -/
 theorem controlledMat_pauliZProjector_not_mem_unitaryGroup :
     controlledMat (QuantumInformation.pauliZProjector.map Complex.ofReal) ∉
@@ -987,6 +1103,7 @@ theorem controlledMat_pauliZProjector_not_mem_unitaryGroup :
   intro hU; have h10 := congrArg (fun M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ ↦
     M (1, 0) (1, 0)) (Matrix.mem_unitaryGroup_iff.mp hU)
   simp [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two] at h10
+
 /-- Non-commutativity witness on `Fin 2`: `hadamardEquiv` and `phaseSDagEquiv` do not commute. -/
 theorem hadamardEquiv_trans_phaseSDagEquiv_ne :
     hadamardEquiv.trans phaseSDagEquiv ≠ phaseSDagEquiv.trans hadamardEquiv := by
@@ -1000,6 +1117,7 @@ theorem hadamardEquiv_trans_phaseSDagEquiv_ne :
   simp only [Complex.inv_im, Complex.ofReal_im, neg_zero, zero_div, Complex.mul_im,
     Complex.neg_im, Complex.I_im, Complex.inv_re, Complex.ofReal_re, mul_zero] at him
   norm_num [Complex.normSq] at him
+
 /-- Entanglement witness on `Fin 2 × Fin 2`: `bellStateOp |0,0⟩` is not a product state. -/
 theorem not_exists_tensorState_bellStateOp : ¬ ∃ u v : EuclideanSpace ℂ (Fin 2),
     bellStateOp (EuclideanSpace.single (0, 0) 1) = tensorState u v := by
@@ -1015,6 +1133,7 @@ theorem not_exists_tensorState_bellStateOp : ¬ ∃ u v : EuclideanSpace ℂ (Fi
       (u.ofLp 0 * v.ofLp 1) * (u.ofLp 1 * v.ofLp 0) := by ring
   rw [← h00, ← h11, ← h01, ← h10, zero_mul, one_div_mul_one_div, ← Complex.ofReal_mul,
     Real.mul_self_sqrt (by norm_num), Complex.ofReal_ofNat] at hp; norm_num at hp
+
 /-- Complex-phase state-preparation witness on `Fin 2`. -/
 theorem exists_statePrepUnitary_not_real_zero :
     ∃ (v : EuclideanSpace ℂ (Fin 2)) (hv : ‖v‖ = 1),

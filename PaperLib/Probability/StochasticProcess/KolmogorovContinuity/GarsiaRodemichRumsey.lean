@@ -96,15 +96,20 @@ variable {p : ℝ → ℝ}
 
 /-- Continuity of an admissible modulus on `[0, ∞)`. -/
 theorem continuousOn (hp : IsGarsiaModulus p) : ContinuousOn p (Ici 0) := hp.1
+
 /-- Strict monotonicity of an admissible modulus on `[0, ∞)`. -/
 theorem strictMonoOn (hp : IsGarsiaModulus p) : StrictMonoOn p (Ici 0) := hp.2.1
+
 /-- Vanishing at `0` of an admissible modulus. -/
 theorem map_zero (hp : IsGarsiaModulus p) : p 0 = 0 := hp.2.2
+
 /-- Monotonicity of an admissible modulus on `[0, ∞)`. -/
 theorem monotoneOn (hp : IsGarsiaModulus p) : MonotoneOn p (Ici 0) := hp.strictMonoOn.monotoneOn
+
 /-- Nonnegativity of `p x` for `0 ≤ x`. -/
 theorem apply_nonneg (hp : IsGarsiaModulus p) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ p x :=
   hp.map_zero ▸ hp.monotoneOn le_rfl hx hx
+
 /-- Strict positivity of `p x` for `0 < x`. -/
 theorem apply_pos (hp : IsGarsiaModulus p) {x : ℝ} (hx : 0 < x) : 0 < p x :=
   hp.map_zero ▸ hp.strictMonoOn le_rfl hx.le hx
@@ -116,20 +121,27 @@ variable {Ψ : ℝ → ℝ}
 
 /-- Continuity of an admissible gauge on `[0, ∞)`. -/
 theorem continuousOn (hΨ : IsGarsiaGauge Ψ) : ContinuousOn Ψ (Ici 0) := hΨ.1
+
 /-- Strict monotonicity of an admissible gauge on `[0, ∞)`. -/
 theorem strictMonoOn (hΨ : IsGarsiaGauge Ψ) : StrictMonoOn Ψ (Ici 0) := hΨ.2.1
+
 /-- Vanishing at `0` of an admissible gauge. -/
 theorem map_zero (hΨ : IsGarsiaGauge Ψ) : Ψ 0 = 0 := hΨ.2.2.1
+
 /-- Divergence at `+∞` of an admissible gauge. -/
 theorem tendsto_atTop (hΨ : IsGarsiaGauge Ψ) : Tendsto Ψ atTop atTop := hΨ.2.2.2
+
 /-- Every admissible Garsia–Rodemich–Rumsey gauge is also an admissible modulus. -/
 theorem isGarsiaModulus (hΨ : IsGarsiaGauge Ψ) : IsGarsiaModulus Ψ :=
   ⟨hΨ.continuousOn, hΨ.strictMonoOn, hΨ.map_zero⟩
+
 /-- Monotonicity of an admissible gauge on `[0, ∞)`. -/
 theorem monotoneOn (hΨ : IsGarsiaGauge Ψ) : MonotoneOn Ψ (Ici 0) := hΨ.strictMonoOn.monotoneOn
+
 /-- Nonnegativity of `Ψ x` for `0 ≤ x`. -/
 theorem apply_nonneg (hΨ : IsGarsiaGauge Ψ) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Ψ x :=
   hΨ.isGarsiaModulus.apply_nonneg hx
+
 /-- Strict positivity of `Ψ x` for `0 < x`. -/
 theorem apply_pos (hΨ : IsGarsiaGauge Ψ) {x : ℝ} (hx : 0 < x) : 0 < Ψ x :=
   hΨ.isGarsiaModulus.apply_pos hx

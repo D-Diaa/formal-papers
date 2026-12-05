@@ -89,6 +89,7 @@ theorem add_comp_one_sub_eq_of_comp_one_sub_eq_id {X Xn R : E →L[𝕜] E}
           nth_rw 1 [hR_eq]; rw [comp_assoc]
     _ = ContinuousLinearMap.id 𝕜 E + R.comp ((X - Xn).comp Xn) := by
           simp only [add_comp, id_comp, sub_comp, comp_sub, comp_assoc]; abel
+
 /-- **Right-preconditioned Brakhage–Atkinson factorization**: if `(I - X) ∘ R = I`, then
 `(I - Xn) ∘ (I + Xn ∘ R) = I + (Xn ∘ (X - Xn)) ∘ R` for every `Xn : E →L[𝕜] E`. -/
 theorem one_sub_comp_add_eq_of_one_sub_comp_eq_id {X Xn R : E →L[𝕜] E}
@@ -105,6 +106,7 @@ theorem one_sub_comp_add_eq_of_one_sub_comp_eq_id {X Xn R : E →L[𝕜] E}
           nth_rw 1 [hR_eq]; rw [comp_assoc]
     _ = ContinuousLinearMap.id 𝕜 E + (Xn.comp (X - Xn)).comp R := by
           simp only [comp_add, comp_id, comp_sub, sub_comp, comp_assoc]; abel
+
 /-- **Brakhage–Atkinson factorization for a continuous linear equivalence**: when `e : E ≃L[𝕜] E`
 has forward map `I - X`, `(I + e.symm ∘ Xn) ∘ (I - Xn) = I + e.symm ∘ ((X - Xn) ∘ Xn)`. -/
 theorem add_symm_comp_one_sub_eq (e : E ≃L[𝕜] E) {X : E →L[𝕜] E}
@@ -124,6 +126,7 @@ theorem opNorm_symm_pos [Nontrivial E] (e : E ≃L[𝕜] E) : 0 < ‖e.symm.toCo
   have h2 : e.symm (e x) = 0 := by
     change e.symm.toContinuousLinearMap (e x) = 0; rw [hzero, zero_apply]
   exact hx (h1.symm.trans h2)
+
 /-- On a nontrivial normed space `E`, `‖(X - Xn).comp Xn‖ < 1 / ‖e.symm.toContinuousLinearMap‖`
 is equivalent to `‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1`. -/
 theorem opNorm_sub_comp_lt_one_div_iff [Nontrivial E] (e : E ≃L[𝕜] E) (X Xn : E →L[𝕜] E) :
@@ -143,6 +146,7 @@ theorem bijective_id_sub_of_isCompactOperator_injective (T : E →L[𝕜] E)
     exact hv.2 (hinj v (sub_eq_zero.mpr hTv.symm))
   · rw [spectrum.mem_resolventSet_iff, Algebra.algebraMap_eq_smul_one, one_smul] at hres
     exact ContinuousLinearMap.isUnit_iff_bijective.mp hres
+
 /-- **Fredholm alternative isomorphism for compact operators**: if `T : E →L[𝕜] E` is compact on a
 Banach space `E` over a nontrivially normed field `𝕜` and `I - T` has trivial kernel, then `I - T`
 is a continuous `𝕜`-linear equivalence `E ≃L[𝕜] E`. -/
@@ -151,6 +155,7 @@ noncomputable def oneSubCLEOfCompactInjective (T : E →L[𝕜] E) (hT : IsCompa
   ContinuousLinearEquiv.ofBijective (ContinuousLinearMap.id 𝕜 E - T)
     (LinearMap.ker_eq_bot.mpr (bijective_id_sub_of_isCompactOperator_injective T hT hinj).1)
     (LinearMap.range_eq_top.mpr (bijective_id_sub_of_isCompactOperator_injective T hT hinj).2)
+
 /-- Definitional expansion of `ContinuousLinearMap.oneSubCLEOfCompactInjective`. -/
 theorem oneSubCLEOfCompactInjective_def (T : E →L[𝕜] E) (hT : IsCompactOperator T)
     (hinj : ∀ f : E, f - T f = 0 → f = 0) :
@@ -159,13 +164,16 @@ theorem oneSubCLEOfCompactInjective_def (T : E →L[𝕜] E) (hT : IsCompactOper
         (LinearMap.ker_eq_bot.mpr (bijective_id_sub_of_isCompactOperator_injective T hT hinj).1)
         (LinearMap.range_eq_top.mpr
           (bijective_id_sub_of_isCompactOperator_injective T hT hinj).2) := rfl
+
 @[simp, grind =] theorem oneSubCLEOfCompactInjective_apply (T : E →L[𝕜] E)
     (hT : IsCompactOperator T) (hinj : ∀ f : E, f - T f = 0 → f = 0) (f : E) :
     oneSubCLEOfCompactInjective T hT hinj f = f - T f := by simp [oneSubCLEOfCompactInjective]
+
 @[simp, grind =] theorem oneSubCLEOfCompactInjective_toContinuousLinearMap (T : E →L[𝕜] E)
     (hT : IsCompactOperator T) (hinj : ∀ f : E, f - T f = 0 → f = 0) :
     (oneSubCLEOfCompactInjective T hT hinj : E →L[𝕜] E) = ContinuousLinearMap.id 𝕜 E - T := by
   ext f; simp
+
 /-- Under compactness of `T` and triviality of `ker (I - T)`, every equation `u - T u = g` has a
 unique solution `u : E`. -/
 theorem existsUnique_sub_eq_of_isCompactOperator_injective (T : E →L[𝕜] E)
@@ -176,12 +184,14 @@ theorem existsUnique_sub_eq_of_isCompactOperator_injective (T : E →L[𝕜] E)
     have h := e.apply_symm_apply g; rwa [oneSubCLEOfCompactInjective_apply] at h
   refine ⟨e.symm g, hsol, fun u hu ↦ e.injective ?_⟩
   rw [oneSubCLEOfCompactInjective_apply, hu, e.apply_symm_apply]
+
 /-- Solution formula: `u - T u = g ↔ u = (oneSubCLEOfCompactInjective T hT hinj).symm g`. -/
 theorem sub_eq_iff_eq_oneSubCLEOfCompactInjective_symm (T : E →L[𝕜] E)
     (hT : IsCompactOperator T) (hinj : ∀ f : E, f - T f = 0 → f = 0) (u g : E) :
     u - T u = g ↔ u = (oneSubCLEOfCompactInjective T hT hinj).symm g := by
   rw [← oneSubCLEOfCompactInjective_apply T hT hinj u]
   exact (oneSubCLEOfCompactInjective T hT hinj).toEquiv.eq_symm_apply.symm
+
 /-- Under `‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1`, `I - Xn` has trivial kernel. -/
 theorem injective_sub_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X)
@@ -202,6 +212,7 @@ theorem injective_sub_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →
   have hmul : ((U⁻¹ : (E →L[𝕜] E)ˣ) : E →L[𝕜] E).comp (U : E →L[𝕜] E) =
       ContinuousLinearMap.id 𝕜 E := U.inv_val
   simpa [hmul] using hinv
+
 /-- **Brakhage–Atkinson perturbation continuous linear equivalence**: if `e : E ≃L[𝕜] E` has
 forward map `I - X`, `Xn : E →L[𝕜] E` is compact, and
 `‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1`, then `I - Xn` is a continuous `𝕜`-linear
@@ -210,22 +221,26 @@ noncomputable def atkinsonPerturbationCLE (e : E ≃L[𝕜] E) {X Xn : E →L[�
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
     (hsmall : ‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1) : E ≃L[𝕜] E :=
   oneSubCLEOfCompactInjective Xn hXn (injective_sub_of_atkinsonPerturbation e he hsmall)
+
 /-- Definitional expansion of `ContinuousLinearMap.atkinsonPerturbationCLE`. -/
 theorem atkinsonPerturbationCLE_def (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
     (hsmall : ‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1) :
     atkinsonPerturbationCLE e he hXn hsmall =
       oneSubCLEOfCompactInjective Xn hXn (injective_sub_of_atkinsonPerturbation e he hsmall) := rfl
+
 @[simp, grind =] theorem atkinsonPerturbationCLE_apply (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
     (hsmall : ‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1) (f : E) :
     atkinsonPerturbationCLE e he hXn hsmall f = f - Xn f := by simp [atkinsonPerturbationCLE]
+
 @[simp, grind =] theorem atkinsonPerturbationCLE_toContinuousLinearMap (e : E ≃L[𝕜] E)
     {X Xn : E →L[𝕜] E} (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X)
     (hXn : IsCompactOperator Xn)
     (hsmall : ‖e.symm.toContinuousLinearMap‖ * ‖(X - Xn).comp Xn‖ < 1) :
     (atkinsonPerturbationCLE e he hXn hsmall : E →L[𝕜] E) = ContinuousLinearMap.id 𝕜 E - Xn :=
   oneSubCLEOfCompactInjective_toContinuousLinearMap Xn hXn _
+
 /-- **Brakhage–Atkinson inverse operator-norm bound**:
 `‖(I - Xn)⁻¹‖ ≤ (1 + ‖(I - X)⁻¹‖ * ‖Xn‖) / (1 - ‖(I - X)⁻¹‖ * ‖(X - Xn) Xn‖)`. -/
 theorem opNorm_atkinsonPerturbationCLE_symm_le (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
@@ -272,6 +287,7 @@ theorem opNorm_atkinsonPerturbationCLE_symm_le (e : E ≃L[𝕜] E) {X Xn : E �
   rw [hsymm_eq, div_eq_inv_mul]
   exact (opNorm_comp_le W _).trans
     (mul_le_mul hW_norm hadd_norm (norm_nonneg _) (inv_nonneg.mpr hdenom_pos.le))
+
 /-- Under the Brakhage–Atkinson hypotheses, every equation `w - Xn w = g` has a unique solution. -/
 theorem existsUnique_sub_eq_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
@@ -279,6 +295,7 @@ theorem existsUnique_sub_eq_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn :
     ∃! w : E, w - Xn w = g :=
   existsUnique_sub_eq_of_isCompactOperator_injective Xn hXn
     (injective_sub_of_atkinsonPerturbation e he hsmall) g
+
 /-- Exact error identity `u - w = (I - Xn)⁻¹ ((X - Xn) u)` when `u - X u = g` and `w - Xn w = g`. -/
 theorem atkinsonPerturbationCLE_sub_eq_symm_sub (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
@@ -290,6 +307,7 @@ theorem atkinsonPerturbationCLE_sub_eq_symm_sub (e : E ≃L[𝕜] E) {X Xn : E �
   have hdiff : (u - X u) - (w - Xn w) = 0 := by rw [hu, hw, sub_self]
   calc u - w - (Xn u - Xn w) = (u - X u) - (w - Xn w) + (X u - Xn u) := by abel
     _ = X u - Xn u := by rw [hdiff, zero_add]
+
 /-- **Brakhage–Atkinson a posteriori error bound**: `‖u - w‖ ≤ ‖(I - Xn)⁻¹‖ * ‖(X - Xn) u‖`. -/
 theorem norm_sub_le_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
     (he : e.toContinuousLinearMap = ContinuousLinearMap.id 𝕜 E - X) (hXn : IsCompactOperator Xn)
@@ -299,6 +317,7 @@ theorem norm_sub_le_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →L[
       ‖(atkinsonPerturbationCLE e he hXn hsmall).symm.toContinuousLinearMap‖ * ‖(X - Xn) u‖ := by
   rw [atkinsonPerturbationCLE_sub_eq_symm_sub e he hXn hsmall hu hw]
   exact le_opNorm (atkinsonPerturbationCLE e he hXn hsmall).symm.toContinuousLinearMap ((X - Xn) u)
+
 /-- **Combined explicit Brakhage–Atkinson error bound**:
 `‖u - w‖ ≤ ((1 + ‖(I - X)⁻¹‖ * ‖Xn‖) / (1 - ‖(I - X)⁻¹‖ * ‖(X - Xn) Xn‖)) * ‖(X - Xn) u‖`. -/
 theorem norm_sub_le_explicit_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn : E →L[𝕜] E}
@@ -311,6 +330,7 @@ theorem norm_sub_le_explicit_of_atkinsonPerturbation (e : E ≃L[𝕜] E) {X Xn 
   (norm_sub_le_of_atkinsonPerturbation e he hXn hsmall hu hw).trans
     (mul_le_mul_of_nonneg_right (opNorm_atkinsonPerturbationCLE_symm_le e he hXn hsmall)
       (norm_nonneg _))
+
 /-- **Asymptotic Brakhage–Atkinson sequence stability and convergence**: if `(Xseq N)` is a
 sequence of compact operators with `‖(X - Xseq N) ∘ Xseq N‖ → 0` and eventually `‖Xseq N‖ ≤ B`,
 then there exist `N₀ ≥ 1` and `C > 0` such that for all `N ≥ N₀`, `I - Xseq N` is a continuous
@@ -374,13 +394,16 @@ variable {𝕜 E : Type*} [Ring 𝕜] [TopologicalSpace E] [AddCommGroup E] [Mod
 theorem proj_sub_proj_comp_eq_of_sub_eq {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn)
     {w g : E} (hw : w - Kn w = g) : P w - P (Kn (P w)) = P g := by
   have hKnP : Kn (P w) = Kn w := DFunLike.congr_fun hPK w; rw [hKnP, ← map_sub, hw]
+
 /-- Left-inverse Nyström reconstruction: if `Kn ∘ P = Kn` and `w - Kn w = g`, `g + Kn (P w) = w`. -/
 theorem add_comp_proj_eq_of_sub_eq {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn)
     {w g : E} (hw : w - Kn w = g) : g + Kn (P w) = w := by
   have hKnP : Kn (P w) = Kn w := DFunLike.congr_fun hPK w; rw [hKnP, ← hw, sub_add_cancel]
+
 /-- Right-inverse projection identity: if `v - P (Kn v) = P g`, then `P (g + Kn v) = v`. -/
 theorem proj_add_eq_of_sub_proj_eq {P Kn : E →L[𝕜] E} {v g : E} (hv : v - P (Kn v) = P g) :
     P (g + Kn v) = v := by rw [map_add, ← hv, sub_add_cancel]
+
 /-- Backward Nyström interpolation identity: if `Kn ∘ P = Kn` and `v - P (Kn v) = P g`, then
 `(g + Kn v) - Kn (g + Kn v) = g`. -/
 theorem nystrom_interp_sub_eq_of_sub_proj_eq {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn)
@@ -390,6 +413,7 @@ theorem nystrom_interp_sub_eq_of_sub_proj_eq {P Kn : E →L[𝕜] E} (hPK : Kn.c
       _ = Kn (P (g + Kn v)) := rfl
       _ = Kn v := by rw [proj_add_eq_of_sub_proj_eq hv]
   rw [hKn, add_sub_cancel_right]
+
 /-- **Nyström–collocation solution-set bijection**: under `Kn ∘ P = Kn`, `w ↦ P w` and
 `v ↦ g + Kn v` form mutually inverse bijections between `{w // w - Kn w = g}` and
 `{v // v - P (Kn v) = P g}`. -/
@@ -399,6 +423,7 @@ def nystromCollocationSolEquiv {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn) (g
   invFun v := ⟨g + Kn v.1, nystrom_interp_sub_eq_of_sub_proj_eq hPK v.2⟩
   left_inv w := Subtype.ext (add_comp_proj_eq_of_sub_eq hPK w.2)
   right_inv v := Subtype.ext (proj_add_eq_of_sub_proj_eq v.2)
+
 /-- Definitional characterization of `ContinuousLinearMap.nystromCollocationSolEquiv`. -/
 theorem nystromCollocationSolEquiv_def {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn) (g : E) :
     nystromCollocationSolEquiv hPK g =
@@ -406,17 +431,21 @@ theorem nystromCollocationSolEquiv_def {P Kn : E →L[𝕜] E} (hPK : Kn.comp P 
         invFun := fun v ↦ ⟨g + Kn v.1, nystrom_interp_sub_eq_of_sub_proj_eq hPK v.2⟩
         left_inv := fun w ↦ Subtype.ext (add_comp_proj_eq_of_sub_eq hPK w.2)
         right_inv := fun v ↦ Subtype.ext (proj_add_eq_of_sub_proj_eq v.2) } := rfl
+
 @[simp, grind =] theorem nystromCollocationSolEquiv_apply_coe {P Kn : E →L[𝕜] E}
     (hPK : Kn.comp P = Kn) (g : E) (w : {w : E // w - Kn w = g}) :
     (nystromCollocationSolEquiv hPK g w : E) = P w.1 := rfl
+
 @[simp, grind =] theorem nystromCollocationSolEquiv_symm_apply_coe {P Kn : E →L[𝕜] E}
     (hPK : Kn.comp P = Kn) (g : E) (v : {v : E // v - P (Kn v) = P g}) :
     ((nystromCollocationSolEquiv hPK g).symm v : E) = g + Kn v.1 := rfl
+
 /-- Solvability equivalence between `w - Kn w = g` and `v - P (Kn v) = P g` under `Kn ∘ P = Kn`. -/
 theorem exists_sub_eq_iff_collocation {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn) (g : E) :
     (∃ w : E, w - Kn w = g) ↔ (∃ v : E, v - P (Kn v) = P g) :=
   ⟨fun ⟨w, hw⟩ ↦ ⟨P w, proj_sub_proj_comp_eq_of_sub_eq hPK hw⟩,
    fun ⟨v, hv⟩ ↦ ⟨g + Kn v, nystrom_interp_sub_eq_of_sub_proj_eq hPK hv⟩⟩
+
 /-- **Unique-solvability equivalence between Nyström and projected collocation equations**: under
 `Kn ∘ P = Kn`, `(∃! w, w - Kn w = g) ↔ (∃! v, v - P (Kn v) = P g)`. -/
 theorem existsUnique_sub_eq_iff_collocation {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn) (g : E) :
@@ -430,6 +459,7 @@ theorem existsUnique_sub_eq_iff_collocation {P Kn : E →L[𝕜] E} (hPK : Kn.co
     refine ⟨g + Kn v₀, nystrom_interp_sub_eq_of_sub_proj_eq hPK hv₀, fun w hw ↦ ?_⟩
     have hv_eq : P w = v₀ := huniq (P w) (proj_sub_proj_comp_eq_of_sub_eq hPK hw)
     exact (add_comp_proj_eq_of_sub_eq hPK hw).symm.trans (congrArg (fun z ↦ g + Kn z) hv_eq)
+
 /-- Under `Kn ∘ P = Kn` and unique solvability, `v = P w` and `w = g + Kn v`. -/
 theorem collocation_eq_proj_and_nystrom_eq_of_existsUnique {P Kn : E →L[𝕜] E}
     (hPK : Kn.comp P = Kn) {g w v : E} (huniq : ∃! w' : E, w' - Kn w' = g)
@@ -445,6 +475,7 @@ theorem norm_sub_collocation_le (P : E →L[𝕜] E) (u : E) {w v : E} (hv : v =
     ‖u - v‖ ≤ ‖u - P u‖ + ‖P‖ * ‖u - w‖ := by
   have hsplit : u - v = (u - P u) + P (u - w) := by rw [hv, map_sub]; abel
   rw [hsplit]; exact (norm_add_le _ _).trans (add_le_add_right (le_opNorm P (u - w)) _)
+
 /-- Combined Nyström–collocation error estimate under `Kn ∘ P = Kn` and unique solvability. -/
 theorem norm_sub_collocation_le_of_existsUnique {P Kn : E →L[𝕜] E} (hPK : Kn.comp P = Kn)
     {g w v : E} (huniq : ∃! w' : E, w' - Kn w' = g) (hw : w - Kn w = g)
@@ -468,6 +499,7 @@ theorem mulVec_eq_iff_eq_nonsing_inv_mulVec {M : Matrix ι ι 𝕜} (hM : IsUnit
   constructor
   · rintro rfl; rw [mulVec_mulVec, nonsing_inv_mul _ hdet, one_mulVec]
   · rintro rfl; rw [mulVec_mulVec, mul_nonsing_inv _ hdet, one_mulVec]
+
 /-- **Unique solvability criterion for finite square linear systems**: over any field `𝕜` and
 finite index set `ι`, for a fixed `b : ι → 𝕜`, `(∃! c : ι → 𝕜, M *ᵥ c = b) ↔ IsUnit M`. -/
 theorem existsUnique_mulVec_iff_isUnit {M : Matrix ι ι 𝕜} (b : ι → 𝕜) :
@@ -493,26 +525,34 @@ section CardinalOperators
 variable {Ω 𝕜 ι : Type*} [TopologicalSpace Ω] [RCLike 𝕜] [Fintype ι]
 /-- Synthesis map `c ↦ ∑ j, c j • φ j` expanding `c : ι → 𝕜` along `φ : ι → C(Ω, 𝕜)`. -/
 def cardinalExpand (φ : ι → C(Ω, 𝕜)) (c : ι → 𝕜) : C(Ω, 𝕜) := ∑ j, c j • φ j
+
 /-- Definitional formula for `IntegralEquation.cardinalExpand`. -/
 theorem cardinalExpand_def (φ : ι → C(Ω, 𝕜)) (c : ι → 𝕜) :
     cardinalExpand φ c = ∑ j, c j • φ j := rfl
+
 @[simp, grind =] theorem cardinalExpand_apply (φ : ι → C(Ω, 𝕜)) (c : ι → 𝕜) (x : Ω) :
     cardinalExpand φ c x = ∑ j, c j * φ j x := by simp [cardinalExpand]
+
 @[simp] theorem cardinalExpand_zero (φ : ι → C(Ω, 𝕜)) :
     cardinalExpand φ (0 : ι → 𝕜) = 0 := by ext x; simp
+
 /-- Cardinal nodal interpolation operator `f ↦ ∑ j, f (t j) • φ j` on `C(Ω, 𝕜)`. -/
 def cardinalProjectorCLM (t : ι → Ω) (φ : ι → C(Ω, 𝕜)) : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜) :=
   ∑ j, (ContinuousMap.evalCLM 𝕜 (t j)).smulRight (φ j)
+
 /-- Definitional expansion of `IntegralEquation.cardinalProjectorCLM`. -/
 theorem cardinalProjectorCLM_def (t : ι → Ω) (φ : ι → C(Ω, 𝕜)) :
     cardinalProjectorCLM t φ = ∑ j, (ContinuousMap.evalCLM 𝕜 (t j)).smulRight (φ j) := rfl
+
 /-- `cardinalProjectorCLM t φ f` expands the nodal values `fun j ↦ f (t j)` via `cardinalExpand`. -/
 theorem cardinalProjectorCLM_eq_cardinalExpand (t : ι → Ω) (φ : ι → C(Ω, 𝕜)) (f : C(Ω, 𝕜)) :
     cardinalProjectorCLM t φ f = cardinalExpand φ (fun j ↦ f (t j)) := by
   ext x; simp [cardinalProjectorCLM]
+
 @[simp, grind =] theorem cardinalProjectorCLM_apply (t : ι → Ω) (φ : ι → C(Ω, 𝕜))
     (f : C(Ω, 𝕜)) (x : Ω) : cardinalProjectorCLM t φ f x = ∑ j, f (t j) * φ j x := by
   rw [cardinalProjectorCLM_eq_cardinalExpand, cardinalExpand_apply]
+
 /-- Every finite-rank cardinal interpolation operator `cardinalProjectorCLM t φ` over `𝕜`
 (`[RCLike 𝕜]`) is a compact operator on `C(Ω, 𝕜)`. -/
 theorem isCompactOperator_cardinalProjectorCLM (t : ι → Ω) (φ : ι → C(Ω, 𝕜)) :
@@ -524,6 +564,7 @@ theorem isCompactOperator_cardinalProjectorCLM (t : ι → Ω) (φ : ι → C(Ω
   exact Finset.sum_induction _ IsCompactOperator (fun _ _ ha hb ↦ ha.add hb) isCompactOperator_zero
     fun j _ ↦ (isCompactOperator_of_locallyCompactSpace_dom
       (ContinuousMap.evalCLM 𝕜 (t j))).clm_comp (ContinuousLinearMap.toSpanSingleton 𝕜 (φ j))
+
 /-- Coarse operator-norm bound `‖cardinalProjectorCLM t φ‖ ≤ ∑ j, ‖φ j‖` on compact `Ω`. -/
 theorem opNorm_cardinalProjectorCLM_le [CompactSpace Ω] (t : ι → Ω) (φ : ι → C(Ω, 𝕜)) :
     ‖cardinalProjectorCLM t φ‖ ≤ ∑ j, ‖φ j‖ := by
@@ -563,18 +604,21 @@ variable {Ω 𝕜 ι : Type*} [TopologicalSpace Ω] [RCLike 𝕜] [Fintype ι] [
 theorem cardinalExpand_node {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) (c : ι → 𝕜) (i : ι) :
     cardinalExpand φ c (t i) = c i := by simp [hφ]
+
 /-- Under `φ j (t i) = if i = j then 1 else 0`, `cardinalProjectorCLM t φ` interpolates `f` at
 every node `t i`. -/
 theorem cardinalProjectorCLM_node {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) (f : C(Ω, 𝕜)) (i : ι) :
     cardinalProjectorCLM t φ f (t i) = f (t i) := by
   rw [cardinalProjectorCLM_eq_cardinalExpand, cardinalExpand_node hφ]
+
 /-- Under the Kronecker relation, `cardinalProjectorCLM t φ` fixes `cardinalExpand φ c`. -/
 theorem cardinalProjectorCLM_cardinalExpand {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) (c : ι → 𝕜) :
     cardinalProjectorCLM t φ (cardinalExpand φ c) = cardinalExpand φ c := by
   rw [cardinalProjectorCLM_eq_cardinalExpand]
   exact congrArg (cardinalExpand φ) (funext fun j ↦ cardinalExpand_node hφ c j)
+
 /-- Under the Kronecker relation, `cardinalProjectorCLM t φ` is idempotent (`P ∘ P = P`). -/
 theorem cardinalProjectorCLM_comp_self {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) :
@@ -582,6 +626,7 @@ theorem cardinalProjectorCLM_comp_self {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
   ext f x
   rw [ContinuousLinearMap.comp_apply, cardinalProjectorCLM_eq_cardinalExpand t φ f,
     cardinalProjectorCLM_cardinalExpand hφ]
+
 /-- **Nodal right-invariance (`Kn ∘ P = Kn`)**: if `Kn` depends on `f` only through `(f (t j))_j`
 and `φ` is cardinal at `t`, then `Kn.comp (cardinalProjectorCLM t φ) = Kn`. -/
 theorem comp_cardinalProjectorCLM_eq {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -591,6 +636,7 @@ theorem comp_cardinalProjectorCLM_eq {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
   ext f x
   rw [ContinuousLinearMap.comp_apply,
     hKn_nodes (cardinalProjectorCLM t φ f) f (cardinalProjectorCLM_node hφ f)]
+
 /-- Any solution `v` of `v - P (Kn v) = P g` equals `cardinalExpand φ (fun i ↦ v (t i))`. -/
 theorem cardinalExpand_nodal_of_collocation {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
@@ -601,6 +647,7 @@ theorem cardinalExpand_nodal_of_collocation {t : ι → Ω} {φ : ι → C(Ω, �
   have hv_eq : v = cardinalProjectorCLM t φ (g + Kn v) := by rw [map_add, ← hv, sub_add_cancel]
   conv_lhs => rw [hv_eq]
   rw [← ContinuousLinearMap.comp_apply, cardinalProjectorCLM_comp_self hφ, ← hv_eq]
+
 /-- Evaluating a collocation solution `v - P (Kn v) = P g` at `t i` produces a solution
 `c i := v (t i)` of `(1 - A) *ᵥ c = fun i ↦ g (t i)`. -/
 theorem one_sub_mulVec_nodal_of_collocation {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -613,6 +660,7 @@ theorem one_sub_mulVec_nodal_of_collocation {t : ι → Ω} {φ : ι → C(Ω, �
   have hev := congrArg (fun f : C(Ω, 𝕜) ↦ f (t i)) hv
   simp only [ContinuousMap.sub_apply, cardinalProjectorCLM_node hφ, hKn_eval] at hev
   simpa [Matrix.mulVec, dotProduct] using hev
+
 /-- Expanding any discrete solution `c : ι → 𝕜` of `(1 - A) *ᵥ c = fun i ↦ g (t i)` via
 `cardinalExpand φ c` solves `v - P (Kn v) = P g`. -/
 theorem collocation_cardinalExpand_of_one_sub_mulVec {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -627,6 +675,7 @@ theorem collocation_cardinalExpand_of_one_sub_mulVec {t : ι → Ω} {φ : ι �
   have hci := congrFun hc i; rw [Matrix.sub_mulVec, Matrix.one_mulVec] at hci
   simp only [ContinuousMap.sub_apply, cardinalExpand_node hφ, hKn_eval]
   simpa [Matrix.mulVec, dotProduct, cardinalExpand_node hφ] using hci
+
 /-- **Cardinal collocation–matrix solution-set bijection** between `v - P (Kn v) = P g` and
 `(1 - A) *ᵥ c = fun i ↦ g (t i)`. -/
 def cardinalCollocationSolEquiv {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -639,6 +688,7 @@ def cardinalCollocationSolEquiv {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
   invFun c := ⟨cardinalExpand φ c.1, collocation_cardinalExpand_of_one_sub_mulVec hφ hKn_eval c.2⟩
   left_inv v := Subtype.ext (cardinalExpand_nodal_of_collocation hφ v.2)
   right_inv c := Subtype.ext (funext fun i ↦ cardinalExpand_node hφ c.1 i)
+
 /-- Definitional formula for `IntegralEquation.cardinalCollocationSolEquiv`. -/
 theorem cardinalCollocationSolEquiv_def {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
@@ -650,17 +700,20 @@ theorem cardinalCollocationSolEquiv_def {t : ι → Ω} {φ : ι → C(Ω, 𝕜)
           ⟨cardinalExpand φ c.1, collocation_cardinalExpand_of_one_sub_mulVec hφ hKn_eval c.2⟩
         left_inv := fun v ↦ Subtype.ext (cardinalExpand_nodal_of_collocation hφ v.2)
         right_inv := fun c ↦ Subtype.ext (funext fun i ↦ cardinalExpand_node hφ c.1 i) } := rfl
+
 @[simp, grind =] theorem cardinalCollocationSolEquiv_apply_coe {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
     {A : Matrix ι ι 𝕜} (hKn_eval : ∀ (f : C(Ω, 𝕜)) (i : ι), (Kn f) (t i) = ∑ j, A i j * f (t j))
     (g : C(Ω, 𝕜))
     (v : {v : C(Ω, 𝕜) // v - cardinalProjectorCLM t φ (Kn v) = cardinalProjectorCLM t φ g})
     (i : ι) : (cardinalCollocationSolEquiv hφ hKn_eval g v : ι → 𝕜) i = v.1 (t i) := rfl
+
 @[simp, grind =] theorem cardinalCollocationSolEquiv_symm_apply_coe {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
     {A : Matrix ι ι 𝕜} (hKn_eval : ∀ (f : C(Ω, 𝕜)) (i : ι), (Kn f) (t i) = ∑ j, A i j * f (t j))
     (g : C(Ω, 𝕜)) (c : {c : ι → 𝕜 // (1 - A) *ᵥ c = fun i ↦ g (t i)}) :
     ((cardinalCollocationSolEquiv hφ hKn_eval g).symm c : C(Ω, 𝕜)) = cardinalExpand φ c.1 := rfl
+
 /-- Unique solvability of the projected cardinal collocation equation in `C(Ω, 𝕜)` is equivalent
 to unique solvability of `(1 - A) *ᵥ c = fun i ↦ g (t i)`. -/
 theorem existsUnique_collocation_iff_existsUnique_mulVec {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -681,6 +734,7 @@ theorem existsUnique_collocation_iff_existsUnique_mulVec {t : ι → Ω} {φ : �
     have hc_eq : (fun i ↦ v (t i)) = c₀ :=
       huniq (fun i ↦ v (t i)) (one_sub_mulVec_nodal_of_collocation hφ hKn_eval hv)
     exact (cardinalExpand_nodal_of_collocation hφ hv).symm.trans (congrArg (cardinalExpand φ) hc_eq)
+
 /-- Unique solvability of `v - P (Kn v) = P g` in `C(Ω, 𝕜)` is equivalent to `IsUnit (1 - A)`. -/
 theorem existsUnique_collocation_iff_isUnit {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
@@ -690,6 +744,7 @@ theorem existsUnique_collocation_iff_isUnit {t : ι → Ω} {φ : ι → C(Ω, �
       IsUnit (1 - A) :=
   (existsUnique_collocation_iff_existsUnique_mulVec hφ hKn_eval g).trans
     (Matrix.existsUnique_mulVec_iff_isUnit (fun i ↦ g (t i)))
+
 /-- **Full Nyström–matrix unique-solvability equivalence**: when `Kn` is nodally determined at `t`
 with matrix `A`, `(∃! w : C(Ω, 𝕜), w - Kn w = g) ↔ IsUnit (1 - A)`. -/
 theorem existsUnique_nystrom_iff_isUnit {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -701,6 +756,7 @@ theorem existsUnique_nystrom_iff_isUnit {t : ι → Ω} {φ : ι → C(Ω, 𝕜)
   (ContinuousLinearMap.existsUnique_sub_eq_iff_collocation
     (comp_cardinalProjectorCLM_eq hφ hKn_nodes) g).trans
     (existsUnique_collocation_iff_isUnit hφ hKn_eval g)
+
 /-- Under `IsUnit (1 - A)`, any collocation solution `v` and matrix solution `c` satisfy
 `v = cardinalExpand φ c` and `∀ i, c i = v (t i)`. -/
 theorem collocation_eq_cardinalExpand_and_nodal_eq {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
@@ -714,6 +770,7 @@ theorem collocation_eq_cardinalExpand_and_nodal_eq {t : ι → Ω} {φ : ι → 
       (one_sub_mulVec_nodal_of_collocation hφ hKn_eval hv)
   exact ⟨(cardinalExpand_nodal_of_collocation hφ hv).symm.trans
     (congrArg (cardinalExpand φ) hc_eq.symm), fun i ↦ congrFun hc_eq i⟩
+
 /-- **Explicit reconstruction of collocation and Nyström solutions from `(1 - A)⁻¹`**. -/
 theorem collocation_and_nystrom_eq_of_isUnit {t : ι → Ω} {φ : ι → C(Ω, 𝕜)}
     (hφ : ∀ i j, φ j (t i) = if i = j then 1 else 0) {Kn : C(Ω, 𝕜) →L[𝕜] C(Ω, 𝕜)}
@@ -742,22 +799,27 @@ end CardinalCollocation
 section UnitIntervalWitnesses
 private lemma norm_one_unitIcc : ‖(1 : C(Set.Icc (0 : ℝ) 1, ℝ))‖ = 1 := by
   have : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨(0 : Set.Icc (0 : ℝ) 1)⟩; simp
+
 /-- Exact reference rank-one operator `(X f)(s) = (1 / 2) * f(0)` on `C([0, 1], ℝ)`. -/
 noncomputable def atkinsonWitnessExactCLM :
     C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ((1 / 2 : ℝ) • ContinuousMap.evalCLM ℝ (0 : Set.Icc (0 : ℝ) 1)).smulRight
     (1 : C(Set.Icc (0 : ℝ) 1, ℝ))
+
 @[simp, grind =] theorem atkinsonWitnessExactCLM_apply (f : C(Set.Icc (0 : ℝ) 1, ℝ))
     (s : Set.Icc (0 : ℝ) 1) : atkinsonWitnessExactCLM f s = (1 / 2 : ℝ) * f 0 := by
   simp [atkinsonWitnessExactCLM]
+
 /-- Perturbed rank-one operator `(Xn f)(s) = (1 / 4) * f(1)` on `C([0, 1], ℝ)`. -/
 noncomputable def atkinsonWitnessApproxCLM :
     C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ((1 / 4 : ℝ) • ContinuousMap.evalCLM ℝ (1 : Set.Icc (0 : ℝ) 1)).smulRight
     (1 : C(Set.Icc (0 : ℝ) 1, ℝ))
+
 @[simp, grind =] theorem atkinsonWitnessApproxCLM_apply (f : C(Set.Icc (0 : ℝ) 1, ℝ))
     (s : Set.Icc (0 : ℝ) 1) : atkinsonWitnessApproxCLM f s = (1 / 4 : ℝ) * f 1 := by
   simp [atkinsonWitnessApproxCLM]
+
 /-- Explicit continuous linear equivalence `I - atkinsonWitnessExactCLM` on `C([0, 1], ℝ)` with
 inverse `g ↦ g + g(0) • 1`. -/
 noncomputable def atkinsonWitnessOneSubExactCLE :
@@ -767,13 +829,16 @@ noncomputable def atkinsonWitnessOneSubExactCLE :
     (ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) +
       (ContinuousMap.evalCLM ℝ (0 : Set.Icc (0 : ℝ) 1)).smulRight (1 : C(Set.Icc (0 : ℝ) 1, ℝ)))
     (fun f ↦ by ext s; simp; ring) (fun g ↦ by ext s; simp; ring)
+
 @[simp, grind =] theorem atkinsonWitnessOneSubExactCLE_toContinuousLinearMap :
     (atkinsonWitnessOneSubExactCLE :
       C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Set.Icc (0 : ℝ) 1, ℝ)) =
       ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) - atkinsonWitnessExactCLM := rfl
+
 @[simp, grind =] theorem atkinsonWitnessOneSubExactCLE_symm_apply
     (g : C(Set.Icc (0 : ℝ) 1, ℝ)) (s : Set.Icc (0 : ℝ) 1) :
     atkinsonWitnessOneSubExactCLE.symm g s = g s + g 0 := by simp [atkinsonWitnessOneSubExactCLE]
+
 /-- Exact operator norm `‖(I - X)⁻¹‖ = 2` on `C([0, 1], ℝ)`. -/
 theorem atkinsonWitness_opNorm_symm :
     ‖atkinsonWitnessOneSubExactCLE.symm.toContinuousLinearMap‖ = 2 := by
@@ -792,6 +857,7 @@ theorem atkinsonWitness_opNorm_symm :
         (2 : ℝ) • (1 : C(Set.Icc (0 : ℝ) 1, ℝ)) := by
       ext s; change atkinsonWitnessOneSubExactCLE.symm 1 s = _; simp; norm_num
     rw [hev, norm_smul, norm_one_unitIcc, Real.norm_eq_abs] at hle; norm_num at hle; exact hle
+
 /-- Exact operator norm `‖(X - Xn) ∘ Xn‖ = 1 / 16` for the positive witness on `C([0, 1], ℝ)`. -/
 theorem atkinsonWitness_opNorm_sub_comp :
     ‖(atkinsonWitnessExactCLM - atkinsonWitnessApproxCLM).comp atkinsonWitnessApproxCLM‖ =
@@ -809,11 +875,13 @@ theorem atkinsonWitness_opNorm_sub_comp :
   · have hle := ContinuousLinearMap.le_opNorm D (1 : C(Set.Icc (0 : ℝ) 1, ℝ))
     have hD1 : D 1 = (1 / 16 : ℝ) • (1 : C(Set.Icc (0 : ℝ) 1, ℝ)) := by ext s; rw [hD_eval]; simp
     rw [hD1, norm_smul, norm_one_unitIcc, Real.norm_eq_abs] at hle; norm_num at hle; exact hle
+
 /-- Exact non-degenerate Brakhage–Atkinson product `‖R‖ * ‖(X - Xn) ∘ Xn‖ = 1 / 8`. -/
 theorem atkinsonWitness_threshold_eq_one_eighth :
     ‖atkinsonWitnessOneSubExactCLE.symm.toContinuousLinearMap‖ *
       ‖(atkinsonWitnessExactCLM - atkinsonWitnessApproxCLM).comp atkinsonWitnessApproxCLM‖ =
         1 / 8 := by rw [atkinsonWitness_opNorm_symm, atkinsonWitness_opNorm_sub_comp]; norm_num
+
 /-- **Non-vacuity summary on `C([0, 1], ℝ)`**: `C([0, 1], ℝ)` is nontrivial, `X` and `Xn` are
 distinct nonzero operators with `Xn` compact, and `0 < ‖R‖ * ‖(X - Xn) ∘ Xn‖ < 1`, so
 `ContinuousLinearMap.atkinsonPerturbationCLE` applies and `I - Xn` is invertible. -/
@@ -860,13 +928,16 @@ theorem atkinsonWitness_positive_summary :
       atkinsonWitnessOneSubExactCLE rfl hcomp hlt]
     exact ContinuousLinearMap.isUnit_iff_bijective.mpr ePert.bijective
   exact ⟨hnt, hX_ne, hXn_ne, hne, hcomp, hpos, hlt, hunit⟩
+
 /-- Boundary rank-one operator `(Xn f)(s) = f(0)` on `C([0, 1], ℝ)` witnessing sharpness of
 `‖R‖ * ‖(X - Xn) ∘ Xn‖ < 1` at `X = 0`. -/
 noncomputable def atkinsonSharpnessCLM :
     C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Set.Icc (0 : ℝ) 1, ℝ) :=
   (ContinuousMap.evalCLM ℝ (0 : Set.Icc (0 : ℝ) 1)).smulRight (1 : C(Set.Icc (0 : ℝ) 1, ℝ))
+
 @[simp, grind =] theorem atkinsonSharpnessCLM_apply (f : C(Set.Icc (0 : ℝ) 1, ℝ))
     (s : Set.Icc (0 : ℝ) 1) : atkinsonSharpnessCLM f s = f 0 := by simp [atkinsonSharpnessCLM]
+
 /-- Exact operator norm `‖atkinsonSharpnessCLM‖ = 1` on `C([0, 1], ℝ)`. -/
 theorem atkinsonSharpness_opNorm : ‖atkinsonSharpnessCLM‖ = 1 := by
   apply le_antisymm
@@ -876,6 +947,7 @@ theorem atkinsonSharpness_opNorm : ‖atkinsonSharpnessCLM‖ = 1 := by
   · have hle := ContinuousLinearMap.le_opNorm atkinsonSharpnessCLM (1 : C(Set.Icc (0 : ℝ) 1, ℝ))
     have h1 : atkinsonSharpnessCLM 1 = 1 := by ext s; simp
     simpa [h1, norm_one_unitIcc] using hle
+
 /-- At `X = 0` (`e = refl`) and `Xn = atkinsonSharpnessCLM`, the Brakhage–Atkinson product equals
 `1` precisely. -/
 theorem atkinsonSharpness_threshold_eq_one :
@@ -890,6 +962,7 @@ theorem atkinsonSharpness_threshold_eq_one :
       ((0 : C(Set.Icc (0 : ℝ) 1, ℝ) →L[ℝ] C(Set.Icc (0 : ℝ) 1, ℝ)) -
         atkinsonSharpnessCLM).comp atkinsonSharpnessCLM = -atkinsonSharpnessCLM := by ext f s; simp
   rw [hrefl, ContinuousLinearMap.norm_id, hcomp_eq, norm_neg, atkinsonSharpness_opNorm, mul_one]
+
 /-- `I - atkinsonSharpnessCLM` is not injective on `C([0, 1], ℝ)` (`1` lies in its kernel). -/
 theorem not_injective_id_sub_atkinsonSharpnessCLM :
     ¬ Function.Injective
@@ -898,17 +971,20 @@ theorem not_injective_id_sub_atkinsonSharpnessCLM :
   have h10 : (ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) - atkinsonSharpnessCLM) 1 =
       (ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) - atkinsonSharpnessCLM) 0 := by ext s; simp
   have hev := congrArg (fun f : C(Set.Icc (0 : ℝ) 1, ℝ) ↦ f 0) (hinj h10); simp at hev
+
 /-- `I - atkinsonSharpnessCLM` is not surjective on `C([0, 1], ℝ)` (`1` is outside its range). -/
 theorem not_surjective_id_sub_atkinsonSharpnessCLM :
     ¬ Function.Surjective
       (ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) - atkinsonSharpnessCLM) := by
   intro hsurj; obtain ⟨w, hw⟩ := hsurj 1
   have hev := congrArg (fun f : C(Set.Icc (0 : ℝ) 1, ℝ) ↦ f 0) hw; simp at hev
+
 /-- `I - atkinsonSharpnessCLM` is not invertible in `C([0, 1], ℝ) →L[ℝ] C([0, 1], ℝ)`. -/
 theorem not_isUnit_id_sub_atkinsonSharpnessCLM :
     ¬ IsUnit (ContinuousLinearMap.id ℝ C(Set.Icc (0 : ℝ) 1, ℝ) - atkinsonSharpnessCLM) := by
   rw [ContinuousLinearMap.isUnit_iff_bijective]
   exact fun h ↦ not_injective_id_sub_atkinsonSharpnessCLM h.1
+
 /-- **Sharpness of the strict Brakhage–Atkinson threshold `< 1`**: on `C([0, 1], ℝ)`, weakening
 `‖R‖ * ‖(X - Xn) ∘ Xn‖ < 1` to `≤ 1` fails to guarantee invertibility or unique solvability of
 `I - Xn`. -/

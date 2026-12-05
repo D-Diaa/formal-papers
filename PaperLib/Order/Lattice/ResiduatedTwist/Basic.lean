@@ -157,6 +157,7 @@ instance instResiduatedLatticeSemigroup : Order.ResiduatedLatticeSemigroup NegIn
     le_inf _ _ _ h₁ h₂ := le_iff_val_le.mpr (le_min (le_iff_val_le.mp h₁) (le_iff_val_le.mp h₂)) }
 
 lemma val_sup (x y : NegIntRS) : (x ⊔ y).val = x.val ⊔ y.val := rfl
+
 lemma val_inf (x y : NegIntRS) : (x ⊓ y).val = x.val ⊓ y.val := rfl
 
 /-- Meet distributes over join on `ResiduatedSemigroup.NegIntRS` ($\mathbb{Z}_{< 0}$). -/
@@ -185,16 +186,20 @@ variable {S : Type*} [Order.ResiduatedLatticeSemigroup S] [OrderBot S]
 
 @[simp, grind =] theorem bot_mul (x : S) : ⊥ * x = ⊥ :=
   le_bot_iff.mp ((ResiduatedSemigroup.mul_le_iff_le_rdiv ⊥ x ⊥).mpr bot_le)
+
 @[simp, grind =] theorem mul_bot (x : S) : x * ⊥ = ⊥ :=
   le_bot_iff.mp ((ResiduatedSemigroup.mul_le_iff_le_ldiv x ⊥ ⊥).mpr bot_le)
+
 /-- Every element of a lower-bounded residuated lattice-ordered semigroup lies below
 $\bot \backslash \bot$. -/
 theorem le_ldiv_bot_bot (x : S) : x ≤ ResiduatedSemigroup.ldiv ⊥ ⊥ :=
   ResiduatedSemigroup.le_ldiv_iff.mpr (bot_mul x).le
+
 /-- Every element of a lower-bounded residuated lattice-ordered semigroup lies below
 $\bot / \bot$. -/
 theorem le_rdiv_bot_bot (x : S) : x ≤ ResiduatedSemigroup.rdiv ⊥ ⊥ :=
   ResiduatedSemigroup.le_rdiv_iff.mpr (mul_bot x).le
+
 /-- In any lower-bounded residuated lattice-ordered semigroup,
 $\bot \backslash \bot = \bot / \bot$. -/
 theorem ldiv_bot_bot_eq_rdiv_bot_bot :
@@ -219,6 +224,7 @@ namespace ResiduatedLattice
   eq_top_iff.mpr (by
     rw [← ResiduatedSemigroup.ldiv_of_residuatedLattice]
     exact Order.ResiduatedLatticeSemigroup.le_ldiv_bot_bot ⊤)
+
 /-- In a bounded residuated lattice, $\bot / \bot = \top$. -/
 @[simp, grind =] theorem rdiv_bot_bot_eq_top {A : Type*} [ResiduatedLattice A] [BoundedOrder A] :
     rdiv (⊥ : A) ⊥ = ⊤ :=
@@ -251,9 +257,12 @@ section LocalInstance
 attribute [local instance] toCommResiduatedLattice
 
 @[grind =] lemma toCommResiduatedLattice_mul (x y : H) : x * y = x ⊓ y := rfl
+
 @[grind =] lemma toCommResiduatedLattice_one : (1 : H) = ⊤ := rfl
+
 /-- The commutative residuated lattice induced by a `GeneralizedHeytingAlgebra` is integral. -/
 theorem toCommResiduatedLattice_isIntegral : ResiduatedLattice.IsIntegral H := fun _ ↦ le_top
+
 /-- The commutative residuated lattice induced by a `GeneralizedHeytingAlgebra` is commutative. -/
 theorem toCommResiduatedLattice_isComm : ResiduatedLattice.IsComm H := fun x y ↦ inf_comm x y
 end LocalInstance
@@ -264,6 +273,7 @@ namespace ResiduatedLattice
 theorem isIntegral_of_mul_eq_inf {A : Type*} [ResiduatedLattice A]
     (hmul : ∀ x y : A, x * y = x ⊓ y) : IsIntegral A :=
   fun x ↦ (mul_one x).symm.le.trans ((hmul x 1).le.trans inf_le_right)
+
 /-- Any residuated lattice satisfying $x \cdot y = x \sqcap y$ is automatically commutative. -/
 theorem isComm_of_mul_eq_inf {A : Type*} [ResiduatedLattice A]
     (hmul : ∀ x y : A, x * y = x ⊓ y) : IsComm A :=
@@ -282,9 +292,11 @@ def toGeneralizedHeytingAlgebra {A : Type*} [ResiduatedLattice A]
 lemma toGeneralizedHeytingAlgebra_top {A : Type*} [ResiduatedLattice A]
     {hmul : ∀ x y : A, x * y = x ⊓ y} :
     @Top.top A (toGeneralizedHeytingAlgebra hmul).toTop = 1 := rfl
+
 @[grind =] lemma toGeneralizedHeytingAlgebra_himp {A : Type*} [ResiduatedLattice A]
     {hmul : ∀ x y : A, x * y = x ⊓ y} (x y : A) :
     @HImp.himp A (toGeneralizedHeytingAlgebra hmul).toHImp x y = ldiv x y := rfl
+
 lemma toGeneralizedHeytingAlgebra_himp_eq_rdiv {A : Type*} [ResiduatedLattice A]
     (hmul : ∀ x y : A, x * y = x ⊓ y) (x y : A) :
     @HImp.himp A (toGeneralizedHeytingAlgebra hmul).toHImp x y = rdiv y x :=
@@ -401,10 +413,12 @@ def IsWeakConucleus {S : Type*} [Order.ResiduatedLatticeSemigroup S] (δ : S →
 lemma isWeakConucleus_def {S : Type*} [Order.ResiduatedLatticeSemigroup S] (δ : S → S) :
     IsWeakConucleus δ =
       (ResiduatedLattice.IsInteriorOperator δ ∧ ∀ x y : S, δ x * δ y ≤ δ (x * y)) := rfl
+
 @[simp, grind =]
 lemma isWeakConucleus_iff {S : Type*} [Order.ResiduatedLatticeSemigroup S] {δ : S → S} :
     IsWeakConucleus δ ↔
       ResiduatedLattice.IsInteriorOperator δ ∧ ∀ x y : S, δ x * δ y ≤ δ (x * y) := Iff.rfl
+
 lemma isWeakConucleus_id {S : Type*} [Order.ResiduatedLatticeSemigroup S] :
     IsWeakConucleus (id : S → S) :=
   ⟨ResiduatedLattice.isInteriorOperator_id, fun _ _ ↦ le_rfl⟩
@@ -414,9 +428,13 @@ namespace IsWeakConucleus
 variable {S : Type*} [Order.ResiduatedLatticeSemigroup S] {δ : S → S}
 
 lemma isInteriorOperator (hδ : IsWeakConucleus δ) : ResiduatedLattice.IsInteriorOperator δ := hδ.1
+
 lemma le_self (hδ : IsWeakConucleus δ) (x : S) : δ x ≤ x := hδ.1.le_self x
+
 lemma idempotent (hδ : IsWeakConucleus δ) (x : S) : δ (δ x) = δ x := hδ.1.idempotent x
+
 lemma monotone (hδ : IsWeakConucleus δ) : Monotone δ := hδ.1.monotone
+
 lemma mul_le (hδ : IsWeakConucleus δ) (x y : S) : δ x * δ y ≤ δ (x * y) := hδ.2 x y
 
 lemma map_sup_of_fixed (hδ : IsWeakConucleus δ) {x y : S} (hx : δ x = x) (hy : δ y = y) :
@@ -478,6 +496,7 @@ theorem map_ldiv_left {A : Type*} [ResiduatedLattice A] {δ : A → A} (hδ : Is
     (x y : A) :
     δ (ResiduatedLatticeOps.ldiv (δ x) y) = δ (ResiduatedLatticeOps.ldiv (δ x) (δ y)) :=
   hδ.map_ldiv_apply_left x y
+
 /-- Unital `ResiduatedLattice` specialization of `map_rdiv_apply_right`. -/
 theorem map_rdiv_right {A : Type*} [ResiduatedLattice A] {δ : A → A} (hδ : IsWeakConucleus δ)
     (y x : A) :
@@ -498,6 +517,7 @@ lemma isWeakUnitalConucleus_def {A : Type*} [ResiduatedLattice A] (δ : A → A)
     IsWeakUnitalConucleus δ =
       (Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ ∧
         ∀ x : A, δ 1 * δ x = δ x ∧ δ x * δ 1 = δ x) := rfl
+
 @[simp, grind =] lemma isWeakUnitalConucleus_iff {A : Type*} [ResiduatedLattice A] {δ : A → A} :
     IsWeakUnitalConucleus δ ↔
       Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ ∧
@@ -511,21 +531,31 @@ variable {A : Type*} [ResiduatedLattice A] {δ : A → A}
 lemma isWeakConucleus (hδ : IsWeakUnitalConucleus δ) :
     Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ :=
   hδ.1
+
 lemma isInteriorOperator (hδ : IsWeakUnitalConucleus δ) : IsInteriorOperator δ := hδ.1.1
+
 lemma le_self (hδ : IsWeakUnitalConucleus δ) (x : A) : δ x ≤ x := hδ.1.le_self x
+
 lemma idempotent (hδ : IsWeakUnitalConucleus δ) (x : A) : δ (δ x) = δ x := hδ.1.idempotent x
+
 lemma monotone (hδ : IsWeakUnitalConucleus δ) : Monotone δ := hδ.1.monotone
+
 lemma mul_le (hδ : IsWeakUnitalConucleus δ) (x y : A) : δ x * δ y ≤ δ (x * y) := hδ.1.mul_le x y
+
 lemma map_one_mul_apply (hδ : IsWeakUnitalConucleus δ) (x : A) : δ 1 * δ x = δ x :=
   (hδ.2 x).1
+
 lemma mul_map_one_apply (hδ : IsWeakUnitalConucleus δ) (x : A) : δ x * δ 1 = δ x :=
   (hδ.2 x).2
+
 /-- Meet absorption identity `(C6)` for a weak unital conucleus. -/
 theorem map_inf_apply (hδ : IsWeakUnitalConucleus δ) (x y : A) : δ (x ⊓ y) = δ (δ x ⊓ δ y) :=
   hδ.1.map_inf_apply x y
+
 /-- Left residual absorption identity `(C7)` for a weak unital conucleus. -/
 theorem map_ldiv_apply_left (hδ : IsWeakUnitalConucleus δ) (x y : A) :
     δ (ldiv (δ x) y) = δ (ldiv (δ x) (δ y)) := hδ.1.map_ldiv_left x y
+
 /-- Right residual absorption identity `(C7)` for a weak unital conucleus. -/
 theorem map_rdiv_apply_right (hδ : IsWeakUnitalConucleus δ) (y x : A) :
     δ (rdiv y (δ x)) = δ (rdiv (δ y) (δ x)) := hδ.1.map_rdiv_right y x
@@ -582,18 +612,22 @@ def instResiduatedLatticeSemigroupOfWeak
 @[simp, grind =] lemma val_sup_ofWeak {hδ : Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ}
     (x y : ConucleusImage δ) :
     (@Max.max _ (instResiduatedLatticeSemigroupOfWeak hδ).toMax x y).1 = x.1 ⊔ y.1 := rfl
+
 @[simp, grind =] lemma val_inf_ofWeak {hδ : Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ}
     (x y : ConucleusImage δ) :
     (@Min.min _ (instResiduatedLatticeSemigroupOfWeak hδ).toMin x y).1 = δ (x.1 ⊓ y.1) := rfl
+
 @[simp, grind =] lemma val_mul_ofWeak {hδ : Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ}
     (x y : ConucleusImage δ) :
     (@HMul.hMul _ _ _ (@instHMul _ (instResiduatedLatticeSemigroupOfWeak hδ).toMul) x y).1 =
       x.1 * y.1 := rfl
+
 @[simp, grind =] lemma val_ldiv_ofWeak {hδ : Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ}
     (x z : ConucleusImage δ) :
     (@ResiduatedSemigroup.ldiv _
       (instResiduatedLatticeSemigroupOfWeak hδ).toResiduatedSemigroup x z).1 =
       δ (ResiduatedSemigroup.ldiv x.1 z.1) := rfl
+
 @[simp, grind =] lemma val_rdiv_ofWeak {hδ : Order.ResiduatedLatticeSemigroup.IsWeakConucleus δ}
     (z y : ConucleusImage δ) :
     (@ResiduatedSemigroup.rdiv _
@@ -635,20 +669,25 @@ def instResiduatedLatticeOfWeakUnital (hδ : IsWeakUnitalConucleus δ) :
     (@OfNat.ofNat (ConucleusImage δ) 1
       (@One.toOfNat1 (ConucleusImage δ) (instResiduatedLatticeOfWeakUnital hδ).toOne)).1 = δ 1 :=
   rfl
+
 @[simp, grind =] lemma val_sup_ofWeakUnital {hδ : IsWeakUnitalConucleus δ}
     (x y : ConucleusImage δ) :
     (@Max.max _ (instResiduatedLatticeOfWeakUnital hδ).toMax x y).1 = x.1 ⊔ y.1 := rfl
+
 @[simp, grind =] lemma val_inf_ofWeakUnital {hδ : IsWeakUnitalConucleus δ}
     (x y : ConucleusImage δ) :
     (@Min.min _ (instResiduatedLatticeOfWeakUnital hδ).toMin x y).1 = δ (x.1 ⊓ y.1) := rfl
+
 @[simp, grind =] lemma val_mul_ofWeakUnital {hδ : IsWeakUnitalConucleus δ}
     (x y : ConucleusImage δ) :
     (@HMul.hMul _ _ _ (@instHMul _ (instResiduatedLatticeOfWeakUnital hδ).toMul) x y).1 =
       x.1 * y.1 := rfl
+
 @[simp, grind =] lemma val_ldiv_ofWeakUnital {hδ : IsWeakUnitalConucleus δ}
     (x z : ConucleusImage δ) :
     (@ResiduatedLatticeOps.ldiv _
       (instResiduatedLatticeOfWeakUnital hδ).toResiduatedLatticeOps x z).1 = δ (ldiv x.1 z.1) := rfl
+
 @[simp, grind =] lemma val_rdiv_ofWeakUnital {hδ : IsWeakUnitalConucleus δ}
     (z y : ConucleusImage δ) :
     (@ResiduatedLatticeOps.rdiv _
@@ -671,6 +710,7 @@ lemma isPositiveElement_def {S : Type*} [Order.ResiduatedLatticeSemigroup S] (p 
     IsPositiveElement p =
       (∀ x : S, ResiduatedSemigroup.ldiv p x ≤ x ∧ ResiduatedSemigroup.rdiv x p ≤ x ∧
         x ≤ p * x ∧ x ≤ x * p) := rfl
+
 @[simp, grind =]
 lemma isPositiveElement_iff {S : Type*} [Order.ResiduatedLatticeSemigroup S] {p : S} :
     IsPositiveElement p ↔
@@ -718,9 +758,11 @@ def IsPositiveIdempotent {S : Type*} [Order.ResiduatedLatticeSemigroup S] (p : S
 
 lemma isPositiveIdempotent_def {S : Type*} [Order.ResiduatedLatticeSemigroup S] (p : S) :
     IsPositiveIdempotent p = (p * p = p ∧ IsPositiveElement p) := rfl
+
 @[simp, grind =]
 lemma isPositiveIdempotent_iff {S : Type*} [Order.ResiduatedLatticeSemigroup S] {p : S} :
     IsPositiveIdempotent p ↔ p * p = p ∧ IsPositiveElement p := Iff.rfl
+
 lemma isPositiveIdempotent_one {A : Type*} [ResiduatedLattice A] : IsPositiveIdempotent (1 : A) :=
   ⟨mul_one 1, isPositiveElement_one⟩
 
@@ -745,9 +787,13 @@ namespace IsPositiveElement
 variable {S : Type*} [Order.ResiduatedLatticeSemigroup S] {p : S}
 
 lemma ldiv_le (hp : IsPositiveElement p) (x : S) : ResiduatedSemigroup.ldiv p x ≤ x := (hp x).1
+
 lemma rdiv_le (hp : IsPositiveElement p) (x : S) : ResiduatedSemigroup.rdiv x p ≤ x := (hp x).2.1
+
 lemma le_mul_left (hp : IsPositiveElement p) (x : S) : x ≤ p * x := (hp x).2.2.1
+
 lemma le_mul_right (hp : IsPositiveElement p) (x : S) : x ≤ x * p := (hp x).2.2.2
+
 lemma doubleDiv_le (hp : IsPositiveElement p) (x : S) : doubleDiv p x ≤ x :=
   (hp.rdiv_le (ResiduatedSemigroup.ldiv p x)).trans (hp.ldiv_le x)
 
@@ -789,6 +835,7 @@ namespace IsPositiveIdempotent
 variable {S : Type*} [Order.ResiduatedLatticeSemigroup S] {p : S}
 
 lemma mul_self (hp : IsPositiveIdempotent p) : p * p = p := hp.1
+
 lemma isPositiveElement (hp : IsPositiveIdempotent p) : IsPositiveElement p := hp.2
 
 /-- For a positive idempotent $p$, the double-division map $\delta_p(x) = (p \backslash x) / p$ is
@@ -816,12 +863,15 @@ theorem isWeakConucleus_doubleDiv (hp : IsPositiveIdempotent p) :
 /-- For a positive idempotent $p$, $p \cdot a = a \iff p \backslash a = a$. -/
 theorem mul_left_eq_self_iff_ldiv_eq_self (hp : IsPositiveIdempotent p) {a : S} :
     p * a = a ↔ ResiduatedSemigroup.ldiv p a = a := hp.2.mul_left_eq_self_iff_ldiv_eq_self
+
 /-- For a positive idempotent $p$, $a \cdot p = a \iff a / p = a$. -/
 theorem mul_right_eq_self_iff_rdiv_eq_self (hp : IsPositiveIdempotent p) {a : S} :
     a * p = a ↔ ResiduatedSemigroup.rdiv a p = a := hp.2.mul_right_eq_self_iff_rdiv_eq_self
+
 /-- For a positive idempotent $p$, $\delta_p(a) = a \iff a \cdot p = a \wedge p \cdot a = a$. -/
 theorem doubleDiv_eq_self_iff (hp : IsPositiveIdempotent p) {a : S} :
     doubleDiv p a = a ↔ a * p = a ∧ p * a = a := hp.2.doubleDiv_eq_self_iff
+
 lemma doubleDiv_self (hp : IsPositiveIdempotent p) : doubleDiv p p = p :=
   hp.doubleDiv_eq_self_iff.mpr ⟨hp.mul_self, hp.mul_self⟩
 end IsPositiveIdempotent
@@ -833,10 +883,13 @@ def DoubleDivImage {S : Type*} [Mul S] (p : S) : Type _ := {a : S // a * p = a �
 namespace DoubleDivImage
 lemma doubleDivImage_def {S : Type*} [Mul S] (p : S) :
     DoubleDivImage p = {a : S // a * p = a ∧ p * a = a} := rfl
+
 @[ext] lemma ext {S : Type*} [Mul S] {p : S} {x y : DoubleDivImage p} (h : x.1 = y.1) : x = y :=
   Subtype.ext h
+
 @[simp, grind =] lemma val_mul_self_right {S : Type*} [Mul S] {p : S} (x : DoubleDivImage p) :
     x.1 * p = x.1 := x.2.1
+
 @[simp, grind =] lemma self_mul_val_left {S : Type*} [Mul S] {p : S} (x : DoubleDivImage p) :
     p * x.1 = x.1 := x.2.2
 
@@ -847,6 +900,7 @@ variable {S : Type*} [Order.ResiduatedLatticeSemigroup S] {p : S}
 theorem sup_mem {a b : S} (ha : a * p = a ∧ p * a = a) (hb : b * p = b ∧ p * b = b) :
     (a ⊔ b) * p = a ⊔ b ∧ p * (a ⊔ b) = a ⊔ b :=
   ⟨by rw [sup_mul, ha.1, hb.1], by rw [mul_sup, ha.2, hb.2]⟩
+
 /-- For positive `p`, `DoubleDivImage p` is closed under binary meets `⊓`. -/
 theorem inf_mem (hp : IsPositiveElement p) {a b : S}
     (ha : a * p = a ∧ p * a = a) (hb : b * p = b ∧ p * b = b) :
@@ -857,10 +911,12 @@ theorem inf_mem (hp : IsPositiveElement p) {a b : S}
    le_antisymm (le_inf ((ResiduatedSemigroup.mul_le_mul_left inf_le_left p).trans_eq ha.2)
       ((ResiduatedSemigroup.mul_le_mul_left inf_le_right p).trans_eq hb.2))
       (hp.le_mul_left (a ⊓ b))⟩
+
 /-- `DoubleDivImage p` is closed under semigroup multiplication `*`. -/
 theorem mul_mem {a b : S} (ha : a * p = a ∧ p * a = a) (hb : b * p = b ∧ p * b = b) :
     (a * b) * p = a * b ∧ p * (a * b) = a * b :=
   ⟨by rw [mul_assoc, hb.1], by rw [← mul_assoc, ha.2]⟩
+
 /-- For positive `p`, `DoubleDivImage p` is closed under left division `ldiv`. -/
 theorem ldiv_mem (hp : IsPositiveElement p) {a b : S}
     (ha : a * p = a ∧ p * a = a) (hb : b * p = b ∧ p * b = b) :
@@ -869,6 +925,7 @@ theorem ldiv_mem (hp : IsPositiveElement p) {a b : S}
   ⟨hp.mul_right_eq_self_iff_rdiv_eq_self.mpr
       (by rw [ResiduatedSemigroup.rdiv_ldiv_comm, hp.mul_right_eq_self_iff_rdiv_eq_self.mp hb.1]),
    hp.mul_left_eq_self_iff_ldiv_eq_self.mpr (by rw [ResiduatedSemigroup.ldiv_ldiv, ha.1])⟩
+
 /-- For positive `p`, `DoubleDivImage p` is closed under right division `rdiv`. -/
 theorem rdiv_mem (hp : IsPositiveElement p) {a b : S}
     (ha : a * p = a ∧ p * a = a) (hb : b * p = b ∧ p * b = b) :
@@ -877,6 +934,7 @@ theorem rdiv_mem (hp : IsPositiveElement p) {a b : S}
   ⟨hp.mul_right_eq_self_iff_rdiv_eq_self.mpr (by rw [ResiduatedSemigroup.rdiv_rdiv, ha.2]),
    hp.mul_left_eq_self_iff_ldiv_eq_self.mpr
       (by rw [← ResiduatedSemigroup.rdiv_ldiv_comm, hp.mul_left_eq_self_iff_ldiv_eq_self.mp hb.2])⟩
+
 /-- For a positive idempotent `p`, every `doubleDiv p x` lies in `DoubleDivImage p`. -/
 theorem doubleDiv_mem (hp : IsPositiveIdempotent p) (x : S) :
     doubleDiv p x * p = doubleDiv p x ∧ p * doubleDiv p x = doubleDiv p x :=
@@ -909,16 +967,21 @@ def instResiduatedLattice (hp : IsPositiveIdempotent p) :
 
 @[simp, grind =] lemma val_sup {hp : IsPositiveIdempotent p} (x y : DoubleDivImage p) :
     (@Max.max _ (instResiduatedLattice hp).toMax x y).1 = x.1 ⊔ y.1 := rfl
+
 @[simp, grind =] lemma val_inf {hp : IsPositiveIdempotent p} (x y : DoubleDivImage p) :
     (@Min.min _ (instResiduatedLattice hp).toMin x y).1 = x.1 ⊓ y.1 := rfl
+
 @[simp, grind =] lemma val_mul {hp : IsPositiveIdempotent p} (x y : DoubleDivImage p) :
     (@HMul.hMul _ _ _ (@instHMul _ (instResiduatedLattice hp).toMul) x y).1 = x.1 * y.1 := rfl
+
 @[simp] lemma val_one {hp : IsPositiveIdempotent p} :
     (@OfNat.ofNat (DoubleDivImage p) 1
       (@One.toOfNat1 (DoubleDivImage p) (instResiduatedLattice hp).toOne)).1 = p := rfl
+
 @[simp, grind =] lemma val_ldiv {hp : IsPositiveIdempotent p} (x z : DoubleDivImage p) :
     (@ResiduatedLatticeOps.ldiv _ (instResiduatedLattice hp).toResiduatedLatticeOps x z).1 =
       ResiduatedSemigroup.ldiv x.1 z.1 := rfl
+
 @[simp, grind =] lemma val_rdiv {hp : IsPositiveIdempotent p} (z y : DoubleDivImage p) :
     (@ResiduatedLatticeOps.rdiv _ (instResiduatedLattice hp).toResiduatedLatticeOps z y).1 =
       ResiduatedSemigroup.rdiv z.1 y.1 := rfl
@@ -990,8 +1053,10 @@ def ofLeOne {a : A} (ha : a ≤ 1) : RLFilter A where
        ⟨m + n, (pow_add a m n).le.trans (ResiduatedLattice.mul_le_mul hm hn)⟩⟩
 
 lemma ofLeOne_def {a : A} (ha : a ≤ 1) : (ofLeOne ha : Set A) = {z : A | ∃ n : ℕ, a ^ n ≤ z} := rfl
+
 @[simp, grind =] lemma mem_ofLeOne_iff {a : A} {ha : a ≤ 1} {z : A} :
     z ∈ ofLeOne ha ↔ ∃ n : ℕ, a ^ n ≤ z := Iff.rfl
+
 lemma self_mem_ofLeOne {a : A} (ha : a ≤ 1) : a ∈ ofLeOne ha :=
   mem_ofLeOne_iff.mpr ⟨1, (pow_one a).le⟩
 
@@ -1026,6 +1091,7 @@ def ofLeOne (hcomm : IsComm A) {a : A} (ha : a ≤ 1) : NormalRLFilter A where
 
 lemma ofLeOne_def (hcomm : IsComm A) {a : A} (ha : a ≤ 1) :
     (ofLeOne hcomm ha : Set A) = {z : A | ∃ n : ℕ, a ^ n ≤ z} := rfl
+
 @[simp, grind =] lemma mem_ofLeOne_iff {hcomm : IsComm A} {a : A} {ha : a ≤ 1} {z : A} :
     z ∈ ofLeOne hcomm ha ↔ ∃ n : ℕ, a ^ n ≤ z := Iff.rfl
 

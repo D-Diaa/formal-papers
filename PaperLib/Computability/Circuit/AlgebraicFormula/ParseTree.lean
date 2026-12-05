@@ -209,11 +209,14 @@ def scalar [One F] [Mul F] : {f : AlgFormula F ι} → ParseTree F ι f → F
 
 @[simp, grind =] theorem scalar_constOne [One F] [Mul F] :
     (.constOne : ParseTree F ι .constOne).scalar = 1 := by rfl
+
 @[simp, grind =] theorem scalar_var [One F] [Mul F] (x : ι) :
     (.var x : ParseTree F ι (.var x)).scalar = 1 := by rfl
+
 @[simp, grind =] theorem scalar_sum [One F] [Mul F] {cs : List (F × AlgFormula F ι)}
     (i : Fin cs.length) (t : ParseTree F ι cs[i].2) :
     (ParseTree.sum i t).scalar = cs[i].1 * t.scalar := by rfl
+
 @[simp, grind =] theorem scalar_prod [One F] [Mul F] {cs : List (F × AlgFormula F ι)}
     (ts : ∀ i : Fin cs.length, ParseTree F ι cs[i].2) :
     (ParseTree.prod ts).scalar =
@@ -228,11 +231,14 @@ def word : {f : AlgFormula F ι} → ParseTree F ι f → FreeMonoid ι
 
 @[simp, grind =] theorem word_constOne :
     (.constOne : ParseTree F ι .constOne).word = 1 := by rfl
+
 @[simp, grind =] theorem word_var (x : ι) :
     (.var x : ParseTree F ι (.var x)).word = FreeMonoid.of x := by rfl
+
 @[simp, grind =] theorem word_sum {cs : List (F × AlgFormula F ι)}
     (i : Fin cs.length) (t : ParseTree F ι cs[i].2) :
     (ParseTree.sum i t).word = t.word := by rfl
+
 @[simp, grind =] theorem word_prod {cs : List (F × AlgFormula F ι)}
     (ts : ∀ i : Fin cs.length, ParseTree F ι cs[i].2) :
     (ParseTree.prod ts).word = (List.ofFn fun i : Fin cs.length ↦ (ts i).word).prod := by rfl
@@ -247,11 +253,14 @@ theorem monomial_eq_wordToMonomial {f : AlgFormula F ι} (t : ParseTree F ι f) 
 
 @[simp, grind =] theorem monomial_constOne :
     (.constOne : ParseTree F ι .constOne).monomial = 0 := by simp [monomial]
+
 @[simp, grind =] theorem monomial_var (x : ι) :
     (.var x : ParseTree F ι (.var x)).monomial = Finsupp.single x 1 := by simp [monomial]
+
 @[simp, grind =] theorem monomial_sum {cs : List (F × AlgFormula F ι)}
     (i : Fin cs.length) (t : ParseTree F ι cs[i].2) :
     (ParseTree.sum i t).monomial = t.monomial := by simp [monomial]
+
 @[simp, grind =] theorem monomial_prod {cs : List (F × AlgFormula F ι)}
     (ts : ∀ i : Fin cs.length, ParseTree F ι cs[i].2) :
     (ParseTree.prod ts).monomial = (List.ofFn fun i : Fin cs.length ↦ (ts i).monomial).sum := by

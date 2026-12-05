@@ -54,15 +54,18 @@ def klingenSuperdiagSum {R : Type*} [AddCommMonoid R] (n : ℕ) (ε : Fin (n - 1
   ∑ k : Fin (n - 1), if ε k then
     u ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩ +
     u ⟨2 * n - k.1 - 2, by omega⟩ ⟨2 * n - k.1 - 1, by omega⟩ else 0
+
 lemma klingenSuperdiagSum_def {R : Type*} [AddCommMonoid R] (n : ℕ) (ε : Fin (n - 1) → Bool)
     (u : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
     klingenSuperdiagSum n ε u = ∑ k : Fin (n - 1), if ε k then
       u ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩ +
       u ⟨2 * n - k.1 - 2, by omega⟩ ⟨2 * n - k.1 - 1, by omega⟩ else 0 := rfl
+
 @[simp, grind =] lemma klingenSuperdiagSum_zero {R : Type*} [AddCommMonoid R] (n : ℕ)
     (ε : Fin (n - 1) → Bool) :
     klingenSuperdiagSum n ε (0 : Matrix (Fin (2 * n)) (Fin (2 * n)) R) = 0 := by
   simp [klingenSuperdiagSum]
+
 /-- The Klingen superdiagonal sum vanishes on the identity matrix. -/
 @[simp, grind =] theorem klingenSuperdiagSum_one (R : Type*) [Semiring R] (n : ℕ)
     (ε : Fin (n - 1) → Bool) :
@@ -118,19 +121,23 @@ def klingenUnipotentChar {R : Type*} [CommRing R] (n : ℕ) (ψ : AddChar R ℂ)
     change ψ (klingenSuperdiagSum n ε (u * v).1.val) =
       ψ (klingenSuperdiagSum n ε u.1.val) * ψ (klingenSuperdiagSum n ε v.1.val)
     rw [klingenSuperdiagSum_mul, AddChar.map_add_eq_mul]
+
 lemma klingenUnipotentChar_def {R : Type*} [CommRing R] (n : ℕ) (ψ : AddChar R ℂ)
     (ε : Fin (n - 1) → Bool) (u : AutomorphicForm.maxUnipotentSubgroup R (2 * n)) :
     klingenUnipotentChar n ψ ε u = ψ (klingenSuperdiagSum n ε u.1.val) := rfl
+
 @[simp, grind =] lemma klingenUnipotentChar_apply {R : Type*} [CommRing R] (n : ℕ)
     (ψ : AddChar R ℂ) (ε : Fin (n - 1) → Bool)
     (u : AutomorphicForm.maxUnipotentSubgroup R (2 * n)) :
     klingenUnipotentChar n ψ ε u = ψ (klingenSuperdiagSum n ε u.1.val) := rfl
+
 /-- For $n = 1$, every Klingen degenerate unipotent character on $N_2(R)$ is trivial. -/
 @[simp, grind =] theorem klingenUnipotentChar_one {R : Type*} [CommRing R] (ψ : AddChar R ℂ)
     (ε : Fin (1 - 1) → Bool) : klingenUnipotentChar 1 ψ ε = 1 := by
   ext u; rw [klingenUnipotentChar_apply, MonoidHom.one_apply,
     show klingenSuperdiagSum 1 ε u.1.val = 0 from Finset.sum_eq_zero fun k _ ↦ Fin.elim0 k,
     AddChar.map_zero_eq_one]
+
 /-- When every selector bit is `false`, `klingenUnipotentChar` is the trivial character `1`. -/
 @[simp, grind =] theorem klingenUnipotentChar_false {R : Type*} [CommRing R] (n : ℕ)
     (ψ : AddChar R ℂ) : klingenUnipotentChar n ψ (fun _ ↦ false) = 1 := by
@@ -216,23 +223,29 @@ end KlingenChar
 
 private lemma sl2_det_eq_one {R : Type*} [CommRing R] (s : Matrix.SpecialLinearGroup (Fin 2) R) :
     s.1 0 0 * s.1 1 1 - s.1 0 1 * s.1 1 0 = 1 := by rw [← Matrix.det_fin_two]; exact s.2
+
 private lemma diagUnit_inv {R : Type*} [CommRing R] {r : ℕ} (d : Fin r → Rˣ) :
     (diagUnit d)⁻¹ = diagUnit fun i ↦ (d i)⁻¹ :=
   (eq_inv_of_mul_eq_one_left (Units.ext <| by
     rw [Units.val_mul, diagUnit_def, diagUnit_def, Matrix.diagonal_mul_diagonal]; simp)).symm
+
 private lemma diagUnit_val_apply {R : Type*} [CommRing R] {r : ℕ} (d : Fin r → Rˣ) (i j : Fin r) :
     (diagUnit d).val i j = if i = j then (d i : R) else 0 := by
   rw [diagUnit_def, Matrix.diagonal_apply]
+
 private lemma diagUnit_mul_apply {R : Type*} [CommRing R] {r : ℕ} (d : Fin r → Rˣ)
     (u : GL (Fin r) R) (i j : Fin r) : (diagUnit d * u).val i j = (d i : R) * u.val i j := by
   rw [Units.val_mul, diagUnit_def, Matrix.diagonal_mul]
+
 private lemma mul_diagUnit_apply {R : Type*} [CommRing R] {r : ℕ} (u : GL (Fin r) R)
     (d : Fin r → Rˣ) (i j : Fin r) : (u * diagUnit d).val i j = u.val i j * (d j : R) := by
   rw [Units.val_mul, diagUnit_def, Matrix.mul_diagonal]
+
 private lemma diagUnit_conj_apply {R : Type*} [CommRing R] {r : ℕ} (d : Fin r → Rˣ)
     (u : GL (Fin r) R) (i j : Fin r) :
     (diagUnit d * u * (diagUnit d)⁻¹).val i j = (d i : R) * u.val i j * (((d j)⁻¹ : Rˣ) : R) := by
   rw [diagUnit_inv, mul_diagUnit_apply, diagUnit_mul_apply]
+
 private lemma fin4_val_three : ((3 : Fin 4) : ℕ) = 3 := rfl
 
 section Rank4Ring
@@ -262,10 +275,12 @@ def gl4MiddleSL2Hom : Matrix.SpecialLinearGroup (Fin 2) R →* GL (Fin 4) R wher
   map_one' := Units.ext <| Matrix.ext fun i j ↦ by fin_cases i <;> fin_cases j <;> simp
   map_mul' _ _ := Units.ext <| Matrix.ext fun i j ↦ by
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
+
 @[simp, grind =] lemma gl4MiddleSL2Hom_val (s : Matrix.SpecialLinearGroup (Fin 2) R)
     (i j : Fin 4) : (gl4MiddleSL2Hom R s).val i j = match i.1, j.1 with
       | 0, 0 => 1 | 3, 3 => 1 | 1, 1 => s.1 0 0 | 1, 2 => s.1 0 1
       | 2, 1 => s.1 1 0 | 2, 2 => s.1 1 1 | _, _ => 0 := rfl
+
 private lemma gl4MiddleSL2Hom_inv (s : Matrix.SpecialLinearGroup (Fin 2) R) (i j : Fin 4) :
     (gl4MiddleSL2Hom R s).inv i j = match i.1, j.1 with
       | 0, 0 => 1 | 3, 3 => 1 | 1, 1 => s.1 1 1 | 1, 2 => -s.1 0 1
@@ -273,13 +288,16 @@ private lemma gl4MiddleSL2Hom_inv (s : Matrix.SpecialLinearGroup (Fin 2) R) (i j
 
 /-- The middle symplectic subgroup $S = \{\mathrm{diag}(1, s, 1) : s \in \mathrm{SL}_2(R)\}$. -/
 def gl4MiddleSL2 : Subgroup (GL (Fin 4) R) := (gl4MiddleSL2Hom R).range
+
 lemma gl4MiddleSL2_def : gl4MiddleSL2 R = (gl4MiddleSL2Hom R).range := rfl
+
 @[simp, grind =] lemma mem_gl4MiddleSL2_iff {g : GL (Fin 4) R} :
     g ∈ gl4MiddleSL2 R ↔ ∃ s : Matrix.SpecialLinearGroup (Fin 2) R, gl4MiddleSL2Hom R s = g :=
   Iff.rfl
 
 /-- The unipotent radical $U = U_{1,2,1}(R) \le \mathrm{GL}_4(R)$. -/
 def gl4U121 : Subgroup (GL (Fin 4) R) := threeBlockUnipotent R 1 2 1
+
 lemma gl4U121_def : gl4U121 R = threeBlockUnipotent R 1 2 1 := rfl
 
 variable {R} in
@@ -301,6 +319,7 @@ def gl4U121Unit (x₁ x₂ y₁ y₂ z : R) : GL (Fin 4) R where
       simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply, Matrix.one_apply,
         Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
         Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three] <;> ring
+
 variable {R} in
 @[simp, grind =] lemma gl4U121Unit_val (x₁ x₂ y₁ y₂ z : R) (i j : Fin 4) :
     (gl4U121Unit x₁ x₂ y₁ y₂ z).val i j = match i.1, j.1 with
@@ -351,6 +370,7 @@ theorem mem_gl4U121_iff_eq_unit {u : GL (Fin 4) R} :
 
 /-- The subgroup $U' = U_{1,2,1}(R) \cap P(\mathrm{Sp}_4(R)) \le \mathrm{GL}_4(R)$. -/
 def gl4U121CapMirabolic : Subgroup (GL (Fin 4) R) := gl4U121 R ⊓ symplecticMirabolic R 2
+
 lemma gl4U121CapMirabolic_def :
     gl4U121CapMirabolic R = gl4U121 R ⊓ symplecticMirabolic R 2 := rfl
 
@@ -358,6 +378,7 @@ variable {R} in
 private lemma antiDiagJ_two_apply (i j : Fin (2 * 2)) : antiDiagJ R 2 i j =
     match i.1, j.1 with | 0, 3 => 1 | 1, 2 => 1 | 2, 1 => -1 | 3, 0 => -1 | _, _ => 0 := by
   fin_cases i <;> fin_cases j <;> simp [antiDiagJ_apply]
+
 private lemma sum_univ_two_mul_two {α : Type*} [AddCommMonoid α] (f : Fin (2 * 2) → α) :
     ∑ i : Fin (2 * 2), f i = f 0 + f 1 + f 2 + f 3 := Fin.sum_univ_four f
 
@@ -389,6 +410,7 @@ def gl4MiddleUnipotentUnit (t : R) : GL (Fin 4) R where
   inv := Matrix.of fun i j : Fin 4 ↦ if i = j then 1 else if i = 1 ∧ j = 2 then -t else 0
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
   inv_val := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
+
 variable {R} in
 @[simp, grind =] lemma gl4MiddleUnipotentUnit_val (t : R) (i j : Fin 4) :
     (gl4MiddleUnipotentUnit t).val i j =
@@ -406,8 +428,10 @@ def gl4MiddleUnipotent : Subgroup (GL (Fin 4) R) where
   inv_mem' := by
     rintro _ ⟨t, rfl⟩; exact ⟨-t, Units.ext <| Matrix.ext fun i j ↦ by
       fin_cases i <;> fin_cases j <;> simp [gl4MiddleUnipotentUnit]⟩
+
 lemma gl4MiddleUnipotent_def : (gl4MiddleUnipotent R : Set (GL (Fin 4) R)) =
     {g : GL (Fin 4) R | ∃ t : R, gl4MiddleUnipotentUnit t = g} := rfl
+
 @[simp, grind =] lemma mem_gl4MiddleUnipotent_iff {g : GL (Fin 4) R} :
     g ∈ gl4MiddleUnipotent R ↔ ∃ t : R, gl4MiddleUnipotentUnit t = g := Iff.rfl
 
@@ -575,8 +599,10 @@ def gl4XiChar (ψ : AddChar R ℂ) : gl4U121 R →* ℂ where
       ψ (u.1.val 0 1 + u.1.val 2 3) * ψ (v.1.val 0 1 + v.1.val 2 3)
     rw [hu, hv, ← AddChar.map_add_eq_mul]; congr 1
     simp [Matrix.mul_apply, Fin.sum_univ_four, gl4U121Unit_val]; ring
+
 lemma gl4XiChar_def (ψ : AddChar R ℂ) (u : gl4U121 R) :
     gl4XiChar ψ u = ψ (u.1.val 0 1 + u.1.val 2 3) := rfl
+
 @[simp, grind =] lemma gl4XiChar_apply (ψ : AddChar R ℂ) (u : gl4U121 R) :
     gl4XiChar ψ u = ψ (u.1.val 0 1 + u.1.val 2 3) := rfl
 
@@ -620,30 +646,38 @@ theorem gl4MiddleUnipotent_le_charStabilizer (ψ : AddChar R ℂ) :
 /-- Torus element $a_t = \mathrm{diag}(t, 1, 1, t^{-1}) \in \mathrm{GL}_4(R)$. -/
 def gl4TorusA (t : Rˣ) : GL (Fin 4) R :=
   diagUnit fun i : Fin 4 ↦ match i with | 0 => t | 1 => 1 | 2 => 1 | 3 => t⁻¹
+
 /-- Torus element $s_t = \mathrm{diag}(1, t, t^{-1}, 1) \in S \le \mathrm{GL}_4(R)$. -/
 def gl4TorusS (t : Rˣ) : GL (Fin 4) R :=
   diagUnit fun i : Fin 4 ↦ match i with | 0 => 1 | 1 => t | 2 => t⁻¹ | 3 => 1
+
 /-- Torus element $d_t = a_t s_t = \mathrm{diag}(t, t, t^{-1}, t^{-1}) \in \mathrm{GL}_4(R)$. -/
 def gl4TorusD (t : Rˣ) : GL (Fin 4) R :=
   diagUnit fun i : Fin 4 ↦ match i with | 0 => t | 1 => t | 2 => t⁻¹ | 3 => t⁻¹
+
 @[simp, grind =] lemma gl4TorusA_inv (t : Rˣ) : (gl4TorusA t)⁻¹ = gl4TorusA t⁻¹ := by
   rw [gl4TorusA, diagUnit_inv]; congr 1; ext i; fin_cases i <;> simp
+
 @[simp, grind =] lemma gl4TorusS_inv (t : Rˣ) : (gl4TorusS t)⁻¹ = gl4TorusS t⁻¹ := by
   rw [gl4TorusS, diagUnit_inv]; congr 1; ext i; fin_cases i <;> simp
+
 @[simp, grind =] lemma gl4TorusD_inv (t : Rˣ) : (gl4TorusD t)⁻¹ = gl4TorusD t⁻¹ := by
   rw [gl4TorusD, diagUnit_inv]; congr 1; ext i; fin_cases i <;> simp
+
 /-- Fundamental torus factorization $a_t s_t = d_t$. -/
 @[simp, grind =] theorem gl4TorusA_mul_gl4TorusS (t : Rˣ) :
     gl4TorusA t * gl4TorusS t = gl4TorusD t := by
   apply Units.ext; rw [Units.val_mul, gl4TorusA, gl4TorusS, gl4TorusD, diagUnit_def, diagUnit_def,
     diagUnit_def, Matrix.diagonal_mul_diagonal]
   congr 1; ext i; fin_cases i <;> simp
+
 /-- The torus element $s_t$ lies in $S$. -/
 theorem gl4TorusS_mem_gl4MiddleSL2 (t : Rˣ) : gl4TorusS t ∈ gl4MiddleSL2 R := by
   let M : Matrix.SpecialLinearGroup (Fin 2) R :=
     ⟨Matrix.diagonal fun i : Fin 2 ↦ match i with | 0 => (t : R) | 1 => ((t⁻¹ : Rˣ) : R), by simp⟩
   exact ⟨M, Units.ext <| Matrix.ext fun i j ↦ by
     fin_cases i <;> fin_cases j <;> simp [gl4MiddleSL2Hom, gl4TorusS, diagUnit_val_apply, M]⟩
+
 /-- The torus element $s_t$ normalizes $N = \{I_4 + x E_{2,3}\}$. -/
 theorem gl4TorusS_normalizes_gl4MiddleUnipotent (t : Rˣ) {n : GL (Fin 4) R}
     (hn : n ∈ gl4MiddleUnipotent R) :
@@ -654,12 +688,14 @@ theorem gl4TorusS_normalizes_gl4MiddleUnipotent (t : Rˣ) {n : GL (Fin 4) R}
       gl4TorusS t⁻¹ * gl4MiddleUnipotentUnit x * (gl4TorusS t⁻¹)⁻¹ by simp,
     gl4TorusS, diagUnit_conj_apply]
   fin_cases i <;> fin_cases j <;> simp [gl4MiddleUnipotentUnit_val]; ring
+
 /-- The torus element $a_t$ commutes with every element of $S$. -/
 theorem gl4TorusA_comm_gl4MiddleSL2 (t : Rˣ) {s : GL (Fin 4) R} (hs : s ∈ gl4MiddleSL2 R) :
     gl4TorusA t * s = s * gl4TorusA t := by
   rcases hs with ⟨M, rfl⟩; apply Units.ext; ext i j
   rw [gl4TorusA, diagUnit_mul_apply, mul_diagUnit_apply]
   fin_cases i <;> fin_cases j <;> simp [gl4MiddleSL2Hom_val]
+
 private lemma diagUnit_conj_gl4U121Unit (d : Fin 4 → Rˣ) (x₁ x₂ y₁ y₂ z : R) :
     diagUnit d * gl4U121Unit x₁ x₂ y₁ y₂ z * (diagUnit d)⁻¹ =
       gl4U121Unit ((d 0 : R) * x₁ * ((d 1)⁻¹ : Rˣ)) ((d 0 : R) * x₂ * ((d 2)⁻¹ : Rˣ))
@@ -667,11 +703,13 @@ private lemma diagUnit_conj_gl4U121Unit (d : Fin 4 → Rˣ) (x₁ x₂ y₁ y₂
         ((d 0 : R) * z * ((d 3)⁻¹ : Rˣ)) := by
   apply Units.ext; ext i j; rw [diagUnit_conj_apply]
   fin_cases i <;> fin_cases j <;> simp [gl4U121Unit_val]
+
 /-- The torus element $a_t$ normalizes $U = U_{1,2,1}(R)$. -/
 theorem gl4TorusA_normalizes_gl4U121 (t : Rˣ) {u : GL (Fin 4) R} (hu : u ∈ gl4U121 R) :
     gl4TorusA t * u * (gl4TorusA t)⁻¹ ∈ gl4U121 R := by
   rcases mem_gl4U121_iff_eq_unit.mp hu with ⟨_, _, _, _, _, rfl⟩
   rw [gl4TorusA, diagUnit_conj_gl4U121Unit]; exact mem_gl4U121_iff_eq_unit.mpr ⟨_, _, _, _, _, rfl⟩
+
 /-- The torus element $a_t$ normalizes $U' = U_{1,2,1}(R) \cap P(\mathrm{Sp}_4(R))$. -/
 theorem gl4TorusA_normalizes_gl4U121CapMirabolic (t : Rˣ) {u : GL (Fin 4) R}
     (hu : u ∈ gl4U121CapMirabolic R) :
@@ -681,6 +719,7 @@ theorem gl4TorusA_normalizes_gl4U121CapMirabolic (t : Rˣ) {u : GL (Fin 4) R}
   rw [heq, gl4TorusA, diagUnit_conj_gl4U121Unit, gl4U121Unit_mem_gl4U121CapMirabolic_iff]
   simp only [inv_inv, inv_one, Units.val_one, one_mul, mul_one, hrel.1, hrel.2]
   exact ⟨mul_comm _ _, by ring⟩
+
 /-- The torus element $a_t$ normalizes $P(\mathrm{Sp}_4(R))$. -/
 theorem gl4TorusA_normalizes_symplecticMirabolic (t : Rˣ) {h : GL (Fin 4) R}
     (hh : h ∈ symplecticMirabolic R 2) :
@@ -690,6 +729,7 @@ theorem gl4TorusA_normalizes_symplecticMirabolic (t : Rˣ) {h : GL (Fin 4) R}
     rw [← mul_assoc, gl4TorusA_comm_gl4MiddleSL2 t hs]; group]
   exact Subgroup.mul_mem _ (gl4MiddleSL2_le_symplecticMirabolic R hs)
     (gl4U121CapMirabolic_le_symplecticMirabolic R (gl4TorusA_normalizes_gl4U121CapMirabolic t hu))
+
 /-- The torus element $d_t = \mathrm{diag}(t, t, t^{-1}, t^{-1})$ normalizes $U_{1,2,1}(R)$ and
 fixes $\xi$. -/
 theorem gl4TorusD_mem_charStabilizer_xi (ψ : AddChar R ℂ) (t : Rˣ) :
@@ -717,13 +757,16 @@ variable {F : Type u} [Field F]
 /-- The subgroup $N \le S$ viewing `gl4MiddleUnipotent F` inside `gl4MiddleSL2 F`. -/
 def gl4SubgroupNInS (K : Type*) [Field K] : Subgroup (gl4MiddleSL2 K) :=
   (gl4MiddleUnipotent K).subgroupOf (gl4MiddleSL2 K)
+
 lemma gl4SubgroupNInS_def (K : Type*) [Field K] :
     gl4SubgroupNInS K = (gl4MiddleUnipotent K).subgroupOf (gl4MiddleSL2 K) := rfl
+
 /-- Inclusion $N \to \mathrm{Stab}_{N_G(U)}(\xi)$. -/
 def gl4NToCharStab (K : Type*) [Field K] (ψ : AddChar K ℂ) :
     gl4SubgroupNInS K →* charStabilizerSubgroup (gl4U121 K) (gl4XiChar ψ) where
   toFun n := ⟨n.1.1, gl4MiddleUnipotent_le_charStabilizer ψ n.2⟩
   map_one' := rfl; map_mul' _ _ := rfl
+
 /-- Inclusion $S \to \mathrm{Stab}_{N_G(U')}(\mathbf{1})$. -/
 def gl4SToCharStabUPrime (K : Type*) [Field K] :
     gl4MiddleSL2 K →* charStabilizerSubgroup (gl4U121CapMirabolic K) 1 where
@@ -731,6 +774,7 @@ def gl4SToCharStabUPrime (K : Type*) [Field K] :
     simpa [inv_inv] using
       gl4MiddleSL2_normalizes_gl4U121CapMirabolic K (Subgroup.inv_mem _ s.2) u.2, fun _ _ ↦ rfl⟩
   map_one' := rfl; map_mul' _ _ := rfl
+
 /-- Inclusion $S \to \mathrm{Stab}_{N_G(U)}(\mathbf{1})$. -/
 def gl4SToCharStabU (K : Type*) [Field K] :
     gl4MiddleSL2 K →* charStabilizerSubgroup (gl4U121 K) 1 where
@@ -738,6 +782,7 @@ def gl4SToCharStabU (K : Type*) [Field K] :
     simpa [inv_inv] using
       gl4MiddleSL2_normalizes_gl4U121 K (Subgroup.inv_mem _ s.2) u.2, fun _ _ ↦ rfl⟩
   map_one' := rfl; map_mul' _ _ := rfl
+
 /-- The torus element $s_t = \mathrm{diag}(1, t, t^{-1}, 1)$ viewed as an element of $S$. -/
 def gl4TorusSInS (t : Fˣ) : gl4MiddleSL2 F := ⟨gl4TorusS t, gl4TorusS_mem_gl4MiddleSL2 t⟩
 variable {V : Type v} [AddCommGroup V] [Module ℂ V]
@@ -745,14 +790,17 @@ variable {V : Type v} [AddCommGroup V] [Module ℂ V]
 def gl4MiddleUnipotentAction (ψ : AddChar F ℂ) (σ : Representation ℂ (GL (Fin 4) F) V) :
     Representation ℂ (gl4SubgroupNInS F) (twistedCoinvariants (gl4U121 F) (gl4XiChar ψ) σ) :=
   (twistedCoinvariantsAction (gl4U121 F) (gl4XiChar ψ) σ).comp (gl4NToCharStab F ψ)
+
 /-- The $S$-representation on the $U'$-coinvariants $\sigma_{U'}$. -/
 def gl4UPrimeCoinvRep (σ : Representation ℂ (GL (Fin 4) F) V) :
     Representation ℂ (gl4MiddleSL2 F) (twistedCoinvariants (gl4U121CapMirabolic F) 1 σ) :=
   (twistedCoinvariantsAction (gl4U121CapMirabolic F) 1 σ).comp (gl4SToCharStabUPrime F)
+
 /-- The $S$-representation on the $U$-coinvariants $\sigma_U$. -/
 def gl4UCoinvRep (σ : Representation ℂ (GL (Fin 4) F) V) :
     Representation ℂ (gl4MiddleSL2 F) (twistedCoinvariants (gl4U121 F) 1 σ) :=
   (twistedCoinvariantsAction (gl4U121 F) 1 σ).comp (gl4SToCharStabU F)
+
 /-- Canonical surjective $S$-intertwining quotient map $\sigma_{U'} \to \sigma_U$. -/
 def gl4UPrimeToU (σ : Representation ℂ (GL (Fin 4) F) V) :
     Representation.IntertwiningMap (gl4UPrimeCoinvRep σ) (gl4UCoinvRep σ) where
@@ -760,10 +808,12 @@ def gl4UPrimeToU (σ : Representation ℂ (GL (Fin 4) F) V) :
     rw [twistedCoinvariantsSubmodule_def, twistedCoinvariantsSubmodule_def, Submodule.span_le]
     rintro _ ⟨u, v, rfl⟩; exact sub_mem_twistedCoinvariantsSubmodule (gl4U121 F) 1 σ ⟨u.1, u.2.1⟩ v
   isIntertwining' _ := by apply Submodule.linearMap_qext; apply LinearMap.ext; intro _; rfl
+
 /-- The canonical quotient map `gl4UPrimeToU σ : σ_{U'} → σ_U` is surjective. -/
 theorem gl4UPrimeToU_surjective (σ : Representation ℂ (GL (Fin 4) F) V) :
     Function.Surjective (gl4UPrimeToU σ) := fun y ↦ by
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ y; exact ⟨Submodule.Quotient.mk x, rfl⟩
+
 /-- Induced action of $a_t = \mathrm{diag}(t, 1, 1, t^{-1})$ on $\sigma_{U'}$. -/
 def gl4TorusAActionUPrime (σ : Representation ℂ (GL (Fin 4) F) V) (t : Fˣ) :
     twistedCoinvariants (gl4U121CapMirabolic F) 1 σ →ₗ[ℂ]
@@ -771,6 +821,7 @@ def gl4TorusAActionUPrime (σ : Representation ℂ (GL (Fin 4) F) V) (t : Fˣ) :
   twistedCoinvariantsAction (gl4U121CapMirabolic F) 1 σ
     ⟨gl4TorusA t, fun u ↦ gl4TorusA_normalizes_gl4U121CapMirabolic t u.2, fun u ↦ by
       simpa using gl4TorusA_normalizes_gl4U121CapMirabolic t⁻¹ u.2, fun _ _ ↦ rfl⟩
+
 /-- Induced action of $d_t = \mathrm{diag}(t, t, t^{-1}, t^{-1})$ on $\tau = \sigma_{U,\xi}$. -/
 def gl4TorusDActionXi (ψ : AddChar F ℂ) (σ : Representation ℂ (GL (Fin 4) F) V) (t : Fˣ) :
     twistedCoinvariants (gl4U121 F) (gl4XiChar ψ) σ →ₗ[ℂ]

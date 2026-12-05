@@ -65,6 +65,7 @@ namespace Dynamics
 open PaperLib.Dynamics PaperLib.Analysis.BoundedVariation
 
 private abbrev Ico01 := Set.Ico (0 : ℝ) 1
+
 private abbrev BV01 := BoundedVariationFun (Set.Ico (0 : ℝ) 1) ℝ
 
 /-! ### Section 1: Transfer-Operator Adjointness and General $BV$-vs-$L^1$ Correlation Decay -/

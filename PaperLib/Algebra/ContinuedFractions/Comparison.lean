@@ -48,36 +48,45 @@ namespace GenContFract
 private lemma abs_neg_one_pow_div {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a d : K} (n : ℕ) (hd : 0 < d) : |(-1 : K) ^ n * a / d| = |a| / d := by
   rw [abs_div, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos hd]
+
 private lemma sub_lt_of_even {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a b s t d : K} {n : ℕ} (hd : 0 < d) (he : Even n) (h : a - b = (-1) ^ n * (s - t) / d) :
     a < b ↔ s < t := by
   rw [← sub_neg, h, he.neg_one_pow, one_mul, div_lt_iff₀ hd, zero_mul, sub_neg]
+
 private lemma sub_le_of_even {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a b s t d : K} {n : ℕ} (hd : 0 < d) (he : Even n) (h : a - b = (-1) ^ n * (s - t) / d) :
     a ≤ b ↔ s ≤ t := by
   rw [← sub_nonpos, h, he.neg_one_pow, one_mul, div_le_iff₀ hd, zero_mul, sub_nonpos]
+
 private lemma sub_lt_of_odd {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a b s t d : K} {n : ℕ} (hd : 0 < d) (ho : Odd n) (h : a - b = (-1) ^ n * (s - t) / d) :
     a < b ↔ t < s := by
   rw [← sub_neg, h, ho.neg_one_pow, neg_one_mul, neg_sub, div_lt_iff₀ hd, zero_mul, sub_neg]
+
 private lemma sub_le_of_odd {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     {a b s t d : K} {n : ℕ} (hd : 0 < d) (ho : Odd n) (h : a - b = (-1) ^ n * (s - t) / d) :
     a ≤ b ↔ t ≤ s := by
   rw [← sub_nonpos, h, ho.neg_one_pow, neg_one_mul, neg_sub, div_le_iff₀ hd, zero_mul, sub_nonpos]
+
 private lemma map_range_congr {α : Type*} {f g : ℕ → α} {n : ℕ} (h : ∀ i < n, f i = g i) :
     (List.range n).map f = (List.range n).map g :=
   List.map_congr_left fun i hi ↦ h i (List.mem_range.mp hi)
+
 private lemma map_range_add {α : Type*} (f : ℕ → α) (m d : ℕ) :
     (List.range (m + d)).map f = (List.range m).map f ++ (List.range d).map fun i ↦ f (m + i) := by
   induction d with | zero => simp | succ d ih =>
     rw [← Nat.add_assoc, List.range_succ, List.map_append, List.map_singleton, ih,
       List.range_succ, List.map_append, List.map_singleton, List.append_assoc]
+
 private lemma mem_range_pos_real {a : ℕ → ℕ} {n : ℕ} (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     ∀ x ∈ (List.range n).map (fun i ↦ (a (i + 1) : ℝ)), 0 < x := fun _ hx ↦ by
   rcases List.mem_map.mp hx with ⟨i, hi, rfl⟩
   exact Nat.cast_pos.mpr (ha (i + 1) (by omega) (by have := List.mem_range.mp hi; omega))
+
 private lemma cfDenSeq_rpos {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (k : ℕ) :
     (0 : ℝ) < cfDenSeq a k := Nat.cast_pos.mpr (cfDenSeq_pos fun j hj _ ↦ ha j hj)
+
 private lemma int_add_frac_lt {m n : ℤ} {s t : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (ht0 : 0 < t)
     (ht1 : t < 1) (hne : m ≠ n) : (m : ℝ) + s < (n : ℝ) + t ↔ m < n := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -86,15 +95,18 @@ private lemma int_add_frac_lt {m n : ℤ} {s t : ℝ} (hs0 : 0 < s) (hs1 : s < 1
     linarith
   · have h1 : (m : ℝ) + 1 ≤ n := by exact_mod_cast (by omega : m + 1 ≤ n)
     linarith
+
 private lemma cq_bounds {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (n : ℕ) :
     (a n : ℝ) < infEvalInt (a n : ℤ) (fun i ↦ a (n + i)) ∧
       infEvalInt (a n : ℤ) (fun i ↦ a (n + i)) < (a n : ℝ) + 1 := by
   have ha' : ∀ i, 1 ≤ i → 1 ≤ a (n + i) := fun i hi ↦ ha (n + i) (by omega)
   rw [infEvalInt_eq_add (a n : ℤ) ha', Int.cast_natCast]
   exact ⟨by linarith [infEvalInt_zero_pos ha'], by linarith [infEvalInt_zero_lt_one ha']⟩
+
 private lemma cq_pos {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ} (hn : 1 ≤ n) :
     0 < infEvalInt (a n : ℤ) (fun i ↦ a (n + i)) :=
   lt_trans (Nat.cast_pos.mpr (ha n hn)) (cq_bounds ha n).1
+
 private lemma cfDenSeq_cast_rec (a : ℕ → ℕ) {n : ℕ} (hn : 2 ≤ n) :
     (cfDenSeq a n : ℝ) = (a n : ℝ) * cfDenSeq a (n - 1) + cfDenSeq a (n - 2) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
@@ -110,19 +122,23 @@ theorem cfNumSeqInt_congr (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ}
   rw [cfNumSeqInt_eq_continuant, cfNumSeqInt_eq_continuant]
   exact congrArg (fun u ↦ continuant (a₀ :: u))
     (map_range_congr fun i hi ↦ congrArg (Nat.cast : ℕ → ℤ) (h (i + 1) (by omega) (by omega)))
+
 /-- `cfNumSeq a n` depends only on `a 0, a 1, …, a n`. -/
 theorem cfNumSeq_congr {a b : ℕ → ℕ} {n : ℕ} (h0 : a 0 = b 0)
     (h : ∀ j, 1 ≤ j → j ≤ n → a j = b j) : cfNumSeq a n = cfNumSeq b n := by
   rw [cfNumSeq_eq_continuant, cfNumSeq_eq_continuant, h0,
     map_range_congr fun i hi ↦ h (i + 1) (by omega) (by omega)]
+
 /-- `finEvalInt a₀ a n` depends only on `a 1, …, a n`. -/
 theorem finEvalInt_congr (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ}
     (h : ∀ j, 1 ≤ j → j ≤ n → a j = b j) : finEvalInt a₀ a n = finEvalInt a₀ b n := by
   rw [finEvalInt_def, finEvalInt_def, map_range_congr fun i hi ↦ h (i + 1) (by omega) (by omega)]
+
 /-- `finEval a n` depends only on `a 0, a 1, …, a n`. -/
 theorem finEval_congr {a b : ℕ → ℕ} {n : ℕ} (h0 : a 0 = b 0)
     (h : ∀ j, 1 ≤ j → j ≤ n → a j = b j) : finEval a n = finEval b n := by
   rw [finEval_def, finEval_def, h0]; exact finEvalInt_congr (b 0 : ℤ) h
+
 /-- Incrementing `a n` by `1` adds `q_{n-1}(a)` to `q_n(a)` for all `1 ≤ n`. -/
 theorem cfDenSeq_update_succ_eq_add (a : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
     cfDenSeq (Function.update a n (a n + 1)) n = cfDenSeq a n + cfDenSeq a (n - 1) := by
@@ -133,6 +149,7 @@ theorem cfDenSeq_update_succ_eq_add (a : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
       cfDenSeq_congr (b := a) (n := k + 1) fun j _ _ ↦ Function.update_of_ne (by omega) _ a,
       cfDenSeq_congr (b := a) (n := k) fun j _ _ ↦ Function.update_of_ne (by omega) _ a,
       cfDenSeq_add_two, Nat.add_sub_cancel]; ring
+
 /-- Incrementing `a n` by `1` adds `p_{n-1}(a₀, a)` to `p_n(a₀, a)` for all `1 ≤ n`. -/
 theorem cfNumSeqInt_update_succ_eq_add (a₀ : ℤ) (a : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
     cfNumSeqInt a₀ (Function.update a n (a n + 1)) n =
@@ -144,6 +161,7 @@ theorem cfNumSeqInt_update_succ_eq_add (a₀ : ℤ) (a : ℕ → ℕ) {n : ℕ} 
       cfNumSeqInt_congr a₀ (b := a) (n := k + 1) fun j _ _ ↦ Function.update_of_ne (by omega) _ a,
       cfNumSeqInt_congr a₀ (b := a) (n := k) fun j _ _ ↦ Function.update_of_ne (by omega) _ a,
       cfNumSeqInt_add_two, Nat.add_sub_cancel]; push_cast; ring
+
 /-- When `a (n + 1) = 1` (`1 ≤ n`), `[a₀; a 1, …, a n, 1] = [a₀; a 1, …, a n + 1]`. -/
 theorem finEvalInt_append_one_eq_update_succ (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (h1 : a (n + 1) = 1) :
@@ -178,6 +196,7 @@ theorem finEvalTail_nonneg : ∀ {l : List K}, (∀ b ∈ l, 0 < b) → 0 ≤ fi
     have hb := h b List.mem_cons_self
     have hr := finEvalTail_nonneg fun x hx ↦ h x (List.mem_cons_of_mem b hx)
     rw [finEvalTail_cons, gaussBranch_eq_inv]; exact inv_nonneg.mpr (by linarith)
+
 /-- Strict positivity of `finEvalTail l` for every nonempty list `l` of positive entries. -/
 theorem finEvalTail_pos_of_ne_nil :
     ∀ {l : List K}, l ≠ [] → (∀ b ∈ l, 0 < b) → 0 < finEvalTail l
@@ -193,9 +212,11 @@ private lemma foldr_den_pos {u : K} (hu : 0 ≤ u) :
     0 < continuantMatrix l 0 0 + continuantMatrix l 0 1 * u :=
   add_pos_of_pos_of_nonneg (by simpa using continuant_pos_of_pos hl)
     (mul_nonneg (continuantMatrix_nonneg (fun x hx ↦ (hl x hx).le) 0 1) hu)
+
 private lemma cont_app_pos {x : K} (hx : 0 < x) : 0 < continuant (l ++ [x]) :=
   continuant_pos_of_pos fun b hb ↦ (List.mem_append.mp hb).elim (hl b) fun h ↦
     by rwa [List.mem_singleton.mp h]
+
 /-- Exact Möbius fold difference formula for `l.foldr gaussBranch`. -/
 theorem foldr_gaussBranch_sub_foldr_gaussBranch {s t : K} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     l.foldr gaussBranch s - l.foldr gaussBranch t =
@@ -208,26 +229,31 @@ theorem foldr_gaussBranch_sub_foldr_gaussBranch {s t : K} (hs : 0 ≤ s) (ht : 0
   rw [foldr_gaussBranch_eq_div hl hs, foldr_gaussBranch_eq_div hl ht,
     div_sub_div _ _ (foldr_den_pos hl hs).ne' (foldr_den_pos hl ht).ne']
   congr 1; linear_combination (s - t) * hdet
+
 /-- Strict and weak order preservation of `l.foldr gaussBranch` for even-length positive `l`. -/
 theorem foldr_gaussBranch_lt_iff_of_even (he : Even l.length) {s t : K} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     l.foldr gaussBranch s < l.foldr gaussBranch t ↔ s < t :=
   sub_lt_of_even (mul_pos (foldr_den_pos hl hs) (foldr_den_pos hl ht)) he
     (foldr_gaussBranch_sub_foldr_gaussBranch hl hs ht)
+
 /-- Weak order preservation of `l.foldr gaussBranch` for even-length positive `l`. -/
 theorem foldr_gaussBranch_le_iff_of_even (he : Even l.length) {s t : K} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     l.foldr gaussBranch s ≤ l.foldr gaussBranch t ↔ s ≤ t :=
   sub_le_of_even (mul_pos (foldr_den_pos hl hs) (foldr_den_pos hl ht)) he
     (foldr_gaussBranch_sub_foldr_gaussBranch hl hs ht)
+
 /-- Strict order reversal of `l.foldr gaussBranch` for odd-length positive `l`. -/
 theorem foldr_gaussBranch_lt_iff_of_odd (ho : Odd l.length) {s t : K} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     l.foldr gaussBranch s < l.foldr gaussBranch t ↔ t < s :=
   sub_lt_of_odd (mul_pos (foldr_den_pos hl hs) (foldr_den_pos hl ht)) ho
     (foldr_gaussBranch_sub_foldr_gaussBranch hl hs ht)
+
 /-- Weak order reversal of `l.foldr gaussBranch` for odd-length positive `l`. -/
 theorem foldr_gaussBranch_le_iff_of_odd (ho : Odd l.length) {s t : K} (hs : 0 ≤ s) (ht : 0 ≤ t) :
     l.foldr gaussBranch s ≤ l.foldr gaussBranch t ↔ t ≤ s :=
   sub_le_of_odd (mul_pos (foldr_den_pos hl hs) (foldr_den_pos hl ht)) ho
     (foldr_gaussBranch_sub_foldr_gaussBranch hl hs ht)
+
 /-- **Exact difference formula for `finEvalTail (l ++ [x])`**. -/
 theorem finEvalTail_append_singleton_sub {x y : K} (hx : 0 < x) (hy : 0 < y) :
     finEvalTail (l ++ [x]) - finEvalTail (l ++ [y]) =
@@ -242,32 +268,38 @@ theorem finEvalTail_append_singleton_sub {x y : K} (hx : 0 < x) (hy : 0 < y) :
     gaussBranch_zero_right, gaussBranch_zero_right,
     foldr_gaussBranch_sub_foldr_gaussBranch hl (inv_nonneg.mpr hx.le) (inv_nonneg.mpr hy.le),
     hkx, hky, pow_succ]; field_simp [hx.ne', hy.ne', hdx.ne', hdy.ne']; ring
+
 /-- Absolute difference formula for `finEvalTail (l ++ [x])`. -/
 theorem abs_finEvalTail_append_singleton_sub {x y : K} (hx : 0 < x) (hy : 0 < y) :
     |finEvalTail (l ++ [x]) - finEvalTail (l ++ [y])| =
       |x - y| / (continuant (l ++ [x]) * continuant (l ++ [y])) := by
   rw [finEvalTail_append_singleton_sub hl hx hy,
     abs_neg_one_pow_div _ (mul_pos (cont_app_pos hl hx) (cont_app_pos hl hy))]
+
 /-- Strict order preservation for `finEvalTail (l ++ [x])` at odd-length `l` (even slot). -/
 theorem finEvalTail_append_singleton_lt_iff_of_odd (ho : Odd l.length) {x y : K} (hx : 0 < x)
     (hy : 0 < y) : finEvalTail (l ++ [x]) < finEvalTail (l ++ [y]) ↔ x < y :=
   sub_lt_of_even (mul_pos (cont_app_pos hl hx) (cont_app_pos hl hy)) ho.add_one
     (finEvalTail_append_singleton_sub hl hx hy)
+
 /-- Weak order preservation for `finEvalTail (l ++ [x])` at odd-length `l` (even slot). -/
 theorem finEvalTail_append_singleton_le_iff_of_odd (ho : Odd l.length) {x y : K} (hx : 0 < x)
     (hy : 0 < y) : finEvalTail (l ++ [x]) ≤ finEvalTail (l ++ [y]) ↔ x ≤ y :=
   sub_le_of_even (mul_pos (cont_app_pos hl hx) (cont_app_pos hl hy)) ho.add_one
     (finEvalTail_append_singleton_sub hl hx hy)
+
 /-- Strict order reversal for `finEvalTail (l ++ [x])` at even-length `l` (odd slot). -/
 theorem finEvalTail_append_singleton_lt_iff_of_even (he : Even l.length) {x y : K} (hx : 0 < x)
     (hy : 0 < y) : finEvalTail (l ++ [x]) < finEvalTail (l ++ [y]) ↔ y < x :=
   sub_lt_of_odd (mul_pos (cont_app_pos hl hx) (cont_app_pos hl hy)) he.add_one
     (finEvalTail_append_singleton_sub hl hx hy)
+
 /-- Weak order reversal for `finEvalTail (l ++ [x])` at even-length `l` (odd slot). -/
 theorem finEvalTail_append_singleton_le_iff_of_even (he : Even l.length) {x y : K} (hx : 0 < x)
     (hy : 0 < y) : finEvalTail (l ++ [x]) ≤ finEvalTail (l ++ [y]) ↔ y ≤ x :=
   sub_le_of_odd (mul_pos (cont_app_pos hl hx) (cont_app_pos hl hy)) he.add_one
     (finEvalTail_append_singleton_sub hl hx hy)
+
 /-- Appending any nonempty positive tail `v` increases `finEvalTail l` iff `Even l.length`. -/
 theorem finEvalTail_lt_append_iff {v : List K} (hvne : v ≠ []) (hv : ∀ c ∈ v, 0 < c) :
     finEvalTail l < finEvalTail (l ++ v) ↔ Even l.length := by
@@ -277,6 +309,7 @@ theorem finEvalTail_lt_append_iff {v : List K} (hvne : v ≠ []) (hv : ∀ c ∈
   · simp [he, foldr_gaussBranch_lt_iff_of_even hl he le_rfl hs.le, hs]
   · simp [Nat.not_even_iff_odd.mpr ho, foldr_gaussBranch_lt_iff_of_odd hl ho le_rfl hs.le,
       not_lt_of_gt hs]
+
 /-- Appending any nonempty positive tail `v` decreases `finEvalTail l` iff `Odd l.length`. -/
 theorem finEvalTail_append_lt_iff {v : List K} (hvne : v ≠ []) (hv : ∀ c ∈ v, 0 < c) :
     finEvalTail (l ++ v) < finEvalTail l ↔ Odd l.length := by
@@ -296,6 +329,7 @@ theorem finEvalReal_cons_append_singleton_sub (h : ℝ) {l : List ℝ} (hl : ∀
       (-1 : ℝ) ^ (l.length + 1) * (x - y) / (continuant (l ++ [x]) * continuant (l ++ [y])) := by
   simp only [finEvalReal_cons, add_sub_add_left_eq_sub]
   exact finEvalTail_append_singleton_sub hl hx hy
+
 /-- For even-length `p : List ℝ` (`0 < b` on `p.tail`), `finEvalReal (p ++ [x])` preserves `<`. -/
 theorem finEvalReal_append_singleton_lt_iff_of_even {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (he : Even p.length) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -303,6 +337,7 @@ theorem finEvalReal_append_singleton_lt_iff_of_even {p : List ℝ} (hp : ∀ b �
   cases p with | nil => simp | cons h l =>
     simpa [List.cons_append, finEvalReal_cons] using finEvalTail_append_singleton_lt_iff_of_odd
       (by simpa using hp) (Nat.not_even_iff_odd.mp (Nat.even_add_one.mp (by simpa using he))) hx hy
+
 /-- For even-length `p : List ℝ` (`0 < b` on `p.tail`), `finEvalReal (p ++ [x])` preserves `≤`. -/
 theorem finEvalReal_append_singleton_le_iff_of_even {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (he : Even p.length) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -310,6 +345,7 @@ theorem finEvalReal_append_singleton_le_iff_of_even {p : List ℝ} (hp : ∀ b �
   cases p with | nil => simp | cons h l =>
     simpa [List.cons_append, finEvalReal_cons] using finEvalTail_append_singleton_le_iff_of_odd
       (by simpa using hp) (Nat.not_even_iff_odd.mp (Nat.even_add_one.mp (by simpa using he))) hx hy
+
 /-- For odd-length `p : List ℝ` (`0 < b` on `p.tail`), `finEvalReal (p ++ [x])` reverses `<`. -/
 theorem finEvalReal_append_singleton_lt_iff_of_odd {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (ho : Odd p.length) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -317,6 +353,7 @@ theorem finEvalReal_append_singleton_lt_iff_of_odd {p : List ℝ} (hp : ∀ b �
   cases p with | nil => exact absurd ho (by simp) | cons h l =>
     simpa [List.cons_append, finEvalReal_cons] using finEvalTail_append_singleton_lt_iff_of_even
       (by simpa using hp) (Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp (by simpa using ho))) hx hy
+
 /-- For odd-length `p : List ℝ` (`0 < b` on `p.tail`), `finEvalReal (p ++ [x])` reverses `≤`. -/
 theorem finEvalReal_append_singleton_le_iff_of_odd {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (ho : Odd p.length) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -324,19 +361,23 @@ theorem finEvalReal_append_singleton_le_iff_of_odd {p : List ℝ} (hp : ∀ b �
   cases p with | nil => exact absurd ho (by simp) | cons h l =>
     simpa [List.cons_append, finEvalReal_cons] using finEvalTail_append_singleton_le_iff_of_even
       (by simpa using hp) (Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp (by simpa using ho))) hx hy
+
 /-- On `Ioi 0`, `x ↦ finEvalReal (p ++ [x])` is strictly increasing when `Even p.length`. -/
 theorem strictMonoOn_finEvalReal_append_of_even {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (he : Even p.length) : StrictMonoOn (fun x ↦ finEvalReal (p ++ [x])) (Ioi 0) :=
   fun _ hx _ hy hxy ↦ (finEvalReal_append_singleton_lt_iff_of_even hp he hx hy).mpr hxy
+
 /-- On `Ioi 0`, `x ↦ finEvalReal (p ++ [x])` is strictly decreasing when `Odd p.length`. -/
 theorem strictAntiOn_finEvalReal_append_of_odd {p : List ℝ} (hp : ∀ b ∈ p.tail, 0 < b)
     (ho : Odd p.length) : StrictAntiOn (fun x ↦ finEvalReal (p ++ [x])) (Ioi 0) :=
   fun _ hx _ hy hxy ↦ (finEvalReal_append_singleton_lt_iff_of_odd hp ho hy hx).mpr hxy
+
 /-- Appending a nonempty positive tail `v` increases `finEvalReal (h :: l)` iff `Even l.length`. -/
 theorem finEvalReal_cons_lt_append_iff (h : ℝ) {l v : List ℝ} (hl : ∀ b ∈ l, 0 < b)
     (hvne : v ≠ []) (hv : ∀ c ∈ v, 0 < c) :
     finEvalReal (h :: l) < finEvalReal (h :: (l ++ v)) ↔ Even l.length := by
   simpa [finEvalReal_cons] using finEvalTail_lt_append_iff hl hvne hv
+
 /-- **Algebraic Möbius ratio difference identity** (`2 ≤ n`). -/
 theorem mobius_cf_sub (a₀ : ℤ) (a : ℕ → ℕ) {n : ℕ} (hn : 2 ≤ n) {x y : ℝ}
     (hx : x * cfDenSeq a (n - 1) + cfDenSeq a (n - 2) ≠ 0)
@@ -353,6 +394,7 @@ theorem mobius_cf_sub (a₀ : ℤ) (a : ℕ → ℕ) {n : ℕ} (hn : 2 ≤ n) {x
       (cfNumSeqInt a₀ a (k + 1) : ℝ) * cfDenSeq a k = (-1 : ℝ) ^ (k + 1) := by
     exact_mod_cast cfNumSeqInt_mul_cfDenSeq_sub a₀ a k
   rw [div_sub_div _ _ hx hy]; congr 1; rw [pow_succ]; linear_combination -(x - y) * hcas
+
 /-- Exact difference for `a₀ + [a 1, …, a n].foldr gaussBranch s` (`1 ≤ n`, `s, t ≥ 0`). -/
 theorem add_foldr_gaussBranch_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -370,6 +412,7 @@ theorem add_foldr_gaussBranch_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn :
       (cfNumSeqInt a₀ a (k + 1) : ℝ) * cfDenSeq a k = (-1 : ℝ) ^ (k + 1) := by
     exact_mod_cast cfNumSeqInt_mul_cfDenSeq_sub a₀ a k
   congr 1; linear_combination (s - t) * hcas
+
 /-- **Exact difference formula for `ℕ`-prefix with positive real tail (`2 ≤ n`)**. -/
 theorem add_finEvalTail_append_real_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ j, 1 ≤ j → j ≤ n - 1 → 1 ≤ a j) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -381,6 +424,7 @@ theorem add_finEvalTail_append_real_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
   rw [add_finEvalTail_append_real_eq_mobius a₀ hn ha hx,
     add_finEvalTail_append_real_eq_mobius a₀ hn ha hy]
   exact mobius_cf_sub a₀ a hn (by positivity) (by positivity)
+
 /-- Absolute difference formula for `ℕ`-prefix with positive real tail (`2 ≤ n`). -/
 theorem abs_add_finEvalTail_append_real_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ j, 1 ≤ j → j ≤ n - 1 → 1 ≤ a j) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -390,9 +434,11 @@ theorem abs_add_finEvalTail_append_real_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : 
         (y * cfDenSeq a (n - 1) + cfDenSeq a (n - 2))) := by
   have hq : (0 : ℝ) < cfDenSeq a (n - 1) := Nat.cast_pos.mpr (cfDenSeq_pos ha)
   rw [add_finEvalTail_append_real_sub a₀ hn ha hx hy, abs_neg_one_pow_div _ (by positivity)]
+
 private lemma odd_map_range_pred {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n) (he : Even n) :
     Odd ((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)).length := by
   rw [List.length_map, List.length_range]; obtain ⟨k, hk⟩ := he; exact ⟨k - 1, by omega⟩
+
 private lemma even_map_range_pred {a : ℕ → ℕ} {n : ℕ} (ho : Odd n) :
     Even ((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)).length := by
   rw [List.length_map, List.length_range]; obtain ⟨k, hk⟩ := ho; exact ⟨k, by omega⟩
@@ -408,6 +454,7 @@ theorem add_finEvalTail_append_real_lt_iff_of_even (hn : 1 ≤ n) (he : Even n) 
   rw [add_lt_add_iff_left]
   exact finEvalTail_append_singleton_lt_iff_of_odd (mem_range_pos_real ha)
     (odd_map_range_pred hn he) hx hy
+
 /-- Weak order preservation for `ℕ`-prefix with positive real tail at even `n ≥ 1`. -/
 theorem add_finEvalTail_append_real_le_iff_of_even (hn : 1 ≤ n) (he : Even n) :
     (a₀ : ℝ) + finEvalTail (((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)) ++ [x]) ≤
@@ -416,6 +463,7 @@ theorem add_finEvalTail_append_real_le_iff_of_even (hn : 1 ≤ n) (he : Even n) 
   rw [add_le_add_iff_left]
   exact finEvalTail_append_singleton_le_iff_of_odd (mem_range_pos_real ha)
     (odd_map_range_pred hn he) hx hy
+
 /-- Strict order reversal for `ℕ`-prefix with positive real tail at odd `n`. -/
 theorem add_finEvalTail_append_real_lt_iff_of_odd (ho : Odd n) :
     (a₀ : ℝ) + finEvalTail (((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)) ++ [x]) <
@@ -424,6 +472,7 @@ theorem add_finEvalTail_append_real_lt_iff_of_odd (ho : Odd n) :
   rw [add_lt_add_iff_left]
   exact finEvalTail_append_singleton_lt_iff_of_even (mem_range_pos_real ha)
     (even_map_range_pred ho) hx hy
+
 /-- Weak order reversal for `ℕ`-prefix with positive real tail at odd `n`. -/
 theorem add_finEvalTail_append_real_le_iff_of_odd (ho : Odd n) :
     (a₀ : ℝ) + finEvalTail (((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)) ++ [x]) ≤
@@ -440,9 +489,11 @@ section FinComparison
 private lemma mem_map_cast_pos {l : List ℕ} (hl : ∀ b ∈ l, 1 ≤ b) :
     ∀ x ∈ l.map (Nat.cast : ℕ → ℝ), (0 : ℝ) < x := fun _ hx ↦ by
   rcases List.mem_map.mp hx with ⟨b, hb, rfl⟩; exact Nat.cast_pos.mpr (hl b hb)
+
 private lemma cast_cont_real (l : List ℕ) :
     ((continuant l : ℕ) : ℝ) = continuant (l.map (Nat.cast : ℕ → ℝ)) := by
   simpa [Function.comp_def] using map_continuant (Nat.castRingHom ℝ) l
+
 private lemma finEvalTail_map_le_one {v : List ℕ} (hv : ∀ d ∈ v, 1 ≤ d) :
     finEvalTail (v.map (Nat.cast : ℕ → ℝ)) ≤ 1 := by
   cases v with | nil => simp | cons d _ =>
@@ -450,6 +501,7 @@ private lemma finEvalTail_map_le_one {v : List ℕ} (hv : ∀ d ∈ v, 1 ≤ d) 
     have hr := finEvalTail_nonneg (mem_map_cast_pos fun x hx ↦ hv x (List.mem_cons_of_mem d hx))
     rw [List.map_cons, finEvalTail_cons, gaussBranch_eq_inv]
     exact inv_le_one_of_one_le₀ (by linarith)
+
 private lemma finEvalList_append_cons_eq (a₀ : ℤ) (l : List ℕ) (c : ℕ) (v : List ℕ) :
     finEvalList a₀ (l ++ c :: v) = (a₀ : ℝ) + finEvalTail (l.map (Nat.cast : ℕ → ℝ) ++
       [(c : ℝ) + finEvalTail (v.map (Nat.cast : ℕ → ℝ))]) := by
@@ -474,6 +526,7 @@ theorem finEvalList_append_singleton_sub {c d : ℕ} (hc : 1 ≤ c) (hd : 1 ≤ 
     List.map_singleton, List.map_singleton,
     finEvalTail_append_singleton_sub (mem_map_cast_pos hl) (Nat.cast_pos.mpr hc)
       (Nat.cast_pos.mpr hd), List.length_map, hcc, hcd]
+
 /-- Convenience comparison for even prefix `l`: `[a₀; l, c + 1] < [a₀; l, c]`. -/
 theorem finEvalList_append_succ_lt_of_even (he : Even l.length) {c : ℕ} (hc : 1 ≤ c) :
     finEvalList a₀ (l ++ [c + 1]) < finEvalList a₀ (l ++ [c]) := by
@@ -481,6 +534,7 @@ theorem finEvalList_append_succ_lt_of_even (he : Even l.length) {c : ℕ} (hc : 
     List.map_singleton, List.map_singleton]
   exact (finEvalTail_append_singleton_lt_iff_of_even (mem_map_cast_pos hl) (by simpa using he)
     (Nat.cast_pos.mpr (by omega)) (Nat.cast_pos.mpr hc)).mpr (by exact_mod_cast Nat.lt_succ_self c)
+
 /-- Convenience comparison for odd prefix `l`: `[a₀; l, c] < [a₀; l, c + 1]`. -/
 theorem finEvalList_append_lt_succ_of_odd (ho : Odd l.length) {c : ℕ} (hc : 1 ≤ c) :
     finEvalList a₀ (l ++ [c]) < finEvalList a₀ (l ++ [c + 1]) := by
@@ -488,12 +542,14 @@ theorem finEvalList_append_lt_succ_of_odd (ho : Odd l.length) {c : ℕ} (hc : 1 
     List.map_singleton, List.map_singleton]
   exact (finEvalTail_append_singleton_lt_iff_of_odd (mem_map_cast_pos hl) (by simpa using ho)
     (Nat.cast_pos.mpr hc) (Nat.cast_pos.mpr (by omega))).mpr (by exact_mod_cast Nat.lt_succ_self c)
+
 /-- Appending any nonempty positive tail `v` increases `finEvalList a₀ l` iff `Even l.length`. -/
 theorem finEvalList_lt_append_iff {v : List ℕ} (hvne : v ≠ []) (hv : ∀ d ∈ v, 1 ≤ d) :
     finEvalList a₀ l < finEvalList a₀ (l ++ v) ↔ Even l.length := by
   rw [finEvalList_def, finEvalList_def, add_lt_add_iff_left, List.map_append]
   simpa using finEvalTail_lt_append_iff (mem_map_cast_pos hl) (by simpa using hvne)
     (mem_map_cast_pos hv)
+
 /-- Sharp `Ico` sandwich for extending even-length `l` with `c :: v` (`v ≠ []`). -/
 theorem finEvalList_mem_Ico_of_even (he : Even l.length) {c : ℕ} (hc : 1 ≤ c) {v : List ℕ}
     (hvne : v ≠ []) (hv : ∀ d ∈ v, 1 ≤ d) :
@@ -509,6 +565,7 @@ theorem finEvalList_mem_Ico_of_even (he : Even l.length) {c : ℕ} (hc : 1 ≤ c
       (by linarith) (by linarith)).mpr (by linarith),
     (finEvalTail_append_singleton_lt_iff_of_even (mem_map_cast_pos hl) he'
       (by linarith) hc0).mpr (by linarith)⟩
+
 /-- Sharp `Ioc` sandwich for extending odd-length `l` with `c :: v` (`v ≠ []`). -/
 theorem finEvalList_mem_Ioc_of_odd (ho : Odd l.length) {c : ℕ} (hc : 1 ≤ c) {v : List ℕ}
     (hvne : v ≠ []) (hv : ∀ d ∈ v, 1 ≤ d) :
@@ -550,6 +607,7 @@ theorem finEvalInt_sub_of_prefix_eq :
     finEvalList_append_singleton_sub a₀ hpp (ha (m + 1) (by omega) le_rfl)
       (hb (m + 1) (by omega) le_rfl), List.length_map, List.length_range,
     ← h1, ← h2, cfDenSeq_eq_continuant, cfDenSeq_eq_continuant]
+
 /-- Absolute same-length finite difference formula (`1 ≤ n`, shared prefix). -/
 theorem abs_finEvalInt_sub_of_prefix_eq :
     |finEvalInt a₀ a n - finEvalInt a₀ b n| =
@@ -557,30 +615,35 @@ theorem abs_finEvalInt_sub_of_prefix_eq :
   have hp := mul_pos (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos ha))
     (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos hb))
   rw [finEvalInt_sub_of_prefix_eq a₀ hn hpre ha hb, abs_neg_one_pow_div _ hp]
+
 /-- Strict order preservation for `finEvalInt a₀` at even `n ≥ 1` with shared prefix. -/
 theorem finEvalInt_lt_iff_of_prefix_eq_even (he : Even n) :
     finEvalInt a₀ a n < finEvalInt a₀ b n ↔ a n < b n := by
   have hp := mul_pos (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos ha))
     (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos hb))
   simpa only [Nat.cast_lt] using sub_lt_of_even hp he (finEvalInt_sub_of_prefix_eq a₀ hn hpre ha hb)
+
 /-- Weak order preservation for `finEvalInt a₀` at even `n ≥ 1` with shared prefix. -/
 theorem finEvalInt_le_iff_of_prefix_eq_even (he : Even n) :
     finEvalInt a₀ a n ≤ finEvalInt a₀ b n ↔ a n ≤ b n := by
   have hp := mul_pos (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos ha))
     (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos hb))
   simpa only [Nat.cast_le] using sub_le_of_even hp he (finEvalInt_sub_of_prefix_eq a₀ hn hpre ha hb)
+
 /-- Strict order reversal for `finEvalInt a₀` at odd `n ≥ 1` with shared prefix. -/
 theorem finEvalInt_lt_iff_of_prefix_eq_odd (ho : Odd n) :
     finEvalInt a₀ a n < finEvalInt a₀ b n ↔ b n < a n := by
   have hp := mul_pos (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos ha))
     (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos hb))
   simpa only [Nat.cast_lt] using sub_lt_of_odd hp ho (finEvalInt_sub_of_prefix_eq a₀ hn hpre ha hb)
+
 /-- Weak order reversal for `finEvalInt a₀` at odd `n ≥ 1` with shared prefix. -/
 theorem finEvalInt_le_iff_of_prefix_eq_odd (ho : Odd n) :
     finEvalInt a₀ a n ≤ finEvalInt a₀ b n ↔ b n ≤ a n := by
   have hp := mul_pos (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos ha))
     (Nat.cast_pos (α := ℝ).mpr (cfDenSeq_pos hb))
   simpa only [Nat.cast_le] using sub_le_of_odd hp ho (finEvalInt_sub_of_prefix_eq a₀ hn hpre ha hb)
+
 /-- Combined same-length comparison for `finEvalInt a₀` (`1 ≤ n`, shared prefix). -/
 theorem finEvalInt_lt_iff_of_prefix_eq :
     finEvalInt a₀ a n < finEvalInt a₀ b n ↔ (Even n ∧ a n < b n) ∨ (Odd n ∧ b n < a n) := by
@@ -597,6 +660,7 @@ theorem finEval_sub_of_prefix_eq {a b : ℕ → ℕ} {n : ℕ} (hpre : ∀ k, k 
   cases n with | zero => simp [finEval_def] | succ m =>
     rw [finEval_def, finEval_def, hpre 0 (Nat.zero_lt_succ m)]
     exact finEvalInt_sub_of_prefix_eq (b 0 : ℤ) (Nat.succ_pos m) (fun k _ hk ↦ hpre k hk) ha hb
+
 /-- Combined same-length comparison for `finEval` for all `n : ℕ` (`n = 0` included). -/
 theorem finEval_lt_iff_of_prefix_eq {a b : ℕ → ℕ} {n : ℕ} (hpre : ∀ k, k < n → a k = b k)
     (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) (hb : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ b j) :
@@ -610,6 +674,7 @@ private lemma one_le_update {a : ℕ → ℕ} {n c : ℕ} (ha : ∀ j, 1 ≤ j �
   by_cases hjn : j = n
   · subst hjn; simpa using hc
   · rw [Function.update_of_ne hjn]; exact ha j hj1 (by omega)
+
 /-- Strict monotonicity of `c ↦ finEvalInt a₀ (Function.update a n c) n` at even `n ≥ 1`. -/
 theorem finEvalInt_update_lt_iff_of_even (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ j, 1 ≤ j → j < n → 1 ≤ a j) {c d : ℕ} (hc : 1 ≤ c) (hd : 1 ≤ d) (he : Even n) :
@@ -619,6 +684,7 @@ theorem finEvalInt_update_lt_iff_of_even (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ
     (a := Function.update a n c) (b := Function.update a n d)
     (fun k _ hk ↦ by rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)])
     (one_le_update ha hc) (one_le_update ha hd) he
+
 /-- Strict antitonicity of `c ↦ finEvalInt a₀ (Function.update a n c) n` at odd `n ≥ 1`. -/
 theorem finEvalInt_update_lt_iff_of_odd (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ j, 1 ≤ j → j < n → 1 ≤ a j) {c d : ℕ} (hc : 1 ≤ c) (hd : 1 ≤ d) (ho : Odd n) :
@@ -628,6 +694,7 @@ theorem finEvalInt_update_lt_iff_of_odd (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ}
     (a := Function.update a n c) (b := Function.update a n d)
     (fun k _ hk ↦ by rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)])
     (one_le_update ha hc) (one_le_update ha hd) ho
+
 /-- Cylinder length identity: incrementing `a n` by `1` shifts `finEvalInt a₀ a n`
 by `1 / (q_n(a) * (q_n(a) + q_{n-1}(a)))` (`1 ≤ n`). -/
 theorem abs_finEvalInt_update_succ_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
@@ -639,18 +706,21 @@ theorem abs_finEvalInt_update_succ_sub (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} 
     (one_le_update (fun j h1 h2 ↦ ha j h1 (by omega)) (by omega)) ha
   rw [Function.update_self, cfDenSeq_update_succ_eq_add a hn] at h
   rw [h]; push_cast; rw [show |((a n : ℝ) + 1) - (a n : ℝ)| = 1 by norm_num, mul_comm]
+
 /-- At even `n ≥ 1`, incrementing `a n` increases `finEvalInt`; at odd `n ≥ 1`, it decreases it. -/
 theorem finEvalInt_lt_update_succ_of_even (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n) (he : Even n)
     (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     finEvalInt a₀ a n < finEvalInt a₀ (Function.update a n (a n + 1)) n := by
   simpa [Function.update_eq_self] using (finEvalInt_update_lt_iff_of_even a₀ hn
     (fun j h1 h2 ↦ ha j h1 (by omega)) (ha n hn le_rfl) (by omega) he).mpr (Nat.lt_succ_self _)
+
 /-- At odd `n ≥ 1`, incrementing the `n`-th digit strictly decreases `finEvalInt a₀ a n`. -/
 theorem finEvalInt_update_succ_lt_of_odd (a₀ : ℤ) {a : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n) (ho : Odd n)
     (ha : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ a j) :
     finEvalInt a₀ (Function.update a n (a n + 1)) n < finEvalInt a₀ a n := by
   simpa [Function.update_eq_self] using (finEvalInt_update_lt_iff_of_odd a₀ hn
     (fun j h1 h2 ↦ ha j h1 (by omega)) (by omega) (ha n hn le_rfl) ho).mpr (Nat.lt_succ_self _)
+
 /-- Different-length finite comparison (`m < n`, shared prefix `1 ≤ k ≤ m`). -/
 theorem finEvalInt_lt_finEvalInt_iff_even (a₀ : ℤ) {a b : ℕ → ℕ} {m n : ℕ} (hmn : m < n)
     (hpre : ∀ k, 1 ≤ k → k ≤ m → a k = b k) (hb : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ b j) :
@@ -665,6 +735,7 @@ theorem finEvalInt_lt_finEvalInt_iff_even (a₀ : ℤ) {a b : ℕ → ℕ} {m n 
   rw [finEvalInt_congr a₀ hpre, finEvalInt_def, finEvalInt_def,
     show d + (m + 1) = m + (d + 1) by omega, map_range_add]
   simpa [Nat.add_assoc] using finEvalList_lt_append_iff a₀ hl (by simp) hv
+
 /-- Different-length finite comparison for `finEval` (`m < n`, shared prefix `k ≤ m`). -/
 theorem finEval_lt_finEval_iff_even {a b : ℕ → ℕ} {m n : ℕ} (hmn : m < n)
     (hpre : ∀ k, k ≤ m → a k = b k) (hb : ∀ j, 1 ≤ j → j ≤ n → 1 ≤ b j) :
@@ -685,6 +756,7 @@ theorem finEvalInt_lt_infEvalInt_iff_even (n : ℕ) :
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · simp [finEvalInt_even_lt_infEvalInt a₀ ha k]
   · simp [Nat.not_even_iff_odd.mpr ⟨k, rfl⟩, not_lt_of_gt (infEvalInt_lt_finEvalInt_odd a₀ ha k)]
+
 /-- Strict parity characterization: `infEvalInt a₀ a < finEvalInt a₀ a n ↔ Odd n`. -/
 theorem infEvalInt_lt_finEvalInt_iff_odd (n : ℕ) :
     infEvalInt a₀ a < finEvalInt a₀ a n ↔ Odd n := by
@@ -692,12 +764,14 @@ theorem infEvalInt_lt_finEvalInt_iff_odd (n : ℕ) :
   · simp [Nat.not_odd_iff_even.mpr (even_two_mul k),
       not_lt_of_gt (finEvalInt_even_lt_infEvalInt a₀ ha k)]
   · simp [infEvalInt_lt_finEvalInt_odd a₀ ha k]
+
 /-- Weak parity characterization: `finEvalInt a₀ a n ≤ infEvalInt a₀ a ↔ Even n`. -/
 theorem finEvalInt_le_infEvalInt_iff_even (n : ℕ) :
     finEvalInt a₀ a n ≤ infEvalInt a₀ a ↔ Even n := by
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · simp [(finEvalInt_even_lt_infEvalInt a₀ ha k).le]
   · simp [Nat.not_even_iff_odd.mpr ⟨k, rfl⟩, not_le_of_gt (infEvalInt_lt_finEvalInt_odd a₀ ha k)]
+
 /-- Weak parity characterization: `infEvalInt a₀ a ≤ finEvalInt a₀ a n ↔ Odd n`. -/
 theorem infEvalInt_le_finEvalInt_iff_odd (n : ℕ) :
     infEvalInt a₀ a ≤ finEvalInt a₀ a n ↔ Odd n := by
@@ -711,12 +785,14 @@ theorem finEvalInt_lt_infEvalInt_of_prefix_eq_iff_even (a₀ : ℤ) {a b : ℕ �
     (hb : ∀ i, 1 ≤ i → 1 ≤ b i) (hpre : ∀ k, 1 ≤ k → k ≤ n → a k = b k) :
     finEvalInt a₀ a n < infEvalInt a₀ b ↔ Even n := by
   rw [finEvalInt_congr a₀ hpre]; exact finEvalInt_lt_infEvalInt_iff_even a₀ hb n
+
 /-- Finite vs infinite comparison for `finEval` and `infEval` sharing prefix `k ≤ n`. -/
 theorem finEval_lt_infEval_of_prefix_eq_iff_even {a b : ℕ → ℕ} {n : ℕ}
     (hb : ∀ i, 1 ≤ i → 1 ≤ b i) (hpre : ∀ k, k ≤ n → a k = b k) :
     finEval a n < infEval b ↔ Even n := by
   rw [finEval_def, infEval_def, hpre 0 (Nat.zero_le n)]
   exact finEvalInt_lt_infEvalInt_of_prefix_eq_iff_even (b 0 : ℤ) hb fun k _ hk ↦ hpre k hk
+
 /-- Finite list vs infinite: `finEvalList a₀ l < infEvalInt a₀ a ↔ Even l.length`. -/
 theorem finEvalList_lt_infEvalInt_iff_even (a₀ : ℤ) {l : List ℕ} {a : ℕ → ℕ}
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hl : ∀ (i : ℕ) (hi : i < l.length), a (i + 1) = l[i]) :
@@ -738,6 +814,7 @@ private lemma infEvalInt_eq_add_tail_cq (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀
     simpa [hshift] using infEvalInt_eq_add_inv a₀ ha
   · rw [add_finEvalTail_append_real_eq_mobius a₀ hgt (fun j hj _ ↦ ha j hj) (cq_pos ha hn)]
     exact infEvalInt_eq_mobius a₀ ha hgt
+
 private lemma finEvalInt_update_succ_eq_tail (a₀ : ℤ) (a : ℕ → ℕ) {n : ℕ} (hn : 1 ≤ n) :
     finEvalInt a₀ (Function.update a n (a n + 1)) n = (a₀ : ℝ) + finEvalTail
       (((List.range (n - 1)).map fun i ↦ (a (i + 1) : ℝ)) ++ [(a n : ℝ) + 1]) := by
@@ -747,6 +824,7 @@ private lemma finEvalInt_update_succ_eq_tail (a₀ : ℤ) (a : ℕ → ℕ) {n :
     Nat.cast_add, Nat.cast_one]
   refine congrArg ((a₀ : ℝ) + finEvalTail ·) (congrArg (· ++ [(a (m + 1) : ℝ) + 1])
     (map_range_congr fun i hi ↦ by simp [Function.update_of_ne (by omega : i + 1 ≠ m + 1)]))
+
 /-- Strict cylinder bracketing at even `n ≥ 1`. -/
 theorem infEvalInt_mem_Ioo_of_even (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ}
     (hn : 1 ≤ n) (he : Even n) :
@@ -756,6 +834,7 @@ theorem infEvalInt_mem_Ioo_of_even (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1
   rw [infEvalInt_eq_add_tail_cq a₀ ha hn, finEvalInt_update_succ_eq_tail a₀ a hn]
   exact (add_finEvalTail_append_real_lt_iff_of_even a₀ (fun j hj _ ↦ ha j hj)
     (cq_pos ha hn) (by positivity) hn he).mpr (cq_bounds ha n).2
+
 /-- Strict cylinder bracketing at odd `n ≥ 1`. -/
 theorem infEvalInt_mem_Ioo_of_odd (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ}
     (hn : 1 ≤ n) (ho : Odd n) :
@@ -765,6 +844,7 @@ theorem infEvalInt_mem_Ioo_of_odd (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 
   rw [infEvalInt_eq_add_tail_cq a₀ ha hn, finEvalInt_update_succ_eq_tail a₀ a hn]
   exact (add_finEvalTail_append_real_lt_iff_of_odd a₀ (fun j hj _ ↦ ha j hj)
     (by positivity) (cq_pos ha hn) ho).mpr (cq_bounds ha n).2
+
 /-- Exact signed error (`1 ≤ n`). -/
 theorem infEvalInt_sub_finEvalInt_eq (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ}
     (hn : 1 ≤ n) :
@@ -780,6 +860,7 @@ theorem infEvalInt_sub_finEvalInt_eq (a₀ : ℤ) {a : ℕ → ℕ} (ha : ∀ i,
       (a₀ : ℝ) + ((List.range n).map fun i ↦ (a (i + 1) : ℝ)).foldr gaussBranch 0 := by
     rw [finEvalInt_def, finEvalList_def, finEvalTail_eq_foldr, List.map_map]; rfl
   rw [hfold, hfin, add_foldr_gaussBranch_sub a₀ hn (fun j hj _ ↦ ha j hj) ht.le le_rfl]; ring
+
 /-- Sharp lower approximation bound for all `n : ℕ`. -/
 theorem one_div_lt_abs_infEvalInt_sub_finEvalInt (a₀ : ℤ) {a : ℕ → ℕ}
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (n : ℕ) :
@@ -811,6 +892,7 @@ theorem one_div_lt_abs_infEvalInt_sub_finEvalInt (a₀ : ℤ) {a : ℕ → ℕ}
         1 / ((cfDenSeq a (m + 1) : ℝ) * (t⁻¹ * cfDenSeq a (m + 1) + cfDenSeq a m)) by
       field_simp [ht_pos.ne', hq1.ne', hd1, hd2]]
     exact one_div_lt_one_div_of_lt (by positivity) (mul_lt_mul_of_pos_left hd_lt hq1)
+
 /-- Sharp two-sided approximation bounds at `n - 1` (`1 ≤ n`). -/
 theorem abs_infEvalInt_sub_finEvalInt_pred_bounds (a₀ : ℤ) {a : ℕ → ℕ}
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) {n : ℕ} (hn : 1 ≤ n) :
@@ -838,6 +920,7 @@ theorem infEvalInt_sub_at_one (a₀ : ℤ) {a b : ℕ → ℕ} (ha : ∀ i, 1 �
   rw [infEvalInt_eq_add_inv a₀ ha, infEvalInt_eq_add_inv a₀ hb, ← hsa, ← hsb,
     add_sub_add_left_eq_sub, inv_eq_one_div, inv_eq_one_div, div_sub_div _ _ hα.ne' hβ.ne']
   congr 1; ring
+
 /-- **Hančl–Turek exact difference formula** (`2 ≤ n`, explicit shared prefix `1 ≤ k < n`). -/
 theorem infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -857,6 +940,7 @@ theorem infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (
     cfDenSeq_congr (n := n - 1) hs, cfDenSeq_congr (n := n - 2) fun j hj1 hj2 ↦ hs j hj1 (by omega)]
     at hpb
   rw [hpa, hpb]; exact mobius_cf_sub a₀ a hn (by positivity) (by positivity)
+
 /-- Absolute Hančl–Turek difference formula (`2 ≤ n`, shared prefix). -/
 theorem abs_infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -870,6 +954,7 @@ theorem abs_infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : �
   have hq := cfDenSeq_rpos ha (n - 1)
   have h := infEvalInt_sub_of_prefix_eq a₀ hn ha hb hpre; dsimp only at h
   rw [h, abs_neg_one_pow_div _ (by positivity)]
+
 /-- Hančl–Turek difference formula for natural-headed `infEval` (`2 ≤ n`, shared prefix). -/
 theorem infEval_sub_of_prefix_eq {a b : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n) (ha : ∀ i, 1 ≤ i → 1 ≤ a i)
     (hb : ∀ i, 1 ≤ i → 1 ≤ b i) (hpre : ∀ k, k < n → a k = b k) :
@@ -902,6 +987,7 @@ theorem infEvalInt_lt_iff_completeQuot_of_even (he : Even n) :
   rw [infEvalInt_eq_add_tail_cq a₀ ha hn, infEvalInt_cq_congr a₀ hn hb hpre]
   exact add_finEvalTail_append_real_lt_iff_of_even a₀ (fun j hj _ ↦ ha j hj)
     (cq_pos ha hn) (cq_pos hb hn) hn he
+
 /-- Complete-quotient strict comparison at odd `n ≥ 1` (without requiring `a n ≠ b n`). -/
 theorem infEvalInt_lt_iff_completeQuot_of_odd (ho : Odd n) :
     infEvalInt a₀ a < infEvalInt a₀ b ↔
@@ -909,6 +995,7 @@ theorem infEvalInt_lt_iff_completeQuot_of_odd (ho : Odd n) :
   rw [infEvalInt_eq_add_tail_cq a₀ ha hn, infEvalInt_cq_congr a₀ hn hb hpre]
   exact add_finEvalTail_append_real_lt_iff_of_odd a₀ (fun j hj _ ↦ ha j hj)
     (cq_pos ha hn) (cq_pos hb hn) ho
+
 /-- Alternating lexicographic order at even `n ≥ 1` with shared prefix and `a n ≠ b n`. -/
 theorem infEvalInt_lt_iff_of_prefix_eq_even (he : Even n) (hne : a n ≠ b n) :
     infEvalInt a₀ a < infEvalInt a₀ b ↔ a n < b n := by
@@ -920,6 +1007,7 @@ theorem infEvalInt_lt_iff_of_prefix_eq_even (he : Even n) (hne : a n ≠ b n) :
     (infEvalInt_zero_lt_one fun i hi ↦ ha (n + i) (by omega))
     (infEvalInt_zero_pos fun i hi ↦ hb (n + i) (by omega))
     (infEvalInt_zero_lt_one fun i hi ↦ hb (n + i) (by omega)) (by exact_mod_cast hne)
+
 /-- Alternating lexicographic order at odd `n ≥ 1` with shared prefix and `a n ≠ b n`. -/
 theorem infEvalInt_lt_iff_of_prefix_eq_odd (ho : Odd n) (hne : a n ≠ b n) :
     infEvalInt a₀ a < infEvalInt a₀ b ↔ b n < a n := by
@@ -931,6 +1019,7 @@ theorem infEvalInt_lt_iff_of_prefix_eq_odd (ho : Odd n) (hne : a n ≠ b n) :
     (infEvalInt_zero_lt_one fun i hi ↦ hb (n + i) (by omega))
     (infEvalInt_zero_pos fun i hi ↦ ha (n + i) (by omega))
     (infEvalInt_zero_lt_one fun i hi ↦ ha (n + i) (by omega)) (by exact_mod_cast hne.symm)
+
 /-- **Full alternating lexicographic comparison for `infEvalInt`** (`1 ≤ n`, shared prefix). -/
 theorem infEvalInt_lt_iff_of_prefix_eq (hne : a n ≠ b n) :
     infEvalInt a₀ a < infEvalInt a₀ b ↔ (Even n ∧ a n < b n) ∨ (Odd n ∧ b n < a n) := by
@@ -939,6 +1028,7 @@ theorem infEvalInt_lt_iff_of_prefix_eq (hne : a n ≠ b n) :
       infEvalInt_lt_iff_of_prefix_eq_even a₀ hn ha hb hpre he hne]
   · simp [ho, Nat.not_even_iff_odd.mpr ho,
       infEvalInt_lt_iff_of_prefix_eq_odd a₀ hn ha hb hpre ho hne]
+
 /-- Distinct regular continued fractions agreeing up to `n - 1` with `a n ≠ b n` are unequal. -/
 theorem infEvalInt_ne_of_ne_digit (hne : a n ≠ b n) : infEvalInt a₀ a ≠ infEvalInt a₀ b := by
   have hlt := infEvalInt_lt_iff_of_prefix_eq a₀ hn ha hb hpre hne
@@ -958,6 +1048,7 @@ theorem infEvalInt_lt_iff_of_head_ne {a₀ b₀ : ℤ} (hne : a₀ ≠ b₀) {a 
   rw [infEvalInt_eq_add a₀ ha, infEvalInt_eq_add b₀ hb]
   exact int_add_frac_lt (infEvalInt_zero_pos ha) (infEvalInt_zero_lt_one ha)
     (infEvalInt_zero_pos hb) (infEvalInt_zero_lt_one hb) hne
+
 /-- **Full alternating lexicographic comparison for `infEval`** for all `n : ℕ` (`0` included). -/
 theorem infEval_lt_iff_of_prefix_eq {a b : ℕ → ℕ} {n : ℕ} (ha : ∀ i, 1 ≤ i → 1 ≤ a i)
     (hb : ∀ i, 1 ≤ i → 1 ≤ b i) (hpre : ∀ k, k < n → a k = b k) (hne : a n ≠ b n) :
@@ -969,6 +1060,7 @@ theorem infEval_lt_iff_of_prefix_eq {a b : ℕ → ℕ} {n : ℕ} (ha : ∀ i, 1
     rw [infEval_def, infEval_def, hpre 0 (Nat.zero_lt_succ m)]
     exact infEvalInt_lt_iff_of_prefix_eq (b 0 : ℤ) (Nat.succ_pos m) ha hb
       (fun k _ hk ↦ hpre k hk) hne
+
 /-- Cylinder diameter bound (`1 ≤ n`, shared prefix `1 ≤ k ≤ n`). -/
 theorem abs_infEvalInt_sub_lt_of_prefix_eq_same_digit (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (hn : 1 ≤ n)
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -999,10 +1091,12 @@ private lemma cq_rec_lt {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n) (ha : ∀ i, 
     (cfDenSeq a n : ℝ) <
       infEvalInt (a n : ℤ) (fun i ↦ a (n + i)) * cfDenSeq a (n - 1) + cfDenSeq a (n - 2) := by
   have := cfDenSeq_rpos ha (n - 1); rw [cfDenSeq_cast_rec a hn]; nlinarith [(cq_bounds ha n).1]
+
 private lemma cq_rec_gt {a : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n) (ha : ∀ i, 1 ≤ i → 1 ≤ a i) :
     infEvalInt (a n : ℤ) (fun i ↦ a (n + i)) * cfDenSeq a (n - 1) + cfDenSeq a (n - 2) <
       (cfDenSeq a n : ℝ) + cfDenSeq a (n - 1) := by
   have := cfDenSeq_rpos ha (n - 1); rw [cfDenSeq_cast_rec a hn]; nlinarith [(cq_bounds ha n).2]
+
 /-- Quantitative upper gap bound (`2 ≤ n`, shared prefix `1 ≤ k < n`). -/
 theorem abs_infEvalInt_sub_lt_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -1025,6 +1119,7 @@ theorem abs_infEvalInt_sub_lt_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n :
   have hden_lt := mul_lt_mul'' (cq_rec_lt hn ha) hqb hqap.le hqbp.le
   exact (div_lt_div_of_pos_right hnum (lt_trans (mul_pos hqap hqbp) hden_lt)).trans_le
     (div_le_div_of_nonneg_left (by positivity) (mul_pos hqap hqbp) hden_lt.le)
+
 /-- Quantitative lower gap bound (`2 ≤ n`, shared prefix `1 ≤ k < n`). -/
 theorem lt_abs_infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ} (hn : 2 ≤ n)
     (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -1067,6 +1162,7 @@ theorem lt_abs_infEvalInt_sub_of_prefix_eq (a₀ : ℤ) {a b : ℕ → ℕ} {n :
     exact (div_lt_div_of_pos_left hgap (mul_pos hα_pos hβ_pos)
       (mul_lt_mul'' (cq_rec_gt hn ha) hqb hα_pos.le hβ_pos.le)).trans
       (div_lt_div_of_pos_right hnum (mul_pos hα_pos hβ_pos))
+
 /-- Specialization when `|a n - b n| ≥ 2`. -/
 theorem one_div_lt_abs_infEvalInt_sub_of_dist_ge_two (a₀ : ℤ) {a b : ℕ → ℕ} {n : ℕ}
     (hn : 2 ≤ n) (ha : ∀ i, 1 ≤ i → 1 ≤ a i) (hb : ∀ i, 1 ≤ i → 1 ≤ b i)
@@ -1101,6 +1197,7 @@ theorem counterexample_unshared_prefix_fin :
   have hb : finEvalInt 0 (fun _ ↦ 2) 2 = 2 / 5 := by
     norm_num [finEvalInt_def, List.range_succ, finEvalList_cons, finEvalList_nil]
   refine ⟨⟨1, rfl⟩, by decide, by decide, ha, hb, ?_, ?_, ?_⟩ <;> (rw [ha, hb]; norm_num)
+
 /-- **Infinite counterexample to unguarded Hančl–Turek comparison & difference formula**. -/
 theorem counterexample_unshared_prefix_inf :
     let a : ℕ → ℕ := fun _ ↦ 1; let b : ℕ → ℕ := fun _ ↦ 2
@@ -1134,12 +1231,14 @@ theorem counterexample_unshared_prefix_inf :
           (infEvalInt 2 (fun _ ↦ 2) * (2 : ℝ) + 1)) < 0 :=
       div_neg_of_neg_of_pos (by linarith) (by positivity)
     simp only [cfDenSeq_one, cfDenSeq_zero, Nat.cast_ofNat, Nat.cast_one]; linarith
+
 /-- Prefix-extension parity contrast: `[0; 1, 1] < [0; 1]` vs `[0; 1, 2] < [0; 1, 2, 1]`. -/
 theorem prefix_extension_parity_witness :
     finEvalList 0 [1, 1] = 1 / 2 ∧ finEvalList 0 [1] = 1 ∧
       finEvalList 0 [1, 1] < finEvalList 0 [1] ∧ finEvalList 0 [1, 2] = 2 / 3 ∧
       finEvalList 0 [1, 2, 1] = 3 / 4 ∧ finEvalList 0 [1, 2] < finEvalList 0 [1, 2, 1] := by
   norm_num [finEvalList_cons, finEvalList_nil]
+
 /-- Concrete alternating comparison witnesses at indices `n = 0, 1, 2, 3`. -/
 theorem alternating_comparison_witness :
     finEvalList 1 [2] < finEvalList 2 [2] ∧ finEvalList 0 [2] < finEvalList 0 [1] ∧

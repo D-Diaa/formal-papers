@@ -100,26 +100,36 @@ instance instSetLike : SetLike (FinLowerSet P) P where
   coe_injective := fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by cases Finset.coe_inj.mp h; rfl
 
 @[ext] theorem ext {I J : FinLowerSet P} (h : ∀ x, x ∈ I ↔ x ∈ J) : I = J := SetLike.ext h
+
 /-- Inclusion partial order on `FinLowerSet P`, given by `I ≤ J ↔ (I : Set P) ⊆ J`. -/
 instance instPartialOrder : PartialOrder (FinLowerSet P) := .ofSetLike (FinLowerSet P)
+
 /-- Every `I : FinLowerSet P` is downward closed as a subset of `P`. -/
 protected lemma lower (I : FinLowerSet P) : IsLowerSet (I : Set P) := I.lower'
 
 @[simp, grind =] lemma coe_carrier (I : FinLowerSet P) : (I.carrier : Set P) = I := by rfl
+
 @[simp, grind =] lemma mem_carrier {I : FinLowerSet P} {x : P} : x ∈ I.carrier ↔ x ∈ I := Iff.rfl
+
 @[simp, grind =] lemma coe_mk (s : Finset P) (hs : IsLowerSet (s : Set P)) :
     ((⟨s, hs⟩ : FinLowerSet P) : Set P) = s := by rfl
+
 @[simp, grind =] lemma mem_mk {s : Finset P} {hs : IsLowerSet (s : Set P)} {x : P} :
     x ∈ (⟨s, hs⟩ : FinLowerSet P) ↔ x ∈ s := Iff.rfl
+
 /-- Inclusion of underlying sets characterizes the order on `FinLowerSet P`. -/
 @[grind =] lemma coe_subset_coe {I J : FinLowerSet P} : (I : Set P) ⊆ J ↔ I ≤ J :=
   SetLike.coe_subset_coe
+
 @[simp, grind =] lemma carrier_subset_carrier {I J : FinLowerSet P} :
     I.carrier ⊆ J.carrier ↔ I ≤ J := Iff.rfl
+
 @[simp, grind =] lemma carrier_ssubset_carrier {I J : FinLowerSet P} :
     I.carrier ⊂ J.carrier ↔ I < J := SetLike.coe_ssubset_coe
+
 /-- Equality of underlying sets characterizes equality in `FinLowerSet P`. -/
 @[grind =] lemma coe_inj {I J : FinLowerSet P} : (I : Set P) = J ↔ I = J := SetLike.coe_set_eq
+
 @[simp, grind =] lemma carrier_inj {I J : FinLowerSet P} : I.carrier = J.carrier ↔ I = J :=
   ⟨fun h ↦ ext fun x ↦ by rw [← mem_carrier, h, mem_carrier], congrArg carrier⟩
 
@@ -168,30 +178,41 @@ noncomputable instance instDistribLattice : DistribLattice (FinLowerSet P) where
 instance instOrderBot : OrderBot (FinLowerSet P) where
   bot := ⟨∅, by rw [Finset.coe_empty]; exact isLowerSet_empty⟩
   bot_le _ _ hx := False.elim (Finset.notMem_empty _ hx)
+
 /-- `FinLowerSet P` is inhabited by `⊥`. -/
 instance instInhabited : Inhabited (FinLowerSet P) := ⟨⊥⟩
 
 @[simp, norm_cast, grind =]
 lemma coe_sup (I J : FinLowerSet P) : ((I ⊔ J : FinLowerSet P) : Set P) = (I : Set P) ∪ J := by
   let _ := Classical.decEq P; exact Finset.coe_union I.carrier J.carrier
+
 @[simp, norm_cast, grind =]
 lemma coe_inf (I J : FinLowerSet P) : ((I ⊓ J : FinLowerSet P) : Set P) = (I : Set P) ∩ J := by
   let _ := Classical.decEq P; exact Finset.coe_inter I.carrier J.carrier
+
 @[simp, norm_cast, grind =] lemma coe_bot : ((⊥ : FinLowerSet P) : Set P) = ∅ := Finset.coe_empty
+
 @[simp] lemma notMem_bot (x : P) : x ∉ (⊥ : FinLowerSet P) := Finset.notMem_empty x
+
 @[simp, grind =] lemma mem_sup {I J : FinLowerSet P} {x : P} : x ∈ I ⊔ J ↔ x ∈ I ∨ x ∈ J := by
   rw [← SetLike.mem_coe, coe_sup, Set.mem_union, SetLike.mem_coe, SetLike.mem_coe]
+
 @[simp, grind =] lemma mem_inf {I J : FinLowerSet P} {x : P} : x ∈ I ⊓ J ↔ x ∈ I ∧ x ∈ J := by
   rw [← SetLike.mem_coe, coe_inf, Set.mem_inter_iff, SetLike.mem_coe, SetLike.mem_coe]
+
 @[simp, grind =] lemma carrier_bot : (⊥ : FinLowerSet P).carrier = ∅ := by rfl
+
 @[simp, grind =] lemma carrier_sup [DecidableEq P] (I J : FinLowerSet P) :
     (I ⊔ J).carrier = I.carrier ∪ J.carrier := by
   ext x; rw [mem_carrier, mem_sup, Finset.mem_union, mem_carrier, mem_carrier]
+
 @[simp, grind =] lemma carrier_inf [DecidableEq P] (I J : FinLowerSet P) :
     (I ⊓ J).carrier = I.carrier ∩ J.carrier := by
   ext x; rw [mem_carrier, mem_inf, Finset.mem_inter, mem_carrier, mem_carrier]
+
 @[simp, grind =] lemma coe_nonempty {I : FinLowerSet P} : (I : Set P).Nonempty ↔ I ≠ ⊥ := by
   rw [Set.nonempty_iff_ne_empty, ← coe_bot, SetLike.coe_ne_coe]
+
 @[simp, grind =] lemma carrier_nonempty {I : FinLowerSet P} : I.carrier.Nonempty ↔ I ≠ ⊥ := by
   rw [← Finset.coe_nonempty, coe_carrier, coe_nonempty]
 
@@ -228,18 +249,25 @@ lemma mem_biInter {S : Set (FinLowerSet P)} (hS : S.Nonempty) {x : P} :
 
 /-- The cardinality (rank) of a finite lower set `I`, defined as `I.carrier.card`. -/
 def card (I : FinLowerSet P) : ℕ := I.carrier.card
+
 /-- Definitional unfolding of `FinLowerSet.card`. -/
 lemma card_def (I : FinLowerSet P) : I.card = I.carrier.card := by rfl
+
 @[simp, grind =] lemma card_bot : (⊥ : FinLowerSet P).card = 0 := by rfl
+
 /-- `FinLowerSet.card` is monotone with respect to inclusion. -/
 lemma card_mono : Monotone (card (P := P)) := fun _ _ h ↦ Finset.card_le_card h
+
 /-- Strict inclusion of finite lower sets strictly increases cardinality. -/
 lemma card_lt_card {I J : FinLowerSet P} (h : I < J) : I.card < J.card :=
   Finset.card_lt_card (carrier_ssubset_carrier.mpr h)
+
 @[simp, grind =] lemma card_eq_zero {I : FinLowerSet P} : I.card = 0 ↔ I = ⊥ := by
   rw [card_def, Finset.card_eq_zero, ← carrier_bot, carrier_inj]
+
 /-- A finite lower set is `⊥` if and only if its cardinality is `0`. -/
 lemma eq_bot_iff_card_eq_zero {I : FinLowerSet P} : I = ⊥ ↔ I.card = 0 := card_eq_zero.symm
+
 /-- Modular rank law on `FinLowerSet P`: `|I ⊔ K| + |I ⊓ K| = |I| + |K|`. -/
 theorem card_sup_add_card_inf (I K : FinLowerSet P) :
     (I ⊔ K).card + (I ⊓ K).card = I.card + K.card := by
@@ -304,15 +332,19 @@ noncomputable def deletionPoints (I : FinLowerSet P) : Finset P :=
 lemma deletionPoints_def (I : FinLowerSet P) :
     I.deletionPoints =
       @Finset.filter P (fun x ↦ Maximal (· ∈ I) x) (Classical.decPred _) I.carrier := by rfl
+
 @[simp, grind =] lemma mem_deletionPoints {I : FinLowerSet P} {x : P} :
     x ∈ I.deletionPoints ↔ Maximal (· ∈ I) x := by
   let _ := Classical.decPred (fun y : P ↦ Maximal (· ∈ I) y)
   rw [deletionPoints_def, Finset.mem_filter, mem_carrier, and_iff_right_iff_imp]; exact Maximal.prop
+
 /-- Every deletion point of `I` belongs to `I.carrier`. -/
 lemma deletionPoints_subset (I : FinLowerSet P) : I.deletionPoints ⊆ I.carrier := by
   let _ := Classical.decPred (fun y : P ↦ Maximal (· ∈ I) y); exact Finset.filter_subset _ _
+
 @[simp, grind =] lemma deletionPoints_bot : (⊥ : FinLowerSet P).deletionPoints = ∅ := by
   ext x; simp [Maximal]
+
 /-- A finite lower set `I` has at least one deletion point if and only if `I ≠ ⊥`. -/
 theorem deletionPoints_nonempty_iff {I : FinLowerSet P} :
     I.deletionPoints.Nonempty ↔ I ≠ ⊥ :=
@@ -347,25 +379,32 @@ lemma eraseMax_def (I : FinLowerSet P) {x : P} (hx : Maximal (· ∈ I) x) :
       ⟨I.carrier.erase x, by
         rw [Finset.coe_erase]
         exact I.lower.erase fun _ hb hxb ↦ le_antisymm (hx.le_of_ge hb hxb) hxb⟩) := by rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_eraseMax (I : FinLowerSet P) {x : P} (hx : Maximal (· ∈ I) x) :
     ((I.eraseMax hx : FinLowerSet P) : Set P) = (I : Set P) \ {x} := by
   let _ := Classical.decEq P; exact I.carrier.coe_erase x
+
 @[simp, grind =] lemma mem_eraseMax_iff {I : FinLowerSet P} {x : P} (hx : Maximal (· ∈ I) x)
     {y : P} : y ∈ I.eraseMax hx ↔ y ∈ I ∧ y ≠ x := by
   rw [← SetLike.mem_coe, coe_eraseMax, Set.mem_sdiff, Set.mem_singleton_iff, SetLike.mem_coe]
+
 @[simp, grind =] lemma carrier_eraseMax [DecidableEq P] (I : FinLowerSet P) {x : P}
     (hx : Maximal (· ∈ I) x) : (I.eraseMax hx).carrier = I.carrier.erase x := by
   ext y; rw [mem_carrier, mem_eraseMax_iff, Finset.mem_erase, mem_carrier, and_comm]
+
 @[simp, grind =] lemma card_eraseMax (I : FinLowerSet P) {x : P} (hx : Maximal (· ∈ I) x) :
     (I.eraseMax hx).card + 1 = I.card := by
   let _ := Classical.decEq P; exact Finset.card_erase_add_one hx.prop
+
 /-- Erasing a maximal element produces a subset of `I`. -/
 lemma eraseMax_le (I : FinLowerSet P) {x : P} (hx : Maximal (· ∈ I) x) : I.eraseMax hx ≤ I :=
   fun _ hy ↦ (mem_eraseMax_iff hx).mp hy |>.1
+
 /-- Erasing a maximal element strictly decreases `I`. -/
 lemma eraseMax_lt (I : FinLowerSet P) {x : P} (hx : Maximal (· ∈ I) x) : I.eraseMax hx < I :=
   lt_of_le_of_ne (I.eraseMax_le hx) fun h ↦ ((mem_eraseMax_iff hx).mp (h.symm ▸ hx.prop)).2 rfl
+
 /-- Erasing distinct maximal elements yields distinct finite lower sets. -/
 lemma eraseMax_inj {I : FinLowerSet P} {x y : P}
     (hx : Maximal (· ∈ I) x) (hy : Maximal (· ∈ I) y) :
@@ -416,6 +455,7 @@ noncomputable def lowerCoverEquivDeletionPoints (I : FinLowerSet P) :
     I.lowerCoverEquivDeletionPoints.symm x =
       ⟨I.eraseMax (mem_deletionPoints.mp x.2), I.eraseMax_covBy (mem_deletionPoints.mp x.2)⟩ := by
   rfl
+
 @[simp] lemma lowerCoverEquivDeletionPoints_apply (I : FinLowerSet P) {x : P}
     (hx : Maximal (· ∈ I) x) (h : I.eraseMax hx ⋖ I := I.eraseMax_covBy hx) :
     I.lowerCoverEquivDeletionPoints ⟨I.eraseMax hx, h⟩ = ⟨x, mem_deletionPoints.mpr hx⟩ := by
@@ -429,11 +469,14 @@ def IsInsertionPoint (I : FinLowerSet P) (x : P) : Prop := x ∉ I ∧ ∀ ⦃y 
 /-- Definitional unfolding of `FinLowerSet.IsInsertionPoint`. -/
 lemma isInsertionPoint_def (I : FinLowerSet P) (x : P) :
     I.IsInsertionPoint x ↔ x ∉ I ∧ ∀ ⦃y : P⦄, y < x → y ∈ I := Iff.rfl
+
 /-- An insertion point of `I` does not belong to `I`. -/
 lemma IsInsertionPoint.notMem {I : FinLowerSet P} {x : P} (h : I.IsInsertionPoint x) : x ∉ I := h.1
+
 /-- Every element strictly below an insertion point of `I` belongs to `I`. -/
 lemma IsInsertionPoint.mem_of_lt {I : FinLowerSet P} {x y : P} (h : I.IsInsertionPoint x)
     (hy : y < x) : y ∈ I := h.2 hy
+
 /-- Insertion points of `I` coincide with minimal elements of the complement `P \ I`. -/
 theorem isInsertionPoint_iff_minimal_notMem {I : FinLowerSet P} {x : P} :
     I.IsInsertionPoint x ↔ Minimal (· ∉ I) x :=
@@ -469,25 +512,32 @@ carrier `I.carrier.cons x hx.notMem` (requiring no `[DecidableEq P]`). -/
 def insertPoint (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) : FinLowerSet P :=
   ⟨I.carrier.cons x hx.notMem, by
     rw [Finset.coe_cons]; exact (isInsertionPoint_iff_isLowerSet_insert.mp hx).2⟩
+
 /-- Definitional unfolding of `FinLowerSet.insertPoint`. -/
 lemma insertPoint_def (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) :
     I.insertPoint hx = ⟨I.carrier.cons x hx.notMem, by
       rw [Finset.coe_cons]; exact (isInsertionPoint_iff_isLowerSet_insert.mp hx).2⟩ := by rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_insertPoint (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) :
     ((I.insertPoint hx : FinLowerSet P) : Set P) = insert x (I : Set P) := by
   rw [insertPoint_def, coe_mk, Finset.coe_cons, coe_carrier]
+
 @[simp, grind =] lemma carrier_insertPoint [DecidableEq P] (I : FinLowerSet P) {x : P}
     (hx : I.IsInsertionPoint x) : (I.insertPoint hx).carrier = insert x I.carrier :=
   Finset.cons_eq_insert x I.carrier hx.notMem
+
 @[simp, grind =] lemma mem_insertPoint_iff {I : FinLowerSet P} {x : P} (hx : I.IsInsertionPoint x)
     {y : P} : y ∈ I.insertPoint hx ↔ y = x ∨ y ∈ I := by
   rw [insertPoint_def, mem_mk, Finset.mem_cons, mem_carrier]
+
 @[simp, grind =] lemma card_insertPoint (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) :
     (I.insertPoint hx).card = I.card + 1 := Finset.card_cons hx.notMem
+
 /-- `I` is contained in `I.insertPoint hx`. -/
 lemma le_insertPoint (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) :
     I ≤ I.insertPoint hx := fun _ hy ↦ (mem_insertPoint_iff hx).mpr (.inr hy)
+
 /-- Adjoining an insertion point strictly enlarges `I`. -/
 lemma lt_insertPoint (I : FinLowerSet P) {x : P} (hx : I.IsInsertionPoint x) :
     I < I.insertPoint hx :=
@@ -565,6 +615,7 @@ noncomputable def upperCoverEquivInsertionPoints (I : FinLowerSet P) :
     (x : {x : P // I.IsInsertionPoint x}) :
     I.upperCoverEquivInsertionPoints.symm x = ⟨I.insertPoint x.2, I.covBy_insertPoint x.2⟩ := by
   rfl
+
 @[simp] lemma upperCoverEquivInsertionPoints_apply (I : FinLowerSet P) {x : P}
     (hx : I.IsInsertionPoint x) (h : I ⋖ I.insertPoint hx := I.covBy_insertPoint hx) :
     I.upperCoverEquivInsertionPoints ⟨I.insertPoint hx, h⟩ = ⟨x, hx⟩ := by
@@ -580,27 +631,38 @@ variable {P : Type*} [Preorder P] [LocallyFiniteOrderBot P]
 
 /-- The principal finite lower set `Finset.Iic p` generated by `p : P`. -/
 def Iic (p : P) : FinLowerSet P := ⟨Finset.Iic p, by rw [Finset.coe_Iic]; exact IsLowerSet.Iic p⟩
+
 /-- Definitional unfolding of `FinLowerSet.Iic`. -/
 lemma Iic_def (p : P) : Iic p = ⟨Finset.Iic p, by rw [Finset.coe_Iic]; exact IsLowerSet.Iic p⟩ := by
   rfl
+
 @[simp, grind =] lemma carrier_Iic (p : P) : (Iic p).carrier = Finset.Iic p := by rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_Iic (p : P) : ((Iic p : FinLowerSet P) : Set P) = Set.Iic p := Finset.coe_Iic p
+
 @[simp, grind =] lemma mem_Iic {p x : P} : x ∈ Iic p ↔ x ≤ p := Finset.mem_Iic
+
 @[simp, grind =] lemma Iic_le_iff {p : P} {I : FinLowerSet P} : Iic p ≤ I ↔ p ∈ I :=
   ⟨fun h ↦ h (mem_Iic.mpr le_rfl), fun hp _ hx ↦ I.lower (mem_Iic.mp hx) hp⟩
+
 /-- Every principal finite lower set `Iic p` is nonempty (`≠ ⊥`). -/
 lemma Iic_ne_bot (p : P) : Iic p ≠ ⊥ := fun h ↦ notMem_bot p (h ▸ mem_Iic.mpr le_rfl)
 
 /-- The strict principal finite lower set `Finset.Iio p` of elements strictly below `p : P`. -/
 def Iio (p : P) : FinLowerSet P := ⟨Finset.Iio p, by rw [Finset.coe_Iio]; exact IsLowerSet.Iio p⟩
+
 /-- Definitional unfolding of `FinLowerSet.Iio`. -/
 lemma Iio_def (p : P) : Iio p = ⟨Finset.Iio p, by rw [Finset.coe_Iio]; exact IsLowerSet.Iio p⟩ := by
   rfl
+
 @[simp, grind =] lemma carrier_Iio (p : P) : (Iio p).carrier = Finset.Iio p := by rfl
+
 @[simp, norm_cast, grind =]
 lemma coe_Iio (p : P) : ((Iio p : FinLowerSet P) : Set P) = Set.Iio p := Finset.coe_Iio p
+
 @[simp, grind =] lemma mem_Iio {p x : P} : x ∈ Iio p ↔ x < p := Finset.mem_Iio
+
 /-- `Iio p` is contained in `Iic p`. -/
 lemma Iio_le_Iic (p : P) : Iio p ≤ Iic p := fun _ hx ↦ mem_Iic.mpr (mem_Iio.mp hx).le
 
@@ -610,6 +672,7 @@ noncomputable def spanFinset (s : Finset P) : FinLowerSet P :=
   ⟨s.biUnion Finset.Iic, by
     rw [Finset.coe_biUnion]
     exact isLowerSet_iUnion₂ fun p _ ↦ by rw [Finset.coe_Iic]; exact IsLowerSet.Iic p⟩
+
 /-- Definitional unfolding of `FinLowerSet.spanFinset`. -/
 lemma spanFinset_def (s : Finset P) :
     spanFinset s = (let _ := Classical.decEq P
@@ -617,11 +680,15 @@ lemma spanFinset_def (s : Finset P) :
         rw [Finset.coe_biUnion]
         exact isLowerSet_iUnion₂ fun p _ ↦ by rw [Finset.coe_Iic]; exact IsLowerSet.Iic p⟩) := by
   rfl
+
 @[simp, grind =] lemma mem_spanFinset {s : Finset P} {x : P} :
     x ∈ spanFinset s ↔ ∃ p ∈ s, x ≤ p := by
   let _ := Classical.decEq P; simp [spanFinset_def]
+
 @[simp, grind =] lemma spanFinset_empty : spanFinset (∅ : Finset P) = ⊥ := by ext x; simp
+
 @[simp, grind =] lemma spanFinset_singleton (p : P) : spanFinset {p} = Iic p := by ext x; simp
+
 @[simp, grind =] lemma spanFinset_le_iff {s : Finset P} {I : FinLowerSet P} :
     spanFinset s ≤ I ↔ (s : Set P) ⊆ I := by
   refine ⟨fun h p hp ↦ h (mem_spanFinset.mpr ⟨p, hp, le_rfl⟩), fun h x hx ↦ ?_⟩
@@ -719,6 +786,7 @@ noncomputable def OrderIso.supIrredFinLowerSet {P : Type*} [PartialOrder P]
 @[simp] lemma OrderIso.supIrredFinLowerSet_apply {P : Type*} [PartialOrder P]
     [LocallyFiniteOrderBot P] (p : P) :
     OrderIso.supIrredFinLowerSet p = ⟨FinLowerSet.Iic p, FinLowerSet.supIrred_Iic p⟩ := by rfl
+
 @[simp] lemma OrderIso.supIrredFinLowerSet_symm_apply {P : Type*} [PartialOrder P]
     [LocallyFiniteOrderBot P] (p : P)
     (h : SupIrred (FinLowerSet.Iic p) := FinLowerSet.supIrred_Iic p) :
@@ -827,19 +895,23 @@ noncomputable def OrderIso.finLowerSetSupIrred :
 
 @[simp, grind =] lemma OrderIso.mem_finLowerSetSupIrred_iff {x : L} {p : {p : L // SupIrred p}} :
     p ∈ OrderIso.finLowerSetSupIrred x ↔ (p : L) ≤ x := FinLowerSet.mem_ofSupIrredLe
+
 /-- `OrderIso.finLowerSetSupIrred` sends `⊥` to `⊥`. -/
 @[grind =] lemma OrderIso.finLowerSetSupIrred_bot :
     OrderIso.finLowerSetSupIrred (⊥ : L) = ⊥ := OrderIso.map_bot OrderIso.finLowerSetSupIrred
+
 /-- `OrderIso.finLowerSetSupIrred` preserves binary joins. -/
 @[grind =] lemma OrderIso.finLowerSetSupIrred_sup (x y : L) :
     OrderIso.finLowerSetSupIrred (x ⊔ y) =
       OrderIso.finLowerSetSupIrred x ⊔ OrderIso.finLowerSetSupIrred y :=
   OrderIso.map_sup OrderIso.finLowerSetSupIrred x y
+
 /-- `OrderIso.finLowerSetSupIrred` preserves binary meets. -/
 @[grind =] lemma OrderIso.finLowerSetSupIrred_inf (x y : L) :
     OrderIso.finLowerSetSupIrred (x ⊓ y) =
       OrderIso.finLowerSetSupIrred x ⊓ OrderIso.finLowerSetSupIrred y :=
   OrderIso.map_inf OrderIso.finLowerSetSupIrred x y
+
 @[simp, grind =]
 lemma OrderIso.finLowerSetSupIrred_symm_apply (I : FinLowerSet {p : L // SupIrred p}) :
     OrderIso.finLowerSetSupIrred.symm I = I.carrier.sup Subtype.val := by
@@ -891,16 +963,21 @@ def sumOrderIso : FinLowerSet (P₁ ⊕ P₂) ≃o FinLowerSet P₁ × FinLowerS
 
 @[simp, grind =] lemma mem_sumOrderIso_fst {S : FinLowerSet (P₁ ⊕ P₂)} {a : P₁} :
     a ∈ (sumOrderIso S).1 ↔ Sum.inl a ∈ S := Finset.mem_toLeft
+
 @[simp, grind =] lemma mem_sumOrderIso_snd {S : FinLowerSet (P₁ ⊕ P₂)} {b : P₂} :
     b ∈ (sumOrderIso S).2 ↔ Sum.inr b ∈ S := Finset.mem_toRight
+
 @[simp, grind =] lemma inl_mem_sumOrderIso_symm {p : FinLowerSet P₁ × FinLowerSet P₂} {a : P₁} :
     Sum.inl a ∈ sumOrderIso.symm p ↔ a ∈ p.1 := by
   rw [← mem_sumOrderIso_fst, OrderIso.apply_symm_apply]
+
 @[simp, grind =] lemma inr_mem_sumOrderIso_symm {p : FinLowerSet P₁ × FinLowerSet P₂} {b : P₂} :
     Sum.inr b ∈ sumOrderIso.symm p ↔ b ∈ p.2 := by
   rw [← mem_sumOrderIso_snd, OrderIso.apply_symm_apply]
+
 @[simp, grind =] lemma carrier_sumOrderIso_symm (p : FinLowerSet P₁ × FinLowerSet P₂) :
     (sumOrderIso.symm p).carrier = p.1.carrier.disjSum p.2.carrier := by ext (a | b) <;> simp
+
 /-- Cardinality additivity across `FinLowerSet.sumOrderIso`. -/
 theorem card_sumOrderIso (S : FinLowerSet (P₁ ⊕ P₂)) :
     S.card = (sumOrderIso S).1.card + (sumOrderIso S).2.card := by
@@ -916,6 +993,7 @@ noncomputable def sigmaFiber (S : FinLowerSet (Σ i : ι, P i)) (i : ι) : FinLo
   ⟨S.carrier.preimage (Sigma.mk i) sigma_mk_injective.injOn, by
     intro _ _ h hb; rw [Finset.coe_preimage] at hb ⊢
     exact S.lower (Sigma.mk_le_mk_iff.mpr h) hb⟩
+
 @[simp] lemma mem_sigmaFiber {S : FinLowerSet (Σ i : ι, P i)} {i : ι} {x : P i} :
     x ∈ S.sigmaFiber i ↔ (⟨i, x⟩ : Σ j, P j) ∈ S := by
   change x ∈ S.carrier.preimage (Sigma.mk i) sigma_mk_injective.injOn ↔ _; exact Finset.mem_preimage
@@ -945,12 +1023,15 @@ noncomputable def sigmaOrderIso : FinLowerSet (Σ i : ι, P i) ≃o ∀ i : ι, 
 
 @[simp, grind =] lemma mem_sigmaOrderIso_apply {S : FinLowerSet (Σ i : ι, P i)} {i : ι} {x : P i} :
     x ∈ sigmaOrderIso S i ↔ (⟨i, x⟩ : Σ j, P j) ∈ S := mem_sigmaFiber
+
 @[simp, grind =] lemma mem_sigmaOrderIso_symm {f : ∀ i : ι, FinLowerSet (P i)} {p : Σ i : ι, P i} :
     p ∈ sigmaOrderIso.symm f ↔ p.2 ∈ f p.1 := by
   obtain ⟨i, x⟩ := p; rw [← mem_sigmaOrderIso_apply, OrderIso.apply_symm_apply]
+
 @[simp, grind =] lemma carrier_sigmaOrderIso_symm (f : ∀ i : ι, FinLowerSet (P i)) :
     (sigmaOrderIso.symm f).carrier = Finset.univ.sigma fun i ↦ (f i).carrier := by
   ext ⟨i, x⟩; simp
+
 /-- Cardinality sum formula across `FinLowerSet.sigmaOrderIso`. -/
 theorem card_sigmaOrderIso (S : FinLowerSet (Σ i : ι, P i)) :
     S.card = ∑ i : ι, (sigmaOrderIso S i).card := by
@@ -964,8 +1045,10 @@ variable {P : Type*} [Preorder P]
 
 /-- Every finite lower set `I : FinLowerSet P` coerces to a `LowerSet P`. -/
 def toLowerSet (I : FinLowerSet P) : LowerSet P := ⟨(I : Set P), I.lower⟩
+
 @[simp, grind =]
 lemma coe_toLowerSet (I : FinLowerSet P) : ((I.toLowerSet : LowerSet P) : Set P) = I := by rfl
+
 @[simp, grind =]
 lemma mem_toLowerSet {I : FinLowerSet P} {x : P} : x ∈ I.toLowerSet ↔ x ∈ I := Iff.rfl
 
@@ -973,6 +1056,7 @@ lemma mem_toLowerSet {I : FinLowerSet P} {x : P} : x ∈ I.toLowerSet ↔ x ∈ 
 def toLowerSetOrderEmbedding : FinLowerSet P ↪o LowerSet P :=
   ⟨⟨toLowerSet, fun _ _ h ↦ SetLike.coe_injective (congrArg (SetLike.coe : LowerSet P → Set P) h)⟩,
     Iff.rfl⟩
+
 @[simp] lemma toLowerSetOrderEmbedding_apply (I : FinLowerSet P) :
     toLowerSetOrderEmbedding I = I.toLowerSet := by rfl
 
@@ -982,8 +1066,10 @@ noncomputable def orderIsoLowerSet [Finite P] : FinLowerSet P ≃o LowerSet P :=
   ⟨⟨toLowerSet, fun J ↦ ⟨(J : Set P).toFinite.toFinset, by
       rw [Set.Finite.coe_toFinset]; exact J.lower⟩,
     fun I ↦ by ext x; simp, fun J ↦ by ext x; simp⟩, Iff.rfl⟩
+
 @[simp, grind =] lemma orderIsoLowerSet_apply [Finite P] (I : FinLowerSet P) :
     orderIsoLowerSet I = I.toLowerSet := by rfl
+
 @[simp, grind =] lemma mem_orderIsoLowerSet_symm [Finite P] {J : LowerSet P} {x : P} :
     x ∈ orderIsoLowerSet.symm J ↔ x ∈ J := by
   rw [← mem_toLowerSet, ← orderIsoLowerSet_apply, OrderIso.apply_symm_apply]
@@ -997,15 +1083,20 @@ diagram `μ` with its finite lower set of cells in `ℕ × ℕ`. -/
 def orderIsoFinLowerSet : YoungDiagram ≃o FinLowerSet (ℕ × ℕ) :=
   ⟨⟨fun μ ↦ ⟨μ.cells, μ.isLowerSet⟩, fun I ↦ ⟨I.carrier, I.lower'⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
     Iff.rfl⟩
+
 @[simp, grind =] lemma carrier_orderIsoFinLowerSet (μ : YoungDiagram) :
     (orderIsoFinLowerSet μ).carrier = μ.cells := by rfl
+
 @[simp, grind =] lemma mem_orderIsoFinLowerSet {μ : YoungDiagram} {c : ℕ × ℕ} :
     c ∈ orderIsoFinLowerSet μ ↔ c ∈ μ := Iff.rfl
+
 @[simp, grind =] lemma mem_orderIsoFinLowerSet_symm {I : FinLowerSet (ℕ × ℕ)} {c : ℕ × ℕ} :
     c ∈ orderIsoFinLowerSet.symm I ↔ c ∈ I := by
   rw [← mem_orderIsoFinLowerSet, OrderIso.apply_symm_apply]
+
 @[simp, grind =] lemma cells_orderIsoFinLowerSet_symm (I : FinLowerSet (ℕ × ℕ)) :
     (orderIsoFinLowerSet.symm I).cells = I.carrier := by ext c; simp
+
 @[simp, grind =] lemma card_orderIsoFinLowerSet (μ : YoungDiagram) :
     (orderIsoFinLowerSet μ).card = μ.card := by rfl
 
@@ -1071,11 +1162,13 @@ section Benchmarks
 @[simp] theorem card_Iic_natProd (m n : ℕ) :
     (Iic (m, n) : FinLowerSet (ℕ × ℕ)).card = (m + 1) * (n + 1) := by
   rw [card_def, carrier_Iic, Finset.card_Iic_prod, Nat.card_Iic, Nat.card_Iic]
+
 /-- **Intended-domain infinite finitary witness**: `ℕ × ℕ` satisfies `LocallyFiniteOrderBot (ℕ × ℕ)`
 while `FinLowerSet (ℕ × ℕ)` (isomorphic to Young's lattice) is infinite. -/
 instance instInfiniteNatProd : Infinite (FinLowerSet (ℕ × ℕ)) :=
   Infinite.of_injective (fun n : ℕ ↦ Iic ((n, 0) : ℕ × ℕ)) fun _ _ h ↦
     congrArg Prod.fst (Iic_inj.mp h)
+
 /-- In any partial order with no minimal elements (`[NoMinOrder P]`), every finite lower set is
 empty (`= ⊥`). -/
 theorem eq_bot_of_noMinOrder {P : Type*} [PartialOrder P] [NoMinOrder P]
@@ -1084,17 +1177,22 @@ theorem eq_bot_of_noMinOrder {P : Type*} [PartialOrder P] [NoMinOrder P]
   obtain ⟨x, hx⟩ := I.carrier.finite_toSet.exists_minimal (coe_nonempty.mpr hI)
   obtain ⟨y, hyx⟩ := exists_lt x
   exact hyx.not_ge (hx.le_of_le (I.lower hyx.le hx.prop) hyx.le)
+
 /-- On any partial order `P` with `[NoMinOrder P]`, `FinLowerSet P` collapses to `⊥`. -/
 scoped instance instUniqueOfNoMinOrder {P : Type*} [PartialOrder P] [NoMinOrder P] :
     Unique (FinLowerSet P) := ⟨⟨⊥⟩, eq_bot_of_noMinOrder⟩
+
 /-- **Sharpness benchmark on `ℤ`**: every finite lower set of `ℤ` equals `⊥`. -/
 theorem int_eq_bot (I : FinLowerSet ℤ) : I = ⊥ := eq_bot_of_noMinOrder I
+
 /-- `FinLowerSet ℤ` is a subsingleton (`{⊥}`), contrasting with `Infinite ℤ`. -/
 theorem subsingleton_int : Subsingleton (FinLowerSet ℤ) :=
   ⟨fun I J ↦ by rw [int_eq_bot I, int_eq_bot J]⟩
+
 /-- `FinLowerSet ℤ` has no join-irreducible elements. -/
 theorem isEmpty_supIrred_int : IsEmpty {I : FinLowerSet ℤ // SupIrred I} :=
   ⟨fun ⟨I, hI⟩ ↦ hI.ne_bot (int_eq_bot I)⟩
+
 /-- **Sharpness of `[LocallyFiniteOrderBot P]` in `OrderIso.supIrredFinLowerSet`**: `ℤ` admits no
 order isomorphism to `{I : FinLowerSet ℤ // SupIrred I}`. -/
 theorem not_nonempty_orderIso_supIrred_int :

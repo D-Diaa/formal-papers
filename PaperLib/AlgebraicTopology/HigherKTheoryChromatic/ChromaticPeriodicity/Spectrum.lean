@@ -8,18 +8,17 @@ module
 public import PaperLib.AlgebraicTopology.ChromaticHomotopy.ChromaticNilpotence
 
 /-!
-# Chromatic-Type Calculus and Nilpotence Corollaries on Symmetric Spectra
+# Chromatic-Type Calculus on Symmetric Spectra
 
-`@[megatheorem_corollary]` consequences of `hopkins_smith_thick_subcategory` and
-`nishida_nilpotence` in `TauCeti.SymmetricSpectrum`, together with helper lemmas in Lean with
-standard axioms on `IsSmashNilpotent` and `IsFiniteSpectrum`:
+`@[megatheorem_corollary]` consequences of `hopkins_smith_thick_subcategory` in
+`TauCeti.SymmetricSpectrum`, together with helper lemmas in Lean with standard axioms on
+`IsSmashNilpotent` and `IsFiniteSpectrum`:
 
 - Order-theoretic and lattice properties of `chromaticTower p` (`chromaticTower_strictAnti`,
   `chromaticTower_antitone`, `chromaticTower_le_iff`, `chromaticTower_lt_iff`,
   `chromaticTower_injective`, `exists_finite_of_chromaticType`).
 - Canonical `chromaticType` invariant and its algebraic calculus (stably equivalent spectra, circle
   suspension, retracts, derived smash products, and ultrametric mapping-cone formulas).
-- Nilpotence corollaries for positive-degree maps between sphere suspensions.
 
 ## Main declarations
 
@@ -35,11 +34,6 @@ standard axioms on `IsSmashNilpotent` and `IsFiniteSpectrum`:
   chromaticType_smash_eq_max, chromaticType_smash_eq_max_of_pos,
   min_chromaticType_le_mappingCone, not_isHomologyAcyclic_modP_mappingCone_of_ne,
   chromaticType_mappingCone_eq_min_of_ne}`.
-* `TauCeti.SymmetricSpectrum.{exists_smashPow_stablyNullhomotopic_sphereSuspension,
-  isSmashNilpotent_comp_left_of_sphereSuspension, isSmashNilpotent_comp_right_of_sphereSuspension,
-  not_exists_section_sphereSuspension_to_unit, not_stablyEquivalent_sphereSuspension_unit,
-  not_isStableHomotopyEquivalence_sphereSuspension_to_unit,
-  not_isStableHomotopyEquivalence_unit_to_sphereSuspension}`.
 -/
 
 public section
@@ -348,7 +342,7 @@ theorem chromaticType_mappingCone_eq_min_of_ne {X Y : SymmetricSpectrum} (f : X 
         ((le_chromaticType_iff p hfinX hacycX).1 (Nat.succ_le_of_lt hgt)) hC
 end ChromaticTypeCalculus
 
-/-! ### 4. Additional corollaries of `nishida_nilpotence` -/
+/-! ### 4. Nilpotence corollaries (empty section) -/
 
 section NilpotenceCorollaries
 

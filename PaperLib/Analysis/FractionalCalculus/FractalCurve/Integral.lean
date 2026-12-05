@@ -55,73 +55,97 @@ variable {X E : Type*} [SeminormedAddCommGroup X] [SeminormedAddCommGroup E]
 /-- `HasFLimitAt F f θ l` states that `l` is the fractal limit of `f` at `θ` through `F`. -/
 def HasFLimitAt (F : Set X) (f : X → E) (θ : X) (l : E) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ θ' ∈ F, ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε
+
 theorem hasFLimitAt_def (F : Set X) (f : X → E) (θ : X) (l : E) :
     HasFLimitAt F f θ l = (∀ ε > 0, ∃ δ > 0, ∀ θ' ∈ F, ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε) := by rfl
+
 theorem hasFLimitAt_iff {F : Set X} {f : X → E} {θ : X} {l : E} :
     HasFLimitAt F f θ l ↔
       ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ θ' ∈ F, ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε := by rfl
+
 /-- Equivalence between `HasFLimitAt F f θ l` and `Filter.Tendsto f (𝓝[F] θ) (𝓝 l)`. -/
 theorem hasFLimitAt_iff_tendsto_nhdsWithin {F : Set X} {f : X → E} {θ : X} {l : E} :
     HasFLimitAt F f θ l ↔ Tendsto f (𝓝[F] θ) (𝓝 l) := by
   rw [Metric.tendsto_nhdsWithin_nhds, hasFLimitAt_iff]; simp only [dist_eq_norm, gt_iff_lt]
+
 /-- The fractal limit of `f` at `θ` through `F`, defined via `Filter.limUnder (𝓝[F] θ) f`. -/
 noncomputable def fLimit [Nonempty E] (F : Set X) (f : X → E) (θ : X) : E :=
   Filter.limUnder (𝓝[F] θ) f
+
 theorem fLimit_def [Nonempty E] (F : Set X) (f : X → E) (θ : X) :
     fLimit F f θ = Filter.limUnder (𝓝[F] θ) f := by rfl
+
 /-- Constant functions have their constant value as a fractal limit at every point. -/
 theorem hasFLimitAt_const (F : Set X) (c : E) (θ : X) : HasFLimitAt F (fun _ ↦ c) θ c :=
   hasFLimitAt_iff_tendsto_nhdsWithin.mpr tendsto_const_nhds
+
 /-- `HasPuncturedFLimitAt F f θ l` states that `l` is the punctured fractal limit of `f` at `θ`
 through `F \ {θ}`. -/
 def HasPuncturedFLimitAt (F : Set X) (f : X → E) (θ : X) (l : E) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ θ' ∈ F, θ' ≠ θ → ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε
+
 theorem hasPuncturedFLimitAt_def (F : Set X) (f : X → E) (θ : X) (l : E) :
     HasPuncturedFLimitAt F f θ l =
       (∀ ε > 0, ∃ δ > 0, ∀ θ' ∈ F, θ' ≠ θ → ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε) := by rfl
+
 theorem hasPuncturedFLimitAt_iff {F : Set X} {f : X → E} {θ : X} {l : E} :
     HasPuncturedFLimitAt F f θ l ↔
       ∀ ε, 0 < ε → ∃ δ, 0 < δ ∧ ∀ θ' ∈ F, θ' ≠ θ → ‖θ' - θ‖ < δ → ‖f θ' - l‖ < ε := by rfl
+
 /-- Equivalence between `HasPuncturedFLimitAt F f θ l` and `Tendsto f (𝓝[F \ {θ}] θ) (𝓝 l)`. -/
 theorem hasPuncturedFLimitAt_iff_tendsto_nhdsWithin {F : Set X} {f : X → E} {θ : X} {l : E} :
     HasPuncturedFLimitAt F f θ l ↔ Tendsto f (𝓝[F \ {θ}] θ) (𝓝 l) := by
   rw [Metric.tendsto_nhdsWithin_nhds, hasPuncturedFLimitAt_iff]
   simp only [Set.mem_sdiff, Set.mem_singleton_iff, dist_eq_norm, gt_iff_lt, and_imp]
+
 /-- The punctured fractal limit of `f` at `θ` through `F \ {θ}`. -/
 noncomputable def puncturedFLimit [Nonempty E] (F : Set X) (f : X → E) (θ : X) : E :=
   Filter.limUnder (𝓝[F \ {θ}] θ) f
+
 theorem puncturedFLimit_def [Nonempty E] (F : Set X) (f : X → E) (θ : X) :
     puncturedFLimit F f θ = Filter.limUnder (𝓝[F \ {θ}] θ) f := by rfl
+
 /-- A fractal limit at `θ` implies the same punctured fractal limit at `θ`. -/
 theorem HasFLimitAt.hasPuncturedFLimitAt {F : Set X} {f : X → E} {θ : X} {l : E}
     (h : HasFLimitAt F f θ l) : HasPuncturedFLimitAt F f θ l := fun ε hε ↦ by
   obtain ⟨δ, hδ, hlt⟩ := h ε hε; exact ⟨δ, hδ, fun θ' hθ' _ hdist ↦ hlt θ' hθ' hdist⟩
+
 /-- Constant functions have their constant value as a punctured fractal limit at every point. -/
 theorem hasPuncturedFLimitAt_const (F : Set X) (c : E) (θ : X) :
     HasPuncturedFLimitAt F (fun _ ↦ c) θ c :=
   hasPuncturedFLimitAt_iff_tendsto_nhdsWithin.mpr tendsto_const_nhds
+
 /-- `IsFContinuousAt F f θ` states that `f` is $\mathfrak{F}$-continuous at `θ` along `F`. -/
 def IsFContinuousAt (F : Set X) (f : X → E) (θ : X) : Prop := HasFLimitAt F f θ (f θ)
+
 theorem isFContinuousAt_def (F : Set X) (f : X → E) (θ : X) :
     IsFContinuousAt F f θ = HasFLimitAt F f θ (f θ) := by rfl
+
 theorem isFContinuousAt_iff {F : Set X} {f : X → E} {θ : X} :
     IsFContinuousAt F f θ ↔ HasFLimitAt F f θ (f θ) := by rfl
+
 /-- Equivalence between `IsFContinuousAt F f θ` and `ContinuousWithinAt f F θ`. -/
 theorem isFContinuousAt_iff_continuousWithinAt {F : Set X} {f : X → E} {θ : X} :
     IsFContinuousAt F f θ ↔ ContinuousWithinAt f F θ := hasFLimitAt_iff_tendsto_nhdsWithin
+
 /-- Constant functions are $\mathfrak{F}$-continuous at every point. -/
 theorem isFContinuousAt_const (F : Set X) (c : E) (θ : X) : IsFContinuousAt F (fun _ ↦ c) θ :=
   hasFLimitAt_const F c θ
+
 /-- `IsFContinuousOn F f` states that `f` is $\mathfrak{F}$-continuous at every point of `F`. -/
 def IsFContinuousOn (F : Set X) (f : X → E) : Prop := ∀ θ ∈ F, IsFContinuousAt F f θ
+
 theorem isFContinuousOn_def (F : Set X) (f : X → E) :
     IsFContinuousOn F f = (∀ θ ∈ F, IsFContinuousAt F f θ) := by rfl
+
 theorem isFContinuousOn_iff {F : Set X} {f : X → E} :
     IsFContinuousOn F f ↔ ∀ θ ∈ F, IsFContinuousAt F f θ := by rfl
+
 /-- Equivalence between `IsFContinuousOn F f` and `ContinuousOn f F`. -/
 theorem isFContinuousOn_iff_continuousOn {F : Set X} {f : X → E} :
     IsFContinuousOn F f ↔ ContinuousOn f F :=
   forall₂_congr fun _ _ ↦ isFContinuousAt_iff_continuousWithinAt
+
 /-- Constant functions are $\mathfrak{F}$-continuous on every set. -/
 theorem isFContinuousOn_const (F : Set X) (c : E) : IsFContinuousOn F (fun _ ↦ c) :=
   fun θ _ ↦ isFContinuousAt_const F c θ
@@ -134,32 +158,38 @@ variable {X E : Type*} [SeminormedAddCommGroup X] [NormedAddCommGroup E]
 theorem HasFLimitAt.fLimit_eq {F : Set X} {f : X → E} {θ : X} {l : E} [(𝓝[F] θ).NeBot]
     (h : HasFLimitAt F f θ l) : fLimit F f θ = l :=
   (hasFLimitAt_iff_tendsto_nhdsWithin.mp h).limUnder_eq
+
 /-- Uniqueness of fractal limits when `𝓝[F] θ` is nontrivial. -/
 theorem HasFLimitAt.unique {F : Set X} {f : X → E} {θ : X} {l₁ l₂ : E} [(𝓝[F] θ).NeBot]
     (h₁ : HasFLimitAt F f θ l₁) (h₂ : HasFLimitAt F f θ l₂) : l₁ = l₂ :=
   tendsto_nhds_unique (hasFLimitAt_iff_tendsto_nhdsWithin.mp h₁)
     (hasFLimitAt_iff_tendsto_nhdsWithin.mp h₂)
+
 /-- Non-tautology witness: when `θ ∈ F` and `c ≠ l`, the constant `c` does not tend to `l`. -/
 theorem not_hasFLimitAt_const_of_ne {F : Set X} {θ : X} {c l : E} (hθ : θ ∈ F) (hne : c ≠ l) :
     ¬ HasFLimitAt F (fun _ ↦ c) θ l := by
   have : (𝓝[F] θ).NeBot := nhdsWithin_neBot_of_mem hθ
   exact fun h ↦ hne ((hasFLimitAt_const F c θ).unique h)
+
 /-- When `𝓝[F \ {θ}] θ` is nontrivial, `HasPuncturedFLimitAt F f θ l` gives
 `puncturedFLimit F f θ = l`. -/
 theorem HasPuncturedFLimitAt.puncturedFLimit_eq {F : Set X} {f : X → E} {θ : X} {l : E}
     [(𝓝[F \ {θ}] θ).NeBot] (h : HasPuncturedFLimitAt F f θ l) : puncturedFLimit F f θ = l :=
   (hasPuncturedFLimitAt_iff_tendsto_nhdsWithin.mp h).limUnder_eq
+
 /-- Uniqueness of punctured fractal limits when `𝓝[F \ {θ}] θ` is nontrivial. -/
 theorem HasPuncturedFLimitAt.unique {F : Set X} {f : X → E} {θ : X} {l₁ l₂ : E}
     [(𝓝[F \ {θ}] θ).NeBot]
     (h₁ : HasPuncturedFLimitAt F f θ l₁) (h₂ : HasPuncturedFLimitAt F f θ l₂) : l₁ = l₂ :=
   tendsto_nhds_unique (hasPuncturedFLimitAt_iff_tendsto_nhdsWithin.mp h₁)
     (hasPuncturedFLimitAt_iff_tendsto_nhdsWithin.mp h₂)
+
 /-- Non-tautology witness: at an accumulation point `θ` of `F` with `c ≠ l`, the constant `c`
 does not have punctured fractal limit `l`. -/
 theorem not_hasPuncturedFLimitAt_const_of_ne {F : Set X} {θ : X} {c l : E}
     [(𝓝[F \ {θ}] θ).NeBot] (hne : c ≠ l) : ¬ HasPuncturedFLimitAt F (fun _ ↦ c) θ l :=
   fun h ↦ hne ((hasPuncturedFLimitAt_const F c θ).unique h)
+
 /-- Non-tautology witness: at an accumulation point `θ` of `F`, the singleton indicator of `{θ}`
 with height `c ≠ 0` is not $\mathfrak{F}$-continuous at `θ`. -/
 theorem not_isFContinuousAt_indicator_of_ne {F : Set X} {θ : X} {c : E}
@@ -174,6 +204,7 @@ theorem not_isFContinuousAt_indicator_of_ne {F : Set X} {θ : X} {c : E}
     have hind : Set.indicator {θ} (fun _ ↦ c) θ' = 0 :=
       Set.indicator_of_notMem (Set.notMem_singleton_iff.mpr hne) _
     simpa only [hind] using hlt θ' hθ' hne hdist
+
 /-- Non-tautology witness: when `θ ∈ F` is an accumulation point of `F` and `c ≠ 0`, the singleton
 indicator of `{θ}` with height `c` is not $\mathfrak{F}$-continuous on `F`. -/
 theorem not_isFContinuousOn_indicator_of_ne {F : Set X} {θ : X} {c : E}
@@ -190,46 +221,58 @@ variable {n : ℕ}
 /-- The curve section $C(a, b) = u([a, b]) \subset \mathbb{R}^n$ traced by `u` over `[a, b]`. -/
 def curveSection (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   u '' Set.Icc a b
+
 theorem curveSection_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (a b : ℝ) :
     curveSection u a b = u '' Set.Icc a b := by rfl
+
 @[grind =] theorem mem_curveSection_iff {u : ℝ → EuclideanSpace ℝ (Fin n)} {a b : ℝ}
     {θ : EuclideanSpace ℝ (Fin n)} : θ ∈ curveSection u a b ↔ ∃ t ∈ Set.Icc a b, u t = θ := by rfl
+
 /-- When `a ≤ b`, the curve section `curveSection u a b` is nonempty. -/
 theorem curveSection_nonempty (u : ℝ → EuclideanSpace ℝ (Fin n)) {a b : ℝ} (hab : a ≤ b) :
     (curveSection u a b).Nonempty := (Set.nonempty_Icc.mpr hab).image u
+
 /-- Monotonicity of `curveSection` under closed-interval inclusion. -/
 theorem curveSection_subset_of_Icc_subset (u : ℝ → EuclideanSpace ℝ (Fin n))
     {a₁ b₁ a₂ b₂ : ℝ} (h : Set.Icc a₁ b₁ ⊆ Set.Icc a₂ b₂) :
     curveSection u a₁ b₁ ⊆ curveSection u a₂ b₂ := Set.image_mono h
+
 /-- The upper bound $M[f, C(t_1, t_2)] = \sup_{\theta \in C(t_1, t_2)} f(\theta)$. -/
 noncomputable def upperCurveBound (u : ℝ → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (t₁ t₂ : ℝ) : ℝ := sSup (f '' curveSection u t₁ t₂)
+
 theorem upperCurveBound_def (u : ℝ → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (t₁ t₂ : ℝ) :
     upperCurveBound u f t₁ t₂ = sSup (f '' curveSection u t₁ t₂) := by rfl
+
 /-- The lower bound $m[f, C(t_1, t_2)] = \inf_{\theta \in C(t_1, t_2)} f(\theta)$. -/
 noncomputable def lowerCurveBound (u : ℝ → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (t₁ t₂ : ℝ) : ℝ := sInf (f '' curveSection u t₁ t₂)
+
 theorem lowerCurveBound_def (u : ℝ → EuclideanSpace ℝ (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (t₁ t₂ : ℝ) :
     lowerCurveBound u f t₁ t₂ = sInf (f '' curveSection u t₁ t₂) := by rfl
+
 /-- The upper Darboux $\mathfrak{F}^\alpha$-sum of `f` along `(u, S)` over `P`. -/
 noncomputable def upperFSum (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {a b : ℝ} (P : IntervalSubdivision a b) : ℝ :=
   ∑ i : Fin P.n,
     upperCurveBound u f (P.pts i.castSucc) (P.pts i.succ) *
       (S (P.pts i.succ) - S (P.pts i.castSucc))
+
 theorem upperFSum_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {a b : ℝ} (P : IntervalSubdivision a b) :
     upperFSum u S f P = ∑ i : Fin P.n,
       upperCurveBound u f (P.pts i.castSucc) (P.pts i.succ) *
         (S (P.pts i.succ) - S (P.pts i.castSucc)) := by rfl
+
 /-- The lower Darboux $\mathfrak{F}^\alpha$-sum of `f` along `(u, S)` over `P`. -/
 noncomputable def lowerFSum (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {a b : ℝ} (P : IntervalSubdivision a b) : ℝ :=
   ∑ i : Fin P.n,
     lowerCurveBound u f (P.pts i.castSucc) (P.pts i.succ) *
       (S (P.pts i.succ) - S (P.pts i.castSucc))
+
 theorem lowerFSum_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {a b : ℝ} (P : IntervalSubdivision a b) :
     lowerFSum u S f P = ∑ i : Fin P.n,
@@ -251,36 +294,43 @@ variable {u : ℝ → EuclideanSpace ℝ (Fin n)} {S : ℝ → ℝ} {f : Euclide
 theorem le_upperCurveBound {t₁ t₂ : ℝ} (hbdd : BddAbove (f '' curveSection u t₁ t₂))
     {θ : EuclideanSpace ℝ (Fin n)} (hθ : θ ∈ curveSection u t₁ t₂) :
     f θ ≤ upperCurveBound u f t₁ t₂ := le_csSup hbdd (Set.mem_image_of_mem f hθ)
+
 /-- If `t₁ ≤ t₂` and `f ≤ M` on `curveSection u t₁ t₂`, then `upperCurveBound u f t₁ t₂ ≤ M`. -/
 theorem upperCurveBound_le {t₁ t₂ M : ℝ} (ht : t₁ ≤ t₂)
     (hM : ∀ θ ∈ curveSection u t₁ t₂, f θ ≤ M) : upperCurveBound u f t₁ t₂ ≤ M :=
   csSup_le ((curveSection_nonempty u ht).image f) (by rintro _ ⟨θ, hθ, rfl⟩; exact hM θ hθ)
+
 /-- Monotonicity of `upperCurveBound` under subinterval inclusion when bounded above. -/
 theorem upperCurveBound_mono {s₁ s₂ t₁ t₂ : ℝ} (hs : s₁ ≤ s₂)
     (hsub : Set.Icc s₁ s₂ ⊆ Set.Icc t₁ t₂) (hbdd : BddAbove (f '' curveSection u t₁ t₂)) :
     upperCurveBound u f s₁ s₂ ≤ upperCurveBound u f t₁ t₂ :=
   csSup_le_csSup hbdd ((curveSection_nonempty u hs).image f)
     (Set.image_mono (curveSection_subset_of_Icc_subset u hsub))
+
 /-- `lowerCurveBound u f t₁ t₂` is at most every value of `f` on `curveSection u t₁ t₂`. -/
 theorem lowerCurveBound_le {t₁ t₂ : ℝ} (hbdd : BddBelow (f '' curveSection u t₁ t₂))
     {θ : EuclideanSpace ℝ (Fin n)} (hθ : θ ∈ curveSection u t₁ t₂) :
     lowerCurveBound u f t₁ t₂ ≤ f θ := csInf_le hbdd (Set.mem_image_of_mem f hθ)
+
 /-- If `t₁ ≤ t₂` and `m ≤ f` on `curveSection u t₁ t₂`, then `m ≤ lowerCurveBound u f t₁ t₂`. -/
 theorem le_lowerCurveBound {t₁ t₂ m : ℝ} (ht : t₁ ≤ t₂)
     (hm : ∀ θ ∈ curveSection u t₁ t₂, m ≤ f θ) : m ≤ lowerCurveBound u f t₁ t₂ :=
   le_csInf ((curveSection_nonempty u ht).image f) (by rintro _ ⟨θ, hθ, rfl⟩; exact hm θ hθ)
+
 /-- Antitonicity of `lowerCurveBound` under subinterval inclusion when bounded below. -/
 theorem lowerCurveBound_anti {s₁ s₂ t₁ t₂ : ℝ} (hs : s₁ ≤ s₂)
     (hsub : Set.Icc s₁ s₂ ⊆ Set.Icc t₁ t₂) (hbdd : BddBelow (f '' curveSection u t₁ t₂)) :
     lowerCurveBound u f t₁ t₂ ≤ lowerCurveBound u f s₁ s₂ :=
   csInf_le_csInf hbdd ((curveSection_nonempty u hs).image f)
     (Set.image_mono (curveSection_subset_of_Icc_subset u hsub))
+
 /-- On `[t₁, t₂]` (`t₁ ≤ t₂`), `lowerCurveBound u f t₁ t₂ ≤ upperCurveBound u f t₁ t₂`. -/
 theorem lowerCurveBound_le_upperCurveBound {t₁ t₂ : ℝ} (ht : t₁ ≤ t₂)
     (hlo : BddBelow (f '' curveSection u t₁ t₂)) (hhi : BddAbove (f '' curveSection u t₁ t₂)) :
     lowerCurveBound u f t₁ t₂ ≤ upperCurveBound u f t₁ t₂ := by
   obtain ⟨θ, hθ⟩ := curveSection_nonempty u ht
   exact (lowerCurveBound_le hlo hθ).trans (le_upperCurveBound hhi hθ)
+
 /-- For monotone `S` and bounded `f`, `lowerFSum u S f P ≤ upperFSum u S f P`. -/
 theorem lowerFSum_le_upperFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hlo : BddBelow (f '' curveSection u a b)) (hhi : BddAbove (f '' curveSection u a b))
@@ -290,6 +340,7 @@ theorem lowerFSum_le_upperFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
   have hsub := Set.image_mono (f := f) (curveSection_subset_of_Icc_subset u (cell_Icc_subset P i))
   exact lowerCurveBound_le_upperCurveBound (P.pts_castSucc_le_succ i)
     (hlo.mono hsub) (hhi.mono hsub)
+
 /-- Lower bound on `lowerFSum` from a uniform lower bound `m ≤ f` on `curveSection u a b`. -/
 theorem mul_sub_le_lowerFSum {a b m : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hm : ∀ θ ∈ curveSection u a b, m ≤ f θ) (P : IntervalSubdivision a b) :
@@ -298,6 +349,7 @@ theorem mul_sub_le_lowerFSum {a b m : ℝ} (hS : MonotoneOn S (Set.Icc a b))
   refine Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right ?_ (sub_nonneg_of_monotoneOn hS P i)
   exact le_lowerCurveBound (P.pts_castSucc_le_succ i) fun θ hθ ↦
     hm θ (curveSection_subset_of_Icc_subset u (cell_Icc_subset P i) hθ)
+
 /-- Upper bound on `upperFSum` from a uniform upper bound `f ≤ M` on `curveSection u a b`. -/
 theorem upperFSum_le_mul_sub {a b M : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hM : ∀ θ ∈ curveSection u a b, f θ ≤ M) (P : IntervalSubdivision a b) :
@@ -314,18 +366,21 @@ theorem upperCurveBound_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (c : ℝ)
   obtain ⟨θ, hθ⟩ := curveSection_nonempty u ht
   exact le_antisymm (upperCurveBound_le ht fun _ _ ↦ le_rfl)
     (le_upperCurveBound ⟨c, by rintro _ ⟨_, _, rfl⟩; exact le_rfl⟩ hθ)
+
 /-- The lower curve bound of a constant `c` on a nonempty interval `[t₁, t₂]` equals `c`. -/
 theorem lowerCurveBound_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (c : ℝ) {t₁ t₂ : ℝ}
     (ht : t₁ ≤ t₂) : lowerCurveBound u (fun _ ↦ c) t₁ t₂ = c := by
   obtain ⟨θ, hθ⟩ := curveSection_nonempty u ht
   exact le_antisymm (lowerCurveBound_le ⟨c, by rintro _ ⟨_, _, rfl⟩; exact le_rfl⟩ hθ)
     (le_lowerCurveBound ht fun _ _ ↦ le_rfl)
+
 /-- The upper Darboux $\mathfrak{F}^\alpha$-sum of a constant `c` equals `c * (S b - S a)`. -/
 theorem upperFSum_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ) (c : ℝ) {a b : ℝ}
     (P : IntervalSubdivision a b) : upperFSum u S (fun _ ↦ c) P = c * (S b - S a) := by
   rw [upperFSum_def, Finset.sum_congr rfl fun i _ ↦ by
       rw [upperCurveBound_const u c (P.pts_castSucc_le_succ i)],
     ← Finset.mul_sum, Order.sum_sub_apply_of_endpoints S P.pts_zero P.pts_last]
+
 /-- The lower Darboux $\mathfrak{F}^\alpha$-sum of a constant `c` equals `c * (S b - S a)`. -/
 theorem lowerFSum_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ) (c : ℝ) {a b : ℝ}
     (P : IntervalSubdivision a b) : lowerFSum u S (fun _ ↦ c) P = c * (S b - S a) := by
@@ -341,16 +396,21 @@ section Refinement
 /-- A subdivision `Q` refines `P` when every node of `P` occurs among the nodes of `Q`. -/
 def IsRefinement {a b : ℝ} (P Q : IntervalSubdivision a b) : Prop :=
   Set.range P.pts ⊆ Set.range Q.pts
+
 theorem isRefinement_def {a b : ℝ} (P Q : IntervalSubdivision a b) :
     IsRefinement P Q = (Set.range P.pts ⊆ Set.range Q.pts) := by rfl
+
 @[simp, grind =] theorem isRefinement_iff {a b : ℝ} {P Q : IntervalSubdivision a b} :
     IsRefinement P Q ↔ Set.range P.pts ⊆ Set.range Q.pts := by rfl
+
 /-- Every subdivision refines itself. -/
 theorem isRefinement_refl {a b : ℝ} (P : IntervalSubdivision a b) : IsRefinement P P :=
   Set.Subset.rfl
+
 /-- Refinement of subdivisions is transitive. -/
 theorem isRefinement_trans {a b : ℝ} {P Q R : IntervalSubdivision a b}
     (hPQ : IsRefinement P Q) (hQR : IsRefinement Q R) : IsRefinement P R := hPQ.trans hQR
+
 /-- Non-vacuity witness: the 2-cell uniform subdivision of `[0, 1]` refines the 1-cell one. -/
 theorem exists_isRefinement_unitInterval :
     ∃ P Q : IntervalSubdivision (0 : ℝ) 1, IsRefinement P Q := by
@@ -363,6 +423,7 @@ theorem exists_isRefinement_unitInterval :
   · exact ⟨0, by rw [(Fin.ext h0 : i = 0), Q.pts_zero, P.pts_zero]⟩
   · exact ⟨Fin.last Q.n, by
       rw [(Fin.ext (by rw [Fin.val_last]; exact h1) : i = Fin.last P.n), Q.pts_last, P.pts_last]⟩
+
 /-- Non-tautology witness: the 1-cell uniform subdivision of `[0, 1]` does not refine the 2-cell
 one. -/
 theorem exists_not_isRefinement_unitInterval :
@@ -555,6 +616,7 @@ subdivision of `[a, b]`. -/
     simp only [Fin.val_last, hgt, ↓reduceDIte]
     rw [show (⟨P₁.n + P₂.n - P₁.n, by omega⟩ : Fin (P₂.n + 1)) = Fin.last P₂.n from
       Fin.ext (by simp), P₂.pts_last]
+
 @[simp, grind =] theorem joinSubdivision_n {a c b : ℝ} (P₁ : IntervalSubdivision a c)
     (P₂ : IntervalSubdivision c b) : (joinSubdivision P₁ P₂).n = P₁.n + P₂.n := by rfl
 
@@ -606,6 +668,7 @@ theorem upperFSum_joinSubdivision {n : ℕ} (u : ℝ → EuclideanSpace ℝ (Fin
     (P₁ : IntervalSubdivision a c) (P₂ : IntervalSubdivision c b) :
     upperFSum u S f (joinSubdivision P₁ P₂) = upperFSum u S f P₁ + upperFSum u S f P₂ :=
   sum_joinSubdivision (fun x y ↦ upperCurveBound u f x y * (S y - S x)) P₁ P₂
+
 /-- Lower Darboux $\mathfrak{F}^\alpha$-sums are additive under `joinSubdivision`. -/
 theorem lowerFSum_joinSubdivision {n : ℕ} (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) {a c b : ℝ}
@@ -642,37 +705,45 @@ variable {n : ℕ}
 noncomputable def lowerFIntegral (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) : ℝ :=
   sSup (lowerFSum u S f '' (Set.univ : Set (IntervalSubdivision a b)))
+
 theorem lowerFIntegral_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) :
     lowerFIntegral u S f a b =
       sSup (lowerFSum u S f '' (Set.univ : Set (IntervalSubdivision a b))) := by rfl
+
 /-- The upper Darboux $\mathfrak{F}^\alpha$-integral of `f` along `(u, S)` over `[a, b]`. -/
 noncomputable def upperFIntegral (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) : ℝ :=
   sInf (upperFSum u S f '' (Set.univ : Set (IntervalSubdivision a b)))
+
 theorem upperFIntegral_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) :
     upperFIntegral u S f a b =
       sInf (upperFSum u S f '' (Set.univ : Set (IntervalSubdivision a b))) := by rfl
+
 /-- `IsFIntegrableOn u S f a b` states that `f` is bounded on `curveSection u a b` and its lower
 and upper Darboux $\mathfrak{F}^\alpha$-integrals over `[a, b]` coincide. -/
 def IsFIntegrableOn (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) : Prop :=
   BddBelow (f '' curveSection u a b) ∧ BddAbove (f '' curveSection u a b) ∧
     lowerFIntegral u S f a b = upperFIntegral u S f a b
+
 theorem isFIntegrableOn_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) :
     IsFIntegrableOn u S f a b =
       (BddBelow (f '' curveSection u a b) ∧ BddAbove (f '' curveSection u a b) ∧
         lowerFIntegral u S f a b = upperFIntegral u S f a b) := by rfl
+
 @[grind =] theorem isFIntegrableOn_iff {u : ℝ → EuclideanSpace ℝ (Fin n)} {S : ℝ → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {a b : ℝ} :
     IsFIntegrableOn u S f a b ↔
       BddBelow (f '' curveSection u a b) ∧ BddAbove (f '' curveSection u a b) ∧
         lowerFIntegral u S f a b = upperFIntegral u S f a b := by rfl
+
 /-- The Darboux $\mathfrak{F}^\alpha$-integral of `f` along `(u, S)` over `[a, b]`. -/
 noncomputable def fIntegral (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) : ℝ := lowerFIntegral u S f a b
+
 theorem fIntegral_def (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a b : ℝ) :
     fIntegral u S f a b = lowerFIntegral u S f a b := by rfl
@@ -698,11 +769,13 @@ theorem bddAbove_image_lowerFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
       ((hM ⟨θ, curveSection_subset_of_Icc_subset u (cell_Icc_subset P i) hθ, rfl⟩).trans
         (le_max_left M 0))
   · rw [lowerCurveBound_def, Real.sInf_of_not_bddBelow hlo_cell]; exact le_max_right M 0
+
 /-- Every lower Darboux $\mathfrak{F}^\alpha$-sum is at most `lowerFIntegral u S f a b`. -/
 theorem lowerFSum_le_lowerFIntegral {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hhi : BddAbove (f '' curveSection u a b)) (P : IntervalSubdivision a b) :
     lowerFSum u S f P ≤ lowerFIntegral u S f a b :=
   le_csSup (bddAbove_image_lowerFSum hS hhi) ⟨P, Set.mem_univ P, rfl⟩
+
 /-- The set of upper Darboux sums is bounded below when `S` is monotone and `f` is bounded below. -/
 theorem bddBelow_image_upperFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hlo : BddBelow (f '' curveSection u a b)) :
@@ -716,6 +789,7 @@ theorem bddBelow_image_upperFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
       ((hm ⟨θ, curveSection_subset_of_Icc_subset u (cell_Icc_subset P i) hθ, rfl⟩).trans
         (le_upperCurveBound hhi_cell hθ))
   · rw [upperCurveBound_def, Real.sSup_of_not_bddAbove hhi_cell]; exact min_le_right m 0
+
 /-- `upperFIntegral u S f a b` is at most every upper Darboux $\mathfrak{F}^\alpha$-sum. -/
 theorem upperFIntegral_le_upperFSum {a b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hlo : BddBelow (f '' curveSection u a b)) (P : IntervalSubdivision a b) :
@@ -740,28 +814,34 @@ theorem lowerFIntegral_le_upperFIntegral {a b : ℝ} (hab : a ≤ b)
   refine csSup_le (nonempty_image_lowerFSum hab) ?_; rintro _ ⟨P, -, rfl⟩
   exact le_csInf (nonempty_image_upperFSum hab)
     (by rintro _ ⟨Q, -, rfl⟩; exact lowerFSum_le_upperFSum_any hS hlo hhi P Q)
+
 /-- Negative witness criterion: unbounded-above functions on `curveSection u a b` are not
 $\mathfrak{F}^\alpha$-integrable on `[a, b]`. -/
 theorem not_isFIntegrableOn_of_not_bddAbove {a b : ℝ}
     (h : ¬ BddAbove (f '' curveSection u a b)) : ¬ IsFIntegrableOn u S f a b := fun hf ↦ h hf.2.1
+
 /-- For an $\mathfrak{F}^\alpha$-integrable function, `fIntegral` equals `upperFIntegral`. -/
 theorem IsFIntegrableOn.fIntegral_eq_upperFIntegral {a b : ℝ} (hf : IsFIntegrableOn u S f a b) :
     fIntegral u S f a b = upperFIntegral u S f a b := hf.2.2
+
 /-- Every lower Darboux sum is at most `fIntegral` when `f` is $\mathfrak{F}^\alpha$-integrable. -/
 theorem IsFIntegrableOn.lowerFSum_le_fIntegral {a b : ℝ} (hf : IsFIntegrableOn u S f a b)
     (hS : MonotoneOn S (Set.Icc a b)) (P : IntervalSubdivision a b) :
     lowerFSum u S f P ≤ fIntegral u S f a b := lowerFSum_le_lowerFIntegral hS hf.2.1 P
+
 /-- `fIntegral` is at most every upper Darboux sum when `f` is $\mathfrak{F}^\alpha$-integrable. -/
 theorem IsFIntegrableOn.fIntegral_le_upperFSum {a b : ℝ} (hf : IsFIntegrableOn u S f a b)
     (hS : MonotoneOn S (Set.Icc a b)) (P : IntervalSubdivision a b) :
     fIntegral u S f a b ≤ upperFSum u S f P := by
   rw [hf.fIntegral_eq_upperFIntegral]; exact upperFIntegral_le_upperFSum hS hf.1 P
+
 /-- Lower bound on `fIntegral` from a uniform lower bound `m ≤ f` on `curveSection u a b`. -/
 theorem mul_sub_le_fIntegral {a b m : ℝ} (hab : a ≤ b) (hS : MonotoneOn S (Set.Icc a b))
     (hhi : BddAbove (f '' curveSection u a b)) (hm : ∀ θ ∈ curveSection u a b, m ≤ f θ) :
     m * (S b - S a) ≤ fIntegral u S f a b :=
   (mul_sub_le_lowerFSum hS hm (IntervalSubdivision.uniform hab 1 one_pos)).trans
     (lowerFSum_le_lowerFIntegral hS hhi _)
+
 /-- Upper bound on `fIntegral` from a uniform upper bound `f ≤ M` on `curveSection u a b`. -/
 theorem fIntegral_le_mul_sub {a b M : ℝ} (hab : a ≤ b) (hS : MonotoneOn S (Set.Icc a b))
     (hlo : BddBelow (f '' curveSection u a b)) (hM : ∀ θ ∈ curveSection u a b, f θ ≤ M) :
@@ -770,6 +850,7 @@ theorem fIntegral_le_mul_sub {a b M : ℝ} (hab : a ≤ b) (hS : MonotoneOn S (S
   rw [fIntegral_def, lowerFIntegral_def]
   refine csSup_le (nonempty_image_lowerFSum hab) ?_; rintro _ ⟨P, -, rfl⟩
   exact (lowerFSum_le_upperFSum hS hlo hhi P).trans (upperFSum_le_mul_sub hS hM P)
+
 /-- Darboux $\varepsilon$-criterion for $\mathfrak{F}^\alpha$-integrability on `[a, b]`. -/
 theorem isFIntegrableOn_of_forall_pos_exists_subdivision {a b : ℝ} (hab : a ≤ b)
     (hS : MonotoneOn S (Set.Icc a b))
@@ -858,6 +939,7 @@ theorem isFIntegrableOn_subinterval {a b c d : ℝ} (hS : MonotoneOn S (Set.Icc 
     IsFIntegrableOn u S f c d :=
   (isFIntegrableOn_split (hS.mono (Set.Icc_subset_Icc_left hac))
     (isFIntegrableOn_split hS hf hac (hcd.trans hdb)).2 hcd hdb).1
+
 /-- Interval additivity of `fIntegral` across adjacent subintervals `[a, c]` and `[c, b]`. -/
 theorem fIntegral_add_adjacent {a c b : ℝ} (hS : MonotoneOn S (Set.Icc a b))
     (hf : IsFIntegrableOn u S f a b) (hac : a ≤ c) (hcb : c ≤ b) :
@@ -930,6 +1012,7 @@ theorem isFIntegrableOn_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ 
   rw [lowerFIntegral_def, upperFIntegral_def,
     image_univ_eq_singleton hne _ _ (lowerFSum_const u S c),
     image_univ_eq_singleton hne _ _ (upperFSum_const u S c), csSup_singleton, csInf_singleton]
+
 /-- The $\mathfrak{F}^\alpha$-integral of a constant `c` over `[a, b]` (`a ≤ b`) equals
 `c * (S b - S a)`. -/
 theorem fIntegral_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ) (c : ℝ)
@@ -937,6 +1020,7 @@ theorem fIntegral_const (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → �
   have hne : Nonempty (IntervalSubdivision a b) := ⟨IntervalSubdivision.uniform hab 1 one_pos⟩
   rw [fIntegral_def, lowerFIntegral_def,
     image_univ_eq_singleton hne _ _ (lowerFSum_const u S c), csSup_singleton]
+
 /-- The $\mathfrak{F}^\alpha$-integral over a degenerate interval `[a, a]` is `0`. -/
 theorem fIntegral_self (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (a : ℝ) : fIntegral u S f a a = 0 := by
@@ -946,6 +1030,7 @@ theorem fIntegral_self (u : ℝ → EuclideanSpace ℝ (Fin n)) (S : ℝ → ℝ
     simp [le_antisymm (P.pts_mem_Icc i.castSucc).2 (P.pts_mem_Icc i.castSucc).1,
       le_antisymm (P.pts_mem_Icc i.succ).2 (P.pts_mem_Icc i.succ).1]
   rw [fIntegral_def, lowerFIntegral_def, image_univ_eq_singleton hne _ _ hzero, csSup_singleton]
+
 /-- Non-tautology witness on `EuclideanSpace ℝ (Fin 1)`: an unbounded function on `[0, 1]` fails
 `IsFIntegrableOn`. -/
 theorem exists_not_isFIntegrableOn :

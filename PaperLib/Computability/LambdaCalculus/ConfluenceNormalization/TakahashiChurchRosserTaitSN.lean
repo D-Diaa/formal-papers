@@ -59,15 +59,21 @@ def LambdaTerm.isPure : LambdaTerm → Prop
 
 @[simp] theorem LambdaTerm.isPure_var (n : ℕ) :
     (LambdaTerm.var n).isPure ↔ True := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_lam (b : LambdaTerm) :
     (LambdaTerm.lam b).isPure ↔ b.isPure := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_app (f a : LambdaTerm) :
     (LambdaTerm.app f a).isPure ↔ f.isPure ∧ a.isPure := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_unit : LambdaTerm.unit.isPure ↔ False := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_pair (a b : LambdaTerm) :
     (LambdaTerm.pair a b).isPure ↔ False := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_fst (t : LambdaTerm) :
     (LambdaTerm.fst t).isPure ↔ False := by exact Iff.rfl
+
 @[simp] theorem LambdaTerm.isPure_snd (t : LambdaTerm) :
     (LambdaTerm.snd t).isPure ↔ False := by exact Iff.rfl
 
@@ -77,7 +83,9 @@ def upRename (ξ : ℕ → ℕ) : ℕ → ℕ
   | n + 1 => ξ n + 1
 
 @[simp] theorem upRename_zero (ξ : ℕ → ℕ) : upRename ξ 0 = 0 := by rfl
+
 @[simp] theorem upRename_succ (ξ : ℕ → ℕ) (n : ℕ) : upRename ξ (n + 1) = ξ n + 1 := by rfl
+
 @[simp] theorem upRename_id : upRename id = id := by funext n; cases n <;> rfl
 
 theorem upRename_comp (η ξ : ℕ → ℕ) : upRename (η ∘ ξ) = upRename η ∘ upRename ξ := by
@@ -95,15 +103,21 @@ def LambdaTerm.rename : LambdaTerm → (ℕ → ℕ) → LambdaTerm
 
 @[simp] theorem rename_var (n : ℕ) (ξ : ℕ → ℕ) :
     (LambdaTerm.var n).rename ξ = .var (ξ n) := by rfl
+
 @[simp] theorem rename_lam (b : LambdaTerm) (ξ : ℕ → ℕ) :
     (LambdaTerm.lam b).rename ξ = .lam (b.rename (upRename ξ)) := by rfl
+
 @[simp] theorem rename_app (f a : LambdaTerm) (ξ : ℕ → ℕ) :
     (LambdaTerm.app f a).rename ξ = .app (f.rename ξ) (a.rename ξ) := by rfl
+
 @[simp] theorem rename_unit (ξ : ℕ → ℕ) : LambdaTerm.unit.rename ξ = .unit := by rfl
+
 @[simp] theorem rename_pair (a b : LambdaTerm) (ξ : ℕ → ℕ) :
     (LambdaTerm.pair a b).rename ξ = .pair (a.rename ξ) (b.rename ξ) := by rfl
+
 @[simp] theorem rename_fst (t : LambdaTerm) (ξ : ℕ → ℕ) :
     (LambdaTerm.fst t).rename ξ = .fst (t.rename ξ) := by rfl
+
 @[simp] theorem rename_snd (t : LambdaTerm) (ξ : ℕ → ℕ) :
     (LambdaTerm.snd t).rename ξ = .snd (t.rename ξ) := by rfl
 
@@ -138,6 +152,7 @@ def upSubst (σ : ℕ → LambdaTerm) : ℕ → LambdaTerm
   | n + 1 => (σ n).shift
 
 @[simp] theorem upSubst_zero (σ : ℕ → LambdaTerm) : upSubst σ 0 = .var 0 := by rfl
+
 @[simp] theorem upSubst_succ (σ : ℕ → LambdaTerm) (n : ℕ) :
     upSubst σ (n + 1) = (σ n).shift := by rfl
 
@@ -153,15 +168,21 @@ def LambdaTerm.subst : LambdaTerm → (ℕ → LambdaTerm) → LambdaTerm
 
 @[simp] theorem subst_var_apply (n : ℕ) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.var n).subst σ = σ n := by rfl
+
 @[simp] theorem subst_lam (b : LambdaTerm) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.lam b).subst σ = .lam (b.subst (upSubst σ)) := by rfl
+
 @[simp] theorem subst_app (f a : LambdaTerm) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.app f a).subst σ = .app (f.subst σ) (a.subst σ) := by rfl
+
 @[simp] theorem subst_unit (σ : ℕ → LambdaTerm) : LambdaTerm.unit.subst σ = .unit := by rfl
+
 @[simp] theorem subst_pair (a b : LambdaTerm) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.pair a b).subst σ = .pair (a.subst σ) (b.subst σ) := by rfl
+
 @[simp] theorem subst_fst (t : LambdaTerm) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.fst t).subst σ = .fst (t.subst σ) := by rfl
+
 @[simp] theorem subst_snd (t : LambdaTerm) (σ : ℕ → LambdaTerm) :
     (LambdaTerm.snd t).subst σ = .snd (t.subst σ) := by rfl
 
@@ -172,6 +193,7 @@ def consSubst (u : LambdaTerm) (σ : ℕ → LambdaTerm) : ℕ → LambdaTerm
 
 @[simp] theorem consSubst_zero (u : LambdaTerm) (σ : ℕ → LambdaTerm) :
     consSubst u σ 0 = u := by rfl
+
 @[simp] theorem consSubst_succ (u : LambdaTerm) (σ : ℕ → LambdaTerm) (n : ℕ) :
     consSubst u σ (n + 1) = σ n := by rfl
 
@@ -486,15 +508,21 @@ def completeDev : LambdaTerm → LambdaTerm
   | .snd t => .snd (completeDev t)
 
 @[simp] theorem completeDev_var (n : ℕ) : completeDev (.var n) = .var n := by rfl
+
 @[simp] theorem completeDev_unit : completeDev .unit = .unit := by rfl
+
 @[simp] theorem completeDev_lam (b : LambdaTerm) :
     completeDev (.lam b) = .lam (completeDev b) := by rfl
+
 @[simp] theorem completeDev_app_lam (b a : LambdaTerm) :
     completeDev (.app (.lam b) a) = (completeDev b).subst0 (completeDev a) := by rfl
+
 @[simp] theorem completeDev_pair (a b : LambdaTerm) :
     completeDev (.pair a b) = .pair (completeDev a) (completeDev b) := by rfl
+
 @[simp] theorem completeDev_fst_pair (a b : LambdaTerm) :
     completeDev (.fst (.pair a b)) = completeDev a := by rfl
+
 @[simp] theorem completeDev_snd_pair (a b : LambdaTerm) :
     completeDev (.snd (.pair a b)) = completeDev b := by rfl
 
@@ -1225,11 +1253,17 @@ def IsNeutral : LambdaTerm → Prop
   | .pair _ _ => False
 
 @[simp] theorem isNeutral_var (n : ℕ) : IsNeutral (.var n) ↔ True := by exact Iff.rfl
+
 @[simp] theorem isNeutral_app (f a : LambdaTerm) : IsNeutral (.app f a) ↔ True := by exact Iff.rfl
+
 @[simp] theorem isNeutral_fst (t : LambdaTerm) : IsNeutral (.fst t) ↔ True := by exact Iff.rfl
+
 @[simp] theorem isNeutral_snd (t : LambdaTerm) : IsNeutral (.snd t) ↔ True := by exact Iff.rfl
+
 @[simp] theorem isNeutral_lam (b : LambdaTerm) : IsNeutral (.lam b) ↔ False := by exact Iff.rfl
+
 @[simp] theorem isNeutral_unit : IsNeutral .unit ↔ False := by exact Iff.rfl
+
 @[simp] theorem isNeutral_pair (a b : LambdaTerm) :
     IsNeutral (.pair a b) ↔ False := by exact Iff.rfl
 

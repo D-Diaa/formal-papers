@@ -63,15 +63,18 @@ namespace PaperLib
 
 section MostovoyCircle
 private noncomputable def realToAddCircle (T t : ℝ) : AddCircle T := ((T / 2) * (t + 1) : ℝ)
+
 private lemma realToAddCircle_mem_Ico {T t : ℝ} (hT : 0 < T) (ht : t ∈ Set.Ioo (-1 : ℝ) 1) :
     (T / 2) * (t + 1) ∈ Set.Ico (0 : ℝ) (0 + T) := by
   rw [zero_add]; exact ⟨mul_nonneg (by linarith) (by linarith [ht.1]), by nlinarith [ht.2]⟩
+
 private lemma realToAddCircle_injOn {T : ℝ} [Fact (0 < T)] :
     Set.InjOn (realToAddCircle T) (Set.Ioo (-1 : ℝ) 1) := fun t₁ ht₁ t₂ ht₂ h ↦ by
   have hT : (0 : ℝ) < T := Fact.out
   rw [realToAddCircle, realToAddCircle, AddCircle.coe_eq_coe_iff_of_mem_Ico
     (realToAddCircle_mem_Ico hT ht₁) (realToAddCircle_mem_Ico hT ht₂)] at h
   have := mul_left_cancel₀ (by linarith : T / 2 ≠ 0) h; linarith
+
 private lemma realToAddCircle_eq_zero_iff_notMem_Ioo {T : ℝ} [Fact (0 < T)]
     {t : ℝ} (ht : t ∈ Set.Icc (-1 : ℝ) 1) :
     realToAddCircle T t = 0 ↔ t ∉ Set.Ioo (-1 : ℝ) 1 := by
@@ -87,6 +90,7 @@ private lemma realToAddCircle_eq_zero_iff_notMem_Ioo {T : ℝ} [Fact (0 < T)]
     · rw [le_antisymm ht.2 (not_lt.mp fun hlt ↦ hnot ⟨hgt, hlt⟩), realToAddCircle,
         show (T / 2) * ((1 : ℝ) + 1) = T by ring]
       exact AddCircle.coe_period T
+
 private lemma realToAddCircle_surjective_Icc {T : ℝ} [Fact (0 < T)] (y : AddCircle T) :
     ∃ t ∈ Set.Icc (-1 : ℝ) 1, realToAddCircle T t = y := by
   have hT : (0 : ℝ) < T := Fact.out
@@ -101,10 +105,13 @@ private lemma realToAddCircle_surjective_Icc {T : ℝ} [Fact (0 < T)] (y : AddCi
   have hT0 : T ≠ 0 := hT.ne'
   rw [realToAddCircle, show (T / 2) * ((2 * r / T - 1) + 1) = r by field_simp; ring]
   exact AddCircle.coe_equivIco (p := T) (a := (0 : ℝ)) (y := y)
+
 private lemma continuous_realToAddCircle (T : ℝ) : Continuous (realToAddCircle T) :=
   (AddCircle.continuous_mk' T).comp (continuous_const.mul (continuous_id.add continuous_const))
+
 private noncomputable def iccToAddCircle (T : ℝ) (t : Set.Icc (-1 : ℝ) 1) : AddCircle T :=
   realToAddCircle T t.1
+
 private lemma pointedModTwoTupleCycle_iccToAddCircle_eq_iff {T : ℝ} [Fact (0 < T)] {m : ℕ}
     (u v : Fin m → Set.Icc (-1 : ℝ) 1) :
     pointedModTwoTupleCycle (0 : AddCircle T) (iccToAddCircle T ∘ u) =
@@ -161,26 +168,32 @@ private lemma pointedModTwoTupleCycle_iccToAddCircle_eq_iff {T : ℝ} [Fact (0 <
     have hval := congrArg (fun c : AddCircle T →₀ ZMod 2 ↦ c (realToAddCircle T t)) h
     rwa [eval_map u, eval_map v] at hval
   · rw [Finsupp.filter_apply, Finsupp.filter_apply, ite_eq_right ht, ite_eq_right ht]
+
 /-- Unit-sphere normalization of `signedStepMoment u` in
 `Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`. -/
 noncomputable def signedStepUnitMoment {m : ℕ} (u : Fin m → ℝ) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 :=
   ⟨‖signedStepMoment u‖⁻¹ • signedStepMoment u,
     mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (signedStepMoment_ne_zero u))⟩
+
 /-- Definitional unfolding of `signedStepUnitMoment`. -/
 theorem signedStepUnitMoment_def {m : ℕ} (u : Fin m → ℝ) :
     signedStepUnitMoment u = ⟨‖signedStepMoment u‖⁻¹ • signedStepMoment u,
       mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (signedStepMoment_ne_zero u))⟩ := by
   rfl
+
 @[simp] theorem coe_signedStepUnitMoment {m : ℕ} (u : Fin m → ℝ) :
     (signedStepUnitMoment u : EuclideanSpace ℝ (Fin (m + 1))) =
       ‖signedStepMoment u‖⁻¹ • signedStepMoment u := by rfl
+
 @[continuity, fun_prop] theorem continuous_signedStepUnitMoment {m : ℕ} :
     Continuous (signedStepUnitMoment (m := m)) := by
   exact Continuous.subtype_mk ((continuous_signedStepMoment.norm.inv₀ fun u ↦
     norm_ne_zero_iff.mpr (signedStepMoment_ne_zero u)).smul continuous_signedStepMoment) _
+
 private noncomputable def sphereL1Norm {n : ℕ} (x : AntipodalSphere n) : ℝ :=
   ∑ r : Fin n, |x.1 r|
+
 private lemma sphereL1Norm_pos {m : ℕ} (x : AntipodalSphere (m + 1)) : 0 < sphereL1Norm x := by
   by_contra hle
   have hsum0 := le_antisymm (not_lt.mp hle) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
@@ -188,15 +201,19 @@ private lemma sphereL1Norm_pos {m : ℕ} (x : AntipodalSphere (m + 1)) : 0 < sph
   have hsq : ∑ r : Fin (m + 1), (x.1 r) ^ 2 = 0 := Finset.sum_eq_zero fun r hr ↦ by
     simp [abs_eq_zero.mp (hzero r hr)]
   linarith [AntipodalSphere.sum_sq_val x]
+
 private noncomputable def cutPt {m : ℕ} (x : AntipodalSphere (m + 1)) (r : Fin (m + 2)) : ℝ :=
   -1 + (2 / sphereL1Norm x) * ∑ k : Fin (m + 1), if k.1 < r.1 then |x.1 k| else 0
+
 private lemma cutPt_zero {m : ℕ} (x : AntipodalSphere (m + 1)) : cutPt x 0 = -1 := by simp [cutPt]
+
 private lemma cutPt_last {m : ℕ} (x : AntipodalSphere (m + 1)) :
     cutPt x (Fin.last (m + 1)) = 1 := by
   have hL1 := (sphereL1Norm_pos x).ne'
   have hsum : (∑ k : Fin (m + 1), if k.1 < (Fin.last (m + 1)).1 then |x.1 k| else 0) =
       sphereL1Norm x := Finset.sum_congr rfl fun k _ ↦ by simp [k.isLt]
   rw [cutPt, hsum]; field_simp; ring
+
 private lemma cutPt_succ_sub_castSucc {m : ℕ} (x : AntipodalSphere (m + 1)) (r : Fin (m + 1)) :
     cutPt x r.succ - cutPt x r.castSucc = (2 / sphereL1Norm x) * |x.1 r| := by
   rw [cutPt, cutPt]
@@ -209,23 +226,29 @@ private lemma cutPt_succ_sub_castSucc {m : ℕ} (x : AntipodalSphere (m + 1)) (r
       by_cases h1 : k.1 < r.1 + 1 <;> by_cases h2 : k.1 < r.1 <;> simp [h1, h2] <;> omega
     · exact fun hr' ↦ False.elim (hr' (Finset.mem_univ r))
   linear_combination (2 / sphereL1Norm x) * hdiff
+
 private lemma cutPt_castSucc_le_succ {m : ℕ} (x : AntipodalSphere (m + 1)) (r : Fin (m + 1)) :
     cutPt x r.castSucc ≤ cutPt x r.succ := by
   have h := cutPt_succ_sub_castSucc x r
   have hp := mul_nonneg (div_nonneg zero_le_two (sphereL1Norm_pos x).le) (abs_nonneg (x.1 r))
   linarith
+
 private lemma cutPt_mono {m : ℕ} (x : AntipodalSphere (m + 1)) : Monotone (cutPt x) :=
   Fin.monotone_iff_le_succ.mpr (cutPt_castSucc_le_succ x)
+
 private lemma cutPt_mem_Icc {m : ℕ} (x : AntipodalSphere (m + 1)) (r : Fin (m + 2)) :
     cutPt x r ∈ Set.Icc (-1 : ℝ) 1 :=
   ⟨cutPt_zero x ▸ cutPt_mono x (Fin.zero_le r), cutPt_last x ▸ cutPt_mono x (Fin.le_last r)⟩
+
 private lemma continuous_sphereCoord {n : ℕ} (k : Fin n) :
     Continuous fun x : AntipodalSphere n ↦ x.1 k :=
   (PiLp.continuous_apply 2 _ k).comp AntipodalSphere.continuous_val
+
 private lemma continuous_sphereL1Norm {m : ℕ} : Continuous (sphereL1Norm (n := m + 1)) := by
   have _hcoord (k : Fin (m + 1)) : Continuous fun x : AntipodalSphere (m + 1) ↦ |x.1 k| :=
     (continuous_sphereCoord k).abs
   unfold sphereL1Norm; fun_prop
+
 private lemma continuous_cutPt {m : ℕ} (r : Fin (m + 2)) :
     Continuous fun x : AntipodalSphere (m + 1) ↦ cutPt x r := by
   have _hcoord (k : Fin (m + 1)) : Continuous fun x : AntipodalSphere (m + 1) ↦ |x.1 k| :=
@@ -234,13 +257,16 @@ private lemma continuous_cutPt {m : ℕ} (r : Fin (m + 2)) :
   refine continuous_const.add ((continuous_const.div continuous_sphereL1Norm
     fun x ↦ (sphereL1Norm_pos x).ne').mul ?_)
   rw [funext fun x : AntipodalSphere (m + 1) ↦ (Finset.sum_filter _ _).symm]; fun_prop
+
 private noncomputable def oddMomentCoord {m : ℕ} (x : AntipodalSphere (m + 1))
     (j : Fin (m + 1)) : ℝ :=
   ∑ r : Fin (m + 1), Real.sign (x.1 r) *
     ((cutPt x r.succ ^ ((j : ℕ) + 1) - cutPt x r.castSucc ^ ((j : ℕ) + 1)) /
       ((j : ℕ) + 1 : ℝ))
+
 private noncomputable def oddMomentMap {m : ℕ} (x : AntipodalSphere (m + 1)) :
     EuclideanSpace ℝ (Fin (m + 1)) := WithLp.toLp 2 (oddMomentCoord x)
+
 private lemma oddMomentMap_smul {m : ℕ} (g : Multiplicative (ZMod 2))
     (x : AntipodalSphere (m + 1)) :
     oddMomentMap (g • x) = zmod2Sign g • oddMomentMap x := by
@@ -253,6 +279,7 @@ private lemma oddMomentMap_smul {m : ℕ} (g : Multiplicative (ZMod 2))
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [hcut r.succ, hcut r.castSucc, AntipodalSphere.val_smul_apply]
   rcases sq_eq_one_iff.mp (zmod2Sign_sq g) with hg | hg <;> simp [hg, Real.sign_neg]
+
 private lemma continuous_oddMomentMap {m : ℕ} : Continuous (oddMomentMap (m := m)) := by
   rw [← (EuclideanSpace.equiv (Fin (m + 1)) ℝ).comp_continuous_iff, continuous_pi_iff]
   intro j
@@ -307,6 +334,7 @@ private lemma continuous_oddMomentMap {m : ℕ} : Continuous (oddMomentMap (m :=
   change Continuous fun x : AntipodalSphere (m + 1) ↦
     ∑ r : Fin (m + 1), Real.sign (x.1 r) * diffPow r x
   fun_prop
+
 private lemma exists_tuple_signedStepMoment_eq_oddMomentMap {m : ℕ}
     (x : AntipodalSphere (m + 1)) :
     ∃ (u : Fin m → Set.Icc (-1 : ℝ) 1) (ε : ℝ), (ε = 1 ∨ ε = -1) ∧
@@ -492,11 +520,13 @@ private lemma exists_tuple_signedStepMoment_eq_oddMomentMap {m : ℕ}
           change (if hn : m + 1 ≤ m + 1 then cutPt x ⟨m + 1, _⟩ else 1) = 1
           rw [dite_eq_left le_rfl]; exact cutPt_last x
         rw [h0, hlast, signedStepMoment_apply]
+
 private lemma oddMomentMap_ne_zero {m : ℕ} (x : AntipodalSphere (m + 1)) :
     oddMomentMap x ≠ 0 := by
   obtain ⟨_, ε, hε, heq⟩ := exists_tuple_signedStepMoment_eq_oddMomentMap x
   have hε0 : ε ≠ 0 := by rcases hε with rfl | rfl <;> norm_num
   rw [heq]; exact smul_ne_zero hε0 (signedStepMoment_ne_zero _)
+
 private lemma exists_tuple_realProjectiveSpace_eq {m : ℕ}
     (v : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
     ∃ u : Fin m → Set.Icc (-1 : ℝ) 1,
@@ -570,24 +600,29 @@ private lemma exists_tuple_realProjectiveSpace_eq {m : ℕ}
       zmod2Sign g • (‖iso (projVec x)‖⁻¹ • iso (projVec x))
     rw [hproj_smul, map_smul, norm_smul, Real.norm_eq_abs, abs_zmod2Sign, one_mul, smul_comm]
   exact no_antipodal_map_sphere_succ m G hG_cont hG_anti
+
 private noncomputable def iccQuotMap (T : ℝ) (m : ℕ) :
     C(Fin m → Set.Icc (-1 : ℝ) 1, PointedTruncatedSym (AddCircle T) 0 m) :=
   ⟨fun u ↦ PointedTruncatedSym.mk 0 (iccToAddCircle T ∘ u),
     PointedTruncatedSym.continuous_mk.comp (continuous_pi fun i ↦
       (continuous_realToAddCircle T).comp (continuous_subtype_val.comp (continuous_apply i)))⟩
+
 private lemma iccQuotMap_surjective {T : ℝ} [Fact (0 < T)] (m : ℕ) :
     Function.Surjective (iccQuotMap T m) := fun y ↦ by
   induction y using PointedTruncatedSym.ind with | h f =>
   choose t ht hteq using fun i ↦ realToAddCircle_surjective_Icc (f i)
   exact ⟨fun i ↦ ⟨t i, ht i⟩, congrArg (PointedTruncatedSym.mk 0) (funext hteq)⟩
+
 private lemma isQuotientMap_iccQuotMap {T : ℝ} [Fact (0 < T)] (m : ℕ) :
     IsQuotientMap (iccQuotMap T m) :=
   IsQuotientMap.of_surjective_continuous (iccQuotMap_surjective m) (iccQuotMap T m).continuous
+
 private noncomputable def iccProjMap (m : ℕ) :
     C(Fin m → Set.Icc (-1 : ℝ) 1, _root_.TauCeti.RealProjectiveSpace m) :=
   ⟨fun u ↦ _root_.TauCeti.RealProjectiveSpace.mk m (signedStepUnitMoment fun i ↦ (u i : ℝ)),
     (_root_.TauCeti.RealProjectiveSpace.continuous_mk m).comp (continuous_signedStepUnitMoment.comp
       (continuous_pi fun i ↦ continuous_subtype_val.comp (continuous_apply i)))⟩
+
 private lemma iccProjMap_factorsThrough {T : ℝ} [Fact (0 < T)] (m : ℕ) :
     Function.FactorsThrough (iccProjMap m) (iccQuotMap T m) := fun u v huv ↦ by
   have hq := (pointedModTwoTupleCycle_iccToAddCircle_eq_iff u v).mp
@@ -596,6 +631,7 @@ private lemma iccProjMap_factorsThrough {T : ℝ} [Fact (0 < T)] (m : ℕ) :
     (fun i ↦ (u i : ℝ)) (fun i ↦ (v i : ℝ))).mpr hq with h | h
   · exact (_root_.TauCeti.RealProjectiveSpace.mk_eq_mk_iff m _ _).mpr (Or.inl (Subtype.ext h))
   · exact (_root_.TauCeti.RealProjectiveSpace.mk_eq_mk_iff m _ _).mpr (Or.inr (Subtype.ext h))
+
 private noncomputable def addCircleHomeomorphAux {T : ℝ} [Fact (0 < T)] (m : ℕ) :
     PointedTruncatedSym (AddCircle T) 0 m ≃ₜ _root_.TauCeti.RealProjectiveSpace m := by
   let Φ : C(PointedTruncatedSym (AddCircle T) 0 m, _root_.TauCeti.RealProjectiveSpace m) :=
@@ -622,6 +658,7 @@ private noncomputable def addCircleHomeomorphAux {T : ℝ} [Fact (0 < T)] (m : �
     obtain ⟨u, hu⟩ := exists_tuple_realProjectiveSpace_eq v
     exact ⟨iccQuotMap T m u, (hcomp u).trans hu⟩
   exact Φ.continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective Φ ⟨hΦ_inj, hΦ_surj⟩)
+
 private lemma addCircleHomeomorphAux_mk {T : ℝ} [Fact (0 < T)] (m : ℕ)
     (u : Fin m → Set.Icc (-1 : ℝ) 1) :
     addCircleHomeomorphAux (T := T) m
@@ -629,18 +666,21 @@ private lemma addCircleHomeomorphAux_mk {T : ℝ} [Fact (0 < T)] (m : ℕ)
       _root_.TauCeti.RealProjectiveSpace.mk m (signedStepUnitMoment fun i ↦ (u i : ℝ)) :=
   congrArg (fun f : C(_, _) ↦ f u)
     ((isQuotientMap_iccQuotMap (T := T) m).lift_comp (iccProjMap m) (iccProjMap_factorsThrough m))
+
 /-- Mostovoy's circle theorem for `AddCircle T` (`T > 0`): canonical homeomorphism
 `PointedTruncatedSym (AddCircle T) 0 m ≃ₜ TauCeti.RealProjectiveSpace m`. -/
 noncomputable def PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace {T : ℝ}
     [Fact (0 < T)] (m : ℕ) :
     PointedTruncatedSym (AddCircle T) 0 m ≃ₜ _root_.TauCeti.RealProjectiveSpace m :=
   addCircleHomeomorphAux m
+
 @[simp] theorem PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace_mk {T : ℝ}
     [Fact (0 < T)] (m : ℕ) (u : Fin m → Set.Icc (-1 : ℝ) 1) :
     PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := T) m
         (PointedTruncatedSym.mk 0 fun i ↦ (((T / 2) * ((u i : ℝ) + 1) : ℝ) : AddCircle T)) =
       _root_.TauCeti.RealProjectiveSpace.mk m (signedStepUnitMoment fun i ↦ (u i : ℝ)) := by
   exact addCircleHomeomorphAux_mk m u
+
 @[simp] theorem PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace_base {T : ℝ}
     [Fact (0 < T)] (m : ℕ) :
     PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := T) m
@@ -657,6 +697,7 @@ noncomputable def PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace {T 
   rw [hbase]
   exact PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace_mk (T := T) m
     (fun _ ↦ ⟨-1, by norm_num⟩)
+
 /-- Mostovoy's circle theorem for `Circle` with basepoint `1`: canonical homeomorphism
 `PointedTruncatedSym Circle 1 m ≃ₜ TauCeti.RealProjectiveSpace m`. -/
 noncomputable def PointedTruncatedSym.circleHomeomorphRealProjectiveSpace (m : ℕ) :
@@ -666,6 +707,7 @@ noncomputable def PointedTruncatedSym.circleHomeomorphRealProjectiveSpace (m : �
       (e := (AddCircle.homeomorphCircle one_ne_zero).symm)
       (AddCircle.homeomorphCircle_symm_one one_ne_zero)).trans
     (PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := 1) m)
+
 /-- Definitional unfolding of `PointedTruncatedSym.circleHomeomorphRealProjectiveSpace`. -/
 theorem PointedTruncatedSym.circleHomeomorphRealProjectiveSpace_def (m : ℕ) :
     PointedTruncatedSym.circleHomeomorphRealProjectiveSpace m =
@@ -674,10 +716,12 @@ theorem PointedTruncatedSym.circleHomeomorphRealProjectiveSpace_def (m : ℕ) :
           (e := (AddCircle.homeomorphCircle one_ne_zero).symm)
           (AddCircle.homeomorphCircle_symm_one one_ne_zero)).trans
         (PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := 1) m) := by rfl
+
 @[simp] theorem PointedTruncatedSym.circleHomeomorphRealProjectiveSpace_base (m : ℕ) :
     PointedTruncatedSym.circleHomeomorphRealProjectiveSpace m (PointedTruncatedSym.base 1 m) =
       _root_.TauCeti.RealProjectiveSpace.mk m (signedStepUnitMoment fun _ ↦ (-1 : ℝ)) := by
   simp [PointedTruncatedSym.circleHomeomorphRealProjectiveSpace_def]
+
 /-- Mostovoy's circle theorem for unpointed even-degree `AddCircle T` (`T > 0`): canonical
 homeomorphism `TruncatedSym (AddCircle T) (2 * k) ≃ₜ TauCeti.RealProjectiveSpace (2 * k)`. -/
 noncomputable def TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace {T : ℝ}
@@ -685,6 +729,7 @@ noncomputable def TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace {T : �
     TruncatedSym (AddCircle T) (2 * k) ≃ₜ _root_.TauCeti.RealProjectiveSpace (2 * k) :=
   (TruncatedSym.evenHomeomorphPointed (AddCircle T) 0 k).trans
     (PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := T) (2 * k))
+
 /-- Definitional unfolding of `TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace`. -/
 theorem TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace_def {T : ℝ}
     [Fact (0 < T)] (k : ℕ) :
@@ -692,23 +737,27 @@ theorem TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace_def {T : ℝ}
       (TruncatedSym.evenHomeomorphPointed (AddCircle T) 0 k).trans
         (PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := T) (2 * k)) := by
   rfl
+
 @[simp] theorem TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace_mk {T : ℝ}
     [Fact (0 < T)] (k : ℕ) (f : Fin (2 * k) → AddCircle T) :
     TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace (T := T) k (TruncatedSym.mk f) =
       PointedTruncatedSym.addCircleHomeomorphRealProjectiveSpace (T := T) (2 * k)
         (PointedTruncatedSym.mk 0 f) := by
   simp [TruncatedSym.addCircleEvenHomeomorphRealProjectiveSpace_def]
+
 /-- Mostovoy's circle theorem for unpointed even-degree `Circle`: canonical homeomorphism
 `TruncatedSym Circle (2 * k) ≃ₜ TauCeti.RealProjectiveSpace (2 * k)`. -/
 noncomputable def TruncatedSym.circleEvenHomeomorphRealProjectiveSpace (k : ℕ) :
     TruncatedSym Circle (2 * k) ≃ₜ _root_.TauCeti.RealProjectiveSpace (2 * k) :=
   (TruncatedSym.evenHomeomorphPointed Circle 1 k).trans
     (PointedTruncatedSym.circleHomeomorphRealProjectiveSpace (2 * k))
+
 /-- Definitional unfolding of `TruncatedSym.circleEvenHomeomorphRealProjectiveSpace`. -/
 theorem TruncatedSym.circleEvenHomeomorphRealProjectiveSpace_def (k : ℕ) :
     TruncatedSym.circleEvenHomeomorphRealProjectiveSpace k =
       (TruncatedSym.evenHomeomorphPointed Circle 1 k).trans
         (PointedTruncatedSym.circleHomeomorphRealProjectiveSpace (2 * k)) := by rfl
+
 @[simp] theorem TruncatedSym.circleEvenHomeomorphRealProjectiveSpace_mk (k : ℕ)
     (f : Fin (2 * k) → Circle) :
     TruncatedSym.circleEvenHomeomorphRealProjectiveSpace k (TruncatedSym.mk f) =
@@ -748,6 +797,7 @@ private lemma exists_preimage_homotopyRel_singleton {α β : Type*} [Topological
       rw [Set.mem_singleton_iff] at hy; subst hy
       change eU.symm (H₀ (t, ⟨e a₀, ha₀⟩)) = ⟨a₀, hxU⟩
       rw [H₀.eq_fst t (Set.mem_singleton _)]; exact Subtype.ext (e.symm_apply_apply _) }⟩⟩
+
 /-- Every point `x₀ : TauCeti.RealProjectiveSpace n` admits an open neighborhood `U` that
 strongly deformation retracts onto `{x₀}`. -/
 theorem RealProjectiveSpace.exists_open_homotopyRel_singleton (n : ℕ)
@@ -861,6 +911,7 @@ theorem RealProjectiveSpace.exists_open_homotopyRel_singleton (n : ℕ)
       rw [Set.mem_singleton_iff] at hy; subst hy
       change e (H_V (t, e.symm ⟨_root_.TauCeti.RealProjectiveSpace.mk n v₀, hxU⟩)) = _
       rw [he_symm, H_V.eq_fst t (Set.mem_singleton _)]; rfl }⟩⟩
+
 /-- High-degree cohomology vanishing for wedge sums of projective spaces and contractible spaces
 over any commutative ring `R` with `(2 : R) = 0`. -/
 theorem WedgeSum.isZero_singularCohomology_projective_or_contractible
@@ -904,6 +955,7 @@ theorem WedgeSum.isZero_singularCohomology_projective_or_contractible
   refine IsZero.of_iso ?_ eqv.toModuleIso
   rw [ModuleCat.isZero_iff_subsingleton]; refine ⟨fun _ _ ↦ funext fun j ↦ ?_⟩
   have := ModuleCat.isZero_iff_subsingleton.mp (hfactor j); exact Subsingleton.elim _ _
+
 /-- Specialization of `PaperLib.WedgeSum.isZero_singularCohomology_projective_or_contractible` to
 `ZMod 2`. -/
 theorem WedgeSum.isZero_singularCohomology_projective_or_contractible_zmod2
@@ -925,12 +977,15 @@ section Witnesses
 private lemma nontrivial_circle : Nontrivial Circle :=
   ⟨⟨1, -1, fun h ↦ by
     have := congrArg (fun z : Circle ↦ (z : ℂ).re) h; norm_num at this⟩⟩
+
 /-- Non-vacuity witness: `PointedTruncatedSym Circle 1 1` is nontrivial. -/
 theorem PointedTruncatedSym.nontrivial_circle_one :
     Nontrivial (PointedTruncatedSym Circle 1 1) := by have := nontrivial_circle; infer_instance
+
 /-- Non-vacuity witness: `TruncatedSym Circle 2` is nontrivial. -/
 theorem TruncatedSym.nontrivial_circle_two :
     Nontrivial (TruncatedSym Circle 2) := by have := nontrivial_circle; infer_instance
+
 /-- Sharpness witness for `M < d` in `isZero_singularCohomology_projective_or_contractible_zmod2`:
 for a one-point wedge of `RealProjectiveSpace M`, degree `d = M` has nontrivial mod-2 cohomology. -/
 theorem WedgeSum.nontrivial_singularCohomology_zmod2_wedge_realProjectiveSpace (M : ℕ)

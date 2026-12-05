@@ -93,33 +93,46 @@ namespace KotheSequenceMatrix
 variable {J : Type*} [Preorder J] [Nonempty J]
 
 instance instCoeFun : CoeFun (KotheSequenceMatrix J) (fun _ ↦ J → ℕ → ℝ) := ⟨entry⟩
+
 @[simp] theorem coe_mk (e : J → ℕ → ℝ) (hpos : ∀ j n, 0 < e j n)
     (hmono : ∀ {j k} (_ : j ≤ k) (n : ℕ), e j n ≤ e k n) (j : J) (n : ℕ) :
     (⟨e, hpos, hmono⟩ : KotheSequenceMatrix J) j n = e j n := by rfl
+
 theorem entry_pos (A : KotheSequenceMatrix J) (j : J) (n : ℕ) : 0 < A.entry j n := A.pos j n
+
 theorem entry_nonneg (A : KotheSequenceMatrix J) (j : J) (n : ℕ) : 0 ≤ A.entry j n := (A.pos j n).le
+
 theorem entry_ne_zero (A : KotheSequenceMatrix J) (j : J) (n : ℕ) : A.entry j n ≠ 0 :=
     (A.pos j n).ne'
+
 theorem entry_mono (A : KotheSequenceMatrix J) {j k : J} (h : j ≤ k) (n : ℕ) :
     A.entry j n ≤ A.entry k n := A.monotone h n
 
 /-- Weight ratio `A.entry j n / A.entry k n` governing connecting maps from index `k` to `j`. -/
 noncomputable def ratio (A : KotheSequenceMatrix J) (j k : J) (n : ℕ) : ℝ :=
   A.entry j n / A.entry k n
+
 theorem ratio_def (A : KotheSequenceMatrix J) (j k : J) :
     A.ratio j k = fun n : ℕ ↦ A.entry j n / A.entry k n := by rfl
+
 @[simp, grind =] theorem ratio_apply (A : KotheSequenceMatrix J) (j k : J) (n : ℕ) :
     A.ratio j k n = A.entry j n / A.entry k n := by rfl
+
 theorem ratio_pos (A : KotheSequenceMatrix J) (j k : J) (n : ℕ) : 0 < A.ratio j k n :=
   div_pos (A.pos j n) (A.pos k n)
+
 theorem ratio_nonneg (A : KotheSequenceMatrix J) (j k : J) (n : ℕ) : 0 ≤ A.ratio j k n :=
   (A.ratio_pos j k n).le
+
 theorem ratio_le_one (A : KotheSequenceMatrix J) {j k : J} (h : j ≤ k) (n : ℕ) :
     A.ratio j k n ≤ 1 := (div_le_one (A.pos k n)).mpr (A.monotone h n)
+
 theorem ratio_self (A : KotheSequenceMatrix J) (j : J) (n : ℕ) : A.ratio j j n = 1 :=
   div_self (A.entry_ne_zero j n)
+
 theorem ratio_mul_entry (A : KotheSequenceMatrix J) (j k : J) (n : ℕ) :
     A.ratio j k n * A.entry k n = A.entry j n := div_mul_cancel₀ (A.entry j n) (A.entry_ne_zero k n)
+
 theorem ratio_mul_ratio (A : KotheSequenceMatrix J) (j k m : J) (n : ℕ) :
     A.ratio j k n * A.ratio k m n = A.ratio j m n := by
   simp only [ratio_apply]; exact div_mul_div_cancel₀ (A.entry_ne_zero k n)
@@ -130,8 +143,10 @@ noncomputable def ratioLpInfty (𝕜 : Type*) [RCLike 𝕜] (A : KotheSequenceMa
   ⟨fun n ↦ ((A.ratio j k n : ℝ) : 𝕜), memℓp_infty ⟨1, by
     rintro _ ⟨n, rfl⟩; dsimp only
     rw [RCLike.norm_ofReal, abs_of_nonneg (A.ratio_nonneg j k n)]; exact A.ratio_le_one hjk n⟩⟩
+
 @[simp, grind =] theorem ratioLpInfty_apply (𝕜 : Type*) [RCLike 𝕜] (A : KotheSequenceMatrix J)
     {j k : J} (hjk : j ≤ k) (n : ℕ) : A.ratioLpInfty 𝕜 hjk n = ((A.ratio j k n : ℝ) : 𝕜) := by rfl
+
 theorem norm_ratioLpInfty_le_one (𝕜 : Type*) [RCLike 𝕜] (A : KotheSequenceMatrix J)
     {j k : J} (hjk : j ≤ k) : ‖A.ratioLpInfty 𝕜 hjk‖ ≤ 1 :=
   lp.norm_le_of_forall_le zero_le_one fun n ↦ by
@@ -142,8 +157,10 @@ theorem norm_ratioLpInfty_le_one (𝕜 : Type*) [RCLike 𝕜] (A : KotheSequence
 every weight row `k` is dominated by a higher row `m ≥ k` with summable ratio sequence. -/
 def IsGrothendieckPietsch (A : KotheSequenceMatrix J) : Prop :=
   ∀ k : J, ∃ m : J, k ≤ m ∧ Summable (fun n : ℕ ↦ A.entry k n / A.entry m n)
+
 theorem isGrothendieckPietsch_def (A : KotheSequenceMatrix J) : A.IsGrothendieckPietsch =
     (∀ k : J, ∃ m : J, k ≤ m ∧ Summable (fun n : ℕ ↦ A.entry k n / A.entry m n)) := by rfl
+
 @[grind =] theorem isGrothendieckPietsch_iff (A : KotheSequenceMatrix J) :
     A.IsGrothendieckPietsch ↔
       ∀ k : J, ∃ m : J, k ≤ m ∧ Summable (fun n : ℕ ↦ A.entry k n / A.entry m n) := by rfl
@@ -201,39 +218,56 @@ namespace KotheL1Space
 variable {𝕜 J : Type*} [RCLike 𝕜] [Preorder J] [Nonempty J] {A : KotheSequenceMatrix J}
 
 instance instCoeFun : CoeFun (KotheL1Space 𝕜 A) (fun _ ↦ ℕ → 𝕜) := ⟨KotheL1Space.toFun⟩
+
 @[simp] theorem coe_mk (f : ℕ → 𝕜) (hf) : ⇑(KotheL1Space.mk f hf : KotheL1Space 𝕜 A) = f := by rfl
+
 @[ext] theorem ext {x y : KotheL1Space 𝕜 A} (h : ∀ n : ℕ, x n = y n) : x = y := by
   cases x; cases y; congr 1; exact funext h
+
 theorem summable_weighted (x : KotheL1Space 𝕜 A) (j : J) :
     Summable (fun n : ℕ ↦ ‖x n‖ * A.entry j n) := x.mem' j
+
 instance instZero : Zero (KotheL1Space 𝕜 A) := ⟨⟨0, fun _ ↦ by simp⟩⟩
+
 instance instInhabited : Inhabited (KotheL1Space 𝕜 A) := ⟨0⟩
+
 @[simp, grind =] theorem coe_zero (n : ℕ) : (0 : KotheL1Space 𝕜 A) n = 0 := by rfl
+
 instance instAdd : Add (KotheL1Space 𝕜 A) := ⟨fun x y ↦ ⟨x + y, fun j ↦ Summable.of_nonneg_of_le
   (fun n ↦ mul_nonneg (norm_nonneg _) (A.entry_nonneg j n)) (fun n ↦ (mul_le_mul_of_nonneg_right
     (norm_add_le _ _) (A.entry_nonneg j n)).trans_eq (add_mul _ _ _)) ((x.mem' j).add (y.mem' j))⟩⟩
+
 @[simp, grind =] theorem coe_add (x y : KotheL1Space 𝕜 A) (n : ℕ) : (x + y) n = x n + y n := by rfl
+
 instance instNeg : Neg (KotheL1Space 𝕜 A) :=
   ⟨fun x ↦ ⟨-x, fun j ↦ by simpa only [Pi.neg_apply, norm_neg] using x.mem' j⟩⟩
+
 @[simp, grind =] theorem coe_neg (x : KotheL1Space 𝕜 A) (n : ℕ) : (-x) n = -x n := by rfl
+
 instance instSub : Sub (KotheL1Space 𝕜 A) := ⟨fun x y ↦ ⟨x - y, fun j ↦ Summable.of_nonneg_of_le
   (fun n ↦ mul_nonneg (norm_nonneg _) (A.entry_nonneg j n)) (fun n ↦ (mul_le_mul_of_nonneg_right
     (norm_sub_le _ _) (A.entry_nonneg j n)).trans_eq (add_mul _ _ _)) ((x.mem' j).add (y.mem' j))⟩⟩
+
 @[simp, grind =] theorem coe_sub (x y : KotheL1Space 𝕜 A) (n : ℕ) : (x - y) n = x n - y n := by rfl
+
 instance instSMul {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜] :
     SMul R (KotheL1Space 𝕜 A) :=
   ⟨fun r x ↦ ⟨fun n ↦ r • x n, fun j ↦ ((x.mem' j).mul_left ‖r • (1 : 𝕜)‖).congr fun n ↦ by
     rw [show r • x n = (r • (1 : 𝕜)) * x n by rw [smul_mul_assoc, one_mul], norm_mul, mul_assoc]⟩⟩
+
 @[simp, grind =] theorem coe_smul {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜]
     (r : R) (x : KotheL1Space 𝕜 A) (n : ℕ) : (r • x) n = r • x n := by rfl
+
 instance instAddCommGroup : AddCommGroup (KotheL1Space 𝕜 A) :=
   Function.Injective.addCommGroup (fun x : KotheL1Space 𝕜 A ↦ (x : ℕ → 𝕜))
     (fun _ _ h ↦ ext (congrFun h)) (by rfl) (fun _ _ ↦ by rfl) (fun _ ↦ by rfl)
     (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 instance instModule {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜] :
     Module R (KotheL1Space 𝕜 A) :=
   Function.Injective.module R ⟨⟨fun x : KotheL1Space 𝕜 A ↦ (x : ℕ → 𝕜), by rfl⟩, fun _ _ ↦ by rfl⟩
     (fun _ _ h ↦ ext (congrFun h)) (fun _ _ ↦ by rfl)
+
 instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [SMul R₁ R₂]
     [Module R₁ 𝕜] [Module R₂ 𝕜] [IsScalarTower R₁ 𝕜 𝕜] [IsScalarTower R₂ 𝕜 𝕜]
     [IsScalarTower R₁ R₂ 𝕜] : IsScalarTower R₁ R₂ (KotheL1Space 𝕜 A) where
@@ -249,6 +283,7 @@ noncomputable def toLp1 (j : J) : KotheL1Space 𝕜 A →ₗ[𝕜] lp (fun _ : �
   map_add' _ _ := by ext n; exact mul_add _ _ _
   map_smul' _ _ := by
     ext n; simp only [coe_smul, smul_eq_mul, lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem toLp1_apply (j : J) (x : KotheL1Space 𝕜 A) (n : ℕ) :
     toLp1 𝕜 A j x n = (A.entry j n : 𝕜) * x n := by rfl
 
@@ -258,11 +293,13 @@ noncomputable def toPiLp1 : KotheL1Space 𝕜 A →ₗ[𝕜] (J → lp (fun _ : 
   toFun x j := toLp1 𝕜 A j x
   map_add' x y := funext fun j ↦ (toLp1 𝕜 A j).map_add x y
   map_smul' c x := funext fun j ↦ (toLp1 𝕜 A j).map_smul c x
+
 @[simp, grind =] theorem toPiLp1_apply (x : KotheL1Space 𝕜 A) (j : J) :
     toPiLp1 𝕜 A x j = toLp1 𝕜 A j x := by rfl
 
 noncomputable instance instUniformSpace : UniformSpace (KotheL1Space 𝕜 A) :=
   UniformSpace.comap (toPiLp1 𝕜 A) inferInstance
+
 instance instIsUniformAddGroup : IsUniformAddGroup (KotheL1Space 𝕜 A) :=
   IsUniformAddGroup.comap (toPiLp1 𝕜 A).toAddMonoidHom
 
@@ -270,12 +307,15 @@ variable (𝕜 A) in
 /-- The `j`-th generating `ℓ^1`-seminorm on `KotheL1Space 𝕜 A`. -/
 noncomputable def seminorm (j : J) : Seminorm 𝕜 (KotheL1Space 𝕜 A) :=
   (normSeminorm 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 1)).comp (toLp1 𝕜 A j)
+
 @[simp, grind =] theorem seminorm_apply (j : J) (x : KotheL1Space 𝕜 A) :
     seminorm 𝕜 A j x = ‖toLp1 𝕜 A j x‖ := by rfl
+
 theorem seminorm_eq_tsum (j : J) (x : KotheL1Space 𝕜 A) :
     seminorm 𝕜 A j x = ∑' n : ℕ, ‖x n‖ * A.entry j n := by
   rw [seminorm_apply, ← (lp.hasSum_norm_one (toLp1 𝕜 A j x)).tsum_eq]; congr 1; ext n
   rw [toLp1_apply, norm_mul, RCLike.norm_ofReal, abs_of_nonneg (A.entry_nonneg j n), mul_comm]
+
 theorem norm_mul_entry_le_seminorm (j : J) (x : KotheL1Space 𝕜 A) (n : ℕ) :
     ‖x n‖ * A.entry j n ≤ seminorm 𝕜 A j x := by
   rw [seminorm_eq_tsum]
@@ -287,6 +327,7 @@ theorem withSeminorms : WithSeminorms (seminorm 𝕜 A) := by
     fun _ ↦ norm_withSeminorms 𝕜 (lp (fun _ : ℕ ↦ 𝕜) 1)
   convert (toPiLp1 𝕜 A).withSeminorms_induced (hpi.congr_equiv (Equiv.sigmaPUnit J).symm) using 1
   ext j x; simp [seminorm_apply, SeminormFamily.comp_apply, SeminormFamily.sigma]
+
 variable (𝕜 A) in
 theorem monotone_seminorm : Monotone (seminorm 𝕜 A) := fun _ _ hjk x ↦ by
   rw [seminorm_eq_tsum, seminorm_eq_tsum]
@@ -295,12 +336,16 @@ theorem monotone_seminorm : Monotone (seminorm 𝕜 A) := fun _ _ hjk x ↦ by
 
 instance instContinuousSMul : ContinuousSMul 𝕜 (KotheL1Space 𝕜 A) :=
   (withSeminorms 𝕜 A).continuousSMul
+
 instance instContinuousSMulReal : ContinuousSMul ℝ (KotheL1Space 𝕜 A) :=
   IsScalarTower.continuousSMul 𝕜
+
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (KotheL1Space 𝕜 A) :=
   (withSeminorms 𝕜 A).toLocallyConvexSpace
+
 instance instPolynormableSpace : PolynormableSpace 𝕜 (KotheL1Space 𝕜 A) :=
   (withSeminorms 𝕜 A).toPolynormableSpace
+
 instance instT2Space : T2Space (KotheL1Space 𝕜 A) :=
   weighted_t2Space (A := A) (fun x : KotheL1Space 𝕜 A ↦ (x : ℕ → 𝕜))
     (fun _ _ h ↦ ext (congrFun h)) (toPiLp1 𝕜 A) ⟨rfl⟩ fun _ _ _ ↦ rfl
@@ -327,12 +372,15 @@ def single (n : ℕ) (c : 𝕜) : KotheL1Space 𝕜 A where
   toFun m := if m = n then c else 0
   mem' _ := summable_of_ne_finset_zero (s := {n}) fun _ hm ↦ by
     simp [Finset.mem_singleton.not.mp hm]
+
 @[simp, grind =] theorem single_apply (n m : ℕ) (c : 𝕜) :
     single 𝕜 A n c m = if m = n then c else 0 := by rfl
+
 theorem seminorm_single (j : J) (n : ℕ) (c : 𝕜) :
     seminorm 𝕜 A j (single 𝕜 A n c) = ‖c‖ * A.entry j n := by
   rw [seminorm_eq_tsum, tsum_eq_single n]; · simp
   · intro _ hm; simp [hm]
+
 instance instNontrivial : Nontrivial (KotheL1Space 𝕜 A) :=
   ⟨⟨single 𝕜 A 0 1, 0, fun h ↦ by
     have := congrArg (fun x : KotheL1Space 𝕜 A ↦ x 0) h; simp at this⟩⟩
@@ -346,46 +394,62 @@ namespace KotheLInftySpace
 variable {𝕜 J : Type*} [RCLike 𝕜] [Preorder J] [Nonempty J] {A : KotheSequenceMatrix J}
 
 instance instCoeFun : CoeFun (KotheLInftySpace 𝕜 A) (fun _ ↦ ℕ → 𝕜) := ⟨KotheLInftySpace.toFun⟩
+
 @[simp] theorem coe_mk (f : ℕ → 𝕜) (hf) :
     ⇑(KotheLInftySpace.mk f hf : KotheLInftySpace 𝕜 A) = f := by rfl
+
 @[ext] theorem ext {x y : KotheLInftySpace 𝕜 A} (h : ∀ n : ℕ, x n = y n) : x = y := by
   cases x; cases y; congr 1; exact funext h
+
 instance instZero : Zero (KotheLInftySpace 𝕜 A) := ⟨⟨0, fun _ ↦ ⟨0, by rintro _ ⟨_, rfl⟩; simp⟩⟩⟩
+
 instance instInhabited : Inhabited (KotheLInftySpace 𝕜 A) := ⟨0⟩
+
 @[simp, grind =] theorem coe_zero (n : ℕ) : (0 : KotheLInftySpace 𝕜 A) n = 0 := by rfl
+
 instance instAdd : Add (KotheLInftySpace 𝕜 A) := ⟨fun x y ↦ ⟨x + y, fun j ↦ by
   obtain ⟨Cx, hCx⟩ := x.mem' j; obtain ⟨Cy, hCy⟩ := y.mem' j; refine ⟨Cx + Cy, ?_⟩
   rintro _ ⟨n, rfl⟩; exact ((mul_le_mul_of_nonneg_right (norm_add_le _ _)
     (A.entry_nonneg j n)).trans_eq (add_mul _ _ _)).trans (add_le_add (hCx ⟨n, rfl⟩) (hCy ⟨n,
       rfl⟩))⟩⟩
+
 @[simp, grind =] theorem coe_add (x y : KotheLInftySpace 𝕜 A) (n : ℕ) :
     (x + y) n = x n + y n := by rfl
+
 instance instNeg : Neg (KotheLInftySpace 𝕜 A) :=
   ⟨fun x ↦ ⟨-x, fun j ↦ by simpa only [Pi.neg_apply, norm_neg] using x.mem' j⟩⟩
+
 @[simp, grind =] theorem coe_neg (x : KotheLInftySpace 𝕜 A) (n : ℕ) : (-x) n = -x n := by rfl
+
 instance instSub : Sub (KotheLInftySpace 𝕜 A) := ⟨fun x y ↦ ⟨x - y, fun j ↦ by
   obtain ⟨Cx, hCx⟩ := x.mem' j; obtain ⟨Cy, hCy⟩ := y.mem' j; refine ⟨Cx + Cy, ?_⟩
   rintro _ ⟨n, rfl⟩; exact ((mul_le_mul_of_nonneg_right (norm_sub_le _ _)
     (A.entry_nonneg j n)).trans_eq (add_mul _ _ _)).trans (add_le_add (hCx ⟨n, rfl⟩) (hCy ⟨n,
       rfl⟩))⟩⟩
+
 @[simp, grind =] theorem coe_sub (x y : KotheLInftySpace 𝕜 A) (n : ℕ) :
     (x - y) n = x n - y n := by rfl
+
 instance instSMul {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜] :
     SMul R (KotheLInftySpace 𝕜 A) := ⟨fun r x ↦ ⟨fun n ↦ r • x n, fun j ↦ by
   obtain ⟨C, hC⟩ := x.mem' j; refine ⟨‖r • (1 : 𝕜)‖ * C, ?_⟩; rintro _ ⟨n, rfl⟩; dsimp only
   rw [show r • x n = (r • (1 : 𝕜)) * x n by rw [smul_mul_assoc, one_mul], norm_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left (hC ⟨n, rfl⟩) (norm_nonneg _)⟩⟩
+
 @[simp, grind =] theorem coe_smul {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜]
     (r : R) (x : KotheLInftySpace 𝕜 A) (n : ℕ) : (r • x) n = r • x n := by rfl
+
 instance instAddCommGroup : AddCommGroup (KotheLInftySpace 𝕜 A) :=
   Function.Injective.addCommGroup (fun x : KotheLInftySpace 𝕜 A ↦ (x : ℕ → 𝕜))
     (fun _ _ h ↦ ext (congrFun h)) (by rfl) (fun _ _ ↦ by rfl) (fun _ ↦ by rfl)
     (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl) (fun _ _ ↦ by rfl)
+
 instance instModule {R : Type*} [Semiring R] [Module R 𝕜] [IsScalarTower R 𝕜 𝕜] :
     Module R (KotheLInftySpace 𝕜 A) :=
   Function.Injective.module R
     ⟨⟨fun x : KotheLInftySpace 𝕜 A ↦ (x : ℕ → 𝕜), by rfl⟩, fun _ _ ↦ by rfl⟩
     (fun _ _ h ↦ ext (congrFun h)) (fun _ _ ↦ by rfl)
+
 instance instIsScalarTower {R₁ R₂ : Type*} [Semiring R₁] [Semiring R₂] [SMul R₁ R₂]
     [Module R₁ 𝕜] [Module R₂ 𝕜] [IsScalarTower R₁ 𝕜 𝕜] [IsScalarTower R₂ 𝕜 𝕜]
     [IsScalarTower R₁ R₂ 𝕜] : IsScalarTower R₁ R₂ (KotheLInftySpace 𝕜 A) where
@@ -401,6 +465,7 @@ noncomputable def toLpInfty (j : J) : KotheLInftySpace 𝕜 A →ₗ[𝕜] lp (f
   map_add' _ _ := by ext n; exact mul_add _ _ _
   map_smul' _ _ := by
     ext n; simp only [coe_smul, smul_eq_mul, lp.coeFn_smul, Pi.smul_apply, RingHom.id_apply]; ring
+
 @[simp, grind =] theorem toLpInfty_apply (j : J) (x : KotheLInftySpace 𝕜 A) (n : ℕ) :
     toLpInfty 𝕜 A j x n = (A.entry j n : 𝕜) * x n := by rfl
 
@@ -410,11 +475,13 @@ noncomputable def toPiLpInfty : KotheLInftySpace 𝕜 A →ₗ[𝕜] (J → lp (
   toFun x j := toLpInfty 𝕜 A j x
   map_add' x y := funext fun j ↦ (toLpInfty 𝕜 A j).map_add x y
   map_smul' c x := funext fun j ↦ (toLpInfty 𝕜 A j).map_smul c x
+
 @[simp, grind =] theorem toPiLpInfty_apply (x : KotheLInftySpace 𝕜 A) (j : J) :
     toPiLpInfty 𝕜 A x j = toLpInfty 𝕜 A j x := by rfl
 
 noncomputable instance instUniformSpace : UniformSpace (KotheLInftySpace 𝕜 A) :=
   UniformSpace.comap (toPiLpInfty 𝕜 A) inferInstance
+
 instance instIsUniformAddGroup : IsUniformAddGroup (KotheLInftySpace 𝕜 A) :=
   IsUniformAddGroup.comap (toPiLpInfty 𝕜 A).toAddMonoidHom
 
@@ -422,12 +489,15 @@ variable (𝕜 A) in
 /-- The `j`-th generating `ℓ^∞`-seminorm on `KotheLInftySpace 𝕜 A`. -/
 noncomputable def seminorm (j : J) : Seminorm 𝕜 (KotheLInftySpace 𝕜 A) :=
   (normSeminorm 𝕜 (lp (fun _ : ℕ ↦ 𝕜) ∞)).comp (toLpInfty 𝕜 A j)
+
 @[simp, grind =] theorem seminorm_apply (j : J) (x : KotheLInftySpace 𝕜 A) :
     seminorm 𝕜 A j x = ‖toLpInfty 𝕜 A j x‖ := by rfl
+
 theorem seminorm_eq_iSup (j : J) (x : KotheLInftySpace 𝕜 A) :
     seminorm 𝕜 A j x = ⨆ n : ℕ, ‖x n‖ * A.entry j n := by
   rw [seminorm_apply, lp.norm_eq_ciSup]; congr 1; ext n
   rw [toLpInfty_apply, norm_mul, RCLike.norm_ofReal, abs_of_nonneg (A.entry_nonneg j n), mul_comm]
+
 theorem norm_mul_entry_le_seminorm (j : J) (x : KotheLInftySpace 𝕜 A) (n : ℕ) :
     ‖x n‖ * A.entry j n ≤ seminorm 𝕜 A j x := by
   rw [seminorm_eq_iSup]; exact le_ciSup (x.mem' j) n
@@ -438,6 +508,7 @@ theorem withSeminorms : WithSeminorms (seminorm 𝕜 A) := by
     fun _ ↦ norm_withSeminorms 𝕜 (lp (fun _ : ℕ ↦ 𝕜) ∞)).congr_equiv (Equiv.sigmaPUnit J).symm
   convert (toPiLpInfty 𝕜 A).withSeminorms_induced hpi using 1
   ext j x; simp [seminorm_apply, SeminormFamily.comp_apply, SeminormFamily.sigma]
+
 variable (𝕜 A) in
 theorem monotone_seminorm : Monotone (seminorm 𝕜 A) := fun _ _ hjk x ↦ by
   rw [seminorm_eq_iSup, seminorm_eq_iSup]
@@ -445,12 +516,16 @@ theorem monotone_seminorm : Monotone (seminorm 𝕜 A) := fun _ _ hjk x ↦ by
 
 instance instContinuousSMul : ContinuousSMul 𝕜 (KotheLInftySpace 𝕜 A) :=
   (withSeminorms 𝕜 A).continuousSMul
+
 instance instContinuousSMulReal : ContinuousSMul ℝ (KotheLInftySpace 𝕜 A) :=
   IsScalarTower.continuousSMul 𝕜
+
 instance instLocallyConvexSpace : LocallyConvexSpace ℝ (KotheLInftySpace 𝕜 A) :=
   (withSeminorms 𝕜 A).toLocallyConvexSpace
+
 instance instPolynormableSpace : PolynormableSpace 𝕜 (KotheLInftySpace 𝕜 A) :=
   (withSeminorms 𝕜 A).toPolynormableSpace
+
 instance instT2Space : T2Space (KotheLInftySpace 𝕜 A) :=
   weighted_t2Space (A := A) (fun x : KotheLInftySpace 𝕜 A ↦ (x : ℕ → 𝕜))
     (fun _ _ h ↦ ext (congrFun h)) (toPiLpInfty 𝕜 A) ⟨rfl⟩ fun _ _ _ ↦ rfl
@@ -533,18 +608,23 @@ variable (𝕜 A) in
 /-- The `j`-th generating supremum seminorm on `KotheC0Space 𝕜 A`. -/
 noncomputable def seminorm (j : J) : Seminorm 𝕜 (KotheC0Space 𝕜 A) :=
   (KotheLInftySpace.seminorm 𝕜 A j).comp (kotheC0Submodule 𝕜 A).subtype
+
 @[simp, grind =] theorem seminorm_apply (j : J) (x : KotheC0Space 𝕜 A) :
     seminorm 𝕜 A j x = KotheLInftySpace.seminorm 𝕜 A j x.1 := by rfl
+
 theorem seminorm_eq_iSup (j : J) (x : KotheC0Space 𝕜 A) :
     seminorm 𝕜 A j x = ⨆ n : ℕ, ‖x.1 n‖ * A.entry j n := KotheLInftySpace.seminorm_eq_iSup j x.1
 
 variable (𝕜 A)
 theorem withSeminorms : WithSeminorms (seminorm 𝕜 A) :=
   (kotheC0Submodule 𝕜 A).subtype.withSeminorms_induced (KotheLInftySpace.withSeminorms 𝕜 A)
+
 theorem polynormableSpace : PolynormableSpace 𝕜 (KotheC0Space 𝕜 A) :=
   (withSeminorms 𝕜 A).toPolynormableSpace
+
 theorem completeSpace : CompleteSpace (KotheC0Space 𝕜 A) :=
     (isClosed_submodule 𝕜 A).completeSpace_coe
+
 theorem isFrechetSpace [Countable J] : IsFrechetSpace 𝕜 (KotheC0Space 𝕜 A) :=
   IsFrechetSpace.submodule_of_isClosed (isClosed_submodule 𝕜 A)
 
@@ -559,6 +639,7 @@ variable (𝕜 : Type*) [RCLike 𝕜] {J : Type*} [Preorder J] [Nonempty J]
 /-- Canonical continuous linear inclusion `λ^0(A) →L[𝕜] λ^∞(A)`. -/
 noncomputable def kotheC0ToLInfty (A : KotheSequenceMatrix J) :
     KotheC0Space 𝕜 A →L[𝕜] KotheLInftySpace 𝕜 A := (kotheC0Submodule 𝕜 A).subtypeL
+
 @[simp, grind =] theorem kotheC0ToLInfty_apply (A : KotheSequenceMatrix J)
     (x : KotheC0Space 𝕜 A) (n : ℕ) : kotheC0ToLInfty 𝕜 A x n = x.1 n := by rfl
 
@@ -576,6 +657,7 @@ noncomputable def kotheL1ToLInfty (A : KotheSequenceMatrix J) :
         simp only [Finset.sup_singleton, Seminorm.comp_apply, one_smul]
         rw [KotheLInftySpace.seminorm_eq_iSup]
         exact ciSup_le fun n ↦ KotheL1Space.norm_mul_entry_le_seminorm j x n⟩ }
+
 @[simp, grind =] theorem kotheL1ToLInfty_apply (A : KotheSequenceMatrix J)
     (x : KotheL1Space 𝕜 A) (n : ℕ) : kotheL1ToLInfty 𝕜 A x n = x n := by rfl
 
@@ -585,6 +667,7 @@ noncomputable def kotheL1ToC0 (A : KotheSequenceMatrix J) :
   (kotheL1ToLInfty 𝕜 A).codRestrict (kotheC0Submodule 𝕜 A) fun x ↦
     (KotheC0Space.mem_submodule_iff _).mpr fun j ↦ by
       rw [← Nat.cofinite_eq_atTop]; exact (x.mem' j).tendsto_cofinite_zero
+
 @[simp, grind =] theorem kotheL1ToC0_apply (A : KotheSequenceMatrix J)
     (x : KotheL1Space 𝕜 A) (n : ℕ) : (kotheL1ToC0 𝕜 A x).1 n = x n := by rfl
 
@@ -785,6 +868,7 @@ private theorem localLinking_eq_conj_diagonal (A : KotheSequenceMatrix J) {k m :
   ContinuousLinearMap.ext fun y ↦ by
     simpa using congrArg (KotheL1Space.localCompletionEquivLp1 𝕜 A k).symm
       (DFunLike.congr_fun (KotheL1Space.localLinking_conjugate_diagonal 𝕜 A hkm) y)
+
 private theorem diagonal_eq_conj_localLinking (A : KotheSequenceMatrix J) {k m : J} (hkm : k ≤ m) :
     lp.diagonalCLM (p := 1) (A.ratioLpInfty 𝕜 hkm) =
       (KotheL1Space.localCompletionEquivLp1 𝕜 A k).toLinearIsometry.toContinuousLinearMap ∘L
@@ -913,6 +997,7 @@ noncomputable def KotheL1Space.equivLInftyOfGrothendieckPietsch {A : KotheSequen
       simp only [Finset.sup_singleton, Seminorm.comp_apply, KotheL1Space.seminorm_eq_tsum]
       exact (((invLin x).mem' k).tsum_le_tsum (hpt x k m) (hsum.mul_left _)).trans_eq
         (by rw [tsum_mul_left, mul_comm]; rfl) }
+
 @[simp, grind =] theorem KotheL1Space.equivLInftyOfGrothendieckPietsch_apply
     {A : KotheSequenceMatrix J} (hgp : A.IsGrothendieckPietsch) (x : KotheL1Space 𝕜 A) (n : ℕ) :
     KotheL1Space.equivLInftyOfGrothendieckPietsch 𝕜 hgp x n = x n := by rfl
@@ -928,6 +1013,7 @@ noncomputable def KotheL1Space.equivC0OfGrothendieckPietsch {A : KotheSequenceMa
       (LinearMap.ext fun _ ↦ KotheL1Space.ext fun _ ↦ rfl)
     continuous_toFun := (kotheL1ToC0 𝕜 A).continuous
     continuous_invFun := invCLM.continuous }
+
 @[simp, grind =] theorem KotheL1Space.equivC0OfGrothendieckPietsch_apply
     {A : KotheSequenceMatrix J} (hgp : A.IsGrothendieckPietsch) (x : KotheL1Space 𝕜 A) (n : ℕ) :
     (KotheL1Space.equivC0OfGrothendieckPietsch 𝕜 hgp x).1 n = x n := by rfl
@@ -958,15 +1044,18 @@ theorem KotheLInftySpace.isNuclearSpace_of_isGrothendieckPietsch {A : KotheSeque
   have _ := KotheL1Space.isNuclearSpace_of_isGrothendieckPietsch 𝕜 hgp
   IsNuclearSpace.of_continuousLinearEquiv
     (KotheL1Space.equivLInftyOfGrothendieckPietsch 𝕜 hgp).symm
+
 theorem KotheC0Space.isNuclearSpace_of_isGrothendieckPietsch {A : KotheSequenceMatrix J}
     (hgp : A.IsGrothendieckPietsch) : IsNuclearSpace 𝕜 (KotheC0Space 𝕜 A) :=
   have _ := KotheL1Space.isNuclearSpace_of_isGrothendieckPietsch 𝕜 hgp
   IsNuclearSpace.of_continuousLinearEquiv
     (KotheL1Space.equivC0OfGrothendieckPietsch 𝕜 hgp).symm
+
 theorem KotheL1Space.montelSpace_of_isGrothendieckPietsch {A : KotheSequenceMatrix J}
     (hgp : A.IsGrothendieckPietsch) : MontelSpace 𝕜 (KotheL1Space 𝕜 A) :=
   have _ := KotheL1Space.isNuclearSpace_of_isGrothendieckPietsch 𝕜 hgp
   montelSpace_of_isNuclearSpace 𝕜 (KotheL1Space 𝕜 A)
+
 theorem KotheL1Space.isCompact_of_isClosed_isVonNBounded {A : KotheSequenceMatrix J}
     (hgp : A.IsGrothendieckPietsch) {K : Set (KotheL1Space 𝕜 A)} (hK_closed : IsClosed K)
     (hK_bdd : Bornology.IsVonNBounded 𝕜 K) : IsCompact K :=
@@ -1030,8 +1119,10 @@ def rapidDecayMatrix : KotheSequenceMatrix ℕ where
   entry k n := ((1 : ℝ) + n) ^ k
   pos _ _ := by positivity
   monotone hkm n := pow_le_pow_right₀ (by linarith [Nat.cast_nonneg (α := ℝ) n]) hkm
+
 @[simp, grind =] theorem rapidDecayMatrix_entry (k n : ℕ) :
     rapidDecayMatrix.entry k n = ((1 : ℝ) + n) ^ k := by rfl
+
 theorem isGrothendieckPietsch_rapidDecayMatrix : rapidDecayMatrix.IsGrothendieckPietsch := by
   intro k; refine ⟨k + 2, Nat.le_add_right k 2, ?_⟩
   refine ((Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)).comp_injective
@@ -1042,7 +1133,9 @@ theorem isGrothendieckPietsch_rapidDecayMatrix : rapidDecayMatrix.IsGrothendieck
 
 /-- Standard linear exponent sequence `n ↦ (n : ℝ)` for power-series Köthe spaces. -/
 def natPowerExp : ℕ → ℝ := fun n ↦ (n : ℝ)
+
 theorem natPowerExp_def : natPowerExp = fun n : ℕ ↦ (n : ℝ) := by rfl
+
 @[simp, grind =] theorem natPowerExp_apply (n : ℕ) : natPowerExp n = (n : ℝ) := by rfl
 
 /-- Finite-type exponential power-series Köthe weight matrix `exp(-max 0 (α n) / (k + 1))`
@@ -1054,8 +1147,10 @@ noncomputable def powerSeriesDiskMatrix (α : ℕ → ℝ) : KotheSequenceMatrix
     apply Real.exp_le_exp.mpr; rw [neg_div, neg_div, neg_le_neg_iff]
     exact div_le_div_of_nonneg_left (le_max_left 0 (α n)) (by positivity)
       (by exact_mod_cast Nat.add_le_add_right hkm 1)
+
 @[simp, grind =] theorem powerSeriesDiskMatrix_entry (α : ℕ → ℝ) (k n : ℕ) :
     (powerSeriesDiskMatrix α).entry k n = Real.exp (-max 0 (α n) / ((k : ℝ) + 1)) := by rfl
+
 theorem isGrothendieckPietsch_powerSeriesDiskMatrix_nat :
     (powerSeriesDiskMatrix natPowerExp).IsGrothendieckPietsch := by
   intro k; refine ⟨k + 1, Nat.le_succ k, ?_⟩
@@ -1075,8 +1170,10 @@ noncomputable def powerSeriesEntireMatrix (α : ℕ → ℝ) : KotheSequenceMatr
   pos _ _ := Real.exp_pos _
   monotone {k m} hkm n := Real.exp_le_exp.mpr <|
     mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.add_le_add_right hkm 1) (le_max_left 0 (α n))
+
 @[simp, grind =] theorem powerSeriesEntireMatrix_entry (α : ℕ → ℝ) (k n : ℕ) :
     (powerSeriesEntireMatrix α).entry k n = Real.exp (((k : ℝ) + 1) * max 0 (α n)) := by rfl
+
 theorem isGrothendieckPietsch_powerSeriesEntireMatrix_nat :
     (powerSeriesEntireMatrix natPowerExp).IsGrothendieckPietsch := by
   intro k; refine ⟨k + 1, Nat.le_succ k, ?_⟩
@@ -1091,8 +1188,10 @@ def constOneMatrix (J : Type*) [Preorder J] [Nonempty J] : KotheSequenceMatrix J
   entry _ _ := 1
   pos _ _ := zero_lt_one
   monotone _ _ := le_rfl
+
 @[simp, grind =] theorem constOneMatrix_entry {J : Type*} [Preorder J] [Nonempty J]
     (j : J) (n : ℕ) : (constOneMatrix J).entry j n = 1 := by rfl
+
 theorem not_isGrothendieckPietsch_constOneMatrix (J : Type*) [Preorder J] [Nonempty J] :
     ¬ (constOneMatrix J).IsGrothendieckPietsch := by
   intro hgp; obtain ⟨j₀⟩ := ‹Nonempty J›; obtain ⟨m, _, hsum⟩ := hgp j₀

@@ -48,27 +48,35 @@ variable {X : Type*}
 is finite and nonempty, and $1$ otherwise. -/
 noncomputable def finMinFun (H : Set (X → ℝ)) (x : X) : ℝ := by
   classical exact if H.Finite ∧ H.Nonempty then sInf ((fun f ↦ f x) '' H) else 1
+
 theorem finMinFun_def (H : Set (X → ℝ)) (x : X) : finMinFun H x = by
     classical exact if H.Finite ∧ H.Nonempty then sInf ((fun f ↦ f x) '' H) else 1 := by rfl
+
 /-- Evaluation of `finMinFun` on a finite nonempty family of real functions. -/
 theorem finMinFun_of_finite_nonempty {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty)
     (x : X) : finMinFun H x = sInf ((fun f ↦ f x) '' H) := by
   classical simp [finMinFun_def, hfin, hne]
+
 @[simp, grind =] theorem finMinFun_empty (x : X) : finMinFun (∅ : Set (X → ℝ)) x = 1 := by
   classical simp [finMinFun_def]
+
 @[simp, grind =] theorem finMinFun_singleton (f : X → ℝ) (x : X) :
     finMinFun ({f} : Set (X → ℝ)) x = f x := by
   rw [finMinFun_of_finite_nonempty (Set.finite_singleton f) (Set.singleton_nonempty f)]; simp
+
 /-- Functional equality `finMinFun {f} = f`. -/
 theorem finMinFun_singleton_eq (f : X → ℝ) : finMinFun ({f} : Set (X → ℝ)) = f :=
   funext (finMinFun_singleton f)
+
 theorem le_finMinFun_iff {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty) {x : X} {c : ℝ} :
     c ≤ finMinFun H x ↔ ∀ f ∈ H, c ≤ f x := by
   rw [finMinFun_of_finite_nonempty hfin hne, le_csInf_iff (hfin.image _).bddBelow (hne.image _)]
   simp
+
 /-- For a finite family $H$, `finMinFun H x ≤ f x` for every $f \in H$. -/
 theorem finMinFun_le_of_mem {H : Set (X → ℝ)} (hfin : H.Finite) {f : X → ℝ} (hf : f ∈ H) (x : X) :
     finMinFun H x ≤ f x := (le_finMinFun_iff hfin ⟨f, hf⟩).mp le_rfl f hf
+
 /-- On a finite nonempty family $H$, `finMinFun H x` is attained by some $f \in H$. -/
 theorem exists_finMinFun_eq {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty) (x : X) :
     ∃ f ∈ H, finMinFun H x = f x := by
@@ -80,18 +88,22 @@ theorem exists_finMinFun_eq {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Non
       fun _ hy ↦ S.min'_le _ ((hfin.image _).mem_toFinset.mpr hy)⟩
   obtain ⟨f, hf, hfx⟩ := hleast.1
   exact ⟨f, hf, by rw [finMinFun_of_finite_nonempty hfin hne, hleast.csInf_eq]; exact hfx.symm⟩
+
 theorem lt_finMinFun_iff {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty) {x : X} {c : ℝ} :
     c < finMinFun H x ↔ ∀ f ∈ H, c < f x :=
   ⟨fun hc _ hf ↦ lt_of_lt_of_le hc (finMinFun_le_of_mem hfin hf x), fun hall ↦
     let ⟨f, hf, heq⟩ := exists_finMinFun_eq hfin hne x; heq ▸ hall f hf⟩
+
 theorem finMinFun_lt_iff {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty) {x : X} {c : ℝ} :
     finMinFun H x < c ↔ ∃ f ∈ H, f x < c := by
   rw [finMinFun_of_finite_nonempty hfin hne, csInf_lt_iff (hfin.image _).bddBelow (hne.image _)]
   simp
+
 theorem finMinFun_le_iff {H : Set (X → ℝ)} (hfin : H.Finite) (hne : H.Nonempty) {x : X} {c : ℝ} :
     finMinFun H x ≤ c ↔ ∃ f ∈ H, f x ≤ c :=
   ⟨fun hc ↦ let ⟨f, hf, heq⟩ := exists_finMinFun_eq hfin hne x; ⟨f, hf, heq ▸ hc⟩,
     fun ⟨_, hf, hfc⟩ ↦ (finMinFun_le_of_mem hfin hf x).trans hfc⟩
+
 /-- If every function in $H$ is nonnegative, then `finMinFun H` is nonnegative everywhere. -/
 theorem finMinFun_nonneg {H : Set (X → ℝ)} (hH : ∀ f ∈ H, ∀ x, 0 ≤ f x) (x : X) :
     0 ≤ finMinFun H x := by
@@ -99,6 +111,7 @@ theorem finMinFun_nonneg {H : Set (X → ℝ)} (hH : ∀ f ∈ H, ∀ x, 0 ≤ f
   by_cases h : H.Finite ∧ H.Nonempty
   · exact (le_finMinFun_iff h.1 h.2).mpr fun f hf ↦ hH f hf x
   · simp [finMinFun_def, h]
+
 /-- `finMinFun` turns unions of finite nonempty families into pointwise minima. -/
 theorem finMinFun_union {H₁ H₂ : Set (X → ℝ)} (h₁ : H₁.Finite) (hne₁ : H₁.Nonempty)
     (h₂ : H₂.Finite) (hne₂ : H₂.Nonempty) (x : X) :
@@ -106,6 +119,7 @@ theorem finMinFun_union {H₁ H₂ : Set (X → ℝ)} (h₁ : H₁.Finite) (hne�
   rw [finMinFun_of_finite_nonempty (h₁.union h₂) (hne₁.mono Set.subset_union_left),
     finMinFun_of_finite_nonempty h₁ hne₁, finMinFun_of_finite_nonempty h₂ hne₂, Set.image_union]
   exact csInf_union (h₁.image _).bddBelow (hne₁.image _) (h₂.image _).bddBelow (hne₂.image _)
+
 /-- `finMinFun` is antitone with respect to inclusion among finite nonempty families. -/
 theorem finMinFun_anti {H₁ H₂ : Set (X → ℝ)} (h₂ : H₂.Finite) (hne₁ : H₁.Nonempty)
     (hsub : H₁ ⊆ H₂) (x : X) : finMinFun H₂ x ≤ finMinFun H₁ x :=
@@ -120,57 +134,75 @@ variable {Y : Type*} {ℱ ℱ' 𝒢 𝒢' : Set (Set Y)}
 /-- Selection principle $S_1(\mathcal{F}, \mathcal{G})$. -/
 def HasSingleSelection (ℱ 𝒢 : Set (Set Y)) : Prop :=
   ∀ U : ℕ → Set Y, (∀ n, U n ∈ ℱ) → ∃ u : ℕ → Y, (∀ n, u n ∈ U n) ∧ Set.range u ∈ 𝒢
+
 theorem hasSingleSelection_def (ℱ 𝒢 : Set (Set Y)) : HasSingleSelection ℱ 𝒢 =
     (∀ U : ℕ → Set Y, (∀ n, U n ∈ ℱ) → ∃ u : ℕ → Y, (∀ n, u n ∈ U n) ∧ Set.range u ∈ 𝒢) := by rfl
+
 @[simp, grind =] theorem hasSingleSelection_iff : HasSingleSelection ℱ 𝒢 ↔
     ∀ U : ℕ → Set Y, (∀ n, U n ∈ ℱ) → ∃ u : ℕ → Y, (∀ n, u n ∈ U n) ∧ Set.range u ∈ 𝒢 := by rfl
+
 theorem HasSingleSelection.mono (h : HasSingleSelection ℱ 𝒢) (hℱ : ℱ' ⊆ ℱ) (h𝒢 : 𝒢 ⊆ 𝒢') :
     HasSingleSelection ℱ' 𝒢' := fun U hU ↦ let ⟨u, hu, hr⟩ := h U fun n ↦ hℱ (hU n); ⟨u, hu, h𝒢 hr⟩
+
 /-- Selection principle $S_{\mathrm{fin}}(\mathcal{F}, \mathcal{G})$. -/
 def HasFinSelection (ℱ 𝒢 : Set (Set Y)) : Prop := ∀ U : ℕ → Set Y,
   (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set Y, (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧ (⋃ n, V n) ∈ 𝒢
+
 theorem hasFinSelection_def (ℱ 𝒢 : Set (Set Y)) : HasFinSelection ℱ 𝒢 = (∀ U : ℕ → Set Y,
     (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set Y, (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧ (⋃ n, V n) ∈ 𝒢) := by rfl
+
 @[simp, grind =] theorem hasFinSelection_iff : HasFinSelection ℱ 𝒢 ↔ ∀ U : ℕ → Set Y,
     (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set Y, (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧ (⋃ n, V n) ∈ 𝒢 := by rfl
+
 theorem HasFinSelection.mono (h : HasFinSelection ℱ 𝒢) (hℱ : ℱ' ⊆ ℱ) (h𝒢 : 𝒢 ⊆ 𝒢') :
     HasFinSelection ℱ' 𝒢' := fun U hU ↦ let ⟨V, hV, hun⟩ := h U fun n ↦ hℱ (hU n); ⟨V, hV, h𝒢 hun⟩
+
 /-- Sequence selection principle $S_1(\mathcal{F}_{\mathrm{cnt}}, \mathcal{G}_{\mathrm{cnt}})$. -/
 def HasSeqSingleSelection (ℱ 𝒢 : Set (Set Y)) : Prop :=
   HasSingleSelection (countableSubfamilies ℱ) (countableSubfamilies 𝒢)
+
 theorem hasSeqSingleSelection_def (ℱ 𝒢 : Set (Set Y)) : HasSeqSingleSelection ℱ 𝒢 =
     HasSingleSelection (countableSubfamilies ℱ) (countableSubfamilies 𝒢) := by rfl
+
 theorem hasSeqSingleSelection_iff :
     HasSeqSingleSelection ℱ 𝒢 ↔ HasSingleSelection (countableSubfamilies ℱ) 𝒢 :=
   ⟨fun h ↦ h.mono Set.Subset.rfl (countableSubfamilies_subset 𝒢), fun h U hU ↦
     let ⟨u, hu, hr⟩ := h U hU
     ⟨u, hu, mem_countableSubfamilies_iff.mpr ⟨hr, Set.countable_range u⟩⟩⟩
+
 theorem HasSeqSingleSelection.mono (h : HasSeqSingleSelection ℱ 𝒢) (hℱ : ℱ' ⊆ ℱ) (h𝒢 : 𝒢 ⊆ 𝒢') :
     HasSeqSingleSelection ℱ' 𝒢' :=
   HasSingleSelection.mono h (countableSubfamilies_mono hℱ) (countableSubfamilies_mono h𝒢)
+
 /-- Sequence selection principle $S_{\mathrm{fin}}$ on countable subfamilies. -/
 def HasSeqFinSelection (ℱ 𝒢 : Set (Set Y)) : Prop :=
   HasFinSelection (countableSubfamilies ℱ) (countableSubfamilies 𝒢)
+
 theorem hasSeqFinSelection_def (ℱ 𝒢 : Set (Set Y)) : HasSeqFinSelection ℱ 𝒢 =
     HasFinSelection (countableSubfamilies ℱ) (countableSubfamilies 𝒢) := by rfl
+
 theorem hasSeqFinSelection_iff :
     HasSeqFinSelection ℱ 𝒢 ↔ HasFinSelection (countableSubfamilies ℱ) 𝒢 :=
   ⟨fun h ↦ h.mono Set.Subset.rfl (countableSubfamilies_subset 𝒢), fun h U hU ↦
     let ⟨V, hV, hun⟩ := h U hU
     ⟨V, hV, mem_countableSubfamilies_iff.mpr
       ⟨hun, Set.countable_iUnion fun n ↦ (hV n).2.countable⟩⟩⟩
+
 theorem HasSeqFinSelection.mono (h : HasSeqFinSelection ℱ 𝒢) (hℱ : ℱ' ⊆ ℱ) (h𝒢 : 𝒢 ⊆ 𝒢') :
     HasSeqFinSelection ℱ' 𝒢' :=
   HasFinSelection.mono h (countableSubfamilies_mono hℱ) (countableSubfamilies_mono h𝒢)
+
 /-- $S_1(\mathcal{F}, \mathcal{G})$ implies $S_{\mathrm{fin}}(\mathcal{F}, \mathcal{G})$. -/
 theorem HasSingleSelection.hasFinSelection (h : HasSingleSelection ℱ 𝒢) : HasFinSelection ℱ 𝒢 :=
   fun U hU ↦ let ⟨u, hu, hr⟩ := h U hU
     ⟨fun n ↦ {u n}, fun n ↦ ⟨Set.singleton_subset_iff.mpr (hu n), Set.finite_singleton _⟩,
       by simpa [Set.iUnion_singleton_eq_range] using hr⟩
+
 /-- $S_1(\mathcal{F}, \mathcal{G})$ implies its sequence variant. -/
 theorem HasSingleSelection.hasSeqSingleSelection (h : HasSingleSelection ℱ 𝒢) :
     HasSeqSingleSelection ℱ 𝒢 :=
   hasSeqSingleSelection_iff.mpr (h.mono (countableSubfamilies_subset ℱ) Set.Subset.rfl)
+
 /-- $S_{\mathrm{fin}}(\mathcal{F}, \mathcal{G})$ implies its sequence variant. -/
 theorem HasFinSelection.hasSeqFinSelection (h : HasFinSelection ℱ 𝒢) : HasSeqFinSelection ℱ 𝒢 :=
   hasSeqFinSelection_iff.mpr (h.mono (countableSubfamilies_subset ℱ) Set.Subset.rfl)
@@ -183,98 +215,125 @@ variable {X : Type*} {ℱ ℱ' 𝒢 𝒢' : Set (Set (Set X))} {ℋ ℋ' 𝒦 �
 def HasUnionFinSelection (ℱ 𝒢 : Set (Set (Set X))) : Prop :=
   ∀ U : ℕ → Set (Set X), (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set (Set X),
     (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧ (Set.range (fun n ↦ ⋃₀ V n) ∈ 𝒢 ∨ ∃ n, ⋃₀ V n = Set.univ)
+
 theorem hasUnionFinSelection_def (ℱ 𝒢 : Set (Set (Set X))) : HasUnionFinSelection ℱ 𝒢 =
     (∀ U : ℕ → Set (Set X), (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite)
       ∧ (Set.range (fun n ↦ ⋃₀ V n) ∈ 𝒢 ∨ ∃ n, ⋃₀ V n = Set.univ)) := by rfl
+
 @[simp, grind =] theorem hasUnionFinSelection_iff : HasUnionFinSelection ℱ 𝒢 ↔
     ∀ U : ℕ → Set (Set X), (∀ n, U n ∈ ℱ) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite)
       ∧ (Set.range (fun n ↦ ⋃₀ V n) ∈ 𝒢 ∨ ∃ n, ⋃₀ V n = Set.univ) := by rfl
+
 theorem HasUnionFinSelection.mono (h : HasUnionFinSelection ℱ 𝒢) (hℱ : ℱ' ⊆ ℱ) (h𝒢 : 𝒢 ⊆ 𝒢') :
     HasUnionFinSelection ℱ' 𝒢' := fun U hU ↦
   let ⟨V, hV, hres⟩ := h U fun n ↦ hℱ (hU n); ⟨V, hV, hres.imp_left fun hm ↦ h𝒢 hm⟩
+
 /-- $S_1(\mathcal{F}, \mathcal{G})$ implies $U_{\mathrm{fin}}(\mathcal{F}, \mathcal{G})$. -/
 theorem HasSingleSelection.hasUnionFinSelection (h : HasSingleSelection ℱ 𝒢) :
     HasUnionFinSelection ℱ 𝒢 := fun U hU ↦ let ⟨u, hu, hr⟩ := h U hU
   ⟨fun n ↦ {u n}, fun n ↦ ⟨Set.singleton_subset_iff.mpr (hu n), Set.finite_singleton _⟩,
     Or.inl (by simpa only [Set.sUnion_singleton] using hr)⟩
+
 /-- Selection principle $U_{\mathrm{fin}}^*(\mathcal{H}, \mathcal{K})$ for real functions. -/
 def HasMinFinSelection (ℋ 𝒦 : Set (Set (X → ℝ))) : Prop :=
   ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ),
     (∀ n, H n ⊆ F n ∧ (H n).Finite) ∧ Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦
+
 theorem hasMinFinSelection_def (ℋ 𝒦 : Set (Set (X → ℝ))) : HasMinFinSelection ℋ 𝒦 =
     (∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ),
       (∀ n, H n ⊆ F n ∧ (H n).Finite) ∧ Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦) := by rfl
+
 @[simp, grind =] theorem hasMinFinSelection_iff : HasMinFinSelection ℋ 𝒦 ↔
     ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ),
       (∀ n, H n ⊆ F n ∧ (H n).Finite) ∧ Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦 := by rfl
+
 theorem HasMinFinSelection.mono (h : HasMinFinSelection ℋ 𝒦) (hℋ : ℋ' ⊆ ℋ) (h𝒦 : 𝒦 ⊆ 𝒦') :
     HasMinFinSelection ℋ' 𝒦' := fun F hF ↦
   let ⟨H, hH, hr⟩ := h F fun n ↦ hℋ (hF n); ⟨H, hH, h𝒦 hr⟩
+
 /-- Guarded $U_{\mathrm{fin}}^*(\mathcal{H}, \mathcal{K})$ allowing a finite minimum to be `0`. -/
 def HasMinFinOrZeroSelection (ℋ 𝒦 : Set (Set (X → ℝ))) : Prop :=
   ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite)
     ∧ (Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦 ∨ ∃ n, finMinFun (H n) = 0)
+
 theorem hasMinFinOrZeroSelection_def (ℋ 𝒦 : Set (Set (X → ℝ))) : HasMinFinOrZeroSelection ℋ 𝒦 =
     (∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite)
       ∧ (Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦 ∨ ∃ n, finMinFun (H n) = 0)) := by rfl
+
 @[simp, grind =] theorem hasMinFinOrZeroSelection_iff : HasMinFinOrZeroSelection ℋ 𝒦 ↔
     ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite)
       ∧ (Set.range (fun n ↦ finMinFun (H n)) ∈ 𝒦 ∨ ∃ n, finMinFun (H n) = 0) := by rfl
+
 theorem HasMinFinOrZeroSelection.mono (h : HasMinFinOrZeroSelection ℋ 𝒦)
     (hℋ : ℋ' ⊆ ℋ) (h𝒦 : 𝒦 ⊆ 𝒦') : HasMinFinOrZeroSelection ℋ' 𝒦' := fun F hF ↦
   let ⟨H, hH, hres⟩ := h F fun n ↦ hℋ (hF n); ⟨H, hH, hres.imp_left fun hm ↦ h𝒦 hm⟩
+
 /-- Guarded absolute-value $U_{\mathrm{fin}}^*$ allowing uniform convergence of $|H_n|$ minima. -/
 def HasAbsMinFinOrUnifSelection (ℋ 𝒦 : Set (Set (X → ℝ))) : Prop :=
   ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite) ∧
     (Set.range (fun n ↦ finMinFun ((fun f x ↦ |f x|) '' H n)) ∈ 𝒦 ∨
       ∀ ε > 0, ∃ n, ∀ x, finMinFun ((fun f x ↦ |f x|) '' H n) x < ε)
+
 theorem hasAbsMinFinOrUnifSelection_def (ℋ 𝒦 : Set (Set (X → ℝ))) :
     HasAbsMinFinOrUnifSelection ℋ 𝒦 = (∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) →
       ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite) ∧
         (Set.range (fun n ↦ finMinFun ((fun f x ↦ |f x|) '' H n)) ∈ 𝒦 ∨
           ∀ ε > 0, ∃ n, ∀ x, finMinFun ((fun f x ↦ |f x|) '' H n) x < ε)) := by rfl
+
 @[simp, grind =] theorem hasAbsMinFinOrUnifSelection_iff : HasAbsMinFinOrUnifSelection ℋ 𝒦 ↔
     ∀ F : ℕ → Set (X → ℝ), (∀ n, F n ∈ ℋ) → ∃ H : ℕ → Set (X → ℝ), (∀ n, H n ⊆ F n ∧ (H n).Finite)
       ∧ (Set.range (fun n ↦ finMinFun ((fun f x ↦ |f x|) '' H n)) ∈ 𝒦 ∨
           ∀ ε > 0, ∃ n, ∀ x, finMinFun ((fun f x ↦ |f x|) '' H n) x < ε) := by rfl
+
 theorem HasAbsMinFinOrUnifSelection.mono (h : HasAbsMinFinOrUnifSelection ℋ 𝒦)
     (hℋ : ℋ' ⊆ ℋ) (h𝒦 : 𝒦 ⊆ 𝒦') : HasAbsMinFinOrUnifSelection ℋ' 𝒦' := fun F hF ↦
   let ⟨H, hH, hres⟩ := h F fun n ↦ hℋ (hF n); ⟨H, hH, hres.imp_left fun hm ↦ h𝒦 hm⟩
+
 /-- Sequence selection principle $U_{\mathrm{fin}}^*$ on countable subfamilies. -/
 def HasSeqMinFinSelection (ℋ 𝒦 : Set (Set (X → ℝ))) : Prop :=
   HasMinFinSelection (countableSubfamilies ℋ) (countableSubfamilies 𝒦)
+
 theorem hasSeqMinFinSelection_def (ℋ 𝒦 : Set (Set (X → ℝ))) : HasSeqMinFinSelection ℋ 𝒦 =
     HasMinFinSelection (countableSubfamilies ℋ) (countableSubfamilies 𝒦) := by rfl
+
 theorem hasSeqMinFinSelection_iff :
     HasSeqMinFinSelection ℋ 𝒦 ↔ HasMinFinSelection (countableSubfamilies ℋ) 𝒦 :=
   ⟨fun h ↦ h.mono Set.Subset.rfl (countableSubfamilies_subset 𝒦), fun h F hF ↦
     let ⟨H, hH, hr⟩ := h F hF
     ⟨H, hH, mem_countableSubfamilies_iff.mpr ⟨hr, Set.countable_range _⟩⟩⟩
+
 theorem HasSeqMinFinSelection.mono (h : HasSeqMinFinSelection ℋ 𝒦) (hℋ : ℋ' ⊆ ℋ) (h𝒦 : 𝒦 ⊆ 𝒦') :
     HasSeqMinFinSelection ℋ' 𝒦' :=
   HasMinFinSelection.mono h (countableSubfamilies_mono hℋ) (countableSubfamilies_mono h𝒦)
+
 /-- Sequence guarded absolute-value selection principle on countable subfamilies. -/
 def HasSeqAbsMinFinOrUnifSelection (ℋ 𝒦 : Set (Set (X → ℝ))) : Prop :=
   HasAbsMinFinOrUnifSelection (countableSubfamilies ℋ) (countableSubfamilies 𝒦)
+
 theorem hasSeqAbsMinFinOrUnifSelection_def (ℋ 𝒦 : Set (Set (X → ℝ))) :
     HasSeqAbsMinFinOrUnifSelection ℋ 𝒦 =
       HasAbsMinFinOrUnifSelection (countableSubfamilies ℋ) (countableSubfamilies 𝒦) := by rfl
+
 theorem hasSeqAbsMinFinOrUnifSelection_iff : HasSeqAbsMinFinOrUnifSelection ℋ 𝒦 ↔
     HasAbsMinFinOrUnifSelection (countableSubfamilies ℋ) 𝒦 :=
   ⟨fun h ↦ h.mono Set.Subset.rfl (countableSubfamilies_subset 𝒦), fun h F hF ↦
     let ⟨H, hH, hres⟩ := h F hF
     ⟨H, hH, hres.imp_left fun hm ↦ mem_countableSubfamilies_iff.mpr ⟨hm, Set.countable_range _⟩⟩⟩
+
 theorem HasSeqAbsMinFinOrUnifSelection.mono (h : HasSeqAbsMinFinOrUnifSelection ℋ 𝒦)
     (hℋ : ℋ' ⊆ ℋ) (h𝒦 : 𝒦 ⊆ 𝒦') : HasSeqAbsMinFinOrUnifSelection ℋ' 𝒦' :=
   HasAbsMinFinOrUnifSelection.mono h (countableSubfamilies_mono hℋ) (countableSubfamilies_mono h𝒦)
+
 /-- $S_1(\mathcal{H}, \mathcal{K})$ implies $U_{\mathrm{fin}}^*(\mathcal{H}, \mathcal{K})$. -/
 theorem HasSingleSelection.hasMinFinSelection (h : HasSingleSelection ℋ 𝒦) :
     HasMinFinSelection ℋ 𝒦 := fun F hF ↦ let ⟨u, hu, hr⟩ := h F hF
   ⟨fun n ↦ {u n}, fun n ↦ ⟨Set.singleton_subset_iff.mpr (hu n), Set.finite_singleton _⟩,
     by simpa only [finMinFun_singleton_eq] using hr⟩
+
 /-- $U_{\mathrm{fin}}^*(\mathcal{H}, \mathcal{K})$ implies `HasMinFinOrZeroSelection ℋ 𝒦`. -/
 theorem HasMinFinSelection.hasMinFinOrZeroSelection (h : HasMinFinSelection ℋ 𝒦) :
     HasMinFinOrZeroSelection ℋ 𝒦 := fun F hF ↦ let ⟨H, hH, hr⟩ := h F hF; ⟨H, hH, Or.inl hr⟩
+
 /-- On nonnegative families, $U_{\mathrm{fin}}^*$ implies `HasAbsMinFinOrUnifSelection`. -/
 theorem HasMinFinSelection.hasAbsMinFinOrUnifSelection_of_nonneg (h : HasMinFinSelection ℋ 𝒦)
     (hnn : ∀ F ∈ ℋ, ∀ f ∈ F, ∀ x, 0 ≤ f x) : HasAbsMinFinOrUnifSelection ℋ 𝒦 := fun F hF ↦
@@ -285,10 +344,12 @@ theorem HasMinFinSelection.hasAbsMinFinOrUnifSelection_of_nonneg (h : HasMinFinS
           (abs_of_nonneg (hnn _ (hF n) f ((hH n).1 hf) x)).symm : f = g) ▸ hf,
         fun hg ↦ ⟨g, hg, funext fun x ↦ abs_of_nonneg (hnn _ (hF n) g ((hH n).1 hg) x)⟩⟩
     simpa only [himg] using hr)⟩
+
 /-- $U_{\mathrm{fin}}^*(\mathcal{H}, \mathcal{K})$ implies its sequence variant. -/
 theorem HasMinFinSelection.hasSeqMinFinSelection (h : HasMinFinSelection ℋ 𝒦) :
     HasSeqMinFinSelection ℋ 𝒦 :=
   hasSeqMinFinSelection_iff.mpr (h.mono (countableSubfamilies_subset ℋ) Set.Subset.rfl)
+
 /-- `HasAbsMinFinOrUnifSelection ℋ 𝒦` implies its sequence variant. -/
 theorem HasAbsMinFinOrUnifSelection.hasSeqAbsMinFinOrUnifSelection
     (h : HasAbsMinFinOrUnifSelection ℋ 𝒦) : HasSeqAbsMinFinOrUnifSelection ℋ 𝒦 :=
@@ -463,22 +524,26 @@ theorem hasSingleSelection_countable_omega_proper_iff_large :
     HasSingleSelection (countableSubfamilies (omegaCoversIn 𝒜)) (properCoversIn 𝒜) ↔
       HasSingleSelection (countableSubfamilies (omegaCoversIn 𝒜)) (largeCoversIn 𝒜) :=
   hasSingleSelection_properCoversIn_iff_largeCoversIn fun _ ↦ countable_omegaCoversIn_filter_finset
+
 /-- $S_1(\Gamma, \mathcal{O}) \iff S_1(\Gamma, \Lambda)$. -/
 theorem hasSingleSelection_gamma_proper_iff_large :
     HasSingleSelection (gammaCoversIn 𝒜) (properCoversIn 𝒜) ↔
       HasSingleSelection (gammaCoversIn 𝒜) (largeCoversIn 𝒜) :=
   hasSingleSelection_properCoversIn_iff_largeCoversIn fun _ ↦ gammaCoversIn_filter_finset
+
 /-- $S_{\mathrm{fin}}(\Omega_{\mathrm{cnt}}, \mathcal{O}) \iff
 S_{\mathrm{fin}}(\Omega_{\mathrm{cnt}}, \Lambda)$. -/
 theorem hasFinSelection_countable_omega_proper_iff_large :
     HasFinSelection (countableSubfamilies (omegaCoversIn 𝒜)) (properCoversIn 𝒜) ↔
       HasFinSelection (countableSubfamilies (omegaCoversIn 𝒜)) (largeCoversIn 𝒜) :=
   hasFinSelection_properCoversIn_iff_largeCoversIn fun _ ↦ countable_omegaCoversIn_filter_finset
+
 /-- $S_{\mathrm{fin}}(\Gamma, \mathcal{O}) \iff S_{\mathrm{fin}}(\Gamma, \Lambda)$. -/
 theorem hasFinSelection_gamma_proper_iff_large :
     HasFinSelection (gammaCoversIn 𝒜) (properCoversIn 𝒜) ↔
       HasFinSelection (gammaCoversIn 𝒜) (largeCoversIn 𝒜) :=
   hasFinSelection_properCoversIn_iff_largeCoversIn fun _ ↦ gammaCoversIn_filter_finset
+
 /-- $U_{\mathrm{fin}}(\Omega_{\mathrm{cnt}}, \mathcal{O}) \iff
 U_{\mathrm{fin}}(\Omega_{\mathrm{cnt}}, \Lambda)$. -/
 theorem hasUnionFinSelection_countable_omega_proper_iff_large :
@@ -486,6 +551,7 @@ theorem hasUnionFinSelection_countable_omega_proper_iff_large :
       HasUnionFinSelection (countableSubfamilies (omegaCoversIn 𝒜)) (largeCoversIn 𝒜) :=
   hasUnionFinSelection_properCoversIn_iff_largeCoversIn fun _ ↦
     countable_omegaCoversIn_filter_finset
+
 /-- $U_{\mathrm{fin}}(\Gamma, \mathcal{O}) \iff U_{\mathrm{fin}}(\Gamma, \Lambda)$. -/
 theorem hasUnionFinSelection_gamma_proper_iff_large :
     HasUnionFinSelection (gammaCoversIn 𝒜) (properCoversIn 𝒜) ↔
@@ -499,14 +565,18 @@ variable {X : Type*} {𝒜 : Set (Set X)}
 
 private abbrev HasRefSeq (Φ : Set (Set (Set X))) : Prop := ∀ U : ℕ → Set (Set X),
   (∀ n, U n ∈ Φ) → ∃ W : ℕ → Set (Set X), (∀ n, W n ∈ Φ) ∧ ∀ ⦃m n⦄, m ≤ n → IsRefinement (W n) (U m)
+
 private abbrev SeqSingleEvt (Φ : Set (Set (Set X))) : Prop := ∀ U : ℕ → Set (Set X),
   (∀ n, U n ∈ Φ) → ∃ u : ℕ → Set X, (∀ n, u n ∈ U n) ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ u n
+
 private abbrev SeqFinAllEvt (Φ : Set (Set (Set X))) : Prop := ∀ U : ℕ → Set (Set X),
   (∀ n, U n ∈ Φ) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite ∧ (V n).Nonempty) ∧
     ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W
+
 private abbrev SeqFinInfEvt (Φ : Set (Set (Set X))) : Prop := ∀ U : ℕ → Set (Set X),
   (∀ n, U n ∈ Φ) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧
     {n : ℕ | (V n).Nonempty}.Infinite ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W
+
 private abbrev SeqUnionEvt (Φ : Set (Set (Set X))) : Prop := ∀ U : ℕ → Set (Set X),
   (∀ n, U n ∈ Φ) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧
     ((∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ ⋃₀ V n) ∨ ∃ n, ⋃₀ V n = Set.univ)
@@ -661,16 +731,21 @@ private lemma hasUnionFinSelection_gamma_of_evt {Φ : Set (Set (Set X))}
 
 private lemma omega_sub_proper : omegaCoversIn 𝒜 ⊆ properCoversIn 𝒜 :=
   (omegaCoversIn_subset_largeCoversIn 𝒜).trans (largeCoversIn_subset_properCoversIn 𝒜)
+
 private lemma gamma_sub_proper : gammaCoversIn 𝒜 ⊆ properCoversIn 𝒜 :=
   (gammaCoversIn_subset_omegaCoversIn 𝒜).trans omega_sub_proper
+
 private lemma ref_omega (h𝒜 : ∀ U ∈ 𝒜, ∀ V ∈ 𝒜, U ∩ V ∈ 𝒜) : HasRefSeq (omegaCoversIn 𝒜) :=
   fun _ hU ↦ let ⟨W, hW, _, hR⟩ := exists_refining_seq_omegaCoversIn h𝒜 hU; ⟨W, hW, hR⟩
+
 private lemma ref_cnt_omega (h𝒜 : ∀ U ∈ 𝒜, ∀ V ∈ 𝒜, U ∩ V ∈ 𝒜) :
     HasRefSeq (countableSubfamilies (omegaCoversIn 𝒜)) :=
   fun _ hU ↦ let ⟨W, hW, _, hR⟩ := exists_refining_seq_countable_omegaCoversIn h𝒜 hU; ⟨W, hW, hR⟩
+
 private lemma ref_gamma (h𝒜 : ∀ U ∈ 𝒜, ∀ V ∈ 𝒜, U ∩ V ∈ 𝒜) : HasRefSeq (gammaCoversIn 𝒜) :=
   fun _ hU ↦ let ⟨W, hW, _, hR⟩ := exists_refining_seq_gammaCoversIn h𝒜 hU
     ⟨W, fun n ↦ (mem_countableSubfamilies_iff.mp (hW n)).1, hR⟩
+
 private lemma ref_cnt_gamma (h𝒜 : ∀ U ∈ 𝒜, ∀ V ∈ 𝒜, U ∩ V ∈ 𝒜) :
     HasRefSeq (countableSubfamilies (gammaCoversIn 𝒜)) := fun _ hU ↦
   let ⟨W, hW, _, hR⟩ := exists_refining_seq_gammaCoversIn h𝒜 fun n ↦
@@ -686,6 +761,7 @@ theorem hasSingleSelection_omegaCoversIn_gamma_iff_eventually_mem :
       (∀ n, U n ∈ omegaCoversIn 𝒜) → ∃ u : ℕ → Set X, (∀ n, u n ∈ U n) ∧
         ∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ u n :=
   hasSingleSelection_gamma_iff_of_ref omega_sub_proper (ref_omega h𝒜)
+
 /-- Sequential characterization of $S_1(\Omega_{\mathrm{cnt}}, \Gamma)$. -/
 theorem hasSingleSelection_countable_omegaCoversIn_gamma_iff_eventually_mem :
     HasSingleSelection (countableSubfamilies (omegaCoversIn 𝒜)) (gammaCoversIn 𝒜) ↔
@@ -693,12 +769,14 @@ theorem hasSingleSelection_countable_omegaCoversIn_gamma_iff_eventually_mem :
         ∃ u : ℕ → Set X, (∀ n, u n ∈ U n) ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ u n :=
   hasSingleSelection_gamma_iff_of_ref ((countableSubfamilies_subset _).trans omega_sub_proper)
     (ref_cnt_omega h𝒜)
+
 /-- Sequential characterization of $S_1(\Gamma(\mathcal{A}), \Gamma(\mathcal{A}))$. -/
 theorem hasSingleSelection_gammaCoversIn_gamma_iff_eventually_mem :
     HasSingleSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
       (∀ n, U n ∈ gammaCoversIn 𝒜) → ∃ u : ℕ → Set X, (∀ n, u n ∈ U n) ∧
         ∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ u n :=
   hasSingleSelection_gamma_iff_of_ref gamma_sub_proper (ref_gamma h𝒜)
+
 /-- Sequential characterization of $S_1(\Gamma_{\mathrm{cnt}}, \Gamma)$. -/
 theorem hasSingleSelection_countable_gammaCoversIn_gamma_iff_eventually_mem :
     HasSingleSelection (countableSubfamilies (gammaCoversIn 𝒜)) (gammaCoversIn 𝒜) ↔
@@ -706,6 +784,7 @@ theorem hasSingleSelection_countable_gammaCoversIn_gamma_iff_eventually_mem :
         ∃ u : ℕ → Set X, (∀ n, u n ∈ U n) ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ u n :=
   hasSingleSelection_gamma_iff_of_ref ((countableSubfamilies_subset _).trans gamma_sub_proper)
     (ref_cnt_gamma h𝒜)
+
 /-- Sequential characterization of $S_{\mathrm{fin}}(\Omega, \Gamma)$ with nonempty selections. -/
 theorem hasFinSelection_omegaCoversIn_gamma_iff_eventually_mem :
     HasFinSelection (omegaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
@@ -713,6 +792,7 @@ theorem hasFinSelection_omegaCoversIn_gamma_iff_eventually_mem :
         (∀ n, V n ⊆ U n ∧ (V n).Finite ∧ (V n).Nonempty) ∧
         ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W :=
   (hasFinSelection_gamma_iff_both omega_sub_proper (ref_omega h𝒜)).1
+
 /-- Sequential characterization of $S_{\mathrm{fin}}(\Gamma, \Gamma)$ with nonempty selections. -/
 theorem hasFinSelection_gammaCoversIn_gamma_iff_eventually_mem :
     HasFinSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
@@ -720,24 +800,28 @@ theorem hasFinSelection_gammaCoversIn_gamma_iff_eventually_mem :
         (∀ n, V n ⊆ U n ∧ (V n).Finite ∧ (V n).Nonempty) ∧
         ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W :=
   (hasFinSelection_gamma_iff_both gamma_sub_proper (ref_gamma h𝒜)).1
+
 /-- Sequential characterization of $S_{\mathrm{fin}}(\Omega, \Gamma)$ (infinitely nonempty). -/
 theorem hasFinSelection_omegaCoversIn_gamma_iff_infinite_nonempty_eventually_mem :
     HasFinSelection (omegaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
       (∀ n, U n ∈ omegaCoversIn 𝒜) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧
         {n : ℕ | (V n).Nonempty}.Infinite ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W :=
   (hasFinSelection_gamma_iff_both omega_sub_proper (ref_omega h𝒜)).2
+
 /-- Sequential characterization of $S_{\mathrm{fin}}(\Gamma, \Gamma)$ (infinitely nonempty). -/
 theorem hasFinSelection_gammaCoversIn_gamma_iff_infinite_nonempty_eventually_mem :
     HasFinSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
       (∀ n, U n ∈ gammaCoversIn 𝒜) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧
         {n : ℕ | (V n).Nonempty}.Infinite ∧ ∀ x : X, ∀ᶠ n in Filter.atTop, ∀ W ∈ V n, x ∈ W :=
   (hasFinSelection_gamma_iff_both gamma_sub_proper (ref_gamma h𝒜)).2
+
 /-- Forward sequential implication for $U_{\mathrm{fin}}(\Omega, \Gamma)$. -/
 theorem hasUnionFinSelection_omegaCoversIn_gamma_implies_eventually_mem
     (h : HasUnionFinSelection (omegaCoversIn 𝒜) (gammaCoversIn 𝒜)) : ∀ U : ℕ → Set (Set X),
     (∀ n, U n ∈ omegaCoversIn 𝒜) → ∃ V : ℕ → Set (Set X), (∀ n, V n ⊆ U n ∧ (V n).Finite) ∧
       ((∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ ⋃₀ V n) ∨ ∃ n, ⋃₀ V n = Set.univ) :=
   hasUnionFinSelection_gamma_implies_of_ref (ref_omega h𝒜) h
+
 /-- Forward sequential implication for $U_{\mathrm{fin}}(\Gamma, \Gamma)$. -/
 theorem hasUnionFinSelection_gammaCoversIn_gamma_implies_eventually_mem
     (h : HasUnionFinSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜)) : ∀ U : ℕ → Set (Set X),
@@ -756,6 +840,7 @@ theorem hasUnionFinSelection_omegaCoversIn_gamma_iff_eventually_mem :
         ((∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ ⋃₀ V n) ∨ ∃ n, ⋃₀ V n = Set.univ) :=
   ⟨hasUnionFinSelection_omegaCoversIn_gamma_implies_eventually_mem h𝒜,
     hasUnionFinSelection_gamma_of_evt h𝒜_union Set.Subset.rfl⟩
+
 /-- Countable-input sequential equivalence for $U_{\mathrm{fin}}(\Omega_{\mathrm{cnt}}, \Gamma)$. -/
 theorem hasUnionFinSelection_countable_omegaCoversIn_gamma_iff_eventually_mem :
     HasUnionFinSelection (countableSubfamilies (omegaCoversIn 𝒜)) (gammaCoversIn 𝒜) ↔
@@ -764,6 +849,7 @@ theorem hasUnionFinSelection_countable_omegaCoversIn_gamma_iff_eventually_mem :
           ((∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ ⋃₀ V n) ∨ ∃ n, ⋃₀ V n = Set.univ) :=
   ⟨hasUnionFinSelection_gamma_implies_of_ref (ref_cnt_omega h𝒜),
     hasUnionFinSelection_gamma_of_evt h𝒜_union (countableSubfamilies_subset _)⟩
+
 /-- Full sequential equivalence for $U_{\mathrm{fin}}(\Gamma, \Gamma)$. -/
 theorem hasUnionFinSelection_gammaCoversIn_gamma_iff_eventually_mem :
     HasUnionFinSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔ ∀ U : ℕ → Set (Set X),
@@ -771,6 +857,7 @@ theorem hasUnionFinSelection_gammaCoversIn_gamma_iff_eventually_mem :
         ((∀ x : X, ∀ᶠ n in Filter.atTop, x ∈ ⋃₀ V n) ∨ ∃ n, ⋃₀ V n = Set.univ) :=
   ⟨hasUnionFinSelection_gammaCoversIn_gamma_implies_eventually_mem h𝒜,
     hasUnionFinSelection_gamma_of_evt h𝒜_union (gammaCoversIn_subset_omegaCoversIn 𝒜)⟩
+
 /-- Countable-input sequential equivalence for $U_{\mathrm{fin}}(\Gamma_{\mathrm{cnt}}, \Gamma)$. -/
 theorem hasUnionFinSelection_countable_gammaCoversIn_gamma_iff_eventually_mem :
     HasUnionFinSelection (countableSubfamilies (gammaCoversIn 𝒜)) (gammaCoversIn 𝒜) ↔
@@ -794,12 +881,14 @@ theorem hasFinSelection_omegaCoversIn_gamma_iff_hasSingleSelection
       HasSingleSelection (omegaCoversIn 𝒜) (gammaCoversIn 𝒜) :=
   ⟨fun h ↦ (hasSingleSelection_omegaCoversIn_gamma_iff_eventually_mem h𝒜).mpr
     (hasFinSelection_gamma_implies_single_evt (ref_omega h𝒜) h), HasSingleSelection.hasFinSelection⟩
+
 /-- $S_{\mathrm{fin}}(\Gamma, \Gamma) \iff S_1(\Gamma, \Gamma)$ under intersection closure. -/
 theorem hasFinSelection_gammaCoversIn_gamma_iff_hasSingleSelection
     (h𝒜 : ∀ U ∈ 𝒜, ∀ V ∈ 𝒜, U ∩ V ∈ 𝒜) : HasFinSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) ↔
       HasSingleSelection (gammaCoversIn 𝒜) (gammaCoversIn 𝒜) :=
   ⟨fun h ↦ (hasSingleSelection_gammaCoversIn_gamma_iff_eventually_mem h𝒜).mpr
     (hasFinSelection_gamma_implies_single_evt (ref_gamma h𝒜) h), HasSingleSelection.hasFinSelection⟩
+
 /-- Under binary union closure, $S_{\mathrm{fin}}(\mathcal{F}, \mathcal{O})$ implies
 $U_{\mathrm{fin}}(\mathcal{F}, \mathcal{O})$ for $\mathcal{F} \subseteq \mathcal{O}$. -/
 theorem HasFinSelection.hasUnionFinSelection_properCoversIn {ℱ : Set (Set (Set X))}
@@ -824,6 +913,7 @@ theorem HasFinSelection.hasUnionFinSelection_properCoversIn {ℱ : Set (Set (Set
               Set.mem_sUnion.mpr ⟨W, (hV'eq n ⟨W, hn⟩).symm ▸ hn, hxW⟩⟩, fun ⟨n, hn⟩ ↦ huniv n hn⟩⟩)
     · exact ⟨fun _ ↦ ∅, fun _ ↦ ⟨Set.empty_subset _, Set.finite_empty⟩,
         Or.inr ⟨0, Set.eq_univ_iff_forall.mpr fun x ↦ (hX ⟨x⟩).elim⟩⟩
+
 /-- For $\mathcal{F} \subseteq \mathcal{O}$, $U_{\mathrm{fin}}(\mathcal{F}, \mathcal{O})$ implies
 $S_{\mathrm{fin}}(\mathcal{F}, \mathcal{O})$. -/
 theorem HasUnionFinSelection.hasFinSelection_properCoversIn {ℱ : Set (Set (Set X))}
@@ -840,6 +930,7 @@ theorem HasUnionFinSelection.hasFinSelection_properCoversIn {ℱ : Set (Set (Set
           Set.mem_sUnion.mpr ⟨W, Set.mem_iUnion.mpr ⟨n, hW⟩, hxW⟩,
         fun hu ↦ let ⟨n, hn⟩ := Set.mem_iUnion.mp hu
           (isProperCover_iff.mp (mem_properCoversIn_iff.mp (hℱ (hU n))).2).2 ((hV n).1 hn)⟩⟩⟩
+
 /-- Under binary union closure, $S_{\mathrm{fin}}(\Gamma, \mathcal{O}) \iff
 U_{\mathrm{fin}}(\Gamma, \mathcal{O})$. -/
 theorem hasFinSelection_gammaCoversIn_proper_iff_hasUnionFinSelection
@@ -952,11 +1043,13 @@ theorem CountablyCompactSpace.hasUnionFinSelection_gammaOpenCovers {X : Type*}
       (by rw [← Set.sUnion_eq_biUnion, (isProperCover_iff.mp (isGammaCover_iff.mp h𝒱gam).1).1])
   exact hasUnionFinSelection_of_exists_finite_cover
     ⟨0, F, hFsub.trans h𝒱sub, hFfin, Set.eq_univ_of_univ_subset (Set.sUnion_eq_biUnion ▸ hFcov)⟩
+
 /-- Every countably compact space satisfies $U_{\mathrm{fin}}(\Gamma(X), \Gamma(X))$. -/
 theorem CountablyCompactSpace.hasUnionFinSelection_gammaOpenCovers_gamma {X : Type*}
     [TopologicalSpace X] [CountablyCompactSpace X] :
     HasUnionFinSelection (gammaOpenCovers X) (gammaOpenCovers X) :=
   CountablyCompactSpace.hasUnionFinSelection_gammaOpenCovers (gammaOpenCovers X)
+
 /-- No non-compact countably compact space satisfies $U_{\mathrm{fin}}(\mathcal{O}, \mathcal{O})$.
 -/
 theorem not_hasUnionFinSelection_properOpenCovers_of_not_compactSpace {X : Type*}
@@ -990,13 +1083,16 @@ theorem not_hasUnionFinSelection_properOpenCovers_of_not_compactSpace {X : Type*
     exact h𝒰nofin F (hFsub.trans (Set.iUnion_subset fun n ↦ (hV n).1)) hFfin
       (Set.eq_univ_of_univ_subset (Set.sUnion_eq_biUnion ▸ hFcov))
   · exact h𝒰nofin (V n) (hV n).1 (hV n).2 hn
+
 /-- The punctured Stone--Čech compactification $\beta\mathbb{N} \setminus \{p\}$ of $\mathbb{N}$. -/
 abbrev PuncturedUltrafilterNat (p : Ultrafilter ℕ) : Type := {u : Ultrafilter ℕ // u ≠ p}
+
 /-- Removing a non-principal ultrafilter from $\beta\mathbb{N}$ leaves an infinite space. -/
 theorem infinite_puncturedUltrafilterNat {p : Ultrafilter ℕ} (hp : ∀ n : ℕ, p ≠ pure n) :
     Infinite (PuncturedUltrafilterNat p) :=
   Infinite.of_injective (fun n : ℕ ↦ (⟨pure n, (hp n).symm⟩ : PuncturedUltrafilterNat p))
     fun _ _ h ↦ Ultrafilter.pure_injective (congrArg Subtype.val h)
+
 /-- Every punctured Stone--Čech space $\beta\mathbb{N} \setminus \{p\}$ is zero-dimensional. -/
 theorem zeroDimensionalSpace_puncturedUltrafilterNat (p : Ultrafilter ℕ) :
     ZeroDimensionalSpace (PuncturedUltrafilterNat p) := by
@@ -1005,6 +1101,7 @@ theorem zeroDimensionalSpace_puncturedUltrafilterNat (p : Ultrafilter ℕ) :
   rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩
   exact IsClopen.preimage ⟨ultrafilter_isClosed_basic s, ultrafilter_isOpen_basic s⟩
     continuous_subtype_val
+
 /-- Removing a non-principal ultrafilter from $\beta\mathbb{N}$ yields a non-compact space. -/
 theorem not_compactSpace_puncturedUltrafilterNat {p : Ultrafilter ℕ} (hp : ∀ n : ℕ, p ≠ pure n) :
     ¬ CompactSpace (PuncturedUltrafilterNat p) := fun _ ↦ by
@@ -1014,6 +1111,7 @@ theorem not_compactSpace_puncturedUltrafilterNat {p : Ultrafilter ℕ} (hp : ∀
   obtain ⟨n, hn⟩ := denseRange_pure.exists_mem_open
     (by simpa only [compl_compl] using hcl.isOpen_compl) (Set.singleton_nonempty p)
   exact hp n (Set.mem_singleton_iff.mp hn).symm
+
 /-- Every punctured Stone--Čech space $\beta\mathbb{N} \setminus \{p\}$ is countably compact. -/
 theorem countablyCompactSpace_puncturedUltrafilterNat (p : Ultrafilter ℕ) :
     CountablyCompactSpace (PuncturedUltrafilterNat p) := by
@@ -1077,6 +1175,7 @@ theorem countablyCompactSpace_puncturedUltrafilterNat (p : Ultrafilter ℕ) :
       (Filter.mem_of_superset (build (2 * k + r)).2.1
         (Set.subset_iUnion (fun j ↦ (build (2 * j + r)).1.2.1) k)) hk)
   exact hnot_both.elim (hcontra 0) (hcontra 1)
+
 /-- There exists an infinite zero-dimensional Hausdorff space satisfying
 $U_{\mathrm{fin}}(\Gamma, \Gamma)$ but failing $U_{\mathrm{fin}}(\Omega, \mathcal{O})$. -/
 theorem exists_infinite_t2_zeroDim_gamma_not_omega_unionFinSelection :
@@ -1115,6 +1214,7 @@ theorem hasSingleSelection_gammaCoversIn_univ_nat :
     (fun n hn ↦ (isProperCover_iff.mp (isGammaCover_iff.mp (mem_gammaCoversIn_iff.mp (hU n)).2).1).2
       (hn ▸ hu n)) fun x ↦ Filter.eventually_atTop.mpr ⟨x, fun n hn ↦
         hsub n (Finset.mem_coe.mpr (Finset.mem_range.mpr (Nat.lt_succ_of_le hn)))⟩⟩⟩
+
 /-- Positive witnesses on $\mathbb{N}$ for `HasFinSelection` and `HasUnionFinSelection`. -/
 theorem hasFinSelection_and_hasUnionFinSelection_gammaCoversIn_univ_nat :
     HasFinSelection (gammaCoversIn (Set.univ : Set (Set ℕ)))
@@ -1123,6 +1223,7 @@ theorem hasFinSelection_and_hasUnionFinSelection_gammaCoversIn_univ_nat :
         (gammaCoversIn (Set.univ : Set (Set ℕ))) :=
   ⟨hasSingleSelection_gammaCoversIn_univ_nat.hasFinSelection,
     hasSingleSelection_gammaCoversIn_univ_nat.hasUnionFinSelection⟩
+
 /-- Negative witness on $\mathbb{N}$: neither $S_1$ nor $S_{\mathrm{fin}}$ holds from
 $\mathcal{O}(\mathcal{P}(\mathbb{N}))$ to $\Gamma(\mathcal{P}(\mathbb{N}))$. -/
 theorem not_hasFinSelection_properCoversIn_gammaCoversIn_univ_nat :
@@ -1144,6 +1245,7 @@ theorem not_hasFinSelection_properCoversIn_gammaCoversIn_univ_nat :
         rcases Set.mem_iUnion.mp hW with ⟨n, hn⟩; rcases (hV n).1 hn with ⟨k, rfl⟩
         simp [Set.mem_singleton_iff.mp h0])⟩)
   exact ⟨hfin, fun h1 ↦ hfin h1.hasFinSelection⟩
+
 /-- Positive and negative witnesses on $\mathbb{R}^{\mathbb{N}}$ for `HasMinFinSelection`. -/
 theorem exists_and_not_hasMinFinSelection_nat :
     (∃ ℱ 𝒢 : Set (Set (ℕ → ℝ)), ℱ.Nonempty ∧ HasMinFinSelection ℱ 𝒢) ∧

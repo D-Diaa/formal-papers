@@ -137,12 +137,14 @@ def constraintRightInv (b : V →L[ℝ] Q →L[ℝ] ℝ) {β : ℝ} (hb : b.flip
   (b.ker)ᗮ.subtypeL.comp
     (b.bOnKerOrth.necasBabuskaEquiv (bOnKerOrth_satisfiesInfSupWith hb)
       (bOnKerOrth_isAdjointNondegenerate hb)).symm.toContinuousLinearMap
+
 theorem constraintRightInv_def (b : V →L[ℝ] Q →L[ℝ] ℝ) {β : ℝ} (hb : b.flip.SatisfiesInfSupWith β) :
     constraintRightInv b hb =
       let : CompleteSpace (b.ker)ᗮ := (Submodule.isClosed_orthogonal b.ker).completeSpace_coe
       (b.ker)ᗮ.subtypeL.comp
         (b.bOnKerOrth.necasBabuskaEquiv (bOnKerOrth_satisfiesInfSupWith hb)
           (bOnKerOrth_isAdjointNondegenerate hb)).symm.toContinuousLinearMap := by rfl
+
 @[simp, grind =] theorem apply_constraintRightInv (b : V →L[ℝ] Q →L[ℝ] ℝ) {β : ℝ}
     (hb : b.flip.SatisfiesInfSupWith β) (g : StrongDual ℝ Q) (q : Q) :
     b (constraintRightInv b hb g) q = g q := by
@@ -150,6 +152,7 @@ theorem constraintRightInv_def (b : V →L[ℝ] Q →L[ℝ] ℝ) {β : ℝ} (hb 
   rw [constraintRightInv_def, comp_apply, Submodule.coe_subtypeL, Submodule.coe_subtype,
     ← bOnKerOrth_apply]
   exact b.bOnKerOrth.apply_necasBabuskaEquiv_symm _ _ g q
+
 /-- Norm bound `‖constraintRightInv b hb g‖ ≤ ‖g‖ / β`. -/
 theorem norm_constraintRightInv_apply_le (b : V →L[ℝ] Q →L[ℝ] ℝ) {β : ℝ}
     (hb : b.flip.SatisfiesInfSupWith β) (g : StrongDual ℝ Q) :
@@ -295,36 +298,42 @@ def babuskaBrezziSolution (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q �
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) : V × Q :=
   (existsUnique_babuskaBrezzi ha_inf ha_nd hb f g).choose
+
 theorem babuskaBrezziSolution_def (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) :
     babuskaBrezziSolution a b ha_inf ha_nd hb f g =
       (existsUnique_babuskaBrezzi ha_inf ha_nd hb f g).choose := by rfl
+
 /-- Primal solution `u : V` of the general Babuška–Brezzi saddle-point system. -/
 def babuskaBrezziPrimal (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) : V :=
   (babuskaBrezziSolution a b ha_inf ha_nd hb f g).1
+
 theorem babuskaBrezziPrimal_def (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) :
     babuskaBrezziPrimal a b ha_inf ha_nd hb f g =
       (babuskaBrezziSolution a b ha_inf ha_nd hb f g).1 := by rfl
+
 /-- Multiplier solution `p : Q` of the general Babuška–Brezzi saddle-point system. -/
 def babuskaBrezziMultiplier (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) : Q :=
   (babuskaBrezziSolution a b ha_inf ha_nd hb f g).2
+
 theorem babuskaBrezziMultiplier_def (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
     (ha_nd : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).IsAdjointNondegenerate)
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) :
     babuskaBrezziMultiplier a b ha_inf ha_nd hb f g =
       (babuskaBrezziSolution a b ha_inf ha_nd hb f g).2 := by rfl
+
 /-- First variational equation satisfied by `(babuskaBrezziPrimal, babuskaBrezziMultiplier)`. -/
 theorem babuskaBrezziPrimal_eq (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
@@ -333,6 +342,7 @@ theorem babuskaBrezziPrimal_eq (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ
     a (babuskaBrezziPrimal a b ha_inf ha_nd hb f g) v +
       b v (babuskaBrezziMultiplier a b ha_inf ha_nd hb f g) = f v :=
   (existsUnique_babuskaBrezzi ha_inf ha_nd hb f g).choose_spec.1.1 v
+
 /-- Second (constraint) variational equation satisfied by `babuskaBrezziPrimal`. -/
 theorem babuskaBrezziConstraint_eq (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L[ℝ] Q →L[ℝ] ℝ) {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
@@ -340,6 +350,7 @@ theorem babuskaBrezziConstraint_eq (a : V →L[ℝ] V →L[ℝ] ℝ) (b : V →L
     (hb : b.flip.SatisfiesInfSupWith β) (f : StrongDual ℝ V) (g : StrongDual ℝ Q) (q : Q) :
     b (babuskaBrezziPrimal a b ha_inf ha_nd hb f g) q = g q :=
   (existsUnique_babuskaBrezzi ha_inf ha_nd hb f g).choose_spec.1.2 q
+
 /-- Uniqueness characterization of `babuskaBrezziSolution`. -/
 theorem eq_babuskaBrezziSolution {a : V →L[ℝ] V →L[ℝ] ℝ} {b : V →L[ℝ] Q →L[ℝ] ℝ} {α β : ℝ}
     (ha_inf : (a.bilinearComp b.ker.subtypeL b.ker.subtypeL).SatisfiesInfSupWith α)
@@ -689,15 +700,18 @@ section IPDGLDGHDG
 `B_{θ, γ}(u, v) = aBulk(u, v) - flux(u, v) - θ * flux(v, u) + γ * jump(u, v)`. -/
 def ipdgBilinear {V : Type*} (aBulk flux jump : V → V → ℝ) (θ γ : ℝ) (u v : V) : ℝ :=
   aBulk u v - flux u v - θ * flux v u + γ * jump u v
+
 theorem ipdgBilinear_def {V : Type*} (aBulk flux jump : V → V → ℝ) (θ γ : ℝ) (u v : V) :
     ipdgBilinear aBulk flux jump θ γ u v =
       aBulk u v - flux u v - θ * flux v u + γ * jump u v := by rfl
+
 /-- At `θ = 1`, `ipdgBilinear` coincides identically with `sipgBilinear`. -/
 @[simp, grind =] theorem ipdgBilinear_one_eq_sipgBilinear {V : Type*} (aBulk flux jump : V → V → ℝ)
     (γ : ℝ) (u v : V) :
     ipdgBilinear aBulk flux jump 1 γ u v =
       NumericalAnalysis.DiscontinuousGalerkin.sipgBilinear aBulk flux jump γ u v := by
   simp [ipdgBilinear_def, NumericalAnalysis.DiscontinuousGalerkin.sipgBilinear_def]
+
 /-- Exact skew-flux cancellation on the diagonal for Nonsymmetric Interior Penalty DG (`θ = -1`). -/
 @[simp, grind =] theorem ipdgBilinear_neg_one_self {V : Type*} (aBulk flux jump : V → V → ℝ)
     (γ : ℝ) (v : V) :
@@ -814,6 +828,7 @@ theorem ipdgBilinear_continuous {V : Type*} {aBulk flux jump : V → V → ℝ}
 jump lifting `R_h` from the broken gradient `G_h`. -/
 def ldgDiscreteFlux {V W : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     [SeminormedAddCommGroup W] [NormedSpace ℝ W] (G_h R_h : V →L[ℝ] W) : V →L[ℝ] W := G_h - R_h
+
 theorem ldgDiscreteFlux_def {V W : Type*} [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     [SeminormedAddCommGroup W] [NormedSpace ℝ W] (G_h R_h : V →L[ℝ] W) :
     ldgDiscreteFlux G_h R_h = G_h - R_h := by rfl
@@ -836,6 +851,7 @@ def ldgPrimalForm (G_h R_h : V →L[ℝ] W) (jump : V →L[ℝ] V →L[ℝ] ℝ)
       exact (abs_real_inner_le_norm _ _).trans ((mul_le_mul
         ((ldgDiscreteFlux G_h R_h).le_opNorm u) ((ldgDiscreteFlux G_h R_h).le_opNorm v)
         (norm_nonneg _) (by positivity)).trans_eq (by ring))) + γ • jump
+
 theorem ldgPrimalForm_def (G_h R_h : V →L[ℝ] W) (jump : V →L[ℝ] V →L[ℝ] ℝ) (γ : ℝ) :
     ldgPrimalForm G_h R_h jump γ =
       LinearMap.mkContinuous₂
@@ -850,6 +866,7 @@ theorem ldgPrimalForm_def (G_h R_h : V →L[ℝ] W) (jump : V →L[ℝ] V →L[�
           exact (abs_real_inner_le_norm _ _).trans ((mul_le_mul
             ((ldgDiscreteFlux G_h R_h).le_opNorm u) ((ldgDiscreteFlux G_h R_h).le_opNorm v)
             (norm_nonneg _) (by positivity)).trans_eq (by ring))) + γ • jump := by rfl
+
 @[simp, grind =] theorem ldgPrimalForm_apply (G_h R_h : V →L[ℝ] W) (jump : V →L[ℝ] V →L[ℝ] ℝ)
     (γ : ℝ) (u v : V) :
     ldgPrimalForm G_h R_h jump γ u v = ⟪G_h u - R_h u, G_h v - R_h v⟫ + γ * jump u v := by rfl
@@ -932,24 +949,29 @@ to the unique local volume state `u_λ` solving `a_loc u_λ w = c_loc λ w` (`�
 def hdgLocalLift {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ} (ha_loc : IsCoercive a_loc)
     (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ) : M_h →L[ℝ] W_loc :=
   ha_loc.solutionOfFunctional.comp c_loc
+
 theorem hdgLocalLift_def {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ} (ha_loc : IsCoercive a_loc)
     (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ) :
     hdgLocalLift ha_loc c_loc = ha_loc.solutionOfFunctional.comp c_loc := by rfl
+
 @[simp, grind =] theorem apply_hdgLocalLift {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ}
     (ha_loc : IsCoercive a_loc) (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ) (lam : M_h) (w : W_loc) :
     a_loc (hdgLocalLift ha_loc c_loc lam) w = c_loc lam w :=
   ha_loc.apply_solutionOfFunctional_eq (c_loc lam) w
+
 /-- **HDG Single-Trace Condensed Bilinear Form** on `M_h`:
 `a_HDG(λ, μ) = a_loc(U_λ, U_μ) + s_trace(λ, μ)` where `U_λ = hdgLocalLift ha_loc c_loc λ`. -/
 def hdgTraceForm {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ} (ha_loc : IsCoercive a_loc)
     (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ) (s_trace : M_h →L[ℝ] M_h →L[ℝ] ℝ) :
     M_h →L[ℝ] M_h →L[ℝ] ℝ :=
   a_loc.bilinearComp (hdgLocalLift ha_loc c_loc) (hdgLocalLift ha_loc c_loc) + s_trace
+
 theorem hdgTraceForm_def {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ} (ha_loc : IsCoercive a_loc)
     (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ) (s_trace : M_h →L[ℝ] M_h →L[ℝ] ℝ) :
     hdgTraceForm ha_loc c_loc s_trace =
       a_loc.bilinearComp (hdgLocalLift ha_loc c_loc) (hdgLocalLift ha_loc c_loc) +
         s_trace := by rfl
+
 @[simp, grind =] theorem hdgTraceForm_apply {a_loc : W_loc →L[ℝ] W_loc →L[ℝ] ℝ}
     (ha_loc : IsCoercive a_loc) (c_loc : M_h →L[ℝ] W_loc →L[ℝ] ℝ)
     (s_trace : M_h →L[ℝ] M_h →L[ℝ] ℝ) (lam mu : M_h) :
@@ -1016,22 +1038,26 @@ def vemLocalForm (a_K S_K : V_K →L[ℝ] V_K →L[ℝ] ℝ) (ι_K : P_K →L[�
   a_K.bilinearComp (ι_K.comp proj_K) (ι_K.comp proj_K) +
     S_K.bilinearComp (ContinuousLinearMap.id ℝ V_K - ι_K.comp proj_K)
       (ContinuousLinearMap.id ℝ V_K - ι_K.comp proj_K)
+
 theorem vemLocalForm_def (a_K S_K : V_K →L[ℝ] V_K →L[ℝ] ℝ) (ι_K : P_K →L[ℝ] V_K)
     (proj_K : V_K →L[ℝ] P_K) :
     vemLocalForm a_K S_K ι_K proj_K =
       a_K.bilinearComp (ι_K.comp proj_K) (ι_K.comp proj_K) +
         S_K.bilinearComp (ContinuousLinearMap.id ℝ V_K - ι_K.comp proj_K)
           (ContinuousLinearMap.id ℝ V_K - ι_K.comp proj_K) := by rfl
+
 @[simp, grind =] theorem vemLocalForm_apply (a_K S_K : V_K →L[ℝ] V_K →L[ℝ] ℝ)
     (ι_K : P_K →L[ℝ] V_K) (proj_K : V_K →L[ℝ] P_K) (u v : V_K) :
     vemLocalForm a_K S_K ι_K proj_K u v =
       a_K (ι_K (proj_K u)) (ι_K (proj_K v)) +
         S_K (u - ι_K (proj_K u)) (v - ι_K (proj_K v)) := by rfl
+
 /-- Symmetry of `vemLocalForm` when `a_K` and `S_K` are symmetric. -/
 theorem vemLocalForm_symm {a_K S_K : V_K →L[ℝ] V_K →L[ℝ] ℝ} (ha : ∀ u v, a_K u v = a_K v u)
     (hS : ∀ u v, S_K u v = S_K v u) (ι_K : P_K →L[ℝ] V_K) (proj_K : V_K →L[ℝ] P_K) (u v : V_K) :
     vemLocalForm a_K S_K ι_K proj_K u v = vemLocalForm a_K S_K ι_K proj_K v u := by
   simp only [vemLocalForm_apply, ha (ι_K (proj_K u)), hS (u - ι_K (proj_K u))]
+
 /-- **VEM Polynomial `k`-Consistency**: when `proj_K ∘ ι_K = id` and `proj_K` is `a_K`-elliptic
 orthogonal (`a_K (ι_K p) (v - ι_K (proj_K v)) = 0`), `vemLocalForm (ι_K p) v = a_K (ι_K p) v` for
 every polynomial `p : P_K` and virtual function `v : V_K`. -/
@@ -1042,6 +1068,7 @@ theorem vemLocalForm_poly_consistent (a_K S_K : V_K →L[ℝ] V_K →L[ℝ] ℝ)
     vemLocalForm a_K S_K ι_K proj_K (ι_K p) v = a_K (ι_K p) v := by
   rw [vemLocalForm_apply, hrepro p, sub_self, map_zero, zero_apply, add_zero]
   have ho := horth p v; rw [map_sub] at ho; linarith
+
 /-- Pythagorean decomposition of `a_K(v, v)` for symmetric `a_K` and `a_K`-elliptic projector
 `proj_K`. -/
 theorem vemLocalForm_pythagorean_eq {a_K : V_K →L[ℝ] V_K →L[ℝ] ℝ}
@@ -1219,12 +1246,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 source datum `f ∈ L²(Ω)` of `-Δu = f`. -/
 def IsEquilibratedHDivFlux (f : Lp ℝ 2 (mu.restrict (Ω : Set E))) (σ_h : SobolevDiv.HDiv mu Ω) :
     Prop := SobolevDiv.HDiv.div σ_h = f
+
 theorem isEquilibratedHDivFlux_def (f : Lp ℝ 2 (mu.restrict (Ω : Set E)))
     (σ_h : SobolevDiv.HDiv mu Ω) :
     IsEquilibratedHDivFlux f σ_h = (SobolevDiv.HDiv.div σ_h = f) := by rfl
+
 @[simp, grind =] theorem isEquilibratedHDivFlux_iff
     {f : Lp ℝ 2 (mu.restrict (Ω : Set E))} {σ_h : SobolevDiv.HDiv mu Ω} :
     IsEquilibratedHDivFlux f σ_h ↔ SobolevDiv.HDiv.div σ_h = f := by rfl
+
 /-- **Prager–Synge Hypercircle Identity** (Prager and Synge 1947; Braess and Schöberl 2008; Ern
 and Vohralík 2015): let `u ∈ W^{1, 2}_0(Ω)` solve `⟪∇u, ∇w⟫_{L²(Ω)} = ⟪f, w⟫_{L²(Ω)}` (`∀ w`). For
 EVERY `u_h ∈ W^{1, 2}_0(Ω)` and equilibrated `σ_h ∈ H(div; Ω)` (`div σ_h = f`),
@@ -1250,6 +1280,7 @@ theorem pragerSynge_hypercircle_eq {f : Lp ℝ 2 (mu.restrict (Ω : Set E))} {u 
       rfl
     rw [hcoe, TauCeti.W1p.gradient_sub]; abel
   rw [hgrad_sub, norm_sub_sq_real, horth]; ring
+
 /-- **Constant-Free (`C = 1`) Equilibrated-Flux Guaranteed Upper Bound**: for any conforming
 `u_h ∈ W^{1, 2}_0(Ω)` and equilibrated `σ_h ∈ H(div; Ω)`, `‖∇(u - u_h)‖ ≤ ‖∇u_h + σ_h‖`. -/
 theorem equilibrated_flux_guaranteed_upper_bound
@@ -1313,6 +1344,7 @@ theorem equilibrated_flux_error_le_add_osc
           C_P * ‖f - SobolevDiv.HDiv.div σ_h‖) * ‖gw‖ := by
       rw [← sq]; linarith
     exact le_of_mul_le_mul_right hmul hpos
+
 private lemma hypercircle_zero_source {u_h : TauCeti.W1p0 mu Ω 2} {σ_h : SobolevDiv.HDiv mu Ω}
     (hσ : IsEquilibratedHDivFlux (0 : Lp ℝ 2 (mu.restrict (Ω : Set E))) σ_h) :
     ‖TauCeti.W1p.gradient ((-u_h : TauCeti.W1p0 mu Ω 2) : TauCeti.W1p mu Ω 2)‖ ^ 2 +

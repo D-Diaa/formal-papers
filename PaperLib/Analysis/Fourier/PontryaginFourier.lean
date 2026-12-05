@@ -475,6 +475,7 @@ section BanachSpace
 variable {G : Type*} [MeasurableSpace G] {m : Measure G}
 
 @[simp] theorem toLp_ofLp (h : Lp ℂ 1 m) : (ofLp h : L1GroupAlgebra G m).toLp = h := rfl
+
 @[simp] theorem ofLp_toLp (f : L1GroupAlgebra G m) : ofLp f.toLp = f := rfl
 
 /-- `toLp` is injective on `L1GroupAlgebra G m`. -/
@@ -496,16 +497,25 @@ def addEquiv (m : Measure G) : L1GroupAlgebra G m ≃+ Lp ℂ 1 m :=
 instance instModule : Module ℂ (L1GroupAlgebra G m) := (addEquiv m).module ℂ
 
 @[simp] theorem toLp_zero : (0 : L1GroupAlgebra G m).toLp = 0 := rfl
+
 @[simp] theorem ofLp_zero : (ofLp 0 : L1GroupAlgebra G m) = 0 := rfl
+
 @[simp] theorem toLp_add (f g : L1GroupAlgebra G m) : (f + g).toLp = f.toLp + g.toLp := rfl
+
 @[simp] theorem ofLp_add (u v : Lp ℂ 1 m) :
     (ofLp (u + v) : L1GroupAlgebra G m) = ofLp u + ofLp v := rfl
+
 @[simp] theorem toLp_neg (f : L1GroupAlgebra G m) : (-f).toLp = -f.toLp := rfl
+
 @[simp] theorem ofLp_neg (u : Lp ℂ 1 m) : (ofLp (-u) : L1GroupAlgebra G m) = -ofLp u := rfl
+
 @[simp] theorem toLp_sub (f g : L1GroupAlgebra G m) : (f - g).toLp = f.toLp - g.toLp := rfl
+
 @[simp] theorem ofLp_sub (u v : Lp ℂ 1 m) :
     (ofLp (u - v) : L1GroupAlgebra G m) = ofLp u - ofLp v := rfl
+
 @[simp] theorem toLp_smul (c : ℂ) (f : L1GroupAlgebra G m) : (c • f).toLp = c • f.toLp := rfl
+
 @[simp] theorem ofLp_smul (c : ℂ) (u : Lp ℂ 1 m) :
     (ofLp (c • u) : L1GroupAlgebra G m) = c • ofLp u := rfl
 
@@ -525,6 +535,7 @@ instance instNormedSpace : NormedSpace ℂ (L1GroupAlgebra G m) :=
 theorem norm_def (f : L1GroupAlgebra G m) : ‖f‖ = ‖f.toLp‖ := rfl
 
 @[simp, grind =] theorem norm_toLp (f : L1GroupAlgebra G m) : ‖f.toLp‖ = ‖f‖ := rfl
+
 @[simp, grind =] theorem norm_ofLp (u : Lp ℂ 1 m) : ‖(ofLp u : L1GroupAlgebra G m)‖ = ‖u‖ := rfl
 
 variable (m) in

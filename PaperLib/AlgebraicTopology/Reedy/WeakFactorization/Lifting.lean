@@ -74,6 +74,7 @@ private local instance instPreorderPartialReedyLift (r : ReedyStructure W₁ W�
   le P Q := ∃ h : P.S ⊆ Q.S, ∀ {y : C} (hy : r.deg y ∈ P.S), Q.app (h hy) = P.app hy
   le_refl _ := ⟨Set.Subset.rfl, fun _ ↦ rfl⟩
   le_trans _ _ _ := fun ⟨h₁, e₁⟩ ⟨h₂, e₂⟩ ↦ ⟨h₁.trans h₂, fun hy ↦ (e₂ (h₁ hy)).trans (e₁ hy)⟩
+
 private noncomputable def chainBoundLift (r : ReedyStructure W₁ W₂ α)
     {A B X Y : C ⥤ D} {i : A ⟶ B} {p : X ⟶ Y} {f : A ⟶ X} {g : B ⟶ Y}
     (c : Set (PartialReedyLift r i p f g)) (hc : IsChain (· ≤ ·) c) :
@@ -89,6 +90,7 @@ private noncomputable def chainBoundLift (r : ReedyStructure W₁ W₂ α)
     rcases hc.total hP₁.choose hP₂.choose with ⟨h12, e12⟩ | ⟨h21, e21⟩
     · rw [← e12 hP₁.choose_spec]; exact (Set.mem_iUnion₂.mp hy₂).choose.nat φ _ _
     · rw [← e21 hP₂.choose_spec]; exact (Set.mem_iUnion₂.mp hy₁).choose.nat φ _ _
+
 private lemma le_chainBoundLift (r : ReedyStructure W₁ W₂ α)
     {A B X Y : C ⥤ D} {i : A ⟶ B} {p : X ⟶ Y} {f : A ⟶ X} {g : B ⟶ Y}
     {c : Set (PartialReedyLift r i p f g)} (hc : IsChain (· ≤ ·) c)
@@ -98,6 +100,7 @@ private lemma le_chainBoundLift (r : ReedyStructure W₁ W₂ α)
   let hQ := (Set.mem_iUnion₂.mp hmem).choose_spec
   change (Set.mem_iUnion₂.mp hmem).choose.app hQ.choose_spec = P.app hy
   exact (hc.total hPc hQ.choose).elim (fun ⟨_, ePQ⟩ ↦ ePQ hy) fun ⟨_, eQP⟩ ↦ (eQP _).symm
+
 @[reducible] private noncomputable def extendLift (r : ReedyStructure W₁ W₂ α)
     [∀ x : C, HasColimitsOfShape (LatchingCategory W₂ x) D] [HasPushouts D]
     [∀ x : C, HasLimitsOfShape (MatchingCategory W₁ x) D] [HasPullbacks D]

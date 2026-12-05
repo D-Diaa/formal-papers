@@ -290,6 +290,7 @@ variable {k B : Type*} [Field k] [Ring B] [Algebra k B]
   {R : Subalgebra k B} {y₁ y₂ : B} {p₁₂ p₁₁ : k} {τ₀ τ₁ τ₂ : R}
 
 private def genElem (y₁ y₂ : B) : Fin 2 → B := ![y₁, y₂]
+
 private def genIdx : Fin 2 → ℕ × ℕ := ![(1, 0), (0, 1)]
 
 private theorem repr_leftGenSpan_eq

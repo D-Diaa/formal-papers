@@ -137,29 +137,39 @@ structure CyclotomicEightDivAlg where
 section DivRingSetup
 
 private noncomputable local instance instZeroDivSetup : Zero CyclotomicEightDivAlg := ⟨⟨0, 0, 0⟩⟩
+
 private noncomputable local instance instOneDivSetup : One CyclotomicEightDivAlg := ⟨⟨1, 0, 0⟩⟩
+
 private noncomputable local instance instAddDivSetup : Add CyclotomicEightDivAlg :=
   ⟨fun x y ↦ ⟨x.c0 + y.c0, x.c1 + y.c1, x.c2 + y.c2⟩⟩
+
 private noncomputable local instance instNegDivSetup : Neg CyclotomicEightDivAlg :=
   ⟨fun x ↦ ⟨-x.c0, -x.c1, -x.c2⟩⟩
+
 private noncomputable local instance instSubDivSetup : Sub CyclotomicEightDivAlg :=
   ⟨fun x y ↦ ⟨x.c0 - y.c0, x.c1 - y.c1, x.c2 - y.c2⟩⟩
+
 private noncomputable local instance instMulDivSetup : Mul CyclotomicEightDivAlg :=
   ⟨cyclotomicEightDivMul⟩
 
 private theorem setup_mul_c0 (x y : CyclotomicEightDivAlg) : (x * y).c0 =
     x.c0 * y.c0 + a8L * x.c1 * cubicSigma y.c2 + a8L * x.c2 * cubicSigma (cubicSigma y.c1) := rfl
+
 private theorem setup_mul_c1 (x y : CyclotomicEightDivAlg) : (x * y).c1 =
     x.c0 * y.c1 + x.c1 * cubicSigma y.c0 + a8L * x.c2 * cubicSigma (cubicSigma y.c2) := rfl
+
 private theorem setup_mul_c2 (x y : CyclotomicEightDivAlg) : (x * y).c2 =
     x.c0 * y.c2 + x.c1 * cubicSigma y.c1 + x.c2 * cubicSigma (cubicSigma y.c0) := rfl
 
 private theorem div_zero_mul (x : CyclotomicEightDivAlg) : 0 * x = 0 := by
   change cyclotomicEightDivMul ⟨0, 0, 0⟩ x = ⟨0, 0, 0⟩; ext : 1 <;> simp [cyclotomicEightDivMul]
+
 private theorem div_mul_zero (x : CyclotomicEightDivAlg) : x * 0 = 0 := by
   change cyclotomicEightDivMul x ⟨0, 0, 0⟩ = ⟨0, 0, 0⟩; ext : 1 <;> simp [cyclotomicEightDivMul]
+
 private theorem div_one_mul (x : CyclotomicEightDivAlg) : 1 * x = x := by
   change cyclotomicEightDivMul ⟨1, 0, 0⟩ x = x; ext : 1 <;> simp [cyclotomicEightDivMul]
+
 private theorem div_mul_one (x : CyclotomicEightDivAlg) : x * 1 = x := by
   change cyclotomicEightDivMul x ⟨1, 0, 0⟩ = x; ext : 1 <;> simp [cyclotomicEightDivMul]
 
@@ -168,7 +178,9 @@ private theorem div_mul_assoc (x y z : CyclotomicEightDivAlg) : (x * y) * z = x 
     cubicSigma_a8L, cubicSigma_cubed] <;> ring
 
 private theorem setup_add_c0 (u v : CyclotomicEightDivAlg) : (u + v).c0 = u.c0 + v.c0 := rfl
+
 private theorem setup_add_c1 (u v : CyclotomicEightDivAlg) : (u + v).c1 = u.c1 + v.c1 := rfl
+
 private theorem setup_add_c2 (u v : CyclotomicEightDivAlg) : (u + v).c2 = u.c2 + v.c2 := rfl
 
 private theorem div_left_distrib (x y z : CyclotomicEightDivAlg) :
@@ -404,32 +416,46 @@ namespace CyclotomicEightDivAlg
 
 /-- Constant coordinate of `0 : CyclotomicEightDivAlg`. -/
 @[simp] theorem zero_c0 : (0 : CyclotomicEightDivAlg).c0 = 0 := rfl
+
 /-- Degree-1 coordinate of `0 : CyclotomicEightDivAlg`. -/
 @[simp] theorem zero_c1 : (0 : CyclotomicEightDivAlg).c1 = 0 := rfl
+
 /-- Degree-2 coordinate of `0 : CyclotomicEightDivAlg`. -/
 @[simp] theorem zero_c2 : (0 : CyclotomicEightDivAlg).c2 = 0 := rfl
+
 /-- Constant coordinate of `1 : CyclotomicEightDivAlg`. -/
 @[simp] theorem one_c0 : (1 : CyclotomicEightDivAlg).c0 = 1 := rfl
+
 /-- Degree-1 coordinate of `1 : CyclotomicEightDivAlg`. -/
 @[simp] theorem one_c1 : (1 : CyclotomicEightDivAlg).c1 = 0 := rfl
+
 /-- Degree-2 coordinate of `1 : CyclotomicEightDivAlg`. -/
 @[simp] theorem one_c2 : (1 : CyclotomicEightDivAlg).c2 = 0 := rfl
+
 /-- Constant coordinate of a sum in `CyclotomicEightDivAlg`. -/
 @[simp] theorem add_c0 (x y : CyclotomicEightDivAlg) : (x + y).c0 = x.c0 + y.c0 := rfl
+
 /-- Degree-1 coordinate of a sum in `CyclotomicEightDivAlg`. -/
 @[simp] theorem add_c1 (x y : CyclotomicEightDivAlg) : (x + y).c1 = x.c1 + y.c1 := rfl
+
 /-- Degree-2 coordinate of a sum in `CyclotomicEightDivAlg`. -/
 @[simp] theorem add_c2 (x y : CyclotomicEightDivAlg) : (x + y).c2 = x.c2 + y.c2 := rfl
+
 /-- Constant coordinate of negation in `CyclotomicEightDivAlg`. -/
 @[simp] theorem neg_c0 (x : CyclotomicEightDivAlg) : (-x).c0 = -x.c0 := rfl
+
 /-- Degree-1 coordinate of negation in `CyclotomicEightDivAlg`. -/
 @[simp] theorem neg_c1 (x : CyclotomicEightDivAlg) : (-x).c1 = -x.c1 := rfl
+
 /-- Degree-2 coordinate of negation in `CyclotomicEightDivAlg`. -/
 @[simp] theorem neg_c2 (x : CyclotomicEightDivAlg) : (-x).c2 = -x.c2 := rfl
+
 /-- Constant coordinate of subtraction in `CyclotomicEightDivAlg`. -/
 @[simp] theorem sub_c0 (x y : CyclotomicEightDivAlg) : (x - y).c0 = x.c0 - y.c0 := rfl
+
 /-- Degree-1 coordinate of subtraction in `CyclotomicEightDivAlg`. -/
 @[simp] theorem sub_c1 (x y : CyclotomicEightDivAlg) : (x - y).c1 = x.c1 - y.c1 := rfl
+
 /-- Degree-2 coordinate of subtraction in `CyclotomicEightDivAlg`. -/
 @[simp] theorem sub_c2 (x y : CyclotomicEightDivAlg) : (x - y).c2 = x.c2 - y.c2 := rfl
 
@@ -480,6 +506,7 @@ namespace CyclotomicEightDivAlg
 end CyclotomicEightDivAlg
 
 private noncomputable def incL (x : CyclotomicEightCubicExt) : CyclotomicEightDivAlg := ⟨x, 0, 0⟩
+
 private noncomputable def uGen : CyclotomicEightDivAlg := ⟨0, 1, 0⟩
 
 /-- `*`-ring instance on `CyclotomicEightDivAlg`. -/
@@ -809,7 +836,9 @@ private theorem uC_cubed : uC ^ 3 = incC a8L := by
   exact ((TauCeti.CrossedProduct.inc _).commutes cyclotomicEightCyclicUnit).symm
 
 private theorem uC_mul_uC_sq : uC * uC ^ 2 = incC a8L := by rw [← pow_succ', uC_cubed]
+
 private theorem uC_sq_mul_uC : uC ^ 2 * uC = incC a8L := by rw [← pow_succ, uC_cubed]
+
 private theorem uC_sq_mul_uC_sq : uC ^ 2 * uC ^ 2 = incC a8L * uC := by
   rw [show uC ^ 2 * uC ^ 2 = uC ^ 3 * uC by
     rw [← pow_add, show (2 : ℕ) + 2 = 3 + 1 by decide, pow_add, pow_one], uC_cubed]
@@ -898,8 +927,10 @@ private noncomputable def autToDiv
   classical exact if τ = 1 then 1 else if τ = cubicSigma then ⟨0, 1, 0⟩ else ⟨0, 0, 1⟩
 
 private theorem autToDiv_one : autToDiv 1 = 1 := by classical simp [autToDiv]
+
 private theorem autToDiv_sigma : autToDiv cubicSigma = ⟨0, 1, 0⟩ := by
   classical simp [autToDiv, cubicSigma_ne_one]
+
 private theorem autToDiv_sigma_sq : autToDiv (cubicSigma ^ 2) = ⟨0, 0, 1⟩ := by
   classical simp [autToDiv, cubicSigma_sq_ne_one, cubicSigma_sq_ne_sigma]
 

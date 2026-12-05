@@ -294,12 +294,14 @@ def AdmitsEmptyInterpretableInfiniteDiscreteOrder {L : Language.{u, v}} (T : L.T
   ∃ (M : Type (max u v)) (_ : L.Structure M) (_ : M ⊨ T) (D : Type (max u v)) (_ : LinearOrder D)
     (_ : Infinite D) (_ : TopologicalSpace D) (_ : OrderTopology D) (_ : DiscreteTopology D),
     @EmptyInterpretable Language.order D (orderStructure D) L M _
+
 theorem admitsEmptyInterpretableInfiniteDiscreteOrder_def {L : Language.{u, v}} (T : L.Theory) :
     T.AdmitsEmptyInterpretableInfiniteDiscreteOrder =
       ∃ (M : Type (max u v)) (_ : L.Structure M) (_ : M ⊨ T) (D : Type (max u v))
         (_ : LinearOrder D) (_ : Infinite D) (_ : TopologicalSpace D) (_ : OrderTopology D)
         (_ : DiscreteTopology D), @EmptyInterpretable Language.order D (orderStructure D) L M _ :=
   rfl
+
 @[simp, grind =]
 theorem admitsEmptyInterpretableInfiniteDiscreteOrder_iff {L : Language.{u, v}} {T : L.Theory} :
     T.AdmitsEmptyInterpretableInfiniteDiscreteOrder ↔
@@ -314,11 +316,13 @@ def AdmitsInterpretableInfiniteDiscreteOrder {L : Language.{u, v}} (T : L.Theory
   ∃ (M : Type (max u v)) (_ : L.Structure M) (_ : M ⊨ T) (D : Type (max u v)) (_ : LinearOrder D)
     (_ : Infinite D) (_ : TopologicalSpace D) (_ : OrderTopology D) (_ : DiscreteTopology D),
     @Interpretable Language.order D (orderStructure D) L M _
+
 theorem admitsInterpretableInfiniteDiscreteOrder_def {L : Language.{u, v}} (T : L.Theory) :
     T.AdmitsInterpretableInfiniteDiscreteOrder =
       ∃ (M : Type (max u v)) (_ : L.Structure M) (_ : M ⊨ T) (D : Type (max u v))
         (_ : LinearOrder D) (_ : Infinite D) (_ : TopologicalSpace D) (_ : OrderTopology D)
         (_ : DiscreteTopology D), @Interpretable Language.order D (orderStructure D) L M _ := rfl
+
 @[simp, grind =]
 theorem admitsInterpretableInfiniteDiscreteOrder_iff {L : Language.{u, v}} {T : L.Theory} :
     T.AdmitsInterpretableInfiniteDiscreteOrder ↔
@@ -333,10 +337,12 @@ parameter-free interpretable infinite discrete linear order is Borel complete. -
 def DiscreteOrderBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (T : L.Theory),
     T.IsComplete → T.AdmitsEmptyInterpretableInfiniteDiscreteOrder → T.IsBorelComplete
+
 theorem discreteOrderBorelCompletenessQuestion_def :
     DiscreteOrderBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → T.AdmitsEmptyInterpretableInfiniteDiscreteOrder →
         T.IsBorelComplete := rfl
+
 @[simp, grind =] theorem discreteOrderBorelCompletenessQuestion_iff :
     DiscreteOrderBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → T.AdmitsEmptyInterpretableInfiniteDiscreteOrder →
@@ -348,10 +354,12 @@ parametrically interpretable infinite discrete linear order is Borel complete. -
 def ParametricDiscreteOrderBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (T : L.Theory),
     T.IsComplete → T.AdmitsInterpretableInfiniteDiscreteOrder → T.IsBorelComplete
+
 theorem parametricDiscreteOrderBorelCompletenessQuestion_def :
     ParametricDiscreteOrderBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → T.AdmitsInterpretableInfiniteDiscreteOrder →
         T.IsBorelComplete := rfl
+
 @[simp, grind =] theorem parametricDiscreteOrderBorelCompletenessQuestion_iff :
     ParametricDiscreteOrderBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → T.AdmitsInterpretableInfiniteDiscreteOrder →
@@ -363,11 +371,13 @@ Conference*, 2015; Tanović, *Notre Dame J. Formal Logic* 65(2), 2024): whether 
 def ConstantNamingNoGainBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type) [L.Structure M] [Infinite M] (c : M),
     ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete → (L.completeTheory M).IsBorelComplete
+
 theorem constantNamingNoGainBorelCompletenessQuestion_def :
     ConstantNamingNoGainBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M),
         ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete →
           (L.completeTheory M).IsBorelComplete := rfl
+
 @[simp, grind =] theorem constantNamingNoGainBorelCompletenessQuestion_iff :
     ConstantNamingNoGainBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M),
@@ -380,10 +390,12 @@ Conference*, 2015; Tanović, *Notre Dame J. Formal Logic* 65(2), 2024): whether 
 def ConstantNamingNoLossBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type) [L.Structure M] [Infinite M] (c : M),
     (L.completeTheory M).IsBorelComplete → ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete
+
 theorem constantNamingNoLossBorelCompletenessQuestion_def :
     ConstantNamingNoLossBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M), (L.completeTheory M).IsBorelComplete →
         ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete := rfl
+
 @[simp, grind =] theorem constantNamingNoLossBorelCompletenessQuestion_iff :
     ConstantNamingNoLossBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M), (L.completeTheory M).IsBorelComplete →
@@ -395,11 +407,13 @@ constant `c ∈ M` in an infinite countable-signature structure `M`. -/
 def ConstantNamingBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type) [L.Structure M] [Infinite M] (c : M),
     ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete ↔ (L.completeTheory M).IsBorelComplete
+
 theorem constantNamingBorelCompletenessQuestion_def :
     ConstantNamingBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M),
         ((L[[({c} : Set M)]]).completeTheory M).IsBorelComplete ↔
           (L.completeTheory M).IsBorelComplete := rfl
+
 @[simp, grind =] theorem constantNamingBorelCompletenessQuestion_iff :
     ConstantNamingBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (M : Type) [L.Structure M] [Infinite M] (c : M),
@@ -413,11 +427,13 @@ def SmallParamBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type) [L.Structure M] [Infinite M]
     (n : ℕ) (a : Fin n → M), (L.completeTheory M).IsSmall →
       ((L[[Set.range a]]).completeTheory M).IsBorelComplete → (L.completeTheory M).IsBorelComplete
+
 theorem smallParamBorelCompletenessQuestion_def :
     SmallParamBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type)
       [L.Structure M] [Infinite M] (n : ℕ) (a : Fin n → M), (L.completeTheory M).IsSmall →
         ((L[[Set.range a]]).completeTheory M).IsBorelComplete →
           (L.completeTheory M).IsBorelComplete := rfl
+
 @[simp, grind =] theorem smallParamBorelCompletenessQuestion_iff :
     SmallParamBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols] (M : Type)
       [L.Structure M] [Infinite M] (n : ℕ) (a : Fin n → M), (L.completeTheory M).IsSmall →
@@ -431,11 +447,13 @@ def RelativizedBorelCompletenessQuestion : Prop :=
   ∀ (L : Language.{0, 0}) [Countable L.Symbols] (T : L.Theory), T.IsComplete →
     ∀ (M : Type) [L.Structure M] [Infinite M] [M ⊨ T] (θ : L.Formula (Fin 1)),
       Nonempty (L.definableSubtype θ M) → (T.relativize θ).IsBorelComplete → T.IsBorelComplete
+
 theorem relativizedBorelCompletenessQuestion_def :
     RelativizedBorelCompletenessQuestion = ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → ∀ (M : Type) [L.Structure M] [Infinite M] [M ⊨ T]
         (θ : L.Formula (Fin 1)), Nonempty (L.definableSubtype θ M) →
           (T.relativize θ).IsBorelComplete → T.IsBorelComplete := rfl
+
 @[simp, grind =] theorem relativizedBorelCompletenessQuestion_iff :
     RelativizedBorelCompletenessQuestion ↔ ∀ (L : Language.{0, 0}) [Countable L.Symbols]
       (T : L.Theory), T.IsComplete → ∀ (M : Type) [L.Structure M] [Infinite M] [M ⊨ T]

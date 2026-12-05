@@ -62,6 +62,7 @@ section Maxwellian
 
 /-- The three-dimensional normalized Maxwellian `(π ^ (3 / 2))⁻¹ * exp (-‖v‖ ^ 2)` on `ℝ³`. -/
 def maxwellian3D (v : R3) : ℝ := (Real.pi ^ ((3 : ℝ) / 2))⁻¹ * Real.exp (-‖v‖ ^ 2)
+
 /-- Unfolding lemma for `maxwellian3D`. -/
 theorem maxwellian3D_def (v : R3) :
     maxwellian3D v = (Real.pi ^ ((3 : ℝ) / 2))⁻¹ * Real.exp (-‖v‖ ^ 2) := by rw [maxwellian3D]
@@ -74,34 +75,43 @@ theorem maxwellian3D_eq_inv_pi_mul_sqrt (v : R3) :
 
 @[simp, grind =] theorem maxwellian3D_zero : maxwellian3D 0 = (Real.pi ^ ((3 : ℝ) / 2))⁻¹ := by
   simp [maxwellian3D_def]
+
 @[simp, grind =] theorem maxwellian3D_neg (v : R3) : maxwellian3D (-v) = maxwellian3D v := by
   simp [maxwellian3D_def]
 
 /-- `maxwellian3D` is strictly positive everywhere on `ℝ³`. -/
 theorem maxwellian3D_pos (v : R3) : 0 < maxwellian3D v :=
   maxwellian3D_def v ▸ mul_pos (inv_pos.mpr (Real.rpow_pos_of_pos Real.pi_pos _)) (Real.exp_pos _)
+
 /-- `maxwellian3D` is nonnegative everywhere on `ℝ³`. -/
 theorem maxwellian3D_nonneg (v : R3) : 0 ≤ maxwellian3D v := (maxwellian3D_pos v).le
+
 /-- `maxwellian3D` is invariant under every linear isometric equivalence of `ℝ³`. -/
 @[simp, grind =] theorem maxwellian3D_comp_linearIsometryEquiv (U : R3 ≃ₗᵢ[ℝ] R3) (v : R3) :
     maxwellian3D (U v) = maxwellian3D v := by simp [maxwellian3D_def]
+
 private lemma continuous_maxwellian3D : Continuous maxwellian3D := by
   rw [show maxwellian3D = fun v : R3 ↦ (Real.pi ^ ((3 : ℝ) / 2))⁻¹ * Real.exp (-‖v‖ ^ 2) from
       funext maxwellian3D_def]; fun_prop
 
 /-- The Burnett thermal factor `B(v) = ‖v‖ ^ 2 - 5 / 2` on `EuclideanSpace ℝ (Fin 3)`. -/
 def burnettThermalFactor (v : R3) : ℝ := ‖v‖ ^ 2 - 5 / 2
+
 /-- Unfolding lemma for `burnettThermalFactor`. -/
 theorem burnettThermalFactor_def (v : R3) : burnettThermalFactor v = ‖v‖ ^ 2 - 5 / 2 := by
   rw [burnettThermalFactor]
+
 @[simp, grind =] theorem burnettThermalFactor_neg (v : R3) :
     burnettThermalFactor (-v) = burnettThermalFactor v := by simp [burnettThermalFactor_def]
+
 @[simp, grind =] theorem burnettThermalFactor_zero : burnettThermalFactor 0 = -(5 / 2) := by
   simp [burnettThermalFactor_def]
+
 /-- `burnettThermalFactor` is invariant under every linear isometric equivalence of `ℝ³`. -/
 @[simp, grind =] theorem burnettThermalFactor_comp_linearIsometryEquiv (U : R3 ≃ₗᵢ[ℝ] R3)
     (v : R3) : burnettThermalFactor (U v) = burnettThermalFactor v := by
   simp [burnettThermalFactor_def]
+
 private lemma continuous_burnettThermalFactor : Continuous burnettThermalFactor := by
   rw [show burnettThermalFactor = fun v : R3 ↦ ‖v‖ ^ 2 - 5 / 2 from
       funext burnettThermalFactor_def]; fun_prop
@@ -113,6 +123,7 @@ end Maxwellian
 section Moments
 
 private def gauss1D (t : ℝ) : ℝ := (√Real.pi)⁻¹ * Real.exp (-t ^ 2)
+
 private lemma maxwellian3D_eq_prod_gauss1D (v : R3) :
     maxwellian3D v = ∏ l : Fin 3, gauss1D (v l) := by
   have hpi : ((√Real.pi)⁻¹) ^ 3 = (Real.pi * √Real.pi)⁻¹ := by
@@ -121,23 +132,28 @@ private lemma maxwellian3D_eq_prod_gauss1D (v : R3) :
   rw [maxwellian3D_eq_inv_pi_mul_sqrt, EuclideanSpace.real_norm_sq_eq]
   simp only [gauss1D, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin, ← Real.exp_sum, ← Finset.sum_neg_distrib, hpi]
+
 private lemma integrable_pow_mul_exp_neg_sq (k : ℕ) :
     Integrable (fun t : ℝ ↦ t ^ k * Real.exp (-t ^ 2)) volume :=
   (integrable_rpow_mul_exp_neg_mul_sq (b := 1) one_pos (s := (k : ℝ))
     (by linarith [Nat.cast_nonneg (α := ℝ) k])).congr
     (ae_of_all _ fun _ ↦ by simp [Real.rpow_natCast])
+
 private lemma integrable_pow_mul_gauss1D (k : ℕ) :
     Integrable (fun t : ℝ ↦ t ^ k * gauss1D t) volume :=
   ((integrable_pow_mul_exp_neg_sq k).const_mul (√Real.pi)⁻¹).congr
     (ae_of_all _ fun _ ↦ by dsimp only [gauss1D]; ring)
+
 private lemma integral_gauss1D : ∫ t : ℝ, gauss1D t = 1 := by
   have hg : ∫ t : ℝ, Real.exp (-t ^ 2) = √Real.pi := by simpa using integral_gaussian 1
   simp only [gauss1D, integral_const_mul, hg, inv_mul_cancel₀ (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
+
 private lemma integral_mul_gauss1D : ∫ t : ℝ, t * gauss1D t = 0 := by
   have hodd : ∫ t : ℝ, (-t) * gauss1D (-t) = ∫ t : ℝ, t * gauss1D t :=
     (Measure.measurePreserving_neg (volume : Measure ℝ)).integral_comp
       (Homeomorph.neg ℝ).measurableEmbedding fun t ↦ t * gauss1D t
   simp only [gauss1D, neg_sq, neg_mul, integral_neg] at hodd ⊢; linarith
+
 private lemma integral_pow_add_two_mul_exp_neg_sq (k : ℕ) :
     ∫ t : ℝ, t ^ (k + 2) * Real.exp (-t ^ 2) =
       ((k : ℝ) + 1) / 2 * ∫ t : ℝ, t ^ k * Real.exp (-t ^ 2) := by
@@ -156,6 +172,7 @@ private lemma integral_pow_add_two_mul_exp_neg_sq (k : ℕ) :
   have hzero := integral_eq_zero_of_hasDerivAt_of_integrable hderiv (hi1.sub hi2)
     (integrable_pow_mul_exp_neg_sq (k + 1))
   rw [integral_sub hi1 hi2, integral_const_mul, integral_const_mul] at hzero; linarith
+
 private lemma integral_pow_add_two_mul_gauss1D (k : ℕ) :
     ∫ t : ℝ, t ^ (k + 2) * gauss1D t = ((k : ℝ) + 1) / 2 * ∫ t : ℝ, t ^ k * gauss1D t := by
   have heq : ∀ m : ℕ, (fun t : ℝ ↦ t ^ m * gauss1D t) =
@@ -163,10 +180,13 @@ private lemma integral_pow_add_two_mul_gauss1D (k : ℕ) :
     dsimp only [gauss1D]; ring
   rw [heq (k + 2), heq k, integral_const_mul, integral_const_mul,
     integral_pow_add_two_mul_exp_neg_sq]; ring
+
 private lemma integral_sq_mul_gauss1D : ∫ t : ℝ, t ^ 2 * gauss1D t = 1 / 2 := by
   simpa using (integral_pow_add_two_mul_gauss1D 0).trans (by simp [integral_gauss1D])
+
 private lemma integral_pow_four_mul_gauss1D : ∫ t : ℝ, t ^ 4 * gauss1D t = 3 / 4 :=
   (integral_pow_add_two_mul_gauss1D 2).trans (by rw [integral_sq_mul_gauss1D]; norm_num)
+
 private lemma integral_pow_six_mul_gauss1D : ∫ t : ℝ, t ^ 6 * gauss1D t = 15 / 8 :=
   (integral_pow_add_two_mul_gauss1D 4).trans (by rw [integral_pow_four_mul_gauss1D]; norm_num)
 
@@ -202,16 +222,20 @@ private lemma integral_prod_coord_pow_mul_maxwellian3D (k : Fin 3 → ℕ) :
       fun x : Fin 3 → ℝ ↦ ∏ l : Fin 3, (x l ^ k l * gauss1D (x l)) := by
     ext x; simp only [maxwellian3D_eq_prod_gauss1D, Finset.prod_mul_distrib]
   rw [heq, MeasureTheory.integral_fintype_prod_volume_eq_prod (fun l t ↦ t ^ k l * gauss1D t)]
+
 private def monom3 (a b c : ℕ) (v : R3) : ℝ := v 0 ^ a * v 1 ^ b * v 2 ^ c * maxwellian3D v
+
 private lemma integrable_monom3 (a b c : ℕ) : Integrable (monom3 a b c) volume :=
   (integrable_prod_coord_pow_mul_maxwellian3D ![a, b, c]).congr
     (ae_of_all _ fun _ ↦ by simp [monom3, Fin.prod_univ_three, mul_assoc])
+
 private lemma integral_monom3 (a b c : ℕ) :
     ∫ v : R3, monom3 a b c v = (∫ t : ℝ, t ^ a * gauss1D t) *
       (∫ t : ℝ, t ^ b * gauss1D t) * (∫ t : ℝ, t ^ c * gauss1D t) := by
   have heq : monom3 a b c = fun v ↦ (∏ l : Fin 3, v l ^ (![a, b, c] l)) * maxwellian3D v := by
     ext v; simp [monom3, Fin.prod_univ_three, mul_assoc]
   rw [heq, integral_prod_coord_pow_mul_maxwellian3D, Fin.prod_univ_three]; simp [mul_assoc]
+
 private lemma coord_swap_transfer (i : Fin 3) (Φ : ℝ → R3 → ℝ)
     (hU : ∀ (U : R3 ≃ₗᵢ[ℝ] R3) (t : ℝ) (v : R3), Φ t (U v) = Φ t v)
     (h0 : Integrable (fun v ↦ Φ (v 0) v) volume) :
@@ -225,6 +249,7 @@ private lemma coord_swap_transfer (i : Fin 3) (Φ : ℝ → R3 → ℝ)
     (h0.congr (ae_of_all _ fun v ↦ (congrFun hcomp v).symm)),
     (U.measurePreserving.integral_comp U.toHomeomorph.measurableEmbedding _).symm.trans
       (congrArg (∫ v, · v) hcomp)⟩
+
 private lemma integral_coord_pow_mul_maxwellian3D_eq (i : Fin 3) (r : ℕ) :
     ∫ v : R3, v i ^ r * maxwellian3D v = ∫ t : ℝ, t ^ r * gauss1D t := by
   rw [(coord_swap_transfer i (fun t v ↦ t ^ r * maxwellian3D v) (fun _ _ _ ↦ by simp)
@@ -234,22 +259,27 @@ private lemma integral_coord_pow_mul_maxwellian3D_eq (i : Fin 3) (r : ℕ) :
 /-- The three-dimensional Maxwellian `maxwellian3D` integrates to `1` over `ℝ³`. -/
 theorem integral_maxwellian3D : ∫ v : R3, maxwellian3D v = 1 := by
   simpa using (integral_coord_pow_mul_maxwellian3D_eq 0 0).trans (by simp [integral_gauss1D])
+
 /-- First coordinate moment: `∫ v, v i * maxwellian3D v = 0`. -/
 theorem integral_coord_mul_maxwellian3D (i : Fin 3) : ∫ v : R3, v i * maxwellian3D v = 0 := by
   simpa using (integral_coord_pow_mul_maxwellian3D_eq i 1).trans
     (by simpa using integral_mul_gauss1D)
+
 /-- Second coordinate moment: `∫ v, v i ^ 2 * maxwellian3D v = 1 / 2`. -/
 theorem integral_coord_sq_mul_maxwellian3D (i : Fin 3) :
     ∫ v : R3, v i ^ 2 * maxwellian3D v = 1 / 2 :=
   (integral_coord_pow_mul_maxwellian3D_eq i 2).trans integral_sq_mul_gauss1D
+
 /-- Fourth coordinate moment: `∫ v, v i ^ 4 * maxwellian3D v = 3 / 4`. -/
 theorem integral_coord_pow_four_mul_maxwellian3D (i : Fin 3) :
     ∫ v : R3, v i ^ 4 * maxwellian3D v = 3 / 4 :=
   (integral_coord_pow_mul_maxwellian3D_eq i 4).trans integral_pow_four_mul_gauss1D
+
 /-- Sixth coordinate moment: `∫ v, v i ^ 6 * maxwellian3D v = 15 / 8`. -/
 theorem integral_coord_pow_six_mul_maxwellian3D (i : Fin 3) :
     ∫ v : R3, v i ^ 6 * maxwellian3D v = 15 / 8 :=
   (integral_coord_pow_mul_maxwellian3D_eq i 6).trans integral_pow_six_mul_gauss1D
+
 /-- Total speed-squared moment: `∫ v, ‖v‖ ^ 2 * maxwellian3D v = 3 / 2`. -/
 theorem integral_norm_sq_mul_maxwellian3D : ∫ v : R3, ‖v‖ ^ 2 * maxwellian3D v = 3 / 2 := by
   have heq : (fun v : R3 ↦ ‖v‖ ^ 2 * maxwellian3D v) =
@@ -312,6 +342,7 @@ private lemma burnett_sq_zero_decomp :
   rw [heq, integral_sub hiA hiB, heA, integral_const_mul]; simp_rw [integral_monom3]
   simp only [pow_zero, one_mul, integral_gauss1D, integral_sq_mul_gauss1D,
     integral_pow_four_mul_gauss1D]; norm_num
+
 private lemma integrable_coord_sq_mul_burnettThermalFactor_mul_maxwellian3D (i : Fin 3) :
     Integrable (fun v : R3 ↦ v i ^ 2 * burnettThermalFactor v * maxwellian3D v) volume :=
   (coord_swap_transfer i (fun t v ↦ t ^ 2 * burnettThermalFactor v * maxwellian3D v)
@@ -348,6 +379,7 @@ private lemma burnett_sq_sq_zero_decomp :
   rw [heq, hetot, integral_add hi1 hi2, he1, he2, he3]; simp_rw [integral_monom3]
   simp only [pow_zero, one_mul, integral_gauss1D, integral_sq_mul_gauss1D,
     integral_pow_four_mul_gauss1D, integral_pow_six_mul_gauss1D]; norm_num
+
 private lemma integrable_coord_sq_mul_burnettThermalFactor_sq_mul_maxwellian3D (i : Fin 3) :
     Integrable (fun v : R3 ↦ v i ^ 2 * burnettThermalFactor v ^ 2 * maxwellian3D v) volume :=
   (coord_swap_transfer i (fun t v ↦ t ^ 2 * burnettThermalFactor v ^ 2 * maxwellian3D v)
@@ -367,23 +399,29 @@ section Shakhov
 
 /-- The `i`-th axial flow (momentum) velocity moment `∫ v, v i * h v` on `ℝ³`. -/
 def axialFlowMoment (i : Fin 3) (h : R3 → ℝ) : ℝ := ∫ v, v i * h v
+
 /-- Unfolding lemma for `axialFlowMoment`. -/
 theorem axialFlowMoment_def (i : Fin 3) (h : R3 → ℝ) : axialFlowMoment i h = ∫ v, v i * h v := by
   rw [axialFlowMoment]
+
 @[simp, grind =] theorem axialFlowMoment_zero (i : Fin 3) :
     axialFlowMoment i (0 : R3 → ℝ) = 0 := by simp [axialFlowMoment_def]
+
 @[simp, grind =] theorem axialFlowMoment_maxwellian3D (i : Fin 3) :
     axialFlowMoment i maxwellian3D = 0 := integral_coord_mul_maxwellian3D i
+
 private lemma axialFlowMoment_const_mul (i : Fin 3) (c : ℝ) (h : R3 → ℝ) :
     axialFlowMoment i (fun v ↦ c * h v) = c * axialFlowMoment i h := by
   simp only [axialFlowMoment_def,
     show (fun v : R3 ↦ v i * (c * h v)) = fun v ↦ c * (v i * h v) from funext fun _ ↦ by ring,
     integral_const_mul]
+
 private lemma axialFlowMoment_add {i : Fin 3} {h₁ h₂ : R3 → ℝ}
     (hh₁ : Integrable (fun v ↦ v i * h₁ v) volume)
     (hh₂ : Integrable (fun v ↦ v i * h₂ v) volume) :
     axialFlowMoment i (fun v ↦ h₁ v + h₂ v) = axialFlowMoment i h₁ + axialFlowMoment i h₂ := by
   simp only [axialFlowMoment_def, mul_add]; exact integral_add hh₁ hh₂
+
 private lemma axialFlowMoment_comp_neg (i : Fin 3) (h : R3 → ℝ) :
     axialFlowMoment i (fun w ↦ h (-w)) = -axialFlowMoment i h := by
   let U : R3 ≃ₗᵢ[ℝ] R3 := LinearIsometryEquiv.neg ℝ
@@ -393,24 +431,30 @@ private lemma axialFlowMoment_comp_neg (i : Fin 3) (h : R3 → ℝ) :
 
 /-- The `i`-th axial heat-flux velocity moment `∫ v, v i * burnettThermalFactor v * h v` on `ℝ³`. -/
 def axialHeatMoment (i : Fin 3) (h : R3 → ℝ) : ℝ := ∫ v, v i * burnettThermalFactor v * h v
+
 /-- Unfolding lemma for `axialHeatMoment`. -/
 theorem axialHeatMoment_def (i : Fin 3) (h : R3 → ℝ) :
     axialHeatMoment i h = ∫ v, v i * burnettThermalFactor v * h v := by rw [axialHeatMoment]
+
 @[simp, grind =] theorem axialHeatMoment_zero (i : Fin 3) :
     axialHeatMoment i (0 : R3 → ℝ) = 0 := by simp [axialHeatMoment_def]
+
 @[simp, grind =] theorem axialHeatMoment_maxwellian3D (i : Fin 3) :
     axialHeatMoment i maxwellian3D = 0 := integral_coord_mul_burnettThermalFactor_mul_maxwellian3D i
+
 private lemma axialHeatMoment_const_mul (i : Fin 3) (c : ℝ) (h : R3 → ℝ) :
     axialHeatMoment i (fun v ↦ c * h v) = c * axialHeatMoment i h := by
   simp only [axialHeatMoment_def,
     show (fun v : R3 ↦ v i * burnettThermalFactor v * (c * h v)) =
       fun v ↦ c * (v i * burnettThermalFactor v * h v) from funext fun _ ↦ by ring,
     integral_const_mul]
+
 private lemma axialHeatMoment_add {i : Fin 3} {h₁ h₂ : R3 → ℝ}
     (hh₁ : Integrable (fun v ↦ v i * burnettThermalFactor v * h₁ v) volume)
     (hh₂ : Integrable (fun v ↦ v i * burnettThermalFactor v * h₂ v) volume) :
     axialHeatMoment i (fun v ↦ h₁ v + h₂ v) = axialHeatMoment i h₁ + axialHeatMoment i h₂ := by
   simp only [axialHeatMoment_def, mul_add]; exact integral_add hh₁ hh₂
+
 private lemma axialHeatMoment_comp_neg (i : Fin 3) (h : R3 → ℝ) :
     axialHeatMoment i (fun w ↦ h (-w)) = -axialHeatMoment i h := by
   let U : R3 ≃ₗᵢ[ℝ] R3 := LinearIsometryEquiv.neg ℝ
@@ -425,6 +469,7 @@ theorem axialFlowMoment_coord_mul_maxwellian3D (i : Fin 3) :
   rw [axialFlowMoment_def, show (fun v : R3 ↦ v i * (v i * maxwellian3D v)) =
       fun v ↦ v i ^ 2 * maxwellian3D v from funext fun _ ↦ by ring]
   exact integral_coord_sq_mul_maxwellian3D i
+
 /-- Axial heat moment of `v ↦ v i * maxwellian3D v` vanishes. -/
 theorem axialHeatMoment_coord_mul_maxwellian3D (i : Fin 3) :
     axialHeatMoment i (fun v ↦ v i * maxwellian3D v) = 0 := by
@@ -432,6 +477,7 @@ theorem axialHeatMoment_coord_mul_maxwellian3D (i : Fin 3) :
     show (fun v : R3 ↦ v i * burnettThermalFactor v * (v i * maxwellian3D v)) =
       fun v ↦ v i ^ 2 * burnettThermalFactor v * maxwellian3D v from funext fun _ ↦ by ring]
   exact integral_coord_sq_mul_burnettThermalFactor_mul_maxwellian3D i
+
 /-- Axial flow moment of `v ↦ v i * burnettThermalFactor v * maxwellian3D v` vanishes. -/
 theorem axialFlowMoment_burnett_mul_maxwellian3D (i : Fin 3) :
     axialFlowMoment i (fun v ↦ v i * burnettThermalFactor v * maxwellian3D v) = 0 := by
@@ -439,6 +485,7 @@ theorem axialFlowMoment_burnett_mul_maxwellian3D (i : Fin 3) :
     show (fun v : R3 ↦ v i * (v i * burnettThermalFactor v * maxwellian3D v)) =
       fun v ↦ v i ^ 2 * burnettThermalFactor v * maxwellian3D v from funext fun _ ↦ by ring]
   exact integral_coord_sq_mul_burnettThermalFactor_mul_maxwellian3D i
+
 /-- Axial heat moment of `v ↦ v i * burnettThermalFactor v * maxwellian3D v` equals `5 / 4`. -/
 theorem axialHeatMoment_burnett_mul_maxwellian3D (i : Fin 3) :
     axialHeatMoment i (fun v ↦ v i * burnettThermalFactor v * maxwellian3D v) = 5 / 4 := by
@@ -452,6 +499,7 @@ theorem axialHeatMoment_burnett_mul_maxwellian3D (i : Fin 3) :
 def shakhovCollisionPr (Pr δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R3) : ℝ :=
   δ * (2 * axialFlowMoment i h * v i * maxwellian3D v +
     (4 / 5) * (1 - Pr) * axialHeatMoment i h * v i * burnettThermalFactor v * maxwellian3D v - h v)
+
 /-- Unfolding lemma for `shakhovCollisionPr`. -/
 theorem shakhovCollisionPr_def (Pr δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R3) :
     shakhovCollisionPr Pr δ i h v = δ * (2 * axialFlowMoment i h * v i * maxwellian3D v +
@@ -462,17 +510,21 @@ theorem shakhovCollisionPr_def (Pr δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R
 def shakhovCollision (δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R3) : ℝ :=
   δ * (2 * axialFlowMoment i h * v i * maxwellian3D v +
     (4 / 15) * axialHeatMoment i h * v i * burnettThermalFactor v * maxwellian3D v - h v)
+
 /-- Unfolding lemma for `shakhovCollision`. -/
 theorem shakhovCollision_def (δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R3) :
     shakhovCollision δ i h v = δ * (2 * axialFlowMoment i h * v i * maxwellian3D v +
       (4 / 15) * axialHeatMoment i h * v i * burnettThermalFactor v * maxwellian3D v - h v) := by
   rw [shakhovCollision]
+
 /-- The monatomic Shakhov operator `shakhovCollision` is `shakhovCollisionPr` at `Pr = 2 / 3`. -/
 theorem shakhovCollision_eq_shakhovCollisionPr (δ : ℝ) (i : Fin 3) (h : R3 → ℝ) :
     shakhovCollision δ i h = shakhovCollisionPr (2 / 3) δ i h := by
   ext v; rw [shakhovCollision_def, shakhovCollisionPr_def]; ring
+
 @[simp, grind =] theorem shakhovCollision_zero_right (δ : ℝ) (i : Fin 3) (v : R3) :
     shakhovCollision δ i (0 : R3 → ℝ) v = 0 := by simp [shakhovCollision_def]
+
 @[simp, grind =] theorem shakhovCollision_zero_rate (i : Fin 3) (h : R3 → ℝ) (v : R3) :
     shakhovCollision 0 i h v = 0 := by simp [shakhovCollision_def]
 
@@ -480,6 +532,7 @@ private lemma shakhovCollisionPr_const_mul (Pr δ c : ℝ) (i : Fin 3) (h : R3 �
     shakhovCollisionPr Pr δ i (fun w ↦ c * h w) v = c * shakhovCollisionPr Pr δ i h v := by
   rw [shakhovCollisionPr_def, shakhovCollisionPr_def, axialFlowMoment_const_mul,
     axialHeatMoment_const_mul]; ring
+
 private lemma shakhovCollisionPr_add {Pr δ : ℝ} {i : Fin 3} {h₁ h₂ : R3 → ℝ}
     (hf₁ : Integrable (fun w ↦ w i * h₁ w) volume) (hf₂ : Integrable (fun w ↦ w i * h₂ w) volume)
     (hq₁ : Integrable (fun w ↦ w i * burnettThermalFactor w * h₁ w) volume)
@@ -488,6 +541,7 @@ private lemma shakhovCollisionPr_add {Pr δ : ℝ} {i : Fin 3} {h₁ h₂ : R3 �
       shakhovCollisionPr Pr δ i h₁ v + shakhovCollisionPr Pr δ i h₂ v := by
   rw [shakhovCollisionPr_def, shakhovCollisionPr_def, shakhovCollisionPr_def,
     axialFlowMoment_add hf₁ hf₂, axialHeatMoment_add hq₁ hq₂]; ring
+
 private lemma shakhovCollisionPr_comp_neg (Pr δ : ℝ) (i : Fin 3) (h : R3 → ℝ) (v : R3) :
     shakhovCollisionPr Pr δ i (fun w ↦ h (-w)) v = shakhovCollisionPr Pr δ i h (-v) := by
   rw [shakhovCollisionPr_def, shakhovCollisionPr_def, axialFlowMoment_comp_neg,
@@ -582,6 +636,7 @@ private lemma integrable_mul_of_integrable_sq_div_maxwellian3D {w h : R3 → ℝ
     have hm_ne : maxwellian3D v ≠ 0 := hm.ne'
     rw [abs_mul]; field_simp; nlinarith [sq_abs (w v), sq_abs (h v)]
   rw [Real.norm_eq_abs]; dsimp only [Pi.add_apply]; linarith
+
 private lemma integrable_coord_mul_of_sq_div {i : Fin 3} {h : R3 → ℝ}
     (hh_meas : AEStronglyMeasurable h volume)
     (hh_int : Integrable (fun v ↦ h v ^ 2 / maxwellian3D v) volume) :
@@ -589,6 +644,7 @@ private lemma integrable_coord_mul_of_sq_div {i : Fin 3} {h : R3 → ℝ}
   integrable_mul_of_integrable_sq_div_maxwellian3D
     (EuclideanSpace.proj (𝕜 := ℝ) i).continuous.aestronglyMeasurable
     (integrable_coord_pow_mul_maxwellian3D i 2) hh_meas hh_int
+
 private lemma integrable_coord_burnett_mul_of_sq_div {i : Fin 3} {h : R3 → ℝ}
     (hh_meas : AEStronglyMeasurable h volume)
     (hh_int : Integrable (fun v ↦ h v ^ 2 / maxwellian3D v) volume) :
@@ -598,6 +654,7 @@ private lemma integrable_coord_burnett_mul_of_sq_div {i : Fin 3} {h : R3 → ℝ
       continuous_burnettThermalFactor).aestronglyMeasurable
     ((integrable_coord_sq_mul_burnettThermalFactor_sq_mul_maxwellian3D i).congr
       (ae_of_all _ fun _ ↦ by dsimp only; ring)) hh_meas hh_int
+
 private lemma integrable_mul_div_maxwellian3D {g h : R3 → ℝ}
     (hg_meas : AEStronglyMeasurable g volume)
     (hg_int : Integrable (fun v ↦ g v ^ 2 / maxwellian3D v) volume)
@@ -611,6 +668,7 @@ private lemma integrable_mul_div_maxwellian3D {g h : R3 → ℝ}
       have hm_ne : maxwellian3D v ≠ 0 := (maxwellian3D_pos v).ne'
       dsimp only [Pi.mul_apply, Pi.inv_apply]; field_simp)) hh_meas hh_int).congr
     (ae_of_all _ fun _ ↦ by dsimp only [Pi.mul_apply, Pi.inv_apply]; ring)
+
 private lemma weighted_pairing_decomp (Pr δ : ℝ) {i : Fin 3} {g h : R3 → ℝ}
     (hg_m : AEStronglyMeasurable g volume) (hg_i : Integrable (fun v ↦ g v ^ 2 / maxwellian3D v))
     (hh_m : AEStronglyMeasurable h volume) (hh_i : Integrable (fun v ↦ h v ^ 2 / maxwellian3D v)) :
@@ -718,29 +776,37 @@ section Cylindrical
 
 /-- Cylindrical velocity parametrization `(vr, θ, vz) ↦ (vr cos θ, vr sin θ, vz)` on `ℝ³`. -/
 def cylVelocity (vr θ vz : ℝ) : R3 := WithLp.toLp 2 ![vr * Real.cos θ, vr * Real.sin θ, vz]
+
 /-- Unfolding lemma for `cylVelocity`. -/
 theorem cylVelocity_def (vr θ vz : ℝ) :
     cylVelocity vr θ vz = WithLp.toLp 2 ![vr * Real.cos θ, vr * Real.sin θ, vz] := by
   rw [cylVelocity]
+
 @[simp, grind =] theorem cylVelocity_apply_zero (vr θ vz : ℝ) :
     cylVelocity vr θ vz 0 = vr * Real.cos θ := by rw [cylVelocity_def]; rfl
+
 @[simp, grind =] theorem cylVelocity_apply_one (vr θ vz : ℝ) :
     cylVelocity vr θ vz 1 = vr * Real.sin θ := by rw [cylVelocity_def]; rfl
+
 @[simp, grind =] theorem cylVelocity_apply_two (vr θ vz : ℝ) : cylVelocity vr θ vz 2 = vz := by
   rw [cylVelocity_def]; rfl
+
 /-- Squared Euclidean speed in cylindrical velocity coordinates: `vr ^ 2 + vz ^ 2`. -/
 @[simp, grind =] theorem norm_sq_cylVelocity (vr θ vz : ℝ) :
     ‖cylVelocity vr θ vz‖ ^ 2 = vr ^ 2 + vz ^ 2 := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, cylVelocity_apply_zero,
     cylVelocity_apply_one, cylVelocity_apply_two]
   linear_combination vr ^ 2 * Real.cos_sq_add_sin_sq θ
+
 @[simp, grind =] theorem maxwellian3D_cylVelocity (vr θ vz : ℝ) :
     maxwellian3D (cylVelocity vr θ vz) =
       (Real.pi ^ ((3 : ℝ) / 2))⁻¹ * Real.exp (-(vr ^ 2 + vz ^ 2)) := by
   rw [maxwellian3D_def, norm_sq_cylVelocity]
+
 @[simp, grind =] theorem burnettThermalFactor_cylVelocity (vr θ vz : ℝ) :
     burnettThermalFactor (cylVelocity vr θ vz) = vr ^ 2 + vz ^ 2 - 5 / 2 := by
   rw [burnettThermalFactor_def, norm_sq_cylVelocity]
+
 /-- `cylVelocity` is `2 * π`-periodic in the azimuthal angle `θ`. -/
 theorem cylVelocity_add_two_pi (vr θ vz : ℝ) :
     cylVelocity vr (θ + 2 * Real.pi) vz = cylVelocity vr θ vz := by
@@ -750,20 +816,24 @@ private def axialPlaneEquiv : R3 ≃ᵐ ℝ × (ℝ × ℝ) :=
   (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans <|
     (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).trans <|
       MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) (MeasurableEquiv.finTwoArrow (α := ℝ))
+
 private lemma measurePreserving_axialPlaneEquiv :
     MeasurePreserving axialPlaneEquiv volume volume :=
   (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 3)).trans <|
     (volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).trans <|
       MeasurePreserving.prod (MeasurePreserving.id volume) (volume_preserving_finTwoArrow ℝ)
+
 private lemma axialPlaneEquiv_symm_polarCoord_symm (vz : ℝ) (p : ℝ × ℝ) :
     axialPlaneEquiv.symm (vz, polarCoord.symm p) = cylVelocity p.1 p.2 vz := by
   rw [polarCoord_symm_apply, cylVelocity_def]
   apply axialPlaneEquiv.injective; rw [axialPlaneEquiv.apply_symm_apply]; rfl
+
 private lemma continuous_cylVelocity_uncurry :
     Continuous (fun p : (ℝ × ℝ) × ℝ ↦ cylVelocity p.1.1 p.1.2 p.2) := by
   refine (PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp (continuous_pi fun j ↦ ?_)
   fin_cases j <;> dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two] <;>
     fun_prop
+
 private lemma lintegral_cylVelocity_eq (G : R3 → ℝ≥0∞) (hG : Measurable G) :
     ∫⁻ vz : ℝ, ∫⁻ p in polarCoord.target, ENNReal.ofReal p.1 * G (cylVelocity p.1 p.2 vz) =
       ∫⁻ v : R3, G v := by
@@ -897,12 +967,14 @@ theorem shakhovCollision_coord_mul_maxwellian3D (δ : ℝ) (i : Fin 3) :
   refine ⟨⟨EuclideanSpace.single i 1, by simp [(maxwellian3D_pos _).ne']⟩, ?_⟩
   ext v; rw [Pi.zero_apply, shakhovCollision_def, axialFlowMoment_coord_mul_maxwellian3D,
     axialHeatMoment_coord_mul_maxwellian3D]; ring
+
 /-- Thermal Burnett eigenmode of `shakhovCollision` with eigenvalue `-(2 / 3) * δ`. -/
 theorem shakhovCollision_burnett_mul_maxwellian3D (δ : ℝ) (i : Fin 3) (v : R3) :
     shakhovCollision δ i (fun w ↦ w i * burnettThermalFactor w * maxwellian3D w) v =
       -(2 / 3) * δ * (v i * burnettThermalFactor v * maxwellian3D v) := by
   rw [shakhovCollision_def, axialFlowMoment_burnett_mul_maxwellian3D,
     axialHeatMoment_burnett_mul_maxwellian3D]; ring
+
 /-- Exact weighted dissipation rate `-(2 / 3) * δ * (5 / 4)` of the thermal Burnett mode. -/
 theorem integral_burnett_mul_shakhovCollision_div_maxwellian3D (δ : ℝ) (i : Fin 3) :
     ∫ v : R3, (v i * burnettThermalFactor v * maxwellian3D v) *
@@ -915,12 +987,14 @@ theorem integral_burnett_mul_shakhovCollision_div_maxwellian3D (δ : ℝ) (i : F
     ext v; have hm_ne : maxwellian3D v ≠ 0 := (maxwellian3D_pos v).ne'
     rw [shakhovCollision_burnett_mul_maxwellian3D]; field_simp
   rw [heq, integral_const_mul, integral_coord_sq_mul_burnettThermalFactor_sq_mul_maxwellian3D]
+
 /-- For `0 < δ`, the axial thermal mode strictly dissipates with rate `-(2/3) * δ * (5/4) < 0`. -/
 theorem integral_burnett_mul_shakhovCollision_div_maxwellian3D_neg {δ : ℝ} (hδ : 0 < δ) :
     ∫ v : R3, (v 2 * burnettThermalFactor v * maxwellian3D v) *
         shakhovCollision δ 2 (fun w ↦ w 2 * burnettThermalFactor w * maxwellian3D w) v /
         maxwellian3D v < 0 := by
   rw [integral_burnett_mul_shakhovCollision_div_maxwellian3D]; linarith
+
 /-- Sharpness of `0 ≤ δ`: for `δ < 0`, the axial thermal mode has positive quadratic form. -/
 theorem integral_burnett_mul_shakhovCollision_div_maxwellian3D_pos_of_neg {δ : ℝ} (hδ : δ < 0) :
     0 < ∫ v : R3, (v 2 * burnettThermalFactor v * maxwellian3D v) *

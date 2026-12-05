@@ -61,21 +61,29 @@ lemma polyConj_coeff (p : Polynomial ℂ) (k : ℕ) :
   simp [polyConj_def]
 
 @[simp] lemma polyConj_zero : polyConj 0 = 0 := by simp [polyConj_def]
+
 @[simp] lemma polyConj_one : polyConj 1 = 1 := by simp [polyConj_def]
+
 @[simp] lemma polyConj_X : polyConj Polynomial.X = Polynomial.X := by simp [polyConj_def]
+
 @[simp] lemma polyConj_C (c : ℂ) : polyConj (Polynomial.C c) = Polynomial.C (star c) := by
   simp [polyConj_def]
+
 @[simp] lemma polyConj_add (p q : Polynomial ℂ) :
     polyConj (p + q) = polyConj p + polyConj q := by
   simp [polyConj_def]
+
 @[simp] lemma polyConj_sub (p q : Polynomial ℂ) :
     polyConj (p - q) = polyConj p - polyConj q := by
   simp [polyConj_def]
+
 @[simp] lemma polyConj_neg (p : Polynomial ℂ) : polyConj (-p) = -polyConj p := by
   simp [polyConj_def]
+
 @[simp] lemma polyConj_mul (p q : Polynomial ℂ) :
     polyConj (p * q) = polyConj p * polyConj q := by
   simp [polyConj_def]
+
 @[simp] lemma polyConj_pow (p : Polynomial ℂ) (k : ℕ) :
     polyConj (p ^ k) = polyConj p ^ k := by
   simp [polyConj_def]
@@ -185,10 +193,13 @@ noncomputable def qspSignalMatrix (t : ℝ) : Matrix Bool Bool ℂ :=
 
 @[simp, grind =] lemma qspSignalMatrix_false_false (t : ℝ) :
     qspSignalMatrix t false false = (t : ℂ) := by rfl
+
 @[simp, grind =] lemma qspSignalMatrix_false_true (t : ℝ) :
     qspSignalMatrix t false true = (Real.sqrt (1 - t ^ 2) : ℂ) := by rfl
+
 @[simp, grind =] lemma qspSignalMatrix_true_false (t : ℝ) :
     qspSignalMatrix t true false = (Real.sqrt (1 - t ^ 2) : ℂ) := by rfl
+
 @[simp, grind =] lemma qspSignalMatrix_true_true (t : ℝ) :
     qspSignalMatrix t true true = -(t : ℂ) := by rfl
 
@@ -274,11 +285,14 @@ noncomputable def qspTargetMatrix (p q : Polynomial ℂ) (t : ℝ) : Matrix Bool
 
 @[simp, grind =] lemma qspTargetMatrix_false_false (p q : Polynomial ℂ) (t : ℝ) :
     qspTargetMatrix p q t false false = p.eval (t : ℂ) := by rfl
+
 @[simp, grind =] lemma qspTargetMatrix_false_true (p q : Polynomial ℂ) (t : ℝ) :
     qspTargetMatrix p q t false true = -q.eval (t : ℂ) * (Real.sqrt (1 - t ^ 2) : ℂ) := by rfl
+
 @[simp, grind =] lemma qspTargetMatrix_true_false (p q : Polynomial ℂ) (t : ℝ) :
     qspTargetMatrix p q t true false =
       (polyConj q).eval (t : ℂ) * (Real.sqrt (1 - t ^ 2) : ℂ) := by rfl
+
 @[simp, grind =] lemma qspTargetMatrix_true_true (p q : Polynomial ℂ) (t : ℝ) :
     qspTargetMatrix p q t true true = (polyConj p).eval (t : ℂ) := by rfl
 

@@ -393,6 +393,7 @@ $R$-subspace $W$ along $\mathrm{Span}_R(\iota_R(\mathrm{Nlm}(W)))$. -/
 noncomputable def normalFormProj (W : Submodule R (MatrixNCPoly R ν ℓ g))
     (q : MatrixNCPoly R ν ℓ g) : MatrixNCPoly R ν ℓ g :=
   (existsUnique_mem_and_sub_mem_span_nonLeadingMonomialSet W q).choose
+
 /-- Definitional unfolding of `MatrixNCPoly.normalFormProj`. -/
 lemma normalFormProj_def (W : Submodule R (MatrixNCPoly R ν ℓ g)) (q : MatrixNCPoly R ν ℓ g) :
     normalFormProj W q =

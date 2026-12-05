@@ -107,31 +107,40 @@ def jacobian (P : RadialPolarDecomposition μ ρ) (r : ℝ) (x : X) : ℝ≥0∞
 
 /-- The radius function `ρ` is measurable. -/
 theorem measurable_radius (P : RadialPolarDecomposition μ ρ) : Measurable ρ := P.2.1
+
 /-- The radius function `ρ` is everywhere nonnegative. -/
 theorem radius_nonneg (P : RadialPolarDecomposition μ ρ) (x : X) : 0 ≤ ρ x := P.2.2.1 x
+
 /-- For `r > 0`, `P.sphereMeasure r` is concentrated on `{x | ρ x = r}`. -/
 theorem sphereMeasure_compl_eq_zero (P : RadialPolarDecomposition μ ρ) {r : ℝ} (hr : 0 < r) :
     P.sphereMeasure r {x : X | ρ x ≠ r} = 0 := P.2.2.2.1 hr
+
 /-- For `r > 0`, `P.jacobian r` is a.e. measurable with respect to `P.sphereMeasure r`. -/
 theorem aemeasurable_jacobian (P : RadialPolarDecomposition μ ρ) {r : ℝ} (hr : 0 < r) :
     AEMeasurable (P.jacobian r) (P.sphereMeasure r) := P.2.2.2.2.1 hr
+
 /-- The zero-radius locus `{x | ρ x = 0}` has `μ`-measure zero. -/
 theorem measure_radius_eq_zero (P : RadialPolarDecomposition μ ρ) : μ {x : X | ρ x = 0} = 0 :=
   P.2.2.2.2.2.1
+
 /-- For measurable `φ : X → ℝ≥0∞`, the spherical slice integral is a.e. measurable on `(0, ∞)`. -/
 theorem aemeasurable_slice (P : RadialPolarDecomposition μ ρ) {φ : X → ℝ≥0∞} (hφ : Measurable φ) :
     AEMeasurable (fun r ↦ ∫⁻ x, φ x * P.jacobian r x ∂P.sphereMeasure r)
       (volume.restrict (Ioi 0)) := P.2.2.2.2.2.2.1 hφ
+
 /-- Polar disintegration identity for measurable `φ : X → ℝ≥0∞`. -/
 theorem lintegral_eq_polar (P : RadialPolarDecomposition μ ρ) {φ : X → ℝ≥0∞} (hφ : Measurable φ) :
     ∫⁻ x, φ x ∂μ = ∫⁻ r in Ioi (0 : ℝ), ∫⁻ x, φ x * P.jacobian r x ∂P.sphereMeasure r :=
   P.2.2.2.2.2.2.2.1 hφ
+
 /-- The spherical Jacobian integral is locally integrable on `(0, R)` for every `R > 0`. -/
 theorem lintegral_jacobian_lt_top (P : RadialPolarDecomposition μ ρ) {R : ℝ} (hR : 0 < R) :
     (∫⁻ r in Ioo 0 R, ∫⁻ x, P.jacobian r x ∂P.sphereMeasure r) < ⊤ := P.2.2.2.2.2.2.2.2 hR
+
 /-- Radial Jacobian weight `W(r) = ∫⁻ x, P.jacobian r x ∂P.sphereMeasure r`. -/
 noncomputable def radialWeight (P : RadialPolarDecomposition μ ρ) (r : ℝ) : ℝ≥0∞ :=
   ∫⁻ x, P.jacobian r x ∂P.sphereMeasure r
+
 /-- Unfolding lemma for `RadialPolarDecomposition.radialWeight`. -/
 theorem radialWeight_def (P : RadialPolarDecomposition μ ρ) (r : ℝ) :
     P.radialWeight r = ∫⁻ x, P.jacobian r x ∂P.sphereMeasure r := rfl
@@ -156,10 +165,12 @@ def mk : RadialPolarDecomposition μ ρ :=
   ⟨(sphereMeasure, jacobian), measurable_radius, radius_nonneg, sphereMeasure_compl_eq_zero,
     aemeasurable_jacobian, measure_radius_eq_zero, aemeasurable_slice, lintegral_eq_polar,
     lintegral_jacobian_lt_top⟩
+
 @[simp] theorem sphereMeasure_mk (r : ℝ) :
     (mk measurable_radius radius_nonneg sphereMeasure sphereMeasure_compl_eq_zero jacobian
       aemeasurable_jacobian measure_radius_eq_zero aemeasurable_slice lintegral_eq_polar
       lintegral_jacobian_lt_top).sphereMeasure r = sphereMeasure r := rfl
+
 @[simp] theorem jacobian_mk (r : ℝ) (x : X) :
     (mk measurable_radius radius_nonneg sphereMeasure sphereMeasure_compl_eq_zero jacobian
       aemeasurable_jacobian measure_radius_eq_zero aemeasurable_slice lintegral_eq_polar
@@ -170,10 +181,12 @@ end RadialPolarDecomposition
 /-- Existence predicate for a radial polar decomposition of `(X, μ, ρ)`. -/
 def HasRadialPolarDecomposition {X : Type*} [MeasurableSpace X] (μ : Measure X) (ρ : X → ℝ) :
     Prop := Nonempty (RadialPolarDecomposition μ ρ)
+
 /-- Unfolding lemma for `HasRadialPolarDecomposition`. -/
 theorem hasRadialPolarDecomposition_def {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) :
     HasRadialPolarDecomposition μ ρ ↔ Nonempty (RadialPolarDecomposition μ ρ) := Iff.rfl
+
 @[simp, grind =] theorem hasRadialPolarDecomposition_iff {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) :
     HasRadialPolarDecomposition μ ρ ↔ Nonempty (RadialPolarDecomposition μ ρ) := Iff.rfl
@@ -185,10 +198,12 @@ abbrev PolarDecomposition {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 /-- Existence predicate for a polar decomposition of `(X, μ)` centered at `a : X`. -/
 def HasPolarDecomposition {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ : Measure X) (a : X) : Prop := Nonempty (PolarDecomposition μ a)
+
 /-- Unfolding lemma for `HasPolarDecomposition`. -/
 theorem hasPolarDecomposition_def {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ : Measure X) (a : X) :
     HasPolarDecomposition μ a ↔ Nonempty (PolarDecomposition μ a) := Iff.rfl
+
 @[simp, grind =] theorem hasPolarDecomposition_iff {X : Type*} [PseudoMetricSpace X]
     [MeasurableSpace X] (μ : Measure X) (a : X) :
     HasPolarDecomposition μ a ↔ Nonempty (PolarDecomposition μ a) := Iff.rfl
@@ -232,10 +247,12 @@ noncomputable def RadialPolarDecomposition.ofParam : RadialPolarDecomposition μ
     (RadialPolarDecomposition.ofParam μ ρ σ F jacobian measurable_radius radius_nonneg
       measurable_F radius_F measurable_jacobian measure_radius_eq_zero aemeasurable_slice
       lintegral_eq_polar lintegral_jacobian_lt_top).sphereMeasure r = σ.map (F r) := rfl
+
 @[simp] theorem RadialPolarDecomposition.jacobian_ofParam (r : ℝ) (x : X) :
     (RadialPolarDecomposition.ofParam μ ρ σ F jacobian measurable_radius radius_nonneg
       measurable_F radius_F measurable_jacobian measure_radius_eq_zero aemeasurable_slice
       lintegral_eq_polar lintegral_jacobian_lt_top).jacobian r x = jacobian r x := rfl
+
 /-- Radial Jacobian weight of a parametric polar decomposition for `r > 0`. -/
 theorem RadialPolarDecomposition.radialWeight_ofParam {r : ℝ} (hr : 0 < r) :
     (RadialPolarDecomposition.ofParam μ ρ σ F jacobian measurable_radius radius_nonneg
@@ -284,30 +301,40 @@ section API
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {ρ : X → ℝ}
 /-- Family of spherical measures of a `PolarCore`. -/
 def sphereMeasure (C : PolarCore μ ρ) (r : ℝ) : Measure X := C.1.1 r
+
 /-- Radial Jacobian density of a `PolarCore`. -/
 def jacobian (C : PolarCore μ ρ) (r : ℝ) (x : X) : ℝ≥0∞ := C.1.2 r x
+
 @[ext] theorem ext {C D : PolarCore μ ρ}
     (hs : ∀ r, C.sphereMeasure r = D.sphereMeasure r)
     (hj : ∀ r x, C.jacobian r x = D.jacobian r x) : C = D :=
   Subtype.ext (Prod.ext (funext hs) (funext fun r ↦ funext (hj r)))
+
 /-- The underlying measure `μ` is `σ`-finite. -/
 theorem sigmaFinite (C : PolarCore μ ρ) : SigmaFinite μ := C.2.1
+
 /-- The radius function `ρ` is measurable. -/
 theorem measurable_radius (C : PolarCore μ ρ) : Measurable ρ := C.2.2.1
+
 /-- The radius function `ρ` is everywhere nonnegative. -/
 theorem radius_nonneg (C : PolarCore μ ρ) (x : X) : 0 ≤ ρ x := C.2.2.2.1 x
+
 /-- Every level sphere `{x | ρ x = r}` has `μ`-measure zero. -/
 theorem measure_radius_eq (C : PolarCore μ ρ) (r : ℝ) : μ {x : X | ρ x = r} = 0 := C.2.2.2.2.1 r
+
 /-- For `r > 0`, `C.sphereMeasure r` is concentrated on `{x | ρ x = r}`. -/
 theorem sphereMeasure_compl_eq_zero (C : PolarCore μ ρ) {r : ℝ} (hr : 0 < r) :
     C.sphereMeasure r {x : X | ρ x ≠ r} = 0 := C.2.2.2.2.2.1 hr
+
 /-- For `r > 0`, `C.jacobian r` is a.e. measurable with respect to `C.sphereMeasure r`. -/
 theorem aemeasurable_jacobian (C : PolarCore μ ρ) {r : ℝ} (hr : 0 < r) :
     AEMeasurable (C.jacobian r) (C.sphereMeasure r) := C.2.2.2.2.2.2.1 hr
+
 /-- For measurable `φ : X → ℝ≥0∞`, the spherical slice integral is a.e. measurable on `(0, ∞)`. -/
 theorem aemeasurable_slice (C : PolarCore μ ρ) {φ : X → ℝ≥0∞} (hφ : Measurable φ) :
     AEMeasurable (fun r ↦ ∫⁻ x, φ x * C.jacobian r x ∂C.sphereMeasure r)
       (volume.restrict (Ioi 0)) := C.2.2.2.2.2.2.2.1 hφ
+
 /-- Polar disintegration identity for measurable `φ : X → ℝ≥0∞`. -/
 theorem lintegral_eq_polar (C : PolarCore μ ρ) {φ : X → ℝ≥0∞} (hφ : Measurable φ) :
     ∫⁻ x, φ x ∂μ = ∫⁻ r in Ioi (0 : ℝ), ∫⁻ x, φ x * C.jacobian r x ∂C.sphereMeasure r :=
@@ -330,10 +357,12 @@ def mk : PolarCore μ ρ :=
   ⟨(sphereMeasure, jacobian), sigmaFinite, measurable_radius, radius_nonneg,
     measure_radius_eq, sphereMeasure_compl_eq_zero, aemeasurable_jacobian,
     aemeasurable_slice, lintegral_eq_polar⟩
+
 @[simp] theorem sphereMeasure_mk (r : ℝ) :
     (mk sigmaFinite measurable_radius radius_nonneg measure_radius_eq sphereMeasure
       sphereMeasure_compl_eq_zero jacobian aemeasurable_jacobian aemeasurable_slice
       lintegral_eq_polar).sphereMeasure r = sphereMeasure r := rfl
+
 @[simp] theorem jacobian_mk (r : ℝ) (x : X) :
     (mk sigmaFinite measurable_radius radius_nonneg measure_radius_eq sphereMeasure
       sphereMeasure_compl_eq_zero jacobian aemeasurable_jacobian aemeasurable_slice
@@ -347,12 +376,15 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {ρ : X → ℝ}
 theorem ae_radius_pos (C : PolarCore μ ρ) : ∀ᵐ x ∂μ, 0 < ρ x := ae_iff.mpr <|
   measure_mono_null (fun x hx ↦ le_antisymm (not_lt.mp hx) (C.radius_nonneg x))
     (C.measure_radius_eq 0)
+
 /-- The closed ball `{x | ρ x ≤ r}` is measurable. -/
 theorem measurableSet_radius_le (C : PolarCore μ ρ) (r : ℝ) : MeasurableSet {x : X | ρ x ≤ r} :=
   measurableSet_le C.measurable_radius measurable_const
+
 /-- The open ball `{x | ρ x < r}` is measurable. -/
 theorem measurableSet_radius_lt (C : PolarCore μ ρ) (r : ℝ) : MeasurableSet {x : X | ρ x < r} :=
   measurableSet_lt C.measurable_radius measurable_const
+
 /-- The exterior region `{x | r < ρ x}` is measurable. -/
 theorem measurableSet_radius_gt (C : PolarCore μ ρ) (r : ℝ) : MeasurableSet {x : X | r < ρ x} :=
   measurableSet_lt measurable_const C.measurable_radius
@@ -488,11 +520,14 @@ end PolarCore
 
 /-- Reciprocal radius `x ↦ (ρ x)⁻¹` on `{ρ > 0}` and `0` on `{ρ ≤ 0}`. -/
 noncomputable def invRadius {X : Type*} (ρ : X → ℝ) (x : X) : ℝ := if 0 < ρ x then (ρ x)⁻¹ else 0
+
 /-- Unfolding lemma for `invRadius`. -/
 theorem invRadius_def {X : Type*} (ρ : X → ℝ) (x : X) :
     invRadius ρ x = if 0 < ρ x then (ρ x)⁻¹ else 0 := rfl
+
 @[simp] theorem invRadius_of_pos {X : Type*} {ρ : X → ℝ} {x : X} (hx : 0 < ρ x) :
     invRadius ρ x = (ρ x)⁻¹ := by simp [invRadius, hx]
+
 @[simp] theorem invRadius_of_nonpos {X : Type*} {ρ : X → ℝ} {x : X} (hx : ρ x ≤ 0) :
     invRadius ρ x = 0 := by simp [invRadius, hx.not_gt]
 
@@ -505,12 +540,15 @@ include P
 /-- The level sphere `{x | ρ x = r}` is measurable. -/
 lemma measurableSet_radius_eq (r : ℝ) : MeasurableSet {x : X | ρ x = r} :=
   P.measurable_radius (measurableSet_singleton r)
+
 /-- The closed radial ball `{x | ρ x ≤ r}` is measurable. -/
 lemma measurableSet_radius_le (r : ℝ) : MeasurableSet {x : X | ρ x ≤ r} :=
   measurableSet_le P.measurable_radius measurable_const
+
 /-- The open radial ball `{x | ρ x < r}` is measurable. -/
 lemma measurableSet_radius_lt (r : ℝ) : MeasurableSet {x : X | ρ x < r} :=
   measurableSet_lt P.measurable_radius measurable_const
+
 /-- The radial exterior `{x | r < ρ x}` is measurable. -/
 lemma measurableSet_radius_gt (r : ℝ) : MeasurableSet {x : X | r < ρ x} :=
   measurableSet_lt measurable_const P.measurable_radius
@@ -657,40 +695,49 @@ noncomputable def invPolarCore : PolarCore μ (invRadius ρ) :=
 
 @[simp] theorem sphereMeasure_toPolarCore (r : ℝ) :
     P.toPolarCore.sphereMeasure r = P.sphereMeasure r := rfl
+
 @[simp] theorem jacobian_toPolarCore (r : ℝ) (x : X) :
     P.toPolarCore.jacobian r x = P.jacobian r x := rfl
+
 /-- Almost every point with respect to `μ` has `0 < ρ x`. -/
 theorem ae_radius_pos : ∀ᵐ x ∂μ, 0 < ρ x := P.toPolarCore.ae_radius_pos
+
 /-- Integrating any `f : X → ℝ≥0∞` over `{ρ ≤ r}` equals integrating over `{ρ < r}`. -/
 theorem setLIntegral_radius_le_eq_lt (f : X → ℝ≥0∞) (r : ℝ) :
     ∫⁻ x in {x : X | ρ x ≤ r}, f x ∂μ = ∫⁻ x in {x : X | ρ x < r}, f x ∂μ :=
   P.toPolarCore.setLIntegral_radius_le_eq_lt f r
+
 /-- Polar slice formula for `x ↦ g (ρ x) * ψ x`. -/
 theorem lintegral_radial_mul_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g)
     {ψ : X → ℝ≥0∞} (hψ : Measurable ψ) :
     ∫⁻ x, g (ρ x) * ψ x ∂μ =
       ∫⁻ r in Ioi (0 : ℝ), g r * ∫⁻ x, ψ x * P.jacobian r x ∂P.sphereMeasure r :=
   P.toPolarCore.lintegral_radial_mul_eq hg hψ
+
 /-- Radial reduction formula `∫⁻ x, g (ρ x) ∂μ = ∫⁻ r in Ioi 0, g r * P.radialWeight r`. -/
 theorem lintegral_radial_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ x, g (ρ x) ∂μ = ∫⁻ r in Ioi (0 : ℝ), g r * P.radialWeight r := by
   simpa only [Pi.one_apply, one_mul, mul_one, ← P.radialWeight_def] using
     P.lintegral_radial_mul_eq hg measurable_one
+
 /-- Ball radial reduction formula over `{ρ ≤ R}`. -/
 theorem lintegral_radial_le_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g) (R : ℝ) :
     ∫⁻ x in {x : X | ρ x ≤ R}, g (ρ x) ∂μ = ∫⁻ r in Ioo 0 R, g r * P.radialWeight r := by
   rw [P.setLIntegral_radius_le_eq_lt]
   simpa only [Pi.one_apply, one_mul, mul_one, sphereMeasure_toPolarCore, jacobian_toPolarCore,
     ← P.radialWeight_def] using P.toPolarCore.setLIntegral_lt_mul_eq hg measurable_one R
+
 /-- Exterior radial reduction formula over `{R < ρ}` (`0 ≤ R`). -/
 theorem lintegral_radial_gt_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g) {R : ℝ} (hR : 0 ≤ R) :
     ∫⁻ x in {x : X | R < ρ x}, g (ρ x) ∂μ = ∫⁻ r in Ioi R, g r * P.radialWeight r := by
   simpa only [Pi.one_apply, one_mul, mul_one, sphereMeasure_toPolarCore, jacobian_toPolarCore,
     ← P.radialWeight_def] using P.toPolarCore.setLIntegral_gt_mul_eq hg measurable_one hR
+
 /-- Radial reduction formula for `g (ρ x) ^ q`. -/
 theorem lintegral_radial_rpow_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g) (q : ℝ) :
     ∫⁻ x, g (ρ x) ^ q ∂μ = ∫⁻ r in Ioi (0 : ℝ), g r ^ q * P.radialWeight r :=
   P.lintegral_radial_eq (hg.pow_const q)
+
 /-- A `μ`-null measurable set has null spherical slice for Lebesgue-a.e. `r > 0`. -/
 theorem ae_radius_eq_zero_of_ae {A : Set X} (hAm : MeasurableSet A) (hA : μ A = 0) :
     ∀ᵐ r ∂volume.restrict (Ioi (0 : ℝ)),
@@ -741,6 +788,7 @@ theorem essSup_radial_eq_ball {g : ℝ → ℝ≥0∞} (hg : Measurable g) (R : 
   P.essSup_radial_eq_of (P.measurableSet_radius_le R) Ioo_subset_Ioi_self hg
     (fun _ ↦ P.lintegral_radial_le_eq
       (measurable_one.indicator (measurableSet_lt measurable_const hg)) R) hW
+
 /-- Essential supremum of a radial function over `{R < ρ}` equals its essential supremum over
 `(R, ∞)` when `P.radialWeight > 0` a.e. on `(R, ∞)`. -/
 theorem essSup_radial_eq_exterior {g : ℝ → ℝ≥0∞} (hg : Measurable g) {R : ℝ} (hR : 0 ≤ R)
@@ -750,6 +798,7 @@ theorem essSup_radial_eq_exterior {g : ℝ → ℝ≥0∞} (hg : Measurable g) {
   P.essSup_radial_eq_of (P.measurableSet_radius_gt R) (Ioi_subset_Ioi hR) hg
     (fun _ ↦ P.lintegral_radial_gt_eq
       (measurable_one.indicator (measurableSet_lt measurable_const hg)) hR) hW
+
 /-- Global essential supremum of a radial function equals its essential supremum over `(0, ∞)`
 when `P.radialWeight > 0` a.e. on `(0, ∞)`. -/
 theorem essSup_radial_eq {g : ℝ → ℝ≥0∞} (hg : Measurable g)
@@ -771,34 +820,41 @@ end RadialPolarDecomposition
 noncomputable def radialHardyOp {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (f : X → ℝ≥0∞) (x : X) : ℝ≥0∞ :=
   ∫⁻ z in {z : X | ρ z ≤ ρ x}, f z ∂μ
+
 /-- Extended-nonnegative conjugate radial Hardy operator
 `(H^*_ρ f)(x) = ∫⁻_{ρ(x) < ρ(z)} f(z) dμ`. -/
 noncomputable def radialConjHardyOp {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (f : X → ℝ≥0∞) (x : X) : ℝ≥0∞ :=
   ∫⁻ z in {z : X | ρ x < ρ z}, f z ∂μ
+
 /-- Real-valued Bochner radial Hardy operator `x ↦ ∫_{ρ(z) ≤ ρ(x)} f(z) dμ`. -/
 noncomputable def radialBochnerHardyOp {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (f : X → ℝ) (x : X) : ℝ :=
   ∫ z in {z : X | ρ z ≤ ρ x}, f z ∂μ
+
 /-- Real-valued Bochner conjugate radial Hardy operator `x ↦ ∫_{ρ(x) < ρ(z)} f(z) dμ`. -/
 noncomputable def radialBochnerConjHardyOp {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (f : X → ℝ) (x : X) : ℝ :=
   ∫ z in {z : X | ρ x < ρ z}, f z ∂μ
+
 /-- Radial endpoint (`p = 1`) two-weight Hardy constant `A_rad(q, u, v)` for `radialHardyOp`. -/
 noncomputable def radialHardyEndpointConst {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (q : ℝ) (u v : X → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | (R : ℝ) < ρ y}, u y ∂μ) ^ (1 / q) *
     essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | ρ y ≤ (R : ℝ)})
+
 /-- Conjugate radial endpoint (`p = 1`) two-weight Hardy constant `A^*_rad(q, u, v)`. -/
 noncomputable def radialConjHardyEndpointConst {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (q : ℝ) (u v : X → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | ρ y ≤ (R : ℝ)}, u y ∂μ) ^ (1 / q) *
     essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | (R : ℝ) < ρ y})
+
 /-- Radial Bradley (`1 < p ≤ q < ∞`) two-weight Hardy constant `B_rad(p, q, u, v)`. -/
 noncomputable def radialHardyBradleyConst {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (p q : ℝ) (u v : X → ℝ≥0∞) : ℝ≥0∞ :=
   ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | (R : ℝ) < ρ y}, u y ∂μ) ^ (1 / q) *
     (∫⁻ y in {y : X | ρ y ≤ (R : ℝ)}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p)
+
 /-- Conjugate radial Bradley (`1 < p ≤ q < ∞`) two-weight Hardy constant `B^*_rad(p, q, u, v)`. -/
 noncomputable def radialConjHardyBradleyConst {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (ρ : X → ℝ) (p q : ℝ) (u v : X → ℝ≥0∞) : ℝ≥0∞ :=
@@ -811,30 +867,37 @@ variable {X : Type*} [MeasurableSpace X] (μ : Measure X) (ρ : X → ℝ)
 /-- Unfolding lemma for `radialHardyOp`. -/
 theorem radialHardyOp_def (f : X → ℝ≥0∞) (x : X) :
     radialHardyOp μ ρ f x = ∫⁻ z in {z : X | ρ z ≤ ρ x}, f z ∂μ := rfl
+
 /-- Unfolding lemma for `radialConjHardyOp`. -/
 theorem radialConjHardyOp_def (f : X → ℝ≥0∞) (x : X) :
     radialConjHardyOp μ ρ f x = ∫⁻ z in {z : X | ρ x < ρ z}, f z ∂μ := rfl
+
 /-- Unfolding lemma for `radialBochnerHardyOp`. -/
 theorem radialBochnerHardyOp_def (f : X → ℝ) (x : X) :
     radialBochnerHardyOp μ ρ f x = ∫ z in {z : X | ρ z ≤ ρ x}, f z ∂μ := rfl
+
 /-- Unfolding lemma for `radialBochnerConjHardyOp`. -/
 theorem radialBochnerConjHardyOp_def (f : X → ℝ) (x : X) :
     radialBochnerConjHardyOp μ ρ f x = ∫ z in {z : X | ρ x < ρ z}, f z ∂μ := rfl
+
 /-- Unfolding lemma for `radialHardyEndpointConst`. -/
 theorem radialHardyEndpointConst_def (q : ℝ) (u v : X → ℝ≥0∞) :
     radialHardyEndpointConst μ ρ q u v =
       ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | (R : ℝ) < ρ y}, u y ∂μ) ^ (1 / q) *
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | ρ y ≤ (R : ℝ)}) := rfl
+
 /-- Unfolding lemma for `radialConjHardyEndpointConst`. -/
 theorem radialConjHardyEndpointConst_def (q : ℝ) (u v : X → ℝ≥0∞) :
     radialConjHardyEndpointConst μ ρ q u v =
       ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | ρ y ≤ (R : ℝ)}, u y ∂μ) ^ (1 / q) *
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | (R : ℝ) < ρ y}) := rfl
+
 /-- Unfolding lemma for `radialHardyBradleyConst`. -/
 theorem radialHardyBradleyConst_def (p q : ℝ) (u v : X → ℝ≥0∞) :
     radialHardyBradleyConst μ ρ p q u v =
       ⨆ R : Ioi (0 : ℝ), (∫⁻ y in {y : X | (R : ℝ) < ρ y}, u y ∂μ) ^ (1 / q) *
         (∫⁻ y in {y : X | ρ y ≤ (R : ℝ)}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p) := rfl
+
 /-- Unfolding lemma for `radialConjHardyBradleyConst`. -/
 theorem radialConjHardyBradleyConst_def (p q : ℝ) (u v : X → ℝ≥0∞) :
     radialConjHardyBradleyConst μ ρ p q u v =
@@ -847,57 +910,67 @@ theorem mul_le_radialHardyEndpointConst {q : ℝ} {u v : X → ℝ≥0∞} {R : 
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | ρ y ≤ R}) ≤
       radialHardyEndpointConst μ ρ q u v := by
   rw [radialHardyEndpointConst_def]; exact le_iSup_of_le ⟨R, hR⟩ le_rfl
+
 /-- Characterization of upper bounds on `radialHardyEndpointConst`. -/
 theorem radialHardyEndpointConst_le_iff {q : ℝ} {u v : X → ℝ≥0∞} {C : ℝ≥0∞} :
     radialHardyEndpointConst μ ρ q u v ≤ C ↔ ∀ R : ℝ, 0 < R →
       (∫⁻ y in {y : X | R < ρ y}, u y ∂μ) ^ (1 / q) *
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | ρ y ≤ R}) ≤ C := by
   rw [radialHardyEndpointConst_def, iSup_le_iff]; exact Subtype.forall
+
 /-- Each `R > 0` slice product is bounded by `radialConjHardyEndpointConst`. -/
 theorem mul_le_radialConjHardyEndpointConst {q : ℝ} {u v : X → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
     (∫⁻ y in {y : X | ρ y ≤ R}, u y ∂μ) ^ (1 / q) *
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | R < ρ y}) ≤
       radialConjHardyEndpointConst μ ρ q u v := by
   rw [radialConjHardyEndpointConst_def]; exact le_iSup_of_le ⟨R, hR⟩ le_rfl
+
 /-- Characterization of upper bounds on `radialConjHardyEndpointConst`. -/
 theorem radialConjHardyEndpointConst_le_iff {q : ℝ} {u v : X → ℝ≥0∞} {C : ℝ≥0∞} :
     radialConjHardyEndpointConst μ ρ q u v ≤ C ↔ ∀ R : ℝ, 0 < R →
       (∫⁻ y in {y : X | ρ y ≤ R}, u y ∂μ) ^ (1 / q) *
         essSup (fun y ↦ (v y)⁻¹) (μ.restrict {y : X | R < ρ y}) ≤ C := by
   rw [radialConjHardyEndpointConst_def, iSup_le_iff]; exact Subtype.forall
+
 /-- Each `R > 0` slice product is bounded by `radialHardyBradleyConst`. -/
 theorem mul_le_radialHardyBradleyConst {p q : ℝ} {u v : X → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
     (∫⁻ y in {y : X | R < ρ y}, u y ∂μ) ^ (1 / q) *
         (∫⁻ y in {y : X | ρ y ≤ R}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p) ≤
       radialHardyBradleyConst μ ρ p q u v := by
   rw [radialHardyBradleyConst_def]; exact le_iSup_of_le ⟨R, hR⟩ le_rfl
+
 /-- Characterization of upper bounds on `radialHardyBradleyConst`. -/
 theorem radialHardyBradleyConst_le_iff {p q : ℝ} {u v : X → ℝ≥0∞} {C : ℝ≥0∞} :
     radialHardyBradleyConst μ ρ p q u v ≤ C ↔ ∀ R : ℝ, 0 < R →
       (∫⁻ y in {y : X | R < ρ y}, u y ∂μ) ^ (1 / q) *
         (∫⁻ y in {y : X | ρ y ≤ R}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p) ≤ C := by
   rw [radialHardyBradleyConst_def, iSup_le_iff]; exact Subtype.forall
+
 /-- Each `R > 0` slice product is bounded by `radialConjHardyBradleyConst`. -/
 theorem mul_le_radialConjHardyBradleyConst {p q : ℝ} {u v : X → ℝ≥0∞} {R : ℝ} (hR : 0 < R) :
     (∫⁻ y in {y : X | ρ y ≤ R}, u y ∂μ) ^ (1 / q) *
         (∫⁻ y in {y : X | R < ρ y}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p) ≤
       radialConjHardyBradleyConst μ ρ p q u v := by
   rw [radialConjHardyBradleyConst_def]; exact le_iSup_of_le ⟨R, hR⟩ le_rfl
+
 /-- Characterization of upper bounds on `radialConjHardyBradleyConst`. -/
 theorem radialConjHardyBradleyConst_le_iff {p q : ℝ} {u v : X → ℝ≥0∞} {C : ℝ≥0∞} :
     radialConjHardyBradleyConst μ ρ p q u v ≤ C ↔ ∀ R : ℝ, 0 < R →
       (∫⁻ y in {y : X | ρ y ≤ R}, u y ∂μ) ^ (1 / q) *
         (∫⁻ y in {y : X | R < ρ y}, (v y) ^ (-(1 / (p - 1))) ∂μ) ^ (1 - 1 / p) ≤ C := by
   rw [radialConjHardyBradleyConst_def, iSup_le_iff]; exact Subtype.forall
+
 @[simp] theorem radialHardyEndpointConst_top_right (q : ℝ) (u : X → ℝ≥0∞) :
     radialHardyEndpointConst μ ρ q u (fun _ ↦ ⊤) = 0 := by
   have h0 (ν : Measure X) : essSup (fun _ : X ↦ (0 : ℝ≥0∞)) ν = 0 :=
     ENNReal.essSup_eq_zero_iff.mpr (ae_of_all _ fun _ ↦ rfl)
   simp [radialHardyEndpointConst, h0]
+
 /-- Pointwise extended-norm bound comparing `radialBochnerHardyOp` to `radialHardyOp`. -/
 theorem enorm_radialBochnerHardyOp_le {f : X → ℝ} {x : X} :
     ‖radialBochnerHardyOp μ ρ f x‖ₑ ≤ radialHardyOp μ ρ (fun z ↦ ‖f z‖ₑ) x := by
   rw [radialBochnerHardyOp_def, radialHardyOp_def]; exact eNorm_integral_le_lintegral_eNorm _
+
 /-- Pointwise extended-norm bound comparing `radialBochnerConjHardyOp` to `radialConjHardyOp`. -/
 theorem enorm_radialBochnerConjHardyOp_le {f : X → ℝ} {x : X} :
     ‖radialBochnerConjHardyOp μ ρ f x‖ₑ ≤ radialConjHardyOp μ ρ (fun z ↦ ‖f z‖ₑ) x := by
@@ -943,6 +1016,7 @@ theorem radialConjHardyOp_eq_inv (P : RadialPolarDecomposition μ ρ) (f : X →
     radialConjHardyOp μ ρ f x = radialHardyOp μ (invRadius ρ) f x := by
   rw [radialConjHardyOp_def, radialHardyOp_def, invRadius_of_pos hx]
   exact setLIntegral_congr (ae_eq_set_gt_inv P hx)
+
 /-- Reciprocal identity for weighted `L^q` integrals of `radialConjHardyOp`. -/
 theorem lintegral_radialConjHardyOp_eq_inv (P : RadialPolarDecomposition μ ρ)
     (q : ℝ) (u f : X → ℝ≥0∞) :
@@ -950,6 +1024,7 @@ theorem lintegral_radialConjHardyOp_eq_inv (P : RadialPolarDecomposition μ ρ)
       ∫⁻ x, radialHardyOp μ (invRadius ρ) f x ^ q * u x ∂μ :=
   lintegral_congr_ae (P.ae_radius_pos.mono fun _ hx ↦ by
     dsimp only; rw [radialConjHardyOp_eq_inv P f hx])
+
 /-- Reciprocal identity identifying `radialConjHardyEndpointConst` with `radialHardyEndpointConst`
 under `invRadius ρ`. -/
 theorem radialConjHardyEndpointConst_eq_inv (P : RadialPolarDecomposition μ ρ)
@@ -964,6 +1039,7 @@ theorem radialConjHardyEndpointConst_eq_inv (P : RadialPolarDecomposition μ ρ)
     have h2 := (ae_eq_set_gt_inv P (inv_pos.mpr hR)).symm
     simp only [inv_inv] at h1 h2
     rw [setLIntegral_congr h1, Measure.restrict_congr_set h2]
+
 /-- Reciprocal identity identifying `radialConjHardyBradleyConst` with `radialHardyBradleyConst`
 under `invRadius ρ`. -/
 theorem radialConjHardyBradleyConst_eq_inv (P : RadialPolarDecomposition μ ρ)

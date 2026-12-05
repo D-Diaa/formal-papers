@@ -73,6 +73,7 @@ variable {k G : Type*} [CommSemiring k]
 /-- The **antisymmetric commutator ratio** `ω_α(x, y) = α(x, y) * (α(y, x))⁻¹` attached to a
 unit-valued two-variable map `α : G → G → kˣ`. -/
 def skewPairing (α : G → G → kˣ) (x y : G) : kˣ := α x y * (α y x)⁻¹
+
 /-- Definitional unfolding of `TauCeti.skewPairing`. -/
 theorem skewPairing_def (α : G → G → kˣ) (x y : G) :
     skewPairing α x y = α x y * (α y x)⁻¹ := (rfl)
@@ -152,6 +153,7 @@ def skewPairingHom : G →* G →* kˣ where
                map_mul' := skewPairing_mul_right α x }
   map_one' := MonoidHom.ext skewPairing_one_left
   map_mul' x y := MonoidHom.ext (skewPairing_mul_left α x y)
+
 variable {α} in
 /-- Evaluation of `skewPairingHom α` at `x, y : G` recovers `skewPairing α x y`. -/
 @[simp, grind =] theorem skewPairingHom_apply (x y : G) :
@@ -203,10 +205,12 @@ def skewPairingRadical : Subgroup G where
   one_mem' := skewPairing_one_right
   mul_mem' {g h} hg hh x := by rw [skewPairing_mul_right, hg x, hh x, mul_one]
   inv_mem' {g} hg x := by rw [skewPairing_inv_right, hg x, inv_one]
+
 variable (α) in
 /-- Underlying carrier set of `skewPairingRadical α`. -/
 theorem skewPairingRadical_def :
     (skewPairingRadical α : Set G) = {g : G | ∀ x : G, skewPairing α x g = 1} := (rfl)
+
 /-- Membership in `skewPairingRadical α` holds iff `skewPairing α x g = 1` for all `x : G`. -/
 @[simp, grind =] theorem mem_skewPairingRadical {g : G} :
     g ∈ skewPairingRadical α ↔ ∀ x : G, skewPairing α x g = 1 := Iff.rfl
@@ -597,6 +601,7 @@ abbrev KleinFour : Type := Multiplicative (ZMod 2 × ZMod 2)
 section KleinPauliCommRing
 
 private def kleinSign (k : Type*) [CommRing k] (x : ZMod 2) : kˣ := if x = 1 then -1 else 1
+
 private theorem kleinSign_add (k : Type*) [CommRing k] (x y : ZMod 2) :
     kleinSign k (x + y) = kleinSign k x * kleinSign k y := by
   have h2 : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
@@ -606,13 +611,16 @@ private theorem kleinSign_add (k : Type*) [CommRing k] (x y : ZMod 2) :
 valued in `kˣ` over any commutative ring `k`. -/
 def kleinFourCocycle (k : Type*) [CommRing k] (g₁ g₂ : KleinFour) : kˣ :=
   if g₁.toAdd.2 = 1 ∧ g₂.toAdd.1 = 1 then -1 else 1
+
 /-- Definitional unfolding of `TauCeti.kleinFourCocycle`. -/
 theorem kleinFourCocycle_def (k : Type*) [CommRing k] (g₁ g₂ : KleinFour) :
     kleinFourCocycle k g₁ g₂ = if g₁.toAdd.2 = 1 ∧ g₂.toAdd.1 = 1 then -1 else 1 := (rfl)
+
 /-- Explicit evaluation of `kleinFourCocycle k` on pairs of `ZMod 2` coordinates. -/
 @[simp, grind =] theorem kleinFourCocycle_ofAdd (k : Type*) [CommRing k] (a₁ b₁ a₂ b₂ : ZMod 2) :
     kleinFourCocycle k (Multiplicative.ofAdd (a₁, b₁)) (Multiplicative.ofAdd (a₂, b₂)) =
       if b₁ = 1 ∧ a₂ = 1 then -1 else 1 := (rfl)
+
 /-- Every value of `kleinFourCocycle k` squares to `1` in `kˣ`. -/
 @[simp, grind =] theorem kleinFourCocycle_sq (k : Type*) [CommRing k] (g₁ g₂ : KleinFour) :
     kleinFourCocycle k g₁ g₂ ^ 2 = 1 := by rw [kleinFourCocycle_def]; split_ifs <;> simp
@@ -636,16 +644,21 @@ def pauliX (k : Type*) [CommRing k] : (k × k) ≃ₗ[k] (k × k) where
   invFun p := (p.2, p.1)
   left_inv _ := Prod.ext rfl rfl
   right_inv _ := Prod.ext rfl rfl
+
 /-- Coordinate formula for `pauliX k` on `p : k × k`. -/
 theorem pauliX_def (k : Type*) [CommRing k] (p : k × k) : pauliX k p = (p.2, p.1) := (rfl)
+
 /-- Evaluation of `pauliX k` on an ordered pair `(u, v)`. -/
 @[simp, grind =] theorem pauliX_apply (k : Type*) [CommRing k] (u v : k) :
     pauliX k (u, v) = (v, u) := (rfl)
+
 /-- `pauliX k` is its own inverse linear equivalence. -/
 @[simp, grind =] theorem pauliX_symm (k : Type*) [CommRing k] : (pauliX k).symm = pauliX k := (rfl)
+
 /-- Multiplying `pauliX k` by itself gives the identity automorphism. -/
 @[simp, grind =] theorem pauliX_mul_pauliX (k : Type*) [CommRing k] : pauliX k * pauliX k = 1 := by
   ext ⟨u, v⟩ <;> rfl
+
 /-- The square of `pauliX k` is the identity automorphism. -/
 @[simp, grind =] theorem pauliX_sq (k : Type*) [CommRing k] : pauliX k ^ 2 = 1 := by
   rw [sq, pauliX_mul_pauliX]
@@ -658,16 +671,21 @@ def pauliZ (k : Type*) [CommRing k] : (k × k) ≃ₗ[k] (k × k) where
   invFun p := (p.1, -p.2)
   left_inv p := Prod.ext rfl (neg_neg p.2)
   right_inv p := Prod.ext rfl (neg_neg p.2)
+
 /-- Coordinate formula for `pauliZ k` on `p : k × k`. -/
 theorem pauliZ_def (k : Type*) [CommRing k] (p : k × k) : pauliZ k p = (p.1, -p.2) := (rfl)
+
 /-- Evaluation of `pauliZ k` on an ordered pair `(u, v)`. -/
 @[simp, grind =] theorem pauliZ_apply (k : Type*) [CommRing k] (u v : k) :
     pauliZ k (u, v) = (u, -v) := (rfl)
+
 /-- `pauliZ k` is its own inverse linear equivalence. -/
 @[simp, grind =] theorem pauliZ_symm (k : Type*) [CommRing k] : (pauliZ k).symm = pauliZ k := (rfl)
+
 /-- Multiplying `pauliZ k` by itself gives the identity automorphism. -/
 @[simp, grind =] theorem pauliZ_mul_pauliZ (k : Type*) [CommRing k] : pauliZ k * pauliZ k = 1 := by
   ext ⟨u, v⟩ <;> simp
+
 /-- The square of `pauliZ k` is the identity automorphism. -/
 @[simp, grind =] theorem pauliZ_sq (k : Type*) [CommRing k] : pauliZ k ^ 2 = 1 := by
   rw [sq, pauliZ_mul_pauliZ]
@@ -679,19 +697,24 @@ theorem pauliZ_mul_pauliX_apply (k : Type*) [CommRing k] (p : k × k) :
 /-- The **Pauli projective lift** `ρ_Pauli(a, b) = X^a Z^b` of `KleinFour` on `k × k`. -/
 def kleinPauliRep (k : Type*) [CommRing k] (g : KleinFour) : (k × k) ≃ₗ[k] (k × k) :=
   (if g.toAdd.1 = 1 then pauliX k else 1) * (if g.toAdd.2 = 1 then pauliZ k else 1)
+
 /-- Definitional unfolding of `TauCeti.kleinPauliRep`. -/
 theorem kleinPauliRep_def (k : Type*) [CommRing k] (g : KleinFour) :
     kleinPauliRep k g =
       (if g.toAdd.1 = 1 then pauliX k else 1) * (if g.toAdd.2 = 1 then pauliZ k else 1) := (rfl)
+
 /-- At the identity `1 : KleinFour`, `kleinPauliRep k` is the identity automorphism. -/
 @[simp, grind =] theorem kleinPauliRep_one (k : Type*) [CommRing k] : kleinPauliRep k 1 = 1 := by
   simp [kleinPauliRep_def]
+
 /-- At `(1, 0) : KleinFour`, `kleinPauliRep k` acts as `pauliX k`. -/
 @[simp, grind =] theorem kleinPauliRep_ofAdd_one_zero (k : Type*) [CommRing k] :
     kleinPauliRep k (Multiplicative.ofAdd (1, 0)) = pauliX k := by simp [kleinPauliRep_def]
+
 /-- At `(0, 1) : KleinFour`, `kleinPauliRep k` acts as `pauliZ k`. -/
 @[simp, grind =] theorem kleinPauliRep_ofAdd_zero_one (k : Type*) [CommRing k] :
     kleinPauliRep k (Multiplicative.ofAdd (0, 1)) = pauliZ k := by simp [kleinPauliRep_def]
+
 /-- At `(1, 1) : KleinFour`, `kleinPauliRep k` acts as `pauliX k * pauliZ k`. -/
 @[simp, grind =] theorem kleinPauliRep_ofAdd_one_one (k : Type*) [CommRing k] :
     kleinPauliRep k (Multiplicative.ofAdd (1, 1)) = pauliX k * pauliZ k := by
@@ -736,22 +759,27 @@ theorem isProjectiveRep_kleinPauliRep (k : Type*) [CommRing k] :
 remaining three elements of `KleinFour` to `1`. -/
 def kleinRescale (k : Type*) [CommRing k] (g : KleinFour) : kˣ :=
   if g = Multiplicative.ofAdd (1, 0) then -1 else 1
+
 /-- Definitional unfolding of `TauCeti.kleinRescale`. -/
 theorem kleinRescale_def (k : Type*) [CommRing k] (g : KleinFour) :
     kleinRescale k g = if g = Multiplicative.ofAdd (1, 0) then -1 else 1 := (rfl)
+
 /-- `kleinRescale k` evaluates to `1` at the identity `1 : KleinFour`. -/
 @[simp, grind =] theorem kleinRescale_one (k : Type*) [CommRing k] : kleinRescale k 1 = 1 := by
   have hne : (1 : KleinFour) ≠ Multiplicative.ofAdd (1, 0) := by decide
   simp [kleinRescale_def, hne]
+
 /-- `kleinRescale k` evaluates to `-1` at `(1, 0) : KleinFour`. -/
 @[simp, grind =] theorem kleinRescale_ofAdd_one_zero (k : Type*) [CommRing k] :
     kleinRescale k (Multiplicative.ofAdd (1, 0)) = -1 := by simp [kleinRescale_def]
+
 /-- `kleinRescale k` evaluates to `1` at `(0, 1) : KleinFour`. -/
 @[simp, grind =] theorem kleinRescale_ofAdd_zero_one (k : Type*) [CommRing k] :
     kleinRescale k (Multiplicative.ofAdd (0, 1)) = 1 := by
   have hne : Multiplicative.ofAdd ((0 : ZMod 2), (1 : ZMod 2)) ≠ Multiplicative.ofAdd (1, 0) := by
     decide
   simp [kleinRescale_def, hne]
+
 /-- `kleinRescale k` evaluates to `1` at `(1, 1) : KleinFour`. -/
 @[simp, grind =] theorem kleinRescale_ofAdd_one_one (k : Type*) [CommRing k] :
     kleinRescale k (Multiplicative.ofAdd (1, 1)) = 1 := by
@@ -906,16 +934,19 @@ noncomputable def kleinTwistedAlgEquivEnd {k : Type*} [Field k] (hchar : ringCha
   have hsurjL : Function.Surjective φ.toLinearMap :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp hinjL
   exact AlgEquiv.ofBijective φ ⟨fun _ _ h ↦ hinjL h, fun y ↦ hsurjL y⟩
+
 /-- Evaluation of `kleinTwistedAlgEquivEnd` via `(isProjectiveRep_kleinPauliRep k).toAlgHom`. -/
 @[simp, grind =] theorem kleinTwistedAlgEquivEnd_apply {k : Type*} [Field k]
     (hchar : ringChar k ≠ 2) (a : twistedMonoidAlgebra k KleinFour (kleinFourCocycle k)) :
     kleinTwistedAlgEquivEnd hchar a = (isProjectiveRep_kleinPauliRep k).toAlgHom a := (rfl)
+
 /-- Underlying `AlgHom` of `kleinTwistedAlgEquivEnd`. -/
 theorem kleinTwistedAlgEquivEnd_toAlgHom {k : Type*} [Field k] (hchar : ringChar k ≠ 2) :
     (kleinTwistedAlgEquivEnd hchar :
         twistedMonoidAlgebra k KleinFour (kleinFourCocycle k) →ₐ[k] Module.End k (k × k)) =
       (isProjectiveRep_kleinPauliRep k).toAlgHom :=
   AlgHom.ext (kleinTwistedAlgEquivEnd_apply hchar)
+
 /-- Evaluation of `kleinTwistedAlgEquivEnd` on a basis element `TwistedMonoidAlgebra.of g`. -/
 @[grind =] theorem kleinTwistedAlgEquivEnd_of {k : Type*} [Field k]
     (hchar : ringChar k ≠ 2) (g : KleinFour) :

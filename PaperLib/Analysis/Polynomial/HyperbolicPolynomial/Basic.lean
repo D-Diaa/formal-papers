@@ -92,88 +92,125 @@ variable {P : ℝ[X]}
 
 /-- A real polynomial `P` is hyperbolic (real-rooted) if `P ≠ 0` and `P` splits over `ℝ`. -/
 @[expose] def IsHyperbolic (P : ℝ[X]) : Prop := P ≠ 0 ∧ P.Splits
+
 lemma isHyperbolic_def (P : ℝ[X]) : IsHyperbolic P = (P ≠ 0 ∧ P.Splits) := rfl
+
 @[simp, grind =] lemma isHyperbolic_iff (P : ℝ[X]) : IsHyperbolic P ↔ P ≠ 0 ∧ P.Splits := Iff.rfl
+
 lemma IsHyperbolic.ne_zero (hP : IsHyperbolic P) : P ≠ 0 := hP.1
+
 lemma IsHyperbolic.splits (hP : IsHyperbolic P) : P.Splits := hP.2
+
 lemma IsHyperbolic.leadingCoeff_ne_zero (hP : IsHyperbolic P) : P.leadingCoeff ≠ 0 :=
   _root_.Polynomial.leadingCoeff_ne_zero.mpr hP.ne_zero
+
 lemma IsHyperbolic.card_roots_eq_natDegree (hP : IsHyperbolic P) : P.roots.card = P.natDegree :=
   hP.splits.natDegree_eq_card_roots.symm
+
 /-- A nonzero real polynomial is hyperbolic iff its real root multiset has size `natDegree`. -/
 theorem isHyperbolic_iff_card_roots_eq_natDegree :
     IsHyperbolic P ↔ P ≠ 0 ∧ P.roots.card = P.natDegree := by
   rw [isHyperbolic_iff, splits_iff_card_roots]
+
 lemma not_isHyperbolic_zero : ¬ IsHyperbolic (0 : ℝ[X]) := by simp
+
 lemma isHyperbolic_C_iff {c : ℝ} : IsHyperbolic (C c) ↔ c ≠ 0 := by simp [Splits.C]
+
 lemma isHyperbolic_one : IsHyperbolic (1 : ℝ[X]) := ⟨one_ne_zero, Splits.one⟩
+
 lemma isHyperbolic_X : IsHyperbolic (X : ℝ[X]) := ⟨X_ne_zero, Splits.X⟩
+
 lemma isHyperbolic_X_sub_C (r : ℝ) : IsHyperbolic (X - C r) :=
   ⟨X_sub_C_ne_zero r, Splits.X_sub_C r⟩
+
 lemma isHyperbolic_X_add_C (r : ℝ) : IsHyperbolic (X + C r) :=
   ⟨X_add_C_ne_zero r, Splits.X_add_C r⟩
 
 /-- A real polynomial `P` is strictly hyperbolic if it is hyperbolic and `P.roots.Nodup`. -/
 @[expose] def IsStrictlyHyperbolic (P : ℝ[X]) : Prop := IsHyperbolic P ∧ P.roots.Nodup
+
 lemma isStrictlyHyperbolic_def (P : ℝ[X]) :
     IsStrictlyHyperbolic P = (IsHyperbolic P ∧ P.roots.Nodup) := rfl
+
 @[simp, grind =] lemma isStrictlyHyperbolic_iff (P : ℝ[X]) :
     IsStrictlyHyperbolic P ↔ IsHyperbolic P ∧ P.roots.Nodup := Iff.rfl
+
 lemma IsStrictlyHyperbolic.isHyperbolic (hP : IsStrictlyHyperbolic P) : IsHyperbolic P := hP.1
+
 lemma IsStrictlyHyperbolic.ne_zero (hP : IsStrictlyHyperbolic P) : P ≠ 0 := hP.1.ne_zero
+
 lemma IsStrictlyHyperbolic.splits (hP : IsStrictlyHyperbolic P) : P.Splits := hP.1.splits
+
 lemma IsStrictlyHyperbolic.nodup_roots (hP : IsStrictlyHyperbolic P) : P.roots.Nodup := hP.2
+
 /-- Strict hyperbolicity holds iff `P` is hyperbolic and all real root multiplicities are `≤ 1`. -/
 theorem isStrictlyHyperbolic_iff_rootMultiplicity_le_one :
     IsStrictlyHyperbolic P ↔ IsHyperbolic P ∧ ∀ r : ℝ, P.rootMultiplicity r ≤ 1 := by
   simp_rw [isStrictlyHyperbolic_iff, Multiset.nodup_iff_count_le_one, count_roots]
+
 /-- Strict hyperbolicity holds iff `P` is hyperbolic and squarefree in `ℝ[X]`. -/
 theorem isStrictlyHyperbolic_iff_squarefree :
     IsStrictlyHyperbolic P ↔ IsHyperbolic P ∧ Squarefree P :=
   ⟨fun ⟨hP, hnd⟩ ↦ ⟨hP, ((nodup_roots_iff_of_splits hP.ne_zero hP.splits).mp hnd).squarefree⟩,
    fun ⟨hP, hsq⟩ ↦ ⟨hP, nodup_roots (PerfectField.separable_iff_squarefree.mpr hsq)⟩⟩
+
 lemma isStrictlyHyperbolic_C_iff {c : ℝ} : IsStrictlyHyperbolic (C c) ↔ c ≠ 0 := by simp
+
 lemma isStrictlyHyperbolic_one : IsStrictlyHyperbolic (1 : ℝ[X]) := by simp
+
 lemma isStrictlyHyperbolic_X : IsStrictlyHyperbolic (X : ℝ[X]) := by simp
+
 lemma isStrictlyHyperbolic_X_sub_C (r : ℝ) : IsStrictlyHyperbolic (X - C r) :=
   ⟨isHyperbolic_X_sub_C r, by rw [roots_X_sub_C]; exact Multiset.nodup_singleton r⟩
+
 lemma isStrictlyHyperbolic_X_add_C (r : ℝ) : IsStrictlyHyperbolic (X + C r) :=
   ⟨isHyperbolic_X_add_C r, by rw [roots_X_add_C]; exact Multiset.nodup_singleton (-r)⟩
 
 /-- The monic degree-`d` hyperbolic polynomial `∏ i : Fin d, (X - C (x i))`. -/
 @[expose] noncomputable def fromRootsAsc {d : ℕ} (x : Fin d → ℝ) : ℝ[X] :=
   ∏ i : Fin d, (X - C (x i))
+
 lemma fromRootsAsc_def {d : ℕ} (x : Fin d → ℝ) : fromRootsAsc x = ∏ i : Fin d, (X - C (x i)) := rfl
+
 @[simp] lemma monic_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) : (fromRootsAsc x).Monic :=
   monic_prod_of_monic _ _ fun i _ ↦ monic_X_sub_C (x i)
+
 lemma fromRootsAsc_ne_zero {d : ℕ} (x : Fin d → ℝ) : fromRootsAsc x ≠ 0 :=
   (monic_fromRootsAsc x).ne_zero
+
 @[simp, grind =] lemma natDegree_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) :
     (fromRootsAsc x).natDegree = d := by
   rw [fromRootsAsc, natDegree_prod_of_monic _ _ fun i _ ↦ monic_X_sub_C (x i)]; simp
+
 lemma splits_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) : (fromRootsAsc x).Splits :=
   Splits.prod fun i _ ↦ Splits.X_sub_C (x i)
+
 /-- Every root-product polynomial `fromRootsAsc x` is hyperbolic. -/
 theorem isHyperbolic_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) : IsHyperbolic (fromRootsAsc x) :=
   ⟨fromRootsAsc_ne_zero x, splits_fromRootsAsc x⟩
+
 @[simp, grind =] lemma eval_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) (u : ℝ) :
     (fromRootsAsc x).eval u = ∏ i : Fin d, (u - x i) := by simp [fromRootsAsc, eval_prod]
+
 /-- Formal derivative of `fromRootsAsc x` via the product rule over `Fin d`. -/
 theorem derivative_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) :
     (fromRootsAsc x).derivative = ∑ i : Fin d, ∏ k ∈ Finset.univ.erase i, (X - C (x k)) := by
   simp [fromRootsAsc, derivative_prod_finset]
+
 /-- The real root multiset of `fromRootsAsc x` is `(List.ofFn x : Multiset ℝ)`. -/
 theorem roots_fromRootsAsc {d : ℕ} (x : Fin d → ℝ) :
     (fromRootsAsc x).roots = (List.ofFn x : Multiset ℝ) := by
   have hprod : fromRootsAsc x = ((List.ofFn x : Multiset ℝ).map (X - C ·)).prod := by
     rw [Multiset.map_coe, Multiset.prod_coe, List.map_ofFn, List.prod_ofFn]; rfl
   rw [hprod, roots_multiset_prod_X_sub_C]
+
 /-- `fromRootsAsc x` is strictly hyperbolic if and only if `x` is injective. -/
 theorem isStrictlyHyperbolic_fromRootsAsc_iff {d : ℕ} {x : Fin d → ℝ} :
     IsStrictlyHyperbolic (fromRootsAsc x) ↔ Function.Injective x := by
   rw [isStrictlyHyperbolic_iff, and_iff_right (isHyperbolic_fromRootsAsc x),
     nodup_roots_iff_of_splits (fromRootsAsc_ne_zero x) (splits_fromRootsAsc x),
     fromRootsAsc, separable_prod_X_sub_C_iff]
+
 /-- For `Monotone x`, `fromRootsAsc x` is strictly hyperbolic if and only if `StrictMono x`. -/
 theorem isStrictlyHyperbolic_fromRootsAsc_iff_strictMono {d : ℕ} {x : Fin d → ℝ} (hx : Monotone x) :
     IsStrictlyHyperbolic (fromRootsAsc x) ↔ StrictMono x := by
@@ -181,57 +218,79 @@ theorem isStrictlyHyperbolic_fromRootsAsc_iff_strictMono {d : ℕ} {x : Fin d �
 
 /-- The real roots of `P` sorted in nondecreasing order, counted with multiplicity. -/
 @[expose] noncomputable def sortedRootsAsc (P : ℝ[X]) : List ℝ := P.roots.sort (· ≤ ·)
+
 lemma sortedRootsAsc_def (P : ℝ[X]) : sortedRootsAsc P = P.roots.sort (· ≤ ·) := rfl
+
 /-- The `i`-th nondecreasing real root of `P` (`0`-indexed, defaulting to `0` out of bounds). -/
 @[expose] noncomputable def sortedRootAsc (P : ℝ[X]) (i : ℕ) : ℝ := (sortedRootsAsc P).getD i 0
+
 lemma sortedRootAsc_def (P : ℝ[X]) (i : ℕ) : sortedRootAsc P i = (sortedRootsAsc P).getD i 0 := rfl
+
 /-- The `P.natDegree`-tuple of nondecreasing real roots of `P`. -/
 @[expose] noncomputable def sortedRootAscTuple (P : ℝ[X]) : Fin P.natDegree → ℝ :=
   fun i ↦ sortedRootAsc P i.val
+
 lemma sortedRootAscTuple_def (P : ℝ[X]) :
     sortedRootAscTuple P = fun i ↦ sortedRootAsc P i.val := rfl
+
 @[simp, grind =] lemma sortedRootAscTuple_apply (P : ℝ[X]) (i : Fin P.natDegree) :
     sortedRootAscTuple P i = sortedRootAsc P i.val := rfl
+
 /-- The `j`-th nondecreasing critical point of `P` (the `j`-th ordered root of `P.derivative`). -/
 @[expose] noncomputable def criticalPoint (P : ℝ[X]) (j : ℕ) : ℝ := sortedRootAsc P.derivative j
+
 lemma criticalPoint_def (P : ℝ[X]) (j : ℕ) : criticalPoint P j = sortedRootAsc P.derivative j := rfl
+
 /-- The `(P.natDegree - 1)`-tuple of nondecreasing critical points of `P`. -/
 @[expose] noncomputable def criticalPointTuple (P : ℝ[X]) : Fin (P.natDegree - 1) → ℝ :=
   fun j ↦ criticalPoint P j.val
+
 lemma criticalPointTuple_def (P : ℝ[X]) :
     criticalPointTuple P = fun j ↦ criticalPoint P j.val := rfl
+
 @[simp, grind =] lemma criticalPointTuple_apply (P : ℝ[X]) (j : Fin (P.natDegree - 1)) :
     criticalPointTuple P j = criticalPoint P j.val := rfl
 
 @[simp, grind =] lemma length_sortedRootsAsc (P : ℝ[X]) :
     (sortedRootsAsc P).length = P.roots.card := Multiset.length_sort _
+
 lemma length_sortedRootsAsc_of_isHyperbolic (hP : IsHyperbolic P) :
     (sortedRootsAsc P).length = P.natDegree := by
   rw [length_sortedRootsAsc, hP.card_roots_eq_natDegree]
+
 lemma coe_sortedRootsAsc (P : ℝ[X]) : (sortedRootsAsc P : Multiset ℝ) = P.roots :=
   Multiset.sort_eq P.roots (· ≤ ·)
+
 @[simp, grind =] lemma mem_sortedRootsAsc {r : ℝ} : r ∈ sortedRootsAsc P ↔ r ∈ P.roots :=
   Multiset.mem_sort _
+
 @[simp, grind =] lemma count_sortedRootsAsc (P : ℝ[X]) (r : ℝ) :
     (sortedRootsAsc P).count r = P.roots.count r := by rw [← Multiset.coe_count, coe_sortedRootsAsc]
+
 lemma pairwise_le_sortedRootsAsc (P : ℝ[X]) : (sortedRootsAsc P).Pairwise (· ≤ ·) :=
   Multiset.pairwise_sort P.roots (· ≤ ·)
+
 private lemma list_getD_eq_getElem {l : List ℝ} {i : ℕ} (hi : i < l.length) :
     l.getD i 0 = l[i] := by simp [List.getElem?_eq_getElem hi]
+
 private lemma sortedRootAsc_eq_getElem {i : ℕ} (hi : i < (sortedRootsAsc P).length) :
     sortedRootAsc P i = (sortedRootsAsc P)[i] := list_getD_eq_getElem hi
+
 private lemma sort_le_eq_of_pairwise {m : Multiset ℝ} {l : List ℝ} (hm : (l : Multiset ℝ) = m)
     (hl : l.Pairwise (· ≤ ·)) : m.sort (· ≤ ·) = l :=
   (Multiset.coe_eq_coe.mp ((Multiset.sort_eq m (· ≤ ·)).trans hm.symm)).eq_of_pairwise'
     (Multiset.pairwise_sort m (· ≤ ·)) hl
+
 /-- Every in-bounds ordered root of a hyperbolic polynomial belongs to `P.roots`. -/
 theorem sortedRootAsc_mem_roots (hP : IsHyperbolic P) {i : ℕ} (hi : i < P.natDegree) :
     sortedRootAsc P i ∈ P.roots := by
   have hi' : i < (sortedRootsAsc P).length := by rwa [length_sortedRootsAsc_of_isHyperbolic hP]
   rw [sortedRootAsc_eq_getElem hi', ← mem_sortedRootsAsc]; exact List.getElem_mem hi'
+
 /-- Every in-bounds ordered root of a hyperbolic polynomial is a root of `P`. -/
 theorem isRoot_sortedRootAsc (hP : IsHyperbolic P) {i : ℕ} (hi : i < P.natDegree) :
     P.IsRoot (sortedRootAsc P i) := (mem_roots hP.ne_zero).mp (sortedRootAsc_mem_roots hP hi)
+
 /-- Indexing `sortedRootAsc` within `0 ≤ i ≤ j < P.natDegree` is nondecreasing for hyperbolic
 `P`. -/
 theorem sortedRootAsc_monotone (hP : IsHyperbolic P) {i j : ℕ} (hij : i ≤ j)
@@ -242,9 +301,11 @@ theorem sortedRootAsc_monotone (hP : IsHyperbolic P) {i j : ℕ} (hij : i ≤ j)
   rw [sortedRootAsc_eq_getElem hi', sortedRootAsc_eq_getElem hj']
   rcases eq_or_lt_of_le hij with rfl | hlt; · exact le_rfl
   exact List.pairwise_iff_getElem.mp (pairwise_le_sortedRootsAsc P) i j hi' hj' hlt
+
 /-- The ordered root tuple `P.sortedRootAscTuple` of a hyperbolic polynomial `P` is monotone. -/
 theorem monotone_sortedRootAscTuple (hP : IsHyperbolic P) : Monotone (sortedRootAscTuple P) :=
   fun _ j hij ↦ sortedRootAsc_monotone hP hij j.isLt
+
 /-- For strictly hyperbolic `P`, `sortedRootAsc` is strictly increasing on `i < j < P.natDegree`. -/
 theorem sortedRootAsc_strictMono_of_isStrictlyHyperbolic (hP : IsStrictlyHyperbolic P) {i j : ℕ}
     (hij : i < j) (hj : j < P.natDegree) : sortedRootAsc P i < sortedRootAsc P j := by
@@ -254,6 +315,7 @@ theorem sortedRootAsc_strictMono_of_isStrictlyHyperbolic (hP : IsStrictlyHyperbo
   have hnd : (sortedRootsAsc P).Nodup := by
     rw [← Multiset.coe_nodup, coe_sortedRootsAsc]; exact hP.nodup_roots
   exact fun heq ↦ by have := (List.Nodup.getElem_inj_iff hnd).mp heq; omega
+
 /-- Monic root-product factorization of a hyperbolic polynomial `P` over `P.sortedRootAscTuple`. -/
 theorem eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple (hP : IsHyperbolic P) :
     P = C P.leadingCoeff * fromRootsAsc (sortedRootAscTuple P) := by
@@ -263,10 +325,12 @@ theorem eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple (hP : IsHyperbolic
   refine List.ext_getElem (by simp [hlen]) fun i hi₁ _ ↦ ?_
   simp only [List.getElem_map, List.getElem_ofFn, sortedRootAscTuple_apply]
   rw [sortedRootAsc_eq_getElem (by simpa using hi₁)]
+
 /-- Factored evaluation of a hyperbolic polynomial `P` over its ordered roots. -/
 theorem eval_eq_leadingCoeff_mul_prod_sortedRootAsc (hP : IsHyperbolic P) (u : ℝ) :
     P.eval u = P.leadingCoeff * ∏ i : Fin P.natDegree, (u - sortedRootAsc P i.val) := by
   conv_lhs => rw [eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple hP]; simp
+
 /-- A hyperbolic polynomial `P` is strictly hyperbolic iff `StrictMono P.sortedRootAscTuple`. -/
 theorem isStrictlyHyperbolic_iff_strictMono_sortedRootAscTuple (hP : IsHyperbolic P) :
     IsStrictlyHyperbolic P ↔ StrictMono (sortedRootAscTuple P) := by
@@ -276,13 +340,16 @@ theorem isStrictlyHyperbolic_iff_strictMono_sortedRootAscTuple (hP : IsHyperboli
     (isStrictlyHyperbolic_fromRootsAsc_iff_strictMono (monotone_sortedRootAscTuple hP)).mpr hsm
   conv => enter [1, 1]; rw [eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple hP]
   rw [roots_C_mul _ hP.leadingCoeff_ne_zero]; exact hsh.nodup_roots
+
 lemma sortedRootsAsc_fromRootsAsc {d : ℕ} {x : Fin d → ℝ} (hx : Monotone x) :
     sortedRootsAsc (fromRootsAsc x) = List.ofFn x :=
   sort_le_eq_of_pairwise (roots_fromRootsAsc x).symm
     (List.pairwise_ofFn.mpr fun _ _ hij ↦ hx hij.le)
+
 @[simp] theorem sortedRootAsc_fromRootsAsc {d : ℕ} {x : Fin d → ℝ} (hx : Monotone x) (i : Fin d) :
     sortedRootAsc (fromRootsAsc x) i.val = x i := by
   rw [sortedRootAsc, sortedRootsAsc_fromRootsAsc hx, list_getD_eq_getElem (by simp)]; simp
+
 /-- Uniqueness of the nondecreasing ordered root tuple in `P = C c * fromRootsAsc x` (`c ≠ 0`). -/
 theorem eq_sortedRootAsc_of_monotone_of_eq_C_mul_fromRootsAsc {d : ℕ} {c : ℝ} {x : Fin d → ℝ}
     (hc : c ≠ 0) (hx : Monotone x) (hP : P = C c * fromRootsAsc x) :
@@ -290,6 +357,7 @@ theorem eq_sortedRootAsc_of_monotone_of_eq_C_mul_fromRootsAsc {d : ℕ} {c : ℝ
   refine ⟨by rw [hP, natDegree_C_mul hc, natDegree_fromRootsAsc], fun i ↦ ?_⟩
   rw [hP, sortedRootAsc, sortedRootsAsc, roots_C_mul _ hc, ← sortedRootsAsc_def,
     ← sortedRootAsc_def, sortedRootAsc_fromRootsAsc hx]
+
 /-- Sum of the ordered roots of a hyperbolic polynomial equals `P.roots.sum`. -/
 theorem sum_sortedRootAsc_eq_sum_roots (hP : IsHyperbolic P) :
     ∑ i : Fin P.natDegree, sortedRootAsc P i.val = P.roots.sum := by
@@ -307,50 +375,64 @@ variable {P Q : ℝ[X]}
 /-- Scaling a hyperbolic polynomial by `c ≠ 0` preserves hyperbolicity. -/
 theorem IsHyperbolic.C_mul (hP : IsHyperbolic P) {c : ℝ} (hc : c ≠ 0) : IsHyperbolic (C c * P) :=
   ⟨mul_ne_zero (C_ne_zero.mpr hc) hP.ne_zero, hP.splits.C_mul c⟩
+
 /-- For `c ≠ 0`, `C c * P` is hyperbolic if and only if `P` is hyperbolic. -/
 theorem isHyperbolic_C_mul_iff {c : ℝ} (hc : c ≠ 0) : IsHyperbolic (C c * P) ↔ IsHyperbolic P :=
   ⟨fun h ↦ by
     have h' := h.C_mul (inv_ne_zero hc)
     rwa [← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul] at h', fun h ↦ h.C_mul hc⟩
+
 /-- Scaling a strictly hyperbolic polynomial by `c ≠ 0` preserves strict hyperbolicity. -/
 theorem IsStrictlyHyperbolic.C_mul (hP : IsStrictlyHyperbolic P) {c : ℝ} (hc : c ≠ 0) :
     IsStrictlyHyperbolic (C c * P) :=
   ⟨hP.isHyperbolic.C_mul hc, by rw [roots_C_mul P hc]; exact hP.nodup_roots⟩
+
 /-- For `c ≠ 0`, `C c * P` is strictly hyperbolic if and only if `P` is strictly hyperbolic. -/
 theorem isStrictlyHyperbolic_C_mul_iff {c : ℝ} (hc : c ≠ 0) :
     IsStrictlyHyperbolic (C c * P) ↔ IsStrictlyHyperbolic P := by
   rw [isStrictlyHyperbolic_iff, isStrictlyHyperbolic_iff, isHyperbolic_C_mul_iff hc,
     roots_C_mul P hc]
+
 @[simp] lemma sortedRootsAsc_C_mul {c : ℝ} (hc : c ≠ 0) (P : ℝ[X]) :
     sortedRootsAsc (C c * P) = sortedRootsAsc P := by simp [sortedRootsAsc, roots_C_mul P hc]
+
 @[simp] lemma sortedRootAsc_C_mul {c : ℝ} (hc : c ≠ 0) (P : ℝ[X]) (i : ℕ) :
     sortedRootAsc (C c * P) i = sortedRootAsc P i := by
   simp [sortedRootAsc, sortedRootsAsc_C_mul hc]
+
 @[simp] lemma criticalPoint_C_mul {c : ℝ} (hc : c ≠ 0) (P : ℝ[X]) (j : ℕ) :
     criticalPoint (C c * P) j = criticalPoint P j := by
   rw [criticalPoint, derivative_C_mul, sortedRootAsc_C_mul hc, criticalPoint]
+
 @[simp] lemma sortedRootsAsc_neg (P : ℝ[X]) : sortedRootsAsc (-P) = sortedRootsAsc P := by
   simp [sortedRootsAsc]
+
 @[simp] lemma sortedRootAsc_neg (P : ℝ[X]) (i : ℕ) : sortedRootAsc (-P) i = sortedRootAsc P i := by
   simp [sortedRootAsc]
+
 @[simp] lemma criticalPoint_neg (P : ℝ[X]) (j : ℕ) : criticalPoint (-P) j = criticalPoint P j := by
   rw [criticalPoint, derivative_neg, sortedRootAsc_neg, criticalPoint]
+
 lemma isHyperbolic_neg_iff : IsHyperbolic (-P) ↔ IsHyperbolic P := by
   simp [isHyperbolic_iff]
+
 lemma isStrictlyHyperbolic_neg_iff :
     IsStrictlyHyperbolic (-P) ↔ IsStrictlyHyperbolic P := by simp [isStrictlyHyperbolic_iff]
 
 /-- The product of two hyperbolic polynomials is hyperbolic. -/
 theorem IsHyperbolic.mul (hP : IsHyperbolic P) (hQ : IsHyperbolic Q) : IsHyperbolic (P * Q) :=
   ⟨mul_ne_zero hP.ne_zero hQ.ne_zero, hP.splits.mul hQ.splits⟩
+
 /-- Any nonzero divisor `Q` of a hyperbolic polynomial `P` is hyperbolic. -/
 theorem IsHyperbolic.of_dvd (hP : IsHyperbolic P) (hQ : Q ≠ 0) (hdvd : Q ∣ P) : IsHyperbolic Q :=
   ⟨hQ, hP.splits.of_dvd hP.ne_zero hdvd⟩
+
 /-- Any nonzero divisor `Q` of a strictly hyperbolic polynomial `P` is strictly hyperbolic. -/
 theorem IsStrictlyHyperbolic.of_dvd (hP : IsStrictlyHyperbolic P) (hQ : Q ≠ 0) (hdvd : Q ∣ P) :
     IsStrictlyHyperbolic Q :=
   ⟨hP.isHyperbolic.of_dvd hQ hdvd,
     Multiset.nodup_of_le (roots.le_of_dvd hP.ne_zero hdvd) hP.nodup_roots⟩
+
 /-- `P * Q` is strictly hyperbolic iff `P` and `Q` are strictly hyperbolic and coprime. -/
 theorem isStrictlyHyperbolic_mul_iff :
     IsStrictlyHyperbolic (P * Q) ↔
@@ -373,28 +455,37 @@ theorem isStrictlyHyperbolic_mul_iff :
     refine ⟨hP.nodup_roots, hQ.nodup_roots, Multiset.disjoint_left.mpr fun {r} hrP hrQ ↦ ?_⟩
     rcases hcop with ⟨u, v, huv⟩; have h1 := congrArg (fun p : ℝ[X] ↦ p.eval r) huv
     simp [((mem_roots hP.ne_zero).mp hrP).eq_zero, ((mem_roots hQ.ne_zero).mp hrQ).eq_zero] at h1
+
 /-- Affine substitution `P.affineComp a b = P(a X + b)` of a real polynomial `P`. -/
 @[expose] noncomputable def affineComp (P : ℝ[X]) (a b : ℝ) : ℝ[X] := P.comp (C a * X + C b)
+
 lemma affineComp_def (P : ℝ[X]) (a b : ℝ) : affineComp P a b = P.comp (C a * X + C b) := rfl
+
 @[simp, grind =] lemma eval_affineComp (P : ℝ[X]) (a b u : ℝ) :
     (affineComp P a b).eval u = P.eval (a * u + b) := by simp [affineComp, eval_comp]
+
 /-- Chain rule for formal differentiation of `P.affineComp a b`. -/
 theorem derivative_affineComp (P : ℝ[X]) (a b : ℝ) :
     (affineComp P a b).derivative = C a * affineComp P.derivative a b := by
   rw [affineComp, affineComp, derivative_comp]; simp
+
 private lemma natDegree_C_mul_X_add_C {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (C a * X + C b).natDegree = 1 := by rw [natDegree_add_C, natDegree_C_mul ha, natDegree_X]
+
 private lemma leadingCoeff_C_mul_X_add_C {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (C a * X + C b).leadingCoeff = a := by rw [leadingCoeff, natDegree_C_mul_X_add_C ha b]; simp
+
 /-- Nondegenerate affine substitution `P(a X + b)` (`a ≠ 0`) preserves `natDegree`. -/
 theorem natDegree_affineComp (P : ℝ[X]) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (affineComp P a b).natDegree = P.natDegree := by
   rw [affineComp, natDegree_comp, natDegree_C_mul_X_add_C ha b, mul_one]
+
 /-- Leading coefficient of `P(a X + b)` for `a ≠ 0`. -/
 theorem leadingCoeff_affineComp (P : ℝ[X]) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (affineComp P a b).leadingCoeff = P.leadingCoeff * a ^ P.natDegree := by
   rw [affineComp, leadingCoeff_comp (by rw [natDegree_C_mul_X_add_C ha b]; exact one_ne_zero),
     leadingCoeff_C_mul_X_add_C ha b]
+
 /-- For `a ≠ 0`, `P(a X + b)` is hyperbolic if and only if `P` is hyperbolic. -/
 theorem isHyperbolic_affineComp_iff {a : ℝ} (ha : a ≠ 0) {b : ℝ} :
     IsHyperbolic (affineComp P a b) ↔ IsHyperbolic P := by
@@ -403,10 +494,12 @@ theorem isHyperbolic_affineComp_iff {a : ℝ} (ha : a ≠ 0) {b : ℝ} :
       leadingCoeff_ne_zero, and_iff_left (pow_ne_zero _ ha)]
   rw [isHyperbolic_iff, isHyperbolic_iff, hne, affineComp,
     ← splits_iff_comp_splits_of_natDegree_eq_one (natDegree_C_mul_X_add_C ha b)]
+
 private lemma roots_affineComp {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     (affineComp P a b).roots = P.roots.map fun t ↦ (t - b) / a := by
   rw [affineComp, roots_comp_C_mul_X_add_C P a b (IsUnit.mk0 a ha)]
   exact Multiset.map_congr rfl fun t _ ↦ by simp [div_eq_inv_mul]
+
 /-- For `a ≠ 0`, `P(a X + b)` is strictly hyperbolic if and only if `P` is strictly hyperbolic. -/
 theorem isStrictlyHyperbolic_affineComp_iff {a : ℝ} (ha : a ≠ 0) {b : ℝ} :
     IsStrictlyHyperbolic (affineComp P a b) ↔ IsStrictlyHyperbolic P := by
@@ -415,11 +508,13 @@ theorem isStrictlyHyperbolic_affineComp_iff {a : ℝ} (ha : a ≠ 0) {b : ℝ} :
     rwa [div_mul_cancel₀ _ ha, div_mul_cancel₀ _ ha, sub_add_cancel, sub_add_cancel] at this
   rw [isStrictlyHyperbolic_iff, isStrictlyHyperbolic_iff, isHyperbolic_affineComp_iff ha,
     roots_affineComp ha b, Multiset.nodup_map_iff_of_injective hinj]
+
 private lemma sortedRootsAsc_affineComp_of_pos (P : ℝ[X]) {a : ℝ} (ha : 0 < a) (b : ℝ) :
     sortedRootsAsc (affineComp P a b) = (sortedRootsAsc P).map fun t ↦ (t - b) / a := by
   refine sort_le_eq_of_pairwise ?_ ((pairwise_le_sortedRootsAsc P).map _ fun _ _ hxy ↦
     div_le_div_of_nonneg_right (sub_le_sub_right hxy b) ha.le)
   rw [roots_affineComp ha.ne' b, ← coe_sortedRootsAsc P, Multiset.map_coe]
+
 private lemma sortedRootsAsc_affineComp_of_neg (P : ℝ[X]) {a : ℝ} (ha : a < 0) (b : ℝ) :
     sortedRootsAsc (affineComp P a b) = (sortedRootsAsc P).reverse.map fun t ↦ (t - b) / a := by
   refine sort_le_eq_of_pairwise ?_ ((List.pairwise_reverse.mpr
@@ -427,12 +522,14 @@ private lemma sortedRootsAsc_affineComp_of_neg (P : ℝ[X]) {a : ℝ} (ha : a < 
       rw [div_eq_mul_inv, div_eq_mul_inv]
       exact mul_le_mul_of_nonpos_right (sub_le_sub_right hxy b) (inv_nonpos.mpr ha.le))
   rw [roots_affineComp ha.ne b, ← Multiset.map_coe, Multiset.coe_reverse, coe_sortedRootsAsc]
+
 /-- Order-preserving transformation of ordered roots under `P(a X + b)` when `0 < a`. -/
 theorem sortedRootAsc_affineComp_of_pos (hP : IsHyperbolic P) {a : ℝ} (ha : 0 < a) (b : ℝ) {i : ℕ}
     (hi : i < P.natDegree) : sortedRootAsc (affineComp P a b) i = (sortedRootAsc P i - b) / a := by
   have hi' : i < (sortedRootsAsc P).length := by rwa [length_sortedRootsAsc_of_isHyperbolic hP]
   rw [sortedRootAsc, sortedRootsAsc_affineComp_of_pos P ha b,
     list_getD_eq_getElem (by simpa using hi'), List.getElem_map, sortedRootAsc_eq_getElem hi']
+
 /-- Order-reversing transformation of ordered roots under `P(a X + b)` when `a < 0`. -/
 theorem sortedRootAsc_affineComp_of_neg (hP : IsHyperbolic P) {a : ℝ} (ha : a < 0) (b : ℝ) {i : ℕ}
     (hi : i < P.natDegree) :
@@ -459,6 +556,7 @@ theorem derivative_eq_leadingCoeff_mul_sum_prod_erase (hP : IsHyperbolic P) :
       ∑ i : Fin P.natDegree, ∏ k ∈ Finset.univ.erase i, (X - C (sortedRootAsc P k.val)) := by
   conv_lhs => rw [eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple hP]
   rw [derivative_C_mul, derivative_fromRootsAsc]; rfl
+
 /-- Partial-fraction expansion of `P'(u) / P(u)` over the ordered roots of `P` at `P.eval u ≠ 0`. -/
 theorem eval_derivative_div_eval_eq_sum_sortedRootAsc (hP : IsHyperbolic P) {u : ℝ}
     (hu : P.eval u ≠ 0) :
@@ -467,14 +565,17 @@ theorem eval_derivative_div_eval_eq_sum_sortedRootAsc (hP : IsHyperbolic P) {u :
   conv_lhs => enter [1, 2]; rw [eq_C_leadingCoeff_mul_fromRootsAsc_sortedRootAscTuple hP,
     roots_C_mul _ hP.leadingCoeff_ne_zero, roots_fromRootsAsc]
   rw [Multiset.map_coe, Multiset.sum_coe, List.map_ofFn, List.sum_ofFn]; rfl
+
 private lemma sub_sortedRootAsc_ne_zero_of_eval_ne_zero (hP : IsHyperbolic P) {u : ℝ}
     (hu : P.eval u ≠ 0) (i : Fin P.natDegree) : u - sortedRootAsc P i.val ≠ 0 := fun h0 ↦ hu <| by
   rw [eval_eq_leadingCoeff_mul_prod_sortedRootAsc hP u]
   exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) h0)
+
 private lemma hasDerivAt_one_div_sub_const {c u : ℝ} (hne : u - c ≠ 0) :
     HasDerivAt (fun t ↦ 1 / (t - c)) (-(1 / (u - c) ^ 2)) u := by
   convert ((hasDerivAt_id' u).sub_const c).inv hne using 1; · ext t; exact one_div (t - c)
   ring
+
 /-- Analytic derivative of `t ↦ P.derivative.eval t / P.eval t` at any `u` with `P.eval u ≠ 0`. -/
 theorem hasDerivAt_eval_derivative_div_eval (hP : IsHyperbolic P) {u : ℝ} (hu : P.eval u ≠ 0) :
     HasDerivAt (fun t ↦ P.derivative.eval t / P.eval t)
@@ -485,12 +586,14 @@ theorem hasDerivAt_eval_derivative_div_eval (hP : IsHyperbolic P) {u : ℝ} (hu 
       hasDerivAt_one_div_sub_const (sub_sortedRootAsc_ne_zero_of_eval_ne_zero hP hu i)
   exact hsum.congr_of_eventuallyEq (((P.hasDerivAt u).continuousAt.eventually_ne hu).mono
     fun t ht ↦ eval_derivative_div_eval_eq_sum_sortedRootAsc hP ht)
+
 /-- For hyperbolic `P` of degree `≥ 1`, `deriv (P' / P) u < 0` whenever `P.eval u ≠ 0`. -/
 theorem deriv_eval_derivative_div_eval_neg (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree) {u : ℝ}
     (hu : P.eval u ≠ 0) : deriv (fun t ↦ P.derivative.eval t / P.eval t) u < 0 := by
   rw [(hasDerivAt_eval_derivative_div_eval hP hu).deriv, neg_lt_zero]
   have hne := sub_sortedRootAsc_ne_zero_of_eval_ne_zero hP hu ⟨0, hd⟩
   exact Finset.sum_pos' (fun _ _ ↦ by positivity) ⟨⟨0, hd⟩, Finset.mem_univ _, by positivity⟩
+
 /-- Strict decrease of `P' / P` on any convex root-free set `s ⊆ ℝ` when `1 ≤ P.natDegree`. -/
 theorem strictAntiOn_eval_derivative_div_eval (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree)
     {s : Set ℝ} (hs : Convex ℝ s) (hno : ∀ t ∈ s, P.eval t ≠ 0) :
@@ -498,6 +601,7 @@ theorem strictAntiOn_eval_derivative_div_eval (hP : IsHyperbolic P) (hd : 1 ≤ 
   strictAntiOn_of_deriv_neg hs (P.derivative.differentiable.continuous.continuousOn.div
     P.differentiable.continuous.continuousOn hno)
     fun t ht ↦ deriv_eval_derivative_div_eval_neg hP hd (hno t (interior_subset ht))
+
 /-- A hyperbolic polynomial has no roots strictly between `x_j` and `x_{j+1}`. -/
 theorem eval_ne_zero_of_mem_Ioo_sortedRootAsc (hP : IsHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) {u : ℝ} (hu₁ : sortedRootAsc P j < u)
@@ -507,12 +611,14 @@ theorem eval_ne_zero_of_mem_Ioo_sortedRootAsc (hP : IsHyperbolic P) {j : ℕ}
   by_cases hij : i.val ≤ j
   · linarith [sortedRootAsc_monotone hP hij (by omega)]
   · linarith [sortedRootAsc_monotone hP (show j + 1 ≤ i.val by omega) i.isLt]
+
 /-- Strict decrease of `P' / P` on `(P.sortedRootAsc j, P.sortedRootAsc (j + 1))`. -/
 theorem strictAntiOn_eval_derivative_div_eval_Ioo (hP : IsHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) : StrictAntiOn (fun t ↦ P.derivative.eval t / P.eval t)
       (Set.Ioo (sortedRootAsc P j) (sortedRootAsc P (j + 1))) :=
   strictAntiOn_eval_derivative_div_eval hP (by omega) (convex_Ioo _ _) fun _ ht ↦
     eval_ne_zero_of_mem_Ioo_sortedRootAsc hP hj ht.1 ht.2
+
 /-- Right-endpoint blowup: `P'(u) / P(u) → +∞` as `u ↓ P.sortedRootAsc j` when `x_j < x_{j+1}`. -/
 theorem tendsto_logDeriv_nhdsGT_sortedRootAsc (hP : IsHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) (hlt : sortedRootAsc P j < sortedRootAsc P (j + 1)) :
@@ -540,6 +646,7 @@ theorem tendsto_logDeriv_nhdsGT_sortedRootAsc (hP : IsHyperbolic P) {j : ℕ}
   have hA_pos : 1 ≤ (A.card : ℝ) := by
     exact_mod_cast Finset.card_pos.mpr ⟨(⟨j, by omega⟩ : Fin P.natDegree), by simp [A, a]⟩
   rw [hsumA]; dsimp only [Function.comp_apply]; nlinarith [inv_nonneg.mpr (sub_pos.mpr hu.1).le]
+
 /-- Left-endpoint blowup: `P'(u) / P(u) → -∞` as `u ↑ P.sortedRootAsc (j + 1)` for
 `x_j < x_{j+1}`. -/
 theorem tendsto_logDeriv_nhdsLT_sortedRootAsc_succ (hP : IsHyperbolic P) {j : ℕ}
@@ -585,6 +692,7 @@ private lemma count_ofFn_eq_card_filter {d : ℕ} (f : Fin d → ℝ) (z : ℝ) 
   have hval : (List.ofFn f : Multiset ℝ) = Finset.univ.val.map f := by
     rw [List.ofFn_eq_map, ← Multiset.map_coe, ← hF]
   rw [hval, Multiset.count_map, Finset.card_def, Finset.filter_val]; congr 2; ext i; exact eq_comm
+
 private theorem exists_rolle_tuple (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree) :
     IsHyperbolic P.derivative ∧ (∀ r ∉ P.roots, P.derivative.roots.count r ≤ 1) ∧
       ∀ (j : ℕ), j + 1 < P.natDegree →
@@ -685,11 +793,13 @@ private theorem exists_rolle_tuple (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree
 /-- The derivative `P.derivative` of a hyperbolic polynomial `P` of degree `≥ 1` is hyperbolic. -/
 theorem IsHyperbolic.derivative (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree) :
     IsHyperbolic P.derivative := (exists_rolle_tuple hP hd).1
+
 /-- Degree of the derivative of a hyperbolic polynomial of degree `≥ 1`. -/
 theorem natDegree_derivative_of_isHyperbolic (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree) :
     P.derivative.natDegree = P.natDegree - 1 := by
   rw [← (hP.derivative hd).card_roots_eq_natDegree, (hP.derivative hd).card_roots_eq_natDegree,
     natDegree_derivative]
+
 /-- For hyperbolic `P` of degree `≥ 1`, `P.derivative` is strictly hyperbolic iff all real root
 multiplicities of `P` are `≤ 2`. -/
 theorem isStrictlyHyperbolic_derivative_iff (hP : IsHyperbolic P) (hd : 1 ≤ P.natDegree) :
@@ -704,14 +814,17 @@ theorem isStrictlyHyperbolic_derivative_iff (hP : IsHyperbolic P) (hd : 1 ≤ P.
     · have hm1 : 1 ≤ P.rootMultiplicity r := count_roots P ▸ Multiset.count_pos.mpr hr
       rw [rootMultiplicity_derivative_of_pos hP.ne_zero hm1]; have := h r; omega
     · rw [← count_roots]; exact hnot r hr
+
 /-- The derivative of a strictly hyperbolic polynomial of degree `≥ 1` is strictly hyperbolic. -/
 theorem IsStrictlyHyperbolic.derivative (hP : IsStrictlyHyperbolic P) (hd : 1 ≤ P.natDegree) :
     IsStrictlyHyperbolic P.derivative :=
   (isStrictlyHyperbolic_derivative_iff hP.isHyperbolic hd).mpr fun r ↦
     ((isStrictlyHyperbolic_iff_rootMultiplicity_le_one.mp hP).2 r).trans (by omega)
+
 /-- Every strictly hyperbolic polynomial is coprime to its formal derivative in `ℝ[X]`. -/
 theorem IsStrictlyHyperbolic.isCoprime_derivative (hP : IsStrictlyHyperbolic P) :
     IsCoprime P P.derivative := (nodup_roots_iff_of_splits hP.ne_zero hP.splits).mp hP.nodup_roots
+
 /-- Order-preserving transformation of ordered critical points under `P(a X + b)` when `0 < a`. -/
 theorem criticalPoint_affineComp_of_pos (hP : IsHyperbolic P) {a : ℝ} (ha : 0 < a) (b : ℝ) {j : ℕ}
     (hj : j + 1 < P.natDegree) :
@@ -719,6 +832,7 @@ theorem criticalPoint_affineComp_of_pos (hP : IsHyperbolic P) {a : ℝ} (ha : 0 
   have hdP' := hP.derivative (by omega)
   rw [criticalPoint, derivative_affineComp, sortedRootAsc_C_mul ha.ne',
     sortedRootAsc_affineComp_of_pos hdP' ha b (by rw [natDegree_derivative]; omega), criticalPoint]
+
 /-- Order-reversing transformation of ordered critical points under `P(a X + b)` when `a < 0`. -/
 theorem criticalPoint_affineComp_of_neg (hP : IsHyperbolic P) {a : ℝ} (ha : a < 0) (b : ℝ) {j : ℕ}
     (hj : j + 1 < P.natDegree) :
@@ -727,49 +841,60 @@ theorem criticalPoint_affineComp_of_neg (hP : IsHyperbolic P) {a : ℝ} (ha : a 
   rw [criticalPoint, derivative_affineComp, sortedRootAsc_C_mul ha.ne,
     sortedRootAsc_affineComp_of_neg hdP' ha b (by rw [natDegree_derivative]; omega),
     natDegree_derivative, criticalPoint]; congr 3
+
 /-- Indexing `criticalPoint` within `0 ≤ i ≤ j` and `j + 1 < P.natDegree` is nondecreasing. -/
 theorem criticalPoint_monotone (hP : IsHyperbolic P) {i j : ℕ} (hij : i ≤ j)
     (hj : j + 1 < P.natDegree) : criticalPoint P i ≤ criticalPoint P j :=
   sortedRootAsc_monotone (hP.derivative (by omega)) hij (by rw [natDegree_derivative]; omega)
+
 /-- The critical point tuple `P.criticalPointTuple` of a hyperbolic polynomial `P` is monotone. -/
 theorem monotone_criticalPointTuple (hP : IsHyperbolic P) : Monotone (criticalPointTuple P) :=
   fun _ j hij ↦ criticalPoint_monotone hP hij (by omega)
+
 /-- For strictly hyperbolic `P`, `criticalPoint` is strictly increasing on `i < j`,
 `j + 1 < P.natDegree`. -/
 theorem criticalPoint_strictMono_of_isStrictlyHyperbolic (hP : IsStrictlyHyperbolic P) {i j : ℕ}
     (hij : i < j) (hj : j + 1 < P.natDegree) : criticalPoint P i < criticalPoint P j :=
   sortedRootAsc_strictMono_of_isStrictlyHyperbolic (hP.derivative (by omega)) hij
     (by rw [natDegree_derivative]; omega)
+
 /-- Weak Rolle lower bound: `x_j ≤ ξ_j` for every `j + 1 < P.natDegree`. -/
 theorem sortedRootAsc_le_criticalPoint (hP : IsHyperbolic P) {j : ℕ} (hj : j + 1 < P.natDegree) :
     sortedRootAsc P j ≤ criticalPoint P j := ((exists_rolle_tuple hP (by omega)).2.2 j hj).1
+
 /-- Weak Rolle upper bound: `ξ_j ≤ x_{j+1}` for every `j + 1 < P.natDegree`. -/
 theorem criticalPoint_le_sortedRootAsc_succ (hP : IsHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) :
     criticalPoint P j ≤ sortedRootAsc P (j + 1) := ((exists_rolle_tuple hP (by omega)).2.2 j hj).2.1
+
 /-- Strict Rolle lower bound: when `x_j < x_{j+1}`, one has `x_j < ξ_j`. -/
 theorem sortedRootAsc_lt_criticalPoint (hP : IsHyperbolic P) {j : ℕ} (hj : j + 1 < P.natDegree)
     (hlt : sortedRootAsc P j < sortedRootAsc P (j + 1)) : sortedRootAsc P j < criticalPoint P j :=
   (((exists_rolle_tuple hP (by omega)).2.2 j hj).2.2 hlt).1
+
 /-- Strict Rolle upper bound: when `x_j < x_{j+1}`, one has `ξ_j < x_{j+1}`. -/
 theorem criticalPoint_lt_sortedRootAsc_succ (hP : IsHyperbolic P) {j : ℕ} (hj : j + 1 < P.natDegree)
     (hlt : sortedRootAsc P j < sortedRootAsc P (j + 1)) :
     criticalPoint P j < sortedRootAsc P (j + 1) :=
   (((exists_rolle_tuple hP (by omega)).2.2 j hj).2.2 hlt).2
+
 /-- For strictly hyperbolic `P`, `x_j < ξ_j` holds for every `j + 1 < P.natDegree`. -/
 theorem IsStrictlyHyperbolic.sortedRootAsc_lt_criticalPoint (hP : IsStrictlyHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) : sortedRootAsc P j < criticalPoint P j :=
   PaperLib.Polynomial.sortedRootAsc_lt_criticalPoint hP.isHyperbolic hj
     (sortedRootAsc_strictMono_of_isStrictlyHyperbolic hP (Nat.lt_succ_self j) hj)
+
 /-- For strictly hyperbolic `P`, `ξ_j < x_{j+1}` holds for every `j + 1 < P.natDegree`. -/
 theorem IsStrictlyHyperbolic.criticalPoint_lt_sortedRootAsc_succ (hP : IsStrictlyHyperbolic P)
     {j : ℕ} (hj : j + 1 < P.natDegree) : criticalPoint P j < sortedRootAsc P (j + 1) :=
   PaperLib.Polynomial.criticalPoint_lt_sortedRootAsc_succ hP.isHyperbolic hj
     (sortedRootAsc_strictMono_of_isStrictlyHyperbolic hP (Nat.lt_succ_self j) hj)
+
 /-- Every in-bounds critical point `P.criticalPoint j` (`j + 1 < P.natDegree`) is a root of `P'`. -/
 theorem eval_derivative_criticalPoint (hP : IsHyperbolic P) {j : ℕ} (hj : j + 1 < P.natDegree) :
     P.derivative.eval (criticalPoint P j) = 0 :=
   (isRoot_sortedRootAsc (hP.derivative (by omega)) (by rw [natDegree_derivative]; omega)).eq_zero
+
 /-- Uniqueness of `P.criticalPoint j` inside `(x_j, x_{j+1})` when `x_j < x_{j+1}`: for
 `u ∈ Set.Ioo (P.sortedRootAsc j) (P.sortedRootAsc (j + 1))`, `P'(u) = 0 ↔ u = P.criticalPoint j`. -/
 theorem eval_derivative_eq_zero_iff_eq_criticalPoint_of_mem_Ioo (hP : IsHyperbolic P) {j : ℕ}
@@ -780,18 +905,21 @@ theorem eval_derivative_eq_zero_iff_eq_criticalPoint_of_mem_Ioo (hP : IsHyperbol
       ⟨sortedRootAsc_lt_criticalPoint hP hj hlt, criticalPoint_lt_sortedRootAsc_succ hP hj hlt⟩
       (by simp [hu0, eval_derivative_criticalPoint hP hj]),
     fun heq ↦ heq ▸ eval_derivative_criticalPoint hP hj⟩
+
 /-- Coalesced Rolle interlacing: when `x_j = x_{j+1}`, one has `ξ_j = x_j`. -/
 theorem criticalPoint_eq_sortedRootAsc_of_eq (hP : IsHyperbolic P) {j : ℕ}
     (hj : j + 1 < P.natDegree) (heq : sortedRootAsc P j = sortedRootAsc P (j + 1)) :
     criticalPoint P j = sortedRootAsc P j :=
   le_antisymm (heq ▸ criticalPoint_le_sortedRootAsc_succ hP hj)
     (sortedRootAsc_le_criticalPoint hP hj)
+
 /-- Iterated differentiation preserves hyperbolicity for `0 ≤ m ≤ P.natDegree`. -/
 theorem IsHyperbolic.iterate_derivative (hP : IsHyperbolic P) {m : ℕ} (hm : m ≤ P.natDegree) :
     IsHyperbolic (_root_.Polynomial.derivative^[m] P) := by
   induction m generalizing P with
   | zero => simpa using hP
   | succ m ih => exact ih (hP.derivative (by omega)) (by rw [natDegree_derivative]; omega)
+
 /-- Iterated differentiation preserves strict hyperbolicity for `0 ≤ m ≤ P.natDegree`. -/
 theorem IsStrictlyHyperbolic.iterate_derivative (hP : IsStrictlyHyperbolic P) {m : ℕ}
     (hm : m ≤ P.natDegree) : IsStrictlyHyperbolic (_root_.Polynomial.derivative^[m] P) := by
@@ -839,14 +967,17 @@ private lemma sign_eval_derivative_eq_mul_logDeriv (hP : IsHyperbolic P) (hj : j
         (P.derivative.eval u / P.eval u) := by
   have hu0 := eval_ne_zero_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂
   have hc0 := hP.leadingCoeff_ne_zero; field_simp
+
 private lemma logDeriv_criticalPoint_eq_zero (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree) :
     P.derivative.eval (criticalPoint P j) / P.eval (criticalPoint P j) = 0 := by
   rw [eval_derivative_criticalPoint hP hj, zero_div]
+
 private lemma criticalPoint_mem_Ioo (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree)
     (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j ∈ Set.Ioo (sortedRootAsc P j) (sortedRootAsc P (j + 1)) :=
   ⟨sortedRootAsc_lt_criticalPoint hP hj (hu₁.trans hu₂),
     criticalPoint_lt_sortedRootAsc_succ hP hj (hu₁.trans hu₂)⟩
+
 private lemma pos_mul_sign_iff {α x : ℝ} (hα : 0 < α) :
     (0 < α * x ↔ 0 < x) ∧ (0 ≤ α * x ↔ 0 ≤ x) ∧ (α * x < 0 ↔ x < 0) ∧ (α * x ≤ 0 ↔ x ≤ 0) :=
   ⟨⟨fun h ↦ by nlinarith, mul_pos hα⟩, ⟨fun h ↦ by nlinarith, mul_nonneg hα.le⟩,
@@ -859,36 +990,42 @@ theorem lt_criticalPoint_iff_logDeriv_pos (hP : IsHyperbolic P) (hj : j + 1 < P.
     u < criticalPoint P j ↔ 0 < P.derivative.eval u / P.eval u := by
   rw [← logDeriv_criticalPoint_eq_zero hP hj, (strictAntiOn_eval_derivative_div_eval_Ioo hP hj
     ).lt_iff_gt (criticalPoint_mem_Ioo hP hj hu₁ hu₂) ⟨hu₁, hu₂⟩]
+
 /-- Separator equivalence on `(x_j, x_{j+1})`: `u ≤ ξ_j` iff `P'(u) / P(u) ≥ 0`. -/
 theorem le_criticalPoint_iff_logDeriv_nonneg (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree)
     (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     u ≤ criticalPoint P j ↔ 0 ≤ P.derivative.eval u / P.eval u := by
   rw [← logDeriv_criticalPoint_eq_zero hP hj, (strictAntiOn_eval_derivative_div_eval_Ioo hP hj
     ).le_iff_ge (criticalPoint_mem_Ioo hP hj hu₁ hu₂) ⟨hu₁, hu₂⟩]
+
 /-- Separator equivalence on `(x_j, x_{j+1})`: `ξ_j < u` iff `P'(u) / P(u) < 0`. -/
 theorem criticalPoint_lt_iff_logDeriv_neg (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree)
     (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j < u ↔ P.derivative.eval u / P.eval u < 0 := by
   rw [← logDeriv_criticalPoint_eq_zero hP hj, (strictAntiOn_eval_derivative_div_eval_Ioo hP hj
     ).lt_iff_gt ⟨hu₁, hu₂⟩ (criticalPoint_mem_Ioo hP hj hu₁ hu₂)]
+
 /-- Separator equivalence on `(x_j, x_{j+1})`: `ξ_j ≤ u` iff `P'(u) / P(u) ≤ 0`. -/
 theorem criticalPoint_le_iff_logDeriv_nonpos (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree)
     (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j ≤ u ↔ P.derivative.eval u / P.eval u ≤ 0 := by
   rw [← logDeriv_criticalPoint_eq_zero hP hj, (strictAntiOn_eval_derivative_div_eval_Ioo hP hj
     ).le_iff_ge ⟨hu₁, hu₂⟩ (criticalPoint_mem_Ioo hP hj hu₁ hu₂)]
+
 /-- Equality characterization on `(x_j, x_{j+1})`: `ξ_j = u` iff `P'(u) / P(u) = 0`. -/
 theorem criticalPoint_eq_iff_logDeriv_eq_zero (hP : IsHyperbolic P) (hj : j + 1 < P.natDegree)
     (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j = u ↔ P.derivative.eval u / P.eval u = 0 := by
   rw [le_antisymm_iff, le_antisymm_iff, criticalPoint_le_iff_logDeriv_nonpos hP hj hu₁ hu₂,
     le_criticalPoint_iff_logDeriv_nonneg hP hj hu₁ hu₂]
+
 /-- Equality characterization on `(x_j, x_{j+1})`: `ξ_j = u` iff `P'(u) = 0`. -/
 theorem criticalPoint_eq_iff_eval_derivative_eq_zero (hP : IsHyperbolic P)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j = u ↔ P.derivative.eval u = 0 := by
   rw [criticalPoint_eq_iff_logDeriv_eq_zero hP hj hu₁ hu₂, div_eq_zero_iff,
     or_iff_left (eval_ne_zero_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂)]
+
 /-- Sign-separator on `(x_j, x_{j+1})`: `u < ξ_j` iff `(-1)^(d - 1 - j) * P'(u) / c_d > 0`. -/
 theorem lt_criticalPoint_iff_sign_eval_derivative_pos (hP : IsHyperbolic P)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
@@ -897,6 +1034,7 @@ theorem lt_criticalPoint_iff_sign_eval_derivative_pos (hP : IsHyperbolic P)
   rw [lt_criticalPoint_iff_logDeriv_pos hP hj hu₁ hu₂,
     sign_eval_derivative_eq_mul_logDeriv hP hj hu₁ hu₂,
     (pos_mul_sign_iff (sign_eval_pos_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂)).1]
+
 /-- Sign-separator on `(x_j, x_{j+1})`: `u ≤ ξ_j` iff `(-1)^(d - 1 - j) * P'(u) / c_d ≥ 0`. -/
 theorem le_criticalPoint_iff_sign_eval_derivative_nonneg (hP : IsHyperbolic P)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
@@ -905,6 +1043,7 @@ theorem le_criticalPoint_iff_sign_eval_derivative_nonneg (hP : IsHyperbolic P)
   rw [le_criticalPoint_iff_logDeriv_nonneg hP hj hu₁ hu₂,
     sign_eval_derivative_eq_mul_logDeriv hP hj hu₁ hu₂,
     (pos_mul_sign_iff (sign_eval_pos_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂)).2.1]
+
 /-- Sign-separator on `(x_j, x_{j+1})`: `ξ_j < u` iff `(-1)^(d - 1 - j) * P'(u) / c_d < 0`. -/
 theorem criticalPoint_lt_iff_sign_eval_derivative_neg (hP : IsHyperbolic P)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
@@ -913,6 +1052,7 @@ theorem criticalPoint_lt_iff_sign_eval_derivative_neg (hP : IsHyperbolic P)
   rw [criticalPoint_lt_iff_logDeriv_neg hP hj hu₁ hu₂,
     sign_eval_derivative_eq_mul_logDeriv hP hj hu₁ hu₂,
     (pos_mul_sign_iff (sign_eval_pos_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂)).2.2.1]
+
 /-- Sign-separator on `(x_j, x_{j+1})`: `ξ_j ≤ u` iff `(-1)^(d - 1 - j) * P'(u) / c_d ≤ 0`. -/
 theorem criticalPoint_le_iff_sign_eval_derivative_nonpos (hP : IsHyperbolic P)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
@@ -921,6 +1061,7 @@ theorem criticalPoint_le_iff_sign_eval_derivative_nonpos (hP : IsHyperbolic P)
   rw [criticalPoint_le_iff_logDeriv_nonpos hP hj hu₁ hu₂,
     sign_eval_derivative_eq_mul_logDeriv hP hj hu₁ hu₂,
     (pos_mul_sign_iff (sign_eval_pos_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂)).2.2.2]
+
 /-- Sign-separator equality on `(x_j, x_{j+1})`: `ξ_j = u` iff `(-1)^(d - 1 - j) * P'(u) / c_d = 0`.
 -/
 theorem criticalPoint_eq_iff_sign_eval_derivative_eq_zero (hP : IsHyperbolic P)
@@ -930,21 +1071,25 @@ theorem criticalPoint_eq_iff_sign_eval_derivative_eq_zero (hP : IsHyperbolic P)
   rw [criticalPoint_eq_iff_logDeriv_eq_zero hP hj hu₁ hu₂,
     sign_eval_derivative_eq_mul_logDeriv hP hj hu₁ hu₂,
     mul_eq_zero_iff_left (sign_eval_pos_of_mem_Ioo_sortedRootAsc hP hj hu₁ hu₂).ne']
+
 /-- Monic specialization: `u < ξ_j` iff `0 < (-1)^(d - 1 - j) * P'(u)`. -/
 theorem lt_criticalPoint_iff_of_monic (hP : IsHyperbolic P) (hm : P.Monic)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     u < criticalPoint P j ↔ 0 < (-1 : ℝ) ^ (P.natDegree - 1 - j) * P.derivative.eval u := by
   rw [lt_criticalPoint_iff_sign_eval_derivative_pos hP hj hu₁ hu₂, hm.leadingCoeff, div_one]
+
 /-- Monic specialization: `u ≤ ξ_j` iff `0 ≤ (-1)^(d - 1 - j) * P'(u)`. -/
 theorem le_criticalPoint_iff_of_monic (hP : IsHyperbolic P) (hm : P.Monic)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     u ≤ criticalPoint P j ↔ 0 ≤ (-1 : ℝ) ^ (P.natDegree - 1 - j) * P.derivative.eval u := by
   rw [le_criticalPoint_iff_sign_eval_derivative_nonneg hP hj hu₁ hu₂, hm.leadingCoeff, div_one]
+
 /-- Monic specialization: `ξ_j < u` iff `(-1)^(d - 1 - j) * P'(u) < 0`. -/
 theorem criticalPoint_lt_iff_of_monic (hP : IsHyperbolic P) (hm : P.Monic)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
     criticalPoint P j < u ↔ (-1 : ℝ) ^ (P.natDegree - 1 - j) * P.derivative.eval u < 0 := by
   rw [criticalPoint_lt_iff_sign_eval_derivative_neg hP hj hu₁ hu₂, hm.leadingCoeff, div_one]
+
 /-- Monic specialization: `ξ_j ≤ u` iff `(-1)^(d - 1 - j) * P'(u) ≤ 0`. -/
 theorem criticalPoint_le_iff_of_monic (hP : IsHyperbolic P) (hm : P.Monic)
     (hj : j + 1 < P.natDegree) (hu₁ : sortedRootAsc P j < u) (hu₂ : u < sortedRootAsc P (j + 1)) :
@@ -961,6 +1106,7 @@ theorem isStrictlyHyperbolic_X_sq_sub_one : IsStrictlyHyperbolic (X ^ 2 - 1 : �
   rw [hfac, isStrictlyHyperbolic_mul_iff]
   exact ⟨isStrictlyHyperbolic_X_sub_C (-1), isStrictlyHyperbolic_X_sub_C 1,
     ⟨C (1 / 2 : ℝ), -C (1 / 2 : ℝ), _root_.Polynomial.funext fun _ ↦ by simp; ring⟩⟩
+
 /-- Benchmark witness: `(X - 1) ^ 2` is hyperbolic over `ℝ`, but not strictly hyperbolic. -/
 theorem isHyperbolic_and_not_isStrictlyHyperbolic_X_sub_one_sq :
     IsHyperbolic ((X - 1) ^ 2 : ℝ[X]) ∧ ¬ IsStrictlyHyperbolic ((X - 1) ^ 2 : ℝ[X]) := by
@@ -969,6 +1115,7 @@ theorem isHyperbolic_and_not_isStrictlyHyperbolic_X_sub_one_sq :
   have hnd := h.nodup_roots
   rw [hrw, roots_pow, roots_X_sub_C, Multiset.nodup_iff_count_le_one] at hnd
   have h2 := hnd 1; simp at h2
+
 /-- Benchmark witness: `X ^ 2 + 1` is not hyperbolic over `ℝ`. -/
 theorem not_isHyperbolic_X_sq_add_one : ¬ IsHyperbolic (X ^ 2 + 1 : ℝ[X]) := fun h ↦ by
   have hdeg : (X ^ 2 + 1 : ℝ[X]).natDegree = 2 := by

@@ -931,23 +931,31 @@ theorem abs_progressionSum_mul_log_sub_le {f : ArithmeticFunction ℝ} {x : ℝ}
 
 private lemma filter_six_three_one :
     (Finset.Icc 1 6).filter (fun n : ℕ ↦ (n : ZMod 3) = 1) = {1, 4} := by decide
+
 private lemma filter_six_three_two :
     (Finset.Icc 1 6).filter (fun n : ℕ ↦ (n : ZMod 3) = 2) = {2, 5} := by decide
+
 private lemma filter_six_three_zero :
     (Finset.Icc 1 6).filter (fun n : ℕ ↦ (n : ZMod 3) = 0) = {3, 6} := by decide
+
 private lemma filter_eight_four_one :
     (Finset.Icc 1 8).filter (fun n : ℕ ↦ (n : ZMod 4) = 1) = {1, 5} := by decide
+
 private lemma filter_eight_four_three :
     (Finset.Icc 1 8).filter (fun n : ℕ ↦ (n : ZMod 4) = 3) = {3, 7} := by decide
+
 private lemma moebius_four : ArithmeticFunction.moebius 4 = 0 :=
   ArithmeticFunction.moebius_eq_zero_of_not_squarefree (by decide : ¬ Squarefree (4 : ℕ))
+
 private lemma vonMangoldt_four : ArithmeticFunction.vonMangoldt 4 = Real.log 2 := by
   rw [(by norm_num : (4 : ℕ) = 2 ^ 2),
     ArithmeticFunction.vonMangoldt_apply_pow (by decide : (2 : ℕ) ≠ 0),
     ArithmeticFunction.vonMangoldt_apply_prime Nat.prime_two, Nat.cast_two]
 
 private lemma prime_three : Nat.Prime 3 := by decide
+
 private lemma prime_five : Nat.Prime 5 := by decide
+
 private lemma prime_seven : Nat.Prime 7 := by decide
 
 /-- Exact evaluation `∑_{1 ≤ n ≤ 6, n ≡ 1 (mod 3)} μ(n) = μ(1) + μ(4) = 1`. -/

@@ -70,10 +70,12 @@ pairwise adjacent in `K.oneSkeleton`, and do not lie together in any face of `K`
 def IsNonfacialTriangle (K : AbstractSimplicialComplex ι) (u v w : ι) : Prop :=
   u ≠ v ∧ v ≠ w ∧ u ≠ w ∧ K.oneSkeleton.Adj u v ∧ K.oneSkeleton.Adj v w ∧
     K.oneSkeleton.Adj u w ∧ ¬ ∃ σ ∈ K.faces, u ∈ σ ∧ v ∈ σ ∧ w ∈ σ
+
 theorem isNonfacialTriangle_def (K : AbstractSimplicialComplex ι) (u v w : ι) :
     K.IsNonfacialTriangle u v w ↔ u ≠ v ∧ v ≠ w ∧ u ≠ w ∧ K.oneSkeleton.Adj u v ∧
       K.oneSkeleton.Adj v w ∧ K.oneSkeleton.Adj u w ∧ ¬ ∃ σ ∈ K.faces, u ∈ σ ∧ v ∈ σ ∧ w ∈ σ := by
   rfl
+
 @[simp, grind =]
 theorem isNonfacialTriangle_iff {u v w : ι} :
     K.IsNonfacialTriangle u v w ↔ u ≠ v ∧ v ≠ w ∧ u ≠ w ∧ K.oneSkeleton.Adj u v ∧
@@ -94,11 +96,14 @@ theorem isNonfacialTriangle_iff_not_mem [DecidableEq ι] {u v w : ι} :
 /-- An edge `{u, v}` lies in a nonfacial triangle of `K`. -/
 def InNonfacialTriangle (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   ∃ w, K.IsNonfacialTriangle u v w
+
 theorem inNonfacialTriangle_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.InNonfacialTriangle u v ↔ ∃ w, K.IsNonfacialTriangle u v w := by rfl
+
 @[simp, grind =]
 theorem inNonfacialTriangle_iff {u v : ι} :
     K.InNonfacialTriangle u v ↔ ∃ w, K.IsNonfacialTriangle u v w := by rfl
+
 theorem inNonfacialTriangle_comm {u v : ι} :
     K.InNonfacialTriangle u v ↔ K.InNonfacialTriangle v u := by
   refine ⟨fun ⟨w, h⟩ ↦ ⟨w, ?_⟩, fun ⟨w, h⟩ ↦ ⟨w, ?_⟩⟩ <;>
@@ -111,13 +116,16 @@ belong together to a unique $2$-simplex of `K` (expressed via its unique third v
 def IsBoundaryEdge (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   K.oneSkeleton.Adj u v ∧
     ∃! w : ι, w ≠ u ∧ w ≠ v ∧ ∃ σ ∈ K.faces, σ.card = 3 ∧ u ∈ σ ∧ v ∈ σ ∧ w ∈ σ
+
 theorem isBoundaryEdge_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.IsBoundaryEdge u v ↔ K.oneSkeleton.Adj u v ∧
       ∃! w : ι, w ≠ u ∧ w ≠ v ∧ ∃ σ ∈ K.faces, σ.card = 3 ∧ u ∈ σ ∧ v ∈ σ ∧ w ∈ σ := by rfl
+
 @[simp, grind =]
 theorem isBoundaryEdge_iff {u v : ι} :
     K.IsBoundaryEdge u v ↔ K.oneSkeleton.Adj u v ∧
       ∃! w : ι, w ≠ u ∧ w ≠ v ∧ ∃ σ ∈ K.faces, σ.card = 3 ∧ u ∈ σ ∧ v ∈ σ ∧ w ∈ σ := by rfl
+
 theorem isBoundaryEdge_comm {u v : ι} : K.IsBoundaryEdge u v ↔ K.IsBoundaryEdge v u := by
   rw [isBoundaryEdge_iff, isBoundaryEdge_iff, K.oneSkeleton.adj_comm]
   refine and_congr_right fun _ ↦ existsUnique_congr fun w ↦ ⟨?_, ?_⟩
@@ -165,21 +173,26 @@ theorem isBoundaryEdge_iff_isBoundaryRidge [DecidableEq ι] {u v : ι} :
 `{u, v}` is not a boundary edge. -/
 def IsBoundaryChord (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex u ∧ K.IsBoundaryVertex v ∧ ¬ K.IsBoundaryEdge u v
+
 theorem isBoundaryChord_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.IsBoundaryChord u v ↔ K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex u ∧
       K.IsBoundaryVertex v ∧ ¬ K.IsBoundaryEdge u v := by rfl
+
 @[simp, grind =]
 theorem isBoundaryChord_iff {u v : ι} :
     K.IsBoundaryChord u v ↔ K.oneSkeleton.Adj u v ∧ K.IsBoundaryVertex u ∧
       K.IsBoundaryVertex v ∧ ¬ K.IsBoundaryEdge u v := by rfl
+
 theorem isBoundaryChord_comm {u v : ι} : K.IsBoundaryChord u v ↔ K.IsBoundaryChord v u := by
   rw [isBoundaryChord_iff, isBoundaryChord_iff, K.oneSkeleton.adj_comm, isBoundaryEdge_comm]; tauto
 
 /-- `K` has a boundary $3$-cycle when it has exactly three boundary vertices. -/
 def IsBoundaryThreeCycle (K : AbstractSimplicialComplex ι) : Prop :=
   Set.ncard {v : ι | K.IsBoundaryVertex v} = 3
+
 theorem isBoundaryThreeCycle_def (K : AbstractSimplicialComplex ι) :
     K.IsBoundaryThreeCycle ↔ Set.ncard {v : ι | K.IsBoundaryVertex v} = 3 := by rfl
+
 @[simp, grind =]
 theorem isBoundaryThreeCycle_iff :
     K.IsBoundaryThreeCycle ↔ Set.ncard {v : ι | K.IsBoundaryVertex v} = 3 := by rfl
@@ -191,17 +204,20 @@ def IsCombinatorialRod (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   K.oneSkeleton.Adj u v ∧ (K.InNonfacialTriangle u v ∨ K.IsBoundaryChord u v ∨
     (K.IsBoundaryEdge u v ∧ K.IsBoundaryThreeCycle) ∨
     (K.IsClosedSurfaceTriangulation ∧ Nat.card ι ≤ 4))
+
 theorem isCombinatorialRod_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.IsCombinatorialRod u v ↔ K.oneSkeleton.Adj u v ∧
       (K.InNonfacialTriangle u v ∨ K.IsBoundaryChord u v ∨
         (K.IsBoundaryEdge u v ∧ K.IsBoundaryThreeCycle) ∨
         (K.IsClosedSurfaceTriangulation ∧ Nat.card ι ≤ 4)) := by rfl
+
 @[simp, grind =]
 theorem isCombinatorialRod_iff {u v : ι} :
     K.IsCombinatorialRod u v ↔ K.oneSkeleton.Adj u v ∧
       (K.InNonfacialTriangle u v ∨ K.IsBoundaryChord u v ∨
         (K.IsBoundaryEdge u v ∧ K.IsBoundaryThreeCycle) ∨
         (K.IsClosedSurfaceTriangulation ∧ Nat.card ι ≤ 4)) := by rfl
+
 theorem isCombinatorialRod_comm {u v : ι} :
     K.IsCombinatorialRod u v ↔ K.IsCombinatorialRod v u := by
   rw [isCombinatorialRod_iff, isCombinatorialRod_iff, K.oneSkeleton.adj_comm,
@@ -211,11 +227,14 @@ theorem isCombinatorialRod_comm {u v : ι} :
 `K.oneSkeleton` that is not a combinatorial rod. -/
 def IsCombinatorialCable (K : AbstractSimplicialComplex ι) (u v : ι) : Prop :=
   K.oneSkeleton.Adj u v ∧ ¬ K.IsCombinatorialRod u v
+
 theorem isCombinatorialCable_def (K : AbstractSimplicialComplex ι) (u v : ι) :
     K.IsCombinatorialCable u v ↔ K.oneSkeleton.Adj u v ∧ ¬ K.IsCombinatorialRod u v := by rfl
+
 @[simp, grind =]
 theorem isCombinatorialCable_iff {u v : ι} :
     K.IsCombinatorialCable u v ↔ K.oneSkeleton.Adj u v ∧ ¬ K.IsCombinatorialRod u v := by rfl
+
 theorem isCombinatorialCable_comm {u v : ι} :
     K.IsCombinatorialCable u v ↔ K.IsCombinatorialCable v u := by
   rw [isCombinatorialCable_iff, isCombinatorialCable_iff, K.oneSkeleton.adj_comm,
@@ -226,8 +245,10 @@ def cableSubgraph (K : AbstractSimplicialComplex ι) : SimpleGraph ι where
   Adj := K.IsCombinatorialCable
   symm := ⟨fun _ _ h ↦ isCombinatorialCable_comm.mp h⟩
   loopless := ⟨fun v h ↦ K.oneSkeleton.loopless.irrefl v h.1⟩
+
 theorem cableSubgraph_def (K : AbstractSimplicialComplex ι) :
     K.cableSubgraph.Adj = K.IsCombinatorialCable := by rfl
+
 @[simp, grind =]
 theorem cableSubgraph_adj {u v : ι} :
     K.cableSubgraph.Adj u v ↔ K.IsCombinatorialCable u v := by rfl
@@ -235,8 +256,10 @@ theorem cableSubgraph_adj {u v : ι} :
 /-- `K` is combinatorially irreducible when it admits no combinatorial cables. -/
 def IsCombinatoriallyIrreducible (K : AbstractSimplicialComplex ι) : Prop :=
   ∀ u v, ¬ K.IsCombinatorialCable u v
+
 theorem isCombinatoriallyIrreducible_def (K : AbstractSimplicialComplex ι) :
     K.IsCombinatoriallyIrreducible ↔ ∀ u v, ¬ K.IsCombinatorialCable u v := by rfl
+
 @[simp, grind =]
 theorem isCombinatoriallyIrreducible_iff :
     K.IsCombinatoriallyIrreducible ↔ ∀ u v, ¬ K.IsCombinatorialCable u v := by rfl
@@ -245,9 +268,11 @@ theorem isCombinatoriallyIrreducible_iff :
 every combinatorial cable of `K` is incident to `p`. -/
 def IsPylonicVertex (K : AbstractSimplicialComplex ι) (p : ι) : Prop :=
   (∃ u v, K.IsCombinatorialCable u v) ∧ ∀ u v, K.IsCombinatorialCable u v → p = u ∨ p = v
+
 theorem isPylonicVertex_def (K : AbstractSimplicialComplex ι) (p : ι) :
     K.IsPylonicVertex p ↔ (∃ u v, K.IsCombinatorialCable u v) ∧
       ∀ u v, K.IsCombinatorialCable u v → p = u ∨ p = v := by rfl
+
 @[simp, grind =]
 theorem isPylonicVertex_iff {p : ι} :
     K.IsPylonicVertex p ↔ (∃ u v, K.IsCombinatorialCable u v) ∧
@@ -256,8 +281,10 @@ theorem isPylonicVertex_iff {p : ι} :
 /-- `K` is a pylonic triangulation when it admits a pylonic vertex. -/
 def IsPylonicTriangulation (K : AbstractSimplicialComplex ι) : Prop :=
   ∃ p, K.IsPylonicVertex p
+
 theorem isPylonicTriangulation_def (K : AbstractSimplicialComplex ι) :
     K.IsPylonicTriangulation ↔ ∃ p, K.IsPylonicVertex p := by rfl
+
 @[simp, grind =]
 theorem isPylonicTriangulation_iff :
     K.IsPylonicTriangulation ↔ ∃ p, K.IsPylonicVertex p := by rfl
@@ -266,9 +293,11 @@ theorem isPylonicTriangulation_iff :
 def HasDisjointCables (K : AbstractSimplicialComplex ι) : Prop :=
   ∃ u₁ v₁ u₂ v₂, K.IsCombinatorialCable u₁ v₁ ∧ K.IsCombinatorialCable u₂ v₂ ∧
     u₁ ≠ u₂ ∧ u₁ ≠ v₂ ∧ v₁ ≠ u₂ ∧ v₁ ≠ v₂
+
 theorem hasDisjointCables_def (K : AbstractSimplicialComplex ι) :
     K.HasDisjointCables ↔ ∃ u₁ v₁ u₂ v₂, K.IsCombinatorialCable u₁ v₁ ∧
       K.IsCombinatorialCable u₂ v₂ ∧ u₁ ≠ u₂ ∧ u₁ ≠ v₂ ∧ v₁ ≠ u₂ ∧ v₁ ≠ v₂ := by rfl
+
 @[simp, grind =]
 theorem hasDisjointCables_iff :
     K.HasDisjointCables ↔ ∃ u₁ v₁ u₂ v₂, K.IsCombinatorialCable u₁ v₁ ∧
@@ -288,12 +317,14 @@ theorem isNonfacialTriangle_iff_of_simplicialEquiv
   exact and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
       not_congr (e.image_mem_iff {u, v, w})
+
 theorem inNonfacialTriangle_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.InNonfacialTriangle (e u) (e v) ↔ K.InNonfacialTriangle u v :=
   ⟨fun ⟨w, hw⟩ ↦ ⟨e.symm w, (isNonfacialTriangle_iff_of_simplicialEquiv e u v (e.symm w)).mp
       (by simpa using hw)⟩,
    fun ⟨w, hw⟩ ↦ ⟨e w, (isNonfacialTriangle_iff_of_simplicialEquiv e u v w).mpr hw⟩⟩
+
 theorem isBoundaryEdge_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.IsBoundaryEdge (e u) (e v) ↔ K.IsBoundaryEdge u v := by
@@ -301,12 +332,14 @@ theorem isBoundaryEdge_iff_of_simplicialEquiv
   rw [isBoundaryEdge_iff_isBoundaryRidge, isBoundaryEdge_iff_isBoundaryRidge,
     ← show ({u, v} : Finset ι).map e.toEquiv.toEmbedding = {e u, e v} by ext; simp]
   exact e.isBoundaryRidge_iff 2 {u, v}
+
 theorem isBoundaryChord_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.IsBoundaryChord (e u) (e v) ↔ K.IsBoundaryChord u v := by
   rw [isBoundaryChord_iff, isBoundaryChord_iff, oneSkeleton_adj_iff_of_simplicialEquiv e,
     isBoundaryVertex_iff_of_simplicialEquiv e, isBoundaryVertex_iff_of_simplicialEquiv e,
     isBoundaryEdge_iff_of_simplicialEquiv e]
+
 theorem isBoundaryThreeCycle_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsBoundaryThreeCycle ↔ K.IsBoundaryThreeCycle := by
@@ -317,6 +350,7 @@ theorem isBoundaryThreeCycle_iff_of_simplicialEquiv
       fun ⟨x, hx, hxy⟩ ↦ hxy ▸ (isBoundaryVertex_iff_of_simplicialEquiv e x).mpr hx⟩
   rw [isBoundaryThreeCycle_iff, isBoundaryThreeCycle_iff, himg,
     Set.ncard_image_of_injective _ e.toEquiv.injective]
+
 theorem isCombinatorialRod_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.IsCombinatorialRod (e u) (e v) ↔ K.IsCombinatorialRod u v := by
@@ -324,17 +358,20 @@ theorem isCombinatorialRod_iff_of_simplicialEquiv
     inNonfacialTriangle_iff_of_simplicialEquiv e, isBoundaryChord_iff_of_simplicialEquiv e,
     isBoundaryEdge_iff_of_simplicialEquiv e, isBoundaryThreeCycle_iff_of_simplicialEquiv e,
     isClosedSurfaceTriangulation_iff_of_simplicialEquiv e, Nat.card_congr e.toEquiv.symm]
+
 theorem isCombinatorialCable_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (u v : ι) : L.IsCombinatorialCable (e u) (e v) ↔ K.IsCombinatorialCable u v := by
   rw [isCombinatorialCable_iff, isCombinatorialCable_iff, oneSkeleton_adj_iff_of_simplicialEquiv e,
     isCombinatorialRod_iff_of_simplicialEquiv e]
+
 theorem isCombinatoriallyIrreducible_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsCombinatoriallyIrreducible ↔ K.IsCombinatoriallyIrreducible :=
   ⟨fun h u v hc ↦ h (e u) (e v) ((isCombinatorialCable_iff_of_simplicialEquiv e u v).mpr hc),
    fun h u v hc ↦ h (e.symm u) (e.symm v)
      ((isCombinatorialCable_iff_of_simplicialEquiv e _ _).mp (by simpa using hc))⟩
+
 theorem isPylonicVertex_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex)
     (p : ι) : L.IsPylonicVertex (e p) ↔ K.IsPylonicVertex p :=
@@ -347,12 +384,14 @@ theorem isPylonicVertex_iff_of_simplicialEquiv
      fun h u v hc ↦ (h (e.symm u) (e.symm v)
         ((isCombinatorialCable_iff_of_simplicialEquiv e _ _).mp (by simpa using hc))).imp
         (fun h1 ↦ by rw [h1, e.apply_symm_apply]) (fun h2 ↦ by rw [h2, e.apply_symm_apply])⟩
+
 theorem isPylonicTriangulation_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.IsPylonicTriangulation ↔ K.IsPylonicTriangulation :=
   ⟨fun ⟨p, hp⟩ ↦ ⟨e.symm p, (isPylonicVertex_iff_of_simplicialEquiv e (e.symm p)).mp
       (by simpa using hp)⟩,
    fun ⟨p, hp⟩ ↦ ⟨e p, (isPylonicVertex_iff_of_simplicialEquiv e p).mpr hp⟩⟩
+
 theorem hasDisjointCables_iff_of_simplicialEquiv
     (e : K.toPreAbstractSimplicialComplex.SimplicialEquiv L.toPreAbstractSimplicialComplex) :
     L.HasDisjointCables ↔ K.HasDisjointCables := by

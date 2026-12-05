@@ -55,24 +55,33 @@ namespace PaperLib.ProbabilityTheory
 section Helpers
 
 private abbrev l2Space : Type := lp (fun _ : ℕ ↦ ℝ) 2
+
 private abbrev l2Basis : HilbertBasis ℕ ℝ l2Space :=
   HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℝ l2Space)
+
 private abbrev proj01 (ξ : ℝ) : unitInterval := Set.projIcc (0 : ℝ) 1 zero_le_one ξ
+
 private lemma continuous_proj01 : Continuous proj01 := continuous_projIcc (h := zero_le_one)
+
 private lemma l2Basis_repr_eq (x : l2Space) : l2Basis.repr x = x := rfl
+
 private lemma inner_l2Basis_left (x : l2Space) (k : ℕ) : ⟪l2Basis k, x⟫_ℝ = (x : ℕ → ℝ) k := by
   rw [← l2Basis.repr_apply_apply x k, l2Basis_repr_eq]
+
 private lemma inner_l2Basis_eq (x : l2Space) (k : ℕ) : ⟪x, l2Basis k⟫_ℝ = (x : ℕ → ℝ) k := by
   rw [real_inner_comm, inner_l2Basis_left]
+
 private lemma innerSL_l2Basis_apply (k : ℕ) (x : l2Space) :
     innerSL ℝ (l2Basis k) x = (x : ℕ → ℝ) k := inner_l2Basis_left x k
 
 private def cerraiHolderExp (α p : ℝ) : ℝ :=
   (p / (p - 1)) * (α - 1) - ((p / (p - 1)) - 1) / 2
+
 private def cerraiHolderConst (α p T : ℝ) : ℝ :=
   let q := p / (p - 1); let γ := cerraiHolderExp α p
   (Real.sin (α * Real.pi) / Real.pi) *
     ((Real.sqrt 2) ^ (q - 1) * (T ^ (γ + 1) / (γ + 1))) ^ (1 / q)
+
 private def rdTimeKernel (α lam T : ℝ) : ℝ :=
   ∫ s in Ioo (0 : ℝ) T, s ^ (-(2 * α + 1 / 2)) * Real.exp (-2 * lam * s)
 
@@ -385,9 +394,12 @@ private def rdMulOp (u : C(unitInterval, ℝ)) : C(unitInterval, ℝ) →L[ℝ] 
       map_add' := fun v w ↦ by rw [mul_add, map_add]
       map_smul' := fun c v ↦ by rw [mul_smul_comm, map_smul, RingHom.id_apply] }
     ‖u‖ fun v ↦ (norm_sineFourierMap_apply_le (u * v)).trans (norm_mul_le u v)
+
 private lemma rdMulOp_apply (u v : C(unitInterval, ℝ)) : rdMulOp u v = sineFourierMap (u * v) := rfl
+
 private lemma norm_rdMulOp_le (u : C(unitInterval, ℝ)) : ‖rdMulOp u‖ ≤ ‖u‖ :=
   LinearMap.mkContinuous_norm_le _ (norm_nonneg u) _
+
 private lemma isSymmetricOnBasis_rdMulOp (u : C(unitInterval, ℝ)) :
     IsSymmetricOnBasis l2Basis sineFourierMode (rdMulOp u) := by
   rw [isSymmetricOnBasis_iff]; intro j k
@@ -395,11 +407,13 @@ private lemma isSymmetricOnBasis_rdMulOp (u : C(unitInterval, ℝ)) :
     rdMulOp_apply, rdMulOp_apply, sineFourierMap_apply, sineFourierMap_apply]
   refine setIntegral_congr_fun measurableSet_Ioo fun ξ _ ↦ ?_
   simp only [ContinuousMap.mul_apply, sineFourierMode_apply_eq]; ring
+
 private lemma rdMulOp_sineFourierMode_eq {r : ℕ} (x : RDStateSpace r) (i : Fin r) (k : ℕ) :
     rdMulOp (x.ofLp i) (sineFourierMode k) = rdSineCouplingVec x i k := by
   ext j; rw [rdMulOp_apply, sineFourierMap_apply, rdSineCouplingVec_apply]
   exact setIntegral_congr_fun measurableSet_Ioo fun _ _ ↦ by
     simp only [ContinuousMap.mul_apply, sineFourierMode_apply_eq]
+
 private lemma continuous_rdMulOp_eval {r : ℕ} (i : Fin r) (j : ℕ) :
     Continuous (fun x : RDStateSpace r ↦ rdMulOp (x.ofLp i) (sineFourierMode j)) :=
   sineFourierMap.continuous.comp

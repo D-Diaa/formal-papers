@@ -56,22 +56,28 @@ def compactSimpleSubtype (σ : P.Aut) : Set b.support := {i | σ.indexEquiv i.1 
 
 /-- Compact simple roots `Δ₀ = {i ∈ b.support | σ(i) = i}`. -/
 def compactSimpleSet (σ : P.Aut) : Set ι := {i ∈ (b.support : Set ι) | σ.indexEquiv i = i}
+
 lemma compactSimpleSet_def (σ : P.Aut) :
     b.compactSimpleSet σ = {i ∈ (b.support : Set ι) | σ.indexEquiv i = i} := (rfl)
+
 @[simp] lemma mem_compactSimpleSet {σ : P.Aut} {i : ι} :
     i ∈ b.compactSimpleSet σ ↔ i ∈ b.support ∧ σ.indexEquiv i = i := (Iff.rfl)
 
 /-- Split simple roots `Δ₁ = {i ∈ b.support | σ(i) ≠ i}`. -/
 def splitSimpleSet (σ : P.Aut) : Set ι := {i ∈ (b.support : Set ι) | σ.indexEquiv i ≠ i}
+
 lemma splitSimpleSet_def (σ : P.Aut) :
     b.splitSimpleSet σ = {i ∈ (b.support : Set ι) | σ.indexEquiv i ≠ i} := (rfl)
+
 @[simp] lemma mem_splitSimpleSet {σ : P.Aut} {i : ι} :
     i ∈ b.splitSimpleSet σ ↔ i ∈ b.support ∧ σ.indexEquiv i ≠ i := (Iff.rfl)
 
 /-- Restricted simple roots `Δ̄ = {ᾱᵢ | i ∈ Δ₁}`. -/
 def restrictedSimpleSet (σ : P.Aut) : Set M := P.restrictedRoot σ '' b.splitSimpleSet σ
+
 lemma restrictedSimpleSet_def (σ : P.Aut) :
     b.restrictedSimpleSet σ = P.restrictedRoot σ '' b.splitSimpleSet σ := (rfl)
+
 @[simp] lemma mem_restrictedSimpleSet {σ : P.Aut} {x : M} :
     x ∈ b.restrictedSimpleSet σ ↔ ∃ i ∈ b.splitSimpleSet σ, P.restrictedRoot σ i = x := (Iff.rfl)
 
@@ -85,6 +91,7 @@ lemma restrictedSimpleSet_subset_restrictedRootSet (σ : P.Aut) :
 `σ(i) = i ∨ ¬ b.IsPos (σ i)`. -/
 def IsSplitInvolution [CharZero R] (σ : P.Aut) : Prop :=
   P.IsRootInvolution σ ∧ ∀ i ∈ b.support, σ.indexEquiv i = i ∨ ¬ b.IsPos (σ.indexEquiv i)
+
 lemma isSplitInvolution_def [CharZero R] (σ : P.Aut) :
     b.IsSplitInvolution σ ↔
       P.IsRootInvolution σ ∧ ∀ i ∈ b.support, σ.indexEquiv i = i ∨ ¬ b.IsPos (σ.indexEquiv i) :=
@@ -94,6 +101,7 @@ lemma isSplitInvolution_def [CharZero R] (σ : P.Aut) :
 def satakeDiagramAut [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic] [P.IsReduced]
     (σ : P.Aut) : P.Aut :=
   P.negAut * (b.leviLongestElement (b.compactSimpleSubtype σ) : P.Aut) * σ
+
 lemma satakeDiagramAut_def [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic]
     [P.IsReduced] (σ : P.Aut) :
     b.satakeDiagramAut σ =
@@ -107,6 +115,7 @@ def IsSatakeInvolution [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallograph
     ∀ i ∈ b.splitSimpleSet σ, (b.satakeDiagramAut σ).indexEquiv i = i →
       ∀ γ : ι, P.restrictedRoot σ i = P.root γ →
         ∃ k ∈ b.compactSimpleSet σ, P.root γ - P.root k ∈ range P.root
+
 lemma isSatakeInvolution_def [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic]
     [P.IsReduced] (σ : P.Aut) :
     b.IsSatakeInvolution σ ↔ b.IsSplitInvolution σ ∧ P.IsNormalInvolution σ ∧
@@ -119,6 +128,7 @@ def IsExceptionalSimpleRoot [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallo
     [P.IsReduced] (σ : P.Aut) (i : ι) : Prop :=
   i ∈ b.splitSimpleSet σ ∧ (b.satakeDiagramAut σ).indexEquiv i ≠ i ∧
     P.pairingIn ℤ i (σ.indexEquiv i) ≠ 0
+
 lemma isExceptionalSimpleRoot_def [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic]
     [P.IsReduced] (σ : P.Aut) (i : ι) :
     b.IsExceptionalSimpleRoot σ i ↔ i ∈ b.splitSimpleSet σ ∧
@@ -128,6 +138,7 @@ lemma isExceptionalSimpleRoot_def [CharZero R] [Finite ι] [IsDomain R] [P.IsCry
 def IsExceptionalInvolution [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic]
     [P.IsReduced] (σ : P.Aut) : Prop :=
   ∃ i : ι, b.IsExceptionalSimpleRoot σ i
+
 lemma isExceptionalInvolution_def [CharZero R] [Finite ι] [IsDomain R] [P.IsCrystallographic]
     [P.IsReduced] (σ : P.Aut) :
     b.IsExceptionalInvolution σ ↔ ∃ i : ι, b.IsExceptionalSimpleRoot σ i := (Iff.rfl)

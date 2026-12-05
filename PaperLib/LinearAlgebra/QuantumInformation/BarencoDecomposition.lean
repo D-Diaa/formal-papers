@@ -771,10 +771,12 @@ lemma ctrlLiftCircuit_def {n : ℕ} (ctrl b : Fin n) (gs : List (ElementaryGate 
 
 @[simp] lemma ctrlLiftCircuit_nil {n : ℕ} (ctrl b : Fin n) :
     ctrlLiftCircuit ctrl b [] = [] := by rfl
+
 @[simp] lemma ctrlLiftCircuit_cons {n : ℕ} (ctrl b : Fin n) (g : ElementaryGate n)
     (gs : List (ElementaryGate n)) :
     ctrlLiftCircuit ctrl b (g :: gs) =
       ctrlLiftGate ctrl b g ++ ctrlLiftCircuit ctrl b gs := by rfl
+
 @[simp] lemma ctrlLiftCircuit_append {n : ℕ} (ctrl b : Fin n)
     (gs₁ gs₂ : List (ElementaryGate n)) :
     ctrlLiftCircuit ctrl b (gs₁ ++ gs₂) =
@@ -809,8 +811,10 @@ lemma ctrlLiftCircuitWith_counts {n : ℕ} (ctrl : Fin n) (bOf : ElementaryGate 
 
 lemma ctrlLiftCircuit_countH {n : ℕ} (ctrl b : Fin n) (gs : List (ElementaryGate n)) :
     elemCountH (ctrlLiftCircuit ctrl b gs) = 0 := (ctrlLiftCircuitWith_counts ctrl _ gs).1
+
 lemma ctrlLiftCircuit_countZ {n : ℕ} (ctrl b : Fin n) (gs : List (ElementaryGate n)) :
     elemCountZ (ctrlLiftCircuit ctrl b gs) = 0 := (ctrlLiftCircuitWith_counts ctrl _ gs).2.1
+
 lemma ctrlLiftCircuit_countX {n : ℕ} (ctrl b : Fin n) (gs : List (ElementaryGate n)) :
     elemCountX (ctrlLiftCircuit ctrl b gs) = 0 := (ctrlLiftCircuitWith_counts ctrl _ gs).2.2
 

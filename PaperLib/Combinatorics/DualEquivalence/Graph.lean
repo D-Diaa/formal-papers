@@ -1006,6 +1006,7 @@ private def check5 (v : Fin 5 × Fin 5 × Fin 5 × Fin 5 × Fin 5) : Bool :=
       ![ ![0, 2, 1, 4, 3, 5], ![1, 0, 2, 3, 5, 4], ![0, 3, 4, 1, 2, 5] ]
 
 private theorem perms4_all_check4 : perms4.all check4 = true := by decide
+
 private theorem perms5_all_check5 : perms5.all check5 = true := by decide
 
 private theorem intervalComp_mem {n d : ℕ} {μ : Nat.Partition n} {a : ℕ} (had : a + d + 1 < n)

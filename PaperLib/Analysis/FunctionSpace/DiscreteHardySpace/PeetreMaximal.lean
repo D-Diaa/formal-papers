@@ -17,21 +17,33 @@ import TauCeti.Analysis.SpecialFunctions.JapaneseBracket.Basic
 import TauCeti.MeasureTheory.Integral.MaximalFunction
 
 /-!
-# Continuous Grand Maximal Function Bound via Radial Poisson Maximal Function
+# Tangential Peetre Maximal Function Bound via Radial Poisson Maximal Function
 
-Proves the Fefferman–Stein maximal inequality on `ℝ^n` (`n ≥ 1`, `0 < p ≤ 1`): for every
-sufficiently large smoothness order `N = N(n, p)` and every continuous, bounded, integrable
+Defines the continuous Poisson extension `contPoissonExt`, the radial Poisson maximal function
+`contPoissonMaximalENorm`, the tangential Peetre maximal function `peetreMaximalENorm`, and the
+continuous grand maximal function `grandMaximalENorm` on `ℝ^n`, and proves the radial-to-Peetre
+`L^p` maximal inequality for `0 < p ≤ 1` and `λ = n / p + 1`: for every continuous, bounded
 function `F : ℝ^n → ℂ`,
 ```
-  ∫⁻ x, (grandMaximalENorm N F x) ^ p ≤ C(n, p, N) * ∫⁻ x, (contPoissonMaximalENorm F x) ^ p.
+  ∫⁻ x, peetreMaximalENorm (n / p + 1) F x ^ p ≤ C * ∫⁻ x, contPoissonMaximalENorm F x ^ p.
 ```
-The proof proceeds in two elementary real-space steps:
-1. **Radial → Tangential Peetre maximal bound** via harmonicity of `P_t F` on `ℝ^n × (0, ∞)`,
-   the interior harmonic gradient estimate, and pointwise absorption into the Hardy–Littlewood
-   maximal function `M((P_* F)^r)` for `r ∈ (n / λ, p)`.
-2. **Tangential Peetre → Grand maximal bound** via a Vandermonde linear combination
-   `Ψ = ∑ c_j P_{a_j}` of Poisson kernels with vanishing moments and rapid decay, combined with
-   dyadic telescoping of `φ * F` using `Φ = Ψ_{1/2} - Ψ_1`.
+The proof uses harmonicity of `P_t F` on `ℝ^n × (0, ∞)`, an interior harmonic oscillation estimate,
+and pointwise absorption into the Hardy–Littlewood maximal function `M((P_* F)^r)` for
+`r ∈ (n / λ, p)`.
+
+## Main definitions
+
+- `PaperLib.IsGrandMaxTestFunc`: smoothness and support class `𝓕_N` for test functions on `ℝ^n`.
+- `PaperLib.contPoissonExt`: continuous Poisson extension `(P_t F)(x)`.
+- `PaperLib.contPoissonMaximalENorm`: radial Poisson maximal function `(P_* F)(x)`.
+- `PaperLib.peetreMaximalENorm`: tangential Peetre maximal function `U^{**}_λ(x)`.
+- `PaperLib.grandMaximalENorm`: continuous grand maximal function `𝓜_N F(x)`.
+
+## Main results
+
+- `PaperLib.norm_contPoissonExt_le_peetre`: pointwise bound of `‖P_t F(y)‖` by `U^{**}_λ(x)`.
+- `PaperLib.lintegral_peetreMaximalENorm_rpow_le`: `L^p` bound of `peetreMaximalENorm` by
+  `contPoissonMaximalENorm` for `0 < p ≤ 1` and `λ = n / p + 1`.
 -/
 
 open scoped BigOperators ENNReal NNReal Topology RealInnerProductSpace

@@ -178,8 +178,10 @@ noncomputable def ofLinear : PlanarOrderDiagram P where
 
 @[simp, grind =] theorem ofLinear_x (a : P) :
     (ofLinear x y h_inj h_mono h_vertex h_disj).x a = x a := rfl
+
 @[simp, grind =] theorem ofLinear_y (a : P) :
     (ofLinear x y h_inj h_mono h_vertex h_disj).y a = y a := rfl
+
 @[simp, grind =] theorem ofLinear_edgeX {u v : P} (h : u ⋖ v) (t : ℝ) :
     (ofLinear x y h_inj h_mono h_vertex h_disj).edgeX h t = linearEdgeX x y u v t := rfl
 
@@ -215,8 +217,10 @@ noncomputable def reflect (D : PlanarOrderDiagram P) : PlanarOrderDiagram P wher
 
 @[simp, grind =] theorem reflect_x (D : PlanarOrderDiagram P) (a : P) :
     D.reflect.x a = -D.x a := rfl
+
 @[simp, grind =] theorem reflect_y (D : PlanarOrderDiagram P) (a : P) :
     D.reflect.y a = D.y a := rfl
+
 @[simp, grind =] theorem reflect_edgeX (D : PlanarOrderDiagram P) {u v : P} (h : u ⋖ v)
     (t : ℝ) : D.reflect.edgeX h t = -D.edgeX h t := rfl
 
@@ -249,8 +253,10 @@ noncomputable def dual (D : PlanarOrderDiagram P) : PlanarOrderDiagram Pᵒᵈ w
 
 @[simp, grind =] theorem dual_x (D : PlanarOrderDiagram P) (a : Pᵒᵈ) :
     D.dual.x a = D.x (OrderDual.ofDual a) := rfl
+
 @[simp, grind =] theorem dual_y (D : PlanarOrderDiagram P) (a : Pᵒᵈ) :
     D.dual.y a = -D.y (OrderDual.ofDual a) := rfl
+
 @[simp, grind =] theorem dual_edgeX (D : PlanarOrderDiagram P) {u v : Pᵒᵈ} (h : u ⋖ v) (t : ℝ) :
     D.dual.edgeX h t = D.edgeX h.ofDual (-t) := rfl
 
@@ -288,6 +294,7 @@ variable {P : Type*} [PartialOrder P] (D : PlanarOrderDiagram P)
 noncomputable def toComplex (a : P) : ℂ := ⟨D.x a, D.y a⟩
 
 @[simp, grind =] theorem toComplex_re (a : P) : (D.toComplex a).re = D.x a := rfl
+
 @[simp, grind =] theorem toComplex_im (a : P) : (D.toComplex a).im = D.y a := rfl
 
 /-- The complex vertex placement `D.toComplex` is injective. -/
@@ -334,6 +341,7 @@ noncomputable def edgePath ⦃u v : P⦄ (h : u ⋖ v) : Path (D.toComplex u) (D
 
 @[simp, grind =] theorem edgePath_re ⦃u v : P⦄ (h : u ⋖ v) (t : unitInterval) :
     (D.edgePath h t).re = D.edgeX h ((1 - (t : ℝ)) * D.y u + (t : ℝ) * D.y v) := rfl
+
 @[simp, grind =] theorem edgePath_im ⦃u v : P⦄ (h : u ⋖ v) (t : unitInterval) :
     (D.edgePath h t).im = (1 - (t : ℝ)) * D.y u + (t : ℝ) * D.y v := rfl
 
@@ -469,8 +477,10 @@ noncomputable def chainX (D : PlanarOrderDiagram P) :
 
 @[simp] theorem chainX_nil (D : PlanarOrderDiagram P) (hl : ([] : List P).IsChain (· ⋖ ·))
     (t : ℝ) : chainX D [] hl t = 0 := rfl
+
 @[simp] theorem chainX_singleton (D : PlanarOrderDiagram P) (a : P)
     (hl : ([a] : List P).IsChain (· ⋖ ·)) (t : ℝ) : chainX D [a] hl t = D.x a := rfl
+
 @[simp] theorem chainX_pair (D : PlanarOrderDiagram P) (a b : P)
     (hl : ([a, b] : List P).IsChain (· ⋖ ·)) (t : ℝ) :
     chainX D [a, b] hl t = D.edgeX (List.isChain_pair.mp hl) t := rfl
@@ -837,6 +847,7 @@ noncomputable def fin2ProdPlanarDiagram : PlanarOrderDiagram (Fin 2 × Fin 2) :=
 
 @[simp, grind =] theorem fin2ProdPlanarDiagram_x (p : Fin 2 × Fin 2) :
     fin2ProdPlanarDiagram.x p = (p.2 : ℝ) - (p.1 : ℝ) := rfl
+
 @[simp, grind =] theorem fin2ProdPlanarDiagram_y (p : Fin 2 × Fin 2) :
     fin2ProdPlanarDiagram.y p = (p.1 : ℝ) + (p.2 : ℝ) := rfl
 

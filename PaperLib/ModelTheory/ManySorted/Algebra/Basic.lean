@@ -178,6 +178,7 @@ private lemma evalTermArgList_eq_map {sig : MSASignature.{u}} (A : MSAlgebra.{u,
 @[simp] lemma evalTerm_var {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type w} (θ : ∀ s, X s → A.carrier s) {s : sig.Sorts} (x : X s) :
     A.evalTerm θ (.var x) = θ s x := rfl
+
 @[simp] lemma evalTerm_app {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type w} (θ : ∀ s, X s → A.carrier s) {w : List sig.Sorts} {s : sig.Sorts}
     (f : sig.op w s) (args : ArgList (MSTerm sig X) w) :
@@ -201,8 +202,10 @@ lemma evalArgList_eq_map {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
 @[simp] lemma eval_app {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {w : List sig.Sorts} {s : sig.Sorts} (f : sig.op w s) (args : ArgList (GroundTerm sig) w) :
     A.eval (.app f args) = A.op f (A.evalArgList args) := rfl
+
 @[simp] lemma evalArgList_nil {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) :
     A.evalArgList .nil = .nil := rfl
+
 @[simp] lemma evalArgList_cons {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {s : sig.Sorts} {w : List sig.Sorts} (t : GroundTerm sig s) (ts : ArgList (GroundTerm sig) w) :
     A.evalArgList (.cons t ts) = .cons (A.eval t) (A.evalArgList ts) := rfl
@@ -224,23 +227,28 @@ def expandConstants {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
 @[simp] lemma expandConstants_carrier {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) :
     (A.expandConstants θ).carrier = A.carrier := rfl
+
 @[simp] lemma expandConstants_op_inl {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) {s : sig.Sorts}
     (f : sig.op [] s) (args : ArgList A.carrier []) :
     (A.expandConstants θ).op (w := []) (Sum.inl f) args = A.op f args := rfl
+
 @[simp] lemma expandConstants_op_inr {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) {s : sig.Sorts}
     (x : X s) (args : ArgList A.carrier []) :
     (A.expandConstants θ).op (w := []) (Sum.inr x) args = θ s x := rfl
+
 @[simp] lemma expandConstants_op_cons {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) {a : sig.Sorts}
     {w : List sig.Sorts} {s : sig.Sorts} (f : sig.op (a :: w) s)
     (args : ArgList A.carrier (a :: w)) :
     (A.expandConstants θ).op (w := a :: w) f args = A.op f args := rfl
+
 @[simp] lemma expandConstants_op_injOp {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) {w : List sig.Sorts}
     {s : sig.Sorts} (f : sig.op w s) (args : ArgList A.carrier w) :
     (A.expandConstants θ).op (sig.injOp f) args = A.op f args := by cases w <;> rfl
+
 @[simp] lemma expandConstants_eval_equivGroundAddConstants {sig : MSASignature.{u}}
     (A : MSAlgebra.{u, v} sig) {X : sig.Sorts → Type u} (θ : ∀ s, X s → A.carrier s) :
     ∀ {s : sig.Sorts} (t : MSTerm sig X s),
@@ -286,6 +294,7 @@ def termAlgebra (sig : MSASignature.{u}) : MSAlgebra.{u, u} sig where
 
 @[simp] lemma termAlgebra_carrier (sig : MSASignature.{u}) :
     (termAlgebra sig).carrier = GroundTerm sig := rfl
+
 @[simp] lemma termAlgebra_op (sig : MSASignature.{u}) {w : List sig.Sorts} {s : sig.Sorts}
     (f : sig.op w s) (args : ArgList (GroundTerm sig) w) :
     (termAlgebra sig).op f args = .app f args := rfl
@@ -337,10 +346,13 @@ def comp {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig} {B : MSAlgebra.{
 @[simp] lemma comp_apply {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} {C : MSAlgebra.{u, v₃} sig} (g : MSHom B C) (f : MSHom A B)
     (s : sig.Sorts) (x : A.carrier s) : g.comp f s x = g s (f s x) := rfl
+
 @[simp] lemma id_comp {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} (f : MSHom A B) : (MSHom.id B).comp f = f := rfl
+
 @[simp] lemma comp_id {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} (f : MSHom A B) : f.comp (MSHom.id A) = f := rfl
+
 @[simp] lemma comp_assoc {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} {C : MSAlgebra.{u, v₃} sig} {D : MSAlgebra.{u, w} sig}
     (h : MSHom C D) (g : MSHom B C) (f : MSHom A B) :
@@ -388,6 +400,7 @@ instance instCategoryMSAlgebra (sig : MSASignature.{u}) :
 
 @[simp] lemma cat_id_eq {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) :
     (CategoryTheory.CategoryStruct.id A : MSHom A A) = MSHom.id A := rfl
+
 @[simp] lemma cat_comp_eq {sig : MSASignature.{u}} {A B C : MSAlgebra.{u, v} sig}
     (f : A ⟶ B) (g : B ⟶ C) :
     (CategoryTheory.CategoryStruct.comp f g : MSHom A C) = g.comp f := rfl
@@ -409,10 +422,12 @@ namespace MSIso
 /-- Reflexive isomorphism on `A`. -/
 protected def refl {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) : MSIso A A :=
   ⟨MSHom.id A, MSHom.id A, rfl, rfl⟩
+
 /-- Symmetry of algebra isomorphisms. -/
 protected def symm {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} (e : MSIso A B) : MSIso B A :=
   ⟨e.inv, e.hom, e.inv_hom_id, e.hom_inv_id⟩
+
 /-- Transitivity of algebra isomorphisms. -/
 protected def trans {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} {C : MSAlgebra.{u, v₃} sig}
@@ -427,6 +442,7 @@ protected def trans {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} (e : MSIso A B) (s : sig.Sorts) (x : A.carrier s) :
     e.inv s (e.hom s x) = x :=
   congrFun (congrArg (fun h : MSHom A A ↦ h.toFun s) e.hom_inv_id) x
+
 @[simp] lemma inv_hom_apply {sig : MSASignature.{u}} {A : MSAlgebra.{u, v₁} sig}
     {B : MSAlgebra.{u, v₂} sig} (e : MSIso A B) (s : sig.Sorts) (y : B.carrier s) :
     e.hom s (e.inv s y) = y :=
@@ -482,6 +498,7 @@ def msIsoEquivCatIso {sig : MSASignature.{u}} (A B : MSAlgebra.{u, v} sig) :
 
 @[simp] lemma msIsoEquivCatIso_hom {sig : MSASignature.{u}} {A B : MSAlgebra.{u, v} sig}
     (e : MSIso A B) : (msIsoEquivCatIso A B e).hom = e.hom := rfl
+
 @[simp] lemma msIsoEquivCatIso_inv {sig : MSASignature.{u}} {A B : MSAlgebra.{u, v} sig}
     (e : MSIso A B) : (msIsoEquivCatIso A B e).inv = e.inv := rfl
 
@@ -503,25 +520,33 @@ def Realize : ∀ {sig : MSASignature.{u}}, MSAlgebra.{u, v} sig → MSSentence 
 
 @[simp] lemma realize_top {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) :
     (MSSentence.top : MSSentence sig).Realize A ↔ True := Iff.rfl
+
 @[simp] lemma realize_bot {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) :
     (MSSentence.bot : MSSentence sig).Realize A ↔ False := Iff.rfl
+
 @[simp] lemma realize_eq {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig) (a : EqAtom sig) :
     (MSSentence.eq a).Realize A ↔ A.eval a.lhs = A.eval a.rhs := Iff.rfl
+
 @[simp] lemma realize_conj {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.conj ρ₁ ρ₂).Realize A ↔ ρ₁.Realize A ∧ ρ₂.Realize A := Iff.rfl
+
 @[simp] lemma realize_disj {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.disj ρ₁ ρ₂).Realize A ↔ ρ₁.Realize A ∨ ρ₂.Realize A := Iff.rfl
+
 @[simp] lemma realize_imp {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (ρ₁ ρ₂ : MSSentence sig) :
     (MSSentence.imp ρ₁ ρ₂).Realize A ↔ (ρ₁.Realize A → ρ₂.Realize A) := Iff.rfl
+
 @[simp] lemma realize_neg {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (ρ : MSSentence sig) : (MSSentence.neg ρ).Realize A ↔ ¬ ρ.Realize A := Iff.rfl
+
 @[simp] lemma realize_all {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (X : sig.Sorts → Type u) (ρ : MSSentence (sig.addConstants X)) :
     (MSSentence.all X ρ).Realize A ↔
       ∀ θ : (∀ s, X s → A.carrier s), ρ.Realize (A.expandConstants θ) := Iff.rfl
+
 @[simp] lemma realize_ex {sig : MSASignature.{u}} (A : MSAlgebra.{u, v} sig)
     (X : sig.Sorts → Type u) (ρ : MSSentence (sig.addConstants X)) :
     (MSSentence.ex X ρ).Realize A ↔

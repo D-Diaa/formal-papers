@@ -65,11 +65,13 @@ def ofWithMetricForm (x : WithMetricForm L g hg) : L := x
 
 @[simp] theorem ofWithMetricForm_toWithMetricForm (u : L) :
     ofWithMetricForm g hg (toWithMetricForm g hg u) = u := rfl
+
 @[simp] theorem toWithMetricForm_ofWithMetricForm (x : WithMetricForm L g hg) :
     toWithMetricForm g hg (ofWithMetricForm g hg x) = x := rfl
 
 theorem toWithMetricForm_injective : Function.Injective (toWithMetricForm g hg) :=
   Function.LeftInverse.injective (ofWithMetricForm_toWithMetricForm g hg)
+
 theorem ofWithMetricForm_injective : Function.Injective (ofWithMetricForm g hg) :=
   Function.LeftInverse.injective (toWithMetricForm_ofWithMetricForm g hg)
 
@@ -89,21 +91,30 @@ instance instFiniteDimensionalWithMetricForm [FiniteDimensional ℝ L] :
     L ≃ₗ[ℝ] WithMetricForm L g hg).finiteDimensional
 
 @[simp] theorem toWithMetricForm_zero : toWithMetricForm g hg 0 = 0 := rfl
+
 @[simp] theorem toWithMetricForm_add (u v : L) :
     toWithMetricForm g hg (u + v) = toWithMetricForm g hg u + toWithMetricForm g hg v := rfl
+
 @[simp] theorem toWithMetricForm_sub (u v : L) :
     toWithMetricForm g hg (u - v) = toWithMetricForm g hg u - toWithMetricForm g hg v := rfl
+
 @[simp] theorem toWithMetricForm_neg (u : L) :
     toWithMetricForm g hg (-u) = -toWithMetricForm g hg u := rfl
+
 @[simp] theorem toWithMetricForm_smul (c : ℝ) (u : L) :
     toWithMetricForm g hg (c • u) = c • toWithMetricForm g hg u := rfl
+
 @[simp] theorem ofWithMetricForm_zero : ofWithMetricForm g hg 0 = 0 := rfl
+
 @[simp] theorem ofWithMetricForm_add (x y : WithMetricForm L g hg) :
     ofWithMetricForm g hg (x + y) = ofWithMetricForm g hg x + ofWithMetricForm g hg y := rfl
+
 @[simp] theorem ofWithMetricForm_sub (x y : WithMetricForm L g hg) :
     ofWithMetricForm g hg (x - y) = ofWithMetricForm g hg x - ofWithMetricForm g hg y := rfl
+
 @[simp] theorem ofWithMetricForm_neg (x : WithMetricForm L g hg) :
     ofWithMetricForm g hg (-x) = -ofWithMetricForm g hg x := rfl
+
 @[simp] theorem ofWithMetricForm_smul (c : ℝ) (x : WithMetricForm L g hg) :
     ofWithMetricForm g hg (c • x) = c • ofWithMetricForm g hg x := rfl
 
@@ -170,6 +181,7 @@ instance instInnerProductLieAlgebraWithMetricForm [FiniteDimensional ℝ L]
 @[simp] theorem toWithMetricForm_lie [FiniteDimensional ℝ L]
     (g : LinearMap.BilinForm ℝ L) (hg : IsInnerProductForm g) (u v : L) :
     toWithMetricForm g hg ⁅u, v⁆ = ⁅toWithMetricForm g hg u, toWithMetricForm g hg v⁆ := rfl
+
 @[simp] theorem ofWithMetricForm_lie [FiniteDimensional ℝ L]
     (g : LinearMap.BilinForm ℝ L) (hg : IsInnerProductForm g)
     (x y : WithMetricForm L g hg) :
@@ -191,6 +203,7 @@ def withMetricFormEquiv [FiniteDimensional ℝ L]
     (g : LinearMap.BilinForm ℝ L) (hg : IsInnerProductForm g)
     (x : WithMetricForm L g hg) :
     withMetricFormEquiv g hg x = ofWithMetricForm g hg x := rfl
+
 @[simp] theorem withMetricFormEquiv_symm_apply [FiniteDimensional ℝ L]
     (g : LinearMap.BilinForm ℝ L) (hg : IsInnerProductForm g) (u : L) :
     (withMetricFormEquiv g hg).symm u = toWithMetricForm g hg u := rfl
@@ -205,21 +218,28 @@ def pullbackBilin (φ : L ≃ₗ⁅ℝ⁆ L) (g : LinearMap.BilinForm ℝ L) :
 
 theorem pullbackBilin_def (φ : L ≃ₗ⁅ℝ⁆ L) (g : LinearMap.BilinForm ℝ L) :
     pullbackBilin φ g = g.compl₁₂ φ.toLinearMap φ.toLinearMap := rfl
+
 @[simp, grind =] theorem pullbackBilin_apply (φ : L ≃ₗ⁅ℝ⁆ L)
     (g : LinearMap.BilinForm ℝ L) (u v : L) : pullbackBilin φ g u v = g (φ u) (φ v) := rfl
+
 @[simp] theorem pullbackBilin_refl (g : LinearMap.BilinForm ℝ L) :
     pullbackBilin (LieEquiv.refl (R := ℝ) (L₁ := L)) g = g := by ext u v; rfl
+
 @[simp] theorem pullbackBilin_trans (φ ψ : L ≃ₗ⁅ℝ⁆ L) (g : LinearMap.BilinForm ℝ L) :
     pullbackBilin (φ.trans ψ) g = pullbackBilin φ (pullbackBilin ψ g) := by ext u v; rfl
+
 @[simp] theorem pullbackBilin_smul (φ : L ≃ₗ⁅ℝ⁆ L) (c : ℝ)
     (g : LinearMap.BilinForm ℝ L) :
     pullbackBilin φ (c • g) = c • pullbackBilin φ g := by ext u v; rfl
+
 @[simp] theorem pullbackBilin_add (φ : L ≃ₗ⁅ℝ⁆ L)
     (g₁ g₂ : LinearMap.BilinForm ℝ L) :
     pullbackBilin φ (g₁ + g₂) = pullbackBilin φ g₁ + pullbackBilin φ g₂ := by
   ext u v; rfl
+
 @[simp] theorem pullbackBilin_neg (φ : L ≃ₗ⁅ℝ⁆ L) (g : LinearMap.BilinForm ℝ L) :
     pullbackBilin φ (-g) = -pullbackBilin φ g := by ext u v; rfl
+
 @[simp] theorem pullbackBilin_zero (φ : L ≃ₗ⁅ℝ⁆ L) :
     pullbackBilin φ (0 : LinearMap.BilinForm ℝ L) = 0 := by ext u v; rfl
 
@@ -248,8 +268,10 @@ theorem ricciOfForm_def : ricciOfForm g hg =
     (metricRicciBilin (L := WithMetricForm L g hg)).compl₁₂
       (withMetricFormEquiv g hg).symm.toLinearMap (withMetricFormEquiv g hg).symm.toLinearMap :=
   rfl
+
 @[simp, grind =] theorem ricciOfForm_apply (u v : L) :
     ricciOfForm g hg u v = metricRicci (toWithMetricForm g hg u) (toWithMetricForm g hg v) := rfl
+
 theorem ricciOfForm_symm (u v : L) : ricciOfForm g hg u v = ricciOfForm g hg v u :=
   metricRicci_symm (toWithMetricForm g hg u) (toWithMetricForm g hg v)
 
@@ -262,9 +284,11 @@ theorem quadRiemannOfForm_def : quadRiemannOfForm g hg =
     (metricQuadRiemannBilin (L := WithMetricForm L g hg)).compl₁₂
       (withMetricFormEquiv g hg).symm.toLinearMap (withMetricFormEquiv g hg).symm.toLinearMap :=
   rfl
+
 @[simp, grind =] theorem quadRiemannOfForm_apply (u v : L) :
     quadRiemannOfForm g hg u v =
       metricQuadRiemann (toWithMetricForm g hg u) (toWithMetricForm g hg v) := rfl
+
 theorem quadRiemannOfForm_symm (u v : L) :
     quadRiemannOfForm g hg u v = quadRiemannOfForm g hg v u :=
   metricQuadRiemann_symm (toWithMetricForm g hg u) (toWithMetricForm g hg v)
@@ -278,20 +302,24 @@ theorem einsteinOfForm_def : einsteinOfForm g hg =
     (metricEinsteinBilin (L := WithMetricForm L g hg)).compl₁₂
       (withMetricFormEquiv g hg).symm.toLinearMap (withMetricFormEquiv g hg).symm.toLinearMap :=
   rfl
+
 @[simp, grind =] theorem einsteinOfForm_apply (u v : L) :
     einsteinOfForm g hg u v =
       metricEinstein (toWithMetricForm g hg u) (toWithMetricForm g hg v) := rfl
+
 theorem einsteinOfForm_symm (u v : L) : einsteinOfForm g hg u v = einsteinOfForm g hg v u :=
   metricEinstein_symm (toWithMetricForm g hg u) (toWithMetricForm g hg v)
 
 /-- Scalar curvature $\mathrm{Scal}_g$ of an arbitrary inner-product form `g` on `L`. -/
 def scalarCurvOfForm : ℝ := metricScalarCurv (WithMetricForm L g hg)
+
 theorem scalarCurvOfForm_def : scalarCurvOfForm g hg = metricScalarCurv (WithMetricForm L g hg) :=
   rfl
 
 /-- Sectional curvature numerator $g(R_g(X, Y) Y, X)$ of an inner-product form `g`. -/
 def sectionalNumOfForm (X Y : L) : ℝ :=
   metricSectionalNum (toWithMetricForm g hg X) (toWithMetricForm g hg Y)
+
 theorem sectionalNumOfForm_def (X Y : L) :
     sectionalNumOfForm g hg X Y =
       metricSectionalNum (toWithMetricForm g hg X) (toWithMetricForm g hg Y) := rfl
@@ -299,6 +327,7 @@ theorem sectionalNumOfForm_def (X Y : L) :
 /-- Sectional curvature $K_g(X, Y)$ of `g`, meaningful when `areaFormOfForm g hg X Y ≠ 0`. -/
 def sectionalCurvOfForm (X Y : L) : ℝ :=
   metricSectionalCurv (toWithMetricForm g hg X) (toWithMetricForm g hg Y)
+
 theorem sectionalCurvOfForm_def (X Y : L) :
     sectionalCurvOfForm g hg X Y =
       metricSectionalCurv (toWithMetricForm g hg X) (toWithMetricForm g hg Y) := rfl
@@ -670,28 +699,35 @@ def IsAutomorphismEquivariant
 theorem isAutomorphismEquivariant_ricciOfForm [FiniteDimensional ℝ L] :
     IsAutomorphismEquivariant (ricciOfForm (L := L)) :=
   fun φ g hg ↦ ricciOfForm_pullbackBilin g hg φ
+
 theorem isAutomorphismEquivariant_quadRiemannOfForm [FiniteDimensional ℝ L] :
     IsAutomorphismEquivariant (quadRiemannOfForm (L := L)) :=
   fun φ g hg ↦ quadRiemannOfForm_pullbackBilin g hg φ
+
 theorem isAutomorphismEquivariant_einsteinOfForm [FiniteDimensional ℝ L] :
     IsAutomorphismEquivariant (einsteinOfForm (L := L)) :=
   fun φ g hg ↦ einsteinOfForm_pullbackBilin g hg φ
+
 theorem isAutomorphismEquivariant_self :
     IsAutomorphismEquivariant (fun (g : LinearMap.BilinForm ℝ L) _ ↦ g) := fun _ _ _ ↦ rfl
+
 theorem isAutomorphismEquivariant_zero :
     IsAutomorphismEquivariant (fun (_ : LinearMap.BilinForm ℝ L) _ ↦ 0) :=
   fun φ _ _ ↦ (pullbackBilin_zero φ).symm
+
 theorem isAutomorphismEquivariant_add
     {Q₁ Q₂ : ∀ g : LinearMap.BilinForm ℝ L,
       IsInnerProductForm g → LinearMap.BilinForm ℝ L}
     (h₁ : IsAutomorphismEquivariant Q₁) (h₂ : IsAutomorphismEquivariant Q₂) :
     IsAutomorphismEquivariant (fun g hg ↦ Q₁ g hg + Q₂ g hg) :=
   fun φ g hg ↦ by dsimp only; rw [h₁ φ g hg, h₂ φ g hg, pullbackBilin_add]
+
 theorem isAutomorphismEquivariant_smul
     {Q : ∀ g : LinearMap.BilinForm ℝ L, IsInnerProductForm g → LinearMap.BilinForm ℝ L}
     (c : ℝ) (hQ : IsAutomorphismEquivariant Q) :
     IsAutomorphismEquivariant (fun g hg ↦ c • Q g hg) :=
   fun φ g hg ↦ by dsimp only; rw [hQ φ g hg, pullbackBilin_smul]
+
 theorem isAutomorphismEquivariant_neg
     {Q : ∀ g : LinearMap.BilinForm ℝ L, IsInnerProductForm g → LinearMap.BilinForm ℝ L}
     (hQ : IsAutomorphismEquivariant Q) :
@@ -839,6 +875,7 @@ def diagBilin (e : OrthonormalBasis (Fin 3) ℝ L) (x : Fin 3 → ℝ) :
 
 theorem diagBilin_def (e : OrthonormalBasis (Fin 3) ℝ L) (x : Fin 3 → ℝ) (u v : L) :
     diagBilin e x u v = ∑ i : Fin 3, x i * ⟪u, e i⟫ * ⟪v, e i⟫ := rfl
+
 theorem diagBilin_apply (e : OrthonormalBasis (Fin 3) ℝ L) (x : Fin 3 → ℝ)
     (u v : L) : diagBilin e x u v = ∑ i : Fin 3, x i * ⟪u, e i⟫ * ⟪v, e i⟫ := rfl
 
@@ -888,12 +925,16 @@ def movingMilnorConst (a x : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
 
 theorem movingMilnorConst_def (a x : Fin 3 → ℝ) (i : Fin 3) :
     movingMilnorConst a x i = a i * Real.sqrt (x i / (x (i + 1) * x (i + 2))) := rfl
+
 @[simp, grind =] theorem movingMilnorConst_zero (a x : Fin 3 → ℝ) :
     movingMilnorConst a x 0 = a 0 * Real.sqrt (x 0 / (x 1 * x 2)) := rfl
+
 @[simp, grind =] theorem movingMilnorConst_one (a x : Fin 3 → ℝ) :
     movingMilnorConst a x 1 = a 1 * Real.sqrt (x 1 / (x 2 * x 0)) := rfl
+
 @[simp, grind =] theorem movingMilnorConst_two (a x : Fin 3 → ℝ) :
     movingMilnorConst a x 2 = a 2 * Real.sqrt (x 2 / (x 0 * x 1)) := rfl
+
 @[simp] theorem movingMilnorConst_ones (a : Fin 3 → ℝ) :
     movingMilnorConst a (fun _ ↦ 1) = a := by ext i; simp [movingMilnorConst]
 

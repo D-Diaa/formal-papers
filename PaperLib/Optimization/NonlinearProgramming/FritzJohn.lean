@@ -62,6 +62,7 @@ def IsFritzJohnPoint (P : NonlinearProgram E ιEq ιIneq) (x : E)
     yObj + (∑ i, |yEq i|) + (∑ j, yIneq j) = 1 ∧ (∀ j, yIneq j * P.ineqCon j x = 0) ∧
     yObj • fderiv ℝ P.obj x - (∑ i, yEq i • fderiv ℝ (P.eqCon i) x) -
       (∑ j, yIneq j • fderiv ℝ (P.ineqCon j) x) = 0
+
 /-- Definitional unfolding of `NonlinearProgram.IsFritzJohnPoint`. -/
 theorem isFritzJohnPoint_def (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (yObj : ℝ) (yEq : ιEq → ℝ) (yIneq : ιIneq → ℝ) :
@@ -69,6 +70,7 @@ theorem isFritzJohnPoint_def (P : NonlinearProgram E ιEq ιIneq) (x : E)
       yObj + (∑ i, |yEq i|) + (∑ j, yIneq j) = 1 ∧ (∀ j, yIneq j * P.ineqCon j x = 0) ∧
       yObj • fderiv ℝ P.obj x - (∑ i, yEq i • fderiv ℝ (P.eqCon i) x) -
         (∑ j, yIneq j • fderiv ℝ (P.ineqCon j) x) = 0) := rfl
+
 @[simp, grind =] theorem isFritzJohnPoint_iff (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (yObj : ℝ) (yEq : ιEq → ℝ) (yIneq : ιIneq → ℝ) :
     P.IsFritzJohnPoint x yObj yEq yIneq ↔ P.IsFeasible x ∧ 0 ≤ yObj ∧ (∀ j, 0 ≤ yIneq j) ∧
@@ -79,25 +81,32 @@ section Projections
 variable {P : NonlinearProgram E ιEq ιIneq} {x : E} {yObj : ℝ} {yEq : ιEq → ℝ} {yIneq : ιIneq → ℝ}
 /-- Primal feasibility of a Fritz-John point. -/
 theorem IsFritzJohnPoint.feasible (h : P.IsFritzJohnPoint x yObj yEq yIneq) : P.IsFeasible x := h.1
+
 /-- Nonnegativity of the objective multiplier at a Fritz-John point. -/
 theorem IsFritzJohnPoint.yObj_nonneg (h : P.IsFritzJohnPoint x yObj yEq yIneq) : 0 ≤ yObj := h.2.1
+
 /-- Nonnegativity of each inequality multiplier at a Fritz-John point. -/
 theorem IsFritzJohnPoint.yIneq_nonneg (h : P.IsFritzJohnPoint x yObj yEq yIneq) (j : ιIneq) :
     0 ≤ yIneq j := h.2.2.1 j
+
 /-- $\ell_1$-normalization of multipliers at a Fritz-John point. -/
 theorem IsFritzJohnPoint.sum_eq_one (h : P.IsFritzJohnPoint x yObj yEq yIneq) :
     yObj + (∑ i, |yEq i|) + (∑ j, yIneq j) = 1 := h.2.2.2.1
+
 /-- Complementary slackness at a Fritz-John point. -/
 theorem IsFritzJohnPoint.compl_slackness (h : P.IsFritzJohnPoint x yObj yEq yIneq) (j : ιIneq) :
     yIneq j * P.ineqCon j x = 0 := h.2.2.2.2.1 j
+
 /-- Stationarity of the Fritz-John Lagrangian derivative at a Fritz-John point. -/
 theorem IsFritzJohnPoint.stationarity (h : P.IsFritzJohnPoint x yObj yEq yIneq) :
     yObj • fderiv ℝ P.obj x - (∑ i, yEq i • fderiv ℝ (P.eqCon i) x) -
       (∑ j, yIneq j • fderiv ℝ (P.ineqCon j) x) = 0 := h.2.2.2.2.2
+
 /-- Every inactive inequality multiplier at a Fritz-John point vanishes. -/
 theorem IsFritzJohnPoint.yIneq_eq_zero_of_not_mem_activeSet
     (h : P.IsFritzJohnPoint x yObj yEq yIneq) {j : ιIneq} (hj : j ∉ P.activeSet x) :
     yIneq j = 0 := (mul_eq_zero.1 (h.compl_slackness j)).resolve_right hj
+
 /-- Under MFCQ, the objective multiplier `yObj` of any Fritz-John point at `x` is positive. -/
 theorem IsFritzJohnPoint.yObj_pos_of_hasMFCQ (h : P.IsFritzJohnPoint x yObj yEq yIneq)
     (hmfcq : P.HasMFCQ x) : 0 < yObj := by
@@ -124,6 +133,7 @@ theorem IsFritzJohnPoint.yObj_pos_of_hasMFCQ (h : P.IsFritzJohnPoint x yObj yEq 
     · exact h.yIneq_eq_zero_of_not_mem_activeSet hj
   have hyEq0 := Fintype.linearIndependent_iff.1 hEqIndep yEq (by simpa [hyIneq0] using hsum0)
   have h1 := h.sum_eq_one; simp [hy0, hyEq0, hyIneq0] at h1
+
 /-- Under MFCQ, normalizing a Fritz-John point by `yObj > 0` produces KKT multipliers. -/
 theorem IsFritzJohnPoint.toKKT_of_hasMFCQ (h : P.IsFritzJohnPoint x yObj yEq yIneq)
     (hmfcq : P.HasMFCQ x) : P.IsKKTPoint x (fun i ↦ yEq i / yObj) (fun j ↦ yIneq j / yObj) := by
@@ -132,10 +142,12 @@ theorem IsFritzJohnPoint.toKKT_of_hasMFCQ (h : P.IsFritzJohnPoint x yObj yEq yIn
     fun j ↦ by rw [div_mul_eq_mul_div, h.compl_slackness j, zero_div], ?_⟩
   simpa only [smul_sub, Finset.smul_sum, smul_smul, inv_mul_cancel₀ hypos.ne', one_smul,
     div_eq_inv_mul, smul_zero] using congr_arg (yObj⁻¹ • ·) h.stationarity
+
 /-- Under MFCQ, any Fritz-John point at `x` admits KKT multipliers. -/
 theorem exists_isKKTPoint_of_isFritzJohnPoint_hasMFCQ (h : P.IsFritzJohnPoint x yObj yEq yIneq)
     (hmfcq : P.HasMFCQ x) : ∃ (μ : ιEq → ℝ) (lam : ιIneq → ℝ), P.IsKKTPoint x μ lam :=
   ⟨_, _, h.toKKT_of_hasMFCQ hmfcq⟩
+
 /-- Under LICQ, any Fritz-John point at `x` admits unique KKT multipliers `(μ, lam)`. -/
 theorem existsUnique_isKKTPoint_of_isFritzJohnPoint_hasLICQ
     (h : P.IsFritzJohnPoint x yObj yEq yIneq) (hlicq : P.HasLICQ x) :
@@ -162,6 +174,7 @@ theorem IsKKTPoint.toFritzJohn {P : NonlinearProgram E ιEq ιIneq} {x : E}
     rw [habs, ← Finset.sum_div, ← add_div, ← add_div, div_self hs.ne']
   · simpa only [smul_sub, Finset.smul_sum, smul_smul, div_eq_inv_mul, mul_one, smul_zero] using
       congr_arg (s⁻¹ • ·) h.stationarity
+
 /-- Every KKT point admits normalized Fritz-John multipliers. -/
 theorem exists_isFritzJohnPoint_of_isKKTPoint {P : NonlinearProgram E ιEq ιIneq} {x : E}
     {μ : ιEq → ℝ} {lam : ιIneq → ℝ} (h : P.IsKKTPoint x μ lam) :
@@ -199,27 +212,32 @@ noncomputable def kktResidual (P : NonlinearProgram E ιEq ιIneq) (x : E)
   ‖fderiv ℝ P.obj x - (∑ i, μ i • fderiv ℝ (P.eqCon i) x) -
       (∑ j, lam j • fderiv ℝ (P.ineqCon j) x)‖ +
     (∑ i, |P.eqCon i x|) + (∑ j, |min (lam j) (P.ineqCon j x)|)
+
 /-- Definitional unfolding of `NonlinearProgram.kktResidual`. -/
 theorem kktResidual_def (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (μ : ιEq → ℝ) (lam : ιIneq → ℝ) :
     P.kktResidual x μ lam = ‖fderiv ℝ P.obj x - (∑ i, μ i • fderiv ℝ (P.eqCon i) x) -
         (∑ j, lam j • fderiv ℝ (P.ineqCon j) x)‖ +
       (∑ i, |P.eqCon i x|) + (∑ j, |min (lam j) (P.ineqCon j x)|) := rfl
+
 /-- The KKT residual is always nonnegative. -/
 theorem kktResidual_nonneg (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (μ : ιEq → ℝ) (lam : ιIneq → ℝ) : 0 ≤ P.kktResidual x μ lam :=
   add_nonneg (add_nonneg (norm_nonneg _) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
     (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+
 private lemma strongDual_norm_eq_zero_iff {L : StrongDual ℝ E} : ‖L‖ = 0 ↔ L = 0 :=
   ⟨fun h ↦ ContinuousLinearMap.ext fun v ↦
       norm_eq_zero.1 (le_antisymm (by simpa [h] using L.le_opNorm v) (norm_nonneg _)),
     fun h ↦ by simp [h]⟩
+
 private lemma min_eq_zero_iff_nonneg_mul_eq_zero {a b : ℝ} :
     min a b = 0 ↔ 0 ≤ a ∧ 0 ≤ b ∧ a * b = 0 :=
   ⟨fun h ↦ ⟨h ▸ min_le_left a b, h ▸ min_le_right a b, by
       rcases min_choice a b with hm | hm <;> [rw [← hm, h, zero_mul]; rw [← hm, h, mul_zero]]⟩,
     fun ⟨ha, hb, hab⟩ ↦ by
       rcases mul_eq_zero.1 hab with rfl | rfl <;> [exact min_eq_left hb; exact min_eq_right ha]⟩
+
 /-- The natural KKT residual vanishes at `(x, μ, lam)` iff `(x, μ, lam)` is a KKT point of `P`. -/
 theorem kktResidual_eq_zero_iff_isKKTPoint (P : NonlinearProgram E ιEq ιIneq) (x : E)
     (μ : ιEq → ℝ) (lam : ιIneq → ℝ) :
@@ -252,6 +270,7 @@ private lemma hasFDerivAt_sum_smul_fderiv_fj {Z ι : Type*} [NormedAddCommGroup 
     ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) i).comp pM).hasFDerivAt.fun_smul
       ((((hg i).fderiv_right (m := 1) (by norm_num)).differentiableAt
         one_ne_zero).hasFDerivAt.comp z₀ pE.hasFDerivAt)
+
 omit [FiniteDimensional ℝ E] in
 private lemma full_kkt_system_hasFDerivAt_and_injective
     (P : NonlinearProgram E ιEq ιIneq) {x : E} {μ : ιEq → ℝ} {lam : ιIneq → ℝ}
@@ -330,10 +349,12 @@ private lemma full_kkt_system_hasFDerivAt_and_injective
   obtain ⟨hdμ, hdlam⟩ := (P.hasLICQ_iff_forall_sum_eq_zero x).1 hlicq dμ dlam hdl_inact
     (neg_eq_zero.1 (by abel_nf at h1_simp ⊢; exact h1_simp))
   exact Prod.ext hp0 (Prod.ext hdμ hdlam)
+
 private lemma norm_pi_le_sum_abs {ι : Type*} [Fintype ι] (v : ι → ℝ) : ‖v‖ ≤ ∑ i : ι, |v i| :=
   (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ abs_nonneg (v i))).2 fun i ↦ by
     rw [Real.norm_eq_abs]
     exact Finset.single_le_sum (fun k _ ↦ abs_nonneg (v k)) (Finset.mem_univ i)
+
 /-- **Oberlin–Wright / Robinson local KKT error bound**: at a $C^2$ KKT point `(x, μ, lam)` on a
 finite-dimensional real normed space satisfying LICQ, strict complementarity, and SSOSC, the
 primal-dual error `‖y - x‖ + ‖μ' - μ‖ + ‖lam' - lam‖` is linearly bounded by the KKT residual
@@ -440,12 +461,14 @@ private lemma norm_le_card_add_one_mul_norm_ofLp (v : EuclideanSpace ℝ ι) :
   have hcard : (Fintype.card ι : ℝ) ≤ ((Fintype.card ι : ℝ) + 1) ^ 2 := by
     have : (0 : ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _; nlinarith
   exact h1.trans ((mul_le_mul_of_nonneg_right hcard (sq_nonneg _)).trans_eq (by ring))
+
 private lemma norm_euclidean_le_sum_abs (v : EuclideanSpace ℝ ι) : ‖v‖ ≤ ∑ k : ι, |v k| := by
   classical
   have hv : v = ∑ k : ι, v k • EuclideanSpace.single k (1 : ℝ) := by ext j; simp [Pi.single_apply]
   exact ((congr_arg norm hv).trans_le (norm_sum_le _ _)).trans_eq
     (Finset.sum_congr rfl fun k _ ↦ by
       rw [norm_smul, Real.norm_eq_abs, PiLp.norm_single, norm_one, mul_one])
+
 /-- **Euclidean $\ell_1/\ell_\infty$ specialization of the local KKT error bound**: under LICQ,
 strict complementarity, and SSOSC at a $C^2$ KKT point `(x, μ, lam)` on `EuclideanSpace ℝ ι`, the
 $\ell_\infty$ primal error `‖(y - x).ofLp‖` is linearly bounded by the $\ell_1$ gradient KKT
@@ -491,13 +514,18 @@ end NonlinearProgram
 /-! ### 3. Concrete `[Nontrivial]` Witnesses on `EuclideanSpace ℝ (Fin 2)` -/
 section Witnesses
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
+
 private lemma fderiv_proj2 (i : Fin 2) (x : R2) : fderiv ℝ (fun y : R2 ↦ y i) x = proj2 i :=
   (proj2 i).hasFDerivAt.fderiv
+
 private lemma hasFDerivAt_coord_sq (i : Fin 2) (x : R2) :
     HasFDerivAt (fun y : R2 ↦ (y i) ^ 2) ((2 * x i) • proj2 i) x := by
   simpa [pow_one, mul_comm] using (proj2 i).hasFDerivAt.pow 2
+
 /-- **Positive Fritz-John, MFCQ/LICQ, SSOSC, and local KKT error bound witness**:
 $\min \{ y_0 + y_1^2 \mid y_0 \ge 0 \}$ at $(0, 0)$ with $\lambda_0 = 1$ satisfies Fritz-John
 ($y_{\mathrm{obj}} = \frac{1}{2}$), MFCQ, LICQ, KKT, strict complementarity, SSOSC, and the
@@ -543,6 +571,7 @@ theorem exists_isFritzJohnPoint_ssosc_error_bound_fin2 :
   exact ⟨P, x, lam, _, _, hkkt.toFritzJohn, hkkt.toFritzJohn.yObj_pos_of_hasMFCQ hlicq.hasMFCQ,
     hlicq.hasMFCQ, hlicq, hkkt, hsc, hssosc, P.exists_local_kkt_error_bound_of_ssosc
       hobj_cd.contDiffAt isEmptyElim (fun j ↦ (hineq_cd j).contDiffAt) hlicq hkkt hsc hssosc⟩
+
 /-- **Negative MFCQ witness (abnormal Fritz-John point with no KKT multipliers)**:
 $\min \{ y_0 \mid -y_0^2 \ge 0 \}$ at $(0, 0)$ is a Fritz-John point ($y_{\mathrm{obj}} = 0$,
 $y_{\mathrm{ineq}, 0} = 1$), yet fails MFCQ and admits no KKT multipliers. -/
@@ -565,6 +594,7 @@ theorem exists_isFritzJohnPoint_yObj_zero_not_hasMFCQ_fin2 :
     smul_zero] at hstat
   have : (1 : ℝ) = 0 := by simpa [e0] using congr_arg (fun L : StrongDual ℝ R2 ↦ L e0) hstat
   norm_num at this
+
 /-- **Sharpness witness for the local KKT error bound**: $\min \{ y_0^4 + y_1^2 \}$ at $(0, 0)$
 satisfies $C^2$, LICQ, KKT, and strict complementarity, yet fails SSOSC along $(1, 0)$ and admits
 no linear local KKT error bound near $(0, 0)$. -/

@@ -154,13 +154,20 @@ def prismSimplexIndices : Fin 6 → Fin 4 → Fin 8
   | 5 => ![0, 1, 5, 7]
 
 @[simp] lemma prismSimplexIndices_zero : prismSimplexIndices 0 = ![0, 2, 6, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_one : prismSimplexIndices 1 = ![0, 2, 3, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_two : prismSimplexIndices 2 = ![0, 4, 6, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_three : prismSimplexIndices 3 = ![0, 4, 5, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_four : prismSimplexIndices 4 = ![0, 1, 3, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_five : prismSimplexIndices 5 = ![0, 1, 5, 7] := by rfl
+
 @[simp] lemma prismSimplexIndices_apply_zero (k : Fin 6) : prismSimplexIndices k 0 = 0 := by
   fin_cases k <;> rfl
+
 @[simp] lemma prismSimplexIndices_apply_three (k : Fin 6) : prismSimplexIndices k 3 = 7 := by
   fin_cases k <;> rfl
 

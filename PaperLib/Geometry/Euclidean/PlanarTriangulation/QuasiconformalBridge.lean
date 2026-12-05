@@ -109,6 +109,7 @@ open TauCeti.Hyperboloid (hyperboloidDist hyperboloidAngle hyperboloidAmplitude
   sinh_sq_mul_sin_sq_hyperboloidAngle)
 
 private abbrev E₂ := EuclideanSpace ℝ (Fin 2)
+
 private abbrev mkE2 (x y : ℝ) : E₂ := WithLp.toLp 2 ![x, y]
 
 private lemma e2_ext {x y : E₂} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by

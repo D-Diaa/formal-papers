@@ -46,6 +46,7 @@ variable {F : Type*} [Field F]
 /-- Total number of irreducible factors `Ω(f)` of `f ∈ F[X]` with multiplicity (`0` at `0`). -/
 noncomputable def polyBigOmega (f : F[X]) : ℕ := by
   classical exact if f = 0 then 0 else (UniqueFactorizationMonoid.normalizedFactors f).card
+
 /-- Defining unfolding of `PaperLib.Polynomial.polyBigOmega`. -/
 theorem polyBigOmega_def (f : F[X]) :
     polyBigOmega f = by
@@ -60,15 +61,18 @@ private lemma normalizedFactors_eq_of_associated [DecidableEq F] {f g : F[X]} (h
   exact le_antisymm
     ((UniqueFactorizationMonoid.dvd_iff_normalizedFactors_le_normalizedFactors hf hg).mp h.dvd)
     ((UniqueFactorizationMonoid.dvd_iff_normalizedFactors_le_normalizedFactors hg hf).mp h.symm.dvd)
+
 private lemma polyBigOmega_eq_card_classical (f : F[X]) :
     polyBigOmega f = (by classical exact (UniqueFactorizationMonoid.normalizedFactors f).card) := by
   classical
   unfold polyBigOmega; split_ifs with hf
   · rw [hf, UniqueFactorizationMonoid.normalizedFactors_zero, Multiset.card_zero]
   · rfl
+
 private lemma polyBigOmega_of_isUnit {f : F[X]} (hf : IsUnit f) : polyBigOmega f = 0 := by
   classical rw [polyBigOmega_eq_card_classical,
     UniqueFactorizationMonoid.normalizedFactors_of_isUnit hf, Multiset.card_zero]
+
 private lemma polyBigOmega_associated {f g : F[X]} (h : Associated f g) :
     polyBigOmega f = polyBigOmega g := by
   classical rw [polyBigOmega_eq_card_classical, polyBigOmega_eq_card_classical,
@@ -76,31 +80,38 @@ private lemma polyBigOmega_associated {f g : F[X]} (h : Associated f g) :
 
 @[simp, grind =] theorem polyBigOmega_zero : polyBigOmega (0 : F[X]) = 0 := by
   classical simp [polyBigOmega_def]
+
 @[simp, grind =] theorem polyBigOmega_one : polyBigOmega (1 : F[X]) = 0 :=
   polyBigOmega_of_isUnit isUnit_one
+
 @[simp, grind =] theorem polyBigOmega_C (c : F) : polyBigOmega (C c) = 0 := by
   by_cases hc : c = 0 <;>
     [rw [hc, C_0, polyBigOmega_zero]; exact polyBigOmega_of_isUnit ((IsUnit.mk0 c hc).map C)]
+
 /-- Scaling by a nonzero constant in `F` preserves `polyBigOmega`. -/
 theorem polyBigOmega_C_mul {c : F} (hc : c ≠ 0) (f : F[X]) :
     polyBigOmega (C c * f) = polyBigOmega f :=
   polyBigOmega_associated (associated_unit_mul_left f _ ((IsUnit.mk0 c hc).map C))
+
 /-- Complete additivity of `polyBigOmega` on nonzero polynomials in `F[X]`. -/
 theorem polyBigOmega_mul {f g : F[X]} (hf : f ≠ 0) (hg : g ≠ 0) :
     polyBigOmega (f * g) = polyBigOmega f + polyBigOmega g := by
   classical rw [polyBigOmega_eq_card_classical, polyBigOmega_eq_card_classical,
     polyBigOmega_eq_card_classical, UniqueFactorizationMonoid.normalizedFactors_mul hf hg,
     Multiset.card_add]
+
 @[simp, grind =] theorem polyBigOmega_pow (f : F[X]) (k : ℕ) :
     polyBigOmega (f ^ k) = k * polyBigOmega f := by
   by_cases hf : f = 0; · rcases k with _ | k <;> simp [hf]
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ', polyBigOmega_mul hf (pow_ne_zero k hf), ih, Nat.succ_mul, add_comm]
+
 /-- Every irreducible polynomial `P ∈ F[X]` has `polyBigOmega P = 1`. -/
 theorem polyBigOmega_irreducible {P : F[X]} (hP : Irreducible P) : polyBigOmega P = 1 := by
   classical rw [polyBigOmega_eq_card_classical,
     UniqueFactorizationMonoid.normalizedFactors_irreducible hP, Multiset.card_singleton]
+
 /-- For every `f ∈ F[X]`, `polyBigOmega f ≤ f.natDegree`. -/
 theorem polyBigOmega_le_natDegree (f : F[X]) : polyBigOmega f ≤ f.natDegree := by
   classical
@@ -114,10 +125,12 @@ theorem polyBigOmega_le_natDegree (f : F[X]) : polyBigOmega f ≤ f.natDegree :=
 /-- Number of distinct monic irreducible factors `ω(f)` of `f ∈ F[X]` (`0` at `0`). -/
 noncomputable def polyOmega (f : F[X]) : ℕ := by
   classical exact if f = 0 then 0 else (UniqueFactorizationMonoid.normalizedFactors f).toFinset.card
+
 /-- Defining unfolding of `PaperLib.Polynomial.polyOmega`. -/
 theorem polyOmega_def (f : F[X]) : polyOmega f = by
     classical exact if f = 0 then 0
       else (UniqueFactorizationMonoid.normalizedFactors f).toFinset.card := by rfl
+
 private lemma polyOmega_eq_card_classical (f : F[X]) :
     polyOmega f =
       (by classical exact (UniqueFactorizationMonoid.normalizedFactors f).toFinset.card) := by
@@ -126,29 +139,36 @@ private lemma polyOmega_eq_card_classical (f : F[X]) :
   · rw [hf, UniqueFactorizationMonoid.normalizedFactors_zero, Multiset.toFinset_zero,
       Finset.card_empty]
   · rfl
+
 private lemma polyOmega_of_isUnit {f : F[X]} (hf : IsUnit f) : polyOmega f = 0 := by
   classical rw [polyOmega_eq_card_classical,
     UniqueFactorizationMonoid.normalizedFactors_of_isUnit hf, Multiset.toFinset_zero,
     Finset.card_empty]
+
 private lemma polyOmega_pow {f : F[X]} {k : ℕ} (hk : k ≠ 0) : polyOmega (f ^ k) = polyOmega f := by
   classical rw [polyOmega_eq_card_classical, polyOmega_eq_card_classical,
     UniqueFactorizationMonoid.normalizedFactors_pow, Multiset.toFinset_nsmul _ k hk]
 
 @[simp, grind =] theorem polyOmega_zero : polyOmega (0 : F[X]) = 0 := by
   classical simp [polyOmega_def]
+
 @[simp, grind =] theorem polyOmega_one : polyOmega (1 : F[X]) = 0 := polyOmega_of_isUnit isUnit_one
+
 @[simp, grind =] theorem polyOmega_C (c : F) : polyOmega (C c) = 0 := by
   by_cases hc : c = 0 <;>
     [rw [hc, C_0, polyOmega_zero]; exact polyOmega_of_isUnit ((IsUnit.mk0 c hc).map C)]
+
 /-- Scaling by a nonzero constant in `F` preserves `polyOmega`. -/
 theorem polyOmega_C_mul {c : F} (hc : c ≠ 0) (f : F[X]) : polyOmega (C c * f) = polyOmega f := by
   classical rw [polyOmega_eq_card_classical, polyOmega_eq_card_classical,
     normalizedFactors_eq_of_associated (associated_unit_mul_left f _ ((IsUnit.mk0 c hc).map C))]
+
 /-- Every irreducible polynomial `P ∈ F[X]` has `polyOmega P = 1`. -/
 theorem polyOmega_irreducible {P : F[X]} (hP : Irreducible P) : polyOmega P = 1 := by
   classical rw [polyOmega_eq_card_classical,
     UniqueFactorizationMonoid.normalizedFactors_irreducible hP, Multiset.toFinset_singleton,
     Finset.card_singleton]
+
 /-- On squarefree polynomials, `polyOmega` agrees with `polyBigOmega`. -/
 theorem polyOmega_eq_polyBigOmega_of_squarefree {f : F[X]} (hf : Squarefree f) :
     polyOmega f = polyBigOmega f := by
@@ -156,11 +176,13 @@ theorem polyOmega_eq_polyBigOmega_of_squarefree {f : F[X]} (hf : Squarefree f) :
   rw [polyOmega_eq_card_classical, polyBigOmega_eq_card_classical]
   exact Multiset.toFinset_card_of_nodup
     ((UniqueFactorizationMonoid.squarefree_iff_nodup_normalizedFactors hf.ne_zero).mp hf)
+
 /-- For every `f ∈ F[X]`, `polyOmega f ≤ polyBigOmega f`. -/
 theorem polyOmega_le_polyBigOmega (f : F[X]) : polyOmega f ≤ polyBigOmega f := by
   classical
   rw [polyOmega_eq_card_classical, polyBigOmega_eq_card_classical]
   exact Multiset.toFinset_card_le _
+
 /-- For every `f ∈ F[X]`, `polyOmega f ≤ f.natDegree`. -/
 theorem polyOmega_le_natDegree (f : F[X]) : polyOmega f ≤ f.natDegree :=
   (polyOmega_le_polyBigOmega f).trans (polyBigOmega_le_natDegree f)
@@ -177,15 +199,18 @@ and `(-1) ^ polyBigOmega f` when `f ≠ 0` is squarefree. -/
 noncomputable def polyMoebius (f : F[X]) : ℤ :=
   let _ := Classical.propDecidable
   if f = 0 ∨ ¬ Squarefree f then 0 else (-1 : ℤ) ^ polyBigOmega f
+
 /-- Defining unfolding of `PaperLib.Polynomial.polyMoebius`. -/
 theorem polyMoebius_def (f : F[X]) [Decidable (f = 0 ∨ ¬ Squarefree f)] :
     polyMoebius f = if f = 0 ∨ ¬ Squarefree f then 0 else (-1 : ℤ) ^ polyBigOmega f := by
   unfold polyMoebius; split_ifs <;> rfl
+
 /-- Polynomial Liouville function `λ : F[X] → ℤ`, equal to `0` at `0` and `(-1) ^ polyBigOmega f`
 otherwise. -/
 noncomputable def polyLiouville (f : F[X]) : ℤ :=
   let _ := Classical.propDecidable
   if f = 0 then 0 else (-1 : ℤ) ^ polyBigOmega f
+
 /-- Defining unfolding of `PaperLib.Polynomial.polyLiouville`. -/
 theorem polyLiouville_def (f : F[X]) [Decidable (f = 0)] :
     polyLiouville f = if f = 0 then 0 else (-1 : ℤ) ^ polyBigOmega f := by
@@ -193,16 +218,20 @@ theorem polyLiouville_def (f : F[X]) [Decidable (f = 0)] :
 
 @[simp, grind =] theorem polyMoebius_zero : polyMoebius (0 : F[X]) = 0 := by
   classical rw [polyMoebius_def, ite_eq_left (Or.inl rfl)]
+
 /-- `polyMoebius f = 0` whenever `f` is not squarefree. -/
 theorem polyMoebius_eq_zero_of_not_squarefree {f : F[X]} (hf : ¬ Squarefree f) :
     polyMoebius f = 0 := by
   classical rw [polyMoebius_def, ite_eq_left (Or.inr hf)]
+
 /-- For a nonzero squarefree polynomial `f`, `polyMoebius f = (-1) ^ polyBigOmega f`. -/
 theorem polyMoebius_of_squarefree {f : F[X]} (hf0 : f ≠ 0) (hf : Squarefree f) :
     polyMoebius f = (-1 : ℤ) ^ polyBigOmega f := by
   classical rw [polyMoebius_def, ite_eq_right (not_or.mpr ⟨hf0, not_not.mpr hf⟩)]
+
 private lemma polyMoebius_of_isUnit {f : F[X]} (hf : IsUnit f) : polyMoebius f = 1 := by
   rw [polyMoebius_of_squarefree hf.ne_zero hf.squarefree, polyBigOmega_of_isUnit hf, pow_zero]
+
 private lemma polyMoebius_associated {f g : F[X]} (h : Associated f g) :
     polyMoebius f = polyMoebius g := by
   by_cases hsq : Squarefree f
@@ -211,23 +240,29 @@ private lemma polyMoebius_associated {f g : F[X]} (h : Associated f g) :
       polyBigOmega_associated h]
   · rw [polyMoebius_eq_zero_of_not_squarefree hsq,
       polyMoebius_eq_zero_of_not_squarefree (h.squarefree_iff.not.mp hsq)]
+
 @[simp, grind =] theorem polyMoebius_one : polyMoebius (1 : F[X]) = 1 :=
   polyMoebius_of_isUnit isUnit_one
+
 /-- For every nonzero scalar `c ∈ F`, `polyMoebius (C c) = 1`. -/
 theorem polyMoebius_C {c : F} (hc : c ≠ 0) : polyMoebius (C c) = 1 :=
   polyMoebius_of_isUnit ((IsUnit.mk0 c hc).map C)
+
 /-- Scaling by a nonzero constant in `F` preserves `polyMoebius`. -/
 theorem polyMoebius_C_mul {c : F} (hc : c ≠ 0) (f : F[X]) :
     polyMoebius (C c * f) = polyMoebius f :=
   polyMoebius_associated (associated_unit_mul_left f _ ((IsUnit.mk0 c hc).map C))
+
 /-- Every irreducible polynomial `P ∈ F[X]` has `polyMoebius P = -1`. -/
 theorem polyMoebius_irreducible {P : F[X]} (hP : Irreducible P) : polyMoebius P = -1 := by
   rw [polyMoebius_of_squarefree hP.ne_zero hP.squarefree, polyBigOmega_irreducible hP, pow_one]
+
 /-- For `k ≥ 2` and any non-unit `f ∈ F[X]`, `polyMoebius (f ^ k) = 0`. -/
 theorem polyMoebius_pow_of_two_le {f : F[X]} {k : ℕ} (hk : 2 ≤ k) (hf : ¬ IsUnit f) :
     polyMoebius (f ^ k) = 0 := by
   refine polyMoebius_eq_zero_of_not_squarefree fun hsq ↦ hf (hsq f ?_)
   rw [← sq]; exact pow_dvd_pow f hk
+
 /-- Multiplicativity of `polyMoebius` on coprime polynomials in `F[X]`. -/
 theorem polyMoebius_mul_of_isCoprime {f g : F[X]} (hfg : IsCoprime f g) :
     polyMoebius (f * g) = polyMoebius f * polyMoebius g := by
@@ -242,9 +277,11 @@ theorem polyMoebius_mul_of_isCoprime {f g : F[X]} (hfg : IsCoprime f g) :
       exact polyMoebius_eq_zero_of_not_squarefree fun h ↦ hsqg h.of_mul_right
   · rw [polyMoebius_eq_zero_of_not_squarefree hsqf, zero_mul]
     exact polyMoebius_eq_zero_of_not_squarefree fun h ↦ hsqf h.of_mul_left
+
 /-- On a squarefree polynomial `f`, `polyMoebius f ^ 2 = 1`. -/
 theorem polyMoebius_sq_of_squarefree {f : F[X]} (hf : Squarefree f) : polyMoebius f ^ 2 = 1 := by
   rw [polyMoebius_of_squarefree hf.ne_zero hf, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
+
 /-- For nonzero `f ∈ F[X]`, `polyMoebius f ^ 2` is the `{0, 1}`-indicator of `Squarefree f`. -/
 theorem polyMoebius_sq {f : F[X]} (hf : f ≠ 0) :
     let _ := Classical.propDecidable
@@ -253,6 +290,7 @@ theorem polyMoebius_sq {f : F[X]} (hf : f ≠ 0) :
   split_ifs with hsq
   · rw [polyMoebius_of_squarefree hf hsq, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
   · rw [polyMoebius_eq_zero_of_not_squarefree hsq, sq, zero_mul]
+
 /-- Pointwise bound `|polyMoebius f| ≤ 1` for every `f ∈ F[X]`. -/
 theorem abs_polyMoebius_le_one (f : F[X]) : |polyMoebius f| ≤ 1 := by
   by_cases hsq : Squarefree f
@@ -261,13 +299,17 @@ theorem abs_polyMoebius_le_one (f : F[X]) : |polyMoebius f| ≤ 1 := by
 
 @[simp, grind =] theorem polyLiouville_zero : polyLiouville (0 : F[X]) = 0 := by
   classical rw [polyLiouville_def, ite_eq_left rfl]
+
 private lemma polyLiouville_of_ne_zero {f : F[X]} (hf : f ≠ 0) :
     polyLiouville f = (-1 : ℤ) ^ polyBigOmega f := by
   classical rw [polyLiouville_def, ite_eq_right hf]
+
 @[simp, grind =] theorem polyLiouville_one : polyLiouville (1 : F[X]) = 1 := by
   rw [polyLiouville_of_ne_zero one_ne_zero, polyBigOmega_one, pow_zero]
+
 private lemma polyLiouville_C {c : F} (hc : c ≠ 0) : polyLiouville (C c) = 1 := by
   rw [polyLiouville_of_ne_zero (C_ne_zero.mpr hc), polyBigOmega_C, pow_zero]
+
 /-- Complete multiplicativity of `polyLiouville` on all pairs of polynomials in `F[X]`. -/
 @[simp, grind =] theorem polyLiouville_mul (f g : F[X]) :
     polyLiouville (f * g) = polyLiouville f * polyLiouville g := by
@@ -275,27 +317,33 @@ private lemma polyLiouville_C {c : F} (hc : c ≠ 0) : polyLiouville (C c) = 1 :
   by_cases hg : g = 0; · simp [hg]
   rw [polyLiouville_of_ne_zero (mul_ne_zero hf hg), polyLiouville_of_ne_zero hf,
     polyLiouville_of_ne_zero hg, polyBigOmega_mul hf hg, pow_add]
+
 @[simp, grind =] theorem polyLiouville_pow (f : F[X]) (k : ℕ) :
     polyLiouville (f ^ k) = polyLiouville f ^ k := by
   induction k with
   | zero => simp
   | succ k ih => rw [pow_succ, polyLiouville_mul, ih, pow_succ]
+
 private lemma polyLiouville_prod {ι : Type*} (s : Finset ι) (f : ι → F[X]) :
     polyLiouville (∏ i ∈ s, f i) = ∏ i ∈ s, polyLiouville (f i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, polyLiouville_mul, ih]
+
 /-- Scaling by a nonzero constant in `F` preserves `polyLiouville`. -/
 theorem polyLiouville_C_mul {c : F} (hc : c ≠ 0) (f : F[X]) :
     polyLiouville (C c * f) = polyLiouville f := by
   rw [polyLiouville_mul, polyLiouville_C hc, one_mul]
+
 /-- Every irreducible polynomial `P ∈ F[X]` has `polyLiouville P = -1`. -/
 theorem polyLiouville_irreducible {P : F[X]} (hP : Irreducible P) : polyLiouville P = -1 := by
   rw [polyLiouville_of_ne_zero hP.ne_zero, polyBigOmega_irreducible hP, pow_one]
+
 /-- For nonzero `f ∈ F[X]`, `polyLiouville f ^ 2 = 1`. -/
 theorem polyLiouville_sq {f : F[X]} (hf : f ≠ 0) : polyLiouville f ^ 2 = 1 := by
   rw [polyLiouville_of_ne_zero hf, ← pow_mul, mul_comm, pow_mul, neg_one_sq, one_pow]
+
 /-- On squarefree polynomials, `polyMoebius` coincides with `polyLiouville`. -/
 theorem polyMoebius_eq_polyLiouville_of_squarefree {f : F[X]} (hf : Squarefree f) :
     polyMoebius f = polyLiouville f := by
@@ -329,6 +377,7 @@ theorem finset_prod_polyMoebius_mul_prod_polyMoebius {ι : Type*} (s : Finset ι
     rw [show ∏ j ∈ s, polyMoebius (f j) = 0 from Finset.prod_eq_zero hi h0,
       show ∏ j ∈ s, polyMoebius (f j) ^ 2 = 0 from
         Finset.prod_eq_zero hi (by rw [h0, sq, zero_mul]), zero_mul, zero_mul]
+
 /-- **Tuple Product-Square Identity (`Fintype` form)**: if `∏ i, f i = ∏ i, g i`, then
 `(∏ i, polyMoebius (f i)) * (∏ i, polyMoebius (g i)) =
 (∏ i, polyMoebius (f i) ^ 2) * (∏ i, polyMoebius (g i) ^ 2)`. -/
@@ -349,6 +398,7 @@ private lemma monic_of_mul_monic_left {a b : F[X]} (ha : a.Monic) (hab : (a * b)
     b.Monic := by
   rw [Monic.def] at ha hab ⊢
   have hlc := leadingCoeff_mul a b; rwa [hab, ha, one_mul, eq_comm] at hlc
+
 private lemma isCoprime_iff_forall_normalizedFactors_not_dvd [DecidableEq F]
     {f Q : F[X]} (hQ : Q ≠ 0) :
     IsCoprime f Q ↔ ∀ P ∈ (UniqueFactorizationMonoid.normalizedFactors Q).toFinset, ¬ P ∣ f := by
@@ -436,6 +486,7 @@ section PowerSeriesBounds
 private lemma constantCoeff_one_sub_X_pow {k : ℕ} (hk : 0 < k) :
     PowerSeries.constantCoeff (1 - (PowerSeries.X : PowerSeries ℤ) ^ k) = 1 := by
   rw [map_sub, map_one, map_pow, PowerSeries.constantCoeff_X, zero_pow hk.ne', sub_zero]
+
 private lemma coeff_invOfUnit_one_sub_X_pow {k : ℕ} (hk : 0 < k) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.invOfUnit (1 - (PowerSeries.X : PowerSeries ℤ) ^ k) 1) =
       if k ∣ n then 1 else 0 := by
@@ -456,6 +507,7 @@ private lemma coeff_invOfUnit_one_sub_X_pow {k : ℕ} (hk : 0 < k) (n : ℕ) :
     rwa [← mul_assoc, PowerSeries.invOfUnit_mul _ 1 (constantCoeff_one_sub_X_pow hk),
       one_mul, mul_one] at hmul
   rw [← heq, PowerSeries.coeff_mk]
+
 private lemma coeff_prod_invOfUnit_bounds {α : Type*} (d : α → ℕ) (T : Finset α)
     (hT : ∀ P ∈ T, 0 < d P) (m : ℕ) :
     0 ≤ PowerSeries.coeff m
@@ -491,6 +543,7 @@ variable {F : Type*} [Field F] [Fintype F]
 theorem monicOfDegreeFinset_eq_monicPolysOfNatDegree (n : ℕ) :
     monicOfDegreeFinset F n = monicPolysOfNatDegree F n := by
   ext f; rw [mem_monicOfDegreeFinset, mem_monicPolysOfNatDegree]
+
 private lemma sum_degree_slice_polyMoebius_convolution (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1),
       (∑ g ∈ monicOfDegreeFinset F j, polyMoebius g) * (Fintype.card F : ℤ) ^ (n - j) =
@@ -539,12 +592,14 @@ private lemma sum_degree_slice_polyMoebius_convolution (n : ℕ) :
 private noncomputable def filteredMoebiusSeries (T : Finset F[X]) : PowerSeries ℤ := by
   classical exact PowerSeries.mk fun n ↦
     ∑ f ∈ monicOfDegreeFinset F n, if ∀ R ∈ T, ¬ R ∣ f then polyMoebius f else 0
+
 private lemma coeff_filteredMoebiusSeries (T : Finset F[X]) (n : ℕ)
     [DecidablePred fun f : F[X] ↦ ∀ R ∈ T, ¬ R ∣ f] :
     PowerSeries.coeff n (filteredMoebiusSeries (F := F) T) =
       ∑ f ∈ monicOfDegreeFinset F n, if ∀ R ∈ T, ¬ R ∣ f then polyMoebius f else 0 := by
   unfold filteredMoebiusSeries; rw [PowerSeries.coeff_mk]
   exact Finset.sum_congr rfl fun f _ ↦ by split_ifs <;> rfl
+
 private lemma filteredMoebiusSeries_empty :
     filteredMoebiusSeries (F := F) ∅ =
       1 - PowerSeries.C (Fintype.card F : ℤ) * PowerSeries.X := by
@@ -566,6 +621,7 @@ private lemma filteredMoebiusSeries_empty :
 theorem sum_monicOfDegreeFinset_polyMoebius_zero :
     ∑ f ∈ monicOfDegreeFinset F 0, polyMoebius f = 1 := by
   rw [monicOfDegreeFinset_zero, Finset.sum_singleton, polyMoebius_one]
+
 /-- Summing `polyMoebius` over monic polynomials of degree `1` yields `-(Fintype.card F : ℤ)`. -/
 @[simp] theorem sum_monicOfDegreeFinset_polyMoebius_one :
     ∑ f ∈ monicOfDegreeFinset F 1, polyMoebius f = -(Fintype.card F : ℤ) := by
@@ -573,6 +629,7 @@ theorem sum_monicOfDegreeFinset_polyMoebius_zero :
   have h := congrArg (PowerSeries.coeff 1) (filteredMoebiusSeries_empty (F := F))
   rw [coeff_filteredMoebiusSeries, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_X] at h; simpa using h
+
 /-- For all `n ≥ 2`, the sum of `polyMoebius` over `monicOfDegreeFinset F n` vanishes. -/
 theorem sum_monicOfDegreeFinset_polyMoebius_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     ∑ f ∈ monicOfDegreeFinset F n, polyMoebius f = 0 := by
@@ -646,6 +703,7 @@ private lemma one_sub_X_pow_mul_filteredMoebiusSeries_insert [DecidableEq F[X]]
     obtain ⟨hf_mem, hPf⟩ := Finset.mem_filter.mp hf
     obtain ⟨hfm, hfdeg⟩ := mem_monicOfDegreeFinset.mp hf_mem
     exact absurd (hfdeg ▸ hPm.natDegree_le_of_dvd hfm.ne_zero hPf) hkn
+
 private lemma filteredMoebiusSeries_eq_mul_prod (S : Finset F[X])
     (hS : ∀ P ∈ S, Irreducible P ∧ P.Monic) :
     filteredMoebiusSeries (F := F) S =
@@ -663,6 +721,7 @@ private lemma filteredMoebiusSeries_eq_mul_prod (S : Finset F[X])
     rw [← mul_assoc, PowerSeries.invOfUnit_mul _ 1
       (constantCoeff_one_sub_X_pow hP.1.natDegree_pos), one_mul, ih hT] at hmul
     rw [hmul, Finset.prod_insert hPT]; ring
+
 private lemma sum_coprime_eq_coeff_filteredMoebiusSeries [DecidableEq F]
     {Q : F[X]} [DecidablePred (IsCoprime · Q)] (hQ : Q ≠ 0) (n : ℕ) :
     (∑ f ∈ monicOfDegreeFinset F n, if IsCoprime f Q then polyMoebius f else 0) =
@@ -732,6 +791,7 @@ theorem polyMoebius_and_polyLiouville_X_sq_zmod_two :
     by rw [polyBigOmega_pow, polyBigOmega_irreducible irreducible_X, mul_one],
     polyMoebius_pow_of_two_le le_rfl not_isUnit_X,
     by rw [polyLiouville_pow, polyLiouville_irreducible irreducible_X, neg_one_sq]⟩
+
 /-- Irreducible quadratic benchmark over `ZMod 2`: `polyMoebius (X ^ 2 + X + 1) = -1`. -/
 theorem polyMoebius_X_sq_add_X_add_one_zmod_two :
     polyMoebius (X ^ 2 + X + 1 : (ZMod 2)[X]) = -1 := by
@@ -750,6 +810,7 @@ theorem polyMoebius_X_sq_add_X_add_one_zmod_two :
     (by rw [eval_add, eval_X, eval_C, neg_add_cancel])
   simp only [P, eval_add, eval_pow, eval_X, eval_one] at hroot
   exact (by decide : ∀ x : ZMod 2, x ^ 2 + x + 1 ≠ 0) (-q.coeff 0) hroot
+
 /-- Composite squarefree benchmark over `ZMod 3`: `polyMoebius (X * (X - 1)) = 1`. -/
 theorem polyMoebius_X_mul_X_sub_one_zmod_three :
     polyMoebius (X * (X - 1) : (ZMod 3)[X]) = 1 := by
@@ -760,6 +821,7 @@ theorem polyMoebius_X_mul_X_sub_one_zmod_three :
   simpa using (polyMoebius_mul_of_isCoprime hcop).trans (by
     rw [polyMoebius_irreducible irreducible_X,
       polyMoebius_irreducible (irreducible_X_sub_C 1)]; norm_num)
+
 /-- Coprime degree-slice benchmark over `ZMod 3` at `n = 2` and `Q = X`: the coprime sum equals
 `-2`, whereas the untwisted sum vanishes. -/
 theorem sum_monicOfDegreeFinset_coprime_X_polyMoebius_two_zmod_three :

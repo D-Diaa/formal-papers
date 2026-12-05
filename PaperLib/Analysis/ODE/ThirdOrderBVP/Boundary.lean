@@ -77,14 +77,19 @@ lemma atZero_def (α β γ : ℝ) : atZero α β γ = ⟨α, β, γ, 0, 0, 0⟩ 
 
 /-- Left `u(0)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_α₀ (α β γ : ℝ) : (atZero α β γ).α₀ = α := rfl
+
 /-- Left `u'(0)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_β₀ (α β γ : ℝ) : (atZero α β γ).β₀ = β := rfl
+
 /-- Left `u''(0)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_γ₀ (α β γ : ℝ) : (atZero α β γ).γ₀ = γ := rfl
+
 /-- Right `u(a)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_α₁ (α β γ : ℝ) : (atZero α β γ).α₁ = 0 := rfl
+
 /-- Right `u'(a)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_β₁ (α β γ : ℝ) : (atZero α β γ).β₁ = 0 := rfl
+
 /-- Right `u''(a)` coefficient of `BoundaryFunctional.atZero`. -/
 @[simp, grind =] lemma atZero_γ₁ (α β γ : ℝ) : (atZero α β γ).γ₁ = 0 := rfl
 
@@ -97,14 +102,19 @@ lemma atRight_def (α β γ : ℝ) : atRight α β γ = ⟨0, 0, 0, α, β, γ�
 
 /-- Left `u(0)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_α₀ (α β γ : ℝ) : (atRight α β γ).α₀ = 0 := rfl
+
 /-- Left `u'(0)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_β₀ (α β γ : ℝ) : (atRight α β γ).β₀ = 0 := rfl
+
 /-- Left `u''(0)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_γ₀ (α β γ : ℝ) : (atRight α β γ).γ₀ = 0 := rfl
+
 /-- Right `u(a)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_α₁ (α β γ : ℝ) : (atRight α β γ).α₁ = α := rfl
+
 /-- Right `u'(a)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_β₁ (α β γ : ℝ) : (atRight α β γ).β₁ = β := rfl
+
 /-- Right `u''(a)` coefficient of `BoundaryFunctional.atRight`. -/
 @[simp, grind =] lemma atRight_γ₁ (α β γ : ℝ) : (atRight α β γ).γ₁ = γ := rfl
 
@@ -301,8 +311,10 @@ lemma quadBasis_def (j : Fin 3) (t : ℝ) :
 
 /-- Zero-th quadratic basis function `quadBasis 0 t = 1`. -/
 @[simp, grind =] lemma quadBasis_zero (t : ℝ) : quadBasis 0 t = 1 := rfl
+
 /-- First quadratic basis function `quadBasis 1 t = t`. -/
 @[simp, grind =] lemma quadBasis_one (t : ℝ) : quadBasis 1 t = t := rfl
+
 /-- Second quadratic basis function `quadBasis 2 t = t ^ 2 / 2`. -/
 @[simp, grind =] lemma quadBasis_two (t : ℝ) : quadBasis 2 t = t ^ 2 / 2 := rfl
 

@@ -52,6 +52,7 @@ variable {s : ℕ}
 `s`-stage Butcher tableau `T` (with Mathlib's totalized matrix inverse `T.matrix⁻¹`). -/
 noncomputable def stabilityAtInfinity (T : ButcherTableau s) : ℝ :=
   1 - dotProduct T.weights (T.matrix⁻¹ *ᵥ 1)
+
 lemma stabilityAtInfinity_def (T : ButcherTableau s) :
     T.stabilityAtInfinity = 1 - dotProduct T.weights (T.matrix⁻¹ *ᵥ 1) := rfl
 
@@ -67,7 +68,9 @@ theorem stabilityAtInfinity_eq_of_mulVec_eq_one (T : ButcherTableau s) (hA : IsU
 /-- The inverse-weight vector $b^- = b^\top A^{-1}$ of an `s`-stage Butcher tableau `T`, with
 components $b^-_i = \sum_j b_j (A^{-1})_{ji}$. -/
 noncomputable def invWeights (T : ButcherTableau s) : Fin s → ℝ := T.weights ᵥ* T.matrix⁻¹
+
 lemma invWeights_def (T : ButcherTableau s) : T.invWeights = T.weights ᵥ* T.matrix⁻¹ := rfl
+
 @[simp, grind =] lemma invWeights_apply (T : ButcherTableau s) (i : Fin s) :
     T.invWeights i = ∑ j : Fin s, T.weights j * T.matrix⁻¹ j i := rfl
 
@@ -113,14 +116,18 @@ noncomputable def adjointTableau (T : ButcherTableau s) : ButcherTableau s where
   matrix := Matrix.of fun i j ↦ T.matrix j i * T.weights j / T.weights i
   weights := T.weights
   nodes i := 1 - T.nodes i
+
 lemma adjointTableau_def (T : ButcherTableau s) :
     T.adjointTableau =
       ⟨Matrix.of fun i j ↦ T.matrix j i * T.weights j / T.weights i,
         T.weights, fun i ↦ 1 - T.nodes i⟩ := rfl
+
 @[simp, grind =] lemma adjointTableau_matrix_apply (T : ButcherTableau s) (i j : Fin s) :
     T.adjointTableau.matrix i j = T.matrix j i * T.weights j / T.weights i := rfl
+
 @[simp, grind =] lemma adjointTableau_weights_apply (T : ButcherTableau s) (i : Fin s) :
     T.adjointTableau.weights i = T.weights i := rfl
+
 @[simp, grind =] lemma adjointTableau_nodes_apply (T : ButcherTableau s) (i : Fin s) :
     T.adjointTableau.nodes i = 1 - T.nodes i := rfl
 
@@ -227,11 +234,13 @@ def HasAdjointOrder (T : ButcherTableau s) (r : ℕ) : Prop :=
   ∀ j : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ r →
     (∑ i : Fin s, T.weights i * T.nodes i ^ (k - 1) * T.matrix i j) =
       T.weights j / k * (1 - T.nodes j ^ k)
+
 lemma hasAdjointOrder_def (T : ButcherTableau s) (r : ℕ) :
     T.HasAdjointOrder r =
       ∀ j : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ r →
         (∑ i : Fin s, T.weights i * T.nodes i ^ (k - 1) * T.matrix i j) =
           T.weights j / k * (1 - T.nodes j ^ k) := rfl
+
 @[simp, grind =] lemma hasAdjointOrder_iff {T : ButcherTableau s} {r : ℕ} :
     T.HasAdjointOrder r ↔
       ∀ j : Fin s, ∀ k : ℕ, 1 ≤ k → k ≤ r →
@@ -429,14 +438,19 @@ end AdjointTableau
 section RadauThreeStage
 
 private lemma sq_sqrt_six : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+
 private lemma cube_sqrt_six : Real.sqrt 6 ^ 3 = 6 * Real.sqrt 6 := by
   rw [show Real.sqrt 6 ^ 3 = Real.sqrt 6 ^ 2 * Real.sqrt 6 by ring, sq_sqrt_six]
+
 private lemma pow_four_sqrt_six : Real.sqrt 6 ^ 4 = 36 := by
   rw [show Real.sqrt 6 ^ 4 = (Real.sqrt 6 ^ 2) ^ 2 by ring, sq_sqrt_six]; norm_num
+
 private lemma pow_six_sqrt_six : Real.sqrt 6 ^ 6 = 216 := by
   rw [show Real.sqrt 6 ^ 6 = (Real.sqrt 6 ^ 2) ^ 3 by ring, sq_sqrt_six]; norm_num
+
 private lemma sqrt_six_lt_three : Real.sqrt 6 < 3 := by
   rw [Real.sqrt_lt' (by norm_num)]; norm_num
+
 private lemma sqrt_six_pos : 0 < Real.sqrt 6 := by positivity
 
 /-- The 3-stage, 5th-order stiffly accurate Radau IIA Runge–Kutta Butcher tableau with nodes
@@ -465,30 +479,44 @@ lemma radauIIA3Tableau_def :
 
 @[simp, grind =] lemma radauIIA3Tableau_matrix_zero_zero :
     radauIIA3Tableau.matrix 0 0 = (88 - 7 * Real.sqrt 6) / 360 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_zero_one :
     radauIIA3Tableau.matrix 0 1 = (296 - 169 * Real.sqrt 6) / 1800 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_zero_two :
     radauIIA3Tableau.matrix 0 2 = (-2 + 3 * Real.sqrt 6) / 225 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_one_zero :
     radauIIA3Tableau.matrix 1 0 = (296 + 169 * Real.sqrt 6) / 1800 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_one_one :
     radauIIA3Tableau.matrix 1 1 = (88 + 7 * Real.sqrt 6) / 360 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_one_two :
     radauIIA3Tableau.matrix 1 2 = (-2 - 3 * Real.sqrt 6) / 225 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_two_zero :
     radauIIA3Tableau.matrix 2 0 = (16 - Real.sqrt 6) / 36 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_two_one :
     radauIIA3Tableau.matrix 2 1 = (16 + Real.sqrt 6) / 36 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_matrix_two_two : radauIIA3Tableau.matrix 2 2 = 1 / 9 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_weights_zero :
     radauIIA3Tableau.weights 0 = (16 - Real.sqrt 6) / 36 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_weights_one :
     radauIIA3Tableau.weights 1 = (16 + Real.sqrt 6) / 36 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_weights_two : radauIIA3Tableau.weights 2 = 1 / 9 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_nodes_zero :
     radauIIA3Tableau.nodes 0 = (4 - Real.sqrt 6) / 10 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_nodes_one :
     radauIIA3Tableau.nodes 1 = (4 + Real.sqrt 6) / 10 := rfl
+
 @[simp, grind =] lemma radauIIA3Tableau_nodes_two : radauIIA3Tableau.nodes 2 = 1 := rfl
 
 /-- Every quadrature weight of `radauIIA3Tableau` is strictly positive. -/
@@ -762,10 +790,13 @@ theorem radauIA3Tableau_isOrderThree : radauIA3Tableau.IsOrderThree :=
 /-- The companion 3-point Radau IIA unit quadrature rule on `[0, 1]`. -/
 noncomputable def radauIIA3UnitRule : Quadrature.UnitRule 3 :=
   ⟨radauIIA3Tableau.nodes, radauIIA3Tableau.weights⟩
+
 lemma radauIIA3UnitRule_def :
     radauIIA3UnitRule = ⟨radauIIA3Tableau.nodes, radauIIA3Tableau.weights⟩ := rfl
+
 @[simp, grind =] lemma radauIIA3UnitRule_nodes :
     radauIIA3UnitRule.nodes = radauIIA3Tableau.nodes := rfl
+
 @[simp, grind =] lemma radauIIA3UnitRule_weights :
     radauIIA3UnitRule.weights = radauIIA3Tableau.weights := rfl
 

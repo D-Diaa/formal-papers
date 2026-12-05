@@ -38,6 +38,7 @@ namespace TauCeti.BinaryQuadraticForm
 /-! ### Jacobi's two-square formula and Eisenstein's norm divisor-sum formula -/
 
 private abbrev QuadRing (b : ℤ) := QuadraticAlgebra ℤ (-1) b
+
 private abbrev unitNormForm (b : ℤ) : BinaryQuadraticForm ℤ := ⟨1, b, 1⟩
 
 private theorem unitNormForm_discrim_lt_zero {b : ℤ} (hb : b = 0 ∨ b = 1) :

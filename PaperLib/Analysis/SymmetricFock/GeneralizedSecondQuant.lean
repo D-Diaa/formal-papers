@@ -55,55 +55,70 @@ universe u
 private lemma blockEntry11_add {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry11 = S.blockEntry11 + T.blockEntry11 := by ext x; simp
+
 private lemma blockEntry12_add {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry12 = S.blockEntry12 + T.blockEntry12 := by ext x; simp
+
 private lemma blockEntry21_add {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry21 = S.blockEntry21 + T.blockEntry21 := by ext x; simp
+
 private lemma blockEntry22_add {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (S + T).blockEntry22 = S.blockEntry22 + T.blockEntry22 := by ext x; simp
+
 private lemma blockEntry11_smul {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry11 = c • T.blockEntry11 := by ext x; simp
+
 private lemma blockEntry12_smul {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry12 = c • T.blockEntry12 := by ext x; simp
+
 private lemma blockEntry21_smul {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry21 = c • T.blockEntry21 := by ext x; simp
+
 private lemma blockEntry22_smul {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (c : ℂ) (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (c • T).blockEntry22 = c • T.blockEntry22 := by ext x; simp
+
 private lemma blockEntry11_adjoint {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry11 = T.blockEntry11† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry11_blockOp]
+
 private lemma blockEntry12_adjoint {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry12 = T.blockEntry21† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry12_blockOp]
+
 private lemma blockEntry21_adjoint {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry21 = T.blockEntry12† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry21_blockOp]
+
 private lemma blockEntry22_adjoint {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (T : WithLp 2 (H × H) →L[ℂ] WithLp 2 (H × H)) :
     (T†).blockEntry22 = T.blockEntry22† := by
   conv_lhs => rw [← blockOp_blockEntries T, adjoint_blockOp, blockEntry22_blockOp]
+
 private lemma blockEntry22_rankOne {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (F G : WithLp 2 (H × H)) :
     (rankOne ℂ F G).blockEntry22 = rankOne ℂ F.snd G.snd := by
   ext x; simp [rankOne_apply, WithLp.prod_inner_apply]
+
 private lemma pairAnnihilOp_congr_op {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {J : H ≃ₗᵢ⋆[ℂ] H} {A B : H →L[ℂ] H} (hA : A.IsHilbertSchmidt)
     (hB : B.IsHilbertSchmidt) (h : A = B) (Ψ : (numberOp (H := H)).domain) :
     pairAnnihilOp J A hA Ψ = pairAnnihilOp J B hB Ψ := by subst h; rfl
+
 private lemma pairCreateOp_congr_op {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {J : H ≃ₗᵢ⋆[ℂ] H} {A B : H →L[ℂ] H} (hA : A.IsHilbertSchmidt)
     (hB : B.IsHilbertSchmidt) (h : A = B) (Ψ : (numberOp (H := H)).domain) :
     pairCreateOp J A hA Ψ = pairCreateOp J B hB Ψ := by subst h; rfl
+
 private lemma dGammaBounded_congr_op {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {A B : H →L[ℂ] H} (h : A = B) (Ψ : (numberOp (H := H)).domain) :
     dGammaBounded A ⟨Ψ.1, numberOp_domain_le_dGammaBounded_domain A Ψ.2⟩ =

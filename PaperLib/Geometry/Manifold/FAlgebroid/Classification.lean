@@ -159,6 +159,7 @@ theorem lieAlgebroid_bracket_eq_of_eventuallyEq_right [FiniteDimensional ℝ E] 
   have hχp : χMap p = 1 := χ.eventuallyEq_one.eq_of_nhds
   rw [hχp, one_smul, hmvf, zero_apply, zero_smul, add_zero] at h1 h2
   rw [← h1, hχ_eq, h2]
+
 /-- Two-sided locality of a Lie algebroid bracket at `p`. -/
 theorem lieAlgebroid_bracket_eq_of_eventuallyEq [FiniteDimensional ℝ E] [T2Space M]
     (L : LieAlgebroid I F V) {p : M} {X X' Y Y' : Cₛ^∞⟮I; F, V⟯}
@@ -168,6 +169,7 @@ theorem lieAlgebroid_bracket_eq_of_eventuallyEq [FiniteDimensional ℝ E] [T2Spa
     _ = -(L.bracket Y' X p) := by rw [L.bracket_swap X Y']; rfl
     _ = -(L.bracket Y' X' p) := by rw [lieAlgebroid_bracket_eq_of_eventuallyEq_right L Y' hX]
     _ = L.bracket X' Y' p := by rw [L.bracket_swap Y' X']; simp
+
 /-- If `L.anchor p ≠ 0`, there exist `X₀` and `f₀` with `L.anchorDeriv X₀ f₀ p ≠ 0`. -/
 theorem lieAlgebroid_exists_anchorDeriv_ne_zero [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] (L : LieAlgebroid I F V) {p : M} (hρ : L.anchor p ≠ 0) :
@@ -179,6 +181,7 @@ theorem lieAlgebroid_exists_anchorDeriv_ne_zero [FiniteDimensional ℝ E] [T2Spa
   refine hv (tangentToPointDerivation_injective p ?_); ext (f : C^∞⟮I, M; ℝ⟯)
   rw [tangentToPointDerivation_apply, tangentToPointDerivation_apply, map_zero]
   simpa [LieAlgebroid.anchorDeriv_apply, hsv] using h f
+
 /-- Wronskian formula `[f • e, g • e] = (f * W(g) - g * W(f)) • e` for `W = L.anchorField e`. -/
 theorem lieAlgebroid_bracket_smul_smul_self (L : LieAlgebroid I F V) (e : Cₛ^∞⟮I; F, V⟯)
     (f g : C^∞⟮I, M; ℝ⟯) : L.bracket (f • e) (g • e) = (f * vectorFieldDerivation
@@ -196,23 +199,28 @@ variable [IsManifold I ∞ M]
 /-- The pointwise normalizing linear form `v ↦ (a_V(X₀)(f₀)(x))⁻¹ • df₀_x(a_V(v))` on `V x`. -/
 def rankOneForm (A : FAlgebroid I F V) (X₀ : Cₛ^∞⟮I; F, V⟯) (f₀ : C^∞⟮I, M; ℝ⟯) (x : M) :
     V x →L[ℝ] ℝ := (A.anchorDeriv X₀ f₀ x)⁻¹ • (mvfderiv I f₀ x).comp (A.anchor x)
+
 /-- Definitional unfolding of `FAlgebroid.rankOneForm`. -/
 theorem rankOneForm_def (A : FAlgebroid I F V) (X₀ : Cₛ^∞⟮I; F, V⟯) (f₀ : C^∞⟮I, M; ℝ⟯) (x : M) :
     A.rankOneForm X₀ f₀ x = (A.anchorDeriv X₀ f₀ x)⁻¹ • (mvfderiv I f₀ x).comp (A.anchor x) := (rfl)
+
 /-- Evaluation formula for `FAlgebroid.rankOneForm`. -/
 @[simp] theorem rankOneForm_apply (A : FAlgebroid I F V) (X₀ : Cₛ^∞⟮I; F, V⟯)
     (f₀ : C^∞⟮I, M; ℝ⟯) (x : M) (v : V x) :
     A.rankOneForm X₀ f₀ x v = (A.anchorDeriv X₀ f₀ x)⁻¹ * mvfderiv I f₀ x (A.anchor x v) := by
   rw [rankOneForm_def]; rfl
+
 /-- Evaluation of `FAlgebroid.rankOneForm` on a smooth section `Y`. -/
 theorem rankOneForm_apply_section (A : FAlgebroid I F V) (X₀ : Cₛ^∞⟮I; F, V⟯)
     (f₀ : C^∞⟮I, M; ℝ⟯) (x : M) (Y : Cₛ^∞⟮I; F, V⟯) :
     A.rankOneForm X₀ f₀ x (Y x) = (A.anchorDeriv X₀ f₀ x)⁻¹ * A.anchorDeriv Y f₀ x := by
   simp [LieAlgebroid.anchorDeriv_apply]
+
 /-- Normalization `A.rankOneForm X₀ f₀ x (X₀ x) = 1` wherever `a_V(X₀)(f₀)(x) ≠ 0`. -/
 theorem rankOneForm_self (A : FAlgebroid I F V) {X₀ : Cₛ^∞⟮I; F, V⟯} {f₀ : C^∞⟮I, M; ℝ⟯}
     {x : M} (hx : A.anchorDeriv X₀ f₀ x ≠ 0) : A.rankOneForm X₀ f₀ x (X₀ x) = 1 := by
   rw [rankOneForm_apply_section, inv_mul_cancel₀ hx]
+
 /-- Pointwise rank-one product factorization `(Z · Y)(x) = (φ_x(Z(x)) * φ_x(Y(x))) • u(x)`. -/
 theorem IsTransposed.mul_eq_rankOneForm_smul {A : FAlgebroid I F V} (hA : A.IsTransposed)
     {X₀ : Cₛ^∞⟮I; F, V⟯} {f₀ : C^∞⟮I, M; ℝ⟯} {x : M} (hx : A.anchorDeriv X₀ f₀ x ≠ 0)
@@ -224,6 +232,7 @@ theorem IsTransposed.mul_eq_rankOneForm_smul {A : FAlgebroid I F V} (hA : A.IsTr
         (fun W : Cₛ^∞⟮I; F, V⟯ ↦ (A.anchorDeriv X₀ f₀ x)⁻¹ • W x)
         (hA.anchorDeriv_smul_mul X₀ S T f₀)
   rw [step Y Z, A.mul_comm Z X₀, step Z X₀, smul_smul, mul_comm]
+
 /-- Fiberwise rank-one product factorization for `A.bundleMul`. -/
 theorem IsTransposed.bundleMul_eq_rankOneForm_smul [FiniteDimensional ℝ E] [T2Space M]
     [FiniteDimensional ℝ F] [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
@@ -236,6 +245,7 @@ theorem IsTransposed.bundleMul_eq_rankOneForm_smul [FiniteDimensional ℝ E] [T2
   have h := hA.mul_eq_rankOneForm_smul hx ⟨sv, hsv⟩ ⟨sw, hsw⟩
   rw [← A.toCommAssocAlgebroid.bundleMul_apply ⟨sw, hsw⟩ ⟨sv, hsv⟩ x] at h
   simpa only [ContMDiffSection.coeFn_mk, hswx, hsvx] using h
+
 /-- Anchor-derivation rank-one factorization when `a_V(X₀)(f₀)(x) ≠ 0` and `(X₀ · X₀)(x) ≠ 0`. -/
 theorem IsTransposed.anchorDeriv_eq_rankOneForm_mul {A : FAlgebroid I F V} (hA : A.IsTransposed)
     {X₀ : Cₛ^∞⟮I; F, V⟯} {f₀ : C^∞⟮I, M; ℝ⟯} {x : M} (hx : A.anchorDeriv X₀ f₀ x ≠ 0)
@@ -245,6 +255,7 @@ theorem IsTransposed.anchorDeriv_eq_rankOneForm_mul {A : FAlgebroid I F V} (hA :
   simp only [ContMDiffSection.smul_apply] at h
   rw [hA.mul_eq_rankOneForm_smul hx X X₀, A.rankOneForm_self hx, one_mul, smul_smul, mul_comm] at h
   exact sub_eq_zero.1 ((smul_eq_zero.1 (by rw [sub_smul, h, sub_self])).resolve_right hu)
+
 /-- Fiberwise anchor rank-one factorization `a_{V, x}(v) = φ_x(v) • a_V(X₀)(x)`. -/
 theorem IsTransposed.anchor_eq_rankOneForm_smul [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] {A : FAlgebroid I F V} (hA : A.IsTransposed)
@@ -256,12 +267,14 @@ theorem IsTransposed.anchor_eq_rankOneForm_smul [FiniteDimensional ℝ E] [T2Spa
   rw [tangentToPointDerivation_apply, tangentToPointDerivation_apply, map_smul, smul_eq_mul]
   simpa only [LieAlgebroid.anchorDeriv_apply, LieAlgebroid.anchorField_apply,
     ContMDiffSection.coeFn_mk, hsx] using hA.anchorDeriv_eq_rankOneForm_mul hx hu ⟨s, hs⟩ f
+
 /-- Rescaling formula for `X₀ · X₀` under changing the normalizing section. -/
 theorem IsTransposed.mul_rescale {A : FAlgebroid I F V} (hA : A.IsTransposed)
     {X₀ : Cₛ^∞⟮I; F, V⟯} {f₀ : C^∞⟮I, M; ℝ⟯} {x : M} (hx : A.anchorDeriv X₀ f₀ x ≠ 0)
     (X₀' : Cₛ^∞⟮I; F, V⟯) :
     A.mul X₀' X₀' x = (A.rankOneForm X₀ f₀ x (X₀' x) ^ 2) • A.mul X₀ X₀ x := by
   rw [hA.mul_eq_rankOneForm_smul hx X₀' X₀', sq]
+
 /-- Rescaling formula for `a_V(X₀)` under changing the normalizing section. -/
 theorem IsTransposed.anchorField_rescale [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] {A : FAlgebroid I F V} (hA : A.IsTransposed)
@@ -269,6 +282,7 @@ theorem IsTransposed.anchorField_rescale [FiniteDimensional ℝ E] [T2Space M]
     (hu : A.mul X₀ X₀ x ≠ 0) (X₀' : Cₛ^∞⟮I; F, V⟯) :
     A.anchorField X₀' x = A.rankOneForm X₀ f₀ x (X₀' x) • A.anchorField X₀ x := by
   rw [LieAlgebroid.anchorField_apply]; exact hA.anchor_eq_rankOneForm_smul hx hu (X₀' x)
+
 /-- Local rank-one product and anchor factorization around `p` with `a_{V, p} ≠ 0`. -/
 theorem IsTransposed.exists_local_rankOne_factorization [FiniteDimensional ℝ E] [T2Space M]
     [FiniteDimensional ℝ F] [ContMDiffVectorBundle ∞ F V I] {A : FAlgebroid I F V}
@@ -410,6 +424,7 @@ theorem IsTransposed.rankOneForm_mul_self_ne_zero {A : FAlgebroid I F V} (hA : A
     (hu : A.mul X₀ X₀ p ≠ 0) : A.rankOneForm X₀ f₀ p (A.mul X₀ X₀ p) ≠ 0 := fun h0 ↦ by
   have h := hA.rankOne_collinear_at hp₀ hu X₀
   rw [h0, zero_smul, A.rankOneForm_self hp₀, one_smul] at h; exact hu h.symm
+
 /-- When `a_V(X₀)(f₀)(p) ≠ 0` and `(X₀ · X₀)(p) ≠ 0`, every `v : V p` equals `φ_p(v) • X₀(p)`. -/
 theorem IsTransposed.eq_rankOneForm_smul_of_mul_self_ne_zero {A : FAlgebroid I F V}
     (hA : A.IsTransposed) {X₀ : Cₛ^∞⟮I; F, V⟯} {f₀ : C^∞⟮I, M; ℝ⟯} {p : M}
@@ -426,6 +441,7 @@ theorem IsTransposed.eq_rankOneForm_smul_of_mul_self_ne_zero {A : FAlgebroid I F
   have h0 := congrArg (fun w : V p ↦ (φ p (A.mul X₀ X₀ p))⁻¹ • w) h1'
   rwa [smul_smul, smul_smul, inv_mul_cancel₀ hφu, one_smul, mul_comm (φ p v), ← mul_assoc,
     inv_mul_cancel₀ hφu, one_mul] at h0
+
 /-- **Rank-one theorem (fiber form)**: `a_{V, p} ≠ 0` and `mul ≠ 0` at `p` give `finrank = 1`. -/
 theorem IsTransposed.finrank_fiber_eq_one {A : FAlgebroid I F V} (hA : A.IsTransposed) {p : M}
     (hρ : A.anchor p ≠ 0) (hmul : ∃ Y Z : Cₛ^∞⟮I; F, V⟯, A.mul Z Y p ≠ 0) :
@@ -438,6 +454,7 @@ theorem IsTransposed.finrank_fiber_eq_one {A : FAlgebroid I F V} (hA : A.IsTrans
     simpa [h0] using hA.eq_rankOneForm_smul_of_mul_self_ne_zero hp₀ hu (A.mul X₀ X₀ p)
   exact finrank_eq_one (X₀ p) hX₀p fun v ↦
     ⟨A.rankOneForm X₀ f₀ p v, (hA.eq_rankOneForm_smul_of_mul_self_ne_zero hp₀ hu v).symm⟩
+
 /-- **Rank-one theorem (model fiber form)**: `Module.finrank ℝ F = 1`. -/
 theorem IsTransposed.finrank_model_eq_one {A : FAlgebroid I F V} (hA : A.IsTransposed) {p : M}
     (hρ : A.anchor p ≠ 0) (hmul : ∃ Y Z : Cₛ^∞⟮I; F, V⟯, A.mul Z Y p ≠ 0) :
@@ -445,6 +462,7 @@ theorem IsTransposed.finrank_model_eq_one {A : FAlgebroid I F V} (hA : A.IsTrans
   ((trivializationAt F V p).continuousLinearEquivAt ℝ p
     (mem_baseSet_trivializationAt F V p)).toLinearEquiv.finrank_eq.symm.trans
       (hA.finrank_fiber_eq_one hρ hmul)
+
 /-- **Rank-one theorem (`bundleMul` form)**: `a_{V, p} ≠ 0`, `bundleMul p ≠ 0` give rank `1`. -/
 theorem IsTransposed.finrank_fiber_eq_one_of_bundleMul_ne_zero [FiniteDimensional ℝ F]
     [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)] {A : FAlgebroid I F V}
@@ -463,9 +481,11 @@ variable (I M) in
 /-- The constant unit section `1` of the trivial line bundle `Bundle.Trivial M ℝ`. -/
 def lineBundleIdentity : Cₛ^∞⟮I; ℝ, Bundle.Trivial M ℝ⟯ :=
   LieAlgebroid.trivialLineEquiv (I := I) (N := M) 1
+
 /-- Definitional unfolding of `FAlgebroid.lineBundleIdentity`. -/
 theorem lineBundleIdentity_def :
     lineBundleIdentity I M = LieAlgebroid.trivialLineEquiv (I := I) (N := M) 1 := (rfl)
+
 /-- Pointwise evaluation of `FAlgebroid.lineBundleIdentity`. -/
 @[simp] theorem lineBundleIdentity_apply (x : M) : lineBundleIdentity I M x = (1 : ℝ) := by
   simp [lineBundleIdentity_def]
@@ -540,17 +560,20 @@ private theorem lineBundleModel_hertling (W : Cₛ^∞⟮I; E, (TangentSpace I :
 def lineBundleModel (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     FAlgebroid I ℝ (Bundle.Trivial M ℝ) :=
   ofTransposed (trivialLineLieAlgebroid W) trivialLineCommAssoc (lineBundleModel_hertling W)
+
 /-- Anchor evaluation formula for `FAlgebroid.lineBundleModel`. -/
 @[simp] theorem lineBundleModel_anchor_apply (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (x : M) (c : ℝ) : (lineBundleModel W).anchor x c = c • W x :=
   congrArg (fun L : LieAlgebroid I ℝ (Bundle.Trivial M ℝ) ↦ L.anchor x c)
     (ofTransposed_toLieAlgebroid (trivialLineLieAlgebroid W) trivialLineCommAssoc _)
+
 /-- Anchor vector field formula for `FAlgebroid.lineBundleModel`. -/
 @[simp] theorem lineBundleModel_anchorField (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X : Cₛ^∞⟮I; ℝ, Bundle.Trivial M ℝ⟯) : (lineBundleModel W).anchorField X =
       (LieAlgebroid.trivialLineEquiv (I := I) (N := M)).symm X • W := by
   ext x; rw [LieAlgebroid.anchorField_apply, lineBundleModel_anchor_apply,
     ContMDiffSection.smul_apply, LieAlgebroid.trivialLineEquiv_symm_apply]
+
 /-- Multiplication evaluation formula for `FAlgebroid.lineBundleModel`. -/
 @[simp] theorem lineBundleModel_mul_apply (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X Y : Cₛ^∞⟮I; ℝ, Bundle.Trivial M ℝ⟯) (x : M) :
@@ -558,6 +581,7 @@ def lineBundleModel (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
   (congrArg (fun C : CommAssocAlgebroid I ℝ (Bundle.Trivial M ℝ) ↦ C.mul X Y x)
     (ofTransposed_toCommAssocAlgebroid (trivialLineLieAlgebroid W) trivialLineCommAssoc
       (lineBundleModel_hertling W))).trans (by simp [trivialLineCommAssoc])
+
 /-- Anchor multiplicativity on the line bundle: `a_V(X · Y) = (f * g) • W`. -/
 theorem lineBundleModel_anchorField_mul (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X Y : Cₛ^∞⟮I; ℝ, Bundle.Trivial M ℝ⟯) :
@@ -565,6 +589,7 @@ theorem lineBundleModel_anchorField_mul (W : Cₛ^∞⟮I; E, (TangentSpace I : 
       ((LieAlgebroid.trivialLineEquiv (I := I) (N := M)).symm X *
         (LieAlgebroid.trivialLineEquiv (I := I) (N := M)).symm Y) • W := by
   ext x; simp [ContMDiffSection.smul_apply]
+
 /-- Bracket evaluation formula for `FAlgebroid.lineBundleModel`. -/
 @[simp] theorem lineBundleModel_bracket_apply (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯)
     (X Y : Cₛ^∞⟮I; ℝ, Bundle.Trivial M ℝ⟯) (x : M) :
@@ -576,13 +601,16 @@ theorem lineBundleModel_anchorField_mul (W : Cₛ^∞⟮I; E, (TangentSpace I : 
   (congrArg (fun L : LieAlgebroid I ℝ (Bundle.Trivial M ℝ) ↦ L.bracket X Y x)
     (ofTransposed_toLieAlgebroid (trivialLineLieAlgebroid W) trivialLineCommAssoc
       (lineBundleModel_hertling W))).trans (by simp [trivialLineLieAlgebroid])
+
 /-- Every canonical line-bundle model `FAlgebroid.lineBundleModel W` is transposed. -/
 theorem lineBundleModel_isTransposed (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     (lineBundleModel W).IsTransposed := ofTransposed_isTransposed _ _ _
+
 /-- `FAlgebroid.lineBundleIdentity I M` is an identity section of `FAlgebroid.lineBundleModel W`. -/
 theorem lineBundleModel_isIdentitySection (W : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
     (lineBundleModel W).IsIdentitySection (lineBundleIdentity I M) :=
   ((lineBundleModel W).isIdentitySection_iff (lineBundleIdentity I M)).2 fun _ ↦ by ext x; simp
+
 /-- Local Wronskian normal form around `p` where `a_{V, p} ≠ 0` and `mul ≠ 0`. -/
 theorem IsTransposed.exists_local_wronskian_model [FiniteDimensional ℝ E] [T2Space M]
     [ContMDiffVectorBundle ∞ F V I] {A : FAlgebroid I F V} (hA : A.IsTransposed) {p : M}
@@ -655,6 +683,7 @@ theorem IsIdentitySection.ne_zero_at [Nontrivial F] {C : CommAssocAlgebroid I F 
   obtain ⟨s, hs, hsx⟩ := FiberBundle.exists_contMDiff_section_eq I F ∞ v
   have hmul : C.mul e ⟨s, hs⟩ x = 0 := C.mul_apply_eq_zero_of_left hex
   rw [he.mul_left ⟨s, hs⟩] at hmul; exact hv (by simpa [hsx] using hmul)
+
 omit [T2Space M] [FiniteDimensional ℝ F] in
 private theorem existsUnique_smul_eq_at (hr : Module.finrank ℝ F = 1) {x : M} {u : V x}
     (hu : u ≠ 0) (v : V x) : ∃! c : ℝ, c • u = v := by
@@ -663,6 +692,7 @@ private theorem existsUnique_smul_eq_at (hr : Module.finrank ℝ F = 1) {x : M} 
   have ⟨a, ha⟩ := (finrank_eq_one_iff_of_ne_zero' u hu).1 hdim v
   exact ⟨a, ha, fun c hc ↦
     sub_eq_zero.1 ((smul_eq_zero.1 (by rw [sub_smul, hc, ha, sub_self])).resolve_right hu)⟩
+
 /-- On a rank-`1` bundle, a global identity `e` gives `C^∞(M, ℝ) ≃ₗ[C^∞(M, ℝ)] Γ(V)`. -/
 def IsIdentitySection.rankOneSectionEquiv {C : CommAssocAlgebroid I F V} {e : Cₛ^∞⟮I; F, V⟯}
     (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
@@ -699,19 +729,23 @@ def IsIdentitySection.rankOneSectionEquiv {C : CommAssocAlgebroid I F V} {e : C�
       ext x; change (invFn Y • e) x = Y x; rw [ContMDiffSection.smul_apply]; exact hcoeff Y x
     map_add' := fun f g ↦ add_smul f g e
     map_smul' := fun _ _ ↦ by simp only [RingHom.id_apply, smul_eq_mul, mul_smul] }
+
 /-- Evaluation formula for `CommAssocAlgebroid.IsIdentitySection.rankOneSectionEquiv`. -/
 @[simp] theorem IsIdentitySection.rankOneSectionEquiv_apply {C : CommAssocAlgebroid I F V}
     {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1)
     (f : C^∞⟮I, M; ℝ⟯) : he.rankOneSectionEquiv hr f = f • e := (rfl)
+
 /-- `rankOneSectionEquiv` sends `1` to the identity section `e`. -/
 theorem IsIdentitySection.rankOneSectionEquiv_one {C : CommAssocAlgebroid I F V}
     {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
     he.rankOneSectionEquiv hr 1 = e := by rw [rankOneSectionEquiv_apply, one_smul]
+
 /-- Pointwise reconstruction `((he.rankOneSectionEquiv hr).symm s) • e = s`. -/
 theorem IsIdentitySection.rankOneSectionEquiv_symm_smul {C : CommAssocAlgebroid I F V}
     {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1)
     (s : Cₛ^∞⟮I; F, V⟯) : (he.rankOneSectionEquiv hr).symm s • e = s := by
   simpa only [rankOneSectionEquiv_apply] using (he.rankOneSectionEquiv hr).apply_symm_apply s
+
 /-- `(he.rankOneSectionEquiv hr).symm` sends the identity section `e` to `1`. -/
 @[simp] theorem IsIdentitySection.rankOneSectionEquiv_symm_self
     {C : CommAssocAlgebroid I F V} {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e)
@@ -719,17 +753,20 @@ theorem IsIdentitySection.rankOneSectionEquiv_symm_smul {C : CommAssocAlgebroid 
     (he.rankOneSectionEquiv hr).symm e = 1 := by
   simpa only [rankOneSectionEquiv_one] using
     (he.rankOneSectionEquiv hr).symm_apply_apply (1 : C^∞⟮I, M; ℝ⟯)
+
 /-- Inverse evaluation on multiples of `e`: `(he.rankOneSectionEquiv hr).symm (f • e) = f`. -/
 theorem IsIdentitySection.rankOneSectionEquiv_symm_apply_smul
     {C : CommAssocAlgebroid I F V} {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e)
     (hr : Module.finrank ℝ F = 1) (f : C^∞⟮I, M; ℝ⟯) :
     (he.rankOneSectionEquiv hr).symm (f • e) = f := (he.rankOneSectionEquiv hr).symm_apply_apply f
+
 /-- `rankOneSectionEquiv` intertwines pointwise function multiplication with `C.mul`. -/
 theorem IsIdentitySection.rankOneSectionEquiv_mul {C : CommAssocAlgebroid I F V}
     {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1)
     (f g : C^∞⟮I, M; ℝ⟯) : C.mul (he.rankOneSectionEquiv hr f) (he.rankOneSectionEquiv hr g) =
       he.rankOneSectionEquiv hr (f * g) := by
   simp only [rankOneSectionEquiv_apply, C.mul_smul_left, C.mul_smul_right, he.mul_left, smul_smul]
+
 /-- The inverse of `rankOneSectionEquiv` is multiplicative for `C.mul`. -/
 theorem IsIdentitySection.rankOneSectionEquiv_symm_mul {C : CommAssocAlgebroid I F V}
     {e : Cₛ^∞⟮I; F, V⟯} (he : C.IsIdentitySection e) (hr : Module.finrank ℝ F = 1)
@@ -760,6 +797,7 @@ theorem IsTransposed.anchor_eq_zero_of_two_le_finrank {A : FAlgebroid I F V} (hA
   ext x v; by_contra h
   have h1 := hA.finrank_model_eq_one (p := x) (fun h0 ↦ h (by simp [h0]))
     ⟨e, e, by rw [he.mul_left]; exact he.ne_zero_at x⟩; omega
+
 /-- In rank `≥ 2`, `A` equals `zeroAnchorTransposed` of `A.derivationAtIdentity e`. -/
 theorem IsTransposed.eq_zeroAnchorTransposed_of_two_le_finrank {A : FAlgebroid I F V}
     (hA : A.IsTransposed) {e : Cₛ^∞⟮I; F, V⟯} (he : A.IsIdentitySection e)
@@ -768,6 +806,7 @@ theorem IsTransposed.eq_zeroAnchorTransposed_of_two_le_finrank {A : FAlgebroid I
       (A.isSectionDerivation_derivationAtIdentity hA he
         (hA.anchor_eq_zero_of_two_le_finrank he hr)) :=
   A.eq_zeroAnchorTransposed_derivationAtIdentity hA he (hA.anchor_eq_zero_of_two_le_finrank he hr)
+
 /-- In rank `≥ 2`, `A.derivationAtIdentityBundleHom` realizes `Y ↦ [e, Y]` fiberwise. -/
 theorem IsTransposed.bracket_identity_eq_derivationAtIdentityBundleHom
     [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)] {A : FAlgebroid I F V}
@@ -775,6 +814,7 @@ theorem IsTransposed.bracket_identity_eq_derivationAtIdentityBundleHom
     (hr : 2 ≤ Module.finrank ℝ F) (Y : Cₛ^∞⟮I; F, V⟯) (x : M) : A.bracket e Y x =
       A.derivationAtIdentityBundleHom e (hA.anchor_eq_zero_of_two_le_finrank he hr) x (Y x) :=
   (A.derivationAtIdentityBundleHom_apply e (hA.anchor_eq_zero_of_two_le_finrank he hr) Y x).symm
+
 /-- Every unital `F`-algebroid of rank `1` is automatically transposed. -/
 theorem isTransposed_of_finrank_eq_one (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) : A.IsTransposed :=
@@ -792,6 +832,7 @@ theorem isTransposed_of_finrank_eq_one (A : FAlgebroid I F V) {e : Cₛ^∞⟮I;
       he.rankOneSectionEquiv_symm_apply_smul, he.rankOneSectionEquiv_symm_apply_smul,
       two_smul, ← add_smul, ← add_smul]
     exact congrArg (· • e) (wronskian_transposed_scalar D (eqv.symm X) (eqv.symm Y) (eqv.symm Z))
+
 /-- The `ℝ`-bilinear bracket on `C^∞(M, ℝ)` transported from `A.bracket` across `f ↦ f • e`. -/
 def rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
@@ -805,11 +846,13 @@ def rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (fun c f g ↦ by
       rw [show (c • g) • e = c • (g • e) by ext x; simp [smul_smul], map_smul,
         LinearMapClass.map_smul_of_tower (he.rankOneSectionEquiv hr).symm c])
+
 /-- Definitional unfolding of `FAlgebroid.rankOneFunctionBracket`. -/
 theorem rankOneFunctionBracket_def (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) (f g : C^∞⟮I, M; ℝ⟯) :
     A.rankOneFunctionBracket he hr f g =
       (he.rankOneSectionEquiv hr).symm (A.bracket (f • e) (g • e)) := (rfl)
+
 /-- Evaluation formula for `FAlgebroid.rankOneFunctionBracket`. -/
 @[simp] theorem rankOneFunctionBracket_apply (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) (f g : C^∞⟮I, M; ℝ⟯) :
@@ -817,23 +860,27 @@ theorem rankOneFunctionBracket_def (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, 
       g * vectorFieldDerivation (A.anchorField e) f := by
   rw [rankOneFunctionBracket_def, lieAlgebroid_bracket_smul_smul_self A.toLieAlgebroid e f g,
     he.rankOneSectionEquiv_symm_apply_smul]
+
 /-- **Jacobi identification**: `rankOneFunctionBracket` equals `jacobiOfBiderivationReeb 0 D`. -/
 theorem rankOneFunctionBracket_eq_jacobiOfBiderivationReeb (A : FAlgebroid I F V)
     {e : Cₛ^∞⟮I; F, V⟯} (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
     A.rankOneFunctionBracket he hr =
       LinearMap.jacobiOfBiderivationReeb 0 (vectorFieldDerivation (A.anchorField e)) := by
   ext f g; simp
+
 /-- The transported function bracket is an algebraic Kirillov–Lichnerowicz Jacobi bracket. -/
 theorem isJacobiBracket_rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
     (A.rankOneFunctionBracket he hr).IsJacobiBracket := by
   rw [A.rankOneFunctionBracket_eq_jacobiOfBiderivationReeb he hr]
   exact isJacobiBracket_wronskian (A.anchorField e)
+
 /-- The Lichnerowicz biderivation part of `A.rankOneFunctionBracket he hr` vanishes. -/
 theorem biderivationPart_rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
     (A.isJacobiBracket_rankOneFunctionBracket he hr).biderivationPart = 0 := by
   ext f g; simp [LinearMap.IsJacobiBracket.biderivationPart_apply, Derivation.map_one_eq_zero]
+
 /-- The Lichnerowicz Reeb derivation is `vectorFieldDerivation (A.anchorField e)`. -/
 theorem reebDerivation_rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^∞⟮I; F, V⟯}
     (he : A.IsIdentitySection e) (hr : Module.finrank ℝ F = 1) :
@@ -841,6 +888,7 @@ theorem reebDerivation_rankOneFunctionBracket (A : FAlgebroid I F V) {e : Cₛ^�
       vectorFieldDerivation (A.anchorField e) := by
   ext f; simp only [LinearMap.IsJacobiBracket.reebDerivation_apply, rankOneFunctionBracket_apply,
     one_mul, Derivation.map_one_eq_zero, mul_zero, sub_zero]
+
 /-- **Global unital dichotomy**: either rank `≥ 2` with zero anchor or rank `1` Wronskian. -/
 theorem IsTransposed.unital_dichotomy {A : FAlgebroid I F V} (hA : A.IsTransposed)
     {e : Cₛ^∞⟮I; F, V⟯} (he : A.IsIdentitySection e) (hpos : 1 ≤ Module.finrank ℝ F) :
@@ -875,6 +923,7 @@ theorem tangentFAlgebroid_isTransposed_of_finrank_eq_zero (FM : FManifold I M)
       x).continuousLinearEquivAt ℝ x
         (mem_baseSet_trivializationAt E (TangentSpace I) x)).toEquiv.subsingleton
     exact Subsingleton.elim _ _
+
 /-- **Tangent `F`-manifold characterization (`dim M ≤ 1`)**: transposed iff `finrank ℝ E ≤ 1`. -/
 theorem isTransposed_tangentFAlgebroid_iff_le_one [T2Space M] [Nonempty M] (FM : FManifold I M)
     {e : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} (he : FM.IsIdentitySection e) :
@@ -898,12 +947,14 @@ theorem isTransposed_tangentFAlgebroid_iff_le_one [T2Space M] [Nonempty M] (FM :
   · by_cases h0 : Module.finrank ℝ E = 0
     · exact FM.tangentFAlgebroid_isTransposed_of_finrank_eq_zero h0
     · exact FM.tangentFAlgebroid.isTransposed_of_finrank_eq_one he' (by omega)
+
 /-- **Tangent `F`-manifold characterization (`dim M ≥ 1`)**: transposed iff `finrank ℝ E = 1`. -/
 theorem isTransposed_tangentFAlgebroid_iff [T2Space M] [Nonempty M] (FM : FManifold I M)
     {e : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯} (he : FM.IsIdentitySection e)
     (hdim : 1 ≤ Module.finrank ℝ E) :
     FM.tangentFAlgebroid.IsTransposed ↔ Module.finrank ℝ E = 1 := by
   rw [FM.isTransposed_tangentFAlgebroid_iff_le_one he]; omega
+
 /-- **Tangent `F`-manifold characterization (`[Nontrivial E]` form)**. -/
 theorem isTransposed_tangentFAlgebroid_iff_of_nontrivial [T2Space M] [Nonempty M] [Nontrivial E]
     (FM : FManifold I M) {e : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯}
@@ -930,14 +981,19 @@ private def realLineCoord : Vℝ →ₗ[Cℝ] Cℝ where
   map_add' _ _ := by ext x; rfl
   map_smul' f X := ContMDiffMap.ext fun x ↦ by
     change ((f • X) x : TangentSpace IR x) = f x • X x; exact ContMDiffSection.smul_apply f X x
+
 /-- The constant coordinate vector field `∂_u` on `ℝ`. -/
 def realLineIdentity : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ, (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _)⟯ :=
   ⟨fun _ ↦ (1 : ℝ), contMDiff_vectorSpace_iff_contDiff.2 contDiff_const⟩
+
 /-- Pointwise evaluation of `FManifold.realLineIdentity`. -/
 @[simp] theorem realLineIdentity_apply (x : ℝ) : realLineIdentity x = (1 : ℝ) := (rfl)
+
 @[simp] private theorem realLineCoord_apply (X : Vℝ) (x : ℝ) : realLineCoord X x = (X x : ℝ) :=
   (rfl)
+
 @[simp] private theorem realLineCoord_identity : realLineCoord realLineIdentity = 1 := by ext x; rfl
+
 private theorem realLineCoord_injective : Function.Injective realLineCoord :=
   fun _ _ h ↦ by ext x; exact congrArg (fun f : Cℝ ↦ f x) h
 
@@ -973,21 +1029,25 @@ def realLine : FManifold 𝓘(ℝ, ℝ) ℝ where
         simp only [map_smul, realLineCoord_identity, smul_eq_mul, mul_one, two_smul, ← add_smul]
         exact congrArg (· • realLineIdentity) (FAlgebroid.wronskian_transposed_scalar D
           (realLineCoord X) (realLineCoord Y) (realLineCoord Z))).hertlingManin
+
 /-- Pointwise evaluation of multiplication in `FManifold.realLine`. -/
 @[simp] theorem realLine_mul_apply
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ); ℝ, (TangentSpace 𝓘(ℝ, ℝ) : ℝ → Type _)⟯) (x : ℝ) :
     realLine.mul X Y x = @HMul.hMul ℝ ℝ ℝ _ (X x) (Y x) := by
   change realLineCoord (realLineCommAssoc.mul X Y) x = _
   simp [realLineCommAssoc]
+
 /-- `FManifold.realLineIdentity` is an identity vector field of `FManifold.realLine`. -/
 theorem realLineIdentity_isIdentity : realLine.IsIdentitySection realLineIdentity :=
   (realLine.isIdentitySection_iff realLineIdentity).2 fun X ↦ realLineCoord_injective <| by
     change realLineCoord (realLineCommAssoc.mul realLineIdentity X) = realLineCoord X
     simp [realLineCommAssoc]
+
 /-- `FManifold.realLine` has a transposed tangent `F`-algebroid. -/
 theorem realLine_tangentFAlgebroid_isTransposed : realLine.tangentFAlgebroid.IsTransposed :=
   (realLine.isTransposed_tangentFAlgebroid_iff_of_nontrivial realLineIdentity_isIdentity).2
     (Module.finrank_self ℝ)
+
 /-- The tangent `F`-algebroid of `FManifold.realLine` has a nonvanishing Wronskian bracket. -/
 theorem realLine_tangentFAlgebroid_bracket_ne_zero :
     realLine.tangentFAlgebroid.bracket ≠ 0 := fun h0 ↦ by
@@ -1013,6 +1073,7 @@ theorem realLine_tangentFAlgebroid_bracket_ne_zero :
 private def realPlanePair (f g : CP) : VP :=
   ⟨fun p ↦ (f p, g p), contMDiff_vectorSpace_iff_contDiff.2
     ((contMDiff_iff_contDiff.1 f.contMDiff).prodMk (contMDiff_iff_contDiff.1 g.contMDiff))⟩
+
 private def realPlaneProj (pr : Plane →L[ℝ] ℝ) : VP →ₗ[CP] CP where
   toFun X := ⟨fun p ↦ pr (X p),
     contMDiff_iff_contDiff.2 (pr.contDiff.comp (contMDiff_vectorSpace_iff_contDiff.1 X.contMDiff))⟩
@@ -1020,12 +1081,17 @@ private def realPlaneProj (pr : Plane →L[ℝ] ℝ) : VP →ₗ[CP] CP where
   map_smul' f X := ContMDiffMap.ext fun p ↦ by
     have hsm : ((f • X) p : Plane) = f p • (X p : Plane) := ContMDiffSection.smul_apply f X p
     exact congrArg pr hsm |>.trans (pr.map_smul (f p) (X p : Plane))
+
 private abbrev realPlaneFst := realPlaneProj (ContinuousLinearMap.fst ℝ ℝ ℝ)
+
 private abbrev realPlaneSnd := realPlaneProj (ContinuousLinearMap.snd ℝ ℝ ℝ)
+
 @[simp] private theorem realPlaneFst_pair (f g : CP) : realPlaneFst (realPlanePair f g) = f := by
   ext p; rfl
+
 @[simp] private theorem realPlaneSnd_pair (f g : CP) : realPlaneSnd (realPlanePair f g) = g := by
   ext p; rfl
+
 private theorem realPlane_ext {X Y : VP} (h1 : realPlaneFst X = realPlaneFst Y)
     (h2 : realPlaneSnd X = realPlaneSnd Y) : X = Y :=
   ContMDiffSection.ext fun p ↦ Prod.ext (congrArg (· p) h1) (congrArg (· p) h2)
@@ -1046,13 +1112,18 @@ private def realPlaneCommAssoc :
 /-- The constant identity vector field `(1, 1)` of `FManifold.realPlane`. -/
 def realPlaneIdentity : Cₛ^∞⟮IPlane; Plane, (TangentSpace IPlane : Plane → Type _)⟯ :=
   realPlanePair 1 1
+
 /-- Pointwise evaluation of `FManifold.realPlaneIdentity`. -/
 @[simp] theorem realPlaneIdentity_apply (p : ℝ × ℝ) :
     realPlaneIdentity p = ((1 : ℝ), (1 : ℝ)) := (rfl)
+
 private def realPlaneE₁ : VP := realPlanePair 1 0
+
 private def realPlaneE₂ : VP := realPlanePair 0 1
+
 private abbrev realPlaneDeriv (E₀ : VP) :=
   vectorFieldDerivation ((LieAlgebroid.tangent IPlane Plane).anchorField E₀)
+
 private theorem realPlane_bracket_eq (A B : VP) :
     (LieAlgebroid.tangent IPlane Plane).bracket A B = realPlanePair
       (realPlaneFst A * realPlaneDeriv realPlaneE₁ (realPlaneFst B) +
@@ -1089,6 +1160,7 @@ def realPlane : FManifold IPlane Plane where
           realPlane_bracket_eq, realPlaneFst_pair, Derivation.leibniz, smul_eq_mul]; ring)
     (by simp only [map_sub, map_add, realPlaneCommAssoc, LinearMap.mk₂_apply,
           realPlane_bracket_eq, realPlaneSnd_pair, Derivation.leibniz, smul_eq_mul]; ring)
+
 /-- Pointwise evaluation of multiplication in `FManifold.realPlane`. -/
 @[simp] theorem realPlane_mul_apply
     (X Y : Cₛ^∞⟮𝓘(ℝ, ℝ × ℝ); ℝ × ℝ, (TangentSpace 𝓘(ℝ, ℝ × ℝ) : ℝ × ℝ → Type _)⟯)
@@ -1096,11 +1168,13 @@ def realPlane : FManifold IPlane Plane where
     realPlane.mul X Y p = (((X p).1 * (Y p).1, (X p).2 * (Y p).2) : ℝ × ℝ) := by
   change (realPlaneCommAssoc.mul X Y p : ℝ × ℝ) = _
   simp [realPlaneCommAssoc, realPlanePair]; rfl
+
 /-- `FManifold.realPlaneIdentity` is an identity vector field of `FManifold.realPlane`. -/
 theorem realPlaneIdentity_isIdentity : realPlane.IsIdentitySection realPlaneIdentity :=
   (realPlane.isIdentitySection_iff realPlaneIdentity).2 fun X ↦ realPlane_ext
     (by simp [realPlane, realPlaneCommAssoc, realPlaneIdentity])
     (by simp [realPlane, realPlaneCommAssoc, realPlaneIdentity])
+
 /-- The 2D semisimple `F`-manifold `FManifold.realPlane` is not transposed. -/
 theorem not_isTransposed_realPlane_tangentFAlgebroid :
     ¬ realPlane.tangentFAlgebroid.IsTransposed := by

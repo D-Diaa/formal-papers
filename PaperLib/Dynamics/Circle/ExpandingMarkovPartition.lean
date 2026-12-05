@@ -44,6 +44,7 @@ theorem isOpenEmbedding_domRestrict_of_injOn {f : X → Y} (hf : Continuous f)
     Topology.IsOpenEmbedding (U.domRestrict f) :=
   Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap (hf.comp continuous_subtype_val)
     (Set.injOn_iff_injective.mp hinj) (hopen.comp hU.isOpenEmbedding_subtypeVal.isOpenMap)
+
 /-- On an open set `W` where a continuous open map `f` is injective, `f` commutes with `interior`
 on every subset `S ⊆ W`. -/
 theorem interior_image_eq_image_interior_of_injOn {f : X → Y} (hf : Continuous f)
@@ -67,18 +68,23 @@ theorem IsExpandingOnBalls.isOpenEmbedding_domRestrict_ball {f : X → X} {ξ la
     Topology.IsOpenEmbedding ((Metric.ball x ξ).domRestrict f) :=
   isOpenEmbedding_domRestrict_of_injOn hf hopen Metric.isOpen_ball
     (Set.injOn_iff_injective.mpr (hexp.2.2.2 x).injective)
+
 /-- Uniform open-image covering radius of `f : X → X` at scale `ξ`, capped at `1` so the supremum
 is unconditionally bounded above: `sSup {δ ∈ [0, 1] | ∀ x, ball (f x) δ ⊆ f '' ball x ξ}`. -/
 noncomputable def uniformCoverRadius (f : X → X) (ξ : ℝ) : ℝ :=
   sSup {δ : ℝ | 0 ≤ δ ∧ δ ≤ 1 ∧ ∀ x : X, Metric.ball (f x) δ ⊆ f '' Metric.ball x ξ}
+
 lemma uniformCoverRadius_def (f : X → X) (ξ : ℝ) : uniformCoverRadius f ξ =
     sSup {δ : ℝ | 0 ≤ δ ∧ δ ≤ 1 ∧ ∀ x : X, Metric.ball (f x) δ ⊆ f '' Metric.ball x ξ} := rfl
+
 /-- The uniform covering radius is always nonnegative. -/
 theorem uniformCoverRadius_nonneg (f : X → X) (ξ : ℝ) : 0 ≤ uniformCoverRadius f ξ :=
   le_csSup ⟨1, fun _ hδ ↦ hδ.2.1⟩ ⟨le_rfl, zero_le_one, fun _ _ hy ↦ by simp at hy⟩
+
 /-- The uniform covering radius is always bounded above by `1`. -/
 theorem uniformCoverRadius_le_one (f : X → X) (ξ : ℝ) : uniformCoverRadius f ξ ≤ 1 :=
   csSup_le ⟨0, le_rfl, zero_le_one, fun _ _ hy ↦ by simp at hy⟩ fun _ hδ ↦ hδ.2.1
+
 /-- For every `x : X`, `Metric.ball (f x) (uniformCoverRadius f ξ) ⊆ f '' Metric.ball x ξ`. -/
 theorem ball_uniformCoverRadius_subset_image_ball (f : X → X) (ξ : ℝ) (x : X) :
     Metric.ball (f x) (uniformCoverRadius f ξ) ⊆ f '' Metric.ball x ξ := fun _ hy ↦ by
@@ -86,6 +92,7 @@ theorem ball_uniformCoverRadius_subset_image_ball (f : X → X) (ξ : ℝ) (x : 
   obtain ⟨_, hδ, hlt⟩ := exists_lt_of_lt_csSup
     (by exact ⟨0, le_rfl, zero_le_one, fun _ _ h ↦ by simp at h⟩) hy
   exact hδ.2.2 x (Metric.mem_ball.mpr hlt)
+
 private lemma exists_uniform_ball_subset_image_ball [CompactSpace X] {f : X → X}
     (hf : Continuous f) (hopen : IsOpenMap f) {ξ : ℝ} (hξ : 0 < ξ) :
     ∃ δ₀ > 0, ∀ x : X, Metric.ball (f x) δ₀ ⊆ f '' Metric.ball x ξ := by
@@ -113,6 +120,7 @@ private lemma exists_uniform_ball_subset_image_ball [CompactSpace X] {f : X → 
   refine (hpq (φ k)).2 (Set.image_mono (fun w hw ↦ ?_) hqk)
   rw [Metric.mem_ball] at hw ⊢; change dist (p (φ k)) z < ξ / 2 at hpk
   linarith [dist_triangle w z (p (φ k)), dist_comm (p (φ k)) z]
+
 /-- On a compact pseudometric space, continuous open `f` has `0 < uniformCoverRadius f ξ`. -/
 theorem uniformCoverRadius_pos [CompactSpace X] {f : X → X} (hf : Continuous f)
     (hopen : IsOpenMap f) {ξ : ℝ} (hξ : 0 < ξ) : 0 < uniformCoverRadius f ξ := by
@@ -132,6 +140,7 @@ private lemma isClosed_piNat_rel [TopologicalSpace ι] [DiscreteTopology ι] (R 
       ⋂ n : ℕ, (fun u : ℕ → ι ↦ (u n, u (n + 1))) ⁻¹' {p : ι × ι | R p.1 p.2} := by ext u; simp
   rw [heq]; exact isClosed_iInter fun n ↦ (isClosed_discrete _).preimage
     ((continuous_apply n).prodMk (continuous_apply (n + 1)))
+
 /-- A family `A : ι → Set X` is an expanding-map topological Markov partition for `f : X → X` if
 every atom is nonempty and regular closed (`closure (interior (A i)) = A i`), distinct atoms have
 disjoint interiors, `⋃ i, A i = Set.univ`, and `(f '' interior (A i) ∩ interior (A j)).Nonempty`
@@ -142,6 +151,7 @@ def IsExpandingMarkovPartition (f : X → X) (A : ι → Set X) : Prop :=
   (⋃ i : ι, A i = Set.univ) ∧
   (∀ i j : ι, (f '' interior (A i) ∩ interior (A j)).Nonempty →
     interior (A j) ⊆ f '' interior (A i))
+
 lemma isExpandingMarkovPartition_def (f : X → X) (A : ι → Set X) :
     IsExpandingMarkovPartition f A =
       ((∀ i : ι, (A i).Nonempty) ∧ (∀ i : ι, closure (interior (A i)) = A i) ∧
@@ -149,6 +159,7 @@ lemma isExpandingMarkovPartition_def (f : X → X) (A : ι → Set X) :
        (⋃ i : ι, A i = Set.univ) ∧
        (∀ i j : ι, (f '' interior (A i) ∩ interior (A j)).Nonempty →
          interior (A j) ⊆ f '' interior (A i))) := rfl
+
 @[simp, grind =] lemma isExpandingMarkovPartition_iff {f : X → X} {A : ι → Set X} :
     IsExpandingMarkovPartition f A ↔
       (∀ i : ι, (A i).Nonempty) ∧ (∀ i : ι, closure (interior (A i)) = A i) ∧
@@ -160,29 +171,37 @@ namespace IsExpandingMarkovPartition
 variable {f : X → X} {A : ι → Set X}
 /-- Every atom of a Markov partition is nonempty. -/
 theorem nonempty (hA : IsExpandingMarkovPartition f A) (i : ι) : (A i).Nonempty := hA.1 i
+
 /-- Every atom of a Markov partition is regular closed. -/
 theorem closure_interior (hA : IsExpandingMarkovPartition f A) (i : ι) :
     closure (interior (A i)) = A i := hA.2.1 i
+
 /-- Every atom of a Markov partition is closed. -/
 theorem isClosed (hA : IsExpandingMarkovPartition f A) (i : ι) : IsClosed (A i) :=
   hA.closure_interior i ▸ isClosed_closure
+
 /-- Every atom of a Markov partition is compact when the ambient space is compact. -/
 theorem isCompact [CompactSpace X] (hA : IsExpandingMarkovPartition f A) (i : ι) :
     IsCompact (A i) := (hA.isClosed i).isCompact
+
 /-- Every atom of a Markov partition has nonempty interior. -/
 theorem interior_nonempty (hA : IsExpandingMarkovPartition f A) (i : ι) :
     (interior (A i)).Nonempty := by
   by_contra h; rw [Set.not_nonempty_iff_eq_empty] at h
   exact (hA.nonempty i).ne_empty (by rw [← hA.closure_interior i, h, closure_empty])
+
 /-- Distinct atoms of a Markov partition have disjoint interiors. -/
 theorem disjoint_interior (hA : IsExpandingMarkovPartition f A) {i j : ι} (hij : i ≠ j) :
     Disjoint (interior (A i)) (interior (A j)) := hA.2.2.1 i j hij
+
 /-- The atoms of a Markov partition cover the entire space. -/
 theorem iUnion_eq_univ (hA : IsExpandingMarkovPartition f A) : ⋃ i : ι, A i = Set.univ := hA.2.2.2.1
+
 /-- Interior Markov covering: if `f '' interior (A i)` meets `interior (A j)`, it contains it. -/
 theorem interior_subset_image_interior (hA : IsExpandingMarkovPartition f A) {i j : ι}
     (h : (f '' interior (A i) ∩ interior (A j)).Nonempty) : interior (A j) ⊆ f '' interior (A i) :=
   hA.2.2.2.2 i j h
+
 /-- For continuous `f`, `f '' interior (A i)` meets `interior (A j)` iff `f '' A i` does. -/
 theorem inter_image_interior_iff (hA : IsExpandingMarkovPartition f A) (hf : Continuous f)
     (i j : ι) :
@@ -191,6 +210,7 @@ theorem inter_image_interior_iff (hA : IsExpandingMarkovPartition f A) (hf : Con
   rintro ⟨_, ⟨x, hxA, rfl⟩, hfx⟩; rw [← hA.closure_interior i, mem_closure_iff] at hxA
   obtain ⟨z, hzf, hzi⟩ := hxA (f ⁻¹' interior (A j)) (isOpen_interior.preimage hf) hfx
   exact ⟨f z, ⟨z, hzi, rfl⟩, hzf⟩
+
 /-- On a compact Hausdorff space, continuous `f` upgrades interior covering to `A j ⊆ f '' A i`. -/
 theorem subset_image_of_inter_nonempty [CompactSpace X] [T2Space X]
     (hA : IsExpandingMarkovPartition f A) (hf : Continuous f) {i j : ι}
@@ -203,10 +223,13 @@ end IsExpandingMarkovPartition
 /-- Markov transition relation: `f '' interior (A i)` intersects `interior (A j)`. -/
 def IsMarkovTransition (f : X → X) (A : ι → Set X) (i j : ι) : Prop :=
   (f '' interior (A i) ∩ interior (A j)).Nonempty
+
 lemma isMarkovTransition_def (f : X → X) (A : ι → Set X) (i j : ι) :
     IsMarkovTransition f A i j = (f '' interior (A i) ∩ interior (A j)).Nonempty := rfl
+
 @[simp, grind =] lemma isMarkovTransition_iff {f : X → X} {A : ι → Set X} {i j : ι} :
     IsMarkovTransition f A i j ↔ (f '' interior (A i) ∩ interior (A j)).Nonempty := Iff.rfl
+
 /-- For continuous `f` and Markov partition `A`, `IsMarkovTransition f A i j` holds iff
 `f '' A i` intersects `interior (A j)`. -/
 theorem IsExpandingMarkovPartition.isMarkovTransition_iff_image_inter {f : X → X} {A : ι → Set X}
@@ -217,9 +240,11 @@ theorem IsExpandingMarkovPartition.isMarkovTransition_iff_image_inter {f : X →
 /-- The `{0, 1}`-valued transition matrix associated to a partition `A : ι → Set X` under `f`. -/
 noncomputable def markovTransitionMatrix (f : X → X) (A : ι → Set X) : Matrix ι ι ℕ := by
   classical exact Matrix.of fun i j ↦ if IsMarkovTransition f A i j then 1 else 0
+
 lemma markovTransitionMatrix_def (f : X → X) (A : ι → Set X) :
     markovTransitionMatrix f A =
       (by classical exact Matrix.of fun i j ↦ if IsMarkovTransition f A i j then 1 else 0) := rfl
+
 lemma markovTransitionMatrix_apply (f : X → X) (A : ι → Set X) (i j : ι)
     [Decidable (IsMarkovTransition f A i j)] :
     markovTransitionMatrix f A i j = if IsMarkovTransition f A i j then 1 else 0 := by
@@ -229,14 +254,17 @@ variable {f : X → X} {A : ι → Set X} {i j : ι}
 lemma markovTransitionMatrix_apply_of (h : IsMarkovTransition f A i j) :
     markovTransitionMatrix f A i j = 1 := by
   classical rw [markovTransitionMatrix_apply, ite_eq_left h]
+
 lemma markovTransitionMatrix_apply_of_not (h : ¬ IsMarkovTransition f A i j) :
     markovTransitionMatrix f A i j = 0 := by
   classical rw [markovTransitionMatrix_apply, ite_eq_right h]
+
 @[simp, grind =] lemma markovTransitionMatrix_eq_one_iff :
     markovTransitionMatrix f A i j = 1 ↔ IsMarkovTransition f A i j := by
   classical rw [markovTransitionMatrix_apply]; split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false not_false h
+
 @[simp, grind =] lemma markovTransitionMatrix_eq_zero_iff :
     markovTransitionMatrix f A i j = 0 ↔ ¬ IsMarkovTransition f A i j := by
   classical rw [markovTransitionMatrix_apply]; split_ifs with h
@@ -251,18 +279,24 @@ theorem markovTransitionMatrix_zero_or_one (f : X → X) (A : ι → Set X) (i j
 /-- A finite word `w : List ι` is Markov-admissible if consecutive symbols are transitions. -/
 def IsMarkovAdmissibleWord (f : X → X) (A : ι → Set X) (w : List ι) : Prop :=
   List.IsChain (IsMarkovTransition f A) w
+
 lemma isMarkovAdmissibleWord_def (f : X → X) (A : ι → Set X) (w : List ι) :
     IsMarkovAdmissibleWord f A w = List.IsChain (IsMarkovTransition f A) w := rfl
+
 lemma isMarkovAdmissibleWord_iff {f : X → X} {A : ι → Set X} {w : List ι} :
     IsMarkovAdmissibleWord f A w ↔ List.IsChain (IsMarkovTransition f A) w := Iff.rfl
+
 @[simp] lemma isMarkovAdmissibleWord_nil (f : X → X) (A : ι → Set X) :
     IsMarkovAdmissibleWord f A [] := List.isChain_nil
+
 @[simp] lemma isMarkovAdmissibleWord_singleton (f : X → X) (A : ι → Set X) (i : ι) :
     IsMarkovAdmissibleWord f A [i] := List.isChain_singleton i
+
 @[simp, grind =] lemma isMarkovAdmissibleWord_cons_cons {f : X → X} {A : ι → Set X}
     {i j : ι} {w : List ι} :
     IsMarkovAdmissibleWord f A (i :: j :: w) ↔
       IsMarkovTransition f A i j ∧ IsMarkovAdmissibleWord f A (j :: w) := List.isChain_cons_cons
+
 lemma isMarkovAdmissibleWord_iff_forall_getElem {f : X → X} {A : ι → Set X} {w : List ι} :
     IsMarkovAdmissibleWord f A w ↔
       ∀ (k : ℕ) (hk : k + 1 < w.length), IsMarkovTransition f A w[k] w[k + 1] :=
@@ -271,14 +305,18 @@ lemma isMarkovAdmissibleWord_iff_forall_getElem {f : X → X} {A : ι → Set X}
 /-- An infinite sequence `u : ℕ → ι` is Markov-admissible if every consecutive pair transitions. -/
 def IsMarkovAdmissibleSeq (f : X → X) (A : ι → Set X) (u : ℕ → ι) : Prop :=
   ∀ n : ℕ, IsMarkovTransition f A (u n) (u (n + 1))
+
 lemma isMarkovAdmissibleSeq_def (f : X → X) (A : ι → Set X) (u : ℕ → ι) :
     IsMarkovAdmissibleSeq f A u = ∀ n : ℕ, IsMarkovTransition f A (u n) (u (n + 1)) := rfl
+
 @[simp, grind =] lemma isMarkovAdmissibleSeq_iff {f : X → X} {A : ι → Set X} {u : ℕ → ι} :
     IsMarkovAdmissibleSeq f A u ↔ ∀ n : ℕ, IsMarkovTransition f A (u n) (u (n + 1)) := Iff.rfl
+
 /-- Shifting a Markov-admissible sequence preserves admissibility. -/
 theorem IsMarkovAdmissibleSeq.oneSidedShift {f : X → X} {A : ι → Set X} {u : ℕ → ι}
     (hu : IsMarkovAdmissibleSeq f A u) : IsMarkovAdmissibleSeq f A (oneSidedShift u) :=
   fun n ↦ hu (n + 1)
+
 /-- Over a discrete alphabet `ι`, the set of Markov-admissible sequences is closed in `ℕ → ι`. -/
 theorem isClosed_setOf_isMarkovAdmissibleSeq [TopologicalSpace ι] [DiscreteTopology ι]
     (f : X → X) (A : ι → Set X) : IsClosed {u : ℕ → ι | IsMarkovAdmissibleSeq f A u} :=
@@ -290,19 +328,24 @@ variable {X ι : Type*} [PseudoMetricSpace X]
 /-- The mesh of an indexed family `A : ι → Set X`: `sSup (Set.range fun i ↦ Metric.diam (A i))`. -/
 noncomputable def partitionMesh (A : ι → Set X) : ℝ :=
   sSup (Set.range fun i : ι ↦ Metric.diam (A i))
+
 lemma partitionMesh_def (A : ι → Set X) :
     partitionMesh A = sSup (Set.range fun i : ι ↦ Metric.diam (A i)) := rfl
+
 /-- The partition mesh is always nonnegative. -/
 theorem partitionMesh_nonneg (A : ι → Set X) : 0 ≤ partitionMesh A :=
   Real.sSup_nonneg fun _ ⟨_, hi⟩ ↦ hi ▸ Metric.diam_nonneg
+
 /-- For a finite index type `ι`, every atom's diameter is bounded above by `partitionMesh A`. -/
 theorem diam_le_partitionMesh [Finite ι] (A : ι → Set X) (i : ι) :
     Metric.diam (A i) ≤ partitionMesh A := le_csSup (Set.finite_range _).bddAbove ⟨i, rfl⟩
+
 /-- For finite nonempty `ι`, `partitionMesh A ≤ r` iff every atom has diameter `≤ r`. -/
 theorem partitionMesh_le_iff [Finite ι] [Nonempty ι] (A : ι → Set X) {r : ℝ} :
     partitionMesh A ≤ r ↔ ∀ i : ι, Metric.diam (A i) ≤ r := by
   rw [partitionMesh_def, csSup_le_iff (Set.finite_range _).bddAbove (Set.range_nonempty _)]
   simp only [mem_range, forall_exists_index, forall_apply_eq_imp_iff]
+
 /-- For finite nonempty `ι`, `partitionMesh A < r` iff every atom has diameter `< r`. -/
 theorem partitionMesh_lt_iff [Finite ι] [Nonempty ι] (A : ι → Set X) {r : ℝ} :
     partitionMesh A < r ↔ ∀ i : ι, Metric.diam (A i) < r := by
@@ -328,6 +371,7 @@ theorem pow_mul_dist_le_of_isExpandingOnBalls [PseudoMetricSpace X] {f : X → X
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ', mul_assoc]
     exact (mul_le_mul_of_nonneg_left (ih fun k hk ↦ h k (Nat.lt_succ_of_lt hk))
       (zero_le_one.trans hexp.2.1.le)).trans (hexp.2.2.1 _ _ (h n (Nat.lt_succ_self n)))
+
 private lemma lt_of_pow_mul_le_and_inv_pow_lt {lam C ε d : ℝ} {N : ℕ} (hlam : 1 < lam)
     (hC : 0 < C) (hpow : lam ^ N * d ≤ C) (hN : lam⁻¹ ^ N < ε / C) : d < ε := by
   have hpos : 0 < lam ^ N := pow_pos (zero_lt_one.trans hlam) N
@@ -335,6 +379,7 @@ private lemma lt_of_pow_mul_le_and_inv_pow_lt {lam C ε d : ℝ} {N : ℕ} (hlam
   have h1 : lam ^ N * C * (lam ^ N)⁻¹ = C := by field_simp
   have h2 : lam ^ N * C * (ε / C) = lam ^ N * ε := by field_simp
   exact lt_of_mul_lt_mul_left (by linarith) hpos.le
+
 /-- Two points whose forward orbits under an expanding map stay within `ξ` must coincide. -/
 theorem eq_of_forall_dist_iterate_le_of_isExpandingOnBalls [MetricSpace X] {f : X → X}
     {ξ lam : ℝ} (hexp : IsExpandingOnBalls f ξ lam) {x y : X}
@@ -344,6 +389,7 @@ theorem eq_of_forall_dist_iterate_le_of_isExpandingOnBalls [MetricSpace X] {f : 
     (inv_lt_one_of_one_lt₀ hexp.2.1)
   exact lt_irrefl _ (lt_of_pow_mul_le_and_inv_pow_lt hexp.2.1 hexp.1
     ((pow_mul_dist_le_of_isExpandingOnBalls hexp fun k _ ↦ h k).trans (h N)) hN)
+
 /-- Every nonempty admissible finite word `w` has a nonempty open cylinder. -/
 theorem IsExpandingMarkovPartition.nonempty_openCylinder [TopologicalSpace X] {f : X → X}
     {A : ι → Set X} (hA : IsExpandingMarkovPartition f A) {w : List ι} (hw_ne : w ≠ [])
@@ -364,6 +410,7 @@ theorem IsExpandingMarkovPartition.nonempty_openCylinder [TopologicalSpace X] {f
         (by simpa using mem_iInter.mp hy ⟨0, Nat.zero_lt_succ _⟩)
       refine ⟨x, mem_iInter.mpr fun k ↦ Fin.cases (by simpa using hx_int) (fun m ↦ ?_) k⟩
       simpa [Function.iterate_succ_apply, hfx] using mem_iInter.mp hy m
+
 /-- On a compact space, every Markov-admissible sequence yields a nonempty nested intersection. -/
 theorem IsExpandingMarkovPartition.exists_mem_iInter_of_isMarkovAdmissibleSeq
     [TopologicalSpace X] [CompactSpace X] {f : X → X} (hf : Continuous f) {A : ι → Set X}
@@ -384,6 +431,7 @@ theorem IsExpandingMarkovPartition.exists_mem_iInter_of_isMarkovAdmissibleSeq
   obtain ⟨x, hx⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed K
     (fun _ _ hx ↦ mem_iInter.mpr fun k ↦ mem_iInter.mp hx k.castSucc) hKne (hKc 0).isCompact hKc
   exact ⟨x, fun n ↦ mem_iInter.mp (mem_iInter.mp hx n) ⟨n, Nat.lt_succ_self n⟩⟩
+
 /-- Under `IsExpandingOnBalls f ξ lam` and atom diameters `≤ ξ`, orbits are uniquely coded. -/
 theorem IsExpandingMarkovPartition.existsUnique_mem_iInter_of_isMarkovAdmissibleSeq
     [MetricSpace X] [CompactSpace X] {f : X → X} {ξ lam : ℝ} (hf : Continuous f)
@@ -393,17 +441,21 @@ theorem IsExpandingMarkovPartition.existsUnique_mem_iInter_of_isMarkovAdmissible
   let ⟨x, hx⟩ := hA.exists_mem_iInter_of_isMarkovAdmissibleSeq hf hu
   ⟨x, hx, fun _ hy ↦ eq_of_forall_dist_iterate_le_of_isExpandingOnBalls hexp fun n ↦
     (Metric.dist_le_diam_of_mem (hA.isCompact (u n)).isBounded (hy n) (hx n)).trans (hmesh (u n))⟩
+
 /-- Symbolic coding map sending `u : ℕ → ι` to a point whose orbit visits `A (u n)`. -/
 noncomputable def codingMap [Nonempty X] (f : X → X) (A : ι → Set X) (u : ℕ → ι) : X :=
   Classical.epsilon fun x : X ↦ ∀ n : ℕ, f^[n] x ∈ A (u n)
+
 lemma codingMap_def [Nonempty X] (f : X → X) (A : ι → Set X) (u : ℕ → ι) :
     codingMap f A u = Classical.epsilon (fun x : X ↦ ∀ n : ℕ, f^[n] x ∈ A (u n)) := rfl
+
 /-- For every Markov-admissible sequence `u`, `f^[n] (codingMap f A u) ∈ A (u n)`. -/
 theorem iterate_codingMap_mem [TopologicalSpace X] [CompactSpace X] [Nonempty X] {f : X → X}
     (hf : Continuous f) {A : ι → Set X} (hA : IsExpandingMarkovPartition f A) {u : ℕ → ι}
     (hu : IsMarkovAdmissibleSeq f A u) (n : ℕ) : f^[n] (codingMap f A u) ∈ A (u n) :=
   Classical.epsilon_spec (p := fun x : X ↦ ∀ n : ℕ, f^[n] x ∈ A (u n))
     (hA.exists_mem_iInter_of_isMarkovAdmissibleSeq hf hu) n
+
 private lemma continuousOn_piNat_of_exp [MetricSpace X] [TopologicalSpace ι] [DiscreteTopology ι]
     {f : X → X} {ξ lam C : ℝ} (hexp : IsExpandingOnBalls f ξ lam) (hC_pos : 0 < C)
     (hC_le : C ≤ ξ) {S : Set (ℕ → ι)} {g : (ℕ → ι) → X}
@@ -429,6 +481,7 @@ theorem codingMap_eq_of_forall_mem (hexp : IsExpandingOnBalls f ξ lam)
     (Metric.dist_le_diam_of_mem (hA.isCompact (u n)).isBounded
       (Classical.epsilon_spec (p := fun z : X ↦ ∀ n : ℕ, f^[n] z ∈ A (u n)) ⟨x, hx⟩ n)
       (hx n)).trans (hmesh (u n))
+
 /-- Semiconjugacy between `oneSidedShift` and `f` under `codingMap`. -/
 theorem codingMap_oneSidedShift (hf : Continuous f) (hexp : IsExpandingOnBalls f ξ lam)
     (hA : IsExpandingMarkovPartition f A) (hmesh : ∀ i : ι, Metric.diam (A i) ≤ ξ)
@@ -437,6 +490,7 @@ theorem codingMap_oneSidedShift (hf : Continuous f) (hexp : IsExpandingOnBalls f
   codingMap_eq_of_forall_mem hexp hA hmesh fun n ↦ by
     rw [← Function.iterate_succ_apply, oneSidedShift_apply]
     exact iterate_codingMap_mem hf hA hu (n + 1)
+
 /-- Continuity of `codingMap f A` on the subshift of Markov-admissible sequences. -/
 theorem continuousOn_codingMap [TopologicalSpace ι] [DiscreteTopology ι] (hf : Continuous f)
     (hexp : IsExpandingOnBalls f ξ lam) (hA : IsExpandingMarkovPartition f A)
@@ -451,11 +505,13 @@ private lemma isOpenMap_iterate {Y : Type*} [TopologicalSpace Y] {g : Y → Y}
     (hopen : IsOpenMap g) : ∀ n : ℕ, IsOpenMap (g^[n])
   | 0 => IsOpenMap.id
   | n + 1 => by rw [Function.iterate_succ']; exact hopen.comp (isOpenMap_iterate hopen n)
+
 private lemma dense_preimage_of_isOpenMap {Y : Type*} [TopologicalSpace Y] {g : Y → Y}
     (hopen : IsOpenMap g) {U : Set Y} (hU : Dense U) : Dense (g ⁻¹' U) :=
   dense_iff_inter_open.mpr fun W hW hWne ↦ by
     obtain ⟨_, ⟨x, hxW, rfl⟩, hyU⟩ := hU.inter_open_nonempty (g '' W) (hopen W hW) (hWne.image g)
     exact ⟨x, hxW, hyU⟩
+
 /-- Surjectivity of `codingMap f A` onto `X` for a finite Markov partition of mesh `≤ ξ`. -/
 theorem surjective_codingMap [MetricSpace X] [CompactSpace X] [Nonempty X] [Finite ι]
     {f : X → X} {ξ lam : ℝ} (hf : Continuous f) (hopen : IsOpenMap f)
@@ -491,6 +547,7 @@ private lemma closure_interior_closure_of_isOpen {X : Type*} [TopologicalSpace X
     (hU : IsOpen U) : closure (interior (closure U)) = closure U :=
   Subset.antisymm (closure_minimal interior_subset isClosed_closure)
     (closure_mono (interior_maximal subset_closure hU))
+
 private lemma disjoint_interior_closure_of_disjoint {X : Type*} [TopologicalSpace X] {U V : Set X}
     (hU : IsOpen U) (hdisj : Disjoint U V) :
     Disjoint (interior (closure U)) (interior (closure V)) := by
@@ -500,6 +557,7 @@ private lemma disjoint_interior_closure_of_disjoint {X : Type*} [TopologicalSpac
   obtain ⟨w, ⟨hwU, _⟩, hwV⟩ := mem_closure_iff.mp (interior_subset hzV) _
     (hU.inter isOpen_interior) ⟨hzU, hzV⟩
   exact Set.disjoint_left.mp hdisj hwU hwV
+
 private lemma dense_sdiff_biUnion_frontier {X ι : Type*} [TopologicalSpace X]
     {C : ι → Set X} (hC : ∀ i, IsClosed (C i)) (s : Finset ι) :
     Dense (⋃ i ∈ s, frontier (C i))ᶜ := by
@@ -518,6 +576,7 @@ private lemma dense_sdiff_biUnion_frontier {X ι : Type*} [TopologicalSpace X]
     refine ⟨y, hyW, ?_⟩
     simp only [mem_compl_iff, mem_iUnion, Finset.mem_insert, not_exists] at hyt ⊢
     exact fun i hi ↦ hi.elim (fun h ↦ h ▸ hya) (hyt i)
+
 private lemma inter_interior_closure_nonempty_imp {X : Type*} [TopologicalSpace X] {f : X → X}
     (hf : Continuous f) (hopen : IsOpenMap f) {U V : Set X} (hV : IsOpen V)
     (h : (f '' interior (closure U) ∩ interior (closure V)).Nonempty) : (f '' U ∩ V).Nonempty := by
@@ -531,12 +590,15 @@ section SignatureOpen
 variable {X ι : Type*} [TopologicalSpace X] [Fintype ι] [DecidableEq ι]
 private def signatureOpen (C : ι → Set X) (S : Finset ι) : Set X :=
   (⋂ i ∈ S, interior (C i)) \ (⋃ j ∈ (Finset.univ \ S), C j)
+
 private lemma isOpen_signatureOpen {C : ι → Set X} (hC : ∀ i, IsClosed (C i)) (S : Finset ι) :
     IsOpen (signatureOpen C S) :=
   (isOpen_biInter_finset fun _ _ ↦ isOpen_interior).sdiff (isClosed_biUnion_finset fun _ _ ↦ hC _)
+
 private lemma mem_signatureOpen_iff {C : ι → Set X} {S : Finset ι} {x : X} :
     x ∈ signatureOpen C S ↔ (∀ i ∈ S, x ∈ interior (C i)) ∧ (∀ j ∉ S, x ∉ C j) := by
   simp [signatureOpen]
+
 private lemma nonempty_of_signatureOpen_nonempty {C : ι → Set X}
     (hC_cover : ⋃ i : ι, C i = Set.univ) {S : Finset ι} (hne : (signatureOpen C S).Nonempty) :
     S.Nonempty := by
@@ -591,6 +653,7 @@ private lemma signatureOpen_markov {X ι : Type*} [MetricSpace X] [Fintype ι] [
     rintro w ⟨hw_ball, hfwU, -⟩; obtain ⟨x', hfx', hx'C⟩ := hpre_in_C (f w) hfwU
     exact (hinj (p i₀) hw_ball (hball_sub (hx'C i₀ hi₀)) hfx'.symm) ▸ hx'C i hi
   exact ⟨x, mem_signatureOpen_iff.mpr ⟨hx_int, hx_not⟩, hfx⟩
+
 private theorem exists_markovPartition_of_closedCover {X ι : Type*} [MetricSpace X]
     [CompactSpace X] [Nonempty X] [Finite ι] {f : X → X} {ξ β : ℝ}
     (hf : Continuous f) (hopen : IsOpenMap f) (hβ : 0 < β) (h3β : 3 * β < ξ)
@@ -656,6 +719,7 @@ private theorem exists_markovPartition_of_closedCover {X ι : Type*} [MetricSpac
   · obtain ⟨i₀, hi₀⟩ := hsub_C k
     exact (Metric.diam_mono (hi₀.trans ((hC_ball i₀).trans Metric.ball_subset_closedBall))
       Metric.isBounded_closedBall).trans (Metric.diam_closedBall hβ.le)
+
 /-- Every continuous open distance-expanding self-map `f : X → X` on a nonempty compact metric space
 admits a finite expanding Markov partition of mesh strictly less than `ε` for every `ε > 0`. -/
 theorem exists_isExpandingMarkovPartition_lt {X : Type*} [MetricSpace X] [CompactSpace X]
@@ -735,47 +799,64 @@ end ExistenceMarkovPartition
 section CantorWitness
 /-- Canonical binary one-sided shift space `{0, 1}^ℕ` with `oneSidedShiftMetricSpace (Fin 2)`. -/
 def CantorSpace : Type := ℕ → Fin 2
+
 /-- Global `Nonempty` instance on `CantorSpace`. -/
 instance instNonemptyCantorSpace : Nonempty CantorSpace := ⟨fun _ ↦ 0⟩
+
 /-- Global `Nontrivial` instance on `CantorSpace`. -/
 instance instNontrivialCantorSpace : Nontrivial CantorSpace :=
   ⟨fun _ ↦ 0, fun _ ↦ 1, fun h ↦ by have := congrFun h 0; exact absurd this (by decide)⟩
+
 /-- Global combinatorial metric space on `CantorSpace`, from `oneSidedShiftMetricSpace (Fin 2)`. -/
 noncomputable instance instMetricSpaceCantorSpace : MetricSpace CantorSpace :=
   oneSidedShiftMetricSpace (Fin 2)
+
 /-- `CantorSpace` is compact (its metric topology equals the product topology on `ℕ → Fin 2`). -/
 instance instCompactSpaceCantorSpace : CompactSpace CantorSpace :=
   show CompactSpace (ℕ → Fin 2) from inferInstance
+
 /-- Global Borel `MeasurableSpace` on `CantorSpace`. -/
 noncomputable instance instMeasurableSpaceCantorSpace : MeasurableSpace CantorSpace := borel _
+
 /-- `CantorSpace` carries its Borel `MeasurableSpace`. -/
 instance instBorelSpaceCantorSpace : BorelSpace CantorSpace := ⟨rfl⟩
+
 /-- The one-sided binary left shift `σ : CantorSpace → CantorSpace`, sending `x ↦ (k ↦ x (k+1))`. -/
 def cantorShift (x : CantorSpace) : CantorSpace := oneSidedShift x
+
 lemma cantorShift_def (x : CantorSpace) : cantorShift x = oneSidedShift x := rfl
+
 @[simp, grind =] lemma cantorShift_apply (x : CantorSpace) (k : ℕ) :
     cantorShift x k = x (k + 1) := rfl
+
 @[simp] lemma cantorShift_iterate_apply (n : ℕ) (x : CantorSpace) (k : ℕ) :
     cantorShift^[n] x k = x (k + n) := oneSidedShift_iterate_apply n x k
+
 /-- The canonical two-element cylinder partition of `CantorSpace` by initial bit `x 0`. -/
 def cantorPartition (i : Fin 2) : Set CantorSpace := {x : CantorSpace | x 0 = i}
+
 lemma cantorPartition_def (i : Fin 2) : cantorPartition i = {x : CantorSpace | x 0 = i} := rfl
+
 @[simp, grind =] lemma mem_cantorPartition_iff {i : Fin 2} {x : CantorSpace} :
     x ∈ cantorPartition i ↔ x 0 = i := Iff.rfl
+
 private lemma cantor_dist_eq_of_ne {x y : CantorSpace} (hxy : x ≠ y) :
     dist x y = (1 / 2 : ℝ) ^ PiNat.firstDiff x y := by
   change @dist (ℕ → Fin 2) (oneSidedShiftMetricSpace (Fin 2)).toDist x y = _
   let _ : MetricSpace (ℕ → Fin 2) := oneSidedShiftMetricSpace (Fin 2)
   exact PiNat.dist_eq_of_ne hxy
+
 private lemma cantor_firstDiff_eq {x y : CantorSpace} {n : ℕ}
     (hlt : ∀ k < n, x k = y k) (hne : x n ≠ y n) : PiNat.firstDiff x y = n :=
   le_antisymm
     (by by_contra! h; exact hne (PiNat.apply_eq_of_lt_firstDiff (x := x) (y := y) h))
     (by by_contra! h; exact PiNat.apply_firstDiff_ne (fun heq ↦ hne (congrFun heq n)) (hlt _ h))
+
 private lemma dist_eq_one_of_apply_zero_ne_cantor {x y : CantorSpace} (h0 : x 0 ≠ y 0) :
     dist x y = 1 := by
   rw [cantor_dist_eq_of_ne (fun h ↦ h0 (congrFun h 0)),
     cantor_firstDiff_eq (fun _ h ↦ absurd h (Nat.not_lt_zero _)) h0, pow_zero]
+
 /-- Exact distance doubling on pairs sharing their initial symbol `x 0 = y 0`. -/
 theorem dist_cantorShift_of_apply_zero_eq {x y : CantorSpace} (h0 : x 0 = y 0) :
     dist (cantorShift x) (cantorShift y) = 2 * dist x y := by
@@ -789,9 +870,11 @@ theorem dist_cantorShift_of_apply_zero_eq {x y : CantorSpace} (h0 : x 0 = y 0) :
         | m + 1 => PiNat.apply_eq_of_lt_firstDiff (x := cantorShift x) (y := cantorShift y)
             (Nat.succ_lt_succ_iff.mp hk)) (PiNat.apply_firstDiff_ne hne)
     rw [cantor_dist_eq_of_ne hne, cantor_dist_eq_of_ne hxy, hfd, pow_succ]; ring
+
 /-- `cantorShift` is continuous on `CantorSpace`. -/
 @[continuity, fun_prop] theorem continuous_cantorShift : Continuous cantorShift :=
   continuous_oneSidedShift (A := Fin 2)
+
 /-- `cantorShift` is an open map on `CantorSpace`. -/
 theorem isOpenMap_cantorShift : IsOpenMap cantorShift := by
   intro U hU; rw [Metric.isOpen_iff]; rintro _ ⟨x, hxU, rfl⟩
@@ -801,6 +884,7 @@ theorem isOpenMap_cantorShift : IsOpenMap cantorShift := by
   have hw : cantorShift w = z := funext fun _ ↦ rfl
   have hd : dist z (cantorShift x) = 2 * dist w x := hw ▸ dist_cantorShift_of_apply_zero_eq rfl
   exact ⟨w, hball (Metric.mem_ball.mpr (by linarith [Metric.mem_ball.mp hz])), hw⟩
+
 /-- For any scale `ξ ∈ Set.Ioo 0 1`, `cantorShift` satisfies `IsExpandingOnBalls` with rate `2`. -/
 theorem isExpandingOnBalls_cantorShift_of_mem_Ioo {ξ : ℝ} (hξ : ξ ∈ Set.Ioo (0 : ℝ) 1) :
     IsExpandingOnBalls cantorShift ξ 2 := by
@@ -818,12 +902,15 @@ theorem isExpandingOnBalls_cantorShift_of_mem_Ioo {ξ : ℝ} (hξ : ξ ∈ Set.I
         by linarith [dist_eq_one_of_apply_zero_ne_cantor hne, Metric.mem_ball.mp hz, hξ.2]
       exact hy0.trans hz0.symm
     | succ m => exact congrFun hfyz m
+
 /-- `cantorShift` is expanding on balls at scale `1 / 2` with expansion factor `2`. -/
 theorem isExpandingOnBalls_cantorShift : IsExpandingOnBalls cantorShift (1 / 2) 2 :=
   isExpandingOnBalls_cantorShift_of_mem_Ioo ⟨by norm_num, by norm_num⟩
+
 /-- `cantorShift` is expanding on balls at scale `3 / 4` (exceeding `partitionMesh = 1 / 2`). -/
 theorem isExpandingOnBalls_cantorShift_three_quarters : IsExpandingOnBalls cantorShift (3 / 4) 2 :=
   isExpandingOnBalls_cantorShift_of_mem_Ioo ⟨by norm_num, by norm_num⟩
+
 /-- `cantorShift` is topologically transitive on `CantorSpace`. -/
 theorem isTopologicallyTransitive_cantorShift : IsTopologicallyTransitive cantorShift := by
   rw [isTopologicallyTransitive_iff]; intro U V hU ⟨x, hxU⟩ _ ⟨y, hyV⟩
@@ -838,29 +925,36 @@ theorem isTopologicallyTransitive_cantorShift : IsTopologicallyTransitive cantor
       rw [cantor_dist_eq_of_ne hzx]
       exact (pow_le_pow_of_le_one (by positivity) (by norm_num) hle).trans_lt hn
   exact ⟨n, y, ⟨z, hzU, funext fun k ↦ by rw [cantorShift_iterate_apply]; simp [z]⟩, hyV⟩
+
 /-- Each cylinder `cantorPartition i` is open in `CantorSpace`. -/
 theorem isOpen_cantorPartition (i : Fin 2) : IsOpen (cantorPartition i) :=
   (isOpen_discrete {i}).preimage (continuous_apply (0 : ℕ) : Continuous fun x : ℕ → Fin 2 ↦ x 0)
+
 /-- Each cylinder `cantorPartition i` is closed in `CantorSpace`. -/
 theorem isClosed_cantorPartition (i : Fin 2) : IsClosed (cantorPartition i) :=
   (isClosed_discrete {i}).preimage (continuous_apply (0 : ℕ) : Continuous fun x : ℕ → Fin 2 ↦ x 0)
+
 /-- Each cylinder `cantorPartition i` equals its own interior. -/
 @[simp] theorem interior_cantorPartition (i : Fin 2) :
     interior (cantorPartition i) = cantorPartition i := (isOpen_cantorPartition i).interior_eq
+
 /-- Under `cantorShift`, each cylinder `cantorPartition i` maps onto all of `CantorSpace`. -/
 theorem image_cantorShift_cantorPartition (i : Fin 2) :
     cantorShift '' cantorPartition i = Set.univ :=
   eq_univ_of_forall fun y ↦ ⟨fun k ↦ match k with | 0 => i | m + 1 => y m, rfl, funext fun _ ↦ rfl⟩
+
 /-- Every pair `(i, j)` in `Fin 2` is a valid Markov transition for `cantorPartition`. -/
 theorem isMarkovTransition_cantorPartition (i j : Fin 2) :
     IsMarkovTransition cantorShift cantorPartition i j := by
   rw [isMarkovTransition_iff, interior_cantorPartition, interior_cantorPartition,
     image_cantorShift_cantorPartition, univ_inter]; exact ⟨fun _ ↦ j, rfl⟩
+
 /-- Every finite word over `Fin 2` is Markov-admissible for `(cantorShift, cantorPartition)`. -/
 theorem isMarkovAdmissibleWord_cantorPartition (w : List (Fin 2)) :
     IsMarkovAdmissibleWord cantorShift cantorPartition w :=
   isMarkovAdmissibleWord_iff_forall_getElem.mpr fun k _ ↦
     isMarkovTransition_cantorPartition w[k] w[k + 1]
+
 /-- `cantorPartition` is an expanding Markov partition for `cantorShift`. -/
 theorem isExpandingMarkovPartition_cantorPartition :
     IsExpandingMarkovPartition cantorShift cantorPartition := by
@@ -872,6 +966,7 @@ theorem isExpandingMarkovPartition_cantorPartition :
     eq_univ_of_forall fun x ↦ mem_iUnion.mpr ⟨x 0, rfl⟩, fun i j _ ↦ by
       rw [interior_cantorPartition, interior_cantorPartition, image_cantorShift_cantorPartition]
       exact subset_univ _⟩
+
 /-- Exact diameter of each cylinder: `Metric.diam (cantorPartition i) = 1 / 2`. -/
 theorem diam_cantorPartition (i : Fin 2) : Metric.diam (cantorPartition i) = 1 / 2 := by
   refine le_antisymm (Metric.diam_le_of_forall_dist_le (by norm_num) fun x hx y hy ↦ ?_) ?_
@@ -889,10 +984,12 @@ theorem diam_cantorPartition (i : Fin 2) : Metric.diam (cantorPartition i) = 1 /
       rw [cantor_dist_eq_of_ne (fun h ↦ by have := congrFun h 1; simp [x, y] at this), hfd, pow_one]
     exact hdist ▸ Metric.dist_le_diam_of_mem (isClosed_cantorPartition i).isCompact.isBounded
       (show x 0 = i from ite_eq_left rfl) (show y 0 = i from ite_eq_left rfl)
+
 /-- Exact mesh of `cantorPartition`: `partitionMesh cantorPartition = 1 / 2`. -/
 @[simp] theorem partitionMesh_cantorPartition : partitionMesh cantorPartition = 1 / 2 :=
   le_antisymm ((partitionMesh_le_iff cantorPartition).mpr fun i ↦ (diam_cantorPartition i).le)
     ((diam_cantorPartition 0).symm.le.trans (diam_le_partitionMesh cantorPartition 0))
+
 /-- Negative witness: `id : CantorSpace → CantorSpace` is not expanding on balls. -/
 theorem not_isExpandingOnBalls_id_cantor (ξ lam : ℝ) :
     ¬ IsExpandingOnBalls (id : CantorSpace → CantorSpace) ξ lam := by
@@ -905,17 +1002,20 @@ theorem not_isExpandingOnBalls_id_cantor (ξ lam : ℝ) :
   have hle : lam * dist x y ≤ dist x y := hexp x y (hdist ▸ hn.le)
   have hpos : 0 < dist x y := hdist ▸ by positivity
   nlinarith
+
 /-- Negative witness: `fun _ : Fin 2 ↦ Set.univ` is not an expanding Markov partition. -/
 theorem not_isExpandingMarkovPartition_const_univ_cantor :
     ¬ IsExpandingMarkovPartition cantorShift (fun _ : Fin 2 ↦ (Set.univ : Set CantorSpace)) := by
   intro h; have hd := h.disjoint_interior (by decide : (0 : Fin 2) ≠ 1)
   rw [interior_univ] at hd
   exact Set.disjoint_left.mp hd (mem_univ (fun _ ↦ 0)) (mem_univ (fun _ ↦ 0))
+
 /-- Negative witness: `0 → 1` is not a Markov transition for `id` on `cantorPartition`. -/
 theorem not_isMarkovTransition_id_cantorPartition :
     ¬ IsMarkovTransition (id : CantorSpace → CantorSpace) cantorPartition 0 1 := by
   rintro ⟨_, ⟨_, h0, rfl⟩, h1⟩
   rw [interior_cantorPartition] at h0 h1; exact absurd (h0.symm.trans h1) (by decide)
+
 /-- Negative witness: `[0, 1]` is not a Markov-admissible word for `id` on `cantorPartition`. -/
 theorem not_isMarkovAdmissibleWord_id_cantorPartition :
     ¬ IsMarkovAdmissibleWord (id : CantorSpace → CantorSpace) cantorPartition [0, 1] := fun h ↦

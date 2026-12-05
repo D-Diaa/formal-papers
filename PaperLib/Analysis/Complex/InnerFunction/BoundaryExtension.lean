@@ -87,18 +87,22 @@ theorem HasFiniteRadialLimitAt.congr_ball {f g : ℂ → ℂ} {ζ L : ℂ}
 /-- Constant functions have finite radial limit equal to their constant value. -/
 theorem HasFiniteRadialLimitAt.const (ζ L : ℂ) :
     HasFiniteRadialLimitAt (fun _ : ℂ ↦ L) ζ L := tendsto_const_nhds
+
 /-- Pointwise sums preserve finite radial limits. -/
 theorem HasFiniteRadialLimitAt.add {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasFiniteRadialLimitAt f ζ L₁) (hg : HasFiniteRadialLimitAt g ζ L₂) :
     HasFiniteRadialLimitAt (fun z ↦ f z + g z) ζ (L₁ + L₂) := Tendsto.add hf hg
+
 /-- Pointwise differences preserve finite radial limits. -/
 theorem HasFiniteRadialLimitAt.sub {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasFiniteRadialLimitAt f ζ L₁) (hg : HasFiniteRadialLimitAt g ζ L₂) :
     HasFiniteRadialLimitAt (fun z ↦ f z - g z) ζ (L₁ - L₂) := Tendsto.sub hf hg
+
 /-- Pointwise products preserve finite radial limits. -/
 theorem HasFiniteRadialLimitAt.mul {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasFiniteRadialLimitAt f ζ L₁) (hg : HasFiniteRadialLimitAt g ζ L₂) :
     HasFiniteRadialLimitAt (fun z ↦ f z * g z) ζ (L₁ * L₂) := Tendsto.mul hf hg
+
 /-- Scalar multiples preserve finite radial limits. -/
 theorem HasFiniteRadialLimitAt.smul (c : ℂ) {f : ℂ → ℂ} {ζ L : ℂ}
     (hf : HasFiniteRadialLimitAt f ζ L) :
@@ -138,6 +142,7 @@ def HasUnrestrictedDiskLimitAt (f : ℂ → ℂ) (ζ : ℂ) (L : ℂ) : Prop :=
 /-- Explicit propositional formula for `Complex.HasUnrestrictedDiskLimitAt`. -/
 theorem hasUnrestrictedDiskLimitAt_def (f : ℂ → ℂ) (ζ L : ℂ) :
     HasUnrestrictedDiskLimitAt f ζ L = Tendsto f (𝓝[ball (0 : ℂ) 1] ζ) (𝓝 L) := by rfl
+
 /-- Definitional characterization of `Complex.HasUnrestrictedDiskLimitAt`. -/
 @[simp, grind =] theorem hasUnrestrictedDiskLimitAt_iff {f : ℂ → ℂ} {ζ L : ℂ} :
     HasUnrestrictedDiskLimitAt f ζ L ↔ Tendsto f (𝓝[ball (0 : ℂ) 1] ζ) (𝓝 L) := by rfl
@@ -182,25 +187,31 @@ limit $f(\zeta)$ at $\zeta$. -/
 theorem hasUnrestrictedDiskLimitAt_of_continuousWithinAt {f : ℂ → ℂ} {U : Set ℂ} {ζ : ℂ}
     (hsub : ball (0 : ℂ) 1 ⊆ U) (hc : ContinuousWithinAt f U ζ) :
     HasUnrestrictedDiskLimitAt f ζ (f ζ) := hc.mono hsub
+
 /-- Continuity at $\zeta$ yields the unrestricted disk limit $f(\zeta)$ at $\zeta$. -/
 theorem hasUnrestrictedDiskLimitAt_of_continuousAt {f : ℂ → ℂ} {ζ : ℂ}
     (hc : ContinuousAt f ζ) : HasUnrestrictedDiskLimitAt f ζ (f ζ) :=
   hc.tendsto.mono_left nhdsWithin_le_nhds
+
 /-- Constant functions have unrestricted disk limit equal to their constant value. -/
 theorem HasUnrestrictedDiskLimitAt.const (ζ L : ℂ) :
     HasUnrestrictedDiskLimitAt (fun _ : ℂ ↦ L) ζ L := tendsto_const_nhds
+
 /-- Pointwise sums preserve unrestricted disk limits. -/
 theorem HasUnrestrictedDiskLimitAt.add {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasUnrestrictedDiskLimitAt f ζ L₁) (hg : HasUnrestrictedDiskLimitAt g ζ L₂) :
     HasUnrestrictedDiskLimitAt (fun z ↦ f z + g z) ζ (L₁ + L₂) := Tendsto.add hf hg
+
 /-- Pointwise differences preserve unrestricted disk limits. -/
 theorem HasUnrestrictedDiskLimitAt.sub {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasUnrestrictedDiskLimitAt f ζ L₁) (hg : HasUnrestrictedDiskLimitAt g ζ L₂) :
     HasUnrestrictedDiskLimitAt (fun z ↦ f z - g z) ζ (L₁ - L₂) := Tendsto.sub hf hg
+
 /-- Pointwise products preserve unrestricted disk limits. -/
 theorem HasUnrestrictedDiskLimitAt.mul {f g : ℂ → ℂ} {ζ L₁ L₂ : ℂ}
     (hf : HasUnrestrictedDiskLimitAt f ζ L₁) (hg : HasUnrestrictedDiskLimitAt g ζ L₂) :
     HasUnrestrictedDiskLimitAt (fun z ↦ f z * g z) ζ (L₁ * L₂) := Tendsto.mul hf hg
+
 /-- Scalar multiples preserve unrestricted disk limits. -/
 theorem HasUnrestrictedDiskLimitAt.smul (c : ℂ) {f : ℂ → ℂ} {ζ L : ℂ}
     (hf : HasUnrestrictedDiskLimitAt f ζ L) :
@@ -314,6 +325,7 @@ theorem extendsAnalyticallyAcross_def (f : ℂ → ℂ) (A : Set ℂ) :
       (∃ (U : Set ℂ) (F : ℂ → ℂ),
         IsOpen U ∧ ball (0 : ℂ) 1 ∪ A ⊆ U ∧ DifferentiableOn ℂ F U ∧
           EqOn F f (ball (0 : ℂ) 1)) := by rfl
+
 /-- Definitional characterization of `Complex.ExtendsAnalyticallyAcross`. -/
 @[simp, grind =] theorem extendsAnalyticallyAcross_iff {f : ℂ → ℂ} {A : Set ℂ} :
     ExtendsAnalyticallyAcross f A ↔
@@ -349,6 +361,7 @@ theorem ExtendsAnalyticallyAcross.exists_hasUnrestrictedDiskLimitAt {f : ℂ →
 theorem ExtendsAnalyticallyAcross.const (c : ℂ) (A : Set ℂ) :
     ExtendsAnalyticallyAcross (fun _ : ℂ ↦ c) A :=
   ⟨univ, fun _ ↦ c, isOpen_univ, subset_univ _, differentiableOn_const c, fun _ _ ↦ rfl⟩
+
 /-- Pointwise sums preserve analytic continuation across $A$. -/
 theorem ExtendsAnalyticallyAcross.add {f g : ℂ → ℂ} {A : Set ℂ}
     (hf : ExtendsAnalyticallyAcross f A) (hg : ExtendsAnalyticallyAcross g A) :
@@ -357,6 +370,7 @@ theorem ExtendsAnalyticallyAcross.add {f g : ℂ → ℂ} {A : Set ℂ}
   exact ⟨U₁ ∩ U₂, fun z ↦ F₁ z + F₂ z, hU₁.inter hU₂, subset_inter hsub₁ hsub₂,
     (hF₁.mono inter_subset_left).add (hF₂.mono inter_subset_right),
     fun z hz ↦ by simp [hEq₁ hz, hEq₂ hz]⟩
+
 /-- Pointwise differences preserve analytic continuation across $A$. -/
 theorem ExtendsAnalyticallyAcross.sub {f g : ℂ → ℂ} {A : Set ℂ}
     (hf : ExtendsAnalyticallyAcross f A) (hg : ExtendsAnalyticallyAcross g A) :
@@ -365,12 +379,14 @@ theorem ExtendsAnalyticallyAcross.sub {f g : ℂ → ℂ} {A : Set ℂ}
   exact ⟨U₁ ∩ U₂, fun z ↦ F₁ z - F₂ z, hU₁.inter hU₂, subset_inter hsub₁ hsub₂,
     (hF₁.mono inter_subset_left).sub (hF₂.mono inter_subset_right),
     fun z hz ↦ by simp [hEq₁ hz, hEq₂ hz]⟩
+
 /-- Scalar multiples preserve analytic continuation across $A$. -/
 theorem ExtendsAnalyticallyAcross.smul (c : ℂ) {f : ℂ → ℂ} {A : Set ℂ}
     (hf : ExtendsAnalyticallyAcross f A) : ExtendsAnalyticallyAcross (c • f) A := by
   rcases hf with ⟨U, F, hU, hsub, hF, hEq⟩
   exact ⟨U, fun z ↦ c * F z, hU, hsub, (differentiableOn_const c).mul hF,
     fun z hz ↦ by simp [Pi.smul_apply, hEq hz]⟩
+
 /-- Pointwise products preserve analytic continuation across $A$. -/
 theorem ExtendsAnalyticallyAcross.mul {f g : ℂ → ℂ} {A : Set ℂ}
     (hf : ExtendsAnalyticallyAcross f A) (hg : ExtendsAnalyticallyAcross g A) :
@@ -390,19 +406,23 @@ def blaschkeElementZeros (B : HInftyBanachAlg (ball (0 : ℂ) 1)) : Set ℂ :=
 /-- Explicit set-builder formula for `Complex.blaschkeElementZeros`. -/
 theorem blaschkeElementZeros_def (B : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     blaschkeElementZeros B = {z : ℂ | ∃ hz : z ∈ ball (0 : ℂ) 1, B.1 ⟨z, hz⟩ = 0} := by rfl
+
 /-- Membership characterization for `Complex.blaschkeElementZeros`. -/
 @[simp, grind =] theorem mem_blaschkeElementZeros_iff {B : HInftyBanachAlg (ball (0 : ℂ) 1)}
     {z : ℂ} :
     z ∈ blaschkeElementZeros B ↔ ∃ hz : z ∈ ball (0 : ℂ) 1, B.1 ⟨z, hz⟩ = 0 := by rfl
+
 /-- Every point of `Complex.blaschkeElementZeros` lies in the open unit disk $B(0, 1)$. -/
 theorem blaschkeElementZeros_subset_ball (B : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     blaschkeElementZeros B ⊆ ball (0 : ℂ) 1 := fun _ ⟨hz, _⟩ ↦ hz
+
 /-- The closure of `Complex.blaschkeElementZeros` is contained in $\overline{B}(0, 1)$. -/
 theorem closure_blaschkeElementZeros_subset_closedBall
     (B : HInftyBanachAlg (ball (0 : ℂ) 1)) :
     closure (blaschkeElementZeros B) ⊆ closedBall (0 : ℂ) 1 :=
   closure_minimal ((blaschkeElementZeros_subset_ball B).trans ball_subset_closedBall)
     isClosed_closedBall
+
 /-- `Complex.bcfZeroExtend` vanishes at every point of `Complex.blaschkeElementZeros`. -/
 theorem bcfZeroExtend_eq_zero_of_mem_blaschkeElementZeros
     {B : HInftyBanachAlg (ball (0 : ℂ) 1)} {z : ℂ} (hz : z ∈ blaschkeElementZeros B) :

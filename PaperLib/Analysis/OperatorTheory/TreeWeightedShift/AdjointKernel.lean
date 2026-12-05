@@ -58,9 +58,11 @@ universe u v w
 private lemma memℓp_two_iff_summable_sq {ι 𝕜 : Type*} [NormedAddCommGroup 𝕜] {g : ι → 𝕜} :
     Memℓp g 2 ↔ Summable fun i ↦ ‖g i‖ ^ 2 := by
   simpa using memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (f := g)
+
 private lemma norm_sq_lp_eq_tsum_sq {ι 𝕜 : Type*} [NormedAddCommGroup 𝕜]
     (f : lp (fun _ : ι ↦ 𝕜) 2) : ‖f‖ ^ 2 = ∑' i : ι, ‖f i‖ ^ 2 := by
   simpa using lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) f
+
 private noncomputable def lpCongrLeft (𝕜 : Type*) [RCLike 𝕜] {ι₁ ι₂ : Type*}
     (e : ι₁ ≃ ι₂) : ℓ²(ι₁, 𝕜) ≃ₗᵢ[𝕜] ℓ²(ι₂, 𝕜) where
   toFun f := ⟨f ∘ e.symm, memℓp_two_iff_summable_sq.mpr
@@ -109,9 +111,11 @@ private lemma hilbertBasis_mk_le {ι₁ ι₂ : Type v} (b₁ : HilbertBasis ι�
       _ ≤ Cardinal.sum (fun _ : ι₁ ↦ (ℵ₀ : Cardinal.{v})) := Cardinal.sum_le_sum _ _ hcnt
       _ = #ι₁ * ℵ₀ := by simp
       _ = #ι₁ := Cardinal.mul_aleph0_eq (Cardinal.aleph0_le_mk ι₁)
+
 private lemma hilbertBasis_mk_eq {ι₁ ι₂ : Type v} (b₁ : HilbertBasis ι₁ 𝕜 E)
     (b₂ : HilbertBasis ι₂ 𝕜 E) : #ι₁ = #ι₂ :=
   le_antisymm (hilbertBasis_mk_le b₂ b₁) (hilbertBasis_mk_le b₁ b₂)
+
 private lemma hilbertBasis_lift_mk_eq {ι₁ : Type v} {ι₂ : Type w} (b₁ : HilbertBasis ι₁ 𝕜 E)
     (b₂ : HilbertBasis ι₂ 𝕜 E) : Cardinal.lift.{w} #ι₁ = Cardinal.lift.{v} #ι₂ := by
   simpa using hilbertBasis_mk_eq
@@ -197,10 +201,12 @@ def HasWanderingSubspaceProperty {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGr
     [InnerProductSpace 𝕜 H] [CompleteSpace H] (T : H →L[𝕜] H) : Prop :=
   (⨆ n : ℕ, Submodule.map ((T ^ n).toLinearMap)
     (LinearMap.ker T.adjoint.toLinearMap)).topologicalClosure = ⊤
+
 lemma hasWanderingSubspaceProperty_def {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [CompleteSpace H] (T : H →L[𝕜] H) :
     HasWanderingSubspaceProperty T = ((⨆ n : ℕ, Submodule.map ((T ^ n).toLinearMap)
       (LinearMap.ker T.adjoint.toLinearMap)).topologicalClosure = ⊤) := by rfl
+
 @[grind =] theorem hasWanderingSubspaceProperty_iff {𝕜 H : Type*} [RCLike 𝕜]
     [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H] {T : H →L[𝕜] H} :
     HasWanderingSubspaceProperty T ↔ (⨆ n : ℕ, Submodule.map ((T ^ n).toLinearMap)
@@ -213,6 +219,7 @@ private lemma ker_le_biSup_map_pow_ker {E : Type*} [NormedAddCommGroup E]
       ⨆ k ≤ m, Submodule.map ((S ^ k).toLinearMap) (LinearMap.ker S.adjoint.toLinearMap) :=
   fun g hg ↦ Submodule.mem_iSup_of_mem 0
     (Submodule.mem_iSup_of_mem (Nat.zero_le m) ⟨g, hg, by rw [pow_zero]; rfl⟩)
+
 private lemma mem_biSup_map_pow_ker_succ {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] (S : E →L[ℂ] E) (m : ℕ) :
     Submodule.map S.toLinearMap
@@ -235,23 +242,29 @@ def coordSubspace (A : Set V) : Submodule ℂ (lp (fun _ : V ↦ ℂ) 2) where
   zero_mem' _ _ := rfl
   add_mem' hf hg u hu := by simp [hf u hu, hg u hu]
   smul_mem' _ _ hf u hu := by simp [hf u hu]
+
 lemma coordSubspace_def (A : Set V) :
     (coordSubspace A : Set (lp (fun _ : V ↦ ℂ) 2)) = {f | ∀ u ∉ A, f u = 0} := by rfl
+
 @[grind =] theorem mem_coordSubspace_iff {A : Set V} {f : lp (fun _ : V ↦ ℂ) 2} :
     f ∈ coordSubspace A ↔ ∀ u ∉ A, f u = 0 := by exact .rfl
+
 private lemma continuous_lp_eval (u : V) : Continuous fun f : lp (fun _ : V ↦ ℂ) 2 ↦ f u :=
   (LipschitzWith.of_dist_le_mul (K := 1) fun f₁ f₂ ↦ by
     simpa [one_mul, dist_eq_norm] using
       lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) (f₁ - f₂) u).continuous
+
 /-- Coordinate subspaces of `lp (fun _ : V ↦ ℂ) 2` are norm-closed. -/
 instance instIsClosedCoordSubspace (A : Set V) :
     IsClosed (coordSubspace A : Set (lp (fun _ : V ↦ ℂ) 2)) := by
   have heq : (coordSubspace A : Set (lp (fun _ : V ↦ ℂ) 2)) =
       ⋂ u : {u : V // u ∉ A}, {f | f u.1 = 0} := by ext f; simp [mem_coordSubspace_iff]
   rw [heq]; exact isClosed_iInter fun u ↦ isClosed_eq (continuous_lp_eval u.1) continuous_const
+
 /-- `coordSubspace` is monotone with respect to subset inclusion. -/
 theorem coordSubspace_mono {A B : Set V} (hAB : A ⊆ B) : coordSubspace A ≤ coordSubspace B :=
   fun _ hf u huB ↦ hf u fun huA ↦ huB (hAB huA)
+
 /-- Disjoint subsets of `V` induce orthogonal coordinate subspaces of `lp (fun _ : V ↦ ℂ) 2`. -/
 theorem coordSubspace_orthogonal_of_disjoint {A B : Set V} (hAB : Disjoint A B) :
     coordSubspace A ⟂ coordSubspace B := by
@@ -259,12 +272,14 @@ theorem coordSubspace_orthogonal_of_disjoint {A B : Set V} (hAB : Disjoint A B) 
   refine (tsum_congr fun u ↦ ?_).trans tsum_zero; by_cases huA : u ∈ A
   · rw [hg u (Set.disjoint_left.mp hAB huA), inner_zero_right]
   · rw [hf u huA, inner_zero_left]
+
 private noncomputable def coordIndicatorLp (A : Set V) (f : lp (fun _ : V ↦ ℂ) 2) :
     lp (fun _ : V ↦ ℂ) 2 := by
   classical
   refine ⟨A.indicator f, memℓp_two_iff_summable_sq.mpr <|
     (memℓp_two_iff_summable_sq.mp (lp.memℓp f)).of_nonneg_of_le (fun _ ↦ sq_nonneg _) fun u ↦ ?_⟩
   by_cases hu : u ∈ A <;> simp [hu]
+
 private lemma starProjection_coordSubspace_apply (A : Set V) (f : lp (fun _ : V ↦ ℂ) 2) (u : V) :
     ((coordSubspace A).starProjection f) u = A.indicator f u := by
   have hmem : coordIndicatorLp A f ∈ coordSubspace A := fun z hz ↦ Set.indicator_of_notMem hz f
@@ -273,11 +288,13 @@ private lemma starProjection_coordSubspace_apply (A : Set V) (f : lp (fun _ : V 
       have hzA : z ∈ A := not_not.mp hz; change f z - A.indicator f z = 0; simp [hzA]
   exact congrArg (fun g : lp (fun _ : V ↦ ℂ) 2 ↦ g u)
     (Submodule.eq_starProjection_of_mem_orthogonal hmem hsub)
+
 private lemma single_eq_of_decidableEq (inst₁ inst₂ : DecidableEq V) (v : V) (c : ℂ) :
     @lp.single V (fun _ ↦ ℂ) _ inst₁ 2 v c = @lp.single V (fun _ ↦ ℂ) _ inst₂ 2 v c := by
   apply lp.ext; funext u
   rw [@lp.single_apply V (fun _ ↦ ℂ) _ inst₁, @lp.single_apply V (fun _ ↦ ℂ) _ inst₂]
   simp only [Pi.single_apply]; split_ifs <;> rfl
+
 /-- Canonical orthonormal `HilbertBasis` `(e_a)_{a ∈ A}` of `coordSubspace A`. -/
 noncomputable def coordSubspaceHilbertBasis (A : Set V) : HilbertBasis A ℂ ↥(coordSubspace A) :=
   let _ : DecidableEq V := Classical.decEq V
@@ -298,15 +315,18 @@ noncomputable def coordSubspaceHilbertBasis (A : Set V) : HilbertBasis A ℂ ↥
         change ⟪lp.single (E := fun _ : V ↦ ℂ) 2 u 1, (x : lp (fun _ : V ↦ ℂ) 2)⟫_ℂ = 0 at h0
         simpa [lp.inner_single_left] using h0
       · exact x.2 u hu)
+
 @[simp] theorem coordSubspaceHilbertBasis_apply [DecidableEq V] (A : Set V) (a : A) :
     (coordSubspaceHilbertBasis A a : lp (fun _ : V ↦ ℂ) 2) = lp.single 2 a.1 1 := by
   rw [coordSubspaceHilbertBasis, HilbertBasis.coe_mkOfOrthogonalEqBot]
   exact single_eq_of_decidableEq (Classical.decEq V) ‹DecidableEq V› a.1 1
+
 /-- Any `HilbertBasis` of `coordSubspace A` has the same lifted cardinality as `A`. -/
 theorem lift_mk_eq_of_hilbertBasis_coordSubspace {ι : Type v} (A : Set V)
     (b : HilbertBasis ι ℂ ↥(coordSubspace A)) :
     Cardinal.lift.{u} #ι = Cardinal.lift.{v} #A :=
   hilbertBasis_lift_mk_eq b (coordSubspaceHilbertBasis A)
+
 /-- Every `HilbertBasis ι ℂ ↥(coordSubspace A)` with `ι : Type u` has cardinality `#A`. -/
 theorem mk_eq_of_hilbertBasis_coordSubspace {ι : Type u} (A : Set V)
     (b : HilbertBasis ι ℂ ↥(coordSubspace A)) : #ι = #A :=
@@ -323,27 +343,32 @@ noncomputable def childDefectSubspace (v : V) : Submodule ℂ (lp (fun _ : V ↦
   classical
   exact coordSubspace (D.outNeighborSet v) ⊓
     (Submodule.span ℂ {weightedShift D hD w hw (lp.single 2 v 1)})ᗮ
+
 lemma childDefectSubspace_def [DecidableEq V] (v : V) :
     childDefectSubspace D hD w hw v = coordSubspace (D.outNeighborSet v) ⊓
       (Submodule.span ℂ {weightedShift D hD w hw (lp.single 2 v 1)})ᗮ := by
   rw [childDefectSubspace, single_eq_of_decidableEq (Classical.decEq V) ‹DecidableEq V› v 1]
+
 /-- Every local child defect subspace is norm-closed. -/
 instance instIsClosedChildDefectSubspace (v : V) :
     IsClosed (childDefectSubspace D hD w hw v : Set (lp (fun _ : V ↦ ℂ) 2)) := by
   classical
   rw [childDefectSubspace_def]
   exact (instIsClosedCoordSubspace _).inter (Submodule.isClosed_orthogonal _)
+
 /-- `childDefectSubspace` is supported on `D.outNeighborSet v`. -/
 theorem childDefectSubspace_le_coordSubspace (v : V) :
     childDefectSubspace D hD w hw v ≤ coordSubspace (D.outNeighborSet v) := by
   classical
   rw [childDefectSubspace_def]; exact inf_le_left
+
 /-- Generation defect subspaces: `W_0 = ℂ · e_r` and
 `W_{n + 1} = \overline{\mathrm{span}} ⋃_{v ∈ V_≺ ∩ G_n} D_v`. -/
 noncomputable def genDefectSubspace : ℕ → Submodule ℂ (lp (fun _ : V ↦ ℂ) 2)
   | 0 => by classical exact Submodule.span ℂ {lp.single 2 r 1}
   | n + 1 => (⨆ v ∈ branchingVertices D ∩ treeGeneration D r n,
       childDefectSubspace D hD w hw v).topologicalClosure
+
 lemma genDefectSubspace_def [DecidableEq V] (n : ℕ) : genDefectSubspace D hD w hw n =
     match n with
     | 0 => Submodule.span ℂ {lp.single 2 r 1}
@@ -354,12 +379,15 @@ lemma genDefectSubspace_def [DecidableEq V] (n : ℕ) : genDefectSubspace D hD w
     change Submodule.span ℂ {@lp.single V (fun _ ↦ ℂ) _ (Classical.decEq V) 2 r 1} = _
     rw [single_eq_of_decidableEq (Classical.decEq V) ‹DecidableEq V› r 1]
   | succ _ => rfl
+
 @[simp] theorem genDefectSubspace_zero [DecidableEq V] :
     genDefectSubspace D hD w hw 0 = Submodule.span ℂ {lp.single 2 r 1} :=
   genDefectSubspace_def D hD w hw 0
+
 @[simp, grind =] theorem genDefectSubspace_succ (n : ℕ) :
     genDefectSubspace D hD w hw (n + 1) = (⨆ v ∈ branchingVertices D ∩ treeGeneration D r n,
       childDefectSubspace D hD w hw v).topologicalClosure := by rfl
+
 /-- Every generation defect subspace `genDefectSubspace D hD w hw n` is norm-closed. -/
 instance instIsClosedGenDefectSubspace (n : ℕ) :
     IsClosed (genDefectSubspace D hD w hw n : Set (lp (fun _ : V ↦ ℂ) 2)) := by
@@ -369,6 +397,7 @@ instance instIsClosedGenDefectSubspace (n : ℕ) :
     rw [genDefectSubspace_zero]
     exact (Submodule.span ℂ {lp.single (E := fun _ : V ↦ ℂ) 2 r 1}).isClosed_of_finiteDimensional
   | succ _ => rw [genDefectSubspace_succ]; exact Submodule.isClosed_topologicalClosure _
+
 /-- Uniform generation localization: for every `n : ℕ`, `genDefectSubspace D hD w hw n` is
 supported on `treeGeneration D r n`. -/
 theorem genDefectSubspace_le_coordSubspace_treeGeneration (n : ℕ) :
@@ -392,6 +421,7 @@ end DefectExplicit
         ⟪weightedShift D hD w hw (lp.single 2 v 1), f⟫_ℂ = 0 := by
   rw [childDefectSubspace_def, Submodule.mem_inf,
     Submodule.mem_orthogonal_singleton_iff_inner_right]
+
 /-- Decidability-free membership criterion for `childDefectSubspace` via `(S_w† f) v = 0`. -/
 theorem mem_childDefectSubspace_iff_adjoint {D : Digraph V} {r : V}
     {hD : IsRootedDirectedTree D r} {w : V → ℂ} {hw : IsBoundedShiftWeight D w} {v : V}
@@ -402,6 +432,7 @@ theorem mem_childDefectSubspace_iff_adjoint {D : Digraph V} {r : V}
   rw [mem_childDefectSubspace_iff, ← _root_.ContinuousLinearMap.adjoint_inner_right,
     lp.inner_single_left]
   simp
+
 /-- Every local child defect subspace lies in `ker S_w†`. -/
 theorem childDefectSubspace_le_ker_adjoint (D : Digraph V) {r : V}
     (hD : IsRootedDirectedTree D r) (w : V → ℂ) (hw : IsBoundedShiftWeight D w) (v : V) :
@@ -415,6 +446,7 @@ theorem childDefectSubspace_le_ker_adjoint (D : Digraph V) {r : V}
     have hnot : u ∉ D.outNeighborSet v := fun hvu ↦
       hzv ((hD.treeParent_eq_of_adj hzu).symm.trans (hD.treeParent_eq_of_adj hvu))
     rw [hsupp u hnot, mul_zero]
+
 /-- Every generation defect subspace lies in `ker S_w†`. -/
 theorem genDefectSubspace_le_ker_adjoint (D : Digraph V) {r : V}
     (hD : IsRootedDirectedTree D r) (w : V → ℂ) (hw : IsBoundedShiftWeight D w) (n : ℕ) :
@@ -442,6 +474,7 @@ theorem isOrtho_genDefectSubspace_zero_childDefectSubspace (v : V) :
   exact (coordSubspace_orthogonal_of_disjoint hdisj).mono
     (genDefectSubspace_le_coordSubspace_treeGeneration D hD w hw 0)
     (childDefectSubspace_le_coordSubspace D hD w hw v)
+
 /-- Local child defect subspaces at distinct vertices are mutually orthogonal. -/
 theorem pairwise_orthogonal_childDefectSubspace : Pairwise fun u v : V ↦
     childDefectSubspace D hD w hw u ⟂ childDefectSubspace D hD w hw v := fun u v huv ↦ by
@@ -450,12 +483,14 @@ theorem pairwise_orthogonal_childDefectSubspace : Pairwise fun u v : V ↦
   exact (coordSubspace_orthogonal_of_disjoint hdisj).mono
     (childDefectSubspace_le_coordSubspace D hD w hw u)
     (childDefectSubspace_le_coordSubspace D hD w hw v)
+
 /-- Generation defect subspaces at distinct generations are mutually orthogonal. -/
 theorem pairwise_orthogonal_genDefectSubspace : Pairwise fun m n : ℕ ↦
     genDefectSubspace D hD w hw m ⟂ genDefectSubspace D hD w hw n := fun m n hmn ↦
   (coordSubspace_orthogonal_of_disjoint (pairwise_disjoint_treeGeneration D r hmn)).mono
     (genDefectSubspace_le_coordSubspace_treeGeneration D hD w hw m)
     (genDefectSubspace_le_coordSubspace_treeGeneration D hD w hw n)
+
 private lemma starProjection_childDefect_eq_coord_of_mem_ker {f : lp (fun _ : V ↦ ℂ) 2}
     (hf : f ∈ LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap) (v : V) :
     (childDefectSubspace D hD w hw v).starProjection f =
@@ -475,6 +510,7 @@ private lemma starProjection_childDefect_eq_coord_of_mem_ker {f : lp (fun _ : V 
   have hcomp := DFunLike.congr_fun (Submodule.starProjection_comp_starProjection_of_le
     (childDefectSubspace_le_coordSubspace D hD w hw v)) f
   exact hcomp.symm.trans (Submodule.starProjection_eq_self_iff.mpr hfv_mem)
+
 /-- **Adjoint-kernel decomposition**: `ker S_w†` is the closed span of `W_0` and `(D_v)_{v : V}`. -/
 theorem topologicalClosure_sup_childDefectSubspace_eq_ker_adjoint :
     (genDefectSubspace D hD w hw 0 ⊔
@@ -509,6 +545,7 @@ theorem topologicalClosure_sup_childDefectSubspace_eq_ker_adjoint :
     have hu0 := congrArg (fun x : lp (fun _ : V ↦ ℂ) 2 ↦ x u) hproj0
     rwa [starProjection_coordSubspace_apply, Set.indicator_of_mem (hD.adj_treeParent_of_ne hur)]
       at hu0
+
 /-- **Adjoint-kernel unconditional expansion**: for `f ∈ ker S_w†`,
 `∑' v, P_{D_v} f = f - P_{W_0} f`. -/
 theorem hasSum_starProjection_childDefectSubspace {f : lp (fun _ : V ↦ ℂ) 2}
@@ -569,6 +606,7 @@ theorem nontrivial_childDefectSubspace_of_mem_branchingVertices
       lp.coeFn_zero, Pi.zero_apply, star_eq_zero] at val1
     exact (hasNonzeroShiftWeights_iff.mp hnz).2 u₂ (hD.ne_root_of_adj hu₂) val1
   exact ⟨⟨g, hg_mem⟩, 0, Subtype.coe_ne_coe.mp hg_ne⟩
+
 /-- Under nonzero shift weights, `D_v = ⊥` if and only if `v ∉ branchingVertices D`. -/
 theorem childDefectSubspace_eq_bot_iff (hnz : HasNonzeroShiftWeights D r w) {v : V} :
     childDefectSubspace D hD w hw v = ⊥ ↔ v ∉ branchingVertices D := by
@@ -585,9 +623,11 @@ theorem childDefectSubspace_eq_bot_iff (hnz : HasNonzeroShiftWeights D r w) {v :
           (star_ne_zero.mpr ((hasNonzeroShiftWeights_iff.mp hnz).2 z (hD.ne_root_of_adj hz)))
       · rintro ⟨u, hu⟩ hne; exact (hne (Subtype.ext (hsub hu hz))).elim
     · exact hsupp z hz
+
 theorem childDefectSubspace_eq_bot_of_notMem_branchingVertices
     (hnz : HasNonzeroShiftWeights D r w) {v : V} (hv : v ∉ branchingVertices D) :
     childDefectSubspace D hD w hw v = ⊥ := (childDefectSubspace_eq_bot_iff D hD w hw hnz).mpr hv
+
 /-- Under nonzero shift weights, `∑' v : branchingVertices D, P_{D_v} f = f - P_{W_0} f` on
 `ker S_w†`. -/
 theorem hasSum_starProjection_branching_childDefectSubspace (hnz : HasNonzeroShiftWeights D r w)
@@ -601,6 +641,7 @@ theorem hasSum_starProjection_branching_childDefectSubspace (hnz : HasNonzeroShi
   rw [Submodule.starProjection_apply_eq_zero_iff,
     childDefectSubspace_eq_bot_of_notMem_branchingVertices D hD w hw hnz hv',
     Submodule.bot_orthogonal_eq_top]; trivial
+
 /-- Under nonzero shift weights, `(W_n)_{n ∈ ℕ}` spans a dense subspace of `ker S_w†`. -/
 theorem topologicalClosure_iSup_genDefectSubspace_eq_ker_adjoint
     (hnz : HasNonzeroShiftWeights D r w) :
@@ -619,6 +660,7 @@ theorem topologicalClosure_iSup_genDefectSubspace_eq_ker_adjoint
       (Submodule.le_topologicalClosure _)).trans
       (le_iSup (genDefectSubspace D hD w hw) (treeDepth D r v + 1))
   · rw [childDefectSubspace_eq_bot_of_notMem_branchingVertices D hD w hw hnz hv]; exact bot_le
+
 /-- Under nonzero shift weights, every `f ∈ ker S_w†` expands unconditionally as
 `∑' n, P_{W_n} f`. -/
 theorem hasSum_starProjection_genDefectSubspace (hnz : HasNonzeroShiftWeights D r w)
@@ -638,74 +680,91 @@ noncomputable def kerChildDefectSubspace (v : V) :
     Submodule ℂ ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap) :=
   (childDefectSubspace D hD w hw v).comap
     (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtype
+
 lemma kerChildDefectSubspace_def (v : V) : kerChildDefectSubspace D hD w hw v =
     (childDefectSubspace D hD w hw v).comap
       (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtype := by rfl
+
 @[simp, grind =] theorem mem_kerChildDefectSubspace_iff {v : V}
     {x : ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)} :
     x ∈ kerChildDefectSubspace D hD w hw v ↔
       (x : lp (fun _ : V ↦ ℂ) 2) ∈ childDefectSubspace D hD w hw v := by exact .rfl
+
 /-- `kerChildDefectSubspace D hD w hw v` is a closed subspace of `↥(ker S_w†)`. -/
 instance instIsClosedKerChildDefectSubspace (v : V) :
     IsClosed (kerChildDefectSubspace D hD w hw v :
       Set ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :=
   (instIsClosedChildDefectSubspace D hD w hw v).preimage continuous_subtype_val
+
 /-- Generation defect subspace viewed inside `↥(ker S_w†)`. -/
 noncomputable def kerGenDefectSubspace (n : ℕ) :
     Submodule ℂ ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap) :=
   (genDefectSubspace D hD w hw n).comap
     (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtype
+
 lemma kerGenDefectSubspace_def (n : ℕ) : kerGenDefectSubspace D hD w hw n =
     (genDefectSubspace D hD w hw n).comap
       (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtype := by rfl
+
 @[simp, grind =] theorem mem_kerGenDefectSubspace_iff {n : ℕ}
     {x : ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)} :
     x ∈ kerGenDefectSubspace D hD w hw n ↔
       (x : lp (fun _ : V ↦ ℂ) 2) ∈ genDefectSubspace D hD w hw n := by exact .rfl
+
 /-- `kerGenDefectSubspace D hD w hw n` is a closed subspace of `↥(ker S_w†)`. -/
 instance instIsClosedKerGenDefectSubspace (n : ℕ) :
     IsClosed (kerGenDefectSubspace D hD w hw n :
       Set ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :=
   (instIsClosedGenDefectSubspace D hD w hw n).preimage continuous_subtype_val
+
 /-- `kerGenDefectSubspace D hD w hw 0` is orthogonal to every `kerChildDefectSubspace`. -/
 theorem isOrtho_kerGenDefectSubspace_zero_kerChildDefectSubspace (v : V) :
     kerGenDefectSubspace D hD w hw 0 ⟂ kerChildDefectSubspace D hD w hw v :=
   (isOrtho_genDefectSubspace_zero_childDefectSubspace D hD w hw v).comap
     (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtypeₗᵢ
+
 /-- Distinct `kerChildDefectSubspace` summands are mutually orthogonal in `↥(ker S_w†)`. -/
 theorem pairwise_orthogonal_kerChildDefectSubspace : Pairwise fun u v : V ↦
     kerChildDefectSubspace D hD w hw u ⟂ kerChildDefectSubspace D hD w hw v :=
   fun _ _ huv ↦ (pairwise_orthogonal_childDefectSubspace D hD w hw huv).comap
     (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtypeₗᵢ
+
 /-- Distinct `kerGenDefectSubspace` summands are mutually orthogonal in `↥(ker S_w†)`. -/
 theorem pairwise_orthogonal_kerGenDefectSubspace : Pairwise fun m n : ℕ ↦
     kerGenDefectSubspace D hD w hw m ⟂ kerGenDefectSubspace D hD w hw n :=
   fun _ _ hmn ↦ (pairwise_orthogonal_genDefectSubspace D hD w hw hmn).comap
     (LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap).subtypeₗᵢ
+
 /-- Canonical linear isometric equivalence `↥(kerChildDefectSubspace v) ≃ₗᵢ[ℂ] ↥(D_v)`. -/
 noncomputable def kerChildDefectSubspaceEquiv (v : V) :
     ↥(kerChildDefectSubspace D hD w hw v) ≃ₗᵢ[ℂ] ↥(childDefectSubspace D hD w hw v) :=
   { Submodule.comapSubtypeEquivOfLe (childDefectSubspace_le_ker_adjoint D hD w hw v) with
     norm_map' := fun _ ↦ rfl }
+
 @[simp] theorem kerChildDefectSubspaceEquiv_apply_coe (v : V)
     (x : ↥(kerChildDefectSubspace D hD w hw v)) :
     (kerChildDefectSubspaceEquiv D hD w hw v x : lp (fun _ : V ↦ ℂ) 2) = x.1.1 := by rfl
+
 @[simp] theorem kerChildDefectSubspaceEquiv_symm_apply_coe (v : V)
     (y : ↥(childDefectSubspace D hD w hw v)) : (((kerChildDefectSubspaceEquiv D hD w hw v).symm y :
       ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :
       lp (fun _ : V ↦ ℂ) 2) = y.1 := by rfl
+
 /-- Canonical linear isometric equivalence `↥(kerGenDefectSubspace n) ≃ₗᵢ[ℂ] ↥(W_n)`. -/
 noncomputable def kerGenDefectSubspaceEquiv (n : ℕ) :
     ↥(kerGenDefectSubspace D hD w hw n) ≃ₗᵢ[ℂ] ↥(genDefectSubspace D hD w hw n) :=
   { Submodule.comapSubtypeEquivOfLe (genDefectSubspace_le_ker_adjoint D hD w hw n) with
     norm_map' := fun _ ↦ rfl }
+
 @[simp] theorem kerGenDefectSubspaceEquiv_apply_coe (n : ℕ)
     (x : ↥(kerGenDefectSubspace D hD w hw n)) :
     (kerGenDefectSubspaceEquiv D hD w hw n x : lp (fun _ : V ↦ ℂ) 2) = x.1.1 := by rfl
+
 @[simp] theorem kerGenDefectSubspaceEquiv_symm_apply_coe (n : ℕ)
     (y : ↥(genDefectSubspace D hD w hw n)) : (((kerGenDefectSubspaceEquiv D hD w hw n).symm y :
       ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :
       lp (fun _ : V ↦ ℂ) 2) = y.1 := by rfl
+
 private lemma coe_starProjection_comap_subtype {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] {K M : Submodule ℂ E} [CompleteSpace ↥K]
     [IsClosed (SetLike.coe M)] (S : Submodule ℂ ↥K) [IsClosed (SetLike.coe S)]
@@ -716,10 +775,12 @@ private lemma coe_starProjection_comap_subtype {E : Type*} [NormedAddCommGroup E
   have hy_orth : x - y ∈ Sᗮ := fun u hu ↦ by
     rw [hS] at hu; exact M.sub_starProjection_mem_orthogonal x.1 u.1 hu
   exact congrArg Subtype.val (Submodule.eq_starProjection_of_mem_orthogonal hy_mem hy_orth)
+
 private lemma hasSum_submodule_iff {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {K : Submodule ℂ E} {g : ι → ↥K} {z : ↥K} :
     HasSum g z ↔ HasSum (fun i ↦ (g i : E)) (z : E) := by
   rw [HasSum, HasSum, tendsto_subtype_rng]; simp only [Submodule.coe_sum]
+
 /-- Unconditional expansion over all vertices inside `↥(ker S_w†)`. -/
 theorem hasSum_starProjection_kerChildDefectSubspace
     (x : ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :
@@ -731,6 +792,7 @@ theorem hasSum_starProjection_kerChildDefectSubspace
     coe_starProjection_comap_subtype (kerGenDefectSubspace D hD w hw 0) rfl
       (genDefectSubspace_le_ker_adjoint D hD w hw 0) x]
   exact hasSum_starProjection_childDefectSubspace D hD w hw x.2
+
 /-- Under nonzero shift weights, unconditional branching-vertex expansion inside `↥(ker S_w†)`. -/
 theorem hasSum_starProjection_branching_kerChildDefectSubspace (hnz : HasNonzeroShiftWeights D r w)
     (x : ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :
@@ -743,6 +805,7 @@ theorem hasSum_starProjection_branching_kerChildDefectSubspace (hnz : HasNonzero
     coe_starProjection_comap_subtype (kerGenDefectSubspace D hD w hw 0) rfl
       (genDefectSubspace_le_ker_adjoint D hD w hw 0) x]
   exact hasSum_starProjection_branching_childDefectSubspace D hD w hw hnz x.2
+
 /-- Under nonzero shift weights, unconditional generation expansion inside `↥(ker S_w†)`. -/
 theorem hasSum_starProjection_kerGenDefectSubspace (hnz : HasNonzeroShiftWeights D r w)
     (x : ↥(LinearMap.ker (weightedShift D hD w hw).adjoint.toLinearMap)) :
@@ -751,6 +814,7 @@ theorem hasSum_starProjection_kerGenDefectSubspace (hnz : HasNonzeroShiftWeights
   simp_rw [fun n ↦ coe_starProjection_comap_subtype (kerGenDefectSubspace D hD w hw n) rfl
     (genDefectSubspace_le_ker_adjoint D hD w hw n) x]
   exact hasSum_starProjection_genDefectSubspace D hD w hw hnz x.2
+
 /-- Under nonzero shift weights, `(⨆ n, kerGenDefectSubspace D hD w hw n)` is dense in
 `↥(ker S_w†)`. -/
 theorem topologicalClosure_iSup_kerGenDefectSubspace_eq_top (hnz : HasNonzeroShiftWeights D r w) :
@@ -759,6 +823,7 @@ theorem topologicalClosure_iSup_kerGenDefectSubspace_eq_top (hnz : HasNonzeroShi
     (hasSum_starProjection_kerGenDefectSubspace D hD w hw hnz x)
     (Eventually.of_forall fun _ ↦ Submodule.sum_mem _ fun n _ ↦
       Submodule.mem_iSup_of_mem n ((kerGenDefectSubspace D hD w hw n).starProjection_apply_mem x))
+
 /-- Finite branching index vanishing: if `(branchingIndex D r : ℕ∞) < (n : ℕ∞)`, then `W_n = ⊥`. -/
 theorem genDefectSubspace_eq_bot_of_branchingIndex_lt {n : ℕ}
     (hlt : branchingIndex D r < (n : ℕ∞)) : genDefectSubspace D hD w hw n = ⊥ := by
@@ -769,6 +834,7 @@ theorem genDefectSubspace_eq_bot_of_branchingIndex_lt {n : ℕ}
       Set.eq_empty_iff_forall_notMem.mpr fun v ⟨hv_br, hv_gen⟩ ↦ not_lt_of_ge
         (mem_treeGeneration_iff.mp hv_gen ▸ le_branchingIndex_of_mem_branchingVertices hv_br) hlt
     rw [genDefectSubspace_succ, hempty]; simp
+
 /-- Finite branching index vanishing inside `↥(ker S_w†)`: for `branchingIndex D r < n`,
 `kerGenDefectSubspace D hD w hw n = ⊥`. -/
 theorem kerGenDefectSubspace_eq_bot_of_branchingIndex_lt {n : ℕ}
@@ -785,6 +851,7 @@ include hD in
 /-- The zeroth tree generation `{r}` has cardinality `1`. -/
 theorem mk_treeGeneration_zero : #(treeGeneration D r 0) = 1 := by
   rw [hD.treeGeneration_zero]; exact Cardinal.mk_singleton r
+
 /-- The zeroth generation defect subspace `W_0 = ℂ · e_r` has dimension `1`. -/
 @[simp] theorem finrank_genDefectSubspace_zero :
     Module.finrank ℂ ↥(genDefectSubspace D hD w hw 0) = 1 := by
@@ -792,6 +859,7 @@ theorem mk_treeGeneration_zero : #(treeGeneration D r 0) = 1 := by
   have hne : lp.single (E := fun _ : V ↦ ℂ) 2 r (1 : ℂ) ≠ 0 := fun h0 ↦ by
     have h1 := congrArg (fun f : lp (fun _ : V ↦ ℂ) 2 ↦ f r) h0; simp [lp.single_apply] at h1
   rw [genDefectSubspace_zero, finrank_span_singleton hne]
+
 /-- Every `HilbertBasis` of `W_0 = ℂ · e_r` has index cardinality `1`. -/
 theorem mk_eq_one_of_hilbertBasis_genDefectSubspace_zero {ι : Type v}
     (b : HilbertBasis ι ℂ ↥(genDefectSubspace D hD w hw 0)) : #ι = 1 := by
@@ -801,6 +869,7 @@ theorem mk_eq_one_of_hilbertBasis_genDefectSubspace_zero {ι : Type v}
     (stdOrthonormalBasis ℂ ↥(genDefectSubspace D hD w hw 0)).toHilbertBasis
   rwa [Cardinal.lift_uzero, Cardinal.mk_fin, finrank_genDefectSubspace_zero, Nat.cast_one,
     Cardinal.lift_one] at h
+
 /-- Universe-lifted local child cardinal identity: for any `HilbertBasis ι ℂ ↥(D_v)` on a
 leafless rooted directed tree with nonzero shift weights,
 `Cardinal.lift.{w} #(D.outNeighborSet v) = 1 + Cardinal.lift.{u} #ι`. -/
@@ -868,6 +937,7 @@ theorem lift_mk_outNeighborSet_eq_one_add_of_hilbertBasis_childDefectSubspace
     (LinearIsometryEquiv.ofEq _ _ hsup)
   have hcard := hilbertBasis_lift_mk_eq (coordSubspaceHilbertBasis (D.outNeighborSet v)) b_sup
   simpa [Cardinal.mk_sum, Cardinal.lift_add, Cardinal.lift_one] using hcard
+
 /-- Local child cardinal identity: on a leafless rooted directed tree with nonzero shift weights,
 `#(D.outNeighborSet v) = 1 + #ι` for any `HilbertBasis ι ℂ ↥(D_v)` with `ι : Type u`. -/
 theorem mk_outNeighborSet_eq_one_add_of_hilbertBasis_childDefectSubspace
@@ -876,10 +946,12 @@ theorem mk_outNeighborSet_eq_one_add_of_hilbertBasis_childDefectSubspace
     #(D.outNeighborSet v) = 1 + #ι := by
   simpa using lift_mk_outNeighborSet_eq_one_add_of_hilbertBasis_childDefectSubspace D hD w hw
     hleaf hnz v b
+
 private lemma sigma_subtype_ext {A : Set V} {B : V → Set V}
     {p₁ p₂ : Σ a : A, B a.1} (ha : p₁.1.1 = p₂.1.1) (hb : p₁.2.1 = p₂.2.1) : p₁ = p₂ := by
   rcases p₁ with ⟨⟨_, _⟩, ⟨_, _⟩⟩; rcases p₂ with ⟨⟨_, _⟩, ⟨_, _⟩⟩
   dsimp only at ha hb; subst ha; subst hb; rfl
+
 private noncomputable def sigmaTreeGenerationOutNeighborEquiv (n : ℕ) :
     (Σ v : treeGeneration D r n, D.outNeighborSet v.1) ≃ treeGeneration D r (n + 1) where
   toFun p := ⟨p.2.1, by
@@ -892,6 +964,7 @@ private noncomputable def sigmaTreeGenerationOutNeighborEquiv (n : ℕ) :
       have := mem_treeGeneration_iff.mp u.2; omega⟩, ⟨u.1, hD.adj_treeParent_of_ne hur⟩⟩
   left_inv := fun ⟨⟨_, _⟩, ⟨_, huv⟩⟩ ↦ sigma_subtype_ext (hD.treeParent_eq_of_adj huv) rfl
   right_inv := fun ⟨_, _⟩ ↦ rfl
+
 /-- **Universe-lifted generation cardinal recursion**: on a leafless rooted directed tree with
 nonzero shift weights, `Cardinal.lift.{w} #(G_{n + 1}) = Cardinal.lift.{w} #(G_n) +
 Cardinal.lift.{u} #ι` for every `HilbertBasis ι ℂ ↥(W_{n + 1})`. -/
@@ -954,6 +1027,7 @@ theorem lift_mk_treeGeneration_succ_eq_add_of_hilbertBasis_genDefectSubspace
   have hgen_lift := congrArg Cardinal.lift.{w, u} hgen
   rw [Cardinal.lift_add, hcard] at hgen_lift
   exact hgen_lift
+
 /-- **Generation cardinal recursion**: on a leafless rooted directed tree with nonzero shift
 weights, `#(G_{n + 1}) = #(G_n) + #ι` for any `HilbertBasis ι ℂ ↥(W_{n + 1})` with
 `ι : Type u`. -/
@@ -963,6 +1037,7 @@ theorem mk_treeGeneration_succ_eq_add_of_hilbertBasis_genDefectSubspace
     #(treeGeneration D r (n + 1)) = #(treeGeneration D r n) + #ι := by
   simpa using lift_mk_treeGeneration_succ_eq_add_of_hilbertBasis_genDefectSubspace D hD w hw
     hleaf hnz n b
+
 /-- On an out-locally finite rooted directed tree, every `W_n` is finite-dimensional over `ℂ`. -/
 theorem finiteDimensional_genDefectSubspace (hlf : D.IsOutLocallyFinite) (n : ℕ) :
     FiniteDimensional ℂ ↥(genDefectSubspace D hD w hw n) := by
@@ -973,6 +1048,7 @@ theorem finiteDimensional_genDefectSubspace (hlf : D.IsOutLocallyFinite) (n : �
   exact Module.Finite.of_injective
     (Submodule.inclusion (genDefectSubspace_le_coordSubspace_treeGeneration D hD w hw n))
     (Submodule.inclusion_injective _)
+
 /-- Finite-dimensional generation recursion: on an out-locally finite, leafless rooted directed
 tree with nonzero shift weights, `Nat.card G_{n + 1} = Nat.card G_n + finrank ℂ ↥(W_{n + 1})`. -/
 theorem natCard_treeGeneration_succ_eq_add_finrank_genDefectSubspace (hleaf : IsLeafless D)
@@ -1037,6 +1113,7 @@ theorem single_mem_iSup_map_weightedShift_pow_ker_adjoint [DecidableEq V] (v : V
       rw [← sub_add_cancel (lp.single 2 z 1) (c • S (lp.single 2 p 1))]
       exact (M (m + 1)).add_mem (ker_le_biSup_map_pow_ker S (m + 1) hg_ker)
         ((M (m + 1)).smul_mem c hSp_mem)
+
 /-- **Shimorin wandering subspace theorem for rooted directed trees**: every bounded weighted shift
 `weightedShift D hD w hw` satisfies the wandering subspace property without leaflessness,
 out-local finiteness, or nonzero-weight hypotheses. -/

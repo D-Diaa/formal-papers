@@ -88,32 +88,42 @@ local notation "⟪" u ", " v "⟫" => hermitianPairing σ (splitSkewForm K n) u
 local notation "V₂" => Fin (2 * n) → K
 private theorem hp_eq_dot (u v : V₂) : ⟪u, v⟫ = (σ ∘ u) ⬝ᵥ (splitSkewForm K n *ᵥ v) := by
   simp [hermitianPairing_eq_sum, dotProduct, mulVec, Finset.mul_sum]
+
 private def hpLin (σ : K →+* K) (n : ℕ) (u : Fin (2 * n) → K) : (Fin (2 * n) → K) →ₗ[K] K where
   toFun v := hermitianPairing σ (splitSkewForm K n) u v
   map_add' _ _ := by simp [hp_eq_dot]
   map_smul' _ _ := by simp [hp_eq_dot]
+
 private theorem hp_add_l (u₁ u₂ v : V₂) : ⟪u₁ + u₂, v⟫ = ⟪u₁, v⟫ + ⟪u₂, v⟫ := by
   simp [hp_eq_dot, dotProduct]
+
 private theorem hp_smul_l (c : K) (u v : V₂) : ⟪c • u, v⟫ = σ c * ⟪u, v⟫ := by
   simp [hp_eq_dot, dotProduct, Finset.mul_sum]
+
 private theorem hp_sub_l (u₁ u₂ v : V₂) : ⟪u₁ - u₂, v⟫ = ⟪u₁, v⟫ - ⟪u₂, v⟫ := by
   simp [hp_eq_dot, dotProduct, sub_mul, Finset.sum_sub_distrib]
+
 private theorem hp_add_r (u v₁ v₂ : V₂) : ⟪u, v₁ + v₂⟫ = ⟪u, v₁⟫ + ⟪u, v₂⟫ :=
   (hpLin σ n u).map_add v₁ v₂
+
 private theorem hp_sub_r (u v₁ v₂ : V₂) : ⟪u, v₁ - v₂⟫ = ⟪u, v₁⟫ - ⟪u, v₂⟫ :=
   (hpLin σ n u).map_sub v₁ v₂
+
 private theorem hp_smul_r (c : K) (u v : V₂) : ⟪u, c • v⟫ = c * ⟪u, v⟫ :=
   (hpLin σ n u).map_smul c v
+
 private theorem hp_sum_l {ι : Type*} (s : Finset ι) (c : ι → K) (x : ι → V₂) (y : V₂) :
     ⟪∑ p ∈ s, c p • x p, y⟫ = ∑ p ∈ s, σ (c p) * ⟪x p, y⟫ := by
   classical
   induction s using Finset.induction with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, hp_add_l, hp_smul_l, ih, Finset.sum_insert ha]
+
 private theorem hp_sum_lr {ι : Type*} [Fintype ι] (c d : ι → K) (x y : ι → V₂) :
     ⟪∑ p, c p • x p, ∑ q, d q • y q⟫ = ∑ p, σ (c p) * ∑ q, d q * ⟪x p, y q⟫ := by
   rw [hp_sum_l]; refine Finset.sum_congr rfl fun p _ ↦ congrArg _ ?_
   change hpLin σ n (x p) (∑ q, d q • y q) = _; simp [map_sum, map_smul, hpLin]
+
 private theorem hp_right_single (v : V₂) (j : Fin (2 * n)) :
     ⟪v, Pi.single j 1⟫ = σ (v j.rev) * splitSkewForm K n j.rev j := by
   rw [hp_eq_dot, mulVec_single]; simp only [dotProduct, Function.comp_apply, col_apply,
@@ -121,6 +131,7 @@ private theorem hp_right_single (v : V₂) (j : Fin (2 * n)) :
   exact Finset.sum_eq_single j.rev (fun i _ hi ↦ by
     simp only [splitSkewForm_apply, show i.1 + j.1 ≠ 2 * n - 1 from fun h ↦ hi (Fin.ext (by
       rw [Fin.val_rev]; omega)), ↓reduceIte]; split_ifs <;> simp) (by simp)
+
 private theorem hp_single_single (σ : K →+* K) (a b : Fin (2 * n)) :
     hermitianPairing σ (splitSkewForm K n) (Pi.single a (1 : K)) (Pi.single b 1) =
       splitSkewForm K n a b := by
@@ -129,6 +140,7 @@ private theorem hp_single_single (σ : K →+* K) (a b : Fin (2 * n)) :
   · rw [Pi.single_eq_of_ne (Ne.symm h), map_zero, zero_mul]
     simp only [splitSkewForm_apply, show a.1 + b.1 ≠ 2 * n - 1 from fun h' ↦ h (Fin.ext (by
       rw [Fin.val_rev]; omega)), ↓reduceIte]; split_ifs <;> rfl
+
 /-- Skew-Hermitian symmetry `B(v, u) = -σ(B(u, v))` of `hermitianPairing σ (splitSkewForm K n)`. -/
 theorem hermitianPairing_skew (hσ : Function.Involutive σ) (u v : Fin (2 * n) → K) :
     ⟪v, u⟫ = -σ ⟪u, v⟫ := by
@@ -139,6 +151,7 @@ theorem hermitianPairing_skew (hσ : Function.Involutive σ) (u v : Fin (2 * n) 
   have hJ : σ (splitSkewForm K n i j) = -splitSkewForm K n j i := by
     simpa [starMat_apply] using congrFun (congrFun (starMat_splitSkewForm σ n) j) i
   rw [_root_.map_mul, _root_.map_mul, hσ (u i), hJ]; ring
+
 /-- The orthogonal complement `S⊥` with respect to `hermitianPairing σ (splitSkewForm K n)`. -/
 def orthComp (σ : K →+* K) (n : ℕ) (S : Submodule K (Fin (2 * n) → K)) :
     Submodule K (Fin (2 * n) → K) where
@@ -146,8 +159,10 @@ def orthComp (σ : K →+* K) (n : ℕ) (S : Submodule K (Fin (2 * n) → K)) :
   zero_mem' _ _ := by simp
   add_mem' hx hy y hyS := by rw [hp_add_l, hx y hyS, hy y hyS, add_zero]
   smul_mem' _ _ hx y hyS := by rw [hp_smul_l, hx y hyS, mul_zero]
+
 @[grind =] theorem mem_orthComp_iff {S : Submodule K (Fin (2 * n) → K)}
     {x : Fin (2 * n) → K} : x ∈ orthComp σ n S ↔ ∀ y ∈ S, ⟪x, y⟫ = 0 := by rfl
+
 private theorem orthComp_sup (S T : Submodule K V₂) :
     orthComp σ n (S ⊔ T) = orthComp σ n S ⊓ orthComp σ n T := by
   ext x; simp only [mem_orthComp_iff, Submodule.mem_inf, Submodule.mem_sup]
@@ -166,6 +181,7 @@ private theorem coe_sum_basis {V : Type*} [AddCommGroup V] [Module F V] {S : Sub
     {ι : Type*} [Fintype ι] (b : Module.Basis ι F S) (x : S) :
     x.1 = ∑ i, b.repr x i • (b i).1 := by
   have := congrArg Subtype.val (b.sum_repr x).symm; rwa [Submodule.coe_sum] at this
+
 private theorem exists_hermitianPairing_eq (hσ : Function.Involutive σ) (f : V₂ →ₗ[F] F) :
     ∃ y : V₂, ∀ x, ⟪y, x⟫ = f x := by
   let c : V₂ := fun j ↦ f (Pi.single j 1); refine ⟨σ ∘ (splitSkewForm F n *ᵥ c), fun x ↦ ?_⟩
@@ -175,18 +191,21 @@ private theorem exists_hermitianPairing_eq (hσ : Function.Involutive σ) (f : V
   conv_rhs => rw [show x = ∑ j, x j • Pi.single j (1 : F) by ext k; simp [Finset.sum_apply,
     Pi.single_apply]]
   simp [dotProduct, c, map_sum, mul_comm]
+
 private theorem hermitianPairing_left_eq_zero {y : V₂} (hy : ∀ x, ⟪y, x⟫ = 0) : y = 0 := by
   ext i; have h0 := hy (Pi.single i.rev 1); rw [hp_right_single, Fin.rev_rev] at h0
   simp only [splitSkewForm_apply, show i.1 + i.rev.1 = 2 * n - 1 by rw [Fin.val_rev]; omega,
     ↓reduceIte] at h0
   by_cases hi : i.1 < n <;> simp only [hi, ↓reduceIte, mul_one, mul_neg, neg_eq_zero] at h0 <;>
     exact (map_eq_zero σ).mp h0
+
 /-- If `v ∉ S`, there exists `y ∈ S⊥` with `B(y, v) ≠ 0`. -/
 theorem exists_orth_ne_zero (hσ : Function.Involutive σ) {S : Submodule F (Fin (2 * n) → F)}
     {v : Fin (2 * n) → F} (hv : v ∉ S) : ∃ y ∈ orthComp σ n S, ⟪y, v⟫ ≠ 0 := by
   rcases Submodule.exists_le_ker_of_notMem hv with ⟨f, hfv, hS⟩
   rcases exists_hermitianPairing_eq hσ f with ⟨y, hy⟩
   exact ⟨y, fun s hs ↦ by rw [hy s]; exact hS hs, by rwa [hy v]⟩
+
 /-- Dimension formula `dim S + dim S⊥ = 2n`. -/
 theorem finrank_orthComp (hσ : Function.Involutive σ) (S : Submodule F (Fin (2 * n) → F)) :
     finrank F S + finrank F (orthComp σ n S) = 2 * n := by
@@ -209,16 +228,19 @@ theorem finrank_orthComp (hσ : Function.Involutive σ) (S : Submodule F (Fin (2
       map_neg, hσ (c i), neg_neg]
   have hrk := LinearMap.finrank_range_add_finrank_ker L
   rwa [hsurj, hker, finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun] at hrk
+
 /-- Double orthogonal complement `(S⊥)⊥ = S`. -/
 theorem orthComp_orthComp (hσ : Function.Involutive σ) (S : Submodule F (Fin (2 * n) → F)) :
     orthComp σ n (orthComp σ n S) = S := by
   have hle : S ≤ O⊥ (O⊥ S) := fun s hs y hy ↦ by rw [hermitianPairing_skew hσ, hy s hs]; simp
   have := finrank_orthComp hσ S; have := finrank_orthComp hσ (O⊥ S)
   exact (Submodule.eq_of_le_of_finrank_eq hle (by omega)).symm
+
 private theorem orthComp_inf (hσ : Function.Involutive σ) (S T : S₂) :
     O⊥ (S ⊓ T) = O⊥ S ⊔ O⊥ T := by
   rw [← orthComp_orthComp hσ (O⊥ S ⊔ O⊥ T), orthComp_sup, orthComp_orthComp hσ,
     orthComp_orthComp hσ]
+
 private theorem compl_in_sub {V : Type*} [AddCommGroup V] [Module F V] {P Q : Submodule F V}
     (h : P ≤ Q) : ∃ R : Submodule F V, P ⊔ R = Q ∧ P ⊓ R = ⊥ := by
   rcases Submodule.exists_isCompl (P.comap Q.subtype) with ⟨Rsub, hR⟩
@@ -229,6 +251,7 @@ private theorem compl_in_sub {V : Type*} [AddCommGroup V] [Module F V] {P Q : Su
     rwa [Submodule.map_sup, hmc, Submodule.map_top, Submodule.range_subtype] at this
   · have := congrArg (Submodule.map Q.subtype) hR.inf_eq_bot
     rwa [Submodule.map_inf _ Q.injective_subtype, hmc, Submodule.map_bot] at this
+
 private noncomputable def unitaryOfLinear (T : V₂ →ₗ[F] V₂)
     (hT : ∀ u v, ⟪T u, T v⟫ = ⟪u, v⟫) : splitUnitaryGroup σ n := by
   have hinj : Function.Injective T := fun u v huv ↦ sub_eq_zero.mp <|
@@ -248,6 +271,7 @@ private noncomputable def unitaryOfLinear (T : V₂ →ₗ[F] V₂)
     refine Finset.sum_congr rfl fun y _ ↦ ?_; rw [Matrix.mul_apply, Finset.sum_mul]
     exact Finset.sum_congr rfl fun x _ ↦ by rw [starMat_apply, hcol, hcol]
   rw [← hL, hT, hp_single_single]
+
 private theorem witt_transvection (hσ : Function.Involutive σ) {U : S₂} {v w : V₂}
     (hvv : ⟪v, v⟫ = ⟪w, w⟫) (hU : ∀ u ∈ U, ⟪u, v⟫ = ⟪u, w⟫) (hβ : ⟪v - w, v⟫ ≠ 0) :
     ∃ h : splitUnitaryGroup σ n, (∀ u ∈ U, h.1.val *ᵥ u = u) ∧ h.1.val *ᵥ v = w := by
@@ -268,6 +292,7 @@ private theorem witt_transvection (hσ : Function.Involutive σ) {U : S₂} {v w
       rw [hermitianPairing_skew hσ, hp_sub_r, hU u hu, sub_self, map_zero, neg_zero]
     rw [hmv, hdu]; simp
   · rw [hmv]; change v - (β⁻¹ * β) • (v - w) = w; rw [inv_mul_cancel₀ hβ, one_smul, sub_sub_cancel]
+
 private theorem witt_step (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0) {U : S₂} {v w : V₂}
     (hvU : v ∉ U) (hwU : w ∉ U) (hvv : ⟪v, v⟫ = ⟪w, w⟫) (hU : ∀ u ∈ U, ⟪u, v⟫ = ⟪u, w⟫) :
     ∃ h : splitUnitaryGroup σ n, (∀ u ∈ U, h.1.val *ᵥ u = u) ∧ h.1.val *ᵥ v = w := by
@@ -311,6 +336,7 @@ private theorem witt_step (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0) {U
       with ⟨h₂, h₂U, h₂z⟩
     exact ⟨h₂ * h₁, fun u hu ↦ by change (_ * _) *ᵥ u = u; rw [← mulVec_mulVec, h₁U u hu, h₂U u hu],
       by change (_ * _) *ᵥ v = w; rw [← mulVec_mulVec, h₁v, h₂z]⟩
+
 /-- Witt's extension theorem for `U(n, n)` over a field of characteristic `≠ 2`. -/
 theorem witt_extension (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0)
     {W : Submodule F (Fin (2 * n) → F)} (f : W →ₗ[F] (Fin (2 * n) → F))
@@ -359,6 +385,7 @@ end WittField
 
 private theorem rev_lt_iff {n : ℕ} (i : Fin (2 * n)) : i.rev.1 < n ↔ ¬ i.1 < n := by
   rw [Fin.val_rev]; omega
+
 /-- Lift a `Fin.rev`-commuting permutation `π` of `Fin (2n)` to a signed permutation
 in `U(n, n)`. -/
 def signedPermUnitary {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ}
@@ -391,49 +418,61 @@ def signedPermUnitary {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ}
         rw [hπ a]; exact Fin.ext (by rw [Fin.val_rev]; omega),
       show a.1 + b.1 ≠ 2 * n - 1 from fun h ↦ hba <| Fin.ext (by rw [Fin.val_rev]; omega),
       ↓reduceIte]; split_ifs <;> simp
+
 theorem signedPermUnitary_val_apply {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ}
     (π : Equiv.Perm (Fin (2 * n))) (hπ : ∀ i, π i.rev = (π i).rev) (i j : Fin (2 * n)) :
     (signedPermUnitary σ π hπ).1.val i j =
       if i = π j then (if j.1 < n then 1 else if (π j).1 < n then -1 else 1) else 0 := by rfl
+
 theorem signedPermUnitary_inv_val_apply {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ}
     (π : Equiv.Perm (Fin (2 * n))) (hπ : ∀ i, π i.rev = (π i).rev) (i j : Fin (2 * n)) :
     ((signedPermUnitary σ π hπ)⁻¹).1.val i j =
       if j = π i then (if i.1 < n then 1 else if (π i).1 < n then -1 else 1) else 0 := by rfl
+
 theorem signedPermUnitary_mulVec_single {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ}
     (π : Equiv.Perm (Fin (2 * n))) (hπ : ∀ i, π i.rev = (π i).rev) (j : Fin (2 * n)) :
     (signedPermUnitary σ π hπ).1.val *ᵥ Pi.single j (1 : K) =
       (if j.1 < n then 1 else if (π j).1 < n then (-1 : K) else 1) • Pi.single (π j) 1 := by
   ext i; simp only [mulVec_single, signedPermUnitary, Pi.smul_apply, smul_eq_mul, Pi.single_apply,
     of_apply, MulOpposite.op_one, one_smul, col_apply]; split_ifs <;> simp
+
 /-- Admissibility condition for double-coset parameters `(k, t)` in `Q_{r'} \ U(n, n) / Q_r`. -/
 def IsAdmissibleDoubleCoset (n r' r k t : ℕ) : Prop :=
   k ≤ min r' r ∧ t ≤ min (r' - k) (r - k) ∧ r' + r ≤ n + k + t
+
 @[grind =] theorem isAdmissibleDoubleCoset_iff {n r' r k t : ℕ} :
     IsAdmissibleDoubleCoset n r' r k t ↔
       k ≤ min r' r ∧ t ≤ min (r' - k) (r - k) ∧ r' + r ≤ n + k + t := by rfl
+
 private theorem adm_le {n r' r k t : ℕ} (h : IsAdmissibleDoubleCoset n r' r k t) :
     k ≤ r' ∧ k ≤ r ∧ t ≤ r' - k ∧ t ≤ r - k ∧ r' + r ≤ n + k + t := by
   have ⟨h1, h2, h3⟩ := h; simp only [le_min_iff] at h1 h2; omega
+
 private def blockShiftFun (n c a b : ℕ) (h : c + a + b ≤ n) (i : Fin n) : Fin n :=
   if _ : i.1 < c then i else if _ : i.1 < c + a then ⟨i.1 + b, by omega⟩
   else if _ : i.1 < c + a + b then ⟨i.1 - a, by omega⟩ else i
+
 private theorem blockShiftFun_val (n c a b : ℕ) (h : c + a + b ≤ n) (i : Fin n) :
     (blockShiftFun n c a b h i).1 = if i.1 < c then i.1 else if i.1 < c + a then i.1 + b
       else if i.1 < c + a + b then i.1 - a else i.1 := by
   unfold blockShiftFun; split_ifs <;> rfl
+
 private def blockShift (n c a b : ℕ) (h : c + a + b ≤ n) : Equiv.Perm (Fin n) :=
   have hi x y (hx : c + x + y ≤ n) (i : Fin n) :
       blockShiftFun n c y x (by omega) (blockShiftFun n c x y hx i) = i :=
     Fin.ext (by rw [blockShiftFun_val, blockShiftFun_val]; split_ifs <;> omega)
   ⟨blockShiftFun n c a b h, blockShiftFun n c b a (by omega), hi a b h, hi b a (by omega)⟩
+
 private def liftPermFun {n : ℕ} (τ : Equiv.Perm (Fin n)) (i : Fin (2 * n)) : Fin (2 * n) :=
   if h : i.1 < n then ⟨(τ ⟨i.1, h⟩).1, by omega⟩
   else (⟨(τ ⟨i.rev.1, (rev_lt_iff i).mpr h⟩).1, by omega⟩ : Fin (2 * n)).rev
+
 private theorem liftPermFun_rev {n : ℕ} (τ : Equiv.Perm (Fin n)) (i : Fin (2 * n)) :
     liftPermFun τ i.rev = (liftPermFun τ i).rev := by
   by_cases h : i.1 < n
   · simp only [liftPermFun, h, (rev_lt_iff i).not.mpr (not_not.mpr h), ↓reduceDIte, Fin.rev_rev]
   · simp only [liftPermFun, h, (rev_lt_iff i).mpr h, ↓reduceDIte, Fin.rev_rev]
+
 private def liftPerm {n : ℕ} (τ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (2 * n)) :=
   have hs σ' i : liftPermFun σ'.symm (liftPermFun σ' i) = i := by
     have hlt (j : Fin (2 * n)) (hj : j.1 < n) : liftPermFun σ'.symm (liftPermFun σ' j) = j := by
@@ -442,9 +481,11 @@ private def liftPerm {n : ℕ} (τ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (2 * 
     · have h2 := congrArg Fin.rev (hlt i.rev ((rev_lt_iff i).mpr h))
       rwa [← liftPermFun_rev, ← liftPermFun_rev, Fin.rev_rev] at h2
   ⟨liftPermFun τ, liftPermFun τ.symm, hs τ, hs τ.symm⟩
+
 private theorem liftPerm_apply_lt {n : ℕ} (τ : Equiv.Perm (Fin n)) (j : Fin (2 * n))
     (hj : j.1 < n) : liftPerm τ j = ⟨(τ ⟨j.1, hj⟩).1, by omega⟩ := by
   change liftPermFun τ j = _; simp [liftPermFun, hj]
+
 private theorem liftPerm_blockShift_zz {n c : ℕ} (h : c + 0 + 0 ≤ n) :
     liftPerm (blockShift n c 0 0 h) = 1 := by
   ext j; have hlt (x : Fin (2 * n)) (hx : x.1 < n) : liftPerm (blockShift n c 0 0 h) x = x := by
@@ -456,35 +497,43 @@ private theorem liftPerm_blockShift_zz {n c : ℕ} (h : c + 0 + 0 ≤ n) :
   · have := congrArg Fin.rev (hlt j.rev ((rev_lt_iff j).mpr hj))
     rw [show liftPerm (blockShift n c 0 0 h) j.rev = (liftPerm (blockShift n c 0 0 h) j).rev from
       liftPermFun_rev _ j, Fin.rev_rev, Fin.rev_rev] at this; exact congrArg Fin.val this
+
 private def revFlipFun (n k t : ℕ) (i : Fin (2 * n)) : Fin (2 * n) :=
   if (k ≤ i.1 ∧ i.1 < k + t) ∨ (k ≤ i.rev.1 ∧ i.rev.1 < k + t) then i.rev else i
+
 private def revFlip (n k t : ℕ) : Equiv.Perm (Fin (2 * n)) :=
   have h i : revFlipFun n k t (revFlipFun n k t i) = i := by
     unfold revFlipFun; split_ifs <;> simp_all [Fin.rev_rev, or_comm]
   ⟨revFlipFun n k t, revFlipFun n k t, h, h⟩
+
 private theorem revFlip_rev (n k t : ℕ) (i : Fin (2 * n)) :
     revFlip n k t i.rev = (revFlip n k t i).rev := by
   change revFlipFun n k t i.rev = (revFlipFun n k t i).rev
   unfold revFlipFun; simp only [Fin.rev_rev, or_comm]; split_ifs <;> simp
+
 /-- The underlying permutation on `Fin (2n)` of the Bruhat representative `w_{k, t}`. -/
 def bruhatPerm {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) : Equiv.Perm (Fin (2 * n)) :=
   revFlip n k t * liftPerm (blockShift n (k + t) (r - (k + t)) (r' - (k + t)) (by
     have := adm_le hadm; omega))
+
 theorem bruhatPerm_rev {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) (i : Fin (2 * n)) :
     bruhatPerm hr' hr hadm i.rev = (bruhatPerm hr' hr hadm i).rev := by
   simp only [bruhatPerm, Equiv.Perm.mul_apply, liftPerm, Equiv.coe_fn_mk, liftPermFun_rev,
     revFlip_rev]
+
 /-- Explicit Bruhat double-coset representative `w_{k,t} ∈ U(n, n)` for admissible `(k, t)`. -/
 def bruhatRep {K : Type*} [CommRing K] (σ : K →+* K) {n r' r k t : ℕ}
     (hr' : r' ≤ n) (hr : r ≤ n) (hadm : IsAdmissibleDoubleCoset n r' r k t) :
     splitUnitaryGroup σ n :=
   signedPermUnitary σ (bruhatPerm hr' hr hadm) (bruhatPerm_rev hr' hr hadm)
+
 theorem bruhatRep_def {K : Type*} [CommRing K] (σ : K →+* K) {n r' r k t : ℕ}
     (hr' : r' ≤ n) (hr : r ≤ n) (hadm : IsAdmissibleDoubleCoset n r' r k t) :
     bruhatRep σ hr' hr hadm =
       signedPermUnitary σ (bruhatPerm hr' hr hadm) (bruhatPerm_rev hr' hr hadm) := by rfl
+
 theorem bruhatPerm_apply_lt_n {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) (i : Fin (2 * n)) (hi : i.1 < n) :
     (bruhatPerm hr' hr hadm i).1 =
@@ -502,14 +551,17 @@ theorem bruhatPerm_apply_lt_n {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     change (blockShiftFun _ _ _ _ _ _).1 = _; rw [blockShiftFun_val]; dsimp; split_ifs <;> omega
   change (revFlipFun n k t x).1 = _; unfold revFlipFun; have := Fin.val_rev x
   split_ifs at hx ⊢ <;> omega
+
 private theorem bruhatPerm_apply_lt {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) (i : Fin r) :
     (bruhatPerm hr' hr hadm ⟨i.1, by omega⟩).1 =
       if i.1 < k then i.1 else if i.1 < k + t then 2 * n - 1 - i.1 else i.1 + (r' - (k + t)) := by
   have h := bruhatPerm_apply_lt_n hr' hr hadm ⟨i.1, by omega⟩ (by dsimp; omega)
   simp only [show i.1 < r from i.2, ↓reduceIte] at h; exact h
+
 private abbrev BruhatIdx (r' r k t : ℕ) :=
   (Fin k ⊕ Fin t ⊕ Fin (r' - k - t)) ⊕ (Fin t ⊕ Fin (r - k - t))
+
 private def bruhatTargetIdx {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) : BruhatIdx r' r k t → Fin (2 * n)
   | .inl (.inl i) => ⟨i.1, by have := adm_le hadm; omega⟩
@@ -517,6 +569,7 @@ private def bruhatTargetIdx {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
   | .inl (.inr (.inr i)) => ⟨k + t + i.1, by have := adm_le hadm; omega⟩
   | .inr (.inl i) => (⟨k + i.1, by have := adm_le hadm; omega⟩ : Fin (2 * n)).rev
   | .inr (.inr i) => ⟨r' + i.1, by have := adm_le hadm; omega⟩
+
 private theorem bruhatTargetIdx_inj {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) :
     Function.Injective (bruhatTargetIdx hr' hr hadm) := by
@@ -525,10 +578,12 @@ private theorem bruhatTargetIdx_inj {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r 
     have hval := congrArg Fin.val heq <;> simp only [bruhatTargetIdx, Fin.val_rev] at hval <;>
     first | exact congrArg _ (congrArg _ (Fin.ext (by omega)))
           | exact congrArg _ (congrArg _ (congrArg _ (Fin.ext (by omega)))) | omega
+
 private def bruhatCrossGram (K : Type*) [CommRing K] {k t a b : ℕ} :
     (Fin k ⊕ Fin t ⊕ Fin a) → (Fin t ⊕ Fin b) → K
   | .inr (.inl i), .inl j => if i = j then 1 else 0
   | _, _ => 0
+
 private theorem bruhatTargetIdx_pairing {K : Type*} [CommRing K] (σ : K →+* K)
     {n r' r k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n) (hadm : IsAdmissibleDoubleCoset n r' r k t)
     (p q) : hermitianPairing σ (splitSkewForm K n)
@@ -560,17 +615,21 @@ noncomputable def doubleCosetInvariant (σ : F →+* F) {n r' r : ℕ} (hr' : r'
       (stdIsotropicSubspace F n r hr).map (toLin' g.1.val)),
    r - finrank F ↥((stdIsotropicSubspace F n r hr).map (toLin' g.1.val) ⊓
       orthComp σ n (stdIsotropicSubspace F n r' hr')))
+
 private noncomputable def linEquivOfUnitary (g : Uₙ) : V₂ ≃ₗ[F] V₂ :=
   { toLin' g.1.val with
     invFun := toLin' g.1.inv
     left_inv := fun _ ↦ by simp [toLin'_apply, mulVec_mulVec]
     right_inv := fun _ ↦ by simp [toLin'_apply, mulVec_mulVec] }
+
 private theorem finrank_map_unitary (g : Uₙ) (S : S₂) :
     finrank F ↥(S.map (toLin' g.1.val)) = finrank F S := (linEquivOfUnitary g).finrank_map_eq S
+
 private theorem map_mul_unitary (a b : Uₙ) (S : S₂) :
     S.map (toLin' (a * b).1.val) = (S.map (toLin' b.1.val)).map (toLin' a.1.val) := by
   rw [show toLin' (a * b).1.val = (toLin' a.1.val).comp (toLin' b.1.val) by
     ext v; simp [toLin'_apply], Submodule.map_comp]
+
 private theorem map_orthComp_eq (g : Uₙ) (S : S₂) :
     (O⊥ S).map (toLin' g.1.val) = O⊥ (S.map (toLin' g.1.val)) := by
   ext x; simp only [mem_map, mem_orthComp_iff]; constructor
@@ -580,11 +639,13 @@ private theorem map_orthComp_eq (g : Uₙ) (S : S₂) :
     have h2 := hermitianPairing_mulVec_of_mem_unitaryGroup g.2 (g.1.inv *ᵥ x) v
     rw [mulVec_mulVec, g.1.val_inv, one_mulVec] at h2
     exact h2.symm.trans (hx (g.1.val *ᵥ v) ⟨v, hv, rfl⟩)
+
 private theorem isIso_map_unitary (hr : r ≤ n) (g : Uₙ) :
     (X_ r hr).map (toLin' g.1.val) ≤ O⊥ ((X_ r hr).map (toLin' g.1.val)) := by
   rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
   simpa [toLin'_apply] using (hermitianPairing_mulVec_of_mem_unitaryGroup g.2 u v).trans
     (isTotallyIsotropic_stdIsotropicSubspace σ hr hu hv)
+
 /-- `doubleCosetInvariant` is invariant under left multiplication by `Q_{r'}`. -/
 theorem doubleCosetInvariant_mul_left (hr' : r' ≤ n) (hr : r ≤ n)
     (q' : klingenParabolic σ n r' hr') (g : splitUnitaryGroup σ n) :
@@ -599,16 +660,19 @@ theorem doubleCosetInvariant_mul_left (hr' : r' ≤ n) (hr : r ≤ n)
   unfold doubleCosetInvariant; rw [map_mul_unitary]
   change (finrank F ↥(A ⊓ Y.map _), r - finrank F ↥(Y.map _ ⊓ O⊥ A)) = _
   rw [← h1, ← h2, e.finrank_map_eq, e.finrank_map_eq]
+
 /-- `doubleCosetInvariant` is invariant under right multiplication by `Q_r`. -/
 theorem doubleCosetInvariant_mul_right (hr' : r' ≤ n) (hr : r ≤ n)
     (g : splitUnitaryGroup σ n) (q : klingenParabolic σ n r hr) :
     doubleCosetInvariant σ hr' hr (g * q.1) = doubleCosetInvariant σ hr' hr g := by
   unfold doubleCosetInvariant; rw [map_mul_unitary, (mem_klingenParabolic_iff_map_eq hr).mp q.2]
+
 private theorem finrank_inf_orth_symm (hσ : Function.Involutive σ) (A Y : S₂) :
     finrank F ↥(A ⊓ O⊥ Y) + finrank F Y = finrank F ↥(Y ⊓ O⊥ A) + finrank F A := by
   have h1 := finrank_orthComp hσ (A ⊓ O⊥ Y); have h2 := finrank_sup_add_finrank_inf_eq (O⊥ A) Y
   have h3 := finrank_orthComp hσ A; rw [orthComp_inf hσ, orthComp_orthComp hσ] at h1
   rw [inf_comm] at h2; omega
+
 /-- Every element `g ∈ U(n, n)` produces admissible invariants `(k, t)`. -/
 theorem doubleCosetInvariant_admissible (hσ : Function.Involutive σ) (hr' : r' ≤ n) (hr : r ≤ n)
     (g : splitUnitaryGroup σ n) :
@@ -640,11 +704,13 @@ theorem doubleCosetInvariant_admissible (hσ : Function.Involutive σ) (hr' : r'
     r - finrank F ↥(Y ⊓ O⊥ A) ≤ min (r' - finrank F ↥(A ⊓ Y)) (r - finrank F ↥(A ⊓ Y)) ∧
     r' + r ≤ n + finrank F ↥(A ⊓ Y) + (r - finrank F ↥(Y ⊓ O⊥ A))
   exact ⟨le_min h1 h2, le_min (by omega) (by omega), by omega⟩
+
 private def coordSubspace {m : ℕ} (S : Finset (Fin m)) :
     Submodule F (Fin m → F) where
   carrier := {v | ∀ j, j ∉ S → v j = 0}
   zero_mem' _ _ := rfl; add_mem' hx hy j hj := by simp [hx j hj, hy j hj]
   smul_mem' _ _ hx j hj := by simp [hx j hj]
+
 private theorem finrank_coordSubspace {m : ℕ} (S : Finset (Fin m)) :
     finrank F (coordSubspace (F := F) S) = S.card := by
   let e : (S → F) ≃ₗ[F] coordSubspace (F := F) S :=
@@ -654,6 +720,7 @@ private theorem finrank_coordSubspace {m : ℕ} (S : Finset (Fin m)) :
       fun _ ↦ by ext j; simp [j.2],
       fun v ↦ Subtype.ext (funext fun j ↦ by by_cases h : j ∈ S <;> simp [h, v.2 j])⟩
   rw [← e.finrank_eq, Module.finrank_fintype_fun_eq_card, Fintype.card_coe]
+
 /-- The explicit representative `bruhatRep` realizes the exact invariant `(k, t)`. -/
 theorem doubleCosetInvariant_bruhatRep {k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (hadm : IsAdmissibleDoubleCoset n r' r k t) :
@@ -731,6 +798,7 @@ theorem doubleCosetInvariant_bruhatRep {k t : ℕ} (hr' : r' ≤ n) (hr : r ≤ 
   unfold doubleCosetInvariant
   rw [hAo, hA, hY, hinf, hinf, finrank_coordSubspace, finrank_coordSubspace, hcard1, hcard2]
   exact Prod.ext rfl (by omega)
+
 /-- Distinct admissible parameters `(k, t)` yield disjoint double cosets `Q_{r'} w_{k,t} Q_r`. -/
 theorem bruhat_doubleCoset_disjoint {k₁ t₁ k₂ t₂ : ℕ} (hr' : r' ≤ n) (hr : r ≤ n)
     (h₁ : IsAdmissibleDoubleCoset n r' r k₁ t₁) (h₂ : IsAdmissibleDoubleCoset n r' r k₂ t₂)
@@ -740,15 +808,18 @@ theorem bruhat_doubleCoset_disjoint {k₁ t₁ k₂ t₂ : ℕ} (hr' : r' ≤ n)
   rw [doubleCosetInvariant_mul_right, doubleCosetInvariant_mul_left,
     doubleCosetInvariant_bruhatRep, doubleCosetInvariant_bruhatRep] at hinv
   exact Prod.mk.inj hinv
+
 private theorem map_le_of_basis {V : Type*} [AddCommGroup V] [Module F V]
     {S T : Submodule F V} {ι : Type*} (L : V →ₗ[F] V) (bS : Module.Basis ι F S)
     (h : ∀ i, L (bS i).1 ∈ T) : S.map L ≤ T := by
   rw [← Submodule.range_subtype S, ← Submodule.map_top, ← bS.span_eq, map_span, map_span, span_le]
   rintro _ ⟨_, ⟨_, ⟨i, rfl⟩, rfl⟩, rfl⟩; exact h i
+
 private theorem finrank_compl {P R Q : S₂} (hs : P ⊔ R = Q) (hi : P ⊓ R = ⊥) :
     finrank F P + finrank F R = finrank F Q := by
   have := finrank_sup_add_finrank_inf_eq P R; rw [hs, hi, finrank_bot, add_zero] at this
   exact this.symm
+
 /-- Complete Bruhat double-coset exhaustiveness for `Q_{r'} \ U(n, n) / Q_r` over any field of
 characteristic `≠ 2`. -/
 theorem bruhat_doubleCoset_exhaustive (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0)
@@ -923,20 +994,25 @@ end BruhatField
 
 private theorem adm_w1 {n : ℕ} (hn : 1 ≤ n) : IsAdmissibleDoubleCoset n 1 1 0 1 :=
   ⟨by omega, by omega, by omega⟩
+
 /-- The Klingen Weyl element `w_1 = w_{0,1} ∈ U(n, n)` swapping `e_0 ↔ e_{2n-1}` (`1 ≤ n`). -/
 def klingenWeylOne {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ} (hn : 1 ≤ n) :
     splitUnitaryGroup σ n := bruhatRep σ hn hn (adm_w1 hn)
+
 theorem klingenWeylOne_def {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ} (hn : 1 ≤ n) :
     klingenWeylOne σ hn = bruhatRep σ hn hn (k := 0) (t := 1)
       (isAdmissibleDoubleCoset_iff.mpr ⟨by omega, by omega, by omega⟩) := by rfl
+
 /-- The intermediate Klingen Weyl element `w_mid = w_{0,0} ∈ U(n, n)` (`2 ≤ n`). -/
 def klingenWeylMid {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ} (hn : 2 ≤ n) :
     splitUnitaryGroup σ n :=
   bruhatRep σ (by omega : 1 ≤ n) (by omega : 1 ≤ n) (k := 0) (t := 0) ⟨by omega, by omega, by omega⟩
+
 theorem klingenWeylMid_def {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ} (hn : 2 ≤ n) :
     klingenWeylMid σ hn =
       bruhatRep σ (by omega : 1 ≤ n) (by omega : 1 ≤ n) (k := 0) (t := 0)
         (isAdmissibleDoubleCoset_iff.mpr ⟨by omega, by omega, by omega⟩) := by rfl
+
 /-- `klingenWeylOne` conjugates `leviEmbed (a, h)` to `leviEmbed (a^♯, h)` for `r = 1`. -/
 theorem klingenWeylOne_conj_leviEmbed {K : Type*} [CommRing K] (σ : K →+* K)
     (hσ : Function.Involutive σ) {n : ℕ} (hn : 1 ≤ n)
@@ -999,6 +1075,7 @@ theorem klingenWeylOne_conj_leviEmbed {K : Type*} [CommRing K] (σ : K →+* K)
       ((klingenWeylOne σ hn)⁻¹).1.val = (leviEmbed σ hσ hn (aSharp, h)).1.1.val
   rw [hw_blk, hwinv_blk, leviEmbed_val, leviEmbed_val, block3Mat_mul, block3Mat_mul]
   simp [aSharp, hsharp2]
+
 private theorem bruhatRep_one_zero {K : Type*} [CommRing K] (σ : K →+* K) {n : ℕ} (hn : 1 ≤ n)
     (hadm : IsAdmissibleDoubleCoset n 1 1 1 0) : bruhatRep σ hn hn hadm = 1 := by
   have hπ : bruhatPerm hn hn hadm = 1 := by
@@ -1011,6 +1088,7 @@ private theorem bruhatRep_one_zero {K : Type*} [CommRing K] (σ : K →+* K) {n 
   rw [hπ, Equiv.Perm.one_apply, Matrix.one_apply]
   by_cases hij : i = j; · subst hij; by_cases hj : i.1 < n <;> simp [hj]
   · simp [hij]
+
 /-- For `2 ≤ n`, `Q_1 \ U(n, n) / Q_1` consists of exactly 3 double cosets: `1`, `w_1`, `w_mid`. -/
 theorem klingen_doubleCoset_two_le {F : Type*} [Field F] {σ : F →+* F}
     (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : 2 ≤ n)
@@ -1026,6 +1104,7 @@ theorem klingen_doubleCoset_two_le {F : Type*} [Field F] {σ : F →+* F}
   · exact Or.inl ⟨q', q, by rw [bruhatRep_one_zero]⟩
   · exact Or.inr (Or.inl ⟨q', q, rfl⟩)
   · exact Or.inr (Or.inr ⟨q', q, rfl⟩)
+
 /-- For `n = 1`, `Q_1 \ U(1, 1) / Q_1` consists of exactly 2 double cosets: `1` and `w_1`. -/
 theorem klingen_doubleCoset_one {F : Type*} [Field F] {σ : F →+* F}
     (hσ : Function.Involutive σ) (h2 : (2 : F) ≠ 0) (g : splitUnitaryGroup σ 1) :
@@ -1036,6 +1115,7 @@ theorem klingen_doubleCoset_one {F : Type*} [Field F] {σ : F →+* F}
   rcases (show (k = 1 ∧ t = 0) ∨ (k = 0 ∧ t = 1) by omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact Or.inl ⟨q', q, by rw [bruhatRep_one_zero]⟩
   · exact Or.inr ⟨q', q, rfl⟩
+
 /-- Non-vacuity witness over `ℂ` with complex conjugation: `U(2, 2)` has 3 distinct Klingen cells,
 `U(1, 1)` has 2 distinct Klingen cells, and the modular character is strictly positive. -/
 private theorem complex_klingen_nonvacuous :

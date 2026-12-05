@@ -76,18 +76,22 @@ variable {X S : SSet.{u}} {x y : X _⦋0⦌}
 morphism `X_{f/} ⟶ X_{x/} ×_{S_{p x/}} S_{p f/}` is a trivial fibration). -/
 def IsCocartesian (f : X.Edge x y) (p : X ⟶ S) : Prop :=
   (Edge.opEquiv f).IsCartesian (opFunctor.map p)
+
 /-- Propositional unfolding of `SSet.Edge.IsCocartesian`. -/
 lemma isCocartesian_def (f : X.Edge x y) (p : X ⟶ S) :
     f.IsCocartesian p = (Edge.opEquiv f).IsCartesian (opFunctor.map p) := by rfl
+
 /-- An edge `f` is `p`-cocartesian if and only if `Edge.opEquiv f` is
 `(opFunctor.map p)`-cartesian. -/
 lemma isCocartesian_iff_isCartesian_op (f : X.Edge x y) (p : X ⟶ S) :
     f.IsCocartesian p ↔ (Edge.opEquiv f).IsCartesian (opFunctor.map p) := by rfl
+
 /-- The opposite edge `Edge.opEquiv f` is `(opFunctor.map p)`-cartesian if and only if `f` is
 `p`-cocartesian. -/
 @[simp, grind =]
 lemma isCartesian_opEquiv_iff (f : X.Edge x y) (p : X ⟶ S) :
     (Edge.opEquiv f).IsCartesian (opFunctor.map p) ↔ f.IsCocartesian p := by rfl
+
 /-- Being `p`-cocartesian depends only on the underlying `1`-simplex of an edge. -/
 lemma IsCocartesian.of_edge_eq {x' y' : X _⦋0⦌} {f : X.Edge x y} {f' : X.Edge x' y'}
     {p : X ⟶ S} (hf : f.IsCocartesian p) (h : f.edge = f'.edge) : f'.IsCocartesian p := by
@@ -298,40 +302,48 @@ private lemma join_map_stdSimplex_eq (n₁ n₂ m₁ m₂ : ℕ)
   apply yonedaEquiv.injective
   refine stdSimplex.ext _ _ fun k ↦ (join.yonedaEquiv_stdSimplexIso_inv_map_hom f g k).trans ?_
   rw [yonedaEquiv_map, stdSimplex.objEquiv_symm_apply, H k]
+
 private lemma stdSimplex_zero_one_inr_δ₀ :
     stdSimplex.δ (0 : Fin 3) ≫ (join.stdSimplexIso.{u} 0 1).inv = join.inr Δ[0] Δ[1] :=
   (Iso.comp_inv_eq _).2 <| yonedaEquiv.injective <| stdSimplex.ext _ _ fun i ↦
     Eq.trans (by fin_cases i <;> rfl) (join.yonedaEquiv_inr_comp_stdSimplexIso_hom i).symm
+
 private lemma stdSimplex_zero_one_δ₁ :
     stdSimplex.δ (1 : Fin 3) ≫ (join.stdSimplexIso.{u} 0 1).inv =
       (join.stdSimplexIso 0 0).inv ≫ join.map (𝟙 Δ[0]) (stdSimplex.δ 0) := by
   rw [← SSet.stdSimplex.map_id ⦋0⦌]
   exact (join_map_stdSimplex_eq 0 0 0 1 _ _ _ fun k ↦ by fin_cases k <;> rfl).symm
+
 private lemma stdSimplex_one_zero_inr :
     join.inr Δ[1] Δ[0] ≫ (join.stdSimplexIso.{u} 1 0).hom =
       stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) :=
   yonedaEquiv.injective <| stdSimplex.ext _ _ fun i ↦
     (join.yonedaEquiv_inr_comp_stdSimplexIso_hom i).trans (by fin_cases i; rfl)
+
 private lemma stdSimplex_one_one_δ (j : Fin 2) :
     (join.stdSimplexIso.{u} 0 0).inv ≫ join.map (stdSimplex.δ j) (𝟙 Δ[0]) =
       stdSimplex.δ j.castSucc ≫ (join.stdSimplexIso 1 0).inv := by
   rw [← SSet.stdSimplex.map_id ⦋0⦌]
   exact join_map_stdSimplex_eq 0 1 0 0 _ _ _ fun k ↦ by fin_cases j <;> fin_cases k <;> rfl
+
 private lemma stdSimplex_one_one_full_δ_left (j : Fin 2) :
     (join.stdSimplexIso.{u} 0 1).inv ≫ join.map (stdSimplex.δ j) (𝟙 Δ[1]) =
       stdSimplex.δ j.castSucc.castSucc ≫ (join.stdSimplexIso 1 1).inv := by
   rw [← SSet.stdSimplex.map_id ⦋1⦌]
   exact join_map_stdSimplex_eq 0 1 1 1 _ _ _ fun k ↦ by fin_cases j <;> fin_cases k <;> rfl
+
 private lemma stdSimplex_one_one_full_δ_right (j : Fin 2) :
     (join.stdSimplexIso.{u} 1 0).inv ≫ join.map (𝟙 Δ[1]) (stdSimplex.δ j) =
       stdSimplex.δ (Fin.natAdd 2 j) ≫ (join.stdSimplexIso 1 1).inv := by
   rw [← SSet.stdSimplex.map_id ⦋1⦌]
   exact join_map_stdSimplex_eq 1 1 0 1 _ _ _ fun k ↦ by fin_cases j <;> fin_cases k <;> rfl
+
 private lemma stdSimplex_one_one_inr :
     join.inr Δ[1] Δ[1] ≫ (join.stdSimplexIso.{u} 1 1).hom =
       stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.δ (0 : Fin 4) :=
   yonedaEquiv.injective <| stdSimplex.ext _ _ fun i ↦
     (join.yonedaEquiv_inr_comp_stdSimplexIso_hom i).trans (by fin_cases i <;> rfl)
+
 private lemma exists_leftInverse_of_isCartesian_of_isEquivalence_map
     {f : X.Edge x y} {p : X ⟶ S}
     (hf : f.IsCartesian p) (he : (f.map p).IsEquivalence) :
@@ -400,6 +412,7 @@ private lemma exists_leftInverse_of_isCartesian_of_isEquivalence_map
     rw [← f.src_eq, ← hσ₂_d₀]
     exact X.δ_comp_δ_apply (i := 0) (j := 1) (by decide) σ₂
   exact ⟨Edge.mk (X.δ 2 σ₂) hg_src hg_tgt, ⟨CompStruct.mk σ₂ rfl hσ₂_d₀ hσ₂_d₁⟩⟩
+
 private lemma exists_three_simplex_of_isEquivalence [Quasicategory S]
     {s₀ s₁ : S _⦋0⦌} {e : S.Edge s₀ s₁} (he : e.IsEquivalence)
     {h₀ : S.Edge s₀ s₀} (c_hf : CompStruct h₀ e e) :
@@ -738,6 +751,7 @@ variable {X S Z : SSet.{u}}
 noncomputable def chosenLiftTarget (p : X ⟶ S) [CocartesianFibration p] {x : X _⦋0⦌} {s' : S _⦋0⦌}
     (e : S.Edge (p.app _ x) s') : X _⦋0⦌ :=
   (exists_isCocartesian_lift (p := p) e).choose
+
 /-- Chosen `p`-cocartesian edge `x ⟶ chosenLiftTarget p e` lifting `e : p x ⟶ s'`. -/
 noncomputable def chosenLiftEdge (p : X ⟶ S) [CocartesianFibration p] {x : X _⦋0⦌} {s' : S _⦋0⦌}
     (e : S.Edge (p.app _ x) s') : X.Edge x (chosenLiftTarget p e) :=

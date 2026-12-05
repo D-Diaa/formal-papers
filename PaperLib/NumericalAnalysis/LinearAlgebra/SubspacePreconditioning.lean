@@ -62,24 +62,32 @@ variable {R p n : Type*} [Field R] [PartialOrder R] [StarRing R] [StarOrderedRin
 /-- The *null-space orthogonal projector* `B.nullSpaceProj = 1 - B.pinv * B : Matrix n n R` of a
 rectangular matrix `B : Matrix p n R` over a star-ordered field `R`. -/
 noncomputable def nullSpaceProj (B : Matrix p n R) : Matrix n n R := 1 - B.pinv * B
+
 /-- Definitional expansion of `Matrix.nullSpaceProj`. -/
 theorem nullSpaceProj_def (B : Matrix p n R) : B.nullSpaceProj = 1 - B.pinv * B := rfl
+
 /-- The null-space projector of the zero matrix is the identity. -/
 @[simp, grind =] theorem nullSpaceProj_zero : (0 : Matrix p n R).nullSpaceProj = 1 := by
   simp [nullSpaceProj_def]
+
 /-- The null-space projector of the identity matrix is zero. -/
 @[simp, grind =] theorem nullSpaceProj_one : (1 : Matrix n n R).nullSpaceProj = 0 := by
   simp [nullSpaceProj_def]
+
 @[simp, grind =] theorem pinv_mul_add_nullSpaceProj (B : Matrix p n R) :
     B.pinv * B + B.nullSpaceProj = 1 := by simp [nullSpaceProj_def]
+
 @[simp, grind =] theorem nullSpaceProj_add_pinv_mul (B : Matrix p n R) :
     B.nullSpaceProj + B.pinv * B = 1 := by simp [nullSpaceProj_def]
+
 /-- `B.nullSpaceProj` is Hermitian. -/
 @[simp] theorem isHermitian_nullSpaceProj (B : Matrix p n R) : B.nullSpaceProj.IsHermitian :=
   isHermitian_one.sub (isHermitian_pinv_mul B)
+
 /-- Conjugate-transpose invariance `(B.nullSpaceProj)ᴴ = B.nullSpaceProj`. -/
 @[simp, grind =] theorem conjTranspose_nullSpaceProj (B : Matrix p n R) :
     B.nullSpaceProjᴴ = B.nullSpaceProj := (isHermitian_nullSpaceProj B).eq
+
 /-- Idempotence of `Matrix.nullSpaceProj`: `P * P = P`. -/
 @[simp, grind =] theorem nullSpaceProj_mul_self (B : Matrix p n R) :
     B.nullSpaceProj * B.nullSpaceProj = B.nullSpaceProj := by
@@ -87,44 +95,53 @@ theorem nullSpaceProj_def (B : Matrix p n R) : B.nullSpaceProj = 1 - B.pinv * B 
     rw [Matrix.mul_assoc B.pinv B, ← Matrix.mul_assoc B B.pinv B, mul_pinv_mul_self]
   rw [nullSpaceProj_def, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
     Matrix.one_mul, Matrix.mul_one, hidem, sub_self, sub_zero]
+
 /-- `B.nullSpaceProj` annihilates `B` on the right: `B * B.nullSpaceProj = 0`. -/
 @[simp, grind =] theorem mul_nullSpaceProj_eq_zero (B : Matrix p n R) :
     B * B.nullSpaceProj = 0 := by
   rw [nullSpaceProj_def, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, mul_pinv_mul_self,
     sub_self]
+
 /-- `B.nullSpaceProj` annihilates `Bᴴ` on the left: `B.nullSpaceProj * Bᴴ = 0`. -/
 @[simp, grind =] theorem nullSpaceProj_mul_conjTranspose (B : Matrix p n R) :
     B.nullSpaceProj * Bᴴ = 0 := by
   simpa only [conjTranspose_mul, conjTranspose_nullSpaceProj, conjTranspose_zero] using
     congrArg conjTranspose (mul_nullSpaceProj_eq_zero B)
+
 /-- `B.nullSpaceProj` annihilates `B.pinv` on the left: `B.nullSpaceProj * B.pinv = 0`. -/
 @[simp, grind =] theorem nullSpaceProj_mul_pinv (B : Matrix p n R) :
     B.nullSpaceProj * B.pinv = 0 := by
   rw [nullSpaceProj_def, Matrix.sub_mul, Matrix.one_mul, pinv_mul_self_mul_pinv, sub_self]
+
 /-- Orthogonality of row-space and null-space projectors: `B.pinv * B * B.nullSpaceProj = 0`. -/
 @[simp, grind =] theorem pinv_mul_nullSpaceProj (B : Matrix p n R) :
     B.pinv * B * B.nullSpaceProj = 0 := by
   rw [Matrix.mul_assoc, mul_nullSpaceProj_eq_zero, Matrix.mul_zero]
+
 @[simp, grind =] theorem nullSpaceProj_mul_pinv_mul (B : Matrix p n R) :
     B.nullSpaceProj * (B.pinv * B) = 0 := by
   rw [← Matrix.mul_assoc, nullSpaceProj_mul_pinv, Matrix.zero_mul]
+
 /-- `B.nullSpaceProj` is positive semidefinite. -/
 theorem posSemidef_nullSpaceProj (B : Matrix p n R) : B.nullSpaceProj.PosSemidef := by
   have h : B.nullSpaceProj = B.nullSpaceProjᴴ * B.nullSpaceProj := by
     rw [conjTranspose_nullSpaceProj, nullSpaceProj_mul_self]
   rw [h]; exact posSemidef_conjTranspose_mul_self B.nullSpaceProj
+
 /-- `B.nullSpaceProj *ᵥ x = x` if and only if `B *ᵥ x = 0`. -/
 theorem nullSpaceProj_mulVec_eq_self_iff (B : Matrix p n R) (x : n → R) :
     B.nullSpaceProj *ᵥ x = x ↔ B *ᵥ x = 0 := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
   · rw [← hx, mulVec_mulVec, mul_nullSpaceProj_eq_zero, zero_mulVec]
   · rw [nullSpaceProj_def, sub_mulVec, one_mulVec, ← mulVec_mulVec, hx, mulVec_zero, sub_zero]
+
 /-- The range of `B.nullSpaceProj.mulVecLin` is precisely the kernel of `B.mulVecLin`. -/
 theorem range_mulVecLin_nullSpaceProj (B : Matrix p n R) :
     LinearMap.range B.nullSpaceProj.mulVecLin = LinearMap.ker B.mulVecLin := by
   ext x; simp only [LinearMap.mem_range, LinearMap.mem_ker, mulVecLin_apply]
   refine ⟨?_, fun hx ↦ ⟨x, (nullSpaceProj_mulVec_eq_self_iff B x).mpr hx⟩⟩
   rintro ⟨y, rfl⟩; rw [mulVec_mulVec, mul_nullSpaceProj_eq_zero, zero_mulVec]
+
 /-- The rank of `B.nullSpaceProj` is the nullity `Fintype.card n - B.rank`. -/
 theorem rank_nullSpaceProj (B : Matrix p n R) :
     B.nullSpaceProj.rank = Fintype.card n - B.rank := by
@@ -134,6 +151,7 @@ theorem rank_nullSpaceProj (B : Matrix p n R) :
     rw [Matrix.rank, range_mulVecLin_nullSpaceProj]
   have hB : B.rank = Module.finrank R (LinearMap.range B.mulVecLin) := rfl
   omega
+
 /-- Algebraic form of the residual projection `A - A * B.pinv * B = A * B.nullSpaceProj`. -/
 theorem sub_mul_pinv_mul_eq_mul_nullSpaceProj {m : Type*} (A : Matrix m n R) (B : Matrix p n R) :
     A - A * B.pinv * B = A * B.nullSpaceProj := by
@@ -171,6 +189,7 @@ theorem toEuclideanLin_nullSpaceProj_eq_starProjection_ker [Fintype p] (B : Matr
     rw [map_add, (Submodule.starProjection_apply_eq_zero_iff _).mpr horth, zero_add,
       Submodule.starProjection_eq_self_iff.mpr hmem]
   simpa only [ContinuousLinearMap.coe_coe] using hproj.symm
+
 /-- Algebraic decomposition `y - B⁺ (B y - d) = B⁺ d + (1 - B⁺ B) y`. -/
 theorem sub_pinv_toEuclideanLin_sub_eq [Fintype p] [DecidableEq p] (B : Matrix p n 𝕜)
     (y : EuclideanSpace 𝕜 n) (d : EuclideanSpace 𝕜 p) :
@@ -180,6 +199,7 @@ theorem sub_pinv_toEuclideanLin_sub_eq [Fintype p] [DecidableEq p] (B : Matrix p
     rw [nullSpaceProj_def, map_sub, LinearMap.sub_apply, toEuclideanLin, toLpLin_one,
       LinearMap.id_apply, toLpLin_mul_same, LinearMap.comp_apply]
   rw [map_sub, hP]; abel
+
 /-- Feasibility of the affine projection: if `B x₀ = d`, then `B (y - B⁺ (B y - d)) = d`. -/
 theorem toEuclideanLin_sub_pinv_sub_eq [Fintype p] [DecidableEq p] {B : Matrix p n 𝕜}
     {d : EuclideanSpace 𝕜 p} (hd : ∃ x₀ : EuclideanSpace 𝕜 n, B.toEuclideanLin x₀ = d)
@@ -192,6 +212,7 @@ theorem toEuclideanLin_sub_pinv_sub_eq [Fintype p] [DecidableEq p] {B : Matrix p
       (B * B.pinv * B).toEuclideanLin (y - x₀) by
         simp only [toEuclideanLin, toLpLin_mul_same, LinearMap.comp_apply], mul_pinv_mul_self]
   rw [map_sub, ← map_sub B.toEuclideanLin y x₀, hBB, map_sub, sub_sub_cancel]
+
 /-- **Pythagorean identity for Euclidean affine projection**: for `B z = d` and
 `p := y - B⁺ (B y - d)`, one has `‖y - z‖ ^ 2 = ‖y - p‖ ^ 2 + ‖p - z‖ ^ 2`. -/
 theorem norm_sub_sq_eq_affine_proj [Fintype p] [DecidableEq p] (B : Matrix p n 𝕜)
@@ -218,6 +239,7 @@ theorem norm_sub_sq_eq_affine_proj [Fintype p] [DecidableEq p] (B : Matrix p n �
       pinv_mul_nullSpaceProj, map_zero, LinearMap.zero_apply, inner_zero_right]
   rw [show y - z = (y - p) + (p - z) by abel, sq,
     norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := 𝕜) _ _ horth, ← sq, ← sq]
+
 /-- Closest-point optimality: if `B z = d`, then `‖y - (y - B⁺ (B y - d))‖ ≤ ‖y - z‖`. -/
 theorem norm_sub_affine_proj_le [Fintype p] [DecidableEq p] (B : Matrix p n 𝕜)
     (y : EuclideanSpace 𝕜 n) {d : EuclideanSpace 𝕜 p} {z : EuclideanSpace 𝕜 n}
@@ -225,6 +247,7 @@ theorem norm_sub_affine_proj_le [Fintype p] [DecidableEq p] (B : Matrix p n 𝕜
     ‖y - (y - B.pinv.toEuclideanLin (B.toEuclideanLin y - d))‖ ≤ ‖y - z‖ := by
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [norm_sub_sq_eq_affine_proj B y hz]; exact le_add_of_nonneg_right (sq_nonneg _)
+
 /-- Whenever `B x₀ = d` is consistent, `y - B⁺ (B y - d)` is the unique closest point to `y` in
 the affine solution set `{z | B z = d}`. -/
 theorem existsUnique_affine_proj_min_norm [Finite p] {B : Matrix p n 𝕜} {d : EuclideanSpace 𝕜 p}
@@ -261,6 +284,7 @@ theorem mul_pinv_eq_zero_of_mul_conjTranspose_eq_zero [Fintype q]
   calc B * C.pinv = B * (Cᴴ * C.pinvᴴ * C.pinv) := congrArg (B * ·) hC
     _ = (B * Cᴴ) * (C.pinvᴴ * C.pinv) := by simp only [Matrix.mul_assoc]
     _ = 0 := by rw [hBC, Matrix.zero_mul]
+
 /-- **Row-orthogonal stacked Moore–Penrose pseudoinverse**: if `B * Cᴴ = 0`, then
 `(fromRows B C).pinv = fromCols B.pinv C.pinv`. -/
 theorem pinv_fromRows_of_mul_conjTranspose_eq_zero [Fintype p] [Fintype q]
@@ -281,11 +305,13 @@ theorem pinv_fromRows_of_mul_conjTranspose_eq_zero [Fintype p] [Fintype q]
   · rw [hAG]
     exact IsHermitian.fromBlocks (isHermitian_mul_pinv B) (by simp) (isHermitian_mul_pinv C)
   · rw [fromCols_mul_fromRows]; exact (isHermitian_pinv_mul B).add (isHermitian_pinv_mul C)
+
 /-- When `B * Cᴴ = 0`, `(fromRows B C).pinv * fromRows B C = B.pinv * B + C.pinv * C`. -/
 theorem pinv_mul_fromRows_of_mul_conjTranspose_eq_zero [Fintype p] [Fintype q]
     {B : Matrix p n R} {C : Matrix q n R} (hBC : B * Cᴴ = 0) :
     (fromRows B C).pinv * fromRows B C = B.pinv * B + C.pinv * C := by
   rw [pinv_fromRows_of_mul_conjTranspose_eq_zero hBC, fromCols_mul_fromRows]
+
 /-- When `B * Cᴴ = 0`, `(fromRows B C).rank = B.rank + C.rank`. -/
 theorem rank_fromRows_of_mul_conjTranspose_eq_zero [Finite p] [Finite q]
     {B : Matrix p n R} {C : Matrix q n R} (hBC : B * Cᴴ = 0) :
@@ -349,12 +375,14 @@ theorem pinv_mul_of_isUnit_left {m : Type*} [Fintype m] [DecidableEq m]
       simp [Matrix.mul_assoc], nonsing_inv_mul U hdet, Matrix.mul_one, Matrix.mul_assoc,
       mul_pinv_mul_self], hprod.symm ▸ isHermitian_pinv_mul A⟩
   exact ((isMinNormInverse_pinv (U * A)).mul_eq hmin).trans hprod
+
 /-- Left inverse relation for the block elimination unitriangular matrix. -/
 theorem fromBlocks_neg_mul_fromBlocks_eq_one [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
     (B : Matrix p n R) (C : Matrix q n R) :
     fromBlocks (1 : Matrix p p R) 0 (-(C * B.pinv)) (1 : Matrix q q R) *
         fromBlocks (1 : Matrix p p R) 0 (C * B.pinv) (1 : Matrix q q R) = 1 := by
   rw [fromBlocks_multiply]; simp [← fromBlocks_one]
+
 /-- Right inverse relation for the block elimination unitriangular matrix. -/
 theorem fromBlocks_mul_fromBlocks_neg_eq_one [Fintype p] [Fintype q] [DecidableEq p] [DecidableEq q]
     (B : Matrix p n R) (C : Matrix q n R) :
@@ -372,6 +400,7 @@ theorem fromBlocks_mul_fromRows_nullSpaceProj [Fintype q] [DecidableEq p] [Decid
         fromRows B (C * B.nullSpaceProj) = fromRows B C := by
   rw [fromBlocks_mul_fromRows, Matrix.one_mul, Matrix.zero_mul, add_zero, Matrix.one_mul,
     Matrix.mul_assoc C B.pinv B, ← Matrix.mul_add, pinv_mul_add_nullSpaceProj, Matrix.mul_one]
+
 /-- Inverse block elimination identity:
 `fromBlocks 1 0 (-(C * B.pinv)) 1 * fromRows B C = fromRows B (C * B.nullSpaceProj)`. -/
 theorem fromBlocks_neg_mul_fromRows [Fintype q] [DecidableEq p] [DecidableEq q]
@@ -380,16 +409,19 @@ theorem fromBlocks_neg_mul_fromRows [Fintype q] [DecidableEq p] [DecidableEq q]
       fromRows B (C * B.nullSpaceProj) := by
   rw [fromBlocks_mul_fromRows, Matrix.one_mul, Matrix.zero_mul, add_zero, Matrix.one_mul,
     Matrix.neg_mul, neg_add_eq_sub, sub_mul_pinv_mul_eq_mul_nullSpaceProj]
+
 /-- Unconditional row orthogonality after null-space projection:
 `B * (C * B.nullSpaceProj)ᴴ = 0`. -/
 @[grind =] theorem mul_conjTranspose_mul_nullSpaceProj (B : Matrix p n R)
     (C : Matrix q n R) : B * (C * B.nullSpaceProj)ᴴ = 0 := by
   rw [conjTranspose_mul, conjTranspose_nullSpaceProj, ← Matrix.mul_assoc,
     mul_nullSpaceProj_eq_zero, Matrix.zero_mul]
+
 /-- Closed-form Moore–Penrose pseudoinverse of `fromRows B (C * B.nullSpaceProj)`. -/
 theorem pinv_fromRows_nullSpaceProj [Fintype q] (B : Matrix p n R) (C : Matrix q n R) :
     (fromRows B (C * B.nullSpaceProj)).pinv = fromCols B.pinv (C * B.nullSpaceProj).pinv :=
   pinv_fromRows_of_mul_conjTranspose_eq_zero (mul_conjTranspose_mul_nullSpaceProj B C)
+
 /-- **Unconditional solution-set equivalence**: `fromRows B C *ᵥ x = Sum.elim d₁ d₂` holds if and
 only if `B *ᵥ x = d₁` and `(C * B.nullSpaceProj) *ᵥ x = d₂ - (C * B.pinv) *ᵥ d₁`. -/
 theorem fromRows_mulVec_eq_iff (B : Matrix p n R) (C : Matrix q n R)
@@ -404,6 +436,7 @@ theorem fromRows_mulVec_eq_iff (B : Matrix p n R) (C : Matrix q n R)
   rw [hrow, ← sub_mul_pinv_mul_eq_mul_nullSpaceProj, sub_mulVec, ← mulVec_mulVec]
   refine ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, by rw [h₁, h₂]⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, ?_⟩⟩
   rw [h₁] at h₂; exact sub_left_inj.mp h₂
+
 /-- **Unconditional row-space projector additivity**:
 `(fromRows B C).pinv * fromRows B C =
   B.pinv * B + (C * B.nullSpaceProj).pinv * (C * B.nullSpaceProj)`. -/
@@ -418,6 +451,7 @@ theorem pinv_mul_fromRows_eq_add_nullSpaceProj [Fintype q] (B : Matrix p n R) (C
       rfl⟩
   rw [← fromBlocks_mul_fromRows_nullSpaceProj B C, pinv_mul_of_isUnit_left hU,
     pinv_mul_fromRows_of_mul_conjTranspose_eq_zero (mul_conjTranspose_mul_nullSpaceProj B C)]
+
 /-- **Unconditional rank additivity**: `(fromRows B C).rank = B.rank + (C * B.nullSpaceProj).rank`.
 -/
 theorem rank_fromRows_eq_add_nullSpaceProj [Finite q] (B : Matrix p n R) (C : Matrix q n R) :
@@ -428,11 +462,13 @@ theorem rank_fromRows_eq_add_nullSpaceProj [Finite q] (B : Matrix p n R) (C : Ma
     ← pinv_mul_fromRows_of_mul_conjTranspose_eq_zero (mul_conjTranspose_mul_nullSpaceProj B C),
     (isMoorePenroseInverse_pinv (fromRows B (C * B.nullSpaceProj))).isInnerInverse.rank_mul_right,
     rank_fromRows_of_mul_conjTranspose_eq_zero (mul_conjTranspose_mul_nullSpaceProj B C)]
+
 /-- Rank of the null-space projected block:
 `(C * B.nullSpaceProj).rank = (fromRows B C).rank - B.rank`. -/
 theorem rank_mul_nullSpaceProj [Finite q] (B : Matrix p n R) (C : Matrix q n R) :
     (C * B.nullSpaceProj).rank = (fromRows B C).rank - B.rank := by
   have h := rank_fromRows_eq_add_nullSpaceProj B C; omega
+
 /-- **Consistent minimum-norm solution decomposition**: whenever
 `fromRows B C *ᵥ x = Sum.elim d₁ d₂` is consistent, its minimum-norm solution splits as
 `B.pinv *ᵥ d₁ + (C * B.nullSpaceProj).pinv *ᵥ (d₂ - (C * B.pinv) *ᵥ d₁)`. -/
@@ -528,6 +564,7 @@ theorem singularValues_mul_nullSpaceProj_interlaces (B : Matrix p n 𝕜) (C : M
   · rw [A_map.singularValues_of_finrank_le (by rw [hE]; omega),
       S_map.singularValues_of_finrank_le hi]
     exact ⟨le_rfl, A_map.singularValues_nonneg i⟩
+
 /-- Subspace preconditioning does not decrease `minPosSingularValue` when
 `C * B.nullSpaceProj ≠ 0`. -/
 theorem minPosSingularValue_fromRows_le_mul_nullSpaceProj (B : Matrix p n 𝕜) (C : Matrix q n 𝕜)
@@ -587,11 +624,13 @@ theorem frobenius_norm_sq_eq_add_nullSpaceProj (A : Matrix m n 𝕜) (B : Matrix
       nullSpaceProj_mul_pinv_mul, Matrix.mul_zero, Matrix.zero_mul, trace_zero]
   conv_lhs => rw [hsplit]
   rw [sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := 𝕜) _ _ horth, ← sq, ← sq]
+
 /-- Null-space projection does not increase the Frobenius norm: `‖A * B.nullSpaceProj‖ ≤ ‖A‖`. -/
 theorem frobenius_norm_mul_nullSpaceProj_le (A : Matrix m n 𝕜) (B : Matrix p n 𝕜) :
     ‖A * B.nullSpaceProj‖ ≤ ‖A‖ := by
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [frobenius_norm_sq_eq_add_nullSpaceProj A B]; exact le_add_of_nonneg_left (sq_nonneg _)
+
 /-- Because `B * B.nullSpaceProj = 0`, the squared Frobenius norm of
 `fromRows B C * B.nullSpaceProj` equals `‖C * B.nullSpaceProj‖ ^ 2`. -/
 theorem frobenius_norm_fromRows_mul_nullSpaceProj_sq (B : Matrix p n 𝕜) (C : Matrix q n 𝕜) :
@@ -602,6 +641,7 @@ theorem frobenius_norm_fromRows_mul_nullSpaceProj_sq (B : Matrix p n 𝕜) (C : 
     Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity),
     Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity)]
   simp [Fintype.sum_sum_type]
+
 /-- Subspace preconditioning does not increase the Frobenius norm:
 `‖C * B.nullSpaceProj‖ ≤ ‖fromRows B C‖`. -/
 theorem frobenius_norm_mul_nullSpaceProj_le_fromRows (B : Matrix p n 𝕜) (C : Matrix q n 𝕜) :
@@ -609,6 +649,7 @@ theorem frobenius_norm_mul_nullSpaceProj_le_fromRows (B : Matrix p n 𝕜) (C : 
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [← frobenius_norm_fromRows_mul_nullSpaceProj_sq B C]
   exact pow_le_pow_left₀ (norm_nonneg _) (frobenius_norm_mul_nullSpaceProj_le (fromRows B C) B) 2
+
 /-- **Frobenius (Demmel) condition-number improvement**: whenever `C * B.nullSpaceProj ≠ 0`,
 `‖C * B.nullSpaceProj‖ / (C * B.nullSpaceProj).minPosSingularValue ≤
   ‖fromRows B C‖ / (fromRows B C).minPosSingularValue`. -/
@@ -622,6 +663,7 @@ theorem frobenius_norm_div_minPosSingularValue_mul_nullSpaceProj_le (B : Matrix 
   exact div_le_div₀ (norm_nonneg _) (frobenius_norm_mul_nullSpaceProj_le_fromRows B C)
     (minPosSingularValue_pos_iff.mpr hA_ne)
     (minPosSingularValue_fromRows_le_mul_nullSpaceProj B C hCP)
+
 /-- **Eckart–Young comparison for null-space residuals**: if `B.rank ≤ k`, then
 `‖A - A.truncatedSVD k‖ ^ 2 ≤ ‖A * B.nullSpaceProj‖ ^ 2`. -/
 theorem frobenius_norm_sub_truncatedSVD_sq_le_mul_nullSpaceProj (A : Matrix m n 𝕜)
@@ -630,6 +672,7 @@ theorem frobenius_norm_sub_truncatedSVD_sq_le_mul_nullSpaceProj (A : Matrix m n 
   rw [frobenius_norm_sub_truncatedSVD_sq, ← sub_mul_pinv_mul_eq_mul_nullSpaceProj]
   exact sum_sq_singularValues_le_frobenius_norm_sub_sq_of_rank_le A
     ((rank_mul_le_right (A * B.pinv) B).trans hB)
+
 /-- **Singular-value tail lower bound for null-space residuals**: if `B.rank ≤ k`, then
 `∑ i ∈ Finset.Ico k (Fintype.card n), (A.toEuclideanLin.singularValues i) ^ 2 ≤
   ‖A * B.nullSpaceProj‖ ^ 2`. -/
@@ -673,19 +716,24 @@ row of `R : Matrix m n 𝕜` its orthogonal projection onto `u : EuclideanSpace 
 unchanged when `u = 0`). -/
 noncomputable def rowOrthStep (R : Matrix m n 𝕜) (u : EuclideanSpace 𝕜 n) : Matrix m n 𝕜 :=
   Matrix.of fun i j ↦ R i j - (⟪u, WithLp.toLp 2 (R i)⟫_𝕜 / ((‖u‖ ^ 2 : ℝ) : 𝕜)) * u j
+
 /-- Definitional formula for `Matrix.rowOrthStep`. -/
 theorem rowOrthStep_def (R : Matrix m n 𝕜) (u : EuclideanSpace 𝕜 n) :
     R.rowOrthStep u = Matrix.of fun i j ↦
       R i j - (⟪u, WithLp.toLp 2 (R i)⟫_𝕜 / ((‖u‖ ^ 2 : ℝ) : 𝕜)) * u j := rfl
+
 @[simp, grind =] theorem rowOrthStep_apply (R : Matrix m n 𝕜) (u : EuclideanSpace 𝕜 n)
     (i : m) (j : n) :
     R.rowOrthStep u i j =
       R i j - (⟪u, WithLp.toLp 2 (R i)⟫_𝕜 / ((‖u‖ ^ 2 : ℝ) : 𝕜)) * u j := rfl
+
 @[simp, grind =] theorem rowOrthStep_zero_left (u : EuclideanSpace 𝕜 n) :
     (0 : Matrix m n 𝕜).rowOrthStep u = 0 := by
   ext i j; have h0 : WithLp.toLp 2 ((0 : Matrix m n 𝕜) i) = 0 := rfl; simp [rowOrthStep_apply, h0]
+
 @[simp, grind =] theorem rowOrthStep_zero_right (R : Matrix m n 𝕜) : R.rowOrthStep 0 = R := by
   ext i j; simp [rowOrthStep_apply]
+
 /-- Matrix representation: `R.rowOrthStep u` equals right multiplication by the null-space
 projector of the `1 × n` row matrix `u`. -/
 theorem rowOrthStep_eq_mul_nullSpaceProj [DecidableEq n] (R : Matrix m n 𝕜)
@@ -718,6 +766,7 @@ theorem rowOrthStep_eq_mul_nullSpaceProj [DecidableEq n] (R : Matrix m n 𝕜)
       show ∑ k : n, R i k * Uᴴ k () = ⟪u, WithLp.toLp 2 (R i)⟫_𝕜 by
         rw [PiLp.inner_apply]; exact Finset.sum_congr rfl fun k _ ↦ by simp [U, RCLike.star_def]]
     simp only [U, of_apply, div_eq_inv_mul]; ring
+
 /-- Eliminating against a pivot row `R i₀` annihilates row `i₀`. -/
 theorem rowOrthStep_pivot_row (R : Matrix m n 𝕜) (i₀ : m) :
     (R.rowOrthStep (WithLp.toLp 2 (R i₀))) i₀ = 0 := by
@@ -730,6 +779,7 @@ theorem rowOrthStep_pivot_row (R : Matrix m n 𝕜) (i₀ : m) :
       change ⟪u, u⟫_𝕜 = ((‖u‖ ^ 2 : ℝ) : 𝕜); rw [inner_self_eq_norm_sq_to_K, RCLike.ofReal_pow]
     simp only [rowOrthStep_apply, Pi.zero_apply]
     rw [hinner, div_self hu2, one_mul, sub_self]
+
 /-- Every row of `R.rowOrthStep u` is Euclidean-orthogonal to `u`. -/
 theorem inner_rowOrthStep_row (R : Matrix m n 𝕜) (u : EuclideanSpace 𝕜 n) (i : m) :
     ⟪u, WithLp.toLp 2 ((R.rowOrthStep u) i)⟫_𝕜 = 0 := by
@@ -750,6 +800,7 @@ private lemma frobenius_norm_sq_eq_sum_row_norm_sq (M : Matrix m n 𝕜) :
   rw [frobenius_norm_def, ← Real.sqrt_eq_rpow,
     Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity)]
   refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [EuclideanSpace.norm_sq_eq]; simp
+
 /-- **Exact Frobenius energy drop for a rank-1 row-orthogonal elimination step**:
 `‖R.rowOrthStep u‖ ^ 2 = ‖R‖ ^ 2 - ∑ i, ‖⟪u, WithLp.toLp 2 (R i)⟫_𝕜‖ ^ 2 / ‖u‖ ^ 2`. -/
 theorem frobenius_norm_sq_rowOrthStep (R : Matrix m n 𝕜) (u : EuclideanSpace 𝕜 n) :
@@ -773,6 +824,7 @@ theorem frobenius_norm_sq_rowOrthStep (R : Matrix m n 𝕜) (u : EuclideanSpace 
       rw [norm_smul, mul_pow, norm_div, RCLike.norm_ofReal, abs_of_pos hu2_pos, div_pow]
       field_simp [hu2_pos.ne']
     linarith
+
 /-- Pivoting on row `i₀` decreases `‖R‖_F ^ 2` by at least `‖R i₀‖₂ ^ 2`. -/
 theorem frobenius_norm_sq_rowOrthStep_pivot_le (R : Matrix m n 𝕜) (i₀ : m) :
     ‖R.rowOrthStep (WithLp.toLp 2 (R i₀))‖ ^ 2 ≤ ‖R‖ ^ 2 - ‖WithLp.toLp 2 (R i₀)‖ ^ 2 := by
@@ -789,6 +841,7 @@ theorem frobenius_norm_sq_rowOrthStep_pivot_le (R : Matrix m n 𝕜) (i₀ : m) 
       (f := fun i : m ↦ ‖⟪u, WithLp.toLp 2 (R i)⟫_𝕜‖ ^ 2 / ‖u‖ ^ 2)
       (fun _ _ ↦ div_nonneg (sq_nonneg _) (sq_nonneg _)) (Finset.mem_univ i₀))
   linarith
+
 /-- **Greedy maximum-norm row pivoting contraction**: if row `i₀` maximizes the Euclidean row norm
 of `R` on a nonempty row index set `m`, then
 `‖R.rowOrthStep (WithLp.toLp 2 (R i₀))‖ ^ 2 ≤ (1 - (Fintype.card m : ℝ)⁻¹) * ‖R‖ ^ 2`. -/

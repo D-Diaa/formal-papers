@@ -47,28 +47,37 @@ namespace Computability
 
 /-- A Boolean literal `(i, p)` representing variable `x_i` with polarity `p`. -/
 abbrev Literal : Type := ℕ × Bool
+
 /-- A truth assignment `σ : ℕ → Bool` satisfies literal `(i, p)` when `σ i = p`. -/
 def Literal.Satisfies (σ : ℕ → Bool) (lit : Literal) : Prop := σ lit.1 = lit.2
+
 lemma Literal.satisfies_def (σ : ℕ → Bool) (lit : Literal) :
     Literal.Satisfies σ lit = (σ lit.1 = lit.2) := by rfl
+
 @[simp, grind =] lemma Literal.satisfies_iff {σ : ℕ → Bool} {lit : Literal} :
     Literal.Satisfies σ lit ↔ σ lit.1 = lit.2 := Iff.rfl
 
 /-- A disjunctive clause represented as a list of literals. -/
 abbrev Clause : Type := List Literal
+
 /-- A truth assignment `σ` satisfies a clause `c` if it satisfies some literal in `c`. -/
 def Clause.Satisfies (σ : ℕ → Bool) (c : Clause) : Prop := ∃ lit ∈ c, Literal.Satisfies σ lit
+
 lemma Clause.satisfies_def (σ : ℕ → Bool) (c : Clause) :
     Clause.Satisfies σ c = (∃ lit ∈ c, Literal.Satisfies σ lit) := by rfl
+
 @[simp, grind =] lemma Clause.satisfies_iff {σ : ℕ → Bool} {c : Clause} :
     Clause.Satisfies σ c ↔ ∃ lit ∈ c, Literal.Satisfies σ lit := Iff.rfl
 
 /-- A conjunctive normal form (CNF) Boolean formula represented as a list of clauses. -/
 abbrev CNFFormula : Type := List Clause
+
 /-- A truth assignment `σ` satisfies a CNF formula `φ` if it satisfies every clause in `φ`. -/
 def CNFFormula.Satisfies (σ : ℕ → Bool) (φ : CNFFormula) : Prop := ∀ c ∈ φ, Clause.Satisfies σ c
+
 lemma CNFFormula.satisfies_def (σ : ℕ → Bool) (φ : CNFFormula) :
     CNFFormula.Satisfies σ φ = (∀ c ∈ φ, Clause.Satisfies σ c) := by rfl
+
 @[simp, grind =] lemma CNFFormula.satisfies_iff {σ : ℕ → Bool} {φ : CNFFormula} :
     CNFFormula.Satisfies σ φ ↔ ∀ c ∈ φ, Clause.Satisfies σ c := Iff.rfl
 
@@ -76,6 +85,7 @@ lemma CNFFormula.satisfies_def (σ : ℕ → Bool) (φ : CNFFormula) :
 noncomputable def boolPredToCNF {m : ℕ} (Q : (Fin m → Bool) → Bool) : CNFFormula :=
   ((Finset.univ : Finset (Fin m → Bool)).filter fun a ↦ !Q a).toList.map fun a ↦
     (List.finRange m).map fun i ↦ (i.1, !(a i))
+
 lemma boolPredToCNF_def {m : ℕ} (Q : (Fin m → Bool) → Bool) :
     boolPredToCNF Q = ((Finset.univ : Finset (Fin m → Bool)).filter fun a ↦ !Q a).toList.map
       fun a ↦ (List.finRange m).map fun i ↦ (i.1, !(a i)) := by rfl
@@ -98,11 +108,14 @@ theorem satisfies_boolPredToCNF_iff {m : ℕ} (Q : (Fin m → Bool) → Bool) (�
 /-- Concatenated truth assignment placing `u` on `[0, n₁)`, `v` on `[n₁, n₁ + n₂)`, else `false`. -/
 def qbfAssign {n₁ n₂ : ℕ} (u : Fin n₁ → Bool) (v : Fin n₂ → Bool) (k : ℕ) : Bool :=
   if h₁ : k < n₁ then u ⟨k, h₁⟩ else if h₂ : k - n₁ < n₂ then v ⟨k - n₁, h₂⟩ else false
+
 lemma qbfAssign_def {n₁ n₂ : ℕ} (u : Fin n₁ → Bool) (v : Fin n₂ → Bool) (k : ℕ) :
     qbfAssign u v k = if h₁ : k < n₁ then u ⟨k, h₁⟩
       else if h₂ : k - n₁ < n₂ then v ⟨k - n₁, h₂⟩ else false := by rfl
+
 @[simp, grind =] lemma qbfAssign_left {n₁ n₂ : ℕ} (u : Fin n₁ → Bool) (v : Fin n₂ → Bool)
     (i : Fin n₁) : qbfAssign u v i.1 = u i := by simp [qbfAssign_def, i.2]
+
 @[simp, grind =] lemma qbfAssign_right {n₁ n₂ : ℕ} (u : Fin n₁ → Bool) (v : Fin n₂ → Bool)
     (j : Fin n₂) : qbfAssign u v (n₁ + j.1) = v j := by
   simp [qbfAssign_def, show ¬ n₁ + j.1 < n₁ by omega, j.2]
@@ -112,12 +125,15 @@ lemma qbfAssign_def {n₁ n₂ : ℕ} (u : Fin n₁ → Bool) (v : Fin n₂ → 
   /-- Number of outer universally quantified variables. -/ numUniv : ℕ
   /-- Number of inner existentially quantified variables. -/ numExist : ℕ
   /-- CNF matrix over variables `0, …, numUniv + numExist - 1`. -/ matrix : CNFFormula
+
 /-- Semantic truth of a `Pi2QBF` formula. -/
 def Pi2QBF.Holds (F : Pi2QBF) : Prop :=
   ∀ u : Fin F.numUniv → Bool, ∃ v : Fin F.numExist → Bool,
     CNFFormula.Satisfies (qbfAssign u v) F.matrix
+
 lemma Pi2QBF.holds_def (F : Pi2QBF) : F.Holds = (∀ u : Fin F.numUniv → Bool,
     ∃ v : Fin F.numExist → Bool, CNFFormula.Satisfies (qbfAssign u v) F.matrix) := by rfl
+
 @[simp, grind =] lemma Pi2QBF.holds_iff {F : Pi2QBF} : F.Holds ↔ ∀ u : Fin F.numUniv → Bool,
     ∃ v : Fin F.numExist → Bool, CNFFormula.Satisfies (qbfAssign u v) F.matrix := Iff.rfl
 
@@ -127,12 +143,15 @@ $\exists u\, \forall v\, \neg\,\mathrm{negMatrix}(u, v)$. -/
   /-- Number of outer existentially quantified variables. -/ numExist : ℕ
   /-- Number of inner universally quantified variables. -/ numUniv : ℕ
   /-- CNF formula whose negation is the DNF matrix. -/ negMatrix : CNFFormula
+
 /-- Semantic truth of a `Sigma2QBF` formula. -/
 def Sigma2QBF.Holds (F : Sigma2QBF) : Prop :=
   ∃ u : Fin F.numExist → Bool, ∀ v : Fin F.numUniv → Bool,
     ¬ CNFFormula.Satisfies (qbfAssign u v) F.negMatrix
+
 lemma Sigma2QBF.holds_def (F : Sigma2QBF) : F.Holds = (∃ u : Fin F.numExist → Bool,
     ∀ v : Fin F.numUniv → Bool, ¬ CNFFormula.Satisfies (qbfAssign u v) F.negMatrix) := by rfl
+
 @[simp, grind =] lemma Sigma2QBF.holds_iff {F : Sigma2QBF} : F.Holds ↔ ∃ u : Fin F.numExist → Bool,
     ∀ v : Fin F.numUniv → Bool, ¬ CNFFormula.Satisfies (qbfAssign u v) F.negMatrix := Iff.rfl
 
@@ -140,6 +159,7 @@ lemma Sigma2QBF.holds_def (F : Sigma2QBF) : F.Holds = (∃ u : Fin F.numExist �
 theorem Pi2QBF.not_holds_iff_sigma2 (F : Pi2QBF) :
     ¬ F.Holds ↔ (⟨F.numUniv, F.numExist, F.matrix⟩ : Sigma2QBF).Holds := by
   simp only [Pi2QBF.holds_iff, Sigma2QBF.holds_iff]; push Not; rfl
+
 /-- Exact complement duality from $\Sigma_2$-QBF to $\Pi_2$-QBF. -/
 theorem Sigma2QBF.not_holds_iff_pi2 (F : Sigma2QBF) :
     ¬ F.Holds ↔ (⟨F.numExist, F.numUniv, F.negMatrix⟩ : Pi2QBF).Holds := by
@@ -179,9 +199,11 @@ def InCoNP (ea : α → List αΓ) (L : Set α) : Prop :=
   ∃ (q : Polynomial ℕ) (V : α × List Bool → Bool),
     ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∀ w : List Bool, w.length ≤ q.eval (ea x).length → V (x, w) = true
+
 lemma inCoNP_def (ea : α → List αΓ) (L : Set α) : InCoNP ea L = (∃ (q : Polynomial ℕ)
     (V : α × List Bool → Bool), ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∀ w : List Bool, w.length ≤ q.eval (ea x).length → V (x, w) = true) := by rfl
+
 @[simp, grind =] lemma inCoNP_iff {ea : α → List αΓ} {L : Set α} : InCoNP ea L ↔
     ∃ (q : Polynomial ℕ) (V : α × List Bool → Bool),
       ComputableInPolyTime (encodeProdList ea id) encodeBool V ∧
@@ -206,11 +228,13 @@ def InPi2P (ea : α → List αΓ) (L : Set α) : Prop :=
     ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∀ u : List Bool, u.length ≤ q₁.eval (ea x).length →
         ∃ v : List Bool, v.length ≤ q₂.eval (ea x).length ∧ V ((x, u), v) = true
+
 lemma inPi2P_def (ea : α → List αΓ) (L : Set α) : InPi2P ea L = (∃ (q₁ q₂ : Polynomial ℕ)
     (V : (α × List Bool) × List Bool → Bool),
     ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∀ u : List Bool, u.length ≤ q₁.eval (ea x).length →
         ∃ v : List Bool, v.length ≤ q₂.eval (ea x).length ∧ V ((x, u), v) = true) := by rfl
+
 @[simp, grind =] lemma inPi2P_iff {ea : α → List αΓ} {L : Set α} : InPi2P ea L ↔
     ∃ (q₁ q₂ : Polynomial ℕ) (V : (α × List Bool) × List Bool → Bool),
       ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
@@ -223,11 +247,13 @@ def InSigma2P (ea : α → List αΓ) (L : Set α) : Prop :=
     ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∃ u : List Bool, u.length ≤ q₁.eval (ea x).length ∧
         ∀ v : List Bool, v.length ≤ q₂.eval (ea x).length → V ((x, u), v) = true
+
 lemma inSigma2P_def (ea : α → List αΓ) (L : Set α) : InSigma2P ea L = (∃ (q₁ q₂ : Polynomial ℕ)
     (V : (α × List Bool) × List Bool → Bool),
     ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
       ∀ x, x ∈ L ↔ ∃ u : List Bool, u.length ≤ q₁.eval (ea x).length ∧
         ∀ v : List Bool, v.length ≤ q₂.eval (ea x).length → V ((x, u), v) = true) := by rfl
+
 @[simp, grind =] lemma inSigma2P_iff {ea : α → List αΓ} {L : Set α} : InSigma2P ea L ↔
     ∃ (q₁ q₂ : Polynomial ℕ) (V : (α × List Bool) × List Bool → Bool),
       ComputableInPolyTime (encodeProdList (encodeProdList ea id) id) encodeBool V ∧
@@ -241,6 +267,7 @@ theorem inPi2P_iff_compl_inSigma2P {ea : α → List αΓ} {L : Set α} :
     fun ⟨q₁, q₂, V, hVP, hVL⟩ ↦ ⟨q₁, q₂, Bool.not ∘ V, comp_not_polyTime hVP, fun x ↦ ?_⟩⟩
   · simp only [Set.mem_compl_iff, hVL x, Function.comp_apply, Bool.not_eq_true']; push Not; simp
   · rw [show (x ∈ L) ↔ ¬ x ∈ Lᶜ by simp, hVL x]; push Not; simp
+
 /-- Exact complement duality: `InSigma2P ea L ↔ InPi2P ea Lᶜ`. -/
 theorem inSigma2P_iff_compl_inPi2P {ea : α → List αΓ} {L : Set α} :
     InSigma2P ea L ↔ InPi2P ea Lᶜ := by rw [inPi2P_iff_compl_inSigma2P, compl_compl]
@@ -248,6 +275,7 @@ theorem inSigma2P_iff_compl_inPi2P {ea : α → List αΓ} {L : Set α} :
 /-- Every set in $\mathrm{P}$ belongs to $\mathrm{coNP}$. -/
 theorem InP.inCoNP {ea : α → List αΓ} {L : Set α} (hL : InP ea L) : InCoNP ea L :=
   inCoNP_iff_compl_inNP.mpr hL.compl.inNP
+
 /-- Every set in $\mathrm{NP}$ belongs to $\Sigma_2^{\mathrm{P}}$. -/
 theorem InNP.inSigma2P {ea : α → List αΓ} {L : Set α} (hL : InNP ea L) : InSigma2P ea L := by
   rcases hL with ⟨q, V, hVP, hVL⟩; rcases computableInPolyTime_iff.mp hVP with ⟨MV⟩
@@ -256,12 +284,15 @@ theorem InNP.inSigma2P {ea : α → List αΓ} {L : Set α} (hL : InNP ea L) : I
       ⟨(fstComputableInPolyTime (encodeProdList ea id) (id : List Bool → List Bool)).comp MV⟩,
     fun x ↦ (hVL x).trans ⟨fun ⟨u, hu, hV⟩ ↦ ⟨u, hu, fun _ _ ↦ hV⟩,
       fun ⟨u, hu, hV⟩ ↦ ⟨u, hu, hV [] (by simp)⟩⟩⟩
+
 /-- Every set in $\mathrm{coNP}$ belongs to $\Pi_2^{\mathrm{P}}$. -/
 theorem InCoNP.inPi2P {ea : α → List αΓ} {L : Set α} (hL : InCoNP ea L) : InPi2P ea L :=
   inPi2P_iff_compl_inSigma2P.mpr (inCoNP_iff_compl_inNP.mp hL).inSigma2P
+
 /-- Every set in $\mathrm{P}$ belongs to $\Sigma_2^{\mathrm{P}}$. -/
 theorem InP.inSigma2P {ea : α → List αΓ} {L : Set α} (hL : InP ea L) : InSigma2P ea L :=
   hL.inNP.inSigma2P
+
 /-- Every set in $\mathrm{P}$ belongs to $\Pi_2^{\mathrm{P}}$. -/
 theorem InP.inPi2P {ea : α → List αΓ} {L : Set α} (hL : InP ea L) : InPi2P ea L :=
   hL.inCoNP.inPi2P
@@ -335,6 +366,7 @@ open Computability StateTransition
 /-- Total space used by a `TM2.Cfg` configuration: the sum of lengths of all stacks. -/
 def TM2.Cfg.totalSpace {K : Type*} [Fintype K] {Γ : K → Type*} {Λ σ : Type*}
     (c : TM2.Cfg Γ Λ σ) : ℕ := ∑ k : K, (c.stk k).length
+
 lemma TM2.Cfg.totalSpace_def {K : Type*} [Fintype K] {Γ : K → Type*} {Λ σ : Type*}
     (c : TM2.Cfg Γ Λ σ) : c.totalSpace = ∑ k : K, (c.stk k).length := by rfl
 
@@ -379,6 +411,7 @@ private lemma totalSpace_initList (tm : FinTM2) (L : List (tm.Γ tm.k₀)) :
   let _ := tm.kDecidableEq; let _ := tm.kFin; dsimp only [TM2.Cfg.totalSpace]
   rw [Finset.sum_eq_single_of_mem tm.k₀ (Finset.mem_univ _) fun _ _ hk ↦ by simp [initList, hk]]
   simp [initList]
+
 private lemma totalSpace_haltList (tm : FinTM2) (L : List (tm.Γ tm.k₁)) :
     (let _ := tm.kFin; TM2.Cfg.totalSpace (haltList tm L)) = L.length := by
   let _ := tm.kDecidableEq; let _ := tm.kFin; dsimp only [TM2.Cfg.totalSpace]
@@ -393,11 +426,13 @@ def TM2OutputsInSpace (tm : FinTM2) (L : List (tm.Γ tm.k₀))
   ∃ steps : ℕ, (flip bind (TM2.step tm.m))^[steps] (some (initList tm L)) = L'.map (haltList tm) ∧
     ∀ t ≤ steps, ∀ c, (flip bind (TM2.step tm.m))^[t] (some (initList tm L)) = some c →
       c.totalSpace ≤ S
+
 lemma tm2OutputsInSpace_def (tm : FinTM2) (L : List (tm.Γ tm.k₀))
     (L' : Option (List (tm.Γ tm.k₁))) (S : ℕ) : TM2OutputsInSpace tm L L' S = (let _ := tm.kFin
     ∃ steps : ℕ, (flip bind (TM2.step tm.m))^[steps] (some (initList tm L)) = L'.map (haltList tm) ∧
       ∀ t ≤ steps, ∀ c, (flip bind (TM2.step tm.m))^[t] (some (initList tm L)) = some c →
         c.totalSpace ≤ S) := by rfl
+
 @[simp, grind =] lemma tm2OutputsInSpace_iff {tm : FinTM2} {L : List (tm.Γ tm.k₀)}
     {L' : Option (List (tm.Γ tm.k₁))} {S : ℕ} : TM2OutputsInSpace tm L L' S ↔ (let _ := tm.kFin
     ∃ steps : ℕ, (flip bind (TM2.step tm.m))^[steps] (some (initList tm L)) = L'.map (haltList tm) ∧
@@ -439,6 +474,7 @@ private def ReachesInSpace {K : Type} [DecidableEq K] [Fintype K] {Γ : K → Ty
     (M : Λ → TM2.Stmt Γ Λ σ) (c₁ c₂ : TM2.Cfg Γ Λ σ) (S : ℕ) : Prop :=
   ∃ steps : ℕ, (flip bind (TM2.step M))^[steps] (some c₁) = some c₂ ∧
     ∀ t ≤ steps, ∀ c, (flip bind (TM2.step M))^[t] (some c₁) = some c → c.totalSpace ≤ S
+
 private lemma TM2OutputsInSpace.reaches {tm : FinTM2} {L : List (tm.Γ tm.k₀)}
     {L' : List (tm.Γ tm.k₁)} {S : ℕ} (h : TM2OutputsInSpace tm L (some L') S) :
     let _ := tm.kDecidableEq; let _ := tm.kFin
@@ -451,9 +487,11 @@ private lemma ReachesInSpace.refl {c : TM2.Cfg Γ Λ σ} {S : ℕ} (hc : c.total
     ReachesInSpace M c c S :=
   ⟨0, rfl, fun _ ht _ heq ↦ by
     obtain rfl := Nat.eq_zero_of_le_zero ht; obtain rfl := Option.some.inj heq; exact hc⟩
+
 private lemma ReachesInSpace.mono {c₁ c₂ : TM2.Cfg Γ Λ σ} {S₁ S₂ : ℕ}
     (h : ReachesInSpace M c₁ c₂ S₁) (hS : S₁ ≤ S₂) : ReachesInSpace M c₁ c₂ S₂ :=
   let ⟨s, hs, hsp⟩ := h; ⟨s, hs, fun t ht c hc ↦ (hsp t ht c hc).trans hS⟩
+
 private lemma ReachesInSpace.step {c₁ c' c₂ : TM2.Cfg Γ Λ σ} {S : ℕ}
     (hc₁ : c₁.totalSpace ≤ S) (hstep : TM2.step M c₁ = some c')
     (hrest : ReachesInSpace M c' c₂ S) : ReachesInSpace M c₁ c₂ S := by
@@ -463,6 +501,7 @@ private lemma ReachesInSpace.step {c₁ c' c₂ : TM2.Cfg Γ Λ σ} {S : ℕ}
   | zero => obtain rfl := Option.some.inj hc; exact hc₁
   | succ t =>
     rw [iterate_bind_some_step _ t hstep] at hc; exact hsp t (Nat.le_of_succ_le_succ ht) c hc
+
 private lemma ReachesInSpace.trans {c₁ c₂ c₃ : TM2.Cfg Γ Λ σ} {S : ℕ}
     (h₁ : ReachesInSpace M c₁ c₂ S) (h₂ : ReachesInSpace M c₂ c₃ S) :
     ReachesInSpace M c₁ c₃ S := by
@@ -576,10 +615,12 @@ def ComputableInSpace (ea : α → List αΓ) (eb : β → List βΓ) (S : ℕ �
   ∃ (tm : FinTM2) (e₁ : tm.Γ tm.k₀ ≃ αΓ) (e₂ : tm.Γ tm.k₁ ≃ βΓ),
     ∀ a, TM2OutputsInSpace tm ((ea a).map e₁.invFun) (some ((eb (f a)).map e₂.invFun))
       (S (ea a).length)
+
 lemma computableInSpace_def (ea : α → List αΓ) (eb : β → List βΓ) (S : ℕ → ℕ) (f : α → β) :
     ComputableInSpace ea eb S f = (∃ (tm : FinTM2) (e₁ : tm.Γ tm.k₀ ≃ αΓ) (e₂ : tm.Γ tm.k₁ ≃ βΓ),
       ∀ a, TM2OutputsInSpace tm ((ea a).map e₁.invFun) (some ((eb (f a)).map e₂.invFun))
         (S (ea a).length)) := by rfl
+
 @[simp, grind =] lemma computableInSpace_iff {ea : α → List αΓ} {eb : β → List βΓ}
     {S : ℕ → ℕ} {f : α → β} : ComputableInSpace ea eb S f ↔
     ∃ (tm : FinTM2) (e₁ : tm.Γ tm.k₀ ≃ αΓ) (e₂ : tm.Γ tm.k₁ ≃ βΓ),
@@ -594,9 +635,11 @@ theorem ComputableInSpace.mono {ea : α → List αΓ} {eb : β → List βΓ} {
 /-- Deterministic polynomial-space computability ($\mathrm{FPSPACE}_{e_\alpha, e_\beta}$). -/
 def ComputableInPolySpace (ea : α → List αΓ) (eb : β → List βΓ) (f : α → β) : Prop :=
   ∃ p : Polynomial ℕ, ComputableInSpace ea eb (fun n ↦ p.eval n) f
+
 lemma computableInPolySpace_def (ea : α → List αΓ) (eb : β → List βΓ) (f : α → β) :
     ComputableInPolySpace ea eb f =
       (∃ p : Polynomial ℕ, ComputableInSpace ea eb (fun n ↦ p.eval n) f) := by rfl
+
 @[simp, grind =] lemma computableInPolySpace_iff {ea : α → List αΓ} {eb : β → List βΓ}
     {f : α → β} : ComputableInPolySpace ea eb f ↔
       ∃ p : Polynomial ℕ, ComputableInSpace ea eb (fun n ↦ p.eval n) f := Iff.rfl
@@ -738,8 +781,10 @@ theorem ComputableInPolySpace.comp {ea : α → List αΓ} {eb : β → List β�
 /-- Deterministic space-$S$ decision class ($\mathrm{DSPACE}_{e_\alpha}(S)$). -/
 def InDSPACE (ea : α → List αΓ) (S : ℕ → ℕ) (L : Set α) : Prop :=
   ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInSpace ea encodeBool S d
+
 lemma inDSPACE_def (ea : α → List αΓ) (S : ℕ → ℕ) (L : Set α) : InDSPACE ea S L =
     (∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInSpace ea encodeBool S d) := by rfl
+
 @[simp, grind =] lemma inDSPACE_iff {ea : α → List αΓ} {S : ℕ → ℕ} {L : Set α} : InDSPACE ea S L ↔
     ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInSpace ea encodeBool S d := Iff.rfl
 
@@ -751,8 +796,10 @@ theorem InDSPACE.mono {ea : α → List αΓ} {S₁ S₂ : ℕ → ℕ} {L : Set
 /-- Deterministic polynomial-space decision class ($\mathrm{PSPACE}_{e_\alpha}$). -/
 def InPSPACE (ea : α → List αΓ) (L : Set α) : Prop :=
   ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInPolySpace ea encodeBool d
+
 lemma inPSPACE_def (ea : α → List αΓ) (L : Set α) : InPSPACE ea L =
     (∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInPolySpace ea encodeBool d) := by rfl
+
 @[simp, grind =] lemma inPSPACE_iff {ea : α → List αΓ} {L : Set α} : InPSPACE ea L ↔
     ∃ d : α → Bool, (∀ x, x ∈ L ↔ d x = true) ∧ ComputableInPolySpace ea encodeBool d := Iff.rfl
 
@@ -760,18 +807,22 @@ lemma inPSPACE_def (ea : α → List αΓ) (L : Set α) : InPSPACE ea L =
 theorem inPSPACE_iff_exists_poly_inDSPACE {ea : α → List αΓ} {L : Set α} :
     InPSPACE ea L ↔ ∃ p : Polynomial ℕ, InDSPACE ea (fun n ↦ p.eval n) L :=
   ⟨fun ⟨d, hdL, p, hp⟩ ↦ ⟨p, d, hdL, hp⟩, fun ⟨p, d, hdL, hp⟩ ↦ ⟨d, hdL, p, hp⟩⟩
+
 /-- Every set in `InDTIME ea T` lies in `InDSPACE ea (fun n ↦ n + C * T n)` for some `C : ℕ`. -/
 theorem InDTIME.inDSPACE {ea : α → List αΓ} {T : ℕ → ℕ} {L : Set α} (hL : InDTIME ea T L) :
     ∃ C : ℕ, InDSPACE ea (fun n ↦ n + C * T n) L :=
   let ⟨d, hdL, hdT⟩ := hL; let ⟨C, hC⟩ := hdT.computableInSpace; ⟨C, d, hdL, hC⟩
+
 /-- Every set in $\mathrm{P}$ belongs to $\mathrm{PSPACE}$. -/
 theorem InP.inPSPACE {ea : α → List αΓ} {L : Set α} (hL : InP ea L) : InPSPACE ea L :=
   let ⟨d, hdL, hdP⟩ := hL; ⟨d, hdL, hdP.computableInPolySpace⟩
+
 /-- Closure of $\mathrm{PSPACE}$ under set complement. -/
 theorem InPSPACE.compl {ea : α → List αΓ} {L : Set α} (hL : InPSPACE ea L) : InPSPACE ea Lᶜ := by
   rcases hL with ⟨d, hdL, hdS⟩
   have hnot := (computableInPolyTime_iff.mpr ⟨notComputableInPolyTime⟩).computableInPolySpace
   exact ⟨Bool.not ∘ d, fun x ↦ by simp [Set.mem_compl_iff, hdL x], hdS.comp hnot⟩
+
 /-- Downward closure of $\mathrm{PSPACE}$ under polynomial-time many-one reductions. -/
 theorem InPSPACE.of_manyOneReducible {ea : α → List αΓ} {eb : β → List βΓ}
     {L₁ : Set α} {L₂ : Set β} (hred : PolyTimeManyOneReducible ea eb L₁ L₂)
@@ -784,20 +835,27 @@ end SpaceClasses
 /-! ### 4. Polynomial-Space Bounded-Bitstring Quantifier Elimination -/
 
 private def tritDigit : ℕ → Option Bool | 0 => none | 1 => some false | _ => some true
+
 private def digitVal : Option Bool → ℕ | none => 0 | some false => 1 | some true => 2
+
 private def tritToWord : ℕ → ℕ → List (Option Bool)
   | 0, _ => [] | ℓ + 1, n => tritDigit (n % 3) :: tritToWord ℓ (n / 3)
+
 private def tritVal : List (Option Bool) → ℕ
   | [] => 0 | d :: ds => digitVal d + 3 * tritVal ds
+
 private def incTrits : List (Option Bool) → Option (List (Option Bool))
   | [] => none | none :: ds => some (some false :: ds)
   | some false :: ds => some (some true :: ds) | some true :: ds => (incTrits ds).map (none :: ·)
+
 private lemma length_tritToWord (ℓ n : ℕ) : (tritToWord ℓ n).length = ℓ := by
   induction ℓ generalizing n with | zero => rfl | succ ℓ ih => simp [tritToWord, ih]
+
 private lemma tritToWord_zero (ℓ : ℕ) : tritToWord ℓ 0 = List.replicate ℓ none := by
   induction ℓ with
   | zero => rfl
   | succ ℓ ih => simp [tritToWord, tritDigit, List.replicate_succ, ih]
+
 private lemma tritToWord_tritVal (ds : List (Option Bool)) :
     tritToWord ds.length (tritVal ds) = ds ∧ tritVal ds < 3 ^ ds.length := by
   induction ds with
@@ -810,6 +868,7 @@ private lemma tritToWord_tritVal (ds : List (Option Bool)) :
         show (1 + 3 * tritVal ds) / 3 = tritVal ds by omega, tritDigit, ih.1, true_and]; omega);
       (simp only [show (2 + 3 * tritVal ds) % 3 = 2 by omega,
         show (2 + 3 * tritVal ds) / 3 = tritVal ds by omega, tritDigit, ih.1, true_and]; omega) ]
+
 private lemma incTrits_tritToWord_succ {ℓ n : ℕ} (h : n + 1 < 3 ^ ℓ) :
     incTrits (tritToWord ℓ n) = some (tritToWord ℓ (n + 1)) := by
   induction ℓ generalizing n with
@@ -823,6 +882,7 @@ private lemma incTrits_tritToWord_succ {ℓ n : ℕ} (h : n + 1 < 3 ^ ℓ) :
         incTrits]
     · simp only [hm, show (n + 1) % 3 = 0 by omega, show (n + 1) / 3 = n / 3 + 1 by omega,
         tritDigit, incTrits]; rw [ih (by rw [pow_succ] at h; omega)]; rfl
+
 private lemma incTrits_tritToWord_max (ℓ : ℕ) : incTrits (tritToWord ℓ (3 ^ ℓ - 1)) = none := by
   induction ℓ with
   | zero => rfl
@@ -833,8 +893,10 @@ private lemma incTrits_tritToWord_max (ℓ : ℕ) : incTrits (tritToWord ℓ (3 
 
 private def decodeOpt {αΓ : Type} : αΓ ⊕ Option Bool → Option (αΓ ⊕ Bool)
   | .inl a => some (.inl a) | .inr (some b) => some (.inr b) | .inr none => none
+
 private abbrev QΓ (αΓ : Type) (tmV : FinTM2) : tmV.K ⊕ Fin 4 → Type
   | .inl k => tmV.Γ k | .inr 0 => αΓ ⊕ Unit | .inr 1 | .inr 2 => αΓ ⊕ Option Bool | .inr 3 => Bool
+
 private abbrev Qσ (αΓ : Type) (tmV : FinTM2) :=
   tmV.σ × Option ((αΓ ⊕ Option Bool) ⊕ tmV.Γ tmV.k₁)
 
@@ -884,6 +946,7 @@ private def qCfg {αΓ : Type} (tmV : FinTM2) (l : Option (tmV.Λ ⊕ Fin 7))
   ⟨l, (tmV.initialState, none), fun
     | .inl k => if h : k = tmV.k₀ then h ▸ k0 else []
     | .inr 0 => s0 | .inr 1 => s1 | .inr 2 => s2 | .inr 3 => s3⟩
+
 private lemma qCfg_sp {αΓ : Type} (tmV : FinTM2) (l : Option (tmV.Λ ⊕ Fin 7))
     (k0 : List (tmV.Γ tmV.k₀)) (s0 : List (αΓ ⊕ Unit)) (s1 s2 : List (αΓ ⊕ Option Bool))
     (s3 : List Bool) : (let _ := tmV.kFin; (qCfg tmV l k0 s0 s1 s2 s3).totalSpace) =
@@ -1285,6 +1348,7 @@ theorem InNP.inPSPACE {α αΓ : Type} {ea : α → List αΓ} {L : Set α} (hL 
   rcases hL with ⟨q, V, hVP, hVL⟩
   rcases existsBitstringComputableInPolySpace q hVP.computableInPolySpace with ⟨d, hd, hdS⟩
   exact ⟨d, fun x ↦ (hVL x).trans (hd x).symm, hdS⟩
+
 /-- Every set in $\mathrm{coNP}$ belongs to $\mathrm{PSPACE}$. -/
 theorem InCoNP.inPSPACE {α αΓ : Type} {ea : α → List αΓ} {L : Set α} (hL : InCoNP ea L) :
     InPSPACE ea L := by simpa only [compl_compl] using (inCoNP_iff_compl_inNP.mp hL).inPSPACE.compl
@@ -1330,12 +1394,15 @@ theorem InPi2P.inPSPACE {α αΓ : Type} {ea : α → List αΓ} {L : Set α} (h
 /-- Parity `{n : ℕ | Even n}` belongs to `InCoNP encodingNatBool.encode`. -/
 theorem inCoNP_even_encodeNat : InCoNP encodingNatBool.encode {n : ℕ | Even n} :=
   inP_even_encodeNat.inCoNP
+
 /-- Parity `{n : ℕ | Even n}` belongs to `InPi2P encodingNatBool.encode`. -/
 theorem inPi2P_even_encodeNat : InPi2P encodingNatBool.encode {n : ℕ | Even n} :=
   inP_even_encodeNat.inPi2P
+
 /-- Parity `{n : ℕ | Even n}` belongs to `InSigma2P encodingNatBool.encode`. -/
 theorem inSigma2P_even_encodeNat : InSigma2P encodingNatBool.encode {n : ℕ | Even n} :=
   inP_even_encodeNat.inSigma2P
+
 /-- Parity `{n : ℕ | Even n}` belongs to `InPSPACE encodingNatBool.encode`. -/
 theorem inPSPACE_even_encodeNat : InPSPACE encodingNatBool.encode {n : ℕ | Even n} :=
   inP_even_encodeNat.inPSPACE

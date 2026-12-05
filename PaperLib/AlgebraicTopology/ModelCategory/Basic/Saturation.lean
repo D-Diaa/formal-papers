@@ -213,13 +213,16 @@ private lemma fibrations_llp_of_model (M : ModelCategory C) :
     (@fibrations C _ M.categoryWithFibrations).llp =
       @trivialCofibrations C _ M.categoryWithCofibrations M.categoryWithWeakEquivalences :=
   fibrations_llp C
+
 private lemma trivialCofibrations_rlp_of_model (M : ModelCategory C) :
     (@trivialCofibrations C _ M.categoryWithCofibrations M.categoryWithWeakEquivalences).rlp =
       @fibrations C _ M.categoryWithFibrations := trivialCofibrations_rlp C
+
 private lemma cofibrations_rlp_of_model (M : ModelCategory C) :
     (@cofibrations C _ M.categoryWithCofibrations).rlp =
       @trivialFibrations C _ M.categoryWithFibrations M.categoryWithWeakEquivalences :=
   cofibrations_rlp C
+
 private lemma trivialFibrations_llp_of_model (M : ModelCategory C) :
     (@trivialFibrations C _ M.categoryWithFibrations M.categoryWithWeakEquivalences).llp =
       @cofibrations C _ M.categoryWithCofibrations := trivialFibrations_llp C

@@ -56,6 +56,7 @@ private lemma chebyshev_T_eval_half_add_inv {z : ℝ} (hz : z ≠ 0) :
     have h4 : z⁻¹ * z ^ (k + 1) = z ^ k := by
       rw [pow_succ', ← mul_assoc, inv_mul_cancel₀ hz, one_mul]
     linear_combination -h1 / 2 - h2 / 2 + h3 / 2 + h4 / 2
+
 /-- **Two-interval symmetric Chebyshev residual polynomial bound**: for $0 < a \le b$ and
 $m \in \mathbb{N}$, there exists $p \in \mathcal{P}_m^{(1)}(\mathbb{R})$ with
 $|p(t)| \le 2 ((b / a - 1) / (b / a + 1))^{\lfloor m / 2 \rfloor}$ whenever $a \le |t| \le b$. -/
@@ -140,16 +141,20 @@ variable {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 /-- The operator condition number $\kappa(T) = \|T\| \|T^{-1}\|$ of $T : X \xrightarrow{\sim} Y$. -/
 noncomputable def condNumber (T : X ≃L[𝕜] Y) : ℝ :=
   ‖(T : X →L[𝕜] Y)‖ * ‖(T.symm : Y →L[𝕜] X)‖
+
 /-- Definitional formula $\kappa(T) = \|T\| \|T^{-1}\|$ for `ContinuousLinearEquiv.condNumber`. -/
 theorem condNumber_def (T : X ≃L[𝕜] Y) :
     T.condNumber = ‖(T : X →L[𝕜] Y)‖ * ‖(T.symm : Y →L[𝕜] X)‖ := by rfl
+
 /-- The operator condition number $\kappa(T)$ is nonnegative. -/
 theorem condNumber_nonneg (T : X ≃L[𝕜] Y) : 0 ≤ T.condNumber :=
   mul_nonneg (norm_nonneg _) (norm_nonneg _)
+
 /-- Taking the inverse equivalence preserves the operator condition number:
 $\kappa(T^{-1}) = \kappa(T)$. -/
 @[simp, grind =]
 theorem condNumber_symm (T : X ≃L[𝕜] Y) : T.symm.condNumber = T.condNumber := mul_comm _ _
+
 /-- On any nontrivial normed space, every isomorphism satisfies $1 \le \kappa(T)$. -/
 theorem one_le_condNumber [Nontrivial X] (T : X ≃L[𝕜] Y) : 1 ≤ T.condNumber := by
   have hid : (T.symm : Y →L[𝕜] X).comp (T : X →L[𝕜] Y) = ContinuousLinearMap.id 𝕜 X := by
@@ -158,19 +163,23 @@ theorem one_le_condNumber [Nontrivial X] (T : X ≃L[𝕜] Y) : 1 ≤ T.condNumb
     _ = ‖(T.symm : Y →L[𝕜] X).comp (T : X →L[𝕜] Y)‖ := by rw [hid]
     _ ≤ ‖(T.symm : Y →L[𝕜] X)‖ * ‖(T : X →L[𝕜] Y)‖ := ContinuousLinearMap.opNorm_comp_le _ _
     _ = T.condNumber := mul_comm _ _
+
 /-- On a nontrivial normed space, the identity equivalence has condition number $1$. -/
 @[simp, grind =]
 theorem condNumber_refl [Nontrivial X] : (ContinuousLinearEquiv.refl 𝕜 X).condNumber = 1 := by
   rw [condNumber_def]; change ‖ContinuousLinearMap.id 𝕜 X‖ * ‖ContinuousLinearMap.id 𝕜 X‖ = 1
   rw [ContinuousLinearMap.norm_id, mul_one]
+
 /-- On a nontrivial normed space, a topological linear isomorphism has positive operator norm. -/
 theorem opNorm_pos [Nontrivial X] (T : X ≃L[𝕜] Y) : 0 < ‖(T : X →L[𝕜] Y)‖ :=
   lt_of_le_of_ne (norm_nonneg _) fun h0 ↦ by
     have h1 := T.one_le_condNumber; rw [condNumber_def, ← h0, zero_mul] at h1; linarith
+
 /-- On a nontrivial normed space, the inverse isomorphism has positive operator norm. -/
 theorem opNorm_symm_pos [Nontrivial X] (T : X ≃L[𝕜] Y) : 0 < ‖(T.symm : Y →L[𝕜] X)‖ :=
   lt_of_le_of_ne (norm_nonneg _) fun h0 ↦ by
     have h1 := T.one_le_condNumber; rw [condNumber_def, ← h0, mul_zero] at h1; linarith
+
 /-- Submultiplicativity: $\kappa(T_2 \circ T_1) \le \kappa(T_1) \kappa(T_2)$. -/
 theorem condNumber_comp_le (T₁ : X ≃L[𝕜] Y) (T₂ : Y ≃L[𝕜] Z) :
     (T₁.trans T₂).condNumber ≤ T₁.condNumber * T₂.condNumber :=
@@ -178,15 +187,18 @@ theorem condNumber_comp_le (T₁ : X ≃L[𝕜] Y) (T₂ : Y ≃L[𝕜] Z) :
     (ContinuousLinearMap.opNorm_comp_le (T₁.symm : Y →L[𝕜] X) (T₂.symm : Z →L[𝕜] Y))
     (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))).trans_eq
     (by rw [condNumber_def, condNumber_def]; ring)
+
 /-- Lower norm coercivity $c \|v\| \le \|T v\|$ ($c > 0$) yields $\|T^{-1}\| \le c^{-1}$. -/
 theorem opNorm_symm_le_of_le_norm (T : X ≃L[𝕜] Y) {c : ℝ} (hc : 0 < c)
     (hlow : ∀ v : X, c * ‖v‖ ≤ ‖T v‖) : ‖(T.symm : Y →L[𝕜] X)‖ ≤ c⁻¹ :=
   ContinuousLinearMap.opNorm_le_bound _ (inv_nonneg.mpr hc.le) fun y ↦ by
     have h := hlow (T.symm y); rw [T.apply_symm_apply] at h; rwa [inv_mul_eq_div, le_div_iff₀' hc]
+
 /-- Upper bound $\kappa(T) \le C / c$ from $\|T\| \le C$ ($C \ge 0$) and $\|T^{-1}\| \le c^{-1}$. -/
 theorem condNumber_le_of_bounds (T : X ≃L[𝕜] Y) {c C : ℝ} (hC : 0 ≤ C)
     (hT : ‖(T : X →L[𝕜] Y)‖ ≤ C) (hTinv : ‖(T.symm : Y →L[𝕜] X)‖ ≤ c⁻¹) : T.condNumber ≤ C / c := by
   rw [condNumber_def, div_eq_mul_inv]; exact mul_le_mul hT hTinv (norm_nonneg _) hC
+
 /-- Every isometric isomorphism on a nontrivial normed space has $\kappa(T) = 1$. -/
 theorem condNumber_eq_one_of_isometry [Nontrivial X] (T : X ≃L[𝕜] Y) (hT : Isometry T) :
     T.condNumber = 1 := by
@@ -198,6 +210,7 @@ theorem condNumber_eq_one_of_isometry [Nontrivial X] (T : X ≃L[𝕜] Y) (hT : 
     fun y ↦ by change ‖T.symm y‖ ≤ 1 * ‖y‖; rw [← hnorm (T.symm y), T.apply_symm_apply, one_mul]
   exact le_antisymm ((mul_le_mul hle1 hle2 (norm_nonneg _) zero_le_one).trans (by norm_num))
     T.one_le_condNumber
+
 /-- Every eigenvalue of a topological linear automorphism is nonzero. -/
 theorem eigenvalue_ne_zero (T : X ≃L[𝕜] X) {μ : 𝕜} {v : X} (hv : v ≠ 0) (hTv : T v = μ • v) :
     μ ≠ 0 := by
@@ -212,6 +225,7 @@ theorem abs_eigenvalue_le_opNorm (T : X ≃L[ℝ] X) {μ : ℝ} {v : X} (hv : v 
   le_of_mul_le_mul_right (by
     calc |μ| * ‖v‖ = ‖T v‖ := by rw [hTv, norm_smul, Real.norm_eq_abs]
       _ ≤ ‖(T : X →L[ℝ] X)‖ * ‖v‖ := (T : X →L[ℝ] X).le_opNorm v) (norm_pos_iff.mpr hv)
+
 /-- Lower spectral enclosure: every real eigenvalue $\mu$ satisfies $\|T^{-1}\|^{-1} \le |\mu|$. -/
 theorem inv_opNorm_symm_le_abs_eigenvalue (T : X ≃L[ℝ] X) {μ : ℝ} {v : X} (hv : v ≠ 0)
     (hTv : T v = μ • v) : ‖(T.symm : X →L[ℝ] X)‖⁻¹ ≤ |μ| := by
@@ -223,6 +237,7 @@ theorem inv_opNorm_symm_le_abs_eigenvalue (T : X ≃L[ℝ] X) {μ : ℝ} {v : X}
   have hpos : 0 < ‖(T.symm : X →L[ℝ] X)‖ :=
     lt_of_le_of_ne (norm_nonneg _) fun h0 ↦ by rw [← h0, zero_mul] at hmul; linarith
   rwa [inv_le_iff_one_le_mul₀' hpos]
+
 private lemma minresResidual_affineKrylov_eq_image_residualPolySet
     (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) :
     let r₀ := b - T x₀
@@ -258,15 +273,18 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDim
 noncomputable def minresIterate (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) : X :=
   x₀ + T.symm (((Module.End.krylovSubspace (T : X →ₗ[ℝ] X) (b - T x₀) m).map
     (T : X →ₗ[ℝ] X)).starProjection (b - T x₀))
+
 /-- Definitional formula for the $m$-th MINRES iterate
 `ContinuousLinearEquiv.minresIterate`. -/
 theorem minresIterate_def (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) :
     T.minresIterate b x₀ m = x₀ + T.symm (((Module.End.krylovSubspace (T : X →ₗ[ℝ] X)
       (b - T x₀) m).map (T : X →ₗ[ℝ] X)).starProjection (b - T x₀)) := by rfl
+
 /-- At $m = 0$, the MINRES iterate equals the initial vector $x_0$. -/
 @[simp, grind =]
 theorem minresIterate_zero (T : X ≃L[ℝ] X) (b x₀ : X) : T.minresIterate b x₀ 0 = x₀ := by
   simp [minresIterate_def]
+
 /-- Every MINRES iterate $x_m$ satisfies $x_m - x_0 \in \mathcal{K}_m(T, b - T x_0)$. -/
 theorem minresIterate_sub_mem_krylovSubspace (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) :
     T.minresIterate b x₀ m - x₀ ∈ Module.End.krylovSubspace (T : X →ₗ[ℝ] X) (b - T x₀) m := by
@@ -276,6 +294,7 @@ theorem minresIterate_sub_mem_krylovSubspace (T : X ≃L[ℝ] X) (b x₀ : X) (m
     rw [minresIterate_def, add_sub_cancel_left]
     change T.symm (W.starProjection (b - T x₀)) = u; rw [← hu_eq]; exact T.symm_apply_apply u
   exact heq ▸ hu
+
 /-- Petrov--Galerkin residual orthogonality: $\langle b - T x_m, T w \rangle = 0$ on
 $\mathcal{K}_m(T, b - T x_0)$. -/
 theorem minresIterate_orthog (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) {w : X}
@@ -285,6 +304,7 @@ theorem minresIterate_orthog (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) {w : X}
   rw [show b - T (T.minresIterate b x₀ m) = r₀ - W.starProjection r₀ by
     rw [minresIterate_def, map_add, T.apply_symm_apply]; simp only [r₀]; abel]
   exact Submodule.starProjection_inner_eq_zero r₀ (T w) (Submodule.mem_map_of_mem hw)
+
 /-- **Variational optimality of MINRES**: minimizes `‖b - T y‖` over `x₀ + K_m(T, b - T x₀)`. -/
 theorem isLeast_norm_sub_minresIterate (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) :
     IsLeast {t : ℝ | ∃ y : X,
@@ -302,6 +322,7 @@ theorem isLeast_norm_sub_minresIterate (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ
         rw [map_sub]; abel, sq, sq, sq,
       norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ (T.minresIterate_orthog b x₀ m hdiff)]
   exact le_of_sq_le_sq (by linarith [sq_nonneg ‖T (T.minresIterate b x₀ m - y)‖]) (norm_nonneg _)
+
 /-- **Residual-polynomial optimality of MINRES**: `‖b - T x_m‖` attains the minimum of
 `‖p(T)(b - T x₀)‖` over `p ∈ Polynomial.residualPolySet ℝ m`. -/
 theorem isLeast_residualPolySet_norm_sub_minresIterate (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ) :
@@ -323,16 +344,19 @@ theorem isLeast_residualPolySet_norm_sub_minresIterate (T : X ≃L[ℝ] X) (b x�
         rw [hres]; exact ⟨p, hp, rfl⟩
       rcases hmem with ⟨y, hy, hy_eq⟩; exact ⟨y, hy, congr_arg norm hy_eq⟩
   rw [← hset]; exact T.isLeast_norm_sub_minresIterate b x₀ m
+
 /-- Upper bound by any residual polynomial: $\|b - T x_m\| \le \|p(T)(b - T x_0)\|$. -/
 theorem norm_sub_minresIterate_le_of_mem_residualPolySet (T : X ≃L[ℝ] X) (b x₀ : X) (m : ℕ)
     {p : ℝ[X]} (hp : p ∈ Polynomial.residualPolySet ℝ m) :
     ‖b - T (T.minresIterate b x₀ m)‖ ≤ ‖(aeval (T : X →ₗ[ℝ] X) p) (b - T x₀)‖ :=
   (T.isLeast_residualPolySet_norm_sub_minresIterate b x₀ m).2 ⟨p, hp, rfl⟩
+
 /-- Monotonicity of MINRES residual norms in the iteration count $m$. -/
 theorem norm_sub_minresIterate_antitone (T : X ≃L[ℝ] X) (b x₀ : X) :
     Antitone (fun m : ℕ ↦ ‖b - T (T.minresIterate b x₀ m)‖) := fun m₁ m₂ hle ↦
   (T.isLeast_norm_sub_minresIterate b x₀ m₂).2 ⟨T.minresIterate b x₀ m₁,
     Module.End.krylovSubspace_mono _ _ hle (T.minresIterate_sub_mem_krylovSubspace b x₀ m₁), rfl⟩
+
 /-- Finite termination of MINRES: $b - T x_m = 0$ for every $m \ge \dim_{\mathbb{R}} X$. -/
 theorem sub_minresIterate_eq_zero_of_finrank_le (T : X ≃L[ℝ] X) (b x₀ : X) {m : ℕ}
     (hm : Module.finrank ℝ X ≤ m) : b - T (T.minresIterate b x₀ m) = 0 := by
@@ -345,11 +369,13 @@ theorem sub_minresIterate_eq_zero_of_finrank_le (T : X ≃L[ℝ] X) (b x₀ : X)
   rw [show b - T (x₀ + T.symm r₀) = 0 by rw [map_add, T.apply_symm_apply]; simp only [r₀]; abel,
     norm_zero] at hle
   exact norm_eq_zero.mp (le_antisymm hle (norm_nonneg _))
+
 /-- Finite termination of MINRES: $x_m = T^{-1} b$ for every $m \ge \dim_{\mathbb{R}} X$. -/
 theorem minresIterate_eq_symm_of_finrank_le (T : X ≃L[ℝ] X) (b x₀ : X) {m : ℕ}
     (hm : Module.finrank ℝ X ≤ m) : T.minresIterate b x₀ m = T.symm b :=
   T.injective (by rw [T.apply_symm_apply]
                   exact (sub_eq_zero.mp (T.sub_minresIterate_eq_zero_of_finrank_le b x₀ hm)).symm)
+
 /-- **Self-adjoint spectral polynomial bound**: if $T$ is self-adjoint and $|p(\mu)| \le M$
 ($M \ge 0$) on all eigenvalues $\mu$ of $T$, then $\|p(T) r\| \le M \|r\|$ for all $r \in X$. -/
 theorem norm_aeval_le_of_isSymmetric (T : X ≃L[ℝ] X) (hTsym : (T : X →ₗ[ℝ] X).IsSymmetric)
@@ -386,6 +412,7 @@ theorem norm_aeval_le_of_isSymmetric (T : X ≃L[ℝ] X) (hTsym : (T : X →ₗ[
       exact hM (lam i) (b i) (hTsym.hasEigenvector_eigenvectorBasis rfl i).2
         (hTsym.apply_eigenvectorBasis rfl i))) (sq_nonneg _)
   exact le_of_sq_le_sq hsq (mul_nonneg hM0 (norm_nonneg r))
+
 /-- **Eigenvalue-interval MINRES convergence**: if $T$ is self-adjoint and every eigenvalue $\mu$
 satisfies $a \le |\mu| \le b$ ($0 < a \le b$), then
 $\|b_{\mathrm{rhs}} - T x_m\| \le 2 ((b / a - 1) / (b / a + 1))^{\lfloor m / 2 \rfloor}
@@ -403,6 +430,7 @@ theorem norm_sub_minresIterate_le_of_eigenvalue_bounds (T : X ≃L[ℝ] X)
   exact (T.norm_sub_minresIterate_le_of_mem_residualPolySet b_rhs x₀ m hp_mem).trans
     (T.norm_aeval_le_of_isSymmetric hTsym p hM0
       (fun μ v hv hTv ↦ hp_bound μ (heig μ v hv hTv).1 (heig μ v hv hTv).2) (b_rhs - T x₀))
+
 /-- **Two-sided norm-bound MINRES Chebyshev convergence** (Mardal--Winther 2011, Theorem 2.2;
 Greenbaum 1997, Theorem 3.1.1). -/
 theorem norm_sub_minresIterate_le_chebyshev (T : X ≃L[ℝ] X)
@@ -417,6 +445,7 @@ theorem norm_sub_minresIterate_le_chebyshev (T : X ≃L[ℝ] X)
     exact ⟨le_of_mul_le_mul_right h1 hv_pos, le_of_mul_le_mul_right h2 hv_pos⟩
   simpa only [map_sub] using
     T.norm_sub_minresIterate_le_of_eigenvalue_bounds hTsym ha hab heig (T x) x₀ m
+
 /-- **Condition-number MINRES convergence rate** on a nontrivial finite-dimensional real
 inner-product space. -/
 theorem norm_sub_minresIterate_le_condNumber [Nontrivial X] (T : X ≃L[ℝ] X)
@@ -429,6 +458,7 @@ theorem norm_sub_minresIterate_le_condNumber [Nontrivial X] (T : X ≃L[ℝ] X)
     T.norm_sub_minresIterate_le_of_eigenvalue_bounds hTsym (inv_pos.mpr T.opNorm_symm_pos) hab
       (fun μ v hv hTv ↦ ⟨T.inv_opNorm_symm_le_abs_eigenvalue hv hTv,
         T.abs_eigenvalue_le_opNorm hv hTv⟩) (T x) x₀ m
+
 /-- **Monotone condition-number upper-bound MINRES rate**: for $\kappa(T) \le K$,
 $\|T(x - x_m)\| \le 2 ((K - 1) / (K + 1))^{\lfloor m / 2 \rfloor} \|T(x - x_0)\|$. -/
 theorem norm_sub_minresIterate_le_of_condNumber_le (T : X ≃L[ℝ] X)
@@ -443,6 +473,7 @@ theorem norm_sub_minresIterate_le_of_condNumber_le (T : X ≃L[ℝ] X)
   · have hSub : Subsingleton X := not_nontrivial_iff_subsingleton.mp hX
     rw [Subsingleton.elim (x - T.minresIterate (T x) x₀ m) 0, Subsingleton.elim (x - x₀) 0,
       map_zero, norm_zero, mul_zero]
+
 /-- **Monotone ratio-bound MINRES rate**: if $0 < c \le C$ and $\kappa(T) \le C / c$, then
 $\|T(x - x_m)\| \le 2 ((C - c) / (C + c))^{\lfloor m / 2 \rfloor} \|T(x - x_0)\|$. -/
 theorem norm_sub_minresIterate_le_of_bounds (T : X ≃L[ℝ] X)
@@ -458,6 +489,7 @@ end MINRES
 end ContinuousLinearEquiv
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private noncomputable def diagEquiv2 (d₀ d₁ : ℝ) (hd₀ : d₀ ≠ 0) (hd₁ : d₁ ≠ 0) : E2 ≃L[ℝ] E2 :=
   LinearEquiv.toContinuousLinearEquiv
     { toFun := fun v ↦ WithLp.toLp 2 ![d₀ * v.ofLp 0, d₁ * v.ofLp 1]
@@ -472,6 +504,7 @@ private noncomputable def diagEquiv2 (d₀ d₁ : ℝ) (hd₀ : d₀ ≠ 0) (hd�
       right_inv := fun _ ↦ by
         apply WithLp.ofLp_injective 2; ext i
         fin_cases i <;> simp [← mul_assoc, mul_inv_cancel₀ hd₀, mul_inv_cancel₀ hd₁] }
+
 private lemma opNorm_diag2_eq (F : E2 →L[ℝ] E2) {a b C : ℝ} (hC : 0 ≤ C)
     (hF : ∀ v : E2, (F v).ofLp 0 = a * v.ofLp 0 ∧ (F v).ofLp 1 = b * v.ofLp 1)
     (ha : a ^ 2 ≤ C ^ 2) (hb : b ^ 2 ≤ C ^ 2) (i₀ : Fin 2)
@@ -491,6 +524,7 @@ private lemma opNorm_diag2_eq (F : E2 →L[ℝ] E2) {a b C : ℝ} (hC : 0 ≤ C)
         · simp only [Fin.zero_eta, Fin.mk_one, ↓reduceIte, one_ne_zero] at hi₀
           simp [EuclideanSpace.single, hi₀, Real.sqrt_sq hC]
     simpa [hFi] using h
+
 private lemma condNumber_eq_two_of_diag (T : E2 ≃L[ℝ] E2)
     (hT : ∀ v : E2, (T v).ofLp 0 = -v.ofLp 0 ∧ (T v).ofLp 1 = 2 * v.ofLp 1) :
     T.condNumber = 2 := by
@@ -609,6 +643,7 @@ instance instAddCommGroup : AddCommGroup (WithRieszInner hB) where
   zsmul_neg' n u := WithRieszInner.ext (by
     change Int.negSucc n • u.of = -(((n + 1 : ℕ) : ℤ) • u.of)
     rw [Int.negSucc_eq, neg_zsmul, Nat.cast_add, Nat.cast_one])
+
 /-- Real vector space structure on `WithRieszInner hB` inherited componentwise from `X`. -/
 instance instModule : Module ℝ (WithRieszInner hB) where
   smul c u := ⟨c • u.of⟩
@@ -618,10 +653,15 @@ instance instModule : Module ℝ (WithRieszInner hB) where
   smul_add _ _ _ := WithRieszInner.ext (smul_add _ _ _)
   add_smul _ _ _ := WithRieszInner.ext (add_smul _ _ _)
   zero_smul _ := WithRieszInner.ext (zero_smul _ _)
+
 @[simp, grind =] theorem of_zero : (0 : WithRieszInner hB).of = 0 := by rfl
+
 @[simp, grind =] theorem of_add (u v : WithRieszInner hB) : (u + v).of = u.of + v.of := by rfl
+
 @[simp, grind =] theorem of_sub (u v : WithRieszInner hB) : (u - v).of = u.of - v.of := by rfl
+
 @[simp, grind =] theorem of_neg (u : WithRieszInner hB) : (-u).of = -u.of := by rfl
+
 @[simp, grind =] theorem of_smul (c : ℝ) (u : WithRieszInner hB) : (c • u).of = c • u.of := by rfl
 
 section Complete
@@ -641,24 +681,31 @@ noncomputable def rieszCore (hB : B.IsRieszPreconditioner c₁ c₂) :
     have h0 : c₂⁻¹ * ‖u.of‖ ^ 2 ≤ 0 := hu ▸ (hB.toEquiv_symm_apply_self_bounds u.of).1
     exact WithRieszInner.ext (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm
       (nonpos_of_mul_nonpos_right h0 (inv_pos.mpr hB.pos_right)) (sq_nonneg _))))
+
 /-- Normed additive group structure on `WithRieszInner hB` induced by `‖u‖_{B⁻¹} = √(B⁻¹ u u)`. -/
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (WithRieszInner hB) :=
   @InnerProductSpace.Core.toNormedAddCommGroup ℝ _ _ _ _ (rieszCore hB)
+
 /-- Real inner-product space structure on `WithRieszInner hB`. -/
 noncomputable instance instInnerProductSpace : InnerProductSpace ℝ (WithRieszInner hB) :=
   @InnerProductSpace.ofCore ℝ _ _ _ _ (rieszCore hB).toCore
+
 @[simp, grind =]
 theorem inner_eq (u v : WithRieszInner hB) : ⟪u, v⟫_ℝ = hB.toEquiv.symm u.of v.of := by rfl
+
 /-- Squared $B^{-1}$-norm formula $\|u\|_{B^{-1}}^2 = (B^{-1} u)(u)$ in `WithRieszInner hB`. -/
 theorem norm_sq_eq (u : WithRieszInner hB) : ‖u‖ ^ 2 = hB.toEquiv.symm u.of u.of := by
   rw [← real_inner_self_eq_norm_sq, inner_eq]
+
 /-- Explicit $B^{-1}$-norm formula $\|u\|_{B^{-1}} = \sqrt{(B^{-1} u)(u)}$ in
 `WithRieszInner hB`. -/
 theorem norm_eq (u : WithRieszInner hB) : ‖u‖ = Real.sqrt (hB.toEquiv.symm u.of u.of) := by
   rw [← norm_sq_eq, Real.sqrt_sq (norm_nonneg u)]
+
 @[simp, grind =]
 theorem norm_mk_apply (φ : StrongDual ℝ X) : ‖(⟨B φ⟩ : WithRieszInner hB)‖ = B.rieszDualNorm φ := by
   rw [norm_eq, hB.toEquiv_symm_apply_self, rieszDualNorm_def]
+
 /-- Two-sided norm equivalence `√(c₂⁻¹) * ‖u.of‖ ≤ ‖u‖ ≤ √(c₁⁻¹) * ‖u.of‖`. -/
 theorem norm_bounds (u : WithRieszInner hB) :
     Real.sqrt c₂⁻¹ * ‖u.of‖ ≤ ‖u‖ ∧ ‖u‖ ≤ Real.sqrt c₁⁻¹ * ‖u.of‖ := by
@@ -666,6 +713,7 @@ theorem norm_bounds (u : WithRieszInner hB) :
   rw [norm_eq, ← Real.sqrt_sq (norm_nonneg u.of)]
   exact ⟨by rw [← Real.sqrt_mul (inv_nonneg.mpr hB.pos_right.le)]; exact Real.sqrt_le_sqrt hb.1,
     by rw [← Real.sqrt_mul (inv_nonneg.mpr hB.pos_left.le)]; exact Real.sqrt_le_sqrt hb.2⟩
+
 /-- Canonical topological linear isomorphism `WithRieszInner hB ≃L[ℝ] X` given by `u ↦ u.of`. -/
 noncomputable def ofEquiv (hB : B.IsRieszPreconditioner c₁ c₂) : WithRieszInner hB ≃L[ℝ] X :=
   let e : WithRieszInner hB ≃ₗ[ℝ] X :=
@@ -678,27 +726,34 @@ noncomputable def ofEquiv (hB : B.IsRieszPreconditioner c₁ c₂) : WithRieszIn
       exact h1).continuous
     (e.symm.toLinearMap.mkContinuous (Real.sqrt c₁⁻¹) fun x ↦
       (norm_bounds (⟨x⟩ : WithRieszInner hB)).2).continuous
+
 @[simp, grind =]
 theorem ofEquiv_apply (hB : B.IsRieszPreconditioner c₁ c₂) (u : WithRieszInner hB) :
     ofEquiv hB u = u.of := by rfl
+
 @[simp, grind =]
 theorem ofEquiv_symm_apply (hB : B.IsRieszPreconditioner c₁ c₂) (x : X) :
     (ofEquiv hB).symm x = ⟨x⟩ := by rfl
+
 /-- Nontriviality transfers from `X` to `WithRieszInner hB`. -/
 instance instNontrivial [Nontrivial X] : Nontrivial (WithRieszInner hB) :=
   (ofEquiv hB).symm.injective.nontrivial
+
 /-- The preconditioned operator $B A$ lifted to `WithRieszInner hB`. -/
 noncomputable def liftPrecond (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X) :
     WithRieszInner hB ≃L[ℝ] WithRieszInner hB :=
   (ofEquiv hB).trans ((A.trans hB.toEquiv).trans (ofEquiv hB).symm)
+
 @[simp, grind =]
 theorem liftPrecond_apply (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X)
     (u : WithRieszInner hB) : liftPrecond hB A u = ⟨B (A u.of)⟩ :=
   WithRieszInner.ext (hB.toEquiv_apply (A u.of))
+
 @[simp, grind =]
 theorem liftPrecond_symm_apply (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X)
     (u : WithRieszInner hB) : (liftPrecond hB A).symm u = ⟨A.symm (hB.toEquiv.symm u.of)⟩ := by
   rfl
+
 /-- If $A : X \xrightarrow{\sim} X^*$ is symmetric, `liftPrecond hB A` is self-adjoint. -/
 theorem isSymmetric_liftPrecond (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X)
     (hAsym : ∀ u v : X, A u v = A v u) :
@@ -707,6 +762,7 @@ theorem isSymmetric_liftPrecond (hB : B.IsRieszPreconditioner c₁ c₂) (A : X 
   change ⟪liftPrecond hB A u, v⟫_ℝ = ⟪u, liftPrecond hB A v⟫_ℝ
   rw [liftPrecond_apply, liftPrecond_apply, inner_eq, inner_eq, hB.toEquiv_symm_apply_self,
     hB.toEquiv_symm_symm, hB.toEquiv_symm_apply_self, hAsym]
+
 /-- Every eigenvalue $\mu$ of `liftPrecond hB A` satisfies
 $\|(B A)^{-1}\|_X^{-1} \le |\mu| \le \|B A\|_X$. -/
 theorem liftPrecond_eigenvalue_bounds (hB : B.IsRieszPreconditioner c₁ c₂)
@@ -732,12 +788,14 @@ variable {B : StrongDual ℝ X →L[ℝ] X} {c₁ c₂ : ℝ}
 /-- Finite-dimensionality transfers from `X` to `WithRieszInner hB`. -/
 instance WithRieszInner.instFiniteDimensional (hB : B.IsRieszPreconditioner c₁ c₂) :
     FiniteDimensional ℝ (WithRieszInner hB) := (ofEquiv hB).symm.toLinearEquiv.finiteDimensional
+
 /-- The $m$-th preconditioned MINRES iterate for $A x = f$ with SPD Riesz preconditioner $B$,
 computed as the MINRES iterate of $B A$ in `WithRieszInner hB`. -/
 noncomputable def IsRieszPreconditioner.precondMinresIterate
     (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X)
     (f : StrongDual ℝ X) (x₀ : X) (m : ℕ) : X :=
   ((liftPrecond hB A).minresIterate ((ofEquiv hB).symm (B f)) ((ofEquiv hB).symm x₀) m).of
+
 /-- Definitional formula for the $m$-th preconditioned MINRES iterate
 `IsRieszPreconditioner.precondMinresIterate`. -/
 theorem IsRieszPreconditioner.precondMinresIterate_def
@@ -746,12 +804,14 @@ theorem IsRieszPreconditioner.precondMinresIterate_def
     hB.precondMinresIterate A f x₀ m =
       ((liftPrecond hB A).minresIterate ((ofEquiv hB).symm (B f)) ((ofEquiv hB).symm x₀) m).of :=
   by rfl
+
 /-- At $m = 0$, the preconditioned MINRES iterate equals the initial vector $x_0$. -/
 @[simp, grind =]
 theorem IsRieszPreconditioner.precondMinresIterate_zero
     (hB : B.IsRieszPreconditioner c₁ c₂) (A : X ≃L[ℝ] StrongDual ℝ X)
     (f : StrongDual ℝ X) (x₀ : X) : hB.precondMinresIterate A f x₀ 0 = x₀ := by
   simp [precondMinresIterate_def]
+
 private lemma mem_krylovSubspace_liftPrecond_iff (hB : B.IsRieszPreconditioner c₁ c₂)
     (A : X ≃L[ℝ] StrongDual ℝ X) (f : StrongDual ℝ X) (x₀ : X) (m : ℕ) (y : X) :
     (ofEquiv hB).symm y - (ofEquiv hB).symm x₀ ∈
@@ -789,12 +849,14 @@ private lemma mem_krylovSubspace_liftPrecond_iff (hB : B.IsRieszPreconditioner c
     refine ⟨p, hp, WithRieszInner.ext ?_⟩
     rw [of_sub, ofEquiv_symm_apply, ofEquiv_symm_apply]
     exact (haeval p (B (f - A x₀))).trans hp_eq
+
 private lemma norm_sub_liftPrecond_eq_rieszDualNorm (hB : B.IsRieszPreconditioner c₁ c₂)
     (A : X ≃L[ℝ] StrongDual ℝ X) (f : StrongDual ℝ X) (z : WithRieszInner hB) :
     ‖(ofEquiv hB).symm (B f) - liftPrecond hB A z‖ = B.rieszDualNorm (f - A z.of) := by
   rw [show (ofEquiv hB).symm (B f) - liftPrecond hB A z = (⟨B (f - A z.of)⟩ : WithRieszInner hB)
       from WithRieszInner.ext (by rw [of_sub, ofEquiv_symm_apply, liftPrecond_apply, map_sub]),
     norm_mk_apply]
+
 /-- Every preconditioned MINRES iterate satisfies
 $x_m^{\mathrm{pre}} - x_0 \in \mathcal{K}_m(B A, B(f - A x_0))$. -/
 theorem precondMinresIterate_sub_mem_krylovSubspace (hB : B.IsRieszPreconditioner c₁ c₂)
@@ -808,6 +870,7 @@ theorem precondMinresIterate_sub_mem_krylovSubspace (hB : B.IsRieszPreconditione
       ((ofEquiv hB).symm x₀) m).of = (liftPrecond hB A).minresIterate ((ofEquiv hB).symm (B f))
       ((ofEquiv hB).symm x₀) m from WithRieszInner.ext (by rw [ofEquiv_symm_apply])]
   exact (liftPrecond hB A).minresIterate_sub_mem_krylovSubspace _ _ m
+
 /-- **Variational optimality of preconditioned MINRES**: minimizes `B.rieszDualNorm (f - A y)`
 over `x₀ + K_m(B A, B (f - A x₀))`. -/
 theorem isLeast_rieszDualNorm_sub_precondMinres (hB : B.IsRieszPreconditioner c₁ c₂)
@@ -837,6 +900,7 @@ theorem isLeast_rieszDualNorm_sub_precondMinres (hB : B.IsRieszPreconditioner c�
       exact ⟨(ofEquiv hB).symm y, (mem_krylovSubspace_liftPrecond_iff hB A f x₀ m y).mpr hy,
         by rw [norm_sub_liftPrecond_eq_rieszDualNorm, ofEquiv_symm_apply]⟩
   rwa [hset] at hleast
+
 /-- Monotonicity of preconditioned MINRES $B$-dual residual norms in $m$. -/
 theorem rieszDualNorm_sub_precondMinres_antitone (hB : B.IsRieszPreconditioner c₁ c₂)
     (A : X ≃L[ℝ] StrongDual ℝ X) (f : StrongDual ℝ X) (x₀ : X) :
@@ -844,6 +908,7 @@ theorem rieszDualNorm_sub_precondMinres_antitone (hB : B.IsRieszPreconditioner c
   fun m₁ m₂ hle ↦ (isLeast_rieszDualNorm_sub_precondMinres hB A f x₀ m₂).2
     ⟨hB.precondMinresIterate A f x₀ m₁, Module.End.krylovSubspace_mono _ _ hle
       (precondMinresIterate_sub_mem_krylovSubspace hB A f x₀ m₁), rfl⟩
+
 /-- Finite termination of preconditioned MINRES: $f - A x_m^{\mathrm{pre}} = 0$ for
 $m \ge \dim_{\mathbb{R}} X$. -/
 theorem sub_precondMinresIterate_eq_zero_of_finrank_le (hB : B.IsRieszPreconditioner c₁ c₂)
@@ -859,6 +924,7 @@ theorem sub_precondMinresIterate_eq_zero_of_finrank_le (hB : B.IsRieszPreconditi
       ofEquiv_symm_apply, of_zero, ← map_sub] at h; exact h
   exact hB.toEquiv.injective (by
     simpa only [IsRieszPreconditioner.toEquiv_apply, map_zero] using hB0)
+
 /-- Finite termination of preconditioned MINRES: $x_m^{\mathrm{pre}} = A^{-1} f$ for
 $m \ge \dim_{\mathbb{R}} X$. -/
 theorem precondMinresIterate_eq_symm_of_finrank_le (hB : B.IsRieszPreconditioner c₁ c₂)
@@ -867,6 +933,7 @@ theorem precondMinresIterate_eq_symm_of_finrank_le (hB : B.IsRieszPreconditioner
   A.injective (by
     rw [A.apply_symm_apply]
     exact (sub_eq_zero.mp (sub_precondMinresIterate_eq_zero_of_finrank_le hB A f x₀ hm)).symm)
+
 /-- **Preconditioned MINRES convergence in the $B$-dual norm** governed by $\kappa_X(B A)$
 on a nontrivial finite-dimensional real inner-product space. -/
 theorem sqrt_sub_precondMinres_le_condNumber [Nontrivial X]
@@ -890,6 +957,7 @@ theorem sqrt_sub_precondMinres_le_condNumber [Nontrivial X]
     rieszDualNorm_def, div_inv_eq_mul, ← ContinuousLinearEquiv.condNumber_def, ← map_sub,
     ← map_sub] at hconv
   exact hconv
+
 /-- **Monotone upper-bound preconditioned MINRES convergence**: for $\kappa_X(B A) \le K$,
 the $B$-dual residual contracts at rate $2 ((K - 1) / (K + 1))^{\lfloor m / 2 \rfloor}$. -/
 theorem sqrt_sub_precondMinres_le_of_condNumber_le

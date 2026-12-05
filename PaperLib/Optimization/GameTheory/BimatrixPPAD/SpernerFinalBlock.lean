@@ -296,7 +296,9 @@ private lemma pushGate_spec {numIn : ℕ} (op a b : ℕ) (s : BState numIn)
     simpa only [s', g, hop, ha, hb, ↓reduceIte] using hpre)
 
 private def bNot {numIn : ℕ} (a : ℕ) : Bld numIn ℕ := pushGate 0 a 0
+
 private def bAnd {numIn : ℕ} (a b : ℕ) : Bld numIn ℕ := pushGate 1 a b
+
 private def bOr {numIn : ℕ} (a b : ℕ) : Bld numIn ℕ := pushGate 2 a b
 
 private def bIte {numIn : ℕ} (c t e : ℕ) : Bld numIn ℕ :=
@@ -865,7 +867,9 @@ private def finalVarWire (dxW dyW : Fin 16 → ℕ) : FinalVar → ℕ
   | .dyIs c => dyW c
 
 private def fv (j : ℕ) (hj : j < 30 := by omega) : BExpr FinalVar := .var (.flag ⟨j, hj⟩)
+
 private def dxE (c : ℕ) (hc : c < 16 := by omega) : BExpr FinalVar := .var (.dxIs ⟨c, hc⟩)
+
 private def dyE (c : ℕ) (hc : c < 16 := by omega) : BExpr FinalVar := .var (.dyIs ⟨c, hc⟩)
 
 private def finalCExpr : CExpr FinalVar TileKind :=

@@ -732,11 +732,15 @@ private def TopCopy {X : Type*} (_ : TopologicalSpace X) : Type _ := X
 section TopCopyInst
 variable {R₁ R₂ R X : Type*} (τ : TopologicalSpace X)
 private instance [AddCommGroup X] : AddCommGroup (TopCopy τ) := inferInstanceAs (AddCommGroup X)
+
 private instance [SMul R X] : SMul R (TopCopy τ) := inferInstanceAs (SMul R X)
+
 private instance [Semiring R] [AddCommGroup X] [Module R X] : Module R (TopCopy τ) :=
   inferInstanceAs (Module R X)
+
 private instance [SMul R₁ R₂] [SMul R₁ X] [SMul R₂ X] [IsScalarTower R₁ R₂ X] :
     IsScalarTower R₁ R₂ (TopCopy τ) := inferInstanceAs (IsScalarTower R₁ R₂ X)
+
 private instance : TopologicalSpace (TopCopy τ) := τ
 end TopCopyInst
 

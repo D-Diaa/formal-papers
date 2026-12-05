@@ -80,7 +80,9 @@ theorem isMixedPair_iff {b B : Module.End R M} :
 namespace IsMixedPair
 
 theorem comp_self_left {b B : Module.End R M} (h : IsMixedPair b B) : b * b = 0 := h.1
+
 theorem comp_self_right {b B : Module.End R M} (h : IsMixedPair b B) : B * B = 0 := h.2.1
+
 theorem anticomm {b B : Module.End R M} (h : IsMixedPair b B) : b * B + B * b = 0 := h.2.2
 
 theorem apply_left_left {b B : Module.End R M} (h : IsMixedPair b B) (x : M) : b (b x) = 0 := by

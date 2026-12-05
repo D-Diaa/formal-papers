@@ -154,12 +154,17 @@ instance : Inhabited HyperNat := ⟨0⟩
   exact Filter.eventually_congr (Filter.Eventually.of_forall fun n ↦ (lt_iff_le_not_ge).symm)
 
 @[simp, grind =] theorem ofSeq_zero : ofSeq (fun _ ↦ 0) = 0 := rfl
+
 @[simp, grind =] theorem ofSeq_one : ofSeq (fun _ ↦ 1) = 1 := rfl
+
 @[simp, grind =] theorem ofSeq_add (f g : ℕ → ℕ) :
     ofSeq f + ofSeq g = ofSeq (fun n ↦ f n + g n) := rfl
+
 @[simp, grind =] theorem ofSeq_mul (f g : ℕ → ℕ) :
     ofSeq f * ofSeq g = ofSeq (fun n ↦ f n * g n) := rfl
+
 @[simp, grind =] theorem ofSeq_natCast (c : ℕ) : (c : HyperNat) = ofSeq (fun _ ↦ c) := rfl
+
 @[simp, grind =] theorem exp2_ofSeq (f : ℕ → ℕ) :
     ExpArith.exp2 (ofSeq f) = ofSeq (fun n ↦ 2 ^ f n) := rfl
 
@@ -458,12 +463,19 @@ instance instExpArithElemCut : ExpArith ElemCut :=
 instance : Inhabited ElemCut := ⟨0⟩
 
 @[simp, grind =] theorem val_zero : (0 : ElemCut).1 = 0 := rfl
+
 @[simp, grind =] theorem val_one : (1 : ElemCut).1 = 1 := rfl
+
 @[simp, grind =] theorem val_add (x y : ElemCut) : (x + y).1 = x.1 + y.1 := rfl
+
 @[simp, grind =] theorem val_mul (x y : ElemCut) : (x * y).1 = x.1 * y.1 := rfl
+
 @[simp, grind =] theorem val_natCast (n : ℕ) : (n : ElemCut).1 = (n : HyperNat) := rfl
+
 @[simp, grind =] theorem val_exp2 (x : ElemCut) : (ExpArith.exp2 x).1 = ExpArith.exp2 x.1 := rfl
+
 @[simp, grind =] theorem val_le_iff {x y : ElemCut} : x.1 ≤ y.1 ↔ x ≤ y := Iff.rfl
+
 @[simp, grind =] theorem val_lt_iff {x y : ElemCut} : x.1 < y.1 ↔ x < y := Iff.rfl
 
 @[simp, grind =] theorem val_iterExp2 (k : ℕ) (x : ElemCut) :

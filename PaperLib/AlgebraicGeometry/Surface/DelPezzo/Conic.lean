@@ -73,9 +73,11 @@ section ConicSetAndBounds
 
 /-- The set $\mathcal{C}(r)$ of conic bundle classes in $\mathbb{I}_{1, r}$. -/
 def delPezzoConicSet (r : ℕ) : Set (ℤ × (Fin r → ℤ)) := {C | IsDelPezzoConicClass r C}
+
 /-- Definitional unfolding of `delPezzoConicSet r`. -/
 theorem delPezzoConicSet_def (r : ℕ) :
     delPezzoConicSet r = {C | IsDelPezzoConicClass r C} := rfl
+
 /-- Membership criterion for `delPezzoConicSet r`. -/
 @[simp, grind =] theorem mem_delPezzoConicSet_iff {r : ℕ} {C : ℤ × (Fin r → ℤ)} :
     C ∈ delPezzoConicSet r ↔ IsDelPezzoConicClass r C := Iff.rfl
@@ -177,6 +179,7 @@ def delPezzoBiSupportSlice (r k₁ k₂ : ℕ) (d c ε₁ ε₂ : ℤ) :
   ((Finset.univ : Finset (Fin r)).powersetCard k₁).biUnion fun s ↦
     ((Finset.univ \ s).powersetCard k₂).image fun t ↦
       (d, fun i ↦ c + (if i ∈ s then ε₁ else 0) + if i ∈ t then ε₂ else 0)
+
 /-- Definitional unfolding of `delPezzoBiSupportSlice`. -/
 theorem delPezzoBiSupportSlice_def (r k₁ k₂ : ℕ) (d c ε₁ ε₂ : ℤ) :
     delPezzoBiSupportSlice r k₁ k₂ d c ε₁ ε₂ =
@@ -595,6 +598,7 @@ def delPezzoConicFinset (r : ℕ) : Finset (ℤ × (Fin r → ℤ)) :=
         delPezzoBiSupportSlice r 2 1 9 (-3) (-1) 1 ∪
         delPezzoSupportSlice r 4 10 (-3) (-1) ∪
         delPezzoSupportSlice r 1 11 (-4) 1)
+
 /-- Definitional unfolding of `delPezzoConicFinset r`. -/
 theorem delPezzoConicFinset_def (r : ℕ) :
     delPezzoConicFinset r =
@@ -1122,6 +1126,7 @@ $j \in \mathrm{Fin}\,r$. -/
 def standardConicDecomp (r : ℕ) (j : Fin r) : Sym2 (ℤ × (Fin r → ℤ)) :=
   s(delPezzoExceptional r j,
     delPezzoHyperplane r - delPezzoExceptional r ⟨0, j.pos⟩ - delPezzoExceptional r j)
+
 /-- Definitional unfolding of `standardConicDecomp r j`. -/
 theorem standardConicDecomp_def (r : ℕ) (j : Fin r) :
     standardConicDecomp r j =

@@ -264,10 +264,13 @@ lemma inv_mem_dgCycles {U V : D} (e : DGHomotopyEquiv R U V) : e.inv ∈ dgCycle
 
 /-- Forward morphism of `DGHomotopyEquiv.refl`. -/
 @[simp, grind =] theorem refl_hom (U : D) : (refl R U).hom = dgId R U := rfl
+
 /-- Backward morphism of `DGHomotopyEquiv.refl`. -/
 @[simp, grind =] theorem refl_inv (U : D) : (refl R U).inv = dgId R U := rfl
+
 /-- Left homotopy of `DGHomotopyEquiv.refl`. -/
 @[simp, grind =] theorem refl_homotopyLeft (U : D) : (refl R U).homotopyLeft = 0 := rfl
+
 /-- Right homotopy of `DGHomotopyEquiv.refl`. -/
 @[simp, grind =] theorem refl_homotopyRight (U : D) : (refl R U).homotopyRight = 0 := rfl
 
@@ -285,15 +288,19 @@ lemma inv_mem_dgCycles {U V : D} (e : DGHomotopyEquiv R U V) : e.inv ∈ dgCycle
 /-- Forward morphism of `DGHomotopyEquiv.symm`. -/
 @[simp, grind =] theorem symm_hom {U V : D} (e : DGHomotopyEquiv R U V) :
     e.symm.hom = e.inv := rfl
+
 /-- Backward morphism of `DGHomotopyEquiv.symm`. -/
 @[simp, grind =] theorem symm_inv {U V : D} (e : DGHomotopyEquiv R U V) :
     e.symm.inv = e.hom := rfl
+
 /-- Left homotopy of `DGHomotopyEquiv.symm`. -/
 @[simp, grind =] theorem symm_homotopyLeft {U V : D} (e : DGHomotopyEquiv R U V) :
     e.symm.homotopyLeft = e.homotopyRight := rfl
+
 /-- Right homotopy of `DGHomotopyEquiv.symm`. -/
 @[simp, grind =] theorem symm_homotopyRight {U V : D} (e : DGHomotopyEquiv R U V) :
     e.symm.homotopyRight = e.homotopyLeft := rfl
+
 /-- `DGHomotopyEquiv.symm` is an involution. -/
 @[simp, grind =] theorem symm_symm {U V : D} (e : DGHomotopyEquiv R U V) :
     e.symm.symm = e := rfl

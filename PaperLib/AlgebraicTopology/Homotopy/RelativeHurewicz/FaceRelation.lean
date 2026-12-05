@@ -236,8 +236,11 @@ private def squareBotRight : C(I, I × I) where
     rw [unitInterval.firstHalf_of_ge_half hs.ge, unitInterval.secondHalf_of_le_half hs.le]
 
 private lemma squareTopLeft_zero : squareTopLeft 0 = (0, 0) := by simp [squareTopLeft]
+
 private lemma squareTopLeft_one : squareTopLeft 1 = (1, 1) := by norm_num [squareTopLeft]
+
 private lemma squareBotRight_zero : squareBotRight 0 = (0, 0) := by simp [squareBotRight]
+
 private lemma squareBotRight_one : squareBotRight 1 = (1, 1) := by norm_num [squareBotRight]
 
 private lemma squareTopLeft_homotopicRel_squareBotRight :

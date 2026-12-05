@@ -189,10 +189,13 @@ def tileNE (dirs : List SnakeDir) (k : ℕ) : ℤ × ℤ :=
   ((tileCoord dirs k).1 + 1, (tileCoord dirs k).2 + 1)
 
 theorem tileSW_def (dirs : List SnakeDir) (k : ℕ) : tileSW dirs k = tileCoord dirs k := by rfl
+
 theorem tileSE_def (dirs : List SnakeDir) (k : ℕ) :
     tileSE dirs k = ((tileCoord dirs k).1 + 1, (tileCoord dirs k).2) := by rfl
+
 theorem tileNW_def (dirs : List SnakeDir) (k : ℕ) :
     tileNW dirs k = ((tileCoord dirs k).1, (tileCoord dirs k).2 + 1) := by rfl
+
 theorem tileNE_def (dirs : List SnakeDir) (k : ℕ) :
     tileNE dirs k = ((tileCoord dirs k).1 + 1, (tileCoord dirs k).2 + 1) := by rfl
 

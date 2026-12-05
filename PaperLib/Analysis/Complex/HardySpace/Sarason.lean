@@ -71,24 +71,31 @@ namespace TauCeti
 /-! ### Private measure, Fourier, and operator helpers -/
 
 private abbrev μT : Measure UnitAddCircle := AddCircle.haarAddCircle (T := 1)
+
 private abbrev L2T := Lp ℂ 2 μT
+
 private abbrev LinfT := Lp ℂ ∞ μT
+
 private abbrev toC (t : UnitAddCircle) : ℂ := (AddCircle.toCircle t : ℂ)
 
 private lemma cont_toC : Continuous toC := continuous_subtype_val.comp AddCircle.continuous_toCircle
 
 private def radialSeq (n : ℕ) : ℝ := 1 - 1 / ((n : ℝ) + 2)
+
 private lemma radialSeq_pos (n : ℕ) : 0 < radialSeq n := by
   have hle : (1 : ℝ) / ((n : ℝ) + 2) ≤ 1 / 2 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   dsimp only [radialSeq]; linarith
+
 private lemma radialSeq_lt_one (n : ℕ) : radialSeq n < 1 := sub_lt_self 1 (by positivity)
+
 private lemma tendsto_radialSeq : Tendsto radialSeq atTop (𝓝 1) := by
   have h1 : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 2)) atTop (𝓝 0) :=
     ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)).congr
       fun n ↦ by simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]; ring
   change Tendsto (fun n : ℕ ↦ 1 - 1 / ((n : ℝ) + 2)) atTop (𝓝 1)
   simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub h1
+
 private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : ℝ)) :=
   tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ tendsto_radialSeq
     (Eventually.of_forall radialSeq_lt_one)
@@ -96,19 +103,23 @@ private lemma tendsto_radialSeq_nhdsLT : Tendsto radialSeq atTop (𝓝[<] (1 : �
 private lemma mul_circle_mem_ball {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (z : Circle) :
     (r : ℂ) * (z : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
   rwa [mem_ball_zero_iff, norm_mul, Circle.norm_coe, mul_one, Complex.norm_of_nonneg hr0.le]
+
 private lemma fourierLp_zero_eq_one : fourierLp (T := 1) ∞ 0 = 1 := Lp.ext <| by
   filter_upwards [coeFn_fourierLp (T := 1) ∞ 0, Lp.coeFn_one (E := ℂ) (μ := μT)] with t h0 h1
   rw [h0, h1, fourier_zero, Pi.one_apply]
+
 private lemma fourierLp_add_eq_mul (m n : ℤ) :
     fourierLp (T := 1) ∞ (m + n) = fourierLp (T := 1) ∞ m * fourierLp (T := 1) ∞ n := Lp.ext <| by
   filter_upwards [coeFn_fourierLp (T := 1) ∞ (m + n),
     Lp.coeFn_mul (fourierLp (T := 1) ∞ m) (fourierLp (T := 1) ∞ n),
     coeFn_fourierLp (T := 1) ∞ m, coeFn_fourierLp (T := 1) ∞ n] with t hmn hmul hm hn
   rw [hmn, hmul, Pi.mul_apply, hm, hn, fourier_add]
+
 private lemma toeplitz_mul_analytic {a b : LinfT} (hb : b ∈ hardyMultiplierAlgebra)
     (f : HardySpace) : toeplitz (a * b) f = toeplitz a (toeplitz b f) := by
   rw [← ContinuousLinearMap.comp_apply,
     toeplitz_comp_of_analytic a b ((mem_hardyMultiplierAlgebra_iff b).mp hb)]
+
 private lemma coe_toeplitz_hardyBasis_zero_ae {a : LinfT} (ha : a ∈ hardyMultiplierAlgebra) :
     ((toeplitz a (hardyBasis 0) : HardySpace) : L2T) =ᵐ[μT] (a : UnitAddCircle → ℂ) := by
   rw [coe_toeplitz_apply_of_mem_hardyMultiplierAlgebra ha]
@@ -120,14 +131,17 @@ private lemma inner_toeplitz_apply_eq_of_isInner {θ : LinfT} (hθ : IsInnerMult
     (x y : HardySpace) : ⟪toeplitz θ x, toeplitz θ y⟫_ℂ = ⟪x, y⟫_ℂ :=
   (LinearMap.norm_map_iff_inner_map_map (toeplitz θ).toLinearMap).mp
     (norm_toeplitz_apply_eq_of_isInnerMultiplier hθ) x y
+
 private lemma inner_hardyShift_apply_eq (x y : HardySpace) :
     ⟪hardyShift x, hardyShift y⟫_ℂ = ⟪x, y⟫_ℂ :=
   (LinearMap.norm_map_iff_inner_map_map hardyShift.toLinearMap).mp norm_hardyShift_apply x y
+
 private lemma inner_hardyShift_hardyBasis_zero (x : HardySpace) :
     ⟪hardyBasis 0, hardyShift x⟫_ℂ = 0 := by
   rw [← HilbertBasis.repr_apply_apply, hardyShift_def, hardyBasis_repr_toeplitz_apply,
     fourierCoeff_fourierLp_smul]
   exact HardySpace.fourierCoeff_eq_zero x (by norm_num)
+
 private lemma adjoint_hardyShift_hardyBasis_zero :
     ContinuousLinearMap.adjoint hardyShift (hardyBasis 0) = 0 := by
   apply hardyBasis.repr.injective; ext k
@@ -136,10 +150,12 @@ private lemma adjoint_hardyShift_hardyBasis_zero :
   change ⟪hardyBasis (k + 1), hardyBasis 0⟫_ℂ = hardyBasis.repr 0 k
   conv_rhs => rw [map_zero, lp.coeFn_zero, Pi.zero_apply]
   exact (orthonormal_iff_ite.mp hardyBasis.orthonormal (k + 1) 0).trans (ite_eq_right (by omega))
+
 private lemma adjoint_hardyShift_hardyShift_apply (x : HardySpace) :
     ContinuousLinearMap.adjoint hardyShift (hardyShift x) = x :=
   congrArg (fun A : HardySpace →L[ℂ] HardySpace ↦ A x)
     ((ContinuousLinearMap.isometry_iff_adjoint_comp_self hardyShift).mp isometry_hardyShift)
+
 private lemma norm_adjoint_hardyShift_eq_one :
     ‖ContinuousLinearMap.adjoint hardyShift‖ = 1 := by
   rw [LinearIsometryEquiv.norm_map, hardyShift_def, norm_toeplitz]

@@ -693,12 +693,16 @@ lemma independentSetToWeighted_def (I : IndependentSetInstance) :
 
 @[simp, grind =] lemma independentSetToWeighted_numVertices (I : IndependentSetInstance) :
     (independentSetToWeighted I).numVertices = I.1.1 := rfl
+
 @[simp, grind =] lemma independentSetToWeighted_graph (I : IndependentSetInstance) :
     (independentSetToWeighted I).graph = I.1.2 := rfl
+
 @[simp, grind =] lemma independentSetToWeighted_weight (I : IndependentSetInstance)
     (v : Fin I.1.1) : (independentSetToWeighted I).weight v = 1 := rfl
+
 @[simp, grind =] lemma independentSetToWeighted_target (I : IndependentSetInstance) :
     (independentSetToWeighted I).target = I.2 := rfl
+
 @[simp, grind =] lemma independentSetToWeighted_toFinGraph (I : IndependentSetInstance) :
     (independentSetToWeighted I).toFinGraph = I.1 := rfl
 

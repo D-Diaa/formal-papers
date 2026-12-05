@@ -79,8 +79,10 @@ instance instBorelSpaceSpecialLinearGroup (n : ℕ) : BorelSpace SL(n, ℝ) :=
 /-- The arithmetic subgroup $\mathrm{SL}(n, \mathbb{Z}) \le \mathrm{SL}(n, \mathbb{R})$. -/
 def specialLinearIntSubgroup (n : ℕ) : Subgroup SL(n, ℝ) :=
   (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)).range
+
 theorem specialLinearIntSubgroup_def (n : ℕ) :
     specialLinearIntSubgroup n = (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ)).range := by rfl
+
 @[simp, grind =] theorem mem_specialLinearIntSubgroup_iff {n : ℕ} (g : SL(n, ℝ)) :
     g ∈ specialLinearIntSubgroup n ↔
       ∃ γ : SL(n, ℤ), Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) γ = g := Iff.rfl
@@ -132,9 +134,11 @@ noncomputable def unimodularLatticeOfMatrix {n : ℕ} (g : SL(n, ℝ)) :
     exact ⟨z₁ + z₂, by ext i; simp [Matrix.mulVec, dotProduct, mul_add, Finset.sum_add_distrib]⟩
   zero_mem' := ⟨0, by ext i; simp [Matrix.mulVec]⟩
   neg_mem' := by rintro _ ⟨z, rfl⟩; exact ⟨-z, by ext i; simp [Matrix.mulVec, dotProduct]⟩
+
 theorem unimodularLatticeOfMatrix_def {n : ℕ} (g : SL(n, ℝ)) :
     (unimodularLatticeOfMatrix g : Set (EuclideanSpace ℝ (Fin n))) =
       range (fun z : Fin n → ℤ ↦ WithLp.toLp 2 (g.1.mulVec (fun i ↦ (z i : ℝ)))) := by rfl
+
 @[simp, grind =] theorem mem_unimodularLatticeOfMatrix_iff {n : ℕ} {g : SL(n, ℝ)}
     {v : EuclideanSpace ℝ (Fin n)} :
     v ∈ unimodularLatticeOfMatrix g ↔
@@ -214,6 +218,7 @@ theorem minkowskiSystole_def {n : ℕ} (Λ : Set (EuclideanSpace ℝ (Fin n))) :
 
 @[simp] theorem minkowskiSystole_empty (n : ℕ) :
     minkowskiSystole (∅ : Set (EuclideanSpace ℝ (Fin n))) = 0 := by simp [minkowskiSystole_def]
+
 @[simp] theorem minkowskiSystole_singleton_zero (n : ℕ) :
     minkowskiSystole ({0} : Set (EuclideanSpace ℝ (Fin n))) = 0 := by simp [minkowskiSystole_def]
 
@@ -1259,13 +1264,17 @@ def IsStationaryMeasure (β : Measure G) (ν : Measure X) : Prop :=
 theorem isStationaryMeasure_def (β : Measure G) (ν : Measure X) :
     IsStationaryMeasure β ν = (IsProbabilityMeasure β ∧ IsProbabilityMeasure ν ∧
       ∀ E : Set X, MeasurableSet E → ∫⁻ g : G, ν ((fun y : X ↦ g • y) ⁻¹' E) ∂β = ν E) := by rfl
+
 @[simp, grind =] theorem isStationaryMeasure_iff {β : Measure G} {ν : Measure X} :
     IsStationaryMeasure β ν ↔ IsProbabilityMeasure β ∧ IsProbabilityMeasure ν ∧
       ∀ E : Set X, MeasurableSet E → ∫⁻ g : G, ν ((fun y : X ↦ g • y) ⁻¹' E) ∂β = ν E := Iff.rfl
+
 theorem IsStationaryMeasure.isProbabilityMeasure_left {β : Measure G} {ν : Measure X}
     (h : IsStationaryMeasure β ν) : IsProbabilityMeasure β := h.1
+
 theorem IsStationaryMeasure.isProbabilityMeasure_right {β : Measure G} {ν : Measure X}
     (h : IsStationaryMeasure β ν) : IsProbabilityMeasure ν := h.2.1
+
 theorem IsStationaryMeasure.lintegral_preimage_eq {β : Measure G} {ν : Measure X}
     (h : IsStationaryMeasure β ν) {E : Set X} (hE : MeasurableSet E) :
     ∫⁻ g : G, ν ((fun y : X ↦ g • y) ⁻¹' E) ∂β = ν E := h.2.2 E hE
@@ -1289,12 +1298,15 @@ theorem isStationaryErgodicMeasure_def (β : Measure G) (ν : Measure X) :
     IsStationaryErgodicMeasure β ν = (IsStationaryMeasure β ν ∧
       ∀ E : Set X, MeasurableSet E →
         (∀ᵐ g ∂β, ((fun y : X ↦ g • y) ⁻¹' E : Set X) =ᵐ[ν] E) → ν E = 0 ∨ ν E = 1) := by rfl
+
 @[simp, grind =] theorem isStationaryErgodicMeasure_iff {β : Measure G} {ν : Measure X} :
     IsStationaryErgodicMeasure β ν ↔ IsStationaryMeasure β ν ∧
       ∀ E : Set X, MeasurableSet E →
         (∀ᵐ g ∂β, ((fun y : X ↦ g • y) ⁻¹' E : Set X) =ᵐ[ν] E) → ν E = 0 ∨ ν E = 1 := Iff.rfl
+
 theorem IsStationaryErgodicMeasure.isStationaryMeasure {β : Measure G} {ν : Measure X}
     (h : IsStationaryErgodicMeasure β ν) : IsStationaryMeasure β ν := h.1
+
 theorem IsStationaryErgodicMeasure.measure_eq_zero_or_one {β : Measure G} {ν : Measure X}
     (h : IsStationaryErgodicMeasure β ν) {E : Set X} (hE : MeasurableSet E)
     (hinv : ∀ᵐ g ∂β, ((fun y : X ↦ g • y) ⁻¹' E : Set X) =ᵐ[ν] E) : ν E = 0 ∨ ν E = 1 :=
@@ -1305,8 +1317,10 @@ end StationaryPredicates
 $\mathbb{C}$. -/
 noncomputable def signPairMeasure : Measure ℂ :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 1 + Measure.dirac (-1))
+
 theorem signPairMeasure_def :
     signPairMeasure = (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 1 + Measure.dirac (-1)) := by rfl
+
 @[simp] theorem signPairMeasure_apply {E : Set ℂ} (hE : MeasurableSet E) :
     signPairMeasure E = (2 : ℝ≥0∞)⁻¹ * (E.indicator 1 (1 : ℂ) + E.indicator 1 (-1 : ℂ)) := by
   simp [signPairMeasure, Measure.dirac_apply' _ hE, mul_add]

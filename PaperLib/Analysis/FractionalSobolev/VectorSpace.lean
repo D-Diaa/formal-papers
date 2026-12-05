@@ -64,12 +64,15 @@ section LpEuclidean
 variable {E : Type*} [MeasurableSpace E] {μ : Measure E} {m : ℕ}
 private abbrev euclProjCLM (i : Fin m) : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ :=
   EuclideanSpace.proj (𝕜 := ℝ) i
+
 private abbrev euclSingleCLM (i : Fin m) : ℝ →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   ContinuousLinearMap.toSpanSingleton ℝ (EuclideanSpace.single i (1 : ℝ))
+
 private theorem lp_norm_sq_eq_integral {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (f : Lp F 2 μ) : ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def]
   exact integral_congr_ae (.of_forall fun x ↦ real_inner_self_eq_norm_sq (f x))
+
 private theorem lp_coeFn_finset_sum {F : Type*} [NormedAddCommGroup F] {ι : Type*}
     (s : Finset ι) (g : ι → Lp F 2 μ) :
     ((∑ i ∈ s, g i : Lp F 2 μ) : E → F) =ᵐ[μ] fun x ↦ ∑ i ∈ s, g i x := by
@@ -81,8 +84,10 @@ private theorem lp_coeFn_finset_sum {F : Type*} [NormedAddCommGroup F] {ι : Typ
   | insert a s ha ih =>
     filter_upwards [Lp.coeFn_add (g a) (∑ i ∈ s, g i), ih] with x hadd hsum
     rw [Finset.sum_insert ha, hadd, Pi.add_apply, hsum, Finset.sum_insert ha]
+
 private def lpEuclideanAssemble (g : PiLp 2 (fun _ : Fin m ↦ Lp ℝ 2 μ)) :
     Lp (EuclideanSpace ℝ (Fin m)) 2 μ := ∑ i : Fin m, (euclSingleCLM i).compLpL 2 μ (g i)
+
 private theorem lpEuclideanAssemble_ae (g : PiLp 2 (fun _ : Fin m ↦ Lp ℝ 2 μ)) :
     (lpEuclideanAssemble g : E → EuclideanSpace ℝ (Fin m)) =ᵐ[μ]
       fun x ↦ WithLp.toLp 2 (fun i : Fin m ↦ g i x) := by
@@ -135,13 +140,16 @@ def lpEuclideanEquivLpPi :
       exact integral_congr_ae (.of_forall fun x ↦ (EuclideanSpace.real_norm_sq_eq (f x)).symm)
     exact le_antisymm (le_of_sq_le_sq hsq.le (norm_nonneg f))
       (le_of_sq_le_sq hsq.ge (norm_nonneg _))
+
 @[simp, grind =] theorem lpEuclideanEquivLpPi_apply
     (f : Lp (EuclideanSpace ℝ (Fin m)) 2 μ) (i : Fin m) :
     lpEuclideanEquivLpPi E μ m f i = (EuclideanSpace.proj (𝕜 := ℝ) i).compLp f := by rfl
+
 /-- Almost-everywhere coordinate evaluation `(f x) i =ᵐ[μ] (lpEuclideanEquivLpPi E μ m f i) x`. -/
 theorem lpEuclideanEquivLpPi_ae (f : Lp (EuclideanSpace ℝ (Fin m)) 2 μ) (i : Fin m) :
     (fun x ↦ (f x) i) =ᵐ[μ] fun x ↦ (lpEuclideanEquivLpPi E μ m f i) x := by
   exact ((euclProjCLM i).coeFn_compLp' f).symm
+
 /-- Almost-everywhere coordinate evaluation of `(lpEuclideanEquivLpPi E μ m).symm`. -/
 theorem lpEuclideanEquivLpPi_symm_ae (g : PiLp 2 (fun _ : Fin m ↦ Lp ℝ 2 μ)) (i : Fin m) :
     (fun x ↦ ((lpEuclideanEquivLpPi E μ m).symm g x) i) =ᵐ[μ] fun x ↦ g i x := by
@@ -188,21 +196,25 @@ def extendZeroL2CLM {Ω₁ Ω₂ : Set E} (hΩ₁ : MeasurableSet Ω₁) (hsub :
     Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₁) →L[ℝ]
       Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₂) :=
   (extendByZeroLpₗᵢ ℝ (volume : Measure E) hΩ₁.nullMeasurableSet hsub).toContinuousLinearMap
+
 /-- Almost-everywhere indicator formula for `extendZeroL2CLM` on `volume.restrict Ω₂`. -/
 theorem extendZeroL2CLM_ae {Ω₁ Ω₂ : Set E} (hΩ₁ : MeasurableSet Ω₁) (hsub : Ω₁ ⊆ Ω₂)
     (f : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₁)) :
     (extendZeroL2CLM E m hΩ₁ hsub f : E → EuclideanSpace ℝ (Fin m)) =ᵐ[volume.restrict Ω₂]
       Ω₁.indicator f := coeFn_extendByZeroLpₗᵢ ℝ hΩ₁.nullMeasurableSet hsub f
+
 /-- `extendZeroL2CLM` preserves the `L²` norm identically. -/
 @[simp, grind =] theorem norm_extendZeroL2CLM {Ω₁ Ω₂ : Set E} (hΩ₁ : MeasurableSet Ω₁)
     (hsub : Ω₁ ⊆ Ω₂) (f : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₁)) :
     ‖extendZeroL2CLM E m hΩ₁ hsub f‖ = ‖f‖ :=
   (extendByZeroLpₗᵢ ℝ (volume : Measure E) hΩ₁.nullMeasurableSet hsub).norm_map f
+
 /-- `extendZeroL2CLM` preserves `L²` inner products identically. -/
 @[simp, grind =] theorem inner_extendZeroL2CLM {Ω₁ Ω₂ : Set E} (hΩ₁ : MeasurableSet Ω₁)
     (hsub : Ω₁ ⊆ Ω₂) (f g : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₁)) :
     ⟪extendZeroL2CLM E m hΩ₁ hsub f, extendZeroL2CLM E m hΩ₁ hsub g⟫_ℝ = ⟪f, g⟫_ℝ :=
   (extendByZeroLpₗᵢ ℝ (volume : Measure E) hΩ₁.nullMeasurableSet hsub).inner_map_map f g
+
 /-- Restricting a zero-extended `L²(Ω₁; ℝ^m)` element back to `Ω₁` recovers it. -/
 @[simp, grind =] theorem restrictL2CLM_extendZeroL2CLM {Ω₁ Ω₂ : Set E} (hΩ₁ : MeasurableSet Ω₁)
     (hsub : Ω₁ ⊆ Ω₂) (f : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω₁)) :
@@ -228,27 +240,38 @@ variable {m : ℕ} {s : ℝ}
 /-- The coordinate map `coord` is injective. -/
 theorem coord_injective : Function.Injective (coord (E := E) (m := m) (s := s)) :=
   fun _ _ h ↦ VecFracSobolev.ext h
+
 /-- Zero element of `VecFracSobolev E m s`. -/
 instance instZero : Zero (VecFracSobolev E m s) where zero := ⟨0⟩
+
 /-- Addition on `VecFracSobolev E m s`. -/
 instance instAdd : Add (VecFracSobolev E m s) where add u v := ⟨u.coord + v.coord⟩
+
 /-- Negation on `VecFracSobolev E m s`. -/
 instance instNeg : Neg (VecFracSobolev E m s) where neg u := ⟨-u.coord⟩
+
 /-- Subtraction on `VecFracSobolev E m s`. -/
 instance instSub : Sub (VecFracSobolev E m s) where sub u v := ⟨u.coord - v.coord⟩
+
 /-- Real scalar multiplication on `VecFracSobolev E m s`. -/
 instance instSMulReal : SMul ℝ (VecFracSobolev E m s) where smul c u := ⟨c • u.coord⟩
+
 /-- Natural scalar multiplication on `VecFracSobolev E m s`. -/
 instance instSMulNat : SMul ℕ (VecFracSobolev E m s) where smul n u := ⟨n • u.coord⟩
+
 /-- Integer scalar multiplication on `VecFracSobolev E m s`. -/
 instance instSMulInt : SMul ℤ (VecFracSobolev E m s) where smul n u := ⟨n • u.coord⟩
 
 @[simp, grind =] theorem coord_zero : (0 : VecFracSobolev E m s).coord = 0 := by rfl
+
 @[simp, grind =] theorem coord_add (u v : VecFracSobolev E m s) :
     (u + v).coord = u.coord + v.coord := by rfl
+
 @[simp, grind =] theorem coord_neg (u : VecFracSobolev E m s) : (-u).coord = -u.coord := by rfl
+
 @[simp, grind =] theorem coord_sub (u v : VecFracSobolev E m s) :
     (u - v).coord = u.coord - v.coord := by rfl
+
 @[simp, grind =] theorem coord_smul (c : ℝ) (u : VecFracSobolev E m s) :
     (c • u).coord = c • u.coord := by rfl
 
@@ -256,10 +279,12 @@ instance instSMulInt : SMul ℤ (VecFracSobolev E m s) where smul n u := ⟨n �
 instance instAddCommGroup : AddCommGroup (VecFracSobolev E m s) :=
   fast_instance% coord_injective.addCommGroup _ coord_zero coord_add coord_neg coord_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real vector space structure on `VecFracSobolev E m s`. -/
 instance instModuleReal : Module ℝ (VecFracSobolev E m s) :=
   fast_instance% coord_injective.module ℝ
     { toFun := coord, map_zero' := coord_zero, map_add' := coord_add } coord_smul
+
 /-- Real inner product space core on `VecFracSobolev E m s` induced by `coord`. -/
 abbrev innerCore : InnerProductSpace.Core ℝ (VecFracSobolev E m s) where
   inner u v := ⟪u.coord, v.coord⟫_ℝ
@@ -268,9 +293,11 @@ abbrev innerCore : InnerProductSpace.Core ℝ (VecFracSobolev E m s) where
   definite _ hu := coord_injective (inner_self_eq_zero.mp hu)
   add_left u v w := inner_add_left u.coord v.coord w.coord
   smul_left u v r := inner_smul_left u.coord v.coord r
+
 /-- Normed additive commutative group structure on `VecFracSobolev E m s`. -/
 instance instNormedAddCommGroup : NormedAddCommGroup (VecFracSobolev E m s) :=
   fast_instance% InnerProductSpace.Core.toNormedAddCommGroup (cd := innerCore)
+
 /-- Real Hilbert inner product space structure on `VecFracSobolev E m s`. -/
 instance instInnerProductSpace : InnerProductSpace ℝ (VecFracSobolev E m s) :=
   fast_instance% InnerProductSpace.ofCore innerCore.toCore
@@ -282,9 +309,12 @@ def coordₗᵢ : VecFracSobolev E m s ≃ₗᵢ[ℝ] PiLp 2 (fun _ : Fin m ↦ 
   norm_map' _ := by
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
       ← real_inner_self_eq_norm_sq]; rfl
+
 @[simp, grind =] theorem coordₗᵢ_apply (u : VecFracSobolev E m s) : coordₗᵢ u = u.coord := by rfl
+
 @[simp, grind =] theorem coordₗᵢ_symm_apply (c : PiLp 2 (fun _ : Fin m ↦ RealFracSobolev E s)) :
     (coordₗᵢ.symm c).coord = c := by rfl
+
 private theorem norm_sq_coord (u : VecFracSobolev E m s) : ‖u‖ ^ 2 = ∑ i : Fin m, ‖u.coord i‖ ^ 2 :=
   by rw [← coordₗᵢ.norm_map u, PiLp.norm_sq_eq_of_L2, coordₗᵢ_apply]
 
@@ -300,21 +330,27 @@ instance instCompleteSpace : CompleteSpace (VecFracSobolev E m s) := by
 def toLp (u : VecFracSobolev E m s) : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume : Measure E) :=
   (lpEuclideanEquivLpPi E (volume : Measure E) m).symm
     (WithLp.toLp 2 (fun i : Fin m ↦ (u.coord i).toLp))
+
 /-- Definitional formula for `VecFracSobolev.toLp`. -/
 theorem toLp_def (u : VecFracSobolev E m s) :
     u.toLp = (lpEuclideanEquivLpPi E (volume : Measure E) m).symm
       (WithLp.toLp 2 (fun i : Fin m ↦ (u.coord i).toLp)) := by rfl
+
 @[simp, grind =] theorem toLp_zero : (0 : VecFracSobolev E m s).toLp = 0 := by
   rw [toLp_def, show WithLp.toLp 2 (fun i : Fin m ↦ ((0 : VecFracSobolev E m s).coord i).toLp) = 0
     from PiLp.ext fun _ ↦ by simp, map_zero]
+
 @[simp, grind =] theorem toLp_add (u v : VecFracSobolev E m s) :
     (u + v).toLp = u.toLp + v.toLp := by
   rw [toLp_def, toLp_def, toLp_def, ← map_add]; exact congrArg _ (PiLp.ext fun _ ↦ by simp)
+
 @[simp, grind =] theorem toLp_neg (u : VecFracSobolev E m s) : (-u).toLp = -u.toLp := by
   rw [toLp_def, toLp_def, ← map_neg]; exact congrArg _ (PiLp.ext fun _ ↦ by simp)
+
 @[simp, grind =] theorem toLp_sub (u v : VecFracSobolev E m s) :
     (u - v).toLp = u.toLp - v.toLp := by
   rw [toLp_def, toLp_def, toLp_def, ← map_sub]; exact congrArg _ (PiLp.ext fun _ ↦ by simp)
+
 @[simp, grind =] theorem toLp_smul (c : ℝ) (u : VecFracSobolev E m s) :
     (c • u).toLp = c • u.toLp := by
   rw [toLp_def, toLp_def, ← map_smul]; exact congrArg _ (PiLp.ext fun _ ↦ by simp)
@@ -324,18 +360,22 @@ theorem toLp_injective : Function.Injective (toLp (E := E) (m := m) (s := s)) :=
   VecFracSobolev.ext <| PiLp.ext fun i ↦ RealFracSobolev.toLp_injective <| by
     simpa only [toLp_def, LinearIsometryEquiv.apply_symm_apply, PiLp.toLp_apply] using
       congrArg (fun f ↦ lpEuclideanEquivLpPi E (volume : Measure E) m f i) h
+
 /-- Almost-everywhere coordinate evaluation `(u.toLp x) i =ᵐ[volume] (u.coord i).toLp x`. -/
 theorem toLp_coord_ae (u : VecFracSobolev E m s) (i : Fin m) :
     (fun x : E ↦ (u.toLp x) i) =ᵐ[volume] fun x : E ↦ (u.coord i).toLp x := by
   rw [toLp_def]; exact lpEuclideanEquivLpPi_symm_ae _ i
+
 /-- Squared `L²` norm identity `‖u.toLp‖ ^ 2 = ∑ i : Fin m, ‖(u.coord i).toLp‖ ^ 2`. -/
 theorem norm_toLp_sq (u : VecFracSobolev E m s) :
     ‖u.toLp‖ ^ 2 = ∑ i : Fin m, ‖(u.coord i).toLp‖ ^ 2 := by
   rw [toLp_def, LinearIsometryEquiv.norm_map, PiLp.norm_sq_eq_of_L2]
+
 /-- `L²` inner product identity `⟪u.toLp, v.toLp⟫_ℝ = ∑ i : Fin m, ⟪(u.coord i).toLp, ...⟫_ℝ`. -/
 theorem inner_toLp (u v : VecFracSobolev E m s) :
     ⟪u.toLp, v.toLp⟫_ℝ = ∑ i : Fin m, ⟪(u.coord i).toLp, (v.coord i).toLp⟫_ℝ := by
   rw [toLp_def, toLp_def, LinearIsometryEquiv.inner_map_map, PiLp.inner_apply]
+
 /-- The `L²` norm of `u.toLp` is bounded by the `H^s` norm `‖u‖`. -/
 theorem norm_toLp_le (u : VecFracSobolev E m s) : ‖u.toLp‖ ≤ ‖u‖ := le_of_sq_le_sq (by
   rw [norm_toLp_sq, norm_sq_coord]; exact Finset.sum_le_sum fun i _ ↦
@@ -346,9 +386,12 @@ def toLpCLM : VecFracSobolev E m s →L[ℝ] Lp (EuclideanSpace ℝ (Fin m)) 2 (
   LinearMap.mkContinuous
     { toFun := toLp (E := E) (m := m) (s := s), map_add' := toLp_add, map_smul' := toLp_smul }
     1 (fun u ↦ by simpa using norm_toLp_le u)
+
 @[simp, grind =] theorem toLpCLM_apply (u : VecFracSobolev E m s) : toLpCLM u = u.toLp := by rfl
+
 /-- Contractive norm bound `‖toLpCLM u‖ ≤ ‖u‖`. -/
 theorem norm_toLpCLM_apply_le (u : VecFracSobolev E m s) : ‖toLpCLM u‖ ≤ ‖u‖ := norm_toLp_le u
+
 /-- `VecFracSobolev.toLpCLM` is injective. -/
 theorem toLpCLM_injective : Function.Injective (toLpCLM (E := E) (m := m) (s := s)) :=
   toLp_injective
@@ -356,16 +399,21 @@ theorem toLpCLM_injective : Function.Injective (toLpCLM (E := E) (m := m) (s := 
 /-- The homogeneous vector-valued fractional Dirichlet bilinear form. -/
 def fracDirichletForm (u v : VecFracSobolev E m s) : ℝ :=
   ∑ i : Fin m, (u.coord i).fracDirichletForm (v.coord i)
+
 /-- Definitional formula for `VecFracSobolev.fracDirichletForm`. -/
 theorem fracDirichletForm_def (u v : VecFracSobolev E m s) :
     u.fracDirichletForm v = ∑ i : Fin m, (u.coord i).fracDirichletForm (v.coord i) := by rfl
+
 /-- The squared homogeneous vector-valued fractional seminorm. -/
 def fracSeminormSq (u : VecFracSobolev E m s) : ℝ := ∑ i : Fin m, (u.coord i).fracSeminormSq
+
 /-- Definitional formula for `VecFracSobolev.fracSeminormSq`. -/
 theorem fracSeminormSq_def (u : VecFracSobolev E m s) :
     u.fracSeminormSq = ∑ i : Fin m, (u.coord i).fracSeminormSq := by rfl
+
 /-- The homogeneous vector-valued fractional seminorm `√(u.fracSeminormSq)`. -/
 def fracSeminorm (u : VecFracSobolev E m s) : ℝ := Real.sqrt u.fracSeminormSq
+
 /-- Definitional formula for `VecFracSobolev.fracSeminorm`. -/
 theorem fracSeminorm_def (u : VecFracSobolev E m s) :
     u.fracSeminorm = Real.sqrt u.fracSeminormSq := by rfl
@@ -375,25 +423,31 @@ theorem fracDirichletForm_symm (u v : VecFracSobolev E m s) :
     u.fracDirichletForm v = v.fracDirichletForm u := by
   rw [fracDirichletForm_def, fracDirichletForm_def]
   exact Finset.sum_congr rfl fun _ _ ↦ RealFracSobolev.fracDirichletForm_symm _ _
+
 @[simp, grind =] theorem fracDirichletForm_zero_left (v : VecFracSobolev E m s) :
     fracDirichletForm 0 v = 0 := by simp [fracDirichletForm_def]
+
 @[simp, grind =] theorem fracDirichletForm_zero_right (u : VecFracSobolev E m s) :
     fracDirichletForm u 0 = 0 := by simp [fracDirichletForm_def]
+
 /-- Left additivity of `VecFracSobolev.fracDirichletForm`. -/
 theorem fracDirichletForm_add_left (u v w : VecFracSobolev E m s) :
     (u + v).fracDirichletForm w = u.fracDirichletForm w + v.fracDirichletForm w := by
   simp only [fracDirichletForm_def, coord_add, PiLp.add_apply,
     RealFracSobolev.fracDirichletForm_add_left, Finset.sum_add_distrib]
+
 /-- Right additivity of `VecFracSobolev.fracDirichletForm`. -/
 theorem fracDirichletForm_add_right (u v w : VecFracSobolev E m s) :
     u.fracDirichletForm (v + w) = u.fracDirichletForm v + u.fracDirichletForm w := by
   simp only [fracDirichletForm_def, coord_add, PiLp.add_apply,
     RealFracSobolev.fracDirichletForm_add_right, Finset.sum_add_distrib]
+
 /-- Left scalar linearity of `VecFracSobolev.fracDirichletForm`. -/
 theorem fracDirichletForm_smul_left (c : ℝ) (u v : VecFracSobolev E m s) :
     (c • u).fracDirichletForm v = c * u.fracDirichletForm v := by
   simp only [fracDirichletForm_def, coord_smul, PiLp.smul_apply,
     RealFracSobolev.fracDirichletForm_smul_left, ← Finset.mul_sum]
+
 /-- Right scalar linearity of `VecFracSobolev.fracDirichletForm`. -/
 theorem fracDirichletForm_smul_right (c : ℝ) (u v : VecFracSobolev E m s) :
     u.fracDirichletForm (c • v) = c * u.fracDirichletForm v := by
@@ -405,13 +459,17 @@ theorem fracSeminormSq_eq_fracDirichletForm (u : VecFracSobolev E m s) :
     u.fracSeminormSq = u.fracDirichletForm u := by
   rw [fracSeminormSq_def, fracDirichletForm_def]
   exact Finset.sum_congr rfl fun i _ ↦ RealFracSobolev.fracSeminormSq_def (u.coord i)
+
 /-- Nonnegativity of `u.fracSeminormSq`. -/
 theorem fracSeminormSq_nonneg (u : VecFracSobolev E m s) : 0 ≤ u.fracSeminormSq :=
   Finset.sum_nonneg fun i _ ↦ RealFracSobolev.fracSeminormSq_nonneg (u.coord i)
+
 @[simp, grind =] theorem fracSeminormSq_zero :
     (0 : VecFracSobolev E m s).fracSeminormSq = 0 := by simp [fracSeminormSq_def]
+
 @[simp, grind =] theorem fracSeminormSq_neg (u : VecFracSobolev E m s) :
     (-u).fracSeminormSq = u.fracSeminormSq := by simp [fracSeminormSq_def]
+
 /-- Quadratic scaling of `fracSeminormSq`. -/
 theorem fracSeminormSq_smul (c : ℝ) (u : VecFracSobolev E m s) :
     (c • u).fracSeminormSq = c ^ 2 * u.fracSeminormSq := by
@@ -420,12 +478,16 @@ theorem fracSeminormSq_smul (c : ℝ) (u : VecFracSobolev E m s) :
 
 /-- Nonnegativity of `u.fracSeminorm`. -/
 theorem fracSeminorm_nonneg (u : VecFracSobolev E m s) : 0 ≤ u.fracSeminorm := Real.sqrt_nonneg _
+
 @[simp, grind =] theorem sq_fracSeminorm (u : VecFracSobolev E m s) :
     u.fracSeminorm ^ 2 = u.fracSeminormSq := Real.sq_sqrt (fracSeminormSq_nonneg u)
+
 @[simp, grind =] theorem fracSeminorm_zero : (0 : VecFracSobolev E m s).fracSeminorm = 0 := by
   simp [fracSeminorm_def]
+
 @[simp, grind =] theorem fracSeminorm_neg (u : VecFracSobolev E m s) :
     (-u).fracSeminorm = u.fracSeminorm := by simp [fracSeminorm_def]
+
 /-- Absolute-homogeneity scaling `fracSeminorm (c • u) = |c| * u.fracSeminorm`. -/
 theorem fracSeminorm_smul (c : ℝ) (u : VecFracSobolev E m s) :
     (c • u).fracSeminorm = |c| * u.fracSeminorm := by
@@ -464,10 +526,12 @@ theorem inner_eq (u v : VecFracSobolev E m s) :
   change ∑ i : Fin m, ⟪u.coord i, v.coord i⟫_ℝ = _
   rw [fracDirichletForm_def, inner_toLp, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ RealFracSobolev.inner_def (u.coord i) (v.coord i)
+
 /-- Squared Hilbert norm decomposition `‖u‖ ^ 2 = u.fracSeminormSq + ‖u.toLp‖ ^ 2`. -/
 theorem norm_sq_eq (u : VecFracSobolev E m s) : ‖u‖ ^ 2 = u.fracSeminormSq + ‖u.toLp‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_eq, ← fracSeminormSq_eq_fracDirichletForm,
     real_inner_self_eq_norm_sq]
+
 private theorem fracSeminorm_le_norm (u : VecFracSobolev E m s) : u.fracSeminorm ≤ ‖u‖ :=
   le_of_sq_le_sq (by rw [sq_fracSeminorm, norm_sq_eq]; linarith [sq_nonneg ‖u.toLp‖])
     (norm_nonneg u)
@@ -483,8 +547,10 @@ def fracDirichletFormCLM : VecFracSobolev E m s →L[ℝ] VecFracSobolev E m s �
     rw [Real.norm_eq_abs, one_mul]; exact (abs_fracDirichletForm_le u v).trans
       (mul_le_mul (fracSeminorm_le_norm u) (fracSeminorm_le_norm v)
         (fracSeminorm_nonneg v) (norm_nonneg u))
+
 @[simp, grind =] theorem fracDirichletFormCLM_apply (u v : VecFracSobolev E m s) :
     fracDirichletFormCLM u v = u.fracDirichletForm v := by rfl
+
 /-- Symmetry of `VecFracSobolev.fracDirichletFormCLM`. -/
 theorem fracDirichletFormCLM_symm (u v : VecFracSobolev E m s) :
     fracDirichletFormCLM u v = fracDirichletFormCLM v u := fracDirichletForm_symm u v
@@ -498,6 +564,7 @@ theorem fracSeminormSq_eq_integral {s : ℝ} (hs : 0 ≤ s) (u : VecFracSobolev 
       ∑ i : Fin m, ∫ ξ : E, (2 * Real.pi * ‖ξ‖) ^ (2 * s) * ‖(u.coord i).fourierLp ξ‖ ^ 2 := by
   rw [fracSeminormSq_def]
   exact Finset.sum_congr rfl fun i _ ↦ RealFracSobolev.fracSeminormSq_eq_integral hs (u.coord i)
+
 /-- Strict positive definiteness `u.fracSeminormSq = 0 ↔ u = 0` on nontrivial `E` for `0 ≤ s`. -/
 theorem fracSeminormSq_eq_zero_iff [Nontrivial E] {s : ℝ} (hs : 0 ≤ s)
     (u : VecFracSobolev E m s) : u.fracSeminormSq = 0 ↔ u = 0 := by
@@ -506,6 +573,7 @@ theorem fracSeminormSq_eq_zero_iff [Nontrivial E] {s : ℝ} (hs : 0 ≤ s)
     (fun i _ ↦ RealFracSobolev.fracSeminormSq_nonneg (u.coord i))] at h0
   exact VecFracSobolev.ext (PiLp.ext fun i ↦
     (RealFracSobolev.fracSeminormSq_eq_zero_iff hs (u.coord i)).mp (h0 i (Finset.mem_univ i)))
+
 /-- Embed a smooth compactly supported vector field `f : E → EuclideanSpace ℝ (Fin m)` into
 `VecFracSobolev E m s`. -/
 def ofCompactSupport {s : ℝ} {f : E → EuclideanSpace ℝ (Fin m)}
@@ -513,6 +581,7 @@ def ofCompactSupport {s : ℝ} {f : E → EuclideanSpace ℝ (Fin m)}
   coord := WithLp.toLp 2 fun i : Fin m ↦
     RealFracSobolev.ofCompactSupport ((euclProjCLM i).contDiff.comp hf)
       (hc.comp_left (map_zero (euclProjCLM i)))
+
 /-- The `L²` representative of `ofCompactSupport hf hc` agrees almost everywhere with `f`. -/
 theorem ofCompactSupport_toLp_ae {s : ℝ} {f : E → EuclideanSpace ℝ (Fin m)}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hc : HasCompactSupport f) :
@@ -539,9 +608,11 @@ def zeroOutsideSubmodule (m : ℕ) (s : ℝ) (Ω : Set E) : Submodule ℝ (VecFr
   smul_mem' c {u} hu := by
     filter_upwards [hu, Lp.coeFn_smul c u.toLp] with x hux hsmul hxΩ
     rw [toLp_smul, hsmul, Pi.smul_apply, hux hxΩ, smul_zero]
+
 @[simp, grind =] theorem mem_zeroOutsideSubmodule_iff {m : ℕ} {s : ℝ} {Ω : Set E}
     {u : VecFracSobolev E m s} :
     u ∈ zeroOutsideSubmodule E m s Ω ↔ ∀ᵐ x ∂volume, x ∉ Ω → u.toLp x = 0 := by rfl
+
 /-- Coordinatewise characterization of `zeroOutsideSubmodule E m s Ω`. -/
 theorem mem_zeroOutsideSubmodule_iff_coord {m : ℕ} {s : ℝ} {Ω : Set E}
     {u : VecFracSobolev E m s} : u ∈ zeroOutsideSubmodule E m s Ω ↔
@@ -552,6 +623,7 @@ theorem mem_zeroOutsideSubmodule_iff_coord {m : ℕ} {s : ℝ} {Ω : Set E}
   · filter_upwards [ae_all_iff.mpr (toLp_coord_ae u), ae_all_iff.mpr fun i ↦
       RealFracSobolev.mem_zeroOutsideSubmodule_iff.mp (hc i)] with x hxi h0 hxΩ
     exact PiLp.ext fun i ↦ (hxi i).trans (h0 i hxΩ)
+
 /-- `zeroOutsideSubmodule E m s Ω` is a closed subspace of `VecFracSobolev E m s`. -/
 theorem isClosed_zeroOutsideSubmodule (m : ℕ) (s : ℝ) (Ω : Set E) :
     IsClosed (zeroOutsideSubmodule E m s Ω : Set (VecFracSobolev E m s)) := by
@@ -562,27 +634,33 @@ theorem isClosed_zeroOutsideSubmodule (m : ℕ) (s : ℝ) (Ω : Set E) :
   rw [heq]
   exact isClosed_iInter fun i ↦ (RealFracSobolev.isClosed_zeroOutsideSubmodule s Ω).preimage
     ((PiLp.continuous_apply 2 _ i).comp (coordₗᵢ (E := E) (m := m) (s := s)).continuous)
+
 /-- As a closed subspace of `VecFracSobolev E m s`, `zeroOutsideSubmodule E m s Ω` is complete. -/
 instance instCompleteSpace_zeroOutsideSubmodule (m : ℕ) (s : ℝ) (Ω : Set E) :
     CompleteSpace (zeroOutsideSubmodule E m s Ω) :=
   (isClosed_zeroOutsideSubmodule m s Ω).completeSpace_coe
+
 /-- Monotonicity of `zeroOutsideSubmodule` with respect to domain inclusion `Ω₁ ⊆ Ω₂`. -/
 theorem zeroOutsideSubmodule_mono {m : ℕ} {s : ℝ} {Ω₁ Ω₂ : Set E} (hsub : Ω₁ ⊆ Ω₂) :
     zeroOutsideSubmodule E m s Ω₁ ≤ zeroOutsideSubmodule E m s Ω₂ := fun _ hu ↦
   mem_zeroOutsideSubmodule_iff.mpr <|
     (mem_zeroOutsideSubmodule_iff.mp hu).mono fun _ hx hx₂ ↦ hx fun hx₁ ↦ hx₂ (hsub hx₁)
+
 /-- Isometric continuous linear inclusion between zero-exterior subspaces induced by `Ω₁ ⊆ Ω₂`. -/
 def zeroOutsideInclusionCLM {m : ℕ} {s : ℝ} {Ω₁ Ω₂ : Set E} (hsub : Ω₁ ⊆ Ω₂) :
     zeroOutsideSubmodule E m s Ω₁ →L[ℝ] zeroOutsideSubmodule E m s Ω₂ :=
   LinearMap.mkContinuous (Submodule.inclusion (zeroOutsideSubmodule_mono hsub)) 1
     (fun _ ↦ by rw [one_mul]; rfl)
+
 @[simp, grind =] theorem zeroOutsideInclusionCLM_apply_coe {m : ℕ} {s : ℝ} {Ω₁ Ω₂ : Set E}
     (hsub : Ω₁ ⊆ Ω₂) (u : zeroOutsideSubmodule E m s Ω₁) :
     (zeroOutsideInclusionCLM hsub u : VecFracSobolev E m s) = u.1 := by rfl
+
 /-- `zeroOutsideInclusionCLM` is a linear isometry: `‖zeroOutsideInclusionCLM hsub u‖ = ‖u‖`. -/
 @[grind =] theorem norm_zeroOutsideInclusionCLM_apply {m : ℕ} {s : ℝ} {Ω : Set E} {Ω₂ : Set E}
     (hsub : Ω ⊆ Ω₂) (u : zeroOutsideSubmodule E m s Ω) :
     ‖zeroOutsideInclusionCLM hsub u‖ = ‖u‖ := by rfl
+
 private theorem ofCompactSupport_mem_zeroOutsideSubmodule {m : ℕ} {s : ℝ} {Ω : Set E}
     {f : E → EuclideanSpace ℝ (Fin m)} (hf : ContDiff ℝ (⊤ : ℕ∞) f) (hc : HasCompactSupport f)
     (hsupp : tsupport f ⊆ Ω) : ofCompactSupport hf hc ∈ zeroOutsideSubmodule E m s Ω := by
@@ -596,16 +674,19 @@ def toL2DomainCLM (m : ℕ) (s : ℝ) (Ω : Set E) :
     zeroOutsideSubmodule E m s Ω →L[ℝ] Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω) :=
   (LpToLpRestrictCLM E (EuclideanSpace ℝ (Fin m)) ℝ (volume : Measure E) 2 Ω).comp
     (toLpCLM.comp (zeroOutsideSubmodule E m s Ω).subtypeL)
+
 /-- Almost-everywhere evaluation of `toL2DomainCLM E m s Ω u` on `volume.restrict Ω`. -/
 theorem toL2DomainCLM_ae {m : ℕ} {s : ℝ} {Ω : Set E} (u : zeroOutsideSubmodule E m s Ω) :
     (toL2DomainCLM E m s Ω u : E → EuclideanSpace ℝ (Fin m)) =ᵐ[volume.restrict Ω] u.1.toLp :=
   LpToLpRestrictCLM_coeFn ℝ Ω u.1.toLp
+
 private theorem toL2DomainCLM_coord_ae {m : ℕ} {s : ℝ} {Ω : Set E}
     (u : zeroOutsideSubmodule E m s Ω) (i : Fin m) :
     (fun x : E ↦ (toL2DomainCLM E m s Ω u x) i) =ᵐ[volume.restrict Ω]
       fun x : E ↦ (u.1.coord i).toLp x := by
   filter_upwards [toL2DomainCLM_ae u, ae_restrict_of_ae (toLp_coord_ae u.1 i)] with _ h1 h2
   exact (congrArg (fun v : EuclideanSpace ℝ (Fin m) ↦ v i) h1).trans h2
+
 /-- `L²` norm bound `‖toL2DomainCLM E m s Ω u‖ ≤ ‖u.1.toLp‖`. -/
 theorem norm_toL2DomainCLM_le {m : ℕ} {s : ℝ} {Ω : Set E} (u : zeroOutsideSubmodule E m s Ω) :
     ‖toL2DomainCLM E m s Ω u‖ ≤ ‖u.1.toLp‖ := norm_Lp_toLp_restrict_le Ω u.1.toLp
@@ -620,6 +701,7 @@ theorem norm_toL2DomainCLM_eq {m : ℕ} {s : ℝ} {Ω : Set E} (hΩ : Measurable
     · rw [indicator_of_notMem hxΩ, hx hxΩ]
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (toL2DomainCLM_ae u),
     ← eLpNorm_indicator_eq_eLpNorm_restrict hΩ.nullMeasurableSet, eLpNorm_congr_ae hind]
+
 /-- `toL2DomainCLM E m s Ω` is injective whenever `MeasurableSet Ω` (in particular for open `Ω`). -/
 theorem injective_toL2DomainCLM {m : ℕ} {s : ℝ} {Ω : Set E} (hΩ : MeasurableSet Ω) :
     Function.Injective (toL2DomainCLM E m s Ω) := by
@@ -661,9 +743,11 @@ def l2ToDualCLM (m : ℕ) (s : ℝ) (Ω : Set E) :
     Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω) →L[ℝ]
       StrongDual ℝ (zeroOutsideSubmodule E m s Ω) :=
   (ContinuousLinearMap.precomp ℝ (toL2DomainCLM E m s Ω)).comp (innerSL ℝ)
+
 @[simp, grind =] theorem l2ToDualCLM_apply {m : ℕ} {s : ℝ} {Ω : Set E}
     (f : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω)) (u : zeroOutsideSubmodule E m s Ω) :
     (l2ToDualCLM E m s Ω f) u = ⟪f, toL2DomainCLM E m s Ω u⟫_ℝ := by rfl
+
 /-- Contractive dual-norm bound `‖l2ToDualCLM E m s Ω f‖ ≤ ‖f‖`. -/
 theorem norm_l2ToDualCLM_le {m : ℕ} {s : ℝ} {Ω : Set E}
     (f : Lp (EuclideanSpace ℝ (Fin m)) 2 (volume.restrict Ω)) : ‖l2ToDualCLM E m s Ω f‖ ≤ ‖f‖ :=
@@ -671,6 +755,7 @@ theorem norm_l2ToDualCLM_le {m : ℕ} {s : ℝ} {Ω : Set E}
     rw [Real.norm_eq_abs, l2ToDualCLM_apply]; exact (abs_real_inner_le_norm f _).trans
       (mul_le_mul_of_nonneg_left ((norm_toL2DomainCLM_le u).trans (norm_toLp_le u.1))
         (norm_nonneg f))
+
 /-- On any open set `Ω ⊆ E`, `l2ToDualCLM E m s Ω` is injective. -/
 theorem injective_l2ToDualCLM {m : ℕ} {s : ℝ} {Ω : Set E} (hΩ : IsOpen Ω) :
     Function.Injective (l2ToDualCLM E m s Ω) := by
@@ -770,6 +855,7 @@ private theorem tendsto_toL2DomainCLM_of_weak {m : ℕ} {s : ℝ} (hs : 0 < s)
 theorem isCompactOperator_toL2DomainCLM {m : ℕ} {s : ℝ} (hs : 0 < s) {Ω : Set E}
     (hΩ : Bornology.IsBounded Ω) : IsCompactOperator (toL2DomainCLM E m s Ω) :=
   isCompactOperator_of_weak_to_strong fun hw ↦ tendsto_toL2DomainCLM_of_weak hs hΩ hw
+
 /-- **Global Rellich compactness of `l2ToDualCLM`** for **all** `0 < s` and bounded `Ω ⊆ E`. -/
 theorem isCompactOperator_l2ToDualCLM {m : ℕ} {s : ℝ} (hs : 0 < s) {Ω : Set E}
     (hΩ : Bornology.IsBounded Ω) : IsCompactOperator (l2ToDualCLM E m s Ω) :=
@@ -858,9 +944,11 @@ end RellichAndPoincare
 section Witnesses
 private def singleCoord {m : ℕ} {s : ℝ} (i : Fin m) (w : RealFracSobolev E s) :
     VecFracSobolev E m s := ⟨PiLp.single 2 i w⟩
+
 private theorem singleCoord_ne_zero {m : ℕ} {s : ℝ} (i : Fin m) {w : RealFracSobolev E s}
     (hw : w ≠ 0) : singleCoord i w ≠ 0 := fun h ↦
   hw (by simpa [singleCoord] using congrArg (fun v : VecFracSobolev E m s ↦ v.coord i) h)
+
 private theorem singleCoord_mem_zeroOutsideSubmodule_iff {m : ℕ} {s : ℝ} {Ω : Set E} (i : Fin m)
     {w : RealFracSobolev E s} : singleCoord i w ∈ zeroOutsideSubmodule E m s Ω ↔
       w ∈ RealFracSobolev.zeroOutsideSubmodule E s Ω := by
@@ -869,6 +957,7 @@ private theorem singleCoord_mem_zeroOutsideSubmodule_iff {m : ℕ} {s : ℝ} {Ω
   simp only [singleCoord, PiLp.single_apply]; split_ifs
   · exact hw
   · exact (RealFracSobolev.zeroOutsideSubmodule E s Ω).zero_mem
+
 private theorem sum_singleCoord_apply {m : ℕ} {s : ℝ} (i : Fin m) (w : RealFracSobolev E s)
     (F : RealFracSobolev E s → ℝ) (hF0 : F 0 = 0) :
     ∑ j : Fin m, F ((singleCoord i w).coord j) = F w := by
@@ -877,6 +966,7 @@ private theorem sum_singleCoord_apply {m : ℕ} {s : ℝ} (i : Fin m) (w : RealF
     Finset.sum_congr rfl fun j _ ↦ by
       simp only [singleCoord, PiLp.single_apply]; split_ifs <;> simp [hF0],
     Finset.sum_ite_eq' Finset.univ i]; simp
+
 /-- **Positive localization witness**: for `1 ≤ m`, every nonempty open set `Ω ⊆ E` supports a
 nonzero element `u ∈ zeroOutsideSubmodule E m s Ω`. -/
 theorem exists_nonzero_mem_zeroOutsideSubmodule {m : ℕ} (hm : 1 ≤ m) {s : ℝ} {Ω : Set E}
@@ -885,6 +975,7 @@ theorem exists_nonzero_mem_zeroOutsideSubmodule {m : ℕ} (hm : 1 ≤ m) {s : �
     RealFracSobolev.exists_nonzero_mem_zeroOutsideSubmodule (E := E) (s := s) hΩ hne
   exact ⟨singleCoord ⟨0, hm⟩ w, (singleCoord_mem_zeroOutsideSubmodule_iff ⟨0, hm⟩).mpr hw_mem,
     singleCoord_ne_zero ⟨0, hm⟩ hw_ne⟩
+
 /-- **Negative localization witness**: on nontrivial `E` with `1 ≤ m`, there exists a nonzero
 `u : VecFracSobolev E m s` outside `zeroOutsideSubmodule E m s (Metric.ball 0 1)`. -/
 theorem exists_not_mem_zeroOutsideSubmodule_ball [Nontrivial E] {m : ℕ} (hm : 1 ≤ m) (s : ℝ) :
@@ -892,6 +983,7 @@ theorem exists_not_mem_zeroOutsideSubmodule_ball [Nontrivial E] {m : ℕ} (hm : 
   obtain ⟨w, hw_ne, hw_not⟩ := RealFracSobolev.exists_not_mem_zeroOutsideSubmodule_ball (E := E) s
   exact ⟨singleCoord ⟨0, hm⟩ w, singleCoord_ne_zero ⟨0, hm⟩ hw_ne,
     (singleCoord_mem_zeroOutsideSubmodule_iff ⟨0, hm⟩).not.mpr hw_not⟩
+
 /-- **Sharpness of domain boundedness in Poincaré**: on nontrivial `E` with `1 ≤ m` and `0 < s`,
 no global Poincaré inequality `‖u.toLp‖ ^ 2 ≤ C * u.fracSeminormSq` holds on `VecFracSobolev E m s`
 (proved by spatial rescaling `x ↦ w(r • x)` as `r → 0⁺` in Fourier space). -/

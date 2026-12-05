@@ -53,9 +53,11 @@ def restrictSupport (p : PMF X) : PMF p.support :=
 /-- Definitional unfolding of `PMF.restrictSupport`. -/
 lemma restrictSupport_def (p : PMF X) : (p.restrictSupport : p.support → ℝ≥0∞) = fun x ↦ p x.1 :=
   rfl
+
 /-- Pointwise evaluation of `p.restrictSupport` on `p.support`. -/
 @[simp, grind =] lemma restrictSupport_apply (p : PMF X) (x : p.support) :
     p.restrictSupport x = p x.1 := rfl
+
 /-- Every element of `p.support` has strictly nonzero mass under `p.restrictSupport`. -/
 lemma restrictSupport_apply_ne_zero (p : PMF X) (x : p.support) : p.restrictSupport x ≠ 0 :=
   (p.mem_support_iff x.1).mp x.2
@@ -90,13 +92,16 @@ def pi {ι : Type u} [Fintype ι] {α : ι → Type v} (p : ∀ i, PMF (α i)) :
 /-- Definitional unfolding of `PMF.pi`. -/
 lemma pi_def {ι : Type*} [Fintype ι] {α : ι → Type*} (p : ∀ i, PMF (α i)) :
     (PMF.pi p : (∀ i, α i) → ℝ≥0∞) = fun f ↦ ∏ i, p i (f i) := rfl
+
 /-- Pointwise evaluation of `PMF.pi p` at a tuple `f`. -/
 @[simp, grind =] lemma pi_apply {ι : Type*} [Fintype ι] {α : ι → Type*}
     (p : ∀ i, PMF (α i)) (f : ∀ i, α i) : PMF.pi p f = ∏ i, p i (f i) := rfl
+
 /-- The support of `PMF.pi p` is the Cartesian product of the coordinate supports. -/
 @[simp] lemma support_pi {ι : Type*} [Fintype ι] {α : ι → Type*} (p : ∀ i, PMF (α i)) :
     (PMF.pi p).support = Set.pi Set.univ fun i ↦ (p i).support := by
   ext f; simp [PMF.mem_support_iff, Finset.prod_eq_zero_iff]
+
 /-- If each factor `p i` has full support, `PMF.pi p` has full support. -/
 lemma pi_apply_ne_zero {ι : Type*} [Fintype ι] {α : ι → Type*} {p : ∀ i, PMF (α i)}
     (hp : ∀ i x, p i x ≠ 0) (f : ∀ i, α i) : PMF.pi p f ≠ 0 :=
@@ -122,6 +127,7 @@ def IsPrefixFreeCode (c : X → List A) : Prop :=
 /-- Definitional unfolding of `IsPrefixFreeCode`. -/
 lemma isPrefixFreeCode_def (c : X → List A) :
     IsPrefixFreeCode c = (Function.Injective c ∧ IsPrefixFree (Set.range c)) := rfl
+
 /-- Equivalence characterization of `IsPrefixFreeCode`. -/
 @[simp, grind =] lemma isPrefixFreeCode_iff {c : X → List A} :
     IsPrefixFreeCode c ↔ Function.Injective c ∧ IsPrefixFree (Set.range c) := Iff.rfl
@@ -134,6 +140,7 @@ def IsUniquelyDecodableCode (c : X → List A) : Prop :=
 /-- Definitional unfolding of `IsUniquelyDecodableCode`. -/
 lemma isUniquelyDecodableCode_def (c : X → List A) :
     IsUniquelyDecodableCode c = (Function.Injective c ∧ IsUniquelyDecodable (Set.range c)) := rfl
+
 /-- Equivalence characterization of `IsUniquelyDecodableCode`. -/
 @[simp, grind =] lemma isUniquelyDecodableCode_iff {c : X → List A} :
     IsUniquelyDecodableCode c ↔ Function.Injective c ∧ IsUniquelyDecodable (Set.range c) :=
@@ -150,12 +157,15 @@ theorem isPrefixFreeCode_iff_forall_prefix {c : X → List A} :
 /-- Every prefix-free source code `c` is injective. -/
 lemma IsPrefixFreeCode.injective {c : X → List A} (hc : IsPrefixFreeCode c) :
     Function.Injective c := hc.1
+
 /-- The codeword image `Set.range c` of a prefix-free source code is prefix-free. -/
 lemma IsPrefixFreeCode.isPrefixFree_range {c : X → List A} (hc : IsPrefixFreeCode c) :
     IsPrefixFree (Set.range c) := hc.2
+
 /-- Every uniquely decodable source code `c` is injective. -/
 lemma IsUniquelyDecodableCode.injective {c : X → List A} (hc : IsUniquelyDecodableCode c) :
     Function.Injective c := hc.1
+
 /-- The codeword image `Set.range c` of a uniquely decodable source code is uniquely decodable. -/
 lemma IsUniquelyDecodableCode.isUniquelyDecodable_range {c : X → List A}
     (hc : IsUniquelyDecodableCode c) : IsUniquelyDecodable (Set.range c) := hc.2
@@ -397,10 +407,12 @@ def expectedCodeLength [Fintype X] (p : PMF X) (ℓ : X → ℕ) : ℝ :=
 /-- Definitional unfolding of `expectedCodeLength`. -/
 lemma expectedCodeLength_def [Fintype X] (p : PMF X) (ℓ : X → ℕ) :
     expectedCodeLength p ℓ = ∑ x : X, (p x).toReal * (ℓ x : ℝ) := rfl
+
 /-- Expected codeword length is nonnegative for every `p : PMF X` and `ℓ : X → ℕ`. -/
 theorem expectedCodeLength_nonneg [Fintype X] (p : PMF X) (ℓ : X → ℕ) :
     0 ≤ expectedCodeLength p ℓ :=
   Finset.sum_nonneg fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (Nat.cast_nonneg _)
+
 /-- Expected codeword length of a constant length profile `k` equals `k`. -/
 @[simp] lemma expectedCodeLength_const [Fintype X] (p : PMF X) (k : ℕ) :
     expectedCodeLength p (fun _ ↦ k) = k := by
@@ -428,10 +440,12 @@ lemma shannonCodeLength_def (D : ℕ) (p : PMF X) (x : X) :
 /-- At zero-probability atoms `p x = 0`, `shannonCodeLength D p x = 0`. -/
 @[simp] lemma shannonCodeLength_of_eq_zero (D : ℕ) {p : PMF X} {x : X} (hx : p x = 0) :
     shannonCodeLength D p x = 0 := by simp [shannonCodeLength, hx]
+
 /-- At positive-probability atoms `p x ≠ 0`, `shannonCodeLength` is `⌈-log p(x) / log D⌉₊`. -/
 lemma shannonCodeLength_of_ne_zero (D : ℕ) {p : PMF X} {x : X} (hx : p x ≠ 0) :
     shannonCodeLength D p x = ⌈-Real.log (p x).toReal / Real.log D⌉₊ := by
   simp [shannonCodeLength, hx]
+
 /-- Every Shannon ceiling length of a point mass `PMF.pure a` vanishes. -/
 @[simp, grind =] lemma shannonCodeLength_pure (D : ℕ) (a x : X) :
     shannonCodeLength D (PMF.pure a) x = 0 := by

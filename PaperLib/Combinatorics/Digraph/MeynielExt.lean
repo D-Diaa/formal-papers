@@ -76,12 +76,15 @@ lemma degreeOn_def (D : Digraph V) (S : Finset V) (v : V) :
 /-- On a decidable adjacency relation, `D.degreeOn S v` is the explicit filtered sum. -/
 theorem degreeOn_eq_card_filter (D : Digraph V) [DecidableRel D.Adj] (S : Finset V) (v : V) :
     D.degreeOn S v = #{w ∈ S | D.Adj v w} + #{w ∈ S | D.Adj w v} := by rw [degreeOn]; congr
+
 /-- The total degree of any vertex into the empty set is `0`. -/
 @[simp] theorem degreeOn_empty (D : Digraph V) (v : V) : D.degreeOn ∅ v = 0 := by
   classical simp [degreeOn]
+
 /-- Total degree into `S` is invariant under arc reversal. -/
 @[simp] theorem degreeOn_reverse (D : Digraph V) (S : Finset V) (v : V) :
     D.reverse.degreeOn S v = D.degreeOn S v := by classical simp only [degreeOn, reverse_adj]; omega
+
 /-- Total degree into `S` is monotone in `D`. -/
 @[gcongr] theorem degreeOn_mono {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) (S : Finset V) (v : V) :
     D₁.degreeOn S v ≤ D₂.degreeOn S v := by
@@ -89,6 +92,7 @@ theorem degreeOn_eq_card_filter (D : Digraph V) [DecidableRel D.Adj] (S : Finset
   exact Nat.add_le_add
     (card_le_card fun _ hw ↦ mem_filter.mpr ⟨(mem_filter.mp hw).1, hle (mem_filter.mp hw).2⟩)
     (card_le_card fun _ hw ↦ mem_filter.mpr ⟨(mem_filter.mp hw).1, hle (mem_filter.mp hw).2⟩)
+
 /-- Total degree into `S` is monotone in the subset `S`. -/
 theorem degreeOn_mono_set (D : Digraph V) {S T : Finset V} (hsub : S ⊆ T) (v : V) :
     D.degreeOn S v ≤ D.degreeOn T v := by
@@ -96,6 +100,7 @@ theorem degreeOn_mono_set (D : Digraph V) {S T : Finset V} (hsub : S ⊆ T) (v :
   exact Nat.add_le_add
     (card_le_card fun _ hw ↦ mem_filter.mpr ⟨hsub (mem_filter.mp hw).1, (mem_filter.mp hw).2⟩)
     (card_le_card fun _ hw ↦ mem_filter.mpr ⟨hsub (mem_filter.mp hw).1, (mem_filter.mp hw).2⟩)
+
 /-- Neighbor-implication monotonicity for `Digraph.degreeOn`. -/
 theorem degreeOn_le_of_imp {D : Digraph V} {S T : Finset V} {v : V}
     (h : ∀ w ∈ S, (D.Adj v w → w ∈ T) ∧ (D.Adj w v → w ∈ T)) :
@@ -106,6 +111,7 @@ theorem degreeOn_le_of_imp {D : Digraph V} {S T : Finset V} {v : V}
       ⟨(h _ (mem_filter.mp hw).1).1 (mem_filter.mp hw).2, (mem_filter.mp hw).2⟩)
     (card_le_card fun _ hw ↦ mem_filter.mpr
       ⟨(h _ (mem_filter.mp hw).1).2 (mem_filter.mp hw).2, (mem_filter.mp hw).2⟩)
+
 /-- `Digraph.degreeOn` is additive on disjoint vertex subsets. -/
 theorem degreeOn_union_disjoint [DecidableEq V] (D : Digraph V) {S T : Finset V}
     (h : Disjoint S T) (v : V) :
@@ -114,6 +120,7 @@ theorem degreeOn_union_disjoint [DecidableEq V] (D : Digraph V) {S T : Finset V}
   have hd : ∀ P : V → Prop, [DecidablePred P] → Disjoint (S.filter P) (T.filter P) :=
     fun _ _ ↦ h.mono_left (filter_subset _ _) |>.mono_right (filter_subset _ _)
   simp only [degreeOn, filter_union, card_union_of_disjoint (hd _)]; omega
+
 /-- In a loopless digraph, `D.degreeOn S v ≤ 2 * (#S - 1)` whenever `v ∈ S`. -/
 theorem degreeOn_le_two_mul_card_sub_one {D : Digraph V} (hloop : D.IsLoopless) {S : Finset V}
     {v : V} (hv : v ∈ S) : D.degreeOn S v ≤ 2 * (#S - 1) := by
@@ -124,60 +131,72 @@ theorem degreeOn_le_two_mul_card_sub_one {D : Digraph V} (hloop : D.IsLoopless) 
       (card_erase_of_mem hv)
   have h1 := hs (fun w ↦ D.Adj v w) (hloop v); have h2 := hs (fun w ↦ D.Adj w v) (hloop v)
   rw [degreeOn]; omega
+
 /-- In any digraph, `D.degreeOn S v ≤ 2 * #S`. -/
 theorem degreeOn_le_two_mul_card (D : Digraph V) (S : Finset V) (v : V) :
     D.degreeOn S v ≤ 2 * #S := by
   classical
   rw [degreeOn]; have := card_filter_le S fun w ↦ D.Adj v w
   have := card_filter_le S fun w ↦ D.Adj w v; omega
+
 /-- On a finite vertex type, `D.totalDegree v` equals `D.degreeOn univ v`. -/
 theorem totalDegree_eq_degreeOn_univ [Fintype V] (D : Digraph V) (v : V) :
     D.totalDegree v = D.degreeOn univ v := by
   classical rw [totalDegree_def, outDegree_eq_card_filter, inDegree_eq_card_filter, degreeOn]
+
 /-- Splitting `D.totalDegree v` across any subset `S` and its complement `univ \ S`. -/
 theorem totalDegree_eq_degreeOn_add_compl [Fintype V] [DecidableEq V] (D : Digraph V)
     (S : Finset V) (v : V) :
     D.totalDegree v = D.degreeOn S v + D.degreeOn (univ \ S) v := by
   rw [totalDegree_eq_degreeOn_univ, ← degreeOn_union_disjoint D disjoint_sdiff_self_right v,
     union_sdiff_of_subset (subset_univ S)]
+
 /-- **Meyniel's condition `M_k`**: for every pair of distinct non-adjacent vertices `x ≠ y` in `D`
 (`¬ D.Adj x y` and `¬ D.Adj y x`), `2 * |V| - 2 + k ≤ d(x) + d(y)`. -/
 def HasMeynielCondition [Fintype V] (D : Digraph V) (k : ℤ) : Prop :=
   ∀ ⦃x y : V⦄, x ≠ y → ¬ D.Adj x y → ¬ D.Adj y x →
     2 * (Fintype.card V : ℤ) - 2 + k ≤ (D.totalDegree x : ℤ) + (D.totalDegree y : ℤ)
+
 /-- Definitional unfolding of `Digraph.HasMeynielCondition`. -/
 lemma hasMeynielCondition_def [Fintype V] (D : Digraph V) (k : ℤ) :
     D.HasMeynielCondition k = (∀ ⦃x y : V⦄, x ≠ y → ¬ D.Adj x y → ¬ D.Adj y x →
       2 * (Fintype.card V : ℤ) - 2 + k ≤ (D.totalDegree x : ℤ) + (D.totalDegree y : ℤ)) := rfl
+
 /-- Characterization of `Digraph.HasMeynielCondition`. -/
 @[grind =] theorem hasMeynielCondition_iff [Fintype V] {D : Digraph V} {k : ℤ} :
     D.HasMeynielCondition k ↔ ∀ ⦃x y : V⦄, x ≠ y → ¬ D.Adj x y → ¬ D.Adj y x →
       2 * (Fintype.card V : ℤ) - 2 + k ≤ (D.totalDegree x : ℤ) + (D.totalDegree y : ℤ) := .rfl
+
 /-- `Digraph.HasMeynielCondition` is antitone in the parameter `k`. -/
 theorem HasMeynielCondition.mono_int [Fintype V] {D : Digraph V} {k₁ k₂ : ℤ} (hk : k₁ ≤ k₂)
     (h : D.HasMeynielCondition k₂) : D.HasMeynielCondition k₁ := fun _ _ hne h1 h2 ↦
   le_trans (by omega) (h hne h1 h2)
+
 /-- `Digraph.HasMeynielCondition` is monotone under spanning subdigraph inclusion. -/
 theorem HasMeynielCondition.mono [Fintype V] {D₁ D₂ : Digraph V} (hle : D₁ ≤ D₂) {k : ℤ}
     (h : D₁.HasMeynielCondition k) : D₂.HasMeynielCondition k := fun x y hne h1 h2 ↦ by
   have hx := Int.ofNat_le.mpr (totalDegree_mono hle x)
   have hy := Int.ofNat_le.mpr (totalDegree_mono hle y)
   exact (h hne (fun hadj ↦ h1 (hle hadj)) (fun hadj ↦ h2 (hle hadj))).trans (by omega)
+
 /-- Arc reversal preserves and reflects `Digraph.HasMeynielCondition`. -/
 @[simp] theorem hasMeynielCondition_reverse_iff [Fintype V] {D : Digraph V} {k : ℤ} :
     D.reverse.HasMeynielCondition k ↔ D.HasMeynielCondition k := by
   simp only [hasMeynielCondition_iff, reverse_adj, totalDegree_reverse]
   exact ⟨fun h x y hne h1 h2 ↦ h hne h2 h1, fun h x y hne h1 h2 ↦ h hne h2 h1⟩
+
 /-- Pointwise total-degree bound `|V| ≤ d(v)` implies condition `M_2`. -/
 theorem hasMeynielCondition_two_of_forall_totalDegree_ge [Fintype V] {D : Digraph V}
     (hdeg : ∀ v : V, Fintype.card V ≤ D.totalDegree v) : D.HasMeynielCondition 2 :=
   fun x y _ _ _ ↦ by
     have hx := Int.ofNat_le.mpr (hdeg x); have hy := Int.ofNat_le.mpr (hdeg y); omega
+
 /-- Pointwise total-degree bound `|V| - 1 ≤ d(v)` (on nonempty `V`) implies condition `M_0`. -/
 theorem hasMeynielCondition_zero_of_forall_totalDegree_ge [Fintype V] [Nonempty V]
     {D : Digraph V} (hdeg : ∀ v : V, Fintype.card V - 1 ≤ D.totalDegree v) :
     D.HasMeynielCondition 0 := fun x y _ _ _ ↦ by
   have hpos : 1 ≤ Fintype.card V := Fintype.card_pos; have := hdeg x; have := hdeg y; omega
+
 /-- Minimum total-degree bound `|V| - 1 ≤ δ(D)` (on nonempty `V`) implies condition `M_0`. -/
 theorem hasMeynielCondition_zero_of_minTotalDegree [Fintype V] [Nonempty V] {D : Digraph V}
     (hdeg : Fintype.card V - 1 ≤ D.minTotalDegree) : D.HasMeynielCondition 0 :=

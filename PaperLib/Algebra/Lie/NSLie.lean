@@ -284,18 +284,29 @@ namespace SubAdjacent
 variable {N : NSLieAlgebra R A}
 
 instance : Zero (SubAdjacent N) := ⟨⟨0⟩⟩
+
 instance : Add (SubAdjacent N) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 instance : Neg (SubAdjacent N) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 instance : Sub (SubAdjacent N) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 instance : SMul ℕ (SubAdjacent N) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul ℤ (SubAdjacent N) := ⟨fun n x ↦ ⟨n • x.val⟩⟩
+
 instance : SMul R (SubAdjacent N) := ⟨fun r x ↦ ⟨r • x.val⟩⟩
 
 @[simp] theorem mk_val (x : SubAdjacent N) : SubAdjacent.mk x.val = x := rfl
+
 @[simp] theorem val_zero : (0 : SubAdjacent N).val = 0 := rfl
+
 @[simp] theorem val_add (x y : SubAdjacent N) : (x + y).val = x.val + y.val := rfl
+
 @[simp] theorem val_neg (x : SubAdjacent N) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_sub (x y : SubAdjacent N) : (x - y).val = x.val - y.val := rfl
+
 @[simp] theorem val_smul (r : R) (x : SubAdjacent N) : (r • x).val = r • x.val := rfl
 
 instance : AddCommGroup (SubAdjacent N) where

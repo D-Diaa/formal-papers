@@ -462,29 +462,42 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {r : E → ℝ} 
 
 /-- Zero element of `BoundaryTangentCR r p`. -/
 instance instZero : Zero (BoundaryTangentCR r p) := ⟨⟨0, 0⟩⟩
+
 /-- Componentwise addition on `BoundaryTangentCR r p`. -/
 instance instAdd : Add (BoundaryTangentCR r p) := ⟨fun u v ↦ ⟨u.horiz + v.horiz, u.reeb + v.reeb⟩⟩
+
 /-- Componentwise negation on `BoundaryTangentCR r p`. -/
 instance instNeg : Neg (BoundaryTangentCR r p) := ⟨fun u ↦ ⟨-u.horiz, -u.reeb⟩⟩
+
 /-- Componentwise subtraction on `BoundaryTangentCR r p`. -/
 instance instSub : Sub (BoundaryTangentCR r p) := ⟨fun u v ↦ ⟨u.horiz - v.horiz, u.reeb - v.reeb⟩⟩
+
 /-- Real scalar multiplication on `BoundaryTangentCR r p`. -/
 instance instSMulReal : SMul ℝ (BoundaryTangentCR r p) := ⟨fun c u ↦ ⟨c • u.horiz, c * u.reeb⟩⟩
 
 @[simp, grind =] theorem zero_horiz : (0 : BoundaryTangentCR r p).horiz = 0 := rfl
+
 @[simp, grind =] theorem zero_reeb : (0 : BoundaryTangentCR r p).reeb = 0 := rfl
+
 @[simp, grind =] theorem add_horiz (u v : BoundaryTangentCR r p) :
     (u + v).horiz = u.horiz + v.horiz := rfl
+
 @[simp, grind =] theorem add_reeb (u v : BoundaryTangentCR r p) :
     (u + v).reeb = u.reeb + v.reeb := rfl
+
 @[simp, grind =] theorem neg_horiz (u : BoundaryTangentCR r p) : (-u).horiz = -u.horiz := rfl
+
 @[simp, grind =] theorem neg_reeb (u : BoundaryTangentCR r p) : (-u).reeb = -u.reeb := rfl
+
 @[simp, grind =] theorem sub_horiz (u v : BoundaryTangentCR r p) :
     (u - v).horiz = u.horiz - v.horiz := rfl
+
 @[simp, grind =] theorem sub_reeb (u v : BoundaryTangentCR r p) :
     (u - v).reeb = u.reeb - v.reeb := rfl
+
 @[simp, grind =] theorem smul_horiz (c : ℝ) (u : BoundaryTangentCR r p) :
     (c • u).horiz = c • u.horiz := rfl
+
 @[simp, grind =] theorem smul_reeb (c : ℝ) (u : BoundaryTangentCR r p) :
     (c • u).reeb = c * u.reeb := rfl
 
@@ -513,6 +526,7 @@ instance instBracket : Bracket (BoundaryTangentCR r p) (BoundaryTangentCR r p) w
     (TauCeti.leviForm r p (v.horiz : E) (u.horiz : E)).im)⟩
 
 @[simp, grind =] theorem bracket_horiz (u v : BoundaryTangentCR r p) : ⁅u, v⁆.horiz = 0 := rfl
+
 @[simp, grind =] theorem bracket_reeb (u v : BoundaryTangentCR r p) : ⁅u, v⁆.reeb =
     -((TauCeti.leviForm r p (u.horiz : E) (v.horiz : E)).im -
       (TauCeti.leviForm r p (v.horiz : E) (u.horiz : E)).im) := rfl
@@ -639,11 +653,14 @@ def boundaryPseudohermitian {r : E → ℝ} {p : E} (hr : ContDiffAt ℝ 2 r p) 
 
 @[simp, grind =] theorem boundaryPseudohermitian_θ {r : E → ℝ} {p : E} (hr : ContDiffAt ℝ 2 r p)
     (u : BoundaryTangentCR r p) : (boundaryPseudohermitian hr).θ u = u.reeb := by rfl
+
 @[simp, grind =] theorem boundaryPseudohermitian_ζ {r : E → ℝ} {p : E} (hr : ContDiffAt ℝ 2 r p) :
     (boundaryPseudohermitian hr).ζ = ⟨0, 1⟩ := by rfl
+
 @[simp, grind =] theorem boundaryPseudohermitian_J {r : E → ℝ} {p : E} (hr : ContDiffAt ℝ 2 r p)
     (u : BoundaryTangentCR r p) :
     (boundaryPseudohermitian hr).J u = ⟨Complex.I • u.horiz, 0⟩ := by rfl
+
 @[simp, grind =] theorem boundaryPseudohermitian_g {r : E → ℝ} {p : E} (hr : ContDiffAt ℝ 2 r p)
     (u v : BoundaryTangentCR r p) : (boundaryPseudohermitian hr).g u v =
       (TauCeti.leviForm r p (u.horiz : E) (v.horiz : E)).re + u.reeb * v.reeb := by rfl
@@ -904,6 +921,7 @@ variable {H₀ H₁ : Type*}
 /-- **Degree-Zero Kohn Tangential Box-b Laplacian** `□_b^{(0)} := dbarB† ∘ dbarB`. -/
 def kohnBoxBZero (dbarB : H₀ →ₗ.[ℂ] H₁) : H₀ →ₗ.[ℂ] H₀ :=
   gaffneyLaplacian (0 : H₀ →ₗ.[ℂ] H₀) dbarB
+
 /-- Definitional unfolding of `PaperLib.LinearPMap.kohnBoxBZero`. -/
 theorem kohnBoxBZero_def (dbarB : H₀ →ₗ.[ℂ] H₁) :
     kohnBoxBZero dbarB = gaffneyLaplacian (0 : H₀ →ₗ.[ℂ] H₀) dbarB := by rfl
@@ -911,6 +929,7 @@ theorem kohnBoxBZero_def (dbarB : H₀ →ₗ.[ℂ] H₁) :
 /-- **CR Hardy Subspace** `𝓗²_b := closure (ker □_b^{(0)})` of `dbarB`. -/
 def crHardySubspace (dbarB : H₀ →ₗ.[ℂ] H₁) : Submodule ℂ H₀ :=
   harmonicSubspace (0 : H₀ →ₗ.[ℂ] H₀) dbarB
+
 /-- Definitional unfolding of `PaperLib.LinearPMap.crHardySubspace`. -/
 theorem crHardySubspace_def (dbarB : H₀ →ₗ.[ℂ] H₁) :
     crHardySubspace dbarB = harmonicSubspace (0 : H₀ →ₗ.[ℂ] H₀) dbarB := by rfl
@@ -918,6 +937,7 @@ theorem crHardySubspace_def (dbarB : H₀ →ₗ.[ℂ] H₁) :
 /-- **Orthogonal Kohn–Szegő Projection** `S_b : H₀ →L[ℂ] H₀` onto `crHardySubspace dbarB`. -/
 def kohnSzegoProjection (dbarB : H₀ →ₗ.[ℂ] H₁) : H₀ →L[ℂ] H₀ :=
   szegoProjection (0 : H₀ →ₗ.[ℂ] H₀) dbarB
+
 /-- Definitional unfolding of `PaperLib.LinearPMap.kohnSzegoProjection`. -/
 theorem kohnSzegoProjection_def (dbarB : H₀ →ₗ.[ℂ] H₁) :
     kohnSzegoProjection dbarB = szegoProjection (0 : H₀ →ₗ.[ℂ] H₀) dbarB := by rfl
@@ -991,6 +1011,7 @@ def unitSphereHardySpace (n : ℕ) :
         ⟨f + g, hfc.add hgc, hfh.add hgh, (Lp.coeFn_add u v).trans (hfu.add hgv)⟩
       smul_mem' := fun c {u} ⟨f, hfc, hfh, hfu⟩ ↦
         ⟨c • f, hfc.const_smul c, hfh.const_smul c, (Lp.coeFn_smul c u).trans (hfu.const_smul c)⟩ }
+
 /-- Definitional unfolding of `PaperLib.Complex.unitSphereHardySpace`. -/
 theorem unitSphereHardySpace_def (n : ℕ) : unitSphereHardySpace n =
     (let σ := TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℂ (Fin n))
@@ -1013,6 +1034,7 @@ def unitSphereSzegoProjection (n : ℕ) :
   have : CompleteSpace (unitSphereHardySpace n) :=
     (Submodule.isClosed_topologicalClosure _).completeSpace_coe
   (unitSphereHardySpace n).starProjection
+
 /-- Definitional unfolding of `PaperLib.Complex.unitSphereSzegoProjection`. -/
 theorem unitSphereSzegoProjection_def (n : ℕ) : unitSphereSzegoProjection n =
     (have : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨one_le_two⟩

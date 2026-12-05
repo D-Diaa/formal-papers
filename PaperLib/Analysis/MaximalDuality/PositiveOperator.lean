@@ -255,6 +255,7 @@ private lemma memLp_posPart_re (f : Lp ℂ 2 μ) :
       exact max_le (Complex.re_le_norm (f x)) (norm_nonneg _))
 
 private noncomputable def reLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ := (memLp_re_coe f).toLp _
+
 private noncomputable def posPartLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ := (memLp_posPart_re f).toLp _
 
 private lemma coeFn_reLp (f : Lp ℂ 2 μ) : ∀ᵐ x ∂μ, reLp f x = ((f x).re : ℂ) :=

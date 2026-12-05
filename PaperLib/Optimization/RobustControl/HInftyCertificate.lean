@@ -58,14 +58,18 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Frequency-domain $H_\infty$ norm `sup_{ω : ℝ} ‖G ω‖`. -/
 def hInftyNorm (G : ℝ → E) : ℝ := sSup (Set.range fun ω ↦ ‖G ω‖)
+
 @[simp, grind =] theorem hInftyNorm_def (G : ℝ → E) :
     hInftyNorm G = sSup (Set.range fun ω ↦ ‖G ω‖) := rfl
+
 /-- The continuous $H_\infty$ norm is nonnegative. -/
 theorem hInftyNorm_nonneg (G : ℝ → E) : 0 ≤ hInftyNorm G :=
   Real.sSup_nonneg fun _ ⟨_, h⟩ ↦ h ▸ norm_nonneg _
+
 /-- Pointwise norm bound by the continuous $H_\infty$ norm when bounded above. -/
 theorem norm_le_hInftyNorm {G : ℝ → E} (hbd : BddAbove (Set.range fun ω ↦ ‖G ω‖)) (ω : ℝ) :
     ‖G ω‖ ≤ hInftyNorm G := le_csSup hbd ⟨ω, rfl⟩
+
 theorem hInftyNorm_le_iff {G : ℝ → E} (hbd : BddAbove (Set.range fun ω ↦ ‖G ω‖)) {γ : ℝ}
     (hγ : 0 ≤ γ) : hInftyNorm G ≤ γ ↔ ∀ ω : ℝ, ‖G ω‖ ≤ γ :=
   ⟨fun h ω ↦ (norm_le_hInftyNorm hbd ω).trans h, fun h ↦ Real.sSup_le (fun _ ⟨ω, hω⟩ ↦ hω ▸ h ω) hγ⟩
@@ -73,36 +77,46 @@ theorem hInftyNorm_le_iff {G : ℝ → E} (hbd : BddAbove (Set.range fun ω ↦ 
 /-- Finite-grid approximation of the $H_\infty$ norm on `Ω : Finset ℝ` (`0` when `Ω = ∅`). -/
 def hInftyGridNorm (G : ℝ → E) (Ω : Finset ℝ) : ℝ :=
   if h : Ω.Nonempty then Ω.sup' h (fun ω ↦ ‖G ω‖) else 0
+
 theorem hInftyGridNorm_def (G : ℝ → E) (Ω : Finset ℝ) :
     hInftyGridNorm G Ω = if h : Ω.Nonempty then Ω.sup' h (fun ω ↦ ‖G ω‖) else 0 := rfl
+
 @[simp] theorem hInftyGridNorm_empty (G : ℝ → E) : hInftyGridNorm G ∅ = 0 := by
   simp [hInftyGridNorm]
+
 @[simp] theorem hInftyGridNorm_singleton (G : ℝ → E) (ω : ℝ) : hInftyGridNorm G {ω} = ‖G ω‖ := by
   simp [hInftyGridNorm]
+
 theorem hInftyGridNorm_of_nonempty (G : ℝ → E) {Ω : Finset ℝ} (h : Ω.Nonempty) :
     hInftyGridNorm G Ω = Ω.sup' h (fun ω ↦ ‖G ω‖) := by simp [hInftyGridNorm, h]
+
 theorem hInftyGridNorm_nonneg (G : ℝ → E) (Ω : Finset ℝ) : 0 ≤ hInftyGridNorm G Ω := by
   by_cases h : Ω.Nonempty
   · have ⟨ω, hω⟩ := h; rw [hInftyGridNorm_of_nonempty G h]
     exact (norm_nonneg (G ω)).trans (Finset.le_sup' (fun t ↦ ‖G t‖) hω)
   · simp [hInftyGridNorm, h]
+
 theorem norm_le_hInftyGridNorm (G : ℝ → E) {Ω : Finset ℝ} {ω : ℝ} (hω : ω ∈ Ω) :
     ‖G ω‖ ≤ hInftyGridNorm G Ω :=
   hInftyGridNorm_of_nonempty G ⟨ω, hω⟩ ▸ Finset.le_sup' (fun t ↦ ‖G t‖) hω
+
 theorem hInftyGridNorm_le_iff (G : ℝ → E) (Ω : Finset ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
     hInftyGridNorm G Ω ≤ γ ↔ ∀ ω ∈ Ω, ‖G ω‖ ≤ γ := by
   by_cases h : Ω.Nonempty
   · rw [hInftyGridNorm_of_nonempty G h, Finset.sup'_le_iff]
   · rw [Finset.not_nonempty_iff_eq_empty.mp h, hInftyGridNorm_empty]; simp [hγ]
+
 /-- Monotonicity of the finite-grid $H_\infty$ norm under grid enlargement. -/
 theorem hInftyGridNorm_mono (G : ℝ → E) {Ω₁ Ω₂ : Finset ℝ} (hsub : Ω₁ ⊆ Ω₂) :
     hInftyGridNorm G Ω₁ ≤ hInftyGridNorm G Ω₂ :=
   (hInftyGridNorm_le_iff G Ω₁ (hInftyGridNorm_nonneg G Ω₂)).mpr fun _ hω ↦
     norm_le_hInftyGridNorm G (hsub hω)
+
 /-- Every finite-grid $H_\infty$ norm lower-bounds the continuous $H_\infty$ norm. -/
 theorem hInftyGridNorm_le_hInftyNorm {G : ℝ → E} (hbd : BddAbove (Set.range fun ω ↦ ‖G ω‖))
     (Ω : Finset ℝ) : hInftyGridNorm G Ω ≤ hInftyNorm G :=
   (hInftyGridNorm_le_iff G Ω (hInftyNorm_nonneg G)).mpr fun ω _ ↦ norm_le_hInftyNorm hbd ω
+
 /-- Attainment of `hInftyGridNorm` at a grid frequency on any nonempty grid. -/
 theorem exists_mem_eq_hInftyGridNorm (G : ℝ → E) {Ω : Finset ℝ} (h : Ω.Nonempty) :
     ∃ ω ∈ Ω, ‖G ω‖ = hInftyGridNorm G Ω :=
@@ -115,30 +129,39 @@ variable {κ P : Type*}
 /-- Pointwise stacked-channel norm `max_{i ∈ K} ‖G i ω‖` (`0` when `K = ∅`). -/
 def stackedChannelNorm (K : Finset κ) (G : κ → ℝ → E) (ω : ℝ) : ℝ :=
   if h : K.Nonempty then K.sup' h (fun i ↦ ‖G i ω‖) else 0
+
 /-- Stacked-channel continuous $H_\infty$ norm `max_{i ∈ K} hInftyNorm (G i)`. -/
 def stackedHInftyNorm (K : Finset κ) (G : κ → ℝ → E) : ℝ :=
   if h : K.Nonempty then K.sup' h (fun i ↦ hInftyNorm (G i)) else 0
+
 /-- Stacked-channel finite-grid $H_\infty$ norm `max_{i ∈ K} hInftyGridNorm (G i) Ω`. -/
 def stackedHInftyGridNorm (K : Finset κ) (G : κ → ℝ → E) (Ω : Finset ℝ) : ℝ :=
   if h : K.Nonempty then K.sup' h (fun i ↦ hInftyGridNorm (G i) Ω) else 0
+
 @[simp] theorem stackedChannelNorm_empty (G : κ → ℝ → E) (ω : ℝ) :
     stackedChannelNorm (∅ : Finset κ) G ω = 0 := by simp [stackedChannelNorm]
+
 @[simp] theorem stackedChannelNorm_singleton (i : κ) (G : κ → ℝ → E) (ω : ℝ) :
     stackedChannelNorm {i} G ω = ‖G i ω‖ := by simp [stackedChannelNorm]
+
 @[simp] theorem stackedHInftyNorm_empty (G : κ → ℝ → E) :
     stackedHInftyNorm (∅ : Finset κ) G = 0 := by simp [stackedHInftyNorm]
+
 @[simp] theorem stackedHInftyGridNorm_empty (G : κ → ℝ → E) (Ω : Finset ℝ) :
     stackedHInftyGridNorm (∅ : Finset κ) G Ω = 0 := by simp [stackedHInftyGridNorm]
+
 theorem stackedChannelNorm_nonneg (K : Finset κ) (G : κ → ℝ → E) (ω : ℝ) :
     0 ≤ stackedChannelNorm K G ω := by
   by_cases h : K.Nonempty
   · have ⟨i, hi⟩ := h; simp only [stackedChannelNorm, h, dite_true]
     exact (norm_nonneg (G i ω)).trans (Finset.le_sup' (fun j ↦ ‖G j ω‖) hi)
   · simp [stackedChannelNorm, h]
+
 theorem norm_le_stackedChannelNorm {K : Finset κ} {G : κ → ℝ → E} {i : κ} (hi : i ∈ K) (ω : ℝ) :
     ‖G i ω‖ ≤ stackedChannelNorm K G ω := by
   have hK : K.Nonempty := ⟨i, hi⟩
   simp only [stackedChannelNorm, hK, dite_true]; exact Finset.le_sup' (fun j ↦ ‖G j ω‖) hi
+
 theorem stackedChannelNorm_le_iff (K : Finset κ) (G : κ → ℝ → E) (ω : ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
     stackedChannelNorm K G ω ≤ γ ↔ ∀ i ∈ K, ‖G i ω‖ ≤ γ := by
   by_cases h : K.Nonempty
@@ -181,6 +204,7 @@ theorem stackedHInftyNorm_eq_sSup_channel (K : Finset κ) (G : κ → ℝ → E)
     exact Finset.sup'_le hK _ fun i hi ↦ (hInftyNorm_le_iff (hbd i hi) hs0).mpr fun ω ↦
       (norm_le_stackedChannelNorm hi ω).trans (le_csSup hbd_st ⟨ω, rfl⟩)
   · simp [Finset.not_nonempty_iff_eq_empty.mp hK]
+
 theorem stackedHInftyGridNorm_le_stackedHInftyNorm (K : Finset κ) (G : κ → ℝ → E) (Ω : Finset ℝ)
     (hbd : ∀ i ∈ K, BddAbove (Set.range fun ω ↦ ‖G i ω‖)) :
     stackedHInftyGridNorm K G Ω ≤ stackedHInftyNorm K G := by
@@ -193,10 +217,13 @@ theorem stackedHInftyGridNorm_le_stackedHInftyNorm (K : Finset κ) (G : κ → �
 /-- Stability-barrier objective taking value `val x` on stabilizing parameters and `⊤` otherwise. -/
 def hInftyBarrierObj (isStable : P → Prop) (val : P → ℝ) (x : P) : WithTop ℝ :=
   @ite _ (isStable x) (Classical.propDecidable _) (val x : WithTop ℝ) ⊤
+
 theorem hInftyBarrierObj_of_stable {isStable : P → Prop} {val : P → ℝ} {x : P} (hx : isStable x) :
     hInftyBarrierObj isStable val x = (val x : WithTop ℝ) := by simp [hInftyBarrierObj, hx]
+
 theorem hInftyBarrierObj_of_not_stable {isStable : P → Prop} {val : P → ℝ} {x : P}
     (hx : ¬ isStable x) : hInftyBarrierObj isStable val x = ⊤ := by simp [hInftyBarrierObj, hx]
+
 theorem hInftyBarrierObj_le_iff {isStable : P → Prop} {val : P → ℝ} {x : P} (hx : isStable x)
     (y : P) : hInftyBarrierObj isStable val x ≤ hInftyBarrierObj isStable val y ↔
       (isStable y → val x ≤ val y) := by
@@ -204,11 +231,13 @@ theorem hInftyBarrierObj_le_iff {isStable : P → Prop} {val : P → ℝ} {x : P
   by_cases hy : isStable y
   · rw [hInftyBarrierObj_of_stable hy, WithTop.coe_le_coe]; exact ⟨fun h _ ↦ h, fun h ↦ h hy⟩
   · rw [hInftyBarrierObj_of_not_stable hy]; simp [hy]
+
 /-- Global minimality of `hInftyBarrierObj` at a stabilizing parameter characterizes constrained
 minimality over `{y | isStable y}`. -/
 theorem isMinOn_hInftyBarrierObj_iff {isStable : P → Prop} {val : P → ℝ} {x : P} (hx : isStable x) :
     (∀ y : P, hInftyBarrierObj isStable val x ≤ hInftyBarrierObj isStable val y) ↔
       (∀ y : P, isStable y → val x ≤ val y) := by simp_rw [hInftyBarrierObj_le_iff hx]
+
 /-- Local minimality of `hInftyBarrierObj` at a stabilizing parameter characterizes constrained
 local minimality over `{y | isStable y}`. -/
 theorem isLocalMin_hInftyBarrierObj_iff [TopologicalSpace P] {isStable : P → Prop} {val : P → ℝ}
@@ -216,11 +245,13 @@ theorem isLocalMin_hInftyBarrierObj_iff [TopologicalSpace P] {isStable : P → P
     IsLocalMin (hInftyBarrierObj isStable val) x ↔ ∀ᶠ y in 𝓝 x, isStable y → val x ≤ val y := by
   change (∀ᶠ y in 𝓝 x, hInftyBarrierObj isStable val x ≤ hInftyBarrierObj isStable val y) ↔ _
   simp_rw [hInftyBarrierObj_le_iff hx]
+
 theorem isLocalMin_hInftyBarrierObj_hInftyNorm_iff [TopologicalSpace P] {isStable : P → Prop}
     {G : P → ℝ → E} {x : P} (hx : isStable x) :
     IsLocalMin (hInftyBarrierObj isStable (fun p ↦ hInftyNorm (G p))) x ↔
       ∀ᶠ y in 𝓝 x, isStable y → hInftyNorm (G x) ≤ hInftyNorm (G y) :=
   isLocalMin_hInftyBarrierObj_iff hx
+
 theorem isLocalMin_hInftyBarrierObj_hInftyGridNorm_iff [TopologicalSpace P] {isStable : P → Prop}
     {G : P → ℝ → E} {Ω : Finset ℝ} {x : P} (hx : isStable x) :
     IsLocalMin (hInftyBarrierObj isStable (fun p ↦ hInftyGridNorm (G p) Ω)) x ↔
@@ -236,16 +267,20 @@ section KatzCertificate
 /-- First-order derivative bound `|φ'(ω)| ≤ M` on `[a, b]` with zero integrability assumptions. -/
 def IsFirstOrderBound (φ : ℝ → ℝ) (a b M : ℝ) : Prop :=
   ∀ ω ∈ Set.Icc a b, ∃ d : ℝ, HasDerivWithinAt φ d (Set.Icc a b) ω ∧ |d| ≤ M
+
 @[simp, grind =] theorem isFirstOrderBound_iff (φ : ℝ → ℝ) (a b M : ℝ) :
     IsFirstOrderBound φ a b M ↔
       ∀ ω ∈ Set.Icc a b, ∃ d : ℝ, HasDerivWithinAt φ d (Set.Icc a b) ω ∧ |d| ≤ M := Iff.rfl
+
 theorem IsFirstOrderBound.of_hasDerivAt {φ : ℝ → ℝ} {a b M : ℝ}
     (h : ∀ ω ∈ Set.Icc a b, ∃ d : ℝ, HasDerivAt φ d ω ∧ |d| ≤ M) :
     IsFirstOrderBound φ a b M :=
   fun ω hω ↦ let ⟨d, hd, hle⟩ := h ω hω; ⟨d, hd.hasDerivWithinAt, hle⟩
+
 theorem IsFirstOrderBound.mono_bound {φ : ℝ → ℝ} {a b M M' : ℝ} (hMM' : M ≤ M')
     (h : IsFirstOrderBound φ a b M) : IsFirstOrderBound φ a b M' := fun ω hω ↦
   let ⟨d, hd, hle⟩ := h ω hω; ⟨d, hd, hle.trans hMM'⟩
+
 theorem IsFirstOrderBound.mono_interval {φ : ℝ → ℝ} {a a' b b' M : ℝ} (ha : a ≤ a') (hb : b' ≤ b)
     (h : IsFirstOrderBound φ a b M) : IsFirstOrderBound φ a' b' M := fun ω hω ↦
   let hsub := Set.Icc_subset_Icc ha hb; let ⟨d, hd, hle⟩ := h ω (hsub hω); ⟨d, hd.mono hsub, hle⟩
@@ -263,6 +298,7 @@ private theorem IsFirstOrderBound.abs_sub_le {φ : ℝ → ℝ} {a b M : ℝ}
 
 /-- Katz interval upper-bound functional `(φ a + φ b) / 2 + (M / 2) * (b - a)`. -/
 def katzCertBound (φ : ℝ → ℝ) (a b M : ℝ) : ℝ := (φ a + φ b) / 2 + (M / 2) * (b - a)
+
 @[simp, grind =] theorem katzCertBound_def (φ : ℝ → ℝ) (a b M : ℝ) :
     katzCertBound φ a b M = (φ a + φ b) / 2 + (M / 2) * (b - a) := rfl
 
@@ -273,22 +309,26 @@ theorem katz_peak_le {φ : ℝ → ℝ} {a b M ω : ℝ} (hab : a ≤ b)
   have h1 := hbound.abs_sub_le hω ⟨le_rfl, hab⟩; have h2 := hbound.abs_sub_le ⟨hab, le_rfl⟩ hω
   rw [abs_of_nonneg (sub_nonneg.mpr hω.1)] at h1; rw [abs_of_nonneg (sub_nonneg.mpr hω.2)] at h2
   linarith [le_abs_self (φ ω - φ a), neg_le_abs (φ b - φ ω)]
+
 /-- Strict Katz interval certificate `φ ω < γ + ϑ` on `[a, b]` under
 `M (b - a) < 2γ + 2ϑ - φ a - φ b`. -/
 theorem katz_peak_lt {φ : ℝ → ℝ} {a b M γ ϑ ω : ℝ} (hab : a ≤ b)
     (hbound : IsFirstOrderBound φ a b M)
     (hstep : M * (b - a) < 2 * γ + 2 * ϑ - φ a - φ b) (hω : ω ∈ Set.Icc a b) : φ ω < γ + ϑ := by
   linarith [katz_peak_le hab hbound hω]
+
 /-- Non-strict Katz interval certificate `φ ω ≤ γ + ϑ` for all `ω ∈ [a, b]`. -/
 theorem katz_interval_cert {φ : ℝ → ℝ} {a b M γ ϑ : ℝ} (hab : a ≤ b)
     (hbound : IsFirstOrderBound φ a b M)
     (hcert : (φ a + φ b) / 2 + (M / 2) * (b - a) ≤ γ + ϑ) :
     ∀ ω ∈ Set.Icc a b, φ ω ≤ γ + ϑ := fun _ hω ↦ (katz_peak_le hab hbound hω).trans hcert
+
 /-- Equivalence between the Katz interval bound and the maximum admissible step size `b - a`. -/
 theorem katz_interval_cert_iff_step_le {φ : ℝ → ℝ} {a b M γ ϑ : ℝ} (hM : 0 < M) :
     (φ a + φ b) / 2 + (M / 2) * (b - a) ≤ γ + ϑ ↔
       b - a ≤ 2 * (γ + ϑ - (φ a + φ b) / 2) / M := by
   rw [le_div_iff₀ hM]; constructor <;> intro h <;> linarith
+
 /-- Endpoint-maximum Katz step rule certifying `φ ω ≤ max (φ a) (φ b) + ϑ` on `[a, b]`. -/
 theorem katz_rule_cert {φ : ℝ → ℝ} {a b M ϑ : ℝ} (hab : a ≤ b)
     (hbound : IsFirstOrderBound φ a b M)
@@ -300,8 +340,10 @@ theorem katz_rule_cert {φ : ℝ → ℝ} {a b M ϑ : ℝ} (hab : a ≤ b)
 /-- Total Euclidean length `√(A² + x²) + √(B² + (Δ - x)²)` of the two-segment polygonal path. -/
 def brokenLineLength (A B Δ x : ℝ) : ℝ :=
   Real.sqrt (A ^ 2 + x ^ 2) + Real.sqrt (B ^ 2 + (Δ - x) ^ 2)
+
 @[simp, grind =] theorem brokenLineLength_def (A B Δ x : ℝ) :
     brokenLineLength A B Δ x = Real.sqrt (A ^ 2 + x ^ 2) + Real.sqrt (B ^ 2 + (Δ - x) ^ 2) := rfl
+
 /-- Exact minimum lower bound `√((A + B)² + Δ²) ≤ brokenLineLength A B Δ x`. -/
 theorem sqrt_le_brokenLineLength (A B Δ x : ℝ) :
     Real.sqrt ((A + B) ^ 2 + Δ ^ 2) ≤ brokenLineLength A B Δ x := by
@@ -313,6 +355,7 @@ theorem sqrt_le_brokenLineLength (A B Δ x : ℝ) :
       Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg (A * (Δ - x) - B * x)])
   refine Real.sqrt_le_iff.mpr ⟨by rw [brokenLineLength_def]; positivity, ?_⟩
   rw [brokenLineLength_def, add_sq (Real.sqrt _), Real.sq_sqrt h1, Real.sq_sqrt h2]; nlinarith
+
 /-- Minimum attainment of `brokenLineLength A B Δ x` at `x = A * Δ / (A + B)` when `0 < A + B`. -/
 theorem brokenLineLength_minimizer {A B Δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hΔ : 0 ≤ Δ)
     (hAB : 0 < A + B) :
@@ -328,6 +371,7 @@ theorem brokenLineLength_minimizer {A B Δ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) 
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity),
     Real.sqrt_sq (by positivity), ← add_mul, show A / (A + B) + B / (A + B) = 1 by field_simp [hne],
     one_mul]
+
 /-- Arc-length upper bound `∫ t in a..b, √(1 + φ'(t)²) ≤ √(1 + M²) * (b - a)`. -/
 theorem arcLength_integral_le {φ' : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
     (hcont : ContinuousOn φ' (Set.Icc a b)) (hbound : ∀ t ∈ Set.Icc a b, |φ' t| ≤ M) :
@@ -340,6 +384,7 @@ theorem arcLength_integral_le {φ' : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
         have hsq : (φ' t) ^ 2 ≤ M ^ 2 :=
           sq_abs (φ' t) ▸ sq_le_sq' (by linarith [abs_nonneg (φ' t), hbound t ht]) (hbound t ht)
         linarith
+
 /-- Two-segment chord bound `√((2 φ(ω) - φ(a) - φ(b))² + (b - a)²) ≤ √(1 + M²) * (b - a)`. -/
 theorem arcLength_chord_le {φ : ℝ → ℝ} {a b M ω : ℝ} (hab : a ≤ b)
     (hbound : IsFirstOrderBound φ a b M) (hω : ω ∈ Set.Icc a b) :
@@ -354,6 +399,7 @@ theorem arcLength_chord_le {φ : ℝ → ℝ} {a b M ω : ℝ} (hab : a ≤ b)
   rw [show Real.sqrt (1 + M ^ 2) * (b - a) = Real.sqrt ((1 + M ^ 2) * (b - a) ^ 2) by
     rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (sub_nonneg.mpr hab)]]
   exact Real.sqrt_le_sqrt (by nlinarith)
+
 /-- `ContDiffOn ℝ 1` specialization yielding both arc-length integral and chord bounds. -/
 theorem contDiffOn_one_arcLength_bounds {φ : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
     (hcd : ContDiffOn ℝ 1 φ (Set.Icc a b))
@@ -380,12 +426,16 @@ variable {ι : Type*}
 /-- Finite pointwise maximum `ω ↦ max_{i ∈ s} f i ω` over a nonempty index set `s`. -/
 def finMaxFun (s : Finset ι) (hs : s.Nonempty) (f : ι → ℝ → ℝ) (ω : ℝ) : ℝ :=
   s.sup' hs (fun i ↦ f i ω)
+
 @[simp, grind =] theorem finMaxFun_def (s : Finset ι) (hs : s.Nonempty) (f : ι → ℝ → ℝ) (ω : ℝ) :
     finMaxFun s hs f ω = s.sup' hs (fun i ↦ f i ω) := rfl
+
 theorem le_finMaxFun {s : Finset ι} (hs : s.Nonempty) (f : ι → ℝ → ℝ) {i : ι} (hi : i ∈ s)
     (ω : ℝ) : f i ω ≤ finMaxFun s hs f ω := Finset.le_sup' (fun j ↦ f j ω) hi
+
 theorem finMaxFun_le_iff {s : Finset ι} (hs : s.Nonempty) (f : ι → ℝ → ℝ) (ω c : ℝ) :
     finMaxFun s hs f ω ≤ c ↔ ∀ i ∈ s, f i ω ≤ c := Finset.sup'_le_iff hs (fun i ↦ f i ω)
+
 theorem exists_mem_finMaxFun_eq {s : Finset ι} (hs : s.Nonempty) (f : ι → ℝ → ℝ) (ω : ℝ) :
     ∃ i ∈ s, f i ω = finMaxFun s hs f ω :=
   let ⟨i, hi, heq⟩ := Finset.exists_mem_eq_sup' hs (fun j ↦ f j ω); ⟨i, hi, heq.symm⟩
@@ -438,6 +488,7 @@ theorem finite_not_analyticAt_finMaxFun {s : Finset ι} (hs : s.Nonempty) {f : �
   exact hnot <| (hf i₀ hi₀ ω₀ hω₀).congr <|
     ((Filter.eventually_all_finset s).mpr hle_ev).mono fun ω hω ↦
       (le_antisymm ((finMaxFun_le_iff hs f ω (f i₀ ω)).mpr hω) (le_finMaxFun hs f hi₀ ω)).symm
+
 /-- Finiteness of the non-analyticity set of `ω ↦ √(finMaxFun s hs f ω)` on the positive locus. -/
 theorem finite_not_analyticAt_sqrt_finMaxFun {s : Finset ι} (hs : s.Nonempty) {f : ι → ℝ → ℝ}
     {a b : ℝ} (hf : ∀ i ∈ s, AnalyticOnNhd ℝ (f i) (Set.Icc a b)) :
@@ -719,6 +770,7 @@ theorem boydBalakrishnan_sqrt_contDiffAt_two {s : Finset ι} (hs : s.Nonempty) {
     (hpos : 0 < finMaxFun s hs f ω₀) :
     ContDiffAt ℝ 2 (fun ω ↦ Real.sqrt (finMaxFun s hs f ω)) ω₀ :=
   (boydBalakrishnan_contDiffAt_two hs hf hmax).sqrt hpos.ne'
+
 /-- Neighborhood $C^2$ regularity and vanishing first derivative at any local maximum of a finite
 maximum of real-analytic branches. -/
 theorem boydBalakrishnan_eventually_contDiffAt_two {s : Finset ι} (hs : s.Nonempty)
@@ -731,13 +783,16 @@ theorem boydBalakrishnan_eventually_contDiffAt_two {s : Finset ι} (hs : s.Nonem
 
 /-- Canonical coalescing peak `ω ↦ max (1 - ω² + ω³) (1 - ω² - ω³) = 1 - ω² + |ω|³`. -/
 def coalescingPeak (ω : ℝ) : ℝ := max (1 - ω ^ 2 + ω ^ 3) (1 - ω ^ 2 - ω ^ 3)
+
 @[simp, grind =] theorem coalescingPeak_def (ω : ℝ) :
     coalescingPeak ω = max (1 - ω ^ 2 + ω ^ 3) (1 - ω ^ 2 - ω ^ 3) := rfl
+
 /-- Explicit absolute-value formula `coalescingPeak ω = 1 - ω² + |ω|³`. -/
 theorem coalescingPeak_eq_add_abs (ω : ℝ) : coalescingPeak ω = 1 - ω ^ 2 + |ω| ^ 3 := by
   rw [coalescingPeak_def]; rcases le_total 0 ω with h | h
   · rw [abs_of_nonneg h, max_eq_left (by nlinarith [pow_nonneg h 3])]
   · rw [abs_of_nonpos h, max_eq_right (by nlinarith [pow_nonneg (neg_nonneg.mpr h) 3])]; ring
+
 /-- `coalescingPeak` attains a local maximum at `0`. -/
 theorem isLocalMax_coalescingPeak_zero : IsLocalMax coalescingPeak 0 := by
   filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 1)] with ω hω
@@ -745,6 +800,7 @@ theorem isLocalMax_coalescingPeak_zero : IsLocalMax coalescingPeak 0 := by
   have habs : |ω| ≤ 1 := abs_le.mpr ⟨hω.1.le, hω.2.le⟩; have hsq : |ω| ^ 2 = ω ^ 2 := sq_abs ω
   simp only [sq, abs_zero, zero_pow (by decide : 3 ≠ 0), add_zero]
   nlinarith [abs_nonneg ω, sq_nonneg ω]
+
 /-- `coalescingPeak` is $C^2$ at `0` despite its two active cubic branches coalescing at `0`. -/
 theorem contDiffAt_two_coalescingPeak_zero : ContDiffAt ℝ 2 coalescingPeak 0 := by
   let f : Fin 2 → ℝ → ℝ := fun i ω ↦ if i = 0 then 1 - ω ^ 2 + ω ^ 3 else 1 - ω ^ 2 - ω ^ 3
@@ -838,6 +894,7 @@ theorem certified_grid_upper_bound {n : ℕ} (hn : 0 < n) {φ : ℝ → ℝ} {ω
     ∀ t ∈ Set.Icc (ω 0) (ω (Fin.last n)), φ t ≤ γ + ϑ := fun t ht ↦
   let ⟨k, hk⟩ := exists_grid_interval hn hmono ht
   katz_interval_cert (hmono k) (hbound k) (hcert k) t hk
+
 /-- Global $H_\infty$ norm upper bound `hInftyNorm G ≤ γ + ϑ` from per-interval Katz certificates
 and a tail bound outside `[ω 0, ω (Fin.last n)]`. -/
 theorem certified_grid_hInftyNorm_le {E : Type*} [SeminormedAddCommGroup E] {n : ℕ} (hn : 0 < n)
@@ -853,6 +910,7 @@ theorem certified_grid_hInftyNorm_le {E : Type*} [SeminormedAddCommGroup E] {n :
     by_cases ht : t ∈ Set.Icc (ω 0) (ω (Fin.last n))
     · exact certified_grid_upper_bound hn hmono hbound hcert t ht
     · exact htail t (by simpa only [Set.mem_Icc, not_and_or, not_le] using ht)
+
 /-- Endpoint-rule certification `hInftyNorm G ≤ hInftyGridNorm G Ω + ϑ`. -/
 theorem certified_grid_hInftyNorm_le_gridNorm_add {E : Type*} [SeminormedAddCommGroup E] {n : ℕ}
     (hn : 0 < n) {G : ℝ → E} {ω : Fin (n + 1) → ℝ} {M : Fin n → ℝ} {ϑ : ℝ}
@@ -881,17 +939,20 @@ theorem max_katzCertBound_split_le {φ : ℝ → ℝ} {a b m M : ℝ} (hbound : 
   rw [abs_of_nonneg (sub_nonneg.mpr hm.1)] at h2
   refine max_le ?_ ?_ <;> simp only [katzCertBound_def] <;>
     linarith [le_abs_self (φ m - φ b), le_abs_self (φ m - φ a)]
+
 /-- Criterion for strict tightening of `katzCertBound` when splitting at `m`. -/
 theorem max_katzCertBound_split_lt_iff {φ : ℝ → ℝ} {a b m M : ℝ} :
     max (katzCertBound φ a m M) (katzCertBound φ m b M) < katzCertBound φ a b M ↔
       φ m < φ a + M * (m - a) ∧ φ m < φ b + M * (b - m) := by
   simp only [max_lt_iff, katzCertBound_def]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 /-- Midpoint bisection never increases the Katz upper-bound certificate. -/
 theorem max_katzCertBound_midpoint_le {φ : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
     (hbound : IsFirstOrderBound φ a b M) :
     max (katzCertBound φ a ((a + b) / 2) M) (katzCertBound φ ((a + b) / 2) b M) ≤
       katzCertBound φ a b M := max_katzCertBound_split_le hbound ⟨by linarith, by linarith⟩
+
 /-- Strict midpoint tightening of `katzCertBound` when `φ a = φ b` and `φ ((a + b) / 2)` is strictly
 below the unsplit bound. -/
 theorem max_katzCertBound_midpoint_lt_of_eq {φ : ℝ → ℝ} {a b M : ℝ} (heq : φ a = φ b)
@@ -919,19 +980,24 @@ variable [TopologicalSpace P]
 /-- Approximate local minimality: `f xStar ≤ f x + ϑ` throughout a neighborhood of `xStar`. -/
 def IsApproxLocalMin (f : P → ℝ) (ϑ : ℝ) (xStar : P) : Prop :=
   ∀ᶠ x in 𝓝 xStar, f xStar ≤ f x + ϑ
+
 @[simp, grind =] theorem isApproxLocalMin_iff (f : P → ℝ) (ϑ : ℝ) (xStar : P) :
     IsApproxLocalMin f ϑ xStar ↔ ∀ᶠ x in 𝓝 xStar, f xStar ≤ f x + ϑ := Iff.rfl
+
 theorem IsLocalMin.isApproxLocalMin {f : P → ℝ} {ϑ : ℝ} {xStar : P} (hmin : IsLocalMin f xStar)
     (hϑ : 0 ≤ ϑ) : IsApproxLocalMin f ϑ xStar := Filter.Eventually.mono hmin fun _ h ↦ by linarith
+
 theorem IsApproxLocalMin.mono {f : P → ℝ} {ϑ₁ ϑ₂ : ℝ} {xStar : P} (h : ϑ₁ ≤ ϑ₂)
     (hmin : IsApproxLocalMin f ϑ₁ xStar) : IsApproxLocalMin f ϑ₂ xStar :=
   Filter.Eventually.mono hmin fun _ hx ↦ by linarith
+
 /-- Exact local minimality of a lower bound `fGrid ≤ f` certified within `ϑ` at `xStar` yields
 `ϑ`-approximate local minimality of `f`. -/
 theorem approx_local_min_of_certified_grid {f fGrid : P → ℝ} {ϑ : ℝ} {xStar : P}
     (hle : ∀ x : P, fGrid x ≤ f x) (hmin : IsLocalMin fGrid xStar)
     (hcert : f xStar ≤ fGrid xStar + ϑ) : IsApproxLocalMin f ϑ xStar :=
   Filter.Eventually.mono hmin fun x hx ↦ by linarith [hle x]
+
 /-- `ϑ₁`-approximate local minimality of `fGrid ≤ f` certified within `ϑ₂` at `xStar` yields
 `(ϑ₁ + ϑ₂)`-approximate local minimality of `f`. -/
 theorem approx_local_min_of_approx_certified_grid {f fGrid : P → ℝ} {ϑ₁ ϑ₂ : ℝ} {xStar : P}
@@ -950,6 +1016,7 @@ theorem isFirstOrderBound_linear (c d a b : ℝ) :
   IsFirstOrderBound.of_hasDerivAt fun ω _ ↦
     ⟨c, by simpa only [mul_one, add_zero] using
       ((hasDerivAt_id' ω).const_mul c).fun_add (hasDerivAt_const ω d), le_rfl⟩
+
 /-- Negative witness: `ω ↦ c * ω + d` fails `IsFirstOrderBound` for `a < b` and `M < |c|`. -/
 theorem not_isFirstOrderBound_linear {c d a b M : ℝ} (hab : a < b) (hM : M < |c|) :
     ¬ IsFirstOrderBound (fun ω ↦ c * ω + d) a b M := fun h ↦ by
@@ -958,10 +1025,12 @@ theorem not_isFirstOrderBound_linear {c d a b M : ℝ} (hab : a < b) (hM : M < |
     simpa only [mul_one, add_zero] using
       ((hasDerivAt_id' ((a + b) / 2)).const_mul c).fun_add (hasDerivAt_const ((a + b) / 2) d)
   linarith [(hd'.hasDerivAt (Icc_mem_nhds (by linarith) (by linarith))).unique hd_true ▸ hle]
+
 /-- Positive witness: `x ↦ x²` is `ϑ`-approximately locally minimal at `0` for every `ϑ ≥ 0`. -/
 theorem isApproxLocalMin_sq_zero {ϑ : ℝ} (hϑ : 0 ≤ ϑ) :
     IsApproxLocalMin (fun x : ℝ ↦ x ^ 2) ϑ 0 :=
   Filter.Eventually.of_forall fun x ↦ by nlinarith [sq_nonneg x]
+
 /-- Negative witness on any nontrivial normed space: a discontinuous jump of `ϑ + 1` at `0` fails
 `IsApproxLocalMin` with tolerance `ϑ`. -/
 theorem not_isApproxLocalMin_stepDrop {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]

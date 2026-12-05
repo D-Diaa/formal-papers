@@ -1099,9 +1099,11 @@ $\langle F, G \rangle_D = \int_D P_{(k_1, k_2)}(F, G)(Z)\, d\mu(Z)$. -/
 theorem peterssonInner_eq_integral (k₁ k₂ : ℕ) (D : Set SiegelUpperHalf)
     (F G : SiegelUpperHalf → SymPow2 (k₁ - k₂)) :
     peterssonInner k₁ k₂ D F G = ∫ Z in D, peterssonIntegrand k₁ k₂ F G Z ∂siegelVolume := rfl
+
 theorem peterssonInner_zero_left (k₁ k₂ : ℕ) (D : Set SiegelUpperHalf)
     (G : SiegelUpperHalf → SymPow2 (k₁ - k₂)) : peterssonInner k₁ k₂ D 0 G = 0 := by
   simp [peterssonInner, peterssonIntegrand, peterssonVecInner, symPowStdInner]
+
 theorem peterssonNormSq_eq (k₁ k₂ : ℕ) (F : SiegelUpperHalf → SymPow2 (k₁ - k₂))
     (Z : SiegelUpperHalf) :
     peterssonNormSq k₁ k₂ F Z =

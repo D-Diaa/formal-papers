@@ -356,6 +356,7 @@ instance instMonoidWithZeroHomClass : MonoidWithZeroHomClass (TractHom F₁ F₂
   map_zero φ := φ.map_zero'
 
 @[simp] theorem coe_toMonoidWithZeroHom (φ : TractHom F₁ F₂) : ⇑φ.toMonoidWithZeroHom = ⇑φ := rfl
+
 @[simp] theorem toMonoidWithZeroHom_apply (φ : TractHom F₁ F₂) (a : F₁) :
     φ.toMonoidWithZeroHom a = φ a := rfl
 
@@ -427,6 +428,7 @@ theorem comp_apply (ψ : TractHom F₂ F₃) (φ : TractHom F₁ F₂) (a : F₁
     (ψ.comp φ) a = ψ (φ a) := by rfl
 
 @[simp] theorem comp_id (φ : TractHom F₁ F₂) : φ.comp (TractHom.id F₁) = φ := by ext; simp
+
 @[simp] theorem id_comp (φ : TractHom F₁ F₂) : (TractHom.id F₂).comp φ = φ := by ext; simp
 
 /-- Near-idempotency pushes forward along any tract morphism. -/
@@ -581,6 +583,7 @@ def equiv (K : Type u) : FieldTract K ≃ K where
   right_inv _ := rfl
 
 @[simp] theorem equiv_apply {K : Type u} (x : FieldTract K) : equiv K x = x.val := by rfl
+
 @[simp] theorem equiv_symm_apply {K : Type u} (a : K) : (equiv K).symm a = ⟨a⟩ := by rfl
 
 section Field
@@ -589,22 +592,32 @@ variable {K : Type u} [Field K]
 
 /-- Zero element of `FieldTract K`. -/
 instance instZero : Zero (FieldTract K) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity of `FieldTract K`. -/
 instance instOne : One (FieldTract K) := ⟨⟨1⟩⟩
+
 /-- Negation on `FieldTract K`. -/
 instance instNeg : Neg (FieldTract K) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 /-- Multiplication on `FieldTract K`. -/
 instance instMul : Mul (FieldTract K) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 /-- Multiplicative inversion on `FieldTract K`. -/
 instance instInv : Inv (FieldTract K) := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `FieldTract K`. -/
 instance instDiv : Div (FieldTract K) := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
 
 @[simp] theorem val_zero : (0 : FieldTract K).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : FieldTract K).val = 1 := rfl
+
 @[simp] theorem val_neg (x : FieldTract K) : (-x).val = -x.val := rfl
+
 @[simp] theorem val_mul (x y : FieldTract K) : (x * y).val = x.val * y.val := rfl
+
 @[simp] theorem val_inv (x : FieldTract K) : x⁻¹.val = x.val⁻¹ := rfl
+
 @[simp] theorem val_div (x y : FieldTract K) : (x / y).val = x.val / y.val := rfl
 
 /-- Commutative group-with-zero structure on `FieldTract K`. -/
@@ -736,10 +749,13 @@ namespace KrasnerTract
 
 /-- Zero element of `KrasnerTract`. -/
 instance instZero : Zero KrasnerTract := ⟨zero⟩
+
 /-- Multiplicative identity of `KrasnerTract`. -/
 instance instOne : One KrasnerTract := ⟨one⟩
+
 /-- Self-inverse negation $-x = x$ on `KrasnerTract`. -/
 instance instNeg : Neg KrasnerTract := ⟨id⟩
+
 /-- Multiplicative inversion on `KrasnerTract`. -/
 instance instInv : Inv KrasnerTract := ⟨id⟩
 
@@ -752,8 +768,10 @@ instance instDiv : Div KrasnerTract := ⟨(· * ·)⟩
 
 /-- Constructor `zero` equals `0` in `KrasnerTract`. -/
 theorem zero_eq : zero = (0 : KrasnerTract) := rfl
+
 /-- Constructor `one` equals `1` in `KrasnerTract`. -/
 theorem one_eq : one = (1 : KrasnerTract) := rfl
+
 @[simp] theorem neg_eq_self (x : KrasnerTract) : -x = x := rfl
 
 /-- Exhaustive dichotomy for `KrasnerTract`. -/
@@ -900,26 +918,38 @@ def ofReal (r : ℝ) : TropicalTract := ⟨WithZero.exp r⟩
 
 /-- Zero element ($-\infty$) of `TropicalTract`. -/
 instance instZero : Zero TropicalTract := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity ($0 \in \mathbb{R}$) of `TropicalTract`. -/
 instance instOne : One TropicalTract := ⟨⟨1⟩⟩
+
 /-- Self-inverse negation $-x = x$ on `TropicalTract`. -/
 instance instNeg : Neg TropicalTract := ⟨id⟩
+
 /-- Multiplication on `TropicalTract`. -/
 instance instMul : Mul TropicalTract := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
+
 /-- Multiplicative inversion on `TropicalTract`. -/
 instance instInv : Inv TropicalTract := ⟨fun x ↦ ⟨x.val⁻¹⟩⟩
+
 /-- Division on `TropicalTract`. -/
 instance instDiv : Div TropicalTract := ⟨fun x y ↦ ⟨x.val / y.val⟩⟩
 
 @[simp] theorem val_zero : (0 : TropicalTract).val = 0 := rfl
+
 @[simp] theorem val_one : (1 : TropicalTract).val = 1 := rfl
+
 @[simp] theorem neg_eq_self (x : TropicalTract) : -x = x := rfl
+
 @[simp] theorem val_mul (x y : TropicalTract) : (x * y).val = x.val * y.val := rfl
+
 @[simp] theorem val_inv (x : TropicalTract) : x⁻¹.val = x.val⁻¹ := rfl
+
 @[simp] theorem val_div (x y : TropicalTract) : (x / y).val = x.val / y.val := rfl
 
 @[simp] theorem ofReal_zero : ofReal 0 = 1 := by rfl
+
 @[simp] theorem ofReal_add (r s : ℝ) : ofReal (r + s) = ofReal r * ofReal s := by rfl
+
 @[simp] theorem ofReal_ne_zero (r : ℝ) : ofReal r ≠ 0 := fun h ↦
   WithZero.exp_ne_zero (congrArg val h)
 

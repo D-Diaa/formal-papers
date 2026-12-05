@@ -34,6 +34,7 @@ namespace Real
 open FirstOrder Language Structure
 
 private noncomputable abbrev L_anStar := realExpansion anStarFamily
+
 private noncomputable abbrev L_expLog := realExpansion anStarExpLogFamily
 
 private lemma chain_exists_common_mem {M : Type w} {α : Type*} [PartialOrder α]

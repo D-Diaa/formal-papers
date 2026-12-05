@@ -79,24 +79,31 @@ theorem ext_apply {f g : C1VanishingMap} (h : ∀ x, f x = g x) : f = g := DFunL
 
 /-- Every `f : C1VanishingMap` is `C¹` on `ℝ`. -/
 protected theorem contDiff (f : C1VanishingMap) : ContDiff ℝ 1 f := f.contDiff'
+
 /-- Every `f : C1VanishingMap` is continuous on `ℝ`. -/
 @[fun_prop]
 protected theorem continuous (f : C1VanishingMap) : Continuous f := f.contDiff.continuous
+
 /-- Every `f : C1VanishingMap` is differentiable everywhere on `ℝ`. -/
 @[fun_prop] protected theorem differentiable (f : C1VanishingMap) : Differentiable ℝ f :=
   f.contDiff.differentiable one_ne_zero
+
 /-- Every `f : C1VanishingMap` is differentiable at every point `x : ℝ`. -/
 protected theorem differentiableAt (f : C1VanishingMap) (x : ℝ) : DifferentiableAt ℝ f x :=
   f.differentiable x
+
 /-- Every `f : C1VanishingMap` has derivative `deriv f x` at `x`. -/
 protected theorem hasDerivAt (f : C1VanishingMap) (x : ℝ) : HasDerivAt f (deriv f x) x :=
   (f.differentiableAt x).hasDerivAt
+
 /-- The derivative of `f : C1VanishingMap` is continuous on `ℝ`. -/
 @[fun_prop] protected theorem continuous_deriv (f : C1VanishingMap) : Continuous (deriv f) :=
   f.contDiff.continuous_deriv_one
+
 /-- Every `f : C1VanishingMap` vanishes along `Filter.cocompact ℝ`. -/
 protected theorem zero_at_infty (f : C1VanishingMap) : Tendsto f (cocompact ℝ) (𝓝 0) :=
   f.zero_at_infty'
+
 /-- The derivative of every `f : C1VanishingMap` vanishes along `Filter.cocompact ℝ`. -/
 protected theorem deriv_zero_at_infty (f : C1VanishingMap) :
     Tendsto (deriv f) (cocompact ℝ) (𝓝 0) := f.deriv_zero_at_infty'
@@ -158,9 +165,13 @@ instance instSMul : SMul ℝ C1VanishingMap where
         simpa only [smul_zero] using f.deriv_zero_at_infty.const_smul c }
 
 @[simp] theorem coe_zero : ⇑(0 : C1VanishingMap) = 0 := rfl
+
 @[simp] theorem coe_add (f g : C1VanishingMap) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp] theorem coe_neg (f : C1VanishingMap) : ⇑(-f) = -⇑f := rfl
+
 @[simp] theorem coe_sub (f g : C1VanishingMap) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (f : C1VanishingMap) : ⇑(c • f) = c • ⇑f := rfl
 
 /-- Additive commutative group structure on `C1VanishingMap`. -/
@@ -191,7 +202,9 @@ def toC0 : C1VanishingMap →ₗ[ℝ] C₀(ℝ, ℝ) where
 
 /-- Definitional coercion identity for `toC0`. -/
 theorem coe_toC0 (f : C1VanishingMap) : (f.toC0 : ℝ → ℝ) = f := rfl
+
 @[simp, grind =] theorem toC0_apply (f : C1VanishingMap) (x : ℝ) : f.toC0 x = f x := rfl
+
 /-- `C1VanishingMap.toC0` is injective. -/
 theorem toC0_injective : Function.Injective toC0 := fun _ _ h ↦ by
   ext x; exact DFunLike.congr_fun h x
@@ -206,6 +219,7 @@ def derivC0 : C1VanishingMap →ₗ[ℝ] C₀(ℝ, ℝ) where
 
 /-- Definitional coercion identity for `derivC0`. -/
 theorem coe_derivC0 (f : C1VanishingMap) : (f.derivC0 : ℝ → ℝ) = deriv f := rfl
+
 @[simp, grind =] theorem derivC0_apply (f : C1VanishingMap) (x : ℝ) : f.derivC0 x = deriv f x := rfl
 
 end Basic
@@ -229,35 +243,46 @@ instance instNormedAddCommGroup : NormedAddCommGroup C1VanishingMap :=
 
 /-- The norm on `C1VanishingMap` equals `‖f.toC0‖ + ‖f.derivC0‖`. -/
 theorem norm_eq_add (f : C1VanishingMap) : ‖f‖ = ‖f.toC0‖ + ‖f.derivC0‖ := rfl
+
 /-- Normed real vector space structure on `C1VanishingMap`. -/
 instance instNormedSpace : NormedSpace ℝ C1VanishingMap where
   norm_smul_le c f := by simp only [norm_eq_add, map_smul, norm_smul, ← mul_add, le_rfl]
+
 /-- The $C_0$-norm of `f.toC0` is bounded by the `C1VanishingMap` norm of `f`. -/
 theorem norm_toC0_le_norm (f : C1VanishingMap) : ‖f.toC0‖ ≤ ‖f‖ :=
   le_add_of_nonneg_right (norm_nonneg _)
+
 /-- The $C_0$-norm of `f.derivC0` is bounded by the `C1VanishingMap` norm of `f`. -/
 theorem norm_derivC0_le_norm (f : C1VanishingMap) : ‖f.derivC0‖ ≤ ‖f‖ :=
   le_add_of_nonneg_left (norm_nonneg _)
+
 /-- Pointwise bound `|f x| ≤ ‖f‖` for `f : C1VanishingMap`. -/
 theorem abs_apply_le_norm (f : C1VanishingMap) (x : ℝ) : |f x| ≤ ‖f‖ := by
   simpa only [Real.norm_eq_abs, toC0_apply] using
     (ZeroAtInftyContinuousMap.norm_coe_le_norm f.toC0 x).trans f.norm_toC0_le_norm
+
 /-- Pointwise bound `|deriv f x| ≤ ‖f‖` for `f : C1VanishingMap`. -/
 theorem abs_deriv_le_norm (f : C1VanishingMap) (x : ℝ) : |deriv f x| ≤ ‖f‖ := by
   simpa only [Real.norm_eq_abs, derivC0_apply] using
     (ZeroAtInftyContinuousMap.norm_coe_le_norm f.derivC0 x).trans f.norm_derivC0_le_norm
+
 /-- The coordinate inclusion `toC0` as a contractive continuous linear map
 `C1VanishingMap →L[ℝ] C₀(ℝ, ℝ)`. -/
 def toC0CLM : C1VanishingMap →L[ℝ] C₀(ℝ, ℝ) :=
   LinearMap.mkContinuous toC0 1 fun f ↦ by simpa only [one_mul] using f.norm_toC0_le_norm
+
 @[simp, grind =] theorem toC0CLM_apply (f : C1VanishingMap) : toC0CLM f = f.toC0 := rfl
+
 /-- Operator norm bound `‖toC0CLM‖ ≤ 1`. -/
 theorem norm_toC0CLM_le : ‖toC0CLM‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
+
 /-- The derivative map `derivC0` as a contractive continuous linear map
 `C1VanishingMap →L[ℝ] C₀(ℝ, ℝ)`. -/
 def derivC0CLM : C1VanishingMap →L[ℝ] C₀(ℝ, ℝ) :=
   LinearMap.mkContinuous derivC0 1 fun f ↦ by simpa only [one_mul] using f.norm_derivC0_le_norm
+
 @[simp, grind =] theorem derivC0CLM_apply (f : C1VanishingMap) : derivC0CLM f = f.derivC0 := rfl
+
 /-- Operator norm bound `‖derivC0CLM‖ ≤ 1`. -/
 theorem norm_derivC0CLM_le : ‖derivC0CLM‖ ≤ 1 := LinearMap.mkContinuous_norm_le _ zero_le_one _
 
@@ -272,6 +297,7 @@ def toPairLi : C1VanishingMap →ₗᵢ[ℝ] PiLp 1 (fun _ : Fin 2 ↦ C₀(ℝ,
     simp [Fin.sum_univ_two, norm_eq_add]
 
 @[simp] theorem toPairLi_apply_zero (f : C1VanishingMap) : toPairLi f 0 = f.toC0 := rfl
+
 @[simp] theorem toPairLi_apply_one (f : C1VanishingMap) : toPairLi f 1 = f.derivC0 := rfl
 
 /-- The image of `C1VanishingMap` under `toPairLi` is closed in
@@ -329,23 +355,29 @@ def ofTestFunction : 𝓓((⊤ : Opens ℝ), ℝ) →ₗ[ℝ] C1VanishingMap whe
 
 /-- Definitional coercion identity for `ofTestFunction`. -/
 theorem coe_ofTestFunction (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : (ofTestFunction φ : ℝ → ℝ) = φ := rfl
+
 @[simp, grind =] theorem ofTestFunction_apply (φ : 𝓓((⊤ : Opens ℝ), ℝ)) (x : ℝ) :
     ofTestFunction φ x = φ x := rfl
+
 /-- `ofTestFunction` is injective. -/
 theorem ofTestFunction_injective : Function.Injective ofTestFunction := fun _ _ h ↦ by
   ext x; exact DFunLike.congr_fun h x
 
 /-- The $C^0$-supremum norm of the first derivative of a test function `φ : 𝓓(⊤, ℝ)`. -/
 def derivNorm (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : ℝ := ‖(ofTestFunction φ).derivC0‖
+
 /-- Definitional formula for `derivNorm`. -/
 theorem derivNorm_def (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
     derivNorm φ = ‖(ofTestFunction φ).derivC0‖ := rfl
+
 /-- `derivNorm φ` is always nonnegative. -/
 theorem derivNorm_nonneg (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : 0 ≤ derivNorm φ := norm_nonneg _
+
 /-- Pointwise derivative bound `|deriv φ x| ≤ derivNorm φ`. -/
 theorem abs_deriv_le_derivNorm (φ : 𝓓((⊤ : Opens ℝ), ℝ)) (x : ℝ) : |deriv φ x| ≤ derivNorm φ := by
   simpa only [derivNorm, Real.norm_eq_abs, derivC0_apply, coe_ofTestFunction] using
     ZeroAtInftyContinuousMap.norm_coe_le_norm (ofTestFunction φ).derivC0 x
+
 /-- `derivNorm φ ≤ C` iff `|deriv φ x| ≤ C` for all `x` (when `0 ≤ C`). -/
 theorem derivNorm_le_iff {φ : 𝓓((⊤ : Opens ℝ), ℝ)} {C : ℝ} (hC : 0 ≤ C) :
     derivNorm φ ≤ C ↔ ∀ x, |deriv φ x| ≤ C := by
@@ -376,6 +408,7 @@ theorem derivNorm_lt_iff_forall_abs_deriv_lt {φ : 𝓓((⊤ : Opens ℝ), ℝ)}
 theorem derivNorm_smul (c : ℝ) (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
     derivNorm (c • φ) = |c| * derivNorm φ := by
   simp only [derivNorm, map_smul, norm_smul, Real.norm_eq_abs]
+
 /-- Subadditivity of `derivNorm`. -/
 theorem derivNorm_add_le (φ ψ : 𝓓((⊤ : Opens ℝ), ℝ)) :
     derivNorm (φ + ψ) ≤ derivNorm φ + derivNorm ψ := by
@@ -395,6 +428,7 @@ def compAffine (a b : ℝ) (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : 𝓓((⊤ : Ope
 
 @[simp] theorem compAffine_zero_left (b : ℝ) (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
     compAffine 0 b φ = 0 := by simp [compAffine]
+
 theorem compAffine_apply {a : ℝ} (ha : a ≠ 0) (b : ℝ) (φ : 𝓓((⊤ : Opens ℝ), ℝ)) (t : ℝ) :
     compAffine a b φ t = φ (a * t + b) := by simp [compAffine, ha]
 
@@ -486,17 +520,21 @@ theorem exists_mollifier_and_cutoff_testFunctions :
     rw [b₂.tsupport_eq, Real.closedBall_eq_Icc]; simp [b₂]
 
 private def rescaledKernel (η : 𝓓((⊤ : Opens ℝ), ℝ)) (T : ℝ) : ℝ → ℝ := fun y ↦ T * η (T * y)
+
 private lemma rescaledKernel_eq (η : 𝓓((⊤ : Opens ℝ), ℝ)) (T : ℝ) :
     rescaledKernel η T = fun y ↦ T * η (T * y) := rfl
+
 private lemma contDiff_rescaledKernel (η : 𝓓((⊤ : Opens ℝ), ℝ)) (T : ℝ) :
     ContDiff ℝ ∞ (rescaledKernel η T) :=
   contDiff_const.mul (η.contDiff.comp (contDiff_const.mul contDiff_id))
+
 private lemma hasCompactSupport_rescaledKernel (η : 𝓓((⊤ : Opens ℝ), ℝ)) {T : ℝ} (hT : 0 < T) :
     HasCompactSupport (rescaledKernel η T) := by
   have hcomp : (fun y ↦ η (T * y)) = (η : ℝ → ℝ) ∘ Homeomorph.mulLeft₀ T hT.ne' := rfl
   have hc : HasCompactSupport (fun y ↦ η (T * y)) := by
     rw [hcomp]; exact η.hasCompactSupport.comp_homeomorph _
   exact hc.comp_left (mul_zero T)
+
 private lemma tsupport_rescaledKernel_subset {η : 𝓓((⊤ : Opens ℝ), ℝ)}
     (hη_supp : tsupport η ⊆ Icc (-1) 1) {T : ℝ} (hT : 0 < T) :
     tsupport (rescaledKernel η T) ⊆ Icc (-T⁻¹) T⁻¹ := by
@@ -507,6 +545,7 @@ private lemma tsupport_rescaledKernel_subset {η : 𝓓((⊤ : Opens ℝ), ℝ)}
     have hTT : T * T⁻¹ = 1 := mul_inv_cancel₀ hT.ne'
     constructor <;> [nlinarith [hmem.1, hTT]; nlinarith [hmem.2, hTT]]
   simp [rescaledKernel, image_eq_zero_of_notMem_tsupport fun hm ↦ hTy (hη_supp hm)]
+
 private lemma integral_rescaledKernel {η : 𝓓((⊤ : Opens ℝ), ℝ)} (hη : ∫ t, η t = 1)
     {T : ℝ} (hT : 0 < T) : ∫ y, rescaledKernel η T y = 1 := by
   change ∫ y, T * η (T * y) = 1
@@ -538,8 +577,10 @@ theorem mollifyCutoff_apply {η χ : 𝓓((⊤ : Opens ℝ), ℝ)} {T : ℝ} (hT
     (φ : C1VanishingMap) (x : ℝ) :
     mollifyCutoff η χ T φ x = ((φ : ℝ → ℝ) ⋆ fun y ↦ T * η (T * y)) x * χ (x / T) := by
   simp [mollifyCutoff, hT, rescaledKernel_eq]
+
 theorem mollifyCutoff_zero_of_nonpos (η χ : 𝓓((⊤ : Opens ℝ), ℝ)) {T : ℝ} (hT : T ≤ 0)
     (φ : C1VanishingMap) : mollifyCutoff η χ T φ = 0 := by simp [mollifyCutoff, not_lt.mpr hT]
+
 @[simp] theorem mollifyCutoff_zero (η χ : 𝓓((⊤ : Opens ℝ), ℝ)) (T : ℝ) :
     mollifyCutoff η χ T 0 = 0 := by
   by_cases hT : 0 < T
@@ -895,10 +936,12 @@ theorem ofTestFunction_bumpTestFunction_ne_zero : ofTestFunction bumpTestFunctio
 /-- `C1VanishingMap` is nontrivial. -/
 instance instNontrivial : Nontrivial C1VanishingMap :=
   ⟨⟨ofTestFunction bumpTestFunction, 0, ofTestFunction_bumpTestFunction_ne_zero⟩⟩
+
 /-- Negative witness: `1` does not vanish at infinity, so it is not in `C₀(ℝ, ℝ)`. -/
 theorem not_tendsto_const_one_cocompact :
     ¬ Tendsto (fun _ : ℝ ↦ (1 : ℝ)) (cocompact ℝ) (𝓝 0) := fun h ↦ by
   have h01 : (1 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds h; norm_num at h01
+
 /-- Negative witness: no element of `C1VanishingMap` is identically `1`. -/
 theorem not_exists_c1VanishingMap_eq_one : ¬ ∃ f : C1VanishingMap, ∀ x, f x = 1 := by
   rintro ⟨f, hf⟩; exact not_tendsto_const_one_cocompact (f.zero_at_infty.congr hf)

@@ -116,22 +116,31 @@ theorem sym3StdRep_def (g : Equiv.Perm (Fin 3)) (v : Fin 2 → R) (i : Fin 2) :
 
 @[simp, grind =] theorem sym3StdRep_swap_zero_one_zero (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 0 1) v 0 = v 1 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_swap_zero_one_one (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 0 1) v 1 = v 0 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_swap_zero_two_zero (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 0 2) v 0 = -(v 0 + v 1) := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_swap_zero_two_one (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 0 2) v 1 = v 1 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_swap_one_two_zero (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 1 2) v 0 = v 0 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_swap_one_two_one (v : Fin 2 → R) :
     sym3StdRep R (Equiv.swap 1 2) v 1 = -(v 0 + v 1) := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_finRotate_zero (v : Fin 2 → R) :
     sym3StdRep R (finRotate 3) v 0 = -(v 0 + v 1) := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_finRotate_one (v : Fin 2 → R) :
     sym3StdRep R (finRotate 3) v 1 = v 0 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_finRotate_inv_zero (v : Fin 2 → R) :
     sym3StdRep R (finRotate 3)⁻¹ v 0 = v 1 := (rfl)
+
 @[simp, grind =] theorem sym3StdRep_finRotate_inv_one (v : Fin 2 → R) :
     sym3StdRep R (finRotate 3)⁻¹ v 1 = -(v 0 + v 1) := (rfl)
 
@@ -284,6 +293,7 @@ theorem sym3StdJ_def (v : Fin 2 → R) (i : Fin 2) :
 
 @[simp, grind =] theorem sym3StdJ_apply_zero (v : Fin 2 → R) :
     sym3StdJ R v 0 = v 0 + 2 * v 1 := (rfl)
+
 @[simp, grind =] theorem sym3StdJ_apply_one (v : Fin 2 → R) :
     sym3StdJ R v 1 = -2 * v 0 - v 1 := (rfl)
 

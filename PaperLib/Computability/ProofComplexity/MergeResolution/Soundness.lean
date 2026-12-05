@@ -7,14 +7,14 @@ import PaperLib.Computability.ProofComplexity.LongDistanceResolution.Basic
 /-!
 # Soundness of Merge Resolution (`M-Res`)
 
-This module characterizes `mergeMapsListsB` and proves refutational soundness of general and regular
-Merge Resolution under all four weakening modes (`M-Res`, `M-ResW_∃`, `M-ResW_∀`, `M-ResW_{∃∀}`),
-all under standard Lean axioms.
+This module proves structural and evaluation properties of `MergeMap` and `mergeStepB`, and
+establishes refutational soundness of general and regular Merge Resolution under all four
+weakening modes (`M-Res`, `M-ResW_∃`, `M-ResW_∀`, `M-ResW_{∃∀}`), all under standard Lean axioms.
 
 ## Main results
 
-* `PaperLib.PrenexQBF.mergeMapsListsB_eq_some_iff`: elementwise characterization of
-  `mergeMapsListsB`.
+* `PaperLib.PrenexQBF.MergeMap.eval_mergeStepB`: evaluation and well-formedness preservation for
+  `MergeMap.mergeStepB`.
 * `PaperLib.PrenexQBF.sound_checkMResDerivB`,
   `PaperLib.PrenexQBF.sound_checkMResRegularB`: refutational soundness of general and regular
   Merge Resolution under any `MResMode`.

@@ -40,6 +40,7 @@ section PeterssonAndLevelIndep
     (∀ z : IdeleGroup (𝓞 F) F, ∀ g,
       f (Matrix.GeneralLinearGroup.scalar (Fin n) z * g) =
         (ω (QuotientGroup.mk z) : ℂ) * f g)
+
 private lemma isCentralAutomorphic_shift {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {ω : HeckeCharacter F} {f : GL (Fin n) (AdeleRing (𝓞 F) F) → ℂ}
     (hf : IsCentralAutomorphic ω f) (e : GL (Fin n) (AdeleRing (𝓞 F) F)) :
@@ -50,6 +51,7 @@ private lemma isCentralAutomorphic_shift {F : Type*} [Field F] [NumberField F] {
     fun z g ↦ by
       dsimp only
       rw [mul_assoc, hf.2 z (g * e)]⟩
+
 /-- Closure of `IsCentralAutomorphic` under subtraction. -/
 theorem isCentralAutomorphic_sub {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {ω : HeckeCharacter F} {f₁ f₂ : GL (Fin n) (AdeleRing (𝓞 F) F) → ℂ}
@@ -61,6 +63,7 @@ theorem isCentralAutomorphic_sub {F : Type*} [Field F] [NumberField F] {n : ℕ}
     fun z g ↦ by
       dsimp only
       rw [hf₁.2 z g, hf₂.2 z g, mul_sub]⟩
+
 /-- Every `smoothCuspForm` satisfies `IsCentralAutomorphic`. -/
 theorem isCentralAutomorphic_smoothCuspForm {F : Type*} [Field F] [NumberField F] {n : ℕ}
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -71,6 +74,7 @@ theorem isCentralAutomorphic_smoothCuspForm {F : Type*} [Field F] [NumberField F
     (x : H) :
     IsCentralAutomorphic ω (smoothCuspForm ω π ψ Kf x) :=
   ⟨smoothCuspForm_rationalGL_mul hπ hψ hKf x, smoothCuspForm_scalar_mul hπ hψ hKf x⟩
+
 /-- Left `projectiveAutomorphicSubgroup`-invariance of `f₁ g * star (f₂ g)` for unitary `ω`. -/
 theorem isLeftSubgroupInvariant_mul_star_of_central {F : Type*} [Field F] [NumberField F]
     {n : ℕ} {ω : HeckeCharacter F} (hω : ω.shift = 0)
@@ -96,6 +100,7 @@ theorem isLeftSubgroupInvariant_mul_star_of_central {F : Type*} [Field F] [Numbe
   · rintro _ ⟨γ, rfl⟩ g
     dsimp only
     rw [hf₁.1 γ g, hf₂.1 γ g]
+
 /-- Left `projectiveAutomorphicSubgroup`-invariance of `‖f g‖^2` for unitary `ω`. -/
 theorem isLeftSubgroupInvariant_norm_sq_of_central {F : Type*} [Field F] [NumberField F]
     {n : ℕ} {ω : HeckeCharacter F} (hω : ω.shift = 0)
@@ -103,12 +108,14 @@ theorem isLeftSubgroupInvariant_norm_sq_of_central {F : Type*} [Field F] [Number
     IsLeftSubgroupInvariant (projectiveAutomorphicSubgroup F n)
       (fun g ↦ (‖f g‖ ^ 2 : ℝ)) :=
   isLeftSubgroupInvariant_normSq_of_equivariant hω hf.1 hf.2
+
 lemma continuous_leftCosetEval_of_inv {G β : Type*} [Group G] [TopologicalSpace G]
     [TopologicalSpace β] [Zero β] {P : Subgroup G} {φ : G → β}
     (hinv : IsLeftSubgroupInvariant P φ) (hcont : Continuous φ) :
     Continuous (leftCosetEval P φ) :=
   isQuotientMap_quotient_mk'.continuous_iff.mpr
     (hcont.congr fun x ↦ (leftCosetEval_mk hinv x).symm)
+
 lemma integrable_mul_and_sq_integral_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f g : α → ℝ} (hf_m : AEStronglyMeasurable f μ) (hg_m : AEStronglyMeasurable g μ)
     (hf_nn : ∀ x, 0 ≤ f x) (hg_nn : ∀ x, 0 ≤ g x)
@@ -160,6 +167,7 @@ lemma integrable_mul_and_sq_integral_le {α : Type*} [MeasurableSpace α] {μ : 
       field_simp [hA_pos.ne']
       ring
     linarith
+
 private lemma complex_polarize_mul_star (a b : ℂ) :
     (((‖a + b‖ ^ 2 : ℝ) : ℂ) - ((‖a - b‖ ^ 2 : ℝ) : ℂ) +
       Complex.I * (((‖a + Complex.I * b‖ ^ 2 : ℝ) : ℂ) -
@@ -174,6 +182,7 @@ private lemma complex_polarize_mul_star (a b : ℂ) :
   · simp only [Complex.star_def, add_re, add_im, sub_re, sub_im, mul_re, mul_im, div_ofNat_im,
       ofReal_re, ofReal_im, I_re, I_im, conj_re, conj_im]
     ring
+
 private lemma hilbert_polarize_inner {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (u v : H) :
     (((‖u + v‖ ^ 2 : ℝ) : ℂ) - ((‖u - v‖ ^ 2 : ℝ) : ℂ) +
@@ -196,6 +205,7 @@ private lemma hilbert_polarize_inner {H : Type*} [NormedAddCommGroup H] [InnerPr
         2 * (Complex.I * Complex.I) * (⟪u, v⟫_ℂ - ⟪v, u⟫_ℂ)) / 4 := by ring
   rw [hlin, hI]
   ring
+
 /-- Continuity, inner-product formula, and compact-fixed integral reduction for the smoothing
 operator $T_{\psi, K_f}$. -/
 theorem archCompactSmoothOp_inner_and_fixed {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -356,6 +366,7 @@ theorem archCompactSmoothOp_inner_and_fixed {F : Type*} [Field F] [NumberField F
       _ = π (glOfInfiniteAdele F n (archMixedToInfGL A)) x := by
           rw [integral_const, Measure.real, openCompactProbMeasure_univ_eq_one hKf,
             ENNReal.toReal_one, one_smul]
+
 /-- Dense automorphic model realization $(W_0, \iota_0, \mu_{Q_0}, C_0)$ equipped with Fatou $L^2$
 approximation bounds for `smoothCuspForm` against model vectors and across distinct smoothing
 data. -/
@@ -1262,6 +1273,7 @@ theorem exists_model_petersson_bounds_smoothCuspForm {F : Type*} [Field F] [Numb
       (hpair_conv_conv hψ₂ hψ₁ hKf₂ hKf₁ (u_seq m) (u_seq m)).2,
       (hpair_conv_conv hψ₂ hψ₂ hKf₂ hKf₂ (u_seq m) (u_seq m)).2,
       hre_norm_sub]
+
 /-- Projective automorphic left-invariance and $L^2$-integrability of smoothed cusp forms
 $F_{\psi, K_f}(x)$ on $Z(\mathbb{A}_F)\mathrm{GL}_n(F) \backslash \mathrm{GL}_n(\mathbb{A}_F)$. -/
 theorem smoothCuspForm_l2_integrable {F : Type*} [Field F] [NumberField F] {n : ℕ} {H : Type*}
@@ -1303,6 +1315,7 @@ theorem smoothCuspForm_l2_integrable {F : Type*} [Field F] [NumberField F] {n : 
   rw [h0] at hint₀
   rw [hμ_eq]
   exact hint₀.smul_measure ENNReal.ofReal_ne_top
+
 /-- Nonvanishing transfer from the smoothing operator $T_{\psi, K_f}(x) \neq 0$ to the smoothed
 cusp form $F_{\psi, K_f}(x) \neq 0$. -/
 theorem smoothCuspForm_ne_zero_of_smoothOp_ne_zero {F : Type*} [Field F] [NumberField F] {n : ℕ}
@@ -1332,6 +1345,7 @@ theorem smoothCuspForm_ne_zero_of_smoothOp_ne_zero {F : Type*} [Field F] [Number
     simpa only [sub_add_cancel] using norm_add_le (T_x - v.1) v.1
   rw [dist_eq_norm] at hy_dist
   linarith
+
 /-- Compact level independence: if $K_f' \le K_f$ are open compact subgroups of
 $\mathrm{GL}_n(\mathbb{A}_{F, f})$ and $x \in H$ is fixed by $K_f$, then
 $F_{\psi, K_f'}(x) = F_{\psi, K_f}(x)$. -/

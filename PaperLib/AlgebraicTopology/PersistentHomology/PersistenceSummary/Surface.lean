@@ -116,10 +116,14 @@ private lemma exists_ofFamily_eq (X : PlanarDiagramSpace) :
 /-- Birth–persistence coordinate transform $(b, d) \mapsto (b, d - b)$ on
 $\mathbb{R} \times \mathbb{R}$. -/
 def birthPersistence (p : ℝ × ℝ) : ℝ × ℝ := (p.1, p.2 - p.1)
+
 lemma birthPersistence_def (p : ℝ × ℝ) : birthPersistence p = (p.1, p.2 - p.1) := by rfl
+
 @[simp, grind =] lemma birthPersistence_fst (p : ℝ × ℝ) : (birthPersistence p).1 = p.1 := by rfl
+
 @[simp, grind =] lemma birthPersistence_snd (p : ℝ × ℝ) :
     (birthPersistence p).2 = p.2 - p.1 := by rfl
+
 lemma birthPersistence_snd_eq_persistenceLifespan (p : ℝ × ℝ) :
     (birthPersistence p).2 = persistenceLifespan p := by
   rw [birthPersistence_snd, persistenceLifespan_apply]
@@ -133,15 +137,19 @@ def birthPersistenceEquiv : (ℝ × ℝ) ≃ (ℝ × ℝ) where
 
 @[simp, grind =] lemma birthPersistenceEquiv_apply (p : ℝ × ℝ) :
     birthPersistenceEquiv p = birthPersistence p := by rfl
+
 @[simp, grind =] lemma birthPersistenceEquiv_symm_apply (bp : ℝ × ℝ) :
     birthPersistenceEquiv.symm bp = (bp.1, bp.1 + bp.2) := by rfl
+
 /-- Characterization of `Set.diagonal ℝ` as `(birthPersistence p).2 = 0`. -/
 @[grind =] lemma birthPersistence_mem_diagonal_iff {p : ℝ × ℝ} :
     p ∈ Set.diagonal ℝ ↔ (birthPersistence p).2 = 0 := by
   rw [Set.mem_diagonal_iff, birthPersistence_snd, sub_eq_zero, eq_comm]
+
 lemma isBirthDeathPair_iff_birthPersistence_snd_nonneg {p : ℝ × ℝ} :
     IsBirthDeathPair p ↔ 0 ≤ (birthPersistence p).2 := by
   rw [isBirthDeathPair_iff, birthPersistence_snd, sub_nonneg]
+
 lemma IsBirthDeathPair.birthPersistence_snd_nonneg {p : ℝ × ℝ} (hp : IsBirthDeathPair p) :
     0 ≤ (birthPersistence p).2 := isBirthDeathPair_iff_birthPersistence_snd_nonneg.mp hp
 
@@ -189,25 +197,32 @@ noncomputable def isotropicGaussian1D (μ σ x : ℝ) : ℝ :=
 
 lemma isotropicGaussian1D_def (μ σ x : ℝ) : isotropicGaussian1D μ σ x =
     (1 / (Real.sqrt (2 * Real.pi) * σ)) * Real.exp (- (x - μ) ^ 2 / (2 * σ ^ 2)) := by rfl
+
 lemma isotropicGaussian1D_nonneg (μ : ℝ) {σ : ℝ} (hσ : 0 ≤ σ) (x : ℝ) :
     0 ≤ isotropicGaussian1D μ σ x := by rw [isotropicGaussian1D_def]; positivity
+
 /-- Strict positivity of `isotropicGaussian1D` for $\sigma > 0$. -/
 theorem isotropicGaussian1D_pos (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) (x : ℝ) :
     0 < isotropicGaussian1D μ σ x := by rw [isotropicGaussian1D_def]; positivity
+
 lemma isotropicGaussian1D_comm (μ x σ : ℝ) :
     isotropicGaussian1D μ σ x = isotropicGaussian1D x σ μ := by
   rw [isotropicGaussian1D_def, isotropicGaussian1D_def, ← neg_sub μ x, neg_sq]
+
 lemma isotropicGaussian1D_sub_eq_add (μ σ t : ℝ) :
     isotropicGaussian1D μ σ (μ - t) = isotropicGaussian1D μ σ (μ + t) := by
   rw [isotropicGaussian1D_def, isotropicGaussian1D_def]; congr 2; ring
+
 @[simp, grind =] lemma isotropicGaussian1D_self (μ σ : ℝ) :
     isotropicGaussian1D μ σ μ = 1 / (Real.sqrt (2 * Real.pi) * σ) := by
   simp [isotropicGaussian1D_def]
+
 lemma isotropicGaussian1D_le (μ : ℝ) {σ : ℝ} (hσ : 0 ≤ σ) (x : ℝ) :
     isotropicGaussian1D μ σ x ≤ 1 / (Real.sqrt (2 * Real.pi) * σ) := by
   rw [isotropicGaussian1D_def]
   simpa using mul_le_mul_of_nonneg_left
     (exp_neg_div_two_sq_le_one (sq_nonneg (x - μ)) σ) (by positivity)
+
 /-- Continuity of `isotropicGaussian1D μ σ` in $x \in \mathbb{R}$. -/
 theorem continuous_isotropicGaussian1D (μ σ : ℝ) : Continuous (isotropicGaussian1D μ σ) := by
   unfold isotropicGaussian1D; fun_prop
@@ -215,6 +230,7 @@ theorem continuous_isotropicGaussian1D (μ σ : ℝ) : Continuous (isotropicGaus
 /-- Standard normal cumulative distribution function
 $\Phi(z) = \int_{(-\infty, z]} \psi_{0, 1}(u)\,du$. -/
 noncomputable def stdNormalCdf (z : ℝ) : ℝ := ∫ u in Set.Iic z, isotropicGaussian1D 0 1 u
+
 lemma stdNormalCdf_def (z : ℝ) :
     stdNormalCdf z = ∫ u in Set.Iic z, isotropicGaussian1D 0 1 u := by rfl
 
@@ -293,23 +309,28 @@ theorem isotropicGaussian2D_eq_mul (μ : ℝ × ℝ) (σ : ℝ) (xy : ℝ × ℝ
 
 lemma isotropicGaussian2D_nonneg (μ : ℝ × ℝ) (σ : ℝ) (xy : ℝ × ℝ) :
     0 ≤ isotropicGaussian2D μ σ xy := by rw [isotropicGaussian2D_def]; positivity
+
 /-- Strict positivity of `isotropicGaussian2D` for $\sigma > 0$. -/
 theorem isotropicGaussian2D_pos (μ : ℝ × ℝ) {σ : ℝ} (hσ : 0 < σ) (xy : ℝ × ℝ) :
     0 < isotropicGaussian2D μ σ xy := by rw [isotropicGaussian2D_def]; positivity
+
 /-- Peak evaluation `isotropicGaussian2D μ σ μ = 1 / (2 * Real.pi * σ ^ 2)`. -/
 @[simp, grind =] lemma isotropicGaussian2D_self (μ : ℝ × ℝ) (σ : ℝ) :
     isotropicGaussian2D μ σ μ = 1 / (2 * Real.pi * σ ^ 2) := by simp [isotropicGaussian2D_def]
+
 /-- Peak upper bound `isotropicGaussian2D μ σ xy ≤ 1 / (2 * Real.pi * σ ^ 2)`. -/
 theorem isotropicGaussian2D_le (μ : ℝ × ℝ) (σ : ℝ) (xy : ℝ × ℝ) :
     isotropicGaussian2D μ σ xy ≤ 1 / (2 * Real.pi * σ ^ 2) := by
   rw [isotropicGaussian2D_def]
   simpa using mul_le_mul_of_nonneg_left
     (exp_neg_div_two_sq_le_one (add_nonneg (sq_nonneg _) (sq_nonneg _)) σ) (by positivity)
+
 /-- Symmetry of `isotropicGaussian2D` in its mean $\mu$ and evaluation point $xy$. -/
 theorem isotropicGaussian2D_comm (μ xy : ℝ × ℝ) (σ : ℝ) :
     isotropicGaussian2D μ σ xy = isotropicGaussian2D xy σ μ := by
   rw [isotropicGaussian2D_eq_mul, isotropicGaussian2D_eq_mul,
     isotropicGaussian1D_comm μ.1 xy.1 σ, isotropicGaussian1D_comm μ.2 xy.2 σ]
+
 lemma isotropicGaussian2D_symm_reflect (μ : ℝ × ℝ) (σ u v : ℝ) :
     isotropicGaussian2D μ σ (μ.1 - u, μ.2 - v) = isotropicGaussian2D μ σ (μ.1 + u, μ.2 + v) := by
   rw [isotropicGaussian2D_eq_mul, isotropicGaussian2D_eq_mul,
@@ -357,13 +378,16 @@ noncomputable def persistenceRampWeight (pMax p : ℝ) : ℝ :=
 
 lemma persistenceRampWeight_def (pMax p : ℝ) :
     persistenceRampWeight pMax p = if p ≤ 0 then 0 else if p < pMax then p / pMax else 1 := by rfl
+
 /-- `persistenceRampWeight` vanishes for all $p \le 0$. -/
 @[simp, grind =] lemma persistenceRampWeight_of_nonpos (pMax : ℝ) {p : ℝ} (hp : p ≤ 0) :
     persistenceRampWeight pMax p = 0 := by rw [persistenceRampWeight_def, ite_eq_left hp]
+
 /-- Evaluation of `persistenceRampWeight` on the linear ramp $(0, p_{\max})$. -/
 @[simp, grind =] lemma persistenceRampWeight_of_mem_Ioo {pMax p : ℝ} (hp0 : 0 < p)
     (hpMax : p < pMax) : persistenceRampWeight pMax p = p / pMax := by
   rw [persistenceRampWeight_def, ite_eq_right (not_le.mpr hp0), ite_eq_left hpMax]
+
 /-- Saturation of `persistenceRampWeight` at $1$ for $p \ge p_{\max}$ when $p_{\max} > 0$. -/
 @[simp, grind =] lemma persistenceRampWeight_of_le {pMax p : ℝ} (hpMax : 0 < pMax)
     (hp : pMax ≤ p) : persistenceRampWeight pMax p = 1 := by
@@ -404,6 +428,7 @@ lemma persistenceRampWeight_pos_of_pos {pMax p : ℝ} (hpMax : 0 < pMax) (hp : 0
   rcases lt_or_ge p pMax with hlt | hge
   · rw [persistenceRampWeight_of_mem_Ioo hp hlt]; exact div_pos hp hpMax
   · rw [persistenceRampWeight_of_le hpMax hge]; exact zero_lt_one
+
 /-- Monotonicity of `persistenceRampWeight pMax` when $p_{\max} > 0$. -/
 theorem monotone_persistenceRampWeight {pMax : ℝ} (hpMax : 0 < pMax) :
     Monotone (persistenceRampWeight pMax) := fun p q hpq ↦ by
@@ -412,6 +437,7 @@ theorem monotone_persistenceRampWeight {pMax : ℝ} (hpMax : 0 < pMax) :
 
 private lemma abs_max_zero_sub_le (a b : ℝ) : |max 0 a - max 0 b| ≤ |a - b| := by
   rw [max_comm 0 a, max_comm 0 b]; exact abs_max_sub_max_le_abs a b 0
+
 private lemma abs_min_one_sub_le (a b : ℝ) : |min 1 a - min 1 b| ≤ |a - b| := by
   simpa using abs_min_sub_min_le_max 1 a 1 b
 
@@ -445,6 +471,7 @@ noncomputable def persistenceSurface [Fintype ι] (σ pMax : ℝ) (D : ι → �
 lemma persistenceSurface_def [Fintype ι] (σ pMax : ℝ) (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) :
     persistenceSurface σ pMax D xy = ∑ i, persistenceRampWeight pMax ((D i).2 - (D i).1) *
       isotropicGaussian2D (birthPersistence (D i)) σ xy := by rfl
+
 @[simp, grind =] lemma persistenceSurface_of_isEmpty [Fintype ι] [IsEmpty ι] (σ pMax : ℝ)
     (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) : persistenceSurface σ pMax D xy = 0 := by
   simp [persistenceSurface_def]
@@ -454,12 +481,14 @@ theorem persistenceSurface_comp_equiv [Fintype ι] [Fintype κ] (σ pMax : ℝ)
     (D : ι → ℝ × ℝ) (e : κ ≃ ι) (xy : ℝ × ℝ) :
     persistenceSurface σ pMax (D ∘ e) xy = persistenceSurface σ pMax D xy := by
   simp only [persistenceSurface_def, Function.comp_apply]; exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
+
 /-- Additivity of `persistenceSurface` under disjoint union `Sum.elim`. -/
 theorem persistenceSurface_sumElim [Fintype ι] [Fintype κ] (σ pMax : ℝ)
     (D₁ : ι → ℝ × ℝ) (D₂ : κ → ℝ × ℝ) (xy : ℝ × ℝ) :
     persistenceSurface σ pMax (Sum.elim D₁ D₂) xy =
       persistenceSurface σ pMax D₁ xy + persistenceSurface σ pMax D₂ xy := by
   simp only [persistenceSurface_def, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
+
 /-- Unconditional diagonal invariance of `persistenceSurface` for all $\sigma, p_{\max}$. -/
 theorem persistenceSurface_sumElim_diagonal_right [Fintype ι] [Fintype κ] (σ pMax : ℝ)
     (D : ι → ℝ × ℝ) {ΔK : κ → ℝ × ℝ} (hΔ : ∀ k : κ, ΔK k ∈ Set.diagonal ℝ) (xy : ℝ × ℝ) :
@@ -469,11 +498,13 @@ theorem persistenceSurface_sumElim_diagonal_right [Fintype ι] [Fintype κ] (σ 
     have hk : (ΔK k).1 = (ΔK k).2 := hΔ k
     rw [hk, sub_self, persistenceRampWeight_of_nonpos _ le_rfl, zero_mul]
   rw [hzero, add_zero]
+
 /-- Nonnegativity of `persistenceSurface` for $\sigma > 0$ and $p_{\max} > 0$. -/
 theorem persistenceSurface_nonneg [Fintype ι] {σ pMax : ℝ} (hσ : 0 < σ) (hpMax : 0 < pMax)
     (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) : 0 ≤ persistenceSurface σ pMax D xy := by
   refine Finset.sum_nonneg fun i _ ↦ mul_nonneg ?_ (isotropicGaussian2D_pos _ hσ xy).le
   rw [persistenceRampWeight_eq_max_min hpMax]; exact le_max_left _ _
+
 /-- Strict positivity of `persistenceSurface` when $\sigma > 0$, $p_{\max} > 0$, and at least one
 point lies strictly above the diagonal. -/
 theorem persistenceSurface_pos [Fintype ι] {σ pMax : ℝ} (hσ : 0 < σ) (hpMax : 0 < pMax)
@@ -484,11 +515,13 @@ theorem persistenceSurface_pos [Fintype ι] {σ pMax : ℝ} (hσ : 0 < σ) (hpMa
     (isotropicGaussian2D_pos _ hσ xy)).trans_le (Finset.single_le_sum (fun j _ ↦ mul_nonneg
       (persistenceRampWeight_nonneg pMax ((D j).2 - (D j).1))
       (isotropicGaussian2D_pos _ hσ xy).le) (Finset.mem_univ i₀))
+
 /-- Continuity of `persistenceSurface σ pMax D` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem continuous_persistenceSurface [Fintype ι] (σ pMax : ℝ) (D : ι → ℝ × ℝ) :
     Continuous (persistenceSurface σ pMax D) :=
   continuous_finsetSum _ fun i _ ↦
     continuous_const.mul (continuous_isotropicGaussian2D (birthPersistence (D i)) σ)
+
 /-- Integrability of `persistenceSurface σ pMax D` on any compact rectangle
 `Set.Icc x₁ x₂ ×ˢ Set.Icc y₁ y₂`. -/
 theorem integrableOn_persistenceSurface_Icc_prod [Fintype ι] (σ pMax : ℝ) (D : ι → ℝ × ℝ)
@@ -496,6 +529,7 @@ theorem integrableOn_persistenceSurface_Icc_prod [Fintype ι] (σ pMax : ℝ) (D
       (Set.Icc x₁ x₂ ×ˢ Set.Icc y₁ y₂) :=
   (continuous_persistenceSurface σ pMax D).continuousOn.integrableOn_compact
     (isCompact_Icc.prod isCompact_Icc)
+
 /-- Iterated pixel-rectangle integral decomposition of `persistenceSurface` into weighted
 products of $1\mathrm{D}$ Gaussian integrals (valid for all $\sigma, p_{\max}$, in particular
 $\sigma > 0$). -/
@@ -520,12 +554,14 @@ theorem intervalIntegral_persistenceSurface [Fintype ι] (σ pMax : ℝ) (D : ι
     rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_const_mul]
   · intro i _; exact (((continuous_const.mul (continuous_isotropicGaussian1D (D i).1 σ)).mul
       continuous_const).intervalIntegrable x₁ x₂)
+
 /-- Global Lebesgue integrability of `persistenceSurface σ pMax D` on $\mathbb{R} \times \mathbb{R}$
 for $\sigma > 0$. -/
 theorem integrable_persistenceSurface [Fintype ι] {σ : ℝ} (hσ : 0 < σ) (pMax : ℝ)
     (D : ι → ℝ × ℝ) : MeasureTheory.Integrable (persistenceSurface σ pMax D) :=
   MeasureTheory.integrable_finsetSum _ fun i _ ↦
     (integrable_isotropicGaussian2D (birthPersistence (D i)) hσ).const_mul _
+
 /-- Total planar integral of `persistenceSurface σ pMax D` over $\mathbb{R} \times \mathbb{R}$ for
 $\sigma > 0$, equal to the sum of ramp weights $\sum_i w_{p_{\max}}(d_i - b_i)$. -/
 theorem integral_persistenceSurface [Fintype ι] {σ : ℝ} (hσ : 0 < σ) (pMax : ℝ)
@@ -549,18 +585,21 @@ noncomputable def persistenceSurface (σ pMax : ℝ) : PlanarDiagramSpace → (�
           isotropicGaussian2D (birthPersistence p) σ xy)
         (fun p hp ↦ by rw [hp, sub_self, persistenceRampWeight_of_nonpos _ le_rfl, zero_mul])
         ((planarBottleneckDist_eq_zero_iff_offDiagMultiset_eq R₁.2 R₂.2).mp h)
+
 /-- Evaluation of `PlanarDiagramSpace.persistenceSurface` on `ofFamily D`. -/
 @[simp, grind =] theorem persistenceSurface_ofFamily [Fintype ι] (σ pMax : ℝ)
     (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) :
     persistenceSurface σ pMax (_root_.AlgebraicTopology.PlanarDiagramSpace.ofFamily D) xy =
       PaperLib.AlgebraicTopology.persistenceSurface σ pMax D xy :=
   PaperLib.AlgebraicTopology.persistenceSurface_comp_equiv σ pMax D (Fintype.equivFin ι).symm xy
+
 /-- Nonnegativity of `PlanarDiagramSpace.persistenceSurface` for $\sigma > 0$, $p_{\max} > 0$. -/
 theorem persistenceSurface_nonneg {σ pMax : ℝ} (hσ : 0 < σ) (hpMax : 0 < pMax)
     (X : PlanarDiagramSpace) (xy : ℝ × ℝ) : 0 ≤ persistenceSurface σ pMax X xy := by
   obtain ⟨_, D, rfl⟩ := exists_ofFamily_eq X
   rw [persistenceSurface_ofFamily]
   exact PaperLib.AlgebraicTopology.persistenceSurface_nonneg hσ hpMax D xy
+
 /-- Continuity of `PlanarDiagramSpace.persistenceSurface σ pMax X` on $\mathbb{R}^2$. -/
 theorem continuous_persistenceSurface (σ pMax : ℝ) (X : PlanarDiagramSpace) :
     Continuous (persistenceSurface σ pMax X) := by
@@ -584,10 +623,12 @@ def persistenceBlockBox (τ : ℝ) (bp : ℝ × ℝ) : Set (ℝ × ℝ) :=
 lemma persistenceBlockBox_def (τ : ℝ) (bp : ℝ × ℝ) :
     persistenceBlockBox τ bp = Set.Icc (bp.1 - τ * bp.2) (bp.1 + τ * bp.2) ×ˢ
       Set.Icc (bp.2 - τ * bp.2) (bp.2 + τ * bp.2) := by rfl
+
 @[grind =] lemma mem_persistenceBlockBox_iff {τ : ℝ} {bp xy : ℝ × ℝ} :
     xy ∈ persistenceBlockBox τ bp ↔ bp.1 - τ * bp.2 ≤ xy.1 ∧ xy.1 ≤ bp.1 + τ * bp.2 ∧
       bp.2 - τ * bp.2 ≤ xy.2 ∧ xy.2 ≤ bp.2 + τ * bp.2 := by
   rw [persistenceBlockBox_def, Set.mem_prod, Set.mem_Icc, Set.mem_Icc, and_assoc]
+
 /-- Side-length formulation of `persistenceBlockBox τ bp` with $\lambda = 2\tau p$. -/
 lemma persistenceBlockBox_eq_halfWidth (τ : ℝ) (bp : ℝ × ℝ) :
     persistenceBlockBox τ bp =
@@ -595,14 +636,17 @@ lemma persistenceBlockBox_eq_halfWidth (τ : ℝ) (bp : ℝ × ℝ) :
         Set.Icc (bp.2 - (2 * τ * bp.2) / 2) (bp.2 + (2 * τ * bp.2) / 2) := by
   have hhalf : 2 * τ * bp.2 / 2 = τ * bp.2 := by ring
   rw [persistenceBlockBox_def, hhalf]
+
 @[simp, grind =] lemma persistenceBlockBox_of_snd_eq_zero (τ b : ℝ) :
     persistenceBlockBox τ (b, 0) = {(b, 0)} := by
   ext xy; simp only [mem_persistenceBlockBox_iff, mul_zero, sub_zero, add_zero,
     Set.mem_singleton_iff, Prod.ext_iff]
   exact ⟨fun ⟨h1, h2, h3, h4⟩ ↦ ⟨le_antisymm h2 h1, le_antisymm h4 h3⟩,
     fun ⟨h1, h2⟩ ↦ by rw [h1, h2]; exact ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩⟩
+
 lemma measurableSet_persistenceBlockBox (τ : ℝ) (bp : ℝ × ℝ) :
     MeasurableSet (persistenceBlockBox τ bp) := measurableSet_Icc.prod measurableSet_Icc
+
 /-- Sharp upper-half-plane containment: for `bp.2 > 0` and `τ ≥ 0`, every point of
 `persistenceBlockBox τ bp` satisfies `0 ≤ xy.2` iff `τ ≤ 1`. -/
 theorem forall_mem_persistenceBlockBox_snd_nonneg_iff {τ : ℝ} {bp : ℝ × ℝ}
@@ -616,6 +660,7 @@ theorem forall_mem_persistenceBlockBox_snd_nonneg_iff {τ : ℝ} {bp : ℝ × �
     exact (mul_le_iff_le_one_left hbp).mp (by linarith [h _ hbot])
   · intro hle xy hxy; rw [mem_persistenceBlockBox_iff] at hxy
     linarith [hxy.2.2.1, mul_le_of_le_one_left hbp.le hle]
+
 /-- Sharp open-upper-half-plane containment: for `bp.2 > 0` and `τ ≥ 0`, every point of
 `persistenceBlockBox τ bp` satisfies `0 < xy.2` iff `τ < 1`. -/
 theorem forall_mem_persistenceBlockBox_snd_pos_iff {τ : ℝ} {bp : ℝ × ℝ}
@@ -629,6 +674,7 @@ theorem forall_mem_persistenceBlockBox_snd_pos_iff {τ : ℝ} {bp : ℝ × ℝ}
     exact (mul_lt_iff_lt_one_left hbp).mp (by linarith [h _ hbot])
   · intro hlt xy hxy; rw [mem_persistenceBlockBox_iff] at hxy
     linarith [hxy.2.2.1, mul_lt_of_lt_one_left hbp hlt]
+
 /-- Any point `xy` with `0 < xy.2` lies outside `persistenceBlockBox τ (birthPersistence p)`
 whenever $p \in \mathrm{diagonal}\,\mathbb{R}$ (in particular for all $\tau \in [0, 1]$). -/
 lemma not_mem_persistenceBlockBox_birthPersistence_of_mem_diagonal (τ : ℝ)
@@ -636,28 +682,35 @@ lemma not_mem_persistenceBlockBox_birthPersistence_of_mem_diagonal (τ : ℝ)
     xy ∉ persistenceBlockBox τ (birthPersistence p) := by
   intro hmem; rw [mem_persistenceBlockBox_iff, birthPersistence_mem_diagonal_iff.mp hp] at hmem
   linarith [hmem.2.2.2]
+
 /-- For any `xy` with `xy.2 ≠ 0`, the indicator of `persistenceBlockBox τ (b, 0)` vanishes. -/
 theorem indicator_persistenceBlockBox_zero_eq_zero_of_snd_ne_zero (τ b : ℝ) {xy : ℝ × ℝ}
     (hxy : xy.2 ≠ 0) :
     (persistenceBlockBox τ (b, 0)).indicator (fun _ ↦ (1 : ℝ)) xy = 0 := by
   rw [persistenceBlockBox_of_snd_eq_zero]
   exact Set.indicator_of_notMem (fun h ↦ hxy (congrArg Prod.snd h)) _
+
 /-- Chan–Islambekov–Luchinsky–Sanders persistence block summary of a finite planar diagram. -/
 noncomputable def persistenceBlock [Fintype ι] (τ : ℝ) (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) : ℝ :=
   ∑ i, (persistenceBlockBox τ (birthPersistence (D i))).indicator (fun _ ↦ (1 : ℝ)) xy
+
 lemma persistenceBlock_def [Fintype ι] (τ : ℝ) (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) :
     persistenceBlock τ D xy = ∑ i,
       (persistenceBlockBox τ (birthPersistence (D i))).indicator (fun _ ↦ (1 : ℝ)) xy := by rfl
+
 @[simp, grind =] lemma persistenceBlock_of_isEmpty [Fintype ι] [IsEmpty ι] (τ : ℝ)
     (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) : persistenceBlock τ D xy = 0 := by simp [persistenceBlock_def]
+
 /-- Reindexing invariance of `persistenceBlock` along $e : \kappa \simeq \iota$. -/
 theorem persistenceBlock_comp_equiv [Fintype ι] [Fintype κ] (τ : ℝ) (D : ι → ℝ × ℝ)
     (e : κ ≃ ι) (xy : ℝ × ℝ) : persistenceBlock τ (D ∘ e) xy = persistenceBlock τ D xy := by
   simp only [persistenceBlock_def, Function.comp_apply]; exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
+
 lemma persistenceBlock_nonneg [Fintype ι] (τ : ℝ) (D : ι → ℝ × ℝ) (xy : ℝ × ℝ) :
     0 ≤ persistenceBlock τ D xy := by
   rw [persistenceBlock_def]
   exact Finset.sum_nonneg fun i _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
+
 /-- Additivity of `persistenceBlock` under disjoint union `Sum.elim`. -/
 theorem persistenceBlock_sumElim [Fintype ι] [Fintype κ] (τ : ℝ)
     (D₁ : ι → ℝ × ℝ) (D₂ : κ → ℝ × ℝ) (xy : ℝ × ℝ) :
@@ -854,25 +907,31 @@ noncomputable def tentTemplateKernel (center : ℝ × ℝ) (δ : ℝ) (bp : ℝ 
 lemma tentTemplateKernel_def (center : ℝ × ℝ) (δ : ℝ) (bp : ℝ × ℝ) :
     tentTemplateKernel center δ bp =
       max 0 (1 - (1 / δ) * max |bp.1 - center.1| |bp.2 - center.2|) := by rfl
+
 lemma tentTemplateKernel_eq_max_zero_dist (center : ℝ × ℝ) (δ : ℝ) (bp : ℝ × ℝ) :
     tentTemplateKernel center δ bp = max 0 (1 - (1 / δ) * dist bp center) := by
   rw [tentTemplateKernel_def, prod_dist_eq]
+
 /-- Nonnegativity of `tentTemplateKernel`. -/
 lemma tentTemplateKernel_nonneg (center : ℝ × ℝ) (δ : ℝ) (bp : ℝ × ℝ) :
     0 ≤ tentTemplateKernel center δ bp := le_max_left _ _
+
 /-- Upper bound `tentTemplateKernel center δ bp ≤ 1` for $\delta > 0$. -/
 lemma tentTemplateKernel_le_one (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) (bp : ℝ × ℝ) :
     tentTemplateKernel center δ bp ≤ 1 := by
   rw [tentTemplateKernel_eq_max_zero_dist]
   have hnonneg : 0 ≤ (1 / δ) * dist bp center := mul_nonneg (one_div_pos.mpr hδ).le dist_nonneg
   exact max_le zero_le_one (by linarith)
+
 @[simp, grind =] lemma tentTemplateKernel_self (center : ℝ × ℝ) (δ : ℝ) :
     tentTemplateKernel center δ center = 1 := by simp [tentTemplateKernel_eq_max_zero_dist]
+
 /-- Exact positivity characterization of `tentTemplateKernel` for $\delta > 0$. -/
 theorem tentTemplateKernel_pos_iff {center : ℝ × ℝ} {δ : ℝ} (hδ : 0 < δ) {bp : ℝ × ℝ} :
     0 < tentTemplateKernel center δ bp ↔ bp ∈ Metric.ball center δ := by
   rw [tentTemplateKernel_eq_max_zero_dist, lt_max_iff, lt_self_iff_false, false_or,
     Metric.mem_ball, sub_pos, one_div_mul_eq_div, div_lt_one hδ]
+
 lemma tentTemplateKernel_eq_zero_of_not_mem_closedBall {center : ℝ × ℝ} {δ : ℝ} (hδ : 0 < δ)
     {bp : ℝ × ℝ} (hbp : bp ∉ Metric.closedBall center δ) : tentTemplateKernel center δ bp = 0 := by
   rw [tentTemplateKernel_eq_max_zero_dist, max_eq_left]
@@ -880,23 +939,27 @@ lemma tentTemplateKernel_eq_zero_of_not_mem_closedBall {center : ℝ × ℝ} {δ
   have hge : 1 ≤ (1 / δ) * dist bp center := by
     rw [one_div_mul_eq_div, le_div_iff₀ hδ, one_mul]; exact hbp.le
   linarith
+
 /-- Support of `tentTemplateKernel center δ` equals `Metric.ball center δ` for $\delta > 0$. -/
 theorem support_tentTemplateKernel_eq_ball (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) :
     Function.support (tentTemplateKernel center δ) = Metric.ball center δ := by
   ext bp; rw [Function.mem_support, ← tentTemplateKernel_pos_iff hδ]
   exact ⟨fun h ↦ lt_of_le_of_ne (tentTemplateKernel_nonneg _ _ _) h.symm, fun h ↦ h.ne'⟩
+
 /-- Topological support containment `tsupport (tentTemplateKernel center δ) ⊆ closedBall center δ`
 for $\delta > 0$. -/
 theorem tsupport_tentTemplateKernel_subset_closedBall (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) :
     tsupport (tentTemplateKernel center δ) ⊆ Metric.closedBall center δ := by
   rw [tsupport, support_tentTemplateKernel_eq_ball center hδ]
   exact Metric.isClosed_closedBall.closure_subset_iff.mpr Metric.ball_subset_closedBall
+
 /-- Compact support of `tentTemplateKernel center δ` inside `Metric.closedBall center δ` for
 $\delta > 0$. -/
 theorem hasCompactSupport_tentTemplateKernel (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) :
     HasCompactSupport (tentTemplateKernel center δ) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall center δ)
     ((support_tentTemplateKernel_eq_ball center hδ).symm ▸ Metric.ball_subset_closedBall)
+
 /-- Sharp diagonal-vanishing theorem: if $0 < \delta$ and $\delta \le \mathrm{center}.2$, then
 `tentTemplateKernel center δ` vanishes identically along the $b'$-axis `(b', 0)`. -/
 theorem tentTemplateKernel_diagonal_eq_zero {center : ℝ × ℝ} {δ : ℝ} (hδ : 0 < δ)
@@ -910,6 +973,7 @@ theorem tentTemplateKernel_diagonal_eq_zero {center : ℝ × ℝ} {δ : ℝ} (h�
   have hge : 1 ≤ (1 / δ) * dist (b', (0 : ℝ)) center := by
     rw [one_div_mul_eq_div, le_div_iff₀ hδ, one_mul]; exact hdist
   linarith
+
 /-- Sharpness counterexample: when $0 < \mathrm{center}.2 < \delta$, `(center.1, 0)` evaluates
 strictly positively to `1 - center.2 / δ`. -/
 theorem tentTemplateKernel_diagonal_pos_of_lt {center : ℝ × ℝ} {δ : ℝ}
@@ -922,6 +986,7 @@ theorem tentTemplateKernel_diagonal_pos_of_lt {center : ℝ × ℝ} {δ : ℝ}
   have hpos : 0 < 1 - center.2 / δ := by rw [sub_pos, div_lt_one hδ]; exact hlt
   rw [tentTemplateKernel_eq_max_zero_dist, hdist, one_div_mul_eq_div, max_eq_right hpos.le]
   exact ⟨rfl, hpos⟩
+
 /-- Lipschitz stability of `tentTemplateKernel center δ` on birth–persistence coordinates with
 constant `Real.toNNReal (1 / δ)` for $\delta > 0$. -/
 theorem lipschitzWith_tentTemplateKernel (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) :
@@ -934,6 +999,7 @@ theorem lipschitzWith_tentTemplateKernel (center : ℝ × ℝ) {δ : ℝ} (hδ :
       -((1 / δ) * (dist bp₁ center - dist bp₂ center)) := by ring
   rw [hsub, abs_neg, abs_mul, abs_of_pos (one_div_pos.mpr hδ)]
   exact mul_le_mul_of_nonneg_left (abs_dist_sub_le bp₁ bp₂ center) (one_div_pos.mpr hδ).le
+
 /-- Continuity of `tentTemplateKernel center δ` on $\mathbb{R} \times \mathbb{R}$. -/
 theorem continuous_tentTemplateKernel (center : ℝ × ℝ) (δ : ℝ) :
     Continuous (tentTemplateKernel center δ) := by
@@ -941,6 +1007,7 @@ theorem continuous_tentTemplateKernel (center : ℝ × ℝ) (δ : ℝ) :
     funext (tentTemplateKernel_eq_max_zero_dist center δ)
   rw [heq]; exact continuous_const.max (continuous_const.sub
     (continuous_const.mul (continuous_id.dist continuous_const)))
+
 /-- Lipschitz stability of `p ↦ tentTemplateKernel center δ (birthPersistence p)` in planar
 $L^\infty$ `dist` with constant `Real.toNNReal (2 / δ)` for $\delta > 0$. -/
 theorem lipschitzWith_tentTemplateKernel_birthPersistence (center : ℝ × ℝ) {δ : ℝ} (hδ : 0 < δ) :
@@ -992,27 +1059,33 @@ theorem tentTemplateKernel_birthPersistence_lipschitz_sharp (p : ℝ) {δ ε : �
 /-- Perea–Munch–Khasawneh tent template summary $G_{(b, p), \delta}(D)$ of a finite diagram. -/
 noncomputable def tentTemplateSummary [Fintype ι] (center : ℝ × ℝ) (δ : ℝ)
     (D : ι → ℝ × ℝ) : ℝ := ∑ i, tentTemplateKernel center δ (birthPersistence (D i))
+
 lemma tentTemplateSummary_def [Fintype ι] (center : ℝ × ℝ) (δ : ℝ) (D : ι → ℝ × ℝ) :
     tentTemplateSummary center δ D =
       ∑ i, tentTemplateKernel center δ (birthPersistence (D i)) := by rfl
+
 @[simp, grind =] lemma tentTemplateSummary_of_isEmpty [Fintype ι] [IsEmpty ι] (center : ℝ × ℝ)
     (δ : ℝ) (D : ι → ℝ × ℝ) : tentTemplateSummary center δ D = 0 := by
   simp [tentTemplateSummary_def]
+
 /-- Reindexing invariance of `tentTemplateSummary` along $e : \kappa \simeq \iota$. -/
 theorem tentTemplateSummary_comp_equiv [Fintype ι] [Fintype κ] (center : ℝ × ℝ) (δ : ℝ)
     (D : ι → ℝ × ℝ) (e : κ ≃ ι) :
     tentTemplateSummary center δ (D ∘ e) = tentTemplateSummary center δ D := by
   simp only [tentTemplateSummary_def, Function.comp_apply]
   exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
+
 lemma tentTemplateSummary_nonneg [Fintype ι] (center : ℝ × ℝ) (δ : ℝ) (D : ι → ℝ × ℝ) :
     0 ≤ tentTemplateSummary center δ D :=
   Finset.sum_nonneg fun i _ ↦ tentTemplateKernel_nonneg center δ (birthPersistence (D i))
+
 /-- Additivity of `tentTemplateSummary` under disjoint union `Sum.elim`. -/
 theorem tentTemplateSummary_sumElim [Fintype ι] [Fintype κ] (center : ℝ × ℝ) (δ : ℝ)
     (D₁ : ι → ℝ × ℝ) (D₂ : κ → ℝ × ℝ) :
     tentTemplateSummary center δ (Sum.elim D₁ D₂) =
       tentTemplateSummary center δ D₁ + tentTemplateSummary center δ D₂ := by
   simp only [tentTemplateSummary_def, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
+
 /-- Diagonal invariance of `tentTemplateSummary`: when $0 < \delta$ and
 $\delta \le \mathrm{center}.2$, appending diagonal points leaves `tentTemplateSummary` unchanged. -/
 theorem tentTemplateSummary_sumElim_diagonal_right [Fintype ι] [Fintype κ]
@@ -1025,6 +1098,7 @@ theorem tentTemplateSummary_sumElim_diagonal_right [Fintype ι] [Fintype κ]
       Prod.ext rfl (birthPersistence_mem_diagonal_iff.mp (hΔ k))
     rw [hbp, tentTemplateKernel_diagonal_eq_zero hδ hcenter]
   rw [hzero, add_zero]
+
 /-- Sharpness counterexample: when $0 < \mathrm{center}.2 < \delta$, evaluating
 `tentTemplateSummary center δ` on `[(center.1, center.1)]` yields a strictly positive value. -/
 theorem tentTemplateSummary_diagonal_pos_of_lt {center : ℝ × ℝ} {δ : ℝ}
@@ -1034,6 +1108,7 @@ theorem tentTemplateSummary_diagonal_pos_of_lt {center : ℝ × ℝ} {δ : ℝ}
   have hbp : birthPersistence (center.1, center.1) = (center.1, 0) := by
     ext <;> simp [birthPersistence_def]
   rw [hbp]; exact (tentTemplateKernel_diagonal_pos_of_lt hc hlt).2
+
 /-- Common-index `(2 / δ)`-Lipschitz stability of `tentTemplateSummary center δ` in planar
 $L^\infty$ `dist` when $\delta > 0$. -/
 theorem abs_tentTemplateSummary_sub_le_sum_dist [Fintype ι] (center : ℝ × ℝ) {δ : ℝ}
@@ -1108,6 +1183,7 @@ noncomputable def tentTemplateSummary (center : ℝ × ℝ) (δ : ℝ)
             Prod.ext rfl (birthPersistence_mem_diagonal_iff.mp hp)
           rw [hbp, tentTemplateKernel_diagonal_eq_zero hδ hcenter])
         ((planarBottleneckDist_eq_zero_iff_offDiagMultiset_eq R₁.2 R₂.2).mp h)
+
 /-- Evaluation of `PlanarDiagramSpace.tentTemplateSummary` on `ofFamily D`. -/
 @[simp, grind =] theorem tentTemplateSummary_ofFamily [Fintype ι] (center : ℝ × ℝ) (δ : ℝ)
     (hδ : 0 < δ) (hcenter : δ ≤ center.2) (D : ι → ℝ × ℝ) :
@@ -1115,6 +1191,7 @@ noncomputable def tentTemplateSummary (center : ℝ × ℝ) (δ : ℝ)
         (_root_.AlgebraicTopology.PlanarDiagramSpace.ofFamily D) =
       PaperLib.AlgebraicTopology.tentTemplateSummary center δ D :=
   PaperLib.AlgebraicTopology.tentTemplateSummary_comp_equiv center δ D (Fintype.equivFin ι).symm
+
 /-- Nonnegativity of `PlanarDiagramSpace.tentTemplateSummary`. -/
 theorem tentTemplateSummary_nonneg (center : ℝ × ℝ) (δ : ℝ)
     (hδ : 0 < δ) (hcenter : δ ≤ center.2) (X : PlanarDiagramSpace) :

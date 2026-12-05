@@ -62,13 +62,16 @@ namespace Automorphic.PrimeDirichletPole
 def HasPoleOrderAtOne (F : ℝ → ℂ) (m : ℤ) (c : ℂ) : Prop :=
   c ≠ 0 ∧ Filter.Tendsto (fun σ : ℝ ↦ (((σ - 1 : ℝ) ^ m : ℝ) : ℂ) * F σ)
     (nhdsWithin 1 (Set.Ioi 1)) (nhds c)
+
 /-- Unfolding characterization of `HasPoleOrderAtOne`. -/
 @[scoped simp] theorem hasPoleOrderAtOne_iff (F : ℝ → ℂ) (m : ℤ) (c : ℂ) :
     HasPoleOrderAtOne F m c ↔ c ≠ 0 ∧
       Filter.Tendsto (fun σ : ℝ ↦ (((σ - 1 : ℝ) ^ m : ℝ) : ℂ) * F σ)
         (nhdsWithin 1 (Set.Ioi 1)) (nhds c) := Iff.rfl
+
 /-- Existential asymptotic integer pole order `m : ℤ` at `σ = 1⁺`. -/
 def HasPoleOrder (F : ℝ → ℂ) (m : ℤ) : Prop := ∃ c : ℂ, HasPoleOrderAtOne F m c
+
 /-- Unfolding characterization of `HasPoleOrder`. -/
 @[scoped simp] theorem hasPoleOrder_iff (F : ℝ → ℂ) (m : ℤ) :
     HasPoleOrder F m ↔ ∃ c : ℂ, HasPoleOrderAtOne F m c := Iff.rfl
@@ -76,20 +79,25 @@ def HasPoleOrder (F : ℝ → ℂ) (m : ℤ) : Prop := ∃ c : ℂ, HasPoleOrder
 /-- Forgetting the explicit leading coefficient yields `HasPoleOrder`. -/
 theorem HasPoleOrderAtOne.hasPoleOrder {F : ℝ → ℂ} {m : ℤ} {c : ℂ}
     (h : HasPoleOrderAtOne F m c) : HasPoleOrder F m := ⟨c, h⟩
+
 private lemma nhdsWithin_one_Ioi_neBot : Filter.NeBot (nhdsWithin (1 : ℝ) (Set.Ioi 1)) :=
   nhdsWithin_Ioi_neBot le_rfl
+
 private lemma eventually_sub_one_pos : ∀ᶠ σ : ℝ in nhdsWithin 1 (Set.Ioi 1), 0 < σ - 1 := by
   filter_upwards [self_mem_nhdsWithin] with σ hσ
   exact sub_pos.mpr hσ
+
 private lemma eventually_sub_one_ne_zero : ∀ᶠ σ : ℝ in nhdsWithin 1 (Set.Ioi 1), σ - 1 ≠ 0 := by
   filter_upwards [eventually_sub_one_pos] with σ hσ
   exact ne_of_gt hσ
+
 private lemma tendsto_sub_one_nhds_zero :
     Filter.Tendsto (fun σ : ℝ ↦ σ - 1) (nhdsWithin 1 (Set.Ioi 1)) (nhds 0) := by
   have hcont : Continuous (fun σ : ℝ ↦ σ - 1) := continuous_id.sub continuous_const
   have hlim : Filter.Tendsto (fun σ : ℝ ↦ σ - 1) (nhds 1) (nhds (1 - 1)) := hcont.tendsto 1
   rw [sub_self] at hlim
   exact tendsto_nhdsWithin_of_tendsto_nhds hlim
+
 private lemma tendsto_sub_one_zpow_zero_of_pos {k : ℤ} (hk : 0 < k) :
     Filter.Tendsto (fun σ : ℝ ↦ (((σ - 1 : ℝ) ^ k : ℝ) : ℂ))
       (nhdsWithin 1 (Set.Ioi 1)) (nhds 0) := by
@@ -107,6 +115,7 @@ private lemma tendsto_sub_one_zpow_zero_of_pos {k : ℤ} (hk : 0 < k) :
   rw [Complex.ofReal_zero] at hcomp
   refine hcomp.congr fun σ ↦ ?_
   simp only [zpow_natCast]
+
 private lemma not_lt_of_hasPoleOrderAtOne {F : ℝ → ℂ} {m₁ m₂ : ℤ} {c₁ c₂ : ℂ}
     (h₁ : HasPoleOrderAtOne F m₁ c₁) (h₂ : HasPoleOrderAtOne F m₂ c₂) : ¬ m₁ < m₂ := by
   intro hlt
@@ -176,10 +185,12 @@ theorem HasPoleOrder.congr_eventually {F₁ F₂ : ℝ → ℂ} {m : ℤ}
 theorem HasPoleOrderAtOne.const {c : ℂ} (hc : c ≠ 0) : HasPoleOrderAtOne (fun _ : ℝ ↦ c) 0 c := by
   refine ⟨hc, (tendsto_const_nhds (x := c)).congr fun _ ↦ ?_⟩
   simp only [zpow_zero, Complex.ofReal_one, one_mul]
+
 /-- Scaling by a nonzero constant preserves pole order and scales the leading coefficient. -/
 theorem HasPoleOrderAtOne.const_mul {a : ℂ} (ha : a ≠ 0) {F : ℝ → ℂ} {m : ℤ} {c : ℂ}
     (h : HasPoleOrderAtOne F m c) : HasPoleOrderAtOne (fun σ : ℝ ↦ a * F σ) m (a * c) :=
   ⟨mul_ne_zero ha h.1, (tendsto_const_nhds.mul h.2).congr fun _ ↦ by ring⟩
+
 /-- Negating a function preserves pole order and negates the leading coefficient. -/
 theorem HasPoleOrderAtOne.neg {F : ℝ → ℂ} {m : ℤ} {c : ℂ}
     (h : HasPoleOrderAtOne F m c) : HasPoleOrderAtOne (fun σ : ℝ ↦ -F σ) m (-c) :=
@@ -204,23 +215,27 @@ theorem HasPoleOrder.mul {F₁ F₂ : ℝ → ℂ} {m₁ m₂ : ℤ}
   rcases h₁ with ⟨_, hc₁⟩
   rcases h₂ with ⟨_, hc₂⟩
   exact (hc₁.mul hc₂).hasPoleOrder
+
 /-- Natural-number power law for `HasPoleOrderAtOne` (`n • m` and `c ^ n`). -/
 theorem HasPoleOrderAtOne.pow {F : ℝ → ℂ} {m : ℤ} {c : ℂ} (h : HasPoleOrderAtOne F m c) (n : ℕ) :
     HasPoleOrderAtOne (fun σ : ℝ ↦ F σ ^ n) (n • m) (c ^ n) := by
   induction n with
   | zero => simpa only [pow_zero, zero_smul] using HasPoleOrderAtOne.const (one_ne_zero (α := ℂ))
   | succ _ ih => simpa only [pow_succ, succ_nsmul] using ih.mul h
+
 /-- Pointwise inversion negates the integer pole order and inverts the leading coefficient. -/
 theorem HasPoleOrderAtOne.inv {F : ℝ → ℂ} {m : ℤ} {c : ℂ}
     (h : HasPoleOrderAtOne F m c) : HasPoleOrderAtOne (fun σ : ℝ ↦ (F σ)⁻¹) (-m) c⁻¹ := by
   refine ⟨inv_ne_zero h.1, (h.2.inv₀ h.1).congr' ?_⟩
   filter_upwards [eventually_sub_one_ne_zero] with σ _
   rw [mul_inv, zpow_neg, Complex.ofReal_inv]
+
 /-- Pointwise division subtracts integer pole orders and divides leading coefficients. -/
 theorem HasPoleOrderAtOne.div {F₁ F₂ : ℝ → ℂ} {m₁ m₂ : ℤ} {c₁ c₂ : ℂ}
     (h₁ : HasPoleOrderAtOne F₁ m₁ c₁) (h₂ : HasPoleOrderAtOne F₂ m₂ c₂) :
     HasPoleOrderAtOne (fun σ : ℝ ↦ F₁ σ / F₂ σ) (m₁ - m₂) (c₁ / c₂) := by
   simpa only [div_eq_mul_inv, sub_eq_add_neg] using h₁.mul h₂.inv
+
 /-- Integer-power (`zpow`) law for `HasPoleOrderAtOne`. -/
 theorem HasPoleOrderAtOne.zpow {F : ℝ → ℂ} {m : ℤ} {c : ℂ} (h : HasPoleOrderAtOne F m c) (e : ℤ) :
     HasPoleOrderAtOne (fun σ : ℝ ↦ F σ ^ e) (e * m) (c ^ e) := by
@@ -248,6 +263,7 @@ theorem HasPoleOrderAtOne.finset_prod {ι : Type*} (I : Finset ι)
     have ha_pole := (h a (Finset.mem_insert_self a s)).zpow (e a)
     have hs_pole := ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi)
     simpa only [Finset.prod_insert ha, Finset.sum_insert ha] using ha_pole.mul hs_pole
+
 /-- Unexponentiated finite product law for `HasPoleOrderAtOne`. -/
 theorem HasPoleOrderAtOne.finset_prod_one {ι : Type*} (I : Finset ι)
     (F : ι → ℝ → ℂ) (m : ι → ℤ) (c : ι → ℂ)
@@ -283,6 +299,7 @@ theorem HasPoleOrderAtOne.tendsto_norm_atTop_of_pos {F : ℝ → ℂ} {m : ℤ} 
   have hnhds := tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hnorm_zero hpos_norm
   refine (tendsto_inv_nhdsGT_zero.comp hnhds).congr fun _ ↦ ?_
   simp only [Function.comp_apply, inv_inv]
+
 /-- Adding an asymptotically negligible perturbation `(σ - 1)^m * G(σ) → 0` preserves pole order. -/
 theorem HasPoleOrderAtOne.add_of_tendsto_zero {F G : ℝ → ℂ} {m : ℤ} {c : ℂ}
     (hF : HasPoleOrderAtOne F m c)
@@ -293,6 +310,7 @@ theorem HasPoleOrderAtOne.add_of_tendsto_zero {F G : ℝ → ℂ} {m : ℤ} {c :
   have hsum := hF.2.add hG
   rw [add_zero] at hsum
   exact hsum.congr fun _ ↦ by ring
+
 /-- Adding `G` of strictly smaller integer pole order `m₂ < m₁` leaves `(m₁, c₁)` unchanged. -/
 theorem HasPoleOrderAtOne.add_of_lt {F G : ℝ → ℂ} {m₁ m₂ : ℤ} {c₁ c₂ : ℂ}
     (hF : HasPoleOrderAtOne F m₁ c₁) (hG : HasPoleOrderAtOne G m₂ c₂) (hlt : m₂ < m₁) :
@@ -310,6 +328,7 @@ theorem HasPoleOrderAtOne.add_of_lt {F G : ℝ → ℂ} {m₁ m₂ : ℤ} {c₁ 
 and `L(σ) → L(1)` as `σ → 1⁺`. -/
 def IsRegularNonvanishingAtOne (L : ℝ → ℂ) : Prop :=
   L 1 ≠ 0 ∧ Filter.Tendsto L (nhdsWithin 1 (Set.Ioi 1)) (nhds (L 1))
+
 /-- Unfolding characterization of `IsRegularNonvanishingAtOne`. -/
 @[scoped simp] theorem isRegularNonvanishingAtOne_iff (L : ℝ → ℂ) :
     IsRegularNonvanishingAtOne L ↔
@@ -319,6 +338,7 @@ def IsRegularNonvanishingAtOne (L : ℝ → ℂ) : Prop :=
 theorem hasPoleOrderAtOne_zero_self_iff (L : ℝ → ℂ) :
     HasPoleOrderAtOne L 0 (L 1) ↔ IsRegularNonvanishingAtOne L :=
   hasPoleOrderAtOne_zero_iff L (L 1)
+
 /-- Every regular nonvanishing local factor has pole order `0` with leading coefficient `L 1`. -/
 theorem IsRegularNonvanishingAtOne.hasPoleOrderAtOne {L : ℝ → ℂ}
     (hL : IsRegularNonvanishingAtOne L) : HasPoleOrderAtOne L 0 (L 1) :=
@@ -339,6 +359,7 @@ theorem IsRegularNonvanishingAtOne.inv {L : ℝ → ℂ}
 noncomputable def partialEulerProduct {Place : Type*}
     (F : ℝ → ℂ) (L_loc : Place → ℝ → ℂ) (S : Finset Place) (σ : ℝ) : ℂ :=
   F σ * ∏ v ∈ S, (L_loc v σ)⁻¹
+
 /-- Evaluation formula for `partialEulerProduct`. -/
 @[scoped simp] theorem partialEulerProduct_apply {Place : Type*}
     (F : ℝ → ℂ) (L_loc : Place → ℝ → ℂ) (S : Finset Place) (σ : ℝ) :
@@ -361,6 +382,7 @@ theorem partialEulerProduct_subset {Place : Type*} [DecidableEq Place]
 /-- Degree-`1` local Euler factor `(1 - α p^{-σ})⁻¹` at `p : ℕ` with Satake parameter `α : ℂ`. -/
 noncomputable def localEulerFactor (p : ℕ) (α : ℂ) (σ : ℝ) : ℂ :=
   (1 - α * (((p : ℝ) ^ (-σ) : ℝ) : ℂ))⁻¹
+
 /-- Evaluation formula for `localEulerFactor`. -/
 @[scoped simp] theorem localEulerFactor_apply (p : ℕ) (α : ℂ) (σ : ℝ) :
     localEulerFactor p α σ = (1 - α * (((p : ℝ) ^ (-σ) : ℝ) : ℂ))⁻¹ := rfl
@@ -487,6 +509,7 @@ theorem hasPoleOrder_eulerFamily_iff_of_ramified {Place : Type*} [DecidableEq Pl
 /-- Weighted prime-square Dirichlet series `∑' p, w(p) p^{-2σ}`. -/
 noncomputable def primeSquareSeries (w : Nat.Primes → ℂ) (σ : ℝ) : ℂ :=
   ∑' p : Nat.Primes, w p * ((((p : ℕ) : ℝ) ^ (-2 * σ) : ℝ) : ℂ)
+
 /-- Evaluation formula for `primeSquareSeries`. -/
 @[scoped simp] theorem primeSquareSeries_apply (w : Nat.Primes → ℂ) (σ : ℝ) :
     primeSquareSeries w σ = ∑' p : Nat.Primes, w p * ((((p : ℕ) : ℝ) ^ (-2 * σ) : ℝ) : ℂ) := rfl
@@ -494,6 +517,7 @@ noncomputable def primeSquareSeries (w : Nat.Primes → ℂ) (σ : ℝ) : ℂ :=
 /-- Weighted full geometric prime-power tail `∑' p, w(p) p^{-2σ} / (1 - p^{-σ})`. -/
 noncomputable def geometricPrimeTail (w : Nat.Primes → ℂ) (σ : ℝ) : ℂ :=
   ∑' p : Nat.Primes, w p * (((((p : ℕ) : ℝ) ^ (-2 * σ)) / (1 - ((p : ℕ) : ℝ) ^ (-σ)) : ℝ) : ℂ)
+
 /-- Evaluation formula for `geometricPrimeTail`. -/
 @[scoped simp] theorem geometricPrimeTail_apply (w : Nat.Primes → ℂ) (σ : ℝ) :
     geometricPrimeTail w σ = ∑' p : Nat.Primes,
@@ -502,6 +526,7 @@ noncomputable def geometricPrimeTail (w : Nat.Primes → ℂ) (σ : ℝ) : ℂ :
 /-- Degree-`1` prime logarithmic sum `∑'_{p ∉ S} w₁(p) p^{-σ}` omitting a finite prime set `S`. -/
 noncomputable def firstPrimeLogSum (w₁ : Nat.Primes → ℂ) (S : Finset Nat.Primes) (σ : ℝ) : ℂ :=
   ∑' p : Nat.Primes, if p ∈ S then 0 else w₁ p * ((((p : ℕ) : ℝ) ^ (-σ) : ℝ) : ℂ)
+
 /-- Evaluation formula for `firstPrimeLogSum`. -/
 @[scoped simp] theorem firstPrimeLogSum_apply
     (w₁ : Nat.Primes → ℂ) (S : Finset Nat.Primes) (σ : ℝ) :
@@ -513,6 +538,7 @@ noncomputable def higherPowerLogTail
     (a : Nat.Primes → ℕ → ℂ) (S : Finset Nat.Primes) (σ : ℝ) : ℂ :=
   ∑' p : Nat.Primes, if p ∈ S then 0 else ∑' k : ℕ,
     (a p (k + 2) / ((k + 2 : ℕ) : ℂ)) * ((((p : ℕ) : ℝ) ^ (-((k + 2 : ℕ) : ℝ) * σ) : ℝ) : ℂ)
+
 /-- Evaluation formula for `higherPowerLogTail`. -/
 @[scoped simp] theorem higherPowerLogTail_apply
     (a : Nat.Primes → ℕ → ℂ) (S : Finset Nat.Primes) (σ : ℝ) :
@@ -523,15 +549,18 @@ noncomputable def higherPowerLogTail
 /-- Complete partial Euler logarithmic series `firstPrimeLogSum + higherPowerLogTail`. -/
 noncomputable def eulerLogSeries (a : Nat.Primes → ℕ → ℂ) (S : Finset Nat.Primes) (σ : ℝ) : ℂ :=
   firstPrimeLogSum (fun p ↦ a p 1) S σ + higherPowerLogTail a S σ
+
 /-- Evaluation formula for `eulerLogSeries`. -/
 @[scoped simp] theorem eulerLogSeries_apply
     (a : Nat.Primes → ℕ → ℂ) (S : Finset Nat.Primes) (σ : ℝ) :
     eulerLogSeries a S σ = firstPrimeLogSum (fun p ↦ a p 1) S σ + higherPowerLogTail a S σ := rfl
+
 private lemma continuous_pos_rpow {X : Type*} [TopologicalSpace X] {a : ℝ} (ha : 0 < a)
     {f : X → ℝ} (hf : Continuous f) : Continuous (fun x ↦ a ^ f x) := by
   have hexp : Continuous (fun x ↦ Real.exp (Real.log a * f x)) :=
     Real.continuous_exp.comp (continuous_const.mul hf)
   exact hexp.congr fun x ↦ (Real.rpow_def_of_pos ha (f x)).symm
+
 private lemma continuous_finset_sum_c {ι : Type*} (S : Finset ι) {f : ι → ℝ → ℂ}
     (hf : ∀ i ∈ S, Continuous (f i)) : Continuous (fun σ : ℝ ↦ ∑ i ∈ S, f i σ) := by
   classical
@@ -543,6 +572,7 @@ private lemma continuous_finset_sum_c {ι : Type*} (S : Finset ι) {f : ι → �
       (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
     refine hadd.congr fun σ ↦ ?_
     rw [Finset.sum_insert ha]
+
 private lemma tendsto_finset_sum_prime_rpow_one (c : Nat.Primes → ℂ) (S : Finset Nat.Primes) :
     Filter.Tendsto (fun σ : ℝ ↦ ∑ p ∈ S, c p * ((((p : ℕ) : ℝ) ^ (-σ) : ℝ) : ℂ))
       (nhdsWithin 1 (Set.Ioi 1)) (nhds (∑ p ∈ S, c p * (((p : ℕ) : ℂ)⁻¹))) := by
@@ -568,7 +598,9 @@ theorem summable_nat_add_one_rpow_neg_three_halves :
     Real.summable_nat_rpow.mpr (by norm_num)
   refine (hbase.comp_injective (add_left_injective 1)).congr fun n ↦ ?_
   simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
+
 private def primeIndex (p : Nat.Primes) : ℕ := if (p : ℕ) = 2 then 0 else (p : ℕ) - 1
+
 private lemma primeIndex_injective : Function.Injective primeIndex := by
   intro p q hpq
   have hp2 : 2 ≤ (p : ℕ) := p.prop.two_le
@@ -579,6 +611,7 @@ private lemma primeIndex_injective : Function.Injective primeIndex := by
   · omega
   · omega
   · exact Subtype.ext (by omega)
+
 private lemma rpow_neg_three_quarters_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (h4 : b ^ (4 : ℕ) ≤ a ^ (3 : ℕ)) : a ^ (-(3 / 4 : ℝ)) ≤ b⁻¹ := by
   have hpow4 : b ^ (4 : ℕ) ≤ (a ^ (3 / 4 : ℝ)) ^ (4 : ℕ) := by
@@ -588,15 +621,18 @@ private lemma rpow_neg_three_quarters_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
   have hle := (pow_le_pow_iff_left₀ hb.le (by positivity) (by decide : 4 ≠ 0)).mp hpow4
   rw [Real.rpow_neg ha.le]
   exact inv_anti₀ hb hle
+
 private lemma two_rpow_neg_three_quarters_le : (2 : ℝ) ^ (-(3 / 4 : ℝ)) ≤ 2 / 3 := by
   have h := rpow_neg_three_quarters_le (a := 2) (b := 3 / 2) (by norm_num) (by norm_num)
     (by norm_num)
   norm_num at h ⊢
   exact h
+
 private lemma three_rpow_neg_three_quarters_le : (3 : ℝ) ^ (-(3 / 4 : ℝ)) ≤ 1 / 2 := by
   have h := rpow_neg_three_quarters_le (a := 3) (b := 2) (by norm_num) (by norm_num) (by norm_num)
   norm_num at h ⊢
   exact h
+
 private lemma prime_rpow_neg_le_two_thirds (p : Nat.Primes) {σ : ℝ} (hσ : 3 / 4 ≤ σ) :
     ((p : ℕ) : ℝ) ^ (-σ) ≤ 2 / 3 := by
   have hp2 : (2 : ℝ) ≤ ((p : ℕ) : ℝ) := by exact_mod_cast p.prop.two_le
@@ -608,8 +644,10 @@ private lemma prime_rpow_neg_le_two_thirds (p : Nat.Primes) {σ : ℝ} (hσ : 3 
     rw [Real.rpow_neg (by linarith), Real.rpow_neg (by positivity)]
     exact inv_anti₀ (Real.rpow_pos_of_pos zero_lt_two _) hbase
   exact (hstep1.trans hstep2).trans two_rpow_neg_three_quarters_le
+
 private lemma one_sub_prime_rpow_pos (p : Nat.Primes) {σ : ℝ} (hσ : 3 / 4 ≤ σ) :
     0 < 1 - ((p : ℕ) : ℝ) ^ (-σ) := by linarith [prime_rpow_neg_le_two_thirds p hσ]
+
 private lemma geometric_prime_term_le_majorant (p : Nat.Primes) {σ : ℝ} (hσ : 3 / 4 ≤ σ) :
     (((p : ℕ) : ℝ) ^ (-2 * σ)) / (1 - ((p : ℕ) : ℝ) ^ (-σ)) ≤
       2 * (((primeIndex p : ℝ) + 1) ^ (-(3 / 2 : ℝ))) := by
@@ -645,14 +683,18 @@ private lemma geometric_prime_term_le_majorant (p : Nat.Primes) {σ : ℝ} (hσ 
     have hden : 1 / 2 ≤ 1 - ((p : ℕ) : ℝ) ^ (-σ) := by
       linarith [Real.rpow_le_rpow_of_exponent_le hp1 (by linarith : -σ ≤ -(3 / 4 : ℝ))]
     linarith [div_le_div₀ (by positivity) hnum (by norm_num) hden]
+
 private lemma prime_sq_le_geometric_term (p : Nat.Primes) {σ : ℝ} (hσ : 3 / 4 ≤ σ) :
     ((p : ℕ) : ℝ) ^ (-2 * σ) ≤ (((p : ℕ) : ℝ) ^ (-2 * σ)) / (1 - ((p : ℕ) : ℝ) ^ (-σ)) := by
   have hrpos : 0 ≤ ((p : ℕ) : ℝ) ^ (-σ) := by positivity
   exact le_div_self (by positivity) (one_sub_prime_rpow_pos p hσ) (by linarith)
+
 private noncomputable def primeMajorant (p : Nat.Primes) : ℝ :=
   2 * (((primeIndex p : ℝ) + 1) ^ (-(3 / 2 : ℝ)))
+
 private lemma summable_primeMajorant : Summable primeMajorant :=
   (summable_nat_add_one_rpow_neg_three_halves.mul_left 2).comp_injective primeIndex_injective
+
 private lemma tsum_primeMajorant_le :
     (∑' p : Nat.Primes, primeMajorant p) ≤ 2 * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-(3 / 2 : ℝ))) := by
   have hcomp : Summable (fun p : Nat.Primes ↦ ((primeIndex p : ℝ) + 1) ^ (-(3 / 2 : ℝ))) :=
@@ -662,6 +704,7 @@ private lemma tsum_primeMajorant_le :
   unfold primeMajorant
   rw [tsum_mul_left]
   exact mul_le_mul_of_nonneg_left hinj (by positivity)
+
 private lemma summable_and_norm_tsum_le_of_majorant {f : Nat.Primes → ℂ} {M : ℝ}
     (hM : 0 ≤ M) (hf : ∀ p : Nat.Primes, ‖f p‖ ≤ M * primeMajorant p) :
     Summable f ∧ ‖∑' p : Nat.Primes, f p‖ ≤
@@ -677,6 +720,7 @@ private lemma summable_and_norm_tsum_le_of_majorant {f : Nat.Primes → ℂ} {M 
     _ ≤ M * (2 * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-(3 / 2 : ℝ)))) :=
         mul_le_mul_of_nonneg_left tsum_primeMajorant_le hM
     _ = 2 * M * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-(3 / 2 : ℝ))) := by ring
+
 private lemma norm_primeSquare_term_le {w : Nat.Primes → ℂ} {M σ : ℝ}
     (hM : 0 ≤ M) (hw : ∀ p : Nat.Primes, ‖w p‖ ≤ M) (hσ : 3 / 4 ≤ σ) (p : Nat.Primes) :
     ‖w p * ((((p : ℕ) : ℝ) ^ (-2 * σ) : ℝ) : ℂ)‖ ≤ M * primeMajorant p := by
@@ -696,6 +740,7 @@ theorem norm_primeSquareSeries_le {w : Nat.Primes → ℂ} {M σ : ℝ}
     (hM : 0 ≤ M) (hw : ∀ p : Nat.Primes, ‖w p‖ ≤ M) (hσ : 3 / 4 ≤ σ) :
     ‖primeSquareSeries w σ‖ ≤ 2 * M * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-(3 / 2 : ℝ))) :=
   (summable_and_norm_tsum_le_of_majorant hM (norm_primeSquare_term_le hM hw hσ)).2
+
 private lemma norm_geometricPrimeTail_term_le {w : Nat.Primes → ℂ} {M σ : ℝ}
     (hM : 0 ≤ M) (hw : ∀ p : Nat.Primes, ‖w p‖ ≤ M) (hσ : 3 / 4 ≤ σ) (p : Nat.Primes) :
     ‖w p * (((((p : ℕ) : ℝ) ^ (-2 * σ)) / (1 - ((p : ℕ) : ℝ) ^ (-σ)) : ℝ) : ℂ)‖ ≤
@@ -717,6 +762,7 @@ theorem norm_geometricPrimeTail_le {w : Nat.Primes → ℂ} {M σ : ℝ}
     (hM : 0 ≤ M) (hw : ∀ p : Nat.Primes, ‖w p‖ ≤ M) (hσ : 3 / 4 ≤ σ) :
     ‖geometricPrimeTail w σ‖ ≤ 2 * M * ∑' n : ℕ, ((n + 1 : ℝ) ^ (-(3 / 2 : ℝ))) :=
   (summable_and_norm_tsum_le_of_majorant hM (norm_geometricPrimeTail_term_le hM hw hσ)).2
+
 private lemma prime_k_plus_two_rpow_eq (p : Nat.Primes) (k : ℕ) (σ : ℝ) :
     ((p : ℕ) : ℝ) ^ (-((k + 2 : ℕ) : ℝ) * σ) =
       (((p : ℕ) : ℝ) ^ (-2 * σ)) * (((p : ℕ) : ℝ) ^ (-σ)) ^ k := by
@@ -727,6 +773,7 @@ private lemma prime_k_plus_two_rpow_eq (p : Nat.Primes) (k : ℕ) (σ : ℝ) :
   have hpow : ((p : ℕ) : ℝ) ^ ((-σ) * (k : ℝ)) = (((p : ℕ) : ℝ) ^ (-σ)) ^ k := by
     rw [Real.rpow_mul (le_of_lt hp_pos), Real.rpow_natCast]
   rw [hexp, Real.rpow_add hp_pos, hpow]
+
 private lemma inner_log_term_norm_le {a : Nat.Primes → ℕ → ℂ} {M : ℝ}
     (ha : ∀ p k, ‖a p (k + 2)‖ ≤ M) (p : Nat.Primes) (k : ℕ) (σ : ℝ) :
     ‖(a p (k + 2) / ((k + 2 : ℕ) : ℂ)) *
@@ -749,6 +796,7 @@ theorem summable_higherPowerLogTail_inner {a : Nat.Primes → ℕ → ℂ} {M σ
   have hgeom := summable_geometric_of_lt_one (by positivity) hr_lt
   exact Summable.of_norm_bounded (hgeom.mul_left (M * (((p : ℕ) : ℝ) ^ (-2 * σ))))
     (fun k ↦ inner_log_term_norm_le ha p k σ)
+
 private lemma norm_higherPowerLogTail_inner_le {a : Nat.Primes → ℕ → ℂ} {M σ : ℝ}
     (ha : ∀ p k, ‖a p (k + 2)‖ ≤ M) (hσ : 3 / 4 ≤ σ) (p : Nat.Primes) :
     ‖∑' k : ℕ, (a p (k + 2) / ((k + 2 : ℕ) : ℂ)) *
@@ -769,6 +817,7 @@ private lemma norm_higherPowerLogTail_inner_le {a : Nat.Primes → ℕ → ℂ} 
     _ = (M * (((p : ℕ) : ℝ) ^ (-2 * σ))) * ∑' k : ℕ, (((p : ℕ) : ℝ) ^ (-σ)) ^ k := tsum_mul_left
     _ = M * ((((p : ℕ) : ℝ) ^ (-2 * σ)) / (1 - ((p : ℕ) : ℝ) ^ (-σ))) := by
         rw [hgeom_has.tsum_eq, div_eq_mul_inv, mul_assoc]
+
 private lemma norm_higherPowerLogTail_outer_term_le {a : Nat.Primes → ℕ → ℂ} {M σ : ℝ}
     (hM : 0 ≤ M) (ha : ∀ p k, ‖a p (k + 2)‖ ≤ M) (S : Finset Nat.Primes) (hσ : 3 / 4 ≤ σ)
     (p : Nat.Primes) :
@@ -836,6 +885,7 @@ theorem continuousOn_higherPowerLogTail {a : Nat.Primes → ℕ → ℂ} {M : �
         exact mul_le_mul_of_nonneg_left (mul_le_mul h1 h2 (by positivity) (by positivity)) hM
   · exact Filter.Eventually.of_forall fun σ p ↦
       norm_higherPowerLogTail_outer_term_le hM ha S σ.2 p
+
 private lemma tendsto_sub_one_mul_zero_of_bounded_on_Ioi {G : ℝ → ℂ} {B : ℝ}
     (hG : ∀ σ : ℝ, 1 < σ → ‖G σ‖ ≤ B) :
     Filter.Tendsto (fun σ : ℝ ↦ ((σ - 1 : ℝ) : ℂ) * G σ)
@@ -870,6 +920,7 @@ theorem tendsto_sub_one_mul_higherPowerLogTail {a : Nat.Primes → ℕ → ℂ} 
       (nhdsWithin 1 (Set.Ioi 1)) (nhds 0) :=
   tendsto_sub_one_mul_zero_of_bounded_on_Ioi fun _ hσ ↦
     norm_higherPowerLogTail_le hM ha S (by linarith)
+
 private lemma summable_firstPrimeLogSum_term {w₁ : Nat.Primes → ℂ} {M σ : ℝ}
     (hw₁ : ∀ p : Nat.Primes, ‖w₁ p‖ ≤ M) (S : Finset Nat.Primes) (hσ : 1 < σ) :
     Summable (fun p : Nat.Primes ↦
@@ -1043,6 +1094,7 @@ theorem hasPoleOrderAtOne_sub_one_inv :
   refine ⟨one_ne_zero, (tendsto_const_nhds (x := (1 : ℂ))).congr' ?_⟩
   filter_upwards [eventually_sub_one_ne_zero] with σ hσ
   rw [zpow_one, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hσ)]
+
 /-- Existential pole order `1` for `(σ - 1)⁻¹`. -/
 theorem hasPoleOrder_sub_one_inv : HasPoleOrder (fun σ : ℝ ↦ (((σ - 1 : ℝ) : ℂ))⁻¹) 1 :=
   hasPoleOrderAtOne_sub_one_inv.hasPoleOrder
@@ -1053,6 +1105,7 @@ theorem hasPoleOrderAtOne_sub_one_zpow (k : ℤ) :
   refine ⟨one_ne_zero, (tendsto_const_nhds (x := (1 : ℂ))).congr' ?_⟩
   filter_upwards [eventually_sub_one_ne_zero] with σ hσ
   rw [← Complex.ofReal_mul, ← zpow_add₀ hσ, add_neg_cancel, zpow_zero, Complex.ofReal_one]
+
 /-- Existential pole order `k` for `(σ - 1)^{-k}`. -/
 theorem hasPoleOrder_sub_one_zpow (k : ℤ) :
     HasPoleOrder (fun σ : ℝ ↦ (((σ - 1 : ℝ) ^ (-k) : ℝ) : ℂ)) k :=
@@ -1068,9 +1121,11 @@ theorem hasPoleOrderAtOne_sub_one_sq :
     dsimp only
     rw [neg_neg, show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, Complex.ofReal_pow]
   exact (HasPoleOrderAtOne.congr_eventually hcongr).mp hp
+
 /-- Existential pole order `-2` for `(σ - 1)^2`. -/
 theorem hasPoleOrder_sub_one_sq : HasPoleOrder (fun σ : ℝ ↦ (((σ - 1 : ℝ) : ℂ)) ^ 2) (-2) :=
   hasPoleOrderAtOne_sub_one_sq.hasPoleOrder
+
 /-- Every nonzero constant function satisfies `IsRegularNonvanishingAtOne`. -/
 theorem isRegularNonvanishingAtOne_const {c : ℂ} (hc : c ≠ 0) :
     IsRegularNonvanishingAtOne (fun _ : ℝ ↦ c) := ⟨hc, tendsto_const_nhds⟩
@@ -1080,6 +1135,7 @@ theorem isRegularNonvanishingAtOne_ofReal_id :
     IsRegularNonvanishingAtOne (fun σ : ℝ ↦ (σ : ℂ)) :=
   ⟨Complex.ofReal_ne_zero.mpr one_ne_zero,
     tendsto_nhdsWithin_of_tendsto_nhds (Complex.continuous_ofReal.tendsto 1)⟩
+
 /-- Every degree-`1` local Euler factor `(1 - α p^{-σ})⁻¹` with `p ≥ 1` and `α ≠ p` satisfies
 `IsRegularNonvanishingAtOne`. -/
 theorem isRegularNonvanishingAtOne_localEulerFactor {p : ℕ} (hp : 1 ≤ p) {α : ℂ}
@@ -1097,6 +1153,7 @@ theorem isRegularNonvanishingAtOne_localEulerFactor {p : ℕ} (hp : 1 ≤ p) {α
       (Complex.continuous_ofReal.comp (continuous_pos_rpow hp_pos continuous_id.neg)))
   exact ⟨inv_ne_zero hden_ne,
     (tendsto_nhdsWithin_of_tendsto_nhds (hcont_den.tendsto 1)).inv₀ hden_ne⟩
+
 /-- Every degree-`1` local Euler factor `(1 - α p^{-σ})⁻¹` with `p ≥ 1` and `‖α‖ < p` satisfies
 `IsRegularNonvanishingAtOne`. -/
 theorem isRegularNonvanishingAtOne_localEulerFactor_of_norm_lt {p : ℕ} (hp : 1 ≤ p) {α : ℂ}
@@ -1119,6 +1176,7 @@ theorem hasPoleOrderAtOne_riemannZeta :
       exact fun heq ↦ ne_of_gt hσ (Complex.ofReal_inj.mp (heq.trans Complex.ofReal_one.symm))
   refine (riemannZeta_residue_one.comp hmap).congr fun σ ↦ ?_
   simp only [Function.comp_apply, zpow_one, Complex.ofReal_sub, Complex.ofReal_one]
+
 /-- Existential pole order `1` for `riemannZeta` on `(1, ∞)`. -/
 theorem hasPoleOrder_riemannZeta : HasPoleOrder (fun σ : ℝ ↦ riemannZeta (σ : ℂ)) 1 :=
   hasPoleOrderAtOne_riemannZeta.hasPoleOrder
@@ -1154,6 +1212,7 @@ theorem hasPoleOrderAtOne_partialRiemannZeta (S : Finset Nat.Primes) :
     refine isRegularNonvanishingAtOne_localEulerFactor_of_norm_lt (by omega) ?_
     rw [norm_one]
     exact_mod_cast p.prop.one_lt
+
 /-- Existential pole order `1` for every partial Riemann zeta function omitting `S`. -/
 theorem hasPoleOrder_partialRiemannZeta (S : Finset Nat.Primes) :
     HasPoleOrder
@@ -1186,6 +1245,7 @@ theorem not_isRegularNonvanishingAtOne_sub_one :
 /-- Bad dyadic Euler factor `L_2^{\mathrm{bad}}(σ) = (1 - 2^{1 - σ})⁻¹` vanishing in the
 denominator at `σ = 1`. -/
 noncomputable def badDyadicFactor (σ : ℝ) : ℂ := ((1 : ℂ) - (((2 : ℝ) ^ (1 - σ) : ℝ) : ℂ))⁻¹
+
 /-- Evaluation formula for `badDyadicFactor`. -/
 @[scoped simp] theorem badDyadicFactor_apply (σ : ℝ) :
     badDyadicFactor σ = ((1 : ℂ) - (((2 : ℝ) ^ (1 - σ) : ℝ) : ℂ))⁻¹ := rfl
@@ -1233,6 +1293,7 @@ theorem hasPoleOrderAtOne_badDyadicFactor :
     g, zpow_one]
   push_cast
   ring
+
 /-- Existential pole order `1` for `badDyadicFactor`. -/
 theorem hasPoleOrder_badDyadicFactor : HasPoleOrder badDyadicFactor 1 :=
   hasPoleOrderAtOne_badDyadicFactor.hasPoleOrder
@@ -1253,6 +1314,7 @@ theorem not_hasPoleOrder_mul_badDyadicFactor_self {F : ℝ → ℂ} {m : ℤ}
 
 /-- Continuous local inverse factor `1 - 2^{1 - σ}` vanishing at `σ = 1`. -/
 noncomputable def vanishingDyadicInvFactor (σ : ℝ) : ℂ := (1 : ℂ) - (((2 : ℝ) ^ (1 - σ) : ℝ) : ℂ)
+
 /-- Evaluation formula for `vanishingDyadicInvFactor`. -/
 @[scoped simp] theorem vanishingDyadicInvFactor_apply (σ : ℝ) :
     vanishingDyadicInvFactor σ = (1 : ℂ) - (((2 : ℝ) ^ (1 - σ) : ℝ) : ℂ) := rfl

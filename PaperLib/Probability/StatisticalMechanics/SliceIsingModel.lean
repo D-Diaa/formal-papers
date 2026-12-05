@@ -32,18 +32,23 @@ variable {α : Type*}
 
 /-- Exponential Gibbs weight $w_\beta(x) = \exp(\beta f(x))$. -/
 def gibbsExpWeight (β : ℝ) (f : α → ℝ) (x : α) : ℝ := Real.exp (β * f x)
+
 /-- Definitional unfolding of `gibbsExpWeight`. -/
 theorem gibbsExpWeight_def (β : ℝ) (f : α → ℝ) :
     gibbsExpWeight β f = fun x ↦ Real.exp (β * f x) := by rfl
+
 /-- Pointwise evaluation of `gibbsExpWeight`. -/
 @[simp, grind =] theorem gibbsExpWeight_apply (β : ℝ) (f : α → ℝ) (x : α) :
     gibbsExpWeight β f x = Real.exp (β * f x) := by rfl
+
 /-- Every exponential Gibbs weight is strictly positive. -/
 theorem gibbsExpWeight_pos (β : ℝ) (f : α → ℝ) (x : α) :
     0 < gibbsExpWeight β f x := Real.exp_pos _
+
 /-- At inverse temperature `β = 0`, every exponential Gibbs weight equals `1`. -/
 @[grind =] theorem gibbsExpWeight_zero (f : α → ℝ) (x : α) :
     gibbsExpWeight 0 f x = 1 := by simp [gibbsExpWeight_apply]
+
 /-- Shifting `f` by `c` scales `gibbsExpWeight` by `Real.exp (β * c)`. -/
 theorem gibbsExpWeight_add_const (β : ℝ) (f : α → ℝ) (c : ℝ) (x : α) :
     gibbsExpWeight β (fun y ↦ f y + c) x = gibbsExpWeight β f x * Real.exp (β * c) := by
@@ -51,16 +56,20 @@ theorem gibbsExpWeight_add_const (β : ℝ) (f : α → ℝ) (c : ℝ) (x : α) 
 
 /-- Finite-space exponential partition function $Z_\alpha(\beta, f) = \sum_x \exp(\beta f(x))$. -/
 def gibbsExpPartition [Fintype α] (β : ℝ) (f : α → ℝ) : ℝ := ∑ x : α, gibbsExpWeight β f x
+
 /-- Definitional unfolding of `gibbsExpPartition`. -/
 theorem gibbsExpPartition_def [Fintype α] (β : ℝ) (f : α → ℝ) :
     gibbsExpPartition β f = ∑ x : α, gibbsExpWeight β f x := by rfl
+
 /-- On any nonempty finite type, `gibbsExpPartition β f` is strictly positive. -/
 theorem gibbsExpPartition_pos [Fintype α] [Nonempty α] (β : ℝ) (f : α → ℝ) :
     0 < gibbsExpPartition β f :=
   Finset.sum_pos (fun x _ ↦ gibbsExpWeight_pos β f x) Finset.univ_nonempty
+
 /-- At inverse temperature `β = 0`, `gibbsExpPartition 0 f` equals `Fintype.card α`. -/
 @[simp, grind =] theorem gibbsExpPartition_zero [Fintype α] (f : α → ℝ) :
     gibbsExpPartition 0 f = Fintype.card α := by simp [gibbsExpPartition_def]
+
 /-- Shifting `f` by `c` scales `gibbsExpPartition` by `Real.exp (β * c)`. -/
 theorem gibbsExpPartition_add_const [Fintype α] (β : ℝ) (f : α → ℝ) (c : ℝ) :
     gibbsExpPartition β (fun y ↦ f y + c) = gibbsExpPartition β f * Real.exp (β * c) := by
@@ -69,14 +78,17 @@ theorem gibbsExpPartition_add_const [Fintype α] (β : ℝ) (f : α → ℝ) (c 
 /-- Normalized exponential Gibbs probability measure on a finite measurable space. -/
 def gibbsExpMeasure [Fintype α] [MeasurableSpace α] (β : ℝ) (f : α → ℝ) :
     Measure α := latticeGibbsMeasure (gibbsExpWeight β f)
+
 /-- Definitional unfolding of `gibbsExpMeasure`. -/
 theorem gibbsExpMeasure_def [Fintype α] [MeasurableSpace α] (β : ℝ) (f : α → ℝ) :
     gibbsExpMeasure β f = latticeGibbsMeasure (gibbsExpWeight β f) := by rfl
+
 /-- `gibbsExpMeasure β f` is a probability measure on any nonempty finite measurable space. -/
 instance instIsProbabilityMeasureGibbsExpMeasure [Fintype α] [Nonempty α] [MeasurableSpace α]
     (β : ℝ) (f : α → ℝ) : IsProbabilityMeasure (gibbsExpMeasure β f) :=
   isProbabilityMeasure_latticeGibbsMeasure
     (fun x ↦ (gibbsExpWeight_pos β f x).le) (gibbsExpPartition_pos β f)
+
 /-- Real-valued event probability under `gibbsExpMeasure β f`. -/
 theorem gibbsExpMeasure_real_apply [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (β : ℝ) (f : α → ℝ) (s : Set α) :
@@ -84,6 +96,7 @@ theorem gibbsExpMeasure_real_apply [Fintype α] [MeasurableSpace α]
       (∑ x : α, s.indicator (gibbsExpWeight β f) x) / gibbsExpPartition β f := by
   rw [gibbsExpMeasure_def,
     latticeGibbsMeasure_real_apply (fun x ↦ (gibbsExpWeight_pos β f x).le), gibbsExpPartition_def]
+
 /-- Real singleton mass `(gibbsExpMeasure β f).real {x} = gibbsExpWeight β f x / Z`. -/
 @[simp, grind =] theorem gibbsExpMeasure_real_singleton [Fintype α]
     [MeasurableSpace α] [MeasurableSingletonClass α] (β : ℝ) (f : α → ℝ) (x : α) :
@@ -92,6 +105,7 @@ theorem gibbsExpMeasure_real_apply [Fintype α] [MeasurableSpace α]
   · simp
   · intro y _ hyx; simp [hyx]
   · intro hx; exact absurd (Finset.mem_univ x) hx
+
 /-- `ℝ≥0∞`-valued singleton mass under `gibbsExpMeasure β f`. -/
 @[simp, grind =] theorem gibbsExpMeasure_singleton [Fintype α]
     [MeasurableSpace α] [MeasurableSingletonClass α] (β : ℝ) (f : α → ℝ) (x : α) :
@@ -99,6 +113,7 @@ theorem gibbsExpMeasure_real_apply [Fintype α] [MeasurableSpace α]
   let _ : Nonempty α := ⟨x⟩
   have hreal := gibbsExpMeasure_real_singleton β f x
   rw [measureReal_def] at hreal; rw [← hreal, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+
 /-- Bochner expectation of an observable `g : α → ℝ` under `gibbsExpMeasure β f`. -/
 theorem integral_gibbsExpMeasure [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (β : ℝ) (f : α → ℝ) (g : α → ℝ) :
@@ -106,6 +121,7 @@ theorem integral_gibbsExpMeasure [Fintype α] [MeasurableSpace α]
       (∑ x : α, gibbsExpWeight β f x * g x) / gibbsExpPartition β f := by
   rw [gibbsExpMeasure_def, integral_latticeGibbsMeasure (fun x ↦ (gibbsExpWeight_pos β f x).le),
     gibbsExpPartition_def]
+
 /-- Adding a constant `c` to `f` leaves `gibbsExpMeasure β f` unchanged. -/
 theorem gibbsExpMeasure_add_const [Fintype α] [MeasurableSpace α]
     (β : ℝ) (f : α → ℝ) (c : ℝ) : gibbsExpMeasure β (fun x ↦ f x + c) = gibbsExpMeasure β f := by
@@ -159,6 +175,7 @@ section SliceGibbsMeasures
 theorem nonempty_bernoulliSlice_of_le {d k : ℕ} (hk : k ≤ d) :
     Nonempty {x : Fin d → Bool // x ∈ bernoulliSlice d k} :=
   (nonempty_sliceSubset_of_le (by simpa using hk)).map (sliceSubsetEquivBernoulliSlice d k)
+
 /-- `{x : Fin d → Bool // x ∈ boundedBernoulliSlice d k}` is always nonempty via `fun _ ↦ false`. -/
 instance instNonemptyBoundedBernoulliSlice (d k : ℕ) :
     Nonempty {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k} := ⟨⟨fun _ ↦ false, by simp⟩⟩
@@ -166,16 +183,19 @@ instance instNonemptyBoundedBernoulliSlice (d k : ℕ) :
 /-- Exponential partition function on `bernoulliSlice d k`. -/
 def bernoulliSlicePartition (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) : ℝ :=
   gibbsExpPartition β (fun x : {x : Fin d → Bool // x ∈ bernoulliSlice d k} ↦ f x.1)
+
 /-- Definitional unfolding of `bernoulliSlicePartition`. -/
 theorem bernoulliSlicePartition_def (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     bernoulliSlicePartition d k β f =
       gibbsExpPartition β (fun x : {x : Fin d → Bool // x ∈ bernoulliSlice d k} ↦ f x.1) := by
   rfl
+
 /-- Explicit `Finset.sum` expansion of `bernoulliSlicePartition` over `bernoulliSlice d k`. -/
 theorem bernoulliSlicePartition_eq_sum (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     bernoulliSlicePartition d k β f = ∑ x ∈ bernoulliSlice d k, gibbsExpWeight β f x := by
   rw [bernoulliSlicePartition_def, gibbsExpPartition_def]
   exact Finset.sum_coe_sort (bernoulliSlice d k) (gibbsExpWeight β f)
+
 /-- When `k ≤ d`, `bernoulliSlicePartition d k β f` is strictly positive. -/
 theorem bernoulliSlicePartition_pos {d k : ℕ} (hk : k ≤ d) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     0 < bernoulliSlicePartition d k β f := by
@@ -185,19 +205,23 @@ theorem bernoulliSlicePartition_pos {d k : ℕ} (hk : k ≤ d) (β : ℝ) (f : (
 def bernoulliSliceGibbsMeasure (d k : ℕ) (_hk : k ≤ d) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     Measure {x : Fin d → Bool // x ∈ bernoulliSlice d k} :=
   gibbsExpMeasure β (fun x ↦ f x.1)
+
 /-- Definitional unfolding of `bernoulliSliceGibbsMeasure`. -/
 theorem bernoulliSliceGibbsMeasure_def (d k : ℕ) (_hk : k ≤ d) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     bernoulliSliceGibbsMeasure d k _hk β f = gibbsExpMeasure β (fun x ↦ f x.1) := by rfl
+
 /-- `bernoulliSliceGibbsMeasure` is a probability measure whenever `k ≤ d`. -/
 instance instIsProbabilityMeasureBernoulliSliceGibbsMeasure (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) : IsProbabilityMeasure (bernoulliSliceGibbsMeasure d k hk β f) := by
   let _ := nonempty_bernoulliSlice_of_le hk; rw [bernoulliSliceGibbsMeasure_def]; infer_instance
+
 /-- Real singleton mass under `bernoulliSliceGibbsMeasure`. -/
 @[simp, grind =] theorem bernoulliSliceGibbsMeasure_real_singleton (d k : ℕ) (_hk : k ≤ d) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (x : {x : Fin d → Bool // x ∈ bernoulliSlice d k}) :
     (bernoulliSliceGibbsMeasure d k _hk β f).real {x} =
       gibbsExpWeight β f x.1 / bernoulliSlicePartition d k β f := by
   rw [bernoulliSliceGibbsMeasure_def, gibbsExpMeasure_real_singleton]; rfl
+
 /-- `ℝ≥0∞` singleton mass under `bernoulliSliceGibbsMeasure`. -/
 @[simp, grind =] theorem bernoulliSliceGibbsMeasure_singleton (d k : ℕ) (_hk : k ≤ d) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (x : {x : Fin d → Bool // x ∈ bernoulliSlice d k}) :
@@ -205,6 +229,7 @@ instance instIsProbabilityMeasureBernoulliSliceGibbsMeasure (d k : ℕ) (hk : k 
       ENNReal.ofReal (gibbsExpWeight β f x.1 / bernoulliSlicePartition d k β f) := by
   let _ : Nonempty {y : Fin d → Bool // y ∈ bernoulliSlice d k} := ⟨x⟩
   rw [bernoulliSliceGibbsMeasure_def, gibbsExpMeasure_singleton]; rfl
+
 /-- Adding a constant `c` to `f` leaves `bernoulliSliceGibbsMeasure` unchanged. -/
 theorem bernoulliSliceGibbsMeasure_add_const (d k : ℕ) (_hk : k ≤ d) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (c : ℝ) :
@@ -215,17 +240,20 @@ theorem bernoulliSliceGibbsMeasure_add_const (d k : ℕ) (_hk : k ≤ d) (β : �
 /-- Exponential partition function on `boundedBernoulliSlice d k`. -/
 def boundedBernoulliSlicePartition (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) : ℝ :=
   gibbsExpPartition β (fun x : {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k} ↦ f x.1)
+
 /-- Definitional unfolding of `boundedBernoulliSlicePartition`. -/
 theorem boundedBernoulliSlicePartition_def (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     boundedBernoulliSlicePartition d k β f =
       gibbsExpPartition β (fun x : {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k} ↦ f x.1) :=
   by rfl
+
 /-- Explicit `Finset.sum` expansion of `boundedBernoulliSlicePartition`. -/
 theorem boundedBernoulliSlicePartition_eq_sum (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     boundedBernoulliSlicePartition d k β f =
       ∑ x ∈ boundedBernoulliSlice d k, gibbsExpWeight β f x := by
   rw [boundedBernoulliSlicePartition_def, gibbsExpPartition_def]
   exact Finset.sum_coe_sort (boundedBernoulliSlice d k) (gibbsExpWeight β f)
+
 /-- `boundedBernoulliSlicePartition d k β f` is unconditionally strictly positive. -/
 theorem boundedBernoulliSlicePartition_pos (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     0 < boundedBernoulliSlicePartition d k β f := gibbsExpPartition_pos β _
@@ -234,26 +262,31 @@ theorem boundedBernoulliSlicePartition_pos (d k : ℕ) (β : ℝ) (f : (Fin d �
 def boundedBernoulliSliceGibbsMeasure (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     Measure {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k} :=
   gibbsExpMeasure β (fun x ↦ f x.1)
+
 /-- Definitional unfolding of `boundedBernoulliSliceGibbsMeasure`. -/
 theorem boundedBernoulliSliceGibbsMeasure_def (d k : ℕ) (β : ℝ) (f : (Fin d → Bool) → ℝ) :
     boundedBernoulliSliceGibbsMeasure d k β f = gibbsExpMeasure β (fun x ↦ f x.1) := by rfl
+
 /-- `boundedBernoulliSliceGibbsMeasure` is unconditionally a probability measure. -/
 instance instIsProbabilityMeasureBoundedBernoulliSliceGibbsMeasure (d k : ℕ) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) :
     IsProbabilityMeasure (boundedBernoulliSliceGibbsMeasure d k β f) := by
   rw [boundedBernoulliSliceGibbsMeasure_def]; infer_instance
+
 /-- Real singleton mass under `boundedBernoulliSliceGibbsMeasure`. -/
 @[simp, grind =] theorem boundedBernoulliSliceGibbsMeasure_real_singleton (d k : ℕ) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (x : {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k}) :
     (boundedBernoulliSliceGibbsMeasure d k β f).real {x} =
       gibbsExpWeight β f x.1 / boundedBernoulliSlicePartition d k β f := by
   rw [boundedBernoulliSliceGibbsMeasure_def, gibbsExpMeasure_real_singleton]; rfl
+
 /-- `ℝ≥0∞` singleton mass under `boundedBernoulliSliceGibbsMeasure`. -/
 @[simp, grind =] theorem boundedBernoulliSliceGibbsMeasure_singleton (d k : ℕ) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (x : {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k}) :
     boundedBernoulliSliceGibbsMeasure d k β f {x} =
       ENNReal.ofReal (gibbsExpWeight β f x.1 / boundedBernoulliSlicePartition d k β f) := by
   rw [boundedBernoulliSliceGibbsMeasure_def, gibbsExpMeasure_singleton]; rfl
+
 /-- Adding a constant `c` to `f` leaves `boundedBernoulliSliceGibbsMeasure` unchanged. -/
 theorem boundedBernoulliSliceGibbsMeasure_add_const (d k : ℕ) (β : ℝ)
     (f : (Fin d → Bool) → ℝ) (c : ℝ) :
@@ -265,15 +298,18 @@ theorem boundedBernoulliSliceGibbsMeasure_add_const (d k : ℕ) (β : ℝ)
 def sliceSubsetGibbsMeasure {U : Type*} [Fintype U] (k : ℕ)
     (_hk : k ≤ Fintype.card U) (β : ℝ) (f : Finset U → ℝ) : Measure (SliceSubset U k) :=
   gibbsExpMeasure β (fun S ↦ f S.1)
+
 /-- Definitional unfolding of `sliceSubsetGibbsMeasure`. -/
 theorem sliceSubsetGibbsMeasure_def {U : Type*} [Fintype U] (k : ℕ)
     (_hk : k ≤ Fintype.card U) (β : ℝ) (f : Finset U → ℝ) :
     sliceSubsetGibbsMeasure k _hk β f = gibbsExpMeasure β (fun S ↦ f S.1) := by rfl
+
 /-- `sliceSubsetGibbsMeasure` is a probability measure whenever `k ≤ Fintype.card U`. -/
 instance instIsProbabilityMeasureSliceSubsetGibbsMeasure {U : Type*} [Fintype U]
     (k : ℕ) (hk : k ≤ Fintype.card U) (β : ℝ) (f : Finset U → ℝ) :
     IsProbabilityMeasure (sliceSubsetGibbsMeasure k hk β f) := by
   let _ := nonempty_sliceSubset_of_le hk; rw [sliceSubsetGibbsMeasure_def]; infer_instance
+
 /-- Real singleton mass under `sliceSubsetGibbsMeasure`. -/
 @[simp, grind =] theorem sliceSubsetGibbsMeasure_real_singleton {U : Type*} [Fintype U]
     (k : ℕ) (_hk : k ≤ Fintype.card U) (β : ℝ) (f : Finset U → ℝ)
@@ -281,6 +317,7 @@ instance instIsProbabilityMeasureSliceSubsetGibbsMeasure {U : Type*} [Fintype U]
     (sliceSubsetGibbsMeasure k _hk β f).real {S} =
       gibbsExpWeight β f S.1 / gibbsExpPartition β (fun T : SliceSubset U k ↦ f T.1) := by
   rw [sliceSubsetGibbsMeasure_def, gibbsExpMeasure_real_singleton]; rfl
+
 /-- `ℝ≥0∞` singleton mass under `sliceSubsetGibbsMeasure`. -/
 @[simp, grind =] theorem sliceSubsetGibbsMeasure_singleton {U : Type*} [Fintype U]
     (k : ℕ) (_hk : k ≤ Fintype.card U) (β : ℝ) (f : Finset U → ℝ) (S : SliceSubset U k) :
@@ -400,12 +437,15 @@ section SliceIsingModels
 /-- Negated Ising Hamiltonian $-H_{J, h}(\omega)$. -/
 def isingNegHamiltonian {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
     (ω : V → Bool) : ℝ := -isingHamiltonian J h ω
+
 /-- Definitional unfolding of `isingNegHamiltonian`. -/
 theorem isingNegHamiltonian_def {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ) :
     isingNegHamiltonian J h = fun ω ↦ -isingHamiltonian J h ω := by rfl
+
 /-- Pointwise evaluation of `isingNegHamiltonian`. -/
 @[simp, grind =] theorem isingNegHamiltonian_apply {V : Type*} [Fintype V] (J : Matrix V V ℝ)
     (h : V → ℝ) (ω : V → Bool) : isingNegHamiltonian J h ω = -isingHamiltonian J h ω := by rfl
+
 /-- Explicit quadratic-plus-linear expansion of `isingNegHamiltonian`. -/
 theorem isingNegHamiltonian_eq {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
     (ω : V → Bool) :
@@ -413,15 +453,18 @@ theorem isingNegHamiltonian_eq {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h :
       (1 / 2 : ℝ) * (∑ i : V, ∑ j : V, J i j * isingSpin (ω i) * isingSpin (ω j)) +
         ∑ i : V, h i * isingSpin (ω i) := by
   rw [isingNegHamiltonian_apply, isingHamiltonian_def]; ring
+
 /-- At zero field `h = 0`, `isingNegHamiltonian J 0` coincides with `skMatrixHamiltonian J`. -/
 theorem isingNegHamiltonian_zero_field {V : Type*} [Fintype V] (J : Matrix V V ℝ)
     (ω : V → Bool) : isingNegHamiltonian J 0 ω = skMatrixHamiltonian J ω := by
   rw [isingNegHamiltonian_apply, skMatrixHamiltonian_eq_neg_isingHamiltonian]
+
 /-- `gibbsExpWeight β (isingNegHamiltonian J h)` coincides with `isingBoltzmannWeight β J h`. -/
 theorem gibbsExpWeight_isingNegHamiltonian {V : Type*} [Fintype V] (β : ℝ)
     (J : Matrix V V ℝ) (h : V → ℝ) (ω : V → Bool) :
     gibbsExpWeight β (isingNegHamiltonian J h) ω = isingBoltzmannWeight β J h ω := by
   rw [gibbsExpWeight_apply, isingBoltzmannWeight_def, isingNegHamiltonian_apply, mul_neg, neg_mul]
+
 /-- `gibbsExpMeasure β (isingNegHamiltonian J h)` coincides with `isingGibbsMeasure β J h`. -/
 theorem gibbsExpMeasure_isingNegHamiltonian {V : Type*} [Fintype V] [DecidableEq V] (β : ℝ)
     (J : Matrix V V ℝ) (h : V → ℝ) :
@@ -440,16 +483,19 @@ def isingSliceGibbsMeasure (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
     Measure {x : Fin d → Bool // x ∈ bernoulliSlice d k} :=
   bernoulliSliceGibbsMeasure d k hk β (isingNegHamiltonian J h)
+
 /-- Definitional unfolding of `isingSliceGibbsMeasure`. -/
 theorem isingSliceGibbsMeasure_def (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
     isingSliceGibbsMeasure d k hk β J h =
       bernoulliSliceGibbsMeasure d k hk β (isingNegHamiltonian J h) := by rfl
+
 /-- `isingSliceGibbsMeasure` is a probability measure whenever `k ≤ d`. -/
 instance instIsProbabilityMeasureIsingSliceGibbsMeasure (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
     IsProbabilityMeasure (isingSliceGibbsMeasure d k hk β J h) := by
   rw [isingSliceGibbsMeasure_def]; infer_instance
+
 /-- Real singleton mass under `isingSliceGibbsMeasure`. -/
 @[simp, grind =] theorem isingSliceGibbsMeasure_real_singleton (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ)
@@ -458,6 +504,7 @@ instance instIsProbabilityMeasureIsingSliceGibbsMeasure (d k : ℕ) (hk : k ≤ 
       isingBoltzmannWeight β J h x.1 / bernoulliSlicePartition d k β (isingNegHamiltonian J h) := by
   rw [isingSliceGibbsMeasure_def, bernoulliSliceGibbsMeasure_real_singleton,
     gibbsExpWeight_isingNegHamiltonian]
+
 /-- `ℝ≥0∞` singleton mass under `isingSliceGibbsMeasure`. -/
 @[simp, grind =] theorem isingSliceGibbsMeasure_singleton (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ)
@@ -472,12 +519,14 @@ instance instIsProbabilityMeasureIsingSliceGibbsMeasure (d k : ℕ) (hk : k ≤ 
 def isingSliceSubsetGibbsMeasure (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) : Measure (SliceSubset (Fin d) k) :=
   sliceSubsetGibbsMeasure k (by simpa using hk) β (fun S ↦ isingNegHamiltonian J h (finsetToBool S))
+
 /-- Definitional unfolding of `isingSliceSubsetGibbsMeasure`. -/
 theorem isingSliceSubsetGibbsMeasure_def (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
     isingSliceSubsetGibbsMeasure d k hk β J h =
       sliceSubsetGibbsMeasure k (by simpa using hk) β
         (fun S ↦ isingNegHamiltonian J h (finsetToBool S)) := by rfl
+
 /-- `isingSliceSubsetGibbsMeasure` is a probability measure whenever `k ≤ d`. -/
 instance instIsProbabilityMeasureIsingSliceSubsetGibbsMeasure (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
@@ -500,6 +549,7 @@ private lemma sliceSubsetPartition_ising_eq (d k : ℕ) (β : ℝ) (J : Matrix (
         bernoulliSlicePartition d k β (isingNegHamiltonian J h) := by
   rw [isingSliceSubsetGibbsMeasure_def, sliceSubsetGibbsMeasure_real_singleton,
     sliceSubsetPartition_ising_eq]; simp [isingBoltzmannWeight_def]
+
 /-- `ℝ≥0∞` singleton mass under `isingSliceSubsetGibbsMeasure`. -/
 @[simp, grind =] theorem isingSliceSubsetGibbsMeasure_singleton (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) (S : SliceSubset (Fin d) k) :
@@ -508,6 +558,7 @@ private lemma sliceSubsetPartition_ising_eq (d k : ℕ) (β : ℝ) (J : Matrix (
         bernoulliSlicePartition d k β (isingNegHamiltonian J h)) := by
   rw [isingSliceSubsetGibbsMeasure_def, sliceSubsetGibbsMeasure_singleton,
     sliceSubsetPartition_ising_eq]; simp [isingBoltzmannWeight_def]
+
 /-- `isingSliceSubsetGibbsMeasure` equals the pushforward of `isingSliceGibbsMeasure`
 along `(sliceSubsetEquivBernoulliSlice d k).symm`. -/
 theorem isingSliceSubsetGibbsMeasure_eq_map_symm (d k : ℕ) (hk : k ≤ d) (β : ℝ)
@@ -521,6 +572,7 @@ theorem isingSliceSubsetGibbsMeasure_eq_map_symm (d k : ℕ) (hk : k ≤ d) (β 
   rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton S), hpre,
     isingSliceSubsetGibbsMeasure_singleton, isingSliceGibbsMeasure_singleton]
   simp [e]
+
 /-- Pushing `isingSliceSubsetGibbsMeasure` forward along `sliceSubsetEquivBernoulliSlice d k`
 recovers `isingSliceGibbsMeasure`. -/
 theorem map_sliceSubsetEquivBernoulliSlice_isingSliceSubsetGibbsMeasure (d k : ℕ) (hk : k ≤ d)
@@ -534,16 +586,19 @@ theorem map_sliceSubsetEquivBernoulliSlice_isingSliceSubsetGibbsMeasure (d k : �
 def isingBoundedGibbsMeasure (d k : ℕ) (β : ℝ) (J : Matrix (Fin d) (Fin d) ℝ)
     (h : Fin d → ℝ) : Measure {x : Fin d → Bool // x ∈ boundedBernoulliSlice d k} :=
   boundedBernoulliSliceGibbsMeasure d k β (isingNegHamiltonian J h)
+
 /-- Definitional unfolding of `isingBoundedGibbsMeasure`. -/
 theorem isingBoundedGibbsMeasure_def (d k : ℕ) (β : ℝ) (J : Matrix (Fin d) (Fin d) ℝ)
     (h : Fin d → ℝ) :
     isingBoundedGibbsMeasure d k β J h =
       boundedBernoulliSliceGibbsMeasure d k β (isingNegHamiltonian J h) := by rfl
+
 /-- `isingBoundedGibbsMeasure` is unconditionally a probability measure. -/
 instance instIsProbabilityMeasureIsingBoundedGibbsMeasure (d k : ℕ) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ) :
     IsProbabilityMeasure (isingBoundedGibbsMeasure d k β J h) := by
   rw [isingBoundedGibbsMeasure_def]; infer_instance
+
 /-- Real singleton mass under `isingBoundedGibbsMeasure`. -/
 @[simp, grind =] theorem isingBoundedGibbsMeasure_real_singleton (d k : ℕ) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ)
@@ -553,6 +608,7 @@ instance instIsProbabilityMeasureIsingBoundedGibbsMeasure (d k : ℕ) (β : ℝ)
         boundedBernoulliSlicePartition d k β (isingNegHamiltonian J h) := by
   rw [isingBoundedGibbsMeasure_def, boundedBernoulliSliceGibbsMeasure_real_singleton,
     gibbsExpWeight_isingNegHamiltonian]
+
 /-- `ℝ≥0∞` singleton mass under `isingBoundedGibbsMeasure`. -/
 @[simp, grind =] theorem isingBoundedGibbsMeasure_singleton (d k : ℕ) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (h : Fin d → ℝ)
@@ -572,6 +628,7 @@ theorem cond_isingGibbsMeasure_bernoulliSlice (d k : ℕ) (hk : k ≤ d) (β : �
   obtain ⟨x₀, hx₀⟩ := nonempty_bernoulliSlice_of_le hk
   rw [← gibbsExpMeasure_isingNegHamiltonian,
     cond_gibbsExpMeasure_finset (bernoulliSlice d k) ⟨x₀, hx₀⟩ β (isingNegHamiltonian J h)]; rfl
+
 /-- Conditioning `isingGibbsMeasure β J h` on `boundedBernoulliSlice d k` equals the pushforward of
 `isingBoundedGibbsMeasure d k β J h` along `Subtype.val`. -/
 theorem cond_isingGibbsMeasure_boundedBernoulliSlice (d k : ℕ) (β : ℝ)
@@ -596,12 +653,14 @@ theorem isingNegHamiltonian_add_diagonal {V : Type*} [Fintype V] [DecidableEq V]
     · intro j _ hji; simp [Matrix.diagonal_apply_ne c hji.symm]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   rw [hdiag]; ring
+
 /-- Diagonal invariance of `isingGibbsMeasure`. -/
 theorem isingGibbsMeasure_add_diagonal {V : Type*} [Fintype V] [DecidableEq V]
     (β : ℝ) (J : Matrix V V ℝ) (c : V → ℝ) (h : V → ℝ) :
     isingGibbsMeasure β (J + Matrix.diagonal c) h = isingGibbsMeasure β J h := by
   rw [← gibbsExpMeasure_isingNegHamiltonian, ← gibbsExpMeasure_isingNegHamiltonian,
     funext (isingNegHamiltonian_add_diagonal J c h), gibbsExpMeasure_add_const]
+
 /-- Diagonal invariance of `isingSliceGibbsMeasure`. -/
 theorem isingSliceGibbsMeasure_add_diagonal (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (c : Fin d → ℝ) (h : Fin d → ℝ) :
@@ -609,6 +668,7 @@ theorem isingSliceGibbsMeasure_add_diagonal (d k : ℕ) (hk : k ≤ d) (β : ℝ
       isingSliceGibbsMeasure d k hk β J h := by
   rw [isingSliceGibbsMeasure_def, funext (isingNegHamiltonian_add_diagonal J c h),
     bernoulliSliceGibbsMeasure_add_const]; rfl
+
 /-- Diagonal invariance of `isingSliceSubsetGibbsMeasure`. -/
 theorem isingSliceSubsetGibbsMeasure_add_diagonal (d k : ℕ) (hk : k ≤ d) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (c : Fin d → ℝ) (h : Fin d → ℝ) :
@@ -616,6 +676,7 @@ theorem isingSliceSubsetGibbsMeasure_add_diagonal (d k : ℕ) (hk : k ≤ d) (β
       isingSliceSubsetGibbsMeasure d k hk β J h := by
   rw [isingSliceSubsetGibbsMeasure_eq_map_symm, isingSliceSubsetGibbsMeasure_eq_map_symm,
     isingSliceGibbsMeasure_add_diagonal]
+
 /-- Diagonal invariance of `isingBoundedGibbsMeasure`. -/
 theorem isingBoundedGibbsMeasure_add_diagonal (d k : ℕ) (β : ℝ)
     (J : Matrix (Fin d) (Fin d) ℝ) (c : Fin d → ℝ) (h : Fin d → ℝ) :
@@ -633,24 +694,30 @@ section WishartHopfieldEnsemble
 /-- Normalized Wishart / Hopfield Gram matrix $W(G) = \frac{1}{n} G^\top G$. -/
 def wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   ((n : ℝ)⁻¹ : ℝ) • (Gᵀ * G)
+
 /-- Definitional unfolding of `wishartNormalizedGram`. -/
 theorem wishartNormalizedGram_def {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ) :
     wishartNormalizedGram G = ((n : ℝ)⁻¹ : ℝ) • (Gᵀ * G) := by rfl
+
 /-- Entrywise evaluation of `wishartNormalizedGram`. -/
 @[simp, grind =] theorem wishartNormalizedGram_apply {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ)
     (i j : Fin d) : wishartNormalizedGram G i j = (n : ℝ)⁻¹ * ∑ k : Fin n, G k i * G k j := by
   simp [wishartNormalizedGram_def, Matrix.mul_apply]
+
 /-- Every normalized Wishart / Hopfield Gram matrix is positive semidefinite. -/
 theorem posSemidef_wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ) :
     (wishartNormalizedGram G).PosSemidef := by
   rw [wishartNormalizedGram_def, ← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact (Matrix.posSemidef_conjTranspose_mul_self G).smul (by positivity)
+
 /-- Every normalized Wishart / Hopfield Gram matrix is Hermitian (`IsHermitian`). -/
 theorem isHermitian_wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ) :
     (wishartNormalizedGram G).IsHermitian := (posSemidef_wishartNormalizedGram G).isHermitian
+
 /-- Every normalized Wishart / Hopfield Gram matrix is symmetric (`IsSymm`). -/
 theorem isSymm_wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ) :
     (wishartNormalizedGram G).IsSymm := (isHermitian_wishartNormalizedGram G).isSymm
+
 /-- Continuity of `wishartNormalizedGram` on `Matrix (Fin n) (Fin d) ℝ`. -/
 @[fun_prop] theorem continuous_wishartNormalizedGram {n d : ℕ} :
     Continuous (wishartNormalizedGram (n := n) (d := d)) := by
@@ -660,6 +727,7 @@ theorem isSymm_wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ
   have hid : Continuous (fun G : Matrix (Fin n) (Fin d) ℝ ↦ G) := continuous_id
   exact (continuous_const : Continuous fun _ : Matrix (Fin n) (Fin d) ℝ ↦ (n : ℝ)⁻¹).smul
     (hid.matrix_transpose.matrix_mul hid)
+
 /-- Measurability of `wishartNormalizedGram` on `Matrix (Fin n) (Fin d) ℝ`. -/
 @[fun_prop] theorem measurable_wishartNormalizedGram {n d : ℕ} :
     Measurable (wishartNormalizedGram (n := n) (d := d)) :=
@@ -668,10 +736,12 @@ theorem isSymm_wishartNormalizedGram {n d : ℕ} (G : Matrix (Fin n) (Fin d) ℝ
 /-- The Hopfield / normalized Wishart random coupling matrix law on `Matrix (Fin d) (Fin d) ℝ`. -/
 def hopfieldMatrixMeasure (n d : ℕ) : Measure (Matrix (Fin d) (Fin d) ℝ) :=
   (TauCeti.Probability.stdGaussianMatrix n d).map wishartNormalizedGram
+
 /-- Definitional unfolding of `hopfieldMatrixMeasure`. -/
 theorem hopfieldMatrixMeasure_def (n d : ℕ) :
     hopfieldMatrixMeasure n d =
       (TauCeti.Probability.stdGaussianMatrix n d).map wishartNormalizedGram := by rfl
+
 /-- `hopfieldMatrixMeasure n d` is a probability measure for all `n, d : ℕ`. -/
 instance instIsProbabilityMeasureHopfieldMatrixMeasure (n d : ℕ) :
     IsProbabilityMeasure (hopfieldMatrixMeasure n d) := by
@@ -699,10 +769,12 @@ theorem ae_isSymm_hopfieldMatrixMeasure (n d : ℕ) :
   rw [hopfieldMatrixMeasure_def,
     ae_map_iff measurable_wishartNormalizedGram.aemeasurable (isClosed_isSymm d).measurableSet]
   exact ae_of_all _ isSymm_wishartNormalizedGram
+
 /-- A random matrix drawn from `hopfieldMatrixMeasure n d` is almost surely Hermitian. -/
 theorem ae_isHermitian_hopfieldMatrixMeasure (n d : ℕ) :
     ∀ᵐ A ∂hopfieldMatrixMeasure n d, A.IsHermitian :=
   (ae_isSymm_hopfieldMatrixMeasure n d).mono fun _ hA ↦ Matrix.isHermitian_iff_isSymm.mpr hA
+
 /-- A random matrix drawn from `hopfieldMatrixMeasure n d` is almost surely positive
 semidefinite. -/
 theorem ae_posSemidef_hopfieldMatrixMeasure (n d : ℕ) :

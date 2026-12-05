@@ -181,9 +181,11 @@ theorem standardTropLineConfig2D_injective : Function.Injective standardTropLine
 
 private lemma dotProduct_standardTropLineConfig2D_zero (x : Fin 2 → ℝ) :
     dotProduct (standardTropLineConfig2D 0) x = 0 := by simp [dotProduct, standardTropLineConfig2D]
+
 private lemma dotProduct_standardTropLineConfig2D_one (x : Fin 2 → ℝ) :
     dotProduct (standardTropLineConfig2D 1) x = x 0 := by
   simp [dotProduct, standardTropLineConfig2D]
+
 private lemma dotProduct_standardTropLineConfig2D_two (x : Fin 2 → ℝ) :
     dotProduct (standardTropLineConfig2D 2) x = x 1 := by
   simp [dotProduct, standardTropLineConfig2D]

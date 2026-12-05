@@ -58,10 +58,12 @@ def IsFramedCurveOn (I : Set ℝ) (γ ν₁ ν₂ : ℝ → ℝ³) : Prop :=
   ContDiffOn ℝ ∞ γ I ∧ ContDiffOn ℝ ∞ ν₁ I ∧ ContDiffOn ℝ ∞ ν₂ I ∧
     (∀ t ∈ I, ‖ν₁ t‖ = 1 ∧ ‖ν₂ t‖ = 1 ∧ ⟪ν₁ t, ν₂ t⟫ = 0) ∧
     (∀ t ∈ I, ⟪derivWithin γ I t, ν₁ t⟫ = 0 ∧ ⟪derivWithin γ I t, ν₂ t⟫ = 0)
+
 lemma isFramedCurveOn_def (I : Set ℝ) (γ ν₁ ν₂ : ℝ → ℝ³) :
     IsFramedCurveOn I γ ν₁ ν₂ ↔ ContDiffOn ℝ ∞ γ I ∧ ContDiffOn ℝ ∞ ν₁ I ∧
       ContDiffOn ℝ ∞ ν₂ I ∧ (∀ t ∈ I, ‖ν₁ t‖ = 1 ∧ ‖ν₂ t‖ = 1 ∧ ⟪ν₁ t, ν₂ t⟫ = 0) ∧
       (∀ t ∈ I, ⟪derivWithin γ I t, ν₁ t⟫ = 0 ∧ ⟪derivWithin γ I t, ν₂ t⟫ = 0) := Iff.rfl
+
 lemma isFramedCurveOn_iff {I : Set ℝ} {γ ν₁ ν₂ : ℝ → ℝ³} :
     IsFramedCurveOn I γ ν₁ ν₂ ↔ ContDiffOn ℝ ∞ γ I ∧ ContDiffOn ℝ ∞ ν₁ I ∧
       ContDiffOn ℝ ∞ ν₂ I ∧ (∀ t ∈ I, ‖ν₁ t‖ = 1 ∧ ‖ν₂ t‖ = 1 ∧ ⟪ν₁ t, ν₂ t⟫ = 0) ∧
@@ -70,18 +72,26 @@ lemma isFramedCurveOn_iff {I : Set ℝ} {γ ν₁ ν₂ : ℝ → ℝ³} :
 namespace IsFramedCurveOn
 variable {I : Set ℝ} {γ ν₁ ν₂ : ℝ → ℝ³}
 theorem contDiffOn_base (hγ : IsFramedCurveOn I γ ν₁ ν₂) : ContDiffOn ℝ ∞ γ I := hγ.1
+
 theorem contDiffOn_nu1 (hγ : IsFramedCurveOn I γ ν₁ ν₂) : ContDiffOn ℝ ∞ ν₁ I := hγ.2.1
+
 theorem contDiffOn_nu2 (hγ : IsFramedCurveOn I γ ν₁ ν₂) : ContDiffOn ℝ ∞ ν₂ I := hγ.2.2.1
+
 theorem norm_nu1 (hγ : IsFramedCurveOn I γ ν₁ ν₂) {t : ℝ} (ht : t ∈ I) : ‖ν₁ t‖ = 1 :=
   (hγ.2.2.2.1 t ht).1
+
 theorem norm_nu2 (hγ : IsFramedCurveOn I γ ν₁ ν₂) {t : ℝ} (ht : t ∈ I) : ‖ν₂ t‖ = 1 :=
   (hγ.2.2.2.1 t ht).2.1
+
 theorem inner_nu1_nu2 (hγ : IsFramedCurveOn I γ ν₁ ν₂) {t : ℝ} (ht : t ∈ I) :
     ⟪ν₁ t, ν₂ t⟫ = 0 := (hγ.2.2.2.1 t ht).2.2
+
 theorem inner_derivWithin_nu1 (hγ : IsFramedCurveOn I γ ν₁ ν₂) {t : ℝ} (ht : t ∈ I) :
     ⟪derivWithin γ I t, ν₁ t⟫ = 0 := (hγ.2.2.2.2 t ht).1
+
 theorem inner_derivWithin_nu2 (hγ : IsFramedCurveOn I γ ν₁ ν₂) {t : ℝ} (ht : t ∈ I) :
     ⟪derivWithin γ I t, ν₂ t⟫ = 0 := (hγ.2.2.2.2 t ht).2
+
 /-- Restriction of a framed curve on `I` to `J ⊆ I` remains a framed curve on `J`. -/
 theorem mono (hγ : IsFramedCurveOn I γ ν₁ ν₂) {J : Set ℝ} (hJI : J ⊆ I) :
     IsFramedCurveOn J γ ν₁ ν₂ := by
@@ -91,6 +101,7 @@ theorem mono (hγ : IsFramedCurveOn I γ ν₁ ν₂) {J : Set ℝ} (hJI : J ⊆
   · rw [(((hγ.1.differentiableOn (by simp)) t (hJI ht)).hasDerivWithinAt.mono hJI).derivWithin htu]
     exact hγ.2.2.2.2 t (hJI ht)
   · simp [derivWithin_zero_of_not_uniqueDiffWithinAt htu]
+
 /-- Agreement on `I` preserves `IsFramedCurveOn`. -/
 theorem congr (hγ : IsFramedCurveOn I γ ν₁ ν₂) {γ' ν₁' ν₂' : ℝ → ℝ³}
     (h0 : EqOn γ' γ I) (h1 : EqOn ν₁' ν₁ I) (h2 : EqOn ν₂' ν₂ I) :
@@ -102,34 +113,48 @@ end IsFramedCurveOn
 
 /-- The **tangent frame vector** (generalized unit tangent) `μ(t) = ν₁(t) × ν₂(t)`. -/
 def framedMu (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) : ℝ³ := cross3 (ν₁ t) (ν₂ t)
+
 lemma framedMu_def (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) : framedMu ν₁ ν₂ t = cross3 (ν₁ t) (ν₂ t) := rfl
+
 @[simp] lemma framedMu_const (u v : ℝ³) (t : ℝ) :
     framedMu (fun _ ↦ u) (fun _ ↦ v) t = cross3 u v := rfl
+
 /-- The normal-plane connection curvature `ℓ(t) = ⟪(ν₁)'_I(t), ν₂(t)⟫`. -/
 def framedEll (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ := ⟪derivWithin ν₁ I t, ν₂ t⟫
+
 lemma framedEll_def (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedEll ν₁ ν₂ I t = ⟪derivWithin ν₁ I t, ν₂ t⟫ := rfl
+
 @[simp] lemma framedEll_const_left (u : ℝ³) (ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedEll (fun _ ↦ u) ν₂ I t = 0 := by simp [framedEll_def]
+
 /-- The first normal curvature `m(t) = ⟪(ν₁)'_I(t), μ(t)⟫`. -/
 def framedM (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   ⟪derivWithin ν₁ I t, framedMu ν₁ ν₂ t⟫
+
 lemma framedM_def (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedM ν₁ ν₂ I t = ⟪derivWithin ν₁ I t, framedMu ν₁ ν₂ t⟫ := rfl
+
 @[simp] lemma framedM_const_left (u : ℝ³) (ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedM (fun _ ↦ u) ν₂ I t = 0 := by simp [framedM_def]
+
 /-- The second normal curvature `n(t) = ⟪(ν₂)'_I(t), μ(t)⟫`. -/
 def framedN (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   ⟪derivWithin ν₂ I t, framedMu ν₁ ν₂ t⟫
+
 lemma framedN_def (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedN ν₁ ν₂ I t = ⟪derivWithin ν₂ I t, framedMu ν₁ ν₂ t⟫ := rfl
+
 @[simp] lemma framedN_const_right (ν₁ : ℝ → ℝ³) (v : ℝ³) (I : Set ℝ) (t : ℝ) :
     framedN ν₁ (fun _ ↦ v) I t = 0 := by simp [framedN_def]
+
 /-- The speed curvature `α(t) = ⟪γ'_I(t), μ(t)⟫`. -/
 def framedAlpha (γ ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) : ℝ :=
   ⟪derivWithin γ I t, framedMu ν₁ ν₂ t⟫
+
 lemma framedAlpha_def (γ ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedAlpha γ ν₁ ν₂ I t = ⟪derivWithin γ I t, framedMu ν₁ ν₂ t⟫ := rfl
+
 @[simp] lemma framedAlpha_const_left (x : ℝ³) (ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
     framedAlpha (fun _ ↦ x) ν₁ ν₂ I t = 0 := by simp [framedAlpha_def]
 
@@ -137,34 +162,48 @@ lemma framedAlpha_def (γ ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ) :
 def framedSkewMatrix (ℓ m n : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 1 => ℓ | 0, 2 => m | 1, 0 => -ℓ | 1, 2 => n | 2, 0 => -m | 2, 1 => -n | _, _ => 0
+
 lemma framedSkewMatrix_def (ℓ m n : ℝ) :
     framedSkewMatrix ℓ m n = Matrix.of (fun i j ↦ match i, j with
       | 0, 1 => ℓ | 0, 2 => m | 1, 0 => -ℓ | 1, 2 => n | 2, 0 => -m | 2, 1 => -n | _, _ => 0) :=
   rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_00 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 0 0 = 0 := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_01 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 0 1 = ℓ := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_02 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 0 2 = m := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_10 (ℓ m n : ℝ) :
     framedSkewMatrix ℓ m n 1 0 = -ℓ := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_11 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 1 1 = 0 := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_12 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 1 2 = n := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_20 (ℓ m n : ℝ) :
     framedSkewMatrix ℓ m n 2 0 = -m := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_21 (ℓ m n : ℝ) :
     framedSkewMatrix ℓ m n 2 1 = -n := rfl
+
 @[simp, grind =] lemma framedSkewMatrix_apply_22 (ℓ m n : ℝ) : framedSkewMatrix ℓ m n 2 2 = 0 := rfl
+
 /-- The framed-curve matrix `framedSkewMatrix ℓ m n` is skew-symmetric. -/
 @[simp] theorem transpose_framedSkewMatrix (ℓ m n : ℝ) :
     (framedSkewMatrix ℓ m n)ᵀ = -framedSkewMatrix ℓ m n := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 theorem framedSkewMatrix_action_zero {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ℓ m n : ℝ) (u₁ u₂ u₃ : V) :
     ∑ j : Fin 3, framedSkewMatrix ℓ m n 0 j • ![u₁, u₂, u₃] j = ℓ • u₂ + m • u₃ := by
   simp [Fin.sum_univ_three]
+
 theorem framedSkewMatrix_action_one {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ℓ m n : ℝ) (u₁ u₂ u₃ : V) :
     ∑ j : Fin 3, framedSkewMatrix ℓ m n 1 j • ![u₁, u₂, u₃] j = (-ℓ) • u₁ + n • u₃ := by
   simp [Fin.sum_univ_three]
+
 theorem framedSkewMatrix_action_two {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ℓ m n : ℝ) (u₁ u₂ u₃ : V) :
     ∑ j : Fin 3, framedSkewMatrix ℓ m n 2 j • ![u₁, u₂, u₃] j = (-m) • u₁ + (-n) • u₂ := by
@@ -174,13 +213,17 @@ theorem framedSkewMatrix_action_two {V : Type*} [AddCommGroup V] [Module ℝ V]
 def framedRowMatrix (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ match i with
     | 0 => (ν₁ t).ofLp j | 1 => (ν₂ t).ofLp j | 2 => (framedMu ν₁ ν₂ t).ofLp j
+
 lemma framedRowMatrix_def (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) :
     framedRowMatrix ν₁ ν₂ t = Matrix.of (fun i j ↦ match i with
       | 0 => (ν₁ t).ofLp j | 1 => (ν₂ t).ofLp j | 2 => (framedMu ν₁ ν₂ t).ofLp j) := rfl
+
 @[simp, grind =] lemma framedRowMatrix_apply_0 (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) (j : Fin 3) :
     framedRowMatrix ν₁ ν₂ t 0 j = (ν₁ t).ofLp j := rfl
+
 @[simp, grind =] lemma framedRowMatrix_apply_1 (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) (j : Fin 3) :
     framedRowMatrix ν₁ ν₂ t 1 j = (ν₂ t).ofLp j := rfl
+
 @[simp, grind =] lemma framedRowMatrix_apply_2 (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) (j : Fin 3) :
     framedRowMatrix ν₁ ν₂ t 2 j = (framedMu ν₁ ν₂ t).ofLp j := rfl
 
@@ -223,11 +266,13 @@ def IsFramedCongruentOn (I : Set ℝ) (γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ �
   ∃ A ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∃ b : ℝ³, ∀ t ∈ I,
     γ' t = toLp 2 (A *ᵥ ofLp (γ t)) + b ∧
       ν₁' t = toLp 2 (A *ᵥ ofLp (ν₁ t)) ∧ ν₂' t = toLp 2 (A *ᵥ ofLp (ν₂ t))
+
 lemma isFramedCongruentOn_def (I : Set ℝ) (γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ → ℝ³) :
     IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂' ↔
       ∃ A ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∃ b : ℝ³, ∀ t ∈ I,
         γ' t = toLp 2 (A *ᵥ ofLp (γ t)) + b ∧
           ν₁' t = toLp 2 (A *ᵥ ofLp (ν₁ t)) ∧ ν₂' t = toLp 2 (A *ᵥ ofLp (ν₂ t)) := Iff.rfl
+
 lemma isFramedCongruentOn_iff {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ → ℝ³} :
     IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂' ↔
       ∃ A ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∃ b : ℝ³, ∀ t ∈ I,
@@ -237,6 +282,7 @@ lemma isFramedCongruentOn_iff {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' : 
 namespace IsFramedCongruentOn
 theorem refl (I : Set ℝ) (γ ν₁ ν₂ : ℝ → ℝ³) : IsFramedCongruentOn I γ ν₁ ν₂ γ ν₁ ν₂ :=
   ⟨1, Submonoid.one_mem _, 0, fun _ _ ↦ by simp⟩
+
 theorem symm {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ → ℝ³}
     (h : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') :
     IsFramedCongruentOn I γ' ν₁' ν₂' γ ν₁ ν₂ := by
@@ -251,6 +297,7 @@ theorem symm {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ → ℝ³}
     rw [ofLp_toLp, Matrix.mulVec_mulVec, hAinv, Matrix.one_mulVec, toLp_ofLp]
   exact ⟨by rw [hg, ofLp_add, Matrix.mulVec_add, toLp_add, hm (γ t), add_neg_cancel_right],
     by rw [h1, hm], by rw [h2, hm]⟩
+
 theorem trans {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' γ'' ν₁'' ν₂'' : ℝ → ℝ³}
     (h₁ : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂')
     (h₂ : IsFramedCongruentOn I γ' ν₁' ν₂' γ'' ν₁'' ν₂'') :
@@ -261,6 +308,7 @@ theorem trans {I : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' γ'' ν₁'' ν₂
   exact ⟨by rw [hg₂, hg₁, ofLp_add, Matrix.mulVec_add, toLp_add, ofLp_toLp, Matrix.mulVec_mulVec,
       add_assoc], by rw [h1₂, h1₁, ofLp_toLp, Matrix.mulVec_mulVec],
     by rw [h2₂, h2₁, ofLp_toLp, Matrix.mulVec_mulVec]⟩
+
 theorem mono {I J : Set ℝ} {γ ν₁ ν₂ γ' ν₁' ν₂' : ℝ → ℝ³}
     (h : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') (hJI : J ⊆ I) :
     IsFramedCongruentOn J γ ν₁ ν₂ γ' ν₁' ν₂' := by
@@ -336,6 +384,7 @@ private lemma inner_derivWithin_skew {f g : ℝ → ℝ³} {I : Set ℝ}
 
 private def matCLM (A : Matrix (Fin 3) (Fin 3) ℝ) : ℝ³ →L[ℝ] ℝ³ :=
   (A.toLpLin 2 2).toContinuousLinearMap
+
 private lemma matCLM_apply (A : Matrix (Fin 3) (Fin 3) ℝ) (v : ℝ³) :
     matCLM A v = toLp 2 (A *ᵥ ofLp v) := rfl
 
@@ -348,10 +397,12 @@ theorem isRightHandedFrame3_framed {t : ℝ} (ht : t ∈ I) :
     IsRightHandedFrame3 (ν₁ t) (ν₂ t) (framedMu ν₁ ν₂ t) :=
   (isRightHandedFrame3_iff _ _ _).mpr
     ⟨hγ.norm_nu1 ht, hγ.norm_nu2 ht, hγ.inner_nu1_nu2 ht, framedMu_def ν₁ ν₂ t⟩
+
 /-- The tangent frame vector `framedMu ν₁ ν₂` is `C^∞` on `I`. -/
 theorem contDiffOn_framedMu : ContDiffOn ℝ ∞ (framedMu ν₁ ν₂) I := by
   rw [show framedMu ν₁ ν₂ = _ from funext (framedMu_def ν₁ ν₂)]
   exact contDiffOn_cross3_framed hγ.contDiffOn_nu1 hγ.contDiffOn_nu2
+
 /-- The velocity of a framed curve equals `α(t) • μ(t)` (`HasDerivWithinAt` form). -/
 theorem hasDerivWithinAt_eq_framedAlpha_smul_framedMu {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt γ (framedAlpha γ ν₁ ν₂ I t • framedMu ν₁ ν₂ t) I t := by
@@ -365,12 +416,14 @@ theorem hasDerivWithinAt_eq_framedAlpha_smul_framedMu {t : ℝ} (ht : t ∈ I) :
   have hexp := (isRightHandedFrame3_framed hγ ht).eq_inner_smul_add (derivWithin γ I t)
   rw [h1, h2, h3, zero_smul, zero_smul, zero_add, zero_add] at hexp
   exact hexp ▸ hgd
+
 /-- The velocity of a framed curve equals `α(t) • μ(t)` (`derivWithin` form). -/
 theorem derivWithin_eq_framedAlpha_smul_framedMu {t : ℝ} (ht : t ∈ I) :
     derivWithin γ I t = framedAlpha γ ν₁ ν₂ I t • framedMu ν₁ ν₂ t := by
   by_cases htu : UniqueDiffWithinAt ℝ I t
   · exact (hasDerivWithinAt_eq_framedAlpha_smul_framedMu hγ ht).derivWithin htu
   · simp [framedAlpha_def, derivWithin_zero_of_not_uniqueDiffWithinAt htu]
+
 /-- A parameter `t ∈ I` is a singular point `γ'_I(t) = 0` iff `α(t) = 0`. -/
 theorem derivWithin_eq_zero_iff_framedAlpha_eq_zero {t : ℝ} (ht : t ∈ I) :
     derivWithin γ I t = 0 ↔ framedAlpha γ ν₁ ν₂ I t = 0 := by
@@ -400,16 +453,19 @@ theorem contDiffOn_framedEll : ContDiffOn ℝ ∞ (framedEll ν₁ ν₂ I) I :=
   rw [show framedEll ν₁ ν₂ I = _ from funext (framedEll_def ν₁ ν₂ I)]
   exact (hγ.contDiffOn_nu1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).inner ℝ
     hγ.contDiffOn_nu2
+
 /-- The curvature `framedM ν₁ ν₂ I` is `C^∞` on `I`. -/
 theorem contDiffOn_framedM : ContDiffOn ℝ ∞ (framedM ν₁ ν₂ I) I := by
   rw [show framedM ν₁ ν₂ I = _ from funext (framedM_def ν₁ ν₂ I)]
   exact (hγ.contDiffOn_nu1.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).inner ℝ
     (contDiffOn_framedMu hγ)
+
 /-- The curvature `framedN ν₁ ν₂ I` is `C^∞` on `I`. -/
 theorem contDiffOn_framedN : ContDiffOn ℝ ∞ (framedN ν₁ ν₂ I) I := by
   rw [show framedN ν₁ ν₂ I = _ from funext (framedN_def ν₁ ν₂ I)]
   exact (hγ.contDiffOn_nu2.derivWithin (m := ∞) hI.uniqueDiffOn (by simp)).inner ℝ
     (contDiffOn_framedMu hγ)
+
 /-- The speed curvature `framedAlpha γ ν₁ ν₂ I` is `C^∞` on `I`. -/
 theorem contDiffOn_framedAlpha : ContDiffOn ℝ ∞ (framedAlpha γ ν₁ ν₂ I) I := by
   rw [show framedAlpha γ ν₁ ν₂ I = _ from funext (framedAlpha_def γ ν₁ ν₂ I)]
@@ -430,10 +486,12 @@ theorem hasDerivWithinAt_framedNu1 {t : ℝ} (ht : t ∈ I) :
     rw [real_inner_comm, framedM_def]
   have hexp := (isRightHandedFrame3_framed hγ ht).eq_inner_smul_add (derivWithin ν₁ I t)
   rw [h1, h2, h3, zero_smul, zero_add] at hexp; exact hexp ▸ hd
+
 /-- First framed Frenet equation (`derivWithin` form): `(ν₁)'_I = ℓ ν₂ + m μ`. -/
 theorem derivWithin_framedNu1 {t : ℝ} (ht : t ∈ I) :
     derivWithin ν₁ I t = framedEll ν₁ ν₂ I t • ν₂ t + framedM ν₁ ν₂ I t • framedMu ν₁ ν₂ t :=
   (hasDerivWithinAt_framedNu1 hγ hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- Second framed Frenet equation (`HasDerivWithinAt` form): `(ν₂)'_I = -ℓ ν₁ + n μ`. -/
 theorem hasDerivWithinAt_framedNu2 {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt ν₂
@@ -449,10 +507,12 @@ theorem hasDerivWithinAt_framedNu2 {t : ℝ} (ht : t ∈ I) :
     rw [real_inner_comm, framedN_def]
   have hexp := (isRightHandedFrame3_framed hγ ht).eq_inner_smul_add (derivWithin ν₂ I t)
   rw [h1, h2, h3, zero_smul, add_zero] at hexp; exact hexp ▸ hd
+
 /-- Second framed Frenet equation (`derivWithin` form): `(ν₂)'_I = -ℓ ν₁ + n μ`. -/
 theorem derivWithin_framedNu2 {t : ℝ} (ht : t ∈ I) :
     derivWithin ν₂ I t = (-framedEll ν₁ ν₂ I t) • ν₁ t + framedN ν₁ ν₂ I t • framedMu ν₁ ν₂ t :=
   (hasDerivWithinAt_framedNu2 hγ hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- Third framed Frenet equation (`HasDerivWithinAt` form): `μ'_I = -m ν₁ - n ν₂`. -/
 theorem hasDerivWithinAt_framedMu {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (framedMu ν₁ ν₂)
@@ -465,11 +525,13 @@ theorem hasDerivWithinAt_framedMu {t : ℝ} (ht : t ∈ I) :
   rw [cross3_add_left, cross3_smul_left, cross3_smul_left, cross3_self, smul_zero, zero_add,
     cross3_add_right, cross3_smul_right, cross3_smul_right, cross3_self, smul_zero, zero_add,
     hf.cross3_b_n, hf.cross3_t_b, smul_neg, smul_neg, ← neg_smul, ← neg_smul, add_comm]
+
 /-- Third framed Frenet equation (`derivWithin` form): `μ'_I = -m ν₁ - n ν₂`. -/
 theorem derivWithin_framedMu {t : ℝ} (ht : t ∈ I) :
     derivWithin (framedMu ν₁ ν₂) I t =
       (-framedM ν₁ ν₂ I t) • ν₁ t + (-framedN ν₁ ν₂ I t) • ν₂ t :=
   (hasDerivWithinAt_framedMu hγ hI ht).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- **Framed Frenet–Serret equations on an interval**. -/
 theorem framed_frenet_equations {t : ℝ} (ht : t ∈ I) :
     derivWithin ν₁ I t = framedEll ν₁ ν₂ I t • ν₂ t + framedM ν₁ ν₂ I t • framedMu ν₁ ν₂ t ∧
@@ -478,6 +540,7 @@ theorem framed_frenet_equations {t : ℝ} (ht : t ∈ I) :
       derivWithin (framedMu ν₁ ν₂) I t =
         (-framedM ν₁ ν₂ I t) • ν₁ t + (-framedN ν₁ ν₂ I t) • ν₂ t :=
   ⟨derivWithin_framedNu1 hγ hI ht, derivWithin_framedNu2 hγ hI ht, derivWithin_framedMu hγ hI ht⟩
+
 /-- Vector-row matrix form of the framed Frenet–Serret equations. -/
 theorem framed_frenet_matrix_form {t : ℝ} (ht : t ∈ I) (i : Fin 3) :
     ![derivWithin ν₁ I t, derivWithin ν₂ I t, derivWithin (framedMu ν₁ ν₂) I t] i =
@@ -488,12 +551,14 @@ theorem framed_frenet_matrix_form {t : ℝ} (ht : t ∈ I) (i : Fin 3) :
   · simpa [framedSkewMatrix_action_zero] using derivWithin_framedNu1 hγ hI ht
   · simpa [framedSkewMatrix_action_one] using derivWithin_framedNu2 hγ hI ht
   · simpa [framedSkewMatrix_action_two] using derivWithin_framedMu hγ hI ht
+
 private lemma framedRowMatrix_mul_eq {t : ℝ} (ht : t ∈ I) (i j : Fin 3) :
     (framedSkewMatrix (framedEll ν₁ ν₂ I t) (framedM ν₁ ν₂ I t) (framedN ν₁ ν₂ I t) *
       framedRowMatrix ν₁ ν₂ t) i j =
       (![derivWithin ν₁ I t, derivWithin ν₂ I t, derivWithin (framedMu ν₁ ν₂) I t] i).ofLp j := by
   rw [framed_frenet_matrix_form hγ hI ht i, Matrix.mul_apply, Fin.sum_univ_three]
   fin_cases i <;> simp [Fin.sum_univ_three]
+
 /-- Entrywise `HasDerivWithinAt` form of the matrix ODE `E'_I = K E`. -/
 theorem hasDerivWithinAt_framedRowMatrix_apply {t : ℝ} (ht : t ∈ I) (i j : Fin 3) :
     HasDerivWithinAt (fun s ↦ framedRowMatrix ν₁ ν₂ s i j)
@@ -507,12 +572,14 @@ theorem hasDerivWithinAt_framedRowMatrix_apply {t : ℝ} (ht : t ∈ I) (i j : F
       (((hγ.contDiffOn_nu2.differentiableOn (by simp)) t ht).hasDerivWithinAt) j
   · exact hasDerivWithinAt_euclidean_apply
       ((((contDiffOn_framedMu hγ).differentiableOn (by simp)) t ht).hasDerivWithinAt) j
+
 /-- Entrywise `derivWithin` form of the matrix ODE `E'_I = K E`. -/
 theorem derivWithin_framedRowMatrix_apply {t : ℝ} (ht : t ∈ I) (i j : Fin 3) :
     derivWithin (fun s ↦ framedRowMatrix ν₁ ν₂ s i j) I t =
       (framedSkewMatrix (framedEll ν₁ ν₂ I t) (framedM ν₁ ν₂ I t) (framedN ν₁ ν₂ I t) *
         framedRowMatrix ν₁ ν₂ t) i j :=
   (hasDerivWithinAt_framedRowMatrix_apply hγ hI ht i j).derivWithin (hI.uniqueDiffOn t ht)
+
 /-- Matrix ODE (`HasDerivWithinAt` form) `E'_I(t) = K(ℓ(t), m(t), n(t)) E(t)`. -/
 theorem hasDerivWithinAt_framedRowMatrix {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (framedRowMatrix ν₁ ν₂)
@@ -520,6 +587,7 @@ theorem hasDerivWithinAt_framedRowMatrix {t : ℝ} (ht : t ∈ I) :
         framedRowMatrix ν₁ ν₂ t) I t :=
   hasDerivWithinAt_pi.mpr fun i ↦ hasDerivWithinAt_pi.mpr fun j ↦
     hasDerivWithinAt_framedRowMatrix_apply hγ hI ht i j
+
 /-- Matrix ODE (`derivWithin` form) `E'_I(t) = K(ℓ(t), m(t), n(t)) E(t)`. -/
 theorem derivWithin_framedRowMatrix {t : ℝ} (ht : t ∈ I) :
     derivWithin (framedRowMatrix ν₁ ν₂) I t =
@@ -541,21 +609,25 @@ theorem isFramedCurveOn_swap : IsFramedCurveOn I γ ν₂ ν₁ :=
   ⟨hγ.1, hγ.2.2.1, hγ.2.1, fun t ht ↦ ⟨hγ.norm_nu2 ht, hγ.norm_nu1 ht,
     by rw [real_inner_comm, hγ.inner_nu1_nu2 ht]⟩,
     fun t ht ↦ ⟨hγ.inner_derivWithin_nu2 ht, hγ.inner_derivWithin_nu1 ht⟩⟩
+
 theorem framedEll_swap (hI : IsNontrivialInterval I) {t : ℝ} (ht : t ∈ I) :
     framedEll ν₂ ν₁ I t = -framedEll ν₁ ν₂ I t := by
   rw [framedEll_def, framedEll_def]
   exact inner_derivWithin_skew hI hγ.contDiffOn_nu2 hγ.contDiffOn_nu1
     (fun s hs ↦ by rw [real_inner_comm]; exact hγ.inner_nu1_nu2 hs) ht
+
 /-- Negating `ν₁` preserves the framed-curve property. -/
 theorem isFramedCurveOn_neg_nu1 : IsFramedCurveOn I γ (-ν₁) ν₂ :=
   ⟨hγ.1, hγ.2.1.neg, hγ.2.2.1,
     fun t ht ↦ ⟨by simp [hγ.norm_nu1 ht], hγ.norm_nu2 ht, by simp [hγ.inner_nu1_nu2 ht]⟩,
     fun t ht ↦ ⟨by simp [hγ.inner_derivWithin_nu1 ht], hγ.inner_derivWithin_nu2 ht⟩⟩
+
 /-- Negating `ν₂` preserves the framed-curve property. -/
 theorem isFramedCurveOn_neg_nu2 : IsFramedCurveOn I γ ν₁ (-ν₂) :=
   ⟨hγ.1, hγ.2.1, hγ.2.2.1.neg,
     fun t ht ↦ ⟨hγ.norm_nu1 ht, by simp [hγ.norm_nu2 ht], by simp [hγ.inner_nu1_nu2 ht]⟩,
     fun t ht ↦ ⟨hγ.inner_derivWithin_nu1 ht, by simp [hγ.inner_derivWithin_nu2 ht]⟩⟩
+
 /-- Negating both `ν₁` and `ν₂` preserves the framed-curve property. -/
 theorem isFramedCurveOn_neg_nu1_neg_nu2 : IsFramedCurveOn I γ (-ν₁) (-ν₂) :=
   isFramedCurveOn_neg_nu2 (isFramedCurveOn_neg_nu1 hγ)
@@ -567,42 +639,60 @@ section SwapAndSigns
 variable (γ ν₁ ν₂ : ℝ → ℝ³) (I : Set ℝ) (t : ℝ)
 theorem framedMu_swap : framedMu ν₂ ν₁ t = -framedMu ν₁ ν₂ t := by
   rw [framedMu_def, framedMu_def, cross3_anticomm]
+
 theorem framedM_swap : framedM ν₂ ν₁ I t = -framedN ν₁ ν₂ I t := by
   rw [framedM_def, framedN_def, framedMu_swap, inner_neg_right]
+
 theorem framedN_swap : framedN ν₂ ν₁ I t = -framedM ν₁ ν₂ I t := by
   rw [framedN_def, framedM_def, framedMu_swap, inner_neg_right]
+
 theorem framedAlpha_swap : framedAlpha γ ν₂ ν₁ I t = -framedAlpha γ ν₁ ν₂ I t := by
   rw [framedAlpha_def, framedAlpha_def, framedMu_swap, inner_neg_right]
+
 theorem framedMu_neg_nu1 : framedMu (-ν₁) ν₂ t = -framedMu ν₁ ν₂ t := by
   rw [framedMu_def, Pi.neg_apply, cross3_neg_left, framedMu_def]
+
 theorem framedEll_neg_nu1 : framedEll (-ν₁) ν₂ I t = -framedEll ν₁ ν₂ I t := by
   rw [framedEll_def, framedEll_def, derivWithin.neg, inner_neg_left]
+
 theorem framedM_neg_nu1 : framedM (-ν₁) ν₂ I t = framedM ν₁ ν₂ I t := by
   rw [framedM_def, framedM_def, derivWithin.neg, framedMu_neg_nu1, inner_neg_left, inner_neg_right,
     neg_neg]
+
 theorem framedN_neg_nu1 : framedN (-ν₁) ν₂ I t = -framedN ν₁ ν₂ I t := by
   rw [framedN_def, framedN_def, framedMu_neg_nu1, inner_neg_right]
+
 theorem framedAlpha_neg_nu1 : framedAlpha γ (-ν₁) ν₂ I t = -framedAlpha γ ν₁ ν₂ I t := by
   rw [framedAlpha_def, framedAlpha_def, framedMu_neg_nu1, inner_neg_right]
+
 theorem framedMu_neg_nu2 : framedMu ν₁ (-ν₂) t = -framedMu ν₁ ν₂ t := by
   rw [framedMu_def, Pi.neg_apply, cross3_neg_right, framedMu_def]
+
 theorem framedEll_neg_nu2 : framedEll ν₁ (-ν₂) I t = -framedEll ν₁ ν₂ I t := by
   rw [framedEll_def, framedEll_def, Pi.neg_apply, inner_neg_right]
+
 theorem framedM_neg_nu2 : framedM ν₁ (-ν₂) I t = -framedM ν₁ ν₂ I t := by
   rw [framedM_def, framedM_def, framedMu_neg_nu2, inner_neg_right]
+
 theorem framedN_neg_nu2 : framedN ν₁ (-ν₂) I t = framedN ν₁ ν₂ I t := by
   rw [framedN_def, framedN_def, derivWithin.neg, framedMu_neg_nu2, inner_neg_left, inner_neg_right,
     neg_neg]
+
 theorem framedAlpha_neg_nu2 : framedAlpha γ ν₁ (-ν₂) I t = -framedAlpha γ ν₁ ν₂ I t := by
   rw [framedAlpha_def, framedAlpha_def, framedMu_neg_nu2, inner_neg_right]
+
 theorem framedMu_neg_nu1_neg_nu2 : framedMu (-ν₁) (-ν₂) t = framedMu ν₁ ν₂ t := by
   rw [framedMu_neg_nu1, framedMu_neg_nu2, neg_neg]
+
 theorem framedEll_neg_nu1_neg_nu2 : framedEll (-ν₁) (-ν₂) I t = framedEll ν₁ ν₂ I t := by
   rw [framedEll_neg_nu1, framedEll_neg_nu2, neg_neg]
+
 theorem framedM_neg_nu1_neg_nu2 : framedM (-ν₁) (-ν₂) I t = -framedM ν₁ ν₂ I t := by
   rw [framedM_neg_nu1, framedM_neg_nu2]
+
 theorem framedN_neg_nu1_neg_nu2 : framedN (-ν₁) (-ν₂) I t = -framedN ν₁ ν₂ I t := by
   rw [framedN_neg_nu1, framedN_neg_nu2]
+
 theorem framedAlpha_neg_nu1_neg_nu2 :
     framedAlpha γ (-ν₁) (-ν₂) I t = framedAlpha γ ν₁ ν₂ I t := by
   rw [framedAlpha_neg_nu1, framedAlpha_neg_nu2, neg_neg]
@@ -616,12 +706,14 @@ private lemma inner_mulVec_of_mem_orthogonalGroup {A : Matrix (Fin 3) (Fin 3) �
   rw [inner_eq_dot_framed, inner_eq_dot_framed, ofLp_toLp, ofLp_toLp,
     ← Matrix.vecMul_transpose A (ofLp u), Matrix.dotProduct_mulVec,
     Matrix.vecMul_vecMul, (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp hA, Matrix.vecMul_one]
+
 private lemma norm_mulVec_of_mem_orthogonalGroup {A : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A ∈ Matrix.orthogonalGroup (Fin 3) ℝ) (u : ℝ³) :
     ‖toLp 2 (A *ᵥ ofLp u)‖ = ‖u‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
     inner_mulVec_of_mem_orthogonalGroup hA]
+
 private lemma cross3_mulVec_of_mem_orthogonalGroup {A : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A ∈ Matrix.orthogonalGroup (Fin 3) ℝ) (u v : ℝ³) :
     cross3 (toLp 2 (A *ᵥ ofLp u)) (toLp 2 (A *ᵥ ofLp v)) =
@@ -651,6 +743,7 @@ private lemma cross3_mulVec_of_mem_orthogonalGroup {A : Matrix (Fin 3) (Fin 3) �
         rw [inner_mulVec_of_mem_orthogonalGroup hA]
     _ = ⟪A.det • toLp 2 (A *ᵥ ofLp (cross3 u v)), z⟫ := by
         rw [hw, real_inner_smul_left, real_inner_comm]
+
 private lemma derivWithin_matCLM_eq {I : Set ℝ} {f : ℝ → ℝ³} {t : ℝ}
     (hf : DifferentiableWithinAt ℝ f I t) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     derivWithin (fun s ↦ toLp 2 (A *ᵥ ofLp (f s))) I t =
@@ -728,22 +821,26 @@ theorem framedMu_eq_mulVec (hc : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁'
   refine ⟨A, hA, b, hEq, fun t ht ↦ by rw [framedMu_def, (hEq t ht).2.1, (hEq t ht).2.2,
     cross3_mulVec_of_mem_orthogonalGroup hA.1, (Matrix.mem_specialOrthogonalGroup_iff.mp hA).2,
     one_smul, framedMu_def]⟩
+
 theorem framedEll_eq (hγ : IsFramedCurveOn I γ ν₁ ν₂)
     (hc : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') {t : ℝ} (ht : t ∈ I) :
     framedEll ν₁' ν₂' I t = framedEll ν₁ ν₂ I t := by
   rcases hc with ⟨A, hA, b, hEq⟩; exact (framedCurve_orthogonal_transform hγ hA.1 b hEq).2.2.1 t ht
+
 theorem framedM_eq (hγ : IsFramedCurveOn I γ ν₁ ν₂)
     (hc : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') {t : ℝ} (ht : t ∈ I) :
     framedM ν₁' ν₂' I t = framedM ν₁ ν₂ I t := by
   rcases hc with ⟨A, hA, b, hEq⟩
   simpa [(Matrix.mem_specialOrthogonalGroup_iff.mp hA).2] using
     (framedCurve_orthogonal_transform hγ hA.1 b hEq).2.2.2.1 t ht
+
 theorem framedN_eq (hγ : IsFramedCurveOn I γ ν₁ ν₂)
     (hc : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') {t : ℝ} (ht : t ∈ I) :
     framedN ν₁' ν₂' I t = framedN ν₁ ν₂ I t := by
   rcases hc with ⟨A, hA, b, hEq⟩
   simpa [(Matrix.mem_specialOrthogonalGroup_iff.mp hA).2] using
     (framedCurve_orthogonal_transform hγ hA.1 b hEq).2.2.2.2.1 t ht
+
 theorem framedAlpha_eq (hγ : IsFramedCurveOn I γ ν₁ ν₂)
     (hc : IsFramedCongruentOn I γ ν₁ ν₂ γ' ν₁' ν₂') {t : ℝ} (ht : t ∈ I) :
     framedAlpha γ' ν₁' ν₂' I t = framedAlpha γ ν₁ ν₂ I t := by
@@ -787,15 +884,20 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-- First rotated normal vector `cos (θ t) • ν₁ t - sin (θ t) • ν₂ t`. -/
 def rotatedNu1 (θ : ℝ → ℝ) (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) : ℝ³ :=
   Real.cos (θ t) • ν₁ t - Real.sin (θ t) • ν₂ t
+
 lemma rotatedNu1_def (θ : ℝ → ℝ) (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) :
     rotatedNu1 θ ν₁ ν₂ t = Real.cos (θ t) • ν₁ t - Real.sin (θ t) • ν₂ t := rfl
+
 @[simp] lemma rotatedNu1_zero (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) :
     rotatedNu1 (fun _ ↦ 0) ν₁ ν₂ t = ν₁ t := by simp [rotatedNu1_def]
+
 /-- Second rotated normal vector `sin (θ t) • ν₁ t + cos (θ t) • ν₂ t`. -/
 def rotatedNu2 (θ : ℝ → ℝ) (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) : ℝ³ :=
   Real.sin (θ t) • ν₁ t + Real.cos (θ t) • ν₂ t
+
 lemma rotatedNu2_def (θ : ℝ → ℝ) (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) :
     rotatedNu2 θ ν₁ ν₂ t = Real.sin (θ t) • ν₁ t + Real.cos (θ t) • ν₂ t := rfl
+
 @[simp] lemma rotatedNu2_zero (ν₁ ν₂ : ℝ → ℝ³) (t : ℝ) :
     rotatedNu2 (fun _ ↦ 0) ν₁ ν₂ t = ν₂ t := by simp [rotatedNu2_def]
 
@@ -882,6 +984,7 @@ theorem framedEll_rotated :
   rw [framedEll_def, (hasDerivWithinAt_rotatedNu1 hI hγ hθ ht).derivWithin (hI.uniqueDiffOn t ht),
     inner_add_left, real_inner_smul_left, real_inner_smul_left, hf.inner_n_n, hbn,
     mul_one, mul_zero, add_zero]
+
 /-- Rotation formula for `m`: `m̃(t) = m(t) cos θ(t) - n(t) sin θ(t)`. -/
 theorem framedM_rotated :
     framedM (rotatedNu1 θ ν₁ ν₂) (rotatedNu2 θ ν₁ ν₂) I t =
@@ -894,6 +997,7 @@ theorem framedM_rotated :
   rw [framedM_def, (hasDerivWithinAt_rotatedNu1 hI hγ hθ ht).derivWithin (hI.uniqueDiffOn t ht),
     framedMu_rotated, inner_add_left, real_inner_smul_left, real_inner_smul_left, hnb, hbb,
     mul_zero, mul_one, zero_add]
+
 /-- Rotation formula for `n`: `ñ(t) = m(t) sin θ(t) + n(t) cos θ(t)`. -/
 theorem framedN_rotated :
     framedN (rotatedNu1 θ ν₁ ν₂) (rotatedNu2 θ ν₁ ν₂) I t =
@@ -1056,10 +1160,12 @@ private lemma inner_toLp_vec3_framed (a₀ a₁ a₂ b₀ b₁ b₂ : ℝ) :
     ⟪(toLp 2 ![a₀, a₁, a₂] : ℝ³), toLp 2 ![b₀, b₁, b₂]⟫ = a₀ * b₀ + a₁ * b₁ + a₂ * b₂ := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm, ofLp_toLp, ofLp_toLp,
     Matrix.vec3_dotProduct]; dsimp only [Matrix.cons_val]
+
 private lemma norm_eq_one_of_sq_framed {a₀ a₁ a₂ : ℝ} (h : a₀ ^ 2 + a₁ ^ 2 + a₂ ^ 2 = 1) :
     ‖(toLp 2 ![a₀, a₁, a₂] : ℝ³)‖ = 1 := by
   refine (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp ?_
   rw [one_pow, ← real_inner_self_eq_norm_sq, inner_toLp_vec3_framed]; linarith
+
 private lemma hasDerivAt_vec3_framed {f₀ f₁ f₂ : ℝ → ℝ} {a₀ a₁ a₂ t : ℝ}
     (h₀ : HasDerivAt f₀ a₀ t) (h₁ : HasDerivAt f₁ a₁ t) (h₂ : HasDerivAt f₂ a₂ t) :
     HasDerivAt (fun s ↦ (toLp 2 ![f₀ s, f₁ s, f₂ s] : ℝ³)) (toLp 2 ![a₀, a₁, a₂]) t := by
@@ -1077,8 +1183,10 @@ witness. -/
 def singularFramedBase (t : ℝ) : ℝ³ :=
   toLp 2 ![(t * Real.sin t + Real.cos t - 1) / √2,
     (-t * Real.cos t + Real.sin t) / √2, (t ^ 2 / 2) / √2]
+
 /-- First normal frame vector `(-sin t, cos t, 0)` of the singular framed witness. -/
 def singularFramedNu1 (t : ℝ) : ℝ³ := toLp 2 ![-Real.sin t, Real.cos t, 0]
+
 /-- Second normal frame vector `(1/√2)(-cos t, -sin t, 1)` of the singular framed witness. -/
 def singularFramedNu2 (t : ℝ) : ℝ³ :=
   toLp 2 ![-Real.cos t / √2, -Real.sin t / √2, 1 / √2]

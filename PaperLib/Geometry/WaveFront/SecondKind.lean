@@ -68,36 +68,48 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 /-- Adapted metric coefficient $\hat{E} = |h|^2$ in a second-kind adapted system. -/
 def skE (h : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (h q) (h q)
+
 /-- Adapted metric coefficient $\hat{F} = \langle h, f_v \rangle$. -/
 def skF (f h : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (h q) (partialV f q)
+
 /-- Adapted metric coefficient $\hat{G} = |f_v|^2$. -/
 def skG (f : ℝ² → ℝ³) (q : ℝ²) : ℝ := inner ℝ (partialV f q) (partialV f q)
+
 /-- Adapted metric discriminant $\hat{E}\hat{G} - \hat{F}^2$. -/
 def skDet (f h : ℝ² → ℝ³) (q : ℝ²) : ℝ := skE h q * skG f q - skF f h q ^ 2
+
 /-- Adapted second fundamental form coefficient $\hat{L} = -\langle h, \nu_u \rangle$. -/
 def skL (h ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (h q) (partialU ν q)
+
 /-- Adapted second fundamental form coefficient $\hat{M} = -\langle h, \nu_v \rangle$. -/
 def skM (h ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (h q) (partialV ν q)
+
 /-- Adapted second fundamental form coefficient $\hat{N} = -\langle f_v, \nu_v \rangle$. -/
 def skN (f ν : ℝ² → ℝ³) (q : ℝ²) : ℝ := -inner ℝ (partialV f q) (partialV ν q)
 
 /-- Definitional unfolding of `WaveFront.skE`. -/
 @[simp, grind =] theorem skE_def (h : ℝ² → ℝ³) (q : ℝ²) : skE h q = inner ℝ (h q) (h q) := rfl
+
 /-- Definitional unfolding of `WaveFront.skF`. -/
 @[simp, grind =] theorem skF_def (f h : ℝ² → ℝ³) (q : ℝ²) :
     skF f h q = inner ℝ (h q) (partialV f q) := rfl
+
 /-- Definitional unfolding of `WaveFront.skG`. -/
 @[simp, grind =] theorem skG_def (f : ℝ² → ℝ³) (q : ℝ²) :
     skG f q = inner ℝ (partialV f q) (partialV f q) := rfl
+
 /-- Definitional unfolding of `WaveFront.skDet`. -/
 @[simp, grind =] theorem skDet_def (f h : ℝ² → ℝ³) (q : ℝ²) :
     skDet f h q = skE h q * skG f q - skF f h q ^ 2 := rfl
+
 /-- Definitional unfolding of `WaveFront.skL`. -/
 @[simp, grind =] theorem skL_def (h ν : ℝ² → ℝ³) (q : ℝ²) :
     skL h ν q = -inner ℝ (h q) (partialU ν q) := rfl
+
 /-- Definitional unfolding of `WaveFront.skM`. -/
 @[simp, grind =] theorem skM_def (h ν : ℝ² → ℝ³) (q : ℝ²) :
     skM h ν q = -inner ℝ (h q) (partialV ν q) := rfl
+
 /-- Definitional unfolding of `WaveFront.skN`. -/
 @[simp, grind =] theorem skN_def (f ν : ℝ² → ℝ³) (q : ℝ²) :
     skN f ν q = -inner ℝ (partialV f q) (partialV ν q) := rfl
@@ -195,6 +207,7 @@ theorem skPrincipalV_def (f h ν : ℝ² → ℝ³) (ε : ℝ → ℝ) (p q : �
 /-- Coordinate evaluation of `WaveFront.skPrincipalV`. -/
 @[simp] theorem skPrincipalV_apply_zero (f h ν : ℝ² → ℝ³) (ε : ℝ → ℝ) (p q : ℝ²) :
     skPrincipalV f h ν ε p q 0 = -skM h ν q + skKappa f h ν ε p q * skF f h q := rfl
+
 /-- Coordinate evaluation of `WaveFront.skPrincipalV`. -/
 @[simp] theorem skPrincipalV_apply_one (f h ν : ℝ² → ℝ³) (ε : ℝ → ℝ) (p q : ℝ²) :
     skPrincipalV f h ν ε p q 1 =

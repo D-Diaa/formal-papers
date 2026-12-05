@@ -337,8 +337,10 @@ theorem isFano_def (Φ : Fan i) :
 
 /-- Every weak Fano fan is regular. -/
 theorem IsWeakFano.isRegular {Φ : Fan i} (hΦ : Φ.IsWeakFano) : Φ.IsRegular := hΦ.1
+
 /-- Every weak Fano fan is complete. -/
 theorem IsWeakFano.isComplete {Φ : Fan i} (hΦ : Φ.IsWeakFano) : Φ.IsComplete := hΦ.2.1
+
 /-- The anticanonical support function of a weak Fano fan is upper convex. -/
 theorem IsWeakFano.isUpperConvex_neg_canonicalSupportFunction {Φ : Fan i} (hΦ : Φ.IsWeakFano) :
     (-Φ.canonicalSupportFunction hΦ.isRegular).IsUpperConvex := hΦ.2.2
@@ -346,10 +348,13 @@ theorem IsWeakFano.isUpperConvex_neg_canonicalSupportFunction {Φ : Fan i} (hΦ 
 /-- Every Fano fan is weak Fano. -/
 theorem IsFano.isWeakFano {Φ : Fan i} (hΦ : Φ.IsFano) : Φ.IsWeakFano :=
   ⟨hΦ.1, hΦ.2.1, (SupportFunction.isStrictlyUpperConvexOnMaximal_iff.1 hΦ.2.2).1⟩
+
 /-- Every Fano fan is regular. -/
 theorem IsFano.isRegular {Φ : Fan i} (hΦ : Φ.IsFano) : Φ.IsRegular := hΦ.1
+
 /-- Every Fano fan is complete. -/
 theorem IsFano.isComplete {Φ : Fan i} (hΦ : Φ.IsFano) : Φ.IsComplete := hΦ.2.1
+
 /-- The anticanonical support function of a Fano fan is strictly upper convex on maximal cones. -/
 theorem IsFano.isStrictlyUpperConvexOnMaximal_neg_canonicalSupportFunction {Φ : Fan i}
     (hΦ : Φ.IsFano) :

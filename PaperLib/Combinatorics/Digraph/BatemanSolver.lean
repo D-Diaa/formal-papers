@@ -953,11 +953,14 @@ def unitChainWeights3 (u v : Fin 3) : ℝ := if u.1 + 1 = v.1 then 1 else 0
 private lemma filter_chainDigraph3_one :
     Finset.univ.filter (fun p : Fin 3 ↦ chainDigraph3.Adj p 1) = {0} := by
   ext p; fin_cases p <;> simp [chainDigraph3]
+
 private lemma filter_chainDigraph3_two :
     Finset.univ.filter (fun p : Fin 3 ↦ chainDigraph3.Adj p 2) = {1} := by
   ext p; fin_cases p <;> simp [chainDigraph3]
+
 private lemma resonantPoly_one : resonantPoly 1 = Polynomial.X := by
   ext n; rcases n with _ | _ | k <;> simp [Polynomial.coeff_one, Polynomial.coeff_X]
+
 private lemma resonantPoly_X :
     resonantPoly Polynomial.X = Polynomial.C (1 / 2) * Polynomial.X ^ 2 := by
   ext n; rcases n with _ | _ | _ | k <;> simp [Polynomial.coeff_X]

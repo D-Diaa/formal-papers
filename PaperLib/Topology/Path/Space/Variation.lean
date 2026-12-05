@@ -141,40 +141,52 @@ variable {X : Type*} [TopologicalSpace X]
 theorem range_refl : Set.range (refl : X → MoorePath X) = {γ | γ.length = 0} := by
   ext γ; exact ⟨by rintro ⟨x, rfl⟩; exact length_refl x,
     fun h ↦ ⟨γ.source, (eq_refl_of_length_eq_zero h).symm⟩⟩
+
 /-- Unconditionally on `X`, `refl : X → MoorePath X` is a closed embedding (section of `source`). -/
 theorem isClosedEmbedding_refl : IsClosedEmbedding (refl : X → MoorePath X) where
   toIsEmbedding := .of_leftInverse source_refl continuous_source continuous_refl
   isClosed_range := by rw [range_refl]; exact isClosed_eq continuous_length continuous_const
+
 /-- Stopped Moore paths in a `T₀` space form a `T₀` space. -/
 scoped instance instT0Space [T0Space X] : T0Space (MoorePath X) :=
   isEmbedding_length_toContinuousMap.t0Space
+
 /-- Stopped Moore paths in a `T₁` space form a `T₁` space. -/
 scoped instance instT1Space [T1Space X] : T1Space (MoorePath X) :=
   isEmbedding_length_toContinuousMap.t1Space
+
 /-- Stopped Moore paths in a Hausdorff space form a Hausdorff space. -/
 scoped instance instT2Space [T2Space X] : T2Space (MoorePath X) :=
   isEmbedding_length_toContinuousMap.t2Space
+
 /-- Stopped Moore paths in a regular space form a regular space. -/
 scoped instance instRegularSpace [RegularSpace X] : RegularSpace (MoorePath X) :=
   isEmbedding_length_toContinuousMap.regularSpace
+
 /-- Stopped Moore paths in a `T₃` space form a `T₃` space. -/
 scoped instance instT3Space [T3Space X] : T3Space (MoorePath X) :=
   isEmbedding_length_toContinuousMap.t3Space
+
 /-- `MoorePath X` satisfies `T₀` if and only if `X` does. -/
 theorem t0Space_iff : T0Space (MoorePath X) ↔ T0Space X :=
   ⟨fun _ ↦ isClosedEmbedding_refl.isEmbedding.t0Space, fun _ ↦ inferInstance⟩
+
 /-- `MoorePath X` satisfies `T₁` if and only if `X` does. -/
 theorem t1Space_iff : T1Space (MoorePath X) ↔ T1Space X :=
   ⟨fun _ ↦ isClosedEmbedding_refl.isEmbedding.t1Space, fun _ ↦ inferInstance⟩
+
 /-- `MoorePath X` is Hausdorff (`T₂`) if and only if `X` is Hausdorff. -/
 theorem t2Space_iff : T2Space (MoorePath X) ↔ T2Space X :=
   ⟨fun _ ↦ isClosedEmbedding_refl.isEmbedding.t2Space, fun _ ↦ inferInstance⟩
+
 /-- `MoorePath X` is regular if and only if `X` is regular. -/
 theorem regularSpace_iff : RegularSpace (MoorePath X) ↔ RegularSpace X :=
   ⟨fun _ ↦ isClosedEmbedding_refl.isEmbedding.regularSpace, fun _ ↦ inferInstance⟩
+
 /-- `MoorePath X` is `T₃` if and only if `X` is `T₃`. -/
 theorem t3Space_iff : T3Space (MoorePath X) ↔ T3Space X :=
   ⟨fun _ ↦ isClosedEmbedding_refl.isEmbedding.t3Space, fun _ ↦ inferInstance⟩
+
 /-- Range of `γ ↦ (γ.length, γ.toContinuousMap)` via `f (max t ℓ) = f ℓ` (`∀ t : ℝ≥0`). -/
 theorem range_length_toContinuousMap :
     Set.range (fun γ : MoorePath X ↦ (γ.length, γ.toContinuousMap)) =
@@ -184,6 +196,7 @@ theorem range_length_toContinuousMap :
              exact (γ.apply_of_length_le (le_max_right t γ.length)).trans γ.target_def,
     fun hp ↦ ⟨{ toContinuousMap := f, length := ℓ, apply_of_length_le' := fun t ht ↦ ?_ }, rfl⟩⟩
   change f t = f ℓ; simpa only [max_eq_left ht] using hp t
+
 /-- When `X` is Hausdorff, `γ ↦ (γ.length, γ.toContinuousMap)` is a closed embedding. -/
 theorem isClosedEmbedding_length_toContinuousMap [T2Space X] :
     IsClosedEmbedding fun γ : MoorePath X ↦ (γ.length, γ.toContinuousMap) where
@@ -196,10 +209,12 @@ theorem isClosedEmbedding_length_toContinuousMap [T2Space X] :
       (ContinuousEval.continuous_eval.comp
         (continuous_snd.prodMk (continuous_const.max continuous_fst)))
       (ContinuousEval.continuous_eval.comp (continuous_snd.prodMk continuous_fst))
+
 /-- Iterated truncation of a Moore path simplifies to truncating at `min s₁ s₂`. -/
 @[scoped simp, grind =] theorem truncate_truncate (γ : MoorePath X) (s₁ s₂ : ℝ≥0) :
     (γ.truncate s₂).truncate s₁ = γ.truncate (min s₁ s₂) :=
   ext (by simp [min_assoc]) fun t ↦ by simp [min_assoc]
+
 /-- Iterated dropping of a Moore path simplifies to dropping `s₁ + s₂`. -/
 @[scoped simp, grind =] theorem drop_drop (γ : MoorePath X) (s₁ s₂ : ℝ≥0) :
     (γ.drop s₁).drop s₂ = γ.drop (s₁ + s₂) :=
@@ -215,37 +230,48 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Free Moore loops in a `T₀` space form a `T₀` space. -/
 scoped instance instT0Space [T0Space X] : T0Space (MooreFreeLoopSpace X) :=
   isEmbedding_toMoorePath.t0Space
+
 /-- Free Moore loops in a `T₁` space form a `T₁` space. -/
 scoped instance instT1Space [T1Space X] : T1Space (MooreFreeLoopSpace X) :=
   isEmbedding_toMoorePath.t1Space
+
 /-- Free Moore loops in a Hausdorff space form a Hausdorff space. -/
 scoped instance instT2Space [T2Space X] : T2Space (MooreFreeLoopSpace X) :=
   isEmbedding_toMoorePath.t2Space
+
 /-- Free Moore loops in a regular space form a regular space. -/
 scoped instance instRegularSpace [RegularSpace X] : RegularSpace (MooreFreeLoopSpace X) :=
   isEmbedding_toMoorePath.regularSpace
+
 /-- Free Moore loops in a `T₃` space form a `T₃` space. -/
 scoped instance instT3Space [T3Space X] : T3Space (MooreFreeLoopSpace X) :=
   isEmbedding_toMoorePath.t3Space
+
 /-- `MooreFreeLoopSpace X` satisfies `T₀` if and only if `X` does. -/
 theorem t0Space_iff : T0Space (MooreFreeLoopSpace X) ↔ T0Space X :=
   ⟨fun _ ↦ isClosedEmbedding_const.isEmbedding.t0Space, fun _ ↦ inferInstance⟩
+
 /-- `MooreFreeLoopSpace X` satisfies `T₁` if and only if `X` does. -/
 theorem t1Space_iff : T1Space (MooreFreeLoopSpace X) ↔ T1Space X :=
   ⟨fun _ ↦ isClosedEmbedding_const.isEmbedding.t1Space, fun _ ↦ inferInstance⟩
+
 /-- `MooreFreeLoopSpace X` is Hausdorff (`T₂`) if and only if `X` is Hausdorff. -/
 theorem t2Space_iff : T2Space (MooreFreeLoopSpace X) ↔ T2Space X :=
   ⟨fun _ ↦ isClosedEmbedding_const.isEmbedding.t2Space, fun _ ↦ inferInstance⟩
+
 /-- `MooreFreeLoopSpace X` is regular if and only if `X` is regular. -/
 theorem regularSpace_iff : RegularSpace (MooreFreeLoopSpace X) ↔ RegularSpace X :=
   ⟨fun _ ↦ isClosedEmbedding_const.isEmbedding.regularSpace, fun _ ↦ inferInstance⟩
+
 /-- `MooreFreeLoopSpace X` is `T₃` if and only if `X` is `T₃`. -/
 theorem t3Space_iff : T3Space (MooreFreeLoopSpace X) ↔ T3Space X :=
   ⟨fun _ ↦ isClosedEmbedding_const.isEmbedding.t3Space, fun _ ↦ inferInstance⟩
+
 /-- The image of `MooreFreeLoopSpace X` in `MoorePath X` is `{γ | γ.target = γ.source}`. -/
 theorem range_toMoorePath :
     Set.range (toMoorePath : MooreFreeLoopSpace X → MoorePath X) = {γ | γ.target = γ.source} := by
   ext γ; exact ⟨by rintro ⟨δ, rfl⟩; exact δ.target_eq_source, fun h ↦ ⟨⟨γ, h⟩, rfl⟩⟩
+
 /-- When `X` is Hausdorff, `MooreFreeLoopSpace X → MoorePath X` is a closed embedding. -/
 theorem isClosedEmbedding_toMoorePath [T2Space X] :
     IsClosedEmbedding (toMoorePath : MooreFreeLoopSpace X → MoorePath X) where
@@ -264,15 +290,19 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Based Moore loops in a `T₀` space form a `T₀` space. -/
 scoped instance instT0Space [T0Space X] (x : X) : T0Space (MooreLoopSpace X x) :=
   isEmbedding_toMoorePath.t0Space
+
 /-- Based Moore loops in a `T₁` space form a `T₁` space. -/
 scoped instance instT1Space [T1Space X] (x : X) : T1Space (MooreLoopSpace X x) :=
   isEmbedding_toMoorePath.t1Space
+
 /-- Based Moore loops in a Hausdorff space form a Hausdorff space. -/
 scoped instance instT2Space [T2Space X] (x : X) : T2Space (MooreLoopSpace X x) :=
   isEmbedding_toMoorePath.t2Space
+
 /-- Based Moore loops in a regular space form a regular space. -/
 scoped instance instRegularSpace [RegularSpace X] (x : X) : RegularSpace (MooreLoopSpace X x) :=
   isEmbedding_toMoorePath.regularSpace
+
 /-- Based Moore loops in a `T₃` space form a `T₃` space. -/
 scoped instance instT3Space [T3Space X] (x : X) : T3Space (MooreLoopSpace X x) :=
   isEmbedding_toMoorePath.t3Space
@@ -283,6 +313,7 @@ theorem range_toMoorePath :
       {γ | γ.source = x ∧ γ.target = x} := by
   ext γ; exact ⟨by rintro ⟨δ, rfl⟩; exact ⟨δ.source_eq, δ.target_eq⟩,
     fun ⟨hs, ht⟩ ↦ ⟨⟨γ, hs, ht⟩, rfl⟩⟩
+
 /-- When `X` is Hausdorff, `MooreLoopSpace X x → MooreFreeLoopSpace X` is a closed embedding. -/
 theorem isClosedEmbedding_toFreeLoop [T2Space X] :
     IsClosedEmbedding (toFreeLoop : MooreLoopSpace X x → MooreFreeLoopSpace X) where
@@ -290,6 +321,7 @@ theorem isClosedEmbedding_toFreeLoop [T2Space X] :
   isClosed_range := by
     rw [range_toFreeLoop]
     exact isClosed_singleton.preimage TauCeti.MooreFreeLoopSpace.continuous_basepoint
+
 /-- When `X` is Hausdorff, `MooreLoopSpace X x → MoorePath X` is a closed topological embedding. -/
 theorem isClosedEmbedding_toMoorePath [T2Space X] :
     IsClosedEmbedding (toMoorePath : MooreLoopSpace X x → MoorePath X) := by
@@ -312,6 +344,7 @@ def eLength (γ : MoorePath X) : ℝ≥0∞ := eVariationOn γ (Set.Icc 0 γ.len
 /-- Definitional expansion of `PaperLib.MoorePath.eLength`. -/
 theorem eLength_def (γ : MoorePath X) :
     eLength γ = eVariationOn γ (Set.Icc 0 γ.length) := by rfl
+
 private lemma eVariationOn_eq_eLength_of_Icc_subset {γ : MoorePath X} {s : Set ℝ≥0}
     (hs : Set.Icc 0 γ.length ⊆ s) : eVariationOn γ s = eLength γ := by
   let ρ : ℝ≥0 → ℝ≥0 := fun t ↦ min t γ.length
@@ -321,31 +354,38 @@ private lemma eVariationOn_eq_eLength_of_Icc_subset {γ : MoorePath X} {s : Set 
       fun hu ↦ ⟨u, hs hu, min_eq_left hu.2⟩⟩
   rw [(funext fun t ↦ (γ.apply_min_length t).symm : (γ : ℝ≥0 → X) = γ ∘ ρ),
     eVariationOn.comp_eq_of_monotoneOn γ ρ hmono, himg, ← eLength_def]
+
 /-- Since `γ` stops at `γ.length`, `eVariationOn γ (Icc 0 T) = eLength γ` for `γ.length ≤ T`. -/
 theorem eVariationOn_Icc_of_length_le {γ : MoorePath X} {T : ℝ≥0} (hT : γ.length ≤ T) :
     eVariationOn γ (Set.Icc 0 T) = eLength γ :=
   eVariationOn_eq_eLength_of_Icc_subset (Set.Icc_subset_Icc_right hT)
+
 /-- Total variation of a stopped Moore path over `[0, ∞)` equals `eLength γ`. -/
 @[scoped simp, grind =] theorem eVariationOn_univ (γ : MoorePath X) :
     eVariationOn γ Set.univ = eLength γ :=
   eVariationOn_eq_eLength_of_Icc_subset (Set.subset_univ _)
+
 /-- Duration-zero constant Moore paths have extended geometric length `0`. -/
 @[simp, grind =] theorem eLength_refl (x : X) : eLength (refl x) = 0 := by
   rw [eLength_def, length_refl, Set.Icc_self]
   exact eVariationOn.subsingleton _ Set.subsingleton_singleton
+
 /-- Constant Moore paths of arbitrary duration `L` have extended geometric length `0`. -/
 @[simp, grind =] theorem eLength_constOfLength (x : X) (L : ℝ≥0) :
     eLength (constOfLength x L) = 0 := by
   rw [← eVariationOn_univ]
   exact eVariationOn.constant_on (by rintro _ ⟨t, -, rfl⟩ _ ⟨s, -, rfl⟩; simp)
+
 /-- Extended distance between any two evaluations of `γ` is at most `eLength γ`. -/
 theorem edist_apply_le_eLength (γ : MoorePath X) (s t : ℝ≥0) :
     edist (γ s) (γ t) ≤ eLength γ := by
   rw [← eVariationOn_univ]; exact eVariationOn.edist_le γ (Set.mem_univ s) (Set.mem_univ t)
+
 /-- Extended distance between source and target of `γ` is at most `eLength γ`. -/
 theorem edist_source_target_le_eLength (γ : MoorePath X) :
     edist γ.source γ.target ≤ eLength γ := by
   rw [source_def, target_def]; exact edist_apply_le_eLength γ 0 γ.length
+
 /-- `eLength γ = 0` iff every point of `γ` has zero extended distance from `γ.source`. -/
 theorem eLength_eq_zero_iff {γ : MoorePath X} :
     eLength γ = 0 ↔ ∀ t, edist (γ t) γ.source = 0 := by
@@ -355,6 +395,7 @@ theorem eLength_eq_zero_iff {γ : MoorePath X} :
   · rw [← nonpos_iff_eq_zero]
     exact (edist_triangle (γ s) γ.source (γ t)).trans_eq
       (by rw [h s, edist_comm γ.source (γ t), h t, add_zero])
+
 /-- Extended geometric length is strictly additive under concatenation of Moore paths. -/
 @[simp, grind =] theorem eLength_trans (γ δ : MoorePath X) (h : γ.target = δ.source) :
     eLength (γ.trans δ h) = eLength γ + eLength δ := by
@@ -373,6 +414,7 @@ theorem eLength_eq_zero_iff {γ : MoorePath X} :
           add_tsub_cancel_of_le ht.1⟩⟩
     rw [← himg, ← eVariationOn.comp_eq_of_monotoneOn (γ.trans δ h) φ hmono,
       (funext (trans_apply_length_add γ δ h) : (γ.trans δ h) ∘ φ = δ), eLength_def]
+
 /-- Reversing a Moore path preserves its extended geometric length. -/
 @[simp, grind =] theorem eLength_symm (γ : MoorePath X) : eLength γ.symm = eLength γ := by
   rw [eLength_def, length_symm, eLength_def]
@@ -383,6 +425,7 @@ theorem eLength_eq_zero_iff {γ : MoorePath X} :
       fun hu ↦ ⟨γ.length - u, ⟨zero_le, tsub_le_self⟩, tsub_tsub_cancel_of_le hu.2⟩⟩
   rw [(funext γ.symm_apply : (γ.symm : ℝ≥0 → X) = γ ∘ φ),
     eVariationOn.comp_eq_of_antitoneOn γ φ hant, himg]
+
 /-- Rescaling a Moore path to any nonzero duration preserves its extended geometric length. -/
 @[simp] theorem eLength_rescale (γ : MoorePath X) {ℓ : ℝ≥0} (hℓ : ℓ ≠ 0) :
     eLength (γ.rescale ℓ) = eLength γ := by
@@ -401,11 +444,13 @@ theorem eLength_eq_zero_iff {γ : MoorePath X} :
           (mul_div_cancel_right₀ ℓ hL)⟩, by dsimp only [φ]; field_simp⟩
     rw [(funext (γ.rescale_apply ℓ) : (γ.rescale ℓ : ℝ≥0 → X) = γ ∘ φ),
       eVariationOn.comp_eq_of_monotoneOn γ φ hmono, himg]
+
 -- Not `@[simp]`: `TauCeti.MoorePath.rescale_zero` already rewrites `γ.rescale 0` to
 -- `refl γ.source`.
 /-- Rescaling a Moore path to duration `0` collapses its extended geometric length to `0`. -/
 theorem eLength_rescale_zero (γ : MoorePath X) : eLength (γ.rescale 0) = 0 := by
   rw [rescale_zero, eLength_refl]
+
 /-- Unconditionally on `γ.length`, `γ.toUnitPath` preserves total variation. -/
 @[scoped simp, grind =] theorem eVariationOn_toUnitPath_univ (γ : MoorePath X) :
     eVariationOn γ.toUnitPath Set.univ = eLength γ := by
@@ -426,21 +471,25 @@ theorem eLength_rescale_zero (γ : MoorePath X) : eLength (γ.rescale 0) = 0 := 
       exact ⟨s, Set.mem_univ s, by dsimp only [φ]; rw [hs]; exact mul_div_cancel₀ u hL⟩
     rw [(funext γ.toUnitPath_apply : (γ.toUnitPath : I → X) = γ ∘ φ),
       eVariationOn.comp_eq_of_monotoneOn γ φ hmono, himg, ← eLength_def]
+
 /-- Viewing `f : C(I, X)` as a duration-one Moore path preserves its total variation. -/
 @[simp, grind =] theorem eLength_ofUnitPath (f : C(I, X)) :
     eLength (ofUnitPath f) = eVariationOn f Set.univ := by
   rw [← eVariationOn_toUnitPath_univ, toUnitPath_ofUnitPath]
+
 /-- For every cut time `s : ℝ≥0`, `eLength (γ.truncate s) + eLength (γ.drop s) = eLength γ`. -/
 theorem eLength_truncate_add_eLength_drop (γ : MoorePath X) (s : ℝ≥0) :
     eLength (γ.truncate s) + eLength (γ.drop s) = eLength γ := by
   rw [← eLength_trans (γ.truncate s) (γ.drop s) (by rw [target_truncate, source_drop]),
     truncate_trans_drop]
+
 /-- `s ↦ eLength (γ.truncate s)` is monotone on `[0, ∞)`. -/
 theorem monotone_eLength_truncate (γ : MoorePath X) :
     Monotone fun s ↦ eLength (γ.truncate s) := fun s₁ s₂ hs ↦ by
   change eLength (γ.truncate s₁) ≤ eLength (γ.truncate s₂)
   rw [← eLength_truncate_add_eLength_drop (γ.truncate s₂) s₁, truncate_truncate, min_eq_left hs]
   exact le_self_add
+
 /-- `s ↦ eLength (γ.drop s)` is antitone on `[0, ∞)`. -/
 theorem antitone_eLength_drop (γ : MoorePath X) :
     Antitone fun s ↦ eLength (γ.drop s) := fun s₁ s₂ hs ↦ by
@@ -472,6 +521,7 @@ theorem eLength_map_le {f : X → Y} {K : ℝ≥0} (hf : LipschitzWith K f) (γ 
   rw [MoorePath.eLength_def, MoorePath.eLength_def, TauCeti.MoorePath.length_map,
     (funext (γ.map_apply ⟨f, hf.continuous⟩) : (γ.map ⟨f, hf.continuous⟩ : ℝ≥0 → Y) = f ∘ γ)]
   exact hf.lipschitzOnWith.comp_eVariationOn_le (Set.mapsTo_univ γ (Set.Icc 0 γ.length))
+
 /-- A Moore path that is `K`-Lipschitz as a map `ℝ≥0 → X` satisfies
 `PaperLib.MoorePath.eLength γ ≤ K * γ.length`. -/
 theorem eLength_le {γ : MoorePath X} {K : ℝ≥0} (hγ : LipschitzWith K γ) :
@@ -577,9 +627,11 @@ theorem lowerSemicontinuous_eLength : LowerSemicontinuous (eLength : MoorePath X
   rw [(funext fun γ ↦ (eVariationOn_univ γ).symm : (eLength : MoorePath X → ℝ≥0∞) =
     (fun f : C(ℝ≥0, X) ↦ eVariationOn f Set.univ) ∘ TauCeti.MoorePath.toContinuousMap)]
   exact (ContinuousMap.lowerSemicontinuous_eVariationOn Set.univ).comp continuous_toContinuousMap
+
 /-- For every bound `B : ℝ≥0∞`, `{γ | eLength γ ≤ B}` is closed in `MoorePath X`. -/
 theorem isClosed_setOf_eLength_le (B : ℝ≥0∞) : IsClosed {γ : MoorePath X | eLength γ ≤ B} :=
   lowerSemicontinuous_eLength.isClosed_preimage B
+
 /-- Every Moore path with unit speed on `[0, γ.length]` is `1`-Lipschitz on `[0, ∞)`. -/
 theorem lipschitzWith_one_of_hasUnitSpeedOn {γ : MoorePath X}
     (h : HasUnitSpeedOn (fun t : ℝ ↦ γ t.toNNReal) (Set.Icc 0 (γ.length : ℝ))) :
@@ -600,6 +652,7 @@ theorem lipschitzWith_one_of_hasUnitSpeedOn {γ : MoorePath X}
     _ ≤ 1 * edist (us : ℝ) (ut : ℝ) := hlip hs ht
     _ = edist us ut := by rw [one_mul]; rfl
     _ ≤ 1 * edist s t := (LipschitzWith.id.min_const γ.length) s t
+
 /-- Every Moore path with unit speed on `[0, γ.length]` satisfies `eLength γ = γ.length`. -/
 theorem eLength_of_hasUnitSpeedOn {γ : MoorePath X}
     (h : HasUnitSpeedOn (fun t : ℝ ↦ γ t.toNNReal) (Set.Icc 0 (γ.length : ℝ))) :
@@ -677,6 +730,7 @@ variable {X : Type*} [PseudoEMetricSpace X]
 theorem lowerSemicontinuous_eLength :
     LowerSemicontinuous (eLength : MooreFreeLoopSpace X → ℝ≥0∞) :=
   MoorePath.lowerSemicontinuous_eLength.comp continuous_toMoorePath
+
 /-- For every bound `B : ℝ≥0∞`, `{γ | eLength γ ≤ B}` is closed in `MooreFreeLoopSpace X`. -/
 theorem isClosed_setOf_eLength_le (B : ℝ≥0∞) :
     IsClosed {γ : MooreFreeLoopSpace X | eLength γ ≤ B} :=
@@ -717,6 +771,7 @@ variable {X : Type*} [PseudoEMetricSpace X] {x : X}
 theorem lowerSemicontinuous_eLength :
     LowerSemicontinuous (eLength : MooreLoopSpace X x → ℝ≥0∞) :=
   MoorePath.lowerSemicontinuous_eLength.comp continuous_toMoorePath
+
 /-- For every bound `B : ℝ≥0∞`, `{γ | eLength γ ≤ B}` is closed in `MooreLoopSpace X x`. -/
 theorem isClosed_setOf_eLength_le (B : ℝ≥0∞) :
     IsClosed {γ : MooreLoopSpace X x | eLength γ ≤ B} :=
@@ -760,6 +815,7 @@ def rampPath : MoorePath ℝ where
   apply_of_length_le' t ht := by
     have ht' : (1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht
     rw [min_eq_right ht', NNReal.coe_one, min_self]
+
 /-- Evaluating `rampPath` at `t : ℝ≥0` yields `min (t : ℝ) 1`. -/
 @[simp, grind =] theorem rampPath_apply (t : ℝ≥0) : rampPath t = min (t : ℝ) 1 := by rfl
 
@@ -771,13 +827,16 @@ def rampPath : MoorePath ℝ where
 
 /-- The terminal point of `rampPath` is `1`. -/
 @[simp, grind =] theorem target_rampPath : rampPath.target = 1 := by simp [target_def]
+
 /-- The ramp Moore path `t ↦ min (t : ℝ) 1` is `1`-Lipschitz on `[0, ∞)`. -/
 theorem lipschitzWith_rampPath : LipschitzWith 1 rampPath :=
   (Isometry.lipschitzWith (f := (NNReal.toReal : ℝ≥0 → ℝ)) fun _ _ ↦ rfl).min_const 1
+
 /-- The ramp Moore path has exact extended geometric length `1`. -/
 @[simp, grind =] theorem eLength_rampPath : eLength rampPath = 1 :=
   le_antisymm (by simpa using PaperLib.LipschitzWith.eLength_le lipschitzWith_rampPath)
     (by simpa [edist_dist] using edist_source_target_le_eLength rampPath)
+
 /-- Compactness of `A` is necessary: for `A = ℝ` (`L₀ = 0`, `K = 0`), the locus is not compact. -/
 theorem not_isCompact_univ_source_length_le_zero_lipschitzWith_zero :
     ¬ IsCompact {γ : MoorePath ℝ |
@@ -822,6 +881,7 @@ def oscLoop (n : ℕ) : MooreLoopSpace ℝ 0 where
 /-- Every oscillatory Moore loop `oscLoop n` has duration `1`. -/
 @[simp, grind =] theorem length_oscLoop (n : ℕ) : (oscLoop n).length = 1 := by
   rw [← length_toMoorePath]; rfl
+
 /-- As `n → ∞`, `oscLoop n` converges in `MooreLoopSpace ℝ 0` to `constOfLength 0 1`. -/
 theorem tendsto_oscLoop : Tendsto oscLoop atTop (𝓝 (constOfLength (0 : ℝ) 1)) := by
   rw [isEmbedding_toMoorePath.tendsto_nhds_iff,
@@ -848,6 +908,7 @@ theorem tendsto_oscLoop : Tendsto oscLoop atTop (𝓝 (constOfLength (0 : ℝ) 1
       ≤ 2 / (n + 1 : ℝ) := by rw [div_le_div_iff_of_pos_right hn1]; linarith
     _ ≤ 2 / (N + 1 : ℝ) := div_le_div_of_nonneg_left (by norm_num) hNpos hn'
     _ < ε := by rw [div_lt_iff₀ hNpos]; linarith [(div_lt_iff₀ hε).mp hN]
+
 /-- Every oscillatory Moore loop `oscLoop n` has extended geometric length at least `4`. -/
 theorem four_le_eLength_oscLoop (n : ℕ) : 4 ≤ MoorePath.eLength (oscLoop n).toMoorePath := by
   let m : ℕ := n + 1
@@ -880,6 +941,7 @@ theorem four_le_eLength_oscLoop (n : ℕ) : 4 ≤ MoorePath.eLength (oscLoop n).
   rw [← MoorePath.eVariationOn_univ, ← hsum,
     ← eVariationOn.image_range_of_monotone (oscLoop n).toMoorePath hu_mono (2 * m)]
   exact eVariationOn.mono (oscLoop n).toMoorePath (Set.subset_univ _)
+
 /-- Extended geometric length is not upper semicontinuous on `MooreLoopSpace ℝ 0`. -/
 theorem not_upperSemicontinuous_eLength :
     ¬ UpperSemicontinuous (eLength : MooreLoopSpace ℝ 0 → ℝ≥0∞) := by
@@ -888,9 +950,11 @@ theorem not_upperSemicontinuous_eLength :
   obtain ⟨n, hn⟩ := (tendsto_oscLoop.eventually (husc (constOfLength (0 : ℝ) 1) 1 h0)).exists
   exact absurd (((four_le_eLength_oscLoop n) : (4 : ℝ≥0∞) ≤ eLength (oscLoop n)).trans_lt hn)
     (by norm_num)
+
 /-- Extended geometric length is not continuous on `MooreLoopSpace ℝ 0`. -/
 theorem not_continuous_eLength : ¬ Continuous (eLength : MooreLoopSpace ℝ 0 → ℝ≥0∞) :=
   fun h ↦ not_upperSemicontinuous_eLength h.upperSemicontinuous
+
 /-- `{γ | (γ.length : ℝ≥0∞) ≤ eLength γ}` is not closed in `MooreLoopSpace ℝ 0`. -/
 theorem not_isClosed_setOf_length_le_eLength :
     ¬ IsClosed {γ : MooreLoopSpace ℝ 0 | (γ.length : ℝ≥0∞) ≤ eLength γ} := by
@@ -901,6 +965,7 @@ theorem not_isClosed_setOf_length_le_eLength :
     exact (by norm_num : (1 : ℝ≥0∞) ≤ 4).trans (four_le_eLength_oscLoop n))
   change ((constOfLength (0 : ℝ) 1).length : ℝ≥0∞) ≤ eLength (constOfLength (0 : ℝ) 1) at hmem
   simp at hmem
+
 /-- Bounded duration is necessary: `0`-Lipschitz loops in `MooreLoopSpace ℝ 0` are not compact. -/
 theorem not_isCompact_setOf_lipschitzWith_zero :
     ¬ IsCompact {γ : MooreLoopSpace ℝ 0 | LipschitzWith 0 γ.toMoorePath} := by
@@ -917,6 +982,7 @@ theorem not_isCompact_setOf_lipschitzWith_zero :
   rw [NNReal.dist_eq, NNReal.coe_zero, sub_zero, abs_of_nonneg (NNReal.coe_nonneg _),
     NNReal.coe_add, NNReal.coe_one] at hmem
   linarith [Real.le_coe_toNNReal R]
+
 /-- Uniform Lipschitz regularity is necessary: bounded-duration `[-1, 1]`-valued based loops are
 not compact in `MooreLoopSpace ℝ 0`. -/
 theorem not_isCompact_setOf_length_le_one_and_mem_Icc :
@@ -985,9 +1051,11 @@ theorem not_upperSemicontinuous_eLength :
       (eLength : MooreFreeLoopSpace ℝ → ℝ≥0∞) ∘ TauCeti.MooreLoopSpace.toFreeLoop =
         (MooreLoopSpace.eLength : MooreLoopSpace ℝ 0 → ℝ≥0∞))] at hcomp
   exact MooreLoopSpace.not_upperSemicontinuous_eLength hcomp
+
 /-- Extended geometric length is not continuous on `MooreFreeLoopSpace ℝ`. -/
 theorem not_continuous_eLength : ¬ Continuous (eLength : MooreFreeLoopSpace ℝ → ℝ≥0∞) :=
   fun h ↦ not_upperSemicontinuous_eLength h.upperSemicontinuous
+
 /-- `{γ | (γ.length : ℝ≥0∞) ≤ eLength γ}` is not closed in `MooreFreeLoopSpace ℝ`. -/
 theorem not_isClosed_setOf_length_le_eLength :
     ¬ IsClosed {γ : MooreFreeLoopSpace ℝ | (γ.length : ℝ≥0∞) ≤ eLength γ} := by
@@ -1009,9 +1077,11 @@ theorem not_upperSemicontinuous_eLength :
       (eLength : MoorePath ℝ → ℝ≥0∞) ∘ TauCeti.MooreFreeLoopSpace.toMoorePath =
         (MooreFreeLoopSpace.eLength : MooreFreeLoopSpace ℝ → ℝ≥0∞))] at hcomp
   exact MooreFreeLoopSpace.not_upperSemicontinuous_eLength hcomp
+
 /-- Extended geometric length is not continuous on `MoorePath ℝ`. -/
 theorem not_continuous_eLength : ¬ Continuous (eLength : MoorePath ℝ → ℝ≥0∞) :=
   fun h ↦ not_upperSemicontinuous_eLength h.upperSemicontinuous
+
 /-- `{γ | (γ.length : ℝ≥0∞) ≤ eLength γ}` is not closed in `MoorePath ℝ`. -/
 theorem not_isClosed_setOf_length_le_eLength :
     ¬ IsClosed {γ : MoorePath ℝ | (γ.length : ℝ≥0∞) ≤ eLength γ} := by

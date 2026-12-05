@@ -343,6 +343,7 @@ instance (priority := 100) instIsTopologicallyHomogeneousOfAddTorsor {V : Type*}
 /-- Every topological space is $0$-homogeneous. -/
 theorem isNHomogeneous_zero (X : Type*) [TopologicalSpace X] : IsNHomogeneous X 0 :=
   (Homeomorph.IsTupleTransitive.zero ⊤).isNHomogeneous
+
 /-- $1$-homogeneity is equivalent to topological homogeneity. -/
 theorem isNHomogeneous_one_iff_isTopologicallyHomogeneous {X : Type*} [TopologicalSpace X] :
     IsNHomogeneous X 1 ↔ IsTopologicallyHomogeneous X := by
@@ -367,6 +368,7 @@ theorem IsNHomogeneous.of_succ_of_infinite {X : Type*} [TopologicalSpace X] [Inf
     (h : IsNHomogeneous X (n + 1)) : IsNHomogeneous X n :=
   isNHomogeneous_iff_isTupleTransitive_top.mpr
     (isNHomogeneous_iff_isTupleTransitive_top.mp h).of_succ_of_infinite
+
 /-- On an infinite space `X`, `IsNHomogeneous X` is downward monotone in the degree. -/
 theorem IsNHomogeneous.of_le_of_infinite {X : Type*} [TopologicalSpace X] [Infinite X] {m n : ℕ}
     (h : IsNHomogeneous X n) (hmn : m ≤ n) : IsNHomogeneous X m :=

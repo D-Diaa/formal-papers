@@ -644,6 +644,7 @@ theorem card_units_diagPowerSum_eq_zero_of_isPAdmissible {F : Type*} [Field F] [
   linear_combination hQN
 
 local instance instFactPrimeTwoAdmGauss : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
 local instance instFactPrimeThreeAdmGauss : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
 /-- Concrete evaluation on `GaloisField 3 2` (`p = 3`, `s = 2`, `r = 1`, `d = 4`, `k = 2`):

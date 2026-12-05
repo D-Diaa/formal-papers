@@ -60,28 +60,38 @@ section BlockStatistics
 variable {α : Type*} [DecidableEq α] {s : Finset α}
 /-- Singleton blocks of `P`. -/
 def singletonParts (P : Finpartition s) : Finset (Finset α) := P.parts.filter fun B ↦ B.card = 1
+
 theorem singletonParts_def (P : Finpartition s) :
     singletonParts P = P.parts.filter fun B ↦ B.card = 1 := by rfl
+
 @[simp, grind =] theorem mem_singletonParts_iff (P : Finpartition s) (B : Finset α) :
     B ∈ singletonParts P ↔ B ∈ P.parts ∧ B.card = 1 := by exact Finset.mem_filter
+
 /-- Number of singleton blocks of `P`. -/
 def numSingletons (P : Finpartition s) : ℕ := (singletonParts P).card
+
 theorem numSingletons_def (P : Finpartition s) :
     numSingletons P = (singletonParts P).card := by rfl
+
 @[grind =] theorem numSingletons_eq_zero_iff (P : Finpartition s) :
     numSingletons P = 0 ↔ ∀ B ∈ P.parts, B.card ≠ 1 := by
   simp only [numSingletons_def, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem,
     mem_singletonParts_iff, not_and]
+
 /-- Non-singleton blocks (cardinality `> 1`) of `P`. -/
 def nonSingletonParts (P : Finpartition s) : Finset (Finset α) := P.parts.filter fun B ↦ 1 < B.card
+
 theorem nonSingletonParts_def (P : Finpartition s) :
     nonSingletonParts P = P.parts.filter fun B ↦ 1 < B.card := by rfl
+
 @[simp, grind =] theorem mem_nonSingletonParts_iff (P : Finpartition s) (B : Finset α) :
     B ∈ nonSingletonParts P ↔ B ∈ P.parts ∧ 1 < B.card := by exact Finset.mem_filter
+
 /-- Singleton and non-singleton blocks of `P` are disjoint. -/
 theorem disjoint_singletonParts_nonSingletonParts (P : Finpartition s) :
     Disjoint (singletonParts P) (nonSingletonParts P) := Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
   rw [mem_singletonParts_iff] at h1; rw [mem_nonSingletonParts_iff] at h2; omega
+
 /-- Every block of `P` is either a singleton or a non-singleton block. -/
 theorem singletonParts_union_nonSingletonParts (P : Finpartition s) :
     singletonParts P ∪ nonSingletonParts P = P.parts := by
@@ -89,6 +99,7 @@ theorem singletonParts_union_nonSingletonParts (P : Finpartition s) :
   refine ⟨fun h ↦ h.elim And.left And.left, fun hB ↦ ?_⟩
   have := Finset.card_pos.mpr (P.nonempty_of_mem_parts hB)
   by_cases h1 : B.card = 1 <;> [exact Or.inl ⟨hB, h1⟩; exact Or.inr ⟨hB, by omega⟩]
+
 private def ofSubsetParts (P : Finpartition s) (F : Finset (Finset α)) (hF : F ⊆ P.parts) :
     Finpartition (F.biUnion id) :=
   ⟨F, P.supIndep.subset hF, by ext x; simp, fun h ↦ P.bot_notMem (hF h)⟩
@@ -99,28 +110,37 @@ variable {α : Type*} [LinearOrder α] {s : Finset α}
 /-- Minimum element of `B ∈ P.parts`. -/
 def blockMin (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) : α :=
   B.min' (P.nonempty_of_mem_parts hB)
+
 theorem blockMin_def (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) :
     blockMin P hB = B.min' (P.nonempty_of_mem_parts hB) := by rfl
+
 /-- `blockMin P hB ∈ B`. -/
 theorem blockMin_mem (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) : blockMin P hB ∈ B :=
   B.min'_mem (P.nonempty_of_mem_parts hB)
+
 /-- `blockMin P hB ≤ x` for `x ∈ B`. -/
 theorem blockMin_le (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) {x : α} (hx : x ∈ B) :
     blockMin P hB ≤ x := B.min'_le x hx
+
 /-- Maximum element of `B ∈ P.parts`. -/
 def blockMax (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) : α :=
   B.max' (P.nonempty_of_mem_parts hB)
+
 theorem blockMax_def (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) :
     blockMax P hB = B.max' (P.nonempty_of_mem_parts hB) := by rfl
+
 /-- `blockMax P hB ∈ B`. -/
 theorem blockMax_mem (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) : blockMax P hB ∈ B :=
   B.max'_mem (P.nonempty_of_mem_parts hB)
+
 /-- `x ≤ blockMax P hB` for `x ∈ B`. -/
 theorem le_blockMax (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) {x : α} (hx : x ∈ B) :
     x ≤ blockMax P hB := B.le_max' x hx
+
 /-- For every `B ∈ P.parts`, `blockMin P hB ≤ blockMax P hB`. -/
 theorem blockMin_le_blockMax (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) :
     blockMin P hB ≤ blockMax P hB := blockMin_le P hB (blockMax_mem P hB)
+
 @[simp] theorem blockMin_lt_blockMax_iff (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) :
     blockMin P hB < blockMax P hB ↔ 1 < B.card := by
   refine ⟨fun hlt ↦ Finset.one_lt_card.mpr ⟨_, blockMin_mem P hB, _, blockMax_mem P hB, hlt.ne⟩,
@@ -128,22 +148,28 @@ theorem blockMin_le_blockMax (P : Finpartition s) {B : Finset α} (hB : B ∈ P.
   obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.mp hgt
   exact hxy ((le_antisymm ((le_blockMax P hB hx).trans_eq heq.symm) (blockMin_le P hB hx)).trans
     (le_antisymm ((le_blockMax P hB hy).trans_eq heq.symm) (blockMin_le P hB hy)).symm)
+
 /-- Distinct blocks of `P` have distinct minima. -/
 theorem blockMin_injective (P : Finpartition s) :
     Function.Injective (fun B : P.parts ↦ blockMin P B.2) := fun B₁ B₂ h ↦ by
   dsimp only at h
   exact Subtype.ext (P.eq_of_mem_parts B₁.2 B₂.2 (blockMin_mem P B₁.2) (h ▸ blockMin_mem P B₂.2))
+
 /-- Distinct blocks of `P` have distinct maxima. -/
 theorem blockMax_injective (P : Finpartition s) :
     Function.Injective (fun B : P.parts ↦ blockMax P B.2) := fun B₁ B₂ h ↦ by
   dsimp only at h
   exact Subtype.ext (P.eq_of_mem_parts B₁.2 B₂.2 (blockMax_mem P B₁.2) (h ▸ blockMax_mem P B₂.2))
+
 private def blockMinSet (P : Finpartition s) : Finset α :=
   P.parts.attach.image fun B ↦ blockMin P B.2
+
 private lemma card_blockMinSet (P : Finpartition s) : (blockMinSet P).card = P.parts.card := by
   rw [blockMinSet, Finset.card_image_of_injective _ (blockMin_injective P), Finset.card_attach]
+
 private lemma mem_blockMinSet_subset (P : Finpartition s) : blockMinSet P ⊆ s := fun _ hx ↦ by
   rcases Finset.mem_image.mp hx with ⟨B, -, rfl⟩; exact P.le B.2 (blockMin_mem P B.2)
+
 private lemma blockMin_part_of_mem_blockMinSet (P : Finpartition s) {x : α}
     (hx : x ∈ blockMinSet P) :
     blockMin P (P.part_mem.mpr (mem_blockMinSet_subset P hx)) = x := by
@@ -151,6 +177,7 @@ private lemma blockMin_part_of_mem_blockMinSet (P : Finpartition s) {x : α}
   have h : ∀ {A C} (hA : A ∈ P.parts) (hC : C ∈ P.parts), A = C → blockMin P hA = blockMin P hC :=
     fun _ _ h ↦ by subst h; rfl
   exact h _ B.2 (P.part_eq_of_mem B.2 (blockMin_mem P B.2))
+
 /-- Canonical equivalence ordering `P.parts` by strictly increasing `blockMin`. -/
 def orderedBlocks (P : Finpartition s) : Fin P.parts.card ≃ P.parts where
   toFun i := let x := ((blockMinSet P).orderIsoOfFin (card_blockMinSet P)) i
@@ -164,9 +191,11 @@ def orderedBlocks (P : Finpartition s) : Fin P.parts.card ≃ P.parts where
   right_inv B := by
     dsimp only; set e := (blockMinSet P).orderIsoOfFin (card_blockMinSet P)
     simp only [e.apply_symm_apply]; exact Subtype.ext (P.part_eq_of_mem B.2 (blockMin_mem P B.2))
+
 @[simp] theorem part_blockMin_orderedBlocks (P : Finpartition s) (i : Fin P.parts.card) :
     P.part (blockMin P (orderedBlocks P i).2) = (orderedBlocks P i).1 :=
   P.part_eq_of_mem (orderedBlocks P i).2 (blockMin_mem P (orderedBlocks P i).2)
+
 /-- Blocks enumerated by `PaperLib.Finpartition.orderedBlocks` have strictly increasing minima. -/
 theorem strictMono_blockMin_orderedBlocks (P : Finpartition s) :
     StrictMono fun i : Fin P.parts.card ↦ blockMin P (orderedBlocks P i).2 := fun i j hij ↦ by
@@ -183,58 +212,75 @@ variable {α : Type*} [LinearOrder α] {s : Finset α}
 def BlockNestingLT (P : Finpartition s) (B₁ B₂ : Finset α) : Prop :=
   ∃ (h₁ : B₁ ∈ P.parts) (h₂ : B₂ ∈ P.parts),
     blockMin P h₁ < blockMin P h₂ ∧ blockMax P h₂ < blockMax P h₁
+
 theorem blockNestingLT_def (P : Finpartition s) (B₁ B₂ : Finset α) : BlockNestingLT P B₁ B₂ =
     (∃ (h₁ : B₁ ∈ P.parts) (h₂ : B₂ ∈ P.parts),
       blockMin P h₁ < blockMin P h₂ ∧ blockMax P h₂ < blockMax P h₁) := by rfl
+
 @[grind =] theorem blockNestingLT_iff (P : Finpartition s) (B₁ B₂ : Finset α) :
     BlockNestingLT P B₁ B₂ ↔ ∃ (h₁ : B₁ ∈ P.parts) (h₂ : B₂ ∈ P.parts),
       blockMin P h₁ < blockMin P h₂ ∧ blockMax P h₂ < blockMax P h₁ := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.BlockNestingLT`. -/
 instance instDecidableRelBlockNestingLT (P : Finpartition s) : DecidableRel (BlockNestingLT P) :=
   fun B₁ B₂ ↦ decidable_of_iff _ (blockNestingLT_iff P B₁ B₂).symm
+
 /-- Any block strictly enclosing another block has cardinality `> 1`. -/
 theorem BlockNestingLT.one_lt_card_fst {P : Finpartition s} {B₁ B₂ : Finset α}
     (h : BlockNestingLT P B₁ B₂) : 1 < B₁.card := (blockMin_lt_blockMax_iff P h.1).mp <|
   h.2.2.1.trans ((blockMin_le_blockMax P h.2.1).trans_lt h.2.2.2)
+
 private lemma BlockNestingLT.bounds {P : Finpartition s} {B₁ B₂ : Finset α}
     (h : BlockNestingLT P B₁ B₂) {x : α} (hx : x ∈ B₂) :
     blockMin P h.1 < x ∧ x < blockMax P h.1 :=
   ⟨h.2.2.1.trans_le (blockMin_le P h.2.1 hx), (le_blockMax P h.2.1 hx).trans_lt h.2.2.2⟩
+
 /-- `PaperLib.Finpartition.BlockNestingLT` is irreflexive. -/
 theorem blockNestingLT_irrefl (P : Finpartition s) (B : Finset α) : ¬ BlockNestingLT P B B :=
   fun h ↦ lt_irrefl _ h.2.2.1
+
 /-- `PaperLib.Finpartition.BlockNestingLT` is asymmetric. -/
 theorem BlockNestingLT.asymm {P : Finpartition s} {B₁ B₂ : Finset α}
     (h : BlockNestingLT P B₁ B₂) : ¬ BlockNestingLT P B₂ B₁ := fun h' ↦ lt_asymm h.2.2.1 h'.2.2.1
+
 /-- `PaperLib.Finpartition.BlockNestingLT` is transitive. -/
 theorem BlockNestingLT.trans {P : Finpartition s} {B₁ B₂ B₃ : Finset α}
     (h₁₂ : BlockNestingLT P B₁ B₂) (h₂₃ : BlockNestingLT P B₂ B₃) : BlockNestingLT P B₁ B₃ :=
   ⟨h₁₂.1, h₂₃.2.1, h₁₂.2.2.1.trans h₂₃.2.2.1, h₂₃.2.2.2.trans h₁₂.2.2.2⟩
+
 /-- Reflexive nesting partial order on blocks of `P`. -/
 def BlockNestingLE (P : Finpartition s) (B₁ B₂ : Finset α) : Prop :=
   (B₁ ∈ P.parts ∧ B₁ = B₂) ∨ BlockNestingLT P B₁ B₂
+
 theorem blockNestingLE_def (P : Finpartition s) (B₁ B₂ : Finset α) :
     BlockNestingLE P B₁ B₂ = ((B₁ ∈ P.parts ∧ B₁ = B₂) ∨ BlockNestingLT P B₁ B₂) := by rfl
+
 @[simp, grind =] theorem blockNestingLE_iff (P : Finpartition s) (B₁ B₂ : Finset α) :
     BlockNestingLE P B₁ B₂ ↔ (B₁ ∈ P.parts ∧ B₁ = B₂) ∨ BlockNestingLT P B₁ B₂ := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.BlockNestingLE`. -/
 instance instDecidableRelBlockNestingLE (P : Finpartition s) : DecidableRel (BlockNestingLE P) :=
   fun B₁ B₂ ↦ decidable_of_iff _ (blockNestingLE_iff P B₁ B₂).symm
+
 /-- `PaperLib.Finpartition.BlockNestingLE` is reflexive on `P.parts`. -/
 theorem blockNestingLE_refl (P : Finpartition s) {B : Finset α} (hB : B ∈ P.parts) :
     BlockNestingLE P B B := Or.inl ⟨hB, rfl⟩
+
 /-- `PaperLib.Finpartition.BlockNestingLE` is antisymmetric. -/
 theorem BlockNestingLE.antisymm {P : Finpartition s} {B₁ B₂ : Finset α}
     (h₁₂ : BlockNestingLE P B₁ B₂) (h₂₁ : BlockNestingLE P B₂ B₁) : B₁ = B₂ := by
   rcases h₁₂ with ⟨-, rfl⟩ | h1 <;> [rfl; rcases h₂₁ with ⟨-, rfl⟩ | h2 <;>
     [rfl; exact (h1.asymm h2).elim]]
+
 /-- `PaperLib.Finpartition.BlockNestingLE` is transitive. -/
 theorem BlockNestingLE.trans {P : Finpartition s} {B₁ B₂ B₃ : Finset α}
     (h₁₂ : BlockNestingLE P B₁ B₂) (h₂₃ : BlockNestingLE P B₂ B₃) : BlockNestingLE P B₁ B₃ := by
   rcases h₁₂ with ⟨-, rfl⟩ | h1 <;> [exact h₂₃; rcases h₂₃ with ⟨-, rfl⟩ | h2 <;>
     [exact Or.inr h1; exact Or.inr (h1.trans h2)]]
+
 private lemma BlockNestingLE.snd_mem {P : Finpartition s} {B₁ B₂ : Finset α}
     (h : BlockNestingLE P B₁ B₂) : B₂ ∈ P.parts := h.elim (fun ⟨h1, heq⟩ ↦ heq ▸ h1) fun h ↦ h.2.1
+
 /-- In a noncrossing partition `P`, `B` is inner iff some block strictly encloses `B`. -/
 theorem IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT {P : Finpartition s}
     (hP : P.IsNoncrossing) (B : Finset α) : P.IsInnerBlock B ↔ ∃ A, BlockNestingLT P A B := by
@@ -244,35 +290,44 @@ theorem IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT {P : Finpartition s
       (hf _ (blockMax_mem P hB)).2.trans_le (le_blockMax P hA hkA)⟩,
     fun ⟨A, hAB⟩ ↦ ⟨hAB.2.1, A, hAB.1, fun h ↦ blockNestingLT_irrefl P A (h ▸ hAB),
       _, blockMin_mem P hAB.1, _, blockMax_mem P hAB.1, fun _ hjB ↦ hAB.bounds hjB⟩⟩
+
 /-- In a noncrossing partition `P`, `B` is outer iff `B ∈ P.parts` and no block encloses `B`. -/
 theorem IsNoncrossing.isOuterBlock_iff_forall_not_blockNestingLT {P : Finpartition s}
     (hP : P.IsNoncrossing) (B : Finset α) :
     P.IsOuterBlock B ↔ B ∈ P.parts ∧ ∀ A, ¬ BlockNestingLT P A B := by
   rw [isOuterBlock_iff, IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT hP, not_exists]
+
 /-- `B₁` is a direct predecessor of `B₂` in the nesting order of `P`. -/
 def IsDirectPredecessor (P : Finpartition s) (B₁ B₂ : Finset α) : Prop :=
   BlockNestingLT P B₁ B₂ ∧ ∀ B, BlockNestingLT P B₁ B → BlockNestingLT P B B₂ → False
+
 theorem isDirectPredecessor_def (P : Finpartition s) (B₁ B₂ : Finset α) :
     IsDirectPredecessor P B₁ B₂ =
       (BlockNestingLT P B₁ B₂ ∧ ∀ B, BlockNestingLT P B₁ B → BlockNestingLT P B B₂ → False) := by
   rfl
+
 @[grind =] theorem isDirectPredecessor_iff (P : Finpartition s) (B₁ B₂ : Finset α) :
     IsDirectPredecessor P B₁ B₂ ↔
       BlockNestingLT P B₁ B₂ ∧ ∀ B, BlockNestingLT P B₁ B → BlockNestingLT P B B₂ → False := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.IsDirectPredecessor`. -/
 instance instDecidableRelIsDirectPredecessor (P : Finpartition s) :
     DecidableRel (IsDirectPredecessor P) := fun B₁ B₂ ↦ decidable_of_iff (BlockNestingLT P B₁ B₂ ∧
     ∀ B ∈ P.parts, BlockNestingLT P B₁ B → ¬ BlockNestingLT P B B₂) <| by
   rw [isDirectPredecessor_iff]; exact and_congr_right fun _ ↦
     ⟨fun h B h1 h2 ↦ h B h1.2.1 h1 h2, fun h B _ ↦ h B⟩
+
 /-- Direct successors of `B` in the nesting forest of `P`. -/
 def directSuccessors (P : Finpartition s) (B : Finset α) : Finset (Finset α) :=
   P.parts.filter (IsDirectPredecessor P B)
+
 theorem directSuccessors_def (P : Finpartition s) (B : Finset α) :
     directSuccessors P B = P.parts.filter (IsDirectPredecessor P B) := by rfl
+
 @[simp, grind =] theorem mem_directSuccessors_iff (P : Finpartition s) (B C : Finset α) :
     C ∈ directSuccessors P B ↔ IsDirectPredecessor P B C := by
   rw [directSuccessors_def, Finset.mem_filter]; exact ⟨And.right, fun h ↦ ⟨h.1.2.1, h⟩⟩
+
 /-- Strict ancestors of any block in a noncrossing partition are linearly ordered. -/
 theorem IsNoncrossing.blockNestingLE_or_blockNestingLE_of_blockNestingLT {P : Finpartition s}
     (hP : P.IsNoncrossing) {A B C : Finset α}
@@ -293,6 +348,7 @@ theorem IsNoncrossing.blockNestingLE_or_blockNestingLE_of_blockNestingLT {P : Fi
       (h ▸ blockMin_mem P hBC.1)) with hlt | hlt
   · exact Or.inl (Or.inr (hstep hAC hBC hAB hlt))
   · exact Or.inr (Or.inr (hstep hBC hAC (Ne.symm hAB) hlt))
+
 /-- Every inner block of a noncrossing partition has a unique direct predecessor. -/
 theorem IsNoncrossing.existsUnique_isDirectPredecessor_of_isInnerBlock {P : Finpartition s}
     (hP : P.IsNoncrossing) {B : Finset α} (hB : P.IsInnerBlock B) :
@@ -313,21 +369,25 @@ theorem IsNoncrossing.existsUnique_isDirectPredecessor_of_isInnerBlock {P : Finp
   · rcases hle C hCB with ⟨-, h⟩ | hlt <;> [exact blockNestingLT_irrefl P C (h ▸ hAC);
       exact blockNestingLT_irrefl P C (hlt.trans hAC)]
   · rcases hle A' hA'.1 with ⟨-, h⟩ | hlt <;> [exact hne h; exact hA'.2 A.1 hlt hAB]
+
 /-- Unique direct predecessor of an inner block `B` in `P`. -/
 noncomputable def directPredecessor (P : Finpartition s) (hP : P.IsNoncrossing) {B : Finset α}
     (hB : P.IsInnerBlock B) : Finset α :=
   (IsNoncrossing.existsUnique_isDirectPredecessor_of_isInnerBlock hP hB).choose
+
 /-- `directPredecessor P hP hB` is a direct predecessor of `B`. -/
 theorem isDirectPredecessor_directPredecessor (P : Finpartition s) (hP : P.IsNoncrossing)
     {B : Finset α} (hB : P.IsInnerBlock B) :
     IsDirectPredecessor P (directPredecessor P hP hB) B :=
   (IsNoncrossing.existsUnique_isDirectPredecessor_of_isInnerBlock hP hB).choose_spec.1
+
 @[simp] theorem directPredecessor_eq_iff (P : Finpartition s) (hP : P.IsNoncrossing)
     {B A : Finset α} (hB : P.IsInnerBlock B) :
     directPredecessor P hP hB = A ↔ IsDirectPredecessor P A B :=
   ⟨fun h ↦ h ▸ isDirectPredecessor_directPredecessor P hP hB,
     fun h ↦ ((IsNoncrossing.existsUnique_isDirectPredecessor_of_isInnerBlock hP hB).choose_spec.2
       A h).symm⟩
+
 /-- Every block of a noncrossing partition lies weakly inside a unique outer block. -/
 theorem IsNoncrossing.existsUnique_isOuterBlock_blockNestingLE {P : Finpartition s}
     (hP : P.IsNoncrossing) {B : Finset α} (hB : B ∈ P.parts) :
@@ -357,25 +417,34 @@ section PairOrSingleton
 variable {α : Type*} [DecidableEq α] {s : Finset α}
 /-- Every block of `P` has cardinality `1` or `2`. -/
 def IsPairOrSingleton (P : Finpartition s) : Prop := ∀ B ∈ P.parts, B.card = 1 ∨ B.card = 2
+
 theorem isPairOrSingleton_def (P : Finpartition s) :
     IsPairOrSingleton P = (∀ B ∈ P.parts, B.card = 1 ∨ B.card = 2) := by rfl
+
 @[grind =] theorem isPairOrSingleton_iff (P : Finpartition s) :
     IsPairOrSingleton P ↔ ∀ B ∈ P.parts, B.card = 1 ∨ B.card = 2 := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.IsPairOrSingleton`. -/
 instance instDecidablePredIsPairOrSingleton : DecidablePred (IsPairOrSingleton (s := s)) :=
   fun P ↦ decidable_of_iff _ (isPairOrSingleton_iff P).symm
+
 /-- Support of the reduced partition $\tilde{P}$ (union of non-singleton blocks). -/
 def reducedSupport (P : Finpartition s) : Finset α := (nonSingletonParts P).biUnion id
+
 theorem reducedSupport_def (P : Finpartition s) :
     reducedSupport P = (nonSingletonParts P).biUnion id := by rfl
+
 @[grind =] theorem mem_reducedSupport_iff (P : Finpartition s) (x : α) :
     x ∈ reducedSupport P ↔ ∃ B ∈ P.parts, 1 < B.card ∧ x ∈ B := by
   simp only [reducedSupport_def, Finset.mem_biUnion, mem_nonSingletonParts_iff, id_eq]; tauto
+
 /-- Reduced partition $\tilde{P}$ obtained from `P` by removing all singleton blocks. -/
 def reducedPartition (P : Finpartition s) : Finpartition (reducedSupport P) :=
   ofSubsetParts P (nonSingletonParts P) (Finset.filter_subset _ _)
+
 @[simp, grind =] theorem reducedPartition_parts (P : Finpartition s) :
     (reducedPartition P).parts = nonSingletonParts P := by rfl
+
 /-- For `IsPairOrSingleton P`,
 `2 * (reducedPartition P).parts.card + numSingletons P = s.card`. -/
 theorem IsPairOrSingleton.two_mul_card_reducedPartition_parts {P : Finpartition s}
@@ -389,20 +458,25 @@ theorem IsPairOrSingleton.two_mul_card_reducedPartition_parts {P : Finpartition 
     Finset.sum_const_nat (fun B hB ↦ ((mem_singletonParts_iff P B).mp hB).2),
     Finset.sum_const_nat hc, mul_one, mul_comm _ 2, reducedPartition_parts, numSingletons_def,
     add_comm]
+
 /-- Erasing a point `x` from `P` by restricting to `s.erase x`. -/
 def eraseSingleton (P : Finpartition s) (x : α) : Finpartition (s.erase x) :=
   P.restrict (s.erase_subset x)
+
 theorem eraseSingleton_def (P : Finpartition s) (x : α) :
     eraseSingleton P x = P.restrict (s.erase_subset x) := by rfl
+
 /-- Erasing `{x} ∈ P.parts` removes `{x}` from `P.parts`. -/
 theorem parts_eraseSingleton {P : Finpartition s} {x : α} (hx : {x} ∈ P.parts) :
     (eraseSingleton P x).parts = P.parts.erase {x} := P.parts_restrict_erase_of_singleton_mem hx
+
 /-- Erasing `{x} ∈ P.parts` leaves `reducedPartition.parts` unchanged. -/
 theorem reducedPartition_parts_eraseSingleton {P : Finpartition s} {x : α} (hx : {x} ∈ P.parts) :
     (reducedPartition (eraseSingleton P x)).parts = (reducedPartition P).parts := by
   ext B; simp only [reducedPartition_parts, mem_nonSingletonParts_iff, parts_eraseSingleton hx,
     Finset.mem_erase]
   exact ⟨fun ⟨⟨_, hB⟩, hgt⟩ ↦ ⟨hB, hgt⟩, fun ⟨hB, hgt⟩ ↦ ⟨⟨by rintro rfl; simp at hgt, hB⟩, hgt⟩⟩
+
 /-- Erasing `{x} ∈ P.parts` decreases `numSingletons` by `1`. -/
 theorem numSingletons_eraseSingleton {P : Finpartition s} {x : α} (hx : {x} ∈ P.parts) :
     numSingletons (eraseSingleton P x) + 1 = numSingletons P := by
@@ -410,18 +484,23 @@ theorem numSingletons_eraseSingleton {P : Finpartition s} {x : α} (hx : {x} ∈
     ext B; simp only [mem_singletonParts_iff, parts_eraseSingleton hx, Finset.mem_erase]; tauto
   rw [numSingletons_def, numSingletons_def, hsp,
     Finset.card_erase_add_one ((mem_singletonParts_iff P {x}).mpr ⟨hx, Finset.card_singleton x⟩)]
+
 /-- Inserting a singleton block `{x}` (`x ∈ s`) into a partition of `s.erase x`. -/
 def insertSingleton {x : α} (P : Finpartition (s.erase x)) (hx : x ∈ s) : Finpartition s :=
   P.extend (Finset.singleton_ne_empty x) (Finset.disjoint_singleton_right.mpr (s.notMem_erase x))
     (by rw [Finset.union_singleton, Finset.insert_erase hx])
+
 theorem insertSingleton_def {x : α} (P : Finpartition (s.erase x)) (hx : x ∈ s) :
     insertSingleton P hx = P.extend (Finset.singleton_ne_empty x)
       (Finset.disjoint_singleton_right.mpr (s.notMem_erase x))
       (by rw [Finset.union_singleton, Finset.insert_erase hx]) := by rfl
+
 @[simp, grind =] theorem parts_insertSingleton {x : α} (P : Finpartition (s.erase x))
     (hx : x ∈ s) : (insertSingleton P hx).parts = insert {x} P.parts := P.extend_parts _ _ _
+
 @[simp] theorem eraseSingleton_insertSingleton {x : α} (P : Finpartition (s.erase x))
     (hx : x ∈ s) : eraseSingleton (insertSingleton P hx) x = P := P.restrict_extend _ _ _ _
+
 /-- `insertSingleton` is a left inverse to `eraseSingleton` when `{x} ∈ P.parts`. -/
 theorem insertSingleton_eraseSingleton {P : Finpartition s} {x : α} (hx : {x} ∈ P.parts) :
     insertSingleton (eraseSingleton P x) (P.le hx (Finset.mem_singleton_self x)) = P := by
@@ -433,71 +512,96 @@ variable {α : Type*} [LinearOrder α] {s : Finset α}
 /-- Noncrossing partition with pair or singleton blocks ($\mathcal{NC}_2^1(s)$). -/
 def IsNoncrossingPairOrSingleton (P : Finpartition s) : Prop :=
   P.IsNoncrossing ∧ IsPairOrSingleton P
+
 theorem isNoncrossingPairOrSingleton_def (P : Finpartition s) :
     IsNoncrossingPairOrSingleton P = (P.IsNoncrossing ∧ IsPairOrSingleton P) := by rfl
+
 @[simp, grind =] theorem isNoncrossingPairOrSingleton_iff (P : Finpartition s) :
     IsNoncrossingPairOrSingleton P ↔ P.IsNoncrossing ∧ IsPairOrSingleton P := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.IsNoncrossingPairOrSingleton`. -/
 instance instDecidablePredIsNoncrossingPairOrSingleton :
     DecidablePred (IsNoncrossingPairOrSingleton (s := s)) :=
   fun P ↦ decidable_of_iff _ (isNoncrossingPairOrSingleton_iff P).symm
+
 /-- Noncrossing pair-or-singleton partition with no outer singletons ($\mathcal{NC}_2^{1,i}(s)$). -/
 def IsInnerSingletonNC (P : Finpartition s) : Prop :=
   IsNoncrossingPairOrSingleton P ∧ ∀ B ∈ P.parts, B.card = 1 → P.IsInnerBlock B
+
 theorem isInnerSingletonNC_def (P : Finpartition s) : IsInnerSingletonNC P =
     (IsNoncrossingPairOrSingleton P ∧ ∀ B ∈ P.parts, B.card = 1 → P.IsInnerBlock B) := by rfl
+
 @[grind =] theorem isInnerSingletonNC_iff (P : Finpartition s) : IsInnerSingletonNC P ↔
     IsNoncrossingPairOrSingleton P ∧ ∀ B ∈ P.parts, B.card = 1 → P.IsInnerBlock B := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.IsInnerSingletonNC`. -/
 instance instDecidablePredIsInnerSingletonNC : DecidablePred (IsInnerSingletonNC (s := s)) :=
   fun P ↦ decidable_of_iff _ (isInnerSingletonNC_iff P).symm
+
 /-- Every partition in $\mathcal{NC}_2^{1,i}(s)$ is noncrossing. -/
 theorem IsInnerSingletonNC.isNoncrossing {P : Finpartition s} (hP : IsInnerSingletonNC P) :
     P.IsNoncrossing :=
   ((isNoncrossingPairOrSingleton_iff P).mp ((isInnerSingletonNC_iff P).mp hP).1).1
+
 /-- Noncrossing pair-or-singleton partition with outer pairs and inner singletons. -/
 def IsOuterPairInnerSingletonNC (P : Finpartition s) : Prop :=
   IsInnerSingletonNC P ∧ ∀ B ∈ P.parts, B.card = 2 → P.IsOuterBlock B
+
 theorem isOuterPairInnerSingletonNC_def (P : Finpartition s) : IsOuterPairInnerSingletonNC P =
     (IsInnerSingletonNC P ∧ ∀ B ∈ P.parts, B.card = 2 → P.IsOuterBlock B) := by rfl
+
 @[grind =] theorem isOuterPairInnerSingletonNC_iff (P : Finpartition s) :
     IsOuterPairInnerSingletonNC P ↔
       IsInnerSingletonNC P ∧ ∀ B ∈ P.parts, B.card = 2 → P.IsOuterBlock B := by rfl
+
 /-- Decidability of `PaperLib.Finpartition.IsOuterPairInnerSingletonNC`. -/
 instance instDecidablePredIsOuterPairInnerSingletonNC :
     DecidablePred (IsOuterPairInnerSingletonNC (s := s)) :=
   fun P ↦ decidable_of_iff _ (isOuterPairInnerSingletonNC_iff P).symm
+
 /-- Finset $\mathcal{NC}(s)$ of all noncrossing partitions of `s`. -/
 noncomputable def noncrossingPartitions (s : Finset α) : Finset (Finpartition s) :=
   Finset.univ.filter IsNoncrossing
+
 theorem noncrossingPartitions_def (s : Finset α) :
     noncrossingPartitions s = Finset.univ.filter IsNoncrossing := by rfl
+
 @[simp, grind =] theorem mem_noncrossingPartitions_iff {P : Finpartition s} :
     P ∈ noncrossingPartitions s ↔ P.IsNoncrossing := by simp [noncrossingPartitions_def]
+
 /-- Finset $\mathcal{NC}_2(s)$ of all noncrossing pair partitions of `s`. -/
 noncomputable def noncrossingPairPartitions (s : Finset α) : Finset (Finpartition s) :=
   Finset.univ.filter fun P ↦ P.IsNoncrossing ∧ P.IsPairing
+
 theorem noncrossingPairPartitions_def (s : Finset α) :
     noncrossingPairPartitions s = Finset.univ.filter fun P ↦ P.IsNoncrossing ∧ P.IsPairing := by rfl
+
 @[simp, grind =] theorem mem_noncrossingPairPartitions_iff {P : Finpartition s} :
     P ∈ noncrossingPairPartitions s ↔ P.IsNoncrossing ∧ P.IsPairing := by
   simp [noncrossingPairPartitions_def]
+
 /-- Finset $\mathcal{NC}_2^{1,i}(s)$ of inner-singleton noncrossing pair-or-singleton partitions. -/
 noncomputable def innerSingletonNCPartitions (s : Finset α) : Finset (Finpartition s) :=
   Finset.univ.filter IsInnerSingletonNC
+
 theorem innerSingletonNCPartitions_def (s : Finset α) :
     innerSingletonNCPartitions s = Finset.univ.filter IsInnerSingletonNC := by rfl
+
 @[simp, grind =] theorem mem_innerSingletonNCPartitions_iff {P : Finpartition s} :
     P ∈ innerSingletonNCPartitions s ↔ IsInnerSingletonNC P := by
   simp [innerSingletonNCPartitions_def]
+
 /-- Finset $\mathcal{NC}_{2,o}^{1,i}(s)$ of outer-pair inner-singleton noncrossing partitions. -/
 noncomputable def outerPairInnerSingletonNCPartitions (s : Finset α) : Finset (Finpartition s) :=
   Finset.univ.filter IsOuterPairInnerSingletonNC
+
 theorem outerPairInnerSingletonNCPartitions_def (s : Finset α) :
     outerPairInnerSingletonNCPartitions s = Finset.univ.filter IsOuterPairInnerSingletonNC := by rfl
+
 @[simp, grind =] theorem mem_outerPairInnerSingletonNCPartitions_iff {P : Finpartition s} :
     P ∈ outerPairInnerSingletonNCPartitions s ↔ IsOuterPairInnerSingletonNC P := by
   simp [outerPairInnerSingletonNCPartitions_def]
+
 @[simp] theorem reducedPartition_isNoncrossing_iff (P : Finpartition s) :
     (reducedPartition P).IsNoncrossing ↔ P.IsNoncrossing :=
   ⟨fun hred ↦ isNoncrossing_iff.mpr fun B hB C hC a ha b hb c hc d hd hab hbc hcd ↦
@@ -509,12 +613,14 @@ theorem outerPairInnerSingletonNCPartitions_def (s : Finset α) :
     fun hP ↦ isNoncrossing_iff.mpr fun B hB C hC a ha b hb c hc d hd hab hbc hcd ↦
       isNoncrossing_iff.mp hP B ((mem_nonSingletonParts_iff P B).mp hB).1
         C ((mem_nonSingletonParts_iff P C).mp hC).1 a ha b hb c hc d hd hab hbc hcd⟩
+
 /-- For `IsNoncrossingPairOrSingleton P`, `reducedPartition P` is a pairing. -/
 theorem IsNoncrossingPairOrSingleton.reducedPartition_isPairing {P : Finpartition s}
     (hP : IsNoncrossingPairOrSingleton P) : (reducedPartition P).IsPairing :=
   isPairing_iff.mpr fun B hB ↦ by
     rw [reducedPartition_parts, mem_nonSingletonParts_iff] at hB
     rcases ((isNoncrossingPairOrSingleton_iff P).mp hP).2 B hB.1 with h1 | h2 <;> [omega; exact h2]
+
 /-- Strict nesting in `reducedPartition P` holds iff it holds in `P` and `1 < B.card`. -/
 theorem blockNestingLT_reducedPartition_iff (P : Finpartition s) (A B : Finset α) :
     BlockNestingLT (reducedPartition P) A B ↔ BlockNestingLT P A B ∧ 1 < B.card :=
@@ -523,6 +629,7 @@ theorem blockNestingLT_reducedPartition_iff (P : Finpartition s) (A B : Finset �
         hmin, hmax⟩, ((mem_nonSingletonParts_iff P B).mp hB).2⟩,
     fun ⟨hAB, hBgt⟩ ↦ ⟨(mem_nonSingletonParts_iff P A).mpr ⟨hAB.1, hAB.one_lt_card_fst⟩,
       (mem_nonSingletonParts_iff P B).mpr ⟨hAB.2.1, hBgt⟩, hAB.2.2.1, hAB.2.2.2⟩⟩
+
 /-- Inner blocks of `reducedPartition P` are the non-singleton inner blocks of `P`. -/
 theorem IsNoncrossing.isInnerBlock_reducedPartition_iff {P : Finpartition s}
     (hP : P.IsNoncrossing) (B : Finset α) :
@@ -531,12 +638,14 @@ theorem IsNoncrossing.isInnerBlock_reducedPartition_iff {P : Finpartition s}
       ((reducedPartition_isNoncrossing_iff P).mpr hP),
     IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT hP]
   simp only [blockNestingLT_reducedPartition_iff, exists_and_right]
+
 /-- Outer blocks of `reducedPartition P` are the non-singleton outer blocks of `P`. -/
 theorem IsNoncrossing.isOuterBlock_reducedPartition_iff {P : Finpartition s}
     (hP : P.IsNoncrossing) (B : Finset α) :
     (reducedPartition P).IsOuterBlock B ↔ P.IsOuterBlock B ∧ 1 < B.card := by
   simp only [isOuterBlock_iff, reducedPartition_parts, mem_nonSingletonParts_iff,
     IsNoncrossing.isInnerBlock_reducedPartition_iff hP]; tauto
+
 /-- In `P ∈ NC₂^{1,i}(s)`, the direct predecessor of any inner block has cardinality `2`. -/
 theorem IsInnerSingletonNC.directPredecessor_card_eq_two {P : Finpartition s}
     (hP : IsInnerSingletonNC P) {B : Finset α} (hB : P.IsInnerBlock B) :
@@ -545,6 +654,7 @@ theorem IsInnerSingletonNC.directPredecessor_card_eq_two {P : Finpartition s}
   have hgt := hdp.1.one_lt_card_fst
   rcases ((isNoncrossingPairOrSingleton_iff P).mp ((isInnerSingletonNC_iff P).mp hP).1).2
     _ hdp.1.1 with h1 | h2 <;> [omega; exact h2]
+
 /-- In `P ∈ NC₂^{1,i}(s)`, each inner block's direct predecessor lies in `reducedPartition P`. -/
 theorem IsInnerSingletonNC.directPredecessor_mem_reducedPartition {P : Finpartition s}
     (hP : IsInnerSingletonNC P) {B : Finset α} (hB : P.IsInnerBlock B) :
@@ -552,6 +662,7 @@ theorem IsInnerSingletonNC.directPredecessor_mem_reducedPartition {P : Finpartit
   (mem_nonSingletonParts_iff P _).mpr
     ⟨(isDirectPredecessor_directPredecessor P hP.isNoncrossing hB).1.1,
       by rw [hP.directPredecessor_card_eq_two hB]; omega⟩
+
 /-- Strict nesting in `eraseSingleton P x` when `{x} ∈ P.parts`. -/
 theorem blockNestingLT_eraseSingleton_iff {P : Finpartition s} {x : α} (hx : {x} ∈ P.parts)
     (A B : Finset α) :
@@ -561,6 +672,7 @@ theorem blockNestingLT_eraseSingleton_iff {P : Finpartition s} {x : α} (hx : {x
   · have hAne : A ≠ {x} := by rintro rfl; have hgt := hAB.one_lt_card_fst; simp at hgt
     exact ⟨(parts_eraseSingleton hx).symm ▸ Finset.mem_erase.mpr ⟨hAne, hAB.1⟩,
       (parts_eraseSingleton hx).symm ▸ Finset.mem_erase.mpr ⟨hBne, hAB.2.1⟩, hAB.2.2.1, hAB.2.2.2⟩
+
 /-- Erasing a singleton block preserves `IsInnerSingletonNC`. -/
 theorem IsInnerSingletonNC.eraseSingleton {P : Finpartition s} (hP : IsInnerSingletonNC P)
     {x : α} (hx : {x} ∈ P.parts) : IsInnerSingletonNC (eraseSingleton P x) := by
@@ -574,6 +686,7 @@ theorem IsInnerSingletonNC.eraseSingleton {P : Finpartition s} (hP : IsInnerSing
     (IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT hP.1.1 B).mp (hP.2 B hB.2 h1)
   exact (IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT hnc B).mpr
     ⟨A, (blockNestingLT_eraseSingleton_iff hx A B).mpr ⟨hAB, hB.1⟩⟩
+
 /-- Erasing a singleton block preserves `IsOuterPairInnerSingletonNC`. -/
 theorem IsOuterPairInnerSingletonNC.eraseSingleton {P : Finpartition s}
     (hP : IsOuterPairInnerSingletonNC P) {x : α} (hx : {x} ∈ P.parts) :
@@ -587,6 +700,7 @@ theorem IsOuterPairInnerSingletonNC.eraseSingleton {P : Finpartition s}
   exact ((IsNoncrossing.isOuterBlock_iff_forall_not_blockNestingLT hP.1.isNoncrossing B).mp
       (hP.2 B hB.2 h2)).2 A
     ((blockNestingLT_eraseSingleton_iff hx A B).mp hAB).1
+
 /-- Inserting `{x}` strictly enclosed by a block of `P` preserves `IsInnerSingletonNC`. -/
 theorem IsInnerSingletonNC.insertSingleton {x : α} {P : Finpartition (s.erase x)}
     (hP : IsInnerSingletonNC P) (hx : x ∈ s)
@@ -609,6 +723,7 @@ theorem IsInnerSingletonNC.insertSingleton {x : α} {P : Finpartition (s.erase x
       (IsNoncrossing.isInnerBlock_iff_exists_blockNestingLT hP.1.1 B).mp (hP.2 B hB h1)
     exact ⟨A, (parts_insertSingleton P hx).symm ▸ Finset.mem_insert_of_mem hAB.1,
       (parts_insertSingleton P hx).symm ▸ Finset.mem_insert_of_mem hB, hAB.2.2.1, hAB.2.2.2⟩
+
 /-- Inserting `{x}` strictly enclosed by a block of `P` preserves `IsOuterPairInnerSingletonNC`. -/
 theorem IsOuterPairInnerSingletonNC.insertSingleton {x : α} {P : Finpartition (s.erase x)}
     (hP : IsOuterPairInnerSingletonNC P) (hx : x ∈ s)
@@ -632,46 +747,62 @@ variable {α : Type*} [LinearOrder α] {s t : Finset α}
 /-- Blocks of `P` lying weakly inside `B` in the nesting order. -/
 def subtreeParts (P : Finpartition s) (B : Finset α) : Finset (Finset α) :=
   P.parts.filter (BlockNestingLE P B)
+
 theorem subtreeParts_def (P : Finpartition s) (B : Finset α) :
     subtreeParts P B = P.parts.filter (BlockNestingLE P B) := by rfl
+
 @[simp, grind =] theorem mem_subtreeParts_iff (P : Finpartition s) (B C : Finset α) :
     C ∈ subtreeParts P B ↔ BlockNestingLE P B C := by
   rw [subtreeParts_def, Finset.mem_filter]; exact ⟨And.right, fun h ↦ ⟨h.snd_mem, h⟩⟩
+
 /-- Blocks of `P` lying strictly inside `B` in the nesting order. -/
 def strictSubtreeParts (P : Finpartition s) (B : Finset α) : Finset (Finset α) :=
   P.parts.filter (BlockNestingLT P B)
+
 theorem strictSubtreeParts_def (P : Finpartition s) (B : Finset α) :
     strictSubtreeParts P B = P.parts.filter (BlockNestingLT P B) := by rfl
+
 @[simp, grind =] theorem mem_strictSubtreeParts_iff (P : Finpartition s) (B C : Finset α) :
     C ∈ strictSubtreeParts P B ↔ BlockNestingLT P B C := by
   rw [strictSubtreeParts_def, Finset.mem_filter]; exact ⟨And.right, fun h ↦ ⟨h.2.1, h⟩⟩
+
 /-- Support of `subtreePartition P B`. -/
 def subtreeSupport (P : Finpartition s) (B : Finset α) : Finset α :=
   (subtreeParts P B).biUnion id
+
 theorem subtreeSupport_def (P : Finpartition s) (B : Finset α) :
     subtreeSupport P B = (subtreeParts P B).biUnion id := by rfl
+
 @[grind =] theorem mem_subtreeSupport_iff (P : Finpartition s) (B : Finset α) (x : α) :
     x ∈ subtreeSupport P B ↔ ∃ C, BlockNestingLE P B C ∧ x ∈ C := by
   simp only [subtreeSupport_def, Finset.mem_biUnion, mem_subtreeParts_iff, id_eq]
+
 /-- Support of `strictSubtreePartition P B`. -/
 def strictSubtreeSupport (P : Finpartition s) (B : Finset α) : Finset α :=
   (strictSubtreeParts P B).biUnion id
+
 theorem strictSubtreeSupport_def (P : Finpartition s) (B : Finset α) :
     strictSubtreeSupport P B = (strictSubtreeParts P B).biUnion id := by rfl
+
 @[grind =] theorem mem_strictSubtreeSupport_iff (P : Finpartition s) (B : Finset α) (x : α) :
     x ∈ strictSubtreeSupport P B ↔ ∃ C, BlockNestingLT P B C ∧ x ∈ C := by
   simp only [strictSubtreeSupport_def, Finset.mem_biUnion, mem_strictSubtreeParts_iff, id_eq]
+
 /-- Sub-partition of `P` consisting of `B` and all blocks strictly enclosed by `B`. -/
 def subtreePartition (P : Finpartition s) (B : Finset α) : Finpartition (subtreeSupport P B) :=
   ofSubsetParts P (subtreeParts P B) (Finset.filter_subset _ _)
+
 @[simp, grind =] theorem subtreePartition_parts (P : Finpartition s) (B : Finset α) :
     (subtreePartition P B).parts = subtreeParts P B := by rfl
+
 /-- Sub-partition of `P` consisting of all blocks strictly enclosed by `B`. -/
 def strictSubtreePartition (P : Finpartition s) (B : Finset α) :
     Finpartition (strictSubtreeSupport P B) :=
   ofSubsetParts P (strictSubtreeParts P B) (Finset.filter_subset _ _)
+
 @[simp, grind =] theorem strictSubtreePartition_parts (P : Finpartition s) (B : Finset α) :
     (strictSubtreePartition P B).parts = strictSubtreeParts P B := by rfl
+
 private lemma subtreeParts_eq_of_downClosed {P : Finpartition s} {Q : Finpartition t}
     (hQP : Q.parts ⊆ P.parts) (hcl : ∀ C ∈ Q.parts, ∀ D, BlockNestingLT P C D → D ∈ Q.parts)
     {C : Finset α} (hC : C ∈ Q.parts) : subtreeParts Q C = subtreeParts P C := by
@@ -681,22 +812,30 @@ private lemma subtreeParts_eq_of_downClosed {P : Finpartition s} {Q : Finpartiti
       fun ⟨h1, h2, h3, h4⟩ ↦ Or.inr ⟨hQP h1, hQP h2, h3, h4⟩,
     fun h ↦ h.elim (fun ⟨_, h2⟩ ↦ Or.inl ⟨hC, h2⟩)
       fun ⟨h1, h2, h3, h4⟩ ↦ Or.inr ⟨hC, hcl C hC D ⟨h1, h2, h3, h4⟩, h3, h4⟩⟩
+
 /-- Single-node factor in the recursive tree volume: `1` for `k ≤ 1` and `γ k` for `1 < k`. -/
 def treeVolumeFactor (γ : ℕ → ℝ) (k : ℕ) : ℝ := if k ≤ 1 then 1 else γ k
+
 theorem treeVolumeFactor_def (γ : ℕ → ℝ) (k : ℕ) :
     treeVolumeFactor γ k = if k ≤ 1 then 1 else γ k := by rfl
+
 @[simp, grind =] theorem treeVolumeFactor_zero (γ : ℕ → ℝ) : treeVolumeFactor γ 0 = 1 := by
   simp [treeVolumeFactor_def]
+
 @[simp, grind =] theorem treeVolumeFactor_one (γ : ℕ → ℝ) : treeVolumeFactor γ 1 = 1 := by
   simp [treeVolumeFactor_def]
+
 /-- For `1 < k`, `treeVolumeFactor γ k = γ k`. -/
 theorem treeVolumeFactor_of_one_lt (γ : ℕ → ℝ) {k : ℕ} (hk : 1 < k) :
     treeVolumeFactor γ k = γ k := by simp [treeVolumeFactor_def, Nat.not_le.mpr hk]
+
 /-- Tree volume $V_\gamma(P) = \prod_{B \in P} \mathrm{treeVolumeFactor}\ \gamma\ |T_P(B)|$. -/
 def treeVolume (γ : ℕ → ℝ) (P : Finpartition s) : ℝ :=
   ∏ B ∈ P.parts, treeVolumeFactor γ (subtreeParts P B).card
+
 theorem treeVolume_def (γ : ℕ → ℝ) (P : Finpartition s) :
     treeVolume γ P = ∏ B ∈ P.parts, treeVolumeFactor γ (subtreeParts P B).card := by rfl
+
 /-- Two partitions with identical `parts` have equal tree volumes. -/
 theorem treeVolume_eq_of_parts_eq (γ : ℕ → ℝ) {P : Finpartition s} {Q : Finpartition t}
     (hparts : P.parts = Q.parts) : treeVolume γ P = treeVolume γ Q := by
@@ -705,6 +844,7 @@ theorem treeVolume_eq_of_parts_eq (γ : ℕ → ℝ) {P : Finpartition s} {Q : F
     treeVolumeFactor γ S.card) (Finset.ext fun C ↦ by
       simp only [mem_subtreeParts_iff, blockNestingLE_iff, blockNestingLT_iff, blockMin_def,
         blockMax_def, hparts])
+
 /-- Base case: any partition with at most one block has tree volume `1`. -/
 theorem treeVolume_eq_one_of_card_parts_le_one (γ : ℕ → ℝ) {P : Finpartition s}
     (hcard : P.parts.card ≤ 1) : treeVolume γ P = 1 := by
@@ -712,6 +852,7 @@ theorem treeVolume_eq_one_of_card_parts_le_one (γ : ℕ → ℝ) {P : Finpartit
     have hle : (subtreeParts P B).card ≤ 1 :=
       (Finset.card_le_card (Finset.filter_subset _ _)).trans hcard
     simp [treeVolumeFactor_def, hle]
+
 /-- Forest multiplicativity: tree volume equals the product over outer-block subtrees. -/
 theorem treeVolume_eq_prod_outerBlocks (γ : ℕ → ℝ) {P : Finpartition s} (hP : P.IsNoncrossing) :
     treeVolume γ P = ∏ B ∈ P.outerBlocks, treeVolume γ (subtreePartition P B) := by
@@ -732,6 +873,7 @@ theorem treeVolume_eq_prod_outerBlocks (γ : ℕ → ℝ) {P : Finpartition s} (
     rw [subtreeParts_eq_of_downClosed (Q := subtreePartition P B) (Finset.filter_subset _ _)
       (fun _ hX _ hXD ↦ (mem_subtreeParts_iff P B _).mpr
         (((mem_subtreeParts_iff P B _).mp hX).trans (Or.inr hXD))) hC]
+
 /-- Single-outer-block recursion in terms of `strictSubtreePartition`. -/
 theorem treeVolume_eq_mul_strictSubtreePartition (γ : ℕ → ℝ) {P : Finpartition s} {B : Finset α}
     (hP : P.IsNoncrossing) (houter : P.outerBlocks = {B}) :
@@ -753,6 +895,7 @@ theorem treeVolume_eq_mul_strictSubtreePartition (γ : ℕ → ℝ) {P : Finpart
     rw [subtreeParts_eq_of_downClosed (Q := strictSubtreePartition P B) (Finset.filter_subset _ _)
       (fun _ hX _ hXD ↦ (mem_strictSubtreeParts_iff P B _).mpr
         (((mem_strictSubtreeParts_iff P B _).mp hX).trans hXD)) hC])
+
 /-- Single-outer-block recursion in terms of `directSuccessors`. -/
 theorem treeVolume_eq_mul_prod_directSuccessors (γ : ℕ → ℝ) {P : Finpartition s} {B : Finset α}
     (hP : P.IsNoncrossing) (houter : P.outerBlocks = {B}) :
@@ -780,20 +923,24 @@ theorem treeVolume_eq_mul_prod_directSuccessors (γ : ℕ → ℝ) {P : Finparti
     (fun _ hX _ hXD ↦ (mem_strictSubtreeParts_iff P B _).mpr
       (((mem_strictSubtreeParts_iff P B _).mp hX).trans hXD))
     ((mem_strictSubtreeParts_iff P B C).mpr ((mem_directSuccessors_iff P B C).mp hC).1)
+
 /-- $bm$-CLT moment sequence $g_n$: $g_0 = 1$,
 $g_{n+1} = \sum_{k=0}^n \mathrm{treeVolumeFactor}\ \gamma\ (k + 1) \cdot g_k \cdot g_{n - k}$. -/
 def bmCentralLimitMoment (γ : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | n + 1 => ∑ k : Fin (n + 1),
       treeVolumeFactor γ (k.1 + 1) * bmCentralLimitMoment γ k.1 * bmCentralLimitMoment γ (n - k.1)
+
 @[simp, grind =] theorem bmCentralLimitMoment_zero (γ : ℕ → ℝ) : bmCentralLimitMoment γ 0 = 1 := by
   rw [bmCentralLimitMoment]
+
 /-- Recurrence relation for `PaperLib.Finpartition.bmCentralLimitMoment`. -/
 theorem bmCentralLimitMoment_succ (γ : ℕ → ℝ) (n : ℕ) :
     bmCentralLimitMoment γ (n + 1) = ∑ k ∈ Finset.range (n + 1),
       treeVolumeFactor γ (k + 1) * bmCentralLimitMoment γ k * bmCentralLimitMoment γ (n - k) := by
   rw [bmCentralLimitMoment]; exact Fin.sum_univ_eq_sum_range (fun k ↦
     treeVolumeFactor γ (k + 1) * bmCentralLimitMoment γ k * bmCentralLimitMoment γ (n - k)) (n + 1)
+
 private def gluePair {a b : α} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) (hmin : ∀ y ∈ s, a ≤ y)
     (P₁ : Finpartition {y ∈ s | a < y ∧ y < b}) (P₂ : Finpartition {y ∈ s | b < y}) :
     Finpartition s where
@@ -821,6 +968,7 @@ private def gluePair {a b : α} (ha : a ∈ s) (hb : b ∈ s) (hab : a < b) (hmi
   bot_notMem := by
     simp only [Finset.mem_insert, Finset.mem_union, Finset.bot_eq_empty, not_or]
     exact ⟨(Finset.insert_ne_empty a {b}).symm, P₁.bot_notMem, P₂.bot_notMem⟩
+
 private lemma treeVolume_gluePair (γ : ℕ → ℝ) {a b : α} (ha : a ∈ s) (hb : b ∈ s)
     (hab : a < b) (hmin : ∀ y ∈ s, a ≤ y)
     (P₁ : Finpartition {y ∈ s | a < y ∧ y < b}) (P₂ : Finpartition {y ∈ s | b < y}) :
@@ -879,6 +1027,7 @@ private lemma treeVolume_gluePair (γ : ℕ → ℝ) {a b : α} (ha : a ∈ s) (
     treeVolume_def, treeVolume_def]
   exact congrArg _ (congrArg₂ (· * ·) (Finset.prod_congr rfl fun C hC ↦ by rw [hsub_1 C hC])
     (Finset.prod_congr rfl fun C hC ↦ by rw [hsub_2 C hC]))
+
 private lemma sum_noncrossingPairPartitions_treeVolume_step (γ : ℕ → ℝ) (hs : s.Nonempty) :
     ∑ P ∈ noncrossingPairPartitions s, treeVolume γ P =
       ∑ b ∈ s.filter (s.min' hs < ·),
@@ -1026,9 +1175,11 @@ private lemma sum_noncrossingPairPartitions_treeVolume_step (γ : ℕ → ℝ) (
       (Finset.mem_filter.mp hP).1).1 (hpm_of hP)]
     rw [treeVolume_gluePair γ ha hb_s hab hmin, hP₁_pair.card_eq_two_mul,
       Nat.mul_div_cancel_left _ two_pos]
+
 private lemma noncrossingPairPartitions_eq_empty_of_odd_card {s : Finset α} (hs : Odd s.card) :
     noncrossingPairPartitions s = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun _ hP ↦
   Nat.not_even_iff_odd.mpr hs ((mem_noncrossingPairPartitions_iff.mp hP).2.even_card)
+
 /-- All-$n$ $bm$-CLT identity: for every `n : ℕ` and `s : Finset α` with `s.card = 2 * n`,
 `∑ P ∈ noncrossingPairPartitions s, treeVolume γ P = bmCentralLimitMoment γ n`. -/
 theorem sum_noncrossingPairPartitions_treeVolume_eq_bmCentralLimitMoment
@@ -1082,14 +1233,17 @@ theorem sum_noncrossingPairPartitions_treeVolume_eq_bmCentralLimitMoment
     rw [hodd, add_zero]; refine Finset.sum_congr rfl fun j hj ↦ ?_
     have hjm := Finset.mem_range_succ_iff.mp hj
     rw [show 2 * m - 2 * j = 2 * (m - j) by omega]; simp [f]
+
 /-- $bm$-Poisson limit moment $m_s(\lambda) = \sum_{P \in \mathcal{NC}_2^{1,i}(s)}
 \lambda^{s(P)} V_\gamma(\tilde{P})$. -/
 noncomputable def bmPoissonLimitMoment (s : Finset α) (γ : ℕ → ℝ) (lam : ℝ) : ℝ :=
   ∑ P ∈ innerSingletonNCPartitions s, lam ^ numSingletons P * treeVolume γ (reducedPartition P)
+
 theorem bmPoissonLimitMoment_def (s : Finset α) (γ : ℕ → ℝ) (lam : ℝ) :
     bmPoissonLimitMoment s γ lam =
       ∑ P ∈ innerSingletonNCPartitions s,
         lam ^ numSingletons P * treeVolume γ (reducedPartition P) := by rfl
+
 /-- At $\lambda = 0$, `bmPoissonLimitMoment` equals the sum of tree volumes over `NC₂(s)`. -/
 theorem bmPoissonLimitMoment_zero_eq_sum_noncrossingPairPartitions (s : Finset α) (γ : ℕ → ℝ) :
     bmPoissonLimitMoment s γ 0 = ∑ P ∈ noncrossingPairPartitions s, treeVolume γ P := by
@@ -1113,6 +1267,7 @@ theorem bmPoissonLimitMoment_zero_eq_sum_noncrossingPairPartitions (s : Finset �
     have hns_ne : numSingletons P ≠ 0 := fun h0 ↦ hPnot ⟨hPin.1.1, isPairing_iff.mpr fun B hB ↦
       (hPin.1.2 B hB).resolve_left ((numSingletons_eq_zero_iff P).mp h0 B hB)⟩
     rw [zero_pow hns_ne, zero_mul]
+
 /-- At $\lambda = 0$, `bmPoissonLimitMoment` vanishes on every set of odd cardinality. -/
 theorem bmPoissonLimitMoment_zero_of_odd_card (γ : ℕ → ℝ) {s : Finset α} (hs : Odd s.card) :
     bmPoissonLimitMoment s γ 0 = 0 := by

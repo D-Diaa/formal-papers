@@ -92,15 +92,18 @@ private lemma combine_moderate_finset {ι : Type*} (s : Finset ι) {P : ι → �
 
 private def ModBd {α : Type*} (S : Set α) (f : ℝ → α → ℝ) : Prop :=
   ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, f ε x ≤ c * ε ^ (-(N : ℤ))
+
 private def NegBd {α : Type*} (S : Set α) (f : ℝ → α → ℝ) : Prop :=
   ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, f ε x ≤ c * ε ^ q
 
 private lemma ModBd.mono_le {α : Type*} {S : Set α} {f g : ℝ → α → ℝ} (hf : ModBd S f)
     (hle : ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, g ε x ≤ f ε x) : ModBd S g :=
   let ⟨N, c, hc, h⟩ := hf; ⟨N, c, hc, fun ε hε x hx ↦ (hle ε hε x hx).trans (h ε hε x hx)⟩
+
 private lemma NegBd.mono_le {α : Type*} {S : Set α} {f g : ℝ → α → ℝ} (hf : NegBd S f)
     (hle : ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ S, g ε x ≤ f ε x) : NegBd S g :=
   fun q ↦ let ⟨c, hc, h⟩ := hf q; ⟨c, hc, fun ε hε x hx ↦ (hle ε hε x hx).trans (h ε hε x hx)⟩
+
 private lemma NegBd.to_modBd {α : Type*} {S : Set α} {f : ℝ → α → ℝ} (hf : NegBd S f) :
     ModBd S f := let ⟨c, hc, h⟩ := hf 0; ⟨0, c, hc, fun ε hε x hx ↦ by simpa using h ε hε x hx⟩
 
@@ -239,11 +242,13 @@ def IsModerateTimeSmoothNet (T : ℝ) (v : ℝ → ℝ → E → F) : Prop :=
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
     ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1,
       ∀ t ∈ Icc 0 T, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε t) x‖ ≤ c * ε ^ (-(N : ℤ))
+
 theorem isModerateTimeSmoothNet_def (T : ℝ) (v : ℝ → ℝ → E → F) :
     IsModerateTimeSmoothNet T v = ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (v ε t)) ∧
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
       ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1,
         ∀ t ∈ Icc 0 T, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε t) x‖ ≤ c * ε ^ (-(N : ℤ))) := rfl
+
 @[simp, grind =] theorem isModerateTimeSmoothNet_iff {T : ℝ} {v : ℝ → ℝ → E → F} :
     IsModerateTimeSmoothNet T v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (v ε t)) ∧
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
@@ -256,11 +261,13 @@ def IsNegligibleTimeSmoothNet (T : ℝ) (v : ℝ → ℝ → E → F) : Prop :=
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
     ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0,
       ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε t) x‖ ≤ c * ε ^ q
+
 theorem isNegligibleTimeSmoothNet_def (T : ℝ) (v : ℝ → ℝ → E → F) :
     IsNegligibleTimeSmoothNet T v = ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (v ε t)) ∧
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
       ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1,
         ∀ t ∈ Icc 0 T, ∀ x ∈ K, ‖iteratedFDeriv ℝ k (v ε t) x‖ ≤ c * ε ^ q) := rfl
+
 @[simp, grind =] theorem isNegligibleTimeSmoothNet_iff {T : ℝ} {v : ℝ → ℝ → E → F} :
     IsNegligibleTimeSmoothNet T v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (v ε t)) ∧
       ∀ k : ℕ, ContinuousOn (fun p : ℝ × E ↦ iteratedFDeriv ℝ k (v ε p.1) p.2) (Icc 0 T ×ˢ univ)) ∧
@@ -272,10 +279,12 @@ def IsModerateSpaceTimeSmoothNet (T : ℝ) (v : ℝ → ℝ → E → F) : Prop 
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε))) ∧
     ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
       ∀ x ∈ K, ‖iteratedFDeriv ℝ k (Function.uncurry (v ε)) (t, x)‖ ≤ c * ε ^ (-(N : ℤ))
+
 theorem isModerateSpaceTimeSmoothNet_def (T : ℝ) (v : ℝ → ℝ → E → F) :
     IsModerateSpaceTimeSmoothNet T v = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε)))
       ∧ ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
         ∀ x ∈ K, ‖iteratedFDeriv ℝ k (Function.uncurry (v ε)) (t, x)‖ ≤ c * ε ^ (-(N : ℤ))) := rfl
+
 @[simp, grind =] theorem isModerateSpaceTimeSmoothNet_iff {T : ℝ} {v : ℝ → ℝ → E → F} :
     IsModerateSpaceTimeSmoothNet T v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε)))
       ∧ ∀ K : Set E, IsCompact K → ∀ k : ℕ, ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
@@ -287,11 +296,13 @@ def IsNegligibleSpaceTimeSmoothNet (T : ℝ) (v : ℝ → ℝ → E → F) : Pro
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε))) ∧
     ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
       ∀ x ∈ K, ‖iteratedFDeriv ℝ k (Function.uncurry (v ε)) (t, x)‖ ≤ c * ε ^ q
+
 theorem isNegligibleSpaceTimeSmoothNet_def (T : ℝ) (v : ℝ → ℝ → E → F) :
     IsNegligibleSpaceTimeSmoothNet T v =
       ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε))) ∧
         ∀ K : Set E, IsCompact K → ∀ k q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
           ∀ x ∈ K, ‖iteratedFDeriv ℝ k (Function.uncurry (v ε)) (t, x)‖ ≤ c * ε ^ q) := rfl
+
 @[simp, grind =] theorem isNegligibleSpaceTimeSmoothNet_iff {T : ℝ} {v : ℝ → ℝ → E → F} :
     IsNegligibleSpaceTimeSmoothNet T v ↔
       (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (Function.uncurry (v ε))) ∧
@@ -325,10 +336,12 @@ theorem IsNegligibleTimeSmoothNet.isModerateTimeSmoothNet {T : ℝ} {v : ℝ →
     (hv : IsNegligibleTimeSmoothNet T v) : IsModerateTimeSmoothNet T v :=
   ⟨hv.1, fun K hK k ↦ let ⟨c, hc, hbd⟩ := hv.2 K hK k 0
     ⟨0, c, hc, fun ε hε t ht x hx ↦ by simpa using hbd ε hε t ht x hx⟩⟩
+
 theorem IsNegligibleSpaceTimeSmoothNet.isModerateSpaceTimeSmoothNet {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsNegligibleSpaceTimeSmoothNet T v) : IsModerateSpaceTimeSmoothNet T v :=
   ⟨hv.1, fun K hK k ↦ let ⟨c, hc, hbd⟩ := hv.2 K hK k 0
     ⟨0, c, hc, fun ε hε t ht x hx ↦ by simpa using hbd ε hε t ht x hx⟩⟩
+
 theorem IsModerateSpaceTimeSmoothNet.isModerateTimeSmoothNet {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsModerateSpaceTimeSmoothNet T v) : IsModerateTimeSmoothNet T v :=
   ⟨fun ε hε ↦ ⟨fun _ _ ↦ (hv.1 ε hε).comp (contDiff_const.prodMk contDiff_id),
@@ -337,6 +350,7 @@ theorem IsModerateSpaceTimeSmoothNet.isModerateTimeSmoothNet {T : ℝ} {v : ℝ 
     fun K hK k ↦ let ⟨N, c, hc, hbd⟩ := hv.2 K hK k; ⟨N, c, hc, fun ε hε t ht x hx ↦
       ((hv.1 ε hε).contDiffAt.norm_iteratedFDeriv_prod_right_le k (by simp)).trans
         (hbd ε hε t ht x hx)⟩⟩
+
 theorem IsNegligibleSpaceTimeSmoothNet.isNegligibleTimeSmoothNet {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsNegligibleSpaceTimeSmoothNet T v) : IsNegligibleTimeSmoothNet T v :=
   ⟨fun ε hε ↦ ⟨fun _ _ ↦ (hv.1 ε hε).comp (contDiff_const.prodMk contDiff_id),
@@ -345,22 +359,26 @@ theorem IsNegligibleSpaceTimeSmoothNet.isNegligibleTimeSmoothNet {T : ℝ} {v : 
     fun K hK k q ↦ let ⟨c, hc, hbd⟩ := hv.2 K hK k q; ⟨c, hc, fun ε hε t ht x hx ↦
       ((hv.1 ε hε).contDiffAt.norm_iteratedFDeriv_prod_right_le k (by simp)).trans
         (hbd ε hε t ht x hx)⟩⟩
+
 theorem IsModerateTimeSmoothNet.eval_time {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsModerateTimeSmoothNet T v) {t : ℝ} (ht : t ∈ Icc 0 T) :
     IsModerateSmoothNet (fun ε ↦ v ε t) :=
   isModerateSmoothNet_iff.mpr ⟨fun ε hε ↦ (hv.1 ε hε).1 t ht, fun K hK k ↦
     let ⟨N, c, hc, hbd⟩ := hv.2 K hK k; ⟨N, c, hc, fun ε hε x hx ↦ hbd ε hε t ht x hx⟩⟩
+
 theorem IsNegligibleTimeSmoothNet.eval_time {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsNegligibleTimeSmoothNet T v) {t : ℝ} (ht : t ∈ Icc 0 T) :
     IsNegligibleSmoothNet (fun ε ↦ v ε t) :=
   isNegligibleSmoothNet_iff.mpr ⟨fun ε hε ↦ (hv.1 ε hε).1 t ht, fun K hK k q ↦
     let ⟨c, hc, hbd⟩ := hv.2 K hK k q; ⟨c, hc, fun ε hε x hx ↦ hbd ε hε t ht x hx⟩⟩
+
 theorem IsModerateTimeSmoothNet.restrict_time {T T' : ℝ} (hTT' : T' ≤ T) {v : ℝ → ℝ → E → F}
     (hv : IsModerateTimeSmoothNet T v) : IsModerateTimeSmoothNet T' v :=
   ⟨fun ε hε ↦ ⟨fun t ht ↦ (hv.1 ε hε).1 t ⟨ht.1, ht.2.trans hTT'⟩,
       fun k ↦ ((hv.1 ε hε).2 k).mono (prod_mono_left (Icc_subset_Icc_right hTT'))⟩,
     fun K hK k ↦ let ⟨N, c, hc, hbd⟩ := hv.2 K hK k
       ⟨N, c, hc, fun ε hε t ht x hx ↦ hbd ε hε t ⟨ht.1, ht.2.trans hTT'⟩ x hx⟩⟩
+
 theorem IsModerateSpaceTimeSmoothNet.restrict_time {T T' : ℝ} (hTT' : T' ≤ T) {v : ℝ → ℝ → E → F}
     (hv : IsModerateSpaceTimeSmoothNet T v) : IsModerateSpaceTimeSmoothNet T' v :=
   ⟨hv.1, fun K hK k ↦ let ⟨N, c, hc, hbd⟩ := hv.2 K hK k
@@ -369,6 +387,7 @@ theorem IsModerateSpaceTimeSmoothNet.restrict_time {T T' : ℝ} (hTT' : T' ≤ T
 theorem isModerateTimeSmoothNet_zero (T : ℝ) : IsModerateTimeSmoothNet T (0 : ℝ → ℝ → E → F) :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ contDiff_const, fun _ ↦ by simpa using continuousOn_const⟩,
     fun _ _ _ ↦ ⟨0, 1, one_pos, fun _ _ _ _ _ _ ↦ by simp⟩⟩
+
 theorem isModerateTimeSmoothNet_const (T : ℝ) (y : F) :
     IsModerateTimeSmoothNet T (fun _ _ : ℝ ↦ fun _ : E ↦ y) :=
   ((isModerateSpaceTimeSmoothNet_iff (E := E)).mpr ⟨fun _ _ ↦ contDiff_const, fun _ _ k ↦ by
@@ -378,20 +397,24 @@ theorem isModerateTimeSmoothNet_const (T : ℝ) (y : F) :
         rw [show Function.uncurry (fun _ : ℝ ↦ fun _ : E ↦ y) = fun _ : ℝ × E ↦ y from rfl,
           iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k), Pi.zero_apply, norm_zero]; norm_num⟩⟩
     ).isModerateTimeSmoothNet
+
 theorem IsModerateTimeSmoothNet.add {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsModerateTimeSmoothNet T u) (hv : IsModerateTimeSmoothNet T v) :
     IsModerateTimeSmoothNet T (u + v) :=
   ⟨timeSmooth_reg_add hu.1 hv.1, fun K hK k ↦ modBd_time_add (hu.2 K hK k) (hv.2 K hK k)
     fun ε hε t ht x _ ↦ norm_iteratedFDeriv_add_le' ((hu.1 ε hε).1 t ht) ((hv.1 ε hε).1 t ht) k x⟩
+
 theorem IsModerateTimeSmoothNet.neg {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsModerateTimeSmoothNet T v) : IsModerateTimeSmoothNet T (-v) :=
   ⟨timeSmooth_reg_neg hv.1, fun K hK k ↦ let ⟨N, c, hc, hbd⟩ := hv.2 K hK k
     ⟨N, c, hc, fun ε hε t ht x hx ↦ by
       change ‖iteratedFDeriv ℝ k (-v ε t) x‖ ≤ _
       rw [iteratedFDeriv_neg, Pi.neg_apply, norm_neg]; exact hbd ε hε t ht x hx⟩⟩
+
 theorem IsModerateTimeSmoothNet.sub {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsModerateTimeSmoothNet T u) (hv : IsModerateTimeSmoothNet T v) :
     IsModerateTimeSmoothNet T (u - v) := sub_eq_add_neg u v ▸ hu.add hv.neg
+
 theorem IsModerateTimeSmoothNet.smul {T : ℝ} {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     [NormedAlgebra ℝ 𝕜] [NormedSpace 𝕜 F] [IsScalarTower ℝ 𝕜 F] (a : 𝕜)
     {v : ℝ → ℝ → E → F} (hv : IsModerateTimeSmoothNet T v) :
@@ -411,17 +434,20 @@ theorem IsModerateTimeSmoothNet.smul {T : ℝ} {𝕜 : Type*} [NontriviallyNorme
 theorem isNegligibleTimeSmoothNet_zero (T : ℝ) : IsNegligibleTimeSmoothNet T (0 : ℝ → ℝ → E → F) :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ contDiff_const, fun _ ↦ by simpa using continuousOn_const⟩,
     fun _ _ _ q ↦ ⟨1, one_pos, fun _ hε _ _ _ _ ↦ by simpa using pow_nonneg hε.1.le q⟩⟩
+
 theorem IsNegligibleTimeSmoothNet.add {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsNegligibleTimeSmoothNet T u) (hv : IsNegligibleTimeSmoothNet T v) :
     IsNegligibleTimeSmoothNet T (u + v) :=
   ⟨timeSmooth_reg_add hu.1 hv.1, fun K hK k ↦ negBd_time_add (hu.2 K hK k) (hv.2 K hK k)
     fun ε hε t ht x _ ↦ norm_iteratedFDeriv_add_le' ((hu.1 ε hε).1 t ht) ((hv.1 ε hε).1 t ht) k x⟩
+
 theorem IsNegligibleTimeSmoothNet.neg {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsNegligibleTimeSmoothNet T v) : IsNegligibleTimeSmoothNet T (-v) :=
   ⟨timeSmooth_reg_neg hv.1, fun K hK k q ↦ let ⟨c, hc, hbd⟩ := hv.2 K hK k q
     ⟨c, hc, fun ε hε t ht x hx ↦ by
       change ‖iteratedFDeriv ℝ k (-v ε t) x‖ ≤ _
       rw [iteratedFDeriv_neg, Pi.neg_apply, norm_neg]; exact hbd ε hε t ht x hx⟩⟩
+
 theorem IsNegligibleTimeSmoothNet.sub {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsNegligibleTimeSmoothNet T u) (hv : IsNegligibleTimeSmoothNet T v) :
     IsNegligibleTimeSmoothNet T (u - v) := sub_eq_add_neg u v ▸ hu.add hv.neg
@@ -430,20 +456,24 @@ theorem isModerateSpaceTimeSmoothNet_zero (T : ℝ) :
     IsModerateSpaceTimeSmoothNet T (0 : ℝ → ℝ → E → F) :=
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ ↦ ⟨0, 1, one_pos, fun _ _ _ _ _ _ ↦ by
     have : Function.uncurry (0 : ℝ → E → F) = 0 := rfl; simp [this]⟩⟩
+
 theorem IsModerateSpaceTimeSmoothNet.add {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsModerateSpaceTimeSmoothNet T u) (hv : IsModerateSpaceTimeSmoothNet T v) :
     IsModerateSpaceTimeSmoothNet T (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε), fun K hK k ↦ modBd_time_add (hu.2 K hK k) (hv.2 K hK k)
     fun ε hε t _ x _ ↦ norm_iteratedFDeriv_add_le' (hu.1 ε hε) (hv.1 ε hε) k (t, x)⟩
+
 theorem IsModerateSpaceTimeSmoothNet.neg {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsModerateSpaceTimeSmoothNet T v) : IsModerateSpaceTimeSmoothNet T (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, fun K hK k ↦ let ⟨N, c, hc, hbd⟩ := hv.2 K hK k
     ⟨N, c, hc, fun ε hε t ht x hx ↦ by
       have hfn : Function.uncurry ((-v) ε) = -Function.uncurry (v ε) := rfl
       rw [hfn, iteratedFDeriv_neg, Pi.neg_apply, norm_neg]; exact hbd ε hε t ht x hx⟩⟩
+
 theorem IsModerateSpaceTimeSmoothNet.sub {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsModerateSpaceTimeSmoothNet T u) (hv : IsModerateSpaceTimeSmoothNet T v) :
     IsModerateSpaceTimeSmoothNet T (u - v) := sub_eq_add_neg u v ▸ hu.add hv.neg
+
 theorem IsModerateSpaceTimeSmoothNet.mul {T : ℝ} {R : Type*} [NormedRing R] [NormedAlgebra ℝ R]
     {u v : ℝ → ℝ → E → R} (hu : IsModerateSpaceTimeSmoothNet T u)
     (hv : IsModerateSpaceTimeSmoothNet T v) : IsModerateSpaceTimeSmoothNet T (u * v) :=
@@ -464,17 +494,20 @@ theorem isNegligibleSpaceTimeSmoothNet_zero (T : ℝ) :
     IsNegligibleSpaceTimeSmoothNet T (0 : ℝ → ℝ → E → F) :=
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ q ↦ ⟨1, one_pos, fun _ hε _ _ _ _ ↦ by
     have : Function.uncurry (0 : ℝ → E → F) = 0 := rfl; simpa [this] using pow_nonneg hε.1.le q⟩⟩
+
 theorem IsNegligibleSpaceTimeSmoothNet.add {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsNegligibleSpaceTimeSmoothNet T u) (hv : IsNegligibleSpaceTimeSmoothNet T v) :
     IsNegligibleSpaceTimeSmoothNet T (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε), fun K hK k ↦ negBd_time_add (hu.2 K hK k) (hv.2 K hK k)
     fun ε hε t _ x _ ↦ norm_iteratedFDeriv_add_le' (hu.1 ε hε) (hv.1 ε hε) k (t, x)⟩
+
 theorem IsNegligibleSpaceTimeSmoothNet.neg {T : ℝ} {v : ℝ → ℝ → E → F}
     (hv : IsNegligibleSpaceTimeSmoothNet T v) : IsNegligibleSpaceTimeSmoothNet T (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, fun K hK k q ↦ let ⟨c, hc, hbd⟩ := hv.2 K hK k q
     ⟨c, hc, fun ε hε t ht x hx ↦ by
       have hfn : Function.uncurry ((-v) ε) = -Function.uncurry (v ε) := rfl
       rw [hfn, iteratedFDeriv_neg, Pi.neg_apply, norm_neg]; exact hbd ε hε t ht x hx⟩⟩
+
 theorem IsNegligibleSpaceTimeSmoothNet.sub {T : ℝ} {u v : ℝ → ℝ → E → F}
     (hu : IsNegligibleSpaceTimeSmoothNet T u) (hv : IsNegligibleSpaceTimeSmoothNet T v) :
     IsNegligibleSpaceTimeSmoothNet T (u - v) := sub_eq_add_neg u v ▸ hu.add hv.neg
@@ -513,15 +546,19 @@ variable [NormedSpace ℂ F]
 
 /-- A Sobolev net `v : ℝ → H^{s}(E, F)` is moderate if `‖v ε‖ ≤ c * ε ^ (-N)` on `Ioc 0 1`. -/
 def IsModerateSobolevNet (s : ℝ) (v : ℝ → H^{s}(E, F)) : Prop := IsModerateNet v
+
 theorem isModerateSobolevNet_def (s : ℝ) (v : ℝ → H^{s}(E, F)) :
     IsModerateSobolevNet s v = IsModerateNet v := rfl
+
 @[simp, grind =] theorem isModerateSobolevNet_iff {s : ℝ} {v : ℝ → H^{s}(E, F)} :
     IsModerateSobolevNet s v ↔ IsModerateNet v := Iff.rfl
 
 /-- A Sobolev net `v : ℝ → H^{s}(E, F)` is negligible if `‖v ε‖ ≤ c * ε ^ q` for all `q`. -/
 def IsNegligibleSobolevNet (s : ℝ) (v : ℝ → H^{s}(E, F)) : Prop := IsNegligibleNet v
+
 theorem isNegligibleSobolevNet_def (s : ℝ) (v : ℝ → H^{s}(E, F)) :
     IsNegligibleSobolevNet s v = IsNegligibleNet v := rfl
+
 @[simp, grind =] theorem isNegligibleSobolevNet_iff {s : ℝ} {v : ℝ → H^{s}(E, F)} :
     IsNegligibleSobolevNet s v ↔ IsNegligibleNet v := Iff.rfl
 
@@ -529,9 +566,11 @@ theorem isNegligibleSobolevNet_def (s : ℝ) (v : ℝ → H^{s}(E, F)) :
 def IsModerateTimeSobolevNet (T s : ℝ) (v : ℝ → ℝ → H^{s}(E, F)) : Prop :=
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
     ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ (-(N : ℤ))
+
 theorem isModerateTimeSobolevNet_def (T s : ℝ) (v : ℝ → ℝ → H^{s}(E, F)) :
     IsModerateTimeSobolevNet T s v = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
       ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ (-(N : ℤ))) := rfl
+
 @[simp, grind =] theorem isModerateTimeSobolevNet_iff {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)} :
     IsModerateTimeSobolevNet T s v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
       ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ (-(N : ℤ)) :=
@@ -541,9 +580,11 @@ theorem isModerateTimeSobolevNet_def (T s : ℝ) (v : ℝ → ℝ → H^{s}(E, F
 def IsNegligibleTimeSobolevNet (T s : ℝ) (v : ℝ → ℝ → H^{s}(E, F)) : Prop :=
   (∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
     ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ q
+
 theorem isNegligibleTimeSobolevNet_def (T s : ℝ) (v : ℝ → ℝ → H^{s}(E, F)) :
     IsNegligibleTimeSobolevNet T s v = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
       ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ q) := rfl
+
 @[simp, grind =] theorem isNegligibleTimeSobolevNet_iff {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)} :
     IsNegligibleTimeSobolevNet T s v ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContinuousOn (v ε) (Icc 0 T)) ∧
       ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ‖v ε t‖ ≤ c * ε ^ q := Iff.rfl
@@ -561,19 +602,23 @@ theorem isModerateTimeSobolevNet_iff_sSup {T s : ℝ} (hT : 0 ≤ T) {v : ℝ �
 
 theorem IsNegligibleSobolevNet.isModerateSobolevNet {s : ℝ} {v : ℝ → H^{s}(E, F)}
     (hv : IsNegligibleSobolevNet s v) : IsModerateSobolevNet s v := IsNegligibleNet.isModerateNet hv
+
 theorem IsNegligibleTimeSobolevNet.isModerateTimeSobolevNet {T s : ℝ}
     {v : ℝ → ℝ → H^{s}(E, F)} (hv : IsNegligibleTimeSobolevNet T s v) :
     IsModerateTimeSobolevNet T s v := ⟨hv.1, NegBd.to_modBd hv.2⟩
+
 theorem IsModerateTimeSobolevNet.eval_time {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsModerateTimeSobolevNet T s v) {t : ℝ} (ht : t ∈ Icc 0 T) :
     IsModerateSobolevNet s (fun ε ↦ v ε t) :=
   isModerateSobolevNet_iff.mpr <| isModerateNet_iff.mpr <|
     let ⟨N, c, hc, hbd⟩ := hv.2; ⟨N, c, hc, fun ε hε ↦ hbd ε hε t ht⟩
+
 theorem IsNegligibleTimeSobolevNet.eval_time {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsNegligibleTimeSobolevNet T s v) {t : ℝ} (ht : t ∈ Icc 0 T) :
     IsNegligibleSobolevNet s (fun ε ↦ v ε t) :=
   isNegligibleSobolevNet_iff.mpr <| isNegligibleNet_iff.mpr fun q ↦
     let ⟨c, hc, hbd⟩ := hv.2 q; ⟨c, hc, fun ε hε ↦ hbd ε hε t ht⟩
+
 theorem IsModerateTimeSobolevNet.restrict_time {T T' s : ℝ} (hTT' : T' ≤ T)
     {v : ℝ → ℝ → H^{s}(E, F)} (hv : IsModerateTimeSobolevNet T s v) :
     IsModerateTimeSobolevNet T' s v :=
@@ -583,17 +628,21 @@ theorem IsModerateTimeSobolevNet.restrict_time {T T' s : ℝ} (hTT' : T' ≤ T)
 theorem isModerateTimeSobolevNet_zero (T s : ℝ) :
     IsModerateTimeSobolevNet T s (0 : ℝ → ℝ → H^{s}(E, F)) :=
   ⟨fun _ _ ↦ continuousOn_const, 0, 1, one_pos, fun _ _ _ _ ↦ by simp⟩
+
 theorem IsModerateTimeSobolevNet.add {T s : ℝ} {u v : ℝ → ℝ → H^{s}(E, F)}
     (hu : IsModerateTimeSobolevNet T s u) (hv : IsModerateTimeSobolevNet T s v) :
     IsModerateTimeSobolevNet T s (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε),
     (modBd_add hu.2 hv.2).mono_le fun ε _ t _ ↦ norm_add_le (u ε t) (v ε t)⟩
+
 theorem IsModerateTimeSobolevNet.neg {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsModerateTimeSobolevNet T s v) : IsModerateTimeSobolevNet T s (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, ModBd.mono_le hv.2 fun _ _ _ _ ↦ by simp⟩
+
 theorem IsModerateTimeSobolevNet.sub {T s : ℝ} {u v : ℝ → ℝ → H^{s}(E, F)}
     (hu : IsModerateTimeSobolevNet T s u) (hv : IsModerateTimeSobolevNet T s v) :
     IsModerateTimeSobolevNet T s (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
+
 theorem IsModerateTimeSobolevNet.smul {T s : ℝ} (a : ℂ) {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsModerateTimeSobolevNet T s v) : IsModerateTimeSobolevNet T s (a • v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).const_smul a,
@@ -603,14 +652,17 @@ theorem isNegligibleTimeSobolevNet_zero (T s : ℝ) :
     IsNegligibleTimeSobolevNet T s (0 : ℝ → ℝ → H^{s}(E, F)) :=
   ⟨fun _ _ ↦ continuousOn_const,
     fun q ↦ ⟨1, one_pos, fun _ hε _ _ ↦ by simpa using pow_nonneg hε.1.le q⟩⟩
+
 theorem IsNegligibleTimeSobolevNet.add {T s : ℝ} {u v : ℝ → ℝ → H^{s}(E, F)}
     (hu : IsNegligibleTimeSobolevNet T s u) (hv : IsNegligibleTimeSobolevNet T s v) :
     IsNegligibleTimeSobolevNet T s (u + v) :=
   ⟨fun ε hε ↦ (hu.1 ε hε).add (hv.1 ε hε),
     (negBd_add hu.2 hv.2).mono_le fun ε _ t _ ↦ norm_add_le (u ε t) (v ε t)⟩
+
 theorem IsNegligibleTimeSobolevNet.neg {T s : ℝ} {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsNegligibleTimeSobolevNet T s v) : IsNegligibleTimeSobolevNet T s (-v) :=
   ⟨fun ε hε ↦ (hv.1 ε hε).neg, NegBd.mono_le hv.2 fun _ _ _ _ ↦ by simp⟩
+
 theorem IsNegligibleTimeSobolevNet.sub {T s : ℝ} {u v : ℝ → ℝ → H^{s}(E, F)}
     (hu : IsNegligibleTimeSobolevNet T s u) (hv : IsNegligibleTimeSobolevNet T s v) :
     IsNegligibleTimeSobolevNet T s (u - v) := by rw [sub_eq_add_neg]; exact hu.add hv.neg
@@ -625,10 +677,12 @@ theorem IsModerateSobolevNet.inclusion {r s : ℝ} (hrs : r ≤ s) {v : ℝ → 
     (hv : IsModerateSobolevNet s v) :
     IsModerateSobolevNet r (fun ε ↦ BesselPotentialSpace.inclusion hrs (v ε)) :=
   IsModerateNet.mono_norm hv fun ε _ ↦ BesselPotentialSpace.norm_inclusion_apply_le hrs (v ε)
+
 theorem IsNegligibleSobolevNet.inclusion {r s : ℝ} (hrs : r ≤ s) {v : ℝ → H^{s}(E, F)}
     (hv : IsNegligibleSobolevNet s v) :
     IsNegligibleSobolevNet r (fun ε ↦ BesselPotentialSpace.inclusion hrs (v ε)) :=
   IsNegligibleNet.mono_norm hv fun ε _ ↦ BesselPotentialSpace.norm_inclusion_apply_le hrs (v ε)
+
 theorem IsModerateTimeSobolevNet.inclusion {T r s : ℝ} (hrs : r ≤ s) {v : ℝ → ℝ → H^{s}(E, F)}
     (hv : IsModerateTimeSobolevNet T s v) :
     IsModerateTimeSobolevNet T r (fun ε t ↦ BesselPotentialSpace.inclusion hrs (v ε t)) :=
@@ -651,11 +705,13 @@ def IsModerateSymbolNet (m : ℝ) (a : ℝ → CoordinateSpace n × CoordinateSp
     ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n),
       ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ∀ ξ,
         ‖mixedDeriv α β (a ε) x ξ‖ ≤ c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)
+
 theorem isModerateSymbolNet_def (m : ℝ) (a : ℝ → CoordinateSpace n × CoordinateSpace n → A) :
     IsModerateSymbolNet m a = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (a ε)) ∧
       ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n), ∃ N : ℕ, ∃ c > 0,
         ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ∀ ξ, ‖mixedDeriv α β (a ε) x ξ‖ ≤
           c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)) := rfl
+
 @[simp, grind =] theorem isModerateSymbolNet_iff {m : ℝ}
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} :
     IsModerateSymbolNet m a ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (a ε)) ∧
@@ -669,11 +725,13 @@ def IsNegligibleSymbolNet (m : ℝ) (a : ℝ → CoordinateSpace n × Coordinate
     ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n), ∀ q : ℕ,
       ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ∀ ξ,
         ‖mixedDeriv α β (a ε) x ξ‖ ≤ c * ε ^ q * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)
+
 theorem isNegligibleSymbolNet_def (m : ℝ) (a : ℝ → CoordinateSpace n × CoordinateSpace n → A) :
     IsNegligibleSymbolNet m a = ((∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (a ε)) ∧
       ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n), ∀ q : ℕ, ∃ c > 0,
         ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ x ∈ K, ∀ ξ, ‖mixedDeriv α β (a ε) x ξ‖ ≤
           c * ε ^ q * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)) := rfl
+
 @[simp, grind =] theorem isNegligibleSymbolNet_iff {m : ℝ}
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} :
     IsNegligibleSymbolNet m a ↔ (∀ ε ∈ Ioc (0 : ℝ) 1, ContDiff ℝ ∞ (a ε)) ∧
@@ -689,6 +747,7 @@ def IsModerateTimeSymbolNet (T m : ℝ)
     (Icc 0 T ×ˢ univ)) ∧ ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n),
       ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ∀ x ∈ K, ∀ ξ,
         ‖mixedDeriv α β (a ε t) x ξ‖ ≤ c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)
+
 theorem isModerateTimeSymbolNet_def (T m : ℝ)
     (a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A) :
     IsModerateTimeSymbolNet T m a = ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (a ε t)) ∧
@@ -697,6 +756,7 @@ theorem isModerateTimeSymbolNet_def (T m : ℝ)
       IsCompact K → ∀ α β : List (Fin n), ∃ N : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
         ∀ x ∈ K, ∀ ξ, ‖mixedDeriv α β (a ε t) x ξ‖ ≤
           c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)) := rfl
+
 @[simp, grind =] theorem isModerateTimeSymbolNet_iff {T m : ℝ}
     {a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A} :
     IsModerateTimeSymbolNet T m a ↔ ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (a ε t)) ∧
@@ -714,6 +774,7 @@ def IsNegligibleTimeSymbolNet (T m : ℝ)
     (Icc 0 T ×ˢ univ)) ∧ ∀ K : Set (CoordinateSpace n), IsCompact K → ∀ α β : List (Fin n),
       ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T, ∀ x ∈ K, ∀ ξ,
         ‖mixedDeriv α β (a ε t) x ξ‖ ≤ c * ε ^ q * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)
+
 theorem isNegligibleTimeSymbolNet_def (T m : ℝ)
     (a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A) :
     IsNegligibleTimeSymbolNet T m a = ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (a ε t)) ∧
@@ -722,6 +783,7 @@ theorem isNegligibleTimeSymbolNet_def (T m : ℝ)
       IsCompact K → ∀ α β : List (Fin n), ∀ q : ℕ, ∃ c > 0, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ t ∈ Icc 0 T,
         ∀ x ∈ K, ∀ ξ, ‖mixedDeriv α β (a ε t) x ξ‖ ≤
           c * ε ^ q * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)) := rfl
+
 @[simp, grind =] theorem isNegligibleTimeSymbolNet_iff {T m : ℝ}
     {a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A} :
     IsNegligibleTimeSymbolNet T m a ↔ ((∀ ε ∈ Ioc (0 : ℝ) 1, (∀ t ∈ Icc 0 T, ContDiff ℝ ∞ (a ε t)) ∧
@@ -735,6 +797,7 @@ theorem IsNegligibleSymbolNet.isModerateSymbolNet {m : ℝ}
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} (ha : IsNegligibleSymbolNet m a) :
     IsModerateSymbolNet m a := ⟨ha.1, fun K hK α β ↦ let ⟨c, hc, hbd⟩ := ha.2 K hK α β 0
   ⟨0, c, hc, fun ε hε x hx ξ ↦ by simpa using hbd ε hε x hx ξ⟩⟩
+
 theorem IsNegligibleTimeSymbolNet.isModerateTimeSymbolNet {T m : ℝ}
     {a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsNegligibleTimeSymbolNet T m a) : IsModerateTimeSymbolNet T m a :=
@@ -747,6 +810,7 @@ theorem IsModerateSymbolNet.inclusion {m m' : ℝ} (hmm' : m ≤ m')
   ⟨ha.1, fun K hK α β ↦ let ⟨N, c, hc, hbd⟩ := ha.2 K hK α β
     ⟨N, c, hc, fun ε hε x hx ξ ↦ (hbd ε hε x hx ξ).trans (mul_le_mul_of_nonneg_left
       (rpow_weight_le_rpow_weight ξ (by linarith)) (mul_nonneg hc.le (zpow_nonneg hε.1.le _)))⟩⟩
+
 theorem IsNegligibleSymbolNet.inclusion {m m' : ℝ} (hmm' : m ≤ m')
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} (ha : IsNegligibleSymbolNet m a) :
     IsNegligibleSymbolNet m' a :=
@@ -760,12 +824,14 @@ theorem IsModerateTimeSymbolNet.eval_time {T m : ℝ}
     IsModerateSymbolNet m (fun ε ↦ a ε t) :=
   ⟨fun ε hε ↦ (ha.1 ε hε).1 t ht, fun K hK α β ↦
     let ⟨N, c, hc, hbd⟩ := ha.2 K hK α β; ⟨N, c, hc, fun ε hε x hx ξ ↦ hbd ε hε t ht x hx ξ⟩⟩
+
 theorem IsNegligibleTimeSymbolNet.eval_time {T m : ℝ}
     {a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsNegligibleTimeSymbolNet T m a) {t : ℝ} (ht : t ∈ Icc 0 T) :
     IsNegligibleSymbolNet m (fun ε ↦ a ε t) :=
   ⟨fun ε hε ↦ (ha.1 ε hε).1 t ht, fun K hK α β q ↦
     let ⟨c, hc, hbd⟩ := ha.2 K hK α β q; ⟨c, hc, fun ε hε x hx ξ ↦ hbd ε hε t ht x hx ξ⟩⟩
+
 theorem IsModerateTimeSymbolNet.restrict_time {T T' m : ℝ} (hTT' : T' ≤ T)
     {a : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsModerateTimeSymbolNet T m a) : IsModerateTimeSymbolNet T' m a :=
@@ -779,6 +845,7 @@ theorem isModerateSymbolNet_zero (m : ℝ) :
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ β ↦ ⟨0, 1, one_pos, fun _ _ _ _ ξ ↦ by
     simp only [Pi.zero_apply, mixedDeriv_zero, norm_zero, CharP.cast_eq_zero, neg_zero, zpow_zero,
       one_mul]; exact (rpow_weight_pos ξ (m - β.length)).le⟩⟩
+
 theorem IsModerateSymbolNet.add {m : ℝ} {a b : ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsModerateSymbolNet m a) (hb : IsModerateSymbolNet m b) :
     IsModerateSymbolNet m (a + b) :=
@@ -791,14 +858,17 @@ theorem IsModerateSymbolNet.add {m : ℝ} {a b : ℝ → CoordinateSpace n × Co
       have hw := (rpow_weight_pos ξ (m - β.length)).le
       exact (norm_add_le _ _).trans ((add_le_add (hbd₁ ε hε x hx ξ) (hbd₂ ε hε x hx ξ)).trans
         (by rw [add_mul, add_mul]; gcongr))⟩⟩
+
 theorem IsModerateSymbolNet.neg {m : ℝ} {a : ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsModerateSymbolNet m a) : IsModerateSymbolNet m (-a) :=
   ⟨fun ε hε ↦ (ha.1 ε hε).neg, fun K hK α β ↦ let ⟨N, c, hc, hbd⟩ := ha.2 K hK α β
     ⟨N, c, hc, fun ε hε x hx ξ ↦ by
       change ‖mixedDeriv α β (-a ε) x ξ‖ ≤ _; rw [mixedDeriv_neg, norm_neg]; exact hbd ε hε x hx ξ⟩⟩
+
 theorem IsModerateSymbolNet.sub {m : ℝ} {a b : ℝ → CoordinateSpace n × CoordinateSpace n → A}
     (ha : IsModerateSymbolNet m a) (hb : IsModerateSymbolNet m b) :
     IsModerateSymbolNet m (a - b) := by rw [sub_eq_add_neg]; exact ha.add hb.neg
+
 theorem IsModerateSymbolNet.smul {m : ℝ} {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
     [NormedSpace 𝕜 A] [IsScalarTower ℝ 𝕜 A] (c₀ : 𝕜)
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} (ha : IsModerateSymbolNet m a) :
@@ -812,6 +882,7 @@ theorem IsModerateSymbolNet.smul {m : ℝ} {𝕜 : Type*} [NontriviallyNormedFie
         _ ≤ (‖c₀‖ + 1) * (c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2)) :=
             mul_le_mul (by linarith) (hbd ε hε x hx ξ) (norm_nonneg _) (by positivity)
         _ = (‖c₀‖ + 1) * c * ε ^ (-(N : ℤ)) * (1 + ‖ξ‖ ^ 2) ^ ((m - β.length) / 2) := by ring⟩⟩
+
 theorem IsModerateSymbolNet.spatialDeriv {m : ℝ} (j : Fin n)
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} (ha : IsModerateSymbolNet m a) :
     IsModerateSymbolNet m (fun ε p ↦ coordinateDeriv [j] (fun y ↦ a ε (y, p.2)) p.1) :=
@@ -819,6 +890,7 @@ theorem IsModerateSymbolNet.spatialDeriv {m : ℝ} (j : Fin n)
     let ⟨N, c, hc, hbd⟩ := ha.2 K hK (α ++ [j]) β
     ⟨N, c, hc, fun ε hε x hx ξ ↦ by
       rw [mixedDeriv_coordinateDeriv_fst (ha.1 ε hε)]; exact hbd ε hε x hx ξ⟩⟩
+
 theorem IsModerateSymbolNet.frequencyDeriv {m : ℝ} (j : Fin n)
     {a : ℝ → CoordinateSpace n × CoordinateSpace n → A} (ha : IsModerateSymbolNet m a) :
     IsModerateSymbolNet (m - 1) (fun ε p ↦ coordinateDeriv [j] (fun η ↦ a ε (p.1, η)) p.2) :=
@@ -871,6 +943,7 @@ theorem isNegligibleSymbolNet_zero (m : ℝ) :
   ⟨fun _ _ ↦ contDiff_const, fun _ _ _ β q ↦ ⟨1, one_pos, fun _ hε _ _ ξ ↦ by
     simp only [Pi.zero_apply, mixedDeriv_zero, norm_zero, one_mul]
     exact mul_nonneg (pow_nonneg hε.1.le q) (rpow_weight_pos ξ _).le⟩⟩
+
 theorem isModerateTimeSymbolNet_zero (T m : ℝ) :
     IsModerateTimeSymbolNet T m (0 : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A) :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ contDiff_const, fun _ _ ↦ by
@@ -879,6 +952,7 @@ theorem isModerateTimeSymbolNet_zero (T m : ℝ) :
     fun _ _ _ β ↦ ⟨0, 1, one_pos, fun _ _ _ _ _ _ ξ ↦ by
       simp only [Pi.zero_apply, mixedDeriv_zero, norm_zero, CharP.cast_eq_zero, neg_zero,
         zpow_zero, one_mul, mul_one]; exact (rpow_weight_pos ξ _).le⟩⟩
+
 theorem isNegligibleTimeSymbolNet_zero (T m : ℝ) :
     IsNegligibleTimeSymbolNet T m (0 : ℝ → ℝ → CoordinateSpace n × CoordinateSpace n → A) :=
   ⟨fun _ _ ↦ ⟨fun _ _ ↦ contDiff_const, fun _ _ ↦ by

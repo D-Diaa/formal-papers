@@ -59,16 +59,21 @@ private noncomputable def toPiCLE (n : ℕ) :
   PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin (2 * n + 1) ↦ ℝ)
 
 private lemma hg_coords_eq (p : CRHeisenberg n) : HomogeneousGroup.coords p = coords n p := rfl
+
 private lemma hg_coords_symm_fun :
     ⇑(HomogeneousGroup.coords (G := CRHeisenberg n)).symm = ⇑(coords n).symm := rfl
+
 private lemma toPiCLE_euclidCoords (p : CRHeisenberg n) :
     toPiCLE n (euclidCoords n p) = coords n p := by ext i; exact euclidCoords_apply p i
+
 private lemma toPiCLE_symm_coords (p : CRHeisenberg n) :
     (toPiCLE n).symm (coords n p) = euclidCoords n p := by
   ext i; exact (euclidCoords_apply p i).symm
+
 private lemma euclidCoords_coords_symm (u : Fin (2 * n + 1) → ℝ) :
     euclidCoords n ((coords n).symm u) = (toPiCLE n).symm u := by
   ext i; rw [euclidCoords_apply, (coords n).apply_symm_apply]; rfl
+
 private lemma coords_symm_toPiCLE (v : EuclideanSpace ℝ (Fin (2 * n + 1))) :
     (coords n).symm (toPiCLE n v) = (euclidCoords n).symm v := (euclidCoords_symm_apply v).symm
 
@@ -250,12 +255,16 @@ theorem schwartzEval_def (φ : SchwartzSpace n) (p : CRHeisenberg n) :
 
 @[simp, grind =] theorem schwartzEval_zero (p : CRHeisenberg n) :
     schwartzEval (0 : SchwartzSpace n) p = 0 := rfl
+
 @[simp, grind =] theorem schwartzEval_add (φ ψ : SchwartzSpace n) (p : CRHeisenberg n) :
     schwartzEval (φ + ψ) p = schwartzEval φ p + schwartzEval ψ p := rfl
+
 @[simp, grind =] theorem schwartzEval_sub (φ ψ : SchwartzSpace n) (p : CRHeisenberg n) :
     schwartzEval (φ - ψ) p = schwartzEval φ p - schwartzEval ψ p := rfl
+
 @[simp, grind =] theorem schwartzEval_neg (φ : SchwartzSpace n) (p : CRHeisenberg n) :
     schwartzEval (-φ) p = -schwartzEval φ p := rfl
+
 @[simp, grind =] theorem schwartzEval_smul (c : ℂ) (φ : SchwartzSpace n) (p : CRHeisenberg n) :
     schwartzEval (c • φ) p = c * schwartzEval φ p := rfl
 
@@ -1366,9 +1375,11 @@ theorem distConv_def (f : TemperedDist n) (φ : SchwartzSpace n) {r : ℝ} (hr :
 
 @[simp] theorem distConv_zero (φ : SchwartzSpace n) {r : ℝ} (hr : 0 < r) (x : CRHeisenberg n) :
     distConv (0 : TemperedDist n) φ hr x = 0 := rfl
+
 @[simp] theorem distConv_add (f₁ f₂ : TemperedDist n) (φ : SchwartzSpace n) {r : ℝ} (hr : 0 < r)
     (x : CRHeisenberg n) :
     distConv (f₁ + f₂) φ hr x = distConv f₁ φ hr x + distConv f₂ φ hr x := rfl
+
 @[simp] theorem distConv_smul (c : ℂ) (f : TemperedDist n) (φ : SchwartzSpace n)
     {r : ℝ} (hr : 0 < r) (x : CRHeisenberg n) :
     distConv (c • f) φ hr x = c * distConv f φ hr x := rfl

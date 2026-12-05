@@ -49,8 +49,10 @@ variable {X : Type*} [TopologicalSpace X]
 /-- The specialization upper-set interior $\mathrm{Int}_\leqslant(U) = \{x \in X \mid
 \forall y,\, y \leadsto x \to y \in U\}$ of $U \subseteq X$. -/
 def specInt (U : Set X) : Set X := {x : X | ∀ y : X, y ⤳ x → y ∈ U}
+
 /-- Definitional expansion of `TopologicalSpace.specInt`. -/
 lemma specInt_def (U : Set X) : specInt U = {x : X | ∀ y : X, y ⤳ x → y ∈ U} := rfl
+
 /-- Membership in `TopologicalSpace.specInt U` holds iff every $y \leadsto x$ lies in $U$. -/
 @[grind =]
 lemma mem_specInt_iff {U : Set X} {x : X} : x ∈ specInt U ↔ ∀ y : X, y ⤳ x → y ∈ U := Iff.rfl
@@ -58,8 +60,10 @@ lemma mem_specInt_iff {U : Set X} {x : X} : x ∈ specInt U ↔ ∀ y : X, y ⤳
 /-- The specialization upper-set closure $\mathrm{Cl}_\leqslant(U) = \{x \in X \mid
 \exists y,\, y \leadsto x \wedge y \in U\}$ of $U \subseteq X$. -/
 def specCl (U : Set X) : Set X := {x : X | ∃ y : X, y ⤳ x ∧ y ∈ U}
+
 /-- Definitional expansion of `TopologicalSpace.specCl`. -/
 lemma specCl_def (U : Set X) : specCl U = {x : X | ∃ y : X, y ⤳ x ∧ y ∈ U} := rfl
+
 /-- Membership in `TopologicalSpace.specCl U` holds iff some $y \in U$ satisfies $y \leadsto x$.
 -/
 @[grind =]
@@ -68,14 +72,17 @@ lemma mem_specCl_iff {U : Set X} {x : X} : x ∈ specCl U ↔ ∃ y : X, y ⤳ x
 /-- The specialization upper-set pseudocomplement $U^* = \{x \in X \mid
 \forall y,\, y \leadsto x \to y \notin U\}$ of $U \subseteq X$. -/
 def specCompl (U : Set X) : Set X := {x : X | ∀ y : X, y ⤳ x → y ∉ U}
+
 /-- Definitional expansion of `TopologicalSpace.specCompl`. -/
 lemma specCompl_def (U : Set X) : specCompl U = {x : X | ∀ y : X, y ⤳ x → y ∉ U} := rfl
+
 /-- Membership in `TopologicalSpace.specCompl U` holds iff no $y \leadsto x$ lies in $U$. -/
 @[grind =]
 lemma mem_specCompl_iff {U : Set X} {x : X} : x ∈ specCompl U ↔ ∀ y : X, y ⤳ x → y ∉ U := Iff.rfl
 
 /-- A subset $U \subseteq X$ is specialization-regular open if $U^{**} = U$. -/
 def IsSpecRegularOpen (U : Set X) : Prop := specCompl (specCompl U) = U
+
 /-- Unfolding characterization of `TopologicalSpace.IsSpecRegularOpen`. -/
 @[simp, grind =]
 lemma isSpecRegularOpen_iff {U : Set X} : IsSpecRegularOpen U ↔ specCompl (specCompl U) = U :=
@@ -84,6 +91,7 @@ lemma isSpecRegularOpen_iff {U : Set X} : IsSpecRegularOpen U ↔ specCompl (spe
 /-- A subset $U \subseteq X$ is compact specialization-regular open (`IsCoReg`) if it is
 quasi-compact, open, and specialization-regular open. -/
 def IsCoReg (U : Set X) : Prop := IsCompact U ∧ IsOpen U ∧ IsSpecRegularOpen U
+
 /-- Unfolding characterization of `TopologicalSpace.IsCoReg`. -/
 @[grind =]
 lemma isCoReg_iff {U : Set X} : IsCoReg U ↔ IsCompact U ∧ IsOpen U ∧ IsSpecRegularOpen U := Iff.rfl
@@ -107,6 +115,7 @@ theorem specCompl_specCompl_eq_specInt_specCl (U : Set X) :
 /-- The specialization pseudocomplement of $\emptyset$ is `Set.univ`. -/
 @[simp] lemma specCompl_empty : specCompl (∅ : Set X) = Set.univ := by
   ext x; simp [mem_specCompl_iff]
+
 /-- The specialization pseudocomplement of `Set.univ` is $\emptyset$. -/
 @[simp] lemma specCompl_univ : specCompl (Set.univ : Set X) = ∅ :=
   Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ hx x specializes_rfl trivial
@@ -114,10 +123,12 @@ theorem specCompl_specCompl_eq_specInt_specCl (U : Set X) :
 /-- Antitonicity of `TopologicalSpace.specCompl` under set inclusion. -/
 theorem specCompl_anti {U V : Set X} (hUV : U ⊆ V) : specCompl V ⊆ specCompl U :=
   fun _ hx y hyx hyU ↦ hx y hyx (hUV hyU)
+
 /-- Every open subset is contained in its double specialization pseudocomplement. -/
 theorem _root_.IsOpen.subset_specCompl_specCompl {U : Set X} (hU : IsOpen U) :
     U ⊆ specCompl (specCompl U) :=
   fun _ hx y hyx hy ↦ hy y specializes_rfl (hyx.mem_open hU hx)
+
 /-- Every specialization-regular open subset is upward closed along `y ⤳ x`. -/
 theorem IsSpecRegularOpen.mem_of_specializes {U : Set X} (hU : IsSpecRegularOpen U)
     {x y : X} (hyx : y ⤳ x) (hx : x ∈ U) : y ∈ U := by
@@ -154,40 +165,52 @@ instance instSetLike : SetLike (CoReg X) X where
 
 /-- Construct an element of `CoReg X` from $U \subseteq X$ and `IsCoReg U`. -/
 def mk (U : Set X) (hU : IsCoReg U) : CoReg X := ⟨U, hU⟩
+
 /-- Definitional expansion of `CoReg.mk`. -/
 lemma mk_def (U : Set X) (hU : IsCoReg U) : mk U hU = ⟨U, hU⟩ := rfl
+
 /-- Two elements of `CoReg X` are equal iff they contain the same points. -/
 @[ext] theorem ext {U V : CoReg X} (h : ∀ x : X, x ∈ U ↔ x ∈ V) : U = V := SetLike.ext h
+
 /-- Coercing `CoReg.mk U hU` to `Set X` returns $U$. -/
 @[simp, grind =] lemma coe_mk (U : Set X) (hU : IsCoReg U) : (mk U hU : Set X) = U := rfl
+
 /-- Membership in `CoReg.mk U hU` coincides with membership in $U$. -/
 @[simp, grind =] lemma mem_mk (U : Set X) (hU : IsCoReg U) (x : X) : x ∈ mk U hU ↔ x ∈ U := Iff.rfl
 
 /-- Every element of `CoReg X` satisfies `TopologicalSpace.IsCoReg`. -/
 theorem isCoReg (U : CoReg X) : IsCoReg (U : Set X) := U.2
+
 /-- Every element of `CoReg X` is quasi-compact. -/
 theorem isCompact (U : CoReg X) : IsCompact (U : Set X) := U.2.1
+
 /-- Every element of `CoReg X` is open. -/
 theorem isOpen (U : CoReg X) : IsOpen (U : Set X) := U.2.2.1
+
 /-- Every element of `CoReg X` is specialization-regular open. -/
 theorem isSpecRegularOpen (U : CoReg X) : IsSpecRegularOpen (U : Set X) := U.2.2.2
 
 /-- Inclusion partial order on `CoReg X`. -/
 instance instPartialOrder : PartialOrder (CoReg X) := PartialOrder.ofSetLike (CoReg X)
+
 /-- Bottom element $\emptyset$ of `CoReg X`. -/
 instance instOrderBot : OrderBot (CoReg X) where
   bot := mk ∅ isCoReg_empty
   bot_le _ := Set.empty_subset _
+
 /-- Coercing `⊥ : CoReg X` to `Set X` yields $\emptyset$. -/
 @[simp] lemma coe_bot : ((⊥ : CoReg X) : Set X) = ∅ := rfl
+
 /-- No point belongs to `⊥ : CoReg X`. -/
 @[simp] lemma notMem_bot (x : X) : x ∉ (⊥ : CoReg X) := Set.notMem_empty x
 
 /-- Canonical inclusion of `CoReg X` into `TopologicalSpace.CompactOpens X`. -/
 def toCompactOpens (U : CoReg X) : CompactOpens X := ⟨⟨(U : Set X), U.isCompact⟩, U.isOpen⟩
+
 /-- Definitional expansion of `CoReg.toCompactOpens`. -/
 lemma toCompactOpens_def (U : CoReg X) :
     U.toCompactOpens = ⟨⟨(U : Set X), U.isCompact⟩, U.isOpen⟩ := rfl
+
 /-- Coercing `U.toCompactOpens` to `Set X` returns `(U : Set X)`. -/
 @[simp, grind =]
 lemma coe_toCompactOpens (U : CoReg X) : (U.toCompactOpens : Set X) = (U : Set X) := rfl
@@ -238,6 +261,7 @@ namespace TopologicalSpace
 /-- In an upper Vietoris space, `Set.univ` belongs to `IsCoReg` as `specCompl ∅`. -/
 theorem isCoReg_univ [UVSpace X] : IsCoReg (Set.univ : Set X) :=
   specCompl_empty (X := X) ▸ UVSpace.specCompl_isCoReg isCoReg_empty
+
 /-- In an upper Vietoris space, $\mathrm{Int}_\leqslant(\mathrm{Cl}_\leqslant(U \cup V))$ preserves
 `IsCoReg`. -/
 theorem isCoReg_specInt_specCl_union [UVSpace X] {U V : Set X}
@@ -253,11 +277,13 @@ def imp [UVSpace X] (U V : CoReg X) : CoReg X :=
   mk (specCompl ((U : Set X) ∩ specCompl (V : Set X)))
     (UVSpace.specCompl_isCoReg
       (UVSpace.inter_isCoReg U.isCoReg (UVSpace.specCompl_isCoReg V.isCoReg)))
+
 /-- Definitional expansion of `CoReg.imp`. -/
 lemma imp_def [UVSpace X] (U V : CoReg X) :
     imp U V = mk (specCompl ((U : Set X) ∩ specCompl (V : Set X)))
       (UVSpace.specCompl_isCoReg
         (UVSpace.inter_isCoReg U.isCoReg (UVSpace.specCompl_isCoReg V.isCoReg))) := rfl
+
 /-- Coercing `CoReg.imp U V` to `Set X` yields `specCompl (U ∩ specCompl V)`. -/
 @[simp, grind =]
 lemma coe_imp [UVSpace X] (U V : CoReg X) :
@@ -343,24 +369,31 @@ instance instBooleanAlgebra [UVSpace X] : BooleanAlgebra (CoReg X) where
 
 /-- Coercing `⊤ : CoReg X` to `Set X` yields `Set.univ`. -/
 @[simp] lemma coe_top [UVSpace X] : ((⊤ : CoReg X) : Set X) = Set.univ := rfl
+
 /-- Every point of $X$ belongs to `⊤ : CoReg X`. -/
 @[simp] lemma mem_top [UVSpace X] (x : X) : x ∈ (⊤ : CoReg X) := trivial
+
 /-- Coercing `U ⊓ V` in `CoReg X` to `Set X` yields `U ∩ V`. -/
 @[simp] lemma coe_inf [UVSpace X] (U V : CoReg X) :
     ((U ⊓ V : CoReg X) : Set X) = (U : Set X) ∩ (V : Set X) := rfl
+
 /-- Coercing `U ⊔ V` in `CoReg X` to `Set X` yields `specInt (specCl (U ∪ V))`. -/
 @[simp] lemma coe_sup [UVSpace X] (U V : CoReg X) :
     ((U ⊔ V : CoReg X) : Set X) = specInt (specCl ((U : Set X) ∪ (V : Set X))) := rfl
+
 /-- Coercing `U ⊔ V` in `CoReg X` to `Set X` equals `specCompl (specCompl (U ∪ V))`. -/
 lemma coe_sup_eq_specCompl [UVSpace X] (U V : CoReg X) :
     ((U ⊔ V : CoReg X) : Set X) = specCompl (specCompl ((U : Set X) ∪ (V : Set X))) :=
   (specCompl_specCompl_eq_specInt_specCl ((U : Set X) ∪ (V : Set X))).symm
+
 /-- Coercing `Uᶜ` in `CoReg X` to `Set X` yields `specCompl U`. -/
 @[simp] lemma coe_compl [UVSpace X] (U : CoReg X) :
     ((Uᶜ : CoReg X) : Set X) = specCompl (U : Set X) := rfl
+
 /-- Coercing `U \ V` in `CoReg X` to `Set X` yields `U ∩ specCompl V`. -/
 @[simp] lemma coe_sdiff [UVSpace X] (U V : CoReg X) :
     ((U \ V : CoReg X) : Set X) = (U : Set X) ∩ specCompl (V : Set X) := rfl
+
 /-- Coercing `U ⇨ V` in `CoReg X` to `Set X` yields `specCompl (U ∩ specCompl V)`. -/
 @[simp] lemma coe_himp [UVSpace X] (U V : CoReg X) :
     ((U ⇨ V : CoReg X) : Set X) = specCompl ((U : Set X) ∩ specCompl (V : Set X)) := rfl
@@ -372,17 +405,21 @@ def coRegFilterAt [UVSpace X] (x : X) : Order.PFilter (CoReg X) :=
   (Order.IsPFilter.of_def (F := {U : CoReg X | x ∈ U}) ⟨⊤, CoReg.mem_top x⟩
     (fun U hU V hV ↦ ⟨U ⊓ V, ⟨hU, hV⟩, inf_le_left, inf_le_right⟩)
     (fun hUV hxU ↦ hUV hxU)).toPFilter
+
 /-- A `CoReg X` subset belongs to `coRegFilterAt x` if and only if it contains `x`. -/
 @[simp, grind =]
 lemma mem_coRegFilterAt_iff [UVSpace X] {x : X} {U : CoReg X} : U ∈ coRegFilterAt x ↔ x ∈ U :=
   Iff.rfl
+
 /-- The underlying set of `coRegFilterAt x` is `{U : CoReg X | x ∈ U}`. -/
 @[simp]
 lemma coe_coRegFilterAt [UVSpace X] (x : X) :
     (coRegFilterAt x : Set (CoReg X)) = {U : CoReg X | x ∈ U} := rfl
+
 /-- For every point $x$ of an upper Vietoris space $X$, `coRegFilterAt x` is proper. -/
 theorem isProper_coRegFilterAt [UVSpace X] (x : X) : (coRegFilterAt x).IsProper :=
   Order.PFilter.isProper_of_notMem (x := ⊥) (CoReg.notMem_bot x)
+
 /-- Every proper order filter in `CoReg X` equals `coRegFilterAt x` for some $x \in X$. -/
 theorem _root_.UVSpace.exists_coRegFilterAt_eq [UVSpace X] {F : Order.PFilter (CoReg X)}
     (hF : F.IsProper) : ∃ x : X, F = coRegFilterAt x :=
@@ -411,6 +448,7 @@ quasi-compact open subsets are quasi-compact and quasi-compact opens form a topo
 def IsCoherentSpace : Prop :=
   (∀ ⦃U V : Set X⦄, IsCompact U → IsOpen U → IsCompact V → IsOpen V → IsCompact (U ∩ V)) ∧
     IsTopologicalBasis {U : Set X | IsOpen U ∧ IsCompact U}
+
 /-- Unfolding characterization of `IsCoherentSpace X`. -/
 @[grind =]
 lemma isCoherentSpace_iff :
@@ -447,6 +485,7 @@ theorem exists_finset_coReg_eq_of_isCompact_isOpen [UVSpace X] {U : Set X}
 
 /-- Every upper Vietoris space is quasi-compact. -/
 instance (priority := 100) instCompactSpace [UVSpace X] : CompactSpace X := ⟨isCoReg_univ.1⟩
+
 /-- Every upper Vietoris space is prespectral. -/
 instance (priority := 100) instPrespectralSpace [UVSpace X] : PrespectralSpace X :=
   .of_isTopologicalBasis UVSpace.isTopologicalBasis_isCoReg fun _ hU ↦ hU.1
@@ -515,6 +554,7 @@ def compactOpensFilterAt [UVSpace X] (x : X) : Order.PFilter (CompactOpens X) :=
           V.isOpen V.isCompact⟩, U.isOpen.inter V.isOpen⟩,
       ⟨hU, hV⟩, Set.inter_subset_left, Set.inter_subset_right⟩)
     (fun hUV hxU ↦ hUV hxU)).toPFilter
+
 /-- A quasi-compact open set belongs to `compactOpensFilterAt x` iff it contains `x`. -/
 @[simp, grind =]
 lemma mem_compactOpensFilterAt_iff [UVSpace X] {x : X} {U : CompactOpens X} :
@@ -574,6 +614,7 @@ subsets of $Y$ are quasi-compact and open in $X$, and $f$ satisfies `Generalizin
 def IsUVMap (f : X → Y) : Prop :=
   (∀ ⦃U : Set Y⦄, IsCompact U → IsOpen U → IsCompact (f ⁻¹' U) ∧ IsOpen (f ⁻¹' U)) ∧
     GeneralizingMap f
+
 /-- Unfolding characterization of `IsUVMap f`. -/
 @[grind =]
 lemma isUVMap_iff {f : X → Y} :
@@ -584,15 +625,19 @@ lemma isUVMap_iff {f : X → Y} :
 /-- Preimage of a quasi-compact open subset along an upper Vietoris map is quasi-compact. -/
 theorem IsUVMap.isCompact_preimage {f : X → Y} (hf : IsUVMap f) {U : Set Y}
     (hUc : IsCompact U) (hUo : IsOpen U) : IsCompact (f ⁻¹' U) := (hf.1 hUc hUo).1
+
 /-- Preimage of a quasi-compact open subset along an upper Vietoris map is open. -/
 theorem IsUVMap.isOpen_preimage {f : X → Y} (hf : IsUVMap f) {U : Set Y}
     (hUc : IsCompact U) (hUo : IsOpen U) : IsOpen (f ⁻¹' U) := (hf.1 hUc hUo).2
+
 /-- Every upper Vietoris map is a generalizing map. -/
 theorem IsUVMap.generalizingMap {f : X → Y} (hf : IsUVMap f) : GeneralizingMap f := hf.2
+
 /-- Specialization forth property of an upper Vietoris map: if $y' \leadsto f(x)$, there exists
 $y \in X$ with $y \leadsto x$ and $f(y) = y'$. -/
 theorem IsUVMap.exists_specializes_and_apply_eq {f : X → Y} (hf : IsUVMap f) {x : X} {y' : Y}
     (hy' : y' ⤳ f x) : ∃ y : X, y ⤳ x ∧ f y = y' := hf.2 hy'
+
 /-- Every generalizing spectral map is an upper Vietoris map. -/
 theorem IsSpectralMap.isUVMap {f : X → Y} (hf : IsSpectralMap f) (hg : GeneralizingMap f) :
     IsUVMap f :=
@@ -608,10 +653,12 @@ theorem IsUVMap.continuous [PrespectralSpace Y] {f : X → Y} (hf : IsUVMap f) :
 /-- Into a prespectral target $Y$, every upper Vietoris map is a spectral map. -/
 theorem IsUVMap.isSpectralMap [PrespectralSpace Y] {f : X → Y} (hf : IsUVMap f) :
     IsSpectralMap f := ⟨hf.continuous, fun _ hUo hUc ↦ hf.isCompact_preimage hUc hUo⟩
+
 /-- Into a prespectral target $Y$, `IsUVMap f` holds iff `IsSpectralMap f ∧ GeneralizingMap f`. -/
 theorem isUVMap_iff_isSpectralMap_and_generalizingMap [PrespectralSpace Y] {f : X → Y} :
     IsUVMap f ↔ IsSpectralMap f ∧ GeneralizingMap f :=
   ⟨fun hf ↦ ⟨hf.isSpectralMap, hf.generalizingMap⟩, fun ⟨hspec, hgen⟩ ↦ hspec.isUVMap hgen⟩
+
 /-- A surjective upper Vietoris map from a compact, quasi-sober, quasi-separated prespectral space
 (in particular any spectral or upper Vietoris space) onto a spectral space is a quotient map. -/
 theorem IsUVMap.isQuotientMap_of_surjective [CompactSpace X] [QuasiSober X] [PrespectralSpace X]
@@ -622,11 +669,13 @@ theorem IsUVMap.isQuotientMap_of_surjective [CompactSpace X] [QuasiSober X] [Pre
 /-- The identity map on any topological space is an upper Vietoris map. -/
 theorem IsUVMap.id : IsUVMap (_root_.id : X → X) :=
   ⟨fun _ hUc hUo ↦ ⟨hUc, hUo⟩, fun _ y' hy' ↦ ⟨y', hy', rfl⟩⟩
+
 /-- Composition of upper Vietoris maps is an upper Vietoris map. -/
 theorem IsUVMap.comp {g : Y → Z} {f : X → Y} (hg : IsUVMap g) (hf : IsUVMap f) :
     IsUVMap (g ∘ f) :=
   ⟨fun _ hUc hUo ↦ let ⟨hgc, hgo⟩ := hg.1 hUc hUo; hf.1 hgc hgo,
     hf.generalizingMap.comp hg.generalizingMap⟩
+
 /-- Every homeomorphism $e : X \simeq_t Y$ is an upper Vietoris map. -/
 theorem IsUVMap.ofHomeomorph (e : X ≃ₜ Y) : IsUVMap e :=
   ⟨fun _ hUc hUo ↦ ⟨e.isCompact_preimage.mpr hUc, hUo.preimage e.continuous⟩,
@@ -638,9 +687,11 @@ theorem IsUVMap.preimage_specInt [PrespectralSpace Y] {f : X → Y} (hf : IsUVMa
   ext x; simp only [Set.mem_preimage, mem_specInt_iff]
   refine ⟨fun h y hyx ↦ h (f y) (hyx.map hf.continuous), fun h y' hy' ↦ ?_⟩
   obtain ⟨y, hyx, rfl⟩ := hf.exists_specializes_and_apply_eq hy'; exact h y hyx
+
 /-- Preimage under an upper Vietoris map into a prespectral target commutes with `specCompl`. -/
 theorem IsUVMap.preimage_specCompl [PrespectralSpace Y] {f : X → Y} (hf : IsUVMap f) (U : Set Y) :
     f ⁻¹' specCompl U = specCompl (f ⁻¹' U) := hf.preimage_specInt Uᶜ
+
 /-- Preimage under an upper Vietoris map into a prespectral target preserves `IsCoReg`. -/
 theorem IsUVMap.isCoReg_preimage [PrespectralSpace Y] {f : X → Y} (hf : IsUVMap f) {U : Set Y}
     (hU : IsCoReg U) : IsCoReg (f ⁻¹' U) :=
@@ -657,24 +708,32 @@ namespace UVMap
 instance instFunLike : FunLike (UVMap X Y) X Y where
   coe f := f.1
   coe_injective _ _ h := Subtype.ext h
+
 /-- Construct a bundled `UVMap` from $f : X \to Y$ and `IsUVMap f`. -/
 def mk (f : X → Y) (hf : IsUVMap f) : UVMap X Y := ⟨f, hf⟩
+
 /-- Definitional expansion of `UVMap.mk`. -/
 lemma mk_def (f : X → Y) (hf : IsUVMap f) : mk f hf = ⟨f, hf⟩ := rfl
+
 /-- Two bundled upper Vietoris maps are equal iff they agree pointwise. -/
 @[ext] theorem ext {f g : UVMap X Y} (h : ∀ x : X, f x = g x) : f = g := DFunLike.ext f g h
+
 /-- Coercing `UVMap.mk f hf` to `X → Y` yields `f`. -/
 @[simp] lemma coe_mk (f : X → Y) (hf : IsUVMap f) : (mk f hf : X → Y) = f := rfl
+
 /-- Evaluating `UVMap.mk f hf` at `x` yields `f x`. -/
 @[simp, grind =] lemma mk_apply (f : X → Y) (hf : IsUVMap f) (x : X) : mk f hf x = f x := rfl
 
 /-- Every bundled `UVMap` satisfies `IsUVMap`. -/
 theorem isUVMap (f : UVMap X Y) : IsUVMap f := f.2
+
 /-- Every bundled `UVMap` into a prespectral space is continuous. -/
 theorem continuous [PrespectralSpace Y] (f : UVMap X Y) : Continuous f := f.isUVMap.continuous
+
 /-- Every bundled `UVMap` into a prespectral space is a spectral map. -/
 theorem isSpectralMap [PrespectralSpace Y] (f : UVMap X Y) : IsSpectralMap f :=
   f.isUVMap.isSpectralMap
+
 /-- A surjective bundled `UVMap` from a compact, quasi-sober, quasi-separated prespectral space
 onto a spectral space is a quotient map. -/
 theorem isQuotientMap_of_surjective [CompactSpace X] [QuasiSober X] [PrespectralSpace X]
@@ -684,27 +743,36 @@ theorem isQuotientMap_of_surjective [CompactSpace X] [QuasiSober X] [Prespectral
 variable (X) in
 /-- The identity upper Vietoris map on $X$. -/
 def id : UVMap X X := mk _root_.id IsUVMap.id
+
 /-- Evaluating `UVMap.id X` at `x` returns `x`. -/
 @[simp] lemma id_apply (x : X) : UVMap.id X x = x := rfl
+
 /-- Composition of bundled upper Vietoris maps. -/
 def comp (g : UVMap Y Z) (f : UVMap X Y) : UVMap X Z := mk (g ∘ f) (g.isUVMap.comp f.isUVMap)
+
 /-- Applying `g.comp f` to `x` yields `g (f x)`. -/
 @[simp] lemma comp_apply (g : UVMap Y Z) (f : UVMap X Y) (x : X) : g.comp f x = g (f x) := rfl
+
 /-- Left identity law for `UVMap.comp`. -/
 @[simp] lemma id_comp (f : UVMap X Y) : (UVMap.id Y).comp f = f := ext fun _ ↦ rfl
+
 /-- Right identity law for `UVMap.comp`. -/
 @[simp] lemma comp_id (f : UVMap X Y) : f.comp (UVMap.id X) = f := ext fun _ ↦ rfl
+
 /-- Any homeomorphism $e : X \simeq_t Y$ induces a bundled upper Vietoris map. -/
 def ofHomeomorph (e : X ≃ₜ Y) : UVMap X Y := mk e (IsUVMap.ofHomeomorph e)
+
 /-- Applying `UVMap.ofHomeomorph e` to `x` yields `e x`. -/
 @[simp] lemma ofHomeomorph_apply (e : X ≃ₜ Y) (x : X) : ofHomeomorph e x = e x := rfl
 
 /-- Preimage under a bundled `UVMap` into a prespectral space commutes with `specInt`. -/
 theorem preimage_specInt [PrespectralSpace Y] (f : UVMap X Y) (U : Set Y) :
     f ⁻¹' specInt U = specInt (f ⁻¹' U) := f.isUVMap.preimage_specInt U
+
 /-- Preimage under a bundled `UVMap` into a prespectral space commutes with `specCompl`. -/
 theorem preimage_specCompl [PrespectralSpace Y] (f : UVMap X Y) (U : Set Y) :
     f ⁻¹' specCompl U = specCompl (f ⁻¹' U) := f.isUVMap.preimage_specCompl U
+
 /-- Preimage under a bundled `UVMap` into a prespectral space preserves `IsCoReg`. -/
 theorem isCoReg_preimage [PrespectralSpace Y] (f : UVMap X Y) {U : Set Y} (hU : IsCoReg U) :
     IsCoReg (f ⁻¹' U) := f.isUVMap.isCoReg_preimage hU
@@ -729,14 +797,17 @@ def coRegHom [UVSpace X] [UVSpace Y] (f : UVMap X Y) :
 @[simp]
 lemma coe_coRegHom_apply [UVSpace X] [UVSpace Y] (f : UVMap X Y) (U : CoReg Y) :
     (f.coRegHom U : Set X) = f ⁻¹' (U : Set Y) := rfl
+
 /-- Membership in `f.coRegHom U` holds iff `f x ∈ U`. -/
 @[simp, grind =]
 lemma mem_coRegHom_apply_iff [UVSpace X] [UVSpace Y] (f : UVMap X Y) (U : CoReg Y) (x : X) :
     x ∈ f.coRegHom U ↔ f x ∈ U := Iff.rfl
+
 /-- `coRegHom` sends `UVMap.id X` to the identity homomorphism on `CoReg X`. -/
 @[simp]
 lemma coRegHom_id [UVSpace X] : (UVMap.id X).coRegHom = BoundedLatticeHom.id (CoReg X) :=
   BoundedLatticeHom.ext fun _ ↦ CoReg.ext fun _ ↦ Iff.rfl
+
 /-- `coRegHom` reverses composition of bundled `UVMap`s. -/
 @[simp]
 lemma coRegHom_comp [UVSpace X] [UVSpace Y] [UVSpace Z] (g : UVMap Y Z) (f : UVMap X Y) :
@@ -768,10 +839,13 @@ namespace UVSpaceCat
 
 /-- Coercion from `UVSpaceCat` to its underlying carrier type in universe $u$. -/
 instance instCoeSort : CoeSort UVSpaceCat.{u} (Type u) := ⟨UVSpaceCat.carrier⟩
+
 /-- Bundle a type $X$ equipped with `TopologicalSpace` and `UVSpace` into `UVSpaceCat`. -/
 def of (X : Type u) [TopologicalSpace X] [UVSpace X] : UVSpaceCat.{u} := ⟨X⟩
+
 /-- Definitional expansion of `UVSpaceCat.of`. -/
 lemma of_def (X : Type u) [TopologicalSpace X] [UVSpace X] : of X = ⟨X⟩ := rfl
+
 /-- Coercing `UVSpaceCat.of X` to `Type u` returns `X`. -/
 @[simp] lemma coe_of (X : Type u) [TopologicalSpace X] [UVSpace X] : (of X : Type u) = X := rfl
 
@@ -783,10 +857,12 @@ instance instLargeCategory : LargeCategory UVSpaceCat.{u} where
 
 /-- `FunLike` instance on morphisms in `UVSpaceCat`. -/
 instance instFunLikeHom (X Y : UVSpaceCat.{u}) : FunLike (X ⟶ Y) X Y := UVMap.instFunLike
+
 /-- `CategoryTheory.ConcreteCategory` instance on `UVSpaceCat`. -/
 instance instConcreteCategory : ConcreteCategory UVSpaceCat.{u} (fun X Y ↦ UVMap X Y) where
   hom f := f
   ofHom f := f
+
 /-- Two morphisms in `UVSpaceCat` are equal iff they agree pointwise. -/
 @[ext] theorem hom_ext {X Y : UVSpaceCat.{u}} {f g : X ⟶ Y} (h : ∀ x : X, f x = g x) : f = g :=
   UVMap.ext h

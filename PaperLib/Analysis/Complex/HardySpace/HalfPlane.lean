@@ -56,42 +56,59 @@ namespace Complex
 
 /-- The open right half-plane `{s ∈ ℂ | 0 < Re s}`. -/
 def openRightHalfPlane : Set ℂ := {s | 0 < s.re}
+
 /-- The open left half-plane `{s ∈ ℂ | Re s < 0}`. -/
 def openLeftHalfPlane : Set ℂ := {s | s.re < 0}
+
 /-- The closed right half-plane `{s ∈ ℂ | 0 ≤ Re s}`. -/
 def closedRightHalfPlane : Set ℂ := {s | 0 ≤ s.re}
+
 /-- The imaginary axis `{s ∈ ℂ | Re s = 0}`. -/
 def imagAxisSet : Set ℂ := {s | s.re = 0}
+
 /-- The canonical parametrization `ω ↦ i * ω` of the imaginary axis `iℝ ⊆ ℂ`. -/
 def imagAxisParam (ω : ℝ) : ℂ := I * (ω : ℂ)
+
 /-- The normalized Lebesgue measure `dω / (2π)` supported on the imaginary axis `iℝ ⊆ ℂ`. -/
 def imagAxisMeasure : Measure ℂ :=
   ENNReal.ofReal (2 * Real.pi)⁻¹ • Measure.map imagAxisParam volume
 
 theorem openRightHalfPlane_def : openRightHalfPlane = {s : ℂ | 0 < s.re} := by rfl
+
 theorem openLeftHalfPlane_def : openLeftHalfPlane = {s : ℂ | s.re < 0} := by rfl
+
 theorem closedRightHalfPlane_def : closedRightHalfPlane = {s : ℂ | 0 ≤ s.re} := by rfl
+
 theorem imagAxisSet_def : imagAxisSet = {s : ℂ | s.re = 0} := by rfl
+
 theorem imagAxisParam_def (ω : ℝ) : imagAxisParam ω = I * (ω : ℂ) := by rfl
+
 theorem imagAxisMeasure_def :
     imagAxisMeasure = ENNReal.ofReal (2 * Real.pi)⁻¹ • Measure.map imagAxisParam volume := by rfl
 
 @[simp] theorem mem_openRightHalfPlane_iff {s : ℂ} : s ∈ openRightHalfPlane ↔ 0 < s.re := by rfl
+
 @[simp] theorem mem_openLeftHalfPlane_iff {s : ℂ} : s ∈ openLeftHalfPlane ↔ s.re < 0 := by rfl
+
 @[simp] theorem mem_closedRightHalfPlane_iff {s : ℂ} : s ∈ closedRightHalfPlane ↔ 0 ≤ s.re := by rfl
+
 @[simp] theorem mem_imagAxisSet_iff {s : ℂ} : s ∈ imagAxisSet ↔ s.re = 0 := by rfl
 
 theorem isOpen_openRightHalfPlane : IsOpen openRightHalfPlane :=
   isOpen_lt continuous_const continuous_re
+
 theorem isOpen_openLeftHalfPlane : IsOpen openLeftHalfPlane :=
   isOpen_lt continuous_re continuous_const
+
 theorem isClosed_closedRightHalfPlane : IsClosed closedRightHalfPlane :=
   isClosed_le continuous_const continuous_re
+
 theorem isClosed_imagAxisSet : IsClosed imagAxisSet := isClosed_eq continuous_re continuous_const
 
 theorem openRightHalfPlane_subset_closedRightHalfPlane :
     openRightHalfPlane ⊆ closedRightHalfPlane := fun _ hs ↦
   mem_closedRightHalfPlane_iff.mpr (le_of_lt (mem_openRightHalfPlane_iff.mp hs))
+
 theorem imagAxisSet_subset_closedRightHalfPlane : imagAxisSet ⊆ closedRightHalfPlane := fun _ hs ↦
   mem_closedRightHalfPlane_iff.mpr (le_of_eq (mem_imagAxisSet_iff.mp hs).symm)
 
@@ -100,12 +117,16 @@ theorem neg_star_mem_openRightHalfPlane_iff {lam : ℂ} :
   simp [openRightHalfPlane, openLeftHalfPlane]
 
 @[simp] theorem imagAxisParam_re (ω : ℝ) : (imagAxisParam ω).re = 0 := by simp [imagAxisParam]
+
 @[simp] theorem imagAxisParam_im (ω : ℝ) : (imagAxisParam ω).im = ω := by simp [imagAxisParam]
+
 theorem imagAxisParam_mem_imagAxisSet (ω : ℝ) : imagAxisParam ω ∈ imagAxisSet :=
   imagAxisParam_re ω
+
 theorem imagAxisParam_mem_closedRightHalfPlane (ω : ℝ) :
     imagAxisParam ω ∈ closedRightHalfPlane :=
   imagAxisSet_subset_closedRightHalfPlane (imagAxisParam_mem_imagAxisSet ω)
+
 @[simp] theorem star_imagAxisParam (ω : ℝ) : star (imagAxisParam ω) = imagAxisParam (-ω) := by
   apply Complex.ext <;> simp [imagAxisParam]
 
@@ -115,6 +136,7 @@ theorem range_imagAxisParam : range imagAxisParam = imagAxisSet := by
 
 theorem injective_imagAxisParam : Function.Injective imagAxisParam := fun _ _ h ↦ by
   simpa using congrArg Complex.im h
+
 theorem continuous_imagAxisParam : Continuous imagAxisParam :=
   continuous_const.mul continuous_ofReal
 
@@ -122,9 +144,11 @@ theorem isClosedEmbedding_imagAxisParam : Topology.IsClosedEmbedding imagAxisPar
   have hiso : Isometry imagAxisParam := Isometry.of_dist_eq fun x y ↦ by
     simp [imagAxisParam, Complex.dist_eq, ← mul_sub, ← Complex.ofReal_sub, Real.dist_eq]
   exact ⟨hiso.isEmbedding, by rw [range_imagAxisParam]; exact isClosed_imagAxisSet⟩
+
 /-- The parametrization `imagAxisParam : ℝ → ℂ` is a measurable embedding onto `iℝ`. -/
 theorem measurableEmbedding_imagAxisParam : MeasurableEmbedding imagAxisParam :=
   isClosedEmbedding_imagAxisParam.measurableEmbedding
+
 /-- Almost every point with respect to `imagAxisMeasure` lies on the imaginary axis `iℝ`. -/
 theorem ae_mem_imagAxisSet : ∀ᵐ s ∂imagAxisMeasure, s ∈ imagAxisSet := by
   rw [imagAxisMeasure_def, ae_iff]
@@ -133,6 +157,7 @@ theorem ae_mem_imagAxisSet : ∀ᵐ s ∂imagAxisMeasure, s ∈ imagAxisSet := b
     isClosed_imagAxisSet.measurableSet.compl]
   have hempty : imagAxisParam ⁻¹' imagAxisSetᶜ = ∅ := by ext ω; simp
   simp [hempty]
+
 /-- `f : ℂ → F` is integrable against `imagAxisMeasure` iff `ω ↦ f (iω)` is integrable on `ℝ`. -/
 theorem integrable_imagAxisMeasure_iff {F : Type*} [NormedAddCommGroup F] {f : ℂ → F} :
     Integrable f imagAxisMeasure ↔ Integrable (fun ω : ℝ ↦ f (I * (ω : ℂ))) volume := by
@@ -141,6 +166,7 @@ theorem integrable_imagAxisMeasure_iff {F : Type*} [NormedAddCommGroup F] {f : �
   rw [imagAxisMeasure_def, integrable_smul_measure hc₀ ENNReal.ofReal_ne_top,
     measurableEmbedding_imagAxisParam.integrable_map_iff]
   rfl
+
 /-- Integration against `imagAxisMeasure` equals `(2π)⁻¹` times the real Bochner integral
 along the imaginary axis `ω ↦ f (iω)`. -/
 theorem integral_imagAxisMeasure_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -149,11 +175,13 @@ theorem integral_imagAxisMeasure_eq {F : Type*} [NormedAddCommGroup F] [NormedSp
   rw [imagAxisMeasure_def, integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
     measurableEmbedding_imagAxisParam.integral_map]
   rfl
+
 /-- The set integral over `imagAxisSet` against `imagAxisMeasure` equals the full integral. -/
 theorem setIntegral_imagAxisSet_eq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : ℂ → F) :
     ∫ s in imagAxisSet, f s ∂imagAxisMeasure = ∫ s, f s ∂imagAxisMeasure := by
   rw [Measure.restrict_eq_self_of_ae_mem ae_mem_imagAxisSet]
+
 /-- Complex conjugation preserves the normalized imaginary-axis measure `imagAxisMeasure`. -/
 theorem measurePreserving_star_imagAxisMeasure :
     MeasurePreserving (star : ℂ → ℂ) imagAxisMeasure imagAxisMeasure := by
@@ -164,6 +192,7 @@ theorem measurePreserving_star_imagAxisMeasure :
     show (star : ℂ → ℂ) ∘ imagAxisParam = imagAxisParam ∘ Neg.neg from funext star_imagAxisParam,
     ← Measure.map_map measurableEmbedding_imagAxisParam.measurable measurable_neg,
     Measure.map_neg_eq_self]
+
 /-- Complex conjugation leaves integrals against `imagAxisMeasure` invariant. -/
 theorem integral_star_imagAxisMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : ℂ → F) : ∫ s, f (star s) ∂imagAxisMeasure = ∫ s, f s ∂imagAxisMeasure := by
@@ -180,28 +209,35 @@ def halfPlaneHardyNormSq (F : ℂ → E) : ℝ := ∫ s, ‖F s‖ ^ 2 ∂imagAx
 
 theorem halfPlaneHardyNormSq_def (F : ℂ → E) :
     halfPlaneHardyNormSq F = ∫ s, ‖F s‖ ^ 2 ∂imagAxisMeasure := by rfl
+
 theorem halfPlaneHardyNormSq_eq_integral (F : ℂ → E) :
     halfPlaneHardyNormSq F = (2 * Real.pi)⁻¹ * ∫ ω : ℝ, ‖F (I * (ω : ℂ))‖ ^ 2 := by
   simpa [halfPlaneHardyNormSq_def, smul_eq_mul] using
     integral_imagAxisMeasure_eq (fun s ↦ ‖F s‖ ^ 2)
+
 theorem halfPlaneHardyNormSq_nonneg (F : ℂ → E) : 0 ≤ halfPlaneHardyNormSq F :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 @[simp] theorem halfPlaneHardyNormSq_zero :
     halfPlaneHardyNormSq (fun _ : ℂ ↦ (0 : E)) = 0 := by simp [halfPlaneHardyNormSq_def]
+
 @[simp] theorem halfPlaneHardyNormSq_neg (F : ℂ → E) :
     halfPlaneHardyNormSq (fun s ↦ -F s) = halfPlaneHardyNormSq F := by
   simp [halfPlaneHardyNormSq_def]
 
 private lemma norm_add_sq_le {u v : E} : ‖u + v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := by
   have := norm_add_le u v; nlinarith [sq_nonneg (‖u‖ - ‖v‖), norm_nonneg (u + v)]
+
 private lemma norm_sub_sq_le {u v : E} : ‖u - v‖ ^ 2 ≤ 2 * ‖u‖ ^ 2 + 2 * ‖v‖ ^ 2 := by
   simpa [sub_eq_add_neg, norm_neg] using norm_add_sq_le (u := u) (v := -v)
+
 private lemma integrable_sq_of_le {f : ℝ → E} {g : ℝ → ℝ}
     (hf : AEStronglyMeasurable f volume) (hg : Integrable g volume) (hle : ∀ ω, ‖f ω‖ ^ 2 ≤ g ω) :
     Integrable (fun ω ↦ ‖f ω‖ ^ 2) volume ∧ ∫ ω, ‖f ω‖ ^ 2 ≤ ∫ ω, g ω := by
   have hint : Integrable (fun ω ↦ ‖f ω‖ ^ 2) volume := hg.mono' (hf.norm.pow 2)
     (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hle ω)
   exact ⟨hint, integral_mono hint hg hle⟩
+
 private lemma integrable_sq_add_le {f g : ℝ → E}
     (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
     (hf2 : Integrable (fun ω ↦ ‖f ω‖ ^ 2) volume) (hg2 : Integrable (fun ω ↦ ‖g ω‖ ^ 2) volume) :
@@ -249,25 +285,32 @@ theorem isInHalfPlaneHardy_def (F : ℂ → E) :
 
 theorem IsInHalfPlaneHardy.differentiableOn {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     DifferentiableOn ℂ F openRightHalfPlane := by exact hF.1
+
 theorem IsInHalfPlaneHardy.exists_uniform_bound {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     ∃ M : ℝ, ∀ η : ℝ, 0 < η →
       Integrable (fun ω : ℝ ↦ ‖F (↑η + I * (ω : ℂ))‖ ^ 2) volume ∧
         (∫ ω : ℝ, ‖F (↑η + I * (ω : ℂ))‖ ^ 2) ≤ M := by exact hF.2.1
+
 theorem IsInHalfPlaneHardy.integrable_sq_vertical {F : ℂ → E} (hF : IsInHalfPlaneHardy F)
     {η : ℝ} (hη : 0 < η) : Integrable (fun ω : ℝ ↦ ‖F (↑η + I * (ω : ℂ))‖ ^ 2) volume :=
   let ⟨_, hM⟩ := hF.exists_uniform_bound; (hM η hη).1
+
 theorem IsInHalfPlaneHardy.continuous_vertical {F : ℂ → E} (hF : IsInHalfPlaneHardy F)
     {η : ℝ} (hη : 0 < η) : Continuous (fun ω : ℝ ↦ F (↑η + I * (ω : ℂ))) :=
   hF.differentiableOn.continuousOn.comp_continuous
     (continuous_const.add (continuous_const.mul continuous_ofReal))
     fun _ ↦ by simp [openRightHalfPlane, hη]
+
 theorem IsInHalfPlaneHardy.aestronglyMeasurable_boundary {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     AEStronglyMeasurable (fun ω : ℝ ↦ F (I * (ω : ℂ))) volume := by exact hF.2.2.1.1
+
 theorem IsInHalfPlaneHardy.integrable_sq_boundary {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     Integrable (fun ω : ℝ ↦ ‖F (I * (ω : ℂ))‖ ^ 2) volume := by exact hF.2.2.1.2
+
 theorem IsInHalfPlaneHardy.integrable_sq_imagAxisMeasure {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     Integrable (fun s ↦ ‖F s‖ ^ 2) imagAxisMeasure :=
   integrable_imagAxisMeasure_iff.mpr hF.integrable_sq_boundary
+
 theorem IsInHalfPlaneHardy.tendsto_boundary {F : ℂ → E} (hF : IsInHalfPlaneHardy F) :
     Tendsto (fun η : ℝ ↦ ∫ ω : ℝ, ‖F (↑η + I * (ω : ℂ)) - F (I * (ω : ℂ))‖ ^ 2)
       (𝓝[>] (0 : ℝ)) (𝓝 0) := by exact hF.2.2.2
@@ -471,6 +514,7 @@ private lemma continuous_inv_vertical {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.re
     Continuous (fun ω : ℝ ↦ (↑a + I * (ω : ℂ) - s₀)⁻¹) :=
   ((continuous_const.add (continuous_const.mul continuous_ofReal)).sub continuous_const).inv₀
     fun _ h0 ↦ ha (by simpa [sub_eq_zero] using congrArg Complex.re h0)
+
 private lemma inv_sq_vertical_eq {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.re) :
     (fun ω : ℝ ↦ ‖(↑a + I * (ω : ℂ) - s₀)⁻¹‖ ^ 2) =
       fun ω : ℝ ↦ ((a - s₀.re) ^ 2)⁻¹ * (1 + ((ω - s₀.im) / (a - s₀.re)) ^ 2)⁻¹ := by
@@ -478,10 +522,12 @@ private lemma inv_sq_vertical_eq {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.re) :
   have hnorm : ‖(↑a + I * (ω : ℂ) - s₀)‖ ^ 2 = (a - s₀.re) ^ 2 + (ω - s₀.im) ^ 2 := by
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; simp [sq]
   rw [norm_inv, inv_pow, hnorm]; field_simp [pow_ne_zero 2 (sub_ne_zero.mpr ha)]
+
 private lemma integrable_inv_sq_vertical {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.re) :
     Integrable (fun ω : ℝ ↦ ‖(↑a + I * (ω : ℂ) - s₀)⁻¹‖ ^ 2) volume := by
   rw [inv_sq_vertical_eq ha]
   exact ((integrable_inv_one_add_sq.comp_div (sub_ne_zero.mpr ha)).comp_sub_right s₀.im).const_mul _
+
 private lemma integral_inv_sq_vertical {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.re) :
     ∫ ω : ℝ, ‖(↑a + I * (ω : ℂ) - s₀)⁻¹‖ ^ 2 = Real.pi / |a - s₀.re| := by
   set δ : ℝ := a - s₀.re
@@ -490,6 +536,7 @@ private lemma integral_inv_sq_vertical {a : ℝ} {s₀ : ℂ} (ha : a ≠ s₀.r
     Measure.integral_comp_div (fun t : ℝ ↦ (1 + t ^ 2)⁻¹) δ, smul_eq_mul,
     integral_univ_inv_one_add_sq, ← sq_abs δ]
   field_simp [abs_ne_zero.mpr (sub_ne_zero.mpr ha)]
+
 private lemma kernel_boundary_l2 {s₀ : ℂ} (hs₀ : s₀ ∈ openRightHalfPlane) :
     Continuous (fun ω : ℝ ↦ (s₀ - I * (ω : ℂ))⁻¹) ∧
       Integrable (fun ω : ℝ ↦ ‖(s₀ - I * (ω : ℂ))⁻¹‖ ^ 2) volume ∧
@@ -503,6 +550,7 @@ private lemma kernel_boundary_l2 {s₀ : ℂ} (hs₀ : s₀ ∈ openRightHalfPla
     by rw [hneg]; simpa using integrable_inv_sq_vertical h0ne, by
       rw [hneg]; simpa [abs_of_neg (neg_lt_zero.mpr hs0), abs_of_pos hs0] using
         integral_inv_sq_vertical h0ne⟩
+
 private lemma integrable_mul_of_sq_integrable {f g : ℝ → ℝ}
     (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
     (hf2 : Integrable (fun x ↦ f x ^ 2) volume) (hg2 : Integrable (fun x ↦ g x ^ 2) volume) :
@@ -511,6 +559,7 @@ private lemma integrable_mul_of_sq_integrable {f g : ℝ → ℝ}
     change ‖f x * g x‖ ≤ (f x ^ 2 + g x ^ 2) / 2
     rw [Real.norm_eq_abs, abs_mul]
     nlinarith [sq_nonneg (|f x| - |g x|), sq_abs (f x), sq_abs (g x)])
+
 private lemma integral_mul_le_sqrt_mul_sqrt {f g : ℝ → ℝ}
     (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
     (hf2 : Integrable (fun x ↦ f x ^ 2) volume) (hg2 : Integrable (fun x ↦ g x ^ 2) volume)
@@ -540,12 +589,14 @@ private lemma integral_mul_le_sqrt_mul_sqrt {f g : ℝ → ℝ}
     rw [show (J / A) ^ 2 * A - 2 * (J / A) * J + B = B - J ^ 2 / A by
       field_simp [hApos.ne']; ring] at ht
     exact ((div_le_iff₀ hApos).mp (by linarith)).trans_eq (mul_comm B A)
+
 private lemma integrable_smul_of_l2 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {c : ℝ → ℂ} {g : ℝ → E} (hc : AEStronglyMeasurable c volume)
     (hg : AEStronglyMeasurable g volume) (hc2 : Integrable (fun ω ↦ ‖c ω‖ ^ 2) volume)
     (hg2 : Integrable (fun ω ↦ ‖g ω‖ ^ 2) volume) : Integrable (fun ω ↦ c ω • g ω) volume :=
   (integrable_mul_of_sq_integrable hc.norm hg.norm hc2 hg2).mono' (hc.smul hg)
     (ae_of_all _ fun _ ↦ by rw [norm_smul])
+
 private lemma norm_integral_smul_le_sqrt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {c : ℝ → ℂ} {g : ℝ → E} (hc : AEStronglyMeasurable c volume)
     (hg : AEStronglyMeasurable g volume) (hc2 : Integrable (fun ω ↦ ‖c ω‖ ^ 2) volume)
@@ -973,6 +1024,7 @@ theorem integrable_inv_sub_smul_imagAxisMeasure {F : ℂ → E} (hF : IsInHalfPl
   rw [integrable_imagAxisMeasure_iff]
   exact (integrable_inv_sub_smul_boundary hF hs₀).neg.congr
     (ae_of_all _ fun ω ↦ by rw [Pi.neg_apply, ← neg_smul, ← inv_neg, neg_sub])
+
 /-- Cauchy reproducing kernel on `H²(ℂ_+; E)`: for `s₀ ∈ openRightHalfPlane`,
 `∫ s, (s₀ - s)⁻¹ • F s ∂imagAxisMeasure = F s₀`. -/
 theorem integral_inv_sub_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → E}
@@ -984,10 +1036,12 @@ theorem integral_inv_sub_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → E}
     ext ω; rw [← neg_sub (I * (ω : ℂ)) s₀, inv_neg, neg_smul]
   rw [heq, integral_neg, integral_inv_sub_imagAxisMeasure_eq hF hs₀, neg_smul, neg_neg, smul_smul,
     inv_mul_cancel₀ (by positivity), one_smul]
+
 private lemma star_sub_eq_neg_star_sub {s lam : ℂ} (hs : s ∈ imagAxisSet) :
     star (s - lam) = (-star lam) - s := by
   have hs_star : star s = -s := by apply Complex.ext <;> simp [mem_imagAxisSet_iff.mp hs]
   rw [star_sub, hs_star]; ring
+
 /-- Integrability of `(star (s - lam))⁻¹ • F s` against `imagAxisMeasure` for `F ∈ H²(ℂ_+; E)`
 and `lam ∈ openLeftHalfPlane`. -/
 theorem integrable_inv_star_sub_smul_imagAxisMeasure {F : ℂ → E} (hF : IsInHalfPlaneHardy F)
@@ -996,6 +1050,7 @@ theorem integrable_inv_star_sub_smul_imagAxisMeasure {F : ℂ → E} (hF : IsInH
   (integrable_inv_sub_smul_imagAxisMeasure hF
     (neg_star_mem_openRightHalfPlane_iff.mpr hlam)).congr <| by
     filter_upwards [ae_mem_imagAxisSet] with s hs; rw [star_sub_eq_neg_star_sub hs]
+
 /-- **Cauchy reproducing formula** for `H²(ℂ_+; E)` at the mirror image `-star lam` of a pole
 `lam ∈ openLeftHalfPlane`. -/
 theorem integral_inv_star_sub_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → E}
@@ -1063,6 +1118,7 @@ theorem integrable_inv_sub_sq_smul_imagAxisMeasure {F : ℂ → E}
   rw [integrable_imagAxisMeasure_iff]
   exact (hasDerivAt_cauchy_integral_vertical hF hs₀).1.neg.congr
     (ae_of_all _ fun _ ↦ by simp [neg_smul])
+
 /-- **Derivative Cauchy kernel** on `H²(ℂ_+; E)`: for `s₀ ∈ openRightHalfPlane`,
 `∫ s, ((s₀ - s) ^ 2)⁻¹ • F s ∂imagAxisMeasure = -deriv F s₀`. -/
 theorem integral_inv_sub_sq_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → E}
@@ -1078,6 +1134,7 @@ theorem integral_inv_sub_sq_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → 
     (algebraMap ℝ ℂ c)).congr_of_eventuallyEq (hF_eq.mono fun _ h ↦ h.symm)
   rw [hdF.deriv, algebraMap_smul, integral_imagAxisMeasure_eq]
   simp only [c, neg_smul, integral_neg, smul_neg, neg_neg]
+
 /-- Integrability of `((star (s - lam)) ^ 2)⁻¹ • F s` against `imagAxisMeasure` for
 `F ∈ H²(ℂ_+; E)` and `lam ∈ openLeftHalfPlane`. -/
 theorem integrable_inv_star_sub_sq_smul_imagAxisMeasure {F : ℂ → E}
@@ -1086,6 +1143,7 @@ theorem integrable_inv_star_sub_sq_smul_imagAxisMeasure {F : ℂ → E}
   (integrable_inv_sub_sq_smul_imagAxisMeasure hF
     (neg_star_mem_openRightHalfPlane_iff.mpr hlam)).congr <| by
     filter_upwards [ae_mem_imagAxisSet] with s hs; rw [star_sub_eq_neg_star_sub hs]
+
 /-- **Derivative Cauchy reproducing formula** for `H²(ℂ_+; E)` at the mirror image `-star lam`
 of a pole `lam ∈ openLeftHalfPlane`. -/
 theorem integral_inv_star_sub_sq_smul_imagAxisMeasure [CompleteSpace E] {F : ℂ → E}
@@ -1118,6 +1176,7 @@ theorem IsInHalfPlaneHardy.norm_le_of_mem_openRightHalfPlane [CompleteSpace E] {
     (by positivity), halfPlaneHardyNormSq_eq_integral, mul_pow, mul_pow,
     Real.sq_sqrt (by positivity), Real.sq_sqrt hI0]
   field_simp [Real.pi_pos.ne', hs0.ne']
+
 /-- Non-degeneracy of `halfPlaneHardyNormSq` on `H²(ℂ_+; E)`: if `halfPlaneHardyNormSq F = 0`,
 then `F` vanishes identically on `openRightHalfPlane`. -/
 theorem IsInHalfPlaneHardy.eq_zero_of_halfPlaneHardyNormSq_eq_zero [CompleteSpace E] {F : ℂ → E}
@@ -1125,6 +1184,7 @@ theorem IsInHalfPlaneHardy.eq_zero_of_halfPlaneHardyNormSq_eq_zero [CompleteSpac
     {s₀ : ℂ} (hs₀ : s₀ ∈ openRightHalfPlane) : F s₀ = 0 := by
   have h := hF.norm_le_of_mem_openRightHalfPlane hs₀
   rw [h0, zero_div, Real.sqrt_zero] at h; exact norm_le_zero_iff.mp h
+
 /-- Cauchy reproducing formula post-composed with a continuous `ℂ`-linear map `L : E →L[ℂ] F'`. -/
 theorem integral_inv_star_sub_smul_comp_clm
     {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [CompleteSpace F']
@@ -1132,6 +1192,7 @@ theorem integral_inv_star_sub_smul_comp_clm
     {lam : ℂ} (hlam : lam ∈ openLeftHalfPlane) :
     ∫ s : ℂ, (star (s - lam))⁻¹ • L (F s) ∂imagAxisMeasure = L (F (-star lam)) :=
   integral_inv_star_sub_smul_imagAxisMeasure (hF.comp_clm L) hlam
+
 /-- Derivative kernel post-composed with a continuous `ℂ`-linear map `L : E →L[ℂ] F'`. -/
 theorem integral_inv_star_sub_sq_smul_comp_clm
     {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [CompleteSpace F']
@@ -1151,6 +1212,7 @@ private def antilinearToRealCLM {F' : Type*} [NormedAddCommGroup F'] [NormedSpac
     change A (r • x) = r • A x
     rw [← algebraMap_smul ℂ r x, A.map_smulₛₗ, Complex.coe_algebraMap, Complex.conj_ofReal,
       ← Complex.coe_algebraMap, algebraMap_smul]
+
 private lemma integral_antilinear_smul [CompleteSpace E]
     {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℂ F'] [CompleteSpace F']
     (A : E →SL[starRingEnd ℂ] F') {c : ℂ → ℂ} {F : ℂ → E} {v : E}
@@ -1173,6 +1235,7 @@ theorem integral_inv_sub_smul_comp_antilinear [CompleteSpace E]
   integral_antilinear_smul A (c := fun s ↦ (s - lam)⁻¹)
     (by simpa [star_inv₀] using integrable_inv_star_sub_smul_imagAxisMeasure hF hlam)
     (by simpa [star_inv₀] using integral_inv_star_sub_smul_imagAxisMeasure hF hlam)
+
 /-- **Conjugate / antilinear derivative reproducing formula** for any continuous
 `starRingEnd ℂ`-semilinear map `A : E →SL[starRingEnd ℂ] F'`. -/
 theorem integral_inv_sub_sq_smul_comp_antilinear [CompleteSpace E]
@@ -1184,15 +1247,18 @@ theorem integral_inv_sub_sq_smul_comp_antilinear [CompleteSpace E]
   exact integral_antilinear_smul A (c := fun s ↦ ((s - lam) ^ 2)⁻¹)
     (by simpa [star_inv₀, star_pow] using integrable_inv_star_sub_sq_smul_imagAxisMeasure hF hlam)
     (by simpa [star_inv₀, star_pow] using integral_inv_star_sub_sq_smul_imagAxisMeasure hF hlam)
+
 private def conjSemilinear : ℂ →SL[starRingEnd ℂ] ℂ where
   toFun := star; map_add' := star_add
   map_smul' _ _ := by simp
   cont := Complex.conjCLE.continuous
+
 /-- Scalar conjugate reproducing formula for `F ∈ H²(ℂ_+; ℂ)` and `lam ∈ openLeftHalfPlane`. -/
 theorem integral_inv_sub_mul_star {F : ℂ → ℂ} (hF : IsInHalfPlaneHardy F)
     {lam : ℂ} (hlam : lam ∈ openLeftHalfPlane) :
     ∫ s : ℂ, (s - lam)⁻¹ * star (F s) ∂imagAxisMeasure = star (F (-star lam)) :=
   integral_inv_sub_smul_comp_antilinear conjSemilinear hF hlam
+
 /-- Scalar conjugate derivative reproducing formula for `F ∈ H²(ℂ_+; ℂ)`. -/
 theorem integral_inv_sub_sq_mul_star {F : ℂ → ℂ} (hF : IsInHalfPlaneHardy F)
     {lam : ℂ} (hlam : lam ∈ openLeftHalfPlane) :
@@ -1208,6 +1274,7 @@ section Witnesses
 /-- Concrete membership witness: `F(s) = (s + 1)⁻¹` belongs to `H²(ℂ_+; ℂ)`. -/
 theorem isInHalfPlaneHardy_inv_add_one : IsInHalfPlaneHardy (fun s : ℂ ↦ (s + 1)⁻¹) := by
   simpa [sub_neg_eq_add] using isInHalfPlaneHardy_inv_sub (lam := -1) (by simp)
+
 /-- Exact squared Hardy norm of `F(s) = (s + 1)⁻¹`: `‖(s + 1)⁻¹‖²_{H²} = 1 / 2`. -/
 theorem halfPlaneHardyNormSq_inv_add_one :
     halfPlaneHardyNormSq (fun s : ℂ ↦ (s + 1)⁻¹) = (2 : ℝ)⁻¹ := by
@@ -1215,20 +1282,24 @@ theorem halfPlaneHardyNormSq_inv_add_one :
   have heq : (fun ω : ℝ ↦ ‖(I * (ω : ℂ) + 1)⁻¹‖ ^ 2) = fun ω : ℝ ↦ (1 + ω ^ 2)⁻¹ := by
     ext ω; rw [norm_inv, inv_pow, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; simp [sq]
   rw [heq, integral_univ_inv_one_add_sq]; field_simp [Real.pi_pos.ne']
+
 /-- Exact derivative value of `F(s) = (s + 1)⁻¹` at `s = 1`: `F'(1) = -1 / 4`. -/
 theorem deriv_inv_add_one_at_one : deriv (fun s : ℂ ↦ (s + 1)⁻¹) (1 : ℂ) = -(4 : ℂ)⁻¹ := by
   have hd : HasDerivAt (fun s : ℂ ↦ (s + 1)⁻¹) (-1 / ((1 : ℂ) + 1) ^ 2) (1 : ℂ) :=
     ((hasDerivAt_id (1 : ℂ)).add_const (1 : ℂ)).inv (by norm_num)
   rw [hd.deriv]; norm_num
+
 /-- Sign check of the Cauchy reproducing kernel on `F(s) = (s + 1)⁻¹`, `lam = -1`. -/
 theorem integral_inv_star_sub_inv_add_one :
     ∫ s : ℂ, (star (s - (-1 : ℂ)))⁻¹ • (s + 1)⁻¹ ∂imagAxisMeasure = (2 : ℂ)⁻¹ := by
   rw [integral_inv_star_sub_smul_imagAxisMeasure isInHalfPlaneHardy_inv_add_one (by simp)]; norm_num
+
 /-- Sign check of the derivative Cauchy kernel on `F(s) = (s + 1)⁻¹`, `lam = -1`. -/
 theorem integral_inv_star_sub_sq_inv_add_one :
     ∫ s : ℂ, ((star (s - (-1 : ℂ))) ^ 2)⁻¹ • (s + 1)⁻¹ ∂imagAxisMeasure = (4 : ℂ)⁻¹ := by
   rw [integral_inv_star_sub_sq_smul_imagAxisMeasure isInHalfPlaneHardy_inv_add_one (by simp),
     show -star (-1 : ℂ) = 1 by simp, deriv_inv_add_one_at_one, neg_neg]
+
 /-- The witness `F(s) = (s + 1)⁻¹` fails to be differentiable on `openLeftHalfPlane` due to its
 pole at `s = -1`. -/
 theorem not_differentiableOn_inv_add_one_openLeftHalfPlane :
@@ -1249,6 +1320,7 @@ theorem not_differentiableOn_inv_add_one_openLeftHalfPlane :
     rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
     linarith [Nat.cast_nonneg (α := ℝ) n]
   linarith [ge_of_tendsto' (by simpa using hlim.norm) hge]
+
 /-- Non-membership witness: `s ↦ (1 : ℂ)` does not belong to `H²(ℂ_+; ℂ)`. -/
 theorem not_isInHalfPlaneHardy_const_one : ¬ IsInHalfPlaneHardy (fun _ : ℂ ↦ (1 : ℂ)) := by
   intro h

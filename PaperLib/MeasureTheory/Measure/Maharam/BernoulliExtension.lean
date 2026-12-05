@@ -227,7 +227,7 @@ theorem isIndepHalf_def {X Z : Type*} [MeasurableSpace X] (μ : Measure X)
       (F.inf fun z ↦ if σ z then f z else (f z)ᶜ).measure = (1 / 2 : ℝ≥0∞) ^ F.card :=
   Iff.rfl
 
-/-- Equivalence characterization of `PaperLib.MeasureTheory.MeasureAlgebra.IsIndepHalf`. -/
+/-- Finite infima in `MeasureAlgebra μ` correspond to finite intersections of measurable sets. -/
 @[grind =] theorem isIndepHalf_iff {X Z : Type*} [MeasurableSpace X] (μ : Measure X)
     (f : Z → MeasureAlgebra μ) :
     IsIndepHalf μ f ↔ ∀ (F : Finset Z) (σ : Z → Bool),

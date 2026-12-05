@@ -44,6 +44,7 @@ open scoped ContDiff ENNReal InnerProductSpace NNReal Topology
 namespace MeasureTheory
 
 private abbrev Tan2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev Split3 := WithLp 2 (ℝ × Tan2)
 
 /-- One-dimensional Cauchy--Schwarz on `[0, r]` for continuous functions. -/

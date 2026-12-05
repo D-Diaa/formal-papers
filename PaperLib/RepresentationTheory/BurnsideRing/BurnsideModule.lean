@@ -469,14 +469,19 @@ lemma ext_coeff {a b : BurnsideRing G} (h : ∀ o, a.coeff o = b.coeff o) : a = 
 
 /-- Zero element of the Burnside module $A(G)$. -/
 instance instZero : Zero (BurnsideRing G) := ⟨⟨0⟩⟩
+
 /-- Addition of elements in the Burnside module $A(G)$. -/
 noncomputable instance instAdd : Add (BurnsideRing G) := ⟨fun a b ↦ ⟨a.toFinsupp + b.toFinsupp⟩⟩
+
 /-- Negation of elements in the Burnside module $A(G)$. -/
 noncomputable instance instNeg : Neg (BurnsideRing G) := ⟨fun a ↦ ⟨-a.toFinsupp⟩⟩
+
 /-- Subtraction of elements in the Burnside module $A(G)$. -/
 noncomputable instance instSub : Sub (BurnsideRing G) := ⟨fun a b ↦ ⟨a.toFinsupp - b.toFinsupp⟩⟩
+
 /-- Natural-number scalar multiplication on the Burnside module $A(G)$. -/
 noncomputable instance instSMulNat : SMul ℕ (BurnsideRing G) := ⟨fun n a ↦ ⟨n • a.toFinsupp⟩⟩
+
 /-- Integer scalar multiplication on the Burnside module $A(G)$. -/
 noncomputable instance instSMulInt : SMul ℤ (BurnsideRing G) := ⟨fun n a ↦ ⟨n • a.toFinsupp⟩⟩
 

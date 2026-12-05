@@ -161,9 +161,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The **unit tangent set** of a Riemannian manifold, `{z ∈ TM | ‖z.2‖ = 1}`. -/
 def unitTangentSet : Set (TangentBundle I M) := {z | ‖z.2‖ = 1}
+
 theorem unitTangentSet_def : unitTangentSet I M = {z : TangentBundle I M | ‖z.2‖ = 1} := by rfl
+
 @[simp, grind =] theorem mem_unitTangentSet_iff {z : TangentBundle I M} :
     z ∈ unitTangentSet I M ↔ ‖z.2‖ = 1 := by rfl
+
 /-- The **unit tangent bundle** `SM` as the subtype `unitTangentSet I M`. -/
 abbrev UnitTangentBundle : Type _ := unitTangentSet I M
 
@@ -172,12 +175,14 @@ theorem isClosed_unitTangentSet [IsManifold I 1 M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] :
     IsClosed (unitTangentSet I M) :=
   isClosed_eq (TauCeti.continuous_norm_bundle E (fun x : M ↦ TangentSpace I x)) continuous_const
+
 /-- The unit tangent set is compact over any compact finite-dimensional Riemannian manifold. -/
 theorem isCompact_unitTangentSet [FiniteDimensional ℝ E] [IsManifold I 1 M] [CompactSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] :
     IsCompact (unitTangentSet I M) :=
   (isCompact_univ.norm_le_bundle (F := E) (E := fun x : M ↦ TangentSpace I x) 1).of_isClosed_subset
     (isClosed_unitTangentSet I M) fun _ hz ↦ ⟨mem_univ _, ((mem_unitTangentSet_iff I M).mp hz).le⟩
+
 /-- The unit tangent bundle of a compact finite-dimensional Riemannian manifold is compact. -/
 theorem compactSpace_unitTangentBundle [FiniteDimensional ℝ E] [IsManifold I 1 M] [CompactSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] :
@@ -192,6 +197,7 @@ section FlipProps
 variable {I M}
 @[simp, grind =] theorem flipUnitTangent_val (v : UnitTangentBundle I M) :
     (flipUnitTangent I M v).1 = TotalSpace.mk' E v.1.proj (-v.1.2) := by rfl
+
 @[simp, grind =] theorem flipUnitTangent_flipUnitTangent (v : UnitTangentBundle I M) :
     flipUnitTangent I M (flipUnitTangent I M v) = v := by
   apply Subtype.ext; rw [flipUnitTangent_val, flipUnitTangent_val]
@@ -213,8 +219,10 @@ def flipUnitTangentHomeomorph [IsManifold I ∞ M] :
     left_inv := flipUnitTangent_flipUnitTangent, right_inv := flipUnitTangent_flipUnitTangent,
     continuous_toFun := continuous_flipUnitTangent,
     continuous_invFun := continuous_flipUnitTangent }
+
 @[simp, grind =] theorem flipUnitTangentHomeomorph_apply [IsManifold I ∞ M]
     (v : UnitTangentBundle I M) : flipUnitTangentHomeomorph v = flipUnitTangent I M v := by rfl
+
 @[simp, grind =] theorem flipUnitTangentHomeomorph_symm_apply [IsManifold I ∞ M]
     (v : UnitTangentBundle I M) :
     flipUnitTangentHomeomorph.symm v = flipUnitTangent I M v := by rfl
@@ -229,12 +237,14 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
 /-- The **geodesic flow** on `TM` via maximal integral curves of the geodesic spray. -/
 def completeGeodesicFlow (t : ℝ) (z : TangentBundle I M) : TangentBundle I M :=
   maximalIntegralCurve (geodesicSpray I M) z t
+
 theorem completeGeodesicFlow_def (t : ℝ) (z : TangentBundle I M) :
     completeGeodesicFlow I M t z = maximalIntegralCurve (geodesicSpray I M) z t := by rfl
 
 variable {I M}
 @[simp, grind =] theorem completeGeodesicFlow_zero (z : TangentBundle I M) :
     completeGeodesicFlow I M 0 z = z := maximalIntegralCurve_zero
+
 @[simp, grind =] theorem completeGeodesicFlow_proj (t : ℝ) (z : TangentBundle I M) :
     (completeGeodesicFlow I M t z).proj = maximalGeodesic I M z.proj z.2 t := by
   cases z; rw [completeGeodesicFlow_def, maximalGeodesic_def]
@@ -331,6 +341,7 @@ theorem contMDiff_completeGeodesicFlow (hcomp : ∀ p : M, IsGeodesicallyComplet
     ext ⟨z, t⟩; simp [geodesicInterval_eq_univ_of_complete hcomp]
   have hsm := contMDiffOn_maximalIntegralCurve_geodesicSpray (I := I) (M := M)
   rw [hdom, contMDiffOn_univ] at hsm; exact hsm.comp (contMDiff_snd.prodMk contMDiff_fst)
+
 /-- On a geodesically complete manifold, `completeGeodesicFlow` is jointly continuous. -/
 theorem continuous_completeGeodesicFlow (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p) :
     Continuous (uncurry (completeGeodesicFlow I M)) :=
@@ -342,6 +353,7 @@ def geodesicFlow (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p) :
     Flow ℝ (TangentBundle I M) :=
   { toFun := completeGeodesicFlow I M, cont' := continuous_completeGeodesicFlow hcomp,
     map_add' := completeGeodesicFlow_add hcomp, map_zero' := completeGeodesicFlow_zero }
+
 @[simp, grind =] theorem geodesicFlow_apply (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p)
     (t : ℝ) (z : TangentBundle I M) :
     geodesicFlow I M hcomp t z = completeGeodesicFlow I M t z := by rfl
@@ -352,8 +364,10 @@ def unitGeodesicFlow (t : ℝ) (v : UnitTangentBundle I M) : UnitTangentBundle I
   ⟨completeGeodesicFlow I M t v.1, by
     rw [mem_unitTangentSet_iff, completeGeodesicFlow_norm_snd]
     exact (mem_unitTangentSet_iff I M).mp v.2⟩
+
 @[simp, grind =] theorem unitGeodesicFlow_val (t : ℝ) (v : UnitTangentBundle I M) :
     (unitGeodesicFlow I M t v).1 = completeGeodesicFlow I M t v.1 := by rfl
+
 @[simp, grind =] theorem unitGeodesicFlow_zero (v : UnitTangentBundle I M) :
     unitGeodesicFlow I M 0 v = v := Subtype.ext (completeGeodesicFlow_zero v.1)
 
@@ -362,23 +376,27 @@ theorem unitGeodesicFlow_add (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p)
     (s t : ℝ) (v : UnitTangentBundle I M) :
     unitGeodesicFlow I M (s + t) v = unitGeodesicFlow I M s (unitGeodesicFlow I M t v) :=
   Subtype.ext (completeGeodesicFlow_add hcomp s t v.1)
+
 /-- Group law for `unitGeodesicFlow` on a compact Riemannian manifold. -/
 theorem unitGeodesicFlow_add_of_compactSpace [CompactSpace M]
     (s t : ℝ) (v : UnitTangentBundle I M) :
     unitGeodesicFlow I M (s + t) v = unitGeodesicFlow I M s (unitGeodesicFlow I M t v) :=
   unitGeodesicFlow_add (isGeodesicallyCompleteAt_of_compactSpace (I := I) (M := M)) s t v
+
 /-- Local time-reversal symmetry (`flip ∘ φ_t = φ_{-t} ∘ flip`) for `unitGeodesicFlow`. -/
 theorem unitGeodesicFlow_flip_of_mem {t : ℝ} {v : UnitTangentBundle I M}
     (ht : t ∈ geodesicInterval I M v.1.proj v.1.2) :
     unitGeodesicFlow I M (-t) (flipUnitTangent I M v) =
       flipUnitTangent I M (unitGeodesicFlow I M t v) :=
   Subtype.ext (completeGeodesicFlow_neg_flip ht)
+
 /-- Global time-reversal symmetry on a geodesically complete Riemannian manifold. -/
 theorem unitGeodesicFlow_flip (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p)
     (t : ℝ) (v : UnitTangentBundle I M) :
     unitGeodesicFlow I M (-t) (flipUnitTangent I M v) =
       flipUnitTangent I M (unitGeodesicFlow I M t v) :=
   unitGeodesicFlow_flip_of_mem (geodesicInterval_eq_univ_of_complete hcomp _ _ ▸ mem_univ t)
+
 /-- Joint continuity of `unitGeodesicFlow` on `ℝ × SM` for a geodesically complete manifold. -/
 theorem continuous_unitGeodesicFlow (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p) :
     Continuous (uncurry (unitGeodesicFlow I M)) :=
@@ -391,6 +409,7 @@ def unitTangentGeodesicFlow (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p) 
     Flow ℝ (UnitTangentBundle I M) :=
   { toFun := unitGeodesicFlow I M, cont' := continuous_unitGeodesicFlow hcomp,
     map_add' := unitGeodesicFlow_add hcomp, map_zero' := unitGeodesicFlow_zero }
+
 @[simp, grind =] theorem unitTangentGeodesicFlow_apply
     (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p) (t : ℝ) (v : UnitTangentBundle I M) :
     unitTangentGeodesicFlow I M hcomp t v = unitGeodesicFlow I M t v := by rfl
@@ -404,6 +423,7 @@ variable {M}
 /-- A tangent field along `γ : ℝ → M` is **orthogonal** if it is orthogonal to `γ'` everywhere. -/
 def IsOrthogonalField (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) : Prop :=
   ∀ t : ℝ, ⟪J t, curveVelocity I γ t⟫_ℝ = 0
+
 @[grind =] theorem isOrthogonalField_iff (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsOrthogonalField I γ J ↔ ∀ t : ℝ, ⟪J t, curveVelocity I γ t⟫_ℝ = 0 := by rfl
 
@@ -413,6 +433,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M]
 /-- A tangent field along `γ : ℝ → M` is **parallel** if its covariant derivative vanishes. -/
 def IsParallelField (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) : Prop :=
   ∀ t : ℝ, alongCurve (leviCivitaConnection I M) γ J t = 0
+
 @[grind =] theorem isParallelField_iff (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsParallelField I γ J ↔ ∀ t : ℝ, alongCurve (leviCivitaConnection I M) γ J t = 0 := by rfl
 end FieldPredicates
@@ -426,6 +447,7 @@ def HasNonposSectionalCurvature : Prop :=
   ∀ (x : M) (u v : TangentSpace I x), LinearIndependent ℝ ![u, v] →
     (leviCivitaConnection I M).sectionalCurvature
       (isMetricCompatible_leviCivitaConnection I) x u v ≤ 0
+
 @[grind =] theorem hasNonposSectionalCurvature_iff :
     HasNonposSectionalCurvature I M ↔
       ∀ (x : M) (u v : TangentSpace I x), LinearIndependent ℝ ![u, v] →
@@ -443,12 +465,15 @@ variable {M}
 /-- A **stable Jacobi field** along `γ` is orthogonal with norm bounded above on `[0, ∞)`. -/
 def IsStableJacobiField (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) : Prop :=
   IsJacobiFieldOn I γ J univ ∧ IsOrthogonalField I γ J ∧ BddAbove ((fun t : ℝ ↦ ‖J t‖) '' Ici 0)
+
 @[grind =] theorem isStableJacobiField_iff (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsStableJacobiField I γ J ↔ IsJacobiFieldOn I γ J univ ∧ IsOrthogonalField I γ J ∧
       BddAbove ((fun t : ℝ ↦ ‖J t‖) '' Ici 0) := by rfl
+
 /-- An **unstable Jacobi field** along `γ` is orthogonal with norm bounded above on `(-∞, 0]`. -/
 def IsUnstableJacobiField (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) : Prop :=
   IsJacobiFieldOn I γ J univ ∧ IsOrthogonalField I γ J ∧ BddAbove ((fun t : ℝ ↦ ‖J t‖) '' Iic 0)
+
 @[grind =] theorem isUnstableJacobiField_iff (γ : ℝ → M) (J : ∀ t : ℝ, TangentSpace I (γ t)) :
     IsUnstableJacobiField I γ J ↔ IsJacobiFieldOn I γ J univ ∧ IsOrthogonalField I γ J ∧
       BddAbove ((fun t : ℝ ↦ ‖J t‖) '' Iic 0) := by rfl
@@ -459,14 +484,17 @@ variable {I} {γ : ℝ → M} {J : ∀ t : ℝ, TangentSpace I (γ t)}
 theorem IsJacobiFieldOn.convexOn_norm_sq_univ (hJ : IsJacobiFieldOn I γ J univ)
     (hK : HasNonposSectionalCurvature I M) : ConvexOn ℝ univ (fun t : ℝ ↦ ‖J t‖ ^ 2) :=
   hJ.convexOn_norm_sq_of_sectionalCurvature_nonpos isPreconnected_univ fun r _ ↦ hK (γ r)
+
 /-- Under nonpositive sectional curvature, `‖J‖` is convex on `ℝ`. -/
 theorem IsJacobiFieldOn.convexOn_norm_univ (hJ : IsJacobiFieldOn I γ J univ)
     (hK : HasNonposSectionalCurvature I M) : ConvexOn ℝ univ (fun t : ℝ ↦ ‖J t‖) :=
   hJ.convexOn_norm_of_sectionalCurvature_nonpos isPreconnected_univ fun r _ ↦ hK (γ r)
+
 /-- Under nonpositive sectional curvature, every stable Jacobi field has antitone norm on `ℝ`. -/
 theorem IsStableJacobiField.antitone_norm (hJ : IsStableJacobiField I γ J)
     (hK : HasNonposSectionalCurvature I M) : Antitone (fun t : ℝ ↦ ‖J t‖) :=
   PaperLib.ConvexOn.antitone_of_bddAbove_Ici (IsJacobiFieldOn.convexOn_norm_univ hJ.1 hK) hJ.2.2
+
 /-- Under nonpositive sectional curvature, every unstable Jacobi field has monotone norm on `ℝ`. -/
 theorem IsUnstableJacobiField.monotone_norm (hJ : IsUnstableJacobiField I γ J)
     (hK : HasNonposSectionalCurvature I M) : Monotone (fun t : ℝ ↦ ‖J t‖) :=
@@ -533,6 +561,7 @@ theorem IsJacobiFieldOn.curvatureTensor_eq_zero_of_isParallelField
   have hzero : alongCurveWithin (leviCivitaConnection I M) γ J univ = fun _ ↦ 0 :=
     funext fun r ↦ by rw [alongCurveWithin_univ]; exact hpar r
   rwa [hzero, alongCurveWithin_zero, zero_add, curveVelocityWithin_univ] at heq
+
 /-- Along any geodesic, `K(J(t), γ'(t)) = 0` for a parallel Jacobi field `J`. -/
 theorem IsJacobiFieldOn.sectionalCurvature_eq_zero_of_isParallelField
     (hJ : IsJacobiFieldOn I γ J univ) (hpar : IsParallelField I γ J) (t : ℝ) :
@@ -600,6 +629,7 @@ def parallelJacobiSubspaceOn {γ : ℝ → M} {s : Set ℝ} (hγ : IsGeodesicCur
   smul_mem' c {V} hV t ht := by
     change alongCurveWithin (leviCivitaConnection I M) γ (fun r ↦ c • V.val r) s t = 0
     rw [alongCurveWithin_const_smul, hV t ht, smul_zero]
+
 @[simp, grind =] theorem mem_parallelJacobiSubspaceOn {γ : ℝ → M} {s : Set ℝ}
     {hγ : IsGeodesicCurveOn I γ s} {V : jacobiFieldSpace hγ} :
     V ∈ parallelJacobiSubspaceOn hγ ↔
@@ -617,6 +647,7 @@ def parallelOrthogonalJacobiSubspaceOn {γ : ℝ → M} {s : Set ℝ} (hγ : IsG
       smul_mem' := fun c {V} hV t ht ↦ by
         change ⟪c • V.val t, curveVelocityWithin I γ s t⟫_ℝ = 0
         rw [real_inner_smul_left, hV t ht, mul_zero] }
+
 @[simp, grind =] theorem mem_parallelOrthogonalJacobiSubspaceOn {γ : ℝ → M} {s : Set ℝ}
     {hγ : IsGeodesicCurveOn I γ s} {V : jacobiFieldSpace hγ} :
     V ∈ parallelOrthogonalJacobiSubspaceOn hγ ↔
@@ -627,6 +658,7 @@ def parallelOrthogonalJacobiSubspaceOn {γ : ℝ → M} {s : Set ℝ} (hγ : IsG
 def parallelJacobiEvalAt {γ : ℝ → M} {s : Set ℝ} (hγ : IsGeodesicCurveOn I γ s) (a : ℝ) :
     parallelJacobiSubspaceOn hγ →ₗ[ℝ] TangentSpace I (γ a) :=
   { toFun := fun V ↦ V.val.val a, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp, grind =] theorem parallelJacobiEvalAt_apply {γ : ℝ → M} {s : Set ℝ}
     (hγ : IsGeodesicCurveOn I γ s) (a : ℝ) (V : parallelJacobiSubspaceOn hγ) :
     parallelJacobiEvalAt hγ a V = V.val.val a := by rfl
@@ -745,26 +777,31 @@ def parallelJacobiSubspace (v : UnitTangentBundle I M) :
       (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn) :=
   parallelJacobiSubspaceOn
     (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn
+
 theorem parallelJacobiSubspace_def (v : UnitTangentBundle I M) :
     parallelJacobiSubspace I M v = parallelJacobiSubspaceOn
       (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn :=
   by rfl
+
 @[simp, grind =] theorem mem_parallelJacobiSubspace_iff {v : UnitTangentBundle I M}
     {V : jacobiFieldSpace (isGeodesicCurveOnFrom_maximalGeodesic
       (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn} :
     V ∈ parallelJacobiSubspace I M v ↔
       V ∈ parallelJacobiSubspaceOn (isGeodesicCurveOnFrom_maximalGeodesic
         (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn := by rfl
+
 /-- The **parallel orthogonal Jacobi subspace** along the maximal geodesic of `v`. -/
 def parallelOrthogonalJacobiSubspace (v : UnitTangentBundle I M) :
     Submodule ℝ (jacobiFieldSpace
       (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn) :=
   parallelOrthogonalJacobiSubspaceOn
     (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn
+
 theorem parallelOrthogonalJacobiSubspace_def (v : UnitTangentBundle I M) :
     parallelOrthogonalJacobiSubspace I M v = parallelOrthogonalJacobiSubspaceOn
       (isGeodesicCurveOnFrom_maximalGeodesic (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn :=
   by rfl
+
 @[simp, grind =] theorem mem_parallelOrthogonalJacobiSubspace_iff {v : UnitTangentBundle I M}
     {V : jacobiFieldSpace (isGeodesicCurveOnFrom_maximalGeodesic
       (I := I) (M := M) v.1.proj v.1.2).isGeodesicCurveOn} :
@@ -774,22 +811,31 @@ theorem parallelOrthogonalJacobiSubspace_def (v : UnitTangentBundle I M) :
 
 /-- The **rank** of a unit tangent vector `v`, i.e. the dimension of its parallel Jacobi space. -/
 def vectorRank (v : UnitTangentBundle I M) : ℕ := Module.finrank ℝ (parallelJacobiSubspace I M v)
+
 theorem vectorRank_def (v : UnitTangentBundle I M) :
     vectorRank I M v = Module.finrank ℝ (parallelJacobiSubspace I M v) := by rfl
+
 /-- The **regular set** `ℛ` of unit tangent vectors of rank one. -/
 def regularSet : Set (UnitTangentBundle I M) := {v | vectorRank I M v = 1}
+
 theorem regularSet_def :
     regularSet I M = {v : UnitTangentBundle I M | vectorRank I M v = 1} := by rfl
+
 @[simp, grind =] theorem mem_regularSet_iff {v : UnitTangentBundle I M} :
     v ∈ regularSet I M ↔ vectorRank I M v = 1 := by rfl
+
 /-- The **higher-rank (singular) set** `ℋ` of unit tangent vectors of rank `> 1`. -/
 def higherRankSet : Set (UnitTangentBundle I M) := {v | 1 < vectorRank I M v}
+
 theorem higherRankSet_def :
     higherRankSet I M = {v : UnitTangentBundle I M | 1 < vectorRank I M v} := by rfl
+
 @[simp, grind =] theorem mem_higherRankSet_iff {v : UnitTangentBundle I M} :
     v ∈ higherRankSet I M ↔ 1 < vectorRank I M v := by rfl
+
 /-- A Riemannian manifold is **rank-one** if `regularSet I M` is nonempty. -/
 def IsRankOneManifold : Prop := (regularSet I M).Nonempty
+
 @[grind =] theorem isRankOneManifold_iff :
     IsRankOneManifold I M ↔ ∃ v : UnitTangentBundle I M, vectorRank I M v = 1 := by rfl
 
@@ -805,9 +851,11 @@ theorem vectorRank_eq_one_add (v : UnitTangentBundle I M) :
     rw [(mem_unitTangentSet_iff I M).mp v.2, hz, norm_zero] at h0; norm_num at h0
   exact finrank_parallelJacobiSubspaceOn_eq_one_add hgeo.isGeodesicCurveOn
     isPreconnected_geodesicInterval zero_mem_geodesicInterval hv_ne
+
 /-- Every unit tangent vector has rank at least `1`. -/
 theorem one_le_vectorRank (v : UnitTangentBundle I M) : 1 ≤ vectorRank I M v := by
   rw [vectorRank_eq_one_add]; exact Nat.le_add_right 1 _
+
 /-- Every unit tangent vector has rank at most the dimension of the manifold. -/
 theorem vectorRank_le_finrank (v : UnitTangentBundle I M) :
     vectorRank I M v ≤ Module.finrank ℝ E :=
@@ -840,14 +888,18 @@ theorem one_lt_vectorRank_iff (v : UnitTangentBundle I M) :
 theorem disjoint_regularSet_higherRankSet : Disjoint (regularSet I M) (higherRankSet I M) := by
   rw [Set.disjoint_iff]
   intro v ⟨h1, h2⟩; rw [mem_regularSet_iff] at h1; rw [mem_higherRankSet_iff] at h2; omega
+
 @[simp] theorem regularSet_inter_higherRankSet : regularSet I M ∩ higherRankSet I M = ∅ :=
   disjoint_regularSet_higherRankSet.inter_eq
+
 @[simp] theorem regularSet_union_higherRankSet : regularSet I M ∪ higherRankSet I M = univ := by
   ext v; simp only [mem_union, mem_regularSet_iff, mem_higherRankSet_iff, mem_univ, iff_true]
   exact (eq_or_lt_of_le (one_le_vectorRank v)).imp Eq.symm id
+
 @[simp] theorem compl_regularSet : (regularSet I M)ᶜ = higherRankSet I M := by
   ext v; simp only [mem_compl_iff, mem_regularSet_iff, mem_higherRankSet_iff]
   have := one_le_vectorRank v; omega
+
 @[simp] theorem compl_higherRankSet : (higherRankSet I M)ᶜ = regularSet I M := by
   ext v; simp only [mem_compl_iff, mem_higherRankSet_iff, mem_regularSet_iff]
   have := one_le_vectorRank v; omega
@@ -912,14 +964,17 @@ theorem vectorRank_unitGeodesicFlow (hcomp : ∀ p : M, IsGeodesicallyCompleteAt
 theorem mapsTo_unitGeodesicFlow_regularSet (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p)
     (t : ℝ) : MapsTo (unitGeodesicFlow I M t) (regularSet I M) (regularSet I M) :=
   fun v hv ↦ by rw [mem_regularSet_iff, vectorRank_unitGeodesicFlow hcomp t v]; exact hv
+
 /-- `higherRankSet` is invariant under `unitGeodesicFlow t` on a complete manifold. -/
 theorem mapsTo_unitGeodesicFlow_higherRankSet (hcomp : ∀ p : M, IsGeodesicallyCompleteAt I M p)
     (t : ℝ) : MapsTo (unitGeodesicFlow I M t) (higherRankSet I M) (higherRankSet I M) :=
   fun v hv ↦ by rw [mem_higherRankSet_iff, vectorRank_unitGeodesicFlow hcomp t v]; exact hv
+
 /-- `regularSet` is invariant under `flipUnitTangent`. -/
 theorem mapsTo_flipUnitTangent_regularSet :
     MapsTo (flipUnitTangent I M) (regularSet I M) (regularSet I M) :=
   fun _ hv ↦ by rw [mem_regularSet_iff, vectorRank_flipUnitTangent]; exact hv
+
 /-- `higherRankSet` is invariant under `flipUnitTangent`. -/
 theorem mapsTo_flipUnitTangent_higherRankSet :
     MapsTo (flipUnitTangent I M) (higherRankSet I M) (higherRankSet I M) :=
@@ -992,12 +1047,15 @@ theorem vectorRank_euclidean2 (v : UnitTangentBundle 𝓘(ℝ, EuclideanSpace �
     (EuclideanSpace ℝ (Fin 2))) :
     vectorRank 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) v = 2 := by
   rw [vectorRank_model_space, finrank_euclideanSpace_fin]
+
 /-- In the Euclidean plane `ℝ²`, the regular set is empty. -/
 theorem regularSet_euclidean2 :
     regularSet 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) = ∅ := by ext v; simp
+
 /-- In the Euclidean plane `ℝ²`, the higher-rank set is the entire unit tangent bundle. -/
 theorem higherRankSet_euclidean2 :
     higherRankSet 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) = univ := by ext v; simp
+
 /-- Non-vacuity witness: the higher-rank set of `ℝ²` is nonempty. -/
 theorem nonempty_higherRankSet_euclidean2 :
     (higherRankSet 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2))).Nonempty := by
@@ -1008,10 +1066,12 @@ theorem nonempty_higherRankSet_euclidean2 :
     simpa only [e₀, ContinuousLinearEquiv.apply_symm_apply] using b.orthonormal.1 0
   exact ⟨⟨TotalSpace.mk' V (0 : V) e₀, (mem_unitTangentSet_iff _ _).mpr he₀⟩,
     by rw [higherRankSet_euclidean2]; exact mem_univ _⟩
+
 /-- Non-tautology witness: the Euclidean plane `ℝ²` is NOT a rank-one manifold. -/
 theorem not_isRankOneManifold_euclidean2 :
     ¬ IsRankOneManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) := by
   rw [isRankOneManifold_iff]; simp
+
 /-- Positive non-vacuity witness: the real line `ℝ` IS a rank-one manifold. -/
 theorem isRankOneManifold_real : IsRankOneManifold 𝓘(ℝ, ℝ) ℝ := by
   let u : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ) := (NormedSpace.fromTangentSpace (0 : ℝ)).symm 1

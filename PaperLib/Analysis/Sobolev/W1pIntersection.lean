@@ -156,21 +156,30 @@ theorem W1pInter.snd_def (u : W1pInter mu Omega p q) :
     W1pInter.snd u = (u : W1p mu Omega p × W1p mu Omega q).2 := (rfl)
 
 @[simp] theorem W1pInter.fst_zero : W1pInter.fst (0 : W1pInter mu Omega p q) = 0 := (rfl)
+
 @[simp] theorem W1pInter.snd_zero : W1pInter.snd (0 : W1pInter mu Omega p q) = 0 := (rfl)
+
 @[simp] theorem W1pInter.fst_add (u v : W1pInter mu Omega p q) :
     W1pInter.fst (u + v) = W1pInter.fst u + W1pInter.fst v := (rfl)
+
 @[simp] theorem W1pInter.snd_add (u v : W1pInter mu Omega p q) :
     W1pInter.snd (u + v) = W1pInter.snd u + W1pInter.snd v := (rfl)
+
 @[simp] theorem W1pInter.fst_neg (u : W1pInter mu Omega p q) :
     W1pInter.fst (-u) = -W1pInter.fst u := (rfl)
+
 @[simp] theorem W1pInter.snd_neg (u : W1pInter mu Omega p q) :
     W1pInter.snd (-u) = -W1pInter.snd u := (rfl)
+
 @[simp] theorem W1pInter.fst_sub (u v : W1pInter mu Omega p q) :
     W1pInter.fst (u - v) = W1pInter.fst u - W1pInter.fst v := (rfl)
+
 @[simp] theorem W1pInter.snd_sub (u v : W1pInter mu Omega p q) :
     W1pInter.snd (u - v) = W1pInter.snd u - W1pInter.snd v := (rfl)
+
 @[simp] theorem W1pInter.fst_smul (c : ℝ) (u : W1pInter mu Omega p q) :
     W1pInter.fst (c • u) = c • W1pInter.fst u := (rfl)
+
 @[simp] theorem W1pInter.snd_smul (c : ℝ) (u : W1pInter mu Omega p q) :
     W1pInter.snd (c • u) = c • W1pInter.snd u := (rfl)
 

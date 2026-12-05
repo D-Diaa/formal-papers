@@ -52,33 +52,45 @@ variable {M : Type*} [AddCommMonoid M]
 
 /-- Additive convolution of two probability mass functions on an additive commutative monoid. -/
 def addConvPMF (μ ν : PMF M) : PMF M := μ.bind fun x ↦ ν.map (fun y ↦ x + y)
+
 theorem addConvPMF_def (μ ν : PMF M) : addConvPMF μ ν = μ.bind fun x ↦ ν.map (fun y ↦ x + y) := rfl
+
 @[simp] theorem pure_zero_addConvPMF (μ : PMF M) : addConvPMF (PMF.pure 0) μ = μ := by
   simp only [addConvPMF_def, PMF.pure_bind, zero_add]; exact PMF.map_id μ
+
 @[simp] theorem addConvPMF_pure_zero (μ : PMF M) : addConvPMF μ (PMF.pure 0) = μ := by
   simp [addConvPMF_def, PMF.map]
+
 /-- Additive `PMF` convolution is commutative. -/
 theorem addConvPMF_comm (μ ν : PMF M) : addConvPMF μ ν = addConvPMF ν μ := by
   simp only [addConvPMF_def, PMF.map, Function.comp_def]; rw [PMF.bind_comm]
   exact congr_arg (ν.bind ·) (funext fun y ↦ congr_arg (μ.bind ·) (funext fun x ↦ by rw [add_comm]))
+
 /-- Additive `PMF` convolution is associative. -/
 theorem addConvPMF_assoc (μ ν ρ : PMF M) :
     addConvPMF (addConvPMF μ ν) ρ = addConvPMF μ (addConvPMF ν ρ) := by
   simp only [addConvPMF_def, PMF.map, PMF.bind_bind, PMF.pure_bind, Function.comp_def, add_assoc]
+
 /-- Commutativity instance for `addConvPMF`. -/
 instance instCommutativeAddConvPMF : Std.Commutative (addConvPMF (M := M)) := ⟨addConvPMF_comm⟩
+
 /-- Associativity instance for `addConvPMF`. -/
 instance instAssociativeAddConvPMF : Std.Associative (addConvPMF (M := M)) := ⟨addConvPMF_assoc⟩
 
 /-- The `m`-fold additive convolution power of `ν : PMF M` on an additive commutative monoid `M`. -/
 def natConvPMF : ℕ → PMF M → PMF M | 0, _ => PMF.pure 0 | m + 1, ν => addConvPMF (natConvPMF m ν) ν
+
 @[simp, grind =] theorem natConvPMF_zero (ν : PMF M) : natConvPMF 0 ν = PMF.pure 0 := rfl
+
 @[simp, grind =] theorem natConvPMF_succ (m : ℕ) (ν : PMF M) :
     natConvPMF (m + 1) ν = addConvPMF (natConvPMF m ν) ν := rfl
+
 theorem natConvPMF_def (m : ℕ) (ν : PMF M) :
     natConvPMF m ν = Nat.rec (PMF.pure 0) (fun _ acc ↦ addConvPMF acc ν) m := by
   induction m <;> simp_all
+
 theorem natConvPMF_one (ν : PMF M) : natConvPMF 1 ν = ν := by simp [natConvPMF]
+
 /-- Addition law for additive `PMF` convolution powers. -/
 theorem natConvPMF_add (m n : ℕ) (ν : PMF M) :
     natConvPMF (m + n) ν = addConvPMF (natConvPMF m ν) (natConvPMF n ν) := by
@@ -256,10 +268,12 @@ end AddConvPMF
 def branchStepPMF {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) (n : ι → ℕ) : PMF (ι → ℕ) :=
   Finset.univ.fold addConvPMF (PMF.pure 0) (fun i ↦ natConvPMF (n i) ((p i).map (offspring i)))
+
 theorem branchStepPMF_def {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) (n : ι → ℕ) :
     branchStepPMF p offspring n = Finset.univ.fold addConvPMF (PMF.pure 0)
       (fun i ↦ natConvPMF (n i) ((p i).map (offspring i))) := rfl
+
 @[simp] theorem branchStepPMF_zero {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) :
     branchStepPMF p offspring 0 = PMF.pure 0 :=
@@ -440,12 +454,15 @@ section SubstitutionProcess
 def offspringMeanMatrix {ι : Type*} {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) : Matrix ι ι ℝ :=
   fun i j ↦ ∑ k, (p i k).toReal * (offspring i k j : ℝ)
+
 theorem offspringMeanMatrix_def {ι : Type*} {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) :
     offspringMeanMatrix p offspring = fun i j ↦ ∑ k, (p i k).toReal * (offspring i k j : ℝ) := rfl
+
 @[simp, grind =] theorem offspringMeanMatrix_apply {ι : Type*} {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) (i j : ι) :
     offspringMeanMatrix p offspring i j = ∑ k, (p i k).toReal * (offspring i k j : ℝ) := rfl
+
 /-- Every entry of `offspringMeanMatrix p offspring` is nonnegative. -/
 theorem offspringMeanMatrix_nonneg {ι : Type*} {κ : ι → Type*} [∀ i, Fintype (κ i)]
     (p : ∀ i, PMF (κ i)) (offspring : ∀ i, κ i → (ι → ℕ)) (i j : ι) :
@@ -719,9 +736,11 @@ abbrev CanonicalSubstSample (ι : Type*) (κ : ι → Type*) : Type _ := (ℕ ×
 def canonicalSubstMeasure {ι : Type*} [Fintype ι] {κ : ι → Type*} [∀ i, MeasurableSpace (κ i)]
     (p : ∀ i, PMF (κ i)) : Measure (CanonicalSubstSample ι κ) :=
   Measure.infinitePi (fun _ : ℕ × ι × ℕ ↦ Measure.pi (fun i ↦ (p i).toMeasure))
+
 theorem canonicalSubstMeasure_def {ι : Type*} [Fintype ι] {κ : ι → Type*}
     [∀ i, MeasurableSpace (κ i)] (p : ∀ i, PMF (κ i)) : canonicalSubstMeasure p =
       Measure.infinitePi (fun _ : ℕ × ι × ℕ ↦ Measure.pi (fun i ↦ (p i).toMeasure)) := rfl
+
 /-- The canonical product measure `canonicalSubstMeasure p` is a probability measure. -/
 instance instIsProbabilityMeasureCanonicalSubstMeasure {ι : Type*} [Fintype ι]
     {κ : ι → Type*} [∀ i, MeasurableSpace (κ i)] (p : ∀ i, PMF (κ i)) :
@@ -735,6 +754,7 @@ def canonicalSubstFiltration {ι : Type*} (κ : ι → Type*) [∀ i, Measurable
     MeasurableSpace.comap (fun ω : CanonicalSubstSample ι κ ↦ ω u) inferInstance
   mono' _ _ h := biSup_mono fun _ hu ↦ lt_of_lt_of_le hu h
   le' _ := iSup₂_le fun u _ ↦ (measurable_pi_apply u).comap_le
+
 theorem canonicalSubstFiltration_def {ι : Type*} (κ : ι → Type*) [∀ i, MeasurableSpace (κ i)]
     (t : ℕ) : canonicalSubstFiltration κ t = ⨆ u ∈ {u : ℕ × ι × ℕ | u.1 < t},
       MeasurableSpace.comap (fun ω : CanonicalSubstSample ι κ ↦ ω u) inferInstance := rfl
@@ -743,10 +763,12 @@ theorem canonicalSubstFiltration_def {ι : Type*} (κ : ι → Type*) [∀ i, Me
 def canonicalSubstStep {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (t : ℕ) (n : ι → ℕ) (ω : CanonicalSubstSample ι κ) : ι → ℕ :=
   ∑ i : ι, ∑ r ∈ Finset.range (n i), offspring i (ω (t, i, r) i)
+
 theorem canonicalSubstStep_def {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (t : ℕ) (n : ι → ℕ) (ω : CanonicalSubstSample ι κ) :
     canonicalSubstStep offspring t n ω =
       ∑ i : ι, ∑ r ∈ Finset.range (n i), offspring i (ω (t, i, r) i) := rfl
+
 @[simp, grind =] theorem canonicalSubstStep_apply {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (t : ℕ) (n : ι → ℕ) (ω : CanonicalSubstSample ι κ) (j : ι) :
     canonicalSubstStep offspring t n ω j =
@@ -758,13 +780,16 @@ def canonicalSubstProcess {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (α₀ : ι → ℕ) : ℕ → CanonicalSubstSample ι κ → (ι → ℕ)
   | 0, _ => α₀
   | t + 1, ω => canonicalSubstStep offspring t (canonicalSubstProcess offspring α₀ t ω) ω
+
 @[simp, grind =] theorem canonicalSubstProcess_zero {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (α₀ : ι → ℕ) (ω : CanonicalSubstSample ι κ) :
     canonicalSubstProcess offspring α₀ 0 ω = α₀ := rfl
+
 @[simp, grind =] theorem canonicalSubstProcess_succ {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (α₀ : ι → ℕ) (t : ℕ) (ω : CanonicalSubstSample ι κ) :
     canonicalSubstProcess offspring α₀ (t + 1) ω =
       canonicalSubstStep offspring t (canonicalSubstProcess offspring α₀ t ω) ω := rfl
+
 theorem canonicalSubstProcess_def {ι : Type*} [Fintype ι] {κ : ι → Type*}
     (offspring : ∀ i, κ i → (ι → ℕ)) (α₀ : ι → ℕ) (t : ℕ) :
     canonicalSubstProcess offspring α₀ t =

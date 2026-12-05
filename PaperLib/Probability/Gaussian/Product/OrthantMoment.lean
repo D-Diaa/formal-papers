@@ -547,9 +547,11 @@ private lemma measure_pos_of_mem_ae {μ : Measure Ω} (hμ : μ ≠ 0) {s : Set 
   have huniv : μ Set.univ ≤ μ s + μ sᶜ :=
     (by rw [Set.union_compl_self] : μ Set.univ = μ (s ∪ sᶜ)).trans_le (measure_union_le s sᶜ)
   rw [hs0, mem_ae_iff.mp hs, add_zero] at huniv; exact le_antisymm huniv zero_le
+
 private lemma rpow_neg_nn_ae {Y : ι → Ω → ℝ} {μ : Measure Ω}
     (hY_pos : ∀ i, ∀ᵐ ω ∂μ, 0 < Y i ω) (n : ι → ℝ) (i : ι) : ∀ᵐ ω ∂μ, 0 ≤ Y i ω ^ (-n i) := by
   filter_upwards [hY_pos i] with ω hω; exact Real.rpow_nonneg hω.le _
+
 private lemma rpow_neg_threshold_pos (t n : ι → ℝ) (m : ℕ) (i : ι) :
     0 < if 0 < t i then t i ^ (-(n i)⁻¹) else (m : ℝ) + 1 := by
   split_ifs with hti <;> [exact Real.rpow_pos_of_pos hti _; positivity]

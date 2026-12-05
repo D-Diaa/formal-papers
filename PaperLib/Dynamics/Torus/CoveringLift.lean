@@ -56,10 +56,15 @@ open scoped ContDiff Manifold Topology
 namespace UnitAddTorus
 
 private abbrev T2 := UnitAddTorus (Fin 2)
+
 private noncomputable abbrev M2 := Manifold.unitTorusModel (Fin 2)
+
 private abbrev R2 := Fin 2 → ℝ
+
 private abbrev S1 := UnitAddCircle
+
 private noncomputable abbrev mkT2 : R2 → T2 := torusMk
+
 private noncomputable abbrev torusMfderiv (g : T2 → T2) (y : T2) := mfderiv M2 M2 g y
 
 private lemma contractibleSpace_R2 : ContractibleSpace R2 := by

@@ -212,6 +212,7 @@ def linearNodes (a b : ℝ) : Fin 2 → ℝ := ![a, b]
 theorem linearNodes_def (a b : ℝ) : linearNodes a b = ![a, b] := rfl
 
 @[simp, grind =] theorem linearNodes_zero (a b : ℝ) : linearNodes a b 0 = a := rfl
+
 @[simp, grind =] theorem linearNodes_one (a b : ℝ) : linearNodes a b 1 = b := rfl
 
 /-- Local `P¹` (2-node affine) Lagrange shape functions on `[a, b]`:
@@ -618,7 +619,9 @@ def quadNodes (a c b : ℝ) : Fin 3 → ℝ := ![a, c, b]
 theorem quadNodes_def (a c b : ℝ) : quadNodes a c b = ![a, c, b] := rfl
 
 @[simp, grind =] theorem quadNodes_zero (a c b : ℝ) : quadNodes a c b 0 = a := rfl
+
 @[simp, grind =] theorem quadNodes_one (a c b : ℝ) : quadNodes a c b 1 = c := rfl
+
 @[simp, grind =] theorem quadNodes_two (a c b : ℝ) : quadNodes a c b 2 = b := rfl
 
 /-- Local `P²` (3-node quadratic) Lagrange shape functions on `[a, b]` with interior node `c`. -/

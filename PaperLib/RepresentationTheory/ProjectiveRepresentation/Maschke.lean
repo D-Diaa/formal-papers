@@ -71,16 +71,20 @@ variable {k G V : Type*} [CommSemiring k] [AddCommMonoid V] [Module k V]
 induced by a projective lift `ρ : G → V ≃ₗ[k] V` at `g : G`. -/
 def projectiveConjEnd (ρ : G → V ≃ₗ[k] V) (g : G) : Module.End k V ≃ₐ[k] Module.End k V :=
   (ρ g).conjAlgEquiv k
+
 /-- Definitional unfolding of `projectiveConjEnd` via `LinearEquiv.conjAlgEquiv`. -/
 theorem projectiveConjEnd_def (ρ : G → V ≃ₗ[k] V) (g : G) :
     projectiveConjEnd ρ g = (ρ g).conjAlgEquiv k := (rfl)
+
 /-- Underlying linear-map composition formula for `projectiveConjEnd ρ g f`. -/
 theorem projectiveConjEnd_toLinearMap (ρ : G → V ≃ₗ[k] V) (g : G) (f : Module.End k V) :
     projectiveConjEnd ρ g f = (ρ g : V →ₗ[k] V) ∘ₗ f ∘ₗ ((ρ g).symm : V →ₗ[k] V) := (rfl)
+
 /-- Pointwise evaluation of `projectiveConjEnd ρ g` on `f : Module.End k V` and `v : V`. -/
 @[simp, grind =] theorem projectiveConjEnd_apply (ρ : G → V ≃ₗ[k] V) (g : G)
     (f : Module.End k V) (v : V) :
     projectiveConjEnd ρ g f v = ρ g (f ((ρ g).symm v)) := (rfl)
+
 /-- Pointwise evaluation of `(projectiveConjEnd ρ g).symm` on `f : Module.End k V` and `v : V`. -/
 @[simp, grind =] theorem projectiveConjEnd_symm_apply (ρ : G → V ≃ₗ[k] V) (g : G)
     (f : Module.End k V) (v : V) :
@@ -163,9 +167,11 @@ def IsProjectiveRep.projectiveConjEndHom (hρ : IsProjectiveRep ρ α) :
   toFun := projectiveConjEnd ρ
   map_one' := hρ.projectiveConjEnd_one
   map_mul' := hρ.projectiveConjEnd_mul
+
 /-- Underlying function of `IsProjectiveRep.projectiveConjEndHom`. -/
 theorem IsProjectiveRep.projectiveConjEndHom_def (hρ : IsProjectiveRep ρ α) :
     ⇑hρ.projectiveConjEndHom = projectiveConjEnd ρ := (rfl)
+
 /-- Evaluation of `IsProjectiveRep.projectiveConjEndHom` at `g : G`. -/
 @[simp, grind =] theorem IsProjectiveRep.projectiveConjEndHom_apply (hρ : IsProjectiveRep ρ α)
     (g : G) : hρ.projectiveConjEndHom g = projectiveConjEnd ρ g := (rfl)
@@ -196,6 +202,7 @@ variable {k G V : Type*} [CommSemiring k] [AddCommMonoid V] [Module k V]
 noncomputable def twistedReynolds (ρ : G → V ≃ₗ[k] V) (hu : IsUnit (Nat.card G : k))
     (f : Module.End k V) : Module.End k V :=
   ((hu.unit⁻¹ : kˣ) : k) • ∑ᶠ g : G, projectiveConjEnd ρ g f
+
 /-- Definitional unfolding of `twistedReynolds`. -/
 theorem twistedReynolds_def (ρ : G → V ≃ₗ[k] V) (hu : IsUnit (Nat.card G : k))
     (f : Module.End k V) :
@@ -376,17 +383,20 @@ noncomputable def projectiveMaschkeEquiv (hρ : IsProjectiveRep ρ α)
     change (projectiveSubrep hρ hW g x.1 : V) + (projectiveSubrep hρ hU g x.2 : V) =
       ρ g ((x.1 : V) + (x.2 : V))
     rw [coe_projectiveSubrep_apply, coe_projectiveSubrep_apply, map_add]
+
 /-- Underlying `LinearEquiv` of `projectiveMaschkeEquiv`. -/
 theorem projectiveMaschkeEquiv_def (hρ : IsProjectiveRep ρ α)
     {W U : Submodule k V} (hW : IsProjectiveSubmodule ρ W) (hU : IsProjectiveSubmodule ρ U)
     (hCompl : IsCompl W U) :
     (projectiveMaschkeEquiv hρ hW hU hCompl).toLinearEquiv =
       Submodule.prodEquivOfIsCompl W U hCompl := (rfl)
+
 /-- Evaluation of `projectiveMaschkeEquiv` on `(w, u) : W × U`. -/
 @[simp, grind =] theorem projectiveMaschkeEquiv_apply (hρ : IsProjectiveRep ρ α)
     {W U : Submodule k V} (hW : IsProjectiveSubmodule ρ W) (hU : IsProjectiveSubmodule ρ U)
     (hCompl : IsCompl W U) (x : W × U) :
     projectiveMaschkeEquiv hρ hW hU hCompl x = (x.1 : V) + (x.2 : V) := (rfl)
+
 /-- Inverse of `projectiveMaschkeEquiv` evaluated on an element of the first summand `W`. -/
 @[simp, grind =] theorem projectiveMaschkeEquiv_symm_apply_left (hρ : IsProjectiveRep ρ α)
     {W U : Submodule k V} (hW : IsProjectiveSubmodule ρ W) (hU : IsProjectiveSubmodule ρ U)
@@ -394,6 +404,7 @@ theorem projectiveMaschkeEquiv_def (hρ : IsProjectiveRep ρ α)
     (projectiveMaschkeEquiv hρ hW hU hCompl).symm (w : V) = (w, 0) := by
   rw [← ProjectiveLinearEquiv.coe_toLinearEquiv, ProjectiveLinearEquiv.toLinearEquiv_symm,
     projectiveMaschkeEquiv_def, Submodule.prodEquivOfIsCompl_symm_apply_left]
+
 /-- Inverse of `projectiveMaschkeEquiv` evaluated on an element of the second summand `U`. -/
 @[simp, grind =] theorem projectiveMaschkeEquiv_symm_apply_right (hρ : IsProjectiveRep ρ α)
     {W U : Submodule k V} (hW : IsProjectiveSubmodule ρ W) (hU : IsProjectiveSubmodule ρ U)
@@ -489,17 +500,20 @@ noncomputable def idealOrderIso :
   left_inv _ := SetLike.ext fun _ ↦ Iff.rfl
   right_inv _ := Subtype.ext (SetLike.ext fun _ ↦ Iff.rfl)
   map_rel_iff' := Iff.rfl
+
 /-- Membership in `TwistedMonoidAlgebra.idealOrderIso k G α I` coincides with membership in `I`. -/
 @[simp] theorem mem_idealOrderIso_apply
     (I : Ideal (twistedMonoidAlgebra k G α)) (x : twistedMonoidAlgebra k G α) :
     x ∈ (idealOrderIso k G α I : Submodule k (twistedMonoidAlgebra k G α)) ↔
       x ∈ I := Iff.rfl
+
 /-- Carrier set of `TwistedMonoidAlgebra.idealOrderIso k G α I`. -/
 @[simp] theorem coe_idealOrderIso_apply
     (I : Ideal (twistedMonoidAlgebra k G α)) :
     ((idealOrderIso k G α I :
       Submodule k (twistedMonoidAlgebra k G α)) : Set (twistedMonoidAlgebra k G α)) =
       (I : Set (twistedMonoidAlgebra k G α)) := (rfl)
+
 /-- Membership in `(TwistedMonoidAlgebra.idealOrderIso k G α).symm W` coincides with membership in
 `W`. -/
 @[simp] theorem mem_idealOrderIso_symm_apply
@@ -509,6 +523,7 @@ noncomputable def idealOrderIso :
     (x : twistedMonoidAlgebra k G α) :
     x ∈ (idealOrderIso k G α).symm W ↔
       x ∈ (W : Submodule k (twistedMonoidAlgebra k G α)) := Iff.rfl
+
 /-- Carrier set of `(TwistedMonoidAlgebra.idealOrderIso k G α).symm W`. -/
 @[simp] theorem coe_idealOrderIso_symm_apply
     (W : {W : Submodule k (twistedMonoidAlgebra k G α) //
@@ -637,17 +652,21 @@ def modularShearProjectiveRep (g : Multiplicative (ZMod 2)) :
   invFun p := (p.1 - Multiplicative.toAdd g * p.2, p.2)
   left_inv _ := Prod.ext (by dsimp; ring) rfl
   right_inv _ := Prod.ext (by dsimp; ring) rfl
+
 /-- Underlying map of `modularShearProjectiveRep g`. -/
 theorem modularShearProjectiveRep_def (g : Multiplicative (ZMod 2)) :
     ⇑(modularShearProjectiveRep g) = fun p ↦ (p.1 + Multiplicative.toAdd g * p.2, p.2) := (rfl)
+
 /-- Pointwise evaluation of `modularShearProjectiveRep g`. -/
 @[simp, grind =] theorem modularShearProjectiveRep_apply (g : Multiplicative (ZMod 2))
     (p : ZMod 2 × ZMod 2) :
     modularShearProjectiveRep g p = (p.1 + Multiplicative.toAdd g * p.2, p.2) := (rfl)
+
 /-- Pointwise evaluation of `(modularShearProjectiveRep g).symm`. -/
 @[simp, grind =] theorem modularShearProjectiveRep_symm_apply (g : Multiplicative (ZMod 2))
     (p : ZMod 2 × ZMod 2) :
     (modularShearProjectiveRep g).symm p = (p.1 - Multiplicative.toAdd g * p.2, p.2) := (rfl)
+
 /-- At `1 : Multiplicative (ZMod 2)`, `modularShearProjectiveRep` is `LinearEquiv.refl`. -/
 @[simp] theorem modularShearProjectiveRep_one :
     modularShearProjectiveRep 1 = LinearEquiv.refl (ZMod 2) (ZMod 2 × ZMod 2) := by
@@ -665,6 +684,7 @@ theorem isProjectiveRep_modularShearProjectiveRep :
 /-- The `1`-dimensional fixed line `𝔽₂ · (1, 0)` inside `ZMod 2 × ZMod 2`. -/
 def modularShearFixedLine : Submodule (ZMod 2) (ZMod 2 × ZMod 2) :=
   Submodule.span (ZMod 2) {(1, 0)}
+
 /-- Definitional unfolding of `modularShearFixedLine`. -/
 theorem modularShearFixedLine_def :
     modularShearFixedLine = Submodule.span (ZMod 2) {(1, 0)} := (rfl)

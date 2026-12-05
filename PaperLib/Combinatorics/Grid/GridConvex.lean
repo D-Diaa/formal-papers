@@ -80,41 +80,54 @@ section Convexity
 row $y$ also belongs to $P$. -/
 @[expose] def IsRowConvex (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ ⦃x₁ x x₂ y : ℤ⦄, x₁ ≤ x → x ≤ x₂ → (x₁, y) ∈ P → (x₂, y) ∈ P → (x, y) ∈ P
+
 lemma isRowConvex_def (P : Finset (ℤ × ℤ)) :
     IsRowConvex P =
       ∀ ⦃x₁ x x₂ y : ℤ⦄, x₁ ≤ x → x ≤ x₂ → (x₁, y) ∈ P → (x₂, y) ∈ P → (x, y) ∈ P := rfl
+
 @[grind =] lemma isRowConvex_iff {P : Finset (ℤ × ℤ)} :
     IsRowConvex P ↔
       ∀ ⦃x₁ x x₂ y : ℤ⦄, x₁ ≤ x → x ≤ x₂ → (x₁, y) ∈ P → (x₂, y) ∈ P → (x, y) ∈ P := Iff.rfl
+
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *column-convex*
 (vertically convex) if every lattice cell lying vertically between two cells of $P$ in the same
 column $x$ also belongs to $P$. -/
 @[expose] def IsColConvex (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ ⦃x y₁ y y₂ : ℤ⦄, y₁ ≤ y → y ≤ y₂ → (x, y₁) ∈ P → (x, y₂) ∈ P → (x, y) ∈ P
+
 lemma isColConvex_def (P : Finset (ℤ × ℤ)) :
     IsColConvex P =
       ∀ ⦃x y₁ y y₂ : ℤ⦄, y₁ ≤ y → y ≤ y₂ → (x, y₁) ∈ P → (x, y₂) ∈ P → (x, y) ∈ P := rfl
+
 @[grind =] lemma isColConvex_iff {P : Finset (ℤ × ℤ)} :
     IsColConvex P ↔
       ∀ ⦃x y₁ y y₂ : ℤ⦄, y₁ ≤ y → y ≤ y₂ → (x, y₁) ∈ P → (x, y₂) ∈ P → (x, y) ∈ P := Iff.rfl
+
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *orthogonally
 convex* (`hv`-convex) if it is both row-convex and column-convex. -/
 @[expose] def IsHVConvex (P : Finset (ℤ × ℤ)) : Prop := IsRowConvex P ∧ IsColConvex P
+
 lemma isHVConvex_def (P : Finset (ℤ × ℤ)) :
     IsHVConvex P = (IsRowConvex P ∧ IsColConvex P) := rfl
+
 @[simp, grind =] lemma isHVConvex_iff {P : Finset (ℤ × ℤ)} :
     IsHVConvex P ↔ IsRowConvex P ∧ IsColConvex P := Iff.rfl
+
 /-- Row-convexity projection of `PaperLib.Combinatorics.Grid.IsHVConvex`. -/
 lemma IsHVConvex.isRowConvex {P : Finset (ℤ × ℤ)} (h : IsHVConvex P) : IsRowConvex P := h.1
+
 /-- Column-convexity projection of `PaperLib.Combinatorics.Grid.IsHVConvex`. -/
 lemma IsHVConvex.isColConvex {P : Finset (ℤ × ℤ)} (h : IsHVConvex P) : IsColConvex P := h.2
+
 /-- The empty lattice configuration is orthogonally convex. -/
 lemma isHVConvex_empty : IsHVConvex ∅ := by simp [isRowConvex_iff, isColConvex_iff]
+
 /-- Every singleton lattice configuration $\{v\}$ is orthogonally convex. -/
 lemma isHVConvex_singleton (v : ℤ × ℤ) : IsHVConvex {v} := by
   rw [isHVConvex_iff, isRowConvex_iff, isColConvex_iff]
   refine ⟨fun _ _ _ _ _ _ h₁ h₂ ↦ ?_, fun _ _ _ _ _ _ h₁ h₂ ↦ ?_⟩ <;>
     (simp only [Finset.mem_singleton, Prod.ext_iff] at h₁ h₂ ⊢; omega)
+
 /-- Every Cartesian product of integer intervals $[x_1, x_2] \times [y_1, y_2]$ is orthogonally
 convex. -/
 lemma isHVConvex_Icc_product (x₁ x₂ y₁ y₂ : ℤ) :
@@ -146,96 +159,115 @@ lemma IsRowConvex.map_gridTranslateIso {P : Finset (ℤ × ℤ)} (h : IsRowConve
     IsRowConvex (P.map (gridTranslateIso t).toEquiv.toEmbedding) := fun _ _ _ _ hx₁ hx₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridTranslateIso_symm_apply] at h₁ h₂ ⊢
   exact h (by omega) (by omega) h₁ h₂
+
 /-- Lattice translation preserves `PaperLib.Combinatorics.Grid.IsRowConvex` in both directions. -/
 lemma isRowConvex_map_gridTranslateIso (t : ℤ × ℤ) (P : Finset (ℤ × ℤ)) :
     IsRowConvex (P.map (gridTranslateIso t).toEquiv.toEmbedding) ↔ IsRowConvex P :=
   ⟨fun h ↦ map_gridTranslateIso_neg_cancel t P ▸ h.map_gridTranslateIso (-t),
     fun h ↦ h.map_gridTranslateIso t⟩
+
 /-- Lattice translation preserves `PaperLib.Combinatorics.Grid.IsColConvex`. -/
 lemma IsColConvex.map_gridTranslateIso {P : Finset (ℤ × ℤ)} (h : IsColConvex P) (t : ℤ × ℤ) :
     IsColConvex (P.map (gridTranslateIso t).toEquiv.toEmbedding) := fun _ _ _ _ hy₁ hy₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridTranslateIso_symm_apply] at h₁ h₂ ⊢
   exact h (by omega) (by omega) h₁ h₂
+
 /-- Lattice translation preserves `PaperLib.Combinatorics.Grid.IsColConvex` in both directions. -/
 lemma isColConvex_map_gridTranslateIso (t : ℤ × ℤ) (P : Finset (ℤ × ℤ)) :
     IsColConvex (P.map (gridTranslateIso t).toEquiv.toEmbedding) ↔ IsColConvex P :=
   ⟨fun h ↦ map_gridTranslateIso_neg_cancel t P ▸ h.map_gridTranslateIso (-t),
     fun h ↦ h.map_gridTranslateIso t⟩
+
 /-- Lattice translation preserves `PaperLib.Combinatorics.Grid.IsHVConvex`. -/
 lemma isHVConvex_map_gridTranslateIso (t : ℤ × ℤ) (P : Finset (ℤ × ℤ)) :
     IsHVConvex (P.map (gridTranslateIso t).toEquiv.toEmbedding) ↔ IsHVConvex P := by
   rw [isHVConvex_def, isHVConvex_def, isRowConvex_map_gridTranslateIso,
     isColConvex_map_gridTranslateIso]
+
 /-- Horizontal reflection $(x, y) \mapsto (-x, y)$ preserves `IsRowConvex`. -/
 lemma IsRowConvex.map_gridReflectXIso {P : Finset (ℤ × ℤ)} (h : IsRowConvex P) :
     IsRowConvex (P.map gridReflectXIso.toEquiv.toEmbedding) := fun _ _ _ _ hx₁ hx₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridReflectXIso_symm_apply] at h₁ h₂ ⊢
   exact h (by omega) (by omega) h₂ h₁
+
 /-- Horizontal reflection $(x, y) \mapsto (-x, y)$ preserves `IsRowConvex` in both directions. -/
 lemma isRowConvex_map_gridReflectXIso (P : Finset (ℤ × ℤ)) :
     IsRowConvex (P.map gridReflectXIso.toEquiv.toEmbedding) ↔ IsRowConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridReflectXIso (by simp) P ▸ h.map_gridReflectXIso,
     IsRowConvex.map_gridReflectXIso⟩
+
 /-- Horizontal reflection $(x, y) \mapsto (-x, y)$ preserves `IsColConvex`. -/
 lemma IsColConvex.map_gridReflectXIso {P : Finset (ℤ × ℤ)} (h : IsColConvex P) :
     IsColConvex (P.map gridReflectXIso.toEquiv.toEmbedding) := fun _ _ _ _ hy₁ hy₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridReflectXIso_symm_apply] at h₁ h₂ ⊢
   exact h hy₁ hy₂ h₁ h₂
+
 /-- Horizontal reflection $(x, y) \mapsto (-x, y)$ preserves `IsColConvex` in both directions. -/
 lemma isColConvex_map_gridReflectXIso (P : Finset (ℤ × ℤ)) :
     IsColConvex (P.map gridReflectXIso.toEquiv.toEmbedding) ↔ IsColConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridReflectXIso (by simp) P ▸ h.map_gridReflectXIso,
     IsColConvex.map_gridReflectXIso⟩
+
 /-- Horizontal reflection $(x, y) \mapsto (-x, y)$ preserves `IsHVConvex`. -/
 lemma isHVConvex_map_gridReflectXIso (P : Finset (ℤ × ℤ)) :
     IsHVConvex (P.map gridReflectXIso.toEquiv.toEmbedding) ↔ IsHVConvex P := by
   rw [isHVConvex_def, isHVConvex_def, isRowConvex_map_gridReflectXIso,
     isColConvex_map_gridReflectXIso]
+
 /-- Vertical reflection $(x, y) \mapsto (x, -y)$ preserves `IsRowConvex`. -/
 lemma IsRowConvex.map_gridReflectYIso {P : Finset (ℤ × ℤ)} (h : IsRowConvex P) :
     IsRowConvex (P.map gridReflectYIso.toEquiv.toEmbedding) := fun _ _ _ _ hx₁ hx₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridReflectYIso_symm_apply] at h₁ h₂ ⊢
   exact h hx₁ hx₂ h₁ h₂
+
 /-- Vertical reflection $(x, y) \mapsto (x, -y)$ preserves `IsRowConvex` in both directions. -/
 lemma isRowConvex_map_gridReflectYIso (P : Finset (ℤ × ℤ)) :
     IsRowConvex (P.map gridReflectYIso.toEquiv.toEmbedding) ↔ IsRowConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridReflectYIso (by simp) P ▸ h.map_gridReflectYIso,
     IsRowConvex.map_gridReflectYIso⟩
+
 /-- Vertical reflection $(x, y) \mapsto (x, -y)$ preserves `IsColConvex`. -/
 lemma IsColConvex.map_gridReflectYIso {P : Finset (ℤ × ℤ)} (h : IsColConvex P) :
     IsColConvex (P.map gridReflectYIso.toEquiv.toEmbedding) := fun _ _ _ _ hy₁ hy₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridReflectYIso_symm_apply] at h₁ h₂ ⊢
   exact h (by omega) (by omega) h₂ h₁
+
 /-- Vertical reflection $(x, y) \mapsto (x, -y)$ preserves `IsColConvex` in both directions. -/
 lemma isColConvex_map_gridReflectYIso (P : Finset (ℤ × ℤ)) :
     IsColConvex (P.map gridReflectYIso.toEquiv.toEmbedding) ↔ IsColConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridReflectYIso (by simp) P ▸ h.map_gridReflectYIso,
     IsColConvex.map_gridReflectYIso⟩
+
 /-- Vertical reflection $(x, y) \mapsto (x, -y)$ preserves `IsHVConvex`. -/
 lemma isHVConvex_map_gridReflectYIso (P : Finset (ℤ × ℤ)) :
     IsHVConvex (P.map gridReflectYIso.toEquiv.toEmbedding) ↔ IsHVConvex P := by
   rw [isHVConvex_def, isHVConvex_def, isRowConvex_map_gridReflectYIso,
     isColConvex_map_gridReflectYIso]
+
 /-- Coordinate swap $(x, y) \mapsto (y, x)$ carries `IsColConvex` to `IsRowConvex`. -/
 lemma IsColConvex.isRowConvex_map_gridSwapIso {P : Finset (ℤ × ℤ)} (h : IsColConvex P) :
     IsRowConvex (P.map gridSwapIso.toEquiv.toEmbedding) := fun _ _ _ _ hx₁ hx₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridSwapIso_symm_apply, Prod.swap_prod_mk] at *
   exact h hx₁ hx₂ h₁ h₂
+
 /-- Coordinate swap $(x, y) \mapsto (y, x)$ carries `IsRowConvex` to `IsColConvex`. -/
 lemma IsRowConvex.isColConvex_map_gridSwapIso {P : Finset (ℤ × ℤ)} (h : IsRowConvex P) :
     IsColConvex (P.map gridSwapIso.toEquiv.toEmbedding) := fun _ _ _ _ hy₁ hy₂ h₁ h₂ ↦ by
   rw [mem_map_gridIso_iff] at h₁ h₂ ⊢; simp only [gridSwapIso_symm_apply, Prod.swap_prod_mk] at *
   exact h hy₁ hy₂ h₁ h₂
+
 /-- Coordinate swap $(x, y) \mapsto (y, x)$ exchanges `IsRowConvex` with `IsColConvex`. -/
 lemma isRowConvex_map_gridSwapIso (P : Finset (ℤ × ℤ)) :
     IsRowConvex (P.map gridSwapIso.toEquiv.toEmbedding) ↔ IsColConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridSwapIso (by simp) P ▸ h.isColConvex_map_gridSwapIso,
     IsColConvex.isRowConvex_map_gridSwapIso⟩
+
 /-- Coordinate swap $(x, y) \mapsto (y, x)$ exchanges `IsColConvex` with `IsRowConvex`. -/
 lemma isColConvex_map_gridSwapIso (P : Finset (ℤ × ℤ)) :
     IsColConvex (P.map gridSwapIso.toEquiv.toEmbedding) ↔ IsRowConvex P :=
   ⟨fun h ↦ map_gridIso_self_cancel gridSwapIso (by simp) P ▸ h.isRowConvex_map_gridSwapIso,
     IsRowConvex.isColConvex_map_gridSwapIso⟩
+
 /-- Coordinate swap $(x, y) \mapsto (y, x)$ preserves `IsHVConvex`. -/
 lemma isHVConvex_map_gridSwapIso (P : Finset (ℤ × ℤ)) :
     IsHVConvex (P.map gridSwapIso.toEquiv.toEmbedding) ↔ IsHVConvex P := by
@@ -323,45 +355,60 @@ section L1Isometry
 /-- The planar $\ell_1$ (Manhattan) distance $|u_1 - v_1| + |u_2 - v_2|$ between two lattice points
 $u, v \in \mathbb{Z} \times \mathbb{Z}$. -/
 @[expose] def gridL1Dist (u v : ℤ × ℤ) : ℕ := (u.1 - v.1).natAbs + (u.2 - v.2).natAbs
+
 lemma gridL1Dist_def (u v : ℤ × ℤ) :
     gridL1Dist u v = (u.1 - v.1).natAbs + (u.2 - v.2).natAbs := rfl
+
 @[simp, grind =] lemma gridL1Dist_self (u : ℤ × ℤ) : gridL1Dist u u = 0 := by simp [gridL1Dist_def]
+
 @[simp, grind =] lemma gridL1Dist_eq_zero {u v : ℤ × ℤ} : gridL1Dist u v = 0 ↔ u = v := by
   simp only [gridL1Dist_def, Prod.ext_iff]; omega
+
 /-- Symmetry of the planar $\ell_1$ distance `PaperLib.Combinatorics.Grid.gridL1Dist`. -/
 lemma gridL1Dist_comm (u v : ℤ × ℤ) : gridL1Dist u v = gridL1Dist v u := by
   simp only [gridL1Dist_def]; omega
+
 /-- Triangle inequality for the planar $\ell_1$ distance
 `PaperLib.Combinatorics.Grid.gridL1Dist`. -/
 lemma gridL1Dist_triangle (u v w : ℤ × ℤ) :
     gridL1Dist u w ≤ gridL1Dist u v + gridL1Dist v w := by simp only [gridL1Dist_def]; omega
+
 /-- Two lattice points are adjacent in `Combinatorics.Grid.gridGraphZ2` if and only if their
 `PaperLib.Combinatorics.Grid.gridL1Dist` equals $1$. -/
 lemma gridGraphZ2_adj_iff_gridL1Dist_eq_one {u v : ℤ × ℤ} :
     gridGraphZ2.Adj u v ↔ gridL1Dist u v = 1 := by rw [gridGraphZ2_adj, gridL1Dist_def]
+
 @[simp, grind =] lemma gridL1Dist_add_right (u v t : ℤ × ℤ) :
     gridL1Dist (u + t) (v + t) = gridL1Dist u v := by
   simp only [gridL1Dist_def, Prod.fst_add, Prod.snd_add]; omega
+
 @[simp, grind =] lemma gridL1Dist_add_left (t u v : ℤ × ℤ) :
     gridL1Dist (t + u) (t + v) = gridL1Dist u v := by
   simp only [gridL1Dist_def, Prod.fst_add, Prod.snd_add]; omega
+
 @[simp, grind =] lemma gridL1Dist_neg_fst (x₁ y₁ x₂ y₂ : ℤ) :
     gridL1Dist (-x₁, y₁) (-x₂, y₂) = gridL1Dist (x₁, y₁) (x₂, y₂) := by
   simp only [gridL1Dist_def]; omega
+
 @[simp, grind =] lemma gridL1Dist_neg_snd (x₁ y₁ x₂ y₂ : ℤ) :
     gridL1Dist (x₁, -y₁) (x₂, -y₂) = gridL1Dist (x₁, y₁) (x₂, y₂) := by
   simp only [gridL1Dist_def]; omega
+
 @[simp, grind =] lemma gridL1Dist_swap (u v : ℤ × ℤ) : gridL1Dist u.swap v.swap = gridL1Dist u v :=
   by simp only [gridL1Dist_def, Prod.fst_swap, Prod.snd_swap]; omega
+
 /-- Lattice translation `Combinatorics.Grid.gridTranslateIso` preserves `gridL1Dist`. -/
 lemma gridL1Dist_gridTranslateIso (t u v : ℤ × ℤ) :
     gridL1Dist (gridTranslateIso t u) (gridTranslateIso t v) = gridL1Dist u v := by simp
+
 /-- Horizontal reflection `Combinatorics.Grid.gridReflectXIso` preserves `gridL1Dist`. -/
 lemma gridL1Dist_gridReflectXIso (u v : ℤ × ℤ) :
     gridL1Dist (gridReflectXIso u) (gridReflectXIso v) = gridL1Dist u v := by simp
+
 /-- Vertical reflection `Combinatorics.Grid.gridReflectYIso` preserves `gridL1Dist`. -/
 lemma gridL1Dist_gridReflectYIso (u v : ℤ × ℤ) :
     gridL1Dist (gridReflectYIso u) (gridReflectYIso v) = gridL1Dist u v := by simp
+
 /-- Coordinate swap `Combinatorics.Grid.gridSwapIso` preserves
 `PaperLib.Combinatorics.Grid.gridL1Dist`. -/
 lemma gridL1Dist_gridSwapIso (u v : ℤ × ℤ) :
@@ -608,17 +655,21 @@ lower-left anchor $(x_0, y_0)$ and dimensions $(W, H) \in \mathbb{N}^2$, assigni
 threshold bits $x_0 + i < v_1$ followed by $H$ vertical threshold bits $y_0 + (i - W) < v_2$. -/
 @[expose] def gridThermometerEmb (x₀ y₀ : ℤ) (W H : ℕ) (v : ℤ × ℤ) (i : Fin (W + H)) : Bool :=
   if (i : ℕ) < W then decide (x₀ + (i : ℕ) < v.1) else decide (y₀ + ((i : ℕ) - W) < v.2)
+
 lemma gridThermometerEmb_def (x₀ y₀ : ℤ) (W H : ℕ) (v : ℤ × ℤ) :
     gridThermometerEmb x₀ y₀ W H v = fun i : Fin (W + H) ↦
       if (i : ℕ) < W then decide (x₀ + (i : ℕ) < v.1) else decide (y₀ + ((i : ℕ) - W) < v.2) :=
   rfl
+
 lemma gridThermometerEmb_apply (x₀ y₀ : ℤ) (W H : ℕ) (v : ℤ × ℤ) (i : Fin (W + H)) :
     gridThermometerEmb x₀ y₀ W H v i =
       if (i : ℕ) < W then decide (x₀ + (i : ℕ) < v.1) else decide (y₀ + ((i : ℕ) - W) < v.2) :=
   rfl
+
 @[simp, grind =] lemma gridThermometerEmb_castAdd (x₀ y₀ : ℤ) (W H : ℕ) (v : ℤ × ℤ) (j : Fin W) :
     gridThermometerEmb x₀ y₀ W H v (Fin.castAdd H j) = decide (x₀ + (j : ℕ) < v.1) := by
   simp [gridThermometerEmb_apply, j.isLt]
+
 @[simp, grind =] lemma gridThermometerEmb_natAdd (x₀ y₀ : ℤ) (W H : ℕ) (v : ℤ × ℤ) (k : Fin H) :
     gridThermometerEmb x₀ y₀ W H v (Fin.natAdd W k) = decide (y₀ + (k : ℕ) < v.2) := by
   simp [gridThermometerEmb_apply]
@@ -662,6 +713,7 @@ theorem hammingDist_gridThermometerEmb {x₀ y₀ : ℤ} {W H : ℕ} {u v : ℤ 
   simp only [gridThermometerEmb_castAdd, gridThermometerEmb_natAdd]
   rw [sum_thermometer_diff W hu.1 hu.2.1 hv.1 hv.2.1,
     sum_thermometer_diff H hu.2.2.1 hu.2.2.2 hv.2.2.1 hv.2.2.2, gridL1Dist_def]
+
 /-- For any two lattice points $u, v$ inside $[x_0, x_0 + W] \times [y_0, y_0 + H]$, the extended
 shortest-path distance between their thermometer encodings in `SimpleGraph.hypercubeGraph`
 $(W + H)$ equals `PaperLib.Combinatorics.Grid.gridL1Dist` $u$ $v$. -/
@@ -672,6 +724,7 @@ theorem edist_hypercubeGraph_gridThermometerEmb {x₀ y₀ : ℤ} {W H : ℕ} {u
       (gridThermometerEmb x₀ y₀ W H u) (gridThermometerEmb x₀ y₀ W H v) =
       (gridL1Dist u v : ℕ∞) := by
   rw [SimpleGraph.edist_hypercubeGraph, hammingDist_gridThermometerEmb hu hv]
+
 /-- For any two lattice points $u, v$ inside $[x_0, x_0 + W] \times [y_0, y_0 + H]$, the
 shortest-path distance between their thermometer encodings in `SimpleGraph.hypercubeGraph`
 $(W + H)$ equals `PaperLib.Combinatorics.Grid.gridL1Dist` $u$ $v$. -/
@@ -682,6 +735,7 @@ theorem dist_hypercubeGraph_gridThermometerEmb {x₀ y₀ : ℤ} {W H : ℕ} {u 
       (gridThermometerEmb x₀ y₀ W H u) (gridThermometerEmb x₀ y₀ W H v) =
       gridL1Dist u v := by
   rw [SimpleGraph.dist_hypercubeGraph, hammingDist_gridThermometerEmb hu hv]
+
 /-- `PaperLib.Combinatorics.Grid.gridThermometerEmb` induces a graph homomorphism from
 `Combinatorics.Grid.polyominoGraph` $P$ to `SimpleGraph.hypercubeGraph` $(W + H)$ whenever $P$ lies
 inside $[x_0, x_0 + W] \times [y_0, y_0 + H]$. -/
@@ -693,9 +747,11 @@ inside $[x_0, x_0 + W] \times [y_0, y_0 + H]$. -/
     rw [SimpleGraph.hypercubeGraph_adj_iff_hammingDist_eq_one,
       hammingDist_gridThermometerEmb (hBound u.1 u.2) (hBound v.1 v.2)]
     exact gridGraphZ2_adj_iff_gridL1Dist_eq_one.mp (polyominoGraph_adj.mp hadj)
+
 @[simp, grind =] lemma polyominoThermometerHom_apply {P : Finset (ℤ × ℤ)} {x₀ y₀ : ℤ} {W H : ℕ}
     (hBound : ∀ v ∈ P, x₀ ≤ v.1 ∧ v.1 ≤ x₀ + W ∧ y₀ ≤ v.2 ∧ v.2 ≤ y₀ + H) (u : P) :
     polyominoThermometerHom hBound u = gridThermometerEmb x₀ y₀ W H u.1 := rfl
+
 /-- Every finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is enclosed in a
 bounding box $[x_0, x_0 + W] \times [y_0, y_0 + H]$ for some $x_0, y_0 \in \mathbb{Z}$ and
 $W, H \in \mathbb{N}$. -/
@@ -715,6 +771,7 @@ lemma exists_bounding_box (P : Finset (ℤ × ℤ)) :
     refine ⟨hx₀, ?_, hy₀, ?_⟩ <;> omega
   · rw [Finset.not_nonempty_iff_eq_empty] at hP; subst hP
     exact ⟨0, 0, 0, 0, fun _ hv ↦ False.elim (Finset.notMem_empty _ hv)⟩
+
 /-- **Partial-Cube Hypercube Isometry**: every orthogonally convex polyomino $P$ embeds
 isometrically into a finite-dimensional hypercube graph `SimpleGraph.hypercubeGraph` $d$. -/
 theorem IsHVConvex.exists_hypercubeGraph_isometry {P : Finset (ℤ × ℤ)}
@@ -734,90 +791,115 @@ section CutDecomposition
 rows $y$ and $y + 1$. -/
 @[expose] def horizLowerSet (P : Finset (ℤ × ℤ)) (y : ℤ) : Finset (ℤ × ℤ) :=
   P.filter fun v ↦ v.2 ≤ y
+
 lemma horizLowerSet_def (P : Finset (ℤ × ℤ)) (y : ℤ) :
     horizLowerSet P y = P.filter fun v ↦ v.2 ≤ y := rfl
+
 /-- Upper half-plane slice $\{v \in P \mid y < v_2\}$ determined by a horizontal cut line between
 rows $y$ and $y + 1$. -/
 @[expose] def horizUpperSet (P : Finset (ℤ × ℤ)) (y : ℤ) : Finset (ℤ × ℤ) :=
   P.filter fun v ↦ y < v.2
+
 lemma horizUpperSet_def (P : Finset (ℤ × ℤ)) (y : ℤ) :
     horizUpperSet P y = P.filter fun v ↦ y < v.2 := rfl
+
 /-- Left half-plane slice $\{v \in P \mid v_1 \le x\}$ determined by a vertical cut line between
 columns $x$ and $x + 1$. -/
 @[expose] def vertLeftSet (P : Finset (ℤ × ℤ)) (x : ℤ) : Finset (ℤ × ℤ) := P.filter fun v ↦ v.1 ≤ x
+
 lemma vertLeftSet_def (P : Finset (ℤ × ℤ)) (x : ℤ) :
     vertLeftSet P x = P.filter fun v ↦ v.1 ≤ x := rfl
+
 /-- Right half-plane slice $\{v \in P \mid x < v_1\}$ determined by a vertical cut line between
 columns $x$ and $x + 1$. -/
 @[expose] def vertRightSet (P : Finset (ℤ × ℤ)) (x : ℤ) : Finset (ℤ × ℤ) := P.filter fun v ↦ x < v.1
+
 lemma vertRightSet_def (P : Finset (ℤ × ℤ)) (x : ℤ) :
     vertRightSet P x = P.filter fun v ↦ x < v.1 := rfl
+
 @[simp, grind =] lemma mem_horizLowerSet {P : Finset (ℤ × ℤ)} {y : ℤ} {v : ℤ × ℤ} :
     v ∈ horizLowerSet P y ↔ v ∈ P ∧ v.2 ≤ y := Finset.mem_filter
+
 @[simp, grind =] lemma mem_horizUpperSet {P : Finset (ℤ × ℤ)} {y : ℤ} {v : ℤ × ℤ} :
     v ∈ horizUpperSet P y ↔ v ∈ P ∧ y < v.2 := Finset.mem_filter
+
 @[simp, grind =] lemma mem_vertLeftSet {P : Finset (ℤ × ℤ)} {x : ℤ} {v : ℤ × ℤ} :
     v ∈ vertLeftSet P x ↔ v ∈ P ∧ v.1 ≤ x := Finset.mem_filter
+
 @[simp, grind =] lemma mem_vertRightSet {P : Finset (ℤ × ℤ)} {x : ℤ} {v : ℤ × ℤ} :
     v ∈ vertRightSet P x ↔ v ∈ P ∧ x < v.1 := Finset.mem_filter
+
 /-- The lower and upper half-plane slices of $P$ at row $y$ are disjoint. -/
 lemma disjoint_horizLowerSet_horizUpperSet (P : Finset (ℤ × ℤ)) (y : ℤ) :
     Disjoint (horizLowerSet P y) (horizUpperSet P y) :=
   Finset.disjoint_left.mpr fun _ h₁ h₂ ↦ not_lt_of_ge (mem_horizLowerSet.mp h₁).2
     (mem_horizUpperSet.mp h₂).2
+
 /-- The lower and upper half-plane slices of $P$ at row $y$ partition $P$. -/
 lemma horizLowerSet_union_horizUpperSet (P : Finset (ℤ × ℤ)) (y : ℤ) :
     horizLowerSet P y ∪ horizUpperSet P y = P := by
   ext v; simp only [Finset.mem_union, mem_horizLowerSet, mem_horizUpperSet]
   exact ⟨fun h ↦ h.elim And.left And.left, fun hv ↦ (le_or_gt v.2 y).imp (⟨hv, ·⟩) (⟨hv, ·⟩)⟩
+
 /-- Complementary cardinality identity $|L_y(P)| + |U_y(P)| = |P|$ for horizontal cuts. -/
 theorem card_horizLowerSet_add_card_horizUpperSet (P : Finset (ℤ × ℤ)) (y : ℤ) :
     (horizLowerSet P y).card + (horizUpperSet P y).card = P.card := by
   rw [← Finset.card_union_of_disjoint (disjoint_horizLowerSet_horizUpperSet P y),
     horizLowerSet_union_horizUpperSet]
+
 /-- The upper slice cardinality equals $|P| - |L_y(P)|$. -/
 lemma card_horizUpperSet_eq_sub (P : Finset (ℤ × ℤ)) (y : ℤ) :
     (horizUpperSet P y).card = P.card - (horizLowerSet P y).card := by
   have h := card_horizLowerSet_add_card_horizUpperSet P y; omega
+
 /-- The lower slice cardinality equals $|P| - |U_y(P)|$. -/
 lemma card_horizLowerSet_eq_sub (P : Finset (ℤ × ℤ)) (y : ℤ) :
     (horizLowerSet P y).card = P.card - (horizUpperSet P y).card := by
   have h := card_horizLowerSet_add_card_horizUpperSet P y; omega
+
 /-- The left and right half-plane slices of $P$ at column $x$ are disjoint. -/
 lemma disjoint_vertLeftSet_vertRightSet (P : Finset (ℤ × ℤ)) (x : ℤ) :
     Disjoint (vertLeftSet P x) (vertRightSet P x) :=
   Finset.disjoint_left.mpr fun _ h₁ h₂ ↦ not_lt_of_ge (mem_vertLeftSet.mp h₁).2
     (mem_vertRightSet.mp h₂).2
+
 /-- The left and right half-plane slices of $P$ at column $x$ partition $P$. -/
 lemma vertLeftSet_union_vertRightSet (P : Finset (ℤ × ℤ)) (x : ℤ) :
     vertLeftSet P x ∪ vertRightSet P x = P := by
   ext v; simp only [Finset.mem_union, mem_vertLeftSet, mem_vertRightSet]
   exact ⟨fun h ↦ h.elim And.left And.left, fun hv ↦ (le_or_gt v.1 x).imp (⟨hv, ·⟩) (⟨hv, ·⟩)⟩
+
 /-- Complementary cardinality identity $|V^{\le}_x(P)| + |V^{>}_x(P)| = |P|$ for vertical cuts. -/
 theorem card_vertLeftSet_add_card_vertRightSet (P : Finset (ℤ × ℤ)) (x : ℤ) :
     (vertLeftSet P x).card + (vertRightSet P x).card = P.card := by
   rw [← Finset.card_union_of_disjoint (disjoint_vertLeftSet_vertRightSet P x),
     vertLeftSet_union_vertRightSet]
+
 /-- The right slice cardinality equals $|P| - |V^{\le}_x(P)|$. -/
 lemma card_vertRightSet_eq_sub (P : Finset (ℤ × ℤ)) (x : ℤ) :
     (vertRightSet P x).card = P.card - (vertLeftSet P x).card := by
   have h := card_vertLeftSet_add_card_vertRightSet P x; omega
+
 /-- The left slice cardinality equals $|P| - |V^{>}_x(P)|$. -/
 lemma card_vertLeftSet_eq_sub (P : Finset (ℤ × ℤ)) (x : ℤ) :
     (vertLeftSet P x).card = P.card - (vertRightSet P x).card := by
   have h := card_vertLeftSet_add_card_vertRightSet P x; omega
+
 /-- Horizontal thermometer coordinate $j$ takes value `false` on `vertLeftSet` at $x_0 + j$. -/
 lemma filter_gridThermometerEmb_castAdd_false (P : Finset (ℤ × ℤ)) (x₀ y₀ : ℤ) (W H : ℕ)
     (j : Fin W) : (P.filter fun v ↦ gridThermometerEmb x₀ y₀ W H v (Fin.castAdd H j) = false) =
       vertLeftSet P (x₀ + (j : ℕ)) := by ext v; simp [mem_vertLeftSet]
+
 /-- Horizontal thermometer coordinate $j$ takes value `true` on `vertRightSet` at $x_0 + j$. -/
 lemma filter_gridThermometerEmb_castAdd_true (P : Finset (ℤ × ℤ)) (x₀ y₀ : ℤ) (W H : ℕ)
     (j : Fin W) : (P.filter fun v ↦ gridThermometerEmb x₀ y₀ W H v (Fin.castAdd H j) = true) =
       vertRightSet P (x₀ + (j : ℕ)) := by ext v; simp [mem_vertRightSet]
+
 /-- Vertical thermometer coordinate $k$ takes value `false` on `horizLowerSet` at $y_0 + k$. -/
 lemma filter_gridThermometerEmb_natAdd_false (P : Finset (ℤ × ℤ)) (x₀ y₀ : ℤ) (W H : ℕ)
     (k : Fin H) : (P.filter fun v ↦ gridThermometerEmb x₀ y₀ W H v (Fin.natAdd W k) = false) =
       horizLowerSet P (y₀ + (k : ℕ)) := by ext v; simp [mem_horizLowerSet]
+
 /-- Vertical thermometer coordinate $k$ takes value `true` on `horizUpperSet` at $y_0 + k$. -/
 lemma filter_gridThermometerEmb_natAdd_true (P : Finset (ℤ × ℤ)) (x₀ y₀ : ℤ) (W H : ℕ)
     (k : Fin H) : (P.filter fun v ↦ gridThermometerEmb x₀ y₀ W H v (Fin.natAdd W k) = true) =
@@ -905,8 +987,11 @@ end CutDecomposition
 section Witnesses
 /-- The $2 \times 2$ unit square polyomino $\{(0, 0), (1, 0), (0, 1), (1, 1)\}$. -/
 @[expose] def unitSquare2x2 : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (0, 1), (1, 1)}
+
 lemma unitSquare2x2_def : unitSquare2x2 = {(0, 0), (1, 0), (0, 1), (1, 1)} := rfl
+
 @[simp, grind =] lemma card_unitSquare2x2 : unitSquare2x2.card = 4 := by decide
+
 /-- The $2 \times 2$ unit square `PaperLib.Combinatorics.Grid.unitSquare2x2` is a polyomino. -/
 theorem isPolyomino_unitSquare2x2 : IsPolyomino unitSquare2x2 := by
   have h₁ : IsPolyomino {(0, 1), (1, 1)} :=
@@ -915,6 +1000,7 @@ theorem isPolyomino_unitSquare2x2 : IsPolyomino unitSquare2x2 := by
     h₁.insert_of_adj (by simp : (1, 1) ∈ ({(0, 1), (1, 1)} : Finset (ℤ × ℤ))) (by simp)
   exact h₂.insert_of_adj (by simp : (1, 0) ∈ ({(1, 0), (0, 1), (1, 1)} : Finset (ℤ × ℤ)))
     (by simp)
+
 /-- The $2 \times 2$ unit square `PaperLib.Combinatorics.Grid.unitSquare2x2` is orthogonally
 convex. -/
 theorem isHVConvex_unitSquare2x2 : IsHVConvex unitSquare2x2 := by
@@ -926,12 +1012,17 @@ theorem isHVConvex_unitSquare2x2 : IsHVConvex unitSquare2x2 := by
 /-- The five-cell C-pentomino $\{(0, 0), (1, 0), (0, 1), (0, 2), (1, 2)\}$, which is row-convex and
 connected but not column-convex. -/
 @[expose] def cShapeFive : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (0, 1), (0, 2), (1, 2)}
+
 lemma cShapeFive_def : cShapeFive = {(0, 0), (1, 0), (0, 1), (0, 2), (1, 2)} := rfl
+
 @[simp, grind =] lemma card_cShapeFive : cShapeFive.card = 5 := by decide
+
 /-- Membership of $(1, 0)$ in `PaperLib.Combinatorics.Grid.cShapeFive`. -/
 lemma mem_cShapeFive_one_zero : ((1 : ℤ), (0 : ℤ)) ∈ cShapeFive := by simp [cShapeFive_def]
+
 /-- Membership of $(1, 2)$ in `PaperLib.Combinatorics.Grid.cShapeFive`. -/
 lemma mem_cShapeFive_one_two : ((1 : ℤ), (2 : ℤ)) ∈ cShapeFive := by simp [cShapeFive_def]
+
 /-- The five-cell C-pentomino `PaperLib.Combinatorics.Grid.cShapeFive` is a polyomino. -/
 theorem isPolyomino_cShapeFive : IsPolyomino cShapeFive := by
   have h₁ : IsPolyomino {(0, 2), (1, 2)} :=
@@ -944,20 +1035,24 @@ theorem isPolyomino_cShapeFive : IsPolyomino cShapeFive := by
     h₃.insert_of_adj (by simp : (0, 0) ∈ ({(0, 0), (0, 1), (0, 2), (1, 2)} : Finset (ℤ × ℤ)))
       (by simp)
   rwa [cShapeFive_def, Finset.insert_comm]
+
 /-- The five-cell C-pentomino `PaperLib.Combinatorics.Grid.cShapeFive` is row-convex. -/
 theorem isRowConvex_cShapeFive : IsRowConvex cShapeFive := by
   rw [isRowConvex_iff]; intro x₁ x x₂ y hx₁ hx₂ h₁ h₂
   simp only [cShapeFive_def, Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at h₁ h₂ ⊢
   omega
+
 /-- The pentomino `cShapeFive` fails column convexity since $(1, 1) \notin \text{cShapeFive}$. -/
 theorem not_isColConvex_cShapeFive : ¬ IsColConvex cShapeFive := fun hCol ↦ by
   have hmem := hCol (by omega : (0 : ℤ) ≤ 1) (by omega : (1 : ℤ) ≤ 2)
     mem_cShapeFive_one_zero mem_cShapeFive_one_two
   simp [cShapeFive_def] at hmem
+
 /-- The five-cell C-pentomino `PaperLib.Combinatorics.Grid.cShapeFive` is not orthogonally
 convex. -/
 theorem not_isHVConvex_cShapeFive : ¬ IsHVConvex cShapeFive :=
   fun hHV ↦ not_isColConvex_cShapeFive hHV.isColConvex
+
 /-- In `cShapeFive`, the shortest-path distance between $(1, 0)$ and $(1, 2)$ equals $4$. -/
 theorem polyominoGraph_dist_cShapeFive_eq_four :
     (polyominoGraph cShapeFive).dist ⟨(1, 0), mem_cShapeFive_one_zero⟩
@@ -986,6 +1081,7 @@ theorem polyominoGraph_dist_cShapeFive_eq_four :
         omega
       have hlen := gridL1Dist_le_walk_length w'
       rw [hz] at hlen; simp only [u₄, gridL1Dist_def, SimpleGraph.Walk.length_cons] at hlen ⊢; omega
+
 /-- Without column convexity, the shortest-path distance in `polyominoGraph cShapeFive` between
 $(1, 0)$ and $(1, 2)$ strictly exceeds `gridL1Dist (1, 0) (1, 2)`. -/
 theorem polyominoGraph_dist_cShapeFive_ne_gridL1Dist :

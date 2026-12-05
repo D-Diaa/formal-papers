@@ -33,12 +33,14 @@ import Mathlib.Topology.Compactness.LocallyCompact
 import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
-# Grothendieck AB6, Compact Projective Generators, Internal Hom, and Pontryagin Duality
+# Grothendieck AB6, Compact Projective Generators, Internal Hom, and Condensed Pontryagin Duals
 
 Foundations for condensed and light condensed abelian groups and modules under standard Lean axioms:
 1. Grothendieck AB4/AB5/AB4*/AB6 and compact projective generators (`R[S]`, `S : Stonean`),
 2. Closed symmetric monoidal tensor–internal-Hom adjunction and profinite probe evaluation,
-3. Condensed Pontryagin duality for locally compact Hausdorff, discrete, and compact abelian groups.
+3. Condensed descriptions of `PontryaginDual`: currying to `condContinuousHomToCircle` for locally
+   compact abelian groups, light condensed `ihom` into `Circle` for discrete abelian groups, and
+   discreteness of the condensed dual for compact abelian groups.
 -/
 
 public section
@@ -68,6 +70,7 @@ variable {I : Type w} {J : I → Type w'} [∀ i, Category* (J i)] [HasLimitsOfS
 
 @[simp] theorem ab6ProdDiagram_obj (F : ∀ i : I, J i ⥤ C) (k : ∀ i : I, J i) :
     (ab6ProdDiagram F).obj k = ∏ᶜ (fun i ↦ (F i).obj (k i)) := rfl
+
 @[simp] theorem ab6ProdDiagram_map (F : ∀ i : I, J i ⥤ C) {k₁ k₂ : ∀ i : I, J i} (φ : k₁ ⟶ k₂) :
     (ab6ProdDiagram F).map φ = Limits.Pi.map fun i ↦ (F i).map (φ i) := rfl
 
@@ -390,16 +393,20 @@ def lightCondTensorHomEquiv (M N P : LightCondMod.{u} R) :
   invFun g := (β_ M N).hom ≫ MonoidalClosed.uncurry g
   left_inv f := by simp
   right_inv g := by simp
+
 theorem lightCondTensorHomEquiv_apply (M N P : LightCondMod.{u} R) (f : M ⊗ N ⟶ P) :
     lightCondTensorHomEquiv M N P f = MonoidalClosed.curry ((β_ N M).hom ≫ f) := by rfl
+
 @[simp] theorem lightCondTensorHomEquiv_symm_apply (M N P : LightCondMod.{u} R)
     (g : M ⟶ (ihom N).obj P) :
     (lightCondTensorHomEquiv M N P).symm g = (β_ M N).hom ≫ MonoidalClosed.uncurry g := by rfl
+
 @[simp] theorem lightCondTensorHomEquiv_natural_left {M' M : LightCondMod.{u} R}
     (N P : LightCondMod.{u} R) (a : M' ⟶ M) (f : M ⊗ N ⟶ P) :
     lightCondTensorHomEquiv M' N P ((a ▷ N) ≫ f) = a ≫ lightCondTensorHomEquiv M N P f := by
   simp only [lightCondTensorHomEquiv_apply, ← MonoidalClosed.curry_natural_left]
   congr 1; rw [← Category.assoc, ← BraidedCategory.braiding_naturality_right, Category.assoc]
+
 @[simp] theorem lightCondTensorHomEquiv_natural_middle (M : LightCondMod.{u} R)
     {N' N : LightCondMod.{u} R} (P : LightCondMod.{u} R) (b : N' ⟶ N) (f : M ⊗ N ⟶ P) :
     lightCondTensorHomEquiv M N' P ((M ◁ b) ≫ f) =
@@ -411,10 +418,12 @@ theorem lightCondTensorHomEquiv_apply (M N P : LightCondMod.{u} R) (f : M ⊗ N 
       MonoidalClosed.uncurry (MonoidalClosed.curry ((β_ N M).hom ≫ f)) from rfl,
     MonoidalClosed.uncurry_curry, ← Category.assoc (b ▷ M),
     BraidedCategory.braiding_naturality_left, Category.assoc]
+
 theorem lightCondTensorHomEquiv_natural_right (M N : LightCondMod.{u} R)
     {P P' : LightCondMod.{u} R} (f : M ⊗ N ⟶ P) (c : P ⟶ P') :
     lightCondTensorHomEquiv M N P' (f ≫ c) = lightCondTensorHomEquiv M N P f ≫ (ihom N).map c := by
   simp [lightCondTensorHomEquiv_apply, MonoidalClosed.curry_natural_right]
+
 @[simp] theorem lightCondTensorHomEquiv_braiding (M N P : LightCondMod.{u} R) (f : M ⊗ N ⟶ P) :
     lightCondTensorHomEquiv N M P ((β_ N M).hom ≫ f) = MonoidalClosed.curry f := by
   simp [lightCondTensorHomEquiv_apply]
@@ -587,6 +596,7 @@ def lightCondIhomProbeAddEquiv (M N : LightCondMod.{u} R) (S : LightProfinite.{u
 @[simp] theorem lightCondIhomProbeAddEquiv_apply (M N : LightCondMod.{u} R) (S : LightProfinite.{u})
     (x : ((ihom M).obj N).obj.obj ⟨S⟩) :
     lightCondIhomProbeAddEquiv M N S x = lightCondIhomProbeEquiv M N S x := by rfl
+
 @[simp] theorem lightCondIhomProbeAddEquiv_symm_apply (M N : LightCondMod.{u} R)
     (S : LightProfinite.{u}) (f : M ⊗ (LightCondensed.free R).obj S.toCondensed ⟶ N) :
     (lightCondIhomProbeAddEquiv M N S).symm f = (lightCondIhomProbeEquiv M N S).symm f := by rfl
@@ -634,7 +644,7 @@ theorem condensedAb_internalHom_tensorAdjunction_simp :
 
 end LightInternalHom
 
-/-! ## 3. Condensed Pontryagin Duality -/
+/-! ## 3. Condensed Pontryagin Duals -/
 
 section TopCommGrpToCondensed
 
@@ -702,6 +712,7 @@ theorem topCommGrpToCondensedAb_obj_obj (A : Type (u + 1)) [CommGroup A]
     [TopologicalSpace A] [IsTopologicalGroup A] (S : CompHaus.{u}) :
     (topCommGrpToCondensedAb.{u} A).obj.obj ⟨S⟩ =
       ModuleCat.of (ULift.{u + 1} ℤ) (Additive C(S, A)) := rfl
+
 @[simp] theorem topCommGrpToCondensedAb_obj_map_apply (A : Type (u + 1)) [CommGroup A]
     [TopologicalSpace A] [IsTopologicalGroup A] {S T : CompHaus.{u}} (φ : T ⟶ S)
     (g : Additive C(S, A)) : (topCommGrpToCondensedAb.{u} A).obj.map φ.op g =
@@ -717,16 +728,19 @@ def topCommGrpMapToCondensedAb {A B : Type (u + 1)} [CommGroup A] [CommGroup B]
           map_zero' := Additive.toMul.injective (ContinuousMap.ext fun _ ↦ map_one f)
           map_add' := fun _ _ ↦ Additive.toMul.injective (ContinuousMap.ext fun _ ↦ map_mul f _ _) }
       naturality := fun _ _ _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl) }
+
 @[simp] theorem topCommGrpMapToCondensedAb_app_apply {A B : Type (u + 1)} [CommGroup A]
     [CommGroup B] [TopologicalSpace A] [TopologicalSpace B] [IsTopologicalGroup A]
     [IsTopologicalGroup B] (f : A →ₜ* B) (S : CompHaus.{u}) (g : Additive C(S, A)) :
     (topCommGrpMapToCondensedAb.{u} f).hom.app ⟨S⟩ g =
       Additive.ofMul (f.toContinuousMap.comp (Additive.toMul g)) := by rfl
+
 @[simp] theorem topCommGrpMapToCondensedAb_id (A : Type (u + 1)) [CommGroup A]
     [TopologicalSpace A] [IsTopologicalGroup A] :
     topCommGrpMapToCondensedAb.{u} (ContinuousMonoidHom.id A) = 𝟙 (topCommGrpToCondensedAb.{u} A) :=
   Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
     Additive.toMul.injective <| ContinuousMap.ext fun _ ↦ rfl
+
 @[simp] theorem topCommGrpMapToCondensedAb_comp {A B C : Type (u + 1)} [CommGroup A]
     [CommGroup B] [CommGroup C] [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace C]
     [IsTopologicalGroup A] [IsTopologicalGroup B] [IsTopologicalGroup C]
@@ -772,9 +786,11 @@ theorem topCommGrpLightPresheaf_equalizerCondition (A : Type) [CommGroup A]
     CategoryTheory.forget (ModuleCat.{0} ℤ)) := topCommGrpLightPresheaf_preservesFiniteProducts A
   LightCondensed.ofSheafForgetLightProfinite (topCommGrpLightPresheaf A)
     (topCommGrpLightPresheaf_equalizerCondition A)
+
 theorem topCommGrpToLightCondAb_obj_obj (A : Type) [CommGroup A] [TopologicalSpace A]
     [IsTopologicalGroup A] (S : LightProfinite.{0}) :
     (topCommGrpToLightCondAb A).obj.obj ⟨S⟩ = ModuleCat.of ℤ (Additive C(S, A)) := rfl
+
 @[simp] theorem topCommGrpToLightCondAb_obj_map_apply (A : Type) [CommGroup A] [TopologicalSpace A]
     [IsTopologicalGroup A] {S T : LightProfinite.{0}} (φ : T ⟶ S) (g : Additive C(S, A)) :
     (topCommGrpToLightCondAb A).obj.map φ.op g =
@@ -790,16 +806,19 @@ def topCommGrpMapToLightCondAb {A B : Type} [CommGroup A] [CommGroup B] [Topolog
           map_zero' := Additive.toMul.injective (ContinuousMap.ext fun _ ↦ map_one f)
           map_add' := fun _ _ ↦ Additive.toMul.injective (ContinuousMap.ext fun _ ↦ map_mul f _ _) }
       naturality := fun _ _ _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl) }
+
 @[simp] theorem topCommGrpMapToLightCondAb_app_apply {A B : Type} [CommGroup A] [CommGroup B]
     [TopologicalSpace A] [TopologicalSpace B] [IsTopologicalGroup A] [IsTopologicalGroup B]
     (f : A →ₜ* B) (S : LightProfinite.{0}) (g : Additive C(S, A)) :
     (topCommGrpMapToLightCondAb f).hom.app ⟨S⟩ g =
       Additive.ofMul (f.toContinuousMap.comp (Additive.toMul g)) := by rfl
+
 @[simp] theorem topCommGrpMapToLightCondAb_id (A : Type) [CommGroup A] [TopologicalSpace A]
     [IsTopologicalGroup A] :
     topCommGrpMapToLightCondAb (ContinuousMonoidHom.id A) = 𝟙 (topCommGrpToLightCondAb A) :=
   Sheaf.hom_ext <| NatTrans.ext <| funext fun _ ↦ ModuleCat.hom_ext <| LinearMap.ext fun _ ↦
     Additive.toMul.injective <| ContinuousMap.ext fun _ ↦ rfl
+
 @[simp] theorem topCommGrpMapToLightCondAb_comp {A B C : Type} [CommGroup A] [CommGroup B]
     [CommGroup C] [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace C]
     [IsTopologicalGroup A] [IsTopologicalGroup B] [IsTopologicalGroup C]
@@ -1035,8 +1054,8 @@ private def pontryaginSectionEquiv {A : Type*} [CommGroup A] [TopologicalSpace A
   map_add' _ _ := Additive.toMul.injective <| ContinuousMonoidHom.ext fun _ ↦
     ContinuousMap.ext fun _ ↦ rfl
 
-/-- Canonical condensed Pontryagin internal-Hom isomorphism for any locally compact
-topological abelian group `A`. -/
+/-- Canonical currying isomorphism `topCommGrpToCondensedAb (PontryaginDual A) ≅
+condContinuousHomToCircle A` for any locally compact topological abelian group `A`. -/
 def locallyCompactAbelianPontryaginIso (A : Type (u + 1)) [CommGroup A]
     [TopologicalSpace A] [LocallyCompactSpace A] :
     topCommGrpToCondensedAb.{u} (PontryaginDual A) ≅ condContinuousHomToCircle.{u} A :=
@@ -1052,8 +1071,8 @@ def locallyCompactAbelianPontryaginIso (A : Type (u + 1)) [CommGroup A]
     fun _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦ Additive.toMul.injective
       (ContinuousMonoidHom.ext fun _ ↦ ContinuousMap.ext fun _ ↦ rfl))
 
-/-- Existence of the canonical condensed Pontryagin internal-Hom isomorphism for locally compact
-topological abelian groups. -/
+/-- Nonemptiness of the currying isomorphism `topCommGrpToCondensedAb (PontryaginDual A) ≅
+condContinuousHomToCircle A` for any locally compact topological abelian group `A`. -/
 theorem locallyCompactAbelian_pontryaginInternalHom_iso (A : Type (u + 1)) [CommGroup A]
     [TopologicalSpace A] [LocallyCompactSpace A] :
     Nonempty (topCommGrpToCondensedAb.{u} (PontryaginDual A) ≅ condContinuousHomToCircle.{u} A) :=
@@ -1224,7 +1243,8 @@ private lemma lightDiscretePontryaginSectionEquiv_natural (A : Type) [CommGroup 
   exact congrArg (fun f : (topCommGrpToLightCondAb Circle).obj.obj ⟨S'⟩ ↦
       (Additive.toMul (α := C(S', Circle)) f) s') (lightSectionProbeToCircle_natural π _)
 
-/-- Canonical light condensed Pontryagin duality isomorphism for discrete `A`. -/
+/-- Isomorphism identifying the light condensed internal Hom from discrete `A` to `Circle` with
+`topCommGrpToLightCondAb (PontryaginDual A)`. -/
 def discretePontryaginLightIhomIso (A : Type) [CommGroup A] [TopologicalSpace A]
     [DiscreteTopology A] :
     (ihom ((LightCondMod.LocallyConstant.functor ℤ).obj (ModuleCat.of ℤ (Additive A)))).obj
@@ -1242,7 +1262,8 @@ def discretePontryaginLightIhomIso (A : Type) [CommGroup A] [TopologicalSpace A]
     fun { _ _ } π ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦
       lightDiscretePontryaginSectionEquiv_natural A π.unop x)
 
-/-- For discrete `A`, `PontryaginDual A` is compact Hausdorff and matches internal Hom. -/
+/-- For discrete `A`, `PontryaginDual A` is compact and `topCommGrpToLightCondAb` of it is
+isomorphic to the light condensed internal Hom from discrete `A` to `Circle`. -/
 theorem discretePontryagin_compactDual (A : Type) [CommGroup A] [TopologicalSpace A]
     [DiscreteTopology A] : CompactSpace (PontryaginDual A) ∧
       Nonempty ((ihom ((LightCondMod.LocallyConstant.functor ℤ).obj

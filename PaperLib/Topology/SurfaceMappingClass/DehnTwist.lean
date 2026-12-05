@@ -70,9 +70,11 @@ namespace TopologicalSpace
 compact model annulus `CompactAnnulus`. -/
 def annulusInterior : Set CompactAnnulus :=
   Set.univ ×ˢ {s : Set.Icc (0 : ℝ) 1 | 0 < s.1 ∧ s.1 < 1}
+
 /-- Definitional unfolding of `annulusInterior`. -/
 theorem annulusInterior_def :
     annulusInterior = Set.univ ×ˢ {s : Set.Icc (0 : ℝ) 1 | 0 < s.1 ∧ s.1 < 1} := by rfl
+
 /-- Membership criterion for `annulusInterior` on `CompactAnnulus`. -/
 @[simp, grind =] theorem mem_annulusInterior_iff (p : CompactAnnulus) :
     p ∈ annulusInterior ↔ 0 < p.2.1 ∧ p.2.1 < 1 := by simp [annulusInterior_def]
@@ -120,6 +122,7 @@ def IsAnnularCollar {X : Type*} [TopologicalSpace X] (A : Set X)
     (ι : C(CompactAnnulus, X)) : Prop :=
   Topology.IsClosedEmbedding ι ∧ IsOpen (ι '' annulusInterior) ∧
     Disjoint (ι '' annulusInterior) A
+
 /-- Characterization of `IsAnnularCollar A ι` as a closed embedding with open interior disjoint
 from `A`. -/
 @[grind =] theorem isAnnularCollar_iff {X : Type*} [TopologicalSpace X] {A : Set X}
@@ -237,10 +240,12 @@ noncomputable def twistHomeomorph (hι : IsAnnularCollar A ι) (k : ℤ) : X ≃
     · simp [Function.extend_apply' _ _ _ hxr]
   continuous_toFun := continuous_extendTwist hι k
   continuous_invFun := continuous_extendTwist hι (-k)
+
 /-- Definitional unfolding of `IsAnnularCollar.twistHomeomorph`. -/
 theorem twistHomeomorph_def (hι : IsAnnularCollar A ι) (k : ℤ) :
     (hι.twistHomeomorph k : X → X) =
       Function.extend ι (fun p ↦ ι (annulusTwistHomeo k p)) id := by rfl
+
 /-- Evaluating `hι.twistHomeomorph k` on a collar point `ι p`. -/
 @[simp, grind =] theorem twistHomeomorph_apply_collar (hι : IsAnnularCollar A ι) (k : ℤ)
     (p : CompactAnnulus) :
@@ -330,9 +335,11 @@ theorem twistHomeomorph_symm_apply_collar (hι : IsAnnularCollar A ι) (k : ℤ)
 /-- Power-`k` implanted Dehn twist bundled in `fixingSubgroup (X ≃ₜ X) A`. -/
 noncomputable def relTwist (hι : IsAnnularCollar A ι) (k : ℤ) : fixingSubgroup (X ≃ₜ X) A :=
   ⟨hι.twistHomeomorph k, hι.twistHomeomorph_mem_fixingSubgroup k⟩
+
 /-- Definitional unfolding of `IsAnnularCollar.relTwist`. -/
 theorem relTwist_def (hι : IsAnnularCollar A ι) (k : ℤ) :
     hι.relTwist k = ⟨hι.twistHomeomorph k, hι.twistHomeomorph_mem_fixingSubgroup k⟩ := by rfl
+
 /-- Coercion of `hι.relTwist k` to `X ≃ₜ X` equals `hι.twistHomeomorph k`. -/
 @[simp, grind =] theorem coe_relTwist (hι : IsAnnularCollar A ι) (k : ℤ) :
     (hι.relTwist k : X ≃ₜ X) = hι.twistHomeomorph k := by rfl
@@ -356,6 +363,7 @@ $k$-th power Dehn twist. -/
 noncomputable def dehnTwistClass (hι : IsAnnularCollar A ι) (k : ℤ) :
     Homeomorph.RelMappingClassGroup X A :=
   Homeomorph.RelMappingClassGroup.mk (hι.relTwist k)
+
 /-- Definitional unfolding of `IsAnnularCollar.dehnTwistClass`. -/
 theorem dehnTwistClass_def (hι : IsAnnularCollar A ι) (k : ℤ) :
     hι.dehnTwistClass k = Homeomorph.RelMappingClassGroup.mk (hι.relTwist k) := by rfl
@@ -382,13 +390,16 @@ noncomputable def dehnTwistHom (hι : IsAnnularCollar A ι) :
   toFun g := hι.dehnTwistClass (Multiplicative.toAdd g)
   map_one' := by rw [toAdd_one, dehnTwistClass_zero]
   map_mul' g₁ g₂ := by rw [toAdd_mul, dehnTwistClass_add]
+
 /-- Definitional unfolding of `IsAnnularCollar.dehnTwistHom`. -/
 theorem dehnTwistHom_def (hι : IsAnnularCollar A ι) :
     (hι.dehnTwistHom : Multiplicative ℤ → Homeomorph.RelMappingClassGroup X A) =
       fun g ↦ hι.dehnTwistClass (Multiplicative.toAdd g) := by rfl
+
 /-- Evaluation of `hι.dehnTwistHom` on `g : Multiplicative ℤ`. -/
 @[simp, grind =] theorem dehnTwistHom_apply (hι : IsAnnularCollar A ι) (g : Multiplicative ℤ) :
     hι.dehnTwistHom g = hι.dehnTwistClass (Multiplicative.toAdd g) := by rfl
+
 /-- Evaluation of `hι.dehnTwistHom` on `Multiplicative.ofAdd k`. -/
 theorem dehnTwistHom_ofAdd (hι : IsAnnularCollar A ι) (k : ℤ) :
     hι.dehnTwistHom (Multiplicative.ofAdd k) = hι.dehnTwistClass k := by rfl
@@ -406,10 +417,12 @@ mapping class group obtained by forgetting the marked subset `A`. -/
 noncomputable def mappingClassDehnTwistHom (hι : IsAnnularCollar A ι) :
     Multiplicative ℤ →* Homeomorph.MappingClassGroup X :=
   (Homeomorph.RelMappingClassGroup.toMappingClassGroup A).comp hι.dehnTwistHom
+
 /-- Definitional unfolding of `IsAnnularCollar.mappingClassDehnTwistHom`. -/
 theorem mappingClassDehnTwistHom_def (hι : IsAnnularCollar A ι) :
     hι.mappingClassDehnTwistHom =
       (Homeomorph.RelMappingClassGroup.toMappingClassGroup A).comp hι.dehnTwistHom := by rfl
+
 /-- Evaluation of `hι.mappingClassDehnTwistHom` on `g : Multiplicative ℤ`. -/
 @[simp, grind =] theorem mappingClassDehnTwistHom_apply (hι : IsAnnularCollar A ι)
     (g : Multiplicative ℤ) :
@@ -417,6 +430,7 @@ theorem mappingClassDehnTwistHom_def (hι : IsAnnularCollar A ι) :
       Homeomorph.MappingClassGroup.mk (hι.twistHomeomorph (Multiplicative.toAdd g)) := by
   rw [mappingClassDehnTwistHom_def, MonoidHom.comp_apply, dehnTwistHom_apply, dehnTwistClass_def,
     Homeomorph.RelMappingClassGroup.toMappingClassGroup_mk, coe_relTwist]
+
 /-- Evaluation of `hι.mappingClassDehnTwistHom` on `Multiplicative.ofAdd k`. -/
 theorem mappingClassDehnTwistHom_ofAdd (hι : IsAnnularCollar A ι) (k : ℤ) :
     hι.mappingClassDehnTwistHom (Multiplicative.ofAdd k) =
@@ -608,9 +622,11 @@ theorem not_isAnnularCollar_univ_id :
 /-- Left inclusion of `CompactAnnulus` into `CompactAnnulus ⊕ CompactAnnulus`. -/
 def compactAnnulusInl : C(CompactAnnulus, CompactAnnulus ⊕ CompactAnnulus) :=
   ⟨Sum.inl, continuous_inl⟩
+
 /-- Definitional unfolding of `compactAnnulusInl`. -/
 theorem compactAnnulusInl_def :
     (compactAnnulusInl : CompactAnnulus → CompactAnnulus ⊕ CompactAnnulus) = Sum.inl := by rfl
+
 /-- Evaluation of `compactAnnulusInl` at a point `p : CompactAnnulus`. -/
 @[simp, grind =] theorem compactAnnulusInl_apply (p : CompactAnnulus) :
     compactAnnulusInl p = Sum.inl p := by rfl
@@ -618,9 +634,11 @@ theorem compactAnnulusInl_def :
 /-- Right inclusion of `CompactAnnulus` into `CompactAnnulus ⊕ CompactAnnulus`. -/
 def compactAnnulusInr : C(CompactAnnulus, CompactAnnulus ⊕ CompactAnnulus) :=
   ⟨Sum.inr, continuous_inr⟩
+
 /-- Definitional unfolding of `compactAnnulusInr`. -/
 theorem compactAnnulusInr_def :
     (compactAnnulusInr : CompactAnnulus → CompactAnnulus ⊕ CompactAnnulus) = Sum.inr := by rfl
+
 /-- Evaluation of `compactAnnulusInr` at a point `p : CompactAnnulus`. -/
 @[simp, grind =] theorem compactAnnulusInr_apply (p : CompactAnnulus) :
     compactAnnulusInr p = Sum.inr p := by rfl

@@ -77,11 +77,14 @@ private lemma cast_natAbs_eq_abs (k : ℤ) : ((k.natAbs : ℕ) : ℝ) = |(k : �
     simp
   · conv_rhs => rw [hk]
     simp
+
 private noncomputable def polyRelRem (P : ℝ[X]) (z : ℂ) : ℂ :=
   (∑ j ∈ Finset.range P.natDegree, (P.coeff j : ℂ) * z ^ j) /
     ((P.leadingCoeff : ℂ) * z ^ P.natDegree)
+
 private noncomputable def polyTailConst (P : ℝ[X]) : ℝ :=
   (∑ j ∈ Finset.range P.natDegree, |P.coeff j|) / |P.leadingCoeff|
+
 private lemma polyTailConst_nonneg (P : ℝ[X]) : 0 ≤ polyTailConst P :=
   div_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (abs_nonneg _)
 
@@ -116,6 +119,7 @@ private lemma norm_polyRelRem_le {P : ℝ[X]} (hP : P ≠ 0) {z : ℂ} (hz : 1 �
   rw [polyTailConst, div_div,
     div_le_div_iff₀ (mul_pos hlc_pos (pow_pos hz_pos _)) (mul_pos hlc_pos hz_pos)]
   nlinarith
+
 private lemma norm_one_add_polyRelRem_bounds {P : ℝ[X]} (hP : P ≠ 0) {z : ℂ}
     (hz1 : 1 ≤ ‖z‖) (hz2 : 2 * polyTailConst P ≤ ‖z‖) :
     1 / 2 ≤ ‖1 + polyRelRem P z‖ ∧ ‖1 + polyRelRem P z‖ ≤ 3 / 2 := by
@@ -125,6 +129,7 @@ private lemma norm_one_add_polyRelRem_bounds {P : ℝ[X]} (hP : P ≠ 0) {z : �
   have h2 := norm_add_le (1 : ℂ) (polyRelRem P z)
   simp only [norm_one, norm_neg, sub_neg_eq_add] at h1; simp only [norm_one] at h2
   exact ⟨by linarith, by linarith⟩
+
 private lemma norm_aeval_bounds_of_large {P : ℝ[X]} (hP : P ≠ 0) {z : ℂ}
     (hz1 : 1 ≤ ‖z‖) (hz2 : 2 * polyTailConst P ≤ ‖z‖) :
     (1 / 2) * |P.leadingCoeff| * ‖z‖ ^ P.natDegree ≤ ‖aeval z P‖ ∧
@@ -135,6 +140,7 @@ private lemma norm_aeval_bounds_of_large {P : ℝ[X]} (hP : P ≠ 0) {z : ℂ}
   have hnn : 0 ≤ |P.leadingCoeff| * ‖z‖ ^ P.natDegree := by positivity
   exact ⟨by nlinarith [mul_le_mul_of_nonneg_left hlo hnn],
     by nlinarith [mul_le_mul_of_nonneg_left hhi hnn]⟩
+
 private lemma exists_real_aeval_ne_zero {P : ℝ[X]} (hP : P ≠ 0) : ∃ x : ℝ, aeval (x : ℂ) P ≠ 0 := by
   let x : ℝ := max 1 (2 * polyTailConst P)
   have hnx : ‖(x : ℂ)‖ = x := by
@@ -183,8 +189,10 @@ theorem delayQuasiPoly_def (P Q : ℝ[X]) (τ : ℝ) (z : ℂ) :
 
 @[simp, grind =] theorem delayQuasiPoly_zero_left (Q : ℝ[X]) (τ : ℝ) (z : ℂ) :
     delayQuasiPoly 0 Q τ z = -Complex.exp (-(τ : ℂ) * z) * aeval z Q := by simp [delayQuasiPoly]
+
 @[simp, grind =] theorem delayQuasiPoly_zero_right (P : ℝ[X]) (τ : ℝ) (z : ℂ) :
     delayQuasiPoly P 0 τ z = aeval z P := by simp [delayQuasiPoly]
+
 @[simp, grind =] theorem delayQuasiPoly_zero_delay (P Q : ℝ[X]) (z : ℂ) :
     delayQuasiPoly P Q 0 z = aeval z P - aeval z Q := by simp [delayQuasiPoly]
 
@@ -326,6 +334,7 @@ end Basic
 section RoucheEngine
 
 private noncomputable def expModel (τ : ℝ) (c z : ℂ) : ℂ := 1 - Complex.exp (-(τ : ℂ) * (z - c))
+
 private lemma analyticOnNhd_expModel (τ : ℝ) (c : ℂ) :
     AnalyticOnNhd ℂ (expModel τ c) Set.univ := by
   have h1 : AnalyticOnNhd ℂ (fun _ : ℂ ↦ (1 : ℂ)) Set.univ := fun _ _ ↦ analyticAt_const
@@ -347,6 +356,7 @@ private lemma expModel_eq_zero_iff_of_mem_closedBall {τ ε : ℝ} (hτ : 0 < τ
   have hlog := (Complex.log_exp him.1 him.2.le).symm
   rw [hexp, Complex.log_one, neg_mul, neg_eq_zero, mul_eq_zero] at hlog
   exact sub_eq_zero.mp (hlog.resolve_left (Complex.ofReal_ne_zero.mpr hτ.ne'))
+
 private lemma exists_sphere_lower_bound_expModel {τ ε : ℝ} (hτ : 0 < τ) (hε_pos : 0 < ε)
     (hε_le : ε ≤ Real.pi / (2 * τ)) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (c : ℂ), ∀ z ∈ sphere c ε, δ ≤ ‖expModel τ c z‖ := by
@@ -360,6 +370,7 @@ private lemma exists_sphere_lower_bound_expModel {τ ε : ℝ} (hτ : 0 < τ) (h
     rw [hζ0, mem_sphere_zero_iff_norm, norm_zero] at hζ₀_mem; linarith
   refine ⟨‖expModel τ 0 ζ₀‖, norm_pos_iff.mpr hmod_ne, fun c z hz ↦ ?_⟩
   simpa [expModel] using hζ₀_min (by simpa [mem_sphere_iff_norm, mem_sphere_zero_iff_norm] using hz)
+
 private lemma finsum_analyticOrderNatAt_expModel_eq_one {τ ε : ℝ} (hτ : 0 < τ) (hε_pos : 0 < ε)
     (hε_le : ε ≤ Real.pi / (2 * τ)) (c : ℂ) :
     (∑ᶠ z ∈ ball c ε, analyticOrderNatAt (expModel τ c) z) = 1 := by
@@ -386,6 +397,7 @@ private lemma finsum_analyticOrderNatAt_expModel_eq_one {τ ε : ℝ} (hτ : 0 <
     (analyticOnNhd_expModel τ c c (mem_univ c)).analyticOrderAt_eq_one_of_zero_deriv_ne_zero
       (by simp [expModel]) (by rw [hderiv.deriv]; exact Complex.ofReal_ne_zero.mpr hτ.ne')
   simp [analyticOrderNatAt, hord]
+
 private lemma delayQuasiPoly_div_sub_expModel {P Q : ℝ[X]} {τ : ℝ} {c z w : ℂ}
     (hP : P ≠ 0) (hQ : Q ≠ 0) (hdeg : P.natDegree ≤ Q.natDegree) (hz : z ≠ 0)
     (hc : Complex.exp ((τ : ℂ) * c) * w =
@@ -405,6 +417,7 @@ private lemma delayQuasiPoly_div_sub_expModel {P Q : ℝ[X]} {τ : ℝ} {c z w :
       (1 + polyRelRem P z) - (Complex.exp (-(τ : ℂ) * (z - c)) * w) * (1 + polyRelRem Q z) -
         (1 - Complex.exp (-(τ : ℂ) * (z - c))) := by ring
   rw [hrhs, hexp_w]; push_cast; field_simp [hlcP_c, hden]
+
 private lemma norm_rouche_err_lt {P Q : ℝ[X]} {τ r δ : ℝ} {c z w : ℂ}
     (hP : P ≠ 0) (hQ : Q ≠ 0) (hτ : 0 < τ) (hz_cb : z ∈ closedBall c r) (hz1 : 1 ≤ ‖z‖)
     (hw : ‖w - 1‖ ≤ min 1 (δ / (3 * Real.exp (τ * r))))
@@ -490,6 +503,7 @@ private lemma norm_im_neutralRootGrid_ge {α₁ β₁ τ : ℝ} (hτ : 0 < τ) (
   rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2),
     abs_of_pos Real.pi_pos, abs_neg, sub_neg_eq_add, add_comm] at htri
   exact div_le_div_of_nonneg_right (by linarith) hτ.le
+
 private lemma norm_neutralRootGrid_le {α₁ β₁ τ : ℝ} (hτ : 0 < τ) (k : ℤ) :
     ‖neutralRootGrid α₁ β₁ τ k‖ ≤
       (|Real.log (|β₁ / α₁|)| + Real.pi + 2 * |(k : ℝ)| * Real.pi) / τ := by
@@ -503,6 +517,7 @@ private lemma norm_neutralRootGrid_le {α₁ β₁ τ : ℝ} (hτ : 0 < τ) (k :
     rw [abs_mul, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2), abs_of_pos Real.pi_pos]
     linarith
   exact h1.trans (div_le_div_of_nonneg_right (by linarith) hτ.le)
+
 private lemma exists_neutral_rouche_threshold {P Q : ℝ[X]} {τ ε : ℝ} (hP : P ≠ 0) (hQ : Q ≠ 0)
     (hdeg : P.natDegree = Q.natDegree) (hτ : 0 < τ) (hε_pos : 0 < ε)
     (hε_le : ε ≤ min (Real.pi / (2 * τ)) 1) :
@@ -539,6 +554,7 @@ private lemma exists_neutral_rouche_threshold {P Q : ℝ[X]} {τ ε : ℝ} (hP :
   exact (div_le_div_of_nonneg_left (add_nonneg (polyTailConst_nonneg P)
     (mul_nonneg (by positivity) (polyTailConst_nonneg Q))) (by linarith : 0 < R / 2) hzR).trans_lt
     ((div_lt_iff₀ (by linarith : 0 < R / 2)).mpr (by linarith))
+
 private lemma exists_neutral_localization_radius {P Q : ℝ[X]} {τ ε : ℝ} (hP : P ≠ 0) (hQ : Q ≠ 0)
     (hdeg : P.natDegree = Q.natDegree) (hτ : 0 < τ) (hε_pos : 0 < ε) :
     ∃ R_loc : ℝ, 1 ≤ R_loc ∧ ∀ w : ℂ, R_loc ≤ ‖w‖ → delayQuasiPoly P Q τ w = 0 →
@@ -716,13 +732,16 @@ theorem finite_re_neg_roots_delayQuasiPoly_of_natDegree_lt {P Q : ℝ[X]} {τ : 
     fun _ hw ↦ ⟨hw.1, hw.2.le⟩
 
 private noncomputable def advFreq (τ : ℝ) (k : ℕ) : ℝ := 2 * Real.pi * (k : ℝ) / τ
+
 private noncomputable def advGrid (γ τ : ℝ) (m k : ℕ) : ℂ :=
   neutralRootGrid 1 (γ * advFreq τ k ^ m) τ (k : ℤ) +
     Complex.I * (((m : ℝ) * (Real.pi / 2) / τ : ℝ) : ℂ)
+
 private lemma advGrid_re {γ τ : ℝ} (hτ : 0 < τ) (m k : ℕ) :
     (advGrid γ τ m k).re = Real.log (|γ| * advFreq τ k ^ m) / τ := by
   have hω_nn : 0 ≤ advFreq τ k ^ m := pow_nonneg (by dsimp [advFreq]; positivity) m
   simp [advGrid, neutralRootGrid_re hτ, abs_mul, abs_of_nonneg hω_nn]
+
 private lemma advGrid_im {γ τ : ℝ} (hτ : 0 < τ) (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     (advGrid γ τ m k).im =
       (Complex.arg (γ : ℂ) + (m : ℝ) * (Real.pi / 2) + 2 * (k : ℝ) * Real.pi) / τ := by
@@ -734,6 +753,7 @@ private lemma advGrid_im {γ τ : ℝ} (hτ : 0 < τ) (m : ℕ) {k : ℕ} (hk : 
     Complex.mul_im, Complex.I_re, Complex.ofReal_im, mul_zero, Complex.I_im, Complex.ofReal_re,
     one_mul, zero_add]
   ring
+
 private lemma exp_mul_advGrid {γ τ : ℝ} (hγ : γ ≠ 0) (hτ : 0 < τ) (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     Complex.exp ((τ : ℂ) * advGrid γ τ m k) = (γ : ℂ) * (Complex.I * (advFreq τ k : ℂ)) ^ m := by
   have hω_ne : advFreq τ k ^ m ≠ 0 :=
@@ -745,9 +765,11 @@ private lemma exp_mul_advGrid {γ τ : ℝ} (hγ : γ ≠ 0) (hτ : 0 < τ) (m :
       (m : ℕ) * ((Real.pi / 2 : ℂ) * Complex.I) by push_cast; field_simp [hτ_c],
     Complex.exp_nat_mul, Complex.exp_pi_div_two_mul_I]
   push_cast; rw [mul_pow]; ring
+
 private lemma tendsto_advFreq_atTop {τ : ℝ} (hτ : 0 < τ) : Tendsto (advFreq τ) atTop atTop := by
   rw [show advFreq τ = fun k : ℕ ↦ (2 * Real.pi / τ) * (k : ℝ) by ext k; dsimp [advFreq]; ring]
   exact tendsto_natCast_atTop_atTop.const_mul_atTop' (by positivity)
+
 private lemma tendsto_advGrid_re_atTop {γ τ : ℝ} (hγ : γ ≠ 0) (hτ : 0 < τ) {m : ℕ} (hm : 1 ≤ m) :
     Tendsto (fun k : ℕ ↦ (advGrid γ τ m k).re) atTop atTop := by
   have hpow : Tendsto (fun k : ℕ ↦ |γ| * advFreq τ k ^ m) atTop atTop :=

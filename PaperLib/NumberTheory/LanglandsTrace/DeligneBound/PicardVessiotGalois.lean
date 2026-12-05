@@ -1081,8 +1081,10 @@ noncomputable instance : Group (PVGal D A) where
   inv_mul_cancel σ := PVGal.ext (by ext r; exact σ.toAlgEquiv.symm_apply_apply r)
 
 @[simp] lemma one_toAlgEquiv : (1 : PVGal D A).toAlgEquiv = AlgEquiv.refl := rfl
+
 @[simp] lemma mul_toAlgEquiv (σ τ : PVGal D A) (r : PVRing D A) :
     (σ * τ).toAlgEquiv r = σ.toAlgEquiv (τ.toAlgEquiv r) := rfl
+
 @[simp] lemma inv_toAlgEquiv (σ : PVGal D A) :
     σ⁻¹.toAlgEquiv = σ.toAlgEquiv.symm := rfl
 

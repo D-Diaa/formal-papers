@@ -1080,10 +1080,15 @@ def evalChar (q : 𝕜) : UqGl2 𝕜 q →ₐ[𝕜] 𝕜 :=
     (by simp) (by simp) (by simp) (by simp) rfl (by simp) (by simp) (by simp) (by simp) (by simp)
 
 @[simp] theorem evalChar_e (q : 𝕜) : evalChar q (e q) = 0 := lift_e ..
+
 @[simp] theorem evalChar_f (q : 𝕜) : evalChar q (f q) = 0 := lift_f ..
+
 @[simp] theorem evalChar_k₁ (q : 𝕜) : evalChar q (k₁ q) = -1 := lift_k₁ ..
+
 @[simp] theorem evalChar_k₁Inv (q : 𝕜) : evalChar q (k₁Inv q) = -1 := lift_k₁Inv ..
+
 @[simp] theorem evalChar_k₂ (q : 𝕜) : evalChar q (k₂ q) = -1 := lift_k₂ ..
+
 @[simp] theorem evalChar_k₂Inv (q : 𝕜) : evalChar q (k₂Inv q) = -1 := lift_k₂Inv ..
 
 /-- The sign character on `UqGl2Quot 𝕜 q →ₐ[𝕜] 𝕜` sending `E, F ↦ 0` and `K₁, K₂ ↦ -1`. -/

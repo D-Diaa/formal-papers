@@ -337,14 +337,19 @@ instance instSMulReal : SMul ℝ (HalfPlaneWeightedBergmanSpace α) where
     f.memLp.const_smul (c : ℂ), fun z hz ↦ by simp [f.apply_of_notMem hz]⟩
 
 @[simp] theorem zero_apply (z : ℂ) : (0 : HalfPlaneWeightedBergmanSpace α) z = 0 := by rfl
+
 @[simp] theorem add_apply (f g : HalfPlaneWeightedBergmanSpace α) (z : ℂ) :
     (f + g) z = f z + g z := by rfl
+
 @[simp] theorem neg_apply (f : HalfPlaneWeightedBergmanSpace α) (z : ℂ) :
     (-f) z = -f z := by rfl
+
 @[simp] theorem sub_apply (f g : HalfPlaneWeightedBergmanSpace α) (z : ℂ) :
     (f - g) z = f z - g z := by rfl
+
 @[simp] theorem smul_apply (c : ℂ) (f : HalfPlaneWeightedBergmanSpace α) (z : ℂ) :
     (c • f) z = c * f z := by rfl
+
 @[simp] theorem real_smul_apply (c : ℝ) (f : HalfPlaneWeightedBergmanSpace α) (z : ℂ) :
     (c • f) z = (c : ℂ) * f z := by rfl
 

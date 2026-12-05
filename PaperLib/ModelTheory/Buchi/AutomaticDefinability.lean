@@ -501,9 +501,13 @@ private lemma primrec_list_filter {α β : Type*} [Primcodable α] [Primcodable 
     | cons x xs ih => rw [List.foldr_cons, List.filter_cons, ih]; cases p a x <;> rfl
 
 private def zeroTermCode : ℕ := funcCode 0 0 (Encodable.encode ([] : List ℕ))
+
 private def succTermCode (c : ℕ) : ℕ := funcCode 1 1 (Encodable.encode [c])
+
 private def oneTermCode : ℕ := succTermCode zeroTermCode
+
 private def addTermCode (c₁ c₂ : ℕ) : ℕ := funcCode 2 2 (Encodable.encode [c₁, c₂])
+
 private def vpTermCode (c : ℕ) : ℕ := funcCode 1 3 (Encodable.encode [c])
 
 private def nsmulTermCode : ℕ → ℕ → ℕ

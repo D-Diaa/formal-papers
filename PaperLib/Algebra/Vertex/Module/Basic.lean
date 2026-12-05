@@ -253,6 +253,7 @@ private lemma finite_support_of_vanish {f : ℕ → M} {K : ℕ} (hf : ∀ i : �
     (Function.support f).Finite :=
   (finite_toSet (range K)).subset fun i hi ↦ by
     rw [mem_coe, mem_range]; by_contra! hge; exact hi (hf i hge)
+
 /-- Pointwise finite support of `(a_{(q+i)} b)^M_{(m+n-i)} u` over any commutative ring `R`. -/
 theorem finite_support_borcherds_lhs (a b : V) (u : M) (m n q : ℤ) :
     (Function.support fun i : ℕ ↦
@@ -260,12 +261,14 @@ theorem finite_support_borcherds_lhs (a b : V) (u : M) (m n q : ℤ) :
   obtain ⟨N, hN⟩ := (A.field a).exists_forall_ncoeff_apply_eq_zero b
   exact finite_support_of_vanish (K := N + q.natAbs) fun _ _ ↦ by
     rw [hN _ (by omega), map_zero, map_zero, Pi.zero_apply, LinearMap.zero_apply]
+
 /-- Pointwise finite support of `Ring.choose m i • (a_{(q+i)} b)^M_{(m+n-i)} u`. -/
 theorem finite_support_borcherds_choose_lhs (a b : V) (u : M) (m n q : ℤ) :
     (Function.support fun i : ℕ ↦
       Ring.choose m i • ((W.field (((A.field a)[[q + i]]) b))[[m + n - i]]) u).Finite :=
   (W.finite_support_borcherds_lhs a b u m n q).subset fun _ hi h0 ↦
     hi (by dsimp only at h0 ⊢; rw [h0, smul_zero])
+
 /-- Pointwise finite support of `(-1)^i \binom{q}{i} a^M_{(m+q-i)}(b^M_{(n+i)} u)`. -/
 theorem finite_support_borcherds_rhs_first (a b : V) (u : M) (m n q : ℤ) :
     (Function.support fun i : ℕ ↦ (-1 : ℤ) ^ i • Ring.choose q i •
@@ -273,6 +276,7 @@ theorem finite_support_borcherds_rhs_first (a b : V) (u : M) (m n q : ℤ) :
   obtain ⟨N, hN⟩ := (W.field b).exists_forall_ncoeff_apply_eq_zero u
   exact finite_support_of_vanish (K := N + n.natAbs) fun _ _ ↦ by
     rw [hN _ (by omega), map_zero, smul_zero, smul_zero]
+
 /-- Pointwise finite support of `(-1)^i \binom{q}{i} (-1)^q b^M_{(n+q-i)}(a^M_{(m+i)} u)`. -/
 theorem finite_support_borcherds_rhs_second (a b : V) (u : M) (m n q : ℤ) :
     (Function.support fun i : ℕ ↦ (-1 : ℤ) ^ i • Ring.choose q i • (q.negOnePow : ℤ) •
@@ -280,6 +284,7 @@ theorem finite_support_borcherds_rhs_second (a b : V) (u : M) (m n q : ℤ) :
   obtain ⟨N, hN⟩ := (W.field a).exists_forall_ncoeff_apply_eq_zero u
   exact finite_support_of_vanish (K := N + m.natAbs) fun _ _ ↦ by
     rw [hN _ (by omega), map_zero, smul_zero, smul_zero, smul_zero]
+
 /-- **Module Borcherds Iterate Formula**: over any commutative ring `R`, for every `A`-module `W`,
 `(a_{(q)} b)^M_{(n)} u` expands into the two `finsum` iterate series on `M`. -/
 theorem borcherds_iterate (a b : V) (u : M) (q n : ℤ) :
@@ -289,6 +294,7 @@ theorem borcherds_iterate (a b : V) (u : M) (q n : ℤ) :
       ∑ᶠ i : ℕ, (-1 : ℤ) ^ i • Ring.choose q i • (q.negOnePow : ℤ) •
         ((W.field b)[[n + q - i]]) (((W.field a)[[(i : ℤ)]]) u) := by
   rw [W.field_ncoeff_apply, ncoeff_nthProduct_apply]
+
 /-- Finite-cutoff form of the **Module Borcherds Iterate Formula** over `Finset.range K`. -/
 theorem borcherds_iterate_eq_sum (a b : V) (u : M) (q n : ℤ)
     {K : ℕ} (hb : ∀ i : ℕ, K ≤ i → ((W.field b)[[n + i]]) u = 0)
@@ -303,6 +309,7 @@ theorem borcherds_iterate_eq_sum (a b : V) (u : M) (q n : ℤ)
     finsum_eq_sum_range_of_vanish (K := K) _ (fun i hi ↦ by
       rw [ha i hi, map_zero, smul_zero, smul_zero, smul_zero]), ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ by rw [smul_sub, smul_sub]
+
 /-- **Module Borcherds / Cauchy--Jacobi Identity**: over any commutative ring `R`, holds for every
 `A`-module `W`, all `a, b ∈ V`, `u ∈ M`, and `m, n, q ∈ ℤ`. -/
 theorem borcherds_identity (a b : V) (u : M) (m n q : ℤ) :
@@ -313,6 +320,7 @@ theorem borcherds_identity (a b : V) (u : M) (m n q : ℤ) :
         ((W.field b)[[n + q - i]]) (((W.field a)[[m + i]]) u) := by
   obtain ⟨N, hN⟩ := W.exists_isLocalOfOrder a b
   simpa only [W.field_ncoeff_apply] using VertexOperator.borcherds_identity hN u m n q
+
 /-- Finite-cutoff form of the **Module Borcherds / Cauchy--Jacobi Identity**. -/
 theorem borcherds_identity_eq_sum (a b : V) (u : M) (m n q : ℤ)
     {L K : ℕ} (hab : ∀ i : ℕ, L ≤ i → ((A.field a)[[q + i]]) b = 0)
@@ -330,6 +338,7 @@ theorem borcherds_identity_eq_sum (a b : V) (u : M) (m n q : ℤ)
     finsum_eq_sum_range_of_vanish (K := K) _ (fun i hi ↦ by
       rw [ha i hi, map_zero, smul_zero, smul_zero, smul_zero]), ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ by rw [smul_sub, smul_sub]
+
 /-- **Module Borcherds Commutator Formula (local-order bound)** over any commutative ring `R`. -/
 theorem lie_ncoeff_eq_sum_of_isLocalOfOrder {a b : V} {N : ℕ}
     (h : (W.field a).IsLocalOfOrder (W.field b) N) (m n : ℤ) :
@@ -340,6 +349,7 @@ theorem lie_ncoeff_eq_sum_of_isLocalOfOrder {a b : V} {N : ℕ}
   refine sum_congr rfl fun j _ ↦ ?_
   rw [FormalDistribution.deltaTerm_apply, residue_mulSub_pow_commutatorDistribution,
     ← W.field_ncoeff_natCast_apply]
+
 /-- **Module Borcherds Commutator Formula (nonnegative modes)** over any commutative ring `R`. -/
 theorem lie_ncoeff_natCast (a b : V) (m : ℕ) (n : ℤ) :
     ⁅(W.field a)[[m]], (W.field b)[[n]]⁆ =
@@ -354,6 +364,7 @@ theorem lie_ncoeff_natCast (a b : V) (m : ℕ) (n : ℤ) :
       rw [Ring.choose_natCast, Nat.choose_eq_zero_of_lt hj, Nat.cast_zero, zero_smul]
   rw [W.lie_ncoeff_eq_sum_of_isLocalOfOrder (hN.mono (le_max_left N (m + 1))) m n, ← hsub]
   exact sum_congr rfl fun _ _ ↦ by rw [Ring.choose_natCast, natCast_zsmul]
+
 /-- **Module Borcherds Commutator Formula (`finsum` form)** over any commutative ring `R`. -/
 theorem lie_ncoeff_apply_eq_finsum (a b : V) (u : M) (m n : ℤ) :
     (⁅(W.field a)[[m]], (W.field b)[[n]]⁆) u =
@@ -364,10 +375,12 @@ theorem lie_ncoeff_apply_eq_finsum (a b : V) (u : M) (m n : ℤ) :
       rw [W.field_ncoeff_natCast_apply, hN.nonnegResidueProduct_eq_zero hj, map_zero,
         Pi.zero_apply, LinearMap.zero_apply, smul_zero] ]
   exact sum_congr rfl fun _ _ ↦ LinearMap.smul_apply _ _ _
+
 /-- **$0$-Mode Lie Action on Modules**: `[a^M_{(0)}, b^M_{(n)}] = (a_{(0)} b)^M_{(n)}`. -/
 theorem lie_ncoeff_zero (a b : V) (n : ℤ) :
     ⁅(W.field a)[[0]], (W.field b)[[n]]⁆ = (W.field (((A.field a)[[0]]) b))[[n]] := by
   simpa using W.lie_ncoeff_natCast a b 0 n
+
 /-- Pointwise $0$-mode derivation law on a vertex module. -/
 theorem ncoeff_zero_ncoeff_apply (a b : V) (u : M) (n : ℤ) :
     ((W.field a)[[0]]) (((W.field b)[[n]]) u) =
@@ -390,6 +403,7 @@ def FormalVertexAxioms.selfModule (A : FormalVertexAxioms R V) : FormalVertexMod
   field_translation := A.field_translation
   exists_isLocalOfOrder := A.exists_isLocalOfOrder
   field_ncoeff_apply := A.field_ncoeff_apply
+
 /-- The state--field map of `FormalVertexAxioms.selfModule A` is `A.field`. -/
 @[simp, grind =] theorem FormalVertexAxioms.selfModule_field (A : FormalVertexAxioms R V) :
     (FormalVertexAxioms.selfModule A).field = A.field := by rfl
@@ -463,20 +477,24 @@ private def prodFieldAux {A : FormalVertexAxioms R V}
     obtain ⟨K₁, hK₁⟩ := (W₁.field a).exists_forall_ncoeff_apply_eq_zero u.1
     obtain ⟨K₂, hK₂⟩ := (W₂.field a).exists_forall_ncoeff_apply_eq_zero u.2
     exact ⟨max K₁ K₂, fun n hn ↦ Prod.ext (hK₁ n (by omega)) (hK₂ n (by omega))⟩
+
 private lemma fst_ncoeff_prodFieldAux {A : FormalVertexAxioms R V}
     (W₁ : FormalVertexModule A M₁) (W₂ : FormalVertexModule A M₂) (a : V) (n : ℤ) (u : M₁ × M₂) :
     LinearMap.fst R M₁ M₂ (((prodFieldAux W₁ W₂ a)[[n]]) u) =
       ((W₁.field a)[[n]]) (LinearMap.fst R M₁ M₂ u) := by simp [prodFieldAux]
+
 private lemma snd_ncoeff_prodFieldAux {A : FormalVertexAxioms R V}
     (W₁ : FormalVertexModule A M₁) (W₂ : FormalVertexModule A M₂) (a : V) (n : ℤ) (u : M₁ × M₂) :
     LinearMap.snd R M₁ M₂ (((prodFieldAux W₁ W₂ a)[[n]]) u) =
       ((W₂.field a)[[n]]) (LinearMap.snd R M₁ M₂ u) := by simp [prodFieldAux]
+
 private def prodFieldLinear {A : FormalVertexAxioms R V}
     (W₁ : FormalVertexModule A M₁) (W₂ : FormalVertexModule A M₂) :
     V →ₗ[R] VertexOperator R (M₁ × M₂) where
   toFun := prodFieldAux W₁ W₂
   map_add' _ _ := VertexOperator.ext_ncoeff fun _ ↦ LinearMap.ext fun _ ↦ by simp [prodFieldAux]
   map_smul' _ _ := VertexOperator.ext_ncoeff fun _ ↦ LinearMap.ext fun _ ↦ by simp [prodFieldAux]
+
 /-- Direct product `M₁ × M₂` of two modules over a formal vertex algebra `A`, with diagonal mode
 action `a^{M₁ × M₂}_{(n)} (u₁, u₂) = (a^{M₁}_{(n)} u₁, a^{M₂}_{(n)} u₂)`. -/
 def prod {A : FormalVertexAxioms R V}

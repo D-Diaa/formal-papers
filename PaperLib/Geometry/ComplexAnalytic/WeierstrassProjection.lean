@@ -51,8 +51,10 @@ namespace ComplexAnalytic
 /-! ### 1. Fiber-first coordinate split and Weierstrass cylinders -/
 /-- First `c` fiber coordinates of `v : Fin (c + m) → ℂ`. -/
 def fiberCoords (c m : ℕ) (v : Fin (c + m) → ℂ) : Fin c → ℂ := fun j ↦ v (Fin.castAdd m j)
+
 /-- Remaining `m` base coordinates of `v : Fin (c + m) → ℂ`. -/
 def baseCoords (c m : ℕ) (v : Fin (c + m) → ℂ) : Fin m → ℂ := fun i ↦ v (Fin.natAdd c i)
+
 /-- Continuous `ℂ`-linear equivalence splitting `Fin (c + m) → ℂ` into fiber and base parts. -/
 noncomputable def splitCoords (c m : ℕ) : (Fin (c + m) → ℂ) ≃L[ℂ] (Fin c → ℂ) × (Fin m → ℂ) :=
   ContinuousLinearEquiv.equivOfInverse
@@ -67,41 +69,56 @@ section SplitAPI
 variable (c m : ℕ)
 @[simp] theorem fiberCoords_apply (v : Fin (c + m) → ℂ) (j : Fin c) :
     fiberCoords c m v j = v (Fin.castAdd m j) := by rfl
+
 @[simp] theorem baseCoords_apply (v : Fin (c + m) → ℂ) (i : Fin m) :
     baseCoords c m v i = v (Fin.natAdd c i) := by rfl
+
 theorem splitCoords_apply (v : Fin (c + m) → ℂ) :
     splitCoords c m v = (fiberCoords c m v, baseCoords c m v) := by rfl
+
 @[simp] theorem splitCoords_apply_fst (v : Fin (c + m) → ℂ) :
     (splitCoords c m v).1 = fiberCoords c m v := by rfl
+
 @[simp] theorem splitCoords_apply_snd (v : Fin (c + m) → ℂ) :
     (splitCoords c m v).2 = baseCoords c m v := by rfl
+
 @[simp] theorem splitCoords_symm_castAdd (p : (Fin c → ℂ) × (Fin m → ℂ)) (j : Fin c) :
     (splitCoords c m).symm p (Fin.castAdd m j) = p.1 j := by simp [splitCoords]
+
 @[simp] theorem splitCoords_symm_natAdd (p : (Fin c → ℂ) × (Fin m → ℂ)) (i : Fin m) :
     (splitCoords c m).symm p (Fin.natAdd c i) = p.2 i := by simp [splitCoords]
+
 @[simp] theorem fiberCoords_splitCoords_symm (p : (Fin c → ℂ) × (Fin m → ℂ)) :
     fiberCoords c m ((splitCoords c m).symm p) = p.1 := funext fun _ ↦ by simp
+
 @[simp] theorem baseCoords_splitCoords_symm (p : (Fin c → ℂ) × (Fin m → ℂ)) :
     baseCoords c m ((splitCoords c m).symm p) = p.2 := funext fun _ ↦ by simp
+
 @[fun_prop] theorem continuous_fiberCoords : Continuous (fiberCoords c m) :=
   continuous_fst.comp (splitCoords c m).continuous
+
 @[fun_prop] theorem continuous_baseCoords : Continuous (baseCoords c m) :=
   continuous_snd.comp (splitCoords c m).continuous
+
 theorem analyticAt_fiberCoords (v : Fin (c + m) → ℂ) : AnalyticAt ℂ (fiberCoords c m) v :=
   analyticAt_fst.comp_of_eq ((splitCoords c m).analyticAt v) rfl
+
 theorem analyticAt_baseCoords (v : Fin (c + m) → ℂ) : AnalyticAt ℂ (baseCoords c m) v :=
   analyticAt_snd.comp_of_eq ((splitCoords c m).analyticAt v) rfl
 end SplitAPI
 @[simp] theorem image_baseCoords_preimage_zero {N : ℕ} (Z : Set (Fin N → ℂ)) :
     baseCoords 0 N '' (baseCoords 0 N ⁻¹' Z) = Z :=
   image_preimage_eq Z fun u ↦ ⟨(splitCoords 0 N).symm (0, u), by simp⟩
+
 /-- Open cylinder over `B ⊆ Fin m → ℂ` with fiber polydisc centered at `w₀` of radii `R`. -/
 def weierstrassCylinder (c m : ℕ) (B : Set (Fin m → ℂ)) (w₀ : Fin c → ℂ) (R : Fin c → ℝ) :
     Set (Fin (c + m) → ℂ) :=
   {v | baseCoords c m v ∈ B ∧ ∀ q, fiberCoords c m v q ∈ ball (w₀ q) (R q)}
+
 @[simp] theorem mem_weierstrassCylinder {c m : ℕ} {B : Set (Fin m → ℂ)} {w₀ : Fin c → ℂ}
     {R : Fin c → ℝ} {v : Fin (c + m) → ℂ} : v ∈ weierstrassCylinder c m B w₀ R ↔
       baseCoords c m v ∈ B ∧ ∀ q, fiberCoords c m v q ∈ ball (w₀ q) (R q) := by rfl
+
 theorem isOpen_weierstrassCylinder {c m : ℕ} {B : Set (Fin m → ℂ)} {w₀ : Fin c → ℂ}
     {R : Fin c → ℝ} (hB : IsOpen B) : IsOpen (weierstrassCylinder c m B w₀ R) := by
   rw [show weierstrassCylinder c m B w₀ R =
@@ -109,6 +126,7 @@ theorem isOpen_weierstrassCylinder {c m : ℕ} {B : Set (Fin m → ℂ)} {w₀ :
     ext; simp [weierstrassCylinder]]
   exact (hB.preimage (continuous_baseCoords c m)).inter (isOpen_iInter_of_finite fun q ↦
     isOpen_ball.preimage ((continuous_apply q).comp (continuous_fiberCoords c m)))
+
 /-- Ambient `ℂ`-linear equivalence lifting `L_base` identically across the first `c` fibers. -/
 noncomputable def liftBaseEquiv (c m' : ℕ) (L_base : (Fin (1 + m') → ℂ) ≃L[ℂ] (Fin (m' + 1) → ℂ)) :
     (Fin ((c + 1) + m') → ℂ) ≃L[ℂ] (Fin (c + (m' + 1)) → ℂ) :=
@@ -121,20 +139,24 @@ variable (c m' : ℕ) (L_base : (Fin (1 + m') → ℂ) ≃L[ℂ] (Fin (m' + 1) �
 @[simp] theorem fiberCoords_liftBaseEquiv (y : Fin ((c + 1) + m') → ℂ) :
     fiberCoords c (m' + 1) (liftBaseEquiv c m' L_base y) =
       fiberCoords c 1 (fiberCoords (c + 1) m' y) := by simp [liftBaseEquiv]
+
 @[simp] theorem baseCoords_liftBaseEquiv (y : Fin ((c + 1) + m') → ℂ) :
     baseCoords c (m' + 1) (liftBaseEquiv c m' L_base y) = L_base ((splitCoords 1 m').symm
       (baseCoords c 1 (fiberCoords (c + 1) m' y), baseCoords (c + 1) m' y)) := by
   simp [liftBaseEquiv]
+
 theorem fiberCoords_liftBaseEquiv_symm_castAdd (v : Fin (c + (m' + 1)) → ℂ) (q : Fin c) :
     fiberCoords (c + 1) m' ((liftBaseEquiv c m' L_base).symm v) (Fin.castAdd 1 q) =
       fiberCoords c (m' + 1) v q := by
   change fiberCoords c 1 (fiberCoords (c + 1) m' ((liftBaseEquiv c m' L_base).symm v)) q = _
   simp [liftBaseEquiv]; rfl
+
 theorem fiberCoords_liftBaseEquiv_symm_natAdd (v : Fin (c + (m' + 1)) → ℂ) (j : Fin 1) :
     fiberCoords (c + 1) m' ((liftBaseEquiv c m' L_base).symm v) (Fin.natAdd c j) =
       fiberCoords 1 m' (L_base.symm (baseCoords c (m' + 1) v)) j := by
   change baseCoords c 1 (fiberCoords (c + 1) m' ((liftBaseEquiv c m' L_base).symm v)) j = _
   simp [liftBaseEquiv]; rfl
+
 @[simp] theorem baseCoords_liftBaseEquiv_symm (v : Fin (c + (m' + 1)) → ℂ) :
     baseCoords (c + 1) m' ((liftBaseEquiv c m' L_base).symm v) =
       baseCoords 1 m' (L_base.symm (baseCoords c (m' + 1) v)) := by simp [liftBaseEquiv]; rfl
@@ -157,18 +179,22 @@ variable {c m : ℕ} {Z : Set (Fin (c + m) → ℂ)} {B : Set (Fin m → ℂ)} {
   {R : Fin c → ℝ}
 theorem IsWeierstrassBounded.subset_weierstrassCylinder (hZ : IsWeierstrassBounded c m Z B w₀ R) :
     Z ⊆ weierstrassCylinder c m B w₀ R := (isComplexAnalyticSetIn_iff.1 hZ.isComplexAnalyticSetIn).1
+
 theorem IsWeierstrassBounded.baseCoords_mem (hZ : IsWeierstrassBounded c m Z B w₀ R) {v}
     (hv : v ∈ Z) : baseCoords c m v ∈ B := (hZ.subset_weierstrassCylinder hv).1
+
 theorem IsWeierstrassBounded.fiberCoords_mem_closedBall (hZ : IsWeierstrassBounded c m Z B w₀ R)
     {v} (hv : v ∈ Z) (q : Fin c) : fiberCoords c m v q ∈ closedBall (w₀ q) (R q / 2) :=
   let ⟨_, _, _, _, hroot, hvan⟩ := hZ.exists_monic q
   hroot _ (hZ.baseCoords_mem hv) _ (hvan v hv)
+
 theorem isWeierstrassBounded_empty (hB : IsOpen B) (hR : ∀ q, 0 < R q) :
     IsWeierstrassBounded c m ∅ B w₀ R :=
   ⟨hB, hR, isComplexAnalyticSetIn_empty _, fun q ↦ ⟨1, Nat.zero_lt_one, fun _ _ ↦ -w₀ q,
     fun _ _ _ ↦ analyticAt_const, fun _ _ w hw ↦ (by simpa [eval_monicOfCoeff,
       add_neg_eq_zero] using hw : w = w₀ q) ▸ mem_closedBall_self (half_pos (hR q)).le,
     fun _ ↦ False.elim⟩⟩
+
 theorem isWeierstrassBounded_zero {N : ℕ} {Z U : Set (Fin N → ℂ)} (hU : IsOpen U)
     (hZ : IsComplexAnalyticSetIn Z U) :
     IsWeierstrassBounded 0 N (baseCoords 0 N ⁻¹' Z) U Fin.elim0 Fin.elim0 :=
@@ -176,6 +202,7 @@ theorem isWeierstrassBounded_zero {N : ℕ} {Z U : Set (Fin N → ℂ)} (hU : Is
     ⟨fun _ hv ↦ ⟨(isComplexAnalyticSetIn_iff.1 hZ).1 hv, fun q ↦ q.elim0⟩, fun v hv ↦
       ((isComplexAnalyticSetIn_iff.1 hZ).2 _ hv.1).preimage (analyticAt_baseCoords 0 N v)⟩,
     fun q ↦ q.elim0⟩
+
 theorem IsWeierstrassBounded.mono_base {B' : Set (Fin m → ℂ)}
     (hZ : IsWeierstrassBounded c m Z B w₀ R) (hB' : IsOpen B') (hsub : B' ⊆ B) :
     IsWeierstrassBounded c m (Z ∩ {v | baseCoords c m v ∈ B'}) B' w₀ R :=
@@ -187,6 +214,7 @@ theorem IsWeierstrassBounded.mono_base {B' : Set (Fin m → ℂ)}
     exact hcyl ▸ hZ.isComplexAnalyticSetIn.inter_open (hB'.preimage (continuous_baseCoords c m)),
     fun q ↦ let ⟨d, hd, a, ha, hr, hv⟩ := hZ.exists_monic q
       ⟨d, hd, a, fun k ↦ (ha k).mono hsub, fun u hu ↦ hr u (hsub hu), fun v h ↦ hv v h.1⟩⟩
+
 theorem IsWeierstrassBounded.inter_eq_zero_base (hZ : IsWeierstrassBounded c m Z B w₀ R)
     {Δ : (Fin m → ℂ) → ℂ} (hΔ : AnalyticOnNhd ℂ Δ B) :
     IsWeierstrassBounded c m (Z ∩ {v | Δ (baseCoords c m v) = 0}) B w₀ R :=
@@ -197,6 +225,7 @@ theorem IsWeierstrassBounded.inter_eq_zero_base (hZ : IsWeierstrassBounded c m Z
           ((hΔ _ hv.1).comp_of_eq (analyticAt_baseCoords c m v) rfl))⟩,
     fun q ↦ let ⟨d, hd, a, ha, hr, hv⟩ := hZ.exists_monic q
       ⟨d, hd, a, ha, hr, fun v h ↦ hv v h.1⟩⟩
+
 theorem IsWeierstrassBounded.isClosedIn_image_baseCoords (hZ : IsWeierstrassBounded c m Z B w₀ R) :
     closure (baseCoords c m '' Z) ∩ B = baseCoords c m '' Z := by
   refine Subset.antisymm (fun u ⟨hucl, huB⟩ ↦ ?_)
@@ -213,6 +242,7 @@ theorem IsWeierstrassBounded.isClosedIn_image_baseCoords (hZ : IsWeierstrassBoun
   obtain ⟨_, hV, z, hzZ, rfl⟩ := mem_closure_iff.1 hucl V_base hV_open (huV (mem_singleton u))
   exact (hUV (mk_mem_prod (hKU fun q _ ↦ hZ.fiberCoords_mem_closedBall hzZ q) hV)).2
     (by simpa only [← splitCoords_apply, ContinuousLinearEquiv.symm_apply_apply] using hzZ)
+
 theorem IsWeierstrassBounded.finite_fiber (hZ : IsWeierstrassBounded c m Z B w₀ R)
     (u : Fin m → ℂ) : {w : Fin c → ℂ | (splitCoords c m).symm (w, u) ∈ Z}.Finite := by
   choose d _ a _ _ hvan using hZ.exists_monic
@@ -226,9 +256,12 @@ end BoundedAPI
 def piRoots : ∀ {c : ℕ}, (Fin c → Multiset ℂ) → Multiset (Fin c → ℂ)
   | 0, _ => {0}
   | _ + 1, m => (m 0).bind fun t ↦ (piRoots (m ∘ Fin.succ)).map (Fin.cons t)
+
 @[simp] theorem piRoots_zero (m : Fin 0 → Multiset ℂ) : piRoots m = {0} := by rfl
+
 @[simp] theorem piRoots_succ {c : ℕ} (m : Fin (c + 1) → Multiset ℂ) :
     piRoots m = (m 0).bind fun t ↦ (piRoots (m ∘ Fin.succ)).map (Fin.cons t) := by rfl
+
 @[simp] theorem mem_piRoots_iff {c : ℕ} {m : Fin c → Multiset ℂ} {α : Fin c → ℂ} :
     α ∈ piRoots m ↔ ∀ q, α q ∈ m q := by
   induction c with
@@ -236,11 +269,13 @@ def piRoots : ∀ {c : ℕ}, (Fin c → Multiset ℂ) → Multiset (Fin c → �
   | succ c ih =>
     simp only [piRoots_succ, Multiset.mem_bind, Multiset.mem_map, ih, Fin.forall_fin_succ]
     exact ⟨fun ⟨_, ht, _, hβ, h⟩ ↦ h ▸ ⟨ht, hβ⟩, fun h ↦ ⟨_, h.1, _, h.2, Fin.cons_self_tail α⟩⟩
+
 @[simp] theorem card_piRoots {c : ℕ} (m : Fin c → Multiset ℂ) :
     (piRoots m).card = ∏ q, (m q).card := by
   induction c with
   | zero => simp
   | succ c ih => rw [piRoots_succ, Multiset.card_bind, Fin.prod_univ_succ]; simp [comp_def, ih]
+
 private theorem analyticAt_derivative_eval_monicOfCoeff {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℂ V] {d : ℕ} {a : Fin d → V → ℂ} {v₀ : V} (ha : ∀ k, AnalyticAt ℂ (a k) v₀)
     (ζ₀ : ℂ) : AnalyticAt ℂ
@@ -253,6 +288,7 @@ private theorem analyticAt_derivative_eval_monicOfCoeff {V : Type*} [NormedAddCo
     simp [eval_finsetSum, derivative_X_pow]]
   exact (analyticAt_const.mul (analyticAt_snd.pow _)).add (Finset.univ.analyticAt_fun_sum fun k _ ↦
     ((ha k).comp_of_eq analyticAt_fst rfl).mul (analyticAt_const.mul (analyticAt_snd.pow _)))
+
 private theorem analyticAt_sum_map_roots_filter {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
     [FiniteDimensional ℂ V] {d : ℕ} {a : Fin d → V → ℂ} {w : ℂ} {r : ℝ}
     (hr : 0 < r) {v₀ : V} {g : V × ℂ → ℂ}
@@ -284,6 +320,7 @@ private theorem analyticAt_sum_map_roots_filter {V : Type*} [NormedAddCommGroup 
     fun z hz hzs ↦ hPv z hzs ((mem_roots (monic_monicOfCoeff _).ne_zero).1 hz)
   change (2 * ↑π * I)⁻¹ * ∮ ζ in C(w, r), g (v, ζ) * ((P v).derivative.eval ζ / (P v).eval ζ) = _
   rw [hci, inv_mul_cancel_left₀ two_pi_I_ne_zero]
+
 /-- Analyticity of sums over filtered multiset root products `piRoots`. -/
 theorem analyticAt_sum_map_piRoots_filter {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
     [FiniteDimensional ℂ V] {c : ℕ} {d : Fin c → ℕ} {a : ∀ q, Fin (d q) → V → ℂ}
@@ -333,6 +370,7 @@ theorem analyticAt_esymm_map_piRoots_filter (hr : ∀ q, 0 < r q) {v₀ : V}
   exact analyticAt_esymm_of_forall_analyticAt_sum_map_pow k fun j _ _ ↦ by
     simpa only [Multiset.map_map, comp_def] using
       analyticAt_sum_map_piRoots_filter hr ha hsphere fun α hα ↦ (hG α hα).fun_pow j
+
 theorem eventually_card_piRoots_filter_eq (hr : ∀ q, 0 < r q) {v₀ : V}
     (ha : ∀ q k, AnalyticAt ℂ (a q k) v₀)
     (hsphere : ∀ q, ∀ ζ ∈ sphere (w q) (r q), (monicOfCoeff fun k ↦ a q k v₀).eval ζ ≠ 0) :
@@ -354,6 +392,7 @@ theorem eventually_card_piRoots_filter_eq (hr : ∀ q, 0 < r q) {v₀ : V}
   rw [mem_preimage, mem_ball, Real.dist_eq] at hv
   have hlt : |((M v).card : ℤ) - (M v₀).card| < 1 := by exact_mod_cast hv
   change (M v).card = (M v₀).card; rw [abs_lt] at hlt; omega
+
 theorem analyticAt_prod_map_piRoots_filter (hr : ∀ q, 0 < r q) {v₀ : V}
     {G : V × (Fin c → ℂ) → ℂ} (ha : ∀ q k, AnalyticAt ℂ (a q k) v₀)
     (hsphere : ∀ q, ∀ ζ ∈ sphere (w q) (r q), (monicOfCoeff fun k ↦ a q k v₀).eval ζ ≠ 0)
@@ -379,6 +418,7 @@ private theorem poly_eq_zero_iff_forall_eval_fin {P : ℂ[X]} {D : ℕ} (hdeg : 
     ∘ fun h m _ ↦ h m⟩
   rw [Finset.card_univ, Fintype.card_fin]
   exact degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.2 (Nat.lt_succ_of_le hdeg))
+
 /-- Bounded Weierstrass Remmert projection: `baseCoords c m '' Z` is complex-analytic in `B`. -/
 theorem IsWeierstrassBounded.isComplexAnalyticSetIn_image_baseCoords
     {c m : ℕ} {Z : Set (Fin (c + m) → ℂ)} {B : Set (Fin m → ℂ)} {w₀ : Fin c → ℂ} {R : Fin c → ℝ}
@@ -497,6 +537,7 @@ private noncomputable def prodSwapSplitEquiv (m' : ℕ) :
     (fun ⟨_, _⟩ ↦ rfl)
     (fun ⟨_, _⟩ ↦ Prod.ext (funext fun j ↦ by rw [Fin.eq_zero j]; rfl) rfl)).trans
     (splitCoords 1 m').symm
+
 private theorem cylinder_liftBaseEquiv_eq {c m' : ℕ} {B : Set (Fin (m' + 1) → ℂ)}
     {w₀ : Fin c → ℂ} {R : Fin c → ℝ} {L_base : (Fin (1 + m') → ℂ) ≃L[ℂ] (Fin (m' + 1) → ℂ)}
     {B' : Set (Fin m' → ℂ)} {t₀ : ℂ} {r₀ : ℝ}
@@ -521,6 +562,7 @@ private theorem cylinder_liftBaseEquiv_eq {c m' : ℕ} {B : Set (Fin (m' + 1) �
     refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) k
     · simp only [fiberCoords_liftBaseEquiv_symm_castAdd, Fin.addCases_left]; exact hvf i
     · simp only [fiberCoords_liftBaseEquiv_symm_natAdd, hq_eq, Fin.addCases_right]; exact hqt j
+
 /-- Weierstrass dimension-reduction step at `u₀ ∈ B \ interior (baseCoords c (m' + 1) '' Z)`. -/
 theorem IsWeierstrassBounded.exists_step_of_notMem_interior
     {c m' : ℕ} {Z : Set (Fin (c + (m' + 1)) → ℂ)} {B : Set (Fin (m' + 1) → ℂ)}

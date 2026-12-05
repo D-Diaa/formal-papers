@@ -106,48 +106,62 @@ include hM
 /-- Converse is monotone in any `IsBooleanMonoidConv`. -/
 theorem conv_mono {x y : A} (h : x ≤ y) : conv x ≤ conv y :=
   sup_eq_right.mp (by rw [← hM.conv_sup, sup_eq_right.mpr h])
+
 /-- Converse is self-adjoint with respect to the Boolean order. -/
 theorem conv_le_iff {x y : A} : conv x ≤ y ↔ x ≤ conv y :=
   ⟨fun h => by simpa [hM.conv_involutive] using conv_mono hM h,
    fun h => by simpa [hM.conv_involutive] using conv_mono hM h⟩
+
 /-- Converse preserves and reflects the Boolean order. -/
 theorem conv_le_conv_iff {x y : A} : conv x ≤ conv y ↔ x ≤ y :=
   (conv_le_iff hM).trans (by rw [hM.conv_involutive])
+
 /-- Converse is injective. -/
 theorem conv_inj {x y : A} (h : conv x = conv y) : x = y := by
   simpa [hM.conv_involutive] using congrArg conv h
+
 /-- Converse preserves the bottom element `⊥`. -/
 theorem conv_bot : conv (⊥ : A) = ⊥ := le_bot_iff.mp ((conv_le_iff hM).mpr bot_le)
+
 /-- Converse vanishes if and only if its argument vanishes. -/
 theorem conv_eq_bot_iff {x : A} : conv x = ⊥ ↔ x = ⊥ :=
   ⟨fun h => conv_inj hM (h.trans (conv_bot hM).symm), fun h => h ▸ conv_bot hM⟩
+
 /-- Converse preserves the top element `⊤`. -/
 theorem conv_top : conv (⊤ : A) = ⊤ := top_le_iff.mp ((conv_le_iff hM).mp le_top)
+
 /-- Converse distributes over binary meets. -/
 theorem conv_inf (x y : A) : conv (x ⊓ y) = conv x ⊓ conv y :=
   le_antisymm (le_inf (conv_mono hM inf_le_left) (conv_mono hM inf_le_right))
     ((conv_le_iff hM).mp (le_inf ((conv_le_iff hM).mpr inf_le_left)
       ((conv_le_iff hM).mpr inf_le_right)))
+
 /-- Converse commutes with Boolean complementation. -/
 theorem conv_compl (x : A) : conv xᶜ = (conv x)ᶜ :=
   IsCompl.eq_compl
     ⟨disjoint_iff.mpr (by rw [← conv_inf hM, compl_inf_eq_bot, conv_bot hM]),
      codisjoint_iff.mpr (by rw [← hM.conv_sup, compl_sup_eq_top, conv_top hM])⟩
+
 /-- Converse distributes over set difference. -/
 theorem conv_sdiff (x y : A) : conv (x \ y) = conv x \ conv y := by
   rw [sdiff_eq, sdiff_eq, conv_inf hM, conv_compl hM]
+
 /-- Converse fixes the relational identity element. -/
 theorem conv_id : conv relId = relId := by
   simpa [hM.comp_id_right, hM.conv_involutive] using (hM.conv_comp (conv relId) relId).symm
+
 /-- Composition is monotone in its left argument. -/
 theorem comp_mono_left {x₁ x₂ : A} (y : A) (hx : x₁ ≤ x₂) : comp x₁ y ≤ comp x₂ y :=
   sup_eq_right.mp (by rw [← hM.comp_sup_left, sup_eq_right.mpr hx])
+
 /-- Composition is monotone in its right argument. -/
 theorem comp_mono_right (x : A) {y₁ y₂ : A} (hy : y₁ ≤ y₂) : comp x y₁ ≤ comp x y₂ :=
   sup_eq_right.mp (by rw [← hM.comp_sup_right, sup_eq_right.mpr hy])
+
 /-- Composition is monotone in both arguments. -/
 theorem comp_mono {x₁ x₂ y₁ y₂ : A} (hx : x₁ ≤ x₂) (hy : y₁ ≤ y₂) : comp x₁ y₁ ≤ comp x₂ y₂ :=
   (comp_mono_left hM y₁ hx).trans (comp_mono_right hM x₂ hy)
+
 /-- Converse preserves the `IsAtom` predicate. -/
 theorem isAtom_conv_iff {a : A} : IsAtom (conv a) ↔ IsAtom a := by
   refine ⟨fun ha => ⟨fun h => ha.1 (h ▸ conv_bot hM), fun b hb => ?_⟩,
@@ -297,23 +311,30 @@ variable {A : Type u} [BooleanAlgebra A]
 
 /-- Domain projection `relDom comp conv relId x = relId ⊓ comp x (conv x)`. -/
 def relDom (comp : A → A → A) (conv : A → A) (relId : A) (x : A) : A := relId ⊓ comp x (conv x)
+
 /-- Codomain projection `relCod comp conv relId x = relId ⊓ comp (conv x) x`. -/
 def relCod (comp : A → A → A) (conv : A → A) (relId : A) (x : A) : A := relId ⊓ comp (conv x) x
+
 /-- Unapplied definitional identity for `relDom`. -/
 theorem relDom_def (comp : A → A → A) (conv : A → A) (relId : A) :
     relDom comp conv relId = fun x => relId ⊓ comp x (conv x) := by rfl
+
 /-- Unapplied definitional identity for `relCod`. -/
 theorem relCod_def (comp : A → A → A) (conv : A → A) (relId : A) :
     relCod comp conv relId = fun x => relId ⊓ comp (conv x) x := by rfl
+
 /-- Applied evaluation lemma for `relDom`. -/
 @[simp] theorem relDom_apply (comp : A → A → A) (conv : A → A) (relId : A) (x : A) :
     relDom comp conv relId x = relId ⊓ comp x (conv x) := by rfl
+
 /-- Applied evaluation lemma for `relCod`. -/
 @[simp] theorem relCod_apply (comp : A → A → A) (conv : A → A) (relId : A) (x : A) :
     relCod comp conv relId x = relId ⊓ comp (conv x) x := by rfl
+
 /-- The domain projection is a subidentity element. -/
 theorem relDom_le_id (comp : A → A → A) (conv : A → A) (relId : A) (x : A) :
     relDom comp conv relId x ≤ relId := inf_le_left
+
 /-- The codomain projection is a subidentity element. -/
 theorem relCod_le_id (comp : A → A → A) (conv : A → A) (relId : A) (x : A) :
     relCod comp conv relId x ≤ relId := inf_le_left
@@ -387,35 +408,45 @@ theorem comp_eq_inf_of_le_id {e f : A} (he : e ≤ relId) (hf : f ≤ relId) : c
 /-- Subidentity elements are idempotent under composition. -/
 theorem comp_self_of_le_id {e : A} (he : e ≤ relId) : comp e e = e := by
   rw [comp_eq_inf_of_le_id hR he he, inf_idem]
+
 /-- Subidentity elements commute under composition. -/
 theorem comp_comm_of_le_id {e f : A} (he : e ≤ relId) (hf : f ≤ relId) : comp e f = comp f e := by
   rw [comp_eq_inf_of_le_id hR he hf, comp_eq_inf_of_le_id hR hf he, inf_comm]
+
 /-- Domain of `⊥` is `⊥`. -/
 theorem relDom_bot : relDom comp conv relId (⊥ : A) = ⊥ := by
   rw [relDom_apply, hR.comp_bot_left, inf_bot_eq]
+
 /-- Codomain of `⊥` is `⊥`. -/
 theorem relCod_bot : relCod comp conv relId (⊥ : A) = ⊥ := by
   rw [relCod_apply, hR.comp_bot_right, inf_bot_eq]
+
 /-- Domain of `relId` is `relId`. -/
 theorem relDom_id : relDom comp conv relId relId = relId := by
   rw [relDom_apply, conv_id hR.toIsBooleanMonoidConv, hR.comp_id_left, inf_idem]
+
 /-- Codomain of `relId` is `relId`. -/
 theorem relCod_id : relCod comp conv relId relId = relId := by
   rw [relCod_apply, conv_id hR.toIsBooleanMonoidConv, hR.comp_id_left, inf_idem]
+
 /-- Domain of a converse is the codomain. -/
 theorem relDom_conv (x : A) : relDom comp conv relId (conv x) = relCod comp conv relId x := by
   rw [relDom_apply, relCod_apply, hR.conv_involutive]
+
 /-- Codomain of a converse is the domain. -/
 theorem relCod_conv (x : A) : relCod comp conv relId (conv x) = relDom comp conv relId x := by
   rw [relCod_apply, relDom_apply, hR.conv_involutive]
+
 /-- Domain projection is monotone. -/
 theorem relDom_mono {x y : A} (h : x ≤ y) : relDom comp conv relId x ≤ relDom comp conv relId y :=
   inf_le_inf_left relId
     (comp_mono hR.toIsBooleanMonoidConv h (conv_mono hR.toIsBooleanMonoidConv h))
+
 /-- Codomain projection is monotone. -/
 theorem relCod_mono {x y : A} (h : x ≤ y) : relCod comp conv relId x ≤ relCod comp conv relId y :=
   inf_le_inf_left relId
     (comp_mono hR.toIsBooleanMonoidConv (conv_mono hR.toIsBooleanMonoidConv h) h)
+
 /-- Composing an element on the left with its domain projection leaves it unchanged. -/
 theorem relDom_comp_self (x : A) : comp (relDom comp conv relId x) x = x := by
   refine le_antisymm ((comp_mono_left hR.toIsBooleanMonoidConv x inf_le_left).trans
@@ -425,17 +456,21 @@ theorem relDom_comp_self (x : A) : comp (relDom comp conv relId x) x = x := by
       dedekind_modular hR relId x x
     _ ≤ comp (relDom comp conv relId x) x :=
       comp_mono_right hR.toIsBooleanMonoidConv _ inf_le_left
+
 /-- Composing an element on the right with its codomain projection leaves it unchanged. -/
 theorem comp_relCod_self (x : A) : comp x (relCod comp conv relId x) = x := by
   apply conv_inj hR.toIsBooleanMonoidConv
   rw [hR.conv_comp, conv_eq_self_of_le_id hR (relCod_le_id comp conv relId x),
     ← relDom_conv hR, relDom_comp_self hR]
+
 /-- Every element satisfies `x ≤ (x ; x˘) ; x`. -/
 theorem le_comp_conv_comp_self (x : A) : x ≤ comp (comp x (conv x)) x :=
   (relDom_comp_self hR x).symm.le.trans (comp_mono_left hR.toIsBooleanMonoidConv x inf_le_right)
+
 /-- Domain vanishes if and only if the element vanishes. -/
 theorem relDom_eq_bot_iff {x : A} : relDom comp conv relId x = ⊥ ↔ x = ⊥ :=
   ⟨fun h => by rw [← relDom_comp_self hR x, h, hR.comp_bot_left], fun h => h ▸ relDom_bot hR⟩
+
 /-- Codomain vanishes if and only if the element vanishes. -/
 theorem relCod_eq_bot_iff {x : A} : relCod comp conv relId x = ⊥ ↔ x = ⊥ :=
   ⟨fun h => by rw [← comp_relCod_self hR x, h, hR.comp_bot_right], fun h => h ▸ relCod_bot hR⟩
@@ -524,9 +559,11 @@ theorem toRelAlg_ops {A : Type u} [BooleanAlgebra A]
 /-- Composition for the 4-element Boolean dual-number monoid `Bool[ε]/(ε²)` on `Bool × Bool`. -/
 def dualBoolComp (x y : Bool × Bool) : Bool × Bool :=
   (x.1 && y.1, (x.1 && y.2) || (x.2 && y.1))
+
 /-- Definitional equation for `dualBoolComp`. -/
 theorem dualBoolComp_def :
     dualBoolComp = fun x y => (x.1 && y.1, (x.1 && y.2) || (x.2 && y.1)) := by rfl
+
 /-- Applied evaluation lemma for `dualBoolComp`. -/
 @[simp] theorem dualBoolComp_apply (x y : Bool × Bool) :
     dualBoolComp x y = (x.1 && y.1, (x.1 && y.2) || (x.2 && y.1)) := by rfl
@@ -608,27 +645,35 @@ variable {A : Type u} [BooleanAlgebra A]
 /-- Point-free univalence (functionality / partial function): `R˘ ; R ≤ 1'`. -/
 def IsUnivalentRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   comp (conv R) R ≤ relId
+
 /-- Point-free totality (seriality): `1' ≤ R ; R˘`. -/
 def IsTotalRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   relId ≤ comp R (conv R)
+
 /-- Point-free injectivity (co-univalence): `R ; R˘ ≤ 1'`. -/
 def IsInjectiveRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   comp R (conv R) ≤ relId
+
 /-- Point-free surjectivity (co-totality): `1' ≤ R˘ ; R`. -/
 def IsSurjectiveRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   relId ≤ comp (conv R) R
+
 /-- Point-free mapping (total function): univalent and total. -/
 def IsMappingRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   IsUnivalentRel comp conv relId R ∧ IsTotalRel comp conv relId R
+
 /-- Point-free bijection: mapping, injective, and surjective. -/
 def IsBijectiveRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   IsMappingRel comp conv relId R ∧ IsInjectiveRel comp conv relId R ∧
   IsSurjectiveRel comp conv relId R
+
 /-- Point-free preorder: reflexive (`1' ≤ R`) and transitive (`R ; R ≤ R`). -/
 def IsPreorderRel (comp : A → A → A) (relId : A) (R : A) : Prop := relId ≤ R ∧ comp R R ≤ R
+
 /-- Point-free equivalence relation: preorder and symmetric (`R˘ ≤ R`). -/
 def IsEquivRel (comp : A → A → A) (conv : A → A) (relId : A) (R : A) : Prop :=
   IsPreorderRel comp relId R ∧ conv R ≤ R
+
 /-- Point-free difunctionality (Riguet's axiom): `(R ; R˘) ; R ≤ R`. -/
 def IsDifunctionalRel (comp : A → A → A) (conv : A → A) (R : A) : Prop :=
   comp (comp R (conv R)) R ≤ R
@@ -636,60 +681,77 @@ def IsDifunctionalRel (comp : A → A → A) (conv : A → A) (R : A) : Prop :=
 /-- Unapplied definition of `IsUnivalentRel`. -/
 theorem isUnivalentRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsUnivalentRel comp conv relId = fun R => comp (conv R) R ≤ relId := by rfl
+
 /-- Characterization lemma for `IsUnivalentRel`. -/
 @[simp] theorem isUnivalentRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsUnivalentRel comp conv relId R ↔ comp (conv R) R ≤ relId := by rfl
+
 /-- Unapplied definition of `IsTotalRel`. -/
 theorem isTotalRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsTotalRel comp conv relId = fun R => relId ≤ comp R (conv R) := by rfl
+
 /-- Characterization lemma for `IsTotalRel`. -/
 @[simp] theorem isTotalRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsTotalRel comp conv relId R ↔ relId ≤ comp R (conv R) := by rfl
+
 /-- Unapplied definition of `IsInjectiveRel`. -/
 theorem isInjectiveRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsInjectiveRel comp conv relId = fun R => comp R (conv R) ≤ relId := by rfl
+
 /-- Characterization lemma for `IsInjectiveRel`. -/
 @[simp] theorem isInjectiveRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsInjectiveRel comp conv relId R ↔ comp R (conv R) ≤ relId := by rfl
+
 /-- Unapplied definition of `IsSurjectiveRel`. -/
 theorem isSurjectiveRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsSurjectiveRel comp conv relId = fun R => relId ≤ comp (conv R) R := by rfl
+
 /-- Characterization lemma for `IsSurjectiveRel`. -/
 @[simp] theorem isSurjectiveRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsSurjectiveRel comp conv relId R ↔ relId ≤ comp (conv R) R := by rfl
+
 /-- Unapplied definition of `IsMappingRel`. -/
 theorem isMappingRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsMappingRel comp conv relId = fun R =>
       IsUnivalentRel comp conv relId R ∧ IsTotalRel comp conv relId R := by rfl
+
 /-- Characterization lemma for `IsMappingRel`. -/
 @[simp] theorem isMappingRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsMappingRel comp conv relId R ↔
       IsUnivalentRel comp conv relId R ∧ IsTotalRel comp conv relId R := by rfl
+
 /-- Unapplied definition of `IsBijectiveRel`. -/
 theorem isBijectiveRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsBijectiveRel comp conv relId = fun R =>
       IsMappingRel comp conv relId R ∧ IsInjectiveRel comp conv relId R ∧
       IsSurjectiveRel comp conv relId R := by rfl
+
 /-- Characterization lemma for `IsBijectiveRel`. -/
 theorem isBijectiveRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsBijectiveRel comp conv relId R ↔
       IsMappingRel comp conv relId R ∧ IsInjectiveRel comp conv relId R ∧
       IsSurjectiveRel comp conv relId R := by rfl
+
 /-- Unapplied definition of `IsPreorderRel`. -/
 theorem isPreorderRel_def (comp : A → A → A) (relId : A) :
     IsPreorderRel comp relId = fun R => relId ≤ R ∧ comp R R ≤ R := by rfl
+
 /-- Characterization lemma for `IsPreorderRel`. -/
 @[simp] theorem isPreorderRel_iff {comp : A → A → A} {relId R : A} :
     IsPreorderRel comp relId R ↔ relId ≤ R ∧ comp R R ≤ R := by rfl
+
 /-- Unapplied definition of `IsEquivRel`. -/
 theorem isEquivRel_def (comp : A → A → A) (conv : A → A) (relId : A) :
     IsEquivRel comp conv relId = fun R => IsPreorderRel comp relId R ∧ conv R ≤ R := by rfl
+
 /-- Characterization lemma for `IsEquivRel`. -/
 @[simp] theorem isEquivRel_iff {comp : A → A → A} {conv : A → A} {relId R : A} :
     IsEquivRel comp conv relId R ↔ IsPreorderRel comp relId R ∧ conv R ≤ R := by rfl
+
 /-- Unapplied definition of `IsDifunctionalRel`. -/
 theorem isDifunctionalRel_def (comp : A → A → A) (conv : A → A) :
     IsDifunctionalRel comp conv = fun R => comp (comp R (conv R)) R ≤ R := by rfl
+
 /-- Characterization lemma for `IsDifunctionalRel`. -/
 @[simp] theorem isDifunctionalRel_iff {comp : A → A → A} {conv : A → A} {R : A} :
     IsDifunctionalRel comp conv R ↔ comp (comp R (conv R)) R ≤ R := by rfl
@@ -706,10 +768,12 @@ include hR
 theorem isInjectiveRel_iff_isUnivalentRel_conv {R : A} :
     IsInjectiveRel comp conv relId R ↔ IsUnivalentRel comp conv relId (conv R) := by
   simp [hR.conv_involutive]
+
 /-- Surjectivity is dual to totality under converse. -/
 theorem isSurjectiveRel_iff_isTotalRel_conv {R : A} :
     IsSurjectiveRel comp conv relId R ↔ IsTotalRel comp conv relId (conv R) := by
   simp [hR.conv_involutive]
+
 /-- Difunctionality is invariant under converse. -/
 theorem isDifunctionalRel_conv_iff {R : A} :
     IsDifunctionalRel comp conv (conv R) ↔ IsDifunctionalRel comp conv R :=
@@ -772,15 +836,18 @@ theorem isBijectiveRel_comp {R S : A}
 theorem isDifunctionalRel_iff_comp_eq {R : A} :
     IsDifunctionalRel comp conv R ↔ comp (comp R (conv R)) R = R :=
   ⟨fun h => le_antisymm h (le_comp_conv_comp_self hR R), fun h => le_of_eq h⟩
+
 /-- Every univalent relation is difunctional. -/
 theorem isDifunctionalRel_of_isUnivalentRel {R : A}
     (hU : IsUnivalentRel comp conv relId R) : IsDifunctionalRel comp conv R := by
   rw [isDifunctionalRel_iff, hR.comp_assoc]
   exact (comp_mono_right hR.toIsBooleanMonoidConv R hU).trans (hR.comp_id_right R).le
+
 /-- Every injective relation is difunctional. -/
 theorem isDifunctionalRel_of_isInjectiveRel {R : A}
     (hI : IsInjectiveRel comp conv relId R) : IsDifunctionalRel comp conv R :=
   (comp_mono_left hR.toIsBooleanMonoidConv R hI).trans (hR.comp_id_left R).le
+
 /-- Every equivalence relation is difunctional. -/
 theorem isDifunctionalRel_of_isEquivRel {R : A}
     (hE : IsEquivRel comp conv relId R) : IsDifunctionalRel comp conv R :=
@@ -1231,31 +1298,42 @@ variable {G : Type u} [Group G]
 
 /-- Complex multiplication on subsets of a group `G`. -/
 def cayleyGroupComp (S T : Set G) : Set G := {z | ∃ x ∈ S, ∃ y ∈ T, x * y = z}
+
 /-- Complex inversion (converse) on subsets of a group `G`. -/
 def cayleyGroupConv (S : Set G) : Set G := {z | z⁻¹ ∈ S}
+
 /-- Identity subset `{1}` in Cayley's group relation algebra `𝒫(G)`. -/
 def cayleyGroupId : Set G := {1}
+
 /-- Cayley's proper representation `Set G → SetRel G G` sending `S ↦ {(x, y) | x⁻¹ * y ∈ S}`. -/
 def cayleyRep (S : Set G) : SetRel G G := {p | p.1⁻¹ * p.2 ∈ S}
+
 /-- Unapplied definition of `cayleyGroupComp`. -/
 theorem cayleyGroupComp_def :
     (cayleyGroupComp : Set G → Set G → Set G) =
       fun S T => {z | ∃ x ∈ S, ∃ y ∈ T, x * y = z} := by rfl
+
 /-- Membership characterization for `cayleyGroupComp`. -/
 @[simp] theorem mem_cayleyGroupComp {S T : Set G} {z : G} :
     z ∈ cayleyGroupComp S T ↔ ∃ x ∈ S, ∃ y ∈ T, x * y = z := by rfl
+
 /-- Unapplied definition of `cayleyGroupConv`. -/
 theorem cayleyGroupConv_def : (cayleyGroupConv : Set G → Set G) = fun S => {z | z⁻¹ ∈ S} := by rfl
+
 /-- Membership characterization for `cayleyGroupConv`. -/
 @[simp] theorem mem_cayleyGroupConv {S : Set G} {z : G} :
     z ∈ cayleyGroupConv S ↔ z⁻¹ ∈ S := by rfl
+
 /-- Unapplied definition of `cayleyGroupId`. -/
 theorem cayleyGroupId_def : (cayleyGroupId : Set G) = {1} := by rfl
+
 /-- Membership characterization for `cayleyGroupId`. -/
 @[simp] theorem mem_cayleyGroupId {z : G} : z ∈ (cayleyGroupId : Set G) ↔ z = 1 :=
   Set.mem_singleton_iff
+
 /-- Unapplied definition of `cayleyRep`. -/
 theorem cayleyRep_def : (cayleyRep : Set G → SetRel G G) = fun S => {p | p.1⁻¹ * p.2 ∈ S} := by rfl
+
 /-- Membership characterization for `cayleyRep`. -/
 @[simp] theorem mem_cayleyRep {S : Set G} {p : G × G} : p ∈ cayleyRep S ↔ p.1⁻¹ * p.2 ∈ S := by rfl
 

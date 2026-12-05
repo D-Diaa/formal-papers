@@ -84,20 +84,26 @@ def IsPsiScaleOn (a b : ℝ) (ψ : ℝ → ℝ) : Prop :=
 
 theorem IsPsiScaleOn.contDiffOn {a b : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ) :
     ContDiffOn ℝ 1 ψ (Icc a b) := hψ.1
+
 theorem IsPsiScaleOn.continuousOn {a b : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ) :
     ContinuousOn ψ (Icc a b) := hψ.1.continuousOn
+
 theorem IsPsiScaleOn.derivWithin_pos {a b t : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Icc a b) : 0 < derivWithin ψ (Icc a b) t := hψ.2 t ht
+
 theorem IsPsiScaleOn.hasDerivWithinAt {a b t : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Icc a b) : HasDerivWithinAt ψ (derivWithin ψ (Icc a b) t) (Icc a b) t :=
   (hψ.contDiffOn.differentiableOn (by norm_num) t ht).hasDerivWithinAt
+
 theorem IsPsiScaleOn.derivWithin_eq_deriv {a b t : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Ioo a b) : derivWithin ψ (Icc a b) t = deriv ψ t :=
   (((hψ.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)).deriv).symm
+
 theorem IsPsiScaleOn.hasDerivAt_on_Ioo {a b t : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Ioo a b) : HasDerivAt ψ (deriv ψ t) t :=
   hψ.derivWithin_eq_deriv ht ▸
     (hψ.hasDerivWithinAt (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+
 theorem IsPsiScaleOn.deriv_pos_on_Ioo {a b t : ℝ} {ψ : ℝ → ℝ} (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Ioo a b) : 0 < deriv ψ t :=
   hψ.derivWithin_eq_deriv ht ▸ hψ.derivWithin_pos (Ioo_subset_Icc_self ht)
@@ -123,8 +129,10 @@ theorem IsPsiScaleOn.of_contDiff {a b : ℝ} (hab : a < b) {ψ : ℝ → ℝ} (h
 
 theorem isPsiScaleOn_id {a b : ℝ} (hab : a < b) : IsPsiScaleOn a b id :=
   IsPsiScaleOn.of_contDiff hab contDiff_id fun _ _ ↦ by simp
+
 theorem exists_isPsiScaleOn {a b : ℝ} (hab : a < b) : ∃ ψ : ℝ → ℝ, IsPsiScaleOn a b ψ :=
   ⟨id, isPsiScaleOn_id hab⟩
+
 theorem not_isPsiScaleOn_const {a b : ℝ} (hab : a < b) (c : ℝ) :
     ¬ IsPsiScaleOn a b (fun _ ↦ c) := fun h ↦ by
   have hpos := h.derivWithin_pos (t := a) ⟨le_rfl, hab.le⟩
@@ -159,15 +167,19 @@ noncomputable def psiInvOn (a b : ℝ) (ψ : ℝ → ℝ) (u : ℝ) : ℝ := Fun
 
 lemma psiInvOn_def (a b : ℝ) (ψ : ℝ → ℝ) (u : ℝ) :
     psiInvOn a b ψ u = Function.invFunOn ψ (Icc a b) u := by rfl
+
 theorem psiInvOn_mem_Icc {a b u : ℝ} {ψ : ℝ → ℝ} (hab : a ≤ b) (hψ : IsPsiScaleOn a b ψ)
     (hu : u ∈ Icc (ψ a) (ψ b)) : psiInvOn a b ψ u ∈ Icc a b :=
   (bijOn_Icc_psi hab hψ).surjOn.mapsTo_invFunOn hu
+
 @[simp] theorem psiInvOn_apply_self {a b t : ℝ} {ψ : ℝ → ℝ} (hab : a ≤ b) (hψ : IsPsiScaleOn a b ψ)
     (ht : t ∈ Icc a b) : psiInvOn a b ψ (ψ t) = t :=
   (hψ.strictMonoOn hab).injOn.leftInvOn_invFunOn ht
+
 theorem apply_psiInvOn {a b u : ℝ} {ψ : ℝ → ℝ} (hab : a ≤ b) (hψ : IsPsiScaleOn a b ψ)
     (hu : u ∈ Icc (ψ a) (ψ b)) : ψ (psiInvOn a b ψ u) = u :=
   (bijOn_Icc_psi hab hψ).surjOn.rightInvOn_invFunOn hu
+
 @[simp] theorem psiInvOn_id {a b u : ℝ} (hu : u ∈ Icc a b) : psiInvOn a b id u = u :=
   Function.invFunOn_eq (f := id) ⟨u, hu, rfl⟩
 
@@ -245,10 +257,12 @@ lemma unitalPsiRiemannLiouvilleIntegral_def (μ a : ℝ) (ψ : ℝ → ℝ) (f :
 @[simp, grind =] theorem unitalPsiRiemannLiouvilleIntegral_zero_order (a : ℝ) (ψ : ℝ → ℝ)
     (f : ℝ → E) (x : ℝ) : unitalPsiRiemannLiouvilleIntegral 0 a ψ f x = f x := by
   classical simp [unitalPsiRiemannLiouvilleIntegral_def]
+
 theorem unitalPsiRiemannLiouvilleIntegral_of_ne_zero {μ : ℝ} (hμ : μ ≠ 0) (a : ℝ) (ψ : ℝ → ℝ)
     (f : ℝ → E) (x : ℝ) :
     unitalPsiRiemannLiouvilleIntegral μ a ψ f x = psiRiemannLiouvilleIntegral μ a ψ f x := by
   classical simp [unitalPsiRiemannLiouvilleIntegral_def, hμ]
+
 theorem unitalPsiRiemannLiouvilleIntegral_of_pos {μ : ℝ} (hμ : 0 < μ) (a : ℝ) (ψ : ℝ → ℝ)
     (f : ℝ → E) (x : ℝ) :
     unitalPsiRiemannLiouvilleIntegral μ a ψ f x = psiRiemannLiouvilleIntegral μ a ψ f x :=
@@ -257,22 +271,27 @@ theorem unitalPsiRiemannLiouvilleIntegral_of_pos {μ : ℝ} (hμ : 0 < μ) (a : 
 theorem psiRiemannLiouvilleIntegrable_of_le {μ a x : ℝ} (h : x ≤ a) (ψ : ℝ → ℝ) (f : ℝ → E) :
     PsiRiemannLiouvilleIntegrable μ a ψ f x := by
   rw [psiRiemannLiouvilleIntegrable_iff, Ioo_eq_empty_of_le h]; exact integrableOn_empty
+
 theorem psiRiemannLiouvilleIntegrable_zero (μ a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     PsiRiemannLiouvilleIntegrable μ a ψ (0 : ℝ → E) x := by simp [psiRiemannLiouvilleIntegrable_iff]
+
 theorem PsiRiemannLiouvilleIntegrable.neg {μ a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) :
     PsiRiemannLiouvilleIntegrable μ a ψ (-f) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf ⊢; simp_rw [Pi.neg_apply, smul_neg]; exact hf.neg
+
 theorem PsiRiemannLiouvilleIntegrable.smul {μ a x : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E} (c : ℝ)
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) :
     PsiRiemannLiouvilleIntegrable μ a ψ (c • f) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf ⊢
   simp_rw [Pi.smul_apply, smul_comm _ c]; exact hf.smul c
+
 theorem PsiRiemannLiouvilleIntegrable.add {μ a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) (hg : PsiRiemannLiouvilleIntegrable μ a ψ g x) :
     PsiRiemannLiouvilleIntegrable μ a ψ (f + g) x := by
   rw [psiRiemannLiouvilleIntegrable_iff] at hf hg ⊢
   simp_rw [Pi.add_apply, smul_add]; exact hf.add hg
+
 theorem PsiRiemannLiouvilleIntegrable.sub {μ a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) (hg : PsiRiemannLiouvilleIntegrable μ a ψ g x) :
     PsiRiemannLiouvilleIntegrable μ a ψ (f - g) x := by
@@ -283,26 +302,33 @@ theorem psiRiemannLiouvilleIntegral_congr {μ a x : ℝ} {ψ : ℝ → ℝ} {f g
     (h : EqOn f g (Ioo a x)) :
     psiRiemannLiouvilleIntegral μ a ψ f x = psiRiemannLiouvilleIntegral μ a ψ g x :=
   setIntegral_congr_fun measurableSet_Ioo fun _ ht ↦ by rw [h ht]
+
 @[grind =] theorem psiRiemannLiouvilleIntegral_of_le {μ a x : ℝ} (h : x ≤ a) (ψ : ℝ → ℝ)
     (f : ℝ → E) : psiRiemannLiouvilleIntegral μ a ψ f x = 0 := by
   rw [psiRiemannLiouvilleIntegral_def, Ioo_eq_empty_of_le h, setIntegral_empty]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_same (μ a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiRiemannLiouvilleIntegral μ a ψ f a = 0 := psiRiemannLiouvilleIntegral_of_le le_rfl ψ f
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_zero (μ a : ℝ) (ψ : ℝ → ℝ) (x : ℝ) :
     psiRiemannLiouvilleIntegral μ a ψ (0 : ℝ → E) x = 0 := by simp [psiRiemannLiouvilleIntegral_def]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_neg (μ a : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E)
     (x : ℝ) : psiRiemannLiouvilleIntegral μ a ψ (-f) x = -psiRiemannLiouvilleIntegral μ a ψ f x :=
   by simp [psiRiemannLiouvilleIntegral_def, integral_neg]
+
 @[simp, grind =] theorem psiRiemannLiouvilleIntegral_const_smul (μ a c : ℝ) (ψ : ℝ → ℝ)
     (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleIntegral μ a ψ (c • f) x = c • psiRiemannLiouvilleIntegral μ a ψ f x := by
   rw [psiRiemannLiouvilleIntegral_def, psiRiemannLiouvilleIntegral_def, ← integral_smul]
   exact setIntegral_congr_fun measurableSet_Ioo fun t _ ↦ smul_comm _ c (f t)
+
 theorem psiRiemannLiouvilleIntegral_add {μ a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) (hg : PsiRiemannLiouvilleIntegrable μ a ψ g x) :
     psiRiemannLiouvilleIntegral μ a ψ (f + g) x =
       psiRiemannLiouvilleIntegral μ a ψ f x + psiRiemannLiouvilleIntegral μ a ψ g x := by
   simp only [psiRiemannLiouvilleIntegral_def, Pi.add_apply, smul_add]; exact integral_add hf hg
+
 theorem psiRiemannLiouvilleIntegral_sub {μ a x : ℝ} {ψ : ℝ → ℝ} {f g : ℝ → E}
     (hf : PsiRiemannLiouvilleIntegrable μ a ψ f x) (hg : PsiRiemannLiouvilleIntegrable μ a ψ g x) :
     psiRiemannLiouvilleIntegral μ a ψ (f - g) x =
@@ -321,9 +347,11 @@ theorem psiRiemannLiouvilleIntegral_eq_inv_gamma_smul_intervalIntegral
 @[simp] theorem psiRiemannLiouvilleIntegral_id (μ a : ℝ) (f : ℝ → E) (x : ℝ) :
     psiRiemannLiouvilleIntegral μ a id f x = riemannLiouvilleIntegral μ a f x := by
   simp [psiRiemannLiouvilleIntegral_def, riemannLiouvilleIntegral_def]
+
 theorem psiRiemannLiouvilleIntegrable_id_iff {μ a : ℝ} {f : ℝ → E} {x : ℝ} :
     PsiRiemannLiouvilleIntegrable μ a id f x ↔ RiemannLiouvilleIntegrable μ a f x := by
   simp [psiRiemannLiouvilleIntegrable_iff, riemannLiouvilleIntegrable_iff]
+
 @[simp] theorem unitalPsiRiemannLiouvilleIntegral_id (μ a : ℝ) (f : ℝ → E) (x : ℝ) :
     unitalPsiRiemannLiouvilleIntegral μ a id f x = unitalRiemannLiouvilleIntegral μ a f x := by
   by_cases hμ : μ = 0
@@ -433,9 +461,11 @@ noncomputable def psiWeightedContinuousNorm (γ a b : ℝ) (ψ : ℝ → ℝ) (f
 lemma psiWeightedContinuousNorm_def (γ a b : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiWeightedContinuousNorm γ a b ψ f =
       sSup ((fun x ↦ ‖(ψ x - ψ a) ^ γ • f x‖) '' Ioc a b) := by rfl
+
 theorem memPsiWeightedContinuousOn_id_iff {γ a b : ℝ} {f : ℝ → E} :
     MemPsiWeightedContinuousOn γ a b id f ↔ MemWeightedContinuousOn γ a b f := by
   simp [memPsiWeightedContinuousOn_iff, memWeightedContinuousOn_iff]
+
 @[simp] theorem psiWeightedContinuousNorm_id (γ a b : ℝ) (f : ℝ → E) :
     psiWeightedContinuousNorm γ a b id f = weightedContinuousNorm γ a b f := by
   simp [psiWeightedContinuousNorm_def, weightedContinuousNorm_def]
@@ -472,33 +502,40 @@ theorem MemPsiWeightedContinuousOn.congr {γ a b : ℝ} {ψ : ℝ → ℝ} {f₁
     (hf : MemPsiWeightedContinuousOn γ a b ψ f₁) (h : EqOn f₁ f₂ (Ioc a b)) :
     MemPsiWeightedContinuousOn γ a b ψ f₂ :=
   let ⟨g, hg, hfg⟩ := hf; ⟨g, hg, fun x hx ↦ by rw [hfg x hx, h hx]⟩
+
 theorem MemPsiWeightedContinuousOn.zero_fun (γ a b : ℝ) (ψ : ℝ → ℝ) :
     MemPsiWeightedContinuousOn γ a b ψ (fun _ ↦ (0 : E)) :=
   ⟨fun _ ↦ 0, continuousOn_const, fun _ _ ↦ by simp⟩
+
 theorem MemPsiWeightedContinuousOn.of_continuousOn {γ a b : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E}
     (hγ : 0 ≤ γ) (hψ : IsPsiScaleOn a b ψ) (hf : ContinuousOn f (Icc a b)) :
     MemPsiWeightedContinuousOn γ a b ψ f :=
   ⟨fun x ↦ (ψ x - ψ a) ^ γ • f x,
     ((hψ.continuousOn.sub continuousOn_const).rpow_const fun _ _ ↦ Or.inr hγ).smul hf,
     fun _ _ ↦ rfl⟩
+
 theorem MemPsiWeightedContinuousOn.const {γ a b : ℝ} {ψ : ℝ → ℝ} (hγ : 0 ≤ γ)
     (hψ : IsPsiScaleOn a b ψ) (c : E) : MemPsiWeightedContinuousOn γ a b ψ (fun _ ↦ c) :=
   MemPsiWeightedContinuousOn.of_continuousOn hγ hψ continuousOn_const
+
 theorem MemPsiWeightedContinuousOn.add {γ a b : ℝ} {ψ : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : MemPsiWeightedContinuousOn γ a b ψ f₁) (hf₂ : MemPsiWeightedContinuousOn γ a b ψ f₂) :
     MemPsiWeightedContinuousOn γ a b ψ (fun x ↦ f₁ x + f₂ x) :=
   let ⟨g₁, hg₁, h₁⟩ := hf₁; let ⟨g₂, hg₂, h₂⟩ := hf₂
   ⟨fun x ↦ g₁ x + g₂ x, hg₁.add hg₂, fun x hx ↦ by dsimp only; rw [h₁ x hx, h₂ x hx, smul_add]⟩
+
 theorem MemPsiWeightedContinuousOn.sub {γ a b : ℝ} {ψ : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (hf₁ : MemPsiWeightedContinuousOn γ a b ψ f₁) (hf₂ : MemPsiWeightedContinuousOn γ a b ψ f₂) :
     MemPsiWeightedContinuousOn γ a b ψ (fun x ↦ f₁ x - f₂ x) :=
   let ⟨g₁, hg₁, h₁⟩ := hf₁; let ⟨g₂, hg₂, h₂⟩ := hf₂
   ⟨fun x ↦ g₁ x - g₂ x, hg₁.sub hg₂, fun x hx ↦ by dsimp only; rw [h₁ x hx, h₂ x hx, smul_sub]⟩
+
 theorem MemPsiWeightedContinuousOn.neg {γ a b : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E}
     (hf : MemPsiWeightedContinuousOn γ a b ψ f) :
     MemPsiWeightedContinuousOn γ a b ψ (fun x ↦ -f x) :=
   let ⟨g, hg, hfg⟩ := hf
   ⟨fun x ↦ -g x, hg.neg, fun x hx ↦ by dsimp only; rw [hfg x hx, smul_neg]⟩
+
 theorem MemPsiWeightedContinuousOn.smul {γ a b : ℝ} {ψ : ℝ → ℝ} {f : ℝ → E}
     (hf : MemPsiWeightedContinuousOn γ a b ψ f) (c : ℝ) :
     MemPsiWeightedContinuousOn γ a b ψ (fun x ↦ c • f x) :=
@@ -533,14 +570,17 @@ theorem memPsiWeightedContinuousOn_sub_rpow_smul {γ δ a b : ℝ} {ψ : ℝ →
 theorem psiWeightedContinuousNorm_nonneg (γ a b : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     0 ≤ psiWeightedContinuousNorm γ a b ψ f :=
   Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ norm_nonneg _
+
 theorem psiWeightedContinuousNorm_of_le {γ a b : ℝ} (hba : b ≤ a) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiWeightedContinuousNorm γ a b ψ f = 0 := by
   rw [psiWeightedContinuousNorm_def, Ioc_eq_empty_of_le hba, image_empty, Real.sSup_empty]
+
 theorem psiWeightedContinuousNorm_congr {γ a b : ℝ} {ψ : ℝ → ℝ} {f₁ f₂ : ℝ → E}
     (h : EqOn f₁ f₂ (Ioc a b)) :
     psiWeightedContinuousNorm γ a b ψ f₁ = psiWeightedContinuousNorm γ a b ψ f₂ := by
   rw [psiWeightedContinuousNorm_def, psiWeightedContinuousNorm_def]
   exact congrArg sSup (image_congr fun _ hx ↦ by rw [h hx])
+
 @[simp] theorem psiWeightedContinuousNorm_zero_fun (γ a b : ℝ) (ψ : ℝ → ℝ) :
     psiWeightedContinuousNorm γ a b ψ (fun _ ↦ (0 : E)) = 0 := by
   rcases le_or_gt b a with hba | hab
@@ -550,9 +590,11 @@ theorem psiWeightedContinuousNorm_congr {γ a b : ℝ} {ψ : ℝ → ℝ} {f₁ 
       ext r; simp only [smul_zero, norm_zero, mem_image, mem_singleton_iff]
       exact ⟨fun ⟨_, _, hr⟩ ↦ hr.symm, fun hr ↦ ⟨b, ⟨hab, le_rfl⟩, hr.symm⟩⟩
     rw [himg, csSup_singleton]
+
 @[simp] theorem psiWeightedContinuousNorm_neg (γ a b : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiWeightedContinuousNorm γ a b ψ (-f) = psiWeightedContinuousNorm γ a b ψ f := by
   simp [psiWeightedContinuousNorm_def]
+
 theorem psiWeightedContinuousNorm_smul (γ a b c : ℝ) (ψ : ℝ → ℝ) (f : ℝ → E) :
     psiWeightedContinuousNorm γ a b ψ (fun x ↦ c • f x) =
       |c| * psiWeightedContinuousNorm γ a b ψ f := by
@@ -671,32 +713,42 @@ theorem apply_of_notMem_Ioc (f : PsiWeightedContinuousMap γ a b ψ E) {t : ℝ}
 
 /-- Zero element of `PsiWeightedContinuousMap`. -/
 instance instZero : Zero (PsiWeightedContinuousMap γ a b ψ E) := ⟨⟨0⟩⟩
+
 /-- Addition on `PsiWeightedContinuousMap`. -/
 instance instAdd : Add (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun f g ↦ ⟨f.weightedProfile + g.weightedProfile⟩⟩
+
 /-- Negation on `PsiWeightedContinuousMap`. -/
 instance instNeg : Neg (PsiWeightedContinuousMap γ a b ψ E) := ⟨fun f ↦ ⟨-f.weightedProfile⟩⟩
+
 /-- Subtraction on `PsiWeightedContinuousMap`. -/
 instance instSub : Sub (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun f g ↦ ⟨f.weightedProfile - g.weightedProfile⟩⟩
+
 /-- Natural scalar action on `PsiWeightedContinuousMap`. -/
 instance instSMulNat : SMul ℕ (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun n f ↦ ⟨n • f.weightedProfile⟩⟩
+
 /-- Integer scalar action on `PsiWeightedContinuousMap`. -/
 instance instSMulInt : SMul ℤ (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun n f ↦ ⟨n • f.weightedProfile⟩⟩
+
 /-- Real scalar multiplication on `PsiWeightedContinuousMap`. -/
 instance instSMulReal : SMul ℝ (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun c f ↦ ⟨c • f.weightedProfile⟩⟩
 
 @[simp] theorem zero_weightedProfile :
     (0 : PsiWeightedContinuousMap γ a b ψ E).weightedProfile = 0 := by rfl
+
 @[simp] theorem add_weightedProfile (f g : PsiWeightedContinuousMap γ a b ψ E) :
     (f + g).weightedProfile = f.weightedProfile + g.weightedProfile := by rfl
+
 @[simp] theorem neg_weightedProfile (f : PsiWeightedContinuousMap γ a b ψ E) :
     (-f).weightedProfile = -f.weightedProfile := by rfl
+
 @[simp] theorem sub_weightedProfile (f g : PsiWeightedContinuousMap γ a b ψ E) :
     (f - g).weightedProfile = f.weightedProfile - g.weightedProfile := by rfl
+
 @[simp] theorem smul_weightedProfile (c : ℝ) (f : PsiWeightedContinuousMap γ a b ψ E) :
     (c • f).weightedProfile = c • f.weightedProfile := by rfl
 
@@ -704,23 +756,27 @@ instance instSMulReal : SMul ℝ (PsiWeightedContinuousMap γ a b ψ E) :=
   by_cases ht : t ∈ Ioc a b
   · rw [apply_of_mem_Ioc _ ht]; simp
   · exact apply_of_notMem_Ioc _ ht
+
 @[simp] theorem add_apply (f g : PsiWeightedContinuousMap γ a b ψ E) (t : ℝ) :
     (f + g) t = f t + g t := by
   by_cases ht : t ∈ Ioc a b
   · rw [apply_of_mem_Ioc _ ht, apply_of_mem_Ioc _ ht, apply_of_mem_Ioc _ ht, add_weightedProfile,
       ContinuousMap.add_apply, smul_add]
   · rw [apply_of_notMem_Ioc _ ht, apply_of_notMem_Ioc _ ht, apply_of_notMem_Ioc _ ht, add_zero]
+
 @[simp] theorem neg_apply (f : PsiWeightedContinuousMap γ a b ψ E) (t : ℝ) : (-f) t = -f t := by
   by_cases ht : t ∈ Ioc a b
   · rw [apply_of_mem_Ioc _ ht, apply_of_mem_Ioc _ ht, neg_weightedProfile,
       ContinuousMap.neg_apply, smul_neg]
   · rw [apply_of_notMem_Ioc _ ht, apply_of_notMem_Ioc _ ht, neg_zero]
+
 @[simp] theorem sub_apply (f g : PsiWeightedContinuousMap γ a b ψ E) (t : ℝ) :
     (f - g) t = f t - g t := by
   by_cases ht : t ∈ Ioc a b
   · rw [apply_of_mem_Ioc _ ht, apply_of_mem_Ioc _ ht, apply_of_mem_Ioc _ ht, sub_weightedProfile,
       ContinuousMap.sub_apply, smul_sub]
   · rw [apply_of_notMem_Ioc _ ht, apply_of_notMem_Ioc _ ht, apply_of_notMem_Ioc _ ht, sub_zero]
+
 @[simp] theorem smul_apply (c : ℝ) (f : PsiWeightedContinuousMap γ a b ψ E) (t : ℝ) :
     (c • f) t = c • f t := by
   by_cases ht : t ∈ Ioc a b
@@ -732,14 +788,17 @@ instance instSMulReal : SMul ℝ (PsiWeightedContinuousMap γ a b ψ E) :=
 instance instAddCommGroup : AddCommGroup (PsiWeightedContinuousMap γ a b ψ E) :=
   Function.Injective.addCommGroup weightedProfile (fun _ _ ↦ PsiWeightedContinuousMap.ext)
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
 /-- Real module structure on `PsiWeightedContinuousMap`. -/
 instance instModule : Module ℝ (PsiWeightedContinuousMap γ a b ψ E) :=
   Function.Injective.module ℝ
     { toFun := weightedProfile, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ ↦ PsiWeightedContinuousMap.ext) (fun _ _ ↦ rfl)
+
 /-- Norm on `PsiWeightedContinuousMap` defined as `‖f.weightedProfile‖`. -/
 noncomputable instance instNorm : Norm (PsiWeightedContinuousMap γ a b ψ E) :=
   ⟨fun f ↦ ‖f.weightedProfile‖⟩
+
 /-- Normed group structure on `PsiWeightedContinuousMap` induced by `weightedProfile`. -/
 noncomputable instance instNormedAddCommGroup :
     NormedAddCommGroup (PsiWeightedContinuousMap γ a b ψ E) :=
@@ -747,6 +806,7 @@ noncomputable instance instNormedAddCommGroup :
     instAddCommGroup with
     norm := Norm.norm
     dist_eq := fun f g ↦ dist_eq_norm_neg_add f.weightedProfile g.weightedProfile }
+
 /-- Real normed space structure on `PsiWeightedContinuousMap`. -/
 noncomputable instance instNormedSpace :
     NormedSpace ℝ (PsiWeightedContinuousMap γ a b ψ E) where
@@ -768,6 +828,7 @@ noncomputable def weightedProfileLinearIsometryEquiv :
 
 @[simp] theorem weightedProfileLinearIsometryEquiv_apply (f : PsiWeightedContinuousMap γ a b ψ E) :
     weightedProfileLinearIsometryEquiv f = f.weightedProfile := by rfl
+
 @[simp] theorem weightedProfileLinearIsometryEquiv_symm_apply (g : ContinuousMap (Icc a b) E) :
     (weightedProfileLinearIsometryEquiv (γ := γ) (ψ := ψ)).symm g = ⟨g⟩ := by rfl
 

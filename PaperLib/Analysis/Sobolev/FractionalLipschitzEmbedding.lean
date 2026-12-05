@@ -863,8 +863,10 @@ end CompactEmbedding
 section Witnesses
 
 local instance instFactOneLeTwoRealFle : Fact ((1 : ℝ) ≤ 2) := ⟨one_le_two⟩
+
 local instance instFactOneLeTwoENNRealFle : Fact ((1 : ℝ≥0∞) ≤ ENNReal.ofReal 2) :=
   ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal one_le_two⟩
+
 local instance instFactOneLeFiveHalvesENNRealFle : Fact ((1 : ℝ≥0∞) ≤ ENNReal.ofReal (5 / 2)) :=
   ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (by norm_num)⟩
 

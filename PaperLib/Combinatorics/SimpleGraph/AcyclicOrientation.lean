@@ -294,6 +294,7 @@ section Witnesses
 
 /-- Nontrivial witness on `Fin 2`: `posetHeight (Fin 2) 0 = 1`. -/
 theorem posetHeight_fin_two_zero : posetHeight (Fin 2) 0 = 1 := posetHeight_fin (0 : Fin 2)
+
 /-- Nontrivial witness on `Fin 2`: `posetHeight (Fin 2) 1 = 2`. -/
 theorem posetHeight_fin_two_one : posetHeight (Fin 2) 1 = 2 := posetHeight_fin (1 : Fin 2)
 
@@ -376,6 +377,7 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- `toDigraph` is injective on `G.AcyclicOrientation`. -/
 theorem toDigraph_injective : Injective (toDigraph (G := G)) :=
   fun _ _ h ↦ AcyclicOrientation.ext h
+
 /-- Two acyclic orientations of `G` are equal if and only if their underlying digraphs are equal.
 -/
 @[simp] theorem toDigraph_inj {ρ₁ ρ₂ : G.AcyclicOrientation} :
@@ -393,6 +395,7 @@ def equivSubtype :
 
 @[simp, grind =] theorem equivSubtype_apply (ρ : G.AcyclicOrientation) :
     (equivSubtype G ρ : Digraph V) = ρ.toDigraph := rfl
+
 @[simp, grind =] theorem equivSubtype_symm_apply
     (D : {D : Digraph V // D.IsOrientationOf G ∧ D.IsAcyclic}) :
     ((equivSubtype G).symm D).toDigraph = D.1 := rfl
@@ -406,15 +409,18 @@ instance instFinite [Finite V] : Finite G.AcyclicOrientation := by
 /-- Every directed arc `(u, v)` of `ρ.toDigraph` lies over an undirected edge of `G`. -/
 theorem adj_of_toDigraph_adj (ρ : G.AcyclicOrientation) {u v : V} (h : ρ.toDigraph.Adj u v) :
     G.Adj u v := ρ.isOrientationOf.adj_of_adj h
+
 /-- An undirected edge `G.Adj u v` holds if and only if `ρ` directs it from `u` to `v` or from
 `v` to `u`. -/
 theorem adj_iff_or_rev (ρ : G.AcyclicOrientation) {u v : V} :
     G.Adj u v ↔ ρ.toDigraph.Adj u v ∨ ρ.toDigraph.Adj v u :=
   ⟨ρ.isOrientationOf.adj_or_adj_of_adj,
     fun h ↦ h.elim (ρ.adj_of_toDigraph_adj) fun hvu ↦ (ρ.adj_of_toDigraph_adj hvu).symm⟩
+
 /-- An acyclic orientation never contains both `(u, v)` and `(v, u)`. -/
 theorem not_adj_symm (ρ : G.AcyclicOrientation) {u v : V} (h : ρ.toDigraph.Adj u v) :
     ¬ ρ.toDigraph.Adj v u := ρ.isOrientationOf.isOriented.not_adj_symm h
+
 /-- Endpoints of any directed arc in `ρ.toDigraph` are distinct. -/
 theorem ne_of_adj (ρ : G.AcyclicOrientation) {u v : V} (h : ρ.toDigraph.Adj u v) : u ≠ v :=
   ρ.isOrientationOf.isLoopless.ne_of_adj h
@@ -434,13 +440,17 @@ def reverse (ρ : G.AcyclicOrientation) : G.AcyclicOrientation where
 /-- The underlying digraph of `ρ.reverse` is `ρ.toDigraph.reverse`. -/
 @[simp, grind =] theorem reverse_toDigraph (ρ : G.AcyclicOrientation) :
     ρ.reverse.toDigraph = ρ.toDigraph.reverse := rfl
+
 /-- Reversing an acyclic orientation twice recovers `ρ`. -/
 @[simp, grind =] theorem reverse_reverse (ρ : G.AcyclicOrientation) :
     ρ.reverse.reverse = ρ := by ext; simp
+
 /-- Arc reversal is an involution on `G.AcyclicOrientation`. -/
 theorem reverse_involutive : Involutive (reverse (G := G)) := reverse_reverse
+
 /-- Arc reversal is injective on `G.AcyclicOrientation`. -/
 theorem reverse_injective : Injective (reverse (G := G)) := reverse_involutive.injective
+
 /-- Two acyclic orientations have equal reverses if and only if they are equal. -/
 @[simp] theorem reverse_inj {ρ₁ ρ₂ : G.AcyclicOrientation} :
     ρ₁.reverse = ρ₂.reverse ↔ ρ₁ = ρ₂ := reverse_injective.eq_iff
@@ -455,8 +465,10 @@ def reverseEquiv : G.AcyclicOrientation ≃ G.AcyclicOrientation where
 
 @[simp, grind =] theorem reverseEquiv_apply (ρ : G.AcyclicOrientation) :
     reverseEquiv G ρ = ρ.reverse := rfl
+
 @[simp, grind =] theorem reverseEquiv_symm_apply (ρ : G.AcyclicOrientation) :
     (reverseEquiv G).symm ρ = ρ.reverse := rfl
+
 @[simp] theorem reverseEquiv_symm : (reverseEquiv G).symm = reverseEquiv G := rfl
 
 end Reverse
@@ -493,17 +505,21 @@ def ofHeight {V α : Type*} [Preorder α] (G : SimpleGraph V) (h : V → α)
 @[simp, grind =] theorem ofHeight_adj_iff {V α : Type*} [Preorder α] (G : SimpleGraph V)
     (h : V → α) (hadj : ∀ ⦃u v : V⦄, G.Adj u v → h u < h v ∨ h v < h u) (u v : V) :
     (ofHeight G h hadj).toDigraph.Adj u v ↔ G.Adj u v ∧ h u < h v := .rfl
+
 /-- The acyclic orientation of `G` induced by a linear order on `V`, directing every edge
 `G.Adj u v` with `u < v` from `u` to `v`. -/
 def ofLinearOrder {V : Type*} (G : SimpleGraph V) [LinearOrder V] : G.AcyclicOrientation :=
   ofHeight G id fun _ _ h ↦ lt_or_gt_of_ne h.ne
+
 /-- Adjacency characterization for `SimpleGraph.AcyclicOrientation.ofLinearOrder`. -/
 @[simp, grind =] theorem ofLinearOrder_adj_iff {V : Type*} (G : SimpleGraph V) [LinearOrder V]
     (u v : V) : (ofLinearOrder G).toDigraph.Adj u v ↔ G.Adj u v ∧ u < v := .rfl
+
 /-- The acyclic orientation of `G` induced by a vertex bijection `σ : V ≃ Fin n`. -/
 def ofEquivFin {V : Type*} {n : ℕ} (G : SimpleGraph V) (σ : V ≃ Fin n) :
     G.AcyclicOrientation :=
   ofHeight G σ fun _ _ h ↦ lt_or_gt_of_ne (σ.injective.ne h.ne)
+
 /-- Adjacency characterization for `SimpleGraph.AcyclicOrientation.ofEquivFin`. -/
 @[simp, grind =] theorem ofEquivFin_adj_iff {V : Type*} {n : ℕ} (G : SimpleGraph V)
     (σ : V ≃ Fin n) (u v : V) :
@@ -551,13 +567,16 @@ def equivVertex : ρ.InducedPoset ≃ V where
 
 @[simp, grind =] theorem equivVertex_apply (x : ρ.InducedPoset) :
     equivVertex ρ x = x.toVertex := rfl
+
 @[simp, grind =] theorem equivVertex_symm_apply (v : V) :
     (equivVertex ρ).symm v = ⟨v⟩ := rfl
 
 instance instFinite [Finite V] : Finite ρ.InducedPoset :=
   Finite.of_equiv V (equivVertex ρ).symm
+
 instance instFintype [Fintype V] : Fintype ρ.InducedPoset :=
   Fintype.ofEquiv V (equivVertex ρ).symm
+
 instance instDecidableEq [DecidableEq V] : DecidableEq ρ.InducedPoset :=
   fun x y ↦ decidable_of_iff (x.toVertex = y.toVertex) InducedPoset.ext_iff.symm
 
@@ -582,6 +601,7 @@ theorem lt_iff {x y : ρ.InducedPoset} :
 /-- Every directed arc of `ρ.toDigraph` yields a strict inequality in `ρ.InducedPoset`. -/
 theorem lt_of_adj {x y : ρ.InducedPoset} (h : ρ.toDigraph.Adj x.toVertex y.toVertex) : x < y :=
   lt_iff.mpr (.single h)
+
 /-- Every directed arc `(u, v)` of `ρ.toDigraph` gives `(⟨u⟩ : ρ.InducedPoset) < ⟨v⟩`. -/
 theorem mk_lt_mk_of_adj {u v : V} (h : ρ.toDigraph.Adj u v) :
     (⟨u⟩ : ρ.InducedPoset) < ⟨v⟩ := lt_of_adj h
@@ -628,6 +648,7 @@ def reverseOrderIso {V : Type*} {G : SimpleGraph V} (ρ : G.AcyclicOrientation) 
 @[simp, grind =] theorem reverseOrderIso_apply {V : Type*} {G : SimpleGraph V}
     (ρ : G.AcyclicOrientation) (x : ρ.reverse.InducedPoset) :
     ρ.reverseOrderIso x = OrderDual.toDual ⟨x.toVertex⟩ := rfl
+
 @[simp, grind =] theorem reverseOrderIso_symm_apply {V : Type*} {G : SimpleGraph V}
     (ρ : G.AcyclicOrientation) (x : (ρ.InducedPoset)ᵒᵈ) :
     ρ.reverseOrderIso.symm x = ⟨(OrderDual.ofDual x).toVertex⟩ := rfl

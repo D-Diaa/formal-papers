@@ -173,18 +173,25 @@ variable {d : ℕ}
 $\mathbb{R}^d$. -/
 def outerProd (u v : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ u i * v j
+
 lemma outerProd_def (u v : EuclideanSpace ℝ (Fin d)) :
     outerProd u v = Matrix.of fun i j ↦ u i * v j := rfl
+
 @[simp, grind =] lemma outerProd_apply (u v : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     outerProd u v i j = u i * v j := rfl
+
 lemma outerProd_eq_vecMulVec (u v : EuclideanSpace ℝ (Fin d)) :
     outerProd u v = Matrix.vecMulVec u.ofLp v.ofLp := rfl
+
 @[simp] lemma outerProd_transpose (u v : EuclideanSpace ℝ (Fin d)) :
     (outerProd u v)ᵀ = outerProd v u := by ext i j; simp [outerProd_apply, mul_comm]
+
 lemma outerProd_isSymm_self (u : EuclideanSpace ℝ (Fin d)) : (outerProd u u).IsSymm :=
   outerProd_transpose u u
+
 @[simp] lemma outerProd_zero_left (v : EuclideanSpace ℝ (Fin d)) : outerProd 0 v = 0 := by
   ext i j; simp
+
 @[simp] lemma outerProd_zero_right (u : EuclideanSpace ℝ (Fin d)) : outerProd u 0 = 0 := by
   ext i j; simp
 
@@ -214,8 +221,10 @@ associated with a scalar function $\varphi \colon \mathbb{R}^d \to \mathbb{R}$. 
 noncomputable def tangentProjMatrix (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   1 - outerProd (gradient φ x) (gradient φ x)
+
 lemma tangentProjMatrix_def (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     tangentProjMatrix φ x = 1 - outerProd (gradient φ x) (gradient φ x) := rfl
+
 @[simp, grind =] lemma tangentProjMatrix_apply (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     tangentProjMatrix φ x i j =
@@ -290,19 +299,24 @@ theorem trace_tangentProjMatrix {φ : EuclideanSpace ℝ (Fin d) → ℝ}
 noncomputable def tangentialGrad (φ u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   matVecMul (tangentProjMatrix φ x) (gradient u x)
+
 lemma tangentialGrad_def (φ u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     tangentialGrad φ u x = matVecMul (tangentProjMatrix φ x) (gradient u x) := rfl
+
 lemma tangentialGrad_eq_sub (φ u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     tangentialGrad φ u x = gradient u x - ⟪gradient φ x, gradient u x⟫ • gradient φ x := by
   rw [tangentialGrad_def, matVecMul_tangentProjMatrix]
+
 lemma inner_tangentialGrad_gradient_eq_zero {φ u : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : EuclideanSpace ℝ (Fin d)} (hnorm : ‖gradient φ x‖ = 1) :
     ⟪tangentialGrad φ u x, gradient φ x⟫ = 0 :=
   inner_matVecMul_tangentProjMatrix_gradient_eq_zero hnorm (gradient u x)
+
 lemma tangentialGrad_eq_gradient_of_inner_eq_zero {φ u : EuclideanSpace ℝ (Fin d) → ℝ}
     {x : EuclideanSpace ℝ (Fin d)} (h : ⟪gradient φ x, gradient u x⟫ = 0) :
     tangentialGrad φ u x = gradient u x :=
   matVecMul_tangentProjMatrix_of_inner_eq_zero h
+
 @[simp] lemma tangentialGrad_const (φ : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : tangentialGrad φ (fun _ ↦ c) x = 0 := by
   rw [tangentialGrad_def, show gradient (fun _ : EuclideanSpace ℝ (Fin d) ↦ c) x = 0 by
@@ -340,6 +354,7 @@ noncomputable def tangentialDiv (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   euclideanDiv F x - ⟪fderiv ℝ F x (gradient φ x), gradient φ x⟫
+
 lemma tangentialDiv_def (φ : EuclideanSpace ℝ (Fin d) → ℝ)
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
     tangentialDiv φ F x = euclideanDiv F x - ⟪fderiv ℝ F x (gradient φ x), gradient φ x⟫ := rfl
@@ -458,8 +473,10 @@ $\Delta_\Gamma u(x) = \mathrm{div}(P_\varphi \nabla u)(x)$. -/
 noncomputable def surfaceLaplacian (φ u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   euclideanDiv (tangentialGrad φ u) x
+
 lemma surfaceLaplacian_def (φ u : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     surfaceLaplacian φ u x = euclideanDiv (tangentialGrad φ u) x := rfl
+
 @[simp] lemma surfaceLaplacian_const (φ : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : surfaceLaplacian φ (fun _ ↦ c) x = 0 := by
   rw [surfaceLaplacian_def, show tangentialGrad φ (fun _ ↦ c) = fun _ ↦ 0 from
@@ -789,15 +806,20 @@ variable {d : ℕ}
 \|y\|}\bigr)$ along the sphere of radius $r$ centered at the origin in $\mathbb{R}^d$. -/
 noncomputable def sphereGeodesicDist (r : ℝ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   r * Real.arccos (⟪x, y⟫ / (‖x‖ * ‖y‖))
+
 lemma sphereGeodesicDist_def (r : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     sphereGeodesicDist r x y = r * Real.arccos (⟪x, y⟫ / (‖x‖ * ‖y‖)) := rfl
+
 lemma sphereGeodesicDist_comm (r : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
     sphereGeodesicDist r x y = sphereGeodesicDist r y x := by
   rw [sphereGeodesicDist_def, sphereGeodesicDist_def, real_inner_comm, mul_comm ‖x‖ ‖y‖]
+
 lemma sphereGeodesicDist_nonneg {r : ℝ} (hr : 0 ≤ r) (x y : EuclideanSpace ℝ (Fin d)) :
     0 ≤ sphereGeodesicDist r x y := mul_nonneg hr (Real.arccos_nonneg _)
+
 lemma sphereGeodesicDist_le_mul_pi {r : ℝ} (hr : 0 ≤ r) (x y : EuclideanSpace ℝ (Fin d)) :
     sphereGeodesicDist r x y ≤ r * Real.pi := mul_le_mul_of_nonneg_left (Real.arccos_le_pi _) hr
+
 @[simp] lemma sphereGeodesicDist_self {r : ℝ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
     sphereGeodesicDist r x x = 0 := by
   have hne : ‖x‖ * ‖x‖ ≠ 0 := mul_ne_zero (norm_ne_zero_iff.mpr hx) (norm_ne_zero_iff.mpr hx)
@@ -818,12 +840,16 @@ theorem sphereGeodesicDist_smul {r c : ℝ} (hc : 0 < c) (x y : EuclideanSpace �
 /-- Planar polar coordinates $(r \cos \theta, r \sin \theta) \in \mathbb{R}^2$. -/
 noncomputable def planarPolarPoint (r θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ]
+
 lemma planarPolarPoint_def (r θ : ℝ) :
     planarPolarPoint r θ = WithLp.toLp 2 ![r * Real.cos θ, r * Real.sin θ] := rfl
+
 @[simp, grind =] lemma planarPolarPoint_zero_apply (r θ : ℝ) :
     planarPolarPoint r θ 0 = r * Real.cos θ := rfl
+
 @[simp, grind =] lemma planarPolarPoint_one_apply (r θ : ℝ) :
     planarPolarPoint r θ 1 = r * Real.sin θ := rfl
+
 lemma planarPolarPoint_smul (c r θ : ℝ) :
     c • planarPolarPoint r θ = planarPolarPoint (c * r) θ := by
   ext i; fin_cases i <;> simp [mul_assoc]

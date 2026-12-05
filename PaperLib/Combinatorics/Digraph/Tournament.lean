@@ -71,6 +71,7 @@ variable {V : Type*}
 /-- A digraph `D` on `V` is a tournament if it is an orientation of the complete simple graph
 `⊤ : SimpleGraph V`. -/
 def IsTournament (D : Digraph V) : Prop := D.IsOrientationOf ⊤
+
 /-- Definitional unfolding of `Digraph.IsTournament`. -/
 lemma isTournament_def (D : Digraph V) : D.IsTournament = D.IsOrientationOf ⊤ := rfl
 
@@ -191,8 +192,10 @@ theorem IsTournament.isTrans_iff_quiverIsAcyclic {D : Digraph V} (h : D.IsTourna
 /-- The strict-order digraph associated to a linear order `l` on `V`, with an arc `(u, v)` whenever
 `u < v` under `l`. -/
 def ofLinearOrder (l : LinearOrder V) : Digraph V where Adj u v := @LT.lt V l.toLT u v
+
 /-- Definitional unfolding of `Digraph.ofLinearOrder`. -/
 lemma ofLinearOrder_def (l : LinearOrder V) : ofLinearOrder l = ⟨@LT.lt V l.toLT⟩ := rfl
+
 /-- Adjacency in `ofLinearOrder l` coincides with strict inequality under `l`. -/
 @[simp, grind =] theorem ofLinearOrder_adj (l : LinearOrder V) (u v : V) :
     (ofLinearOrder l).Adj u v ↔ @LT.lt V l.toLT u v := .rfl
@@ -281,9 +284,11 @@ variable {V : Type*}
 two directed steps (`w = v`, `D.Adj v w`, or `∃ u, D.Adj v u ∧ D.Adj u w`). -/
 def IsKing (D : Digraph V) (v : V) : Prop :=
   ∀ w : V, w = v ∨ D.Adj v w ∨ ∃ u : V, D.Adj v u ∧ D.Adj u w
+
 /-- Definitional unfolding of `Digraph.IsKing`. -/
 lemma isKing_def (D : Digraph V) (v : V) :
     D.IsKing v = ∀ w : V, w = v ∨ D.Adj v w ∨ ∃ u : V, D.Adj v u ∧ D.Adj u w := rfl
+
 /-- Characterization of `Digraph.IsKing` by reachability in at most two directed steps. -/
 @[grind =] theorem isKing_iff {D : Digraph V} {v : V} :
     D.IsKing v ↔ ∀ w : V, w = v ∨ D.Adj v w ∨ ∃ u : V, D.Adj v u ∧ D.Adj u w := .rfl
@@ -860,10 +865,12 @@ theorem exists_fin_two_isTournament_and_not_isTournament :
 /-- The cyclic `3`-tournament `0 → 1 → 2 → 0` on `Fin 3`. -/
 def cycTournamentFinThree : Digraph (Fin 3) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0)
+
 /-- Definitional unfolding of `Digraph.cycTournamentFinThree`. -/
 lemma cycTournamentFinThree_def :
     cycTournamentFinThree =
       ⟨fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0)⟩ := rfl
+
 /-- Adjacency characterization for `Digraph.cycTournamentFinThree`. -/
 @[simp, grind =] theorem cycTournamentFinThree_adj (u v : Fin 3) :
     cycTournamentFinThree.Adj u v ↔

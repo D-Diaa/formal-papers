@@ -82,11 +82,13 @@ section SymbolDefinition
 
 /-- Coefficient `α₀ = (4 μ₀)⁻¹` in the Fourier-space Green tensor symbol. -/
 noncomputable def greenAlpha0 (μ₀ : ℝ) : ℝ := (4 * μ₀)⁻¹
+
 theorem greenAlpha0_def (μ₀ : ℝ) : greenAlpha0 μ₀ = (4 * μ₀)⁻¹ := by rfl
 
 /-- Coefficient `β₀ = -μ₀⁻¹ (d κ₀ + (d - 2) μ₀) / (d κ₀ + 2 (d - 1) μ₀)` in the Green symbol. -/
 noncomputable def greenBeta0 (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   -μ₀⁻¹ * (((d : ℝ) * κ₀ + ((d : ℝ) - 2) * μ₀) / ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀))
+
 theorem greenBeta0_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     greenBeta0 d κ₀ μ₀ =
       -μ₀⁻¹ * (((d : ℝ) * κ₀ + ((d : ℝ) - 2) * μ₀) /
@@ -94,7 +96,9 @@ theorem greenBeta0_def (d : ℕ) (κ₀ μ₀ : ℝ) :
 
 /-- Rank-one symmetric wavevector tensor `ψ(ξ) = ξ ⊗ ξ`. -/
 def psiVec {d : ℕ} (ξ : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i j ↦ ξ i * ξ j
+
 theorem psiVec_def {d : ℕ} (ξ : Fin d → ℝ) : psiVec ξ = Matrix.of fun i j ↦ ξ i * ξ j := by rfl
+
 @[simp, grind =] theorem psiVec_apply {d : ℕ} (ξ : Fin d → ℝ) (i j : Fin d) :
     psiVec ξ i j = ξ i * ξ j := by rfl
 
@@ -102,28 +106,37 @@ theorem psiVec_def {d : ℕ} (ξ : Fin d → ℝ) : psiVec ξ = Matrix.of fun i 
 def psiBasis {d : ℕ} (ξ : Fin d → ℝ) (k : Fin d) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦
     ξ i * (1 : Matrix (Fin d) (Fin d) ℝ) k j + (1 : Matrix (Fin d) (Fin d) ℝ) k i * ξ j
+
 theorem psiBasis_def {d : ℕ} (ξ : Fin d → ℝ) (k : Fin d) :
     psiBasis ξ k = Matrix.of fun i j ↦
       ξ i * (1 : Matrix (Fin d) (Fin d) ℝ) k j + (1 : Matrix (Fin d) (Fin d) ℝ) k i * ξ j := by rfl
+
 @[simp, grind =] theorem psiBasis_apply {d : ℕ} (ξ : Fin d → ℝ) (k i j : Fin d) :
     psiBasis ξ k i j =
       ξ i * (1 : Matrix (Fin d) (Fin d) ℝ) k j + (1 : Matrix (Fin d) (Fin d) ℝ) k i * ξ j := by rfl
 
 theorem isSymm_psiVec {d : ℕ} (ξ : Fin d → ℝ) : (psiVec ξ).IsSymm := by
   ext i j; simp only [transpose_apply, psiVec_apply, mul_comm]
+
 theorem isSymm_psiBasis {d : ℕ} (ξ : Fin d → ℝ) (k : Fin d) : (psiBasis ξ k).IsSymm := by
   ext i j; simp only [transpose_apply, psiBasis_apply]; ring
+
 @[simp, grind =] theorem psiVec_zero {d : ℕ} : psiVec (0 : Fin d → ℝ) = 0 := by ext i j; simp
+
 @[simp, grind =] theorem psiBasis_zero {d : ℕ} (k : Fin d) : psiBasis (0 : Fin d → ℝ) k = 0 := by
   ext i j; simp
+
 theorem psiVec_smul {d : ℕ} (t : ℝ) (ξ : Fin d → ℝ) : psiVec (t • ξ) = (t ^ 2) • psiVec ξ := by
   ext i j; simp only [psiVec_apply, Pi.smul_apply, smul_eq_mul, Matrix.smul_apply]; ring
+
 theorem psiBasis_smul {d : ℕ} (t : ℝ) (ξ : Fin d → ℝ) (k : Fin d) :
     psiBasis (t • ξ) k = t • psiBasis ξ k := by
   ext i j; simp only [psiBasis_apply, Pi.smul_apply, smul_eq_mul, Matrix.smul_apply]; ring
+
 @[simp, grind =] theorem trace_psiVec {d : ℕ} (ξ : Fin d → ℝ) :
     (psiVec ξ).trace = dotProduct ξ ξ := by
   simp only [Matrix.trace, diag_apply, psiVec_apply, dotProduct]
+
 @[simp, grind =] theorem trace_psiBasis {d : ℕ} (ξ : Fin d → ℝ) (k : Fin d) :
     (psiBasis ξ k).trace = 2 * ξ k := by
   simp only [Matrix.trace, diag_apply, psiBasis_apply]
@@ -180,6 +193,7 @@ theorem frobenius_norm_sq_psiBasis {d : ℕ} (ξ : Fin d → ℝ) (k : Fin d) :
 noncomputable def greenSymbol {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → ℝ) : FourthOrderTensor (Fin d) :=
   (greenAlpha0 μ₀ / dotProduct ξ ξ) • (∑ k : Fin d, outerProd (psiBasis ξ k) (psiBasis ξ k)) +
     (greenBeta0 d κ₀ μ₀ / (dotProduct ξ ξ) ^ 2) • outerProd (psiVec ξ) (psiVec ξ)
+
 theorem greenSymbol_def {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → ℝ) :
     greenSymbol κ₀ μ₀ ξ =
       (greenAlpha0 μ₀ / dotProduct ξ ξ) • (∑ k : Fin d, outerProd (psiBasis ξ k) (psiBasis ξ k)) +
@@ -237,10 +251,12 @@ section FourierElastostatics
 def applyMatrixComplex {ι : Type*} [Fintype ι] (C : FourthOrderTensor ι) (A : Matrix ι ι ℂ) :
     Matrix ι ι ℂ :=
   Matrix.of fun i j ↦ ∑ k : ι, ∑ l : ι, (C i j k l : ℂ) * A k l
+
 theorem applyMatrixComplex_def {ι : Type*} [Fintype ι] (C : FourthOrderTensor ι)
     (A : Matrix ι ι ℂ) :
     applyMatrixComplex C A = Matrix.of fun i j ↦ ∑ k : ι, ∑ l : ι, (C i j k l : ℂ) * A k l := by
   rfl
+
 @[simp, grind =] theorem applyMatrixComplex_apply {ι : Type*} [Fintype ι] (C : FourthOrderTensor ι)
     (A : Matrix ι ι ℂ) (i j : ι) :
     applyMatrixComplex C A i j = ∑ k : ι, ∑ l : ι, (C i j k l : ℂ) * A k l := by rfl
@@ -254,6 +270,7 @@ noncomputable def fourierDisplacement {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d 
   let c : ℂ := (2 * (Real.pi : ℂ) * Complex.I)⁻¹
   fun i ↦ c * ((-(μ₀ : ℂ)⁻¹ / r2) * τHat.mulVec ξC i -
     ((greenBeta0 d κ₀ μ₀ : ℂ) / r2 ^ 2) * dotProduct ξC (τHat.mulVec ξC) * ξC i)
+
 theorem fourierDisplacement_def {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → ℝ)
     (τHat : Matrix (Fin d) (Fin d) ℂ) :
     fourierDisplacement κ₀ μ₀ ξ τHat =
@@ -267,10 +284,12 @@ theorem fourierDisplacement_def {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → �
 noncomputable def fourierSymGrad {d : ℕ} (ξ : Fin d → ℝ) (uHat : Fin d → ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j ↦ (Real.pi : ℂ) * Complex.I * (uHat i * (ξ j : ℂ) + uHat j * (ξ i : ℂ))
+
 theorem fourierSymGrad_def {d : ℕ} (ξ : Fin d → ℝ) (uHat : Fin d → ℂ) :
     fourierSymGrad ξ uHat =
       Matrix.of fun i j ↦
         (Real.pi : ℂ) * Complex.I * (uHat i * (ξ j : ℂ) + uHat j * (ξ i : ℂ)) := by rfl
+
 @[simp, grind =] theorem fourierSymGrad_apply {d : ℕ} (ξ : Fin d → ℝ) (uHat : Fin d → ℂ)
     (i j : Fin d) :
     fourierSymGrad ξ uHat i j =
@@ -515,6 +534,7 @@ section WalpoleDecomposition
 /-- Spherical Walpole projection scalar `λ_J = (d κ₀ + 2 (d - 1) μ₀)⁻¹`. -/
 noncomputable def lambdaJ (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀)⁻¹
+
 theorem lambdaJ_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     lambdaJ d κ₀ μ₀ = ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀)⁻¹ := by rfl
 
@@ -523,6 +543,7 @@ theorem lambdaJ_def (d : ℕ) (κ₀ μ₀ : ℝ) :
 noncomputable def lambdaK (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   ((d : ℝ) * ((d : ℝ) - 1) * (κ₀ + 2 * μ₀)) /
     (2 * μ₀ * ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀))
+
 theorem lambdaK_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     lambdaK d κ₀ μ₀ = ((d : ℝ) * ((d : ℝ) - 1) * (κ₀ + 2 * μ₀)) /
       (2 * μ₀ * ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀)) := by rfl
@@ -610,6 +631,7 @@ theorem quadContract_greenSymbol_deviatoricProjector {d : ℕ} (hd : d ≠ 0) {�
 noncomputable def greenIso {d : ℕ} (κ₀ μ₀ : ℝ) : FourthOrderTensor (Fin d) :=
   isotropicTensor (lambdaJ d κ₀ μ₀ / (dimSpherical d : ℝ))
     (lambdaK d κ₀ μ₀ / (dimDeviatoric d : ℝ))
+
 theorem greenIso_def {d : ℕ} (κ₀ μ₀ : ℝ) :
     (greenIso κ₀ μ₀ : FourthOrderTensor (Fin d)) =
       isotropicTensor (lambdaJ d κ₀ μ₀ / (dimSpherical d : ℝ))
@@ -618,6 +640,7 @@ theorem greenIso_def {d : ℕ} (κ₀ μ₀ : ℝ) :
 /-- Orthogonal (non-local) component `Γ̂₀^⊥(ξ) = Γ̂₀(ξ) - Γ₀^{iso}` of the Green tensor symbol. -/
 noncomputable def greenPerp {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → ℝ) : FourthOrderTensor (Fin d) :=
   greenSymbol κ₀ μ₀ ξ - greenIso κ₀ μ₀
+
 theorem greenPerp_def {d : ℕ} (κ₀ μ₀ : ℝ) (ξ : Fin d → ℝ) :
     greenPerp κ₀ μ₀ ξ = greenSymbol κ₀ μ₀ ξ - greenIso κ₀ μ₀ := by rfl
 
@@ -1022,6 +1045,7 @@ section EshelbyAndWitnesses
 /-- Bulk Walpole coefficient `d κ₀ / (d κ₀ + 2 (d - 1) μ₀)` of the spherical Eshelby tensor. -/
 noncomputable def eshelbySphereBulk (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   ((d : ℝ) * κ₀) / ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀)
+
 theorem eshelbySphereBulk_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     eshelbySphereBulk d κ₀ μ₀ = ((d : ℝ) * κ₀) / ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀) := by rfl
 
@@ -1029,6 +1053,7 @@ theorem eshelbySphereBulk_def (d : ℕ) (κ₀ μ₀ : ℝ) :
 Eshelby tensor. -/
 noncomputable def eshelbySphereShear (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   (2 * (d : ℝ) * (κ₀ + 2 * μ₀)) / (((d : ℝ) + 2) * ((d : ℝ) * κ₀ + 2 * ((d : ℝ) - 1) * μ₀))
+
 theorem eshelbySphereShear_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     eshelbySphereShear d κ₀ μ₀ =
       (2 * (d : ℝ) * (κ₀ + 2 * μ₀)) /
@@ -1039,6 +1064,7 @@ entering the Eshelby spherical inclusion and Hashin–Shtrikman formulas. -/
 noncomputable def eshelbyTheta0 (d : ℕ) (κ₀ μ₀ : ℝ) : ℝ :=
   μ₀ * ((d : ℝ) ^ 2 * κ₀ + 2 * ((d : ℝ) + 1) * ((d : ℝ) - 2) * μ₀) /
     (2 * (d : ℝ) * (κ₀ + 2 * μ₀))
+
 theorem eshelbyTheta0_def (d : ℕ) (κ₀ μ₀ : ℝ) :
     eshelbyTheta0 d κ₀ μ₀ =
       μ₀ * ((d : ℝ) ^ 2 * κ₀ + 2 * ((d : ℝ) + 1) * ((d : ℝ) - 2) * μ₀) /
@@ -1047,6 +1073,7 @@ theorem eshelbyTheta0_def (d : ℕ) (κ₀ μ₀ : ℝ) :
 /-- The `d`-dimensional Eshelby tensor `S_B` for a spherical inclusion in an isotropic medium. -/
 noncomputable def eshelbyTensorSphere {d : ℕ} (κ₀ μ₀ : ℝ) : FourthOrderTensor (Fin d) :=
   isotropicTensor (eshelbySphereBulk d κ₀ μ₀) (eshelbySphereShear d κ₀ μ₀)
+
 theorem eshelbyTensorSphere_def {d : ℕ} (κ₀ μ₀ : ℝ) :
     (eshelbyTensorSphere κ₀ μ₀ : FourthOrderTensor (Fin d)) =
       isotropicTensor (eshelbySphereBulk d κ₀ μ₀) (eshelbySphereShear d κ₀ μ₀) := by rfl

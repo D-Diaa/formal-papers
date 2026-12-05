@@ -271,14 +271,18 @@ theorem isHermitian_wilsonDiracHamiltonian (m : ℝ) (p : ℝ × ℝ) :
     (wilsonDiracHamiltonian m p).IsHermitian := TauCeti.isHermitian_pauli _
 
 private def wilsonR (x y : ℝ) : ℝ := Real.sqrt (1 + 2 * (1 + Real.cos x) * (1 + Real.cos y))
+
 private def wilsonIntegrand (x y : ℝ) : ℝ :=
   (Real.cos x + Real.cos y + Real.cos x * Real.cos y) / wilsonR x y ^ 3
+
 private def wilsonP (x y : ℝ) : ℝ :=
   ((1 + Real.cos x + Real.cos y) / wilsonR x y - 1) *
     (Real.cos x * Real.sin y / (Real.sin x ^ 2 + Real.sin y ^ 2))
+
 private def wilsonQ (x y : ℝ) : ℝ :=
   (1 - (1 + Real.cos x + Real.cos y) / wilsonR x y) *
     (Real.sin x * Real.cos y / (Real.sin x ^ 2 + Real.sin y ^ 2))
+
 private def wilsonQDerivFst (x y : ℝ) : ℝ :=
   (-((-Real.sin x) * wilsonR x y - (1 + Real.cos x + Real.cos y) *
       (-(Real.sin x * (1 + Real.cos y)) / wilsonR x y)) / wilsonR x y ^ 2) *
@@ -287,6 +291,7 @@ private def wilsonQDerivFst (x y : ℝ) : ℝ :=
     ((Real.cos x * Real.cos y * (Real.sin x ^ 2 + Real.sin y ^ 2) -
       Real.sin x * Real.cos y * (2 * Real.sin x * Real.cos x)) /
       (Real.sin x ^ 2 + Real.sin y ^ 2) ^ 2)
+
 private def wilsonPDerivSnd (x y : ℝ) : ℝ := -wilsonQDerivFst y x
 
 private lemma wilsonDirac_normSq_eq (x y : ℝ) :
@@ -743,10 +748,13 @@ end WilsonDiracModel
 section HomotopyInvariance
 
 private def smoothClamp (t : ℝ) : ℝ := Real.sin (Real.pi / 2 * t) ^ 2
+
 private lemma smoothClamp_mem (t : ℝ) : smoothClamp t ∈ Set.Icc (0 : ℝ) 1 :=
   ⟨sq_nonneg _, Real.sin_sq_le_one _⟩
+
 private lemma contDiff_smoothClamp : ContDiff ℝ 2 smoothClamp :=
   (Real.contDiff_sin.comp (contDiff_const.mul contDiff_id)).pow 2
+
 private def wrap2Pi (x : ℝ) : ℝ := x - (⌊x / (2 * Real.pi)⌋ : ℝ) * (2 * Real.pi)
 
 private lemma wrap2Pi_mem (x : ℝ) : wrap2Pi x ∈ Set.Icc (0 : ℝ) (2 * Real.pi) := by
@@ -882,8 +890,10 @@ private lemma divergence_identity_trace {ι : Type*} [Fintype ι]
 
 private def threeTrace {ι : Type*} [Fintype ι] (A B C : Matrix ι ι ℂ) : ℂ :=
   (3 : ℂ) * (A * (B * C - C * B)).trace
+
 private def threeTraceDeriv {ι : Type*} [Fintype ι] (A B C A' B' C' : Matrix ι ι ℂ) : ℂ :=
   (3 : ℂ) * (A' * (B * C - C * B) + A * (B' * C - C * B') + A * (B * C' - C' * B)).trace
+
 private def traceCLM (ι : Type*) [Fintype ι] [DecidableEq ι] : Matrix ι ι ℂ →L[ℝ] ℂ :=
   (Matrix.traceLinearMap ι ℝ ℂ).mkContinuous (Fintype.card ι)
     Matrix.norm_trace_le_card_mul_l2_opNorm
@@ -955,8 +965,10 @@ private lemma continuous_matsubaraGreen {ι : Type*} [Fintype ι] [DecidableEq �
 
 private def partialS {ι : Type*} (F : ℝ → ℝ × ℝ → Matrix ι ι ℂ) (s : ℝ) (p : ℝ × ℝ) :
     Matrix ι ι ℂ := Matrix.of fun i j ↦ deriv (fun u ↦ F u p i j) s
+
 private def partial1 {ι : Type*} (F : ℝ → ℝ × ℝ → Matrix ι ι ℂ) (s : ℝ) (p : ℝ × ℝ) :
     Matrix ι ι ℂ := Matrix.of fun i j ↦ deriv (fun x ↦ F s (x, p.2) i j) p.1
+
 private def partial2 {ι : Type*} (F : ℝ → ℝ × ℝ → Matrix ι ι ℂ) (s : ℝ) (p : ℝ × ℝ) :
     Matrix ι ι ℂ := Matrix.of fun i j ↦ deriv (fun y ↦ F s (p.1, y) i j) p.2
 
@@ -1104,26 +1116,37 @@ section
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (F : ℝ → ℝ × ℝ → Matrix ι ι ℂ)
 
 private def htG (s ω : ℝ) (p : ℝ × ℝ) : Matrix ι ι ℂ := matsubaraGreen (F s) ω p
+
 private def htXs (s ω : ℝ) (p : ℝ × ℝ) : Matrix ι ι ℂ := htG F s ω p * (-partialS F s p)
+
 private def htX0 (s ω : ℝ) (p : ℝ × ℝ) : Matrix ι ι ℂ := htG F s ω p * (Complex.I • 1)
+
 private def htX1 (s ω : ℝ) (p : ℝ × ℝ) : Matrix ι ι ℂ := htG F s ω p * (-partial1 F s p)
+
 private def htX2 (s ω : ℝ) (p : ℝ × ℝ) : Matrix ι ι ℂ := htG F s ω p * (-partial2 F s p)
+
 private def htI (s ω : ℝ) (p : ℝ × ℝ) := threeTrace (htX0 F s ω p) (htX1 F s ω p) (htX2 F s ω p)
+
 private def htJ0 (s ω : ℝ) (p : ℝ × ℝ) := threeTrace (htXs F s ω p) (htX1 F s ω p) (htX2 F s ω p)
+
 private def htJ1 (s ω : ℝ) (p : ℝ × ℝ) := threeTrace (htXs F s ω p) (htX2 F s ω p) (htX0 F s ω p)
+
 private def htJ2 (s ω : ℝ) (p : ℝ × ℝ) := threeTrace (htXs F s ω p) (htX0 F s ω p) (htX1 F s ω p)
 
 private def htdIdt (s ω : ℝ) (p : ℝ × ℝ) : ℂ := threeTraceDeriv (htX0 F s ω p) (htX1 F s ω p)
   (htX2 F s ω p) (-htXs F s ω p * htX0 F s ω p)
   (-htXs F s ω p * htX1 F s ω p + htG F s ω p * (-partial1 (partialS F) s p))
   (-htXs F s ω p * htX2 F s ω p + htG F s ω p * (-partial2 (partialS F) s p))
+
 private def htdJ0 (s ω : ℝ) (p : ℝ × ℝ) : ℂ := threeTraceDeriv (htXs F s ω p) (htX1 F s ω p)
   (htX2 F s ω p) (-htX0 F s ω p * htXs F s ω p) (-htX0 F s ω p * htX1 F s ω p)
   (-htX0 F s ω p * htX2 F s ω p)
+
 private def htdJ1 (s ω : ℝ) (p : ℝ × ℝ) : ℂ := threeTraceDeriv (htXs F s ω p) (htX2 F s ω p)
   (htX0 F s ω p) (-htX1 F s ω p * htXs F s ω p + htG F s ω p * (-partial1 (partialS F) s p))
   (-htX1 F s ω p * htX2 F s ω p + htG F s ω p * (-partial2 (partial1 F) s p))
   (-htX1 F s ω p * htX0 F s ω p)
+
 private def htdJ2 (s ω : ℝ) (p : ℝ × ℝ) : ℂ := threeTraceDeriv (htXs F s ω p) (htX0 F s ω p)
   (htX1 F s ω p) (-htX2 F s ω p * htXs F s ω p + htG F s ω p * (-partial2 (partialS F) s p))
   (-htX2 F s ω p * htX0 F s ω p)

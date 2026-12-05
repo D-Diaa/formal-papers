@@ -76,12 +76,15 @@ private lemma choose_two_mul_mod_two_pair :
         Nat.choose_succ_succ' (2 * m) (2 * w + 1),
         Nat.choose_succ_succ' (2 * m) (2 * w + 1 + 1), hw_next]
       omega
+
 /-- Halving recurrence for binomial coefficients at even top and even bottom indices modulo `2`. -/
 theorem choose_two_mul_two_mul_mod_two (m w : ℕ) :
     ((2 * m).choose (2 * w)) % 2 = (m.choose w) % 2 := (choose_two_mul_mod_two_pair m w).1
+
 /-- Binomial coefficients with even top index and odd bottom index vanish modulo `2`. -/
 theorem choose_two_mul_two_mul_add_one_mod_two (m w : ℕ) :
     ((2 * m).choose (2 * w + 1)) % 2 = 0 := (choose_two_mul_mod_two_pair m w).2
+
 /-- Halving recurrence for binomial coefficients at odd top and even bottom indices modulo `2`. -/
 theorem choose_two_mul_add_one_two_mul_mod_two (m w : ℕ) :
     ((2 * m + 1).choose (2 * w)) % 2 = (m.choose w) % 2 := by
@@ -94,6 +97,7 @@ theorem choose_two_mul_add_one_two_mul_mod_two (m w : ℕ) :
     have h2 := choose_two_mul_two_mul_mod_two m (w' + 1)
     rw [hw, Nat.choose_succ_succ' (2 * m) (2 * w' + 1), hw2]
     omega
+
 /-- Halving recurrence for binomial coefficients at odd top and odd bottom indices modulo `2`. -/
 theorem choose_two_mul_add_one_two_mul_add_one_mod_two (m w : ℕ) :
     ((2 * m + 1).choose (2 * w + 1)) % 2 = (m.choose w) % 2 := by
@@ -101,13 +105,16 @@ theorem choose_two_mul_add_one_two_mul_add_one_mod_two (m w : ℕ) :
   have h2 := choose_two_mul_two_mul_add_one_mod_two m w
   rw [Nat.choose_succ_succ' (2 * m) (2 * w)]
   omega
+
 /-- Oddness of `M.choose W` implies `W ≤ M`. -/
 theorem odd_choose_le {M W : ℕ} (h : Odd (M.choose W)) : W ≤ M := by
   by_contra hlt
   rw [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hlt)] at h
   exact Nat.not_odd_zero h
+
 private lemma testBit_succ_div_two (n i : ℕ) : n.testBit (i + 1) = (n / 2).testBit i := by
   rw [← Nat.testBit_div_two_pow (n := 1) n i, pow_one]
+
 private lemma choose_mod_two_step (M W : ℕ) :
     (M.choose W) % 2 = if M % 2 = 0 ∧ W % 2 = 1 then 0 else ((M / 2).choose (W / 2)) % 2 := by
   conv_lhs => rw [← Nat.div_add_mod M 2, ← Nat.div_add_mod W 2]
@@ -118,6 +125,7 @@ private lemma choose_mod_two_step (M W : ℕ) :
   · rcases Nat.mod_two_eq_zero_or_one W with hW0 | hW1
     · simp [hM1, hW0, choose_two_mul_add_one_two_mul_mod_two]
     · simp [hM1, hW1, choose_two_mul_add_one_two_mul_add_one_mod_two]
+
 /-- **Lucas–Kummer Bitwise Submask Theorem**: `M.choose W` is odd iff every `W`-bit is in `M`. -/
 theorem odd_choose_iff_testBit_imp (M W : ℕ) :
     Odd (M.choose W) ↔ ∀ i : ℕ, W.testBit i = true → M.testBit i = true := by
@@ -157,6 +165,7 @@ theorem odd_choose_iff_testBit_imp (M W : ℕ) :
       by_cases hp : M % 2 = 0 ∧ W % 2 = 1
       · simp [hp]
       · simp [hp]
+
 /-- An all-ones binary mask `2 ^ s - 1` has odd binomial coefficient with `W` iff `W < 2 ^ s`. -/
 theorem odd_choose_two_pow_sub_one_iff (s W : ℕ) : Odd ((2 ^ s - 1).choose W) ↔ W < 2 ^ s := by
   refine ⟨fun hodd ↦ ?_, fun hlt ↦ (odd_choose_iff_testBit_imp _ _).mpr fun i hWi ↦ ?_⟩
@@ -168,6 +177,7 @@ theorem odd_choose_two_pow_sub_one_iff (s W : ℕ) : Odd ((2 ^ s - 1).choose W) 
     have hpow_le : 2 ^ s ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (Nat.le_of_not_lt hge)
     rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hlt hpow_le)] at hWi
     exact Bool.false_ne_true hWi
+
 private lemma exists_odd_mul_two_pow {n : ℕ} (hn : 1 ≤ n) : ∃ s q : ℕ, Odd q ∧ n = q * 2 ^ s := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -178,6 +188,7 @@ private lemma exists_odd_mul_two_pow {n : ℕ} (hn : 1 ≤ n) : ∃ s q : ℕ, O
       rw [hn_eq, hq_eq]
       ring
     · exact ⟨0, n, Nat.odd_iff.mpr hodd, by simp⟩
+
 /-- **Kummer Power-of-Two Theorem**: for `1 ≤ U`, `(2 * U - 1).choose U` is odd iff `U = 2 ^ s`. -/
 theorem odd_choose_two_mul_sub_one_iff {U : ℕ} (hU : 1 ≤ U) :
     Odd ((2 * U - 1).choose U) ↔ ∃ s : ℕ, U = 2 ^ s := by
@@ -219,18 +230,24 @@ theorem odd_choose_two_mul_sub_one_iff {U : ℕ} (hU : 1 ≤ U) :
 /-! ### Guard-Band Radix Masking and Coordinate Unpacking -/
 /-- Kronecker radix exponent `(d + 1) ^ j` attached to coordinate `j : Fin m`. -/
 def kroneckerWeight {m : ℕ} (d : ℕ) (j : Fin m) : ℕ := (d + 1) ^ (j : ℕ)
+
 /-- Unfolding simp lemma for `KroneckerMasking.kroneckerWeight`. -/
 @[scoped simp] theorem kroneckerWeight_apply {m : ℕ} (d : ℕ) (j : Fin m) :
     kroneckerWeight d j = (d + 1) ^ (j : ℕ) := by rfl
+
 /-- For `1 ≤ d`, the Kronecker weights `(d + 1) ^ j` are strictly increasing in `j`. -/
 theorem strictMono_kroneckerWeight {m d : ℕ} (hd : 1 ≤ d) :
     StrictMono (kroneckerWeight (m := m) d) := fun _ _ hij ↦ Nat.pow_lt_pow_right (by omega) hij
+
 /-- Guard-band binary radix mask `∑ j : Fin m, (U - 1) * (U ^ (d + 3)) ^ ((d + 1) ^ j)`. -/
 def radixMask (d m U : ℕ) : ℕ := ∑ j : Fin m, (U - 1) * (U ^ (d + 3)) ^ kroneckerWeight d j
+
 /-- At zero arity `m = 0`, `radixMask` vanishes. -/
 @[scoped simp] theorem radixMask_zero_arity (d U : ℕ) : radixMask d 0 U = 0 := by simp [radixMask]
+
 /-- Base-`Q` coordinate extractor at Kronecker weight `kroneckerWeight d j`. -/
 def extractCoord {m : ℕ} (d Q W₀ : ℕ) (j : Fin m) : ℕ := (W₀ / Q ^ kroneckerWeight d j) % Q
+
 private lemma sparseWeightedSum_lt_pow {B m : ℕ} (hB : 2 ≤ B) :
     ∀ (e : Fin m → ℕ), StrictMono e → ∀ {E : ℕ}, (∀ i : Fin m, e i < E) →
       ∀ {x : Fin m → ℕ}, (∀ i : Fin m, x i < B) → ∑ i : Fin m, x i * B ^ e i < B ^ E := by
@@ -251,6 +268,7 @@ private lemma sparseWeightedSum_lt_pow {B m : ℕ} (hB : 2 ≤ B) :
       Nat.pow_le_pow_right (by omega) (Nat.succ_le_of_lt (hE last))
     dsimp only [last] at hprefix hlast_le hstep_pow hpow_le ⊢
     omega
+
 private lemma sparseWeightedSum_div_mod {B m : ℕ} (hB : 2 ≤ B) :
     ∀ (e : Fin m → ℕ), StrictMono e → ∀ {x : Fin m → ℕ}, (∀ i : Fin m, x i < B) →
       ∀ (j : Fin m), ((∑ i : Fin m, x i * B ^ e i) / B ^ e j) % B = x j := by
@@ -280,11 +298,13 @@ private lemma sparseWeightedSum_div_mod {B m : ℕ} (hB : 2 ≤ B) :
       rw [hterm, Nat.add_mul_div_right S _ (Nat.pow_pos (by omega)), Nat.add_mul_mod_self_right]
       exact ih (fun i ↦ e i.castSucc) (fun _ _ hab ↦ he (Fin.castSucc_lt_castSucc_iff.mpr hab))
         (fun i ↦ hx i.castSucc) j₀
+
 /-- `extractCoord` recovers each `x j < Q` from its Kronecker-weighted sum for `1 ≤ d`, `2 ≤ Q`. -/
 theorem extractCoord_packedSum {m d Q : ℕ} (hd : 1 ≤ d) (hQ : 2 ≤ Q)
     {x : Fin m → ℕ} (hx : ∀ j : Fin m, x j < Q) (j : Fin m) :
     extractCoord d Q (∑ i : Fin m, x i * Q ^ kroneckerWeight d i) j = x j :=
   sparseWeightedSum_div_mod hQ (kroneckerWeight d) (strictMono_kroneckerWeight hd) hx j
+
 /-- **Packed Coordinate Uniqueness**: bounded assignments `< U` with equal base-`Q` sums agree. -/
 theorem packedSum_inj {m d U Q : ℕ} (hd : 1 ≤ d) (hU : 2 ≤ U) (hUQ : U ≤ Q)
     {x y : Fin m → ℕ} (hx : ∀ j : Fin m, x j < U) (hy : ∀ j : Fin m, y j < U)
@@ -294,6 +314,7 @@ theorem packedSum_inj {m d U Q : ℕ} (hd : 1 ≤ d) (hU : 2 ≤ U) (hUQ : U ≤
   funext j
   rw [← extractCoord_packedSum hd hQ (fun i ↦ lt_of_lt_of_le (hx i) hUQ) j, hsum,
     extractCoord_packedSum hd hQ (fun i ↦ lt_of_lt_of_le (hy i) hUQ) j]
+
 private lemma odd_choose_block_split {L H s B W₀ : ℕ} (hL : L < 2 ^ B) (hH_eq : H = 2 ^ s - 1) :
     Odd ((L + H * 2 ^ B).choose W₀) ↔ Odd (L.choose (W₀ % 2 ^ B)) ∧ W₀ / 2 ^ B < 2 ^ s := by
   have hcomm : L + H * 2 ^ B = 2 ^ B * H + L := by ring
@@ -317,6 +338,7 @@ private lemma odd_choose_block_split {L H s B W₀ : ℕ} (hL : L < 2 ^ B) (hH_e
     · refine hhigh (i - B) ?_
       rw [Nat.testBit_div_two_pow, Nat.sub_add_cancel (Nat.le_of_not_lt hiB)]
       exact hi
+
 private lemma maskBlockSum_lt_two_pow (s : ℕ) {m : ℕ} :
     ∀ (b : Fin m → ℕ), (∀ i j : Fin m, i < j → b i + s ≤ b j) →
       ∀ {E : ℕ}, (∀ i : Fin m, b i + s ≤ E) → ∑ i : Fin m, (2 ^ s - 1) * 2 ^ b i < 2 ^ E := by
@@ -336,6 +358,7 @@ private lemma maskBlockSum_lt_two_pow (s : ℕ) {m : ℕ} :
     have hpow_le : 2 ^ (b last + s) ≤ 2 ^ E := Nat.pow_le_pow_right (by decide) (hE last)
     dsimp only [last] at hprefix hstep hpow_le ⊢
     omega
+
 private lemma odd_choose_maskBlockSum_iff (s : ℕ) {m : ℕ} :
     ∀ (b : Fin m → ℕ), (∀ i j : Fin m, i < j → b i + s ≤ b j) → ∀ (W₀ : ℕ),
       Odd ((∑ j : Fin m, (2 ^ s - 1) * 2 ^ b j).choose W₀) ↔
@@ -374,6 +397,7 @@ private lemma odd_choose_maskBlockSum_iff (s : ℕ) {m : ℕ} :
       rw [Fin.sum_univ_castSucc, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hsub_lt,
         Nat.add_mul_div_right _ _ (Nat.two_pow_pos (b last)), Nat.div_eq_of_lt hsub_lt, zero_add]
       exact ⟨⟨fun i ↦ x i.castSucc, fun i ↦ hx_lt i.castSucc, rfl⟩, hx_lt last⟩
+
 /-- **Guard-Band Radix Unpacking**: `radixMask` oddness unpacks coordinates `x j < 2 ^ s`. -/
 theorem odd_choose_radixMask_iff {m d s W₀ : ℕ} (hd : 1 ≤ d) :
     Odd ((radixMask d m (2 ^ s)).choose W₀) ↔ ∃ x : Fin m → ℕ, (∀ j : Fin m, x j < 2 ^ s) ∧
@@ -396,16 +420,21 @@ theorem odd_choose_radixMask_iff {m d s W₀ : ℕ} (hd : 1 ≤ d) :
 /-! ### Part 2: Kronecker Multinomial Convolution and Middle-Coefficient Extraction -/
 /-- Target exponent `(d + 1) ^ m` of Kronecker substitution in arity `m` and degree bound `d`. -/
 def kroneckerTarget (d m : ℕ) : ℕ := (d + 1) ^ m
+
 /-- At arity `0`, `kroneckerTarget d 0 = 1`. -/
 @[scoped simp] theorem kroneckerTarget_zero_right (d : ℕ) : kroneckerTarget d 0 = 1 := by
   simp [kroneckerTarget]
+
 /-- `kroneckerTarget d m = (d + 1) ^ m` is strictly positive for all `d, m : ℕ`. -/
 theorem kroneckerTarget_pos (d m : ℕ) : 0 < kroneckerTarget d m := Nat.pow_pos (Nat.succ_pos d)
+
 /-- Base-`(d + 1)` Kronecker index `∑ j : Fin m, μ j * (d + 1) ^ j` of a multi-index `μ`. -/
 def kroneckerIndex {m : ℕ} (d : ℕ) (μ : Fin m → ℕ) : ℕ := ∑ j : Fin m, μ j * kroneckerWeight d j
+
 /-- The zero multi-index has Kronecker index `0`. -/
 @[scoped simp] theorem kroneckerIndex_zero {m : ℕ} (d : ℕ) :
     kroneckerIndex d (0 : Fin m → ℕ) = 0 := by simp [kroneckerIndex]
+
 /-- Every multi-index `μ ≤ d` has Kronecker index strictly below `(d + 1) ^ m`. -/
 theorem kroneckerIndex_lt_target {m d : ℕ} {μ : Fin m → ℕ} (hμ : ∀ j : Fin m, μ j ≤ d) :
     kroneckerIndex d μ < kroneckerTarget d m := by
@@ -415,6 +444,7 @@ theorem kroneckerIndex_lt_target {m d : ℕ} {μ : Fin m → ℕ} (hμ : ∀ j :
     exact kroneckerTarget_pos 0 m
   · exact sparseWeightedSum_lt_pow (by omega : 2 ≤ d + 1) (fun j : Fin m ↦ (j : ℕ))
       (fun _ _ hij ↦ hij) (fun j ↦ j.isLt) (fun j ↦ Nat.lt_succ_of_le (hμ j))
+
 /-- **Injectivity of Kronecker Substitution**: bounded multi-indices with equal index coincide. -/
 theorem kroneckerIndex_inj {m d : ℕ} {μ₁ μ₂ : Fin m → ℕ}
     (h₁ : ∀ j : Fin m, μ₁ j ≤ d) (h₂ : ∀ j : Fin m, μ₂ j ≤ d)
@@ -427,21 +457,27 @@ theorem kroneckerIndex_inj {m d : ℕ} {μ₁ μ₂ : Fin m → ℕ}
     rw [← sparseWeightedSum_div_mod hd2 _ hm_mono (fun i ↦ Nat.lt_succ_of_le (h₁ i)) j,
       ← sparseWeightedSum_div_mod hd2 _ hm_mono (fun i ↦ Nat.lt_succ_of_le (h₂ i)) j]
     exact congrArg (fun S ↦ (S / (d + 1) ^ (j : ℕ)) % (d + 1)) heq
+
 /-- Factorial denominator `(d - ∑ j, μ j)! * ∏ j, (μ j)!` clearing multinomial denominators. -/
 def multinomCofactor {m : ℕ} (d : ℕ) (μ : Fin m → ℕ) : ℕ :=
   (d - ∑ j : Fin m, μ j).factorial * ∏ j : Fin m, (μ j).factorial
+
 /-- Multinomial coefficient `d! / ((d - ∑ j, μ j)! * ∏ j, (μ j)!)` for `(1 + ∑ j, y j) ^ d`. -/
 def multinomWeight {m : ℕ} (d : ℕ) (μ : Fin m → ℕ) : ℕ :=
   d.factorial / ((d - ∑ j : Fin m, μ j).factorial * ∏ j : Fin m, (μ j).factorial)
+
 /-- At `μ = 0`, `multinomCofactor d 0 = d!`. -/
 @[scoped simp] theorem multinomCofactor_zero {m : ℕ} (d : ℕ) :
     multinomCofactor d (0 : Fin m → ℕ) = d.factorial := by simp [multinomCofactor]
+
 /-- At `μ = 0`, `multinomWeight d 0 = 1`. -/
 @[scoped simp]
 theorem multinomWeight_zero {m : ℕ} (d : ℕ) : multinomWeight d (0 : Fin m → ℕ) = 1 := by
   simp [multinomWeight, Nat.div_self (Nat.factorial_pos d)]
+
 private lemma multinomCofactor_pos {m : ℕ} (d : ℕ) (μ : Fin m → ℕ) : 0 < multinomCofactor d μ :=
   Nat.mul_pos (Nat.factorial_pos _) (Finset.prod_pos fun j _ ↦ Nat.factorial_pos (μ j))
+
 private lemma multinomCofactor_dvd_factorial :
     ∀ {m d : ℕ} {μ : Fin m → ℕ}, (∑ j : Fin m, μ j) ≤ d → multinomCofactor d μ ∣ d.factorial
   | 0, _, _, _ => by simp [multinomCofactor]
@@ -460,10 +496,12 @@ private lemma multinomCofactor_dvd_factorial :
       exact mul_dvd_mul_right (multinomCofactor_dvd_factorial (by omega)) r.factorial
     have hchoose_fac := Nat.choose_mul_factorial_mul_factorial hr_le
     exact dvd_trans hdvd1 ⟨d.choose r, by linarith⟩
+
 /-- When `∑ j, μ j ≤ d`, `multinomWeight d μ * multinomCofactor d μ = d!`. -/
 theorem multinomWeight_mul_cofactor {m d : ℕ} {μ : Fin m → ℕ} (hμ : (∑ j : Fin m, μ j) ≤ d) :
     multinomWeight d μ * multinomCofactor d μ = d.factorial :=
   Nat.div_mul_cancel (multinomCofactor_dvd_factorial hμ)
+
 private lemma choose_mul_multinomWeight_eq_snoc {k d r : ℕ} {μ' : Fin k → ℕ}
     (hsum : (∑ j : Fin k, μ' j) + r ≤ d) :
     d.choose r * multinomWeight (d - r) μ' = multinomWeight d (Fin.snoc μ' r) := by
@@ -489,14 +527,17 @@ private lemma choose_mul_multinomWeight_eq_snoc {k d r : ℕ} {μ' : Fin k → �
         rw [multinomWeight_mul_cofactor (by omega)]
         ring
     _ = d.factorial := Nat.choose_mul_factorial_mul_factorial hr_le
+
 private def boundedMultiIndices (m d : ℕ) : Finset (Fin m → ℕ) :=
   (Fintype.piFinset fun _ : Fin m ↦ Finset.range (d + 1)).filter fun μ ↦ (∑ j : Fin m, μ j) ≤ d
+
 private lemma mem_boundedMultiIndices_iff {m d : ℕ} {μ : Fin m → ℕ} :
     μ ∈ boundedMultiIndices m d ↔ (∑ j : Fin m, μ j) ≤ d := by
   simp only [boundedMultiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
   refine ⟨fun h ↦ h.2, fun hle ↦ ⟨fun j ↦ ?_, hle⟩⟩
   have hj_le := Finset.single_le_sum (f := μ) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)
   omega
+
 /-- **Inhomogeneous Multinomial Identity** for `(1 + ∑ j : Fin m, y j) ^ d` over any `CommRing`. -/
 theorem one_add_sum_pow_eq {R : Type*} [CommRing R] {m : ℕ} (d : ℕ) (y : Fin m → R) :
     (1 + ∑ j : Fin m, y j) ^ d =
@@ -589,6 +630,7 @@ theorem one_add_sum_pow_eq {R : Type*} [CommRing R] {m : ℕ} (d : ℕ) (y : Fin
 noncomputable def substParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     MvPolynomial (Fin m) ℤ :=
   MvPolynomial.eval₂Hom MvPolynomial.C (Sum.elim (fun _ ↦ MvPolynomial.C a) MvPolynomial.X) P
+
 /-- Evaluating `substParam P a` at `x` agrees with evaluating `P` at `Sum.elim ![a] x`. -/
 @[scoped simp]
 theorem eval_substParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) (x : Fin m → ℤ) :
@@ -605,6 +647,7 @@ theorem eval_substParam {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : 
     · rw [Fin.eq_zero i]
       simp
     · simp
+
 private lemma substParam_eq_sum_support {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     substParam P a = ∑ c ∈ P.support,
       MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm fun j ↦ c (Sum.inr j))
@@ -629,6 +672,7 @@ private lemma substParam_eq_sum_support {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ F
         (fun _ _ ↦ pow_zero _)]
     rfl
   rw [hprod, hmon, ← mul_assoc, ← map_mul, MvPolynomial.C_mul_monomial, mul_one]
+
 /-- Specializing the parameter variable cannot increase `MvPolynomial.totalDegree`. -/
 theorem totalDegree_substParam_le {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     (substParam P a).totalDegree ≤ P.totalDegree := by
@@ -646,24 +690,28 @@ theorem totalDegree_substParam_le {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) 
   rw [Finsupp.equivFunOnFinite_symm_coe] at h1
   rw [h1, Fintype.sum_sum_type, Fin.sum_univ_one] at hc_deg
   omega
+
 private lemma sum_finsupp_le_of_mem_support {m d : ℕ} {Q_mv : MvPolynomial (Fin m) ℤ}
     (hdeg : Q_mv.totalDegree ≤ d) {μ : Fin m →₀ ℕ} (hμ : μ ∈ Q_mv.support) :
     (∑ j : Fin m, μ j) ≤ d := by
   have h1 := Finsupp.equivFunOnFinite_symm_sum (f := (μ : Fin m → ℕ))
   rw [Finsupp.equivFunOnFinite_symm_coe] at h1
   exact h1 ▸ le_trans (MvPolynomial.le_totalDegree hμ) hdeg
+
 /-- Univariate dual Kronecker kernel polynomial over `ℤ`. -/
 noncomputable def dualKernelPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     Polynomial ℤ :=
   ∑ μ ∈ (substParam P a).support,
     Polynomial.C ((substParam P a).coeff μ * (multinomCofactor P.totalDegree μ : ℤ)) *
       Polynomial.X ^ (kroneckerTarget P.totalDegree m - kroneckerIndex P.totalDegree μ)
+
 /-- Formal Kronecker convolution series pairing `dualKernelPoly P a` with the `x`-radix power. -/
 noncomputable def convSeries {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ)
     (x : Fin m → ℤ) : Polynomial ℤ :=
   dualKernelPoly P a *
     (1 + ∑ j : Fin m, Polynomial.C (x j) * Polynomial.X ^ kroneckerWeight P.totalDegree j) ^
       P.totalDegree
+
 private lemma prod_C_mul_X_pow {m : ℕ} (d : ℕ) (x : Fin m → ℤ) (ν : Fin m → ℕ) :
     (∏ j : Fin m, (Polynomial.C (x j) * Polynomial.X ^ kroneckerWeight d j) ^ ν j) =
       Polynomial.C (∏ j : Fin m, x j ^ ν j) * Polynomial.X ^ kroneckerIndex d ν := by
@@ -673,6 +721,7 @@ private lemma prod_C_mul_X_pow {m : ℕ} (d : ℕ) (x : Fin m → ℤ) (ν : Fin
     rw [mul_pow, ← Polynomial.C_pow, ← pow_mul, mul_comm (kroneckerWeight d j) (ν j)]
   rw [h1, Finset.prod_mul_distrib, ← map_prod, Finset.prod_pow_eq_pow_sum]
   rfl
+
 private lemma coeff_C_mul_X_pow_mul (a b : ℤ) (e₁ e₂ n : ℕ) :
     ((Polynomial.C a * Polynomial.X ^ e₁) * (Polynomial.C b * Polynomial.X ^ e₂)).coeff n =
       if n = e₁ + e₂ then a * b else 0 := by
@@ -683,9 +732,11 @@ private lemma coeff_C_mul_X_pow_mul (a b : ℤ) (e₁ e₂ n : ℕ) :
   split_ifs
   · exact mul_one _
   · exact mul_zero _
+
 private lemma poly_coeff_sum {ι : Type*} (s : Finset ι) (F : ι → Polynomial ℤ) (n : ℕ) :
     (∑ i ∈ s, F i).coeff n = ∑ i ∈ s, (F i).coeff n :=
   map_sum (Polynomial.lcoeff ℤ n) F s
+
 /-- **Exact Middle-Coefficient Identity**: `(convSeries P a x).coeff N = d! * P(a, x)`. -/
 theorem coeff_target_convSeries {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ)
     (x : Fin m → ℤ) :
@@ -749,6 +800,7 @@ theorem coeff_target_convSeries {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
       simp only [K_term, T_term, coeff_C_mul_X_pow_mul, hexp_ne, ↓reduceIte]
     · exact fun hnot ↦ False.elim (hnot hμ_mem)
   rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum, ← MvPolynomial.eval_eq', eval_substParam]
+
 private lemma dualKernelPoly_eq_sum_support_orig {m : ℕ}
     (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     dualKernelPoly P a = ∑ c ∈ P.support, Polynomial.C (P.coeff c * a ^ c (Sum.inl 0) *
@@ -793,14 +845,17 @@ private lemma dualKernelPoly_eq_sum_support_orig {m : ℕ}
 
 /-! ### Polynomial $\ell^1$-Norm Bounds and Middle-Digit Quotient Criterion -/
 private noncomputable def polyL1Norm (f : Polynomial ℤ) : ℤ := ∑ i ∈ f.support, |f.coeff i|
+
 private lemma polyL1Norm_nonneg (f : Polynomial ℤ) : 0 ≤ polyL1Norm f :=
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+
 private lemma abs_coeff_le_polyL1Norm (f : Polynomial ℤ) (r : ℕ) :
     |f.coeff r| ≤ polyL1Norm f := by
   by_cases hr : r ∈ f.support
   · exact Finset.single_le_sum (f := fun i ↦ |f.coeff i|) (fun _ _ ↦ abs_nonneg _) hr
   · rw [Polynomial.notMem_support_iff.mp hr, abs_zero]
     exact polyL1Norm_nonneg f
+
 private lemma polyL1Norm_C_mul_X_pow (c : ℤ) (k : ℕ) :
     polyL1Norm (Polynomial.C c * Polynomial.X ^ k) ≤ |c| := by
   set g : Polynomial ℤ := Polynomial.C c * Polynomial.X ^ k
@@ -811,10 +866,12 @@ private lemma polyL1Norm_C_mul_X_pow (c : ℤ) (k : ℕ) :
     exact hi (by simp [hne])
   refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ abs_nonneg _) ?_
   simp [g]
+
 private lemma polyL1Norm_one_le : polyL1Norm 1 ≤ 1 := by
   have h1 : (1 : Polynomial ℤ) = Polynomial.C 1 * Polynomial.X ^ 0 := by simp
   rw [h1]
   simpa using polyL1Norm_C_mul_X_pow 1 0
+
 private lemma polyL1Norm_add_le (f g : Polynomial ℤ) :
     polyL1Norm (f + g) ≤ polyL1Norm f + polyL1Norm g := by
   unfold polyL1Norm
@@ -832,6 +889,7 @@ private lemma polyL1Norm_add_le (f g : Polynomial ℤ) :
         Finset.sum_le_sum fun i _ ↦ Polynomial.coeff_add f g i ▸ abs_add_le _ _
     _ = (∑ i ∈ f.support, |f.coeff i|) + ∑ i ∈ g.support, |g.coeff i| := by
         rw [Finset.sum_add_distrib, hf, hg]
+
 private lemma polyL1Norm_sum_le {ι : Type*} (s : Finset ι) (F : ι → Polynomial ℤ) :
     polyL1Norm (∑ i ∈ s, F i) ≤ ∑ i ∈ s, polyL1Norm (F i) := by
   classical
@@ -840,6 +898,7 @@ private lemma polyL1Norm_sum_le {ι : Type*} (s : Finset ι) (F : ι → Polynom
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
     exact le_trans (polyL1Norm_add_le _ _) (add_le_add_right ih _)
+
 private lemma polyL1Norm_mul_le (f g : Polynomial ℤ) :
     polyL1Norm (f * g) ≤ polyL1Norm f * polyL1Norm g := by
   have hfg : f * g = ∑ i ∈ f.support, ∑ j ∈ g.support,
@@ -855,6 +914,7 @@ private lemma polyL1Norm_mul_le (f g : Polynomial ℤ) :
   refine le_trans (polyL1Norm_sum_le _ _) (Finset.sum_le_sum fun i _ ↦ ?_)
   refine le_trans (polyL1Norm_sum_le _ _) (Finset.sum_le_sum fun j _ ↦ ?_)
   exact (abs_mul (f.coeff i) (g.coeff j)) ▸ polyL1Norm_C_mul_X_pow _ _
+
 private lemma polyL1Norm_pow_le (f : Polynomial ℤ) :
     ∀ d : ℕ, polyL1Norm (f ^ d) ≤ (polyL1Norm f) ^ d
   | 0 => by simpa using polyL1Norm_one_le
@@ -862,16 +922,19 @@ private lemma polyL1Norm_pow_le (f : Polynomial ℤ) :
     rw [pow_succ, pow_succ]
     exact le_trans (polyL1Norm_mul_le _ _)
       (mul_le_mul_of_nonneg_right (polyL1Norm_pow_le f k) (polyL1Norm_nonneg f))
+
 /-- Explicit univariate bound polynomial controlling the radix threshold for `P`. -/
 noncomputable def radixBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 1) ℤ :=
   MvPolynomial.C
     (8 * (1 + ∑ c ∈ P.support, |P.coeff c|) * (P.totalDegree.factorial : ℤ) *
       ((m : ℤ) + 1) ^ P.totalDegree) * ((MvPolynomial.X 0) ^ 2 + 1) ^ P.totalDegree
+
 private lemma eval_radixBoundPoly_eq {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     MvPolynomial.eval ![a] (radixBoundPoly P) =
       8 * (1 + ∑ c ∈ P.support, |P.coeff c|) * (P.totalDegree.factorial : ℤ) *
         ((m : ℤ) + 1) ^ P.totalDegree * (a ^ 2 + 1) ^ P.totalDegree := by simp [radixBoundPoly]
+
 private lemma eight_le_eval_radixBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     8 ≤ MvPolynomial.eval ![a] (radixBoundPoly P) := by
   rw [eval_radixBoundPoly_eq]
@@ -885,10 +948,12 @@ private lemma eight_le_eval_radixBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 �
     (8 : ℤ) = 8 * 1 * 1 * 1 * 1 := by ring
     _ ≤ 8 * (1 + ∑ c ∈ P.support, |P.coeff c|) * (P.totalDegree.factorial : ℤ) *
           ((m : ℤ) + 1) ^ P.totalDegree * (a ^ 2 + 1) ^ P.totalDegree := by gcongr
+
 /-- At every integer parameter `a : ℤ`, `radixBoundPoly P` evaluates to at least `2`. -/
 theorem two_le_eval_radixBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) :
     2 ≤ MvPolynomial.eval ![a] (radixBoundPoly P) :=
   le_trans (by decide : (2 : ℤ) ≤ 8) (eight_le_eval_radixBoundPoly P a)
+
 private lemma polyL1Norm_convSeries_mul_eight_le {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ)
     (a : ℤ) {U : ℕ} (hU : 1 ≤ U) {x : Fin m → ℤ} (hx : ∀ j : Fin m, |x j| ≤ (U : ℤ)) :
     8 * polyL1Norm (convSeries P a x) ≤
@@ -959,6 +1024,7 @@ private lemma polyL1Norm_convSeries_mul_eight_le {m : ℕ} (P : MvPolynomial (Fi
       (a ^ 2 + 1) ^ d * (U : ℤ) ^ d
   change polyL1Norm (convSeries P a x) ≤ _ at hconv
   linarith
+
 /-- Uniform magnitude bound on every coefficient of `convSeries P a x` when `|x j| ≤ U`. -/
 theorem abs_coeff_convSeries_le {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ)
     {U : ℕ} (hU : 1 ≤ U) {x : Fin m → ℤ} (hx : ∀ j : Fin m, |x j| ≤ (U : ℤ)) (r : ℕ) :
@@ -966,6 +1032,7 @@ theorem abs_coeff_convSeries_le {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
       MvPolynomial.eval ![a] (radixBoundPoly P) * (U : ℤ) ^ P.totalDegree :=
   le_trans (mul_le_mul_of_nonneg_left (abs_coeff_le_polyL1Norm _ r) (by positivity))
     (polyL1Norm_convSeries_mul_eight_le P a hU hx)
+
 private lemma poly_eval_split_at (f : Polynomial ℤ) {N : ℕ} (hN : 1 ≤ N) (Q : ℤ) (hQ : 1 ≤ Q) :
     ∃ (Low High : ℤ), f.eval Q = Low + f.coeff N * Q ^ N + High * Q ^ (N + 1) ∧
       |Low| ≤ polyL1Norm f * Q ^ (N - 1) := by
@@ -1007,6 +1074,7 @@ private lemma poly_eval_split_at (f : Polynomial ℤ) {N : ℕ} (hN : 1 ≤ N) (
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
             (fun _ _ _ ↦ mul_nonneg (abs_nonneg _) (pow_nonneg hQ0 _))
       _ = polyL1Norm f * Q ^ (N - 1) := (Finset.sum_mul _ _ _).symm
+
 /-- **Middle-Digit Quotient Criterion**: small remainder at `Q = U ^ (d + 3)` iff `P(a, x) = 0`. -/
 theorem exists_quot_convSeries_lt_iff_eval_eq_zero {m : ℕ}
     (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℤ) {U : ℕ}
@@ -1106,6 +1174,7 @@ noncomputable def maskTargetPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
     MvPolynomial (Fin 1) ℤ :=
   ∑ j : Fin m, (MvPolynomial.X 0 - 1) *
     ((MvPolynomial.X 0) ^ (P.totalDegree + 3)) ^ kroneckerWeight P.totalDegree j
+
 /-- For `1 ≤ U`, evaluating `maskTargetPoly P` at `![(U : ℤ)]` yields `(radixMask d m U : ℤ)`. -/
 theorem eval_maskTargetPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) {U : ℕ} (hU : 1 ≤ U) :
     MvPolynomial.eval ![(U : ℤ)] (maskTargetPoly P) = (radixMask P.totalDegree m U : ℤ) := by
@@ -1114,6 +1183,7 @@ theorem eval_maskTargetPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) {
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Nat.cast_mul, Int.ofNat_sub hU]
   simp
+
 /-- Four-variable polynomial representing `(dualKernelPoly P a).eval (U ^ (d + 3))`. -/
 noncomputable def kernelEvalPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 4) ℤ :=
@@ -1122,12 +1192,14 @@ noncomputable def kernelEvalPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
       (MvPolynomial.X 0) ^ c (Sum.inl 0) *
       ((MvPolynomial.X 1) ^ (P.totalDegree + 3)) ^
         (kroneckerTarget P.totalDegree m - kroneckerIndex P.totalDegree (fun j ↦ c (Sum.inr j)))
+
 /-- Four-variable convolution-remainder polynomial `K_P(a, Q) * (1 + W₀) ^ d - H₁ * Q ^ (N + 1)`. -/
 noncomputable def convRemPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 4) ℤ :=
   kernelEvalPoly P * (1 + MvPolynomial.X 2) ^ P.totalDegree -
     MvPolynomial.X 3 *
       ((MvPolynomial.X 1) ^ (P.totalDegree + 3)) ^ (kroneckerTarget P.totalDegree m + 1)
+
 /-- Evaluation identity for `convRemPoly P` at arbitrary integer arguments. -/
 theorem eval_convRemPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a U_int W₀_int H₁ : ℤ) :
     MvPolynomial.eval ![a, U_int, W₀_int, H₁] (convRemPoly P) =
@@ -1144,6 +1216,7 @@ theorem eval_convRemPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a U
   congr 1
   congr 1
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- On a base-`Q` packed coordinate sum, `convRemPoly P` evaluates `convSeries P a x` modulo `Q`. -/
 theorem eval_convRemPoly_packed {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ)
     (a U_int : ℤ) (x : Fin m → ℤ) (H₁ : ℤ) :
@@ -1159,15 +1232,18 @@ theorem eval_convRemPoly_packed {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) �
     ← Polynomial.coe_evalRingHom (U_int ^ (P.totalDegree + 3)), map_sum]
   simp only [Polynomial.coe_evalRingHom, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_pow, Polynomial.eval_X]
+
 /-- Univariate polynomial representing the middle-digit window bound `Q ^ (2 * N)`. -/
 noncomputable def windowBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) :
     MvPolynomial (Fin 1) ℤ :=
   ((MvPolynomial.X 0) ^ (P.totalDegree + 3)) ^ (2 * kroneckerTarget P.totalDegree m)
+
 /-- Evaluating `windowBoundPoly P` at `![U_int]` gives `(U_int ^ (d + 3)) ^ (2 * N)`. -/
 @[scoped simp] theorem eval_windowBoundPoly {m : ℕ} (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ)
     (U_int : ℤ) : MvPolynomial.eval ![U_int] (windowBoundPoly P) =
       (U_int ^ (P.totalDegree + 3)) ^ (2 * kroneckerTarget P.totalDegree m) := by
   simp [windowBoundPoly]
+
 /-- **Headline Kronecker–Kummer Mask Reduction** to four unknowns `(U, W₀, M_nat, H₁)`. -/
 theorem exists_eval_eq_zero_iff_kronecker_mask {m : ℕ}
     (P : MvPolynomial (Fin 1 ⊕ Fin m) ℤ) (a : ℕ) :
@@ -1259,8 +1335,10 @@ theorem exists_eval_eq_zero_iff_kronecker_mask {m : ℕ}
 /-! ### Ground Examples and Hypothesis-Sharpness Counterexamples -/
 /-- At the non-power-of-two radix `U = 3`, `(2 * 3 - 1).choose 3 = 10` is even. -/
 theorem not_odd_choose_two_mul_three_sub_one : ¬ Odd ((2 * 3 - 1).choose 3) := by decide
+
 /-- At the power-of-two radix `U = 4 = 2 ^ 2`, `(2 * 4 - 1).choose 4 = 35` is odd. -/
 theorem odd_choose_two_mul_four_sub_one : Odd ((2 * 4 - 1).choose 4) := by decide
+
 /-- Sharpness of `1 ≤ d` in `odd_choose_radixMask_iff` via degree-zero weight collision. -/
 theorem not_odd_choose_radixMask_zero_two :
     ¬ Odd ((radixMask 0 2 2).choose
@@ -1270,8 +1348,10 @@ theorem not_odd_choose_radixMask_zero_two :
     simp [Fin.sum_univ_two, kroneckerWeight]
   rw [hmask, hsum]
   decide
+
 /-- Linear shift polynomial `x₀ + 1` in `MvPolynomial (Fin 1 ⊕ Fin 1) ℤ` with no natural roots. -/
 noncomputable def succShiftPoly : MvPolynomial (Fin 1 ⊕ Fin 1) ℤ := MvPolynomial.X (Sum.inr 0) + 1
+
 /-- For every parameter `a : ℕ`, `succShiftPoly` has no root `x : Fin 1 → ℕ`. -/
 theorem not_exists_nat_root_succShiftPoly (a : ℕ) :
     ¬ ∃ x : Fin 1 → ℕ,
@@ -1280,11 +1360,13 @@ theorem not_exists_nat_root_succShiftPoly (a : ℕ) :
   simp only [succShiftPoly, map_add, map_one, MvPolynomial.eval_X, Sum.elim_inr] at hx
   have hnn : (0 : ℤ) ≤ (x 0 : ℤ) := Nat.cast_nonneg (x 0)
   linarith
+
 private lemma totalDegree_succShiftPoly : succShiftPoly.totalDegree = 1 := by
   unfold succShiftPoly
   have hX := MvPolynomial.totalDegree_X (R := ℤ) (Sum.inr 0 : Fin 1 ⊕ Fin 1)
   have h1 : (1 : MvPolynomial (Fin 1 ⊕ Fin 1) ℤ).totalDegree = 0 := MvPolynomial.totalDegree_one
   rw [MvPolynomial.totalDegree_add_eq_left_of_totalDegree_lt (by omega), hX]
+
 private lemma eval_dualKernelPoly_succShiftPoly (Q : ℤ) :
     (dualKernelPoly succShiftPoly 0).eval Q = Q + Q ^ 2 := by
   have hdeg : succShiftPoly.totalDegree = 1 := totalDegree_succShiftPoly
@@ -1323,6 +1405,7 @@ private lemma eval_dualKernelPoly_succShiftPoly (Q : ℤ) :
   · intro μ _ hnot
     rw [MvPolynomial.notMem_support_iff.mp hnot]
     simp
+
 /-- **Sharpness of Kummer's Radix Mask**: omitting `Odd (M_nat.choose W₀)` admits `W₀ = Q^2 - Q`. -/
 theorem exists_spurious_without_radixMask_odd :
     ∃ (U W₀ M_nat : ℕ) (H₁ : ℤ),

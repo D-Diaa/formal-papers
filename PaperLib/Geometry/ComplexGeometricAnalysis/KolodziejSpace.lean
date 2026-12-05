@@ -49,8 +49,10 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSp
 the target. -/
 @[expose] def chartEval (A : HolomorphicAtlas E M) (i : Fin A.nCharts) (f : M → ℝ) (z : E) : ℝ := by
   classical exact if z ∈ (A.chart i).target then f ((A.chart i).symm z) else 0
+
 private def chartSum (A : HolomorphicAtlas E M) (u : Fin A.nCharts → E → ℝ) (x : M) : ℝ :=
   ∑ j : Fin A.nCharts, by classical exact if x ∈ (A.chart j).source then u j (A.chart j x) else 0
+
 private theorem chartSum_eq {A : HolomorphicAtlas E M} {u : Fin A.nCharts → E → ℝ} {f : M → ℝ}
     (hf : ∀ i z, u i z = A.ρChart i z * chartEval A i f z) (x : M) : chartSum A u x = f x := by
   have h1 (j : Fin A.nCharts) :
@@ -62,6 +64,7 @@ private theorem chartSum_eq {A : HolomorphicAtlas E M} {u : Fin A.nCharts → E 
       simp [HolomorphicAtlas.ρChart_apply, hjt, (A.chart j).left_inv hxj]
     · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hxj (A.ρ_supp j h).1, zero_mul]
   simp only [chartSum, h1, ← Finset.sum_mul, A.ρ_sum x, one_mul]
+
 private theorem chartSum_val_eq {A : HolomorphicAtlas E M} {u : Fin A.nCharts → E → ℝ}
     (hu : ∃ f : M → ℝ, ∀ i z, u i z = A.ρChart i z * chartEval A i f z) (i : Fin A.nCharts)
     (z : E) :
@@ -72,6 +75,7 @@ private theorem chartSum_val_eq {A : HolomorphicAtlas E M} {u : Fin A.nCharts �
   split_ifs with hzt
   { rw [chartSum_eq hf] }
   { rfl }
+
 private theorem chartSum_binop {A : HolomorphicAtlas E M} {u v w : Fin A.nCharts → E → ℝ}
     {op : ℝ → ℝ → ℝ} (h0 : op 0 0 = 0) (hop : ∀ j z, w j z = op (u j z) (v j z))
     (hsum : ∀ a b : Fin A.nCharts → ℝ, ∑ j : Fin A.nCharts,
@@ -79,6 +83,7 @@ private theorem chartSum_binop {A : HolomorphicAtlas E M} {u v w : Fin A.nCharts
     chartSum A w x = op (chartSum A u x) (chartSum A v x) := by
   simp only [chartSum, ← hsum]; exact Finset.sum_congr rfl fun j _ ↦ by
     classical split_ifs <;> simp [hop, h0]
+
 private theorem isClosed_chartSubmodule {F : Type*} [NormedAddCommGroup F]
     (ev : F → E → ℝ) (hev : ∀ z, Continuous fun f : F ↦ ev f z) (A : HolomorphicAtlas E M) :
     IsClosed { u : Fin A.nCharts → F | ∃ f : M → ℝ, ∀ i z,
@@ -101,6 +106,7 @@ private theorem isClosed_chartSubmodule {F : Type*} [NormedAddCommGroup F]
     · exact tendsto_const_nhds
   exact tendsto_nhds_unique (heval i z)
     (by simpa only [← fun n ↦ chartSum_val_eq (hu n) i z] using hrhs)
+
 private theorem continuous_chartSum {A : HolomorphicAtlas E M} {u : Fin A.nCharts → E → ℝ}
     (hc : ∀ j, Continuous (u j)) (hval : ∀ j z,
     u j z = A.ρChart j z * chartEval A j (chartSum A u) z) : Continuous (chartSum A u) :=
@@ -118,6 +124,7 @@ private theorem continuous_chartSum {A : HolomorphicAtlas E M} {u : Fin A.nChart
         simp [HolomorphicAtlas.ρChart_apply, (A.chart j).map_source hyj, (A.chart j).left_inv hyj,
           hy]
       · simp [hyj]
+
 private theorem abs_chartSum_le {F : Type*} [NormedAddCommGroup F] {A : HolomorphicAtlas E M}
     {ev : F → E → ℝ} (hev : ∀ g z, |ev g z| ≤ ‖g‖) (u : Fin A.nCharts → F) (x : M) : |chartSum A
     (fun j ↦ ev (u j)) x| ≤ A.nCharts * ‖u‖ :=
@@ -128,6 +135,7 @@ private theorem abs_chartSum_le {F : Type*} [NormedAddCommGroup F] {A : Holomorp
       · exact hev (u j) (A.chart j x)
       · simp [norm_nonneg])).trans
     ((Finset.sum_le_sum fun j _ ↦ norm_le_pi_norm u j).trans (by simp))
+
 private theorem localize_sum_eq [FiniteDimensional ℂ E] {A : HolomorphicAtlas E M}
     (i : Fin A.nCharts) {η : E → ℝ} {u : Fin A.nCharts → E → ℝ}
     (hzero : ∀ j z, z ∉ tsupport (A.ρChart j) → u j z = 0)
@@ -149,6 +157,7 @@ private theorem localize_sum_eq [FiniteDimensional ℂ E] {A : HolomorphicAtlas 
   · classical simp only [chartEval, hzt, ↓reduceIte, mul_zero]
     exact Finset.sum_eq_zero fun j _ ↦ by
       have : z ∉ A.transOpen i j := fun h ↦ hzt h.1; simp [this]
+
 private theorem ofSmooth_chart_props [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
     (A : HolomorphicAtlas E M) (i : Fin A.nCharts) (f : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) :
     ContDiff ℝ ∞ (fun z ↦ A.ρChart i z * chartEval A i f z) ∧ HasCompactSupport
@@ -194,58 +203,73 @@ variable {A : HolomorphicAtlas E M} {α : ℝ≥0}
 
 /-- Underlying global function `M → ℝ` recovered by summing partition-of-unity pieces. -/
 def toFun (u : ManifoldC0Alpha A α) : M → ℝ := chartSum A (fun j ↦ u.1 j)
+
 instance instCoeFun : CoeFun (ManifoldC0Alpha A α) (fun _ ↦ M → ℝ) := ⟨toFun⟩
+
 /-- `c0AlphaSubmodule A α` is a closed subspace of `Fin A.nCharts → HolderSpace α E ℝ`. -/
 theorem isClosed_c0AlphaSubmodule (A : HolomorphicAtlas E M) (α : ℝ≥0) : IsClosed
     (c0AlphaSubmodule A α : Set (Fin A.nCharts → HolderSpace α E ℝ)) :=
   isClosed_chartSubmodule (fun (g : HolderSpace α E ℝ) z ↦ g z) (fun z ↦ continuous_holderEval z) A
+
 instance instCompleteSpace : CompleteSpace (ManifoldC0Alpha A α) :=
   (isClosed_c0AlphaSubmodule A α).completeSpace_coe
+
 /-- Each chart component of `u : ManifoldC0Alpha A α` equals `A.ρChart i * chartEval A i u`. -/
 theorem val_eq (u : ManifoldC0Alpha A α) (i : Fin A.nCharts)
     (z : E) : u.1 i z = A.ρChart i z * chartEval A i u z := chartSum_val_eq u.2 i z
+
 /-- Each chart component of `u : ManifoldC0Alpha A α` vanishes outside `tsupport (A.ρChart i)`. -/
 theorem val_eq_zero_of_notMem_tsupport (u : ManifoldC0Alpha A α) (i : Fin A.nCharts) {z : E}
     (hz : z ∉ tsupport (A.ρChart i)) : u.1 i z = 0 := by
   rw [val_eq u i z, image_eq_zero_of_notMem_tsupport hz, zero_mul]
+
 /-- Extensionality for `ManifoldC0Alpha A α` via global evaluation on `M`. -/
 theorem ext {u v : ManifoldC0Alpha A α} (h : ∀ x, u x = v x) : u = v :=
   Subtype.ext <| funext fun i ↦ HolderSpace.ext fun z ↦ by
   rw [val_eq u i z, val_eq v i z, show chartEval A i u z = chartEval A i v z
     by classical simp [chartEval, h]]
+
 /-- Pointwise evaluation of `0 : ManifoldC0Alpha A α`. -/
 @[simp] theorem zero_apply (x : M) : ((0 : ManifoldC0Alpha A α) : M → ℝ) x = 0 := by
   simp [toFun, chartSum]
+
 /-- Pointwise evaluation of `u + v` in `ManifoldC0Alpha A α`. -/
 @[simp] theorem add_apply (u v : ManifoldC0Alpha A α) (x : M) : (u + v) x = u x + v x :=
   chartSum_binop (add_zero 0) (fun j z ↦ HolderSpace.add_apply (u.1 j) (v.1 j) z)
     (fun _ _ ↦ Finset.sum_add_distrib) x
+
 /-- Pointwise evaluation of `u - v` in `ManifoldC0Alpha A α`. -/
 @[simp] theorem sub_apply (u v : ManifoldC0Alpha A α) (x : M) : (u - v) x = u x - v x :=
   chartSum_binop (sub_self 0) (fun j z ↦ HolderSpace.sub_apply (u.1 j) (v.1 j) z)
     (fun a b ↦ Finset.sum_sub_distrib a b) x
+
 /-- Pointwise evaluation of `c • u` in `ManifoldC0Alpha A α`. -/
 @[simp] theorem smul_apply (c : ℝ) (u : ManifoldC0Alpha A α) (x : M) : (c • u) x = c * u x := by
   simp only [toFun, chartSum, Submodule.coe_smul, Pi.smul_apply, HolderSpace.smul_apply,
     smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     classical split_ifs <;> simp
+
 /-- Sup-norm bound `|u x| ≤ A.nCharts * ‖u‖` for `u : ManifoldC0Alpha A α`. -/
 theorem abs_apply_le (u : ManifoldC0Alpha A α) (x : M) : |u x| ≤ A.nCharts * ‖u‖ := by
   simpa only [toFun, Submodule.norm_coe] using abs_chartSum_le
     (ev := fun (g : HolderSpace α E ℝ) z ↦ g z)
     (fun g z ↦ by simpa [Real.norm_eq_abs] using g.norm_apply_le z) u.1 x
+
 /-- Every element of `ManifoldC0Alpha A α` is continuous on `M`. -/
 theorem continuous (u : ManifoldC0Alpha A α) : Continuous u :=
   continuous_chartSum (fun j ↦ (u.1 j).continuous) (val_eq u)
+
 /-- Construct an element of `ManifoldC0Alpha A α` from components matching `ρChart i * f ∘
 chart_i⁻¹`. -/
 def ofComponents (g : Fin A.nCharts → HolderSpace α E ℝ) (f : M → ℝ)
     (hg : ∀ i z, g i z = A.ρChart i z * chartEval A i f z) : ManifoldC0Alpha A α := ⟨g, ⟨f, hg⟩⟩
+
 /-- Evaluation formula for `ManifoldC0Alpha.ofComponents`. -/
 theorem ofComponents_apply (g : Fin A.nCharts → HolderSpace α E ℝ) (f : M → ℝ)
     (hg : ∀ i z, g i z = A.ρChart i z * chartEval A i f z) (x : M) : ofComponents g f hg x = f x :=
       chartSum_eq hg x
+
 private theorem exists_pos_lower_bound [CompactSpace M] (u : ManifoldC0Alpha A α)
     (hu : ∀ x, 0 < u x) : ∃ c > 0, ∀ x : M, c ≤ u x := by
   by_cases hne : Nonempty M
@@ -253,6 +277,7 @@ private theorem exists_pos_lower_bound [CompactSpace M] (u : ManifoldC0Alpha A �
       isCompact_univ.exists_isMinOn Set.univ_nonempty (continuous u).continuousOn
     exact ⟨u x₀, hu x₀, fun x ↦ hx₀ (mem_univ x)⟩
   · exact ⟨1, one_pos, fun x ↦ False.elim (hne ⟨x⟩)⟩
+
 private theorem contMDiffMap_sum_apply {ι : Type*} (s : Finset ι)
     (g : ι → C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) (x : M) : (∑ j ∈ s, g j) x = ∑ j ∈ s, g j x := by
   classical induction s using Finset.induction_on with | empty => simp | insert a s ha ih => simp
@@ -263,6 +288,7 @@ def ofSmooth (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (f : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) : ManifoldC0Alpha A α :=
   ofComponents (fun i ↦ contDiffCompactToHolder hα (ofSmooth_chart_props A i f).1
     (ofSmooth_chart_props A i f).2) f fun _ z ↦ contDiffCompactToHolder_apply hα _ _ z
+
 /-- Evaluation formula for `ManifoldC0Alpha.ofSmooth`. -/
 theorem ofSmooth_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (f : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) (x : M) : ofSmooth A hα f x = f x :=
@@ -281,6 +307,7 @@ def localizeCLM (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (i : 
     (compCutoffHolderCLM hα (A.isOpen_transOpen i j)
       (A.contDiffOn_transMap i j) hφ.1 hφ.2.1 hφ.2.2).comp (ContinuousLinearMap.proj j)).comp
       (Submodule.subtypeL _)
+
 /-- Evaluation formula for `ManifoldC0Alpha.localizeCLM`. -/
 theorem localizeCLM_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (i : Fin A.nCharts)
     {η : E → ℝ} (hη : ContDiff ℝ ∞ η) (hη_supp : HasCompactSupport η)
@@ -328,6 +355,7 @@ def mulCLM (A : HolomorphicAtlas E M) {α : ℝ≥0}
           (mul_le_mul (norm_le_pi_norm u.1 i) ((loc i).le_opNorm v) (norm_nonneg _) (norm_nonneg u))
     _ ≤ ‖u‖ * (B * ‖v‖) := by gcongr
     _ = B * ‖u‖ * ‖v‖ := by ring
+
 /-- Pointwise evaluation formula for `ManifoldC0Alpha.mulCLM`. -/
 theorem mulCLM_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (u v : ManifoldC0Alpha A α)
     (x : M) : mulCLM A hα u v x = u x * v x := by
@@ -338,6 +366,7 @@ private def shiftPos (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) 
   localizeCLM A hα i (A.bump_spec i).1 (A.bump_spec i).2.1
     ((A.bump_spec i).2.2.1.trans (A.ball₂_subset_target i)) u +
     (HolderSpace.const 1 - contDiffCompactToHolder hα (A.bump_spec i).1 (A.bump_spec i).2.1)
+
 private theorem shiftPos_ge {hα : α ≤ 1} {c : ℝ} (u : ManifoldC0Alpha A α) (hu : ∀ x, c ≤ u x)
     (i : Fin A.nCharts) (z : E) : min c 1 ≤ shiftPos A hα i u z := by
   simp only [shiftPos, HolderSpace.add_apply, HolderSpace.sub_apply, HolderSpace.const_apply,
@@ -350,6 +379,7 @@ private theorem shiftPos_ge {hα : α ≤ 1} {c : ℝ} (u : ManifoldC0Alpha A α
       image_eq_zero_of_notMem_tsupport fun h ↦ hzt
         (A.ball₂_subset_target i ((A.bump_spec i).2.2.1 h))
     classical simp [chartEval, hzt, hb0]
+
 private theorem shiftPos_eq_of_mem_tsupport {hα : α ≤ 1} (u : ManifoldC0Alpha A α)
     (i : Fin A.nCharts) {z : E} (hz : z ∈ tsupport (A.ρChart i)) : shiftPos A hα i u z = u
     ((A.chart i).symm z) := by
@@ -373,6 +403,7 @@ def invOfPos [CompactSpace M] (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : �
     { classical simp [shiftPos_eq_of_mem_tsupport u i hz, chartEval,
       A.ball₁_subset_target i (A.tsupport_ρChart_subset i hz)] }
     { rw [image_eq_zero_of_notMem_tsupport hz, zero_mul, zero_mul] }
+
 /-- Pointwise evaluation formula for `ManifoldC0Alpha.invOfPos`. -/
 theorem invOfPos_apply [CompactSpace M] (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (u : ManifoldC0Alpha A α) (hu : ∀ x, 0 < u x) (x : M) : invOfPos A hα u hu x = (u x)⁻¹ := by
@@ -394,6 +425,7 @@ def logMap [CompactSpace M] (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α 
         A.ball₁_subset_target i (A.tsupport_ρChart_subset i hz)] }
       { rw [image_eq_zero_of_notMem_tsupport hz, zero_mul, zero_mul] }
   · exact 0
+
 /-- Pointwise evaluation formula for `ManifoldC0Alpha.logMap` at strictly positive functions. -/
 theorem logMap_apply [CompactSpace M] (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     {u : ManifoldC0Alpha A α} (hu : ∀ x, 0 < u x) (x : M) : logMap A hα u x = Real.log (u x) := by
@@ -635,20 +667,26 @@ variable {A : HolomorphicAtlas E M} {α : ℝ≥0}
 
 /-- Underlying global function `M → ℝ` recovered by summing partition-of-unity pieces. -/
 def toFun (u : ManifoldC2Alpha A α) : M → ℝ := chartSum A (fun j ↦ u.1 j)
+
 instance instCoeFun : CoeFun (ManifoldC2Alpha A α) (fun _ ↦ M → ℝ) := ⟨toFun⟩
+
 /-- `c2AlphaSubmodule A α` is a closed subspace of `Fin A.nCharts → C2HolderSpace α E ℝ`. -/
 theorem isClosed_c2AlphaSubmodule (A : HolomorphicAtlas E M) (α : ℝ≥0) : IsClosed
     (c2AlphaSubmodule A α : Set (Fin A.nCharts → C2HolderSpace α E ℝ)) :=
   isClosed_chartSubmodule (fun (g : C2HolderSpace α E ℝ) z ↦ g z) (fun z ↦ continuous_c2Eval z) A
+
 instance instCompleteSpace : CompleteSpace (ManifoldC2Alpha A α) :=
   (isClosed_c2AlphaSubmodule A α).completeSpace_coe
+
 /-- Each chart component of `u : ManifoldC2Alpha A α` equals `A.ρChart i * chartEval A i u`. -/
 theorem val_eq (u : ManifoldC2Alpha A α) (i : Fin A.nCharts)
     (z : E) : u.1 i z = A.ρChart i z * chartEval A i u z := chartSum_val_eq u.2 i z
+
 /-- Each chart component of `u : ManifoldC2Alpha A α` vanishes outside `tsupport (A.ρChart i)`. -/
 theorem val_eq_zero_of_notMem_tsupport (u : ManifoldC2Alpha A α) (i : Fin A.nCharts) {z : E}
     (hz : z ∉ tsupport (A.ρChart i)) : u.1 i z = 0 := by
   rw [val_eq u i z, image_eq_zero_of_notMem_tsupport hz, zero_mul]
+
 private theorem val_derivs_zero_of_notMem_tsupport (u : ManifoldC2Alpha A α) (i : Fin A.nCharts)
     {z : E} (hnot : z ∉ tsupport (A.ρChart i)) : u.1 i z = 0 ∧ (u.1 i).fderiv z = 0 ∧
     (u.1 i).secondFDeriv z = 0 := by
@@ -664,18 +702,22 @@ private theorem val_derivs_zero_of_notMem_tsupport (u : ManifoldC2Alpha A α) (i
     by
       rw [← (u.1 i).fderiv_eq z, hev0.fderiv_eq]; simp,
         by rw [← (u.1 i).fderiv_fderiv_eq z, ← (u.1 i).fderiv_eq_fderiv, hev1.fderiv_eq]; simp⟩
+
 /-- Extensionality for `ManifoldC2Alpha A α` via global evaluation on `M`. -/
 theorem ext {u v : ManifoldC2Alpha A α} (h : ∀ x, u x = v x) : u = v :=
   Subtype.ext <| funext fun i ↦ C2HolderSpace.ext fun z ↦ by
   rw [val_eq u i z, val_eq v i z, show chartEval A i u z = chartEval A i v z
     by classical simp [chartEval, h]]
+
 /-- Pointwise evaluation of `0 : ManifoldC2Alpha A α`. -/
 @[simp] theorem zero_apply (x : M) : ((0 : ManifoldC2Alpha A α) : M → ℝ) x = 0 := by
   simp [toFun, chartSum]
+
 /-- Pointwise evaluation of `u + v` in `ManifoldC2Alpha A α`. -/
 @[simp] theorem add_apply (u v : ManifoldC2Alpha A α) (x : M) : (u + v) x = u x + v x :=
   chartSum_binop (add_zero 0) (fun j z ↦ C2HolderSpace.add_apply (u.1 j) (v.1 j) z)
     (fun _ _ ↦ Finset.sum_add_distrib) x
+
 /-- Pointwise evaluation of `u - v` in `ManifoldC2Alpha A α`. -/
 @[simp] theorem sub_apply (u v : ManifoldC2Alpha A α) (x : M) : (u - v) x = u x - v x :=
   chartSum_binop (sub_self 0) (fun j z ↦
@@ -684,15 +726,18 @@ theorem ext {u v : ManifoldC2Alpha A α} (h : ∀ x, u x = v x) : u = v :=
         ← C2HolderSpace.valueL_apply, map_sub, _root_.sub_apply, C2HolderSpace.valueL_apply,
         C2HolderSpace.valueL_apply, C2HolderSpace.toBoundedContinuousFunction_apply,
         C2HolderSpace.toBoundedContinuousFunction_apply]) (fun a b ↦ Finset.sum_sub_distrib a b) x
+
 /-- Pointwise evaluation of `c • u` in `ManifoldC2Alpha A α`. -/
 @[simp] theorem smul_apply (c : ℝ) (u : ManifoldC2Alpha A α) (x : M) : (c • u) x = c * u x := by
   simp only [toFun, chartSum, Submodule.coe_smul, Pi.smul_apply, C2HolderSpace.smul_apply,
     smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by
     classical split_ifs <;> simp
+
 /-- Every element of `ManifoldC2Alpha A α` is continuous on `M`. -/
 theorem continuous (u : ManifoldC2Alpha A α) : Continuous u :=
   continuous_chartSum (fun j ↦ (u.1 j).contDiff_two.continuous) (val_eq u)
+
 /-- Sup-norm bound `|u x| ≤ A.nCharts * ‖u‖` for `u : ManifoldC2Alpha A α`. -/
 theorem abs_apply_le (u : ManifoldC2Alpha A α) (x : M) : |u x| ≤ A.nCharts * ‖u‖ := by
   simpa only [toFun, Submodule.norm_coe] using abs_chartSum_le
@@ -702,10 +747,12 @@ theorem abs_apply_le (u : ManifoldC2Alpha A α) (x : M) : |u x| ≤ A.nCharts * 
       rw [← Real.norm_eq_abs, ← C2HolderSpace.toBoundedContinuousFunction_apply]
       exact (g.toBoundedContinuousFunction.norm_coe_le_norm z).trans
         g.norm_toBoundedContinuousFunction_le) u.1 x
+
 /-- Construct an element of `ManifoldC2Alpha A α` from components matching `ρChart i * f ∘
 chart_i⁻¹`. -/
 def ofComponents (g : Fin A.nCharts → C2HolderSpace α E ℝ) (f : M → ℝ)
     (hg : ∀ i z, g i z = A.ρChart i z * chartEval A i f z) : ManifoldC2Alpha A α := ⟨g, ⟨f, hg⟩⟩
+
 /-- Evaluation formula for `ManifoldC2Alpha.ofComponents`. -/
 theorem ofComponents_apply (g : Fin A.nCharts → C2HolderSpace α E ℝ) (f : M → ℝ)
     (hg : ∀ i z, g i z = A.ρChart i z * chartEval A i f z) (x : M) : ofComponents g f hg x = f x :=
@@ -743,6 +790,7 @@ def toC0AlphaCLM (A : HolomorphicAtlas E M) {α : ℝ≥0}
         (continuous_apply i : Continuous fun x : Fin A.nCharts → C2HolderSpace α E ℝ ↦ x i)).comp
         (Submodule.subtypeL _).continuous).tendsto v).comp huv
     exact tendsto_nhds_unique h1 h2
+
 /-- Evaluation formula for `ManifoldC2Alpha.toC0AlphaCLM`. -/
 theorem toC0AlphaCLM_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (u : ManifoldC2Alpha A α) (x : M) : toC0AlphaCLM A hα u x = u x := by
@@ -1005,10 +1053,12 @@ def ofSmooth (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (f : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) : ManifoldC2Alpha A α :=
   ofComponents (fun i ↦ contDiffCompactToC2Holder hα (ofSmooth_chart_props A i f).1
     (ofSmooth_chart_props A i f).2) f fun _ z ↦ contDiffCompactToC2Holder_apply hα _ _ z
+
 /-- Evaluation formula for `ManifoldC2Alpha.ofSmooth`. -/
 theorem ofSmooth_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1)
     (f : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯) (x : M) : ofSmooth A hα f x = f x :=
       ofComponents_apply _ _ _ x
+
 /-- **Local-to-global $C^{2,\alpha}$ norm bound** controlling `‖u‖` by chartwise $C^0, C^1, C^2,
 C^{2,\alpha}$ bounds on `A.ball₁ i`. -/
 theorem norm_le_of_local_bounds (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) :
@@ -1060,6 +1110,7 @@ def localizeCLM (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (i : 
     (compCutoffC2HolderCLM hα (A.isOpen_transOpen i j)
       (A.contDiffOn_transMap i j) hφ.1 hφ.2.1 hφ.2.2).comp (ContinuousLinearMap.proj j)).comp
       (Submodule.subtypeL _)
+
 /-- Evaluation formula for `ManifoldC2Alpha.localizeCLM`. -/
 theorem localizeCLM_apply (A : HolomorphicAtlas E M) {α : ℝ≥0} (hα : α ≤ 1) (i : Fin A.nCharts)
     {η : E → ℝ} (hη : ContDiff ℝ ∞ η) (hη_supp : HasCompactSupport η)
@@ -1110,10 +1161,12 @@ def integralCLM (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E)
             (ae_of_all _ fun _ ↦ abs_nonneg _) (integrable_const _)
             (ae_of_all _ fun x ↦ ManifoldC2Alpha.abs_apply_le u x)
         _ = (A.nCharts * μ.real Set.univ) * ‖u‖ := by rw [integral_const, smul_eq_mul]; ring
+
 /-- Evaluation formula for `integralCLM`. -/
 theorem integralCLM_apply (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) (α : ℝ≥0)
     (u : ManifoldC2Alpha A α) : integralCLM A hσ α u = ∫ x, u x ∂hσ.kahlerVolMeasure := by
   simp only [integralCLM, LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk]
+
 /-- The closed Banach subspace $C^{2,\alpha}_0(M) = \{u \in C^{2,\alpha}(M) : \int_M u \,
 d\mu_\sigma = 0\}$. -/
 abbrev ManifoldC2AlphaZero (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) (α : ℝ≥0) :=
@@ -1123,12 +1176,15 @@ namespace ManifoldC2AlphaZero
 
 instance instCompleteSpace (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) (α : ℝ≥0) : CompleteSpace
     (ManifoldC2AlphaZero A hσ α) := (integralCLM A hσ α).isClosed_ker.completeSpace_coe
+
 /-- Membership characterization for `ManifoldC2AlphaZero A hσ α`. -/
 theorem mem_iff (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) (α : ℝ≥0)
     (u : ManifoldC2Alpha A α) : u ∈ ManifoldC2AlphaZero A hσ α ↔ ∫ x,
     u x ∂hσ.kahlerVolMeasure = 0 := by
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, integralCLM_apply]
+
 private def constSmooth (c : ℝ) : C^∞⟮𝓘(ℝ, E), M; 𝓘(ℝ, ℝ), ℝ⟯ := ⟨fun _ ↦ c, contMDiff_const⟩
+
 /-- Project `u ∈ ManifoldC2Alpha A α` onto `ManifoldC2AlphaZero A hσ α` by subtracting its mean. -/
 def subMean [Nonempty M] (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) {α : ℝ≥0} (hα : α ≤ 1)
     (u : ManifoldC2Alpha A α) : ManifoldC2AlphaZero A hσ α :=
@@ -1146,6 +1202,7 @@ def subMean [Nonempty M] (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) {α : 
     dsimp [c]
     field_simp [hvol_pos.ne']
     ring⟩
+
 /-- Evaluation formula for `ManifoldC2AlphaZero.subMean`. -/
 theorem subMean_apply [Nonempty M] (A : HolomorphicAtlas E M) (hσ : σ.IsKahler E) {α : ℝ≥0}
     (hα : α ≤ 1) (u : ManifoldC2Alpha A α) (x : M) :

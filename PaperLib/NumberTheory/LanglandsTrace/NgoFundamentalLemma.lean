@@ -50,6 +50,7 @@ theorem subsingleton_stableConjClassQuot_of_isCocomm (F : Type u) [Field F] [Val
   have hb : b.1 = γ := geomPointsInclusion_injective F G
     (by rw [← h2, mul_comm g₂⁻¹, mul_assoc, inv_mul_cancel, mul_one])
   change IsRationallyConjugate F G a.1 b.1; rw [ha, hb]; exact .refl F G γ
+
 /-- For a commutative group scheme with unit-mass orbit measure $\mu$, the rational orbital
 integral of $\mathbf{1}_{K_G}$ at $\gamma$ equals $1$ if $\gamma \in K_G$ and $0$ otherwise. -/
 theorem orbitalIntegral_sphericalHeckeUnit_of_isCocomm (F : Type u) [Field F] [ValuativeRel F]
@@ -65,6 +66,7 @@ theorem orbitalIntegral_sphericalHeckeUnit_of_isCocomm (F : Type u) [Field F] [V
   by_cases hm : γ ∈ hyperspecialSubgroup F G
   · rw [sphericalHeckeUnit_apply_of_mem F G hm, ite_eq_left hm]
   · rw [sphericalHeckeUnit_apply_of_notMem F G hm, ite_eq_right hm]
+
 /-- **Base Case 1 (Commutative Groups)**: proved under standard Lean axioms, Fundamental Lemma
 identity on any commutative
 group scheme with $D_G(\gamma) = 1$, transfer factor $\Delta_0 = 1$, and
@@ -83,17 +85,22 @@ theorem fundamental_lemma_of_isCocomm (F : Type u) [Field F] [ValuativeRel F] [T
   rw [one_mul, stableOrbitalIntegral_eq_orbitalIntegral_of_subsingleton, kappaOrbitalIntegral_def,
     tsum_eq_single (stableConjBasepoint F G γ)
       fun c hc ↦ absurd (Subsingleton.elim c _) hc, hκ, one_mul]
+
 /-- Local primality fact for $p = 3$ used in $3$-adic torus witnesses. -/
 local instance factPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 private lemma mem_integerRing_padic3_iff (a : ℚ_[3]) : a ∈ 𝒪[ℚ_[3]] ↔ ‖a‖ ≤ 1 := by
   rw [Padic.integerRing_eq_subring]; exact PadicInt.mem_subring_iff 3
+
 /-- Rank-1 split torus $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$. -/
 noncomputable abbrev splitTorusGm : TauCeti.FiniteTypeCommHopfAlgCat.{0, 0} 𝒪[ℚ_[3]] :=
   DiagonalizableGroup.coordinateRing 𝒪[ℚ_[3]] (SplitTorus.characterGroup (Fin 1))
+
 /-- Local point $3 \in \mathbb{G}_m(\mathbb{Q}_3)$ lying outside $\mathbb{Z}_3^\times$. -/
 noncomputable def splitTorusGmThree : LocalPoints ℚ_[3] splitTorusGm :=
   (SplitTorus.pointsMulEquiv (R := 𝒪[ℚ_[3]]) (A := ℚ_[3]) (σ := Fin 1)).symm
     (fun _ ↦ Units.mk0 (3 : ℚ_[3]) (by norm_num))
+
 private lemma splitTorusGmThree_notMem_hyperspecial :
     splitTorusGmThree ∉ hyperspecialSubgroup ℚ_[3] splitTorusGm := by
   rintro ⟨x, hx⟩; have hc :=
@@ -108,12 +115,14 @@ private lemma splitTorusGmThree_notMem_hyperspecial :
     rw [← norm_mul, show (3 : ℚ_[3]) * (v : ℚ_[3]) = 1 from congrArg Subtype.val hv, norm_one]
   have h3n : ‖(3 : ℚ_[3])‖ = (3 : ℝ)⁻¹ := by simpa using Padic.norm_p (p := 3)
   nlinarith
+
 /-- Negative `[Nontrivial]` witness for `IsStablyConjugate`: $1$ and $3$ are not stably conjugate
 in $\mathbb{G}_m(\mathbb{Q}_3)$. -/
 theorem not_isStablyConjugate_splitTorusGm_one_three :
     ¬ IsStablyConjugate ℚ_[3] splitTorusGm 1 splitTorusGmThree := by
   rw [isStablyConjugate_one_iff]; intro h
   exact splitTorusGmThree_notMem_hyperspecial (h.symm ▸ (hyperspecialSubgroup ℚ_[3] _).one_mem)
+
 /-- Positive witness for `IsStronglyRegularSemisimple`: the identity element
 $1 \in \mathbb{G}_m(\mathbb{Q}_3)$ is strongly regular semisimple. -/
 theorem isStronglyRegularSemisimple_splitTorusGm_one :
@@ -138,12 +147,14 @@ theorem isStronglyRegularSemisimple_splitTorusGm_one :
       (splitTorusCommHopfAlgProperty.torus ℚ_[3] G_F hsplit)
   · rw [CommHopfAlgCat.quotientPointsSubgroup_bot, map_one]
     ext x; simp [Subgroup.mem_centralizer_iff]
+
 /-- Positive witness for `IsUnramifiedEndoscopicMatching`: self-matching of $1$ on
 $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$. -/
 theorem isUnramifiedEndoscopicMatching_splitTorusGm_one :
     IsUnramifiedEndoscopicMatching ℚ_[3] splitTorusGm splitTorusGm 1 1 :=
   isUnramifiedEndoscopicMatching_refl_of_isCocomm ℚ_[3] splitTorusGm
     isStronglyRegularSemisimple_splitTorusGm_one
+
 /-- Concrete topological group isomorphism $\mathbb{G}_m(\mathbb{Q}_3) \simeq
 Z_{\mathbb{G}_m(\mathbb{Q}_3)}(1)$. -/
 noncomputable def splitTorusGmCentralizerOneEquiv :
@@ -155,13 +166,16 @@ noncomputable def splitTorusGmCentralizerOneEquiv :
   map_mul' _ _ := rfl
   continuous_toFun := continuous_id.subtype_mk (fun x ↦ by simp [mem_centralizerSubgroup_iff])
   continuous_invFun := continuous_subtype_val
+
 /-- Underlying local point of `splitTorusGmCentralizerOneEquiv`. -/
 @[simp] lemma splitTorusGmCentralizerOneEquiv_coe (x : LocalPoints ℚ_[3] splitTorusGm) :
     (splitTorusGmCentralizerOneEquiv x : LocalPoints ℚ_[3] splitTorusGm) = x := rfl
+
 /-- Inverse evaluation of `splitTorusGmCentralizerOneEquiv`. -/
 @[simp] lemma splitTorusGmCentralizerOneEquiv_symm_apply
     (x : centralizerSubgroup ℚ_[3] splitTorusGm 1) :
     splitTorusGmCentralizerOneEquiv.symm x = x.1 := rfl
+
 /-- Positive witness for `IsWeilQuotientMeasure` on the nontrivial local group
 $\mathbb{G}_m(\mathbb{Q}_3)$ at $\gamma = 1$, using the Dirac measure on the singleton quotient
 and the pushforward of the hyperspecial Haar measure to $Z_{\mathbb{G}_m(\mathbb{Q}_3)}(1)$. -/
@@ -202,6 +216,7 @@ theorem isWeilQuotientMeasure_splitTorusGm_one :
         {h : H | (h : LocalPoints ℚ_[3] splitTorusGm) * g₀ ∈ U} = (g₀ * ·) ⁻¹' U := by
       ext x; change x * g₀ ∈ U ↔ g₀ * x ∈ U; rw [mul_comm]
     rw [hpre, measure_preimage_mul]
+
 /-- Negative witness for `IsWeilQuotientMeasure`: the zero orbit measure never satisfies the Weil
 quotient measure identity against the normalized hyperspecial Haar measure on
 $\mathbb{G}_m(\mathbb{Q}_3)$. -/
@@ -216,6 +231,7 @@ theorem not_isWeilQuotientMeasure_zero_splitTorusGm
     (isCompact_hyperspecialSubgroup ℚ_[3] splitTorusGm)
   rw [hyperspecialHaarMeasure_apply_hyperspecial, lintegral_zero_measure] at h1
   exact one_ne_zero h1
+
 /-- Positive witness for `IsCompatibleWeilOrbitMeasures` on
 $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$ at $\gamma = \gamma_H = 1$. -/
 theorem isCompatibleWeilOrbitMeasures_splitTorusGm_one :
@@ -268,6 +284,7 @@ theorem isCompatibleWeilOrbitMeasures_splitTorusGm_one :
       this _ hrep
     rintro _ rfl; exact ⟨ContinuousMulEquiv.refl _, by
       simpa [μT] using isWeilQuotientMeasure_splitTorusGm_one⟩
+
 /-- Negative witness for `IsCompatibleWeilOrbitMeasures`: the identically zero orbit measure family
 fails compatibility on $\mathbb{G}_m / \mathcal{O}_{\mathbb{Q}_3}$ at $\gamma = \gamma_H = 1$. -/
 theorem not_isCompatibleWeilOrbitMeasures_zero_splitTorusGm :
@@ -279,6 +296,7 @@ theorem not_isCompatibleWeilOrbitMeasures_zero_splitTorusGm :
     (isCompact_hyperspecialSubgroup ℚ_[3] splitTorusGm)
   rw [hyperspecialHaarMeasure_apply_hyperspecial, lintegral_zero_measure] at h1
   exact one_ne_zero h1
+
 /-- Exact orbital integral $O_1(\mathbf{1}_{\mathbb{Z}_3^\times}, \mu) = 1$ on
 $\mathbb{G}_m(\mathbb{Q}_3)$ for any unit-mass orbit measure $\mu$. -/
 theorem orbitalIntegral_splitTorusGm_one (μ : OrbitMeasure ℚ_[3] splitTorusGm 1)
@@ -286,6 +304,7 @@ theorem orbitalIntegral_splitTorusGm_one (μ : OrbitMeasure ℚ_[3] splitTorusGm
     orbitalIntegral ℚ_[3] splitTorusGm 1 (sphericalHeckeUnit ℚ_[3] splitTorusGm) μ = 1 := by
   rw [orbitalIntegral_sphericalHeckeUnit_of_isCocomm ℚ_[3] splitTorusGm 1 μ hμ,
     ite_eq_left (hyperspecialSubgroup ℚ_[3] splitTorusGm).one_mem]
+
 /-- Exact orbital integral $O_3(\mathbf{1}_{\mathbb{Z}_3^\times}, \mu) = 0$ on
 $\mathbb{G}_m(\mathbb{Q}_3)$ for any unit-mass orbit measure $\mu$. -/
 theorem orbitalIntegral_splitTorusGm_three
@@ -294,6 +313,7 @@ theorem orbitalIntegral_splitTorusGm_three
       (sphericalHeckeUnit ℚ_[3] splitTorusGm) μ = 0 := by
   rw [orbitalIntegral_sphericalHeckeUnit_of_isCocomm ℚ_[3] splitTorusGm splitTorusGmThree μ hμ,
     ite_eq_right splitTorusGmThree_notMem_hyperspecial]
+
 /-- **Sharpness Counterexample 3 (Spherical Hecke Unit)**: $O_1(2 \cdot \mathbf{1}_K) \ne
 SO_1(\mathbf{1}_K)$ on $\mathbb{G}_m(\mathbb{Q}_3)$. -/
 theorem sharpness_sphericalHeckeUnit_splitTorusGm (μ : OrbitMeasureFamily ℚ_[3] splitTorusGm 1)
@@ -345,6 +365,7 @@ end BaseCaseGL2Stability
 section BaseCaseSL2AndSharpness
 /-- Local primality fact for $p = 3$ used in $3$-adic $\mathrm{SL}_2$ witnesses. -/
 local instance factPrimeThreeSL2 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
 /-- Group isomorphism on $A$-points induced by `e : H₂ ≅ H₁` in `CommHopfAlgCat R`. -/
 noncomputable def pointsMulEquivOfIso {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     {H₁ H₂ : _root_.CommHopfAlgCat.{u} R} (e : H₂ ≅ H₁) :
@@ -356,9 +377,11 @@ noncomputable def pointsMulEquivOfIso {R A : Type u} [CommRing R] [CommRing A] [
   right_inv _ := WithConv.ofConv_injective <| AlgHom.ext fun _ ↦ by
     simp [BialgHom.mapDomain_apply]
   map_mul' x y := map_mul (BialgHom.mapDomain e.hom.hom) x y
+
 /-- Integral group scheme $\mathrm{SL}_2 / \mathcal{O}_{\mathbb{Q}_3}$. -/
 noncomputable abbrev sl2Scheme3 : TauCeti.FiniteTypeCommHopfAlgCat.{0, 0} 𝒪[ℚ_[3]] :=
   SpecialLinear.finiteTypeCoordinateHopfAlgebra 𝒪[ℚ_[3]] 2
+
 /-- Group isomorphism between local points of $\mathrm{SL}_2 / \mathcal{O}_F$ and
 $\mathrm{SL}_2(F)$. -/
 noncomputable def sl2LocalPointsEquiv (F : Type u) [Field F] [ValuativeRel F] :
@@ -366,6 +389,7 @@ noncomputable def sl2LocalPointsEquiv (F : Type u) [Field F] [ValuativeRel F] :
   (pointsMulEquivOfIso
       (eqToIso (SpecialLinear.finiteTypeCoordinateHopfAlgebra_obj 𝒪[F] 2).symm)).trans
     (SpecialLinear.pointsMulEquiv (R := 𝒪[F]) (A := F) 2)
+
 /-- Group isomorphism between geometric points of $\mathrm{SL}_2 / \mathcal{O}_F$ and
 $\mathrm{SL}_2(\overline{F})$. -/
 noncomputable def sl2GeomPointsEquiv (F : Type u) [Field F] [ValuativeRel F] :
@@ -376,6 +400,7 @@ noncomputable def sl2GeomPointsEquiv (F : Type u) [Field F] [ValuativeRel F] :
     SpecialLinear.coordinateHopfAlgebraBaseChangeIso 𝒪[F] F 2
   (pointsMulEquivOfIso eBase.symm).trans
     (SpecialLinear.pointsMulEquiv (R := F) (A := AlgebraicClosure F) 2)
+
 private lemma sl2LocalPointsEquiv_apply_entry (F : Type u) [Field F] [ValuativeRel F]
     (g : LocalPoints F (SpecialLinear.finiteTypeCoordinateHopfAlgebra 𝒪[F] 2)) (i j : Fin 2) :
     (sl2LocalPointsEquiv F g : Matrix (Fin 2) (Fin 2) F) i j =
@@ -384,6 +409,7 @@ private lemma sl2LocalPointsEquiv_apply_entry (F : Type u) [Field F] [ValuativeR
           (SpecialLinear.coordinateMap 𝒪[F] 2).hom i j)) := by
   rw [sl2LocalPointsEquiv, MulEquiv.trans_apply, SpecialLinear.coe_pointsMulEquiv_apply]
   simp [pointsMulEquivOfIso, BialgHom.mapDomain_apply]
+
 private lemma sl2GeomPointsEquiv_geomPointsInclusion (F : Type u) [Field F] [ValuativeRel F]
     (M : SL(2, F)) :
     sl2GeomPointsEquiv F (geomPointsInclusion F
@@ -418,6 +444,7 @@ private lemma sl2GeomPointsEquiv_geomPointsInclusion (F : Type u) [Field F] [Val
       genericFiberPointEquiv_def]
     erw [hgen, AlgHom.baseChangePointsMulEquiv_apply_tmul, one_smul]
   rw [hev, ← sl2LocalPointsEquiv_apply_entry, MulEquiv.apply_symm_apply]; rfl
+
 private lemma mem_hyperspecialSubgroup_sl2_iff {g : LocalPoints ℚ_[3] sl2Scheme3} :
     g ∈ hyperspecialSubgroup ℚ_[3] sl2Scheme3 ↔
       ∀ i j : Fin 2, ‖(sl2LocalPointsEquiv ℚ_[3] g).1 i j‖ ≤ 1 := by
@@ -446,33 +473,41 @@ private lemma mem_hyperspecialSubgroup_sl2_iff {g : LocalPoints ℚ_[3] sl2Schem
     rw [integralPointsInclusion_def, AlgHom.mapValue_apply]
     change (((pointsMulEquivOfIso eObj y).ofConv (eObj.inv.hom gO) : 𝒪[ℚ_[3]]) : ℚ_[3]) = _
     rw [hx]; rfl
+
 /-- Elliptic matrix $\gamma = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \in
 \mathrm{SL}_2(\mathbb{Q}_3)$. -/
 noncomputable def sl2EllipticGammaMat : SL(2, ℚ_[3]) :=
   ⟨Matrix.of ![![0, -1], ![1, 0]], by rw [Matrix.det_fin_two]; norm_num⟩
+
 /-- Stably conjugate elliptic matrix $\gamma' = \begin{pmatrix} 0 & -3 \\ 1/3 & 0 \end{pmatrix}
 \in \mathrm{SL}_2(\mathbb{Q}_3)$. -/
 noncomputable def sl2EllipticGammaPrimeMat : SL(2, ℚ_[3]) :=
   ⟨Matrix.of ![![0, -3], ![1 / 3, 0]], by rw [Matrix.det_fin_two]; norm_num⟩
+
 /-- Local point of $\mathrm{SL}_2(\mathbb{Q}_3)$ corresponding to `sl2EllipticGammaMat`. -/
 noncomputable def sl2EllipticGamma : LocalPoints ℚ_[3] sl2Scheme3 :=
   (sl2LocalPointsEquiv ℚ_[3]).symm sl2EllipticGammaMat
+
 /-- Matrix image of `sl2EllipticGamma` under `sl2LocalPointsEquiv`. -/
 @[simp] lemma sl2LocalPointsEquiv_sl2EllipticGamma :
     sl2LocalPointsEquiv ℚ_[3] sl2EllipticGamma = sl2EllipticGammaMat :=
   (sl2LocalPointsEquiv ℚ_[3]).apply_symm_apply _
+
 /-- Local point of $\mathrm{SL}_2(\mathbb{Q}_3)$ corresponding to `sl2EllipticGammaPrimeMat`. -/
 noncomputable def sl2EllipticGammaPrime : LocalPoints ℚ_[3] sl2Scheme3 :=
   (sl2LocalPointsEquiv ℚ_[3]).symm sl2EllipticGammaPrimeMat
+
 /-- Matrix image of `sl2EllipticGammaPrime` under `sl2LocalPointsEquiv`. -/
 @[simp] lemma sl2LocalPointsEquiv_sl2EllipticGammaPrime :
     sl2LocalPointsEquiv ℚ_[3] sl2EllipticGammaPrime = sl2EllipticGammaPrimeMat :=
   (sl2LocalPointsEquiv ℚ_[3]).apply_symm_apply _
+
 private lemma sl2EllipticGamma_mem_hyperspecial :
     sl2EllipticGamma ∈ hyperspecialSubgroup ℚ_[3] sl2Scheme3 := by
   rw [mem_hyperspecialSubgroup_sl2_iff]; intro i j
   rw [sl2EllipticGamma, MulEquiv.apply_symm_apply]
   fin_cases i <;> fin_cases j <;> simp [sl2EllipticGammaMat]
+
 /-- **Base Case 3 ($\mathrm{SL}_2(\mathbb{Q}_3)$ Stable Conjugacy)**: $\gamma \sim_{\mathrm{st}}
 \gamma'$ via $\mathrm{diag}(\alpha^{-1}, \alpha)$ with $\alpha^2 = 3$. -/
 theorem isStablyConjugate_sl2Elliptic :
@@ -497,6 +532,7 @@ theorem isStablyConjugate_sl2Elliptic :
       Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two, map_ofNat]
   · field_simp [hαne]; rw [hα2]
   · field_simp [hαne, show (3 : K) ≠ 0 by norm_num]; rw [hα2]
+
 private lemma padic3_norm_sq_add_sq (x y : ℚ_[3]) : max (‖x‖ ^ 2) (‖y‖ ^ 2) ≤ ‖x ^ 2 + y ^ 2‖ := by
   have hmain : ∀ a b : ℚ_[3], ‖b‖ ≤ ‖a‖ → ‖a‖ ^ 2 ≤ ‖a ^ 2 + b ^ 2‖ := by
     intro a b hle; by_cases ha : a = 0
@@ -518,6 +554,7 @@ private lemma padic3_norm_sq_add_sq (x y : ℚ_[3]) : max (‖x‖ ^ 2) (‖y‖
   · exact max_le (hmain x y h) ((pow_le_pow_left₀ (norm_nonneg _) h 2).trans (hmain x y h))
   · rw [add_comm]
     exact max_le ((pow_le_pow_left₀ (norm_nonneg _) h 2).trans (hmain y x h)) (hmain y x h)
+
 private lemma padic3_norm_le_of_sq_le {x : ℚ_[3]} {n : ℤ}
     (h : ‖x‖ ^ 2 ≤ (3 : ℝ) ^ (2 * n + 1)) : ‖x‖ ≤ (3 : ℝ) ^ n := by
   by_cases hx : x = 0
@@ -525,6 +562,7 @@ private lemma padic3_norm_le_of_sq_le {x : ℚ_[3]} {n : ℤ}
   · rw [Padic.norm_eq_zpow_neg_valuation hx] at h ⊢; rw [← zpow_natCast, ← zpow_mul] at h
     have hle := (zpow_right_strictMono₀ (by norm_num : (1 : ℝ) < 3)).le_iff_le.mp h
     exact (zpow_right_strictMono₀ (by norm_num : (1 : ℝ) < 3)).monotone (by omega)
+
 private lemma sl2_conj_antidiag (M : SL(2, ℚ_[3])) (u v : ℚ_[3])
     (huv : (Matrix.of ![![0, u], ![v, 0]]).det = 1) :
     let X : SL(2, ℚ_[3]) := ⟨Matrix.of ![![0, u], ![v, 0]], huv⟩
@@ -534,6 +572,7 @@ private lemma sl2_conj_antidiag (M : SL(2, ℚ_[3])) (u v : ℚ_[3])
     (rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.coe_inv]
      simp [X, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]; ring)
+
 /-- No $\mathrm{SL}_2(\mathbb{Q}_3)$-conjugate of $\gamma'$ lies in $K_G$. -/
 theorem sl2EllipticGammaPrime_conj_notMem_hyperspecial (h : LocalPoints ℚ_[3] sl2Scheme3) :
     h⁻¹ * sl2EllipticGammaPrime * h ∉ hyperspecialSubgroup ℚ_[3] sl2Scheme3 := by
@@ -562,6 +601,7 @@ theorem sl2EllipticGammaPrime_conj_notMem_hyperspecial (h : LocalPoints ℚ_[3] 
     simpa [hdet, norm_mul] using norm_sub_le (M.1 0 0 * M.1 1 1) (M.1 0 1 * M.1 1 0)
   nlinarith [norm_nonneg (M.1 0 0), norm_nonneg (M.1 0 1),
     norm_nonneg (M.1 1 0), norm_nonneg (M.1 1 1)]
+
 /-- **Non-Rational Conjugacy in $\mathrm{SL}_2(\mathbb{Q}_3)$**: $\gamma \not\sim \gamma'$. -/
 theorem not_isRationallyConjugate_sl2Elliptic :
     ¬ IsRationallyConjugate ℚ_[3] sl2Scheme3 sl2EllipticGamma sl2EllipticGammaPrime := by
@@ -569,6 +609,7 @@ theorem not_isRationallyConjugate_sl2Elliptic :
   have hinv : (h⁻¹)⁻¹ * sl2EllipticGammaPrime * h⁻¹ = sl2EllipticGamma := by rw [← hh]; group
   exact sl2EllipticGammaPrime_conj_notMem_hyperspecial h⁻¹
     (hinv ▸ sl2EllipticGamma_mem_hyperspecial)
+
 /-- Negative `[Nontrivial]` witness for `IsStablyConjugate` on $\mathrm{SL}_2(\mathbb{Q}_3)$:
 $1$ and the elliptic element $\gamma$ are not stably conjugate. -/
 theorem not_isStablyConjugate_sl2_one_elliptic :
@@ -576,6 +617,7 @@ theorem not_isStablyConjugate_sl2_one_elliptic :
   rw [isStablyConjugate_one_iff]; intro h
   have hmat := congrArg (fun x ↦ (sl2LocalPointsEquiv ℚ_[3] x).1 0 0) h
   simp [sl2EllipticGammaMat] at hmat
+
 /-- Exact vanishing $O_{\gamma'}(\mathbf{1}_{K_G}, \mu) = 0$ for every Borel orbit measure $\mu$
 on the rational conjugacy class of $\gamma'$ in $\mathrm{SL}_2(\mathbb{Q}_3)$. -/
 theorem orbitalIntegral_sl2EllipticGammaPrime_eq_zero
@@ -584,6 +626,7 @@ theorem orbitalIntegral_sl2EllipticGammaPrime_eq_zero
       (sphericalHeckeUnit ℚ_[3] sl2Scheme3) μ = 0 :=
   orbitalIntegral_eq_zero_of_disjoint _ _ _ _ _ fun g ↦
     sphericalHeckeUnit_apply_of_notMem _ _ (sl2EllipticGammaPrime_conj_notMem_hyperspecial g)
+
 /-- Conjugation criterion $h^{-1} \gamma h \in K_G \iff h \in K_G$ for the elliptic element
 $\gamma \in \mathrm{SL}_2(\mathbb{Q}_3)$. -/
 theorem sl2EllipticGamma_conj_mem_hyperspecial_iff (h : LocalPoints ℚ_[3] sl2Scheme3) :
@@ -618,6 +661,7 @@ theorem sl2EllipticGamma_conj_mem_hyperspecial_iff (h : LocalPoints ℚ_[3] sl2S
   · exact h01
   · exact h10
   · exact h11
+
 /-- Exact evaluation $O_\gamma(\mathbf{1}_{K_G}, \mu) = 1$ for normalized Borel measure $\mu$. -/
 theorem orbitalIntegral_sl2EllipticGamma_eq_one
     (μ : OrbitMeasure ℚ_[3] sl2Scheme3 sl2EllipticGamma)
@@ -656,6 +700,7 @@ theorem orbitalIntegral_sl2EllipticGamma_eq_one
           Set.indicator_of_notMem (fun h ↦ hg ((hiff g).mp h))]
   rw [orbitalIntegral_def, hfn]
   simpa [A, H, K, measureReal_def, hμ] using integral_indicator_const (μ := μ) (1 : ℂ) hAmeas
+
 /-- **Sharpness Counterexample 1 ($\kappa$-Orbital Summation)**: $\gamma' \sim_{\mathrm{st}}
 \gamma$ in $\mathrm{SL}_2(\mathbb{Q}_3)$, yet
 $O_{\gamma'}(\mathbf{1}_K) \ne O_\gamma(\mathbf{1}_K)$. -/
@@ -672,6 +717,7 @@ theorem sharpness_kappa_summation_sl2 (μ : OrbitMeasure ℚ_[3] sl2Scheme3 sl2E
   refine ⟨isStablyConjugate_sl2Elliptic, ?_⟩
   rw [orbitalIntegral_sl2EllipticGammaPrime_eq_zero μ',
     orbitalIntegral_sl2EllipticGamma_eq_one μ hμ]; norm_num
+
 /-- **Sharpness Counterexample 2 (`IsStronglyRegularSemisimple`)**: $1 \in \mathrm{SL}_2(F)$ is
 not strongly regular semisimple because $\mathrm{SL}_2(\overline{F})$ is non-abelian. -/
 theorem not_isStronglyRegularSemisimple_sl2_one (F : Type u) [Field F] [ValuativeRel F] :
@@ -694,6 +740,7 @@ theorem not_isStronglyRegularSemisimple_sl2_one (F : Type u) [Field F] [Valuativ
   have h00 : (A.1 * B.1) 0 0 = (B.1 * A.1) 0 0 :=
     congrFun (congrFun (congrArg Subtype.val hAB) 0) 0
   simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
 /-- Negative witness for `IsUnramifiedEndoscopicMatching`: the non-regular identity element
 $1 \in \mathrm{SL}_2(\mathbb{Q}_3)$ does not satisfy endoscopic matching. -/
 theorem not_isUnramifiedEndoscopicMatching_sl2_one :
@@ -718,6 +765,7 @@ private def localTateNakayamaFun (F : Type) [Field F] [ValuativeRel F] [Topologi
     (TauCeti.TateCohomology.cup M C (-1) 2 1 (by decide) x
       (((_root_.TateCohomology.isoGroupCohomology 2).app C).inv
         ((localClassFormation F).fundamentalClass L)))
+
 private lemma localTateNakayamaFun_zero (F : Type) [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] (L : NormalLayer (AbsoluteGaloisGroup F)) {r : ℕ}
     (ρM : Representation ℤ L.Gal (Fin r → ℤ)) :
@@ -728,12 +776,14 @@ private lemma localTateNakayamaFun_zero (F : Type) [Field F] [ValuativeRel F] [T
   dsimp only [localTateNakayamaFun]
   change ((_root_.TateCohomology.isoGroupCohomology 1).app (M ⊗ C)).hom.hom (cMap 0 _) = 0
   rw [hc0, LinearMap.zero_apply, map_zero]
+
 private lemma rep_cohom_map_congr {G₁ G₂ : Type} [Group G₁] [Group G₂]
     {A : Rep ℤ G₁} {B : Rep ℤ G₂} {f₁ f₂ : G₁ →* G₂} (hf : f₁ = f₂)
     (φ₁ : Rep.res f₁ B ⟶ A) (φ₂ : Rep.res f₂ B ⟶ A)
     (hφ : φ₁.hom.toLinearMap = φ₂.hom.toLinearMap) (n : ℕ) :
     groupCohomology.map f₁ φ₁ n = groupCohomology.map f₂ φ₂ n := by
   subst hf; congr 1; exact Rep.hom_ext (Representation.IntertwiningMap.ext hφ)
+
 private lemma rep_cohom_res_gen {Γ K : Type} [Group Γ] [Group K] (C : Rep ℤ Γ) (A : Rep ℤ K)
     (S : Subgroup Γ) (e : K ≃* ↥S) (j : K →* Γ) (hj : ∀ k, S.subtype (e k) = j k)
     (rIso : A ≅ Rep.res j C) (u : groupCohomology C 2)
@@ -774,6 +824,7 @@ private lemma rep_cohom_res_gen {Γ K : Type} [Group Γ] [Group K] (C : Rep ℤ 
     have hc2 := rep_cohom_map_congr (MonoidHom.ext hj) ψ rIso.inv rfl 2
     change (groupCohomology.map S.subtype (𝟙 _) 2 ≫ fInv) u = _; rw [hc1, hc2]
   obtain ⟨m, hm⟩ := hgen (fInv x); exact ⟨m, by rw [← hleft x, ← hm, map_zsmul, ← hres, hleft]⟩
+
 private theorem localTateNakayamaFun_bijective (F : Type) [Field F] [ValuativeRel F]
     [TopologicalSpace F] [IsNonarchimedeanLocalField F] (L : NormalLayer (AbsoluteGaloisGroup F))
     {r : ℕ} (ρM : Representation ℤ L.Gal (Fin r → ℤ)) :
@@ -803,6 +854,7 @@ private theorem localTateNakayamaFun_bijective (F : Type) [Field F] [ValuativeRe
     (-1) 1 (by decide)
   exact (ConcreteCategory.bijective_of_isIso
     ((_root_.TateCohomology.isoGroupCohomology 1).app (M ⊗ C)).hom).comp hcup
+
 private def evalInvariantCharHNegOne {Γ : Type} [Group Γ] [Fintype Γ] {r : ℕ}
     (ρM : Representation ℤ Γ (Fin r → ℤ)) (s : Multiplicative (Fin r → ℤ) →* ℂˣ)
     (hs : ∀ (g : Γ) (v : Fin r → ℤ),
@@ -828,6 +880,7 @@ private def evalInvariantCharHNegOne {Γ : Type} [Group Γ] [Fintype Γ] {r : �
         change s (Multiplicative.ofAdd (a • u)) = 1; rw [ofAdd_zsmul, map_zpow, hu, one_zpow]) hy
   AddMonoidHom.toMultiplicative <| (QuotientAddGroup.lift Ksub.toAddSubgroup sAdd hkill).comp
       (TauCeti.TateCohomology.HNegOneIsoNormKernelQuotient M).toLinearEquiv.toAddMonoidHom
+
 private lemma evalInvariantCharHNegOne_pow_card {Γ : Type} [Group Γ] [Fintype Γ] {r : ℕ}
     (ρM : Representation ℤ Γ (Fin r → ℤ)) (s : Multiplicative (Fin r → ℤ) →* ℂˣ)
     (hs : ∀ (g : Γ) (v : Fin r → ℤ),
@@ -848,6 +901,7 @@ private lemma evalInvariantCharHNegOne_pow_card {Γ : Type} [Group Γ] [Fintype 
     rw [Finset.sum_sub_distrib, hnorm, Finset.sum_const, Finset.card_univ, zero_sub, neg_neg]]
   exact Submodule.neg_mem _ (Submodule.sum_mem _ fun g _ ↦
     Representation.Coinvariants.sub_mem_ker g y.1)
+
 private lemma evalInvariantCharHNegOne_s_one {Γ : Type} [Group Γ] [Fintype Γ] {r : ℕ}
     (ρM : Representation ℤ Γ (Fin r → ℤ))
     (hs : ∀ (g : Γ) (v : Fin r → ℤ),
@@ -865,6 +919,7 @@ private lemma evalInvariantCharHNegOne_s_one {Γ : Type} [Group Γ] [Fintype Γ]
   let q := (TauCeti.TateCohomology.HNegOneIsoNormKernelQuotient M).toLinearEquiv ξ
   change Additive.toMul (QuotientAddGroup.lift Ksub.toAddSubgroup s1 hk q) = 1
   exact Quotient.inductionOn' q fun _ ↦ rfl
+
 private lemma torusPointCoord_gal (F : Type) [Field F] [CharZero F] {Q : Type}
     [CommRing Q] [HopfAlgebra F Q]
     {r : ℕ} (ψ : (AlgebraicClosure F ⊗[F] Q) →ₐc[AlgebraicClosure F]
@@ -900,6 +955,7 @@ private lemma torusPointCoord_gal (F : Type) [Field F] [CharZero F] {Q : Type}
     ← Units.coeHom_apply, map_prod]
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   simp only [Units.coeHom_apply, map_zpow, map_zpow₀, toMul_zsmul]; rfl
+
 private lemma exists_splitting_layer (F : Type) [Field F] [CharZero F] [ValuativeRel F]
     (G H : TauCeti.FiniteTypeCommHopfAlgCat.{0, 0} 𝒪[F])
     (D : UnramifiedEndoscopicTorusDatum F G H) (hD : D.IsValid) (g : GeomPoints F G) :
@@ -941,9 +997,11 @@ private lemma exists_splitting_layer (F : Type) [Field F] [CharZero F] [Valuativ
     have ha : a = ∑ j : Fin D.rank, a j • Finsupp.single j 1 := by ext j; simp
     conv_lhs => rw [ha]
     simp only [map_sum, map_zsmul, hsingle]; exact ha.symm
+
 private def liftLayerGal (F : Type) [Field F] (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (γbar : (NormalLayer.ofOpenNormal V).Gal) : AbsoluteGaloisGroup F :=
   Quotient.out (NormalLayer.galOfOpenNormalEquiv V γbar)
+
 private lemma liftLayerGal_rel (F : Type) [Field F]
     (V : OpenNormalSubgroup (AbsoluteGaloisGroup F)) (σ : AbsoluteGaloisGroup F) :
     σ⁻¹ * liftLayerGal F V ((NormalLayer.galOfOpenNormalEquiv V).symm (QuotientGroup.mk σ)) ∈ V :=
@@ -961,6 +1019,7 @@ private def coweightGalAct (σ : AbsoluteGaloisGroup F) : (Fin D.rank → ℤ) �
     map_smul' a w := funext fun j ↦ by
       change ∑ i, _ * (a * w i) = a * ∑ i, _ * w i
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring }
+
 private lemma coweightGalAct_one : coweightGalAct F D hD 1 = LinearMap.id :=
   LinearMap.ext fun w ↦ funext fun j ↦ by
     change ∑ i, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F 1⁻¹) (Finsupp.single j 1) i *
@@ -968,6 +1027,7 @@ private lemma coweightGalAct_one : coweightGalAct F D hD 1 = LinearMap.id :=
     rw [inv_one, galToAlgClosure_one, charGalEquiv_refl]
     simp only [AddEquiv.refl_apply, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
       Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+
 private lemma coweightGalAct_mul (σ τ : AbsoluteGaloisGroup F) : coweightGalAct F D hD (σ * τ) =
       (coweightGalAct F D hD σ).comp (coweightGalAct F D hD τ) :=
   LinearMap.ext fun w ↦ funext fun j ↦ by
@@ -995,6 +1055,7 @@ private lemma coweightGalAct_mul (σ τ : AbsoluteGaloisGroup F) : coweightGalAc
       ∑ k, a k * (∑ i, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F τ⁻¹)
         (Finsupp.single k 1) i * w i)
     simp_rw [hcoeff, Finset.sum_mul, Finset.mul_sum, mul_assoc]; exact Finset.sum_comm
+
 private lemma coweightGalAct_eq_of_mem (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     {σ τ : AbsoluteGaloisGroup F} (h : τ⁻¹ * σ ∈ V) :
@@ -1010,6 +1071,7 @@ private lemma coweightGalAct_eq_of_mem (V : OpenNormalSubgroup (AbsoluteGaloisGr
       rw [Finset.sum_eq_single j (fun i _ hi ↦ by rw [hc i, ite_eq_right hi.symm, zero_mul])
         (fun hj ↦ (hj (Finset.mem_univ j)).elim), hc j, ite_eq_left rfl, one_mul]
   rw [show σ = τ * (τ⁻¹ * σ) by group, coweightGalAct_mul, hv, LinearMap.comp_id]
+
 private def coweightLayerRep (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _) :
     Representation ℤ (NormalLayer.ofOpenNormal V).Gal (Fin D.rank → ℤ) where
@@ -1033,12 +1095,14 @@ private def coweightLayerRep (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
         MulEquiv.symm_apply_apply]
     have hrel := liftLayerGal_rel F V (σ₁ * σ₂); rw [hmk] at hrel
     exact (coweightGalAct_eq_of_mem F D hD V hVchar hrel).trans (coweightGalAct_mul F D hD σ₁ σ₂)
+
 private lemma coweightLayerRep_mk (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (σ : AbsoluteGaloisGroup F) :
     coweightLayerRep F D hD V hVchar
       ((NormalLayer.galOfOpenNormalEquiv V).symm (QuotientGroup.mk σ)) = coweightGalAct F D hD σ :=
   coweightGalAct_eq_of_mem F D hD V hVchar (liftLayerGal_rel F V σ)
+
 private lemma coweightLayerRep_s_inv (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (γbar : (NormalLayer.ofOpenNormal V).Gal) (w : Fin D.rank → ℤ) :
@@ -1049,6 +1113,7 @@ private lemma coweightLayerRep_s_inv (V : OpenNormalSubgroup (AbsoluteGaloisGrou
   rcases hD.2.2.2.2 with ⟨_, _, _, _, _, _, _, _, _, hgal, _⟩
   exact hgal (galToAlgClosure F σ⁻¹) (charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F σ⁻¹))
     (charGalEquiv_coeff F D.ψG hD.2.2.1 (galToAlgClosure F σ⁻¹)) w
+
 private lemma torusCoord_mem_level (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (t : HopfAlgebra.points (R := F) (H := CommHopfAlgCat.quotient (genericFiber F G).obj D.IG)
@@ -1070,6 +1135,7 @@ private lemma torusCoord_mem_level (V : OpenNormalSubgroup (AbsoluteGaloisGroup 
       (fun hj ↦ (hj (Finset.mem_univ j)).elim), hc j, ite_eq_left rfl, one_smul]
   exact (hsum.symm.trans hg1.symm).trans (congrArg (fun p ↦ torusPointCoord F D.ψG hD.2.2.1 p j)
     (ht v hvV))
+
 private def embedTorusPoint (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (t : HopfAlgebra.points (R := F) (H := CommHopfAlgCat.quotient (genericFiber F G).obj D.IG)
@@ -1082,6 +1148,7 @@ private def embedTorusPoint (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (⟨unitsCoeffEquivUnitsFormation F (torusPointCoord F D.ψG hD.2.2.1 t j),
       torusCoord_mem_level F D hD V hVchar t ht j⟩ :
       ((NormalLayer.ofOpenNormal V).rep (unitsFormation F)).V)
+
 private lemma embedTorusPoint_congr (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     {t₁ t₂ : HopfAlgebra.points (R := F) (H := CommHopfAlgCat.quotient (genericFiber F G).obj D.IG)
@@ -1090,6 +1157,7 @@ private lemma embedTorusPoint_congr (V : OpenNormalSubgroup (AbsoluteGaloisGroup
     (ht₂ : ∀ v ∈ V, galActPoint F v t₂ = t₂) :
     embedTorusPoint F D hD V hVchar t₁ ht₁ = embedTorusPoint F D hD V hVchar t₂ ht₂ := by
   subst h; rfl
+
 private lemma embedTorusPoint_mul (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (t₁ t₂ : HopfAlgebra.points (R := F) (H := CommHopfAlgCat.quotient (genericFiber F G).obj D.IG)
@@ -1102,6 +1170,7 @@ private lemma embedTorusPoint_mul (V : OpenNormalSubgroup (AbsoluteGaloisGroup F
   rw [← TensorProduct.tmul_add]; congr 1; apply Subtype.ext
   change unitsCoeffEquivUnitsFormation F (torusPointCoord F D.ψG hD.2.2.1 (t₁ * t₂) j) = _
   rw [torusPointCoord_mul, map_add]; rfl
+
 private lemma coweightGalAct_single (σ : AbsoluteGaloisGroup F) (j : Fin D.rank) :
     coweightGalAct F D hD σ (_root_.Pi.single j 1) = ∑ m : Fin D.rank,
       charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F σ⁻¹) (Finsupp.single m 1) j •
@@ -1121,6 +1190,7 @@ private lemma coweightGalAct_single (σ : AbsoluteGaloisGroup F) (j : Fin D.rank
       (fun hk ↦ (hk (Finset.mem_univ k)).elim),
       Pi.smul_apply, _root_.Pi.single_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   exact hL.trans hR.symm
+
 private lemma tensor_sum_swap {r : ℕ} {W : Type} [AddCommGroup W] (a : Fin r → Fin r → ℤ)
     (u w : Fin r → W) (hw : ∀ k, ∑ j : Fin r, a k j • u j = w k) :
     ∑ j : Fin r, (∑ k : Fin r, a k j • (_root_.Pi.single k (1 : ℤ) : Fin r → ℤ)) ⊗ₜ[ℤ] u j =
@@ -1132,6 +1202,7 @@ private lemma tensor_sum_swap {r : ℕ} {W : Type} [AddCommGroup W] (a : Fin r �
   simp_rw [h1]; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun k _ ↦ (TensorProduct.tmul_sum _ _ _).symm.trans
     (congrArg (_ ⊗ₜ[ℤ] ·) (hw k))
+
 private lemma embedTorusPoint_gal (V : OpenNormalSubgroup (AbsoluteGaloisGroup F))
     (hVchar : ∀ v ∈ V, charGalEquiv F D.ψG hD.2.2.1 (galToAlgClosure F v) = AddEquiv.refl _)
     (σ : AbsoluteGaloisGroup F)
@@ -1170,6 +1241,7 @@ private lemma embedTorusPoint_gal (V : OpenNormalSubgroup (AbsoluteGaloisGroup F
     (torusPointCoord_gal F D.ψG hD.2.2.1 σ t k)).trans (map_sum _ _ _)
   refine (Submodule.coe_sum _ _ _).trans ((Finset.sum_congr rfl fun j _ ↦ ?_).trans hR.symm)
   exact (congrArg _ (hcj j)).trans (map_zsmul (unitsCoeffEquivUnitsFormation F) _ _).symm
+
 private lemma quotientPointsHom_galAct (σ : AbsoluteGaloisGroup F)
     (t : HopfAlgebra.points (R := F) (H := CommHopfAlgCat.quotient (genericFiber F G).obj D.IG)
       (CommAlgCat.of F (AlgebraicClosure F))) :
@@ -1186,6 +1258,7 @@ private lemma quotientPointsHom_galAct (σ : AbsoluteGaloisGroup F)
     change galToAlgClosure F σ (t.ofConv (π a)) =
       galToAlgClosure F σ ((CommHopfAlgCat.quotientPointsHom _ _ _ t).ofConv a)
     rw [hq]
+
 private lemma mem_torus_of_conj_eq (γ : LocalPoints F G)
     (hcent : CommHopfAlgCat.quotientPointsSubgroup (genericFiber F G).obj D.IG
       (CommAlgCat.of F (AlgebraicClosure F)) = Subgroup.centralizer {geomPointsInclusion F G γ})
@@ -1202,13 +1275,16 @@ private lemma mem_torus_of_conj_eq (γ : LocalPoints F G)
     _ = g * ((galActPoint F σ g)⁻¹ * geomPointsInclusion F G γ * galActPoint F σ g) *
           (galActPoint F σ g)⁻¹ := by rw [← hσg]
     _ = g * (galActPoint F σ g)⁻¹ * geomPointsInclusion F G γ := by group
+
 private def mkH1Class {Γ : Type} [Group Γ] (A : Rep ℤ Γ) (f : Γ → A.V)
     (hf : ∀ g h, f (g * h) = A.ρ g (f h) + f g) : groupCohomology A 1 :=
   _root_.groupCohomology.H1π A ⟨f, (_root_.groupCohomology.mem_cocycles₁_iff f).mpr hf⟩
+
 private lemma mkH1Class_eq_zero {Γ : Type} [Group Γ] (A : Rep ℤ Γ) (f : Γ → A.V)
     (hf : ∀ g h, f (g * h) = A.ρ g (f h) + f g) (x : A.V)
     (hx : ∀ g, A.ρ g x - x = f g) : mkH1Class A f hf = 0 :=
   (_root_.groupCohomology.H1π_eq_zero_iff _).mpr ⟨x, funext hx⟩
+
 private def endoscopicInvH1 (γ : LocalPoints F G)
     (hcent : CommHopfAlgCat.quotientPointsSubgroup (genericFiber F G).obj D.IG
       (CommAlgCat.of F (AlgebraicClosure F)) = Subgroup.centralizer {geomPointsInclusion F G γ})
@@ -1269,6 +1345,7 @@ private def endoscopicInvH1 (γ : LocalPoints F G)
       (embedTorusPoint_mul F D hD V hVchar _ _ _ _).trans <|
         (add_comm _ _).trans (congrArg₂ (· + ·) hR2.symm hR1.symm)
   mkH1Class MC f hcoc
+
 private lemma endoscopicInvH1_eq_zero_of_eq (γ : LocalPoints F G)
     (hcent : CommHopfAlgCat.quotientPointsSubgroup (genericFiber F G).obj D.IG
       (CommAlgCat.of F (AlgebraicClosure F)) = Subgroup.centralizer {geomPointsInclusion F G γ})
@@ -1354,6 +1431,7 @@ include γ hcent
       (Equiv.symm_apply_eq _).mpr (localTateNakayamaFun_zero F _ _).symm,
       ofAdd_zero, map_one, inv_one, Units.val_one]
   exact haux (stableConjRep_basepoint F G γ).symm _ _ _ _ _
+
 /-- Every value `κ_s(c)` of the canonical endoscopic character is a root of unity. -/
 theorem exists_pow_eq_one_endoscopicKappa (c : StableConjClassQuot F G γ) :
     ∃ n : ℕ, 0 < n ∧ endoscopicKappa F D hD γ hcent c ^ n = 1 := by
@@ -1365,11 +1443,13 @@ theorem exists_pow_eq_one_endoscopicKappa (c : StableConjClassQuot F G γ) :
       rw [← Units.val_pow_eq_pow_val, inv_pow, evalInvariantCharHNegOne_pow_card, inv_one,
         Units.val_one]⟩
   exact haux (coweightLayerRep F D hD _ _) (coweightLayerRep_s_inv F D hD _ _) _
+
 /-- Every value `κ_s(c)` of the canonical endoscopic character lies on the complex unit circle. -/
 @[simp] theorem norm_endoscopicKappa (c : StableConjClassQuot F G γ) :
     ‖endoscopicKappa F D hD γ hcent c‖ = 1 := by
   obtain ⟨n, hn, hpow⟩ := exists_pow_eq_one_endoscopicKappa F D hD γ hcent c
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) hn.ne').mp (by rw [← norm_pow, hpow, norm_one])
+
 /-- For trivial endoscopy `s = 1`, the canonical endoscopic character is identically `1`. -/
 theorem endoscopicKappa_eq_one_of_s_eq_one (hs : D.s = 1) (c : StableConjClassQuot F G γ) :
     endoscopicKappa F D hD γ hcent c = 1 := by
@@ -1389,7 +1469,7 @@ end
 open CategoryTheory MeasureTheory TauCeti ValuativeRel WithConv
 open scoped BigOperators ENNReal MatrixGroups TensorProduct
 namespace AutomorphicForm
-/-! ### 2. Canonical Megatheorem Pillar and Primary Corollaries -/
+/-! ### 2. Unramified Endoscopic Matching Context -/
 section FundamentalLemmaPillar
 end FundamentalLemmaPillar
 section FundamentalLemmaCorollaries

@@ -116,9 +116,11 @@ variable {X : Type*} [MetricSpace X] (W : TakahashiConvexStructure X)
 /-- Endpoint identity `W.combo x y 0 = y` on a metric space. -/
 @[simp, grind =] theorem combo_zero (x y : X) : W.combo x y 0 = y :=
   (dist_eq_zero.mp (by rw [W.dist_right_combo_eq]; simp)).symm
+
 /-- Endpoint identity `W.combo x y 1 = x` on a metric space. -/
 @[simp, grind =] theorem combo_one (x y : X) : W.combo x y 1 = x :=
   (dist_eq_zero.mp (by rw [W.dist_left_combo_eq]; simp)).symm
+
 /-- Idempotence `W.combo x x t = x` on a metric space. -/
 @[simp, grind =] theorem combo_self (x : X) (t : unitInterval) : W.combo x x t = x :=
   (dist_eq_zero.mp (W.dist_combo_self_eq_zero x t)).symm
@@ -174,6 +176,7 @@ variable {X : Type*} [MetricSpace X]
 
 @[simp] theorem takahashiAvg_zero (W : TakahashiConvexStructure X) (T : X → X) :
     takahashiAvg W T 0 = T := funext fun x ↦ W.combo_zero x (T x)
+
 @[simp] theorem takahashiAvg_one (W : TakahashiConvexStructure X) (T : X → X) :
     takahashiAvg W T 1 = id := funext fun x ↦ W.combo_one x (T x)
 
@@ -450,6 +453,7 @@ def radius : MetricTripod → ℝ
   | ray _ r _ => r
 
 @[simp, grind =] theorem radius_origin : radius origin = 0 := rfl
+
 @[simp, grind =] theorem radius_ray (arm : Fin 3) (r : ℝ) (hr : 0 < r) :
     radius (ray arm r hr) = r := rfl
 
@@ -468,8 +472,10 @@ noncomputable def mkRay (arm : Fin 3) (r : ℝ) : MetricTripod :=
 
 @[simp, grind =] theorem mkRay_of_pos (arm : Fin 3) {r : ℝ} (hr : 0 < r) :
     mkRay arm r = ray arm r hr := by simp [mkRay, hr]
+
 @[simp, grind =] theorem mkRay_of_nonpos (arm : Fin 3) {r : ℝ} (hr : r ≤ 0) :
     mkRay arm r = origin := by simp [mkRay, not_lt.mpr hr]
+
 @[grind =] theorem mkRay_zero (arm : Fin 3) : mkRay arm 0 = origin :=
   mkRay_of_nonpos arm le_rfl
 
@@ -484,6 +490,7 @@ def toVec : MetricTripod → Fin 3 → ℝ
   | ray arm r _, i => if i = arm then r else 0
 
 @[simp, grind =] theorem toVec_origin (i : Fin 3) : toVec origin i = 0 := rfl
+
 @[simp, grind =] theorem toVec_ray (arm : Fin 3) (r : ℝ) (hr : 0 < r) (i : Fin 3) :
     toVec (ray arm r hr) i = if i = arm then r else 0 := rfl
 
@@ -551,19 +558,25 @@ instance : MetricSpace MetricTripod where
 
 /-- Default inhabitant of `MetricTripod` is `origin`. -/
 instance : Inhabited MetricTripod := ⟨.origin⟩
+
 /-- `MetricTripod` is nontrivial (`origin ≠ ray 0 1 zero_lt_one`). -/
 instance : Nontrivial MetricTripod := ⟨origin, ray 0 1 zero_lt_one, by intro h; cases h⟩
 
 @[simp, grind =] theorem tripodDist_eq_dist (x y : MetricTripod) : tripodDist x y = dist x y := rfl
+
 @[simp, grind =] theorem dist_origin_ray (arm : Fin 3) (r : ℝ) (hr : 0 < r) :
     dist origin (ray arm r hr) = r := rfl
+
 @[simp, grind =] theorem dist_ray_origin (arm : Fin 3) (r : ℝ) (hr : 0 < r) :
     dist (ray arm r hr) origin = r := rfl
+
 @[simp, grind =] theorem dist_origin_eq_radius (x : MetricTripod) :
     dist origin x = x.radius := by cases x <;> rfl
+
 @[simp, grind =] theorem dist_ray_ray_same (arm : Fin 3) (r s : ℝ) (hr : 0 < r) (hs : 0 < s) :
     dist (ray arm r hr) (ray arm s hs) = |r - s| := by
   change (if arm = arm then |r - s| else r + s) = |r - s|; simp
+
 @[simp, grind =] theorem dist_ray_ray_ne {a b : Fin 3} (hab : a ≠ b) (r s : ℝ) (hr : 0 < r)
     (hs : 0 < s) : dist (ray a r hr) (ray b s hs) = r + s := by
   change (if a = b then |r - s| else r + s) = r + s; simp [hab]
@@ -808,6 +821,7 @@ def rotateRay : MetricTripod → MetricTripod
   | ray arm r hr => ray (arm + 1) r hr
 
 @[simp, grind =] theorem rotateRay_origin : rotateRay origin = origin := rfl
+
 @[simp, grind =] theorem rotateRay_ray (arm : Fin 3) (r : ℝ) (hr : 0 < r) :
     rotateRay (ray arm r hr) = ray (arm + 1) r hr := rfl
 
@@ -821,6 +835,7 @@ def rotateRay : MetricTripod → MetricTripod
 
 /-- `rotateRay` is an isometry of `MetricTripod`. -/
 theorem isometry_rotateRay : Isometry rotateRay := Isometry.of_dist_eq dist_rotateRay
+
 /-- `origin` is a fixed point of `rotateRay`. -/
 theorem isFixedPt_rotateRay_origin : IsFixedPt rotateRay origin := rfl
 

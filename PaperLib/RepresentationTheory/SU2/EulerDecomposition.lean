@@ -911,84 +911,159 @@ namespace TauCeti.SU2
 -- Compat shim (since := "2026-11-24"); retain until RUNNING+QUEUED papers < 2,000
 /-- Compatibility alias for `SU2.rotZ`. -/
 noncomputable abbrev rotZ := su2_rotZ
+
 alias rotZ_def := su2_rotZ_def
+
 alias coe_rotZ := su2_coe_rotZ
+
 alias coe_rotZ_eq_pauli := su2_coe_rotZ_eq_pauli
+
 alias rotZ_mem_torus := su2_rotZ_mem_torus
+
 alias rotZ_zero := su2_rotZ_zero
+
 alias rotZ_add := su2_rotZ_add
+
 alias rotZ_neg := su2_rotZ_neg
+
 alias rotZ_mul_self := su2_rotZ_mul_self
+
 alias coe_rotZ_two_pi := su2_coe_rotZ_two_pi
+
 alias rotZ_four_pi := su2_rotZ_four_pi
+
 alias rotZ_eq_one_iff := su2_rotZ_eq_one_iff
+
 alias continuous_rotZ := su2_continuous_rotZ
+
 /-- Compatibility alias for `SU2.rotX`. -/
 noncomputable abbrev rotX := su2_rotX
+
 alias coe_rotX := su2_coe_rotX
+
 alias coe_rotX_eq_pauli := su2_coe_rotX_eq_pauli
+
 alias rotX_zero := su2_rotX_zero
+
 alias rotX_add := su2_rotX_add
+
 alias rotX_neg := su2_rotX_neg
+
 alias rotX_mul_self := su2_rotX_mul_self
+
 alias coe_rotX_two_pi := su2_coe_rotX_two_pi
+
 alias rotX_four_pi := su2_rotX_four_pi
+
 alias continuous_rotX := su2_continuous_rotX
+
 /-- Compatibility alias for `SU2.rotY`. -/
 noncomputable abbrev rotY := su2_rotY
+
 alias coe_rotY := su2_coe_rotY
+
 alias coe_rotY_eq_pauli := su2_coe_rotY_eq_pauli
+
 alias rotY_zero := su2_rotY_zero
+
 alias rotY_add := su2_rotY_add
+
 alias rotY_neg := su2_rotY_neg
+
 alias rotY_mul_self := su2_rotY_mul_self
+
 alias coe_rotY_two_pi := su2_coe_rotY_two_pi
+
 alias rotY_four_pi := su2_rotY_four_pi
+
 alias continuous_rotY := su2_continuous_rotY
+
 alias det_coe_rotZ := su2_det_coe_rotZ
+
 alias det_coe_rotX := su2_det_coe_rotX
+
 alias det_coe_rotY := su2_det_coe_rotY
+
 alias rotY_pi_div_two_conj_rotZ := su2_rotY_pi_div_two_conj_rotZ
+
 alias rotY_pi_div_two_conj_rotX := su2_rotY_pi_div_two_conj_rotX
+
 alias rotZ_pi_div_two_conj_rotX := su2_rotZ_pi_div_two_conj_rotX
+
 alias rotX_neg_pi_div_two_conj_rotZ := su2_rotX_neg_pi_div_two_conj_rotZ
+
 alias rotX_pi_conj_rotZ := su2_rotX_pi_conj_rotZ
+
 alias rotZ_pi_conj_rotX := su2_rotZ_pi_conj_rotX
+
 alias pauli_zero_mul_coe_rotZ_mul_pauli_zero := su2_pauli_zero_mul_coe_rotZ_mul_pauli_zero
+
 alias pauli_two_mul_coe_rotX_mul_pauli_two := su2_pauli_two_mul_coe_rotX_mul_pauli_two
+
 alias coe_toSO3_rotZ := su2_coe_toSO3_rotZ
+
 alias pauliRotation_rotZ := su2_pauliRotation_rotZ
+
 alias coe_toSO3_rotX := su2_coe_toSO3_rotX
+
 alias pauliRotation_rotX := su2_pauliRotation_rotX
+
 alias coe_toSO3_rotY := su2_coe_toSO3_rotY
+
 /-- Compatibility alias for `SU2.hadamardSU2`. -/
 noncomputable abbrev hadamardSU2 := su2_hadamardSU2
+
 alias hadamardSU2_def := su2_hadamardSU2_def
+
 alias coe_hadamardSU2 := su2_coe_hadamardSU2
+
 alias hadamardSU2_sq := su2_hadamardSU2_sq
+
 alias hadamardSU2_conj_rotZ := su2_hadamardSU2_conj_rotZ
+
 alias hadamardSU2_conj_rotX := su2_hadamardSU2_conj_rotX
+
 alias coe_rotZ_eq_exp := su2_coe_rotZ_eq_exp
+
 alias coe_rotX_eq_exp := su2_coe_rotX_eq_exp
+
 alias coe_rotY_eq_exp := su2_coe_rotY_eq_exp
+
 alias rotX_pi_div_two_mul_rotZ_pi_div_two_ne := su2_rotX_pi_div_two_mul_rotZ_pi_div_two_ne
+
 alias coe_apply_one_one := su2_coe_apply_one_one
+
 alias coe_apply_one_zero := su2_coe_apply_one_zero
+
 alias norm_sq_add_norm_sq_eq_one := su2_norm_sq_add_norm_sq_eq_one
+
 alias ext_topRow := su2_ext_topRow
+
 alias exists_euler_zxz_mem_Icc := su2_exists_euler_zxz_mem_Icc
+
 alias exists_euler_zxz := su2_exists_euler_zxz
+
 alias exists_euler_xzx := su2_exists_euler_xzx
+
 alias exists_euler_zyz := su2_exists_euler_zyz
+
 alias exists_euler_xyx := su2_exists_euler_xyx
+
 alias exists_euler_xzxz := su2_exists_euler_xzxz
+
 /-- Compatibility alias for `SU2.eulerXZProd`. -/
 noncomputable abbrev eulerXZProd := su2_eulerXZProd
+
 alias eulerXZProd_zero := su2_eulerXZProd_zero
+
 alias eulerXZProd_succ := su2_eulerXZProd_succ
+
 alias eulerXZProd_eq_listProd := su2_eulerXZProd_eq_listProd
+
 alias exists_eulerXZProd_eq := su2_exists_eulerXZProd_eq
+
 alias exists_toSO3_euler_zxz := su2_exists_toSO3_euler_zxz
+
 alias exists_toSO3_euler_zyz := su2_exists_toSO3_euler_zyz
 
 end TauCeti.SU2

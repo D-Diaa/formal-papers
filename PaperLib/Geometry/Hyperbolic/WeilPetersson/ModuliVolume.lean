@@ -87,22 +87,32 @@ open scoped ENNReal
 namespace PaperLib.WeilPetersson
 
 private lemma fnDim_eq (g n : ℕ) : fnDim g n = 3 * g + n - 3 := rfl
+
 private lemma borderedArea_eq (g n : ℕ) : borderedArea g n = 2 * Real.pi * (2 * (g : ℝ) - 2 + n) :=
   rfl
+
 private lemma totalBoundaryLength_eq {n : ℕ} (L : Fin n → ℝ) : totalBoundaryLength L = ∑ i, L i :=
   rfl
+
 private lemma fnPositiveOctant_eq (g n : ℕ) : fnPositiveOctant g n = {p | ∀ i, 0 < p.1 i} := rfl
+
 private lemma wpVolume_eq (g n : ℕ) (L : Fin n → ℝ) :
     wpVolume g n L = (wpModuliMeasure g n L Set.univ).toReal := rfl
+
 private lemma wpCuspVolume_eq (g n : ℕ) : wpCuspVolume g n = wpVolume g n 0 := rfl
+
 private lemma wpClosedVolume_eq (g : ℕ) : wpClosedVolume g = (wpMeasure g Set.univ).toReal := rfl
+
 private lemma wpProb_eq (g : ℕ) (A : Set (ModuliSpace g)) :
     wpProb g A = (wpMeasure g A).toReal / wpClosedVolume g := rfl
+
 private lemma subsurfaceArea_eq {g} {X : ModuliSpace g} (Y : GeodesicSubsurface X) :
     subsurfaceArea Y = borderedArea Y.subGenus Y.numBoundary := rfl
+
 private lemma subsurfaceBoundaryLength_eq {g} {X : ModuliSpace g} (Y : GeodesicSubsurface X) :
     subsurfaceBoundaryLength Y = totalBoundaryLength Y.boundaryLengths :=
   subsurfaceBoundaryLength_eq_totalBoundaryLength Y
+
 private lemma eulerMag_eq {g} {X : ModuliSpace g} (Y : GeodesicSubsurface X) :
     eulerMag Y = 2 * Y.subGenus + Y.numBoundary - 2 := rfl
 

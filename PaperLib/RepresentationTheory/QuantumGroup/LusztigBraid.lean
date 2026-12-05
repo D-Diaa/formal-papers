@@ -91,24 +91,31 @@ def lusztigBraidInvHom : UqSl2 q →ₐ[ℂ] UqSl2 q :=
 /-- Evaluation of `lusztigBraidHom q` on the raising generator $E$. -/
 @[simp, grind =] theorem lusztigBraidHom_e :
     lusztigBraidHom q (e q) = -(f q * k q) := by simp [lusztigBraidHom]
+
 /-- Evaluation of `lusztigBraidHom q` on the lowering generator $F$. -/
 @[simp, grind =] theorem lusztigBraidHom_f :
     lusztigBraidHom q (f q) = -(kInv q * e q) := by simp [lusztigBraidHom]
+
 /-- Evaluation of `lusztigBraidHom q` on the Cartan generator $K$. -/
 @[simp, grind =] theorem lusztigBraidHom_k :
     lusztigBraidHom q (k q) = kInv q := by simp [lusztigBraidHom]
+
 /-- Evaluation of `lusztigBraidHom q` on the inverse Cartan generator $K^{-1}$. -/
 @[simp, grind =] theorem lusztigBraidHom_kInv :
     lusztigBraidHom q (kInv q) = k q := by simp [lusztigBraidHom]
+
 /-- Evaluation of `lusztigBraidInvHom q` on the raising generator $E$. -/
 @[simp, grind =] theorem lusztigBraidInvHom_e :
     lusztigBraidInvHom q (e q) = -(kInv q * f q) := by simp [lusztigBraidInvHom]
+
 /-- Evaluation of `lusztigBraidInvHom q` on the lowering generator $F$. -/
 @[simp, grind =] theorem lusztigBraidInvHom_f :
     lusztigBraidInvHom q (f q) = -(e q * k q) := by simp [lusztigBraidInvHom]
+
 /-- Evaluation of `lusztigBraidInvHom q` on the Cartan generator $K$. -/
 @[simp, grind =] theorem lusztigBraidInvHom_k :
     lusztigBraidInvHom q (k q) = kInv q := by simp [lusztigBraidInvHom]
+
 /-- Evaluation of `lusztigBraidInvHom q` on the inverse Cartan generator $K^{-1}$. -/
 @[simp, grind =] theorem lusztigBraidInvHom_kInv :
     lusztigBraidInvHom q (kInv q) = k q := by simp [lusztigBraidInvHom]
@@ -128,37 +135,49 @@ U_q(\mathfrak{sl}_2)$ for any nonzero complex parameter $q$. -/
 @[expose] def lusztigBraid : UqSl2 q ≃ₐ[ℂ] UqSl2 q :=
   AlgEquiv.ofAlgHom (lusztigBraidHom q) (lusztigBraidInvHom q)
     (lusztigBraidHom_comp_lusztigBraidInvHom q) (lusztigBraidInvHom_comp_lusztigBraidHom q)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.lusztigBraid`. -/
 theorem lusztigBraid_def : lusztigBraid q = AlgEquiv.ofAlgHom (lusztigBraidHom q)
     (lusztigBraidInvHom q) (lusztigBraidHom_comp_lusztigBraidInvHom q)
     (lusztigBraidInvHom_comp_lusztigBraidHom q) := rfl
+
 /-- Underlying algebra endomorphism of `lusztigBraid q`. -/
 @[simp, grind =] theorem lusztigBraid_toAlgHom :
     (lusztigBraid q).toAlgHom = lusztigBraidHom q := rfl
+
 /-- Underlying algebra endomorphism of `(lusztigBraid q).symm`. -/
 @[simp, grind =] theorem lusztigBraid_symm_toAlgHom :
     (lusztigBraid q).symm.toAlgHom = lusztigBraidInvHom q := rfl
+
 /-- Action of `lusztigBraid q` on the raising generator $E$. -/
 @[simp, grind =] theorem lusztigBraid_e : lusztigBraid q (e q) = -(f q * k q) := lusztigBraidHom_e q
+
 /-- Action of `lusztigBraid q` on the lowering generator $F$. -/
 @[simp, grind =] theorem lusztigBraid_f :
     lusztigBraid q (f q) = -(kInv q * e q) := lusztigBraidHom_f q
+
 /-- Action of `lusztigBraid q` on the Cartan generator $K$. -/
 @[simp, grind =] theorem lusztigBraid_k : lusztigBraid q (k q) = kInv q := lusztigBraidHom_k q
+
 /-- Action of `lusztigBraid q` on the inverse Cartan generator $K^{-1}$. -/
 @[simp, grind =] theorem lusztigBraid_kInv : lusztigBraid q (kInv q) = k q := lusztigBraidHom_kInv q
+
 /-- Action of `(lusztigBraid q).symm` on the raising generator $E$. -/
 @[simp, grind =] theorem lusztigBraid_symm_e :
     (lusztigBraid q).symm (e q) = -(kInv q * f q) := lusztigBraidInvHom_e q
+
 /-- Action of `(lusztigBraid q).symm` on the lowering generator $F$. -/
 @[simp, grind =] theorem lusztigBraid_symm_f :
     (lusztigBraid q).symm (f q) = -(e q * k q) := lusztigBraidInvHom_f q
+
 /-- Action of `(lusztigBraid q).symm` on the Cartan generator $K$. -/
 @[simp, grind =] theorem lusztigBraid_symm_k :
     (lusztigBraid q).symm (k q) = kInv q := lusztigBraidInvHom_k q
+
 /-- Action of `(lusztigBraid q).symm` on the inverse Cartan generator $K^{-1}$. -/
 @[simp, grind =] theorem lusztigBraid_symm_kInv :
     (lusztigBraid q).symm (kInv q) = k q := lusztigBraidInvHom_kInv q
+
 /-- Action of `lusztigBraid q` on integer powers of `kUnit q`: $T_q(K^b) = K^{-b}$. -/
 @[simp, grind =] theorem lusztigBraid_kUnit_zpow (b : ℤ) :
     lusztigBraid q ((kUnit q ^ b : (UqSl2 q)ˣ) : UqSl2 q) =
@@ -167,6 +186,7 @@ theorem lusztigBraid_def : lusztigBraid q = AlgEquiv.ofAlgHom (lusztigBraidHom q
   have h : Units.map φ (kUnit q) = (kUnit q)⁻¹ := by ext; simp [φ]
   simpa only [h, inv_zpow', Units.coe_map, φ, AlgHom.coe_toMonoidHom, AlgEquiv.coe_toAlgHom]
     using congrArg (fun u : (UqSl2 q)ˣ ↦ (u : UqSl2 q)) ((Units.map φ).map_zpow (kUnit q) b)
+
 /-- Action of `(lusztigBraid q).symm` on integer powers of `kUnit q`: $T'_q(K^b) = K^{-b}$. -/
 @[simp, grind =] theorem lusztigBraid_symm_kUnit_zpow (b : ℤ) :
     (lusztigBraid q).symm ((kUnit q ^ b : (UqSl2 q)ˣ) : UqSl2 q) =
@@ -214,6 +234,7 @@ L_m^\varepsilon \to L_m^\varepsilon$, sending $v_j \mapsto (-1)^j q^{j(m - j - 1
 @[expose] def lusztigBraidMap : LadderModule q m ε →ₗ[ℂ] LadderModule q m ε :=
   (basis q m ε).constr ℂ fun i ↦
     ((-1 : ℂ) ^ (i : ℤ) * q ^ ((i : ℤ) * ((m : ℤ) - (i : ℤ) - 1))) • vec q m ε ((m : ℤ) - (i : ℤ))
+
 /-- Definitional unfolding of `PaperLib.UqSl2.LadderModule.lusztigBraidMap`. -/
 theorem lusztigBraidMap_def : lusztigBraidMap q m ε = (basis q m ε).constr ℂ fun i ↦
     ((-1 : ℂ) ^ (i : ℤ) * q ^ ((i : ℤ) * ((m : ℤ) - (i : ℤ) - 1))) •
@@ -226,10 +247,12 @@ v_{m - j}$. -/
   (basis q m ε).constr ℂ fun i ↦
     ((-1 : ℂ) ^ ((m : ℤ) - (i : ℤ)) * q ^ (-(((m : ℤ) - (i : ℤ)) * ((i : ℤ) - 1)))) •
       vec q m ε ((m : ℤ) - (i : ℤ))
+
 /-- Definitional unfolding of `PaperLib.UqSl2.LadderModule.lusztigBraidInvMap`. -/
 theorem lusztigBraidInvMap_def : lusztigBraidInvMap q m ε = (basis q m ε).constr ℂ fun i ↦
     ((-1 : ℂ) ^ ((m : ℤ) - (i : ℤ)) * q ^ (-(((m : ℤ) - (i : ℤ)) * ((i : ℤ) - 1)))) •
       vec q m ε ((m : ℤ) - (i : ℤ)) := rfl
+
 /-- Action of `lusztigBraidMap q m ε` on `vec q m ε j`. -/
 @[simp, grind =] theorem lusztigBraidMap_vec (j : ℤ) :
     lusztigBraidMap q m ε (vec q m ε j) =
@@ -238,11 +261,13 @@ theorem lusztigBraidInvMap_def : lusztigBraidInvMap q m ε = (basis q m ε).cons
   · obtain ⟨i, rfl⟩ : ∃ i : Fin (m + 1), (i : ℤ) = j := ⟨⟨j.toNat, by omega⟩, by simp only; omega⟩
     rw [vec_coe, lusztigBraidMap_def, Module.Basis.constr_basis]
   · rw [vec_eq_zero_iff.mpr (by omega), vec_eq_zero_iff.mpr (by omega), map_zero, smul_zero]
+
 /-- Action of `lusztigBraidMap q m ε` on `basis q m ε i`. -/
 @[simp, grind =] theorem lusztigBraidMap_basis (i : Fin (m + 1)) :
     lusztigBraidMap q m ε (basis q m ε i) =
       ((-1 : ℂ) ^ (i : ℤ) * q ^ ((i : ℤ) * ((m : ℤ) - (i : ℤ) - 1))) •
         vec q m ε ((m : ℤ) - (i : ℤ)) := by rw [← vec_coe, lusztigBraidMap_vec]
+
 /-- Action of `lusztigBraidInvMap q m ε` on `vec q m ε j`. -/
 @[simp, grind =] theorem lusztigBraidInvMap_vec (j : ℤ) :
     lusztigBraidInvMap q m ε (vec q m ε j) =
@@ -251,6 +276,7 @@ theorem lusztigBraidInvMap_def : lusztigBraidInvMap q m ε = (basis q m ε).cons
   · obtain ⟨i, rfl⟩ : ∃ i : Fin (m + 1), (i : ℤ) = j := ⟨⟨j.toNat, by omega⟩, by simp only; omega⟩
     rw [vec_coe, lusztigBraidInvMap_def, Module.Basis.constr_basis]
   · rw [vec_eq_zero_iff.mpr (by omega), vec_eq_zero_iff.mpr (by omega), map_zero, smul_zero]
+
 /-- Action of `lusztigBraidInvMap q m ε` on `basis q m ε i`. -/
 @[simp, grind =] theorem lusztigBraidInvMap_basis (i : Fin (m + 1)) :
     lusztigBraidInvMap q m ε (basis q m ε i) =
@@ -285,6 +311,7 @@ theorem lusztigBraidMap_lusztigBraidMap_vec (j : ℤ) :
       q ^ (2 * j * ((m : ℤ) - j) - m) := by rw [← zpow_add₀ (Fact.out : q ≠ 0)]; congr 1; ring
   linear_combination ((-1 : ℂ) ^ j * (-1 : ℂ) ^ ((m : ℤ) - j)) * hexp +
     q ^ (2 * j * ((m : ℤ) - j) - m) * hsign
+
 private lemma zpow_sign_q_cancel (a e : ℤ) :
     ((-1 : ℂ) ^ a * q ^ e) * ((-1 : ℂ) ^ a * q ^ (-e)) = 1 := by
   have hs : (-1 : ℂ) ^ a * (-1 : ℂ) ^ a = 1 := by rw [← mul_zpow, neg_one_mul, neg_neg, one_zpow]
@@ -315,23 +342,29 @@ $T_{m, \varepsilon} : L_m^\varepsilon \simeq_{\mathbb{C}} L_m^\varepsilon$. -/
 @[expose] def lusztigBraidEquiv : LadderModule q m ε ≃ₗ[ℂ] LadderModule q m ε :=
   LinearEquiv.ofLinearMap (lusztigBraidMap q m ε) (lusztigBraidInvMap q m ε)
     (lusztigBraidMap_comp_lusztigBraidInvMap q m ε) (lusztigBraidInvMap_comp_lusztigBraidMap q m ε)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.LadderModule.lusztigBraidEquiv`. -/
 theorem lusztigBraidEquiv_def : lusztigBraidEquiv q m ε =
     LinearEquiv.ofLinearMap (lusztigBraidMap q m ε) (lusztigBraidInvMap q m ε)
       (lusztigBraidMap_comp_lusztigBraidInvMap q m ε)
       (lusztigBraidInvMap_comp_lusztigBraidMap q m ε) := rfl
+
 /-- Underlying linear map of `lusztigBraidEquiv q m ε`. -/
 @[simp, grind =] theorem lusztigBraidEquiv_toLinearMap :
     (lusztigBraidEquiv q m ε).toLinearMap = lusztigBraidMap q m ε := rfl
+
 /-- Underlying linear map of `(lusztigBraidEquiv q m ε).symm`. -/
 @[simp, grind =] theorem lusztigBraidEquiv_symm_toLinearMap :
     (lusztigBraidEquiv q m ε).symm.toLinearMap = lusztigBraidInvMap q m ε := rfl
+
 /-- Application of `lusztigBraidEquiv q m ε` agrees with `lusztigBraidMap q m ε`. -/
 @[simp, grind =] theorem lusztigBraidEquiv_apply (v : LadderModule q m ε) :
     lusztigBraidEquiv q m ε v = lusztigBraidMap q m ε v := rfl
+
 /-- Application of `(lusztigBraidEquiv q m ε).symm` agrees with `lusztigBraidInvMap q m ε`. -/
 @[simp, grind =] theorem lusztigBraidEquiv_symm_apply (v : LadderModule q m ε) :
     (lusztigBraidEquiv q m ε).symm v = lusztigBraidInvMap q m ε v := rfl
+
 private lemma lusztigBraidMap_e_smul_vec (j : ℤ) :
     lusztigBraidMap q m ε (e q • vec q m ε j) =
       lusztigBraid q (e q) • lusztigBraidMap q m ε (vec q m ε j) := by
@@ -360,6 +393,7 @@ private lemma lusztigBraidMap_e_smul_vec (j : ℤ) :
         smul_comm (k q), k_smul_vec, smul_comm (f q), smul_comm (f q), f_smul_vec,
         vec_eq_zero_of_lt (by omega), smul_zero, smul_zero, smul_zero, neg_zero]
     · rw [vec_eq_zero_iff.mpr (by omega), smul_zero, map_zero, smul_zero]
+
 private lemma lusztigBraidMap_f_smul_vec (j : ℤ) :
     lusztigBraidMap q m ε (f q • vec q m ε j) =
       lusztigBraid q (f q) • lusztigBraidMap q m ε (vec q m ε j) := by
@@ -468,11 +502,13 @@ variable (q : ℂ) [Fact (q ≠ 0)] (m n : ℕ) (ε δ : ℤˣ)
   (tensorEquiv ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)).symm.toLinearMap.comp
     ((TensorProduct.map (lusztigBraidMap q m ε) (lusztigBraidMap q n δ)).comp
       (tensorEquiv ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)).toLinearMap)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.LadderModule.tensorLusztigBraidMap`. -/
 theorem tensorLusztigBraidMap_def : tensorLusztigBraidMap q m n ε δ =
     (tensorEquiv ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)).symm.toLinearMap.comp
       ((TensorProduct.map (lusztigBraidMap q m ε) (lusztigBraidMap q n δ)).comp
         (tensorEquiv ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)).toLinearMap) := rfl
+
 /-- Action of `tensorLusztigBraidMap q m n ε δ` on a pure tensor $v \otimes w$. -/
 @[simp, grind =] theorem tensorLusztigBraidMap_tmul (v : LadderModule q m ε)
     (w : LadderModule q n δ) : tensorLusztigBraidMap q m n ε δ (tmul ℂ (UqSl2 q) v w) =
@@ -495,9 +531,11 @@ private lemma f_mul_e_pow {q : ℂ} (r : ℕ) :
     GeneratorTuple.toFun_e, GeneratorTuple.toFun_f, GeneratorTuple.toFun_k,
     GeneratorTuple.toFun_kInv, t] at h
   rw [← neg_sub (q ^ (r - 1) • k q), mul_neg, smul_neg, ← sub_eq_add_neg] at h; exact h
+
 private lemma k_mul_e_pow {q : ℂ} (r : ℕ) : k q * e q ^ r = (q ^ 2) ^ r • (e q ^ r * k q) := by
   have h : SemiconjBy (k q) (e q) (q ^ 2 • e q) := by rw [SemiconjBy, k_mul_e, smul_mul_assoc]
   rw [(h.pow_right r).eq, smul_pow, smul_mul_assoc]
+
 private lemma kInv_mul_e_pow {q : ℂ} (r : ℕ) :
     kInv q * e q ^ r = (q⁻¹ ^ 2) ^ r • (e q ^ r * kInv q) := by
   have h : SemiconjBy (kInv q) (e q) (q⁻¹ ^ 2 • e q) :=
@@ -507,9 +545,11 @@ private lemma kInv_mul_e_pow {q : ℂ} (r : ℕ) :
 /-- The $r$-th coefficient $q^{r(r - 1)/2} (q - q^{-1})^r / [r]_q!$ of the quasi-$R$-matrix. -/
 @[expose] def quasiRCoeff (q : ℂ) (r : ℕ) : ℂ :=
   q ^ (r * (r - 1) / 2) * (q - q⁻¹) ^ r / quantumFactorial q r
+
 /-- Definitional unfolding of `PaperLib.UqSl2.quasiRCoeff`. -/
 theorem quasiRCoeff_def (q : ℂ) (r : ℕ) :
     quasiRCoeff q r = q ^ (r * (r - 1) / 2) * (q - q⁻¹) ^ r / quantumFactorial q r := rfl
+
 /-- The zeroth quasi-$R$-matrix coefficient is $1$. -/
 @[simp, grind =] theorem quasiRCoeff_zero (q : ℂ) : quasiRCoeff q 0 = 1 := by simp [quasiRCoeff_def]
 
@@ -517,12 +557,15 @@ theorem quasiRCoeff_def (q : ℂ) (r : ℕ) :
 quasi-$R$-matrix. -/
 @[expose] def quasiRInvCoeff (q : ℂ) (r : ℕ) : ℂ :=
   (-1 : ℂ) ^ r * (q⁻¹) ^ (r * (r - 1) / 2) * (q - q⁻¹) ^ r / quantumFactorial q r
+
 /-- Definitional unfolding of `PaperLib.UqSl2.quasiRInvCoeff`. -/
 theorem quasiRInvCoeff_def (q : ℂ) (r : ℕ) : quasiRInvCoeff q r =
     (-1 : ℂ) ^ r * (q⁻¹) ^ (r * (r - 1) / 2) * (q - q⁻¹) ^ r / quantumFactorial q r := rfl
+
 /-- The zeroth inverse quasi-$R$-matrix coefficient is $1$. -/
 @[simp, grind =] theorem quasiRInvCoeff_zero (q : ℂ) :
     quasiRInvCoeff q 0 = 1 := by simp [quasiRInvCoeff_def]
+
 private lemma quasiRCoeff_succ {q : ℂ} (hq : IsGenericQuantumParameter q) (r : ℕ) :
     quasiRCoeff q (r + 1) * quantumInteger q (r + 1) * (q - q⁻¹)⁻¹ = quasiRCoeff q r * q ^ r := by
   have hd : q - q⁻¹ ≠ 0 := hq.sub_inv_ne_zero
@@ -535,12 +578,14 @@ private lemma quasiRCoeff_succ {q : ℂ} (hq : IsGenericQuantumParameter q) (r :
     quantumFactorial_succ]
   generalize q - q⁻¹ = d at hd ⊢; generalize quantumInteger q (r + 1) = qi at hqi ⊢
   generalize quantumFactorial q r = qf; field_simp [hd, hqi]
+
 private lemma two_mul_choose_two_cast (k : ℕ) :
     2 * ((k * (k - 1) / 2 : ℕ) : ℤ) = (k : ℤ) * ((k : ℤ) - 1) := by
   rcases k with _ | k; · simp
   simpa [Nat.add_sub_cancel, add_sub_cancel_right] using
     (congrArg Nat.cast (Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self (k + 1))) :
       ((2 * ((k + 1) * k / 2) : ℕ) : ℤ) = (((k + 1) * k : ℕ) : ℤ))
+
 private lemma sum_quasiRCoeff_mul_quasiRInvCoeff {q : ℂ} (hq : IsGenericQuantumParameter q)
     (N : ℕ) : ∑ r ∈ Finset.range (N + 1), quasiRCoeff q (N - r) * quasiRInvCoeff q r =
       if N = 0 then 1 else 0 := by
@@ -574,6 +619,7 @@ private lemma sum_quasiRCoeff_mul_quasiRInvCoeff {q : ℂ} (hq : IsGenericQuantu
   have halt := sum_alternating_quantumBinomial (inv_ne_zero hq0) N
   simp only [quantumBinomial_inv] at halt; rw [halt]
   rcases eq_or_ne N 0 with rfl | hN <;> simp [*]
+
 private lemma sum_quasiRInvCoeff_mul_quasiRCoeff {q : ℂ} (hq : IsGenericQuantumParameter q)
     (N : ℕ) : ∑ r ∈ Finset.range (N + 1), quasiRInvCoeff q (N - r) * quasiRCoeff q r =
       if N = 0 then 1 else 0 := by
@@ -591,6 +637,7 @@ open BialgebraModule TauCeti.UqSl2.LadderModule PaperLib.UqSl2.LadderModule
     (a b : UqSl2 q) : Module.End ℂ (Tensor ℂ (UqSl2 q) M N) :=
   (tensorEquiv ℂ (UqSl2 q) M N).symm.toLinearMap.comp
     ((tensorPairAction ℂ M N (a ⊗ₜ[ℂ] b)).comp (tensorEquiv ℂ (UqSl2 q) M N).toLinearMap)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.tensorPairEnd`. -/
 theorem tensorPairEnd_def (q : ℂ) [Fact (q ≠ 0)] (M N : Type*)
     [AddCommGroup M] [Module ℂ M] [Module (UqSl2 q) M] [IsScalarTower ℂ (UqSl2 q) M]
@@ -607,54 +654,68 @@ private lemma ext_on_tensor {f g : Module.End ℂ (Tensor ℂ (UqSl2 q) M N)}
   apply LinearMap.ext; intro z; induction z using Tensor.inductionOn with
   | htmul v w => exact h v w
   | hadd x y hx hy => simp only [map_add, hx, hy]
+
 /-- Action of `tensorPairEnd q M N a b` on a pure tensor $v \otimes w$. -/
 @[simp, grind =] theorem tensorPairEnd_tmul (a b : UqSl2 q) (v : M) (w : N) :
     tensorPairEnd q M N a b (tmul ℂ (UqSl2 q) v w) =
       tmul ℂ (UqSl2 q) (a • v) (b • w) := by simp [tensorPairEnd_def]
+
 /-- `tensorPairEnd q M N 1 1` is the identity endomorphism. -/
 @[simp, grind =] theorem tensorPairEnd_one_one : tensorPairEnd q M N 1 1 = 1 :=
   ext_on_tensor q fun _ _ ↦ by simp
+
 /-- Multiplication of factorwise tensor endomorphisms multiplies each tensor factor. -/
 theorem tensorPairEnd_mul (a₁ b₁ a₂ b₂ : UqSl2 q) :
     tensorPairEnd q M N a₁ b₁ * tensorPairEnd q M N a₂ b₂ =
       tensorPairEnd q M N (a₁ * a₂) (b₁ * b₂) := ext_on_tensor q fun _ _ ↦ by simp [mul_smul]
+
 /-- Composition of factorwise tensor endomorphisms multiplies each tensor factor. -/
 theorem tensorPairEnd_comp (a₁ b₁ a₂ b₂ : UqSl2 q) :
     (tensorPairEnd q M N a₁ b₁).comp (tensorPairEnd q M N a₂ b₂) =
       tensorPairEnd q M N (a₁ * a₂) (b₁ * b₂) := tensorPairEnd_mul q a₁ b₁ a₂ b₂
+
 /-- Powers of a factorwise tensor endomorphism act by powers on each tensor factor. -/
 theorem tensorPairEnd_pow (a b : UqSl2 q) (r : ℕ) :
     (tensorPairEnd q M N a b) ^ r = tensorPairEnd q M N (a ^ r) (b ^ r) := by
   induction r with
   | zero => simp
   | succ r ih => simp only [pow_succ, ih, tensorPairEnd_mul]
+
 private lemma tensorPairEnd_add_left (a₁ a₂ b : UqSl2 q) :
     tensorPairEnd q M N (a₁ + a₂) b = tensorPairEnd q M N a₁ b + tensorPairEnd q M N a₂ b :=
   ext_on_tensor q fun _ _ ↦ by simp [add_smul]
+
 private lemma tensorPairEnd_sub_left (a₁ a₂ b : UqSl2 q) :
     tensorPairEnd q M N (a₁ - a₂) b = tensorPairEnd q M N a₁ b - tensorPairEnd q M N a₂ b :=
   ext_on_tensor q fun _ _ ↦ by simp [sub_eq_add_neg, add_smul]
+
 private lemma tensorPairEnd_smul_left (c : ℂ) (a b : UqSl2 q) :
     tensorPairEnd q M N (c • a) b = c • tensorPairEnd q M N a b :=
   ext_on_tensor q fun _ _ ↦ by simp [smul_assoc, smul_tmul']
+
 private lemma tensorPairEnd_sub_right (a b₁ b₂ : UqSl2 q) :
     tensorPairEnd q M N a (b₁ - b₂) = tensorPairEnd q M N a b₁ - tensorPairEnd q M N a b₂ :=
   ext_on_tensor q fun _ _ ↦ by simp [sub_eq_add_neg, add_smul]
+
 private lemma tensorPairEnd_smul_right (c : ℂ) (a b : UqSl2 q) :
     tensorPairEnd q M N a (c • b) = c • tensorPairEnd q M N a b :=
   ext_on_tensor q fun _ _ ↦ by simp [smul_assoc]
+
 /-- Coproduct action of $E$ expressed via `PaperLib.UqSl2.tensorPairEnd`. -/
 theorem e_smul_eq_tensorPairEnd (z : Tensor ℂ (UqSl2 q) M N) :
     e q • z = (tensorPairEnd q M N (e q) 1 + tensorPairEnd q M N (k q) (e q)) z :=
   LinearMap.congr_fun (ext_on_tensor (f := Algebra.lsmul ℂ ℂ _ (e q)) q fun _ _ ↦ by simp) z
+
 /-- Coproduct action of $F$ expressed via `PaperLib.UqSl2.tensorPairEnd`. -/
 theorem f_smul_eq_tensorPairEnd (z : Tensor ℂ (UqSl2 q) M N) :
     f q • z = (tensorPairEnd q M N (f q) (kInv q) + tensorPairEnd q M N 1 (f q)) z :=
   LinearMap.congr_fun (ext_on_tensor (f := Algebra.lsmul ℂ ℂ _ (f q)) q fun _ _ ↦ by simp) z
+
 /-- Coproduct action of $K$ expressed via `PaperLib.UqSl2.tensorPairEnd`. -/
 theorem k_smul_eq_tensorPairEnd (z : Tensor ℂ (UqSl2 q) M N) :
     k q • z = tensorPairEnd q M N (k q) (k q) z :=
   LinearMap.congr_fun (ext_on_tensor (f := Algebra.lsmul ℂ ℂ _ (k q)) q fun _ _ ↦ by simp) z
+
 /-- Coproduct action of $K^{-1}$ expressed via `PaperLib.UqSl2.tensorPairEnd`. -/
 theorem kInv_smul_eq_tensorPairEnd (z : Tensor ℂ (UqSl2 q) M N) :
     kInv q • z = tensorPairEnd q M N (kInv q) (kInv q) z :=
@@ -668,6 +729,7 @@ L_n^\delta$. -/
     Module.End ℂ (Tensor ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)) :=
   ∑ r ∈ Finset.range (min m n + 1),
     quasiRCoeff q r • tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.quasiRMatrix`. -/
 theorem quasiRMatrix_def (q : ℂ) [Fact (q ≠ 0)] (m n : ℕ) (ε δ : ℤˣ) :
     quasiRMatrix q m n ε δ = ∑ r ∈ Finset.range (min m n + 1), quasiRCoeff q r •
@@ -680,10 +742,12 @@ $L_m^\varepsilon \otimes^{U_q}_{\mathbb{C}} L_n^\delta$. -/
     Module.End ℂ (Tensor ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)) :=
   ∑ r ∈ Finset.range (min m n + 1), quasiRInvCoeff q r •
     tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.quasiRMatrixInv`. -/
 theorem quasiRMatrixInv_def (q : ℂ) [Fact (q ≠ 0)] (m n : ℕ) (ε δ : ℤˣ) :
     quasiRMatrixInv q m n ε δ = ∑ r ∈ Finset.range (min m n + 1), quasiRInvCoeff q r •
       tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r) := rfl
+
 private lemma sum_convolve_eq_one_of_orth {A : Type*} [Ring A] [Algebra ℂ A] (X : A) (L : ℕ)
     (hX : ∀ r, L < r → X ^ r = 0) {α β : ℕ → ℂ}
     (horth : ∀ N, ∑ r ∈ Finset.range (N + 1), α (N - r) * β r = if N = 0 then 1 else 0) :
@@ -714,6 +778,7 @@ private lemma sum_convolve_eq_one_of_orth {A : Type*} [Ring A] [Algebra ℂ A] (
   · rw [horth 0]; simp
   · intro N _ hN0; rw [horth N, ite_eq_right hN0, zero_smul]
   · intro h0; exact absurd (Finset.mem_range.mpr (Nat.zero_lt_succ _)) h0
+
 private lemma sum_pow_comm_telescope {A : Type*} [Ring A] [Algebra ℂ A] {c : ℕ → ℂ}
     {P₁ P₂ Q₁ Q₂ X : A} {T : ℕ → A} (L : ℕ) (hc0 : c 0 = 1) (h0 : P₁ + P₂ - (Q₁ + Q₂) = -T 0)
     (hstep : ∀ r, c (r + 1) • (P₁ * X ^ (r + 1) + P₂ * X ^ (r + 1) -
@@ -745,6 +810,7 @@ private lemma tensorPairEnd_f_pow_mul_eq_zero {m n r : ℕ} {ε δ : ℤˣ} (hm 
       rw [← vec_coe, f_pow_smul_vec, vec_eq_zero_of_lt (by omega), smul_zero]
     have hv : f q ^ r • (a • v) = 0 := LinearMap.congr_fun hlin (a • v)
     rw [tensorPairEnd_tmul, LinearMap.zero_apply, mul_smul, hv, zero_tmul]
+
 private lemma tensorPairEnd_e_pow_mul_eq_zero {m n r : ℕ} {ε δ : ℤˣ} (hn : n < r)
     (a b : UqSl2 q) :
     tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) a (e q ^ r * b) = 0 :=
@@ -754,11 +820,13 @@ private lemma tensorPairEnd_e_pow_mul_eq_zero {m n r : ℕ} {ε δ : ℤˣ} (hn 
       rw [← vec_coe, e_pow_smul_vec, vec_eq_zero_of_neg (by omega), smul_zero]
     have hw : e q ^ r • (b • w) = 0 := LinearMap.congr_fun hlin (b • w)
     rw [tensorPairEnd_tmul, LinearMap.zero_apply, mul_smul, hw, tmul_zero]
+
 private lemma tensorPairEnd_f_pow_e_pow_eq_zero_of_gt {m n r : ℕ} {ε δ : ℤˣ} (hr : min m n < r) :
     tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r) = 0 := by
   rcases min_lt_iff.mp hr with hm | hn
   · simpa using tensorPairEnd_f_pow_mul_eq_zero (n := n) (ε := ε) (δ := δ) hm 1 (e q ^ r)
   · simpa using tensorPairEnd_e_pow_mul_eq_zero (m := m) (ε := ε) (δ := δ) hn (f q ^ r) 1
+
 /-- Cutoff-independence of `quasiRMatrix`: summing up to any $N \ge \min(m, n)$ gives
 $\Theta_{m, n}^{\varepsilon, \delta}$. -/
 theorem quasiRMatrix_eq_sum_range_of_le (m n : ℕ) (ε δ : ℤˣ) {N : ℕ} (hN : min m n ≤ N) :
@@ -766,6 +834,7 @@ theorem quasiRMatrix_eq_sum_range_of_le (m n : ℕ) (ε δ : ℤˣ) {N : ℕ} (h
       tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r) :=
   Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hN)) fun _ _ hr ↦ by
     rw [tensorPairEnd_f_pow_e_pow_eq_zero_of_gt (by rw [Finset.mem_range] at hr; omega), smul_zero]
+
 /-- Cutoff-independence of `quasiRMatrixInv`: summing up to any $N \ge \min(m, n)$ gives
 $\overline{\Theta}_{m, n}^{\varepsilon, \delta}$. -/
 theorem quasiRMatrixInv_eq_sum_range_of_le (m n : ℕ) (ε δ : ℤˣ) {N : ℕ} (hN : min m n ≤ N) :
@@ -773,6 +842,7 @@ theorem quasiRMatrixInv_eq_sum_range_of_le (m n : ℕ) (ε δ : ℤˣ) {N : ℕ}
       tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) (f q ^ r) (e q ^ r) :=
   Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hN)) fun _ _ hr ↦ by
     rw [tensorPairEnd_f_pow_e_pow_eq_zero_of_gt (by rw [Finset.mem_range] at hr; omega), smul_zero]
+
 /-- Right inverse identity $\Theta_{m, n}^{\varepsilon, \delta} \circ
 \overline{\Theta}_{m, n}^{\varepsilon, \delta} = \mathrm{id}$ at a generic quantum parameter $q$. -/
 theorem quasiRMatrix_comp_quasiRMatrixInv (hq : IsGenericQuantumParameter q)
@@ -783,6 +853,7 @@ theorem quasiRMatrix_comp_quasiRMatrixInv (hq : IsGenericQuantumParameter q)
   exact sum_convolve_eq_one_of_orth _ (min m n)
     (fun r hr ↦ by rw [tensorPairEnd_pow, tensorPairEnd_f_pow_e_pow_eq_zero_of_gt hr])
     (sum_quasiRCoeff_mul_quasiRInvCoeff hq)
+
 /-- Left inverse identity $\overline{\Theta}_{m, n}^{\varepsilon, \delta} \circ
 \Theta_{m, n}^{\varepsilon, \delta} = \mathrm{id}$ at a generic quantum parameter $q$. -/
 theorem quasiRMatrixInv_comp_quasiRMatrix (hq : IsGenericQuantumParameter q)
@@ -801,23 +872,28 @@ $L_m^\varepsilon \otimes^{U_q}_{\mathbb{C}} L_n^\delta$ at a generic quantum par
       Tensor ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ) :=
   LinearEquiv.ofLinearMap (quasiRMatrix q m n ε δ) (quasiRMatrixInv q m n ε δ)
     (quasiRMatrix_comp_quasiRMatrixInv hq m n ε δ) (quasiRMatrixInv_comp_quasiRMatrix hq m n ε δ)
+
 /-- Definitional unfolding of `PaperLib.UqSl2.quasiRMatrixEquiv`. -/
 theorem quasiRMatrixEquiv_def (hq : IsGenericQuantumParameter q) (m n : ℕ) (ε δ : ℤˣ) :
     quasiRMatrixEquiv hq m n ε δ = LinearEquiv.ofLinearMap (quasiRMatrix q m n ε δ)
       (quasiRMatrixInv q m n ε δ) (quasiRMatrix_comp_quasiRMatrixInv hq m n ε δ)
       (quasiRMatrixInv_comp_quasiRMatrix hq m n ε δ) := rfl
+
 /-- Underlying linear map of `quasiRMatrixEquiv hq m n ε δ`. -/
 @[simp, grind =] theorem quasiRMatrixEquiv_toLinearMap (hq : IsGenericQuantumParameter q)
     (m n : ℕ) (ε δ : ℤˣ) :
     (quasiRMatrixEquiv hq m n ε δ).toLinearMap = quasiRMatrix q m n ε δ := rfl
+
 /-- Underlying linear map of `(quasiRMatrixEquiv hq m n ε δ).symm`. -/
 @[simp, grind =] theorem quasiRMatrixEquiv_symm_toLinearMap (hq : IsGenericQuantumParameter q)
     (m n : ℕ) (ε δ : ℤˣ) :
     (quasiRMatrixEquiv hq m n ε δ).symm.toLinearMap = quasiRMatrixInv q m n ε δ := rfl
+
 /-- Application of `quasiRMatrixEquiv hq m n ε δ` agrees with `quasiRMatrix q m n ε δ`. -/
 @[simp, grind =] theorem quasiRMatrixEquiv_apply (hq : IsGenericQuantumParameter q) (m n : ℕ)
     (ε δ : ℤˣ) (z : Tensor ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)) :
     quasiRMatrixEquiv hq m n ε δ z = quasiRMatrix q m n ε δ z := rfl
+
 /-- Application of `(quasiRMatrixEquiv hq m n ε δ).symm` agrees with `quasiRMatrixInv`. -/
 @[simp, grind =] theorem quasiRMatrixEquiv_symm_apply (hq : IsGenericQuantumParameter q) (m n : ℕ)
     (ε δ : ℤˣ) (z : Tensor ℂ (UqSl2 q) (LadderModule q m ε) (LadderModule q n δ)) :
@@ -934,6 +1010,7 @@ theorem k_comm_quasiRMatrix (m n : ℕ) (ε δ : ℤˣ) :
   rw [mul_smul_comm, smul_mul_assoc, tensorPairEnd_mul, tensorPairEnd_mul, k_mul_f_pow, k_mul_e_pow,
     tensorPairEnd_smul_left, tensorPairEnd_smul_right, smul_smul, smul_smul, mul_assoc, ← mul_pow,
     inv_pow, inv_mul_cancel₀ (pow_ne_zero 2 (Fact.out : q ≠ 0)), one_pow, mul_one]
+
 /-- Inverse Cartan commutation identity $(K^{-1} \otimes K^{-1}) \circ
 \Theta_{m, n}^{\varepsilon, \delta} = \Theta_{m, n}^{\varepsilon, \delta} \circ
 (K^{-1} \otimes K^{-1})$. -/
@@ -948,6 +1025,7 @@ theorem kInv_comm_quasiRMatrix (m n : ℕ) (ε δ : ℤˣ) :
     kInv_mul_e_pow, tensorPairEnd_smul_left, tensorPairEnd_smul_right, smul_smul, smul_smul,
     mul_assoc, ← mul_pow, inv_pow, mul_inv_cancel₀ (pow_ne_zero 2 (Fact.out : q ≠ 0)), one_pow,
     mul_one]
+
 private lemma tensorLusztigBraidMap_comp_tensorPairEnd (m n : ℕ) (ε δ : ℤˣ) (a b : UqSl2 q) :
     (tensorLusztigBraidMap q m n ε δ).comp
         (tensorPairEnd q (LadderModule q m ε) (LadderModule q n δ) a b) =

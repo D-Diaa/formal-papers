@@ -948,23 +948,32 @@ section CircleWitness
 
 private local instance instCircleFact : Fact (Module.finrank ℝ ℂ = 1 + 1) :=
   ⟨by norm_num [Complex.finrank_real_complex]⟩
+
 private local instance instCirclePreconnected : PreconnectedSpace (Metric.sphere (0 : ℂ) 1) :=
   isPreconnected_iff_preconnectedSpace.1 <| IsConnected.isPreconnected <| isConnected_sphere
     (by norm_num [← Module.finrank_eq_rank, Complex.finrank_real_complex]) (0 : ℂ) zero_le_one
+
 private local instance instCircleCompact : CompactSpace (Metric.sphere (0 : ℂ) 1) :=
   isCompact_iff_compactSpace.1 (isCompact_sphere 0 1)
+
 private local instance instCircleMetricSpace : MetricSpace (Metric.sphere (0 : ℂ) 1) :=
   TauCeti.MetricSpace.ofRiemannianMetric (𝓡 1) (Metric.sphere (0 : ℂ) 1)
+
 private local instance instCirclePseudoMetricSpace :
     PseudoMetricSpace (Metric.sphere (0 : ℂ) 1) := instCircleMetricSpace.toPseudoMetricSpace
+
 private local instance instCircleEMetricSpace : EMetricSpace (Metric.sphere (0 : ℂ) 1) :=
   instCircleMetricSpace.toEMetricSpace
+
 private local instance instCirclePseudoEMetricSpace :
     PseudoEMetricSpace (Metric.sphere (0 : ℂ) 1) := instCircleMetricSpace.toPseudoEMetricSpace
+
 private local instance instCircleIsRiemannianManifold :
     IsRiemannianManifold (𝓡 1) (Metric.sphere (0 : ℂ) 1) := ⟨fun _ _ ↦ rfl⟩
+
 private local instance instCircleTangentBundleMeasurable :
     MeasurableSpace (TangentBundle (𝓡 1) (Metric.sphere (0 : ℂ) 1)) := borel _
+
 private local instance instCircleTangentBundleBorel :
     BorelSpace (TangentBundle (𝓡 1) (Metric.sphere (0 : ℂ) 1)) := ⟨rfl⟩
 

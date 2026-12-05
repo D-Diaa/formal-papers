@@ -58,66 +58,84 @@ variable {k Q}
 /-- Canonical representative of an isomorphism class `M : FinDimQuiverIsoClass k Q`. -/
 def repOf (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : QuiverRep.{u, v, w, t} k Q :=
   ((fromSkeleton _).obj M).obj
+
 /-- Definitional unfolding of `FinDimQuiverIsoClass.repOf`. -/
 theorem repOf_def (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     M.repOf = ((fromSkeleton _).obj M).obj := (rfl)
+
 /-- The canonical representative `M.repOf` is pointwise finite-dimensional. -/
 theorem repOf_isFinDim (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : IsFinDim k Q M.repOf :=
   ((fromSkeleton _).obj M).property
+
 /-- Vertexwise `FiniteDimensional` instance for `M.repOf`. -/
 instance instFiniteDimensionalRepOf (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) (a : Paths Q) :
     FiniteDimensional k (M.repOf.obj a) := isFinDim_iff.mp M.repOf_isFinDim a
+
 /-- Projection of a finite-dimensional representation to its isomorphism class. -/
 def isoClassOf {M : QuiverRep.{u, v, w, t} k Q} (hM : IsFinDim k Q M) :
     FinDimQuiverIsoClass.{u, v, w, t} k Q :=
   toSkeleton (⟨M, hM⟩ : ObjectProperty.FullSubcategory _)
+
 /-- Definitional unfolding of `FinDimQuiverIsoClass.isoClassOf`. -/
 theorem isoClassOf_def {M : QuiverRep.{u, v, w, t} k Q} (hM : IsFinDim k Q M) :
     isoClassOf hM = toSkeleton (⟨M, hM⟩ : ObjectProperty.FullSubcategory _) := (rfl)
+
 /-- Two finite-dimensional representations give the same isomorphism class iff isomorphic. -/
 @[simp] theorem isoClassOf_eq_iff {M N : QuiverRep.{u, v, w, t} k Q}
     (hM : IsFinDim k Q M) (hN : IsFinDim k Q N) :
     isoClassOf hM = isoClassOf hN ↔ Nonempty (M ≅ N) := by
   rw [isoClassOf_def, isoClassOf_def, toSkeleton_eq_toSkeleton_iff]
   exact ⟨fun ⟨e⟩ ↦ ⟨(ObjectProperty.ι _).mapIso e⟩, fun ⟨e⟩ ↦ ⟨ObjectProperty.isoMk _ e⟩⟩
+
 /-- Taking the isomorphism class of `M.repOf` recovers `M`. -/
 @[simp] theorem isoClassOf_repOf (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     isoClassOf M.repOf_isFinDim = M := toSkeleton_fromSkeleton_obj M
+
 /-- Every representation `M` is isomorphic to `(isoClassOf hM).repOf`. -/
 theorem nonempty_repOf_isoClassOf_iso {M : QuiverRep.{u, v, w, t} k Q} (hM : IsFinDim k Q M) :
     Nonempty ((isoClassOf hM).repOf ≅ M) :=
   ⟨(ObjectProperty.ι _).mapIso
     (fromSkeletonToSkeletonIso (⟨M, hM⟩ : ObjectProperty.FullSubcategory _))⟩
+
 /-- Equality `M = isoClassOf hN` holds iff `M.repOf` is isomorphic to `N`. -/
 theorem eq_isoClassOf_iff {M : FinDimQuiverIsoClass.{u, v, w, t} k Q}
     {N : QuiverRep.{u, v, w, t} k Q} (hN : IsFinDim k Q N) :
     M = isoClassOf hN ↔ Nonempty (M.repOf ≅ N) := by
   have h := isoClassOf_eq_iff M.repOf_isFinDim hN; rwa [M.isoClassOf_repOf] at h
+
 variable (k Q) in
 /-- The isomorphism class of the zero representation. -/
 def zeroClass : FinDimQuiverIsoClass.{u, v, w, t} k Q :=
   isoClassOf (M := (0 : QuiverRep.{u, v, w, t} k Q)) (ObjectProperty.prop_zero _)
+
 /-- Definitional unfolding of `FinDimQuiverIsoClass.zeroClass`. -/
 theorem zeroClass_def : zeroClass.{u, v, w, t} k Q =
     isoClassOf (M := (0 : QuiverRep.{u, v, w, t} k Q)) (ObjectProperty.prop_zero _) := (rfl)
+
 /-- The canonical representative of `zeroClass` is a zero object. -/
 theorem isZero_repOf_zeroClass : IsZero (zeroClass.{u, v, w, t} k Q).repOf :=
   (isZero_zero _).of_iso (nonempty_repOf_isoClassOf_iso (ObjectProperty.prop_zero _)).some
+
 /-- Dimension vector of an isomorphism class `M : FinDimQuiverIsoClass k Q`. -/
 def dimVec (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : Q → ℕ := dimVector M.repOf
+
 /-- Definitional unfolding of `FinDimQuiverIsoClass.dimVec`. -/
 theorem dimVec_def (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     M.dimVec = dimVector M.repOf := (rfl)
+
 /-- Evaluation of `FinDimQuiverIsoClass.dimVec` at a vertex. -/
 @[simp] theorem dimVec_apply (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) (a : Q) :
     M.dimVec a = dimVector M.repOf a := (rfl)
+
 /-- `dimVec` evaluates `(isoClassOf hM).dimVec` as `dimVector M`. -/
 @[simp] theorem dimVec_isoClassOf {M : QuiverRep.{u, v, w, t} k Q} (hM : IsFinDim k Q M) :
     (isoClassOf hM).dimVec = dimVector M :=
   dimVector_eq_of_iso (nonempty_repOf_isoClassOf_iso hM).some
+
 /-- The zero class has dimension vector `0`. -/
 @[simp] theorem dimVec_zeroClass : (zeroClass.{u, v, w, t} k Q).dimVec = 0 := by
   rw [zeroClass_def, dimVec_isoClassOf, dimVector_zero]
+
 /-- An isomorphism class equals `zeroClass` iff its dimension vector vanishes. -/
 theorem eq_zeroClass_iff_dimVec_eq_zero (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     M = zeroClass k Q ↔ M.dimVec = 0 := by
@@ -133,10 +151,12 @@ variable {k Q}
 theorem quiverHom_finite [Finite k] [Finite Q] {M N : QuiverRep.{u, v, w, t} k Q}
     (hM : IsFinDim k Q M) (hN : IsFinDim k Q N) : Finite (M ⟶ N) :=
   let _ := QuiverRep.finiteDimensional_hom hM hN; Module.finite_of_finite k
+
 /-- Isomorphisms between finite-dimensional representations form a finite set over finite `k, Q`. -/
 theorem quiverIso_finite [Finite k] [Finite Q] {M N : QuiverRep.{u, v, w, t} k Q}
     (hM : IsFinDim k Q M) (hN : IsFinDim k Q N) : Finite (M ≅ N) :=
   let _ := quiverHom_finite hM hN; Finite.of_injective Iso.hom Iso.ext
+
 /-- Finite-dimensional representations have finitely many subrepresentations over finite `k, Q`. -/
 theorem quiverSubrep_finite [Finite k] [Finite Q] {M : QuiverRep.{u, v, w, t} k Q}
     (hM : IsFinDim k Q M) : Finite (QuiverSubrep M) :=
@@ -145,6 +165,7 @@ theorem quiverSubrep_finite [Finite k] [Finite Q] {M : QuiverRep.{u, v, w, t} k 
     let _ : Finite (M.obj (a : Paths Q)) := Module.finite_of_finite k
     Finite.of_injective (fun S : Submodule k (M.obj a) ↦ (S : Set (M.obj a))) SetLike.coe_injective
   Finite.of_injective QuiverSubrep.toSubmodule fun _ _ h ↦ QuiverSubrep.ext (congr_fun h)
+
 /-- Over finite `k`, `Q`, and arrow sets, `QuiverRep.HomArrow M N` is finite. -/
 theorem homArrow_finite [Finite k] [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     {M N : QuiverRep.{u, v, w, t} k Q} (hM : IsFinDim k Q M) (hN : IsFinDim k Q N) :
@@ -160,9 +181,11 @@ section AutAndHallCount
 variable {k Q}
 /-- Cardinality of the automorphism group of a finite-dimensional isomorphism class. -/
 def quiverAutCard (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : ℕ := Nat.card (M.repOf ≅ M.repOf)
+
 /-- Definitional unfolding of `HallAlgebra.quiverAutCard`. -/
 theorem quiverAutCard_def (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverAutCard M = Nat.card (M.repOf ≅ M.repOf) := (rfl)
+
 /-- `quiverAutCard` can be computed using any representative `M₀` of `M`. -/
 theorem quiverAutCard_eq_natCard {M : FinDimQuiverIsoClass.{u, v, w, t} k Q}
     {M₀ : QuiverRep.{u, v, w, t} k Q} (hM₀ : IsFinDim k Q M₀)
@@ -170,11 +193,13 @@ theorem quiverAutCard_eq_natCard {M : FinDimQuiverIsoClass.{u, v, w, t} k Q}
   rw [quiverAutCard_def]; obtain ⟨e⟩ := (FinDimQuiverIsoClass.eq_isoClassOf_iff hM₀).mp h.symm
   exact Nat.card_congr ⟨fun f ↦ e.symm ≪≫ f ≪≫ e, fun g ↦ e ≪≫ g ≪≫ e.symm,
     fun _ ↦ by ext; simp, fun _ ↦ by ext; simp⟩
+
 /-- Every finite-dimensional class over finite `k, Q` has positive automorphism cardinality. -/
 theorem quiverAutCard_pos [Finite k] [Finite Q] (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     0 < quiverAutCard M :=
   let _ := quiverIso_finite M.repOf_isFinDim M.repOf_isFinDim
   let _ : Nonempty (M.repOf ≅ M.repOf) := ⟨Iso.refl _⟩; Nat.card_pos
+
 /-- The zero isomorphism class has automorphism group cardinality `1`. -/
 @[simp] theorem quiverAutCard_zeroClass :
     quiverAutCard (FinDimQuiverIsoClass.zeroClass.{u, v, w, t} k Q) = 1 := by
@@ -212,10 +237,12 @@ private def mapIsoQuotientRep {M M' : QuiverRep.{u, v, w, t} k Q} (e : M ≅ M')
 def quiverHallCount (M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) : ℕ :=
   Nat.card { X : QuiverSubrep L.repOf //
     Nonempty (X.quotientRep ≅ M.repOf) ∧ Nonempty (X.toQuiverRep ≅ N.repOf) }
+
 /-- Definitional unfolding of `HallAlgebra.quiverHallCount`. -/
 theorem quiverHallCount_def (M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCount M N L = Nat.card { X : QuiverSubrep L.repOf //
       Nonempty (X.quotientRep ≅ M.repOf) ∧ Nonempty (X.toQuiverRep ≅ N.repOf) } := (rfl)
+
 /-- `quiverHallCount` can be computed using arbitrary representatives `M₀, N₀, L₀`. -/
 theorem quiverHallCount_eq_natCard {M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q}
     {M₀ N₀ L₀ : QuiverRep.{u, v, w, t} k Q} (hM₀ : IsFinDim k Q M₀) (hN₀ : IsFinDim k Q N₀)
@@ -234,12 +261,14 @@ theorem quiverHallCount_eq_natCard {M N L : FinDimQuiverIsoClass.{u, v, w, t} k 
       ⟨(mapIsoToQuiverRep eL Y.1).symm ≪≫ Y.2.2.some ≪≫ eN⟩⟩,
     fun X ↦ Subtype.ext ((QuiverSubrep.mapIso eL).apply_symm_apply X.1),
     fun Y ↦ Subtype.ext ((QuiverSubrep.mapIso eL).symm_apply_apply Y.1)⟩).symm
+
 /-- Dimension-vector additivity whenever `quiverHallCount M N L ≠ 0`. -/
 theorem dimVec_eq_add_of_quiverHallCount_ne_zero {M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q}
     (h : quiverHallCount M N L ≠ 0) : L.dimVec = M.dimVec + N.dimVec := by
   obtain ⟨X, ⟨eM⟩, ⟨eN⟩⟩ := (Nat.card_pos_iff.mp (Nat.pos_of_ne_zero h)).1
   ext a; simp only [Pi.add_apply, FinDimQuiverIsoClass.dimVec_apply,
     X.dimVector_eq_add_quotientRep a, dimVector_eq_of_iso eM, dimVector_eq_of_iso eN, add_comm]
+
 /-- Left unitality of `zeroClass` for `quiverHallCount`: `F^L_{0, N} = 1` iff `L = N`. -/
 theorem quiverHallCount_zero_left (N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCount (FinDimQuiverIsoClass.zeroClass k Q) N L =
@@ -260,6 +289,7 @@ theorem quiverHallCount_zero_left (N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) 
     have : IsIso X.1.ι := (QuiverSubrep.isIso_ι_iff _).mpr (htop X.1 X.2.1)
     rw [← L.isoClassOf_repOf, ← N.isoClassOf_repOf, FinDimQuiverIsoClass.isoClassOf_eq_iff]
     exact ⟨(asIso X.1.ι).symm ≪≫ X.2.2.some⟩
+
 /-- Right unitality of `zeroClass` for `quiverHallCount`: `F^L_{M, 0} = 1` iff `L = M`. -/
 theorem quiverHallCount_zero_right (M L : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCount M (FinDimQuiverIsoClass.zeroClass k Q) L =
@@ -328,14 +358,17 @@ def quiverHallCoeff (M N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
   Finsupp.onFinset (quiverHallCount_finite_support M N).toFinset
     (fun L ↦ (quiverHallCount M N L : R))
     fun _ hL ↦ (Set.Finite.mem_toFinset _).mpr fun h0 ↦ hL (by simp [h0])
+
 /-- Coefficientwise evaluation of `HallAlgebra.quiverHallCoeff`. -/
 @[simp] theorem quiverHallCoeff_apply (M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCoeff R M N L = (quiverHallCount M N L : R) := (rfl)
+
 /-- Left unitality for `quiverHallCoeff`: `F_{0, N} = δ_N`. -/
 @[simp] theorem quiverHallCoeff_zero_left (N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCoeff R (FinDimQuiverIsoClass.zeroClass k Q) N = Finsupp.single N 1 := by
   classical
   ext L; rcases eq_or_ne L N with rfl | h <;> simp [quiverHallCount_zero_left, *]
+
 /-- Right unitality for `quiverHallCoeff`: `F_{M, 0} = δ_M`. -/
 @[simp] theorem quiverHallCoeff_zero_right (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     quiverHallCoeff R M (FinDimQuiverIsoClass.zeroClass k Q) = Finsupp.single M 1 := by
@@ -539,6 +572,7 @@ theorem isRingelHallStructure_quiver :
     IsRingelHallStructure (FinDimQuiverIsoClass.zeroClass k Q)
       (quiverHallCoeff R (k := k) (Q := Q)) (fun M ↦ (autUnit M).unit) :=
   ⟨by ext; simp, quiverHallCoeff_zero_left R, quiverHallCoeff_zero_right R, quiverHallCoeff_assoc R⟩
+
 /-- Bundled finitary `RingelHallAlgebra` of finite-dimensional representations of `Q` over `k`. -/
 def quiverRingelHallAlgebra : RingelHallAlgebra R (FinDimQuiverIsoClass.{u, v, w, t} k Q) where
   zeroObj := FinDimQuiverIsoClass.zeroClass k Q; hallCoeff := quiverHallCoeff R (k := k) (Q := Q)
@@ -547,23 +581,30 @@ def quiverRingelHallAlgebra : RingelHallAlgebra R (FinDimQuiverIsoClass.{u, v, w
   hallCoeff_zero_left := quiverHallCoeff_zero_left R
   hallCoeff_zero_right := quiverHallCoeff_zero_right R
   hallCoeff_assoc := quiverHallCoeff_assoc R
+
 /-- Zero object of `HallAlgebra.quiverRingelHallAlgebra`. -/
 @[simp] theorem quiverRingelHallAlgebra_zeroObj :
     (quiverRingelHallAlgebra R autUnit).zeroObj = FinDimQuiverIsoClass.zeroClass k Q := (rfl)
+
 /-- Structure constants of `HallAlgebra.quiverRingelHallAlgebra`. -/
 @[simp] theorem quiverRingelHallAlgebra_hallCoeff :
     (quiverRingelHallAlgebra R autUnit).hallCoeff = quiverHallCoeff R (k := k) (Q := Q) := (rfl)
+
 /-- Automorphism orders of `HallAlgebra.quiverRingelHallAlgebra`. -/
 @[simp] theorem quiverRingelHallAlgebra_autOrder (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     (quiverRingelHallAlgebra R autUnit).autOrder M = (autUnit M).unit := (rfl)
+
 /-- Untwisted Bridgeland Hall algebra `(quiverRingelHallAlgebra R autUnit).BridgelandAlg`. -/
 abbrev QuiverBridgelandAlg := (quiverRingelHallAlgebra R autUnit).BridgelandAlg
+
 /-- Untwisted Ringel Hall algebra `(quiverRingelHallAlgebra R autUnit).RingelAlg`. -/
 abbrev QuiverRingelAlg := (quiverRingelHallAlgebra R autUnit).RingelAlg
+
 /-- Riedtmann–Peng algebra isomorphism between `QuiverBridgelandAlg` and `QuiverRingelAlg`. -/
 def quiverBridgelandToRingelAlgEquiv :
     QuiverBridgelandAlg R autUnit ≃ₐ[R] QuiverRingelAlg R autUnit :=
   (quiverRingelHallAlgebra R autUnit).bridgelandToRingelAlgEquiv
+
 /-- Definitional unfolding of `HallAlgebra.quiverBridgelandToRingelAlgEquiv`. -/
 theorem quiverBridgelandToRingelAlgEquiv_def : quiverBridgelandToRingelAlgEquiv R autUnit =
     (quiverRingelHallAlgebra R autUnit).bridgelandToRingelAlgEquiv := (rfl)
@@ -575,6 +616,7 @@ variable (R : Type*) [Field R] [CharZero R] [Finite k] [Finite Q] [∀ a b : Q, 
 def quiverRingelHallAlgebraOfField :
     RingelHallAlgebra R (FinDimQuiverIsoClass.{u, v, w, t} k Q) :=
   quiverRingelHallAlgebra R fun M ↦ Ne.isUnit (Nat.cast_ne_zero.mpr (quiverAutCard_pos M).ne')
+
 /-- Definitional unfolding of `HallAlgebra.quiverRingelHallAlgebraOfField`. -/
 theorem quiverRingelHallAlgebraOfField_def :
     quiverRingelHallAlgebraOfField.{u, v, w, t} (k := k) (Q := Q) R = quiverRingelHallAlgebra R
@@ -594,22 +636,27 @@ def twistedHallCoeff (M N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     FinDimQuiverIsoClass.{u, v, w, t} k Q →₀ R :=
   ((v ^ (eulerForm Q (natCastDimVecHom Q M.dimVec)
     (natCastDimVecHom Q N.dimVec)) : Rˣ) : R) • quiverHallCoeff R M N
+
 /-- Definitional unfolding of `HallAlgebra.twistedHallCoeff`. -/
 theorem twistedHallCoeff_def (M N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     twistedHallCoeff R v M N = ((v ^ (eulerForm Q (natCastDimVecHom Q M.dimVec)
       (natCastDimVecHom Q N.dimVec)) : Rˣ) : R) • quiverHallCoeff R M N := (rfl)
+
 /-- Coefficientwise evaluation of `HallAlgebra.twistedHallCoeff`. -/
 @[simp] theorem twistedHallCoeff_apply (M N L : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     twistedHallCoeff R v M N L = ((v ^ (eulerForm Q (natCastDimVecHom Q M.dimVec)
       (natCastDimVecHom Q N.dimVec)) : Rˣ) : R) * (quiverHallCount M N L : R) := (rfl)
+
 /-- Left unitality of `zeroClass` for `twistedHallCoeff`. -/
 @[simp] theorem twistedHallCoeff_zero_left (N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     twistedHallCoeff R v (FinDimQuiverIsoClass.zeroClass k Q) N = Finsupp.single N 1 := by
   simp [twistedHallCoeff_def]
+
 /-- Right unitality of `zeroClass` for `twistedHallCoeff`. -/
 @[simp] theorem twistedHallCoeff_zero_right (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     twistedHallCoeff R v M (FinDimQuiverIsoClass.zeroClass k Q) = Finsupp.single M 1 := by
   simp [twistedHallCoeff_def]
+
 /-- Associativity of the Euler-twisted structure constants `twistedHallCoeff`. -/
 theorem twistedHallCoeff_assoc (M N K : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     bilinOfCoeff (twistedHallCoeff R v (k := k) (Q := Q))
@@ -649,12 +696,15 @@ theorem twistedHallCoeff_assoc (M N K : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     simp only [d, c, twistedHallCoeff_apply, quiverHallCoeff_apply, heZ, zpow_add, Units.val_mul]
     ring
   rw [h1, h2, quiverHallCoeff_assoc]
+
 /-- Bilinear Euler-twisted Hall multiplication on `FinDimQuiverIsoClass k Q →₀ R`. -/
 def twistedHallMul (x y : FinDimQuiverIsoClass.{u, v, w, t} k Q →₀ R) :
     FinDimQuiverIsoClass.{u, v, w, t} k Q →₀ R := bilinOfCoeff (twistedHallCoeff R v) x y
+
 /-- Definitional unfolding of `HallAlgebra.twistedHallMul`. -/
 theorem twistedHallMul_def (x y : FinDimQuiverIsoClass.{u, v, w, t} k Q →₀ R) :
     twistedHallMul R v x y = bilinOfCoeff (twistedHallCoeff R v) x y := (rfl)
+
 /-- Action of `twistedHallMul` on single-supported elements. -/
 @[simp] theorem twistedHallMul_single_single (M N : FinDimQuiverIsoClass.{u, v, w, t} k Q)
     (a b : R) : twistedHallMul R v (Finsupp.single M a) (Finsupp.single N b) =
@@ -670,22 +720,26 @@ def quiverTwistedRingelHallAlgebra (R : Type*) [CommRing R] (v : Rˣ) (k : Type 
   hallCoeff_zero_left := twistedHallCoeff_zero_left R v
   hallCoeff_zero_right := twistedHallCoeff_zero_right R v
   hallCoeff_assoc := twistedHallCoeff_assoc R v
+
 /-- Zero object of `HallAlgebra.quiverTwistedRingelHallAlgebra`. -/
 @[simp] theorem quiverTwistedRingelHallAlgebra_zeroObj (R : Type*) [CommRing R] (v : Rˣ)
     (k : Type u) (Q : Type v) [Field k] [Finite k] [_root_.Quiver.{w} Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] :
     (quiverTwistedRingelHallAlgebra.{u, v, w, t} R v k Q).zeroObj =
       FinDimQuiverIsoClass.zeroClass k Q := (rfl)
+
 /-- Structure constants of `HallAlgebra.quiverTwistedRingelHallAlgebra`. -/
 @[simp] theorem quiverTwistedRingelHallAlgebra_hallCoeff (R : Type*) [CommRing R] (v : Rˣ)
     (k : Type u) (Q : Type v) [Field k] [Finite k] [_root_.Quiver.{w} Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] :
     (quiverTwistedRingelHallAlgebra.{u, v, w, t} R v k Q).hallCoeff = twistedHallCoeff R v := (rfl)
+
 /-- Automorphism orders of `HallAlgebra.quiverTwistedRingelHallAlgebra`. -/
 @[simp] theorem quiverTwistedRingelHallAlgebra_autOrder (R : Type*) [CommRing R] (v : Rˣ)
     (k : Type u) (Q : Type v) [Field k] [Finite k] [_root_.Quiver.{w} Q] [Fintype Q]
     [∀ a b : Q, Fintype (a ⟶ b)] (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     (quiverTwistedRingelHallAlgebra.{u, v, w, t} R v k Q).autOrder M = 1 := (rfl)
+
 /-- Euler-twisted Ringel–Hall algebra `[M] * [N] = v ^ ⟨dim M, dim N⟩ • ∑ L, F^L_{M, N} [L]`. -/
 abbrev QuiverTwistedHallAlg (R : Type*) [CommRing R] (v : Rˣ) (k : Type u) (Q : Type v)
     [Field k] [Finite k] [_root_.Quiver.{w} Q] [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)] :=
@@ -698,25 +752,30 @@ variable {k : Type u} {Q : Type v} [Field k] [Finite k] [_root_.Quiver.{w} Q] (R
 def twistedHallBasis [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)] (v : Rˣ)
     (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : QuiverTwistedHallAlg.{u, v, w, t} R v k Q :=
   ⟨Finsupp.single M 1⟩
+
 /-- Unfolds `(twistedHallBasis R v M).coeff`. -/
 @[simp] theorem coeff_twistedHallBasis [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)] (v : Rˣ)
     (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     (twistedHallBasis R v M).coeff = Finsupp.single M 1 := (rfl)
+
 /-- Multiplication of basis elements in `QuiverTwistedHallAlg`. -/
 @[simp] theorem twistedHallBasis_mul [Fintype Q] [∀ a b : Q, Fintype (a ⟶ b)] (v : Rˣ)
     (M N : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     twistedHallBasis R v M * twistedHallBasis R v N = ⟨twistedHallCoeff R v M N⟩ := by
   ext L; simp [RingelHallAlgebra.hallMul_single_single]
+
 /-- Standard basis element `[M]` in `QuiverBridgelandAlg R autUnit`. -/
 def quiverHallBasis [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (autUnit : ∀ M : FinDimQuiverIsoClass.{u, v, w, t} k Q, IsUnit (quiverAutCard M : R))
     (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) : QuiverBridgelandAlg R autUnit :=
   ⟨Finsupp.single M 1⟩
+
 /-- Unfolds `(quiverHallBasis R autUnit M).coeff`. -/
 @[simp] theorem coeff_quiverHallBasis [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (autUnit : ∀ M : FinDimQuiverIsoClass.{u, v, w, t} k Q, IsUnit (quiverAutCard M : R))
     (M : FinDimQuiverIsoClass.{u, v, w, t} k Q) :
     (quiverHallBasis R autUnit M).coeff = Finsupp.single M 1 := (rfl)
+
 /-- Multiplication of basis elements in `QuiverBridgelandAlg`. -/
 @[simp] theorem quiverHallBasis_mul [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (autUnit : ∀ M : FinDimQuiverIsoClass.{u, v, w, t} k Q, IsUnit (quiverAutCard M : R))
@@ -739,33 +798,42 @@ theorem isFinDim_biprod {M N : QuiverRep.{u, v, w, t} k Q}
 /-- Every simple representation `simpleRep k Q i` is pointwise finite-dimensional. -/
 theorem isFinDim_simpleRep (i : Q) : IsFinDim k Q (simpleRep k Q i) :=
   isFinDim_iff.mpr fun a ↦ finiteDimensional_simpleRep_obj i a
+
 /-- Isomorphism class `[S_i]` of the simple representation at vertex `i`. -/
 def simpleIsoClass (i : Q) : FinDimQuiverIsoClass.{u, v, w, u} k Q :=
   FinDimQuiverIsoClass.isoClassOf (isFinDim_simpleRep i)
+
 /-- Definitional unfolding of `HallAlgebra.simpleIsoClass`. -/
 theorem simpleIsoClass_def (i : Q) :
     simpleIsoClass (k := k) i = FinDimQuiverIsoClass.isoClassOf (isFinDim_simpleRep i) := (rfl)
+
 /-- Dimension vector of `simpleIsoClass i` is the unit basis vector at `i`. -/
 @[simp] theorem dimVec_simpleIsoClass [DecidableEq Q] (i : Q) :
     (simpleIsoClass (k := k) i).dimVec = Pi.single i 1 := by
   rw [simpleIsoClass_def, FinDimQuiverIsoClass.dimVec_isoClassOf, dimVector_simpleRep]
+
 /-- Distinct vertices yield distinct simple isomorphism classes. -/
 theorem simpleIsoClass_injective : Function.Injective (simpleIsoClass (k := k) (Q := Q)) :=
   fun _ _ hij ↦ by_contra fun hne ↦
     not_nonempty_simpleRep_iso hne ((FinDimQuiverIsoClass.isoClassOf_eq_iff _ _).mp hij)
+
 /-- Direct-sum finite-dimensionality of `simpleRep k Q i ⊞ simpleRep k Q j`. -/
 theorem isFinDim_simpleBiprod (i j : Q) : IsFinDim k Q (simpleRep k Q i ⊞ simpleRep k Q j) :=
   isFinDim_biprod (isFinDim_simpleRep i) (isFinDim_simpleRep j)
+
 /-- Isomorphism class `[S_i ⊕ S_j]` of the direct sum of two simple representations. -/
 def simpleBiprodIsoClass (i j : Q) : FinDimQuiverIsoClass.{u, v, w, u} k Q :=
   FinDimQuiverIsoClass.isoClassOf (isFinDim_simpleBiprod i j)
+
 /-- Definitional unfolding of `HallAlgebra.simpleBiprodIsoClass`. -/
 theorem simpleBiprodIsoClass_def (i j : Q) : simpleBiprodIsoClass (k := k) i j =
     FinDimQuiverIsoClass.isoClassOf (isFinDim_simpleBiprod i j) := (rfl)
+
 /-- Symmetry of `simpleBiprodIsoClass` in `i` and `j`. -/
 theorem simpleBiprodIsoClass_comm (i j : Q) :
     simpleBiprodIsoClass (k := k) i j = simpleBiprodIsoClass (k := k) j i :=
   (FinDimQuiverIsoClass.isoClassOf_eq_iff _ _).mpr ⟨biprod.braiding _ _⟩
+
 /-- Automorphism group cardinality of `[S_i]` equals `|k| - 1`. -/
 theorem quiverAutCard_simpleIsoClass (i : Q) :
     quiverAutCard (simpleIsoClass (k := k) i) = Nat.card k - 1 := by

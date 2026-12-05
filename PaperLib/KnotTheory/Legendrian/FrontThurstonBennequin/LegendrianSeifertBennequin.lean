@@ -58,33 +58,43 @@ namespace KnotTheory.LegendrianHyperbolicRandom
 
 /-- Shift strand indices `≥ pos` up by `2` when inserting a left cusp at `pos`. -/
 def shiftUp2 (pos x : ℕ) : ℕ := if x < pos then x else x + 2
+
 /-- Shift strand indices `≥ pos` down by `2` when removing a right cusp at `pos`. -/
 def unshift2 (pos x : ℕ) : ℕ := if x < pos then x else x - 2
+
 /-- Adjacent transposition swapping `pos` and `pos + 1`. -/
 def swapAdj (pos x : ℕ) : ℕ :=
   if x = pos then pos + 1 else if x = pos + 1 then pos else x
 
 theorem shiftUp2_def (pos x : ℕ) : shiftUp2 pos x = if x < pos then x else x + 2 := by
   simp only [shiftUp2]
+
 @[simp] theorem shiftUp2_of_lt {pos x : ℕ} (h : x < pos) : shiftUp2 pos x = x := by
   simp [shiftUp2, h]
+
 @[simp] theorem shiftUp2_of_le {pos x : ℕ} (h : pos ≤ x) : shiftUp2 pos x = x + 2 := by
   simp [shiftUp2, Nat.not_lt.mpr h]
 
 theorem unshift2_def (pos x : ℕ) : unshift2 pos x = if x < pos then x else x - 2 := by
   simp only [unshift2]
+
 @[simp] theorem unshift2_of_lt {pos x : ℕ} (h : x < pos) : unshift2 pos x = x := by
   simp [unshift2, h]
+
 @[simp] theorem unshift2_of_le {pos x : ℕ} (h : pos ≤ x) : unshift2 pos x = x - 2 := by
   simp [unshift2, Nat.not_lt.mpr h]
+
 @[simp] theorem unshift2_shiftUp2 (pos x : ℕ) : unshift2 pos (shiftUp2 pos x) = x := by
   by_cases h : x < pos <;> simp [shiftUp2, unshift2, h]; omega
 
 theorem swapAdj_def (pos x : ℕ) :
     swapAdj pos x = if x = pos then pos + 1 else if x = pos + 1 then pos else x := by
   simp only [swapAdj]
+
 @[simp] theorem swapAdj_left (pos : ℕ) : swapAdj pos pos = pos + 1 := by simp [swapAdj]
+
 @[simp] theorem swapAdj_right (pos : ℕ) : swapAdj pos (pos + 1) = pos := by simp [swapAdj]
+
 @[simp] theorem swapAdj_swapAdj (pos x : ℕ) : swapAdj pos (swapAdj pos x) = x := by
   unfold swapAdj; split_ifs <;> omega
 
@@ -110,17 +120,21 @@ def stepArcs (arcs : List (ℕ × ℕ)) : FrontEvent → Bool × List (ℕ × �
 
 @[simp] theorem stepArcs_leftCusp_fst (arcs : List (ℕ × ℕ)) (pos : ℕ) (upward : Bool) :
     (stepArcs arcs (.leftCusp pos upward)).1 = false := by simp only [stepArcs]
+
 @[simp] theorem stepArcs_crossing_fst (arcs : List (ℕ × ℕ)) (pos : ℕ) :
     (stepArcs arcs (.crossing pos)).1 = false := by simp only [stepArcs]
+
 theorem stepArcs_leftCusp (arcs : List (ℕ × ℕ)) (pos : ℕ) (upward : Bool) :
     stepArcs arcs (.leftCusp pos upward) =
       (false, (if upward then (pos + 1, pos) else (pos, pos + 1)) ::
         arcs.map (fun p => (shiftUp2 pos p.1, shiftUp2 pos p.2))) := by
   simp only [stepArcs]; rfl
+
 theorem stepArcs_crossing (arcs : List (ℕ × ℕ)) (pos : ℕ) :
     stepArcs arcs (.crossing pos) =
       (false, arcs.map (fun p => (swapAdj pos p.1, swapAdj pos p.2))) := by
   simp only [stepArcs]; rfl
+
 theorem stepArcs_rightCusp (arcs : List (ℕ × ℕ)) (pos : ℕ) (upward : Bool) :
     stepArcs arcs (.rightCusp pos upward) =
       let rPos := if upward then pos else pos + 1
@@ -145,6 +159,7 @@ def runArcs : ℕ → List (ℕ × ℕ) → List FrontEvent → ℕ × List (ℕ
 
 @[simp] theorem runArcs_nil (closed : ℕ) (arcs : List (ℕ × ℕ)) :
     runArcs closed arcs [] = (closed, arcs) := by simp only [runArcs]
+
 theorem runArcs_cons (closed : ℕ) (arcs : List (ℕ × ℕ)) (e : FrontEvent) (es : List FrontEvent) :
     runArcs closed arcs (e :: es) =
       let res := stepArcs arcs e
@@ -235,6 +250,7 @@ private theorem getElem?_crossing_sw {s : List FrontStrandDir} {pos x : ℕ}
       simp only [List.length_cons, List.length_nil, List.getElem?_drop]; congr 1; omega
 
 private def betweenZ2 (z x y : ℕ) : ZMod 2 := if min x y < z ∧ z < max x y then 1 else 0
+
 private def arcsInterlaceZ2 (c d x y : ℕ) : ZMod 2 := betweenZ2 c x y + betweenZ2 d x y
 
 private def interlaceList : List (ℕ × ℕ) → ZMod 2
@@ -242,6 +258,7 @@ private def interlaceList : List (ℕ × ℕ) → ZMod 2
   | e :: es => (es.map fun f => arcsInterlaceZ2 e.1 e.2 f.1 f.2).sum + interlaceList es
 
 private def rlList (arcs : List (ℕ × ℕ)) : ℕ := arcs.countP fun p => decide (p.1 < p.2)
+
 private def lrList (arcs : List (ℕ × ℕ)) : ℕ := arcs.countP fun p => decide (p.2 < p.1)
 
 private theorem rlList_cons (p : ℕ × ℕ) (L : List (ℕ × ℕ)) :
@@ -1004,18 +1021,21 @@ def orientedResolutionEvents : List FrontStrandDir → List FrontEvent → List 
 
 @[simp] theorem orientedResolutionEvents_nil (s : List FrontStrandDir) :
     orientedResolutionEvents s [] = [] := by simp only [orientedResolutionEvents]
+
 @[simp] theorem orientedResolutionEvents_cons_leftCusp (s : List FrontStrandDir) (pos : ℕ)
     (u : Bool) (es : List FrontEvent) :
     orientedResolutionEvents s (.leftCusp pos u :: es) =
       .leftCusp pos u ::
         orientedResolutionEvents ((stepFrontSlice s (.leftCusp pos u)).getD []) es := by
   simp only [orientedResolutionEvents]
+
 @[simp] theorem orientedResolutionEvents_cons_rightCusp (s : List FrontStrandDir) (pos : ℕ)
     (u : Bool) (es : List FrontEvent) :
     orientedResolutionEvents s (.rightCusp pos u :: es) =
       .rightCusp pos u ::
         orientedResolutionEvents ((stepFrontSlice s (.rightCusp pos u)).getD []) es := by
   simp only [orientedResolutionEvents]
+
 @[simp] theorem orientedResolutionEvents_cons_crossing (s : List FrontStrandDir) (pos : ℕ)
     (es : List FrontEvent) :
     orientedResolutionEvents s (.crossing pos :: es) =

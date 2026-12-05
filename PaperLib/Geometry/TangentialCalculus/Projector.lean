@@ -95,7 +95,9 @@ section UnitNormal
 
 /-- A vector `n : Fin 3 → ℝ` is a unit normal if its Euclidean squared length `n ⬝ᵥ n` is `1`. -/
 def IsUnitNormal (n : Fin 3 → ℝ) : Prop := dotProduct n n = 1
+
 theorem isUnitNormal_def (n : Fin 3 → ℝ) : IsUnitNormal n ↔ dotProduct n n = 1 := Iff.rfl
+
 @[simp] theorem isUnitNormal_iff (n : Fin 3 → ℝ) : IsUnitNormal n ↔ dotProduct n n = 1 := Iff.rfl
 
 /-- A unit normal vector satisfies `n ⬝ᵥ n = 1`. -/
@@ -137,14 +139,19 @@ theorem conormal_def (n t : Fin 3 → ℝ) : conormal n t = crossProduct n t := 
 
 @[simp] theorem dotProduct_normal_conormal (n t : Fin 3 → ℝ) : dotProduct n (conormal n t) = 0 :=
   dot_self_cross n t
+
 @[simp] theorem dotProduct_conormal_normal (n t : Fin 3 → ℝ) : dotProduct (conormal n t) n = 0 :=
   by rw [dotProduct_comm, dotProduct_normal_conormal]
+
 @[simp] theorem dotProduct_tangent_conormal (n t : Fin 3 → ℝ) : dotProduct t (conormal n t) = 0 :=
   dot_cross_self n t
+
 @[simp] theorem dotProduct_conormal_tangent (n t : Fin 3 → ℝ) : dotProduct (conormal n t) t = 0 :=
   by rw [dotProduct_comm, dotProduct_tangent_conormal]
+
 @[simp] theorem conormal_neg_left (n t : Fin 3 → ℝ) : conormal (-n) t = -conormal n t := by
   rw [conormal_def, conormal_def, map_neg, LinearMap.neg_apply]
+
 @[simp] theorem conormal_neg_right (n t : Fin 3 → ℝ) : conormal n (-t) = -conormal n t :=
   map_neg (crossProduct n) t
 
@@ -265,13 +272,17 @@ def tangentProj (n : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := 1 - Matrix.v
 def normalProj (n : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := Matrix.vecMulVec n n
 
 theorem tangentProj_def (n : Fin 3 → ℝ) : tangentProj n = 1 - Matrix.vecMulVec n n := rfl
+
 theorem normalProj_def (n : Fin 3 → ℝ) : normalProj n = Matrix.vecMulVec n n := rfl
 
 @[simp] theorem normalProj_apply (n : Fin 3 → ℝ) (i j : Fin 3) : normalProj n i j = n i * n j := rfl
+
 @[simp] theorem tangentProj_apply (n : Fin 3 → ℝ) (i j : Fin 3) :
     tangentProj n i j = (1 : Matrix (Fin 3) (Fin 3) ℝ) i j - n i * n j := rfl
+
 @[simp] theorem tangentProj_add_normalProj (n : Fin 3 → ℝ) : tangentProj n + normalProj n = 1 :=
   sub_add_cancel 1 (Matrix.vecMulVec n n)
+
 @[simp] theorem normalProj_add_tangentProj (n : Fin 3 → ℝ) : normalProj n + tangentProj n = 1 := by
   rw [add_comm, tangentProj_add_normalProj]
 
@@ -284,14 +295,19 @@ theorem tangentProj_eq_one_sub_normalProj (n : Fin 3 → ℝ) : tangentProj n = 
 
 @[simp] theorem normalProj_neg (n : Fin 3 → ℝ) : normalProj (-n) = normalProj n := by
   rw [normalProj_def, neg_vecMulVec, vecMulVec_neg, neg_neg, normalProj_def]
+
 @[simp] theorem tangentProj_neg (n : Fin 3 → ℝ) : tangentProj (-n) = tangentProj n := by
   rw [tangentProj_eq_one_sub_normalProj, normalProj_neg, tangentProj_eq_one_sub_normalProj]
+
 @[simp] theorem transpose_normalProj (n : Fin 3 → ℝ) : (normalProj n)ᵀ = normalProj n :=
   Matrix.transpose_vecMulVec n n
+
 @[simp] theorem transpose_tangentProj (n : Fin 3 → ℝ) : (tangentProj n)ᵀ = tangentProj n := by
   rw [tangentProj_eq_one_sub_normalProj, transpose_sub, transpose_one, transpose_normalProj]
+
 @[simp] theorem normalProj_mulVec (n v : Fin 3 → ℝ) : normalProj n *ᵥ v = (dotProduct n v) • n :=
   vecMulVec_mulVec_real n n v
+
 @[simp] theorem tangentProj_mulVec (n v : Fin 3 → ℝ) :
     tangentProj n *ᵥ v = v - (dotProduct n v) • n := by
   rw [tangentProj_eq_one_sub_normalProj, sub_mulVec, one_mulVec, normalProj_mulVec]
@@ -429,8 +445,10 @@ theorem isTangentialVec_iff_normalProj_mulVec_eq_zero {n : Fin 3 → ℝ} (hn : 
 `n` if `A *ᵥ n = 0` and `Aᵀ *ᵥ n = 0`. -/
 def IsInPlaneTensor (n : Fin 3 → ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   A *ᵥ n = 0 ∧ Aᵀ *ᵥ n = 0
+
 theorem isInPlaneTensor_def (n : Fin 3 → ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsInPlaneTensor n A ↔ A *ᵥ n = 0 ∧ Aᵀ *ᵥ n = 0 := Iff.rfl
+
 @[simp] theorem isInPlaneTensor_iff (n : Fin 3 → ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsInPlaneTensor n A ↔ A *ᵥ n = 0 ∧ Aᵀ *ᵥ n = 0 := Iff.rfl
 
@@ -628,10 +646,12 @@ def toEuclidean3 (v : Fin 3 → ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp
 def ofEuclidean3 (v : EuclideanSpace ℝ (Fin 3)) : Fin 3 → ℝ := v.ofLp
 
 theorem toEuclidean3_def (v : Fin 3 → ℝ) : toEuclidean3 v = WithLp.toLp 2 v := rfl
+
 theorem ofEuclidean3_def (v : EuclideanSpace ℝ (Fin 3)) : ofEuclidean3 v = v.ofLp := rfl
 
 @[simp, grind =] theorem ofEuclidean3_toEuclidean3 (v : Fin 3 → ℝ) :
     ofEuclidean3 (toEuclidean3 v) = v := rfl
+
 @[simp, grind =] theorem ofLp_toEuclidean3 (v : Fin 3 → ℝ) : (toEuclidean3 v).ofLp = v := rfl
 
 @[simp, grind =] theorem toEuclidean3_ofEuclidean3 (v : EuclideanSpace ℝ (Fin 3)) :

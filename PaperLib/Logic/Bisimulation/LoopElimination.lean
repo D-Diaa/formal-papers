@@ -671,11 +671,14 @@ namespace EntryBodyLabeling
 @[grind =] lemma bodyTrans_iff {C : OneChart V A} (L : EntryBodyLabeling C)
     {u : V} {α : Option A} {w : V} :
     L.bodyTrans u α w ↔ C.trans u α w ∧ L.mark u α w = 0 := Iff.rfl
+
 @[grind =] lemma loopEntryTrans_iff {C : OneChart V A} (L : EntryBodyLabeling C) {n : ℕ}
     {u : V} {α : Option A} {w : V} :
     L.loopEntryTrans n u α w ↔ C.trans u α w ∧ L.mark u α w = n ∧ 0 < n := Iff.rfl
+
 @[grind =] lemma entryStep_iff {C : OneChart V A} (L : EntryBodyLabeling C) {u w : V} :
     L.entryStep u w ↔ ∃ α : Option A, C.trans u α w ∧ 0 < L.mark u α w := Iff.rfl
+
 @[grind =] lemma bodyStep_iff {C : OneChart V A} (L : EntryBodyLabeling C) {u w : V} :
     L.bodyStep u w ↔ ∃ α : Option A, C.trans u α w ∧ L.mark u α w = 0 := Iff.rfl
 
@@ -694,27 +697,34 @@ loop-entry mark (`L.mark u none w = 0` for all $1$-transitions). -/
 
 lemma SamePartition.refl {C : OneChart V A} (L : EntryBodyLabeling C) : L.SamePartition L :=
   fun _ _ _ _ ↦ Iff.rfl
+
 lemma SamePartition.symm {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) : L₂.SamePartition L₁ :=
   fun u α w htr ↦ (h u α w htr).symm
+
 lemma SamePartition.trans {C : OneChart V A} {L₁ L₂ L₃ : EntryBodyLabeling C}
     (h₁ : L₁.SamePartition L₂) (h₂ : L₂.SamePartition L₃) : L₁.SamePartition L₃ :=
   fun u α w htr ↦ (h₁ u α w htr).trans (h₂ u α w htr)
+
 lemma SamePartition.bodyTrans_iff {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) {u : V} {α : Option A} {w : V} :
     L₁.bodyTrans u α w ↔ L₂.bodyTrans u α w :=
   ⟨fun ⟨htr, hm⟩ ↦ ⟨htr, (h u α w htr).mp hm⟩, fun ⟨htr, hm⟩ ↦ ⟨htr, (h u α w htr).mpr hm⟩⟩
+
 lemma SamePartition.entryTrans_iff {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) {u : V} {α : Option A} {w : V} :
     L₁.entryTrans u α w ↔ L₂.entryTrans u α w :=
   ⟨fun ⟨htr, hp⟩ ↦ ⟨htr, Nat.pos_of_ne_zero (mt (h u α w htr).mpr (Nat.ne_of_gt hp))⟩,
    fun ⟨htr, hp⟩ ↦ ⟨htr, Nat.pos_of_ne_zero (mt (h u α w htr).mp (Nat.ne_of_gt hp))⟩⟩
+
 lemma SamePartition.bodyStep_iff {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) {u w : V} : L₁.bodyStep u w ↔ L₂.bodyStep u w :=
   exists_congr (fun _ ↦ h.bodyTrans_iff)
+
 lemma SamePartition.entryStep_iff {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) {u w : V} : L₁.entryStep u w ↔ L₂.entryStep u w :=
   exists_congr (fun _ ↦ h.entryTrans_iff)
+
 lemma SamePartition.isGuarded_iff {C : OneChart V A} {L₁ L₂ : EntryBodyLabeling C}
     (h : L₁.SamePartition L₂) : L₁.IsGuarded ↔ L₂.IsGuarded :=
   ⟨fun hg u w htr ↦ (h u none w htr).mp (hg u w htr),

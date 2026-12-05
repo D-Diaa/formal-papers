@@ -79,6 +79,7 @@ instance instZero [Zero F] : Zero (AffineForm F σ) := ⟨⟨0, 0⟩⟩
 instance instInhabited [Zero F] : Inhabited (AffineForm F σ) := ⟨0⟩
 
 @[simp] theorem zero_const [Zero F] : (0 : AffineForm F σ).const = 0 := by rfl
+
 @[simp] theorem zero_linear [Zero F] : (0 : AffineForm F σ).linear = 0 := by rfl
 
 noncomputable instance instAdd [AddZeroClass F] : Add (AffineForm F σ) :=
@@ -86,6 +87,7 @@ noncomputable instance instAdd [AddZeroClass F] : Add (AffineForm F σ) :=
 
 @[simp] theorem add_const [AddZeroClass F] (L₁ L₂ : AffineForm F σ) :
     (L₁ + L₂).const = L₁.const + L₂.const := by rfl
+
 @[simp] theorem add_linear [AddZeroClass F] (L₁ L₂ : AffineForm F σ) :
     (L₁ + L₂).linear = L₁.linear + L₂.linear := by rfl
 

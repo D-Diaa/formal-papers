@@ -872,9 +872,11 @@ theorem isSerreMaximal_traceKummerField_iff {k : Type*} [Field k] [Finite k]
 section ConcreteSerreWitnesses
 
 local instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+
 local instance instFactIrreducibleThreeTwo (k : Type*) [Field k] :
     Fact (Irreducible (traceKummerEqPoly k 2 3 2)) :=
   ⟨irreducible_traceKummerEqPoly k (by decide) (by decide) (by decide)⟩
+
 local instance instFactIrreducibleThreeFour (k : Type*) [Field k] :
     Fact (Irreducible (traceKummerEqPoly k 2 3 4)) :=
   ⟨irreducible_traceKummerEqPoly k (by decide) (by decide) (by decide)⟩

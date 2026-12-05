@@ -1325,17 +1325,22 @@ theorem freeGroup_residuallyFinite (α : Type u) : Group.ResiduallyFinite (FreeG
 
 /-! ### 5. Non-Vacuity Witnesses -/
 private def evenParityHom : FreeGroup (Fin 2) →* ℤˣ := FreeGroup.lift fun _ ↦ (-1 : ℤˣ)
+
 private theorem evenParityHom_surjective : Function.Surjective evenParityHom := fun u ↦ by
   rcases Int.units_eq_one_or u with rfl | rfl <;>
     [exact ⟨1, map_one evenParityHom⟩; exact ⟨FreeGroup.of 0, by simp [evenParityHom]⟩]
+
 private noncomputable def lengthAddHom : FreeGroup (Fin 2) →* Multiplicative ℤ :=
   FreeGroup.lift fun _ ↦ Multiplicative.ofAdd (1 : ℤ)
+
 private theorem of_zero_pow_ne_one (k : ℕ) (hk : k ≠ 0) : FreeGroup.of (0 : Fin 2) ^ k ≠ 1 :=
   fun h ↦ hk <| by
     have hsum := congrArg (fun g ↦ Multiplicative.toAdd (lengthAddHom g)) h
     simpa [lengthAddHom] using hsum
+
 private theorem fg_freeGroup_fin2 : Group.FG (FreeGroup (Fin 2)) :=
   Group.fg_iff.mpr ⟨Set.range FreeGroup.of, FreeGroup.closure_range_of _, Set.finite_range _⟩
+
 private theorem fg_zpowers {G : Type*} [Group G] (g : G) : (Subgroup.zpowers g).FG :=
   (Subgroup.fg_iff _).mpr ⟨{g}, by simp [Subgroup.zpowers_eq_closure], Set.finite_singleton g⟩
 

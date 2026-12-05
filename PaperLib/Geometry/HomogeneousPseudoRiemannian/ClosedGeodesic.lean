@@ -65,10 +65,12 @@ def IsClosedPseudoGeodesicOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
   g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s,
     t₁ ≠ t₂ ∧ γ t₁ = γ t₂ ∧ curveVelocityWithin I γ s t₂ ≠ 0 ∧
       curveVelocityWithin I γ s t₁ = curveVelocityWithin I γ s t₂
+
 theorem isClosedPseudoGeodesicOn_def (γ : ℝ → M) (s : Set ℝ) :
     g.IsClosedPseudoGeodesicOn γ s = (g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s,
       t₁ ≠ t₂ ∧ γ t₁ = γ t₂ ∧ curveVelocityWithin I γ s t₂ ≠ 0 ∧
         curveVelocityWithin I γ s t₁ = curveVelocityWithin I γ s t₂) := rfl
+
 @[simp, grind =] theorem isClosedPseudoGeodesicOn_iff {γ : ℝ → M} {s : Set ℝ} :
     g.IsClosedPseudoGeodesicOn γ s ↔ g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s,
       t₁ ≠ t₂ ∧ γ t₁ = γ t₂ ∧ curveVelocityWithin I γ s t₂ ≠ 0 ∧
@@ -78,9 +80,11 @@ theorem isClosedPseudoGeodesicOn_def (γ : ℝ → M) (s : Set ℝ) :
 `0 < T`, `γ` is an all-time geodesic, `γ` is `T`-periodic, and `γ` has nonzero velocity at `0`. -/
 def IsPeriodicPseudoGeodesic (γ : ℝ → M) (T : ℝ) : Prop :=
   0 < T ∧ g.IsPseudoGeodesicCurve γ ∧ Periodic γ T ∧ curveVelocity I γ 0 ≠ 0
+
 theorem isPeriodicPseudoGeodesic_def (γ : ℝ → M) (T : ℝ) :
     g.IsPeriodicPseudoGeodesic γ T =
       (0 < T ∧ g.IsPseudoGeodesicCurve γ ∧ Periodic γ T ∧ curveVelocity I γ 0 ≠ 0) := rfl
+
 @[simp, grind =] theorem isPeriodicPseudoGeodesic_iff {γ : ℝ → M} {T : ℝ} :
     g.IsPeriodicPseudoGeodesic γ T ↔
       0 < T ∧ g.IsPseudoGeodesicCurve γ ∧ Periodic γ T ∧ curveVelocity I γ 0 ≠ 0 := Iff.rfl
@@ -88,24 +92,30 @@ theorem isPeriodicPseudoGeodesic_def (γ : ℝ → M) (T : ℝ) :
 /-- An all-time curve `γ : ℝ → M` is a *closed pseudo-Riemannian geodesic* if it is a periodic
 pseudo-Riemannian geodesic of some positive period `T > 0`. -/
 def IsClosedPseudoGeodesic (γ : ℝ → M) : Prop := ∃ T : ℝ, g.IsPeriodicPseudoGeodesic γ T
+
 theorem isClosedPseudoGeodesic_def (γ : ℝ → M) :
     g.IsClosedPseudoGeodesic γ = ∃ T : ℝ, g.IsPeriodicPseudoGeodesic γ T := rfl
+
 @[simp, grind =] theorem isClosedPseudoGeodesic_iff {γ : ℝ → M} :
     g.IsClosedPseudoGeodesic γ ↔ ∃ T : ℝ, g.IsPeriodicPseudoGeodesic γ T := Iff.rfl
 
 /-- `(M, g)` admits a closed pseudo-Riemannian geodesic. -/
 def HasClosedPseudoGeodesic : Prop := ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ
+
 theorem hasClosedPseudoGeodesic_def :
     g.HasClosedPseudoGeodesic = ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ := rfl
+
 @[simp, grind =] theorem hasClosedPseudoGeodesic_iff :
     g.HasClosedPseudoGeodesic ↔ ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ := Iff.rfl
 
 /-- `(M, g)` admits a spacelike closed pseudo-Riemannian geodesic. -/
 def HasSpacelikeClosedPseudoGeodesic : Prop :=
   ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsSpacelikeAt (γ 0) (curveVelocity I γ 0)
+
 theorem hasSpacelikeClosedPseudoGeodesic_def :
     g.HasSpacelikeClosedPseudoGeodesic =
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsSpacelikeAt (γ 0) (curveVelocity I γ 0) := rfl
+
 @[simp, grind =] theorem hasSpacelikeClosedPseudoGeodesic_iff :
     g.HasSpacelikeClosedPseudoGeodesic ↔
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsSpacelikeAt (γ 0) (curveVelocity I γ 0) :=
@@ -114,9 +124,11 @@ theorem hasSpacelikeClosedPseudoGeodesic_def :
 /-- `(M, g)` admits a timelike closed pseudo-Riemannian geodesic. -/
 def HasTimelikeClosedPseudoGeodesic : Prop :=
   ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsTimelikeAt (γ 0) (curveVelocity I γ 0)
+
 theorem hasTimelikeClosedPseudoGeodesic_def :
     g.HasTimelikeClosedPseudoGeodesic =
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsTimelikeAt (γ 0) (curveVelocity I γ 0) := rfl
+
 @[simp, grind =] theorem hasTimelikeClosedPseudoGeodesic_iff :
     g.HasTimelikeClosedPseudoGeodesic ↔
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsTimelikeAt (γ 0) (curveVelocity I γ 0) :=
@@ -125,9 +137,11 @@ theorem hasTimelikeClosedPseudoGeodesic_def :
 /-- `(M, g)` admits a null (lightlike) closed pseudo-Riemannian geodesic. -/
 def HasNullClosedPseudoGeodesic : Prop :=
   ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsNullAt (γ 0) (curveVelocity I γ 0)
+
 theorem hasNullClosedPseudoGeodesic_def :
     g.HasNullClosedPseudoGeodesic =
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsNullAt (γ 0) (curveVelocity I γ 0) := rfl
+
 @[simp, grind =] theorem hasNullClosedPseudoGeodesic_iff :
     g.HasNullClosedPseudoGeodesic ↔
       ∃ γ : ℝ → M, g.IsClosedPseudoGeodesic γ ∧ g.IsNullAt (γ 0) (curveVelocity I γ 0) := Iff.rfl
@@ -169,11 +183,13 @@ def IsWeaklyClosedPseudoGeodesicOn (γ : ℝ → M) (s : Set ℝ) : Prop :=
   g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s, ∃ μ : ℝ,
     t₁ ≠ t₂ ∧ μ ≠ 1 ∧ γ t₁ = γ t₂ ∧ curveVelocityWithin I γ s t₂ ≠ 0 ∧
       curveVelocityWithin I γ s t₁ = μ • curveVelocityWithin I γ s t₂
+
 theorem isWeaklyClosedPseudoGeodesicOn_def (γ : ℝ → M) (s : Set ℝ) :
     g.IsWeaklyClosedPseudoGeodesicOn γ s =
       (g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s, ∃ μ : ℝ,
         t₁ ≠ t₂ ∧ μ ≠ 1 ∧ γ t₁ = γ t₂ ∧ curveVelocityWithin I γ s t₂ ≠ 0 ∧
           curveVelocityWithin I γ s t₁ = μ • curveVelocityWithin I γ s t₂) := rfl
+
 @[simp, grind =] theorem isWeaklyClosedPseudoGeodesicOn_iff {γ : ℝ → M} {s : Set ℝ} :
     g.IsWeaklyClosedPseudoGeodesicOn γ s ↔
       g.IsPseudoGeodesicCurveOn γ s ∧ ∃ t₁ ∈ s, ∃ t₂ ∈ s, ∃ μ : ℝ,
@@ -183,9 +199,11 @@ theorem isWeaklyClosedPseudoGeodesicOn_def (γ : ℝ → M) (s : Set ℝ) :
 /-- `(M, g)` admits a weakly closed pseudo-Riemannian geodesic on some nonempty `Ioo a b`. -/
 def HasWeaklyClosedPseudoGeodesic : Prop :=
   ∃ a b : ℝ, a < b ∧ ∃ γ : ℝ → M, g.IsWeaklyClosedPseudoGeodesicOn γ (Ioo a b)
+
 theorem hasWeaklyClosedPseudoGeodesic_def :
     g.HasWeaklyClosedPseudoGeodesic =
       ∃ a b : ℝ, a < b ∧ ∃ γ : ℝ → M, g.IsWeaklyClosedPseudoGeodesicOn γ (Ioo a b) := rfl
+
 @[simp, grind =] theorem hasWeaklyClosedPseudoGeodesic_iff :
     g.HasWeaklyClosedPseudoGeodesic ↔
       ∃ a b : ℝ, a < b ∧ ∃ γ : ℝ → M, g.IsWeaklyClosedPseudoGeodesicOn γ (Ioo a b) := Iff.rfl
@@ -710,11 +728,13 @@ def IsPseudoLocalIsometry (g₁ : ContMDiffNondegenerateMetric (I := I₁) (M :=
     (g₂ : ContMDiffNondegenerateMetric (I := I₂) (M := M₂)) (π : M₁ → M₂) : Prop :=
   IsLocalDiffeomorph I₁ I₂ ∞ π ∧ ∀ (x : M₁) (u v : TangentSpace I₁ x),
     g₂ (π x) (mfderiv I₁ I₂ π x u) (mfderiv I₁ I₂ π x v) = g₁ x u v
+
 theorem isPseudoLocalIsometry_def (g₁ : ContMDiffNondegenerateMetric (I := I₁) (M := M₁))
     (g₂ : ContMDiffNondegenerateMetric (I := I₂) (M := M₂)) (π : M₁ → M₂) :
     g₁.IsPseudoLocalIsometry g₂ π = (IsLocalDiffeomorph I₁ I₂ ∞ π ∧
       ∀ (x : M₁) (u v : TangentSpace I₁ x),
         g₂ (π x) (mfderiv I₁ I₂ π x u) (mfderiv I₁ I₂ π x v) = g₁ x u v) := rfl
+
 @[simp, grind =] theorem isPseudoLocalIsometry_iff
     {g₁ : ContMDiffNondegenerateMetric (I := I₁) (M := M₁)}
     {g₂ : ContMDiffNondegenerateMetric (I := I₂) (M := M₂)} {π : M₁ → M₂} :
@@ -1038,10 +1058,12 @@ def minkowskiPlaneMetric : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × �
       have h := (trivializationAt (ℝ × ℝ) (TangentSpace 𝓘(ℝ, ℝ × ℝ)) a).symm_apply_apply_mk hx
         (u : TangentSpace 𝓘(ℝ, ℝ × ℝ) x)
       rwa [trivializationAt_model_space_apply] at h
+
 theorem minkowskiPlaneMetric_def (x : ℝ × ℝ) (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) x) :
     minkowskiPlaneMetric x u v =
       (u : ℝ × ℝ).1 * (v : ℝ × ℝ).1 - (u : ℝ × ℝ).2 * (v : ℝ × ℝ).2 :=
   minkowskiPlaneBilin_apply u v
+
 @[simp, grind =] theorem minkowskiPlaneMetric_apply (x : ℝ × ℝ)
     (u v : TangentSpace 𝓘(ℝ, ℝ × ℝ) x) : minkowskiPlaneMetric x u v =
       (u : ℝ × ℝ).1 * (v : ℝ × ℝ).1 - (u : ℝ × ℝ).2 * (v : ℝ × ℝ).2 :=
@@ -1165,11 +1187,13 @@ def flatLorentzTorus2Metric :
       rw [addCircle_symmL_trivializationAt a.1 hz₁,
         addCircle_symmL_trivializationAt a.2 hz₂, tangentSpaceProdEquiv_apply] at hp
       exact Prod.ext (congrArg Prod.fst hp) (congrArg Prod.snd hp)
+
 theorem flatLorentzTorus2Metric_def
     (z : AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) (u v : TangentSpace (𝓘(ℝ).prod 𝓘(ℝ)) z) :
     flatLorentzTorus2Metric z u v =
       (u : ℝ × ℝ).1 * (v : ℝ × ℝ).1 - (u : ℝ × ℝ).2 * (v : ℝ × ℝ).2 :=
   minkowskiPlaneBilin_apply u v
+
 @[simp, grind =] theorem flatLorentzTorus2Metric_apply
     (z : AddCircle (1 : ℝ) × AddCircle (1 : ℝ)) (u v : TangentSpace (𝓘(ℝ).prod 𝓘(ℝ)) z) :
     flatLorentzTorus2Metric z u v =
@@ -1295,10 +1319,12 @@ def circleRiemannianNondegenerateMetric :
       rw [← (trivializationAt ℝ (TangentSpace 𝓘(ℝ)) a).symmL_apply (R := ℝ) hx,
         addCircle_symmL_trivializationAt a hx]
       rfl
+
 theorem circleRiemannianNondegenerateMetric_def
     (x : AddCircle (1 : ℝ)) (u v : TangentSpace 𝓘(ℝ) x) :
     circleRiemannianNondegenerateMetric x u v = @HMul.hMul ℝ ℝ ℝ inferInstance u v :=
   realMulBilin_apply u v
+
 @[simp, grind =] theorem circleRiemannianNondegenerateMetric_apply
     (x : AddCircle (1 : ℝ)) (u v : TangentSpace 𝓘(ℝ) x) :
     circleRiemannianNondegenerateMetric x u v = @HMul.hMul ℝ ℝ ℝ inferInstance u v :=

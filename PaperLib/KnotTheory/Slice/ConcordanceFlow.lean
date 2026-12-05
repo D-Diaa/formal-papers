@@ -165,6 +165,7 @@ private theorem tsupport_prodBump_subset_closedBall (c : E4 × ℝ) {rIn rOut : 
       h (ball_subset_closedBall b))) isClosed_closedBall
 
 private def radBump : ContDiffBump (0 : E4) := ⟨2, 3, by norm_num, by norm_num⟩
+
 private def ballBump (c : S3) {r : ℝ} (hr : 0 < r) : ContDiffBump c.1 :=
   ⟨3 * r / 2, 2 * r, by linarith, by linarith⟩
 
@@ -263,9 +264,13 @@ local notation "S3" => sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
 variable {K₀ K₁ : SmoothCircleEmbedding (𝓡 3) S3}
 
 private def circleProdLift (u : ℝ × ℝ) : Circle × ℝ := (Circle.exp u.1, u.2)
+
 private def sphereProdCoe (q : S3 × ℝ) : E4 × ℝ := ((q.1 : E4), q.2)
+
 private def Ftilde₁ (F : Concordance K₀ K₁) (u : ℝ × ℝ) : E4 := (F (circleProdLift u)).1.1
+
 private def htilde (F : Concordance K₀ K₁) (u : ℝ × ℝ) : ℝ := F.height (circleProdLift u)
+
 private def FtildeE (F : Concordance K₀ K₁) (u : ℝ × ℝ) : E4 × ℝ := (Ftilde₁ F u, htilde F u)
 
 private theorem FtildeE_eq (F : Concordance K₀ K₁) (u : ℝ × ℝ) :
@@ -499,7 +504,9 @@ private theorem isOpen_Utilde (F : Concordance K₀ K₁) : IsOpen (Utilde F) :=
   isOpen_ne.preimage ((contDiff_htilde F).continuous_fderiv (by simp))
 
 private def gradH1 (F : Concordance K₀ K₁) (u : ℝ × ℝ) : ℝ := fderiv ℝ (htilde F) u (1, 0)
+
 private def gradH2 (F : Concordance K₀ K₁) (u : ℝ × ℝ) : ℝ := fderiv ℝ (htilde F) u (0, 1)
+
 private def gradHNormSq (F : Concordance K₀ K₁) (u : ℝ × ℝ) : ℝ :=
   gradH1 F u ^ 2 + gradH2 F u ^ 2
 

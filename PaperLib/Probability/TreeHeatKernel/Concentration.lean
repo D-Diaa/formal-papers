@@ -210,9 +210,11 @@ private lemma card_level_bounds {q : ℕ} (hq : 1 ≤ q) (hTree : T.IsTree)
 
 private def sphereMass (q : ℕ) (hTree : T.IsTree) (o : V) (p t : ℝ) (n : ℕ) : ℝ :=
   ((hTree.levelFinset o n).card : ℝ) * (treeHeatKernelProfile q t n) ^ p
+
 private lemma sphereMass_nonneg {q : ℕ} (hq : 2 ≤ q) (hTree : T.IsTree) (o : V) (p : ℝ) {t : ℝ}
     (ht : 0 < t) (n : ℕ) : 0 ≤ T.sphereMass q hTree o p t n :=
   mul_nonneg (Nat.cast_nonneg _) (Real.rpow_nonneg (treeHeatKernelProfile_pos hq ht n).le p)
+
 private lemma hasSum_level (hTree : T.IsTree) (o : V) (g : V → ℝ)
     (hg : Summable fun x : V ↦ ‖g x‖) :
     HasSum (fun n : ℕ ↦ ∑ x ∈ hTree.levelFinset o n, g x) (∑' x : V, g x) := by
@@ -221,6 +223,7 @@ private lemma hasSum_level (hTree : T.IsTree) (o : V) (g : V → ℝ)
   rw [← Finset.sum_coe_sort (hTree.levelFinset o n)]
   exact (Equiv.subtypeEquivRight fun _ ↦ hTree.mem_levelFinset_iff.symm).hasSum_iff.mpr
     (hasSum_fintype _)
+
 private lemma hasSum_sphereMass {q : ℕ} (hq : 2 ≤ q) (hTree : T.IsTree)
     (hReg : T.IsRegularOfDegree (q + 1)) (o : V) {p : ℝ} (hp : 1 ≤ p) {t : ℝ} (ht : 0 < t) :
     HasSum (T.sphereMass q hTree o p t) (∑' x : V, (T.graphHeatKernel t o x) ^ p) := by
@@ -231,6 +234,7 @@ private lemma hasSum_sphereMass {q : ℕ} (hq : 2 ≤ q) (hTree : T.IsTree)
   rw [Finset.sum_congr rfl fun x hx ↦ by
     rw [T.graphHeatKernel_eq_treeHeatKernelProfile hq hTree hReg ht o x,
       hTree.mem_levelFinset_iff.mp hx], Finset.sum_const, nsmul_eq_mul]; rfl
+
 private lemma tsum_rpow_sphere_eq {q : ℕ} (hq : 2 ≤ q) (hTree : T.IsTree)
     (hReg : T.IsRegularOfDegree (q + 1)) (o : V) {p : ℝ} (hp : 1 ≤ p) {t : ℝ} (ht : 0 < t)
     (P : ℕ → Prop) [DecidablePred P] :

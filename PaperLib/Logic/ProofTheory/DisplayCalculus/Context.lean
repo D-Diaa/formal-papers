@@ -477,12 +477,15 @@ abbrev negVars {h : SortTag} (C : SeqCtx sig α h) : Set α := C.vars .dual
 @[simp] theorem vars_left_fSort (pol : OrderType) (C : Ctx sig α .fSort .fSort)
     (Δ : Struct sig α .gSort) :
     (SeqCtx.left C Δ).vars pol = C.vars pol.opp ∪ Δ.vars pol := by rfl
+
 @[simp] theorem vars_right_fSort (pol : OrderType) (Γ : Struct sig α .fSort)
     (C : Ctx sig α .fSort .gSort) :
     (SeqCtx.right Γ C).vars pol = Γ.vars pol.opp ∪ C.vars pol := by rfl
+
 @[simp] theorem vars_left_gSort (pol : OrderType) (C : Ctx sig α .gSort .fSort)
     (Δ : Struct sig α .gSort) :
     (SeqCtx.left C Δ).vars pol = C.vars pol ∪ Δ.vars pol.opp := by rfl
+
 @[simp] theorem vars_right_gSort (pol : OrderType) (Γ : Struct sig α .fSort)
     (C : Ctx sig α .gSort .gSort) :
     (SeqCtx.right Γ C).vars pol = Γ.vars pol ∪ C.vars pol.opp := by rfl

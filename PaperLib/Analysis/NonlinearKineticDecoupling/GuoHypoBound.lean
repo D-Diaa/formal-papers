@@ -9,16 +9,13 @@ public import PaperLib.Analysis.NonlinearKineticDecoupling.GuoHypo
 public import Mathlib.Analysis.ODE.Gronwall
 
 /-!
-# Global Small-Data `H^N` Decay and Uniform Tame `H^m` Bounds
+# Global Small-Data `H^N` Decay and `ν`-Dissipation Bounds
 
-This module combines the hypocoercive differential inequalities from `GuoHypo`, `GuoHypoCombine`,
-`GuoPhaseEst`, and `GuoPhaseTame` with Gronwall/bootstrap arguments and truncated-`ν` monotone
-convergence to establish:
-1. Analytic ODE, bootstrap, and truncated-`ν` integration helpers (`Section 1`).
+This module combines the hypocoercive differential inequalities from `GuoHypo` with
+Gronwall/bootstrap arguments and truncated-`ν` monotone convergence to establish:
+1. Analytic ODE, bootstrap, and truncated-`ν` integration helpers.
 2. `exists_hypo_H_N_bounds`: uniform small-data `H^N` exponential decay and `ν`-dissipation
    integrability on `[0, T]`.
-3. `exists_hypo_tame_bounds`: uniform-in-`(θ, T)` tame `H^m` energy and `ν`-dissipation bounds
-   for any `m ≥ N` under small `H^N` initial data.
 -/
 
 @[expose] public section

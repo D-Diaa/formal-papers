@@ -98,10 +98,13 @@ def ofPatternPerm (π : PatternPerm) : MeshPattern := ⟨π, ∅⟩
 
 @[simp, grind =] theorem pattern_ofPatternPerm (π : PatternPerm) :
     (ofPatternPerm π).pattern = π := rfl
+
 @[simp, grind =] theorem size_ofPatternPerm (π : PatternPerm) :
     (ofPatternPerm π).size = π.size := rfl
+
 @[simp, grind =] theorem perm_ofPatternPerm (π : PatternPerm) :
     (ofPatternPerm π).perm = π.perm := rfl
+
 @[simp, grind =] theorem shaded_ofPatternPerm (π : PatternPerm) :
     (ofPatternPerm π).shaded = ∅ := rfl
 
@@ -139,16 +142,22 @@ column `2` and row `2` in `Fin 4 × Fin 4`. -/
 def perm132Star : MeshPattern := ⟨PatternPerm.perm132, colCells 3 2 ∪ rowCells 3 2⟩
 
 @[simp, grind =] theorem pattern_perm123Star : perm123Star.pattern = PatternPerm.perm123 := rfl
+
 @[simp, grind =] theorem size_perm123Star : perm123Star.size = 3 := rfl
+
 @[simp, grind =] theorem perm_perm123Star : perm123Star.perm = PatternPerm.perm123.perm := rfl
+
 @[simp, grind =] theorem mem_shaded_perm123Star {c : Fin 4 × Fin 4} :
     c ∈ perm123Star.shaded ↔ c.1 = 2 ∨ c.2 = 2 := by
   change c ∈ colCells 3 2 ∪ rowCells 3 2 ↔ c.1 = 2 ∨ c.2 = 2
   rw [Finset.mem_union, mem_colCells, mem_rowCells]
 
 @[simp, grind =] theorem pattern_perm132Star : perm132Star.pattern = PatternPerm.perm132 := rfl
+
 @[simp, grind =] theorem size_perm132Star : perm132Star.size = 3 := rfl
+
 @[simp, grind =] theorem perm_perm132Star : perm132Star.perm = PatternPerm.perm132.perm := rfl
+
 @[simp, grind =] theorem mem_shaded_perm132Star {c : Fin 4 × Fin 4} :
     c ∈ perm132Star.shaded ↔ c.1 = 2 ∨ c.2 = 2 := by
   change c ∈ colCells 3 2 ∪ rowCells 3 2 ↔ c.1 = 2 ∨ c.2 = 2

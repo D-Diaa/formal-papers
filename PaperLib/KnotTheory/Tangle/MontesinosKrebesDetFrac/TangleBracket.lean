@@ -68,26 +68,32 @@ private lemma congr_sumMatching (e₁ : α ≃ γ) (e₂ : β ≃ δ)
 
 private def swapBoolMatching : PerfectMatching Bool :=
   PerfectMatching.ofInvolutive Bool.not_not (by intro b; cases b <;> decide)
+
 @[simp] private lemma swapBoolMatching_val (b : Bool) : swapBoolMatching.val b = !b :=
   PerfectMatching.ofInvolutive_apply _ _ b
+
 private def pairsMatching (k : ℕ) : PerfectMatching (Fin k × Bool) :=
   PerfectMatching.mk (Equiv.prodCongrRight fun _ ↦ swapBoolMatching.val)
     (fun x ↦ Prod.ext rfl (swapBoolMatching.apply_apply x.2))
     (fun x h ↦ swapBoolMatching.apply_ne x.2 (congrArg Prod.snd h))
+
 private lemma pairsMatching_val (k : ℕ) (x : Fin k × Bool) :
     (pairsMatching k).val x = (x.1, !x.2) := by
   rcases x with ⟨i, b⟩; simp [pairsMatching, PerfectMatching.val_mk]
 
 private noncomputable def matchingLoops (M₁ M₂ : PerfectMatching α) : ℕ :=
   orbitCount (M₁.val * M₂.val) / 2
+
 private lemma matchingLoops_comm (M₁ M₂ : PerfectMatching α) :
     matchingLoops M₁ M₂ = matchingLoops M₂ M₁ := by simp [matchingLoops, orbitCount_mul_comm]
+
 private lemma matchingLoops_congr (e : α ≃ γ) (M₁ M₂ : PerfectMatching α) :
     matchingLoops (PerfectMatching.congr e M₁) (PerfectMatching.congr e M₂) =
       matchingLoops M₁ M₂ := by
   have hmul : e.permCongr M₁.val * e.permCongr M₂.val = e.permCongr (M₁.val * M₂.val) := by
     ext x; simp [Equiv.permCongr_apply]
   simp only [matchingLoops, PerfectMatching.congr_val, hmul, Equiv.orbitCount_permCongr]
+
 private lemma matchingLoops_sumMatching [Finite α] [Finite β]
     (A₁ A₂ : PerfectMatching α) (B₁ B₂ : PerfectMatching β) :
     matchingLoops (sumMatching A₁ B₁) (sumMatching A₂ B₂) =
@@ -99,15 +105,18 @@ private lemma matchingLoops_sumMatching [Finite α] [Finite β]
       Equiv.Perm.sumCongr (A₁.val * A₂.val) (B₁.val * B₂.val) := by
     ext x; cases x <;> simp [sumMatching_val]
   simp only [matchingLoops, hmul, Equiv.Perm.orbitCount_sumCongr, hkA, hkB]; omega
+
 private lemma matchingLoops_swapBool_self :
     matchingLoops swapBoolMatching swapBoolMatching = 1 := by
   have h1 : swapBoolMatching.val * swapBoolMatching.val = 1 := by ext b; cases b <;> simp
   simp [matchingLoops, h1, orbitCount_one]
+
 private lemma isRight_of_val_false (M : PerfectMatching (α ⊕ Bool))
     (h : M.val (.inr false) = .inr true) : ∀ b : Bool, (M.val (.inr b)).isRight := fun b ↦ by
   cases b
   · rw [h]; rfl
   · rw [M.apply_eq_of_apply_eq h]; rfl
+
 private lemma eq_sumMatching_swapBool (M : PerfectMatching (α ⊕ Bool))
     (h : M.val (.inr false) = .inr true) :
     M = sumMatching (M.restrictInl (isRight_of_val_false M h)) swapBoolMatching := by
@@ -122,19 +131,23 @@ private def contractPair [DecidableEq α] (M : PerfectMatching (α ⊕ Bool)) :
     let M' := M.reconnect (.inr false) (.inr true)
     (M'.restrictInl (isRight_of_val_false M' (PerfectMatching.reconnect_val_self (D := M)
       (by simp))), 0)
+
 private lemma contractPair_val [DecidableEq α] (M : PerfectMatching (α ⊕ Bool)) (a : α) :
     Sum.inl ((contractPair M).1.val a) =
       if M.val (.inr false) = .inr true then M.val (.inl a)
       else (M.reconnect (.inr false) (.inr true)).val (.inl a) := by
   unfold contractPair; split_ifs with h <;> exact PerfectMatching.inl_restrictInl_val _ _ a
+
 private lemma contractPair_val_eq [DecidableEq α] (M : PerfectMatching (α ⊕ Bool)) (a : α) :
     (contractPair M).1.val a =
       match (if M.val (.inr false) = .inr true then M.val (.inl a)
         else (M.reconnect (.inr false) (.inr true)).val (.inl a)) with
       | .inl b => b | .inr _ => a := by rw [← contractPair_val M a]
+
 private lemma contractPair_snd [DecidableEq α] (M : PerfectMatching (α ⊕ Bool)) :
     (contractPair M).2 = if M.val (.inr false) = .inr true then 1 else 0 := by
   unfold contractPair; split_ifs <;> rfl
+
 private lemma matchingLoops_contractPair [Finite α] [DecidableEq α]
     (M : PerfectMatching (α ⊕ Bool)) (T : PerfectMatching α) :
     matchingLoops (sumMatching T swapBoolMatching) M =
@@ -155,6 +168,7 @@ private lemma matchingLoops_contractPair [Finite α] [DecidableEq α]
       conv_lhs => rw [eq_sumMatching_swapBool M' h']
       rw [matchingLoops_sumMatching, matchingLoops_swapBool_self]
     simp only [hTa, matchingLoops, Nat.add_zero] at hrec hm' ⊢; dsimp only [M'] at hm' hrec; omega
+
 private lemma contractPair_congr [DecidableEq α] [DecidableEq γ]
     (e : α ≃ γ) (M : PerfectMatching (α ⊕ Bool)) :
     contractPair (PerfectMatching.congr (e.sumCongr (Equiv.refl Bool)) M) =
@@ -186,24 +200,34 @@ private def pairSuccEquiv (k : ℕ) : Fin (k + 1) × Bool ≃ (Fin k × Bool) �
   invFun | .inl (i, b) => (i.castSucc, b) | .inr b => (Fin.last k, b)
   left_inv x := by rcases x with ⟨i, b⟩; refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
   right_inv y := by cases y <;> simp
+
 private def sumPairSuccEquiv (α : Type*) (k : ℕ) :
     α ⊕ (Fin (k + 1) × Bool) ≃ (α ⊕ (Fin k × Bool)) ⊕ Bool :=
   (Equiv.sumCongr (Equiv.refl α) (pairSuccEquiv k)).trans
     (Equiv.sumAssoc α (Fin k × Bool) Bool).symm
+
 private def sumFin0BoolEquiv (α : Type*) : α ⊕ (Fin 0 × Bool) ≃ α where
   toFun := Sum.elim id (fun x ↦ x.1.elim0)
   invFun := Sum.inl
   left_inv x := by cases x with | inl a => rfl | inr y => exact y.1.elim0
   right_inv _ := rfl
+
 private lemma pairSuccEquiv_zero : ∀ b, pairSuccEquiv 0 (0, b) = .inr b := by decide
+
 private lemma pairSuccEquiv_zero_symm : ∀ b, (pairSuccEquiv 0).symm (.inr b) = (0, b) := by decide
+
 private lemma pairSuccEquiv_one_zero : ∀ b, pairSuccEquiv 1 (0, b) = .inl (0, b) := by decide
+
 private lemma pairSuccEquiv_one_one : ∀ b, pairSuccEquiv 1 (1, b) = .inr b := by decide
+
 private lemma pairSuccEquiv_one_symm_inl :
     ∀ b, (pairSuccEquiv 1).symm (.inl (0, b)) = (0, b) := by decide
+
 private lemma pairSuccEquiv_one_symm_inr :
     ∀ b, (pairSuccEquiv 1).symm (.inr b) = (1, b) := by decide
+
 private lemma sumFin0BoolEquiv_inl (a : α) : sumFin0BoolEquiv α (.inl a) = a := rfl
+
 private lemma sumFin0BoolEquiv_symm (a : α) : (sumFin0BoolEquiv α).symm a = .inl a := rfl
 
 private def contractPairs [DecidableEq α] :
@@ -1038,22 +1062,28 @@ private lemma stateConnectivity_vsum {n₁ n₂ : ℕ} (T₁ : TanglePD n₁) (T
 /-- The `0`-tangle is planar-state. -/
 theorem isPlanar_zeroTangle : zeroTangle.IsPlanar := fun s ↦ by
   rw [zeroTangle, stateConnectivity_zeroCrossing]; decide
+
 /-- The `∞`-tangle is planar-state. -/
 theorem isPlanar_inftyTangle : inftyTangle.IsPlanar := fun s ↦ by
   rw [inftyTangle, stateConnectivity_zeroCrossing]; decide
+
 /-- The positive single-crossing twist tangle is planar-state. -/
 theorem isPlanar_posTwistTangle : posTwistTangle.IsPlanar := fun s ↦ by
   rw [posTwistTangle, stateConnectivity_singleCrossing]; cases s 0 <;> decide
+
 /-- The negative single-crossing twist tangle is planar-state. -/
 theorem isPlanar_negTwistTangle : negTwistTangle.IsPlanar := fun s ↦ by
   rw [negTwistTangle, stateConnectivity_singleCrossing]; cases s 0 <;> decide
+
 /-- Planarity is preserved by taking the mirror image. -/
 theorem TanglePD.IsPlanar.mirror {n : ℕ} {T : TanglePD n} (h : T.IsPlanar) : T.mirror.IsPlanar :=
   fun s ↦ by rw [stateConnectivity_mirror]; exact h _
+
 /-- Planarity is preserved by 90-degree rotation. -/
 theorem TanglePD.IsPlanar.rot90 {n : ℕ} {T : TanglePD n} (h : T.IsPlanar) : T.rot90.IsPlanar := by
   intro s; rw [stateConnectivity_rot90, TangleConnectivity.rot90_pairing]; have hs := h s
   cases hp : (T.stateConnectivity s).pairing <;> simp [hp] at hs ⊢
+
 /-- Planarity is preserved by horizontal tangle sum. -/
 theorem TanglePD.IsPlanar.hsum {n₁ n₂ : ℕ} {T₁ : TanglePD n₁} {T₂ : TanglePD n₂}
     (h₁ : T₁.IsPlanar) (h₂ : T₂.IsPlanar) : (T₁.hsum T₂).IsPlanar := by
@@ -1066,6 +1096,7 @@ theorem TanglePD.IsPlanar.hsum {n₁ n₂ : ℕ} {T₁ : TanglePD n₁} {T₂ : 
   have hp1 := h₁ s₁; have hp2 := h₂ s₂
   cases h1 : (T₁.stateConnectivity s₁).pairing <;> cases h2 : (T₂.stateConnectivity s₂).pairing
   all_goals first | exact absurd h1 hp1 | exact absurd h2 hp2 | decide
+
 /-- Planarity is preserved by vertical tangle sum. -/
 theorem TanglePD.IsPlanar.vsum {n₁ n₂ : ℕ} {T₁ : TanglePD n₁} {T₂ : TanglePD n₂}
     (h₁ : T₁.IsPlanar) (h₂ : T₂.IsPlanar) : (T₁.vsum T₂).IsPlanar :=

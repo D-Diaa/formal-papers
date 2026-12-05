@@ -398,10 +398,13 @@ instance instAddCommGroup [Fact (1 ≤ p)] : AddCommGroup (GenMorreySpace n p φ
 
 @[simp] theorem toAEEqFun_zero [Fact (1 ≤ p)] :
     toAEEqFun (0 : GenMorreySpace n p φ μ E) = 0 := (rfl)
+
 @[simp] theorem toAEEqFun_add [Fact (1 ≤ p)] (f g : GenMorreySpace n p φ μ E) :
     toAEEqFun (f + g) = toAEEqFun f + toAEEqFun g := (rfl)
+
 @[simp] theorem toAEEqFun_neg [Fact (1 ≤ p)] (f : GenMorreySpace n p φ μ E) :
     toAEEqFun (-f) = -toAEEqFun f := (rfl)
+
 @[simp] theorem toAEEqFun_sub [Fact (1 ≤ p)] (f g : GenMorreySpace n p φ μ E) :
     toAEEqFun (f - g) = toAEEqFun f - toAEEqFun g := (rfl)
 
@@ -582,10 +585,13 @@ instance instAddCommGroup [Fact (1 ≤ p)] : AddCommGroup (DomainMorreySpace p l
 
 @[simp] theorem toAEEqFun_zero [Fact (1 ≤ p)] :
     toAEEqFun (0 : DomainMorreySpace p lam Ω μ E) = 0 := (rfl)
+
 @[simp] theorem toAEEqFun_add [Fact (1 ≤ p)] (f g : DomainMorreySpace p lam Ω μ E) :
     toAEEqFun (f + g) = toAEEqFun f + toAEEqFun g := (rfl)
+
 @[simp] theorem toAEEqFun_neg [Fact (1 ≤ p)] (f : DomainMorreySpace p lam Ω μ E) :
     toAEEqFun (-f) = -toAEEqFun f := (rfl)
+
 @[simp] theorem toAEEqFun_sub [Fact (1 ≤ p)] (f g : DomainMorreySpace p lam Ω μ E) :
     toAEEqFun (f - g) = toAEEqFun f - toAEEqFun g := (rfl)
 

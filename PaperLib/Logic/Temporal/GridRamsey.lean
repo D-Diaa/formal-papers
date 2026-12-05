@@ -300,10 +300,15 @@ instance : Fintype GridType where
   | .pi1 | .lex12 | .lex12Neg => false
 
 @[simp] theorem GridType.isSecondDom_pi1 : GridType.pi1.isSecondDom = false := rfl
+
 @[simp] theorem GridType.isSecondDom_lex12 : GridType.lex12.isSecondDom = false := rfl
+
 @[simp] theorem GridType.isSecondDom_lex12Neg : GridType.lex12Neg.isSecondDom = false := rfl
+
 @[simp] theorem GridType.isSecondDom_pi2 : GridType.pi2.isSecondDom = true := rfl
+
 @[simp] theorem GridType.isSecondDom_lex21 : GridType.lex21.isSecondDom = true := rfl
+
 @[simp] theorem GridType.isSecondDom_lex21Neg : GridType.lex21Neg.isSecondDom = true := rfl
 
 /-- Swaps the first and second coordinates of a `GridType`. -/

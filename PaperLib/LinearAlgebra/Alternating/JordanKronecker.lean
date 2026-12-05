@@ -89,8 +89,10 @@ def dim : SkewPencilBlock K → ℕ
 
 @[simp, grind =] theorem dim_kronecker (m : ℕ) :
     (kronecker m : SkewPencilBlock K).dim = 2 * m + 1 := by rfl
+
 @[simp, grind =] theorem dim_jordanFinite (r : ℕ) (μ : K) :
     (jordanFinite r μ).dim = 2 * (r + 1) := by rfl
+
 @[simp, grind =] theorem dim_jordanInfty (r : ℕ) :
     (jordanInfty r : SkewPencilBlock K).dim = 2 * (r + 1) := by rfl
 
@@ -105,8 +107,10 @@ def halfIndex : SkewPencilBlock K → ℕ
 
 @[simp, grind =] theorem halfIndex_kronecker (m : ℕ) :
     (kronecker m : SkewPencilBlock K).halfIndex = m := by rfl
+
 @[simp, grind =] theorem halfIndex_jordanFinite (r : ℕ) (μ : K) :
     (jordanFinite r μ).halfIndex = 0 := by rfl
+
 @[simp, grind =] theorem halfIndex_jordanInfty (r : ℕ) :
     (jordanInfty r : SkewPencilBlock K).halfIndex = 0 := by rfl
 
@@ -118,8 +122,10 @@ def IsKronecker : SkewPencilBlock K → Prop
 
 @[simp] theorem isKronecker_kronecker (m : ℕ) :
     (kronecker m : SkewPencilBlock K).IsKronecker := by trivial
+
 @[simp] theorem not_isKronecker_jordanFinite (r : ℕ) (μ : K) :
     ¬ (jordanFinite r μ).IsKronecker := by simp [IsKronecker]
+
 @[simp] theorem not_isKronecker_jordanInfty (r : ℕ) :
     ¬ (jordanInfty r : SkewPencilBlock K).IsKronecker := by simp [IsKronecker]
 
@@ -137,8 +143,10 @@ def kroneckerSize? : SkewPencilBlock K → Option ℕ
 
 @[simp, grind =] theorem kroneckerSize?_kronecker (m : ℕ) :
     (kronecker m : SkewPencilBlock K).kroneckerSize? = some (2 * m + 1) := by rfl
+
 @[simp, grind =] theorem kroneckerSize?_jordanFinite (r : ℕ) (μ : K) :
     (jordanFinite r μ).kroneckerSize? = none := by rfl
+
 @[simp, grind =] theorem kroneckerSize?_jordanInfty (r : ℕ) :
     (jordanInfty r : SkewPencilBlock K).kroneckerSize? = none := by rfl
 
@@ -151,8 +159,10 @@ def jordanPoint? : SkewPencilBlock K → Option (Option K)
 
 @[simp, grind =] theorem jordanPoint?_kronecker (m : ℕ) :
     (kronecker m : SkewPencilBlock K).jordanPoint? = none := by rfl
+
 @[simp, grind =] theorem jordanPoint?_jordanFinite (r : ℕ) (μ : K) :
     (jordanFinite r μ).jordanPoint? = some (some μ) := by rfl
+
 @[simp, grind =] theorem jordanPoint?_jordanInfty (r : ℕ) :
     (jordanInfty r : SkewPencilBlock K).jordanPoint? = some none := by rfl
 

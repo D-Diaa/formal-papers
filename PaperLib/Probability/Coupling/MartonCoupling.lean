@@ -1212,6 +1212,7 @@ private def stickyBoolKernel : Kernel Bool Bool :=
     (if a then ⟨3 / 4, by norm_num, by norm_num⟩ else ⟨1 / 4, by norm_num, by norm_num⟩)
 
 private instance : IsProbabilityMeasure stickyBoolInit := by dsimp [stickyBoolInit]; infer_instance
+
 private instance : IsMarkovKernel stickyBoolKernel :=
   ⟨fun a ↦ by dsimp [stickyBoolKernel, Kernel.ofFunOfCountable]; split_ifs <;> infer_instance⟩
 

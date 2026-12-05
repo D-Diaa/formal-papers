@@ -77,6 +77,7 @@ private lemma sqrt_div_mul_sqrt_div {x y m : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) 
   calc Real.sqrt x / Real.sqrt m * (Real.sqrt y / Real.sqrt m)
       = (Real.sqrt x * Real.sqrt y) / (Real.sqrt m * Real.sqrt m) := by ring
     _ = Real.sqrt x * Real.sqrt y / m := by rw [hm_sq]
+
 private lemma normSq_exp_mul_I (r : ℝ) : Complex.normSq (Complex.exp (r * Complex.I)) = 1 := by
   rw [← Complex.ofReal_inj, Complex.normSq_eq_conj_mul_self, ← Complex.exp_conj,
     ← Complex.exp_add]
@@ -345,6 +346,7 @@ theorem weightedGroverRealMatrix_one :
     G.weightedGroverRealMatrix (fun _ ↦ 1) = G.groverRealMatrix := by
   ext a b
   rw [weightedGroverRealMatrix_def, G.weightedDartIncidence_one, ← G.groverRealMatrix_def]
+
 private lemma weightedCoin_mul_self (hw : ∀ a, 0 ≤ w a) :
     let C : Matrix G.Dart G.Dart ℝ :=
       (2 : ℝ) • (G.weightedDartIncidence w * (G.weightedDartIncidence w)ᵀ) - 1
@@ -363,6 +365,7 @@ private lemma weightedCoin_mul_self (hw : ∀ a, 0 ≤ w a) :
   ext a b
   simp
   ring
+
 private lemma weightedCoin_isSymm :
     ((2 : ℝ) • (G.weightedDartIncidence w * (G.weightedDartIncidence w)ᵀ) - 1 :
       Matrix G.Dart G.Dart ℝ).IsSymm := by
@@ -462,6 +465,7 @@ theorem weightedGroverMatrix_eq_shift_mul_coin :
     rw [Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul, ← Matrix.mul_assoc S_ℂ,
       ← Matrix.mul_assoc S_ℂ, hS_sq, Matrix.one_mul, Matrix.mul_assoc]
   exact hL.trans hR.symm
+
 private lemma star_weightedGroverMatrix_eq_map :
     star (G.weightedGroverMatrix w) =
       (G.weightedGroverRealMatrix w)ᵀ.map Complex.ofRealHom := by
@@ -661,6 +665,7 @@ theorem weightedSymWalkMatrix_eq_conj_weightedWalkMatrix
             field_simp [hsx, hsy]
             rw [Real.sq_sqrt hx_pos.le]
   · simp [ha]
+
 private lemma groverEntry_mul_sqrt {a b : G.Dart}
     (hw : ∀ d, 0 ≤ w d) (hsymm : ∀ d, w d.symm = w d)
     (hm_pos : 0 < G.weightedMeasure w a.fst) (hbst : b.snd = a.fst) :

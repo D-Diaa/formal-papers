@@ -84,6 +84,7 @@ private lemma rename_mem_adjoin_compl {R τ ι : Type*} [CommSemiring R] {j₀ :
   | add p₁ p₂ ih₁ ih₂ => rw [map_add]; exact Subalgebra.add_mem _ ih₁ ih₂
   | mul_X p₁ t ih =>
     rw [map_mul, rename_X]; exact Subalgebra.mul_mem _ ih (Algebra.subset_adjoin ⟨k t, hk t, rfl⟩)
+
 private lemma isPolynomialAlgebra_quotient_of_isCoordinate {R ι : Type*} [CommRing R] [Fintype ι]
     {n : ℕ} (hcard : Fintype.card ι = n + 1) {g : MvPolynomial ι R} (hg : g.IsCoordinate) :
     Algebra.IsPolynomialAlgebra R n (MvPolynomial ι R ⧸ Ideal.span {g}) := by
@@ -95,6 +96,7 @@ private lemma isPolynomialAlgebra_quotient_of_isCoordinate {R ι : Type*} [CommR
   refine (Algebra.isPolynomialAlgebra_iff R n _).mpr
     ⟨(Ideal.quotientEquivAlg _ _ (renameEquiv R e) ?_).trans φ⟩
   rw [Ideal.map_span, Set.image_singleton]; rfl
+
 private lemma card_sum_unit_fin_two (σ : Type*) [Fintype σ] :
     Fintype.card (σ ⊕ Unit ⊕ Fin 2) = (Fintype.card σ + 2) + 1 := by
   simp only [Fintype.card_sum, Fintype.card_unit, Fintype.card_fin]
@@ -305,6 +307,7 @@ private lemma cuspidalThresholdInv_comp_fwd (R : Type*) [CommRing R] :
     · rw [Fin.fin_one_eq_zero i]; simp
     · simp
     · fin_cases j <;> simp
+
 private lemma cuspidalThresholdFwd_comp_inv (R : Type*) [CommRing R] :
     (aeval (Sum.elim (fun _ ↦ X 0) (Sum.elim (fun _ ↦ X 1 - 1) ![X 2, X 3])) :
           MvPolynomial (Fin 1 ⊕ Unit ⊕ Fin 2) R →ₐ[R] MvPolynomial (Fin 4) R).comp
@@ -312,6 +315,7 @@ private lemma cuspidalThresholdFwd_comp_inv (R : Type*) [CommRing R] :
         X (Sum.inr (Sum.inr 0)), X (Sum.inr (Sum.inr 1))]) =
       AlgHom.id R (MvPolynomial (Fin 4) R) :=
   algHom_ext fun k ↦ by fin_cases k <;> simp
+
 private lemma cuspidalThresholdFwd_hypersurface (R : Type*) [CommRing R] :
     aeval (Sum.elim (fun _ : Fin 1 ↦ (X 0 : MvPolynomial (Fin 4) R))
         (Sum.elim (fun _ : Unit ↦ X 1 - 1) ![X 2, X 3]))
@@ -324,6 +328,7 @@ private lemma cuspidalThresholdFwd_hypersurface (R : Type*) [CommRing R] :
     ext j; fin_cases j <;> rfl
   rw [hcomp, aeval_cuspidalCubic, cuspidalConePoly_def]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+
 private lemma cuspidalThresholdInv_conePoly (R : Type*) [CommRing R] :
     aeval (![X (Sum.inl 0), X (Sum.inr (Sum.inl ())) + 1,
         X (Sum.inr (Sum.inr 0)), X (Sum.inr (Sum.inr 1))] :
@@ -402,6 +407,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
           (X (Sum.inl 0))) =
       Ideal.Quotient.mk (Ideal.span {cuspidalConePoly R}) (X 0) := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_def]
+
 /-- Evaluation of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{Y}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_mk_X_inr_inl
     {R : Type*} [CommRing R] :
@@ -411,6 +417,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
           (X (Sum.inr (Sum.inl ())))) =
       Ideal.Quotient.mk (Ideal.span {cuspidalConePoly R}) (X 1) - 1 := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_def]
+
 /-- Evaluation of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{Z_0}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_mk_X_inr_inr_zero
     {R : Type*} [CommRing R] :
@@ -420,6 +427,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
           (X (Sum.inr (Sum.inr 0)))) =
       Ideal.Quotient.mk (Ideal.span {cuspidalConePoly R}) (X 2) := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_def]
+
 /-- Evaluation of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{Z_1}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_mk_X_inr_inr_one
     {R : Type*} [CommRing R] :
@@ -429,6 +437,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
           (X (Sum.inr (Sum.inr 1)))) =
       Ideal.Quotient.mk (Ideal.span {cuspidalConePoly R}) (X 3) := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_def]
+
 /-- Inverse of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{W_0}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_mk_X_zero
     {R : Type*} [CommRing R] :
@@ -438,6 +447,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
         (Ideal.span {monomialLinearHypersurface (fun _ ↦ 1) (fun _ ↦ 1) (cuspidalCubic R) 0})
         (X (Sum.inl 0)) := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def]
+
 /-- Inverse of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{W_1}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_mk_X_one
     {R : Type*} [CommRing R] :
@@ -447,6 +457,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
         (Ideal.span {monomialLinearHypersurface (fun _ ↦ 1) (fun _ ↦ 1) (cuspidalCubic R) 0})
         (X (Sum.inr (Sum.inl ()))) + 1 := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def]
+
 /-- Inverse of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{W_2}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_mk_X_two
     {R : Type*} [CommRing R] :
@@ -456,6 +467,7 @@ theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def (R : Type*) 
         (Ideal.span {monomialLinearHypersurface (fun _ ↦ 1) (fun _ ↦ 1) (cuspidalCubic R) 0})
         (X (Sum.inr (Sum.inr 0))) := by
   simp [quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_def]
+
 /-- Inverse of `quotientMonomialLinearHypersurfaceCuspidalAlgEquiv` on $\overline{W_3}$. -/
 @[simp, grind =] theorem quotientMonomialLinearHypersurfaceCuspidalAlgEquiv_symm_mk_X_three
     {R : Type*} [CommRing R] :

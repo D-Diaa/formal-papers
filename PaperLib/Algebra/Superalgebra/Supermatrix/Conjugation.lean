@@ -289,10 +289,15 @@ private structure ConjGrassmannTarget (A : Type*) where
   val : A
 
 private instance {A : Type*} [Zero A] : Zero (ConjGrassmannTarget A) := ⟨⟨0⟩⟩
+
 private instance {A : Type*} [One A] : One (ConjGrassmannTarget A) := ⟨⟨1⟩⟩
+
 private instance {A : Type*} [Add A] : Add (ConjGrassmannTarget A) := ⟨fun x y ↦ ⟨x.val + y.val⟩⟩
+
 private instance {A : Type*} [Neg A] : Neg (ConjGrassmannTarget A) := ⟨fun x ↦ ⟨-x.val⟩⟩
+
 private instance {A : Type*} [Sub A] : Sub (ConjGrassmannTarget A) := ⟨fun x y ↦ ⟨x.val - y.val⟩⟩
+
 private instance {A : Type*} [Mul A] : Mul (ConjGrassmannTarget A) := ⟨fun x y ↦ ⟨x.val * y.val⟩⟩
 
 private instance {A : Type*} [Ring A] : Ring (ConjGrassmannTarget A) where
@@ -467,12 +472,15 @@ theorem superTranspose_def {m₁ n₁ m₂ n₂ : Type*} (M : RectSupermatrix �
 @[simp, grind =] theorem superTranspose_P {m₁ n₁ m₂ n₂ : Type*}
     (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.superTranspose.P = M.Pᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_Q {m₁ n₁ m₂ n₂ : Type*}
     (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.superTranspose.Q = M.Rᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_R {m₁ n₁ m₂ n₂ : Type*}
     (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.superTranspose.R = -M.Qᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_S {m₁ n₁ m₂ n₂ : Type*}
     (M : RectSupermatrix 𝒜 m₁ n₁ m₂ n₂) :
     M.superTranspose.S = M.Sᵀ := rfl
@@ -698,10 +706,13 @@ theorem superTranspose_def {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
 
 @[simp, grind =] theorem superTranspose_P {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (superTranspose M).P = M.Pᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_Q {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (superTranspose M).Q = M.Rᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_R {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (superTranspose M).R = -M.Qᵀ := rfl
+
 @[simp, grind =] theorem superTranspose_S {m n : Type*} (M : EvenSupermatrix 𝒜 m n) :
     (superTranspose M).S = M.Sᵀ := rfl
 
@@ -724,12 +735,15 @@ theorem conj_def [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : Type*}
 
 @[simp, grind =] theorem conj_P_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : Type*}
     (M : EvenSupermatrix 𝒜 m n) (i j : m) : ((conj M).P i j : A) = superStar (M.P i j : A) := rfl
+
 @[simp, grind =] theorem conj_Q_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : Type*}
     (M : EvenSupermatrix 𝒜 m n) (i : m) (j : n) :
     ((conj M).Q i j : A) = superStar (M.Q i j : A) := rfl
+
 @[simp, grind =] theorem conj_R_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : Type*}
     (M : EvenSupermatrix 𝒜 m n) (i : n) (j : m) :
     ((conj M).R i j : A) = superStar (M.R i j : A) := rfl
+
 @[simp, grind =] theorem conj_S_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : Type*}
     (M : EvenSupermatrix 𝒜 m n) (i j : n) : ((conj M).S i j : A) = superStar (M.S i j : A) := rfl
 
@@ -746,12 +760,15 @@ theorem superAdjoint_def [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜] {m n : T
 @[simp, grind =] theorem superAdjoint_P_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜]
     {m n : Type*} (M : EvenSupermatrix 𝒜 m n) (i j : m) :
     ((superAdjoint M).P i j : A) = superStar (M.P j i : A) := rfl
+
 @[simp, grind =] theorem superAdjoint_Q_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜]
     {m n : Type*} (M : EvenSupermatrix 𝒜 m n) (i : m) (j : n) :
     ((superAdjoint M).Q i j : A) = superStar (M.R j i : A) := rfl
+
 @[simp, grind =] theorem superAdjoint_R_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜]
     {m n : Type*} (M : EvenSupermatrix 𝒜 m n) (i : n) (j : m) :
     ((superAdjoint M).R i j : A) = -superStar (M.Q j i : A) := rfl
+
 @[simp, grind =] theorem superAdjoint_S_apply [StarRing R₀] [SuperStarAlgebra R₀ A 𝒜]
     {m n : Type*} (M : EvenSupermatrix 𝒜 m n) (i j : n) :
     ((superAdjoint M).S i j : A) = superStar (M.S j i : A) := rfl

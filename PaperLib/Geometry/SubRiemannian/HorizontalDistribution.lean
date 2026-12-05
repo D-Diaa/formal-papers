@@ -59,13 +59,16 @@ every `t ∈ s`. -/
 def IsHorizontalCurveOn (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, mfderivWithin 𝓘(ℝ, ℝ) I γ s t 1 ∈ D (γ t)
+
 /-- Definitional unfolding of `Manifold.IsHorizontalCurveOn`. -/
 lemma isHorizontalCurveOn_def (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) (s : Set ℝ) :
     IsHorizontalCurveOn I D γ s = ∀ t ∈ s, mfderivWithin 𝓘(ℝ, ℝ) I γ s t 1 ∈ D (γ t) := by rfl
+
 /-- Pointwise unfolding equivalence for `Manifold.IsHorizontalCurveOn`. -/
 lemma isHorizontalCurveOn_iff :
     IsHorizontalCurveOn I D γ s ↔ ∀ t ∈ s, mfderivWithin 𝓘(ℝ, ℝ) I γ s t 1 ∈ D (γ t) := by rfl
+
 /-- Characterization of `Manifold.IsHorizontalCurveOn` in terms of `curveVelocityWithin`. -/
 lemma isHorizontalCurveOn_iff_curveVelocityWithin : IsHorizontalCurveOn I D γ s ↔
     ∀ t ∈ s, TauCeti.Manifold.curveVelocityWithin I γ s t ∈ D (γ t) :=
@@ -75,10 +78,12 @@ lemma isHorizontalCurveOn_iff_curveVelocityWithin : IsHorizontalCurveOn I D γ s
 def IsHorizontalCurve (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) : Prop :=
   TauCeti.IsHorizontalMap 𝓘(ℝ, ℝ) D γ
+
 /-- Definitional unfolding of `Manifold.IsHorizontalCurve`. -/
 lemma isHorizontalCurve_def (I : ModelWithCorners ℝ E H)
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (γ : ℝ → M) :
     IsHorizontalCurve I D γ = TauCeti.IsHorizontalMap 𝓘(ℝ, ℝ) D γ := by rfl
+
 /-- Pointwise derivative characterization of `Manifold.IsHorizontalCurve`. -/
 lemma isHorizontalCurve_iff :
     IsHorizontalCurve I D γ ↔ ∀ t, mfderiv 𝓘(ℝ, ℝ) I γ t 1 ∈ D (γ t) := by
@@ -88,6 +93,7 @@ lemma isHorizontalCurve_iff :
   let c : ℝ := v
   have hL : L c = c • L 1 := by simpa only [smul_eq_mul, mul_one] using L.map_smul c (1 : ℝ)
   change L c ∈ D (γ t); exact hL ▸ (D (γ t)).smul_mem c (h t)
+
 /-- Characterization of `Manifold.IsHorizontalCurve` in terms of `curveVelocity`. -/
 lemma isHorizontalCurve_iff_curveVelocity :
     IsHorizontalCurve I D γ ↔ ∀ t, TauCeti.Manifold.curveVelocity I γ t ∈ D (γ t) :=
@@ -98,16 +104,20 @@ lemma isHorizontalCurve_iff_curveVelocity :
 @[simp] lemma isHorizontalCurveOn_univ_iff :
     IsHorizontalCurveOn I D γ univ ↔ IsHorizontalCurve I D γ := by
   simp [isHorizontalCurveOn_iff_curveVelocityWithin, isHorizontalCurve_iff_curveVelocity]
+
 /-- Every constant curve is horizontal on any subset `s ⊆ ℝ`. -/
 @[simp] lemma isHorizontalCurveOn_const (x : M) (s : Set ℝ) :
     IsHorizontalCurveOn I D (fun _ ↦ x) s := isHorizontalCurveOn_iff_curveVelocityWithin.mpr
   fun _ _ ↦ by rw [TauCeti.Manifold.curveVelocityWithin_const]; exact (D x).zero_mem
+
 /-- Every constant curve is globally horizontal. -/
 @[simp] lemma isHorizontalCurve_const (x : M) : IsHorizontalCurve I D (fun _ ↦ x) :=
   isHorizontalCurveOn_univ_iff.mp (isHorizontalCurveOn_const x univ)
+
 /-- Every curve is horizontal on any subset `s ⊆ ℝ` for the full tangent distribution `⊤`. -/
 @[simp] lemma isHorizontalCurveOn_top (γ : ℝ → M) (s : Set ℝ) :
     IsHorizontalCurveOn I (fun _ ↦ ⊤) γ s := fun _ _ ↦ trivial
+
 /-- Every curve is globally horizontal for the full tangent distribution `⊤`. -/
 @[simp] lemma isHorizontalCurve_top (γ : ℝ → M) : IsHorizontalCurve I (fun _ ↦ ⊤) γ :=
   isHorizontalCurveOn_univ_iff.mp (isHorizontalCurveOn_top γ univ)
@@ -115,15 +125,18 @@ lemma isHorizontalCurve_iff_curveVelocity :
 /-- Monotonicity of `Manifold.IsHorizontalCurveOn` under enlarging the tangent distribution. -/
 lemma IsHorizontalCurveOn.mono (hγ : IsHorizontalCurveOn I D γ s) (hDD' : ∀ x, D x ≤ D' x) :
     IsHorizontalCurveOn I D' γ s := fun t ht ↦ hDD' (γ t) (hγ t ht)
+
 /-- Monotonicity of `Manifold.IsHorizontalCurve` under enlarging the tangent distribution. -/
 lemma IsHorizontalCurve.mono (hγ : IsHorizontalCurve I D γ) (hDD' : ∀ x, D x ≤ D' x) :
     IsHorizontalCurve I D' γ := TauCeti.IsHorizontalMap.mono hγ hDD'
+
 /-- A globally horizontal curve is horizontal on every open subset `s ⊆ ℝ`. -/
 lemma IsHorizontalCurve.isHorizontalCurveOn_of_isOpen (hγ : IsHorizontalCurve I D γ)
     (hs : IsOpen s) : IsHorizontalCurveOn I D γ s :=
   isHorizontalCurveOn_iff_curveVelocityWithin.mpr fun t ht ↦ by
     rw [TauCeti.Manifold.curveVelocityWithin_of_mem_nhds (hs.mem_nhds ht)]
     exact isHorizontalCurve_iff_curveVelocity.mp hγ t
+
 /-- A globally differentiable, globally horizontal curve is horizontal on every subset `s ⊆ ℝ`. -/
 lemma IsHorizontalCurve.isHorizontalCurveOn (hγ : IsHorizontalCurve I D γ)
     (hd : MDifferentiable 𝓘(ℝ, ℝ) I γ) (s : Set ℝ) : IsHorizontalCurveOn I D γ s :=
@@ -134,6 +147,7 @@ lemma IsHorizontalCurve.isHorizontalCurveOn (hγ : IsHorizontalCurve I D γ)
       exact isHorizontalCurve_iff_curveVelocity.mp hγ t
     · rw [TauCeti.Manifold.curveVelocityWithin_eq_zero_of_not_uniqueDiffWithinAt hu]
       exact (D (γ t)).zero_mem
+
 /-- Reparametrizing a differentiable horizontal curve on `s` by a differentiable map `φ : u → s`
 preserves horizontality. -/
 lemma IsHorizontalCurveOn.comp {φ : ℝ → ℝ} (hγ : IsHorizontalCurveOn I D γ s)
@@ -147,12 +161,14 @@ lemma IsHorizontalCurveOn.comp {φ : ℝ → ℝ} (hγ : IsHorizontalCurveOn I D
         (isHorizontalCurveOn_iff_curveVelocityWithin.mp hγ (φ t) (hmaps ht))
     · rw [TauCeti.Manifold.curveVelocityWithin_eq_zero_of_not_uniqueDiffWithinAt hu]
       exact (D (γ (φ t))).zero_mem
+
 /-- Composing a differentiable horizontal curve on `s` with a globally differentiable map
 `φ : ℝ → s` yields a globally horizontal curve. -/
 lemma IsHorizontalCurveOn.comp_isHorizontalCurve {φ : ℝ → ℝ}
     (hγ : IsHorizontalCurveOn I D γ s) (hd : MDifferentiableOn 𝓘(ℝ, ℝ) I γ s)
     (hφ : Differentiable ℝ φ) (hmaps : ∀ t, φ t ∈ s) : IsHorizontalCurve I D (γ ∘ φ) :=
   isHorizontalCurveOn_univ_iff.mp (hγ.comp hd hφ.differentiableOn fun t _ ↦ hmaps t)
+
 private lemma curveVelocityWithin_mem_of_eventuallyEq {γ δ : ℝ → M} {t : ℝ}
     (hev : γ =ᶠ[𝓝[s] t] δ) (ht : γ t = δ t)
     (hδ : TauCeti.Manifold.curveVelocityWithin I δ s t ∈ D (δ t)) :
@@ -164,6 +180,7 @@ private lemma curveVelocityWithin_mem_of_eventuallyEq {γ δ : ℝ → M} {t : �
       p = Bundle.TotalSpace.mk' E (δ t) (TauCeti.Manifold.curveVelocityWithin I δ s t) →
       p.2 ∈ D p.proj := by rintro _ rfl; exact hδ
   exact hmem _ hlift
+
 /-- Congruence of `Manifold.IsHorizontalCurveOn` for curves agreeing on `s`. -/
 lemma IsHorizontalCurveOn.congr {γ' : ℝ → M} (hγ : IsHorizontalCurveOn I D γ s)
     (heq : EqOn γ' γ s) : IsHorizontalCurveOn I D γ' s :=
@@ -171,12 +188,14 @@ lemma IsHorizontalCurveOn.congr {γ' : ℝ → M} (hγ : IsHorizontalCurveOn I D
     curveVelocityWithin_mem_of_eventuallyEq
       (eventuallyEq_nhdsWithin_iff.mpr (Eventually.of_forall heq)) (heq ht)
       (isHorizontalCurveOn_iff_curveVelocityWithin.mp hγ t ht)
+
 private lemma curveVelocity_mem_of_eventuallyEq {γ δ : ℝ → M} {t : ℝ} (hev : γ =ᶠ[𝓝 t] δ)
     (hδ : TauCeti.Manifold.curveVelocity I δ t ∈ D (δ t)) :
     TauCeti.Manifold.curveVelocity I γ t ∈ D (γ t) := by
   rw [← TauCeti.Manifold.curveVelocityWithin_univ] at hδ ⊢
   exact curveVelocityWithin_mem_of_eventuallyEq (hev.filter_mono nhdsWithin_le_nhds)
     hev.eq_of_nhds hδ
+
 private lemma isHorizontalCurve_piecewise_scale {α β : ℝ → M} {x : M}
     (hα : MDifferentiable 𝓘(ℝ, ℝ) I α) (hβ : MDifferentiable 𝓘(ℝ, ℝ) I β)
     (hαhor : IsHorizontalCurve I D α) (hβhor : IsHorizontalCurve I D β)
@@ -241,6 +260,7 @@ theorem exists_contMDiff_isHorizontalCurve_pathELength_eq {n : ℕ∞} {γ : ℝ
   simpa [hf_0, hf_1] using pathELength_comp_of_monotoneOn (f := f) zero_le_one
     ((Real.smoothTransition.monotone.comp fun s t hst ↦ by linarith).monotoneOn _)
     (hf_s (m := 1).differentiable one_ne_zero).differentiableOn (by simpa [hf_0, hf_1] using hdiff)
+
 /-- Smooth endpoint flattening on `[a, b]` (`a ≤ b`, `n ≠ 0`) onto `[0, 1]`, preserving endpoints,
 horizontality, `pathELength`, and image containment. -/
 theorem exists_contMDiff_isHorizontalCurve_pathELength_eq_of_le {n : ℕ∞} {γ : ℝ → M}
@@ -266,6 +286,7 @@ theorem exists_contMDiff_isHorizontalCurve_pathELength_eq_of_le {n : ℕ∞} {γ
   rw [hlen, ← hf₀, ← hf₁]
   exact pathELength_comp_of_monotoneOn zero_le_one ((AffineMap.lineMap_mono hab).monotoneOn _)
     hf_d (by simpa [hf₀, hf₁] using hdiff)
+
 /-- Smooth horizontal concatenation of two horizontal `Cⁿ` curves (`n ≠ 0`, `γ₁ 1 = γ₂ 0`),
 producing a globally `Cⁿ`, globally horizontal curve of length `pathELength γ₁ + pathELength γ₂`. -/
 theorem exists_contMDiff_isHorizontalCurve_pathELength_eq_add {n : ℕ∞} {γ₁ γ₂ : ℝ → M}
@@ -330,12 +351,14 @@ over `C¹` curves `γ` on `[0, 1]` horizontal for `D` joining `x` to `y`. -/
 def carnotCaratheodoryEDist (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x y : M) : ℝ≥0∞ :=
   ⨅ (γ : ℝ → M) (_ : γ 0 = x) (_ : γ 1 = y) (_ : CMDiff[Icc 0 1] 1 γ)
     (_ : IsHorizontalCurveOn I D γ (Icc 0 1)), pathELength I γ 0 1
+
 variable (I) in
 /-- Definitional unfolding of `Manifold.carnotCaratheodoryEDist`. -/
 lemma carnotCaratheodoryEDist_def (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x y : M) :
     carnotCaratheodoryEDist I D x y =
       ⨅ (γ : ℝ → M) (_ : γ 0 = x) (_ : γ 1 = y) (_ : CMDiff[Icc 0 1] 1 γ)
         (_ : IsHorizontalCurveOn I D γ (Icc 0 1)), pathELength I γ 0 1 := by rfl
+
 /-- Lower-bound criterion for `Manifold.carnotCaratheodoryEDist` from a uniform lower bound on
 horizontal `C¹` path lengths. -/
 lemma le_carnotCaratheodoryEDist_of_forall_le_pathELength {c : ℝ≥0∞}
@@ -344,6 +367,7 @@ lemma le_carnotCaratheodoryEDist_of_forall_le_pathELength {c : ℝ≥0∞}
     c ≤ carnotCaratheodoryEDist I D x y := by
   rw [carnotCaratheodoryEDist_def]
   exact le_iInf fun γ ↦ le_iInf fun h0 ↦ le_iInf fun h1 ↦ le_iInf fun hγ ↦ le_iInf (h γ h0 h1 hγ)
+
 /-- Extracts a horizontal `C¹` curve on `[0, 1]` of length `< r` from
 `carnotCaratheodoryEDist I D x y < r`. -/
 lemma exists_lt_of_carnotCaratheodoryEDist_lt {r : ℝ≥0∞}
@@ -358,6 +382,7 @@ theorem carnotCaratheodoryEDist_mono (hDD' : ∀ z, D z ≤ D' z) (x y : M) :
     rw [carnotCaratheodoryEDist_def]
     exact iInf_le_of_le γ <| iInf_le_of_le h0 <| iInf_le_of_le h1 <| iInf_le_of_le hγ <|
       iInf_le _ (hhor.mono hDD')
+
 /-- Two points at finite Carnot–Carathéodory extended distance are joined by a continuous path. -/
 theorem joined_of_carnotCaratheodoryEDist_lt_top (h : carnotCaratheodoryEDist I D x y < ⊤) :
     Joined x y := by
@@ -380,6 +405,7 @@ theorem carnotCaratheodoryEDist_le_pathELength {γ : ℝ → M} {a b : ℝ}
   exact iInf_le_of_le η <| iInf_le_of_le (hη₀.trans ha) <| iInf_le_of_le (hη₁.trans hb) <|
     iInf_le_of_le hη.contMDiffOn <|
       iInf_le _ (hηhor.isHorizontalCurveOn (hη.mdifferentiable one_ne_zero) (Icc 0 1))
+
 /-- Global smooth horizontal witness extraction from `carnotCaratheodoryEDist I D x y < r`. -/
 theorem exists_isHorizontalCurve_lt_of_carnotCaratheodoryEDist_lt {r : ℝ≥0∞}
     (hr : carnotCaratheodoryEDist I D x y < r) :
@@ -389,11 +415,13 @@ theorem exists_isHorizontalCurve_lt_of_carnotCaratheodoryEDist_lt {r : ℝ≥0�
   obtain ⟨η, hη, hηhor, hη₀, hη₁, hηlen, hconst₀, hconst₁, -⟩ :=
     exists_contMDiff_isHorizontalCurve_pathELength_eq (n := 1) hγ hhor one_ne_zero
   exact ⟨η, hη₀.trans h0, hη₁.trans h1, hη, hηhor, hηlen.trans_lt hlen, h0 ▸ hconst₀, h1 ▸ hconst₁⟩
+
 /-- The Carnot–Carathéodory extended distance from any point to itself vanishes. -/
 @[simp] theorem carnotCaratheodoryEDist_self (x : M) : carnotCaratheodoryEDist I D x x = 0 :=
   le_antisymm ((carnotCaratheodoryEDist_le_pathELength (γ := fun _ ↦ x) (a := 0) (b := 0)
     contMDiffOn_const (isHorizontalCurveOn_const x (Icc 0 0)) rfl rfl le_rfl).trans_eq
     pathELength_self) bot_le
+
 /-- Symmetry of the Carnot–Carathéodory extended distance. -/
 theorem carnotCaratheodoryEDist_comm (x y : M) :
     carnotCaratheodoryEDist I D x y = carnotCaratheodoryEDist I D y x := by
@@ -412,6 +440,7 @@ theorem carnotCaratheodoryEDist_comm (x y : M) :
     simpa [φ] using pathELength_comp_of_antitoneOn zero_le_one
       (fun s _ t _ hst ↦ by dsimp [φ]; linarith) hφd (by simpa [φ] using hdiff)
   exact hlen_eq.trans_lt hlen
+
 /-- Triangle inequality for the Carnot–Carathéodory extended distance. -/
 theorem carnotCaratheodoryEDist_triangle (x y z : M) :
     carnotCaratheodoryEDist I D x z ≤
@@ -427,6 +456,7 @@ theorem carnotCaratheodoryEDist_triangle (x y z : M) :
     (hηhor.isHorizontalCurveOn (hη.mdifferentiable one_ne_zero) (Icc 0 1))
     (hη0.trans h₁0) (hη1.trans h₂1) zero_le_one).trans_lt
     (hηlen.trans_lt ((ENNReal.add_lt_add hlen₁ hlen₂).trans huv))
+
 /-- For the full tangent distribution `fun _ ↦ ⊤`, `carnotCaratheodoryEDist = riemannianEDist`. -/
 @[simp] theorem carnotCaratheodoryEDist_top (x y : M) :
     carnotCaratheodoryEDist I (fun _ ↦ ⊤) x y = riemannianEDist I x y := by
@@ -436,6 +466,7 @@ theorem carnotCaratheodoryEDist_triangle (x y z : M) :
   obtain ⟨γ, h0, h1, hγ, hlen⟩ := exists_lt_of_riemannianEDist_lt hr
   exact (carnotCaratheodoryEDist_le_pathELength hγ (isHorizontalCurveOn_top γ (Icc 0 1))
     h0 h1 zero_le_one).trans_lt hlen
+
 /-- Every Carnot–Carathéodory extended distance dominates `Manifold.riemannianEDist`. -/
 theorem riemannianEDist_le_carnotCaratheodoryEDist (x y : M) :
     riemannianEDist I x y ≤ carnotCaratheodoryEDist I D x y :=
@@ -447,6 +478,7 @@ theorem edist_le_carnotCaratheodoryEDist {N : Type*} [PseudoEMetricSpace N] [Cha
     (D : ∀ x : N, Submodule ℝ (TangentSpace I x)) (x y : N) :
     edist x y ≤ carnotCaratheodoryEDist I D x y :=
   IsRiemannianManifold.out (I := I) x y ▸ riemannianEDist_le_carnotCaratheodoryEDist x y
+
 /-- On a separated Riemannian manifold, `carnotCaratheodoryEDist I D x y = 0 ↔ x = y`. -/
 @[simp] theorem carnotCaratheodoryEDist_eq_zero_iff {N : Type*} [EMetricSpace N] [ChartedSpace H N]
     [Bundle.RiemannianBundle (fun x : N ↦ TangentSpace I x)] [IsRiemannianManifold I N]
@@ -474,20 +506,27 @@ variable {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [Charte
   {D : ∀ x : M, Submodule ℝ (TangentSpace I x)}
 /-- Left-inverse simplification for `WithCarnotCaratheodory.ofCC` and `toCC`. -/
 @[simp] lemma ofCC_toCC (x : M) : (toCC x : WithCarnotCaratheodory I M D).ofCC = x := rfl
+
 /-- Right-inverse simplification for `WithCarnotCaratheodory.toCC` and `ofCC`. -/
 @[simp] lemma toCC_ofCC (x : WithCarnotCaratheodory I M D) : toCC x.ofCC = x := rfl
+
 variable (I M D) in
 /-- Canonical equivalence between `WithCarnotCaratheodory I M D` and `M`. -/
 def equiv : WithCarnotCaratheodory I M D ≃ M := ⟨ofCC, toCC, toCC_ofCC, ofCC_toCC⟩
+
 /-- Forward evaluation of `WithCarnotCaratheodory.equiv`. -/
 @[simp] lemma equiv_apply (x : WithCarnotCaratheodory I M D) : equiv I M D x = x.ofCC := by rfl
+
 /-- Inverse evaluation of `WithCarnotCaratheodory.equiv`. -/
 @[simp] lemma equiv_symm_apply (x : M) : (equiv I M D).symm x = toCC x := by rfl
+
 /-- `WithCarnotCaratheodory I M D` inherits `Inhabited` from `M`. -/
 instance instInhabited [Inhabited M] : Inhabited (WithCarnotCaratheodory I M D) := ⟨toCC default⟩
+
 /-- `WithCarnotCaratheodory I M D` inherits `Nonempty` from `M`. -/
 instance instNonempty [Nonempty M] : Nonempty (WithCarnotCaratheodory I M D) :=
   Nonempty.map toCC ‹Nonempty M›
+
 /-- `WithCarnotCaratheodory I M D` inherits `Nontrivial` from `M`. -/
 instance instNontrivial [Nontrivial M] : Nontrivial (WithCarnotCaratheodory I M D) :=
   (equiv I M D).nontrivial
@@ -503,13 +542,16 @@ instance instPseudoEMetricSpace : PseudoEMetricSpace (WithCarnotCaratheodory I M
     (fun x ↦ carnotCaratheodoryEDist_self x.ofCC)
     (fun x y ↦ carnotCaratheodoryEDist_comm x.ofCC y.ofCC)
     (fun x y z ↦ carnotCaratheodoryEDist_triangle x.ofCC y.ofCC z.ofCC)
+
 /-- Extended distance on `WithCarnotCaratheodory I M D` equals `carnotCaratheodoryEDist`. -/
 @[simp, grind =] lemma edist_eq (x y : WithCarnotCaratheodory I M D) :
     edist x y = carnotCaratheodoryEDist I D x.ofCC y.ofCC := by rfl
+
 /-- Extended distance between `toCC x` and `toCC y` in `WithCarnotCaratheodory I M D`. -/
 @[grind =] lemma edist_toCC (x y : M) :
     edist (toCC x : WithCarnotCaratheodory I M D) (toCC y) =
       carnotCaratheodoryEDist I D x y := by rfl
+
 /-- If `γ : ℝ → M` is `C¹` and horizontal on `[0, 1]` with `pathELength I γ 0 1 ≠ ⊤`, then the
 lifted curve `toCC ∘ γ` is continuous on `[0, 1]` for the Carnot–Carathéodory topology. -/
 theorem continuousOn_toCC_comp_of_pathELength_ne_top {γ : ℝ → M}
@@ -558,14 +600,17 @@ instance instEMetricSpace : EMetricSpace (WithCarnotCaratheodory I N D) :=
   { instPseudoEMetricSpace with
     eq_of_edist_eq_zero := fun h ↦ WithCarnotCaratheodory.ext
       ((carnotCaratheodoryEDist_eq_zero_iff D).mp h) }
+
 /-- The forgetful map `ofCC : WithCarnotCaratheodory I N D → N` is `1`-Lipschitz. -/
 theorem lipschitzWith_one_ofCC :
     LipschitzWith 1 (ofCC : WithCarnotCaratheodory I N D → N) := fun x y ↦ by
   simpa only [ENNReal.coe_one, one_mul, edist_eq] using
     edist_le_carnotCaratheodoryEDist D x.ofCC y.ofCC
+
 /-- The Carnot–Carathéodory topology on `WithCarnotCaratheodory I N D` refines that of `N`. -/
 theorem continuous_ofCC : Continuous (ofCC : WithCarnotCaratheodory I N D → N) :=
   lipschitzWith_one_ofCC.continuous
+
 /-- Genuine `MetricSpace` on `WithCarnotCaratheodory I N D` when `carnotCaratheodoryEDist ≠ ⊤`. -/
 @[reducible] def metricSpaceOfNeTop (hfin : ∀ x y : N, carnotCaratheodoryEDist I D x y ≠ ⊤) :
     MetricSpace (WithCarnotCaratheodory I N D) :=
@@ -622,6 +667,7 @@ end WithCarnotCaratheodory
     (hfin : ∀ x y : M, carnotCaratheodoryEDist I D x y ≠ ⊤) :
     PseudoMetricSpace (WithCarnotCaratheodory I M D) :=
   PseudoEMetricSpace.toPseudoMetricSpace fun x y ↦ hfin x.ofCC y.ofCC
+
 /-- Length-space structure on `WithCarnotCaratheodory I M D` when `carnotCaratheodoryEDist ≠ ⊤`. -/
 theorem WithCarnotCaratheodory.isLengthSpace_of_ne_top
     (hfin : ∀ x y : M, carnotCaratheodoryEDist I D x y ≠ ⊤) :
@@ -641,17 +687,21 @@ variable (I) in
 /-- The extended kinetic energy `∫⁻ t in Icc a b, ‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ ^ 2` of a curve
 `γ : ℝ → M` on `[a, b]`. -/
 def pathEEnergy (γ : ℝ → M) (a b : ℝ) : ℝ≥0∞ := ∫⁻ t in Icc a b, ‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ ^ 2
+
 variable (I) in
 /-- Definitional unfolding of `Manifold.pathEEnergy`. -/
 lemma pathEEnergy_def (γ : ℝ → M) (a b : ℝ) :
     pathEEnergy I γ a b = ∫⁻ t in Icc a b, ‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ ^ 2 := by rfl
+
 /-- `Manifold.pathEEnergy` computed over the open interval `Ioo a b`. -/
 lemma pathEEnergy_eq_lintegral_mfderiv_Ioo {γ : ℝ → M} {a b : ℝ} :
     pathEEnergy I γ a b = ∫⁻ t in Ioo a b, ‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ ^ 2 := by
   rw [pathEEnergy_def, restrict_Ioo_eq_restrict_Icc]
+
 /-- Path energy over a degenerate interval `[a, a]` vanishes. -/
 @[simp] lemma pathEEnergy_self (γ : ℝ → M) (a : ℝ) : pathEEnergy I γ a a = 0 := by
   simp [pathEEnergy]
+
 /-- Interval additivity of `Manifold.pathEEnergy` for `a ≤ b ≤ c`. -/
 lemma pathEEnergy_add {γ : ℝ → M} {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
     pathEEnergy I γ a b + pathEEnergy I γ b c = pathEEnergy I γ a c := by
@@ -659,18 +709,21 @@ lemma pathEEnergy_add {γ : ℝ → M} {a b c : ℝ} (hab : a ≤ b) (hbc : b �
   rw [pathEEnergy, (Icc_union_Ioc_eq_Icc hab hbc).symm, lintegral_union measurableSet_Ioc]; swap
   · exact disjoint_iff_forall_ne.mpr fun s hs t ht ↦ (hs.2.trans_lt ht.1).ne
   simp [restrict_Ioc_eq_restrict_Icc, pathEEnergy]
+
 variable (I) in
 /-- The sub-Riemannian extended energy `E_SR^D(x, y) ∈ ℝ≥0∞` between `x` and `y`: the infimum of
 `pathEEnergy I γ 0 1` over all horizontal `C¹` curves `γ` on `[0, 1]` joining `x` to `y`. -/
 def subRiemannianEEnergy (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x y : M) : ℝ≥0∞ :=
   ⨅ (γ : ℝ → M) (_ : γ 0 = x) (_ : γ 1 = y) (_ : CMDiff[Icc 0 1] 1 γ)
     (_ : IsHorizontalCurveOn I D γ (Icc 0 1)), pathEEnergy I γ 0 1
+
 variable (I) in
 /-- Definitional unfolding of `Manifold.subRiemannianEEnergy`. -/
 lemma subRiemannianEEnergy_def (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x y : M) :
     subRiemannianEEnergy I D x y =
       ⨅ (γ : ℝ → M) (_ : γ 0 = x) (_ : γ 1 = y) (_ : CMDiff[Icc 0 1] 1 γ)
         (_ : IsHorizontalCurveOn I D γ (Icc 0 1)), pathEEnergy I γ 0 1 := by rfl
+
 /-- Upper bound on `Manifold.subRiemannianEEnergy` from any horizontal `C¹` curve on `[0, 1]`. -/
 lemma subRiemannianEEnergy_le_pathEEnergy {D : ∀ x : M, Submodule ℝ (TangentSpace I x)}
     {γ : ℝ → M} {x y : M} (h0 : γ 0 = x) (h1 : γ 1 = y)
@@ -679,6 +732,7 @@ lemma subRiemannianEEnergy_le_pathEEnergy {D : ∀ x : M, Submodule ℝ (Tangent
   rw [subRiemannianEEnergy_def]
   exact iInf_le_of_le γ <| iInf_le_of_le h0 <| iInf_le_of_le h1 <| iInf_le_of_le hγ <|
     iInf_le _ hhor
+
 /-- The sub-Riemannian extended energy from any point to itself vanishes. -/
 @[simp] lemma subRiemannianEEnergy_self [∀ x : M, ENormSMulClass ℝ (TangentSpace I x)]
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x : M) :
@@ -689,6 +743,7 @@ lemma subRiemannianEEnergy_le_pathEEnergy {D : ∀ x : M, Submodule ℝ (Tangent
   have hz : ∀ t : ℝ, ‖mfderiv 𝓘(ℝ, ℝ) I (fun _ : ℝ ↦ x) t 1‖ₑ ^ 2 = 0 := fun t ↦ by
     rw [mfderiv_const, zero_apply, ← zero_smul ℝ (0 : TangentSpace I x), eNorm_smul]; simp
   rw [pathEEnergy_def]; simp_rw [hz]; simp
+
 /-- **Cauchy–Schwarz length–energy inequality.** For every curve `γ : ℝ → M` and `a ≤ b`,
 `(pathELength I γ a b) ^ 2 ≤ ENNReal.ofReal (b - a) * pathEEnergy I γ a b`. -/
 theorem pathELength_sq_le_mul_pathEEnergy (γ : ℝ → M) {a b : ℝ} (hab : a ≤ b) :
@@ -724,6 +779,7 @@ theorem pathELength_sq_le_mul_pathEEnergy (γ : ℝ → M) {a b : ℝ} (hab : a 
   have hid : 2 * ((l : ℝ) / τ) * l - ((l : ℝ) / τ) ^ 2 * τ = (l : ℝ) ^ 2 / τ := by field_simp; ring
   have h1 : (l : ℝ) ^ 2 / τ ≤ e := by linarith
   norm_cast; exact_mod_cast (mul_comm (e : ℝ) τ ▸ (div_le_iff₀ hτ).mp h1)
+
 /-- Constant-speed equality in Cauchy–Schwarz when `‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ = c` on `Ioo a b`. -/
 theorem pathELength_sq_eq_mul_pathEEnergy_of_const_speed {γ : ℝ → M} {a b : ℝ} {c : ℝ≥0}
     (hc : ∀ t ∈ Ioo a b, ‖mfderiv 𝓘(ℝ, ℝ) I γ t 1‖ₑ = c) :
@@ -734,6 +790,7 @@ theorem pathELength_sq_eq_mul_pathEEnergy_of_const_speed {γ : ℝ → M} {a b :
   rw [hL, pathEEnergy_eq_lintegral_mfderiv_Ioo,
     setLIntegral_congr_fun measurableSet_Ioo (fun t ht ↦ by rw [hc t ht]),
     setLIntegral_const, Real.volume_Ioo]; ring
+
 /-- Sub-Riemannian inequality `carnotCaratheodoryEDist ^ 2 ≤ subRiemannianEEnergy`. -/
 theorem carnotCaratheodoryEDist_sq_le_subRiemannianEEnergy
     (D : ∀ x : M, Submodule ℝ (TangentSpace I x)) (x y : M) :
@@ -766,6 +823,7 @@ theorem sub_mem_of_isHorizontalCurve {γ : ℝ → M} (hhor : IsHorizontalCurve 
       hp.mdifferentiableOn isOpen_univ hW (fun z _ ↦ hDp z) (mem_univ t) (mem_univ (γ t))).mono
       fun _ hs ↦ (Submodule.Quotient.eq W).2 hs
   exact (Submodule.Quotient.eq W).1 (hlc.apply_eq_of_preconnectedSpace b a)
+
 /-- If `p : M → V` is everywhere differentiable and sends `D` into a closed subspace `W ⊆ V`, then
 `carnotCaratheodoryEDist I D x y < ⊤` forces `p y - p x ∈ W`. -/
 theorem sub_mem_of_carnotCaratheodoryEDist_lt_top
@@ -782,14 +840,17 @@ section PlaneWitness
 def planeHorizontalDist (x : EuclideanSpace ℝ (Fin 2)) :
     Submodule ℝ (TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x) :=
   Submodule.span ℝ {(NormedSpace.fromTangentSpace x).symm (EuclideanSpace.single 0 1)}
+
 /-- Definitional unfolding of `Manifold.planeHorizontalDist`. -/
 lemma planeHorizontalDist_def :
     planeHorizontalDist = fun x : EuclideanSpace ℝ (Fin 2) ↦
       Submodule.span ℝ {(NormedSpace.fromTangentSpace x).symm (EuclideanSpace.single 0 1)} := by rfl
+
 /-- Pointwise evaluation of `Manifold.planeHorizontalDist`. -/
 @[simp, grind =] lemma planeHorizontalDist_apply (x : EuclideanSpace ℝ (Fin 2)) :
     planeHorizontalDist x =
       Submodule.span ℝ {(NormedSpace.fromTangentSpace x).symm (EuclideanSpace.single 0 1)} := by rfl
+
 /-- Coordinate characterization of membership in `Manifold.planeHorizontalDist`. -/
 lemma mem_planeHorizontalDist_iff {x : EuclideanSpace ℝ (Fin 2)}
     {v : TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) x} :
@@ -799,9 +860,11 @@ lemma mem_planeHorizontalDist_iff {x : EuclideanSpace ℝ (Fin 2)}
   apply (NormedSpace.fromTangentSpace x).injective
   simp only [map_smul, ContinuousLinearEquiv.apply_symm_apply]
   ext i; fin_cases i <;> simp [hv]
+
 private lemma mem_planeHorizontalDist_of_vec {x v : EuclideanSpace ℝ (Fin 2)} :
     (NormedSpace.fromTangentSpace x).symm v ∈ planeHorizontalDist x ↔ v 1 = 0 := by
   rw [mem_planeHorizontalDist_iff, ContinuousLinearEquiv.apply_symm_apply]
+
 /-- Exact Carnot–Carathéodory distance on `EuclideanSpace ℝ (Fin 2)` for `planeHorizontalDist`:
 `‖x 0 - y 0‖ₑ` when `x 1 = y 1` and `⊤` otherwise. -/
 theorem carnotCaratheodoryEDist_planeHorizontalDist (x y : EuclideanSpace ℝ (Fin 2)) :
@@ -849,6 +912,7 @@ theorem carnotCaratheodoryEDist_planeHorizontalDist (x y : EuclideanSpace ℝ (F
       exact mem_planeHorizontalDist_iff.mp hv
     have hmem := sub_mem_of_carnotCaratheodoryEDist_lt_top hp isClosed_singleton hDp hlt
     rw [Submodule.mem_bot, sub_eq_zero] at hmem; exact hmem.symm
+
 private lemma isHorizontalCurve_plane_line (i : Fin 2) :
     IsHorizontalCurve 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) planeHorizontalDist
       (fun t : ℝ ↦ t • EuclideanSpace.single i (1 : ℝ)) ↔
@@ -866,6 +930,7 @@ private lemma isHorizontalCurve_plane_line (i : Fin 2) :
       mem_planeHorizontalDist_of_vec, hd.deriv]
   exact isHorizontalCurve_iff_curveVelocity.trans
     ⟨fun h ↦ (hpt 0).mp (h 0), fun h t ↦ (hpt t).mpr h⟩
+
 /-- Non-vacuity witness: the curve `t ↦ (t, 0)` in `EuclideanSpace ℝ (Fin 2)` is globally
 horizontal for `planeHorizontalDist`, whereas the vertical curve `t ↦ (0, t)` is not horizontal. -/
 theorem isHorizontalCurve_planeHorizontalDist_witness :
@@ -891,6 +956,7 @@ theorem mem_leaf_of_carnotCaratheodoryEDist_lt_top {x y : M}
   obtain ⟨η, h0, h1, hη, hhor, -⟩ :=
     Manifold.exists_isHorizontalCurve_lt_of_carnotCaratheodoryEDist_lt h
   exact (h0 ▸ F.range_subset_leaf_of_isHorizontalMap hhor hη 0) ⟨1, h1⟩
+
 /-- Leaf obstruction: `y ∉ F.leaf x → carnotCaratheodoryEDist I F.distribution x y = ⊤`. -/
 theorem carnotCaratheodoryEDist_eq_top_of_notMem_leaf {x y : M} (h : y ∉ F.leaf x) :
     Manifold.carnotCaratheodoryEDist I F.distribution x y = ⊤ :=

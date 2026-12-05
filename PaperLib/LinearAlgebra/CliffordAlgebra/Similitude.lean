@@ -96,14 +96,17 @@ def evenSimilitudeHom {f : M₁ →ₗ[R] M₂} {u : Rˣ}
 /-- Canonical $R$-algebra map $\mathrm{Cl}_0(f, u)$ induced by a similitude $(f, u)$. -/
 def evenMapOfSimilitude {f : M₁ →ₗ[R] M₂} {u : Rˣ} (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f) :
     even Q₁ →ₐ[R] even Q₂ := even.lift Q₁ (evenSimilitudeHom hf)
+
 /-- Definitional unfolding of `evenMapOfSimilitude` via `even.lift`. -/
 lemma evenMapOfSimilitude_def {f : M₁ →ₗ[R] M₂} {u : Rˣ} (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f) :
     evenMapOfSimilitude hf = even.lift Q₁ (evenSimilitudeHom hf) := rfl
+
 /-- Action of `evenMapOfSimilitude` on bilinear generators $\iota^{(0)}_{Q_1}(x, y)$. -/
 @[simp, grind =] theorem evenMapOfSimilitude_ι {f : M₁ →ₗ[R] M₂} {u : Rˣ}
     (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f) (x y : M₁) :
     evenMapOfSimilitude hf ((even.ι Q₁).bilin x y) = (↑u⁻¹ : R) • (even.ι Q₂).bilin (f x) (f y) :=
   even.lift_ι Q₁ (evenSimilitudeHom hf) x y
+
 /-- Uniqueness of `evenMapOfSimilitude` by its action on bilinear generators. -/
 theorem eq_evenMapOfSimilitude {f : M₁ →ₗ[R] M₂} {u : Rˣ} (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f)
     {φ : even Q₁ →ₐ[R] even Q₂}
@@ -111,10 +114,12 @@ theorem eq_evenMapOfSimilitude {f : M₁ →ₗ[R] M₂} {u : Rˣ} (hf : Q₁.Is
     φ = evenMapOfSimilitude hf :=
   even.algHom_ext Q₁ <| EvenHom.ext <| LinearMap.ext₂ fun x y ↦
     (hφ x y).trans (evenMapOfSimilitude_ι hf x y).symm
+
 /-- The identity similitude $(\mathrm{id}_M, 1)$ induces $\mathrm{id}_{\mathrm{Cl}_0(M, Q)}$. -/
 @[simp] theorem evenMapOfSimilitude_id (Q : QuadraticForm R M) :
     evenMapOfSimilitude (u := 1) (IsSimilitudeWith.id Q) = AlgHom.id R (even Q) :=
   (eq_evenMapOfSimilitude (u := 1) (IsSimilitudeWith.id Q) fun x y ↦ by simp).symm
+
 /-- Composition $\mathrm{Cl}_0(g \circ f, v u) = \mathrm{Cl}_0(g, v) \circ \mathrm{Cl}_0(f, u)$. -/
 theorem evenMapOfSimilitude_comp {f : M₁ →ₗ[R] M₂} {g : M₂ →ₗ[R] M₃} {u v : Rˣ}
     (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f) (hg : Q₂.IsSimilitudeWith Q₃ (v : R) g) :
@@ -123,6 +128,7 @@ theorem evenMapOfSimilitude_comp {f : M₁ →ₗ[R] M₂} {g : M₂ →ₗ[R] M
   (eq_evenMapOfSimilitude (u := v * u) (hg.comp' hf) fun x y ↦ by
     simp only [AlgHom.comp_apply, evenMapOfSimilitude_ι, map_smul, LinearMap.comp_apply,
       smul_smul, mul_inv_rev, Units.val_mul, mul_comm]).symm
+
 /-- For $f : Q_1 \to_{q_i} Q_2$, `evenMapOfSimilitude` agrees with `CliffordAlgebra.map f`. -/
 theorem coe_evenMapOfSimilitude_one (f : Q₁ →qᵢ Q₂) (x : even Q₁) :
     (evenMapOfSimilitude (u := 1) (isSimilitudeWith_one_iff.mpr f.map_app) x :
@@ -133,6 +139,7 @@ theorem coe_evenMapOfSimilitude_one (f : Q₁ →qᵢ Q₂) (x : even Q₁) :
     eq_evenMapOfSimilitude (u := 1) (isSimilitudeWith_one_iff.mpr f.map_app) fun m n ↦
       Subtype.ext (by change map f ((even.ι Q₁).bilin m n : CliffordAlgebra Q₁) = _; simp [even.ι])
   exact congrArg Subtype.val (DFunLike.congr_fun hg.symm x)
+
 /-- For $\mathrm{id}_M : (M, Q) \to (M, u \bullet Q)$, agrees with `evenEquivEvenSMul Q u`. -/
 theorem evenMapOfSimilitude_smul_id (Q : QuadraticForm R M) (u : Rˣ) :
     evenMapOfSimilitude (u := u) (f := LinearMap.id)
@@ -140,6 +147,7 @@ theorem evenMapOfSimilitude_smul_id (Q : QuadraticForm R M) (u : Rˣ) :
       (TauCeti.CliffordAlgebra.evenEquivEvenSMul Q u).toAlgHom :=
   (eq_evenMapOfSimilitude (u := u) (fun _ ↦ rfl) fun x y ↦
     TauCeti.CliffordAlgebra.evenEquivEvenSMul_ι Q u x y).symm
+
 /-- Every `evenMapOfSimilitude` commutes with `reverseEven`. -/
 theorem evenMapOfSimilitude_reverseEven {f : M₁ →ₗ[R] M₂} {u : Rˣ}
     (hf : Q₁.IsSimilitudeWith Q₂ (u : R) f) (x : even Q₁) :
@@ -165,32 +173,39 @@ def evenEquivOfSimilitude {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
   AlgEquiv.ofAlgHom (evenMapOfSimilitude he) (evenMapOfSimilitude he.symm)
     (even.algHom_ext Q₂ <| EvenHom.ext <| LinearMap.ext₂ fun x y ↦ by simp [smul_smul])
     (even.algHom_ext Q₁ <| EvenHom.ext <| LinearMap.ext₂ fun x y ↦ by simp [smul_smul])
+
 /-- Pointwise evaluation of `evenEquivOfSimilitude he` agrees with `evenMapOfSimilitude he`. -/
 @[simp, grind =] lemma evenEquivOfSimilitude_apply {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) (x : even Q₁) :
     evenEquivOfSimilitude he x = evenMapOfSimilitude he x := rfl
+
 /-- Inverse evaluation of `evenEquivOfSimilitude he` agrees with `evenMapOfSimilitude he.symm`. -/
 @[simp, grind =] lemma evenEquivOfSimilitude_symm_apply {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) (y : even Q₂) :
     (evenEquivOfSimilitude he).symm y = evenMapOfSimilitude he.symm y := rfl
+
 /-- Symmetry formula `(evenEquivOfSimilitude he).symm = evenEquivOfSimilitude he.symm`. -/
 @[simp] lemma evenEquivOfSimilitude_symm {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) :
     (evenEquivOfSimilitude he).symm = evenEquivOfSimilitude he.symm := rfl
+
 /-- Action of `evenEquivOfSimilitude he` on bilinear Clifford generators `(even.ι Q₁).bilin x y`. -/
 lemma evenEquivOfSimilitude_ι {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) (x y : M₁) :
     evenEquivOfSimilitude he ((even.ι Q₁).bilin x y) =
       (↑u⁻¹ : R) • (even.ι Q₂).bilin (e x) (e y) := evenMapOfSimilitude_ι he x y
+
 /-- Action of `(evenEquivOfSimilitude he).symm` on `(even.ι Q₂).bilin x y`. -/
 lemma evenEquivOfSimilitude_symm_ι {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) (x y : M₂) :
     (evenEquivOfSimilitude he).symm ((even.ι Q₂).bilin x y) =
       (u : R) • (even.ι Q₁).bilin (e.symm x) (e.symm y) := by simp
+
 /-- Identity functoriality for `evenEquivOfSimilitude`. -/
 @[simp] lemma evenEquivOfSimilitude_refl (Q : QuadraticForm R M) :
     evenEquivOfSimilitude (e := LinearEquiv.refl R M) (u := 1) (IsSimilitudeWith.id Q) =
       AlgEquiv.refl := AlgEquiv.ext fun x ↦ DFunLike.congr_fun (evenMapOfSimilitude_id Q) x
+
 /-- Composition compatibility for `evenEquivOfSimilitude`. -/
 lemma evenEquivOfSimilitude_trans {e₁ : M₁ ≃ₗ[R] M₂} {e₂ : M₂ ≃ₗ[R] M₃} {u v : Rˣ}
     (he₁ : Q₁.IsSimilitudeWith Q₂ (u : R) e₁.toLinearMap)
@@ -198,6 +213,7 @@ lemma evenEquivOfSimilitude_trans {e₁ : M₁ ≃ₗ[R] M₂} {e₂ : M₂ ≃�
     (evenEquivOfSimilitude he₁).trans (evenEquivOfSimilitude he₂) =
       evenEquivOfSimilitude (e := e₁.trans e₂) (u := v * u) (he₂.comp' he₁) :=
   AlgEquiv.ext fun x ↦ (DFunLike.congr_fun (evenMapOfSimilitude_comp he₁ he₂) x).symm
+
 /-- For $e : Q_1 \simeq_{q_i} Q_2$, `evenEquivOfSimilitude` agrees with `evenEquivOfIsometry`. -/
 theorem evenEquivOfSimilitude_one_eq_evenEquivOfIsometry (e : Q₁.IsometryEquiv Q₂) :
     evenEquivOfSimilitude (e := e.toLinearEquiv) (u := 1)
@@ -205,12 +221,14 @@ theorem evenEquivOfSimilitude_one_eq_evenEquivOfIsometry (e : Q₁.IsometryEquiv
   AlgEquiv.ext fun x ↦ Subtype.ext <| by
     rw [evenEquivOfSimilitude_apply, coe_evenEquivOfIsometry_apply, equivOfIsometry_apply]
     exact coe_evenMapOfSimilitude_one e.toIsometry x
+
 /-- For $\mathrm{id}_M : (M, Q) \simeq_R (M, u \bullet Q)$, agrees with `evenEquivEvenSMul`. -/
 theorem evenEquivOfSimilitude_smul_refl (Q : QuadraticForm R M) (u : Rˣ) :
     evenEquivOfSimilitude (e := LinearEquiv.refl R M) (u := u)
         (fun _ ↦ rfl : Q.IsSimilitudeWith ((u : R) • Q) (u : R) LinearMap.id) =
       TauCeti.CliffordAlgebra.evenEquivEvenSMul Q u :=
   AlgEquiv.ext fun x ↦ DFunLike.congr_fun (evenMapOfSimilitude_smul_id Q u) x
+
 /-- Every `evenEquivOfSimilitude` commutes with `reverseEven`. -/
 theorem evenEquivOfSimilitude_reverseEven {e : M₁ ≃ₗ[R] M₂} {u : Rˣ}
     (he : Q₁.IsSimilitudeWith Q₂ (u : R) e.toLinearMap) (x : even Q₁) :
@@ -225,26 +243,31 @@ def generalOrthogonalToEvenAut (Q : QuadraticForm R M) :
   map_one' := evenEquivOfSimilitude_refl Q
   map_mul' g₁ g₂ := AlgEquiv.ext fun x ↦ by
     simp only [AlgEquiv.mul_apply]; exact DFunLike.congr_fun (evenMapOfSimilitude_comp g₂.2 g₁.2) x
+
 /-- Defining formula for `generalOrthogonalToEvenAut`. -/
 lemma generalOrthogonalToEvenAut_def (Q : QuadraticForm R M) (g : Q.generalOrthogonalGroup) :
     generalOrthogonalToEvenAut Q g = evenEquivOfSimilitude (e := Q.generalOrthogonalAutHom g)
       (u := Q.similitudeMultiplier g) g.2 := rfl
+
 /-- Pointwise evaluation of `generalOrthogonalToEvenAut Q g`. -/
 @[simp, grind =] lemma generalOrthogonalToEvenAut_apply (Q : QuadraticForm R M)
     (g : Q.generalOrthogonalGroup) (x : even Q) :
     generalOrthogonalToEvenAut Q g x =
       evenMapOfSimilitude (u := Q.similitudeMultiplier g) g.2 x := rfl
+
 /-- Action of `generalOrthogonalToEvenAut Q g` on bilinear generators `(even.ι Q).bilin x y`. -/
 lemma generalOrthogonalToEvenAut_ι (Q : QuadraticForm R M) (g : Q.generalOrthogonalGroup)
     (x y : M) :
     generalOrthogonalToEvenAut Q g ((even.ι Q).bilin x y) = (↑(Q.similitudeMultiplier g)⁻¹ : R) •
       (even.ι Q).bilin (Q.generalOrthogonalAutHom g x) (Q.generalOrthogonalAutHom g y) :=
   evenMapOfSimilitude_ι g.2 x y
+
 /-- Every $\mathrm{GO}(Q)$-automorphism of $\mathrm{Cl}_0(M, Q)$ commutes with `reverseEven`. -/
 theorem generalOrthogonalToEvenAut_reverseEven (Q : QuadraticForm R M)
     (g : Q.generalOrthogonalGroup) (x : even Q) :
     generalOrthogonalToEvenAut Q g (reverseEven Q x) =
       reverseEven Q (generalOrthogonalToEvenAut Q g x) := evenMapOfSimilitude_reverseEven g.2 x
+
 /-- Induced homomorphism from $\mathrm{GO}(Q)$ to automorphisms of $Z(\mathrm{Cl}_0(M, Q))$. -/
 def generalOrthogonalToCenterEvenAut (Q : QuadraticForm R M) : Q.generalOrthogonalGroup →*
     (Subalgebra.center R (even Q) ≃ₐ[R] Subalgebra.center R (even Q)) where
@@ -252,16 +275,19 @@ def generalOrthogonalToCenterEvenAut (Q : QuadraticForm R M) : Q.generalOrthogon
   map_one' := by rw [map_one, AlgEquiv.aut_one, Subalgebra.centerCongr_refl, ← AlgEquiv.aut_one]
   map_mul' g₁ g₂ := by
     rw [map_mul, AlgEquiv.aut_mul, ← Subalgebra.centerCongr_trans_centerCongr, ← AlgEquiv.aut_mul]
+
 /-- Defining formula for `generalOrthogonalToCenterEvenAut`. -/
 lemma generalOrthogonalToCenterEvenAut_def (Q : QuadraticForm R M) (g : Q.generalOrthogonalGroup) :
     generalOrthogonalToCenterEvenAut Q g =
       Subalgebra.centerCongr (generalOrthogonalToEvenAut Q g) := rfl
+
 /-- Coercion of `generalOrthogonalToCenterEvenAut Q g z` to `even Q`. -/
 @[simp, grind =] lemma generalOrthogonalToCenterEvenAut_apply_coe (Q : QuadraticForm R M)
     (g : Q.generalOrthogonalGroup) (z : Subalgebra.center R (even Q)) :
     (generalOrthogonalToCenterEvenAut Q g z : even Q) =
       generalOrthogonalToEvenAut Q g (z : even Q) :=
   Subalgebra.centerCongr_apply_coe (generalOrthogonalToEvenAut Q g) z
+
 /-- Scalar homotheties $(r \cdot \mathrm{id}_M, r^2)$ act trivially on $\mathrm{Cl}_0(M, Q)$. -/
 @[simp] theorem generalOrthogonalToEvenAut_homothetySimilitudeHom (Q : QuadraticForm R M) (r : Rˣ) :
     generalOrthogonalToEvenAut Q (Q.homothetySimilitudeHom r) = 1 :=
@@ -272,6 +298,7 @@ lemma generalOrthogonalToCenterEvenAut_def (Q : QuadraticForm R M) (g : Q.genera
       change (even.ι Q).bilin m n = (↑(r ^ 2)⁻¹ : R) • (even.ι Q).bilin ((r : R) • m) ((r : R) • n)
       rw [LinearMap.map_smul₂, LinearMap.map_smul, smul_smul, smul_smul, mul_assoc, ← pow_two,
         ← Units.val_pow_eq_pow_val, Units.inv_mul, one_smul]).symm x
+
 /-- Scalar homotheties $(r \cdot \mathrm{id}_M, r^2)$ act trivially on $Z(\mathrm{Cl}_0(M, Q))$. -/
 @[simp] theorem generalOrthogonalToCenterEvenAut_homothetySimilitudeHom
     (Q : QuadraticForm R M) (r : Rˣ) :
@@ -297,17 +324,20 @@ def properGeneralOrthogonalGroup (Q : QuadraticForm R M) (m : ℕ) :
     simp only [Set.mem_ofPred_eq, ← LinearEquiv.coe_det, ← Units.val_pow_eq_pow_val,
       Units.ext_iff.symm] at hg ⊢
     rw [map_inv, map_inv, hg, ← inv_pow, map_inv]
+
 /-- Definitional carrier of `properGeneralOrthogonalGroup`. -/
 lemma properGeneralOrthogonalGroup_def (Q : QuadraticForm R M) (m : ℕ) :
     (Q.properGeneralOrthogonalGroup m : Set Q.generalOrthogonalGroup) =
       {g | LinearMap.det (Q.generalOrthogonalAutHom g).toLinearMap =
         (Q.similitudeMultiplier g : R) ^ m} := rfl
+
 /-- Membership criterion $\det(e) = \mu^m$ for `properGeneralOrthogonalGroup`. -/
 @[simp, grind =] lemma mem_properGeneralOrthogonalGroup_iff {Q : QuadraticForm R M} {m : ℕ}
     {g : Q.generalOrthogonalGroup} :
     g ∈ Q.properGeneralOrthogonalGroup m ↔
       LinearMap.det (Q.generalOrthogonalAutHom g).toLinearMap =
         (Q.similitudeMultiplier g : R) ^ m := Iff.rfl
+
 /-- Unit-level determinant characterization of `properGeneralOrthogonalGroup`. -/
 lemma mem_properGeneralOrthogonalGroup_iff_det_eq {Q : QuadraticForm R M} {m : ℕ}
     {g : Q.generalOrthogonalGroup} :
@@ -315,6 +345,7 @@ lemma mem_properGeneralOrthogonalGroup_iff_det_eq {Q : QuadraticForm R M} {m : �
       LinearEquiv.det (Q.generalOrthogonalAutHom g) = Q.similitudeMultiplier g ^ m := by
   rw [mem_properGeneralOrthogonalGroup_iff, Units.ext_iff, LinearEquiv.coe_det,
     Units.val_pow_eq_pow_val]
+
 /-- `Q.properGeneralOrthogonalGroup m` is normal in `Q.generalOrthogonalGroup`. -/
 instance properGeneralOrthogonalGroup_normal (Q : QuadraticForm R M) (m : ℕ) :
     (Q.properGeneralOrthogonalGroup m).Normal := by
@@ -325,6 +356,7 @@ instance properGeneralOrthogonalGroup_normal (Q : QuadraticForm R M) (m : ℕ) :
       MonoidHom.comp_apply, MonoidHom.comp_apply, MonoidHom.inv_apply, powMonoidHom_apply,
       inv_pow, mul_inv_eq_one]
   exact hker ▸ MonoidHom.normal_ker χ
+
 /-- On a finite free module of rank $2m$, homotheties lie in `properGeneralOrthogonalGroup`. -/
 theorem homothetySimilitudeHom_mem_properGeneralOrthogonalGroup [Module.Free R M]
     [Module.Finite R M] {Q : QuadraticForm R M} {m : ℕ} (hM : Module.finrank R M = 2 * m)
@@ -338,6 +370,7 @@ theorem homothetySimilitudeHom_mem_properGeneralOrthogonalGroup [Module.Free R M
     rw [hlin, ← LinearMap.det_toMatrix (Module.finBasis R M), map_smul, LinearMap.toMatrix_id,
       Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin, hM, pow_mul,
       Units.val_pow_eq_pow_val]
+
 /-- On $\mathrm{O}(Q)$, `properGeneralOrthogonalGroup` cuts out `specialOrthogonalGroup Q`. -/
 theorem orthogonalToGeneralOrthogonal_mem_properGeneralOrthogonalGroup_iff
     {Q : QuadraticForm R M} {m : ℕ} (e : TauCeti.QuadraticMap.orthogonalGroup Q) :
@@ -346,6 +379,7 @@ theorem orthogonalToGeneralOrthogonal_mem_properGeneralOrthogonalGroup_iff
   rw [mem_properGeneralOrthogonalGroup_iff_det_eq,
     TauCeti.QuadraticMap.mem_specialOrthogonalGroup_iff,
     similitudeMultiplier_orthogonalToGeneralOrthogonal, one_pow, and_iff_right e.2]; rfl
+
 /-- Characterization of `properGeneralOrthogonalGroup` on `(Q.similitudeMultiplier).ker`. -/
 theorem mem_properGeneralOrthogonalGroup_of_mem_ker_iff {Q : QuadraticForm R M} {m : ℕ}
     (g : (Q.similitudeMultiplier).ker) :
@@ -389,11 +423,13 @@ private lemma exterior_prod_ofFn_eq_ιMulti {n : ℕ} (v : Fin n → M) :
     ((List.ofFn v).map (ExteriorAlgebra.ι R)).prod =
       (exteriorPower.ιMulti R n v : ExteriorAlgebra R M) := by
   rw [exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply, List.map_ofFn]; rfl
+
 private lemma exterior_prod_ofFn_comp {n : ℕ} (b : Module.Basis (Fin n) R M) (f : M →ₗ[R] M) :
     ((List.ofFn (f ∘ b)).map (ExteriorAlgebra.ι R)).prod =
       LinearMap.det f • ((List.ofFn b).map (ExteriorAlgebra.ι R)).prod := by
   rw [exterior_prod_ofFn_eq_ιMulti, exterior_prod_ofFn_eq_ιMulti,
     ← exteriorPower.map_apply_ιMulti, b.map_exteriorPower_top_eq_det_smul f]; rfl
+
 private lemma exterior_smul_prod_ofFn_eq_zero {n : ℕ} (b : Module.Basis (Fin n) R M) {r : R}
     (h : r • ((List.ofFn b).map (ExteriorAlgebra.ι R)).prod = 0) : r = 0 := by
   rw [exterior_prod_ofFn_eq_ιMulti, ← Submodule.coe_smul] at h
@@ -429,6 +465,7 @@ theorem coe_generalOrthogonalToEvenAut_prod_ofFn_basis (b : Module.Basis (Fin (2
     ((List.ofFn (f ∘ b)).map (ι Q)).prod) = _
   rw [map_smul, map_smul, equivExterior_prod_map_ι_of_pairwise_isOrtho Q hpair_img,
     equivExterior_prod_map_ι_of_pairwise_isOrtho Q hb, exterior_prod_ofFn_comp b f, smul_smul]
+
 /-- Subtype-valued form of `coe_generalOrthogonalToEvenAut_prod_ofFn_basis` inside `even Q`. -/
 theorem generalOrthogonalToEvenAut_prod_ofFn_basis (b : Module.Basis (Fin (2 * m)) R M)
     (hb : (List.ofFn b).Pairwise Q.IsOrtho) (g : Q.generalOrthogonalGroup) :
@@ -439,6 +476,7 @@ theorem generalOrthogonalToEvenAut_prod_ofFn_basis (b : Module.Basis (Fin (2 * m
         ⟨((List.ofFn b).map (ι Q)).prod,
           prod_map_ι_mem_even_of_even_length (by rw [List.length_ofFn]; exact even_two_mul m)⟩ :=
   Subtype.ext (coe_generalOrthogonalToEvenAut_prod_ofFn_basis b hb g)
+
 /-- When $2 \in R^\times$, $g \in \mathrm{GSO}(Q)$ iff $\Phi_Q(g)$ fixes the volume $\omega_b$. -/
 theorem mem_properGeneralOrthogonalGroup_iff_generalOrthogonalToEvenAut_volume
     (b : Module.Basis (Fin (2 * m)) R M) (hb : (List.ofFn b).Pairwise Q.IsOrtho)
@@ -512,9 +550,11 @@ def hyperbolicPlaneForm : QuadraticForm R (Fin 2 → R) :=
   LinearMap.BilinMap.toQuadraticMap (LinearMap.mk₂ R (fun x y ↦ x 0 * y 1)
     (fun x₁ x₂ y ↦ by simp [add_mul]) (fun c x y ↦ by simp [mul_assoc])
     (fun x y₁ y₂ ↦ by simp [mul_add]) (fun c x y ↦ by simp [mul_left_comm]))
+
 /-- Evaluation formula for `hyperbolicPlaneForm R`. -/
 @[simp, grind =] lemma hyperbolicPlaneForm_apply (x : Fin 2 → R) :
     hyperbolicPlaneForm R x = x 0 * x 1 := rfl
+
 /-- First-coordinate unit scaling $(x_0, x_1) \mapsto (u x_0, x_1)$ on `Fin 2 → R`. -/
 def hyperbolicPlaneScaleFstEquiv (u : Rˣ) : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R) where
   toFun x := ![u * x 0, x 1]; invFun x := ![(↑u⁻¹ : R) * x 0, x 1]
@@ -522,9 +562,11 @@ def hyperbolicPlaneScaleFstEquiv (u : Rˣ) : (Fin 2 → R) ≃ₗ[R] (Fin 2 → 
   map_smul' r x := by ext i; fin_cases i <;> simp [mul_left_comm]
   left_inv x := by ext i; fin_cases i <;> simp [← mul_assoc]
   right_inv x := by ext i; fin_cases i <;> simp [← mul_assoc]
+
 /-- Evaluation formula for `hyperbolicPlaneScaleFstEquiv R u`. -/
 @[simp, grind =] lemma hyperbolicPlaneScaleFstEquiv_apply (u : Rˣ) (x : Fin 2 → R) :
     hyperbolicPlaneScaleFstEquiv R u x = ![u * x 0, x 1] := rfl
+
 /-- Coordinate swap $(x_0, x_1) \mapsto (x_1, x_0)$ on `Fin 2 → R`. -/
 def hyperbolicPlaneSwapEquiv : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R) where
   toFun x := ![x 1, x 0]; invFun x := ![x 1, x 0]
@@ -532,31 +574,39 @@ def hyperbolicPlaneSwapEquiv : (Fin 2 → R) ≃ₗ[R] (Fin 2 → R) where
   map_smul' r x := by ext i; fin_cases i <;> simp
   left_inv x := by ext i; fin_cases i <;> simp
   right_inv x := by ext i; fin_cases i <;> simp
+
 /-- Evaluation formula for `hyperbolicPlaneSwapEquiv R`. -/
 @[simp, grind =] lemma hyperbolicPlaneSwapEquiv_apply (x : Fin 2 → R) :
     hyperbolicPlaneSwapEquiv R x = ![x 1, x 0] := rfl
+
 /-- Bundled similitude $((x_0, x_1) \mapsto (u x_0, x_1), u) \in \mathrm{GO}(Q_{\mathrm{hyp}})$. -/
 def hyperbolicPlaneScaleFstSimilitude (u : Rˣ) :
     generalOrthogonalGroup (hyperbolicPlaneForm R) :=
   ⟨(hyperbolicPlaneScaleFstEquiv R u, u), fun x ↦ by
     simp [hyperbolicPlaneScaleFstEquiv_apply, mul_assoc]⟩
+
 /-- Underlying pair of `hyperbolicPlaneScaleFstSimilitude R u`. -/
 @[simp, grind =] lemma coe_hyperbolicPlaneScaleFstSimilitude (u : Rˣ) :
     (hyperbolicPlaneScaleFstSimilitude R u : ((Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) × Rˣ) =
       (hyperbolicPlaneScaleFstEquiv R u, u) := rfl
+
 /-- Similitude multiplier of `hyperbolicPlaneScaleFstSimilitude R u` is `u`. -/
 lemma similitudeMultiplier_hyperbolicPlaneScaleFstSimilitude (u : Rˣ) :
     similitudeMultiplier (hyperbolicPlaneForm R) (hyperbolicPlaneScaleFstSimilitude R u) = u := rfl
+
 /-- Bundled similitude $((x_0, x_1) \mapsto (x_1, x_0), 1) \in \mathrm{GO}(Q_{\mathrm{hyp}})$. -/
 def hyperbolicPlaneSwapSimilitude : generalOrthogonalGroup (hyperbolicPlaneForm R) :=
   ⟨(hyperbolicPlaneSwapEquiv R, 1), fun x ↦ by simp [hyperbolicPlaneSwapEquiv_apply, mul_comm]⟩
+
 /-- Underlying pair of `hyperbolicPlaneSwapSimilitude R`. -/
 @[simp, grind =] lemma coe_hyperbolicPlaneSwapSimilitude :
     (hyperbolicPlaneSwapSimilitude R : ((Fin 2 → R) ≃ₗ[R] (Fin 2 → R)) × Rˣ) =
       (hyperbolicPlaneSwapEquiv R, 1) := rfl
+
 /-- Similitude multiplier of `hyperbolicPlaneSwapSimilitude R` is `1`. -/
 lemma similitudeMultiplier_hyperbolicPlaneSwapSimilitude :
     similitudeMultiplier (hyperbolicPlaneForm R) (hyperbolicPlaneSwapSimilitude R) = 1 := rfl
+
 /-- Positive witness: $((x_0, x_1) \mapsto (u x_0, x_1), u) \in \mathrm{GSO}(Q_{\mathrm{hyp}})$. -/
 theorem hyperbolicPlaneScaleFstSimilitude_mem_properGeneralOrthogonalGroup (u : Rˣ) :
     hyperbolicPlaneScaleFstSimilitude R u ∈
@@ -566,6 +616,7 @@ theorem hyperbolicPlaneScaleFstSimilitude_mem_properGeneralOrthogonalGroup (u : 
   change LinearMap.det (hyperbolicPlaneScaleFstEquiv R u).toLinearMap = (u : R)
   rw [← LinearMap.det_toMatrix (Pi.basisFun R (Fin 2)), Matrix.det_fin_two]
   simp [hyperbolicPlaneScaleFstEquiv]
+
 /-- At $u = 2$ over $\mathbb{Q}$, multiplier $2 \notin (\mathbb{Q}^\times)^2$ is non-square. -/
 theorem not_isSquare_similitudeMultiplier_hyperbolicPlaneScaleFst_two :
     ¬ IsSquare (similitudeMultiplier (hyperbolicPlaneForm ℚ)
@@ -576,6 +627,7 @@ theorem not_isSquare_similitudeMultiplier_hyperbolicPlaneScaleFst_two :
   have : a ≤ 1 := by nlinarith
   have : -1 ≤ a := by nlinarith
   interval_cases a <;> omega
+
 /-- Negative witness: coordinate swap lies in $\mathrm{GO} \setminus \mathrm{GSO}$. -/
 theorem hyperbolicPlaneSwapSimilitude_notMem_properGeneralOrthogonalGroup [Nontrivial R]
     [Invertible (2 : R)] :
@@ -618,6 +670,7 @@ noncomputable def hyperbolicPlaneOrthoBasis : Module.Basis (Fin 2) R (Fin 2 → 
       rw [hx]; exact Submodule.add_mem _
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
         (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩)))
+
 /-- The basis vectors $(1, 1)$ and $(1, -1)$ are pairwise orthogonal for `hyperbolicPlaneForm R`. -/
 lemma pairwise_isOrtho_hyperbolicPlaneOrthoBasis :
     (List.ofFn (hyperbolicPlaneOrthoBasis R)).Pairwise (hyperbolicPlaneForm R).IsOrtho := by
@@ -631,6 +684,7 @@ lemma pairwise_isOrtho_hyperbolicPlaneOrthoBasis :
       Matrix.cons_val_fin_one]; ring
   · exact absurd hij (by decide)
   · exact absurd hij (lt_irrefl _)
+
 /-- Coordinate swap in $\mathrm{GO}(Q_{\mathrm{hyp}})$ negates the volume element $\omega_b$. -/
 theorem generalOrthogonalToEvenAut_hyperbolicPlaneSwapSimilitude_volume :
     generalOrthogonalToEvenAut (hyperbolicPlaneForm R) (hyperbolicPlaneSwapSimilitude R)
@@ -665,51 +719,63 @@ def gspinGroup (Q : QuadraticForm R M) : Subgroup (lipschitzGroup Q) where
       u.isUnit.isRegular.left (by
         change (u : CliffordAlgebra Q) * (↑u⁻¹ : CliffordAlgebra Q) ∈ evenOdd Q (0 + 0)
         rw [Units.mul_inv, add_zero]; exact SetLike.GradedOne.one_mem)
+
 /-- Definitional carrier of `gspinGroup`. -/
 lemma gspinGroup_def (Q : QuadraticForm R M) : (gspinGroup Q : Set (lipschitzGroup Q)) =
     {s : lipschitzGroup Q | ((s : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) ∈ even Q} := rfl
+
 /-- Membership criterion for `gspinGroup`. -/
 @[simp, grind =] lemma mem_gspinGroup_iff {Q : QuadraticForm R M} {s : lipschitzGroup Q} :
     s ∈ gspinGroup Q ↔ ((s : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) ∈ even Q := Iff.rfl
+
 /-- Inclusion of `gspinGroup Q` into `even Q`. -/
 def gspinToEven (Q : QuadraticForm R M) : gspinGroup Q →* even Q where
   toFun s := ⟨((s.1 : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q), s.2⟩
   map_one' := rfl
   map_mul' _ _ := rfl
+
 /-- Coercion of `gspinToEven Q s` to `CliffordAlgebra Q`. -/
 @[simp, grind =] lemma coe_gspinToEven_apply {Q : QuadraticForm R M} (s : gspinGroup Q) :
     (gspinToEven Q s : CliffordAlgebra Q) =
       ((s.1 : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) := rfl
+
 /-- Canonical injective group homomorphism embedding `spinGroup Q` into `gspinGroup Q`. -/
 def spinToGSpin (Q : QuadraticForm R M) : spinGroup Q →* gspinGroup Q :=
   ((pinToLipschitz Q).comp (spinToPin Q)).codRestrict (gspinGroup Q) fun x ↦ by
     rw [mem_gspinGroup_iff, MonoidHom.comp_apply, coe_pinToLipschitz_apply, coe_spinToPin_apply]
     exact spinGroup.mem_even x.2
+
 /-- Coercion of `spinToGSpin Q x` to `lipschitzGroup Q`. -/
 @[simp, grind =] lemma coe_spinToGSpin_apply {Q : QuadraticForm R M} (x : spinGroup Q) :
     (spinToGSpin Q x : lipschitzGroup Q) = pinToLipschitz Q (spinToPin Q x) := rfl
+
 /-- Coercion of `spinToGSpin Q x` to `CliffordAlgebra Q` agrees with `x`. -/
 lemma val_spinToGSpin_apply {Q : QuadraticForm R M} (x : spinGroup Q) :
     (((spinToGSpin Q x : lipschitzGroup Q) : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) = x := by
   rw [coe_spinToGSpin_apply, coe_pinToLipschitz_apply, coe_spinToPin_apply]
+
 /-- The canonical inclusion `spinToGSpin Q` is injective. -/
 theorem spinToGSpin_injective (Q : QuadraticForm R M) : Function.Injective (spinToGSpin Q) :=
   fun _ _ hxy ↦ Subtype.ext <| by
     simpa only [val_spinToGSpin_apply] using congrArg
       (fun s : gspinGroup Q ↦ (((s : lipschitzGroup Q) : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q))
       hxy
+
 /-- Every scalar unit `scalarUnits Q hQ a` lies in `gspinGroup Q`. -/
 theorem scalarUnits_mem_gspinGroup {Q : QuadraticForm R M} (hQ : ∃ v, IsUnit (Q v)) (a : Rˣ) :
     scalarUnits Q hQ a ∈ gspinGroup Q := by
   rw [mem_gspinGroup_iff, coe_scalarUnits]; exact (even Q).algebraMap_mem a
+
 /-- Canonical homomorphism embedding scalar units $R^\times$ into `gspinGroup Q`. -/
 noncomputable def scalarUnitsToGSpin (Q : QuadraticForm R M) (hQ : ∃ v, IsUnit (Q v)) :
     Rˣ →* gspinGroup Q :=
   (scalarUnits Q hQ).codRestrict (gspinGroup Q) (scalarUnits_mem_gspinGroup hQ)
+
 /-- Coercion of `scalarUnitsToGSpin Q hQ a` to `lipschitzGroup Q`. -/
 @[simp, grind =] lemma coe_scalarUnitsToGSpin_apply {Q : QuadraticForm R M}
     (hQ : ∃ v, IsUnit (Q v)) (a : Rˣ) :
     (scalarUnitsToGSpin Q hQ a : lipschitzGroup Q) = scalarUnits Q hQ a := rfl
+
 /-- Coercion of `scalarUnitsToGSpin Q hQ a` to `CliffordAlgebra Q` is `algebraMap R _ a`. -/
 lemma val_scalarUnitsToGSpin_apply {Q : QuadraticForm R M} (hQ : ∃ v, IsUnit (Q v)) (a : Rˣ) :
     (((scalarUnitsToGSpin Q hQ a : lipschitzGroup Q) : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) =
@@ -721,24 +787,30 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Invertible (2
 /-- Clifford norm character $N_Q : \mathrm{GSpin}(Q) \to R^\times$ restricting `cliffordNorm`. -/
 noncomputable def gspinNorm (Q : QuadraticForm R M) : gspinGroup Q →* Rˣ :=
   (cliffordNorm Q).comp (gspinGroup Q).subtype
+
 /-- Defining formula for `gspinNorm`. -/
 lemma gspinNorm_def (Q : QuadraticForm R M) :
     gspinNorm Q = (cliffordNorm Q).comp (gspinGroup Q).subtype := rfl
+
 /-- Evaluation `gspinNorm Q s = cliffordNorm Q s.1`. -/
 @[simp, grind =] lemma gspinNorm_apply {Q : QuadraticForm R M} (s : gspinGroup Q) :
     gspinNorm Q s = cliffordNorm Q s.1 := rfl
+
 /-- On `gspinGroup Q`, `gspinNorm` agrees with the star norm `lipschitzNorm`. -/
 theorem gspinNorm_eq_lipschitzNorm {Q : QuadraticForm R M} (s : gspinGroup Q) :
     gspinNorm Q s = lipschitzNorm Q s.1 :=
   (lipschitzNorm_eq_cliffordNorm_of_mem_even s.1 (by rw [← even_toSubmodule]; exact s.2)).symm
+
 /-- Every element of `spinGroup Q` has `gspinNorm` equal to $1$. -/
 theorem gspinNorm_spinToGSpin {Q : QuadraticForm R M} (x : spinGroup Q) :
     gspinNorm Q (spinToGSpin Q x) = 1 := by
   rw [gspinNorm_apply, coe_spinToGSpin_apply]; exact cliffordNorm_pinToLipschitz_spinToPin x
+
 /-- Scalar units in `gspinGroup Q` have Clifford norm $N_Q(a) = a^2$. -/
 theorem gspinNorm_scalarUnitsToGSpin {Q : QuadraticForm R M} (hQ : ∃ v, IsUnit (Q v)) (a : Rˣ) :
     gspinNorm Q (scalarUnitsToGSpin Q hQ a) = a ^ 2 := by
   rw [gspinNorm_apply, coe_scalarUnitsToGSpin_apply, cliffordNorm_scalarUnits, pow_two]
+
 /-- Canonical isomorphism $\ker(N_Q : \mathrm{GSpin}(Q) \to R^\times) \simeq \mathrm{Spin}(Q)$. -/
 noncomputable def kerGSpinNormEquivSpinGroup (Q : QuadraticForm R M) :
     (gspinNorm Q).ker ≃* spinGroup Q where
@@ -749,14 +821,17 @@ noncomputable def kerGSpinNormEquivSpinGroup (Q : QuadraticForm R M) :
   left_inv _ := Subtype.ext <| Subtype.ext <| Subtype.ext <| Units.ext <| val_spinToGSpin_apply _
   right_inv x := Subtype.ext (val_spinToGSpin_apply x)
   map_mul' _ _ := Subtype.ext rfl
+
 /-- Coercion of `kerGSpinNormEquivSpinGroup Q s` to `CliffordAlgebra Q`. -/
 @[simp, grind =] lemma coe_kerGSpinNormEquivSpinGroup_apply {Q : QuadraticForm R M}
     (s : (gspinNorm Q).ker) : (kerGSpinNormEquivSpinGroup Q s : CliffordAlgebra Q) =
       (((s.1.1 : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q)) := rfl
+
 /-- Inverse coercion of `(kerGSpinNormEquivSpinGroup Q).symm x` to `gspinGroup Q`. -/
 @[simp, grind =] lemma kerGSpinNormEquivSpinGroup_symm_apply {Q : QuadraticForm R M}
     (x : spinGroup Q) :
     ((kerGSpinNormEquivSpinGroup Q).symm x : gspinGroup Q) = spinToGSpin Q x := rfl
+
 /-- The range of `spinToGSpin Q` equals the kernel of `gspinNorm Q`. -/
 @[simp] theorem range_spinToGSpin (Q : QuadraticForm R M) :
     (spinToGSpin Q).range = (gspinNorm Q).ker := by
@@ -768,13 +843,16 @@ noncomputable def kerGSpinNormEquivSpinGroup (Q : QuadraticForm R M) :
 noncomputable def gspinToOrthogonal (Q : QuadraticForm R M) :
     gspinGroup Q →* TauCeti.QuadraticMap.orthogonalGroup Q :=
   (lipschitzToOrthogonal Q).comp (gspinGroup Q).subtype
+
 /-- Defining formula for `gspinToOrthogonal`. -/
 lemma gspinToOrthogonal_def (Q : QuadraticForm R M) :
     gspinToOrthogonal Q = (lipschitzToOrthogonal Q).comp (gspinGroup Q).subtype := rfl
+
 /-- Action of `gspinToOrthogonal Q s` on vectors `v : M`. -/
 @[simp, grind =] lemma coe_gspinToOrthogonal_apply {Q : QuadraticForm R M} (s : gspinGroup Q)
     (v : M) : ((gspinToOrthogonal Q s : TauCeti.QuadraticMap.orthogonalGroup Q) : M ≃ₗ[R] M) v =
       lipschitzVectorAction Q s.1 v := coe_lipschitzToOrthogonal_apply Q s.1 v
+
 /-- Untwisted conjugation $\iota_Q(\pi_Q(s)(v)) = s \, \iota_Q(v) \, s^{-1}$ on `gspinGroup Q`. -/
 theorem ι_gspinToOrthogonal_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v : M) :
     ι Q (((gspinToOrthogonal Q s : TauCeti.QuadraticMap.orthogonalGroup Q) : M ≃ₗ[R] M) v) =
@@ -782,14 +860,17 @@ theorem ι_gspinToOrthogonal_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v
         (((s.1 : (CliffordAlgebra Q)ˣ)⁻¹ : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q) := by
   rw [coe_gspinToOrthogonal_apply, ι_lipschitzVectorAction_apply,
     involute_eq_of_mem_even (by rw [← even_toSubmodule]; exact s.2)]
+
 /-- Every element of `gspinGroup Q` acts via `gspinToOrthogonal` with determinant $1$. -/
 theorem det_gspinToOrthogonal (Q : QuadraticForm R M) (s : gspinGroup Q) :
     Q.orthogonalDet (gspinToOrthogonal Q s) = 1 :=
   det_lipschitzToOrthogonal_eq_one_of_mem_even Q s.1 s.2
+
 /-- Determinant of `gspinToOrthogonal Q s` as a linear equivalence is `1`. -/
 @[simp] lemma det_coe_gspinToOrthogonal (Q : QuadraticForm R M) (s : gspinGroup Q) :
     LinearEquiv.det (gspinToOrthogonal Q s : M ≃ₗ[R] M) = 1 := by
   rw [← orthogonalDet_apply, det_gspinToOrthogonal]
+
 /-- Special-orthogonal conjugation homomorphism $\mathrm{GSpin}(Q) \to \mathrm{SO}(Q)$. -/
 noncomputable def gspinToSpecialOrthogonal (Q : QuadraticForm R M) :
     gspinGroup Q →* TauCeti.QuadraticMap.specialOrthogonalGroup Q :=
@@ -797,11 +878,13 @@ noncomputable def gspinToSpecialOrthogonal (Q : QuadraticForm R M) :
     (TauCeti.QuadraticMap.specialOrthogonalGroup Q) fun s ↦
       TauCeti.QuadraticMap.mem_specialOrthogonalGroup_iff.mpr
         ⟨(gspinToOrthogonal Q s).2, det_coe_gspinToOrthogonal Q s⟩
+
 /-- Action of `gspinToSpecialOrthogonal Q s` on vectors `v : M`. -/
 @[simp, grind =] lemma coe_gspinToSpecialOrthogonal_apply {Q : QuadraticForm R M}
     (s : gspinGroup Q) (v : M) :
     ((gspinToSpecialOrthogonal Q s : TauCeti.QuadraticMap.specialOrthogonalGroup Q) : M ≃ₗ[R] M) v =
       lipschitzVectorAction Q s.1 v := coe_lipschitzToOrthogonal_apply Q s.1 v
+
 /-- Coercion of `gspinToSpecialOrthogonal Q s` into `orthogonalGroup Q` is
 `gspinToOrthogonal Q s`. -/
 @[simp] lemma specialOrthogonalToOrthogonal_gspinToSpecialOrthogonal
@@ -813,27 +896,33 @@ noncomputable def gspinToSpecialOrthogonal (Q : QuadraticForm R M) :
 /-- Unnormalized reversal sandwich $\sigma_Q(s)(v) = N_Q(s) \, \pi_Q(s)(v)$ on $M$. -/
 noncomputable def gspinSandwich (Q : QuadraticForm R M) (s : gspinGroup Q) : M ≃ₗ[R] M :=
   DistribMulAction.toLinearEquiv R M (gspinNorm Q s) * (gspinToOrthogonal Q s : M ≃ₗ[R] M)
+
 /-- Defining formula for `gspinSandwich`. -/
 lemma gspinSandwich_def (Q : QuadraticForm R M) (s : gspinGroup Q) :
     gspinSandwich Q s = DistribMulAction.toLinearEquiv R M (gspinNorm Q s) *
       (gspinToOrthogonal Q s : M ≃ₗ[R] M) := rfl
+
 /-- Evaluation `gspinSandwich Q s v = (gspinNorm Q s : R) • gspinToOrthogonal Q s v`. -/
 @[simp, grind =] lemma gspinSandwich_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v : M) :
     gspinSandwich Q s v = (gspinNorm Q s : R) • ((gspinToOrthogonal Q s : M ≃ₗ[R] M) v) := rfl
+
 /-- Identity element `1 : gspinGroup Q` acts via `gspinSandwich` as `LinearEquiv.refl`. -/
 @[simp] lemma gspinSandwich_one (Q : QuadraticForm R M) :
     gspinSandwich Q 1 = LinearEquiv.refl R M := by ext v; simp
+
 /-- Multiplicativity $\sigma_Q(s_1 s_2) = \sigma_Q(s_1) \circ \sigma_Q(s_2)$ of `gspinSandwich`. -/
 theorem gspinSandwich_mul (Q : QuadraticForm R M) (s₁ s₂ : gspinGroup Q) :
     gspinSandwich Q (s₁ * s₂) = gspinSandwich Q s₁ * gspinSandwich Q s₂ := by
   ext v; simp only [gspinSandwich_apply, map_mul, Subgroup.coe_mul, mul_apply_eq_comp,
     Units.val_mul, map_smul, smul_smul, mul_comm (gspinNorm Q s₁ : R)]
+
 /-- Inverse action `(gspinSandwich Q s).symm v = gspinSandwich Q s⁻¹ v`. -/
 @[simp] lemma gspinSandwich_symm_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v : M) :
     (gspinSandwich Q s).symm v = gspinSandwich Q s⁻¹ v := by
   apply (gspinSandwich Q s).injective
   rw [(gspinSandwich Q s).apply_symm_apply, ← mul_apply_eq_comp, ← gspinSandwich_mul,
     mul_inv_cancel, gspinSandwich_one, LinearEquiv.refl_apply]
+
 /-- Reversal-sandwich formula $\iota_Q(\sigma_Q(s)(v)) = s \, \iota_Q(v) \, s^{\mathrm{rev}}$. -/
 theorem ι_gspinSandwich_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v : M) :
     ι Q (gspinSandwich Q s v) = (((s.1 : (CliffordAlgebra Q)ˣ) : CliffordAlgebra Q)) * ι Q v *
@@ -847,6 +936,7 @@ theorem ι_gspinSandwich_apply {Q : QuadraticForm R M} (s : gspinGroup Q) (v : M
   change (gspinNorm Q s : R) • ((u : CliffordAlgebra Q) * ι Q v * (↑u⁻¹ : CliffordAlgebra Q)) =
     (u : CliffordAlgebra Q) * ι Q v * reverse (u : CliffordAlgebra Q)
   rw [hrev, mul_smul_comm]
+
 /-- `gspinSandwich Q s` is a quadratic similitude of $Q$ with unit multiplier $N_Q(s)^2$. -/
 theorem isSimilitudeWith_gspinSandwich {Q : QuadraticForm R M} (s : gspinGroup Q) :
     Q.IsSimilitudeWith Q ((gspinNorm Q s ^ 2 : Rˣ) : R) (gspinSandwich Q s).toLinearMap :=
@@ -862,18 +952,22 @@ noncomputable def gspinToGeneralOrthogonal (Q : QuadraticForm R M) :
   map_mul' s₁ s₂ := Subtype.ext (Prod.ext (gspinSandwich_mul Q s₁ s₂)
     (by change gspinNorm Q (s₁ * s₂) ^ 2 = gspinNorm Q s₁ ^ 2 * gspinNorm Q s₂ ^ 2
         rw [map_mul, mul_pow]))
+
 /-- Underlying pair `(gspinSandwich Q s, gspinNorm Q s ^ 2)` of `gspinToGeneralOrthogonal Q s`. -/
 @[simp, grind =] lemma coe_gspinToGeneralOrthogonal_apply {Q : QuadraticForm R M}
     (s : gspinGroup Q) : (gspinToGeneralOrthogonal Q s : (M ≃ₗ[R] M) × Rˣ) =
       (gspinSandwich Q s, gspinNorm Q s ^ 2) := rfl
+
 /-- Underlying linear equivalence of `gspinToGeneralOrthogonal Q s` is `gspinSandwich Q s`. -/
 @[grind =] lemma generalOrthogonalAutHom_gspinToGeneralOrthogonal {Q : QuadraticForm R M}
     (s : gspinGroup Q) :
     Q.generalOrthogonalAutHom (gspinToGeneralOrthogonal Q s) = gspinSandwich Q s := rfl
+
 /-- The similitude multiplier of $\widetilde{\sigma}_Q(s)$ is $N_Q(s)^2$. -/
 @[grind =] theorem similitudeMultiplier_gspinToGeneralOrthogonal {Q : QuadraticForm R M}
     (s : gspinGroup Q) :
     Q.similitudeMultiplier (gspinToGeneralOrthogonal Q s) = gspinNorm Q s ^ 2 := rfl
+
 /-- On `spinGroup Q`, `gspinToGeneralOrthogonal` agrees with `spinToOrthogonal`. -/
 @[simp] theorem gspinToGeneralOrthogonal_spinToGSpin (Q : QuadraticForm R M) (x : spinGroup Q) :
     gspinToGeneralOrthogonal Q (spinToGSpin Q x) =
@@ -886,6 +980,7 @@ noncomputable def gspinToGeneralOrthogonal (Q : QuadraticForm R M) :
       coe_spinToGSpin_apply, ← pinToOrthogonal_eq_lipschitzToOrthogonal, pinToOrthogonal_spinToPin]
   ext v; change gspinSandwich Q (spinToGSpin Q x) v = ((spinToOrthogonal Q x : M ≃ₗ[R] M) v)
   rw [gspinSandwich_apply, gspinNorm_spinToGSpin, Units.val_one, one_smul, hg]
+
 /-- On finite free $M$ of rank $2m$ ($2 \in R^\times$), $\widetilde{\sigma}_Q$ lands in `GSO`. -/
 theorem gspinToGeneralOrthogonal_mem_properGeneralOrthogonalGroup [Module.Free R M]
     [Module.Finite R M] {Q : QuadraticForm R M} {m : ℕ} (hM : Module.finrank R M = 2 * m)
@@ -903,12 +998,14 @@ theorem gspinToGeneralOrthogonal_mem_properGeneralOrthogonalGroup [Module.Free R
     rw [hlin, ← LinearMap.det_toMatrix (Module.finBasis R M), map_smul, Matrix.det_smul,
       LinearMap.det_toMatrix, hdetO, mul_one, Fintype.card_fin, hM, pow_mul,
       Units.val_pow_eq_pow_val]
+
 /-- Bundled homomorphism $\mathrm{GSpin}(Q) \to \mathrm{GSO}(Q)$ in finite free rank $2m$. -/
 noncomputable def gspinToProperGeneralOrthogonal [Module.Free R M] [Module.Finite R M]
     (Q : QuadraticForm R M) {m : ℕ} (hM : Module.finrank R M = 2 * m) :
     gspinGroup Q →* Q.properGeneralOrthogonalGroup m :=
   (gspinToGeneralOrthogonal Q).codRestrict (Q.properGeneralOrthogonalGroup m)
     (gspinToGeneralOrthogonal_mem_properGeneralOrthogonalGroup hM)
+
 /-- Coercion of `gspinToProperGeneralOrthogonal Q hM s` to `generalOrthogonalGroup`. -/
 @[simp] lemma coe_gspinToProperGeneralOrthogonal_apply [Module.Free R M] [Module.Finite R M]
     {Q : QuadraticForm R M} {m : ℕ} (hM : Module.finrank R M = 2 * m) (s : gspinGroup Q) :
@@ -922,19 +1019,25 @@ def ratSumSqForm : QuadraticForm ℚ (Fin 2 → ℚ) :=
   LinearMap.BilinMap.toQuadraticMap (LinearMap.mk₂ ℚ (fun x y ↦ x 0 * y 0 + x 1 * y 1)
     (fun x₁ x₂ y ↦ by simp; ring) (fun c x y ↦ by simp; ring)
     (fun x y₁ y₂ ↦ by simp; ring) (fun c x y ↦ by simp; ring))
+
 /-- Evaluation formula for `ratSumSqForm`. -/
 @[simp, grind =] lemma ratSumSqForm_apply (x : Fin 2 → ℚ) :
     ratSumSqForm x = x 0 * x 0 + x 1 * x 1 := rfl
+
 /-- Vector $(1, 1) \in \mathbb{Q}^2$ of norm $2$ for `ratSumSqForm`. -/
 def ratVecOneOne : Fin 2 → ℚ := ![1, 1]
+
 /-- Vector $(1, 0) \in \mathbb{Q}^2$ of norm $1$ for `ratSumSqForm`. -/
 def ratVecOneZero : Fin 2 → ℚ := ![1, 0]
+
 /-- `ratSumSqForm (1, 1) = 2` is invertible in $\mathbb{Q}$. -/
 scoped instance instInvertibleRatSumSqFormOneOne : Invertible (ratSumSqForm ratVecOneOne) :=
   ⟨1 / 2, by simp [ratVecOneOne]; norm_num, by simp [ratVecOneOne]; norm_num⟩
+
 /-- `ratSumSqForm (1, 0) = 1` is invertible in $\mathbb{Q}$. -/
 scoped instance instInvertibleRatSumSqFormOneZero : Invertible (ratSumSqForm ratVecOneZero) :=
   ⟨1, by simp [ratVecOneZero], by simp [ratVecOneZero]⟩
+
 /-- Witness $s = \iota(1, 1) \iota(1, 0) \in \mathrm{GSpin}(x_0^2 + x_1^2)$ over $\mathbb{Q}$. -/
 noncomputable def ratSumSqGSpinWitness : gspinGroup ratSumSqForm :=
   ⟨⟨unitι ratSumSqForm ratVecOneOne, unitι_mem_lipschitzGroup ratVecOneOne⟩ *
@@ -943,6 +1046,7 @@ noncomputable def ratSumSqGSpinWitness : gspinGroup ratSumSqForm :=
       (unitι ratSumSqForm ratVecOneZero : CliffordAlgebra ratSumSqForm) ∈ even ratSumSqForm
     rw [coe_unitι, coe_unitι, ← Subalgebra.mem_toSubmodule, even_toSubmodule]
     exact ι_mul_ι_mem_evenOdd_zero ratSumSqForm ratVecOneOne ratVecOneZero⟩
+
 /-- `ratSumSqGSpinWitness` has Clifford norm $N_Q(s) = 2 \in \mathbb{Q}^\times$. -/
 theorem gspinNorm_ratSumSqGSpinWitness :
     gspinNorm ratSumSqForm ratSumSqGSpinWitness = Units.mk0 2 (by norm_num) := by
@@ -951,12 +1055,14 @@ theorem gspinNorm_ratSumSqGSpinWitness :
   rw [Units.val_mul, Units.val_mk0, val_unitOfInvertible, val_unitOfInvertible]
   simp only [ratSumSqForm_apply, ratVecOneOne, ratVecOneZero, Matrix.cons_val_zero,
     Matrix.cons_val_one]; norm_num
+
 /-- Under `gspinToGeneralOrthogonal`, `ratSumSqGSpinWitness` has similitude multiplier $4$. -/
 theorem similitudeMultiplier_gspinToGeneralOrthogonal_ratSumSqGSpinWitness :
     ratSumSqForm.similitudeMultiplier
       (gspinToGeneralOrthogonal ratSumSqForm ratSumSqGSpinWitness) =
       Units.mk0 4 (by norm_num) := by
   rw [similitudeMultiplier_gspinToGeneralOrthogonal, gspinNorm_ratSumSqGSpinWitness]; ext; norm_num
+
 /-- `ratSumSqGSpinWitness` lies in $\mathrm{GSpin}(Q) \setminus \mathrm{Spin}(Q)$. -/
 theorem ratSumSqGSpinWitness_notMem_spinGroup :
     (((ratSumSqGSpinWitness : lipschitzGroup ratSumSqForm) :
@@ -965,6 +1071,7 @@ theorem ratSumSqGSpinWitness_notMem_spinGroup :
   rw [mem_spinGroup_iff_mem_even_and_cliffordNorm_eq_one]; rintro ⟨-, hnorm⟩
   have h2 := gspinNorm_ratSumSqGSpinWitness; rw [gspinNorm_apply, hnorm] at h2
   have hval : (1 : ℚ) = 2 := congrArg Units.val h2; norm_num at hval
+
 /-- Negative witness: there exists an odd Lipschitz element outside `gspinGroup`. -/
 theorem exists_notMem_gspinGroup_ratSumSqForm :
     ∃ s : lipschitzGroup ratSumSqForm, s ∉ gspinGroup ratSumSqForm := by

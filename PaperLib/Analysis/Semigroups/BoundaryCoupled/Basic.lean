@@ -567,6 +567,7 @@ theorem intervalIntegrable_Q₀_integrand (t : ℝ) (v : F) :
   (sys.continuousOn_Q₀_integrand t v).intervalIntegrable
 
 @[simp, grind =] theorem Q₀_zero (y : sys.B.domain) : sys.Q₀ 0 y = 0 := by simp [Q₀_def]
+
 @[simp, grind =] theorem Q_zero (y : sys.B.domain) : sys.Q 0 y = 0 := by simp [Q_def]
 
 @[simp, grind =]

@@ -98,6 +98,7 @@ private local instance instDecidableEqF16 : DecidableEq F16 := fun a b ↦
   | isFalse h => isFalse (fun hab ↦ h (congrArg F16.toFin hab))
 
 private local instance instFintypeF16 : Fintype F16 := Fintype.ofEquiv (Fin 16) f16Equiv.symm
+
 private local instance instFiniteF16 : Finite F16 := Finite.intro f16Equiv
 
 private def natMod16 (n : Nat) : F16 :=
@@ -109,12 +110,19 @@ private def natMod16 (n : Nat) : F16 :=
   else if r == 14 then .v14 else .v15
 
 private inductive UFuel | z | s (k : UFuel)
+
 private def uAdd : UFuel → UFuel → UFuel | .z, b => b | .s a, b => .s (uAdd a b)
+
 private def uf1 : UFuel := .s .z
+
 private def uf2 : UFuel := uAdd uf1 uf1
+
 private def uf4 : UFuel := uAdd uf2 uf2
+
 private def uf8 : UFuel := uAdd uf4 uf4
+
 private def uf12 : UFuel := uAdd uf8 uf4
+
 private def unpackF16 : UFuel → Nat → List F16
   | .z, _ => [] | .s k, n => natMod16 n :: unpackF16 k (n / 16)
 
@@ -352,9 +360,12 @@ private theorem aff4_injective {c₀ c₁ c₂ c₃ : F16} (h : isGL4 c₀ c₁ 
   fun _ _ hab ↦ isGL4_iff_injective.mp h (F16.xor_inj_right t hab)
 
 private def memF16 (x : F16) (xs : List F16) : Bool := xs.any fun y ↦ x.beq y
+
 private theorem memF16_iff {x : F16} {xs : List F16} : memF16 x xs = true ↔ x ∈ xs := by
   simp [memF16, F16.beq_iff]
+
 private def subsetF16 (xs ys : List F16) : Bool := xs.all fun x ↦ memF16 x ys
+
 private theorem subsetF16_iff {xs ys : List F16} : subsetF16 xs ys = true ↔ ∀ z ∈ xs, z ∈ ys := by
   simp [subsetF16, memF16_iff]
 
@@ -370,20 +381,24 @@ private theorem orbToFin_inj : ∀ {a b : Orb3}, orbToFin a = orbToFin b → a =
   | .o2, .o0, h => nomatch h | .o2, .o1, h => nomatch h
 
 private def Orb3.beq (a b : Orb3) : Bool := orbToFin a == orbToFin b
+
 private theorem Orb3.beq_iff {a b : Orb3} : a.beq b = true ↔ a = b := by
   simp only [Orb3.beq, beq_iff_eq]
   exact ⟨orbToFin_inj, congrArg orbToFin⟩
 
 private def f16Orb3 : F16 → Orb3 | .v0 => .o0 | .v1 => .o1 | _ => .o2
+
 private def wList : Orb3 → List F16
   | .o0 => [.v0, .v1, .v2, .v3, .v4, .v5, .v6, .v8, .v9, .v10]
   | .o1 => [.v3, .v5, .v6, .v7, .v9, .v10, .v11, .v12, .v13, .v14]
   | .o2 => [.v0, .v1, .v2, .v3, .v4, .v5, .v6, .v7, .v8, .v9]
 
 private inductive I10 | i0 | i1 | i2 | i3 | i4 | i5 | i6 | i7 | i8 | i9
+
 private def I10.toFin : I10 → Fin 10
   | .i0 => 0 | .i1 => 1 | .i2 => 2 | .i3 => 3 | .i4 => 4
   | .i5 => 5 | .i6 => 6 | .i7 => 7 | .i8 => 8 | .i9 => 9
+
 private def I10.ofFin (i : Fin 10) : I10 :=
   match i.val with
   | 0 => .i0 | 1 => .i1 | 2 => .i2 | 3 => .i3 | 4 => .i4
@@ -400,16 +415,21 @@ private theorem I10.toFin_ofFin (i : Fin 10) : (I10.ofFin i).toFin = i := by
   | ⟨_ + 10, hi⟩ => omega
 
 private def i10Equiv : I10 ≃ Fin 10 := ⟨I10.toFin, I10.ofFin, I10.ofFin_toFin, I10.toFin_ofFin⟩
+
 private local instance instDecidableEqI10 : DecidableEq I10 := fun a b ↦
   if h : a.toFin = b.toFin then isTrue (i10Equiv.injective h)
   else isFalse (fun hab ↦ h (congrArg I10.toFin hab))
+
 private local instance instFintypeI10 : Fintype I10 := Fintype.ofEquiv (Fin 10) i10Equiv.symm
+
 private local instance instFiniteI10 : Finite I10 := Finite.intro i10Equiv
 
 private structure Vec10 where (e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 : F16)
+
 private def Vec10.get (v : Vec10) : I10 → F16
   | .i0 => v.e0 | .i1 => v.e1 | .i2 => v.e2 | .i3 => v.e3 | .i4 => v.e4
   | .i5 => v.e5 | .i6 => v.e6 | .i7 => v.e7 | .i8 => v.e8 | .i9 => v.e9
+
 private def Vec10.toList (v : Vec10) : List F16 :=
   [v.e0, v.e1, v.e2, v.e3, v.e4, v.e5, v.e6, v.e7, v.e8, v.e9]
 
@@ -891,10 +911,12 @@ private theorem canonicalize_ten_embedding (u : I10 → F16) (hu : Function.Inje
   exact ⟨orb, m₀, m₁, m₂, m₃, totShift, p, hGL_m, hp⟩
 
 private def allOrb3 : List Orb3 := [.o0, .o1, .o2]
+
 private theorem mem_allOrb3 : ∀ o : Orb3, o ∈ allOrb3
   | .o0 => by simp [allOrb3] | .o1 => by simp [allOrb3] | .o2 => by simp [allOrb3]
 
 private def allI10 : List I10 := [.i0, .i1, .i2, .i3, .i4, .i5, .i6, .i7, .i8, .i9]
+
 private theorem mem_allI10 : ∀ i : I10, i ∈ allI10
   | .i0 => by simp [allI10] | .i1 => by simp [allI10] | .i2 => by simp [allI10]
   | .i3 => by simp [allI10] | .i4 => by simp [allI10] | .i5 => by simp [allI10]

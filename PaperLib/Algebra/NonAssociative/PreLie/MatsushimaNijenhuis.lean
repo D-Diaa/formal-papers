@@ -77,40 +77,59 @@ theorem ext {p : ℕ} {P Q : PreLieCochain R g V p}
   cases P; cases Q; congr 1; ext xs z; exact h xs z
 
 instance {p : ℕ} : Zero (PreLieCochain R g V p) := ⟨⟨0⟩⟩
+
 instance {p : ℕ} : Inhabited (PreLieCochain R g V p) := ⟨0⟩
+
 instance {p : ℕ} : Add (PreLieCochain R g V p) := ⟨fun P Q ↦ ⟨P.toAlt + Q.toAlt⟩⟩
+
 instance {p : ℕ} : Neg (PreLieCochain R g V p) := ⟨fun P ↦ ⟨-P.toAlt⟩⟩
+
 instance {p : ℕ} : Sub (PreLieCochain R g V p) := ⟨fun P Q ↦ ⟨P.toAlt - Q.toAlt⟩⟩
+
 instance {p : ℕ} : SMul ℕ (PreLieCochain R g V p) := ⟨fun n P ↦ ⟨n • P.toAlt⟩⟩
+
 instance {p : ℕ} : SMul ℤ (PreLieCochain R g V p) := ⟨fun z P ↦ ⟨z • P.toAlt⟩⟩
+
 instance {p : ℕ} : SMul R (PreLieCochain R g V p) := ⟨fun r P ↦ ⟨r • P.toAlt⟩⟩
 
 @[simp, grind =] theorem toAlt_zero {p : ℕ} : (0 : PreLieCochain R g V p).toAlt = 0 := rfl
+
 @[simp, grind =] theorem toAlt_add {p : ℕ} (P Q : PreLieCochain R g V p) :
     (P + Q).toAlt = P.toAlt + Q.toAlt := rfl
+
 @[simp, grind =] theorem toAlt_neg {p : ℕ} (P : PreLieCochain R g V p) :
     (-P).toAlt = -P.toAlt := rfl
+
 @[simp, grind =] theorem toAlt_sub {p : ℕ} (P Q : PreLieCochain R g V p) :
     (P - Q).toAlt = P.toAlt - Q.toAlt := rfl
+
 @[simp, grind =] theorem toAlt_nsmul {p : ℕ} (n : ℕ) (P : PreLieCochain R g V p) :
     (n • P).toAlt = n • P.toAlt := rfl
+
 @[simp, grind =] theorem toAlt_zsmul {p : ℕ} (z : ℤ) (P : PreLieCochain R g V p) :
     (z • P).toAlt = z • P.toAlt := rfl
+
 @[simp, grind =] theorem toAlt_smul {p : ℕ} (r : R) (P : PreLieCochain R g V p) :
     (r • P).toAlt = r • P.toAlt := rfl
 
 @[simp, grind =] theorem zero_apply {p : ℕ} (xs : Fin p → g) (z : g) :
     (0 : PreLieCochain R g V p).apply xs z = 0 := rfl
+
 @[simp, grind =] theorem add_apply {p : ℕ} (P Q : PreLieCochain R g V p) (xs : Fin p → g) (z : g) :
     (P + Q).apply xs z = P.apply xs z + Q.apply xs z := rfl
+
 @[simp, grind =] theorem neg_apply {p : ℕ} (P : PreLieCochain R g V p) (xs : Fin p → g) (z : g) :
     (-P).apply xs z = -P.apply xs z := rfl
+
 @[simp, grind =] theorem sub_apply {p : ℕ} (P Q : PreLieCochain R g V p) (xs : Fin p → g) (z : g) :
     (P - Q).apply xs z = P.apply xs z - Q.apply xs z := rfl
+
 @[simp] theorem nsmul_apply {p : ℕ} (n : ℕ) (P : PreLieCochain R g V p) (xs : Fin p → g) (z : g) :
     (n • P).apply xs z = n • P.apply xs z := rfl
+
 @[simp] theorem zsmul_apply {p : ℕ} (k : ℤ) (P : PreLieCochain R g V p) (xs : Fin p → g) (z : g) :
     (k • P).apply xs z = k • P.apply xs z := rfl
+
 @[simp, grind =] theorem smul_apply {p : ℕ} (r : R) (P : PreLieCochain R g V p) (xs : Fin p → g)
     (z : g) : (r • P).apply xs z = r • P.apply xs z := rfl
 
@@ -150,6 +169,7 @@ def toAltLinearEquiv (p : ℕ) : PreLieCochain R g V p ≃ₗ[R] (g [⋀^Fin p]�
 
 @[simp, grind =] theorem toAltLinearEquiv_apply (p : ℕ) (P : PreLieCochain R g V p) :
     toAltLinearEquiv p P = P.toAlt := rfl
+
 @[simp, grind =] theorem toAltLinearEquiv_symm_apply (p : ℕ)
     (f : g [⋀^Fin p]→ₗ[R] (g →ₗ[R] V)) : (toAltLinearEquiv p).symm f = ⟨f⟩ := rfl
 

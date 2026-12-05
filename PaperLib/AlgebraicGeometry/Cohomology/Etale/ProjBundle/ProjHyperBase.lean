@@ -43,9 +43,12 @@ universe u
 namespace PaperLib.AlgebraicGeometry.Cohomology.Etale.ProjBundle
 
 private abbrev EtSh (X : Scheme.{u}) := Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
 private abbrev eB {X Y : Scheme.{u}} (f : X ⟶ Y) :=
   PaperLib.EtaleCohomology.smallEtalePullback AddCommGrpCat.{u} f
+
 private abbrev cA := @congrArg
+
 private abbrev cH := @ConcreteCategory.congr_hom
 
 private lemma instAdditive_eF' {X Y : Scheme.{u}} (f : X ⟶ Y) :

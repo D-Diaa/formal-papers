@@ -224,9 +224,11 @@ noncomputable def evalReal (x : σ → ℝ) :
 
 theorem evalReal_def (x : σ → ℝ) :
     evalReal x = eval (fun i ↦ MaxTropical.trop (x i : WithBot ℝ)) := by rfl
+
 @[simp, grind =]
 theorem evalReal_apply (x : σ → ℝ) (f : PolyFunc σ) :
     evalReal x f = eval (fun i ↦ MaxTropical.trop (x i : WithBot ℝ)) f := by rfl
+
 theorem evalReal_mk (x : σ → ℝ) (p : MvPolynomial σ (MaxTropical (WithBot ℝ))) :
     evalReal x (polyFuncMk σ p) =
       MvPolynomial.eval (fun i ↦ MaxTropical.trop (x i : WithBot ℝ)) p := by simp
@@ -486,15 +488,18 @@ noncomputable instance instSemifield (σ : Type*) : Semifield (RatFunc σ) := by
 /-- `Tropical.PolyFunc σ`-algebra structure on `Tropical.RatFunc σ`. -/
 noncomputable instance instAlgebraPolyFunc (σ : Type*) : Algebra (PolyFunc σ) (RatFunc σ) :=
   (inferInstance : Algebra (PolyFunc σ) (Localization (nonZeroDivisors (PolyFunc σ))))
+
 /-- `MaxTropical (WithBot ℝ)`-algebra structure on `Tropical.RatFunc σ`. -/
 noncomputable instance instAlgebraTropReal (σ : Type*) :
     Algebra (MaxTropical (WithBot ℝ)) (RatFunc σ) :=
   (inferInstance : Algebra (MaxTropical (WithBot ℝ)) (Localization (nonZeroDivisors (PolyFunc σ))))
+
 /-- Scalar tower `MaxTropical (WithBot ℝ) → PolyFunc σ → RatFunc σ`. -/
 instance instIsScalarTower (σ : Type*) :
     IsScalarTower (MaxTropical (WithBot ℝ)) (PolyFunc σ) (RatFunc σ) :=
   (inferInstance : IsScalarTower (MaxTropical (WithBot ℝ)) (PolyFunc σ)
     (Localization (nonZeroDivisors (PolyFunc σ))))
+
 /-- `Tropical.RatFunc σ` is the localization of `Tropical.PolyFunc σ` at nonzero elements. -/
 instance instIsLocalization (σ : Type*) :
     IsLocalization (nonZeroDivisors (PolyFunc σ)) (RatFunc σ) :=
@@ -507,19 +512,23 @@ variable {σ : Type*}
 /-- Canonical `MaxTropical (WithBot ℝ)`-algebra embedding `PolyFunc σ →ₐ RatFunc σ`. -/
 noncomputable def ofPolyFunc (σ : Type*) : PolyFunc σ →ₐ[MaxTropical (WithBot ℝ)] RatFunc σ :=
   IsScalarTower.toAlgHom (MaxTropical (WithBot ℝ)) (PolyFunc σ) (RatFunc σ)
+
 theorem ofPolyFunc_def (σ : Type*) :
     (ofPolyFunc σ : PolyFunc σ → RatFunc σ) = algebraMap (PolyFunc σ) (RatFunc σ) := by rfl
+
 /-- `Tropical.RatFunc.ofPolyFunc σ` is injective. -/
 theorem ofPolyFunc_injective (σ : Type*) : Function.Injective (ofPolyFunc σ) := fun _ _ hfg ↦ by
   rw [ofPolyFunc_def] at hfg
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (nonZeroDivisors (PolyFunc σ)) (RatFunc σ)).mp hfg
   exact mul_left_cancel₀ (mem_nonZeroDivisors_iff_ne_zero.mp c.2) hc
+
 @[simp]
 theorem ofPolyFunc_eq_zero_iff {f : PolyFunc σ} : ofPolyFunc σ f = 0 ↔ f = 0 :=
   ⟨fun h ↦ ofPolyFunc_injective σ (by simpa using h), fun h ↦ by simp [h]⟩
 
 /-- The `i`-th coordinate tropical rational function. -/
 noncomputable def X (i : σ) : RatFunc σ := ofPolyFunc σ (polyFuncMk σ (MvPolynomial.X i))
+
 theorem X_def (i : σ) : X i = ofPolyFunc σ (polyFuncMk σ (MvPolynomial.X i)) := by rfl
 
 /-- Constant tropical rational functions. -/
@@ -533,6 +542,7 @@ theorem exists_eq_div (f : RatFunc σ) :
   obtain ⟨⟨a, b⟩, h⟩ := IsLocalization.surj (nonZeroDivisors (PolyFunc σ)) f
   have hb : (b : PolyFunc σ) ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp b.2
   exact ⟨a, b, hb, (eq_div_iff (mt ofPolyFunc_eq_zero_iff.mp hb)).mpr h⟩
+
 /-- Every nonzero tropical rational function is a quotient of two nonzero polynomial functions. -/
 theorem exists_eq_div_ne_zero {f : RatFunc σ} (hf : f ≠ 0) :
     ∃ (a b : PolyFunc σ), a ≠ 0 ∧ b ≠ 0 ∧ f = ofPolyFunc σ a / ofPolyFunc σ b := by
@@ -544,6 +554,7 @@ noncomputable def evalReal (x : σ → ℝ) :
     RatFunc σ →ₐ[MaxTropical (WithBot ℝ)] MaxTropical (WithBot ℝ) :=
   IsLocalization.liftAlgHom (M := nonZeroDivisors (PolyFunc σ)) (f := PolyFunc.evalReal x) fun b ↦
     IsUnit.mk0 _ (PolyFunc.evalReal_ne_zero_of_ne_zero (mem_nonZeroDivisors_iff_ne_zero.mp b.2) x)
+
 @[simp, grind =]
 theorem evalReal_ofPolyFunc (x : σ → ℝ) (f : PolyFunc σ) :
     evalReal x (ofPolyFunc σ f) = PolyFunc.evalReal x f := by
@@ -554,11 +565,14 @@ theorem evalReal_ofPolyFunc (x : σ → ℝ) (f : PolyFunc σ) :
 @[simp, grind =]
 theorem evalReal_X (x : σ → ℝ) (i : σ) :
     evalReal x (X i) = MaxTropical.trop (x i : WithBot ℝ) := by simp [X]
+
 @[simp, grind =]
 theorem evalReal_C (x : σ → ℝ) (c : MaxTropical (WithBot ℝ)) : evalReal x (C σ c) = c :=
   AlgHom.commutes (evalReal x) c
+
 theorem evalReal_inv (x : σ → ℝ) (f : RatFunc σ) : evalReal x f⁻¹ = (evalReal x f)⁻¹ :=
   map_inv₀ (evalReal x) f
+
 theorem evalReal_div (x : σ → ℝ) (f g : RatFunc σ) :
     evalReal x (f / g) = evalReal x f / evalReal x g := map_div₀ (evalReal x) f g
 
@@ -588,6 +602,7 @@ theorem ext_real {f g : RatFunc σ} (h : ∀ x : σ → ℝ, evalReal x f = eval
 the zero rational function). -/
 noncomputable def evalToReal (f : RatFunc σ) (x : σ → ℝ) : ℝ :=
   (MaxTropical.untrop (evalReal x f)).unbotD 0
+
 theorem evalToReal_def (f : RatFunc σ) (x : σ → ℝ) :
     evalToReal f x = (MaxTropical.untrop (evalReal x f)).unbotD 0 := by rfl
 
@@ -601,6 +616,7 @@ theorem trop_evalToReal_of_ne_zero {f : RatFunc σ} (hf : f ≠ 0) (x : σ → �
 
 @[simp]
 theorem evalToReal_X (i : σ) (x : σ → ℝ) : evalToReal (X i) x = x i := by simp [evalToReal_def]
+
 @[simp]
 theorem evalToReal_C_trop (c : ℝ) (x : σ → ℝ) :
     evalToReal (C σ (MaxTropical.trop (c : WithBot ℝ))) x = c := by simp [evalToReal_def]
@@ -704,6 +720,7 @@ noncomputable def liftAlgHomOfPolyFunc (φ : PolyFunc σ →ₐ[MaxTropical (Wit
     (hφ : ∀ p : PolyFunc σ, p ≠ 0 → φ p ≠ 0) : RatFunc σ →ₐ[MaxTropical (WithBot ℝ)] K :=
   IsLocalization.liftAlgHom (M := nonZeroDivisors (PolyFunc σ)) (f := φ) fun b ↦
     IsUnit.mk0 _ (hφ b.1 (mem_nonZeroDivisors_iff_ne_zero.mp b.2))
+
 @[simp, grind =]
 theorem liftAlgHomOfPolyFunc_ofPolyFunc (φ : PolyFunc σ →ₐ[MaxTropical (WithBot ℝ)] K)
     (hφ : ∀ p : PolyFunc σ, p ≠ 0 → φ p ≠ 0) (p : PolyFunc σ) :
@@ -724,9 +741,11 @@ noncomputable def liftFromEval : RatFunc σ →ₐ[MaxTropical (WithBot ℝ)] K 
     rw [PolyFunc.liftAlgHom_mk]
     exact hnz p fun hcon ↦ hf (by
       rw [← map_zero (polyFuncMk σ), polyFuncMk_eq_iff]; exact (polyEvalCon_univ σ p 0).mp hcon)
+
 @[simp, grind =]
 theorem liftFromEval_ofPolyFunc_mk (p : MvPolynomial σ (MaxTropical (WithBot ℝ))) :
     liftFromEval φ hker hnz (ofPolyFunc σ (polyFuncMk σ p)) = φ p := by simp [liftFromEval]
+
 @[simp]
 theorem liftFromEval_X (i : σ) : liftFromEval φ hker hnz (X i) = φ (MvPolynomial.X i) :=
   liftFromEval_ofPolyFunc_mk φ hker hnz (MvPolynomial.X i)

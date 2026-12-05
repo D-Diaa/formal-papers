@@ -52,6 +52,7 @@ private abbrev HasGevrey1Bound {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   ‖f z - ∑ k ∈ Finset.range n, z ^ k • c k‖ ≤ C * M ^ n * (n.factorial : ℝ) * ‖z‖ ^ n
 
 private noncomputable abbrev eI (θ : ℝ) : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
+
 private noncomputable abbrev eNegI (θ : ℝ) : ℂ := Complex.exp (-((θ : ℂ) * Complex.I))
 
 section Definitions

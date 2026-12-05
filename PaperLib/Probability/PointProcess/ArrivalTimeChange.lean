@@ -48,20 +48,25 @@ namespace MeasureTheory.Measure
 def interarrivalTime (μ : Measure ℝ≥0) : ℕ → ℝ≥0
   | 0 => (μ.occurrenceTime 0).toNNReal
   | n + 1 => (μ.occurrenceTime (n + 1)).toNNReal - (μ.occurrenceTime n).toNNReal
+
 /-- Defining equation for `MeasureTheory.Measure.interarrivalTime`. -/
 theorem interarrivalTime_def (μ : Measure ℝ≥0) : μ.interarrivalTime = fun
     | 0 => (μ.occurrenceTime 0).toNNReal
     | n + 1 => (μ.occurrenceTime (n + 1)).toNNReal - (μ.occurrenceTime n).toNNReal := (rfl)
+
 /-- Initial inter-arrival waiting time $\Delta_0(\mu) = \pi_{\mathbb{R}_+}(\tau_0(\mu))$. -/
 @[simp, grind =] theorem interarrivalTime_zero (μ : Measure ℝ≥0) :
     μ.interarrivalTime 0 = (μ.occurrenceTime 0).toNNReal := (rfl)
+
 /-- Successor inter-arrival waiting time $\Delta_{n + 1}(\mu)$. -/
 @[simp, grind =] theorem interarrivalTime_succ (μ : Measure ℝ≥0) (n : ℕ) :
     μ.interarrivalTime (n + 1) =
       (μ.occurrenceTime (n + 1)).toNNReal - (μ.occurrenceTime n).toNNReal := (rfl)
+
 /-- Every inter-arrival waiting time of the zero measure vanishes. -/
 @[simp, grind =] theorem interarrivalTime_zero_measure (n : ℕ) :
     (0 : Measure ℝ≥0).interarrivalTime n = 0 := by cases n <;> simp
+
 /-- Each coordinate $\mu \mapsto \Delta_n(\mu)$ is measurable on `Measure ℝ≥0`. -/
 @[fun_prop] theorem measurable_interarrivalTime (n : ℕ) :
     Measurable fun μ : Measure ℝ≥0 ↦ μ.interarrivalTime n := by
@@ -70,10 +75,12 @@ theorem interarrivalTime_def (μ : Measure ℝ≥0) : μ.interarrivalTime = fun
   | succ n =>
     exact (measurable_occurrenceTime (n + 1)).ennreal_toNNReal.sub
       (measurable_occurrenceTime n).ennreal_toNNReal
+
 /-- The sequence map $\mu \mapsto (\Delta_n(\mu))_{n \in \mathbb{N}}$ is measurable. -/
 @[fun_prop] theorem measurable_interarrivalTime_pi :
     Measurable fun μ : Measure ℝ≥0 ↦ μ.interarrivalTime :=
   measurable_pi_iff.mpr measurable_interarrivalTime
+
 /-- When $\tau_n(\mu) < \infty$, the inter-arrival gaps telescope to $\tau_n(\mu)$. -/
 theorem sum_range_interarrivalTime {μ : Measure ℝ≥0} {n : ℕ} (hfin : μ.occurrenceTime n ≠ ∞) :
     ∑ k ∈ Finset.range (n + 1), μ.interarrivalTime k = (μ.occurrenceTime n).toNNReal := by
@@ -83,6 +90,7 @@ theorem sum_range_interarrivalTime {μ : Measure ℝ≥0} {n : ℕ} (hfin : μ.o
     have hle := μ.monotone_occurrenceTime (Nat.le_succ n)
     rw [Finset.sum_range_succ, ih (ne_top_of_le_ne_top hfin hle), interarrivalTime_succ,
       add_tsub_cancel_of_le (ENNReal.toNNReal_mono hfin hle)]
+
 /-- Equivariance of `occurrenceTime` under a continuous strictly increasing bijection of `ℝ≥0`. -/
 theorem occurrenceTime_map_of_strictMono (μ : Measure ℝ≥0) [IsLocallyFiniteMeasure μ]
     {φ : ℝ≥0 → ℝ≥0} (hcont : Continuous φ) (hmono : StrictMono φ) (h0 : φ 0 = 0)
@@ -111,6 +119,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   | zero => simp [arrival_succ]
   | succ n => simp only [Measure.interarrivalTime_succ, occurrenceTime_renewalArrivalMeasure,
       ENNReal.toNNReal_coe, arrival_succ, add_tsub_cancel_left]
+
 private lemma eq_renewalArrivalMeasure_interarrival (μ : Measure ℝ≥0) [IsLocallyFiniteMeasure μ]
     (hint : μ.IsIntegerValued) (hfin : ∀ n, μ.occurrenceTime n < ∞) :
     μ = renewalArrivalMeasure (fun n (_ : Unit) ↦ μ.interarrivalTime n) () := by
@@ -124,12 +133,14 @@ private lemma eq_renewalArrivalMeasure_interarrival (μ : Measure ℝ≥0) [IsLo
       ite_eq_right_iff.mpr fun hle ↦ (hn (Finset.mem_range.mpr ((hiff n).mp hle))).elim).trans
     (Finset.sum_congr rfl fun n hn ↦
       ite_eq_left_iff.mpr fun hnot ↦ (hnot ((hiff n).mpr (Finset.mem_range.mp hn))).elim)]; simp
+
 /-- When $T_0$ has law $\mathrm{Exp}(r)$, $\Xi_T$ almost surely assigns zero mass to $\{0\}$. -/
 theorem ae_renewalArrivalMeasure_singleton_zero {T : ℕ → Ω → ℝ≥0} {r : ℝ}
     (hlaw : HasLaw (fun ω ↦ (T 0 ω : ℝ)) (expMeasure r) P) :
     ∀ᵐ ω ∂P, renewalArrivalMeasure T ω {0} = 0 := by
   filter_upwards [ae_pos_of_hasLaw_expMeasure hlaw] with ω hω
   exact renewalArrivalMeasure_singleton_zero T (by exact_mod_cast hω)
+
 /-- **Forward exponential renewal-to-Poisson theorem** (`ℝ≥0` rate). -/
 theorem isPoissonRandomMeasure_renewalArrivalMeasure_nnreal {T : ℕ → Ω → ℝ≥0} {r : ℝ≥0}
     (hT : ∀ n, Measurable (T n)) (hindep : iIndepFun T P)
@@ -204,6 +215,7 @@ theorem isPoissonRandomMeasure_renewalArrivalMeasure_nnreal {T : ℕ → Ω → 
       measurable_id.aemeasurable hfin_T hfin_Pi).mpr
       ((IdentDistrib.of_ae_eq hhid.aemeasurable_fst hc1).symm.trans
         (hhid.trans (IdentDistrib.of_ae_eq hhid.aemeasurable_snd hc2)))).symm
+
 /-- **Forward exponential renewal-to-Poisson theorem** ($r > 0$). -/
 theorem isPoissonRandomMeasure_renewalArrivalMeasure {T : ℕ → Ω → ℝ≥0} {r : ℝ} (hr : 0 < r)
     (hT : ∀ n, Measurable (T n)) (hindep : iIndepFun T P)
@@ -213,12 +225,14 @@ theorem isPoissonRandomMeasure_renewalArrivalMeasure {T : ℕ → Ω → ℝ≥0
   have hcoe : (r.toNNReal : ℝ≥0∞) = ENNReal.ofReal r := by simp [ENNReal.ofReal]
   exact hcoe ▸ isPoissonRandomMeasure_renewalArrivalMeasure_nnreal hT hindep
     fun n ↦ by simpa [hr₀] using hlaw n
+
 private lemma map_coe_nnrealExpMeasure {r : ℝ} (hr : 0 < r) :
     (nnrealExpMeasure r).map NNReal.toReal = expMeasure r := by
   let := isProbabilityMeasure_expMeasure hr
   rw [nnrealExpMeasure_def, Measure.map_map (by fun_prop) measurable_real_toNNReal]
   refine (Measure.map_congr ?_).trans Measure.map_id
   filter_upwards [ae_pos_expMeasure r] with x hx; exact Real.coe_toNNReal x hx.le
+
 /-- **Converse joint inter-arrival law** $\mathrm{Exp}_+(r)^{\otimes \mathbb{N}}$ ($r > 0$). -/
 theorem IsPoissonRandomMeasure.map_interarrivalTime_eq_infinitePi {N : Ω → Measure ℝ≥0} {r : ℝ}
     (hr : 0 < r) (h : IsPoissonRandomMeasure P N (ENNReal.ofReal r • nnvolume)) :
@@ -244,6 +258,7 @@ theorem IsPoissonRandomMeasure.map_interarrivalTime_eq_infinitePi {N : Ω → Me
       by funext w n; exact interarrivalTime_renewalArrivalMeasure _ w n
     rw [hid, Measure.map_id]
   rw [hcomp_N, h.map_eq hPois_can, hcomp_W]; simp_rw [← nnrealExpMeasure_def]; rfl
+
 /-- Each $\Delta_n(N)$ ($r > 0$) has law $\mathrm{Exp}_+(r)$. -/
 theorem IsPoissonRandomMeasure.hasLaw_interarrivalTime {N : Ω → Measure ℝ≥0} {r : ℝ} (hr : 0 < r)
     (h : IsPoissonRandomMeasure P N (ENNReal.ofReal r • nnvolume)) (n : ℕ) :
@@ -256,6 +271,7 @@ theorem IsPoissonRandomMeasure.hasLaw_interarrivalTime {N : Ω → Measure ℝ�
       (measurable_pi_apply n) (Measure.measurable_interarrivalTime_pi.comp h.measurable),
     h.map_interarrivalTime_eq_infinitePi hr]; simp_rw [← nnrealExpMeasure_def]
   exact Measure.infinitePi_map_eval (fun _ : ℕ ↦ nnrealExpMeasure r) n
+
 /-- Real-coerced gap law $\mathrm{Exp}(r)$ ($r > 0$). -/
 theorem IsPoissonRandomMeasure.hasLaw_coe_interarrivalTime {N : Ω → Measure ℝ≥0} {r : ℝ}
     (hr : 0 < r) (h : IsPoissonRandomMeasure P N (ENNReal.ofReal r • nnvolume)) (n : ℕ) :
@@ -263,6 +279,7 @@ theorem IsPoissonRandomMeasure.hasLaw_coe_interarrivalTime {N : Ω → Measure �
   have hm := (hasLaw_map (P := (expMeasure r).map Real.toNNReal) (X := NNReal.toReal)
     (by fun_prop)).fun_comp (h.hasLaw_interarrivalTime hr n)
   rwa [← nnrealExpMeasure_def, map_coe_nnrealExpMeasure hr] at hm
+
 /-- Mutual independence of $(\Delta_n(N))_{n \in \mathbb{N}}$ ($r > 0$) under $P$. -/
 theorem IsPoissonRandomMeasure.iIndepFun_interarrivalTime {N : Ω → Measure ℝ≥0} {r : ℝ}
     (hr : 0 < r) (h : IsPoissonRandomMeasure P N (ENNReal.ofReal r • nnvolume)) :
@@ -273,6 +290,7 @@ theorem IsPoissonRandomMeasure.iIndepFun_interarrivalTime {N : Ω → Measure �
     (fun n ↦ (Measure.measurable_interarrivalTime n).comp h.measurable),
     h.map_interarrivalTime_eq_infinitePi hr]
   congr 1; funext n; exact (h.hasLaw_interarrivalTime hr n).map_eq.symm
+
 /-- **Almost-sure renewal reconstruction** $N(\omega) = \Xi_{\Delta(N)}(\omega)$ ($r > 0$). -/
 theorem IsPoissonRandomMeasure.ae_eq_renewalArrivalMeasure_interarrivalTime {N : Ω → Measure ℝ≥0}
     {r : ℝ} (hr : 0 < r) (h : IsPoissonRandomMeasure P N (ENNReal.ofReal r • nnvolume)) :
@@ -293,6 +311,7 @@ theorem IsPoissonRandomMeasure.map_eq_nnvolume {X : Type*} [MeasurableSpace X]
     {N' : Ω → Measure X} {Λ : Measure X} (h : IsPoissonRandomMeasure P N' Λ) {φ : X → ℝ≥0}
     (hφ : Measurable φ) (hΛ : Λ.map φ = nnvolume) :
     IsPoissonRandomMeasure P (fun ω ↦ (N' ω).map φ) nnvolume := hΛ ▸ h.map hφ
+
 /-- Cumulative-intensity pushforward identity $\varphi_* \Lambda = \mathrm{Leb}_+$. -/
 theorem map_eq_nnvolume_of_Iic {Λ : Measure ℝ≥0} {φ : ℝ≥0 → ℝ≥0} (hcont : Continuous φ)
     (hmono : StrictMono φ) (h0 : φ 0 = 0) (htop : Tendsto φ atTop atTop)
@@ -306,6 +325,7 @@ theorem map_eq_nnvolume_of_Iic {Λ : Measure ℝ≥0} {φ : ℝ≥0 → ℝ≥0}
     rw [Measure.map_apply hcont.measurable measurableSet_Iic, hpre, hIic]; exact ENNReal.coe_ne_top
   · obtain ⟨u, rfl⟩ := hsurj s
     rw [Measure.map_apply hcont.measurable measurableSet_Iic, hpre, hIic, nnvolume_Iic]
+
 /-- Continuous strictly-increasing cumulative-intensity time-change to unit rate `nnvolume`. -/
 theorem IsPoissonRandomMeasure.map_eq_nnvolume_of_Iic {Λ : Measure ℝ≥0}
     (h : IsPoissonRandomMeasure P N Λ) {φ : ℝ≥0 → ℝ≥0} (hcont : Continuous φ)
@@ -314,10 +334,12 @@ theorem IsPoissonRandomMeasure.map_eq_nnvolume_of_Iic {Λ : Measure ℝ≥0}
     IsPoissonRandomMeasure P (fun ω ↦ (N ω).map φ) nnvolume :=
   h.map_eq_nnvolume hcont.measurable
     (TauCeti.Probability.map_eq_nnvolume_of_Iic hcont hmono h0 htop hIic)
+
 private lemma measurable_measureReal_Ioc_div (hN : Measurable N) (t : ℝ≥0) :
     Measurable fun ω ↦ (N ω).real (Ioc 0 t) / (t : ℝ) := by
   simp only [measureReal_def]
   exact (((Measure.measurable_coe measurableSet_Ioc).comp hN).ennreal_toReal).div_const _
+
 private lemma hasLaw_measureReal_Ioc (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume))
     (t : ℝ≥0) : HasLaw (fun ω ↦ (N ω).real (Ioc 0 t))
       ((poissonMeasure (r * t)).map (Nat.cast : ℕ → ℝ)) P := by
@@ -329,17 +351,20 @@ private lemma hasLaw_measureReal_Ioc (h : IsPoissonRandomMeasure P N ((r : ℝ�
     (X := (Nat.cast : ℕ → ℝ)) (measurable_of_countable _).aemeasurable).fun_comp hcount).congr ?_
   filter_upwards [h.ae_exists_eq_natCast (A := Ioc 0 t) measurableSet_Ioc measure_Ioc_lt_top]
     with ω ⟨k, hk⟩; simp [measureReal_def, hk]
+
 private lemma memLp_measureReal_Ioc (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume))
     (t : ℝ≥0) (p : ℝ≥0) : MemLp (fun ω ↦ (N ω).real (Ioc 0 t)) p P := by
   have hlaw := hasLaw_measureReal_Ioc h t
   exact (IdentDistrib.mk measurable_id.aemeasurable hlaw.aemeasurable
     (by rw [Measure.map_id, hlaw.map_eq])).memLp_snd (memLp_id_map_cast_poissonMeasure (r * t) p)
+
 /-- Exact first moment $\mathbb{E}[C_t] = r t$ for $C_t(\omega) := N(\omega)((0, t])$. -/
 theorem IsPoissonRandomMeasure.integral_measureReal_Ioc
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) (t : ℝ≥0) :
     ∫ ω, (N ω).real (Ioc 0 t) ∂P = (r : ℝ) * (t : ℝ) := by
   simpa [NNReal.coe_mul] using
     integral_of_hasLaw_map_cast_poissonMeasure (hasLaw_measureReal_Ioc h t)
+
 /-- Exact second raw moment $\mathbb{E}[C_t^2] = (r t)^2 + r t$ of $C_t(\omega)$. -/
 theorem IsPoissonRandomMeasure.integral_sq_measureReal_Ioc
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) (t : ℝ≥0) :
@@ -347,12 +372,14 @@ theorem IsPoissonRandomMeasure.integral_sq_measureReal_Ioc
   simpa [NNReal.coe_mul] using
     ((hasLaw_measureReal_Ioc h t).integral_comp (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)).trans
       (integral_sq_map_cast_poissonMeasure (r * t))
+
 /-- Exact second moment $\mathbb{E}[(C_t / t)^2] = r^2 + r / t$ for $t > 0$. -/
 theorem IsPoissonRandomMeasure.integral_div_sq_measureReal_Ioc
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) {t : ℝ≥0} (ht : 0 < t) :
     ∫ ω, ((N ω).real (Ioc 0 t) / (t : ℝ)) ^ 2 ∂P = (r : ℝ) ^ 2 + (r : ℝ) / (t : ℝ) := by
   have ht' : (t : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr ht.ne'
   simp_rw [div_pow, integral_div, h.integral_sq_measureReal_Ioc t]; field_simp
+
 /-- **Shifted uniform integrability** of $\{C_t / t\}_{t \ge t_0}$ in $L^1(P)$ ($t_0 > 0$). -/
 theorem IsPoissonRandomMeasure.uniformIntegrable_measureReal_Ioc_div
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) {t₀ : ℝ≥0} (ht₀ : 0 < t₀) :
@@ -391,6 +418,7 @@ theorem IsPoissonRandomMeasure.uniformIntegrable_measureReal_Ioc_div
     _ ≤ 1 + ENNReal.ofReal ((r : ℝ) ^ 2 + (r : ℝ) / (t₀ : ℝ)) := by gcongr; exact hsq_le t
     _ = ↑(1 + ((r : ℝ) ^ 2 + (r : ℝ) / (t₀ : ℝ)).toNNReal) := by
         rw [ENNReal.coe_add, ENNReal.coe_one, ENNReal.ofReal]
+
 private lemma setIntegral_measureReal_Ioc_div_gt_le
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) (M : ℝ) (t : {t : ℝ≥0 // 0 < t}) :
     ∫ ω in {ω | M < (N ω).real (Ioc 0 t.1) / (t.1 : ℝ)},
@@ -400,6 +428,7 @@ private lemma setIntegral_measureReal_Ioc_div_gt_le
     (Eventually.of_forall fun _ ↦ div_nonneg measureReal_nonneg t.1.coe_nonneg)).trans_eq ?_
   rw [integral_div, h.integral_measureReal_Ioc t.1,
     mul_div_cancel_right₀ (r : ℝ) (NNReal.coe_ne_zero.mpr t.2.ne')]
+
 /-- Upper bound $r$ on the tail set integrals over $\{t : \mathbb{R}_{\ge 0} \mid 0 < t\}$. -/
 theorem IsPoissonRandomMeasure.bddAbove_range_setIntegral_measureReal_Ioc_div_gt
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) (M : ℝ) :
@@ -407,6 +436,7 @@ theorem IsPoissonRandomMeasure.bddAbove_range_setIntegral_measureReal_Ioc_div_gt
       ∫ ω in {ω | M < (N ω).real (Ioc 0 t.1) / (t.1 : ℝ)},
         (N ω).real (Ioc 0 t.1) / (t.1 : ℝ) ∂P) :=
   ⟨(r : ℝ), by rintro _ ⟨t, rfl⟩; exact setIntegral_measureReal_Ioc_div_gt_le h M t⟩
+
 private lemma setIntegral_measureReal_Ioc_div_gt_short
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) {M : ℝ} (hM : 0 ≤ M) :
     ∃ t : {t : ℝ≥0 // 0 < t}, ∫ ω in {ω | M < (N ω).real (Ioc 0 t.1) / (t.1 : ℝ)},
@@ -429,6 +459,7 @@ private lemma setIntegral_measureReal_Ioc_div_gt_short
         M < (N ω).real (Ioc 0 t₁) / (t₁ : ℝ)) _
   rw [integral_congr_ae hae, integral_div, h.integral_measureReal_Ioc t₁,
     mul_div_cancel_right₀ (r : ℝ) (NNReal.coe_ne_zero.mpr ht₁_pos.ne')]
+
 /-- **Exact short-horizon tail supremum** ($M \ge 0$). -/
 theorem IsPoissonRandomMeasure.iSup_setIntegral_measureReal_Ioc_div_gt
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) {M : ℝ} (hM : 0 ≤ M) :
@@ -438,6 +469,7 @@ theorem IsPoissonRandomMeasure.iSup_setIntegral_measureReal_Ioc_div_gt
   refine le_antisymm (ciSup_le (setIntegral_measureReal_Ioc_div_gt_le h M)) ?_
   obtain ⟨t₁, ht₁⟩ := setIntegral_measureReal_Ioc_div_gt_short h hM
   exact ht₁ ▸ le_ciSup (h.bddAbove_range_setIntegral_measureReal_Ioc_div_gt M) t₁
+
 /-- **Short-horizon failure of uniform integrability** when $r > 0$. -/
 theorem IsPoissonRandomMeasure.not_uniformIntegrable_measureReal_Ioc_div
     (h : IsPoissonRandomMeasure P N ((r : ℝ≥0∞) • nnvolume)) (hr : 0 < r) :
@@ -478,13 +510,16 @@ section WeibullCavity
 /-- The Weibull power-law intensity measure $\mu_d$ on $\mathbb{R}$. -/
 def weibullIntensity (d : ℝ) : Measure ℝ :=
   (volume.restrict (Ioi (0 : ℝ))).withDensity fun x ↦ ENNReal.ofReal (d * x ^ (d - 1))
+
 /-- Defining equation for `ProbabilityTheory.weibullIntensity`. -/
 theorem weibullIntensity_def (d : ℝ) : weibullIntensity d =
     (volume.restrict (Ioi (0 : ℝ))).withDensity fun x ↦ ENNReal.ofReal (d * x ^ (d - 1)) := (rfl)
+
 /-- Set evaluation of `weibullIntensity d` on a measurable set $B \subseteq \mathbb{R}$. -/
 @[grind =] theorem weibullIntensity_apply (d : ℝ) {B : Set ℝ} (hB : MeasurableSet B) :
     weibullIntensity d B = ∫⁻ x in B ∩ Ioi (0 : ℝ), ENNReal.ofReal (d * x ^ (d - 1)) := by
   rw [weibullIntensity_def, withDensity_apply _ hB, Measure.restrict_restrict hB]
+
 /-- For $d \le 0$, the Weibull intensity measure $\mu_d$ vanishes identically. -/
 @[simp, grind =] theorem weibullIntensity_of_nonpos {d : ℝ} (hd : d ≤ 0) :
     weibullIntensity d = 0 := by
@@ -492,10 +527,12 @@ theorem weibullIntensity_def (d : ℝ) : weibullIntensity d =
   change ∫⁻ x in B ∩ Ioi (0 : ℝ), ENNReal.ofReal (d * x ^ (d - 1)) = 0
   refine (setLIntegral_congr_fun (hB.inter measurableSet_Ioi) fun x hx ↦ ?_).trans lintegral_zero
   exact ENNReal.ofReal_eq_zero.mpr (mul_nonpos_of_nonpos_of_nonneg hd (rpow_nonneg hx.2.le _))
+
 /-- The Weibull intensity measure vanishes on $(-\infty, 0]$. -/
 @[simp, grind =] theorem weibullIntensity_Iic_zero (d : ℝ) : weibullIntensity d (Iic 0) = 0 := by
   rw [weibullIntensity_apply d measurableSet_Iic]; simp [eq_empty_iff_forall_notMem.mpr fun x
     (hx : x ∈ Iic (0 : ℝ) ∩ Ioi 0) ↦ not_lt_of_ge (mem_Iic.mp hx.1) (mem_Ioi.mp hx.2)]
+
 /-- For $d > 0$ and $0 \le a \le b$, $\mu_d((a, b]) = b^d - a^d$. -/
 theorem weibullIntensity_Ioc {d a b : ℝ} (hd : 0 < d) (ha : 0 ≤ a) (hab : a ≤ b) :
     weibullIntensity d (Ioc a b) = ENNReal.ofReal (b ^ d - a ^ d) := by
@@ -511,6 +548,7 @@ theorem weibullIntensity_Ioc {d a b : ℝ} (hd : 0 < d) (ha : 0 ≤ a) (hab : a 
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp hint) hnn,
     ← intervalIntegral.integral_of_le hab, intervalIntegral.integral_const_mul,
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, mul_div_cancel₀ _ hd.ne']
+
 /-- The Weibull intensity measure is locally finite on $\mathbb{R}$ for every $d \in \mathbb{R}$. -/
 instance instIsLocallyFiniteMeasureWeibullIntensity (d : ℝ) :
     IsLocallyFiniteMeasure (weibullIntensity d) := by
@@ -523,13 +561,16 @@ instance instIsLocallyFiniteMeasureWeibullIntensity (d : ℝ) :
       ((measure_union_le _ _).trans_lt ?_)
     rw [weibullIntensity_Iic_zero, zero_add, weibullIntensity_Ioc hd le_rfl (by positivity)]
     exact ENNReal.ofReal_lt_top
+
 /-- The Weibull intensity measure is $\sigma$-finite for every $d \in \mathbb{R}$. -/
 instance instSigmaFiniteWeibullIntensity (d : ℝ) : SigmaFinite (weibullIntensity d) := inferInstance
+
 /-- The Weibull intensity measure is atomless (`NullSingletonClass`) for all $d \in \mathbb{R}$. -/
 instance instNullSingletonClassWeibullIntensity (d : ℝ) :
     NullSingletonClass (weibullIntensity d) := ⟨fun x ↦ by
   rw [weibullIntensity_apply d (measurableSet_singleton x)]
   simp [Measure.restrict_eq_zero.mpr (measure_mono_null inter_subset_left Real.volume_singleton)]⟩
+
 /-- Pushforward of $\mathrm{Leb}|_{(0, \infty)}$ along $s \mapsto s^{1 / d}$ ($d > 0$). -/
 theorem map_rpow_restrict_Ioi_eq_weibullIntensity {d : ℝ} (hd : 0 < d) :
     (volume.restrict (Ioi (0 : ℝ))).map (fun s : ℝ ↦ s ^ (1 / d)) = weibullIntensity d := by
@@ -574,6 +615,7 @@ theorem map_rpow_restrict_Ioi_eq_weibullIntensity {d : ℝ} (hd : 0 < d) :
         (max_le hb0.le hab.le)).symm, measure_union (Ioc_disjoint_Ioc_of_le le_rfl)
         measurableSet_Ioc, measure_mono_null hsub_a (weibullIntensity_Iic_zero d), zero_add,
       weibullIntensity_Ioc hd (le_max_left 0 a) (max_le hb0.le hab.le)]
+
 /-- Pushforward of `nnvolume` along $s \mapsto (s : \mathbb{R})^{1 / d}$ ($d > 0$) gives $\mu_d$. -/
 theorem map_rpow_nnvolume_eq_weibullIntensity {d : ℝ} (hd : 0 < d) :
     nnvolume.map (fun s : ℝ≥0 ↦ (s : ℝ) ^ (1 / d)) = weibullIntensity d := by
@@ -595,34 +637,43 @@ namespace ProbabilityTheory
 section MarkedSurvivalAndCavity
 /-- Marked arrival sublevel region $A_x \subseteq \mathbb{R} \times \mathbb{R}$. -/
 def markedArrivalSublevel (x : ℝ) : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 < p.1 ∧ p.1 - p.2 ≤ x}
+
 /-- Defining equation for `ProbabilityTheory.markedArrivalSublevel`. -/
 theorem markedArrivalSublevel_def (x : ℝ) :
     markedArrivalSublevel x = {p : ℝ × ℝ | 0 < p.1 ∧ p.1 - p.2 ≤ x} := (rfl)
+
 /-- Membership characterization for `ProbabilityTheory.markedArrivalSublevel`. -/
 @[simp, grind =] theorem mem_markedArrivalSublevel_iff {x : ℝ} {p : ℝ × ℝ} :
     p ∈ markedArrivalSublevel x ↔ 0 < p.1 ∧ p.1 - p.2 ≤ x := Iff.rfl
+
 /-- Borel measurability of $A_x \subseteq \mathbb{R} \times \mathbb{R}$. -/
 theorem measurableSet_markedArrivalSublevel (x : ℝ) : MeasurableSet (markedArrivalSublevel x) := by
   rw [markedArrivalSublevel_def]
   exact (measurableSet_lt (by fun_prop : Measurable fun _ : ℝ × ℝ ↦ (0 : ℝ)) measurable_fst).inter
     (measurableSet_le (measurable_fst.sub measurable_snd) (by fun_prop : Measurable fun _ ↦ x))
+
 /-- Monotonicity of $x \mapsto A_x$ under set inclusion. -/
 theorem markedArrivalSublevel_mono {x y : ℝ} (hxy : x ≤ y) :
     markedArrivalSublevel x ⊆ markedArrivalSublevel y := fun _ hp ↦ ⟨hp.1, hp.2.trans hxy⟩
+
 /-- The marked arrival infimum $\mathfrak{m}(\Gamma) \in [-\infty, \infty]$ in `EReal`. -/
 def markedArrivalInfimum (Γ : Measure (ℝ × ℝ)) : EReal :=
   sInf ((fun x : ℝ ↦ (x : EReal)) '' {x : ℝ | Γ (markedArrivalSublevel x) ≠ 0})
+
 /-- Defining equation for `ProbabilityTheory.markedArrivalInfimum`. -/
 theorem markedArrivalInfimum_def (Γ : Measure (ℝ × ℝ)) : markedArrivalInfimum Γ =
     sInf ((fun x : ℝ ↦ (x : EReal)) '' {x : ℝ | Γ (markedArrivalSublevel x) ≠ 0}) := (rfl)
+
 /-- The marked arrival infimum of the zero measure is $\top$. -/
 @[simp, grind =] theorem markedArrivalInfimum_zero : markedArrivalInfimum 0 = ⊤ := by
   simp [markedArrivalInfimum_def]
+
 private lemma coe_le_markedArrivalInfimum_of_eq_zero {Γ : Measure (ℝ × ℝ)} {u : ℝ}
     (hu : Γ (markedArrivalSublevel u) = 0) : (u : EReal) ≤ markedArrivalInfimum Γ := by
   rw [markedArrivalInfimum_def]; refine le_sInf ?_; rintro _ ⟨y, hy, rfl⟩
   exact EReal.coe_le_coe_iff.mpr (le_of_not_gt fun hlt ↦
     hy (measure_mono_null (markedArrivalSublevel_mono hlt.le) hu))
+
 /-- Giry measurability of $\Gamma \mapsto \mathfrak{m}(\Gamma)$. -/
 @[fun_prop] theorem measurable_markedArrivalInfimum : Measurable markedArrivalInfimum := by
   have hrat (Γ : Measure (ℝ × ℝ)) (b : EReal) : markedArrivalInfimum Γ < b ↔
@@ -646,6 +697,7 @@ private lemma coe_le_markedArrivalInfimum_of_eq_zero {Γ : Measure (ℝ × ℝ)}
   rw [heq]; exact MeasurableSet.iUnion fun _ ↦ (MeasurableSet.const _).inter
     ((measurableSet_eq_fun (Measure.measurable_coe (measurableSet_markedArrivalSublevel _))
       measurable_const).compl)
+
 /-- Tonelli identity $(\mu_d \otimes \nu)(A_x) = \int \max(0, x + z)^d\,\nu(dz)$ ($d > 0$). -/
 theorem weibullIntensity_prod_markedArrivalSublevel {d : ℝ} (hd : 0 < d) (ν : Measure ℝ)
     [SigmaFinite ν] (x : ℝ) : (weibullIntensity d).prod ν (markedArrivalSublevel x) =
@@ -659,6 +711,7 @@ theorem weibullIntensity_prod_markedArrivalSublevel {d : ℝ} (hd : 0 < d) (ν :
         (fun hxz ↦ by rw [max_eq_right hxz] at hle; linarith)
         fun hxz ↦ (not_le_of_gt h0 (by rwa [max_eq_left hxz] at hle)).elim⟩⟩
   rw [hslice, weibullIntensity_Ioc hd le_rfl (le_max_left 0 (x + z)), zero_rpow hd.ne', sub_zero]
+
 private lemma lintegral_max_rpow_eq_cavityLIntegral {d : ℝ} (hd : 0 < d) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (x : ℝ) : ∫⁻ z, ENNReal.ofReal (max 0 (x + z) ^ d) ∂ν =
       cavityLIntegral d (fun y ↦ ν.real (Ioi y)) x := by
@@ -694,6 +747,7 @@ private lemma lintegral_max_rpow_eq_cavityLIntegral {d : ℝ} (hd : 0 < d) (ν :
       (fun hxz ↦ by linarith), fun hzy ↦ Or.inr (by linarith)⟩
   rw [hset, ← ofReal_measureReal, ← ENNReal.ofReal_mul measureReal_nonneg,
     ← ENNReal.ofReal_mul hd.le]; congr 1; ring
+
 /-- Cavalieri layer-cake identity $(\mu_d \otimes \nu)(A_x) = I_d(f_\nu)(x)$. -/
 theorem weibullIntensity_prod_markedArrivalSublevel_eq_cavityLIntegral {d : ℝ} (hd : 0 < d)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (x : ℝ) :
@@ -701,6 +755,7 @@ theorem weibullIntensity_prod_markedArrivalSublevel_eq_cavityLIntegral {d : ℝ}
       cavityLIntegral d (fun y ↦ ν.real (Ioi y)) x :=
   (weibullIntensity_prod_markedArrivalSublevel hd ν x).trans
     (lintegral_max_rpow_eq_cavityLIntegral hd ν x)
+
 /-- Finiteness of $I_d(f_\nu)(x)$ is independent of $x \in \mathbb{R}$ when $d > 0$. -/
 theorem cavityLIntegral_survival_lt_top_iff {d : ℝ} (hd : 0 < d) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] (x x₀ : ℝ) : cavityLIntegral d (fun y ↦ ν.real (Ioi y)) x < ∞ ↔
@@ -735,6 +790,7 @@ private lemma exists_nat_measureReal_Ioi_neg_pos : ∃ n : ℕ, 0 < ν.real (Ioi
     ext z; simp only [mem_iUnion, mem_Ioi, mem_univ, iff_true]
     obtain ⟨n, hn⟩ := exists_nat_gt (-z); exact ⟨n, by linarith⟩
   rw [hcov, measure_univ] at h0; exact one_ne_zero h0
+
 private lemma voidProb_markedArrivalSublevel_eq_expNeg (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν)) (x : ℝ) :
     P {ω | M ω (markedArrivalSublevel x) = 0} =
@@ -742,6 +798,7 @@ private lemma voidProb_markedArrivalSublevel_eq_expNeg (hd : 0 < d)
   have hv := hM.voidProb_eq (measurableSet_markedArrivalSublevel x)
   rwa [Measure.voidProb_def, weibullIntensity_prod_markedArrivalSublevel_eq_cavityLIntegral hd ν x]
     at hv
+
 /-- Extended-valued marked survival void formula $P(M(A_x) = 0) = (\mathcal{T}_d f_\nu)(x)$. -/
 theorem voidProb_markedArrivalSublevel_eq_ofReal_cavityOp (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν)) (x : ℝ) :
@@ -751,12 +808,14 @@ theorem voidProb_markedArrivalSublevel_eq_ofReal_cavityOp (hd : 0 < d)
   induction cavityLIntegral d (fun y ↦ ν.real (Ioi y)) x using ENNReal.recTopCoe with
   | top => simp
   | coe a => simp [ENNReal.expNeg_coe, ENNReal.ofReal]
+
 /-- Real-valued marked survival void formula $P(\{M(A_x) = 0\}) = (\mathcal{T}_d f_\nu)(x)$. -/
 theorem measureReal_void_markedArrivalSublevel_eq_cavityOp (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν)) (x : ℝ) :
     P.real {ω | M ω (markedArrivalSublevel x) = 0} = cavityOp d (fun y ↦ ν.real (Ioi y)) x := by
   rw [measureReal_def, voidProb_markedArrivalSublevel_eq_ofReal_cavityOp hd hM x,
     ENNReal.toReal_ofReal (cavityOp_mem_Icc d _ x).1]
+
 /-- **Infinite-cavity dichotomy** when $I_d(f_\nu)(0) = \infty$. -/
 theorem ae_markedArrivalInfimum_eq_bot_of_cavityLIntegral_eq_top (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν))
@@ -780,6 +839,7 @@ theorem ae_markedArrivalInfimum_eq_bot_of_cavityLIntegral_eq_top (hd : 0 < d)
   | coe b =>
     obtain ⟨m, hm⟩ := exists_nat_gt (-b)
     exact (not_lt_of_ge (hb ⟨-(m : ℝ), hω m, rfl⟩) (EReal.coe_lt_coe_iff.mpr (by linarith))).elim
+
 private lemma ae_markedArrivalInfimum_lt_top (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν)) :
     ∀ᵐ ω ∂P, markedArrivalInfimum (M ω) < ⊤ := by
@@ -815,6 +875,7 @@ private lemma ae_markedArrivalInfimum_lt_top (hd : 0 < d)
       rw [markedArrivalInfimum_def]; exact sInf_le ⟨m, hne, rfl⟩
     rw [hω] at hsInf; exact not_lt_of_ge hsInf (EReal.coe_lt_top _)
   rw [ae_iff]; simpa [lt_top_iff_ne_top] using hnull_top
+
 /-- **Finite-cavity dichotomy** and tail identity when $I_d(f_\nu)(0) < \infty$. -/
 theorem ae_markedArrivalInfimum_lt_top_and_tail_of_cavityLIntegral_lt_top (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν))
@@ -889,6 +950,7 @@ theorem ae_markedArrivalInfimum_lt_top_and_tail_of_cavityLIntegral_lt_top (hd : 
         (lt_add_of_pos_right x (by positivity : 0 < 1 / (k + 1 : ℝ)))).trans_le
         (coe_le_markedArrivalInfimum_of_eq_zero (by rw [hn, hn0, Nat.cast_zero]))
   rw [measureReal_congr hae_eq, measureReal_void_markedArrivalSublevel_eq_cavityOp hd hM x]
+
 /-- **Weibull–cavity fixed-point and minimum RDE equivalence** ($d > 0$). -/
 theorem weibull_cavity_tfae (hd : 0 < d)
     (hM : IsPoissonRandomMeasure P M ((weibullIntensity d).prod ν)) :

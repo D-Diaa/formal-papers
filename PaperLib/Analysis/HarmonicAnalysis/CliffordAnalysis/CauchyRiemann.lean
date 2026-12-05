@@ -94,6 +94,7 @@ def rightCauchyRiemann (n : ℕ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : CliffordAlgebra (realCliffordForm 0 n) :=
   fderiv ℝ f x (EuclideanSpace.single 0 1) + ∑ i : Fin n,
     fderiv ℝ f x (EuclideanSpace.single i.succ 1) * euclidVec n (EuclideanSpace.single i 1)
+
 theorem rightCauchyRiemann_def (n : ℕ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     rightCauchyRiemann n f x = fderiv ℝ f x (EuclideanSpace.single 0 1) + ∑ i : Fin n,
       fderiv ℝ f x (EuclideanSpace.single i.succ 1) * euclidVec n (EuclideanSpace.single i 1) := by
@@ -105,6 +106,7 @@ def conjLeftCauchyRiemann (n : ℕ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : CliffordAlgebra (realCliffordForm 0 n) :=
   fderiv ℝ f x (EuclideanSpace.single 0 1) - ∑ i : Fin n,
     euclidVec n (EuclideanSpace.single i 1) * fderiv ℝ f x (EuclideanSpace.single i.succ 1)
+
 theorem conjLeftCauchyRiemann_def (n : ℕ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjLeftCauchyRiemann n f x = fderiv ℝ f x (EuclideanSpace.single 0 1) - ∑ i : Fin n,
       euclidVec n (EuclideanSpace.single i 1) * fderiv ℝ f x (EuclideanSpace.single i.succ 1) := by
@@ -116,6 +118,7 @@ def conjRightCauchyRiemann (n : ℕ)
     (x : EuclideanSpace ℝ (Fin (n + 1))) : CliffordAlgebra (realCliffordForm 0 n) :=
   fderiv ℝ f x (EuclideanSpace.single 0 1) - ∑ i : Fin n,
     fderiv ℝ f x (EuclideanSpace.single i.succ 1) * euclidVec n (EuclideanSpace.single i 1)
+
 theorem conjRightCauchyRiemann_def (n : ℕ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjRightCauchyRiemann n f x = fderiv ℝ f x (EuclideanSpace.single 0 1) - ∑ i : Fin n,
       fderiv ℝ f x (EuclideanSpace.single i.succ 1) * euclidVec n (EuclideanSpace.single i 1) := by
@@ -126,9 +129,11 @@ def IsRightMonogenicOn (n : ℕ)
     (f : EuclideanSpace ℝ (Fin (n + 1)) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin (n + 1)))) : Prop :=
   ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, rightCauchyRiemann n f x = 0
+
 theorem isRightMonogenicOn_def (n : ℕ) (f : Eucl1 n → Cl n) (s : Set (Eucl1 n)) :
     IsRightMonogenicOn n f s ↔ ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, rightCauchyRiemann n f x = 0 :=
   Iff.rfl
+
 @[grind =] theorem isRightMonogenicOn_iff (n : ℕ) (f : Eucl1 n → Cl n) (s : Set (Eucl1 n)) :
     IsRightMonogenicOn n f s ↔ ContDiffOn ℝ 1 f s ∧ ∀ x ∈ s, rightCauchyRiemann n f x = 0 :=
   Iff.rfl
@@ -138,8 +143,10 @@ def IsMonogenicOn (n : ℕ)
     (f : EuclideanSpace ℝ (Fin (n + 1)) → CliffordAlgebra (realCliffordForm 0 n))
     (s : Set (EuclideanSpace ℝ (Fin (n + 1)))) : Prop :=
   IsLeftMonogenicOn n f s ∧ IsRightMonogenicOn n f s
+
 theorem isMonogenicOn_def (n : ℕ) (f : Eucl1 n → Cl n) (s : Set (Eucl1 n)) :
     IsMonogenicOn n f s ↔ IsLeftMonogenicOn n f s ∧ IsRightMonogenicOn n f s := Iff.rfl
+
 @[simp, grind =] theorem isMonogenicOn_iff (n : ℕ) (f : Eucl1 n → Cl n) (s : Set (Eucl1 n)) :
     IsMonogenicOn n f s ↔ IsLeftMonogenicOn n f s ∧ IsRightMonogenicOn n f s := Iff.rfl
 
@@ -181,6 +188,7 @@ theorem star_rightCauchyRiemann (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     star (rightCauchyRiemann n f x) = conjLeftCauchyRiemann n (fun y ↦ star (f y)) x := by
   simpa only [star_star] using
     (congrArg star (star_conjLeftCauchyRiemann (n := n) (fun y ↦ star (f y)) x)).symm
+
 theorem star_conjRightCauchyRiemann (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     star (conjRightCauchyRiemann n f x) = leftCauchyRiemann n (fun y ↦ star (f y)) x := by
   simpa only [star_star] using
@@ -188,16 +196,22 @@ theorem star_conjRightCauchyRiemann (f : Eucl1 n → Cl n) (x : Eucl1 n) :
 
 @[simp] theorem rightCauchyRiemann_const (c : Cl n) (x : Eucl1 n) :
     rightCauchyRiemann n (fun _ ↦ c) x = 0 := by simp [rightCauchyRiemann_def]
+
 @[simp] theorem conjLeftCauchyRiemann_const (c : Cl n) (x : Eucl1 n) :
     conjLeftCauchyRiemann n (fun _ ↦ c) x = 0 := by simp [conjLeftCauchyRiemann_def]
+
 @[simp] theorem conjRightCauchyRiemann_const (c : Cl n) (x : Eucl1 n) :
     conjRightCauchyRiemann n (fun _ ↦ c) x = 0 := by simp [conjRightCauchyRiemann_def]
+
 @[simp, grind =] theorem leftCauchyRiemann_zero (x : Eucl1 n) :
     leftCauchyRiemann n (0 : Eucl1 n → Cl n) x = 0 := leftCauchyRiemann_const 0 x
+
 @[simp, grind =] theorem rightCauchyRiemann_zero (x : Eucl1 n) :
     rightCauchyRiemann n (0 : Eucl1 n → Cl n) x = 0 := rightCauchyRiemann_const 0 x
+
 @[simp, grind =] theorem conjLeftCauchyRiemann_zero (x : Eucl1 n) :
     conjLeftCauchyRiemann n (0 : Eucl1 n → Cl n) x = 0 := conjLeftCauchyRiemann_const 0 x
+
 @[simp, grind =] theorem conjRightCauchyRiemann_zero (x : Eucl1 n) :
     conjRightCauchyRiemann n (0 : Eucl1 n → Cl n) x = 0 := conjRightCauchyRiemann_const 0 x
 
@@ -206,11 +220,13 @@ theorem leftCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : Differentiab
       leftCauchyRiemann n f x + leftCauchyRiemann n g x := by
   simp only [leftCauchyRiemann_def, fderiv_fun_add hf hg, FunLike.coe_add, Pi.add_apply,
     mul_add, Finset.sum_add_distrib]; abel
+
 theorem conjLeftCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     conjLeftCauchyRiemann n (fun y ↦ f y + g y) x =
       conjLeftCauchyRiemann n f x + conjLeftCauchyRiemann n g x := by
   simp only [conjLeftCauchyRiemann_def, fderiv_fun_add hf hg, FunLike.coe_add, Pi.add_apply,
     mul_add, Finset.sum_add_distrib]; abel
+
 theorem rightCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     rightCauchyRiemann n (fun y ↦ f y + g y) x =
       rightCauchyRiemann n f x + rightCauchyRiemann n g x :=
@@ -218,6 +234,7 @@ theorem rightCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : Differentia
     simp only [star_rightCauchyRiemann, star_add]
     exact conjLeftCauchyRiemann_add ((starCLE n).differentiableAt.comp x hf)
       ((starCLE n).differentiableAt.comp x hg))
+
 theorem conjRightCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     conjRightCauchyRiemann n (fun y ↦ f y + g y) x =
       conjRightCauchyRiemann n f x + conjRightCauchyRiemann n g x :=
@@ -230,13 +247,16 @@ theorem conjRightCauchyRiemann_add (hf : DifferentiableAt ℝ f x) (hg : Differe
     leftCauchyRiemann n (fun y ↦ -f y) x = -leftCauchyRiemann n f x := by
   simp only [leftCauchyRiemann_def, fderiv_fun_neg, FunLike.coe_neg, Pi.neg_apply, mul_neg,
     Finset.sum_neg_distrib, neg_add_rev]; abel
+
 @[simp] theorem conjLeftCauchyRiemann_neg (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjLeftCauchyRiemann n (fun y ↦ -f y) x = -conjLeftCauchyRiemann n f x := by
   simp only [conjLeftCauchyRiemann_def, fderiv_fun_neg, FunLike.coe_neg, Pi.neg_apply, mul_neg,
     Finset.sum_neg_distrib]; abel
+
 @[simp] theorem rightCauchyRiemann_neg (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     rightCauchyRiemann n (fun y ↦ -f y) x = -rightCauchyRiemann n f x :=
   star_injective (by simp only [star_rightCauchyRiemann, star_neg, conjLeftCauchyRiemann_neg])
+
 @[simp] theorem conjRightCauchyRiemann_neg (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjRightCauchyRiemann n (fun y ↦ -f y) x = -conjRightCauchyRiemann n f x :=
   star_injective (by simp only [star_conjRightCauchyRiemann, star_neg, leftCauchyRiemann_neg])
@@ -245,14 +265,17 @@ theorem leftCauchyRiemann_sub (hf : DifferentiableAt ℝ f x) (hg : Differentiab
     leftCauchyRiemann n (fun y ↦ f y - g y) x =
       leftCauchyRiemann n f x - leftCauchyRiemann n g x := by
   simp_rw [sub_eq_add_neg]; rw [leftCauchyRiemann_add hf hg.fun_neg, leftCauchyRiemann_neg]
+
 theorem conjLeftCauchyRiemann_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     conjLeftCauchyRiemann n (fun y ↦ f y - g y) x =
       conjLeftCauchyRiemann n f x - conjLeftCauchyRiemann n g x := by
   simp_rw [sub_eq_add_neg]; rw [conjLeftCauchyRiemann_add hf hg.fun_neg, conjLeftCauchyRiemann_neg]
+
 theorem rightCauchyRiemann_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     rightCauchyRiemann n (fun y ↦ f y - g y) x =
       rightCauchyRiemann n f x - rightCauchyRiemann n g x := by
   simp_rw [sub_eq_add_neg]; rw [rightCauchyRiemann_add hf hg.fun_neg, rightCauchyRiemann_neg]
+
 theorem conjRightCauchyRiemann_sub (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     conjRightCauchyRiemann n (fun y ↦ f y - g y) x =
       conjRightCauchyRiemann n f x - conjRightCauchyRiemann n g x := by
@@ -263,15 +286,18 @@ theorem leftCauchyRiemann_smul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     leftCauchyRiemann n (fun y ↦ c • f y) x = c • leftCauchyRiemann n f x := by
   simp only [leftCauchyRiemann_def, fderiv_fun_const_smul hf c, FunLike.coe_smul, Pi.smul_apply,
     mul_smul_comm, Finset.smul_sum, smul_add]
+
 theorem conjLeftCauchyRiemann_smul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     conjLeftCauchyRiemann n (fun y ↦ c • f y) x = c • conjLeftCauchyRiemann n f x := by
   simp only [conjLeftCauchyRiemann_def, fderiv_fun_const_smul hf c, FunLike.coe_smul, Pi.smul_apply,
     mul_smul_comm, Finset.smul_sum, smul_sub]
+
 theorem rightCauchyRiemann_smul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     rightCauchyRiemann n (fun y ↦ c • f y) x = c • rightCauchyRiemann n f x :=
   star_injective (by
     simp only [star_rightCauchyRiemann, _root_.CliffordAlgebra.star_smul]
     exact conjLeftCauchyRiemann_smul c ((starCLE n).differentiableAt.comp x hf))
+
 theorem conjRightCauchyRiemann_smul (c : ℝ) (hf : DifferentiableAt ℝ f x) :
     conjRightCauchyRiemann n (fun y ↦ c • f y) x = c • conjRightCauchyRiemann n f x :=
   star_injective (by
@@ -288,16 +314,19 @@ private theorem fderiv_mul_const (c : Cl n) (hf : DifferentiableAt ℝ f x) (v :
 theorem leftCauchyRiemann_mul_const (c : Cl n) (hf : DifferentiableAt ℝ f x) :
     leftCauchyRiemann n (fun y ↦ f y * c) x = leftCauchyRiemann n f x * c := by
   simp only [leftCauchyRiemann_def, fderiv_mul_const c hf, add_mul, Finset.sum_mul, mul_assoc]
+
 /-- Right Clifford-constant homogeneity: `D̄(f · c) = (D̄ f) · c`. -/
 theorem conjLeftCauchyRiemann_mul_const (c : Cl n) (hf : DifferentiableAt ℝ f x) :
     conjLeftCauchyRiemann n (fun y ↦ f y * c) x = conjLeftCauchyRiemann n f x * c := by
   simp only [conjLeftCauchyRiemann_def, fderiv_mul_const c hf, sub_mul, Finset.sum_mul, mul_assoc]
+
 /-- Left Clifford-constant homogeneity: `((c · f) ∂̄) = c · (f ∂̄)`. -/
 theorem rightCauchyRiemann_const_mul (c : Cl n) (hf : DifferentiableAt ℝ f x) :
     rightCauchyRiemann n (fun y ↦ c * f y) x = c * rightCauchyRiemann n f x :=
   star_injective (by
     simp only [star_rightCauchyRiemann, star_mul]
     exact conjLeftCauchyRiemann_mul_const (star c) ((starCLE n).differentiableAt.comp x hf))
+
 /-- Left Clifford-constant homogeneity: `((c · f) D̄) = c · (f D̄)`. -/
 theorem conjRightCauchyRiemann_const_mul (c : Cl n) (hf : DifferentiableAt ℝ f x) :
     conjRightCauchyRiemann n (fun y ↦ c * f y) x = c * conjRightCauchyRiemann n f x :=
@@ -384,12 +413,15 @@ theorem conjLeftCauchyRiemann_smul_fun {φ : Eucl1 n → ℝ} (hφ : Differentia
 theorem leftCauchyRiemann_comp_add_right (f : Eucl1 n → Cl n) (a x : Eucl1 n) :
     leftCauchyRiemann n (fun y ↦ f (y + a)) x = leftCauchyRiemann n f (x + a) := by
   simp only [leftCauchyRiemann_def, fderiv_comp_add_right]
+
 theorem rightCauchyRiemann_comp_add_right (f : Eucl1 n → Cl n) (a x : Eucl1 n) :
     rightCauchyRiemann n (fun y ↦ f (y + a)) x = rightCauchyRiemann n f (x + a) := by
   simp only [rightCauchyRiemann_def, fderiv_comp_add_right]
+
 theorem conjLeftCauchyRiemann_comp_add_right (f : Eucl1 n → Cl n) (a x : Eucl1 n) :
     conjLeftCauchyRiemann n (fun y ↦ f (y + a)) x = conjLeftCauchyRiemann n f (x + a) := by
   simp only [conjLeftCauchyRiemann_def, fderiv_comp_add_right]
+
 theorem conjRightCauchyRiemann_comp_add_right (f : Eucl1 n → Cl n) (a x : Eucl1 n) :
     conjRightCauchyRiemann n (fun y ↦ f (y + a)) x = conjRightCauchyRiemann n f (x + a) := by
   simp only [conjRightCauchyRiemann_def, fderiv_comp_add_right]
@@ -398,15 +430,18 @@ theorem leftCauchyRiemann_comp_smul (r : ℝ) (f : Eucl1 n → Cl n) (x : Eucl1 
     leftCauchyRiemann n (fun y ↦ f (r • y)) x = r • leftCauchyRiemann n f (r • x) := by
   simp only [leftCauchyRiemann_def, fderiv_comp_smul, FunLike.coe_smul, Pi.smul_apply,
     mul_smul_comm, Finset.smul_sum, smul_add]
+
 theorem conjLeftCauchyRiemann_comp_smul (r : ℝ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjLeftCauchyRiemann n (fun y ↦ f (r • y)) x = r • conjLeftCauchyRiemann n f (r • x) := by
   simp only [conjLeftCauchyRiemann_def, fderiv_comp_smul, FunLike.coe_smul, Pi.smul_apply,
     mul_smul_comm, Finset.smul_sum, smul_sub]
+
 theorem rightCauchyRiemann_comp_smul (r : ℝ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     rightCauchyRiemann n (fun y ↦ f (r • y)) x = r • rightCauchyRiemann n f (r • x) :=
   star_injective (by
     rw [star_rightCauchyRiemann, _root_.CliffordAlgebra.star_smul, star_rightCauchyRiemann]
     exact conjLeftCauchyRiemann_comp_smul r (fun y ↦ star (f y)) x)
+
 theorem conjRightCauchyRiemann_comp_smul (r : ℝ) (f : Eucl1 n → Cl n) (x : Eucl1 n) :
     conjRightCauchyRiemann n (fun y ↦ f (r • y)) x = r • conjRightCauchyRiemann n f (r • x) :=
   star_injective (by
@@ -416,12 +451,15 @@ theorem conjRightCauchyRiemann_comp_smul (r : ℝ) (f : Eucl1 n → Cl n) (x : E
 theorem leftCauchyRiemann_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     leftCauchyRiemann n f x = leftCauchyRiemann n g x := by
   simp only [leftCauchyRiemann_def, hfg.fderiv_eq]
+
 theorem rightCauchyRiemann_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     rightCauchyRiemann n f x = rightCauchyRiemann n g x := by
   simp only [rightCauchyRiemann_def, hfg.fderiv_eq]
+
 theorem conjLeftCauchyRiemann_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     conjLeftCauchyRiemann n f x = conjLeftCauchyRiemann n g x := by
   simp only [conjLeftCauchyRiemann_def, hfg.fderiv_eq]
+
 theorem conjRightCauchyRiemann_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
     conjRightCauchyRiemann n f x = conjRightCauchyRiemann n g x := by
   simp only [conjRightCauchyRiemann_def, hfg.fderiv_eq]
@@ -429,12 +467,15 @@ theorem conjRightCauchyRiemann_congr_of_eventuallyEq (hfg : f =ᶠ[𝓝 x] g) :
 theorem leftCauchyRiemann_eqOn_of_isOpen (hs : IsOpen s) (hfg : EqOn f g s) :
     EqOn (leftCauchyRiemann n f) (leftCauchyRiemann n g) s := fun _ hx ↦
   leftCauchyRiemann_congr_of_eventuallyEq (eventually_of_mem (hs.mem_nhds hx) hfg)
+
 theorem rightCauchyRiemann_eqOn_of_isOpen (hs : IsOpen s) (hfg : EqOn f g s) :
     EqOn (rightCauchyRiemann n f) (rightCauchyRiemann n g) s := fun _ hx ↦
   rightCauchyRiemann_congr_of_eventuallyEq (eventually_of_mem (hs.mem_nhds hx) hfg)
+
 theorem conjLeftCauchyRiemann_eqOn_of_isOpen (hs : IsOpen s) (hfg : EqOn f g s) :
     EqOn (conjLeftCauchyRiemann n f) (conjLeftCauchyRiemann n g) s := fun _ hx ↦
   conjLeftCauchyRiemann_congr_of_eventuallyEq (eventually_of_mem (hs.mem_nhds hx) hfg)
+
 theorem conjRightCauchyRiemann_eqOn_of_isOpen (hs : IsOpen s) (hfg : EqOn f g s) :
     EqOn (conjRightCauchyRiemann n f) (conjRightCauchyRiemann n g) s := fun _ hx ↦
   conjRightCauchyRiemann_congr_of_eventuallyEq (eventually_of_mem (hs.mem_nhds hx) hfg)
@@ -452,16 +493,19 @@ theorem contDiffOn_leftCauchyRiemann {k : WithTop ℕ∞} (hs : IsOpen s)
       fderiv ℝ f x (EuclideanSpace.single i.succ 1) from funext (leftCauchyRiemann_def n f)]
   exact (contDiffOn_partial_single hs hf 0).add
     (ContDiffOn.sum fun i _ ↦ contDiffOn_const.mul (contDiffOn_partial_single hs hf i.succ))
+
 /-- If `f` is `C^{k+1}` on open `s`, then `conjLeftCauchyRiemann n f` is `C^k` on `s`. -/
 theorem contDiffOn_conjLeftCauchyRiemann {k : WithTop ℕ∞} (hs : IsOpen s)
     (hf : ContDiffOn ℝ (k + 1) f s) : ContDiffOn ℝ k (conjLeftCauchyRiemann n f) s :=
   (contDiffOn_partial_single hs hf 0).sub
     (ContDiffOn.sum fun i _ ↦ contDiffOn_const.mul (contDiffOn_partial_single hs hf i.succ))
+
 /-- If `f` is `C^{k+1}` on open `s`, then `rightCauchyRiemann n f` is `C^k` on `s`. -/
 theorem contDiffOn_rightCauchyRiemann {k : WithTop ℕ∞} (hs : IsOpen s)
     (hf : ContDiffOn ℝ (k + 1) f s) : ContDiffOn ℝ k (rightCauchyRiemann n f) s :=
   (contDiffOn_partial_single hs hf 0).add
     (ContDiffOn.sum fun i _ ↦ (contDiffOn_partial_single hs hf i.succ).mul contDiffOn_const)
+
 /-- If `f` is `C^{k+1}` on open `s`, then `conjRightCauchyRiemann n f` is `C^k` on `s`. -/
 theorem contDiffOn_conjRightCauchyRiemann {k : WithTop ℕ∞} (hs : IsOpen s)
     (hf : ContDiffOn ℝ (k + 1) f s) : ContDiffOn ℝ k (conjRightCauchyRiemann n f) s :=
@@ -809,6 +853,7 @@ def weightedCauchyRiemannAdj (n : ℕ) (φ : EuclideanSpace ℝ (Fin (n + 1)) �
     (x : EuclideanSpace ℝ (Fin (n + 1))) : CliffordAlgebra (realCliffordForm 0 n) :=
   (2 : ℝ) • (conjLeftCauchyRiemann n (fun y ↦ algebraMap ℝ _ (φ y)) x * α x) -
     conjLeftCauchyRiemann n α x
+
 theorem weightedCauchyRiemannAdj_def (n : ℕ) (φ : Eucl1 n → ℝ) (α : Eucl1 n → Cl n) (x : Eucl1 n) :
     weightedCauchyRiemannAdj n φ α x =
       (2 : ℝ) • (conjLeftCauchyRiemann n (fun y ↦ algebraMap ℝ (Cl n) (φ y)) x * α x) -
@@ -817,24 +862,29 @@ theorem weightedCauchyRiemannAdj_def (n : ℕ) (φ : Eucl1 n → ℝ) (α : Eucl
 @[simp, grind =] theorem weightedCauchyRiemannAdj_zero (φ : Eucl1 n → ℝ) (x : Eucl1 n) :
     weightedCauchyRiemannAdj n φ (0 : Eucl1 n → Cl n) x = 0 := by
   simp [weightedCauchyRiemannAdj_def]
+
 theorem weightedCauchyRiemannAdj_add {φ : Eucl1 n → ℝ} {α β : Eucl1 n → Cl n} {x : Eucl1 n}
     (hα : DifferentiableAt ℝ α x) (hβ : DifferentiableAt ℝ β x) :
     weightedCauchyRiemannAdj n φ (fun y ↦ α y + β y) x =
       weightedCauchyRiemannAdj n φ α x + weightedCauchyRiemannAdj n φ β x := by
   simp only [weightedCauchyRiemannAdj_def, conjLeftCauchyRiemann_add hα hβ, mul_add, smul_add]; abel
+
 theorem weightedCauchyRiemannAdj_sub {φ : Eucl1 n → ℝ} {α β : Eucl1 n → Cl n} {x : Eucl1 n}
     (hα : DifferentiableAt ℝ α x) (hβ : DifferentiableAt ℝ β x) :
     weightedCauchyRiemannAdj n φ (fun y ↦ α y - β y) x =
       weightedCauchyRiemannAdj n φ α x - weightedCauchyRiemannAdj n φ β x := by
   simp only [weightedCauchyRiemannAdj_def, conjLeftCauchyRiemann_sub hα hβ, mul_sub, smul_sub]; abel
+
 @[simp] theorem weightedCauchyRiemannAdj_neg (φ : Eucl1 n → ℝ) (α : Eucl1 n → Cl n) (x : Eucl1 n) :
     weightedCauchyRiemannAdj n φ (fun y ↦ -α y) x = -weightedCauchyRiemannAdj n φ α x := by
   simp only [weightedCauchyRiemannAdj_def, conjLeftCauchyRiemann_neg, mul_neg, smul_neg]; abel
+
 theorem weightedCauchyRiemannAdj_smul {φ : Eucl1 n → ℝ} {α : Eucl1 n → Cl n} {x : Eucl1 n}
     (c : ℝ) (hα : DifferentiableAt ℝ α x) :
     weightedCauchyRiemannAdj n φ (fun y ↦ c • α y) x = c • weightedCauchyRiemannAdj n φ α x := by
   simp only [weightedCauchyRiemannAdj_def, conjLeftCauchyRiemann_smul c hα, mul_smul_comm,
     smul_comm (2 : ℝ) c, smul_sub]
+
 /-- Right Clifford-constant homogeneity: `D^*_φ (α · c) = (D^*_φ α) · c`. -/
 theorem weightedCauchyRiemannAdj_mul_const {φ : Eucl1 n → ℝ} {α : Eucl1 n → Cl n} {x : Eucl1 n}
     (c : Cl n) (hα : DifferentiableAt ℝ α x) :

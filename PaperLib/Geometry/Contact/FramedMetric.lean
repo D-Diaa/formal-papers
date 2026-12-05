@@ -168,8 +168,11 @@ theorem range_φ (S : FramedPhiStructure s V) :
 
 theorem negPhi_def (S : FramedPhiStructure s V) :
     S.negPhi = ⟨-S.φ, S.ξ, S.η, S.η_ξ, fun α ↦ by simp, fun v ↦ by simp⟩ := rfl
+
 @[simp, grind =] theorem negPhi_φ (S : FramedPhiStructure s V) : S.negPhi.φ = -S.φ := rfl
+
 @[simp, grind =] theorem negPhi_ξ (S : FramedPhiStructure s V) : S.negPhi.ξ = S.ξ := rfl
+
 @[simp, grind =] theorem negPhi_η (S : FramedPhiStructure s V) : S.negPhi.η = S.η := rfl
 
 /-- Lift a pointwise `AlmostContactStructure` to a `1`-framed `φ`-structure. -/
@@ -181,8 +184,10 @@ theorem negPhi_def (S : FramedPhiStructure s V) :
 
 @[simp, grind =] theorem ofAlmostContact_φ (S : AlmostContactStructure V) :
     (ofAlmostContact S).φ = S.φ := rfl
+
 @[simp, grind =] theorem ofAlmostContact_ξ (S : AlmostContactStructure V) (α : Fin 1) :
     (ofAlmostContact S).ξ α = S.ξ := rfl
+
 @[simp, grind =] theorem ofAlmostContact_η (S : AlmostContactStructure V) (α : Fin 1) :
     (ofAlmostContact S).η α = S.η := rfl
 
@@ -194,12 +199,16 @@ theorem negPhi_def (S : FramedPhiStructure s V) :
 
 @[simp, grind =] theorem toAlmostContact_φ (S : FramedPhiStructure 1 V) :
     S.toAlmostContact.φ = S.φ := rfl
+
 @[simp, grind =] theorem toAlmostContact_ξ (S : FramedPhiStructure 1 V) :
     S.toAlmostContact.ξ = S.ξ 0 := rfl
+
 @[simp, grind =] theorem toAlmostContact_η (S : FramedPhiStructure 1 V) :
     S.toAlmostContact.η = S.η 0 := rfl
+
 @[simp] theorem toAlmostContact_ofAlmostContact (S : AlmostContactStructure V) :
     (ofAlmostContact S).toAlmostContact = S := by ext <;> rfl
+
 @[simp] theorem ofAlmostContact_toAlmostContact (S : FramedPhiStructure 1 V) :
     ofAlmostContact S.toAlmostContact = S := by ext v <;> simp [Fin.eq_zero]
 
@@ -344,7 +353,9 @@ variable
 @[expose] def η (x : M) (α : Fin s) : Module.Dual ℝ (TangentSpace I x) := (S.toFramedPhi x).η α
 
 theorem φ_def (x : M) : S.φ x = (S.toFramedPhi x).φ := rfl
+
 theorem ξ_def (x : M) (α : Fin s) : S.ξ x α = (S.toFramedPhi x).ξ α := rfl
+
 theorem η_def (x : M) (α : Fin s) : S.η x α = (S.toFramedPhi x).η α := rfl
 
 /-- Two `FramedMetricPhiStructure`s with equal pointwise structures are equal. -/
@@ -358,35 +369,52 @@ theorem isMetricCompatible (x : M) : (S.toFramedPhi x).IsMetricCompatible := S.i
 
 @[simp, grind =] theorem η_ξ (x : M) (α β : Fin s) :
     S.η x α (S.ξ x β) = if α = β then 1 else 0 := (S.toFramedPhi x).η_ξ α β
+
 theorem η_ξ_self (x : M) (α : Fin s) : S.η x α (S.ξ x α) = 1 := (S.toFramedPhi x).η_ξ_self α
+
 theorem η_ξ_of_ne (x : M) {α β : Fin s} (h : α ≠ β) : S.η x α (S.ξ x β) = 0 :=
   (S.toFramedPhi x).η_ξ_of_ne h
+
 @[simp, grind =] theorem φ_ξ (x : M) (α : Fin s) : S.φ x (S.ξ x α) = 0 :=
   (S.toFramedPhi x).φ_ξ α
+
 @[simp, grind =] theorem φ_apply_φ (x : M) (v : TangentSpace I x) :
     S.φ x (S.φ x v) = -v + ∑ α : Fin s, S.η x α v • S.ξ x α :=
   (S.toFramedPhi x).φ_apply_φ v
+
 @[grind =] theorem φ_φ_φ (x : M) (v : TangentSpace I x) :
     S.φ x (S.φ x (S.φ x v)) = -S.φ x v := (S.toFramedPhi x).φ_φ_φ v
+
 @[simp, grind =] theorem η_φ (x : M) (α : Fin s) (v : TangentSpace I x) :
     S.η x α (S.φ x v) = 0 := (S.toFramedPhi x).η_φ α v
+
 theorem linearIndependent_ξ (x : M) : LinearIndependent ℝ (S.ξ x) :=
   (S.toFramedPhi x).linearIndependent_ξ
+
 theorem ξ_ne_zero (x : M) (α : Fin s) : S.ξ x α ≠ 0 := (S.toFramedPhi x).ξ_ne_zero α
+
 theorem η_ne_zero (x : M) (α : Fin s) : S.η x α ≠ 0 := (S.toFramedPhi x).η_ne_zero α
+
 theorem inner_ξ_right (x : M) (u : TangentSpace I x) (α : Fin s) :
     inner ℝ u (S.ξ x α) = S.η x α u := (S.isMetricCompatible x).inner_ξ_right u α
+
 theorem inner_ξ_left (x : M) (α : Fin s) (u : TangentSpace I x) :
     inner ℝ (S.ξ x α) u = S.η x α u := (S.isMetricCompatible x).inner_ξ_left α u
+
 theorem inner_ξ_ξ (x : M) (α β : Fin s) :
     inner ℝ (S.ξ x α) (S.ξ x β) = if α = β then 1 else 0 :=
   (S.isMetricCompatible x).inner_ξ_ξ α β
+
 theorem orthonormal_ξ (x : M) : Orthonormal ℝ (S.ξ x) := (S.isMetricCompatible x).orthonormal_ξ
+
 theorem norm_ξ (x : M) (α : Fin s) : ‖S.ξ x α‖ = 1 := (S.isMetricCompatible x).norm_ξ α
+
 theorem inner_φ_left (x : M) (u v : TangentSpace I x) :
     inner ℝ (S.φ x u) v = -inner ℝ u (S.φ x v) := (S.isMetricCompatible x).inner_φ_left u v
+
 theorem inner_φ_right (x : M) (u v : TangentSpace I x) :
     inner ℝ u (S.φ x v) = -inner ℝ (S.φ x u) v := (S.isMetricCompatible x).inner_φ_right u v
+
 theorem inner_φ_self (x : M) (u : TangentSpace I x) : inner ℝ (S.φ x u) u = 0 :=
   (S.isMetricCompatible x).inner_φ_self u
 
@@ -543,8 +571,10 @@ variable
 
 @[simp, grind =] theorem ofAlmostContactMetric_φ (S : AlmostContactMetricStructure I M) (x : M) :
     (ofAlmostContactMetric S).φ x = S.φ x := rfl
+
 @[simp, grind =] theorem ofAlmostContactMetric_ξ (S : AlmostContactMetricStructure I M)
     (x : M) (α : Fin 1) : (ofAlmostContactMetric S).ξ x α = S.ξ x := rfl
+
 @[simp, grind =] theorem ofAlmostContactMetric_η (S : AlmostContactMetricStructure I M)
     (x : M) (α : Fin 1) : (ofAlmostContactMetric S).η x α = S.η x := rfl
 
@@ -558,8 +588,10 @@ variable
 
 @[simp, grind =] theorem toAlmostContactMetric_φ (S : FramedMetricPhiStructure 1 I M) (x : M) :
     S.toAlmostContactMetric.φ x = S.φ x := rfl
+
 @[simp, grind =] theorem toAlmostContactMetric_ξ (S : FramedMetricPhiStructure 1 I M) (x : M) :
     S.toAlmostContactMetric.ξ x = S.ξ x 0 := rfl
+
 @[simp, grind =] theorem toAlmostContactMetric_η (S : FramedMetricPhiStructure 1 I M) (x : M) :
     S.toAlmostContactMetric.η x = S.η x 0 := rfl
 

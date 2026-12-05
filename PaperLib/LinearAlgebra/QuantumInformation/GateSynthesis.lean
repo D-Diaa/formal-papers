@@ -314,6 +314,7 @@ theorem tCount_mul_right_of_mem_cliffordGroup {n : ℕ}
     {C : Matrix.unitaryGroup (Fin n → Bool) ℂ} (hC : C ∈ cliffordGroup n) :
     tCount (U * C) = tCount U :=
   gateSynthesisCount_mul_right_of_mem (cliffordGroup n) (tGateSet n) U hC
+
 private lemma phaseSMat_conjTranspose_mul_tGateMat : phaseSMatᴴ * tGateMat = tGateMatᴴ := by
   have hS : phaseSMatᴴ * phaseSMat = 1 := by
     simpa [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose] using
@@ -326,6 +327,7 @@ private lemma phaseSMat_conjTranspose_mul_tGateMat : phaseSMatᴴ * tGateMat = t
     _ = phaseSMatᴴ * (tGateMat * tGateMat) * tGateMatᴴ := by simp only [Matrix.mul_assoc]
     _ = (phaseSMatᴴ * phaseSMat) * tGateMatᴴ := by rw [tGateMat_mul_self]
     _ = tGateMatᴴ := by rw [hS, Matrix.one_mul]
+
 private lemma tGateUnitary_inv_decomp {n : ℕ} (j : Fin n) :
     ∃ C ∈ cliffordGroup n, (tGateUnitary j)⁻¹ = C * tGateUnitary j := by
   let S_j : Matrix.unitaryGroup (Fin n → Bool) ℂ :=
@@ -339,6 +341,7 @@ private lemma tGateUnitary_inv_decomp {n : ℕ} (j : Fin n) :
   change ((tGateUnitary j)⁻¹).1 x y = ((S_j⁻¹).1 * (tGateUnitary j).1) x y
   rw [hTinv, hSinv, coe_tGateUnitary, ← qubitEmbedMat_conjTranspose, ← qubitEmbedMat_conjTranspose,
     ← qubitEmbedMat_mul, phaseSMat_conjTranspose_mul_tGateMat]
+
 private lemma tCount_inv_le {n : ℕ} (U : Matrix.unitaryGroup (Fin n → Bool) ℂ) :
     tCount U⁻¹ ≤ tCount U := by
   cases h : tCount U with
@@ -370,6 +373,7 @@ theorem tCount_qubitEmbedMat_tGateMat {n : ℕ} (j : Fin n) :
     · exact absurd h hne
     · rfl
     · rw [h] at hle; exact absurd (WithTop.coe_le_coe.mp hle) (by omega)
+
 private noncomputable def tensorOneLeftUnitaryHom (m n : ℕ) :
     Matrix.unitaryGroup (Fin n → Bool) ℂ →*
       Matrix.unitaryGroup (Fin (m + n) → Bool) ℂ where
@@ -380,6 +384,7 @@ private noncomputable def tensorOneLeftUnitaryHom (m n : ℕ) :
     change tensorMat (1 : Matrix (Fin m → Bool) (Fin m → Bool) ℂ) (U.1 * V.1) =
       tensorMat 1 U.1 * tensorMat 1 V.1
     rw [tensorMat_mul, Matrix.one_mul])
+
 private lemma tensorMat_one_left_qubitEmbedMat {m n : ℕ} (j : Fin n) (A : Matrix Bool Bool ℂ) :
     tensorMat (1 : Matrix (Fin m → Bool) (Fin m → Bool) ℂ) (qubitEmbedMat j A) =
       qubitEmbedMat (Fin.natAdd m j) A := by

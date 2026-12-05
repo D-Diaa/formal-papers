@@ -45,13 +45,16 @@ section Helpers
 variable {Ω : Type*}
 private def disjointifyFin {m : ℕ} (f : Fin m → Set Ω) (r : Fin m) : Set Ω :=
   f r \ ⋃ (s : Fin m) (_ : s < r), f s
+
 private lemma disjointifyFin_subset {m : ℕ} (f : Fin m → Set Ω) (r : Fin m) :
     disjointifyFin f r ⊆ f r := Set.sdiff_subset
+
 private lemma disjointifyFin_pairwiseDisjoint {m : ℕ} (f : Fin m → Set Ω) :
     Pairwise (Disjoint on disjointifyFin f) := fun r₁ r₂ hne ↦ by
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact Set.disjoint_left.mpr fun x hx₁ hx₂ ↦ hx₂.2 (Set.mem_iUnion₂.mpr ⟨r₁, hlt, hx₁.1⟩)
   · exact Set.disjoint_left.mpr fun x hx₁ hx₂ ↦ hx₁.2 (Set.mem_iUnion₂.mpr ⟨r₂, hgt, hx₂.1⟩)
+
 private lemma iUnion_disjointifyFin {m : ℕ} (f : Fin m → Set Ω) :
     (⋃ r : Fin m, disjointifyFin f r) = ⋃ r : Fin m, f r := by
   classical
@@ -61,12 +64,14 @@ private lemma iUnion_disjointifyFin {m : ℕ} (f : Fin m → Set Ω) :
   refine Set.mem_iUnion.mpr ⟨⟨Nat.find hex, (Nat.find_spec hex).1⟩, (Nat.find_spec hex).2, ?_⟩
   simp only [Set.mem_iUnion, not_exists]
   exact fun s hs hxs ↦ Nat.not_lt.mpr (Nat.find_min' hex ⟨s.2, hxs⟩) hs
+
 private lemma disjointifyFin_mem_algebra {m : ℕ} {𝒜 : Set (Set Ω)} (h𝒜 : IsSetAlgebra 𝒜)
     {f : Fin m → Set Ω} (hf : ∀ r, f r ∈ 𝒜) (r : Fin m) : disjointifyFin f r ∈ 𝒜 := by
   classical
   refine h𝒜.sdiff_mem (hf r) ?_
   rw [show (⋃ (s : Fin m) (_ : s < r), f s) = ⋃ s ∈ Finset.univ.filter (· < r), f s by ext; simp]
   exact h𝒜.biUnion_mem (Finset.univ.filter (· < r)) fun s _ ↦ hf s
+
 private noncomputable def finpartitionOfDisjoint {ι : Type*} [Fintype ι] (F : ι → Set Ω)
     (hdisj : Pairwise (Disjoint on F)) (huniv : (⋃ i : ι, F i) = Set.univ) :
     Finpartition (Set.univ : Set Ω) := by
@@ -78,6 +83,7 @@ private noncomputable def finpartitionOfDisjoint {ι : Type*} [Fintype ι] (F : 
       exact hdisj fun h ↦ hst (congrArg F h))
     (by rw [Finset.sup_id_set_eq_sUnion, Finset.coe_image, Finset.coe_univ, Set.image_univ,
       Set.sUnion_range, huniv])
+
 private lemma mem_parts_finpartitionOfDisjoint {ι : Type*} [Fintype ι] {F : ι → Set Ω}
     {hdisj : Pairwise (Disjoint on F)} {huniv : (⋃ i : ι, F i) = Set.univ} {E : Set Ω}
     (hE : E ∈ (finpartitionOfDisjoint F hdisj huniv).parts) : ∃ i : ι, F i = E := by
@@ -193,15 +199,18 @@ private lemma sum_measureReal_inter_parts {μ : Measure Ω} [IsFiniteMeasure μ]
   exact (measureReal_biUnion_finset (μ := μ) (f := fun A ↦ A ∩ B)
     (fun _ h₁ _ h₂ hne ↦ (P.disjoint h₁ h₂ hne).mono Set.inter_subset_left Set.inter_subset_left)
     (fun A hA ↦ (hP A hA).inter hB)).symm
+
 private lemma cond_real_apply {μ : Measure Ω} {E A : Set Ω}
     (hE : MeasurableSet E) :
     (ProbabilityTheory.cond μ E).real A = μ.real (A ∩ E) / μ.real E := by
   rw [Measure.real, ProbabilityTheory.cond_apply hE, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ← Measure.real, ← Measure.real, div_eq_inv_mul, Set.inter_comm]
+
 private lemma isProbabilityMeasure_cond_of_ne_zero {μ : Measure Ω} [IsFiniteMeasure μ] {E : Set Ω}
     (hE0 : μ E ≠ 0) : IsProbabilityMeasure (ProbabilityTheory.cond μ E) :=
   ⟨by rw [ProbabilityTheory.cond, FunLike.coe_smul, Pi.smul_apply, Measure.restrict_apply_univ,
     smul_eq_mul, ENNReal.inv_mul_cancel hE0 (measure_ne_top μ E)]⟩
+
 private lemma measurePreserving_cond_of_invariants {μ : Measure Ω} {T : Ω → Ω}
     (hT : MeasurePreserving T μ μ) {E : Set Ω}
     (hE : MeasurableSet[MeasurableSpace.invariants T] E) :
@@ -212,6 +221,7 @@ private lemma measurePreserving_cond_of_invariants {μ : Measure Ω} {T : Ω →
   rw [Measure.map_apply hT.measurable hA, ProbabilityTheory.cond_apply hE.1,
     ProbabilityTheory.cond_apply hE.1, hpre,
     hT.measure_preimage (hE.1.inter hA).nullMeasurableSet]
+
 private lemma condPartitionEntropy_eq_sum_cond {μ : Measure Ω} [IsFiniteMeasure μ]
     {P Q : Finpartition (Set.univ : Set Ω)} (hP : ∀ A ∈ P.parts, MeasurableSet A)
     (hQ : ∀ E ∈ Q.parts, MeasurableSet E) :
@@ -238,6 +248,7 @@ private lemma condPartitionEntropy_eq_sum_cond {μ : Measure Ω} [IsFiniteMeasur
       rw [Finset.sum_congr rfl hexp, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_div,
         sum_measureReal_inter_parts hP (hQ E hE), div_self hE0, one_mul]
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, add_sub_cancel_left]
+
 private lemma condPartitionEntropy_eq_double_sum {ν : Measure Ω} [IsFiniteMeasure ν]
     {P Q : Finpartition (Set.univ : Set Ω)} (hP : ∀ A ∈ P.parts, MeasurableSet A)
     (hQ : ∀ C ∈ Q.parts, MeasurableSet C) : condPartitionEntropy ν P Q =
@@ -320,6 +331,7 @@ private lemma measurable_invariants_partitionEntropy_ergodicComponent {μ : Meas
   refine Finset.measurable_sum (m := MeasurableSpace.invariants T) P.parts fun A hA ↦ ?_
   exact Real.continuous_negMulLog.measurable.comp (ENNReal.measurable_toReal.comp
     (measurable_invariants_ergodicComponentKernel_apply μ T (hP A hA)))
+
 private lemma integrable_ergodicComponent_real {μ : Measure Ω} [IsFiniteMeasure μ] (T : Ω → Ω)
     {B : Set Ω} (hB : MeasurableSet B) :
     Integrable (fun ω ↦ (ergodicComponentKernel μ T ω).real B) μ :=
@@ -329,6 +341,7 @@ private lemma integrable_ergodicComponent_real {μ : Measure Ω} [IsFiniteMeasur
       fun ω ↦ by
         rw [Real.norm_eq_abs, abs_of_nonneg measureReal_nonneg]
         exact (measureReal_mono (Set.subset_univ B)).trans_eq probReal_univ)
+
 private lemma integrable_partitionEntropy_ergodicComponent {μ : Measure Ω} [IsFiniteMeasure μ]
     (T : Ω → Ω) {R : Finpartition (Set.univ : Set Ω)} (hR : ∀ B ∈ R.parts, MeasurableSet B) :
     Integrable (fun ω ↦ partitionEntropy (ergodicComponentKernel μ T ω) R) μ :=
@@ -749,6 +762,7 @@ private lemma exists_finpartition_refining_cover {𝒰 : Set (Set Ω)} (h𝒰_fi
       ⟨(e r).1, h𝒰_fin.mem_toFinset.mp (e r).2, disjointifyFin_subset _ r⟩,
     (Finset.card_le_card (Finset.erase_subset _ _)).trans
       (Finset.card_image_le.trans (by simp [s]))⟩
+
 /-- For any finite measurable cover $\mathcal{U}$ of `Set.univ` and measure-preserving $T$ on a
 probability space, $h_\mu(T, \mathcal{U}) \le \log |\mathcal{U}|$. -/
 theorem openCoverMeasureEntropy_le_log_card {μ : Measure Ω} [IsProbabilityMeasure μ] {T : Ω → Ω}

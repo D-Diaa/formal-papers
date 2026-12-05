@@ -1327,6 +1327,7 @@ theorem isBigO_leadMoment_sub_saddleWindow (N : ℕ) :
     have hxp_ne : x ^ (N + 1) ≠ 0 := pow_ne_zero _ hx_ne
     field_simp [hx_ne, hxp_ne]
     exact le_rfl
+
 /-- Polynomial growth bound `|(truncExpPoly J (saddlePhasePolyR D x ε)).coeff i| ≤ C * x ^ (i / 3)`
 for `x ≥ 1` and `ε ∈ [0, 1]`. -/
 theorem exists_truncExpPoly_saddlePhasePolyR_coeff_bound (D J i : ℕ) :

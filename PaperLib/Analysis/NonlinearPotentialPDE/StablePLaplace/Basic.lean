@@ -243,12 +243,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 def IsWeakLaneEmdenPLaplaceSolOn (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   ContDiffOn ℝ 1 u Ω ∧ ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
     ∫ x in Ω, ⟪pLaplaceVec p (∇ u x), ∇ φ x⟫_ℝ = ∫ x in Ω, (c * |u x| ^ (lam - 1) * u x) * φ x
+
 /-- Definitional unfolding of `IsWeakLaneEmdenPLaplaceSolOn`. -/
 theorem isWeakLaneEmdenPLaplaceSolOn_def (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) :
     IsWeakLaneEmdenPLaplaceSolOn p lam c Ω u =
       (ContDiffOn ℝ 1 u Ω ∧ ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
         ∫ x in Ω, ⟪pLaplaceVec p (∇ u x), ∇ φ x⟫_ℝ =
           ∫ x in Ω, (c * |u x| ^ (lam - 1) * u x) * φ x) := by rfl
+
 /-- Characterization of `IsWeakLaneEmdenPLaplaceSolOn`. -/
 @[simp, grind =] theorem isWeakLaneEmdenPLaplaceSolOn_iff (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) :
     IsWeakLaneEmdenPLaplaceSolOn p lam c Ω u ↔
@@ -260,15 +262,18 @@ theorem isWeakLaneEmdenPLaplaceSolOn_def (p lam c : ℝ) (Ω : Set E) (u : E →
 def laneEmdenPLaplaceSecondVar (p lam c : ℝ) (Ω : Set E) (u φ : E → ℝ) : ℝ :=
   ∫ x in Ω, (‖∇ u x‖ ^ (p - 2) * ‖∇ φ x‖ ^ 2 +
     (p - 2) * ‖∇ u x‖ ^ (p - 4) * (⟪∇ u x, ∇ φ x⟫_ℝ) ^ 2 - c * lam * |u x| ^ (lam - 1) * φ x ^ 2)
+
 /-- Definitional unfolding of `laneEmdenPLaplaceSecondVar`. -/
 theorem laneEmdenPLaplaceSecondVar_def (p lam c : ℝ) (Ω : Set E) (u φ : E → ℝ) :
     laneEmdenPLaplaceSecondVar p lam c Ω u φ = ∫ x in Ω, (‖∇ u x‖ ^ (p - 2) * ‖∇ φ x‖ ^ 2 +
       (p - 2) * ‖∇ u x‖ ^ (p - 4) * (⟪∇ u x, ∇ φ x⟫_ℝ) ^ 2 -
       c * lam * |u x| ^ (lam - 1) * φ x ^ 2) := by rfl
+
 /-- The second variation vanishes at `φ = 0`. -/
 @[simp, grind =]
 theorem laneEmdenPLaplaceSecondVar_zero_right (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) :
     laneEmdenPLaplaceSecondVar p lam c Ω u 0 = 0 := by simp [laneEmdenPLaplaceSecondVar]
+
 /-- The second variation is even in `φ`. -/
 @[simp, grind =] theorem laneEmdenPLaplaceSecondVar_neg_right (p lam c : ℝ) (Ω : Set E)
     (u φ : E → ℝ) :
@@ -282,12 +287,14 @@ def IsStableLaneEmdenPLaplaceOutsideOn (p lam c : ℝ) (Ω K : Set E) (u : E →
   IsWeakLaneEmdenPLaplaceSolOn p lam c Ω u ∧
     ∀ φ : E → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω \ K →
       0 ≤ laneEmdenPLaplaceSecondVar p lam c Ω u φ
+
 /-- Definitional unfolding of `IsStableLaneEmdenPLaplaceOutsideOn`. -/
 theorem isStableLaneEmdenPLaplaceOutsideOn_def (p lam c : ℝ) (Ω K : Set E) (u : E → ℝ) :
     IsStableLaneEmdenPLaplaceOutsideOn p lam c Ω K u =
       (IsWeakLaneEmdenPLaplaceSolOn p lam c Ω u ∧ ∀ φ : E → ℝ, ContDiff ℝ 1 φ →
         HasCompactSupport φ → tsupport φ ⊆ Ω \ K →
         0 ≤ laneEmdenPLaplaceSecondVar p lam c Ω u φ) := by rfl
+
 /-- Characterization of `IsStableLaneEmdenPLaplaceOutsideOn`. -/
 @[simp, grind =]
 theorem isStableLaneEmdenPLaplaceOutsideOn_iff (p lam c : ℝ) (Ω K : Set E) (u : E → ℝ) :
@@ -299,10 +306,12 @@ theorem isStableLaneEmdenPLaplaceOutsideOn_iff (p lam c : ℝ) (Ω K : Set E) (u
 /-- **Stable `C¹` weak solution** on `Ω` (stable outside `∅`). -/
 def IsStableLaneEmdenPLaplaceOn (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) : Prop :=
   IsStableLaneEmdenPLaplaceOutsideOn p lam c Ω ∅ u
+
 /-- Definitional unfolding of `IsStableLaneEmdenPLaplaceOn`. -/
 theorem isStableLaneEmdenPLaplaceOn_def (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) :
     IsStableLaneEmdenPLaplaceOn p lam c Ω u =
       IsStableLaneEmdenPLaplaceOutsideOn p lam c Ω ∅ u := by rfl
+
 /-- Characterization of `IsStableLaneEmdenPLaplaceOn`. -/
 @[simp, grind =]
 theorem isStableLaneEmdenPLaplaceOn_iff (p lam c : ℝ) (Ω : Set E) (u : E → ℝ) :
@@ -768,23 +777,29 @@ def dfsvRadialBump {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
 /-- Definitional unfolding of `dfsvRadialBump`. -/
 theorem dfsvRadialBump_def {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) :
     dfsvRadialBump x = Real.smoothTransition ((4 - ‖x‖ ^ 2) / 3) := by rfl
+
 /-- Smoothness of `dfsvRadialBump`. -/
 lemma contDiff_dfsvRadialBump {N : ℕ} : ContDiff ℝ ∞ (dfsvRadialBump (N := N)) :=
   Real.smoothTransition.contDiff.comp ((contDiff_const.sub (contDiff_norm_sq ℝ)).div_const 3)
+
 /-- Nonnegativity of `dfsvRadialBump`. -/
 @[simp]
 lemma dfsvRadialBump_nonneg {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) : 0 ≤ dfsvRadialBump x :=
   Real.smoothTransition.nonneg _
+
 /-- Upper bound `≤ 1` for `dfsvRadialBump`. -/
 @[simp]
 lemma dfsvRadialBump_le_one {N : ℕ} (x : EuclideanSpace ℝ (Fin N)) : dfsvRadialBump x ≤ 1 :=
   Real.smoothTransition.le_one _
+
 /-- Value `1` of `dfsvRadialBump` on the unit closed ball. -/
 lemma dfsvRadialBump_one_of_norm_le {N : ℕ} {x : EuclideanSpace ℝ (Fin N)} (hx : ‖x‖ ≤ 1) :
     dfsvRadialBump x = 1 := Real.smoothTransition.one_of_one_le (by nlinarith [norm_nonneg x])
+
 /-- Vanishing of `dfsvRadialBump` outside the radius-`2` open ball. -/
 lemma dfsvRadialBump_zero_of_le_norm {N : ℕ} {x : EuclideanSpace ℝ (Fin N)} (hx : 2 ≤ ‖x‖) :
     dfsvRadialBump x = 0 := Real.smoothTransition.zero_of_nonpos (by nlinarith [norm_nonneg x])
+
 /-- Radial monotonicity of `dfsvRadialBump`. -/
 lemma dfsvRadialBump_antitone_norm {N : ℕ} {x y : EuclideanSpace ℝ (Fin N)} (hxy : ‖x‖ ≤ ‖y‖) :
     dfsvRadialBump y ≤ dfsvRadialBump x :=

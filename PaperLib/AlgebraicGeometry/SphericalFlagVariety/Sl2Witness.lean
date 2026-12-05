@@ -62,12 +62,17 @@ section Sl2Datum
 open TauCeti.UniversalEnvelopingAlgebra
 
 private abbrev validA1 : (TauCeti.DynkinType.A 1).Valid := by decide
+
 private abbrev idx0 : Fin (TauCeti.DynkinType.A 1).rank := (0 : Fin 1)
+
 private abbrev a1Basis := (TauCeti.DynkinType.A 1).lieBasis validA1
+
 private theorem eq_idx0 (i : Fin (TauCeti.DynkinType.A 1).rank) : i = idx0 :=
   Fin.ext (Nat.lt_one_iff.mp i.isLt)
+
 private theorem isSl2Triple_A1 : IsSl2Triple (a1Basis.h idx0) (a1Basis.e idx0) (a1Basis.f idx0) :=
   a1Basis.sl2 idx0
+
 private theorem toLieSubalgebra_isSl2Triple_A1_eq_top :
     isSl2Triple_A1.toLieSubalgebra ℚ = ⊤ := by
   rw [eq_top_iff, ← (TauCeti.DynkinType.A 1).lieSpan_lieBasis_e_union_f_eq_top validA1,
@@ -75,9 +80,11 @@ private theorem toLieSubalgebra_isSl2Triple_A1_eq_top :
   rintro x (⟨i, rfl⟩ | ⟨i, rfl⟩)
   · rw [eq_idx0 i]; exact isSl2Triple_A1.e_mem_toLieSubalgebra
   · rw [eq_idx0 i]; exact isSl2Triple_A1.f_mem_toLieSubalgebra
+
 private def sl2LieBasisA1 :
     Module.Basis (Fin 3) ℚ ((TauCeti.DynkinType.A 1).lieAlgebra validA1) :=
   basisOfIsSl2Triple isSl2Triple_A1 toLieSubalgebra_isSl2Triple_A1_eq_top
+
 private def sl2LieHomToSl :
     (TauCeti.DynkinType.A 1).lieAlgebra validA1 →ₗ⁅ℚ⁆
       LieAlgebra.SpecialLinear.sl (Fin 2) ℚ :=
@@ -89,13 +96,16 @@ private def sl2LieHomToSl :
     (SlStd.isSl2Triple_rootGenerator 1 0).lie_e_f
     ((SlStd.isSl2Triple_rootGenerator 1 0).lie_h_e_smul ℚ)
     ((SlStd.isSl2Triple_rootGenerator 1 0).lie_lie_smul_f ℚ)
+
 private theorem sl2LieHomToSl_apply (k : Fin 3) :
     sl2LieHomToSl (sl2LieBasisA1 k) =
       ![SlStd.rootGenerator 1 (.inl 0), SlStd.rootGenerator 1 (.inr 0),
         SlStd.cartanGenerator 1 0] k := lieHomOfSl2Basis_apply _ _ _ _ _ _ _ _ _ _ k
+
 private theorem sl2LieHomToSl_h (i : Fin (TauCeti.DynkinType.A 1).rank) :
     sl2LieHomToSl (a1Basis.h i) = SlStd.cartanGenerator 1 i := by
   rw [eq_idx0 i]; simpa [sl2LieBasisA1] using sl2LieHomToSl_apply 2
+
 private theorem sl2LieHomToSl_rootGenerator
     (k : Fin (TauCeti.DynkinType.A 1).rank ⊕ Fin (TauCeti.DynkinType.A 1).rank) :
     sl2LieHomToSl (a1Basis.rootGenerator k) = SlStd.rootGenerator 1 k := by
@@ -104,6 +114,7 @@ private theorem sl2LieHomToSl_rootGenerator
              simpa [sl2LieBasisA1] using sl2LieHomToSl_apply 0
   | inr i => rw [LieAlgebra.Basis.rootGenerator_inr, eq_idx0 i]
              simpa [sl2LieBasisA1] using sl2LieHomToSl_apply 1
+
 private theorem sl2LieHomToSl_injective : Function.Injective sl2LieHomToSl := by
   let e := sl2LieBasisA1.equiv (slFinTwoBasis ℚ) (Equiv.refl _)
   have hlin : (sl2LieHomToSl : _ →ₗ[ℚ] _) = e.toLinearMap :=
@@ -120,15 +131,18 @@ def sl2Representation :
     UniversalEnvelopingAlgebra ℚ ((TauCeti.DynkinType.A 1).lieAlgebra (by decide)) →ₐ[ℚ]
       Module.End ℚ (Fin 2 → ℚ) :=
   (SlStd.rep 1).comp (UniversalEnvelopingAlgebra.map ℚ sl2LieHomToSl)
+
 private theorem sl2Representation_ι (x : (TauCeti.DynkinType.A 1).lieAlgebra validA1) :
     sl2Representation (UniversalEnvelopingAlgebra.ι ℚ x) =
       SlStd.rep 1 (UniversalEnvelopingAlgebra.ι ℚ (sl2LieHomToSl x)) := by
   simp [sl2Representation]
+
 private theorem sl2Representation_ι_rootGenerator
     (k : Fin (TauCeti.DynkinType.A 1).rank ⊕ Fin (TauCeti.DynkinType.A 1).rank) :
     sl2Representation (UniversalEnvelopingAlgebra.ι ℚ (a1Basis.rootGenerator k)) =
       SlStd.rep 1 (UniversalEnvelopingAlgebra.ι ℚ (SlStd.rootGenerator 1 k)) := by
   rw [sl2Representation_ι, sl2LieHomToSl_rootGenerator]
+
 private theorem isCartanWeightVector_sl2_single (k : Fin 2) :
     IsCartanWeightVector a1Basis.h sl2Representation
       (fun i : Fin (TauCeti.DynkinType.A 1).rank ↦ SlStd.weight 1 k i) (Pi.single k 1) := by
@@ -173,6 +187,7 @@ private theorem isCartanWeightVector_sl2_single (k : Fin 2) :
 
 /-- The dimension of `sl2ChevalleyDatum` is $2$. -/
 theorem sl2ChevalleyDatum_dim : sl2ChevalleyDatum.dim = 2 := rfl
+
 private theorem coe_sl2ChevalleyDatum_weightLatticeBasis
     (i : Fin (TauCeti.DynkinType.A 1).rank) :
     (sl2ChevalleyDatum.weightLatticeBasis i : Fin (TauCeti.DynkinType.A 1).rank → ℤ) =
@@ -182,6 +197,7 @@ private theorem coe_sl2ChevalleyDatum_weightLatticeBasis
     (LinearEquiv.ofTop _ (SlStd.span_range_weight_eq_top 1)).symm (0 : Fin 1)) : Fin 1 → ℤ) =
       Pi.single (0 : Fin 1) 1
   rw [Module.Basis.map_apply]; simp [Pi.basisFun_apply]
+
 @[simp] private theorem sl2ChevalleyDatum_coordinateWeight :
     sl2ChevalleyDatum.coordinateWeight =
       (SlStd.weight 1 : Fin 2 → Fin (TauCeti.DynkinType.A 1).rank → ℤ) := by
@@ -189,6 +205,7 @@ private theorem coe_sl2ChevalleyDatum_weightLatticeBasis
   simp only [Finset.sum_apply, Pi.smul_apply, coe_sl2ChevalleyDatum_weightLatticeBasis, smul_eq_mul,
     Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte] at h; exact h
+
 private theorem sl2ChevalleyDatum_rootCoordinateMap_eq
     (k : Fin (TauCeti.DynkinType.A 1).rank ⊕ Fin (TauCeti.DynkinType.A 1).rank) :
     kostantRootSubgroupCoordinateMap a1Basis.rootGenerator a1Basis.h
@@ -216,6 +233,7 @@ private theorem sl2ChevalleyDatum_rootCoordinateMap_eq
       SlStd.rep 1 (UniversalEnvelopingAlgebra.ι ℚ (SlStd.rootGenerator 1 k')) :=
     sl2Representation_ι_rootGenerator k
   simp only [hrep] at hL; exact hL.trans hR.symm
+
 private theorem sl2ChevalleyDatum_definingIdeal_eq :
     kostantToralDefiningIdeal a1Basis.rootGenerator a1Basis.h sl2ChevalleyDatum.representation
         sl2ChevalleyDatum.lattice sl2ChevalleyDatum.representation_mem_lattice
@@ -267,23 +285,30 @@ theorem coe_sl2PointsMulEquivSL2 (K : Type*) [Field K]
     (g : sl2ChevalleyDatum.points K) :
     ((sl2PointsMulEquivSL2 K g : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) = (g.1.1 : Matrix (Fin 2) (Fin 2) K) := (rfl)
+
 private abbrev sl2GL {K : Type*} [Field K] (g : sl2ChevalleyDatum.points K) :
     Matrix.GeneralLinearGroup (Fin 2) K :=
   Matrix.SpecialLinearGroup.toGL (sl2PointsMulEquivSL2 K g)
+
 private abbrev sl2Mat {K : Type*} [Field K] (g : sl2ChevalleyDatum.points K) :
     Matrix (Fin 2) (Fin 2) K :=
   (sl2PointsMulEquivSL2 K g : Matrix (Fin 2) (Fin 2) K)
+
 private abbrev sl2Flag (K : Type*) [Field K] :=
   sl2ChevalleyDatum.points K ⧸ sl2ChevalleyDatum.standardParabolic K ∅
+
 private def sl2MkPoint (K : Type*) [Field K] (a b c d : K) (h : a * d - b * c = 1) :
     sl2ChevalleyDatum.points K :=
   (sl2PointsMulEquivSL2 K).symm
     ⟨!![a, b; c, d], by rw [Matrix.det_fin_two]; exact h⟩
+
 @[simp] private theorem coe_sl2MkPoint {K : Type*} [Field K] (a b c d : K)
     (h : a * d - b * c = 1) : sl2Mat (sl2MkPoint K a b c d h) = !![a, b; c, d] :=
   congrArg Subtype.val ((sl2PointsMulEquivSL2 K).apply_symm_apply _)
+
 private theorem sl2_det_eq_one {K : Type*} [Field K] (g : sl2ChevalleyDatum.points K) :
     (sl2Mat g).det = 1 := (sl2PointsMulEquivSL2 K g).prop
+
 private theorem sl2_mem_posRoots_iff (γ : Fin (TauCeti.DynkinType.A 1).numRoots) :
     γ ∈ posRoots ((TauCeti.DynkinType.A 1).rationalRootSystem validA1)
         ((TauCeti.DynkinType.A 1).rationalBase validA1) ↔
@@ -303,6 +328,7 @@ private theorem sl2_mem_posRoots_iff (γ : Fin (TauCeti.DynkinType.A 1).numRoots
   refine ⟨fun hγ ↦ by_contra fun hne' ↦ ?_, fun h ↦ h ▸ hpos⟩
   have hcard : ∀ a b c : Fin 2, a ≠ b → c ≠ a → c = b := by decide
   exact hneg (hcard _ _ γ hne hne' ▸ hγ)
+
 private theorem sl2ChevalleyDatum_kostantRootSubgroupMatrix_eq {K : Type*} [Field K]
     (k : Fin (TauCeti.DynkinType.A 1).rank ⊕ Fin (TauCeti.DynkinType.A 1).rank)
     (u : Multiplicative K) :
@@ -327,6 +353,7 @@ private theorem sl2ChevalleyDatum_kostantRootSubgroupMatrix_eq {K : Type*} [Fiel
   exact (kostantRootSubgroupMatrix_eq_transvectionUnit_of_action _ _ _ _ _ _ _ _
       src tgt (SlStd.rootTarget_ne_rootSource 1 k) hact _).trans
     (by rw [MulEquiv.apply_symm_apply]; rfl)
+
 private theorem coe_sl2ChevalleyDatum_rootSubgroupPoints_pos {K : Type*} [Field K] (u : K) :
     sl2Mat (sl2ChevalleyDatum.rootSubgroupPoints
         ((TauCeti.DynkinType.A 1).simpleIndex validA1 idx0) K (Multiplicative.ofAdd u)) =
@@ -338,6 +365,7 @@ private theorem coe_sl2ChevalleyDatum_rootSubgroupPoints_pos {K : Type*} [Field 
     Matrix (Fin 2) (Fin 2) K) at h
   rw [h, coe_transvectionUnit]; ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.transvection, idx0]
+
 private theorem coe_sl2ChevalleyDatum_rootSubgroupPoints_neg {K : Type*} [Field K] (u : K) :
     sl2Mat (sl2ChevalleyDatum.rootSubgroupPoints
         ((TauCeti.DynkinType.A 1).negSimpleIndex validA1 idx0) K (Multiplicative.ofAdd u)) =
@@ -351,6 +379,7 @@ private theorem coe_sl2ChevalleyDatum_rootSubgroupPoints_neg {K : Type*} [Field 
     Matrix (Fin 2) (Fin 2) K) at h
   rw [h, coe_transvectionUnit]; ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.transvection, idx0]
+
 private theorem coe_sl2ChevalleyDatum_torusPoints {K : Type*} [Field K]
     (s : Fin (TauCeti.DynkinType.A 1).rank → Kˣ) :
     sl2Mat (sl2ChevalleyDatum.torusPoints K s) = !![(s idx0 : K), 0; 0, ((s idx0)⁻¹ : Kˣ)] := by
@@ -562,14 +591,18 @@ section PopovBaseCases
 private theorem compl_singleton_zero_A1 :
     ({(0 : Fin 1)}ᶜ : Set (Fin (TauCeti.DynkinType.A 1).rank)) = ∅ := by
   ext i; rw [eq_idx0 i]; exact ⟨fun h ↦ h rfl, False.elim⟩
+
 private def sl2LowerUnipotent (K : Type*) [Field K] (t : K) : sl2ChevalleyDatum.points K :=
   sl2MkPoint K 1 0 t 1 (by ring)
+
 @[simp] private theorem coe_sl2LowerUnipotent (K : Type*) [Field K] (t : K) :
     sl2Mat (sl2LowerUnipotent K t) = !![1, 0; t, 1] := coe_sl2MkPoint 1 0 t 1 (by ring)
+
 private theorem sl2LowerUnipotent_zero (K : Type*) [Field K] : sl2LowerUnipotent K 0 = 1 := by
   apply (sl2PointsMulEquivSL2 K).injective; apply Subtype.ext; ext i j
   change sl2Mat (sl2LowerUnipotent K 0) i j = (1 : Matrix (Fin 2) (Fin 2) K) i j
   rw [coe_sl2LowerUnipotent]; fin_cases i <;> fin_cases j <;> simp
+
 private theorem sl2_mk_ne_mul_lowerUnipotent {K : Type*} [Field K]
     (g : sl2ChevalleyDatum.points K) {t : K} (ht : t ≠ 0) :
     (g : sl2Flag K) ≠ ((g * sl2LowerUnipotent K t : sl2ChevalleyDatum.points K) : sl2Flag K) := by
@@ -579,6 +612,7 @@ private theorem sl2_mk_ne_mul_lowerUnipotent {K : Type*} [Field K]
       sl2LowerUnipotent K t by group] at h
   change sl2Mat (sl2LowerUnipotent K t) 1 0 = 0 at h
   rw [coe_sl2LowerUnipotent] at h; exact ht (by simpa using h)
+
 private theorem smul_eq_self_of_three_fixed_points {K : Type*} [Field K] [DecidableEq K]
     {g : Matrix.GeneralLinearGroup (Fin 2) K} {x y z : OnePoint K}
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
@@ -595,6 +629,7 @@ private theorem smul_eq_self_of_three_fixed_points {K : Type*} [Field K] [Decida
       hcenter (m⁻¹ * a * m)]
   rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, MonoidHom.mem_range] at hgcenter
   obtain ⟨u, rfl⟩ := hgcenter; exact scalar_smul_onePoint_eq_self u w
+
 private theorem isOpen_pointsTuple_principal {K : Type*} [Field K] {m : ℕ}
     (f : MvPolynomial (Fin m × Fin 2 × Fin 2) K) :
     @IsOpen _ (sl2ChevalleyDatum.pointsTupleTopology K m)
@@ -603,6 +638,7 @@ private theorem isOpen_pointsTuple_principal {K : Type*} [Field K] {m : ℕ}
   change @IsOpen _ (TopologicalSpace.induced (fun (g : Fin m → sl2ChevalleyDatum.points K) k ↦
     sl2Mat (g k)) (MatrixTupleZariski.topology 2 m K)) _
   exact isOpen_induced_iff.mpr ⟨_, MatrixTupleZariski.isOpen_principal f, rfl⟩
+
 private theorem exists_curve_mem_of_isOpen_pointsTuple_notMem {K : Type*} [Field K] [Infinite K]
     {m : ℕ} (k : Fin m) {U : Set (Fin m → sl2ChevalleyDatum.points K)}
     (hU : @IsOpen _ (sl2ChevalleyDatum.pointsTupleTopology K m) U)
@@ -652,12 +688,14 @@ private theorem exists_curve_mem_of_isOpen_pointsTuple_notMem {K : Type*} [Field
   refine ⟨t, ht.1, by_contra fun hnotV ↦ ?_⟩
   have hmemVc : coeMat (γ t) ∈ Vᶜ := hnotV
   rw [hZ] at hmemVc; exact ht.2 ((hP t).trans (hmemVc f hfZ))
+
 private theorem exists_nonzero_curve_mem_of_isOpen_pointsTuple {K : Type*} [Field K] [Infinite K]
     {m : ℕ} (k : Fin m) {U : Set (Fin m → sl2ChevalleyDatum.points K)}
     (hU : @IsOpen _ (sl2ChevalleyDatum.pointsTupleTopology K m) U)
     {g : Fin m → sl2ChevalleyDatum.points K} (hg : g ∈ U) :
     ∃ t : K, t ≠ 0 ∧ Function.update g k (g k * sl2LowerUnipotent K t) ∈ U := by
   simpa using exists_curve_mem_of_isOpen_pointsTuple_notMem k hU hg {0}
+
 private theorem linear_root_avoid {K : Type*} [Field K] (c₁ c₀ t : K)
     (h : c₁ ≠ 0 ∨ c₀ ≠ 0) (ht : t ≠ -c₀ / c₁) :
     c₁ * t + c₀ ≠ 0 := by
@@ -666,9 +704,11 @@ private theorem linear_root_avoid {K : Type*} [Field K] (c₁ c₀ t : K)
   · simp only [zero_mul, zero_add] at heq
     exact h.resolve_left (fun h0 ↦ h0 rfl) heq
   · exact ht (eq_div_of_mul_eq hc1 (by linear_combination heq))
+
 private noncomputable def sl2BadInfty {K : Type*} [Field K]
     (g : sl2ChevalleyDatum.points K) : K :=
   -(sl2Mat g 1 0) / sl2Mat g 1 1
+
 private theorem sl2Mat_mul_lowerUnipotent_10_ne_zero {K : Type*} [Field K]
     (g : sl2ChevalleyDatum.points K) {t : K} (ht : t ≠ sl2BadInfty g) :
     sl2Mat (g * sl2LowerUnipotent K t) 1 0 ≠ 0 := by
@@ -683,10 +723,12 @@ private theorem sl2Mat_mul_lowerUnipotent_10_ne_zero {K : Type*} [Field K]
   have hd := sl2_det_eq_one g
   rw [Matrix.det_fin_two, h.1, h.2, mul_zero, mul_zero, sub_zero] at hd
   exact zero_ne_one hd
+
 private noncomputable def sl2BadEq {K : Type*} [Field K]
     (a g : sl2ChevalleyDatum.points K) : K :=
   -(sl2Mat a 0 0 * sl2Mat g 1 0 - sl2Mat a 1 0 * sl2Mat g 0 0) /
     (sl2Mat a 0 0 * sl2Mat g 1 1 - sl2Mat a 1 0 * sl2Mat g 0 1)
+
 private theorem sl2_mk_ne_mul_lowerUnipotent_of_ne {K : Type*} [Field K]
     (a g : sl2ChevalleyDatum.points K) {t : K} (ht : t ≠ sl2BadEq a g) :
     (a : sl2Flag K) ≠ ((g * sl2LowerUnipotent K t : sl2ChevalleyDatum.points K) : sl2Flag K) := by
@@ -724,6 +766,7 @@ private theorem sl2_mk_ne_mul_lowerUnipotent_of_ne {K : Type*} [Field K]
   have ha1 : sl2Mat a 1 0 = 0 := by
     linear_combination sl2Mat g 1 0 * h1 - sl2Mat g 1 1 * h0 - sl2Mat a 1 0 * hg
   exact ha.elim (fun hh ↦ hh ha0) (fun hh ↦ hh ha1)
+
 private theorem exists_orbit_update_ne_of_isOpen_flagTuple {K : Type*} [Field K] [Infinite K]
     {G : Type*} [Group G] [MulAction G (sl2Flag K)] {m : ℕ} {x : Fin m → sl2Flag K}
     (hx : @IsOpen _ (sl2ChevalleyDatum.flagTupleTopology K ∅ m) (MulAction.orbit G x))
@@ -743,6 +786,7 @@ private theorem exists_orbit_update_ne_of_isOpen_flagTuple {K : Type*} [Field K]
   by_cases hik : i = k
   · subst hik; simp only [Pi.smul_apply, Function.update_self] at hi ⊢; exact hi
   · simp only [Pi.smul_apply, Function.update_of_ne hik, hg i] at hi ⊢; exact hi
+
 private theorem ne_of_isOpen_orbit_flagTuple {K : Type*} [Field K] [Infinite K]
     {G : Type*} [Group G] [MulAction G (sl2Flag K)] {m : ℕ} {x : Fin m → sl2Flag K}
     (hx : @IsOpen _ (sl2ChevalleyDatum.flagTupleTopology K ∅ m) (MulAction.orbit G x))
@@ -886,11 +930,13 @@ private theorem sl2Borel_smul_infty {K : Type*} [Field K] [DecidableEq K]
     (b : sl2ChevalleyDatum.borelSubgroup K) :
     sl2GL b.1 • (OnePoint.infty : OnePoint K) = OnePoint.infty :=
   OnePoint.smul_infty_eq_self_iff.mpr ((sl2ChevalleyDatum_mem_borelSubgroup_iff K b.1).mp b.2)
+
 private def sl2BorelMk {K : Type*} [Field K] (a b : K) (ha : a ≠ 0) :
     sl2ChevalleyDatum.borelSubgroup K :=
   ⟨sl2MkPoint K a b 0 a⁻¹ (by rw [mul_inv_cancel₀ ha]; ring),
     (sl2ChevalleyDatum_mem_borelSubgroup_iff K _).mpr (by
       change sl2Mat (sl2MkPoint K a b 0 a⁻¹ _) 1 0 = 0; simp)⟩
+
 private theorem sl2BorelMk_smul_coe {K : Type*} [Field K] [DecidableEq K]
     (a b z : K) (ha : a ≠ 0) :
     sl2GL (sl2BorelMk a b ha).1 • (z : OnePoint K) =
@@ -901,6 +947,7 @@ private theorem sl2BorelMk_smul_coe {K : Type*} [Field K] [DecidableEq K]
   change (if (sl2GL (sl2BorelMk a b ha).1 : Matrix (Fin 2) (Fin 2) K) 1 0 * z +
     (sl2GL (sl2BorelMk a b ha).1 : Matrix (Fin 2) (Fin 2) K) 1 1 = 0 then _ else _) = _
   rw [hbmat]; simp [inv_ne_zero ha]
+
 private theorem exists_sl2Borel_smul_zero_one_eq {K : Type*} [Field K] [IsAlgClosed K]
     [DecidableEq K] {z₁ z₂ : K} (hne : z₁ ≠ z₂) :
     ∃ b : sl2ChevalleyDatum.borelSubgroup K,
@@ -912,6 +959,7 @@ private theorem exists_sl2Borel_smul_zero_one_eq {K : Type*} [Field K] [IsAlgClo
   refine ⟨sl2BorelMk a (z₁ * a⁻¹) ha0, ?_, ?_⟩
   · rw [sl2BorelMk_smul_coe]; simp [div_eq_mul_inv, inv_mul_cancel_right₀ ha0]
   · rw [sl2BorelMk_smul_coe]; congr 1; field_simp [ha0]; linear_combination ha
+
 private theorem exists_sl2Borel_smul_zero_eq {K : Type*} [Field K] [DecidableEq K] (z : K) :
     ∃ b : sl2ChevalleyDatum.borelSubgroup K,
       sl2GL b.1 • ((0 : K) : OnePoint K) = (z : OnePoint K) :=

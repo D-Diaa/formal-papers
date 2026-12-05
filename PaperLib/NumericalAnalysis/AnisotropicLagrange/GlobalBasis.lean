@@ -484,11 +484,13 @@ namespace TensorMesh
 
 /-- Global 1D horizontal nodal basis function `\theta_{i,s}^x` on `T`. -/
 def hatX (T : TensorMesh) (k i s : ℕ) (x : ℝ) : ℝ := hat1D T.N k T.x i s x
+
 theorem hatX_def (T : TensorMesh) (k i s : ℕ) (x : ℝ) :
     T.hatX k i s x = hat1D T.N k T.x i s x := rfl
 
 /-- Global 1D vertical nodal basis function `\theta_{j,t}^y` on `T`. -/
 def hatY (T : TensorMesh) (k j t : ℕ) (y : ℝ) : ℝ := hat1D T.N k T.y j t y
+
 theorem hatY_def (T : TensorMesh) (k j t : ℕ) (y : ℝ) :
     T.hatY k j t y = hat1D T.N k T.y j t y := rfl
 

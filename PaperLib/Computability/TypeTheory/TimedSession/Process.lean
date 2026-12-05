@@ -66,7 +66,9 @@ def Mem (t : ℝ≥0) : WaitBound → Prop
   | .infty => True
 
 @[simp] lemma mem_finite_lt (t n : ℝ≥0) : (WaitBound.finite .lt n).Mem t ↔ t < n := Iff.rfl
+
 @[simp] lemma mem_finite_le (t n : ℝ≥0) : (WaitBound.finite .le n).Mem t ↔ t ≤ n := Iff.rfl
+
 @[simp] lemma mem_infty (t : ℝ≥0) : WaitBound.infty.Mem t ↔ True := Iff.rfl
 
 /-- Zero elapsed time satisfies any non-strict finite deadline $\le n$. -/
@@ -80,8 +82,11 @@ def shift : WaitBound → ℝ≥0 → WaitBound
 
 @[simp] lemma shift_finite (k : BoundKind) (n t : ℝ≥0) :
     (WaitBound.finite k n).shift t = .finite k (n - t) := by rfl
+
 @[simp] lemma shift_infty (t : ℝ≥0) : WaitBound.infty.shift t = .infty := by rfl
+
 @[simp] theorem shift_zero (e : WaitBound) : e.shift 0 = e := by cases e <;> simp
+
 @[simp] theorem shift_add (e : WaitBound) (t₁ t₂ : ℝ≥0) :
     (e.shift t₁).shift t₂ = e.shift (t₁ + t₂) := by
   cases e with | finite k n => simp [tsub_tsub] | infty => rfl
@@ -118,23 +123,30 @@ variable {V : Type w} {R : Type r}
 
 /-- Free roles occurring in a payload. -/
 def freeRoles : Payload V R → Finset R | .val _ => ∅ | .role q => {q}
+
 /-- Substitute value `vNew` for `vOld` in a payload. -/
 def substVal [DecidableEq V] (vNew vOld : V) : Payload V R → Payload V R
   | .val v => if v = vOld then .val vNew else .val v
   | .role q => .role q
+
 /-- Substitute role `rNew` for `rOld` in a payload. -/
 def substRole [DecidableEq R] (rNew rOld : R) : Payload V R → Payload V R
   | .val v => .val v
   | .role q => if q = rOld then .role rNew else .role q
 
 @[simp] lemma freeRoles_val (v : V) : (val v : Payload V R).freeRoles = ∅ := by rfl
+
 @[simp] lemma freeRoles_role (q : R) : (role q : Payload V R).freeRoles = {q} := by rfl
+
 @[simp] lemma substVal_val [DecidableEq V] (a b v : V) :
     (val v : Payload V R).substVal a b = if v = b then .val a else .val v := by rfl
+
 @[simp] lemma substVal_role [DecidableEq V] (a b : V) (q : R) :
     (role q : Payload V R).substVal a b = .role q := by rfl
+
 @[simp] lemma substRole_val [DecidableEq R] (a b : R) (v : V) :
     (val v : Payload V R).substRole a b = .val v := by rfl
+
 @[simp] lemma substRole_role [DecidableEq R] (a b q : R) :
     (role q : Payload V R).substRole a b = if q = b then .role a else .role q := by rfl
 
@@ -154,16 +166,20 @@ variable {L : Type v} {V : Type w} {R : Type r}
 /-- Substitute value `vNew` for `vOld` in a buffer message. -/
 def substVal [DecidableEq V] (vNew vOld : V) (m : BufferMsg L V R) : BufferMsg L V R :=
   ⟨m.label, m.payload.substVal vNew vOld⟩
+
 /-- Substitute role `rNew` for `rOld` in a buffer message. -/
 def substRole [DecidableEq R] (rNew rOld : R) (m : BufferMsg L V R) : BufferMsg L V R :=
   ⟨m.label, m.payload.substRole rNew rOld⟩
 
 lemma substVal_def [DecidableEq V] (a b : V) (m : BufferMsg L V R) :
     m.substVal a b = ⟨m.label, m.payload.substVal a b⟩ := by rfl
+
 @[simp] lemma substVal_mk [DecidableEq V] (a b : V) (l : L) (v : Payload V R) :
     (mk l v).substVal a b = ⟨l, v.substVal a b⟩ := by rfl
+
 lemma substRole_def [DecidableEq R] (a b : R) (m : BufferMsg L V R) :
     m.substRole a b = ⟨m.label, m.payload.substRole a b⟩ := by rfl
+
 @[simp] lemma substRole_mk [DecidableEq R] (a b : R) (l : L) (v : Payload V R) :
     (mk l v).substRole a b = ⟨l, v.substRole a b⟩ := by rfl
 
@@ -212,17 +228,22 @@ variable {T : Type u} {R : Type r} {L : Type v} {V : Type w} {K : Type p}
 namespace RecvBranch
 /-- Label matched by a receive branch. -/
 def label : RecvBranch T R L V K → L | .mk l _ _ => l
+
 /-- Payload binder of a receive branch. -/
 def binder : RecvBranch T R L V K → Payload V R | .mk _ v _ => v
+
 /-- Continuation process of a receive branch. -/
 def cont : RecvBranch T R L V K → Process T R L V K | .mk _ _ P => P
 
 @[simp] lemma label_mk (l : L) (v : Payload V R) (P : Process T R L V K) :
     (mk l v P).label = l := by rfl
+
 @[simp] lemma binder_mk (l : L) (v : Payload V R) (P : Process T R L V K) :
     (mk l v P).binder = v := by rfl
+
 @[simp] lemma cont_mk (l : L) (v : Payload V R) (P : Process T R L V K) :
     (mk l v P).cont = P := by rfl
+
 /-- Eta reconstruction of a receive branch from its projections. -/
 theorem eta (b : RecvBranch T R L V K) : mk b.label b.binder b.cont = b := by cases b; rfl
 end RecvBranch
@@ -350,8 +371,10 @@ private lemma fvBr_iff [DecidableEq K] (X : K) :
 
 @[simp] lemma RecvBranch.freeQueuesList_nil [DecidableEq R] :
     freeQueuesList ([] : List (RecvBranch T R L V K)) = ∅ := by rfl
+
 @[simp] lemma RecvBranch.freeQueuesList_cons [DecidableEq R] :
     freeQueuesList (.mk l v P :: bs) = P.freeQueues ∪ freeQueuesList bs := by rfl
+
 @[simp] theorem RecvBranch.mem_freeQueuesList_iff [DecidableEq R] (pq : R × R) :
     ∀ bs : List (RecvBranch T R L V K), pq ∈ freeQueuesList bs ↔ ∃ b ∈ bs, pq ∈ b.cont.freeQueues
   | [] => by simp
@@ -361,97 +384,157 @@ namespace Process
 section RoleEq
 variable [DecidableEq R]
 @[simp] lemma freeQueues_queue : (queue s d h : Process T R L V K).freeQueues = {(s, d)} := by rfl
+
 @[simp] lemma freeQueues_scope : (scope p q P).freeQueues = P.freeQueues \ {(p, q), (q, p)} :=
   by rfl
+
 @[simp] lemma freeQueues_setTimer : (setTimer x P).freeQueues = P.freeQueues := by rfl
+
 @[simp] lemma freeQueues_send : (send p l v P).freeQueues = P.freeQueues := by rfl
+
 @[simp] lemma freeQueues_recDef : (recDef X vP rP body Q).freeQueues = Q.freeQueues := by rfl
+
 @[simp] lemma freeQueues_delayGuard : (delayGuard δ P).freeQueues = P.freeQueues := by rfl
+
 @[simp] lemma freeQueues_delay : (delay t P).freeQueues = P.freeQueues := by rfl
+
 @[simp] lemma freeQueues_recv : (recv p e bs).freeQueues = RecvBranch.freeQueuesList bs := by rfl
+
 @[simp] lemma freeQueues_timeout :
     (timeout p k n bs Q).freeQueues = RecvBranch.freeQueuesList bs ∪ Q.freeQueues := by rfl
+
 @[simp] lemma freeQueues_ite : (ite δ P Q).freeQueues = P.freeQueues ∪ Q.freeQueues := by rfl
+
 @[simp] lemma freeQueues_par : (par P Q).freeQueues = P.freeQueues ∪ Q.freeQueues := by rfl
+
 @[simp] lemma freeQueues_nil : (nil : Process T R L V K).freeQueues = ∅ := by rfl
+
 @[simp] lemma freeQueues_recCall : (recCall X vA rA : Process T R L V K).freeQueues = ∅ := by rfl
 
 @[simp] lemma wellFormed_nil : (nil : Process T R L V K).WellFormed ↔ True := Iff.rfl
+
 @[simp] lemma wellFormed_recCall : (recCall X vA rA : Process T R L V K).WellFormed ↔ True :=
   Iff.rfl
+
 @[simp] lemma wellFormed_queue : (queue s d h : Process T R L V K).WellFormed ↔ True := Iff.rfl
+
 @[simp] lemma wellFormed_scope :
     (scope p q P).WellFormed ↔ P.WellFormed ∧ P.freeQueues = {(p, q), (q, p)} := Iff.rfl
+
 @[simp] lemma wellFormed_send : (send p l v P).WellFormed ↔ P.WellFormed ∧ P.freeQueues = ∅ :=
   Iff.rfl
+
 @[simp] lemma wellFormed_setTimer : (setTimer x P).WellFormed ↔ P.WellFormed ∧ P.freeQueues = ∅ :=
   Iff.rfl
+
 @[simp] lemma wellFormed_recDef :
     (recDef X vP rP body Q).WellFormed ↔ Q.WellFormed ∧ Q.freeQueues = ∅ := Iff.rfl
+
 @[simp] lemma wellFormed_delayGuard :
     (delayGuard δ P).WellFormed ↔ P.WellFormed ∧ P.freeQueues = ∅ := Iff.rfl
+
 @[simp] lemma wellFormed_delay : (delay t P).WellFormed ↔ P.WellFormed ∧ P.freeQueues = ∅ := Iff.rfl
+
 @[simp] lemma wellFormed_par : (par P Q).WellFormed ↔ P.WellFormed ∧ Q.WellFormed := Iff.rfl
+
 @[simp] lemma wellFormed_ite : (ite δ P Q).WellFormed ↔ P.WellFormed ∧ Q.WellFormed := Iff.rfl
+
 @[simp] theorem wellFormed_recv :
     (recv p e bs).WellFormed ↔ ∀ b ∈ bs, b.cont.WellFormed ∧ b.cont.freeQueues = ∅ := wfBr_iff bs
+
 @[simp] theorem wellFormed_timeout :
     (timeout p k n bs Q).WellFormed ↔
       (∀ b ∈ bs, b.cont.WellFormed ∧ b.cont.freeQueues = ∅) ∧ Q.WellFormed := by
   change wellFormedBranches bs ∧ Q.WellFormed ↔ _; rw [wfBr_iff]
 
 @[simp] lemma waitRoles_recv : (recv p e bs).waitRoles = {p} := by rfl
+
 @[simp] lemma waitRoles_timeout : (timeout p k n bs Q).waitRoles = {p} := by rfl
+
 @[simp] lemma waitRoles_scope : (scope p q Q).waitRoles = Q.waitRoles \ {p, q} := by rfl
+
 @[simp] lemma waitRoles_recDef : (recDef X vP rP body Q).waitRoles = Q.waitRoles := by rfl
+
 @[simp] lemma waitRoles_par : (par P Q).waitRoles = P.waitRoles ∪ Q.waitRoles := by rfl
+
 @[simp] lemma waitRoles_setTimer : (setTimer x P).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_send : (send p l v P).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_ite : (ite δ P Q).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_delayGuard : (delayGuard δ P).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_delay : (delay t P).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_recCall : (recCall X vA rA : Process T R L V K).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_nil : (nil : Process T R L V K).waitRoles = ∅ := by rfl
+
 @[simp] lemma waitRoles_queue : (queue s d h : Process T R L V K).waitRoles = ∅ := by rfl
 
 @[simp] lemma nonEmptyQueueRoles_queue :
     (queue s d h : Process T R L V K).nonEmptyQueueRoles = if h = [] then ∅ else {d} := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_scope :
     (scope p q Q).nonEmptyQueueRoles = Q.nonEmptyQueueRoles \ {p, q} := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_recDef :
     (recDef X vP rP body Q).nonEmptyQueueRoles = Q.nonEmptyQueueRoles := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_par :
     (par P Q).nonEmptyQueueRoles = P.nonEmptyQueueRoles ∪ Q.nonEmptyQueueRoles := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_setTimer : (setTimer x P).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_send : (send p l v P).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_recv : (recv p e bs).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_timeout : (timeout p k n bs Q).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_ite : (ite δ P Q).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_delayGuard : (delayGuard δ P).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_delay : (delay t P).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_recCall :
     (recCall X vA rA : Process T R L V K).nonEmptyQueueRoles = ∅ := by rfl
+
 @[simp] lemma nonEmptyQueueRoles_nil : (nil : Process T R L V K).nonEmptyQueueRoles = ∅ := by rfl
 
 @[simp] lemma freeRoles_nil : (nil : Process T R L V K).freeRoles = ∅ := by rfl
+
 @[simp] lemma freeRoles_par : (par P Q).freeRoles = P.freeRoles ∪ Q.freeRoles := by rfl
+
 @[simp] lemma freeRoles_scope : (scope p q P).freeRoles = P.freeRoles \ {p, q} := by rfl
+
 @[simp] lemma freeRoles_setTimer : (setTimer x P).freeRoles = P.freeRoles := by rfl
+
 @[simp] lemma freeRoles_send : (send p l v P).freeRoles = {p} ∪ v.freeRoles ∪ P.freeRoles := by rfl
+
 @[simp] lemma freeRoles_ite : (ite δ P Q).freeRoles = P.freeRoles ∪ Q.freeRoles := by rfl
+
 @[simp] lemma freeRoles_delayGuard : (delayGuard δ P).freeRoles = P.freeRoles := by rfl
+
 @[simp] lemma freeRoles_delay : (delay t P).freeRoles = P.freeRoles := by rfl
+
 @[simp] lemma freeRoles_recDef :
     (recDef X vP rP body Q).freeRoles = (body.freeRoles \ rP.toFinset) ∪ Q.freeRoles := by rfl
+
 @[simp] lemma freeRoles_recCall :
     (recCall X vA rA : Process T R L V K).freeRoles = rA.toFinset := by rfl
+
 @[simp] theorem mem_freeRoles_recv_iff :
     r ∈ (recv p e bs).freeRoles ↔ r = p ∨ ∃ b ∈ bs, r ∈ b.cont.freeRoles \ b.binder.freeRoles := by
   change r ∈ {p} ∪ freeRolesBranches bs ↔ _; simp [frBr_iff]
+
 @[simp] theorem mem_freeRoles_timeout_iff :
     r ∈ (timeout p k n bs Q).freeRoles ↔
       r = p ∨ (∃ b ∈ bs, r ∈ b.cont.freeRoles \ b.binder.freeRoles) ∨ r ∈ Q.freeRoles := by
   change r ∈ {p} ∪ freeRolesBranches bs ∪ Q.freeRoles ↔ _; simp [frBr_iff]
+
 @[simp] theorem mem_freeRoles_queue_iff :
     r ∈ (queue s d h : Process T R L V K).freeRoles ↔
       r = s ∨ r = d ∨ ∃ m ∈ h, r ∈ m.payload.freeRoles := by
@@ -461,20 +544,32 @@ end RoleEq
 section RecVarEq
 variable [DecidableEq K]
 @[simp] lemma freeRecVars_nil : (nil : Process T R L V K).freeRecVars = ∅ := by rfl
+
 @[simp] lemma freeRecVars_queue : (queue s d h : Process T R L V K).freeRecVars = ∅ := by rfl
+
 @[simp] lemma freeRecVars_par : (par P Q).freeRecVars = P.freeRecVars ∪ Q.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_scope : (scope p q P).freeRecVars = P.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_recDef :
     (recDef X vP rP body Q).freeRecVars = (body.freeRecVars ∪ Q.freeRecVars).erase X := by rfl
+
 @[simp] lemma freeRecVars_recCall : (recCall X vA rA : Process T R L V K).freeRecVars = {X} :=
   by rfl
+
 @[simp] lemma freeRecVars_setTimer : (setTimer x P).freeRecVars = P.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_send : (send p l v P).freeRecVars = P.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_ite : (ite δ P Q).freeRecVars = P.freeRecVars ∪ Q.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_delayGuard : (delayGuard δ P).freeRecVars = P.freeRecVars := by rfl
+
 @[simp] lemma freeRecVars_delay : (delay t P).freeRecVars = P.freeRecVars := by rfl
+
 @[simp] theorem mem_freeRecVars_recv_iff :
     X ∈ (recv p e bs).freeRecVars ↔ ∃ b ∈ bs, X ∈ b.cont.freeRecVars := fvBr_iff X bs
+
 @[simp] theorem mem_freeRecVars_timeout_iff :
     X ∈ (timeout p k n bs Q).freeRecVars ↔
       (∃ b ∈ bs, X ∈ b.cont.freeRecVars) ∨ X ∈ Q.freeRecVars := by
@@ -522,17 +617,26 @@ variable [DecidableEq R] (x : T) (p q s d : R) (l : L) (v : Payload V R) (k : Bo
   (h : ChannelBuffer L V R) (bs : List (RecvBranch T R L V K)) (body P P₁ P₂ Q : Process T R L V K)
 
 @[simp] lemma timePass_nil : (nil : Process T R L V K).timePass t = some .nil := by rfl
+
 @[simp] lemma timePass_queue :
     (queue s d h : Process T R L V K).timePass t = some (.queue s d h) := by rfl
+
 @[simp] lemma timePass_scope : (scope p q P).timePass t = (P.timePass t).map (.scope p q) := by rfl
+
 @[simp] lemma timePass_recDef :
     (recDef X vP rP body Q).timePass t = (Q.timePass t).map (.recDef X vP rP body) := by rfl
+
 @[simp] lemma timePass_recv_infty : (recv p .infty bs).timePass t = some (.recv p .infty bs) :=
   by rfl
+
 @[simp] lemma timePass_send : (send p l v P).timePass t = none := by rfl
+
 @[simp] lemma timePass_setTimer : (setTimer x P).timePass t = none := by rfl
+
 @[simp] lemma timePass_ite : (ite δ P Q).timePass t = none := by rfl
+
 @[simp] lemma timePass_delayGuard : (delayGuard δ P).timePass t = none := by rfl
+
 @[simp] lemma timePass_recCall : (recCall X vA rA : Process T R L V K).timePass t = none := by rfl
 
 lemma timePass_par :
@@ -548,17 +652,22 @@ lemma timePass_par :
 
 @[simp] lemma timePass_delay_le (hle : t ≤ t') :
     (delay t' P).timePass t = some (.delay (t' - t) P) := by classical simp [timePass, hle]
+
 @[simp] lemma timePass_delay_gt (hgt : t' < t) :
     (delay t' P).timePass t = P.timePass (t - t') := by
   classical simp [timePass, not_le.mpr hgt]
+
 @[simp] lemma timePass_recv_finite_mem (hm : (WaitBound.finite k n).Mem t) :
     (recv p (.finite k n) bs).timePass t = some (.recv p (.finite k (n - t)) bs) := by
   classical simp [timePass, hm]
+
 @[simp] lemma timePass_recv_finite_notMem (hm : ¬ (WaitBound.finite k n).Mem t) :
     (recv p (.finite k n) bs).timePass t = none := by classical simp [timePass, hm]
+
 @[simp] lemma timePass_timeout_mem (hm : (WaitBound.finite k n).Mem t) :
     (timeout p k n bs Q).timePass t = some (.timeout p k (n - t) bs Q) := by
   classical simp [timePass, hm]
+
 @[simp] lemma timePass_timeout_notMem (hm : ¬ (WaitBound.finite k n).Mem t) :
     (timeout p k n bs Q).timePass t = Q.timePass (t - n) := by classical simp [timePass, hm]
 
@@ -608,8 +717,10 @@ def substLookup {α : Type*} [DecidableEq α] : List α → List α → α → �
 
 @[simp] lemma substLookup_nil_left {α : Type*} [DecidableEq α] (params : List α) (x : α) :
     substLookup [] params x = x := by cases params <;> rfl
+
 @[simp] lemma substLookup_nil_right {α : Type*} [DecidableEq α] (args : List α) (x : α) :
     substLookup args [] x = x := by cases args <;> rfl
+
 @[simp] lemma substLookup_cons {α : Type*} [DecidableEq α] (a : α) (args : List α) (param : α)
     (params : List α) (x : α) :
     substLookup (a :: args) (param :: params) x =
@@ -658,21 +769,29 @@ variable [DecidableEq V] [DecidableEq R] (σV : V → V) (σR : R → R) (vNew v
   (rP rA : List R) (h : ChannelBuffer L V R) (body P Q : Process T R L V K)
 
 @[simp] lemma substMap_nil : (nil : Process T R L V K).substMap σV σR = .nil := by rfl
+
 @[simp] lemma substMap_par :
     (par P Q).substMap σV σR = .par (P.substMap σV σR) (Q.substMap σV σR) := by rfl
+
 @[simp] lemma substMap_delay : (delay t P).substMap σV σR = .delay t (P.substMap σV σR) := by rfl
+
 @[simp] lemma substMap_delayGuard :
     (delayGuard δ P).substMap σV σR = .delayGuard δ (P.substMap σV σR) := by rfl
+
 @[simp] lemma substMap_setTimer :
     (setTimer x P).substMap σV σR = .setTimer x (P.substMap σV σR) := by rfl
+
 @[simp] lemma substMap_ite :
     (ite δ P Q).substMap σV σR = .ite δ (P.substMap σV σR) (Q.substMap σV σR) := by rfl
+
 @[simp] lemma substMap_recCall :
     (recCall X vA rA : Process T R L V K).substMap σV σR = .recCall X (vA.map σV) (rA.map σR) :=
   by rfl
+
 @[simp] lemma substMap_scope :
     (scope p q P).substMap σV σR =
       .scope p q (P.substMap σV (fun r ↦ if r = p ∨ r = q then r else σR r)) := by rfl
+
 @[simp] lemma substMap_recDef :
     (recDef X vP rP body Q).substMap σV σR =
       .recDef X vP rP (body.substMap (fun v ↦ if v ∈ vP then v else σV v)
@@ -681,12 +800,17 @@ variable [DecidableEq V] [DecidableEq R] (σV : V → V) (σR : R → R) (vNew v
 /-- Substitute value `vNew` for free occurrences of `vOld` in a process. -/
 def substVal (vNew vOld : V) (P : Process T R L V K) : Process T R L V K :=
   P.substMap (Function.update id vOld vNew) id
+
 lemma substVal_def : P.substVal vNew vOld = P.substMap (Function.update id vOld vNew) id := by rfl
+
 @[simp] lemma substVal_nil : (nil : Process T R L V K).substVal vNew vOld = .nil := by rfl
+
 @[simp] lemma substVal_par :
     (par P Q).substVal vNew vOld = .par (P.substVal vNew vOld) (Q.substVal vNew vOld) := by rfl
+
 @[simp] lemma substVal_delay : (delay t P).substVal vNew vOld = .delay t (P.substVal vNew vOld) :=
   by rfl
+
 @[simp] lemma substVal_queue :
     (queue s d h : Process T R L V K).substVal vNew vOld =
       .queue s d (h.map (BufferMsg.substVal vNew vOld)) := by
@@ -699,12 +823,17 @@ lemma substVal_def : P.substVal vNew vOld = P.substMap (Function.update id vOld 
 /-- Substitute role `rNew` for free occurrences of `rOld` in a process. -/
 def substRole (rNew rOld : R) (P : Process T R L V K) : Process T R L V K :=
   P.substMap id (Function.update id rOld rNew)
+
 lemma substRole_def : P.substRole rNew rOld = P.substMap id (Function.update id rOld rNew) := by rfl
+
 @[simp] lemma substRole_nil : (nil : Process T R L V K).substRole rNew rOld = .nil := by rfl
+
 @[simp] lemma substRole_par :
     (par P Q).substRole rNew rOld = .par (P.substRole rNew rOld) (Q.substRole rNew rOld) := by rfl
+
 @[simp] lemma substRole_delay :
     (delay t P).substRole rNew rOld = .delay t (P.substRole rNew rOld) := by rfl
+
 @[simp] lemma substRole_queue :
     (queue s d h : Process T R L V K).substRole rNew rOld =
       .queue (if s = rOld then rNew else s) (if d = rOld then rNew else d)
@@ -723,25 +852,34 @@ def substPayload (vNew binder : Payload V R) (P : Process T R L V K) : Process T
   | .val v, .val x => P.substVal v x
   | .role r, .role q => P.substRole r q
   | _, _ => P
+
 @[simp] lemma substPayload_val :
     P.substPayload (.val vNew) (.val vOld) = P.substVal vNew vOld := by rfl
+
 @[simp] lemma substPayload_role :
     P.substPayload (.role rNew) (.role rOld) = P.substRole rNew rOld := by rfl
+
 @[simp] lemma substPayload_val_role : P.substPayload (.val vNew) (.role q) = P := by rfl
+
 @[simp] lemma substPayload_role_val : P.substPayload (.role rNew) (.val vOld) = P := by rfl
 
 /-- Simultaneous list substitution $P[\vec{v}; \vec{r} / \vec{v}'; \vec{r}']$. -/
 def substLists (vArgs vParams : List V) (rArgs rParams : List R) (P : Process T R L V K) :
     Process T R L V K := P.substMap (substLookup vArgs vParams) (substLookup rArgs rParams)
+
 lemma substLists_def :
     P.substLists vA vP rA rP = P.substMap (substLookup vA vP) (substLookup rA rP) := by rfl
+
 @[simp] lemma substLists_nil :
     (nil : Process T R L V K).substLists vA vP rA rP = .nil := by rfl
+
 @[simp] lemma substLists_par :
     (par P Q).substLists vA vP rA rP =
       .par (P.substLists vA vP rA rP) (Q.substLists vA vP rA rP) := by rfl
+
 @[simp] lemma substLists_delay :
     (delay t P).substLists vA vP rA rP = .delay t (P.substLists vA vP rA rP) := by rfl
+
 @[simp] lemma substLists_queue :
     (queue s d h : Process T R L V K).substLists vA vP rA rP =
       .queue (substLookup rA rP s) (substLookup rA rP d)
@@ -857,6 +995,7 @@ def ProcStep (c₁ c₂ : ProcessConfig T R L V K) : Prop := InstStep c₁ c₂ 
 
 lemma procStep_def (c₁ c₂ : ProcessConfig T R L V K) :
     ProcStep c₁ c₂ = (InstStep c₁ c₂ ∨ DelayStep c₁ c₂) := by rfl
+
 lemma procStep_iff {c₁ c₂ : ProcessConfig T R L V K} :
     ProcStep c₁ c₂ ↔ InstStep c₁ c₂ ∨ DelayStep c₁ c₂ := Iff.rfl
 
@@ -867,9 +1006,12 @@ def ProcReach : ProcessConfig T R L V K → ProcessConfig T R L V K → Prop :=
 lemma procReach_def :
     (ProcReach : ProcessConfig T R L V K → ProcessConfig T R L V K → Prop) =
       Relation.ReflTransGen ProcStep := by rfl
+
 lemma procReach_refl (c : ProcessConfig T R L V K) : ProcReach c c := Relation.ReflTransGen.refl
+
 lemma procReach_step {c₁ c₂ : ProcessConfig T R L V K} (h : ProcStep c₁ c₂) : ProcReach c₁ c₂ :=
   Relation.ReflTransGen.single h
+
 lemma procReach_trans {c₁ c₂ c₃ : ProcessConfig T R L V K}
     (h₁₂ : ProcReach c₁ c₂) (h₂₃ : ProcReach c₂ c₃) : ProcReach c₁ c₃ :=
   Relation.ReflTransGen.trans h₁₂ h₂₃

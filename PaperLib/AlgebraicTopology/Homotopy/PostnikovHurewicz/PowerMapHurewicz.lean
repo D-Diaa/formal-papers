@@ -494,9 +494,10 @@ private theorem injective_baseChange_localization {R : Type*} [CommRing R] (S : 
     rw [h1 z, map_zero]
   rw [← one_smul L t, ← Units.inv_mul u, mul_smul, hkill, smul_zero]
 
-/-- **Kernel Coprime Annihilation and `ℤ_{(r)}`-Localized Injectivity.** If `r > n + 1` is prime
-and `ker h` satisfies weight-1 power-weight annihilation for `1 ≤ k < r`, then `ker h` is killed
-by an integer coprime to `r`, `h ⊗ ℤ_{(r)}` is injective, and `h` is injective on `r`-torsion. -/
+/-- **Algebraic Kernel Coprime Annihilation and `ℤ_{(r)}`-Localized Injectivity.** For a `ℤ`-linear
+map `h : M →ₗ[ℤ] N` and prime `r > n + 1`, if `ker h` satisfies weight-1 power-weight annihilation
+for all `1 ≤ k < r`, then `ker h` is killed by an integer coprime to `r`, `h ⊗ ℤ_{(r)}` is
+injective, and `h` is injective on `r`-power torsion. -/
 theorem injective_baseChange_localized_of_powerWeight {M N : Type*} [AddCommGroup M] [Module ℤ M]
     [AddCommGroup N] [Module ℤ N] (h : M →ₗ[ℤ] N) {r n : ℕ} [hr : Fact r.Prime] (hgt : n + 1 < r)
     (hfil : ∀ k : ℕ, 1 ≤ k → k < r →
@@ -537,8 +538,9 @@ theorem mem_rationalWeightOneEigenspace_iff {N : Type*} [AddCommGroup N] [Module
     y ∈ rationalWeightOneEigenspace ψ₂ ↔ ψ₂.baseChange ℚ y = (2 : ℚ) • y := by
   simp [rationalWeightOneEigenspace, sub_eq_zero]
 
-/-- **Rational Milnor–Moore Injectivity.** Under `k = 2` power-weight annihilation on `ker h`,
-`ker h` is torsion and `h ⊗ ℚ : ℚ ⊗[ℤ] M →ₗ[ℚ] ℚ ⊗[ℤ] N` is injective. -/
+/-- **Algebraic Rational Base-Change Injectivity.** For a `ℤ`-linear map `h : M →ₗ[ℤ] N`, if
+`ker h` satisfies weight-1 power-weight annihilation at `k = 2`, then `ker h` is torsion and
+`h ⊗ ℚ : ℚ ⊗[ℤ] M →ₗ[ℚ] ℚ ⊗[ℤ] N` is injective. -/
 theorem injective_baseChange_rat_of_powerWeight {M N : Type*} [AddCommGroup M] [Module ℤ M]
     [AddCommGroup N] [Module ℤ N] (h : M →ₗ[ℤ] N) (n : ℕ)
     (hfil : HasPowerWeightAnnihilation ((2 : ℤ) • (LinearMap.id : Module.End ℤ (LinearMap.ker h)))
@@ -730,10 +732,11 @@ theorem largePrimeEmbeddingOfCoprimeKer_injective {A B : Type*} [AddCommGroup A]
   exact (Nat.prime_iff_prime_int.mp hrp).not_isUnit (hDcop.isUnit_of_dvd'
     (Int.natCast_dvd.mpr (dvd_trans hrdvd (addOrderOf_dvd_of_nsmul_eq_zero hDabs))) (dvd_refl _))
 
-/-! ### 4. Homotopy-Commutative H-Spaces, `nConnectedCover` Factorization, and Main Theorems -/
+/-! ### 4. Homotopy-Commutative H-Spaces and `nConnectedCover` Factorization -/
 
 /-- A **homotopy-commutative H-space** structure on `X`: a continuous binary multiplication
-`μ : X × X → X` with strict two-sided unit `basepoint` and `μ ∘ prodSwap ≃ μ`. -/
+`μ : X × X → X` with strict two-sided unit `basepoint` and `μ ∘ prodSwap ≃ μ`.
+The power-map lemmas in this file use only the unital H-space structure. -/
 structure HomotopyCommHSpace (X : TopCat.{u}) where
   /-- The basepoint / strict two-sided unit. -/
   basepoint : X
@@ -840,7 +843,7 @@ theorem homotopyGroupMap_powerMap {X : TopCat.{u}} (H : HomotopyCommHSpace X) {m
 
 end HomotopyCommHSpace
 
-/-! #### Singular Homology, Whitehead-Cover Factorization, and Topological Corollaries -/
+/-! #### Singular Homology and Whitehead-Cover Factorization -/
 
 /-- Integral singular homology `Hₙ(X; ℤ)` as a `ModuleCat ℤ` object. -/
 abbrev singularHomologyInt (n : ℕ) (X : TopCat.{0}) : ModuleCat.{0} ℤ :=
@@ -927,8 +930,8 @@ def kerHurewiczEquivKerCoverProj (X : TopCat.{0}) [T2Space X] [PathConnectedSpac
   map_add' a₁ a₂ := Subtype.ext (map_add _ a₁.1 a₂.1)
   map_smul' c a := Subtype.ext (by simp)
 
-/-- **Finite Prime-Cut Embedding** of the `> (m + 3)`-primary quotient of `π_{m+2}(X)` into
-`AddCommGroup.torsion (H_{m+2}(X; ℤ))`. -/
+/-- The additive homomorphism from the `> (m + 3)`-primary quotient of `π_{m+2}(X)` into
+`AddCommGroup.torsion (H_{m+2}(X; ℤ))` induced by the integral Hurewicz homomorphism. -/
 def largePrimeHurewiczEmbedding {X : TopCat.{0}} (H : HomotopyCommHSpace X) (m : ℕ)
     [Finite (π_ (m + 2) X H.basepoint)] :
     Additive (π_ (m + 2) X H.basepoint) ⧸

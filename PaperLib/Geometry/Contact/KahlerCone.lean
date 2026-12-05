@@ -62,15 +62,20 @@ section PosRealSection
 
 /-- The open submanifold `(0, ∞) ⊆ ℝ` of strictly positive real numbers. -/
 @[expose] def posRealOpens : Opens ℝ := ⟨Set.Ioi (0 : ℝ), isOpen_Ioi⟩
+
 theorem posRealOpens_def : posRealOpens = ⟨Set.Ioi (0 : ℝ), isOpen_Ioi⟩ := rfl
+
 /-- The carrier type of strictly positive real numbers `(0, ∞)`, as an open submanifold of `ℝ`. -/
 abbrev PosReal : Type := posRealOpens
 
 /-- The smooth radial warping function `r ↦ (r : ℝ)` on `PosReal`. -/
 @[expose] def coneWarp (r : PosReal) : ℝ := r.1
+
 theorem coneWarp_def (r : PosReal) : coneWarp r = r.1 := rfl
+
 /-- Strict positivity `0 < coneWarp r` of the radial coordinate on `(0, ∞)`. -/
 theorem coneWarp_pos (r : PosReal) : 0 < coneWarp r := r.2
+
 /-- Nonvanishing `coneWarp r ≠ 0` of the radial coordinate on `(0, ∞)`. -/
 theorem coneWarp_ne_zero (r : PosReal) : coneWarp r ≠ 0 := (coneWarp_pos r).ne'
 
@@ -238,25 +243,34 @@ variable {I M}
 
 /-- The canonical projection `C(M) → PosReal × M`, forgetting the cone metric wrapper. -/
 abbrev coneToProd (p : RiemannianCone I M) : PosReal × M := p.ofWithMetric
+
 /-- Construct a point of the Riemannian cone `C(M)` from `(r, x) : PosReal × M`. -/
 abbrev coneMk (r : PosReal) (x : M) : RiemannianCone I M :=
   WithMetric.toWithMetric (coneMetric I M) (r, x)
+
 /-- The radial coordinate `r : (0, ∞)` of a point on the Riemannian cone `C(M)`. -/
 abbrev coneRadius (p : RiemannianCone I M) : PosReal := p.ofWithMetric.1
+
 /-- The base point `x : M` of a point on the Riemannian cone `C(M)`. -/
 abbrev coneBase (p : RiemannianCone I M) : M := p.ofWithMetric.2
 
 theorem coneToProd_def (p : RiemannianCone I M) : coneToProd p = p.ofWithMetric := rfl
+
 theorem coneMk_def (r : PosReal) (x : M) :
     coneMk (I := I) r x = WithMetric.toWithMetric (coneMetric I M) (r, x) := rfl
+
 theorem coneRadius_def (p : RiemannianCone I M) : coneRadius p = p.ofWithMetric.1 := rfl
+
 theorem coneBase_def (p : RiemannianCone I M) : coneBase p = p.ofWithMetric.2 := rfl
 
 @[simp] theorem coneRadius_coneMk (r : PosReal) (x : M) :
     coneRadius (coneMk (I := I) r x) = r := rfl
+
 @[simp] theorem coneBase_coneMk (r : PosReal) (x : M) : coneBase (coneMk (I := I) r x) = x := rfl
+
 @[simp] theorem coneToProd_coneMk (r : PosReal) (x : M) :
     coneToProd (coneMk (I := I) r x) = (r, x) := rfl
+
 @[simp] theorem coneMk_coneRadius_coneBase (p : RiemannianCone I M) :
     coneMk (I := I) (coneRadius p) (coneBase p) = p := rfl
 
@@ -319,6 +333,7 @@ def coneHorizLift (X : Π x : M, TangentSpace I x) :
 
 theorem coneRadialField_def (p : RiemannianCone I M) :
     coneRadialField p = (coneTangentEquiv p).symm (1, 0) := by rw [coneRadialField]
+
 theorem coneHorizLift_def (X : Π x : M, TangentSpace I x) (p : RiemannianCone I M) :
     coneHorizLift X p = (coneTangentEquiv p).symm (0, X (coneBase p)) := by rw [coneHorizLift]
 
@@ -349,12 +364,15 @@ attribute [local instance 2000] instIsContMDiffRiemannianBundleConeProd
 private theorem instIsContMDiffRiemannianBundleConeProd_two :
     IsContMDiffRiemannianBundle (𝓘(ℝ).prod I) 2 (ℝ × E)
       (fun q : PosReal × M ↦ TangentSpace (𝓘(ℝ).prod I) q) := .of_le (n := ∞) (by simp)
+
 private theorem instIsContMDiffRiemannianBundleConeProd_one :
     IsContMDiffRiemannianBundle (𝓘(ℝ).prod I) 1 (ℝ × E)
       (fun q : PosReal × M ↦ TangentSpace (𝓘(ℝ).prod I) q) := .of_le (n := ∞) (by simp)
+
 private theorem instIsContMDiffRiemannianBundlePosReal_one :
     IsContMDiffRiemannianBundle 𝓘(ℝ) 1 ℝ (fun r : PosReal ↦ TangentSpace 𝓘(ℝ) r) :=
   .of_le (n := ∞) (by simp)
+
 private theorem instIsContMDiffRiemannianBundleBase_one :
     IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) := .of_le (n := ∞) (by simp)
 
@@ -677,8 +695,10 @@ abbrev coneMap (φ : M → N) (p : RiemannianCone I M) : RiemannianCone J N :=
 
 theorem coneMap_def (φ : M → N) (p : RiemannianCone I M) :
     coneMap (I := I) (J := J) φ p = coneMk (coneRadius p) (φ (coneBase p)) := rfl
+
 @[simp] theorem coneRadius_coneMap (φ : M → N) (p : RiemannianCone I M) :
     coneRadius (coneMap (I := I) (J := J) φ p) = coneRadius p := rfl
+
 @[simp] theorem coneBase_coneMap (φ : M → N) (p : RiemannianCone I M) :
     coneBase (coneMap (I := I) (J := J) φ p) = φ (coneBase p) := rfl
 

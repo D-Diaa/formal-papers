@@ -403,7 +403,9 @@ private theorem continuous_sweepPair : Continuous fun p : I × I ↦ sweepPair p
         (continuous_subtype_val.comp continuous_snd)))
 
 private theorem sweepPair_zero (r : I) : sweepPair 0 r = (0, r) := by ext <;> simp [sweepPair]
+
 private theorem sweepPair_one (r : I) : sweepPair 1 r = (r, 0) := by ext <;> simp [sweepPair]
+
 private theorem sweepPair_apply_zero (u : I) : sweepPair u 0 = (0, 0) := by ext <;> simp [sweepPair]
 
 private theorem sweepPair_apply_one (u : I) : (sweepPair u 1).1 = 1 ∨ (sweepPair u 1).2 = 1 := by

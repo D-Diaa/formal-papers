@@ -164,41 +164,51 @@ theorem kreinAdjoint_eq_iff {T : H₁ →L[ℂ] H₂} {S : H₂ →L[ℂ] H₁} 
 @[simp, grind =] theorem kreinAdjoint_kreinAdjoint (T : H₁ →L[ℂ] H₂) :
     kreinAdjoint (kreinAdjoint T) = T :=
   (eq_kreinAdjoint_iff.mpr fun x y ↦ kreinInner_kreinAdjoint_left T x y).symm
+
 @[simp, grind =] theorem kreinAdjoint_id :
     kreinAdjoint (_root_.ContinuousLinearMap.id ℂ H) = _root_.ContinuousLinearMap.id ℂ H :=
   (eq_kreinAdjoint_iff.mpr fun _ _ ↦ rfl).symm
+
 theorem kreinAdjoint_one : kreinAdjoint (1 : H →L[ℂ] H) = 1 := kreinAdjoint_id
+
 @[simp, grind =] theorem kreinAdjoint_zero : kreinAdjoint (0 : H₁ →L[ℂ] H₂) = 0 :=
   (eq_kreinAdjoint_iff.mpr fun _ _ ↦ by simp).symm
+
 @[simp, grind =] theorem kreinAdjoint_add (T S : H₁ →L[ℂ] H₂) :
     kreinAdjoint (T + S) = kreinAdjoint T + kreinAdjoint S :=
   (eq_kreinAdjoint_iff.mpr fun x y ↦ by
     rw [add_apply, add_apply, kreinInner_add_left, kreinInner_add_right,
       kreinInner_kreinAdjoint_right, kreinInner_kreinAdjoint_right]).symm
+
 @[simp, grind =] theorem kreinAdjoint_neg (T : H₁ →L[ℂ] H₂) :
     kreinAdjoint (-T) = -kreinAdjoint T :=
   (eq_kreinAdjoint_iff.mpr fun x y ↦ by
     rw [neg_apply, neg_apply, kreinInner_neg_left, kreinInner_neg_right,
       kreinInner_kreinAdjoint_right]).symm
+
 @[simp, grind =] theorem kreinAdjoint_sub (T S : H₁ →L[ℂ] H₂) :
     kreinAdjoint (T - S) = kreinAdjoint T - kreinAdjoint S := by
   rw [sub_eq_add_neg, kreinAdjoint_add, kreinAdjoint_neg, sub_eq_add_neg]
+
 @[simp, grind =] theorem kreinAdjoint_smul (c : ℂ) (T : H₁ →L[ℂ] H₂) :
     kreinAdjoint (c • T) = starRingEnd ℂ c • kreinAdjoint T :=
   (eq_kreinAdjoint_iff.mpr fun x y ↦ by
     rw [smul_apply, smul_apply, kreinInner_smul_left, kreinInner_smul_right,
       kreinInner_kreinAdjoint_right]).symm
+
 theorem kreinAdjoint_sum {ι : Type*} (s : Finset ι) (T : ι → H₁ →L[ℂ] H₂) :
     kreinAdjoint (∑ i ∈ s, T i) = ∑ i ∈ s, kreinAdjoint (T i) := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, kreinAdjoint_add, ih]
+
 @[simp, grind =] theorem kreinAdjoint_comp (S : H₂ →L[ℂ] H₃) (T : H₁ →L[ℂ] H₂) :
     kreinAdjoint (S.comp T) = (kreinAdjoint T).comp (kreinAdjoint S) :=
   (eq_kreinAdjoint_iff.mpr fun x y ↦ by
     rw [_root_.ContinuousLinearMap.comp_apply, _root_.ContinuousLinearMap.comp_apply,
       kreinInner_kreinAdjoint_right, kreinInner_kreinAdjoint_right]).symm
+
 theorem kreinAdjoint_mul (S T : H →L[ℂ] H) :
     kreinAdjoint (S * T) = kreinAdjoint T * kreinAdjoint S := kreinAdjoint_comp S T
 
@@ -253,11 +263,13 @@ theorem conjCLM_kreinAdjoint (A : AssocHilbert H) (T : H →L[ℂ] H) :
   ContinuousLinearMap.kreinAdjoint_eq_iff.mpr fun x y ↦ by
     rw [A.kreinInner_eq_assoc_inner, A.kreinInner_eq_assoc_inner, A.symmetry_symmetry,
       ← A.assoc_inner_symmetry_left, A.symmetry_symmetry]
+
 @[simp, grind =] theorem kreinAdjoint_posProj (A : AssocHilbert H) :
     ContinuousLinearMap.kreinAdjoint A.posProj = A.posProj := by
   rw [A.posProj_def, ContinuousLinearMap.kreinAdjoint_smul, ContinuousLinearMap.kreinAdjoint_add,
     ContinuousLinearMap.kreinAdjoint_id, A.kreinAdjoint_symmetry]
   rw [show starRingEnd ℂ (1 / 2 : ℂ) = 1 / 2 by simp [map_ofNat]]
+
 @[simp, grind =] theorem kreinAdjoint_negProj (A : AssocHilbert H) :
     ContinuousLinearMap.kreinAdjoint A.negProj = A.negProj := by
   rw [A.negProj_def, ContinuousLinearMap.kreinAdjoint_smul, ContinuousLinearMap.kreinAdjoint_sub,
@@ -293,21 +305,28 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 /-- A continuous linear endomorphism `T : H →L[ℂ] H` on a Kreĭn space is **Kreĭn self-adjoint**
 if `kreinAdjoint T = T`. -/
 def IsKreinSelfAdjoint (T : H →L[ℂ] H) : Prop := kreinAdjoint T = T
+
 theorem isKreinSelfAdjoint_def (T : H →L[ℂ] H) :
     IsKreinSelfAdjoint T = (kreinAdjoint T = T) := by rfl
+
 @[simp, grind =] theorem isKreinSelfAdjoint_iff {T : H →L[ℂ] H} :
     IsKreinSelfAdjoint T ↔ kreinAdjoint T = T := by rfl
+
 theorem isKreinSelfAdjoint_iff_kreinInner {T : H →L[ℂ] H} :
     IsKreinSelfAdjoint T ↔ ∀ x y, kreinInner (T x) y = kreinInner x (T y) :=
   kreinAdjoint_eq_iff
+
 theorem IsKreinSelfAdjoint.kreinInner_eq {T : H →L[ℂ] H} (hT : IsKreinSelfAdjoint T) (x y : H) :
     kreinInner (T x) y = kreinInner x (T y) := isKreinSelfAdjoint_iff_kreinInner.mp hT x y
+
 theorem IsKreinSelfAdjoint.kreinAdjoint_eq {T : H →L[ℂ] H} (hT : IsKreinSelfAdjoint T) :
     kreinAdjoint T = T := hT
+
 theorem isKreinSelfAdjoint_kreinAdjoint_comp_self
     {H₁ : Type u} [AddCommGroup H₁] [Module ℂ H₁] [TopologicalSpace H₁] [KreinSpace H₁]
     {H₂ : Type v} [AddCommGroup H₂] [Module ℂ H₂] [TopologicalSpace H₂] [KreinSpace H₂]
     (T : H₁ →L[ℂ] H₂) : IsKreinSelfAdjoint ((kreinAdjoint T).comp T) := by simp
+
 theorem isKreinSelfAdjoint_self_comp_kreinAdjoint
     {H₁ : Type u} [AddCommGroup H₁] [Module ℂ H₁] [TopologicalSpace H₁] [KreinSpace H₁]
     {H₂ : Type v} [AddCommGroup H₂] [Module ℂ H₂] [TopologicalSpace H₂] [KreinSpace H₂]
@@ -316,14 +335,19 @@ theorem isKreinSelfAdjoint_self_comp_kreinAdjoint
 /-- A continuous linear endomorphism `T : H →L[ℂ] H` on a Kreĭn space is **Kreĭn normal** if it
 commutes with its Kreĭn adjoint (`(kreinAdjoint T).comp T = T.comp (kreinAdjoint T)`). -/
 def IsKreinNormal (T : H →L[ℂ] H) : Prop := (kreinAdjoint T).comp T = T.comp (kreinAdjoint T)
+
 theorem isKreinNormal_def (T : H →L[ℂ] H) :
     IsKreinNormal T = ((kreinAdjoint T).comp T = T.comp (kreinAdjoint T)) := by rfl
+
 @[simp, grind =] theorem isKreinNormal_iff {T : H →L[ℂ] H} :
     IsKreinNormal T ↔ (kreinAdjoint T).comp T = T.comp (kreinAdjoint T) := by rfl
+
 theorem IsKreinNormal.comp_eq {T : H →L[ℂ] H} (hT : IsKreinNormal T) :
     (kreinAdjoint T).comp T = T.comp (kreinAdjoint T) := hT
+
 theorem IsKreinSelfAdjoint.isKreinNormal {T : H →L[ℂ] H} (hT : IsKreinSelfAdjoint T) :
     IsKreinNormal T := by rw [isKreinNormal_iff, hT.kreinAdjoint_eq]
+
 theorem IsKreinNormal.kreinAdjoint {T : H →L[ℂ] H} (hT : IsKreinNormal T) :
     IsKreinNormal (kreinAdjoint T) := by
   rw [isKreinNormal_iff, kreinAdjoint_kreinAdjoint]; exact hT.comp_eq.symm
@@ -372,12 +396,15 @@ section TopologicalModule
 variable {R : Type*} [Ring R] {E : Type*} [AddCommGroup E] [Module R E] [TopologicalSpace E]
 
 theorem comp_self {P : E →L[R] E} (hP : IsIdempotentElem P) : P.comp P = P := hP
+
 theorem apply_idem {P : E →L[R] E} (hP : IsIdempotentElem P) (x : E) : P (P x) = P x :=
   DFunLike.congr_fun (comp_self hP) x
+
 theorem range_sup_ker {P : E →L[R] E} (hP : IsIdempotentElem P) :
     LinearMap.range P.toLinearMap ⊔ LinearMap.ker P.toLinearMap = ⊤ :=
   codisjoint_iff.mp (LinearMap.IsIdempotentElem.isCompl
     (_root_.ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.mpr hP)).codisjoint
+
 theorem disjoint_range_ker {P : E →L[R] E} (hP : IsIdempotentElem P) :
     Disjoint (LinearMap.range P.toLinearMap) (LinearMap.ker P.toLinearMap) :=
   (LinearMap.IsIdempotentElem.isCompl
@@ -414,11 +441,13 @@ variable [IsTopologicalAddGroup E]
 
 theorem one_sub {P : E →L[R] E} (hP : IsIdempotentElem P) :
     IsIdempotentElem (_root_.ContinuousLinearMap.id R E - P) := _root_.IsIdempotentElem.one_sub hP
+
 theorem range_eq_ker_id_sub {P : E →L[R] E} (hP : IsIdempotentElem P) :
     LinearMap.range P.toLinearMap =
       LinearMap.ker ((_root_.ContinuousLinearMap.id R E - P).toLinearMap) :=
   LinearMap.IsIdempotentElem.range_eq_ker
     (_root_.ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.mpr hP)
+
 theorem ker_eq_range_id_sub {P : E →L[R] E} (hP : IsIdempotentElem P) :
     LinearMap.ker P.toLinearMap =
       LinearMap.range ((_root_.ContinuousLinearMap.id R E - P).toLinearMap) :=
@@ -449,19 +478,26 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 
 /-- A **Kreĭn projection** is an idempotent Kreĭn self-adjoint operator `P : H →L[ℂ] H`. -/
 def IsKreinProj (P : H →L[ℂ] H) : Prop := IsIdempotentElem P ∧ IsKreinSelfAdjoint P
+
 theorem isKreinProj_def (P : H →L[ℂ] H) :
     IsKreinProj P = (IsIdempotentElem P ∧ IsKreinSelfAdjoint P) := by rfl
+
 @[grind =] theorem isKreinProj_iff {P : H →L[ℂ] H} :
     IsKreinProj P ↔ IsIdempotentElem P ∧ IsKreinSelfAdjoint P := by rfl
+
 @[simp] theorem isKreinProj_iff_kreinAdjoint {P : H →L[ℂ] H} :
     IsKreinProj P ↔ IsIdempotentElem P ∧ kreinAdjoint P = P := by rfl
+
 theorem IsKreinProj.isIdempotentElem {P : H →L[ℂ] H} (hP : IsKreinProj P) :
     IsIdempotentElem P := hP.1
+
 theorem IsKreinProj.isKreinSelfAdjoint {P : H →L[ℂ] H} (hP : IsKreinProj P) :
     IsKreinSelfAdjoint P := hP.2
+
 theorem IsKreinProj.one_sub {P : H →L[ℂ] H} (hP : IsKreinProj P) : IsKreinProj (1 - P) :=
   ⟨_root_.IsIdempotentElem.one_sub hP.1, by
     rw [isKreinSelfAdjoint_iff, kreinAdjoint_sub, kreinAdjoint_one, hP.2.kreinAdjoint_eq]⟩
+
 theorem IsKreinProj.id_sub {P : H →L[ℂ] H} (hP : IsKreinProj P) :
     IsKreinProj (_root_.ContinuousLinearMap.id ℂ H - P) := hP.one_sub
 
@@ -475,19 +511,26 @@ theorem IsKreinProj.range_le_iff_comp_eq_left {P₁ P₂ : H →L[ℂ] H}
 
 /-- A **Kreĭn-normal projection** is an idempotent Kreĭn-normal operator `Q : H →L[ℂ] H`. -/
 def IsKreinNormalProj (Q : H →L[ℂ] H) : Prop := IsIdempotentElem Q ∧ IsKreinNormal Q
+
 theorem isKreinNormalProj_def (Q : H →L[ℂ] H) :
     IsKreinNormalProj Q = (IsIdempotentElem Q ∧ IsKreinNormal Q) := by rfl
+
 @[grind =] theorem isKreinNormalProj_iff {Q : H →L[ℂ] H} :
     IsKreinNormalProj Q ↔ IsIdempotentElem Q ∧ IsKreinNormal Q := by rfl
+
 @[simp] theorem isKreinNormalProj_iff_kreinAdjoint {Q : H →L[ℂ] H} :
     IsKreinNormalProj Q ↔
       IsIdempotentElem Q ∧ (kreinAdjoint Q).comp Q = Q.comp (kreinAdjoint Q) := by rfl
+
 theorem IsKreinNormalProj.isIdempotentElem {Q : H →L[ℂ] H} (hQ : IsKreinNormalProj Q) :
     IsIdempotentElem Q := hQ.1
+
 theorem IsKreinNormalProj.isKreinNormal {Q : H →L[ℂ] H} (hQ : IsKreinNormalProj Q) :
     IsKreinNormal Q := hQ.2
+
 theorem IsKreinProj.isKreinNormalProj {P : H →L[ℂ] H} (hP : IsKreinProj P) :
     IsKreinNormalProj P := ⟨hP.1, hP.2.isKreinNormal⟩
+
 theorem IsKreinNormalProj.kreinAdjoint {Q : H →L[ℂ] H} (hQ : IsKreinNormalProj Q) :
     IsKreinNormalProj (ContinuousLinearMap.kreinAdjoint Q) :=
   ⟨IsIdempotentElem.kreinAdjoint hQ.1, hQ.2.kreinAdjoint⟩
@@ -591,39 +634,51 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 `x ∈ M₁` and `y ∈ M₂`. -/
 def AreKreinOrthogonal (M₁ M₂ : _root_.Submodule ℂ H) : Prop :=
   ∀ x ∈ M₁, ∀ y ∈ M₂, kreinInner x y = 0
+
 theorem areKreinOrthogonal_def (M₁ M₂ : _root_.Submodule ℂ H) :
     AreKreinOrthogonal M₁ M₂ = (∀ x ∈ M₁, ∀ y ∈ M₂, kreinInner x y = 0) := by rfl
+
 @[grind =] theorem areKreinOrthogonal_iff {M₁ M₂ : _root_.Submodule ℂ H} :
     AreKreinOrthogonal M₁ M₂ ↔ ∀ x ∈ M₁, ∀ y ∈ M₂, kreinInner x y = 0 := by rfl
+
 theorem AreKreinOrthogonal.symm {M₁ M₂ : _root_.Submodule ℂ H} (h : AreKreinOrthogonal M₁ M₂) :
     AreKreinOrthogonal M₂ M₁ := fun y hy x hx ↦ by
   rw [← kreinInner_conj_symm, h x hx y hy, map_zero]
+
 theorem areKreinOrthogonal_comm {M₁ M₂ : _root_.Submodule ℂ H} :
     AreKreinOrthogonal M₁ M₂ ↔ AreKreinOrthogonal M₂ M₁ :=
   ⟨AreKreinOrthogonal.symm, AreKreinOrthogonal.symm⟩
+
 theorem AreKreinOrthogonal.mono {M₁ M₂ N₁ N₂ : _root_.Submodule ℂ H}
     (h₁ : N₁ ≤ M₁) (h₂ : N₂ ≤ M₂) (h : AreKreinOrthogonal M₁ M₂) :
     AreKreinOrthogonal N₁ N₂ := fun x hx y hy ↦ h x (h₁ hx) y (h₂ hy)
+
 theorem AreKreinOrthogonal.mono_left {M₁ M₂ N₁ : _root_.Submodule ℂ H}
     (h₁ : N₁ ≤ M₁) (h : AreKreinOrthogonal M₁ M₂) : AreKreinOrthogonal N₁ M₂ := h.mono h₁ le_rfl
+
 theorem AreKreinOrthogonal.mono_right {M₁ M₂ N₂ : _root_.Submodule ℂ H}
     (h₂ : N₂ ≤ M₂) (h : AreKreinOrthogonal M₁ M₂) : AreKreinOrthogonal M₁ N₂ := h.mono le_rfl h₂
+
 theorem AreKreinOrthogonal.sup_left {M₁ M₂ N : _root_.Submodule ℂ H}
     (h₁ : AreKreinOrthogonal M₁ N) (h₂ : AreKreinOrthogonal M₂ N) :
     AreKreinOrthogonal (M₁ ⊔ M₂) N := fun x hx y hy ↦ by
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := _root_.Submodule.mem_sup.mp hx
   rw [kreinInner_add_left, h₁ x₁ hx₁ y hy, h₂ x₂ hx₂ y hy, add_zero]
+
 theorem AreKreinOrthogonal.sup_right {M N₁ N₂ : _root_.Submodule ℂ H}
     (h₁ : AreKreinOrthogonal M N₁) (h₂ : AreKreinOrthogonal M N₂) :
     AreKreinOrthogonal M (N₁ ⊔ N₂) := (h₁.symm.sup_left h₂.symm).symm
+
 theorem AreKreinOrthogonal.topologicalClosure_left {M₁ M₂ : _root_.Submodule ℂ H}
     (h : AreKreinOrthogonal M₁ M₂) : AreKreinOrthogonal M₁.topologicalClosure M₂ :=
   fun _ hx y hy ↦ closure_minimal (fun z hz ↦ h z hz y hy)
     (isClosed_eq (continuous_kreinInner.comp (continuous_id.prodMk continuous_const))
       continuous_const) hx
+
 theorem AreKreinOrthogonal.topologicalClosure_right {M₁ M₂ : _root_.Submodule ℂ H}
     (h : AreKreinOrthogonal M₁ M₂) : AreKreinOrthogonal M₁ M₂.topologicalClosure :=
   (h.symm.topologicalClosure_left).symm
+
 theorem AreKreinOrthogonal.topologicalClosure {M₁ M₂ : _root_.Submodule ℂ H}
     (h : AreKreinOrthogonal M₁ M₂) :
     AreKreinOrthogonal M₁.topologicalClosure M₂.topologicalClosure :=
@@ -650,8 +705,10 @@ def kreinOrthogonal (M : _root_.Submodule ℂ H) : _root_.Submodule ℂ H where
 
 theorem kreinOrthogonal_def (M : _root_.Submodule ℂ H) :
     (kreinOrthogonal M : Set H) = {x : H | ∀ y ∈ M, kreinInner y x = 0} := by rfl
+
 @[grind =] theorem mem_kreinOrthogonal_iff {M : _root_.Submodule ℂ H} {x : H} :
     x ∈ kreinOrthogonal M ↔ ∀ y ∈ M, kreinInner y x = 0 := by rfl
+
 theorem mem_kreinOrthogonal_iff' {M : _root_.Submodule ℂ H} {x : H} :
     x ∈ kreinOrthogonal M ↔ ∀ y ∈ M, kreinInner x y = 0 :=
   ⟨fun hx y hy ↦ by rw [← kreinInner_conj_symm, hx y hy, map_zero],
@@ -670,12 +727,15 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 theorem areKreinOrthogonal_iff_le_kreinOrthogonal {M₁ M₂ : _root_.Submodule ℂ H} :
     AreKreinOrthogonal M₁ M₂ ↔ M₂ ≤ Submodule.kreinOrthogonal M₁ :=
   ⟨fun h y hy x hx ↦ h x hx y hy, fun h x hx _ hy ↦ h hy x hx⟩
+
 theorem areKreinOrthogonal_iff_le_kreinOrthogonal_left {M₁ M₂ : _root_.Submodule ℂ H} :
     AreKreinOrthogonal M₁ M₂ ↔ M₁ ≤ Submodule.kreinOrthogonal M₂ :=
   areKreinOrthogonal_comm.trans areKreinOrthogonal_iff_le_kreinOrthogonal
+
 theorem areKreinOrthogonal_kreinOrthogonal_right (M : _root_.Submodule ℂ H) :
     AreKreinOrthogonal M (Submodule.kreinOrthogonal M) :=
   areKreinOrthogonal_iff_le_kreinOrthogonal.mpr le_rfl
+
 theorem areKreinOrthogonal_kreinOrthogonal_left (M : _root_.Submodule ℂ H) :
     AreKreinOrthogonal (Submodule.kreinOrthogonal M) M :=
   (areKreinOrthogonal_kreinOrthogonal_right M).symm
@@ -761,15 +821,18 @@ theorem isClosed_kreinOrthogonal (M : _root_.Submodule ℂ H) :
 @[simp, grind =] theorem kreinOrthogonal_bot :
     kreinOrthogonal (⊥ : _root_.Submodule ℂ H) = ⊤ := by
   ext x; simp [mem_kreinOrthogonal_iff]
+
 @[simp, grind =] theorem kreinOrthogonal_top :
     kreinOrthogonal (⊤ : _root_.Submodule ℂ H) = ⊥ := by
   ext x
   simp only [mem_kreinOrthogonal_iff, _root_.Submodule.mem_top, forall_true_left,
     _root_.Submodule.mem_bot]
   exact ⟨kreinInner_nondegenerate_right, fun hx y ↦ by rw [hx, kreinInner_zero_right]⟩
+
 theorem kreinOrthogonal_antitone :
     Antitone (kreinOrthogonal : _root_.Submodule ℂ H → _root_.Submodule ℂ H) :=
   fun _ _ h _ hx y hy ↦ hx y (h hy)
+
 theorem kreinOrthogonal_le_kreinOrthogonal {M₁ M₂ : _root_.Submodule ℂ H} (h : M₁ ≤ M₂) :
     kreinOrthogonal M₂ ≤ kreinOrthogonal M₁ := kreinOrthogonal_antitone h
 
@@ -858,31 +921,41 @@ theorem kreinOrthogonal_topologicalClosure_inf_kreinOrthogonal (M : _root_.Submo
 
 /-- The **isotropic part** `M ⊓ kreinOrthogonal M` of a subspace `M : _root_.Submodule ℂ H`. -/
 def isotropicPart (M : _root_.Submodule ℂ H) : _root_.Submodule ℂ H := M ⊓ kreinOrthogonal M
+
 theorem isotropicPart_def (M : _root_.Submodule ℂ H) :
     isotropicPart M = M ⊓ kreinOrthogonal M := by rfl
+
 @[grind =] theorem mem_isotropicPart_iff {M : _root_.Submodule ℂ H} {x : H} :
     x ∈ isotropicPart M ↔ x ∈ M ∧ ∀ y ∈ M, kreinInner y x = 0 := by rfl
+
 theorem mem_isotropicPart_iff' {M : _root_.Submodule ℂ H} {x : H} :
     x ∈ isotropicPart M ↔ x ∈ M ∧ ∀ y ∈ M, kreinInner x y = 0 :=
   and_congr_right' mem_kreinOrthogonal_iff'
+
 theorem isNeutral_isotropicPart (M : _root_.Submodule ℂ H) : IsNeutral (isotropicPart M) :=
   isNeutral_iff.mpr fun x hx _ hy ↦
     (mem_isotropicPart_iff.mp hy).2 x (mem_isotropicPart_iff.mp hx).1
+
 theorem le_kreinOrthogonal_iff_isNeutral {M : _root_.Submodule ℂ H} :
     M ≤ kreinOrthogonal M ↔ IsNeutral M := by
   rw [← areKreinOrthogonal_iff_le_kreinOrthogonal, areKreinOrthogonal_iff, isNeutral_iff]
+
 theorem isotropicPart_eq_self_iff_isNeutral {M : _root_.Submodule ℂ H} :
     isotropicPart M = M ↔ IsNeutral M := by
   rw [isotropicPart_def, inf_eq_left, le_kreinOrthogonal_iff_isNeutral]
+
 theorem isClosed_isotropicPart_of_isClosed {M : _root_.Submodule ℂ H}
     (hM : IsClosed (M : Set H)) :
     IsClosed (isotropicPart M : Set H) := hM.inter (isClosed_kreinOrthogonal M)
+
 theorem isotropicPart_kreinOrthogonal_of_isClosed {M : _root_.Submodule ℂ H}
     (hM : IsClosed (M : Set H)) : isotropicPart (kreinOrthogonal M) = isotropicPart M := by
   rw [isotropicPart_def, isotropicPart_def, kreinOrthogonal_kreinOrthogonal_eq_self hM, inf_comm]
+
 @[simp, grind =] theorem isotropicPart_bot :
     isotropicPart (⊥ : _root_.Submodule ℂ H) = ⊥ := by
   rw [isotropicPart_def, bot_inf_eq]
+
 @[simp, grind =] theorem isotropicPart_top :
     isotropicPart (⊤ : _root_.Submodule ℂ H) = ⊥ := by
   rw [isotropicPart_def, kreinOrthogonal_top, inf_bot_eq]
@@ -953,26 +1026,34 @@ variable {H : Type u} [AddCommGroup H] [Module ℂ H] [TopologicalSpace H] [Krei
 /-- A subspace `M : _root_.Submodule ℂ H` is **nondegenerate** in `H` if
 `Submodule.isotropicPart M = ⊥`. -/
 def IsNondegenerate (M : _root_.Submodule ℂ H) : Prop := Submodule.isotropicPart M = ⊥
+
 theorem isNondegenerate_def (M : _root_.Submodule ℂ H) :
     IsNondegenerate M = (Submodule.isotropicPart M = ⊥) := by rfl
+
 @[simp, grind =] theorem isNondegenerate_iff {M : _root_.Submodule ℂ H} :
     IsNondegenerate M ↔ Submodule.isotropicPart M = ⊥ := by rfl
+
 theorem disjoint_kreinOrthogonal_iff_isNondegenerate {M : _root_.Submodule ℂ H} :
     Disjoint M (Submodule.kreinOrthogonal M) ↔ IsNondegenerate M := by
   rw [disjoint_iff, isNondegenerate_iff, Submodule.isotropicPart_def]
+
 theorem isNondegenerate_iff_forall {M : _root_.Submodule ℂ H} :
     IsNondegenerate M ↔ ∀ x ∈ M, (∀ y ∈ M, kreinInner x y = 0) → x = 0 := by
   rw [isNondegenerate_iff, _root_.Submodule.eq_bot_iff]
   refine ⟨fun h x hx hxy ↦ h x (Submodule.mem_isotropicPart_iff'.mpr ⟨hx, hxy⟩),
     fun h x hx ↦ ?_⟩
   obtain ⟨hxM, hxy⟩ := Submodule.mem_isotropicPart_iff'.mp hx; exact h x hxM hxy
+
 theorem isNondegenerate_bot : IsNondegenerate (⊥ : _root_.Submodule ℂ H) := by simp
+
 theorem isNondegenerate_top : IsNondegenerate (⊤ : _root_.Submodule ℂ H) := by simp
+
 theorem IsStrictlyPositiveSubspace.isNondegenerate {M : _root_.Submodule ℂ H}
     (hM : IsStrictlyPositiveSubspace M) : IsNondegenerate M :=
   isNondegenerate_iff_forall.mpr fun x hx h0 ↦ by
     by_contra hx0; have hpos := isStrictlyPositiveSubspace_iff.mp hM x hx hx0
     rw [h0 x hx, Complex.zero_re] at hpos; exact lt_irrefl 0 hpos
+
 theorem IsStrictlyNegativeSubspace.isNondegenerate {M : _root_.Submodule ℂ H}
     (hM : IsStrictlyNegativeSubspace M) : IsNondegenerate M :=
   isNondegenerate_iff_forall.mpr fun x hx h0 ↦ by
@@ -1181,12 +1262,16 @@ private noncomputable def mat2CLM (a b c d : ℂ) :
   let snd := WithLp.sndL 2 ℂ ℂ ℂ
   (WithLp.prodContinuousLinearEquiv 2 ℂ ℂ ℂ).symm.toContinuousLinearMap.comp
     ((a • fst + b • snd).prod (c • fst + d • snd))
+
 private lemma mat2CLM_fst (a b c d : ℂ) (x : WithLp 2 (ℂ × ℂ)) :
     (mat2CLM a b c d x).fst = a * x.fst + b * x.snd := rfl
+
 private lemma mat2CLM_snd (a b c d : ℂ) (x : WithLp 2 (ℂ × ℂ)) :
     (mat2CLM a b c d x).snd = c * x.fst + d * x.snd := rfl
+
 private lemma withLp2_ext {x y : WithLp 2 (ℂ × ℂ)} (h1 : x.fst = y.fst) (h2 : x.snd = y.snd) :
     x = y := WithLp.ofLp_injective 2 (Prod.ext h1 h2)
+
 private lemma complex_inner_eq (z w : ℂ) : ⟪z, w⟫_ℂ = w * starRingEnd ℂ z := rfl
 
 /-- On `WithLp 2 (ℂ × ℂ)` (`KreinSpace.ofProd ℂ ℂ`), there exists an oblique Kreĭn projection

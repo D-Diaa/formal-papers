@@ -59,6 +59,7 @@ private lemma aestronglyMeasurable_of_sdiff_finset {F : Type*} [NormedAddCommGro
     hcont.aestronglyMeasurable (measurableSet_Icc.diff S.measurableSet)
   rwa [Measure.restrict_congr_set (sdiff_null_ae_eq_self (S.finite_toSet.measure_zero volume))]
     at hm
+
 private lemma lt_of_forall_lt_of_le_on_Icc {u : ℝ → ℝ} {t₀ T r : ℝ}
     (hcont : ContinuousOn u (Icc t₀ T)) (hu₀ : u t₀ < r)
     (htrap : ∀ ts ∈ Icc t₀ T, (∀ t ∈ Icc t₀ ts, u t ≤ r) → u ts < r) :
@@ -90,11 +91,13 @@ def IsPiecewiseContinuousInTime (f : ℝ → E → E) (D : Set E) : Prop :=
   ∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ, ∀ x ∈ D, ContinuousOn (fun t ↦ f t x) (Icc a b \ S) ∧
     (∀ s ∈ Ico a b, ∃ y : E, Tendsto (fun t ↦ f t x) (𝓝[>] s) (𝓝 y)) ∧
     (∀ s ∈ Ioc a b, ∃ y : E, Tendsto (fun t ↦ f t x) (𝓝[<] s) (𝓝 y))
+
 theorem isPiecewiseContinuousInTime_def (f : ℝ → E → E) (D : Set E) :
     IsPiecewiseContinuousInTime f D = (∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ, ∀ x ∈ D,
       ContinuousOn (fun t ↦ f t x) (Icc a b \ S) ∧
       (∀ s ∈ Ico a b, ∃ y : E, Tendsto (fun t ↦ f t x) (𝓝[>] s) (𝓝 y)) ∧
       (∀ s ∈ Ioc a b, ∃ y : E, Tendsto (fun t ↦ f t x) (𝓝[<] s) (𝓝 y))) := by rfl
+
 @[simp, grind =] theorem isPiecewiseContinuousInTime_iff {f : ℝ → E → E} {D : Set E} :
     IsPiecewiseContinuousInTime f D ↔ ∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ, ∀ x ∈ D,
       ContinuousOn (fun t ↦ f t x) (Icc a b \ S) ∧
@@ -105,6 +108,7 @@ theorem isPiecewiseContinuousInTime_def (f : ℝ → E → E) (D : Set E) :
 theorem IsPiecewiseContinuousInTime.mono {f : ℝ → E → E} {D₁ D₂ : Set E}
     (hf : IsPiecewiseContinuousInTime f D₂) (hD : D₁ ⊆ D₂) : IsPiecewiseContinuousInTime f D₁ :=
   fun a b ha hab ↦ let ⟨S, hS⟩ := hf a b ha hab; ⟨S, fun x hx ↦ hS x (hD hx)⟩
+
 /-- Joint continuity on `[0, ∞) × D` implies `ODE.IsPiecewiseContinuousInTime` (with `S = ∅`). -/
 theorem IsPiecewiseContinuousInTime.of_continuousOn {f : ℝ → E → E} {D : Set E}
     (hf : ContinuousOn (Function.uncurry f) (Ici 0 ×ˢ D)) :
@@ -116,6 +120,7 @@ theorem IsPiecewiseContinuousInTime.of_continuousOn {f : ℝ → E → E} {D : S
       (mem_of_superset (Ioo_mem_nhdsGT hs.2) fun t ht ↦ ⟨hs.1.trans ht.1.le, ht.2.le⟩))⟩,
     fun s hs ↦ ⟨f s x, (hcont s ⟨hs.1.le, hs.2⟩).mono_left (nhdsWithin_le_iff.mpr
       (mem_of_superset (Ioo_mem_nhdsLT hs.1) fun t ht ↦ ⟨ht.1.le, ht.2.le.trans hs.2⟩))⟩⟩⟩
+
 /-- Sum closure of `ODE.IsPiecewiseContinuousInTime`. -/
 theorem IsPiecewiseContinuousInTime.add {f g : ℝ → E → E} {D : Set E}
     (hf : IsPiecewiseContinuousInTime f D) (hg : IsPiecewiseContinuousInTime g D) :
@@ -127,6 +132,7 @@ theorem IsPiecewiseContinuousInTime.add {f g : ℝ → E → E} {D : Set E}
     (hc₂.mono (sdiff_subset_sdiff_right (Finset.coe_subset.mpr Finset.subset_union_right))),
     fun s hs ↦ let ⟨y₁, hy₁⟩ := hr₁ s hs; let ⟨y₂, hy₂⟩ := hr₂ s hs; ⟨y₁ + y₂, hy₁.add hy₂⟩,
     fun s hs ↦ let ⟨y₁, hy₁⟩ := hl₁ s hs; let ⟨y₂, hy₂⟩ := hl₂ s hs; ⟨y₁ + y₂, hy₁.add hy₂⟩⟩
+
 /-- Negation closure of `ODE.IsPiecewiseContinuousInTime`. -/
 theorem IsPiecewiseContinuousInTime.neg {f : ℝ → E → E} {D : Set E}
     (hf : IsPiecewiseContinuousInTime f D) :
@@ -134,6 +140,7 @@ theorem IsPiecewiseContinuousInTime.neg {f : ℝ → E → E} {D : Set E}
   let ⟨S, hS⟩ := hf a b ha hab; ⟨S, fun x hx ↦ let ⟨hc, hr, hl⟩ := hS x hx
     ⟨hc.neg, fun s hs ↦ let ⟨y, hy⟩ := hr s hs; ⟨-y, hy.neg⟩,
       fun s hs ↦ let ⟨y, hy⟩ := hl s hs; ⟨-y, hy.neg⟩⟩⟩
+
 private lemma integrableOn_of_piecewiseContinuous {g : ℝ → E} {a b : ℝ} {S : Finset ℝ}
     (hab : a ≤ b) (hcont : ContinuousOn g (Icc a b \ S))
     (hr : ∀ s ∈ Ico a b, ∃ y : E, Tendsto g (𝓝[>] s) (𝓝 y))
@@ -168,19 +175,23 @@ private lemma integrableOn_of_piecewiseContinuous {g : ℝ → E} {a b : ℝ} {S
   filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
   obtain ⟨s, hsF, hts⟩ := mem_iUnion₂.mp (hF ht)
   exact (hM s t ⟨ht, hts⟩).trans ((le_max_left (M s) 0).trans (Finset.le_sup' gBnd hsF))
+
 /-- A scalar signal `s : ℝ → ℝ` is **piecewise continuous** on `[0, ∞)` if on every
 `[a, b] ⊆ [0, ∞)` it is continuous off a finite set and admits finite one-sided limits. -/
 def IsPiecewiseContinuousScalar (s : ℝ → ℝ) : Prop :=
   ∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ, ContinuousOn s (Icc a b \ S) ∧
     (∀ r ∈ Ico a b, ∃ y, Tendsto s (𝓝[>] r) (𝓝 y)) ∧ (∀ r ∈ Ioc a b, ∃ y, Tendsto s (𝓝[<] r) (𝓝 y))
+
 theorem isPiecewiseContinuousScalar_def (s : ℝ → ℝ) :
     IsPiecewiseContinuousScalar s = (∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ,
       ContinuousOn s (Icc a b \ S) ∧ (∀ r ∈ Ico a b, ∃ y, Tendsto s (𝓝[>] r) (𝓝 y)) ∧
       (∀ r ∈ Ioc a b, ∃ y, Tendsto s (𝓝[<] r) (𝓝 y))) := by rfl
+
 @[simp, grind =] theorem isPiecewiseContinuousScalar_iff {s : ℝ → ℝ} :
     IsPiecewiseContinuousScalar s ↔ ∀ a b, 0 ≤ a → a ≤ b → ∃ S : Finset ℝ,
       ContinuousOn s (Icc a b \ S) ∧ (∀ r ∈ Ico a b, ∃ y, Tendsto s (𝓝[>] r) (𝓝 y)) ∧
       (∀ r ∈ Ioc a b, ∃ y, Tendsto s (𝓝[<] r) (𝓝 y)) := by rfl
+
 /-- Scalar-modulation constructor for `ODE.IsPiecewiseContinuousInTime`. -/
 theorem IsPiecewiseContinuousScalar.smul_state [NormedSpace ℝ E] {s : ℝ → ℝ}
     (hs : IsPiecewiseContinuousScalar s) (g : E → E) (D : Set E) :
@@ -188,10 +199,12 @@ theorem IsPiecewiseContinuousScalar.smul_state [NormedSpace ℝ E] {s : ℝ → 
   let ⟨S, hc, hr, hl⟩ := hs a b ha hab; ⟨S, fun x _ ↦ ⟨hc.smul continuousOn_const,
     fun r hrm ↦ let ⟨y, hy⟩ := hr r hrm; ⟨y • g x, hy.smul_const (g x)⟩,
     fun r hrm ↦ let ⟨y, hy⟩ := hl r hrm; ⟨y • g x, hy.smul_const (g x)⟩⟩⟩
+
 private lemma floor_mul_eq_of_mem_Ioo_div {c u : ℝ} (hc : 0 < c) (k : ℤ)
     (hu : u ∈ Ioo ((k : ℝ) / c) (((k : ℝ) + 1) / c)) : Int.floor (c * u) = k :=
   Int.floor_eq_iff.mpr ⟨by linarith [(div_lt_iff₀ hc).mp hu.1, mul_comm u c],
     by linarith [(lt_div_iff₀ hc).mp hu.2, mul_comm u c]⟩
+
 /-- Square-wave parity step function `t ↦ if ⌊c * t⌋ % 2 = 0 then 1 else -1` (`c > 0`) is piecewise
 continuous on `[0, ∞)` with jump set `(Finset.Icc ⌊c * a⌋ ⌈c * b⌉).image (fun k : ℤ ↦ k / c)`. -/
 theorem isPiecewiseContinuousScalar_floor_parity {c : ℝ} (hc : 0 < c) :
@@ -239,9 +252,11 @@ variable {E : Type*} [NormedAddCommGroup E]
 for all `t ∈ [0, b]`. -/
 def IsLocallyLipschitzInState (f : ℝ → E → E) (D : Set E) : Prop :=
   ∀ b ≥ 0, ∀ x ∈ D, ∃ r > 0, ∃ K : ℝ≥0, ∀ t ∈ Icc 0 b, LipschitzOnWith K (f t) (ball x r ∩ D)
+
 theorem isLocallyLipschitzInState_def (f : ℝ → E → E) (D : Set E) :
     IsLocallyLipschitzInState f D = (∀ b ≥ 0, ∀ x ∈ D, ∃ r > 0, ∃ K : ℝ≥0,
       ∀ t ∈ Icc 0 b, LipschitzOnWith K (f t) (ball x r ∩ D)) := by rfl
+
 @[simp, grind =] theorem isLocallyLipschitzInState_iff {f : ℝ → E → E} {D : Set E} :
     IsLocallyLipschitzInState f D ↔ ∀ b ≥ 0, ∀ x ∈ D, ∃ r > 0, ∃ K : ℝ≥0,
       ∀ t ∈ Icc 0 b, LipschitzOnWith K (f t) (ball x r ∩ D) := by rfl
@@ -251,6 +266,7 @@ theorem IsLocallyLipschitzInState.mono {f : ℝ → E → E} {D₁ D₂ : Set E}
     (hf : IsLocallyLipschitzInState f D₂) (hD : D₁ ⊆ D₂) : IsLocallyLipschitzInState f D₁ :=
   fun b hb x hx ↦ let ⟨r, hr, K, hK⟩ := hf b hb x (hD hx)
     ⟨r, hr, K, fun t ht ↦ (hK t ht).mono (inter_subset_inter_right _ hD)⟩
+
 /-- Sum closure of `ODE.IsLocallyLipschitzInState`. -/
 theorem IsLocallyLipschitzInState.add {f g : ℝ → E → E} {D : Set E}
     (hf : IsLocallyLipschitzInState f D) (hg : IsLocallyLipschitzInState g D) :
@@ -259,6 +275,7 @@ theorem IsLocallyLipschitzInState.add {f g : ℝ → E → E} {D : Set E}
   ⟨min r₁ r₂, lt_min hr₁ hr₂, K₁ + K₂, fun t ht ↦
     ((hK₁ t ht).mono (inter_subset_inter_left _ (ball_subset_ball (min_le_left _ _)))).add
       ((hK₂ t ht).mono (inter_subset_inter_left _ (ball_subset_ball (min_le_right _ _))))⟩
+
 /-- Negation closure of `ODE.IsLocallyLipschitzInState`. -/
 theorem IsLocallyLipschitzInState.neg {f : ℝ → E → E} {D : Set E}
     (hf : IsLocallyLipschitzInState f D) :
@@ -383,48 +400,63 @@ def IsNonautLocalSol (f : ℝ → E → E) (D : Set E) (t₀ t₁ : ℝ) (x₀ :
   0 ≤ t₀ ∧ t₀ ≤ t₁ ∧ ContinuousOn x (Icc t₀ t₁) ∧ x t₀ = x₀ ∧ (∀ t ∈ Icc t₀ t₁, x t ∈ D) ∧
     ∀ t ∈ Icc t₀ t₁, IntervalIntegrable (fun τ ↦ f τ (x τ)) volume t₀ t ∧
       x t = x₀ + ∫ τ in t₀..t, f τ (x τ)
+
 theorem isNonautLocalSol_def (f : ℝ → E → E) (D : Set E) (t₀ t₁ : ℝ) (x₀ : E) (x : ℝ → E) :
     IsNonautLocalSol f D t₀ t₁ x₀ x = (0 ≤ t₀ ∧ t₀ ≤ t₁ ∧ ContinuousOn x (Icc t₀ t₁) ∧
       x t₀ = x₀ ∧ (∀ t ∈ Icc t₀ t₁, x t ∈ D) ∧ ∀ t ∈ Icc t₀ t₁,
         IntervalIntegrable (fun τ ↦ f τ (x τ)) volume t₀ t ∧
           x t = x₀ + ∫ τ in t₀..t, f τ (x τ)) := by rfl
+
 @[simp, grind =] theorem isNonautLocalSol_iff {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E}
     {x : ℝ → E} : IsNonautLocalSol f D t₀ t₁ x₀ x ↔ 0 ≤ t₀ ∧ t₀ ≤ t₁ ∧
       ContinuousOn x (Icc t₀ t₁) ∧ x t₀ = x₀ ∧ (∀ t ∈ Icc t₀ t₁, x t ∈ D) ∧ ∀ t ∈ Icc t₀ t₁,
         IntervalIntegrable (fun τ ↦ f τ (x τ)) volume t₀ t ∧
           x t = x₀ + ∫ τ in t₀..t, f τ (x τ) := by rfl
+
 theorem IsNonautLocalSol.nonneg_t₀ {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) : 0 ≤ t₀ := hx.1
+
 theorem IsNonautLocalSol.le_t₁ {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) : t₀ ≤ t₁ := hx.2.1
+
 theorem IsNonautLocalSol.continuousOn {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) : ContinuousOn x (Icc t₀ t₁) := hx.2.2.1
+
 theorem IsNonautLocalSol.init_eq {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) : x t₀ = x₀ := hx.2.2.2.1
+
 theorem IsNonautLocalSol.mem_domain {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) {t : ℝ} (ht : t ∈ Icc t₀ t₁) : x t ∈ D :=
   hx.2.2.2.2.1 t ht
+
 theorem IsNonautLocalSol.intervalIntegrable {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E}
     {x : ℝ → E} (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) {t : ℝ} (ht : t ∈ Icc t₀ t₁) :
     IntervalIntegrable (fun τ ↦ f τ (x τ)) volume t₀ t := (hx.2.2.2.2.2 t ht).1
+
 theorem IsNonautLocalSol.eq_add_integral {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E}
     {x : ℝ → E} (hx : IsNonautLocalSol f D t₀ t₁ x₀ x) {t : ℝ} (ht : t ∈ Icc t₀ t₁) :
     x t = x₀ + ∫ τ in t₀..t, f τ (x τ) := (hx.2.2.2.2.2 t ht).2
+
 /-- A curve `x : ℝ → E` is a **global forward Carathéodory–integral solution** on `[t₀, ∞)` inside
 `D : Set E` from `x₀`. -/
 def IsNonautGlobalSol (f : ℝ → E → E) (D : Set E) (t₀ : ℝ) (x₀ : E) (x : ℝ → E) : Prop :=
   0 ≤ t₀ ∧ ∀ t₁ ≥ t₀, IsNonautLocalSol f D t₀ t₁ x₀ x
+
 theorem isNonautGlobalSol_def (f : ℝ → E → E) (D : Set E) (t₀ : ℝ) (x₀ : E) (x : ℝ → E) :
     IsNonautGlobalSol f D t₀ x₀ x = (0 ≤ t₀ ∧ ∀ t₁ ≥ t₀, IsNonautLocalSol f D t₀ t₁ x₀ x) := by
   rfl
+
 @[simp, grind =] theorem isNonautGlobalSol_iff {f : ℝ → E → E} {D : Set E} {t₀ : ℝ} {x₀ : E}
     {x : ℝ → E} :
     IsNonautGlobalSol f D t₀ x₀ x ↔ 0 ≤ t₀ ∧ ∀ t₁ ≥ t₀, IsNonautLocalSol f D t₀ t₁ x₀ x := by rfl
+
 theorem IsNonautGlobalSol.nonneg_t₀ {f : ℝ → E → E} {D : Set E} {t₀ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautGlobalSol f D t₀ x₀ x) : 0 ≤ t₀ := hx.1
+
 theorem IsNonautGlobalSol.localSol {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautGlobalSol f D t₀ x₀ x) (ht₁ : t₀ ≤ t₁) : IsNonautLocalSol f D t₀ t₁ x₀ x :=
   hx.2 t₁ ht₁
+
 /-- Equilibrium local solution `x ≡ 0` on `[t₀, t₁]`. -/
 theorem isNonautLocalSol_zero {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ}
     (ht₀ : 0 ≤ t₀) (ht₁ : t₀ ≤ t₁) (h0D : (0 : E) ∈ D) (hf0 : ∀ t ∈ Icc t₀ t₁, f t 0 = 0) :
@@ -434,15 +466,18 @@ theorem isNonautLocalSol_zero {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ
     uIcc_of_le ht.1 ▸ fun τ hτ ↦ hf0 τ ⟨hτ.1, hτ.2.trans ht.2⟩
   exact ⟨(intervalIntegrable_const (c := (0 : E))).congr (hcongr.symm.mono uIoc_subset_uIcc), by
     rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_zero, add_zero]⟩
+
 /-- Equilibrium global solution `x ≡ 0` on `[t₀, ∞)`. -/
 theorem isNonautGlobalSol_zero {f : ℝ → E → E} {D : Set E} {t₀ : ℝ}
     (ht₀ : 0 ≤ t₀) (h0D : (0 : E) ∈ D) (hf0 : ∀ t ≥ t₀, f t 0 = 0) :
     IsNonautGlobalSol f D t₀ 0 (fun _ ↦ 0) :=
   ⟨ht₀, fun _ ht₁ ↦ isNonautLocalSol_zero ht₀ ht₁ h0D fun t ht ↦ hf0 t ht.1⟩
+
 /-- Domain monotonicity of `ODE.IsNonautLocalSol`. -/
 theorem IsNonautLocalSol.mono {f : ℝ → E → E} {D₁ D₂ : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautLocalSol f D₁ t₀ t₁ x₀ x) (hD : D₁ ⊆ D₂) : IsNonautLocalSol f D₂ t₀ t₁ x₀ x :=
   ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, fun t ht ↦ hD (hx.2.2.2.2.1 t ht), hx.2.2.2.2.2⟩
+
 /-- Domain monotonicity of `ODE.IsNonautGlobalSol`. -/
 theorem IsNonautGlobalSol.mono {f : ℝ → E → E} {D₁ D₂ : Set E} {t₀ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautGlobalSol f D₁ t₀ x₀ x) (hD : D₁ ⊆ D₂) : IsNonautGlobalSol f D₂ t₀ x₀ x :=
@@ -461,6 +496,7 @@ theorem IsNonautLocalSol.restrict {f : ℝ → E → E} {D : Set E} {t₀ t₂ s
     (by rw [uIcc_of_le ht.1, uIcc_of_le (hs₁.trans ht.1)]; exact Icc_subset_Icc_left hs₁)
   exact ⟨hint_sub, by rw [heq_t, heq_s₁,
     ← intervalIntegral.integral_add_adjacent_intervals hint_s₁ hint_sub, add_assoc]⟩
+
 /-- Time-restart property for `ODE.IsNonautGlobalSol`. -/
 theorem IsNonautGlobalSol.restart {f : ℝ → E → E} {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E}
     (hx : IsNonautGlobalSol f D t₀ x₀ x) (ht₁ : t₀ ≤ t₁) : IsNonautGlobalSol f D t₁ (x t₁) x :=
@@ -481,6 +517,7 @@ theorem isNonautLocalSol_of_hasDerivWithinAt [CompleteSpace E] {f : ℝ → E �
     (hcont.mono (Icc_subset_Icc_right ht.2))
     (fun s hs ↦ (hderiv s ⟨hs.1.le, hs.2.le.trans ht.2⟩).hasDerivAt
       (Icc_mem_nhds hs.1 (hs.2.trans_le ht.2))) hint_t, hx₀, add_sub_cancel]⟩
+
 /-- Classical-to-Carathéodory bridge (`HasDerivAt` form) on Banach spaces. -/
 theorem isNonautLocalSol_of_hasDerivAt [CompleteSpace E] {f : ℝ → E → E} {D : Set E}
     {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E} (ht₀ : 0 ≤ t₀) (ht₁ : t₀ ≤ t₁) (hx₀ : x t₀ = x₀)
@@ -646,18 +683,24 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- A scalar function `W : E → ℝ` is **positive definite** on `D : Set E` if `W 0 = 0` and
 `0 < W x` for all nonzero `x ∈ D`. -/
 def IsPositiveDefiniteOn (W : E → ℝ) (D : Set E) : Prop := W 0 = 0 ∧ ∀ x ∈ D, x ≠ 0 → 0 < W x
+
 theorem isPositiveDefiniteOn_def (W : E → ℝ) (D : Set E) :
     IsPositiveDefiniteOn W D = (W 0 = 0 ∧ ∀ x ∈ D, x ≠ 0 → 0 < W x) := by rfl
+
 @[simp, grind =] theorem isPositiveDefiniteOn_iff {W : E → ℝ} {D : Set E} :
     IsPositiveDefiniteOn W D ↔ W 0 = 0 ∧ ∀ x ∈ D, x ≠ 0 → 0 < W x := by rfl
+
 theorem IsPositiveDefiniteOn.map_zero {W : E → ℝ} {D : Set E} (hW : IsPositiveDefiniteOn W D) :
     W 0 = 0 := hW.1
+
 theorem IsPositiveDefiniteOn.pos {W : E → ℝ} {D : Set E} (hW : IsPositiveDefiniteOn W D) {x : E}
     (hx : x ∈ D) (hne : x ≠ 0) : 0 < W x := hW.2 x hx hne
+
 /-- Every function positive definite on `D` is nonnegative on `D`. -/
 theorem IsPositiveDefiniteOn.nonneg {W : E → ℝ} {D : Set E} (hW : IsPositiveDefiniteOn W D)
     {x : E} (hx : x ∈ D) : 0 ≤ W x :=
   (eq_or_ne x 0).elim (fun h0 ↦ h0 ▸ hW.1.symm.le) fun hne ↦ (hW.2 x hx hne).le
+
 /-- Domain monotonicity of `ODE.IsPositiveDefiniteOn`. -/
 theorem IsPositiveDefiniteOn.mono {W : E → ℝ} {D₁ D₂ : Set E} (hW : IsPositiveDefiniteOn W D₂)
     (hD : D₁ ⊆ D₂) : IsPositiveDefiniteOn W D₁ := ⟨hW.1, fun x hx ↦ hW.2 x (hD hx)⟩
@@ -685,9 +728,11 @@ variable [NormedSpace ℝ E]
 /-- **Nonautonomous Lyapunov derivative** of `V : ℝ → E → ℝ` along `f : ℝ → E → E`. -/
 noncomputable def lyapunovDeriv (V : ℝ → E → ℝ) (f : ℝ → E → E) (t : ℝ) (x : E) : ℝ :=
   derivWithin (fun s ↦ V s x) (Ici 0) t + (fderiv ℝ (V t) x) (f t x)
+
 theorem lyapunovDeriv_def (V : ℝ → E → ℝ) (f : ℝ → E → E) (t : ℝ) (x : E) :
     lyapunovDeriv V f t x = derivWithin (fun s ↦ V s x) (Ici 0) t + (fderiv ℝ (V t) x) (f t x) := by
   rfl
+
 @[simp] theorem lyapunovDeriv_const_time (W : E → ℝ) (f : ℝ → E → E) (t : ℝ) (x : E) :
     lyapunovDeriv (fun _ ↦ W) f t x = (fderiv ℝ W x) (f t x) := by simp [lyapunovDeriv]
 
@@ -722,6 +767,7 @@ theorem continuousOn_lyapunovDeriv {V : ℝ → E → ℝ} {f : ℝ → E → E}
   exact (isBoundedBilinearMap_apply.continuous.comp_continuousOn
     (hL.prodMk (continuousOn_const.prodMk hf))).congr fun ⟨t, x⟩ ⟨ht, hx⟩ ↦
       lyapunovDeriv_eq_fderivWithin_uncurry hD hV ht hx
+
 private lemma integral_eq_sub_of_hasDerivAt_off_finset {g g' : ℝ → ℝ} (S : Finset ℝ) {a b : ℝ}
     (hab : a ≤ b) (hg : ContinuousOn g (Icc a b)) (hg' : IntervalIntegrable g' volume a b)
     (hd : ∀ t ∈ Ioo a b \ S, HasDerivAt g (g' t) t) : ∫ t in a..b, g' t = g b - g a := by
@@ -742,6 +788,7 @@ private lemma integral_eq_sub_of_hasDerivAt_off_finset {g g' : ℝ → ℝ} (S :
       linarith [intervalIntegral.integral_add_adjacent_intervals hq1 hq2]
     · exact ih hab hg hg' fun t ht ↦
         hd t ⟨ht.1, by simp [show t ≠ s from fun h ↦ hs (h ▸ ht.1), ht.2]⟩
+
 /-- **Piecewise-in-`t` Lyapunov Fundamental Theorem of Calculus** on Banach spaces. -/
 theorem lyapunov_sub_eq_intervalIntegral [CompleteSpace E] {V : ℝ → E → ℝ} {f : ℝ → E → E}
     {D : Set E} {t₀ t₁ : ℝ} {x₀ : E} {x : ℝ → E} (hD : IsOpen D)
@@ -818,11 +865,13 @@ def IsNonautUniformlyStable (f : ℝ → E → E) (D : Set E) : Prop :=
     (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < δ → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧
     ∀ t₀ ≥ 0, ∀ t₁ ≥ t₀, ∀ x₀ ∈ D, ∀ x, IsNonautLocalSol f D t₀ t₁ x₀ x →
       ‖x₀‖ < δ → ∀ t ∈ Icc t₀ t₁, ‖x t‖ < ε
+
 theorem isNonautUniformlyStable_def (f : ℝ → E → E) (D : Set E) :
     IsNonautUniformlyStable f D = (0 ∈ D ∧ (∀ t ≥ 0, f t 0 = 0) ∧ ∀ ε > 0, ∃ δ > 0,
       (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < δ → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧ ∀ t₀ ≥ 0,
         ∀ t₁ ≥ t₀, ∀ x₀ ∈ D, ∀ x, IsNonautLocalSol f D t₀ t₁ x₀ x → ‖x₀‖ < δ →
           ∀ t ∈ Icc t₀ t₁, ‖x t‖ < ε) := by rfl
+
 @[simp, grind =] theorem isNonautUniformlyStable_iff {f : ℝ → E → E} {D : Set E} :
     IsNonautUniformlyStable f D ↔ 0 ∈ D ∧ (∀ t ≥ 0, f t 0 = 0) ∧ ∀ ε > 0, ∃ δ > 0,
       (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < δ → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧ ∀ t₀ ≥ 0,
@@ -834,11 +883,13 @@ def IsNonautUniformlyAsymptoticallyStable (f : ℝ → E → E) (D : Set E) : Pr
   IsNonautUniformlyStable f D ∧ ∃ c > 0,
     (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < c → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧ ∀ η > 0, ∃ T > 0,
       ∀ t₀ ≥ 0, ∀ x₀ ∈ D, ∀ x, IsNonautGlobalSol f D t₀ x₀ x → ‖x₀‖ < c → ∀ t ≥ t₀ + T, ‖x t‖ < η
+
 theorem isNonautUniformlyAsymptoticallyStable_def (f : ℝ → E → E) (D : Set E) :
     IsNonautUniformlyAsymptoticallyStable f D = (IsNonautUniformlyStable f D ∧ ∃ c > 0,
       (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < c → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧ ∀ η > 0, ∃ T > 0,
         ∀ t₀ ≥ 0, ∀ x₀ ∈ D, ∀ x, IsNonautGlobalSol f D t₀ x₀ x → ‖x₀‖ < c →
           ∀ t ≥ t₀ + T, ‖x t‖ < η) := by rfl
+
 @[simp, grind =] theorem isNonautUniformlyAsymptoticallyStable_iff {f : ℝ → E → E} {D : Set E} :
     IsNonautUniformlyAsymptoticallyStable f D ↔ IsNonautUniformlyStable f D ∧ ∃ c > 0,
       (∀ t₀ ≥ 0, ∀ x₀ ∈ D, ‖x₀‖ < c → ∃ x, IsNonautGlobalSol f D t₀ x₀ x) ∧ ∀ η > 0, ∃ T > 0,
@@ -852,6 +903,7 @@ def IsNonautGloballyUniformlyAsymptoticallyStable (f : ℝ → E → E) : Prop :
       ∀ x₀ x, IsNonautLocalSol f univ t₀ t₁ x₀ x → ‖x₀‖ < δ ε → ∀ t ∈ Icc t₀ t₁, ‖x t‖ < ε) ∧
     ∀ η > 0, ∀ c > 0, ∃ T > 0, ∀ t₀ ≥ 0, ∀ x₀ x, IsNonautGlobalSol f univ t₀ x₀ x →
       ‖x₀‖ < c → ∀ t ≥ t₀ + T, ‖x t‖ < η
+
 theorem isNonautGloballyUniformlyAsymptoticallyStable_def (f : ℝ → E → E) :
     IsNonautGloballyUniformlyAsymptoticallyStable f = (IsNonautUniformlyStable f univ ∧
       (∃ δ : ℝ → ℝ, Tendsto δ atTop atTop ∧ ∀ ε > 0, 0 < δ ε ∧
@@ -860,6 +912,7 @@ theorem isNonautGloballyUniformlyAsymptoticallyStable_def (f : ℝ → E → E) 
             ∀ t ∈ Icc t₀ t₁, ‖x t‖ < ε) ∧
       ∀ η > 0, ∀ c > 0, ∃ T > 0, ∀ t₀ ≥ 0, ∀ x₀ x, IsNonautGlobalSol f univ t₀ x₀ x →
         ‖x₀‖ < c → ∀ t ≥ t₀ + T, ‖x t‖ < η) := by rfl
+
 @[simp, grind =] theorem isNonautGloballyUniformlyAsymptoticallyStable_iff {f : ℝ → E → E} :
     IsNonautGloballyUniformlyAsymptoticallyStable f ↔ IsNonautUniformlyStable f univ ∧
       (∃ δ : ℝ → ℝ, Tendsto δ atTop atTop ∧ ∀ ε > 0, 0 < δ ε ∧
@@ -946,6 +999,7 @@ private lemma isNonautLocalSol_linear_real (a t₀ t₁ x₀ : ℝ) (ht₀ : 0 �
     exact (h1.exp.const_mul x₀).congr_deriv (by dsimp only [x]; ring)
   exact isNonautLocalSol_of_hasDerivAt ht₀ ht₁ (by simp) (fun _ _ ↦ mem_univ _)
     (fun t _ ↦ hderiv t) ((Continuous.continuousOn (by fun_prop)).intervalIntegrable_of_Icc ht₁)
+
 /-- **Positive scalar witness**: `x' = -x` on `ℝ` is globally uniformly asymptotically stable. -/
 theorem isNonautGloballyUniformlyAsymptoticallyStable_neg :
     IsNonautGloballyUniformlyAsymptoticallyStable (fun (_ : ℝ) (x : ℝ) ↦ -x) := by
@@ -985,6 +1039,7 @@ theorem isNonautGloballyUniformlyAsymptoticallyStable_neg :
     _ ≤ c * Real.exp (-(t - t₀)) := mul_le_mul_of_nonneg_right hx₀.le (Real.exp_nonneg _)
     _ < c * (η / c) := mul_lt_mul_of_pos_left hexp_lt hc
     _ = η := mul_div_cancel₀ η hc.ne'
+
 /-- **Negative scalar witness**: `x' = x` on `ℝ` is not uniformly stable on `univ`. -/
 theorem not_isNonautUniformlyStable_id :
     ¬ IsNonautUniformlyStable (fun (_ : ℝ) (x : ℝ) ↦ x) univ := by

@@ -54,22 +54,28 @@ namespace Real
 /-! ### Shared integral helpers -/
 private lemma one_sub_exp_neg_pos {t : ℝ} (ht : 0 < t) : 0 < 1 - exp (-t) :=
   sub_pos.mpr (exp_lt_one_iff.mpr (neg_lt_zero.mpr ht))
+
 private lemma sin_two_pi_nat (n : ℕ) : sin (2 * π * (n : ℝ)) = 0 := by
   rw [show 2 * π * (n : ℝ) = ((2 * n : ℕ) : ℝ) * π by push_cast; ring]; exact sin_nat_mul_pi (2 * n)
+
 private lemma cos_two_pi_nat (n : ℕ) : cos (2 * π * (n : ℝ)) = 1 := by
   rw [show 2 * π * (n : ℝ) = ((2 * n : ℕ) : ℝ) * π by push_cast; ring, cos_nat_mul_pi, pow_mul]
   norm_num
+
 private lemma hasDerivAt_cos_mul (ω x : ℝ) :
     HasDerivAt (fun α : ℝ ↦ cos (ω * α)) (-sin (ω * x) * ω) x := by
   simpa using ((hasDerivAt_id x).const_mul ω).cos
+
 private lemma hasDerivAt_sin_mul (ω x : ℝ) :
     HasDerivAt (fun α : ℝ ↦ sin (ω * α)) (cos (ω * x) * ω) x := by
   simpa using ((hasDerivAt_id x).const_mul ω).sin
+
 private lemma integral_sin_mul_eq {ω : ℝ} (hω : ω ≠ 0) (a b : ℝ) :
     ∫ α in a..b, sin (ω * α) = (cos (ω * a) - cos (ω * b)) / ω := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
     (fun α _ ↦ ((hasDerivAt_cos_mul ω α).fun_neg.div_const ω).congr_deriv (by field_simp [hω]))
     ((by fun_prop : Continuous fun α : ℝ ↦ sin (ω * α)).intervalIntegrable a b)]; ring
+
 private lemma euler_kernel_abs_le {t : ℝ} (ht : 0 < t) :
     |(1 / (1 - exp (-t)) - 1 / t) * exp (-t)| ≤ exp (-t) := by
   have hden := one_sub_exp_neg_pos ht
@@ -81,26 +87,32 @@ private lemma euler_kernel_abs_le {t : ℝ} (ht : 0 < t) :
     (exp_nonneg _))]
   refine mul_le_of_le_one_left (exp_nonneg _) ?_
   rw [div_sub_div _ _ hden.ne' ht.ne', one_mul, mul_one, div_le_one (mul_pos hden ht)]; nlinarith
+
 private lemma integrableOn_exp_neg_mul_Ioi {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun t : ℝ ↦ exp (-r * t)) (Ioi 0) :=
   (TauCeti.integrableOn_rpow_mul_exp_neg_mul_Ioi zero_lt_one hr).congr_fun
     (fun _ _ ↦ by simp [neg_mul]) measurableSet_Ioi
+
 private lemma integrableOn_exp_neg_Ioi : IntegrableOn (fun t : ℝ ↦ exp (-t)) (Ioi 0) :=
   (integrableOn_exp_neg_mul_Ioi zero_lt_one).congr_fun (fun _ _ ↦ by simp) measurableSet_Ioi
+
 private lemma ae_prod_Ioc_Ioi {a b : ℝ} :
     ∀ᵐ p : ℝ × ℝ ∂((volume.restrict (Ioc a b)).prod (volume.restrict (Ioi 0))),
       p.1 ∈ Ioc a b ∧ p.2 ∈ Ioi (0 : ℝ) := by
   rw [Measure.ae_prod_iff_ae_ae (measurableSet_Ioc.prod measurableSet_Ioi)]
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht using ⟨hu, ht⟩
+
 private lemma ii_sub {f : ℝ → ℝ} {a b c d : ℝ} (h : IntervalIntegrable f volume a b)
     (hab : a ≤ b) (hcd : c ≤ d) (hac : a ≤ c) (hdb : d ≤ b) : IntervalIntegrable f volume c d :=
   h.mono_set (by rw [uIcc_of_le hcd, uIcc_of_le hab]; exact Icc_subset_Icc hac hdb)
+
 private lemma integrableOn_mul_bdd {f g : ℝ → ℝ} {s : Set ℝ} (hf : IntegrableOn f s)
     (hg : AEStronglyMeasurable g (volume.restrict s)) (hb : ∀ᵐ x ∂volume.restrict s, |g x| ≤ 1) :
     IntegrableOn (fun x ↦ g x * f x) s :=
   Integrable.mono hf (hg.mul hf.aestronglyMeasurable) (hb.mono fun _ hx ↦ by
     simp only [Real.norm_eq_abs, abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) hx)
+
 private lemma tendsto_intervalIntegral_inv_Ioi {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0)) :
     Tendsto (fun ε : ℝ ↦ ∫ t in ε..ε⁻¹, f t) (𝓝[>] 0) (𝓝 (∫ t in Ioi (0 : ℝ), f t)) := by
   have hbot : Tendsto (fun ε : ℝ ↦ ∫ t in (0 : ℝ)..ε, f t) (𝓝[>] 0) (𝓝 0) := by
@@ -120,7 +132,9 @@ private lemma tendsto_intervalIntegral_inv_Ioi {f : ℝ → ℝ} (hf : Integrabl
         have h2 := (intervalIntegrable_iff_integrableOn_Ioc_of_le
           (hε1.le.trans ((one_le_inv₀ hε0).mpr hε1.le))).mpr (hf.mono_set fun _ hx ↦ hε0.trans hx.1)
         linarith [intervalIntegral.integral_add_adjacent_intervals h1 h2])
+
 /-! ### Part 1: Malmsten's integral formula for `log (Gamma x)` -/
+
 private lemma integrableOn_digamma_kernel_prod {a b : ℝ} (ha : 0 < a) :
     Integrable (fun p : ℝ × ℝ ↦ exp (-p.2) / p.2 - exp (-p.1 * p.2) / (1 - exp (-p.2)))
       ((volume.restrict (Ioc a b)).prod (volume.restrict (Ioi 0))) := by
@@ -142,6 +156,7 @@ private lemma integrableOn_digamma_kernel_prod {a b : ℝ} (ha : 0 < a) :
       constructor <;> linarith [exp_le_exp.mpr (by nlinarith : -d * t ≤ -u * t),
         exp_le_exp.mpr (by nlinarith : -u * t ≤ -c * t),
         exp_le_exp.mpr (by nlinarith : -d * t ≤ -t), exp_le_exp.mpr (by nlinarith : -t ≤ -c * t)])
+
 private lemma integral_digamma_kernel_Ioc {a b t : ℝ} (hab : a ≤ b) (ht : 0 < t) :
     ∫ u in Ioc a b, (exp (-t) / t - exp (-u * t) / (1 - exp (-t))) =
       ((b - a) * exp (-t) + (exp (-b * t) - exp (-a * t)) / (1 - exp (-t))) / t := by
@@ -206,7 +221,9 @@ theorem log_Gamma_eq_malmsten_integral {x : ℝ} (hx : 0 < x) :
     exact setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ by
       change -(((1 - x) * exp (-t) + (exp (-1 * t) - exp (-x * t)) / (1 - exp (-t))) / t) = _
       rw [neg_one_mul]; ring
+
 /-! ### Part 2: Kummer's Fourier sine integral of `log ∘ Gamma` -/
+
 private lemma continuousOn_log_Gamma_Ioi : ContinuousOn (fun y : ℝ ↦ log (Gamma y)) (Ioi 0) :=
   fun y (hy : 0 < y) ↦ ((differentiableAt_Gamma fun m ↦ by
     linarith [Nat.cast_nonneg (α := ℝ) m]).continuousAt.log
@@ -231,6 +248,7 @@ theorem intervalIntegrable_sin_mul_log_Gamma (p : ℕ) :
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp intervalIntegrable_log_Gamma)
     (by fun_prop : Continuous fun α : ℝ ↦ sin (2 * π * (p : ℝ) * α)).aestronglyMeasurable
     (ae_of_all _ fun _ ↦ abs_sin_le_one _))
+
 private lemma integrableOn_malmsten_prod :
     Integrable (fun p : ℝ × ℝ ↦
         ((p.1 - 1) * exp (-p.2) + (exp (-p.1 * p.2) - exp (-p.2)) / (1 - exp (-p.2))) / p.2)
@@ -274,6 +292,7 @@ private lemma integrableOn_malmsten_prod :
       exact ENNReal.ofReal_le_ofReal (le_abs_self _)) hα_int.2
   exact (hT1.add hT2).congr (ae_prod_Ioc_Ioi.mono fun ⟨α, t⟩ ⟨_, (ht : 0 < t)⟩ ↦ by
     have hden := (one_sub_exp_neg_pos ht).ne'; dsimp [T1, T2]; field_simp [ht.ne', hden]; ring)
+
 private lemma integrableOn_log_mul_exp_neg_Ioi :
     IntegrableOn (fun t : ℝ ↦ log t * exp (-t)) (Ioi 0) := by
   have hm : Measurable fun t : ℝ ↦ log t * exp (-t) := by fun_prop
@@ -292,6 +311,7 @@ private lemma integrableOn_log_mul_exp_neg_Ioi :
           abs_of_pos (exp_pos _)]
         exact mul_le_mul_of_nonneg_right ((log_le_sub_one_of_pos (zero_lt_one.trans ht1)).trans
           (by linarith)) (exp_nonneg _))
+
 private lemma integrableOn_inv_one_add_sq_sub_exp_neg_div :
     IntegrableOn (fun t : ℝ ↦ (1 / (1 + t ^ 2) - exp (-t)) / t) (Ioi 0) := by
   rw [← Ioc_union_Ioi_eq_Ioi zero_le_one]; refine IntegrableOn.union ?_ ?_
@@ -321,6 +341,7 @@ private lemma integrableOn_inv_one_add_sq_sub_exp_neg_div :
             rw [rpow_neg ht0.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, rpow_natCast, ← one_div]
             exact one_div_le_one_div_of_le (by positivity) (by nlinarith))
             (div_le_self (exp_nonneg _) ht1.le)))
+
 private lemma integral_inv_one_add_sq_sub_exp_neg_div :
     ∫ t in Ioi (0 : ℝ), (1 / (1 + t ^ 2) - exp (-t)) / t = eulerMascheroniConstant := by
   have hinv_d (t : ℝ) : HasDerivAt (fun x : ℝ ↦ 1 / (1 + x ^ 2)) (-(2 * t) / (1 + t ^ 2) ^ 2) t :=
@@ -526,11 +547,14 @@ theorem hyperbolicLogGammaIntegral_def (m : ℝ) :
       ∫ ω in Set.Ioi (0 : ℝ),
         (1 / (sinh (ω / 2) ^ 2 + m ^ 2) - 1 / m ^ 2 + ω ^ 2 / (4 * m ^ 4)) /
           (ω * sinh (ω / 2) ^ 2) := rfl
+
 private lemma sinh_pos_of_pos {x : ℝ} (hx : 0 < x) : 0 < sinh x := by
   rw [sinh_eq]; linarith [exp_lt_exp.mpr (by linarith : -x < x)]
+
 private lemma cos_eq_one_sub_two_mul_sin_half_sq (θ : ℝ) : cos θ = 1 - 2 * sin (θ / 2) ^ 2 := by
   have := cos_two_mul' (θ / 2); rw [show 2 * (θ / 2) = θ by ring] at this
   linarith [sin_sq_add_cos_sq (θ / 2)]
+
 private lemma four_mul_sinh_half_sq {ω : ℝ} :
     4 * sinh (ω / 2) ^ 2 = (1 - exp (-ω)) ^ 2 / exp (-ω) := by
   rw [sinh_eq, show exp (ω / 2) - exp (-(ω / 2)) = exp (ω / 2) * (1 - exp (-ω)) by
@@ -538,6 +562,7 @@ private lemma four_mul_sinh_half_sq {ω : ℝ} :
   have h1 : exp (ω / 2) ^ 2 * exp (-ω) = 1 := by
     rw [sq, ← exp_add, ← exp_add, show ω / 2 + ω / 2 + -ω = 0 by ring, exp_zero]
   field_simp [(exp_pos (-ω)).ne']; linear_combination 4 * (1 - exp (-ω)) ^ 2 * h1
+
 private lemma hyperbolic_k1_integrable_and_eq {c : ℝ} (hc : 0 < c) :
     IntegrableOn (fun ω : ℝ ↦ ω / (4 * sinh (ω / 2) ^ 2) - exp (-c * ω) / ω) (Ioi 0) ∧
       ∫ ω in Ioi (0 : ℝ), (ω / (4 * sinh (ω / 2) ^ 2) - exp (-c * ω) / ω) =
@@ -615,6 +640,7 @@ private lemma hyperbolic_k1_integrable_and_eq {c : ℝ} (hc : 0 < c) :
     integral_add hg_int integrableOn_euler_kernel_Ioi,
     integral_Ioi_of_hasDerivAt_of_nonneg hF_cont hF_deriv hg_nn hF_top,
     ← eulerMascheroniConstant_eq_integral, hfrull_val]; simp [F]
+
 private lemma integrableOn_hyperbolic_k2 {m c : ℝ} (hm : m ≠ 0) (hc : 0 < c) :
     IntegrableOn (fun ω : ℝ ↦ (1 / (sinh (ω / 2) ^ 2 + m ^ 2) - exp (-c * ω) / m ^ 2) / ω)
       (Ioi 0) := by
@@ -682,6 +708,7 @@ theorem integrableOn_hyperbolicLogGammaIntegrand {m : ℝ} (hm : m ≠ 0) :
       have hsh : sinh (ω / 2) ≠ 0 := (sinh_pos_of_pos (by linarith)).ne'
       have hden : sinh (ω / 2) ^ 2 + m ^ 2 ≠ 0 := by positivity
       dsimp; field_simp [hω.ne', hsh, hden, hm]; ring) measurableSet_Ioi
+
 private lemma trig_root_props {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
     let θ : ℝ := π * (p : ℝ) / (P : ℝ)
     let z : ℂ := Complex.exp ((θ : ℂ) * Complex.I)
@@ -697,10 +724,12 @@ private lemma trig_root_props {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
   · rw [← Complex.exp_nat_mul, show ((2 * P : ℕ) : ℂ) * (((π * (p : ℝ) / (P : ℝ) : ℝ) : ℂ) *
         Complex.I) = ((p : ℤ) : ℂ) * (2 * (π : ℂ) * Complex.I) by push_cast; field_simp [hPc],
       Complex.exp_eq_one_iff]; exact ⟨p, rfl⟩
+
 private lemma exp_pow_im {θ : ℝ} (a : ℕ) :
     (Complex.exp ((θ : ℂ) * Complex.I) ^ a).im = sin ((a : ℝ) * θ) := by
   rw [← Complex.exp_nat_mul, show (a : ℂ) * ((θ : ℂ) * Complex.I) =
       (((a : ℝ) * θ : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.exp_ofReal_mul_I_im]
+
 private lemma sum_sin_mul_eq_zero {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
     ∑ a ∈ Finset.range (2 * P), sin (π * (p : ℝ) * (a : ℝ) / (P : ℝ)) = 0 := by
   obtain ⟨_, _, hz1, hzN⟩ := trig_root_props hp1 hp2; set θ : ℝ := π * (p : ℝ) / (P : ℝ)
@@ -708,6 +737,7 @@ private lemma sum_sin_mul_eq_zero {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
     ∑ a ∈ Finset.range (2 * P), Complex.exp ((θ : ℂ) * Complex.I) ^ a = 0)
   simp only [Complex.im_sum, Complex.zero_im, exp_pow_im] at him
   convert him using 2 with a; congr 1; dsimp [θ]; ring
+
 private lemma sum_weighted_sin_eq {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
     ∑ a ∈ Finset.range (2 * P),
       sin (π * (p : ℝ) * (a : ℝ) / (P : ℝ)) * ((a : ℝ) / (2 * (P : ℝ)) - 1) =
@@ -743,6 +773,7 @@ private lemma sum_weighted_sin_eq {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) :
         rw [show (a : ℝ) * θ = π * (p : ℝ) * (a : ℝ) / (P : ℝ) by dsimp [θ]; ring]; ring,
     him, sum_sin_mul_eq_zero hp1 hp2, sub_zero,
     show θ / 2 = π * (p : ℝ) / (2 * (P : ℝ)) by dsimp [θ]; ring]; field_simp [hP.ne']
+
 private lemma sum_sin_mul_exp_eq {P p : ℕ} (hp1 : 1 ≤ p) (hp2 : p < P) {ω : ℝ} (hω : 0 < ω) :
     ∑ a ∈ Finset.range (2 * P),
       sin (π * (p : ℝ) * (a : ℝ) / (P : ℝ)) * exp (-(a : ℝ) * ω) =
@@ -965,6 +996,7 @@ theorem hasSum_log_div_sq_eq_neg_deriv_riemannZeta_two :
       show (((n + 1 : ℕ) : ℂ)) = (((((n : ℝ) + 1 : ℝ)) : ℂ)) by push_cast; rfl,
       ← Complex.ofReal_log (by positivity), show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num,
       Complex.cpow_natCast, ← Complex.ofReal_pow, Complex.div_ofReal_re, Complex.ofReal_re]
+
 private lemma odd_real_parseval_inner {f g : ℝ → ℝ}
     (hf : MemLp (fun x : ℝ ↦ (f x : ℂ)) 2 (volume.restrict (Ioc (0 : ℝ) 1)))
     (hg : MemLp (fun x : ℝ ↦ (g x : ℂ)) 2 (volume.restrict (Ioc (0 : ℝ) 1)))
@@ -1070,6 +1102,7 @@ private lemma odd_real_parseval_inner {f g : ℝ → ℝ}
         (∫ x in (0 : ℝ)..1, sin (ω * x) * f x) - ∫ x in (0 : ℝ)..1, sin (ω * x) * g x by
           rw [← intervalIntegral.integral_sub hsf hsg]
           exact intervalIntegral.integral_congr fun _ _ ↦ by ring]; ring
+
 private lemma memLp_log_Gamma_ratio_Ioc :
     MemLp (fun α : ℝ ↦ ((log (Gamma α / Gamma (1 - α)) : ℝ) : ℂ)) 2
       (volume.restrict (Ioc (0 : ℝ) 1)) := by
@@ -1114,10 +1147,12 @@ private lemma memLp_log_Gamma_ratio_Ioc :
       exact ae_restrict_mem measurableSet_Ioo).mono fun α ⟨hα0, hα1⟩ ↦ by
       change log (Gamma α) - log (Gamma (1 - α)) = log (Gamma α / Gamma (1 - α))
       rw [log_div (Gamma_pos_of_pos hα0).ne' (Gamma_pos_of_pos (sub_pos.mpr hα1)).ne']))
+
 private lemma integrableOn_log_Gamma_ratio_Ioc :
     IntegrableOn (fun α : ℝ ↦ log (Gamma α / Gamma (1 - α))) (Ioc 0 1) :=
   (Complex.reCLM.integrable_comp (memLp_log_Gamma_ratio_Ioc.integrable one_le_two)).congr
     (ae_of_all _ fun _ ↦ rfl)
+
 private lemma hasSum_kummer_series :
     HasSum (fun p : ℕ ↦ (eulerMascheroniConstant + log (2 * π * ((p : ℝ) + 1))) / ((p : ℝ) + 1) ^ 2)
       (2 * π ^ 2 * log glaisherKinkelinConstant) := by
@@ -1200,11 +1235,13 @@ theorem integral_mul_log_Gamma_half_ratio :
         (ii_sub hint_h (by norm_num) (by norm_num) le_rfl (by norm_num))
         (ii_sub hint_h (by norm_num) zero_le_one (by norm_num) le_rfl), h1]; ring
   linarith
+
 private lemma measurable_step_half :
     Measurable fun α : ℝ ↦ if α < 1 / 2 then (1 : ℝ) else if 1 / 2 < α then -1 else 0 :=
   Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
     (Measurable.ite (measurableSet_lt measurable_const measurable_id)
       measurable_const measurable_const)
+
 private lemma integral_mul_step_half {f : ℝ → ℝ} (hf : IntegrableOn f (Ioc 0 1))
     (hodd : ∀ α ∈ Ioo (0 : ℝ) 1, f (1 - α) = -f α) :
     ∫ α in (0 : ℝ)..1, f α * (if α < 1 / 2 then (1 : ℝ) else if 1 / 2 < α then -1 else 0) =
@@ -1236,6 +1273,7 @@ private lemma integral_mul_step_half {f : ℝ → ℝ} (hf : IntegrableOn f (Ioc
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := (1 / 2 : ℝ))
     (ii_sub hfg zero_le_one (by norm_num) le_rfl (by norm_num))
     (ii_sub hfg zero_le_one (by norm_num) (by norm_num) le_rfl), h1, h2a, h2b]; ring
+
 private lemma hasSum_odd_subseries {u : ℕ → ℝ} {S E : ℝ} (hu : HasSum u S)
     (hodd : HasSum (fun k : ℕ ↦ u (2 * k + 1)) E) :
     HasSum (fun p : ℕ ↦ (1 - (-1 : ℝ) ^ (p + 1)) * u p) (2 * (S - E)) := by
@@ -1251,6 +1289,7 @@ private lemma hasSum_odd_subseries {u : ℕ → ℝ} {S E : ℝ} (hu : HasSum u 
       rw [show 2 * k + 1 + 1 = 2 * (k + 1) by ring, pow_mul]; norm_num
   have hall := HasSum.even_add_odd (f := fun p : ℕ ↦ (1 - (-1 : ℝ) ^ (p + 1)) * u p) he2 ho0
   rwa [add_zero] at hall
+
 private lemma hasSum_odd_kummer_series :
     HasSum (fun p : ℕ ↦ (1 - (-1 : ℝ) ^ (p + 1)) *
         ((eulerMascheroniConstant + log (2 * π * ((p : ℝ) + 1))) / ((p : ℝ) + 1) ^ 2))
@@ -1330,7 +1369,9 @@ theorem integral_log_Gamma_half_ratio :
 theorem two_mul_integral_log_Gamma_half_ratio :
     2 * ∫ x in (0 : ℝ)..1, log (Gamma ((1 + x) / 2) / Gamma ((1 - x) / 2)) =
       log 2 / 3 - 12 * log glaisherKinkelinConstant := by rw [integral_log_Gamma_half_ratio]; ring
+
 /-! ### Part 5: Even Laplace–logarithm integrals on `ℝ` -/
+
 private lemma integral_even_eq_two_mul_Ioi {f : ℝ → ℝ} (heven : ∀ x : ℝ, f (-x) = f x)
     (hint : IntegrableOn f (Ioi 0)) : ∫ x : ℝ, f x = 2 * ∫ x in Ioi (0 : ℝ), f x := by
   have hint_all : Integrable f := by
@@ -1344,6 +1385,7 @@ private lemma integral_even_eq_two_mul_Ioi {f : ℝ → ℝ} (heven : ∀ x : �
   have hneg := integral_comp_neg_Ioi (c := (0 : ℝ)) (f := f); rw [neg_zero] at hneg
   rw [← integral_add_compl measurableSet_Ioi hint_all, compl_Ioi, ← hneg,
     setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ heven x]; ring
+
 private lemma integral_pow_mul_exp_neg_mul_abs_mul_log_abs (k : ℕ) {c : ℝ} (hc : 0 < c) :
     ∫ x : ℝ, |x| ^ k * exp (-c * |x|) * log |x| =
       2 / c ^ (k + 1) * ((∫ u in Ioi (0 : ℝ), u ^ k * exp (-u) * log u) -

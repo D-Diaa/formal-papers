@@ -85,6 +85,7 @@ variable {v : V} {keep : ∀ {x y : V}, x ≠ v → y ≠ v → (x ⟶ v) → (v
 
 @[simp, grind =] lemma PrunedContracted.equivSubtype_apply (x : PrunedContracted V v keep) :
     (PrunedContracted.equivSubtype x : {a : V // a ≠ v}) = ⟨x.val, x.ne⟩ := rfl
+
 @[simp, grind =] lemma PrunedContracted.equivSubtype_symm_apply (x : {a : V // a ≠ v}) :
     (PrunedContracted.equivSubtype.symm x : PrunedContracted V v keep) = ⟨x.1, x.2⟩ := rfl
 
@@ -141,6 +142,7 @@ lemma contractedWeight_def {K : Type*} [Add K] (c : ∀ {a b : V}, (a ⟶ b) →
 @[simp, grind =] lemma contractedWeight_orig {K : Type*} [Add K] (c : ∀ {a b : V}, (a ⟶ b) → K)
     {x y : PrunedContracted V v keep} (e : x.val ⟶ y.val) :
     contractedWeight c (ContractedHom.orig (x := x) (y := y) e) = c e := rfl
+
 @[simp, grind =] lemma contractedWeight_shortcut {K : Type*} [Add K] (c : ∀ {a b : V}, (a ⟶ b) → K)
     {x y : PrunedContracted V v keep} (e₁ : x.val ⟶ v) (e₂ : v ⟶ y.val)
     (hkeep : keep x.ne y.ne e₁ e₂) :
@@ -183,6 +185,7 @@ or length `2` (shortcut through `v`). -/
 
 @[simp, grind =] lemma expandHom_orig {x y : PrunedContracted V v keep} (e : x.val ⟶ y.val) :
     expandHom (ContractedHom.orig (x := x) (y := y) e) = e.toPath := rfl
+
 @[simp, grind =] lemma expandHom_shortcut {x y : PrunedContracted V v keep} (e₁ : x.val ⟶ v)
     (e₂ : v ⟶ y.val) (hkeep : keep x.ne y.ne e₁ e₂) :
     expandHom (ContractedHom.shortcut (x := x) (y := y) e₁ e₂ hkeep) = e₁.toPath.cons e₂ := rfl
@@ -201,8 +204,10 @@ replacing each shortcut with its underlying 2-hop walk. -/
 
 @[simp, grind =] lemma expandPath_nil (x : PrunedContracted V v keep) :
     expandPath (Path.nil : Path x x) = Path.nil := rfl
+
 @[simp, grind =] lemma expandPath_cons {x y z : PrunedContracted V v keep} (p : Path x y)
     (e : y ⟶ z) : expandPath (p.cons e) = (expandPath p).comp (expandHom e) := rfl
+
 @[simp] lemma expandPath_toPath {x y : PrunedContracted V v keep} (e : x ⟶ y) :
     expandPath e.toPath = expandHom e := by simp [Hom.toPath]
 
@@ -237,6 +242,7 @@ variable {V : Type u} [Quiver.{v'} V]
 /-- Definitional equality for `PaperLib.Quiver.AvoidsVertex`. -/
 lemma avoidsVertex_def (v : V) {x y : V} (p : Path x y) :
     AvoidsVertex v p = (v ∉ p.vertices) := rfl
+
 @[simp, grind =] lemma avoidsVertex_iff {v x y : V} {p : Path x y} :
     AvoidsVertex v p ↔ v ∉ p.vertices := Iff.rfl
 
@@ -250,8 +256,10 @@ theorem AvoidsVertex.end_ne {v x y : V} {p : Path x y} (hp : AvoidsVertex v p) :
 
 lemma avoidsVertex_nil {v x : V} : AvoidsVertex v (Path.nil : Path x x) ↔ x ≠ v := by
   simp [avoidsVertex_iff, ne_comm]
+
 lemma avoidsVertex_cons {v x y z : V} {p : Path x y} {e : y ⟶ z} :
     AvoidsVertex v (p.cons e) ↔ AvoidsVertex v p ∧ z ≠ v := by simp [avoidsVertex_iff, ne_comm]
+
 lemma avoidsVertex_toPath {v x y : V} {e : x ⟶ y} :
     AvoidsVertex v e.toPath ↔ x ≠ v ∧ y ≠ v := by simp [Hom.toPath, ne_comm]
 
@@ -278,6 +286,7 @@ arrows `ContractedHom.orig`. -/
 
 @[simp] lemma liftPathOfAvoids_nil {a : V} (hp : AvoidsVertex v (Path.nil : Path a a)) :
     liftPathOfAvoids (keep := keep) (Path.nil : Path a a) hp = Path.nil := rfl
+
 @[simp] lemma liftPathOfAvoids_cons {a b c : V} (p : Path a b) (e : b ⟶ c)
     (hp : AvoidsVertex v (p.cons e)) :
     liftPathOfAvoids (keep := keep) (p.cons e) hp =
@@ -309,6 +318,7 @@ lemma needsShortcut_def (c : ∀ {a b : V}, (a ⟶ b) → K) (v : V) {x y : V} (
     (e₂ : v ⟶ y) :
     NeedsShortcut c v e₁ e₂ =
       (¬ ∃ w : Path x y, AvoidsVertex v w ∧ w.addWeight c ≤ c e₁ + c e₂) := rfl
+
 @[grind =] lemma needsShortcut_iff {c : ∀ {a b : V}, (a ⟶ b) → K} {v x y : V} {e₁ : x ⟶ v}
     {e₂ : v ⟶ y} :
     NeedsShortcut c v e₁ e₂ ↔ ¬ ∃ w : Path x y, AvoidsVertex v w ∧ w.addWeight c ≤ c e₁ + c e₂ :=
@@ -329,6 +339,7 @@ lemma hasWitnessCondition_def (c : ∀ {a b : V}, (a ⟶ b) → K) (v : V)
     HasWitnessCondition c v keep =
       ∀ ⦃x y : V⦄ (hx : x ≠ v) (hy : y ≠ v) (e₁ : x ⟶ v) (e₂ : v ⟶ y),
         ¬ keep hx hy e₁ e₂ → ∃ w : Path x y, AvoidsVertex v w ∧ w.addWeight c ≤ c e₁ + c e₂ := rfl
+
 @[grind =] lemma hasWitnessCondition_iff {c : ∀ {a b : V}, (a ⟶ b) → K} {v : V}
     {keep : ∀ {x y : V}, x ≠ v → y ≠ v → (x ⟶ v) → (v ⟶ y) → Prop} :
     HasWitnessCondition c v keep ↔
@@ -566,8 +577,10 @@ lemma edgeDifference_def (shortcutsAdded incidentRemoved : ℕ) :
 
 @[simp] lemma edgeDifference_zero_left (incidentRemoved : ℕ) :
     edgeDifference 0 incidentRemoved = -(incidentRemoved : ℤ) := by simp [edgeDifference_def]
+
 @[simp] lemma edgeDifference_zero_right (shortcutsAdded : ℕ) :
     edgeDifference shortcutsAdded 0 = (shortcutsAdded : ℤ) := by simp [edgeDifference_def]
+
 @[simp] lemma edgeDifference_self (n : ℕ) : edgeDifference n n = 0 := by simp [edgeDifference_def]
 
 /-- Order comparison for `PaperLib.Quiver.edgeDifference`. -/
@@ -657,6 +670,7 @@ section Witnesses
 /-- Concrete 3-vertex directed chain `0 ⟶ 1 ⟶ 2` on `Fin 3`. -/
 @[expose, instance_reducible] def finThreeChainQuiver : Quiver (Fin 3) where
   Hom u v := PLift (u.1 + 1 = v.1)
+
 /-- Definitional formula for `PaperLib.Quiver.finThreeChainQuiver`. -/
 lemma finThreeChainQuiver_def :
     finThreeChainQuiver = ⟨fun u v : Fin 3 ↦ PLift (u.1 + 1 = v.1)⟩ := rfl
@@ -664,6 +678,7 @@ lemma finThreeChainQuiver_def :
 /-- Concrete 3-vertex transitive triangle `0 ⟶ 1`, `1 ⟶ 2`, `0 ⟶ 2` on `Fin 3`. -/
 @[expose, instance_reducible] def finThreeTriangleQuiver : Quiver (Fin 3) where
   Hom u v := PLift (u < v)
+
 /-- Definitional formula for `PaperLib.Quiver.finThreeTriangleQuiver`. -/
 lemma finThreeTriangleQuiver_def :
     finThreeTriangleQuiver = ⟨fun u v : Fin 3 ↦ PLift (u < v)⟩ := rfl
@@ -671,6 +686,7 @@ lemma finThreeTriangleQuiver_def :
 /-- Concrete 3-vertex quiver `0 ⟶ 1`, `1 ⟶ 1`, `1 ⟶ 2` on `Fin 3` (with a loop at vertex `1`). -/
 @[expose, instance_reducible] def finThreeNegLoopQuiver : Quiver (Fin 3) where
   Hom u v := PLift ((u.1 = 0 ∧ v.1 = 1) ∨ (u.1 = 1 ∧ v.1 = 1) ∨ (u.1 = 1 ∧ v.1 = 2))
+
 /-- Definitional formula for `PaperLib.Quiver.finThreeNegLoopQuiver`. -/
 lemma finThreeNegLoopQuiver_def :
     finThreeNegLoopQuiver =
@@ -682,6 +698,7 @@ attribute [local instance] finThreeChainQuiver
 
 /-- Weights `2` on `0 ⟶ 1` and `3` on `1 ⟶ 2` in `finThreeChainQuiver`. -/
 @[expose] def finThreeChainCost {u v : Fin 3} (_ : u ⟶ v) : ℤ := if u.1 = 0 then 2 else 3
+
 @[simp, grind =] lemma finThreeChainCost_apply {u v : Fin 3} (e : u ⟶ v) :
     finThreeChainCost e = if u.1 = 0 then 2 else 3 := rfl
 
@@ -732,6 +749,7 @@ attribute [local instance] finThreeTriangleQuiver
 /-- Weights `2` on `0 ⟶ 1`, `3` on `1 ⟶ 2`, and witness weight `4` on `0 ⟶ 2`. -/
 @[expose] def finThreeTriangleCost {u v : Fin 3} (_ : u ⟶ v) : ℤ :=
   if u.1 = 0 ∧ v.1 = 2 then 4 else if u.1 = 0 then 2 else 3
+
 @[simp, grind =] lemma finThreeTriangleCost_apply {u v : Fin 3} (e : u ⟶ v) :
     finThreeTriangleCost e = if u.1 = 0 ∧ v.1 = 2 then 4 else if u.1 = 0 then 2 else 3 := rfl
 
@@ -772,6 +790,7 @@ attribute [local instance] finThreeNegLoopQuiver
 /-- Non-conservative arc weights assigning `-1` to `1 ⟶ 1` and `0` to `0 ⟶ 1` and `1 ⟶ 2`. -/
 @[expose] def finThreeNegLoopCost {u v : Fin 3} (_ : u ⟶ v) : ℤ :=
   if u.1 = 1 ∧ v.1 = 1 then -1 else 0
+
 @[simp, grind =] lemma finThreeNegLoopCost_apply {u v : Fin 3} (e : u ⟶ v) :
     finThreeNegLoopCost e = if u.1 = 1 ∧ v.1 = 1 then -1 else 0 := rfl
 

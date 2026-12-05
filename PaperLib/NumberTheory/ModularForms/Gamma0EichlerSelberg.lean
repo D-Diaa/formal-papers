@@ -54,6 +54,7 @@ namespace ModularForm
 /-! ### Section 1: Low-Weight Sturm Dimension Bounds and Critical `L`-Value Nonvanishing -/
 
 private lemma divisors_four' : (4 : ℕ).divisors = {1, 2, 4} := by decide
+
 private lemma divisors_eight' : (8 : ℕ).divisors = {1, 2, 4, 8} := by decide
 
 private lemma dvd_four_or_eight_cases {m N : ℕ} (hN : N = 4 ∨ N = 8) (hm : m ∣ N) :

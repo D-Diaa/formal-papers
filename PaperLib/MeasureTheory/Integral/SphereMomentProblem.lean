@@ -45,7 +45,9 @@ open MvPolynomial (C X eval aeval monomial eval₂Hom evalComplexConj
   isBihomogeneous_monomial isBihomogeneous_normSqPoly holoDeg antiHoloDeg conjPoly)
 
 private noncomputable abbrev CSphere (d : ℕ) := Metric.sphere (0 : EuclideanSpace ℂ (Fin d)) 1
+
 private noncomputable abbrev CSpace (d : ℕ) := EuclideanSpace ℂ (Fin d)
+
 private noncomputable abbrev cToR (d : ℕ) := MvPolynomial.complexToRealEuclidean d
 
 private lemma sphere_int {d : ℕ} {E : Type*} [NormedAddCommGroup E]

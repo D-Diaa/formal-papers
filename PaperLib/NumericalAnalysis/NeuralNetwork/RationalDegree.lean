@@ -283,6 +283,7 @@ private lemma polyRepChain_eval (d : ℕ) :
 /-- Numerator polynomial `numPoly1D c : ℝ[X]` of a univariate chain `c : RationalANNChain 1 1`. -/
 noncomputable def numPoly1D (c : RationalANNChain 1 1) : Polynomial ℝ :=
   (polyRepChain (max 1 c.maxActDeg) c (fun _ ↦ Polynomial.X) 1).1 0
+
 /-- Denominator polynomial `denPoly1D c : ℝ[X]` of a univariate chain
 `c : RationalANNChain 1 1`. -/
 noncomputable def denPoly1D (c : RationalANNChain 1 1) : Polynomial ℝ :=
@@ -404,15 +405,20 @@ namespace RationalANN
 
 /-- Degree bound of a bundled `RationalANN`. -/
 def degreeBound (Φ : RationalANN) : ℕ := Φ.chain.degreeBound
+
 lemma degreeBound_def (Φ : RationalANN) : Φ.degreeBound = Φ.chain.degreeBound := by rfl
+
 @[simp, grind =] lemma degreeBound_mk (m n : ℕ) (c : RationalANNChain m n) :
     (RationalANN.mk m n c).degreeBound = c.degreeBound := by rfl
+
 @[simp, grind =] lemma degreeBound_single {m n : ℕ} (L : AffineLayer m n) :
     (RationalANN.single L).degreeBound = 1 := by
   unfold degreeBound; exact RationalANNChain.degreeBound_single L
+
 /-- Numerator polynomial `numPoly1D Φ hin hout : ℝ[X]` of a `1D → 1D` `RationalANN`. -/
 noncomputable def numPoly1D (Φ : RationalANN) (hin : Φ.inDim = 1) (hout : Φ.outDim = 1) :
     Polynomial ℝ := (Φ.chain.cast hin hout).numPoly1D
+
 /-- Denominator polynomial `denPoly1D Φ hin hout : ℝ[X]` of a `1D → 1D` `RationalANN`. -/
 noncomputable def denPoly1D (Φ : RationalANN) (hin : Φ.inDim = 1) (hout : Φ.outDim = 1) :
     Polynomial ℝ := (Φ.chain.cast hin hout).denPoly1D

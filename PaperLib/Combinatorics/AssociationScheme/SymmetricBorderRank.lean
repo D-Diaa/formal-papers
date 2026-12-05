@@ -67,8 +67,10 @@ namespace Matrix
 
 private lemma ite_pos {α : Type*} {c : Prop} [Decidable c] (h : c) (a b : α) :
     (if c then a else b) = a := ite_eq_left_iff.mpr fun h' ↦ absurd h h'
+
 private lemma ite_neg {α : Type*} {c : Prop} [Decidable c] (h : ¬ c) (a b : α) :
     (if c then a else b) = b := ite_eq_right_iff.mpr fun h' ↦ absurd h' h
+
 private lemma fin_last_ne_castSucc {m : ℕ} (j : Fin m) : Fin.last m ≠ Fin.castSucc j :=
   (Fin.castSucc_ne_last j).symm
 
@@ -827,6 +829,7 @@ namespace AssociationScheme
 
 private lemma ite_pos {α : Type*} {c : Prop} [Decidable c] (h : c) (a b : α) :
     (if c then a else b) = a := ite_eq_left_iff.mpr fun h' ↦ absurd h h'
+
 private lemma ite_neg {α : Type*} {c : Prop} [Decidable c] (h : ¬ c) (a b : α) :
     (if c then a else b) = b := ite_eq_right_iff.mpr fun h' ↦ absurd h' h
 

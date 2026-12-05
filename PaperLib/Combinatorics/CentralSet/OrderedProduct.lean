@@ -72,63 +72,83 @@ variable {α β : Type*}
 
 /-- Underlying `Finset α` of a `NonemptyFinset α`. -/
 @[expose] def toFinset (F : NonemptyFinset α) : Finset α := F.1
+
 /-- Nonemptiness witness of a `NonemptyFinset α`. -/
 theorem nonempty (F : NonemptyFinset α) : F.toFinset.Nonempty := F.2
 
 /-- Coercion from `NonemptyFinset α` to its underlying `Finset α`. -/
 instance instCoeOutFinset : CoeOut (NonemptyFinset α) (Finset α) := ⟨toFinset⟩
+
 /-- Membership in `NonemptyFinset α` via its underlying `Finset α`. -/
 instance instMembership : Membership α (NonemptyFinset α) := ⟨fun F a ↦ a ∈ (F : Finset α)⟩
+
 /-- Subset relation on `NonemptyFinset α` lifted from `Finset α`. -/
 instance instHasSubset : HasSubset (NonemptyFinset α) := ⟨fun F G ↦ (F : Finset α) ⊆ (G : Finset α)⟩
+
 /-- Strict subset relation on `NonemptyFinset α` lifted from `Finset α`. -/
 instance instHasSSubset : HasSSubset (NonemptyFinset α) :=
   ⟨fun F G ↦ (F : Finset α) ⊂ (G : Finset α)⟩
+
 /-- Partial order on `NonemptyFinset α` induced by inclusion of `Finset α`. -/
 instance instPartialOrder : PartialOrder (NonemptyFinset α) :=
   PartialOrder.lift toFinset Subtype.coe_injective
 
 /-- Constructor for `NonemptyFinset α` from a `Finset α` and a nonemptiness proof. -/
 @[expose] def mk' (F : Finset α) (hF : F.Nonempty) : NonemptyFinset α := ⟨F, hF⟩
+
 @[simp, grind =] theorem coe_mk' (F : Finset α) (hF : F.Nonempty) : (mk' F hF : Finset α) = F :=
   rfl
+
 @[ext] theorem ext {F G : NonemptyFinset α} (h : (F : Finset α) = (G : Finset α)) : F = G :=
   Subtype.ext h
+
 @[simp, grind =] theorem mem_coe {F : NonemptyFinset α} {a : α} : a ∈ (F : Finset α) ↔ a ∈ F := .rfl
+
 @[simp, grind =] theorem coe_subset_coe {F G : NonemptyFinset α} :
     (F : Finset α) ⊆ (G : Finset α) ↔ F ⊆ G := .rfl
+
 @[simp, grind =] theorem coe_ssubset_coe {F G : NonemptyFinset α} :
     (F : Finset α) ⊂ (G : Finset α) ↔ F ⊂ G := .rfl
+
 @[simp, grind =] theorem lt_iff_ssubset {F G : NonemptyFinset α} : F < G ↔ F ⊂ G := .rfl
 
 /-- Singleton nonempty finite set `{a}`. -/
 @[expose] def singleton (a : α) : NonemptyFinset α := ⟨{a}, Finset.singleton_nonempty a⟩
+
 @[simp, grind =] theorem coe_singleton (a : α) : (singleton a : Finset α) = {a} := rfl
+
 @[simp, grind =] theorem mem_singleton {a b : α} : b ∈ singleton a ↔ b = a := Finset.mem_singleton
 
 /-- Insert an element into a `NonemptyFinset α`. -/
 @[expose] def insert [DecidableEq α] (a : α) (F : NonemptyFinset α) : NonemptyFinset α :=
   ⟨Insert.insert a (F : Finset α), Finset.insert_nonempty a (F : Finset α)⟩
+
 @[simp, grind =] theorem coe_insert [DecidableEq α] (a : α) (F : NonemptyFinset α) :
     (F.insert a : Finset α) = Insert.insert a (F : Finset α) := rfl
+
 @[simp, grind =] theorem mem_insert [DecidableEq α] {a b : α} {F : NonemptyFinset α} :
     b ∈ F.insert a ↔ b = a ∨ b ∈ F := Finset.mem_insert
 
 /-- Binary union of two `NonemptyFinset α` values. -/
 @[expose] def union [DecidableEq α] (F G : NonemptyFinset α) : NonemptyFinset α :=
   ⟨(F : Finset α) ∪ (G : Finset α), F.nonempty.mono Finset.subset_union_left⟩
+
 /-- `Union` instance on `NonemptyFinset α` given by `NonemptyFinset.union`. -/
 instance instUnion [DecidableEq α] : Union (NonemptyFinset α) := ⟨union⟩
+
 @[simp, grind =] theorem coe_union [DecidableEq α] (F G : NonemptyFinset α) :
     ((F ∪ G : NonemptyFinset α) : Finset α) = (F : Finset α) ∪ (G : Finset α) := rfl
+
 @[simp, grind =] theorem mem_union [DecidableEq α] {F G : NonemptyFinset α} {a : α} :
     a ∈ F ∪ G ↔ a ∈ F ∨ a ∈ G := Finset.mem_union
 
 /-- Image of a `NonemptyFinset α` under `f : α → β`. -/
 @[expose] def image [DecidableEq β] (f : α → β) (F : NonemptyFinset α) : NonemptyFinset β :=
   ⟨(F : Finset α).image f, F.nonempty.image f⟩
+
 @[simp, grind =] theorem coe_image [DecidableEq β] (f : α → β) (F : NonemptyFinset α) :
     (F.image f : Finset β) = (F : Finset α).image f := rfl
+
 @[simp, grind =] theorem mem_image [DecidableEq β] {f : α → β} {F : NonemptyFinset α} {b : β} :
     b ∈ F.image f ↔ ∃ a ∈ F, f a = b := Finset.mem_image
 
@@ -143,6 +163,7 @@ theorem ssubset_image_of_injective [DecidableEq β] {g : α → β} (hg : Functi
 
 /-- Positive cardinality of a `NonemptyFinset α`. -/
 @[expose] def card (F : NonemptyFinset α) : ℕ+ := ⟨(F : Finset α).card, F.nonempty.card_pos⟩
+
 @[simp, grind =] theorem card_coe (F : NonemptyFinset α) :
     (F.card : ℕ) = (F : Finset α).card := rfl
 
@@ -150,17 +171,26 @@ section LinearOrder
 variable [LinearOrder α]
 /-- Minimum element of a nonempty finite set in a linear order. -/
 @[expose] def min' (F : NonemptyFinset α) : α := (F : Finset α).min' F.nonempty
+
 /-- Maximum element of a nonempty finite set in a linear order. -/
 @[expose] def max' (F : NonemptyFinset α) : α := (F : Finset α).max' F.nonempty
+
 theorem min'_def (F : NonemptyFinset α) : F.min' = (F : Finset α).min' F.nonempty := rfl
+
 theorem max'_def (F : NonemptyFinset α) : F.max' = (F : Finset α).max' F.nonempty := rfl
+
 theorem min'_mem (F : NonemptyFinset α) : F.min' ∈ F := Finset.min'_mem _ _
+
 theorem max'_mem (F : NonemptyFinset α) : F.max' ∈ F := Finset.max'_mem _ _
+
 theorem min'_le (F : NonemptyFinset α) {a : α} (ha : a ∈ F) : F.min' ≤ a :=
   Finset.min'_le _ _ ha
+
 theorem le_max' (F : NonemptyFinset α) {a : α} (ha : a ∈ F) : a ≤ F.max' :=
   Finset.le_max' _ _ ha
+
 @[simp] theorem min'_singleton (a : α) : (singleton a).min' = a := Finset.min'_singleton a
+
 @[simp] theorem max'_singleton (a : α) : (singleton a).max' = a := Finset.max'_singleton a
 end LinearOrder
 
@@ -283,36 +313,50 @@ $\mathcal{J}_m = \{ (t_1, \dots, t_m) \in (\mathbb{N}^+)^m : t_1 < \dots < t_m \
 namespace IncreasingTuple
 /-- Underlying tuple function `Fin (m : ℕ) → ℕ+` of an `IncreasingTuple m`. -/
 @[expose] def toFun {m : ℕ+} (t : IncreasingTuple m) : Fin (m : ℕ) → ℕ+ := t.1
+
 /-- Strict monotonicity of an `IncreasingTuple m`. -/
 theorem strictMono {m : ℕ+} (t : IncreasingTuple m) : StrictMono t.toFun := t.2
+
 /-- `FunLike` coercion evaluating an `IncreasingTuple m` at `i : Fin (m : ℕ)`. -/
 instance instFunLike (m : ℕ+) : FunLike (IncreasingTuple m) (Fin (m : ℕ)) ℕ+ where
   coe t := t.1; coe_injective _ _ h := Subtype.ext h
+
 /-- Constructor for `IncreasingTuple m`. -/
 @[expose] def mk' {m : ℕ+} (t : Fin (m : ℕ) → ℕ+) (ht : StrictMono t) : IncreasingTuple m :=
   ⟨t, ht⟩
+
 @[simp, grind =] theorem coe_mk' {m : ℕ+} (t : Fin (m : ℕ) → ℕ+) (ht : StrictMono t) :
     ⇑(mk' t ht) = t := rfl
+
 @[ext] theorem ext {m : ℕ+} {t₁ t₂ : IncreasingTuple m} (h : ∀ i, t₁ i = t₂ i) : t₁ = t₂ :=
   DFunLike.ext t₁ t₂ h
+
 @[simp, grind =] theorem lt_iff_lt {m : ℕ+} (t : IncreasingTuple m) {i j : Fin (m : ℕ)} :
     t i < t j ↔ i < j := t.strictMono.lt_iff_lt
+
 @[simp, grind =] theorem le_iff_le {m : ℕ+} (t : IncreasingTuple m) {i j : Fin (m : ℕ)} :
     t i ≤ t j ↔ i ≤ j := t.strictMono.le_iff_le
+
 theorem injective {m : ℕ+} (t : IncreasingTuple m) : Function.Injective t := t.strictMono.injective
 
 /-- First coordinate $t_1$ of a strictly increasing $m$-tuple $t \in \mathcal{J}_m$. -/
 @[expose] def first {m : ℕ+} (t : IncreasingTuple m) : ℕ+ := t ⟨0, m.pos⟩
+
 /-- Last coordinate $t_m$ of a strictly increasing $m$-tuple $t \in \mathcal{J}_m$. -/
 @[expose] def last {m : ℕ+} (t : IncreasingTuple m) : ℕ+ :=
   t ⟨(m : ℕ) - 1, Nat.sub_lt m.pos Nat.one_pos⟩
+
 theorem first_def {m : ℕ+} (t : IncreasingTuple m) : t.first = t ⟨0, m.pos⟩ := rfl
+
 theorem last_def {m : ℕ+} (t : IncreasingTuple m) :
     t.last = t ⟨(m : ℕ) - 1, Nat.sub_lt m.pos Nat.one_pos⟩ := rfl
+
 theorem first_le_apply {m : ℕ+} (t : IncreasingTuple m) (i : Fin (m : ℕ)) : t.first ≤ t i :=
   t.le_iff_le.mpr (Nat.zero_le _)
+
 theorem apply_le_last {m : ℕ+} (t : IncreasingTuple m) (i : Fin (m : ℕ)) : t i ≤ t.last :=
   t.le_iff_le.mpr (Nat.le_pred_of_lt i.isLt)
+
 theorem first_le_last {m : ℕ+} (t : IncreasingTuple m) : t.first ≤ t.last := t.first_le_apply _
 
 /-- Singleton strictly increasing $1$-tuple `(n)`. -/
@@ -321,8 +365,11 @@ theorem first_le_last {m : ℕ+} (t : IncreasingTuple m) : t.first ≤ t.last :=
     exfalso; have hi : (i : ℕ) < 1 := i.isLt.trans_eq PNat.one_coe
     have hj : (j : ℕ) < 1 := j.isLt.trans_eq PNat.one_coe
     have hlt : (i : ℕ) < (j : ℕ) := hij; omega⟩
+
 theorem coe_singleton (n : ℕ+) : ⇑(singleton n) = fun _ ↦ n := rfl
+
 @[simp, grind =] theorem first_singleton (n : ℕ+) : (singleton n).first = n := rfl
+
 @[simp, grind =] theorem last_singleton (n : ℕ+) : (singleton n).last = n := rfl
 
 /-- Concatenation of two strictly increasing tuples `t₁` and `t₂` with `t₁.last < t₂.first`. -/
@@ -372,16 +419,20 @@ theorem append_natAdd {m₁ m₂ : ℕ+} (t₁ : IncreasingTuple m₁) (t₂ : I
 /-- The nonempty finite set `{t_1, ..., t_m}` of entries of `t : IncreasingTuple m`. -/
 @[expose] def toNonemptyFinset {m : ℕ+} (t : IncreasingTuple m) : NonemptyFinset ℕ+ :=
   ⟨Finset.univ.image t, Finset.univ_nonempty.image t⟩
+
 @[simp, grind =] theorem coe_toNonemptyFinset {m : ℕ+} (t : IncreasingTuple m) :
     (t.toNonemptyFinset : Finset ℕ+) = Finset.univ.image t := rfl
+
 @[simp, grind =] theorem mem_toNonemptyFinset {m : ℕ+} (t : IncreasingTuple m) {n : ℕ+} :
     n ∈ t.toNonemptyFinset ↔ ∃ i : Fin (m : ℕ), t i = n := by
   change n ∈ Finset.univ.image t ↔ _; simp
+
 @[simp] theorem min'_toNonemptyFinset {m : ℕ+} (t : IncreasingTuple m) :
     t.toNonemptyFinset.min' = t.first := by
   rw [NonemptyFinset.min'_def, Finset.min'_eq_iff]
   refine ⟨(mem_toNonemptyFinset t).mpr ⟨⟨0, m.pos⟩, rfl⟩, fun b hb ↦ ?_⟩
   obtain ⟨i, rfl⟩ := (mem_toNonemptyFinset t).mp hb; exact t.first_le_apply i
+
 @[simp] theorem max'_toNonemptyFinset {m : ℕ+} (t : IncreasingTuple m) :
     t.toNonemptyFinset.max' = t.last := by
   rw [NonemptyFinset.max'_def, Finset.max'_eq_iff]
@@ -393,13 +444,16 @@ end IncreasingTuple
 /-- Canonical increasing enumeration `IncreasingTuple H.card` of `H : NonemptyFinset ℕ+`. -/
 @[expose] def NonemptyFinset.toIncreasingTuple (H : NonemptyFinset ℕ+) : IncreasingTuple H.card :=
   ⟨(H : Finset ℕ+).orderEmbOfFin rfl, ((H : Finset ℕ+).orderEmbOfFin rfl).strictMono⟩
+
 @[simp] theorem NonemptyFinset.toNonemptyFinset_toIncreasingTuple (H : NonemptyFinset ℕ+) :
     H.toIncreasingTuple.toNonemptyFinset = H := by
   apply NonemptyFinset.ext
   change Finset.univ.image ((H : Finset ℕ+).orderEmbOfFin rfl) = (H : Finset ℕ+)
   convert Finset.image_orderEmbOfFin_univ (H : Finset ℕ+) rfl
+
 @[simp] theorem NonemptyFinset.first_toIncreasingTuple (H : NonemptyFinset ℕ+) :
     H.toIncreasingTuple.first = H.min' := Finset.orderEmbOfFin_zero rfl H.nonempty.card_pos
+
 @[simp] theorem NonemptyFinset.last_toIncreasingTuple (H : NonemptyFinset ℕ+) :
     H.toIncreasingTuple.last = H.max' := Finset.orderEmbOfFin_last rfl H.nonempty.card_pos
 

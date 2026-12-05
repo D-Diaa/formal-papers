@@ -271,6 +271,7 @@ instance : Zero (TorusExpSchwartz d I) where
       decay' := fun _ _ _ ↦ ⟨0, fun _ ↦ by simp⟩ }
 
 @[simp] theorem coe_zero : ((0 : TorusExpSchwartz d I) : (Fin d → ℝ) × ℝ → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (p : (Fin d → ℝ) × ℝ) : (0 : TorusExpSchwartz d I) p = 0 := rfl
 
 instance : Add (TorusExpSchwartz d I) where
@@ -833,6 +834,7 @@ instance : Zero (TorusPeriodicSmooth d θ a) where
   zero := ⟨0, contDiff_const, fun _ _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 @[simp] theorem coe_zero : ((0 : TorusPeriodicSmooth d θ a) : (Fin d → ℝ) × ℝ → ℂ) = 0 := rfl
+
 @[simp] theorem zero_apply (p : (Fin d → ℝ) × ℝ) : (0 : TorusPeriodicSmooth d θ a) p = 0 := rfl
 
 instance : Add (TorusPeriodicSmooth d θ a) where

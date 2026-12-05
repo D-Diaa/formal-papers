@@ -86,6 +86,7 @@ variable {α : Type u}
 theorem infSlice_eq_list_infSlice (w : ℕ → α) (i n : ℕ) :
     infSlice w i n = List.infSlice w i n := by
   rw [infSlice_def, List.infSlice_eq_ofFn]
+
 /-- Membership in `InfiniteWord.oneSidedWordFactors w` is equivalent to `List.IsFactorOfInf u w`. -/
 theorem mem_oneSidedWordFactors_iff_isFactorOfInf {w : ℕ → α} {u : List α} :
     u ∈ oneSidedWordFactors w ↔ List.IsFactorOfInf u w := by
@@ -106,17 +107,21 @@ section BasicAction
 variable {p q : ℕ} {α : Type u}
 /-- The length-`q` output word `List.ofFn (κ.rule w)` assigned to an input block `w : Fin p → α`. -/
 @[expose] def wordRule (κ : BlockSubst p q α) (w : Fin p → α) : List α := List.ofFn (κ.rule w)
+
 /-- Definitional unfolding of `BlockSubst.wordRule`. -/
 theorem wordRule_def (κ : BlockSubst p q α) (w : Fin p → α) :
     κ.wordRule w = List.ofFn (κ.rule w) := rfl
+
 /-- Every block output word `κ.wordRule w` has length `q`. -/
 @[simp, grind =] theorem length_wordRule (κ : BlockSubst p q α) (w : Fin p → α) :
     (κ.wordRule w).length = q := by simp only [wordRule_def, List.length_ofFn]
+
 /-- Indexing into `κ.wordRule w` recovers `κ.rule w`. -/
 @[simp, grind =] theorem getElem_wordRule (κ : BlockSubst p q α) (w : Fin p → α) (j : ℕ)
     (hj : j < (κ.wordRule w).length) :
     (κ.wordRule w)[j] = κ.rule w ⟨j, κ.length_wordRule w ▸ hj⟩ := by
   simp only [wordRule_def, List.getElem_ofFn]
+
 /-- Truncated finite-word expansion under a `p`-`q`-block substitution, applying `κ.wordRule` to
 each of the `w.length / p` complete consecutive length-`p` blocks of `w` and discarding any
 trailing remainder of length `w.length % p` (returning `[]` when `p = 0`). -/
@@ -126,6 +131,7 @@ trailing remainder of length `w.length % p` (returning `[]` when `p = 0`). -/
       w[p * b.1 + i.1]'(((Nat.add_lt_add_left i.isLt (p * b.1)).trans_eq
         (Nat.mul_add_one p b.1).symm).trans_le
           ((Nat.mul_le_mul_left p b.isLt).trans (Nat.mul_div_le w.length p)))).flatten
+
 /-- Definitional unfolding of `BlockSubst.expandTrunc`. -/
 theorem expandTrunc_def (κ : BlockSubst p q α) (w : List α) :
     κ.expandTrunc w =
@@ -134,13 +140,16 @@ theorem expandTrunc_def (κ : BlockSubst p q α) (w : List α) :
           w[p * b.1 + i.1]'(((Nat.add_lt_add_left i.isLt (p * b.1)).trans_eq
             (Nat.mul_add_one p b.1).symm).trans_le
               ((Nat.mul_le_mul_left p b.isLt).trans (Nat.mul_div_le w.length p)))).flatten := rfl
+
 /-- The truncated expansion `κ.expandTrunc w` has length `(w.length / p) * q`. -/
 @[simp, grind =] theorem length_expandTrunc (κ : BlockSubst p q α) (w : List α) :
     (κ.expandTrunc w).length = (w.length / p) * q :=
   PaperLib.List.length_flatten_ofFn_of_length_eq fun _ ↦ κ.length_wordRule _
+
 /-- Truncated expansion of the empty word is empty. -/
 @[simp] theorem expandTrunc_nil (κ : BlockSubst p q α) : κ.expandTrunc [] = [] := by
   simp only [expandTrunc_def, List.length_nil, Nat.zero_div, List.ofFn_zero, List.flatten_nil]
+
 /-- Indexing into `κ.expandTrunc w` at `n < (κ.expandTrunc w).length` evaluates `κ.rule` on the
 `(n / q)`-th complete length-`p` block of `w` at output offset `n % q`. -/
 theorem getElem_expandTrunc (κ : BlockSubst p q α) (w : List α) (n : ℕ)
@@ -174,6 +183,7 @@ theorem getElem_expandTrunc (κ : BlockSubst p q α) (w : List α) (n : ℕ)
   have hrhs : (PaperLib.List.wordBlock (κ.expandTrunc w) q (n / q))[n % q] =
       (F ⟨n / q, hb⟩)[n % q]'(by rw [hF]; exact Nat.mod_lt n hq) := by simp only [hwb]
   rw [← hlhs, hrhs]; simp only [F, getElem_wordRule]
+
 /-- For `p ≥ 1`, `κ.expandTrunc w` depends only on the prefix of `w` of length `(w.length / p) * p`.
 -/
 theorem expandTrunc_eq_take [NeZero p] (κ : BlockSubst p q α) (w : List α) :
@@ -184,6 +194,7 @@ theorem expandTrunc_eq_take [NeZero p] (κ : BlockSubst p q α) (w : List α) :
       Nat.mul_div_cancel _ (NeZero.pos p)]
   · rw [κ.getElem_expandTrunc w n hn₁, κ.getElem_expandTrunc _ n hn₂]
     congr 1; funext i; exact List.getElem_take.symm
+
 /-- For `p ≥ 1`, when `p` divides `u.length`, `κ.expandTrunc` distributes over concatenation
 `u ++ v`. -/
 theorem expandTrunc_append_of_dvd [NeZero p] (κ : BlockSubst p q α) {u : List α}
@@ -228,6 +239,7 @@ theorem expandTrunc_append_of_dvd [NeZero p] (κ : BlockSubst p q α) {u : List 
         simp only [hlen_u_exp, hdiv_sub, hr]; rw [Nat.mul_sub_left_distrib]
         have := Nat.mul_le_mul_left p hb_ge; omega
       · ext; simp only [hlen_u_exp, hmod_sub]
+
 /-- For `2`-`q`-block substitutions, appending a single trailing letter to an even-length word does
 not change `expandTrunc`. -/
 theorem expandTrunc_append_singleton_of_even (κ : BlockSubst 2 q α) {w : List α}
@@ -238,14 +250,17 @@ theorem expandTrunc_append_singleton_of_even (κ : BlockSubst 2 q α) {w : List 
     rw [← List.length_eq_zero_iff, κ.length_expandTrunc]
     simp only [List.length_singleton, Nat.reduceDiv, Nat.zero_mul]
   rw [hsingle, List.append_nil]
+
 /-- Action of a `p`-`q`-block substitution (`q ≥ 1`) on right-infinite words `x : ℕ → α`. -/
 def applySeq [NeZero q] (κ : BlockSubst p q α) (x : ℕ → α) (n : ℕ) : α :=
   κ.rule (fun i : Fin p ↦ x (p * (n / q) + i.1)) ⟨n % q, Nat.mod_lt n (NeZero.pos q)⟩
+
 /-- Definitional unfolding of `BlockSubst.applySeq`. -/
 theorem applySeq_def [NeZero q] (κ : BlockSubst p q α) (x : ℕ → α) (n : ℕ) :
     κ.applySeq x n =
       κ.rule (fun i : Fin p ↦ x (p * (n / q) + i.1)) ⟨n % q, Nat.mod_lt n (NeZero.pos q)⟩ := by
   rfl
+
 /-- Evaluation of `κ.applySeq x` at `q * k + j` (`j : Fin q`) selects the `j`-th output coordinate
 of the `k`-th length-`p` block of `x`. -/
 theorem applySeq_mul_add [NeZero q] (κ : BlockSubst p q α) (x : ℕ → α) (k : ℕ) (j : Fin q) :
@@ -256,20 +271,24 @@ theorem applySeq_mul_add [NeZero q] (κ : BlockSubst p q α) (x : ℕ → α) (k
   rw [applySeq_def]; congr 1
   · funext i; rw [hdiv]
   · exact Fin.ext hmod
+
 /-- A right-infinite word `x : ℕ → α` is a fixed point of `κ : BlockSubst p q α` if every `k`-th
 length-`q` block of `x` equals the `κ.rule`-image of the `k`-th length-`p` block of `x`. -/
 def IsFixedPoint (κ : BlockSubst p q α) (x : ℕ → α) : Prop :=
   ∀ (k : ℕ) (j : Fin q), x (q * k + j.1) = κ.rule (fun i : Fin p ↦ x (p * k + i.1)) j
+
 /-- Definitional unfolding of `BlockSubst.IsFixedPoint`. -/
 theorem isFixedPoint_def (κ : BlockSubst p q α) (x : ℕ → α) :
     κ.IsFixedPoint x =
       ∀ (k : ℕ) (j : Fin q), x (q * k + j.1) = κ.rule (fun i : Fin p ↦ x (p * k + i.1)) j := by
   rfl
+
 /-- Logical unfolding equivalence for `BlockSubst.IsFixedPoint`. -/
 @[grind =] theorem isFixedPoint_iff {κ : BlockSubst p q α} {x : ℕ → α} :
     κ.IsFixedPoint x ↔
       ∀ (k : ℕ) (j : Fin q), x (q * k + j.1) = κ.rule (fun i : Fin p ↦ x (p * k + i.1)) j := by
   exact Iff.rfl
+
 /-- For `q ≥ 1`, `x` is a fixed point of `κ` if and only if `κ.applySeq x = x`. -/
 theorem isFixedPoint_iff_applySeq_eq [NeZero q] {κ : BlockSubst p q α} {x : ℕ → α} :
     κ.IsFixedPoint x ↔ κ.applySeq x = x := by
@@ -278,6 +297,7 @@ theorem isFixedPoint_iff_applySeq_eq [NeZero q] {κ : BlockSubst p q α} {x : �
     have hn : q * (n / q) + j.1 = n := Nat.div_add_mod n q
     rw [← hn, κ.applySeq_mul_add, hx (n / q) j]
   · exact (congrFun heq _).symm.trans (κ.applySeq_mul_add x k j)
+
 /-- On a fixed point `x` of `κ` (`p ≥ 1`), expanding the slice `List.infSlice x (p * k) (p * m)`
 via `κ.expandTrunc` produces `List.infSlice x (q * k) (q * m)`. -/
 theorem IsFixedPoint.infSlice_mul_eq_expandTrunc [NeZero p] {κ : BlockSubst p q α} {x : ℕ → α}
@@ -293,6 +313,7 @@ theorem IsFixedPoint.infSlice_mul_eq_expandTrunc [NeZero p] {κ : BlockSubst p q
       rw [Nat.mul_add, Nat.add_assoc, Nat.div_add_mod n q]
     rw [List.getElem_infSlice, hn_eq, hx (k + n / q) j, κ.getElem_expandTrunc _ n hn₂]
     congr 1; funext i; rw [List.getElem_infSlice, Nat.mul_add, Nat.add_assoc]
+
 /-- On a fixed point `x` of `κ` (`p ≥ 1`), expanding the prefix `List.infPrefix x (p * m)` via
 `κ.expandTrunc` produces `List.infPrefix x (q * m)`. -/
 theorem IsFixedPoint.infPrefix_mul_eq_expandTrunc [NeZero p] {κ : BlockSubst p q α} {x : ℕ → α}
@@ -315,14 +336,17 @@ def oneEquivUniformMorphism (k : ℕ) (α : Type u) :
     | mk rule =>
       dsimp only; congr; funext w d; congr 1; funext i; rw [Subsingleton.elim i 0]
   right_inv _ := rfl
+
 /-- Forward block evaluation of `oneEquivUniformMorphism`. -/
 @[simp] theorem oneEquivUniformMorphism_apply {k : ℕ} {α : Type u} (κ : BlockSubst 1 k α) (a : α)
     (d : Fin k) :
     (oneEquivUniformMorphism k α κ).block a d = κ.rule (fun _ ↦ a) d := by rfl
+
 /-- Inverse rule evaluation of `(oneEquivUniformMorphism k α).symm`. -/
 @[simp] theorem oneEquivUniformMorphism_symm_apply {k : ℕ} {α : Type u}
     (φ : TauCeti.UniformMorphism k α) (w : Fin 1 → α) (d : Fin k) :
     ((oneEquivUniformMorphism k α).symm φ).rule w d = φ.block (w 0) d := by rfl
+
 /-- For `2 ≤ k`, the morphic fixed point `φ.fixedPoint a₀` of a `k`-uniform morphism `φ`
 prolongable at `a₀` is a fixed point of the corresponding `1`-`k`-block substitution. -/
 theorem isFixedPoint_oneEquivUniformMorphism_symm_fixedPoint {k : ℕ} [NeZero k] {α : Type u}
@@ -342,21 +366,25 @@ variable {p q : ℕ} {α : Type u} {β : Type v}
 `κ₂ : BlockSubst p q β`. -/
 def Intertwines (κ₁ : BlockSubst p q α) (κ₂ : BlockSubst p q β) (τ : α → β) : Prop :=
   ∀ (w : Fin p → α) (j : Fin q), τ (κ₁.rule w j) = κ₂.rule (τ ∘ w) j
+
 /-- Definitional unfolding of `BlockSubst.Intertwines`. -/
 theorem intertwines_def (κ₁ : BlockSubst p q α) (κ₂ : BlockSubst p q β) (τ : α → β) :
     κ₁.Intertwines κ₂ τ = ∀ (w : Fin p → α) (j : Fin q), τ (κ₁.rule w j) = κ₂.rule (τ ∘ w) j := by
   rfl
+
 /-- Logical unfolding equivalence for `BlockSubst.Intertwines`. -/
 @[grind =] theorem intertwines_iff {κ₁ : BlockSubst p q α} {κ₂ : BlockSubst p q β}
     {τ : α → β} :
     κ₁.Intertwines κ₂ τ ↔ ∀ (w : Fin p → α) (j : Fin q), τ (κ₁.rule w j) = κ₂.rule (τ ∘ w) j := by
   exact Iff.rfl
+
 /-- An intertwining map `τ : α → β` sends fixed points of `κ₁` to fixed points of `κ₂`. -/
 theorem Intertwines.isFixedPoint_comp {κ₁ : BlockSubst p q α} {κ₂ : BlockSubst p q β} {τ : α → β}
     (hτ : κ₁.Intertwines κ₂ τ) {x : ℕ → α} (hx : κ₁.IsFixedPoint x) :
     κ₂.IsFixedPoint (τ ∘ x) := by
   rw [isFixedPoint_iff]
   exact fun k j ↦ (congrArg τ (hx k j)).trans (hτ (fun i : Fin p ↦ x (p * k + i.1)) j)
+
 /-- An intertwining map `τ : α → β` commutes with truncated finite-word expansion. -/
 theorem Intertwines.expandTrunc_map {κ₁ : BlockSubst p q α} {κ₂ : BlockSubst p q β}
     {τ : α → β} (hτ : κ₁.Intertwines κ₂ τ) (w : List α) :
@@ -367,6 +395,7 @@ theorem Intertwines.expandTrunc_map {κ₁ : BlockSubst p q α} {κ₂ : BlockSu
     rw [List.getElem_map, κ₁.getElem_expandTrunc w n hn₁, κ₂.getElem_expandTrunc (w.map τ) n hn₂,
       hτ]
     congr 1; funext i; simp only [Function.comp_apply, List.getElem_map]
+
 /-- The `r`-fold block inflation of `κ : BlockSubst p q α`, acting independently via `κ` on `r`
 consecutive sub-blocks to form a `(p * r)`-`(q * r)`-block substitution on `α`. -/
 def inflate (κ : BlockSubst p q α) (r : ℕ) : BlockSubst (p * r) (q * r) α where
@@ -378,6 +407,7 @@ def inflate (κ : BlockSubst p q α) (r : ℕ) : BlockSubst (p * r) (q * r) α w
             (Nat.pos_of_mul_pos_right (Nat.zero_lt_of_lt j.isLt))).mpr
               (Nat.mul_comm q r ▸ j.isLt)))⟩)
       ⟨j.1 % q, Nat.mod_lt j.1 (Nat.pos_of_mul_pos_right (Nat.zero_lt_of_lt j.isLt))⟩
+
 /-- Definitional unfolding of `BlockSubst.inflate`. -/
 theorem inflate_def (κ : BlockSubst p q α) (r : ℕ) :
     κ.inflate r =
@@ -389,6 +419,7 @@ theorem inflate_def (κ : BlockSubst p q α) (r : ℕ) :
                 (Nat.mul_comm q r ▸ j.isLt)))⟩)
         ⟨j.1 % q, Nat.mod_lt j.1 (Nat.pos_of_mul_pos_right (Nat.zero_lt_of_lt j.isLt))⟩⟩ := by
   rfl
+
 /-- Rule evaluation of `(κ.inflate r).rule` on a length-`(p * r)` block `W` at index `j`. -/
 @[simp] theorem inflate_rule (κ : BlockSubst p q α) (r : ℕ) (W : Fin (p * r) → α)
     (j : Fin (q * r)) :
@@ -401,6 +432,7 @@ theorem inflate_def (κ : BlockSubst p q α) (r : ℕ) :
                 (Nat.mul_comm q r ▸ j.isLt)))⟩)
         ⟨j.1 % q, Nat.mod_lt j.1 (Nat.pos_of_mul_pos_right (Nat.zero_lt_of_lt j.isLt))⟩ := by
   rfl
+
 /-- Every fixed point of `κ` is also a fixed point of its `r`-fold inflation `κ.inflate r`. -/
 theorem IsFixedPoint.inflate {κ : BlockSubst p q α} {x : ℕ → α} (hx : κ.IsFixedPoint x) (r : ℕ) :
     (κ.inflate r).IsFixedPoint x := by
@@ -416,6 +448,7 @@ theorem IsFixedPoint.inflate {κ : BlockSubst p q α} {x : ℕ → α} (hx : κ.
   rw [hj_eq, hx (r * k + j.1 / q) t, inflate_rule]
   congr 1; funext i; dsimp only; congr 1
   rw [Nat.mul_add, ← Nat.mul_assoc, Nat.add_assoc]
+
 /-- The `r`-block decimation of `κ : BlockSubst p q α` (`r ≥ 1`), inducing a `p`-`q`-block
 substitution on the `r`-tuple alphabet `Fin r → α` by flattening `p` consecutive `r`-blocks into
 `Fin (p * r) → α`, applying `κ.inflate r`, and regrouping into `q` consecutive `r`-blocks. -/
@@ -428,6 +461,7 @@ def decimate (κ : BlockSubst p q α) (r : ℕ) [NeZero r] : BlockSubst p q (Fin
       ⟨r * j.1 + u.1, ((Nat.add_lt_add_left u.isLt (r * j.1)).trans_eq
         (Nat.mul_add_one r j.1).symm).trans_le
           ((Nat.mul_le_mul_left r j.isLt).trans_eq (Nat.mul_comm r q))⟩
+
 /-- Definitional unfolding of `BlockSubst.decimate`. -/
 theorem decimate_def (κ : BlockSubst p q α) (r : ℕ) [NeZero r] :
     κ.decimate r =
@@ -439,6 +473,7 @@ theorem decimate_def (κ : BlockSubst p q α) (r : ℕ) [NeZero r] :
           ⟨r * j.1 + u.1, ((Nat.add_lt_add_left u.isLt (r * j.1)).trans_eq
             (Nat.mul_add_one r j.1).symm).trans_le
               ((Nat.mul_le_mul_left r j.isLt).trans_eq (Nat.mul_comm r q))⟩⟩ := by rfl
+
 /-- If `x` is a fixed point of `κ`, then the `r`-block sequence `N ↦ (i ↦ x (r * N + i))` is a
 fixed point of `κ.decimate r`. -/
 theorem IsFixedPoint.decimate {κ : BlockSubst p q α} {x : ℕ → α} (hx : κ.IsFixedPoint x)
@@ -457,6 +492,7 @@ theorem IsFixedPoint.decimate {κ : BlockSubst p q α} {x : ℕ → α} (hx : κ
   have hdiv : r * (idx.1 / r) + idx.1 % r = idx.1 := Nat.div_add_mod idx.1 r
   have hmul : (p * r) * k = r * (p * k) := by rw [Nat.mul_comm p r, Nat.mul_assoc]
   conv_lhs => rw [hmul, ← hdiv, ← Nat.add_assoc, ← Nat.mul_add]
+
 /-- When `p < q`, any two fixed points of `κ : BlockSubst p q α` that agree on their length-`p * q`
 prefixes are equal everywhere. -/
 theorem IsFixedPoint.eq_of_lt_of_infPrefix_eq {κ : BlockSubst p q α} {z₁ z₂ : ℕ → α}
@@ -499,16 +535,19 @@ section BlockSubstCoding
 def IsBlockSubstCoding (p q : ℕ) {α : Type u} (y : ℕ → α) : Prop :=
   ∃ (m : ℕ) (κ : BlockSubst p q (Fin m)) (z : ℕ → Fin m) (τ : Fin m → α),
     κ.IsFixedPoint z ∧ ∀ n, y n = τ (z n)
+
 /-- Definitional unfolding of `IsBlockSubstCoding`. -/
 theorem isBlockSubstCoding_def (p q : ℕ) {α : Type u} (y : ℕ → α) :
     IsBlockSubstCoding p q y =
       ∃ (m : ℕ) (κ : BlockSubst p q (Fin m)) (z : ℕ → Fin m) (τ : Fin m → α),
         κ.IsFixedPoint z ∧ ∀ n, y n = τ (z n) := by rfl
+
 /-- Logical unfolding equivalence for `IsBlockSubstCoding`. -/
 @[grind =] theorem isBlockSubstCoding_iff {p q : ℕ} {α : Type u} {y : ℕ → α} :
     IsBlockSubstCoding p q y ↔
       ∃ (m : ℕ) (κ : BlockSubst p q (Fin m)) (z : ℕ → Fin m) (τ : Fin m → α),
         κ.IsFixedPoint z ∧ ∀ n, y n = τ (z n) := by exact Iff.rfl
+
 /-- Construct `IsBlockSubstCoding p q y` from a fixed point `z : ℕ → β` of a `p`-`q`-block
 substitution over any finite alphabet `[Finite β]`. -/
 theorem IsBlockSubstCoding.of_isFixedPoint_finite {p q : ℕ} {α : Type u} {β : Type v}
@@ -521,6 +560,7 @@ theorem IsBlockSubstCoding.of_isFixedPoint_finite {p q : ℕ} {α : Type u} {β 
     dsimp only [κ']; congr 2; funext i; exact (e.symm_apply_apply (w i)).symm
   exact ⟨m, κ', e ∘ z, τ ∘ e.symm, hint.isFixedPoint_comp hz,
     fun n ↦ by simp only [Function.comp_apply, Equiv.symm_apply_apply, hy n]⟩
+
 /-- Equivalence between `IsBlockSubstCoding p q y` (on canonical `Fin m` alphabets) and existence of
 a finite coding alphabet `β : Type u` with `[Finite β]`. -/
 theorem isBlockSubstCoding_iff_exists_finite {p q : ℕ} {α : Type u} {y : ℕ → α} :
@@ -534,6 +574,7 @@ theorem isBlockSubstCoding_iff_exists_finite {p q : ℕ} {α : Type u} {y : ℕ 
   have hint : κ.Intertwines κ' ULift.up := fun _ _ ↦ rfl
   exact ⟨ULift.{u} (Fin m), inferInstance, κ', ULift.up ∘ z, fun b ↦ τ b.down,
     hint.isFixedPoint_comp hz, fun n ↦ hy n⟩
+
 /-- Post-composing a `p`-`q`-block-substitution coding `y : ℕ → α` with any map `σ : α → γ`
 preserves `IsBlockSubstCoding p q`. -/
 theorem IsBlockSubstCoding.comp {p q : ℕ} {α : Type u} {γ : Type v} {y : ℕ → α}
@@ -541,6 +582,7 @@ theorem IsBlockSubstCoding.comp {p q : ℕ} {α : Type u} {γ : Type v} {y : ℕ
     IsBlockSubstCoding p q (σ ∘ y) := by
   obtain ⟨m, κ, z, τ, hz, hyz⟩ := hy
   exact ⟨m, κ, z, σ ∘ τ, hz, fun n ↦ by simp only [Function.comp_apply, hyz n]⟩
+
 /-- **Dekking's arithmetic subsequence theorem**: over any finite alphabet `[Finite α]`, if
 `x : ℕ → α` is a fixed point of a `p`-`q`-block substitution `κ` and `0 < r`, then the arithmetic
 subsequence `n ↦ x (r * n)` is a letter-to-letter coding of a fixed point of a `p`-`q`-block
@@ -551,6 +593,7 @@ theorem BlockSubst.IsFixedPoint.isBlockSubstCoding_mul {p q : ℕ} {α : Type u}
   have : NeZero r := ⟨hr.ne'⟩
   exact IsBlockSubstCoding.of_isFixedPoint_finite (hx.decimate r) (fun b ↦ b ⟨0, hr⟩)
     fun _ ↦ by simp only [Nat.add_zero]
+
 /-- Explicit `Fintype`-witness form of Dekking's arithmetic subsequence theorem over a finite
 alphabet `[Finite α]`, using the `r`-tuple alphabet `Fin r → α`. -/
 theorem BlockSubst.IsFixedPoint.exists_fintype_blockSubst_coding_mul {p q : ℕ} {α : Type u}
@@ -561,6 +604,7 @@ theorem BlockSubst.IsFixedPoint.exists_fintype_blockSubst_coding_mul {p q : ℕ}
   have : NeZero r := ⟨hr.ne'⟩
   exact ⟨Fin r → α, inferInstance, κ.decimate r, fun N i ↦ x (r * N + i.1), fun b ↦ b ⟨0, hr⟩,
     hx.decimate r, fun _ ↦ by simp only [Nat.add_zero]⟩
+
 /-- For `p < q` and any countable alphabet `α`, the set of sequences `y : ℕ → α` satisfying
 `IsBlockSubstCoding p q y` is countable. -/
 theorem countable_setOf_isBlockSubstCoding {p q : ℕ} {α : Type u} [Countable α] (hpq : p < q) :
@@ -586,6 +630,7 @@ theorem countable_setOf_isBlockSubstCoding {p q : ℕ} {α : Type u} [Countable 
   have hτ : s₁.2.choose_spec.choose_spec.choose = s₂.2.choose_spec.choose_spec.choose :=
     congrArg (Prod.snd ∘ Prod.snd) heq
   exact Subtype.ext (funext fun n ↦ by rw [h₁.2 n, h₂.2 n, hτ, hz])
+
 /-- For `p < q`, there exists a binary sequence `y : ℕ → Bool` that is not a coding of a fixed point
 of any `p`-`q`-block substitution. -/
 theorem exists_not_isBlockSubstCoding_bool {p q : ℕ} (hpq : p < q) :
@@ -605,44 +650,54 @@ variable {α : Type u}
 finite factor `w` of `x` also occurs as a factor of `x`. -/
 def IsReversalInvariant (x : ℕ → α) : Prop :=
   ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf w.reverse x
+
 /-- Definitional unfolding of `IsReversalInvariant`. -/
 theorem isReversalInvariant_def (x : ℕ → α) :
     IsReversalInvariant x =
       ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf w.reverse x := by rfl
+
 /-- Logical unfolding equivalence for `IsReversalInvariant`. -/
 @[grind =] theorem isReversalInvariant_iff {x : ℕ → α} :
     IsReversalInvariant x ↔
       ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf w.reverse x := by exact Iff.rfl
+
 /-- `x` is reversal invariant iff every factor of `x` satisfies `List.IsReversibleFactorOfInf`. -/
 theorem isReversalInvariant_iff_isReversibleFactorOfInf {x : ℕ → α} :
     IsReversalInvariant x ↔
       ∀ w : List α, List.IsFactorOfInf w x → List.IsReversibleFactorOfInf w x := by
   exact ⟨fun h w hw ↦ List.isReversibleFactorOfInf_iff.mpr ⟨hw, h w hw⟩,
     fun h w hw ↦ (List.isReversibleFactorOfInf_iff.mp (h w hw)).2⟩
+
 /-- A right-infinite word `x : ℕ → α` is invariant under `f : α → α` if `w.map f` occurs in `x`
 whenever `w` occurs in `x`. -/
 def IsMapInvariant (f : α → α) (x : ℕ → α) : Prop :=
   ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf (w.map f) x
+
 /-- Definitional unfolding of `IsMapInvariant`. -/
 theorem isMapInvariant_def (f : α → α) (x : ℕ → α) :
     IsMapInvariant f x =
       ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf (w.map f) x := by rfl
+
 /-- Logical unfolding equivalence for `IsMapInvariant`. -/
 @[grind =] theorem isMapInvariant_iff {f : α → α} {x : ℕ → α} :
     IsMapInvariant f x ↔
       ∀ w : List α, List.IsFactorOfInf w x → List.IsFactorOfInf (w.map f) x := by exact Iff.rfl
+
 /-- A binary sequence `x : ℕ → Bool` is mirror invariant (bitwise-complement invariant) if
 `w.bitCompl` occurs in `x` whenever `w` occurs in `x`. -/
 def IsBitComplInvariant (x : ℕ → Bool) : Prop :=
   ∀ w : List Bool, List.IsFactorOfInf w x → List.IsFactorOfInf w.bitCompl x
+
 /-- Definitional unfolding of `IsBitComplInvariant`. -/
 theorem isBitComplInvariant_def (x : ℕ → Bool) :
     IsBitComplInvariant x =
       ∀ w : List Bool, List.IsFactorOfInf w x → List.IsFactorOfInf w.bitCompl x := by rfl
+
 /-- Logical unfolding equivalence for `IsBitComplInvariant`. -/
 @[grind =] theorem isBitComplInvariant_iff {x : ℕ → Bool} :
     IsBitComplInvariant x ↔
       ∀ w : List Bool, List.IsFactorOfInf w x → List.IsFactorOfInf w.bitCompl x := by exact Iff.rfl
+
 /-- Bitwise-complement invariance on `ℕ → Bool` is equivalent to `IsMapInvariant (!·)`. -/
 theorem isBitComplInvariant_iff_isMapInvariant {x : ℕ → Bool} :
     IsBitComplInvariant x ↔ IsMapInvariant (!·) x := by
@@ -655,28 +710,34 @@ variable {α : Type u} [DecidableEq α]
 in `x : ℕ → α`, defined as convergence of `wordFrequency w (List.infPrefix x n)` to `μ`. -/
 def HasWordFrequency (x : ℕ → α) (w : List α) (μ : ℝ) : Prop :=
   Filter.Tendsto (fun n : ℕ ↦ wordFrequency w (List.infPrefix x n)) Filter.atTop (nhds μ)
+
 /-- Definitional unfolding of `HasWordFrequency`. -/
 theorem hasWordFrequency_def (x : ℕ → α) (w : List α) (μ : ℝ) :
     HasWordFrequency x w μ =
       Filter.Tendsto (fun n : ℕ ↦ wordFrequency w (List.infPrefix x n)) Filter.atTop (nhds μ) := by
   rfl
+
 /-- Logical unfolding equivalence for `HasWordFrequency`. -/
 @[simp, grind =] theorem hasWordFrequency_iff {x : ℕ → α} {w : List α} {μ : ℝ} :
     HasWordFrequency x w μ ↔
       Filter.Tendsto (fun n : ℕ ↦ wordFrequency w (List.infPrefix x n)) Filter.atTop (nhds μ) := by
   exact Iff.rfl
+
 /-- Uniqueness of limiting factor frequencies in `ℝ`. -/
 theorem HasWordFrequency.unique {x : ℕ → α} {w : List α} {μ₁ μ₂ : ℝ}
     (h₁ : HasWordFrequency x w μ₁) (h₂ : HasWordFrequency x w μ₂) : μ₁ = μ₂ :=
   tendsto_nhds_unique h₁ h₂
+
 /-- Every limiting factor frequency is nonnegative (`0 ≤ μ`). -/
 theorem HasWordFrequency.nonneg {x : ℕ → α} {w : List α} {μ : ℝ}
     (h : HasWordFrequency x w μ) : 0 ≤ μ :=
   ge_of_tendsto' h fun n ↦ wordFrequency_nonneg w (List.infPrefix x n)
+
 /-- Every limiting factor frequency is at most `1` (`μ ≤ 1`). -/
 theorem HasWordFrequency.le_one {x : ℕ → α} {w : List α} {μ : ℝ}
     (h : HasWordFrequency x w μ) : μ ≤ 1 :=
   le_of_tendsto' h fun n ↦ wordFrequency_le_one w (List.infPrefix x n)
+
 /-- The empty word `[]` has limiting factor frequency `1` in every infinite word `x`. -/
 theorem hasWordFrequency_nil (x : ℕ → α) : HasWordFrequency x [] 1 := by
   rw [hasWordFrequency_iff]
@@ -685,6 +746,7 @@ theorem hasWordFrequency_nil (x : ℕ → α) : HasWordFrequency x [] 1 := by
   dsimp only
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   rw [wordFrequency_def, wordOccurrenceCount_nil, List.length_infPrefix, div_self hn0]
+
 private lemma wordOccurrenceCount_infPrefix_eq_card (x : ℕ → α) (u : List α) (m : ℕ) :
     wordOccurrenceCount u (List.infPrefix x m) =
       ((Finset.range m).filter
@@ -693,6 +755,7 @@ private lemma wordOccurrenceCount_infPrefix_eq_card (x : ℕ → α) (u : List �
   congr 1
   refine Finset.filter_congr fun i _ ↦ and_congr_right fun hfit ↦ ?_
   rw [List.infPrefix_drop, List.infSlice_take, Nat.min_eq_left (by omega)]
+
 /-- Any finite word `w` that does not occur as a factor of `x` has limiting frequency `0` in `x`. -/
 theorem hasWordFrequency_zero_of_not_isFactorOfInf {x : ℕ → α} {w : List α}
     (hw : ¬ List.IsFactorOfInf w x) : HasWordFrequency x w 0 := by
@@ -703,6 +766,7 @@ theorem hasWordFrequency_zero_of_not_isFactorOfInf {x : ℕ → α} {w : List α
       exact fun i _ h ↦ hw ⟨i, h.2⟩
     rw [wordFrequency_def, hocc, Nat.cast_zero, zero_div]
   simpa only [hzero] using tendsto_const_nhds
+
 private lemma tendsto_sub_const_div_nat (c : ℝ) :
     Filter.Tendsto (fun n : ℕ ↦ ((n : ℝ) - c) / (n : ℝ)) Filter.atTop (nhds 1) := by
   have h0 : Filter.Tendsto (fun n : ℕ ↦ 1 - c / (n : ℝ)) Filter.atTop (nhds (1 - 0)) :=
@@ -711,6 +775,7 @@ private lemma tendsto_sub_const_div_nat (c : ℝ) :
   refine h0.congr' ((Filter.eventually_ge_atTop 1).mono fun n hn ↦ ?_)
   dsimp only
   rw [sub_div, div_self (Nat.cast_ne_zero.mpr (by omega))]
+
 /-- Equivalence between `HasWordFrequency x w μ` and convergence of the window-normalized ratio
 `wordOccurrenceCount w (List.infPrefix x n) / (n + 1 - w.length)` as `n → ∞`. -/
 theorem hasWordFrequency_iff_tendsto_window {x : ℕ → α} {w : List α} {μ : ℝ} :
@@ -743,6 +808,7 @@ theorem hasWordFrequency_iff_tendsto_window {x : ℕ → α} {w : List α} {μ :
   have hlen : (w.length : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : w.length ≤ n)
   have hden : (n + 1 - w.length : ℝ) ≠ 0 := by linarith
   rw [wordFrequency_def, List.length_infPrefix]; field_simp [hn0, hden]
+
 /-- In a uniformly recurrent one-sided word `x`, every factor `w` of `x` that admits a limiting
 frequency `μ` satisfies `0 < μ`. -/
 theorem HasWordFrequency.pos_of_isUniformlyRecurrentOneSided {x : ℕ → α} {w : List α} {μ : ℝ}
@@ -777,6 +843,7 @@ theorem HasWordFrequency.pos_of_isUniformlyRecurrentOneSided {x : ℕ → α} {w
           (Nat.cast_pos.mpr (Nat.mul_pos (by omega) hR_pos)), one_mul, Nat.cast_mul]
         exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hpref m)) (Nat.cast_nonneg R))
     exact lt_of_lt_of_le (by positivity) hle
+
 /-- If `x` is uniformly recurrent, every factor of `x` admits a limiting frequency, and limiting
 frequencies are invariant under word reversal, then `x` is reversal invariant. -/
 theorem isReversalInvariant_of_isUniformlyRecurrentOneSided {x : ℕ → α}
@@ -821,6 +888,7 @@ theorem wordOccurrenceCount_infPrefix_eq_add_bool_append (x : ℕ → Bool) {w :
   · rintro (⟨_, _, hi_eq⟩ | ⟨_, _, hi_eq⟩) <;>
       exact ⟨by omega, by omega,
         (List.append_inj hi_eq (by simp only [List.length_infSlice])).1⟩
+
 /-- In any binary prefix `List.infPrefix x n`, the single-letter counts of `[false]` and `[true]`
 sum to `n`. -/
 theorem wordOccurrenceCount_singleton_false_add_true (x : ℕ → Bool) (n : ℕ) :
@@ -847,6 +915,7 @@ theorem wordOccurrenceCount_singleton_false_add_true (x : ℕ → Bool) (n : ℕ
     | false => exact Or.inl ⟨hi, by omega, rfl⟩
     | true => exact Or.inr ⟨hi, by omega, rfl⟩
   rw [hunion, Finset.card_range]
+
 /-- **Binary right-extension additivity of limiting factor frequencies**: for *every* binary word
 `w : List Bool` (including `w = []`), if `w ++ [false]` has limiting frequency `μ₀` in `x` and
 `w ++ [true]` has limiting frequency `μ₁` in `x`, then `w` has limiting frequency `μ₀ + μ₁` in `x`.
@@ -894,14 +963,17 @@ variable {α : Type u}
 every `i` with `i + p < v.length`. -/
 def HasWordPeriod (v : List α) (p : ℕ) : Prop :=
   0 < p ∧ ∀ i (hi : i + p < v.length), v[i]'(by omega) = v[i + p]'hi
+
 /-- Definitional unfolding of `HasWordPeriod`. -/
 theorem hasWordPeriod_def (v : List α) (p : ℕ) :
     HasWordPeriod v p =
       (0 < p ∧ ∀ i (hi : i + p < v.length), v[i]'(by omega) = v[i + p]'hi) := by rfl
+
 /-- Logical unfolding equivalence for `HasWordPeriod`. -/
 @[grind =] theorem hasWordPeriod_iff {v : List α} {p : ℕ} :
     HasWordPeriod v p ↔
       0 < p ∧ ∀ i (hi : i + p < v.length), v[i]'(by omega) = v[i + p]'hi := by exact Iff.rfl
+
 private lemma getElem_replicate_flatten {u : List α} (hu : u ≠ []) (k m : ℕ)
     (hm : m < (List.replicate k u).flatten.length) :
     (List.replicate k u).flatten[m] =
@@ -919,6 +991,7 @@ private lemma getElem_replicate_flatten {u : List α} (hu : u ≠ []) (k m : ℕ
         rw [List.length_append] at hm; omega
       rw [List.getElem_append_right hge, ih (m - u.length) hsub]
       congr 1; conv_rhs => rw [← Nat.sub_add_cancel hge, Nat.add_mod_right]
+
 /-- For every nonempty word `u ≠ []` and every `k : ℕ`, `(List.replicate k u).flatten` has period
 `u.length`. -/
 theorem hasWordPeriod_replicate_flatten {u : List α} (hu : u ≠ []) (k : ℕ) :
@@ -927,21 +1000,25 @@ theorem hasWordPeriod_replicate_flatten {u : List α} (hu : u ≠ []) (k : ℕ) 
   rw [getElem_replicate_flatten hu k i (by omega),
     getElem_replicate_flatten hu k (i + u.length) hi]
   exact congrArg _ (Fin.ext (Nat.add_mod_right i u.length).symm)
+
 /-- The critical exponent `E(x) ∈ ENNReal` (`[0, ∞]`) of a right-infinite word `x : ℕ → α`, defined
 as the supremum of `v.length / p` over all nonempty factors `v` of `x` and periods `p` of `v`. -/
 noncomputable def criticalExponent (x : ℕ → α) : ENNReal :=
   sSup { r : ENNReal | ∃ (v : List α) (p : ℕ),
     v ≠ [] ∧ List.IsFactorOfInf v x ∧ HasWordPeriod v p ∧ r = (v.length : ENNReal) / (p : ENNReal) }
+
 /-- Definitional unfolding of `criticalExponent`. -/
 theorem criticalExponent_def (x : ℕ → α) :
     criticalExponent x = sSup { r : ENNReal | ∃ (v : List α) (p : ℕ), v ≠ [] ∧
       List.IsFactorOfInf v x ∧ HasWordPeriod v p ∧ r = (v.length : ENNReal) / (p : ENNReal) } := by
   rfl
+
 /-- Every nonempty factor `v` of `x` with period `p` gives a lower bound `v.length / p ≤ E(x)`. -/
 theorem le_criticalExponent_of_isFactorOfInf_hasWordPeriod {x : ℕ → α} {v : List α} {p : ℕ}
     (hv : v ≠ []) (hfac : List.IsFactorOfInf v x) (hper : HasWordPeriod v p) :
     (v.length : ENNReal) / (p : ENNReal) ≤ criticalExponent x := by
   exact le_sSup ⟨v, p, hv, hfac, hper, rfl⟩
+
 /-- If `(List.replicate k u).flatten` (`u ≠ []`) occurs in `x`, then `k ≤ criticalExponent x`. -/
 theorem le_criticalExponent_of_replicate_flatten {x : ℕ → α} {u : List α} (hu : u ≠ []) {k : ℕ}
     (hfac : List.IsFactorOfInf (List.replicate k u).flatten x) :
@@ -958,6 +1035,7 @@ theorem le_criticalExponent_of_replicate_flatten {x : ℕ → α} {u : List α} 
     rw [hlen, Nat.cast_mul, ENNReal.mul_div_cancel_right (Nat.cast_ne_zero.mpr hp.ne')
       (ENNReal.natCast_ne_top u.length)] at hbound
     exact hbound
+
 /-- If a nonempty `k`-power `w` (`PaperLib.List.IsWordPower k w`, `w ≠ []`) occurs as a factor of
 `x`, then `k ≤ criticalExponent x`. -/
 theorem le_criticalExponent_of_isWordPower {x : ℕ → α} {k : ℕ} {w : List α}
@@ -966,6 +1044,7 @@ theorem le_criticalExponent_of_isWordPower {x : ℕ → α} {k : ℕ} {w : List 
   obtain ⟨u, rfl⟩ := PaperLib.List.isWordPower_iff.mp hpow
   exact le_criticalExponent_of_replicate_flatten
     (fun hnil ↦ hw (by simp only [hnil, List.flatten_replicate_nil])) hfac
+
 /-- When `criticalExponent x = K` (`K : ℕ`) and `x` contains a nonempty `K`-power, `K` is the
 greatest integer `k : ℕ` for which `x` contains a nonempty `k`-power. -/
 theorem isGreatest_wordPower_of_criticalExponent_eq {x : ℕ → α} {K : ℕ}
@@ -976,6 +1055,7 @@ theorem isGreatest_wordPower_of_criticalExponent_eq {x : ℕ → α} {K : ℕ}
       K :=
   ⟨hK, fun _ ⟨_, hw, hpow, hfac⟩ ↦ by
     have hle := le_criticalExponent_of_isWordPower hw hpow hfac; rwa [hE, Nat.cast_le] at hle⟩
+
 /-- Every constant right-infinite word `fun _ ↦ a` has infinite critical exponent `⊤`. -/
 theorem criticalExponent_const (a : α) : criticalExponent (fun _ : ℕ ↦ a) = ⊤ := by
   have hrep : ∀ m : ℕ, (List.replicate m [a]).flatten = List.replicate m a := fun m ↦ by
@@ -990,6 +1070,7 @@ theorem criticalExponent_const (a : α) : criticalExponent (fun _ : ℕ ↦ a) =
     exact ⟨0, List.ext_getElem (by simp only [List.length_infSlice, List.length_replicate])
       fun _ _ _ ↦ by simp only [List.getElem_infSlice, List.getElem_replicate]⟩
   exact hn.not_ge (le_criticalExponent_of_replicate_flatten (List.cons_ne_nil a []) hfac)
+
 /-- **Critical exponent of the Thue–Morse word**: `criticalExponent TauCeti.thueMorse = 2`. -/
 theorem criticalExponent_thueMorse : criticalExponent TauCeti.thueMorse = 2 := by
   refine le_antisymm (by

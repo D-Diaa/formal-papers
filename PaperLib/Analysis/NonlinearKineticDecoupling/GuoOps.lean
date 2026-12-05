@@ -6,13 +6,13 @@ import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 /-!
-# Linearized Grad-Cutoff Boltzmann Operators and Weighted $L^2_\nu$ Estimates
+# Linearized Grad-Cutoff Boltzmann Operators and Quadratic Expansion
 
 Linearized collision operator $L h = \nu h - K h$ with $K = K_{2,1} + K_{2,2} - K_1$, symmetric
-bilinear perturbation operator $\Gamma(g, h)$, quadratic collision expansion
-$Q(\mathcal{M} + \sqrt{\mathcal{M}} h) = \sqrt{\mathcal{M}}(-L h + \Gamma(h, h))$,
-symmetry of $K$ and $L$, and sharp weighted $L^2_\nu(\mathbb{R}^d)$ boundedness and tail
-estimates for hard-potential Grad angular-cutoff kernels ($\gamma \in [0, 1]$, $d \ge 2$).
+bilinear perturbation operator $\Gamma(g, h)$, weighted $L^2_\nu(\mathbb{R}^d)$ space definitions,
+measure-preserving elastic collision geometry helpers, and the quadratic collision expansion
+$Q(\mathcal{M} + \sqrt{\mathcal{M}} h) = \sqrt{\mathcal{M}}(-L h + \Gamma(h, h))$
+for hard-potential Grad angular-cutoff kernels ($\gamma \in [0, 1]$, $d \ge 2$).
 -/
 
 @[expose] public section

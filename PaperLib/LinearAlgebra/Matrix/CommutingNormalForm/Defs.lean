@@ -238,11 +238,14 @@ theorem rotMat_apply (α β : ℝ) (i j : Fin 2) :
 /-- `(0, 0)` entry of `rotMat α β`. -/
 @[simp, grind =] theorem rotMat_zero_zero (α β : ℝ) : rotMat α β 0 0 = α := by
   rw [rotMat_apply]; rfl
+
 /-- `(0, 1)` entry of `rotMat α β`. -/
 @[simp, grind =] theorem rotMat_zero_one (α β : ℝ) : rotMat α β 0 1 = -β := by
   rw [rotMat_apply]; rfl
+
 /-- `(1, 0)` entry of `rotMat α β`. -/
 @[simp, grind =] theorem rotMat_one_zero (α β : ℝ) : rotMat α β 1 0 = β := by rw [rotMat_apply]; rfl
+
 /-- `(1, 1)` entry of `rotMat α β`. -/
 @[simp, grind =] theorem rotMat_one_one (α β : ℝ) : rotMat α β 1 1 = α := by rw [rotMat_apply]; rfl
 

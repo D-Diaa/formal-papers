@@ -98,10 +98,12 @@ private def lp2MeasureRestrictL {α : Type*} [MeasurableSpace α] (μ : Measure 
     Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 (μ.restrict Γ) :=
   Lp.LpToLpOfMeasureLeSMul (E := ℝ) (p := 2) (c := 1) ENNReal.one_ne_top
     (by simpa [one_smul] using (Measure.restrict_le_self : μ.restrict Γ ≤ μ))
+
 private theorem coeFn_lp2MeasureRestrictL {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (Γ : Set α) (f : Lp ℝ 2 μ) : lp2MeasureRestrictL μ Γ f =ᵐ[μ.restrict Γ] f :=
   Lp.coeFn_LpToLpOfMeasureLeSMul (E := ℝ) (p := 2) (c := 1) ENNReal.one_ne_top
     (by simpa [one_smul] using (Measure.restrict_le_self : μ.restrict Γ ≤ μ)) f
+
 private theorem norm_lp2MeasureRestrictL_le {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (Γ : Set α) (f : Lp ℝ 2 μ) : ‖lp2MeasureRestrictL μ Γ f‖ ≤ ‖f‖ := by
   have hop : ‖lp2MeasureRestrictL μ Γ‖ ≤ 1 := by
@@ -110,21 +112,25 @@ private theorem norm_lp2MeasureRestrictL_le {α : Type*} [MeasurableSpace α] (�
       (by simpa [one_smul] using (Measure.restrict_le_self : μ.restrict Γ ≤ μ))
   exact ((lp2MeasureRestrictL μ Γ).le_opNorm f).trans
     ((mul_le_mul_of_nonneg_right hop (norm_nonneg f)).trans_eq (one_mul _))
+
 private theorem euclideanSurfaceMeasure_univ_eq_frontier {d : ℕ}
     (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     euclideanSurfaceMeasure Ω univ = euclideanSurfaceMeasure Ω (frontier Ω) := by
   rw [euclideanSurfaceMeasure_univ, euclideanSurfaceMeasure_apply _ isClosed_frontier.measurableSet,
     inter_self]
+
 private abbrev splitOpens {d : ℕ} (hd : 0 < d) (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     Opens (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (d - 1)))) :=
   ⟨euclideanSplitEquiv hd '' (Ω : Set (EuclideanSpace ℝ (Fin d))),
     (euclideanSplitEquiv hd).toHomeomorph.isOpenMap _ Ω.isOpen⟩
+
 private theorem splitOpens_eq_preimage {d : ℕ} (hd : 0 < d)
     (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     (splitOpens hd Ω : Set (WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (d - 1))))) =
       (euclideanSplitEquiv hd).toAffineIsometryEquiv.symm ⁻¹'
         (Ω : Set (EuclideanSpace ℝ (Fin d))) :=
   (euclideanSplitEquiv hd).toEquiv.image_eq_preimage_symm _
+
 private theorem measurePreserving_euclideanSplitEquiv_surface {d : ℕ} (hd : 0 < d)
     (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     MeasurePreserving (euclideanSplitEquiv hd)
@@ -249,6 +255,7 @@ def vecFrontierTraceEuclidL :
       PiLp 2 (fun _ : Fin d ↦
         Lp ℝ 2 (euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d))))) :=
   piLpMapCLM (frontierTraceEuclidL hd hΩ)
+
 @[simp] theorem vecFrontierTraceEuclidL_apply (u : SobolevH1Vec Ω) (i : Fin d) :
     vecFrontierTraceEuclidL hd hΩ u i = frontierTraceEuclidL hd hΩ (u i) := by rfl
 
@@ -275,12 +282,14 @@ def partialBoundaryTraceL (Γ : Set (EuclideanSpace ℝ (Fin d))) :
       Lp ℝ 2 ((euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d)))).restrict Γ) :=
   (lp2MeasureRestrictL (euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d)))) Γ).comp
     (frontierTraceEuclidL hd hΩ)
+
 /-- Almost everywhere for `σ_∂ ⌞ Γ`, `partialBoundaryTraceL` agrees with `frontierTraceEuclidL`. -/
 theorem partialBoundaryTraceL_ae_eq (Γ : Set (EuclideanSpace ℝ (Fin d))) (u : W1p volume Ω 2) :
     partialBoundaryTraceL hd hΩ Γ u =ᵐ[
       (euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d)))).restrict Γ]
       frontierTraceEuclidL hd hΩ u :=
   coeFn_lp2MeasureRestrictL _ Γ (frontierTraceEuclidL hd hΩ u)
+
 /-- Restricting the scalar frontier trace to `Γ` does not increase the `L²` norm. -/
 theorem norm_partialBoundaryTraceL_le (Γ : Set (EuclideanSpace ℝ (Fin d))) (u : W1p volume Ω 2) :
     ‖partialBoundaryTraceL hd hΩ Γ u‖ ≤ ‖frontierTraceEuclidL hd hΩ u‖ :=
@@ -292,9 +301,11 @@ def vecPartialBoundaryTraceL (Γ : Set (EuclideanSpace ℝ (Fin d))) :
       PiLp 2 (fun _ : Fin d ↦
         Lp ℝ 2 ((euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin d)))).restrict Γ)) :=
   piLpMapCLM (partialBoundaryTraceL hd hΩ Γ)
+
 @[simp] theorem vecPartialBoundaryTraceL_apply (Γ : Set (EuclideanSpace ℝ (Fin d)))
     (u : SobolevH1Vec Ω) (i : Fin d) :
     vecPartialBoundaryTraceL hd hΩ Γ u i = partialBoundaryTraceL hd hΩ Γ (u i) := by rfl
+
 /-- Restricting the vector frontier trace to `Γ` does not increase the `L²` norm. -/
 theorem norm_vecPartialBoundaryTraceL_le (Γ : Set (EuclideanSpace ℝ (Fin d)))
     (u : SobolevH1Vec Ω) :
@@ -308,16 +319,20 @@ theorem norm_vecPartialBoundaryTraceL_le (Γ : Set (EuclideanSpace ℝ (Fin d)))
 def mixedDirichletSubmodule (ΓD : Set (EuclideanSpace ℝ (Fin d))) :
     Submodule ℝ (SobolevH1Vec Ω) :=
   LinearMap.ker (vecPartialBoundaryTraceL hd hΩ ΓD).toLinearMap
+
 /-- Type-level mixed-Dirichlet Hilbert Sobolev space `H¹_{Γ_D}(Ω; ℝ^d)`. -/
 abbrev MixedDirichletH1Vec (ΓD : Set (EuclideanSpace ℝ (Fin d))) :=
   mixedDirichletSubmodule hd hΩ ΓD
+
 @[simp] theorem mem_mixedDirichletSubmodule_iff (ΓD : Set (EuclideanSpace ℝ (Fin d)))
     (u : SobolevH1Vec Ω) :
     u ∈ mixedDirichletSubmodule hd hΩ ΓD ↔ vecPartialBoundaryTraceL hd hΩ ΓD u = 0 := by rfl
+
 /-- The mixed-Dirichlet subspace `H¹_{Γ_D}(Ω; ℝ^d)` is norm-closed in `H¹(Ω; ℝ^d)`. -/
 theorem isClosed_mixedDirichletSubmodule (ΓD : Set (EuclideanSpace ℝ (Fin d))) :
     IsClosed (mixedDirichletSubmodule hd hΩ ΓD : Set (SobolevH1Vec Ω)) :=
   (vecPartialBoundaryTraceL hd hΩ ΓD).isClosed_ker
+
 /-- `H¹_{Γ_D}(Ω; ℝ^d)` is a complete real Hilbert space as a closed subspace of `H¹(Ω; ℝ^d)`. -/
 instance completeSpace_mixedDirichletSubmodule (ΓD : Set (EuclideanSpace ℝ (Fin d))) :
     CompleteSpace (mixedDirichletSubmodule hd hΩ ΓD) :=
@@ -524,6 +539,7 @@ def coordW1pBall (R : ℝ) (i : Fin d) :
     refine ((hasWeakFDerivOn_of_differentiableOn (μ := volume) (Ω := U) hloc hdiff).congr_ae
       hmem.coeFn_toLp.symm).congr_ae_deriv ?_
     filter_upwards [hg_ae] with x hx; rw [hfderiv x, hx]
+
 /-- Almost everywhere on `B(0, R)`, the value of `coordW1pBall R i` is `x ↦ x i`. -/
 theorem value_coordW1pBall_ae (R : ℝ) (i : Fin d) :
     W1p.value (coordW1pBall R i) =ᵐ[

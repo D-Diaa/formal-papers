@@ -157,13 +157,16 @@ noncomputable def homogeneousMonomialBasis (m : ℕ) :
     Module.Basis ((Finset.univ : Finset ι).finsuppAntidiag m) R (homogeneousSubmodule ι R m) :=
   (TauCeti.homogeneousMonomialBasis m).reindex (Equiv.subtypeEquiv (Equiv.refl _) fun d ↦ by
     simp [Finset.mem_finsuppAntidiag, Finsupp.degree_eq_sum])
+
 lemma homogeneousMonomialBasis_def (m : ℕ) : homogeneousMonomialBasis (R := R) (ι := ι) m =
     (TauCeti.homogeneousMonomialBasis m).reindex (Equiv.subtypeEquiv (Equiv.refl _) fun d ↦ by
       simp [Finset.mem_finsuppAntidiag, Finsupp.degree_eq_sum]) := rfl
+
 @[simp, grind =]
 lemma coe_homogeneousMonomialBasis_apply (m : ℕ) (d : (Finset.univ : Finset ι).finsuppAntidiag m) :
     ((homogeneousMonomialBasis (R := R) m d : homogeneousSubmodule ι R m) : MvPolynomial ι R) =
       monomial d.1 1 := by simp [homogeneousMonomialBasis_def]
+
 @[simp, grind =]
 lemma homogeneousMonomialBasis_repr_apply (m : ℕ) (p : homogeneousSubmodule ι R m)
     (d : (Finset.univ : Finset ι).finsuppAntidiag m) :
@@ -175,6 +178,7 @@ private noncomputable def pullbackPolyAlgHom {R V W ι₁ ι₂ : Type*} [CommSe
     (b₁ : Module.Basis ι₁ R V) (b₂ : Module.Basis ι₂ R W) (f : W →ₗ[R] V) :
     MvPolynomial ι₁ R →ₐ[R] MvPolynomial ι₂ R :=
   aeval fun i ↦ ∑ j : ι₂, C (b₁.coord i (f (b₂ j))) * X j
+
 private lemma pullbackPolyAlgHom_X {R V W ι₁ ι₂ : Type*} [CommSemiring R]
     [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W] [Fintype ι₂]
     (b₁ : Module.Basis ι₁ R V) (b₂ : Module.Basis ι₂ R W) (f : W →ₗ[R] V) (i : ι₁) :
@@ -229,16 +233,19 @@ noncomputable def pullbackHomogeneousEnd (b : Module.Basis ι R V) (α : V →�
         IsHomogeneous.sum _ _ _ fun _ _ ↦ isHomogeneous_C_mul_X _ _⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' _ _ := Subtype.ext (map_smul _ _ _)
+
 lemma pullbackHomogeneousEnd_def (b : Module.Basis ι R V) (α : V →ₗ[R] V) (m : ℕ) :
     pullbackHomogeneousEnd b α m =
       { toFun := fun p ↦ ⟨aeval (fun i ↦ ∑ j : ι, C (b.coord i (α (b j))) * X j) p.1,
           (pullbackHomogeneousEnd b α m p).2⟩
         map_add' := fun _ _ ↦ Subtype.ext (map_add _ _ _)
         map_smul' := fun _ _ ↦ Subtype.ext (map_smul _ _ _) } := rfl
+
 @[simp, grind =]
 lemma coe_pullbackHomogeneousEnd_apply (b : Module.Basis ι R V) (α : V →ₗ[R] V) (m : ℕ)
     (p : homogeneousSubmodule ι R m) : (pullbackHomogeneousEnd b α m p : MvPolynomial ι R) =
       aeval (fun i ↦ ∑ j : ι, C (b.coord i (α (b j))) * X j) p.1 := rfl
+
 @[simp]
 lemma pullbackHomogeneousEnd_id (b : Module.Basis ι R V) (m : ℕ) :
     pullbackHomogeneousEnd b LinearMap.id m = LinearMap.id := by
@@ -285,8 +292,10 @@ variable {R V ι : Type*} [CommRing R] [AddCommGroup V] [Module R V] [Fintype ι
 /-- Molien denominator formal power series $D_b(\alpha; X) := \det(1 - X \cdot A_b(\alpha))$. -/
 noncomputable def molienDenomSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) : R⟦X⟧ :=
   Matrix.det (1 - (PowerSeries.X : R⟦X⟧) • (LinearMap.toMatrix b b α).map PowerSeries.C)
+
 lemma molienDenomSeries_def (b : Module.Basis ι R V) (α : V →ₗ[R] V) : molienDenomSeries b α =
     Matrix.det (1 - (PowerSeries.X : R⟦X⟧) • (LinearMap.toMatrix b b α).map PowerSeries.C) := rfl
+
 @[simp, grind =]
 theorem constantCoeff_molienDenomSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) :
     PowerSeries.constantCoeff (molienDenomSeries b α) = 1 := by
@@ -299,15 +308,19 @@ theorem constantCoeff_molienDenomSeries (b : Module.Basis ι R V) (α : V →ₗ
 /-- Formal Molien series $M_b(\alpha; X) := D_b(\alpha; X)^{-1} \in R⟦X⟧$. -/
 noncomputable def molienSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) : R⟦X⟧ :=
   PowerSeries.invOfUnit (molienDenomSeries b α) 1
+
 lemma molienSeries_def (b : Module.Basis ι R V) (α : V →ₗ[R] V) :
     molienSeries b α = PowerSeries.invOfUnit (molienDenomSeries b α) 1 := rfl
+
 @[simp, grind =]
 theorem constantCoeff_molienSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) :
     PowerSeries.constantCoeff (molienSeries b α) = 1 := by simp [molienSeries_def]
+
 @[simp]
 theorem molienDenomSeries_mul_molienSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) :
     molienDenomSeries b α * molienSeries b α = 1 :=
   PowerSeries.mul_invOfUnit (molienDenomSeries b α) 1 (constantCoeff_molienDenomSeries b α)
+
 @[simp]
 theorem molienSeries_mul_molienDenomSeries (b : Module.Basis ι R V) (α : V →ₗ[R] V) :
     molienSeries b α * molienDenomSeries b α = 1 := by
@@ -358,8 +371,10 @@ section TriangularMonomial
 variable {R : Type*} [CommRing R] {n : ℕ}
 
 private def finIdxSum (d : Fin n →₀ ℕ) : ℕ := ∑ k : Fin n, (k : ℕ) * d k
+
 private def HasMinIdxSum (w : ℕ) (p : MvPolynomial (Fin n) R) : Prop :=
   ∀ e : Fin n →₀ ℕ, p.coeff e ≠ 0 → w ≤ finIdxSum e
+
 private def LeadsWith (d : Fin n →₀ ℕ) (c : R) (p : MvPolynomial (Fin n) R) : Prop :=
   ∃ r : MvPolynomial (Fin n) R, HasMinIdxSum (finIdxSum d + 1) r ∧ p = monomial d c + r
 
@@ -369,6 +384,7 @@ private lemma HasMinIdxSum.add {w : ℕ} {p q : MvPolynomial (Fin n) R}
   by_cases hp0 : p.coeff e = 0
   · exact hq e (by rwa [hadd, hp0, zero_add] at he)
   · exact hp e hp0
+
 private lemma HasMinIdxSum.mul {w₁ w₂ : ℕ} {p q : MvPolynomial (Fin n) R}
     (hp : HasMinIdxSum w₁ p) (hq : HasMinIdxSum w₂ q) :
     HasMinIdxSum (w₁ + w₂) (p * q) := fun e he ↦ by
@@ -376,8 +392,10 @@ private lemma HasMinIdxSum.mul {w₁ w₂ : ℕ} {p q : MvPolynomial (Fin n) R}
   have hsum : finIdxSum (e₁ + e₂) = finIdxSum e₁ + finIdxSum e₂ := by
     simp [finIdxSum, mul_add, Finset.sum_add_distrib]
   exact hsum ▸ Nat.add_le_add (hp e₁ (mem_support_iff.mp he₁)) (hq e₂ (mem_support_iff.mp he₂))
+
 private lemma LeadsWith.one : LeadsWith (0 : Fin n →₀ ℕ) (1 : R) 1 :=
   ⟨0, fun _ he ↦ by simp at he, by simp [monomial_zero']⟩
+
 private lemma LeadsWith.mul {d₁ d₂ : Fin n →₀ ℕ} {c₁ c₂ : R} {p₁ p₂ : MvPolynomial (Fin n) R}
     (h₁ : LeadsWith d₁ c₁ p₁) (h₂ : LeadsWith d₂ c₂ p₂) :
     LeadsWith (d₁ + d₂) (c₁ * c₂) (p₁ * p₂) := by
@@ -393,10 +411,12 @@ private lemma LeadsWith.mul {d₁ d₂ : Fin n →₀ ℕ} {c₁ c₂ : R} {p₁
     fun e he ↦ by have := (HasMinIdxSum.mul hr₁ hr₂) e he; omega
   exact (show (finIdxSum d₁ + 1) + finIdxSum d₂ = finIdxSum d₁ + finIdxSum d₂ + 1 by omega) ▸
     HasMinIdxSum.mul hr₁ (hm d₂ c₂)
+
 private lemma LeadsWith.pow {d : Fin n →₀ ℕ} {c : R} {p : MvPolynomial (Fin n) R}
     (hp : LeadsWith d c p) : ∀ k : ℕ, LeadsWith (k • d) (c ^ k) (p ^ k)
   | 0 => by simpa using LeadsWith.one
   | m + 1 => by rw [pow_succ, pow_succ, succ_nsmul]; exact (LeadsWith.pow hp m).mul hp
+
 private lemma LeadsWith.prod {α : Type*} (s : Finset α) (d : α → (Fin n →₀ ℕ)) (c : α → R)
     (p : α → MvPolynomial (Fin n) R) (h : ∀ a ∈ s, LeadsWith (d a) (c a) (p a)) :
     LeadsWith (∑ a ∈ s, d a) (∏ a ∈ s, c a) (∏ a ∈ s, p a) := by
@@ -535,8 +555,10 @@ def repInvariants {R G W : Type*} [Semiring R] [Monoid G] [AddCommMonoid W] [Mod
   zero_mem' g := map_zero (ρ g)
   add_mem' {x y} hx hy g := by rw [map_add, hx g, hy g]
   smul_mem' c {x} hx g := by rw [map_smul, hx g]
+
 lemma repInvariants_def {R G W : Type*} [Semiring R] [Monoid G] [AddCommMonoid W] [Module R W]
     (ρ : Representation R G W) : (repInvariants ρ : Set W) = {w | ∀ g : G, ρ g w = w} := rfl
+
 @[simp, grind =]
 lemma mem_repInvariants_iff {R G W : Type*} [Semiring R] [Monoid G] [AddCommMonoid W] [Module R W]
     (ρ : Representation R G W) (w : W) : w ∈ repInvariants ρ ↔ ∀ g : G, ρ g w = w := Iff.rfl
@@ -556,11 +578,13 @@ noncomputable def polyHomogeneousRep (b : Module.Basis ι R V) (ρ : Representat
   map_one' := by rw [inv_one, map_one, Module.End.one_eq_id, pullbackHomogeneousEnd_id]; rfl
   map_mul' g h := by
     rw [mul_inv_rev, map_mul, Module.End.mul_eq_comp, pullbackHomogeneousEnd_comp]; rfl
+
 lemma polyHomogeneousRep_def (b : Module.Basis ι R V) (ρ : Representation R G V) (m : ℕ) :
     polyHomogeneousRep b ρ m =
       { toFun := fun g ↦ pullbackHomogeneousEnd b (ρ g⁻¹) m,
         map_one' := (polyHomogeneousRep b ρ m).map_one',
         map_mul' := (polyHomogeneousRep b ρ m).map_mul' } := rfl
+
 @[simp, grind =]
 lemma polyHomogeneousRep_apply (b : Module.Basis ι R V) (ρ : Representation R G V) (m : ℕ)
     (g : G) : polyHomogeneousRep b ρ m g = pullbackHomogeneousEnd b (ρ g⁻¹) m := rfl
@@ -570,8 +594,10 @@ built via `Representation.exteriorPower` on `ρ.dual`. -/
 noncomputable def bigradedRep (b : Module.Basis ι R V) (ρ : Representation R G V) (m j : ℕ) :
     Representation R G ((homogeneousSubmodule ι R m) ⊗[R] (⋀[R]^j (Module.Dual R V))) :=
   (polyHomogeneousRep b ρ m).tprod (ρ.dual.exteriorPower j)
+
 lemma bigradedRep_def (b : Module.Basis ι R V) (ρ : Representation R G V) (m j : ℕ) :
     bigradedRep b ρ m j = (polyHomogeneousRep b ρ m).tprod (ρ.dual.exteriorPower j) := rfl
+
 @[simp, grind =]
 lemma bigradedRep_apply_tmul (b : Module.Basis ι R V) (ρ : Representation R G V) (m j : ℕ) (g : G)
     (p : homogeneousSubmodule ι R m) (ω : ⋀[R]^j (Module.Dual R V)) :
@@ -584,9 +610,11 @@ noncomputable def trigradedRep (b : Module.Basis ι R V) (ρ : Representation R 
     Representation R G
       ((homogeneousSubmodule ι R m) ⊗[R] ((⋀[R]^j (Module.Dual R V)) ⊗[R] (⋀[R]^k V))) :=
   (polyHomogeneousRep b ρ m).tprod ((ρ.dual.exteriorPower j).tprod (ρ.exteriorPower k))
+
 lemma trigradedRep_def (b : Module.Basis ι R V) (ρ : Representation R G V) (m j k : ℕ) :
     trigradedRep b ρ m j k =
       (polyHomogeneousRep b ρ m).tprod ((ρ.dual.exteriorPower j).tprod (ρ.exteriorPower k)) := rfl
+
 @[simp, grind =]
 lemma trigradedRep_apply_tmul (b : Module.Basis ι R V) (ρ : Representation R G V) (m j k : ℕ)
     (g : G) (p : homogeneousSubmodule ι R m) (ω : ⋀[R]^j (Module.Dual R V)) (η : ⋀[R]^k V) :
@@ -644,6 +672,7 @@ theorem finrank_repInvariants_eq_trace_sum {K G W : Type*} [Field K] [Group G] [
 private lemma finiteDimensional_exteriorPower {K M : Type*} [Field K] [AddCommGroup M]
     [Module K M] [FiniteDimensional K M] (j : ℕ) : FiniteDimensional K (⋀[K]^j M) :=
   Module.Finite.of_basis ((Module.finBasis K M).exteriorPower j)
+
 private lemma finiteDimensional_dualExteriorPower {K V ι : Type*} [Field K] [AddCommGroup V]
     [Module K V] [Finite ι] (b : Module.Basis ι K V) (j : ℕ) :
     FiniteDimensional K (⋀[K]^j (Module.Dual K V)) := by
@@ -659,11 +688,13 @@ private lemma trace_tprod (ρ₁ : Representation K G W₁) (ρ₂ : Representat
     LinearMap.trace K (W₁ ⊗[K] W₂) ((ρ₁.tprod ρ₂) g) =
       LinearMap.trace K W₁ (ρ₁ g) * LinearMap.trace K W₂ (ρ₂ g) :=
   LinearMap.trace_tensorProduct' (ρ₁ g) (ρ₂ g)
+
 private lemma trace_tprod_left (ρ₁ : Representation K G W₁) (ρ₂ : Representation K G W₂)
     (ρ₃ : Representation K G W₃) (g : G) :
     LinearMap.trace K ((W₁ ⊗[K] W₂) ⊗[K] W₃) (((ρ₁.tprod ρ₂).tprod ρ₃) g) =
       LinearMap.trace K (W₁ ⊗[K] W₂) ((ρ₁.tprod ρ₂) g) * LinearMap.trace K W₃ (ρ₃ g) :=
   LinearMap.trace_tensorProduct' (M := W₁ ⊗[K] W₂) ((ρ₁.tprod ρ₂) g) (ρ₃ g)
+
 private lemma trace_tprod_right (ρ₁ : Representation K G W₁) (ρ₂ : Representation K G W₂)
     (ρ₃ : Representation K G W₃) (g : G) :
     LinearMap.trace K (W₁ ⊗[K] (W₂ ⊗[K] W₃)) ((ρ₁.tprod (ρ₂.tprod ρ₃)) g) =
@@ -676,9 +707,11 @@ end TraceTprod
 private lemma sum_mul_const_swap {R : Type*} [CommRing R] (n : ℕ) (a c : ℕ → R) (b : R) :
     (∑ j ∈ Finset.range n, a j * (b * c j)) = (∑ j ∈ Finset.range n, a j * c j) * b := by
   rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum_mul_const_right {R : Type*} [CommRing R] (n : ℕ) (a c : ℕ → R) (b : R) :
     (∑ j ∈ Finset.range n, a j * (c j * b)) = b * ∑ j ∈ Finset.range n, a j * c j := by
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma sum₂_mul_factor {R : Type*} [CommRing R] (n : ℕ) (a b c d : ℕ → R) :
     (∑ j ∈ Finset.range n, ∑ k ∈ Finset.range n, a j * b k * (c j * d k)) =
       (∑ j ∈ Finset.range n, a j * c j) * ∑ k ∈ Finset.range n, b k * d k := by
@@ -858,9 +891,11 @@ def finTwoSwapRep : Representation ℚ (Equiv.Perm (Fin 2)) (Fin 2 → ℚ) wher
   toFun σ := LinearMap.funLeft ℚ ℚ (σ⁻¹ : Equiv.Perm (Fin 2))
   map_one' := by ext v i; simp
   map_mul' σ τ := by ext v i; simp
+
 lemma finTwoSwapRep_def : finTwoSwapRep =
     { toFun := fun σ ↦ LinearMap.funLeft ℚ ℚ (σ⁻¹ : Equiv.Perm (Fin 2))
       map_one' := finTwoSwapRep.map_one', map_mul' := finTwoSwapRep.map_mul' } := rfl
+
 @[simp, grind =]
 lemma finTwoSwapRep_apply (σ : Equiv.Perm (Fin 2)) (v : Fin 2 → ℚ) (i : Fin 2) :
     finTwoSwapRep σ v i = v ((σ⁻¹ : Equiv.Perm (Fin 2)) i) := rfl

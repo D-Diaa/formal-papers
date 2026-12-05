@@ -245,20 +245,26 @@ attribute [coe] BolRepHom.toLinearMap
 
 instance instCoeToLinearMap : CoeOut (BolRepHom rho₁ theta₁ rho₂ theta₂) (V₁ →ₗ[R] V₂) :=
   ⟨BolRepHom.toLinearMap⟩
+
 instance instFunLike : FunLike (BolRepHom rho₁ theta₁ rho₂ theta₂) V₁ V₂ where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact _root_.LinearMap.ext (congrFun h)
+
 instance instLinearMapClass : LinearMapClass (BolRepHom rho₁ theta₁ rho₂ theta₂) R V₁ V₂ where
   map_add f x y := f.toLinearMap.map_add x y
   map_smulₛₗ f r x := f.toLinearMap.map_smul r x
 
 @[simp] theorem toFun_eq_coe (f : BolRepHom rho₁ theta₁ rho₂ theta₂) : f.toFun = ⇑f := rfl
+
 @[simp, norm_cast] theorem coe_toLinearMap (f : BolRepHom rho₁ theta₁ rho₂ theta₂) :
     ⇑(f : V₁ →ₗ[R] V₂) = f := rfl
+
 @[simp, grind =] theorem map_rho (f : BolRepHom rho₁ theta₁ rho₂ theta₂) (x : T) (v : V₁) :
     f (rho₁ x v) = rho₂ x (f v) := f.map_rho' x v
+
 @[simp, grind =] theorem map_theta (f : BolRepHom rho₁ theta₁ rho₂ theta₂) (x y : T) (v : V₁) :
     f (theta₁ x y v) = theta₂ x y (f v) := f.map_theta' x y v
+
 @[ext] theorem ext {f g : BolRepHom rho₁ theta₁ rho₂ theta₂} (h : ∀ v : V₁, f v = g v) :
     f = g := DFunLike.ext f g h
 
@@ -275,9 +281,12 @@ theorem map_dtheta {tri : T →ₗ[R] T →ₗ[R] T →ₗ[R] T}
 /-- Identity `BolRepHom`. -/
 @[expose] def id : BolRepHom rho₁ theta₁ rho₁ theta₁ :=
   ⟨_root_.LinearMap.id, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 instance instZero : Zero (BolRepHom rho₁ theta₁ rho₂ theta₂) :=
   ⟨⟨0, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩⟩
+
 instance instInhabited : Inhabited (BolRepHom rho₁ theta₁ rho₂ theta₂) := ⟨0⟩
+
 /-- Composition of `BolRepHom`s. -/
 @[expose] def comp (f : BolRepHom rho₂ theta₂ rho₃ theta₃)
     (g : BolRepHom rho₁ theta₁ rho₂ theta₂) :
@@ -285,11 +294,16 @@ instance instInhabited : Inhabited (BolRepHom rho₁ theta₁ rho₂ theta₂) :
   ⟨f.toLinearMap.comp g.toLinearMap, fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
 
 @[simp] theorem id_apply (v : V₁) : (id : BolRepHom rho₁ theta₁ rho₁ theta₁) v = v := rfl
+
 @[simp] theorem zero_apply (v : V₁) : (0 : BolRepHom rho₁ theta₁ rho₂ theta₂) v = 0 := rfl
+
 @[simp] theorem comp_apply (f : BolRepHom rho₂ theta₂ rho₃ theta₃)
     (g : BolRepHom rho₁ theta₁ rho₂ theta₂) (v : V₁) : f.comp g v = f (g v) := rfl
+
 @[simp] theorem comp_id (f : BolRepHom rho₁ theta₁ rho₂ theta₂) : f.comp id = f := rfl
+
 @[simp] theorem id_comp (f : BolRepHom rho₁ theta₁ rho₂ theta₂) : id.comp f = f := rfl
+
 theorem comp_assoc (f : BolRepHom rho₃ theta₃ rho₄ theta₄)
     (g : BolRepHom rho₂ theta₂ rho₃ theta₃) (h : BolRepHom rho₁ theta₁ rho₂ theta₂) :
     (f.comp g).comp h = f.comp (g.comp h) := rfl
@@ -319,6 +333,7 @@ variable {rho₃ : T →ₗ[R] Module.End R V₃} {theta₃ : T →ₗ[R] T →�
 attribute [coe] BolRepEquiv.toLinearEquiv
 instance instCoeToLinearEquiv : CoeOut (BolRepEquiv rho₁ theta₁ rho₂ theta₂) (V₁ ≃ₗ[R] V₂) :=
   ⟨BolRepEquiv.toLinearEquiv⟩
+
 instance instEquivLike : EquivLike (BolRepEquiv rho₁ theta₁ rho₂ theta₂) V₁ V₂ where
   coe e := e.toFun
   inv e := e.invFun
@@ -326,26 +341,34 @@ instance instEquivLike : EquivLike (BolRepEquiv rho₁ theta₁ rho₂ theta₂)
   right_inv e := e.right_inv
   coe_injective' e₁ e₂ h₁ _ := by
     cases e₁; cases e₂; congr; exact LinearEquiv.ext (congrFun h₁)
+
 instance instLinearEquivClass : LinearEquivClass (BolRepEquiv rho₁ theta₁ rho₂ theta₂) R V₁ V₂ where
   map_add e x y := e.toLinearEquiv.map_add x y
   map_smulₛₗ e r x := e.toLinearEquiv.map_smul r x
 
 @[simp] theorem toFun_eq_coe (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) : e.toFun = ⇑e := rfl
+
 @[simp, norm_cast] theorem coe_toLinearEquiv (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) :
     ⇑(e : V₁ ≃ₗ[R] V₂) = e := rfl
+
 @[simp] theorem coe_toBolRepHom (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) :
     ⇑e.toBolRepHom = e := rfl
+
 @[simp, grind =] theorem map_rho (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (x : T) (v : V₁) :
     e (rho₁ x v) = rho₂ x (e v) := e.map_rho' x v
+
 @[simp, grind =] theorem map_theta (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (x y : T) (v : V₁) :
     e (theta₁ x y v) = theta₂ x y (e v) := e.map_theta' x y v
+
 @[ext] theorem ext {e₁ e₂ : BolRepEquiv rho₁ theta₁ rho₂ theta₂} (h : ∀ v : V₁, e₁ v = e₂ v) :
     e₁ = e₂ := DFunLike.ext e₁ e₂ h
 
 /-- Identity `BolRepEquiv`. -/
 @[expose] def refl : BolRepEquiv rho₁ theta₁ rho₁ theta₁ :=
   ⟨LinearEquiv.refl R V₁, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
 instance instInhabited : Inhabited (BolRepEquiv rho₁ theta₁ rho₁ theta₁) := ⟨refl⟩
+
 @[simp] theorem refl_apply (v : V₁) : (refl : BolRepEquiv rho₁ theta₁ rho₁ theta₁) v = v := rfl
 
 /-- Inverse of a `BolRepEquiv`. -/
@@ -367,16 +390,23 @@ instance instInhabited : Inhabited (BolRepEquiv rho₁ theta₁ rho₁ theta₁)
 
 @[simp] theorem symm_apply_apply (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (v : V₁) :
     e.symm (e v) = v := e.toLinearEquiv.symm_apply_apply v
+
 @[simp] theorem apply_symm_apply (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (v : V₂) :
     e (e.symm v) = v := e.toLinearEquiv.apply_symm_apply v
+
 @[simp] theorem toLinearEquiv_symm (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) :
     (e.symm : V₂ ≃ₗ[R] V₁) = (e : V₁ ≃ₗ[R] V₂).symm := rfl
+
 theorem symm_apply (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (v : V₂) :
     e.symm v = e.toLinearEquiv.symm v := rfl
+
 @[simp] theorem symm_symm (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl : BolRepEquiv rho₁ theta₁ rho₁ theta₁).symm = refl := rfl
+
 @[simp] theorem toBolRepHom_refl :
     (refl : BolRepEquiv rho₁ theta₁ rho₁ theta₁).toBolRepHom = BolRepHom.id := rfl
+
 theorem toBolRepHom_apply (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (v : V₁) :
     e.toBolRepHom v = e v := rfl
 
@@ -387,6 +417,7 @@ theorem toBolRepHom_apply (e : BolRepEquiv rho₁ theta₁ rho₂ theta₂) (v :
 
 @[simp] theorem trans_apply (e₁ : BolRepEquiv rho₁ theta₁ rho₂ theta₂)
     (e₂ : BolRepEquiv rho₂ theta₂ rho₃ theta₃) (v : V₁) : (e₁.trans e₂) v = e₂ (e₁ v) := rfl
+
 @[simp] theorem toBolRepHom_trans (e₁ : BolRepEquiv rho₁ theta₁ rho₂ theta₂)
     (e₂ : BolRepEquiv rho₂ theta₂ rho₃ theta₃) :
     (e₁.trans e₂).toBolRepHom = e₂.toBolRepHom.comp e₁.toBolRepHom := rfl
@@ -1027,6 +1058,7 @@ variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
     add_lie smul_lie lie_add lie_smul
 
 theorem lieBolMul_def (x y : L) : lieBolMul R L x y = ⁅x, y⁆ := rfl
+
 @[simp, grind =] theorem lieBolMul_apply (x y : L) : lieBolMul R L x y = ⁅x, y⁆ := rfl
 
 /-- Ternary bracket `tri x y z = ⁅⁅x, y⁆, z⁆` viewing a Lie algebra `L` as a left Bol algebra. -/
@@ -1042,6 +1074,7 @@ theorem lieBolMul_def (x y : L) : lieBolMul R L x y = ⁅x, y⁆ := rfl
     simp only [_root_.LinearMap.smul_apply, _root_.LinearMap.mk₂_apply, smul_lie, RingHom.id_apply]
 
 theorem lieBolTri_def (x y z : L) : lieBolTri R L x y z = ⁅⁅x, y⁆, z⁆ := rfl
+
 @[simp, grind =] theorem lieBolTri_apply (x y z : L) : lieBolTri R L x y z = ⁅⁅x, y⁆, z⁆ := rfl
 
 /-- Every Lie algebra `L` over any commutative ring `R` is a left Bol algebra under

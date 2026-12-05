@@ -43,26 +43,34 @@ private lemma rpow_eq_mul_rpow_sub_one {x : ℝ} (hx : 0 < x) (p : ℝ) : x ^ p 
 /-- Local discrete `A₁` ratio `sup_{k ∈ J} ((|J|⁻¹ ∑_{j ∈ J} ω(j)) / ω(k))` in `ℝ≥0∞`. -/
 noncomputable def discreteA1Term (ω : ℤ → ℝ) (J : Finset ℤ) : ℝ≥0∞ :=
   ⨆ (k : ℤ) (_ : k ∈ J), ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) / ω k)
+
 /-- Local discrete `Aₚ` pairing functional on `J : Finset ℤ` in `ℝ≥0∞`. -/
 noncomputable def discreteApTerm (p : ℝ) (ω : ℤ → ℝ) (J : Finset ℤ) : ℝ≥0∞ :=
   ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) *
     ((∑ k ∈ J, (ω k) ^ (-(1 / (p - 1)))) / (J.card : ℝ)) ^ (p - 1))
+
 /-- The `ℝ≥0∞`-valued discrete Muckenhoupt `A₁(ℤ)` characteristic. -/
 noncomputable def discreteA1Char (ω : ℤ → ℝ) : ℝ≥0∞ :=
   ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J), discreteA1Term ω J
+
 /-- The unified `ℝ≥0∞`-valued discrete Muckenhoupt `Aₚ(ℤ)` characteristic for `1 ≤ p < ∞`. -/
 noncomputable def discreteApChar (p : ℝ) (ω : ℤ → ℝ) : ℝ≥0∞ :=
   if p = 1 then discreteA1Char ω
   else ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J), discreteApTerm p ω J
+
 /-- The real-valued discrete Muckenhoupt `A₁(ℤ)` norm `(discreteA1Char ω).toReal`. -/
 noncomputable def discreteA1Norm (ω : ℤ → ℝ) : ℝ := (discreteA1Char ω).toReal
+
 /-- The real-valued discrete Muckenhoupt `Aₚ(ℤ)` norm `(discreteApChar p ω).toReal`. -/
 noncomputable def discreteApNorm (p : ℝ) (ω : ℤ → ℝ) : ℝ := (discreteApChar p ω).toReal
+
 /-- Discrete Muckenhoupt class `A₁(ℤ)`: strictly positive weight with `discreteA1Char ω < ⊤`. -/
 def IsDiscreteA1 (ω : ℤ → ℝ) : Prop := IsDiscreteWeight ω ∧ discreteA1Char ω < ⊤
+
 /-- Discrete Muckenhoupt class `Aₚ(ℤ)` (`1 ≤ p < ∞`). -/
 def IsDiscreteAp (p : ℝ) (ω : ℤ → ℝ) : Prop :=
   IsDiscreteWeight ω ∧ 1 ≤ p ∧ discreteApChar p ω < ⊤
+
 /-- Discrete Muckenhoupt class `A_∞(ℤ) = ⋃_{1 ≤ p < ∞} Aₚ(ℤ)`. -/
 def IsDiscreteAInfty (ω : ℤ → ℝ) : Prop := ∃ p : ℝ, 1 ≤ p ∧ IsDiscreteAp p ω
 
@@ -72,48 +80,70 @@ variable {p : ℝ} {ω : ℤ → ℝ}
 theorem discreteA1Term_def (ω : ℤ → ℝ) (J : Finset ℤ) :
     discreteA1Term ω J =
       ⨆ (k : ℤ) (_ : k ∈ J), ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) / ω k) := rfl
+
 theorem discreteApTerm_def (p : ℝ) (ω : ℤ → ℝ) (J : Finset ℤ) :
     discreteApTerm p ω J = ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) *
       ((∑ k ∈ J, (ω k) ^ (-(1 / (p - 1)))) / (J.card : ℝ)) ^ (p - 1)) := rfl
+
 theorem discreteA1Char_def (ω : ℤ → ℝ) :
     discreteA1Char ω = ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J), discreteA1Term ω J := rfl
+
 theorem discreteApChar_def (p : ℝ) (ω : ℤ → ℝ) :
     discreteApChar p ω = if p = 1 then discreteA1Char ω
       else ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J), discreteApTerm p ω J := rfl
+
 @[simp] theorem discreteApChar_one (ω : ℤ → ℝ) : discreteApChar 1 ω = discreteA1Char ω := by
   simp [discreteApChar_def]
+
 @[simp] theorem discreteApChar_of_one_lt (hp : 1 < p) (ω : ℤ → ℝ) :
     discreteApChar p ω = ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J), discreteApTerm p ω J := by
   simp [discreteApChar_def, hp.ne']
+
 theorem discreteA1Norm_def (ω : ℤ → ℝ) : discreteA1Norm ω = (discreteA1Char ω).toReal := rfl
+
 theorem discreteApNorm_def (p : ℝ) (ω : ℤ → ℝ) :
     discreteApNorm p ω = (discreteApChar p ω).toReal := rfl
+
 @[simp] theorem discreteApNorm_one (ω : ℤ → ℝ) : discreteApNorm 1 ω = discreteA1Norm ω := by
   rw [discreteApNorm_def, discreteApChar_one, discreteA1Norm_def]
+
 @[simp, grind =] theorem isDiscreteA1_iff :
     IsDiscreteA1 ω ↔ IsDiscreteWeight ω ∧ discreteA1Char ω < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isDiscreteAp_iff :
     IsDiscreteAp p ω ↔ IsDiscreteWeight ω ∧ 1 ≤ p ∧ discreteApChar p ω < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isDiscreteAInfty_iff :
     IsDiscreteAInfty ω ↔ ∃ p : ℝ, 1 ≤ p ∧ IsDiscreteAp p ω := Iff.rfl
+
 theorem IsDiscreteA1.isDiscreteWeight (hω : IsDiscreteA1 ω) : IsDiscreteWeight ω := hω.1
+
 theorem IsDiscreteA1.char_lt_top (hω : IsDiscreteA1 ω) : discreteA1Char ω < ⊤ := hω.2
+
 theorem IsDiscreteAp.isDiscreteWeight (hω : IsDiscreteAp p ω) : IsDiscreteWeight ω := hω.1
+
 theorem IsDiscreteAp.one_le (hω : IsDiscreteAp p ω) : 1 ≤ p := hω.2.1
+
 theorem IsDiscreteAp.char_lt_top (hω : IsDiscreteAp p ω) : discreteApChar p ω < ⊤ := hω.2.2
+
 theorem isDiscreteAp_one_iff : IsDiscreteAp 1 ω ↔ IsDiscreteA1 ω := by simp
+
 theorem IsDiscreteAp.isDiscreteAInfty (hω : IsDiscreteAp p ω) : IsDiscreteAInfty ω :=
   ⟨p, hω.one_le, hω⟩
+
 theorem IsDiscreteA1.isDiscreteAInfty (hω : IsDiscreteA1 ω) : IsDiscreteAInfty ω :=
   (isDiscreteAp_one_iff.mpr hω).isDiscreteAInfty
+
 theorem discreteA1Term_le_iff {J : Finset ℤ} {C : ℝ≥0∞} :
     discreteA1Term ω J ≤ C ↔
       ∀ k ∈ J, ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) / ω k) ≤ C := by
   rw [discreteA1Term_def]; simp only [iSup_le_iff]
+
 theorem discreteA1Char_le_iff {C : ℝ≥0∞} :
     discreteA1Char ω ≤ C ↔ ∀ J : Finset ℤ, IsDiscreteInterval J →
       ∀ k ∈ J, ENNReal.ofReal ((discreteWeightSum ω J / (J.card : ℝ)) / ω k) ≤ C := by
   rw [discreteA1Char_def]; simp only [iSup_le_iff, discreteA1Term_le_iff]
+
 theorem discreteApChar_le_iff (hp : 1 < p) {C : ℝ≥0∞} :
     discreteApChar p ω ≤ C ↔ ∀ J : Finset ℤ, IsDiscreteInterval J → discreteApTerm p ω J ≤ C := by
   rw [discreteApChar_of_one_lt hp]; simp only [iSup_le_iff]
@@ -154,6 +184,7 @@ theorem one_le_discreteA1Char (hω : IsDiscreteWeight ω) : 1 ≤ discreteA1Char
   (one_le_discreteA1Term hω (Finset.singleton_nonempty 0)).trans
     (le_iSup₂ (f := fun J (_ : IsDiscreteInterval J) ↦ discreteA1Term ω J)
       {0} (isDiscreteInterval_singleton 0))
+
 /-- Every positive discrete weight satisfies `1 ≤ discreteApChar p ω` for all `1 ≤ p`. -/
 theorem one_le_discreteApChar (hp : 1 ≤ p) (hω : IsDiscreteWeight ω) : 1 ≤ discreteApChar p ω := by
   rcases eq_or_lt_of_le hp with rfl | hp'
@@ -161,9 +192,11 @@ theorem one_le_discreteApChar (hp : 1 ≤ p) (hω : IsDiscreteWeight ω) : 1 ≤
   · exact (one_le_discreteApTerm hp' hω (Finset.singleton_nonempty 0)).trans
       ((discreteApChar_le_iff hp').mp (le_refl (discreteApChar p ω)) {0}
         (isDiscreteInterval_singleton 0))
+
 theorem one_le_discreteA1Norm (hω : IsDiscreteA1 ω) : 1 ≤ discreteA1Norm ω := by
   simpa [discreteA1Norm_def] using
     ENNReal.toReal_mono hω.char_lt_top.ne (one_le_discreteA1Char hω.isDiscreteWeight)
+
 theorem one_le_discreteApNorm (hω : IsDiscreteAp p ω) : 1 ≤ discreteApNorm p ω := by
   simpa [discreteApNorm_def] using
     ENNReal.toReal_mono hω.char_lt_top.ne (one_le_discreteApChar hω.one_le hω.isDiscreteWeight)
@@ -195,6 +228,7 @@ theorem discreteA1Char_const {c : ℝ} (hc : 0 < c) : discreteA1Char (fun _ ↦ 
     have hcard : (0 : ℝ) < (J.card : ℝ) := Nat.cast_pos.mpr hJ.card_pos
     rw [discreteWeightSum_def, Finset.sum_const, nsmul_eq_mul, mul_div_cancel_left₀ c hcard.ne',
       div_self hc.ne', ENNReal.ofReal_one]) (one_le_discreteA1Char fun _ ↦ hc)
+
 theorem discreteApChar_const (hp : 1 ≤ p) {c : ℝ} (hc : 0 < c) :
     discreteApChar p (fun _ ↦ c) = 1 := by
   rcases eq_or_lt_of_le hp with rfl | hp'
@@ -206,16 +240,21 @@ theorem discreteApChar_const (hp : 1 ≤ p) {c : ℝ} (hc : 0 < c) :
     simp only [Finset.sum_const, nsmul_eq_mul, mul_div_cancel_left₀ _ hcard.ne']
     rw [← Real.rpow_mul hc.le, neg_mul, one_div_mul_cancel (sub_ne_zero.mpr hp'.ne'),
       Real.rpow_neg_one, mul_inv_cancel₀ hc.ne', ENNReal.ofReal_one]
+
 /-- Every positive constant sequence belongs to `A₁(ℤ)`. -/
 theorem isDiscreteA1_const {c : ℝ} (hc : 0 < c) : IsDiscreteA1 (fun _ ↦ c) :=
   ⟨fun _ ↦ hc, by rw [discreteA1Char_const hc]; exact ENNReal.one_lt_top⟩
+
 /-- Every positive constant sequence belongs to `Aₚ(ℤ)` for every `1 ≤ p`. -/
 theorem isDiscreteAp_const (hp : 1 ≤ p) {c : ℝ} (hc : 0 < c) : IsDiscreteAp p (fun _ ↦ c) :=
   ⟨fun _ ↦ hc, hp, by rw [discreteApChar_const hp hc]; exact ENNReal.one_lt_top⟩
+
 theorem isDiscreteA1_const_one : IsDiscreteA1 (fun _ : ℤ ↦ (1 : ℝ)) :=
   isDiscreteA1_const zero_lt_one
+
 theorem isDiscreteAp_const_one (hp : 1 ≤ p) : IsDiscreteAp p (fun _ : ℤ ↦ (1 : ℝ)) :=
   isDiscreteAp_const hp zero_lt_one
+
 theorem isDiscreteAInfty_const_one : IsDiscreteAInfty (fun _ : ℤ ↦ (1 : ℝ)) :=
   isDiscreteA1_const_one.isDiscreteAInfty
 
@@ -226,26 +265,34 @@ end DiscreteIntAPI
 /-- Local discrete `A₁` ratio on `J : Finset ℕ` in `ℝ≥0∞`. -/
 noncomputable def natDiscreteA1Term (ω : ℕ → ℝ) (J : Finset ℕ) : ℝ≥0∞ :=
   ⨆ (k : ℕ) (_ : k ∈ J), ENNReal.ofReal ((natDiscreteWeightSum ω J / (J.card : ℝ)) / ω k)
+
 /-- Local discrete `Aₚ` pairing functional on `J : Finset ℕ` in `ℝ≥0∞`. -/
 noncomputable def natDiscreteApTerm (p : ℝ) (ω : ℕ → ℝ) (J : Finset ℕ) : ℝ≥0∞ :=
   ENNReal.ofReal ((natDiscreteWeightSum ω J / (J.card : ℝ)) *
     ((∑ k ∈ J, (ω k) ^ (-(1 / (p - 1)))) / (J.card : ℝ)) ^ (p - 1))
+
 /-- The `ℝ≥0∞`-valued discrete Muckenhoupt `A₁(ℕ)` characteristic. -/
 noncomputable def natDiscreteA1Char (ω : ℕ → ℝ) : ℝ≥0∞ :=
   ⨆ (J : Finset ℕ) (_ : IsNatDiscreteInterval J), natDiscreteA1Term ω J
+
 /-- The unified `ℝ≥0∞`-valued discrete Muckenhoupt `Aₚ(ℕ)` characteristic for `1 ≤ p < ∞`. -/
 noncomputable def natDiscreteApChar (p : ℝ) (ω : ℕ → ℝ) : ℝ≥0∞ :=
   if p = 1 then natDiscreteA1Char ω
   else ⨆ (J : Finset ℕ) (_ : IsNatDiscreteInterval J), natDiscreteApTerm p ω J
+
 /-- The real-valued discrete Muckenhoupt `A₁(ℕ)` norm. -/
 noncomputable def natDiscreteA1Norm (ω : ℕ → ℝ) : ℝ := (natDiscreteA1Char ω).toReal
+
 /-- The real-valued discrete Muckenhoupt `Aₚ(ℕ)` norm. -/
 noncomputable def natDiscreteApNorm (p : ℝ) (ω : ℕ → ℝ) : ℝ := (natDiscreteApChar p ω).toReal
+
 /-- Discrete Muckenhoupt class `A₁(ℕ)`. -/
 def IsNatDiscreteA1 (ω : ℕ → ℝ) : Prop := IsNatDiscreteWeight ω ∧ natDiscreteA1Char ω < ⊤
+
 /-- Discrete Muckenhoupt class `Aₚ(ℕ)` for `1 ≤ p < ∞`. -/
 def IsNatDiscreteAp (p : ℝ) (ω : ℕ → ℝ) : Prop :=
   IsNatDiscreteWeight ω ∧ 1 ≤ p ∧ natDiscreteApChar p ω < ⊤
+
 /-- Discrete Muckenhoupt class `A_∞(ℕ) = ⋃_{1 ≤ p < ∞} Aₚ(ℕ)`. -/
 def IsNatDiscreteAInfty (ω : ℕ → ℝ) : Prop := ∃ p : ℝ, 1 ≤ p ∧ IsNatDiscreteAp p ω
 
@@ -255,43 +302,60 @@ variable {p : ℝ} {ω : ℕ → ℝ}
 theorem natDiscreteA1Term_def (ω : ℕ → ℝ) (J : Finset ℕ) :
     natDiscreteA1Term ω J = ⨆ (k : ℕ) (_ : k ∈ J),
       ENNReal.ofReal ((natDiscreteWeightSum ω J / (J.card : ℝ)) / ω k) := rfl
+
 theorem natDiscreteApTerm_def (p : ℝ) (ω : ℕ → ℝ) (J : Finset ℕ) :
     natDiscreteApTerm p ω J = ENNReal.ofReal ((natDiscreteWeightSum ω J / (J.card : ℝ)) *
       ((∑ k ∈ J, (ω k) ^ (-(1 / (p - 1)))) / (J.card : ℝ)) ^ (p - 1)) := rfl
+
 theorem natDiscreteA1Char_def (ω : ℕ → ℝ) :
     natDiscreteA1Char ω =
       ⨆ (J : Finset ℕ) (_ : IsNatDiscreteInterval J), natDiscreteA1Term ω J := rfl
+
 theorem natDiscreteApChar_def (p : ℝ) (ω : ℕ → ℝ) :
     natDiscreteApChar p ω = if p = 1 then natDiscreteA1Char ω
       else ⨆ (J : Finset ℕ) (_ : IsNatDiscreteInterval J), natDiscreteApTerm p ω J := rfl
+
 @[simp] theorem natDiscreteApChar_one (ω : ℕ → ℝ) :
     natDiscreteApChar 1 ω = natDiscreteA1Char ω := by simp [natDiscreteApChar_def]
+
 @[simp] theorem natDiscreteApChar_of_one_lt (hp : 1 < p) (ω : ℕ → ℝ) :
     natDiscreteApChar p ω =
       ⨆ (J : Finset ℕ) (_ : IsNatDiscreteInterval J), natDiscreteApTerm p ω J := by
   simp [natDiscreteApChar_def, hp.ne']
+
 theorem natDiscreteA1Norm_def (ω : ℕ → ℝ) : natDiscreteA1Norm ω = (natDiscreteA1Char ω).toReal :=
   rfl
+
 theorem natDiscreteApNorm_def (p : ℝ) (ω : ℕ → ℝ) :
     natDiscreteApNorm p ω = (natDiscreteApChar p ω).toReal := rfl
+
 @[simp, grind =] theorem isNatDiscreteA1_iff :
     IsNatDiscreteA1 ω ↔ IsNatDiscreteWeight ω ∧ natDiscreteA1Char ω < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isNatDiscreteAp_iff :
     IsNatDiscreteAp p ω ↔ IsNatDiscreteWeight ω ∧ 1 ≤ p ∧ natDiscreteApChar p ω < ⊤ := Iff.rfl
+
 @[simp, grind =] theorem isNatDiscreteAInfty_iff :
     IsNatDiscreteAInfty ω ↔ ∃ p : ℝ, 1 ≤ p ∧ IsNatDiscreteAp p ω := Iff.rfl
+
 theorem IsNatDiscreteA1.isNatDiscreteWeight (hω : IsNatDiscreteA1 ω) : IsNatDiscreteWeight ω :=
   hω.1
+
 theorem IsNatDiscreteAp.isNatDiscreteWeight (hω : IsNatDiscreteAp p ω) : IsNatDiscreteWeight ω :=
   hω.1
+
 theorem IsNatDiscreteAp.one_le (hω : IsNatDiscreteAp p ω) : 1 ≤ p := hω.2.1
+
 theorem isNatDiscreteAp_one_iff : IsNatDiscreteAp 1 ω ↔ IsNatDiscreteA1 ω := by simp
+
 theorem IsNatDiscreteAp.isNatDiscreteAInfty (hω : IsNatDiscreteAp p ω) : IsNatDiscreteAInfty ω :=
   ⟨p, hω.one_le, hω⟩
+
 theorem natDiscreteA1Char_le_iff {C : ℝ≥0∞} :
     natDiscreteA1Char ω ≤ C ↔ ∀ J : Finset ℕ, IsNatDiscreteInterval J →
       ∀ k ∈ J, ENNReal.ofReal ((natDiscreteWeightSum ω J / (J.card : ℝ)) / ω k) ≤ C := by
   rw [natDiscreteA1Char_def]; simp only [iSup_le_iff, natDiscreteA1Term_def]
+
 theorem natDiscreteApChar_le_iff (hp : 1 < p) {C : ℝ≥0∞} :
     natDiscreteApChar p ω ≤ C ↔
       ∀ J : Finset ℕ, IsNatDiscreteInterval J → natDiscreteApTerm p ω J ≤ C := by
@@ -334,9 +398,11 @@ theorem one_le_natDiscreteApChar (hp : 1 ≤ p) (hω : IsNatDiscreteWeight ω) :
       Nat.cast_one, div_one, Finset.sum_singleton, div_one, ← Real.rpow_mul h0.le, neg_mul,
       one_div_mul_cancel (sub_ne_zero.mpr hp'.ne'), Real.rpow_neg_one,
       mul_inv_cancel₀ h0.ne', ENNReal.ofReal_one] at h
+
 theorem isNatDiscreteAp_const (hp : 1 ≤ p) {c : ℝ} (hc : 0 < c) : IsNatDiscreteAp p (fun _ ↦ c) :=
   ⟨fun _ ↦ hc, hp, ((natDiscreteApChar_comp_natCast_le hp (fun _ ↦ c)).trans_eq
     (discreteApChar_const hp hc)).trans_lt ENNReal.one_lt_top⟩
+
 theorem IsNatDiscreteA1.avg_le_norm_mul (hω : IsNatDiscreteA1 ω) {J : Finset ℕ}
     (hJ : IsNatDiscreteInterval J) {k : ℕ} (hk : k ∈ J) :
     natDiscreteWeightSum ω J / (J.card : ℝ) ≤ natDiscreteA1Norm ω * ω k := by
@@ -346,6 +412,7 @@ theorem IsNatDiscreteA1.avg_le_norm_mul (hω : IsNatDiscreteA1 ω) {J : Finset �
     (natDiscreteA1Char_le_iff.mp (le_refl (natDiscreteA1Char ω)) J hJ k hk)
   rw [ENNReal.toReal_ofReal (by positivity), ← natDiscreteA1Norm_def] at h
   exact (div_le_iff₀ hk0).mp h
+
 theorem IsNatDiscreteAp.pairing_le_norm (hω : IsNatDiscreteAp p ω) (hp : 1 < p)
     {J : Finset ℕ} (hJ : IsNatDiscreteInterval J) :
     (natDiscreteWeightSum ω J / (J.card : ℝ)) *
@@ -414,8 +481,10 @@ theorem not_isDiscreteAp_two_zpow {p : ℝ} (hp : 1 ≤ p) :
   not_isNatDiscreteAp_two_pow hp ⟨fun k ↦ pow_pos two_pos k, hp, by
     have h := natDiscreteApChar_comp_natCast_le hp (fun k : ℤ ↦ (2 : ℝ) ^ k)
     simp only [zpow_natCast] at h; exact h.trans_lt hAp.char_lt_top⟩
+
 theorem not_isDiscreteA1_two_zpow : ¬ IsDiscreteA1 (fun k : ℤ ↦ (2 : ℝ) ^ k) := by
   rw [← isDiscreteAp_one_iff]; exact not_isDiscreteAp_two_zpow le_rfl
+
 theorem not_isDiscreteAInfty_two_zpow : ¬ IsDiscreteAInfty (fun k : ℤ ↦ (2 : ℝ) ^ k) :=
   fun ⟨_, hp, hAp⟩ ↦ not_isDiscreteAp_two_zpow hp hAp
 
@@ -579,9 +648,11 @@ theorem IsDiscreteAp.mono {p₁ p₂ : ℝ} {ω : ℤ → ℝ} (hω : IsDiscrete
     IsDiscreteAp p₂ ω :=
   ⟨hω.isDiscreteWeight, hω.one_le.trans hle,
     (discreteApChar_le_of_le hω.isDiscreteWeight hω.one_le hle).trans_lt hω.char_lt_top⟩
+
 theorem discreteApNorm_le_of_le {p₁ p₂ : ℝ} {ω : ℤ → ℝ} (hω : IsDiscreteAp p₁ ω) (hle : p₁ ≤ p₂) :
     discreteApNorm p₂ ω ≤ discreteApNorm p₁ ω :=
   ENNReal.toReal_mono hω.char_lt_top.ne (discreteApChar_le_of_le hω.isDiscreteWeight hω.one_le hle)
+
 theorem IsDiscreteA1.isDiscreteAp {p : ℝ} {ω : ℤ → ℝ} (hω : IsDiscreteA1 ω) (hp : 1 ≤ p) :
     IsDiscreteAp p ω := (isDiscreteAp_one_iff.mpr hω).mono hp
 
@@ -645,10 +716,13 @@ noncomputable def discreteStepWeight (ω : ℕ → ℝ) (t : ℝ) : ℝ≥0∞ :
 
 theorem discreteStepWeight_def (ω : ℕ → ℝ) (t : ℝ) :
     discreteStepWeight ω t = if 0 ≤ t then ENNReal.ofReal (ω ⌊t⌋₊) else 0 := rfl
+
 @[simp] theorem discreteStepWeight_of_nonneg (ω : ℕ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     discreteStepWeight ω t = ENNReal.ofReal (ω ⌊t⌋₊) := by simp [discreteStepWeight_def, ht]
+
 @[simp] theorem discreteStepWeight_of_neg (ω : ℕ → ℝ) {t : ℝ} (ht : t < 0) :
     discreteStepWeight ω t = 0 := by simp [discreteStepWeight_def, not_le.mpr ht]
+
 theorem discreteStepWeight_rpow {ω : ℕ → ℝ} (hω : IsNatDiscreteWeight ω) {t : ℝ} (ht : 0 ≤ t)
     (r : ℝ) : discreteStepWeight ω t ^ r = discreteStepWeight (fun k ↦ (ω k) ^ r) t := by
   rw [discreteStepWeight_of_nonneg _ ht, discreteStepWeight_of_nonneg _ ht,
@@ -660,6 +734,7 @@ private lemma discreteStepWeight_ae_pos_lt_top {ω : ℕ → ℝ} (hω : IsNatDi
   ae_restrict_of_forall_mem measurableSet_Ioi fun t ht ↦ by
     rw [discreteStepWeight_of_nonneg ω (le_of_lt ht)]
     exact ⟨ENNReal.ofReal_pos.mpr (hω.pos ⌊t⌋₊), ENNReal.ofReal_lt_top⟩
+
 private lemma floor_le_ceil_sub_one {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) :
     ⌊u⌋₊ ≤ ⌈v⌉₊ - 1 ∧ ((⌈v⌉₊ - 1 + 1 : ℕ) : ℝ) = (⌈v⌉₊ : ℝ) := by
   have hb1 : ((⌈v⌉₊ - 1 + 1 : ℕ) : ℝ) = (⌈v⌉₊ : ℝ) := by
@@ -667,9 +742,11 @@ private lemma floor_le_ceil_sub_one {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) :
       (Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (hu.trans_lt huv)).ne')
   exact ⟨Nat.lt_succ_iff.mp (Nat.cast_lt.mp <|
     (Nat.floor_le hu).trans_lt (huv.trans_le (hb1.symm ▸ Nat.le_ceil v))), hb1⟩
+
 private lemma card_Icc_real {a b : ℕ} (hab : a ≤ b) :
     ((Finset.Icc a b).card : ℝ) = (b : ℝ) + 1 - (a : ℝ) := by
   rw [Nat.card_Icc, Nat.cast_sub (by omega)]; push_cast; ring
+
 private lemma natDiscreteApTerm_eq_mul {p : ℝ} (hp : 1 < p) {ω : ℕ → ℝ}
     (hω : IsNatDiscreteWeight ω) (J : Finset ℕ) :
     ENNReal.ofReal (natDiscreteWeightSum ω J / (J.card : ℝ)) *
@@ -681,6 +758,7 @@ private lemma natDiscreteApTerm_eq_mul {p : ℝ} (hp : 1 < p) {ω : ℕ → ℝ}
   rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (sub_nonneg.mpr hp.le),
     ← ENNReal.ofReal_mul (by positivity), natDiscreteApTerm_def, natDiscreteWeightSum_def,
     natDiscreteWeightSum_def]
+
 private lemma setLIntegral_Ioo_discreteStepWeight (f : ℕ → ℝ) {u v : ℝ} (hu : 0 ≤ u)
     (huv : u < v) :
     ∫⁻ t in Set.Ioo u v, discreteStepWeight f t ∂volume = ∑ k ∈ Finset.Icc ⌊u⌋₊ (⌈v⌉₊ - 1),
@@ -704,6 +782,7 @@ private lemma setLIntegral_Ioo_discreteStepWeight (f : ℕ → ℝ) {u v : ℝ} 
       have ht0 : 0 ≤ t := (Nat.cast_nonneg k).trans ht.2.1
       rw [discreteStepWeight_of_nonneg f ht0, (Nat.floor_eq_iff ht0).mpr ⟨ht.2.1, ht.2.2⟩],
       setLIntegral_const]
+
 private lemma setLAverage_Ioo_natCast_discreteStepWeight {f : ℕ → ℝ} (hf : ∀ k, 0 ≤ f k)
     {a b : ℕ} (hab : a ≤ b) :
     ⨍⁻ t in Set.Ioo (a : ℝ) ((b : ℝ) + 1), discreteStepWeight f t ∂volume =
@@ -727,6 +806,7 @@ private lemma setLAverage_Ioo_natCast_discreteStepWeight {f : ℕ → ℝ} (hf :
     rw [hv, mul_one]
   rw [setLAverage_eq, hsum, Real.volume_Ioo, ← card_Icc_real hab,
     ENNReal.ofReal_div_of_pos (by rw [card_Icc_real hab]; linarith)]
+
 private lemma setLAverage_Ioo_discreteStepWeight_le {f : ℕ → ℝ} (hf : ∀ k, 0 ≤ f k)
     {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) :
     ⨍⁻ t in Set.Ioo u v, discreteStepWeight f t ∂volume ≤
@@ -773,22 +853,27 @@ private lemma setLAverage_Ioo_discreteStepWeight_le {f : ℕ → ℝ} (hf : ∀ 
         3 * (natDiscreteWeightSum f (Finset.Icc a b) / ((Finset.Icc a b).card : ℝ)) by ring,
       ENNReal.ofReal_mul (by norm_num)]
     norm_num
+
 private lemma ball_inter_Ioi_eq_Ioo (x r : ℝ) :
     ball x r ∩ Set.Ioi (0 : ℝ) = Set.Ioo (max 0 (x - r)) (x + r) := by
   rw [Real.ball_eq_Ioo]; ext t
   simp only [Set.mem_inter_iff, Set.mem_Ioo, Set.mem_Ioi, max_lt_iff]; tauto
+
 private lemma restrict_Ioi_ball_eq_Ioo (x r : ℝ) :
     ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).restrict (ball x r) =
       (volume : Measure ℝ).restrict (Set.Ioo (max 0 (x - r)) (x + r)) := by
   rw [Measure.restrict_restrict measurableSet_ball, ball_inter_Ioi_eq_Ioo]
+
 private lemma measure_Ioi_ball_eq_Ioo (x r : ℝ) :
     ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) (ball x r) =
       volume (Set.Ioo (max 0 (x - r)) (x + r)) := by
   rw [Measure.restrict_apply measurableSet_ball, ball_inter_Ioi_eq_Ioo]
+
 private lemma max_zero_lt_add_of_ball_ne_zero {x r : ℝ}
     (hμ0 : ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) (ball x r) ≠ 0) :
     max 0 (x - r) < x + r := by
   by_contra h; exact hμ0 (by rw [measure_Ioi_ball_eq_Ioo, Set.Ioo_eq_empty h, measure_empty])
+
 private lemma natCast_ball_params {a b : ℕ} (hab : a ≤ b) :
     let μ : Measure ℝ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))
     let x : ℝ := ((a : ℝ) + ((b : ℝ) + 1)) / 2; let r : ℝ := ((b : ℝ) + 1 - (a : ℝ)) / 2
@@ -803,6 +888,7 @@ private lemma natCast_ball_params {a b : ℕ} (hab : a ≤ b) :
     by rw [measure_Ioi_ball_eq_Ioo, Real.volume_Ioo]; exact ENNReal.ofReal_ne_top⟩
   rw [measure_Ioi_ball_eq_Ioo, hmax, hadd, Real.volume_Ioo]
   exact (ENNReal.ofReal_pos.mpr (by linarith)).ne'
+
 private lemma setLAverage_Ioo_discreteStepWeight_rpow_congr {p : ℝ} {ω : ℕ → ℝ}
     (hω : IsNatDiscreteWeight ω) {u v : ℝ} (hu : 0 ≤ u) :
     ⨍⁻ y in Set.Ioo u v, discreteStepWeight ω y ^ (-1 / (p - 1)) ∂volume =

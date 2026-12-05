@@ -423,42 +423,60 @@ instance instContinuousMapClass : ContinuousMapClass (StripSchwartzFun M I) G �
 
 /-- The zero strip-weighted Schwartz function. -/
 instance instZero : Zero (StripSchwartzFun M I) := ⟨⟨0, isStripSchwartz_zero M I⟩⟩
+
 /-- `StripSchwartzFun M I` is inhabited by `0`. -/
 instance instInhabited : Inhabited (StripSchwartzFun M I) := ⟨0⟩
+
 /-- Pointwise addition on `StripSchwartzFun M I`. -/
 instance instAdd : Add (StripSchwartzFun M I) :=
   ⟨fun ϕ₁ ϕ₂ ↦
     ⟨ϕ₁.toSmoothFun + ϕ₂.toSmoothFun, isStripSchwartz_add ϕ₁.isStripSchwartz' ϕ₂.isStripSchwartz'⟩⟩
+
 /-- Pointwise negation on `StripSchwartzFun M I`. -/
 instance instNeg : Neg (StripSchwartzFun M I) :=
   ⟨fun ϕ ↦ ⟨-ϕ.toSmoothFun, isStripSchwartz_neg ϕ.isStripSchwartz'⟩⟩
+
 /-- Pointwise subtraction on `StripSchwartzFun M I`. -/
 instance instSub : Sub (StripSchwartzFun M I) :=
   ⟨fun ϕ₁ ϕ₂ ↦
     ⟨ϕ₁.toSmoothFun - ϕ₂.toSmoothFun, isStripSchwartz_sub ϕ₁.isStripSchwartz' ϕ₂.isStripSchwartz'⟩⟩
+
 /-- Complex scalar multiplication on `StripSchwartzFun M I`. -/
 instance instSMulComplex : SMul ℂ (StripSchwartzFun M I) :=
   ⟨fun z ϕ ↦ ⟨z • ϕ.toSmoothFun, isStripSchwartz_smul z ϕ.isStripSchwartz'⟩⟩
+
 /-- Real scalar multiplication on `StripSchwartzFun M I`, induced via `ℝ → ℂ`. -/
 instance instSMulReal : SMul ℝ (StripSchwartzFun M I) := ⟨fun r ϕ ↦ (r : ℂ) • ϕ⟩
 
 @[simp] theorem zero_apply (g : G) : (0 : StripSchwartzFun M I) g = 0 := rfl
+
 @[simp] theorem add_apply (ϕ₁ ϕ₂ : StripSchwartzFun M I) (g : G) : (ϕ₁ + ϕ₂) g = ϕ₁ g + ϕ₂ g := rfl
+
 @[simp] theorem neg_apply (ϕ : StripSchwartzFun M I) (g : G) : (-ϕ) g = -ϕ g := rfl
+
 @[simp] theorem sub_apply (ϕ₁ ϕ₂ : StripSchwartzFun M I) (g : G) : (ϕ₁ - ϕ₂) g = ϕ₁ g - ϕ₂ g := rfl
+
 @[simp] theorem smul_apply (z : ℂ) (ϕ : StripSchwartzFun M I) (g : G) : (z • ϕ) g = z * ϕ g := rfl
+
 @[simp] theorem real_smul_apply (r : ℝ) (ϕ : StripSchwartzFun M I) (g : G) :
     (r • ϕ) g = (r : ℂ) * ϕ g := rfl
+
 @[simp] theorem toSmoothFun_apply (ϕ : StripSchwartzFun M I) (g : G) : ϕ.toSmoothFun g = ϕ g := rfl
+
 @[simp] theorem toSmoothFun_zero : (0 : StripSchwartzFun M I).toSmoothFun = 0 := rfl
+
 @[simp] theorem toSmoothFun_add (ϕ₁ ϕ₂ : StripSchwartzFun M I) :
     (ϕ₁ + ϕ₂).toSmoothFun = ϕ₁.toSmoothFun + ϕ₂.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_neg (ϕ : StripSchwartzFun M I) :
     (-ϕ).toSmoothFun = -ϕ.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_sub (ϕ₁ ϕ₂ : StripSchwartzFun M I) :
     (ϕ₁ - ϕ₂).toSmoothFun = ϕ₁.toSmoothFun - ϕ₂.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_smul (z : ℂ) (ϕ : StripSchwartzFun M I) :
     (z • ϕ).toSmoothFun = z • ϕ.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_real_smul (r : ℝ) (ϕ : StripSchwartzFun M I) :
     (r • ϕ).toSmoothFun = (r : ℂ) • ϕ.toSmoothFun := rfl
 

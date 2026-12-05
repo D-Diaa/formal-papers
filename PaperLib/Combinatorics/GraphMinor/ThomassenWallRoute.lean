@@ -5,11 +5,29 @@ public import PaperLib.Combinatorics.GraphMinor.ThomassenBoxCross
 /-!
 # Wire-Swap Routing Primitives on a Brick Half-Wall
 
-This module provides the core `octGridGraph` wire-routing infrastructure and proves wire-swap
-realizability from:
-1. A clean local box crossing (`wireSwap_of_boxCross`).
-2. A two-block exterior jump avoiding the diagonal/bottom wire regions
-   (`wireSwap_of_twoBlockJump_diag` and `wireSwap_of_twoBlockJump_bot`).
+This module provides the core `octGridGraph` wire-routing infrastructure on a `BrickWall`,
+including adjacent wire-swap specifications, ray-prefix and ray-tail disjointness lemmas,
+octant diagonal staircase walks, box-cycle/interior connectors, and frame-wire routing around
+a central cavity.
+
+## Main definitions
+
+* `SimpleGraph.swapFin`: the adjacent transposition swapping `k` and `k + 1` in `Fin m`.
+* `SimpleGraph.BrickWall.HasWireSwap`: existence of a clean adjacent wire swap of wires `k`
+  and `k + 1` among `m` wires avoiding a set `Used` and future ray tails.
+* `SimpleGraph.BrickWall.rayPrefixWalk`: the prefix walk along `W.ray y` up to `W.octVerts`.
+* `SimpleGraph.octDiagWalk`, `SimpleGraph.octDiag`: diagonal staircase walks in `octGridGraph`.
+* `SimpleGraph.octFrameWalk`: `octGridGraph` walks routing the non-swapped frame wires
+  `i ≠ k, k + 1` around a central cavity.
+
+## Main results
+
+* `SimpleGraph.BrickWall.exists_walk_boxCycle_avoid_side`: connectivity of a box cycle with
+  one side removed.
+* `SimpleGraph.octFrameWalk_disjoint`: pairwise disjointness of distinct frame walks.
+* `SimpleGraph.octFrameWalk_disjoint_cavity`: frame walks avoid the central cavity.
+* `SimpleGraph.BrickWall.hasWireSwap_of_frame_and_pair`: assembly theorem producing
+  `W.HasWireSwap` from the frame wires and a clean pair of walks for wires `k` and `k + 1`.
 -/
 
 @[expose] public section

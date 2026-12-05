@@ -56,11 +56,13 @@ section CircleInnerAndMoments
 
 /-- Squared $L^2(\mu)$ polynomial norm $\int_{\mathbb{T}} \|P(z)\|^2\,\mathrm{d}\mu$ on `Circle`. -/
 def circlePolyNormSq (μ : Measure Circle) (P : ℂ[X]) : ℝ := ∫ z : Circle, ‖P.eval (z : ℂ)‖ ^ 2 ∂μ
+
 theorem circlePolyNormSq_def (μ : Measure Circle) (P : ℂ[X]) :
     circlePolyNormSq μ P = ∫ z : Circle, ‖P.eval (z : ℂ)‖ ^ 2 ∂μ := by rfl
 
 /-- Integer Fourier–Stieltjes moment $\int_{\mathbb{T}} z^k\,\mathrm{d}\mu(z)$ on `Circle`. -/
 def circleZMoment (μ : Measure Circle) (k : ℤ) : ℂ := ∫ z : Circle, (z : ℂ) ^ k ∂μ
+
 theorem circleZMoment_def (μ : Measure Circle) (k : ℤ) :
     circleZMoment μ k = ∫ z : Circle, (z : ℂ) ^ k ∂μ := by rfl
 
@@ -71,6 +73,7 @@ theorem circlePolyNormSq_nonneg (μ : Measure Circle) (P : ℂ[X]) : 0 ≤ circl
 /-- The squared norm of the zero polynomial vanishes. -/
 @[simp, grind =] theorem circlePolyNormSq_zero (μ : Measure Circle) : circlePolyNormSq μ 0 = 0 := by
   simp [circlePolyNormSq_def]
+
 /-- The squared norm of `1` equals `μ.real Set.univ`. -/
 @[simp, grind =] theorem circlePolyNormSq_one (μ : Measure Circle) :
     circlePolyNormSq μ 1 = μ.real univ := by simp [circlePolyNormSq_def]
@@ -211,11 +214,13 @@ def IsCircleMonicOrthogonalUpTo (μ : Measure Circle) (N : ℕ) (Φ : ℕ → �
   (∀ n ≤ N, (Φ n).Monic) ∧ (∀ n ≤ N, (Φ n).degree = n) ∧
     (∀ m ≤ N, ∀ n ≤ N, m ≠ n → circlePolyInner μ (Φ n) (Φ m) = 0) ∧
     (∀ n ≤ N, 0 < circlePolyNormSq μ (Φ n))
+
 theorem isCircleMonicOrthogonalUpTo_def (μ : Measure Circle) (N : ℕ) (Φ : ℕ → ℂ[X]) :
     IsCircleMonicOrthogonalUpTo μ N Φ =
       ((∀ n ≤ N, (Φ n).Monic) ∧ (∀ n ≤ N, (Φ n).degree = n) ∧
         (∀ m ≤ N, ∀ n ≤ N, m ≠ n → circlePolyInner μ (Φ n) (Φ m) = 0) ∧
         (∀ n ≤ N, 0 < circlePolyNormSq μ (Φ n))) := by rfl
+
 @[simp, grind =] theorem isCircleMonicOrthogonalUpTo_iff {μ : Measure Circle} {N : ℕ}
     {Φ : ℕ → ℂ[X]} :
     IsCircleMonicOrthogonalUpTo μ N Φ ↔
@@ -235,11 +240,13 @@ theorem IsCircleMonicOrthogonalUpTo.mono {μ : Measure Circle} {M N : ℕ} {Φ :
 def IsCircleMonicOrthogonalSeq (μ : Measure Circle) (Φ : ℕ → ℂ[X]) : Prop :=
   (∀ n, (Φ n).Monic) ∧ (∀ n, (Φ n).degree = n) ∧
     (∀ m n, m ≠ n → circlePolyInner μ (Φ n) (Φ m) = 0) ∧ (∀ n, 0 < circlePolyNormSq μ (Φ n))
+
 theorem isCircleMonicOrthogonalSeq_def (μ : Measure Circle) (Φ : ℕ → ℂ[X]) :
     IsCircleMonicOrthogonalSeq μ Φ =
       ((∀ n, (Φ n).Monic) ∧ (∀ n, (Φ n).degree = n) ∧
         (∀ m n, m ≠ n → circlePolyInner μ (Φ n) (Φ m) = 0) ∧
         (∀ n, 0 < circlePolyNormSq μ (Φ n))) := by rfl
+
 @[simp, grind =] theorem isCircleMonicOrthogonalSeq_iff {μ : Measure Circle} {Φ : ℕ → ℂ[X]} :
     IsCircleMonicOrthogonalSeq μ Φ ↔
       (∀ n, (Φ n).Monic) ∧ (∀ n, (Φ n).degree = n) ∧
@@ -594,6 +601,7 @@ theorem existsUnique_isCircleMonicOrthogonalSeq_of_normSq_pos (μ : Measure Circ
 
 /-- Verblunsky coefficient sequence $a_n = -\overline{\Phi_{n+1}(0)}$ of `Φ : ℕ → ℂ[X]`. -/
 def verblunskyCoeffOfPoly (Φ : ℕ → ℂ[X]) (n : ℕ) : ℂ := -starRingEnd ℂ ((Φ (n + 1)).eval 0)
+
 theorem verblunskyCoeffOfPoly_def (Φ : ℕ → ℂ[X]) (n : ℕ) :
     verblunskyCoeffOfPoly Φ n = -starRingEnd ℂ ((Φ (n + 1)).eval 0) := by rfl
 

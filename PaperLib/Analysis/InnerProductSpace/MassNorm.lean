@@ -62,41 +62,56 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The *comass norm* of a $k$-vector `ξ : ⋀[ℝ]^k E`. -/
 def comassNorm (ξ : ⋀[ℝ]^k E) : ℝ := ‖TauCeti.alternatingFormEquiv E k ξ‖
+
 /-- Unfolding equation for `comassNorm`. -/
 theorem comassNorm_def (ξ : ⋀[ℝ]^k E) :
     comassNorm ξ = ‖TauCeti.alternatingFormEquiv E k ξ‖ := by rfl
+
 /-- Nonnegativity of `comassNorm`. -/
 theorem comassNorm_nonneg (ξ : ⋀[ℝ]^k E) : 0 ≤ comassNorm ξ := norm_nonneg _
+
 @[simp, grind =] theorem comassNorm_zero : comassNorm (0 : ⋀[ℝ]^k E) = 0 := by
   rw [comassNorm_def, map_zero, norm_zero]
+
 @[simp, grind =] theorem comassNorm_neg (ξ : ⋀[ℝ]^k E) : comassNorm (-ξ) = comassNorm ξ := by
   rw [comassNorm_def, map_neg, norm_neg, comassNorm_def]
+
 @[simp, grind =] theorem comassNorm_smul (c : ℝ) (ξ : ⋀[ℝ]^k E) :
     comassNorm (c • ξ) = |c| * comassNorm ξ := by
   rw [comassNorm_def, map_smul, norm_smul, Real.norm_eq_abs, comassNorm_def]
+
 /-- Triangle inequality for `comassNorm`. -/
 theorem comassNorm_add_le (ξ η : ⋀[ℝ]^k E) : comassNorm (ξ + η) ≤ comassNorm ξ + comassNorm η := by
   rw [comassNorm_def, comassNorm_def, comassNorm_def, map_add]; exact norm_add_le _ _
+
 /-- Finite-sum triangle inequality for `comassNorm`. -/
 theorem comassNorm_sum_le {ι : Type*} (s : Finset ι) (f : ι → ⋀[ℝ]^k E) :
     comassNorm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, comassNorm (f i) := by
   rw [comassNorm_def, map_sum]; exact norm_sum_le _ _
+
 @[simp, grind =] theorem comassNorm_eq_zero_iff {ξ : ⋀[ℝ]^k E} : comassNorm ξ = 0 ↔ ξ = 0 := by
   rw [comassNorm_def, norm_eq_zero, LinearEquiv.map_eq_zero_iff]
+
 /-- Continuity of `comassNorm` on `⋀[ℝ]^k E`. -/
 @[fun_prop] theorem continuous_comassNorm : Continuous (comassNorm : ⋀[ℝ]^k E → ℝ) :=
   continuous_norm.comp
     (TauCeti.alternatingFormEquiv E k).toLinearMap.continuous_of_finiteDimensional
+
 /-- The *mass norm* of a $k$-vector `ξ : ⋀[ℝ]^k E`. -/
 def massNorm (ξ : ⋀[ℝ]^k E) : ℝ := ‖formDualEquiv ℝ E k ξ‖
+
 /-- Unfolding equation for `massNorm`. -/
 theorem massNorm_def (ξ : ⋀[ℝ]^k E) : massNorm ξ = ‖formDualEquiv ℝ E k ξ‖ := by rfl
+
 /-- Nonnegativity of `massNorm`. -/
 theorem massNorm_nonneg (ξ : ⋀[ℝ]^k E) : 0 ≤ massNorm ξ := ContinuousLinearMap.opNorm_nonneg _
+
 @[simp, grind =] theorem massNorm_zero : massNorm (0 : ⋀[ℝ]^k E) = 0 := by
   rw [massNorm_def, map_zero, ContinuousLinearMap.opNorm_zero]
+
 @[simp, grind =] theorem massNorm_neg (ξ : ⋀[ℝ]^k E) : massNorm (-ξ) = massNorm ξ := by
   rw [massNorm_def, map_neg, ContinuousLinearMap.opNorm_neg, massNorm_def]
+
 @[simp, grind =] theorem massNorm_smul (c : ℝ) (ξ : ⋀[ℝ]^k E) :
     massNorm (c • ξ) = |c| * massNorm ξ := by
   by_cases hc : c = 0
@@ -107,10 +122,12 @@ theorem massNorm_nonneg (ξ : ⋀[ℝ]^k E) : 0 ≤ massNorm ξ := ContinuousLin
     rw [← map_smul, inv_smul_smul₀ hc, Real.norm_eq_abs, abs_inv, ← massNorm_def,
       ← massNorm_def] at h
     exact (le_inv_mul_iff₀ (abs_pos.mpr hc)).mp h
+
 /-- Triangle inequality for `massNorm`. -/
 theorem massNorm_add_le (ξ η : ⋀[ℝ]^k E) : massNorm (ξ + η) ≤ massNorm ξ + massNorm η := by
   rw [massNorm_def, massNorm_def, massNorm_def, map_add]
   exact ContinuousLinearMap.opNorm_add_le _ _
+
 /-- Finite-sum triangle inequality for `massNorm`. -/
 theorem massNorm_sum_le {ι : Type*} (s : Finset ι) (f : ι → ⋀[ℝ]^k E) :
     massNorm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, massNorm (f i) := by
@@ -119,21 +136,27 @@ theorem massNorm_sum_le {ι : Type*} (s : Finset ι) (f : ι → ⋀[ℝ]^k E) :
   | empty => simp
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]; exact (massNorm_add_le _ _).trans (by gcongr)
+
 @[simp, grind =] theorem massNorm_eq_zero_iff {ξ : ⋀[ℝ]^k E} : massNorm ξ = 0 ↔ ξ = 0 :=
   ⟨fun h ↦ norm_eq_zero.mp (le_antisymm ((norm_le_norm_formDualEquiv ξ).trans h.le)
     (norm_nonneg ξ)), fun h ↦ by simp [h]⟩
+
 @[simp] theorem massNorm_ιMulti (v : Fin k → E) : massNorm (ιMulti ℝ k v) = ‖ιMulti ℝ k v‖ :=
   norm_formDualEquiv_ιMulti v
+
 /-- On a simple $k$-vector, the mass norm agrees with the Hilbert norm. -/
 theorem massNorm_of_isSimple {ξ : ⋀[ℝ]^k E} (h : IsSimple ξ) : massNorm ξ = ‖ξ‖ :=
   norm_formDualEquiv_eq_of_isSimple h
+
 /-- Continuity of `massNorm` on `⋀[ℝ]^k E`. -/
 @[fun_prop] theorem continuous_massNorm : Continuous (massNorm : ⋀[ℝ]^k E → ℝ) :=
   (continuous_norm (E := StrongDual ℝ (E [⋀^Fin k]→L[ℝ] ℝ))).comp
     (formDualEquiv ℝ E k).toLinearMap.continuous_of_finiteDimensional
+
 /-- The comass norm is bounded above by the Hilbert norm on `⋀[ℝ]^k E`. -/
 theorem comassNorm_le_norm (ξ : ⋀[ℝ]^k E) : comassNorm ξ ≤ ‖ξ‖ :=
   TauCeti.norm_alternatingFormEquiv_le ξ
+
 /-- The Hilbert norm is bounded above by the mass norm on `⋀[ℝ]^k E`. -/
 theorem norm_le_massNorm (ξ : ⋀[ℝ]^k E) : ‖ξ‖ ≤ massNorm ξ := norm_le_norm_formDualEquiv ξ
 end Norms
@@ -149,6 +172,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] {k : ℕ}
 private lemma inner_map_lie (e : E ≃ₗᵢ[ℝ] F) (x y : ⋀[ℝ]^k E) :
     ⟪map k e.toLinearMap x, map k e.toLinearMap y⟫ = ⟪x, y⟫ := inner_map_map e.toLinearIsometry x y
+
 private lemma alternatingFormEquiv_symm_comp_lie (e : E ≃ₗᵢ[ℝ] F) (α : F [⋀^Fin k]→L[ℝ] ℝ) :
     (TauCeti.alternatingFormEquiv E k).symm (α.compContinuousLinearMap (e : E →L[ℝ] F)) =
       map k e.symm.toLinearMap ((TauCeti.alternatingFormEquiv F k).symm α) := by
@@ -158,6 +182,7 @@ private lemma alternatingFormEquiv_symm_comp_lie (e : E ≃ₗᵢ[ℝ] F) (α : 
     show e.toLinearMap ∘ₗ e.symm.toLinearMap = LinearMap.id by ext x; simp,
     map_id, LinearMap.id_apply, map_apply_ιMulti, TauCeti.inner_alternatingFormEquiv_symm_ιMulti]
   rfl
+
 /-- Pushforward along a linear isometric equivalence preserves the comass norm. -/
 @[simp] theorem comassNorm_map_linearIsometryEquiv (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k E) :
     comassNorm (map k e.toLinearMap ξ) = comassNorm ξ := by
@@ -165,6 +190,7 @@ private lemma alternatingFormEquiv_symm_comp_lie (e : E ≃ₗᵢ[ℝ] F) (α : 
     ← LinearIsometry.alternatingFormEquiv_map e.toLinearIsometry ξ]
   exact (ContinuousAlternatingMap.opNorm_comp_linearIsometryEquiv
     (TauCeti.alternatingFormEquiv F k (map k e.toLinearMap ξ)) e).symm
+
 private theorem formDualEquiv_map_lie (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k E) (ω : F [⋀^Fin k]→L[ℝ] ℝ) :
     formDualEquiv ℝ F k (map k e.toLinearMap ξ) ω =
       formDualEquiv ℝ E k ξ (ω.compContinuousLinearMap (e : E →L[ℝ] F)) := by
@@ -173,6 +199,7 @@ private theorem formDualEquiv_map_lie (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k 
     ← formDualEquiv_alternatingFormEquiv]
   conv_lhs => rw [← (TauCeti.alternatingFormEquiv F k).symm_apply_apply η,
     ← alternatingFormEquiv_symm_comp_lie e, LinearEquiv.apply_symm_apply]
+
 private lemma massNorm_map_le (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k E) :
     massNorm (map k e.toLinearMap ξ) ≤ massNorm ξ := by
   rw [massNorm_def, massNorm_def]
@@ -180,6 +207,7 @@ private lemma massNorm_map_le (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k E) :
   rw [formDualEquiv_map_lie]
   exact ((formDualEquiv ℝ E k ξ).le_opNorm _).trans_eq
     (by rw [ContinuousAlternatingMap.opNorm_comp_linearIsometryEquiv])
+
 /-- Pushforward along a linear isometric equivalence preserves the mass norm. -/
 @[simp] theorem massNorm_map_linearIsometryEquiv (e : E ≃ₗᵢ[ℝ] F) (ξ : ⋀[ℝ]^k E) :
     massNorm (map k e.toLinearMap ξ) = massNorm ξ := by
@@ -194,68 +222,90 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The Euclidean norm of a continuous alternating $k$-form `α : E [⋀^Fin k]→L[ℝ] ℝ`. -/
 def euclidNorm (α : E [⋀^Fin k]→L[ℝ] ℝ) : ℝ := ‖(TauCeti.alternatingFormEquiv E k).symm α‖
+
 /-- Unfolding equation for `ContinuousAlternatingMap.euclidNorm`. -/
 theorem euclidNorm_def (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     α.euclidNorm = ‖(TauCeti.alternatingFormEquiv E k).symm α‖ := by rfl
+
 /-- The squared Euclidean norm of a form equals `TauCeti.alternatingFormInner E k α α`. -/
 theorem euclidNorm_sq_eq_alternatingFormInner (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     α.euclidNorm ^ 2 = TauCeti.alternatingFormInner E k α α := by
   rw [euclidNorm_def, TauCeti.alternatingFormInner_apply, real_inner_self_eq_norm_sq]
+
 /-- Nonnegativity of `ContinuousAlternatingMap.euclidNorm`. -/
 theorem euclidNorm_nonneg (α : E [⋀^Fin k]→L[ℝ] ℝ) : 0 ≤ α.euclidNorm := norm_nonneg _
+
 @[simp, grind =] theorem euclidNorm_zero : (0 : E [⋀^Fin k]→L[ℝ] ℝ).euclidNorm = 0 := by
   rw [euclidNorm_def, LinearEquiv.map_zero, norm_zero]
+
 @[simp, grind =] theorem euclidNorm_neg (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     (-α).euclidNorm = α.euclidNorm := by rw [euclidNorm_def, map_neg, norm_neg, euclidNorm_def]
+
 @[simp, grind =] theorem euclidNorm_smul (c : ℝ) (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     (c • α).euclidNorm = |c| * α.euclidNorm := by
   rw [euclidNorm_def, map_smul, norm_smul, Real.norm_eq_abs, euclidNorm_def]
+
 /-- Triangle inequality for `ContinuousAlternatingMap.euclidNorm`. -/
 theorem euclidNorm_add_le (α β : E [⋀^Fin k]→L[ℝ] ℝ) :
     (α + β).euclidNorm ≤ α.euclidNorm + β.euclidNorm := by
   rw [euclidNorm_def, euclidNorm_def, euclidNorm_def, map_add]; exact norm_add_le _ _
+
 @[simp, grind =] theorem euclidNorm_eq_zero_iff {α : E [⋀^Fin k]→L[ℝ] ℝ} :
     α.euclidNorm = 0 ↔ α = 0 := by rw [euclidNorm_def, norm_eq_zero, LinearEquiv.map_eq_zero_iff]
+
 @[simp] theorem euclidNorm_alternatingFormEquiv (ξ : ⋀[ℝ]^k E) :
     (TauCeti.alternatingFormEquiv E k ξ).euclidNorm = ‖ξ‖ := by
   rw [euclidNorm_def, LinearEquiv.symm_apply_apply]
+
 /-- Continuity of `ContinuousAlternatingMap.euclidNorm`. -/
 @[fun_prop] theorem continuous_euclidNorm : Continuous (euclidNorm : (E [⋀^Fin k]→L[ℝ] ℝ) → ℝ) :=
   continuous_norm.comp
     (TauCeti.alternatingFormEquiv E k).symm.toLinearMap.continuous_of_finiteDimensional
+
 /-- The mass norm of a continuous alternating $k$-form `α : E [⋀^Fin k]→L[ℝ] ℝ`. -/
 def massNorm (α : E [⋀^Fin k]→L[ℝ] ℝ) : ℝ :=
   exteriorPower.massNorm ((TauCeti.alternatingFormEquiv E k).symm α)
+
 /-- Unfolding equation for `ContinuousAlternatingMap.massNorm`. -/
 theorem massNorm_def (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     α.massNorm = exteriorPower.massNorm ((TauCeti.alternatingFormEquiv E k).symm α) := by rfl
+
 /-- Nonnegativity of `ContinuousAlternatingMap.massNorm`. -/
 theorem massNorm_nonneg (α : E [⋀^Fin k]→L[ℝ] ℝ) : 0 ≤ α.massNorm := exteriorPower.massNorm_nonneg _
+
 @[simp, grind =] theorem massNorm_zero : (0 : E [⋀^Fin k]→L[ℝ] ℝ).massNorm = 0 := by
   rw [massNorm_def, LinearEquiv.map_zero, exteriorPower.massNorm_zero]
+
 @[simp, grind =] theorem massNorm_neg (α : E [⋀^Fin k]→L[ℝ] ℝ) : (-α).massNorm = α.massNorm := by
   rw [massNorm_def, map_neg, exteriorPower.massNorm_neg, massNorm_def]
+
 @[simp, grind =] theorem massNorm_smul (c : ℝ) (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     (c • α).massNorm = |c| * α.massNorm := by
   rw [massNorm_def, map_smul, exteriorPower.massNorm_smul, massNorm_def]
+
 /-- Triangle inequality for `ContinuousAlternatingMap.massNorm`. -/
 theorem massNorm_add_le (α β : E [⋀^Fin k]→L[ℝ] ℝ) :
     (α + β).massNorm ≤ α.massNorm + β.massNorm := by
   rw [massNorm_def, massNorm_def, massNorm_def, map_add]; exact exteriorPower.massNorm_add_le _ _
+
 @[simp, grind =] theorem massNorm_eq_zero_iff {α : E [⋀^Fin k]→L[ℝ] ℝ} :
     α.massNorm = 0 ↔ α = 0 := by
   rw [massNorm_def, exteriorPower.massNorm_eq_zero_iff, LinearEquiv.map_eq_zero_iff]
+
 @[simp] theorem massNorm_alternatingFormEquiv (ξ : ⋀[ℝ]^k E) :
     (TauCeti.alternatingFormEquiv E k ξ).massNorm = exteriorPower.massNorm ξ := by
   rw [massNorm_def, LinearEquiv.symm_apply_apply]
+
 /-- Continuity of `ContinuousAlternatingMap.massNorm`. -/
 @[fun_prop] theorem continuous_massNorm : Continuous (massNorm : (E [⋀^Fin k]→L[ℝ] ℝ) → ℝ) :=
   exteriorPower.continuous_massNorm.comp
     (TauCeti.alternatingFormEquiv E k).symm.toLinearMap.continuous_of_finiteDimensional
+
 /-- The operator norm (comass) of an alternating form is bounded above by its Euclidean norm. -/
 theorem opNorm_le_euclidNorm (α : E [⋀^Fin k]→L[ℝ] ℝ) : ‖α‖ ≤ α.euclidNorm := by
   obtain ⟨ξ, rfl⟩ := (TauCeti.alternatingFormEquiv E k).surjective α
   rw [euclidNorm_alternatingFormEquiv]; exact exteriorPower.comassNorm_le_norm ξ
+
 /-- The Euclidean norm of an alternating form is bounded above by its mass norm. -/
 theorem euclidNorm_le_massNorm (α : E [⋀^Fin k]→L[ℝ] ℝ) : α.euclidNorm ≤ α.massNorm :=
   exteriorPower.norm_le_massNorm ((TauCeti.alternatingFormEquiv E k).symm α)
@@ -269,6 +319,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
     (α.compContinuousLinearMap (e : E →L[ℝ] F)).euclidNorm = α.euclidNorm := by
   rw [euclidNorm_def, euclidNorm_def, exteriorPower.alternatingFormEquiv_symm_comp_lie,
     norm_eq_sqrt_real_inner, exteriorPower.inner_map_lie e.symm, ← norm_eq_sqrt_real_inner]
+
 /-- Precomposition with a linear isometric equivalence preserves the mass norm of forms. -/
 @[simp] theorem massNorm_comp_linearIsometryEquiv (α : F [⋀^Fin k]→L[ℝ] ℝ) (e : E ≃ₗᵢ[ℝ] F) :
     (α.compContinuousLinearMap (e : E →L[ℝ] F)).massNorm = α.massNorm := by
@@ -332,6 +383,7 @@ theorem convexHull_orientedGrassmannian_eq_massBall (hk : k ≤ Module.finrank �
       _ ≤ massNorm ξ * ‖ω₀‖ := by
           rw [massNorm_def, ← Real.norm_eq_abs]; exact (formDualEquiv ℝ E k ξ).le_opNorm ω₀
       _ ≤ u := by simpa only [one_mul] using mul_le_mul hξ hω₀_le (norm_nonneg _) zero_le_one)
+
 private lemma mem_smul_massBall_iff {c : ℝ} (hc : 0 ≤ c) (ξ : ⋀[ℝ]^k E) :
     ξ ∈ c • {ζ : ⋀[ℝ]^k E | massNorm ζ ≤ 1} ↔ massNorm ξ ≤ c := by
   rcases hc.eq_or_lt with rfl | hc_pos
@@ -343,6 +395,7 @@ private lemma mem_smul_massBall_iff {c : ℝ} (hc : 0 ≤ c) (ξ : ⋀[ℝ]^k E)
       rw [massNorm_smul, abs_of_pos hc_pos]; exact mul_le_of_le_one_right hc_pos.le hζ
     · rwa [Set.mem_ofPred_eq, massNorm_smul, abs_of_pos (inv_pos.mpr hc_pos),
         inv_mul_le_one₀ hc_pos]
+
 /-- Infimum characterization of `massNorm ξ` via `c • convexHull ℝ (orientedGrassmannian E k)`. -/
 theorem massNorm_eq_sInf_convexHull (hk : k ≤ Module.finrank ℝ E) (ξ : ⋀[ℝ]^k E) :
     massNorm ξ = sInf {c : ℝ | 0 ≤ c ∧ ξ ∈ c • convexHull ℝ (orientedGrassmannian E k)} := by
@@ -352,6 +405,7 @@ theorem massNorm_eq_sInf_convexHull (hk : k ≤ Module.finrank ℝ E) (ξ : ⋀[
       exact ⟨fun ⟨hc, hmem⟩ ↦ (mem_smul_massBall_iff hc ξ).mp hmem, fun hle ↦
         ⟨(massNorm_nonneg ξ).trans hle,
           (mem_smul_massBall_iff ((massNorm_nonneg ξ).trans hle) ξ).mpr hle⟩⟩, csInf_Ici]
+
 /-- Positive-scale infimum characterization of `massNorm ξ` for `ξ ≠ 0` and `k ≤ finrank ℝ E`. -/
 theorem massNorm_eq_sInf_inv_smul_convexHull (hk : k ≤ Module.finrank ℝ E) {ξ : ⋀[ℝ]^k E}
     (hξ : ξ ≠ 0) :
@@ -365,6 +419,7 @@ theorem massNorm_eq_sInf_inv_smul_convexHull (hk : k ≤ Module.finrank ℝ E) {
     · rwa [massNorm_smul, abs_of_pos (inv_pos.mpr hc), inv_mul_le_one₀ hc] at hmem
     · rwa [massNorm_smul, abs_of_pos (inv_pos.mpr (hm_pos.trans_le hle)),
         inv_mul_le_one₀ (hm_pos.trans_le hle)], csInf_Ici]
+
 /-- The Minkowski `gauge` of `convexHull ℝ (orientedGrassmannian E k)` equals `massNorm`. -/
 theorem gauge_convexHull_orientedGrassmannian (hk : k ≤ Module.finrank ℝ E) (ξ : ⋀[ℝ]^k E) :
     gauge (convexHull ℝ (orientedGrassmannian E k)) ξ = massNorm ξ := by
@@ -418,11 +473,13 @@ theorem exists_eq_sum_isSimple_massNorm_eq (ξ : ⋀[ℝ]^k E) :
         _ = ∑ i, ‖b i‖ := Finset.sum_congr rfl fun i _ ↦ by
             have hze := (mem_orientedGrassmannian_iff _).mp (hz (Set.mem_range_self (e i)))
             rw [norm_smul, Real.norm_of_nonneg (mul_pos hr_pos (hw_pos (e i))).le, hze.2, mul_one]
+
 /-- Any finite decomposition of `ξ` into simple $k$-vectors satisfies `massNorm ξ ≤ ∑ i, ‖c i‖`. -/
 theorem massNorm_le_sum_norm_of_isSimple {m : ℕ} {c : Fin m → ⋀[ℝ]^k E}
     (hc : ∀ i, IsSimple (c i)) {ξ : ⋀[ℝ]^k E} (hξ : ξ = ∑ i, c i) : massNorm ξ ≤ ∑ i, ‖c i‖ := by
   rw [hξ]; exact (massNorm_sum_le Finset.univ c).trans_eq
     (Finset.sum_congr rfl fun i _ ↦ massNorm_of_isSimple (hc i))
+
 /-- On a simple $k$-vector, the comass norm agrees with the Hilbert norm. -/
 theorem comassNorm_of_isSimple {ξ : ⋀[ℝ]^k E} (h : IsSimple ξ) : comassNorm ξ = ‖ξ‖ := by
   refine le_antisymm (comassNorm_le_norm ξ) ?_
@@ -450,6 +507,7 @@ theorem comassNorm_of_isSimple {ξ : ⋀[ℝ]^k E} (h : IsSimple ξ) : comassNor
       norm_one] at hle
     rw [hv_eq, smul_smul, comassNorm_smul, norm_smul, hu_norm, mul_one]
     exact le_mul_of_one_le_right (abs_nonneg _) (by simpa [hu_ortho.1, comassNorm_def] using hle)
+
 private lemma exists_norm_le_one_apply_eq_opNorm (α : E [⋀^Fin k]→L[ℝ] ℝ) :
     ∃ v : Fin k → E, (∀ i, ‖v i‖ ≤ 1) ∧ |α v| = ‖α‖ := by
   let S : Set (Fin k → E) := Set.univ.pi fun _ ↦ Metric.closedBall 0 1
@@ -463,6 +521,7 @@ private lemma exists_norm_le_one_apply_eq_opNorm (α : E [⋀^Fin k]→L[ℝ] �
     _ ≤ ‖α‖ * ∏ i, ‖v i‖ := α.le_opNorm v
     _ ≤ ‖α‖ := mul_le_of_le_one_right (norm_nonneg α)
         (Finset.prod_le_one₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ hv_le i)
+
 /-- **Simplicity–norm equivalence**: `IsSimple ξ`, `‖ξ‖ = massNorm ξ`, and `comassNorm ξ = ‖ξ‖`. -/
 theorem isSimple_tfae (ξ : ⋀[ℝ]^k E) :
     List.TFAE [IsSimple ξ, ‖ξ‖ = massNorm ξ, comassNorm ξ = ‖ξ‖] := by
@@ -503,6 +562,7 @@ theorem isSimple_tfae (ξ : ⋀[ℝ]^k E) :
       rw [sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq0))]
       exact (isSimple_ιMulti v).smul _
   tfae_finish
+
 /-- **Dual characterization of the comass norm**: `comassNorm ξ` is the supremum of `⟪ξ, w⟫` over
 the closed unit mass ball `{w : ⋀[ℝ]^k E | massNorm w ≤ 1}`, for all `k : ℕ`. -/
 theorem comassNorm_eq_sSup_inner_massBall (ξ : ⋀[ℝ]^k E) :
@@ -539,6 +599,7 @@ theorem norms_euclideanSingle_four :
   have hmem := (mem_orientedGrassmannian_iff _).mp euclideanSingle_mem_orientedGrassmannian_four
   exact ⟨(comassNorm_of_isSimple hmem.1).trans hmem.2, hmem.2,
     (massNorm_of_isSimple hmem.1).trans hmem.2⟩
+
 /-- Sharpness witness: on `ξ = e₀ ∧ e₁ + e₂ ∧ e₃` in `⋀[ℝ]^2 (EuclideanSpace ℝ (Fin 4))`,
 `comassNorm ξ = 1 < ‖ξ‖ = √2 < massNorm ξ = 2`, and `ξ` is not simple. -/
 theorem strict_norms_sum_euclideanSingle_four :

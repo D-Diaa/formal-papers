@@ -100,34 +100,46 @@ variable {M N P : Type*} [MulOneClass M] [MulOneClass N] [MulOneClass P]
 instance instFunLike : FunLike (M ↪* N) M N where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr; exact DFunLike.coe_injective h
+
 /-- Embedding coercion for `MulEmbedding`. -/
 instance instEmbeddingLike : EmbeddingLike (M ↪* N) M N := { injective' := fun f ↦ f.inj' }
+
 /-- Unital multiplicative homomorphism class instance for `MulEmbedding`. -/
 instance instMonoidHomClass : MonoidHomClass (M ↪* N) M N :=
   { map_mul := fun f ↦ f.map_mul', map_one := fun f ↦ f.map_one' }
+
 @[simp] theorem toMonoidHom_apply (f : M ↪* N) (x : M) : f.toMonoidHom x = f x := by rfl
+
 @[simp] theorem coe_toMonoidHom (f : M ↪* N) : (f.toMonoidHom : M → N) = f := by rfl
+
 /-- Every `MulEmbedding` is injective. -/
 protected theorem injective (f : MulEmbedding M N) : Function.Injective f :=
   EmbeddingLike.injective f
+
 /-- Construct a `MulEmbedding` from a `MonoidHom` and a proof of injectivity. -/
 def ofInjective (f : M →* N) (hf : Function.Injective f) : M ↪* N :=
   { toMonoidHom := f, inj' := hf }
+
 theorem ofInjective_def (f : M →* N) (hf : Function.Injective f) :
     ofInjective f hf = { toMonoidHom := f, inj' := hf } := by rfl
+
 @[simp, grind =] theorem ofInjective_apply (f : M →* N) (hf : Function.Injective f) (x : M) :
     ofInjective f hf x = f x := by rfl
+
 @[simp] theorem toMonoidHom_ofInjective (f : M →* N) (hf : Function.Injective f) :
     (ofInjective f hf).toMonoidHom = f := by rfl
+
 /-- Composition of multiplicative embeddings `M ↪* N` and `N ↪* P`. -/
 protected def trans (f : M ↪* N) (g : N ↪* P) : M ↪* P :=
   ofInjective (g.toMonoidHom.comp f.toMonoidHom) (g.injective.comp f.injective)
+
 @[simp, grind =] theorem trans_apply (f : M ↪* N) (g : N ↪* P) (x : M) :
     f.trans g x = g (f x) := by rfl
 end Basic
 /-- The identity multiplicative embedding `M ↪* M`. -/
 protected def refl (M : Type*) [MulOneClass M] : M ↪* M :=
   ofInjective (MonoidHom.id M) Function.injective_id
+
 @[simp, grind =] theorem refl_apply {M : Type*} [MulOneClass M] (x : M) :
     MulEmbedding.refl M x = x := by rfl
 end MulEmbedding
@@ -137,6 +149,7 @@ open scoped MulEmbedding
 /-- View a multiplicative equivalence `M ≃* N` as a multiplicative embedding `M ↪* N`. -/
 def MulEmbedding.ofMulEquiv {M N : Type*} [MulOneClass M] [MulOneClass N] (e : M ≃* N) : M ↪* N :=
   MulEmbedding.ofInjective e.toMonoidHom e.injective
+
 @[simp, grind =] theorem MulEmbedding.ofMulEquiv_apply {M N : Type*} [MulOneClass M]
     [MulOneClass N] (e : M ≃* N) (x : M) : MulEmbedding.ofMulEquiv e x = e x := by rfl
 
@@ -154,10 +167,12 @@ theorem of_injective {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLocallyF
       (fun x : Subgroup.closure s ↦ (⟨f x.1, Subgroup.mem_map_of_mem f x.2⟩ :
         (Subgroup.closure s).map f))
       (fun _ _ hxy ↦ Subtype.ext (hf (Subtype.ext_iff.mp hxy)))⟩
+
 /-- Every subgroup of a locally finite group is locally finite. -/
 scoped instance instSubgroup {G : Type*} [Group G] [TauCeti.Group.IsLocallyFinite G]
     (H : Subgroup G) : TauCeti.Group.IsLocallyFinite H :=
   of_injective H.subtype H.subtype_injective
+
 /-- Local finiteness is preserved along any surjective group homomorphism. -/
 theorem of_surjective {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLocallyFinite G]
     (f : G →* H) (hf : Function.Surjective f) : TauCeti.Group.IsLocallyFinite H :=
@@ -171,13 +186,16 @@ theorem of_surjective {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLocally
     have hcoe : (Subgroup.closure s : Set H) = f '' (Subgroup.closure (Set.range pre) : Set G) := by
       rw [← Subgroup.coe_map, MonoidHom.map_closure, himg]
     exact (hcoe ▸ (Set.toFinite (Subgroup.closure (Set.range pre) : Set G)).image f).to_subtype⟩
+
 /-- Local finiteness transfers across a multiplicative equivalence. -/
 theorem of_mulEquiv {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLocallyFinite G]
     (e : G ≃* H) : TauCeti.Group.IsLocallyFinite H := of_surjective e.toMonoidHom e.surjective
+
 /-- Every quotient group of a locally finite group by a normal subgroup is locally finite. -/
 scoped instance instQuotientGroup {G : Type*} [Group G] [TauCeti.Group.IsLocallyFinite G]
     (N : Subgroup G) [N.Normal] : TauCeti.Group.IsLocallyFinite (G ⧸ N) :=
   of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
+
 /-- Binary direct product of locally finite groups is locally finite. -/
 scoped instance instProd {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLocallyFinite G]
     [TauCeti.Group.IsLocallyFinite H] : TauCeti.Group.IsLocallyFinite (G × H) :=
@@ -189,6 +207,7 @@ scoped instance instProd {G H : Type*} [Group G] [Group H] [TauCeti.Group.IsLoca
       ⟨Subgroup.subset_closure ⟨x, hx, rfl⟩, Subgroup.subset_closure ⟨x, hx, rfl⟩⟩
     have : Finite (H₁.prod H₂) := Finite.of_equiv (H₁ × H₂) (Subgroup.prodEquiv H₁ H₂).symm
     exact Finite.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle)⟩
+
 /-- Direct product of a finite family of locally finite groups is locally finite. -/
 scoped instance instPiOfFiniteIndex {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
     [∀ i, TauCeti.Group.IsLocallyFinite (G i)] : TauCeti.Group.IsLocallyFinite (∀ i, G i) :=
@@ -199,6 +218,7 @@ scoped instance instPiOfFiniteIndex {ι : Type*} [Finite ι] {G : ι → Type*} 
       (Subgroup.closure_le _).mpr fun y hy ↦ Subgroup.subset_closure ⟨y, hy, rfl⟩
     exact Finite.of_injective (fun x : Subgroup.closure s ↦ (fun i ↦ ⟨x.1 i, hle i x.2⟩ : ∀ i, H i))
       (fun _ _ hxy ↦ Subtype.ext (funext fun i ↦ congr_arg Subtype.val (congr_fun hxy i)))⟩
+
 private theorem exists_injective_closure_pi {I : Type*} {F : Type*} [Group F]
     (s : Set (I → F)) :
     ∃ f : Subgroup.closure s → (Set.range (fun (i : I) (x : s) ↦ x.1 i) → F),
@@ -212,6 +232,7 @@ private theorem exists_injective_closure_pi {I : Type*} {F : Type*} [Group F]
   refine ⟨fun (g : Subgroup.closure s) (p : Set.range prof) ↦ g.1 (rep p), fun g₁ g₂ hg ↦ ?_⟩
   ext i
   exact (heq i g₁.2).trans ((congr_fun hg ⟨prof i, ⟨i, rfl⟩⟩).trans (heq i g₂.2).symm)
+
 /-- Explicit double-exponential cardinality bound `|⟨s⟩| ≤ |F| ^ |F| ^ |s|` for finitely generated
 subgroups of an unrestricted direct power `I → F` of a finite group `F`. -/
 theorem card_closure_pi_le {I : Type*} {F : Type*} [Group F] [Finite F]
@@ -231,6 +252,7 @@ theorem card_closure_pi_le {I : Type*} {F : Type*} [Group F] [Finite F]
     _ = Nat.card F ^ Nat.card (Set.range prof) := Nat.card_fun
     _ ≤ Nat.card F ^ Nat.card (s → F) := Nat.pow_le_pow_right Nat.card_pos hprof
     _ = Nat.card F ^ (Nat.card F ^ s.ncard) := by rw [hpow₁]
+
 /-- An unrestricted direct power `I → F` of a finite group `F` is locally finite. -/
 scoped instance instIsLocallyFinitePiOfFinite {I : Type*} {F : Type*} [Group F] [Finite F] :
     TauCeti.Group.IsLocallyFinite (I → F) :=
@@ -255,9 +277,11 @@ def finMulSupportSubgroup {ι : Type*} (G : ι → Type*) [∀ i, Group (G i)] :
     by_contra h; simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_not] at h
     exact hi (by simp [h.1, h.2])
   inv_mem' {f} hf := hf.subset fun i hi ↦ by simpa using hi
+
 @[simp, grind =] theorem mem_finMulSupportSubgroup_iff {ι : Type*} {G : ι → Type*}
     [∀ i, Group (G i)] {f : ∀ i, G i} :
     f ∈ finMulSupportSubgroup G ↔ {i : ι | f i ≠ 1}.Finite := by rfl
+
 /-- Countability of `finMulSupportSubgroup G` over a countable index type with countable factors. -/
 instance instCountableFinMulSupportSubgroup {ι : Type*} [Countable ι] {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, Countable (G i)] : Countable (finMulSupportSubgroup G) := by
@@ -274,6 +298,7 @@ instance instCountableFinMulSupportSubgroup {ι : Type*} [Countable ι] {G : ι 
   by_cases hi₁ : f₁.1 i = 1
   · exact if hi₂ : f₂.1 i = 1 then hi₁.trans hi₂.symm else (hsub h.symm i hi₂).symm
   · exact hsub h i hi₁
+
 /-- Restricted direct product `finMulSupportSubgroup G` of locally finite groups is locally
 finite. -/
 instance instIsLocallyFiniteFinMulSupportSubgroup {ι : Type*} {G : ι → Type*}
@@ -296,6 +321,7 @@ instance instIsLocallyFiniteFinMulSupportSubgroup {ι : Type*} {G : ι → Type*
     by_cases hi : i ∈ J
     · exact congr_fun (Subtype.ext_iff.mp hg) ⟨i, hi⟩
     · exact (hker i hi g₁.2).trans (hker i hi g₂.2).symm⟩
+
 /-- Unrestricted product `∀ n : ℕ, Multiplicative (ZMod (n + 2))` is not locally finite. -/
 theorem not_isLocallyFinite_pi_zmod :
     ¬ TauCeti.Group.IsLocallyFinite (∀ n : ℕ, Multiplicative (ZMod (n + 2))) := by
@@ -331,10 +357,13 @@ def trans (φ : ∀ n, G n →* G (n + 1)) (i : ℕ) : ∀ (j : ℕ), i ≤ j �
   | 0, hij => Nat.eq_zero_of_le_zero hij ▸ MonoidHom.id (G i)
   | j + 1, hij => if h : i ≤ j then (φ j).comp (trans φ i j h)
                   else Nat.le_antisymm hij (Nat.gt_of_not_le h) ▸ MonoidHom.id (G i)
+
 @[simp] theorem trans_refl (φ : ∀ n, G n →* G (n + 1)) (i : ℕ) :
     trans φ i i le_rfl = MonoidHom.id (G i) := by cases i <;> simp [trans]
+
 @[simp] theorem trans_succ (φ : ∀ n, G n →* G (n + 1)) (i : ℕ) :
     trans φ i (i + 1) (Nat.le_succ i) = φ i := by simp [trans]
+
 @[simp] theorem trans_trans (φ : ∀ n, G n →* G (n + 1)) {i j k : ℕ} (hij : i ≤ j) (hjk : j ≤ k) :
     (trans φ j k hjk).comp (trans φ i j hij) = trans φ i k (hij.trans hjk) := by
   induction k with
@@ -344,10 +373,12 @@ def trans (φ : ∀ n, G n →* G (n + 1)) (i : ℕ) : ∀ (j : ℕ), i ≤ j �
     · simp only [trans, hjk', hij.trans hjk', ↓reduceDIte]; rw [MonoidHom.comp_assoc, ih hjk']
     · obtain rfl : j = k + 1 := Nat.le_antisymm hjk (Nat.gt_of_not_le hjk')
       rw [trans_refl, MonoidHom.id_comp]
+
 @[simp] theorem trans_trans_apply (φ : ∀ n, G n →* G (n + 1)) {i j k : ℕ} (hij : i ≤ j)
     (hjk : j ≤ k) (x : G i) :
     trans φ j k hjk (trans φ i j hij x) = trans φ i k (hij.trans hjk) x :=
   DFunLike.congr_fun (trans_trans φ hij hjk) x
+
 /-- If every step homomorphism `φ n` is injective, then `trans φ i j hij` is injective. -/
 theorem trans_injective {φ : ∀ n, G n →* G (n + 1)} (hinj : ∀ n, Function.Injective (φ n))
     {i j : ℕ} (hij : i ≤ j) : Function.Injective (trans φ i j hij) := by
@@ -358,6 +389,7 @@ theorem trans_injective {φ : ∀ n, G n →* G (n + 1)} (hinj : ∀ n, Function
     · simp only [trans, hij', ↓reduceDIte, MonoidHom.coe_comp]; exact (hinj j).comp (ih hij')
     · obtain rfl : i = j + 1 := Nat.le_antisymm hij (Nat.gt_of_not_le hij')
       simpa using Function.injective_id
+
 /-- `SeqDirectSystem.trans φ` forms a Mathlib `DirectedSystem` over `ℕ`. -/
 instance instDirectedSystem (φ : ∀ n, G n →* G (n + 1)) :
     DirectedSystem G (fun i j hij ↦ trans φ i j hij) where
@@ -368,6 +400,7 @@ end SeqDirectSystem
 /-- Sequential direct limit $\varinjlim_{n \in \mathbb{N}} G_n$ along `φ n : G n →* G (n + 1)`. -/
 def SeqDirectLimit (G : ℕ → Type u) [∀ n, Group (G n)] (φ : ∀ n, G n →* G (n + 1)) : Type u :=
   DirectLimit G (fun i j hij ↦ SeqDirectSystem.trans φ i j hij)
+
 theorem SeqDirectLimit_def (G : ℕ → Type u) [∀ n, Group (G n)] (φ : ∀ n, G n →* G (n + 1)) :
     SeqDirectLimit G φ = DirectLimit G (fun i j hij ↦ SeqDirectSystem.trans φ i j hij) := by rfl
 
@@ -378,6 +411,7 @@ variable {G : ℕ → Type u} [∀ n, Group (G n)] {φ : ∀ n, G n →* G (n + 
 noncomputable instance instGroup (G : ℕ → Type u) [∀ n, Group (G n)]
     (φ : ∀ n, G n →* G (n + 1)) : Group (SeqDirectLimit G φ) :=
   inferInstanceAs (Group (DirectLimit G (fun i j hij ↦ SeqDirectSystem.trans φ i j hij)))
+
 /-- Canonical homomorphism from the `i`-th stage `G i` into `SeqDirectLimit G φ`. -/
 noncomputable def of (G : ℕ → Type u) [∀ n, Group (G n)] (φ : ∀ n, G n →* G (n + 1))
     (i : ℕ) : G i →* SeqDirectLimit G φ where
@@ -385,23 +419,29 @@ noncomputable def of (G : ℕ → Type u) [∀ n, Group (G n)] (φ : ∀ n, G n 
   map_one' := (DirectLimit.one_def (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) i).symm
   map_mul' x y :=
     (DirectLimit.mul_def (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) i x y).symm
+
 /-- Applying `of` after `SeqDirectSystem.trans φ i j hij` agrees with `of G φ i`. -/
 theorem of_trans_apply {i j : ℕ} (hij : i ≤ j) (x : G i) :
     of G φ j (SeqDirectSystem.trans φ i j hij x) = of G φ i x := DirectLimit.mk_apply i j x hij
+
 @[simp] theorem of_comp_step (i : ℕ) : (of G φ (i + 1)).comp (φ i) = of G φ i :=
   MonoidHom.ext fun x ↦ by simpa using of_trans_apply (φ := φ) (Nat.le_succ i) x
+
 @[simp, grind =] theorem of_step_apply (i : ℕ) (x : G i) :
     of G φ (i + 1) (φ i x) = of G φ i x := DFunLike.congr_fun (of_comp_step i) x
+
 /-- Every element of `SeqDirectLimit G φ` comes from some stage `G i`. -/
 theorem exists_of (z : SeqDirectLimit G φ) : ∃ i x, of G φ i x = z := by
   obtain ⟨i, x, rfl⟩ :=
     DirectLimit.exists_eq_mk (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) z
   exact ⟨i, x, rfl⟩
+
 private theorem exists_of₂ (z₁ z₂ : SeqDirectLimit G φ) :
     ∃ i x₁ x₂, of G φ i x₁ = z₁ ∧ of G φ i x₂ = z₂ := by
   obtain ⟨i, x₁, x₂, rfl, rfl⟩ :=
     DirectLimit.exists_eq_mk₂ (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) z₁ z₂
   exact ⟨i, x₁, x₂, rfl, rfl⟩
+
 /-- Any finite family of elements in `SeqDirectLimit G φ` lifts simultaneously to a single stage. -/
 theorem exists_finset_of {α : Type*} [Finite α] (f : α → SeqDirectLimit G φ) :
     ∃ i : ℕ, ∃ g : α → G i, ∀ a, of G φ i (g a) = f a := by
@@ -409,19 +449,23 @@ theorem exists_finset_of {α : Type*} [Finite α] (f : α → SeqDirectLimit G �
   cases nonempty_fintype α; choose idx val hval using fun a ↦ exists_of (f a)
   exact ⟨Finset.univ.sup idx, fun a ↦ SeqDirectSystem.trans φ (idx a) (Finset.univ.sup idx)
     (Finset.le_sup (Finset.mem_univ a)) (val a), fun a ↦ by rw [of_trans_apply, hval]⟩
+
 /-- If every step homomorphism `φ n` is injective, then every `of G φ i` is injective. -/
 theorem of_injective (hinj : ∀ n, Function.Injective (φ n)) (i : ℕ) :
     Function.Injective (of G φ i) :=
   DirectLimit.mk_injective (fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn)
     (fun _ _ hij ↦ SeqDirectSystem.trans_injective hinj hij) i
+
 /-- Under injective step maps, `of G φ i x = of G φ j y` (`i ≤ j`) iff `trans` maps `x` to `y`. -/
 theorem of_eq_of_iff_of_injective (hinj : ∀ n, Function.Injective (φ n)) {i j : ℕ} (hij : i ≤ j)
     {x : G i} {y : G j} : of G φ i x = of G φ j y ↔ SeqDirectSystem.trans φ i j hij x = y := by
   rw [← of_trans_apply hij x]; exact (of_injective hinj j).eq_iff
+
 /-- Homomorphisms out of `SeqDirectLimit G φ` are determined on `of G φ n`. -/
 theorem hom_ext {H : Type*} [Group H] {g₁ g₂ : SeqDirectLimit G φ →* H}
     (h : ∀ n, g₁.comp (of G φ n) = g₂.comp (of G φ n)) : g₁ = g₂ := by
   ext z; obtain ⟨n, x, rfl⟩ := exists_of z; exact DFunLike.congr_fun (h n) x
+
 private theorem compat_trans_of_step {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (hf : ∀ n x, f (n + 1) (φ n x) = f n x) {i j : ℕ} (hij : i ≤ j) (x : G i) :
     f i x = f j (SeqDirectSystem.trans φ i j hij x) := by
@@ -432,6 +476,7 @@ private theorem compat_trans_of_step {H : Type*} [Group H] (f : ∀ n, G n →* 
     · simp only [SeqDirectSystem.trans, hij', ↓reduceDIte, MonoidHom.coe_comp, Function.comp_apply]
       rw [hf, ih hij']
     · obtain rfl : i = j + 1 := Nat.le_antisymm hij (Nat.gt_of_not_le hij'); simp
+
 /-- Universal colimit property of `SeqDirectLimit`: compatible homomorphisms induce a lift. -/
 noncomputable def lift {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (hf : ∀ n x, f (n + 1) (φ n x) = f n x) : SeqDirectLimit G φ →* H where
@@ -439,20 +484,25 @@ noncomputable def lift {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (fun _ _ hij x ↦ compat_trans_of_step f hf hij x)
   map_one' := DirectLimit.lift_one (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) f _
   map_mul' := DirectLimit.lift_mul (f := fun m n hmn ↦ SeqDirectSystem.trans φ m n hmn) f _
+
 @[simp, grind =] theorem lift_of {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (hf : ∀ n x, f (n + 1) (φ n x) = f n x) (i : ℕ) (x : G i) :
     lift f hf (of G φ i x) = f i x := by rfl
+
 @[simp] theorem lift_comp_of {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (hf : ∀ n x, f (n + 1) (φ n x) = f n x) (i : ℕ) : (lift f hf).comp (of G φ i) = f i :=
   MonoidHom.ext (lift_of f hf i)
+
 /-- Uniqueness in the universal property of `SeqDirectLimit`. -/
 theorem lift_unique {H : Type*} [Group H] (f : ∀ n, G n →* H)
     (hf : ∀ n x, f (n + 1) (φ n x) = f n x) {F : SeqDirectLimit G φ →* H}
     (hF : ∀ n, F.comp (of G φ n) = f n) : F = lift f hf :=
   hom_ext fun n ↦ (hF n).trans (lift_comp_of f hf n).symm
+
 /-- Countability of `SeqDirectLimit G φ` when every stage `G n` is countable. -/
 instance instCountable [∀ n, Countable (G n)] : Countable (SeqDirectLimit G φ) :=
   inferInstanceAs (Countable (Quotient _))
+
 /-- Local finiteness of `SeqDirectLimit G φ` when every stage `G n` is locally finite. -/
 instance instIsLocallyFinite [∀ n, TauCeti.Group.IsLocallyFinite (G n)] :
     TauCeti.Group.IsLocallyFinite (SeqDirectLimit G φ) :=
@@ -477,14 +527,17 @@ noncomputable def mapHom (f : ∀ n, G n →* G' n)
     (hf : ∀ n x, f (n + 1) (φ n x) = φ' n (f n x)) : SeqDirectLimit G φ →* SeqDirectLimit G' φ' :=
   lift (fun n ↦ (of G' φ' n).comp (f n)) fun n x ↦ by
     simp only [MonoidHom.coe_comp, Function.comp_apply, hf, of_step_apply]
+
 @[simp, grind =] theorem mapHom_of (f : ∀ n, G n →* G' n)
     (hf : ∀ n x, f (n + 1) (φ n x) = φ' n (f n x)) (i : ℕ) (x : G i) :
     mapHom f hf (of G φ i x) = of G' φ' i (f i x) := by rfl
+
 /-- Functoriality on identity: `mapHom` of the identity family is `MonoidHom.id`. -/
 @[simp] theorem mapHom_id
     (h : ∀ n x, MonoidHom.id (G (n + 1)) (φ n x) = φ n (MonoidHom.id (G n) x)) :
     mapHom (fun n ↦ MonoidHom.id (G n)) h = MonoidHom.id (SeqDirectLimit G φ) :=
   hom_ext fun _ ↦ by ext _; rfl
+
 /-- Functoriality on composition: `mapHom` respects stagewise composition of compatible maps. -/
 theorem mapHom_comp {G'' : ℕ → Type*} [∀ n, Group (G'' n)] {φ'' : ∀ n, G'' n →* G'' (n + 1)}
     (g : ∀ n, G' n →* G'' n) (hg : ∀ n x, g (n + 1) (φ' n x) = φ'' n (g n x))
@@ -492,6 +545,7 @@ theorem mapHom_comp {G'' : ℕ → Type*} [∀ n, Group (G'' n)] {φ'' : ∀ n, 
     (hgf : ∀ n x, ((g (n + 1)).comp (f (n + 1))) (φ n x) = φ'' n (((g n).comp (f n)) x)) :
     mapHom (fun n ↦ (g n).comp (f n)) hgf = (mapHom g hg).comp (mapHom f hf) :=
   hom_ext fun _ ↦ by ext _; rfl
+
 /-- Functorial group isomorphism `SeqDirectLimit G φ ≃* SeqDirectLimit G' φ'`. -/
 noncomputable def mapMulEquiv (e : ∀ n, G n ≃* G' n)
     (he : ∀ n x, e (n + 1) (φ n x) = φ' n (e n x)) : SeqDirectLimit G φ ≃* SeqDirectLimit G' φ' :=
@@ -500,9 +554,11 @@ noncomputable def mapMulEquiv (e : ∀ n, G n ≃* G' n)
   MonoidHom.toMulEquiv (mapHom (fun n ↦ (e n).toMonoidHom) he)
     (mapHom (fun n ↦ (e n).symm.toMonoidHom) he_symm)
     (hom_ext fun n ↦ by ext x; simp) (hom_ext fun n ↦ by ext y; simp)
+
 @[simp, grind =] theorem mapMulEquiv_of (e : ∀ n, G n ≃* G' n)
     (he : ∀ n x, e (n + 1) (φ n x) = φ' n (e n x)) (i : ℕ) (x : G i) :
     mapMulEquiv e he (of G φ i x) = of G' φ' i (e i x) := by rfl
+
 @[simp, grind =] theorem mapMulEquiv_symm_of (e : ∀ n, G n ≃* G' n)
     (he : ∀ n x, e (n + 1) (φ n x) = φ' n (e n x)) (i : ℕ) (y : G' i) :
     (mapMulEquiv e he).symm (of G' φ' i y) = of G φ i ((e i).symm y) := by rfl
@@ -514,15 +570,19 @@ variable (G : ℕ → Type u) [∀ n, Group (G n)] (φ : ∀ n, G n →* G (n + 
 noncomputable def mapMulAut (h : ∀ n, MulAut (G n))
     (hh : ∀ n x, h (n + 1) (φ n x) = φ n (h n x)) : MulAut (SeqDirectLimit G φ) :=
   mapMulEquiv h hh
+
 theorem mapMulAut_of (h : ∀ n, MulAut (G n)) (hh : ∀ n x, h (n + 1) (φ n x) = φ n (h n x))
     (i : ℕ) (x : G i) : mapMulAut G φ h hh (of G φ i x) = of G φ i (h i x) := by rfl
+
 theorem mapMulAut_symm_of (h : ∀ n, MulAut (G n)) (hh : ∀ n x, h (n + 1) (φ n x) = φ n (h n x))
     (i : ℕ) (x : G i) : (mapMulAut G φ h hh).symm (of G φ i x) = of G φ i ((h i).symm x) := by rfl
+
 /-- Compatibility with identity: lifting the trivial automorphism at every stage gives `1`. -/
 @[simp] theorem mapMulAut_one
     (hh : ∀ n x, (1 : MulAut (G (n + 1))) (φ n x) = φ n ((1 : MulAut (G n)) x)) :
     mapMulAut G φ (fun _ ↦ 1) hh = 1 :=
   MulEquiv.ext fun z ↦ by obtain ⟨n, x, rfl⟩ := exists_of z; rfl
+
 /-- Compatibility with multiplication: `mapMulAut` respects stagewise products. -/
 theorem mapMulAut_mul (h₁ h₂ : ∀ n, MulAut (G n))
     (hh₁ : ∀ n x, h₁ (n + 1) (φ n x) = φ n (h₁ n x))
@@ -540,8 +600,10 @@ private noncomputable def mulEquivRange {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Injective f) : G ≃* f.range :=
   MulEquiv.ofBijective f.rangeRestrict
     ⟨fun _ _ h ↦ hf (congr_arg Subtype.val h), f.rangeRestrict_surjective⟩
+
 @[simp] private theorem coe_mulEquivRange_apply {G H : Type*} [Group G] [Group H]
     (f : G →* H) (hf : Function.Injective f) (x : G) : (mulEquivRange f hf x : H) = f x := by rfl
+
 private noncomputable def comapMulEquivOfSubsetRange {A B : Type*} [Group A] [Group B]
     (f : A →* B) (hf : Function.Injective f) (H : Subgroup B)
     (hH : ∀ y : H, ∃ a : A, f a = y.1) : H.comap f ≃* H :=
@@ -554,10 +616,13 @@ private noncomputable def comapMulEquivOfSubsetRange {A B : Type*} [Group A] [Gr
 /-- A group `G` is **universal for finite groups** if every finite group `F` embeds into `G`. -/
 def IsUniversalForFiniteGroups (G : Type*) [Group G] : Prop :=
   ∀ (F : Type) [Group F] [Finite F], Nonempty (F ↪* G)
+
 theorem isUniversalForFiniteGroups_def (G : Type*) [Group G] :
     IsUniversalForFiniteGroups G = ∀ (F : Type) [Group F] [Finite F], Nonempty (F ↪* G) := by rfl
+
 theorem isUniversalForFiniteGroups_iff {G : Type*} [Group G] :
     IsUniversalForFiniteGroups G ↔ ∀ (F : Type) [Group F] [Finite F], Nonempty (F ↪* G) := by rfl
+
 private theorem exists_mulEmbedding_perm_fin (F : Type v) [Group F] [Finite F] :
     Nonempty (F ↪* Equiv.Perm (Fin (Nat.card F))) := by
   have hreg : Function.Injective (MulAction.toPermHom F F) := fun _ _ hxy ↦ by
@@ -568,20 +633,24 @@ private theorem exists_mulEmbedding_perm_fin (F : Type v) [Group F] [Finite F] :
       map_mul' := fun _ _ ↦ by ext i; simp [Equiv.permCongr_apply] }
   exact ⟨(MulEmbedding.ofInjective (MulAction.toPermHom F F) hreg).trans
     (MulEmbedding.ofMulEquiv tr)⟩
+
 /-- Universe-polymorphic elimination: every finite group `F : Type v` embeds into `G`. -/
 theorem IsUniversalForFiniteGroups.nonempty_mulEmbedding {G : Type*} [Group G]
     (hG : IsUniversalForFiniteGroups G) (F : Type v) [Group F] [Finite F] :
     Nonempty (F ↪* G) := by
   obtain ⟨e₁⟩ := exists_mulEmbedding_perm_fin F
   obtain ⟨e₂⟩ := hG (Equiv.Perm (Fin (Nat.card F))); exact ⟨e₁.trans e₂⟩
+
 /-- `IsUniversalForFiniteGroups` transfers along a multiplicative equivalence. -/
 theorem IsUniversalForFiniteGroups.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsUniversalForFiniteGroups G) (e : G ≃* H) : IsUniversalForFiniteGroups H :=
   fun F _ _ ↦ let ⟨f⟩ := hG F; ⟨f.trans (MulEmbedding.ofMulEquiv e)⟩
+
 /-- Equivalence invariance of `IsUniversalForFiniteGroups`. -/
 theorem MulEquiv.isUniversalForFiniteGroups_iff {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) : IsUniversalForFiniteGroups G ↔ IsUniversalForFiniteGroups H :=
   ⟨fun h ↦ h.of_mulEquiv e, fun h ↦ h.of_mulEquiv e.symm⟩
+
 /-- Every group that is universal for finite groups is infinite. -/
 theorem IsUniversalForFiniteGroups.infinite {G : Type*} [Group G]
     (hG : IsUniversalForFiniteGroups G) : Infinite G := by
@@ -591,9 +660,11 @@ theorem IsUniversalForFiniteGroups.infinite {G : Type*} [Group G]
   have hle := Nat.card_le_card_of_injective emb emb.injective
   have hcard : Nat.card (Multiplicative (ZMod m)) = m := by simp [Nat.card_eq_fintype_card]
   omega
+
 /-- No finite group is universal for finite groups. -/
 theorem not_isUniversalForFiniteGroups_of_finite {G : Type*} [Group G] [Finite G] :
     ¬ IsUniversalForFiniteGroups G := fun hG ↦ by have := hG.infinite; exact not_finite G
+
 /-- Every group that is universal for finite groups is non-commutative. -/
 theorem IsUniversalForFiniteGroups.not_isMulCommutative {G : Type*} [Group G]
     (hG : IsUniversalForFiniteGroups G) : ¬ IsMulCommutative G := by
@@ -608,12 +679,15 @@ subgroups of `G` is induced by inner conjugation in `G`. -/
 def IsUltrahomogeneousForFinite (G : Type*) [Group G] : Prop :=
   ∀ (H₁ H₂ : Subgroup G) [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂),
     ∃ g : G, ∀ x : H₁, g * x.1 * g⁻¹ = (e x).1
+
 theorem isUltrahomogeneousForFinite_def (G : Type*) [Group G] :
     IsUltrahomogeneousForFinite G = ∀ (H₁ H₂ : Subgroup G) [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂),
       ∃ g : G, ∀ x : H₁, g * x.1 * g⁻¹ = (e x).1 := by rfl
+
 theorem isUltrahomogeneousForFinite_iff {G : Type*} [Group G] :
     IsUltrahomogeneousForFinite G ↔ ∀ (H₁ H₂ : Subgroup G) [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂),
       ∃ g : G, ∀ x : H₁, g * x.1 * g⁻¹ = (e x).1 := by rfl
+
 /-- `IsUltrahomogeneousForFinite` transfers along a multiplicative equivalence. -/
 theorem IsUltrahomogeneousForFinite.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsUltrahomogeneousForFinite G) (f : G ≃* H) : IsUltrahomogeneousForFinite H := by
@@ -630,6 +704,7 @@ theorem IsUltrahomogeneousForFinite.of_mulEquiv {G H : Type*} [Group G] [Group H
   have hr : f (e₂.symm (e x)).1 = (e x).1 := congr_arg Subtype.val (e₂.apply_symm_apply (e x))
   simp only [map_mul, map_inv, MulEquiv.trans_apply, MulEquiv.apply_symm_apply] at hx
   rwa [hl, hr] at hx
+
 /-- Equivalence invariance of `IsUltrahomogeneousForFinite`. -/
 theorem MulEquiv.isUltrahomogeneousForFinite_iff {G H : Type*} [Group G] [Group H]
     (f : G ≃* H) : IsUltrahomogeneousForFinite G ↔ IsUltrahomogeneousForFinite H :=
@@ -639,6 +714,7 @@ private def rightCosetSetoid {F : Type*} [Group F] (A : Subgroup F) : Setoid F w
   r x y := x * y⁻¹ ∈ A
   iseqv := ⟨fun x ↦ by simp, fun h ↦ by simpa using inv_mem h,
     fun h₁ h₂ ↦ by simpa [mul_assoc] using mul_mem h₁ h₂⟩
+
 private noncomputable def subgroupRightCosetEquiv {F : Type*} [Group F] (A : Subgroup F) :
     A × Quotient (rightCosetSetoid A) ≃ F where
   toFun p := p.1.1 * p.2.out
@@ -685,16 +761,19 @@ into `G` extend along injective homomorphisms between finite groups. -/
 def IsWeaklyHomogeneousForFinite (G : Type*) [Group G] : Prop :=
   ∀ (F K : Type) [Group F] [Finite F] [Group K] [Finite K] (φ : F →* G) (i : F →* K),
     Function.Injective φ → Function.Injective i → ∃ Φ : K →* G, Function.Injective Φ ∧ Φ.comp i = φ
+
 theorem isWeaklyHomogeneousForFinite_def (G : Type*) [Group G] :
     IsWeaklyHomogeneousForFinite G =
       ∀ (F K : Type) [Group F] [Finite F] [Group K] [Finite K] (φ : F →* G) (i : F →* K),
         Function.Injective φ → Function.Injective i →
           ∃ Φ : K →* G, Function.Injective Φ ∧ Φ.comp i = φ := by rfl
+
 theorem isWeaklyHomogeneousForFinite_iff_forall {G : Type*} [Group G] :
     IsWeaklyHomogeneousForFinite G ↔
       ∀ (F K : Type) [Group F] [Finite F] [Group K] [Finite K] (φ : F →* G) (i : F →* K),
         Function.Injective φ → Function.Injective i →
           ∃ Φ : K →* G, Function.Injective Φ ∧ Φ.comp i = φ := by rfl
+
 /-- Universe-polymorphic extension property for `IsWeaklyHomogeneousForFinite`. -/
 theorem IsWeaklyHomogeneousForFinite.exists_extension.{u₁, u₂} {G : Type*} [Group G]
     (hG : IsWeaklyHomogeneousForFinite G) {F : Type u₁} {K : Type u₂} [Group F]
@@ -713,6 +792,7 @@ theorem IsWeaklyHomogeneousForFinite.exists_extension.{u₁, u₂} {G : Type*} [
   have hcomp : Φ₀ (j.range.subtype (eF x)) = φ₀ (eF x) := DFunLike.congr_fun hΦ₀_comp (eF x)
   simpa [show j.range.subtype (eF x) = eK (i x) from rfl, show φ₀ (eF x) = φ x by simp [φ₀]]
     using hcomp
+
 /-- `IsWeaklyHomogeneousForFinite` transfers along a multiplicative equivalence. -/
 theorem IsWeaklyHomogeneousForFinite.of_mulEquiv {G H : Type*} [Group G] [Group H]
     (hG : IsWeaklyHomogeneousForFinite G) (e : G ≃* H) : IsWeaklyHomogeneousForFinite H := by
@@ -721,16 +801,19 @@ theorem IsWeaklyHomogeneousForFinite.of_mulEquiv {G H : Type*} [Group G] [Group 
     hG F K (e.symm.toMonoidHom.comp φ) i (e.symm.injective.comp hφ) hi
   exact ⟨e.toMonoidHom.comp Φ, e.injective.comp hΦ_inj,
     MonoidHom.ext fun x ↦ by simpa using congr_arg e (DFunLike.congr_fun hΦ_comp x)⟩
+
 /-- Equivalence invariance of `IsWeaklyHomogeneousForFinite`. -/
 theorem MulEquiv.isWeaklyHomogeneousForFinite_iff {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) : IsWeaklyHomogeneousForFinite G ↔ IsWeaklyHomogeneousForFinite H :=
   ⟨fun h ↦ h.of_mulEquiv e, fun h ↦ h.of_mulEquiv e.symm⟩
+
 /-- Every group that is weakly homogeneous for finite groups is universal for finite groups. -/
 theorem IsWeaklyHomogeneousForFinite.isUniversalForFiniteGroups {G : Type*} [Group G]
     (hG : IsWeaklyHomogeneousForFinite G) : IsUniversalForFiniteGroups G := fun F _ _ ↦ by
   obtain ⟨Φ, hΦ, _⟩ := hG PUnit F 1 1 (fun _ _ _ ↦ Subsingleton.elim _ _)
     (fun _ _ _ ↦ Subsingleton.elim _ _)
   exact ⟨MulEmbedding.ofInjective Φ hΦ⟩
+
 /-- Any group that is universal for finite groups and ultrahomogeneous for finite subgroups is
 weakly homogeneous for finite groups. -/
 theorem IsWeaklyHomogeneousForFinite.of_universal_and_ultrahomogeneous {G : Type*} [Group G]
@@ -745,6 +828,7 @@ theorem IsWeaklyHomogeneousForFinite.of_universal_and_ultrahomogeneous {G : Type
   exact ⟨(MulAut.conj g).toMonoidHom.comp ψ.toMonoidHom,
     (MulAut.conj g).injective.comp ψ.injective,
     MonoidHom.ext fun x ↦ by simpa [e₁, e₂, f₁, MulAut.conj_apply] using hg (e₁ x)⟩
+
 /-- Every locally finite weakly homogeneous group is ultrahomogeneous for finite subgroups. -/
 theorem IsWeaklyHomogeneousForFinite.isUltrahomogeneousForFinite {G : Type*} [Group G]
     [TauCeti.Group.IsLocallyFinite G] (hG : IsWeaklyHomogeneousForFinite G) :
@@ -771,6 +855,7 @@ theorem IsWeaklyHomogeneousForFinite.isUltrahomogeneousForFinite {G : Type*} [Gr
       hΦ (Subgroup.inclusion hle₁ x),
     show Φ (MulAction.toPerm ((eB (e x) : (Subgroup.inclusion hle₂).range) : F)) = (e x).1 from
       hΦ (Subgroup.inclusion hle₂ (e x))] at hconj
+
 /-- On any locally finite group `G`, weak homogeneity for finite groups is equivalent to finite
 universality together with finite ultrahomogeneity. -/
 theorem isWeaklyHomogeneousForFinite_iff (G : Type*) [Group G] [TauCeti.Group.IsLocallyFinite G] :
@@ -793,6 +878,7 @@ private noncomputable def seqDirectLimitSubgroupMulEquiv {G : Type u} [Group G]
     exact congr_arg _ (Subtype.ext
       (((rfl : L (SeqDirectLimit.of _ _ n x₁) = x₁.1).symm.trans hz).trans rfl))
   · obtain ⟨n, hn⟩ := hexh x; exact ⟨SeqDirectLimit.of _ _ n ⟨x, hn⟩, rfl⟩
+
 /-- Every countable locally finite group `L` embeds into any weakly homogeneous group `G`. -/
 theorem IsWeaklyHomogeneousForFinite.nonempty_mulEmbedding_of_countable_isLocallyFinite
     {G : Type u} [Group G] (hG : IsWeaklyHomogeneousForFinite G) (L : Type v) [Group L]
@@ -827,12 +913,15 @@ theorem IsWeaklyHomogeneousForFinite.nonempty_mulEmbedding_of_countable_isLocall
       (Finset.mem_image_of_mem enum (Finset.mem_range.mpr (Nat.lt_succ_self n))))⟩
   exact ⟨(MulEmbedding.ofMulEquiv (seqDirectLimitSubgroupMulEquiv K hK hexh).symm).trans
     (MulEmbedding.ofInjective Ψ hΨ)⟩
+
 private structure PartialFinIso (G₁ : Type u) (G₂ : Type v) [Group G₁] [Group G₂] where
   (dom : Subgroup G₁) (cod : Subgroup G₂)
   (finite_dom : Finite dom) (finite_cod : Finite cod) (equiv : dom ≃* cod)
+
 private def PartialFinIso.symm {G₁ : Type u} {G₂ : Type v} [Group G₁] [Group G₂]
     (p : PartialFinIso G₁ G₂) : PartialFinIso G₂ G₁ :=
   ⟨p.cod, p.dom, p.finite_cod, p.finite_dom, p.equiv.symm⟩
+
 private noncomputable def PartialFinIso.extendLeft {G₁ : Type u} {G₂ : Type v} [Group G₁]
     [Group G₂] [TauCeti.Group.IsLocallyFinite G₁] (hG₂ : IsWeaklyHomogeneousForFinite G₂)
     (p : PartialFinIso G₁ G₂) (a : G₁) :
@@ -949,49 +1038,61 @@ theorem IsWeaklyHomogeneousForFinite.isSimpleGroup {G : Type*} [Group G]
 @[expose] def HallStage : ℕ → Type
   | 0 => Equiv.Perm (Fin 3)
   | n + 1 => Equiv.Perm (HallStage n × Equiv.Perm (Fin (n + 1)))
+
 /-- Group structure on each finite stage `HallStage n`. -/
 instance instGroupHallStage : ∀ n : ℕ, Group (HallStage n)
   | 0 => inferInstanceAs (Group (Equiv.Perm (Fin 3)))
   | n + 1 => let _ := instGroupHallStage n
              inferInstanceAs (Group (Equiv.Perm (HallStage n × Equiv.Perm (Fin (n + 1)))))
+
 /-- Finiteness of each stage `HallStage n`. -/
 instance instFiniteHallStage : ∀ n : ℕ, Finite (HallStage n)
   | 0 => inferInstanceAs (Finite (Equiv.Perm (Fin 3)))
   | n + 1 => let _ := instFiniteHallStage n
              inferInstanceAs (Finite (Equiv.Perm (HallStage n × Equiv.Perm (Fin (n + 1)))))
+
 /-- Left regular Cayley step embedding `HallStage n →* HallStage (n + 1)`. -/
 def hallStep (n : ℕ) : HallStage n →* HallStage (n + 1) :=
   (MulAction.toPermHom _ _).comp (MonoidHom.inl (HallStage n) (Equiv.Perm (Fin (n + 1))))
+
 theorem hallStep_apply (n : ℕ) (x : HallStage n) :
     hallStep n x = MulAction.toPerm (x, (1 : Equiv.Perm (Fin (n + 1)))) := by rfl
+
 private theorem hallStep_injective (n : ℕ) : Function.Injective (hallStep n) := fun x y hxy ↦ by
   have h :
       ((x, (1 : Equiv.Perm (Fin (n + 1)))) * (1 : HallStage n × Equiv.Perm (Fin (n + 1)))).1 =
         ((y, (1 : Equiv.Perm (Fin (n + 1)))) * (1 : HallStage n × Equiv.Perm (Fin (n + 1)))).1 :=
     congr_arg Prod.fst (Equiv.congr_fun hxy 1)
   simpa using h
+
 private def hallPermEmbed (n : ℕ) : Equiv.Perm (Fin (n + 1)) →* HallStage (n + 1) :=
   (MulAction.toPermHom _ _).comp (MonoidHom.inr (HallStage n) (Equiv.Perm (Fin (n + 1))))
+
 private theorem hallPermEmbed_injective (n : ℕ) : Function.Injective (hallPermEmbed n) :=
   fun σ τ hστ ↦ by
     have h : (((1 : HallStage n), σ) * (1 : HallStage n × Equiv.Perm (Fin (n + 1)))).2 =
         (((1 : HallStage n), τ) * (1 : HallStage n × Equiv.Perm (Fin (n + 1)))).2 :=
       congr_arg Prod.snd (Equiv.congr_fun hστ 1)
     simpa using h
+
 /-- **Philip Hall's universal locally finite group** $\mathbb{H}$. -/
 def HallGroup : Type := SeqDirectLimit HallStage hallStep
+
 theorem HallGroup_def : HallGroup = SeqDirectLimit HallStage hallStep := by rfl
 
 namespace HallGroup
 /-- Group structure on `HallGroup`. -/
 noncomputable instance instGroup : Group HallGroup :=
   inferInstanceAs (Group (SeqDirectLimit HallStage hallStep))
+
 /-- `HallGroup` is countable. -/
 instance instCountable : Countable HallGroup :=
   inferInstanceAs (Countable (SeqDirectLimit HallStage hallStep))
+
 /-- `HallGroup` is locally finite (`TauCeti.Group.IsLocallyFinite HallGroup`). -/
 instance instIsLocallyFinite : TauCeti.Group.IsLocallyFinite HallGroup :=
   inferInstanceAs (TauCeti.Group.IsLocallyFinite (SeqDirectLimit HallStage hallStep))
+
 /-- `HallGroup` is universal for finite groups: every finite group embeds into `HallGroup`. -/
 theorem isUniversalForFiniteGroups : IsUniversalForFiniteGroups HallGroup := by
   intro F _ _; let m : ℕ := Nat.card F; obtain ⟨embF⟩ := exists_mulEmbedding_perm_fin F
@@ -1003,10 +1104,13 @@ theorem isUniversalForFiniteGroups : IsUniversalForFiniteGroups HallGroup := by
     ((SeqDirectLimit.of_injective hallStep_injective (m - 1 + 1)).comp
       (hallPermEmbed_injective (m - 1)))
   exact ⟨embF.trans ((MulEmbedding.ofMulEquiv eFin).trans intoStage)⟩
+
 /-- `HallGroup` is infinite. -/
 instance instInfinite : Infinite HallGroup := isUniversalForFiniteGroups.infinite
+
 /-- `HallGroup` is nontrivial. -/
 instance instNontrivial : Nontrivial HallGroup := inferInstance
+
 /-- `HallGroup` is ultrahomogeneous for finite subgroups. -/
 theorem isUltrahomogeneousForFinite : IsUltrahomogeneousForFinite HallGroup := by
   intro H₁ H₂ _ _ e
@@ -1037,20 +1141,24 @@ theorem isUltrahomogeneousForFinite : IsUltrahomogeneousForFinite HallGroup := b
       f₂ (e₂.symm (e x)) := by simp [a]
   have happ := congr_arg ιsucc (hτ (f₁ a))
   rw [map_mul, map_mul, map_inv, htarget, hstep_a, hstep_b] at happ; exact happ
+
 /-- `HallGroup` is weakly homogeneous for finite groups. -/
 theorem isWeaklyHomogeneousForFinite : IsWeaklyHomogeneousForFinite HallGroup :=
   IsWeaklyHomogeneousForFinite.of_universal_and_ultrahomogeneous
     isUniversalForFiniteGroups isUltrahomogeneousForFinite
+
 /-- **Countable locally finite universality**: every countable locally finite group embeds in
 `HallGroup`. -/
 theorem nonempty_mulEmbedding {L : Type*} [Group L] [Countable L]
     [TauCeti.Group.IsLocallyFinite L] : Nonempty (L ↪* HallGroup) :=
   isWeaklyHomogeneousForFinite.nonempty_mulEmbedding_of_countable_isLocallyFinite L
+
 /-- **Back-and-forth uniqueness**: every countable locally finite weakly homogeneous group is
 isomorphic to `HallGroup`. -/
 theorem nonempty_mulEquiv_of_isWeaklyHomogeneousForFinite {G : Type*} [Group G] [Countable G]
     [TauCeti.Group.IsLocallyFinite G] (hG : IsWeaklyHomogeneousForFinite G) :
     Nonempty (G ≃* HallGroup) := hG.nonempty_mulEquiv isWeaklyHomogeneousForFinite
+
 /-- Characterization of `HallGroup` up to group isomorphism. -/
 theorem nonempty_mulEquiv_iff {G : Type*} [Group G] :
     Nonempty (G ≃* HallGroup) ↔
@@ -1059,11 +1167,14 @@ theorem nonempty_mulEquiv_iff {G : Type*} [Group G] :
     IsLocallyFinite.of_mulEquiv e.symm,
     isWeaklyHomogeneousForFinite.of_mulEquiv e.symm⟩,
    fun ⟨_, _, hG⟩ ↦ nonempty_mulEquiv_of_isWeaklyHomogeneousForFinite hG⟩
+
 /-- `HallGroup` is a simple group. -/
 instance instIsSimpleGroup : IsSimpleGroup HallGroup := isWeaklyHomogeneousForFinite.isSimpleGroup
+
 /-- `HallGroup` is non-commutative. -/
 theorem not_isMulCommutative : ¬ IsMulCommutative HallGroup :=
   isUniversalForFiniteGroups.not_isMulCommutative
+
 /-- The center of `HallGroup` is trivial (`⊥`). -/
 theorem center_eq_bot : Subgroup.center HallGroup = ⊥ := by
   rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center HallGroup) with hbot | htop

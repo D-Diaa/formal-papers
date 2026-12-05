@@ -76,20 +76,24 @@ theorem mckeanVlasovFirstVariation_apply (L : ℝ) [Fact (0 < L)] (β : ℝ)
 private lemma integrable_of_continuous_addCircle {L : ℝ} [Fact (0 < L)] {f : AddCircle L → ℝ}
     (hf : Continuous f) : Integrable f :=
   hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
+
 private lemma integrable_mul_cont {L : ℝ} [Fact (0 < L)] {f : AddCircle L → ℝ}
     (hf : Integrable f) (η : C(AddCircle L, ℝ)) : Integrable (fun x : AddCircle L ↦ f x * η x) := by
   refine (hf.norm.mul_const ‖η‖).mono' (hf.aestronglyMeasurable.mul
     η.continuous.aestronglyMeasurable) (Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_left (η.norm_coe_le_norm x) (abs_nonneg _)
+
 private lemma integral_add_fn {L : ℝ} [Fact (0 < L)] {f g : AddCircle L → ℝ}
     (hf : Integrable f) (hg : Integrable g) :
     (∫ x : AddCircle L, (f x + g x)) = (∫ x : AddCircle L, f x) + ∫ x : AddCircle L, g x :=
   integral_add hf hg
+
 private lemma integral_sub_fn {L : ℝ} [Fact (0 < L)] {f g : AddCircle L → ℝ}
     (hf : Integrable f) (hg : Integrable g) :
     (∫ x : AddCircle L, (f x - g x)) = (∫ x : AddCircle L, f x) - ∫ x : AddCircle L, g x :=
   integral_sub hf hg
+
 private lemma continuous_periodicConv_cont {L : ℝ} [Fact (0 < L)] {W : AddCircle L → ℝ}
     (hW : Integrable W) (u : C(AddCircle L, ℝ)) : Continuous (McKeanVlasov.periodicConv L W u) := by
   rw [McKeanVlasov.continuous_iff_continuous_torusLift]

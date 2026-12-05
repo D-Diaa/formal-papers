@@ -61,6 +61,7 @@ private lemma setIntegral_hausdorffMeasure_zero_finset {m : ℕ} {V : Type*} [No
   rw [hausdorffMeasure_zero_restrict_finset F, integral_finsetSum_measure]
   exacts [Finset.sum_congr rfl fun a _ ↦ integral_dirac g a,
     fun _ _ ↦ integrable_dirac eNorm_lt_top]
+
 private lemma setLIntegral_hausdorffMeasure_zero_finset {m : ℕ}
     (F : Finset (EuclideanSpace ℝ (Fin m))) (g : EuclideanSpace ℝ (Fin m) → ℝ≥0∞) :
     ∫⁻ y in (F : Set (EuclideanSpace ℝ (Fin m))), g y ∂μH[(0 : ℕ)] = ∑ y ∈ F, g y := by
@@ -79,9 +80,11 @@ variable {d : ℕ} (K : EuclideanSpace ℝ (Fin m) → ℝ)
 @[simp, grind =] theorem scalarLayerPotential_apply (E : Set (EuclideanSpace ℝ (Fin m)))
     (f : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     scalarLayerPotential d K E f x = ∫ y in E, K (x - y) * f y ∂μH[d] := rfl
+
 /-- The scalar layer potential over the empty set vanishes identically. -/
 @[simp high] theorem scalarLayerPotential_empty (f : EuclideanSpace ℝ (Fin m) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : scalarLayerPotential d K ∅ f x = 0 := by simp
+
 /-- The scalar layer potential of the zero density vanishes identically. -/
 @[simp high] theorem scalarLayerPotential_zero (E : Set (EuclideanSpace ℝ (Fin m)))
     (x : EuclideanSpace ℝ (Fin m)) : scalarLayerPotential d K E 0 x = 0 := by simp
@@ -92,6 +95,7 @@ theorem scalarLayerPotential_zero_singleton (K : EuclideanSpace ℝ (Fin m) → 
     (x : EuclideanSpace ℝ (Fin m)) : scalarLayerPotential 0 K {p} f x = K (x - p) * f p := by
   have h := setIntegral_hausdorffMeasure_zero_finset {p} (fun y ↦ K (x - y) * f y)
   rwa [Finset.coe_singleton, Finset.sum_singleton] at h
+
 /-- Off-set $L^2$ gradient square-function bound for $\mathcal{S}_{d,K,E}$. -/
 def SatisfiesOffSetSquareFunctionBound (d : ℕ) (K : EuclideanSpace ℝ (Fin m) → ℝ)
     (E : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
@@ -100,6 +104,7 @@ def SatisfiesOffSetSquareFunctionBound (d : ℕ) (K : EuclideanSpace ℝ (Fin m)
     (∫⁻ x in Eᶜ, ENNReal.ofReal (Metric.infDist x E ^ ((2 : ℝ) - (m : ℝ) + (d : ℝ)) *
         ‖fderiv ℝ (scalarLayerPotential d K E f) x‖ ^ 2) ∂volume ≤
       ENNReal.ofReal C * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d])
+
 /-- Definitional characterization of `MeasureTheory.SatisfiesOffSetSquareFunctionBound`. -/
 @[simp, grind =] theorem satisfiesOffSetSquareFunctionBound_iff {d : ℕ}
     {K : EuclideanSpace ℝ (Fin m) → ℝ} {E : Set (EuclideanSpace ℝ (Fin m))} :
@@ -109,10 +114,12 @@ def SatisfiesOffSetSquareFunctionBound (d : ℕ) (K : EuclideanSpace ℝ (Fin m)
         (∫⁻ x in Eᶜ, ENNReal.ofReal (Metric.infDist x E ^ ((2 : ℝ) - (m : ℝ) + (d : ℝ)) *
             ‖fderiv ℝ (scalarLayerPotential d K E f) x‖ ^ 2) ∂volume ≤
           ENNReal.ofReal C * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d]) := Iff.rfl
+
 /-- Any set satisfying `MeasureTheory.SatisfiesOffSetSquareFunctionBound` is nonempty. -/
 theorem SatisfiesOffSetSquareFunctionBound.nonempty {d : ℕ} {K : EuclideanSpace ℝ (Fin m) → ℝ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (h : SatisfiesOffSetSquareFunctionBound d K E) :
     E.Nonempty := h.1
+
 /-- Vector Riesz layer potential $\mathcal{R}_{d,E} f(x)$ on $\mathbb{R}^m$. -/
 noncomputable def vectorRieszLayerPotential (d : ℕ) (E : Set (EuclideanSpace ℝ (Fin m)))
     (f : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
@@ -123,9 +130,11 @@ variable {d : ℕ}
 @[simp, grind =] theorem vectorRieszLayerPotential_apply (E : Set (EuclideanSpace ℝ (Fin m)))
     (f : EuclideanSpace ℝ (Fin m) → ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     vectorRieszLayerPotential d E f x = ∫ y in E, f y • rieszLayerKernel d (x - y) ∂μH[d] := rfl
+
 /-- The vector Riesz layer potential over the empty set vanishes identically. -/
 @[simp high] theorem vectorRieszLayerPotential_empty (f : EuclideanSpace ℝ (Fin m) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) : vectorRieszLayerPotential d ∅ f x = 0 := by simp
+
 /-- The vector Riesz layer potential of the zero density vanishes identically. -/
 @[simp high] theorem vectorRieszLayerPotential_zero (E : Set (EuclideanSpace ℝ (Fin m)))
     (x : EuclideanSpace ℝ (Fin m)) : vectorRieszLayerPotential d E 0 x = 0 := by simp
@@ -136,6 +145,7 @@ theorem vectorRieszLayerPotential_zero_singleton (p : EuclideanSpace ℝ (Fin m)
     vectorRieszLayerPotential 0 {p} f x = f p • rieszLayerKernel 0 (x - p) := by
   have h := setIntegral_hausdorffMeasure_zero_finset {p} (fun y ↦ f y • rieszLayerKernel 0 (x - y))
   rwa [Finset.coe_singleton, Finset.sum_singleton] at h
+
 /-- Off-set $L^2$ gradient square-function bound for $\mathcal{R}_{d,E}$. -/
 def SatisfiesVectorRieszSquareFunctionBound (d : ℕ) (E : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
   E.Nonempty ∧ ∃ C : ℝ, 0 < C ∧ ∀ ⦃f : EuclideanSpace ℝ (Fin m) → ℝ⦄, MemLp f 2 (μH[d].restrict E) →
@@ -143,6 +153,7 @@ def SatisfiesVectorRieszSquareFunctionBound (d : ℕ) (E : Set (EuclideanSpace �
     (∫⁻ x in Eᶜ, ENNReal.ofReal (Metric.infDist x E ^ ((2 : ℝ) - (m : ℝ) + (d : ℝ)) *
         ‖fderiv ℝ (vectorRieszLayerPotential d E f) x‖ ^ 2) ∂volume ≤
       ENNReal.ofReal C * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d])
+
 /-- Definitional characterization of `MeasureTheory.SatisfiesVectorRieszSquareFunctionBound`. -/
 @[simp, grind =] theorem satisfiesVectorRieszSquareFunctionBound_iff {d : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} : SatisfiesVectorRieszSquareFunctionBound d E ↔
@@ -152,10 +163,12 @@ def SatisfiesVectorRieszSquareFunctionBound (d : ℕ) (E : Set (EuclideanSpace �
           (∫⁻ x in Eᶜ, ENNReal.ofReal (Metric.infDist x E ^ ((2 : ℝ) - (m : ℝ) + (d : ℝ)) *
               ‖fderiv ℝ (vectorRieszLayerPotential d E f) x‖ ^ 2) ∂volume ≤
             ENNReal.ofReal C * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d]) := Iff.rfl
+
 /-- Any set satisfying `MeasureTheory.SatisfiesVectorRieszSquareFunctionBound` is nonempty. -/
 theorem SatisfiesVectorRieszSquareFunctionBound.nonempty {d : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (h : SatisfiesVectorRieszSquareFunctionBound d E) :
     E.Nonempty := h.1
+
 /-- Discrete David–Semmes Littlewood–Paley wavelet bound on $L^2(\mathcal{H}^d \llcorner_E)$. -/
 def SatisfiesDiscreteLittlewoodPaleyBound (d : ℕ) (E : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
   E.Nonempty ∧ ∀ ⦃ψ : EuclideanSpace ℝ (Fin m) → ℝ⦄, IsSmoothCompactOddKernel ψ →
@@ -163,6 +176,7 @@ def SatisfiesDiscreteLittlewoodPaleyBound (d : ℕ) (E : Set (EuclideanSpace ℝ
       (∑' k : ℤ, ∫⁻ x in E,
         ENNReal.ofReal ((∫ y in E, dyadicScaledKernel d ψ k (x - y) * f y ∂μH[d]) ^ 2) ∂μH[d]) ≤
         ENNReal.ofReal C_LP * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d]
+
 /-- Definitional characterization of `MeasureTheory.SatisfiesDiscreteLittlewoodPaleyBound`. -/
 @[simp, grind =] theorem satisfiesDiscreteLittlewoodPaleyBound_iff {d : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} : SatisfiesDiscreteLittlewoodPaleyBound d E ↔
@@ -171,10 +185,12 @@ def SatisfiesDiscreteLittlewoodPaleyBound (d : ℕ) (E : Set (EuclideanSpace ℝ
           (∑' k : ℤ, ∫⁻ x in E,
             ENNReal.ofReal ((∫ y in E, dyadicScaledKernel d ψ k (x - y) * f y ∂μH[d]) ^ 2) ∂μH[d]) ≤
             ENNReal.ofReal C_LP * ∫⁻ y in E, ENNReal.ofReal (f y ^ 2) ∂μH[d] := Iff.rfl
+
 /-- Any set satisfying `MeasureTheory.SatisfiesDiscreteLittlewoodPaleyBound` is nonempty. -/
 theorem SatisfiesDiscreteLittlewoodPaleyBound.nonempty {d : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (h : SatisfiesDiscreteLittlewoodPaleyBound d E) :
     E.Nonempty := h.1
+
 /-- Compactly supported odd wavelets are $L^2(\mathcal{H}^d \llcorner_E)$-integrable on $E$. -/
 theorem IsADRegularSet.integrableOn_dyadicScaledKernel_mul {d : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (hE : IsADRegularSet d E)
@@ -211,15 +227,18 @@ end LayerPotentialDefs
 private lemma infDist_pos_of_isADRegularSet {m d : ℕ} {E : Set (EuclideanSpace ℝ (Fin m))}
     (hE : IsADRegularSet d E) {x₀ : EuclideanSpace ℝ (Fin m)} (hx₀ : x₀ ∈ Eᶜ) :
     0 < Metric.infDist x₀ E := (hE.isClosed.notMem_iff_infDist_pos hE.nonempty).mp hx₀
+
 private lemma sub_ne_zero_of_mem_compl {m : ℕ} {E : Set (EuclideanSpace ℝ (Fin m))}
     {x : EuclideanSpace ℝ (Fin m)} (hx : x ∈ Eᶜ) {y : EuclideanSpace ℝ (Fin m)} (hy : y ∈ E) :
     x - y ≠ 0 := sub_ne_zero.mpr fun hxy ↦ hx (hxy ▸ hy)
+
 private lemma measurable_infDist_mul_norm_fderiv_sq {m : ℕ} {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (E : Set (EuclideanSpace ℝ (Fin m)))
     (g : EuclideanSpace ℝ (Fin m) → V) :
     Measurable fun x ↦ ENNReal.ofReal (Metric.infDist x E * ‖fderiv ℝ g x‖ ^ 2) :=
   ENNReal.measurable_ofReal.comp
     ((Metric.continuous_infDist_pt E).measurable.mul ((measurable_fderiv ℝ g).norm.pow_const 2))
+
 private lemma rieszLayerKernel_smul_eq_sum {n : ℕ}
     (f : EuclideanSpace ℝ (Fin (n + 1)) → ℝ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
     (fun y ↦ f y • rieszLayerKernel n (x - y)) = fun y ↦ ∑ j : Fin (n + 1),
@@ -345,6 +364,7 @@ theorem IsADRegularSet.integrableOn_kernel_mul (hE : IsADRegularSet n E)
   refine (hpow.mono' (hcont.aestronglyMeasurable hE.isClosed.measurableSet) ?_).integrable_mul hf
   filter_upwards [ae_restrict_mem hE.isClosed.measurableSet] with y hy
   rw [Real.norm_eq_abs]; exact hCK (sub_ne_zero_of_mem_compl hx₀ hy)
+
 /-- Fréchet derivative $D(\mathcal{S}_{n,K,E} f)(x_0) = \int_E f(y) D K(x_0 - y) d\mathcal{H}^n(y)$
 under the integral sign for $n$-ADR $E$, $C^2$ odd $(-n)$-homogeneous $K$, and $x_0 \in E^c$. -/
 theorem IsADRegularSet.hasFDerivAt_scalarLayerPotential (hE : IsADRegularSet n E)
@@ -400,16 +420,19 @@ theorem IsADRegularSet.hasFDerivAt_scalarLayerPotential (hE : IsADRegularSet n E
       ((hasFDerivAt_id x).sub_const y); rw [ContinuousLinearMap.comp_id] at hcomp
     exact (hcomp.const_smul (f y)).congr_of_eventuallyEq
       (Eventually.of_forall fun z ↦ by simp [Pi.smul_apply, mul_comm])
+
 /-- Off-set Fréchet differentiability of `MeasureTheory.scalarLayerPotential` on $E^c$. -/
 theorem IsADRegularSet.differentiableAt_scalarLayerPotential (hE : IsADRegularSet n E)
     (hK : IsC2OddHomogeneousKernel K) (hf : MemLp f 2 (μH[n].restrict E)) (hx₀ : x₀ ∈ Eᶜ) :
     DifferentiableAt ℝ (scalarLayerPotential n K E f) x₀ :=
   (hE.hasFDerivAt_scalarLayerPotential hK hf hx₀).differentiableAt
+
 /-- Integral formula for the Fréchet derivative of `MeasureTheory.scalarLayerPotential` on $E^c$. -/
 theorem IsADRegularSet.fderiv_scalarLayerPotential (hE : IsADRegularSet n E)
     (hK : IsC2OddHomogeneousKernel K) (hf : MemLp f 2 (μH[n].restrict E)) (hx₀ : x₀ ∈ Eᶜ) :
     fderiv ℝ (scalarLayerPotential n K E f) x₀ = ∫ y in E, f y • fderiv ℝ K (x₀ - y) ∂μH[n] :=
   (hE.hasFDerivAt_scalarLayerPotential hK hf hx₀).fderiv
+
 /-- Pure-integral criterion for `SatisfiesOffSetSquareFunctionBound` on $n$-ADR $E$. -/
 theorem IsADRegularSet.satisfiesOffSetSquareFunctionBound_iff (hE : IsADRegularSet n E)
     (hK : IsC2OddHomogeneousKernel K) : SatisfiesOffSetSquareFunctionBound n K E ↔
@@ -431,6 +454,7 @@ theorem IsADRegularSet.integrableOn_rieszLayerKernel_smul (hE : IsADRegularSet n
     IntegrableOn (fun y ↦ f y • rieszLayerKernel n (x - y)) E μH[n] := by
   rw [rieszLayerKernel_smul_eq_sum]; exact integrable_finsetSum _ fun j _ ↦
     (hE.integrableOn_kernel_mul (isC2OddHomogeneousKernel_rieszCoordKernel n j) hf hx).smul_const _
+
 private lemma vectorRieszLayerPotential_eq_sum_single (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) :
     vectorRieszLayerPotential n E f x = ∑ j : Fin (n + 1),
@@ -439,11 +463,13 @@ private lemma vectorRieszLayerPotential_eq_sum_single (hE : IsADRegularSet n E)
     integral_finsetSum _ fun j _ ↦ (hE.integrableOn_kernel_mul
       (isC2OddHomogeneousKernel_rieszCoordKernel n j) hf hx).smul_const _]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [integral_smul_const, scalarLayerPotential_apply]
+
 /-- Coordinate identity $(\mathcal{R}_{n,E} f(x))_j = \mathcal{S}_{n, K_{n,j}, E} f(x)$ on $E^c$. -/
 theorem IsADRegularSet.vectorRieszLayerPotential_coord (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) (j : Fin (n + 1)) :
     vectorRieszLayerPotential n E f x j = scalarLayerPotential n (rieszCoordKernel n j) E f x := by
   rw [vectorRieszLayerPotential_eq_sum_single hE hf hx]; simp [Pi.single_apply]
+
 private lemma hasFDerivAt_vectorRieszLayerPotential (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) :
     HasFDerivAt (vectorRieszLayerPotential n E f) (∑ j : Fin (n + 1),
@@ -453,11 +479,13 @@ private lemma hasFDerivAt_vectorRieszLayerPotential (hE : IsADRegularSet n E)
     (isC2OddHomogeneousKernel_rieszCoordKernel n j) hf hx).hasFDerivAt.smul_const
     _).congr_of_eventuallyEq ?_; filter_upwards [hE.isClosed.isOpen_compl.mem_nhds hx] with z hz
   exact vectorRieszLayerPotential_eq_sum_single hE hf hz
+
 /-- Off-set Fréchet differentiability of `MeasureTheory.vectorRieszLayerPotential` on $E^c$. -/
 theorem IsADRegularSet.differentiableAt_vectorRieszLayerPotential (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) :
     DifferentiableAt ℝ (vectorRieszLayerPotential n E f) x :=
   (hasFDerivAt_vectorRieszLayerPotential hE hf hx).differentiableAt
+
 /-- Coordinate expansion of `fderiv` of `MeasureTheory.vectorRieszLayerPotential` on $E^c$. -/
 theorem IsADRegularSet.fderiv_vectorRieszLayerPotential_apply (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) (v : EuclideanSpace ℝ (Fin (n + 1))) :
@@ -466,6 +494,7 @@ theorem IsADRegularSet.fderiv_vectorRieszLayerPotential_apply (hE : IsADRegularS
         EuclideanSpace.single j 1 := by
   rw [(hasFDerivAt_vectorRieszLayerPotential hE hf hx).fderiv]
   simp [ContinuousLinearMap.smulRight_apply]
+
 private lemma fderiv_vectorRieszLayerPotential_coord (hE : IsADRegularSet n E)
     (hf : MemLp f 2 (μH[n].restrict E)) (hx : x ∈ Eᶜ) (v : EuclideanSpace ℝ (Fin (n + 1)))
     (j : Fin (n + 1)) : (fderiv ℝ (vectorRieszLayerPotential n E f) x v) j =
@@ -484,6 +513,7 @@ theorem IsADRegularSet.satisfiesVectorRieszSquareFunctionBound_iff (hE : IsADReg
   exact ⟨fun ⟨_, C, hC, hb⟩ ↦ ⟨C, hC, fun f hf ↦ (hb hf).2⟩,
     fun ⟨C, hC, hb⟩ ↦ ⟨hE.nonempty, C, hC, fun f hf ↦
       ⟨fun x hx ↦ hE.differentiableAt_vectorRieszLayerPotential hf hx, hb hf⟩⟩⟩
+
 /-- On $n$-ADR $E$, `SatisfiesVectorRieszSquareFunctionBound n E` holds iff
 `SatisfiesOffSetSquareFunctionBound n (rieszCoordKernel n j) E` holds for all $j$. -/
 theorem IsADRegularSet.satisfiesVectorRieszSquareFunctionBound_iff_forall_coord
@@ -568,17 +598,20 @@ theorem IsADRegularSetWith.satisfiesDiscreteLittlewoodPaleyBound_zero {m : ℕ} 
   rw [ENNReal.tsum_mul_right, Summable.tsum_finsetSum (fun _ _ ↦ CompleteLattice.summable),
     Finset.sum_congr rfl fun _ _ ↦ Summable.tsum_finsetSum (fun _ _ ↦ CompleteLattice.summable),
     ← hFE, setLIntegral_hausdorffMeasure_zero_finset]; exact mul_le_mul_left hS_le _
+
 /-- Every $0$-ADR set $E \subseteq \mathbb{R}^m$ satisfies the $0$-dimensional LP bound. -/
 theorem IsADRegularSet.satisfiesDiscreteLittlewoodPaleyBound_zero {m : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (hE : IsADRegularSet 0 E) :
     SatisfiesDiscreteLittlewoodPaleyBound 0 E :=
   let ⟨_, hC⟩ := hE; hC.satisfiesDiscreteLittlewoodPaleyBound_zero
+
 /-- Equivalence of $0$-UR and the $0$-dimensional Littlewood–Paley bound on $0$-ADR $E$. -/
 theorem IsADRegularSet.isUniformlyRectifiableSet_zero_iff_littlewoodPaley {m : ℕ}
     {E : Set (EuclideanSpace ℝ (Fin m))} (hE : IsADRegularSet 0 E) :
     IsUniformlyRectifiableSet 0 E ↔ SatisfiesDiscreteLittlewoodPaleyBound 0 E :=
   ⟨fun _ ↦ hE.satisfiesDiscreteLittlewoodPaleyBound_zero,
     fun _ ↦ isUniformlyRectifiableSet_zero_iff_isADRegularSet.mpr hE⟩
+
 /-- Non-tautology witness: $\mathbb{R}^{m+1}$ fails the $0$-dimensional Littlewood–Paley bound. -/
 theorem not_satisfiesDiscreteLittlewoodPaleyBound_zero_univ (m : ℕ) :
     ¬ SatisfiesDiscreteLittlewoodPaleyBound 0
@@ -670,6 +703,7 @@ theorem IsADRegularSet.eventuallyEq_scalarLayerPotential_zero (hE : IsADRegularS
   have hsign : 0 < (x - y) 0 * (x₀ - y) 0 := by
     rw [show (x - y) 0 = (x₀ - y) 0 + (x - x₀) 0 by simp]; linarith [(abs_lt.mp hprod_lt).1]
   rw [hK.eq_of_same_sign_zero hsign]
+
 /-- For $0$-ADR $E \subseteq \mathbb{R}^1$, $C^2$ odd $0$-homogeneous $K$, and $f$, the domain
 restriction of $\mathcal{S}_{0,K,E} f$ to $E^c$ is locally constant. -/
 theorem IsADRegularSet.isLocallyConstant_scalarLayerPotential_zero (hE : IsADRegularSet 0 E)
@@ -679,6 +713,7 @@ theorem IsADRegularSet.isLocallyConstant_scalarLayerPotential_zero (hE : IsADReg
   (IsLocallyConstant.iff_eventually_eq _).mpr fun x₀ ↦
     continuous_subtype_val.continuousAt.eventually
       (hE.eventuallyEq_scalarLayerPotential_zero hK f x₀.2)
+
 /-- For $0$-ADR $E \subseteq \mathbb{R}^1$, $C^2$ odd $0$-homogeneous $K$, and $f$,
 $\mathcal{S}_{0,K,E} f$ has Fréchet derivative $0$ at every $x_0 \in E^c$. -/
 theorem IsADRegularSet.hasFDerivAt_scalarLayerPotential_zero (hE : IsADRegularSet 0 E)
@@ -687,6 +722,7 @@ theorem IsADRegularSet.hasFDerivAt_scalarLayerPotential_zero (hE : IsADRegularSe
     HasFDerivAt (scalarLayerPotential 0 K E f) (0 : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) x₀ :=
   (hasFDerivAt_const (scalarLayerPotential 0 K E f x₀) x₀).congr_of_eventuallyEq
     (hE.eventuallyEq_scalarLayerPotential_zero hK f hx₀)
+
 /-- For $0$-ADR $E \subseteq \mathbb{R}^1$, $C^2$ odd $0$-homogeneous $K$, and $f$, `fderiv` of
 $\mathcal{S}_{0,K,E} f$ vanishes at every $x_0 \in E^c$. -/
 theorem IsADRegularSet.fderiv_scalarLayerPotential_zero (hE : IsADRegularSet 0 E)
@@ -694,6 +730,7 @@ theorem IsADRegularSet.fderiv_scalarLayerPotential_zero (hE : IsADRegularSet 0 E
     {x₀ : EuclideanSpace ℝ (Fin 1)} (hx₀ : x₀ ∈ Eᶜ) :
     fderiv ℝ (scalarLayerPotential 0 K E f) x₀ = 0 :=
   (hE.hasFDerivAt_scalarLayerPotential_zero hK f hx₀).fderiv
+
 /-- Every $0$-ADR set $E \subseteq \mathbb{R}^1$ satisfies the scalar off-set bound for $K$. -/
 theorem IsADRegularSet.satisfiesOffSetSquareFunctionBound_zero (hE : IsADRegularSet 0 E)
     (hK : IsC2OddHomogeneousKernel (n := 0) K) : SatisfiesOffSetSquareFunctionBound 0 K E := by
@@ -708,19 +745,23 @@ theorem IsADRegularSet.satisfiesVectorRieszSquareFunctionBound_zero
     SatisfiesVectorRieszSquareFunctionBound 0 E :=
   (hE.satisfiesVectorRieszSquareFunctionBound_iff_forall_coord (n := 0)).mpr fun j ↦
     hE.satisfiesOffSetSquareFunctionBound_zero (isC2OddHomogeneousKernel_rieszCoordKernel 0 j)
+
 /-- Positive witness: `parallelHyperplanePair 0` satisfies the $0$-dimensional scalar bound. -/
 theorem satisfiesOffSetSquareFunctionBound_parallelHyperplanePair_zero
     {K : EuclideanSpace ℝ (Fin 1) → ℝ} (hK : IsC2OddHomogeneousKernel (n := 0) K) :
     SatisfiesOffSetSquareFunctionBound 0 K (parallelHyperplanePair 0) :=
   (isADRegularSet_parallelHyperplanePair 0).satisfiesOffSetSquareFunctionBound_zero hK
+
 /-- Positive witness: `parallelHyperplanePair 0` satisfies the vector Riesz bound. -/
 theorem satisfiesVectorRieszSquareFunctionBound_parallelHyperplanePair_zero :
     SatisfiesVectorRieszSquareFunctionBound 0 (parallelHyperplanePair 0) :=
   (isADRegularSet_parallelHyperplanePair 0).satisfiesVectorRieszSquareFunctionBound_zero
+
 /-- Positive witness: `parallelHyperplanePair 0` satisfies the $0$-dimensional LP bound. -/
 theorem satisfiesDiscreteLittlewoodPaleyBound_parallelHyperplanePair_zero :
     SatisfiesDiscreteLittlewoodPaleyBound 0 (parallelHyperplanePair 0) :=
   (isADRegularSet_parallelHyperplanePair 0).satisfiesDiscreteLittlewoodPaleyBound_zero
+
 /-- Every singleton $\{x\}$ in a metric Borel space is $(0, 1)$-Ahlfors–David regular. -/
 theorem isADRegularSetWith_zero_singleton {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (x : X) : IsADRegularSetWith 0 1 ({x} : Set X) := by
@@ -730,15 +771,18 @@ theorem isADRegularSetWith_zero_singleton {X : Type*} [MetricSpace X] [Measurabl
     fun y hy r hr _ ↦ ?_, fun y hy r hr _ ↦ ?_⟩ <;>
   · rw [mem_singleton_iff.mp hy,
       inter_eq_left.mpr (singleton_subset_iff.mpr (Metric.mem_ball_self hr)), hmeas1]; simp
+
 /-- Every singleton $\{x\}$ in a metric Borel space is $0$-Ahlfors–David regular. -/
 theorem isADRegularSet_zero_singleton {X : Type*} [MetricSpace X] [MeasurableSpace X]
     [BorelSpace X] (x : X) : IsADRegularSet 0 ({x} : Set X) :=
   ⟨1, isADRegularSetWith_zero_singleton x⟩
+
 /-- Positive witness: $\{x\} \subseteq \mathbb{R}^m$ satisfies the $0$-dimensional LP bound. -/
 theorem satisfiesDiscreteLittlewoodPaleyBound_zero_singleton {m : ℕ}
     (x : EuclideanSpace ℝ (Fin m)) :
     SatisfiesDiscreteLittlewoodPaleyBound 0 ({x} : Set (EuclideanSpace ℝ (Fin m))) :=
   (isADRegularSetWith_zero_singleton x).satisfiesDiscreteLittlewoodPaleyBound_zero
+
 private lemma norm_fderiv_rieszCoordKernel_zero_ge_one :
     (1 : ℝ) ≤ ‖fderiv ℝ (rieszCoordKernel 0 (0 : Fin 2))
       (EuclideanSpace.single 1 (1 : ℝ) : EuclideanSpace ℝ (Fin 2))‖ := by
@@ -773,6 +817,7 @@ private lemma norm_fderiv_rieszCoordKernel_zero_ge_one :
   have hle := (fderiv ℝ K e₁).le_opNorm e₀
   rw [hcomp.unique hslope, Real.norm_eq_abs, abs_one,
     show ‖e₀‖ = 1 by simp [e₀, PiLp.norm_single], mul_one] at hle; exact hle
+
 private lemma fderiv_rieszCoordKernel_zero_smul_plane {r : ℝ} (hr : 0 < r)
     {w : EuclideanSpace ℝ (Fin 2)} (hw : w ≠ 0) :
     fderiv ℝ (rieszCoordKernel 0 (0 : Fin 2)) (r • w) =
@@ -785,6 +830,7 @@ private lemma fderiv_rieszCoordKernel_zero_smul_plane {r : ℝ} (hr : 0 < r)
       fderiv ℝ (rieszCoordKernel 0 (0 : Fin 2)) w := by
     rw [← fderiv_comp_smul]; exact hev.fderiv_eq
   rw [← heq, inv_smul_smul₀ hr.ne']
+
 /-- Codimension-two counterexample: $\{0\} \subseteq \mathbb{R}^2$ fails the $0$-dimensional scalar
 off-set square-function bound for $K_{0,0}$. -/
 theorem not_satisfiesOffSetSquareFunctionBound_zero_singleton_plane :
@@ -894,6 +940,7 @@ theorem not_satisfiesOffSetSquareFunctionBound_zero_singleton_plane :
     simpa [ENNReal.toReal_ofReal hC_pos.le] using ENNReal.toReal_mono ENNReal.ofReal_ne_top hsum_le
   have hgt : C / c₀.toReal < (N : ℝ) := by dsimp [N]; push_cast; exact Nat.lt_floor_add_one _
   linarith [(div_lt_iff₀ hc₀_real_pos).mp hgt]
+
 /-- Codimension-two counterexample: $\{0\} \subseteq \mathbb{R}^2$ fails the $0$-dimensional vector
 Riesz off-set square-function bound. -/
 theorem not_satisfiesVectorRieszSquareFunctionBound_zero_singleton_plane :

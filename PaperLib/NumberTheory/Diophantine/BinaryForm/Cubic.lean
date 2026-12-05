@@ -147,8 +147,11 @@ instance instModule {S R : Type*} [Semiring S] [AddCommMonoid R] [Module S R] :
 section CoeffOps
 
 @[simp, grind =] theorem zero_a {R : Type*} [Zero R] : (0 : BinaryCubicForm R).a = 0 := rfl
+
 @[simp, grind =] theorem zero_b {R : Type*} [Zero R] : (0 : BinaryCubicForm R).b = 0 := rfl
+
 @[simp, grind =] theorem zero_c {R : Type*} [Zero R] : (0 : BinaryCubicForm R).c = 0 := rfl
+
 @[simp, grind =] theorem zero_d {R : Type*} [Zero R] : (0 : BinaryCubicForm R).d = 0 := rfl
 
 section Add
@@ -156,8 +159,11 @@ section Add
 variable {R : Type*} [Add R]
 
 @[simp, grind =] theorem add_a (F G : BinaryCubicForm R) : (F + G).a = F.a + G.a := rfl
+
 @[simp, grind =] theorem add_b (F G : BinaryCubicForm R) : (F + G).b = F.b + G.b := rfl
+
 @[simp, grind =] theorem add_c (F G : BinaryCubicForm R) : (F + G).c = F.c + G.c := rfl
+
 @[simp, grind =] theorem add_d (F G : BinaryCubicForm R) : (F + G).d = F.d + G.d := rfl
 
 end Add
@@ -167,8 +173,11 @@ section Neg
 variable {R : Type*} [Neg R]
 
 @[simp, grind =] theorem neg_a (F : BinaryCubicForm R) : (-F).a = -F.a := rfl
+
 @[simp, grind =] theorem neg_b (F : BinaryCubicForm R) : (-F).b = -F.b := rfl
+
 @[simp, grind =] theorem neg_c (F : BinaryCubicForm R) : (-F).c = -F.c := rfl
+
 @[simp, grind =] theorem neg_d (F : BinaryCubicForm R) : (-F).d = -F.d := rfl
 
 end Neg
@@ -178,8 +187,11 @@ section Sub
 variable {R : Type*} [Sub R]
 
 @[simp, grind =] theorem sub_a (F G : BinaryCubicForm R) : (F - G).a = F.a - G.a := rfl
+
 @[simp, grind =] theorem sub_b (F G : BinaryCubicForm R) : (F - G).b = F.b - G.b := rfl
+
 @[simp, grind =] theorem sub_c (F G : BinaryCubicForm R) : (F - G).c = F.c - G.c := rfl
+
 @[simp, grind =] theorem sub_d (F G : BinaryCubicForm R) : (F - G).d = F.d - G.d := rfl
 
 end Sub
@@ -189,8 +201,11 @@ section SMul
 variable {S R : Type*} [SMul S R]
 
 @[simp, grind =] theorem smul_a (s : S) (F : BinaryCubicForm R) : (s • F).a = s • F.a := rfl
+
 @[simp, grind =] theorem smul_b (s : S) (F : BinaryCubicForm R) : (s • F).b = s • F.b := rfl
+
 @[simp, grind =] theorem smul_c (s : S) (F : BinaryCubicForm R) : (s • F).c = s • F.c := rfl
+
 @[simp, grind =] theorem smul_d (s : S) (F : BinaryCubicForm R) : (s • F).d = s • F.d := rfl
 
 end SMul
@@ -212,10 +227,13 @@ theorem map_def (φ : R →+* S) (F : BinaryCubicForm R) :
 
 @[simp, grind =] theorem map_a (φ : R →+* S) (F : BinaryCubicForm R) :
     (F.map φ).a = φ F.a := by rfl
+
 @[simp, grind =] theorem map_b (φ : R →+* S) (F : BinaryCubicForm R) :
     (F.map φ).b = φ F.b := by rfl
+
 @[simp, grind =] theorem map_c (φ : R →+* S) (F : BinaryCubicForm R) :
     (F.map φ).c = φ F.c := by rfl
+
 @[simp, grind =] theorem map_d (φ : R →+* S) (F : BinaryCubicForm R) :
     (F.map φ).d = φ F.d := by rfl
 

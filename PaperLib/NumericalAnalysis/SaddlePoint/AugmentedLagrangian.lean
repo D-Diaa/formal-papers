@@ -60,33 +60,41 @@ namespace Matrix
 private lemma posSemidef_quad_nonneg {n : Type*} [Fintype n] {M : Matrix n n ℝ}
     (hM : M.PosSemidef) (x : n → ℝ) : 0 ≤ x ⬝ᵥ (M *ᵥ x) := by
   simpa only [star_trivial] using hM.dotProduct_mulVec_nonneg x
+
 private lemma posDef_quad_pos {n : Type*} [Fintype n] {M : Matrix n n ℝ}
     (hM : M.PosDef) {x : n → ℝ} (hx : x ≠ 0) : 0 < x ⬝ᵥ (M *ᵥ x) := by
   simpa only [star_trivial] using hM.dotProduct_mulVec_pos hx
+
 private lemma posDef_mul_inv {n : Type*} [Fintype n] [DecidableEq n] {M : Matrix n n ℝ}
     (hM : M.PosDef) : M * M⁻¹ = 1 :=
   Matrix.mul_nonsing_inv M (M.isUnit_iff_isUnit_det.mp hM.isUnit)
+
 private lemma posSemidef_transpose_mul_inv_mul {m n : Type*} [Fintype m] [DecidableEq m] [Finite n]
     (C : Matrix m n ℝ) {W : Matrix m m ℝ} (hW : W.PosDef) : (Cᵀ * W⁻¹ * C).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using
     hW.inv.posSemidef.conjTranspose_mul_mul_same C
+
 private lemma dotProduct_transpose_mul_inv_mul_mulVec {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] (C : Matrix m n ℝ) (W : Matrix m m ℝ) (u v : n → ℝ) :
     u ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v) = (C *ᵥ u) ⬝ᵥ (W⁻¹ *ᵥ (C *ᵥ v)) := by
   rw [show (Cᵀ * W⁻¹ * C) *ᵥ v = Cᵀ *ᵥ (W⁻¹ *ᵥ (C *ᵥ v)) by
     simp only [mulVec_mulVec, Matrix.mul_assoc], dotProduct_mulVec, vecMul_transpose]
+
 private lemma map_ofReal_mulVec_eq {p q : Type*} [Fintype q] (M : Matrix p q ℝ) (x : q → ℝ) :
     (M.map Complex.ofReal) *ᵥ (Complex.ofReal ∘ x) = Complex.ofReal ∘ (M *ᵥ x) :=
   funext fun i ↦ (Complex.ofRealHom.map_mulVec M x i).symm
+
 private lemma map_ofReal_mul {p q r : Type*} [Fintype q] (A : Matrix p q ℝ) (B : Matrix q r ℝ) :
     (A * B).map Complex.ofReal = A.map Complex.ofReal * B.map Complex.ofReal := by
   ext i j; simp [Matrix.mul_apply]
+
 private lemma isUnit_mulVec_eq_zero_iff {I K : Type*} [Fintype I] [DecidableEq I] [CommRing K]
     {M : Matrix I I K} (hM : IsUnit M) {x : I → K} : M *ᵥ x = 0 ↔ x = 0 := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ by rw [hx, mulVec_zero]⟩; obtain ⟨u, rfl⟩ := hM
   calc x = ((↑u⁻¹ : Matrix I I K) * (↑u : Matrix I I K)) *ᵥ x := by rw [Units.inv_mul, one_mulVec]
     _ = (↑u⁻¹ : Matrix I I K) *ᵥ ((↑u : Matrix I I K) *ᵥ x) := (mulVec_mulVec _ _ _).symm
     _ = 0 := by rw [hx, mulVec_zero]
+
 private lemma ne_zero_of_mem_spectrum_of_isUnit {I : Type*} [Fintype I] [DecidableEq I]
     {M : Matrix I I ℂ} (hM : IsUnit M) {ν : ℂ} (hν : ν ∈ spectrum ℂ M) : ν ≠ 0 := fun h0 ↦ by
   rw [h0, spectrum.mem_iff, map_zero, zero_sub] at hν; exact hν hM.neg
@@ -102,25 +110,32 @@ variable (Ahat : Matrix n n ℝ) (C : Matrix m n ℝ) (W : Matrix m m ℝ) (γ :
 
 /-- The augmented `(1, 1)` block `Ahat + γ • (Cᵀ * W⁻¹ * C)`. -/
 noncomputable def alAugMatrix : Matrix n n ℝ := Ahat + γ • (Cᵀ * W⁻¹ * C)
+
 /-- Definitional unfolding of `Matrix.alAugMatrix`. -/
 theorem alAugMatrix_def : alAugMatrix Ahat C W γ = Ahat + γ • (Cᵀ * W⁻¹ * C) := by rfl
+
 @[simp, grind =] theorem alAugMatrix_apply (i j : n) :
     alAugMatrix Ahat C W γ i j = Ahat i j + γ * (Cᵀ * W⁻¹ * C) i j := by rfl
+
 @[simp, grind =] theorem alAugMatrix_zero_param : alAugMatrix Ahat C W 0 = Ahat := by
   rw [alAugMatrix_def, zero_smul, add_zero]
+
 /-- Transpose of `alAugMatrix Ahat C W γ`. -/
 theorem alAugMatrix_transpose : (alAugMatrix Ahat C W γ)ᵀ = alAugMatrix Ahatᵀ C Wᵀ γ := by
   rw [alAugMatrix_def, alAugMatrix_def, transpose_add, transpose_smul, transpose_mul,
     transpose_mul, transpose_transpose, transpose_nonsing_inv, Matrix.mul_assoc]
+
 /-- Symmetry of `alAugMatrix Ahat C W γ` when `Ahat` and `W` are symmetric. -/
 theorem isSymm_alAugMatrix {Ahat : Matrix n n ℝ} {W : Matrix m m ℝ}
     (hAhat : Ahat.IsSymm) (hW : W.IsSymm) (C : Matrix m n ℝ) (γ : ℝ) :
     (alAugMatrix Ahat C W γ).IsSymm := by rw [Matrix.IsSymm, alAugMatrix_transpose, hAhat.eq, hW.eq]
+
 /-- Bilinear-form expansion of `alAugMatrix Ahat C W γ`. -/
 theorem dotProduct_alAugMatrix_mulVec [Fintype n] (u v : n → ℝ) :
     u ⬝ᵥ (alAugMatrix Ahat C W γ *ᵥ v) =
       u ⬝ᵥ (Ahat *ᵥ v) + γ * (u ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v)) := by
   rw [alAugMatrix_def, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul, smul_eq_mul]
+
 /-- Augmenting `Ahat` by `γ • (Cᵀ * W⁻¹ * C)` leaves `weightedOrthKer C Ahat` invariant. -/
 theorem weightedOrthKer_alAugMatrix [Fintype n] :
     weightedOrthKer C (alAugMatrix Ahat C W γ) = weightedOrthKer C Ahat := by
@@ -131,26 +146,33 @@ theorem weightedOrthKer_alAugMatrix [Fintype n] :
 /-- Augmented symmetric $2 \times 2$ saddle-point matrix `[[alAugMatrix, Cᵀ], [C, 0]]`. -/
 noncomputable def alSaddleMatrix : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   stabilizedSaddleMatrix (alAugMatrix Ahat C W γ) C 0
+
 /-- Definitional unfolding of `Matrix.alSaddleMatrix`. -/
 theorem alSaddleMatrix_def :
     alSaddleMatrix Ahat C W γ = stabilizedSaddleMatrix (alAugMatrix Ahat C W γ) C 0 := by rfl
+
 @[simp, grind =] theorem alSaddleMatrix_apply₁₁ (i j : n) :
     alSaddleMatrix Ahat C W γ (Sum.inl i) (Sum.inl j) = alAugMatrix Ahat C W γ i j := by
   rw [alSaddleMatrix_def, stabilizedSaddleMatrix_apply₁₁]
+
 @[simp, grind =] theorem alSaddleMatrix_apply₁₂ (i : n) (j : m) :
     alSaddleMatrix Ahat C W γ (Sum.inl i) (Sum.inr j) = C j i := by
   rw [alSaddleMatrix_def, stabilizedSaddleMatrix_apply₁₂]
+
 @[simp, grind =] theorem alSaddleMatrix_apply₂₁ (i : m) (j : n) :
     alSaddleMatrix Ahat C W γ (Sum.inr i) (Sum.inl j) = C i j := by
   rw [alSaddleMatrix_def, stabilizedSaddleMatrix_apply₂₁]
+
 @[simp, grind =] theorem alSaddleMatrix_apply₂₂ (i j : m) :
     alSaddleMatrix Ahat C W γ (Sum.inr i) (Sum.inr j) = 0 := by
   simp only [alSaddleMatrix_def, stabilizedSaddleMatrix_apply₂₂, Matrix.zero_apply, neg_zero]
+
 /-- Symmetry of `alSaddleMatrix Ahat C W γ` when `Ahat` and `W` are symmetric. -/
 theorem isSymm_alSaddleMatrix {Ahat : Matrix n n ℝ} {W : Matrix m m ℝ}
     (hAhat : Ahat.IsSymm) (hW : W.IsSymm) (C : Matrix m n ℝ) (γ : ℝ) :
     (alSaddleMatrix Ahat C W γ).IsSymm :=
   isSymm_stabilizedSaddleMatrix (isSymm_alAugMatrix hAhat hW C γ) isSymm_zero C
+
 /-- Block matrix-vector product for `alSaddleMatrix Ahat C W γ`. -/
 theorem alSaddleMatrix_mulVec_sumElim [Fintype n] (u : n → ℝ) (p : m → ℝ) :
     alSaddleMatrix Ahat C W γ *ᵥ Sum.elim u p =
@@ -160,17 +182,23 @@ theorem alSaddleMatrix_mulVec_sumElim [Fintype n] (u : n → ℝ) (p : m → ℝ
 /-- Ideal block upper-triangular AL preconditioner `[[alAugMatrix, Cᵀ], [0, -(1 / γ) • W]]`. -/
 noncomputable def alPrecond : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   fromBlocks (alAugMatrix Ahat C W γ) Cᵀ 0 (-(1 / γ) • W)
+
 /-- Definitional unfolding of `Matrix.alPrecond`. -/
 theorem alPrecond_def :
     alPrecond Ahat C W γ = fromBlocks (alAugMatrix Ahat C W γ) Cᵀ 0 (-(1 / γ) • W) := by rfl
+
 @[simp, grind =] theorem alPrecond_apply₁₁ (i j : n) :
     alPrecond Ahat C W γ (Sum.inl i) (Sum.inl j) = alAugMatrix Ahat C W γ i j := by rfl
+
 @[simp, grind =] theorem alPrecond_apply₁₂ (i : n) (j : m) :
     alPrecond Ahat C W γ (Sum.inl i) (Sum.inr j) = C j i := by rfl
+
 @[simp, grind =] theorem alPrecond_apply₂₁ (i : m) (j : n) :
     alPrecond Ahat C W γ (Sum.inr i) (Sum.inl j) = 0 := by rfl
+
 @[simp, grind =] theorem alPrecond_apply₂₂ (i j : m) :
     alPrecond Ahat C W γ (Sum.inr i) (Sum.inr j) = -(1 / γ) * W i j := by rfl
+
 /-- Block matrix-vector product for `alPrecond Ahat C W γ`. -/
 theorem alPrecond_mulVec_sumElim [Fintype n] (u : n → ℝ) (p : m → ℝ) :
     alPrecond Ahat C W γ *ᵥ Sum.elim u p =
@@ -181,18 +209,22 @@ theorem alPrecond_mulVec_sumElim [Fintype n] (u : n → ℝ) (p : m → ℝ) :
 /-- Augmented Lagrangian generalized Rayleigh quotient. -/
 noncomputable def alRayleighQuotient [Fintype n] (v : n → ℝ) : ℝ :=
   (γ * (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v))) / (v ⬝ᵥ (Ahat *ᵥ v) + γ * (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v)))
+
 /-- Definitional unfolding of `Matrix.alRayleighQuotient`. -/
 theorem alRayleighQuotient_def [Fintype n] (v : n → ℝ) :
     alRayleighQuotient Ahat C W γ v = (γ * (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v))) /
       (v ⬝ᵥ (Ahat *ᵥ v) + γ * (v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v))) := by rfl
+
 @[simp, grind =] theorem alRayleighQuotient_zero [Fintype n] :
     alRayleighQuotient Ahat C W γ 0 = 0 := by
   simp only [alRayleighQuotient_def, mulVec_zero, dotProduct_zero, mul_zero, add_zero, div_zero]
+
 /-- Rewriting `alRayleighQuotient` in terms of `alAugMatrix Ahat C W γ`. -/
 theorem alRayleighQuotient_eq_mul_div_alAugMatrix [Fintype n] (v : n → ℝ) :
     alRayleighQuotient Ahat C W γ v =
       γ * ((v ⬝ᵥ ((Cᵀ * W⁻¹ * C) *ᵥ v)) / (v ⬝ᵥ (alAugMatrix Ahat C W γ *ᵥ v))) := by
   rw [alRayleighQuotient_def, dotProduct_alAugMatrix_mulVec, mul_div_assoc]
+
 /-- Rewriting `alRayleighQuotient` as `(γ * r) / (1 + γ * r)` when `v ⬝ᵥ (Ahat *ᵥ v) ≠ 0`. -/
 theorem alRayleighQuotient_eq_div_one_add [Fintype n] {v : n → ℝ} (hv : v ⬝ᵥ (Ahat *ᵥ v) ≠ 0) :
     alRayleighQuotient Ahat C W γ v =
@@ -204,6 +236,7 @@ theorem alRayleighQuotient_eq_div_one_add [Fintype n] {v : n → ℝ} (hv : v �
 noncomputable def alLowerBound [Fintype n] : ℝ :=
   sInf {r : ℝ | ∃ v : n → ℝ, v ∈ weightedOrthKer C Ahat ∧ v ≠ 0 ∧
     r = alRayleighQuotient Ahat C W γ v}
+
 /-- Definitional unfolding of `Matrix.alLowerBound`. -/
 theorem alLowerBound_def [Fintype n] : alLowerBound Ahat C W γ =
     sInf {r : ℝ | ∃ v : n → ℝ, v ∈ weightedOrthKer C Ahat ∧ v ≠ 0 ∧
@@ -213,14 +246,18 @@ end ALMatrixDefs
 /-- The scaled stabilization quotient `(c * (v ⬝ᵥ (E *ᵥ v))) / (v ⬝ᵥ (T *ᵥ v))`. -/
 noncomputable def stabQuotient [Fintype n] (E T : Matrix n n ℝ) (c : ℝ) (v : n → ℝ) : ℝ :=
   (c * (v ⬝ᵥ (E *ᵥ v))) / (v ⬝ᵥ (T *ᵥ v))
+
 /-- Definitional unfolding of `Matrix.stabQuotient`. -/
 theorem stabQuotient_def [Fintype n] (E T : Matrix n n ℝ) (c : ℝ) (v : n → ℝ) :
     stabQuotient E T c v = (c * (v ⬝ᵥ (E *ᵥ v))) / (v ⬝ᵥ (T *ᵥ v)) := by rfl
+
 @[simp, grind =] theorem stabQuotient_zero_left [Fintype n] (T : Matrix n n ℝ) (c : ℝ)
     (v : n → ℝ) : stabQuotient 0 T c v = 0 := by
   simp only [stabQuotient_def, zero_mulVec, dotProduct_zero, mul_zero, zero_div]
+
 @[simp, grind =] theorem stabQuotient_zero_param [Fintype n] (E T : Matrix n n ℝ) (v : n → ℝ) :
     stabQuotient E T 0 v = 0 := by simp only [stabQuotient_def, zero_mul, zero_div]
+
 @[simp, grind =] theorem stabQuotient_zero_vec [Fintype n] (E T : Matrix n n ℝ) (c : ℝ) :
     stabQuotient E T c 0 = 0 := by
   simp only [stabQuotient_def, mulVec_zero, dotProduct_zero, mul_zero, div_zero]

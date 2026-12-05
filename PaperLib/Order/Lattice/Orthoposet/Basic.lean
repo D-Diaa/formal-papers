@@ -77,8 +77,10 @@ variable {α : Type*} [Orthoposet α]
 
 /-- Left-ordered greatest lower bound property `IsGLB {xᶜ, x} ⊥` in an orthoposet. -/
 theorem isGLB_compl_left (x : α) : IsGLB {xᶜ, x} ⊥ := Set.pair_comm x xᶜ ▸ isGLB_compl x
+
 /-- Left-ordered least upper bound property `IsLUB {xᶜ, x} ⊤` in an orthoposet. -/
 theorem isLUB_compl_left (x : α) : IsLUB {xᶜ, x} ⊤ := Set.pair_comm x xᶜ ▸ isLUB_compl x
+
 /-- Orthocomplementation on an orthoposet is bijective. -/
 theorem compl_bijective : Function.Bijective (Compl.compl : α → α) := compl_involutive.bijective
 
@@ -93,9 +95,11 @@ theorem compl_eq_iff_eq_compl {x y : α} : xᶜ = y ↔ x = yᶜ :=
   rintro y (rfl | rfl)
   · exact le_rfl
   · exact h
+
 /-- An orthocomplement `xᶜ` lies below `x` in an orthoposet if and only if `x = ⊤`. -/
 @[simp, grind =] theorem compl_le_self_iff {x : α} : xᶜ ≤ x ↔ x = ⊤ := by
   rw [← Orthoposet.compl_eq_bot, ← le_compl_self_iff, Orthoposet.compl_compl]
+
 /-- Orthocomplementation on an orthoposet is antitone. -/
 theorem compl_antitone : Antitone (Compl.compl : α → α) := fun _ _ h ↦ compl_anti h
 
@@ -110,6 +114,7 @@ def complOrderIso : α ≃o αᵒᵈ where
 /-- Evaluation of `Orthoposet.complOrderIso` on an element `x`. -/
 @[simp, grind =] theorem complOrderIso_apply (x : α) :
     complOrderIso x = OrderDual.toDual xᶜ := by rfl
+
 /-- Evaluation of the inverse `Orthoposet.complOrderIso.symm` on a dual element `x`. -/
 @[simp, grind =] theorem complOrderIso_symm_apply (x : αᵒᵈ) :
     complOrderIso.symm x = (OrderDual.ofDual x)ᶜ := by rfl
@@ -139,20 +144,26 @@ theorem isLUB_image_compl_iff_isGLB {s : Set α} {a : α} :
 /-- Binary De Morgan duality between `IsGLB {xᶜ, yᶜ} z` and `IsLUB {x, y} zᶜ`. -/
 theorem isGLB_pair_compl_iff_isLUB {x y z : α} : IsGLB {xᶜ, yᶜ} z ↔ IsLUB {x, y} zᶜ := by
   rw [← Set.image_pair Compl.compl x y, isGLB_image_compl_iff_isLUB]
+
 /-- Binary De Morgan duality between `IsLUB {xᶜ, yᶜ} z` and `IsGLB {x, y} zᶜ`. -/
 theorem isLUB_pair_compl_iff_isGLB {x y z : α} : IsLUB {xᶜ, yᶜ} z ↔ IsGLB {x, y} zᶜ := by
   rw [← Set.image_pair Compl.compl x y, isLUB_image_compl_iff_isGLB]
 
 /-- Symmetry typeclass instance for `Orthoposet.Orthogonal`. -/
 instance instSymmOrthogonal : Std.Symm (Orthogonal (P := α)) := ⟨fun _ _ ↦ Orthogonal.symm⟩
+
 /-- Bottom `⊥` is orthogonal on the left to every element of an orthoposet. -/
 theorem orthogonal_bot_left (x : α) : Orthogonal ⊥ x := bot_le
+
 /-- Bottom `⊥` is orthogonal on the right to every element of an orthoposet. -/
 theorem orthogonal_bot_right (x : α) : Orthogonal x ⊥ := by simp
+
 /-- An element of an orthoposet is orthogonal to itself if and only if it equals `⊥`. -/
 @[grind =] theorem orthogonal_self_iff {x : α} : Orthogonal x x ↔ x = ⊥ := le_compl_self_iff
+
 /-- Every orthocomplement `xᶜ` is orthogonal to `x`. -/
 theorem orthogonal_compl_self (x : α) : Orthogonal xᶜ x := by simp
+
 /-- Every element `x` is orthogonal to its orthocomplement `xᶜ`. -/
 theorem orthogonal_self_compl (x : α) : Orthogonal x xᶜ := by simp
 
@@ -258,9 +269,11 @@ noncomputable def orthJoin {x y : α} (h : Orthogonal x y) : α :=
 /-- The orthogonal join `orthJoin h` is the least upper bound of `{x, y}`. -/
 theorem isLUB_orthJoin {x y : α} (h : Orthogonal x y) : IsLUB {x, y} (orthJoin h) :=
   (exists_isLUB_of_orthogonal h).choose_spec
+
 /-- The left summand lies below its orthogonal join. -/
 theorem le_orthJoin_left {x y : α} (h : Orthogonal x y) : x ≤ orthJoin h :=
   (isLUB_orthJoin h).1 (Set.mem_insert x {y})
+
 /-- The right summand lies below its orthogonal join. -/
 theorem le_orthJoin_right {x y : α} (h : Orthogonal x y) : y ≤ orthJoin h :=
   (isLUB_orthJoin h).1 (Set.mem_insert_of_mem x rfl)
@@ -283,6 +296,7 @@ theorem orthJoin_le {x y z : α} (h : Orthogonal x y) (hx : x ≤ z) (hy : y ≤
 theorem eq_orthJoin_of_isLUB {x y z : α} (h : Orthogonal x y) (hz : IsLUB {x, y} z) :
     z = orthJoin h :=
   hz.unique (isLUB_orthJoin h)
+
 /-- Orthogonal join is commutative (`orthJoin h = orthJoin h.symm`). -/
 theorem orthJoin_comm {x y : α} (h : Orthogonal x y) : orthJoin h = orthJoin h.symm :=
   (isLUB_orthJoin h).unique (Set.pair_comm x y ▸ isLUB_orthJoin h.symm)
@@ -290,12 +304,15 @@ theorem orthJoin_comm {x y : α} (h : Orthogonal x y) : orthJoin h = orthJoin h.
 /-- Joining `⊥` on the left yields the right summand. -/
 @[simp, grind =] theorem orthJoin_bot_left {x : α} (h : Orthogonal ⊥ x) : orthJoin h = x :=
   le_antisymm (orthJoin_le h bot_le le_rfl) (le_orthJoin_right h)
+
 /-- Joining `⊥` on the right yields the left summand. -/
 @[simp, grind =] theorem orthJoin_bot_right {x : α} (h : Orthogonal x ⊥) : orthJoin h = x :=
   le_antisymm (orthJoin_le h le_rfl bot_le) (le_orthJoin_left h)
+
 /-- Joining `xᶜ` with `x` yields `⊤`. -/
 @[simp, grind =] theorem orthJoin_compl_self {x : α} (h : Orthogonal xᶜ x) : orthJoin h = ⊤ :=
   (isLUB_orthJoin h).unique (isLUB_compl_left x)
+
 /-- Joining `x` with `xᶜ` yields `⊤`. -/
 @[simp, grind =] theorem orthJoin_self_compl {x : α} (h : Orthogonal x xᶜ) : orthJoin h = ⊤ :=
   (isLUB_orthJoin h).unique (isLUB_compl x)
@@ -366,11 +383,13 @@ theorem eq_orthDiff_of_orthogonal_isLUB {x y d : α} (h : x ≤ y) (hxd : Orthog
   (eq_orthDiff_of_orthogonal_isLUB (le_refl x) (orthogonal_bot_right x)
     ⟨by rintro u (rfl | hu); exacts [le_rfl, Set.mem_singleton_iff.mp hu ▸ bot_le],
       fun _ hb ↦ hb (Set.mem_insert x {⊥})⟩).symm
+
 /-- The relative orthogonal difference of `x` above `⊥` is `x`. -/
 @[simp, grind =] theorem orthDiff_bot_left (x : α) : orthDiff (bot_le : ⊥ ≤ x) = x :=
   (eq_orthDiff_of_orthogonal_isLUB bot_le (orthogonal_bot_left x)
     ⟨by rintro u (rfl | hu); exacts [bot_le, Set.mem_singleton_iff.mp hu ▸ le_rfl],
       fun _ hb ↦ hb (Set.mem_insert_of_mem ⊥ rfl)⟩).symm
+
 /-- The relative orthogonal difference of `⊤` above `x` is `xᶜ`. -/
 @[simp, grind =] theorem orthDiff_top_right (x : α) : orthDiff (le_top : x ≤ ⊤) = xᶜ :=
   (eq_orthDiff_of_orthogonal_isLUB le_top (orthogonal_self_compl x) (isLUB_compl x)).symm
@@ -484,11 +503,14 @@ instance instFunLike : FunLike (OrthoposetHom α β) α β where
 /-- Extensionality for orthoposet morphisms: two morphisms are equal if they agree pointwise. -/
 @[ext] theorem ext {f g : OrthoposetHom α β} (h : ∀ x : α, f x = g x) : f = g :=
   DFunLike.ext f g h
+
 /-- Every orthoposet morphism maps `⊤` to `⊤`. -/
 @[simp, grind =] theorem map_top (f : OrthoposetHom α β) : f ⊤ = ⊤ := f.map_top'
+
 /-- Every orthoposet morphism commutes with orthocomplementation `ᶜ`. -/
 @[simp, grind =] theorem map_compl (f : OrthoposetHom α β) (x : α) : f xᶜ = (f x)ᶜ :=
   f.map_compl' x
+
 /-- Every orthoposet morphism maps `⊥` to `⊥`. -/
 @[simp, grind =] theorem map_bot (f : OrthoposetHom α β) : f ⊥ = ⊥ := by
   rw [← Orthoposet.compl_top, f.map_compl, f.map_top, Orthoposet.compl_top]
@@ -562,9 +584,11 @@ def comp (f : OrthoposetHom β γ) (g : OrthoposetHom α β) : OrthoposetHom α 
 /-- Pointwise evaluation of composed orthoposet morphisms. -/
 @[simp, grind =] theorem comp_apply (f : OrthoposetHom β γ) (g : OrthoposetHom α β) (x : α) :
     (f.comp g) x = f (g x) := by rfl
+
 /-- Right-identity law for composition of orthoposet morphisms. -/
 @[simp, grind =] theorem comp_id (f : OrthoposetHom α β) : f.comp (OrthoposetHom.id α) = f := by
   ext x; rfl
+
 /-- Left-identity law for composition of orthoposet morphisms. -/
 @[simp, grind =] theorem id_comp (f : OrthoposetHom α β) : (OrthoposetHom.id β).comp f = f := by
   ext x; rfl
@@ -639,6 +663,7 @@ instance instEquivLike : EquivLike (OrthoposetIso α β) α β where
 pointwise. -/
 @[ext] theorem ext {e₁ e₂ : OrthoposetIso α β} (h : ∀ x : α, e₁ x = e₂ x) : e₁ = e₂ :=
   DFunLike.ext e₁ e₂ h
+
 /-- Applying `e.toHom` agrees with applying `e`. -/
 @[simp, grind =] theorem toHom_apply (e : OrthoposetIso α β) (x : α) : e.toHom x = e x := by rfl
 
@@ -663,12 +688,15 @@ def refl : OrthoposetIso α α where
 /-- Applying `e.invHom` agrees with applying `e.symm`. -/
 @[simp, grind =] theorem invHom_apply (e : OrthoposetIso α β) (y : β) :
     e.invHom y = e.symm y := by rfl
+
 /-- Left-inverse cancellation `e.symm (e x) = x` for an orthoposet isomorphism. -/
 @[simp, grind =] theorem symm_apply_apply (e : OrthoposetIso α β) (x : α) :
     e.symm (e x) = x := e.left_inv x
+
 /-- Right-inverse cancellation `e (e.symm y) = y` for an orthoposet isomorphism. -/
 @[simp, grind =] theorem apply_symm_apply (e : OrthoposetIso α β) (y : β) :
     e (e.symm y) = y := e.right_inv y
+
 /-- Double symmetry `e.symm.symm = e` for orthoposet isomorphisms. -/
 @[simp, grind =] theorem symm_symm (e : OrthoposetIso α β) : e.symm.symm = e := by rfl
 
@@ -681,10 +709,13 @@ def refl : OrthoposetIso α α where
 
 /-- Pointwise evaluation of `OrthoposetIso.toEquiv`. -/
 @[simp, grind =] theorem toEquiv_apply (e : OrthoposetIso α β) (x : α) : e.toEquiv x = e x := by rfl
+
 /-- Every orthoposet isomorphism maps `⊤` to `⊤`. -/
 @[simp, grind =] theorem map_top (e : OrthoposetIso α β) : e ⊤ = ⊤ := e.toHom.map_top
+
 /-- Every orthoposet isomorphism maps `⊥` to `⊥`. -/
 @[simp, grind =] theorem map_bot (e : OrthoposetIso α β) : e ⊥ = ⊥ := e.toHom.map_bot
+
 /-- Every orthoposet isomorphism commutes with orthocomplementation `ᶜ`. -/
 @[simp, grind =] theorem map_compl (e : OrthoposetIso α β) (x : α) : e xᶜ = (e x)ᶜ :=
   e.toHom.map_compl x
@@ -701,6 +732,7 @@ def ofOrderIsoCompl (e : α ≃o β) (hc : ∀ x : α, e xᶜ = (e x)ᶜ) : Orth
 /-- Pointwise evaluation of `OrthoposetIso.ofOrderIsoCompl`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_apply (e : α ≃o β) (hc : ∀ x : α, e xᶜ = (e x)ᶜ)
     (x : α) : ofOrderIsoCompl e hc x = e x := by rfl
+
 /-- Pointwise evaluation of the inverse `(OrthoposetIso.ofOrderIsoCompl e hc).symm`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_symm_apply (e : α ≃o β) (hc : ∀ x : α, e xᶜ = (e x)ᶜ)
     (y : β) : (ofOrderIsoCompl e hc).symm y = e.symm y := by rfl
@@ -747,9 +779,11 @@ variable {α β : Type*} [OrthomodularPoset α] [OrthomodularPoset β]
 /-- Pointwise evaluation of `OrthoposetIso.toOrderIso`. -/
 @[simp, grind =] theorem toOrderIso_apply (e : OrthoposetIso α β) (x : α) :
     e.toOrderIso x = e x := by rfl
+
 /-- Converting `ofOrderIsoCompl e hc` to an `OrderIso` recovers `e`. -/
 @[simp, grind =] theorem toOrderIso_ofOrderIsoCompl (e : α ≃o β) (hc : ∀ x : α, e xᶜ = (e x)ᶜ) :
     (ofOrderIsoCompl e hc).toOrderIso = e := by ext x; rfl
+
 /-- Rebuilding an `OrthoposetIso` from `e.toOrderIso` recovers `e`. -/
 @[simp, grind =] theorem ofOrderIsoCompl_toOrderIso (e : OrthoposetIso α β) :
     ofOrderIsoCompl e.toOrderIso e.map_compl = e := by ext x; rfl
@@ -787,15 +821,19 @@ instance instFunLike : FunLike (TwoValuedState α) α ℕ where
 /-- Extensionality for two-valued states. -/
 @[ext] theorem ext {s₁ s₂ : TwoValuedState α} (h : ∀ x : α, s₁ x = s₂ x) : s₁ = s₂ :=
   DFunLike.ext s₁ s₂ h
+
 /-- Every two-valued state assigns `1` to `⊤`. -/
 @[simp, grind =] theorem map_top (s : TwoValuedState α) : s ⊤ = 1 := s.map_top'
+
 /-- Every element receives value `0` or `1` under a two-valued state. -/
 theorem apply_eq_zero_or_one (s : TwoValuedState α) (x : α) : s x = 0 ∨ s x = 1 :=
   s.apply_eq_zero_or_one' x
+
 /-- Additivity of a two-valued state across least upper bounds of orthogonal pairs. -/
 theorem map_orthogonal_isLUB (s : TwoValuedState α) {x y z : α} (hxy : Orthogonal x y)
     (hz : IsLUB {x, y} z) : s z = s x + s y :=
   s.map_orthogonal_isLUB' hxy hz
+
 /-- Every value of a two-valued state is bounded above by `1`. -/
 theorem apply_le_one (s : TwoValuedState α) (x : α) : s x ≤ 1 := by
   rcases s.apply_eq_zero_or_one x with h | h <;> omega
@@ -809,12 +847,15 @@ theorem apply_add_compl (s : TwoValuedState α) (x : α) : s x + s xᶜ = 1 := b
 /-- Value of a two-valued state on an orthocomplement: `s xᶜ = 1 - s x`. -/
 @[simp, grind =] theorem apply_compl (s : TwoValuedState α) (x : α) : s xᶜ = 1 - s x := by
   have h := s.apply_add_compl x; omega
+
 /-- Every two-valued state assigns `0` to `⊥`. -/
 @[simp, grind =] theorem map_bot (s : TwoValuedState α) : s ⊥ = 0 := by
   rw [← Orthoposet.compl_top, s.apply_compl, s.map_top]
+
 /-- A two-valued state assigns `1` to `xᶜ` if and only if it assigns `0` to `x`. -/
 theorem apply_compl_eq_one_iff (s : TwoValuedState α) (x : α) : s xᶜ = 1 ↔ s x = 0 := by
   have h := s.apply_add_compl x; omega
+
 /-- A two-valued state assigns `0` to `xᶜ` if and only if it assigns `1` to `x`. -/
 theorem apply_compl_eq_zero_iff (s : TwoValuedState α) (x : α) : s xᶜ = 0 ↔ s x = 1 := by
   have h := s.apply_add_compl x; omega
@@ -852,6 +893,7 @@ theorem apply_add_le_one_of_orthogonal (s : TwoValuedState α) {x y : α} (h : O
 theorem map_orthJoin (s : TwoValuedState α) {x y : α} (h : Orthogonal x y) :
     s (OrthomodularPoset.orthJoin h) = s x + s y :=
   s.map_orthogonal_isLUB h (OrthomodularPoset.isLUB_orthJoin h)
+
 /-- Value of a two-valued state on a relative orthogonal difference `orthDiff h` (`h : x ≤ y`). -/
 theorem map_orthDiff (s : TwoValuedState α) {x y : α} (h : x ≤ y) :
     s (OrthomodularPoset.orthDiff h) = s y - s x := by
@@ -870,6 +912,7 @@ def comap (f : OrthoposetHom α β) (s : TwoValuedState β) : TwoValuedState α 
 /-- Pointwise evaluation of the pulled-back state `TwoValuedState.comap f s`. -/
 @[simp, grind =] theorem comap_apply (f : OrthoposetHom α β) (s : TwoValuedState β) (x : α) :
     s.comap f x = s (f x) := by rfl
+
 /-- Pulling back a two-valued state along the identity morphism is the identity. -/
 @[simp, grind =] theorem comap_id (s : TwoValuedState α) : s.comap (OrthoposetHom.id α) = s := by
   ext x; rfl

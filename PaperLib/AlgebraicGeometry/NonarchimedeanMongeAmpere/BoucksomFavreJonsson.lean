@@ -556,7 +556,7 @@ theorem gubler_chambert_loir_projection_formula_integralContinuous (K : Type u)
 
 end ChambertLoirMegatheorems
 
-/-! ### Part 4: Boucksom–Favre–Jonsson Envelope Continuity and Variational Monge–Ampère -/
+/-! ### Part 4: Translation Invariance of Monge–Ampère Measures -/
 
 section BoucksomFavreJonssonMegatheorems
 
@@ -602,8 +602,7 @@ private lemma mongeAmpereMeasure_twist_const {K : Type u} [NontriviallyNormedFie
 
 end BoucksomFavreJonssonMegatheorems
 
-/-! ### Part 5: Unmarked Base-Case (under standard Lean axioms) and Hypothesis-Sharpness Witnesses
--/
+/-! ### Part 5: Base-Case and Hypothesis-Sharpness Witnesses -/
 
 section StandardAxiomsWitnesses
 
@@ -617,10 +616,8 @@ theorem isContinuousSemipositive_iff_isLocallyGloballySemipositive_spec_self (K 
   ⟨IsContinuousSemipositive.isLocallyGloballySemipositive,
     fun _ ↦ isContinuousSemipositive_spec_self K m⟩
 
-/-- Base-case (under standard Lean axioms) witness for `gubler_martin_model_metric_stability`: on
-`Spec K`, the
-supremum `m₁ ⊔ m₂` of two semipositive model metrics is unconditionally a semipositive model
-metric. -/
+/-- Base-case witness for `gubler_martin_model_metric_stability`: on `Spec K`, the supremum
+`m₁ ⊔ m₂` of two semipositive model metrics is unconditionally a semipositive model metric. -/
 theorem isSemipositiveModelMetric_sup_spec_self {K : Type u} [NormedField K] [IsUltrametricDist K]
     {L : InvertibleSheaf (Spec (.of K))} {m₁ m₂ : ContinuousMetric K L}
     (h₁ : IsSemipositiveModelMetric K m₁) (h₂ : IsSemipositiveModelMetric K m₂) :
@@ -634,9 +631,8 @@ theorem isSemipositiveModelMetric_sup_spec_self {K : Type u} [NormedField K] [Is
       rw [Subsingleton.elim p default]; exact hge
     rwa [sup_of_le_right h12]
 
-/-- Base-case (under standard Lean axioms) witness for `gubler_martin_model_metric_stability`: on
-`Spec K`, truncating
-a semipositive model metric `m₁` on `𝒪_{Spec K}` by a nonzero global section `s₀` yields a
+/-- Base-case witness for `gubler_martin_model_metric_stability`: on `Spec K`, truncating a
+semipositive model metric `m₁` on `𝒪_{Spec K}` by a nonzero global section `s₀` yields a
 semipositive model metric. -/
 theorem isSemipositiveModelMetric_truncateBySection_spec_self {K : Type u} [NormedField K]
     [IsUltrametricDist K] {m₁ : ContinuousMetric K (InvertibleSheaf.trivial (Spec (.of K)))}
@@ -709,9 +705,8 @@ theorem isSemipositiveModelMetric_truncateBySection_spec_self {K : Type u} [Norm
     rw [heq]
     exact isSemipositiveModelMetric_twist_rat_mul_log_norm_spec_self K 1 a
 
-/-- Base-case (under standard Lean axioms) witness for `gubler_chambert_loir_projection_formula`:
-along the identity
-morphism `𝟙 (Spec K)`, the projection formula holds unconditionally with exact degree
+/-- Base-case witness for `gubler_chambert_loir_projection_formula`: along the identity morphism
+`𝟙 (Spec K)`, the projection formula holds unconditionally with exact degree
 `SchemeWeilDivisor.functionFieldDegree (𝟙 (Spec (.of K))) = 1`. -/
 theorem projection_formula_id_spec_self (K : Type u) [NormedField K]
     (μ : ChambertLoirFamily K (Spec (.of K)) 0)
@@ -749,10 +744,9 @@ theorem projection_formula_id_spec_self (K : Type u) [NormedField K]
   rw [hdeg, Nat.cast_one, hfun _ Ls _ ms, Scheme.Hom.berkovichMap_id, ContinuousMap.coe_id,
     Measure.map_id, one_smul]
 
-/-- Base-case (under standard Lean axioms) witness for `bfj_variational_monge_ampere`: on `Spec K`
-over any
-nontrivially valued ultrametric field `K`, orthogonality, Calabi–Yau solvability for measures of
-total mass `1`, and uniqueness up to additive constants all hold unconditionally. -/
+/-- Base-case witness on `Spec K`: over any nontrivially valued ultrametric field `K`, metric
+orthogonality, Monge–Ampère solvability for measures of total mass `1`, and uniqueness up to
+additive constants all hold unconditionally. -/
 theorem bfj_variational_monge_ampere_spec_self (K : Type u) [NontriviallyNormedField K]
     [IsUltrametricDist K]
     (μ : ChambertLoirFamily K (Spec (.of K)) 0) (hμ : IsChambertLoirMeasureFamily K 0 μ) :
@@ -788,9 +782,8 @@ theorem bfj_variational_monge_ampere_spec_self (K : Type u) [NontriviallyNormedF
       hmem (Subsingleton.elim p default ▸ hp)
     rw [hs]; simp
 
-/-- Sharpness (under standard Lean axioms) witness for `bfj_variational_monge_ampere`: if the target
-measure `ν = 0`
-fails the total-mass condition `ν(X^{\mathrm{an}}) = L^d = 1`, no solution exists on `Spec K`. -/
+/-- Sharpness witness on `Spec K`: if the target measure `ν = 0` fails the total-mass condition
+`ν(X^{\mathrm{an}}) = L^d = 1`, no continuous plurisubharmonic solution exists. -/
 theorem not_exists_cpsh_mongeAmpere_eq_zero_spec_self (K : Type u) [NontriviallyNormedField K]
     [IsUltrametricDist K]
     (μ : ChambertLoirFamily K (Spec (.of K)) 0) (hμ : IsChambertLoirMeasureFamily K 0 μ)
@@ -805,10 +798,8 @@ theorem not_exists_cpsh_mongeAmpere_eq_zero_spec_self (K : Type u) [Nontrivially
   rw [snapperIntersection_zero_spec_self, Int.cast_one, hma] at hmass
   simp at hmass
 
-/-- Sharpness (under standard Lean axioms) witness: on the non-proper affine line `𝔸¹_K = Spec
-  K[X]`,
-no continuous
-metric is continuous semipositive because no proper flat model exists over `Spec K°`. -/
+/-- Sharpness witness: on the non-proper affine line `𝔸¹_K = Spec K[X]`, no continuous metric is
+continuous semipositive because no proper flat model exists over `Spec K°`. -/
 theorem not_isContinuousSemipositive_affineLine (K : Type u) [NormedField K] [IsUltrametricDist K]
     {L : InvertibleSheaf (Spec (.of (Polynomial K)))} (m : ContinuousMetric K L) :
     ¬ IsContinuousSemipositive K m := fun h ↦ by

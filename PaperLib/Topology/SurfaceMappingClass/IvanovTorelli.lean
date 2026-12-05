@@ -89,6 +89,7 @@ open _root_.MonoidAlgebra (of single mapDomainRingHom)
 open FreeGroup (foxDeriv foxGroupDeriv)
 
 private abbrev MA (H : Type*) := MonoidAlgebra ℤ H
+
 private noncomputable abbrev aug (H : Type*) [Monoid H] := MonoidAlgebra.augmentation ℤ H
 
 private theorem noZeroDivisors_monoidAlgebra_of_isLeftOrderable {G : Type*} [Group G]

@@ -61,12 +61,14 @@ private lemma det_adjoint_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
   let b := (stdOrthonormalBasis ℝ E).toBasis
   rw [← LinearMap.det_toMatrix b, ← LinearMap.det_toMatrix b, LinearMap.toMatrix_adjoint,
     Matrix.det_conjTranspose]; simp
+
 private lemma map_restrict_image {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (μ : Measure α) (e : α ≃ᵐ β) (K : Set α) :
     Measure.map e (μ.restrict K) = (Measure.map e μ).restrict (e '' K) := by
   ext s hs
   rw [e.map_apply, Measure.restrict_apply (e.measurable hs), Measure.restrict_apply hs,
     show e ⁻¹' s ∩ K = e ⁻¹' (s ∩ e '' K) by ext; simp, ← e.map_apply]
+
 private lemma det_ne_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (T : E ≃ₗ[ℝ] E) : LinearMap.det T.toLinearMap ≠ 0 := (LinearEquiv.isUnit_det' T).ne_zero
 
@@ -75,23 +77,28 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 private noncomputable abbrev toMeasEquiv (T : E ≃ₗ[ℝ] E) : E ≃ᵐ E :=
   T.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
+
 private lemma map_restrict_vadd (a : E) (K : Set E) :
     Measure.map (fun x : E ↦ a + x) (volume.restrict K) = volume.restrict (a +ᵥ K) := by
   have h1 : (fun x : E ↦ a + x) = (Homeomorph.addLeft a).toMeasurableEquiv := rfl
   rw [h1, map_restrict_image]
   change (Measure.map (fun x : E ↦ a + x) volume).restrict (a +ᵥ K) = volume.restrict (a +ᵥ K)
   rw [(measurePreserving_add_left volume a).map_eq]
+
 private lemma setIntegral_vadd {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (a : E) (K : Set E) (f : E → F) : ∫ x in a +ᵥ K, f x = ∫ x in K, f (a + x) := by
   rw [← map_restrict_vadd a K]
   exact (Homeomorph.addLeft a).toMeasurableEquiv.measurableEmbedding.integral_map f
+
 private lemma integrableOn_vadd_iff {F : Type*} [NormedAddCommGroup F]
     (a : E) (K : Set E) (f : E → F) :
     IntegrableOn f (a +ᵥ K) ↔ IntegrableOn (fun x ↦ f (a + x)) K := by
   rw [IntegrableOn, ← map_restrict_vadd a K]
   exact (Homeomorph.addLeft a).toMeasurableEquiv.measurableEmbedding.integrable_map_iff
+
 private lemma volume_real_vadd (a : E) (K : Set E) : volume.real (a +ᵥ K) = volume.real K := by
   simp [Measure.real]
+
 private lemma map_restrict_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     Measure.map T (volume.restrict K) =
       ENNReal.ofReal |(LinearMap.det T.toLinearMap)⁻¹| • volume.restrict (T '' K) := by
@@ -99,6 +106,7 @@ private lemma map_restrict_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     show (toMeasEquiv T : E → E) = T.toLinearMap from rfl,
     Measure.map_linearMap_addHaar_eq_smul_addHaar (μ := (volume : Measure E)) (det_ne_zero T),
     Measure.restrict_smul]
+
 private lemma setIntegral_image_linearEquiv {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (T : E ≃ₗ[ℝ] E) (K : Set E) (f : E → F) :
     ∫ x in T '' K, f x = |LinearMap.det T.toLinearMap| • ∫ x in K, f (T x) := by
@@ -107,6 +115,7 @@ private lemma setIntegral_image_linearEquiv {F : Type*} [NormedAddCommGroup F] [
     ENNReal.toReal_ofReal (abs_nonneg _), abs_inv] at h1
   simpa [smul_smul, mul_inv_cancel₀ (abs_pos.mpr (det_ne_zero T)).ne'] using
     congrArg (|LinearMap.det T.toLinearMap| • ·) h1
+
 private lemma integrableOn_image_linearEquiv_iff {F : Type*} [NormedAddCommGroup F]
     (T : E ≃ₗ[ℝ] E) (K : Set E) (f : E → F) :
     IntegrableOn f (T '' K) ↔ IntegrableOn (fun x ↦ f (T x)) K := by
@@ -115,23 +124,27 @@ private lemma integrableOn_image_linearEquiv_iff {F : Type*} [NormedAddCommGroup
     (g := f)
   rwa [show (toMeasEquiv T : E → E) = T from rfl, map_restrict_linearEquiv,
     integrable_smul_measure hc0 ENNReal.ofReal_ne_top] at h1
+
 private lemma volume_real_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     volume.real (T '' K) = |LinearMap.det T.toLinearMap| * volume.real K := by
   rw [Measure.real, Measure.real,
     show volume (T '' K) = ENNReal.ofReal |LinearMap.det T.toLinearMap| * volume K from
       Measure.addHaar_image_linearMap volume T.toLinearMap K,
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _)]
+
 private lemma volume_image_linearEquiv_ne_top_iff (T : E ≃ₗ[ℝ] E) (K : Set E) :
     volume (T '' K) ≠ ⊤ ↔ volume K ≠ ⊤ := by
   rw [show volume (T '' K) = ENNReal.ofReal |LinearMap.det T.toLinearMap| * volume K from
       Measure.addHaar_image_linearMap volume T.toLinearMap K]
   have hp := (ENNReal.ofReal_pos.mpr (abs_pos.mpr (det_ne_zero T))).ne'
   exact ⟨fun h hK ↦ h (by rw [hK, ENNReal.mul_top hp]), ENNReal.mul_ne_top ENNReal.ofReal_ne_top⟩
+
 private lemma integrableOn_id_of_norm_sq {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) : IntegrableOn (fun x : E ↦ x) K :=
   Integrable.mono' ((integrableOn_const (C := (1 : ℝ)) hfin).add hsq)
     continuous_id.aestronglyMeasurable (ae_of_all _ fun x ↦ by
       change ‖x‖ ≤ (1 : ℝ) + ‖x‖ ^ 2; nlinarith [sq_nonneg (‖x‖ - 1), norm_nonneg x])
+
 private lemma integrableOn_rankOne_of_norm_sq {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (c u : E) :
     IntegrableOn (fun x : E ↦ ⟪x - c, u⟫ • (x - c)) K := by
@@ -145,11 +158,13 @@ private lemma integrableOn_rankOne_of_norm_sq {K : Set E} (hfin : volume K ≠ �
     nlinarith [sq_nonneg (‖x‖ - ‖c‖), norm_nonneg (x - c), norm_nonneg x, norm_nonneg c]
   exact (by linarith : |⟪x - c, u⟫| * ‖x - c‖ ≤ ‖u‖ * ‖x - c‖ ^ 2).trans
     (mul_le_mul_of_nonneg_left h2 (norm_nonneg u))
+
 private lemma integrableOn_norm_sq_of_isBounded {K : Set E} (hK : Bornology.IsBounded K) :
     volume K ≠ ⊤ ∧ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K := by
   obtain ⟨R, hR⟩ := hK.subset_closedBall (0 : E); have hcb := isCompact_closedBall (0 : E) R
   exact ⟨(lt_of_le_of_lt (measure_mono hR) hcb.measure_lt_top).ne,
     ((continuous_norm.pow 2).continuousOn.integrableOn_compact hcb).mono_set hR⟩
+
 private lemma integrableOn_norm_sq_vadd_of {K : Set E} (hfin : volume K ≠ ⊤) (a : E)
     (h : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) (a +ᵥ K) := by
   rw [integrableOn_vadd_iff]
@@ -158,10 +173,12 @@ private lemma integrableOn_norm_sq_vadd_of {K : Set E} (hfin : volume K ≠ ⊤)
   rw [Real.norm_of_nonneg (sq_nonneg _)]; change ‖a + x‖ ^ 2 ≤ 2 * ‖a‖ ^ 2 + 2 * ‖x‖ ^ 2
   have := norm_add_le a x
   nlinarith [sq_nonneg (‖a‖ - ‖x‖), norm_nonneg (a + x), norm_nonneg a, norm_nonneg x]
+
 private lemma integrableOn_norm_sq_vadd_iff {K : Set E} (hfin : volume K ≠ ⊤) (a : E) :
     IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) (a +ᵥ K) ↔ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K :=
   ⟨fun h ↦ by simpa [vadd_vadd] using integrableOn_norm_sq_vadd_of (by simpa using hfin) (-a) h,
     integrableOn_norm_sq_vadd_of hfin a⟩
+
 private lemma integrableOn_norm_sq_image_of (T : E ≃ₗ[ℝ] E) {K : Set E}
     (h : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) (T '' K) := by
   rw [integrableOn_image_linearEquiv_iff]; let TL : E ≃L[ℝ] E := T.toContinuousLinearEquiv
@@ -170,10 +187,12 @@ private lemma integrableOn_norm_sq_image_of (T : E ≃ₗ[ℝ] E) {K : Set E}
   rw [Real.norm_of_nonneg (sq_nonneg _)]
   have hle : ‖T x‖ ≤ ‖(TL : E →L[ℝ] E)‖ * ‖x‖ := TL.toContinuousLinearMap.le_opNorm x
   nlinarith [norm_nonneg x, norm_nonneg (T x), norm_nonneg (TL : E →L[ℝ] E)]
+
 private lemma integrableOn_norm_sq_image_linearEquiv_iff (T : E ≃ₗ[ℝ] E) (K : Set E) :
     IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) (T '' K) ↔ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K :=
   ⟨fun h ↦ by simpa [Set.image_image] using integrableOn_norm_sq_image_of T.symm h,
     integrableOn_norm_sq_image_of T⟩
+
 private lemma volume_real_pos_of_nonempty_interior {K : Set E} (hfin : volume K ≠ ⊤)
     (hint : (interior K).Nonempty) : 0 < volume.real K :=
   ENNReal.toReal_pos (lt_of_lt_of_le (isOpen_interior.measure_pos volume hint)
@@ -190,10 +209,13 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The **barycenter** (centroid) of `K ⊆ E`: `(volume.real K)⁻¹ • ∫ x in K, x`. -/
 noncomputable def barycenter (K : Set E) : E := (volume.real K)⁻¹ • ∫ x in K, x
+
 /-- Definitional unfolding lemma for `Convex.barycenter`. -/
 theorem barycenter_def (K : Set E) : barycenter K = (volume.real K)⁻¹ • ∫ x in K, x := rfl
+
 /-- The barycenter of the empty set is `0`. -/
 @[simp, grind =] theorem barycenter_empty : barycenter (∅ : Set E) = 0 := by simp [barycenter]
+
 /-- Translation equivariance of `Convex.barycenter`. -/
 theorem barycenter_vadd {K : Set E} (hvol : 0 < volume.real K)
     (hint : IntegrableOn (fun x : E ↦ x) K) (a : E) : barycenter (a +ᵥ K) = a + barycenter K := by
@@ -201,20 +223,24 @@ theorem barycenter_vadd {K : Set E} (hvol : 0 < volume.real K)
   rw [barycenter, barycenter, volume_real_vadd, setIntegral_vadd,
     integral_add (integrableOn_const hfin) hint, setIntegral_const, smul_add, smul_smul,
     inv_mul_cancel₀ hvol.ne', one_smul]
+
 /-- Translation equivariance of `Convex.barycenter` for bounded sets with nonempty interior. -/
 theorem barycenter_vadd_of_isBounded {K : Set E} (hK : Bornology.IsBounded K)
     (hint : (interior K).Nonempty) (a : E) : barycenter (a +ᵥ K) = a + barycenter K :=
   let ⟨hfin, hsq⟩ := integrableOn_norm_sq_of_isBounded hK
   barycenter_vadd (volume_real_pos_of_nonempty_interior hfin hint)
     (integrableOn_id_of_norm_sq hfin hsq) a
+
 /-- Translation equivariance of `Convex.barycenter` for compact sets with nonempty interior. -/
 theorem barycenter_vadd_of_isCompact {K : Set E} (hK : IsCompact K)
     (hint : (interior K).Nonempty) (a : E) : barycenter (a +ᵥ K) = a + barycenter K :=
   barycenter_vadd_of_isBounded hK.isBounded hint a
+
 /-- Translating `K` by `-barycenter K` places its barycenter at the origin. -/
 theorem barycenter_vadd_neg_barycenter {K : Set E} (hvol : 0 < volume.real K)
     (hint : IntegrableOn (fun x : E ↦ x) K) : barycenter ((-barycenter K) +ᵥ K) = 0 := by
   rw [barycenter_vadd hvol hint, neg_add_cancel]
+
 /-- Unconditional linear equivariance of `Convex.barycenter` under any `T : E ≃ₗ[ℝ] E`. -/
 theorem barycenter_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     barycenter (T '' K) = T (barycenter K) := by
@@ -228,14 +254,17 @@ theorem barycenter_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
         rw [integral_undef hTi, integral_undef hi, map_zero],
     mul_inv, smul_smul, map_smul]; congr 1
   field_simp [(abs_pos.mpr (det_ne_zero T)).ne']
+
 /-- Nonzero scaling equivariance of `Convex.barycenter`. -/
 theorem barycenter_smul {r : ℝ} (hr : r ≠ 0) (K : Set E) :
     barycenter (r • K) = r • barycenter K := by
   simpa [show (LinearEquiv.smulOfNeZero ℝ E r hr : E → E) '' K = r • K by ext; simp [mem_smul_set]]
     using barycenter_image_linearEquiv (LinearEquiv.smulOfNeZero ℝ E r hr) K
+
 /-- Reflection equivariance of `Convex.barycenter`. -/
 @[simp] theorem barycenter_neg (K : Set E) : barycenter (-K) = -barycenter K := by
   simpa using barycenter_smul (r := (-1 : ℝ)) (by norm_num) K
+
 /-- Every centrally symmetric set (`-K = K`) has barycenter `0`. -/
 theorem barycenter_eq_zero_of_neg_eq {K : Set E} (hsym : -K = K) : barycenter K = 0 := by
   have h : -barycenter K = barycenter K := by rw [← barycenter_neg, hsym]
@@ -265,27 +294,33 @@ noncomputable def covarianceOp (K : Set E) : E →ₗ[ℝ] E := by
       map_smul' := fun r u ↦ by
         simp_rw [inner_smul_right, mul_smul]; rw [integral_smul, RingHom.id_apply, smul_comm] }
   else 0
+
 /-- Evaluation formula for `Convex.covarianceOp` under finite volume and $L^2$ integrability. -/
 theorem covarianceOp_apply {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (u : E) : covarianceOp K u =
       (volume.real K)⁻¹ • ∫ x in K, ⟪x - barycenter K, u⟫ • (x - barycenter K) := by
   classical
   simp [covarianceOp, hfin, hsq]
+
 private lemma covarianceOp_eq_zero_of_not {K : Set E}
     (h : ¬ (volume K ≠ ⊤ ∧ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K)) : covarianceOp K = 0 := by
   classical
   simp [covarianceOp, h]
+
 /-- Evaluation formula for `Convex.covarianceOp` on any bounded set `K`. -/
 theorem covarianceOp_apply_of_isBounded {K : Set E} (hK : Bornology.IsBounded K) (u : E) :
     covarianceOp K u = (volume.real K)⁻¹ • ∫ x in K, ⟪x - barycenter K, u⟫ • (x - barycenter K) :=
   let ⟨hfin, hsq⟩ := integrableOn_norm_sq_of_isBounded hK; covarianceOp_apply hfin hsq u
+
 /-- Evaluation formula for `Convex.covarianceOp` on any compact set `K`. -/
 theorem covarianceOp_apply_of_isCompact {K : Set E} (hK : IsCompact K) (u : E) :
     covarianceOp K u = (volume.real K)⁻¹ • ∫ x in K, ⟪x - barycenter K, u⟫ • (x - barycenter K) :=
   covarianceOp_apply_of_isBounded hK.isBounded u
+
 /-- The covariance operator of the empty set is `0`. -/
 @[simp, grind =] theorem covarianceOp_empty : covarianceOp (∅ : Set E) = 0 := by
   ext u; rw [covarianceOp_apply_of_isBounded Bornology.isBounded_empty]; simp
+
 /-- Bilinear pairing formula for `Convex.covarianceOp`. -/
 theorem inner_covarianceOp_apply {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (u v : E) : ⟪covarianceOp K u, v⟫ =
@@ -296,17 +331,20 @@ theorem inner_covarianceOp_apply {K : Set E} (hfin : volume K ≠ ⊤)
   rw [real_inner_comm, show ⟪v, ∫ x in K, ⟪x - barycenter K, u⟫ • (x - barycenter K)⟫ =
     ∫ x in K, ⟪v, ⟪x - barycenter K, u⟫ • (x - barycenter K)⟫ from hcomm.symm]
   congr 1; ext x; rw [inner_smul_right, real_inner_comm v]
+
 /-- Diagonal pairing formula for `Convex.covarianceOp`. -/
 theorem inner_covarianceOp_self {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (u : E) :
     ⟪covarianceOp K u, u⟫ = (volume.real K)⁻¹ * ∫ x in K, ⟪x - barycenter K, u⟫ ^ 2 := by
   simpa [sq] using inner_covarianceOp_apply hfin hsq u u
+
 /-- The covariance operator is unconditionally symmetric. -/
 theorem covarianceOp_isSymmetric (K : Set E) : (covarianceOp K).IsSymmetric := fun u v ↦ by
   by_cases h : volume K ≠ ⊤ ∧ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K
   · rw [inner_covarianceOp_apply h.1 h.2 u v, real_inner_comm,
       inner_covarianceOp_apply h.1 h.2 v u]; congr 1; congr 1; ext; ring
   · simp [covarianceOp_eq_zero_of_not h]
+
 /-- The covariance operator is unconditionally positive semidefinite. -/
 theorem inner_covarianceOp_self_nonneg (K : Set E) (u : E) : 0 ≤ ⟪covarianceOp K u, u⟫ := by
   by_cases h : volume K ≠ ⊤ ∧ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K
@@ -314,6 +352,7 @@ theorem inner_covarianceOp_self_nonneg (K : Set E) (u : E) : 0 ≤ ⟪covariance
     exact mul_nonneg (inv_nonneg.mpr ENNReal.toReal_nonneg)
       (setIntegral_nonneg_of_ae (ae_of_all _ fun _ ↦ sq_nonneg _))
   · simp [covarianceOp_eq_zero_of_not h]
+
 private lemma eigenvalue_eq_inner (K : Set E) (i : Fin (Module.finrank ℝ E)) :
     (covarianceOp_isSymmetric K).eigenvalues rfl i =
       ⟪covarianceOp K ((covarianceOp_isSymmetric K).eigenvectorBasis rfl i),
@@ -321,6 +360,7 @@ private lemma eigenvalue_eq_inner (K : Set E) (i : Fin (Module.finrank ℝ E)) :
   have hsym := covarianceOp_isSymmetric K
   rw [hsym.apply_eigenvectorBasis rfl i, inner_smul_left, real_inner_self_eq_norm_sq,
     (hsym.eigenvectorBasis rfl).orthonormal.1 i]; simp
+
 private lemma det_covarianceOp_eq_prod_inner (K : Set E) :
     LinearMap.det (covarianceOp K) = ∏ i : Fin (Module.finrank ℝ E),
       ⟪covarianceOp K ((covarianceOp_isSymmetric K).eigenvectorBasis rfl i),
@@ -329,6 +369,7 @@ private lemma det_covarianceOp_eq_prod_inner (K : Set E) :
   rw [← LinearMap.det_toMatrix (hsym.eigenvectorBasis rfl).toBasis,
     hsym.toMatrix_eigenvectorBasis rfl, Matrix.det_diagonal]
   exact Finset.prod_congr rfl fun i _ ↦ eigenvalue_eq_inner K i
+
 /-- The determinant of `Convex.covarianceOp` is unconditionally nonnegative. -/
 theorem covarianceOp_det_nonneg (K : Set E) : 0 ≤ LinearMap.det (covarianceOp K) := by
   rw [det_covarianceOp_eq_prod_inner]
@@ -371,6 +412,7 @@ theorem inner_covarianceOp_self_pos {K : Set E} (hfin : volume K ≠ ⊤)
   rw [mul_comm, ← smul_eq_mul, ← setIntegral_const]
   exact setIntegral_mono_on (integrableOn_const hbf) (hf.mono_set hsub) measurableSet_ball
     fun _ hy ↦ (hδs hy).2.le
+
 /-- Strict positivity of `LinearMap.det (covarianceOp K)` under nonempty interior. -/
 theorem covarianceOp_det_pos {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (hint : (interior K).Nonempty) :
@@ -379,6 +421,7 @@ theorem covarianceOp_det_pos {K : Set E} (hfin : volume K ≠ ⊤)
   refine Finset.prod_pos fun i _ ↦ inner_covarianceOp_self_pos hfin hsq hint fun h0 ↦ ?_
   have h1 := ((covarianceOp_isSymmetric K).eigenvectorBasis rfl).orthonormal.1 i
   rw [h0, norm_zero] at h1; exact zero_ne_one h1
+
 /-- Unconditional translation invariance of `Convex.covarianceOp`. -/
 theorem covarianceOp_vadd (a : E) (K : Set E) : covarianceOp (a +ᵥ K) = covarianceOp K := by
   by_cases h : volume K ≠ ⊤ ∧ IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K
@@ -392,6 +435,7 @@ theorem covarianceOp_vadd (a : E) (K : Set E) : covarianceOp (a +ᵥ K) = covari
       have h1' : volume K ≠ ⊤ := by simpa using h1
       h ⟨h1', (integrableOn_norm_sq_vadd_iff h1' a).mp h2⟩).trans
       (covarianceOp_eq_zero_of_not h).symm
+
 /-- Linear equivariance: `covarianceOp (T '' K) = T ∘ₗ covarianceOp K ∘ₗ T.adjoint`. -/
 theorem covarianceOp_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     covarianceOp (T '' K) =
@@ -416,6 +460,7 @@ theorem covarianceOp_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
   · rw [covarianceOp_eq_zero_of_not h, covarianceOp_eq_zero_of_not fun ⟨h1, h2⟩ ↦
       h ⟨(volume_image_linearEquiv_ne_top_iff T K).mp h1,
         (integrableOn_norm_sq_image_linearEquiv_iff T K).mp h2⟩]; simp
+
 /-- Nonzero scaling equivariance of `Convex.covarianceOp`. -/
 theorem covarianceOp_smul {r : ℝ} (hr : r ≠ 0) (K : Set E) :
     covarianceOp (r • K) = (r ^ 2) • covarianceOp K := by
@@ -425,6 +470,7 @@ theorem covarianceOp_smul {r : ℝ} (hr : r ≠ 0) (K : Set E) :
     simp [S, inner_smul_left, inner_smul_right]
   rw [← show (S : E → E) '' K = r • K by ext; simp [S, mem_smul_set],
     covarianceOp_image_linearEquiv, hadj]; ext; simp [S, smul_smul, sq]
+
 /-- Polarization characterization: `covarianceOp K = c • LinearMap.id` if and only if the
 normalized directional second moment equals `c` along every unit vector `θ`. -/
 theorem covarianceOp_eq_smul_id_iff {K : Set E} (hfin : volume K ≠ ⊤)
@@ -461,24 +507,29 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 noncomputable def isotropicConstant (K : Set E) : ℝ :=
   (LinearMap.det (covarianceOp K)) ^ (1 / (2 * (Module.finrank ℝ E : ℝ))) /
     (volume.real K) ^ (1 / (Module.finrank ℝ E : ℝ))
+
 /-- Definitional unfolding lemma for `Convex.isotropicConstant`. -/
 theorem isotropicConstant_def (K : Set E) : isotropicConstant K =
     (LinearMap.det (covarianceOp K)) ^ (1 / (2 * (Module.finrank ℝ E : ℝ))) /
       (volume.real K) ^ (1 / (Module.finrank ℝ E : ℝ)) := rfl
+
 /-- The isotropic constant is unconditionally nonnegative. -/
 theorem isotropicConstant_nonneg (K : Set E) : 0 ≤ isotropicConstant K :=
   div_nonneg (Real.rpow_nonneg (covarianceOp_det_nonneg K) _)
     (Real.rpow_nonneg ENNReal.toReal_nonneg _)
+
 /-- `Convex.isotropicConstant` is strictly positive for any bounded set with nonempty interior. -/
 theorem isotropicConstant_pos_of_isBounded {K : Set E} (hK : Bornology.IsBounded K)
     (hint : (interior K).Nonempty) : 0 < isotropicConstant K :=
   let ⟨hfin, hsq⟩ := integrableOn_norm_sq_of_isBounded hK
   div_pos (Real.rpow_pos_of_pos (covarianceOp_det_pos hfin hsq hint) _)
     (Real.rpow_pos_of_pos (volume_real_pos_of_nonempty_interior hfin hint) _)
+
 /-- Unconditional translation invariance of `Convex.isotropicConstant`. -/
 @[simp] theorem isotropicConstant_vadd (a : E) (K : Set E) :
     isotropicConstant (a +ᵥ K) = isotropicConstant K := by
   rw [isotropicConstant, isotropicConstant, covarianceOp_vadd, volume_real_vadd]
+
 /-- Unconditional linear-equivalence invariance of `Convex.isotropicConstant`. -/
 theorem isotropicConstant_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
     isotropicConstant (T '' K) = isotropicConstant K := by
@@ -496,6 +547,7 @@ theorem isotropicConstant_image_linearEquiv (T : E ≃ₗ[ℝ] E) (K : Set E) :
       Real.mul_rpow hd.le hv, show ((2 : ℕ) : ℝ) * (1 / (2 * (Module.finrank ℝ E : ℝ))) =
         1 / (Module.finrank ℝ E : ℝ) by push_cast; field_simp [hn_pos.ne']]
     exact mul_div_mul_left _ _ (Real.rpow_pos_of_pos hd _).ne'
+
 /-- Unconditional affine-equivalence invariance of `Convex.isotropicConstant`. -/
 theorem isotropicConstant_image_affineEquiv (e : E ≃ᵃ[ℝ] E) (K : Set E) :
     isotropicConstant (e '' K) = isotropicConstant K := by
@@ -505,17 +557,20 @@ theorem isotropicConstant_image_affineEquiv (e : E ≃ᵃ[ℝ] E) (K : Set E) :
       exact ⟨fun ⟨x, hx, h⟩ ↦ ⟨e.linear x, ⟨x, hx, rfl⟩, (heq x).symm.trans h⟩,
         fun ⟨_, ⟨x, hx, rfl⟩, h⟩ ↦ ⟨x, hx, (heq x).trans h⟩⟩,
     isotropicConstant_vadd, isotropicConstant_image_linearEquiv]
+
 /-- Nonzero scaling invariance of `Convex.isotropicConstant`. -/
 theorem isotropicConstant_smul {r : ℝ} (hr : r ≠ 0) (K : Set E) :
     isotropicConstant (r • K) = isotropicConstant K := by
   simpa [show (LinearEquiv.smulOfNeZero ℝ E r hr : E → E) '' K = r • K by ext; simp [mem_smul_set]]
     using isotropicConstant_image_linearEquiv (LinearEquiv.smulOfNeZero ℝ E r hr) K
+
 /-- Covariance operator formula for a centered set with constant directional second moment `c`. -/
 theorem covarianceOp_eq_of_forall_inner_sq_eq {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (hbar : barycenter K = 0)
     {c : ℝ} (hc : ∀ θ : E, ‖θ‖ = 1 → ∫ x in K, ⟪x, θ⟫ ^ 2 = c) :
     covarianceOp K = ((volume.real K)⁻¹ * c) • LinearMap.id :=
   (covarianceOp_eq_smul_id_iff hfin hsq _).mpr fun θ hθ ↦ by simp [hbar, hc θ hθ]
+
 /-- Squared isotropic-constant identity for a centered body with constant directional second moment
 `c ≥ 0`: `(isotropicConstant K) ^ 2 = c / (volume.real K) ^ (1 + 2 / finrank ℝ E)`. -/
 theorem isotropicConstant_sq_of_forall_inner_sq_eq {K : Set E}
@@ -541,12 +596,15 @@ such that $\int_K \langle x, \theta\rangle^2\,dx = L^2$ for every unit vector $\
 def IsIsotropic (K : Set E) : Prop :=
   volume.real K = 1 ∧ barycenter K = 0 ∧
     ∃ L : ℝ, 0 < L ∧ ∀ θ : E, ‖θ‖ = 1 → ∫ x in K, ⟪x, θ⟫ ^ 2 = L ^ 2
+
 /-- Definitional unfolding equality for `Convex.IsIsotropic`. -/
 theorem isIsotropic_def (K : Set E) : IsIsotropic K = (volume.real K = 1 ∧ barycenter K = 0 ∧
     ∃ L : ℝ, 0 < L ∧ ∀ θ : E, ‖θ‖ = 1 → ∫ x in K, ⟪x, θ⟫ ^ 2 = L ^ 2) := rfl
+
 /-- Definitional equivalence for `Convex.IsIsotropic`. -/
 @[simp, grind =] theorem isIsotropic_iff {K : Set E} : IsIsotropic K ↔ volume.real K = 1 ∧
     barycenter K = 0 ∧ ∃ L : ℝ, 0 < L ∧ ∀ θ : E, ‖θ‖ = 1 → ∫ x in K, ⟪x, θ⟫ ^ 2 = L ^ 2 := Iff.rfl
+
 /-- Covariance-operator characterization of `Convex.IsIsotropic`. -/
 theorem isIsotropic_iff_covarianceOp {K : Set E} (hfin : volume K ≠ ⊤)
     (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) :
@@ -556,12 +614,14 @@ theorem isIsotropic_iff_covarianceOp {K : Set E} (hfin : volume K ≠ ⊤)
       (covarianceOp_eq_smul_id_iff hfin hsq _).mpr fun θ hθ ↦ by simp [hvol, hbar, hint θ hθ]⟩,
     fun ⟨hvol, hbar, L, hL, hcov⟩ ↦ ⟨hvol, hbar, L, hL, fun θ hθ ↦ by
       simpa [hvol, hbar] using (covarianceOp_eq_smul_id_iff hfin hsq (L ^ 2)).mp hcov θ hθ⟩⟩
+
 /-- Covariance-operator characterization of `Convex.IsIsotropic` for compact sets. -/
 theorem isIsotropic_iff_covarianceOp_of_isCompact {K : Set E} (hK : IsCompact K) :
     IsIsotropic K ↔ volume.real K = 1 ∧ barycenter K = 0 ∧
       ∃ L : ℝ, 0 < L ∧ covarianceOp K = (L ^ 2) • LinearMap.id :=
   let ⟨hfin, hsq⟩ := integrableOn_norm_sq_of_isBounded hK.isBounded
   isIsotropic_iff_covarianceOp hfin hsq
+
 /-- For an isotropic set `K` in positive dimension with witness `L > 0`,
 `isotropicConstant K = L`. -/
 theorem IsIsotropic.isotropicConstant_eq {K : Set E} (hn : 0 < Module.finrank ℝ E)
@@ -573,6 +633,7 @@ theorem IsIsotropic.isotropicConstant_eq {K : Set E} (hn : 0 < Module.finrank �
     (sq_nonneg L) h
   rw [hvol, Real.one_rpow, div_one] at hsq_eq
   nlinarith [isotropicConstant_nonneg K, sq_nonneg (isotropicConstant K - L)]
+
 /-- Along every unit vector `θ`, the directional second moment of an isotropic set is `L_K^2`. -/
 theorem IsIsotropic.setIntegral_inner_sq_eq_isotropicConstant_sq {K : Set E}
     (hn : 0 < Module.finrank ℝ E) (hfin : volume K ≠ ⊤)
@@ -580,12 +641,14 @@ theorem IsIsotropic.setIntegral_inner_sq_eq_isotropicConstant_sq {K : Set E}
     {θ : E} (hθ : ‖θ‖ = 1) : ∫ x in K, ⟪x, θ⟫ ^ 2 = (isotropicConstant K) ^ 2 := by
   obtain ⟨hvol, hbar, L, hL, hint⟩ := hK
   rw [IsIsotropic.isotropicConstant_eq hn hfin hsq hvol hbar hL hint, hint θ hθ]
+
 /-- The isotropic constant of an isotropic set in positive dimension is strictly positive. -/
 theorem IsIsotropic.isotropicConstant_pos {K : Set E} (hn : 0 < Module.finrank ℝ E)
     (hfin : volume K ≠ ⊤) (hsq : IntegrableOn (fun x : E ↦ ‖x‖ ^ 2) K) (hK : IsIsotropic K) :
     0 < isotropicConstant K := by
   obtain ⟨hvol, hbar, L, hL, hint⟩ := hK
   rwa [IsIsotropic.isotropicConstant_eq hn hfin hsq hvol hbar hL hint]
+
 /-- Linear isometry equivalences preserve `Convex.IsIsotropic`. -/
 theorem IsIsotropic.image_linearIsometryEquiv {K : Set E} (hK : IsIsotropic K)
     (e : E ≃ₗᵢ[ℝ] E) : IsIsotropic (e '' K) := by
@@ -607,6 +670,7 @@ theorem IsIsotropic.image_linearIsometryEquiv {K : Set E} (hK : IsIsotropic K)
       congr 1; ext x; rw [show e.toLinearEquiv x = e x from rfl,
         ← e.inner_map_map x (e.symm θ), e.apply_symm_apply]]
   exact hint (e.symm θ) (by simpa using hθ)
+
 /-- Negation preserves `Convex.IsIsotropic`. -/
 theorem IsIsotropic.neg {K : Set E} (hK : IsIsotropic K) : IsIsotropic (-K) := by
   rw [← show ((LinearIsometryEquiv.neg ℝ : E ≃ₗᵢ[ℝ] E) : E → E) '' K = -K by ext; simp]
@@ -748,17 +812,20 @@ private lemma coordBarycentric_simplexMapAmbient {n : ℕ} (σ : Equiv.Perm (Fin
       have h : ∑ k : Fin (n + 1), coordBarycentric x (σ.symm k) = 1 := by
         rw [Equiv.sum_comp σ.symm (coordBarycentric x), sum_coordBarycentric]
       rw [Fin.sum_univ_succ] at h; linarith
+
 private lemma setIntegral_fullSimplex_perm {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (g : EuclideanSpace ℝ (Fin n) → ℝ) :
     ∫ x in fullSimplex n, g (simplexMapAmbient σ x) = ∫ x in fullSimplex n, g x :=
   (simplexMapAmbient σ).setIntegral_comp_of_image_eq volume
     (TauCeti.isCompact_fullSimplex n).measure_lt_top.ne (TauCeti.image_simplexMapAmbient_perm σ) g
+
 private lemma continuous_coordBarycentric (n : ℕ) (a : Fin (n + 1)) :
     Continuous (fun x : EuclideanSpace ℝ (Fin n) ↦ coordBarycentric x a) := by
   cases a using Fin.cases with
   | zero =>
       exact continuous_const.sub (continuous_finsetSum _ fun _ _ ↦ PiLp.continuous_apply 2 _ _)
   | succ j => exact PiLp.continuous_apply 2 _ j
+
 private lemma setIntegral_fullSimplex_pow :
     ∀ (p m : ℕ), ∫ x in fullSimplex p, coordBarycentric x 0 ^ m =
       (m.factorial : ℝ) / ((p + m).factorial : ℝ)
@@ -796,9 +863,11 @@ private lemma setIntegral_fullSimplex_pow :
         Nat.factorial_succ m]
       push_cast; field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (p + 1 + m)),
         show (m : ℝ) + 1 ≠ 0 by positivity]
+
 private lemma volume_real_fullSimplex (n : ℕ) :
     volume.real (fullSimplex n) = 1 / (n.factorial : ℝ) := by
   simpa using setIntegral_fullSimplex_pow n 0
+
 private lemma setIntegral_coordBarycentric_pow (n m : ℕ) (a : Fin (n + 1)) :
     ∫ x in fullSimplex n, coordBarycentric x a ^ m =
       (m.factorial : ℝ) / ((n + m).factorial : ℝ) := by
@@ -806,6 +875,7 @@ private lemma setIntegral_coordBarycentric_pow (n m : ℕ) (a : Fin (n + 1)) :
     (fun x ↦ coordBarycentric x 0 ^ m)
   simp_rw [coordBarycentric_simplexMapAmbient, Equiv.symm_swap, Equiv.swap_apply_left] at h
   exact h.trans (setIntegral_fullSimplex_pow n m)
+
 private lemma avg_coordBarycentric (n : ℕ) (a : Fin (n + 1)) :
     (volume.real (fullSimplex n))⁻¹ * ∫ x in fullSimplex n, coordBarycentric x a =
       1 / (n + 1 : ℝ) := by
@@ -813,6 +883,7 @@ private lemma avg_coordBarycentric (n : ℕ) (a : Fin (n + 1)) :
   simp only [pow_one, Nat.factorial_one, Nat.cast_one] at h
   rw [h, volume_real_fullSimplex, Nat.factorial_succ]; push_cast
   field_simp [Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n), show (n : ℝ) + 1 ≠ 0 by positivity]
+
 private lemma avg_coordBarycentric_mul (n : ℕ) (a b : Fin (n + 1)) :
     (volume.real (fullSimplex n))⁻¹ *
       ∫ x in fullSimplex n, coordBarycentric x a * coordBarycentric x b =
@@ -979,18 +1050,22 @@ vertex distances. -/
 def IsRegularSimplex (K : Set E) : Prop :=
   ∃ s : Affine.Simplex ℝ E (Module.finrank ℝ E), ∃ d : ℝ, 0 < d ∧ K = s.closedSimplex ∧
     ∀ i j, i ≠ j → dist (s.points i) (s.points j) = d
+
 /-- Definitional unfolding equality for `Convex.IsRegularSimplex`. -/
 theorem isRegularSimplex_def (K : Set E) :
     IsRegularSimplex K = (∃ s : Affine.Simplex ℝ E (Module.finrank ℝ E), ∃ d : ℝ,
       0 < d ∧ K = s.closedSimplex ∧ ∀ i j, i ≠ j → dist (s.points i) (s.points j) = d) := rfl
+
 /-- Definitional equivalence for `Convex.IsRegularSimplex`. -/
 @[simp, grind =] theorem isRegularSimplex_iff {K : Set E} :
     IsRegularSimplex K ↔ ∃ s : Affine.Simplex ℝ E (Module.finrank ℝ E), ∃ d : ℝ,
       0 < d ∧ K = s.closedSimplex ∧ ∀ i j, i ≠ j → dist (s.points i) (s.points j) = d := Iff.rfl
+
 /-- Every regular simplex is a simplex. -/
 theorem IsRegularSimplex.isSimplex [FiniteDimensional ℝ E] {K : Set E} (hK : IsRegularSimplex K) :
     IsSimplex K :=
   let ⟨s, _, _, h, _⟩ := hK; ⟨inferInstance, s, h⟩
+
 private lemma IsRegularSimplex.image_affineEquiv_of_dist {K : Set E} (hK : IsRegularSimplex K)
     (e : E ≃ᵃ[ℝ] E) {c : ℝ} (hc : 0 < c) (hd_e : ∀ x y, dist (e x) (e y) = c * dist x y) :
     IsRegularSimplex (e '' K) := by
@@ -1000,11 +1075,13 @@ private lemma IsRegularSimplex.image_affineEquiv_of_dist {K : Set E} (hK : IsReg
   rw [Affine.Simplex.closedSimplex_def, Affine.Simplex.closedSimplex_def,
     show (e : E → E) '' _ = e.toAffineMap '' _ from rfl, e.toAffineMap.image_convexHull,
     ← Set.range_comp]; rfl
+
 /-- Translation preserves `Convex.IsRegularSimplex`. -/
 theorem IsRegularSimplex.vadd {K : Set E} (hK : IsRegularSimplex K) (v : E) :
     IsRegularSimplex (v +ᵥ K) :=
   hK.image_affineEquiv_of_dist (AffineEquiv.constVAdd ℝ E v) one_pos fun _ _ ↦ by
     simp [dist_eq_norm]
+
 /-- Nonzero scaling preserves `Convex.IsRegularSimplex`. -/
 theorem IsRegularSimplex.smul_of_ne_zero {K : Set E} (hK : IsRegularSimplex K) {r : ℝ}
     (hr : r ≠ 0) : IsRegularSimplex (r • K) := by
@@ -1012,12 +1089,15 @@ theorem IsRegularSimplex.smul_of_ne_zero {K : Set E} (hK : IsRegularSimplex K) {
   rw [← show (e : E → E) '' K = r • K by ext y; simp [e, mem_smul_set]]
   exact hK.image_affineEquiv_of_dist e (abs_pos.mpr hr) fun _ _ ↦ by
     simp [e, dist_eq_norm, ← smul_sub, norm_smul]
+
 /-- Positive scaling preserves `Convex.IsRegularSimplex`. -/
 theorem IsRegularSimplex.smul_of_pos {K : Set E} (hK : IsRegularSimplex K) {r : ℝ} (hr : 0 < r) :
     IsRegularSimplex (r • K) := hK.smul_of_ne_zero hr.ne'
+
 /-- Negation preserves `Convex.IsRegularSimplex`. -/
 theorem IsRegularSimplex.neg {K : Set E} (hK : IsRegularSimplex K) : IsRegularSimplex (-K) := by
   simpa using hK.smul_of_ne_zero (r := (-1 : ℝ)) (by norm_num)
+
 /-- Linear isometry equivalences preserve `Convex.IsRegularSimplex`. -/
 theorem IsRegularSimplex.image_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] {K : Set E} (hK : IsRegularSimplex K) (e : E ≃ₗᵢ[ℝ] F) :
@@ -1164,15 +1244,18 @@ theorem isIsotropic_iff_isRegularSimplex_of_isSimplex {K : Set E}
   rw [isIsotropic_iff_covarianceOp_of_isCompact s.isCompact_closedSimplex]
   exact ⟨fun ⟨_, _, _, hL, hcov⟩ ↦ regular_of_isotropic_simplex s hbar hbar_sum hL hcov,
     fun hreg ↦ ⟨hvol, hbar, cov_of_regular_simplex s hbar hbar_sum hreg⟩⟩
+
 /-- Every isotropic simplex is a regular simplex. -/
 theorem isRegularSimplex_of_isSimplex_of_isIsotropic {K : Set E}
     (hK : IsSimplex K) (hiso : IsIsotropic K) : IsRegularSimplex K :=
   (isIsotropic_iff_isRegularSimplex_of_isSimplex hK hiso.1 hiso.2.1).mp hiso
+
 /-- Every centered unit-volume regular simplex is isotropic. -/
 theorem isIsotropic_of_isRegularSimplex {K : Set E}
     (hK : IsRegularSimplex K) (hvol : volume.real K = 1) (hbar : barycenter K = 0) :
     IsIsotropic K :=
   (isIsotropic_iff_isRegularSimplex_of_isSimplex hK.isSimplex hvol hbar).mpr hK
+
 /-- In every positive dimension `n`, there exists an isotropic regular simplex in `ℝⁿ`. -/
 theorem exists_isRegularSimplex_and_isIsotropic (n : ℕ) (hn : 0 < n) :
     ∃ K : Set (EuclideanSpace ℝ (Fin n)), IsRegularSimplex K ∧ IsIsotropic K := by
@@ -1195,10 +1278,12 @@ interior ((under standard Lean axioms) `Prop`). -/
 def BourgainSlicingConjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)),
     Convex ℝ K → IsCompact K → (interior K).Nonempty → isotropicConstant K ≤ C
+
 /-- Definitional unfolding equality for `Convex.BourgainSlicingConjecture`. -/
 theorem bourgainSlicingConjecture_def : BourgainSlicingConjecture =
     (∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)),
       Convex ℝ K → IsCompact K → (interior K).Nonempty → isotropicConstant K ≤ C) := rfl
+
 /-- Definitional equivalence for `Convex.BourgainSlicingConjecture`. -/
 @[simp, grind =] theorem bourgainSlicingConjecture_iff : BourgainSlicingConjecture ↔
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)),
@@ -1210,10 +1295,12 @@ centrally symmetric convex bodies $K \subseteq \mathbb{R}^n$ ((under standard Le
 def SymmetricBourgainSlicingConjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)),
     IsCenteredSymmetricConvexBody K → isotropicConstant K ≤ C
+
 /-- Definitional unfolding equality for `Convex.SymmetricBourgainSlicingConjecture`. -/
 theorem symmetricBourgainSlicingConjecture_def : SymmetricBourgainSlicingConjecture =
     (∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)),
       IsCenteredSymmetricConvexBody K → isotropicConstant K ≤ C) := rfl
+
 /-- Definitional equivalence for `Convex.SymmetricBourgainSlicingConjecture`. -/
 @[simp, grind =] theorem symmetricBourgainSlicingConjecture_iff :
     SymmetricBourgainSlicingConjecture ↔
@@ -1266,6 +1353,7 @@ private lemma closedSimplex_Icc {a b : ℝ} (hab : a < b) :
     exact ⟨fun ⟨_, h⟩ ↦ by split_ifs at h <;> simp [← h], fun h ↦ h.elim
       (fun ha ↦ ⟨Fin.cast hr.symm 0, by simp [ha]⟩) (fun hb ↦ ⟨Fin.cast hr.symm 1, by simp [hb]⟩)⟩,
     convexHull_pair, segment_eq_Icc hab.le]
+
 private lemma sum_Icc_points {a b : ℝ} (s : Affine.Simplex ℝ ℝ (Module.finrank ℝ ℝ))
     (h0 : s.points ⟨0, by simp⟩ = a) (h1 : s.points ⟨1, by simp⟩ = b) (f : ℝ → ℝ) :
     ∑ i, f (s.points i) = f a + f b := by
@@ -1278,6 +1366,7 @@ theorem barycenter_Icc {a b : ℝ} (hab : a < b) : barycenter (Icc a b) = (a + b
   obtain ⟨s, hs, h0, h1⟩ := closedSimplex_Icc hab
   rw [hs, barycenter_closedSimplex, sum_Icc_points s h0 h1 (fun x ↦ x), Module.finrank_self]
   norm_num; ring
+
 /-- The covariance operator of `[a, b] ⊂ ℝ` is `((b - a) ^ 2 / 12) • LinearMap.id`. -/
 theorem covarianceOp_Icc {a b : ℝ} (hab : a < b) :
     covarianceOp (Icc a b) = ((b - a) ^ 2 / 12) • LinearMap.id := by
@@ -1286,6 +1375,7 @@ theorem covarianceOp_Icc {a b : ℝ} (hab : a < b) :
     sum_Icc_points s h0 h1 (fun x ↦ ⟪x - (a + b) / 2, u⟫ • (x - (a + b) / 2)), Module.finrank_self]
   simp only [LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul, RCLike.inner_apply,
     conj_trivial]; ring
+
 /-- Every nontrivial closed interval `[a, b] ⊂ ℝ` has isotropic constant `1 / √12`. -/
 theorem isotropicConstant_Icc {a b : ℝ} (hab : a < b) :
     isotropicConstant (Icc a b) = 1 / Real.sqrt 12 := by
@@ -1294,10 +1384,12 @@ theorem isotropicConstant_Icc {a b : ℝ} (hab : a < b) :
   simp only [Nat.cast_one, mul_one, div_one, pow_one, Real.rpow_one]
   rw [← Real.sqrt_eq_rpow, Real.sqrt_div (sq_nonneg _), Real.sqrt_sq (sub_nonneg.mpr hab.le)]
   field_simp [(sub_pos.mpr hab).ne', (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 12)).ne']
+
 /-- Squared isotropic constant of a nontrivial closed interval `[a, b] ⊂ ℝ`. -/
 theorem isotropicConstant_Icc_sq {a b : ℝ} (hab : a < b) :
     (isotropicConstant (Icc a b)) ^ 2 = 1 / 12 := by
   rw [isotropicConstant_Icc hab, div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+
 /-- Every nontrivial closed interval `[a, b] ⊂ ℝ` is a regular 1-simplex. -/
 theorem isRegularSimplex_Icc {a b : ℝ} (hab : a < b) : IsRegularSimplex (Icc a b) := by
   obtain ⟨s, hs, h0, h1⟩ := closedSimplex_Icc hab
@@ -1311,6 +1403,7 @@ theorem isRegularSimplex_Icc {a b : ℝ} (hab : a < b) : IsRegularSimplex (Icc a
   · rw [show i = ⟨1, by omega⟩ from Fin.ext hi, show j = ⟨0, by omega⟩ from Fin.ext hj, h0, h1,
       Real.dist_eq, abs_of_pos (sub_pos.mpr hab)]
   · exact (hij (Fin.ext (by omega))).elim
+
 /-- Positive witness: `[-1/2, 1/2] ⊂ ℝ` is isotropic (with `L = 1 / √12`). -/
 theorem isIsotropic_Icc_neg_half_half : IsIsotropic (Icc (-1 / 2 : ℝ) (1 / 2)) := by
   have hab : (-1 / 2 : ℝ) < 1 / 2 := by norm_num
@@ -1318,16 +1411,20 @@ theorem isIsotropic_Icc_neg_half_half : IsIsotropic (Icc (-1 / 2 : ℝ) (1 / 2))
   exact ⟨by rw [Real.volume_real_Icc_of_le hab.le]; norm_num, by rw [barycenter_Icc hab]; norm_num,
     1 / Real.sqrt 12, by positivity,
     by rw [covarianceOp_Icc hab, div_pow, one_pow, Real.sq_sqrt (by norm_num)]; norm_num⟩
+
 /-- Negative witness: `[0, 1] ⊂ ℝ` is not isotropic (barycenter is `1/2 ≠ 0`). -/
 theorem not_isIsotropic_Icc_zero_one : ¬ IsIsotropic (Icc (0 : ℝ) 1) := fun h ↦ by
   have hb := h.2.1; rw [barycenter_Icc (zero_lt_one' ℝ)] at hb; norm_num at hb
+
 /-- Negative witness: `[-1, 1] ⊂ ℝ` is not isotropic (`volume.real = 2 ≠ 1`). -/
 theorem not_isIsotropic_Icc_neg_one_one : ¬ IsIsotropic (Icc (-1 : ℝ) 1) := fun h ↦ by
   have hv := h.1; rw [Real.volume_real_Icc_of_le (by norm_num)] at hv; norm_num at hv
+
 /-- Negative witness: the empty set is not a regular simplex. -/
 theorem not_isRegularSimplex_empty {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     ¬ IsRegularSimplex (∅ : Set E) :=
   fun ⟨s, _, _, h, _⟩ ↦ let ⟨_, hx⟩ := h ▸ s.closedSimplex_nonempty; hx
+
 /-- Negative witness: `TauCeti.fullSimplex 2` is not a regular simplex (edges `1, 1, √2`). -/
 theorem not_isRegularSimplex_fullSimplex_two : ¬ IsRegularSimplex (TauCeti.fullSimplex 2) := by
   rintro ⟨s, d, _, hs, hdist⟩

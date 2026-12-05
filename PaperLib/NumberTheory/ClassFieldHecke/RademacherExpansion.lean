@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Rademacher Expansion for `1 / Δ` and Shared Fourier–Laplace Bessel Integrals
+# Shared Fourier–Laplace Bessel Integrals and Holomorphic `1 / Δ` Antiderivative
 
 This module proves:
 1. The master Fourier–Laplace inversion integral
@@ -28,10 +28,10 @@ This module proves:
    `PaperLib.NumberTheory.ClassFieldHecke.PeterssonPoincare`):
    - `integral_exp_add_inv_div_one_add_mul_I_pow`
    - `integral_exp_sub_inv_div_one_add_mul_I_pow`
-3. Rademacher's convergent Kloosterman–Bessel expansion for the Fourier coefficients `a(n)`
-   (`n ≥ 1`) of `1 / Δ(q) = q⁻¹ + ∑_{n ≥ 0} a(n) qⁿ`, via an explicit `q`-series antiderivative
-   on `ℍ`, Ford-circle telescoping over `CircleMethod.kloostermanCirclePairsNat N`, weight-12
-   `SL₂(ℤ)` modularity of `Δ`, and `O(N⁻¹²)` tail bounds.
+3. The holomorphic `q`-expansion of `1 / Δ` on `ℍ` (`invDeltaCoeffTaylor`,
+   `powerSeries_mul_invDeltaCoeffTaylor_eq_one`, `hasSum_invDeltaRem`) and an explicit
+   antiderivative `rademacherAntideriv` of `Δ(z)⁻¹ e^{-2π i n z}` on `ℍ` satisfying
+   `rademacherAntideriv_add_one` and `hasDerivAt_rademacherAntideriv`.
 -/
 
 public section

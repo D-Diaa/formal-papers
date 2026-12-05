@@ -89,6 +89,7 @@ theorem cartanThreeForm_apply (B : LinearMap.BilinForm R L) (hB : B.lieInvariant
     (hBs : B.IsSymm) (v : Fin 3 → L) :
     B.cartanThreeForm hB hBs v = (TrivialLieModule.equiv R L R).symm (B ⁅v 0, v 1⁆ (v 2)) := by
   apply (TrivialLieModule.equiv R L R).injective; simp
+
 /-- Contracting `B.cartanThreeForm hB hBs` with $x \in L$ gives minus the Chevalley–Eilenberg
 $1$-coboundary of $B(x, -)$. -/
 theorem curryLeft_cartanThreeForm (B : LinearMap.BilinForm R L) (hB : B.lieInvariant L)
@@ -134,6 +135,7 @@ theorem chevalleyEilenberg_d_cartanThreeForm (B : LinearMap.BilinForm R L) (hB :
     (hB : B.lieInvariant L) (hBs : B.IsSymm) [IsLieAbelian L] :
     B.cartanThreeForm hB hBs = 0 := by
   ext v; apply (TrivialLieModule.equiv R L R).injective; simp [trivial_lie_zero]
+
 /-- When $B$ is right-separating, $\Phi_B = 0$ if and only if $L$ is abelian. -/
 theorem cartanThreeForm_eq_zero_iff_isLieAbelian (B : LinearMap.BilinForm R L)
     (hB : B.lieInvariant L) (hBs : B.IsSymm) (hsep : B.SeparatingRight) :
@@ -272,17 +274,20 @@ def altBilinSkewSubalgebra (B : LinearMap.BilinForm R L) (hBs : B.IsSymm) :
 theorem altBilinSkewSubalgebra_le_bilinSkewSubalgebra (B : LinearMap.BilinForm R L)
     (hBs : B.IsSymm) : altBilinSkewSubalgebra B hBs ≤ bilinSkewSubalgebra B :=
   fun _ hD ↦ hD.isBilinSkew hBs
+
 /-- Equality $\mathrm{Der}_R^{\mathrm{alt}}(L, B) = \mathrm{Der}_R(L, B)$ when $R$ has no
 $2$-torsion. -/
 theorem altBilinSkewSubalgebra_eq_bilinSkewSubalgebra (B : LinearMap.BilinForm R L)
     (hBs : B.IsSymm) (h2 : ∀ r : R, 2 • r = 0 → r = 0) :
     altBilinSkewSubalgebra B hBs = bilinSkewSubalgebra B := by
   ext D; exact isAltBilinSkew_iff_isBilinSkew hBs h2
+
 /-- Every inner derivation $\mathrm{ad}(z)$ lies in $\mathrm{Der}_R^{\mathrm{alt}}(L, B)$ when $B$
 is symmetric and Lie-invariant. -/
 theorem ad_mem_altBilinSkewSubalgebra {B : LinearMap.BilinForm R L} (hB : B.lieInvariant L)
     (hBs : B.IsSymm) (z : L) : LieDerivation.ad R L z ∈ altBilinSkewSubalgebra B hBs :=
   isAltBilinSkew_ad hB hBs z
+
 /-- Ideal stability $[D, \mathrm{ad}(z)] \in \mathrm{Der}_R^{\mathrm{alt}}(L, B)$ for arbitrary
 $D \in \mathrm{Der}_R(L)$. -/
 theorem ad_lie_mem_altBilinSkewSubalgebra {B : LinearMap.BilinForm R L} (hB : B.lieInvariant L)
@@ -307,6 +312,7 @@ def planeDotForm (R : Type*) [CommRing R] : LinearMap.BilinForm R (R × R) :=
 /-- Symmetry of `planeDotForm R`. -/
 theorem isSymm_planeDotForm (R : Type*) [CommRing R] : (planeDotForm R).IsSymm where
   eq x y := by simp only [planeDotForm_apply]; ring
+
 /-- Lie-invariance of `planeDotForm R` on the abelian Lie algebra $R \times R$. -/
 theorem lieInvariant_planeDotForm (R : Type*) [CommRing R] :
     (planeDotForm R).lieInvariant (R × R) := by
@@ -314,6 +320,7 @@ theorem lieInvariant_planeDotForm (R : Type*) [CommRing R] :
   have hxy : (⁅x, y⁆ : R × R) = 0 := by ext <;> simp [Ring.lie_def, mul_comm]
   have hxz : (⁅x, z⁆ : R × R) = 0 := by ext <;> simp [Ring.lie_def, mul_comm]
   simp [hxy, hxz]
+
 /-- Left-separability of `planeDotForm R` over any commutative ring $R$. -/
 theorem separatingLeft_planeDotForm (R : Type*) [CommRing R] :
     (planeDotForm R).SeparatingLeft :=
@@ -331,11 +338,13 @@ def planeRotation (R : Type*) [CommRing R] : LieDerivation R (R × R) (R × R) w
 theorem isAltBilinSkew_planeRotation (R : Type*) [CommRing R] :
     (planeRotation R).IsAltBilinSkew (planeDotForm R) := by
   intro x; simp only [planeRotation_apply, planeDotForm_apply]; ring
+
 /-- Over any nontrivial commutative ring $R$, `planeRotation R` is nonzero. -/
 theorem planeRotation_ne_zero (R : Type*) [CommRing R] [Nontrivial R] :
     planeRotation R ≠ 0 := by
   intro h
   have hv := congrArg (fun D : LieDerivation R (R × R) (R × R) ↦ (D (1, 0)).2) h; simp at hv
+
 /-- Identity linear map on the abelian Lie algebra $R \times R$ as a Lie derivation. -/
 def planeIdDerivation (R : Type*) [CommRing R] : LieDerivation R (R × R) (R × R) where
   toLinearMap := LinearMap.id
@@ -383,6 +392,7 @@ variable (δ : H →ₗ⁅R⁆
   LieDerivation.altBilinSkewSubalgebra Φ.1 (TauCeti.LieModule.mem_invariantForms_iff.mp Φ.2).2)
 
 private lemma hΦ_inv : Φ.1.lieInvariant L := (TauCeti.LieModule.mem_invariantForms_iff.mp Φ.2).1
+
 private lemma hΦ_symm : Φ.1.IsSymm := (TauCeti.LieModule.mem_invariantForms_iff.mp Φ.2).2
 
 /-- Alternating $H^*$-valued bilinear pairing $\omega_\delta(x, y)(h) = \Phi(\delta(h)(x), y)$. -/
@@ -396,58 +406,87 @@ def derivCocycle (x y : L) : Module.Dual R H :=
 /-- Equivalence of `DoubleExtension Φ δ` with `Module.Dual R H × L × H`. -/
 @[expose] def toProdEquiv : DoubleExtension Φ δ ≃ Module.Dual R H × L × H :=
   ⟨fun u ↦ (u.dual, u.mid, u.act), fun p ↦ ⟨p.1, p.2.1, p.2.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 /-- Additive commutative group structure on `DoubleExtension Φ δ`. -/
 instance instAddCommGroup : AddCommGroup (DoubleExtension Φ δ) := (toProdEquiv Φ δ).addCommGroup
+
 /-- $R$-module structure on `DoubleExtension Φ δ`. -/
 instance instModule : Module R (DoubleExtension Φ δ) :=
   { toProdEquiv Φ δ with map_add' _ _ := rfl :
       DoubleExtension Φ δ ≃+ Module.Dual R H × L × H }.module R
+
 /-- Linear equivalence between `DoubleExtension Φ δ` and `Module.Dual R H × L × H`. -/
 @[expose] def toProdLinearEquiv : DoubleExtension Φ δ ≃ₗ[R] Module.Dual R H × L × H :=
   { __ := toProdEquiv Φ δ, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+
 @[simp] theorem toProdLinearEquiv_apply (u : DoubleExtension Φ δ) :
     toProdLinearEquiv Φ δ u = (u.dual, u.mid, u.act) := rfl
+
 @[simp] theorem toProdLinearEquiv_symm_apply (p : Module.Dual R H × L × H) :
     (toProdLinearEquiv Φ δ).symm p = ⟨p.1, p.2.1, p.2.2⟩ := rfl
+
 /-- The Medina–Revoy Lie bracket on $H^* \oplus L \oplus H$. -/
 instance instBracket : Bracket (DoubleExtension Φ δ) (DoubleExtension Φ δ) :=
   ⟨fun u v ↦ ⟨⁅u.act, v.dual⁆ - ⁅v.act, u.dual⁆ + derivCocycle Φ δ u.mid v.mid,
     ⁅u.mid, v.mid⁆ + (δ u.act).1 v.mid - (δ v.act).1 u.mid, ⁅u.act, v.act⁆⟩⟩
 
 @[simp] theorem zero_dual : (0 : DoubleExtension Φ δ).dual = 0 := rfl
+
 @[simp] theorem zero_mid : (0 : DoubleExtension Φ δ).mid = 0 := rfl
+
 @[simp] theorem zero_act : (0 : DoubleExtension Φ δ).act = 0 := rfl
+
 @[simp] theorem add_dual (u v : DoubleExtension Φ δ) : (u + v).dual = u.dual + v.dual := rfl
+
 @[simp] theorem add_mid (u v : DoubleExtension Φ δ) : (u + v).mid = u.mid + v.mid := rfl
+
 @[simp] theorem add_act (u v : DoubleExtension Φ δ) : (u + v).act = u.act + v.act := rfl
+
 @[simp] theorem neg_dual (u : DoubleExtension Φ δ) : (-u).dual = -u.dual := rfl
+
 @[simp] theorem neg_mid (u : DoubleExtension Φ δ) : (-u).mid = -u.mid := rfl
+
 @[simp] theorem neg_act (u : DoubleExtension Φ δ) : (-u).act = -u.act := rfl
+
 @[simp] theorem sub_dual (u v : DoubleExtension Φ δ) : (u - v).dual = u.dual - v.dual := rfl
+
 @[simp] theorem sub_mid (u v : DoubleExtension Φ δ) : (u - v).mid = u.mid - v.mid := rfl
+
 @[simp] theorem sub_act (u v : DoubleExtension Φ δ) : (u - v).act = u.act - v.act := rfl
+
 @[simp] theorem smul_dual (r : R) (u : DoubleExtension Φ δ) : (r • u).dual = r • u.dual := rfl
+
 @[simp] theorem smul_mid (r : R) (u : DoubleExtension Φ δ) : (r • u).mid = r • u.mid := rfl
+
 @[simp] theorem smul_act (r : R) (u : DoubleExtension Φ δ) : (r • u).act = r • u.act := rfl
 
 @[simp, grind =] theorem lie_dual (u v : DoubleExtension Φ δ) :
     ⁅u, v⁆.dual = ⁅u.act, v.dual⁆ - ⁅v.act, u.dual⁆ + derivCocycle Φ δ u.mid v.mid := by rfl
+
 @[simp, grind =] theorem lie_mid (u v : DoubleExtension Φ δ) :
     ⁅u, v⁆.mid = ⁅u.mid, v.mid⁆ + (δ u.act).1 v.mid - (δ v.act).1 u.mid := by rfl
+
 @[simp, grind =] theorem lie_act (u v : DoubleExtension Φ δ) : ⁅u, v⁆.act = ⁅u.act, v.act⁆ := by rfl
+
 private lemma derivCocycle_add_left (x₁ x₂ y : L) :
     derivCocycle Φ δ (x₁ + x₂) y = derivCocycle Φ δ x₁ y + derivCocycle Φ δ x₂ y := by ext h; simp
+
 private lemma derivCocycle_add_right (x y₁ y₂ : L) :
     derivCocycle Φ δ x (y₁ + y₂) = derivCocycle Φ δ x y₁ + derivCocycle Φ δ x y₂ := by ext h; simp
+
 private lemma derivCocycle_sub_left (x₁ x₂ y : L) :
     derivCocycle Φ δ (x₁ - x₂) y = derivCocycle Φ δ x₁ y - derivCocycle Φ δ x₂ y := by ext h; simp
+
 private lemma derivCocycle_sub_right (x y₁ y₂ : L) :
     derivCocycle Φ δ x (y₁ - y₂) = derivCocycle Φ δ x y₁ - derivCocycle Φ δ x y₂ := by ext h; simp
+
 private lemma derivCocycle_neg_right (x y : L) :
     derivCocycle Φ δ x (-y) = -derivCocycle Φ δ x y := by ext h; simp
+
 /-- Alternation $\omega_\delta(x, x) = 0$. -/
 @[simp] theorem derivCocycle_self (x : L) : derivCocycle Φ δ x x = 0 := by
   ext h; exact (LieDerivation.mem_altBilinSkewSubalgebra.mp (δ h).2) x
+
 /-- Skew-symmetry $\omega_\delta(y, x) = -\omega_\delta(x, y)$. -/
 theorem derivCocycle_swap (x y : L) : derivCocycle Φ δ y x = -derivCocycle Φ δ x y := by
   ext h; simp only [derivCocycle_apply, LinearMap.neg_apply]
@@ -558,6 +597,7 @@ def bilinForm : LinearMap.BilinForm R (DoubleExtension Φ δ) where
 /-- Symmetry of $\widetilde{B}$ on `DoubleExtension Φ δ`. -/
 theorem isSymm_bilinForm : (bilinForm Φ δ).IsSymm where
   eq u v := by simp only [bilinForm_apply, (hΦ_symm Φ).eq u.mid v.mid]; abel
+
 /-- Lie-invariance of $\widetilde{B}$ on `DoubleExtension Φ δ`. -/
 theorem lieInvariant_bilinForm : (bilinForm Φ δ).lieInvariant (DoubleExtension Φ δ) := by
   intro u v w
@@ -594,10 +634,12 @@ def dualIdeal : LieIdeal R (DoubleExtension Φ δ) where
 instance instIsLieAbelianDualIdeal : IsLieAbelian (dualIdeal Φ δ) where
   trivial u v := by
     ext : 1; have hu := u.2; have hv := v.2; ext : 1 <;> simp [hu.1, hu.2, hv.1, hv.2]
+
 /-- Total isotropy of `dualIdeal Φ δ` with respect to $\widetilde{B}$. -/
 theorem bilinForm_eq_zero_of_mem_dualIdeal {u v : DoubleExtension Φ δ}
     (hu : u ∈ dualIdeal Φ δ) (hv : v ∈ dualIdeal Φ δ) :
     bilinForm Φ δ u v = 0 := by simp [hu.1, hu.2, hv.1, hv.2]
+
 /-- The Lie ideal $H^* \oplus L \oplus \{0\}$ of elements with vanishing $H$-component. -/
 def dualMidIdeal : LieIdeal R (DoubleExtension Φ δ) where
   carrier := {u | u.act = 0}
@@ -611,6 +653,7 @@ def dualMidIdeal : LieIdeal R (DoubleExtension Φ δ) where
 
 /-- Containment $H^* \oplus \{0\} \oplus \{0\} \le H^* \oplus L \oplus \{0\}$. -/
 theorem dualIdeal_le_dualMidIdeal : dualIdeal Φ δ ≤ dualMidIdeal Φ δ := fun _ hu ↦ hu.2
+
 /-- The $\widetilde{B}$-orthogonal complement of `dualIdeal Φ δ` contains `dualMidIdeal Φ δ`
 ($H^* \oplus L \oplus \{0\}$). -/
 theorem dualMidIdeal_le_orthogonal_dualIdeal :
@@ -630,12 +673,14 @@ def projSemiDirect :
 
 @[simp] theorem projSemiDirect_left (u : DoubleExtension Φ δ) :
     (projSemiDirect Φ δ u).left = u.mid := by rfl
+
 @[simp] theorem projSemiDirect_right (u : DoubleExtension Φ δ) :
     (projSemiDirect Φ δ u).right = u.act := by rfl
 
 /-- Surjectivity of `projSemiDirect Φ δ` onto $L \rtimes_\delta H$. -/
 theorem projSemiDirect_surjective : Function.Surjective (projSemiDirect Φ δ) :=
   fun z ↦ ⟨⟨0, z.left, z.right⟩, by ext <;> rfl⟩
+
 /-- The kernel of `projSemiDirect Φ δ` equals the abelian ideal `dualIdeal Φ δ`. -/
 @[simp] theorem ker_projSemiDirect : (projSemiDirect Φ δ).ker = dualIdeal Φ δ := by
   ext u; simp [LieHom.mem_ker, LieAlgebra.SemiDirectSum.ext_iff]
@@ -655,21 +700,25 @@ theorem separatingRight_bilinForm (hL : Φ.1.SeparatingLeft)
     (hH : Function.Injective (Module.Dual.eval R H)) : (bilinForm Φ δ).SeparatingRight :=
   fun v hv ↦ separatingLeft_bilinForm Φ δ hL hH v fun u ↦
     ((isSymm_bilinForm Φ δ).eq v u).trans (hv u)
+
 /-- Nondegeneracy of $\widetilde{B}$ when $\Phi$ is left-separating and
 $\mathrm{eval} \colon H \to (H^*)^*$ is injective. -/
 theorem nondegenerate_bilinForm_of_eval_injective (hL : Φ.1.SeparatingLeft)
     (hH : Function.Injective (Module.Dual.eval R H)) : (bilinForm Φ δ).Nondegenerate :=
   ⟨separatingLeft_bilinForm Φ δ hL hH, separatingRight_bilinForm Φ δ hL hH⟩
+
 /-- Left-separability of $\widetilde{B}$ when $H$ is projective over $R$ and $\Phi$ is
 left-separating. -/
 theorem separatingLeft_bilinForm_of_projective [Module.Projective R H]
     (hL : Φ.1.SeparatingLeft) : (bilinForm Φ δ).SeparatingLeft :=
   separatingLeft_bilinForm Φ δ hL (Module.eval_apply_injective R)
+
 /-- Right-separability of $\widetilde{B}$ when $H$ is projective over $R$ and $\Phi$ is
 left-separating. -/
 theorem separatingRight_bilinForm_of_projective [Module.Projective R H]
     (hL : Φ.1.SeparatingLeft) : (bilinForm Φ δ).SeparatingRight :=
   separatingRight_bilinForm Φ δ hL (Module.eval_apply_injective R)
+
 /-- Nondegeneracy of $\widetilde{B}$ when $H$ is projective over $R$ (in particular over any field)
 and $\Phi$ is left-separating on $L$. -/
 theorem nondegenerate_bilinForm [Module.Projective R H] (hL : Φ.1.SeparatingLeft) :
@@ -698,6 +747,7 @@ scoped instance instLieRingZero : LieRing (TrivialLieModule R PUnit.{1} M) :=
 /-- `TrivialLieModule R PUnit.{1} M` is an abelian Lie ring. -/
 scoped instance instIsLieAbelianZero : IsLieAbelian (TrivialLieModule R PUnit.{1} M) :=
   ⟨fun _ _ ↦ rfl⟩
+
 /-- `TrivialLieModule R PUnit.{1} M` is an abelian $R$-Lie algebra. -/
 scoped instance instLieAlgebraZero : LieAlgebra R (TrivialLieModule R PUnit.{1} M) where
   lie_smul r _ _ := (smul_zero r).symm
@@ -773,13 +823,16 @@ variable {R H : Type*} [CommRing R] [LieRing H] [LieAlgebra R H]
 
 @[simp] theorem semiDirectLieEquiv_apply_right (u : Cotangent R H) :
     (semiDirectLieEquiv u).right = u.act := rfl
+
 @[simp] theorem equiv_semiDirectLieEquiv_apply_left (u : Cotangent R H) :
     (TrivialLieModule.equiv R PUnit.{1} (Module.Dual R H)) (semiDirectLieEquiv u).left = u.dual :=
   LinearEquiv.apply_symm_apply _ u.dual
+
 @[simp] theorem semiDirectLieEquiv_symm_dual
     (z : TrivialLieModule R PUnit.{1} (Module.Dual R H) ⋊⁅coadjointDerivation R H⁆ H) :
     (semiDirectLieEquiv.symm z).dual =
       (TrivialLieModule.equiv R PUnit.{1} (Module.Dual R H)) z.left := rfl
+
 @[simp] theorem semiDirectLieEquiv_symm_act
     (z : TrivialLieModule R PUnit.{1} (Module.Dual R H) ⋊⁅coadjointDerivation R H⁆ H) :
     (semiDirectLieEquiv.symm z).act = z.right := rfl
@@ -787,17 +840,21 @@ variable {R H : Type*} [CommRing R] [LieRing H] [LieAlgebra R H]
 variable (R H) in
 /-- The canonical neutral symmetric invariant bilinear form on `Cotangent R H`. -/
 abbrev bilinForm : LinearMap.BilinForm R (Cotangent R H) := DoubleExtension.bilinForm _ _
+
 /-- Explicit pairing formula $\alpha(k) + \beta(h)$ on `Cotangent R H`. -/
 theorem bilinForm_apply (u v : Cotangent R H) :
     bilinForm R H u v = u.dual v.act + v.dual u.act := by simp [bilinForm]
+
 /-- Left-separability of `Cotangent.bilinForm R H` when `Module.Dual.eval R H` is injective. -/
 theorem separatingLeft_bilinForm (hH : Function.Injective (Module.Dual.eval R H)) :
     (bilinForm R H).SeparatingLeft :=
   DoubleExtension.separatingLeft_bilinForm _ _ (fun x _ ↦ Subsingleton.elim x 0) hH
+
 /-- Right-separability of `Cotangent.bilinForm R H` when `Module.Dual.eval R H` is injective. -/
 theorem separatingRight_bilinForm (hH : Function.Injective (Module.Dual.eval R H)) :
     (bilinForm R H).SeparatingRight :=
   DoubleExtension.separatingRight_bilinForm _ _ (fun x _ ↦ Subsingleton.elim x 0) hH
+
 /-- Nondegeneracy of `Cotangent.bilinForm R H` when $H$ is a projective $R$-module. -/
 theorem nondegenerate_bilinForm [Module.Projective R H] : (bilinForm R H).Nondegenerate :=
   DoubleExtension.nondegenerate_bilinForm _ _ (fun x _ ↦ Subsingleton.elim x 0)
@@ -852,17 +909,21 @@ abbrev bilinForm : LinearMap.BilinForm R (Diamond R) :=
 
 /-- Symmetry of `Diamond.bilinForm R`. -/
 theorem isSymm_bilinForm : (bilinForm R).IsSymm := DoubleExtension.isSymm_bilinForm _ _
+
 /-- Lie-invariance of `Diamond.bilinForm R`. -/
 theorem lieInvariant_bilinForm : (bilinForm R).lieInvariant (Diamond R) :=
   DoubleExtension.lieInvariant_bilinForm _ _
+
 /-- Left-separability of `Diamond.bilinForm R` over any commutative ring $R$. -/
 theorem separatingLeft_bilinForm : (bilinForm R).SeparatingLeft :=
   DoubleExtension.separatingLeft_bilinForm_of_projective _ _
     (LieDerivation.separatingLeft_planeDotForm R)
+
 /-- Right-separability of `Diamond.bilinForm R` over any commutative ring $R$. -/
 theorem separatingRight_bilinForm : (bilinForm R).SeparatingRight :=
   DoubleExtension.separatingRight_bilinForm_of_projective _ _
     (LieDerivation.separatingLeft_planeDotForm R)
+
 /-- Nondegeneracy of `Diamond.bilinForm R` over any commutative ring $R$. -/
 theorem nondegenerate_bilinForm : (bilinForm R).Nondegenerate :=
   DoubleExtension.nondegenerate_bilinForm _ _ (LieDerivation.separatingLeft_planeDotForm R)
@@ -886,6 +947,7 @@ theorem dualIdeal_le_center :
 /-- `centralGen R` belongs to the center of `Diamond R`. -/
 theorem centralGen_mem_center : centralGen R ∈ LieAlgebra.center R (Diamond R) :=
   dualIdeal_le_center R ((DoubleExtension.mem_dualIdeal_iff _ _).mpr ⟨rfl, rfl⟩)
+
 /-- First derived ideal containment $[\mathfrak{d}_4(R), \mathfrak{d}_4(R)] \le R^* \oplus R^2$. -/
 theorem derivedSeries_one_le_dualMidIdeal :
     LieAlgebra.derivedSeries R (Diamond R) 1 ≤
@@ -917,10 +979,13 @@ theorem derivedSeries_three_eq_bot : LieAlgebra.derivedSeries R (Diamond R) 3 = 
 /-- The diamond Lie algebra `Diamond R` is solvable over every commutative ring $R$. -/
 instance instIsSolvable : LieAlgebra.IsSolvable (Diamond R) :=
   LieAlgebra.IsSolvable.mk (derivedSeries_three_eq_bot R)
+
 /-- First plane basis element $(0, (1, 0), 0)$ in `Diamond R`. -/
 def e₁ : Diamond R := ⟨0, (1, 0), 0⟩
+
 /-- Second plane basis element $(0, (0, 1), 0)$ in `Diamond R`. -/
 def e₂ : Diamond R := ⟨0, (0, 1), 0⟩
+
 /-- In `Diamond R`, the bracket $[e_1, e_2]$ equals `centralGen R`. -/
 @[simp] theorem lie_e₁_e₂ : ⁅e₁ R, e₂ R⁆ = centralGen R := by
   ext : 1
@@ -937,10 +1002,12 @@ variable (R : Type*) [CommRing R] [Nontrivial R]
 /-- Over a nontrivial commutative ring $R$, `centralGen R` is nonzero. -/
 theorem centralGen_ne_zero : centralGen R ≠ 0 := by
   intro h; have hv := congrArg (fun u : Diamond R ↦ u.dual 1) h; simp [centralGen] at hv
+
 /-- Over a nontrivial commutative ring $R$, the center of `Diamond R` is nontrivial (`≠ ⊥`). -/
 theorem center_ne_bot : LieAlgebra.center R (Diamond R) ≠ ⊥ := by
   intro h; have hm := centralGen_mem_center R; rw [h, LieSubmodule.mem_bot] at hm
   exact centralGen_ne_zero R hm
+
 /-- Over a nontrivial commutative ring $R$, `Diamond R` is non-abelian. -/
 theorem not_isLieAbelian : ¬ IsLieAbelian (Diamond R) := by
   intro _; have h0 : ⁅e₁ R, e₂ R⁆ = 0 := trivial_lie_zero _ _ _ _

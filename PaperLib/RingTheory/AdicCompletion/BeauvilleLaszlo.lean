@@ -173,12 +173,14 @@ noncomputable def beauvilleLaszloLocalizedEquiv :
     (@IsLocalizedModule.isBaseChange R _ (.powers r) (Localization.Away r) _ _ _ _ _ _ _ _ _ _ _
       (LinearMap.fst R M₁ M₂ ∘ₗ (LinearMap.ker (f.coprod (-g))).subtype)
       (isLocalizedModule_beauvilleLaszloFst (r := r) f g)).equiv
+
 /-- Definitional unfolding of `LinearMap.beauvilleLaszloLocalizedEquiv`. -/
 theorem beauvilleLaszloLocalizedEquiv_def : beauvilleLaszloLocalizedEquiv (r := r) f g =
     (LocalizedModule.equivTensorProduct (.powers r) (LinearMap.ker (f.coprod (-g)))).trans
       (@IsLocalizedModule.isBaseChange R _ (.powers r) (Localization.Away r) _ _ _ _ _ _ _ _ _ _ _
         (LinearMap.fst R M₁ M₂ ∘ₗ (LinearMap.ker (f.coprod (-g))).subtype)
         (isLocalizedModule_beauvilleLaszloFst (r := r) f g)).equiv := by rfl
+
 /-- Evaluation of `beauvilleLaszloLocalizedEquiv` on a unit-denominator fraction `mk k 1`. -/
 @[simp, grind =] theorem beauvilleLaszloLocalizedEquiv_mk_one
     (k : LinearMap.ker (f.coprod (-g))) :
@@ -187,6 +189,7 @@ theorem beauvilleLaszloLocalizedEquiv_def : beauvilleLaszloLocalizedEquiv (r := 
   rw [beauvilleLaszloLocalizedEquiv_def, LinearEquiv.trans_apply,
     LocalizedModule.equivTensorProduct_apply_mk, Localization.mk_one, IsBaseChange.equiv_tmul,
     one_smul]; rfl
+
 /-- Evaluation of `beauvilleLaszloLocalizedEquiv` on `LocalizedModule.mkLinearMap`. -/
 @[grind =] theorem beauvilleLaszloLocalizedEquiv_mkLinearMap
     (k : LinearMap.ker (f.coprod (-g))) : beauvilleLaszloLocalizedEquiv (r := r) f g
@@ -195,6 +198,7 @@ theorem beauvilleLaszloLocalizedEquiv_def : beauvilleLaszloLocalizedEquiv (r := 
   rw [beauvilleLaszloLocalizedEquiv_def, LinearEquiv.trans_apply, LocalizedModule.mkLinearMap_apply,
     LocalizedModule.equivTensorProduct_apply_mk, Localization.mk_one, IsBaseChange.equiv_tmul,
     one_smul]; rfl
+
 /-- Inverse of `beauvilleLaszloLocalizedEquiv` on the first coordinate `k.val.1`. -/
 @[simp, grind =] theorem beauvilleLaszloLocalizedEquiv_symm_fst
     (k : LinearMap.ker (f.coprod (-g))) :
@@ -341,17 +345,20 @@ noncomputable def beauvilleLaszloModPowEquiv
   LinearEquiv.ofBijective (((LinearMap.snd R M₁ M₂ ∘ₗ
     Submodule.subtype blKer(R, f, g)).reduceModIdeal (Ideal.span {r} ^ n)).restrictScalars R)
     (beauvilleLaszlo_reduceModIdeal_snd_bijective f g hf n)
+
 /-- Definitional unfolding of `LinearMap.beauvilleLaszloModPowEquiv`. -/
 theorem beauvilleLaszloModPowEquiv_def
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (n : ℕ) :
     (beauvilleLaszloModPowEquiv f g hf n).toLinearMap =
       ((LinearMap.snd R M₁ M₂ ∘ₗ Submodule.subtype blKer(R, f, g)).reduceModIdeal
         (Ideal.span {r} ^ n)).restrictScalars R := by rfl
+
 /-- `beauvilleLaszloModPowEquiv` sends the residue class of `k` to that of `k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloModPowEquiv_mk
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (n : ℕ) (k : blKer(R, f, g)) :
     beauvilleLaszloModPowEquiv f g hf n (Submodule.Quotient.mk k) =
       Submodule.Quotient.mk k.val.2 := by rfl
+
 /-- Inverse of `beauvilleLaszloModPowEquiv` on the residue class of `k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloModPowEquiv_symm_mk
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (n : ℕ) (k : blKer(R, f, g)) :
@@ -386,22 +393,26 @@ noncomputable def beauvilleLaszloCompletionEquiv
   LinearEquiv.ofBijective (AdicCompletion.map (Ideal.span {r})
     (LinearMap.snd R M₁ M₂ ∘ₗ Submodule.subtype blKer(R, f, g)))
     (beauvilleLaszlo_adicCompletion_map_snd_bijective f g hf)
+
 /-- Definitional unfolding of `LinearMap.beauvilleLaszloCompletionEquiv`. -/
 theorem beauvilleLaszloCompletionEquiv_def
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) :
     (beauvilleLaszloCompletionEquiv f g hf).toLinearMap = AdicCompletion.map (Ideal.span {r})
       (LinearMap.snd R M₁ M₂ ∘ₗ Submodule.subtype blKer(R, f, g)) := by rfl
+
 /-- Evaluation of `beauvilleLaszloCompletionEquiv` via `AdicCompletion.map`. -/
 @[grind =] theorem beauvilleLaszloCompletionEquiv_apply
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r)))
     (x : AdicCompletion (Ideal.span {r}) blKer(R, f, g)) :
     beauvilleLaszloCompletionEquiv f g hf x = AdicCompletion.map (Ideal.span {r})
       (LinearMap.snd R M₁ M₂ ∘ₗ Submodule.subtype blKer(R, f, g)) x := by rfl
+
 /-- `beauvilleLaszloCompletionEquiv` sends `AdicCompletion.of k` to `AdicCompletion.of k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloCompletionEquiv_of
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (k : blKer(R, f, g)) :
     beauvilleLaszloCompletionEquiv f g hf (AdicCompletion.of (Ideal.span {r}) _ k) =
       AdicCompletion.of (Ideal.span {r}) M₂ k.val.2 := by rfl
+
 /-- Inverse of `beauvilleLaszloCompletionEquiv` on `AdicCompletion.of k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloCompletionEquiv_symm_of
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (k : blKer(R, f, g)) :
@@ -420,6 +431,7 @@ noncomputable def beauvilleLaszloCompleteEquiv
     ({ __ := AdicCompletion.ofLinearEquiv (Ideal.span {r}) M₂,
        map_smul' := adicCompletion_of_map_smul } :
       M₂ ≃ₗ[rHat(R, r)] AdicCompletion (Ideal.span {r}) M₂).symm
+
 /-- Definitional unfolding of `LinearMap.beauvilleLaszloCompleteEquiv`. -/
 theorem beauvilleLaszloCompleteEquiv_def
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) :
@@ -427,6 +439,7 @@ theorem beauvilleLaszloCompleteEquiv_def
       ({ __ := AdicCompletion.ofLinearEquiv (Ideal.span {r}) M₂,
          map_smul' := adicCompletion_of_map_smul } :
         M₂ ≃ₗ[rHat(R, r)] AdicCompletion (Ideal.span {r}) M₂).symm := by rfl
+
 /-- Composing `AdicCompletion.of` with `beauvilleLaszloCompleteEquiv` recovers
 `beauvilleLaszloCompletionEquiv`. -/
 @[simp, grind =] theorem of_beauvilleLaszloCompleteEquiv_apply
@@ -435,12 +448,14 @@ theorem beauvilleLaszloCompleteEquiv_def
     AdicCompletion.of (Ideal.span {r}) M₂ (beauvilleLaszloCompleteEquiv f g hf x) =
       beauvilleLaszloCompletionEquiv f g hf x :=
   AdicCompletion.of_ofLinearEquiv_symm (Ideal.span {r}) (beauvilleLaszloCompletionEquiv f g hf x)
+
 /-- `beauvilleLaszloCompleteEquiv` sends `AdicCompletion.of k` to `k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloCompleteEquiv_of
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (k : blKer(R, f, g)) :
     beauvilleLaszloCompleteEquiv f g hf (AdicCompletion.of (Ideal.span {r}) _ k) = k.val.2 :=
   AdicCompletion.of_injective (Ideal.span {r}) M₂ <| by
     rw [of_beauvilleLaszloCompleteEquiv_apply, beauvilleLaszloCompletionEquiv_of]
+
 /-- Inverse of `beauvilleLaszloCompleteEquiv` on the second coordinate `k.val.2`. -/
 @[simp, grind =] theorem beauvilleLaszloCompleteEquiv_symm_snd
     (hf : Function.Surjective (f.liftBaseChange rHatAway(R, r))) (k : blKer(R, f, g)) :
@@ -509,9 +524,11 @@ noncomputable def toAwayLinearMap (f : B₁ →ₐ[R] C) : B₁ →ₗ[Localizat
     rw [RingHom.id_apply, Algebra.smul_def, map_mul,
       show f (algebraMap (Localization.Away r) B₁ a) = algebraMap (Localization.Away r) C a from
         RingHom.congr_fun heq a, Algebra.smul_def]
+
 /-- Underlying `R`-linear map of `AlgHom.toAwayLinearMap`. -/
 theorem toAwayLinearMap_def (f : B₁ →ₐ[R] C) :
     (toAwayLinearMap (r := r) f).restrictScalars R = f.toLinearMap := by rfl
+
 /-- Evaluation of `AlgHom.toAwayLinearMap` agrees with `f`. -/
 @[simp, grind =] theorem toAwayLinearMap_apply (f : B₁ →ₐ[R] C) (x : B₁) :
     toAwayLinearMap (r := r) f x = f x := by rfl
@@ -679,6 +696,7 @@ noncomputable def pullbackModPowAlgEquiv
   AlgEquiv.ofBijective (Ideal.quotientMapₐ (Ideal.span {algebraMap R B₂ r} ^ n)
     (AlgHom.pullbackSnd f g) ((Ideal.pow_right_mono (pullbackSnd_span_le (r := r) f g) n).trans
       (Ideal.le_comap_pow _ n))) (pullbackSnd_quotientMap_bijective f g hf hg n)
+
 /-- Definitional unfolding of `AlgHom.pullbackModPowAlgEquiv`. -/
 theorem pullbackModPowAlgEquiv_def
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -686,12 +704,14 @@ theorem pullbackModPowAlgEquiv_def
     (pullbackModPowAlgEquiv f g hf hg n).toAlgHom = Ideal.quotientMapₐ
       (Ideal.span {algebraMap R B₂ r} ^ n) (AlgHom.pullbackSnd f g) ((Ideal.pow_right_mono
         (pullbackSnd_span_le (r := r) f g) n).trans (Ideal.le_comap_pow _ n)) := by rfl
+
 /-- `pullbackModPowAlgEquiv` sends the residue class of `x` to that of `pullbackSnd f g x`. -/
 @[simp, grind =] theorem pullbackModPowAlgEquiv_mk
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
     (hg : ∀ (c : rHat(R, r)) (x : B₂), g (c • x) = c • g x) (n : ℕ) (x : AlgHom.pullback f g) :
     pullbackModPowAlgEquiv f g hf hg n (Ideal.Quotient.mk _ x) =
       Ideal.Quotient.mk _ (AlgHom.pullbackSnd f g x) := by rfl
+
 /-- Inverse of `pullbackModPowAlgEquiv` on the residue class of `(x : B₁ × B₂).2`. -/
 @[simp, grind =] theorem pullbackModPowAlgEquiv_symm_mk
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -721,6 +741,7 @@ noncomputable def pullbackCompletionAlgEquiv
         ((by rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_comap,
           Algebra.ofId_apply]; exact Ideal.mem_span_singleton_self _))]
       congr 1 }
+
 /-- Definitional unfolding of `AlgHom.pullbackCompletionAlgEquiv` on underlying ring maps. -/
 theorem pullbackCompletionAlgEquiv_def
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -729,6 +750,7 @@ theorem pullbackCompletionAlgEquiv_def
     (pullbackCompletionAlgEquiv f g hf hg).toRingHom =
       (AdicCompletion.mapₐ (AlgHom.pullbackSnd f g)
         (pullbackSnd_span_le (r := r) f g)).toRingHom := by rfl
+
 /-- `pullbackCompletionAlgEquiv` sends `AdicCompletion.of x` to
 `AdicCompletion.of (pullbackSnd x)`. -/
 @[simp] theorem pullbackCompletionAlgEquiv_of
@@ -738,6 +760,7 @@ theorem pullbackCompletionAlgEquiv_def
     pullbackCompletionAlgEquiv f g hf hg (AdicCompletion.of _ _ x) =
       AdicCompletion.of _ _ (AlgHom.pullbackSnd f g x) :=
   AdicCompletion.mapₐ_of (AlgHom.pullbackSnd f g) (pullbackSnd_span_le (r := r) f g) x
+
 /-- Inverse of `pullbackCompletionAlgEquiv` on `AdicCompletion.of (x : B₁ × B₂).2`. -/
 @[simp] theorem pullbackCompletionAlgEquiv_symm_of
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -766,6 +789,7 @@ noncomputable def pullbackCompleteAlgEquiv
     .of_algebraMap_eq' rfl
   (pullbackCompletionAlgEquiv f g hf hg).trans
     ((AdicCompletion.ofAlgEquiv (Ideal.span {algebraMap R B₂ r})).symm.restrictScalars rHat(R, r))
+
 /-- Definitional unfolding of `AlgHom.pullbackCompleteAlgEquiv`. -/
 theorem pullbackCompleteAlgEquiv_def
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -779,6 +803,7 @@ theorem pullbackCompleteAlgEquiv_def
       (pullbackCompletionAlgEquiv f g hf hg).trans
         ((AdicCompletion.ofAlgEquiv (Ideal.span {algebraMap R B₂ r})).symm.restrictScalars
           rHat(R, r)) := by rfl
+
 /-- `pullbackCompleteAlgEquiv` sends `AdicCompletion.of x` to `AlgHom.pullbackSnd f g x`. -/
 @[simp] theorem pullbackCompleteAlgEquiv_of
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -792,6 +817,7 @@ theorem pullbackCompleteAlgEquiv_def
     .of_algebraMap_eq' rfl
   rw [pullbackCompleteAlgEquiv_def, AlgEquiv.trans_apply, pullbackCompletionAlgEquiv_of,
     AlgEquiv.restrictScalars_apply, AdicCompletion.ofAlgEquiv_symm_of]
+
 /-- Inverse of `pullbackCompleteAlgEquiv` on `AlgHom.pullbackSnd`. -/
 theorem pullbackCompleteAlgEquiv_symm_snd
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))
@@ -802,6 +828,7 @@ theorem pullbackCompleteAlgEquiv_symm_snd
   let _ := AdicCompletion.spanAlgebra R (AlgHom.pullback f g) r
   exact (pullbackCompleteAlgEquiv f g hf hg).symm_apply_eq.mpr
     (pullbackCompleteAlgEquiv_of f g hf hg x).symm
+
 /-- Inverse of `pullbackCompleteAlgEquiv` on the coerced second coordinate `(x : B₁ × B₂).2`. -/
 @[simp] theorem pullbackCompleteAlgEquiv_symm_coe_snd
     (hf : Function.Surjective ((toAwayLinearMap (r := r) f).liftBaseChange rHatAway(R, r)))

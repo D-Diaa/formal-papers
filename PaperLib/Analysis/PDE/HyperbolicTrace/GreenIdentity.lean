@@ -156,22 +156,27 @@ private lemma contDiff_partialFst_three {f : ℝ × ℝ → ℝ} (hf : ContDiff 
     ContDiff ℝ 3 (partialFst f) :=
   contDiffOn_univ.mp
     ((contDiffOn_univ.mpr hf : ContDiffOn ℝ ((3 : WithTop ℕ∞) + 1) f univ).partialFst isOpen_univ)
+
 private lemma contDiff_partialSnd_three {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 4 f) :
     ContDiff ℝ 3 (partialSnd f) :=
   contDiffOn_univ.mp
     ((contDiffOn_univ.mpr hf : ContDiffOn ℝ ((3 : WithTop ℕ∞) + 1) f univ).partialSnd isOpen_univ)
+
 private lemma contDiff_partialFst_two {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 3 f) :
     ContDiff ℝ 2 (partialFst f) :=
   contDiffOn_univ.mp
     ((contDiffOn_univ.mpr hf : ContDiffOn ℝ ((2 : WithTop ℕ∞) + 1) f univ).partialFst isOpen_univ)
+
 private lemma contDiff_partialSnd_two {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 3 f) :
     ContDiff ℝ 2 (partialSnd f) :=
   contDiffOn_univ.mp
     ((contDiffOn_univ.mpr hf : ContDiffOn ℝ ((2 : WithTop ℕ∞) + 1) f univ).partialSnd isOpen_univ)
+
 private lemma contDiff_partialFst_one {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (partialFst f) :=
   contDiffOn_univ.mp
     ((contDiffOn_univ.mpr hf : ContDiffOn ℝ ((1 : WithTop ℕ∞) + 1) f univ).partialFst isOpen_univ)
+
 private lemma contDiff_partialSnd_one {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
     ContDiff ℝ 1 (partialSnd f) :=
   contDiffOn_univ.mp

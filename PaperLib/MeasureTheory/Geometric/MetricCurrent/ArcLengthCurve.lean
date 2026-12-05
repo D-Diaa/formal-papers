@@ -93,6 +93,7 @@ private lemma abs_clamp_sub_le (L s t : ℝ) :
 
 lemma curveLengthOn_def (γ : ℝ → E) (a b : ℝ) :
     curveLengthOn γ a b = (eVariationOn γ (Icc a b)).toReal := rfl
+
 lemma curveLengthOn_nonneg (γ : ℝ → E) (a b : ℝ) : 0 ≤ curveLengthOn γ a b := ENNReal.toReal_nonneg
 
 variable (E) in
@@ -116,6 +117,7 @@ instance instCoeFun : CoeFun (ParamLipschitzCurve E) (fun _ ↦ ℝ → E) := �
 
 lemma boundedVariationOn (γ : ParamLipschitzCurve E) : BoundedVariationOn γ.toFun (Icc γ.a γ.b) :=
   let ⟨_, hK⟩ := γ.lipschitzOn; boundedVariationOn_of_lipschitzOnWith γ.hab hK
+
 lemma eVariationOn_lt_top (γ : ParamLipschitzCurve E) : eVariationOn γ.toFun (Icc γ.a γ.b) < ⊤ :=
   lt_top_iff_ne_top.mpr γ.boundedVariationOn
 
@@ -124,6 +126,7 @@ lemma eVariationOn_lt_top (γ : ParamLipschitzCurve E) : eVariationOn γ.toFun (
   curveLengthOn γ.toFun γ.a γ.b
 
 lemma length_def (γ : ParamLipschitzCurve E) : γ.length = curveLengthOn γ.toFun γ.a γ.b := rfl
+
 lemma length_nonneg (γ : ParamLipschitzCurve E) : 0 ≤ γ.length := curveLengthOn_nonneg _ _ _
 
 end ParamLipschitzCurve
@@ -241,9 +244,12 @@ instance instCoeFun : CoeFun (ArcLengthCurve E) (fun _ ↦ ℝ → E) := ⟨ArcL
 @[expose] def endPt (γ : ArcLengthCurve E) : E := γ γ.length
 
 lemma startPt_def (γ : ArcLengthCurve E) : γ.startPt = γ 0 := rfl
+
 lemma endPt_def (γ : ArcLengthCurve E) : γ.endPt = γ γ.length := rfl
+
 lemma apply_of_le_zero (γ : ArcLengthCurve E) {t : ℝ} (ht : t ≤ 0) : γ t = γ 0 :=
   γ.toFun_of_le_zero t ht
+
 lemma apply_of_length_le (γ : ArcLengthCurve E) {t : ℝ} (ht : γ.length ≤ t) :
     γ t = γ γ.length := γ.toFun_of_length_le t ht
 
@@ -296,9 +302,12 @@ lemma dist_apply_le (γ : ArcLengthCurve E) (s t : ℝ) : dist (γ s) (γ t) ≤
 
 lemma lipschitzWith_one (γ : ArcLengthCurve E) : LipschitzWith 1 γ :=
   LipschitzWith.of_dist_le_mul fun s t ↦ by simpa [Real.dist_eq] using γ.dist_apply_le s t
+
 lemma continuous (γ : ArcLengthCurve E) : Continuous γ := γ.lipschitzWith_one.continuous
+
 lemma isCompact_image_Icc (γ : ArcLengthCurve E) : IsCompact (γ '' Icc 0 γ.length) :=
   isCompact_Icc.image γ.continuous
+
 lemma isBounded_image_Icc (γ : ArcLengthCurve E) : Bornology.IsBounded (γ '' Icc 0 γ.length) :=
   γ.isCompact_image_Icc.isBounded
 
@@ -307,10 +316,13 @@ lemma isBounded_image_Icc (γ : ArcLengthCurve E) : Bornology.IsBounded (γ '' I
   ⟨0, γ.length, γ.length_nonneg, γ, ⟨1, γ.lipschitzWith_one.lipschitzOnWith⟩⟩
 
 @[simp] lemma toParamLipschitzCurve_a (γ : ArcLengthCurve E) : γ.toParamLipschitzCurve.a = 0 := rfl
+
 @[simp] lemma toParamLipschitzCurve_b (γ : ArcLengthCurve E) :
     γ.toParamLipschitzCurve.b = γ.length := rfl
+
 @[simp] lemma toParamLipschitzCurve_toFun (γ : ArcLengthCurve E) :
     γ.toParamLipschitzCurve.toFun = γ := rfl
+
 @[simp] lemma toParamLipschitzCurve_length (γ : ArcLengthCurve E) :
     γ.toParamLipschitzCurve.length = γ.length :=
   γ.arcLength_Icc γ.length ⟨γ.length_nonneg, le_rfl⟩
@@ -361,8 +373,11 @@ def const (x₀ : E) : ArcLengthCurve E where
   arcLength_Icc := fun t ht ↦ by obtain rfl : t = 0 := le_antisymm ht.2 ht.1; simp
 
 @[simp] lemma length_const (x₀ : E) : (const x₀).length = 0 := by rfl
+
 @[simp] lemma const_apply (x₀ : E) (t : ℝ) : const x₀ t = x₀ := by rfl
+
 @[simp] lemma startPt_const (x₀ : E) : (const x₀).startPt = x₀ := by rfl
+
 @[simp] lemma endPt_const (x₀ : E) : (const x₀).endPt = x₀ := by rfl
 
 /-- Restriction $\gamma|_{[t, t']}$ of an arc-length curve to $[t, t'] \subseteq [0, \ell(\gamma)]$,
@@ -391,15 +406,18 @@ noncomputable def restrictSubinterval (γ : ArcLengthCurve E) (t t' : ℝ)
 @[simp] lemma length_restrictSubinterval (γ : ArcLengthCurve E) (t t' : ℝ)
     (ht : 0 ≤ t) (htt' : t ≤ t') (ht' : t' ≤ γ.length) :
     (γ.restrictSubinterval t t' ht htt' ht').length = t' - t := by rfl
+
 lemma restrictSubinterval_apply (γ : ArcLengthCurve E) (t t' : ℝ)
     (ht : 0 ≤ t) (htt' : t ≤ t') (ht' : t' ≤ γ.length) {s : ℝ} (hs : s ∈ Icc 0 (t' - t)) :
     γ.restrictSubinterval t t' ht htt' ht' s = γ (t + s) := by
   change γ (t + max 0 (min s (t' - t))) = γ (t + s); rw [min_eq_left hs.2, max_eq_right hs.1]
+
 @[simp] lemma startPt_restrictSubinterval (γ : ArcLengthCurve E) (t t' : ℝ)
     (ht : 0 ≤ t) (htt' : t ≤ t') (ht' : t' ≤ γ.length) :
     (γ.restrictSubinterval t t' ht htt' ht').startPt = γ t := by
   rw [startPt_def, restrictSubinterval_apply γ t t' ht htt' ht' ⟨le_rfl, sub_nonneg.mpr htt'⟩,
     add_zero]
+
 @[simp] lemma endPt_restrictSubinterval (γ : ArcLengthCurve E) (t t' : ℝ)
     (ht : 0 ≤ t) (htt' : t ≤ t') (ht' : t' ≤ γ.length) :
     (γ.restrictSubinterval t t' ht htt' ht').endPt = γ t' := by
@@ -425,11 +443,15 @@ noncomputable def reverse (γ : ArcLengthCurve E) : ArcLengthCurve E where
 
 @[simp] lemma reverse_apply (γ : ArcLengthCurve E) (s : ℝ) :
     γ.reverse s = γ (γ.length - s) := by rfl
+
 @[simp] lemma length_reverse (γ : ArcLengthCurve E) : γ.reverse.length = γ.length := by rfl
+
 @[simp] lemma startPt_reverse (γ : ArcLengthCurve E) : γ.reverse.startPt = γ.endPt := by
   simp [startPt, endPt]
+
 @[simp] lemma endPt_reverse (γ : ArcLengthCurve E) : γ.reverse.endPt = γ.startPt := by
   simp [startPt, endPt]
+
 @[simp] lemma reverse_reverse (γ : ArcLengthCurve E) : γ.reverse.reverse = γ :=
   ext rfl fun t ↦ by simp
 
@@ -504,18 +526,22 @@ noncomputable def append (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ�
 
 @[simp] lemma length_append (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ₂.startPt) :
     (γ₁.append γ₂ h).length = γ₁.length + γ₂.length := by rfl
+
 lemma append_apply_left (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ₂.startPt)
     {t : ℝ} (ht : t ≤ γ₁.length) : (γ₁.append γ₂ h) t = γ₁ t := by
   change (if t ≤ γ₁.length then γ₁ t else γ₂ (t - γ₁.length)) = γ₁ t; simp [ht]
+
 lemma append_apply_right (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ₂.startPt)
     {t : ℝ} (ht : γ₁.length ≤ t) : (γ₁.append γ₂ h) t = γ₂ (t - γ₁.length) := by
   change (if t ≤ γ₁.length then γ₁ t else γ₂ (t - γ₁.length)) = γ₂ (t - γ₁.length)
   rcases eq_or_lt_of_le ht with rfl | hlt
   · have h12 : γ₁ γ₁.length = γ₂ 0 := h; simp [h12]
   · simp [not_le.mpr hlt]
+
 @[simp] lemma startPt_append (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ₂.startPt) :
     (γ₁.append γ₂ h).startPt = γ₁.startPt := by
   rw [startPt_def, append_apply_left γ₁ γ₂ h γ₁.length_nonneg, startPt_def]
+
 @[simp] lemma endPt_append (γ₁ γ₂ : ArcLengthCurve E) (h : γ₁.endPt = γ₂.startPt) :
     (γ₁.append γ₂ h).endPt = γ₂.endPt := by
   rw [endPt_def, length_append,
@@ -547,18 +573,22 @@ noncomputable def concatCurveList (x₀ : E) (L : List (ArcLengthCurve E))
 @[simp] lemma concatCurveList_nil (x₀ : E)
     (h : CompatibleCurveList ([] : List (ArcLengthCurve E))) :
     concatCurveList x₀ [] h = const x₀ := by rfl
+
 @[simp] lemma concatCurveList_singleton (x₀ : E) (γ : ArcLengthCurve E)
     (h : CompatibleCurveList [γ]) : concatCurveList x₀ [γ] h = γ := by rfl
+
 @[simp] lemma startPt_concatCurveList_cons (x₀ : E) (γ : ArcLengthCurve E)
     (L : List (ArcLengthCurve E)) (h : CompatibleCurveList (γ :: L)) :
     (concatCurveList x₀ (γ :: L) h).startPt = γ.startPt :=
   (concatCurveListAux x₀ (γ :: L) h).2 γ L rfl
+
 lemma concatCurveList_cons_cons (x₀ : E) (γ₁ γ₂ : ArcLengthCurve E)
     (rest : List (ArcLengthCurve E)) (h : CompatibleCurveList (γ₁ :: γ₂ :: rest)) :
     concatCurveList x₀ (γ₁ :: γ₂ :: rest) h =
       γ₁.append (concatCurveList x₀ (γ₂ :: rest) (List.IsChain.tail h))
         ((List.isChain_cons_cons.mp h).1.trans
           (startPt_concatCurveList_cons x₀ γ₂ rest (List.IsChain.tail h)).symm) := by rfl
+
 @[simp] lemma endPt_concatCurveList_cons (x₀ : E) (γ : ArcLengthCurve E)
     (L : List (ArcLengthCurve E)) (h : CompatibleCurveList (γ :: L)) :
     (concatCurveList x₀ (γ :: L) h).endPt = ((γ :: L).getLast (List.cons_ne_nil γ L)).endPt := by
@@ -566,6 +596,7 @@ lemma concatCurveList_cons_cons (x₀ : E) (γ₁ γ₂ : ArcLengthCurve E)
   | nil => rfl
   | cons γ₂ rest ih =>
     rw [concatCurveList_cons_cons, endPt_append, ih γ₂ (List.IsChain.tail h)]; rfl
+
 @[simp] lemma length_concatCurveList (x₀ : E) (L : List (ArcLengthCurve E))
     (h : CompatibleCurveList L) :
     (concatCurveList x₀ L h).length = (L.map ArcLengthCurve.length).sum := by
@@ -771,9 +802,12 @@ theorem reverse_restrictSubinterval (γ : ArcLengthCurve E)
 @[expose] def IsClosed (γ : ArcLengthCurve E) : Prop := γ.endPt = γ.startPt
 
 @[simp] lemma isClosed_iff {γ : ArcLengthCurve E} : γ.IsClosed ↔ γ.endPt = γ.startPt := Iff.rfl
+
 lemma isClosed_const (x₀ : E) : (const x₀).IsClosed := by simp [isClosed_iff]
+
 lemma IsClosed.reverse {γ : ArcLengthCurve E} (h : γ.IsClosed) : γ.reverse.IsClosed := by
   rw [isClosed_iff, endPt_reverse, startPt_reverse]; exact h.symm
+
 lemma isClosed_reverse {γ : ArcLengthCurve E} : γ.reverse.IsClosed ↔ γ.IsClosed :=
   ⟨fun h ↦ γ.reverse_reverse ▸ h.reverse, IsClosed.reverse⟩
 
@@ -797,21 +831,26 @@ lemma cyclicShift_def (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     (t : ℝ) (ht : t ∈ Icc 0 γ.length) : (γ.cyclicShift hclosed t ht).length = γ.length := by
   dsimp [cyclicShift]; rw [length_append, length_restrictSubinterval, length_restrictSubinterval]
   ring
+
 @[simp] lemma startPt_cyclicShift (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     (t : ℝ) (ht : t ∈ Icc 0 γ.length) : (γ.cyclicShift hclosed t ht).startPt = γ t := by
   dsimp [cyclicShift]; simp
+
 @[simp] lemma endPt_cyclicShift (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     (t : ℝ) (ht : t ∈ Icc 0 γ.length) : (γ.cyclicShift hclosed t ht).endPt = γ t := by
   dsimp [cyclicShift]; simp
+
 lemma cyclicShift_isClosed (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     (t : ℝ) (ht : t ∈ Icc 0 γ.length) : (γ.cyclicShift hclosed t ht).IsClosed := by
   rw [isClosed_iff, endPt_cyclicShift, startPt_cyclicShift]
+
 lemma cyclicShift_apply_first (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     {t : ℝ} (ht : t ∈ Icc 0 γ.length) {s : ℝ} (hs : s ∈ Icc 0 (γ.length - t)) :
     γ.cyclicShift hclosed t ht s = γ (t + s) := by
   dsimp [cyclicShift]
   rw [append_apply_left _ _ _ (by rw [length_restrictSubinterval]; exact hs.2),
     restrictSubinterval_apply γ t γ.length ht.1 ht.2 le_rfl hs]
+
 lemma cyclicShift_apply_second (γ : ArcLengthCurve E) (hclosed : γ.IsClosed)
     {t : ℝ} (ht : t ∈ Icc 0 γ.length) {s : ℝ} (hs : s ∈ Icc (γ.length - t) γ.length) :
     γ.cyclicShift hclosed t ht s = γ (s - γ.length + t) := by

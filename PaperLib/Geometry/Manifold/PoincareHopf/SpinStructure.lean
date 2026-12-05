@@ -1437,10 +1437,13 @@ private lemma arfGaussSum_torus_eval (q : QuadraticRefinement torusSymplecticFor
 
 @[simp] theorem arfGaussSum_torusSpinPP : arfGaussSum torusSpinPP = -2 := by
   rw [arfGaussSum_torus_eval]; decide
+
 @[simp] theorem arfGaussSum_torusSpinPAP : arfGaussSum torusSpinPAP = 2 := by
   rw [arfGaussSum_torus_eval]; decide
+
 @[simp] theorem arfGaussSum_torusSpinAPP : arfGaussSum torusSpinAPP = 2 := by
   rw [arfGaussSum_torus_eval]; decide
+
 @[simp] theorem arfGaussSum_torusSpinAPAP : arfGaussSum torusSpinAPAP = 2 := by
   rw [arfGaussSum_torus_eval]; decide
 

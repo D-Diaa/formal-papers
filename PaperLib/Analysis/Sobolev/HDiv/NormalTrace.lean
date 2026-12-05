@@ -475,8 +475,10 @@ variable {Ω : Set (EuclideanSpace ℝ (Fin d))} {kMin kMax : ℝ}
 
 /-- Lower ellipticity constant positivity `0 < kMin`. -/
 theorem kMin_pos (hK : IsUniformlySPDOn Ω kMin kMax K) : 0 < kMin := hK.1
+
 /-- Upper ellipticity constant positivity `0 < kMax`. -/
 theorem kMax_pos (hK : IsUniformlySPDOn Ω kMin kMax K) : 0 < kMax := lt_of_lt_of_le hK.1 hK.2.1
+
 /-- Pointwise symmetry `(K x).IsSymm` for `x ∈ Ω`. -/
 theorem isSymm_at_mem (hK : IsUniformlySPDOn Ω kMin kMax K) {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ Ω) : (K x).IsSymm := (hK.2.2.2 x hx).1

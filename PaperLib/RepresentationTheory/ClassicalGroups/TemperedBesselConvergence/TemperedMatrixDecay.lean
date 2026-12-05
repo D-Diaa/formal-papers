@@ -206,14 +206,19 @@ noncomputable def toLinearIsometryEquiv (π : UnitaryGroupRep G H) (g : G) : H �
 
 @[simp] theorem apply_zero (π : UnitaryGroupRep G H) (g : G) : π.apply g 0 = 0 :=
   map_zero (π.toLinearIsometry g)
+
 theorem apply_add (π : UnitaryGroupRep G H) (g : G) (v w : H) :
     π.apply g (v + w) = π.apply g v + π.apply g w := map_add (π.toLinearIsometry g) v w
+
 @[simp] theorem apply_neg (π : UnitaryGroupRep G H) (g : G) (v : H) :
     π.apply g (-v) = -π.apply g v := map_neg (π.toLinearIsometry g) v
+
 theorem apply_smul (π : UnitaryGroupRep G H) (g : G) (c : ℂ) (v : H) :
     π.apply g (c • v) = c • π.apply g v := map_smul (π.toLinearIsometry g) c v
+
 @[simp] theorem norm_apply (π : UnitaryGroupRep G H) (g : G) (v : H) : ‖π.apply g v‖ = ‖v‖ :=
   (π.toLinearIsometry g).norm_map v
+
 @[simp] theorem inner_apply_apply (π : UnitaryGroupRep G H) (g : G) (v w : H) :
     @inner ℂ H _ (π.apply g v) (π.apply g w) = @inner ℂ H _ v w :=
   (π.toLinearIsometry g).inner_map_map v w
@@ -1175,10 +1180,13 @@ noncomputable def harishChandraZScale (q : ℝ) (g : Multiplicative ℤ) : ℝ :
 
 @[simp] theorem harishChandraZScale_one (q : ℝ) : harishChandraZScale q 1 = 1 := by
   simp [harishChandraZScale]
+
 @[simp] theorem harishChandraZScale_inv (q : ℝ) (g : Multiplicative ℤ) :
     harishChandraZScale q g⁻¹ = harishChandraZScale q g := by simp [harishChandraZScale]
+
 theorem harishChandraZScale_pos {q : ℝ} (hq : 0 < q) (g : Multiplicative ℤ) :
     0 < harishChandraZScale q g := Real.rpow_pos_of_pos hq _
+
 theorem harishChandraZScale_nonneg {q : ℝ} (hq : 0 < q) (g : Multiplicative ℤ) :
     0 ≤ harishChandraZScale q g := (harishChandraZScale_pos hq g).le
 
@@ -1187,8 +1195,10 @@ theorem harishChandraZScale_nonneg {q : ℝ} (hq : 0 < q) (g : Multiplicative �
 def intLogLength (g : Multiplicative ℤ) : ℝ := |((Multiplicative.toAdd g : ℤ) : ℝ)|
 
 @[simp] theorem intLogLength_one : intLogLength 1 = 0 := by simp [intLogLength]
+
 @[simp] theorem intLogLength_inv (g : Multiplicative ℤ) : intLogLength g⁻¹ = intLogLength g := by
   simp [intLogLength]
+
 theorem intLogLength_nonneg (g : Multiplicative ℤ) : 0 ≤ intLogLength g := abs_nonneg _
 
 /-- Weighted `ℓ¹`-seminorm `p_q(v) = ∑' m : ℤ, ‖v m‖ * q ^ (|m| / 2)`
@@ -1321,9 +1331,11 @@ noncomputable def trivialUnitaryRep (G : Type*) [Group G] : UnitaryGroupRep G �
 
 @[simp] theorem trivialUnitaryRep_apply {G : Type*} [Group G] (g : G) (z : ℂ) :
     (trivialUnitaryRep G).apply g z = z := rfl
+
 @[simp] theorem hilbertMatrixCoeff_trivialUnitaryRep {G : Type*} [Group G] (v w : ℂ) (g : G) :
     hilbertMatrixCoeff (trivialUnitaryRep G) v w g = starRingEnd ℂ v * w := by
   rw [hilbertMatrixCoeff_apply, trivialUnitaryRep_apply, RCLike.inner_apply, mul_comm]
+
 theorem hilbertMatrixCoeff_trivialUnitaryRep_one_one {G : Type*} [Group G] (g : G) :
     hilbertMatrixCoeff (trivialUnitaryRep G) 1 1 g = 1 := by simp
 

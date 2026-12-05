@@ -62,12 +62,14 @@ private lemma finite_sum_le {P : ℕ × ℕ → Prop} (n : ℕ) (h : ∀ a b, P 
 /-- Number `R₂(A, n)` of strictly ordered pairs `(a₁, a₂) ∈ A × A` with `a₁ < a₂`, `a₁ + a₂ = n`. -/
 noncomputable def strictSumRepCount (A : Set ℕ) (n : ℕ) : ℕ :=
   {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ p.1 < p.2 ∧ p.1 + p.2 = n}.ncard
+
 theorem strictSumRepCount_def (A : Set ℕ) (n : ℕ) :
     A.strictSumRepCount n = {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ p.1 < p.2 ∧ p.1 + p.2 = n}.ncard := rfl
 
 /-- Number `R₃(A, n)` of weakly ordered pairs `(a₁, a₂) ∈ A × A` with `a₁ ≤ a₂`, `a₁ + a₂ = n`. -/
 noncomputable def weakSumRepCount (A : Set ℕ) (n : ℕ) : ℕ :=
   {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ p.1 ≤ p.2 ∧ p.1 + p.2 = n}.ncard
+
 theorem weakSumRepCount_def (A : Set ℕ) (n : ℕ) :
     A.weakSumRepCount n = {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ p.1 ≤ p.2 ∧ p.1 + p.2 = n}.ncard := rfl
 
@@ -83,6 +85,7 @@ theorem finite_weakSumRepPairs (A : Set ℕ) (n : ℕ) :
 
 @[simp, grind =] theorem strictSumRepCount_empty (n : ℕ) : (∅ : Set ℕ).strictSumRepCount n = 0 := by
   simp [strictSumRepCount_def]
+
 @[simp, grind =] theorem weakSumRepCount_empty (n : ℕ) : (∅ : Set ℕ).weakSumRepCount n = 0 := by
   simp [weakSumRepCount_def]
 
@@ -188,9 +191,11 @@ section WeightedRepCount
 `r_{k₁, k₂}(A, n) = #{(a₁, a₂) ∈ A × A : k₁ * a₁ + k₂ * a₂ = n}`. -/
 noncomputable def weightedRepCount (A : Set ℕ) (k₁ k₂ n : ℕ) : ℕ :=
   {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ k₁ * p.1 + k₂ * p.2 = n}.ncard
+
 theorem weightedRepCount_def (A : Set ℕ) (k₁ k₂ n : ℕ) :
     A.weightedRepCount k₁ k₂ n = {p : ℕ × ℕ | p.1 ∈ A ∧ p.2 ∈ A ∧ k₁ * p.1 + k₂ * p.2 = n}.ncard :=
   rfl
+
 @[simp, grind =] theorem weightedRepCount_empty (k₁ k₂ n : ℕ) :
     (∅ : Set ℕ).weightedRepCount k₁ k₂ n = 0 := by simp [weightedRepCount_def]
 
@@ -437,9 +442,11 @@ section BalancedWeightedRep
 for all sufficiently large natural numbers `n`. -/
 def IsBalancedWeightedRep (A : Set ℕ) (k₁ k₂ : ℕ) : Prop :=
   ∀ᶠ n in Filter.atTop, A.weightedRepCount k₁ k₂ n = Aᶜ.weightedRepCount k₁ k₂ n
+
 theorem isBalancedWeightedRep_def (A : Set ℕ) (k₁ k₂ : ℕ) :
     A.IsBalancedWeightedRep k₁ k₂ =
       ∀ᶠ n in Filter.atTop, A.weightedRepCount k₁ k₂ n = Aᶜ.weightedRepCount k₁ k₂ n := rfl
+
 theorem isBalancedWeightedRep_iff {A : Set ℕ} {k₁ k₂ : ℕ} :
     A.IsBalancedWeightedRep k₁ k₂ ↔
       ∃ N : ℕ, ∀ n ≥ N, A.weightedRepCount k₁ k₂ n = Aᶜ.weightedRepCount k₁ k₂ n :=
@@ -461,8 +468,10 @@ theorem isBalancedWeightedRep_comm (A : Set ℕ) (k₁ k₂ : ℕ) :
 /-- The Yang–Chen family `Ψ_k` of subsets `A ⊆ ℕ` whose `(1, k)`-weighted representation counts
 eventually coincide with those of `ℕ \ A`. -/
 def equalWeightedRepSet (k : ℕ) : Set (Set ℕ) := {A : Set ℕ | A.IsBalancedWeightedRep 1 k}
+
 theorem equalWeightedRepSet_def (k : ℕ) :
     equalWeightedRepSet k = {A : Set ℕ | A.IsBalancedWeightedRep 1 k} := rfl
+
 @[simp, grind =] theorem mem_equalWeightedRepSet_iff {A : Set ℕ} {k : ℕ} :
     A ∈ equalWeightedRepSet k ↔ A.IsBalancedWeightedRep 1 k := Iff.rfl
 
@@ -494,13 +503,18 @@ noncomputable def memSign (A : Set ℕ) (m : ℕ) : ℤ := by classical exact if
 
 theorem memSign_def (A : Set ℕ) (m : ℕ) :
     A.memSign m = (by classical exact if m ∈ A then 1 else -1) := rfl
+
 @[simp, grind =] theorem memSign_of_mem {A : Set ℕ} {m : ℕ} (h : m ∈ A) : A.memSign m = 1 := by
   classical simp [memSign_def, h]
+
 @[simp, grind =] theorem memSign_of_notMem {A : Set ℕ} {m : ℕ} (h : m ∉ A) : A.memSign m = -1 := by
   classical simp [memSign_def, h]
+
 @[simp, grind =] theorem memSign_compl (A : Set ℕ) (m : ℕ) : Aᶜ.memSign m = -A.memSign m := by
   by_cases hm : m ∈ A <;> simp [hm]
+
 @[grind =] theorem memSign_empty (m : ℕ) : (∅ : Set ℕ).memSign m = -1 := by simp
+
 @[grind =] theorem memSign_univ (m : ℕ) : (Set.univ : Set ℕ).memSign m = 1 := by simp
 
 /-- `A.memSign m` takes values in `{1, -1}`. -/
@@ -601,11 +615,13 @@ def balancedWeightedSign (k n : ℕ) : ℤ :=
   else 1
 termination_by n
 decreasing_by exact Nat.div_lt_self (by omega) (le_max_right k 2)
+
 theorem balancedWeightedSign_def (k n : ℕ) :
     balancedWeightedSign k n =
       if 2 ≤ k then
         if n = 0 then 1 else if n ≤ k then -1 else -balancedWeightedSign k (n / k)
       else 1 := by rw [balancedWeightedSign]; by_cases hk : 2 ≤ k <;> simp [hk]
+
 @[simp, grind =] theorem balancedWeightedSign_zero (k : ℕ) : balancedWeightedSign k 0 = 1 := by
   simp [balancedWeightedSign_def]
 
@@ -638,10 +654,13 @@ section CanonicalWitness
 
 /-- Canonical constructive witness `A_k = {n : ℕ | Nat.balancedWeightedSign k n = 1}` in `Ψ_k`. -/
 def canonicalEqualWeightedRep (k : ℕ) : Set ℕ := {n : ℕ | Nat.balancedWeightedSign k n = 1}
+
 theorem canonicalEqualWeightedRep_def (k : ℕ) :
     canonicalEqualWeightedRep k = {n : ℕ | Nat.balancedWeightedSign k n = 1} := rfl
+
 @[simp, grind =] theorem mem_canonicalEqualWeightedRep_iff {k n : ℕ} :
     n ∈ canonicalEqualWeightedRep k ↔ Nat.balancedWeightedSign k n = 1 := Iff.rfl
+
 @[simp, grind =] theorem memSign_canonicalEqualWeightedRep (k n : ℕ) :
     (canonicalEqualWeightedRep k).memSign n = Nat.balancedWeightedSign k n := by
   rcases Nat.balancedWeightedSign_eq_one_or_neg_one k n with h | h

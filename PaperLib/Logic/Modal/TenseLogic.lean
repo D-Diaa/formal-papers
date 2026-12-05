@@ -60,35 +60,46 @@ variable {P : Type u} {Q : Type v} {R' : Type*} {W : Type w} {W₁ : Type w₁} 
 
 /-- Classical negation `¬φ := φ → ⊥`. -/
 def neg (φ : TenseFormula P) : TenseFormula P := φ.imp .bot
+
 theorem neg_def : (neg : TenseFormula P → TenseFormula P) = fun φ ↦ φ.imp .bot := by rfl
+
 theorem neg_eq (φ : TenseFormula P) : φ.neg = φ.imp .bot := by rfl
 
 /-- Verum `⊤ := ¬⊥`. -/
 def top : TenseFormula P := (.bot : TenseFormula P).neg
+
 theorem top_def : (top : TenseFormula P) = (.bot : TenseFormula P).neg := by rfl
 
 /-- Disjunction `φ ∨ ψ := ¬φ → ψ`. -/
 def or (φ ψ : TenseFormula P) : TenseFormula P := φ.neg.imp ψ
+
 theorem or_def :
     (or : TenseFormula P → TenseFormula P → TenseFormula P) = fun φ ψ ↦ φ.neg.imp ψ := by rfl
+
 theorem or_eq (φ ψ : TenseFormula P) : φ.or ψ = φ.neg.imp ψ := by rfl
 
 /-- Bi-implication `φ ↔ ψ := (φ → ψ) ∧ (ψ → φ)`. -/
 def biimp (φ ψ : TenseFormula P) : TenseFormula P := (φ.imp ψ).and (ψ.imp φ)
+
 theorem biimp_def : (biimp : TenseFormula P → TenseFormula P → TenseFormula P) =
     fun φ ψ ↦ (φ.imp ψ).and (ψ.imp φ) := by rfl
+
 theorem biimp_eq (φ ψ : TenseFormula P) : φ.biimp ψ = (φ.imp ψ).and (ψ.imp φ) := by rfl
 
 /-- Future possibility `◇₀ φ := ¬□₀ ¬φ`. -/
 def dia0 (φ : TenseFormula P) : TenseFormula P := (box0 φ.neg).neg
+
 theorem dia0_def :
     (dia0 : TenseFormula P → TenseFormula P) = fun φ ↦ (box0 φ.neg).neg := by rfl
+
 theorem dia0_eq (φ : TenseFormula P) : φ.dia0 = (box0 φ.neg).neg := by rfl
 
 /-- Past possibility `◇₁ φ := ¬□₁ ¬φ`. -/
 def dia1 (φ : TenseFormula P) : TenseFormula P := (box1 φ.neg).neg
+
 theorem dia1_def :
     (dia1 : TenseFormula P → TenseFormula P) = fun φ ↦ (box1 φ.neg).neg := by rfl
+
 theorem dia1_eq (φ : TenseFormula P) : φ.dia1 = (box1 φ.neg).neg := by rfl
 
 /-- Default tense formula `⊥`. -/
@@ -123,26 +134,37 @@ theorem subst_def (σ : P → TenseFormula Q) :
 
 @[simp, grind =] theorem subst_var (σ : P → TenseFormula Q) (p : P) :
     (var p).subst σ = σ p := by rfl
+
 @[simp, grind =] theorem subst_bot (σ : P → TenseFormula Q) :
     (.bot : TenseFormula P).subst σ = .bot := by rfl
+
 @[simp, grind =] theorem subst_and (σ : P → TenseFormula Q) (φ ψ : TenseFormula P) :
     (φ.and ψ).subst σ = (φ.subst σ).and (ψ.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_imp (σ : P → TenseFormula Q) (φ ψ : TenseFormula P) :
     (φ.imp ψ).subst σ = (φ.subst σ).imp (ψ.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_box0 (σ : P → TenseFormula Q) (φ : TenseFormula P) :
     φ.box0.subst σ = (φ.subst σ).box0 := by rfl
+
 @[simp, grind =] theorem subst_box1 (σ : P → TenseFormula Q) (φ : TenseFormula P) :
     φ.box1.subst σ = (φ.subst σ).box1 := by rfl
+
 @[simp, grind =] theorem subst_neg (σ : P → TenseFormula Q) (φ : TenseFormula P) :
     φ.neg.subst σ = (φ.subst σ).neg := by rfl
+
 @[simp, grind =] theorem subst_top (σ : P → TenseFormula Q) :
     (top : TenseFormula P).subst σ = top := by rfl
+
 @[simp, grind =] theorem subst_or (σ : P → TenseFormula Q) (φ ψ : TenseFormula P) :
     (φ.or ψ).subst σ = (φ.subst σ).or (ψ.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_biimp (σ : P → TenseFormula Q) (φ ψ : TenseFormula P) :
     (φ.biimp ψ).subst σ = (φ.subst σ).biimp (ψ.subst σ) := by rfl
+
 @[simp, grind =] theorem subst_dia0 (σ : P → TenseFormula Q) (φ : TenseFormula P) :
     φ.dia0.subst σ = (φ.subst σ).dia0 := by rfl
+
 @[simp, grind =] theorem subst_dia1 (σ : P → TenseFormula Q) (φ : TenseFormula P) :
     φ.dia1.subst σ = (φ.subst σ).dia1 := by rfl
 
@@ -163,7 +185,9 @@ theorem subst_comp (τ : Q → TenseFormula R') (σ : P → TenseFormula Q) (φ 
 
 /-- Variable renaming along `f : P → Q`. -/
 def map (f : P → Q) : TenseFormula P → TenseFormula Q := subst (var ∘ f)
+
 theorem map_def (f : P → Q) : map f = subst (var ∘ f) := by rfl
+
 @[simp, grind =] theorem map_apply (f : P → Q) (φ : TenseFormula P) :
     φ.map f = φ.subst (var ∘ f) := by rfl
 
@@ -188,14 +212,19 @@ theorem varFinset_def [DecidableEq P] :
 
 @[simp, grind =] theorem varFinset_var [DecidableEq P] (p : P) :
     (var p).varFinset = {p} := by rfl
+
 @[simp, grind =] theorem varFinset_bot [DecidableEq P] :
     (.bot : TenseFormula P).varFinset = ∅ := by rfl
+
 @[simp, grind =] theorem varFinset_and [DecidableEq P] (φ ψ : TenseFormula P) :
     (φ.and ψ).varFinset = φ.varFinset ∪ ψ.varFinset := by rfl
+
 @[simp, grind =] theorem varFinset_imp [DecidableEq P] (φ ψ : TenseFormula P) :
     (φ.imp ψ).varFinset = φ.varFinset ∪ ψ.varFinset := by rfl
+
 @[simp, grind =] theorem varFinset_box0 [DecidableEq P] (φ : TenseFormula P) :
     φ.box0.varFinset = φ.varFinset := by rfl
+
 @[simp, grind =] theorem varFinset_box1 [DecidableEq P] (φ : TenseFormula P) :
     φ.box1.varFinset = φ.varFinset := by rfl
 
@@ -223,39 +252,50 @@ theorem satisfies_def (R : W → W → Prop) (V : P → Set W) :
 
 @[simp, grind =] theorem satisfies_var (R : W → W → Prop) (V : P → Set W) (w : W) (p : P) :
     Satisfies R V w (.var p) ↔ w ∈ V p := by rfl
+
 @[simp, grind =] theorem satisfies_bot (R : W → W → Prop) (V : P → Set W) (w : W) :
     Satisfies R V w .bot ↔ False := by rfl
+
 @[simp, grind =] theorem satisfies_and (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : TenseFormula P) :
     Satisfies R V w (φ.and ψ) ↔ Satisfies R V w φ ∧ Satisfies R V w ψ := by rfl
+
 @[simp, grind =] theorem satisfies_imp (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : TenseFormula P) :
     Satisfies R V w (φ.imp ψ) ↔ (Satisfies R V w φ → Satisfies R V w ψ) := by rfl
+
 @[simp, grind =] theorem satisfies_box0 (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : TenseFormula P) :
     Satisfies R V w φ.box0 ↔ ∀ u, R w u → Satisfies R V u φ := by rfl
+
 @[simp, grind =] theorem satisfies_box1 (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : TenseFormula P) :
     Satisfies R V w φ.box1 ↔ ∀ u, R u w → Satisfies R V u φ := by rfl
+
 @[simp, grind =] theorem satisfies_neg (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : TenseFormula P) : Satisfies R V w φ.neg ↔ ¬ Satisfies R V w φ := by rfl
+
 @[simp, grind =] theorem satisfies_top (R : W → W → Prop) (V : P → Set W) (w : W) :
     Satisfies R V w top ↔ True := by simp [top_def, neg_eq]
+
 @[simp, grind =] theorem satisfies_or (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : TenseFormula P) :
     Satisfies R V w (φ.or ψ) ↔ Satisfies R V w φ ∨ Satisfies R V w ψ := by
   rw [or_eq, satisfies_imp, satisfies_neg]
   exact ⟨fun h ↦ (Classical.em (Satisfies R V w φ)).imp id h,
     fun h hn ↦ h.elim (absurd · hn) id⟩
+
 @[simp, grind =] theorem satisfies_biimp (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ ψ : TenseFormula P) :
     Satisfies R V w (φ.biimp ψ) ↔ (Satisfies R V w φ ↔ Satisfies R V w ψ) := by
   rw [biimp_eq, satisfies_and, satisfies_imp, satisfies_imp]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩, fun h ↦ ⟨h.mp, h.mpr⟩⟩
+
 @[simp, grind =] theorem satisfies_dia0 (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : TenseFormula P) :
     Satisfies R V w φ.dia0 ↔ ∃ u, R w u ∧ Satisfies R V u φ := by
   rw [dia0_eq, satisfies_neg, satisfies_box0]; push Not; simp
+
 @[simp, grind =] theorem satisfies_dia1 (R : W → W → Prop) (V : P → Set W) (w : W)
     (φ : TenseFormula P) :
     Satisfies R V w φ.dia1 ↔ ∃ u, R u w ∧ Satisfies R V u φ := by
@@ -299,6 +339,7 @@ def FrameValid (R : W → W → Prop) (φ : TenseFormula P) : Prop :=
 theorem frameValid_def (R : W → W → Prop) :
     (FrameValid R : TenseFormula P → Prop) =
       fun φ ↦ ∀ (V : P → Set W) (w : W), Satisfies R V w φ := by rfl
+
 @[simp, grind =] theorem frameValid_iff (R : W → W → Prop) (φ : TenseFormula P) :
     FrameValid R φ ↔ ∀ (V : P → Set W) (w : W), Satisfies R V w φ := by rfl
 
@@ -403,71 +444,88 @@ theorem IsPropTautology.mp {φ ψ : TenseFormula P}
 
 /-- Hilbert axiom $K$: $p_0 \to (p_1 \to p_0)$. -/
 def axiomK : TenseFormula ℕ := (var 0).imp ((var 1).imp (var 0))
+
 theorem axiomK_def : axiomK = (var 0).imp ((var 1).imp (var 0)) := by rfl
 
 /-- Hilbert axiom $S$: $(p_0 \to (p_1 \to p_2)) \to ((p_0 \to p_1) \to (p_0 \to p_2))$. -/
 def axiomS : TenseFormula ℕ :=
   ((var 0).imp ((var 1).imp (var 2))).imp (((var 0).imp (var 1)).imp ((var 0).imp (var 2)))
+
 theorem axiomS_def :
     axiomS = ((var 0).imp ((var 1).imp (var 2))).imp
       (((var 0).imp (var 1)).imp ((var 0).imp (var 2))) := by rfl
 
 /-- Double-negation elimination axiom: $\neg\neg p_0 \to p_0$. -/
 def axiomDNE : TenseFormula ℕ := (var 0).neg.neg.imp (var 0)
+
 theorem axiomDNE_def : axiomDNE = (var 0).neg.neg.imp (var 0) := by rfl
 
 /-- Ex falso quodlibet axiom: $\bot \to p_0$. -/
 def axiomEFQ : TenseFormula ℕ := (.bot : TenseFormula ℕ).imp (var 0)
+
 theorem axiomEFQ_def : axiomEFQ = (.bot : TenseFormula ℕ).imp (var 0) := by rfl
 
 /-- Left conjunction elimination axiom: $(p_0 \land p_1) \to p_0$. -/
 def axiomAnd1 : TenseFormula ℕ := ((var 0).and (var 1)).imp (var 0)
+
 theorem axiomAnd1_def : axiomAnd1 = ((var 0).and (var 1)).imp (var 0) := by rfl
 
 /-- Right conjunction elimination axiom: $(p_0 \land p_1) \to p_1$. -/
 def axiomAnd2 : TenseFormula ℕ := ((var 0).and (var 1)).imp (var 1)
+
 theorem axiomAnd2_def : axiomAnd2 = ((var 0).and (var 1)).imp (var 1) := by rfl
 
 /-- Conjunction introduction axiom: $p_0 \to (p_1 \to (p_0 \land p_1))$. -/
 def axiomAnd3 : TenseFormula ℕ := (var 0).imp ((var 1).imp ((var 0).and (var 1)))
+
 theorem axiomAnd3_def : axiomAnd3 = (var 0).imp ((var 1).imp ((var 0).and (var 1))) := by rfl
 
 /-- Future distribution axiom $K_0$: $\Box_0(p_0 \to p_1) \to (\Box_0 p_0 \to \Box_0 p_1)$. -/
 def axiomK0 : TenseFormula ℕ :=
   (box0 ((var 0).imp (var 1))).imp ((box0 (var 0)).imp (box0 (var 1)))
+
 theorem axiomK0_def :
     axiomK0 = (box0 ((var 0).imp (var 1))).imp ((box0 (var 0)).imp (box0 (var 1))) := by rfl
 
 /-- Past distribution axiom $K_1$: $\Box_1(p_0 \to p_1) \to (\Box_1 p_0 \to \Box_1 p_1)$. -/
 def axiomK1 : TenseFormula ℕ :=
   (box1 ((var 0).imp (var 1))).imp ((box1 (var 0)).imp (box1 (var 1)))
+
 theorem axiomK1_def :
     axiomK1 = (box1 ((var 0).imp (var 1))).imp ((box1 (var 0)).imp (box1 (var 1))) := by rfl
 
 /-- Forward-past interaction axiom $T_0$: $p_0 \to \Box_0 \Diamond_1 p_0$. -/
 def axiomT0 : TenseFormula ℕ := (var 0).imp (box0 (dia1 (var 0)))
+
 theorem axiomT0_def : axiomT0 = (var 0).imp (box0 (dia1 (var 0))) := by rfl
 
 /-- Past-forward interaction axiom $T_1$: $p_0 \to \Box_1 \Diamond_0 p_0$. -/
 def axiomT1 : TenseFormula ℕ := (var 0).imp (box1 (dia0 (var 0)))
+
 theorem axiomT1_def : axiomT1 = (var 0).imp (box1 (dia0 (var 0))) := by rfl
 
 theorem isPropTautology_axiomK : axiomK.IsPropTautology := by
   intro v _ _ himp; rw [axiomK_def]; simp only [himp]; cases v (var 0) <;> cases v (var 1) <;> rfl
+
 theorem isPropTautology_axiomS : axiomS.IsPropTautology := by
   intro v _ _ himp; rw [axiomS_def]; simp only [himp]
   cases v (var 0) <;> cases v (var 1) <;> cases v (var 2) <;> rfl
+
 theorem isPropTautology_axiomDNE : axiomDNE.IsPropTautology := by
   intro v hbot _ himp; rw [axiomDNE_def, neg_eq, neg_eq]; simp only [himp, hbot]
   cases v (var 0) <;> rfl
+
 theorem isPropTautology_axiomEFQ : axiomEFQ.IsPropTautology := by
   intro v hbot _ himp; rw [axiomEFQ_def]; simp only [himp, hbot]; rfl
+
 theorem isPropTautology_axiomAnd1 : axiomAnd1.IsPropTautology := by
   intro v _ hand himp; rw [axiomAnd1_def]; simp only [himp, hand]
   cases v (var 0) <;> cases v (var 1) <;> rfl
+
 theorem isPropTautology_axiomAnd2 : axiomAnd2.IsPropTautology := by
   intro v _ hand himp; rw [axiomAnd2_def]; simp only [himp, hand]
   cases v (var 0) <;> cases v (var 1) <;> rfl
+
 theorem isPropTautology_axiomAnd3 : axiomAnd3.IsPropTautology := by
   intro v _ hand himp; rw [axiomAnd3_def]; simp only [himp, hand]
   cases v (var 0) <;> cases v (var 1) <;> rfl
@@ -510,13 +568,18 @@ theorem encode_def :
   funext φ; cases φ <;> rfl
 
 @[simp, grind =] theorem encode_var (p : ℕ) : encode (.var p) = Nat.pair 0 p := by rfl
+
 @[simp, grind =] theorem encode_bot : encode (.bot : TenseFormula ℕ) = Nat.pair 1 0 := by rfl
+
 @[simp, grind =] theorem encode_and (φ ψ : TenseFormula ℕ) :
     encode (φ.and ψ) = Nat.pair 2 (Nat.pair (encode φ) (encode ψ)) := by rfl
+
 @[simp, grind =] theorem encode_imp (φ ψ : TenseFormula ℕ) :
     encode (φ.imp ψ) = Nat.pair 3 (Nat.pair (encode φ) (encode ψ)) := by rfl
+
 @[simp, grind =] theorem encode_box0 (φ : TenseFormula ℕ) :
     encode φ.box0 = Nat.pair 4 (encode φ) := by rfl
+
 @[simp, grind =] theorem encode_box1 (φ : TenseFormula ℕ) :
     encode φ.box1 = Nat.pair 5 (encode φ) := by rfl
 
@@ -948,8 +1011,10 @@ theorem isNormal_iff_hilbert (L : Set (TenseFormula ℕ)) :
 
 /-- A tense logic is consistent if it does not contain falsum `⊥`. -/
 def IsConsistent (L : Set (TenseFormula ℕ)) : Prop := TenseFormula.bot ∉ L
+
 theorem isConsistent_def :
     IsConsistent = fun L : Set (TenseFormula ℕ) ↦ TenseFormula.bot ∉ L := by rfl
+
 @[simp, grind =] theorem isConsistent_iff (L : Set (TenseFormula ℕ)) :
     IsConsistent L ↔ TenseFormula.bot ∉ L := by rfl
 
@@ -988,7 +1053,9 @@ inductive Derives (Γ : Set (TenseFormula ℕ)) : TenseFormula ℕ → Prop wher
 
 /-- Normal tense-logic closure of a set of formulas `Γ`. -/
 def closure (Γ : Set (TenseFormula ℕ)) : Set (TenseFormula ℕ) := {φ | Derives Γ φ}
+
 theorem closure_def : closure = fun Γ : Set (TenseFormula ℕ) ↦ {φ | Derives Γ φ} := by rfl
+
 @[simp, grind =] theorem mem_closure_iff (Γ : Set (TenseFormula ℕ)) (φ : TenseFormula ℕ) :
     φ ∈ closure Γ ↔ Derives Γ φ := by rfl
 
@@ -1028,8 +1095,11 @@ theorem closure_eq_self_of_isNormal {L : Set (TenseFormula ℕ)} (hL : IsNormal 
 
 /-- The minimal normal tense logic $\mathbf{K}_t$. -/
 def ktLogic : Set (TenseFormula ℕ) := closure ∅
+
 theorem ktLogic_def : ktLogic = closure ∅ := by rfl
+
 theorem isNormal_ktLogic : IsNormal ktLogic := isNormal_closure ∅
+
 theorem ktLogic_subset_of_isNormal {L : Set (TenseFormula ℕ)} (hL : IsNormal L) :
     ktLogic ⊆ L := closure_minimal (Set.empty_subset L) hL
 
@@ -1037,8 +1107,10 @@ theorem ktLogic_subset_of_isNormal {L : Set (TenseFormula ℕ)} (hL : IsNormal L
 
 /-- The tense logic of a Kripke frame `(W, R)`: all formulas valid on `(W, R)`. -/
 def frameLogic {W : Type w} (R : W → W → Prop) : Set (TenseFormula ℕ) := {φ | φ.FrameValid R}
+
 theorem frameLogic_def {W : Type w} (R : W → W → Prop) :
     frameLogic R = {φ | φ.FrameValid R} := by rfl
+
 @[simp, grind =] theorem mem_frameLogic_iff {W : Type w} (R : W → W → Prop) (φ : TenseFormula ℕ) :
     φ ∈ frameLogic R ↔ φ.FrameValid R := by rfl
 
@@ -1062,9 +1134,11 @@ theorem frameLogic_eq_of_relIso {W₁ : Type w₁} {W₂ : Type w₂}
 /-- A tense logic is tabular if it is the logic of a single nonempty finite Kripke frame. -/
 def IsTabular (L : Set (TenseFormula ℕ)) : Prop :=
   ∃ (W : Type) (_ : Fintype W) (_ : Nonempty W) (R : W → W → Prop), L = frameLogic R
+
 theorem isTabular_def :
     IsTabular = fun L : Set (TenseFormula ℕ) ↦
       ∃ (W : Type) (_ : Fintype W) (_ : Nonempty W) (R : W → W → Prop), L = frameLogic R := by rfl
+
 theorem isTabular_iff (L : Set (TenseFormula ℕ)) :
     IsTabular L ↔
       ∃ (W : Type) (_ : Fintype W) (_ : Nonempty W) (R : W → W → Prop), L = frameLogic R := by rfl
@@ -1101,10 +1175,12 @@ consistent normal extension of it is tabular. -/
 def IsPretabular (L : Set (TenseFormula ℕ)) : Prop :=
   IsNormal L ∧ IsConsistent L ∧ ¬ IsTabular L ∧
     ∀ L', IsNormal L' → L ⊂ L' → IsConsistent L' → IsTabular L'
+
 theorem isPretabular_def :
     IsPretabular = fun L : Set (TenseFormula ℕ) ↦
       IsNormal L ∧ IsConsistent L ∧ ¬ IsTabular L ∧
         ∀ L', IsNormal L' → L ⊂ L' → IsConsistent L' → IsTabular L' := by rfl
+
 theorem isPretabular_iff (L : Set (TenseFormula ℕ)) :
     IsPretabular L ↔
       IsNormal L ∧ IsConsistent L ∧ ¬ IsTabular L ∧
@@ -1112,34 +1188,44 @@ theorem isPretabular_iff (L : Set (TenseFormula ℕ)) :
 
 /-- The one-point reflexive Kripke frame. -/
 def reflOneFrame : Unit → Unit → Prop := fun _ _ ↦ True
+
 theorem reflOneFrame_def : reflOneFrame = fun _ _ ↦ True := by rfl
 
 /-- The one-point irreflexive Kripke frame. -/
 def irreflOneFrame : Unit → Unit → Prop := fun _ _ ↦ False
+
 theorem irreflOneFrame_def : irreflOneFrame = fun _ _ ↦ False := by rfl
 
 theorem isNormal_frameLogic_reflOne : IsNormal (frameLogic reflOneFrame) :=
   isNormal_frameLogic reflOneFrame
+
 theorem isConsistent_frameLogic_reflOne : IsConsistent (frameLogic reflOneFrame) :=
   isConsistent_frameLogic reflOneFrame
+
 theorem isTabular_frameLogic_reflOne : IsTabular (frameLogic reflOneFrame) :=
   isTabular_frameLogic reflOneFrame
+
 theorem var_zero_not_mem_frameLogic_reflOne :
     (.var 0 : TenseFormula ℕ) ∉ frameLogic reflOneFrame := by
   intro h; exact h (fun _ ↦ ∅) ()
 
 theorem isNormal_frameLogic_irreflOne : IsNormal (frameLogic irreflOneFrame) :=
   isNormal_frameLogic irreflOneFrame
+
 theorem isConsistent_frameLogic_irreflOne : IsConsistent (frameLogic irreflOneFrame) :=
   isConsistent_frameLogic irreflOneFrame
+
 theorem isTabular_frameLogic_irreflOne : IsTabular (frameLogic irreflOneFrame) :=
   isTabular_frameLogic irreflOneFrame
+
 theorem box0_bot_mem_frameLogic_irreflOne :
     (.bot : TenseFormula ℕ).box0 ∈ frameLogic irreflOneFrame := by
   intro _ _ _ h; exact h
+
 theorem box0_bot_not_mem_frameLogic_reflOne :
     (.bot : TenseFormula ℕ).box0 ∉ frameLogic reflOneFrame := by
   intro h; exact h (fun _ ↦ ∅) () () trivial
+
 theorem frameLogic_irreflOne_ne_reflOne :
     frameLogic irreflOneFrame ≠ frameLogic reflOneFrame := by
   intro h; exact box0_bot_not_mem_frameLogic_reflOne (h ▸ box0_bot_mem_frameLogic_irreflOne)

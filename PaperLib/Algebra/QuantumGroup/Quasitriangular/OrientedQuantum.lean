@@ -46,12 +46,15 @@ theorem opRightLinearEquiv_def (R A B : Type*) [CommSemiring R] [AddCommMonoid A
 @[simp, grind =] theorem opRightLinearEquiv_tmul {R A B : Type*} [CommSemiring R]
     [AddCommMonoid A] [Module R A] [Semiring B] [Algebra R B] (a : A) (b : B) :
     opRightLinearEquiv R A B (a ⊗ₜ[R] b) = a ⊗ₜ[R] MulOpposite.op b := by rfl
+
 @[simp, grind =] theorem opRightLinearEquiv_symm_tmul {R A B : Type*} [CommSemiring R]
     [AddCommMonoid A] [Module R A] [Semiring B] [Algebra R B] (a : A) (b : Bᵐᵒᵖ) :
     (opRightLinearEquiv R A B).symm (a ⊗ₜ[R] b) = a ⊗ₜ[R] b.unop := by rfl
+
 @[simp, grind =] theorem opRightLinearEquiv_one {R A B : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] [Semiring B] [Algebra R B] : opRightLinearEquiv R A B (1 : A ⊗[R] B) = 1 := by
   rw [one_def, opRightLinearEquiv_tmul, MulOpposite.op_one, ← one_def]
+
 @[simp, grind =] theorem opRightLinearEquiv_symm_one {R A B : Type*} [CommSemiring R] [Semiring A]
     [Algebra R A] [Semiring B] [Algebra R B] :
     (opRightLinearEquiv R A B).symm (1 : A ⊗[R] Bᵐᵒᵖ) = 1 := by
@@ -150,10 +153,13 @@ variable {R H : Type*} [CommSemiring R] [Semiring H] [Algebra R H]
 /-- Construct a bundled `OrientedQuantum R H` from `IsOrientedQuantum r D U`. -/
 def ofIsOrientedQuantum (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H) (h : IsOrientedQuantum r D U) :
     OrientedQuantum R H := ⟨r, D, U, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩
+
 @[simp, grind =] theorem ofIsOrientedQuantum_rUnit (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H)
     (h : IsOrientedQuantum r D U) : (ofIsOrientedQuantum r D U h).rUnit = r := by rfl
+
 @[simp, grind =] theorem ofIsOrientedQuantum_autD (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H)
     (h : IsOrientedQuantum r D U) : (ofIsOrientedQuantum r D U h).autD = D := by rfl
+
 @[simp, grind =] theorem ofIsOrientedQuantum_autU (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H)
     (h : IsOrientedQuantum r D U) : (ofIsOrientedQuantum r D U h).autU = U := by rfl
 
@@ -165,11 +171,13 @@ theorem isOrientedQuantum_rUnit (𝒪 : OrientedQuantum R H) :
 
 /-- Underlying tensor element `r ∈ H ⊗[R] H` of an oriented quantum algebra. -/
 def rElem (𝒪 : OrientedQuantum R H) : H ⊗[R] H := 𝒪.rUnit.val
+
 /-- Underlying inverse tensor element `r⁻¹ ∈ H ⊗[R] H` of an oriented quantum algebra. -/
 def invElem (𝒪 : OrientedQuantum R H) : H ⊗[R] H := (𝒪.rUnit⁻¹).val
 
 @[simp, grind =] theorem rElem_ofIsOrientedQuantum (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H)
     (h : IsOrientedQuantum r D U) : (ofIsOrientedQuantum r D U h).rElem = r.val := by rfl
+
 @[simp, grind =] theorem invElem_ofIsOrientedQuantum (r : (H ⊗[R] H)ˣ) (D U : H ≃ₐ[R] H)
     (h : IsOrientedQuantum r D U) : (ofIsOrientedQuantum r D U h).invElem = (r⁻¹).val := by rfl
 
@@ -177,17 +185,22 @@ variable (𝒪 : OrientedQuantum R H)
 
 /-- Equational definition of `OrientedQuantum.rElem`. -/
 theorem rElem_def : 𝒪.rElem = 𝒪.rUnit.val := by rfl
+
 /-- Equational definition of `OrientedQuantum.invElem`. -/
 theorem invElem_def : 𝒪.invElem = (𝒪.rUnit⁻¹).val := by rfl
+
 @[simp, grind =] theorem rElem_mul_invElem : 𝒪.rElem * 𝒪.invElem = 1 := 𝒪.rUnit.val_inv
+
 @[simp, grind =] theorem invElem_mul_rElem : 𝒪.invElem * 𝒪.rElem = 1 := 𝒪.rUnit.inv_val
 
 /-- Pointwise evaluation of `commute_aut`: `U(D(h)) = D(U(h))`. -/
 theorem commute_aut_apply (h : H) : 𝒪.autU (𝒪.autD h) = 𝒪.autD (𝒪.autU h) :=
   AlgEquiv.congr_fun 𝒪.commute_aut h
+
 /-- Pointwise commutation `D(U(h)) = U(D(h))`. -/
 theorem autD_autU_apply (h : H) : 𝒪.autD (𝒪.autU h) = 𝒪.autU (𝒪.autD h) :=
   (𝒪.commute_aut_apply h).symm
+
 /-- Pointwise commutation `U(D(h)) = D(U(h))`. -/
 theorem autU_autD_apply (h : H) : 𝒪.autU (𝒪.autD h) = 𝒪.autD (𝒪.autU h) :=
   𝒪.commute_aut_apply h
@@ -203,6 +216,7 @@ private lemma map_invElem_of_map_rElem (A : H ≃ₐ[R] H)
 theorem map_autD_invElem :
     TensorProduct.map 𝒪.autD.toAlgHom 𝒪.autD.toAlgHom 𝒪.invElem = 𝒪.invElem :=
   map_invElem_of_map_rElem 𝒪 𝒪.autD 𝒪.map_autD_rElem
+
 /-- Invariance of `r⁻¹` under `autU ⊗ autU`. -/
 theorem map_autU_invElem :
     TensorProduct.map 𝒪.autU.toAlgHom 𝒪.autU.toAlgHom 𝒪.invElem = 𝒪.invElem :=
@@ -213,6 +227,7 @@ theorem mul_opRight_eq_one_elem : TensorProduct.opRightLinearEquiv R H H
     (TensorProduct.map 𝒪.autD.toAlgHom (AlgHom.id R H) 𝒪.invElem) *
     TensorProduct.opRightLinearEquiv R H H
       (TensorProduct.map (AlgHom.id R H) 𝒪.autU.toAlgHom 𝒪.rElem) = 1 := 𝒪.mul_opRight_eq_one
+
 /-- Reversed opposite right-tensor inverse equation in terms of `rElem` and `invElem`. -/
 theorem opRight_mul_eq_one_elem : TensorProduct.opRightLinearEquiv R H H
     (TensorProduct.map (AlgHom.id R H) 𝒪.autU.toAlgHom 𝒪.rElem) *
@@ -224,38 +239,51 @@ def opLeftInvUnit : (H ⊗[R] Hᵐᵒᵖ)ˣ :=
   ⟨TensorProduct.opRightLinearEquiv R H H (TensorProduct.map 𝒪.autD.toAlgHom (AlgHom.id R H)
       𝒪.invElem), TensorProduct.opRightLinearEquiv R H H (TensorProduct.map (AlgHom.id R H)
       𝒪.autU.toAlgHom 𝒪.rElem), 𝒪.mul_opRight_eq_one, 𝒪.opRight_mul_eq_one⟩
+
 /-- Bundled unit `(id ⊗ U)(r)` in `(H ⊗[R] Hᵐᵒᵖ)ˣ`, equal to `𝒪.opLeftInvUnit⁻¹`. -/
 def opRightUnit : (H ⊗[R] Hᵐᵒᵖ)ˣ := 𝒪.opLeftInvUnit⁻¹
+
 @[simp, grind =] theorem coe_opLeftInvUnit : (𝒪.opLeftInvUnit : H ⊗[R] Hᵐᵒᵖ) =
     TensorProduct.opRightLinearEquiv R H H
       (TensorProduct.map 𝒪.autD.toAlgHom (AlgHom.id R H) 𝒪.invElem) := by rfl
+
 @[simp, grind =] theorem coe_opRightUnit : (𝒪.opRightUnit : H ⊗[R] Hᵐᵒᵖ) =
     TensorProduct.opRightLinearEquiv R H H
       (TensorProduct.map (AlgHom.id R H) 𝒪.autU.toAlgHom 𝒪.rElem) := by rfl
+
 @[simp, grind =] theorem coe_inv_opRightUnit :
     ((𝒪.opRightUnit⁻¹ : (H ⊗[R] Hᵐᵒᵖ)ˣ) : H ⊗[R] Hᵐᵒᵖ) = TensorProduct.opRightLinearEquiv R H H
       (TensorProduct.map 𝒪.autD.toAlgHom (AlgHom.id R H) 𝒪.invElem) := by rfl
+
 @[simp, grind =] theorem inv_opLeftInvUnit : 𝒪.opLeftInvUnit⁻¹ = 𝒪.opRightUnit := by rfl
 
 /-- First-two-leg unit `r₁₂ ∈ (H ⊗[R] (H ⊗[R] H))ˣ`. -/
 def leg12Unit : (H ⊗[R] (H ⊗[R] H))ˣ :=
   Units.map (include12 H (R := R) (A := H) (B := H)).toMonoidHom 𝒪.rUnit
+
 /-- Outer-two-leg unit `r₁₃ ∈ (H ⊗[R] (H ⊗[R] H))ˣ`. -/
 def leg13Unit : (H ⊗[R] (H ⊗[R] H))ˣ :=
   Units.map (include13 H (R := R) (A := H) (C := H)).toMonoidHom 𝒪.rUnit
+
 /-- Last-two-leg unit `r₂₃ ∈ (H ⊗[R] (H ⊗[R] H))ˣ`. -/
 def leg23Unit : (H ⊗[R] (H ⊗[R] H))ˣ :=
   Units.map (include23 H (R := R) (B := H) (C := H)).toMonoidHom 𝒪.rUnit
+
 @[simp, grind =] theorem coe_leg12Unit :
     (𝒪.leg12Unit : H ⊗[R] (H ⊗[R] H)) = include12 H 𝒪.rElem := by rfl
+
 @[simp, grind =] theorem coe_leg13Unit :
     (𝒪.leg13Unit : H ⊗[R] (H ⊗[R] H)) = include13 H 𝒪.rElem := by rfl
+
 @[simp, grind =] theorem coe_leg23Unit :
     (𝒪.leg23Unit : H ⊗[R] (H ⊗[R] H)) = include23 H 𝒪.rElem := by rfl
+
 @[simp, grind =] theorem coe_inv_leg12Unit : ((𝒪.leg12Unit⁻¹ : (H ⊗[R] (H ⊗[R] H))ˣ) :
     H ⊗[R] (H ⊗[R] H)) = include12 H 𝒪.invElem := by rfl
+
 @[simp, grind =] theorem coe_inv_leg13Unit : ((𝒪.leg13Unit⁻¹ : (H ⊗[R] (H ⊗[R] H))ˣ) :
     H ⊗[R] (H ⊗[R] H)) = include13 H 𝒪.invElem := by rfl
+
 @[simp, grind =] theorem coe_inv_leg23Unit : ((𝒪.leg23Unit⁻¹ : (H ⊗[R] (H ⊗[R] H))ˣ) :
     H ⊗[R] (H ⊗[R] H)) = include23 H 𝒪.invElem := by rfl
 
@@ -263,15 +291,18 @@ def leg23Unit : (H ⊗[R] (H ⊗[R] H))ˣ :=
 theorem yang_baxter :
     𝒪.leg12Unit * 𝒪.leg13Unit * 𝒪.leg23Unit = 𝒪.leg23Unit * 𝒪.leg13Unit * 𝒪.leg12Unit :=
   Units.ext 𝒪.yang_baxter_elem
+
 /-- Inverse quantum Yang–Baxter equation in `(H ⊗[R] (H ⊗[R] H))ˣ`. -/
 theorem yang_baxter_inv : 𝒪.leg23Unit⁻¹ * 𝒪.leg13Unit⁻¹ * 𝒪.leg12Unit⁻¹ =
     𝒪.leg12Unit⁻¹ * 𝒪.leg13Unit⁻¹ * 𝒪.leg23Unit⁻¹ := by
   simpa only [mul_inv_rev, mul_assoc] using congrArg Inv.inv 𝒪.yang_baxter
+
 /-- Inverse quantum Yang–Baxter equation in `H ⊗[R] (H ⊗[R] H)`. -/
 theorem yang_baxter_inv_elem : include23 H 𝒪.invElem *
     include13 H 𝒪.invElem * include12 H 𝒪.invElem =
     include12 H 𝒪.invElem * include13 H 𝒪.invElem *
       include23 H 𝒪.invElem := congrArg Units.val 𝒪.yang_baxter_inv
+
 /-- Equivalent form `r₁₃ r₂₃ = r₁₂⁻¹ r₂₃ r₁₃ r₁₂` of the quantum Yang–Baxter equation. -/
 theorem include13_mul_include23_eq :
     include13 H 𝒪.rElem * include23 H 𝒪.rElem =
@@ -325,10 +356,15 @@ def swapAut : OrientedQuantum R H where
   yang_baxter_elem := 𝒪.yang_baxter_elem
 
 @[simp, grind =] theorem swapAut_rUnit : 𝒪.swapAut.rUnit = 𝒪.rUnit := by rfl
+
 @[simp, grind =] theorem swapAut_rElem : 𝒪.swapAut.rElem = 𝒪.rElem := by rfl
+
 @[simp, grind =] theorem swapAut_invElem : 𝒪.swapAut.invElem = 𝒪.invElem := by rfl
+
 @[simp, grind =] theorem swapAut_autD : 𝒪.swapAut.autD = 𝒪.autU := by rfl
+
 @[simp, grind =] theorem swapAut_autU : 𝒪.swapAut.autU = 𝒪.autD := by rfl
+
 @[simp, grind =] theorem swapAut_swapAut : 𝒪.swapAut.swapAut = 𝒪 := by rfl
 
 end SwapAut
@@ -494,10 +530,13 @@ variable (𝒪 : OrientedQuantum R H) (𝒪' : OrientedQuantum R H')
 
 @[simp, grind =] theorem tensorProduct_rElem : (𝒪.tensorProduct 𝒪').rElem =
     TensorProduct.tensorTensorTensorComm R R R R H H H' H' (𝒪.rElem ⊗ₜ[R] 𝒪'.rElem) := by rfl
+
 @[simp, grind =] theorem tensorProduct_invElem : (𝒪.tensorProduct 𝒪').invElem =
     TensorProduct.tensorTensorTensorComm R R R R H H H' H' (𝒪.invElem ⊗ₜ[R] 𝒪'.invElem) := by rfl
+
 @[simp, grind =] theorem tensorProduct_autD :
     (𝒪.tensorProduct 𝒪').autD = TensorProduct.congr 𝒪.autD 𝒪'.autD := by rfl
+
 @[simp, grind =] theorem tensorProduct_autU :
     (𝒪.tensorProduct 𝒪').autU = TensorProduct.congr 𝒪.autU 𝒪'.autU := by rfl
 
@@ -572,12 +611,16 @@ variable (𝒪 : OrientedQuantum R H)
 
 @[simp, grind =] theorem congr_rElem (e : H ≃ₐ[R] H') :
     (𝒪.congr e).rElem = TensorProduct.map e.toAlgHom e.toAlgHom 𝒪.rElem := by rfl
+
 @[simp, grind =] theorem congr_invElem (e : H ≃ₐ[R] H') :
     (𝒪.congr e).invElem = TensorProduct.map e.toAlgHom e.toAlgHom 𝒪.invElem := by rfl
+
 @[simp, grind =] theorem congr_autD (e : H ≃ₐ[R] H') :
     (𝒪.congr e).autD = (e.symm.trans 𝒪.autD).trans e := by rfl
+
 @[simp, grind =] theorem congr_autU (e : H ≃ₐ[R] H') :
     (𝒪.congr e).autU = (e.symm.trans 𝒪.autU).trans e := by rfl
+
 @[simp, grind =] theorem congr_refl : 𝒪.congr AlgEquiv.refl = 𝒪 := by
   ext1
   · apply Units.ext
@@ -585,6 +628,7 @@ variable (𝒪 : OrientedQuantum R H)
     rw [TensorProduct.map_id, AlgHom.id_apply]
   · ext x; simp
   · ext x; simp
+
 @[simp, grind =] theorem congr_trans (e₁ : H ≃ₐ[R] H') (e₂ : H' ≃ₐ[R] H'') :
     (𝒪.congr e₁).congr e₂ = 𝒪.congr (e₁.trans e₂) := by
   ext1
@@ -628,6 +672,7 @@ noncomputable def invAntipodeAlgEquivOp : H ≃ₐ[R] Hᵐᵒᵖ :=
 
 @[simp, grind =] theorem invAntipodeAlgEquivOp_symm_apply (x : Hᵐᵒᵖ) :
     (invAntipodeAlgEquivOp hS).symm x = HopfAlgebra.antipode R x.unop := by rfl
+
 @[simp, grind =] theorem invAntipodeAlgEquivOp_apply (h : H) : invAntipodeAlgEquivOp hS h =
     MulOpposite.op ((LinearEquiv.ofBijective (HopfAlgebra.antipode R) hS).symm h) := by
   apply MulOpposite.unop_injective; apply hS.injective
@@ -641,6 +686,7 @@ noncomputable def invAntipodeSqAlgEquiv : H ≃ₐ[R] H :=
 @[simp, grind =] theorem invAntipodeSqAlgEquiv_symm_apply (h : H) :
     (invAntipodeSqAlgEquiv hS).symm h = HopfAlgebra.antipode R (HopfAlgebra.antipode R h) := by
   rfl
+
 @[simp, grind =] theorem invAntipodeSqAlgEquiv_apply (h : H) : invAntipodeSqAlgEquiv hS h =
     (LinearEquiv.ofBijective (HopfAlgebra.antipode R) hS).symm
       ((LinearEquiv.ofBijective (HopfAlgebra.antipode R) hS).symm h) := by
@@ -655,6 +701,7 @@ noncomputable def invAntipodeSqAlgEquiv : H ≃ₐ[R] H :=
 theorem antipode_antipode_invAntipodeSqAlgEquiv (h : H) :
     HopfAlgebra.antipode R (HopfAlgebra.antipode R (invAntipodeSqAlgEquiv hS h)) = h := by
   rw [← invAntipodeSqAlgEquiv_symm_apply hS, AlgEquiv.symm_apply_apply]
+
 /-- Applying `S⁻²` after `S²` yields the identity. -/
 theorem invAntipodeSqAlgEquiv_antipode_antipode (h : H) :
     invAntipodeSqAlgEquiv hS (HopfAlgebra.antipode R (HopfAlgebra.antipode R h)) = h := by
@@ -757,6 +804,7 @@ def UniversalRMatrix.ofComulCounit : UniversalRMatrix R H where
 
 @[simp, grind =] theorem UniversalRMatrix.ofComulCounit_rElem :
     (UniversalRMatrix.ofComulCounit r hcomm hleft hright hcounitL).rElem = r := by rfl
+
 @[simp, grind =] theorem UniversalRMatrix.ofComulCounit_invElem :
     (UniversalRMatrix.ofComulCounit r hcomm hleft hright hcounitL).invElem =
       (HopfAlgebra.antipode R).rTensor H r := by rfl
@@ -861,11 +909,15 @@ noncomputable def toOrientedQuantum : Algebra.OrientedQuantum R H where
   yang_baxter_elem := 𝓡.yang_baxter_elem
 
 @[simp, grind =] theorem toOrientedQuantum_rUnit : 𝓡.toOrientedQuantum.rUnit = 𝓡.rUnit := by rfl
+
 @[simp, grind =] theorem toOrientedQuantum_rElem : 𝓡.toOrientedQuantum.rElem = 𝓡.rElem := by rfl
+
 @[simp, grind =] theorem toOrientedQuantum_invElem :
     𝓡.toOrientedQuantum.invElem = 𝓡.invElem := by rfl
+
 @[simp, grind =] theorem toOrientedQuantum_autD :
     𝓡.toOrientedQuantum.autD = AlgEquiv.refl := by rfl
+
 @[simp, grind =] theorem toOrientedQuantum_autU :
     𝓡.toOrientedQuantum.autU = HopfAlgebra.invAntipodeSqAlgEquiv 𝓡.antipode_bijective := by rfl
 

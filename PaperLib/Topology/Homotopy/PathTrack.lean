@@ -60,12 +60,15 @@ theorem mem_squareBoundary_iff {p : I × I} :
 
 /-- Every point `(0, t)` on the bottom edge lies in `unitInterval.squareBoundary`. -/
 theorem fst_zero_mem_squareBoundary (t : I) : ((0 : I), t) ∈ squareBoundary := .inl rfl
+
 /-- Every point `(1, t)` on the top edge lies in `unitInterval.squareBoundary`. -/
 theorem fst_one_mem_squareBoundary (t : I) : ((1 : I), t) ∈ squareBoundary :=
   .inr (.inl rfl)
+
 /-- Every point `(s, 0)` on the left edge lies in `unitInterval.squareBoundary`. -/
 theorem snd_zero_mem_squareBoundary (s : I) : (s, (0 : I)) ∈ squareBoundary :=
   .inr (.inr (.inl rfl))
+
 /-- Every point `(s, 1)` on the right edge lies in `unitInterval.squareBoundary`. -/
 theorem snd_one_mem_squareBoundary (s : I) : (s, (1 : I)) ∈ squareBoundary :=
   .inr (.inr (.inr rfl))

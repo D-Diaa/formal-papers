@@ -56,10 +56,13 @@ noncomputable def evalMonomial (rs : List R) (α : Fin rs.length →₀ ℕ) : R
 
 lemma evalMonomial_def (rs : List R) (α : Fin rs.length →₀ ℕ) :
     evalMonomial rs α = α.prod fun i k ↦ rs[i] ^ k := by rfl
+
 lemma evalMonomial_eq_prod (rs : List R) (α : Fin rs.length →₀ ℕ) :
     evalMonomial rs α = ∏ i : Fin rs.length, rs[i] ^ α i := Finsupp.prod_pow α fun i ↦ rs[i]
+
 @[simp, grind =] lemma evalMonomial_zero (rs : List R) : evalMonomial rs 0 = 1 :=
   Finsupp.prod_zero_index
+
 @[simp, grind =] lemma evalMonomial_single (rs : List R) (i : Fin rs.length) (k : ℕ) :
     evalMonomial rs (Finsupp.single i k) = rs[i] ^ k := Finsupp.prod_single_index (pow_zero _)
 
@@ -161,6 +164,7 @@ lemma isWeaklyQuasiRegular_def {rs : List R} :
 /-- Projection from `IsQuasiRegular` to `IsWeaklyQuasiRegular`. -/
 theorem IsQuasiRegular.toIsWeaklyQuasiRegular {rs : List R} (h : IsQuasiRegular M rs) :
     IsWeaklyQuasiRegular M rs := h.1
+
 /-- Properness $(r) M \ne M$ for an $M$-quasi-regular sequence $r$. -/
 theorem IsQuasiRegular.top_ne_smul {rs : List R} (h : IsQuasiRegular M rs) :
     (⊤ : Submodule R M) ≠ Ideal.ofList rs • ⊤ := h.2

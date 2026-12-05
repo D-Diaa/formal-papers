@@ -27,23 +27,33 @@ import TauCeti.RingTheory.DedekindDomain.AdicValuation.Completion
 import TauCeti.RingTheory.Polynomial.Cyclotomic.PrimePow
 
 /-!
-# All-Odd-Prime Semisimple Kubota–Leopoldt $\Sha^1$ Bounds, Parity Splitting, and Realizations
+# Complementary-Parity Splitting and $S$-Invariance of `plusTateShafarevich`
 
-Building on `KubotaLeopoldtBound`, `SmallPrimeReciprocity`, and `SmallPrimeDescent`, this module
-proves unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-1. Unramified local $H^0 = 0$ Bockstein lifts and all-odd-prime Kubota–Leopoldt length, cardinality,
-   exponent, and Fitting bounds on `OddConjShaPadicMod` and `OutsideShaPadicMod` (zero large-prime
-   restrictions and zero $(r - 1)!$ losses);
-2. Complementary-parity `plusTateShafarevich` disjointness, unconditional $S$-invariance, and the
-   canonical `𝒪 ⊗_{ℤ_ℓ} plusTateShafarevich` odd-isotypic Fitting bridge;
-3. Closed `0`-binder small-prime, coalescent, and irregular realizations plus sharpness.
+This module defines the complementary `-1`-conjugation-pullback submodule `minusTateShafarevich`
+and establishes two structural results for `plusTateShafarevich` over CM number fields:
+
+1. For every odd prime $\ell \ne 2$, CM number field $E$, $S \supseteq S_\ell(E)$, and
+   $e \in \mathbb{N}$, `plusTateShafarevich` and `minusTateShafarevich` have trivial intersection,
+   admit an injective $\mathbb{Z}_\ell$-linear map from their product into
+   `tateShafarevichPadicMod`, and satisfy length superadditivity.
+2. For every prime $\ell$, CM number field $E$, $e \ge 1$, and
+   $S_\ell(E) \subseteq S_1 \subseteq S_2$, inflation induces a $\mathbb{Z}_\ell$-linear
+   equivalence between `plusTateShafarevich` for $S_1$ and $S_2$, preserving finiteness and
+   $\mathbb{Z}_\ell$-module length unconditionally.
+
+## Main declarations
+
+* `minusTateShafarevich`: the complementary `-1`-conjugation-pullback $\mathbb{Z}_\ell$-submodule
+  of `tateShafarevichPadicMod`.
+* `plus_inf_minus_eq_bot_and_length_add_le`: disjointness of `plusTateShafarevich` and
+  `minusTateShafarevich`, injectivity of their sum map, and $\mathbb{Z}_\ell$-length
+  superadditivity for odd primes $\ell$.
+* `plusTateShafarevich_enlarge_linearEquiv_unconditional`: unconditional $S$-enlargement
+  $\mathbb{Z}_\ell$-linear equivalence, finiteness equivalence, and length invariance for
+  `plusTateShafarevich` when $e \ge 1$.
 
 ## References
 
-* B. Mazur and A. Wiles, *Class fields of abelian extensions of $\mathbb{Q}$*, Invent. Math.
-  **76** (1984), no. 2, 179–330, doi:10.1007/BF01388599.
-* K. Rubin, *Euler Systems*, Ann. of Math. Stud. **147**, Princeton Univ. Press (2000), Ch. III–IV,
-  doi:10.1515/9781400865208.
 * C. Soulé, *K-théorie des anneaux d'entiers de corps de nombres et cohomologie étale*,
   Invent. Math. **55** (1979), 251–295.
 * L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., GTM **83**, Springer (1997),
@@ -71,7 +81,7 @@ attribute [local instance] instAddCommGroup instTopologicalSpace instDiscreteTop
   instSMulPadicInt instModulePadicInt instContinuousSMulPadicInt instSMulG instDistribMulActionG
   instSMulCommClassGPadicInt instContinuousSMulG
 
-/-! ### 1. Unramified Local $H^0 = 0$ Bockstein Lifts and All-Odd-Prime Kubota–Leopoldt Bounds -/
+/-! ### 1. Local Ring Unit Helper -/
 
 section UnramifiedBocksteinAndMasterBounds
 
@@ -90,7 +100,7 @@ private lemma isUnit_one_sub_mul_pow_irreducible {O : Type*} [CommRing O] [IsLoc
 
 end UnramifiedBocksteinAndMasterBounds
 
-/-! ### 2. Complementary-Parity `plusTateShafarevich` Disjointness, $S$-Invariance & Bridge -/
+/-! ### 2. Complementary-Parity `plusTateShafarevich` Disjointness and $S$-Invariance -/
 
 section ComplementaryParityAndFitting
 
@@ -417,7 +427,7 @@ theorem plusTateShafarevich_enlarge_linearEquiv_unconditional {ℓ : ℕ} [Fact 
 
 end ComplementaryParityAndFitting
 
-/-! ### 3. Closed `0`-Binder Small-Prime, Below-Conductor & Coalescent Realizations and Sharpness -/
+/-! ### 3. Sign Character Helper for Groups of Order Two -/
 
 section SmallPrimeRealizationsAndSharpness
 

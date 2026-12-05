@@ -76,36 +76,47 @@ instance instInnerProductSpaceRealify {H : Type*} [NormedAddCommGroup H] [InnerP
 
 /-- Round-trip identity `ofRealify (toRealify x) = x`. -/
 @[simp] theorem ofRealify_toRealify {H : Type*} (x : H) : ofRealify (toRealify x) = x := rfl
+
 /-- Round-trip identity `toRealify (ofRealify x) = x`. -/
 @[simp] theorem toRealify_ofRealify {H : Type*} (x : Realify H) :
     toRealify (ofRealify x) = x := rfl
+
 /-- `toRealify` preserves `0`. -/
 @[simp] theorem toRealify_zero {H : Type*} [NormedAddCommGroup H] :
     toRealify (0 : H) = 0 := rfl
+
 /-- `toRealify` preserves addition. -/
 @[simp] theorem toRealify_add {H : Type*} [NormedAddCommGroup H] (x y : H) :
     toRealify (x + y) = toRealify x + toRealify y := rfl
+
 /-- `toRealify` preserves subtraction. -/
 @[simp] theorem toRealify_sub {H : Type*} [NormedAddCommGroup H] (x y : H) :
     toRealify (x - y) = toRealify x - toRealify y := rfl
+
 /-- `toRealify` preserves negation. -/
 @[simp] theorem toRealify_neg {H : Type*} [NormedAddCommGroup H] (x : H) :
     toRealify (-x) = -toRealify x := rfl
+
 /-- `ofRealify` preserves `0`. -/
 @[simp] theorem ofRealify_zero {H : Type*} [NormedAddCommGroup H] :
     ofRealify (0 : Realify H) = 0 := rfl
+
 /-- `ofRealify` preserves addition. -/
 @[simp] theorem ofRealify_add {H : Type*} [NormedAddCommGroup H] (x y : Realify H) :
     ofRealify (x + y) = ofRealify x + ofRealify y := rfl
+
 /-- `ofRealify` preserves subtraction. -/
 @[simp] theorem ofRealify_sub {H : Type*} [NormedAddCommGroup H] (x y : Realify H) :
     ofRealify (x - y) = ofRealify x - ofRealify y := rfl
+
 /-- `ofRealify` preserves negation. -/
 @[simp] theorem ofRealify_neg {H : Type*} [NormedAddCommGroup H] (x : Realify H) :
     ofRealify (-x) = -ofRealify x := rfl
+
 /-- `toRealify` preserves the norm. -/
 @[simp] theorem norm_toRealify {H : Type*} [NormedAddCommGroup H] (x : H) :
     ‖toRealify x‖ = ‖x‖ := rfl
+
 /-- `ofRealify` preserves the norm. -/
 @[simp] theorem norm_ofRealify {H : Type*} [NormedAddCommGroup H] (x : Realify H) :
     ‖ofRealify x‖ = ‖x‖ := rfl

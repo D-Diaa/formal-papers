@@ -64,14 +64,19 @@ lemma isHalfLineGrowthRate_iff {μ : ℝ → ℝ} :
     IsHalfLineGrowthRate μ ↔ μ 0 = 1 ∧ ContinuousOn μ (Ici 0) ∧ BijOn μ (Ici 0) (Ici 1) := Iff.rfl
 
 lemma IsHalfLineGrowthRate.apply_zero {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) : μ 0 = 1 := hμ.1
+
 lemma IsHalfLineGrowthRate.continuousOn {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) :
     ContinuousOn μ (Ici 0) := hμ.2.1
+
 lemma IsHalfLineGrowthRate.bijOn {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) :
     BijOn μ (Ici 0) (Ici 1) := hμ.2.2
+
 lemma IsHalfLineGrowthRate.mapsTo {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) :
     MapsTo μ (Ici 0) (Ici 1) := hμ.bijOn.mapsTo
+
 lemma IsHalfLineGrowthRate.injOn {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) :
     InjOn μ (Ici 0) := hμ.bijOn.injOn
+
 lemma IsHalfLineGrowthRate.surjOn {μ : ℝ → ℝ} (hμ : IsHalfLineGrowthRate μ) :
     SurjOn μ (Ici 0) (Ici 1) := hμ.bijOn.surjOn
 
@@ -122,12 +127,16 @@ lemma isWholeLineGrowthRate_iff {μ : ℝ → ℝ} :
   Iff.rfl
 
 lemma IsWholeLineGrowthRate.apply_zero {μ : ℝ → ℝ} (hμ : IsWholeLineGrowthRate μ) : μ 0 = 1 := hμ.1
+
 lemma IsWholeLineGrowthRate.continuous {μ : ℝ → ℝ} (hμ : IsWholeLineGrowthRate μ) :
     Continuous μ := hμ.2.1
+
 lemma IsWholeLineGrowthRate.strictMono {μ : ℝ → ℝ} (hμ : IsWholeLineGrowthRate μ) :
     StrictMono μ := hμ.2.2.1
+
 lemma IsWholeLineGrowthRate.tendsto_atTop {μ : ℝ → ℝ} (hμ : IsWholeLineGrowthRate μ) :
     Tendsto μ atTop atTop := hμ.2.2.2.1
+
 lemma IsWholeLineGrowthRate.tendsto_atBot {μ : ℝ → ℝ} (hμ : IsWholeLineGrowthRate μ) :
     Tendsto μ atBot (𝓝 0) := hμ.2.2.2.2
 

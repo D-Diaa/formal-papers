@@ -94,6 +94,7 @@ noncomputable def frobeniusSplit (t : ℕ) : SymmetricFunction R →ₐ[R] Symme
   (MvPolynomial.aeval fun r : ℕ ↦
     if t ∣ r + 1 then DirectSum.of _ ((r + 1) / t) (stableHsymm R ((r + 1) / t)) else 0).comp
     (hsymmAlgEquiv R).symm.toAlgHom
+
 /-- Definitional expansion of `frobeniusSplit`. -/
 theorem frobeniusSplit_def (t : ℕ) :
     frobeniusSplit R t = (MvPolynomial.aeval fun r : ℕ ↦
@@ -104,6 +105,7 @@ theorem frobeniusSplit_def (t : ℕ) :
 $h_k \mapsto q^k$ for every $k \ge 0$. -/
 noncomputable def evalSinglePoly : SymmetricFunction R →ₐ[R] Polynomial R :=
   (MvPolynomial.aeval fun _ : Fin 1 ↦ (Polynomial.X : Polynomial R)).comp (specialization R 1)
+
 /-- Definitional expansion of `evalSinglePoly`. -/
 theorem evalSinglePoly_def :
     evalSinglePoly R =
@@ -119,6 +121,7 @@ noncomputable def frobeniusSplitPoly (t : ℕ) :
     ∑ k ∈ Finset.range (r + 2),
       Polynomial.C (frobeniusSplit R t (hsymmZ R ((r + 1 - k : ℕ) : ℤ))) *
         Polynomial.X ^ k).comp (hsymmAlgEquiv R).symm.toAlgHom
+
 /-- Definitional expansion of `frobeniusSplitPoly`. -/
 theorem frobeniusSplitPoly_def (t : ℕ) :
     frobeniusSplitPoly R t = (MvPolynomial.aeval fun r : ℕ ↦
@@ -731,11 +734,13 @@ indexed by `Fin (n * t)` via `finProdFinEquiv : Fin n × Fin t ≃ Fin (n * t)`.
 def twistedVars {S : Type*} [CommSemiring S] (t : ℕ) (ζ : S) {n : ℕ} (x : Fin n → S) :
     Fin (n * t) → S :=
   fun k ↦ ζ ^ ((finProdFinEquiv.symm k).2 : ℕ) * x (finProdFinEquiv.symm k).1
+
 /-- Definitional expansion of `twistedVars`. -/
 theorem twistedVars_def {S : Type*} [CommSemiring S] (t : ℕ) (ζ : S) {n : ℕ} (x : Fin n → S)
     (k : Fin (n * t)) :
     twistedVars t ζ x k = ζ ^ ((finProdFinEquiv.symm k).2 : ℕ) * x (finProdFinEquiv.symm k).1 :=
   (rfl)
+
 /-- Coordinate evaluation of `twistedVars` via `finProdFinEquiv`. -/
 @[simp, grind =] theorem twistedVars_finProdFinEquiv {S : Type*} [CommSemiring S] (t : ℕ) (ζ : S)
     {n : ℕ} (x : Fin n → S) (i : Fin n) (a : Fin t) :
@@ -747,11 +752,13 @@ by `Fin (t * n)` via `finProdFinEquiv : Fin t × Fin n ≃ Fin (t * n)`. -/
 def twistedVarsBlock {S : Type*} [CommSemiring S] (t : ℕ) (ζ : S) {n : ℕ} (x : Fin n → S) :
     Fin (t * n) → S :=
   fun k ↦ ζ ^ ((finProdFinEquiv.symm k).1 : ℕ) * x (finProdFinEquiv.symm k).2
+
 /-- Definitional expansion of `twistedVarsBlock`. -/
 theorem twistedVarsBlock_def {S : Type*} [CommSemiring S] (t : ℕ) (ζ : S) {n : ℕ} (x : Fin n → S)
     (k : Fin (t * n)) :
     twistedVarsBlock t ζ x k =
       ζ ^ ((finProdFinEquiv.symm k).1 : ℕ) * x (finProdFinEquiv.symm k).2 := (rfl)
+
 /-- Coordinate evaluation of `twistedVarsBlock` via `finProdFinEquiv`. -/
 @[simp, grind =] theorem twistedVarsBlock_finProdFinEquiv {S : Type*} [CommSemiring S] (t : ℕ)
     (ζ : S) {n : ℕ} (x : Fin n → S) (a : Fin t) (i : Fin n) :

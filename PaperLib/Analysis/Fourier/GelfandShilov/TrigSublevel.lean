@@ -53,15 +53,18 @@ private lemma norm_exp_two_pi_I_mul (ξ t : ℝ) :
     ‖Complex.exp (2 * Real.pi * Complex.I * ξ * t)‖ = 1 := by
   rw [show (2 : ℂ) * Real.pi * Complex.I * ξ * t = ((2 * Real.pi * ξ * t : ℝ) : ℂ) * Complex.I by
       push_cast; ring, Complex.norm_exp_ofReal_mul_I]
+
 private lemma norm_two_pi_I_mul (ξ : ℝ) :
     ‖(2 : ℂ) * Real.pi * Complex.I * ξ‖ = 2 * Real.pi * |ξ| := by
   rw [norm_mul, norm_mul, norm_mul, Complex.norm_ofNat, Complex.norm_real,
     Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_I, mul_one, Complex.norm_real,
     Real.norm_eq_abs]
+
 private lemma norm_list_prod_complex (ls : List ℂ) : ‖ls.prod‖ = (ls.map norm).prod := by
   induction ls with
   | nil => simp
   | cons z zs ih => simp [ih]
+
 private lemma hasDerivAt_exp_mode (d : ℂ) (ξ t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ d * Complex.exp (2 * Real.pi * Complex.I * ξ * s))
       (d * (2 * Real.pi * Complex.I * ξ) * Complex.exp (2 * Real.pi * Complex.I * ξ * t)) t := by
@@ -69,6 +72,7 @@ private lemma hasDerivAt_exp_mode (d : ℂ) (ξ t : ℝ) :
       ((2 * Real.pi * Complex.I * (ξ : ℂ)) * 1) t :=
     (hasDerivAt_id t).ofReal_comp.const_mul (2 * Real.pi * Complex.I * (ξ : ℂ))
   convert hlin.cexp.const_mul d using 1; ring
+
 private lemma contDiff_exp_mode (d : ℂ) (ξ : ℝ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun s : ℝ ↦ d * Complex.exp (2 * Real.pi * Complex.I * ξ * s)) :=
   contDiff_const.mul (Complex.contDiff_exp.comp (contDiff_const.mul Complex.ofRealCLM.contDiff))
@@ -77,12 +81,16 @@ private lemma contDiff_exp_mode (d : ℂ) (ξ : ℝ) {n : WithTop ℕ∞} :
 $\mathbb{R}$ with coefficients `c : Fin m → ℂ` and real frequencies `ω : Fin m → ℝ`. -/
 def trigPoly {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) (t : ℝ) : ℂ :=
   ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * t)
+
 theorem trigPoly_def {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) : trigPoly c ω =
     fun t : ℝ ↦ ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * t) := by rfl
+
 @[simp, grind =] theorem trigPoly_apply {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) (t : ℝ) :
     trigPoly c ω t = ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * t) := by rfl
+
 @[simp] theorem trigPoly_zero_dim (c : Fin 0 → ℂ) (ω : Fin 0 → ℝ) : trigPoly c ω = 0 := by
   ext t; simp
+
 @[simp] theorem trigPoly_zero_coeff {m : ℕ} (ω : Fin m → ℝ) : trigPoly (0 : Fin m → ℂ) ω = 0 := by
   ext t; simp
 
@@ -141,11 +149,14 @@ theorem norm_iteratedDeriv_trigPoly_le {m : ℕ} (c : Fin m → ℂ) (ω : Fin m
 `trigPoly c ω` to $\mathbb{C}$. -/
 def trigPolyComplex {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) (z : ℂ) : ℂ :=
   ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * z)
+
 theorem trigPolyComplex_def {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) : trigPolyComplex c ω =
     fun z : ℂ ↦ ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * z) := by rfl
+
 @[grind =] theorem trigPolyComplex_apply {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) (z : ℂ) :
     trigPolyComplex c ω z =
       ∑ i : Fin m, c i * Complex.exp (2 * Real.pi * Complex.I * ω i * z) := by rfl
+
 @[simp, grind =] theorem trigPolyComplex_ofReal {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ) (t : ℝ) :
     trigPolyComplex c ω t = trigPoly c ω t := by rfl
 
@@ -172,17 +183,21 @@ theorem analyticOnNhd_trigPoly {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ
 
 private def annihilateStep (lam : ℝ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
   deriv f t - (2 * Real.pi * Complex.I * (lam : ℂ)) * f t
+
 private def annihilateOp : List ℝ → (ℝ → ℂ) → (ℝ → ℂ)
   | [], f => f
   | lam :: ls, f => annihilateOp ls (annihilateStep lam f)
+
 private lemma contDiff_annihilateStep (lam : ℝ) {f : ℝ → ℂ} (hf : ContDiff ℝ ⊤ f) :
     ContDiff ℝ ⊤ (annihilateStep lam f) :=
   ((hf.of_le le_top).deriv').sub (contDiff_const.mul hf)
+
 private lemma annihilateOp_zero (ls : List ℝ) : annihilateOp ls 0 = 0 := by
   induction ls with
   | nil => rfl
   | cons lam ls ih =>
     rw [annihilateOp, show annihilateStep lam 0 = 0 by ext t; simp [annihilateStep], ih]
+
 private lemma annihilateStep_sum {ι : Type*} (lam : ℝ) (s : Finset ι) (g : ι → ℝ → ℂ)
     (hg : ∀ i ∈ s, ContDiff ℝ ⊤ (g i)) :
     annihilateStep lam (fun t ↦ ∑ i ∈ s, g i t) = fun t ↦ ∑ i ∈ s, annihilateStep lam (g i) t := by
@@ -190,6 +205,7 @@ private lemma annihilateStep_sum {ι : Type*} (lam : ℝ) (s : Finset ι) (g : �
   have hdiff : ∀ i ∈ s, DifferentiableAt ℝ (g i) t :=
     fun i hi ↦ ((hg i hi).differentiable (by simp)).differentiableAt
   simp only [annihilateStep, deriv_fun_sum hdiff, Finset.mul_sum, ← Finset.sum_sub_distrib]
+
 private lemma annihilateOp_sum {ι : Type*} (ls : List ℝ) (s : Finset ι) (g : ι → ℝ → ℂ)
     (hg : ∀ i ∈ s, ContDiff ℝ ⊤ (g i)) :
     annihilateOp ls (fun t ↦ ∑ i ∈ s, g i t) = fun t ↦ ∑ i ∈ s, annihilateOp ls (g i) t := by
@@ -198,11 +214,13 @@ private lemma annihilateOp_sum {ι : Type*} (ls : List ℝ) (s : Finset ι) (g :
   | cons lam ls ih =>
     simp only [annihilateOp, annihilateStep_sum lam s g hg]
     exact ih _ fun i hi ↦ contDiff_annihilateStep lam (hg i hi)
+
 private lemma annihilateStep_exp_mode (lam : ℝ) (d : ℂ) (μ : ℝ) :
     annihilateStep lam (fun t : ℝ ↦ d * Complex.exp (2 * Real.pi * Complex.I * μ * t)) =
       fun t : ℝ ↦ (d * (2 * Real.pi * Complex.I * ((μ : ℂ) - lam))) *
         Complex.exp (2 * Real.pi * Complex.I * μ * t) := by
   ext t; simp only [annihilateStep, (hasDerivAt_exp_mode d μ t).deriv]; ring
+
 private lemma annihilateOp_exp_mode (ls : List ℝ) (d : ℂ) (μ : ℝ) (t : ℝ) :
     annihilateOp ls (fun s : ℝ ↦ d * Complex.exp (2 * Real.pi * Complex.I * μ * s)) t =
       d * (ls.map (fun lam : ℝ ↦ 2 * Real.pi * Complex.I * ((μ : ℂ) - lam))).prod *
@@ -212,6 +230,7 @@ private lemma annihilateOp_exp_mode (ls : List ℝ) (d : ℂ) (μ : ℝ) (t : �
   | cons lam ls ih =>
     simp only [annihilateOp, annihilateStep_exp_mode, List.map_cons, List.prod_cons]
     rw [ih]; ring
+
 private lemma norm_annihilateOp_trigPoly_erase {m : ℕ} (c : Fin m → ℂ) (ω : Fin m → ℝ)
     (i₀ : Fin m) (t : ℝ) :
     let freqs := (Finset.univ.erase i₀).toList.map ω
@@ -239,6 +258,7 @@ private lemma norm_annihilateOp_trigPoly_erase {m : ℕ} (c : Fin m → ℂ) (ω
       List.mem_map.mpr ⟨ω j, hmem, by simp⟩
     rw [List.prod_eq_zero hzero, mul_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ i₀) h
+
 private lemma freq_prod_pos {m : ℕ} {c : Fin m → ℂ} {ω : Fin m → ℝ}
     (hω : Function.Injective ω) {i₀ : Fin m} (hi₀ : c i₀ ≠ 0) :
     0 < ‖c i₀‖ * (((Finset.univ.erase i₀).toList.map ω).map
@@ -248,6 +268,7 @@ private lemma freq_prod_pos {m : ℕ} {c : Fin m → ℂ} {ω : Fin m → ℝ}
   obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hlam
   exact mul_pos Real.two_pi_pos
     (abs_sub_pos.mpr (hω.ne (Finset.mem_erase.mp (Finset.mem_toList.mp hj)).1.symm))
+
 private lemma iteratedDeriv_annihilateStep (lam : ℝ) {f : ℝ → ℂ} (hf : ContDiff ℝ ⊤ f)
     (r : ℕ) (t : ℝ) :
     iteratedDeriv r (annihilateStep lam f) t =
@@ -258,6 +279,7 @@ private lemma iteratedDeriv_annihilateStep (lam : ℝ) {f : ℝ → ℂ} (hf : C
   rw [hsub, iteratedDeriv_sub (hd.contDiffAt.of_le le_top)
       ((contDiff_const.mul hf).contDiffAt.of_le le_top),
     ← iteratedDeriv_succ', iteratedDeriv_const_mul_field]
+
 private lemma exists_annihilateOp_norm_bound (ls : List ℝ) :
     ∃ A > 0, ∀ (f : ℝ → ℂ), ContDiff ℝ ⊤ f → ∀ t : ℝ,
       ‖annihilateOp ls f t‖ ≤ A * ∑ r ∈ Finset.range (ls.length + 1), ‖iteratedDeriv r f t‖ := by
@@ -327,8 +349,10 @@ theorem measure_trigPoly_eq_zero {m : ℕ} {c : Fin m → ℂ} {ω : Fin m → �
 
 private def nodalProd {ι : Type*} (pts : ι → ℝ) (s : Finset ι) (t : ℝ) : ℝ :=
   ∏ j ∈ s, (t - pts j)
+
 private lemma contDiff_nodalProd {ι : Type*} (pts : ι → ℝ) (s : Finset ι) :
     ContDiff ℝ ⊤ (nodalProd pts s) := by unfold nodalProd; fun_prop
+
 private lemma finset_prod_le_prod_real {ι : Type*} (s : Finset ι) {f g : ι → ℝ}
     (hf : ∀ i ∈ s, 0 ≤ f i) (hfg : ∀ i ∈ s, f i ≤ g i) :
     ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
@@ -343,6 +367,7 @@ private lemma finset_prod_le_prod_real {ι : Type*} (s : Finset ι) {f g : ι �
       (ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
         (fun i hi ↦ hfg i (Finset.mem_insert_of_mem hi)))
       (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)) (ha0.trans hag)
+
 private lemma deriv_nodalProd {ι : Type*} [DecidableEq ι] (pts : ι → ℝ) (s : Finset ι) :
     deriv (nodalProd pts s) = fun t ↦ ∑ j ∈ s, nodalProd pts (s.erase j) t := by
   ext t
@@ -362,6 +387,7 @@ private lemma deriv_nodalProd {ι : Type*} [DecidableEq ι] (pts : ι → ℝ) (
       rw [Finset.erase_insert_of_ne (fun (h : a = j) ↦ ha (h ▸ hj))]
       simp [nodalProd, Finset.prod_insert (fun h ↦ ha (Finset.mem_of_mem_erase h))]
     rwa [hval] at hmul
+
 private lemma iteratedDeriv_fun_finset_sum {ι : Type*} (s : Finset ι) (g : ι → ℝ → ℝ)
     (hg : ∀ i ∈ s, ContDiff ℝ ⊤ (g i)) (r : ℕ) (t : ℝ) :
     iteratedDeriv r (fun u ↦ ∑ i ∈ s, g i u) t = ∑ i ∈ s, iteratedDeriv r (g i) t := by
@@ -374,6 +400,7 @@ private lemma iteratedDeriv_fun_finset_sum {ι : Type*} (s : Finset ι) (g : ι 
     simp only [Finset.sum_cons]
     rw [iteratedDeriv_fun_add (ha'.contDiffAt.of_le le_top) (hsum_cd.contDiffAt.of_le le_top),
       ih hs']
+
 private lemma iteratedDeriv_nodalProd_eq_zero_of_card_lt {ι : Type*}
     (pts : ι → ℝ) (s : Finset ι) {r : ℕ} (hr : s.card < r) (t : ℝ) :
     iteratedDeriv r (nodalProd pts s) t = 0 := by
@@ -385,6 +412,7 @@ private lemma iteratedDeriv_nodalProd_eq_zero_of_card_lt {ι : Type*}
       iteratedDeriv_fun_finset_sum s _ (fun j _ ↦ contDiff_nodalProd pts (s.erase j))]
     refine Finset.sum_eq_zero fun j hj ↦ ih (s.erase j) ?_
     have := Finset.card_erase_of_mem hj; have := Finset.card_pos.mpr ⟨j, hj⟩; omega
+
 private lemma abs_iteratedDeriv_nodalProd_le {ι : Type*}
     (pts : ι → ℝ) (s : Finset ι) (r : ℕ) {t : ℝ} (ht : ∀ j ∈ s, |t - pts j| ≤ 1) :
     |iteratedDeriv r (nodalProd pts s) t| ≤ (s.card : ℝ) ^ r := by
@@ -401,6 +429,7 @@ private lemma abs_iteratedDeriv_nodalProd_le {ι : Type*}
       (fun l hl ↦ ht l (Finset.mem_of_mem_erase hl))).trans
       (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr Finset.card_erase_le) r)).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul, pow_succ']
+
 private lemma exists_rolle_step {n : ℕ} {f : ℝ → ℝ} (hf : Continuous f)
     {b ℓ : ℝ} {x : Fin (n + 2) → ℝ} (hx_mono : StrictMono x)
     (hx_mem : ∀ i, x i ∈ Set.Icc b (b + ℓ)) (hx_zero : ∀ i, f (x i) = 0) :
@@ -412,6 +441,7 @@ private lemma exists_rolle_step {n : ℕ} {f : ℝ → ℝ} (hf : Continuous f)
       ((hx_mono.monotone (Fin.succ_le_castSucc_iff.mpr hij)).trans_lt (hy_mem j).1),
     fun j ↦ ⟨(hx_mem j.castSucc).1.trans (hy_mem j).1.le,
       (hy_mem j).2.le.trans (hx_mem j.succ).2⟩, hy_zero⟩
+
 private lemma exists_iteratedDeriv_zero_of_nodes {k : ℕ} {h : ℝ → ℝ} (hh : ContDiff ℝ ⊤ h)
     {b ℓ : ℝ} {pts : Fin (k + 1) → ℝ} (hmono : StrictMono pts)
     (hmem : ∀ i, pts i ∈ Set.Icc b (b + ℓ)) (hzero : ∀ i, h (pts i) = 0) :
@@ -428,6 +458,7 @@ private lemma exists_iteratedDeriv_zero_of_nodes {k : ℕ} {h : ℝ → ℝ} (hh
     let e' : Fin (k + 1 - (r + 1)) ≃o Fin ((k - (r + 1)) + 1) := Fin.castOrderIso (by omega)
     exact ⟨y ∘ e', hy_mono.comp e'.strictMono, fun i ↦ hy_mem (e' i),
       fun i ↦ by rw [iteratedDeriv_succ]; exact hy_zero (e' i)⟩
+
 private lemma abs_le_of_deriv_le_of_zero {f : ℝ → ℝ} (hf : Differentiable ℝ f)
     {b ℓ B : ℝ} (hB : 0 ≤ B) (hderiv : ∀ t ∈ Set.Icc b (b + ℓ), |deriv f t| ≤ B)
     {ξ : ℝ} (hξ : ξ ∈ Set.Icc b (b + ℓ)) (hzero : f ξ = 0) {t : ℝ} (ht : t ∈ Set.Icc b (b + ℓ)) :
@@ -438,6 +469,7 @@ private lemma abs_le_of_deriv_le_of_zero {f : ℝ → ℝ} (hf : Differentiable 
   rw [hzero, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs] at hmv
   exact hmv.trans (mul_le_mul_of_nonneg_left
     (abs_sub_le_iff.mpr ⟨by linarith [ht.2, hξ.1], by linarith [hξ.2, ht.1]⟩) hB)
+
 private lemma abs_iteratedDeriv_le_of_nodes {k : ℕ} {g : ℝ → ℝ} (hg : ContDiff ℝ ⊤ g)
     {M b ℓ ε δ : ℝ} (hM : 0 ≤ M) (hℓ0 : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) (hε : 0 ≤ ε) (hδ : 0 < δ)
     (hg_deriv : ∀ t, |iteratedDeriv (k + 1) g t| ≤ M)
@@ -531,6 +563,7 @@ private lemma abs_iteratedDeriv_le_of_nodes {k : ℕ} {g : ℝ → ℝ} (hg : Co
 private def badIntervals (δ : ℝ) : List ℝ → Set ℝ
   | [] => ∅
   | x :: xs => Set.Ioo (x - δ) (x + δ) ∪ badIntervals δ xs
+
 private lemma mem_badIntervals_iff {δ y : ℝ} {L : List ℝ} :
     y ∈ badIntervals δ L ↔ ∃ x ∈ L, |y - x| < δ := by
   induction L with
@@ -539,6 +572,7 @@ private lemma mem_badIntervals_iff {δ y : ℝ} {L : List ℝ} :
     simp only [badIntervals, Set.mem_union, Set.mem_Ioo, ih, List.mem_cons, exists_eq_or_imp]
     exact or_congr (by rw [abs_sub_lt_iff]; constructor <;> intro ⟨h1, h2⟩ <;>
       exact ⟨by linarith, by linarith⟩) Iff.rfl
+
 private lemma volume_badIntervals_le {δ : ℝ} (hδ : 0 < δ) (L : List ℝ) :
     MeasureTheory.volume (badIntervals δ L) ≤ ENNReal.ofReal (2 * δ * (L.length : ℝ)) := by
   induction L with
@@ -550,6 +584,7 @@ private lemma volume_badIntervals_le {δ : ℝ} (hδ : 0 < δ) (L : List ℝ) :
     exact (add_le_add le_rfl ih).trans
       ((ENNReal.ofReal_add (by positivity) (by positivity)).symm.le.trans
         (ENNReal.ofReal_le_ofReal (by linarith)))
+
 private lemma exists_separated_nodes_of_measureReal_pos {E : Set ℝ}
     (hpos : 0 < MeasureTheory.volume.real E) (k : ℕ) :
     let δ := MeasureTheory.volume.real E / (2 * (k + 1 : ℝ))
@@ -594,6 +629,7 @@ private lemma exists_separated_nodes_of_measureReal_pos {E : Set ℝ}
     fun i j hij ↦ hsep_all _ (List.mem_toFinset.mp (Finset.orderEmbOfFin_mem L.toFinset hcard i))
       _ (List.mem_toFinset.mp (Finset.orderEmbOfFin_mem L.toFinset hcard j))
       (emb.injective.ne hij)⟩
+
 private lemma exists_subinterval_measureReal_ge {S : Set ℝ} {a : ℝ}
     (hS : S ⊆ Set.Icc a (a + 1)) {N₀ : ℕ} (hN₀ : 0 < N₀) :
     let ℓ : ℝ := 1 / (N₀ : ℝ)
@@ -644,6 +680,7 @@ private lemma exists_subinterval_measureReal_ge {S : Set ℝ} {a : ℝ}
     rw [show (N₀ : ℝ) * (MeasureTheory.volume.real S * ℓ) =
       MeasureTheory.volume.real S * ((N₀ : ℝ) * ℓ) by ring, hNℓ, mul_one]
   linarith
+
 private lemma iteratedDeriv_clm_comp (L : ℂ →L[ℝ] ℝ) {f : ℝ → ℂ} (hf : ContDiff ℝ ⊤ f)
     (r : ℕ) (t : ℝ) : iteratedDeriv r (L ∘ f) t = L (iteratedDeriv r f t) := by
   induction r generalizing t with
@@ -839,6 +876,7 @@ theorem exists_sublevel_volume_bound_trigPoly_Ico {m : ℕ} (c : Fin m → ℂ) 
 
 private lemma injective_zero_one_fin2 : Function.Injective (![0, 1] : Fin 2 → ℝ) := by
   intro i j hij; fin_cases i <;> fin_cases j <;> simp at hij ⊢
+
 private lemma not_exists_sublevel_bound_of_unit_measure {f : ℝ → ℂ}
     (hunit : ∀ {ε : ℝ}, 0 ≤ ε →
       MeasureTheory.volume.real {t ∈ Set.Icc (0 : ℝ) 1 | ‖f t‖ ≤ ε} = 1) :

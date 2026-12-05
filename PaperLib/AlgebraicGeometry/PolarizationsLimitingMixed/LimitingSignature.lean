@@ -200,22 +200,27 @@ variable {w : ℤ}
 theorem bilinSignature_untwistedRealForm_of_odd (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Odd w) :
     bilinSignature (untwistedRealForm L.Q) = (0, 0) :=
   L.isPolarizedLimitingMHS.bilinSignature_untwistedRealForm_of_odd hw
+
 /-- Bundled odd-weight vanishing of `signedBilinSignature (untwistedRealForm L.Q)`. -/
 theorem signedBilinSignature_untwistedRealForm_of_odd (L : PolarizedLimitingMHS hℚ hℂ w)
     (hw : Odd w) : signedBilinSignature (untwistedRealForm L.Q) = 0 :=
   L.isPolarizedLimitingMHS.signedBilinSignature_untwistedRealForm_of_odd hw
+
 /-- Bundled odd-weight symmetry of `monodromyTwistedRealForm L.Q L.N`. -/
 theorem isSymm_monodromyTwistedRealForm_of_odd (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Odd w) :
     (monodromyTwistedRealForm L.Q L.N).IsSymm :=
   L.isPolarizedLimitingMHS.isSymm_monodromyTwistedRealForm_of_odd hw
+
 /-- Bundled even-weight symmetry of `untwistedRealForm L.Q`. -/
 theorem isSymm_untwistedRealForm_of_even (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Even w) :
     (untwistedRealForm L.Q).IsSymm :=
   L.isPolarizedLimitingMHS.isSymm_untwistedRealForm_of_even hw
+
 /-- Bundled even-weight vanishing of `bilinSignature (monodromyTwistedRealForm L.Q L.N)`. -/
 theorem bilinSignature_monodromyTwistedRealForm_of_even (L : PolarizedLimitingMHS hℚ hℂ w)
     (hw : Even w) : bilinSignature (monodromyTwistedRealForm L.Q L.N) = (0, 0) :=
   L.isPolarizedLimitingMHS.bilinSignature_monodromyTwistedRealForm_of_even hw
+
 /-- Bundled even-weight vanishing of `signedBilinSignature (monodromyTwistedRealForm L.Q L.N)`. -/
 theorem signedBilinSignature_monodromyTwistedRealForm_of_even (L : PolarizedLimitingMHS hℚ hℂ w)
     (hw : Even w) : signedBilinSignature (monodromyTwistedRealForm L.Q L.N) = 0 :=
@@ -1321,15 +1326,18 @@ variable {w : ℤ}
 /-- Bundled primitive graded Kähler signature sum of `L : PolarizedLimitingMHS hℚ hℂ w`. -/
 noncomputable def primitiveKaehlerSignature (L : PolarizedLimitingMHS hℚ hℂ w) : ℤ :=
   L.isPolarizedLimitingMHS.primitiveKaehlerSignature
+
 theorem primitiveKaehlerSignature_def (L : PolarizedLimitingMHS hℚ hℂ w) :
     L.primitiveKaehlerSignature = L.isPolarizedLimitingMHS.primitiveKaehlerSignature := by
   unfold primitiveKaehlerSignature; rfl
+
 /-- Bundled primitive Kähler signature formula in even central weight `Even w`. -/
 theorem primitiveKaehlerSignature_of_even [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Even w) :
     L.primitiveKaehlerSignature =
       ∑ pq ∈ L.mhs.hodgeSupport, (pq.2.negOnePow : ℤ) * (L.mhs.hodgeNumber pq.1 pq.2 : ℤ) :=
   L.isPolarizedLimitingMHS.primitiveKaehlerSignature_of_even hw
+
 /-- Bundled primitive Kähler signature formula in odd central weight `Odd w`. -/
 theorem primitiveKaehlerSignature_of_odd [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Odd w) :
@@ -1339,12 +1347,14 @@ theorem primitiveKaehlerSignature_of_odd [FiniteDimensional ℚ Vℚ]
         2 * ∑ pq ∈ L.mhs.hodgeSupport with w + 2 ≤ pq.1 + pq.2,
           (pq.2.negOnePow : ℤ) * (L.mhs.hodgeNumber pq.1 pq.2 : ℤ) :=
   L.isPolarizedLimitingMHS.primitiveKaehlerSignature_of_odd hw
+
 /-- **Bundled Steenbrink Limiting Hodge Signature Theorem (`Even w`)**. -/
 theorem signedBilinSignature_kaehlerRealForm_of_even [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Even w) :
     signedBilinSignature (((w / 2).negOnePow : ℝ) • untwistedRealForm L.Q) =
       ∑ pq ∈ L.mhs.hodgeSupport, (pq.2.negOnePow : ℤ) * (L.mhs.hodgeNumber pq.1 pq.2 : ℤ) :=
   L.isPolarizedLimitingMHS.signedBilinSignature_kaehlerRealForm_of_even hw
+
 /-- Bundled unnormalized signed signature of `untwistedRealForm L.Q` when `Even w`. -/
 theorem signedBilinSignature_untwistedRealForm_of_even [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Even w) :
@@ -1352,6 +1362,7 @@ theorem signedBilinSignature_untwistedRealForm_of_even [FiniteDimensional ℚ V�
       ((w / 2).negOnePow : ℤ) *
         ∑ pq ∈ L.mhs.hodgeSupport, (pq.2.negOnePow : ℤ) * (L.mhs.hodgeNumber pq.1 pq.2 : ℤ) :=
   L.isPolarizedLimitingMHS.signedBilinSignature_untwistedRealForm_of_even hw
+
 /-- **Bundled Steenbrink Limiting Hodge Signature Theorem (`Odd w`)**. -/
 theorem signedBilinSignature_monodromyTwistedRealForm_of_odd [FiniteDimensional ℚ Vℚ]
     (L : PolarizedLimitingMHS hℚ hℂ w) (hw : Odd w) :

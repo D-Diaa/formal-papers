@@ -92,8 +92,10 @@ noncomputable instance instAddCommGroup :
   Module.addCommMonoidToAddCommGroup K
 
 @[simp] theorem toTensor_zero : (0 : YDSmashProd K G M₁ M₂).toTensor = 0 := rfl
+
 @[simp] theorem toTensor_add (x y : YDSmashProd K G M₁ M₂) :
     (x + y).toTensor = x.toTensor + y.toTensor := rfl
+
 @[simp] theorem toTensor_smul (c : K) (x : YDSmashProd K G M₁ M₂) :
     (c • x).toTensor = c • x.toTensor := rfl
 

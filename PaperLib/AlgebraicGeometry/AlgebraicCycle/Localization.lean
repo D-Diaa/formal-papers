@@ -137,6 +137,7 @@ theorem coe_cyclesExtendByZero [CompactSpace U] (j : U ⟶ X) [j.IsOver (Spec (.
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] {n : ℤ} (β : cyclesOfDimension U n) (u : U) :
     (cyclesExtendByZero κ j β : AlgebraicCycle X ℤ) (j u) = (β : AlgebraicCycle U ℤ) u :=
   AlgebraicCycle.extendByZero_apply_apply j _ u
+
 /-- Outside `Set.range j`, `cyclesExtendByZero κ j β` evaluates to `0`. -/
 theorem cyclesExtendByZero_apply_of_notMem_range [CompactSpace U] (j : U ⟶ X)
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] {n : ℤ} (β : cyclesOfDimension U n) {x : X}
@@ -223,6 +224,7 @@ private lemma nonempty_pullback_of_preimage_nonempty {U X : Scheme.{u}} (j : U �
     Nonempty ↥(pullback (F.i m) j) := by
   obtain ⟨w, u, hwu⟩ := hm
   obtain ⟨z, -⟩ := Scheme.Pullback.exists_preimage_pullback w u hwu.symm; exact ⟨z⟩
+
 private lemma isIntegral_pullback_of_preimage_nonempty {U X : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] {n : ℤ} (F : RatEquivFamily X n) (m : F.ι)
     (hm : ((F.i m) ⁻¹' Set.range j).Nonempty) : IsIntegral (pullback (F.i m) j) :=
@@ -331,11 +333,13 @@ noncomputable def openPullback (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpenI
     {n : ℤ} : ChowGroup X n →+ ChowGroup U n :=
   lift (cycleClass.comp (cyclesOpenPullback κ j)) fun _ hα ↦
     cycleClass_eq_zero_iff.mpr (cyclesOpenPullback_mem_ratEquiv κ j hα)
+
 /-- Defining equation for `ChowGroup.openPullback`. -/
 theorem openPullback_def (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] {n : ℤ} :
     openPullback κ j (n := n) =
       lift (cycleClass.comp (cyclesOpenPullback κ j)) fun _ hα ↦
         cycleClass_eq_zero_iff.mpr (cyclesOpenPullback_mem_ratEquiv κ j hα) := (rfl)
+
 @[simp] lemma openPullback_cycleClass (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpenImmersion j]
     {n : ℤ} (α : cyclesOfDimension X n) :
     openPullback κ j (cycleClass α) = cycleClass (cyclesOpenPullback κ j α) :=
@@ -424,6 +428,7 @@ theorem openPullback_surjective (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpen
   intro c; obtain ⟨β, rfl⟩ := cycleClass_surjective c
   obtain ⟨α, rfl⟩ := cyclesOpenPullback_surjective κ j β
   exact ⟨cycleClass α, openPullback_cycleClass κ j α⟩
+
 private noncomputable def functionFieldEquivOfIsOpenImmersion {V W : Scheme.{u}} [IsIntegral V]
     [IsIntegral W] (g : V ⟶ W) [IsOpenImmersion g] [IsDominant g] :
     W.functionField ≃+* V.functionField :=
@@ -573,6 +578,7 @@ noncomputable def quotientRangePushforwardEquiv (i : Z ⟶ X) [IsClosedImmersion
   (QuotientAddGroup.quotientAddEquivOfEq
     (ker_openPullback_eq_range_pushforward κ i j hij).symm).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective (openPullback κ j) (openPullback_surjective κ j))
+
 /-- Defining equation for `ChowGroup.quotientRangePushforwardEquiv`. -/
 theorem quotientRangePushforwardEquiv_def (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X)
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] (hij : IsCompl (Set.range i) (Set.range j))
@@ -581,6 +587,7 @@ theorem quotientRangePushforwardEquiv_def (i : Z ⟶ X) [IsClosedImmersion i] (j
         (ker_openPullback_eq_range_pushforward κ i j hij).symm).trans
         (QuotientAddGroup.quotientKerEquivOfSurjective (openPullback κ j)
           (openPullback_surjective κ j)) := (rfl)
+
 @[simp] lemma quotientRangePushforwardEquiv_mk (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X)
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] (hij : IsCompl (Set.range i) (Set.range j))
     {n : ℤ} (c : ChowGroup X n) :
@@ -597,11 +604,13 @@ noncomputable def openPullbackEquiv (i : Z ⟶ X) [IsClosedImmersion i] (j : U �
       rwa [← ker_openPullback_eq_range_pushforward κ i j hij]
     have := subsingleton_of_pointsOfDimension_eq_empty hZ
     rw [Subsingleton.elim d 0, map_zero], openPullback_surjective κ j⟩
+
 /-- Defining equation for `ChowGroup.openPullbackEquiv`. -/
 theorem openPullbackEquiv_def (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X)
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] (hij : IsCompl (Set.range i) (Set.range j))
     {n : ℤ} (hZ : pointsOfDimension Z n = ∅) :
     (openPullbackEquiv κ i j hij hZ : ChowGroup X n →+ ChowGroup U n) = openPullback κ j := (rfl)
+
 @[simp] lemma openPullbackEquiv_apply (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X)
     [j.IsOver (Spec (.of κ))] [IsOpenImmersion j] (hij : IsCompl (Set.range i) (Set.range j))
     {n : ℤ} (hZ : pointsOfDimension Z n = ∅) (c : ChowGroup X n) :
@@ -613,6 +622,7 @@ noncomputable def openPullbackEquivOfTopologicalKrullDimLt (i : Z ⟶ X) [IsClos
     (hij : IsCompl (Set.range i) (Set.range j)) {n : ℕ} (hdim : topologicalKrullDim Z < n) :
     ChowGroup X n ≃+ ChowGroup U n :=
   openPullbackEquiv κ i j hij (pointsOfDimension_eq_empty_of_topologicalKrullDim_lt hdim)
+
 /-- Defining equation for `ChowGroup.openPullbackEquivOfTopologicalKrullDimLt`. -/
 theorem openPullbackEquivOfTopologicalKrullDimLt_def (i : Z ⟶ X) [IsClosedImmersion i]
     (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpenImmersion j]
@@ -620,6 +630,7 @@ theorem openPullbackEquivOfTopologicalKrullDimLt_def (i : Z ⟶ X) [IsClosedImme
     openPullbackEquivOfTopologicalKrullDimLt κ i j hij hdim =
       openPullbackEquiv κ i j hij
         (pointsOfDimension_eq_empty_of_topologicalKrullDim_lt hdim) := (rfl)
+
 @[simp] lemma openPullbackEquivOfTopologicalKrullDimLt_apply (i : Z ⟶ X) [IsClosedImmersion i]
     (j : U ⟶ X) [j.IsOver (Spec (.of κ))] [IsOpenImmersion j]
     (hij : IsCompl (Set.range i) (Set.range j)) {n : ℕ} (hdim : topologicalKrullDim Z < n)
@@ -637,24 +648,29 @@ namespace AlgebraicGeometry
 /-- Canonical `Spec κ`-scheme structure on the punctured affine line `𝔾_{m,κ}`. -/
 noncomputable instance instOverPuncturedAffineLine (κ : Type u) [Field κ] :
     (puncturedAffineLine κ).Over (Spec (.of κ)) := ⟨puncturedAffineLineHom κ⟩
+
 /-- `puncturedAffineLineι κ` is a morphism over `Spec κ`. -/
 instance instIsOverPuncturedAffineLineι (κ : Type u) [Field κ] :
     (puncturedAffineLineι κ).IsOver (Spec (.of κ)) where
   comp_over := by rw [specOverSpec_over]; exact (puncturedAffineLineHom_def κ).symm
+
 /-- The structure morphism of `𝔾_{m,κ}` over `Spec κ` is locally of finite type. -/
 instance instLocallyOfFiniteTypePuncturedAffineLine (κ : Type u) [Field κ] :
     LocallyOfFiniteType (puncturedAffineLine κ ↘ Spec (.of κ)) := by
   change LocallyOfFiniteType (puncturedAffineLineHom κ); infer_instance
+
 /-- Over any field `κ`, the punctured affine line `𝔾_{m,κ}` is a Noetherian scheme. -/
 instance instIsNoetherianPuncturedAffineLine (κ : Type u) [Field κ] :
     AlgebraicGeometry.IsNoetherian (puncturedAffineLine κ) :=
   IsOpenImmersion.isNoetherian (puncturedAffineLineι κ)
+
 /-- Over any field `κ`, the punctured affine line `𝔾_{m,κ}` is an integral scheme. -/
 instance instIsIntegralPuncturedAffineLine (κ : Type u) [Field κ] :
     IsIntegral (puncturedAffineLine κ) := by
   have := isReduced_of_isOpenImmersion (puncturedAffineLineι κ)
   have := IsOpenImmersion.irreducibleSpace (puncturedAffineLineι κ)
   exact isIntegral_of_irreducibleSpace_of_isReduced _
+
 /-- The origin subscheme `Spec (κ[X] ⧸ (X))` has a unique point. -/
 noncomputable scoped instance instUniqueSpecQuotientSpanX (κ : Type u) [Field κ] :
     Unique (Spec (.of (κ[X] ⧸ Ideal.span ({Polynomial.X} : Set κ[X])))) :=
@@ -731,6 +747,7 @@ noncomputable def chowGroupSpecPolynomialOneEquivInt : ChowGroup (Spec (.of κ[X
     chowGroupSpecPolynomialOneEquivInt κ (cycleClass α) =
       (α : AlgebraicCycle (Spec (.of κ[X])) ℤ) (genericPoint (Spec (.of κ[X]))) :=
   ChowGroup.lift_cycleClass (evalAtGenericPoint (Spec (.of κ[X]))) _ α
+
 /-- Inverse of `chowGroupSpecPolynomialOneEquivInt`, sending `m : ℤ` to `m • [η]`. -/
 @[simp] theorem chowGroupSpecPolynomialOneEquivInt_symm_apply (m : ℤ) :
     (chowGroupSpecPolynomialOneEquivInt κ).symm m =
@@ -751,11 +768,13 @@ noncomputable def openPullbackPuncturedAffineLineOneEquiv :
       obtain ⟨m, hm, hm1⟩ := mem_pointsOfDimension.mp hz
       have hz0 : Order.height z = 0 := height_eq_zero.mpr fun y _ ↦ (Subsingleton.elim z y).le
       rw [hz0] at hm; norm_cast at hm; omega
+
 /-- Defining equation for `Chow.openPullbackPuncturedAffineLineOneEquiv`. -/
 theorem openPullbackPuncturedAffineLineOneEquiv_def :
     (openPullbackPuncturedAffineLineOneEquiv κ :
       ChowGroup (Spec (.of κ[X])) 1 →+ ChowGroup (puncturedAffineLine κ) 1) =
       ChowGroup.openPullback κ (puncturedAffineLineι κ) := (rfl)
+
 @[simp] lemma openPullbackPuncturedAffineLineOneEquiv_apply (c : ChowGroup (Spec (.of κ[X])) 1) :
     openPullbackPuncturedAffineLineOneEquiv κ c =
       ChowGroup.openPullback κ (puncturedAffineLineι κ) c := (rfl)
@@ -769,17 +788,20 @@ theorem bijective_openPullback_puncturedAffineLineι_one :
 noncomputable def chowGroupPuncturedAffineLineOneEquivInt :
     ChowGroup (puncturedAffineLine κ) 1 ≃+ ℤ :=
   (openPullbackPuncturedAffineLineOneEquiv κ).symm.trans (chowGroupSpecPolynomialOneEquivInt κ)
+
 /-- Defining equation for `Chow.chowGroupPuncturedAffineLineOneEquivInt`. -/
 theorem chowGroupPuncturedAffineLineOneEquivInt_def :
     chowGroupPuncturedAffineLineOneEquivInt κ =
       (openPullbackPuncturedAffineLineOneEquiv κ).symm.trans
         (chowGroupSpecPolynomialOneEquivInt κ) := (rfl)
+
 /-- Evaluation of `chowGroupPuncturedAffineLineOneEquivInt` via excision and `CH_1(𝔸¹_κ) ≃+ ℤ`. -/
 @[simp] theorem chowGroupPuncturedAffineLineOneEquivInt_apply
     (c : ChowGroup (puncturedAffineLine κ) 1) :
     chowGroupPuncturedAffineLineOneEquivInt κ c =
       chowGroupSpecPolynomialOneEquivInt κ ((openPullbackPuncturedAffineLineOneEquiv κ).symm c) :=
   (rfl)
+
 /-- Inverse of `chowGroupPuncturedAffineLineOneEquivInt` via `CH_1(𝔸¹_κ) ≃+ ℤ` and excision. -/
 @[simp] theorem chowGroupPuncturedAffineLineOneEquivInt_symm_apply (m : ℤ) :
     (chowGroupPuncturedAffineLineOneEquivInt κ).symm m =
@@ -882,18 +904,22 @@ theorem subsingleton_classGroup_spec_polynomial :
 /-- `CH_0(Spec κ)` is nontrivial (`CH_0(Spec κ) ≃+ ℤ`). -/
 theorem nontrivial_chowGroup_spec_field_zero : Nontrivial (ChowGroup (Spec (.of κ)) 0) :=
   inferInstance
+
 /-- `CH_0(Spec (κ[X] ⧸ (X)))` is nontrivial (`CH_0 ≃+ ℤ`). -/
 theorem nontrivial_chowGroup_affineLineOrigin_zero :
     Nontrivial (ChowGroup (Spec (.of (κ[X] ⧸ Ideal.span ({Polynomial.X} : Set κ[X])))) 0) :=
   inferInstance
+
 /-- Cycle-level pushforward `(affineLineOriginι κ)_* : Z_0 → Z_0` is injective. -/
 theorem injective_cyclesPushforward_affineLineOriginι_zero :
     Function.Injective (cyclesPushforward (affineLineOriginι κ) (k := 0)) :=
   cyclesPushforward_injective
+
 /-- Chow group pushforward `(affineLineOriginι κ)_* : CH_0 →+ CH_0(𝔸¹_κ)` is the zero map. -/
 @[simp] theorem pushforward_affineLineOriginι_zero_eq_zero :
     ChowGroup.pushforward (affineLineOriginι κ) (k := 0) = 0 :=
   AddMonoidHom.ext fun _ ↦ Subsingleton.elim _ _
+
 /-- Chow group pushforward `(affineLineOriginι κ)_* : CH_0 →+ CH_0(𝔸¹_κ)` is not injective. -/
 theorem not_injective_pushforward_affineLineOriginι_zero :
     ¬ Function.Injective (ChowGroup.pushforward (affineLineOriginι κ) (k := 0)) := by
@@ -904,17 +930,21 @@ theorem not_injective_pushforward_affineLineOriginι_zero :
 /-- Closed immersion `ι_0 : Spec κ ⟶ Spec κ[X]` of the origin `T ↦ 0` into `𝔸¹_κ`. -/
 noncomputable def affineLineZeroSection : Spec (.of κ) ⟶ Spec (.of κ[X]) :=
   Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom 0))
+
 /-- Defining equation for `Chow.affineLineZeroSection`. -/
 theorem affineLineZeroSection_def :
     affineLineZeroSection κ = Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom 0)) := (rfl)
+
 /-- `affineLineZeroSection κ` is a closed immersion of schemes. -/
 instance instIsClosedImmersionAffineLineZeroSection :
     IsClosedImmersion (affineLineZeroSection κ) :=
   IsClosedImmersion.spec_of_surjective _ fun c ↦ ⟨Polynomial.C c, Polynomial.eval_C⟩
+
 /-- Cycle-level pushforward `(affineLineZeroSection κ)_* : Z_0(Spec κ) → Z_0(𝔸¹_κ)` is injective. -/
 theorem injective_cyclesPushforward_affineLineZeroSection_zero :
     Function.Injective (cyclesPushforward (affineLineZeroSection κ) (k := 0)) :=
   cyclesPushforward_injective
+
 /-- Chow group pushforward `(affineLineZeroSection κ)_* : CH_0(Spec κ) →+ CH_0(𝔸¹_κ)` is zero. -/
 @[simp] theorem pushforward_affineLineZeroSection_zero_eq_zero :
     ChowGroup.pushforward (affineLineZeroSection κ) (k := 0) = 0 :=

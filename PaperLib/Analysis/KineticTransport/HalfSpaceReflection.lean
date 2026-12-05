@@ -58,53 +58,70 @@ variable (ν : EuclideanSpace ℝ (Fin n))
 
 /-- The incoming velocity hemisphere `S⁺_ν = {v ∈ S^{n-1} | ⟪v, ν⟫ > 0}`. -/
 def incomingHemisphere : Set (UnitSphere n) := {v | 0 < ⟪v.1, ν⟫_ℝ}
+
 theorem incomingHemisphere_def : incomingHemisphere ν = {v | 0 < ⟪v.1, ν⟫_ℝ} := by
   rw [incomingHemisphere]
+
 @[simp, grind =] theorem mem_incomingHemisphere_iff {ν : EuclideanSpace ℝ (Fin n)}
     {v : UnitSphere n} : v ∈ incomingHemisphere ν ↔ 0 < ⟪v.1, ν⟫_ℝ := by
   rw [incomingHemisphere_def]; rfl
 
 /-- The outgoing velocity hemisphere `S⁻_ν = {v ∈ S^{n-1} | ⟪v, ν⟫ < 0}`. -/
 def outgoingHemisphere : Set (UnitSphere n) := {v | ⟪v.1, ν⟫_ℝ < 0}
+
 theorem outgoingHemisphere_def : outgoingHemisphere ν = {v | ⟪v.1, ν⟫_ℝ < 0} := by
   rw [outgoingHemisphere]
+
 @[simp, grind =] theorem mem_outgoingHemisphere_iff {ν : EuclideanSpace ℝ (Fin n)}
     {v : UnitSphere n} : v ∈ outgoingHemisphere ν ↔ ⟪v.1, ν⟫_ℝ < 0 := by
   rw [outgoingHemisphere_def]; rfl
 
 /-- The equatorial great sphere `{v ∈ S^{n-1} | ⟪v, ν⟫ = 0}`. -/
 def equatorSet : Set (UnitSphere n) := {v | ⟪v.1, ν⟫_ℝ = 0}
+
 theorem equatorSet_def : equatorSet ν = {v | ⟪v.1, ν⟫_ℝ = 0} := by rw [equatorSet]
+
 @[simp, grind =] theorem mem_equatorSet_iff {ν : EuclideanSpace ℝ (Fin n)} {v : UnitSphere n} :
     v ∈ equatorSet ν ↔ ⟪v.1, ν⟫_ℝ = 0 := by rw [equatorSet_def]; rfl
 
 theorem isOpen_incomingHemisphere : IsOpen (incomingHemisphere ν) :=
   isOpen_lt continuous_const (continuous_subtype_val.inner continuous_const)
+
 theorem isOpen_outgoingHemisphere : IsOpen (outgoingHemisphere ν) :=
   isOpen_lt (continuous_subtype_val.inner continuous_const) continuous_const
+
 theorem isClosed_equatorSet : IsClosed (equatorSet ν) :=
   isClosed_eq (continuous_subtype_val.inner continuous_const) continuous_const
+
 theorem measurableSet_incomingHemisphere : MeasurableSet (incomingHemisphere ν) :=
   (isOpen_incomingHemisphere ν).measurableSet
+
 theorem measurableSet_outgoingHemisphere : MeasurableSet (outgoingHemisphere ν) :=
   (isOpen_outgoingHemisphere ν).measurableSet
+
 theorem measurableSet_equatorSet : MeasurableSet (equatorSet ν) :=
   (isClosed_equatorSet ν).measurableSet
+
 theorem disjoint_incoming_outgoing : Disjoint (incomingHemisphere ν) (outgoingHemisphere ν) :=
   Set.disjoint_left.mpr fun _ h1 h2 ↦
     lt_asymm (mem_incomingHemisphere_iff.mp h1) (mem_outgoingHemisphere_iff.mp h2)
 
 /-- Surface measure on the incoming hemisphere `S⁺_ν`. -/
 def incomingMeasure : Measure (incomingHemisphere ν) := (sphereMeasure n).comap Subtype.val
+
 theorem incomingMeasure_def : incomingMeasure ν = (sphereMeasure n).comap Subtype.val := by
   rw [incomingMeasure]
+
 /-- Surface measure on the outgoing hemisphere `S⁻_ν`. -/
 def outgoingMeasure : Measure (outgoingHemisphere ν) := (sphereMeasure n).comap Subtype.val
+
 theorem outgoingMeasure_def : outgoingMeasure ν = (sphereMeasure n).comap Subtype.val := by
   rw [outgoingMeasure]
+
 /-- `incomingMeasure ν` is a finite measure on `S⁺_ν`. -/
 instance instIsFiniteMeasureIncomingMeasure : IsFiniteMeasure (incomingMeasure ν) := by
   rw [incomingMeasure_def]; infer_instance
+
 /-- `outgoingMeasure ν` is a finite measure on `S⁻_ν`. -/
 instance instIsFiniteMeasureOutgoingMeasure : IsFiniteMeasure (outgoingMeasure ν) := by
   rw [outgoingMeasure_def]; infer_instance
@@ -163,6 +180,7 @@ def hemisphereReflectionEquiv {ν : EuclideanSpace ℝ (Fin n)} (hν : ‖ν‖ 
     (hν : ‖ν‖ = 1) (v : incomingHemisphere ν) :
     ((hemisphereReflectionEquiv hν v : outgoingHemisphere ν) : UnitSphere n) =
       sphereReflectionMap hν v.1 := by simp [hemisphereReflectionEquiv]
+
 @[simp, grind =] theorem coe_hemisphereReflectionEquiv_symm_apply {ν : EuclideanSpace ℝ (Fin n)}
     (hν : ‖ν‖ = 1) (v : outgoingHemisphere ν) :
     (((hemisphereReflectionEquiv hν).symm v : incomingHemisphere ν) : UnitSphere n) =
@@ -232,21 +250,26 @@ private theorem memLp_inner_subtype (s : Set (UnitSphere n)) (J : EuclideanSpace
     continuous_const).aestronglyMeasurable ‖J‖
     (ae_of_all _ fun v ↦ (norm_inner_le_norm v.1.1 J).trans
       (by rw [mem_sphere_zero_iff_norm.mp v.1.2, one_mul]))
+
 private theorem memLp_inner_sphere (ν : EuclideanSpace ℝ (Fin n)) :
     MemLp (fun v : UnitSphere n ↦ ⟪v.1, ν⟫_ℝ) 2 (sphereMeasure n) :=
   MemLp.of_bound (continuous_subtype_val.inner continuous_const).aestronglyMeasurable ‖ν‖
     (ae_of_all _ fun v ↦ (norm_inner_le_norm v.1 ν).trans
       (by rw [mem_sphere_zero_iff_norm.mp v.2, one_mul]))
+
 private theorem memLp_abs_inner_outgoing (ν : EuclideanSpace ℝ (Fin n)) :
     MemLp (fun v : outgoingHemisphere ν ↦ |⟪v.1.1, ν⟫_ℝ|) 2 (outgoingMeasure ν) := by
   rw [outgoingMeasure_def]; exact (memLp_inner_subtype (outgoingHemisphere ν) ν).abs
 
 /-- The constant function `c` viewed as an element of `L²(S^{n-1})`. -/
 def constSphere (n : ℕ) (c : ℝ) : Lp ℝ 2 (sphereMeasure n) := (memLp_const c).toLp (fun _ ↦ c)
+
 theorem constSphere_def (n : ℕ) (c : ℝ) :
     constSphere n c = (memLp_const c).toLp (fun _ ↦ c) := by rw [constSphere]
+
 theorem constSphere_ae_eq (n : ℕ) (c : ℝ) :
     (constSphere n c : UnitSphere n → ℝ) =ᵐ[sphereMeasure n] fun _ ↦ c := (memLp_const c).coeFn_toLp
+
 /-- For `1 ≤ n`, the constant `1` element of `L²(S^{n-1})` is nonzero. -/
 theorem constSphere_one_ne_zero (hn : 1 ≤ n) : constSphere n 1 ≠ 0 := by
   intro h
@@ -260,72 +283,93 @@ section CanonicalLp
 variable (ν : EuclideanSpace ℝ (Fin n))
 /-- The constant function `c` viewed as an element of `L²(S⁺_ν)`. -/
 def constIn (c : ℝ) : Lp ℝ 2 (incomingMeasure ν) := (memLp_const c).toLp (fun _ ↦ c)
+
 theorem constIn_def (c : ℝ) : constIn ν c = (memLp_const c).toLp (fun _ ↦ c) := by rw [constIn]
+
 theorem constIn_ae_eq (c : ℝ) :
     (constIn ν c : incomingHemisphere ν → ℝ) =ᵐ[incomingMeasure ν] fun _ ↦ c :=
   (memLp_const c).coeFn_toLp
+
 /-- The constant function `c` viewed as an element of `L²(S⁻_ν)`. -/
 def constOut (c : ℝ) : Lp ℝ 2 (outgoingMeasure ν) := (memLp_const c).toLp (fun _ ↦ c)
+
 theorem constOut_def (c : ℝ) : constOut ν c = (memLp_const c).toLp (fun _ ↦ c) := by rw [constOut]
+
 theorem constOut_ae_eq (c : ℝ) :
     (constOut ν c : outgoingHemisphere ν → ℝ) =ᵐ[outgoingMeasure ν] fun _ ↦ c :=
   (memLp_const c).coeFn_toLp
+
 /-- The linear velocity observable `v ↦ ⟪v, J⟫` in `L²(S⁺_ν)`. -/
 def innerVecIn (J : EuclideanSpace ℝ (Fin n)) : Lp ℝ 2 (incomingMeasure ν) :=
   (incomingMeasure_def ν ▸ memLp_inner_subtype (incomingHemisphere ν) J).toLp (fun v ↦ ⟪v.1.1, J⟫_ℝ)
+
 theorem innerVecIn_ae_eq (J : EuclideanSpace ℝ (Fin n)) :
     (innerVecIn ν J : incomingHemisphere ν → ℝ) =ᵐ[incomingMeasure ν] fun v ↦ ⟪v.1.1, J⟫_ℝ :=
   (incomingMeasure_def ν ▸ memLp_inner_subtype (incomingHemisphere ν) J).coeFn_toLp
+
 @[simp] theorem innerVecIn_add (J₁ J₂ : EuclideanSpace ℝ (Fin n)) :
     innerVecIn ν (J₁ + J₂) = innerVecIn ν J₁ + innerVecIn ν J₂ := Lp.ext <| by
   filter_upwards [innerVecIn_ae_eq ν (J₁ + J₂), Lp.coeFn_add (innerVecIn ν J₁) (innerVecIn ν J₂),
     innerVecIn_ae_eq ν J₁, innerVecIn_ae_eq ν J₂] with _ h12 ha h1 h2
   rw [h12, ha, Pi.add_apply, h1, h2, inner_add_right]
+
 @[simp] theorem innerVecIn_smul (c : ℝ) (J : EuclideanSpace ℝ (Fin n)) :
     innerVecIn ν (c • J) = c • innerVecIn ν J := Lp.ext <| by
   filter_upwards [innerVecIn_ae_eq ν (c • J), Lp.coeFn_smul c (innerVecIn ν J),
     innerVecIn_ae_eq ν J] with _ hc hs hJ
   rw [hc, hs, Pi.smul_apply, smul_eq_mul, hJ, inner_smul_right]
+
 /-- The linear velocity observable `v ↦ ⟪v, J⟫` in `L²(S⁻_ν)`. -/
 def innerVecOut (J : EuclideanSpace ℝ (Fin n)) : Lp ℝ 2 (outgoingMeasure ν) :=
   (outgoingMeasure_def ν ▸ memLp_inner_subtype (outgoingHemisphere ν) J).toLp (fun v ↦ ⟪v.1.1, J⟫_ℝ)
+
 theorem innerVecOut_ae_eq (J : EuclideanSpace ℝ (Fin n)) :
     (innerVecOut ν J : outgoingHemisphere ν → ℝ) =ᵐ[outgoingMeasure ν] fun v ↦ ⟪v.1.1, J⟫_ℝ :=
   (outgoingMeasure_def ν ▸ memLp_inner_subtype (outgoingHemisphere ν) J).coeFn_toLp
+
 @[simp] theorem innerVecOut_add (J₁ J₂ : EuclideanSpace ℝ (Fin n)) :
     innerVecOut ν (J₁ + J₂) = innerVecOut ν J₁ + innerVecOut ν J₂ := Lp.ext <| by
   filter_upwards [innerVecOut_ae_eq ν (J₁ + J₂), Lp.coeFn_add (innerVecOut ν J₁) (innerVecOut ν J₂),
     innerVecOut_ae_eq ν J₁, innerVecOut_ae_eq ν J₂] with _ h12 ha h1 h2
   rw [h12, ha, Pi.add_apply, h1, h2, inner_add_right]
+
 @[simp] theorem innerVecOut_smul (c : ℝ) (J : EuclideanSpace ℝ (Fin n)) :
     innerVecOut ν (c • J) = c • innerVecOut ν J := Lp.ext <| by
   filter_upwards [innerVecOut_ae_eq ν (c • J), Lp.coeFn_smul c (innerVecOut ν J),
     innerVecOut_ae_eq ν J] with _ hc hs hJ
   rw [hc, hs, Pi.smul_apply, smul_eq_mul, hJ, inner_smul_right]
+
 /-- The incoming normal flux weight `v ↦ ⟪v, ν⟫ > 0` in `L²(S⁺_ν)`. -/
 def normalWeightIn : Lp ℝ 2 (incomingMeasure ν) := innerVecIn ν ν
+
 theorem normalWeightIn_def : normalWeightIn ν = innerVecIn ν ν := by rw [normalWeightIn]
+
 theorem normalWeightIn_ae_eq :
     (normalWeightIn ν : incomingHemisphere ν → ℝ) =ᵐ[incomingMeasure ν] fun v ↦ ⟪v.1.1, ν⟫_ℝ :=
   innerVecIn_ae_eq ν ν
+
 /-- The outgoing normal flux weight `v ↦ |⟪v, ν⟫| = -⟪v, ν⟫ > 0` in `L²(S⁻_ν)`. -/
 def normalWeightOut : Lp ℝ 2 (outgoingMeasure ν) :=
   (memLp_abs_inner_outgoing ν).toLp (fun v ↦ |⟪v.1.1, ν⟫_ℝ|)
+
 theorem normalWeightOut_ae_eq :
     (normalWeightOut ν : outgoingHemisphere ν → ℝ) =ᵐ[outgoingMeasure ν] fun v ↦ |⟪v.1.1, ν⟫_ℝ| :=
   (memLp_abs_inner_outgoing ν).coeFn_toLp
+
 /-- Pairing with `normalWeightIn ν` computes the incoming normal flux integral. -/
 theorem inner_normalWeightIn_eq_integral (f : Lp ℝ 2 (incomingMeasure ν)) :
     ⟪normalWeightIn ν, f⟫_ℝ =
       ∫ v : incomingHemisphere ν, ⟪v.1.1, ν⟫_ℝ * f v ∂incomingMeasure ν :=
   (L2.inner_def _ _).trans (integral_congr_ae ((normalWeightIn_ae_eq ν).mono fun _ hv ↦ by
     dsimp only; rw [hv, RCLike.inner_apply, conj_trivial, mul_comm]))
+
 /-- Pairing with `normalWeightOut ν` computes the outgoing normal flux integral. -/
 theorem inner_normalWeightOut_eq_integral (g : Lp ℝ 2 (outgoingMeasure ν)) :
     ⟪normalWeightOut ν, g⟫_ℝ =
       ∫ v : outgoingHemisphere ν, |⟪v.1.1, ν⟫_ℝ| * g v ∂outgoingMeasure ν :=
   (L2.inner_def _ _).trans (integral_congr_ae ((normalWeightOut_ae_eq ν).mono fun _ hv ↦ by
     dsimp only; rw [hv, RCLike.inner_apply, conj_trivial, mul_comm]))
+
 /-- Pairing `normalWeightIn ν` with `f` equals the normal component of the incoming vector
 moment. -/
 theorem inner_normalWeightIn_eq_inner_vectorMoment (f : Lp ℝ 2 (incomingMeasure ν)) :
@@ -390,11 +434,13 @@ variable (ν : EuclideanSpace ℝ (Fin n))
 def IsFluxConservingAlbedo
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) : Prop :=
   R (constIn ν 1) = constOut ν 1 ∧ ∀ ℓ, ⟪normalWeightOut ν, R ℓ⟫_ℝ = ⟪normalWeightIn ν, ℓ⟫_ℝ
+
 @[simp, grind =] theorem isFluxConservingAlbedo_iff
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) :
     IsFluxConservingAlbedo ν R ↔
       R (constIn ν 1) = constOut ν 1 ∧ ∀ ℓ, ⟪normalWeightOut ν, R ℓ⟫_ℝ = ⟪normalWeightIn ν, ℓ⟫_ℝ :=
   by rw [IsFluxConservingAlbedo]
+
 /-- Flux conservation of `R` is equivalent to `R† (normalWeightOut ν) = normalWeightIn ν`. -/
 theorem forall_inner_normalWeightOut_eq_iff_adjoint
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) :
@@ -408,11 +454,13 @@ conserves normal flux `⟪v·ν, P h⟫ = ⟪|v·ν|, h⟫`. -/
 def IsFluxConservingWallReflection
     (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν)) : Prop :=
   ∀ h, ⟪normalWeightIn ν, P h⟫_ℝ = ⟪normalWeightOut ν, h⟫_ℝ
+
 @[simp, grind =] theorem isFluxConservingWallReflection_iff
     (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν)) :
     IsFluxConservingWallReflection ν P ↔
       ∀ h, ⟪normalWeightIn ν, P h⟫_ℝ = ⟪normalWeightOut ν, h⟫_ℝ := by
   rw [IsFluxConservingWallReflection]
+
 /-- Flux conservation of a wall reflection operator `P` is equivalent to
 `P† (normalWeightIn ν) = normalWeightOut ν`. -/
 theorem isFluxConservingWallReflection_iff_adjoint
@@ -428,6 +476,7 @@ def IsPromptReflectionKernel (p : UnitSphere n → UnitSphere n → ℝ) : Prop 
   Measurable (Function.uncurry p) ∧
     (∀ v' ∈ outgoingHemisphere ν, ∀ v ∈ incomingHemisphere ν, 0 ≤ p v' v) ∧
     (∀ v' : outgoingHemisphere ν, ∫ v : incomingHemisphere ν, p v'.1 v.1 ∂incomingMeasure ν = 1)
+
 @[simp, grind =] theorem isPromptReflectionKernel_iff (p : UnitSphere n → UnitSphere n → ℝ) :
     IsPromptReflectionKernel ν p ↔
       Measurable (Function.uncurry p) ∧
@@ -451,10 +500,12 @@ def specularReflectionOp {ν : EuclideanSpace ℝ (Fin n)} (hν : ‖ν‖ = 1) 
     Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν) :=
   (Lp.compMeasurePreservingₗᵢ ℝ (hemisphereReflectionEquiv hν)
     (measurePreserving_hemisphereReflectionEquiv hν)).toContinuousLinearMap
+
 theorem specularReflectionOp_def {ν : EuclideanSpace ℝ (Fin n)} (hν : ‖ν‖ = 1) :
     specularReflectionOp hν = (Lp.compMeasurePreservingₗᵢ ℝ (hemisphereReflectionEquiv hν)
       (measurePreserving_hemisphereReflectionEquiv hν)).toContinuousLinearMap := by
   rw [specularReflectionOp]
+
 theorem specularReflectionOp_ae_eq {ν : EuclideanSpace ℝ (Fin n)} (hν : ‖ν‖ = 1)
     (h : Lp ℝ 2 (outgoingMeasure ν)) :
     (specularReflectionOp hν h : incomingHemisphere ν → ℝ) =ᵐ[incomingMeasure ν]
@@ -550,6 +601,7 @@ def HasMilneDecomposition (ν : EuclideanSpace ℝ (Fin n)) (W : Lp ℝ 2 (incom
   (∀ r ℓ, f r ℓ = ⟪W, ℓ⟫_ℝ • constSphere n 1 + G r ℓ) ∧
     (∀ ℓ, Tendsto (fun r ↦ ‖G r ℓ‖) atTop (nhds 0)) ∧
     (∀ r, f r (constIn ν 1) = constSphere n 1)
+
 @[simp, grind =] theorem hasMilneDecomposition_iff (ν : EuclideanSpace ℝ (Fin n))
     (W : Lp ℝ 2 (incomingMeasure ν))
     (G f : ℝ → Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (sphereMeasure n)) :
@@ -659,24 +711,31 @@ variable (ν : EuclideanSpace ℝ (Fin n))
 /-- The normalized BGK Milne weight `W_BGK = ⟪v·ν, 1⟫⁻¹ • (v·ν)` in `L²(S⁺_ν)`. -/
 def bgkMilneWeight : Lp ℝ 2 (incomingMeasure ν) :=
   (⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ • normalWeightIn ν
+
 theorem bgkMilneWeight_def :
     bgkMilneWeight ν = (⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ • normalWeightIn ν := by
   rw [bgkMilneWeight]
+
 /-- The rank-1 BGK albedo operator `R_BGK ℓ = ⟪W_BGK, ℓ⟫ • 1` from `L²(S⁺_ν)` to `L²(S⁻_ν)`. -/
 def bgkAlbedoOp : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν) :=
   (innerSL ℝ (bgkMilneWeight ν)).smulRight (constOut ν 1)
+
 theorem bgkAlbedoOp_def :
     bgkAlbedoOp ν = (innerSL ℝ (bgkMilneWeight ν)).smulRight (constOut ν 1) := by rw [bgkAlbedoOp]
+
 @[simp, grind =] theorem bgkAlbedoOp_apply (ℓ : Lp ℝ 2 (incomingMeasure ν)) :
     bgkAlbedoOp ν ℓ = ⟪bgkMilneWeight ν, ℓ⟫_ℝ • constOut ν 1 := by rw [bgkAlbedoOp_def]; rfl
+
 /-- The exponentially decaying BGK remainder operator `G_BGK(r)`. -/
 def bgkRemainderOp (r : ℝ) : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (sphereMeasure n) :=
   Real.exp (-r) •
     (innerSL ℝ (constIn ν 1 - ‖constIn ν 1‖ ^ 2 • bgkMilneWeight ν)).smulRight (constSphere n 1)
+
 /-- The concrete BGK Milne–Larsen half-space solution operator
 `f_BGK(r) ℓ = ⟪W_BGK, ℓ⟫ • 1 + G_BGK(r) ℓ`. -/
 def bgkMilneOp (r : ℝ) : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (sphereMeasure n) :=
   (innerSL ℝ (bgkMilneWeight ν)).smulRight (constSphere n 1) + bgkRemainderOp ν r
+
 /-- The rank-1 operator `bgkAlbedoOp ν` is compact. -/
 theorem isCompactOperator_bgkAlbedoOp : IsCompactOperator (bgkAlbedoOp ν) :=
   LinearMap.HasFiniteRange.isCompactOperator <| Submodule.FG.of_le
@@ -689,6 +748,7 @@ theorem inner_bgkMilneWeight_constIn_one (hn : 1 ≤ n) {ν : EuclideanSpace ℝ
     (hν : ‖ν‖ = 1) : ⟪bgkMilneWeight ν, constIn ν 1⟫_ℝ = 1 := by
   rw [bgkMilneWeight_def, inner_smul_left, RCLike.conj_to_real]
   exact inv_mul_cancel₀ (inner_normalWeightIn_constIn_one_pos hn hν).ne'
+
 /-- For `1 ≤ n` and `‖ν‖ = 1`, `bgkMilneOp ν` satisfies `HasMilneDecomposition`. -/
 theorem hasMilneDecomposition_bgkMilneOp (hn : 1 ≤ n) {ν : EuclideanSpace ℝ (Fin n)}
     (hν : ‖ν‖ = 1) :
@@ -704,6 +764,7 @@ theorem hasMilneDecomposition_bgkMilneOp (hn : 1 ≤ n) {ν : EuclideanSpace ℝ
     rw [inner_sub_left, real_inner_self_eq_norm_sq, inner_smul_left, RCLike.conj_to_real,
       inner_bgkMilneWeight_constIn_one hn hν, mul_one, sub_self, zero_smul, smul_zero, add_zero,
       one_smul]
+
 /-- For `1 ≤ n` and `‖ν‖ = 1`, `bgkAlbedoOp ν` is a flux-conserving albedo operator. -/
 theorem isFluxConservingAlbedo_bgkAlbedoOp (hn : 1 ≤ n) {ν : EuclideanSpace ℝ (Fin n)}
     (hν : ‖ν‖ = 1) : IsFluxConservingAlbedo ν (bgkAlbedoOp ν) := by
@@ -722,20 +783,24 @@ variable {ν : EuclideanSpace ℝ (Fin n)}
 def compositeBoundaryOp (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν))
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) :
     Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν) := 1 - P.comp R
+
 theorem compositeBoundaryOp_def (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν))
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) :
     compositeBoundaryOp P R = 1 - P.comp R := by rw [compositeBoundaryOp]
+
 @[simp, grind =] theorem compositeBoundaryOp_apply
     (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν))
     (R : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν))
     (g : Lp ℝ 2 (incomingMeasure ν)) :
     compositeBoundaryOp P R g = g - P (R g) := by rw [compositeBoundaryOp_def]; rfl
+
 /-- When both `R` and `P` conserve normal flux, `normalWeightIn ν` is orthogonal to the range of
 `compositeBoundaryOp P R`. -/
 theorem inner_normalWeightIn_compositeBoundaryOp (hP : IsFluxConservingWallReflection ν P)
     (hR : IsFluxConservingAlbedo ν R) (g : Lp ℝ 2 (incomingMeasure ν)) :
     ⟪normalWeightIn ν, compositeBoundaryOp P R g⟫_ℝ = 0 := by
   rw [compositeBoundaryOp_apply, inner_sub_right, hP (R g), hR.2 g, sub_self]
+
 /-- Literal Hilbert adjoint kernel theorem: `normalWeightIn ν ∈ ker ((I - P ∘L R)†)`. -/
 theorem adjoint_compositeBoundaryOp_normalWeightIn (hP : IsFluxConservingWallReflection ν P)
     (hR : IsFluxConservingAlbedo ν R) :
@@ -743,6 +808,7 @@ theorem adjoint_compositeBoundaryOp_normalWeightIn (hP : IsFluxConservingWallRef
   ext_inner_right ℝ fun g ↦ by
     rw [ContinuousLinearMap.adjoint_inner_left, inner_normalWeightIn_compositeBoundaryOp hP hR g,
       inner_zero_left]
+
 /-- Shifted kernel characterization when `ker (I - P ∘L R) = ℝ ∙ Θ`. -/
 theorem compositeBoundaryOp_shifted_eq_zero_iff {Θ : Lp ℝ 2 (incomingMeasure ν)}
     (hker : LinearMap.ker (compositeBoundaryOp P R).toLinearMap = Submodule.span ℝ {Θ})
@@ -752,6 +818,7 @@ theorem compositeBoundaryOp_shifted_eq_zero_iff {Θ : Lp ℝ 2 (incomingMeasure 
   change ℓ₀ + u₀ • constIn ν 1 ∈ LinearMap.ker (compositeBoundaryOp P R).toLinearMap ↔ _
   rw [hker, Submodule.mem_span_singleton]
   exact ⟨fun ⟨a₀, ha₀⟩ ↦ ⟨a₀, eq_sub_of_add_eq ha₀.symm⟩, fun ⟨a₀, h⟩ ↦ ⟨a₀, by rw [h]; abel⟩⟩
+
 /-- **Unique leading-order decaying trace**: when `ker (I - P ∘L R) = ℝ ∙ Θ` with
 `⟪W, Θ⟫ = ⟪W, 1⟫ = 1`, the decaying boundary trace `ℓ₀` satisfying
 `(I - P ∘L R)(ℓ₀ + u₀ • 1) = 0` and `⟪W, ℓ₀⟫ = 0` is uniquely `ℓ₀ = u₀ • (Θ - 1)`. -/
@@ -768,6 +835,7 @@ theorem leadingOrder_decaying_trace_iff {W Θ : Lp ℝ 2 (incomingMeasure ν)}
     rw [hW0, smul_sub]
   · exact (compositeBoundaryOp_shifted_eq_zero_iff hker _ u₀).mpr ⟨u₀, smul_sub u₀ Θ _⟩
   · rw [inner_smul_right, inner_sub_right, hWΘ, hW1, sub_self, mul_zero]
+
 /-- **Inhomogeneous Fredholm solvability**: when `I - P ∘L R` has closed range and
 `ker ((I - P ∘L R)†) = ℝ ∙ normalWeightIn ν`, `(I - P ∘L R) x = y` is solvable iff
 `⟪normalWeightIn ν, y⟫ = 0`. -/
@@ -787,10 +855,12 @@ theorem exists_compositeBoundaryOp_eq_iff
         (ContinuousLinearMap.isClosed_range_adjoint_of_isClosed_range T hclosed)
   change y ∈ LinearMap.range T.toLinearMap ↔ _
   rw [hrange, hker, Submodule.mem_orthogonal_singleton_iff_inner_right]
+
 /-- If `P ∘L R` is compact, then `compositeBoundaryOp P R = I - P ∘L R` is Fredholm. -/
 theorem isFredholm_compositeBoundaryOp_of_isCompact (hK : IsCompactOperator (P.comp R)) :
     ContinuousLinearMap.IsFredholm (compositeBoundaryOp P R) := by
   rw [compositeBoundaryOp_def]; exact TauCeti.isFredholm_one_sub hK
+
 /-- If `P ∘L R` is compact, then `compositeBoundaryOp P R` has closed range. -/
 theorem isClosed_range_compositeBoundaryOp_of_isCompact (hK : IsCompactOperator (P.comp R)) :
     IsClosed (LinearMap.range (compositeBoundaryOp P R).toLinearMap :
@@ -808,11 +878,13 @@ def wallFluxFunctional (ν : EuclideanSpace ℝ (Fin n))
     simp only [innerVecIn_add, innerVecOut_add, map_add]; rw [add_sub_add_comm, inner_add_right]
   map_smul' _ _ := by simp only [innerVecIn_smul, innerVecOut_smul, map_smul, ← smul_sub,
     inner_smul_right, RingHom.id_apply, smul_eq_mul]
+
 @[simp, grind =] theorem wallFluxFunctional_apply (ν : EuclideanSpace ℝ (Fin n))
     (P : Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν))
     (J : EuclideanSpace ℝ (Fin n)) :
     wallFluxFunctional ν P J = ⟪normalWeightIn ν, innerVecIn ν J - P (innerVecOut ν J)⟫_ℝ := by
   rw [wallFluxFunctional]; rfl
+
 /-- Exact evaluation of the wall-flux functional for specular reflection (`1 ≤ n`, `‖ν‖ = 1`):
 `wallFluxFunctional ν (specularReflectionOp hν) J = (|S^{n-1}| / n) ⟪ν, J⟫`. -/
 theorem wallFluxFunctional_specularReflectionOp (hn : 1 ≤ n)
@@ -920,6 +992,7 @@ theorem not_isFluxConservingAlbedo_zero (hn : 1 ≤ n) {ν : EuclideanSpace ℝ 
         (0 : Lp ℝ 2 (incomingMeasure ν) →L[ℝ] Lp ℝ 2 (outgoingMeasure ν)) := fun h ↦ by
   have h1 := h.2 (constIn ν 1); rw [zero_apply, inner_zero_right] at h1
   linarith [inner_normalWeightIn_constIn_one_pos hn hν]
+
 /-- **Negative witness**: the zero operator `0 : L²(S⁻_ν) →L L²(S⁺_ν)` is not a flux-conserving
 wall reflection operator for any `1 ≤ n` and `‖ν‖ = 1`. -/
 theorem not_isFluxConservingWallReflection_zero (hn : 1 ≤ n) {ν : EuclideanSpace ℝ (Fin n)}
@@ -949,10 +1022,12 @@ theorem not_isPromptReflectionKernel_zero {ν : EuclideanSpace ℝ (Fin n)} (hν
 /-- The Maxwell diffuse wall reflection kernel `p_diff(v', v) = ⟪v·ν, 1⟫⁻¹ max(⟪v, ν⟫, 0)`. -/
 def diffuseReflectionKernel (ν : EuclideanSpace ℝ (Fin n)) : UnitSphere n → UnitSphere n → ℝ :=
   fun _ v ↦ (⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ * max ⟪v.1, ν⟫_ℝ 0
+
 theorem diffuseReflectionKernel_def (ν : EuclideanSpace ℝ (Fin n)) :
     diffuseReflectionKernel ν =
       fun _ v ↦ (⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ * max ⟪v.1, ν⟫_ℝ 0 := by
   unfold diffuseReflectionKernel; rfl
+
 @[simp, grind =] theorem diffuseReflectionKernel_apply (ν : EuclideanSpace ℝ (Fin n))
     (v' v : UnitSphere n) :
     diffuseReflectionKernel ν v' v =
@@ -963,10 +1038,12 @@ theorem diffuseReflectionKernel_def (ν : EuclideanSpace ℝ (Fin n)) :
 def diffuseReflectionOp (ν : EuclideanSpace ℝ (Fin n)) :
     Lp ℝ 2 (outgoingMeasure ν) →L[ℝ] Lp ℝ 2 (incomingMeasure ν) :=
   ((⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ • innerSL ℝ (normalWeightOut ν)).smulRight (constIn ν 1)
+
 theorem diffuseReflectionOp_def (ν : EuclideanSpace ℝ (Fin n)) :
     diffuseReflectionOp ν =
       ((⟪normalWeightIn ν, constIn ν 1⟫_ℝ)⁻¹ • innerSL ℝ (normalWeightOut ν)).smulRight
         (constIn ν 1) := by rw [diffuseReflectionOp]
+
 @[simp, grind =] theorem diffuseReflectionOp_apply (ν : EuclideanSpace ℝ (Fin n))
     (h : Lp ℝ 2 (outgoingMeasure ν)) :
     diffuseReflectionOp ν h =

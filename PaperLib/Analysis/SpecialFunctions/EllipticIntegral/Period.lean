@@ -49,17 +49,26 @@ open MeasureTheory Filter Topology
 def slitCut : Set ℂ := {lam : ℂ | lam.im ≠ 0 ∨ lam.re < 0}
 
 lemma slitCut_def : slitCut = {lam : ℂ | lam.im ≠ 0 ∨ lam.re < 0} := by rfl
+
 @[simp, grind =] lemma mem_slitCut {lam : ℂ} : lam ∈ slitCut ↔ lam.im ≠ 0 ∨ lam.re < 0 := Iff.rfl
+
 lemma neg_one_mem_slitCut : (-1 : ℂ) ∈ slitCut := Or.inr (by norm_num)
+
 lemma I_mem_slitCut : Complex.I ∈ slitCut := Or.inl (by norm_num)
+
 lemma zero_not_mem_slitCut : (0 : ℂ) ∉ slitCut := by simp
+
 lemma one_not_mem_slitCut : (1 : ℂ) ∉ slitCut := by simp
+
 lemma ofReal_mem_slitCut_of_neg {lam : ℝ} (h : lam < 0) : (lam : ℂ) ∈ slitCut :=
   Or.inr (by simpa using h)
+
 lemma conj_mem_slitCut {lam : ℂ} (h : lam ∈ slitCut) : starRingEnd ℂ lam ∈ slitCut :=
   h.imp (by simp) (by simp)
+
 lemma ne_zero_of_mem_slitCut {lam : ℂ} (h : lam ∈ slitCut) : lam ≠ 0 :=
   fun h0 ↦ zero_not_mem_slitCut (h0 ▸ h)
+
 lemma ne_one_of_mem_slitCut {lam : ℂ} (h : lam ∈ slitCut) : lam ≠ 1 :=
   fun h1 ↦ one_not_mem_slitCut (h1 ▸ h)
 
@@ -134,14 +143,17 @@ theorem exists_ball_subset_slitCut_norm_ge {lam₀ : ℂ} (hlam₀ : lam₀ ∈ 
 noncomputable def omega1 (lam : ℂ) : ℂ :=
   2 * ∫ t in (0 : ℝ)..1,
     (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ))
+
 /-- The second-kind real-cycle period $\Phi_1(\lambda)$ on $y^2 = x(x - 1)(x - \lambda)$. -/
 noncomputable def phi1 (lam : ℂ) : ℂ :=
   2 * lam * ∫ t in (0 : ℝ)..1,
     (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * (t : ℂ) * (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ))
+
 /-- The first-kind imaginary-cycle period $\omega_2(\lambda)$ on $y^2 = x(x - 1)(x - \lambda)$. -/
 noncomputable def omega2 (lam : ℂ) : ℂ :=
   2 * Complex.I * ∫ x in (0 : ℝ)..1,
     (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * ((x : ℂ) - lam) ^ (-(1 / 2 : ℂ))
+
 /-- The second-kind imaginary-cycle period $\Phi_2(\lambda)$ on $y^2 = x(x - 1)(x - \lambda)$. -/
 noncomputable def phi2 (lam : ℂ) : ℂ :=
   2 * Complex.I * ∫ x in (0 : ℝ)..1,
@@ -149,10 +161,13 @@ noncomputable def phi2 (lam : ℂ) : ℂ :=
 
 lemma omega1_def (lam : ℂ) : omega1 lam = 2 * ∫ t in (0 : ℝ)..1,
     (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ)) := by rfl
+
 lemma phi1_def (lam : ℂ) : phi1 lam = 2 * lam * ∫ t in (0 : ℝ)..1, (((t * (1 - t)) ^
     (-(1 / 2 : ℝ)) : ℝ) : ℂ) * (t : ℂ) * (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ)) := by rfl
+
 lemma omega2_def (lam : ℂ) : omega2 lam = 2 * Complex.I * ∫ x in (0 : ℝ)..1,
     (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * ((x : ℂ) - lam) ^ (-(1 / 2 : ℂ)) := by rfl
+
 lemma phi2_def (lam : ℂ) : phi2 lam = 2 * Complex.I * ∫ x in (0 : ℝ)..1,
     (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * (x : ℂ) * ((x : ℂ) - lam) ^ (-(1 / 2 : ℂ)) := by
   rfl
@@ -160,31 +175,39 @@ lemma phi2_def (lam : ℂ) : phi2 lam = 2 * Complex.I * ∫ x in (0 : ℝ)..1,
 /-- Real-valued representation of $\omega_1(\lambda)$ for $\lambda < 0$. -/
 noncomputable def omega1Real (lam : ℝ) : ℝ :=
   2 * ∫ t in (0 : ℝ)..1, (t * (1 - t)) ^ (-(1 / 2 : ℝ)) * (1 - t * lam) ^ (-(1 / 2 : ℝ))
+
 /-- Real-valued representation of $\Phi_1(\lambda)$ for $\lambda < 0$. -/
 noncomputable def phi1Real (lam : ℝ) : ℝ :=
   2 * lam * ∫ t in (0 : ℝ)..1,
     (t * (1 - t)) ^ (-(1 / 2 : ℝ)) * t * (1 - t * lam) ^ (-(1 / 2 : ℝ))
+
 /-- Real-valued imaginary part of $\omega_2(\lambda)$ for $\lambda < 0$. -/
 noncomputable def omega2Imag (lam : ℝ) : ℝ :=
   2 * ∫ x in (0 : ℝ)..1, (x * (1 - x)) ^ (-(1 / 2 : ℝ)) * (x - lam) ^ (-(1 / 2 : ℝ))
+
 /-- Real-valued imaginary part of $\Phi_2(\lambda)$ for $\lambda < 0$. -/
 noncomputable def phi2Imag (lam : ℝ) : ℝ :=
   2 * ∫ x in (0 : ℝ)..1, (x * (1 - x)) ^ (-(1 / 2 : ℝ)) * x * (x - lam) ^ (-(1 / 2 : ℝ))
 
 lemma omega1Real_def (lam : ℝ) : omega1Real lam =
     2 * ∫ t in (0 : ℝ)..1, (t * (1 - t)) ^ (-(1 / 2 : ℝ)) * (1 - t * lam) ^ (-(1 / 2 : ℝ)) := by rfl
+
 lemma phi1Real_def (lam : ℝ) : phi1Real lam = 2 * lam * ∫ t in (0 : ℝ)..1,
     (t * (1 - t)) ^ (-(1 / 2 : ℝ)) * t * (1 - t * lam) ^ (-(1 / 2 : ℝ)) := by rfl
+
 lemma omega2Imag_def (lam : ℝ) : omega2Imag lam =
     2 * ∫ x in (0 : ℝ)..1, (x * (1 - x)) ^ (-(1 / 2 : ℝ)) * (x - lam) ^ (-(1 / 2 : ℝ)) := by rfl
+
 lemma phi2Imag_def (lam : ℝ) : phi2Imag lam =
     2 * ∫ x in (0 : ℝ)..1, (x * (1 - x)) ^ (-(1 / 2 : ℝ)) * x * (x - lam) ^ (-(1 / 2 : ℝ)) := by rfl
 
 private noncomputable abbrev wt (t : ℝ) : ℝ := (t * (1 - t)) ^ (-(1 / 2 : ℝ))
+
 private lemma cpow_neg_half_eq_mul {w : ℂ} (hw : w ∈ Complex.slitPlane) :
     w ^ (-(1 / 2 : ℂ)) = w * w ^ (-(3 / 2 : ℂ)) := by
   conv_lhs => rw [show (-(1 / 2 : ℂ)) = 1 + (-(3 / 2 : ℂ)) by ring]
   rw [Complex.cpow_add _ _ (Complex.slitPlane_ne_zero hw), Complex.cpow_one]
+
 private lemma intervalIntegrable_weight : IntervalIntegrable wt volume 0 1 := by
   have hLeft : IntervalIntegrable wt volume 0 (1 / 2) := by
     refine ((intervalIntegral.intervalIntegrable_rpow' (r := -(1 / 2 : ℝ))
@@ -199,24 +222,29 @@ private lemma intervalIntegrable_weight : IntervalIntegrable wt volume 0 1 := by
   rw [show (1 : ℝ) - 0 = 1 by norm_num, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at hcomp
   exact hLeft.trans (hcomp.symm.congr_ae (Eventually.of_forall fun _ ↦ by
     simp only [wt]; congr 1; ring))
+
 private lemma intervalIntegrable_wt_real {h : ℝ → ℝ} (hh : ContinuousOn h (Set.Icc 0 1)) :
     IntervalIntegrable (fun t : ℝ ↦ wt t * h t) volume 0 1 :=
   intervalIntegrable_weight.mul_continuousOn (by rwa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)])
+
 private lemma intervalIntegrable_wt_c {h : ℝ → ℂ} (hh : ContinuousOn h (Set.Icc 0 1)) :
     IntervalIntegrable (fun t : ℝ ↦ (wt t : ℂ) * h t) volume 0 1 := by
   have hw : IntervalIntegrable (fun t : ℝ ↦ (wt t : ℂ)) volume 0 1 :=
     ⟨Complex.ofRealCLM.integrable_comp intervalIntegrable_weight.1,
       Complex.ofRealCLM.integrable_comp intervalIntegrable_weight.2⟩
   exact hw.mul_continuousOn (by rwa [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)])
+
 private lemma intervalIntegrable_wt_mul_c {p h : ℝ → ℂ} (hp : ContinuousOn p (Set.Icc 0 1))
     (hh : ContinuousOn h (Set.Icc 0 1)) :
     IntervalIntegrable (fun t : ℝ ↦ (wt t : ℂ) * p t * h t) volume 0 1 := by
   simpa only [mul_assoc] using intervalIntegrable_wt_c (hp.fun_mul hh)
+
 private lemma contOn_one_sub_cpow {lam : ℂ} (hlam : lam ∈ slitCut) (s : ℂ) :
     ContinuousOn (fun t : ℝ ↦ (1 - (t : ℂ) * lam) ^ s) (Set.Icc 0 1) := fun _ ht ↦
   (ContinuousAt.cpow (continuousAt_const.sub (Complex.continuous_ofReal.continuousAt.mul
     continuousAt_const)) continuousAt_const
     (Complex.mem_slitPlane_iff.mp (one_sub_mul_mem_slitPlane hlam ht.1))).continuousWithinAt
+
 private lemma contOn_sub_cpow {lam : ℂ} (hlam : lam ∈ slitCut) (s : ℂ) :
     ContinuousOn (fun x : ℝ ↦ ((x : ℂ) - lam) ^ s) (Set.Icc 0 1) := fun _ hx ↦
   (ContinuousAt.cpow (Complex.continuous_ofReal.continuousAt.sub continuousAt_const)
@@ -228,36 +256,43 @@ theorem intervalIntegrable_omega1_integrand {lam : ℂ} (hlam : lam ∈ slitCut)
     IntervalIntegrable (fun t : ℝ ↦ (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_c (contOn_one_sub_cpow hlam _)
+
 /-- Interval integrability of the `phi1` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_phi1_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun t : ℝ ↦ (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       (t : ℂ) * (1 - (t : ℂ) * lam) ^ (-(1 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_mul_c Complex.continuous_ofReal.continuousOn (contOn_one_sub_cpow hlam _)
+
 /-- Interval integrability of the `omega2` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_omega2_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun x : ℝ ↦ (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       ((x : ℂ) - lam) ^ (-(1 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_c (contOn_sub_cpow hlam _)
+
 /-- Interval integrability of the `phi2` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_phi2_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun x : ℝ ↦ (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       (x : ℂ) * ((x : ℂ) - lam) ^ (-(1 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_mul_c Complex.continuous_ofReal.continuousOn (contOn_sub_cpow hlam _)
+
 /-- Interval integrability of the `deriv omega1` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_omega1_deriv_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun t : ℝ ↦ (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       (t : ℂ) * (1 - (t : ℂ) * lam) ^ (-(3 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_mul_c Complex.continuous_ofReal.continuousOn (contOn_one_sub_cpow hlam _)
+
 /-- Interval integrability of the `deriv phi1` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_phi1_deriv_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun t : ℝ ↦ (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       (2 * (t : ℂ) - lam * (t : ℂ) ^ 2) * (1 - (t : ℂ) * lam) ^ (-(3 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_mul_c (by fun_prop) (contOn_one_sub_cpow hlam _)
+
 /-- Interval integrability of the `deriv omega2` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_omega2_deriv_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun x : ℝ ↦ (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
       ((x : ℂ) - lam) ^ (-(3 / 2 : ℂ))) volume 0 1 :=
   intervalIntegrable_wt_c (contOn_sub_cpow hlam _)
+
 /-- Interval integrability of the `deriv phi2` integrand on `[0, 1]`. -/
 theorem intervalIntegrable_phi2_deriv_integrand {lam : ℂ} (hlam : lam ∈ slitCut) :
     IntervalIntegrable (fun x : ℝ ↦ (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
@@ -278,11 +313,13 @@ theorem omega1_ofReal {lam : ℝ} (h : lam < 0) : omega1 (lam : ℂ) = (omega1Re
   rw [omega1_def, omega1Real_def, Complex.ofReal_mul, Complex.ofReal_ofNat]; congr 1
   simpa [wt, Complex.ofReal_sub, Complex.ofReal_mul] using integral_wt_ofReal_eq (p := fun _ ↦ 1)
     (q := fun t ↦ 1 - t * lam) (fun _ ht ↦ by nlinarith [ht.1])
+
 /-- For real $\lambda < 0$, `phi1 (lam : ℂ) = phi1Real lam`. -/
 theorem phi1_ofReal {lam : ℝ} (h : lam < 0) : phi1 (lam : ℂ) = (phi1Real lam : ℂ) := by
   rw [phi1_def, phi1Real_def, Complex.ofReal_mul, Complex.ofReal_mul, Complex.ofReal_ofNat]; congr 1
   simpa [wt, Complex.ofReal_sub, Complex.ofReal_mul] using
     integral_wt_ofReal_eq (p := id) (q := fun t ↦ 1 - t * lam) (fun _ ht ↦ by nlinarith [ht.1])
+
 /-- For real $\lambda < 0$, `omega2 (lam : ℂ) = Complex.I * omega2Imag lam`. -/
 theorem omega2_ofReal {lam : ℝ} (h : lam < 0) :
     omega2 (lam : ℂ) = Complex.I * (omega2Imag lam : ℂ) := by
@@ -290,6 +327,7 @@ theorem omega2_ofReal {lam : ℝ} (h : lam < 0) :
     mul_comm Complex.I (2 : ℂ)]; congr 1
   simpa [wt, Complex.ofReal_sub] using
     integral_wt_ofReal_eq (p := fun _ ↦ 1) (q := fun x ↦ x - lam) (fun _ hx ↦ by linarith [hx.1])
+
 /-- For real $\lambda < 0$, `phi2 (lam : ℂ) = Complex.I * phi2Imag lam`. -/
 theorem phi2_ofReal {lam : ℝ} (h : lam < 0) :
     phi2 (lam : ℂ) = Complex.I * (phi2Imag lam : ℂ) := by
@@ -308,6 +346,7 @@ private lemma rpow_cubic_scale {lam t : ℝ} (h : lam < 0) (ht : t ∈ Set.Ioc (
     Real.mul_rpow (by positivity) (mul_nonneg h1 h2), ← Real.rpow_natCast (-lam) 2,
     ← Real.rpow_mul (by linarith : 0 ≤ -lam), show (2 : ℕ) * (-(1 / 2 : ℝ)) = -1 by norm_num,
     Real.rpow_neg_one, Real.mul_rpow h1 h2]
+
 private lemma integral_Icc_neg_sub {lam : ℝ} (h : lam < 0) (f : ℝ → ℝ) :
     ∫ x in lam..0, f x = (-lam) * ∫ t in (0 : ℝ)..1, f (t * lam) := by
   have hsub := intervalIntegral.integral_comp_mul_right f h.ne (a := 1) (b := 0)
@@ -323,6 +362,7 @@ theorem omega1Real_eq_integral_Icc_neg {lam : ℝ} (h : lam < 0) :
   congr 1; refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun _ ht ↦ ?_)
   rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
   rw [rpow_cubic_scale h ht, ← mul_assoc, mul_inv_cancel₀ (by linarith), one_mul]
+
 /-- Change-of-variables bridge for $\Phi_1(\lambda)$ ($\lambda < 0$). -/
 theorem phi1Real_eq_integral_Icc_neg {lam : ℝ} (h : lam < 0) :
     phi1Real lam = 2 * ∫ x in lam..0, x * (x * (x - 1) * (x - lam)) ^ (-(1 / 2 : ℝ)) := by
@@ -354,12 +394,14 @@ theorem omega1_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
   rw [omega1_def, omega1_def, map_mul, map_ofNat]; congr 1
   simpa [wt] using integral_wt_conj_eq (p := fun _ ↦ 1) (q := fun t ↦ 1 - (t : ℂ) * lam)
     (fun _ ht ↦ one_sub_mul_mem_slitPlane hlam ht.1.le)
+
 /-- Schwarz reflection for `phi1` on `slitCut`. -/
 theorem phi1_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     phi1 (starRingEnd ℂ lam) = starRingEnd ℂ (phi1 lam) := by
   rw [phi1_def, phi1_def, map_mul, map_mul, map_ofNat]; congr 1
   simpa [wt] using integral_wt_conj_eq (p := id) (q := fun t ↦ 1 - (t : ℂ) * lam)
     (fun _ ht ↦ one_sub_mul_mem_slitPlane hlam ht.1.le)
+
 /-- Schwarz reflection for `omega2` on `slitCut`. -/
 theorem omega2_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     omega2 (starRingEnd ℂ lam) = -starRingEnd ℂ (omega2 lam) := by
@@ -367,6 +409,7 @@ theorem omega2_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     mul_neg, neg_mul, neg_neg]; congr 1
   simpa [wt] using integral_wt_conj_eq (p := fun _ ↦ 1) (q := fun x ↦ (x : ℂ) - lam)
     (fun _ hx ↦ ofReal_sub_mem_slitPlane hlam hx.1.le)
+
 /-- Schwarz reflection for `phi2` on `slitCut`. -/
 theorem phi2_conj {lam : ℂ} (hlam : lam ∈ slitCut) :
     phi2 (starRingEnd ℂ lam) = -starRingEnd ℂ (phi2 lam) := by
@@ -392,6 +435,7 @@ private lemma integral_wt_mul_pos {h : ℝ → ℝ} (hh : ContinuousOn h (Set.Ic
       (hh.mono fun _ ht ↦ ⟨by linarith [ht.1], by linarith [ht.2]⟩))
     (fun t ht ↦ hnn_f t ⟨by linarith [ht.1], by linarith [ht.2]⟩)
     ⟨t₀, ht₀, mul_pos (Real.rpow_pos_of_pos (by nlinarith [ht₀.1, ht₀.2]) _) hpos⟩).trans_le hmono
+
 private lemma integral_wt_rpow_pos {p q : ℝ → ℝ} (hp : ContinuousOn p (Set.Icc 0 1))
     (hq : ContinuousOn q (Set.Icc 0 1)) (hp_nn : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 ≤ p t)
     (hq_pos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < q t) (hp_mid : 0 < p (1 / 2)) :
@@ -406,15 +450,18 @@ theorem omega1Real_pos {lam : ℝ} (h : lam < 0) : 0 < omega1Real lam := by
   have hp := integral_wt_rpow_pos (p := fun _ ↦ 1) (q := fun t ↦ 1 - t * lam) continuousOn_const
     (by fun_prop) (fun _ _ ↦ zero_le_one) (fun _ ht ↦ by nlinarith [ht.1]) zero_lt_one
   rw [omega1Real_def]; exact mul_pos (by norm_num) (by simpa [wt] using hp)
+
 /-- Strict negativity of `phi1Real lam` for `lam < 0`. -/
 theorem phi1Real_neg {lam : ℝ} (h : lam < 0) : phi1Real lam < 0 :=
   mul_neg_of_neg_of_pos (by linarith) (integral_wt_rpow_pos (p := id) (q := fun t ↦ 1 - t * lam)
     continuousOn_id (by fun_prop) (fun _ ht ↦ ht.1) (fun _ ht ↦ by nlinarith [ht.1]) (by norm_num))
+
 /-- Strict positivity of `omega2Imag lam` for `lam < 0`. -/
 theorem omega2Imag_pos {lam : ℝ} (h : lam < 0) : 0 < omega2Imag lam := by
   have hp := integral_wt_rpow_pos (p := fun _ ↦ 1) (q := fun x ↦ x - lam) continuousOn_const
     (by fun_prop) (fun _ _ ↦ zero_le_one) (fun _ hx ↦ by linarith [hx.1]) zero_lt_one
   rw [omega2Imag_def]; exact mul_pos (by norm_num) (by simpa [wt] using hp)
+
 /-- Strict positivity of `phi2Imag lam` for `lam < 0`. -/
 theorem phi2Imag_pos {lam : ℝ} (h : lam < 0) : 0 < phi2Imag lam :=
   mul_pos (by norm_num) (integral_wt_rpow_pos (p := id) (q := fun x ↦ x - lam)
@@ -473,6 +520,7 @@ private lemma hasDerivAt_integral_wt_cpow {p a b : ℝ → ℂ} {lam₀ : ℂ} {
       exact ((hlin.cpow_const (c := -(1 / 2 : ℂ)) (hslit lam hlam t ⟨ht.1.le, ht.2⟩)).const_mul
         ((wt t : ℂ) * p t)).congr_deriv (by
           rw [show -(1 / 2 : ℂ) - 1 = -(3 / 2 : ℂ) by ring]; ring))).2
+
 private lemma hasDerivAt_branch1 {p : ℝ → ℂ} {lam : ℂ} (hlam : lam ∈ slitCut)
     (hp : ContinuousOn p (Set.Icc 0 1)) (hp_le : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖p t‖ ≤ 1) :
     HasDerivAt (fun z ↦ ∫ t in (0 : ℝ)..1, (wt t : ℂ) * p t * (1 - (t : ℂ) * z) ^ (-(1 / 2 : ℂ)))
@@ -483,6 +531,7 @@ private lemma hasDerivAt_branch1 {p : ℝ → ℂ} {lam : ℂ} (hlam : lam ∈ s
     Complex.continuous_ofReal.continuousOn hp_le
     (fun t ht ↦ by rw [Complex.norm_real, Real.norm_of_nonneg ht.1]; exact ht.2)
     (fun _ hz _ ht ↦ one_sub_mul_mem_slitPlane (hsub hz) ht.1) (fun z hz t ht ↦ (hnorm z hz t ht).1)
+
 private lemma hasDerivAt_branch2 {p : ℝ → ℂ} {lam : ℂ} (hlam : lam ∈ slitCut)
     (hp : ContinuousOn p (Set.Icc 0 1)) (hp_le : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖p t‖ ≤ 1) :
     HasDerivAt (fun z ↦ 2 * Complex.I * ∫ x in (0 : ℝ)..1,
@@ -507,6 +556,7 @@ theorem hasDerivAt_omega1 {lam : ℂ} (hlam : lam ∈ slitCut) :
   simp only [mul_one] at h2; refine h2.congr_deriv ?_
   rw [← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr_ae (Eventually.of_forall fun _ _ ↦ by ring)
+
 /-- Complex derivative of `phi1` on `slitCut`. -/
 theorem hasDerivAt_phi1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasDerivAt phi1 (∫ t in (0 : ℝ)..1, (((t * (1 - t)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
@@ -525,12 +575,14 @@ theorem hasDerivAt_phi1 {lam : ℂ} (hlam : lam ∈ slitCut) :
   refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht ↦ ?_)
   rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
   rw [cpow_neg_half_eq_mul (one_sub_mul_mem_slitPlane hlam ht.1.le)]; simp only [wt]; ring
+
 /-- Complex derivative of `omega2` on `slitCut`. -/
 theorem hasDerivAt_omega2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasDerivAt omega2 (Complex.I * ∫ x in (0 : ℝ)..1,
       (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * ((x : ℂ) - lam) ^ (-(3 / 2 : ℂ))) lam := by
   have h := hasDerivAt_branch2 (p := fun _ ↦ 1) hlam continuousOn_const (fun _ _ ↦ by simp)
   simp only [mul_one] at h; exact h
+
 /-- Complex derivative of `phi2` on `slitCut`. -/
 theorem hasDerivAt_phi2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasDerivAt phi2 (Complex.I * ∫ x in (0 : ℝ)..1, (((x * (1 - x)) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
@@ -579,6 +631,7 @@ private lemma integral_ibp_sqrt_affine {c d : ℂ}
     hderiv (intervalIntegrable_wt_c ((by fun_prop : ContinuousOn (fun t : ℝ ↦ (1 / 2 : ℂ) *
       ((1 - 2 * (t : ℂ)) * (c + d * (t : ℂ)) - (t : ℂ) * (1 - (t : ℂ)) * d))
       (Set.Icc 0 1)).fun_mul (hcp (-(3 / 2 : ℂ)))))]; simp
+
 private lemma integral_comb3_eq_zero {f₁ f₂ f₃ g : ℝ → ℂ} {c₁ c₂ c₃ d : ℂ}
     (h₁ : IntervalIntegrable f₁ volume 0 1) (h₂ : IntervalIntegrable f₂ volume 0 1)
     (h₃ : IntervalIntegrable f₃ volume 0 1) (hg : ∫ t in (0 : ℝ)..1, g t = 0)
@@ -604,6 +657,7 @@ theorem picardFuchs_omega1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     fun t ht ↦ by
       rw [show (1 : ℂ) + -lam * (t : ℂ) = 1 - (t : ℂ) * lam by ring,
         cpow_neg_half_eq_mul (one_sub_mul_mem_slitPlane hlam ht.1.le)]; simp only [wt]; ring
+
 /-- Picard-Fuchs ODE for `phi1` on `slitCut`. -/
 theorem picardFuchs_phi1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     2 * lam * (lam - 1) * deriv phi1 lam = -lam * omega1 lam + lam * phi1 lam := by
@@ -615,6 +669,7 @@ theorem picardFuchs_phi1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
     rw [cpow_neg_half_eq_mul (one_sub_mul_mem_slitPlane hlam ht.1.le)]; ring
   linear_combination picardFuchs_omega1 hlam + (lam - 1) * hdiff
+
 /-- Picard-Fuchs ODE for `omega2` on `slitCut`. -/
 theorem picardFuchs_omega2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     2 * lam * (lam - 1) * deriv omega2 lam = -lam * omega2 lam + phi2 lam := by
@@ -627,6 +682,7 @@ theorem picardFuchs_omega2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     (intervalIntegrable_phi2_integrand hlam) hibp fun x hx ↦ by
       rw [show -lam + 1 * (x : ℂ) = (x : ℂ) - lam by ring,
         cpow_neg_half_eq_mul (ofReal_sub_mem_slitPlane hlam hx.1.le)]; simp only [wt]; ring
+
 /-- Picard-Fuchs ODE for `phi2` on `slitCut`. -/
 theorem picardFuchs_phi2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     2 * lam * (lam - 1) * deriv phi2 lam = -lam * omega2 lam + lam * phi2 lam := by
@@ -647,8 +703,10 @@ theorem picardFuchs_phi2 {lam : ℂ} (hlam : lam ∈ slitCut) :
 /-- The Legendre Wronskian $W(\lambda) = \omega_1(\lambda)\Phi_2(\lambda) -
 \omega_2(\lambda)\Phi_1(\lambda)$. -/
 noncomputable def legendreWronskian (lam : ℂ) : ℂ := omega1 lam * phi2 lam - omega2 lam * phi1 lam
+
 lemma legendreWronskian_def (lam : ℂ) :
     legendreWronskian lam = omega1 lam * phi2 lam - omega2 lam * phi1 lam := by rfl
+
 /-- The Legendre Wronskian has zero complex derivative everywhere on `slitCut`. -/
 theorem hasDerivAt_legendreWronskian {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasDerivAt legendreWronskian 0 lam := by
@@ -662,6 +720,7 @@ theorem hasDerivAt_legendreWronskian {lam : ℂ} (hlam : lam ∈ slitCut) :
       phi1 lam * picardFuchs_omega2 hlam - omega2 lam * picardFuchs_phi1 hlam
   rwa [(mul_eq_zero.mp hzero).resolve_left (mul_ne_zero (mul_ne_zero (by norm_num)
     (ne_zero_of_mem_slitCut hlam)) (sub_ne_zero.mpr (ne_one_of_mem_slitCut hlam)))] at hW
+
 /-- The Legendre Wronskian is constant on the connected slit domain `slitCut`. -/
 theorem legendreWronskian_eq_neg_one {lam : ℂ} (hlam : lam ∈ slitCut) :
     legendreWronskian lam = legendreWronskian (-1) :=
@@ -673,6 +732,7 @@ theorem legendreWronskian_eq_neg_one {lam : ℂ} (hlam : lam ∈ slitCut) :
 
 private lemma omega1_neg_one_ofReal : omega1 (-1) = (omega1Real (-1) : ℂ) := by
   rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, omega1_ofReal (by norm_num)]
+
 private lemma phi1_neg_one_ofReal : phi1 (-1) = (phi1Real (-1) : ℂ) := by
   rw [show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num, phi1_ofReal (by norm_num)]
 
@@ -680,6 +740,7 @@ private lemma phi1_neg_one_ofReal : phi1 (-1) = (phi1Real (-1) : ℂ) := by
 lemma omega2Imag_neg_one : omega2Imag (-1) = omega1Real (-1) := by
   rw [omega2Imag_def, omega1Real_def]; congr 1
   exact intervalIntegral.integral_congr_ae (Eventually.of_forall fun _ _ ↦ by ring_nf)
+
 /-- Symmetry at $\lambda = -1$: `phi2Imag (-1) = -phi1Real (-1)`. -/
 lemma phi2Imag_neg_one : phi2Imag (-1) = -phi1Real (-1) := by
   rw [phi2Imag_def, phi1Real_def]
@@ -687,10 +748,12 @@ lemma phi2Imag_neg_one : phi2Imag (-1) = -phi1Real (-1) := by
       ∫ t in (0 : ℝ)..1, wt t * t * (1 - t * (-1 : ℝ)) ^ (-(1 / 2 : ℝ)) :=
     intervalIntegral.integral_congr_ae (Eventually.of_forall fun _ _ ↦ by simp only [wt]; ring_nf)
   simp only [wt] at h; linarith [h]
+
 /-- At $\lambda = -1$, $\omega_2(-1) = \mathrm{i}\,\omega_1(-1)$. -/
 theorem omega2_neg_one : omega2 (-1) = Complex.I * omega1 (-1) := by
   rw [omega1_neg_one_ofReal, show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num,
     omega2_ofReal (by norm_num), omega2Imag_neg_one]
+
 /-- At $\lambda = -1$, $\Phi_2(-1) = -\mathrm{i}\,\Phi_1(-1)$. -/
 theorem phi2_neg_one : phi2 (-1) = -Complex.I * phi1 (-1) := by
   rw [phi1_neg_one_ofReal, show (-1 : ℂ) = ((-1 : ℝ) : ℂ) by norm_num,
@@ -745,6 +808,7 @@ theorem omega1Real_neg_one :
   rw [show 1 - t * (-1 : ℝ) = 1 + t by ring, Real.mul_rpow ht.1.le (sub_nonneg.mpr ht.2),
     mul_assoc, ← Real.mul_rpow (sub_nonneg.mpr ht.2) (by linarith [ht.1]),
     show (1 - t) * (1 + t) = 1 - t ^ 2 by ring, show 2 * (1 / 4 : ℝ) - 1 = -(1 / 2 : ℝ) by norm_num]
+
 /-- Exact Gamma evaluation: $\Phi_1(-1) = -4\,\Gamma(3/4)\sqrt{\pi} / \Gamma(1/4)$. -/
 theorem phi1Real_neg_one :
     phi1Real (-1) = -(4 * Real.Gamma (3 / 4) * Real.sqrt Real.pi / Real.Gamma (1 / 4)) := by
@@ -768,10 +832,12 @@ theorem phi1Real_neg_one :
   have hG : Real.Gamma (1 / 4) ≠ 0 := (Real.Gamma_pos_of_pos (by norm_num)).ne'
   linarith [show -phi1Real (-1) = 4 * Real.Gamma (3 / 4) * Real.sqrt Real.pi / Real.Gamma (1 / 4) by
     rw [hEq]; field_simp [hG]]
+
 /-- Complex Gamma evaluation of `omega1 (-1)`. -/
 theorem omega1_neg_one :
     omega1 (-1) = ((Real.Gamma (1 / 4) * Real.sqrt Real.pi / Real.Gamma (3 / 4) : ℝ) : ℂ) := by
   rw [omega1_neg_one_ofReal, omega1Real_neg_one]
+
 /-- Complex Gamma evaluation of `phi1 (-1)`. -/
 theorem phi1_neg_one :
     phi1 (-1) = ((-(4 * Real.Gamma (3 / 4) * Real.sqrt Real.pi / Real.Gamma (1 / 4)) : ℝ) : ℂ) := by
@@ -787,6 +853,7 @@ theorem legendreWronskian_neg_one : legendreWronskian (-1) = 8 * Real.pi * Compl
       (4 * Real.Gamma (3 / 4) * Real.sqrt Real.pi / Real.Gamma (1 / 4)) = 4 * Real.pi by
         field_simp [hG1, hG3]; linarith [Real.mul_self_sqrt Real.pi_pos.le])
   push_cast at hprod ⊢; linear_combination 2 * Complex.I * hprod
+
 /-- **Global Legendre Relation** on `slitCut`:
 $\omega_1(\lambda)\Phi_2(\lambda) - \omega_2(\lambda)\Phi_1(\lambda) = 8\pi\mathrm{i}$. -/
 theorem legendre_relation {lam : ℂ} (hlam : lam ∈ slitCut) :
@@ -859,12 +926,15 @@ private lemma hasStrictDerivAt_real_of_holomorphic {f f' : ℂ → ℂ} {g : ℝ
 /-- Holomorphy of `omega1` on `slitCut`. -/
 theorem differentiableOn_omega1 : DifferentiableOn ℂ omega1 slitCut :=
   fun _ hz ↦ (hasDerivAt_omega1 hz).differentiableAt.differentiableWithinAt
+
 /-- Holomorphy of `phi1` on `slitCut`. -/
 theorem differentiableOn_phi1 : DifferentiableOn ℂ phi1 slitCut :=
   fun _ hz ↦ (hasDerivAt_phi1 hz).differentiableAt.differentiableWithinAt
+
 /-- Holomorphy of `omega2` on `slitCut`. -/
 theorem differentiableOn_omega2 : DifferentiableOn ℂ omega2 slitCut :=
   fun _ hz ↦ (hasDerivAt_omega2 hz).differentiableAt.differentiableWithinAt
+
 /-- Holomorphy of `phi2` on `slitCut`. -/
 theorem differentiableOn_phi2 : DifferentiableOn ℂ phi2 slitCut :=
   fun _ hz ↦ (hasDerivAt_phi2 hz).differentiableAt.differentiableWithinAt
@@ -873,14 +943,17 @@ theorem differentiableOn_phi2 : DifferentiableOn ℂ phi2 slitCut :=
 theorem hasStrictDerivAt_omega1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasStrictDerivAt omega1 (deriv omega1 lam) lam :=
   hasStrictDerivAt_of_holomorphic_slitCut (fun _ h ↦ hasDerivAt_omega1 h) hlam
+
 /-- Strict complex derivative of `phi1` on `slitCut`. -/
 theorem hasStrictDerivAt_phi1 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasStrictDerivAt phi1 (deriv phi1 lam) lam :=
   hasStrictDerivAt_of_holomorphic_slitCut (fun _ h ↦ hasDerivAt_phi1 h) hlam
+
 /-- Strict complex derivative of `omega2` on `slitCut`. -/
 theorem hasStrictDerivAt_omega2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasStrictDerivAt omega2 (deriv omega2 lam) lam :=
   hasStrictDerivAt_of_holomorphic_slitCut (fun _ h ↦ hasDerivAt_omega2 h) hlam
+
 /-- Strict complex derivative of `phi2` on `slitCut`. -/
 theorem hasStrictDerivAt_phi2 {lam : ℂ} (hlam : lam ∈ slitCut) :
     HasStrictDerivAt phi2 (deriv phi2 lam) lam :=
@@ -891,17 +964,20 @@ theorem deriv_omega1_neg_one :
     deriv omega1 (-1) = (((omega1Real (-1) + phi1Real (-1)) / 4 : ℝ) : ℂ) := by
   have hpf := picardFuchs_omega1 neg_one_mem_slitCut
   rw [omega1_neg_one_ofReal, phi1_neg_one_ofReal] at hpf; push_cast; linear_combination hpf / 4
+
 /-- Value of `deriv phi1 (-1)` from the Picard-Fuchs ODE. -/
 theorem deriv_phi1_neg_one :
     deriv phi1 (-1) = (((omega1Real (-1) - phi1Real (-1)) / 4 : ℝ) : ℂ) := by
   have hpf := picardFuchs_phi1 neg_one_mem_slitCut
   rw [omega1_neg_one_ofReal, phi1_neg_one_ofReal] at hpf; push_cast; linear_combination hpf / 4
+
 /-- Value of `deriv omega2 (-1)` from the Picard-Fuchs ODE. -/
 theorem deriv_omega2_neg_one :
     deriv omega2 (-1) = Complex.I * (((omega1Real (-1) - phi1Real (-1)) / 4 : ℝ) : ℂ) := by
   have hpf := picardFuchs_omega2 neg_one_mem_slitCut
   rw [omega2_neg_one, phi2_neg_one, omega1_neg_one_ofReal, phi1_neg_one_ofReal] at hpf
   push_cast; linear_combination hpf / 4
+
 /-- Value of `deriv phi2 (-1)` from the Picard-Fuchs ODE. -/
 theorem deriv_phi2_neg_one :
     deriv phi2 (-1) = Complex.I * (((omega1Real (-1) + phi1Real (-1)) / 4 : ℝ) : ℂ) := by
@@ -913,35 +989,42 @@ theorem deriv_phi2_neg_one :
 theorem hasStrictDerivAt_omega1_neg_one :
     HasStrictDerivAt omega1 (((omega1Real (-1) + phi1Real (-1)) / 4 : ℝ) : ℂ) (-1) := by
   simpa [deriv_omega1_neg_one] using hasStrictDerivAt_omega1 neg_one_mem_slitCut
+
 /-- Strict complex derivative of `phi1` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_phi1_neg_one :
     HasStrictDerivAt phi1 (((omega1Real (-1) - phi1Real (-1)) / 4 : ℝ) : ℂ) (-1) := by
   simpa [deriv_phi1_neg_one] using hasStrictDerivAt_phi1 neg_one_mem_slitCut
+
 /-- Strict complex derivative of `omega2` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_omega2_neg_one :
     HasStrictDerivAt omega2
       (Complex.I * (((omega1Real (-1) - phi1Real (-1)) / 4 : ℝ) : ℂ)) (-1) := by
   simpa [deriv_omega2_neg_one] using hasStrictDerivAt_omega2 neg_one_mem_slitCut
+
 /-- Strict complex derivative of `phi2` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_phi2_neg_one :
     HasStrictDerivAt phi2
       (Complex.I * (((omega1Real (-1) + phi1Real (-1)) / 4 : ℝ) : ℂ)) (-1) := by
   simpa [deriv_phi2_neg_one] using hasStrictDerivAt_phi2 neg_one_mem_slitCut
+
 /-- Strict real derivative of `omega1Real` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_omega1Real_neg_one :
     HasStrictDerivAt omega1Real ((omega1Real (-1) + phi1Real (-1)) / 4) (-1) := by
   simpa using hasStrictDerivAt_real_of_holomorphic (L := Complex.reCLM) (g := omega1Real)
     (fun _ h ↦ hasDerivAt_omega1 h) deriv_omega1_neg_one (fun x hx ↦ by rw [omega1_ofReal hx]; simp)
+
 /-- Strict real derivative of `phi1Real` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_phi1Real_neg_one :
     HasStrictDerivAt phi1Real ((omega1Real (-1) - phi1Real (-1)) / 4) (-1) := by
   simpa using hasStrictDerivAt_real_of_holomorphic (L := Complex.reCLM) (g := phi1Real)
     (fun _ h ↦ hasDerivAt_phi1 h) deriv_phi1_neg_one (fun x hx ↦ by rw [phi1_ofReal hx]; simp)
+
 /-- Strict real derivative of `omega2Imag` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_omega2Imag_neg_one :
     HasStrictDerivAt omega2Imag ((omega1Real (-1) - phi1Real (-1)) / 4) (-1) := by
   simpa using hasStrictDerivAt_real_of_holomorphic (L := Complex.imCLM) (g := omega2Imag)
     (fun _ h ↦ hasDerivAt_omega2 h) deriv_omega2_neg_one (fun x hx ↦ by rw [omega2_ofReal hx]; simp)
+
 /-- Strict real derivative of `phi2Imag` at $\lambda = -1$. -/
 theorem hasStrictDerivAt_phi2Imag_neg_one :
     HasStrictDerivAt phi2Imag ((omega1Real (-1) + phi1Real (-1)) / 4) (-1) := by
@@ -983,6 +1066,7 @@ theorem eq_zero_right_of_conj_period_relation {ω₁ ω₂ Φ₁ Φ₂ A B c : �
 /-- Non-vacuity witness: $\omega_1(-1) \ne 0$. -/
 theorem omega1_neg_one_ne_zero : omega1 (-1) ≠ 0 := by
   rw [omega1_neg_one_ofReal]; exact Complex.ofReal_ne_zero.mpr (omega1Real_pos (by norm_num)).ne'
+
 /-- Non-vacuity witness: the global Legendre relation evaluated at $\mathrm{i}$. -/
 theorem legendreWronskian_I : legendreWronskian Complex.I = 8 * Real.pi * Complex.I := by
   rw [legendreWronskian_def, legendre_relation I_mem_slitCut]

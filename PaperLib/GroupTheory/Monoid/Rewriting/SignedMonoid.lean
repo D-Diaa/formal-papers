@@ -60,12 +60,16 @@ variable {α : Type*}
 
 /-- Formal sign-flip inverse `(x, ε) ↦ (x, !ε)` on the signed alphabet `α × Bool`. -/
 @[expose] def signedInv (a : α × Bool) : α × Bool := (a.1, !a.2)
+
 /-- Definitional unfolding of `PaperLib.FreeMonoid.signedInv`. -/
 theorem signedInv_def (a : α × Bool) : signedInv a = (a.1, !a.2) := rfl
+
 /-- Evaluating `PaperLib.FreeMonoid.signedInv` on a pair `(x, b)` flips the sign bit `b`. -/
 @[simp, grind =] theorem signedInv_mk (x : α) (b : Bool) : signedInv (x, b) = (x, !b) := rfl
+
 /-- `PaperLib.FreeMonoid.signedInv` preserves the underlying alphabet letter. -/
 @[simp, grind =] theorem fst_signedInv (a : α × Bool) : (signedInv a).1 = a.1 := rfl
+
 /-- `PaperLib.FreeMonoid.signedInv` negates the sign bit. -/
 @[simp, grind =] theorem snd_signedInv (a : α × Bool) : (signedInv a).2 = !a.2 := rfl
 
@@ -99,17 +103,22 @@ theorem signedInv_injective : Function.Injective (signedInv (α := α)) :=
 every sign via `FreeGroup.invRev`. -/
 @[expose] def wordInv (w : FreeMonoid (α × Bool)) : FreeMonoid (α × Bool) :=
   ofList (FreeGroup.invRev w.toList)
+
 /-- Definitional unfolding of `PaperLib.FreeMonoid.wordInv`. -/
 theorem wordInv_def (w : FreeMonoid (α × Bool)) :
     wordInv w = ofList (FreeGroup.invRev w.toList) := rfl
+
 /-- Underlying list of `PaperLib.FreeMonoid.wordInv w` is `FreeGroup.invRev w.toList`. -/
 @[simp, grind =] theorem toList_wordInv (w : FreeMonoid (α × Bool)) :
     (wordInv w).toList = FreeGroup.invRev w.toList := rfl
+
 /-- Action of `PaperLib.FreeMonoid.wordInv` on a word constructed via `FreeMonoid.ofList`. -/
 @[simp, grind =] theorem wordInv_ofList (L : List (α × Bool)) :
     wordInv (ofList L) = ofList (FreeGroup.invRev L) := rfl
+
 /-- `PaperLib.FreeMonoid.wordInv` sends the empty word `1` to `1`. -/
 @[simp, grind =] theorem wordInv_one : wordInv (1 : FreeMonoid (α × Bool)) = 1 := rfl
+
 /-- `PaperLib.FreeMonoid.wordInv` sends a single letter `of a` to `of (signedInv a)`. -/
 @[simp, grind =] theorem wordInv_of (a : α × Bool) : wordInv (of a) = of (signedInv a) := rfl
 

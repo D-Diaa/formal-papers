@@ -313,21 +313,26 @@ private noncomputable def koszulDiag {d : ℕ} (B : H →L[ℂ] H) :
 
 @[simp] private lemma koszulSnocProj0_apply {d : ℕ} (ψ : KoszulSpace (d + 1) H)
     (U : Finset (Fin d)) : (koszulSnocProj0 ψ).ofLp U = ψ.ofLp (liftFinset U) := rfl
+
 @[simp] private lemma koszulSnocProj1_apply {d : ℕ} (ψ : KoszulSpace (d + 1) H)
     (U : Finset (Fin d)) :
     (koszulSnocProj1 ψ).ofLp U = ψ.ofLp (insert (Fin.last d) (liftFinset U)) := rfl
+
 @[simp] private lemma koszulSnocInl_apply {d : ℕ} (φ : KoszulSpace d H)
     (V : Finset (Fin (d + 1))) :
     (koszulSnocInl φ).ofLp V = if Fin.last d ∉ V then φ.ofLp (dropFinset V) else 0 := by
   simp only [koszulSnocInl, piLpCLM, coe_comp, Function.comp_apply, ContinuousLinearEquiv.coe_coe,
     PiLp.continuousLinearEquiv_symm_apply, pi_apply]; split_ifs <;> rfl
+
 @[simp] private lemma koszulSnocInr_apply {d : ℕ} (φ : KoszulSpace d H)
     (V : Finset (Fin (d + 1))) :
     (koszulSnocInr φ).ofLp V = if Fin.last d ∈ V then φ.ofLp (dropFinset V) else 0 := by
   simp only [koszulSnocInr, piLpCLM, coe_comp, Function.comp_apply, ContinuousLinearEquiv.coe_coe,
     PiLp.continuousLinearEquiv_symm_apply, pi_apply]; split_ifs <;> rfl
+
 @[simp] private lemma koszulParity_apply {d : ℕ} (φ : KoszulSpace d H) (U : Finset (Fin d)) :
     (koszulParity φ).ofLp U = ((-1 : ℂ) ^ U.card) • φ.ofLp U := rfl
+
 @[simp] private lemma koszulDiag_apply {d : ℕ} (B : H →L[ℂ] H) (φ : KoszulSpace d H)
     (U : Finset (Fin d)) : (koszulDiag B φ).ofLp U = B (φ.ofLp U) := rfl
 
@@ -336,10 +341,13 @@ private noncomputable def koszulDiag {d : ℕ} (B : H →L[ℂ] H) :
   ext U; simp only [koszulSnocProj0_apply, koszulSnocInl_apply, last_notMem_liftFinset,
     not_false_eq_true, ↓reduceIte]
   rw [show dropFinset (liftFinset U) = U by ext j; simp [dropFinset, liftFinset]]
+
 @[simp] private lemma koszulSnocProj0_inr {d : ℕ} (φ : KoszulSpace d H) :
     koszulSnocProj0 (koszulSnocInr φ) = 0 := by ext U; simp [last_notMem_liftFinset]
+
 @[simp] private lemma koszulSnocProj1_inl {d : ℕ} (φ : KoszulSpace d H) :
     koszulSnocProj1 (koszulSnocInl φ) = 0 := by ext U; simp
+
 @[simp] private lemma koszulSnocProj1_inr {d : ℕ} (φ : KoszulSpace d H) :
     koszulSnocProj1 (koszulSnocInr φ) = φ := by
   ext U; simp only [koszulSnocProj1_apply, koszulSnocInr_apply, Finset.mem_insert_self, ↓reduceIte]
@@ -361,8 +369,10 @@ private lemma koszulSnoc_ext {d : ℕ} {ψ₁ ψ₂ : KoszulSpace (d + 1) H}
     simpa [hV'] using congr_fun (congr_arg WithLp.ofLp h0) (dropFinset V)
 
 private lemma koszulDiag_one {d : ℕ} : koszulDiag (d := d) (1 : H →L[ℂ] H) = 1 := by ext φ U; simp
+
 private lemma koszulDiag_sub {d : ℕ} (A B : H →L[ℂ] H) :
     koszulDiag (d := d) (A - B) = koszulDiag A - koszulDiag B := by ext φ U; simp
+
 private lemma koszulDiag_mul {d : ℕ} (A B : H →L[ℂ] H) :
     koszulDiag (d := d) (A * B) = koszulDiag A * koszulDiag B := by
       ext φ U; simp [mul_apply_eq_comp]

@@ -172,8 +172,11 @@ namespace Dynamics
 section PlanarCrossing
 
 private noncomputable def angleN (z : Fin 2 → ℝ) : ℝ := Real.pi / 2 - Real.arctan (z 0 / z 1)
+
 private noncomputable def angleE (z : Fin 2 → ℝ) : ℝ := Real.arctan (z 1 / z 0)
+
 private noncomputable def angleS (z : Fin 2 → ℝ) : ℝ := -Real.pi / 2 - Real.arctan (z 0 / z 1)
+
 private noncomputable def angleW (z : Fin 2 → ℝ) : ℝ := Real.pi + Real.arctan (z 1 / z 0)
 
 private lemma angleN_eq_angleE {z : Fin 2 → ℝ} (hx : 0 < z 0) (hy : 0 < z 1) :
@@ -458,14 +461,19 @@ private instance : LocallyConnectedSpace (UnitAddTorus (Fin 2)) :=
   TauCeti.UnitAddTorus.isOpenQuotientMap_coe.isQuotientMap.isCoinducing.locallyConnectedSpace
 
 private abbrev torusProj2 : (Fin 2 → ℝ) → UnitAddTorus (Fin 2) := fun x i ↦ (x i : UnitAddCircle)
+
 private abbrev intVec2 (v : Fin 2 → ℤ) : Fin 2 → ℝ := fun i ↦ (v i : ℝ)
 
 private lemma intVec2_zero : intVec2 0 = 0 := by ext i; simp [intVec2]
+
 private lemma intVec2_add (u v : Fin 2 → ℤ) : intVec2 (u + v) = intVec2 u + intVec2 v := by
   ext i; simp [intVec2]
+
 private lemma intVec2_neg (u : Fin 2 → ℤ) : intVec2 (-u) = -intVec2 u := by ext i; simp [intVec2]
+
 private lemma intVec2_sub (u v : Fin 2 → ℤ) : intVec2 (u - v) = intVec2 u - intVec2 v := by
   ext i; simp [intVec2]
+
 private lemma intVec2_zsmul (k : ℤ) (u : Fin 2 → ℤ) : intVec2 (k • u) = k • intVec2 u := by
   ext i; dsimp only [intVec2, Pi.smul_apply]; simp [zsmul_eq_mul]
 

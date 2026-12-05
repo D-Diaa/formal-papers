@@ -65,6 +65,7 @@ def SimplePath.nil (s : V) : SimplePath Q s s := ⟨ArrowWalk.nil s, ArrowWalk.i
 
 theorem SimplePath.nil_def (s : V) :
     (SimplePath.nil s : SimplePath Q s s) = ⟨ArrowWalk.nil s, ArrowWalk.isPath_nil s⟩ := rfl
+
 @[simp, grind =] theorem SimplePath.nil_val (s : V) :
     (SimplePath.nil s : SimplePath Q s s).1 = ArrowWalk.nil s := rfl
 
@@ -79,6 +80,7 @@ def SimplePath.single {s t : V} (e : Q s t) (hst : s ≠ t) : SimplePath Q s t :
 
 theorem SimplePath.single_def {s t : V} (e : Q s t) (hst : s ≠ t) :
     SimplePath.single e hst = ⟨(ArrowWalk.nil s).cons e, ArrowWalk.isPath_nil_cons e hst⟩ := rfl
+
 @[simp, grind =] theorem SimplePath.single_val {s t : V} (e : Q s t) (hst : s ≠ t) :
     (SimplePath.single e hst).1 = (ArrowWalk.nil s).cons e := rfl
 
@@ -120,9 +122,11 @@ noncomputable def simplePathFinset (Q : V → V → Type v) [Finite V] [∀ u v,
 theorem simplePathFinset_def [Finite V] [∀ u v, Finite (Q u v)] (s t : V) :
     simplePathFinset Q s t =
       @Finset.univ (SimplePath Q s t) (Fintype.ofFinite (SimplePath Q s t)) := rfl
+
 @[simp] theorem mem_simplePathFinset [Finite V] [∀ u v, Finite (Q u v)] {s t : V}
     (p : SimplePath Q s t) : p ∈ simplePathFinset Q s t :=
   @Finset.mem_univ (SimplePath Q s t) (Fintype.ofFinite (SimplePath Q s t)) p
+
 @[simp] theorem simplePathFinset_self [Finite V] [∀ u v, Finite (Q u v)] (s : V) :
     simplePathFinset Q s s = {SimplePath.nil s} := by ext p; simp [SimplePath.eq_nil p]
 
@@ -142,6 +146,7 @@ def inflowAt (f : Assignment Q K) (v : V) : K := arrowSum f Finset.univ {v}
 
 theorem inflowAt_def (f : Assignment Q K) (v : V) :
     inflowAt f v = arrowSum f Finset.univ {v} := rfl
+
 /-- Explicit double-sum formula for `TauCeti.inflowAt`. -/
 theorem inflowAt_eq_sum (f : Assignment Q K) (v : V) :
     inflowAt f v = ∑ w, ∑ e : Q w v, f e := by simp [inflowAt_def, arrowSum_def]
@@ -151,39 +156,51 @@ def outflowAt (f : Assignment Q K) (v : V) : K := arrowSum f {v} Finset.univ
 
 theorem outflowAt_def (f : Assignment Q K) (v : V) :
     outflowAt f v = arrowSum f {v} Finset.univ := rfl
+
 /-- Explicit double-sum formula for `TauCeti.outflowAt`. -/
 theorem outflowAt_eq_sum (f : Assignment Q K) (v : V) :
     outflowAt f v = ∑ w, ∑ e : Q v w, f e := by simp [outflowAt_def, arrowSum_def]
 
 @[simp, grind =] theorem inflowAt_zero (v : V) : inflowAt (0 : Assignment Q K) v = 0 :=
   arrowSum_zero Finset.univ {v}
+
 @[simp, grind =] theorem outflowAt_zero (v : V) : outflowAt (0 : Assignment Q K) v = 0 :=
   arrowSum_zero {v} Finset.univ
+
 @[simp, grind =] theorem inflowAt_add (f g : Assignment Q K) (v : V) :
     inflowAt (f + g) v = inflowAt f v + inflowAt g v := arrowSum_add f g Finset.univ {v}
+
 @[simp, grind =] theorem outflowAt_add (f g : Assignment Q K) (v : V) :
     outflowAt (f + g) v = outflowAt f v + outflowAt g v := arrowSum_add f g {v} Finset.univ
+
 /-- Finite-sum additivity of `TauCeti.inflowAt`. -/
 theorem inflowAt_sum {α : Type*} (s : Finset α) (f : α → Assignment Q K) (v : V) :
     inflowAt (∑ i ∈ s, f i) v = ∑ i ∈ s, inflowAt (f i) v := arrowSum_sum s f Finset.univ {v}
+
 /-- Finite-sum additivity of `TauCeti.outflowAt`. -/
 theorem outflowAt_sum {α : Type*} (s : Finset α) (f : α → Assignment Q K) (v : V) :
     outflowAt (∑ i ∈ s, f i) v = ∑ i ∈ s, outflowAt (f i) v := arrowSum_sum s f {v} Finset.univ
+
 @[simp, grind =] theorem inflowAt_single [DecidableEq V] {x y : V} (e : Q x y) (q : K) (v : V) :
     inflowAt (Assignment.single e q) v = if v = y then q else 0 := by
   rw [inflowAt_eq_sum, sum_sum_single_in]
+
 @[simp, grind =] theorem outflowAt_single [DecidableEq V] {x y : V} (e : Q x y) (q : K) (v : V) :
     outflowAt (Assignment.single e q) v = if v = x then q else 0 := by
   rw [outflowAt_eq_sum, sum_sum_single_out]
+
 /-- A nonnegative assignment has nonnegative inflow at every vertex. -/
 theorem inflowAt_nonneg [PartialOrder K] [IsOrderedAddMonoid K] {f : Assignment Q K} (hf : 0 ≤ f)
     (v : V) : 0 ≤ inflowAt f v := arrowSum_nonneg hf Finset.univ {v}
+
 /-- A nonnegative assignment has nonnegative outflow at every vertex. -/
 theorem outflowAt_nonneg [PartialOrder K] [IsOrderedAddMonoid K] {f : Assignment Q K} (hf : 0 ≤ f)
     (v : V) : 0 ≤ outflowAt f v := arrowSum_nonneg hf {v} Finset.univ
+
 /-- Monotonicity of `TauCeti.inflowAt` in the assignment. -/
 @[gcongr] theorem inflowAt_mono [Preorder K] [AddLeftMono K] {f g : Assignment Q K} (h : f ≤ g)
     (v : V) : inflowAt f v ≤ inflowAt g v := arrowSum_mono h Finset.univ {v}
+
 /-- Monotonicity of `TauCeti.outflowAt` in the assignment. -/
 @[gcongr] theorem outflowAt_mono [Preorder K] [AddLeftMono K] {f g : Assignment Q K} (h : f ≤ g)
     (v : V) : outflowAt f v ≤ outflowAt g v := arrowSum_mono h {v} Finset.univ
@@ -272,12 +289,16 @@ variable [AddCommGroup K]
 
 @[simp, grind =] theorem inflowAt_neg (f : Assignment Q K) (v : V) :
     inflowAt (-f) v = -inflowAt f v := arrowSum_neg f Finset.univ {v}
+
 @[simp, grind =] theorem inflowAt_sub (f g : Assignment Q K) (v : V) :
     inflowAt (f - g) v = inflowAt f v - inflowAt g v := arrowSum_sub f g Finset.univ {v}
+
 @[simp, grind =] theorem outflowAt_neg (f : Assignment Q K) (v : V) :
     outflowAt (-f) v = -outflowAt f v := arrowSum_neg f {v} Finset.univ
+
 @[simp, grind =] theorem outflowAt_sub (f g : Assignment Q K) (v : V) :
     outflowAt (f - g) v = outflowAt f v - outflowAt g v := arrowSum_sub f g {v} Finset.univ
+
 /-- Vertex excess equals vertex inflow minus vertex outflow. -/
 theorem excessAt_eq_inflowAt_sub_outflowAt (f : Assignment Q K) (v : V) :
     excessAt f v = inflowAt f v - outflowAt f v := excessAt_eq_arrowSum_sub f v
@@ -301,16 +322,21 @@ def totalArcFlow (f : ι → Assignment Q K) : Assignment Q K := fun _ _ e ↦ �
 
 theorem totalArcFlow_def (f : ι → Assignment Q K) :
     totalArcFlow f = fun _ _ e ↦ ∑ k, f k e := rfl
+
 @[simp, grind =] theorem totalArcFlow_apply (f : ι → Assignment Q K) {u v : V} (e : Q u v) :
     totalArcFlow f e = ∑ k, f k e := rfl
+
 @[simp, grind =] theorem totalArcFlow_zero : totalArcFlow (0 : ι → Assignment Q K) = 0 := by
   funext u v e; simp [totalArcFlow_apply]
+
 @[simp, grind =] theorem totalArcFlow_add (f g : ι → Assignment Q K) :
     totalArcFlow (f + g) = totalArcFlow f + totalArcFlow g := by
   funext u v e; simp [totalArcFlow_apply, Finset.sum_add_distrib]
+
 /-- Summing nonnegative commodity flows produces a nonnegative aggregate arc flow. -/
 theorem totalArcFlow_nonneg [PartialOrder K] [IsOrderedAddMonoid K] {f : ι → Assignment Q K}
     (hf : ∀ k, 0 ≤ f k) : 0 ≤ totalArcFlow f := fun u v e ↦ Finset.sum_nonneg fun k _ ↦ hf k u v e
+
 /-- Monotonicity of `TauCeti.totalArcFlow` in the commodity-flow family. -/
 @[gcongr] theorem totalArcFlow_mono [Preorder K] [AddLeftMono K] {f g : ι → Assignment Q K}
     (h : ∀ k, f k ≤ g k) : totalArcFlow f ≤ totalArcFlow g :=
@@ -332,6 +358,7 @@ theorem transshipmentLoad_def (f : ι → Assignment Q K) (s t : ι → V) (v : 
     transshipmentLoad f s t v =
       (by classical
         exact ∑ k ∈ Finset.univ.filter (fun k ↦ v ≠ s k ∧ v ≠ t k), inflowAt (f k) v) := rfl
+
 /-- Indicator-sum formula for `TauCeti.transshipmentLoad`. -/
 theorem transshipmentLoad_eq_sum_ite [DecidableEq V] (f : ι → Assignment Q K) (s t : ι → V)
     (v : V) :
@@ -339,16 +366,20 @@ theorem transshipmentLoad_eq_sum_ite [DecidableEq V] (f : ι → Assignment Q K)
   classical
   rw [transshipmentLoad_def, ← Finset.sum_filter]
   exact Finset.sum_congr (Finset.filter_congr_decidable _ _ _) fun _ _ ↦ rfl
+
 @[simp, grind =] theorem transshipmentLoad_zero (s t : ι → V) (v : V) :
     transshipmentLoad (0 : ι → Assignment Q K) s t v = 0 := by
   classical simp [transshipmentLoad_def]
+
 @[simp, grind =] theorem transshipmentLoad_add (f g : ι → Assignment Q K) (s t : ι → V) (v : V) :
     transshipmentLoad (f + g) s t v = transshipmentLoad f s t v + transshipmentLoad g s t v := by
   classical simp [transshipmentLoad_def, Finset.sum_add_distrib]
+
 /-- Nonnegative commodity arc flows induce nonnegative transshipment loads. -/
 theorem transshipmentLoad_nonneg [PartialOrder K] [IsOrderedAddMonoid K] {f : ι → Assignment Q K}
     (hf : ∀ k, 0 ≤ f k) (s t : ι → V) (v : V) : 0 ≤ transshipmentLoad f s t v := by
   classical rw [transshipmentLoad_def]; exact Finset.sum_nonneg fun k _ ↦ inflowAt_nonneg (hf k) v
+
 /-- Monotonicity of `TauCeti.transshipmentLoad` in the commodity arc flows. -/
 @[gcongr] theorem transshipmentLoad_mono [Preorder K] [AddLeftMono K] {f g : ι → Assignment Q K}
     (h : ∀ k, f k ≤ g k) (s t : ι → V) (v : V) :
@@ -370,11 +401,13 @@ noncomputable def pathFlowToArc {s t : ι → V} (x : ∀ k, SimplePath Q (s k) 
 
 theorem pathFlowToArc_def {s t : ι → V} (x : ∀ k, SimplePath Q (s k) (t k) → K) (k : ι) :
     pathFlowToArc x k = ∑ p ∈ simplePathFinset Q (s k) (t k), walkAssignment p.1 (x k p) := rfl
+
 /-- Pointwise evaluation of `TauCeti.pathFlowToArc` on an arrow `e : Q u v`. -/
 theorem pathFlowToArc_apply {s t : ι → V} (x : ∀ k, SimplePath Q (s k) (t k) → K) (k : ι)
     {u v : V} (e : Q u v) :
     pathFlowToArc x k e = ∑ p ∈ simplePathFinset Q (s k) (t k), walkAssignment p.1 (x k p) e := by
   rw [pathFlowToArc_def]; simp only [Finset.sum_apply]
+
 /-- Filtered-sum formula for `pathFlowToArc x k e`, summing `x k p` over paths traversing `e`. -/
 theorem pathFlowToArc_apply_eq_sum_filter {s t : ι → V} (x : ∀ k, SimplePath Q (s k) (t k) → K)
     (k : ι) {u v : V} (e : Q u v) :
@@ -388,6 +421,7 @@ theorem pathFlowToArc_apply_eq_sum_filter {s t : ι → V} (x : ∀ k, SimplePat
   by_cases he : (⟨u, v, e⟩ : Σ a b, Q a b) ∈ p.1.arrows
   · simp only [he, ↓reduceIte, walkAssignment_eq_of_mem p.2.nodup_arrows _ he]
   · simp only [he, ↓reduceIte, walkAssignment_eq_zero_of_notMem _ _ he]
+
 /-- Nonnegative path flows project to nonnegative arc assignments. -/
 theorem pathFlowToArc_nonneg [PartialOrder K] [IsOrderedAddMonoid K] {s t : ι → V}
     {x : ∀ k, SimplePath Q (s k) (t k) → K} (hx : ∀ k p, 0 ≤ x k p) (k : ι) :
@@ -408,6 +442,7 @@ theorem pathTransshipmentLoad_def [Fintype ι] {s t : ι → V}
       (by classical
         exact ∑ k ∈ Finset.univ.filter (fun k ↦ v ≠ s k ∧ v ≠ t k),
           ∑ p ∈ (simplePathFinset Q (s k) (t k)).filter (fun p ↦ v ∈ p.1.vertices), x k p) := rfl
+
 /-- Nonnegative path flows have nonnegative path-based transshipment load. -/
 theorem pathTransshipmentLoad_nonneg [Fintype ι] [PartialOrder K] [IsOrderedAddMonoid K]
     {s t : ι → V} {x : ∀ k, SimplePath Q (s k) (t k) → K} (hx : ∀ k p, 0 ≤ x k p) (v : V) :

@@ -69,104 +69,130 @@ second. -/
 def eMixedOrliczNorm (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : ℝ≥0∞ :=
   eLuxemburgNormENN Φ₂ (fun y ↦ eLuxemburgNorm Φ₁ (fun x ↦ F (x, y)) μ) ν
+
 /-- Definitional unfolding of `MeasureTheory.eMixedOrliczNorm`. -/
 theorem eMixedOrliczNorm_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : eMixedOrliczNorm Φ₁ Φ₂ F μ ν =
       eLuxemburgNormENN Φ₂ (fun y ↦ eLuxemburgNorm Φ₁ (fun x ↦ F (x, y)) μ) ν := (rfl)
+
 /-- The **real-valued mixed Orlicz seminorm** `(eMixedOrliczNorm Φ₁ Φ₂ F μ ν).toReal`. -/
 def mixedOrliczNorm (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : ℝ :=
   (eMixedOrliczNorm Φ₁ Φ₂ F μ ν).toReal
+
 /-- Definitional unfolding of `MeasureTheory.mixedOrliczNorm`. -/
 theorem mixedOrliczNorm_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     mixedOrliczNorm Φ₁ Φ₂ F μ ν = (eMixedOrliczNorm Φ₁ Φ₂ F μ ν).toReal := (rfl)
+
 /-- Nonnegativity of `MeasureTheory.mixedOrliczNorm`. -/
 @[simp] theorem mixedOrliczNorm_nonneg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : 0 ≤ mixedOrliczNorm Φ₁ Φ₂ F μ ν :=
   ENNReal.toReal_nonneg
+
 /-- Membership in the **mixed Orlicz space** `L^{Φ₁, Φ₂}(μ × ν)`. -/
 def MemMixedOrlicz (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : Prop :=
   AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNorm Φ₁ Φ₂ F μ ν < ∞
+
 /-- Definitional unfolding of `MeasureTheory.MemMixedOrlicz`. -/
 theorem memMixedOrlicz_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : MemMixedOrlicz Φ₁ Φ₂ F μ ν ↔
       AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNorm Φ₁ Φ₂ F μ ν < ∞ := Iff.rfl
+
 /-- Simp/grind characterization of `MeasureTheory.MemMixedOrlicz`. -/
 @[simp, grind =] theorem memMixedOrlicz_iff {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} : MemMixedOrlicz Φ₁ Φ₂ F μ ν ↔
       AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNorm Φ₁ Φ₂ F μ ν < ∞ := Iff.rfl
+
 theorem MemMixedOrlicz.aestronglyMeasurable {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) :
     AEStronglyMeasurable F (μ.prod ν) := hF.1
+
 theorem MemMixedOrlicz.eMixedOrliczNorm_lt_top {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) :
     eMixedOrliczNorm Φ₁ Φ₂ F μ ν < ∞ := hF.2
+
 theorem MemMixedOrlicz.eMixedOrliczNorm_ne_top {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) :
     eMixedOrliczNorm Φ₁ Φ₂ F μ ν ≠ ∞ := hF.2.ne
+
 /-- Conversion from `mixedOrliczNorm` back to `eMixedOrliczNorm` for `MemMixedOrlicz`. -/
 theorem ofReal_mixedOrliczNorm {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) :
     ENNReal.ofReal (mixedOrliczNorm Φ₁ Φ₂ F μ ν) = eMixedOrliczNorm Φ₁ Φ₂ F μ ν :=
   ENNReal.ofReal_toReal hF.eMixedOrliczNorm_ne_top
+
 /-- The **swapped-order mixed Orlicz extended seminorm** `‖F‖_{\widehat{Φ₁, Φ₂}; μ × ν} : ℝ≥0∞`,
 taking the `Φ₂`-Luxemburg seminorm in `ν` first and `Φ₁` in `μ` second. -/
 def eMixedOrliczNormSwap (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : ℝ≥0∞ :=
   eMixedOrliczNorm Φ₂ Φ₁ (F ∘ Prod.swap) ν μ
+
 /-- Definitional unfolding of `MeasureTheory.eMixedOrliczNormSwap`. -/
 theorem eMixedOrliczNormSwap_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν = eMixedOrliczNorm Φ₂ Φ₁ (F ∘ Prod.swap) ν μ := (rfl)
+
 /-- Iterated section representation of `MeasureTheory.eMixedOrliczNormSwap`. -/
 theorem eMixedOrliczNormSwap_eq (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν =
       eLuxemburgNormENN Φ₁ (fun x ↦ eLuxemburgNorm Φ₂ (fun y ↦ F (x, y)) ν) μ := (rfl)
+
 /-- The **real-valued swapped-order mixed Orlicz seminorm**. -/
 def mixedOrliczNormSwap (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : ℝ :=
   (eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν).toReal
+
 /-- Definitional unfolding of `MeasureTheory.mixedOrliczNormSwap`. -/
 theorem mixedOrliczNormSwap_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     mixedOrliczNormSwap Φ₁ Φ₂ F μ ν = (eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν).toReal := (rfl)
+
 /-- Identification of `mixedOrliczNormSwap` with `mixedOrliczNorm` on `F ∘ Prod.swap`. -/
 theorem mixedOrliczNormSwap_eq (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     mixedOrliczNormSwap Φ₁ Φ₂ F μ ν = mixedOrliczNorm Φ₂ Φ₁ (F ∘ Prod.swap) ν μ := (rfl)
+
 /-- Nonnegativity of `MeasureTheory.mixedOrliczNormSwap`. -/
 @[simp] theorem mixedOrliczNormSwap_nonneg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : 0 ≤ mixedOrliczNormSwap Φ₁ Φ₂ F μ ν :=
   ENNReal.toReal_nonneg
+
 /-- Membership in the **swapped-order mixed Orlicz space** `L^{\widehat{Φ₁, Φ₂}}(μ × ν)`. -/
 def MemMixedOrliczSwap (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : Prop :=
   AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν < ∞
+
 /-- Definitional unfolding of `MeasureTheory.MemMixedOrliczSwap`. -/
 theorem memMixedOrliczSwap_def (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν ↔
       AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν < ∞ := Iff.rfl
+
 /-- Simp/grind characterization of `MeasureTheory.MemMixedOrliczSwap`. -/
 @[simp, grind =] theorem memMixedOrliczSwap_iff {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν ↔
       AEStronglyMeasurable F (μ.prod ν) ∧ eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν < ∞ := Iff.rfl
+
 theorem MemMixedOrliczSwap.aestronglyMeasurable {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) :
     AEStronglyMeasurable F (μ.prod ν) := hF.1
+
 theorem MemMixedOrliczSwap.eMixedOrliczNormSwap_lt_top {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν < ∞ := hF.2
+
 theorem MemMixedOrliczSwap.eMixedOrliczNormSwap_ne_top {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν ≠ ∞ := hF.2.ne
+
 /-- Conversion from `mixedOrliczNormSwap` back to `eMixedOrliczNormSwap` for
 `MemMixedOrliczSwap`. -/
 theorem ofReal_mixedOrliczNormSwap {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     {μ : Measure α} {ν : Measure β} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) :
     ENNReal.ofReal (mixedOrliczNormSwap Φ₁ Φ₂ F μ ν) = eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν :=
   ENNReal.ofReal_toReal hF.eMixedOrliczNormSwap_ne_top
+
 /-- Equivalence between `MemMixedOrliczSwap` and `MemMixedOrlicz` on `F ∘ Prod.swap`. -/
 theorem memMixedOrliczSwap_iff_memMixedOrlicz {μ : Measure α} {ν : Measure β}
     [SFinite μ] [SFinite ν] {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E} :
@@ -189,23 +215,27 @@ variable {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β] [Seminormed
   have h0 : (fun y : β ↦ eLuxemburgNorm Φ₁ (fun x : α ↦ (0 : α × β → E) (x, y)) μ) = 0 := by
     ext y; exact eLuxemburgNorm_zero_of_map_zero hΦ₁ μ
   rw [h0, eLuxemburgNormENN_zero hΦ₂ ν]
+
 /-- The real-valued mixed Orlicz seminorm of `0` vanishes when `Φ₁ 0 = 0` and `Φ₂ 0 = 0`. -/
 @[simp, grind =] theorem mixedOrliczNorm_zero {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : Φ₁ 0 = 0)
     (hΦ₂ : Φ₂ 0 = 0) (μ : Measure α) (ν : Measure β) :
     mixedOrliczNorm Φ₁ Φ₂ (0 : α × β → E) μ ν = 0 := by
   simp [mixedOrliczNorm_def, eMixedOrliczNorm_zero hΦ₁ hΦ₂]
+
 /-- The swapped-order mixed Orlicz extended seminorm of `0` vanishes when `Φ₁ 0 = 0`, `Φ₂ 0 = 0`.
 -/
 @[simp, grind =] theorem eMixedOrliczNormSwap_zero {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : Φ₁ 0 = 0)
     (hΦ₂ : Φ₂ 0 = 0) (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNormSwap Φ₁ Φ₂ (0 : α × β → E) μ ν = 0 := by
   simpa [eMixedOrliczNormSwap_def] using eMixedOrliczNorm_zero hΦ₂ hΦ₁ ν μ
+
 /-- The real-valued swapped-order mixed Orlicz seminorm of `0` vanishes when `Φ₁ 0 = 0`,
 `Φ₂ 0 = 0`. -/
 @[simp, grind =] theorem mixedOrliczNormSwap_zero {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : Φ₁ 0 = 0)
     (hΦ₂ : Φ₂ 0 = 0) (μ : Measure α) (ν : Measure β) :
     mixedOrliczNormSwap Φ₁ Φ₂ (0 : α × β → E) μ ν = 0 := by
   simp [mixedOrliczNormSwap_def, eMixedOrliczNormSwap_zero hΦ₁ hΦ₂]
+
 /-- When `μ = 0`, `eMixedOrliczNorm` vanishes provided `Φ₂ 0 = 0`. -/
 @[simp] theorem eMixedOrliczNorm_measure_zero_left {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₂ : Φ₂ 0 = 0)
     (F : α × β → E) (ν : Measure β) : eMixedOrliczNorm Φ₁ Φ₂ F 0 ν = 0 := by
@@ -213,40 +243,48 @@ variable {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β] [Seminormed
   have h0 : (fun y ↦ eLuxemburgNorm Φ₁ (fun x ↦ F (x, y)) (0 : Measure α)) = 0 := by
     ext y; exact eLuxemburgNorm_zero_measure Φ₁ _
   rw [h0, eLuxemburgNormENN_zero hΦ₂ ν]
+
 /-- When `ν = 0`, `eMixedOrliczNorm` vanishes unconditionally. -/
 @[simp] theorem eMixedOrliczNorm_measure_zero_right (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     (F : α × β → E) (μ : Measure α) : eMixedOrliczNorm Φ₁ Φ₂ F μ 0 = 0 := by
   rw [eMixedOrliczNorm_def, eLuxemburgNormENN_zero_measure]
+
 /-- When `μ = 0`, `eMixedOrliczNormSwap` vanishes unconditionally. -/
 @[simp] theorem eMixedOrliczNormSwap_measure_zero_left (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     (F : α × β → E) (ν : Measure β) : eMixedOrliczNormSwap Φ₁ Φ₂ F 0 ν = 0 :=
   eMixedOrliczNorm_measure_zero_right Φ₂ Φ₁ (F ∘ Prod.swap) ν
+
 /-- When `ν = 0`, `eMixedOrliczNormSwap` vanishes provided `Φ₁ 0 = 0`. -/
 @[simp] theorem eMixedOrliczNormSwap_measure_zero_right {Φ₁ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : Φ₁ 0 = 0)
     (Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E) (μ : Measure α) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ 0 = 0 :=
   eMixedOrliczNorm_measure_zero_left hΦ₁ (F ∘ Prod.swap) μ
+
 /-- Negation invariance of `MeasureTheory.eMixedOrliczNorm`. -/
 @[simp, grind =] theorem eMixedOrliczNorm_neg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNorm Φ₁ Φ₂ (-F) μ ν = eMixedOrliczNorm Φ₁ Φ₂ F μ ν := by
   rw [eMixedOrliczNorm_def, eMixedOrliczNorm_def]; congr 1; ext y
   exact eLuxemburgNorm_neg Φ₁ (fun x ↦ F (x, y)) μ
+
 /-- Negation invariance of `MeasureTheory.mixedOrliczNorm`. -/
 @[simp] theorem mixedOrliczNorm_neg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     mixedOrliczNorm Φ₁ Φ₂ (-F) μ ν = mixedOrliczNorm Φ₁ Φ₂ F μ ν := by
   simp [mixedOrliczNorm_def]
+
 /-- Negation invariance of `MeasureTheory.eMixedOrliczNormSwap`. -/
 @[simp, grind =] theorem eMixedOrliczNormSwap_neg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNormSwap Φ₁ Φ₂ (-F) μ ν = eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν :=
   eMixedOrliczNorm_neg Φ₂ Φ₁ (F ∘ Prod.swap) ν μ
+
 /-- Negation invariance of `MeasureTheory.mixedOrliczNormSwap`. -/
 @[simp] theorem mixedOrliczNormSwap_neg (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞) (F : α × β → E)
     (μ : Measure α) (ν : Measure β) :
     mixedOrliczNormSwap Φ₁ Φ₂ (-F) μ ν = mixedOrliczNormSwap Φ₁ Φ₂ F μ ν := by
   simp [mixedOrliczNormSwap_def]
+
 /-- Almost-everywhere congruence invariance of `eMixedOrliczNorm` on s-finite products. -/
 theorem eMixedOrliczNorm_congr_ae [SFinite μ] [SFinite ν] (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     {F G : α × β → E} (hFG : F =ᵐ[μ.prod ν] G) :
@@ -257,32 +295,38 @@ theorem eMixedOrliczNorm_congr_ae [SFinite μ] [SFinite ν] (Φ₁ Φ₂ : ℝ�
   refine eLuxemburgNormENN_congr_ae ?_
   filter_upwards [Measure.ae_ae_of_ae_prod hswap] with y hy
   exact eLuxemburgNorm_congr_ae hy
+
 /-- Almost-everywhere congruence invariance of `MeasureTheory.mixedOrliczNorm`. -/
 theorem mixedOrliczNorm_congr_ae [SFinite μ] [SFinite ν] (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     {F G : α × β → E} (hFG : F =ᵐ[μ.prod ν] G) :
     mixedOrliczNorm Φ₁ Φ₂ F μ ν = mixedOrliczNorm Φ₁ Φ₂ G μ ν := by
   simp only [mixedOrliczNorm_def, eMixedOrliczNorm_congr_ae Φ₁ Φ₂ hFG]
+
 /-- Almost-everywhere congruence invariance of `MeasureTheory.MemMixedOrlicz`. -/
 theorem memMixedOrlicz_congr_ae [SFinite μ] [SFinite ν] (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     {F G : α × β → E} (hFG : F =ᵐ[μ.prod ν] G) :
     MemMixedOrlicz Φ₁ Φ₂ F μ ν ↔ MemMixedOrlicz Φ₁ Φ₂ G μ ν := by
   simp only [memMixedOrlicz_iff, aestronglyMeasurable_congr hFG,
     eMixedOrliczNorm_congr_ae Φ₁ Φ₂ hFG]
+
 /-- Closure of `MemMixedOrlicz` under almost-everywhere equality. -/
 theorem MemMixedOrlicz.congr_ae [SFinite μ] [SFinite ν] {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞}
     {F G : α × β → E} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) (hFG : F =ᵐ[μ.prod ν] G) :
     MemMixedOrlicz Φ₁ Φ₂ G μ ν :=
   (memMixedOrlicz_congr_ae Φ₁ Φ₂ hFG).1 hF
+
 /-- Almost-everywhere congruence invariance of `eMixedOrliczNormSwap` on s-finite products. -/
 theorem eMixedOrliczNormSwap_congr_ae [SFinite μ] [SFinite ν] (Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞)
     {F G : α × β → E} (hFG : F =ᵐ[μ.prod ν] G) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν = eMixedOrliczNormSwap Φ₁ Φ₂ G μ ν :=
   eMixedOrliczNorm_congr_ae Φ₂ Φ₁ (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hFG)
+
 /-- Closure of `MemMixedOrliczSwap` under almost-everywhere equality. -/
 theorem MemMixedOrliczSwap.congr_ae [SFinite μ] [SFinite ν] {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞}
     {F G : α × β → E} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) (hFG : F =ᵐ[μ.prod ν] G) :
     MemMixedOrliczSwap Φ₁ Φ₂ G μ ν :=
   ⟨hF.1.congr hFG, (eMixedOrliczNormSwap_congr_ae Φ₁ Φ₂ hFG.symm).trans_lt hF.2⟩
+
 /-- Almost-everywhere monotonicity of `eMixedOrliczNorm` on s-finite products for monotone `Φ₁`
 and a Young function `Φ₂`. -/
 theorem eMixedOrliczNorm_mono_ae [SFinite μ] [SFinite ν] {E₁ E₂ : Type*}
@@ -296,6 +340,7 @@ theorem eMixedOrliczNorm_mono_ae [SFinite μ] [SFinite ν] {E₁ E₂ : Type*}
   refine eLuxemburgNormENN_mono_ae hΦ₂ ?_
   filter_upwards [Measure.ae_ae_of_ae_prod hswap] with y hy
   exact eLuxemburgNorm_mono_ae hΦ₁ (hy.mono fun _ hx ↦ hx)
+
 /-- Almost-everywhere monotonicity of `eMixedOrliczNormSwap` on s-finite products. -/
 theorem eMixedOrliczNormSwap_mono_ae [SFinite μ] [SFinite ν] {E₁ E₂ : Type*}
     [SeminormedAddCommGroup E₁] [SeminormedAddCommGroup E₂]
@@ -303,6 +348,7 @@ theorem eMixedOrliczNormSwap_mono_ae [SFinite μ] [SFinite ν] {E₁ E₂ : Type
     {F : α × β → E₁} {G : α × β → E₂} (hFG : ∀ᵐ p ∂μ.prod ν, ‖F p‖ ≤ ‖G p‖) :
     eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν ≤ eMixedOrliczNormSwap Φ₁ Φ₂ G μ ν :=
   eMixedOrliczNorm_mono_ae hΦ₂ hΦ₁ (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hFG)
+
 /-- Domination implies membership in `MemMixedOrlicz`. -/
 theorem MemMixedOrlicz.of_le [SFinite μ] [SFinite ν] {E₁ E₂ : Type*}
     [SeminormedAddCommGroup E₁] [SeminormedAddCommGroup E₂]
@@ -311,6 +357,7 @@ theorem MemMixedOrlicz.of_le [SFinite μ] [SFinite ν] {E₁ E₂ : Type*}
     (hF : AEStronglyMeasurable F (μ.prod ν)) (hFG : ∀ᵐ p ∂μ.prod ν, ‖F p‖ ≤ ‖G p‖) :
     MemMixedOrlicz Φ₁ Φ₂ F μ ν :=
   ⟨hF, (eMixedOrliczNorm_mono_ae hΦ₁.monotone hΦ₂ hFG).trans_lt hG.2⟩
+
 private lemma eLuxemburgNormENN_coe_mul_left {γ : Type*} [MeasurableSpace γ]
     {Φ : ℝ≥0 → ℝ≥0∞} (hΦ0 : Φ 0 = 0) (r : ℝ≥0) (u : γ → ℝ≥0∞) (ρ : Measure γ) :
     eLuxemburgNormENN Φ (fun y ↦ (r : ℝ≥0∞) * u y) ρ =
@@ -346,6 +393,7 @@ private lemma eLuxemburgNormENN_coe_mul_left {γ : Type*} [MeasurableSpace γ]
     rw [hback, ← mul_assoc, ← ENNReal.coe_mul, mul_inv_cancel₀ hr.ne', ENNReal.coe_one, one_mul]
       at hle
     exact hle
+
 /-- **Scalar homogeneity of `eMixedOrliczNorm`** for profiles `Φ₁, Φ₂` vanishing at `0`. -/
 theorem eMixedOrliczNorm_const_smul_of_map_zero {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁0 : Φ₁ 0 = 0) (hΦ₂0 : Φ₂ 0 = 0)
@@ -359,12 +407,14 @@ theorem eMixedOrliczNorm_const_smul_of_map_zero {𝕜 : Type*} [NormedField 𝕜
       eLuxemburgNorm_const_smul_of_map_zero hΦ₁0 k (fun x ↦ F (x, y)) μ, eNorm_eq_nnNorm]
   rw [hsec, eNorm_eq_nnNorm]
   exact eLuxemburgNormENN_coe_mul_left hΦ₂0 ‖k‖₊ _ ν
+
 /-- **Scalar homogeneity of `eMixedOrliczNorm`** for Young functions `Φ₁, Φ₂`. -/
 theorem eMixedOrliczNorm_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
     (k : 𝕜) (F : α × β → E) (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNorm Φ₁ Φ₂ (k • F) μ ν = ‖k‖ₑ * eMixedOrliczNorm Φ₁ Φ₂ F μ ν :=
   eMixedOrliczNorm_const_smul_of_map_zero hΦ₁.map_zero hΦ₂.map_zero k F μ ν
+
 /-- **Scalar homogeneity of `mixedOrliczNorm`** for Young functions `Φ₁, Φ₂`. -/
 theorem mixedOrliczNorm_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -372,12 +422,14 @@ theorem mixedOrliczNorm_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpac
     mixedOrliczNorm Φ₁ Φ₂ (k • F) μ ν = ‖k‖ * mixedOrliczNorm Φ₁ Φ₂ F μ ν := by
   simp only [mixedOrliczNorm_def, eMixedOrliczNorm_const_smul hΦ₁ hΦ₂,
     ENNReal.toReal_mul, toReal_eNorm]
+
 /-- **Scalar homogeneity of `eMixedOrliczNormSwap`** for Young functions `Φ₁, Φ₂`. -/
 theorem eMixedOrliczNormSwap_const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
     (k : 𝕜) (F : α × β → E) (μ : Measure α) (ν : Measure β) :
     eMixedOrliczNormSwap Φ₁ Φ₂ (k • F) μ ν = ‖k‖ₑ * eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν :=
   eMixedOrliczNorm_const_smul hΦ₂ hΦ₁ k (F ∘ Prod.swap) ν μ
+
 /-- **Triangle inequality for `eMixedOrliczNorm`** on s-finite product spaces. -/
 theorem eMixedOrliczNorm_add_le [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -392,6 +444,7 @@ theorem eMixedOrliczNorm_add_le [SFinite μ] [SFinite ν]
     exact eLuxemburgNorm_add_le hΦ₁ hFy hGy
   exact (eLuxemburgNormENN_mono_ae hΦ₂ hsec_le).trans <| eLuxemburgNormENN_add_le hΦ₂
     (aemeasurable_eLuxemburgNorm_prod_left hΦ₁ hF) (aemeasurable_eLuxemburgNorm_prod_left hΦ₁ hG)
+
 /-- **Triangle inequality for `eMixedOrliczNormSwap`** on s-finite product spaces. -/
 theorem eMixedOrliczNormSwap_add_le [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -399,15 +452,18 @@ theorem eMixedOrliczNormSwap_add_le [SFinite μ] [SFinite ν]
     (hG : AEStronglyMeasurable G (μ.prod ν)) : eMixedOrliczNormSwap Φ₁ Φ₂ (F + G) μ ν ≤
       eMixedOrliczNormSwap Φ₁ Φ₂ F μ ν + eMixedOrliczNormSwap Φ₁ Φ₂ G μ ν :=
   eMixedOrliczNorm_add_le hΦ₂ hΦ₁ hF.prod_swap hG.prod_swap
+
 /-- The zero function belongs to `MemMixedOrlicz Φ₁ Φ₂ · μ ν` for Young functions `Φ₁, Φ₂`. -/
 theorem MemMixedOrlicz.zero {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁)
     (hΦ₂ : IsYoungFunction Φ₂) (μ : Measure α) (ν : Measure β) :
     MemMixedOrlicz Φ₁ Φ₂ (0 : α × β → E) μ ν :=
   ⟨aestronglyMeasurable_zero, by simp [eMixedOrliczNorm_zero hΦ₁.map_zero hΦ₂.map_zero]⟩
+
 /-- Closure of `MemMixedOrlicz` under negation. -/
 theorem MemMixedOrlicz.neg {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) : MemMixedOrlicz Φ₁ Φ₂ (-F) μ ν :=
   ⟨hF.1.neg, by simpa using hF.2⟩
+
 /-- Closure of `MemMixedOrlicz` under scalar multiplication. -/
 theorem MemMixedOrlicz.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -415,6 +471,7 @@ theorem MemMixedOrlicz.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace
     MemMixedOrlicz Φ₁ Φ₂ (k • F) μ ν :=
   ⟨hF.1.const_smul k,
     (eMixedOrliczNorm_const_smul hΦ₁ hΦ₂ k F μ ν).trans_lt (ENNReal.mul_lt_top eNorm_lt_top hF.2)⟩
+
 /-- Closure of `MemMixedOrlicz` under addition on s-finite product spaces. -/
 theorem MemMixedOrlicz.add [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -422,12 +479,14 @@ theorem MemMixedOrlicz.add [SFinite μ] [SFinite ν]
     MemMixedOrlicz Φ₁ Φ₂ (F + G) μ ν :=
   ⟨hF.1.add hG.1,
     (eMixedOrliczNorm_add_le hΦ₁ hΦ₂ hF.1 hG.1).trans_lt (ENNReal.add_lt_top.2 ⟨hF.2, hG.2⟩)⟩
+
 /-- Closure of `MemMixedOrlicz` under subtraction on s-finite product spaces. -/
 theorem MemMixedOrlicz.sub [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
     {F G : α × β → E} (hF : MemMixedOrlicz Φ₁ Φ₂ F μ ν) (hG : MemMixedOrlicz Φ₁ Φ₂ G μ ν) :
     MemMixedOrlicz Φ₁ Φ₂ (F - G) μ ν := by
   simpa [sub_eq_add_neg] using hF.add hΦ₁ hΦ₂ hG.neg
+
 /-- Real-valued triangle inequality for `mixedOrliczNorm`. -/
 theorem mixedOrliczNorm_add_le [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -438,16 +497,19 @@ theorem mixedOrliczNorm_add_le [SFinite μ] [SFinite ν]
     ← ENNReal.toReal_add hF.eMixedOrliczNorm_ne_top hG.eMixedOrliczNorm_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hF.eMixedOrliczNorm_ne_top,
     hG.eMixedOrliczNorm_ne_top⟩) (eMixedOrliczNorm_add_le hΦ₁ hΦ₂ hF.1 hG.1)
+
 /-- The zero function belongs to `MemMixedOrliczSwap Φ₁ Φ₂ · μ ν` for Young functions `Φ₁, Φ₂`.
 -/
 theorem MemMixedOrliczSwap.zero {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁)
     (hΦ₂ : IsYoungFunction Φ₂) (μ : Measure α) (ν : Measure β) :
     MemMixedOrliczSwap Φ₁ Φ₂ (0 : α × β → E) μ ν :=
   ⟨aestronglyMeasurable_zero, by simp [eMixedOrliczNormSwap_zero hΦ₁.map_zero hΦ₂.map_zero]⟩
+
 /-- Closure of `MemMixedOrliczSwap` under negation. -/
 theorem MemMixedOrliczSwap.neg {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} {F : α × β → E}
     (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν) : MemMixedOrliczSwap Φ₁ Φ₂ (-F) μ ν :=
   ⟨hF.1.neg, by simpa using hF.2⟩
+
 /-- Closure of `MemMixedOrliczSwap` under scalar multiplication. -/
 theorem MemMixedOrliczSwap.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -455,6 +517,7 @@ theorem MemMixedOrliczSwap.const_smul {𝕜 : Type*} [NormedField 𝕜] [NormedS
     MemMixedOrliczSwap Φ₁ Φ₂ (k • F) μ ν :=
   ⟨hF.1.const_smul k, (eMixedOrliczNormSwap_const_smul hΦ₁ hΦ₂ k F μ ν).trans_lt
     (ENNReal.mul_lt_top eNorm_lt_top hF.2)⟩
+
 /-- Closure of `MemMixedOrliczSwap` under addition on s-finite product spaces. -/
 theorem MemMixedOrliczSwap.add [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -462,12 +525,14 @@ theorem MemMixedOrliczSwap.add [SFinite μ] [SFinite ν]
     (hG : MemMixedOrliczSwap Φ₁ Φ₂ G μ ν) : MemMixedOrliczSwap Φ₁ Φ₂ (F + G) μ ν :=
   ⟨hF.1.add hG.1, (eMixedOrliczNormSwap_add_le hΦ₁ hΦ₂ hF.1 hG.1).trans_lt
     (ENNReal.add_lt_top.2 ⟨hF.2, hG.2⟩)⟩
+
 /-- Closure of `MemMixedOrliczSwap` under subtraction on s-finite product spaces. -/
 theorem MemMixedOrliczSwap.sub [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
     {F G : α × β → E} (hF : MemMixedOrliczSwap Φ₁ Φ₂ F μ ν)
     (hG : MemMixedOrliczSwap Φ₁ Φ₂ G μ ν) : MemMixedOrliczSwap Φ₁ Φ₂ (F - G) μ ν := by
   simpa [sub_eq_add_neg] using hF.add hΦ₁ hΦ₂ hG.neg
+
 /-- Real-valued triangle inequality for `mixedOrliczNormSwap`. -/
 theorem mixedOrliczNormSwap_add_le [SFinite μ] [SFinite ν]
     {Φ₁ Φ₂ : ℝ≥0 → ℝ≥0∞} (hΦ₁ : IsYoungFunction Φ₁) (hΦ₂ : IsYoungFunction Φ₂)
@@ -478,6 +543,7 @@ theorem mixedOrliczNormSwap_add_le [SFinite μ] [SFinite ν]
     ← ENNReal.toReal_add hF.eMixedOrliczNormSwap_ne_top hG.eMixedOrliczNormSwap_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hF.eMixedOrliczNormSwap_ne_top,
     hG.eMixedOrliczNormSwap_ne_top⟩) (eMixedOrliczNormSwap_add_le hΦ₁ hΦ₂ hF.1 hG.1)
+
 variable (𝕜 E) in
 /-- **The mixed Orlicz space as a `𝕜`-linear subspace of `α × β → E`.** -/
 def mixedOrliczSubmodule [NormedField 𝕜] [NormedSpace 𝕜 E]
@@ -487,6 +553,7 @@ def mixedOrliczSubmodule [NormedField 𝕜] [NormedSpace 𝕜 E]
   zero_mem' := MemMixedOrlicz.zero hΦ₁ hΦ₂ μ ν
   add_mem' hF hG := hF.add hΦ₁ hΦ₂ hG
   smul_mem' k _ hF := hF.const_smul hΦ₁ hΦ₂ k
+
 variable (𝕜 E) in
 /-- **The swapped-order mixed Orlicz space as a `𝕜`-linear subspace of `α × β → E`.** -/
 def mixedOrliczSwapSubmodule [NormedField 𝕜] [NormedSpace 𝕜 E]

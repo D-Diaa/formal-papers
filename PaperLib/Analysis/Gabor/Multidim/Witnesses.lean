@@ -315,10 +315,12 @@ theorem not_isGaborOrthonormalBasis_indicator_unitCubeIco_two_smul (d : ℕ) [Ne
 `T = {(m + 1/2, 0) : m ∈ ℤ} ∪ {(m, n) : m ∈ ℤ, n ∈ ℤ \ {0}}`. -/
 def shearTranslationSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∃ m n : ℤ, x 0 = (m : ℝ) + (if n = 0 then (1 / 2 : ℝ) else 0) ∧ x 1 = (n : ℝ)}
+
 theorem shearTranslationSet_def :
     shearTranslationSet =
       {x : EuclideanSpace ℝ (Fin 2) |
         ∃ m n : ℤ, x 0 = (m : ℝ) + (if n = 0 then (1 / 2 : ℝ) else 0) ∧ x 1 = (n : ℝ)} := by rfl
+
 @[simp, grind =] theorem mem_shearTranslationSet_iff {x : EuclideanSpace ℝ (Fin 2)} :
     x ∈ shearTranslationSet ↔
       ∃ m n : ℤ, x 0 = (m : ℝ) + (if n = 0 then (1 / 2 : ℝ) else 0) ∧ x 1 = (n : ℝ) := by rfl

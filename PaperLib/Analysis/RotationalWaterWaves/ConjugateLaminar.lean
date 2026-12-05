@@ -43,6 +43,7 @@ open scoped Topology Interval
 variable {Ω ω U : ℝ → ℝ}
 private lemma vorticityPrimitive_zero_eq : vorticityPrimitive (fun _ ↦ 0) = fun _ ↦ 0 :=
   funext vorticityPrimitive_const_zero
+
 /-- Vorticity primitive of a constant vorticity $\omega \equiv c$: $\Omega(p) = c p$. -/
 theorem vorticityPrimitive_const (c p : ℝ) : vorticityPrimitive (fun _ ↦ c) p = c * p := by
   rw [vorticityPrimitive_apply, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm]
@@ -52,6 +53,7 @@ variable (hΩ : ContinuousOn Ω (Icc (0 : ℝ) 1))
 include hΩ
 private lemma isCompact_two_mul_image : IsCompact ((fun p ↦ 2 * Ω p) '' Icc (0 : ℝ) 1) :=
   isCompact_Icc.image_of_continuousOn (continuousOn_const.mul hΩ)
+
 private lemma eventually_admissible_and_bound_atTop :
     ∃ M ≥ (0 : ℝ), (∀ p ∈ Icc (0 : ℝ) 1, |Ω p| ≤ M) ∧
       ∀ᶠ s in atTop, IsAdmissibleLaminarSpeed Ω s ∧ 2 * M + 1 ≤ s ^ 2 := by
@@ -65,6 +67,7 @@ private lemma eventually_admissible_and_bound_atTop :
       pow_le_pow_left₀ (Real.sqrt_nonneg _) (by linarith : Real.sqrt (2 * M + 1) ≤ s) 2
   exact ⟨⟨by positivity |> lt_of_lt_of_le <| hs, fun p hp ↦ by
     rw [laminarRadicand_apply]; linarith [(le_abs_self (Ω p)).trans (hM p hp)]⟩, hsq⟩
+
 private lemma tendsto_laminarDeriv_pow_integral_atTop_zero {k : ℕ} (hk : k ≠ 0) :
     Tendsto (fun s ↦ ∫ p in (0 : ℝ)..1, (laminarDerivProfile Ω s p) ^ k) atTop (𝓝 0) := by
   obtain ⟨M, _, hM, hev⟩ := eventually_admissible_and_bound_atTop hΩ
@@ -81,12 +84,14 @@ private lemma tendsto_laminarDeriv_pow_integral_atTop_zero {k : ℕ} (hk : k ≠
       (laminarDerivProfile_pos (hadm.radicand_pos hp)).le (inv_anti₀
         (Real.sqrt_pos.mpr (by linarith : 0 < s ^ 2 - 2 * M)) (Real.sqrt_le_sqrt
           (by rw [laminarRadicand_apply]; linarith [(le_abs_self (Ω p)).trans (hM p hp)]))) k
+
 /-- Strict positivity $d(s) > 0$ of the laminar depth at any admissible speed $s$. -/
 theorem laminarDepth_pos {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) : 0 < laminarDepth Ω s :=
   (laminarDepth_apply Ω s ▸ laminarHeightProfile_apply Ω s 1 ▸ integral_pos zero_lt_one
     (continuousOn_laminarDerivProfile hΩ hs)
     (fun _ hp ↦ (laminarDerivProfile_pos (hs.radicand_pos (Ioc_subset_Icc_self hp))).le)
     ⟨0, ⟨le_rfl, zero_le_one⟩, laminarDerivProfile_pos (hs.radicand_pos ⟨le_rfl, zero_le_one⟩)⟩)
+
 /-- Strict anti-monotonicity $d(s_2) < d(s_1)$ of `laminarDepth` for admissible $s_1 < s_2$. -/
 theorem laminarDepth_strictAnti {s₁ s₂ : ℝ} (hs₁ : IsAdmissibleLaminarSpeed Ω s₁) (hs : s₁ < s₂) :
     laminarDepth Ω s₂ < laminarDepth Ω s₁ :=
@@ -96,6 +101,7 @@ theorem laminarDepth_strictAnti {s₁ s₂ : ℝ} (hs₁ : IsAdmissibleLaminarSp
       have hs' := hs₁.of_le (interior_subset h).1; rw [(hasDerivAt_laminarDepth hΩ hs').deriv]
       linarith [mul_pos hs'.pos (laminarDispersionIntegral_pos hΩ hs')])
     (left_mem_Icc.mpr hs.le) (right_mem_Icc.mpr hs.le) hs
+
 /-- Strict monotonicity of $\sigma(\cdot; r)$ on convex admissible sets with $r < R(s)$ inside. -/
 theorem laminarAuxSigma_strictMonoOn_of_gt_bernoulli {r : ℝ} {D : Set ℝ} (hD : Convex ℝ D)
     (hadm : ∀ s ∈ D, IsAdmissibleLaminarSpeed Ω s)
@@ -111,17 +117,22 @@ end ContinuousOmega
 /-! ### Threshold speed `s_0`, threshold depth `d_0`, and constant-vorticity witnesses -/
 /-- Threshold laminar bed speed $s_0(\Omega) = \sqrt{\max(0, \sup_{p \in [0, 1]} 2\Omega(p))}$. -/
 def laminarSpeedThreshold (Ω : ℝ → ℝ) : ℝ := Real.sqrt (max 0 (sSup ((fun p ↦ 2 * Ω p) '' Icc 0 1)))
+
 lemma laminarSpeedThreshold_def (Ω : ℝ → ℝ) :
     laminarSpeedThreshold Ω = Real.sqrt (max 0 (sSup ((fun p ↦ 2 * Ω p) '' Icc 0 1))) := rfl
+
 /-- Nonnegativity $0 \le s_0(\Omega)$ of `laminarSpeedThreshold`. -/
 theorem laminarSpeedThreshold_nonneg (Ω : ℝ → ℝ) : 0 ≤ laminarSpeedThreshold Ω := Real.sqrt_nonneg _
+
 /-- Squared formula $s_0(\Omega)^2 = \max(0, \sup_{p \in [0, 1]} 2\Omega(p))$. -/
 theorem sq_laminarSpeedThreshold (Ω : ℝ → ℝ) :
     (laminarSpeedThreshold Ω) ^ 2 = max 0 (sSup ((fun p ↦ 2 * Ω p) '' Icc (0 : ℝ) 1)) :=
   Real.sq_sqrt (le_max_left 0 _)
+
 /-- Extended-real threshold depth $d_0(\Omega) = \sup_{s > s_0(\Omega)} d(s) \in (0, +\infty]$. -/
 def laminarThresholdDepth (Ω : ℝ → ℝ) : EReal :=
   sSup ((fun s : ℝ ↦ (laminarDepth Ω s : EReal)) '' Ioi (laminarSpeedThreshold Ω))
+
 lemma laminarThresholdDepth_def (Ω : ℝ → ℝ) : laminarThresholdDepth Ω =
     sSup ((fun s : ℝ ↦ (laminarDepth Ω s : EReal)) '' Ioi (laminarSpeedThreshold Ω)) := rfl
 
@@ -133,6 +144,7 @@ theorem sq_laminarSpeedThreshold_of_zero (h0 : Ω 0 = 0) :
     (laminarSpeedThreshold Ω) ^ 2 = sSup ((fun p ↦ 2 * Ω p) '' Icc (0 : ℝ) 1) :=
   (sq_laminarSpeedThreshold Ω).trans <| max_eq_right <| le_csSup
     (isCompact_two_mul_image hΩ).bddAbove ⟨0, left_mem_Icc.mpr zero_le_one, by simp [h0]⟩
+
 /-- Admissibility equivalence `IsAdmissibleLaminarSpeed Ω s ↔ laminarSpeedThreshold Ω < s`. -/
 theorem isAdmissibleLaminarSpeed_iff_gt_laminarSpeedThreshold (s : ℝ) :
     IsAdmissibleLaminarSpeed Ω s ↔ laminarSpeedThreshold Ω < s := by
@@ -146,11 +158,14 @@ theorem isAdmissibleLaminarSpeed_iff_gt_laminarSpeedThreshold (s : ℝ) :
     exact ⟨(laminarSpeedThreshold_nonneg Ω).trans_lt hgt, fun p hp ↦ by
       rw [laminarRadicand_apply]
       linarith [(le_csSup hc.bddAbove ⟨p, hp, rfl⟩).trans (le_max_right 0 _)]⟩
+
 private lemma admOfGt {s : ℝ} (hs : laminarSpeedThreshold Ω < s) : IsAdmissibleLaminarSpeed Ω s :=
   (isAdmissibleLaminarSpeed_iff_gt_laminarSpeedThreshold hΩ s).mpr hs
+
 /-- Strict anti-monotonicity of `laminarDepth Ω` on $(s_0(\Omega), +\infty)$. -/
 theorem laminarDepth_strictAntiOn : StrictAntiOn (laminarDepth Ω) (Ioi (laminarSpeedThreshold Ω)) :=
   fun _ hs₁ _ _ hlt ↦ laminarDepth_strictAnti hΩ (admOfGt hΩ hs₁) hlt
+
 /-- Right-hand limit $\lim_{s \to s_0(\Omega)^+} d(s) = d_0(\Omega)$ in `EReal`. -/
 theorem tendsto_laminarDepth_nhdsGT_laminarThresholdDepth :
     Tendsto (fun s ↦ (laminarDepth Ω s : EReal))
@@ -158,14 +173,17 @@ theorem tendsto_laminarDepth_nhdsGT_laminarThresholdDepth :
   (show AntitoneOn (fun s ↦ (laminarDepth Ω s : EReal)) (Ioi (laminarSpeedThreshold Ω)) from
     fun _ hs₁ _ hs₂ hle ↦ EReal.coe_le_coe_iff.mpr
       ((laminarDepth_strictAntiOn hΩ).antitoneOn hs₁ hs₂ hle)).tendsto_nhdsGT ⟨⊤, fun _ _ ↦ le_top⟩
+
 /-- Strict positivity $0 < d_0(\Omega)$ of the extended-real threshold depth. -/
 theorem laminarThresholdDepth_pos : (0 : EReal) < laminarThresholdDepth Ω :=
   (EReal.coe_pos.mpr (laminarDepth_pos hΩ (admOfGt hΩ (lt_add_one _)))).trans_le
     (le_sSup (mem_image_of_mem _ (lt_add_one _)))
+
 /-- Asymptotic vanishing $\lim_{s \to +\infty} d(s) = 0$ of the laminar depth. -/
 theorem tendsto_laminarDepth_atTop_nhds_zero : Tendsto (laminarDepth Ω) atTop (𝓝 0) :=
   (tendsto_laminarDeriv_pow_integral_atTop_zero hΩ one_ne_zero).congr fun _ ↦ by
     simp [laminarDepth_apply, laminarHeightProfile_apply]
+
 /-- Bijectivity of $s \mapsto d(s)$ from $(s_0(\Omega), +\infty)$ onto $(0, d_0(\Omega))$. -/
 theorem bijOn_laminarDepth_Ioi_threshold :
     BijOn (laminarDepth Ω) (Ioi (laminarSpeedThreshold Ω))
@@ -199,15 +217,18 @@ theorem laminarSpeedThreshold_const (c : ℝ) :
         fun _ ↦ le_max_of_le_right (by nlinarith [hp.2]))
     (max_le (le_csSup hc.bddAbove ⟨0, ⟨le_rfl, zero_le_one⟩, by simp⟩)
       (le_csSup hc.bddAbove ⟨1, ⟨zero_le_one, le_rfl⟩, by simp⟩)), max_eq_right (le_max_left 0 _)]
+
 /-- Irrotational threshold speed $s_0(0) = 0$. -/
 @[simp, grind =] theorem laminarSpeedThreshold_zero : laminarSpeedThreshold (fun _ ↦ 0) = 0 := by
   simpa [vorticityPrimitive_zero_eq] using laminarSpeedThreshold_const 0
+
 /-- Irrotational threshold depth $d_0(0) = \top$. -/
 @[simp, grind =] theorem laminarThresholdDepth_zero : laminarThresholdDepth (fun _ ↦ 0) = ⊤ :=
   tendsto_nhds_unique (laminarSpeedThreshold_zero ▸
     tendsto_laminarDepth_nhdsGT_laminarThresholdDepth (Ω := fun _ ↦ 0) continuousOn_const)
     (EReal.tendsto_coe_nhds_top_iff.mpr <| tendsto_inv_nhdsGT_zero.congr' <| by
       filter_upwards [self_mem_nhdsWithin] with s hs using (laminarDepth_zero_vorticity hs).symm)
+
 /-- Finite threshold depth $d_0 = \sqrt{2 |c|} / |c| < \top$ for nonzero constant vorticity $c$. -/
 theorem laminarThresholdDepth_const_ne_zero {c : ℝ} (hc : c ≠ 0) :
     laminarThresholdDepth (vorticityPrimitive (fun _ ↦ c)) =
@@ -240,6 +261,7 @@ theorem laminarThresholdDepth_const_ne_zero {c : ℝ} (hc : c ≠ 0) :
             ((continuousOn_laminarDerivProfile hΩ hadm).intervalIntegrable_of_Icc zero_le_one)]
         rw [mul_zero, sub_zero, Real.sqrt_sq hadm.pos.le, mul_one]; ring)
   exact ⟨hd, hd ▸ EReal.coe_lt_top _⟩
+
 /-- Threshold speed $s_0 = 0$ and depth $d_0 = \sqrt{2 b} / b < \top$ for $\omega \equiv -b$. -/
 theorem laminarThresholdDepth_const_neg {b : ℝ} (hb : 0 < b) :
     laminarSpeedThreshold (vorticityPrimitive (fun _ ↦ -b)) = 0 ∧
@@ -248,6 +270,7 @@ theorem laminarThresholdDepth_const_neg {b : ℝ} (hb : 0 < b) :
       laminarThresholdDepth (vorticityPrimitive (fun _ ↦ -b)) < ⊤ :=
   ⟨by rw [laminarSpeedThreshold_const, max_eq_left (by linarith), Real.sqrt_zero], by
     simpa [abs_of_pos hb] using laminarThresholdDepth_const_ne_zero (neg_ne_zero.mpr hb.ne')⟩
+
 /-- Threshold $s_0 = \sqrt{2 b}$ and $d_0 = \sqrt{2 b} / b < \top$ for $\omega \equiv b$. -/
 theorem laminarThresholdDepth_const_pos {b : ℝ} (hb : 0 < b) :
     laminarSpeedThreshold (vorticityPrimitive (fun _ ↦ b)) = Real.sqrt (2 * b) ∧
@@ -256,12 +279,14 @@ theorem laminarThresholdDepth_const_pos {b : ℝ} (hb : 0 < b) :
       laminarThresholdDepth (vorticityPrimitive (fun _ ↦ b)) < ⊤ :=
   ⟨by rw [laminarSpeedThreshold_const, max_eq_right (by linarith)], by
     simpa [abs_of_pos hb] using laminarThresholdDepth_const_ne_zero hb.ne'⟩
+
 /-- Witness for $\omega \equiv -1$: $s_0 = 0$, $d_0 = \sqrt{2} < \top$. -/
 theorem laminarThresholdDepth_const_neg_one :
     laminarSpeedThreshold (vorticityPrimitive (fun _ ↦ (-1 : ℝ))) = 0 ∧
       laminarThresholdDepth (vorticityPrimitive (fun _ ↦ (-1 : ℝ))) = ((Real.sqrt 2 : ℝ) : EReal) ∧
       laminarThresholdDepth (vorticityPrimitive (fun _ ↦ (-1 : ℝ))) < ⊤ := by
   simpa only [mul_one, div_one] using laminarThresholdDepth_const_neg (b := (1 : ℝ)) zero_lt_one
+
 /-- Witness for $\omega \equiv 1$: $s_0 = \sqrt{2}$, $d_0 = \sqrt{2} < \top$. -/
 theorem laminarThresholdDepth_const_one :
     laminarSpeedThreshold (vorticityPrimitive (fun _ ↦ (1 : ℝ))) = Real.sqrt 2 ∧
@@ -277,11 +302,13 @@ include hΩ
 theorem laminarDispersionIntegral_strictAntiOn :
     StrictAntiOn (laminarDispersionIntegral Ω) (Ioi (laminarSpeedThreshold Ω)) :=
   fun _ hs₁ _ _ hlt ↦ laminarDispersionIntegral_strictAnti hΩ (admOfGt hΩ hs₁) hlt
+
 /-- Asymptotic vanishing $\lim_{s \to +\infty} I(s) = 0$ of the laminar dispersion integral. -/
 theorem tendsto_laminarDispersionIntegral_atTop_nhds_zero :
     Tendsto (laminarDispersionIntegral Ω) atTop (𝓝 0) :=
   (tendsto_laminarDeriv_pow_integral_atTop_zero hΩ (by norm_num)).congr fun s ↦
     (laminarDispersionIntegral_apply Ω s).symm
+
 /-- Strict anti-monotonicity of $R(s)$ on $(s_0(\Omega), s_c]$ when $I(s_c) = 1$. -/
 theorem laminarBernoulli_strictAntiOn_Ioc {sCrit : ℝ}
     (hsc : laminarDispersionIntegral Ω sCrit = 1) :
@@ -290,6 +317,7 @@ theorem laminarBernoulli_strictAntiOn_Ioc {sCrit : ℝ}
     (fun _ hs ↦ admOfGt hΩ hs.1) fun _ hs ↦ by
       rw [interior_Ioc] at hs; exact hsc ▸ laminarDispersionIntegral_strictAntiOn hΩ hs.1
         (hs.1.trans hs.2) hs.2
+
 /-- Strict monotonicity of $R(s)$ on $[s_c, +\infty)$ when $s_c$ is admissible and $I(s_c) = 1$. -/
 theorem laminarBernoulli_strictMonoOn_Ici {sCrit : ℝ}
     (hsc_adm : IsAdmissibleLaminarSpeed Ω sCrit) (hsc : laminarDispersionIntegral Ω sCrit = 1) :
@@ -297,6 +325,7 @@ theorem laminarBernoulli_strictMonoOn_Ici {sCrit : ℝ}
   laminarBernoulli_strictMonoOn_of_dispersion_lt_one hΩ (convex_Ici sCrit)
     (fun _ hs ↦ hsc_adm.of_le hs) fun _ hs ↦ by
       rw [interior_Ici] at hs; exact hsc ▸ laminarDispersionIntegral_strictAnti hΩ hsc_adm hs
+
 /-- Coercive limit $\lim_{s \to +\infty} R(s) = +\infty$ of `laminarBernoulli`. -/
 theorem tendsto_laminarBernoulli_atTop : Tendsto (laminarBernoulli Ω) atTop atTop := by
   obtain ⟨_, _, _, hev⟩ := eventually_admissible_and_bound_atTop hΩ
@@ -384,6 +413,7 @@ theorem tendsto_laminarDispersionIntegral_nhdsGT_atTop (hω : ContinuousOn ω (I
       (b := p₀) p₀).symm.trans (integral_congr fun x hx ↦ by
         rw [uIcc_of_le (by linarith : p₀ - 1 / 2 ≤ p₀)] at hx
         dsimp [g]; rw [abs_of_nonneg (sub_nonneg.mpr hx.2)])
+
 /-- Existence and uniqueness of the critical speed $s_c > s_0(\Omega)$ solving $I(s_c) = 1$. -/
 theorem existsUnique_criticalLaminarSpeed (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) :
     ∃! sCrit : ℝ, laminarSpeedThreshold (vorticityPrimitive ω) < sCrit ∧
@@ -400,22 +430,28 @@ theorem existsUnique_criticalLaminarSpeed (hω : ContinuousOn ω (Icc (0 : ℝ) 
   exact ⟨sCrit, ⟨hs₁_gt.trans_le hm.1, heq⟩, fun s' ⟨hs'_gt, hs'_eq⟩ ↦
     (laminarDispersionIntegral_strictAntiOn hΩ).injOn hs'_gt (hs₁_gt.trans_le hm.1)
       (hs'_eq.trans heq.symm)⟩
+
 /-- Critical bottom speed $s_c(\omega) > s_0(\Omega)$ solving $I(s_c) = 1$ (0 otherwise). -/
 def criticalLaminarSpeed (ω : ℝ → ℝ) : ℝ := by
   classical exact if hω : ContinuousOn ω (Icc 0 1) then
     (existsUnique_criticalLaminarSpeed hω).exists.choose else 0
+
 lemma criticalLaminarSpeed_def (ω : ℝ → ℝ) : criticalLaminarSpeed ω = by
     classical exact if hω : ContinuousOn ω (Icc 0 1) then
       (existsUnique_criticalLaminarSpeed hω).exists.choose else 0 := rfl
+
 /-- Critical Bernoulli constant $R_c(\omega) = R(s_c(\omega))$. -/
 def criticalBernoulli (ω : ℝ → ℝ) : ℝ :=
   laminarBernoulli (vorticityPrimitive ω) (criticalLaminarSpeed ω)
+
 lemma criticalBernoulli_def (ω : ℝ → ℝ) :
     criticalBernoulli ω = laminarBernoulli (vorticityPrimitive ω) (criticalLaminarSpeed ω) := rfl
+
 /-- Extended-real threshold Bernoulli $R_0(\omega) = \frac{1}{2} s_0^2 - \Omega(1) + d_0$. -/
 def thresholdBernoulli (ω : ℝ → ℝ) : EReal :=
   (((laminarSpeedThreshold (vorticityPrimitive ω)) ^ 2 / 2 -
     vorticityPrimitive ω 1 : ℝ) : EReal) + laminarThresholdDepth (vorticityPrimitive ω)
+
 lemma thresholdBernoulli_def (ω : ℝ → ℝ) : thresholdBernoulli ω =
     (((laminarSpeedThreshold (vorticityPrimitive ω)) ^ 2 / 2 -
       vorticityPrimitive ω 1 : ℝ) : EReal) + laminarThresholdDepth (vorticityPrimitive ω) := rfl
@@ -428,16 +464,19 @@ theorem laminarSpeedThreshold_lt_criticalLaminarSpeed :
     laminarSpeedThreshold (vorticityPrimitive ω) < criticalLaminarSpeed ω := by
   classical simp only [criticalLaminarSpeed_def, hω, ↓reduceDIte]
   exact (existsUnique_criticalLaminarSpeed hω).exists.choose_spec.1
+
 /-- Admissibility of `criticalLaminarSpeed ω` for continuous $\omega$ on $[0, 1]$. -/
 theorem isAdmissibleLaminarSpeed_criticalLaminarSpeed :
     IsAdmissibleLaminarSpeed (vorticityPrimitive ω) (criticalLaminarSpeed ω) :=
   admOfGt (continuousOn_vorticityPrimitive_Icc hω)
     (laminarSpeedThreshold_lt_criticalLaminarSpeed hω)
+
 /-- Critical dispersion identity $I(s_c(\omega)) = 1$. -/
 @[grind =] theorem laminarDispersionIntegral_criticalLaminarSpeed :
     laminarDispersionIntegral (vorticityPrimitive ω) (criticalLaminarSpeed ω) = 1 := by
   classical simp only [criticalLaminarSpeed_def, hω, ↓reduceDIte]
   exact (existsUnique_criticalLaminarSpeed hω).exists.choose_spec.2
+
 /-- Uniqueness characterization of `criticalLaminarSpeed`. -/
 theorem eq_criticalLaminarSpeed_of_dispersion_eq_one {s : ℝ}
     (hs_gt : laminarSpeedThreshold (vorticityPrimitive ω) < s)
@@ -445,6 +484,7 @@ theorem eq_criticalLaminarSpeed_of_dispersion_eq_one {s : ℝ}
   (existsUnique_criticalLaminarSpeed hω).unique ⟨hs_gt, hs_eq⟩
     ⟨laminarSpeedThreshold_lt_criticalLaminarSpeed hω,
       laminarDispersionIntegral_criticalLaminarSpeed hω⟩
+
 /-- Right-hand limit $\lim_{s \to s_0(\Omega)^+} R(s) = R_0(\omega)$ in `EReal`. -/
 theorem tendsto_laminarBernoulli_nhdsGT_thresholdBernoulli :
     Tendsto (fun s ↦ (laminarBernoulli (vorticityPrimitive ω) s : EReal))
@@ -457,6 +497,7 @@ theorem tendsto_laminarBernoulli_nhdsGT_thresholdBernoulli :
       (tendsto_laminarDepth_nhdsGT_laminarThresholdDepth
         (continuousOn_vorticityPrimitive_Icc hω)))).congr fun s ↦ by
     dsimp only [Function.comp_def]; rw [← EReal.coe_add, ← laminarBernoulli_apply]
+
 private lemma laminarBernoulli_lt_thresholdBernoulli {s : ℝ}
     (hs_gt : laminarSpeedThreshold (vorticityPrimitive ω) < s)
     (hs_le : s ≤ criticalLaminarSpeed ω) :
@@ -470,6 +511,7 @@ private lemma laminarBernoulli_lt_thresholdBernoulli {s : ℝ}
     ).trans_le (ge_of_tendsto (tendsto_laminarBernoulli_nhdsGT_thresholdBernoulli hω) ?_)
   filter_upwards [Ioo_mem_nhdsGT hm.1] with x hx using EReal.coe_le_coe_iff.mpr (hanti.antitoneOn
     ⟨hx.1, hx.2.le.trans (hm.2.le.trans hs_le)⟩ ⟨hm.1, hm.2.le.trans hs_le⟩ hx.2.le)
+
 /-- Non-emptiness $R_c(\omega) < R_0(\omega)$ for continuous $\omega$ on $[0, 1]$. -/
 theorem criticalBernoulli_lt_thresholdBernoulli :
     (criticalBernoulli ω : EReal) < thresholdBernoulli ω :=
@@ -480,10 +522,12 @@ end CriticalContinuous
 @[simp, grind =] theorem criticalLaminarSpeed_zero : criticalLaminarSpeed (fun _ ↦ 0) = 1 :=
   (eq_criticalLaminarSpeed_of_dispersion_eq_one continuousOn_const
     (by simp [vorticityPrimitive_zero_eq]) (by simp [vorticityPrimitive_zero_eq])).symm
+
 /-- Irrotational critical Bernoulli constant $R_c(0) = 3 / 2$. -/
 @[simp, grind =] theorem criticalBernoulli_zero : criticalBernoulli (fun _ ↦ 0) = 3 / 2 := by
   rw [criticalBernoulli_def, criticalLaminarSpeed_zero, vorticityPrimitive_zero_eq,
     laminarBernoulli_zero zero_lt_one]; norm_num
+
 /-- Irrotational threshold Bernoulli constant $R_0(0) = \top$. -/
 @[simp, grind =] theorem thresholdBernoulli_zero : thresholdBernoulli (fun _ ↦ 0) = ⊤ := by
   simp [thresholdBernoulli_def, vorticityPrimitive_zero_eq]
@@ -503,6 +547,7 @@ theorem IsConjugateLaminarTriple.eq_of_continuousOn {Ω : ℝ → ℝ}
       ⟨hs₁, h₁.1.le⟩ ⟨hs₂, (hcrit ▸ h₂.1).le⟩ (h₁.2.2.2.2.1.trans h₂.2.2.2.2.1.symm), hcrit,
     (laminarBernoulli_strictMonoOn_Ici hΩ h₁.admissible_sCrit h₁.2.2.2.1).injOn
       h₁.2.1.le (hcrit ▸ h₂.2.1).le (h₁.2.2.2.2.2.trans h₂.2.2.2.2.2.symm)⟩
+
 /-- Sharp existence and uniqueness of conjugate laminar triples: unique iff $R_c < r < R_0$. -/
 theorem existsUnique_isConjugateLaminarTriple_iff (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) (r : ℝ) :
     (∃! t : ℝ × ℝ × ℝ, IsConjugateLaminarTriple (vorticityPrimitive ω) r t.1 t.2.1 t.2.2) ↔
@@ -536,39 +581,51 @@ theorem existsUnique_isConjugateLaminarTriple_iff (hω : ContinuousOn ω (Icc (0
        admOfGt hΩ (hs₁_gt.trans_le hm_mem.1), hsc_disp, hm_eq, hp_eq⟩
     exact ⟨(sM, criticalLaminarSpeed ω, sP), hc, fun ⟨_, _, _⟩ ht ↦
       let ⟨ha, hb, hc'⟩ := ht.eq_of_continuousOn hΩ hc; Prod.ext ha (Prod.ext hb hc')⟩
+
 /-- Canonical subcritical conjugate bottom speed $s_-(r)$ (0 when no triple exists). -/
 def subcriticalSpeed (ω : ℝ → ℝ) (r : ℝ) : ℝ := by
   classical exact if h : ∃ t : ℝ × ℝ × ℝ,
     IsConjugateLaminarTriple (vorticityPrimitive ω) r t.1 t.2.1 t.2.2 then h.choose.1 else 0
+
 lemma subcriticalSpeed_def (ω : ℝ → ℝ) (r : ℝ) : subcriticalSpeed ω r = by
   classical exact if h : ∃ t : ℝ × ℝ × ℝ,
     IsConjugateLaminarTriple (vorticityPrimitive ω) r t.1 t.2.1 t.2.2 then h.choose.1 else 0 := rfl
+
 /-- Canonical supercritical conjugate bottom speed $s_+(r)$ (0 when no triple exists). -/
 def supercriticalSpeed (ω : ℝ → ℝ) (r : ℝ) : ℝ := by
   classical exact if h : ∃ t : ℝ × ℝ × ℝ,
     IsConjugateLaminarTriple (vorticityPrimitive ω) r t.1 t.2.1 t.2.2 then h.choose.2.2 else 0
+
 lemma supercriticalSpeed_def (ω : ℝ → ℝ) (r : ℝ) : supercriticalSpeed ω r = by
   classical exact if h : ∃ t : ℝ × ℝ × ℝ,
     IsConjugateLaminarTriple (vorticityPrimitive ω) r t.1 t.2.1 t.2.2
       then h.choose.2.2 else 0 := rfl
+
 /-- Canonical supercritical conjugate depth $d_-(r) = d(s_+(r))$. -/
 def supercriticalDepth (ω : ℝ → ℝ) (r : ℝ) : ℝ :=
   laminarDepth (vorticityPrimitive ω) (supercriticalSpeed ω r)
+
 lemma supercriticalDepth_def (ω : ℝ → ℝ) (r : ℝ) :
     supercriticalDepth ω r = laminarDepth (vorticityPrimitive ω) (supercriticalSpeed ω r) := rfl
+
 /-- Canonical subcritical conjugate depth $d_+(r) = d(s_-(r))$. -/
 def subcriticalDepth (ω : ℝ → ℝ) (r : ℝ) : ℝ :=
   laminarDepth (vorticityPrimitive ω) (subcriticalSpeed ω r)
+
 lemma subcriticalDepth_def (ω : ℝ → ℝ) (r : ℝ) :
     subcriticalDepth ω r = laminarDepth (vorticityPrimitive ω) (subcriticalSpeed ω r) := rfl
+
 /-- Canonical supercritical conjugate flow-force constant $\mathcal{S}_-(r) = \sigma(s_+(r); r)$. -/
 def supercriticalFlowForce (ω : ℝ → ℝ) (r : ℝ) : ℝ :=
   laminarAuxSigma (vorticityPrimitive ω) r (supercriticalSpeed ω r)
+
 lemma supercriticalFlowForce_def (ω : ℝ → ℝ) (r : ℝ) : supercriticalFlowForce ω r =
     laminarAuxSigma (vorticityPrimitive ω) r (supercriticalSpeed ω r) := rfl
+
 /-- Canonical subcritical conjugate flow-force constant $\mathcal{S}_+(r) = \sigma(s_-(r); r)$. -/
 def subcriticalFlowForce (ω : ℝ → ℝ) (r : ℝ) : ℝ :=
   laminarAuxSigma (vorticityPrimitive ω) r (subcriticalSpeed ω r)
+
 lemma subcriticalFlowForce_def (ω : ℝ → ℝ) (r : ℝ) : subcriticalFlowForce ω r =
     laminarAuxSigma (vorticityPrimitive ω) r (subcriticalSpeed ω r) := rfl
 section CanonicalContinuous
@@ -587,6 +644,7 @@ theorem IsConjugateLaminarTriple.canonical_speeds_eq {r sMinus sCrit sPlus : ℝ
     (eq_criticalLaminarSpeed_of_dispersion_eq_one hω
       (((isAdmissibleLaminarSpeed_iff_gt_laminarSpeedThreshold hΩ sMinus).mp hc.2.2.1).trans hc.1)
       hc.2.2.2.1).symm, by simp only [supercriticalSpeed_def, hex, ↓reduceDIte]; exact hp⟩
+
 /-- Canonical triple satisfies `IsConjugateLaminarTriple` whenever $R_c < r < R_0$. -/
 theorem isConjugateLaminarTriple_canonical {r : ℝ}
     (hrc : (criticalBernoulli ω : EReal) < (r : EReal)) (hr0 : (r : EReal) < thresholdBernoulli ω) :
@@ -594,12 +652,14 @@ theorem isConjugateLaminarTriple_canonical {r : ℝ}
       (subcriticalSpeed ω r) (criticalLaminarSpeed ω) (supercriticalSpeed ω r) := by
   obtain ⟨⟨_, _, _⟩, hc, _⟩ := (existsUnique_isConjugateLaminarTriple_iff hω r).mpr ⟨hrc, hr0⟩
   obtain ⟨h1, h2, h3⟩ := hc.canonical_speeds_eq hω; rwa [h1, h2, h3]
+
 /-- Strict depth ordering $d_-(r) < d_+(r)$ between conjugate laminar depths. -/
 theorem supercriticalDepth_lt_subcriticalDepth {r : ℝ}
     (hrc : (criticalBernoulli ω : EReal) < (r : EReal)) (hr0 : (r : EReal) < thresholdBernoulli ω) :
     supercriticalDepth ω r < subcriticalDepth ω r :=
   let hc := isConjugateLaminarTriple_canonical hω hrc hr0
   laminarDepth_strictAnti (continuousOn_vorticityPrimitive_Icc hω) hc.2.2.1 (hc.1.trans hc.2.1)
+
 /-- Strict flow-force gap $\mathcal{S}_-(r) < \mathcal{S}_+(r)$ between conjugate flow forces. -/
 theorem supercriticalFlowForce_lt_subcriticalFlowForce {r : ℝ}
     (hrc : (criticalBernoulli ω : EReal) < (r : EReal)) (hr0 : (r : EReal) < thresholdBernoulli ω) :
@@ -611,6 +671,7 @@ end CanonicalContinuous
 theorem irrotationalConjugateSpeed_two : irrotationalConjugateSpeed 2 = Real.sqrt 2 - 1 := by
   rw [irrotationalConjugateSpeed_apply, show (2 : ℝ) ^ 4 + 8 * 2 = 4 ^ 2 * 2 by norm_num,
     Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num)]; ring
+
 /-- Concrete irrotational witness at $\omega \equiv 0$, $r = 5 / 2$: $(\sqrt{2} - 1, 1, 2)$. -/
 theorem isConjugateLaminarTriple_irrotational_five_halves :
     IsConjugateLaminarTriple (vorticityPrimitive (fun _ ↦ 0)) (5 / 2) (Real.sqrt 2 - 1) 1 2 := by
@@ -618,6 +679,7 @@ theorem isConjugateLaminarTriple_irrotational_five_halves :
     rw [laminarBernoulli_zero (by norm_num : (0 : ℝ) < 2)]; norm_num
   simpa only [vorticityPrimitive_zero_eq, hR2, irrotationalConjugateSpeed_two] using
     isConjugateLaminarTriple_irrotational (s := 2) (by norm_num : (1 : ℝ) < 2)
+
 /-- Canonical irrotational conjugate speeds at $r = 5 / 2$: $s_- = \sqrt{2} - 1$, $s_+ = 2$. -/
 theorem canonical_speeds_zero_five_halves : subcriticalSpeed (fun _ ↦ 0) (5 / 2) = Real.sqrt 2 - 1 ∧
     supercriticalSpeed (fun _ ↦ 0) (5 / 2) = 2 :=
@@ -630,15 +692,19 @@ variable {r sMinus sCrit sPlus : ℝ}
 /-- Auxiliary potential $\kappa(r, S, s) = 2(S - \sigma(s; r)) - (r - R(s))^2$. -/
 def laminarAuxKappa (Ω : ℝ → ℝ) (r S s : ℝ) : ℝ :=
   2 * (S - laminarAuxSigma Ω r s) - (r - laminarBernoulli Ω s) ^ 2
+
 lemma laminarAuxKappa_def (Ω : ℝ → ℝ) (r S : ℝ) : laminarAuxKappa Ω r S =
     fun s ↦ 2 * (S - laminarAuxSigma Ω r s) - (r - laminarBernoulli Ω s) ^ 2 := rfl
+
 @[simp, grind =] lemma laminarAuxKappa_apply (Ω : ℝ → ℝ) (r S s : ℝ) : laminarAuxKappa Ω r S s =
     2 * (S - laminarAuxSigma Ω r s) - (r - laminarBernoulli Ω s) ^ 2 := rfl
+
 /-- Evaluation $\kappa(r, S, s_-) = 2(S - \sigma(s_-; r))$ at the subcritical conjugate speed. -/
 theorem IsConjugateLaminarTriple.laminarAuxKappa_sMinus
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) (S : ℝ) :
     laminarAuxKappa Ω r S sMinus = 2 * (S - laminarAuxSigma Ω r sMinus) := by
   rw [laminarAuxKappa_apply, hc.2.2.2.2.1]; ring
+
 /-- Evaluation $\kappa(r, S, s_+) = 2(S - \sigma(s_+; r))$ at the supercritical conjugate speed. -/
 theorem IsConjugateLaminarTriple.laminarAuxKappa_sPlus
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) (S : ℝ) :
@@ -682,12 +748,14 @@ theorem tendsto_laminarAuxSigma_atTop (r : ℝ) : Tendsto (laminarAuxSigma Ω r)
           rw [laminarRadicand_apply]; linarith [(le_abs_self (Ω p)).trans (hM p hp)]),
         laminarDerivProfile_pos hrad, hHp_le p hp, hle, hp.2, (le_abs_self (Ω p)).trans (hM p hp),
         neg_le_of_abs_le (hM 1 (right_mem_Icc.mpr zero_le_one)), neg_abs_le r, hM_nn, abs_nonneg r]
+
 /-- Exact speed derivative $\partial_s \kappa(r, S, s) = 2 s (r - R(s))$ at admissible $s$. -/
 theorem hasDerivAt_laminarAuxKappa (r S : ℝ) {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
     HasDerivAt (laminarAuxKappa Ω r S) (2 * s * (r - laminarBernoulli Ω s)) s :=
   (((((hasDerivAt_const s S).sub (hasDerivAt_laminarAuxSigma hΩ r hs)).const_mul 2).sub
     (((hasDerivAt_const s r).sub (hasDerivAt_laminarBernoulli hΩ hs)).pow 2))).congr_deriv
       (by simp only [Pi.sub_apply]; ring)
+
 /-- Strict anti-monotonicity of $\kappa(r, S, \cdot)$ on convex admissible sets with $r < R(s)$. -/
 theorem laminarAuxKappa_strictAntiOn_of_gt_bernoulli (S : ℝ) {D : Set ℝ} (hD : Convex ℝ D)
     (hadm : ∀ s ∈ D, IsAdmissibleLaminarSpeed Ω s)
@@ -697,6 +765,7 @@ theorem laminarAuxKappa_strictAntiOn_of_gt_bernoulli (S : ℝ) {D : Set ℝ} (hD
     fun s hs ↦ by
       rw [(hasDerivAt_laminarAuxKappa hΩ r S (hadm s (interior_subset hs))).deriv]
       nlinarith [(hadm s (interior_subset hs)).pos, hbern s hs]
+
 /-- Strict monotonicity of $\kappa(r, S, \cdot)$ on convex admissible sets with $R(s) < r$. -/
 theorem laminarAuxKappa_strictMonoOn_of_bernoulli_lt (S : ℝ) {D : Set ℝ} (hD : Convex ℝ D)
     (hadm : ∀ s ∈ D, IsAdmissibleLaminarSpeed Ω s)
@@ -706,6 +775,7 @@ theorem laminarAuxKappa_strictMonoOn_of_bernoulli_lt (S : ℝ) {D : Set ℝ} (hD
     fun s hs ↦ by
       rw [(hasDerivAt_laminarAuxKappa hΩ r S (hadm s (interior_subset hs))).deriv]
       nlinarith [(hadm s (interior_subset hs)).pos, hbern s hs]
+
 /-- Coercive limit $\lim_{s \to +\infty} \kappa(r, S, s) = -\infty$. -/
 theorem tendsto_laminarAuxKappa_atTop (r S : ℝ) : Tendsto (laminarAuxKappa Ω r S) atTop atBot :=
   tendsto_atBot_mono (fun s ↦ by
@@ -713,6 +783,7 @@ theorem tendsto_laminarAuxKappa_atTop (r S : ℝ) : Tendsto (laminarAuxKappa Ω 
     (((tendsto_const_nhds (x := S)).add_atBot (tendsto_neg_atTop_atBot.comp
       (tendsto_laminarAuxSigma_atTop hΩ r))).const_mul_atBot zero_lt_two :
       Tendsto (fun s ↦ 2 * (S + -laminarAuxSigma Ω r s)) atTop atBot)
+
 /-- Strict monotonicity of $s \mapsto \sigma(s; r)$ on $(s_0(\Omega), s_-]$. -/
 theorem laminarAuxSigma_strictMonoOn_Ioc_sMinus
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -720,6 +791,7 @@ theorem laminarAuxSigma_strictMonoOn_Ioc_sMinus
   laminarAuxSigma_strictMonoOn_of_gt_bernoulli hΩ (convex_Ioc _ sMinus)
     (fun _ hs ↦ admOfGt hΩ hs.1) fun _ hs ↦ by
       rw [interior_Ioc] at hs; exact hc.bernoulli_gt_of_lt_sMinus hΩ (admOfGt hΩ hs.1) hs.2
+
 /-- Strict anti-monotonicity of $s \mapsto \sigma(s; r)$ on $[s_-, s_+]$. -/
 theorem laminarAuxSigma_strictAntiOn_Icc_conjugate
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -727,6 +799,7 @@ theorem laminarAuxSigma_strictAntiOn_Icc_conjugate
   laminarAuxSigma_strictAntiOn_of_bernoulli_lt hΩ (convex_Icc sMinus sPlus)
     (fun _ hs ↦ hc.admissible_of_ge hs.1) fun _ hs ↦ by
       rw [interior_Icc] at hs; exact hc.bernoulli_lt_of_mem_Ioo hΩ hs
+
 /-- Strict monotonicity of $s \mapsto \sigma(s; r)$ on $[s_+, +\infty)$. -/
 theorem laminarAuxSigma_strictMonoOn_Ici_sPlus
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -734,12 +807,14 @@ theorem laminarAuxSigma_strictMonoOn_Ici_sPlus
   laminarAuxSigma_strictMonoOn_of_gt_bernoulli hΩ (convex_Ici sPlus)
     (fun _ hs ↦ hc.admissible_sPlus.of_le hs) fun _ hs ↦ by
       rw [interior_Ici] at hs; exact hc.bernoulli_gt_of_sPlus_lt hΩ hs
+
 /-- Strict ordering $\kappa(r, S, s_-) < \kappa(r, S, s_+)$ for any conjugate laminar triple. -/
 theorem IsConjugateLaminarTriple.laminarAuxKappa_sMinus_lt_sPlus
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) (S : ℝ) :
     laminarAuxKappa Ω r S sMinus < laminarAuxKappa Ω r S sPlus := by
   rw [hc.laminarAuxKappa_sMinus, hc.laminarAuxKappa_sPlus]
   linarith [hc.laminarAuxSigma_sPlus_lt_sMinus hΩ]
+
 /-- Strict anti-monotonicity of $s \mapsto \kappa(r, S, s)$ on $(s_0(\Omega), s_-]$. -/
 theorem laminarAuxKappa_strictAntiOn_Ioc_sMinus (S : ℝ)
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -747,6 +822,7 @@ theorem laminarAuxKappa_strictAntiOn_Ioc_sMinus (S : ℝ)
   laminarAuxKappa_strictAntiOn_of_gt_bernoulli hΩ S (convex_Ioc _ sMinus)
     (fun _ hs ↦ admOfGt hΩ hs.1) fun _ hs ↦ by
       rw [interior_Ioc] at hs; exact hc.bernoulli_gt_of_lt_sMinus hΩ (admOfGt hΩ hs.1) hs.2
+
 /-- Strict monotonicity of $s \mapsto \kappa(r, S, s)$ on $[s_-, s_+]$. -/
 theorem laminarAuxKappa_strictMonoOn_Icc_conjugate (S : ℝ)
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -754,16 +830,19 @@ theorem laminarAuxKappa_strictMonoOn_Icc_conjugate (S : ℝ)
   laminarAuxKappa_strictMonoOn_of_bernoulli_lt hΩ S (convex_Icc sMinus sPlus)
     (fun _ hs ↦ hc.admissible_of_ge hs.1) fun _ hs ↦ by
       rw [interior_Icc] at hs; exact hc.bernoulli_lt_of_mem_Ioo hΩ hs
+
 /-- Strict monotonicity of $s \mapsto \kappa(r, S, s)$ on $[s_-, s_c]$. -/
 theorem laminarAuxKappa_strictMonoOn_Icc_sMinus_sCrit (S : ℝ)
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
     StrictMonoOn (laminarAuxKappa Ω r S) (Icc sMinus sCrit) :=
   (laminarAuxKappa_strictMonoOn_Icc_conjugate hΩ S hc).mono (Icc_subset_Icc_right hc.2.1.le)
+
 /-- Strict monotonicity of $s \mapsto \kappa(r, S, s)$ on $[s_c, s_+]$. -/
 theorem laminarAuxKappa_strictMonoOn_Icc_sCrit_sPlus (S : ℝ)
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
     StrictMonoOn (laminarAuxKappa Ω r S) (Icc sCrit sPlus) :=
   (laminarAuxKappa_strictMonoOn_Icc_conjugate hΩ S hc).mono (Icc_subset_Icc_left hc.1.le)
+
 /-- Strict anti-monotonicity of $s \mapsto \kappa(r, S, s)$ on $[s_+, +\infty)$. -/
 theorem laminarAuxKappa_strictAntiOn_Ici_sPlus (S : ℝ)
     (hc : IsConjugateLaminarTriple Ω r sMinus sCrit sPlus) :
@@ -778,16 +857,19 @@ private lemma eq_of_hasDerivAt_zero {f : ℝ → ℝ} {y : ℝ} (hy : 0 ≤ y)
     (hc : ContinuousOn f (Icc 0 y)) (hd : ∀ τ ∈ Ioo 0 y, HasDerivAt f 0 τ) : f y = f 0 := by
   have h := integral_eq_sub_of_hasDerivAt_of_le hy hc hd intervalIntegrable_const
   rw [intervalIntegral.integral_zero] at h; linarith
+
 /-- Laminar stream BVP on $[0, d]$: $d > 0$, $U \in C^2([0, d])$, $U(0) = 0$, $U(d) = 1$,
 $U'(0) = s$, $U' > 0$ and $U'' + \omega(U) = 0$ on $[0, d]$ (within-$[0, d]$ derivatives). -/
 def SatisfiesLaminarStreamBVP (ω : ℝ → ℝ) (U : ℝ → ℝ) (d s : ℝ) : Prop :=
   0 < d ∧ ContDiffOn ℝ 2 U (Icc 0 d) ∧ U 0 = 0 ∧ U d = 1 ∧ derivWithin U (Icc 0 d) 0 = s ∧
     (∀ y ∈ Icc 0 d, 0 < derivWithin U (Icc 0 d) y) ∧
     (∀ y ∈ Icc 0 d, derivWithin (derivWithin U (Icc 0 d)) (Icc 0 d) y + ω (U y) = 0)
+
 @[simp, grind =] lemma satisfiesLaminarStreamBVP_iff (ω U : ℝ → ℝ) (d s : ℝ) :
     SatisfiesLaminarStreamBVP ω U d s ↔ 0 < d ∧ ContDiffOn ℝ 2 U (Icc 0 d) ∧ U 0 = 0 ∧ U d = 1 ∧
       derivWithin U (Icc 0 d) 0 = s ∧ (∀ y ∈ Icc 0 d, 0 < derivWithin U (Icc 0 d) y) ∧
       (∀ y ∈ Icc 0 d, derivWithin (derivWithin U (Icc 0 d)) (Icc 0 d) y + ω (U y) = 0) := Iff.rfl
+
 /-- Explicit irrotational laminar stream witness $U(y) = s y$ on $[0, s^{-1}]$ for $s > 0$. -/
 theorem satisfiesLaminarStreamBVP_irrotational {s : ℝ} (hs : 0 < s) :
     SatisfiesLaminarStreamBVP (fun _ ↦ 0) (fun y ↦ s * y) s⁻¹ s := by
@@ -799,32 +881,39 @@ theorem satisfiesLaminarStreamBVP_irrotational {s : ℝ} (hs : 0 < s) :
     hder 0 (left_mem_Icc.mpr hd.le), fun y hy ↦ by rw [hder y hy]; exact hs, fun y hy ↦ by
       rw [((hasDerivWithinAt_const y (Icc 0 s⁻¹) s).congr hder (hder y hy)).derivWithin
         (huniq y hy), add_zero]⟩
+
 /-- Positive non-vacuity witness for `SatisfiesLaminarStreamBVP`. -/
 theorem exists_satisfiesLaminarStreamBVP :
     ∃ (ω U : ℝ → ℝ) (d s : ℝ), SatisfiesLaminarStreamBVP ω U d s :=
   ⟨fun _ ↦ 0, fun y ↦ 1 * y, 1⁻¹, 1, satisfiesLaminarStreamBVP_irrotational zero_lt_one⟩
+
 /-- Negative witness: `SatisfiesLaminarStreamBVP` fails whenever $d \le 0$. -/
 theorem not_satisfiesLaminarStreamBVP_of_le_zero {d s : ℝ} (hd : d ≤ 0) :
     ¬ SatisfiesLaminarStreamBVP ω U d s := fun h ↦ not_lt_of_ge hd h.1
+
 /-- Negative non-tautology witness for `SatisfiesLaminarStreamBVP`. -/
 theorem exists_not_satisfiesLaminarStreamBVP :
     ∃ (ω U : ℝ → ℝ) (d s : ℝ), ¬ SatisfiesLaminarStreamBVP ω U d s :=
   ⟨fun _ ↦ 0, fun _ ↦ 0, 0, 0, not_satisfiesLaminarStreamBVP_of_le_zero le_rfl⟩
+
 /-- Strict monotonicity of any solution $U$ of `SatisfiesLaminarStreamBVP` on $[0, d]$. -/
 theorem SatisfiesLaminarStreamBVP.strictMonoOn {d s : ℝ}
     (hU : SatisfiesLaminarStreamBVP ω U d s) : StrictMonoOn U (Icc 0 d) :=
   strictMonoOn_of_deriv_pos (convex_Icc 0 d) hU.2.1.continuousOn fun y hy ↦ by
     rw [interior_Icc] at hy; rw [← derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)]
     exact hU.2.2.2.2.2.1 y (Ioo_subset_Icc_self hy)
+
 /-- Range inclusion $U([0, d]) \subseteq [0, 1]$ for any solution of `SatisfiesLaminarStreamBVP`. -/
 theorem SatisfiesLaminarStreamBVP.mapsTo {d s : ℝ}
     (hU : SatisfiesLaminarStreamBVP ω U d s) : MapsTo U (Icc 0 d) (Icc (0 : ℝ) 1) := fun _ hy ↦
   ⟨hU.2.2.1 ▸ hU.strictMonoOn.monotoneOn (left_mem_Icc.mpr hU.1.le) hy hy.1,
    hU.2.2.2.1 ▸ hU.strictMonoOn.monotoneOn hy (right_mem_Icc.mpr hU.1.le) hy.2⟩
+
 private lemma SatisfiesLaminarStreamBVP.image_mem_Ioo {d s τ : ℝ}
     (hU : SatisfiesLaminarStreamBVP ω U d s) (hτ : τ ∈ Ioo 0 d) : U τ ∈ Ioo (0 : ℝ) 1 :=
   ⟨hU.2.2.1 ▸ hU.strictMonoOn (left_mem_Icc.mpr hU.1.le) (Ioo_subset_Icc_self hτ) hτ.1,
    hU.2.2.2.1 ▸ hU.strictMonoOn (Ioo_subset_Icc_self hτ) (right_mem_Icc.mpr hU.1.le) hτ.2⟩
+
 /-- First integral $(U'(y))^2 = s^2 - 2\Omega(U(y))$ on $[0, d]$ for continuous $\omega$. -/
 theorem sq_derivWithin_eq_laminarRadicand_of_satisfiesLaminarStreamBVP {d s : ℝ}
     (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) (hU : SatisfiesLaminarStreamBVP ω U d s)
@@ -844,6 +933,7 @@ theorem sq_derivWithin_eq_laminarRadicand_of_satisfiesLaminarStreamBVP {d s : �
       (by linear_combination 2 * derivWithin U (Icc 0 d) τ * hU.2.2.2.2.2.2 τ hτc)
   simp only [hU.2.2.1, hU.2.2.2.2.1, vorticityPrimitive_zero, mul_zero, add_zero] at hEq
   rw [laminarRadicand_apply]; linarith
+
 /-- Necessity of admissibility $s > s_0(\Omega)$ for any solution of `SatisfiesLaminarStreamBVP`. -/
 theorem isAdmissibleLaminarSpeed_of_satisfiesLaminarStreamBVP {d s : ℝ}
     (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) (hU : SatisfiesLaminarStreamBVP ω U d s) :
@@ -853,6 +943,7 @@ theorem isAdmissibleLaminarSpeed_of_satisfiesLaminarStreamBVP {d s : ℝ}
     intermediate_value_Icc hU.1.le hU.2.1.continuousOn) hp
   exact (sq_derivWithin_eq_laminarRadicand_of_satisfiesLaminarStreamBVP hω hU hy).symm ▸
     sq_pos_of_pos (hU.2.2.2.2.2.1 y hy)
+
 /-- Inverse identity $H(U(y); s) = y$ on $[0, d]$ for solutions of `SatisfiesLaminarStreamBVP`. -/
 theorem laminarHeightProfile_comp_eq_of_satisfiesLaminarStreamBVP {d s : ℝ}
     (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) (hU : SatisfiesLaminarStreamBVP ω U d s)
@@ -872,6 +963,7 @@ theorem laminarHeightProfile_comp_eq_of_satisfiesLaminarStreamBVP {d s : ℝ}
       sq_derivWithin_eq_laminarRadicand_of_satisfiesLaminarStreamBVP hω hU hτc,
       inv_mul_cancel₀ (Real.sqrt_pos.mpr (hadm.radicand_pos (hU.mapsTo hτc))).ne', sub_self]
   simp only [hU.2.2.1, laminarHeightProfile_zero, sub_zero] at hEq; linarith
+
 /-- Depth uniqueness: any solution $U$ of `SatisfiesLaminarStreamBVP ω U d s` has $d = d(s)$. -/
 theorem eq_laminarDepth_of_satisfiesLaminarStreamBVP {d s : ℝ}
     (hω : ContinuousOn ω (Icc (0 : ℝ) 1)) (hU : SatisfiesLaminarStreamBVP ω U d s) :
@@ -879,11 +971,14 @@ theorem eq_laminarDepth_of_satisfiesLaminarStreamBVP {d s : ℝ}
   simpa [hU.2.2.2.1, laminarHeightProfile_one] using
     (laminarHeightProfile_comp_eq_of_satisfiesLaminarStreamBVP hω hU
       (right_mem_Icc.mpr hU.1.le)).symm
+
 /-- Canonical stream profile $U(y; s)$, inverse of `laminarHeightProfile Ω s` on $[0, 1]$. -/
 def laminarStreamProfile (Ω : ℝ → ℝ) (s y : ℝ) : ℝ :=
   Function.invFunOn (laminarHeightProfile Ω s) (Icc (0 : ℝ) 1) y
+
 lemma laminarStreamProfile_def (Ω : ℝ → ℝ) (s : ℝ) :
     laminarStreamProfile Ω s = Function.invFunOn (laminarHeightProfile Ω s) (Icc (0 : ℝ) 1) := rfl
+
 lemma laminarStreamProfile_apply (Ω : ℝ → ℝ) (s y : ℝ) : laminarStreamProfile Ω s y =
     Function.invFunOn (laminarHeightProfile Ω s) (Icc (0 : ℝ) 1) y := rfl
 section StreamProfileContinuous
@@ -904,30 +999,36 @@ theorem bijOn_laminarHeightProfile {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s
       (right_mem_Icc.mpr zero_le_one) hp.2⟩, hmono.injOn, ?_⟩
   have hiv := intermediate_value_Icc zero_le_one (continuousOn_laminarHeightProfile hΩ hs)
   rwa [laminarHeightProfile_zero, laminarHeightProfile_one] at hiv
+
 /-- Left-inverse identity $U(H(p; s); s) = p$ for $p \in [0, 1]$. -/
 @[grind =] theorem laminarStreamProfile_comp_laminarHeightProfile {s p : ℝ}
     (hs : IsAdmissibleLaminarSpeed Ω s) (hp : p ∈ Icc (0 : ℝ) 1) :
     laminarStreamProfile Ω s (laminarHeightProfile Ω s p) = p :=
   (bijOn_laminarHeightProfile hΩ hs).injOn.leftInvOn_invFunOn hp
+
 /-- Right-inverse identity $H(U(y; s); s) = y$ for $y \in [0, d(s)]$. -/
 @[grind =] theorem laminarHeightProfile_comp_laminarStreamProfile {s y : ℝ}
     (hs : IsAdmissibleLaminarSpeed Ω s) (hy : y ∈ Icc 0 (laminarDepth Ω s)) :
     laminarHeightProfile Ω s (laminarStreamProfile Ω s y) = y :=
   Function.invFunOn_eq ((bijOn_laminarHeightProfile hΩ hs).surjOn hy)
+
 /-- Range inclusion $U([0, d(s)]; s) \subseteq [0, 1]$ of `laminarStreamProfile`. -/
 theorem mapsTo_laminarStreamProfile {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
     MapsTo (laminarStreamProfile Ω s) (Icc 0 (laminarDepth Ω s)) (Icc (0 : ℝ) 1) := fun _ hy ↦
   Function.invFunOn_mem ((bijOn_laminarHeightProfile hΩ hs).surjOn hy)
+
 /-- Bottom boundary value $U(0; s) = 0$ of `laminarStreamProfile`. -/
 @[grind =] theorem laminarStreamProfile_zero {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
     laminarStreamProfile Ω s 0 = 0 := by
   simpa [laminarHeightProfile_zero] using
     laminarStreamProfile_comp_laminarHeightProfile hΩ hs (left_mem_Icc.mpr zero_le_one)
+
 /-- Top boundary value $U(d(s); s) = 1$ of `laminarStreamProfile`. -/
 @[grind =] theorem laminarStreamProfile_laminarDepth {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
     laminarStreamProfile Ω s (laminarDepth Ω s) = 1 :=
   laminarHeightProfile_one Ω s ▸
     laminarStreamProfile_comp_laminarHeightProfile hΩ hs (right_mem_Icc.mpr zero_le_one)
+
 /-- Continuity of `laminarStreamProfile Ω s` on $[0, d(s)]$. -/
 theorem continuousOn_laminarStreamProfile {s : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s) :
     ContinuousOn (laminarStreamProfile Ω s) (Icc 0 (laminarDepth Ω s)) :=
@@ -939,6 +1040,7 @@ theorem continuousOn_laminarStreamProfile {s : ℝ} (hs : IsAdmissibleLaminarSpe
         Icc (0 : ℝ) 1 ≃ Icc 0 (laminarDepth Ω s)) from
       (continuousOn_iff_continuous_domRestrict.mp (continuousOn_laminarHeightProfile hΩ hs)
         ).subtype_mk _).continuous_symm_of_equiv_compact_to_t2
+
 /-- Within-$[0, d(s)]$ derivative $U'(y; s) = \sqrt{s^2 - 2\Omega(U(y; s))}$ on $[0, d(s)]$. -/
 theorem hasDerivWithinAt_laminarStreamProfile {s y : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s)
     (hy : y ∈ Icc 0 (laminarDepth Ω s)) :
@@ -959,6 +1061,7 @@ theorem hasDerivWithinAt_laminarStreamProfile {s y : ℝ} (hs : IsAdmissibleLami
   rw [hasDerivWithinAt_iff_tendsto_slope]; rw [laminarDerivProfile_apply, inv_inv] at hinv
   refine hinv.congr' ?_; filter_upwards [self_mem_nhdsWithin] with y' ⟨hy', _⟩
   simp only [Function.comp_def, slope_def_field, hR hy', hR hy, inv_div]
+
 /-- First integral $(U'(y; s))^2 = s^2 - 2\Omega(U(y; s))$ for `laminarStreamProfile`. -/
 theorem sq_derivWithin_laminarStreamProfile {s y : ℝ} (hs : IsAdmissibleLaminarSpeed Ω s)
     (hy : y ∈ Icc 0 (laminarDepth Ω s)) :
@@ -1001,6 +1104,7 @@ theorem satisfiesLaminarStreamBVP_laminarStreamProfile (hω : ContinuousOn ω (I
         (hder2 y hy).derivWithin (huniq y hy)⟩
   · rw [hder_eq 0 (left_mem_Icc.mpr hd_pos.le), hU0, laminarRadicand_apply]
     simp only [Ω, vorticityPrimitive_zero, mul_zero, sub_zero, Real.sqrt_sq hs.pos.le]
+
 /-- Uniqueness: any two solutions of `SatisfiesLaminarStreamBVP` agree on $[0, d(s)]$. -/
 theorem eqOn_of_satisfiesLaminarStreamBVP {U₁ U₂ : ℝ → ℝ} {d₁ d₂ s : ℝ}
     (hω : ContinuousOn ω (Icc (0 : ℝ) 1))

@@ -95,16 +95,22 @@ def oneCocycleEval {ρ : G →* (M ≃ₗ[k] M)} (c : OneCocycle ρ) (g : G) : M
 
 @[scoped simp] theorem mem_oneCocycle_iff {ρ : G →* (M ≃ₗ[k] M)} {c : G → M} :
     c ∈ OneCocycle ρ ↔ ∀ g h : G, c (g * h) = c g + ρ g (c h) := Iff.rfl
+
 @[scoped simp] theorem oneCocycleEval_mk {ρ : G →* (M ≃ₗ[k] M)} (c : G → M)
     (hc : c ∈ OneCocycle ρ) (g : G) : oneCocycleEval (⟨c, hc⟩ : OneCocycle ρ) g = c g := rfl
+
 @[scoped simp] theorem oneCocycleEval_zero {ρ : G →* (M ≃ₗ[k] M)} (g : G) :
     oneCocycleEval (0 : OneCocycle ρ) g = 0 := rfl
+
 @[scoped simp] theorem oneCocycleEval_add {ρ : G →* (M ≃ₗ[k] M)} (c₁ c₂ : OneCocycle ρ) (g : G) :
     oneCocycleEval (c₁ + c₂) g = oneCocycleEval c₁ g + oneCocycleEval c₂ g := rfl
+
 @[scoped simp] theorem oneCocycleEval_neg {ρ : G →* (M ≃ₗ[k] M)} (c : OneCocycle ρ) (g : G) :
     oneCocycleEval (-c) g = -oneCocycleEval c g := rfl
+
 @[scoped simp] theorem oneCocycleEval_sub {ρ : G →* (M ≃ₗ[k] M)} (c₁ c₂ : OneCocycle ρ) (g : G) :
     oneCocycleEval (c₁ - c₂) g = oneCocycleEval c₁ g - oneCocycleEval c₂ g := rfl
+
 @[scoped simp]
 theorem oneCocycleEval_smul {ρ : G →* (M ≃ₗ[k] M)} (a : k) (c : OneCocycle ρ) (g : G) :
     oneCocycleEval (a • c) g = a • oneCocycleEval c g := rfl
@@ -393,12 +399,15 @@ def equivariantHomEval {ρ : G →* (M ≃ₗ[k] M)} {N : Subgroup G} [N.Normal]
 @[scoped simp] theorem equivariantHomEval_mk {ρ : G →* (M ≃ₗ[k] M)} {N : Subgroup G} [N.Normal]
     (f : N → M) (hf : f ∈ EquivariantHom ρ N) (n : N) :
     equivariantHomEval (⟨f, hf⟩ : EquivariantHom ρ N) n = f n := rfl
+
 @[scoped simp]
 theorem equivariantHomEval_zero {ρ : G →* (M ≃ₗ[k] M)} {N : Subgroup G} [N.Normal] (n : N) :
     equivariantHomEval (0 : EquivariantHom ρ N) n = 0 := rfl
+
 @[scoped simp] theorem equivariantHomEval_add {ρ : G →* (M ≃ₗ[k] M)} {N : Subgroup G} [N.Normal]
     (f₁ f₂ : EquivariantHom ρ N) (n : N) :
     equivariantHomEval (f₁ + f₂) n = equivariantHomEval f₁ n + equivariantHomEval f₂ n := rfl
+
 @[scoped simp] theorem equivariantHomEval_smul {ρ : G →* (M ≃ₗ[k] M)} {N : Subgroup G} [N.Normal]
     (a : k) (f : EquivariantHom ρ N) (n : N) :
     equivariantHomEval (a • f) n = a • equivariantHomEval f n := rfl
@@ -768,6 +777,7 @@ def TracelessMatTwo (k : Type*) [CommRing k] : Submodule k (Matrix (Fin 2) (Fin 
 
 theorem mem_tracelessMatTwo_iff {k : Type*} [CommRing k] {A : Matrix (Fin 2) (Fin 2) k} :
     A ∈ TracelessMatTwo k ↔ Matrix.trace A = 0 := Iff.rfl
+
 theorem mem_tracelessMatTwo_iff_diag_add {k : Type*} [CommRing k]
     {A : Matrix (Fin 2) (Fin 2) k} : A ∈ TracelessMatTwo k ↔ A 0 0 + A 1 1 = 0 := by
   rw [mem_tracelessMatTwo_iff, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.diag_apply]
@@ -831,9 +841,11 @@ theorem adZeroTwistedActionMat_mem {k : Type*} [CommRing k]
     Matrix.trace_mul_comm (g.1 * X) (g⁻¹).1, ← Matrix.mul_assoc]
   have hinv : (g⁻¹).1 * g.1 = 1 := g.inv_val
   rw [hinv, Matrix.one_mul, mem_tracelessMatTwo_iff.mp hX, smul_zero]
+
 theorem adZeroTwistedActionMat_one {k : Type*} [CommRing k] (X : Matrix (Fin 2) (Fin 2) k) :
     adZeroTwistedActionMat (1 : Matrix.GeneralLinearGroup (Fin 2) k) X = X := by
   simp [adZeroTwistedActionMat]
+
 theorem adZeroTwistedActionMat_mul {k : Type*} [CommRing k]
     (g h : Matrix.GeneralLinearGroup (Fin 2) k) (X : Matrix (Fin 2) (Fin 2) k) :
     adZeroTwistedActionMat (g * h) X =
@@ -1077,9 +1089,11 @@ theorem coboundaryMap_trivialRep_eq_zero (G k M : Type*) [Group G] [CommRing k]
     [AddCommGroup M] [Module k M] : coboundaryMap (trivialRep G k M) = 0 := by
   ext m g
   simp [trivialRep_apply]
+
 theorem oneCoboundary_trivialRep_eq_bot (G k M : Type*) [Group G] [CommRing k]
     [AddCommGroup M] [Module k M] : OneCoboundary (trivialRep G k M) = ⊥ := by
   rw [OneCoboundary, coboundaryMap_trivialRep_eq_zero, LinearMap.range_zero]
+
 theorem zerothCohomology_trivialRep_eq_top (G k M : Type*) [Group G] [CommRing k]
     [AddCommGroup M] [Module k M] : ZerothCohomology (trivialRep G k M) = ⊤ := by
   rw [ZerothCohomology, coboundaryMap_trivialRep_eq_zero, LinearMap.ker_zero]
@@ -1215,6 +1229,7 @@ theorem p_eq_three_gl2_all_center_trivial
   exact chevalleyE_ne_zero (ZMod 3) (hbij.1 hφ0)
 
 local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨by decide⟩
+
 local instance instFactPrimeSeven : Fact (Nat.Prime 7) := ⟨by decide⟩
 
 /-- Concrete unconditional big-image witness at $p = 5$ (`\mathrm{GL}_2(\mathbb{F}_5)`):

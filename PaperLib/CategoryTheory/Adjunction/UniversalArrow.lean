@@ -180,22 +180,27 @@ variable {X : C} {U : D ⥤ C} (u : UniversalArrow X U)
 /-- Characterization of `u.desc f`: `u.desc f = g` if and only if `u.hom ≫ U.map g = f`. -/
 theorem desc_eq_iff {Z : D} (f : X ⟶ U.obj Z) (g : u.obj ⟶ Z) :
     u.desc f = g ↔ u.hom ≫ U.map g = f := ⟨fun h ↦ h ▸ u.fac f, fun h ↦ (u.uniq f g h).symm⟩
+
 /-- Every morphism `g : u.obj ⟶ Z` is recovered as `u.desc (u.hom ≫ U.map g)`. -/
 @[simp, grind =] theorem desc_comp_hom {Z : D} (g : u.obj ⟶ Z) :
     u.desc (u.hom ≫ U.map g) = g := (u.uniq (u.hom ≫ U.map g) g rfl).symm
+
 /-- The mediating morphism of `u.hom` is the identity `𝟙 u.obj`. -/
 @[simp, grind =] theorem desc_hom : u.desc u.hom = 𝟙 u.obj :=
   (u.uniq u.hom (𝟙 u.obj) (by rw [U.map_id, Category.comp_id])).symm
+
 /-- Mediating a postcomposed morphism `f ≫ U.map h` postcomposes `u.desc f` with `h`. -/
 theorem desc_postcomp {Z Z' : D} (f : X ⟶ U.obj Z) (h : Z ⟶ Z') :
     u.desc (f ≫ U.map h) = u.desc f ≫ h :=
   (u.uniq (f ≫ U.map h) (u.desc f ≫ h) (by rw [U.map_comp, fac_assoc])).symm
+
 /-- Morphisms out of `u.obj` are determined by their composites with `u.hom` under `U`. -/
 theorem hom_ext {Z : D} {g₁ g₂ : u.obj ⟶ Z} (h : u.hom ≫ U.map g₁ = u.hom ≫ U.map g₂) :
     g₁ = g₂ := by rw [u.uniq (u.hom ≫ U.map g₂) g₁ h, u.desc_comp_hom]
 
 /-- The underlying structured arrow `(u.obj, u.hom)` in `StructuredArrow X U`. -/
 @[simps! right hom] def toStructuredArrow : StructuredArrow X U := StructuredArrow.mk u.hom
+
 /-- Unfolding equation for `UniversalArrow.toStructuredArrow`. -/
 lemma toStructuredArrow_def : u.toStructuredArrow = StructuredArrow.mk u.hom := rfl
 attribute [grind =] toStructuredArrow_right toStructuredArrow_hom
@@ -204,6 +209,7 @@ attribute [grind =] toStructuredArrow_right toStructuredArrow_hom
 inverse `u.desc`. -/
 @[simps] def homEquiv (Z : D) : (u.obj ⟶ Z) ≃ (X ⟶ U.obj Z) :=
   ⟨fun g ↦ u.hom ≫ U.map g, u.desc, u.desc_comp_hom, u.fac⟩
+
 /-- Unfolding equation for `UniversalArrow.homEquiv`. -/
 lemma homEquiv_def (Z : D) :
     u.homEquiv Z = ⟨fun g ↦ u.hom ≫ U.map g, u.desc, u.desc_comp_hom, u.fac⟩ := rfl
@@ -217,6 +223,7 @@ theorem homEquiv_naturality (Z Z' : D) (g : Z ⟶ Z') (h : u.obj ⟶ Z) :
 def isUniversalToStructuredArrow : u.toStructuredArrow.IsUniversal where
   desc s := StructuredArrow.homMk (u.desc s.pt.hom) (u.fac s.pt.hom)
   uniq s m _ := StructuredArrow.hom_ext _ _ (u.uniq s.pt.hom m.right (StructuredArrow.w m))
+
 /-- Underlying morphism of `UniversalArrow.isUniversalToStructuredArrow`. -/
 @[simp, grind =] lemma isUniversalToStructuredArrow_to_right (s : StructuredArrow X U) :
     (u.isUniversalToStructuredArrow.to s).right = u.desc s.hom := rfl
@@ -235,9 +242,11 @@ attribute [grind =] ofStructuredArrowUniversal_obj ofStructuredArrowUniversal_ho
 @[simp, grind =] lemma ofStructuredArrowUniversal_desc (s : StructuredArrow X U)
     (hs : s.IsUniversal) {Z : D} (f : X ⟶ U.obj Z) :
     (ofStructuredArrowUniversal s hs).desc f = (hs.to (StructuredArrow.mk f)).right := rfl
+
 /-- Underlying structured arrow of `UniversalArrow.ofStructuredArrowUniversal`. -/
 @[simp, grind =] lemma ofStructuredArrowUniversal_toStructuredArrow (s : StructuredArrow X U)
     (hs : s.IsUniversal) : (ofStructuredArrowUniversal s hs).toStructuredArrow = s := rfl
+
 /-- Rebuilding a `UniversalArrow` from `u.toStructuredArrow` recovers `u`. -/
 @[simp, grind =] lemma ofStructuredArrowUniversal_isUniversalToStructuredArrow :
     ofStructuredArrowUniversal u.toStructuredArrow u.isUniversalToStructuredArrow = u :=
@@ -252,10 +261,12 @@ def equivStructuredArrowUniversal :
   invFun p := ofStructuredArrowUniversal p.1 p.2
   left_inv u := u.ofStructuredArrowUniversal_isUniversalToStructuredArrow
   right_inv := fun ⟨_, _⟩ ↦ Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
+
 /-- Forward map of `UniversalArrow.equivStructuredArrowUniversal`. -/
 @[simp, grind =] lemma equivStructuredArrowUniversal_apply :
     equivStructuredArrowUniversal X U u = ⟨u.toStructuredArrow, u.isUniversalToStructuredArrow⟩ :=
   rfl
+
 /-- Inverse map of `UniversalArrow.equivStructuredArrowUniversal`. -/
 @[simp, grind =] lemma equivStructuredArrowUniversal_symm_apply
     (p : Σ s : StructuredArrow X U, s.IsUniversal) :
@@ -265,9 +276,11 @@ variable (X U) in
 /-- Construct a `UniversalArrow` from a chosen initial object in `StructuredArrow X U`. -/
 @[simps! obj hom] noncomputable def ofHasInitial [HasInitial (StructuredArrow X U)] :
     UniversalArrow X U := ofStructuredArrowUniversal (⊥_ StructuredArrow X U) initialIsInitial
+
 /-- Unfolding equation for `UniversalArrow.ofHasInitial`. -/
 lemma ofHasInitial_def [HasInitial (StructuredArrow X U)] :
     ofHasInitial X U = ofStructuredArrowUniversal (⊥_ StructuredArrow X U) initialIsInitial := rfl
+
 /-- Mediating morphism of `UniversalArrow.ofHasInitial`. -/
 @[simp, grind =] lemma ofHasInitial_desc [HasInitial (StructuredArrow X U)] {Z : D}
     (f : X ⟶ U.obj Z) :
@@ -291,11 +304,14 @@ attribute [grind =] uniqueIso_hom uniqueIso_inv
 /-- The canonical isomorphism `uniqueIso u₁ u₂` intertwines `u₁.hom` and `u₂.hom`. -/
 @[reassoc] theorem hom_comp_map_uniqueIso_hom (u₁ u₂ : UniversalArrow X U) :
     u₁.hom ≫ U.map (u₁.uniqueIso u₂).hom = u₂.hom := u₁.fac u₂.hom
+
 /-- `uniqueIso` of `u` with itself is `Iso.refl u.obj`. -/
 @[simp, grind =] lemma uniqueIso_refl : u.uniqueIso u = Iso.refl u.obj := by ext; exact u.desc_hom
+
 /-- Symmetry of `UniversalArrow.uniqueIso`. -/
 @[simp, grind =] lemma uniqueIso_symm (u₁ u₂ : UniversalArrow X U) :
     (u₁.uniqueIso u₂).symm = u₂.uniqueIso u₁ := rfl
+
 /-- Transitivity of `UniversalArrow.uniqueIso`. -/
 @[simp, grind =] lemma uniqueIso_trans (u₁ u₂ u₃ : UniversalArrow X U) :
     (u₁.uniqueIso u₂) ≪≫ (u₂.uniqueIso u₃) = u₁.uniqueIso u₃ := by ext; exact u₁.hom_ext (by simp)
@@ -317,22 +333,27 @@ variable {F : C ⥤ D} {Y : D} (v : CouniversalArrow F Y)
 /-- Characterization of `v.lift f`: `v.lift f = g` if and only if `F.map g ≫ v.hom = f`. -/
 theorem lift_eq_iff {W : C} (f : F.obj W ⟶ Y) (g : W ⟶ v.obj) :
     v.lift f = g ↔ F.map g ≫ v.hom = f := ⟨fun h ↦ h ▸ v.fac f, fun h ↦ (v.uniq f g h).symm⟩
+
 /-- Every morphism `g : W ⟶ v.obj` is recovered as `v.lift (F.map g ≫ v.hom)`. -/
 @[simp, grind =] theorem lift_hom_comp {W : C} (g : W ⟶ v.obj) :
     v.lift (F.map g ≫ v.hom) = g := (v.uniq (F.map g ≫ v.hom) g rfl).symm
+
 /-- The mediating lift of `v.hom` is the identity `𝟙 v.obj`. -/
 @[simp, grind =] theorem lift_hom : v.lift v.hom = 𝟙 v.obj :=
   (v.uniq v.hom (𝟙 v.obj) (by rw [F.map_id, Category.id_comp])).symm
+
 /-- Mediating a precomposed morphism `F.map h ≫ f` precomposes `v.lift f` with `h`. -/
 theorem lift_precomp {W W' : C} (h : W' ⟶ W) (f : F.obj W ⟶ Y) :
     v.lift (F.map h ≫ f) = h ≫ v.lift f :=
   (v.uniq (F.map h ≫ f) (h ≫ v.lift f) (by rw [F.map_comp, Category.assoc, fac])).symm
+
 /-- Morphisms into `v.obj` are determined by their composites with `v.hom` under `F`. -/
 theorem hom_ext {W : C} {g₁ g₂ : W ⟶ v.obj} (h : F.map g₁ ≫ v.hom = F.map g₂ ≫ v.hom) :
     g₁ = g₂ := by rw [v.uniq (F.map g₂ ≫ v.hom) g₁ h, v.lift_hom_comp]
 
 /-- The underlying costructured arrow `(v.obj, v.hom)` in `CostructuredArrow F Y`. -/
 @[simps! left hom] def toCostructuredArrow : CostructuredArrow F Y := CostructuredArrow.mk v.hom
+
 /-- Unfolding equation for `CouniversalArrow.toCostructuredArrow`. -/
 lemma toCostructuredArrow_def : v.toCostructuredArrow = CostructuredArrow.mk v.hom := rfl
 attribute [grind =] toCostructuredArrow_left toCostructuredArrow_hom
@@ -341,6 +362,7 @@ attribute [grind =] toCostructuredArrow_left toCostructuredArrow_hom
 `g ↦ F.map g ≫ v.hom`. -/
 @[simps] def homEquiv (W : C) : (F.obj W ⟶ Y) ≃ (W ⟶ v.obj) :=
   ⟨v.lift, fun g ↦ F.map g ≫ v.hom, v.fac, v.lift_hom_comp⟩
+
 /-- Unfolding equation for `CouniversalArrow.homEquiv`. -/
 lemma homEquiv_def (W : C) :
     v.homEquiv W = ⟨v.lift, fun g ↦ F.map g ≫ v.hom, v.fac, v.lift_hom_comp⟩ := rfl
@@ -353,6 +375,7 @@ theorem homEquiv_naturality (W' W : C) (h : W' ⟶ W) (f : F.obj W ⟶ Y) :
 def isUniversalToCostructuredArrow : v.toCostructuredArrow.IsUniversal where
   lift s := CostructuredArrow.homMk (v.lift s.pt.hom) (v.fac s.pt.hom)
   uniq s m _ := CostructuredArrow.hom_ext _ _ (v.uniq s.pt.hom m.left (CostructuredArrow.w m))
+
 /-- Underlying morphism of `CouniversalArrow.isUniversalToCostructuredArrow`. -/
 @[simp, grind =] lemma isUniversalToCostructuredArrow_from_left (s : CostructuredArrow F Y) :
     (v.isUniversalToCostructuredArrow.from s).left = v.lift s.hom := rfl
@@ -371,9 +394,11 @@ attribute [grind =] ofCostructuredArrowUniversal_obj ofCostructuredArrowUniversa
 @[simp, grind =] lemma ofCostructuredArrowUniversal_lift (t : CostructuredArrow F Y)
     (ht : t.IsUniversal) {W : C} (f : F.obj W ⟶ Y) :
     (ofCostructuredArrowUniversal t ht).lift f = (ht.from (CostructuredArrow.mk f)).left := rfl
+
 /-- Underlying costructured arrow of `CouniversalArrow.ofCostructuredArrowUniversal`. -/
 @[simp, grind =] lemma ofCostructuredArrowUniversal_toCostructuredArrow (t : CostructuredArrow F Y)
     (ht : t.IsUniversal) : (ofCostructuredArrowUniversal t ht).toCostructuredArrow = t := rfl
+
 /-- Rebuilding a `CouniversalArrow` from `v.toCostructuredArrow` recovers `v`. -/
 @[simp, grind =] lemma ofCostructuredArrowUniversal_isUniversalToCostructuredArrow :
     ofCostructuredArrowUniversal v.toCostructuredArrow v.isUniversalToCostructuredArrow = v :=
@@ -388,10 +413,12 @@ def equivCostructuredArrowUniversal :
   invFun p := ofCostructuredArrowUniversal p.1 p.2
   left_inv v := v.ofCostructuredArrowUniversal_isUniversalToCostructuredArrow
   right_inv := fun ⟨_, _⟩ ↦ Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
+
 /-- Forward map of `CouniversalArrow.equivCostructuredArrowUniversal`. -/
 @[simp, grind =] lemma equivCostructuredArrowUniversal_apply :
     equivCostructuredArrowUniversal F Y v =
       ⟨v.toCostructuredArrow, v.isUniversalToCostructuredArrow⟩ := rfl
+
 /-- Inverse map of `CouniversalArrow.equivCostructuredArrowUniversal`. -/
 @[simp, grind =] lemma equivCostructuredArrowUniversal_symm_apply
     (p : Σ t : CostructuredArrow F Y, t.IsUniversal) :
@@ -402,10 +429,12 @@ variable (F Y) in
 @[simps! obj hom] noncomputable def ofHasTerminal [HasTerminal (CostructuredArrow F Y)] :
     CouniversalArrow F Y :=
   ofCostructuredArrowUniversal (⊤_ CostructuredArrow F Y) terminalIsTerminal
+
 /-- Unfolding equation for `CouniversalArrow.ofHasTerminal`. -/
 lemma ofHasTerminal_def [HasTerminal (CostructuredArrow F Y)] :
     ofHasTerminal F Y =
       ofCostructuredArrowUniversal (⊤_ CostructuredArrow F Y) terminalIsTerminal := rfl
+
 /-- Mediating lift of `CouniversalArrow.ofHasTerminal`. -/
 @[simp, grind =] lemma ofHasTerminal_lift [HasTerminal (CostructuredArrow F Y)] {W : C}
     (f : F.obj W ⟶ Y) :
@@ -431,11 +460,14 @@ attribute [grind =] uniqueIso_hom uniqueIso_inv
 /-- The canonical isomorphism `uniqueIso v₁ v₂` intertwines `v₁.hom` and `v₂.hom`. -/
 @[reassoc] theorem map_uniqueIso_hom_comp_hom (v₁ v₂ : CouniversalArrow F Y) :
     F.map (v₁.uniqueIso v₂).hom ≫ v₂.hom = v₁.hom := v₂.fac v₁.hom
+
 /-- `uniqueIso` of `v` with itself is `Iso.refl v.obj`. -/
 @[simp, grind =] lemma uniqueIso_refl : v.uniqueIso v = Iso.refl v.obj := by ext; exact v.lift_hom
+
 /-- Symmetry of `CouniversalArrow.uniqueIso`. -/
 @[simp, grind =] lemma uniqueIso_symm (v₁ v₂ : CouniversalArrow F Y) :
     (v₁.uniqueIso v₂).symm = v₂.uniqueIso v₁ := rfl
+
 /-- Transitivity of `CouniversalArrow.uniqueIso`. -/
 @[simp, grind =] lemma uniqueIso_trans (v₁ v₂ v₃ : CouniversalArrow F Y) :
     (v₁.uniqueIso v₂) ≪≫ (v₂.uniqueIso v₃) = v₁.uniqueIso v₃ := by ext; exact v₃.hom_ext (by simp)
@@ -456,6 +488,7 @@ variable {U : D ⥤ C}
 @[implicit_reducible, simps! obj] def leftAdjoint (u : ∀ X : C, UniversalArrow X U) : C ⥤ D :=
   Adjunction.leftAdjointOfEquiv (fun X Z ↦ (u X).homEquiv Z)
     (fun X Z Z' g h ↦ (u X).homEquiv_naturality Z Z' g h)
+
 /-- Unfolding equation for `UniversalArrow.leftAdjoint`. -/
 lemma leftAdjoint_def (u : ∀ X : C, UniversalArrow X U) :
     leftAdjoint u = Adjunction.leftAdjointOfEquiv (fun X Z ↦ (u X).homEquiv Z)
@@ -485,28 +518,34 @@ attribute [grind =] leftAdjointIso_hom_app leftAdjointIso_inv_app
 def adjunction (u : ∀ X : C, UniversalArrow X U) : leftAdjoint u ⊣ U :=
   Adjunction.adjunctionOfEquivLeft (fun X Z ↦ (u X).homEquiv Z)
     (fun X Z Z' g h ↦ (u X).homEquiv_naturality Z Z' g h)
+
 /-- Unfolding equation for `UniversalArrow.adjunction`. -/
 lemma adjunction_def (u : ∀ X : C, UniversalArrow X U) :
     adjunction u = Adjunction.adjunctionOfEquivLeft (fun X Z ↦ (u X).homEquiv Z)
       (fun X Z Z' g h ↦ (u X).homEquiv_naturality Z Z' g h) := rfl
+
 /-- Unit component `(adjunction u).unit.app X = (u X).hom`. -/
 @[simp, grind =] theorem adjunction_unit_app (u : ∀ X : C, UniversalArrow X U) (X : C) :
     (adjunction u).unit.app X = (u X).hom := by
   dsimp only [adjunction]; rw [Adjunction.adjunctionOfEquivLeft_unit_app]
   dsimp only [leftAdjoint, Adjunction.leftAdjointOfEquiv]
   rw [homEquiv_apply, U.map_id, Category.comp_id]
+
 /-- Counit component `(adjunction u).counit.app Z = (u (U.obj Z)).desc (𝟙 (U.obj Z))`. -/
 @[simp, grind =] theorem adjunction_counit_app (u : ∀ X : C, UniversalArrow X U) (Z : D) :
     (adjunction u).counit.app Z = (u (U.obj Z)).desc (𝟙 (U.obj Z)) := rfl
+
 /-- Hom-equivalence of `adjunction u` agrees with `(u X).homEquiv Z`. -/
 @[simp, grind =] theorem adjunction_homEquiv (u : ∀ X : C, UniversalArrow X U) (X : C) (Z : D) :
     (adjunction u).homEquiv X Z = (u X).homEquiv Z := by
   dsimp only [adjunction, leftAdjoint, Adjunction.adjunctionOfEquivLeft]
   rw [Adjunction.mkOfHomEquiv_homEquiv]
+
 /-- Forward action of `(adjunction u).homEquiv`. -/
 @[grind =] theorem adjunction_homEquiv_apply (u : ∀ X : C, UniversalArrow X U) {X : C}
     {Z : D} (g : (leftAdjoint u).obj X ⟶ Z) :
     (adjunction u).homEquiv X Z g = (u X).hom ≫ U.map g := by rw [adjunction_homEquiv]; rfl
+
 /-- Inverse action of `(adjunction u).homEquiv`. -/
 @[grind =] theorem adjunction_homEquiv_symm_apply (u : ∀ X : C, UniversalArrow X U) {X : C}
     {Z : D} (f : X ⟶ U.obj Z) :
@@ -514,12 +553,14 @@ lemma adjunction_def (u : ∀ X : C, UniversalArrow X U) :
 
 /-- The monad on `C` induced by a family `u` of universal arrows for `U`. -/
 @[simps! obj map] def monad (u : ∀ X : C, UniversalArrow X U) : Monad C := (adjunction u).toMonad
+
 /-- Unfolding equation for `UniversalArrow.monad`. -/
 lemma monad_def (u : ∀ X : C, UniversalArrow X U) : monad u = (adjunction u).toMonad := rfl
 attribute [grind =] monad_obj monad_map
 /-- Unit component of `UniversalArrow.monad`. -/
 @[simp, grind =] theorem monad_η_app (u : ∀ X : C, UniversalArrow X U) (X : C) :
     (monad u).η.app X = (u X).hom := adjunction_unit_app u X
+
 /-- Multiplication component of `UniversalArrow.monad`. -/
 @[simp, grind =] theorem monad_μ_app (u : ∀ X : C, UniversalArrow X U) (X : C) :
     (monad u).μ.app X = U.map ((u (U.obj ((u X).obj))).desc (𝟙 (U.obj ((u X).obj)))) := rfl
@@ -528,6 +569,7 @@ attribute [grind =] monad_obj monad_map
 @[simps! obj_A obj_a map_f]
 def comparison (u : ∀ X : C, UniversalArrow X U) : D ⥤ (monad u).Algebra :=
   Monad.comparison (adjunction u)
+
 /-- Unfolding equation for `UniversalArrow.comparison`. -/
 lemma comparison_def (u : ∀ X : C, UniversalArrow X U) :
     comparison u = Monad.comparison (adjunction u) := rfl
@@ -557,6 +599,7 @@ attribute [grind =] Adjunction.universalArrow_obj Adjunction.universalArrow_hom
 /-- Pointwise round-trip identity `(adjunction u).universalArrow X = u X`. -/
 @[simp, grind =] theorem adjunction_universalArrow_apply (u : ∀ X : C, UniversalArrow X U) (X : C) :
     (adjunction u).universalArrow X = u X := ext rfl (heq_of_eq (adjunction_unit_app u X))
+
 /-- Round-trip identity: extracting universal arrows from `adjunction u` recovers `u`. -/
 @[simp, grind =] theorem adjunction_universalArrow (u : ∀ X : C, UniversalArrow X U) :
     (adjunction u).universalArrow = u := funext (adjunction_universalArrow_apply u)
@@ -582,6 +625,7 @@ theorem _root_.CategoryTheory.Adjunction.universalArrow_leftAdjoint_eq {L : C �
 `leftAdjointOfStructuredArrowInitials U`. -/
 theorem leftAdjoint_ofHasInitial [∀ X : C, HasInitial (StructuredArrow X U)] :
     leftAdjoint (fun X ↦ ofHasInitial X U) = leftAdjointOfStructuredArrowInitials U := rfl
+
 /-- Compatibility isomorphism `leftAdjoint u ≅ leftAdjointOfStructuredArrowInitials U`. -/
 @[simps! hom_app inv_app]
 noncomputable def leftAdjointOfHasInitialIso (u : ∀ X : C, UniversalArrow X U)
@@ -614,9 +658,11 @@ theorem isRightAdjoint_tfae (U : D ⥤ C) :
 /-- `U` is a right adjoint iff an indexed family of universal arrows to `U` exists. -/
 theorem isRightAdjoint_iff_nonempty_family (U : D ⥤ C) :
     U.IsRightAdjoint ↔ Nonempty (∀ X : C, UniversalArrow X U) := (isRightAdjoint_tfae U).out 1 2
+
 /-- `U` is a right adjoint iff a universal arrow from `X` to `U` exists for every `X`. -/
 theorem isRightAdjoint_iff_forall_nonempty (U : D ⥤ C) :
     U.IsRightAdjoint ↔ ∀ X : C, Nonempty (UniversalArrow X U) := (isRightAdjoint_tfae U).out 1 3
+
 /-- `U` is a right adjoint iff `StructuredArrow X U` contains a universal object for every `X`. -/
 theorem isRightAdjoint_iff_forall_exists_isUniversal (U : D ⥤ C) :
     U.IsRightAdjoint ↔ ∀ X : C, ∃ s : StructuredArrow X U, Nonempty s.IsUniversal :=
@@ -632,6 +678,7 @@ variable {F : C ⥤ D}
 @[implicit_reducible, simps! obj] def rightAdjoint (v : ∀ Y : D, CouniversalArrow F Y) : D ⥤ C :=
   Adjunction.rightAdjointOfEquiv (fun W Y ↦ (v Y).homEquiv W)
     (fun W' W Y h f ↦ (v Y).homEquiv_naturality W' W h f)
+
 /-- Unfolding equation for `CouniversalArrow.rightAdjoint`. -/
 lemma rightAdjoint_def (v : ∀ Y : D, CouniversalArrow F Y) :
     rightAdjoint v = Adjunction.rightAdjointOfEquiv (fun W Y ↦ (v Y).homEquiv W)
@@ -662,28 +709,34 @@ attribute [grind =] rightAdjointIso_hom_app rightAdjointIso_inv_app
 def adjunction (v : ∀ Y : D, CouniversalArrow F Y) : F ⊣ rightAdjoint v :=
   Adjunction.adjunctionOfEquivRight (fun W Y ↦ (v Y).homEquiv W)
     (fun W' W Y h f ↦ (v Y).homEquiv_naturality W' W h f)
+
 /-- Unfolding equation for `CouniversalArrow.adjunction`. -/
 lemma adjunction_def (v : ∀ Y : D, CouniversalArrow F Y) :
     adjunction v = Adjunction.adjunctionOfEquivRight (fun W Y ↦ (v Y).homEquiv W)
       (fun W' W Y h f ↦ (v Y).homEquiv_naturality W' W h f) := rfl
+
 /-- Unit component `(adjunction v).unit.app W = (v (F.obj W)).lift (𝟙 (F.obj W))`. -/
 @[simp, grind =] theorem adjunction_unit_app (v : ∀ Y : D, CouniversalArrow F Y) (W : C) :
     (adjunction v).unit.app W = (v (F.obj W)).lift (𝟙 (F.obj W)) := rfl
+
 /-- Counit component `(adjunction v).counit.app Y = (v Y).hom`. -/
 @[simp, grind =] theorem adjunction_counit_app (v : ∀ Y : D, CouniversalArrow F Y) (Y : D) :
     (adjunction v).counit.app Y = (v Y).hom := by
   dsimp only [adjunction]; rw [Adjunction.adjunctionOfEquivRight_counit_app]
   dsimp only [rightAdjoint, Adjunction.rightAdjointOfEquiv]
   rw [homEquiv_symm_apply, F.map_id, Category.id_comp]
+
 /-- Hom-equivalence of `adjunction v` agrees with `(v Y).homEquiv W`. -/
 @[simp, grind =] theorem adjunction_homEquiv (v : ∀ Y : D, CouniversalArrow F Y) (W : C) (Y : D) :
     (adjunction v).homEquiv W Y = (v Y).homEquiv W := by
   dsimp only [adjunction, rightAdjoint, Adjunction.adjunctionOfEquivRight]
   rw [Adjunction.mkOfHomEquiv_homEquiv]
+
 /-- Forward action of `(adjunction v).homEquiv`. -/
 @[grind =] theorem adjunction_homEquiv_apply (v : ∀ Y : D, CouniversalArrow F Y) {W : C}
     {Y : D} (f : F.obj W ⟶ Y) :
     (adjunction v).homEquiv W Y f = (v Y).lift f := by rw [adjunction_homEquiv]; rfl
+
 /-- Inverse action of `(adjunction v).homEquiv`. -/
 @[grind =] theorem adjunction_homEquiv_symm_apply (v : ∀ Y : D, CouniversalArrow F Y) {W : C}
     {Y : D} (g : W ⟶ (rightAdjoint v).obj Y) :
@@ -692,12 +745,14 @@ lemma adjunction_def (v : ∀ Y : D, CouniversalArrow F Y) :
 /-- The comonad on `D` induced by a family `v` of couniversal arrows for `F`. -/
 @[simps! obj map]
 def comonad (v : ∀ Y : D, CouniversalArrow F Y) : Comonad D := (adjunction v).toComonad
+
 /-- Unfolding equation for `CouniversalArrow.comonad`. -/
 lemma comonad_def (v : ∀ Y : D, CouniversalArrow F Y) : comonad v = (adjunction v).toComonad := rfl
 attribute [grind =] comonad_obj comonad_map
 /-- Counit component of `CouniversalArrow.comonad`. -/
 @[simp, grind =] theorem comonad_ε_app (v : ∀ Y : D, CouniversalArrow F Y) (Y : D) :
     (comonad v).ε.app Y = (v Y).hom := adjunction_counit_app v Y
+
 /-- Comultiplication component of `CouniversalArrow.comonad`. -/
 @[simp, grind =] theorem comonad_δ_app (v : ∀ Y : D, CouniversalArrow F Y) (Y : D) :
     (comonad v).δ.app Y = F.map ((v (F.obj ((v Y).obj))).lift (𝟙 (F.obj ((v Y).obj)))) := rfl
@@ -724,6 +779,7 @@ attribute [grind =] Adjunction.couniversalArrow_obj Adjunction.couniversalArrow_
 @[simp, grind =] theorem adjunction_couniversalArrow_apply (v : ∀ Y : D, CouniversalArrow F Y)
     (Y : D) : (adjunction v).couniversalArrow Y = v Y :=
   ext rfl (heq_of_eq (adjunction_counit_app v Y))
+
 /-- Round-trip identity: extracting couniversal arrows from `adjunction v` recovers `v`. -/
 @[simp, grind =] theorem adjunction_couniversalArrow (v : ∀ Y : D, CouniversalArrow F Y) :
     (adjunction v).couniversalArrow = v := funext (adjunction_couniversalArrow_apply v)
@@ -750,6 +806,7 @@ theorem _root_.CategoryTheory.Adjunction.couniversalArrow_rightAdjoint_eq {R : D
 `rightAdjointOfCostructuredArrowTerminals F`. -/
 theorem rightAdjoint_ofHasTerminal [∀ Y : D, HasTerminal (CostructuredArrow F Y)] :
     rightAdjoint (fun Y ↦ ofHasTerminal F Y) = rightAdjointOfCostructuredArrowTerminals F := rfl
+
 /-- Compatibility isomorphism `rightAdjoint v ≅ rightAdjointOfCostructuredArrowTerminals F`. -/
 @[simps! hom_app inv_app]
 noncomputable def rightAdjointOfHasTerminalIso (v : ∀ Y : D, CouniversalArrow F Y)
@@ -782,9 +839,11 @@ theorem isLeftAdjoint_tfae (F : C ⥤ D) :
 /-- `F` is a left adjoint iff an indexed family of couniversal arrows from `F` exists. -/
 theorem isLeftAdjoint_iff_nonempty_family (F : C ⥤ D) :
     F.IsLeftAdjoint ↔ Nonempty (∀ Y : D, CouniversalArrow F Y) := (isLeftAdjoint_tfae F).out 1 2
+
 /-- `F` is a left adjoint iff a couniversal arrow from `F` to `Y` exists for every `Y`. -/
 theorem isLeftAdjoint_iff_forall_nonempty (F : C ⥤ D) :
     F.IsLeftAdjoint ↔ ∀ Y : D, Nonempty (CouniversalArrow F Y) := (isLeftAdjoint_tfae F).out 1 3
+
 /-- `F` is a left adjoint iff `CostructuredArrow F Y` contains a universal object for every `Y`. -/
 theorem isLeftAdjoint_iff_forall_exists_isUniversal (F : C ⥤ D) :
     F.IsLeftAdjoint ↔ ∀ Y : D, ∃ t : CostructuredArrow F Y, Nonempty t.IsUniversal :=
@@ -806,12 +865,15 @@ universe u
 `(Option X, none)` and canonical inclusion `Option.some`. -/
 def freeUniversalArrow (X : Type u) : UniversalArrow X (forget Pointed.{u}) :=
   typeToPointedForgetAdjunction.{u}.universalArrow X
+
 /-- Unfolding equation for `Pointed.freeUniversalArrow`. -/
 lemma freeUniversalArrow_def (X : Type u) :
     freeUniversalArrow.{u} X = typeToPointedForgetAdjunction.{u}.universalArrow X := rfl
+
 /-- Representing object `(Option X, none)` of `Pointed.freeUniversalArrow X`. -/
 @[simp, grind =] theorem freeUniversalArrow_obj (X : Type u) :
     (freeUniversalArrow.{u} X).obj = Pointed.of (none : Option X) := rfl
+
 /-- Universal morphism `↾Option.some` of `Pointed.freeUniversalArrow X`. -/
 @[simp, grind =] theorem freeUniversalArrow_hom (X : Type u) :
     (freeUniversalArrow.{u} X).hom = ↾Option.some := by ext x; rfl
@@ -821,11 +883,13 @@ theorem freeUniversalArrow_desc {X : Type u} {Y : Pointed.{u}}
     (f : X ⟶ (forget Pointed.{u}).obj Y) :
     (freeUniversalArrow.{u} X).desc f = { toFun := fun o ↦ o.elim Y.point f, map_point := rfl } :=
   ((freeUniversalArrow.{u} X).uniq f _ (by ext x; rfl)).symm
+
 /-- `(freeUniversalArrow X).desc f` sends `none` to the basepoint `Y.point`. -/
 @[simp, grind =] theorem freeUniversalArrow_desc_none {X : Type u} {Y : Pointed.{u}}
     (f : X ⟶ (forget Pointed.{u}).obj Y) :
     ((freeUniversalArrow.{u} X).desc f).toFun none = Y.point :=
   ((freeUniversalArrow.{u} X).desc f).map_point
+
 /-- `(freeUniversalArrow X).desc f` sends `some x` to `f x`. -/
 @[simp, grind =] theorem freeUniversalArrow_desc_some {X : Type u} {Y : Pointed.{u}}
     (f : X ⟶ (forget Pointed.{u}).obj Y) (x : X) :
@@ -842,6 +906,7 @@ theorem freeUniversalArrow_desc {X : Type u} {Y : Pointed.{u}}
 def isUniversalFreeUniversalArrowNat :
     (freeUniversalArrow.{0} ℕ).toStructuredArrow.IsUniversal :=
   (freeUniversalArrow.{0} ℕ).isUniversalToStructuredArrow
+
 /-- Nonemptiness of universality for `(freeUniversalArrow ℕ).toStructuredArrow`. -/
 theorem isUniversal_freeUniversalArrow_nat :
     Nonempty (freeUniversalArrow.{0} ℕ).toStructuredArrow.IsUniversal :=
@@ -861,6 +926,7 @@ every element of `X` to `none`. -/
 @[simps! right hom]
 def constBasepointStructuredArrow (X : Type u) : StructuredArrow X (forget Pointed.{u}) :=
   StructuredArrow.mk (Y := Pointed.of (none : Option X)) (↾fun _ : X ↦ (none : Option X))
+
 /-- Unfolding equation for `Pointed.constBasepointStructuredArrow`. -/
 lemma constBasepointStructuredArrow_def (X : Type u) :
     constBasepointStructuredArrow.{u} X =
@@ -891,12 +957,15 @@ theorem isEmpty_isUniversal_constBasepointStructuredArrow_nat :
 set `Y` and evaluation morphism `Option.elim · Y.point id`. -/
 def forgetCouniversalArrow (Y : Pointed.{u}) : CouniversalArrow typeToPointed.{u} Y :=
   typeToPointedForgetAdjunction.{u}.couniversalArrow Y
+
 /-- Unfolding equation for `Pointed.forgetCouniversalArrow`. -/
 lemma forgetCouniversalArrow_def (Y : Pointed.{u}) :
     forgetCouniversalArrow.{u} Y = typeToPointedForgetAdjunction.{u}.couniversalArrow Y := rfl
+
 /-- Representing object `Y` of `Pointed.forgetCouniversalArrow Y`. -/
 @[simp, grind =] theorem forgetCouniversalArrow_obj (Y : Pointed.{u}) :
     (forgetCouniversalArrow.{u} Y).obj = Y := rfl
+
 /-- Couniversal morphism `o ↦ o.elim Y.point id` of `Pointed.forgetCouniversalArrow Y`. -/
 @[simp, grind =] theorem forgetCouniversalArrow_hom (Y : Pointed.{u}) :
     (forgetCouniversalArrow.{u} Y).hom =
@@ -908,6 +977,7 @@ lemma forgetCouniversalArrow_def (Y : Pointed.{u}) :
 def isUniversalForgetCouniversalArrowOptionNat :
     (forgetCouniversalArrow.{0} (Pointed.of (none : Option ℕ))).toCostructuredArrow.IsUniversal :=
   (forgetCouniversalArrow.{0} (Pointed.of (none : Option ℕ))).isUniversalToCostructuredArrow
+
 /-- Nonemptiness of universality for
 `(forgetCouniversalArrow (Pointed.of (none : Option ℕ))).toCostructuredArrow`. -/
 theorem isUniversal_forgetCouniversalArrow_option_nat :
@@ -921,6 +991,7 @@ theorem isUniversal_forgetCouniversalArrow_option_nat :
 def constBasepointCostructuredArrow (Y : Pointed.{u}) : CostructuredArrow typeToPointed.{u} Y :=
   CostructuredArrow.mk (Y := (Y : Type u))
     ({ toFun := fun _ ↦ Y.point, map_point := rfl } : typeToPointed.{u}.obj Y ⟶ Y)
+
 /-- Unfolding equation for `Pointed.constBasepointCostructuredArrow`. -/
 lemma constBasepointCostructuredArrow_def (Y : Pointed.{u}) :
     constBasepointCostructuredArrow.{u} Y =

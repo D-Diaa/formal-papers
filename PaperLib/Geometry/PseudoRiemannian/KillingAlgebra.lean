@@ -276,12 +276,16 @@ instance instModule : Module ℝ (KillingAlgebra g) where
     exact zero_smul _ _
 
 @[simp] theorem coe_zero : ((0 : KillingAlgebra g).toSection) = 0 := rfl
+
 @[simp] theorem coe_add (V W : KillingAlgebra g) :
     (V + W).toSection = V.toSection + W.toSection := rfl
+
 @[simp] theorem coe_neg (V : KillingAlgebra g) :
     (-V).toSection = -V.toSection := rfl
+
 @[simp] theorem coe_sub (V W : KillingAlgebra g) :
     (V - W).toSection = V.toSection - W.toSection := rfl
+
 @[simp] theorem coe_smul (c : ℝ) (V : KillingAlgebra g) :
     (c • V).toSection = c • V.toSection := rfl
 

@@ -64,6 +64,7 @@ def IsSlotScheduleFeasible (m : ℕ) {n : ℕ} (a x : Fin n → ℕ) : Prop :=
 
 lemma isSlotScheduleFeasible_def (m : ℕ) {n : ℕ} (a x : Fin n → ℕ) :
     IsSlotScheduleFeasible m a x ↔ (∀ p, a p ≤ x p ∧ x p < m) ∧ StrictMono x := Iff.rfl
+
 @[simp, grind =] lemma isSlotScheduleFeasible_iff (m : ℕ) {n : ℕ} (a x : Fin n → ℕ) :
     IsSlotScheduleFeasible m a x ↔ (∀ p, a p ≤ x p ∧ x p < m) ∧ StrictMono x := Iff.rfl
 
@@ -112,15 +113,19 @@ def slotTime (τ : ℝ) {n : ℕ} (x : Fin n → ℕ) (p : Fin n) : ℝ := τ * 
 
 lemma slotTime_def (τ : ℝ) {n : ℕ} (x : Fin n → ℕ) (p : Fin n) :
     slotTime τ x p = τ * (x p : ℝ) := rfl
+
 @[simp, grind =] lemma slotTime_apply (τ : ℝ) {n : ℕ} (x : Fin n → ℕ) (p : Fin n) :
     slotTime τ x p = τ * (x p : ℝ) := rfl
+
 /-- Scheduled slot times are nonnegative when `0 ≤ τ`. -/
 theorem slotTime_nonneg {τ : ℝ} (hτ : 0 ≤ τ) {n : ℕ} (x : Fin n → ℕ) (p : Fin n) :
     0 ≤ slotTime τ x p := mul_nonneg hτ (Nat.cast_nonneg (x p))
+
 /-- Scheduled slot times are monotone in job index when `0 ≤ τ` and `x` is monotone. -/
 theorem slotTime_mono {τ : ℝ} (hτ : 0 ≤ τ) {n : ℕ} {x : Fin n → ℕ} (hx : Monotone x) :
     Monotone (slotTime τ x) := fun _ _ hpq ↦
   mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (hx hpq)) hτ
+
 /-- Scheduled slot times are strictly increasing when `0 < τ` and `x` is strictly increasing. -/
 theorem slotTime_strictMono {τ : ℝ} (hτ : 0 < τ) {n : ℕ} {x : Fin n → ℕ} (hx : StrictMono x) :
     StrictMono (slotTime τ x) := fun _ _ hpq ↦
@@ -152,10 +157,12 @@ lemma seqStartTime_def (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : F
           max (slotTime τ x ⟨k + 1, hk⟩)
             (seqStartTime τ x d ⟨k, Nat.lt_of_succ_lt hk⟩ + d ⟨k, Nat.lt_of_succ_lt hk⟩) := by
   cases p with | mk k hk => cases k <;> simp [seqStartTime]
+
 @[simp, grind =] lemma seqStartTime_zero [NeZero n] (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqStartTime τ x d 0 = slotTime τ x 0 := by
   have h0 : (0 : Fin n) = ⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩ := rfl
   rw [h0, seqStartTime]
+
 @[simp, grind =] lemma seqStartTime_succ (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ)
     (k : ℕ) (hk : k + 1 < n) :
     seqStartTime τ x d ⟨k + 1, hk⟩ =
@@ -209,6 +216,7 @@ def seqWaitTime (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fin n) :
 
 lemma seqWaitTime_def (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fin n) :
     seqWaitTime τ x d p = seqStartTime τ x d p - slotTime τ x p := rfl
+
 @[simp, grind =] lemma seqWaitTime_apply (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fin n) :
     seqWaitTime τ x d p = seqStartTime τ x d p - slotTime τ x p := rfl
 
@@ -236,10 +244,12 @@ lemma seqIdleTime_def (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fi
           seqStartTime τ x d ⟨k + 1, hk⟩ -
             (seqStartTime τ x d ⟨k, Nat.lt_of_succ_lt hk⟩ + d ⟨k, Nat.lt_of_succ_lt hk⟩) := by
   cases p with | mk k hk => cases k <;> rfl
+
 @[simp, grind =] lemma seqIdleTime_zero [NeZero n] (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqIdleTime τ x d 0 = slotTime τ x 0 := by
   have h0 : (0 : Fin n) = ⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩ := rfl
   rw [h0, seqIdleTime]
+
 @[simp, grind =] lemma seqIdleTime_succ (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ)
     (k : ℕ) (hk : k + 1 < n) :
     seqIdleTime τ x d ⟨k + 1, hk⟩ =
@@ -274,6 +284,7 @@ def seqCompletionTime (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fi
 
 lemma seqCompletionTime_def (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fin n) :
     seqCompletionTime τ x d p = seqStartTime τ x d p + d p := rfl
+
 @[simp, grind =] lemma seqCompletionTime_apply (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) (p : Fin n) :
     seqCompletionTime τ x d p = seqStartTime τ x d p + d p := rfl
 
@@ -289,6 +300,7 @@ def seqMakespan [NeZero n] (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) : 
 
 lemma seqMakespan_def [NeZero n] (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqMakespan τ x d = seqCompletionTime τ x d ⊤ := rfl
+
 @[simp, grind =] lemma seqMakespan_eq [NeZero n] (τ : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqMakespan τ x d = seqStartTime τ x d ⊤ + d ⊤ := rfl
 
@@ -302,12 +314,14 @@ def seqOvertime [NeZero n] (τ H : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) 
 
 lemma seqOvertime_def [NeZero n] (τ H : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqOvertime τ H x d = max 0 (seqMakespan τ x d - H) := rfl
+
 @[simp, grind =] lemma seqOvertime_eq [NeZero n] (τ H : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqOvertime τ H x d = max 0 (seqMakespan τ x d - H) := rfl
 
 /-- Overtime is always nonnegative. -/
 theorem seqOvertime_nonneg [NeZero n] (τ H : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     0 ≤ seqOvertime τ H x d := le_max_left 0 _
+
 /-- Excess makespan `seqMakespan τ x d - H` is bounded above by overtime. -/
 theorem sub_le_seqOvertime [NeZero n] (τ H : ℝ) (x : Fin n → ℕ) (d : Fin n → ℝ) :
     seqMakespan τ x d - H ≤ seqOvertime τ H x d := le_max_right 0 _
@@ -416,6 +430,7 @@ lemma isSlotScheduleLP_def (τ : ℝ) (d : Fin n → ℝ) (H : ℝ) (x : Fin n �
         (∀ (k : ℕ) (hk : k + 1 < n),
           b ⟨k, Nat.lt_of_succ_lt hk⟩ + d ⟨k, Nat.lt_of_succ_lt hk⟩ ≤ b ⟨k + 1, hk⟩) ∧
         b ⊤ + d ⊤ - H ≤ O ∧ 0 ≤ O := Iff.rfl
+
 @[simp, grind =] lemma isSlotScheduleLP_iff (τ : ℝ) (d : Fin n → ℝ) (H : ℝ) (x : Fin n → ℕ)
     (b : Fin n → ℝ) (O : ℝ) :
     IsSlotScheduleLP τ d H x b O ↔
@@ -480,6 +495,7 @@ lemma seqWeightedObj_def (τ H : ℝ) (d : Fin n → ℝ) (ν w : Fin 3 → ℝ)
       w 0 * ((∑ p, seqWaitTime τ x d p) / ν 0) +
         w 1 * ((∑ p, seqIdleTime τ x d p) / ν 1) +
         w 2 * (seqOvertime τ H x d / ν 2) := rfl
+
 @[simp, grind =] lemma seqWeightedObj_apply (τ H : ℝ) (d : Fin n → ℝ) (ν w : Fin 3 → ℝ)
     (x : Fin n → ℕ) :
     seqWeightedObj τ H d ν w x =
@@ -500,6 +516,7 @@ lemma seqLPWeightedObj_def (τ : ℝ) (d : Fin n → ℝ) (ν w : Fin 3 → ℝ)
       w 0 * ((∑ p, (b p - slotTime τ x p)) / ν 0) +
         w 1 * ((b ⊤ - ∑ p ∈ Finset.univ.erase ⊤, d p) / ν 1) +
         w 2 * (O / ν 2) := rfl
+
 @[simp, grind =] lemma seqLPWeightedObj_apply (τ : ℝ) (d : Fin n → ℝ) (ν w : Fin 3 → ℝ)
     (x : Fin n → ℕ) (b : Fin n → ℝ) (O : ℝ) :
     seqLPWeightedObj τ d ν w x b O =
@@ -589,6 +606,7 @@ noncomputable def seqWorstCaseObj (τ H : ℝ) (d : Fin n → ℝ) (ν : Fin 3 �
 lemma seqWorstCaseObj_def (τ H : ℝ) (d : Fin n → ℝ) (ν : Fin 3 → ℝ) (𝒱 : Set (Fin 3 → ℝ))
     (x : Fin n → ℕ) :
     seqWorstCaseObj τ H d ν 𝒱 x = sSup ((fun w ↦ seqWeightedObj τ H d ν w x) '' 𝒱) := rfl
+
 @[simp, grind =] lemma seqWorstCaseObj_apply (τ H : ℝ) (d : Fin n → ℝ) (ν : Fin 3 → ℝ)
     (𝒱 : Set (Fin 3 → ℝ)) (x : Fin n → ℕ) :
     seqWorstCaseObj τ H d ν 𝒱 x = sSup ((fun w ↦ seqWeightedObj τ H d ν w x) '' 𝒱) := rfl
@@ -622,6 +640,7 @@ lemma isSlotScheduleRobustEpigraph_def (τ H : ℝ) (d : Fin n → ℝ) (ν : Fi
     (𝒱 : Set (Fin 3 → ℝ)) (x : Fin n → ℕ) (b : Fin n → ℝ) (O ζ : ℝ) :
     IsSlotScheduleRobustEpigraph τ H d ν 𝒱 x b O ζ ↔
       IsSlotScheduleLP τ d H x b O ∧ ∀ w ∈ 𝒱, seqLPWeightedObj τ d ν w x b O ≤ ζ := Iff.rfl
+
 @[simp, grind =] lemma isSlotScheduleRobustEpigraph_iff (τ H : ℝ) (d : Fin n → ℝ) (ν : Fin 3 → ℝ)
     (𝒱 : Set (Fin 3 → ℝ)) (x : Fin n → ℕ) (b : Fin n → ℝ) (O ζ : ℝ) :
     IsSlotScheduleRobustEpigraph τ H d ν 𝒱 x b O ζ ↔
@@ -736,6 +755,7 @@ end MILPEquivalence
 section Witnesses
 
 private def witnessX : Fin 2 → ℕ := fun p ↦ if p = 0 then 1 else 2
+
 private def witnessD : Fin 2 → ℝ := fun p ↦ if p = 0 then 3 else 2
 
 private lemma witness_fin2_eval :

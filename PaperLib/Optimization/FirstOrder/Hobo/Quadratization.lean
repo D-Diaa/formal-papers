@@ -53,8 +53,10 @@ variable {V R : Type*}
 /-- Algebraic QUBO polynomial `(∑ u, ∑ v, A u v * x u * x v) + (∑ v, b v * x v) + c₀` on `V → R`. -/
 def quboPoly [Fintype V] [CommRing R] (A : Matrix V V R) (b : V → R) (c₀ : R) (x : V → R) : R :=
   (∑ u, ∑ v, A u v * x u * x v) + (∑ v, b v * x v) + c₀
+
 lemma quboPoly_def [Fintype V] [CommRing R] (A : Matrix V V R) (b : V → R) (c₀ : R) (x : V → R) :
     quboPoly A b c₀ x = (∑ u, ∑ v, A u v * x u * x v) + (∑ v, b v * x v) + c₀ := rfl
+
 @[simp, grind =] lemma quboPoly_apply [Fintype V] [CommRing R] (A : Matrix V V R) (b : V → R)
     (c₀ : R) (x : V → R) :
     quboPoly A b c₀ x = (∑ u, ∑ v, A u v * x u * x v) + (∑ v, b v * x v) + c₀ := rfl
@@ -62,6 +64,7 @@ lemma quboPoly_def [Fintype V] [CommRing R] (A : Matrix V V R) (b : V → R) (c�
 /-- Evaluating `quboPoly A b c₀` at `0` recovers its constant offset `c₀`. -/
 theorem quboPoly_zero [Fintype V] [CommRing R] (A : Matrix V V R) (b : V → R) (c₀ : R) :
     quboPoly A b c₀ 0 = c₀ := by simp
+
 /-- Over `ℝ`, `quboPoly` agrees identically with `Optimization.Qubo.quboObj`. -/
 theorem quboPoly_eq_quboObj [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (x : V → ℝ) :
     quboPoly A b c₀ x = quboObj A b c₀ x := (quboObj_eq_sum A b c₀ x).symm
@@ -73,13 +76,16 @@ noncomputable def quboToPseudoBoolean [CommRing R] (A : Matrix V V R) (b : V →
   classical
   exact if S.card = 0 then c₀ else if S.card = 1 then ∑ v ∈ S, (b v + A v v)
     else if S.card = 2 then ∑ p ∈ (S ×ˢ S).filter (fun p ↦ p.1 ≠ p.2), A p.1 p.2 else 0
+
 lemma quboToPseudoBoolean_def [DecidableEq V] [CommRing R] (A : Matrix V V R) (b : V → R) (c₀ : R)
     (S : Finset V) : quboToPseudoBoolean A b c₀ S =
       if S.card = 0 then c₀ else if S.card = 1 then ∑ v ∈ S, (b v + A v v)
       else if S.card = 2 then ∑ p ∈ (S ×ˢ S).filter (fun p ↦ p.1 ≠ p.2), A p.1 p.2 else 0 := by
   unfold quboToPseudoBoolean; congr!
+
 @[simp, grind =] lemma quboToPseudoBoolean_empty [CommRing R] (A : Matrix V V R) (b : V → R)
     (c₀ : R) : quboToPseudoBoolean A b c₀ ∅ = c₀ := by classical rw [quboToPseudoBoolean_def]; simp
+
 @[simp, grind =] lemma quboToPseudoBoolean_singleton [CommRing R] (A : Matrix V V R) (b : V → R)
     (c₀ : R) (v : V) : quboToPseudoBoolean A b c₀ {v} = b v + A v v := by
   classical rw [quboToPseudoBoolean_def]; simp
@@ -123,6 +129,7 @@ private lemma mem_pair_ne_iff [DecidableEq V] {u v a d : V} (huv : u ≠ v) :
 theorem isOrderBounded_two_quboToPseudoBoolean [CommRing R] (A : Matrix V V R) (b : V → R)
     (c₀ : R) : IsOrderBounded 2 (quboToPseudoBoolean A b c₀) :=
   (isOrderBounded_iff _ _).mpr fun _ hS ↦ quboToPseudoBoolean_of_two_lt_card A b c₀ hS
+
 /-- The multilinear degree of `quboToPseudoBoolean A b c₀` is at most `2`. -/
 theorem pseudoBooleanDeg_quboToPseudoBoolean_le_two [Fintype V] [CommRing R] (A : Matrix V V R)
     (b : V → R) (c₀ : R) : pseudoBooleanDeg (quboToPseudoBoolean A b c₀) ≤ 2 :=
@@ -219,11 +226,14 @@ variable {V R : Type*}
 /-- Zero-extends `q : QuadIndex V → R` to `Finset V → R` by `0` above cardinality `2`. -/
 def quadIndexExtend [Zero R] (q : QuadIndex V → R) (S : Finset V) : R :=
   if h : S.card ≤ 2 then q ⟨S, h⟩ else 0
+
 lemma quadIndexExtend_def [Zero R] (q : QuadIndex V → R) (S : Finset V) :
     quadIndexExtend q S = if h : S.card ≤ 2 then q ⟨S, h⟩ else 0 := rfl
+
 @[simp, grind =] lemma quadIndexExtend_of_card_le_two [Zero R] (q : QuadIndex V → R)
     {S : Finset V} (hS : S.card ≤ 2) : quadIndexExtend q S = q ⟨S, hS⟩ := by
   simp [quadIndexExtend_def, hS]
+
 @[simp, grind =] lemma quadIndexExtend_of_two_lt_card [Zero R] (q : QuadIndex V → R)
     {S : Finset V} (hS : 2 < S.card) : quadIndexExtend q S = 0 := by
   simp [quadIndexExtend_def, not_le_of_gt hS]
@@ -232,10 +242,12 @@ lemma quadIndexExtend_def [Zero R] (q : QuadIndex V → R) (S : Finset V) :
 theorem isOrderBounded_two_quadIndexExtend [Zero R] (q : QuadIndex V → R) :
     IsOrderBounded 2 (quadIndexExtend q) :=
   (isOrderBounded_iff _ _).mpr fun _ hS ↦ quadIndexExtend_of_two_lt_card q hS
+
 /-- Every zero-extended quadratic form `quadIndexExtend q` has multilinear degree at most `2`. -/
 theorem pseudoBooleanDeg_quadIndexExtend_le_two [Fintype V] [Zero R] (q : QuadIndex V → R) :
     pseudoBooleanDeg (quadIndexExtend q) ≤ 2 :=
   pseudoBooleanDeg_le_iff.mpr (isOrderBounded_two_quadIndexExtend q)
+
 /-- Restricting an order-`2`-bounded `c` to `QuadIndex V` and zero-extending recovers `c`. -/
 theorem quadIndexExtend_restrict_eq_of_isOrderBounded [Zero R] {c : Finset V → R}
     (hc : IsOrderBounded 2 c) : quadIndexExtend (fun S : QuadIndex V ↦ c S.1) = c := by
@@ -325,6 +337,7 @@ theorem isOrderBounded_two_iff_exists_quboPoly [Fintype V] [CommRing R] {c : Fin
     rw [quadIndexExtend_restrict_eq_of_isOrderBounded
       (isOrderBounded_two_quboToPseudoBoolean A b c₀),
       evalPseudoBoolean_quboToPseudoBoolean A b c₀ hx, hA x hx]
+
 /-- Quadratic multilinear and QUBO representability on `{0, 1}^V` are equivalent. -/
 theorem exists_quadIndexExtend_iff_exists_quboPoly [Fintype V] [CommRing R] {c : Finset V → R} :
     (∃ q : QuadIndex V → R, ∀ x : V → R, IsBinaryVec x →
@@ -332,17 +345,20 @@ theorem exists_quadIndexExtend_iff_exists_quboPoly [Fintype V] [CommRing R] {c :
       (∃ (A : Matrix V V R) (b : V → R) (c₀ : R), ∀ x : V → R, IsBinaryVec x →
         evalPseudoBoolean c x = quboPoly A b c₀ x) :=
   isOrderBounded_two_iff_exists_quadIndexExtend.symm.trans isOrderBounded_two_iff_exists_quboPoly
+
 /-- `pseudoBooleanDeg c ≤ 2` holds iff `evalPseudoBoolean c` admits a QUBO form on `{0, 1}^V`. -/
 theorem pseudoBooleanDeg_le_two_iff_exists_quboPoly [Fintype V] [CommRing R] {c : Finset V → R} :
     pseudoBooleanDeg c ≤ 2 ↔ ∃ (A : Matrix V V R) (b : V → R) (c₀ : R),
       ∀ x : V → R, IsBinaryVec x → evalPseudoBoolean c x = quboPoly A b c₀ x :=
   pseudoBooleanDeg_le_iff.trans isOrderBounded_two_iff_exists_quboPoly
+
 /-- **Higher-Order QUBO Obstruction**: if `c S ≠ 0` and `2 < S.card`, no QUBO agrees. -/
 theorem not_exists_quboPoly_eq_on_binary [Fintype V] [CommRing R] {c : Finset V → R}
     (h : ∃ S : Finset V, 2 < S.card ∧ c S ≠ 0) : ¬ ∃ (A : Matrix V V R) (b : V → R) (c₀ : R),
       ∀ x : V → R, IsBinaryVec x → evalPseudoBoolean c x = quboPoly A b c₀ x := by
   rw [← isOrderBounded_two_iff_exists_quboPoly, isOrderBounded_iff]
   rintro hb; obtain ⟨S, hcard, hne⟩ := h; exact hne (hb S hcard)
+
 /-- **Degree-Based QUBO Obstruction**: if `2 < pseudoBooleanDeg c`, no QUBO agrees on `{0, 1}^V`. -/
 theorem not_exists_quboPoly_eq_on_binary_of_two_lt_deg [Fintype V] [CommRing R] {c : Finset V → R}
     (hdeg : 2 < pseudoBooleanDeg c) : ¬ ∃ (A : Matrix V V R) (b : V → R) (c₀ : R),
@@ -356,32 +372,38 @@ theorem quboObj_quadToMatrix_eq_evalPseudoBoolean [Fintype V] [DecidableEq V] {c
   have hq := (evalQuadForm_eq_quboObj (fun S : QuadIndex V ↦ c S.1) x).symm
   have hext := evalPseudoBoolean_quadIndexExtend (fun S : QuadIndex V ↦ c S.1) x
   rw [quadIndexExtend_restrict_eq_of_isOrderBounded hc] at hext; exact hq.trans hext.symm
+
 /-- Over `ℝ`, `IsOrderBounded 2 c` holds iff `c` agrees on `{0, 1}^V` with some `quboObj`. -/
 theorem isOrderBounded_two_iff_exists_quboObj [Fintype V] {c : Finset V → ℝ} :
     IsOrderBounded 2 c ↔ ∃ (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ),
       ∀ x : V → ℝ, IsBinaryVec x → evalPseudoBoolean c x = quboObj A b c₀ x := by
   simp_rw [← quboPoly_eq_quboObj]; exact isOrderBounded_two_iff_exists_quboPoly
+
 /-- Over `ℝ`, `IsOrderBounded 2 c` holds iff `c` agrees on `{0, 1}^V` with some `evalQuadForm`. -/
 theorem isOrderBounded_two_iff_exists_evalQuadForm [Fintype V] {c : Finset V → ℝ} :
     IsOrderBounded 2 c ↔ ∃ q : QuadIndex V → ℝ,
       ∀ x : V → ℝ, IsBinaryVec x → evalPseudoBoolean c x = evalQuadForm q x := by
   simp_rw [← evalPseudoBoolean_quadIndexExtend]; exact isOrderBounded_two_iff_exists_quadIndexExtend
+
 /-- Over `ℝ`, if `c S ≠ 0` with `2 < S.card`, no `quboObj` agrees with `c` on `{0, 1}^V`. -/
 theorem not_exists_quboObj_eq_on_binary [Fintype V] {c : Finset V → ℝ}
     (h : ∃ S : Finset V, 2 < S.card ∧ c S ≠ 0) : ¬ ∃ (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ),
       ∀ x : V → ℝ, IsBinaryVec x → evalPseudoBoolean c x = quboObj A b c₀ x := by
   simp_rw [← quboPoly_eq_quboObj]; exact not_exists_quboPoly_eq_on_binary h
+
 /-- Over `ℝ`, if `2 < pseudoBooleanDeg c`, no `quboObj` agrees with `c` on `{0, 1}^V`. -/
 theorem not_exists_quboObj_eq_on_binary_of_two_lt_deg [Fintype V] {c : Finset V → ℝ}
     (hdeg : 2 < pseudoBooleanDeg c) : ¬ ∃ (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ),
       ∀ x : V → ℝ, IsBinaryVec x → evalPseudoBoolean c x = quboObj A b c₀ x := by
   simp_rw [← quboPoly_eq_quboObj]; exact not_exists_quboPoly_eq_on_binary_of_two_lt_deg hdeg
+
 /-- Over `ℝ`, if `c S ≠ 0` with `2 < S.card`, no `evalQuadForm` agrees with `c` on `{0, 1}^V`. -/
 theorem not_exists_evalQuadForm_eq_on_binary [Fintype V] {c : Finset V → ℝ}
     (h : ∃ S : Finset V, 2 < S.card ∧ c S ≠ 0) : ¬ ∃ q : QuadIndex V → ℝ,
       ∀ x : V → ℝ, IsBinaryVec x → evalPseudoBoolean c x = evalQuadForm q x := by
   rw [← isOrderBounded_two_iff_exists_evalQuadForm, isOrderBounded_iff]
   rintro hb; obtain ⟨S, hcard, hne⟩ := h; exact hne (hb S hcard)
+
 /-- Over `ℝ`, if `2 < pseudoBooleanDeg c`, no `evalQuadForm` agrees with `c` on `{0, 1}^V`. -/
 theorem not_exists_evalQuadForm_eq_on_binary_of_two_lt_deg [Fintype V] {c : Finset V → ℝ}
     (hdeg : 2 < pseudoBooleanDeg c) : ¬ ∃ q : QuadIndex V → ℝ,
@@ -400,18 +422,23 @@ variable {R : Type*}
 /-- Subset-monomial coefficients on `Fin 3` for `c₁ * x 0 + c₁₂ * (x 0 * x 1) + c₁₂₃ * ∏ x`. -/
 def thirdOrderFin3Coeffs [Zero R] (c₁ c₁₂ c₁₂₃ : R) (S : Finset (Fin 3)) : R :=
   if S = {0} then c₁ else if S = {0, 1} then c₁₂ else if S = Finset.univ then c₁₂₃ else 0
+
 lemma thirdOrderFin3Coeffs_def [Zero R] (c₁ c₁₂ c₁₂₃ : R) (S : Finset (Fin 3)) :
     thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃ S =
       if S = {0} then c₁ else if S = {0, 1} then c₁₂ else if S = Finset.univ then c₁₂₃ else 0 := rfl
+
 @[simp] lemma thirdOrderFin3Coeffs_empty [Zero R] (c₁ c₁₂ c₁₂₃ : R) :
     thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃ ∅ = 0 := by
   simp [thirdOrderFin3Coeffs_def, show (∅ : Finset (Fin 3)) ≠ {0} by decide,
     show (∅ : Finset (Fin 3)) ≠ {0, 1} by decide, show (∅ : Finset (Fin 3)) ≠ Finset.univ by decide]
+
 @[simp] lemma thirdOrderFin3Coeffs_singleton_zero [Zero R] (c₁ c₁₂ c₁₂₃ : R) :
     thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃ {0} = c₁ := by simp [thirdOrderFin3Coeffs_def]
+
 @[simp] lemma thirdOrderFin3Coeffs_pair_zero_one [Zero R] (c₁ c₁₂ c₁₂₃ : R) :
     thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃ {0, 1} = c₁₂ := by
   simp [thirdOrderFin3Coeffs_def, show ({0, 1} : Finset (Fin 3)) ≠ {0} by decide]
+
 @[simp] lemma thirdOrderFin3Coeffs_univ [Zero R] (c₁ c₁₂ c₁₂₃ : R) :
     thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃ Finset.univ = c₁₂₃ := by
   simp [thirdOrderFin3Coeffs_def, show (Finset.univ : Finset (Fin 3)) ≠ {0} by decide,
@@ -452,6 +479,7 @@ theorem pseudoBooleanDeg_thirdOrderFin3Coeffs [Zero R] {c₁ c₁₂ c₁₂₃ 
 /-- Alternating three-cube functional `Δ₃(g) := mobiusCoeffs g Finset.univ` on `{0, 1}^3`. -/
 noncomputable def altThreeCube [CommRing R] (g : (Fin 3 → R) → R) : R :=
   mobiusCoeffs g Finset.univ
+
 lemma altThreeCube_def [CommRing R] (g : (Fin 3 → R) → R) :
     altThreeCube g = mobiusCoeffs g Finset.univ := rfl
 
@@ -462,35 +490,42 @@ theorem altThreeCube_eq_sum [CommRing R] (g : (Fin 3 → R) → R) :
     show (Finset.univ : Finset (Fin 3)).powerset = Finset.univ by ext T; simp,
     show (Finset.univ : Finset (Fin 3)).card = 3 by simp]
   refine Finset.sum_congr rfl fun T _ ↦ ?_; rw [zsmul_eq_mul]; push_cast; rfl
+
 /-- `altThreeCube` depends only on the values of `g` on `{0, 1}^3`. -/
 theorem altThreeCube_congr_on_binary [CommRing R] {g₁ g₂ : (Fin 3 → R) → R}
     (h : ∀ x : Fin 3 → R, IsBinaryVec x → g₁ x = g₂ x) : altThreeCube g₁ = altThreeCube g₂ := by
   rw [altThreeCube_def, altThreeCube_def, mobiusCoeffs_def, mobiusCoeffs_def]
   congr 1; ext T; exact h (binaryIndicator T) (isBinaryVec_binaryIndicator T)
+
 @[simp] lemma altThreeCube_evalPseudoBoolean [CommRing R] (c : Finset (Fin 3) → R) :
     altThreeCube (evalPseudoBoolean c) = c Finset.univ := by
   rw [altThreeCube_def, mobiusCoeffs_evalPseudoBoolean]
+
 /-- `altThreeCube` vanishes on every QUBO polynomial `quboPoly A b c₀` on `Fin 3`. -/
 @[simp] theorem altThreeCube_quboPoly [CommRing R] (A : Matrix (Fin 3) (Fin 3) R) (b : Fin 3 → R)
     (c₀ : R) : altThreeCube (quboPoly A b c₀) = 0 := by
   rw [altThreeCube_congr_on_binary (fun x hx ↦
     (evalPseudoBoolean_quboToPseudoBoolean A b c₀ hx).symm), altThreeCube_evalPseudoBoolean]
   exact quboToPseudoBoolean_of_two_lt_card A b c₀ (by decide)
+
 /-- Over `ℝ`, `altThreeCube` vanishes on every `quboObj A b c₀` on `Fin 3`. -/
 @[simp] theorem altThreeCube_quboObj (A : Matrix (Fin 3) (Fin 3) ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ) :
     altThreeCube (quboObj A b c₀) = 0 := by
   rw [show quboObj A b c₀ = quboPoly A b c₀ from funext fun x ↦ (quboPoly_eq_quboObj A b c₀ x).symm,
     altThreeCube_quboPoly]
+
 /-- `altThreeCube` on `evalPseudoBoolean (thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃)` recovers `c₁₂₃`. -/
 theorem altThreeCube_thirdOrderFin3Coeffs [CommRing R] (c₁ c₁₂ c₁₂₃ : R) :
     altThreeCube (evalPseudoBoolean (thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃)) = c₁₂₃ := by
   rw [altThreeCube_evalPseudoBoolean, thirdOrderFin3Coeffs_univ]
+
 /-- **Third-Order HOBO QUBO Obstruction**: if `c₁₂₃ ≠ 0`, no `quboPoly` agrees on `{0, 1}^3`. -/
 theorem not_exists_quboPoly_eq_thirdOrderFin3 [CommRing R] {c₁ c₁₂ c₁₂₃ : R} (hc : c₁₂₃ ≠ 0) :
     ¬ ∃ (A : Matrix (Fin 3) (Fin 3) R) (b : Fin 3 → R) (c₀ : R), ∀ x : Fin 3 → R, IsBinaryVec x →
       evalPseudoBoolean (thirdOrderFin3Coeffs c₁ c₁₂ c₁₂₃) x = quboPoly A b c₀ x := by
   rintro ⟨A, b, c₀, h⟩; have halt := altThreeCube_congr_on_binary h
   rw [altThreeCube_thirdOrderFin3Coeffs, altThreeCube_quboPoly] at halt; exact hc halt
+
 /-- Over `ℝ`, whenever `c₁₂₃ ≠ 0`, no `quboObj` agrees with `thirdOrderFin3Coeffs` on `{0, 1}^3`. -/
 theorem not_exists_quboObj_eq_thirdOrderFin3 {c₁ c₁₂ c₁₂₃ : ℝ} (hc : c₁₂₃ ≠ 0) :
     ¬ ∃ (A : Matrix (Fin 3) (Fin 3) ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ), ∀ x : Fin 3 → ℝ, IsBinaryVec x →
@@ -507,8 +542,10 @@ variable {V : Type*}
 
 /-- Rosenberg's quadratic conjunction penalty `xu * xv - 2 * xu * w - 2 * xv * w + 3 * w`. -/
 def rosenbergPenalty (xu xv w : ℝ) : ℝ := xu * xv - 2 * xu * w - 2 * xv * w + 3 * w
+
 lemma rosenbergPenalty_def (xu xv w : ℝ) :
     rosenbergPenalty xu xv w = xu * xv - 2 * xu * w - 2 * xv * w + 3 * w := rfl
+
 @[simp, grind =] lemma rosenbergPenalty_apply (xu xv w : ℝ) :
     rosenbergPenalty xu xv w = xu * xv - 2 * xu * w - 2 * xv * w + 3 * w := rfl
 
@@ -521,20 +558,24 @@ theorem rosenbergPenalty_mem_zero_one_three {xu xv w : ℝ} (hxu : xu = 0 ∨ xu
     rosenbergPenalty xu xv w ∈ ({0, 1, 3} : Set ℝ) := by
   rcases hxu with rfl | rfl <;> rcases hxv with rfl | rfl <;> rcases hw with rfl | rfl <;>
     norm_num [rosenbergPenalty_def]
+
 /-- On `{0, 1}^3`, `rosenbergPenalty xu xv w` is nonnegative. -/
 theorem rosenbergPenalty_nonneg {xu xv w : ℝ} (hxu : xu = 0 ∨ xu = 1) (hxv : xv = 0 ∨ xv = 1)
     (hw : w = 0 ∨ w = 1) : 0 ≤ rosenbergPenalty xu xv w := by
   rcases hxu with rfl | rfl <;> rcases hxv with rfl | rfl <;> rcases hw with rfl | rfl <;>
     norm_num [rosenbergPenalty_def]
+
 /-- On `{0, 1}^3`, `rosenbergPenalty xu xv w = 0` holds if and only if `w = xu * xv`. -/
 theorem rosenbergPenalty_eq_zero_iff {xu xv w : ℝ} (hxu : xu = 0 ∨ xu = 1)
     (hxv : xv = 0 ∨ xv = 1) (hw : w = 0 ∨ w = 1) : rosenbergPenalty xu xv w = 0 ↔ w = xu * xv := by
   rcases hxu with rfl | rfl <;> rcases hxv with rfl | rfl <;> rcases hw with rfl | rfl <;>
     norm_num [rosenbergPenalty_def]
+
 /-- Whenever `xu, xv ∈ {0, 1}`, `rosenbergPenalty xu xv (xu * xv) = 0`. -/
 theorem rosenbergPenalty_mul_self {xu xv : ℝ} (hxu : xu = 0 ∨ xu = 1) (hxv : xv = 0 ∨ xv = 1) :
     rosenbergPenalty xu xv (xu * xv) = 0 := by
   rcases hxu with rfl | rfl <;> rcases hxv with rfl | rfl <;> norm_num [rosenbergPenalty_def]
+
 /-- On `{0, 1}^3`, every infeasible ancilla assignment `w ≠ xu * xv` incurs penalty at least `1`. -/
 theorem one_le_rosenbergPenalty_of_ne {xu xv w : ℝ} (hxu : xu = 0 ∨ xu = 1)
     (hxv : xv = 0 ∨ xv = 1) (hw : w = 0 ∨ w = 1) (hne : w ≠ xu * xv) :
@@ -544,28 +585,39 @@ theorem one_le_rosenbergPenalty_of_ne {xu xv w : ℝ} (hxu : xu = 0 ∨ xu = 1)
 
 /-- Adjoins a single ancilla coordinate `w : ℝ` at `none` to `x : V → ℝ` on `Option V`. -/
 def rosenbergLift (x : V → ℝ) (w : ℝ) : Option V → ℝ := fun o ↦ Option.casesOn o w x
+
 lemma rosenbergLift_def (x : V → ℝ) (w : ℝ) :
     rosenbergLift x w = fun o ↦ Option.casesOn o w x := rfl
+
 @[simp, grind =] lemma rosenbergLift_some (x : V → ℝ) (w : ℝ) (i : V) :
     rosenbergLift x w (some i) = x i := rfl
+
 @[simp, grind =] lemma rosenbergLift_none (x : V → ℝ) (w : ℝ) : rosenbergLift x w none = w := rfl
+
 @[simp] lemma rosenbergLift_comp_some (x : V → ℝ) (w : ℝ) :
     rosenbergLift x w ∘ Option.some = x := rfl
+
 @[simp] lemma rosenbergLift_eta (y : Option V → ℝ) :
     rosenbergLift (y ∘ Option.some) (y none) = y := by ext (_ | _) <;> rfl
+
 /-- `rosenbergLift x w` is binary on `Option V` iff `x` is binary and `w ∈ {0, 1}`. -/
 theorem isBinaryVec_rosenbergLift_iff (x : V → ℝ) (w : ℝ) :
     IsBinaryVec (rosenbergLift x w) ↔ IsBinaryVec x ∧ (w = 0 ∨ w = 1) := by
   rw [isBinaryVec_iff, isBinaryVec_iff]
   exact ⟨fun h ↦ ⟨fun i ↦ h (some i), h none⟩, fun ⟨hx, hw⟩ o ↦ Option.casesOn o hw hx⟩
+
 /-- Explicit QUBO linear vector on `Option V` placing `3 * M` at `none` and `b i` at `some i`. -/
 def rosenbergQuboLinear (b : V → ℝ) (M : ℝ) : Option V → ℝ := fun o ↦ Option.casesOn o (3 * M) b
+
 lemma rosenbergQuboLinear_def (b : V → ℝ) (M : ℝ) :
     rosenbergQuboLinear b M = fun o ↦ Option.casesOn o (3 * M) b := rfl
+
 @[simp, grind =] lemma rosenbergQuboLinear_some (b : V → ℝ) (M : ℝ) (i : V) :
     rosenbergQuboLinear b M (some i) = b i := rfl
+
 @[simp, grind =] lemma rosenbergQuboLinear_none (b : V → ℝ) (M : ℝ) :
     rosenbergQuboLinear b M none = 3 * M := rfl
+
 /-- Explicit QUBO matrix on `Option V` implementing Rosenberg's single-ancilla quadratization. -/
 def rosenbergQuboMatrix [DecidableEq V] (A : Matrix V V ℝ) (u v t : V) (α M : ℝ) :
     Matrix (Option V) (Option V) ℝ :=
@@ -574,38 +626,48 @@ def rosenbergQuboMatrix [DecidableEq V] (A : Matrix V V ℝ) (u v t : V) (α M :
     | some i, none =>
         (if i = u then -2 * M else 0) + (if i = v then -2 * M else 0) + if i = t then α else 0
     | none, _ => 0
+
 lemma rosenbergQuboMatrix_def [DecidableEq V] (A : Matrix V V ℝ) (u v t : V) (α M : ℝ) :
     rosenbergQuboMatrix A u v t α M = Matrix.of fun o₁ o₂ ↦ match o₁, o₂ with
       | some i, some j => A i j + if i = u ∧ j = v then M else 0
       | some i, none =>
           (if i = u then -2 * M else 0) + (if i = v then -2 * M else 0) + if i = t then α else 0
       | none, _ => 0 := rfl
+
 @[simp, grind =] lemma rosenbergQuboMatrix_some_some [DecidableEq V] (A : Matrix V V ℝ)
     (u v t : V) (α M : ℝ) (i j : V) : rosenbergQuboMatrix A u v t α M (some i) (some j) =
       A i j + if i = u ∧ j = v then M else 0 := rfl
+
 @[simp, grind =] lemma rosenbergQuboMatrix_some_none [DecidableEq V] (A : Matrix V V ℝ)
     (u v t : V) (α M : ℝ) (i : V) : rosenbergQuboMatrix A u v t α M (some i) none =
       (if i = u then -2 * M else 0) + (if i = v then -2 * M else 0) + if i = t then α else 0 := rfl
+
 @[simp, grind =] lemma rosenbergQuboMatrix_none_left [DecidableEq V] (A : Matrix V V ℝ)
     (u v t : V) (α M : ℝ) (o : Option V) : rosenbergQuboMatrix A u v t α M none o = 0 := rfl
+
 /-- QUBO objective augmented by a single cubic monomial `α * (x u * x v * x t)`. -/
 def cubicQuboPlusMonomialObj [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V)
     (α : ℝ) (x : V → ℝ) : ℝ := quboObj A b c₀ x + α * (x u * x v * x t)
+
 lemma cubicQuboPlusMonomialObj_def [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V)
     (α : ℝ) (x : V → ℝ) :
     cubicQuboPlusMonomialObj A b c₀ u v t α x = quboObj A b c₀ x + α * (x u * x v * x t) := rfl
+
 @[simp, grind =] lemma cubicQuboPlusMonomialObj_apply [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ)
     (c₀ : ℝ) (u v t : V) (α : ℝ) (x : V → ℝ) :
     cubicQuboPlusMonomialObj A b c₀ u v t α x = quboObj A b c₀ x + α * (x u * x v * x t) := rfl
+
 /-- Global binary minimizer predicate for `cubicQuboPlusMonomialObj` over `{0, 1}^V`. -/
 def IsCubicMonomialMinSol [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V) (α : ℝ)
     (x : V → ℝ) : Prop :=
   IsBinaryVec x ∧ ∀ x', IsBinaryVec x' →
     cubicQuboPlusMonomialObj A b c₀ u v t α x ≤ cubicQuboPlusMonomialObj A b c₀ u v t α x'
+
 lemma isCubicMonomialMinSol_def [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V)
     (α : ℝ) (x : V → ℝ) : IsCubicMonomialMinSol A b c₀ u v t α x =
       (IsBinaryVec x ∧ ∀ x', IsBinaryVec x' → cubicQuboPlusMonomialObj A b c₀ u v t α x ≤
         cubicQuboPlusMonomialObj A b c₀ u v t α x') := rfl
+
 @[simp, grind =] lemma isCubicMonomialMinSol_iff [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ)
     (c₀ : ℝ) (u v t : V) (α : ℝ) (x : V → ℝ) : IsCubicMonomialMinSol A b c₀ u v t α x ↔
       IsBinaryVec x ∧ ∀ x', IsBinaryVec x' → cubicQuboPlusMonomialObj A b c₀ u v t α x ≤
@@ -615,12 +677,14 @@ lemma isCubicMonomialMinSol_def [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ)
 theorem IsCubicMonomialMinSol.isBinaryVec [Fintype V] {A : Matrix V V ℝ} {b : V → ℝ} {c₀ : ℝ}
     {u v t : V} {α : ℝ} {x : V → ℝ} (h : IsCubicMonomialMinSol A b c₀ u v t α x) :
     IsBinaryVec x := h.1
+
 /-- Every minimizer of `cubicQuboPlusMonomialObj` is optimal over all binary vectors. -/
 theorem IsCubicMonomialMinSol.le_of_isBinaryVec [Fintype V] {A : Matrix V V ℝ} {b : V → ℝ}
     {c₀ : ℝ} {u v t : V} {α : ℝ} {x x' : V → ℝ}
     (h : IsCubicMonomialMinSol A b c₀ u v t α x) (hx' : IsBinaryVec x') :
     cubicQuboPlusMonomialObj A b c₀ u v t α x ≤ cubicQuboPlusMonomialObj A b c₀ u v t α x' :=
   h.2 x' hx'
+
 /-- Every finite-dimensional cubic-monomial-augmented QUBO admits a global binary minimizer. -/
 theorem exists_isCubicMonomialMinSol [Fintype V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ)
     (u v t : V) (α : ℝ) : ∃ x, IsCubicMonomialMinSol A b c₀ u v t α x := by
@@ -664,6 +728,7 @@ theorem quboObj_rosenbergLift [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) (
     quboObj (rosenbergQuboMatrix A u v t α M) (rosenbergQuboLinear b M) c₀ (rosenbergLift x w) =
       quboObj A b c₀ x + α * w * x t + M * rosenbergPenalty (x u) (x v) w := by
   rw [quboObj_rosenbergQuboMatrix]; simp
+
 /-- On `w = x u * x v` for binary `x`, the Rosenberg QUBO equals `cubicQuboPlusMonomialObj`. -/
 theorem quboObj_rosenbergLift_mul [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) (b : V → ℝ)
     (c₀ : ℝ) (u v t : V) (α M : ℝ) {x : V → ℝ} (hx : IsBinaryVec x) :
@@ -692,6 +757,7 @@ theorem cubicQuboPlusMonomialObj_add_sub_le_quboObj_rosenbergLift [Fintype V] [D
     · rw [ht1, mul_one]; rcases hw with rfl | rfl <;> rcases hprod with hp | hp <;> rw [hp] <;>
         linarith
   linarith
+
 /-- For `|α| < M` and `w ≠ x u * x v`, the Rosenberg QUBO strictly exceeds the cubic objective. -/
 theorem cubicQuboPlusMonomialObj_lt_quboObj_rosenbergLift_of_ne [Fintype V] [DecidableEq V]
     (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V) {α M : ℝ} (hM : |α| < M) {x : V → ℝ}
@@ -700,6 +766,7 @@ theorem cubicQuboPlusMonomialObj_lt_quboObj_rosenbergLift_of_ne [Fintype V] [Dec
       quboObj (rosenbergQuboMatrix A u v t α M) (rosenbergQuboLinear b M) c₀
         (rosenbergLift x w) := by
   linarith [cubicQuboPlusMonomialObj_add_sub_le_quboObj_rosenbergLift A b c₀ u v t hM hx hw hne]
+
 /-- For `|α| < M` and binary `(x, w)`, the Rosenberg QUBO bounds the cubic objective from above. -/
 theorem cubicQuboPlusMonomialObj_le_quboObj_rosenbergLift [Fintype V] [DecidableEq V]
     (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ) (u v t : V) {α M : ℝ} (hM : |α| < M) {x : V → ℝ}
@@ -761,6 +828,7 @@ theorem isQUBOMinSol_rosenbergLift_iff [Fintype V] [DecidableEq V] (A : Matrix V
     IsQUBOMinSol (rosenbergQuboMatrix A u v t α M) (rosenbergQuboLinear b M) c₀
       (rosenbergLift x w) ↔ IsCubicMonomialMinSol A b c₀ u v t α x ∧ w = x u * x v := by
   rw [isQUBOMinSol_rosenberg_iff A b c₀ u v t hM]; simp
+
 /-- **Equality of Global Binary Minimum Values**: both problems attain the same least value `m`. -/
 theorem exists_min_eq_rosenberg [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) (b : V → ℝ) (c₀ : ℝ)
     (u v t : V) {α M : ℝ} (hM : |α| < M) :
@@ -777,6 +845,7 @@ theorem exists_min_eq_rosenberg [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
     ⟨⟨rosenbergLift x (x u * x v), hq.isBinaryVec, hval⟩, ?_⟩,
     ⟨⟨x, hx.isBinaryVec, rfl⟩, fun _ ⟨x', hx', h'⟩ ↦ h' ▸ hx.le_of_isBinaryVec hx'⟩⟩
   rintro _ ⟨y, hy, rfl⟩; rw [← hval]; exact hq.le_of_isBinaryVec hy
+
 /-- Whenever `|α| < M`, the `sInf` global binary minimum values coincide. -/
 theorem sInf_quboObj_rosenberg_eq [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) (b : V → ℝ)
     (c₀ : ℝ) (u v t : V) {α M : ℝ} (hM : |α| < M) :
@@ -794,8 +863,10 @@ section RosenbergBenchmarkAndSharpness
 /-- Interaction matrix on `Fin 3` with `(0, 1) ↦ 1` for `x 0 + x 0 * x 1 - 3 * x 0 * x 1 * x 2`. -/
 def rosenbergBenchMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then 1 else 0
+
 /-- Linear vector `![1, 0, 0]` on `Fin 3` for `x 0 + x 0 * x 1 - 3 * x 0 * x 1 * x 2`. -/
 def rosenbergBenchLinear : Fin 3 → ℝ := ![1, 0, 0]
+
 /-- Evaluating the benchmark cubic objective yields `x 0 + x 0 * x 1 - 3 * (x 0 * x 1 * x 2)`. -/
 theorem cubicQuboPlusMonomialObj_rosenbergBench (x : Fin 3 → ℝ) :
     cubicQuboPlusMonomialObj rosenbergBenchMatrix rosenbergBenchLinear 0 0 1 2 (-3) x =
@@ -803,6 +874,7 @@ theorem cubicQuboPlusMonomialObj_rosenbergBench (x : Fin 3 → ℝ) :
   rw [cubicQuboPlusMonomialObj_def, quboObj_eq_sum]
   simp only [Fin.sum_univ_three, rosenbergBenchMatrix, rosenbergBenchLinear, Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num; ring
+
 /-- Explicit four-variable QUBO expansion of the benchmark Rosenberg quadratization at `M = 4`. -/
 theorem quboObj_rosenbergBench_lift (x : Fin 3 → ℝ) (w : ℝ) :
     quboObj (rosenbergQuboMatrix rosenbergBenchMatrix 0 1 2 (-3) 4)
@@ -811,10 +883,12 @@ theorem quboObj_rosenbergBench_lift (x : Fin 3 → ℝ) (w : ℝ) :
   rw [quboObj_rosenbergLift, quboObj_eq_sum, rosenbergPenalty_def]
   simp only [Fin.sum_univ_three, rosenbergBenchMatrix, rosenbergBenchLinear, Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num; ring
+
 /-- The benchmark cubic objective evaluates to `-1` at `1`. -/
 theorem cubicQuboPlusMonomialObj_rosenbergBench_one :
     cubicQuboPlusMonomialObj rosenbergBenchMatrix rosenbergBenchLinear 0 0 1 2 (-3) 1 = -1 := by
   rw [cubicQuboPlusMonomialObj_rosenbergBench]; norm_num
+
 /-- On `{0, 1}^3`, `x = 1` is the unique global binary minimizer of the benchmark objective. -/
 theorem isCubicMonomialMinSol_rosenbergBench_iff (x : Fin 3 → ℝ) :
     IsCubicMonomialMinSol rosenbergBenchMatrix rosenbergBenchLinear 0 0 1 2 (-3) x ↔ x = 1 := by
@@ -833,6 +907,7 @@ theorem isCubicMonomialMinSol_rosenbergBench_iff (x : Fin 3 → ℝ) :
     have hx := (isBinaryVec_iff x').mp hx'
     rcases hx 0 with h0 | h0 <;> rcases hx 1 with h1 | h1 <;> rcases hx 2 with h2 | h2 <;>
       norm_num [h0, h1, h2]
+
 /-- At `M = 4 > |-3|`, `y = 1` is the unique global QUBO minimizer on `Option (Fin 3)`. -/
 theorem isQUBOMinSol_rosenbergBench_iff (y : Option (Fin 3) → ℝ) :
     IsQUBOMinSol (rosenbergQuboMatrix rosenbergBenchMatrix 0 1 2 (-3) 4)
@@ -844,14 +919,17 @@ theorem isQUBOMinSol_rosenbergBench_iff (y : Option (Fin 3) → ℝ) :
   ext (_ | i)
   · rw [hw, h0, h1]; norm_num
   · exact congrFun hcomp i
+
 /-- At `M = 4`, the global binary minimum value of the benchmark Rosenberg QUBO is `-1`. -/
 theorem quboObj_rosenbergBench_one :
     quboObj (rosenbergQuboMatrix rosenbergBenchMatrix 0 1 2 (-3) 4)
       (rosenbergQuboLinear rosenbergBenchLinear 4) 0 1 = -1 := by
   rw [show (1 : Option (Fin 3) → ℝ) = rosenbergLift 1 1 by ext (_ | _) <;> rfl,
     quboObj_rosenbergBench_lift]; norm_num
+
 /-- Linear vector `![2, 0, 0]` on `Fin 3` for `F₀(x) = 2 * x 0 - x 0 * x 1 * x 2`. -/
 def rosenbergSharpLinear : Fin 3 → ℝ := ![2, 0, 0]
+
 /-- Evaluating the sharpness witness `F₀` yields `2 * x 0 - x 0 * x 1 * x 2`. -/
 theorem cubicQuboPlusMonomialObj_rosenbergSharp (x : Fin 3 → ℝ) :
     cubicQuboPlusMonomialObj 0 rosenbergSharpLinear 0 0 1 2 (-1) x =
@@ -859,12 +937,14 @@ theorem cubicQuboPlusMonomialObj_rosenbergSharp (x : Fin 3 → ℝ) :
   rw [cubicQuboPlusMonomialObj_def, quboObj_eq_sum]
   simp only [Fin.sum_univ_three, Matrix.zero_apply, zero_mul, add_zero, rosenbergSharpLinear,
     Matrix.cons_val_zero, Matrix.cons_val_one]; norm_num; ring
+
 /-- On `{0, 1}^3`, `F₀(x) = 2 * x 0 - x 0 * x 1 * x 2` is nonnegative. -/
 theorem cubicQuboPlusMonomialObj_rosenbergSharp_nonneg {x : Fin 3 → ℝ} (hx : IsBinaryVec x) :
     0 ≤ cubicQuboPlusMonomialObj 0 rosenbergSharpLinear 0 0 1 2 (-1) x := by
   rw [cubicQuboPlusMonomialObj_rosenbergSharp]; have h := (isBinaryVec_iff x).mp hx
   rcases h 0 with h0 | h0 <;> rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2 <;>
     norm_num [h0, h1, h2]
+
 /-- Global binary minimizers of `F₀` are precisely the binary vectors with `x 0 = 0`. -/
 theorem isCubicMonomialMinSol_rosenbergSharp_iff (x : Fin 3 → ℝ) :
     IsCubicMonomialMinSol 0 rosenbergSharpLinear 0 0 1 2 (-1) x ↔ IsBinaryVec x ∧ x 0 = 0 := by
@@ -877,12 +957,14 @@ theorem isCubicMonomialMinSol_rosenbergSharp_iff (x : Fin 3 → ℝ) :
     · exfalso; rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2 <;> norm_num [h0, h1, h2] at hle
   · rw [cubicQuboPlusMonomialObj_rosenbergSharp, hx0, show 2 * (0 : ℝ) - 0 * x 1 * x 2 = 0 by ring]
     exact cubicQuboPlusMonomialObj_rosenbergSharp_nonneg hx'
+
 /-- Every global binary minimizer of `F₀` has value `0` and conjunction `x 0 * x 1 = 0`. -/
 theorem cubicQuboPlusMonomialObj_rosenbergSharp_eq_zero_of_isMinSol {x : Fin 3 → ℝ}
     (h : IsCubicMonomialMinSol 0 rosenbergSharpLinear 0 0 1 2 (-1) x) :
     cubicQuboPlusMonomialObj 0 rosenbergSharpLinear 0 0 1 2 (-1) x = 0 ∧ x 0 * x 1 = 0 := by
   have hx0 : x 0 = 0 := ((isCubicMonomialMinSol_rosenbergSharp_iff x).mp h).2
   rw [cubicQuboPlusMonomialObj_rosenbergSharp, hx0]; exact ⟨by ring, by ring⟩
+
 /-- At `rosenbergLift ![0, 1, 1] 1`, the Rosenberg QUBO for `F₀` evaluates to `M - 1`. -/
 theorem quboObj_rosenbergSharp_spurious (M : ℝ) :
     quboObj (rosenbergQuboMatrix 0 0 1 2 (-1) M)
@@ -908,11 +990,13 @@ theorem isQUBOMinSol_rosenbergSharp_boundary :
     Matrix.cons_val_zero, Matrix.cons_val_one, Function.comp_apply]
   rcases h (some 0) with h0 | h0 <;> rcases h (some 1) with h1 | h1 <;>
     rcases h (some 2) with h2 | h2 <;> rcases h none with hw | hw <;> norm_num [h0, h1, h2, hw]
+
 /-- Whenever `M < 1`, `rosenbergLift ![0, 1, 1] 1` achieves a strictly negative QUBO value. -/
 theorem quboObj_rosenbergSharp_spurious_lt_zero {M : ℝ} (hM : M < 1) :
     quboObj (rosenbergQuboMatrix 0 0 1 2 (-1) M)
       (rosenbergQuboLinear rosenbergSharpLinear M) 0 (rosenbergLift ![0, 1, 1] 1) < 0 := by
   rw [quboObj_rosenbergSharp_spurious]; linarith
+
 /-- For `0 < M < 1`, `rosenbergLift ![0, 1, 1] 1` has QUBO value `M - 1 ∈ (-1, 0)`. -/
 theorem quboObj_rosenbergSharp_spurious_neg {M : ℝ} (hM₀ : 0 < M) (hM₁ : M < 1) :
     -1 < quboObj (rosenbergQuboMatrix 0 0 1 2 (-1) M)

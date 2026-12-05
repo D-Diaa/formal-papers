@@ -229,12 +229,17 @@ end Real
 /-! ### Wirtinger ladder operators and polar Fourier recurrences -/
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private def e0 : E2 := EuclideanSpace.single 0 1
+
 private def e1 : E2 := EuclideanSpace.single 1 1
+
 private def pvec (r θ : ℝ) : E2 := (r * Real.cos θ) • e0 + (r * Real.sin θ) • e1
 
 private lemma pvec_zero_left (θ : ℝ) : pvec 0 θ = 0 := by simp [pvec]
+
 private lemma pvec_apply_zero (r θ : ℝ) : pvec r θ 0 = r * Real.cos θ := by simp [pvec, e0, e1]
+
 private lemma pvec_apply_one (r θ : ℝ) : pvec r θ 1 = r * Real.sin θ := by simp [pvec, e0, e1]
 
 private lemma norm_pvec (r θ : ℝ) : ‖pvec r θ‖ = |r| := by

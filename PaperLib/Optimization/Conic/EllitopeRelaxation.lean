@@ -32,20 +32,24 @@ private lemma posSemidefRpow_half_mul_self {d : Type*} [Fintype d] [DecidableEq 
     Matrix.posSemidefRpow (1 / 2) Y * Matrix.posSemidefRpow (1 / 2) Y = Y := by
   rw [Matrix.posSemidefRpow_mul_posSemidefRpow hY (1 / 2) (1 / 2),
     show (1 / 2 : ℝ) + 1 / 2 = 1 by ring, Matrix.posSemidefRpow_one hY.isHermitian]
+
 private lemma bilinear_proj_eq {q n M N : Type*} [Fintype q] [Fintype n] [Fintype M] [Fintype N]
     (P : Matrix q M ℝ) (C : Matrix q n ℝ) (Q : Matrix n N ℝ) (u : M → ℝ) (y : N → ℝ) :
     (P *ᵥ u) ⬝ᵥ (C *ᵥ (Q *ᵥ y)) = u ⬝ᵥ ((Pᵀ * C * Q) *ᵥ y) := by
   rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
   simp only [Matrix.mul_assoc, mulVec_mulVec]
+
 private lemma nonneg_of_forall_pos_add {a b : ℝ} (h : ∀ t > 0, 0 ≤ a + t * b) : 0 ≤ b := by
   by_contra hb; push Not at hb
   have hle := h ((|a| + 1) / (-b)) (div_pos (by positivity) (neg_pos.mpr hb))
   have hc : (|a| + 1) / (-b) * b = -(|a| + 1) := by have := hb.ne; field_simp
   linarith [le_abs_self a]
+
 private lemma isSymm_proj_mul {m n : Type*} [Fintype m] (P : Matrix m n ℝ) {C : Matrix m m ℝ}
     (hC : C.IsSymm) : (Pᵀ * C * P).IsSymm := by
   change (Pᵀ * C * P)ᵀ = _
   rw [transpose_mul, transpose_mul, transpose_transpose, hC.eq, Matrix.mul_assoc]
+
 private lemma exists_smul_posDef_sub {m : Type*} [Finite m] {S C₀ : Matrix m m ℝ}
     (hS : S.PosDef) (hC₀ : C₀.IsSymm) : ∃ c : ℝ, 0 < c ∧ (c • S - C₀).PosDef := by
   classical
@@ -58,6 +62,7 @@ private lemma exists_smul_posDef_sub {m : Type*} [Finite m] {S C₀ : Matrix m m
   have h1 := hsub.dotProduct_mulVec_nonneg y; have h2 := hS.dotProduct_mulVec_pos hy
   rw [star_trivial, sub_mulVec, dotProduct_sub] at h1
   rw [star_trivial] at h2 ⊢; linarith
+
 private lemma exists_sInf_mem_of_isClosed {E : Type*} [TopologicalSpace E] {F K : Set E}
     (hFc : IsClosed F) (hKc : IsCompact K) {p₀ : E} (hp₀ : p₀ ∈ F) {φ : E → ℝ}
     (hφc : Continuous φ) (hφ0 : ∀ p ∈ F, 0 ≤ φ p) (hsub : ∀ p ∈ F, φ p ≤ φ p₀ → p ∈ K) :
@@ -171,6 +176,7 @@ private lemma diag_quadForm_of_sq_eq_one {n : Type*} [Fintype n] [DecidableEq n]
     hH.trace_eq_sum_eigenvalues]
   simp only [dotProduct, mulVec_diagonal, RCLike.ofReal_real_eq_id, id_eq]
   exact Finset.sum_congr rfl fun i _ ↦ by linear_combination hH.eigenvalues i * hz i
+
 private lemma pi_gaussian_prod_exp {n : Type*} [Fintype n] (α β : n → ℝ) (hα : ∀ j, 2 * α j < 1) :
     Integrable (fun ζ : n → ℝ ↦ ∏ j, Real.exp (α j * ζ j ^ 2 + β j * ζ j))
         (Measure.pi fun _ : n ↦ gaussianReal 0 1) ∧
@@ -189,6 +195,7 @@ private lemma pi_gaussian_prod_exp {n : Type*} [Fintype n] (α β : n → ℝ) (
   simpa only [one_mul, mul_one, id_eq] using
     PaperLib.ProbabilityTheory.integral_exp_quad_add_linear_gaussianReal hlaw
       (α := α j) (β := β j) (lam := 1) (by linarith [hα j])
+
 private lemma rademacher_quad_exp_le_sqrt_three {n : Type*} [Fintype n] [DecidableEq n]
     {Abar : Matrix n n ℝ} (hAbar : Abar.PosSemidef) (htr : Abar.trace = 1) :
     (2 ^ Fintype.card n : ℝ)⁻¹ * ∑ ε : n → Bool, Real.exp ((1 / 3 : ℝ) *
@@ -285,25 +292,32 @@ variable {m n ι : Type*} [Fintype m] [Fintype n] [Fintype ι]
 /-- Maximum of a quadratic form `xᵀ C x` over an ellitope `X`. -/
 def ellitopeQuadMax (X : Ellitope m n ι) (C : Matrix m m ℝ) : ℝ :=
   sSup ((fun x ↦ x ⬝ᵥ (C *ᵥ x)) '' X.toSet)
+
 @[simp] theorem ellitopeQuadMax_zero (X : Ellitope m n ι) : ellitopeQuadMax X 0 = 0 := by
   have himg : ((fun x ↦ x ⬝ᵥ ((0 : Matrix m m ℝ) *ᵥ x)) '' X.toSet) = {0} := by
     ext z; simp only [zero_mulVec, dotProduct_zero, Set.mem_image, Set.mem_singleton_iff]
     exact ⟨fun ⟨_, _, h⟩ ↦ h.symm, fun h ↦ ⟨0, X.zero_mem_toSet, h.symm⟩⟩
   rw [ellitopeQuadMax, himg, csSup_singleton]
+
 /-- Semidefinite upper bound `inf {φ_T(μ) | μ ≥ 0, ∑ k μ_k Q_k ⪰ Pᵀ C P}` on an ellitope `X`. -/
 def ellitopeQuadBound (X : Ellitope m n ι) (C : Matrix m m ℝ) : ℝ :=
   sInf {v : ℝ | ∃ μ : ι → ℝ, (∀ k, 0 ≤ μ k) ∧
     (∑ k, μ k • X.base.quad k - X.projᵀ * C * X.proj).PosSemidef ∧ v = X.base.bound.supportFun μ}
+
 /-- Maximum of a quadratic form `yᵀ C y` over a basic ellitope `Y`. -/
 def basicEllitopeQuadMax [DecidableEq n] (Y : EllitopeBase n ι) (C : Matrix n n ℝ) : ℝ :=
   ellitopeQuadMax Y.toEllitope C
+
 @[simp] theorem basicEllitopeQuadMax_eq [DecidableEq n] (Y : EllitopeBase n ι)
     (C : Matrix n n ℝ) : basicEllitopeQuadMax Y C = ellitopeQuadMax Y.toEllitope C := rfl
+
 /-- Semidefinite upper bound `ellitopeQuadBound Y.toEllitope C` on a basic ellitope `Y`. -/
 def basicEllitopeQuadBound [DecidableEq n] (Y : EllitopeBase n ι) (C : Matrix n n ℝ) : ℝ :=
   ellitopeQuadBound Y.toEllitope C
+
 @[simp] theorem basicEllitopeQuadBound_eq [DecidableEq n] (Y : EllitopeBase n ι)
     (C : Matrix n n ℝ) : basicEllitopeQuadBound Y C = ellitopeQuadBound Y.toEllitope C := rfl
+
 /-- Attainment of the semidefinite upper bound `ellitopeQuadBound X C`. -/
 theorem exists_mem_ellitopeQuadBound (X : Ellitope m n ι) {C : Matrix m m ℝ} (hC : C.IsSymm) :
     ∃ μ : ι → ℝ, (∀ k, 0 ≤ μ k) ∧ (∑ k, μ k • X.base.quad k - X.projᵀ * C * X.proj).PosSemidef ∧
@@ -322,6 +336,7 @@ theorem exists_mem_ellitopeQuadBound (X : Ellitope m n ι) {C : Matrix m m ℝ} 
     fun ν ⟨hν, _⟩ hv ↦ ⟨hν, fun k ↦ (le_div_iff₀' hr).mpr
       (by nlinarith [hco ν hν, Finset.single_le_sum (fun j _ ↦ hν j) (Finset.mem_univ k)])⟩
   refine ⟨μ, hμ, hpsd, heq.trans (congrArg sInf ?_)⟩; ext; simp [F, C₀, eq_comm, and_assoc]
+
 /-- Weak duality `ellitopeQuadMax X C ≤ ellitopeQuadBound X C`. -/
 theorem ellitopeQuadMax_le_ellitopeQuadBound (X : Ellitope m n ι) {C : Matrix m m ℝ}
     (hC : C.IsSymm) : ellitopeQuadMax X C ≤ ellitopeQuadBound X C := by
@@ -338,6 +353,7 @@ theorem ellitopeQuadMax_le_ellitopeQuadBound (X : Ellitope m n ι) {C : Matrix m
           simp [sum_mulVec, dotProduct_sum, smul_mulVec, dotProduct_smul]
     _ ≤ μ ⬝ᵥ t := Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_left (hle k) (hμ k)
     _ ≤ X.base.bound.supportFun μ := X.base.bound.dotProduct_le_supportFun ht μ
+
 /-- Tightness of the semidefinite quadratic bound on an ellitope:
 `ellitopeQuadBound X C ≤ 3 * log(√3 * |ι|) * ellitopeQuadMax X C`. -/
 theorem ellitopeQuadBound_le_mul_ellitopeQuadMax [Nonempty ι] (X : Ellitope m n ι)
@@ -494,15 +510,18 @@ variable {m n ι ν : Type*} [Fintype m] [Fintype n] [Fintype ι] [Fintype ν]
 /-- Ellitope-to-Euclidean operator norm `‖Q‖_{X, 2} = sup_{x ∈ X} ‖Q x‖₂`. -/
 def ellitopeEuclidOpNorm (X : Ellitope m n ι) (Q : Matrix ν m ℝ) : ℝ :=
   sSup ((fun x ↦ ‖WithLp.toLp 2 (Q *ᵥ x)‖) '' X.toSet)
+
 /-- Unfolding lemma for `ellitopeEuclidOpNorm`. -/
 theorem ellitopeEuclidOpNorm_def (X : Ellitope m n ι) (Q : Matrix ν m ℝ) :
     ellitopeEuclidOpNorm X Q = sSup ((fun x ↦ ‖WithLp.toLp 2 (Q *ᵥ x)‖) '' X.toSet) := rfl
+
 /-- Semidefinite operator-norm upper bound on an ellitope `X`. -/
 def ellitopeEuclidOpBound [DecidableEq ν] (X : Ellitope m n ι) (Q : Matrix ν m ℝ) : ℝ :=
   sInf {v : ℝ | ∃ (lam : ℝ) (μ : ι → ℝ), 0 ≤ lam ∧ (∀ k, 0 ≤ μ k) ∧
     (Matrix.fromBlocks (lam • (1 : Matrix ν ν ℝ)) ((1 / 2 : ℝ) • (Q * X.proj))
       ((1 / 2 : ℝ) • (Q * X.proj)ᵀ) (∑ k, μ k • X.base.quad k)).PosSemidef ∧
     v = lam + X.base.bound.supportFun μ}
+
 private lemma ellitopeEuclidOpNorm_eq_sqrt_quadMax (X : Ellitope m n ι)
     (Q : Matrix ν m ℝ) : ellitopeEuclidOpNorm X Q = Real.sqrt (ellitopeQuadMax X (Qᵀ * Q)) := by
   have hsq (x : m → ℝ) : ‖WithLp.toLp 2 (Q *ᵥ x)‖ ^ 2 = x ⬝ᵥ ((Qᵀ * Q) *ᵥ x) :=
@@ -523,6 +542,7 @@ private lemma ellitopeEuclidOpNorm_eq_sqrt_quadMax (X : Ellitope m n ι)
   · obtain ⟨x₀, hx₀, hxeq⟩ := hcomp_q.sSup_mem ⟨_, ⟨0, X.zero_mem_toSet, rfl⟩⟩
     dsimp only at hxeq; rw [ellitopeQuadMax, ← hxeq, ← hsq, Real.sqrt_sq (norm_nonneg _)]
     exact le_csSup hcomp_op.bddAbove ⟨x₀, hx₀, rfl⟩
+
 private lemma ellitopeEuclidOpBound_eq_sqrt_quadBound_and_exists [DecidableEq ν]
     (X : Ellitope m n ι) (Q : Matrix ν m ℝ) :
     ellitopeEuclidOpBound X Q = Real.sqrt (ellitopeQuadBound X (Qᵀ * Q)) ∧
@@ -582,16 +602,19 @@ private lemma ellitopeEuclidOpBound_eq_sqrt_quadBound_and_exists [DecidableEq ν
     (csInf_le ⟨0, fun _ ⟨lam, μ, _, _, _, h⟩ ↦ h ▸ by linarith [X.base.bound.supportFun_nonneg μ]⟩
       ⟨lamStar, muDiam, hlamS, hmuD, hpsdD, hvalD.symm⟩) hge
   exact ⟨heq, lamStar, muDiam, hlamS, hmuD, hpsdD, hvalD.trans heq.symm⟩
+
 /-- Exact identity `ellitopeEuclidOpBound X Q = Real.sqrt (ellitopeQuadBound X (Qᵀ * Q))`. -/
 theorem ellitopeEuclidOpBound_eq_sqrt_quadBound [DecidableEq ν] (X : Ellitope m n ι)
     (Q : Matrix ν m ℝ) : ellitopeEuclidOpBound X Q = Real.sqrt (ellitopeQuadBound X (Qᵀ * Q)) :=
   (ellitopeEuclidOpBound_eq_sqrt_quadBound_and_exists X Q).1
+
 /-- Weak duality `ellitopeEuclidOpNorm X Q ≤ ellitopeEuclidOpBound X Q`. -/
 theorem ellitopeEuclidOpNorm_le_bound [DecidableEq ν] (X : Ellitope m n ι)
     (Q : Matrix ν m ℝ) : ellitopeEuclidOpNorm X Q ≤ ellitopeEuclidOpBound X Q := by
   rw [ellitopeEuclidOpNorm_eq_sqrt_quadMax, ellitopeEuclidOpBound_eq_sqrt_quadBound]
   exact Real.sqrt_le_sqrt
     (ellitopeQuadMax_le_ellitopeQuadBound X (by simpa using isSymm_proj_mul Q isSymm_one))
+
 /-- Tightness of the semidefinite operator-norm bound on an ellitope:
 `ellitopeEuclidOpBound X Q ≤ (12 / 5) * √(log (4 * |ι|)) * ellitopeEuclidOpNorm X Q`. -/
 theorem ellitopeEuclidOpBound_le_mul_opNorm [DecidableEq ν] [Nonempty ι]

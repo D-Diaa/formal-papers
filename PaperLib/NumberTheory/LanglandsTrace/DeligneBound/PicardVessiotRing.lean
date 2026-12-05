@@ -270,9 +270,12 @@ instance : BoundedOrder (DiffSubmodule dM) where
   le_top N := @le_top (Submodule L M) _ _ N.toSubmodule
 
 @[simp] lemma toSubmodule_bot : (⊥ : DiffSubmodule dM).toSubmodule = ⊥ := by rfl
+
 @[simp] lemma toSubmodule_top : (⊤ : DiffSubmodule dM).toSubmodule = ⊤ := by rfl
+
 @[simp] lemma toSubmodule_inf (N₁ N₂ : DiffSubmodule dM) :
     (N₁ ⊓ N₂).toSubmodule = N₁.toSubmodule ⊓ N₂.toSubmodule := by rfl
+
 @[simp] lemma toSubmodule_sup (N₁ N₂ : DiffSubmodule dM) :
     (N₁ ⊔ N₂).toSubmodule = N₁.toSubmodule ⊔ N₂.toSubmodule := by rfl
 

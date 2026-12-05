@@ -286,6 +286,7 @@ noncomputable scoped instance instSMul {S : Type*} [DistribSMul S M] [SMulCommCl
 `DistribSMul.toLinearMap B M s`. -/
 theorem smul_def' {S : Type*} [DistribSMul S M] [SMulCommClass S B M] (s : S) (x : Exal A B M) :
     s • x = map (DistribSMul.toLinearMap B M s) x := (rfl)
+
 /-- Scalar multiplication by `b : B` on `Exal A B M` is pushout along `LinearMap.lsmul B M b`. -/
 theorem smul_def (b : B) (x : Exal A B M) : b • x = map (LinearMap.lsmul B M b) x := (rfl)
 
@@ -361,8 +362,10 @@ noncomputable def lmap : (M →ₗ[B] N) →ₗ[B] (Exal A B M →ₗ[B] Exal A 
 
 /-- Function-level formula for `Exal.lmap f`. -/
 theorem lmap_def (f : M →ₗ[B] N) : ⇑(lmap (A := A) f) = map f := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.lmap f`. -/
 @[simp, grind =] theorem lmap_apply (f : M →ₗ[B] N) (x : Exal A B M) : lmap f x = map f x := (rfl)
+
 /-- `Exal.lmap` sends the identity linear map on `M` to the identity on `Exal A B M`. -/
 @[simp] theorem lmap_id : lmap (A := A) (LinearMap.id : M →ₗ[B] M) = LinearMap.id := by ext x; simp
 
@@ -386,12 +389,15 @@ noncomputable def congr (e : M ≃ₗ[B] N) : Exal A B M ≃ₗ[B] Exal A B N wh
 /-- The underlying linear map of `Exal.congr e` is `Exal.lmap e.toLinearMap`. -/
 theorem congr_def (e : M ≃ₗ[B] N) :
     (congr (A := A) e).toLinearMap = lmap (A := A) e.toLinearMap := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.congr e`. -/
 @[simp, grind =] theorem congr_apply (e : M ≃ₗ[B] N) (x : Exal A B M) :
     congr e x = map e.toLinearMap x := (rfl)
+
 /-- The inverse of `Exal.congr e` is `Exal.congr e.symm`. -/
 @[simp, grind =] theorem congr_symm (e : M ≃ₗ[B] N) :
     (congr (A := A) e).symm = congr e.symm := by ext x; rfl
+
 /-- `Exal.congr` sends the identity equivalence on `M` to the identity on `Exal A B M`. -/
 @[simp] theorem congr_refl : congr (LinearEquiv.refl B M) = LinearEquiv.refl B (Exal A B M) := by
   ext x; simp
@@ -420,9 +426,11 @@ theorem prodLinearEquiv_def :
     (prodLinearEquiv : Exal A B (M × N) ≃ₗ[B] Exal A B M × Exal A B N).toLinearMap =
       LinearMap.prod (lmap (A := A) (LinearMap.fst B M N))
         (lmap (A := A) (LinearMap.snd B M N)) := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.prodLinearEquiv`. -/
 @[simp, grind =] theorem prodLinearEquiv_apply (z : Exal A B (M × N)) :
     prodLinearEquiv z = (map (LinearMap.fst B M N) z, map (LinearMap.snd B M N) z) := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.prodLinearEquiv.symm`. -/
 @[simp, grind =] theorem prodLinearEquiv_symm_apply (p : Exal A B M × Exal A B N) :
     prodLinearEquiv.symm p = map (LinearMap.inl B M N) p.1 + map (LinearMap.inr B M N) p.2 := (rfl)
@@ -587,6 +595,7 @@ noncomputable def pullbackLinearMap (S : Type*) [Semiring S] [Module S M]
 theorem pullbackLinearMap_def (S : Type*) [Semiring S] [Module S M]
     [SMulCommClass S B M] [SMulCommClass S T M] :
     ⇑(pullbackLinearMap T S : Exal A B M →ₗ[S] Exal A T M) = pullback T := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.pullbackLinearMap T S`. -/
 @[simp, grind =] theorem pullbackLinearMap_apply (S : Type*) [Semiring S] [Module S M]
     [SMulCommClass S B M] [SMulCommClass S T M] (x : Exal A B M) :
@@ -602,6 +611,7 @@ noncomputable def pullbackSemilinearMap : Exal A B M →ₛₗ[algebraMap T B] E
 /-- Function-level formula for `Exal.pullbackSemilinearMap T`. -/
 theorem pullbackSemilinearMap_def :
     ⇑(pullbackSemilinearMap T : Exal A B M →ₛₗ[algebraMap T B] Exal A T M) = pullback T := (rfl)
+
 /-- Pointwise evaluation formula for `Exal.pullbackSemilinearMap T`. -/
 @[simp, grind =] theorem pullbackSemilinearMap_apply (x : Exal A B M) :
     pullbackSemilinearMap T x = pullback T x := (rfl)
@@ -643,6 +653,7 @@ def ofModuleExactSubalgebra (p : M₂ →ₗ[B] M₃) (d : Derivation A B M₃) 
 theorem ofModuleExactSubalgebra_def (p : M₂ →ₗ[B] M₃) (d : Derivation A B M₃) :
     (ofModuleExactSubalgebra p d : Set (TrivSqZeroExt B M₂)) =
       {z : TrivSqZeroExt B M₂ | p z.snd = d z.fst} := (rfl)
+
 /-- Membership characterization for `ofModuleExactSubalgebra p d`. -/
 @[simp, grind =] theorem mem_ofModuleExactSubalgebra
     (p : M₂ →ₗ[B] M₃) (d : Derivation A B M₃) {z : TrivSqZeroExt B M₂} :
@@ -684,14 +695,17 @@ theorem toTrivSqZeroExt_injective (d : Derivation A B M₃) :
 /-- Under `toTrivSqZeroExt`, the kernel inclusion `ι m₁` maps to `inr (i m₁)`. -/
 @[simp, grind =] theorem toTrivSqZeroExt_ι (d : Derivation A B M₃) (m₁ : M₁) :
     toTrivSqZeroExt hi hp hip d ((ofModuleExact hi hp hip d).ι m₁) = inr (i m₁) := (rfl)
+
 /-- The first coordinate of `toTrivSqZeroExt hi hp hip d z` is `(ofModuleExact hi hp hip d).π z`. -/
 @[simp, grind =] theorem fst_toTrivSqZeroExt
     (d : Derivation A B M₃) (z : (ofModuleExact hi hp hip d).Ring) :
     (toTrivSqZeroExt hi hp hip d z).fst = (ofModuleExact hi hp hip d).π z := (rfl)
+
 /-- Projection of `ofModuleExact hi hp hip d` equals the first coordinate in
 `TrivSqZeroExt B M₂`. -/
 theorem ofModuleExact_π (d : Derivation A B M₃) (z : (ofModuleExact hi hp hip d).Ring) :
     (ofModuleExact hi hp hip d).π z = (toTrivSqZeroExt hi hp hip d z).fst := (rfl)
+
 /-- Defining relation `p (toTrivSqZeroExt ... z).snd = d (π z)` on `ofModuleExact`. -/
 @[simp, grind =] theorem snd_toTrivSqZeroExt_eq
     (d : Derivation A B M₃) (z : (ofModuleExact hi hp hip d).Ring) :
@@ -709,11 +723,13 @@ theorem ofModuleExactLift_def {C : Type*} [CommRing C] [Algebra A C]
     (d : Derivation A B M₃) (φ : C →ₐ[A] TrivSqZeroExt B M₂)
     (hφ : ∀ c, p (φ c).snd = d (φ c).fst) :
     (toTrivSqZeroExt hi hp hip d).comp (ofModuleExactLift hi hp hip d φ hφ) = φ := (rfl)
+
 /-- Pointwise composition of `toTrivSqZeroExt` with `ofModuleExactLift`. -/
 @[simp, grind =] theorem toTrivSqZeroExt_ofModuleExactLift {C : Type*} [CommRing C] [Algebra A C]
     (d : Derivation A B M₃) (φ : C →ₐ[A] TrivSqZeroExt B M₂)
     (hφ : ∀ c, p (φ c).snd = d (φ c).fst) (c : C) :
     toTrivSqZeroExt hi hp hip d (ofModuleExactLift hi hp hip d φ hφ c) = φ c := (rfl)
+
 /-- Projection of `ofModuleExactLift` on `c` equals `(φ c).fst`. -/
 @[simp, grind =] theorem ofModuleExact_π_ofModuleExactLift {C : Type*} [CommRing C] [Algebra A C]
     (d : Derivation A B M₃) (φ : C →ₐ[A] TrivSqZeroExt B M₂)
@@ -835,6 +851,7 @@ noncomputable def connectingHom : Derivation A B M₃ →ₗ[B] Exal A B M₁ wh
 theorem connectingHom_def :
     ⇑(connectingHom (A := A) hi hp hip) = fun d ↦ (ofModuleExact hi hp hip d).extensionClass :=
   (rfl)
+
 /-- Pointwise evaluation formula for `Exal.connectingHom`. -/
 @[simp, grind =] theorem connectingHom_apply (d : Derivation A B M₃) :
     connectingHom hi hp hip d = (ofModuleExact hi hp hip d).extensionClass := (rfl)
@@ -974,32 +991,39 @@ local notation "B₀" => TrivSqZeroExt ℤ (ZMod 2)
 /-- Augmentation `B₀`-module structure on `ℤ` via `fstHom`. -/
 @[instance_reducible] def intAugModule : Module B₀ ℤ :=
   Module.compHom ℤ (fstHom ℤ ℤ (ZMod 2)).toRingHom
+
 /-- Opposite augmentation `B₀`-module structure on `ℤ` via `fstHom`. -/
 @[instance_reducible] def intAugOpModule : Module B₀ᵐᵒᵖ ℤ :=
   Module.compHom ℤ ((fstHom ℤ ℤ (ZMod 2)).toRingHom.fromOpposite fun _ _ ↦ Commute.all _ _)
+
 /-- Augmentation `B₀`-module structure on `ZMod 2` via `fstHom`. -/
 @[instance_reducible] def zmodTwoAugModule : Module B₀ (ZMod 2) :=
   Module.compHom (ZMod 2) (fstHom ℤ ℤ (ZMod 2)).toRingHom
 attribute [local instance] intAugModule intAugOpModule zmodTwoAugModule
 private theorem intAugModule_def (x : B₀) (n : ℤ) : x • n = x.fst • n :=
   MulAction.compHom_smul_def (fstHom ℤ ℤ (ZMod 2)).toRingHom.toMonoidHom x n
+
 private theorem intAugOpModule_def (x : B₀) (n : ℤ) : MulOpposite.op x • n = x.fst • n :=
   MulAction.compHom_smul_def
     ((fstHom ℤ ℤ (ZMod 2)).toRingHom.fromOpposite fun _ _ ↦ Commute.all _ _).toMonoidHom (.op x) n
+
 private theorem zmodTwoAugModule_def (x : B₀) (y : ZMod 2) : x • y = x.fst • y :=
   MulAction.compHom_smul_def (fstHom ℤ ℤ (ZMod 2)).toRingHom.toMonoidHom x y
 
 /-- Centrality of the augmentation `B₀`-action on `ℤ`. -/
 theorem intAugIsCentralScalar : IsCentralScalar B₀ ℤ :=
   ⟨fun x n ↦ (intAugOpModule_def x n).trans (intAugModule_def x n).symm⟩
+
 /-- Scalar tower `ℤ → B₀ → ℤ` for the augmentation action. -/
 theorem intAugScalarTower : IsScalarTower ℤ B₀ ℤ :=
   ⟨fun _ _ _ ↦ by rw [intAugModule_def, fst_smul, smul_assoc, ← intAugModule_def]⟩
+
 /-- Opposite scalar tower `ℤ → B₀ᵐᵒᵖ → ℤ` for the augmentation action. -/
 theorem intAugOpScalarTower : IsScalarTower ℤ B₀ᵐᵒᵖ ℤ :=
   ⟨fun _ x _ ↦ by
     rw [← MulOpposite.op_unop x, intAugOpModule_def, ← MulOpposite.op_smul, intAugOpModule_def,
       fst_smul, smul_assoc]⟩
+
 /-- Scalar tower `ℤ → B₀ → ZMod 2` for the augmentation action. -/
 theorem zmodTwoAugScalarTower : IsScalarTower ℤ B₀ (ZMod 2) :=
   ⟨fun _ _ _ ↦ by rw [zmodTwoAugModule_def, fst_smul, smul_assoc, ← zmodTwoAugModule_def]⟩
@@ -1008,8 +1032,10 @@ attribute [local instance] intAugIsCentralScalar intAugScalarTower intAugOpScala
 
 /-- Multiplication by `2` on `ℤ` as a `B₀`-linear map. -/
 def mulTwoAugLinearMap : ℤ →ₗ[B₀] ℤ := (2 : ℤ) • LinearMap.id
+
 /-- Definitional formula for `mulTwoAugLinearMap`. -/
 theorem mulTwoAugLinearMap_def : mulTwoAugLinearMap = (2 : ℤ) • (LinearMap.id : ℤ →ₗ[B₀] ℤ) := (rfl)
+
 /-- Pointwise evaluation formula for `mulTwoAugLinearMap`. -/
 @[simp, grind =] theorem mulTwoAugLinearMap_apply (n : ℤ) : mulTwoAugLinearMap n = 2 * n := by
   simp [mulTwoAugLinearMap_def, two_smul, two_mul]
@@ -1021,8 +1047,10 @@ def intCastAugLinearMap : ℤ →ₗ[B₀] ZMod 2 where
   map_smul' x n := by
     rw [RingHom.id_apply, zmodTwoAugModule_def, intAugModule_def,
       smul_eq_mul, Int.cast_mul, zsmul_eq_mul]
+
 /-- Function-level formula for `intCastAugLinearMap`. -/
 theorem intCastAugLinearMap_def : ⇑intCastAugLinearMap = Int.cast := (rfl)
+
 /-- Pointwise evaluation formula for `intCastAugLinearMap`. -/
 @[simp, grind =] theorem intCastAugLinearMap_apply (n : ℤ) :
     intCastAugLinearMap n = (n : ZMod 2) := (rfl)
@@ -1032,9 +1060,11 @@ def sndDerivationTrivSqZeroExtZModTwo : Derivation ℤ B₀ (ZMod 2) :=
   Derivation.mk' (sndHom ℤ (ZMod 2)) fun x y ↦ by
     rw [sndHom_apply, sndHom_apply, sndHom_apply, snd_mul, zmodTwoIntOpModule_def,
       ← zmodTwoAugModule_def, ← zmodTwoAugModule_def]
+
 /-- Function-level formula for `sndDerivationTrivSqZeroExtZModTwo`. -/
 theorem sndDerivationTrivSqZeroExtZModTwo_def :
     ⇑sndDerivationTrivSqZeroExtZModTwo = TrivSqZeroExt.snd := (rfl)
+
 /-- Pointwise evaluation formula for `sndDerivationTrivSqZeroExtZModTwo`. -/
 @[simp, grind =] theorem sndDerivationTrivSqZeroExtZModTwo_apply (x : B₀) :
     sndDerivationTrivSqZeroExtZModTwo x = x.snd := (rfl)

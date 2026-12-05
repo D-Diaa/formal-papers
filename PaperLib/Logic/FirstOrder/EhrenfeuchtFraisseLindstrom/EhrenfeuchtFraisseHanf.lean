@@ -58,27 +58,32 @@ private lemma sentence_realize_iff_elim0 {L : Language.{u, v}} {M : Type w} [L.S
   simp only [Sentence.Realize, Formula.Realize]
   rw [Subsingleton.elim (default : Empty → M) Empty.elim,
     Subsingleton.elim (default : Fin 0 → M) Fin.elim0]
+
 /-- Existence of a winning `k`-round Duplicator strategy in the EF game from `a` to `b`. -/
 @[expose] def EhrenfeuchtFraisseWin (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (k : ℕ) {n : ℕ} (a : Fin n → M) (b : Fin n → N) : Prop :=
   Nonempty (TauCeti.EFStrategy L k a b)
+
 /-- Definitional unfolding of `EhrenfeuchtFraisseWin`. -/
 theorem ehrenfeuchtFraisseWin_def (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (k : ℕ) {n : ℕ} (a : Fin n → M) (b : Fin n → N) :
     EhrenfeuchtFraisseWin L k a b = Nonempty (TauCeti.EFStrategy L k a b) := rfl
+
 private lemma win_iff_bfEquiv {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     {k n : ℕ} {a : Fin n → M} {b : Fin n → N} :
     EhrenfeuchtFraisseWin L k a b ↔ TauCeti.BFEquiv (L := L) (k : Ordinal.{0}) n a b :=
   TauCeti.EFStrategy.nonempty_iff_bfEquiv.{u, v, w, w', 0}
+
 /-- Zero-round Ehrenfeucht-Fraisse win coincides with atomic-type agreement. -/
 @[simp, grind =] theorem ehrenfeuchtFraisseWin_zero_iff (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     {n : ℕ} (a : Fin n → M) (b : Fin n → N) :
     EhrenfeuchtFraisseWin L 0 a b ↔ TauCeti.SameAtomicType (L := L) a b := by
   rw [win_iff_bfEquiv, Nat.cast_zero, TauCeti.BFEquiv.zero]
+
 /-- Successor-round EF win holds iff Duplicator wins `k` rounds and matches all Spoiler moves. -/
 theorem ehrenfeuchtFraisseWin_succ_iff (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
@@ -87,15 +92,18 @@ theorem ehrenfeuchtFraisseWin_succ_iff (L : Language.{u, v}) [L.IsRelational]
       (∀ x : M, ∃ y : N, EhrenfeuchtFraisseWin L k (Fin.snoc a x) (Fin.snoc b y)) ∧
       (∀ y : N, ∃ x : M, EhrenfeuchtFraisseWin L k (Fin.snoc a x) (Fin.snoc b y)) := by
   simp only [win_iff_bfEquiv, Nat.cast_add, Nat.cast_one, TauCeti.BFEquiv.add_one]
+
 /-- Every `n`-tuple wins the `k`-round Ehrenfeucht-Fraisse game against itself. -/
 @[refl] theorem ehrenfeuchtFraisseWin_refl (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} [L.Structure M] (k : ℕ) {n : ℕ} (a : Fin n → M) :
     EhrenfeuchtFraisseWin L k a a := win_iff_bfEquiv.mpr (TauCeti.BFEquiv.refl _ a)
+
 /-- Symmetry of `EhrenfeuchtFraisseWin`. -/
 @[symm] theorem ehrenfeuchtFraisseWin_symm {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     {k n : ℕ} {a : Fin n → M} {b : Fin n → N} (h : EhrenfeuchtFraisseWin L k a b) :
     EhrenfeuchtFraisseWin L k b a := win_iff_bfEquiv.mpr (win_iff_bfEquiv.mp h).symm
+
 /-- Transitivity of `EhrenfeuchtFraisseWin` across arbitrary structure universes. -/
 @[trans] theorem ehrenfeuchtFraisseWin_trans {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} {P : Type w''} [L.Structure M] [L.Structure N] [L.Structure P]
@@ -103,12 +111,14 @@ theorem ehrenfeuchtFraisseWin_succ_iff (L : Language.{u, v}) [L.IsRelational]
     (hab : EhrenfeuchtFraisseWin L k a b) (hbc : EhrenfeuchtFraisseWin L k b c) :
     EhrenfeuchtFraisseWin L k a c :=
   win_iff_bfEquiv.mpr ((win_iff_bfEquiv.mp hab).trans (win_iff_bfEquiv.mp hbc))
+
 /-- Monotonicity of `EhrenfeuchtFraisseWin` under decreasing round budgets. -/
 theorem ehrenfeuchtFraisseWin_mono {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     {k₁ k₂ n : ℕ} (hk : k₁ ≤ k₂) {a : Fin n → M} {b : Fin n → N}
     (h : EhrenfeuchtFraisseWin L k₂ a b) : EhrenfeuchtFraisseWin L k₁ a b :=
   win_iff_bfEquiv.mpr ((win_iff_bfEquiv.mp h).mono (Nat.cast_le.mpr hk))
+
 /-- Precomposition of tuples preserves `EhrenfeuchtFraisseWin`. -/
 theorem ehrenfeuchtFraisseWin_comp {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
@@ -116,6 +126,7 @@ theorem ehrenfeuchtFraisseWin_comp {L : Language.{u, v}} [L.IsRelational]
     (h : EhrenfeuchtFraisseWin L k a b) (g : Fin m → Fin n) :
     EhrenfeuchtFraisseWin L k (a ∘ g) (b ∘ g) :=
   win_iff_bfEquiv.mpr ((win_iff_bfEquiv.mp h).comp g)
+
 /-- When `M` is nonempty, the successor-round EF characterization needs only forth and back. -/
 theorem ehrenfeuchtFraisseWin_succ_iff_of_nonempty (L : Language.{u, v}) [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] [Nonempty M]
@@ -126,25 +137,30 @@ theorem ehrenfeuchtFraisseWin_succ_iff_of_nonempty (L : Language.{u, v}) [L.IsRe
   rw [ehrenfeuchtFraisseWin_succ_iff]; refine ⟨fun h ↦ h.2, fun ⟨hf, hb⟩ ↦ ⟨?_, hf, hb⟩⟩
   obtain ⟨x₀⟩ := ‹Nonempty M›; obtain ⟨y₀, hy₀⟩ := hf x₀
   simpa [Function.comp_def] using ehrenfeuchtFraisseWin_comp hy₀ Fin.castSucc
+
 /-- Any `L`-isomorphism `e : M ≃[L] N` induces a winning `k`-round strategy from `a` to `e ∘ a`. -/
 theorem ehrenfeuchtFraisseWin_of_equiv {L : Language.{u, v}} [L.IsRelational]
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     (e : M ≃[L] N) (k : ℕ) {n : ℕ} (a : Fin n → M) :
     EhrenfeuchtFraisseWin L k a (e ∘ a) :=
   win_iff_bfEquiv.mpr (Equiv.bfEquiv e (k : Ordinal.{0}) a)
+
 /-- The depth-`k` Hintikka characteristic formula of `a` over finite relational signature `L`. -/
 @[expose] noncomputable def hintikkaRankFormula (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} [L.Structure M]
     (k : ℕ) {n : ℕ} (a : Fin n → M) : L.BoundedFormula Empty n := L.hintikkaFormula k a
+
 /-- Definitional unfolding of `hintikkaRankFormula`. -/
 theorem hintikkaRankFormula_def (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} [L.Structure M]
     (k : ℕ) {n : ℕ} (a : Fin n → M) : hintikkaRankFormula L k a = L.hintikkaFormula k a := rfl
+
 /-- The depth-`k` Hintikka characteristic formula has quantifier rank at most `k`. -/
 theorem quantifierRank_hintikkaRankFormula_le (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} [L.Structure M]
     (k : ℕ) {n : ℕ} (a : Fin n → M) : (hintikkaRankFormula L k a).quantifierRank ≤ k :=
   L.quantifierRank_hintikkaFormula_le k a
+
 /-- A tuple `b` realizes `hintikkaRankFormula L k a` iff Duplicator wins the `k`-round EF game. -/
 theorem realize_hintikkaRankFormula_iff (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} {N : Type w'}
@@ -152,6 +168,7 @@ theorem realize_hintikkaRankFormula_iff (L : Language.{u, v}) [L.IsRelational]
     (hintikkaRankFormula L k a).Realize Empty.elim b ↔ EhrenfeuchtFraisseWin L k a b := by
   rw [hintikkaRankFormula_def, realize_hintikkaFormula_iff_bfEquiv.{u, v, w, w', 0},
     ← win_iff_bfEquiv]
+
 /-- **Four-Way Fraisse-Ehrenfeucht Theorem** over a finite relational signature `L`. -/
 theorem ehrenfeuchtFraisse_finiteVocab_tfae (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} {N : Type w'}
@@ -164,6 +181,7 @@ theorem ehrenfeuchtFraisse_finiteVocab_tfae (L : Language.{u, v}) [L.IsRelationa
   tfae_have 1 ↔ 3 := by rw [win_iff_bfEquiv, hintikkaCode_eq_iff_bfEquiv.{u, v, w, w', 0}]
   tfae_have 1 ↔ 4 := (realize_hintikkaRankFormula_iff L k a b).symm
   tfae_finish
+
 /-- **Fraisse-Ehrenfeucht Theorem** over a finite relational signature `L`. -/
 theorem ehrenfeuchtFraisse_finiteVocab_rankEquiv_iff (L : Language.{u, v}) [L.IsRelational]
     [Finite (Σ l, L.Relations l)] {M : Type w} {N : Type w'}
@@ -184,31 +202,37 @@ universe u v w s s₁ s₂
     (ℒ₂ : AbstractLogic.{u, v, w, s₂}) : Prop :=
   ∀ {L : Language.{u, v}} [L.IsRelational] (φ : ℒ₁.Sentence L),
     ∃ ψ : ℒ₂.Sentence L, ∀ (M : Type w) [L.Structure M], ℒ₁.Realize M φ ↔ ℒ₂.Realize M ψ
+
 /-- Definitional unfolding of `RelationallyExpressivelyLe`. -/
 theorem relationallyExpressivelyLe_def (ℒ₁ : AbstractLogic.{u, v, w, s₁})
     (ℒ₂ : AbstractLogic.{u, v, w, s₂}) :
     RelationallyExpressivelyLe ℒ₁ ℒ₂ =
       ∀ {L : Language.{u, v}} [L.IsRelational] (φ : ℒ₁.Sentence L), ∃ ψ : ℒ₂.Sentence L,
         ∀ (M : Type w) [L.Structure M], ℒ₁.Realize M φ ↔ ℒ₂.Realize M ψ := rfl
+
 /-- Global expressive reducibility implies relational expressive reducibility. -/
 theorem RelationallyExpressivelyLe.of_expressivelyLe {ℒ₁ : AbstractLogic.{u, v, w, s₁}}
     {ℒ₂ : AbstractLogic.{u, v, w, s₂}} (h : ℒ₁.ExpressivelyLe ℒ₂) :
     RelationallyExpressivelyLe ℒ₁ ℒ₂ := fun {_} _ φ ↦ h φ
+
 /-- Mutual expressive equivalence `ℒ₁ ≡_expr^rel ℒ₂` restricted to relational signatures. -/
 @[expose] def RelationallyExpressivelyEquiv (ℒ₁ : AbstractLogic.{u, v, w, s₁})
     (ℒ₂ : AbstractLogic.{u, v, w, s₂}) : Prop :=
   RelationallyExpressivelyLe ℒ₁ ℒ₂ ∧ RelationallyExpressivelyLe ℒ₂ ℒ₁
+
 /-- Definitional unfolding of `RelationallyExpressivelyEquiv`. -/
 theorem relationallyExpressivelyEquiv_def (ℒ₁ : AbstractLogic.{u, v, w, s₁})
     (ℒ₂ : AbstractLogic.{u, v, w, s₂}) :
     RelationallyExpressivelyEquiv ℒ₁ ℒ₂ =
       (RelationallyExpressivelyLe ℒ₁ ℒ₂ ∧ RelationallyExpressivelyLe ℒ₂ ℒ₁) := rfl
+
 /-- Property that every `ℒ`-sentence over a finite relational signature has an EF round bound. -/
 @[expose] def HasFiniteEFRankBound (ℒ : AbstractLogic.{u, v, w, s}) : Prop :=
   ∀ {L : Language.{u, v}} [L.IsRelational] [Finite (Σ l, L.Relations l)] (φ : ℒ.Sentence L),
     ∃ k : ℕ, ∀ (M N : Type w) [L.Structure M] [L.Structure N],
       EhrenfeuchtFraisseWin L k (Fin.elim0 : Fin 0 → M) (Fin.elim0 : Fin 0 → N) →
         (ℒ.Realize M φ ↔ ℒ.Realize N φ)
+
 /-- Definitional unfolding of `HasFiniteEFRankBound`. -/
 theorem hasFiniteEFRankBound_def (ℒ : AbstractLogic.{u, v, w, s}) :
     HasFiniteEFRankBound ℒ =
@@ -216,6 +240,7 @@ theorem hasFiniteEFRankBound_def (ℒ : AbstractLogic.{u, v, w, s}) :
         ∃ k : ℕ, ∀ (M N : Type w) [L.Structure M] [L.Structure N],
           EhrenfeuchtFraisseWin L k (Fin.elim0 : Fin 0 → M) (Fin.elim0 : Fin 0 → N) →
             (ℒ.Realize M φ ↔ ℒ.Realize N φ) := rfl
+
 /-- **EF-Boundedness Characterization of First-Order Definability** over finite relational `L`. -/
 theorem efBounded_firstOrder_definable_iff {L : Language.{u, v}} [L.IsRelational]
     [Finite (Σ l, L.Relations l)] (K : ∀ (M : Type w) [L.Structure M], Prop) :
@@ -242,6 +267,7 @@ theorem efBounded_firstOrder_definable_iff {L : Language.{u, v}} [L.IsRelational
       (realize_hintikkaRankFormula_iff L k _ _).mpr (ehrenfeuchtFraisseWin_refl L k Fin.elim0)⟩,
       fun ⟨⟨_, Q, instQ, rfl, hQ⟩, hc⟩ ↦ @hk Q M instQ instM
         ((@realize_hintikkaRankFormula_iff L _ _ Q M instQ instM k 0 _ _).mp hc) hQ⟩
+
 /-- Any abstract logic reducible to `AbstractLogic.firstOrder` admits finite EF round bounds. -/
 theorem hasFiniteEFRankBound_of_expressivelyLe_firstOrder
     {ℒ : AbstractLogic.{u, v, w, s}} (h : ℒ.ExpressivelyLe AbstractLogic.firstOrder.{u, v, w}) :
@@ -250,6 +276,7 @@ theorem hasFiniteEFRankBound_of_expressivelyLe_firstOrder
   obtain ⟨k, hk⟩ := (efBounded_firstOrder_definable_iff (fun M _ ↦ ℒ.Realize M φ)).mp
     ⟨ψ, fun M _ ↦ hψ M⟩
   exact ⟨k, fun M N _ _ hef ↦ ⟨hk M N hef, hk N M (ehrenfeuchtFraisseWin_symm hef)⟩⟩
+
 /-- **Lindstrom-Ehrenfeucht-Fraisse Characterization** for finite-occurrence regular logics. -/
 theorem lindstrom_ehrenfeuchtFraisse_characterization
     (ℒ : AbstractLogic.{u, v, w, s}) [ℒ.IsRegular] [ℒ.HasFiniteOccurrence] :
@@ -279,6 +306,7 @@ theorem lindstrom_ehrenfeuchtFraisse_characterization
       ← AbstractLogic.firstOrder_realize]
     exact @hψ₀ M ((symbSublangIncl F R).reduct M)
   tfae_finish
+
 /-- Equivalence form of `lindstrom_ehrenfeuchtFraisse_characterization`. -/
 theorem lindstrom_ehrenfeuchtFraisse_iff
     (ℒ : AbstractLogic.{u, v, w, s}) [ℒ.IsRegular] [ℒ.HasFiniteOccurrence] :
@@ -295,27 +323,36 @@ universe u v w w' w''
 
 /-- The Hanf locality radius `r(k)` satisfying `r(0) = 0` and `r(k + 1) = 3 * r(k) + 1`. -/
 @[expose] def hanfRadius : ℕ → ℕ | 0 => 0 | k + 1 => 3 * hanfRadius k + 1
+
 /-- Base case `hanfRadius 0 = 0`. -/
 @[simp, grind =] theorem hanfRadius_zero : hanfRadius 0 = 0 := rfl
+
 /-- Inductive step `hanfRadius (k + 1) = 3 * hanfRadius k + 1`. -/
 @[simp, grind =] theorem hanfRadius_succ (k : ℕ) : hanfRadius (k + 1) = 3 * hanfRadius k + 1 := rfl
+
 /-- `hanfRadius` is monotone. -/
 theorem hanfRadius_mono : Monotone hanfRadius := fun _ _ hab ↦ by
   induction hab with
   | refl => exact le_rfl
   | @step m _ ih => exact ih.trans (by rw [hanfRadius_succ]; omega)
+
 /-- Upper bound `(d + 1) ^ r` on the cardinality of a radius-`r` Gaifman ball in degree `≤ d`. -/
 @[expose] def hanfBallBound (d r : ℕ) : ℕ := (d + 1) ^ r
+
 /-- Definitional unfolding of `hanfBallBound`. -/
 theorem hanfBallBound_def (d r : ℕ) : hanfBallBound d r = (d + 1) ^ r := rfl
+
 /-- `hanfBallBound d r` is monotone in `r`. -/
 theorem hanfBallBound_mono (d : ℕ) {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) :
     hanfBallBound d r₁ ≤ hanfBallBound d r₂ := Nat.pow_le_pow_right (Nat.succ_pos d) h
+
 /-- Hanf threshold `k * (d + 1) ^ hanfRadius k + 1` for `k`-round EF equivalence. -/
 @[expose] def hanfThreshold (k d : ℕ) : ℕ := k * hanfBallBound d (hanfRadius k) + 1
+
 /-- Definitional unfolding of `hanfThreshold`. -/
 theorem hanfThreshold_def (k d : ℕ) :
     hanfThreshold k d = k * hanfBallBound d (hanfRadius k) + 1 := rfl
+
 /-- Uniform cardinality bound on Gaifman balls in structures of Gaifman degree at most `d`. -/
 theorem encard_gaifmanBall_le (L : Language.{u, v}) {M : Type w} [L.Structure M]
     {d : ℕ} (hd : ∀ x : M, {y : M | (gaifmanGraph L M).Adj x y}.encard ≤ d)
@@ -329,6 +366,7 @@ theorem encard_gaifmanBall_le (L : Language.{u, v}) {M : Type w} [L.Structure M]
   rw [gaifmanBall_def, ← ((gaifmanGraph L M).finite_metricBall u r).cast_ncard_eq,
     hanfBallBound_def]
   exact Nat.cast_le.mpr ((gaifmanGraph L M).ncard_metricBall_le hdeg u r)
+
 /-- Pointed isomorphism between the closed Gaifman `R`-ball substructures around `x` in `M`
 and `y` in `N`, preserving the distinguished center `x ↦ y`. -/
 structure PointedBallIso (L : Language.{u, v}) [L.IsRelational]
@@ -338,16 +376,19 @@ structure PointedBallIso (L : Language.{u, v}) [L.IsRelational]
   toEquiv : gaifmanBallSubstructure L M ![x] R ≃[L] gaifmanBallSubstructure L N ![y] R
   /-- The isomorphism carries the center `x` to the center `y`. -/
   map_center : (toEquiv ⟨x, apply_mem_gaifmanBallSubstructure L M ![x] R 0⟩).1 = y
+
 /-- Extensionality for `PointedBallIso`. -/
 @[ext] theorem PointedBallIso.ext {L : Language.{u, v}} [L.IsRelational] {M : Type w} {N : Type w'}
     [L.Structure M] [L.Structure N] {x : M} {y : N} {R : ℕ}
     {e₁ e₂ : PointedBallIso L M N x y R} (h : e₁.toEquiv = e₂.toEquiv) : e₁ = e₂ := by
   cases e₁; cases e₂; cases h; rfl
+
 private lemma subIso_symm_apply {L : Language.{u, v}}
     {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N] {A : L.Substructure M}
     {B : L.Substructure N} (e : A ≃[L] B) {x : M} (hx : x ∈ A) {y : N} (hy : y ∈ B)
     (h : (e ⟨x, hx⟩).1 = y) : (e.symm ⟨y, hy⟩).1 = x := by
   rw [show (⟨y, hy⟩ : B) = e ⟨x, hx⟩ from Subtype.ext h.symm, e.symm_apply_apply]
+
 /-- Reflexivity of `PointedBallIso`. -/
 def PointedBallIso.refl (L : Language.{u, v}) [L.IsRelational]
     (M : Type w) [L.Structure M] (x : M) (R : ℕ) : PointedBallIso L M M x x R :=
@@ -376,9 +417,11 @@ variable {L : Language.{u, v}} [L.IsRelational] {M : Type w} {N : Type w'}
 private lemma mem_ballSub_single {x z : M} {r : ℕ} (hz : z ∈ gaifmanBall L M x r) :
     z ∈ gaifmanBallSubstructure L M ![x] r :=
   mem_gaifmanBallSubstructure_iff.mpr ⟨0, by simpa using mem_gaifmanBall_iff.mp hz⟩
+
 private lemma mem_ball_of_ballSub_single {x z : M} {r : ℕ}
     (hz : z ∈ gaifmanBallSubstructure L M ![x] r) : z ∈ gaifmanBall L M x r := by
   obtain ⟨j, hj⟩ := mem_gaifmanBallSubstructure_iff.mp hz; fin_cases j; exact hj
+
 private lemma mem_gaifmanBall_of_substructure_iso {n : ℕ} {a : Fin n → M} {b : Fin n → N} {R r : ℕ}
     (e : gaifmanBallSubstructure L M a R ≃[L] gaifmanBallSubstructure L N b R)
     {u z : M} (i₀ : Fin n) (hu : (gaifmanGraph L M).edist (a i₀) u + r ≤ R)
@@ -395,6 +438,7 @@ private lemma mem_gaifmanBall_of_substructure_iso {n : ℕ} {a : Fin n → M} {b
     ((PaperLib.FirstOrder.Language.Equiv.edist_gaifmanGraph_eq e ⟨u, huR⟩ ⟨z, hzR⟩).symm ▸ ?_))⟩
   rw [edist_gaifmanBallSubstructure_eq a R ⟨u, huR⟩ ⟨z, hzR⟩
     ⟨i₀, (add_le_add le_rfl hz).trans hu⟩]; exact hz
+
 private lemma edist_map_le_of_substructure_iso {n : ℕ} {a : Fin n → M} {b : Fin n → N} {R : ℕ}
     (e : gaifmanBallSubstructure L M a R ≃[L] gaifmanBallSubstructure L N b R)
     (he : ∀ i : Fin n, (e ⟨a i, apply_mem_gaifmanBallSubstructure L M a R i⟩).1 = b i)
@@ -413,6 +457,7 @@ private lemma edist_map_le_of_substructure_iso {n : ℕ} {a : Fin n → M} {b : 
       gaifmanBallSubstructure L N b R) = e ⟨a i₀, _⟩ from Subtype.ext (he i₀).symm,
     PaperLib.FirstOrder.Language.Equiv.edist_gaifmanGraph_eq,
     edist_gaifmanBallSubstructure_center_eq a R i₀ _ huR] at h1
+
 private def subIsoOfMaps {A : L.Substructure M} {B : L.Substructure N} (toFun : A → N)
     (invFun : B → M) (hfwd : ∀ z : A, toFun z ∈ B) (hbwd : ∀ w : B, invFun w ∈ A)
     (hleft : ∀ z : A, invFun ⟨toFun z, hfwd z⟩ = z.1)
@@ -423,6 +468,7 @@ private def subIsoOfMaps {A : L.Substructure M} {B : L.Substructure N} (toFun : 
   toFun z := ⟨toFun z, hfwd z⟩; invFun w := ⟨invFun w, hbwd w⟩
   left_inv z := Subtype.ext (hleft z); right_inv w := Subtype.ext (hright w)
   map_fun' f _ := isEmptyElim f; map_rel' {_} R xs := hrel R xs
+
 private def restrictSubIso {A A' : L.Substructure M} {B B' : L.Substructure N}
     (hA : A ≤ A') (hB : B ≤ B') (e : A' ≃[L] B')
     (hfwd : ∀ z (hz : z ∈ A), (e ⟨z, hA hz⟩).1 ∈ B)
@@ -432,6 +478,7 @@ private def restrictSubIso {A A' : L.Substructure M} {B B' : L.Substructure N}
     (fun z ↦ congrArg Subtype.val (e.symm_apply_apply ⟨z.1, hA z.2⟩))
     (fun w ↦ congrArg Subtype.val (e.apply_symm_apply ⟨w.1, hB w.2⟩))
     (fun R xs ↦ e.map_rel R fun k ↦ ⟨(xs k).1, hA (xs k).2⟩)
+
 private def pointedBallIsoOfBallIso {n : ℕ} {a : Fin n → M} {b : Fin n → N} {R r : ℕ}
     (e : gaifmanBallSubstructure L M a R ≃[L] gaifmanBallSubstructure L N b R)
     (he : ∀ i : Fin n, (e ⟨a i, apply_mem_gaifmanBallSubstructure L M a R i⟩).1 = b i)
@@ -502,6 +549,7 @@ private def ballEquivSum (M : Type w) (N : Type w') [L.Structure M] [L.Structure
   | .inl x₁, .inr y₂ => Nonempty (PointedBallIso L M N x₁ y₂ R)
   | .inr y₁, .inl x₂ => Nonempty (PointedBallIso L N M y₁ x₂ R)
   | .inr y₁, .inr y₂ => Nonempty (PointedBallIso L N N y₁ y₂ R)
+
 private def ballSetoid (M : Type w) (N : Type w') [L.Structure M] [L.Structure N] (R : ℕ) :
     Setoid (M ⊕ N) where
   r := ballEquivSum (L := L) M N R
@@ -509,6 +557,7 @@ private def ballSetoid (M : Type w) (N : Type w') [L.Structure M] [L.Structure N
     fun h ↦ by cases ‹M ⊕ N› <;> cases ‹M ⊕ N› <;> exact h.map PointedBallIso.symm,
     fun h₁ h₂ ↦ by
       cases ‹M ⊕ N› <;> cases ‹M ⊕ N› <;> cases ‹M ⊕ N› <;> exact ⟨h₁.some.trans h₂.some⟩⟩
+
 private lemma ballEquivSum_mono {M : Type w} {N : Type w'} [L.Structure M] [L.Structure N]
     {R r : ℕ} (hr : r ≤ R) {z₁ z₂ : M ⊕ N} (h : ballEquivSum (L := L) M N R z₁ z₂) :
     ballEquivSum (L := L) M N r z₁ z₂ := by cases z₁ <;> cases z₂ <;> exact h.map (.restrict hr)
@@ -518,6 +567,7 @@ private lemma min_add_min_enat (a b m : ℕ∞) : min (a + b) m = min (min a m +
   · rw [min_eq_left ha, min_eq_left hb]
   · simp [min_eq_right hb, le_trans hb le_add_self]
   all_goals simp [min_eq_right ha, le_trans ha le_self_add]
+
 private lemma encard_biUnion_ge_of_subset {Q X : Type*} {U : Q → Set X} {S : Set Q} {F : Finset Q}
     (hdisj : Pairwise (Function.onFun Disjoint U)) (hFS : ↑F ⊆ S) (hU : ∀ q ∈ F, (U q).Nonempty) :
     (F.card : ℕ∞) ≤ (⋃ q ∈ S, U q).encard := by
@@ -528,6 +578,7 @@ private lemma encard_biUnion_ge_of_subset {Q X : Type*} {U : Q → Set X} {S : S
   exact Set.encard_le_encard_of_injOn (fun q _ ↦ Set.mem_biUnion (hFS q.2) (hf q))
     fun q₁ _ q₂ _ h ↦ by_contra fun hne ↦
       Set.disjoint_left.mp (hdisj (Subtype.coe_ne_coe.mpr hne)) (hf q₁) (h ▸ hf q₂)
+
 private lemma min_biUnion_eq_of_min_eq {Q : Type*} {M : Type w} {N : Type w'}
     (A : Q → Set M) (B : Q → Set N) (S : Set Q) (m : ℕ)
     (hdisjA : Pairwise (Function.onFun Disjoint A)) (hdisjB : Pairwise (Function.onFun Disjoint B))
@@ -609,10 +660,13 @@ theorem hanfEquiv_mono_radius {L : Language.{u, v}} [L.IsRelational]
       (fun _ _ hne ↦ Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂))
       (fun _ _ hne ↦ Set.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (h₁.symm.trans h₂)) hminQ
   exact ⟨fun x ↦ hcount (.inl x), fun y ↦ hcount (.inr y)⟩
+
 private abbrev GB (L : Language.{u, v}) [L.IsRelational] (M : Type w) [L.Structure M]
     {n : ℕ} (a : Fin n → M) (r : ℕ) : L.Substructure M := gaifmanBallSubstructure L M a r
+
 private abbrev TB (L : Language.{u, v}) (M : Type w) [L.Structure M]
     {n : ℕ} (a : Fin n → M) (r : ℕ) : Set M := gaifmanTupleBall L M a r
+
 private lemma apGB {L : Language.{u, v}} [L.IsRelational] {M : Type w} [L.Structure M]
     {n : ℕ} (a : Fin n → M) (r : ℕ) (i : Fin n) : a i ∈ GB L M a r :=
   apply_mem_gaifmanBallSubstructure L M a r i
@@ -625,6 +679,7 @@ omit [L.IsRelational] in private lemma encard_gaifmanTupleBall_le {d : ℕ}
   rw [TB, gaifmanTupleBall_def]
   exact (Set.encard_iUnion_le_of_fintype _).trans ((Finset.sum_le_sum fun i _ ↦
     encard_gaifmanBall_le L hd (a i) r).trans_eq (by simp [Finset.sum_const, Nat.cast_mul]))
+
 omit [L.IsRelational] in private lemma not_adj_of_far_ball {n r : ℕ} {a : Fin n → M} {x : M}
     (hx : x ∉ TB L M a (2 * r + 1)) {u v : M}
     (hu : u ∈ TB L M a r) (hv : v ∈ gaifmanBall L M x r) :
@@ -638,18 +693,22 @@ omit [L.IsRelational] in private lemma not_adj_of_far_ball {n r : ℕ} {a : Fin 
       (by norm_cast; omega : (r : ℕ∞) + (1 + r) = ((2 * r + 1 : ℕ) : ℕ∞)))⟩)⟩
   rintro rfl; exact hx (mem_gaifmanTupleBall_iff.mpr ⟨i, SimpleGraph.edist_triangle.trans
     ((add_le_add hi hxv).trans (by rw [← Nat.cast_add]; exact Nat.cast_le.mpr (by omega)))⟩)
+
 private lemma mem_snoc_ball_split {n r : ℕ} {a : Fin n → M} {x z : M}
     (hz : z ∈ GB L M (Fin.snoc a x) r) : z ∈ TB L M a r ∨ z ∈ gaifmanBall L M x r := by
   obtain ⟨j, hj⟩ := mem_gaifmanBallSubstructure_iff.mp hz
   exact Fin.lastCases (fun h ↦ Or.inr (mem_gaifmanBall_iff.mpr (by simpa using h)))
     (fun j' h ↦ Or.inl (mem_gaifmanTupleBall_iff.mpr ⟨j', by simpa using h⟩)) j hj
+
 private lemma mem_snoc_left {n r : ℕ} {a : Fin n → M} {x z : M}
     (hz : z ∈ TB L M a r) : z ∈ GB L M (Fin.snoc a x) r :=
   let ⟨j, hj⟩ := mem_gaifmanTupleBall_iff.mp hz
   mem_gaifmanBallSubstructure_iff.mpr ⟨Fin.castSucc j, by simpa using hj⟩
+
 private lemma mem_snoc_right {n r : ℕ} {a : Fin n → M} {x z : M}
     (hz : z ∈ gaifmanBall L M x r) : z ∈ GB L M (Fin.snoc a x) r :=
   mem_gaifmanBallSubstructure_iff.mpr ⟨Fin.last n, by simpa using mem_gaifmanBall_iff.mp hz⟩
+
 private lemma tuple_split_of_far_ball {n r : ℕ} {a : Fin n → M} {x : M}
     (hx : x ∉ TB L M a (2 * r + 1)) {m : ℕ} (R : L.Relations m)
     (ts : Fin m → GB L M (Fin.snoc a x) r) (hrel : Structure.RelMap R (fun k ↦ (ts k).1)) :
@@ -660,6 +719,7 @@ private lemma tuple_split_of_far_ball {n r : ℕ} {a : Fin n → M} {x : M}
   exact hnadj ⟨fun h ↦ by
       rw [← h] at hk₁; exact hk₁ ((mem_snoc_ball_split (ts k₂).2).resolve_right hk₂),
     m, R, fun k ↦ (ts k).1, hrel, ⟨k₂, rfl⟩, ⟨k₁, rfl⟩⟩
+
 omit [L.IsRelational] in private lemma relMap_fin0_iff_of_equiv {A : L.Substructure M}
     {B : L.Substructure N} (e : A ≃[L] B) (R : L.Relations 0) :
     Structure.RelMap R (Fin.elim0 : Fin 0 → M) ↔ Structure.RelMap R (Fin.elim0 : Fin 0 → N) := by
@@ -674,20 +734,24 @@ private noncomputable def glueHalf (er : GB L M a r ≃[L] GB L N b r)
     (g : PointedBallIso L M N x y r) (z : GB L M (Fin.snoc a x) r) : N :=
   @dite N (z.1 ∈ TB L M a r) (Classical.propDecidable _) (fun hz ↦ (er ⟨z.1, hz⟩).1)
     (fun hz ↦ (g.toEquiv ⟨z.1, mem_ballSub_single ((mem_snoc_ball_split z.2).resolve_left hz)⟩).1)
+
 private lemma glueHalf_left (er : GB L M a r ≃[L] GB L N b r) (g : PointedBallIso L M N x y r)
     {z : GB L M (Fin.snoc a x) r} (hz : z.1 ∈ TB L M a r) :
     glueHalf er g z = (er ⟨z.1, hz⟩).1 := dite_eq_left hz
+
 private lemma glueHalf_right (hx : x ∉ TB L M a (2 * r + 1)) (er : GB L M a r ≃[L] GB L N b r)
     (g : PointedBallIso L M N x y r) {z : GB L M (Fin.snoc a x) r}
     (hz : z.1 ∈ gaifmanBall L M x r) :
     glueHalf er g z = (g.toEquiv ⟨z.1, mem_ballSub_single hz⟩).1 :=
   dite_eq_right fun ha ↦ (not_adj_of_far_ball hx ha hz).1 rfl
+
 private lemma glueHalf_mem (hx : x ∉ TB L M a (2 * r + 1)) (er : GB L M a r ≃[L] GB L N b r)
     (g : PointedBallIso L M N x y r) (z : GB L M (Fin.snoc a x) r) :
     glueHalf er g z ∈ GB L N (Fin.snoc b y) r :=
   (mem_snoc_ball_split z.2).elim (fun hz ↦ glueHalf_left er g hz ▸ mem_snoc_left (er ⟨z.1, hz⟩).2)
     fun hz ↦ glueHalf_right hx er g hz ▸
       mem_snoc_right (mem_ball_of_ballSub_single (g.toEquiv ⟨z.1, mem_ballSub_single hz⟩).2)
+
 private lemma glueHalf_cancel (hx : x ∉ TB L M a (2 * r + 1)) (hy : y ∉ TB L N b (2 * r + 1))
     (er : GB L M a r ≃[L] GB L N b r) (g : PointedBallIso L M N x y r)
     (z : GB L M (Fin.snoc a x) r) :
@@ -701,6 +765,7 @@ private lemma glueHalf_cancel (hx : x ∉ TB L M a (2 * r + 1)) (hy : y ∉ TB L
     exact (glueHalf_right hy er.symm g.symm (z := ⟨glueHalf er g z, glueHalf_mem hx er g z⟩)
       hm).trans (subIso_symm_apply g.toEquiv (mem_ballSub_single hz) (mem_ballSub_single hm)
         (glueHalf_right hx er g hz).symm)
+
 private noncomputable def glueDisjointBallIso (hx : x ∉ TB L M a (2 * r + 1))
     (hy : y ∉ TB L N b (2 * r + 1)) (er : GB L M a r ≃[L] GB L N b r)
     (her : ∀ i : Fin n, (er ⟨a i, apGB a r i⟩).1 = b i) (g : PointedBallIso L M N x y r) :
@@ -783,6 +848,7 @@ private lemma nearBall_mem_fwd (e : GB L M a (3 * r + 1) ≃[L] GB L N b (3 * r 
         (by simp; norm_cast; omega) (mem_gaifmanBall_iff.mpr hj')).2⟩)⟩
   · have hm := mem_gaifmanBall_of_substructure_iso e i₀ hxu hzX
     exact ⟨hm.1, mem_snoc_right (hy ▸ hm.2)⟩
+
 private noncomputable def nearBallIso (e : GB L M a (3 * r + 1) ≃[L] GB L N b (3 * r + 1))
     (he : ∀ i : Fin n, (e ⟨a i, apGB a (3 * r + 1) i⟩).1 = b i)
     {x : M} (hx : x ∈ TB L M a (2 * r + 1)) :
@@ -809,6 +875,7 @@ private noncomputable def nearBallIso (e : GB L M a (3 * r + 1) ≃[L] GB L N b 
       (fun i' ↦ (congrArg (fun u ↦ (e u).1) (Subtype.ext (by simp) :
           (⟨_, _⟩ : GB L M a (3 * r + 1)) = ⟨a i', apGB a (3 * r + 1) i'⟩)).trans
         ((he i').trans (by simp))) i⟩
+
 private lemma hanf_far_map (e : GB L M a (3 * r + 1) ≃[L] GB L N b (3 * r + 1))
     (he : ∀ i : Fin n, (e ⟨a i, apGB a (3 * r + 1) i⟩).1 = b i) {P : Type*} [L.Structure P]
     {x₀ : P} {u : M} (huB : u ∈ TB L M a (2 * r + 1)) (g : PointedBallIso L P M x₀ u r) :
@@ -872,6 +939,7 @@ private lemma hanf_far_choice {k d n j : ℕ} (hnj : n + (j + 1) ≤ k)
   rw [show S_N.encard = (S_N ∩ B_N).encard by
     rw [← Set.encard_sdiff_add_encard_inter S_N B_N, hdiff0, zero_add], ← hc₀] at hSN_ge
   exact absurd hSN_ge (by norm_cast; omega)
+
 private lemma hanf_step_forth {k d n j : ℕ} (hnj : n + (j + 1) ≤ k)
     (hdM : ∀ u : M, {v : M | (gaifmanGraph L M).Adj u v}.encard ≤ d)
     (hH : HanfEquiv L M N (hanfRadius k) (hanfThreshold k d)) {a : Fin n → M} {b : Fin n → N}
@@ -886,6 +954,7 @@ private lemma hanf_step_forth {k d n j : ℕ} (hnj : n + (j + 1) ≤ k)
   · obtain ⟨y, hy, ⟨g⟩⟩ := hanf_far_choice hnj hdM hH e he hx
     obtain ⟨er, her⟩ := restrictBallIso (hanfRadius_mono (Nat.le_succ j)) e he
     obtain ⟨e', he'⟩ := glueDisjointBallIso hx hy er her g; exact ⟨y, e', he'⟩
+
 private lemma hanf_invariant_efWin {k d : ℕ}
     (hdM : ∀ u : M, {v : M | (gaifmanGraph L M).Adj u v}.encard ≤ d)
     (hdN : ∀ v : N, {u : N | (gaifmanGraph L N).Adj v u}.encard ≤ d)
@@ -993,13 +1062,16 @@ section NonDefinability
 
 private theorem finite_graph_relations : Finite (Σ l, Language.graph.Relations l) :=
   Finite.of_injective (fun _ ↦ ()) fun ⟨_, .adj⟩ ⟨_, .adj⟩ _ ↦ rfl
+
 private lemma graph_relMap_adj_iff {V : Type*} (G : SimpleGraph V) (R : Language.graph.Relations 2)
     (xs : Fin 2 → V) :
     @Structure.RelMap Language.graph V G.structure 2 R xs ↔ G.Adj (xs 0) (xs 1) := by cases R; rfl
+
 private def graphIsoToLang {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     @_root_.FirstOrder.Language.Equiv Language.graph V W G.structure H.structure :=
   let _ := G.structure; let _ := H.structure
   ⟨e.toEquiv, fun f _ ↦ isEmptyElim f, fun {_} R _ ↦ by cases R; exact e.map_rel_iff⟩
+
 private lemma min_encard_eq_of_forall {α : Type*} (p : α → Prop) {t : ℕ∞}
     (hp : ∀ x, p x) (ht : t ≤ (Set.univ : Set α).encard) : min {x | p x}.encard t = t := by
   rw [Set.eq_univ_iff_forall.mpr hp, min_eq_right ht]
@@ -1033,6 +1105,7 @@ private lemma bot_ball_eq_center {V : Type*} (c z : V) (R : ℕ)
     fun ⟨p⟩ ↦ by cases p with | nil => exact hne rfl | cons h _ => exact h
   exact absurd (SimpleGraph.edist_eq_top_of_not_reachable hnr ▸ hi)
     (not_le_of_gt (WithTop.coe_lt_top R))
+
 private def bot_pointedBallIso {V₁ V₂ : Type*} (x : V₁) (y : V₂) (R : ℕ) :
     @PointedBallIso Language.graph _ V₁ V₂ (⊥ : SimpleGraph V₁).structure
       (⊥ : SimpleGraph V₂).structure x y R :=
@@ -1094,6 +1167,7 @@ private lemma cycleGraph_deg_le_two (m : ℕ) (v : Fin m) :
     change ((SimpleGraph.cycleGraph (n + 2)).neighborSet v).encard ≤ 2
     rw [SimpleGraph.cycleGraph_neighborSet]
     exact (Set.encard_insert_le _ _).trans_eq (by rw [Set.encard_singleton, one_add_one_eq_two])
+
 private lemma disjointCycleGraph_deg_le_two (m₁ m₂ : ℕ) (z : Fin m₁ ⊕ Fin m₂) :
     {w : Fin m₁ ⊕ Fin m₂ | (@gaifmanGraph Language.graph (Fin m₁ ⊕ Fin m₂)
       (disjointCycleGraph m₁ m₂).structure).Adj z w}.encard ≤ 2 := by
@@ -1108,14 +1182,18 @@ private lemma disjointCycleGraph_deg_le_two (m₁ m₂ : ℕ) (z : Fin m₁ ⊕ 
     change ((disjointCycleGraph m₁ m₂).neighborSet (.inr w)).encard ≤ 2
     rw [disjointCycleGraph_def, SimpleGraph.neighborSet_sum_inr]
     exact (Set.encard_image_le _ _).trans h1
+
 private def cycleEmb (k r : ℕ) (hk : 2 * r ≤ k) (i : Fin (2 * r + 1)) : Fin (k + 2) :=
   ⟨i.1, by omega⟩ - ⟨r, by omega⟩
+
 private def cycleIdx (k r : ℕ) (hk : 2 * r ≤ k) (z : Fin (k + 2)) : Fin (2 * r + 1) :=
   if h : (z + ⟨r, by omega⟩).1 < 2 * r + 1 then ⟨_, h⟩ else ⟨0, by omega⟩
+
 private lemma cycleIdx_emb {k r : ℕ} (hk : 2 * r ≤ k) (i : Fin (2 * r + 1)) :
     cycleIdx k r hk (cycleEmb k r hk i) = i :=
   have heq : (cycleEmb k r hk i + ⟨r, by omega⟩).1 = i.1 := by dsimp [cycleEmb]; rw [sub_add_cancel]
   Fin.ext (by dsimp [cycleIdx]; rw [dite_eq_left (heq ▸ i.2)]; exact heq)
+
 private lemma cycleGraph_zero_ball_char {k r : ℕ} (hk : 2 * r ≤ k) :
     cycleEmb k r hk ⟨r, by omega⟩ = 0 ∧
       (∀ i j : Fin (2 * r + 1), (SimpleGraph.cycleGraph (k + 2)).Adj
@@ -1173,6 +1251,7 @@ private lemma cycleGraph_zero_ball_char {k r : ℕ} (hk : 2 * r ≤ k) :
       exact (hmem (i.1 - r) (by omega)).1.trans (Nat.cast_le.mpr (by omega))
     · rw [show i = ⟨r - (r - i.1), by omega⟩ from Fin.ext (by simp; omega)]
       exact (hmem (r - i.1) (by omega)).2.trans (Nat.cast_le.mpr (by omega))
+
 private def cycleGraph_zero_pointedBallIso {k₁ k₂ r : ℕ} (hk₁ : 2 * r ≤ k₁) (hk₂ : 2 * r ≤ k₂) :
     @PointedBallIso Language.graph _ (Fin (k₁ + 2)) (Fin (k₂ + 2))
       (SimpleGraph.cycleGraph (k₁ + 2)).structure
@@ -1208,6 +1287,7 @@ private def cycleGraph_zero_pointedBallIso {k₁ k₂ r : ℕ} (hk₁ : 2 * r �
       change (SimpleGraph.cycleGraph (k₂ + 2)).Adj _ _ ↔ (SimpleGraph.cycleGraph (k₁ + 2)).Adj _ _
       dsimp only; rw [hi, hj, cycleIdx_emb, cycleIdx_emb, hAdj₂, hAdj₁],
     by change cycleEmb k₂ r hk₂ (cycleIdx k₁ r hk₁ 0) = 0; rw [← hCen₁, cycleIdx_emb, hCen₂]⟩
+
 private def pointIsoOfLangEquiv (L : Language) [L.IsRelational] {M N : Type*}
     [L.Structure M] [L.Structure N] (e : M ≃[L] N) (x : M) (r : ℕ) :
     PointedBallIso L M N x (e x) r :=
@@ -1219,6 +1299,7 @@ private def pointIsoOfLangEquiv (L : Language) [L.IsRelational] {M N : Type*}
       rintro b rfl _
       exact PaperLib.FirstOrder.Language.Equiv.gaifmanBallSubstructureIso_apply e ![x] r _
     exact h1 (funext fun i ↦ by fin_cases i; rfl) rfl⟩
+
 private def cycleGraph_rot_pointedBallIso {k : ℕ} (r : ℕ) (v : Fin (k + 2)) :
     @PointedBallIso Language.graph _ (Fin (k + 2)) (Fin (k + 2))
       (SimpleGraph.cycleGraph (k + 2)).structure
@@ -1228,6 +1309,7 @@ private def cycleGraph_rot_pointedBallIso {k : ℕ} (r : ℕ) (v : Fin (k + 2)) 
     ⟨_root_.Equiv.addRight v, by simp [SimpleGraph.cycleGraph_adj]⟩
   (zero_add v : graphIsoToLang gIso 0 = v) ▸
     pointIsoOfLangEquiv Language.graph (graphIsoToLang gIso) 0 r
+
 private lemma sum_inl_edist {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) :
     ∀ {x₀ z : V ⊕ W} (p : (G ⊕g H).Walk x₀ z) {v : V}, x₀ = .inl v →
       ∃ u : V, z = .inl u ∧ G.edist v u ≤ p.length := by
@@ -1241,6 +1323,7 @@ private lemma sum_inl_edist {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W
       exact ⟨u, rfl, SimpleGraph.edist_triangle.trans ((add_le_add
         (SimpleGraph.edist_eq_one_iff_adj.mpr (SimpleGraph.sum_adj_inl.mp hadj)).le hq).trans
         (by simp; norm_cast; omega))⟩
+
 private noncomputable def sum_inl_pointedBallIso {V W : Type*}
     (G : SimpleGraph V) (H : SimpleGraph W) (v : V) (r : ℕ) :
     @PointedBallIso Language.graph _ V (V ⊕ W) G.structure (G ⊕g H).structure v (.inl v) r := by
@@ -1267,12 +1350,14 @@ private noncomputable def sum_inl_pointedBallIso {V W : Type*}
     (fun u ↦ Sum.inl.inj (hinv_eq _).symm) (fun z ↦ (hinv_eq z).symm) fun {_} R _ ↦ by
       cases R; change (G ⊕g H).Adj (.inl _) (.inl _) ↔
         G.Adj _ _; exact SimpleGraph.sum_adj_inl, rfl⟩
+
 private noncomputable def sum_inr_pointedBallIso {V W : Type*} (G : SimpleGraph V)
     (H : SimpleGraph W) (w : W) (r : ℕ) :
     @PointedBallIso Language.graph _ W (V ⊕ W) H.structure (G ⊕g H).structure w (.inr w) r :=
   let _ := H.structure; let _ := (G ⊕g H).structure; let _ := (H ⊕g G).structure
   (sum_inl_pointedBallIso H G w r).trans (pointIsoOfLangEquiv Language.graph
     (graphIsoToLang (SimpleGraph.Iso.sumComm (G := H) (H := G))) (.inl w) r)
+
 private lemma hanfEquiv_cycle_vs_disjoint {m₁ m₂ n r t : ℕ}
     (hm₁ : 2 * r + 2 ≤ m₁) (hm₂ : 2 * r + 2 ≤ m₂) (hn : 2 * r + 2 ≤ n)
     (htm : t ≤ m₁ + m₂) (htn : t ≤ n) :
@@ -1331,9 +1416,11 @@ private def fourCycleSentence : Language.graph.Sentence :=
   (∼(x 0 =' x 2) ⊓ ∼(x 1 =' x 3) ⊓ Language.adj.boundedFormula₂ (x 0) (x 1) ⊓
     Language.adj.boundedFormula₂ (x 1) (x 2) ⊓ Language.adj.boundedFormula₂ (x 2) (x 3) ⊓
     Language.adj.boundedFormula₂ (x 3) (x 0)).exs
+
 private lemma quantifierRank_fourCycleSentence : fourCycleSentence.quantifierRank = 4 := by
   simp [fourCycleSentence, BoundedFormula.quantifierRank_exs, BoundedFormula.quantifierRank_inf,
     BoundedFormula.quantifierRank_not, Relations.boundedFormula₂]
+
 private lemma cycleGraph_eight_no_fourCycle :
     ¬ @Sentence.Realize Language.graph (Fin 8) (SimpleGraph.cycleGraph 8).structure
       fourCycleSentence := by

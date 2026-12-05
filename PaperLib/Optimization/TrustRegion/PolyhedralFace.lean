@@ -129,12 +129,15 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 half-space presentation `R : PolyhedralRep H`. -/
 def PolyhedralRep.carrier (R : PolyhedralRep H) : Set H :=
   {x | ∀ c ∈ R.constraints, ⟪c.1, x⟫_ℝ ≤ c.2}
+
 /-- Definitional unfolding of `PolyhedralRep.carrier`. -/
 theorem PolyhedralRep.carrier_def (R : PolyhedralRep H) :
     R.carrier = {x | ∀ c ∈ R.constraints, ⟪c.1, x⟫_ℝ ≤ c.2} := rfl
+
 /-- Membership characterization for `PolyhedralRep.carrier`. -/
 @[simp, grind =] theorem PolyhedralRep.mem_carrier_iff (R : PolyhedralRep H) {x : H} :
     x ∈ R.carrier ↔ ∀ c ∈ R.constraints, ⟪c.1, x⟫_ℝ ≤ c.2 := Iff.rfl
+
 /-- The carrier of any `PolyhedralRep` is a `TauCeti.IsConvexPolyhedron`. -/
 theorem PolyhedralRep.isConvexPolyhedron_carrier (R : PolyhedralRep H) :
     TauCeti.IsConvexPolyhedron R.carrier := by
@@ -144,12 +147,15 @@ theorem PolyhedralRep.isConvexPolyhedron_carrier (R : PolyhedralRep H) :
   rw [heq]
   exact TauCeti.isConvexPolyhedron_halfspaceInter
     (fun c : {c // c ∈ R.constraints} ↦ c.1.1) (fun c : {c // c ∈ R.constraints} ↦ c.1.2)
+
 /-- The carrier of any `PolyhedralRep` is closed. -/
 theorem PolyhedralRep.isClosed_carrier (R : PolyhedralRep H) : IsClosed R.carrier :=
   R.isConvexPolyhedron_carrier.isClosed
+
 /-- The carrier of any `PolyhedralRep` is convex. -/
 theorem PolyhedralRep.convex_carrier (R : PolyhedralRep H) : Convex ℝ R.carrier :=
   R.isConvexPolyhedron_carrier.convex
+
 /-- In a finite-dimensional real inner product space, every `TauCeti.IsConvexPolyhedron` (including
 the empty set) admits a `PolyhedralRep` whose carrier equals `P`. -/
 theorem exists_polyhedralRep_of_isConvexPolyhedron [FiniteDimensional ℝ H] {P : Set H}
@@ -158,6 +164,7 @@ theorem exists_polyhedralRep_of_isConvexPolyhedron [FiniteDimensional ℝ H] {P 
   obtain ⟨m, a, b, rfl⟩ := TauCeti.isConvexPolyhedron_iff_exists_inner_le.mp hP
   refine ⟨⟨Finset.univ.image fun i : Fin m ↦ (a i, b i)⟩, ?_⟩
   ext x; simp [PolyhedralRep.mem_carrier_iff]
+
 /-- In a finite-dimensional real inner product space, a subset `P` is a convex polyhedron if and
 only if it is the carrier of some finite half-space presentation `R : PolyhedralRep H`. -/
 theorem isConvexPolyhedron_iff_exists_polyhedralRep [FiniteDimensional ℝ H] {P : Set H} :
@@ -176,31 +183,39 @@ lie in `F`. -/
 def IsFace (Ω F : Set E) : Prop :=
   F.Nonempty ∧ F ⊆ Ω ∧ Convex ℝ F ∧
     ∀ x ∈ Ω, ∀ y ∈ Ω, ∀ t ∈ Set.Ioo (0 : ℝ) 1, (1 - t) • x + t • y ∈ F → x ∈ F ∧ y ∈ F
+
 /-- Definitional unfolding of `Optimization.IsFace`. -/
 theorem isFace_def (Ω F : Set E) :
     IsFace Ω F = (F.Nonempty ∧ F ⊆ Ω ∧ Convex ℝ F ∧
       ∀ x ∈ Ω, ∀ y ∈ Ω, ∀ t ∈ Set.Ioo (0 : ℝ) 1, (1 - t) • x + t • y ∈ F → x ∈ F ∧ y ∈ F) := rfl
+
 /-- Characterization of `Optimization.IsFace`. -/
 @[simp, grind =] theorem isFace_iff {Ω F : Set E} :
     IsFace Ω F ↔ F.Nonempty ∧ F ⊆ Ω ∧ Convex ℝ F ∧
       ∀ x ∈ Ω, ∀ y ∈ Ω, ∀ t ∈ Set.Ioo (0 : ℝ) 1, (1 - t) • x + t • y ∈ F → x ∈ F ∧ y ∈ F :=
   Iff.rfl
+
 /-- A face is nonempty. -/
 theorem IsFace.nonempty {Ω F : Set E} (h : IsFace Ω F) : F.Nonempty := h.1
+
 /-- A face of `Ω` is a subset of `Ω`. -/
 theorem IsFace.subset {Ω F : Set E} (h : IsFace Ω F) : F ⊆ Ω := h.2.1
+
 /-- A face of `Ω` is convex. -/
 theorem IsFace.convex {Ω F : Set E} (h : IsFace Ω F) : Convex ℝ F := h.2.2.1
+
 /-- Both endpoints of an open segment in `Ω` meeting a face `F` belong to `F`. -/
 theorem IsFace.mem_endpoints {Ω F : Set E} (h : IsFace Ω F) {x y : E} (hx : x ∈ Ω) (hy : y ∈ Ω)
     {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) (hmem : (1 - t) • x + t • y ∈ F) : x ∈ F ∧ y ∈ F :=
   h.2.2.2 x hx y hy t ht hmem
+
 /-- Every face of `Ω` is an extreme subset of `Ω` in the sense of Mathlib's `IsExtreme`. -/
 theorem IsFace.isExtreme {Ω F : Set E} (h : IsFace Ω F) : IsExtreme ℝ Ω F := by
   refine ⟨h.subset, fun x hx y hy z hz hzxy ↦ ?_⟩
   rcases hzxy with ⟨a, b, ha, hb, hab, rfl⟩
   have ha_eq : a = 1 - b := by linarith
   subst ha_eq; exact (h.mem_endpoints hx hy ⟨hb, by linarith⟩ hz).1
+
 /-- `IsFace Ω F` is equivalent to `F.Nonempty ∧ Convex ℝ F ∧ IsExtreme ℝ Ω F`. -/
 theorem isFace_iff_isExtreme {Ω F : Set E} :
     IsFace Ω F ↔ F.Nonempty ∧ Convex ℝ F ∧ IsExtreme ℝ Ω F := by
@@ -210,16 +225,20 @@ theorem isFace_iff_isExtreme {Ω F : Set E} :
     ⟨1 - t, t, sub_pos.mpr ht.2, ht.1, sub_add_cancel 1 t, rfl⟩
   exact ⟨hext.left_mem_of_mem_openSegment hx hy hmem hseg,
     hext.right_mem_of_mem_openSegment hx hy hmem hseg⟩
+
 /-- Any nonempty convex set is a face of itself. -/
 theorem IsFace.refl {Ω : Set E} (hne : Ω.Nonempty) (hconv : Convex ℝ Ω) : IsFace Ω Ω :=
   ⟨hne, Set.Subset.rfl, hconv, fun _ hx _ hy _ _ _ ↦ ⟨hx, hy⟩⟩
+
 /-- Transitivity of the face relation. -/
 theorem IsFace.trans {Ω F G : Set E} (hOF : IsFace Ω F) (hFG : IsFace F G) : IsFace Ω G :=
   isFace_iff_isExtreme.mpr ⟨hFG.nonempty, hFG.convex, hOF.isExtreme.trans hFG.isExtreme⟩
+
 /-- A nonempty intersection of two faces of `Ω` is a face of `Ω`. -/
 theorem IsFace.inter {Ω F₁ F₂ : Set E} (h₁ : IsFace Ω F₁) (h₂ : IsFace Ω F₂)
     (hne : (F₁ ∩ F₂).Nonempty) : IsFace Ω (F₁ ∩ F₂) :=
   isFace_iff_isExtreme.mpr ⟨hne, h₁.convex.inter h₂.convex, h₁.isExtreme.inter h₂.isExtreme⟩
+
 /-- If `F` is a face of `Ω` and `F ⊆ G ⊆ Ω`, then `F` is a face of `G`. -/
 theorem IsFace.mono {Ω F G : Set E} (hOF : IsFace Ω F) (hFG : F ⊆ G) (hGO : G ⊆ Ω) :
     IsFace G F :=
@@ -233,38 +252,49 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 For nonempty `F ⊆ Ω` and any `x ∈ intrinsicInterior ℝ F`, this equals `normalCone Ω x`; when
 `F = ∅`, the empty intersection defaults to `Set.univ`. -/
 def faceNormalCone (Ω F : Set H) : Set H := ⋂ y ∈ F, normalCone Ω y
+
 /-- Definitional unfolding of `Optimization.faceNormalCone`. -/
 theorem faceNormalCone_def (Ω F : Set H) : faceNormalCone Ω F = ⋂ y ∈ F, normalCone Ω y := rfl
+
 /-- Membership characterization for `Optimization.faceNormalCone`. -/
 @[simp, grind =] theorem mem_faceNormalCone_iff {Ω F : Set H} {v : H} :
     v ∈ faceNormalCone Ω F ↔ ∀ y ∈ F, v ∈ normalCone Ω y := by simp [faceNormalCone_def]
+
 /-- Totalized empty-set boundary value: `faceNormalCone Ω ∅ = Set.univ`. -/
 @[simp] theorem faceNormalCone_empty (Ω : Set H) : faceNormalCone Ω ∅ = Set.univ := by ext v; simp
+
 /-- `0` belongs to `faceNormalCone Ω F` whenever `F ⊆ Ω`. -/
 theorem zero_mem_faceNormalCone {Ω F : Set H} (hsub : F ⊆ Ω) : (0 : H) ∈ faceNormalCone Ω F :=
   mem_faceNormalCone_iff.mpr fun _ hy ↦ zero_mem_normalCone (hsub hy)
+
 /-- `faceNormalCone Ω F` is closed under nonnegative scaling. -/
 theorem smul_mem_faceNormalCone {Ω F : Set H} {v : H} {c : ℝ} (hc : 0 ≤ c)
     (hv : v ∈ faceNormalCone Ω F) : c • v ∈ faceNormalCone Ω F :=
   mem_faceNormalCone_iff.mpr fun y hy ↦ smul_mem_normalCone hc (mem_faceNormalCone_iff.mp hv y hy)
+
 /-- `faceNormalCone Ω F` is closed under addition. -/
 theorem add_mem_faceNormalCone {Ω F : Set H} {u v : H} (hu : u ∈ faceNormalCone Ω F)
     (hv : v ∈ faceNormalCone Ω F) : u + v ∈ faceNormalCone Ω F :=
   mem_faceNormalCone_iff.mpr fun y hy ↦
     add_mem_normalCone (mem_faceNormalCone_iff.mp hu y hy) (mem_faceNormalCone_iff.mp hv y hy)
+
 /-- `faceNormalCone Ω F` is always closed. -/
 theorem isClosed_faceNormalCone (Ω F : Set H) : IsClosed (faceNormalCone Ω F) :=
   isClosed_biInter fun y _ ↦ isClosed_normalCone Ω y
+
 /-- `faceNormalCone Ω F` is always convex. -/
 theorem convex_faceNormalCone (Ω F : Set H) : Convex ℝ (faceNormalCone Ω F) :=
   convex_iInter fun _ ↦ convex_iInter fun _ ↦ convex_normalCone Ω _
+
 /-- For every `y ∈ F`, `faceNormalCone Ω F ⊆ normalCone Ω y`. -/
 theorem faceNormalCone_subset_normalCone {Ω F : Set H} {y : H} (hy : y ∈ F) :
     faceNormalCone Ω F ⊆ normalCone Ω y := fun _ hv ↦ mem_faceNormalCone_iff.mp hv y hy
+
 /-- `faceNormalCone Ω` is antitone in the face argument. -/
 theorem faceNormalCone_antitone {Ω F₁ F₂ : Set H} (h : F₁ ⊆ F₂) :
     faceNormalCone Ω F₂ ⊆ faceNormalCone Ω F₁ :=
   fun _ hv ↦ mem_faceNormalCone_iff.mpr fun y hy ↦ mem_faceNormalCone_iff.mp hv y (h hy)
+
 /-- If `F ⊆ Ω` and `x ∈ intrinsicInterior ℝ F`, then every normal vector to `Ω` at `x` is also
 normal to `Ω` at every `y ∈ F`. -/
 theorem normalCone_subset_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆ Ω) {x y : H}
@@ -279,6 +309,7 @@ theorem normalCone_subset_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆ 
   have hzx : ⟪v, z - x⟫_ℝ ≤ 0 := (mem_normalCone_iff.mp hv).2 z hz
   rw [show z - y = (z - x) - (y - x) by abel, inner_sub_right, hv0, sub_zero]
   exact hzx
+
 /-- For any `F ⊆ Ω` and any relative interior point `x ∈ intrinsicInterior ℝ F`, the normal cone
 at `x` equals the face normal cone `faceNormalCone Ω F`. -/
 theorem normalCone_eq_faceNormalCone_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆ Ω) {x : H}
@@ -287,12 +318,14 @@ theorem normalCone_eq_faceNormalCone_of_mem_intrinsicInterior {Ω F : Set H} (hs
     (fun _ hv ↦ mem_faceNormalCone_iff.mpr fun _ hy ↦
       normalCone_subset_of_mem_intrinsicInterior hsub hx hy hv)
     (faceNormalCone_subset_normalCone (intrinsicInterior_subset hx))
+
 /-- On `intrinsicInterior ℝ F` (for `F ⊆ Ω`), `normalCone Ω` is constant. -/
 theorem normalCone_eq_of_mem_intrinsicInterior {Ω F : Set H} (hsub : F ⊆ Ω) {x y : H}
     (hx : x ∈ intrinsicInterior ℝ F) (hy : y ∈ intrinsicInterior ℝ F) :
     normalCone Ω x = normalCone Ω y := by
   rw [normalCone_eq_faceNormalCone_of_mem_intrinsicInterior hsub hx,
     normalCone_eq_faceNormalCone_of_mem_intrinsicInterior hsub hy]
+
 /-- If `F₁ ⊆ Ω`, `x ∈ intrinsicInterior ℝ F₁`, and `F₂` is a face of `Ω` containing `x`, then
 `F₁ ⊆ F₂`. -/
 theorem IsFace.subset_of_mem_intrinsicInterior {Ω F₁ F₂ : Set H} (hF₂ : IsFace Ω F₂)
@@ -313,6 +346,7 @@ theorem IsFace.subset_of_mem_intrinsicInterior {Ω F₁ F₂ : Set H} (hF₂ : I
             rw [add_smul, add_smul, neg_smul]; abel
       _ = x := by rw [hc1, hc2, one_smul, zero_smul, add_zero]
   exact (hF₂.mem_endpoints (hsub hzt) (hsub hy) hs_mem (hcomb.symm ▸ hx₂)).2
+
 /-- Two faces of `Ω` sharing a point in both of their intrinsic interiors are equal. -/
 theorem IsFace.eq_of_mem_intrinsicInterior {Ω F₁ F₂ : Set H} (hF₁ : IsFace Ω F₁)
     (hF₂ : IsFace Ω F₂) {x : H} (hx₁ : x ∈ intrinsicInterior ℝ F₁)
@@ -331,17 +365,21 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 noncomputable def PolyhedralRep.activeConstraints (R : PolyhedralRep H) (x : H) :
     Finset (H × ℝ) :=
   @Finset.filter (H × ℝ) (fun c ↦ ⟪c.1, x⟫_ℝ = c.2) (Classical.decPred _) R.constraints
+
 /-- Definitional unfolding of `PolyhedralRep.activeConstraints`. -/
 theorem PolyhedralRep.activeConstraints_def (R : PolyhedralRep H) (x : H) :
     R.activeConstraints x =
       @Finset.filter (H × ℝ) (fun c ↦ ⟪c.1, x⟫_ℝ = c.2) (Classical.decPred _) R.constraints := rfl
+
 /-- Membership characterization for `PolyhedralRep.activeConstraints`. -/
 @[simp, grind =] theorem PolyhedralRep.mem_activeConstraints_iff (R : PolyhedralRep H) {x : H}
     {c : H × ℝ} : c ∈ R.activeConstraints x ↔ c ∈ R.constraints ∧ ⟪c.1, x⟫_ℝ = c.2 :=
   Finset.mem_filter
+
 /-- Every active constraint belongs to `R.constraints`. -/
 theorem PolyhedralRep.activeConstraints_subset (R : PolyhedralRep H) (x : H) :
     R.activeConstraints x ⊆ R.constraints := Finset.filter_subset _ _
+
 /-- Any inactive constraint at a feasible point `x ∈ R.carrier` is strictly satisfied. -/
 theorem PolyhedralRep.inner_lt_of_mem_constraints_not_active (R : PolyhedralRep H) {x : H}
     (hx : x ∈ R.carrier) {c : H × ℝ} (hc : c ∈ R.constraints) (hna : c ∉ R.activeConstraints x) :
@@ -352,21 +390,27 @@ theorem PolyhedralRep.inner_lt_of_mem_constraints_not_active (R : PolyhedralRep 
 constraint active at `x` remains active. -/
 def PolyhedralRep.activeFace (R : PolyhedralRep H) (x : H) : Set H :=
   {y ∈ R.carrier | ∀ c ∈ R.activeConstraints x, ⟪c.1, y⟫_ℝ = c.2}
+
 /-- Definitional unfolding of `PolyhedralRep.activeFace`. -/
 theorem PolyhedralRep.activeFace_def (R : PolyhedralRep H) (x : H) :
     R.activeFace x = {y ∈ R.carrier | ∀ c ∈ R.activeConstraints x, ⟪c.1, y⟫_ℝ = c.2} := rfl
+
 /-- Membership characterization for `PolyhedralRep.activeFace`. -/
 @[simp, grind =] theorem PolyhedralRep.mem_activeFace_iff (R : PolyhedralRep H) {x y : H} :
     y ∈ R.activeFace x ↔ y ∈ R.carrier ∧ ∀ c ∈ R.activeConstraints x, ⟪c.1, y⟫_ℝ = c.2 := Iff.rfl
+
 /-- Every feasible point `x ∈ R.carrier` belongs to its own active face `R.activeFace x`. -/
 theorem PolyhedralRep.self_mem_activeFace (R : PolyhedralRep H) {x : H} (hx : x ∈ R.carrier) :
     x ∈ R.activeFace x := ⟨hx, fun _ hc ↦ (R.mem_activeConstraints_iff.mp hc).2⟩
+
 /-- For `x ∈ R.carrier`, the active face `R.activeFace x` is nonempty. -/
 theorem PolyhedralRep.activeFace_nonempty (R : PolyhedralRep H) {x : H} (hx : x ∈ R.carrier) :
     (R.activeFace x).Nonempty := ⟨x, R.self_mem_activeFace hx⟩
+
 /-- Every active face is a subset of `R.carrier`. -/
 theorem PolyhedralRep.activeFace_subset_carrier (R : PolyhedralRep H) (x : H) :
     R.activeFace x ⊆ R.carrier := fun _ hy ↦ hy.1
+
 /-- Every active face of `R : PolyhedralRep H` is a `TauCeti.IsConvexPolyhedron`. -/
 theorem PolyhedralRep.isConvexPolyhedron_activeFace (R : PolyhedralRep H) (x : H) :
     TauCeti.IsConvexPolyhedron (R.activeFace x) := by
@@ -383,21 +427,26 @@ theorem PolyhedralRep.isConvexPolyhedron_activeFace (R : PolyhedralRep H) (x : H
     TauCeti.isConvexPolyhedron_halfspaceInter
       (fun c : {c // c ∈ R.activeConstraints x} ↦ -c.1.1)
       (fun c : {c // c ∈ R.activeConstraints x} ↦ -c.1.2)
+
 /-- Every active face of `R : PolyhedralRep H` is closed. -/
 theorem PolyhedralRep.isClosed_activeFace (R : PolyhedralRep H) (x : H) :
     IsClosed (R.activeFace x) := (R.isConvexPolyhedron_activeFace x).isClosed
+
 /-- Every active face of `R : PolyhedralRep H` is convex. -/
 theorem PolyhedralRep.convex_activeFace (R : PolyhedralRep H) (x : H) :
     Convex ℝ (R.activeFace x) := (R.isConvexPolyhedron_activeFace x).convex
+
 /-- Points in `R.activeFace x` activate at least all constraints active at `x`. -/
 theorem PolyhedralRep.activeConstraints_subset_of_mem_activeFace (R : PolyhedralRep H) {x y : H}
     (hy : y ∈ R.activeFace x) : R.activeConstraints x ⊆ R.activeConstraints y :=
   fun c hc ↦ R.mem_activeConstraints_iff.mpr ⟨R.activeConstraints_subset x hc, hy.2 c hc⟩
+
 /-- Larger active constraint sets correspond to smaller active faces. -/
 theorem PolyhedralRep.activeFace_subset_of_activeConstraints_subset (R : PolyhedralRep H)
     {x y : H} (hsub : R.activeConstraints x ⊆ R.activeConstraints y) :
     R.activeFace y ⊆ R.activeFace x :=
   fun _ hz ↦ ⟨hz.1, fun c hc ↦ hz.2 c (hsub hc)⟩
+
 /-- Points with identical active constraint sets have identical active faces. -/
 theorem PolyhedralRep.activeFace_eq_of_activeConstraints_eq (R : PolyhedralRep H) {x y : H}
     (heq : R.activeConstraints x = R.activeConstraints y) : R.activeFace x = R.activeFace y :=
@@ -564,12 +613,14 @@ theorem PolyhedralRep.exists_eq_activeFace_of_isFace [FiniteDimensional ℝ H]
   obtain ⟨x, hx⟩ := hF.nonempty.intrinsicInterior hF.convex
   exact ⟨x, hF.subset (intrinsicInterior_subset hx),
     R.eq_activeFace_of_isFace_of_mem_intrinsicInterior hF hx⟩
+
 /-- In finite dimensions, every face of a polyhedral carrier is itself a convex polyhedron. -/
 theorem PolyhedralRep.isConvexPolyhedron_of_isFace [FiniteDimensional ℝ H]
     (R : PolyhedralRep H) {F : Set H} (hF : IsFace R.carrier F) :
     TauCeti.IsConvexPolyhedron F := by
   obtain ⟨x, _, rfl⟩ := R.exists_eq_activeFace_of_isFace hF
   exact R.isConvexPolyhedron_activeFace x
+
 /-- In finite dimensions, every face of a polyhedral carrier is closed. -/
 theorem PolyhedralRep.isClosed_of_isFace [FiniteDimensional ℝ H]
     (R : PolyhedralRep H) {F : Set H} (hF : IsFace R.carrier F) : IsClosed F :=
@@ -607,12 +658,14 @@ noncomputable def productPolyhedralRep (R : ∀ k, PolyhedralRep (E k)) :
     @Finset.biUnion ι (PiLp 2 E × ℝ) (Classical.decEq _) Finset.univ fun k ↦
       @Finset.image (E k × ℝ) (PiLp 2 E × ℝ) (Classical.decEq _)
         (fun c ↦ (PiLp.single 2 k c.1, c.2)) (R k).constraints
+
 /-- Definitional unfolding of `(productPolyhedralRep R).constraints`. -/
 theorem productPolyhedralRep_def (R : ∀ k, PolyhedralRep (E k)) :
     (productPolyhedralRep R).constraints =
       @Finset.biUnion ι (PiLp 2 E × ℝ) (Classical.decEq _) Finset.univ fun k ↦
         @Finset.image (E k × ℝ) (PiLp 2 E × ℝ) (Classical.decEq _)
           (fun c ↦ (PiLp.single 2 k c.1, c.2)) (R k).constraints := rfl
+
 /-- Membership characterization for `(productPolyhedralRep R).constraints`. -/
 @[simp, grind =] theorem mem_constraints_productPolyhedralRep_iff (R : ∀ k, PolyhedralRep (E k))
     {c : PiLp 2 E × ℝ} :
@@ -637,6 +690,7 @@ theorem carrier_productPolyhedralRep (R : ∀ k, PolyhedralRep (E k)) :
       simpa [inner_piLp_single_left] using h (PiLp.single 2 k ck.1, ck.2) ⟨k, ck, hck, rfl⟩,
     fun h _ ⟨k, ck, hck, heq⟩ ↦ by
       subst heq; simpa [inner_piLp_single_left] using h k ck hck⟩
+
 /-- Active constraints of `productPolyhedralRep R` at `x` are precisely the lifted active
 constraints of each factor `R k` at `x k`. -/
 @[grind =] theorem mem_activeConstraints_productPolyhedralRep_iff
@@ -647,6 +701,7 @@ constraints of each factor `R k` at `x k`. -/
   refine ⟨fun ⟨⟨k, ck, hck, heq⟩, hact⟩ ↦ ?_, fun ⟨k, ck, ⟨hck, hact⟩, heq⟩ ↦ ?_⟩
   · subst heq; rw [inner_piLp_single_left] at hact; exact ⟨k, ck, ⟨hck, hact⟩, rfl⟩
   · subst heq; exact ⟨⟨k, ck, hck, rfl⟩, by rw [inner_piLp_single_left]; exact hact⟩
+
 /-- Inclusion of active constraint sets for `productPolyhedralRep R` splits coordinatewise. -/
 theorem activeConstraints_productPolyhedralRep_subset_iff (R : ∀ k, PolyhedralRep (E k))
     {x y : PiLp 2 E} :
@@ -662,6 +717,7 @@ theorem activeConstraints_productPolyhedralRep_subset_iff (R : ∀ k, Polyhedral
       ⟨(R k).activeConstraints_subset (x k) hck, hy_act.2⟩
   · obtain ⟨k, ck, hck, rfl⟩ := (mem_activeConstraints_productPolyhedralRep_iff R).mp hc
     exact (mem_activeConstraints_productPolyhedralRep_iff R).mpr ⟨k, ck, h k hck, rfl⟩
+
 /-- Equality of active constraint sets for `productPolyhedralRep R` splits coordinatewise. -/
 theorem activeConstraints_productPolyhedralRep_eq_iff (R : ∀ k, PolyhedralRep (E k))
     {x y : PiLp 2 E} :
@@ -670,6 +726,7 @@ theorem activeConstraints_productPolyhedralRep_eq_iff (R : ∀ k, PolyhedralRep 
       ∀ k, (R k).activeConstraints (x k) = (R k).activeConstraints (y k) := by
   simp only [Finset.Subset.antisymm_iff, activeConstraints_productPolyhedralRep_subset_iff,
     forall_and]
+
 /-- The active face of `productPolyhedralRep R` at `x` splits as the `PiLp 2` product of the
 factor active faces. -/
 theorem activeFace_productPolyhedralRep_eq (R : ∀ k, PolyhedralRep (E k)) (x : PiLp 2 E) :
@@ -923,14 +980,17 @@ section EuclideanBox
 `-x ≤ -a` (`(-1, -a)`), computable via `Finset.cons` since `(1 : ℝ) ≠ -1`. -/
 def intervalPolyhedralRep (a b : ℝ) : PolyhedralRep ℝ where
   constraints := Finset.cons ((1 : ℝ), b) {((-1 : ℝ), -a)} (by simp; norm_num)
+
 /-- Definitional unfolding of `(intervalPolyhedralRep a b).constraints`. -/
 theorem intervalPolyhedralRep_def (a b : ℝ) :
     (intervalPolyhedralRep a b).constraints =
       Finset.cons ((1 : ℝ), b) {((-1 : ℝ), -a)} (by simp; norm_num) := rfl
+
 /-- Membership characterization for `(intervalPolyhedralRep a b).constraints`. -/
 @[simp, grind =] theorem mem_constraints_intervalPolyhedralRep_iff {a b : ℝ} {c : ℝ × ℝ} :
     c ∈ (intervalPolyhedralRep a b).constraints ↔ c = (1, b) ∨ c = (-1, -a) := by
   rw [intervalPolyhedralRep_def, Finset.mem_cons, Finset.mem_singleton]
+
 /-- The carrier of `intervalPolyhedralRep a b` is `Set.Icc a b`. -/
 @[simp] theorem carrier_intervalPolyhedralRep (a b : ℝ) :
     (intervalPolyhedralRep a b).carrier = Set.Icc a b := by
@@ -938,6 +998,7 @@ theorem intervalPolyhedralRep_def (a b : ℝ) :
   simp only [PolyhedralRep.mem_carrier_iff, mem_constraints_intervalPolyhedralRep_iff,
     forall_eq_or_imp, forall_eq, Set.mem_Icc, RCLike.inner_apply, conj_trivial]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h₁, h₂⟩ ↦ ⟨by linarith, by linarith⟩⟩
+
 /-- At any strictly interior point `a < x < b`, no constraint of `intervalPolyhedralRep a b` is
 active. -/
 theorem activeConstraints_intervalPolyhedralRep_eq_empty_of_strict {a b x : ℝ}
@@ -948,6 +1009,7 @@ theorem activeConstraints_intervalPolyhedralRep_eq_empty_of_strict {a b x : ℝ}
   rcases hc.1 with rfl | rfl <;> (have h := hc.2; simp only [RCLike.inner_apply, conj_trivial] at h)
   · linarith
   · linarith
+
 /-- Active face of `intervalPolyhedralRep a b` at the left endpoint `a` when `a ≤ b`. -/
 theorem activeFace_intervalPolyhedralRep_left {a b : ℝ} (hab : a ≤ b) :
     (intervalPolyhedralRep a b).activeFace a = {a} := by
@@ -958,6 +1020,7 @@ theorem activeFace_intervalPolyhedralRep_left {a b : ℝ} (hab : a ≤ b) :
   refine ⟨fun ⟨_, hact⟩ ↦ ?_, fun h ↦ by subst h; exact ⟨⟨le_rfl, hab⟩, fun _ ⟨_, heq⟩ ↦ heq⟩⟩
   have h := hact (-1, -a) ⟨Or.inr rfl, by simp [RCLike.inner_apply]⟩
   simp only [RCLike.inner_apply, conj_trivial] at h; linarith
+
 /-- Active face of `intervalPolyhedralRep a b` at the right endpoint `b` when `a ≤ b`. -/
 theorem activeFace_intervalPolyhedralRep_right {a b : ℝ} (hab : a ≤ b) :
     (intervalPolyhedralRep a b).activeFace b = {b} := by
@@ -968,6 +1031,7 @@ theorem activeFace_intervalPolyhedralRep_right {a b : ℝ} (hab : a ≤ b) :
   refine ⟨fun ⟨_, hact⟩ ↦ ?_, fun h ↦ by subst h; exact ⟨⟨hab, le_rfl⟩, fun _ ⟨_, heq⟩ ↦ heq⟩⟩
   have h := hact (1, b) ⟨Or.inl rfl, by simp [RCLike.inner_apply]⟩
   simp only [RCLike.inner_apply, conj_trivial] at h; linarith
+
 /-- Active face of `intervalPolyhedralRep a b` at any strictly interior point `a < x < b`. -/
 theorem activeFace_intervalPolyhedralRep_interior {a b x : ℝ} (hax : a < x) (hxb : x < b) :
     (intervalPolyhedralRep a b).activeFace x = Set.Icc a b := by
@@ -978,43 +1042,54 @@ theorem activeFace_intervalPolyhedralRep_interior {a b x : ℝ} (hax : a < x) (h
 -/
 def euclideanBox {n : ℕ} (l u : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, l i ≤ x i ∧ x i ≤ u i}
+
 /-- Definitional unfolding of `Optimization.euclideanBox`. -/
 theorem euclideanBox_def {n : ℕ} (l u : Fin n → ℝ) :
     euclideanBox l u = {x : EuclideanSpace ℝ (Fin n) | ∀ i, l i ≤ x i ∧ x i ≤ u i} := rfl
+
 /-- Membership characterization for `Optimization.euclideanBox`. -/
 @[simp, grind =] theorem mem_euclideanBox_iff {n : ℕ} {l u : Fin n → ℝ}
     {x : EuclideanSpace ℝ (Fin n)} : x ∈ euclideanBox l u ↔ ∀ i, l i ≤ x i ∧ x i ≤ u i := Iff.rfl
+
 /-- `euclideanBox l u` is the `PiLp 2` product of closed intervals `Set.Icc (l i) (u i)`. -/
 theorem euclideanBox_eq_productSet {n : ℕ} (l u : Fin n → ℝ) :
     euclideanBox l u = productSet (fun i : Fin n ↦ Set.Icc (l i) (u i)) := rfl
+
 /-- `euclideanBox l u` is nonempty if and only if `l i ≤ u i` for every coordinate `i`. -/
 theorem nonempty_euclideanBox_iff {n : ℕ} {l u : Fin n → ℝ} :
     (euclideanBox l u).Nonempty ↔ ∀ i, l i ≤ u i := by
   rw [euclideanBox_eq_productSet, nonempty_productSet_iff]; simp only [Set.nonempty_Icc]
+
 /-- Canonical `PolyhedralRep` for `euclideanBox l u`, built as the `PiLp 2` product of
 one-dimensional `intervalPolyhedralRep (l i) (u i)` presentations. -/
 noncomputable def euclideanBoxPolyhedralRep {n : ℕ} (l u : Fin n → ℝ) :
     PolyhedralRep (EuclideanSpace ℝ (Fin n)) :=
   productPolyhedralRep (fun i : Fin n ↦ intervalPolyhedralRep (l i) (u i))
+
 /-- Definitional unfolding of `Optimization.euclideanBoxPolyhedralRep`. -/
 theorem euclideanBoxPolyhedralRep_def {n : ℕ} (l u : Fin n → ℝ) :
     euclideanBoxPolyhedralRep l u =
       productPolyhedralRep (fun i : Fin n ↦ intervalPolyhedralRep (l i) (u i)) := rfl
+
 /-- The carrier of `euclideanBoxPolyhedralRep l u` is `euclideanBox l u`. -/
 @[simp] theorem carrier_euclideanBoxPolyhedralRep {n : ℕ} (l u : Fin n → ℝ) :
     (euclideanBoxPolyhedralRep l u).carrier = euclideanBox l u := by
   rw [euclideanBoxPolyhedralRep_def, carrier_productPolyhedralRep, euclideanBox_eq_productSet]
   congr 1; funext i; exact carrier_intervalPolyhedralRep (l i) (u i)
+
 /-- Every Euclidean box is a `TauCeti.IsConvexPolyhedron`. -/
 theorem isConvexPolyhedron_euclideanBox {n : ℕ} (l u : Fin n → ℝ) :
     TauCeti.IsConvexPolyhedron (euclideanBox l u) :=
   carrier_euclideanBoxPolyhedralRep l u ▸ (euclideanBoxPolyhedralRep l u).isConvexPolyhedron_carrier
+
 /-- Every Euclidean box is closed. -/
 theorem isClosed_euclideanBox {n : ℕ} (l u : Fin n → ℝ) : IsClosed (euclideanBox l u) :=
   (isConvexPolyhedron_euclideanBox l u).isClosed
+
 /-- Every Euclidean box is convex. -/
 theorem convex_euclideanBox {n : ℕ} (l u : Fin n → ℝ) : Convex ℝ (euclideanBox l u) :=
   (isConvexPolyhedron_euclideanBox l u).convex
+
 /-- Every Euclidean box `euclideanBox l u` is compact. -/
 theorem isCompact_euclideanBox {n : ℕ} (l u : Fin n → ℝ) : IsCompact (euclideanBox l u) := by
   have heq : euclideanBox l u =
@@ -1024,6 +1099,7 @@ theorem isCompact_euclideanBox {n : ℕ} (l u : Fin n → ℝ) : IsCompact (eucl
     exact ⟨fun hx ↦ ⟨x.ofLp, fun i _ ↦ hx i, rfl⟩, fun ⟨_, hf, heq⟩ i ↦ heq ▸ hf i trivial⟩
   rw [heq]
   exact (isCompact_univ_pi fun _ ↦ isCompact_Icc).image (PiLp.continuous_toLp 2 (fun _ : Fin n ↦ ℝ))
+
 /-- At any strictly interior point of `euclideanBox l u`, no constraint of
 `euclideanBoxPolyhedralRep l u` is active. -/
 theorem activeConstraints_euclideanBoxPolyhedralRep_eq_empty_of_strict {n : ℕ} {l u : Fin n → ℝ}
@@ -1035,6 +1111,7 @@ theorem activeConstraints_euclideanBoxPolyhedralRep_eq_empty_of_strict {n : ℕ}
   rcases hc with ⟨i, ci, hci, _⟩
   rw [activeConstraints_intervalPolyhedralRep_eq_empty_of_strict (hstrict i).1 (hstrict i).2] at hci
   exact Finset.notMem_empty ci hci
+
 /-- The active face of `euclideanBoxPolyhedralRep l u` splits coordinatewise. -/
 theorem activeFace_euclideanBoxPolyhedralRep_eq {n : ℕ} (l u : Fin n → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) :

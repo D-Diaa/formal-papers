@@ -274,13 +274,17 @@ instance instFunLikeTreeAmbient : FunLike (TreeAmbient α) (List α) ℝ where
   coe_injective _ _ h := Subtype.ext h
 
 instance instZeroTreeAmbient : Zero (TreeAmbient α) := ⟨⟨0, by exact memTreeAmbient_zero⟩⟩
+
 instance instAddTreeAmbient : Add (TreeAmbient α) :=
   ⟨fun x y ↦ ⟨x.1 + y.1, by exact memTreeAmbient_add x.2 y.2⟩⟩
+
 instance instNegTreeAmbient : Neg (TreeAmbient α) :=
   ⟨fun x ↦ ⟨-x.1, by exact memTreeAmbient_neg x.2⟩⟩
+
 instance instSubTreeAmbient : Sub (TreeAmbient α) :=
   ⟨fun x y ↦ ⟨x.1 - y.1, by
     simpa [sub_eq_add_neg] using memTreeAmbient_add x.2 (memTreeAmbient_neg y.2)⟩⟩
+
 instance instSMulTreeAmbient : SMul ℝ (TreeAmbient α) :=
   ⟨fun c x ↦ ⟨c • x.1, by exact memTreeAmbient_smul c x.2⟩⟩
 

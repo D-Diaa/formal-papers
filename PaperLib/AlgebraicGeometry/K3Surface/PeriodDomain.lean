@@ -63,6 +63,7 @@ open TauCeti.IntegralLattice
         ((LinearEquiv.refl ℤ hyperbolicPlane).prodCongr
           (orthogonalSumCarrierEquiv hyperbolicPlane hyperbolicPlane))).prodCongr
       (orthogonalSumCarrierEquiv negativeTypeE₈RootLattice negativeTypeE₈RootLattice))
+
 /-- Temporary upstream stub for `--check-only` verification. -/
 theorem integralForm_k3Lattice_block_eq (x y : k3Lattice) :
     k3Lattice.integralForm x y =

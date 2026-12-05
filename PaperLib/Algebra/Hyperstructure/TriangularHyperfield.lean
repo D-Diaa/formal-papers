@@ -30,51 +30,67 @@ variable {q : ℝ} {hq : 0 < q}
 
 /-- Canonical embedding of `ℝ≥0` into `TriangularHyperfield q hq`. -/
 @[coe] def ofNNReal (x : ℝ≥0) : TriangularHyperfield q hq := ⟨x⟩
+
 /-- Coercion from `ℝ≥0` to `TriangularHyperfield q hq`. -/
 instance instCoeNNReal : Coe ℝ≥0 (TriangularHyperfield q hq) := ⟨ofNNReal⟩
 
 @[simp] theorem toNNReal_mk (x : ℝ≥0) : (⟨x⟩ : TriangularHyperfield q hq).toNNReal = x := by rfl
+
 @[simp, grind =] theorem toNNReal_ofNNReal (x : ℝ≥0) :
     (ofNNReal x : TriangularHyperfield q hq).toNNReal = x := by rfl
+
 @[simp, grind =] theorem mk_toNNReal (a : TriangularHyperfield q hq) :
     (⟨a.toNNReal⟩ : TriangularHyperfield q hq) = a := by rfl
+
 /-- Injectivity of `TriangularHyperfield.toNNReal`. -/
 theorem toNNReal_injective : Function.Injective (toNNReal (q := q) (hq := hq)) :=
   fun _ _ h ↦ TriangularHyperfield.ext h
+
 @[simp] theorem toNNReal_inj {a b : TriangularHyperfield q hq} :
     a.toNNReal = b.toNNReal ↔ a = b := toNNReal_injective.eq_iff
 
 /-- Canonical bijection between `TriangularHyperfield q hq` and `ℝ≥0`. -/
 def equiv : TriangularHyperfield q hq ≃ ℝ≥0 := ⟨toNNReal, ofNNReal, fun ⟨_⟩ ↦ rfl, fun _ ↦ rfl⟩
+
 @[simp, grind =] theorem equiv_apply (a : TriangularHyperfield q hq) :
     equiv a = a.toNNReal := by rfl
+
 @[simp, grind =] theorem equiv_symm_apply (x : ℝ≥0) :
     (equiv (q := q) (hq := hq)).symm x = ofNNReal x := by rfl
 
 /-- Additive and multiplicative zero element of `TriangularHyperfield q hq`. -/
 instance instZero : Zero (TriangularHyperfield q hq) := ⟨⟨0⟩⟩
+
 /-- Multiplicative identity element of `TriangularHyperfield q hq`. -/
 instance instOne : One (TriangularHyperfield q hq) := ⟨⟨1⟩⟩
+
 /-- Self-negation `-a = a` on `TriangularHyperfield q hq`. -/
 instance instNeg : Neg (TriangularHyperfield q hq) := ⟨fun a ↦ a⟩
+
 /-- Single-valued multiplication inherited from `ℝ≥0`. -/
 instance instMul : Mul (TriangularHyperfield q hq) := ⟨fun a b ↦ ⟨a.toNNReal * b.toNNReal⟩⟩
+
 /-- Multiplicative inversion inherited from `ℝ≥0`. -/
 noncomputable instance instInv : Inv (TriangularHyperfield q hq) := ⟨fun a ↦ ⟨a.toNNReal⁻¹⟩⟩
+
 /-- Division inherited from `ℝ≥0`. -/
 noncomputable instance instDiv : Div (TriangularHyperfield q hq) :=
   ⟨fun a b ↦ ⟨a.toNNReal / b.toNNReal⟩⟩
+
 /-- Triangular hyperaddition on `TriangularHyperfield q hq`. -/
 noncomputable instance instHyperAdd : HyperAdd (TriangularHyperfield q hq) :=
   ⟨fun a b ↦ { c |
     |(a.toNNReal : ℝ) ^ (1 / q) - (b.toNNReal : ℝ) ^ (1 / q)| ≤ (c.toNNReal : ℝ) ^ (1 / q) ∧
       (c.toNNReal : ℝ) ^ (1 / q) ≤ (a.toNNReal : ℝ) ^ (1 / q) + (b.toNNReal : ℝ) ^ (1 / q) }⟩
+
 /-- Every triangular hyperfield `T_q` is nontrivial. -/
 instance instNontrivial : Nontrivial (TriangularHyperfield q hq) :=
   ⟨⟨0, 1, fun h ↦ zero_ne_one (congrArg toNNReal h)⟩⟩
 
 lemma zero_def : (0 : TriangularHyperfield q hq) = ⟨0⟩ := by rfl
+
 lemma one_def : (1 : TriangularHyperfield q hq) = ⟨1⟩ := by rfl
+
 lemma hadd_def (a b : TriangularHyperfield q hq) :
     HyperAdd.hadd a b = { c |
       |(a.toNNReal : ℝ) ^ (1 / q) - (b.toNNReal : ℝ) ^ (1 / q)| ≤ (c.toNNReal : ℝ) ^ (1 / q) ∧
@@ -82,15 +98,22 @@ lemma hadd_def (a b : TriangularHyperfield q hq) :
   by rfl
 
 @[simp, grind =] theorem toNNReal_zero : (0 : TriangularHyperfield q hq).toNNReal = 0 := by rfl
+
 @[simp, grind =] theorem toNNReal_one : (1 : TriangularHyperfield q hq).toNNReal = 1 := by rfl
+
 @[simp, grind =] theorem neg_eq_self (a : TriangularHyperfield q hq) : -a = a := by rfl
+
 /-- Additive inverse of `1` in `TriangularHyperfield q hq` is `1`. -/
 theorem neg_one_eq_one : -(1 : TriangularHyperfield q hq) = 1 := by rfl
+
 @[simp, grind =] theorem toNNReal_mul (a b : TriangularHyperfield q hq) :
     (a * b).toNNReal = a.toNNReal * b.toNNReal := by rfl
+
 @[simp, grind =] theorem toNNReal_inv (a : TriangularHyperfield q hq) :
     a⁻¹.toNNReal = a.toNNReal⁻¹ := by rfl
+
 @[simp, grind =] theorem ofNNReal_zero : (ofNNReal 0 : TriangularHyperfield q hq) = 0 := by rfl
+
 @[simp, grind =] theorem ofNNReal_one : (ofNNReal 1 : TriangularHyperfield q hq) = 1 := by rfl
 
 @[simp, grind =] theorem mem_hadd_iff {a b c : TriangularHyperfield q hq} :
@@ -134,11 +157,14 @@ end Basic
 section KrasnerHyperfieldStructure
 
 private def triInterval (x y z : ℝ) : Prop := |x - y| ≤ z ∧ z ≤ x + y
+
 private lemma triInterval_comm {x y z : ℝ} : triInterval x y z ↔ triInterval y x z := by
   simp only [triInterval, abs_sub_comm, add_comm]
+
 private lemma triInterval_zero_iff {x y : ℝ≥0} : triInterval 0 x y ↔ y = x := by
   simp only [triInterval, zero_sub, abs_neg, NNReal.abs_eq, zero_add, ← NNReal.coe_inj]
   exact ⟨fun ⟨h₁, h₂⟩ ↦ le_antisymm h₂ h₁, fun h ↦ ⟨h.ge, h.le⟩⟩
+
 private lemma triInterval_iff_three {x y z : ℝ} :
     triInterval x y z ↔ x ≤ y + z ∧ y ≤ x + z ∧ z ≤ x + y := by
   simp only [triInterval, abs_le]
@@ -154,10 +180,13 @@ private noncomputable def rpowEquiv (q : ℝ) (hq : 0 < q) :
 
 private lemma rpowEquiv_coe {q : ℝ} {hq : 0 < q} (a : TriangularHyperfield q hq) :
     (rpowEquiv q hq a : ℝ) = (a.toNNReal : ℝ) ^ (1 / q) := NNReal.coe_rpow _ _
+
 private lemma rpowEquiv_zero {q : ℝ} {hq : 0 < q} : rpowEquiv q hq 0 = 0 :=
   NNReal.zero_rpow (one_div_ne_zero hq.ne')
+
 private lemma rpowEquiv_mul {q : ℝ} {hq : 0 < q} (a b : TriangularHyperfield q hq) :
     rpowEquiv q hq (a * b) = rpowEquiv q hq a * rpowEquiv q hq b := NNReal.mul_rpow
+
 private lemma mem_hadd_tri {q : ℝ} {hq : 0 < q} {a b c : TriangularHyperfield q hq} :
     c ∈ HyperAdd.hadd a b ↔
       triInterval (rpowEquiv q hq a) (rpowEquiv q hq b) (rpowEquiv q hq c) := by
@@ -268,9 +297,11 @@ lemma powerEquiv_def (q : ℝ) (hq : 0 < q) : powerEquiv q hq =
     ⟨fun x ↦ ⟨x.toNNReal ^ q⟩, fun y ↦ ⟨y.toNNReal ^ (1 / q)⟩,
       fun x ↦ TriangularHyperfield.ext (NNReal.rpow_inv_rpow_self hq.ne' x.toNNReal),
       fun y ↦ TriangularHyperfield.ext (NNReal.rpow_self_rpow_inv hq.ne' y.toNNReal)⟩ := by rfl
+
 @[simp, grind =] theorem powerEquiv_apply (q : ℝ) (hq : 0 < q)
     (x : TriangularHyperfield 1 zero_lt_one) : (powerEquiv q hq x).toNNReal = x.toNNReal ^ q := by
   rfl
+
 @[simp, grind =] theorem powerEquiv_symm_apply (q : ℝ) (hq : 0 < q)
     (y : TriangularHyperfield q hq) :
     ((powerEquiv q hq).symm y).toNNReal = y.toNNReal ^ (1 / q) := by rfl
@@ -298,9 +329,11 @@ noncomputable def powerKrasnerEquiv (q : ℝ) (hq : 0 < q) :
 
 lemma powerKrasnerEquiv_toEquiv (q : ℝ) (hq : 0 < q) :
     (powerKrasnerEquiv q hq).toEquiv = powerEquiv q hq := by rfl
+
 @[simp, grind =] theorem powerKrasnerEquiv_apply (q : ℝ) (hq : 0 < q)
     (x : TriangularHyperfield 1 zero_lt_one) :
     powerKrasnerEquiv q hq x = powerEquiv q hq x := by rfl
+
 @[simp, grind =] theorem powerKrasnerEquiv_symm_apply (q : ℝ) (hq : 0 < q)
     (y : TriangularHyperfield q hq) :
     (powerKrasnerEquiv q hq).symm y = (powerEquiv q hq).symm y := by rfl
@@ -366,12 +399,14 @@ end ThreeTermHypersum
 section Witnesses
 private lemma rpow_half_of_sq {a b : ℝ} (ha : 0 ≤ a) (hab : b = a ^ (2 : ℝ)) :
     b ^ (1 / (2 : ℝ)) = a := by rw [hab, one_div, Real.rpow_rpow_inv ha (by norm_num)]
+
 private lemma not_rpow_half_five_le_two : ¬ (5 : ℝ) ^ (1 / (2 : ℝ)) ≤ 2 := by
   intro hle
   have hsq : ((5 : ℝ) ^ (1 / (2 : ℝ))) ^ (2 : ℝ) ≤ (2 : ℝ) ^ (2 : ℝ) :=
     Real.rpow_le_rpow (Real.rpow_nonneg (by norm_num) _) hle (by norm_num)
   rw [one_div, Real.rpow_inv_rpow (by norm_num) (by norm_num), Real.rpow_two] at hsq
   norm_num at hsq
+
 private lemma mem_hadd_two_one_one_iff (n : ℝ≥0) :
     (ofNNReal n : TriangularHyperfield 2 two_pos) ∈ HyperAdd.hadd 1 1 ↔
       (n : ℝ) ^ (1 / (2 : ℝ)) ≤ 2 := by
@@ -381,24 +416,29 @@ private lemma mem_hadd_two_one_one_iff (n : ℝ≥0) :
 theorem mem_hadd_one_three_four_five :
     (ofNNReal 5 : TriangularHyperfield 1 zero_lt_one) ∈
       HyperAdd.hadd (ofNNReal 3) (ofNNReal 4) := by rw [mem_hadd_one_iff]; norm_num
+
 /-- Positive three-term zero-sum witness in `T_1`: `0 ∈ haddList [3, 4, 5]`. -/
 theorem zero_mem_haddList_three_one_three_four_five :
     (0 : TriangularHyperfield 1 zero_lt_one) ∈
       haddList [ofNNReal 3, ofNNReal 4, ofNNReal 5] := by
   rw [zero_mem_haddList_three_one_iff]; norm_num
+
 /-- Negative binary witness in `T_1`: `100 ∉ 1 + 1`. -/
 theorem notMem_hadd_one_one_one_hundred :
     (ofNNReal 100 : TriangularHyperfield 1 zero_lt_one) ∉ HyperAdd.hadd 1 1 := by
   rw [mem_hadd_one_iff]; norm_num
+
 /-- Positive boundary witness in `T_2`: `4 ∈ 1 + 1` since `4^{1/2} = 2 ≤ 1^{1/2} + 1^{1/2}`. -/
 theorem mem_hadd_two_one_one_four :
     (ofNNReal 4 : TriangularHyperfield 2 two_pos) ∈ HyperAdd.hadd 1 1 := by
   rw [mem_hadd_two_one_one_iff]
   exact (rpow_half_of_sq (a := 2) (b := 4) (by norm_num) (by norm_num)).le
+
 /-- Negative witness in `T_2`: `5 ∉ 1 + 1` since `5^{1/2} > 2`. -/
 theorem notMem_hadd_two_one_one_five :
     (ofNNReal 5 : TriangularHyperfield 2 two_pos) ∉ HyperAdd.hadd 1 1 := by
   rw [mem_hadd_two_one_one_iff]; exact not_rpow_half_five_le_two
+
 /-- Positive three-term zero-sum witness in `T_2`: `0 ∈ haddList [9, 16, 25]`. -/
 theorem zero_mem_haddList_three_two_nine_sixteen_twentyfive :
     (0 : TriangularHyperfield 2 two_pos) ∈ haddList [ofNNReal 9, ofNNReal 16, ofNNReal 25] := by
@@ -406,12 +446,14 @@ theorem zero_mem_haddList_three_two_nine_sixteen_twentyfive :
     rpow_half_of_sq (a := 3) (b := 9) (by norm_num) (by norm_num),
     rpow_half_of_sq (a := 4) (b := 16) (by norm_num) (by norm_num),
     rpow_half_of_sq (a := 5) (b := 25) (by norm_num) (by norm_num)]; norm_num
+
 /-- Negative three-term zero-sum witness in `T_2`: `0 ∉ haddList [1, 1, 5]`. -/
 theorem notMem_zero_haddList_three_two_one_one_five :
     (0 : TriangularHyperfield 2 two_pos) ∉ haddList [1, 1, ofNNReal 5] := by
   rw [zero_mem_haddList_three_iff]
   simp only [toNNReal_one, toNNReal_ofNNReal, NNReal.coe_one, NNReal.coe_ofNat, Real.one_rpow]
   rintro ⟨_, _, h5⟩; exact not_rpow_half_five_le_two (by linarith)
+
 /-- Nontrivial multivalued Krasner hyperfield witness via `TriangularHyperfield 1 zero_lt_one`. -/
 theorem exists_triangularHyperfield_multivalued :
     ∃ (q : ℝ) (hq : 0 < q) (hK : KrasnerHyperfield (TriangularHyperfield q hq)),

@@ -42,21 +42,29 @@ variable {p : ℕ} [hp : Fact p.Prime]
 /-- Extended-natural $p$-adic valuation $v_p : \mathbb{Z}_p \to \mathbb{N}_\infty$. -/
 noncomputable def enatVal (z : ℤ_[p]) : ℕ∞ :=
   @ite ℕ∞ (z = 0) (Classical.propDecidable _) ⊤ (z.valuation : ℕ∞)
+
 theorem enatVal_def (z : ℤ_[p]) :
     enatVal z = @ite ℕ∞ (z = 0) (Classical.propDecidable _) ⊤ (z.valuation : ℕ∞) := by rw [enatVal]
+
 /-- `PadicInt.enatVal` maps $0$ to $\infty$. -/
 @[simp, grind =] theorem enatVal_zero : enatVal (0 : ℤ_[p]) = ⊤ := by classical simp [enatVal_def]
+
 /-- `PadicInt.enatVal` maps $1$ to $0$. -/
 @[simp, grind =] theorem enatVal_one : enatVal (1 : ℤ_[p]) = 0 := by classical simp [enatVal_def]
+
 /-- `PadicInt.enatVal` equals $\infty$ if and only if its input vanishes. -/
 @[simp] theorem enatVal_eq_top_iff (z : ℤ_[p]) : enatVal z = ⊤ ↔ z = 0 := by
   classical rw [enatVal_def]; split_ifs with hz <;> simp [hz]
+
 theorem enatVal_ne_top_iff (z : ℤ_[p]) : enatVal z ≠ ⊤ ↔ z ≠ 0 := by rw [ne_eq, enatVal_eq_top_iff]
+
 /-- On nonzero $p$-adic integers, `PadicInt.enatVal` coincides with `PadicInt.valuation`. -/
 theorem enatVal_of_ne_zero {z : ℤ_[p]} (hz : z ≠ 0) : enatVal z = (z.valuation : ℕ∞) := by
   classical simp [enatVal_def, hz]
+
 theorem enatVal_toNat_of_ne_zero {z : ℤ_[p]} (hz : z ≠ 0) : (enatVal z).toNat = z.valuation := by
   rw [enatVal_of_ne_zero hz, ENat.toNat_natCast]
+
 /-- `PadicInt.enatVal` is invariant under negation. -/
 @[simp, grind =] theorem enatVal_neg (z : ℤ_[p]) : enatVal (-z) = enatVal z := by
   by_cases hz : z = 0; · simp [hz]
@@ -67,20 +75,24 @@ theorem enatVal_toNat_of_ne_zero {z : ℤ_[p]} (hz : z ≠ 0) : (enatVal z).toNa
   have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.out.one_lt
   have heq := (zpow_right_inj₀ (zero_lt_one.trans hp1) hp1.ne').mp hnorm
   exact congrArg Nat.cast (by omega)
+
 /-- The uniformizer $p \in \mathbb{Z}_p$ has extended-natural valuation $1$. -/
 @[simp, grind =] theorem enatVal_p : enatVal (p : ℤ_[p]) = 1 := by
   rw [enatVal_of_ne_zero (NeZero.ne (p : ℤ_[p])), valuation_p, Nat.cast_one]
+
 /-- `PadicInt.enatVal` turns multiplication into addition in $\mathbb{N}_\infty$. -/
 theorem enatVal_mul (a b : ℤ_[p]) : enatVal (a * b) = enatVal a + enatVal b := by
   by_cases ha : a = 0; · simp [ha]
   by_cases hb : b = 0; · simp [hb]
   rw [enatVal_of_ne_zero (mul_ne_zero ha hb), enatVal_of_ne_zero ha, enatVal_of_ne_zero hb,
     valuation_mul ha hb, Nat.cast_add]
+
 /-- `PadicInt.enatVal` satisfies $v_p(a^n) = n \cdot v_p(a)$. -/
 theorem enatVal_pow (a : ℤ_[p]) (n : ℕ) : enatVal (a ^ n) = (n : ℕ∞) * enatVal a := by
   induction n with
   | zero => simp
   | succ n ih => rw [pow_succ, enatVal_mul, ih, Nat.cast_succ, add_mul, one_mul]
+
 /-- `PadicInt.enatVal` of a nonzero integer equals `padicValInt`. -/
 theorem enatVal_intCast_eq_padicValInt {n : ℤ} (hn : n ≠ 0) :
     enatVal (n : ℤ_[p]) = (padicValInt p n : ℕ∞) := by
@@ -88,20 +100,24 @@ theorem enatVal_intCast_eq_padicValInt {n : ℤ} (hn : n ≠ 0) :
   have hval : ((n : ℤ_[p]).valuation : ℤ) = (padicValInt p n : ℤ) := by
     rw [← PadicInt.valuation_coe, PadicInt.coe_intCast, Padic.valuation_intCast]
   exact congrArg Nat.cast (by exact_mod_cast hval)
+
 /-- Formula for `PadicInt.enatVal` on rational integers. -/
 theorem enatVal_intCast (n : ℤ) :
     enatVal (n : ℤ_[p]) = if n = 0 then ⊤ else (padicValInt p n : ℕ∞) := by
   split_ifs with hn; · simp [hn]
   exact enatVal_intCast_eq_padicValInt hn
+
 theorem enatVal_natCast_eq_padicValNat {n : ℕ} (hn : n ≠ 0) :
     enatVal (n : ℤ_[p]) = (padicValNat p n : ℕ∞) := by
   have h := enatVal_intCast_eq_padicValInt (p := p) (by exact_mod_cast hn : (n : ℤ) ≠ 0)
   rwa [Int.cast_natCast, padicValInt.of_nat, ← Nat.padicValNat_def] at h
+
 /-- Formula for `PadicInt.enatVal` on natural numbers. -/
 theorem enatVal_natCast (n : ℕ) :
     enatVal (n : ℤ_[p]) = if n = 0 then ⊤ else (padicValNat p n : ℕ∞) := by
   split_ifs with hn; · simp [hn]
   exact enatVal_natCast_eq_padicValNat hn
+
 /-- `PadicInt.enatVal` of a $p$-adically integral rational lift matches `padicValRat`. -/
 theorem enatVal_lift_ratCast {q : ℚ} (hq : ‖(q : ℚ_[p])‖ ≤ 1) :
     enatVal (Padic.lift (q : ℚ_[p]) hq) = if q = 0 then ⊤ else ((padicValRat p q).toNat : ℕ∞) := by
@@ -111,20 +127,24 @@ theorem enatVal_lift_ratCast {q : ℚ} (hq : ‖(q : ℚ_[p])‖ ≤ 1) :
       exact_mod_cast (show (q : ℚ_[p]) = 0 by simpa [Padic.lift] using congrArg Subtype.val h0)
     rw [enatVal_of_ne_zero hne]
     exact congrArg Nat.cast (by rw [PadicInt.valuation, coe_lift, Padic.valuation_ratCast])
+
 /-- Divisibility characterization of `PadicInt.enatVal`: $n \le v_p(z) \iff p^n \mid z$. -/
 theorem le_enatVal_iff_pow_dvd (z : ℤ_[p]) (n : ℕ) :
     (n : ℕ∞) ≤ enatVal z ↔ (p : ℤ_[p]) ^ n ∣ z := by
   by_cases hz : z = 0; · simp [hz]
   rw [enatVal_of_ne_zero hz, Nat.cast_le, ← mem_span_pow_iff_le_valuation z hz,
     Ideal.mem_span_singleton]
+
 /-- Norm characterization of `PadicInt.enatVal`: $n \le v_p(z) \iff |z|_p \le p^{-n}$. -/
 theorem le_enatVal_iff_norm_le (z : ℤ_[p]) (n : ℕ) :
     (n : ℕ∞) ≤ enatVal z ↔ ‖z‖ ≤ (p : ℝ) ^ (-(n : ℤ)) := by
   rw [le_enatVal_iff_pow_dvd, ← Ideal.mem_span_singleton, ← norm_le_pow_iff_mem_span_pow]
+
 /-- For nonzero $z \in \mathbb{Z}_p$, $|z|_p = p^{-v_p(z)}$. -/
 theorem norm_eq_zpow_neg_enatVal {z : ℤ_[p]} (hz : z ≠ 0) :
     ‖z‖ = (p : ℝ) ^ (-((enatVal z).toNat : ℤ)) := by
   rw [enatVal_toNat_of_ne_zero hz, norm_eq_zpow_neg_valuation hz]
+
 /-- Ultrametric inequality for `PadicInt.enatVal`: $\min(v_p(a), v_p(b)) \le v_p(a + b)$. -/
 theorem enatVal_add_ge_min (a b : ℤ_[p]) : min (enatVal a) (enatVal b) ≤ enatVal (a + b) := by
   by_cases hab : a + b = 0; · simp [hab]
@@ -137,8 +157,10 @@ theorem enatVal_add_ge_min (a b : ℤ_[p]) : min (enatVal a) (enatVal b) ≤ ena
     exact ENat.natCast_le_natCast.mpr hle
   · rw [min_eq_right h] at hle; rw [min_eq_right (ENat.natCast_le_natCast.mpr h)]
     exact ENat.natCast_le_natCast.mpr hle
+
 theorem enatVal_sub_ge_min (a b : ℤ_[p]) : min (enatVal a) (enatVal b) ≤ enatVal (a - b) := by
   rw [sub_eq_add_neg, ← enatVal_neg b]; exact enatVal_add_ge_min a (-b)
+
 /-- Strict ultrametric equality: if $v_p(a) \neq v_p(b)$, then
 $v_p(a + b) = \min(v_p(a), v_p(b))$. -/
 theorem enatVal_add_eq_min_of_ne {a b : ℤ_[p]} (h : enatVal a ≠ enatVal b) :
@@ -154,6 +176,7 @@ theorem enatVal_add_eq_min_of_ne {a b : ℤ_[p]} (h : enatVal a ≠ enatVal b) :
   rcases lt_or_gt_of_ne h with hlt | hgt
   · rw [min_eq_left hlt.le]; exact aux a b hlt
   · rw [min_eq_right hgt.le, add_comm]; exact aux b a hgt
+
 /-- In $\mathbb{Z}_2$, two elements with the same finite $2$-adic valuation $d$ have sum of
 strictly larger $2$-adic valuation. -/
 theorem enatVal_add_gt_of_eq {a b : ℤ_[2]} {d : ℕ} (ha : enatVal a = d) (hb : enatVal b = d) :
@@ -178,6 +201,7 @@ theorem enatVal_add_gt_of_eq {a b : ℤ_[2]} {d : ℕ} (ha : enatVal a = d) (hb 
     exact mul_dvd_mul_right hsum ((2 : ℤ_[2]) ^ d)
   exact lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self d)
     ((le_enatVal_iff_pow_dvd (a + b) (d + 1)).mpr hdvd)
+
 /-- Two $p$-adic integers are equal if their extended-natural valuations of $n - E$ agree for all
 $n \in \mathbb{Z}$. -/
 theorem ext_enatVal_intCast_sub {E₁ E₂ : ℤ_[p]}
@@ -203,10 +227,12 @@ takes the minimum with $d$ when $f(n) \neq d$, and strictly exceeds $d$ when $f(
 def HasDyadicMinPrimeStep (f : ℤ → ℕ∞) : Prop :=
   ∀ (n : ℤ) (d : ℕ),
     (f n ≠ d → f (n + (2 : ℤ) ^ d) = min (f n) d) ∧ (f n = d → (d : ℕ∞) < f (n + (2 : ℤ) ^ d))
+
 theorem hasDyadicMinPrimeStep_def (f : ℤ → ℕ∞) :
     HasDyadicMinPrimeStep f ↔ ∀ (n : ℤ) (d : ℕ),
       (f n ≠ d → f (n + (2 : ℤ) ^ d) = min (f n) d) ∧
         (f n = d → (d : ℕ∞) < f (n + (2 : ℤ) ^ d)) := Iff.rfl
+
 /-- Unfolding characterization of `PadicInt.HasDyadicMinPrimeStep`. -/
 @[simp, grind =] theorem hasDyadicMinPrimeStep_iff (f : ℤ → ℕ∞) :
     HasDyadicMinPrimeStep f ↔ ∀ (n : ℤ) (d : ℕ),
@@ -355,31 +381,39 @@ theorem existsUnique_enatVal_sub_iff (f : ℤ → ℕ∞) :
               ((n : ℤ_[2]) - E) - ((dyadicApprox f m : ℤ_[2]) - E) by ring]
             exact (le_min h1 (hE_close m)).trans (enatVal_sub_ge_min _ _)⟩
     exact ⟨E, hE_eq, fun E' hE' ↦ ext_enatVal_intCast_sub fun n ↦ (hE' n).symm.trans (hE_eq n)⟩
+
 /-- Existence version of Davis's ultrametric root characterization. -/
 theorem exists_enatVal_sub_iff (f : ℤ → ℕ∞) :
     (∃ E : ℤ_[2], ∀ n : ℤ, f n = enatVal ((n : ℤ_[2]) - E)) ↔ HasDyadicMinPrimeStep f := by
   rw [← existsUnique_enatVal_sub_iff]
   exact ⟨fun ⟨E, hE⟩ ↦ ⟨E, hE, fun E' hE' ↦ ext_enatVal_intCast_sub fun n ↦
     (hE' n).symm.trans (hE n)⟩, fun ⟨E, hE, _⟩ ↦ ⟨E, hE⟩⟩
+
 /-- Greedy binary partial sums $s_0 = 0$, $s_{k+1} = s_k + 2^{f(s_k)}$. -/
 noncomputable def greedyBinaryPartialSum (f : ℤ → ℕ∞) : ℕ → ℕ
   | 0 => 0
   | k + 1 => greedyBinaryPartialSum f k + 2 ^ (f (greedyBinaryPartialSum f k : ℤ)).toNat
+
 /-- Greedy binary exponent sequence $t_k = f(s_k) \in \mathbb{N}$. -/
 noncomputable def greedyBinaryExp (f : ℤ → ℕ∞) (k : ℕ) : ℕ :=
   (f (greedyBinaryPartialSum f k : ℤ)).toNat
+
 theorem greedyBinaryExp_def (f : ℤ → ℕ∞) (k : ℕ) :
     greedyBinaryExp f k = (f (greedyBinaryPartialSum f k : ℤ)).toNat := by rw [greedyBinaryExp]
+
 @[simp, grind =] theorem greedyBinaryPartialSum_zero (f : ℤ → ℕ∞) :
     greedyBinaryPartialSum f 0 = 0 := by rw [greedyBinaryPartialSum]
+
 @[simp, grind =] theorem greedyBinaryPartialSum_succ (f : ℤ → ℕ∞) (k : ℕ) :
     greedyBinaryPartialSum f (k + 1) = greedyBinaryPartialSum f k + 2 ^ greedyBinaryExp f k := by
   rw [greedyBinaryPartialSum, greedyBinaryExp]
+
 theorem greedyBinaryPartialSum_eq_sum (f : ℤ → ℕ∞) (k : ℕ) :
     greedyBinaryPartialSum f k = ∑ i ∈ Finset.range k, 2 ^ greedyBinaryExp f i := by
   induction k with
   | zero => simp
   | succ k ih => rw [greedyBinaryPartialSum_succ, ih, Finset.sum_range_succ]
+
 /-- When `HasDyadicMinPrimeStep f` holds and $f$ is finite, `greedyBinaryExp f` is strictly
 increasing. -/
 theorem greedyBinaryExp_strictMono {f : ℤ → ℕ∞} (hf : HasDyadicMinPrimeStep f)
@@ -392,12 +426,14 @@ theorem greedyBinaryExp_strictMono {f : ℤ → ℕ∞} (hf : HasDyadicMinPrimeS
     rw [greedyBinaryPartialSum_succ]; push_cast; ring
   rw [← hcast, ← ENat.natCast_toNat (hfin (greedyBinaryPartialSum f (k + 1) : ℤ))] at hgt
   exact_mod_cast hgt
+
 /-- Exact valuation of the residual between the $k$-th greedy partial sum and the root $E$. -/
 theorem enatVal_greedyBinaryPartialSum_sub {f : ℤ → ℕ∞} {E : ℤ_[2]}
     (hE : ∀ n : ℤ, f n = enatVal ((n : ℤ_[2]) - E)) (hfin : ∀ n : ℤ, f n ≠ ⊤) (k : ℕ) :
     enatVal ((greedyBinaryPartialSum f k : ℤ_[2]) - E) = (greedyBinaryExp f k : ℕ∞) := by
   have heq := hE (greedyBinaryPartialSum f k : ℤ)
   rw [Int.cast_natCast] at heq; rw [← heq, greedyBinaryExp_def, ENat.natCast_toNat (hfin _)]
+
 /-- The greedy binary partial sums converge $2$-adically to the unique root $E \in \mathbb{Z}_2$. -/
 theorem tendsto_greedyBinaryPartialSum {f : ℤ → ℕ∞} {E : ℤ_[2]}
     (hE : ∀ n : ℤ, f n = enatVal ((n : ℤ_[2]) - E)) (hfin : ∀ n : ℤ, f n ≠ ⊤) :
@@ -409,6 +445,7 @@ theorem tendsto_greedyBinaryPartialSum {f : ℤ → ℕ∞} {E : ℤ_[2]}
   have hle : (k : ℕ∞) ≤ enatVal ((greedyBinaryPartialSum f k : ℤ_[2]) - E) := by
     rw [enatVal_greedyBinaryPartialSum_sub hE hfin k]; exact_mod_cast hmono.id_le k
   simpa [one_div, inv_pow, zpow_neg] using (le_enatVal_iff_norm_le _ k).mp hle
+
 /-- The greedy binary series $\sum_{k=0}^\infty 2^{t_k}$ converges in $\mathbb{Z}_2$ to $E$. -/
 theorem hasSum_two_pow_greedyBinaryExp {f : ℤ → ℕ∞} {E : ℤ_[2]}
     (hE : ∀ n : ℤ, f n = enatVal ((n : ℤ_[2]) - E)) (hfin : ∀ n : ℤ, f n ≠ ⊤) :
@@ -436,21 +473,26 @@ variable {p : ℕ} [hp : Fact p.Prime]
 noncomputable def secondOrderQuotient (f f' : ℤ_[p] → ℚ_[p]) (x h : ℤ_[p]) : ℚ_[p] :=
   @ite ℚ_[p] (h = 0) (Classical.propDecidable _) 0
     ((f (x + h) - f x - (h : ℚ_[p]) * f' x) / ((h : ℚ_[p]) ^ 2))
+
 theorem secondOrderQuotient_def (f f' : ℤ_[p] → ℚ_[p]) (x h : ℤ_[p]) :
     secondOrderQuotient f f' x h = @ite ℚ_[p] (h = 0) (Classical.propDecidable _) 0
       ((f (x + h) - f x - (h : ℚ_[p]) * f' x) / ((h : ℚ_[p]) ^ 2)) := by rw [secondOrderQuotient]
+
 @[simp, grind =] theorem secondOrderQuotient_zero (f f' : ℤ_[p] → ℚ_[p]) (x : ℤ_[p]) :
     secondOrderQuotient f f' x 0 = 0 := by classical simp [secondOrderQuotient_def]
+
 theorem secondOrderQuotient_of_ne_zero {f f' : ℤ_[p] → ℚ_[p]} {x h : ℤ_[p]} (hh : h ≠ 0) :
     secondOrderQuotient f f' x h =
       (f (x + h) - f x - (h : ℚ_[p]) * f' x) / ((h : ℚ_[p]) ^ 2) := by
   classical simp [secondOrderQuotient_def, hh]
+
 /-- Second-order Taylor expansion identity for `PadicInt.secondOrderQuotient`. -/
 theorem sub_sub_mul_eq_sq_mul_secondOrderQuotient (f f' : ℤ_[p] → ℚ_[p]) (x h : ℤ_[p]) :
     f (x + h) - f x - (h : ℚ_[p]) * f' x = (h : ℚ_[p]) ^ 2 * secondOrderQuotient f f' x h := by
   by_cases hh : h = 0; · simp [hh]
   rw [secondOrderQuotient_of_ne_zero hh]
   exact (mul_div_cancel₀ _ (pow_ne_zero 2 (coe_ne_zero.mpr hh))).symm
+
 /-- **Linear valuation neighborhood** around a root $x_0$: $|f(x)|_p = |x - x_0|_p |f'(x_0)|_p$
 when $|x - x_0|_p \le r$ and $C |x - x_0|_p < |f'(x_0)|_p$. -/
 theorem norm_eq_mul_norm_deriv_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ_[p]} {x₀ : ℤ_[p]}
@@ -469,6 +511,7 @@ theorem norm_eq_mul_norm_deriv_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ
     exact ((mul_le_mul_of_nonneg_left (hbnd h hx) (sq_nonneg _)).trans_eq (by ring :
       ‖h‖ ^ 2 * C = ‖h‖ * (C * ‖h‖))).trans_lt (mul_lt_mul_of_pos_left hlt hh_pos)
   rw [hfx, Padic.add_eq_max_of_ne hrem_lt.ne', max_eq_left hrem_lt.le, norm_mul, norm_coe]
+
 /-- Division form of the linear valuation neighborhood when $C > 0$. -/
 theorem norm_eq_mul_norm_deriv_of_secondOrderQuotient_le_div {f f' : ℤ_[p] → ℚ_[p]} {x₀ : ℤ_[p]}
     {r C : ℝ} (hC : 0 < C) (h0 : f x₀ = 0)
@@ -477,6 +520,7 @@ theorem norm_eq_mul_norm_deriv_of_secondOrderQuotient_le_div {f f' : ℤ_[p] →
     ‖f x‖ = ‖x - x₀‖ * ‖f' x₀‖ :=
   norm_eq_mul_norm_deriv_of_secondOrderQuotient_le h0 hbnd hx
     (by rw [mul_comm]; exact (lt_div_iff₀ hC).mp hlt)
+
 /-- **Ultrametric derivative Lipschitz bound**: $|f'(x + h) - f'(x)|_p \le C |h|_p$. -/
 theorem norm_deriv_sub_le_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ_[p]} {x h : ℤ_[p]} {C : ℝ}
     (h1 : ‖secondOrderQuotient f f' x h‖ ≤ C)
@@ -490,29 +534,38 @@ theorem norm_deriv_sub_le_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ_[p]}
     mul_left_cancel₀ (coe_ne_zero.mpr hh) (by linear_combination ht1 + ht2)
   rw [hdiff, norm_mul, norm_coe, mul_comm]
   exact mul_le_mul_of_nonneg_right ((Padic.nonarchimedean _ _).trans (max_le h1 h2)) (norm_nonneg h)
+
 /-- One Newton step $x \mapsto x - f(x) / f'(x)$ in $\mathbb{Q}_p$. -/
 noncomputable def newtonStep (f f' : ℤ_[p] → ℚ_[p]) (x : ℤ_[p]) : ℚ_[p] :=
   (x : ℚ_[p]) - f x / f' x
+
 theorem newtonStep_def (f f' : ℤ_[p] → ℚ_[p]) (x : ℤ_[p]) :
     newtonStep f f' x = (x : ℚ_[p]) - f x / f' x := by rw [newtonStep]
+
 theorem newtonStep_of_eq_zero {f f' : ℤ_[p] → ℚ_[p]} {x : ℤ_[p]} (hx : f x = 0) :
     newtonStep f f' x = x := by simp [newtonStep_def, hx]
+
 /-- Integral lift of `PadicInt.newtonStep` to $\mathbb{Z}_p$. -/
 noncomputable def newtonStepInt (f f' : ℤ_[p] → ℚ_[p]) (x : ℤ_[p]) : ℤ_[p] :=
   @dite ℤ_[p] (‖newtonStep f f' x‖ ≤ 1) (Classical.propDecidable _)
     (fun h ↦ Padic.lift (newtonStep f f' x) h) (fun _ ↦ x)
+
 theorem newtonStepInt_def (f f' : ℤ_[p] → ℚ_[p]) (x : ℤ_[p]) :
     newtonStepInt f f' x = @dite ℤ_[p] (‖newtonStep f f' x‖ ≤ 1) (Classical.propDecidable _)
       (fun h ↦ Padic.lift (newtonStep f f' x) h) (fun _ ↦ x) := by rw [newtonStepInt]
+
 theorem coe_newtonStepInt_of_norm_le_one {f f' : ℤ_[p] → ℚ_[p]} {x : ℤ_[p]}
     (h : ‖newtonStep f f' x‖ ≤ 1) : (newtonStepInt f f' x : ℚ_[p]) = newtonStep f f' x := by
   classical simp [newtonStepInt_def, h]
+
 /-- Iterated Newton sequence in $\mathbb{Z}_p$ starting from $x_0$. -/
 noncomputable def newtonIter (f f' : ℤ_[p] → ℚ_[p]) (x₀ : ℤ_[p]) : ℕ → ℤ_[p]
   | 0 => x₀
   | n + 1 => newtonStepInt f f' (newtonIter f f' x₀ n)
+
 @[simp, grind =] theorem newtonIter_zero (f f' : ℤ_[p] → ℚ_[p]) (x₀ : ℤ_[p]) :
     newtonIter f f' x₀ 0 = x₀ := by rw [newtonIter]
+
 @[simp, grind =] theorem newtonIter_succ (f f' : ℤ_[p] → ℚ_[p]) (x₀ : ℤ_[p]) (n : ℕ) :
     newtonIter f f' x₀ (n + 1) = newtonStepInt f f' (newtonIter f f' x₀ n) := by rw [newtonIter]
 
@@ -679,6 +732,7 @@ theorem existsUnique_root_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ_[p]}
     (norm_sub_le_of_ball hyc hrc) hCyr
   rw [hfy, norm_zero, hdr] at hlin
   exact sub_eq_zero.mp (norm_eq_zero.mp ((mul_eq_zero.mp hlin.symm).resolve_right hd_pos.ne'))
+
 /-- When $C p^{-k} < |f'(x_0)|_p$, the root is unique in the entire closed ball $c + p^k
 \mathbb{Z}_p$. -/
 theorem existsUnique_root_in_ball_of_secondOrderQuotient_le {f f' : ℤ_[p] → ℚ_[p]} {c x₀ : ℤ_[p]}
@@ -700,6 +754,7 @@ theorem existsUnique_root_in_ball_of_secondOrderQuotient_le {f f' : ℤ_[p] → 
     existsUnique_root_of_secondOrderQuotient_le hx₀ hbound hd0 hstep hquad
   exact ⟨r, ⟨hrc, hfr⟩, fun y ⟨hyc, hfy⟩ ↦ huniq y hyc
     ((mul_le_mul_of_nonneg_left (norm_sub_le_of_ball hyc hx₀) hC).trans_lt hball) hfy⟩
+
 /-- Strict $\min$-bound corollary of `PadicInt.existsUnique_root_of_secondOrderQuotient_le`. -/
 theorem existsUnique_root_of_norm_lt_min {f f' : ℤ_[p] → ℚ_[p]} {c x₀ : ℤ_[p]} {k : ℕ} {C : ℝ}
     (hC : 0 < C) (hx₀ : ‖x₀ - c‖ ≤ (p : ℝ) ^ (-(k : ℤ)))
@@ -728,6 +783,7 @@ theorem existsUnique_root_of_norm_lt_min {f f' : ℤ_[p] → ℚ_[p]} {c x₀ : 
     have hle := (Padic.norm_le_pow_iff_norm_lt_pow_add_one (f x₀ / f' x₀) (-(k : ℤ))).mpr hdiv
     rwa [norm_div, div_le_iff₀ hd_pos, mul_comm] at hle
   exact existsUnique_root_of_secondOrderQuotient_le hx₀ hbound hd0 hstep hquad
+
 /-- Clarke's $2$-adic convergence criterion: $|f(x_0)|_2 < \min(|f'(x_0)|_2 / 2^{k-1},
 |f'(x_0)|_2^2 / C)$ on $c + 2^k \mathbb{Z}_2$ ($C > 0$) guarantees Newton convergence to a root. -/
 theorem existsUnique_root_two_of_norm_lt_min {f f' : ℤ_[2] → ℚ_[2]} {c x₀ : ℤ_[2]} {k : ℕ} {C : ℝ}
@@ -757,18 +813,21 @@ private lemma enatVal_eq_zero_of_isUnit {p : ℕ} [Fact p.Prime] {z : ℤ_[p]} (
     rw [h] at hlt
     have hk : k < 1 := ENat.natCast_lt_natCast.mp hlt
     simp [show k = 0 by omega]
+
 /-- Concrete $2$-adic valuation witness: $v_2(12) = 2$ in $\mathbb{Z}_2$. -/
 theorem enatVal_twelve_two : enatVal (12 : ℤ_[2]) = 2 := by
   have h3 : enatVal (3 : ℤ_[2]) = 0 :=
     enatVal_eq_zero_of_isUnit (isUnit_natCast_iff.mpr (by decide : ¬ 2 ∣ 3))
   rw [show (12 : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) ^ 2 * (3 : ℤ_[2]) by norm_num, enatVal_mul, enatVal_pow,
     enatVal_p, h3]; simp
+
 /-- Concrete $3$-adic valuation witness: $v_3(18) = 2$ in $\mathbb{Z}_3$. -/
 theorem enatVal_eighteen_three : enatVal (18 : ℤ_[3]) = 2 := by
   have h2 : enatVal (2 : ℤ_[3]) = 0 :=
     enatVal_eq_zero_of_isUnit (isUnit_natCast_iff.mpr (by decide : ¬ 3 ∣ 2))
   rw [show (18 : ℤ_[3]) = ((3 : ℕ) : ℤ_[3]) ^ 2 * (2 : ℤ_[3]) by norm_num, enatVal_mul, enatVal_pow,
     enatVal_p, h2]; simp
+
 /-- Positive non-integer witness for `PadicInt.HasDyadicMinPrimeStep`: $f(n) = v_2(n - (-1/3))$. -/
 theorem exists_hasDyadicMinPrimeStep_and_ne_top :
     ∃ f : ℤ → ℕ∞, HasDyadicMinPrimeStep f ∧ ∀ n : ℤ, f n ≠ ⊤ := by
@@ -780,9 +839,11 @@ theorem exists_hasDyadicMinPrimeStep_and_ne_top :
   have h3E : (3 : ℤ_[2]) * E = -1 := by dsimp only [E]; rw [mul_neg, IsUnit.mul_val_inv]
   have hz : (3 * n : ℤ) = -1 := Int.cast_injective (α := ℤ_[2]) (by push_cast; rw [hEq, h3E])
   omega
+
 /-- Negative witness: the constant zero function fails `PadicInt.HasDyadicMinPrimeStep`. -/
 theorem not_hasDyadicMinPrimeStep_zero : ¬ HasDyadicMinPrimeStep (fun _ ↦ (0 : ℕ∞)) :=
   fun h ↦ lt_irrefl (0 : ℕ∞) ((h 0 0).2 rfl)
+
 /-- Concrete $2$-adic witness for `PadicInt.secondOrderQuotient` and Clarke's analytic Hensel
 theorem on $f(x) = x^2 - 17$ around $x_0 = 1$. -/
 theorem secondOrderQuotient_sq_sub_seventeen_and_root :
@@ -809,6 +870,7 @@ theorem secondOrderQuotient_sq_sub_seventeen_and_root :
     existsUnique_root_two_of_norm_lt_min (k := 0) (c := 1) (x₀ := 1) zero_lt_one (by simp) hbound
       (by rw [hf1, hd1]; norm_num)
   exact ⟨hq, r, sub_eq_zero.mp hfr, by rw [hdist, hf1, hd1]; norm_num⟩
+
 /-- Sharpness counterexample for the uniqueness ball: $f(x) = x(x - 2)$ on $2\mathbb{Z}_2$ has two
 distinct roots $0$ and $2$ when $C |2 - 0|_2 = |f'(0)|_2$. -/
 theorem exists_two_roots_in_ball_of_secondOrderQuotient_le :

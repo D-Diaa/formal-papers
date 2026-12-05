@@ -15,18 +15,11 @@ Marks and Wright (1978), together with tail-monotone objective convergence for s
 inner-approximation iterates:
 
 1. **Inner-approximation relations**: `NonlinearProgram.IsInnerApproxOn` and
-   `NonlinearProgram.IsInnerApproxAt` (raw `fderiv`-equality formulation), together with the
-   canonical differentiable relation `NonlinearProgram.IsDiffInnerApproxOn` and
-   `NonlinearProgram.IsDiffInnerApproxAt` enforcing genuine Fréchet differentiability of both
-   programs at `x`, plus reflexivity, transitivity, domain restriction, `HasFDerivAt` equivalence,
-   feasibility inclusion, active-set preservation, and linearized-cone preservation.
+   `NonlinearProgram.IsInnerApproxAt`, together with reflexivity, transitivity, domain
+   restriction, feasibility inclusion, active-set preservation, and linearized-cone preservation.
 2. **LICQ and KKT transfer**: `IsInnerApproxOn.hasLICQ_iff`, `IsInnerApproxOn.isKKTPoint_iff`,
    `IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn`,
-   `IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_nhds`,
-   `IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_open`, the differentiable transfer
-   theorems `IsDiffInnerApproxOn.isKKTPoint_iff`,
-   `IsDiffInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn`, and
-   `IsDiffInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_nhds`, and the single-step descent
+   `IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_open`, and the single-step descent
    inequality `IsInnerApproxOn.obj_le_of_isMinOn`.
 3. **Monotone objective convergence**: `Optimization.tendsto_of_eventually_antitone_bddBelow`
    and the sequential inner-approximation convergence theorem
@@ -44,18 +37,9 @@ All results in this module are proved under standard Lean axioms.
   `Optimization.NonlinearProgram.IsInnerApproxAt`,
   `Optimization.NonlinearProgram.isInnerApproxAt_def`,
   `Optimization.NonlinearProgram.isInnerApproxAt_iff`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxAt`,
-  `Optimization.NonlinearProgram.isDiffInnerApproxAt_iff`.
-- `Optimization.NonlinearProgram.IsDiffInnerApproxOn.hasFDerivAt_obj_iff`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.hasFDerivAt_eqCon_iff`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.hasFDerivAt_ineqCon_iff`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.refl`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.trans`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.mono`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.isKKTPoint_iff`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn`,
-  `Optimization.NonlinearProgram.IsDiffInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_nhds`.
+  `Optimization.NonlinearProgram.IsInnerApproxOn.refl`,
+  `Optimization.NonlinearProgram.IsInnerApproxOn.trans`,
+  `Optimization.NonlinearProgram.IsInnerApproxOn.mono`.
 - `Optimization.NonlinearProgram.IsInnerApproxOn.isFeasible_of_mem`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.feasibleSet_inter_subset`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.isFeasible_self_iff`,
@@ -65,7 +49,6 @@ All results in this module are proved under standard Lean axioms.
   `Optimization.NonlinearProgram.IsInnerApproxOn.lagrangian_eq`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.isKKTPoint_iff`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn`,
-  `Optimization.NonlinearProgram.IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_nhds`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.exists_isKKTPoint_of_isLocalMinOn_inter_open`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.obj_le_of_isMinOn`,
   `Optimization.NonlinearProgram.IsInnerApproxOn.isFeasible_and_obj_le_of_isMinOn`.
@@ -77,9 +60,9 @@ All results in this module are proved under standard Lean axioms.
 ## Formalization Notes
 
 `IsInnerApproxOn` compares `fderiv` maps directly without requiring `DifferentiableAt` hypotheses;
-because Lean's `fderiv` returns the junk value `0` at non-differentiable points,
-`IsDiffInnerApproxOn` is provided alongside as the canonical strengthened predicate enforcing
-Fréchet differentiability of both `P` and `Q` at `x`.
+in the local-minimizer KKT transfer theorems (`exists_isKKTPoint_of_isLocalMinOn` and
+`exists_isKKTPoint_of_isLocalMinOn_inter_open`), explicit `DifferentiableAt` and `ContDiffAt ℝ 1`
+hypotheses are assumed on the surrogate program `Q` at `x`.
 -/
 
 public section
@@ -354,8 +337,11 @@ end MonotoneConvergence
 section Witnesses
 
 private abbrev R2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev e0 : R2 := WithLp.toLp 2 ![1, 0]
+
 private abbrev e1 : R2 := WithLp.toLp 2 ![0, 1]
+
 private noncomputable abbrev proj2 (i : Fin 2) : StrongDual ℝ R2 := EuclideanSpace.proj (𝕜 := ℝ) i
 
 private lemma proj2_apply (i : Fin 2) (x : R2) : proj2 i x = x i := rfl

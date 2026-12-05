@@ -565,7 +565,9 @@ theorem nodeU_mul_nodeV_eq (R : Type u) [CommRing R] (m : ℕ) (i j : Fin m) :
 @[expose] def flipBit (b : Fin 2) : Fin 2 := if b = 0 then 1 else 0
 
 @[simp] theorem flipBit_zero : flipBit 0 = 1 := rfl
+
 @[simp] theorem flipBit_one : flipBit 1 = 0 := rfl
+
 @[simp] theorem flipBit_flipBit (b : Fin 2) : flipBit (flipBit b) = b := by fin_cases b <;> rfl
 
 theorem nodeCoord_mul_flipBit (R : Type u) [CommRing R] (m : ℕ) (i : Fin m) (b : Fin 2) :

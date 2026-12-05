@@ -36,11 +36,13 @@ wrap-around edges `{(i, 0), (i, m - 1)}` for `3 ≤ m`. -/
     h2.elim (fun ⟨a, b⟩ ↦ Or.inr ⟨b, a⟩) (fun ⟨a, b⟩ ↦ Or.inl ⟨b, a⟩)⟩)⟩
   loopless := ⟨fun u h ↦ h.elim (fun h' ↦ (rectGridGraph n m).loopless.irrefl u h')
     (fun ⟨hm, _, h2⟩ ↦ by rcases h2 with ⟨h0, h1⟩ | ⟨h1, h0⟩ <;> omega)⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.annulusGrid`. -/
 lemma annulusGrid_def (n m : ℕ) : annulusGrid n m =
     { Adj := fun u v ↦ (rectGridGraph n m).Adj u v ∨
         (3 ≤ m ∧ u.1 = v.1 ∧ ((u.2.1 = 0 ∧ v.2.1 = m - 1) ∨ (u.2.1 = m - 1 ∧ v.2.1 = 0)))
       symm := (annulusGrid n m).symm, loopless := (annulusGrid n m).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.annulusGrid`. -/
 @[simp, grind =] lemma annulusGrid_adj {n m : ℕ} {u v : Fin n × Fin m} :
     (annulusGrid n m).Adj u v ↔ (rectGridGraph n m).Adj u v ∨
@@ -101,12 +103,15 @@ theorem annulusGrid_eq_cylindricalGrid (n m : ℕ) : annulusGrid n m = cylindric
 @[expose] def annulusGridIsoCylindricalGrid (n m : ℕ) : annulusGrid n m ≃g cylindricalGrid n m where
   toEquiv := Equiv.refl (Fin n × Fin m)
   map_rel_iff' := by intro a b; simp [annulusGrid_eq_cylindricalGrid]
+
 /-- Definitional unfolding of `Combinatorics.Grid.annulusGridIsoCylindricalGrid`. -/
 lemma annulusGridIsoCylindricalGrid_def (n m : ℕ) :
     (annulusGridIsoCylindricalGrid n m).toEquiv = Equiv.refl (Fin n × Fin m) := rfl
+
 /-- Evaluation of `Combinatorics.Grid.annulusGridIsoCylindricalGrid`. -/
 @[simp, grind =] lemma annulusGridIsoCylindricalGrid_apply {n m : ℕ} (u : Fin n × Fin m) :
     annulusGridIsoCylindricalGrid n m u = u := rfl
+
 /-- Inverse evaluation of `Combinatorics.Grid.annulusGridIsoCylindricalGrid`. -/
 @[simp, grind =] lemma annulusGridIsoCylindricalGrid_symm_apply {n m : ℕ} (u : Fin n × Fin m) :
     (annulusGridIsoCylindricalGrid n m).symm u = u := rfl
@@ -122,12 +127,14 @@ vertical edges `{(i, j), (i + 1, j)}` with `i % 2 ≠ j % 2`. -/
     (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hc ↦ by rw [min_comm, hc]; exact h.2 hc.symm⟩⟩
   loopless := ⟨fun u h ↦ (annulusGrid n (2 * m)).loopless.irrefl u h.1⟩
+
 /-- Definitional unfolding of `Combinatorics.Grid.elementaryAnnulusWall`. -/
 lemma elementaryAnnulusWall_def (n m : ℕ) : elementaryAnnulusWall n m =
     { Adj := fun u v ↦ (annulusGrid n (2 * m)).Adj u v ∧
         (u.2 = v.2 → min (u.1 : ℕ) (v.1 : ℕ) % 2 = (u.2 : ℕ) % 2)
       symm := (elementaryAnnulusWall n m).symm
       loopless := (elementaryAnnulusWall n m).loopless } := rfl
+
 /-- Adjacency characterization in `Combinatorics.Grid.elementaryAnnulusWall`. -/
 @[simp, grind =] lemma elementaryAnnulusWall_adj {n m : ℕ} {u v : Fin n × Fin (2 * m)} :
     (elementaryAnnulusWall n m).Adj u v ↔ (annulusGrid n (2 * m)).Adj u v ∧
@@ -164,9 +171,11 @@ variable {V : Type u}
 topological minor of `G`. -/
 @[expose] def IsAnnulusWall (G : SimpleGraph V) (n m : ℕ) : Prop :=
   IsTopologicalMinor (elementaryAnnulusWall n m) G
+
 /-- Definitional unfolding of `SimpleGraph.IsAnnulusWall`. -/
 lemma isAnnulusWall_def (G : SimpleGraph V) (n m : ℕ) :
     G.IsAnnulusWall n m = IsTopologicalMinor (elementaryAnnulusWall n m) G := rfl
+
 /-- Unfolding characterization of `SimpleGraph.IsAnnulusWall`. -/
 @[simp, grind =] lemma isAnnulusWall_iff {G : SimpleGraph V} {n m : ℕ} :
     G.IsAnnulusWall n m ↔ IsTopologicalMinor (elementaryAnnulusWall n m) G := Iff.rfl
@@ -250,9 +259,11 @@ variable {G : SimpleGraph V} {n m : ℕ}
 /-- Vertex set of the $i$-th concentric cycle. -/
 @[expose] def cycleSet (M : G.CylindricalMesh n m) (i : Fin m) : Set V :=
   {v : V | v ∈ (M.cycles i).support}
+
 /-- Definitional unfolding of `SimpleGraph.CylindricalMesh.cycleSet`. -/
 lemma cycleSet_def (M : G.CylindricalMesh n m) (i : Fin m) :
     M.cycleSet i = {v : V | v ∈ (M.cycles i).support} := rfl
+
 /-- Membership characterization for `SimpleGraph.CylindricalMesh.cycleSet`. -/
 @[simp, grind =] lemma mem_cycleSet_iff {M : G.CylindricalMesh n m} {i : Fin m} {v : V} :
     v ∈ M.cycleSet i ↔ v ∈ (M.cycles i).support := Iff.rfl
@@ -260,9 +271,11 @@ lemma cycleSet_def (M : G.CylindricalMesh n m) (i : Fin m) :
 /-- Vertex set of the $j$-th radial path. -/
 @[expose] def railSet (M : G.CylindricalMesh n m) (j : Fin n) : Set V :=
   {v : V | v ∈ (M.rails j).support}
+
 /-- Definitional unfolding of `SimpleGraph.CylindricalMesh.railSet`. -/
 lemma railSet_def (M : G.CylindricalMesh n m) (j : Fin n) :
     M.railSet j = {v : V | v ∈ (M.rails j).support} := rfl
+
 /-- Membership characterization for `SimpleGraph.CylindricalMesh.railSet`. -/
 @[simp, grind =] lemma mem_railSet_iff {M : G.CylindricalMesh n m} {j : Fin n} {v : V} :
     v ∈ M.railSet j ↔ v ∈ (M.rails j).support := Iff.rfl
@@ -283,9 +296,11 @@ theorem inter_unique (M : G.CylindricalMesh n m) (i : Fin m) (j : Fin n)
 /-- Union of all vertex sets of concentric cycles and radial paths of a cylindrical mesh. -/
 @[expose] def vertexSet (M : G.CylindricalMesh n m) : Set V :=
   (⋃ i : Fin m, M.cycleSet i) ∪ (⋃ j : Fin n, M.railSet j)
+
 /-- Definitional unfolding of `SimpleGraph.CylindricalMesh.vertexSet`. -/
 lemma vertexSet_def (M : G.CylindricalMesh n m) :
     M.vertexSet = (⋃ i : Fin m, M.cycleSet i) ∪ (⋃ j : Fin n, M.railSet j) := rfl
+
 /-- Membership characterization for `SimpleGraph.CylindricalMesh.vertexSet`. -/
 @[simp, grind =] lemma mem_vertexSet_iff {M : G.CylindricalMesh n m} {v : V} :
     v ∈ M.vertexSet ↔ (∃ i : Fin m, v ∈ M.cycleSet i) ∨ (∃ j : Fin n, v ∈ M.railSet j) := by
@@ -300,11 +315,13 @@ lemma vertexSet_def (M : G.CylindricalMesh n m) :
   loopless := ⟨fun u h ↦ h.elim
     (fun ⟨i, hi⟩ ↦ G.loopless.irrefl u.1 ((M.cycles i).edges_subset_edgeSet hi))
     (fun ⟨j, hj⟩ ↦ G.loopless.irrefl u.1 ((M.rails j).edges_subset_edgeSet hj))⟩
+
 /-- Definitional unfolding of `SimpleGraph.CylindricalMesh.graph`. -/
 lemma graph_def (M : G.CylindricalMesh n m) : M.graph =
     { Adj := fun u v ↦ (∃ i : Fin m, s(u.1, v.1) ∈ (M.cycles i).edges) ∨
         (∃ j : Fin n, s(u.1, v.1) ∈ (M.rails j).edges)
       symm := M.graph.symm, loopless := M.graph.loopless } := rfl
+
 /-- Adjacency characterization in `SimpleGraph.CylindricalMesh.graph`. -/
 @[simp, grind =] lemma graph_adj {M : G.CylindricalMesh n m} {u v : M.vertexSet} :
     M.graph.Adj u v ↔ (∃ i : Fin m, s(u.1, v.1) ∈ (M.cycles i).edges) ∨
@@ -317,8 +334,10 @@ theorem graph_le_induce (M : G.CylindricalMesh n m) : M.graph ≤ G.induce M.ver
 
 /-- A cylindrical mesh is bipartite if its union graph `M.graph` is bipartite. -/
 @[expose] def IsBipartite (M : G.CylindricalMesh n m) : Prop := M.graph.IsBipartite
+
 /-- Definitional unfolding of `SimpleGraph.CylindricalMesh.IsBipartite`. -/
 lemma isBipartite_def (M : G.CylindricalMesh n m) : M.IsBipartite = M.graph.IsBipartite := rfl
+
 /-- Unfolding characterization of `SimpleGraph.CylindricalMesh.IsBipartite`. -/
 @[simp, grind =] lemma isBipartite_iff {M : G.CylindricalMesh n m} :
     M.IsBipartite ↔ M.graph.IsBipartite := Iff.rfl

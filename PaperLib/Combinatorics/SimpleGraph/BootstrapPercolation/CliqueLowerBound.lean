@@ -249,8 +249,11 @@ end TriangleNecklace
 section NecklaceConstruction
 
 private abbrev neckP (k : ℕ) : ℕ := 3 * k
+
 private abbrev neckQ (k : ℕ) : ℕ := 3 * (k + 1)
+
 private abbrev neckL (k : ℕ) : ℕ := 3 * k * (k + 1) - 1
+
 private abbrev NeckV (k : ℕ) : Type :=
   (Fin (neckP k) ⊕ Fin (neckP k)) ⊕ (Fin (neckQ k) ⊕ Fin (neckQ k))
 
@@ -258,6 +261,7 @@ private lemma card_neckV (k : ℕ) : Fintype.card (NeckV k) = 12 * k + 6 := by
   simp [NeckV, neckP, neckQ]; omega
 
 private lemma neckP_ge_six {k : ℕ} (hk : 2 ≤ k) : 6 ≤ neckP k := by change 6 ≤ 3 * k; omega
+
 private lemma neckQ_ge_nine {k : ℕ} (hk : 2 ≤ k) : 9 ≤ neckQ k := by change 9 ≤ 3 * (k + 1); omega
 
 private lemma neckP_lt_neckL {k : ℕ} (hk : 2 ≤ k) : neckP k < neckL k := by

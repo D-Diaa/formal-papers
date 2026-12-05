@@ -59,8 +59,10 @@ variable {G₁ G₂ : Type*} [AddCommGroup G₁] [One G₁] [MulHyperring G₁]
 @[expose] def addKer (η : MulHyperringHom G₁ G₂) : AddSubgroup G₁ := η.toAddMonoidHom.ker
 
 lemma addKer_def (η : MulHyperringHom G₁ G₂) : η.addKer = η.toAddMonoidHom.ker := rfl
+
 @[simp, grind =] theorem mem_addKer {η : MulHyperringHom G₁ G₂} {x : G₁} :
     x ∈ η.addKer ↔ η x = 0 := Iff.rfl
+
 @[simp] theorem coe_addKer (η : MulHyperringHom G₁ G₂) :
     (η.addKer : Set G₁) = {x : G₁ | η x = 0} := rfl
 
@@ -85,8 +87,10 @@ variable {G₁ G₂ : Type*} [AddCommGroup G₁] [One G₁] [MulHyperring G₁]
 
 @[simp] theorem coe_comap (η : MulHyperringHom G₁ G₂) (J : MulHyperideal G₂) :
     (comap η J : Set G₁) = η ⁻¹' (J : Set G₂) := rfl
+
 @[simp, grind =] theorem mem_comap {η : MulHyperringHom G₁ G₂} {J : MulHyperideal G₂} {x : G₁} :
     x ∈ comap η J ↔ η x ∈ J := Iff.rfl
+
 theorem addKer_le_comap (η : MulHyperringHom G₁ G₂) (J : MulHyperideal G₂) :
     η.addKer ≤ (comap η J).toAddSubgroup := fun _ hx ↦ by
   change η _ ∈ J; rw [MulHyperringHom.mem_addKer.mp hx]; exact J.zero_mem
@@ -185,8 +189,10 @@ variable {G : Type*} [AddCommGroup G] [NonUnitalMulHyperring G]
 
 /-- `HasQuotient` instance enabling `G ⧸ B` for `B : MulHyperideal G`. -/
 instance instHasQuotient : HasQuotient G (MulHyperideal G) := ⟨fun B ↦ G ⧸ B.toAddSubgroup⟩
+
 /-- Quotient carrier `G ⧸ B` of a multiplicative hyperring modulo `B : MulHyperideal G`. -/
 abbrev Quotient (B : MulHyperideal G) : Type _ := G ⧸ B
+
 /-- Additive abelian group structure on `G ⧸ B` inherited from `B.toAddSubgroup`. -/
 instance instAddCommGroupQuotient (B : MulHyperideal G) : AddCommGroup (G ⧸ B) :=
   inferInstanceAs (AddCommGroup (G ⧸ B.toAddSubgroup))
@@ -343,12 +349,16 @@ instance instMulHyperringQuotient (B : MulHyperideal G) : MulHyperring (G ⧸ B)
 
 theorem mkQ_surjective (B : MulHyperideal G) : Function.Surjective (mkQ B) :=
   QuotientAddGroup.mk'_surjective B.toAddSubgroup
+
 @[simp, grind =] theorem mkQ_eq_zero_iff {B : MulHyperideal G} {x : G} :
     mkQ B x = 0 ↔ x ∈ B := QuotientAddGroup.eq_zero_iff (N := B.toAddSubgroup) x
+
 theorem mkQ_eq_iff {B : MulHyperideal G} {x y : G} :
     mkQ B x = mkQ B y ↔ x - y ∈ B := QuotientAddGroup.eq_iff_sub_mem (N := B.toAddSubgroup)
+
 @[simp] theorem addKer_mkQ (B : MulHyperideal G) : (mkQ B).addKer = B.toAddSubgroup :=
   QuotientAddGroup.ker_mk' B.toAddSubgroup
+
 @[simp] theorem comap_mkQ_bot (B : MulHyperideal G) : comap (mkQ B) ⊥ = B := by
   ext x; rw [mem_comap, mem_bot_iff_of_isZeroAbsorbing, mkQ_eq_zero_iff]
 
@@ -414,6 +424,7 @@ variable {G₁ G₂ : Type*}
     [AddCommGroup G₂] [NonUnitalMulHyperring G₂]
     (I₁ : MulHyperideal G₁) (I₂ : MulHyperideal G₂) :
     (I₁.prod I₂ : Set (G₁ × G₂)) = (I₁ : Set G₁) ×ˢ (I₂ : Set G₂) := rfl
+
 @[simp, grind =] theorem mem_prod_iff [AddCommGroup G₁] [NonUnitalMulHyperring G₁]
     [AddCommGroup G₂] [NonUnitalMulHyperring G₂]
     {I₁ : MulHyperideal G₁} {I₂ : MulHyperideal G₂} {x : G₁ × G₂} :

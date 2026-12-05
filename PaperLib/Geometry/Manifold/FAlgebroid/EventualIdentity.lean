@@ -136,6 +136,7 @@ private theorem bracket_apply_pow_of_nijenhuisTorsion_eq_zero {bracket : G →�
       linear_combination (norm := abel) hNm
     simp only [pow_succ', mul_apply_eq_comp]
     rw [hbr, ih, map_sub, map_add, Nat.add_succ, pow_succ', mul_apply_eq_comp]; abel
+
 /-- Two-parameter Nijenhuis power-bracket recurrence for `L : Module.End R G` with `N_L = 0`. -/
 theorem bracket_pow_apply_of_nijenhuisTorsion_eq_zero {bracket : G →ₗ[R] G →ₗ[R] G}
     {L : Module.End R G} (hN : _root_.LinearMap.nijenhuisTorsion bracket L = 0) (n m : ℕ)
@@ -167,23 +168,30 @@ section ExplicitC
 variable (C : CommAssocAlgebroid I F V)
 /-- Iterated section power `e · X^n` (`powSection e X 0 = e`, `powSection e X (n+1) = · · X`). -/
 def powSection (e X : Sec) : ℕ → Sec | 0 => e | n + 1 => C.mul (powSection e X n) X
+
 /-- Zeroth section power equals the base section `e`. -/
 @[simp, grind =] theorem powSection_zero (e X : Sec) : C.powSection e X 0 = e := (rfl)
+
 /-- Successor step for `CommAssocAlgebroid.powSection`. -/
 @[simp, grind =] theorem powSection_succ (e X : Sec) (n : ℕ) :
     C.powSection e X (n + 1) = C.mul (C.powSection e X n) X := (rfl)
+
 /-- Left section multiplication commutes with `CommAssocAlgebroid.powSection` in the base slot. -/
 theorem mul_powSection_comm (Y e X : Sec) (n : ℕ) :
     C.mul Y (C.powSection e X n) = C.powSection (C.mul Y e) X n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [powSection_succ, powSection_succ, ← C.mul_assoc, ih]
+
 /-- Section multiplication by `α` viewed as an `ℝ`-linear endomorphism of `Cₛ^∞⟮I; F, V⟯`. -/
 def mulEnd (α : Sec) : Module.End ℝ Sec := (C.mul α).restrictScalars ℝ
+
 /-- Definitional unfolding of `CommAssocAlgebroid.mulEnd`. -/
 theorem mulEnd_def (α : Sec) : C.mulEnd α = (C.mul α).restrictScalars ℝ := (rfl)
+
 /-- Evaluation of `CommAssocAlgebroid.mulEnd`. -/
 @[simp, grind =] theorem mulEnd_apply (α X : Sec) : C.mulEnd α X = C.mul α X := (rfl)
+
 /-- Iterated `powSection` coincides with iterating the multiplication endomorphism `C.mulEnd`. -/
 theorem powSection_eq_mulEnd_pow_apply (e α : Sec) (n : ℕ) :
     C.powSection e α n = (C.mulEnd α ^ n) e := by
@@ -197,29 +205,35 @@ variable {C : CommAssocAlgebroid I F V}
 /-- First power of `X` relative to an identity section `e` equals `X`. -/
 theorem IsIdentitySection.powSection_one {e : Sec} (he : C.IsIdentitySection e) (X : Sec) :
     C.powSection e X 1 = X := by rw [powSection_succ, powSection_zero, he.mul_left]
+
 /-- Every power of an identity section `e` relative to `e` equals `e`. -/
 theorem IsIdentitySection.powSection_self {e : Sec} (he : C.IsIdentitySection e) (n : ℕ) :
     C.powSection e e n = e := by
   induction n with | zero => rfl | succ n ih => rw [powSection_succ, ih, he.mul_left]
+
 /-- Addition law `e · X^(m + n) = (e · X^m) · (e · X^n)` relative to an identity section `e`. -/
 theorem IsIdentitySection.powSection_add {e : Sec} (he : C.IsIdentitySection e) (X : Sec)
     (m n : ℕ) : C.powSection e X (m + n) = C.mul (C.powSection e X m) (C.powSection e X n) := by
   induction n with
   | zero => rw [Nat.add_zero, powSection_zero, he.mul_right]
   | succ n ih => rw [Nat.add_succ, powSection_succ, powSection_succ, ih, C.mul_assoc]
+
 /-- Relative to an identity section `e`, `(C.mulEnd α ^ n) β = β · (e · α^n)`. -/
 theorem IsIdentitySection.mulEnd_pow_apply {e : Sec} (he : C.IsIdentitySection e) (α β : Sec)
     (n : ℕ) : (C.mulEnd α ^ n) β = C.mul β (C.powSection e α n) := by
   rw [← C.powSection_eq_mulEnd_pow_apply, C.mul_powSection_comm, he.mul_right]
+
 /-- Uniqueness of multiplicative inverses relative to an identity section `e`. -/
 theorem IsIdentitySection.inv_unique {e X₁ X₂ Y : Sec} (he : C.IsIdentitySection e)
     (h₁ : C.mul X₁ Y = e) (h₂ : C.mul X₂ Y = e) : X₁ = X₂ :=
   (he.mul_right X₁).symm.trans <| h₂ ▸ (C.mul_left_comm X₁ X₂ Y).trans (h₁.symm ▸ he.mul_right X₂)
+
 /-- If `E_inv · E_sec = e` for an identity `e`, `E_sec` is an identity for `C.twist E_inv`. -/
 theorem IsIdentitySection.twist_inv_isIdentitySection {e E_inv E_sec : Sec}
     (he : C.IsIdentitySection e) (hinv : C.mul E_inv E_sec = e) :
     (C.twist E_inv).IsIdentitySection E_sec :=
   C.twist_isIdentitySection he (C.mul_comm E_sec E_inv ▸ hinv)
+
 /-- **Twisted Krylov product law**: `(E_sec · α^i) *_E_inv (E_sec · α^j) = E_sec · α^(i + j)`. -/
 theorem IsIdentitySection.twist_mul_powSection {e E_inv E_sec : Sec} (he : C.IsIdentitySection e)
     (hinv : C.mul E_inv E_sec = e) (α : Sec) (i j : ℕ) :
@@ -234,6 +248,7 @@ theorem IsIdentitySection.twist_mul_powSection {e E_inv E_sec : Sec} (he : C.IsI
     _ = C.mul E_sec (C.mul (C.mul E_inv E_sec) (C.mul Pi Pj)) := by
       rw [C.mul_comm _ E_inv, ← C.mul_assoc E_inv E_sec, C.mul_left_comm (C.mul E_inv E_sec)]
     _ = C.mul E_sec (C.powSection e α (i + j)) := by rw [hinv, he.mul_left, ← he.powSection_add]
+
 /-- **Twisted Krylov power law**: `(C.twist E_inv).powSection E_sec (E_sec · α) k = E_sec · α^k`. -/
 theorem IsIdentitySection.twist_powSection_mul {e E_inv E_sec : Sec} (he : C.IsIdentitySection e)
     (hinv : C.mul E_inv E_sec = e) (α : Sec) (k : ℕ) :
@@ -271,6 +286,7 @@ def SatisfiesHertlingManin (C : CommAssocAlgebroid I F V) (L : LieAlgebroid I F 
       C.mul Z (L.bracket (C.mul X Y) W) =
     C.mul X (L.bracket Y (C.mul Z W) - C.mul (L.bracket Y Z) W - C.mul Z (L.bracket Y W)) +
       C.mul Y (L.bracket X (C.mul Z W) - C.mul (L.bracket X Z) W - C.mul Z (L.bracket X W))
+
 /-- Definitional unfolding of `CommAssocAlgebroid.SatisfiesHertlingManin`. -/
 theorem satisfiesHertlingManin_def (C : CommAssocAlgebroid I F V) (L : LieAlgebroid I F V) :
     C.SatisfiesHertlingManin L = ∀ X Y Z W : Sec,
@@ -279,6 +295,7 @@ theorem satisfiesHertlingManin_def (C : CommAssocAlgebroid I F V) (L : LieAlgebr
         C.mul X (L.bracket Y (C.mul Z W) - C.mul (L.bracket Y Z) W - C.mul Z (L.bracket Y W)) +
           C.mul Y (L.bracket X (C.mul Z W) - C.mul (L.bracket X Z) W - C.mul Z (L.bracket X W)) :=
   (rfl)
+
 /-- Logical characterization of `CommAssocAlgebroid.SatisfiesHertlingManin`. -/
 @[grind =] theorem satisfiesHertlingManin_iff (C : CommAssocAlgebroid I F V)
     (L : LieAlgebroid I F V) : C.SatisfiesHertlingManin L ↔ ∀ X Y Z W : Sec,
@@ -287,13 +304,16 @@ theorem satisfiesHertlingManin_def (C : CommAssocAlgebroid I F V) (L : LieAlgebr
         C.mul X (L.bracket Y (C.mul Z W) - C.mul (L.bracket Y Z) W - C.mul Z (L.bracket Y W)) +
           C.mul Y (L.bracket X (C.mul Z W) - C.mul (L.bracket X Z) W - C.mul Z (L.bracket X W)) :=
   Iff.rfl
+
 /-- Bundle `C` and `L` satisfying `C.SatisfiesHertlingManin L` into an `FAlgebroid`. -/
 def toFAlgebroid (C : CommAssocAlgebroid I F V) (L : LieAlgebroid I F V)
     (hHM : C.SatisfiesHertlingManin L) : FAlgebroid I F V := ⟨L, C, hHM⟩
+
 /-- Underlying Lie algebroid of `CommAssocAlgebroid.toFAlgebroid`. -/
 @[simp, grind =] theorem toFAlgebroid_toLieAlgebroid (C : CommAssocAlgebroid I F V)
     (L : LieAlgebroid I F V) (hHM : C.SatisfiesHertlingManin L) :
     (C.toFAlgebroid L hHM).toLieAlgebroid = L := (rfl)
+
 /-- Underlying commutative associative algebroid of `CommAssocAlgebroid.toFAlgebroid`. -/
 @[simp, grind =] theorem toFAlgebroid_toCommAssocAlgebroid (C : CommAssocAlgebroid I F V)
     (L : LieAlgebroid I F V) (hHM : C.SatisfiesHertlingManin L) :
@@ -307,27 +327,33 @@ variable (A : FAlgebroid I F V)
 /-- Every `F`-algebroid satisfies `CommAssocAlgebroid.SatisfiesHertlingManin`. -/
 theorem satisfiesHertlingManin :
     A.toCommAssocAlgebroid.SatisfiesHertlingManin A.toLieAlgebroid := A.hertlingManin
+
 /-- **Manin eventual identity**: `E_sec` admits an inverse `E_inv` (`E_inv · E_sec = e`) whose
 dual product `X * Y = (X · Y) · E_inv` satisfies Hertling–Manin with `A.toLieAlgebroid`. -/
 def IsManinEventualIdentity (e E_sec : Sec) : Prop := ∃ E_inv : Sec, A.mul E_inv E_sec = e ∧
   (A.toCommAssocAlgebroid.twist E_inv).SatisfiesHertlingManin A.toLieAlgebroid
+
 /-- Definitional unfolding of `FAlgebroid.IsManinEventualIdentity`. -/
 theorem isManinEventualIdentity_def (e E_sec : Sec) : A.IsManinEventualIdentity e E_sec =
     (∃ E_inv : Sec, A.mul E_inv E_sec = e ∧
       (A.toCommAssocAlgebroid.twist E_inv).SatisfiesHertlingManin A.toLieAlgebroid) := (rfl)
+
 /-- Logical characterization of `FAlgebroid.IsManinEventualIdentity`. -/
 @[grind =] theorem isManinEventualIdentity_iff (e E_sec : Sec) :
     A.IsManinEventualIdentity e E_sec ↔ ∃ E_inv : Sec, A.mul E_inv E_sec = e ∧
       (A.toCommAssocAlgebroid.twist E_inv).SatisfiesHertlingManin A.toLieAlgebroid := Iff.rfl
+
 /-- Hertling–Manin defect `P⋆_X(Y, Z)` of `(A.toLieAlgebroid, A.twist I_sec)`. -/
 def twistDefect (I_sec X Y Z : Sec) : Sec :=
   let C' := A.toCommAssocAlgebroid.twist I_sec
   A.bracket X (C'.mul Y Z) - C'.mul (A.bracket X Y) Z - C'.mul Y (A.bracket X Z)
+
 /-- Definitional unfolding of `FAlgebroid.twistDefect`. -/
 theorem twistDefect_def (I_sec X Y Z : Sec) : A.twistDefect I_sec X Y Z =
     A.bracket X ((A.toCommAssocAlgebroid.twist I_sec).mul Y Z) -
       (A.toCommAssocAlgebroid.twist I_sec).mul (A.bracket X Y) Z -
       (A.toCommAssocAlgebroid.twist I_sec).mul Y (A.bracket X Z) := (rfl)
+
 /-- Expansion `P⋆_X(Y, Z) = P_X(Y, Z) · I_sec + (Y · Z) · [X, I_sec] + P_X(Y · Z, I_sec)`. -/
 theorem twistDefect_eq (I_sec X Y Z : Sec) : A.twistDefect I_sec X Y Z =
     A.mul (A.hertlingManinTensor X Y Z) I_sec + A.mul (A.mul Y Z) (A.bracket X I_sec) +
@@ -335,6 +361,7 @@ theorem twistDefect_eq (I_sec X Y Z : Sec) : A.twistDefect I_sec X Y Z =
   rw [twistDefect_def, CommAssocAlgebroid.twist_mul, CommAssocAlgebroid.twist_mul,
     CommAssocAlgebroid.twist_mul, A.hertlingManinTensor_def, A.hertlingManinTensor_def]
   simp only [map_sub, LinearMap.sub_apply]; abel
+
 private theorem bracket_twist_mul_self (I_sec U W : Sec) :
     A.bracket (A.mul (A.mul U W) I_sec) I_sec = -A.hertlingManinTensor I_sec (A.mul U W) I_sec -
       A.mul (A.hertlingManinTensor I_sec U W) I_sec + A.mul (A.mul (A.bracket U I_sec) W) I_sec +
@@ -343,6 +370,7 @@ private theorem bracket_twist_mul_self (I_sec U W : Sec) :
     A.hertlingManinTensor_def, A.bracket_self I_sec, map_zero, sub_zero,
     A.bracket_swap I_sec U, A.bracket_swap I_sec W]
   simp only [map_sub, map_neg, LinearMap.sub_apply, LinearMap.neg_apply]; abel
+
 /-- **Universal twisted Hertling–Manin defect identity**: for `C' = A.twist I_sec` and
 `Φ(Y, Z) = I_sec · P_{I_sec}(Y, Z) + P_{I_sec}(Y · Z, I_sec)`,
 `P⋆_{U ⋆ W}(Y, Z) - U ⋆ P⋆_W(Y, Z) - W ⋆ P⋆_U(Y, Z) = (U · W) · Φ(Y, Z) - (Y · Z) · Φ(U, W)`. -/
@@ -382,17 +410,21 @@ private theorem hertlingManinTensor_identity_left {e : Sec} (he : A.IsIdentitySe
     (Y Z : Sec) : A.hertlingManinTensor e Y Z = 0 := by
   simpa [A.bracket_self] using
     (A.isPseudoeventualIdentity_iff e e).1 he.isPseudoeventualIdentity Y Z
+
 private theorem hertlingManinTensor_identity_mid {e : Sec} (he : A.IsIdentitySection e)
     (X Z : Sec) : A.hertlingManinTensor X e Z = A.mul (A.bracket e X) Z := by
   rw [A.hertlingManinTensor_def, he.mul_left Z, he.mul_left (A.bracket X Z), A.bracket_swap X e,
     map_neg, LinearMap.neg_apply]; abel
+
 private theorem hertlingManinTensor_identity_right {e : Sec} (he : A.IsIdentitySection e)
     (X Y : Sec) : A.hertlingManinTensor X Y e = A.mul (A.bracket e X) Y := by
   rw [A.hertlingManinTensor_comm X Y e, hertlingManinTensor_identity_mid he X Y]
+
 private theorem bracket_identity_mul_eq {e : Sec} (he : A.IsIdentitySection e) (U W : Sec) :
     A.bracket e (A.mul U W) = A.mul (A.bracket e U) W + A.mul U (A.bracket e W) := by
   have h0 := hertlingManinTensor_identity_left he U W
   rw [A.hertlingManinTensor_def] at h0; linear_combination (norm := abel) h0
+
 /-- Multiplicative inverse invariance of `IsPseudoeventualIdentity`: if `E_inv · E_sec = e` for an
 identity `e` of `A`, then `E_inv` is a pseudoeventual identity iff `E_sec` is. -/
 theorem isPseudoeventualIdentity_inv_iff {e E_inv E_sec : Sec} (he : A.IsIdentitySection e)
@@ -495,23 +527,27 @@ def dualFAlgebroid (A : FAlgebroid I F V) {e E_sec E_inv : Sec} (he : A.IsIdenti
     (hPs : A.IsPseudoeventualIdentity e E_sec) (hinv : A.mul E_inv E_sec = e) : FAlgebroid I F V :=
   (A.toCommAssocAlgebroid.twist E_inv).toFAlgebroid A.toLieAlgebroid
     ((A.hertlingManin_twist_iff_isPseudoeventualIdentity he hinv).2 hPs)
+
 /-- Underlying Lie algebroid of `FAlgebroid.dualFAlgebroid`. -/
 @[simp, grind =] theorem dualFAlgebroid_toLieAlgebroid (A : FAlgebroid I F V) {e E_sec E_inv : Sec}
     (he : A.IsIdentitySection e) (hPs : A.IsPseudoeventualIdentity e E_sec)
     (hinv : A.mul E_inv E_sec = e) :
     (A.dualFAlgebroid he hPs hinv).toLieAlgebroid = A.toLieAlgebroid := (rfl)
+
 /-- Underlying commutative associative algebroid of `FAlgebroid.dualFAlgebroid`. -/
 @[simp, grind =] theorem dualFAlgebroid_toCommAssocAlgebroid (A : FAlgebroid I F V)
     {e E_sec E_inv : Sec} (he : A.IsIdentitySection e) (hPs : A.IsPseudoeventualIdentity e E_sec)
     (hinv : A.mul E_inv E_sec = e) :
     (A.dualFAlgebroid he hPs hinv).toCommAssocAlgebroid = A.toCommAssocAlgebroid.twist E_inv :=
   (rfl)
+
 /-- Multiplication formula in `FAlgebroid.dualFAlgebroid`. -/
 theorem dualFAlgebroid_mul (A : FAlgebroid I F V) {e E_sec E_inv : Sec}
     (he : A.IsIdentitySection e) (hPs : A.IsPseudoeventualIdentity e E_sec)
     (hinv : A.mul E_inv E_sec = e) (X Y : Sec) :
     (A.dualFAlgebroid he hPs hinv).mul X Y = A.mul (A.mul X Y) E_inv := by
   rw [dualFAlgebroid_toCommAssocAlgebroid, CommAssocAlgebroid.twist_mul]
+
 /-- `E_sec` is an identity section of `A.dualFAlgebroid he hPs hinv`. -/
 theorem dualFAlgebroid_isIdentitySection (A : FAlgebroid I F V) {e E_sec E_inv : Sec}
     (he : A.IsIdentitySection e) (hPs : A.IsPseudoeventualIdentity e E_sec)
@@ -531,27 +567,35 @@ variable (FM : FManifold I M)
 /-- Pseudoeventual identity vector field on an `F`-manifold `FM`. -/
 def IsPseudoeventualIdentity (e E_sec : VF) : Prop :=
   FM.tangentFAlgebroid.IsPseudoeventualIdentity e E_sec
+
 /-- Definitional unfolding of `FManifold.IsPseudoeventualIdentity`. -/
 theorem isPseudoeventualIdentity_def (e E_sec : VF) : FM.IsPseudoeventualIdentity e E_sec =
     FM.tangentFAlgebroid.IsPseudoeventualIdentity e E_sec := (rfl)
+
 /-- Logical characterization of `FManifold.IsPseudoeventualIdentity`. -/
 @[simp, grind =] theorem isPseudoeventualIdentity_iff (e E_sec : VF) :
     FM.IsPseudoeventualIdentity e E_sec ↔
       FM.tangentFAlgebroid.IsPseudoeventualIdentity e E_sec := Iff.rfl
+
 /-- Eventual identity vector field on an `F`-manifold `FM`. -/
 def IsEventualIdentity (e E_sec : VF) : Prop := FM.tangentFAlgebroid.IsEventualIdentity e E_sec
+
 /-- Definitional unfolding of `FManifold.IsEventualIdentity`. -/
 theorem isEventualIdentity_def (e E_sec : VF) :
     FM.IsEventualIdentity e E_sec = FM.tangentFAlgebroid.IsEventualIdentity e E_sec := (rfl)
+
 /-- Logical characterization of `FManifold.IsEventualIdentity`. -/
 @[simp, grind =] theorem isEventualIdentity_iff (e E_sec : VF) :
     FM.IsEventualIdentity e E_sec ↔ FM.tangentFAlgebroid.IsEventualIdentity e E_sec := Iff.rfl
+
 /-- Manin eventual identity vector field on an `F`-manifold `FM`. -/
 def IsManinEventualIdentity (e E_sec : VF) : Prop :=
   FM.tangentFAlgebroid.IsManinEventualIdentity e E_sec
+
 /-- Definitional unfolding of `FManifold.IsManinEventualIdentity`. -/
 theorem isManinEventualIdentity_def (e E_sec : VF) : FM.IsManinEventualIdentity e E_sec =
     FM.tangentFAlgebroid.IsManinEventualIdentity e E_sec := (rfl)
+
 /-- Logical characterization of `FManifold.IsManinEventualIdentity`. -/
 @[simp, grind =] theorem isManinEventualIdentity_iff (e E_sec : VF) :
     FM.IsManinEventualIdentity e E_sec ↔
@@ -565,6 +609,7 @@ theorem isManinEventualIdentity_iff_isEventualIdentity {FM : FManifold I M} {e E
     FM.IsManinEventualIdentity e E_sec ↔ FM.IsEventualIdentity e E_sec :=
   FM.tangentFAlgebroid.isManinEventualIdentity_iff_isEventualIdentity
     (isIdentitySection_tangentFAlgebroid he)
+
 /-- The **dual `F`-manifold** `(M, *_E_inv)` associated to an eventual identity `E_sec` of `FM`. -/
 def dualFManifold (FM : FManifold I M) {e E_sec E_inv : VF} (he : FM.IsIdentitySection e)
     (hPs : FM.IsPseudoeventualIdentity e E_sec) (hinv : FM.mul E_inv E_sec = e) : FManifold I M :=
@@ -575,12 +620,14 @@ def dualFManifold (FM : FManifold I M) {e E_sec E_inv : VF} (he : FM.IsIdentityS
       (isIdentitySection_tangentFAlgebroid he) hinv').2 hPs
     simpa only [CommAssocAlgebroid.satisfiesHertlingManin_iff,
       FM.tangentFAlgebroid_toLieAlgebroid, FM.tangentFAlgebroid_toCommAssocAlgebroid] using hHM⟩
+
 /-- Underlying commutative associative algebroid of `FManifold.dualFManifold`. -/
 @[simp, grind =] theorem dualFManifold_toCommAssocAlgebroid (FM : FManifold I M)
     {e E_sec E_inv : VF} (he : FM.IsIdentitySection e)
     (hPs : FM.IsPseudoeventualIdentity e E_sec) (hinv : FM.mul E_inv E_sec = e) :
     (FM.dualFManifold he hPs hinv).toCommAssocAlgebroid = FM.toCommAssocAlgebroid.twist E_inv :=
   (rfl)
+
 /-- `E_sec` is an identity vector field of the dual `F`-manifold `FM.dualFManifold he hPs hinv`. -/
 theorem dualFManifold_isIdentitySection (FM : FManifold I M) {e E_sec E_inv : VF}
     (he : FM.IsIdentitySection e) (hPs : FM.IsPseudoeventualIdentity e E_sec)
@@ -600,12 +647,15 @@ section ExplicitA
 variable (A : FAlgebroid I F V)
 /-- Corrected `ℝ`-linear operator `D_U(X) = [U, X] + [e, U] · X` attached to `e` and `U`. -/
 def corrDeriv (e U : Sec) : Sec →ₗ[ℝ] Sec := A.bracket U + (A.mul (A.bracket e U)).restrictScalars ℝ
+
 /-- Definitional unfolding of `FAlgebroid.corrDeriv`. -/
 theorem corrDeriv_def (e U : Sec) :
     A.corrDeriv e U = A.bracket U + (A.mul (A.bracket e U)).restrictScalars ℝ := (rfl)
+
 /-- Pointwise section evaluation of `FAlgebroid.corrDeriv`. -/
 @[simp, grind =] theorem corrDeriv_apply (e U X : Sec) :
     A.corrDeriv e U X = A.bracket U X + A.mul (A.bracket e U) X := (rfl)
+
 /-- **Corrected-derivation characterization**: `U` is a pseudoeventual identity relative to `e` iff
 `A.corrDeriv e U` is an `ℝ`-linear derivation of `A.mul`. -/
 theorem isPseudoeventualIdentity_iff_corrDeriv_mul (e U : Sec) :
@@ -620,6 +670,7 @@ theorem isPseudoeventualIdentity_iff_corrDeriv_mul (e U : Sec) :
     rw [← A.mul_assoc (A.bracket e U) X Y, A.mul_left_comm X (A.bracket e U) Y,
       ← A.mul_assoc (A.bracket e U) X Y] at hXY
     rw [A.hertlingManinTensor_def]; linear_combination (norm := abel) hXY
+
 /-- The zero section is a pseudoeventual identity relative to any section `e`. -/
 theorem isPseudoeventualIdentity_zero (e : Sec) : A.IsPseudoeventualIdentity e 0 := by
   rw [isPseudoeventualIdentity_iff]; intro X Y; simp
@@ -631,6 +682,7 @@ variable {A : FAlgebroid I F V}
 theorem corrDeriv_identity {e : Sec} (he : A.IsIdentitySection e) (U : Sec) :
     A.corrDeriv e U e = 0 := by
   rw [corrDeriv_apply, he.mul_right, A.bracket_swap U e, neg_add_cancel]
+
 /-- Closure of `IsPseudoeventualIdentity` under real scalar multiplication. -/
 theorem IsPseudoeventualIdentity.const_smul {e U : Sec} (hU : A.IsPseudoeventualIdentity e U)
     (c : ℝ) : A.IsPseudoeventualIdentity e (c • U) := by
@@ -638,6 +690,7 @@ theorem IsPseudoeventualIdentity.const_smul {e U : Sec} (hU : A.IsPseudoeventual
   have hc (Z : Sec) : A.corrDeriv e (c • U) Z = c • A.corrDeriv e U Z := by
     simp only [corrDeriv_apply, map_smul, LinearMap.smul_apply, A.mul_const_smul_left, smul_add]
   rw [hc, hc, hc, A.mul_const_smul_left, A.mul_const_smul_right, ← smul_add, hU X Y]
+
 /-- Closure of `IsPseudoeventualIdentity` under section addition. -/
 theorem IsPseudoeventualIdentity.add {e U W : Sec} (hU : A.IsPseudoeventualIdentity e U)
     (hW : A.IsPseudoeventualIdentity e W) : A.IsPseudoeventualIdentity e (U + W) := by
@@ -645,13 +698,16 @@ theorem IsPseudoeventualIdentity.add {e U W : Sec} (hU : A.IsPseudoeventualIdent
   have ha (Z : Sec) : A.corrDeriv e (U + W) Z = A.corrDeriv e U Z + A.corrDeriv e W Z := by
     simp only [corrDeriv_apply, map_add, LinearMap.add_apply]; abel
   rw [ha, ha, ha, map_add, LinearMap.add_apply, map_add, hU X Y, hW X Y]; abel
+
 /-- Closure of `IsPseudoeventualIdentity` under negation. -/
 theorem IsPseudoeventualIdentity.neg {e U : Sec} (hU : A.IsPseudoeventualIdentity e U) :
     A.IsPseudoeventualIdentity e (-U) := by simpa using hU.const_smul (-1 : ℝ)
+
 /-- Closure of `IsPseudoeventualIdentity` under subtraction. -/
 theorem IsPseudoeventualIdentity.sub {e U W : Sec} (hU : A.IsPseudoeventualIdentity e U)
     (hW : A.IsPseudoeventualIdentity e W) : A.IsPseudoeventualIdentity e (U - W) :=
   sub_eq_add_neg U W ▸ hU.add hW.neg
+
 /-- Closure of `IsPseudoeventualIdentity` under section multiplication relative to identity `e`. -/
 theorem IsPseudoeventualIdentity.mul {e U W : Sec} (he : A.IsIdentitySection e)
     (hU : A.IsPseudoeventualIdentity e U) (hW : A.IsPseudoeventualIdentity e W) :
@@ -661,11 +717,13 @@ theorem IsPseudoeventualIdentity.mul {e U W : Sec} (he : A.IsIdentitySection e)
   simp only [map_add, LinearMap.add_apply]
   rw [← A.mul_assoc U, ← A.mul_assoc U, ← A.mul_assoc W, ← A.mul_assoc W,
     A.mul_comm W (A.bracket e U), add_comm]
+
 /-- Closure of `IsPseudoeventualIdentity` under iterated section powers `powSection`. -/
 theorem IsPseudoeventualIdentity.powSection {e U : Sec} (he : A.IsIdentitySection e)
     (hU : A.IsPseudoeventualIdentity e U) (n : ℕ) :
     A.IsPseudoeventualIdentity e (A.powSection e U n) := by
   induction n with | zero => exact he.isPseudoeventualIdentity | succ _ ih => exact ih.mul he hU
+
 /-- Closure of `IsEventualIdentity` under section multiplication. -/
 theorem IsEventualIdentity.mul {e U W : Sec} (he : A.IsIdentitySection e)
     (hU : A.IsEventualIdentity e U) (hW : A.IsEventualIdentity e W) :
@@ -675,6 +733,7 @@ theorem IsEventualIdentity.mul {e U W : Sec} (he : A.IsIdentitySection e)
   refine ⟨hUPs.mul he hWPs, A.mul U_inv W_inv, ?_⟩
   rw [A.mul_assoc U_inv W_inv (A.mul U W), ← A.mul_assoc W_inv U W, A.mul_comm W_inv U,
     A.mul_assoc U W_inv W, hWinv, he.mul_right, hUinv]
+
 /-- Multiplying by an eventual identity preserves and reflects `IsPseudoeventualIdentity`. -/
 theorem isPseudoeventualIdentity_mul_iff_of_inv {e E_inv E_sec α : Sec}
     (he : A.IsIdentitySection e) (hinv : A.mul E_inv E_sec = e)
@@ -683,6 +742,7 @@ theorem isPseudoeventualIdentity_mul_iff_of_inv {e E_inv E_sec α : Sec}
   ⟨fun h ↦ by
     have hprod := ((A.isPseudoeventualIdentity_inv_iff he hinv).2 hE).mul he h
     rwa [← A.mul_assoc E_inv E_sec α, hinv, he.mul_left] at hprod, fun h ↦ hE.mul he h⟩
+
 /-- **Lie-subalgebra closure of `IsPseudoeventualIdentity`**: relative to an identity section `e`
 of `A`, `[U, W]` is a pseudoeventual identity whenever `U` and `W` are. -/
 theorem IsPseudoeventualIdentity.bracket {e U W : Sec} (he : A.IsIdentitySection e)
@@ -747,6 +807,7 @@ theorem IsPseudoeventualIdentity.nijenhuisTorsion_mulEnd_eq_zero {e α : Sec}
       (A.isPseudoeventualIdentity_iff e α).1 hα α Y, (A.isPseudoeventualIdentity_iff e α).1 hα α X,
       A.mul_left_comm X (A.mul (A.bracket e α) α) Y, A.mul_left_comm Y (A.mul (A.bracket e α) α) X,
       A.mul_comm Y X, sub_self]
+
 private theorem corrDeriv_powSection_apply {e β₀ : Sec} (he : A.IsIdentitySection e)
     (hβ₀ : A.IsPseudoeventualIdentity e β₀) (α : Sec) (m : ℕ) :
     A.corrDeriv e β₀ (A.powSection e α m) =
@@ -761,6 +822,7 @@ private theorem corrDeriv_powSection_apply {e β₀ : Sec} (he : A.IsIdentitySec
       simp only [Nat.add_sub_cancel, A.mul_const_smul_left, A.mul_assoc]
       rw [← CommAssocAlgebroid.powSection_succ, A.mul_comm (A.powSection e α (k + 1))]
       simp only [Nat.cast_add, Nat.cast_one, add_smul, one_smul]
+
 /-- **Single-power bracket formula**: for an identity `e` and pseudoeventual identity `β₀`,
 `[β₀, β₁ · α^m] = m ([e, β₀] · β₁) · α^m + m ([β₀, α] · β₁) · α^(m - 1) + [β₀, β₁] · α^m`. -/
 theorem IsPseudoeventualIdentity.bracket_mul_powSection_right {e β₀ : Sec}
@@ -842,6 +904,7 @@ theorem IsPseudoeventualIdentity.bracket_mul_powSection {e α β₀ β₁ : Sec}
     A.mul_comm (A.bracket β₀ β₁) (A.powSection e α (n + m)), hm, map_add,
     A.mul_const_smul_right, A.mul_const_smul_right, Nat.cast_sub hnm, Nat.cast_add, Nat.cast_one]
   linear_combination (norm := module) -hn
+
 /-- **Krylov frame bracket corollary (`1 ≤ i + j`)**: for pseudoeventual `E_sec, α`,
 `[E_sec · α^i, E_sec · α^j] = (j - i) α^(i + j - 1) · [E_sec, E_sec · α]`. -/
 theorem IsPseudoeventualIdentity.bracket_krylov_mul_powSection {e E_sec α : Sec}
@@ -853,6 +916,7 @@ theorem IsPseudoeventualIdentity.bracket_krylov_mul_powSection {e E_sec α : Sec
   rw [hα.bracket_mul_powSection he hE hE hij, A.bracket_self E_sec, map_zero, smul_zero, sub_zero,
     A.bracket_swap (A.mul E_sec α) E_sec, smul_neg, ← sub_eq_add_neg, ← sub_smul,
     A.mul_const_smul_right, ← Int.cast_smul_eq_zsmul ℝ ((j : ℤ) - (i : ℤ))]; simp
+
 /-- **Flat Krylov frame corollary**: if `[E_sec, E_sec · α] = 0` for pseudoeventual identities
 `E_sec, α` relative to `e`, then `[E_sec · α^i, E_sec · α^j] = 0` for all `i, j : ℕ`. -/
 theorem IsPseudoeventualIdentity.bracket_krylov_mul_powSection_eq_zero {e E_sec α : Sec}
@@ -878,9 +942,11 @@ variable (A : FAlgebroid I F V)
 -/
 def IsEulerSection (E_euler : Sec) : Prop :=
   ∀ X Y : Sec, A.hertlingManinTensor E_euler X Y = A.mul X Y
+
 /-- Definitional unfolding of `FAlgebroid.IsEulerSection`. -/
 theorem isEulerSection_def (E_euler : Sec) :
     A.IsEulerSection E_euler = ∀ X Y : Sec, A.hertlingManinTensor E_euler X Y = A.mul X Y := (rfl)
+
 /-- Logical characterization of `FAlgebroid.IsEulerSection`. -/
 @[grind =] theorem isEulerSection_iff (E_euler : Sec) :
     A.IsEulerSection E_euler ↔ ∀ X Y : Sec, A.hertlingManinTensor E_euler X Y = A.mul X Y := Iff.rfl
@@ -892,11 +958,13 @@ theorem IsEulerSection.bracket_identity {e E_euler : Sec} (hE : A.IsEulerSection
     (he : A.IsIdentitySection e) : A.bracket e E_euler = e := by
   have h1 := (A.isEulerSection_iff E_euler).1 hE e e
   rwa [hertlingManinTensor_identity_mid he, he.mul_right, he.mul_left] at h1
+
 /-- Every Euler section of a unital `F`-algebroid `(A, e)` is a pseudoeventual identity. -/
 theorem IsEulerSection.isPseudoeventualIdentity {e E_euler : Sec} (hE : A.IsEulerSection E_euler)
     (he : A.IsIdentitySection e) : A.IsPseudoeventualIdentity e E_euler := by
   rw [isPseudoeventualIdentity_iff]; intro X Y
   rw [(A.isEulerSection_iff E_euler).1 hE X Y, hE.bracket_identity he, he.mul_left]
+
 /-- Every multiplicatively invertible Euler section of `(A, e)` is an eventual identity. -/
 theorem IsEulerSection.isEventualIdentity {e E_euler : Sec} (hE : A.IsEulerSection E_euler)
     (he : A.IsIdentitySection e) (hinv : ∃ E_inv : Sec, A.mul E_inv E_euler = e) :
@@ -914,12 +982,15 @@ variable (C : CommAssocAlgebroid I F V)
 /-- `E_euler` is **regular at `x`** if `v ↦ E_euler(x) · v` is a cyclic endomorphism of `V x`. -/
 def IsRegularAt (E_euler : Sec) (x : M) : Prop :=
   Module.End.IsCyclicEnd (C.bundleMul x (E_euler x)).toLinearMap
+
 /-- Definitional unfolding of `CommAssocAlgebroid.IsRegularAt`. -/
 theorem isRegularAt_def (E_euler : Sec) (x : M) : C.IsRegularAt E_euler x =
     Module.End.IsCyclicEnd (C.bundleMul x (E_euler x)).toLinearMap := (rfl)
+
 /-- Logical characterization of `CommAssocAlgebroid.IsRegularAt`. -/
 @[simp, grind =] theorem isRegularAt_iff (E_euler : Sec) (x : M) : C.IsRegularAt E_euler x ↔
     Module.End.IsCyclicEnd (C.bundleMul x (E_euler x)).toLinearMap := Iff.rfl
+
 /-- `E_euler` is regular at `x` iff `minpoly = charpoly` for `v ↦ E_euler(x) · v` via
 `VectorBundle.finiteDimensional`. -/
 theorem isRegularAt_iff_minpoly_eq_charpoly (E_euler : Sec) (x : M) :
@@ -977,9 +1048,11 @@ section ExplicitFM
 variable (FM : FManifold I M)
 /-- `E_euler` is an **Euler vector field** on `FM` if `P_{E_euler}(X, Y) = X · Y` for all `X, Y`. -/
 def IsEulerField (E_euler : VF) : Prop := FM.tangentFAlgebroid.IsEulerSection E_euler
+
 /-- Definitional unfolding of `FManifold.IsEulerField`. -/
 theorem isEulerField_def (E_euler : VF) :
     FM.IsEulerField E_euler = FM.tangentFAlgebroid.IsEulerSection E_euler := (rfl)
+
 /-- Logical characterization of `FManifold.IsEulerField`. -/
 @[simp, grind =] theorem isEulerField_iff (E_euler : VF) :
     FM.IsEulerField E_euler ↔ FM.tangentFAlgebroid.IsEulerSection E_euler := Iff.rfl
@@ -991,10 +1064,12 @@ theorem IsEulerField.bracket_identity {e E_euler : VF} (hE : FM.IsEulerField E_e
     (he : FM.IsIdentitySection e) : (LieAlgebroid.tangent I M).bracket e E_euler = e := by
   simpa only [FM.tangentFAlgebroid_toLieAlgebroid] using
     FAlgebroid.IsEulerSection.bracket_identity hE (isIdentitySection_tangentFAlgebroid he)
+
 /-- Every Euler vector field of a unital `F`-manifold `(FM, e)` is a pseudoeventual identity. -/
 theorem IsEulerField.isPseudoeventualIdentity {e E_euler : VF} (hE : FM.IsEulerField E_euler)
     (he : FM.IsIdentitySection e) : FM.IsPseudoeventualIdentity e E_euler :=
   FAlgebroid.IsEulerSection.isPseudoeventualIdentity hE (isIdentitySection_tangentFAlgebroid he)
+
 /-- Every invertible Euler vector field of `(FM, e)` is an eventual identity. -/
 theorem IsEulerField.isEventualIdentity {e E_euler : VF} (hE : FM.IsEulerField E_euler)
     (he : FM.IsIdentitySection e) (hinv : ∃ E_inv, FM.mul E_inv E_euler = e) :
@@ -1009,12 +1084,15 @@ section ExplicitFM
 variable (FM : FManifold I M)
 /-- `E_euler` is **regular at `x : M`** on `FM` if `v ↦ E_euler(x) · v` is cyclic on `T_x M`. -/
 def IsRegularAt (E_euler : VF) (x : M) : Prop := FM.toCommAssocAlgebroid.IsRegularAt E_euler x
+
 /-- Definitional unfolding of `FManifold.IsRegularAt`. -/
 theorem isRegularAt_def (E_euler : VF) (x : M) :
     FM.IsRegularAt E_euler x = FM.toCommAssocAlgebroid.IsRegularAt E_euler x := (rfl)
+
 /-- Logical characterization of `FManifold.IsRegularAt`. -/
 @[simp, grind =] theorem isRegularAt_iff (E_euler : VF) (x : M) :
     FM.IsRegularAt E_euler x ↔ FM.toCommAssocAlgebroid.IsRegularAt E_euler x := Iff.rfl
+
 /-- Minimal-equals-characteristic-polynomial criterion for `FManifold.IsRegularAt`. -/
 theorem isRegularAt_iff_minpoly_eq_charpoly (E_euler : VF) (x : M) :
     FM.IsRegularAt E_euler x ↔
@@ -1023,21 +1101,27 @@ theorem isRegularAt_iff_minpoly_eq_charpoly (E_euler : VF) (x : M) :
       minpoly ℝ (FM.bundleMul x (E_euler x)).toLinearMap =
         (FM.bundleMul x (E_euler x)).toLinearMap.charpoly :=
   FM.toCommAssocAlgebroid.isRegularAt_iff_minpoly_eq_charpoly E_euler x
+
 /-- `(FM, E_euler)` is **everywhere regular** if `FM.IsRegularAt E_euler x` holds at all `x`. -/
 def IsRegular (E_euler : VF) : Prop := ∀ x : M, FM.IsRegularAt E_euler x
+
 /-- Definitional unfolding of `FManifold.IsRegular`. -/
 theorem isRegular_def (E_euler : VF) : FM.IsRegular E_euler = ∀ x : M, FM.IsRegularAt E_euler x :=
   (rfl)
+
 /-- Logical characterization of `FManifold.IsRegular`. -/
 @[grind =] theorem isRegular_iff (E_euler : VF) :
     FM.IsRegular E_euler ↔ ∀ x : M, FM.IsRegularAt E_euler x := Iff.rfl
+
 /-- `(FM, E_euler)` is **generically regular** if `interior {x | FM.IsRegularAt E_euler x}` is
 dense in `M`. -/
 def IsGenericallyRegular (E_euler : VF) : Prop :=
   Dense (interior {x : M | FM.IsRegularAt E_euler x})
+
 /-- Definitional unfolding of `FManifold.IsGenericallyRegular`. -/
 theorem isGenericallyRegular_def (E_euler : VF) :
     FM.IsGenericallyRegular E_euler = Dense (interior {x : M | FM.IsRegularAt E_euler x}) := (rfl)
+
 /-- Logical characterization of `FManifold.IsGenericallyRegular`. -/
 @[simp, grind =] theorem isGenericallyRegular_iff (E_euler : VF) :
     FM.IsGenericallyRegular E_euler ↔ Dense (interior {x : M | FM.IsRegularAt E_euler x}) := Iff.rfl
@@ -1047,6 +1131,7 @@ theorem isRegularAt_iff_isCyclicVector {FM : FManifold I M} {e : VF} (he : FM.Is
     (E_euler : VF) (x : M) : FM.IsRegularAt E_euler x ↔
       Module.End.IsCyclicVector (FM.bundleMul x (E_euler x)).toLinearMap (e x) :=
   he.isRegularAt_iff_isCyclicVector E_euler x
+
 /-- Every everywhere-regular `F`-manifold `(FM, E_euler)` is generically regular. -/
 theorem IsRegular.isGenericallyRegular {FM : FManifold I M} {E_euler : VF}
     (hReg : FM.IsRegular E_euler) : FM.IsGenericallyRegular E_euler := by
@@ -1070,20 +1155,28 @@ local notation "CP" => C^∞⟮IPlane, Plane; ℝ⟯
 local notation "VP" => Cₛ^∞⟮IPlane; Plane, (TangentSpace IPlane : Plane → Type _)⟯
 private def jPair (f g : CP) : VP := ⟨fun p ↦ (f p, g p), contMDiff_vectorSpace_iff_contDiff.2
   ((contMDiff_iff_contDiff.1 f.contMDiff).prodMk (contMDiff_iff_contDiff.1 g.contMDiff))⟩
+
 private def jProj (pr : Plane →L[ℝ] ℝ) : VP →ₗ[CP] CP where
   toFun X := ⟨fun p ↦ pr (X p),
     contMDiff_iff_contDiff.2 (pr.contDiff.comp (contMDiff_vectorSpace_iff_contDiff.1 X.contMDiff))⟩
   map_add' _ _ := by ext p; exact pr.map_add _ _
   map_smul' f X := ContMDiffMap.ext fun p ↦
     (congrArg pr (ContMDiffSection.smul_apply f X p)).trans (pr.map_smul (f p) (X p : Plane))
+
 private abbrev jFst := jProj (ContinuousLinearMap.fst ℝ ℝ ℝ)
+
 private abbrev jSnd := jProj (ContinuousLinearMap.snd ℝ ℝ ℝ)
+
 @[simp] private theorem jFst_pair (f g : CP) : jFst (jPair f g) = f := by ext p; rfl
+
 @[simp] private theorem jSnd_pair (f g : CP) : jSnd (jPair f g) = g := by ext p; rfl
+
 @[simp] private theorem jPair_apply (f g : CP) (p : Plane) : (jPair f g p : Plane) = (f p, g p) :=
   (rfl)
+
 private theorem jPlane_ext {X Y : VP} (h1 : jFst X = jFst Y) (h2 : jSnd X = jSnd Y) : X = Y :=
   ContMDiffSection.ext fun p ↦ Prod.ext (congrArg (· p) h1) (congrArg (· p) h2)
+
 private def jordanPlaneCommAssoc :
     CommAssocAlgebroid IPlane Plane (TangentSpace IPlane : Plane → Type _) where
   mul := LinearMap.mk₂ CP (fun X Y ↦ jPair (jFst X * jFst Y) (jFst X * jSnd Y + jSnd X * jFst Y))
@@ -1093,14 +1186,20 @@ private def jordanPlaneCommAssoc :
     (fun _ _ _ ↦ jPlane_ext (by simp [smul_eq_mul]; ring) (by simp [smul_eq_mul]; ring))
   mul_comm _ _ := jPlane_ext (by simp; ring) (by simp; ring)
   mul_assoc _ _ _ := jPlane_ext (by simp; ring) (by simp; ring)
+
 private def jE₁ : VP := jPair 1 0
+
 private def jE₂ : VP := jPair 0 1
+
 private def jCoord₁ : CP :=
   ⟨ContinuousLinearMap.fst ℝ ℝ ℝ, (ContinuousLinearMap.fst ℝ ℝ ℝ).contMDiff⟩
+
 private def jCoord₂ : CP :=
   ⟨ContinuousLinearMap.snd ℝ ℝ ℝ, (ContinuousLinearMap.snd ℝ ℝ ℝ).contMDiff⟩
+
 private abbrev jDeriv (E₀ : VP) :=
   vectorFieldDerivation ((LieAlgebroid.tangent IPlane Plane).anchorField E₀)
+
 private theorem jPlane_bracket_eq (A B : VP) :
     (LieAlgebroid.tangent IPlane Plane).bracket A B = jPair
       (jFst A * jDeriv jE₁ (jFst B) + jSnd A * jDeriv jE₂ (jFst B) -
@@ -1123,6 +1222,7 @@ private theorem jPlane_bracket_eq (A B : VP) :
     LieAlgebroid.bracket_smul_right, LieAlgebroid.bracket_self, smul_zero]
   rw [he₁₂, he₂₁]; simp only [smul_zero, LieAlgebroid.anchorDeriv_smul_left]; simp only [had]
   exact jPlane_ext (by simp [jE₁, jE₂, smul_eq_mul]; ring) (by simp [jE₁, jE₂, smul_eq_mul]; ring)
+
 private theorem jDeriv_coord : jDeriv jE₁ jCoord₁ = 1 ∧ jDeriv jE₁ jCoord₂ = 0 ∧
     jDeriv jE₂ jCoord₁ = 0 ∧ jDeriv jE₂ jCoord₂ = 1 := by
   have eval_clm (L : Plane →L[ℝ] ℝ) (E₀ : VP) (v : Plane) (hv : ∀ p, (E₀ p : Plane) = v) :
@@ -1145,36 +1245,46 @@ def jordanPlane : FManifold IPlane Plane where
           jPlane_bracket_eq, jFst_pair, jSnd_pair, Derivation.leibniz, smul_eq_mul]; ring)
     (by simp only [map_sub, map_add, jordanPlaneCommAssoc, LinearMap.mk₂_apply,
           jPlane_bracket_eq, jFst_pair, jSnd_pair, Derivation.leibniz, smul_eq_mul]; ring)
+
 /-- Pointwise multiplication formula in `JordanFManifold.jordanPlane`. -/
 @[simp, grind =] theorem jordanPlane_mul_apply (X Y : VP) (p : Plane) :
     (jordanPlane.mul X Y p : Plane) =
       ((X p : Plane).1 * (Y p : Plane).1,
         (X p : Plane).1 * (Y p : Plane).2 + (X p : Plane).2 * (Y p : Plane).1) := (rfl)
+
 /-- Constant identity vector field `e = (1, 0)` of `JordanFManifold.jordanPlane`. -/
 def jordanPlaneIdentity : VP := jE₁
+
 /-- Pointwise evaluation of `JordanFManifold.jordanPlaneIdentity`. -/
 @[simp, grind =] theorem jordanPlaneIdentity_apply (p : Plane) :
     (jordanPlaneIdentity p : Plane) = (1, 0) := (rfl)
+
 /-- Canonical Euler vector field `E(u₁, u₂) = (u₁, u₂)` of `JordanFManifold.jordanPlane`. -/
 def jordanPlaneEuler : VP := jPair jCoord₁ jCoord₂
+
 /-- Pointwise evaluation of `JordanFManifold.jordanPlaneEuler`. -/
 @[simp, grind =] theorem jordanPlaneEuler_apply (p : Plane) :
     (jordanPlaneEuler p : Plane) = p := (rfl)
+
 /-- Smooth vector field `W(u₁, u₂) = (u₂, 0)` failing to be a pseudoeventual identity. -/
 def jordanPlaneNonPseudoeventual : VP := jPair jCoord₂ 0
+
 /-- Pointwise evaluation of `JordanFManifold.jordanPlaneNonPseudoeventual`. -/
 @[simp, grind =] theorem jordanPlaneNonPseudoeventual_apply (p : Plane) :
     (jordanPlaneNonPseudoeventual p : Plane) = (p.2, 0) := (rfl)
+
 /-- `jordanPlaneIdentity` is an identity vector field of `jordanPlane`. -/
 theorem jordanPlaneIdentity_isIdentity : jordanPlane.IsIdentitySection jordanPlaneIdentity :=
   (jordanPlane.isIdentitySection_iff jordanPlaneIdentity).2 fun X ↦ jPlane_ext
     (by simp [jordanPlane, jordanPlaneCommAssoc, jordanPlaneIdentity, jE₁])
     (by simp [jordanPlane, jordanPlaneCommAssoc, jordanPlaneIdentity, jE₁])
+
 /-- The 2-dimensional `F`-manifold `jordanPlane` is not transposed. -/
 theorem not_isTransposed_jordanPlane_tangentFAlgebroid :
     ¬ jordanPlane.tangentFAlgebroid.IsTransposed := by
   rw [jordanPlane.isTransposed_tangentFAlgebroid_iff_of_nontrivial jordanPlaneIdentity_isIdentity]
   simp [Module.finrank_prod]
+
 /-- `jordanPlaneEuler` (`E(u₁, u₂) = (u₁, u₂)`) is an Euler vector field of `jordanPlane`. -/
 theorem jordanPlaneEuler_isEulerField : jordanPlane.IsEulerField jordanPlaneEuler := by
   rw [isEulerField_iff, FAlgebroid.isEulerSection_iff]; intro X Y
@@ -1189,15 +1299,18 @@ theorem jordanPlaneEuler_isEulerField : jordanPlane.IsEulerField jordanPlaneEule
           FManifold.tangentFAlgebroid_toCommAssocAlgebroid, jordanPlaneCommAssoc,
           jordanPlaneEuler, map_sub, map_add, LinearMap.mk₂_apply, jPlane_bracket_eq,
           jFst_pair, jSnd_pair, h11, h12, h21, h22, Derivation.leibniz, smul_eq_mul]; ring)
+
 /-- `[e, E] = e` on `jordanPlane`. -/
 theorem jordanPlane_bracket_identity_euler :
     (LieAlgebroid.tangent IPlane Plane).bracket jordanPlaneIdentity jordanPlaneEuler =
       jordanPlaneIdentity :=
   jordanPlaneEuler_isEulerField.bracket_identity jordanPlaneIdentity_isIdentity
+
 /-- `jordanPlaneEuler` is a pseudoeventual identity of `jordanPlane`. -/
 theorem jordanPlaneEuler_isPseudoeventualIdentity :
     jordanPlane.IsPseudoeventualIdentity jordanPlaneIdentity jordanPlaneEuler :=
   jordanPlaneEuler_isEulerField.isPseudoeventualIdentity jordanPlaneIdentity_isIdentity
+
 /-- `jordanPlane` is regular at `p = (u₁, u₂)` with respect to `jordanPlaneEuler` iff `u₂ ≠ 0`. -/
 theorem jordanPlane_isRegularAt_iff (p : Plane) :
     jordanPlane.IsRegularAt jordanPlaneEuler p ↔ p.2 ≠ 0 := by
@@ -1231,6 +1344,7 @@ theorem jordanPlane_isRegularAt_iff (p : Plane) :
       · simp [mul_assoc, inv_mul_cancel₀ hu₂]
     rw [hv]; exact add_mem (Submodule.smul_mem _ c₁ (Submodule.subset_span ⟨0, rfl⟩))
       (Submodule.smul_mem _ c₂ (Submodule.subset_span ⟨1, rfl⟩))
+
 /-- `jordanPlane` with Euler field `jordanPlaneEuler` is generically regular on `ℝ × ℝ`. -/
 theorem jordanPlaneEuler_isGenericallyRegular :
     jordanPlane.IsGenericallyRegular jordanPlaneEuler := by
@@ -1245,9 +1359,11 @@ theorem jordanPlaneEuler_isGenericallyRegular :
     rw [Metric.mem_ball, Prod.dist_eq, hp]
     simp only [dist_self, dist_zero_right, Real.norm_eq_abs, abs_of_pos (half_pos hε),
       max_eq_right (le_of_lt (half_pos hε))]; exact half_lt_self hε
+
 /-- `jordanPlane` with Euler field `jordanPlaneEuler` is not everywhere regular on `ℝ × ℝ`. -/
 theorem not_isRegular_jordanPlaneEuler : ¬ jordanPlane.IsRegular jordanPlaneEuler := by
   rw [FManifold.isRegular_iff]; exact fun h ↦ (jordanPlane_isRegularAt_iff (0, 0)).1 (h (0, 0)) rfl
+
 /-- `jordanPlaneNonPseudoeventual` (`W(u₁, u₂) = (u₂, 0)`) is not a pseudoeventual identity. -/
 theorem not_isPseudoeventualIdentity_jordanPlaneNonPseudoeventual :
     ¬ jordanPlane.IsPseudoeventualIdentity jordanPlaneIdentity jordanPlaneNonPseudoeventual := by

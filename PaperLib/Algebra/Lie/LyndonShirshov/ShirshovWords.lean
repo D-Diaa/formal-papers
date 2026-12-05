@@ -46,6 +46,7 @@ def yield : FreeMagma X → FreeMonoid X
   | .mul u v => yield u * yield v
 
 @[simp] lemma yield_of (x : X) : (of x).yield = FreeMonoid.of x := rfl
+
 @[simp] lemma yield_mul (u v : FreeMagma X) : (u * v).yield = u.yield * v.yield := rfl
 
 @[simp] lemma yield_ne_one (t : FreeMagma X) : t.yield ≠ 1 := by
@@ -109,8 +110,11 @@ instance instDecidablePredIsNLSW : DecidablePred (IsNLSW (X := X))
 
 lemma IsNLSW.isALSW {t : FreeMagma X} (ht : IsNLSW t) : FreeMonoid.IsALSW t.yield := by
   cases t with | of x => exact FreeMonoid.isALSW_of x | mul _ _ => exact ht.1
+
 lemma IsNLSW.left {l r : FreeMagma X} (ht : IsNLSW (l * r)) : IsNLSW l := ht.2.1
+
 lemma IsNLSW.right {l r : FreeMagma X} (ht : IsNLSW (l * r)) : IsNLSW r := ht.2.2.1
+
 lemma IsNLSW.le_of_mul_left {l₁ l₂ r : FreeMagma X} (ht : IsNLSW ((l₁ * l₂) * r)) :
     FreeMonoid.toShirshovLex l₂.yield ≤ FreeMonoid.toShirshovLex r.yield :=
   (isNLSW_mul_mul l₁ l₂ r).mp ht |>.2.2.2
@@ -842,10 +846,13 @@ def plugCtx : List (Bool × FreeMagma X) → FreeMagma X → FreeMagma X
   | (true, sib) :: rest, t => plugCtx rest t * sib
 
 @[simp] lemma plugCtx_nil (t : FreeMagma X) : plugCtx [] t = t := rfl
+
 @[simp] lemma plugCtx_cons_false (sib : FreeMagma X) (rest : List (Bool × FreeMagma X))
     (t : FreeMagma X) : plugCtx ((false, sib) :: rest) t = sib * plugCtx rest t := rfl
+
 @[simp] lemma plugCtx_cons_true (sib : FreeMagma X) (rest : List (Bool × FreeMagma X))
     (t : FreeMagma X) : plugCtx ((true, sib) :: rest) t = plugCtx rest t * sib := rfl
+
 @[simp] lemma plugCtx_append (ctx₁ ctx₂ : List (Bool × FreeMagma X)) (t : FreeMagma X) :
     plugCtx (ctx₁ ++ ctx₂) t = plugCtx ctx₁ (plugCtx ctx₂ t) := by
   induction ctx₁ with
@@ -859,16 +866,20 @@ def ctxYield : List (Bool × FreeMagma X) → FreeMonoid X × FreeMonoid X
   | (true, sib) :: rest => let p := ctxYield rest; (p.1, p.2 * sib.yield)
 
 @[simp] lemma ctxYield_nil : ctxYield ([] : List (Bool × FreeMagma X)) = (1, 1) := rfl
+
 @[simp] lemma ctxYield_cons_false (sib : FreeMagma X) (rest : List (Bool × FreeMagma X)) :
     ctxYield ((false, sib) :: rest) = (sib.yield * (ctxYield rest).1, (ctxYield rest).2) := rfl
+
 @[simp] lemma ctxYield_cons_true (sib : FreeMagma X) (rest : List (Bool × FreeMagma X)) :
     ctxYield ((true, sib) :: rest) = ((ctxYield rest).1, (ctxYield rest).2 * sib.yield) := rfl
+
 @[simp] lemma ctxYield_append (ctx₁ ctx₂ : List (Bool × FreeMagma X)) :
     ctxYield (ctx₁ ++ ctx₂) =
       ((ctxYield ctx₁).1 * (ctxYield ctx₂).1, (ctxYield ctx₂).2 * (ctxYield ctx₁).2) := by
   induction ctx₁ with
   | nil => simp
   | cons p _ ih => rcases p with ⟨dir, _⟩; cases dir <;> simp [ih, mul_assoc]
+
 @[simp] lemma yield_plugCtx (ctx : List (Bool × FreeMagma X)) (t : FreeMagma X) :
     (plugCtx ctx t).yield = (ctxYield ctx).1 * t.yield * (ctxYield ctx).2 := by
   induction ctx with
@@ -888,11 +899,13 @@ def IsShirshovCtx (u : FreeMonoid X) : List (Bool × FreeMagma X) → Prop
       toShirshovLex sib.yield < toShirshovLex ((ctxYield rest).1 * u * (ctxYield rest).2)
 
 @[simp] lemma isShirshovCtx_nil {u : FreeMonoid X} : IsShirshovCtx u [] ↔ IsALSW u := Iff.rfl
+
 @[simp] lemma isShirshovCtx_cons_false {u : FreeMonoid X} {sib : FreeMagma X}
     {rest : List (Bool × FreeMagma X)} : IsShirshovCtx u ((false, sib) :: rest) ↔
       sib.IsNLSW ∧ IsShirshovCtx u rest ∧
         toShirshovLex ((ctxYield rest).1 * u * (ctxYield rest).2) < toShirshovLex sib.yield :=
   Iff.rfl
+
 @[simp] lemma isShirshovCtx_cons_true {u : FreeMonoid X} {sib : FreeMagma X}
     {rest : List (Bool × FreeMagma X)} : IsShirshovCtx u ((true, sib) :: rest) ↔
       sib.IsNLSW ∧ IsShirshovCtx u rest ∧

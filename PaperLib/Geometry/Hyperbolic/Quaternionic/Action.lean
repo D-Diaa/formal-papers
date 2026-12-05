@@ -60,13 +60,18 @@ namespace QuaternionicHyperbolic
 
 private lemma fzl {n : ℕ} (hn : 1 ≤ n) : (0 : Fin (n + 1)) ≠ Fin.last n :=
   fun h ↦ by have := congrArg Fin.val h; simp at this; omega
+
 private lemma flz {n : ℕ} (hn : 1 ≤ n) : Fin.last n ≠ (0 : Fin (n + 1)) := (fzl hn).symm
+
 private lemma q_sm (q : ℍ[ℝ]) : star q * q = ((‖q‖ ^ 2 : ℝ) : ℍ[ℝ]) := by
   rw [Quaternion.star_mul_self, Quaternion.normSq_eq_norm_mul_self, sq]
+
 private lemma q_ms (q : ℍ[ℝ]) : q * star q = ((‖q‖ ^ 2 : ℝ) : ℍ[ℝ]) := by
   rw [Quaternion.self_mul_star, Quaternion.normSq_eq_norm_mul_self, sq]
+
 private lemma q_cs {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     ((∑ i ∈ s, f i : ℝ) : ℍ[ℝ]) = ∑ i ∈ s, (f i : ℍ[ℝ]) := map_sum (algebraMap ℝ ℍ[ℝ]) f s
+
 private lemma q_rs {ι : Type*} (s : Finset ι) (f : ι → ℍ[ℝ]) :
     (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re :=
   map_sum (QuaternionAlgebra.reₗ (R := ℝ) (-1) 0 (-1)) f s
@@ -144,23 +149,28 @@ private lemma sum_zlm {α : Type*} [AddCommMonoid α] {n : ℕ} (hn : 1 ≤ n)
 
 private lemma jmul0 {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (j : Fin (n + 1)) :
     (siegelJ n * M) 0 j = M (Fin.last n) j := siegelJ_mulVec_zero (fun i ↦ M i j)
+
 private lemma jmull {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (j : Fin (n + 1)) :
     (siegelJ n * M) (Fin.last n) j = M 0 j := siegelJ_mulVec_last (fun i ↦ M i j)
+
 private lemma jmulm {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (k : Fin (n - 1))
     (j : Fin (n + 1)) : (siegelJ n * M) (midIdx k) j = M (midIdx k) j :=
   siegelJ_mulVec_midIdx (fun i ↦ M i j) k
+
 private lemma mulj0 {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (i : Fin (n + 1)) :
     (M * siegelJ n) i 0 = M i (Fin.last n) := by
   have h := congrArg star (jmul0 Mᴴ i)
   rw [← Matrix.conjTranspose_apply, Matrix.conjTranspose_mul, siegelJ_conjTranspose,
     Matrix.conjTranspose_conjTranspose] at h
   simpa [Matrix.conjTranspose_apply] using h
+
 private lemma muljl {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (i : Fin (n + 1)) :
     (M * siegelJ n) i (Fin.last n) = M i 0 := by
   have h := congrArg star (jmull Mᴴ i)
   rw [← Matrix.conjTranspose_apply, Matrix.conjTranspose_mul, siegelJ_conjTranspose,
     Matrix.conjTranspose_conjTranspose] at h
   simpa [Matrix.conjTranspose_apply] using h
+
 private lemma muljm {n : ℕ} (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ]) (i : Fin (n + 1))
     (k : Fin (n - 1)) : (M * siegelJ n) i (midIdx k) = M i (midIdx k) := by
   have h := congrArg star (jmulm Mᴴ k i)
@@ -186,28 +196,36 @@ private def mkB {n : ℕ} (a b c d : ℍ[ℝ]) (r β δ α : Fin (n - 1) → ℍ
 
 private lemma mkB00 {n : ℕ} (a b c d r β δ α A) :
     mkB (n := n) a b c d r β δ α A 0 0 = a := by simp [mkB]
+
 private lemma mkB0l {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) :
     mkB (n := n) a b c d r β δ α A 0 (Fin.last n) = b := by simp [mkB, flz hn]
+
 private lemma mkBl0 {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) :
     mkB (n := n) a b c d r β δ α A (Fin.last n) 0 = c := by simp [mkB, flz hn]
+
 private lemma mkBll {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) :
     mkB (n := n) a b c d r β δ α A (Fin.last n) (Fin.last n) = d := by simp [mkB, flz hn]
+
 private lemma mkB0m {n : ℕ} (a b c d r β δ α A) (k : Fin (n - 1)) :
     mkB (n := n) a b c d r β δ α A 0 (midIdx k) = r k := by
   have hk : k.1 + 1 < n := by omega
   simp [mkB, midIdx_ne_zero, midIdx_ne_last, val_midIdx, hk]
+
 private lemma mkBml {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (k : Fin (n - 1)) :
     mkB (n := n) a b c d r β δ α A (midIdx k) (Fin.last n) = β k := by
   have hk : k.1 + 1 < n := by omega
   simp [mkB, midIdx_ne_zero, midIdx_ne_last, flz hn, val_midIdx, hk]
+
 private lemma mkBlm {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (k : Fin (n - 1)) :
     mkB (n := n) a b c d r β δ α A (Fin.last n) (midIdx k) = δ k := by
   have hk : k.1 + 1 < n := by omega
   simp [mkB, flz hn, midIdx_ne_zero, midIdx_ne_last, val_midIdx, hk]
+
 private lemma mkBm0 {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (k : Fin (n - 1)) :
     mkB (n := n) a b c d r β δ α A (midIdx k) 0 = α k := by
   have hk : k.1 + 1 < n := by omega
   simp [mkB, midIdx_ne_zero, midIdx_ne_last, fzl hn, val_midIdx, hk]
+
 private lemma mkBmm {n : ℕ} (a b c d r β δ α A) (j k : Fin (n - 1)) :
     mkB (n := n) a b c d r β δ α A (midIdx j) (midIdx k) = A j k := by
   have hj : j.1 + 1 < n := by omega
@@ -220,10 +238,12 @@ private lemma mkB_mv0 {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (z : Fin (
     (mkB (n := n) a b c d r β δ α A *ᵥ z) 0 =
       a * z 0 + (∑ k : Fin (n - 1), r k * z (midIdx k)) + b * z (Fin.last n) := by
   rw [mulVec, dotProduct, sum_zlm hn]; simp [mkB00, mkB0m, mkB0l hn]
+
 private lemma mkB_mvl {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (z : Fin (n + 1) → ℍ[ℝ]) :
     (mkB (n := n) a b c d r β δ α A *ᵥ z) (Fin.last n) =
       c * z 0 + (∑ k : Fin (n - 1), δ k * z (midIdx k)) + d * z (Fin.last n) := by
   rw [mulVec, dotProduct, sum_zlm hn]; simp [mkBl0 hn, mkBlm hn, mkBll hn]
+
 private lemma mkB_mvm {n : ℕ} (hn : 1 ≤ n) (a b c d r β δ α A) (z : Fin (n + 1) → ℍ[ℝ])
     (j : Fin (n - 1)) : (mkB (n := n) a b c d r β δ α A *ᵥ z) (midIdx j) =
       α j * z 0 + (A *ᵥ fun k ↦ z (midIdx k)) j + β j * z (Fin.last n) := by
@@ -327,6 +347,7 @@ theorem mul_siegelJ_mul_conjTranspose {n : ℕ} (g : Sp n) :
 $\mathrm{Sp}(n, 1)$. -/
 def conjTranspose {n : ℕ} (g : Sp n) : Sp n :=
   ⟨g.valᴴ, by rw [Matrix.conjTranspose_conjTranspose]; exact g.mul_siegelJ_mul_conjTranspose⟩
+
 @[simp] theorem val_conjTranspose {n : ℕ} (g : Sp n) : g.conjTranspose.val = g.valᴴ := (rfl)
 
 /-- Group structure on `Sp n` with matrix multiplication and inverse $g^{-1} = J g^* J$. -/
@@ -351,12 +372,15 @@ instance instGroup (n : ℕ) : Group (Sp n) where
   inv_mul_cancel a := Sp.ext (inv_val_mul_val a)
 
 @[simp] theorem val_one (n : ℕ) : (1 : Sp n).val = 1 := (rfl)
+
 @[simp] theorem val_mul {n : ℕ} (g h : Sp n) : (g * h).val = g.val * h.val := (rfl)
+
 @[simp] theorem val_inv {n : ℕ} (g : Sp n) : (g⁻¹).val = siegelJ n * g.valᴴ * siegelJ n := (rfl)
 
 /-- Negation $g \mapsto -g$ on `Sp n`. -/
 instance instNeg (n : ℕ) : Neg (Sp n) where
   neg g := ⟨-g.val, by simp [g.conjTranspose_mul_siegelJ_mul]⟩
+
 @[simp] theorem val_neg {n : ℕ} (g : Sp n) : (-g).val = -g.val := (rfl)
 
 /-- Distributivity of negation over multiplication in `Sp n`. -/
@@ -370,7 +394,9 @@ def toGL (n : ℕ) : Sp n →* (Matrix (Fin (n + 1)) (Fin (n + 1)) ℍ[ℝ])ˣ w
   toFun g := ⟨g.val, (g⁻¹).val, val_mul_inv_val g, inv_val_mul_val g⟩
   map_one' := Units.ext rfl
   map_mul' _ _ := Units.ext rfl
+
 @[simp] theorem val_toGL {n : ℕ} (g : Sp n) : ((toGL n g : _) : Matrix _ _ _) = g.val := (rfl)
+
 /-- The embedding `Sp.toGL` into $\mathrm{GL}_{n+1}(\mathbb{H})$ is injective. -/
 theorem toGL_injective (n : ℕ) : Function.Injective (toGL n) :=
   fun _ _ h ↦ Sp.ext (congrArg Units.val h)
@@ -378,9 +404,11 @@ theorem toGL_injective (n : ℕ) : Function.Injective (toGL n) :=
 /-- Subspace topology on `Sp n` induced by `Sp.val`. -/
 noncomputable instance instTopologicalSpace (n : ℕ) : TopologicalSpace (Sp n) :=
   TopologicalSpace.induced Sp.val inferInstance
+
 /-- `Sp n` is Hausdorff as a subspace of $M_{n+1}(\mathbb{H})$. -/
 instance instT2Space (n : ℕ) : T2Space (Sp n) :=
   (IsEmbedding.mk (f := Sp.val) ⟨rfl⟩ fun _ _ h ↦ Sp.ext h).t2Space
+
 @[fun_prop] theorem continuous_val (n : ℕ) : Continuous (@Sp.val n) := continuous_induced_dom
 
 /-- `Sp n` is a topological group under matrix multiplication and $g^{-1} = J g^* J$. -/
@@ -395,34 +423,42 @@ instance instIsTopologicalGroup (n : ℕ) : IsTopologicalGroup (Sp n) where
 @[simp] theorem inv_val_zero_zero {n : ℕ} (g : Sp n) :
     (g⁻¹).val 0 0 = star (g.val (Fin.last n) (Fin.last n)) := by
   rw [val_inv, mulj0, jmul0, Matrix.conjTranspose_apply]
+
 /-- Explicit $(0, \mathrm{last}\; n)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_zero_last {n : ℕ} (g : Sp n) :
     (g⁻¹).val 0 (Fin.last n) = star (g.val 0 (Fin.last n)) := by
   rw [val_inv, muljl, jmul0, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{last}\; n, 0)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_last_zero {n : ℕ} (g : Sp n) :
     (g⁻¹).val (Fin.last n) 0 = star (g.val (Fin.last n) 0) := by
   rw [val_inv, mulj0, jmull, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{last}\; n, \mathrm{last}\; n)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_last_last {n : ℕ} (g : Sp n) :
     (g⁻¹).val (Fin.last n) (Fin.last n) = star (g.val 0 0) := by
   rw [val_inv, muljl, jmull, Matrix.conjTranspose_apply]
+
 /-- Explicit $(0, \mathrm{midIdx}\; k)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_zero_midIdx {n : ℕ} (g : Sp n) (k : Fin (n - 1)) :
     (g⁻¹).val 0 (midIdx k) = star (g.val (midIdx k) (Fin.last n)) := by
   rw [val_inv, muljm, jmul0, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{midIdx}\; k, 0)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_midIdx_zero {n : ℕ} (g : Sp n) (k : Fin (n - 1)) :
     (g⁻¹).val (midIdx k) 0 = star (g.val (Fin.last n) (midIdx k)) := by
   rw [val_inv, mulj0, jmulm, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{midIdx}\; k, \mathrm{last}\; n)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_midIdx_last {n : ℕ} (g : Sp n) (k : Fin (n - 1)) :
     (g⁻¹).val (midIdx k) (Fin.last n) = star (g.val 0 (midIdx k)) := by
   rw [val_inv, muljl, jmulm, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{last}\; n, \mathrm{midIdx}\; k)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_last_midIdx {n : ℕ} (g : Sp n) (k : Fin (n - 1)) :
     (g⁻¹).val (Fin.last n) (midIdx k) = star (g.val (midIdx k) 0) := by
   rw [val_inv, muljm, jmull, Matrix.conjTranspose_apply]
+
 /-- Explicit $(\mathrm{midIdx}\; j, \mathrm{midIdx}\; k)$ entry of $g^{-1} = J g^* J$. -/
 @[simp] theorem inv_val_midIdx_midIdx {n : ℕ} (g : Sp n) (j k : Fin (n - 1)) :
     (g⁻¹).val (midIdx j) (midIdx k) = star (g.val (midIdx k) (midIdx j)) := by
@@ -457,10 +493,12 @@ theorem mulVec_ne_zero {n : ℕ} (g : Sp n) {z : Fin (n + 1) → ℍ[ℝ]} (hz :
 theorem isNegative_mulVec_iff {n : ℕ} (g : Sp n) {z : Fin (n + 1) → ℍ[ℝ]} :
     IsNegative (g.val *ᵥ z) ↔ IsNegative z := by
   rw [isNegative_iff, isNegative_iff, hermQuad_mulVec]
+
 theorem isNull_mulVec_iff {n : ℕ} (g : Sp n) {z : Fin (n + 1) → ℍ[ℝ]} :
     IsNull (g.val *ᵥ z) ↔ IsNull z := by
   rw [isNull_iff, isNull_iff, hermQuad_mulVec]
   exact and_congr_left fun _ ↦ ⟨fun h hz ↦ h (by rw [hz, Matrix.mulVec_zero]), mulVec_ne_zero g⟩
+
 theorem isNonPos_mulVec_iff {n : ℕ} (g : Sp n) {z : Fin (n + 1) → ℍ[ℝ]} :
     IsNonPos (g.val *ᵥ z) ↔ IsNonPos z := by
   rw [isNonPos_iff, isNonPos_iff, hermQuad_mulVec]
@@ -469,9 +507,11 @@ theorem isNonPos_mulVec_iff {n : ℕ} (g : Sp n) {z : Fin (n + 1) → ℍ[ℝ]} 
 /-- Every $g \in \mathrm{Sp}(n, 1)$ preserves the negative cone $V_-$. -/
 theorem IsNegative.mulVec {n : ℕ} {z : Fin (n + 1) → ℍ[ℝ]} (hz : IsNegative z) (g : Sp n) :
     IsNegative (g.val *ᵥ z) := (isNegative_mulVec_iff g).mpr hz
+
 /-- Every $g \in \mathrm{Sp}(n, 1)$ preserves the null cone $V_0$. -/
 theorem IsNull.mulVec {n : ℕ} {z : Fin (n + 1) → ℍ[ℝ]} (hz : IsNull z) (g : Sp n) :
     IsNull (g.val *ᵥ z) := (isNull_mulVec_iff g).mpr hz
+
 /-- Every $g \in \mathrm{Sp}(n, 1)$ preserves the nonpositive cone $V_- \cup V_0$. -/
 theorem IsNonPos.mulVec {n : ℕ} {z : Fin (n + 1) → ℍ[ℝ]} (hz : IsNonPos z) (g : Sp n) :
     IsNonPos (g.val *ᵥ z) := (isNonPos_mulVec_iff g).mpr hz
@@ -555,11 +595,13 @@ theorem smul_mem_interiorSet {n : ℕ} (g : Sp n) {p : TauCeti.QuaternionicProje
     (hp : p ∈ interiorSet n) : g • p ∈ interiorSet n := by
   rw [interiorSet_def] at hp; obtain ⟨z, hz, rfl, hneg⟩ := hp; rw [sp_smul_project]
   exact (project_mem_interiorSet_iff _).mpr (hneg.mulVec g)
+
 /-- `Sp n` preserves `boundarySet n`. -/
 theorem smul_mem_boundarySet {n : ℕ} (g : Sp n) {p : TauCeti.QuaternionicProjectiveSpace n}
     (hp : p ∈ boundarySet n) : g • p ∈ boundarySet n := by
   rw [boundarySet_def] at hp; obtain ⟨z, hz, rfl, hnull⟩ := hp; rw [sp_smul_project]
   exact (project_mem_boundarySet_iff _).mpr (hnull.mulVec g)
+
 /-- `Sp n` preserves `closureSet n`. -/
 theorem smul_mem_closureSet {n : ℕ} (g : Sp n) {p : TauCeti.QuaternionicProjectiveSpace n}
     (hp : p ∈ closureSet n) : g • p ∈ closureSet n := by
@@ -571,11 +613,13 @@ noncomputable instance Sp.instMulActionClosedSpace (n : ℕ) : MulAction (Sp n) 
   smul g p := ⟨g • p.val, smul_mem_closureSet g p.mem⟩
   one_smul p := ClosedSpace.ext (one_smul (Sp n) p.val)
   mul_smul g h p := ClosedSpace.ext (mul_smul g h p.val)
+
 /-- Group action of `Sp n` on `Space n`. -/
 noncomputable instance Sp.instMulActionSpace (n : ℕ) : MulAction (Sp n) (Space n) where
   smul g p := ⟨g • p.val, smul_mem_interiorSet g p.mem⟩
   one_smul p := Space.ext (one_smul (Sp n) p.val)
   mul_smul g h p := Space.ext (mul_smul g h p.val)
+
 /-- Group action of `Sp n` on `Boundary n`. -/
 noncomputable instance Sp.instMulActionBoundary (n : ℕ) : MulAction (Sp n) (Boundary n) where
   smul g p := ⟨g • p.val, smul_mem_boundarySet g p.mem⟩
@@ -584,20 +628,27 @@ noncomputable instance Sp.instMulActionBoundary (n : ℕ) : MulAction (Sp n) (Bo
 
 @[simp] theorem val_smul_closedSpace {n : ℕ} (g : Sp n) (p : ClosedSpace n) :
     (g • p).val = g • p.val := (rfl)
+
 @[simp] theorem val_smul_space {n : ℕ} (g : Sp n) (p : Space n) : (g • p).val = g • p.val := (rfl)
+
 @[simp] theorem val_smul_boundary {n : ℕ} (g : Sp n) (p : Boundary n) :
     (g • p).val = g • p.val := (rfl)
+
 @[simp] theorem smul_mkClosedSpace {n : ℕ} (g : Sp n) (z : Fin (n + 1) → ℍ[ℝ]) (hz : IsNonPos z) :
     g • mkClosedSpace z hz = mkClosedSpace (g.val *ᵥ z) (hz.mulVec g) :=
   ClosedSpace.ext (by simp [sp_smul_project])
+
 @[simp] theorem smul_mkSpace {n : ℕ} (g : Sp n) (z : Fin (n + 1) → ℍ[ℝ]) (hz : IsNegative z) :
     g • mkSpace z hz = mkSpace (g.val *ᵥ z) (hz.mulVec g) :=
   Space.ext (by simp [sp_smul_project])
+
 @[simp] theorem smul_mkBoundary {n : ℕ} (g : Sp n) (z : Fin (n + 1) → ℍ[ℝ]) (hz : IsNull z) :
     g • mkBoundary z hz = mkBoundary (g.val *ᵥ z) (hz.mulVec g) :=
   Boundary.ext (by simp [sp_smul_project])
+
 @[simp] theorem coeInterior_smul {n : ℕ} (g : Sp n) (p : Space n) :
     coeInterior (g • p) = g • coeInterior p := ClosedSpace.ext (by simp)
+
 @[simp] theorem coeBoundary_smul {n : ℕ} (g : Sp n) (p : Boundary n) :
     coeBoundary (g • p) = g • coeBoundary p := ClosedSpace.ext (by simp)
 
@@ -611,10 +662,12 @@ theorem IsLift.smul {n : ℕ} {p : ClosedSpace n} {z : Fin (n + 1) → ℍ[ℝ]}
 instance Sp.instContinuousSMulClosedSpace (n : ℕ) : ContinuousSMul (Sp n) (ClosedSpace n) where
   continuous_smul :=
     continuous_induced_rng.mpr (continuous_fst.smul (continuous_induced_dom.comp continuous_snd))
+
 /-- The action of `Sp n` on `Space n` is jointly continuous. -/
 instance Sp.instContinuousSMulSpace (n : ℕ) : ContinuousSMul (Sp n) (Space n) where
   continuous_smul :=
     continuous_induced_rng.mpr (continuous_fst.smul (continuous_induced_dom.comp continuous_snd))
+
 /-- The action of `Sp n` on `Boundary n` is jointly continuous. -/
 instance Sp.instContinuousSMulBoundary (n : ℕ) : ContinuousSMul (Sp n) (Boundary n) where
   continuous_smul :=
@@ -668,10 +721,13 @@ instance centerSignSubgroup.instNormal (n : ℕ) : (centerSignSubgroup n).Normal
   obtain ⟨z, hz, rfl⟩ := project_surjective n p; rw [sp_smul_project]
   exact ((project_eq_iff hz (mulVec_ne_zero (-1 : Sp n) hz)).mpr
     ⟨-1, neg_ne_zero.mpr one_ne_zero, by simp [Matrix.neg_mulVec, vecScale_neg_right]⟩).symm
+
 @[simp] theorem neg_one_smul_closedSpace {n : ℕ} (p : ClosedSpace n) : (-1 : Sp n) • p = p :=
   ClosedSpace.ext (neg_one_smul_projectiveSpace p.val)
+
 @[simp] theorem neg_one_smul_space {n : ℕ} (p : Space n) : (-1 : Sp n) • p = p :=
   Space.ext (neg_one_smul_projectiveSpace p.val)
+
 @[simp] theorem neg_one_smul_boundary {n : ℕ} (p : Boundary n) : (-1 : Sp n) • p = p :=
   Boundary.ext (neg_one_smul_projectiveSpace p.val)
 
@@ -723,16 +779,21 @@ noncomputable instance PSp.instMulActionBoundary (n : ℕ) : MulAction (PSp n) (
 
 @[simp] theorem quotient_mk_smul_closedSpace {n : ℕ} (g : Sp n) (p : ClosedSpace n) :
     (QuotientGroup.mk g : PSp n) • p = g • p := ClosedSpace.ext rfl
+
 @[simp] theorem quotient_mk_smul_space {n : ℕ} (g : Sp n) (p : Space n) :
     (QuotientGroup.mk g : PSp n) • p = g • p := Space.ext rfl
+
 @[simp] theorem quotient_mk_smul_boundary {n : ℕ} (g : Sp n) (p : Boundary n) :
     (QuotientGroup.mk g : PSp n) • p = g • p := Boundary.ext rfl
+
 @[simp] theorem coeInterior_smul_psp {n : ℕ} (g : PSp n) (p : Space n) :
     coeInterior (g • p) = g • coeInterior p := by
   induction g using QuotientGroup.induction_on with | H h => exact coeInterior_smul h p
+
 @[simp] theorem coeBoundary_smul_psp {n : ℕ} (g : PSp n) (p : Boundary n) :
     coeBoundary (g • p) = g • coeBoundary p := by
   induction g using QuotientGroup.induction_on with | H h => exact coeBoundary_smul h p
+
 /-- Every $g \in \mathrm{PSp}(n, 1)$ is an isometry of `bergmanDist`. -/
 @[simp] theorem bergmanDist_smul_psp {n : ℕ} (hn : 1 ≤ n) (g : PSp n) (p q : Space n) :
     bergmanDist hn (g • p) (g • q) = bergmanDist hn p q := by
@@ -750,9 +811,11 @@ private lemma pspContSMul {n : ℕ} {X : Type*} [TopologicalSpace X]
 /-- The action of `PSp n` on `ClosedSpace n` is jointly continuous. -/
 instance PSp.instContinuousSMulClosedSpace (n : ℕ) : ContinuousSMul (PSp n) (ClosedSpace n) :=
   pspContSMul quotient_mk_smul_closedSpace
+
 /-- The action of `PSp n` on `Space n` is jointly continuous. -/
 instance PSp.instContinuousSMulSpace (n : ℕ) : ContinuousSMul (PSp n) (Space n) :=
   pspContSMul quotient_mk_smul_space
+
 /-- The action of `PSp n` on `Boundary n` is jointly continuous. -/
 instance PSp.instContinuousSMulBoundary (n : ℕ) : ContinuousSMul (PSp n) (Boundary n) :=
   pspContSMul quotient_mk_smul_boundary
@@ -763,12 +826,14 @@ theorem exists_psp_smul_eq_iff_closedSpace {n : ℕ} (p q : ClosedSpace n) :
     (∃ g : PSp n, g • p = q) ↔ (∃ g : Sp n, g • p = q) :=
   ⟨fun ⟨g, hg⟩ ↦ by induction g using QuotientGroup.induction_on with | H h => exact ⟨h, hg⟩,
     fun ⟨g, hg⟩ ↦ ⟨QuotientGroup.mk g, hg⟩⟩
+
 /-- Two points of `Space n` lie in the same `PSp n`-orbit iff they lie in the same
 `Sp n`-orbit. -/
 theorem exists_psp_smul_eq_iff_space {n : ℕ} (p q : Space n) :
     (∃ g : PSp n, g • p = q) ↔ (∃ g : Sp n, g • p = q) :=
   ⟨fun ⟨g, hg⟩ ↦ by induction g using QuotientGroup.induction_on with | H h => exact ⟨h, hg⟩,
     fun ⟨g, hg⟩ ↦ ⟨QuotientGroup.mk g, hg⟩⟩
+
 /-- Two points of `Boundary n` lie in the same `PSp n`-orbit iff they lie in the same
 `Sp n`-orbit. -/
 theorem exists_psp_smul_eq_iff_boundary {n : ℕ} (p q : Boundary n) :
@@ -783,12 +848,15 @@ section GeneratorsAndStabilizers
 private lemma isLift_o {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (originPoint hn)) (originLift n) :=
   stdLift_origin hn ▸ isLift_stdLift hn (coeBoundary (originPoint hn))
+
 private lemma isLift_inf {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeBoundary (inftyPoint hn)) (inftyLift n) :=
   stdLift_infty hn ▸ isLift_stdLift hn (coeBoundary (inftyPoint hn))
+
 private lemma isLift_b {n : ℕ} (hn : 1 ≤ n) :
     IsLift (coeInterior (basePoint hn)) (baseLift n) :=
   stdLift_base hn ▸ isLift_stdLift hn (coeInterior (basePoint hn))
+
 private lemma vg_zero {n : ℕ} (hn : 1 ≤ n) : verticalGeodesic hn 0 = basePoint hn :=
   (bergmanDist_eq_zero_iff hn).mp (by simpa using bergmanDist_geodesic_points hn 0)
 
@@ -797,8 +865,10 @@ def siegelJSp (n : ℕ) : Sp n :=
   ⟨siegelJ n, by rw [siegelJ_conjTranspose, siegelJ_sq, Matrix.one_mul]⟩
 
 @[simp] theorem val_siegelJSp (n : ℕ) : (siegelJSp n).val = siegelJ n := (rfl)
+
 @[simp] theorem siegelJSp_mul_self (n : ℕ) : siegelJSp n * siegelJSp n = 1 :=
   Sp.ext (siegelJ_sq n)
+
 @[simp] theorem siegelJSp_inv (n : ℕ) : (siegelJSp n)⁻¹ = siegelJSp n :=
   inv_eq_of_mul_eq_one_left (siegelJSp_mul_self n)
 
@@ -845,10 +915,12 @@ noncomputable def diagSp {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 
 @[simp] theorem diagSp_mulVec_zero {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 0)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) (z : Fin (n + 1) → ℍ[ℝ]) :
     ((diagSp hn μ hμ A).val *ᵥ z) 0 = μ * z 0 := by rw [diagSp, mkB_mv0 hn]; simp
+
 @[simp] theorem diagSp_mulVec_last {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 0)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) (z : Fin (n + 1) → ℍ[ℝ]) :
     ((diagSp hn μ hμ A).val *ᵥ z) (Fin.last n) = (star μ)⁻¹ * z (Fin.last n) := by
   rw [diagSp, mkB_mvl hn]; simp
+
 @[simp] theorem diagSp_mulVec_midIdx {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (hμ : μ ≠ 0)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) (z : Fin (n + 1) → ℍ[ℝ])
     (j : Fin (n - 1)) :
@@ -958,6 +1030,7 @@ theorem diagSp_smul_basePoint_eq_iff {n : ℕ} (hn : 1 ≤ n) (μ : ℍ[ℝ]) (h
 /-- Dilation $D_r = \mathrm{diag}(r, I_{n-1}, r^{-1}) \in \mathrm{Sp}(n, 1)$ for $r > 0$. -/
 noncomputable def dilationSp {n : ℕ} (hn : 1 ≤ n) (r : ℝ) (hr : 0 < r) : Sp n :=
   diagSp hn (r : ℍ[ℝ]) (fun h ↦ hr.ne' (by simpa using congrArg QuaternionAlgebra.re h)) 1
+
 theorem dilationSp_def {n : ℕ} (hn : 1 ≤ n) (r : ℝ) (hr : 0 < r) :
     dilationSp hn r hr =
       diagSp hn (r : ℍ[ℝ]) (fun h ↦ hr.ne' (by simpa using congrArg QuaternionAlgebra.re h)) 1 :=
@@ -984,6 +1057,7 @@ $u \in \mathrm{Sp}(1)$ ($\|u\| = 1$) and $A \in \mathrm{Sp}(n - 1)$. -/
 noncomputable def rotationSp {n : ℕ} (hn : 1 ≤ n) (u : ℍ[ℝ]) (hu : ‖u‖ = 1)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) : Sp n :=
   diagSp hn u (norm_ne_zero_iff.mp (by rw [hu]; exact one_ne_zero)) A
+
 theorem rotationSp_def {n : ℕ} (hn : 1 ≤ n) (u : ℍ[ℝ]) (hu : ‖u‖ = 1)
     (A : unitary (Matrix (Fin (n - 1)) (Fin (n - 1)) ℍ[ℝ])) :
     rotationSp hn u hu A =
@@ -1121,14 +1195,17 @@ noncomputable def heisenbergSp {n : ℕ} (hn : 1 ≤ n) (v : Fin (n - 1) → ℍ
       z 0 - (∑ k : Fin (n - 1), star (v k) * z (midIdx k)) +
         (-(((∑ k : Fin (n - 1), ‖v k‖ ^ 2) / 2 : ℝ) : ℍ[ℝ]) + τ) * z (Fin.last n) := by
   rw [heisenbergSp, mkB_mv0 hn]; simp [sub_eq_add_neg, Finset.sum_neg_distrib]
+
 @[simp] theorem heisenbergSp_mulVec_midIdx {n : ℕ} (hn : 1 ≤ n) (v : Fin (n - 1) → ℍ[ℝ])
     (τ : ℍ[ℝ]) (hτ : τ.re = 0) (z : Fin (n + 1) → ℍ[ℝ]) (j : Fin (n - 1)) :
     ((heisenbergSp hn v τ hτ).val *ᵥ z) (midIdx j) = z (midIdx j) + v j * z (Fin.last n) := by
   rw [heisenbergSp, mkB_mvm hn]; simp
+
 @[simp] theorem heisenbergSp_mulVec_last {n : ℕ} (hn : 1 ≤ n) (v : Fin (n - 1) → ℍ[ℝ])
     (τ : ℍ[ℝ]) (hτ : τ.re = 0) (z : Fin (n + 1) → ℍ[ℝ]) :
     ((heisenbergSp hn v τ hτ).val *ᵥ z) (Fin.last n) = z (Fin.last n) := by
   rw [heisenbergSp, mkB_mvl hn]; simp
+
 @[simp] theorem heisenbergSp_zero {n : ℕ} (hn : 1 ≤ n) :
     heisenbergSp hn 0 0 Quaternion.re_zero = 1 :=
   Sp.ext <| by rw [Sp.val_one, one_mkB hn]; simp [heisenbergSp]

@@ -45,11 +45,14 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 /-- Cyclic permutation equivalence `x ⊗ₜ (y ⊗ₜ z) ↦ y ⊗ₜ (z ⊗ₜ x)` on `A ⊗[R] (A ⊗[R] A)`. -/
 def cyclicTensorPerm : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   (TensorProduct.comm R A (A ⊗[R] A)).trans (TensorProduct.assoc R A A A)
+
 theorem cyclicTensorPerm_def :
     (cyclicTensorPerm : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A)) =
       (TensorProduct.comm R A (A ⊗[R] A)).trans (TensorProduct.assoc R A A A) := rfl
+
 @[simp, grind =] theorem cyclicTensorPerm_tmul (x y z : A) :
     cyclicTensorPerm (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = y ⊗ₜ[R] (z ⊗ₜ[R] x) := rfl
+
 @[simp, grind =] theorem cyclicTensorPerm_symm_tmul (x y z : A) :
     cyclicTensorPerm.symm (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = z ⊗ₜ[R] (x ⊗ₜ[R] y) := rfl
 
@@ -64,13 +67,16 @@ def swapLeft12 : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A) :=
   ((TensorProduct.assoc R A A A).symm.trans
       (TensorProduct.congr (TensorProduct.comm R A A) (LinearEquiv.refl R A))).trans
     (TensorProduct.assoc R A A A)
+
 theorem swapLeft12_def :
     (swapLeft12 : A ⊗[R] (A ⊗[R] A) ≃ₗ[R] A ⊗[R] (A ⊗[R] A)) =
       ((TensorProduct.assoc R A A A).symm.trans
           (TensorProduct.congr (TensorProduct.comm R A A) (LinearEquiv.refl R A))).trans
         (TensorProduct.assoc R A A A) := rfl
+
 @[simp, grind =] theorem swapLeft12_tmul (x y z : A) :
     swapLeft12 (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = y ⊗ₜ[R] (x ⊗ₜ[R] z) := rfl
+
 @[simp, grind =] theorem swapLeft12_symm_tmul (x y z : A) :
     swapLeft12.symm (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = y ⊗ₜ[R] (x ⊗ₜ[R] z) := rfl
 
@@ -78,12 +84,15 @@ theorem swapLeft12_def :
 def IsHomCoassociative (Δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) : Prop :=
   TensorProduct.map α Δ ∘ₗ Δ =
     (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ Δ
+
 theorem isHomCoassociative_def (Δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) :
     IsHomCoassociative Δ α = (TensorProduct.map α Δ ∘ₗ Δ =
       (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ Δ) := rfl
+
 @[simp, grind =] theorem isHomCoassociative_iff {Δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} :
     IsHomCoassociative Δ α ↔ TensorProduct.map α Δ ∘ₗ Δ =
       (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ Δ := Iff.rfl
+
 /-- The zero comultiplication is Hom-coassociative. -/
 theorem isHomCoassociative_zero (α : Module.End R A) :
     IsHomCoassociative (0 : A →ₗ[R] A ⊗[R] A) α := by ext x; simp
@@ -91,10 +100,13 @@ theorem isHomCoassociative_zero (α : Module.End R A) :
 /-- `Δ` is *Hom-cocommutative* if `τ ∘ Δ = Δ`. -/
 def IsHomCocommutative (Δ : A →ₗ[R] A ⊗[R] A) : Prop :=
   (TensorProduct.comm R A A).toLinearMap ∘ₗ Δ = Δ
+
 theorem isHomCocommutative_def (Δ : A →ₗ[R] A ⊗[R] A) :
     IsHomCocommutative Δ = ((TensorProduct.comm R A A).toLinearMap ∘ₗ Δ = Δ) := rfl
+
 @[simp, grind =] theorem isHomCocommutative_iff {Δ : A →ₗ[R] A ⊗[R] A} :
     IsHomCocommutative Δ ↔ (TensorProduct.comm R A A).toLinearMap ∘ₗ Δ = Δ := Iff.rfl
+
 /-- The zero comultiplication is Hom-cocommutative. -/
 theorem isHomCocommutative_zero : IsHomCocommutative (0 : A →ₗ[R] A ⊗[R] A) := by ext x; simp
 
@@ -104,24 +116,29 @@ def IsHomCoLie (δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) : Prop :=
     (LinearMap.id + cyclicTensorPerm.toLinearMap +
         cyclicTensorPerm.toLinearMap ∘ₗ cyclicTensorPerm.toLinearMap) ∘ₗ
       TensorProduct.map α δ ∘ₗ δ = 0
+
 theorem isHomCoLie_def (δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) :
     IsHomCoLie δ α = ((TensorProduct.comm R A A).toLinearMap ∘ₗ δ = -δ ∧
       (LinearMap.id + cyclicTensorPerm.toLinearMap +
           cyclicTensorPerm.toLinearMap ∘ₗ cyclicTensorPerm.toLinearMap) ∘ₗ
         TensorProduct.map α δ ∘ₗ δ = 0) := rfl
+
 @[simp, grind =] theorem isHomCoLie_iff {δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} :
     IsHomCoLie δ α ↔ (TensorProduct.comm R A A).toLinearMap ∘ₗ δ = -δ ∧
       (LinearMap.id + cyclicTensorPerm.toLinearMap +
           cyclicTensorPerm.toLinearMap ∘ₗ cyclicTensorPerm.toLinearMap) ∘ₗ
         TensorProduct.map α δ ∘ₗ δ = 0 := Iff.rfl
+
 /-- Skew-cocommutativity projection from `LinearMap.IsHomCoLie`. -/
 theorem IsHomCoLie.skew {δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} (h : IsHomCoLie δ α) :
     (TensorProduct.comm R A A).toLinearMap ∘ₗ δ = -δ := h.1
+
 /-- Hom-co-Jacobi projection from `LinearMap.IsHomCoLie`. -/
 theorem IsHomCoLie.cojacobi {δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A} (h : IsHomCoLie δ α) :
     (LinearMap.id + cyclicTensorPerm.toLinearMap +
         cyclicTensorPerm.toLinearMap ∘ₗ cyclicTensorPerm.toLinearMap) ∘ₗ
       TensorProduct.map α δ ∘ₗ δ = 0 := h.2
+
 /-- The zero cobracket defines a Hom-Lie coalgebra. -/
 theorem isHomCoLie_zero (α : Module.End R A) : IsHomCoLie (0 : A →ₗ[R] A ⊗[R] A) α :=
   ⟨by ext x; simp, by ext x; simp⟩
@@ -132,15 +149,18 @@ def IsHomCoalgebraTransposedLeibniz (Δ δ : A →ₗ[R] A ⊗[R] A) (α : Modul
   (2 : ℕ) • (TensorProduct.map α δ ∘ₗ Δ) =
     (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ δ +
       swapLeft12.toLinearMap ∘ₗ TensorProduct.map α Δ ∘ₗ δ
+
 theorem isHomCoalgebraTransposedLeibniz_def (Δ δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) :
     IsHomCoalgebraTransposedLeibniz Δ δ α = ((2 : ℕ) • (TensorProduct.map α δ ∘ₗ Δ) =
       (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ δ +
         swapLeft12.toLinearMap ∘ₗ TensorProduct.map α Δ ∘ₗ δ) := rfl
+
 @[simp, grind =] theorem isHomCoalgebraTransposedLeibniz_iff {Δ δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} :
     IsHomCoalgebraTransposedLeibniz Δ δ α ↔ (2 : ℕ) • (TensorProduct.map α δ ∘ₗ Δ) =
       (TensorProduct.assoc R A A A).toLinearMap ∘ₗ TensorProduct.map Δ α ∘ₗ δ +
         swapLeft12.toLinearMap ∘ₗ TensorProduct.map α Δ ∘ₗ δ := Iff.rfl
+
 /-- Zero coproducts satisfy the coalgebraic transposed Hom-Leibniz identity. -/
 theorem isHomCoalgebraTransposedLeibniz_zero (α : Module.End R A) :
     IsHomCoalgebraTransposedLeibniz (0 : A →ₗ[R] A ⊗[R] A) 0 α := by ext x; simp
@@ -149,28 +169,35 @@ theorem isHomCoalgebraTransposedLeibniz_zero (α : Module.End R A) :
 def IsTransposedHomPoissonCoalgebra (Δ δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) : Prop :=
   IsHomCocommutative Δ ∧ IsHomCoassociative Δ α ∧ IsHomCoLie δ α ∧
     IsHomCoalgebraTransposedLeibniz Δ δ α
+
 theorem isTransposedHomPoissonCoalgebra_def (Δ δ : A →ₗ[R] A ⊗[R] A) (α : Module.End R A) :
     IsTransposedHomPoissonCoalgebra Δ δ α = (IsHomCocommutative Δ ∧ IsHomCoassociative Δ α ∧
       IsHomCoLie δ α ∧ IsHomCoalgebraTransposedLeibniz Δ δ α) := rfl
+
 @[simp, grind =] theorem isTransposedHomPoissonCoalgebra_iff {Δ δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} :
     IsTransposedHomPoissonCoalgebra Δ δ α ↔ IsHomCocommutative Δ ∧ IsHomCoassociative Δ α ∧
       IsHomCoLie δ α ∧ IsHomCoalgebraTransposedLeibniz Δ δ α := Iff.rfl
+
 /-- Hom-cocommutativity projection from `LinearMap.IsTransposedHomPoissonCoalgebra`. -/
 theorem IsTransposedHomPoissonCoalgebra.isHomCocommutative {Δ δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} (h : IsTransposedHomPoissonCoalgebra Δ δ α) : IsHomCocommutative Δ := h.1
+
 /-- Hom-coassociativity projection from `LinearMap.IsTransposedHomPoissonCoalgebra`. -/
 theorem IsTransposedHomPoissonCoalgebra.isHomCoassociative {Δ δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} (h : IsTransposedHomPoissonCoalgebra Δ δ α) :
     IsHomCoassociative Δ α := h.2.1
+
 /-- Hom-Lie coalgebra projection from `LinearMap.IsTransposedHomPoissonCoalgebra`. -/
 theorem IsTransposedHomPoissonCoalgebra.isHomCoLie {Δ δ : A →ₗ[R] A ⊗[R] A}
     {α : Module.End R A} (h : IsTransposedHomPoissonCoalgebra Δ δ α) : IsHomCoLie δ α := h.2.2.1
+
 /-- Coalgebraic transposed Hom-Leibniz projection from `LinearMap.IsTransposedHomPoissonCoalgebra`.
 -/
 theorem IsTransposedHomPoissonCoalgebra.isHomCoalgebraTransposedLeibniz
     {Δ δ : A →ₗ[R] A ⊗[R] A} {α : Module.End R A}
     (h : IsTransposedHomPoissonCoalgebra Δ δ α) : IsHomCoalgebraTransposedLeibniz Δ δ α := h.2.2.2
+
 /-- The zero coproducts form a transposed Hom-Poisson coalgebra. -/
 theorem isTransposedHomPoissonCoalgebra_zero (α : Module.End R A) :
     IsTransposedHomPoissonCoalgebra (0 : A →ₗ[R] A ⊗[R] A) 0 α :=
@@ -200,8 +227,10 @@ def dualComulMul (Δ : A →ₗ[R] A ⊗[R] A) :
     (fun _ _ _ ↦ by
       ext x; simp only [TensorProduct.tmul_smul, map_smul, LinearMap.comp_apply,
         LinearMap.smul_apply])
+
 theorem dualComulMul_def (Δ : A →ₗ[R] A ⊗[R] A) (a b : Module.Dual R A) :
     dualComulMul Δ a b = TensorProduct.dualDistrib R A A (a ⊗ₜ[R] b) ∘ₗ Δ := rfl
+
 @[simp, grind =] theorem dualComulMul_apply (Δ : A →ₗ[R] A ⊗[R] A) (a b : Module.Dual R A)
     (x : A) : dualComulMul Δ a b x = TensorProduct.dualDistrib R A A (a ⊗ₜ[R] b) (Δ x) := rfl
 

@@ -148,9 +148,11 @@ def scaledQuadNonresidues (p : ℕ) [NeZero p] (s i : ℕ) : Finset (ZMod (p ^ s
 /-- Definitional unfolding of `ZMod.scaledUnits`. -/
 lemma scaledUnits_def (p : ℕ) [NeZero p] (s i : ℕ) :
     scaledUnits p s i = (unitFinset (p ^ (s - i))).image (primePowScale p s i) := by rfl
+
 /-- Definitional unfolding of `ZMod.scaledQuadResidues`. -/
 lemma scaledQuadResidues_def (p : ℕ) [NeZero p] (s i : ℕ) :
     scaledQuadResidues p s i = (quadResidues (p ^ (s - i))).image (primePowScale p s i) := by rfl
+
 /-- Definitional unfolding of `ZMod.scaledQuadNonresidues`. -/
 lemma scaledQuadNonresidues_def (p : ℕ) [NeZero p] (s i : ℕ) :
     scaledQuadNonresidues p s i =
@@ -160,10 +162,12 @@ lemma scaledQuadNonresidues_def (p : ℕ) [NeZero p] (s i : ℕ) :
 theorem mem_scaledUnits {p s i : ℕ} [NeZero p] {z : ZMod (p ^ s)} :
     z ∈ scaledUnits p s i ↔ ∃ x ∈ unitFinset (p ^ (s - i)), primePowScale p s i x = z :=
   Finset.mem_image
+
 /-- Membership characterization for `ZMod.scaledQuadResidues`. -/
 theorem mem_scaledQuadResidues {p s i : ℕ} [NeZero p] {z : ZMod (p ^ s)} :
     z ∈ scaledQuadResidues p s i ↔
       ∃ x ∈ quadResidues (p ^ (s - i)), primePowScale p s i x = z := Finset.mem_image
+
 /-- Membership characterization for `ZMod.scaledQuadNonresidues`. -/
 theorem mem_scaledQuadNonresidues {p s i : ℕ} [NeZero p] {z : ZMod (p ^ s)} :
     z ∈ scaledQuadNonresidues p s i ↔
@@ -173,11 +177,13 @@ theorem mem_scaledQuadNonresidues {p s i : ℕ} [NeZero p] {z : ZMod (p ^ s)} :
 @[simp, grind =]
 theorem scaledUnits_zero (p : ℕ) [NeZero p] (s : ℕ) : scaledUnits p s 0 = unitFinset (p ^ s) := by
   ext z; simp [scaledUnits_def]
+
 /-- At valuation level $i = 0$, `ZMod.scaledQuadResidues p s 0` equals
 `ZMod.quadResidues (p ^ s)`. -/
 @[simp, grind =]
 theorem scaledQuadResidues_zero (p : ℕ) [NeZero p] (s : ℕ) :
     scaledQuadResidues p s 0 = quadResidues (p ^ s) := by ext z; simp [scaledQuadResidues_def]
+
 /-- At valuation level $i = 0$, `ZMod.scaledQuadNonresidues p s 0` equals
 `ZMod.quadNonresidues (p ^ s)`. -/
 @[simp, grind =]
@@ -196,6 +202,7 @@ theorem scaledUnits_self (p : ℕ) [NeZero p] (s : ℕ) : scaledUnits p s s = {0
   refine ⟨?_, fun h ↦ h ▸ ⟨0, mem_unitFinset.mpr
     (Subsingleton.elim (0 : ZMod (p ^ (s - s))) 1 ▸ isUnit_one), primePowScale_zero p s s⟩⟩
   rintro ⟨x, -, rfl⟩; rw [Subsingleton.elim x 0, primePowScale_zero]
+
 /-- At top valuation level $i = s$, $R_{p, s}^{(s)} = \{0\}$. -/
 @[simp, grind =]
 theorem scaledQuadResidues_self (p : ℕ) [NeZero p] (s : ℕ) : scaledQuadResidues p s s = {0} := by
@@ -204,6 +211,7 @@ theorem scaledQuadResidues_self (p : ℕ) [NeZero p] (s : ℕ) : scaledQuadResid
   refine ⟨?_, fun h ↦ h ▸ ⟨0, mem_quadResidues.mpr
     (Subsingleton.elim (0 : ZMod (p ^ (s - s))) 1 ▸ isQuadResidue_one _), primePowScale_zero p s s⟩⟩
   rintro ⟨x, -, rfl⟩; rw [Subsingleton.elim x 0, primePowScale_zero]
+
 /-- At top valuation level $i = s$, $N_{p, s}^{(s)} = \emptyset$. -/
 @[simp, grind =]
 theorem scaledQuadNonresidues_self (p : ℕ) [NeZero p] (s : ℕ) :
@@ -273,6 +281,7 @@ private lemma mem_scaledUnits_iff_dvd_and_not_dvd {p s i : ℕ} [Fact p.Prime] (
     refine ⟨(k : ZMod (p ^ (s - i))), mem_unitFinset.mpr ?_, val_injective _ ?_⟩
     · exact (isUnit_natCast_iff_not_dvd_pow hp (by omega)).mpr hk_ndvd
     · rw [val_primePowScale hi.le, val_natCast_of_lt hk_lt, hk]
+
 /-- For prime $p$, the scaled unit strata $\{U_{p, s}^{(i)}\}_{i=0}^s$ are pairwise disjoint. -/
 theorem pairwiseDisjoint_scaledUnits {p : ℕ} [Fact p.Prime] (s : ℕ) :
     (↑(Finset.range (s + 1)) : Set ℕ).PairwiseDisjoint (scaledUnits p s) := by
@@ -287,6 +296,7 @@ theorem pairwiseDisjoint_scaledUnits {p : ℕ} [Fact p.Prime] (s : ℕ) :
     exact h1.2 (hzj ▸ by simp)
   · have h2 := (mem_scaledUnits_iff_dvd_and_not_dvd hj_lt z).mp hzj
     exact h1.2 (dvd_trans (pow_dvd_pow p (by omega : i + 1 ≤ j)) h2.1)
+
 /-- For prime $p$, $\mathbb{Z}/p^s\mathbb{Z} = \bigsqcup_{i=0}^s U_{p, s}^{(i)}$. -/
 theorem biUnion_range_succ_scaledUnits {p : ℕ} [Fact p.Prime] (s : ℕ) :
     (Finset.range (s + 1)).biUnion (scaledUnits p s) = Finset.univ := by
@@ -317,6 +327,7 @@ private lemma card_vadd_zmod {m : ℕ} (a : ZMod m) (S : Finset (ZMod m)) :
   rw [Finset.vadd_finset_def]
   exact Finset.card_image_of_injective S fun _ _ h ↦
     add_left_cancel ((vadd_eq_add a _).symm.trans (h.trans (vadd_eq_add a _)))
+
 private lemma vadd_image_addHom {G H : Type*} [AddGroup G] [AddGroup H] [DecidableEq G]
     [DecidableEq H] (f : G →+ H) (x : G) (S : Finset G) :
     f x +ᵥ S.image f = (x +ᵥ S).image f := by
@@ -325,10 +336,12 @@ private lemma vadd_image_addHom {G H : Type*} [AddGroup G] [AddGroup H] [Decidab
   refine ⟨?_, ?_⟩
   · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩; exact ⟨x + s, ⟨s, hs, rfl⟩, map_add f x s⟩
   · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩; exact ⟨f s, ⟨s, hs, rfl⟩, (map_add f x s).symm⟩
+
 private lemma card_image_vadd_inter {G H : Type*} [AddGroup G] [AddGroup H] [DecidableEq G]
     [DecidableEq H] (f : G →+ H) (hf : Function.Injective f) (x : G) (A B : Finset G) :
     #((f x +ᵥ A.image f) ∩ B.image f) = #((x +ᵥ A) ∩ B) := by
   rw [vadd_image_addHom, ← Finset.image_inter _ _ hf, Finset.card_image_of_injective _ hf]
+
 private lemma card_vadd_unitFinset_inter_unitFinset {q k : ℕ} [Fact q.Prime] (hk : 1 ≤ k)
     {u : ZMod (q ^ k)} (hu : u ∈ unitFinset (q ^ k)) :
     #((u +ᵥ unitFinset (q ^ k)) ∩ unitFinset (q ^ k)) = (q - 2) * q ^ (k - 1) := by
@@ -372,6 +385,7 @@ private lemma card_vadd_unitFinset_inter_unitFinset {q k : ℕ} [Fact q.Prime] (
     Finset.card_product, Finset.card_range,
     Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hu0, Finset.mem_univ _⟩),
     Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]; rfl
+
 private lemma exists_scale_dvd_of_lt {p s i k : ℕ} [Fact p.Prime] (hik : i < k) (hk : k ≤ s)
     (y : ZMod (p ^ (s - k))) :
     ∃ w : ZMod (p ^ (s - i)),
@@ -390,11 +404,13 @@ private lemma exists_scale_dvd_of_lt {p s i k : ℕ} [Fact p.Prime] (hik : i < k
   rw [hpow, mul_assoc] at hval
   have hw_eq := Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (Fact.out : p.Prime).pos) hval
   exact ⟨p ^ (k - i - 1) * y.val, by rw [hw_eq]; ring⟩
+
 private lemma castHom_eq_zero_of_dvd_val {p k : ℕ} [NeZero p] (hk : k ≠ 0) {w : ZMod (p ^ k)}
     (hw : p ∣ w.val) : ZMod.castHom (dvd_pow_self p hk) (ZMod p) w = 0 := by
   have h1 : ZMod.castHom (dvd_pow_self p hk) (ZMod p) w = (w.val : ZMod p) := by
     conv_lhs => rw [← w.natCast_zmod_val, map_natCast]
   rw [h1, (ZMod.natCast_eq_zero_iff w.val p).mpr hw]
+
 private lemma add_mem_unitFinset_of_dvd {p k : ℕ} [Fact p.Prime] (hk : 1 ≤ k)
     (u : ZMod (p ^ k)) (hu : u ∈ unitFinset (p ^ k)) (w : ZMod (p ^ k)) (hw : p ∣ w.val) :
     u + w ∈ unitFinset (p ^ k) := by
@@ -402,6 +418,7 @@ private lemma add_mem_unitFinset_of_dvd {p k : ℕ} [Fact p.Prime] (hk : 1 ≤ k
   rw [mem_unitFinset, isUnit_iff_castHom_prime_pow hp hk, map_add,
     castHom_eq_zero_of_dvd_val (by omega) hw, add_zero]
   exact (isUnit_iff_castHom_prime_pow hp hk u).mp (mem_unitFinset.mp hu)
+
 private lemma scaledUnits_subset_vadd_image_of_neg_mem {p s i k : ℕ} [Fact p.Prime]
     (hik : i < k) (hk : k ≤ s) {T₀ : Finset (ZMod (p ^ (s - i)))}
     (hT₀ : ∀ u ∈ T₀, ∀ w : ZMod (p ^ (s - i)), p ∣ w.val → u + w ∈ T₀)
@@ -501,6 +518,7 @@ private lemma add_mem_of_dvd_higher {p s i : ℕ} [Fact p.Prime] (hi : i < s)
     exact ⟨k, Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (Fact.out : p.Prime).pos) hval⟩
   rw [← hw, ← primePowScale_add hi.le]
   exact Finset.mem_image_of_mem _ (hS₀ u hu w hw_dvd)
+
 private lemma vadd_subset_image_of_dvd_higher {p s i i' : ℕ} [Fact p.Prime] (hii' : i < i')
     (hi' : i' ≤ s) {S₀ : Finset (ZMod (p ^ (s - i)))}
     (hS₀ : ∀ u ∈ S₀, ∀ w : ZMod (p ^ (s - i)), p ∣ w.val → u + w ∈ S₀)
@@ -512,6 +530,7 @@ private lemma vadd_subset_image_of_dvd_higher {p s i i' : ℕ} [Fact p.Prime] (h
   rw [vadd_eq_add]
   exact add_mem_of_dvd_higher (lt_of_lt_of_le hii' hi') hS₀ hx
     (dvd_trans (pow_dvd_pow p (by omega : i + 1 ≤ i')) (hS' z hz))
+
 private lemma vadd_image_eq_self_of_dvd {p s i i' : ℕ} [Fact p.Prime] (hi'i : i' < i)
     (hi : i ≤ s) {S₀ : Finset (ZMod (p ^ (s - i')))}
     (hS₀ : ∀ u ∈ S₀, ∀ w : ZMod (p ^ (s - i')), p ∣ w.val → u + w ∈ S₀)
@@ -584,6 +603,7 @@ private lemma card_vadd_scaled_inter_eq {p s i : ℕ} [NeZero p] (hi : i ≤ s)
     #((primePowScale p s i x +ᵥ A.image (primePowScale p s i)) ∩
         B.image (primePowScale p s i)) = #((x +ᵥ A) ∩ B) :=
   card_image_vadd_inter (primePowScaleAddHom hi) (primePowScaleAddHom_injective hi) x A B
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $r \in R_{p, s}^{(i)}$,
 $|(r + R_{p, s}^{(i)}) \cap R_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadResidues_inter_scaledQuadResidues {p s i : ℕ} [Fact p.Prime]
@@ -593,6 +613,7 @@ theorem card_vadd_scaledQuadResidues_inter_scaledQuadResidues {p s i : ℕ} [Fac
   rcases mem_scaledQuadResidues.mp hr with ⟨x, hx, rfl⟩
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadResidues_inter_quadResidues_prime_pow hp4 (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $r \in R_{p, s}^{(i)}$,
 $|(r + N_{p, s}^{(i)}) \cap R_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadResidues {p s i : ℕ} [Fact p.Prime]
@@ -602,6 +623,7 @@ theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadResidues {p s i : ℕ} [
   rcases mem_scaledQuadResidues.mp hr with ⟨x, hx, rfl⟩
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadNonresidues_inter_quadResidues_prime_pow hp4 (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $r \in R_{p, s}^{(i)}$,
 $|(r + N_{p, s}^{(i)}) \cap N_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadNonresidues {p s i : ℕ} [Fact p.Prime]
@@ -611,6 +633,7 @@ theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadNonresidues {p s i : ℕ
   rcases mem_scaledQuadResidues.mp hr with ⟨x, hx, rfl⟩
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadNonresidues_inter_quadNonresidues_prime_pow hp4 (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $r \in R_{p, s}^{(i)}$,
 $|(r + R_{p, s}^{(i)}) \cap N_{p, s}^{(i)}| = \frac{p + 1}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadResidues_inter_scaledQuadNonresidues {p s i : ℕ} [Fact p.Prime]
@@ -620,6 +643,7 @@ theorem card_vadd_scaledQuadResidues_inter_scaledQuadNonresidues {p s i : ℕ} [
   rcases mem_scaledQuadResidues.mp hr with ⟨x, hx, rfl⟩
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadResidues_inter_quadNonresidues_prime_pow hp4 (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $n \in N_{p, s}^{(i)}$,
 $|(n + N_{p, s}^{(i)}) \cap N_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadNonresidues_of_mem_nonres {p s i : ℕ}
@@ -631,6 +655,7 @@ theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadNonresidues_of_mem_nonre
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadNonresidues_inter_quadNonresidues_of_mem_quadNonresidues_prime_pow hp4
       (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $n \in N_{p, s}^{(i)}$,
 $|(n + R_{p, s}^{(i)}) \cap R_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadResidues_inter_scaledQuadResidues_of_mem_nonres {p s i : ℕ}
@@ -641,6 +666,7 @@ theorem card_vadd_scaledQuadResidues_inter_scaledQuadResidues_of_mem_nonres {p s
   rcases mem_scaledQuadNonresidues.mp hn with ⟨x, hx, rfl⟩
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadResidues_inter_quadResidues_of_mem_quadNonresidues_prime_pow hp4 (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $n \in N_{p, s}^{(i)}$,
 $|(n + R_{p, s}^{(i)}) \cap N_{p, s}^{(i)}| = \frac{p - 3}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadResidues_inter_scaledQuadNonresidues_of_mem_nonres {p s i : ℕ}
@@ -652,6 +678,7 @@ theorem card_vadd_scaledQuadResidues_inter_scaledQuadNonresidues_of_mem_nonres {
   exact (card_vadd_scaled_inter_eq hi.le _ _ x).trans
     (card_vadd_quadResidues_inter_quadNonresidues_of_mem_quadNonresidues_prime_pow hp4
       (by omega) hx)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < s$, and $n \in N_{p, s}^{(i)}$,
 $|(n + N_{p, s}^{(i)}) \cap R_{p, s}^{(i)}| = \frac{p + 1}{4} p^{s - i - 1}$. -/
 theorem card_vadd_scaledQuadNonresidues_inter_scaledQuadResidues_of_mem_nonres {p s i : ℕ}
@@ -670,12 +697,14 @@ private lemma add_mem_quadResidues_of_dvd {p k : ℕ} [Fact p.Prime] (hp2 : p �
   rw [mem_quadResidues_iff_castHom_prime_pow hp2 hk, map_add,
     castHom_eq_zero_of_dvd_val (by omega) hw, add_zero]
   exact (mem_quadResidues_iff_castHom_prime_pow hp2 hk u).mp hu
+
 private lemma add_mem_quadNonresidues_of_dvd {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hk : 1 ≤ k)
     (u : ZMod (p ^ k)) (hu : u ∈ quadNonresidues (p ^ k)) (w : ZMod (p ^ k)) (hw : p ∣ w.val) :
     u + w ∈ quadNonresidues (p ^ k) := by
   rw [mem_quadNonresidues_iff_castHom_prime_pow hp2 hk, map_add,
     castHom_eq_zero_of_dvd_val (by omega) hw, add_zero]
   exact (mem_quadNonresidues_iff_castHom_prime_pow hp2 hk u).mp hu
+
 private lemma castHom_add_ne_zero_of_same {p s i k : ℕ} [Fact p.Prime] (hik : i < k) (hk : k ≤ s)
     {x y : ZMod (p ^ (s - i))} {z : ZMod (p ^ s)}
     (heq : primePowScale p s i x + primePowScale p s i y = z) (hzk : z ∈ scaledUnits p s k) :
@@ -690,6 +719,7 @@ private lemma castHom_add_ne_zero_of_same {p s i k : ℕ} [Fact p.Prime] (hik : 
     rw [hxy]; exact castHom_eq_zero_of_dvd_val (by omega) hp_dvd
   rw [map_add] at hπ0
   linear_combination hπ0
+
 private lemma disjoint_vadd_image_scaledUnits_of_lt {p s i k : ℕ} [Fact p.Prime] (hik : i < k)
     (hk : k ≤ s) {S₀ : Finset (ZMod (p ^ (s - i)))}
     (hneg : ∀ x ∈ S₀, -ZMod.castHom (dvd_pow_self p (by omega)) (ZMod p) x ∉
@@ -704,6 +734,7 @@ private lemma disjoint_vadd_image_scaledUnits_of_lt {p s i k : ℕ} [Fact p.Prim
   rw [vadd_eq_add] at heq
   have hπy := castHom_add_ne_zero_of_same hik hk heq hzk
   exact hneg x hx (hπy ▸ Finset.mem_image_of_mem _ hy)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < k \le s$, and $r \in R_{p, s}^{(i)}$,
 $r + R_{p, s}^{(i)}$ is disjoint from $U_{p, s}^{(k)}$. -/
 theorem disjoint_vadd_scaledQuadResidues_scaledUnits_of_lt {p s i k : ℕ} [Fact p.Prime]
@@ -716,6 +747,7 @@ theorem disjoint_vadd_scaledQuadResidues_scaledUnits_of_lt {p s i k : ℕ} [Fact
   have hxR := mem_quadResidues.mp ((mem_quadResidues_iff_castHom_prime_pow hp2 (by omega) x).mp hx)
   have hyR := mem_quadResidues.mp ((mem_quadResidues_iff_castHom_prime_pow hp2 (by omega) y).mp hy)
   exact hyR.not_isQuadNonresidue (hy_eq ▸ (isQuadNonresidue_neg_iff_isQuadResidue hp4 _).mpr hxR)
+
 /-- For prime $p \equiv 3 \pmod 4$, $i < k \le s$, and $n \in N_{p, s}^{(i)}$,
 $n + N_{p, s}^{(i)}$ is disjoint from $U_{p, s}^{(k)}$. -/
 theorem disjoint_vadd_scaledQuadNonresidues_scaledUnits_of_lt {p s i k : ℕ} [Fact p.Prime]

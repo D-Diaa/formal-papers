@@ -85,37 +85,48 @@ induced subdigraph `D.induce S` is acyclic, and the complementary induced subdig
 is a tournament. -/
 def IsBreak (D : Digraph V) (S : Set V) : Prop :=
   D.IsOriented ∧ (D.induce S).IsAcyclic ∧ (D.induce Sᶜ).IsTournament
+
 /-- Definitional unfolding of `Digraph.IsBreak`. -/
 lemma isBreak_def (D : Digraph V) (S : Set V) :
     D.IsBreak S = (D.IsOriented ∧ (D.induce S).IsAcyclic ∧ (D.induce Sᶜ).IsTournament) := rfl
+
 /-- Characterization of `Digraph.IsBreak`. -/
 @[grind =] theorem isBreak_iff {D : Digraph V} {S : Set V} :
     D.IsBreak S ↔ D.IsOriented ∧ (D.induce S).IsAcyclic ∧ (D.induce Sᶜ).IsTournament := .rfl
+
 /-- Every digraph admitting a break `S` is oriented (asymmetric). -/
 theorem IsBreak.isOriented {D : Digraph V} {S : Set V} (h : D.IsBreak S) : D.IsOriented := h.1
+
 /-- Every digraph admitting a break `S` is loopless. -/
 theorem IsBreak.isLoopless {D : Digraph V} {S : Set V} (h : D.IsBreak S) : D.IsLoopless :=
   h.isOriented.isLoopless
+
 /-- If `S` is a break of `D`, then `D.induce S` is acyclic. -/
 theorem IsBreak.isAcyclic {D : Digraph V} {S : Set V} (h : D.IsBreak S) :
     (D.induce S).IsAcyclic := h.2.1
+
 /-- If `S` is a break of `D`, then `D.induce Sᶜ` is a tournament. -/
 theorem IsBreak.isTournament {D : Digraph V} {S : Set V} (h : D.IsBreak S) :
     (D.induce Sᶜ).IsTournament := h.2.2
 
 /-- A digraph `D` is a **break digraph** if it admits at least one break `S : Set V`. -/
 def IsBreakDigraph (D : Digraph V) : Prop := ∃ S : Set V, D.IsBreak S
+
 /-- Definitional unfolding of `Digraph.IsBreakDigraph`. -/
 lemma isBreakDigraph_def (D : Digraph V) : D.IsBreakDigraph = ∃ S : Set V, D.IsBreak S := rfl
+
 /-- Characterization of `Digraph.IsBreakDigraph`. -/
 @[grind =] theorem isBreakDigraph_iff {D : Digraph V} :
     D.IsBreakDigraph ↔ ∃ S : Set V, D.IsBreak S := .rfl
+
 /-- Any break `S` of `D` witnesses that `D` is a break digraph. -/
 theorem IsBreak.isBreakDigraph {D : Digraph V} {S : Set V} (h : D.IsBreak S) :
     D.IsBreakDigraph := ⟨S, h⟩
+
 /-- Every break digraph is oriented (asymmetric). -/
 theorem IsBreakDigraph.isOriented {D : Digraph V} (h : D.IsBreakDigraph) : D.IsOriented :=
   let ⟨_, hS⟩ := h; hS.isOriented
+
 /-- Every break digraph is loopless. -/
 theorem IsBreakDigraph.isLoopless {D : Digraph V} (h : D.IsBreakDigraph) : D.IsLoopless :=
   h.isOriented.isLoopless
@@ -125,26 +136,33 @@ theorem IsAcyclic.isBreak_univ {D : Digraph V} (hD : D.IsAcyclic) : D.IsBreak Se
   refine ⟨hD.isOriented, hD.induce Set.univ, ?_⟩
   rw [isTournament_iff_isLoopless_and_forall_ne]
   exact ⟨fun x ↦ (x.2 trivial).elim, fun x ↦ (x.2 trivial).elim⟩
+
 /-- Every acyclic digraph is a break digraph. -/
 theorem IsAcyclic.isBreakDigraph {D : Digraph V} (hD : D.IsAcyclic) : D.IsBreakDigraph :=
   hD.isBreak_univ.isBreakDigraph
+
 /-- For every tournament `D`, the empty set `∅` is a break of `D`. -/
 theorem IsTournament.isBreak_empty {D : Digraph V} (hD : D.IsTournament) : D.IsBreak ∅ :=
   ⟨hD.isOriented, fun x ↦ x.2.elim, hD.induce ∅ᶜ⟩
+
 /-- Every tournament is a break digraph. -/
 theorem IsTournament.isBreakDigraph {D : Digraph V} (hD : D.IsTournament) : D.IsBreakDigraph :=
   hD.isBreak_empty.isBreakDigraph
+
 /-- The empty digraph `⊥` on any vertex type is a break digraph. -/
 @[simp] theorem isBreakDigraph_bot (V : Type*) : (⊥ : Digraph V).IsBreakDigraph :=
   isAcyclic_bot.isBreakDigraph
+
 /-- Every digraph on an empty vertex type is a break digraph. -/
 theorem isBreakDigraph_of_isEmpty [IsEmpty V] (D : Digraph V) : D.IsBreakDigraph :=
   (isAcyclic_of_isEmpty D).isBreakDigraph
+
 /-- Arc reversal preserves and reflects breaks. -/
 @[simp] theorem isBreak_reverse_iff {D : Digraph V} {S : Set V} :
     D.reverse.IsBreak S ↔ D.IsBreak S := by
   rw [isBreak_iff, isBreak_iff, isOriented_reverse_iff, ← reverse_induce, isAcyclic_reverse_iff,
     ← reverse_induce, isTournament_reverse_iff]
+
 /-- Arc reversal preserves and reflects break digraphs. -/
 @[simp] theorem isBreakDigraph_reverse_iff {D : Digraph V} :
     D.reverse.IsBreakDigraph ↔ D.IsBreakDigraph :=
@@ -164,24 +182,29 @@ theorem IsBreak.induce {D : Digraph V} {S : Set V} (h : D.IsBreak S) (X : Set V)
       have hv : a.1.1 = b.1.1 := congrArg (Subtype.val : (Sᶜ : Set V) → V) heq
       exact hab (Subtype.ext (Subtype.ext hv))
     simpa only [induce_adj] using h.isTournament.adj_iff_not_adj hab'
+
 /-- Every induced subdigraph of a break digraph is a break digraph. -/
 theorem IsBreakDigraph.induce {D : Digraph V} (h : D.IsBreakDigraph) (X : Set V) :
     (D.induce X).IsBreakDigraph :=
   let ⟨_, hS⟩ := h; (hS.induce X).isBreakDigraph
+
 /-- Digraph isomorphisms preserve and reflect breaks under set image. -/
 theorem Iso.isBreak_image_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {S : Set V} :
     E.IsBreak (φ '' S) ↔ D.IsBreak S := by
   have hcompl : φ '' Sᶜ = (φ '' S)ᶜ := Set.image_compl_eq φ.bijective
   rw [isBreak_iff, isBreak_iff, φ.isOriented_iff,
     (φ.induce (rfl : φ '' S = φ '' S)).isAcyclic_iff, (φ.induce hcompl).isTournament_iff]
+
 /-- Digraph isomorphisms preserve and reflect the break digraph property. -/
 theorem Iso.isBreakDigraph_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.IsBreakDigraph ↔ E.IsBreakDigraph :=
   ⟨fun ⟨S, hS⟩ ↦ ⟨φ '' S, φ.isBreak_image_iff.mpr hS⟩,
     fun ⟨T, hT⟩ ↦ ⟨φ.symm '' T, (Iso.isBreak_image_iff φ.symm).mpr hT⟩⟩
+
 /-- Break digraphs form an isomorphism-closed digraph class. -/
 theorem isDigraphClass_isBreakDigraph : IsDigraphClass (fun ⦃_⦄ D ↦ D.IsBreakDigraph) :=
   fun _ _ _ _ φ hD ↦ φ.isBreakDigraph_iff.mp hD
+
 /-- Break digraphs form a hereditary digraph class (closed under isomorphism and induced
 subdigraphs). -/
 theorem isHereditaryDigraphClass_isBreakDigraph :
@@ -198,22 +221,28 @@ variable {V V₁ V₂ W W₁ W₂ : Type*}
 fibers `B : V → Type*`, placing arcs from `(u, x)` to `(v, y)` whenever `u ≠ v` and `H.Adj u v`. -/
 def indepBlowup (H : Digraph V) (B : V → Type*) : Digraph (Σ v : V, B v) where
   Adj x y := x.1 ≠ y.1 ∧ H.Adj x.1 y.1
+
 /-- Definitional unfolding of `Digraph.indepBlowup`. -/
 lemma indepBlowup_def (H : Digraph V) (B : V → Type*) :
     H.indepBlowup B = ⟨fun x y ↦ x.1 ≠ y.1 ∧ H.Adj x.1 y.1⟩ := rfl
+
 /-- Adjacency characterization in `H.indepBlowup B`. -/
 @[simp, grind =] theorem indepBlowup_adj (H : Digraph V) (B : V → Type*) (x y : Σ v : V, B v) :
     (H.indepBlowup B).Adj x y ↔ x.1 ≠ y.1 ∧ H.Adj x.1 y.1 := .rfl
+
 /-- When `H` is loopless, adjacency in `H.indepBlowup B` reduces directly to `H.Adj x.1 y.1`. -/
 theorem IsLoopless.indepBlowup_adj_iff {H : Digraph V} (hH : H.IsLoopless) {B : V → Type*}
     {x y : Σ v : V, B v} : (H.indepBlowup B).Adj x y ↔ H.Adj x.1 y.1 :=
   ⟨fun h ↦ h.2, fun h ↦ ⟨hH.ne_of_adj h, h⟩⟩
+
 /-- Every constructive independent blow-up `H.indepBlowup B` is loopless. -/
 @[simp] theorem isLoopless_indepBlowup (H : Digraph V) (B : V → Type*) :
     (H.indepBlowup B).IsLoopless := fun _ hx ↦ hx.1 rfl
+
 /-- If `H` is oriented (asymmetric), then `H.indepBlowup B` is oriented. -/
 theorem IsOriented.indepBlowup {H : Digraph V} (hH : H.IsOriented) (B : V → Type*) :
     (H.indepBlowup B).IsOriented := fun _ _ hxy hyx ↦ hH hxy.2 hyx.2
+
 /-- Every vertex fiber `Sigma.mk v '' Set.univ` is a stable set in `H.indepBlowup B`. -/
 theorem isStableSet_fiber_indepBlowup (H : Digraph V) (B : V → Type*) (v : V) :
     (H.indepBlowup B).IsStableSet (Sigma.mk v '' Set.univ) := by
@@ -226,12 +255,14 @@ def IsBlowupOf (G : Digraph W) (H : Digraph V) : Prop :=
   ∃ B : V → Set W, (∀ v : V, (B v).Nonempty) ∧ Pairwise (Disjoint on B) ∧
     (⋃ v : V, B v) = Set.univ ∧
     ∀ ⦃u v : V⦄ ⦃x y : W⦄, x ∈ B u → y ∈ B v → (G.Adj x y ↔ u ≠ v ∧ H.Adj u v)
+
 /-- Definitional unfolding of `Digraph.IsBlowupOf`. -/
 lemma isBlowupOf_def (G : Digraph W) (H : Digraph V) :
     G.IsBlowupOf H =
       (∃ B : V → Set W, (∀ v : V, (B v).Nonempty) ∧ Pairwise (Disjoint on B) ∧
         (⋃ v : V, B v) = Set.univ ∧
         ∀ ⦃u v : V⦄ ⦃x y : W⦄, x ∈ B u → y ∈ B v → (G.Adj x y ↔ u ≠ v ∧ H.Adj u v)) := rfl
+
 /-- Characterization of `Digraph.IsBlowupOf`. -/
 @[grind =] theorem isBlowupOf_iff {G : Digraph W} {H : Digraph V} :
     G.IsBlowupOf H ↔
@@ -261,6 +292,7 @@ theorem IsBlowupOf.isLoopless {G : Digraph W} {H : Digraph V} (h : G.IsBlowupOf 
     G.IsLoopless := by
   obtain ⟨B, -, -, huniv, hadj⟩ := h; intro w hw
   obtain ⟨v, hv⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ w); exact ((hadj hv hv).mp hw).1 rfl
+
 /-- Any blow-up of an oriented digraph is oriented. -/
 theorem IsBlowupOf.isOriented {G : Digraph W} {H : Digraph V} (h : G.IsBlowupOf H)
     (hH : H.IsOriented) : G.IsOriented := by
@@ -276,6 +308,7 @@ private lemma Iso.isBlowupOf_left_mp {G₁ : Digraph W₁} {G₂ : Digraph W₂}
     fun _ _ huv ↦ Set.disjoint_image_of_injective φ.injective (hdisj huv), ?_, ?_⟩
   · rw [← Set.image_iUnion, huniv, Set.image_univ_of_surjective φ.surjective]
   · rintro u v _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩; rw [φ.map_rel_iff, hadj hx hy]
+
 /-- Digraph isomorphisms on the left factor preserve and reflect `Digraph.IsBlowupOf`. -/
 theorem Iso.isBlowupOf_left {G₁ : Digraph W₁} {G₂ : Digraph W₂} {H : Digraph V} (φ : G₁.Iso G₂) :
     G₁.IsBlowupOf H ↔ G₂.IsBlowupOf H :=
@@ -290,6 +323,7 @@ private lemma Iso.isBlowupOf_right_mp {G : Digraph W} {H₁ : Digraph V₁} {H�
     obtain ⟨v₁, hv₁⟩ := Set.mem_iUnion.mp (huniv ▸ Set.mem_univ w)
     exact Set.mem_iUnion.mpr ⟨ψ v₁, by simpa using hv₁⟩
   · intro u₂ v₂ x y hx hy; rw [hadj hx hy, ψ.symm.injective.ne_iff, ψ.symm.map_rel_iff]
+
 /-- Digraph isomorphisms on the right factor preserve and reflect `Digraph.IsBlowupOf`. -/
 theorem Iso.isBlowupOf_right {G : Digraph W} {H₁ : Digraph V₁} {H₂ : Digraph V₂} (ψ : H₁.Iso H₂) :
     G.IsBlowupOf H₁ ↔ G.IsBlowupOf H₂ :=
@@ -355,16 +389,19 @@ nonnegative integer weight `f : V → ℕ`, there exists a `2`-kernel `Q` of `D`
 def HasWeightedHalfNeighborhood (D : Digraph V) : Prop :=
   ∀ f : V → ℕ, ∃ Q : Set V, D.IsStepKernel 2 Q ∧
     ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage Q, f v : ℕ) : ℝ)
+
 /-- Definitional unfolding of `Digraph.HasWeightedHalfNeighborhood`. -/
 lemma hasWeightedHalfNeighborhood_def (D : Digraph V) :
     D.HasWeightedHalfNeighborhood =
       (∀ f : V → ℕ, ∃ Q : Set V, D.IsStepKernel 2 Q ∧
         ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage Q, f v : ℕ) : ℝ)) := rfl
+
 /-- Characterization of `Digraph.HasWeightedHalfNeighborhood`. -/
 @[grind =] theorem hasWeightedHalfNeighborhood_iff {D : Digraph V} :
     D.HasWeightedHalfNeighborhood ↔
       ∀ f : V → ℕ, ∃ Q : Set V, D.IsStepKernel 2 Q ∧
         ((∑ᶠ v, f v : ℕ) : ℝ) / 2 ≤ ((∑ᶠ v ∈ D.closedOutImage Q, f v : ℕ) : ℝ) := .rfl
+
 /-- Every digraph on an empty vertex type satisfies the weighted half-neighborhood property. -/
 @[simp] theorem hasWeightedHalfNeighborhood_of_isEmpty [IsEmpty V] (D : Digraph V) :
     D.HasWeightedHalfNeighborhood := fun f ↦ by
@@ -379,10 +416,12 @@ private lemma Iso.hasWeightedHalfNeighborhood_mp {D : Digraph V} {E : Digraph W}
   have hsub : (∑ᶠ w ∈ E.closedOutImage (φ '' Q), g w) = ∑ᶠ v ∈ D.closedOutImage Q, g (φ v) := by
     rw [← φ.image_closedOutImage Q, finsum_mem_image φ.injective.injOn]
   rwa [htot, hsub]
+
 /-- Digraph isomorphisms preserve and reflect `Digraph.HasWeightedHalfNeighborhood`. -/
 theorem Iso.hasWeightedHalfNeighborhood_iff {D : Digraph V} {E : Digraph W} (φ : D.Iso E) :
     D.HasWeightedHalfNeighborhood ↔ E.HasWeightedHalfNeighborhood :=
   ⟨Iso.hasWeightedHalfNeighborhood_mp φ, Iso.hasWeightedHalfNeighborhood_mp φ.symm⟩
+
 /-- Any digraph satisfying `HasWeightedHalfNeighborhood` possesses at least one `2`-kernel. -/
 theorem HasWeightedHalfNeighborhood.exists_isStepKernel_two {D : Digraph V}
     (h : D.HasWeightedHalfNeighborhood) : ∃ Q : Set V, D.IsStepKernel 2 Q :=
@@ -403,12 +442,14 @@ theorem HasWeightedHalfNeighborhood.exists_half_card_le_closedOutImage [Finite V
     rw [finsum_mem_eq_finite_toFinset_sum _ hfin, Set.ncard_eq_toFinset_card _ hfin,
       Finset.sum_const, smul_eq_mul, mul_one]
   rw [htot, hsub] at hw; exact ⟨Q, hQ, hw⟩
+
 /-- `WeightedLargeQuasiKernelConjecture` holds if and only if every loopless digraph on `Fin n`
 satisfies `HasWeightedHalfNeighborhood`. -/
 theorem weightedLargeQuasiKernelConjecture_iff_hasWeightedHalfNeighborhood :
     WeightedLargeQuasiKernelConjecture ↔
       ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsLoopless → D.HasWeightedHalfNeighborhood :=
   ⟨fun h n D hl f ↦ h n D f hl, fun h n D f hl ↦ h n D hl f⟩
+
 /-- Universe-polymorphic `[Finite V]` equivalence between `WeightedLargeQuasiKernelConjecture` and
 `HasWeightedHalfNeighborhood` on all finite loopless digraphs. -/
 theorem weightedLargeQuasiKernelConjecture_iff_finite_hasWeightedHalfNeighborhood.{u} :
@@ -425,13 +466,16 @@ variable {V : Type*}
 
 private def nonadjBreakPart (D : Digraph V) (S : Set V) (u : V) : Set V :=
   {s ∈ S | s ≠ u ∧ ¬ D.Adj u s ∧ ¬ D.Adj s u}
+
 private lemma isAcyclic_induce_nonadjBreakPart {D : Digraph V} {S : Set V} (hB : D.IsBreak S)
     (u : V) : (D.induce (nonadjBreakPart D S u)).IsAcyclic := by
   let ι : (D.induce (nonadjBreakPart D S u)).Hom (D.induce S) :=
     ⟨fun x ↦ ⟨x.1, x.2.1⟩, fun {a b} hadj ↦ by simpa only [induce_adj] using hadj⟩
   exact ι.isAcyclic_of_codomain hB.isAcyclic
+
 private noncomputable def breakCandidate [Finite V] (D : Digraph V) (S : Set V) (u : V) : Set V :=
   insert u (Subtype.val '' (D.induce (nonadjBreakPart D S u)).acyclicKernel)
+
 private noncomputable def breakCandidateCover [Finite V] (D : Digraph V) (S : Set V) (u : V) :
     Set V := D.closedOutImage (breakCandidate D S u)
 
@@ -471,6 +515,7 @@ private lemma mem_breakCandidateCover_or_symm [Finite V] {D : Digraph V} {S : Se
 
 private def breakUncoveredDigraph [Finite V] (D : Digraph V) (S : Set V) : Digraph V where
   Adj x y := y ∉ D.closedOutImage (breakCandidateCover D S x)
+
 private noncomputable def breakUncoveredBy [Finite V] (D : Digraph V) (S : Set V) (u : V) : Set V :=
   {v : V | u ∉ breakCandidateCover D S v}
 
@@ -759,11 +804,13 @@ admits a `2`-kernel `K` of cardinality at most `n / 2`. -/
 def BreakSmallQuasiKernelConjecture : Prop :=
   ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsBreakDigraph → D.IsSourceFree →
     ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / 2
+
 /-- Definitional unfolding of `Digraph.BreakSmallQuasiKernelConjecture`. -/
 lemma breakSmallQuasiKernelConjecture_def :
     BreakSmallQuasiKernelConjecture =
       ∀ (n : ℕ) (D : Digraph (Fin n)), D.IsBreakDigraph → D.IsSourceFree →
         ∃ K : Set (Fin n), D.IsStepKernel 2 K ∧ (K.ncard : ℝ) ≤ (n : ℝ) / 2 := rfl
+
 /-- Characterization of `Digraph.BreakSmallQuasiKernelConjecture`. -/
 @[grind =] theorem breakSmallQuasiKernelConjecture_iff :
     BreakSmallQuasiKernelConjecture ↔
@@ -802,9 +849,11 @@ theorem SmallQuasiKernelConjecture.breakSmallQuasiKernelConjecture
 break digraph witness whose every `2`-kernel has cardinality at least `2 > 3 / 2`. -/
 def inStarBreakFinThree : Digraph (Fin 3) where
   Adj u v := (u = 0 ∨ u = 1) ∧ v = 2
+
 /-- Definitional unfolding of `Digraph.inStarBreakFinThree`. -/
 lemma inStarBreakFinThree_def :
     inStarBreakFinThree = ⟨fun u v ↦ (u = 0 ∨ u = 1) ∧ v = 2⟩ := rfl
+
 /-- Adjacency characterization in `Digraph.inStarBreakFinThree`. -/
 @[simp, grind =] theorem inStarBreakFinThree_adj (u v : Fin 3) :
     inStarBreakFinThree.Adj u v ↔ (u = 0 ∨ u = 1) ∧ v = 2 := .rfl
@@ -827,6 +876,7 @@ theorem isBreak_inStarBreakFinThree :
     have hne : a ≠ b := Subtype.coe_ne_coe.mpr hab
     simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     fin_cases a <;> fin_cases b <;> simp_all
+
 /-- `inStarBreakFinThree` is a break digraph. -/
 theorem isBreakDigraph_inStarBreakFinThree : inStarBreakFinThree.IsBreakDigraph :=
   isBreak_inStarBreakFinThree.isBreakDigraph
@@ -864,11 +914,13 @@ acyclic break `{3}`, and cross-arcs `0 → 3` and `3 → 1`, which is neither ac
 def breakWitnessFinFour : Digraph (Fin 4) where
   Adj u v :=
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨ (u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 1)
+
 /-- Definitional unfolding of `Digraph.breakWitnessFinFour`. -/
 lemma breakWitnessFinFour_def :
     breakWitnessFinFour =
       ⟨fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨
         (u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 1)⟩ := rfl
+
 /-- Adjacency characterization in `Digraph.breakWitnessFinFour`. -/
 @[simp, grind =] theorem breakWitnessFinFour_adj (u v : Fin 4) :
     breakWitnessFinFour.Adj u v ↔

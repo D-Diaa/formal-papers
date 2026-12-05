@@ -423,7 +423,7 @@ theorem balakrishnanPos_def (β : ℝ) (u : E → ℝ → ℝ) (x : E) (t : ℝ)
 
 /-- **Unified vertical Balakrishnan fractional operator** `(-Δ)^{-α/2} u` for `α ∈ (-1, 1)`:
 equals `balakrishnanNeg α u` for `α > 0`, `u` for `α = 0`, and `balakrishnanPos (-α) u` for
-`α < 0`. Its inverse `(-Δ)^{α/2} u` is `balakrishnanOp (-α) u`. -/
+`α < 0`. The opposite-order operator `(-Δ)^{α/2} u` is `balakrishnanOp (-α) u`. -/
 def balakrishnanOp (α : ℝ) (u : E → ℝ → ℝ) (x : E) (t : ℝ) : ℝ :=
   if 0 < α then balakrishnanNeg α u x t
   else if α < 0 then balakrishnanPos (-α) u x t

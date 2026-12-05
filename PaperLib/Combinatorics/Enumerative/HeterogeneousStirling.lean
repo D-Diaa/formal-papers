@@ -78,28 +78,36 @@ variable {A : Type*} [CommRing A]
 /-- The degenerate rising factorial $\langle x \rangle_{n, \lambda} =
 \prod_{k=0}^{n-1} (x + k\lambda)$ in a commutative ring $A$. -/
 def degenerateAscFactorial (lam x : A) (n : ℕ) : A := ∏ k ∈ Finset.range n, (x + (k : A) * lam)
+
 /-- Unfolding identity for `degenerateAscFactorial`. -/
 theorem degenerateAscFactorial_def (lam x : A) (n : ℕ) :
     degenerateAscFactorial lam x n = ∏ k ∈ Finset.range n, (x + (k : A) * lam) := rfl
+
 @[simp, grind =] theorem degenerateAscFactorial_zero (lam x : A) :
     degenerateAscFactorial lam x 0 = 1 := by simp [degenerateAscFactorial_def]
+
 /-- Successor recurrence $\langle x \rangle_{n + 1, \lambda} =
 \langle x \rangle_{n, \lambda} (x + n\lambda)$. -/
 theorem degenerateAscFactorial_succ (lam x : A) (n : ℕ) :
     degenerateAscFactorial lam x (n + 1) =
       degenerateAscFactorial lam x n * (x + (n : A) * lam) := by
   simp [degenerateAscFactorial_def, Finset.prod_range_succ]
+
 @[simp, grind =] theorem degenerateAscFactorial_one (lam x : A) :
     degenerateAscFactorial lam x 1 = x := by simp [degenerateAscFactorial_succ]
+
 /-- Degree-2 evaluation $\langle x \rangle_{2, \lambda} = x(x + \lambda)$. -/
 theorem degenerateAscFactorial_two (lam x : A) :
     degenerateAscFactorial lam x 2 = x * (x + lam) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, degenerateAscFactorial_succ]; simp
+
 @[simp, grind =] theorem degenerateAscFactorial_zero_arg_succ (lam : A) (n : ℕ) :
     degenerateAscFactorial lam 0 (n + 1) = 0 := by
   rw [degenerateAscFactorial_def, Finset.prod_range_succ']; simp
+
 @[simp, grind =] theorem degenerateAscFactorial_zero_left (x : A) (n : ℕ) :
     degenerateAscFactorial (0 : A) x n = x ^ n := by simp [degenerateAscFactorial_def]
+
 @[simp, grind =] theorem degenerateAscFactorial_one_left (x : A) (n : ℕ) :
     degenerateAscFactorial (1 : A) x n = (ascPochhammer A n).eval x := by
   induction n with
@@ -159,11 +167,14 @@ variable (A : Type*) [CommRing A]
 \prod_{k=0}^{n-1} (X + k\lambda) \in A[X]$. -/
 noncomputable def degenerateAscPochhammer (lam : A) (n : ℕ) : A[X] :=
   ∏ k ∈ Finset.range n, (X + C ((k : A) * lam))
+
 /-- Unfolding identity for `degenerateAscPochhammer`. -/
 theorem degenerateAscPochhammer_def (lam : A) (n : ℕ) :
     degenerateAscPochhammer A lam n = ∏ k ∈ Finset.range n, (X + C ((k : A) * lam)) := rfl
+
 @[simp, grind =] theorem degenerateAscPochhammer_zero_left (n : ℕ) :
     degenerateAscPochhammer A 0 n = X ^ n := by simp [degenerateAscPochhammer_def]
+
 @[simp, grind =] theorem degenerateAscPochhammer_one_left (n : ℕ) :
     degenerateAscPochhammer A 1 n = ascPochhammer A n := by
   induction n with
@@ -176,18 +187,22 @@ variable {A}
 
 @[simp, grind =] theorem degenerateAscPochhammer_zero (lam : A) :
     degenerateAscPochhammer A lam 0 = 1 := by simp [degenerateAscPochhammer_def]
+
 /-- Successor recurrence $\langle X \rangle_{n + 1, \lambda} =
 \langle X \rangle_{n, \lambda} (X + n\lambda)$ in $A[X]$. -/
 theorem degenerateAscPochhammer_succ (lam : A) (n : ℕ) :
     degenerateAscPochhammer A lam (n + 1) =
       degenerateAscPochhammer A lam n * (X + C ((n : A) * lam)) := by
   simp [degenerateAscPochhammer_def, Finset.prod_range_succ]
+
 @[simp, grind =] theorem degenerateAscPochhammer_one (lam : A) :
     degenerateAscPochhammer A lam 1 = X := by simp [degenerateAscPochhammer_succ]
+
 /-- Degree-2 evaluation $\langle X \rangle_{2, \lambda} = X (X + \lambda)$ in $A[X]$. -/
 theorem degenerateAscPochhammer_two (lam : A) :
     degenerateAscPochhammer A lam 2 = X * (X + C lam) := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, degenerateAscPochhammer_succ]; simp
+
 /-- Sign-parameter bridge $\langle X \rangle_{n, \lambda} = (X)_{n, -\lambda}$ in $A[X]$. -/
 theorem degenerateAscPochhammer_eq_degenerateDescPochhammer_neg (lam : A) (n : ℕ) :
     degenerateAscPochhammer A lam n = degenerateDescPochhammer A (-lam) n := by
@@ -196,22 +211,27 @@ theorem degenerateAscPochhammer_eq_degenerateDescPochhammer_neg (lam : A) (n : �
   | succ n ih =>
     rw [degenerateAscPochhammer_succ, degenerateDescPochhammer_succ, ih, mul_neg, map_neg,
       sub_neg_eq_add]
+
 @[simp, grind =] theorem eval_degenerateAscPochhammer (lam x : A) (n : ℕ) :
     (degenerateAscPochhammer A lam n).eval x = degenerateAscFactorial lam x n := by
   simp [degenerateAscPochhammer_def, degenerateAscFactorial_def, Polynomial.eval_prod]
+
 @[simp] theorem aeval_degenerateAscPochhammer {B : Type*} [CommRing B] [Algebra A B]
     (lam : A) (x : B) (n : ℕ) :
     aeval x (degenerateAscPochhammer A lam n) =
       degenerateAscFactorial (algebraMap A B lam) x n := by
   simp [degenerateAscPochhammer_def, degenerateAscFactorial_def, map_prod]
+
 @[simp] theorem map_degenerateAscPochhammer {B : Type*} [CommRing B] (f : A →+* B)
     (lam : A) (n : ℕ) :
     (degenerateAscPochhammer A lam n).map f = degenerateAscPochhammer B (f lam) n := by
   simp [degenerateAscPochhammer_def, Polynomial.map_prod]
+
 /-- Every degenerate rising Pochhammer polynomial $\langle X \rangle_{n, \lambda}$ is monic. -/
 theorem monic_degenerateAscPochhammer (lam : A) (n : ℕ) :
     (degenerateAscPochhammer A lam n).Monic :=
   Polynomial.monic_prod_of_monic _ _ fun _ _ ↦ Polynomial.monic_X_add_C _
+
 @[simp] theorem natDegree_degenerateAscPochhammer [Nontrivial A] (lam : A) (n : ℕ) :
     (degenerateAscPochhammer A lam n).natDegree = n := by
   rw [degenerateAscPochhammer_eq_degenerateDescPochhammer_neg, natDegree_degenerateDescPochhammer]
@@ -272,12 +292,16 @@ theorem degUnsignedStirlingFirst_def (lam : A) (n k : ℕ) :
       | n + 1, k + 1 => degUnsignedStirlingFirst lam n k +
           ((n : A) - ((k + 1 : ℕ) : A) * lam) * degUnsignedStirlingFirst lam n (k + 1) := by
   cases n <;> cases k <;> rfl
+
 /-- Base value $\genfrac{[}{]}{0pt}{}{0}{0}_\lambda = 1$. -/
 theorem degUnsignedStirlingFirst_zero_zero (lam : A) : degUnsignedStirlingFirst lam 0 0 = 1 := rfl
+
 @[simp, grind =] theorem degUnsignedStirlingFirst_zero_succ (lam : A) (k : ℕ) :
     degUnsignedStirlingFirst lam 0 (k + 1) = 0 := rfl
+
 @[simp, grind =] theorem degUnsignedStirlingFirst_succ_zero (lam : A) (n : ℕ) :
     degUnsignedStirlingFirst lam (n + 1) 0 = 0 := rfl
+
 /-- Triangular recurrence $\genfrac{[}{]}{0pt}{}{n + 1}{k + 1}_\lambda =
 \genfrac{[}{]}{0pt}{}{n}{k}_\lambda + (n - (k + 1)\lambda)
 \genfrac{[}{]}{0pt}{}{n}{k + 1}_\lambda$. -/
@@ -402,20 +426,25 @@ def negDegLogSub (lam : R) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ match n with
     | 0 => 0
     | m + 1 => algebraMap ℚ R ((m + 1).factorial : ℚ)⁻¹ * degenerateAscFactorial 1 (1 - lam) m
+
 /-- Unfolding identity for `PowerSeries.negDegLogSub`. -/
 theorem negDegLogSub_def (lam : R) :
     negDegLogSub lam = PowerSeries.mk fun n ↦ match n with
       | 0 => 0
       | m + 1 =>
         algebraMap ℚ R ((m + 1).factorial : ℚ)⁻¹ * degenerateAscFactorial 1 (1 - lam) m := rfl
+
 @[simp, grind =] theorem coeff_negDegLogSub_zero (lam : R) : coeff 0 (negDegLogSub lam) = 0 :=
   coeff_mk 0 _
+
 @[simp, grind =] theorem coeff_negDegLogSub_succ (lam : R) (m : ℕ) :
     coeff (m + 1) (negDegLogSub lam) =
       algebraMap ℚ R ((m + 1).factorial : ℚ)⁻¹ * degenerateAscFactorial 1 (1 - lam) m :=
   coeff_mk (m + 1) _
+
 @[simp] theorem constantCoeff_negDegLogSub (lam : R) : constantCoeff (negDegLogSub lam) = 0 := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_negDegLogSub_zero]
+
 @[simp] theorem map_negDegLogSub {S : Type*} [CommRing S] [Algebra ℚ S] (f : R →+* S) (lam : R) :
     map f (negDegLogSub lam) = negDegLogSub (f lam) := by
   ext (_ | m)
@@ -517,12 +546,16 @@ theorem hetStirlingSecond_def (lam : A) (n k : ℕ) :
       | n + 1, k + 1 => hetStirlingSecond lam n k +
           (((k + 1 : ℕ) : A) + (n : A) * lam) * hetStirlingSecond lam n (k + 1) := by
   cases n <;> cases k <;> rfl
+
 /-- Base value $H_\lambda(0, 0) = 1$. -/
 theorem hetStirlingSecond_zero_zero (lam : A) : hetStirlingSecond lam 0 0 = 1 := rfl
+
 @[simp, grind =] theorem hetStirlingSecond_zero_succ (lam : A) (k : ℕ) :
     hetStirlingSecond lam 0 (k + 1) = 0 := rfl
+
 @[simp, grind =] theorem hetStirlingSecond_succ_zero (lam : A) (n : ℕ) :
     hetStirlingSecond lam (n + 1) 0 = 0 := rfl
+
 /-- Triangular recurrence
 $H_\lambda(n + 1, k + 1) = H_\lambda(n, k) + (k + 1 + n\lambda) H_\lambda(n, k + 1)$. -/
 theorem hetStirlingSecond_succ_succ (lam : A) (n k : ℕ) :
@@ -883,24 +916,32 @@ variable {A : Type*} [CommRing A]
 $H_{n, \lambda}(X) = \sum_{k=0}^{n} H_\lambda(n, k) X^k \in A[X]$. -/
 noncomputable def hetBellPoly (lam : A) (n : ℕ) : A[X] :=
   ∑ k ∈ Finset.range (n + 1), Polynomial.C (hetStirlingSecond lam n k) * Polynomial.X ^ k
+
 /-- The $n$-th heterogeneous Bell number $H_{n, \lambda} = \sum_{k=0}^{n} H_\lambda(n, k) \in A$. -/
 def hetBellNumber (lam : A) (n : ℕ) : A := ∑ k ∈ Finset.range (n + 1), hetStirlingSecond lam n k
+
 /-- Unfolding identity for `hetBellPoly`. -/
 theorem hetBellPoly_def (lam : A) (n : ℕ) : hetBellPoly lam n =
     ∑ k ∈ Finset.range (n + 1), Polynomial.C (hetStirlingSecond lam n k) * Polynomial.X ^ k := rfl
+
 /-- Unfolding identity for `hetBellNumber`. -/
 theorem hetBellNumber_def (lam : A) (n : ℕ) :
     hetBellNumber lam n = ∑ k ∈ Finset.range (n + 1), hetStirlingSecond lam n k := rfl
+
 @[simp, grind =] theorem hetBellPoly_zero (lam : A) : hetBellPoly lam 0 = 1 := by
   simp [hetBellPoly_def]
+
 @[simp, grind =] theorem hetBellNumber_zero (lam : A) : hetBellNumber lam 0 = 1 := by
   simp [hetBellNumber_def]
+
 @[simp, grind =] theorem eval_hetBellPoly (lam x : A) (n : ℕ) :
     (hetBellPoly lam n).eval x = ∑ k ∈ Finset.range (n + 1), hetStirlingSecond lam n k * x ^ k := by
   simp [hetBellPoly_def, Polynomial.eval_finsetSum]
+
 /-- Evaluating the $n$-th heterogeneous Bell polynomial at $1$ recovers `hetBellNumber`. -/
 theorem eval_one_hetBellPoly_eq_hetBellNumber (lam : A) (n : ℕ) :
     (hetBellPoly lam n).eval 1 = hetBellNumber lam n := by simp [hetBellNumber_def]
+
 @[simp, grind =] theorem coeff_hetBellPoly (lam : A) (n k : ℕ) :
     (hetBellPoly lam n).coeff k = hetStirlingSecond lam n k := by
   rw [hetBellPoly_def, finsetSum_coeff]
@@ -909,16 +950,19 @@ theorem eval_one_hetBellPoly_eq_hetBellNumber (lam : A) (n : ℕ) :
   split_ifs with hk
   · rfl
   · exact (hetStirlingSecond_eq_zero_of_lt (by omega : n < k)).symm
+
 @[simp] theorem map_hetBellPoly {B : Type*} [CommRing B] (f : A →+* B) (lam : A) (n : ℕ) :
     (hetBellPoly lam n).map f = hetBellPoly (f lam) n := by
   rw [hetBellPoly_def, hetBellPoly_def, Polynomial.map_sum]
   exact Finset.sum_congr rfl fun k _ ↦ by
     rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X,
       RingHom.map_hetStirlingSecond]
+
 /-- Ring homomorphisms preserve `hetBellNumber`. -/
 theorem _root_.RingHom.map_hetBellNumber {B : Type*} [CommRing B] (f : A →+* B) (lam : A) (n : ℕ) :
     f (hetBellNumber lam n) = hetBellNumber (f lam) n := by
   simp [hetBellNumber_def, map_sum, RingHom.map_hetStirlingSecond]
+
 @[simp, grind =] theorem hetBellNumber_zero_left (n : ℕ) :
     hetBellNumber (0 : A) n = (n.bell : A) := by
   rw [hetBellNumber_def, Nat.bell_eq_sum_stirlingSecond, Nat.cast_sum]

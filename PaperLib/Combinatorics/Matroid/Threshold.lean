@@ -53,14 +53,17 @@ variable {α : Type*}
 def IsThresholdWeight (M : Matroid α) (w : α → ℝ) : Prop :=
   M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E → B.card = M.rank →
     (M.IsBase (B : Set α) ↔ 0 < ∑ b ∈ B, w b)
+
 /-- Unfolded definition of `Matroid.IsThresholdWeight`. -/
 theorem isThresholdWeight_def (M : Matroid α) (w : α → ℝ) :
     M.IsThresholdWeight w = (M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E →
       B.card = M.rank → (M.IsBase (B : Set α) ↔ 0 < ∑ b ∈ B, w b)) := by rfl
+
 /-- Equivalence characterization of `Matroid.IsThresholdWeight`. -/
 theorem isThresholdWeight_iff {M : Matroid α} {w : α → ℝ} :
     M.IsThresholdWeight w ↔ M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E →
       B.card = M.rank → (M.IsBase (B : Set α) ↔ 0 < ∑ b ∈ B, w b) := by rfl
+
 /-- Characterization of `Matroid.IsThresholdWeight` when `M` has finite rank. -/
 @[simp] theorem isThresholdWeight_iff_of_rankFinite (M : Matroid α) [M.RankFinite] (w : α → ℝ) :
     M.IsThresholdWeight w ↔ ∀ B : Finset α, (B : Set α) ⊆ M.E → B.card = M.rank →
@@ -69,12 +72,15 @@ theorem isThresholdWeight_iff {M : Matroid α} {w : α → ℝ} :
 
 /-- A matroid `M` is *threshold* if it admits a threshold weight function `w : α → ℝ`. -/
 def IsThreshold (M : Matroid α) : Prop := ∃ w : α → ℝ, M.IsThresholdWeight w
+
 /-- Unfolded definition of `Matroid.IsThreshold`. -/
 theorem isThreshold_def (M : Matroid α) :
     M.IsThreshold = ∃ w : α → ℝ, M.IsThresholdWeight w := by rfl
+
 /-- Equivalence characterization of `Matroid.IsThreshold`. -/
 theorem isThreshold_iff {M : Matroid α} :
     M.IsThreshold ↔ ∃ w : α → ℝ, M.IsThresholdWeight w := by rfl
+
 /-- Every threshold matroid has finite rank. -/
 theorem rankFinite_of_isThreshold {M : Matroid α} (h : M.IsThreshold) : M.RankFinite := by
   obtain ⟨_, hw, _⟩ := h; exact hw
@@ -84,14 +90,17 @@ theorem rankFinite_of_isThreshold {M : Matroid α} (h : M.IsThreshold) : M.RankF
 def IsSeparableWeight (M : Matroid α) (w : α → ℝ) : Prop :=
   M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E → B.card = M.rank →
     (M.IsBase (B : Set α) ↔ 0 ≤ ∑ b ∈ B, w b)
+
 /-- Unfolded definition of `Matroid.IsSeparableWeight`. -/
 theorem isSeparableWeight_def (M : Matroid α) (w : α → ℝ) :
     M.IsSeparableWeight w = (M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E →
       B.card = M.rank → (M.IsBase (B : Set α) ↔ 0 ≤ ∑ b ∈ B, w b)) := by rfl
+
 /-- Equivalence characterization of `Matroid.IsSeparableWeight`. -/
 theorem isSeparableWeight_iff {M : Matroid α} {w : α → ℝ} :
     M.IsSeparableWeight w ↔ M.RankFinite ∧ ∀ B : Finset α, (B : Set α) ⊆ M.E →
       B.card = M.rank → (M.IsBase (B : Set α) ↔ 0 ≤ ∑ b ∈ B, w b) := by rfl
+
 /-- Characterization of `Matroid.IsSeparableWeight` when `M` has finite rank. -/
 @[simp] theorem isSeparableWeight_iff_of_rankFinite (M : Matroid α) [M.RankFinite] (w : α → ℝ) :
     M.IsSeparableWeight w ↔ ∀ B : Finset α, (B : Set α) ⊆ M.E → B.card = M.rank →
@@ -100,12 +109,15 @@ theorem isSeparableWeight_iff {M : Matroid α} {w : α → ℝ} :
 
 /-- A matroid `M` is *separable* if it admits a separable weight function `w : α → ℝ`. -/
 def IsSeparable (M : Matroid α) : Prop := ∃ w : α → ℝ, M.IsSeparableWeight w
+
 /-- Unfolded definition of `Matroid.IsSeparable`. -/
 theorem isSeparable_def (M : Matroid α) :
     M.IsSeparable = ∃ w : α → ℝ, M.IsSeparableWeight w := by rfl
+
 /-- Equivalence characterization of `Matroid.IsSeparable`. -/
 theorem isSeparable_iff {M : Matroid α} :
     M.IsSeparable ↔ ∃ w : α → ℝ, M.IsSeparableWeight w := by rfl
+
 /-- Every separable matroid has finite rank. -/
 theorem rankFinite_of_isSeparable {M : Matroid α} (h : M.IsSeparable) : M.RankFinite := by
   obtain ⟨_, hw, _⟩ := h; exact hw
@@ -116,24 +128,28 @@ def IsUniformAsummable (M : Matroid α) (ℓ : ℕ) : Prop :=
   M.RankFinite ∧ ∀ (B D : Fin ℓ → Finset α), (∀ r, M.IsBase (B r : Set α)) →
     (∀ r, (D r : Set α) ⊆ M.E ∧ (D r).card = M.rank ∧ ¬ M.IsBase (D r : Set α)) →
     ∑ r, (B r).val ≠ ∑ r, (D r).val
+
 /-- Unfolded definition of `Matroid.IsUniformAsummable`. -/
 theorem isUniformAsummable_def (M : Matroid α) (ℓ : ℕ) :
     M.IsUniformAsummable ℓ = (M.RankFinite ∧ ∀ (B D : Fin ℓ → Finset α),
       (∀ r, M.IsBase (B r : Set α)) →
       (∀ r, (D r : Set α) ⊆ M.E ∧ (D r).card = M.rank ∧ ¬ M.IsBase (D r : Set α)) →
       ∑ r, (B r).val ≠ ∑ r, (D r).val) := by rfl
+
 /-- Equivalence characterization of `Matroid.IsUniformAsummable`. -/
 theorem isUniformAsummable_iff {M : Matroid α} {ℓ : ℕ} :
     M.IsUniformAsummable ℓ ↔ M.RankFinite ∧ ∀ (B D : Fin ℓ → Finset α),
       (∀ r, M.IsBase (B r : Set α)) →
       (∀ r, (D r : Set α) ⊆ M.E ∧ (D r).card = M.rank ∧ ¬ M.IsBase (D r : Set α)) →
       ∑ r, (B r).val ≠ ∑ r, (D r).val := by rfl
+
 /-- Characterization of `Matroid.IsUniformAsummable` when `M` has finite rank. -/
 @[simp] theorem isUniformAsummable_iff_of_rankFinite (M : Matroid α) [M.RankFinite] (ℓ : ℕ) :
     M.IsUniformAsummable ℓ ↔ ∀ (B D : Fin ℓ → Finset α), (∀ r, M.IsBase (B r : Set α)) →
       (∀ r, (D r : Set α) ⊆ M.E ∧ (D r).card = M.rank ∧ ¬ M.IsBase (D r : Set α)) →
       ∑ r, (B r).val ≠ ∑ r, (D r).val := by
   rw [isUniformAsummable_iff, and_iff_right ‹M.RankFinite›]
+
 /-- Every `ℓ`-uniform asummable matroid has finite rank. -/
 theorem rankFinite_of_isUniformAsummable {M : Matroid α} {ℓ : ℕ}
     (h : M.IsUniformAsummable ℓ) : M.RankFinite := by exact h.1
@@ -142,16 +158,20 @@ theorem rankFinite_of_isUniformAsummable {M : Matroid α} {ℓ : ℕ}
 `ℓ`-uniform asummable for every positive integer `ℓ`. -/
 def IsAllUniformAsummable (M : Matroid α) : Prop :=
   M.RankFinite ∧ ∀ ℓ : ℕ, 0 < ℓ → M.IsUniformAsummable ℓ
+
 /-- Unfolded definition of `Matroid.IsAllUniformAsummable`. -/
 theorem isAllUniformAsummable_def (M : Matroid α) :
     M.IsAllUniformAsummable = (M.RankFinite ∧ ∀ ℓ : ℕ, 0 < ℓ → M.IsUniformAsummable ℓ) := by rfl
+
 /-- Equivalence characterization of `Matroid.IsAllUniformAsummable`. -/
 theorem isAllUniformAsummable_iff {M : Matroid α} :
     M.IsAllUniformAsummable ↔ M.RankFinite ∧ ∀ ℓ : ℕ, 0 < ℓ → M.IsUniformAsummable ℓ := by rfl
+
 /-- Characterization of `Matroid.IsAllUniformAsummable` when `M` has finite rank. -/
 @[simp] theorem isAllUniformAsummable_iff_of_rankFinite (M : Matroid α) [M.RankFinite] :
     M.IsAllUniformAsummable ↔ ∀ ℓ : ℕ, 0 < ℓ → M.IsUniformAsummable ℓ := by
   rw [isAllUniformAsummable_iff, and_iff_right ‹M.RankFinite›]
+
 /-- Every uniform asummable matroid has finite rank. -/
 theorem rankFinite_of_isAllUniformAsummable {M : Matroid α}
     (h : M.IsAllUniformAsummable) : M.RankFinite := by exact h.1
@@ -219,9 +239,11 @@ theorem IsThreshold.iso (hM : M.IsThreshold) (e : M.Iso N) : N.IsThreshold := by
   rw [← e.symm.isBase_image_iff hBE, ← hB'coe,
     hw B' (hB'coe ▸ e.symm.image_subset_ground _) (by rw [isoPullFinset_card, hBcard, e.rank_eq]),
     isoPullFinset_sum e w B hBE]
+
 /-- Bundled matroid isomorphisms preserve `Matroid.IsThreshold`. -/
 theorem Iso.isThreshold_iff (e : M.Iso N) : M.IsThreshold ↔ N.IsThreshold :=
   ⟨fun h ↦ h.iso e, fun h ↦ h.iso e.symm⟩
+
 /-- Isomorphic matroids satisfy `Matroid.IsThreshold` simultaneously. -/
 theorem IsIso.isThreshold_iff (h : M.IsIso N) : M.IsThreshold ↔ N.IsThreshold := by
   obtain ⟨e⟩ := h; exact e.isThreshold_iff
@@ -237,9 +259,11 @@ theorem IsSeparable.iso (hM : M.IsSeparable) (e : M.Iso N) : N.IsSeparable := by
   rw [← e.symm.isBase_image_iff hBE, ← hB'coe,
     hw B' (hB'coe ▸ e.symm.image_subset_ground _) (by rw [isoPullFinset_card, hBcard, e.rank_eq]),
     isoPullFinset_sum e w B hBE]
+
 /-- Bundled matroid isomorphisms preserve `Matroid.IsSeparable`. -/
 theorem Iso.isSeparable_iff (e : M.Iso N) : M.IsSeparable ↔ N.IsSeparable :=
   ⟨fun h ↦ h.iso e, fun h ↦ h.iso e.symm⟩
+
 /-- Isomorphic matroids satisfy `Matroid.IsSeparable` simultaneously. -/
 theorem IsIso.isSeparable_iff (h : M.IsIso N) : M.IsSeparable ↔ N.IsSeparable := by
   obtain ⟨e⟩ := h; exact e.isSeparable_iff
@@ -282,10 +306,12 @@ theorem IsUniformAsummable.iso {ℓ : ℕ} (hM : M.IsUniformAsummable ℓ) (e : 
     have hR : ∀ r, (D' r).val.count x = 0 := fun r ↦
       Multiset.count_eq_zero.mpr fun hmem ↦ hx ((hD' r).1 hmem)
     simp [hL, hR]
+
 /-- Bundled matroid isomorphisms preserve `Matroid.IsUniformAsummable`. -/
 theorem Iso.isUniformAsummable_iff (e : M.Iso N) {ℓ : ℕ} :
     M.IsUniformAsummable ℓ ↔ N.IsUniformAsummable ℓ :=
   ⟨fun h ↦ h.iso e, fun h ↦ h.iso e.symm⟩
+
 /-- Isomorphic matroids satisfy `Matroid.IsUniformAsummable` simultaneously. -/
 theorem IsIso.isUniformAsummable_iff (h : M.IsIso N) {ℓ : ℕ} :
     M.IsUniformAsummable ℓ ↔ N.IsUniformAsummable ℓ := by
@@ -295,10 +321,12 @@ theorem IsIso.isUniformAsummable_iff (h : M.IsIso N) {ℓ : ℕ} :
 theorem IsAllUniformAsummable.iso (hM : M.IsAllUniformAsummable) (e : M.Iso N) :
     N.IsAllUniformAsummable :=
   ⟨iso_rankFinite e hM.1, fun _ hℓ ↦ (hM.2 _ hℓ).iso e⟩
+
 /-- Bundled matroid isomorphisms preserve `Matroid.IsAllUniformAsummable`. -/
 theorem Iso.isAllUniformAsummable_iff (e : M.Iso N) :
     M.IsAllUniformAsummable ↔ N.IsAllUniformAsummable :=
   ⟨fun h ↦ h.iso e, fun h ↦ h.iso e.symm⟩
+
 /-- Isomorphic matroids satisfy `Matroid.IsAllUniformAsummable` simultaneously. -/
 theorem IsIso.isAllUniformAsummable_iff (h : M.IsIso N) :
     M.IsAllUniformAsummable ↔ N.IsAllUniformAsummable := by
@@ -351,13 +379,16 @@ theorem not_isThreshold_of_rank_eq_zero (h0 : M.rank = 0) : ¬ M.IsThreshold := 
   have : M.RankFinite := hrf
   have hpos := (hw ∅ (by simp) (by simp [h0])).mp (by simpa using isBase_empty_of_rank_eq_zero h0)
   simp at hpos
+
 /-- Every threshold matroid has strictly positive rank. -/
 theorem IsThreshold.rank_pos (h : M.IsThreshold) : 0 < M.rank :=
   Nat.pos_of_ne_zero fun h0 ↦ not_isThreshold_of_rank_eq_zero h0 h
+
 /-- Every finite-rank matroid of rank `0` is separable (witnessed by `w = 0`). -/
 theorem isSeparable_of_rank_eq_zero [M.RankFinite] (h0 : M.rank = 0) : M.IsSeparable := by
   refine ⟨0, ‹M.RankFinite›, fun B _ hBcard ↦ ?_⟩
   rw [h0, Finset.card_eq_zero] at hBcard; subst hBcard; simp [isBase_empty_of_rank_eq_zero h0]
+
 /-- Every finite-rank matroid of rank `0` is vacuously `ℓ`-uniform asummable for all `ℓ ≥ 1`. -/
 theorem isAllUniformAsummable_of_rank_eq_zero [M.RankFinite] (h0 : M.rank = 0) :
     M.IsAllUniformAsummable := by
@@ -451,9 +482,11 @@ theorem isThreshold_unifOn {E : Set α} (hE : E.Finite) {k : ℕ} (hk : 0 < k)
   rw [unifOn_isBase_iff_of_le hk_enc, Set.encard_coe_eq_coe_finsetCard, hBcard]
   have hsum : ∑ _b ∈ B, (1 : ℝ) = (k : ℝ) := by simp [hBcard]
   rw [hsum]; exact iff_of_true ⟨hBE, rfl⟩ (Nat.cast_pos.mpr hk)
+
 /-- Every canonical uniform matroid `unif k n` with `0 < k ≤ n` is threshold. -/
 theorem isThreshold_unif {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) : (unif k n).IsThreshold := by
   rw [unif_def]; exact isThreshold_unifOn finite_univ hk (by simpa using hkn)
+
 /-- Every free matroid `freeOn E` on a nonempty finite ground set `E` is threshold. -/
 theorem isThreshold_freeOn {E : Set α} (hE : E.Finite) (hne : E.Nonempty) :
     (freeOn E).IsThreshold := by
@@ -609,6 +642,7 @@ theorem IsThreshold.isUniformAsummable {M : Matroid α} (hM : M.IsThreshold) {�
   have hsum_eq : ∑ r : Fin ℓ, ∑ b ∈ B r, w b = ∑ r : Fin ℓ, ∑ b ∈ D r, w b := by
     rw [sum_sum_eq_multiset_map_sum, sum_sum_eq_multiset_map_sum, heq]
   linarith
+
 /-- Every threshold matroid is uniform asummable across all `ℓ ≥ 1`. -/
 theorem IsThreshold.isAllUniformAsummable {M : Matroid α} (hM : M.IsThreshold) :
     M.IsAllUniformAsummable :=

@@ -84,12 +84,15 @@ theorem weightedTheta_eq_zero_of_lt_two {q : ℕ} {x : ℝ} (hx : x < 2)
 /-- `DirichletCharacter.weightedPsi 0 χ = 0`. -/
 @[simp] theorem weightedPsi_zero {q : ℕ} (χ : DirichletCharacter ℂ q) : weightedPsi 0 χ = 0 :=
   weightedPsi_eq_zero_of_lt_two zero_lt_two χ
+
 /-- `DirichletCharacter.weightedPsi 1 χ = 0`. -/
 @[simp] theorem weightedPsi_one {q : ℕ} (χ : DirichletCharacter ℂ q) : weightedPsi 1 χ = 0 :=
   weightedPsi_eq_zero_of_lt_two one_lt_two χ
+
 /-- `DirichletCharacter.weightedTheta 0 χ = 0`. -/
 @[simp] theorem weightedTheta_zero {q : ℕ} (χ : DirichletCharacter ℂ q) : weightedTheta 0 χ = 0 :=
   weightedTheta_eq_zero_of_lt_two zero_lt_two χ
+
 /-- `DirichletCharacter.weightedTheta 1 χ = 0`. -/
 @[simp] theorem weightedTheta_one {q : ℕ} (χ : DirichletCharacter ℂ q) : weightedTheta 1 χ = 0 :=
   weightedTheta_eq_zero_of_lt_two one_lt_two χ

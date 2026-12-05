@@ -95,9 +95,11 @@ observation subspace $W \le V$ satisfying $U \sqcap W^\perp = \perp$. -/
 public theorem pbdwReducedState_def (hUW : U ⊓ Wᗮ = ⊥) :
     pbdwReducedState U W hUW =
       (U.normalProjEquiv W hUW).symm.toContinuousLinearMap.comp (U.restrictProj W) := rfl
+
 /-- Pointwise formula for `OptimalRecovery.pbdwReducedState`. -/
 @[grind =] public theorem pbdwReducedState_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     pbdwReducedState U W hUW w = (U.normalProjEquiv W hUW).symm (U.restrictProj W w) := rfl
+
 @[simp] public theorem normalProjOp_pbdwReducedState_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     U.normalProjOp W (pbdwReducedState U W hUW w) = U.restrictProj W w :=
   U.normalProjOp_normalProjEquiv_symm_apply W hUW (U.restrictProj W w)
@@ -130,6 +132,7 @@ public theorem linearPBDW_def (hUW : U ⊓ Wᗮ = ⊥) :
     linearPBDW U W hUW =
       W.subtypeL +
         (U.subtypeL - W.starProjection.comp U.subtypeL).comp (pbdwReducedState U W hUW) := rfl
+
 /-- Pointwise formula for `OptimalRecovery.linearPBDW`. -/
 @[grind =] public theorem linearPBDW_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     linearPBDW U W hUW w =
@@ -185,6 +188,7 @@ theorem linearPBDW_eq_pbdwState {ν : Type*} [Fintype ν] [DecidableEq ν]
     W.starProjection (linearPBDW U W hUW w) = (w : V) := by
   rw [linearPBDW_apply, map_sub, map_add, W.starProjection_eq_self_iff.mpr w.2,
     W.starProjection_eq_self_iff.mpr (W.starProjection_apply_mem _), add_sub_cancel_right]
+
 @[simp, grind =] theorem orthogonalProjectionOnto_linearPBDW_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     W.orthogonalProjectionOnto (linearPBDW U W hUW w) = w :=
   Subtype.ext (starProjection_linearPBDW_apply U W hUW w)
@@ -528,6 +532,7 @@ end FixedSubspaces
 @[simp] theorem pbdwReducedState_bot (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (hUW : (⊥ : Submodule ℝ V) ⊓ Wᗮ = ⊥ := by simp) :
     pbdwReducedState (⊥ : Submodule ℝ V) W hUW = 0 := by ext w
+
 @[simp] theorem linearPBDW_bot (W : Submodule ℝ V) [W.HasOrthogonalProjection]
     (hUW : (⊥ : Submodule ℝ V) ⊓ Wᗮ = ⊥ := by simp) :
     linearPBDW (⊥ : Submodule ℝ V) W hUW = W.subtypeL := by
@@ -549,6 +554,7 @@ def cylinderSet (U : Submodule ℝ V) (ε : ℝ) : Set V :=
 /-- Definitional unfolding of `OptimalRecovery.cylinderSet`. -/
 theorem cylinderSet_def (U : Submodule ℝ V) (ε : ℝ) :
     cylinderSet U ε = {v : V | Metric.infDist v (U : Set V) ≤ ε} := rfl
+
 @[simp, grind =] theorem mem_cylinderSet_iff (U : Submodule ℝ V) (ε : ℝ) (v : V) :
     v ∈ cylinderSet U ε ↔ Metric.infDist v (U : Set V) ≤ ε := Iff.rfl
 
@@ -841,16 +847,20 @@ theorem affinePBDW_def (hUW : U ⊓ Wᗮ = ⊥) :
             linearPBDW U W hUW v + (uBar + linearPBDW U W hUW (p - W.orthogonalProjectionOnto uBar))
           rw [show v + p - W.orthogonalProjectionOnto uBar =
             v + (p - W.orthogonalProjectionOnto uBar) by abel, map_add]; abel) := rfl
+
 /-- Pointwise formula for `OptimalRecovery.affinePBDW`. -/
 @[grind =] theorem affinePBDW_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     affinePBDW uBar U W hUW w =
       uBar + linearPBDW U W hUW (w - W.orthogonalProjectionOnto uBar) := rfl
+
 @[simp] theorem affinePBDW_linear (hUW : U ⊓ Wᗮ = ⊥) :
     (affinePBDW uBar U W hUW).linear = (linearPBDW U W hUW).toLinearMap := rfl
+
 @[simp, grind =] theorem starProjection_affinePBDW_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     W.starProjection (affinePBDW uBar U W hUW w) = (w : V) := by
   rw [affinePBDW_apply, map_add, starProjection_linearPBDW_apply, Submodule.coe_sub,
     W.coe_orthogonalProjectionOnto_apply, add_sub_cancel]
+
 @[simp, grind =] theorem orthogonalProjectionOnto_affinePBDW_apply (hUW : U ⊓ Wᗮ = ⊥) (w : W) :
     W.orthogonalProjectionOnto (affinePBDW uBar U W hUW w) = w :=
   Subtype.ext (starProjection_affinePBDW_apply uBar U W hUW w)
@@ -976,6 +986,7 @@ noncomputable def optimalAffineError (W : Submodule ℝ V) [W.HasOrthogonalProje
 theorem optimalAffineError_def (W : Submodule ℝ V) [W.HasOrthogonalProjection] (M : Set V) :
     optimalAffineError W M =
       sInf ((fun A : W →ᵃ[ℝ] V ↦ worstCaseError W A M) '' Set.univ) := rfl
+
 private lemma bddBelow_image_worstCaseError_affineMap (W : Submodule ℝ V)
     [W.HasOrthogonalProjection] (M : Set V) :
     BddBelow ((fun A : W →ᵃ[ℝ] V ↦ worstCaseError W A M) '' Set.univ) :=
@@ -992,6 +1003,7 @@ theorem optimalAffineError_le_worstCaseError (W : Submodule ℝ V) [W.HasOrthogo
     (A : W →ᵃ[ℝ] V) (M : Set V) :
     optimalAffineError W M ≤ worstCaseError W A M :=
   csInf_le (bddBelow_image_worstCaseError_affineMap W M) ⟨A, Set.mem_univ A, rfl⟩
+
 @[simp, grind =] theorem optimalAffineError_empty (W : Submodule ℝ V) [W.HasOrthogonalProjection] :
     optimalAffineError W (∅ : Set V) = 0 :=
   le_antisymm (by simpa using optimalAffineError_le_worstCaseError W (0 : W →ₗ[ℝ] V).toAffineMap ∅)

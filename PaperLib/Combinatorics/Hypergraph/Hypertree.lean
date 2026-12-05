@@ -49,6 +49,7 @@ noncomputable def trimmedEdgeDeg (H : MultiHypergraph V E)
     (T : SimpleGraph (H.verts ⊕ H.edges)) (e : E) : ℕ :=
   @dite _ (e ∈ H.edges) (Classical.dec _)
     (fun he ↦ (T.neighborSet (Sum.inr ⟨e, he⟩)).ncard - 1) (fun _ ↦ 0)
+
 /-- Definitional unfolding of `H.trimmedEdgeDeg T e`. -/
 lemma trimmedEdgeDeg_def (H : MultiHypergraph V E)
     (T : SimpleGraph (H.verts ⊕ H.edges)) (e : E) :
@@ -143,6 +144,7 @@ noncomputable def hypertrees (H : MultiHypergraph V E) : Finset (E → ℕ) :=
   let box : Finset (H.edges → ℕ) := @Fintype.piFinset H.edges (Classical.decEq H.edges) _
     (fun _ ↦ ℕ) (fun _ ↦ Finset.range (#H.verts + 1))
   @Finset.filter (E → ℕ) H.IsHypertree (Classical.decPred _) (box.map ⟨extFun, hext_inj⟩)
+
 /-- Definitional unfolding of `H.hypertrees`. -/
 lemma hypertrees_def (H : MultiHypergraph V E) : H.hypertrees =
     let extFun : (H.edges → ℕ) → E → ℕ := fun g e ↦
@@ -300,12 +302,15 @@ private def liftBipGraph {V' E' : Type*} (rel : V' → E' → Prop) : SimpleGrap
   Adj | Sum.inl x, Sum.inr e | Sum.inr e, Sum.inl x => rel x e | _, _ => False
   symm := ⟨fun a b ↦ by cases a <;> cases b <;> exact id⟩
   loopless := ⟨fun a ↦ by cases a <;> exact id⟩
+
 private lemma liftBipGraph_adj_inr_inl {V' E' : Type*} (rel : V' → E' → Prop) (e : E') (x : V') :
     (liftBipGraph rel).Adj (Sum.inr e) (Sum.inl x) ↔ rel x e := Iff.rfl
+
 private lemma not_liftBipGraph_adj_inr_inr {V' E' : Type*} (rel : V' → E' → Prop) (e₁ e₂ : E') :
     ¬ (liftBipGraph rel).Adj (Sum.inr e₁) (Sum.inr e₂) := id
 
 private def collapseVert [DecidableEq V] (v u : V) : V → V := Function.update id v u
+
 private lemma collapseVert_apply [DecidableEq V] {v u : V} (x : V) :
     collapseVert v u x = if x = v then u else x := by
   dsimp only [collapseVert]; by_cases hx : x = v <;> simp [hx]
@@ -930,6 +935,7 @@ def completeTwoThree : MultiHypergraph (Fin 2) (Fin 3) where
   inc _ := Finset.univ
   inc_subset_verts _ _ := Finset.Subset.rfl
   inc_eq_empty_of_notMem _ h := False.elim (h (Finset.mem_univ _))
+
 /-- Definitional unfolding of the fields of `completeTwoThree`. -/
 lemma completeTwoThree_def :
     completeTwoThree.verts = Finset.univ ∧ completeTwoThree.edges = Finset.univ ∧

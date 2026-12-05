@@ -127,6 +127,7 @@ theorem frobeniusCharB_injective (n : ℕ) : Function.Injective (frobeniusCharB 
 private theorem stableSchur_ones_zero (R : Type*) [CommRing R] :
     stableSchur R (Nat.Partition.ones 0) = stableSymmetricOne R :=
   stableSymmetricSubmodule_ext fun _ ↦ Subtype.ext (by simp)
+
 private theorem stableSchur_indiscrete' (R : Type*) [CommRing R] (n : ℕ) :
     stableSchur R (Nat.Partition.indiscrete n) = stableHsymm R n :=
   stableSymmetricSubmodule_ext fun _ ↦ Subtype.ext (by simp)
@@ -135,10 +136,12 @@ private theorem stableSchur_indiscrete' (R : Type*) [CommRing R] (n : ℕ) :
     frobeniusCharB n 1 = inlX ℤ (DirectSum.of _ n (stableHsymm ℤ n)) := by
   rw [← of_irrepBipartition_indiscrete_empty n, frobeniusCharB_of_irrepBipartition, biSchur_def,
     stableSchur_indiscrete', stableSchur_ones_zero, of_stableSymmetricOne, inlX_apply]
+
 @[simp] theorem frobeniusCharB_of_signRep (n : ℕ) :
     frobeniusCharB n (SplitK0.of (signRep n)) = inrY ℤ (DirectSum.of _ n (stableHsymm ℤ n)) := by
   rw [← of_irrepBipartition_empty_indiscrete n, frobeniusCharB_of_irrepBipartition, biSchur_def,
     stableSchur_ones_zero, stableSchur_indiscrete', of_stableSymmetricOne, inrY_apply]
+
 @[simp] theorem frobeniusCharB_res_projPerm (n : ℕ) (u : repRing ℂ (Equiv.Perm (Fin n))) :
     frobeniusCharB n (repRingRes ℂ (projPerm n) u) = inlX ℤ (repRingFrobenius n u) := by
   refine eq_on_spechtBasis ((frobeniusCharB n).comp (repRingRes ℂ (projPerm n)).toAddMonoidHom)
@@ -680,6 +683,7 @@ theorem repRingFrobenius_res_inclPerm (n : ℕ) (x : repRing ℂ (Hyperoctahedra
 private lemma directSum_of_eq_of_eq {M : ℕ → Type*} [∀ i, AddCommMonoid (M i)]
     {i j : ℕ} (h : i = j) (x : M i) : (DirectSum.of M i x : DirectSum ℕ M) j = h ▸ x := by
   subst h; simp
+
 private lemma repr_stableSkewSchur_eq {b : ℕ} {eta outer : YoungDiagram}
     (hle : eta ≤ outer) (hbe : outer.card - eta.card = b) (mu : b.Partition) :
     (stableSchurBasis ℤ b).repr (hbe ▸ stableSkewSchur ℤ eta outer) mu =
@@ -948,11 +952,13 @@ def IsInducedLogConcave (G : Type*) [Group G] (H : Subgroup G) [H.FiniteIndex]
     {W k : Type*} [Group W] [Field k] (φ : H →* W × W) (V : ℕ → repRing k W) : Prop :=
   ∀ i : ℕ, 1 ≤ i → IsHonestRep (repRingInd k H (repRingRes k φ (repRingExternalProd (V i) (V i))) -
     repRingInd k H (repRingRes k φ (repRingExternalProd (V (i - 1)) (V (i + 1)))))
+
 theorem isInducedLogConcave_def (G : Type*) [Group G] (H : Subgroup G) [H.FiniteIndex]
     {W k : Type*} [Group W] [Field k] (φ : H →* W × W) (V : ℕ → repRing k W) :
     IsInducedLogConcave G H φ V ↔ ∀ i : ℕ, 1 ≤ i → IsHonestRep (repRingInd k H (repRingRes k φ
       (repRingExternalProd (V i) (V i))) - repRingInd k H (repRingRes k φ
         (repRingExternalProd (V (i - 1)) (V (i + 1))))) := Iff.rfl
+
 theorem isInducedLogConcave_iff {G : Type*} [Group G] {H : Subgroup G} [H.FiniteIndex]
     {W k : Type*} [Group W] [Field k] {φ : H →* W × W} {V : ℕ → repRing k W} :
     IsInducedLogConcave G H φ V ↔ ∀ i : ℕ, 1 ≤ i → IsHonestRep (repRingInd k H (repRingRes k φ
@@ -967,11 +973,13 @@ def IsStronglyInducedLogConcave (G : Type*) [Group G] (H : Subgroup G) [H.Finite
   ∀ ⦃i j : ℕ⦄, 1 ≤ i → i ≤ j → IsHonestRep
     (repRingInd k H (repRingRes k φ (repRingExternalProd (V i) (V j))) -
       repRingInd k H (repRingRes k φ (repRingExternalProd (V (i - 1)) (V (j + 1)))))
+
 theorem isStronglyInducedLogConcave_def (G : Type*) [Group G] (H : Subgroup G) [H.FiniteIndex]
     {W k : Type*} [Group W] [Field k] (φ : H →* W × W) (V : ℕ → repRing k W) :
     IsStronglyInducedLogConcave G H φ V ↔ ∀ ⦃i j : ℕ⦄, 1 ≤ i → i ≤ j → IsHonestRep
       (repRingInd k H (repRingRes k φ (repRingExternalProd (V i) (V j))) - repRingInd k H
         (repRingRes k φ (repRingExternalProd (V (i - 1)) (V (j + 1))))) := Iff.rfl
+
 theorem isStronglyInducedLogConcave_iff {G : Type*} [Group G] {H : Subgroup G} [H.FiniteIndex]
     {W k : Type*} [Group W] [Field k] {φ : H →* W × W} {V : ℕ → repRing k W} :
     IsStronglyInducedLogConcave G H φ V ↔ ∀ ⦃i j : ℕ⦄, 1 ≤ i → i ≤ j → IsHonestRep

@@ -219,6 +219,7 @@ def evalTerm (ℳ : BVStructure L B M) {V : Type u} (ρ : V → M) : InfTerm L V
 
 @[simp, grind =] theorem evalTerm_var (ℳ : BVStructure L B M) {V : Type u} (ρ : V → M) (v : V) :
     ℳ.evalTerm ρ (.var v) = ρ v := rfl
+
 @[simp, grind =] theorem evalTerm_const (ℳ : BVStructure L B M) {V : Type u} (ρ : V → M)
     (c : L.Const) : ℳ.evalTerm ρ (.const c) = ℳ.constVal c := rfl
 
@@ -250,44 +251,58 @@ noncomputable def evalSentence (ℳ : BVStructure L B M) (φ : InfSentence L) : 
 @[simp, grind =] theorem eval_equal (ℳ : BVStructure L B M) {V : Type u}
     (t₁ t₂ : InfTerm L V) (ρ : V → M) :
     ℳ.eval (.equal t₁ t₂) ρ = ℳ.eqVal (ℳ.evalTerm ρ t₁) (ℳ.evalTerm ρ t₂) := rfl
+
 @[simp, grind =] theorem eval_rel (ℳ : BVStructure L B M) {V : Type u} (R : L.Rel)
     (ts : L.arity R → InfTerm L V) (ρ : V → M) :
     ℳ.eval (.rel R ts) ρ = ℳ.relVal R (fun a ↦ ℳ.evalTerm ρ (ts a)) := rfl
+
 @[simp, grind =] theorem eval_neg (ℳ : BVStructure L B M) {V : Type u} (φ : InfFormula L V)
     (ρ : V → M) : ℳ.eval φ.neg ρ = (ℳ.eval φ ρ)ᶜ := rfl
+
 theorem evalSentence_def (ℳ : BVStructure L B M) (φ : InfSentence L) :
     ℳ.evalSentence φ = ℳ.eval φ PEmpty.elim := rfl
+
 @[simp, grind =] theorem evalSentence_equal (ℳ : BVStructure L B M)
     (t₁ t₂ : InfTerm L PEmpty.{u + 1}) :
     ℳ.evalSentence (.equal t₁ t₂) =
       ℳ.eqVal (ℳ.evalTerm PEmpty.elim t₁) (ℳ.evalTerm PEmpty.elim t₂) := rfl
+
 @[simp, grind =] theorem evalSentence_rel (ℳ : BVStructure L B M) (R : L.Rel)
     (ts : L.arity R → InfTerm L PEmpty.{u + 1}) :
     ℳ.evalSentence (.rel R ts) =
       ℳ.relVal R (fun a ↦ ℳ.evalTerm PEmpty.elim (ts a)) := rfl
+
 @[simp, grind =] theorem evalSentence_neg (ℳ : BVStructure L B M) (φ : InfSentence L) :
     ℳ.evalSentence φ.neg = (ℳ.evalSentence φ)ᶜ := rfl
+
 @[simp, grind =] theorem eval_conj (ℳ : BVStructure L B M) {V I : Type u}
     (φs : I → InfFormula L V) (ρ : V → M) :
     ℳ.eval (.conj I φs) ρ = ⨅ i, ℳ.eval (φs i) ρ := rfl
+
 @[simp, grind =] theorem evalSentence_conj (ℳ : BVStructure L B M) {I : Type u}
     (φs : I → InfSentence L) :
     ℳ.evalSentence (.conj I φs) = ⨅ i, ℳ.evalSentence (φs i) := rfl
+
 @[simp, grind =] theorem eval_disj (ℳ : BVStructure L B M) {V I : Type u}
     (φs : I → InfFormula L V) (ρ : V → M) :
     ℳ.eval (.disj I φs) ρ = ⨆ i, ℳ.eval (φs i) ρ := rfl
+
 @[simp, grind =] theorem evalSentence_disj (ℳ : BVStructure L B M) {I : Type u}
     (φs : I → InfSentence L) :
     ℳ.evalSentence (.disj I φs) = ⨆ i, ℳ.evalSentence (φs i) := rfl
+
 @[simp, grind =] theorem eval_all (ℳ : BVStructure L B M) {V B_ : Type u}
     (φ : InfFormula L (V ⊕ B_)) (ρ : V → M) :
     ℳ.eval (.all B_ φ) ρ = ⨅ f : B_ → M, ℳ.eval φ (Sum.elim ρ f) := rfl
+
 @[simp, grind =] theorem evalSentence_all (ℳ : BVStructure L B M) {B_ : Type u}
     (φ : InfFormula L (PEmpty.{u + 1} ⊕ B_)) :
     ℳ.evalSentence (.all B_ φ) = ⨅ f : B_ → M, ℳ.eval φ (Sum.elim PEmpty.elim f) := rfl
+
 @[simp, grind =] theorem eval_ex (ℳ : BVStructure L B M) {V B_ : Type u}
     (φ : InfFormula L (V ⊕ B_)) (ρ : V → M) :
     ℳ.eval (.ex B_ φ) ρ = ⨆ f : B_ → M, ℳ.eval φ (Sum.elim ρ f) := rfl
+
 @[simp, grind =] theorem evalSentence_ex (ℳ : BVStructure L B M) {B_ : Type u}
     (φ : InfFormula L (PEmpty.{u + 1} ⊕ B_)) :
     ℳ.evalSentence (.ex B_ φ) = ⨆ f : B_ → M, ℳ.eval φ (Sum.elim PEmpty.elim f) := rfl

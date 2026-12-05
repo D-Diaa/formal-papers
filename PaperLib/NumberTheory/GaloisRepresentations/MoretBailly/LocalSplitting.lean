@@ -435,21 +435,26 @@ variable {R : Type*} [CommRing R] {m : ℕ}
 /-- Smoothness of $a \in R^m$ on $V(g)$ at $j$: $g(a) = 0$ and $(\partial_j g)(a) \in R^\times$. -/
 def IsSmoothHypersurfacePoint (g : MvPolynomial (Fin m) R) (a : Fin m → R) (j : Fin m) : Prop :=
   MvPolynomial.eval a g = 0 ∧ IsUnit (MvPolynomial.eval a (MvPolynomial.pderiv j g))
+
 /-- Definitional unfolding of `IsSmoothHypersurfacePoint`. -/
 theorem isSmoothHypersurfacePoint_def (g : MvPolynomial (Fin m) R) (a : Fin m → R) (j : Fin m) :
     IsSmoothHypersurfacePoint g a j ↔
       MvPolynomial.eval a g = 0 ∧ IsUnit (MvPolynomial.eval a (MvPolynomial.pderiv j g)) := Iff.rfl
+
 /-- A smooth hypersurface point satisfies $g(a) = 0$. -/
 theorem IsSmoothHypersurfacePoint.eval_eq_zero {g : MvPolynomial (Fin m) R} {a : Fin m → R}
     {j : Fin m} (ha : IsSmoothHypersurfacePoint g a j) : MvPolynomial.eval a g = 0 := ha.1
+
 /-- At a smooth hypersurface point along $j$, $(\partial_j g)(a)$ is a unit in $R$. -/
 theorem IsSmoothHypersurfacePoint.isUnit_eval_pderiv {g : MvPolynomial (Fin m) R} {a : Fin m → R}
     {j : Fin m} (ha : IsSmoothHypersurfacePoint g a j) :
     IsUnit (MvPolynomial.eval a (MvPolynomial.pderiv j g)) := ha.2
+
 /-- Smoothness on the coordinate hyperplane $X_j = 0$ holds iff $a_j = 0$. -/
 @[simp] theorem isSmoothHypersurfacePoint_X (a : Fin m → R) (j : Fin m) :
     IsSmoothHypersurfacePoint (MvPolynomial.X j) a j ↔ a j = 0 := by
   simp [IsSmoothHypersurfacePoint]
+
 /-- Smoothness on the translated hyperplane $X_j - c = 0$ holds iff $a_j = c$. -/
 @[simp] theorem isSmoothHypersurfacePoint_X_sub_C (c : R) (a : Fin m → R) (j : Fin m) :
     IsSmoothHypersurfacePoint (MvPolynomial.X j - MvPolynomial.C c) a j ↔ a j = c := by
@@ -889,9 +894,11 @@ end PadicHenselLifting
 /-- The affine unit circle polynomial $x_0^2 + x_1^2 - 1 \in R[x_0, x_1]$. -/
 noncomputable def unitCirclePoly (R : Type*) [CommRing R] : MvPolynomial (Fin 2) R :=
   MvPolynomial.X 0 ^ 2 + MvPolynomial.X 1 ^ 2 - 1
+
 /-- The Weierstrass elliptic curve polynomial $x_1^2 - (x_0^3 - x_0 + 1) \in R[x_0, x_1]$. -/
 noncomputable def weierstrassCurvePoly (R : Type*) [CommRing R] : MvPolynomial (Fin 2) R :=
   MvPolynomial.X 1 ^ 2 - (MvPolynomial.X 0 ^ 3 - MvPolynomial.X 0 + 1)
+
 /-- The singular affine quadratic cone polynomial $x_0^2 - 3 x_1^2 \in R[x_0, x_1]$. -/
 noncomputable def singularConePoly (R : Type*) [CommRing R] : MvPolynomial (Fin 2) R :=
   MvPolynomial.X 0 ^ 2 - MvPolynomial.C 3 * MvPolynomial.X 1 ^ 2
@@ -1108,6 +1115,7 @@ theorem not_isSmoothHypersurfacePoint_singularCone_padicInt3_origin (j : Fin 2) 
   have hunit := h.isUnit_eval_pderiv
   rw [singularConePoly_pderiv_origin_eq_zero] at hunit
   exact not_isUnit_zero hunit
+
 /-- The origin $(0, 0) \in \mathbb{Q}_3^2$ is singular along both coordinates. -/
 theorem not_isSmoothHypersurfacePoint_singularCone_padic3_origin (j : Fin 2) :
     ¬ IsSmoothHypersurfacePoint (singularConePoly ℚ_[3]) ![0, 0] j := fun h => by

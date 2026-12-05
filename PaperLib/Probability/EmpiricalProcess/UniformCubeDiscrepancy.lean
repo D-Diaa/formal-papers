@@ -172,6 +172,7 @@ abbrev RatUnitBoxPt (d : ℕ) : Type := {q : Fin d → ℚ // ∀ i, 0 ≤ q i �
 
 instance instInhabitedRatUnitBoxPt (d : ℕ) : Inhabited (RatUnitBoxPt d) :=
   ⟨⟨0, fun _ ↦ ⟨le_rfl, zero_le_one⟩⟩⟩
+
 instance instCountableRatUnitBoxPt (d : ℕ) : Countable (RatUnitBoxPt d) := Subtype.countable
 
 /-- Index subtype of ordered pairs of rational points $(q_1, q_2)$ with
@@ -181,6 +182,7 @@ abbrev RatAxisBoxIdx (d : ℕ) : Type :=
 
 instance instInhabitedRatAxisBoxIdx (d : ℕ) : Inhabited (RatAxisBoxIdx d) :=
   ⟨⟨(0, 0), fun _ ↦ ⟨le_rfl, le_rfl, zero_le_one⟩⟩⟩
+
 instance instCountableRatAxisBoxIdx (d : ℕ) : Countable (RatAxisBoxIdx d) := Subtype.countable
 
 /-- Coercion of a rational vector $q : \mathrm{Fin}\,d \to \mathbb{Q}$ to $\mathbb{R}^d$. -/
@@ -188,6 +190,7 @@ def ratVecCast {d : ℕ} (q : Fin d → ℚ) : Fin d → ℝ := fun i ↦ (q i :
 
 @[simp] theorem ratVecCast_apply {d : ℕ} (q : Fin d → ℚ) (i : Fin d) :
     ratVecCast q i = (q i : ℝ) := rfl
+
 @[simp] theorem ratVecCast_zero (d : ℕ) : ratVecCast (0 : Fin d → ℚ) = 0 := by ext i; simp
 
 theorem ratVecCast_mem_Icc {d : ℕ} (q : RatUnitBoxPt d) :

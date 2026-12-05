@@ -306,6 +306,7 @@ private theorem mem_edgeCut_mkEndsGraph_iff {α : Type*} {β : Type*} (ends : β
   ((mkEndsGraph_isLink_iff ends e (ends e).1 (ends e).2).mpr rfl).mem_edgeCut_iff
 
 private def finSucc {n : ℕ} (i : Fin n) : Fin n := ⟨(i.1 + 1) % n, Nat.mod_lt _ i.pos⟩
+
 private def finStep {n : ℕ} (hn : 0 < n) (a : Fin n) (k : ℕ) : Fin n :=
   ⟨(a.1 + k) % n, Nat.mod_lt _ hn⟩
 

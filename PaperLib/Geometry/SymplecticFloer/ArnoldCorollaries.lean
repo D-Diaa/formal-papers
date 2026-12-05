@@ -614,7 +614,7 @@ theorem encard_fixedPoints_torusIrrationalTranslationN_lt_totalBettiNumber
 
 end HigherTorus
 
-/-! ### Megatheorem corollaries of `arnold_fixed_point_bound` -/
+/-! ### Section contexts for symplectic manifolds and the standard $2n$-torus -/
 
 namespace SmoothTwoForm.IsSymplectic
 

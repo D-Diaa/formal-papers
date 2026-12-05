@@ -90,13 +90,17 @@ noncomputable def scaledDual : IntegralLattice V :=
     rw [LinearMap.BilinForm.mem_dualSubmodule]; intro y hy; obtain ⟨z, hz⟩ := hint x hx y hy
     exact Submodule.mem_one.mpr
       ⟨z, by simpa only [eq_intCast, LinearMap.smul_apply, smul_eq_mul] using hz⟩
+
 @[simp] theorem scaledDual_carrier : (scaledDual L ℓ hint).carrier = L.dualCarrier :=
   ofSubmodule_carrier ..
+
 @[simp] theorem scaledDual_form : (scaledDual L ℓ hint).form = (ℓ : ℚ) • L.form :=
   ofSubmodule_form ..
+
 @[simp] theorem finrank_scaledDual :
     Module.finrank ℤ (scaledDual L ℓ hint) = Module.finrank ℤ L := by
   rw [(scaledDual L ℓ hint).finrank_carrier, L.finrank_carrier]
+
 /-- The signed determinant of `scaledDual L ℓ hint` times that of `L` equals `ℓ ^ rank L`. -/
 theorem determinant_scaledDual_mul :
     (scaledDual L ℓ hint).determinant * L.determinant = (ℓ : ℤ) ^ Module.finrank ℤ L := by
@@ -116,11 +120,13 @@ theorem determinant_scaledDual_mul :
     L.det_toMatrix_dualCarrier c, mul_assoc,
     inv_mul_cancel₀ (Int.cast_ne_zero.mpr (L.determinant_ne_zero_iff.mpr L.form_nondegenerate)),
     mul_one]
+
 /-- The discriminant of `scaledDual L ℓ hint` times that of `L` equals `ℓ ^ rank L`. -/
 theorem discriminant_scaledDual_mul :
     (scaledDual L ℓ hint).discriminant * L.discriminant = ℓ ^ Module.finrank ℤ L := by
   rw [discriminant_def, discriminant_def, ← Int.natAbs_mul, determinant_scaledDual_mul L ℓ hint,
     Int.natAbs_pow, Int.natAbs_natCast]
+
 /-- For nonzero `ℓ`, the scaled dual of a positive definite lattice is positive definite. -/
 theorem isPosDef_scaledDual {L : IntegralLattice V} (hpos : L.IsPosDef) {ℓ : ℕ}
     [L.IsNondegenerate] (hℓ : ℓ ≠ 0)
@@ -138,12 +144,14 @@ def IsModular (ℓ : ℕ) : Prop :=
     (∀ x ∈ L.dualCarrier, ∀ y ∈ L.dualCarrier, ∃ z : ℤ, (z : ℚ) = (ℓ : ℚ) * L.form x y) ∧
     ∃ e : V ≃ₗ[ℚ] V, e '' (L.dualCarrier : Set V) = (L.carrier : Set V) ∧
       ∀ x y, L.form (e x) (e y) = (ℓ : ℚ) * L.form x y
+
 /-- Definitional characterization of `IsModular L ℓ`. -/
 theorem isModular_def (ℓ : ℕ) :
     IsModular L ℓ ↔ ℓ ≠ 0 ∧ L.IsNondegenerate ∧
       (∀ x ∈ L.dualCarrier, ∀ y ∈ L.dualCarrier, ∃ z : ℤ, (z : ℚ) = (ℓ : ℚ) * L.form x y) ∧
       ∃ e : V ≃ₗ[ℚ] V, e '' (L.dualCarrier : Set V) = (L.carrier : Set V) ∧
         ∀ x y, L.form (e x) (e y) = (ℓ : ℚ) * L.form x y := Iff.rfl
+
 /-- `L` is `ℓ`-modular iff there exists a lattice isometry `scaledDual L ℓ hint ≃ L`. -/
 theorem isModular_iff_nonempty_isometry_scaledDual [L.IsNondegenerate] {ℓ : ℕ} (hℓ : ℓ ≠ 0)
     (hint : ∀ x ∈ L.dualCarrier, ∀ y ∈ L.dualCarrier, ∃ z : ℤ, (z : ℚ) = (ℓ : ℚ) * L.form x y) :
@@ -160,16 +168,19 @@ theorem isModular_iff_nonempty_isometry_scaledDual [L.IsNondegenerate] {ℓ : �
       SetLike.mem_coe] using hmem
   · simpa only [Isometry.coe_toLinearEquiv, scaledDual_form, LinearMap.smul_apply,
       smul_eq_mul] using e.map_app x y
+
 /-- The square of the discriminant of an `ℓ`-modular lattice equals `ℓ ^ rank L`. -/
 theorem IsModular.discriminant_sq_eq {L : IntegralLattice V} {ℓ : ℕ} (h : IsModular L ℓ) :
     L.discriminant ^ 2 = ℓ ^ Module.finrank ℤ L := by
   have : L.IsNondegenerate := h.2.1
   obtain ⟨e⟩ := (isModular_iff_nonempty_isometry_scaledDual L h.1 h.2.2.1).mp h
   have hdisc := discriminant_scaledDual_mul L ℓ h.2.2.1; rwa [e.discriminant_eq, ← pow_two] at hdisc
+
 /-- An `ℓ`-modular lattice of even rank `2 * m` has discriminant `ℓ ^ m`. -/
 theorem IsModular.discriminant_eq_pow {L : IntegralLattice V} {ℓ m : ℕ} (h : IsModular L ℓ)
     (hr : Module.finrank ℤ L = 2 * m) : L.discriminant = ℓ ^ m :=
   (Nat.pow_left_inj (by decide : 2 ≠ 0)).mp (by rw [h.discriminant_sq_eq, hr, mul_comm, pow_mul])
+
 /-- Scaling an `ℓ`-modular lattice by a nonzero `c : ℕ` yields a `c ^ 2 * ℓ`-modular lattice. -/
 theorem IsModular.smul {L : IntegralLattice V} {ℓ c : ℕ} (h : IsModular L ℓ) (hc : c ≠ 0) :
     IsModular ((c : ℤ) • L) (c ^ 2 * ℓ) := by
@@ -204,43 +215,56 @@ def fixedSubmodule : Submodule ℤ L where
   carrier := {x : L | τ (x : V) = x}; zero_mem' := map_zero τ
   add_mem' := fun {x y} hx hy ↦ by change τ ((x : V) + y) = (x : V) + y; rw [map_add, hx, hy]
   smul_mem' := fun c {x} hx ↦ by change τ (c • (x : V)) = c • (x : V); rw [map_zsmul, hx]
+
 @[simp] theorem mem_fixedSubmodule_iff (x : L) :
     x ∈ fixedSubmodule L τ ↔ τ (x : V) = x := (Iff.rfl)
+
 /-- The coinvariant submodule `L_τ = (L^τ)^⊥` of a lattice self-isometry `τ`. -/
 noncomputable def coinvariantSubmodule : Submodule ℤ L :=
   L.integralForm.orthogonal (fixedSubmodule L τ)
+
 /-- Definitional expansion of `coinvariantSubmodule`. -/
 theorem coinvariantSubmodule_def :
     coinvariantSubmodule L τ = L.integralForm.orthogonal (fixedSubmodule L τ) := (rfl)
+
 /-- Membership characterization of `coinvariantSubmodule`. -/
 theorem mem_coinvariantSubmodule_iff (x : L) :
     x ∈ coinvariantSubmodule L τ ↔ ∀ y : L, τ (y : V) = y → L.integralForm y x = 0 :=
   LinearMap.BilinForm.mem_orthogonal_iff
+
 /-- The restricted integral lattice `L^τ` on the fixed submodule of `τ`. -/
 noncomputable def fixedLattice : IntegralLattice (ℚ ⊗[ℤ] fixedSubmodule L τ) :=
   L.restrict (fixedSubmodule L τ)
+
 /-- Definitional expansion of `fixedLattice`. -/
 theorem fixedLattice_def : fixedLattice L τ = L.restrict (fixedSubmodule L τ) := (rfl)
+
 /-- The restricted integral lattice `L_τ` on the coinvariant submodule of `τ`. -/
 noncomputable def coinvariantLattice : IntegralLattice (ℚ ⊗[ℤ] coinvariantSubmodule L τ) :=
   L.restrict (coinvariantSubmodule L τ)
+
 /-- Definitional expansion of `coinvariantLattice`. -/
 theorem coinvariantLattice_def :
     coinvariantLattice L τ = L.restrict (coinvariantSubmodule L τ) := (rfl)
+
 @[simp] theorem isSaturated_fixedSubmodule : (fixedSubmodule L τ).IsSaturated := by
   rw [Submodule.isSaturated_iff_forall_ne_zero]; intro c hc x hcx; rw [mem_fixedSubmodule_iff] at *
   exact smul_right_injective V (Int.cast_ne_zero.mpr hc) (by
     simpa only [Submodule.coe_smul_of_tower, ← Int.cast_smul_eq_zsmul ℚ, map_smul] using hcx)
+
 @[simp] theorem isSaturated_coinvariantSubmodule : (coinvariantSubmodule L τ).IsSaturated :=
   L.isSaturated_orthogonal (fixedSubmodule L τ)
+
 /-- The orthogonal complement of `fixedSubmodule L τ` in `L` is `coinvariantSubmodule L τ`. -/
 theorem fixedSubmodule_orthogonal_eq_coinvariant :
     L.integralForm.orthogonal (fixedSubmodule L τ) = coinvariantSubmodule L τ := (rfl)
+
 /-- In a nondegenerate lattice, `(L_τ)^⊥ = L^τ`. -/
 theorem coinvariantSubmodule_orthogonal_eq_fixed [L.IsNondegenerate] :
     L.integralForm.orthogonal (coinvariantSubmodule L τ) = fixedSubmodule L τ := by
   rw [coinvariantSubmodule_def, L.orthogonal_orthogonal_eq_saturation,
     Submodule.isSaturated_iff_saturation_eq_self.mp (isSaturated_fixedSubmodule L τ)]
+
 /-- Every vector in the `ℚ`-span of `fixedSubmodule L τ` is fixed by `τ`. -/
 theorem apply_eq_self_of_mem_ambientSpan_fixedSubmodule {x : V}
     (hx : x ∈ L.ambientSpan (fixedSubmodule L τ)) : τ x = x := by
@@ -249,6 +273,7 @@ theorem apply_eq_self_of_mem_ambientSpan_fixedSubmodule {x : V}
   | zero => exact map_zero τ
   | add _ _ _ _ hu hv => rw [map_add, hu, hv]
   | smul _ _ _ hu => rw [map_smul, hu]
+
 /-- In a unimodular lattice, `L^τ` and `L_τ` have equal discriminants for nondegenerate `L^τ`. -/
 theorem discriminant_fixedLattice_eq_discriminant_coinvariantLattice (hL : L.IsUnimodular)
     [(fixedLattice L τ).IsNondegenerate] :
@@ -257,6 +282,7 @@ theorem discriminant_fixedLattice_eq_discriminant_coinvariantLattice (hL : L.IsU
   have : (L.restrict (fixedSubmodule L τ)).IsNondegenerate := by rwa [← fixedLattice_def]
   exact L.discriminant_restrict_eq_discriminant_orthogonal (fixedSubmodule L τ) hL
     (isSaturated_fixedSubmodule L τ)
+
 /-- In a nondegenerate lattice, `finrank (L^τ) + finrank (L_τ) = finrank L`. -/
 theorem finrank_fixedLattice_add_finrank_coinvariantLattice [L.IsNondegenerate] :
     Module.finrank ℤ (fixedLattice L τ) + Module.finrank ℤ (coinvariantLattice L τ) =
@@ -270,13 +296,16 @@ section OrbitAvg
 /-- The ambient orbit-averaging projection `(n : ℚ)⁻¹ • ∑ j : Fin n, τ^j`. -/
 def orbitAvg {L : IntegralLattice V} (τ : Isometry L L) (n : ℕ) : V →ₗ[ℚ] V :=
   (n : ℚ)⁻¹ • ∑ j : Fin n, ((τ ^ (j : ℕ) : Isometry L L) : V ≃ₗ[ℚ] V).toLinearMap
+
 @[simp] theorem orbitAvg_apply {L : IntegralLattice V} (τ : Isometry L L) (n : ℕ) (x : V) :
     orbitAvg τ n x = (n : ℚ)⁻¹ • ∑ j : Fin n, (τ ^ (j : ℕ)) x := by
   simp [orbitAvg, LinearMap.sum_apply]
+
 private theorem isometry_pow_apply_of_fixed {L : IntegralLattice V} {τ : Isometry L L} {x : V}
     (hx : τ x = x) : ∀ k : ℕ, (τ ^ k) x = x
   | 0 => by simp
   | k + 1 => by rw [pow_succ', Isometry.mul_apply, isometry_pow_apply_of_fixed hx k, hx]
+
 /-- If `τ ^ n = 1`, the orbit average `orbitAvg τ n x` is fixed by `τ`. -/
 theorem orbitAvg_map_self {L : IntegralLattice V} {τ : Isometry L L} {n : ℕ}
     (hord : τ ^ n = 1) (x : V) : τ (orbitAvg τ n x) = orbitAvg τ n x := by
@@ -292,11 +321,13 @@ theorem orbitAvg_map_self {L : IntegralLattice V} {τ : Isometry L L} {n : ℕ}
         · rw [Nat.mod_eq_of_lt hlt]
         · rw [show (j : ℕ) + 1 = n by omega, Nat.mod_self, hord, pow_zero]
       simp_rw [hstep]; exact Fintype.sum_equiv (Equiv.addRight (1 : Fin n)) _ _ fun _ ↦ rfl
+
 /-- For `n ≠ 0`, `orbitAvg τ n` acts as the identity on every `τ`-fixed vector. -/
 theorem orbitAvg_eq_self_of_fixed {L : IntegralLattice V} {τ : Isometry L L} {n : ℕ}
     (hn : n ≠ 0) {x : V} (hx : τ x = x) : orbitAvg τ n x = x := by
   rw [orbitAvg_apply]; simp [isometry_pow_apply_of_fixed hx, ← Nat.cast_smul_eq_nsmul ℚ,
     inv_smul_smul₀ (Nat.cast_ne_zero (R := ℚ) |>.mpr hn)]
+
 /-- If `τ ^ n = 1`, then `orbitAvg τ n x` lies in `L.ambientSpan (fixedSubmodule L τ)`. -/
 theorem orbitAvg_mem_ambientSpan_fixedSubmodule {L : IntegralLattice V} {τ : Isometry L L}
     {n : ℕ} (hord : τ ^ n = 1) (x : V) :
@@ -308,6 +339,7 @@ theorem orbitAvg_mem_ambientSpan_fixedSubmodule {L : IntegralLattice V} {τ : Is
   exact (show (c : ℚ)⁻¹ • (c • orbitAvg τ n x) = orbitAvg τ n x by
     rw [← Int.cast_smul_eq_zsmul ℚ, inv_smul_smul₀ (Int.cast_ne_zero.mpr hc)]) ▸
     (L.ambientSpan (fixedSubmodule L τ)).smul_mem (c : ℚ)⁻¹ (L.coe_mem_ambientSpan hw)
+
 /-- For `n ≠ 0` and any `τ`-fixed vector `y`, `x - orbitAvg τ n x` is orthogonal to `y`. -/
 theorem form_sub_orbitAvg_eq_zero_of_fixed {L : IntegralLattice V} {τ : Isometry L L} {n : ℕ}
     (hn : n ≠ 0) {y : V} (hy : τ y = y) (x : V) : L.form (x - orbitAvg τ n x) y = 0 := by
@@ -334,6 +366,7 @@ theorem exists_pos_zsmul_mem_carrier : ∃ n : ℕ, 0 < n ∧ (n : ℤ) • β �
   · rwa [← h]
   · exact (show (c.natAbs : ℤ) • β = -(c • β) by rw [← neg_smul, ← neg_eq_iff_eq_neg.mpr h]) ▸
       neg_mem hcβ
+
 /-- The integral-pairing sublattice `L_β = {x ∈ L | L.form x β ∈ ℤ}`. -/
 def kerPairingSubmodule : Submodule ℤ V where
   carrier := {x ∈ L.carrier | ∃ z : ℤ, (z : ℚ) = L.form x β}; zero_mem' := ⟨zero_mem _, 0, by simp⟩
@@ -341,11 +374,14 @@ def kerPairingSubmodule : Submodule ℤ V where
     ⟨add_mem hx hy, a + b, by push_cast; rw [ha, hb, map_add, LinearMap.add_apply]⟩
   smul_mem' := fun c _ ⟨hx, a, ha⟩ ↦ ⟨Submodule.smul_mem _ c hx, c * a,
     by push_cast; rw [ha, map_zsmul, LinearMap.smul_apply, zsmul_eq_mul]⟩
+
 /-- Membership characterization of `kerPairingSubmodule`. -/
 theorem mem_kerPairingSubmodule_iff (x : V) :
     x ∈ kerPairingSubmodule L β ↔ x ∈ L.carrier ∧ ∃ z : ℤ, (z : ℚ) = L.form x β := (Iff.rfl)
+
 /-- `kerPairingSubmodule L β` is a sublattice of `L.carrier`. -/
 theorem kerPairingSubmodule_le_carrier : kerPairingSubmodule L β ≤ L.carrier := fun _ hx ↦ hx.1
+
 instance instIsFullLatticeKerPairingSubmodule : (kerPairingSubmodule L β).IsFullLattice ℚ := by
   obtain ⟨n, hn_pos, hn_mem⟩ := exists_pos_zsmul_mem_carrier L β
   refine Submodule.IsFullLattice.of_nsmul_mem_of_nsmul_mem hn_pos.ne' (fun v hv ↦ ?_)
@@ -355,13 +391,17 @@ instance instIsFullLatticeKerPairingSubmodule : (kerPairingSubmodule L β).IsFul
   rw [hz, map_nsmul, LinearMap.smul_apply, nsmul_eq_mul,
     show L.form v ((n : ℤ) • β) = (n : ℚ) * L.form v β by
       rw [map_zsmul, zsmul_eq_mul, Int.cast_natCast]]
+
 instance instIsLatticeKerPairingSubmodule : (kerPairingSubmodule L β).IsLattice ℚ :=
   (instIsFullLatticeKerPairingSubmodule L β).toIsLattice
+
 /-- The carrier `L_β ⊔ ℤ ∙ β` of the vector neighbor lattice `L^{[β]}`. -/
 def vectorNeighborCarrier : Submodule ℤ V := kerPairingSubmodule L β ⊔ Submodule.span ℤ {β}
+
 /-- Definitional expansion of `vectorNeighborCarrier`. -/
 theorem vectorNeighborCarrier_def :
     vectorNeighborCarrier L β = kerPairingSubmodule L β ⊔ Submodule.span ℤ {β} := (rfl)
+
 /-- Membership characterization of `vectorNeighborCarrier`. -/
 theorem mem_vectorNeighborCarrier_iff (x : V) :
     x ∈ vectorNeighborCarrier L β ↔
@@ -369,12 +409,15 @@ theorem mem_vectorNeighborCarrier_iff (x : V) :
   simp only [vectorNeighborCarrier_def, Submodule.mem_sup, Submodule.mem_span_singleton]
   exact ⟨fun ⟨y, hy, _, ⟨k, rfl⟩, h⟩ ↦ ⟨y, hy, k, h⟩,
     fun ⟨y, hy, k, h⟩ ↦ ⟨y, hy, k • β, ⟨k, rfl⟩, h⟩⟩
+
 instance instIsFullLatticeVectorNeighborCarrier :
     (vectorNeighborCarrier L β).IsFullLattice ℚ :=
   Submodule.IsFullLattice.of_le_of_fg ℚ (M := kerPairingSubmodule L β) le_sup_left
     ((Submodule.IsLattice.fg ℚ (kerPairingSubmodule L β)).sup (Submodule.fg_span_singleton β))
+
 instance instIsLatticeVectorNeighborCarrier : (vectorNeighborCarrier L β).IsLattice ℚ :=
   (instIsFullLatticeVectorNeighborCarrier L β).toIsLattice
+
 private theorem kerPairing_sup_span_integral (ℓ : ℕ)
     (hnorm : ∃ m : ℤ, (m : ℚ) = (ℓ : ℚ) * L.form β β) :
     kerPairingSubmodule L β ⊔ Submodule.span ℤ {(ℓ : ℤ) • β} ≤
@@ -391,13 +434,16 @@ private theorem kerPairing_sup_span_integral (ℓ : ℕ)
   rw [eq_intCast]; simp only [map_add, map_zsmul, LinearMap.add_apply, LinearMap.smul_apply,
     zsmul_eq_mul]; rw [L.isSymm.eq β b, ← hz₀, ← hz₁, ← hz₂]; push_cast
   linear_combination (ka : ℚ) * (kb : ℚ) * (ℓ : ℚ) * hm
+
 /-- The vector neighbor lattice `L^{[β]}` with carrier `L_β + ℤ β` and ambient form `L.form`. -/
 noncomputable def vectorNeighbor (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) : IntegralLattice V :=
   ofSubmodule (vectorNeighborCarrier L β) L.form L.isSymm <| by
     have h := kerPairing_sup_span_integral L β 1 (by simpa only [Nat.cast_one, one_mul] using hnorm)
     simpa only [vectorNeighborCarrier_def, Nat.cast_one, one_smul] using h
+
 @[simp] theorem vectorNeighbor_carrier (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) :
     (vectorNeighbor L β hnorm).carrier = vectorNeighborCarrier L β := ofSubmodule_carrier ..
+
 @[simp] theorem vectorNeighbor_form (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) :
     (vectorNeighbor L β hnorm).form = L.form := ofSubmodule_form ..
 end Core
@@ -413,6 +459,7 @@ theorem isEven_vectorNeighbor {L : IntegralLattice V} (heven : L.IsEven) {β : V
   rw [norm_apply, vectorNeighbor_form]
   simp only [map_add, map_zsmul, LinearMap.add_apply, LinearMap.smul_apply, zsmul_eq_mul]
   rw [L.isSymm.eq β y, ← norm_apply L y, hzy, ← hzp, hm]; push_cast; ring
+
 omit [Module ℚ V] in
 private theorem zsmul_mem_iff_relIndex_sup_span_dvd (M : Submodule ℤ V) (β : V) (m : ℤ) :
     m • β ∈ M ↔
@@ -441,6 +488,7 @@ private theorem zsmul_mem_iff_relIndex_sup_span_dvd (M : Submodule ℤ V) (β : 
     rw [Submodule.Quotient.mk_eq_zero]; rfl
   rw [hm_ker, hd, AddSubgroup.mem_zmultiples_iff, ← hd_eq, Int.natAbs_dvd]
   simp only [smul_eq_mul, dvd_iff_exists_eq_mul_left, eq_comm]
+
 private theorem zsmul_mem_carrier_iff_dvd_of_exact_order (L : IntegralLattice V) {β : V} {n : ℕ}
     (hn_pos : 0 < n) (hn_mem : (n : ℤ) • β ∈ L.carrier)
     (hmin : ∀ k : ℕ, 0 < k → k < n → (k : ℤ) • β ∉ L.carrier) (m : ℤ) :
@@ -454,6 +502,7 @@ private theorem zsmul_mem_carrier_iff_dvd_of_exact_order (L : IntegralLattice V)
   have hlt : m % (n : ℤ) < (n : ℤ) := Int.emod_lt_of_pos m (Int.natCast_pos.mpr hn_pos)
   by_contra hndvd; have : m % (n : ℤ) ≠ 0 := fun h ↦ hndvd (Int.dvd_of_emod_eq_zero h)
   exact hmin (m % (n : ℤ)).toNat (by omega) (by omega) ((Int.toNat_of_nonneg h0).symm ▸ hrem)
+
 /-- For any nondegenerate lattice `L` and `β : V`, `(L_β)* = L* ⊔ ℤ ∙ β`. -/
 theorem dualSubmodule_kerPairingSubmodule (L : IntegralLattice V) [L.IsNondegenerate] (β : V) :
     L.form.dualSubmodule (kerPairingSubmodule L β) = L.dualCarrier ⊔ Submodule.span ℤ {β} := by
@@ -476,6 +525,7 @@ theorem dualSubmodule_kerPairingSubmodule (L : IntegralLattice V) [L.IsNondegene
   have hdd := LinearMap.BilinForm.dualSubmodule_flip_dualSubmodule L.form L.form_nondegenerate
     (L.dualCarrier ⊔ Submodule.span ℤ {β})
   rwa [L.form_flip, hdual_sup] at hdd
+
 /-- In any nondegenerate lattice `L`, `[L : L_β] = [L* + ℤ β : L*]`. -/
 theorem relIndex_kerPairingSubmodule_eq_relIndex_dualCarrier_sup (L : IntegralLattice V)
     [L.IsNondegenerate] (β : V) :
@@ -507,6 +557,7 @@ theorem relIndex_kerPairingSubmodule_eq_relIndex_dualCarrier_sup (L : IntegralLa
   have hidx0 : idxL ≠ 0 := Submodule.IsFullLattice.relIndex_ne_zero
   exact mul_left_cancel₀ (mul_ne_zero (L.discriminant_pos_iff.mpr L.form_nondegenerate).ne' hidx0)
     (by linarith [hKdisc1.symm.trans hKdisc2, pow_two idxL])
+
 /-- For a nondegenerate lattice `L`, `m • β ∈ L.dualCarrier` iff `[L : L_β] ∣ m`. -/
 theorem zsmul_mem_dualCarrier_iff_relIndex_kerPairingSubmodule_dvd (L : IntegralLattice V)
     [L.IsNondegenerate] (β : V) (m : ℤ) :
@@ -525,6 +576,7 @@ private theorem nsmul_mem_kerPairingSubmodule (hnorm : ∃ m : ℤ, (m : ℚ) = 
     (n : ℤ) • β ∈ kerPairingSubmodule L β :=
   let ⟨m, hm⟩ := hnorm; ⟨hn_mem, (n : ℤ) * m,
     by rw [map_zsmul, LinearMap.smul_apply, zsmul_eq_mul, ← hm]; push_cast; ring⟩
+
 /-- The intersection of `L.carrier` and `vectorNeighborCarrier L β` is `kerPairingSubmodule L β`. -/
 theorem carrier_inf_vectorNeighborCarrier (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) :
     L.carrier ⊓ vectorNeighborCarrier L β = kerPairingSubmodule L β := by
@@ -534,6 +586,7 @@ theorem carrier_inf_vectorNeighborCarrier (hnorm : ∃ m : ℤ, (m : ℚ) = L.fo
     (by simpa only [add_sub_cancel_left] using sub_mem hxL hy.1)
   rw [mul_comm, mul_smul]
   exact add_mem hy (Submodule.smul_mem _ q (nsmul_mem_kerPairingSubmodule hn_mem hnorm))
+
 /-- If `n` is the exact order of `β` mod `L.carrier` and `L.form β β ∈ ℤ`, `[L^{[β]} : L_β] = n`. -/
 theorem relIndex_kerPairingSubmodule_right (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) :
     (kerPairingSubmodule L β).toAddSubgroup.relIndex
@@ -543,6 +596,7 @@ theorem relIndex_kerPairingSubmodule_right (hnorm : ∃ m : ℤ, (m : ℚ) = L.f
     (Int.natCast_dvd_natCast.mp ((hiff n).mp (nsmul_mem_kerPairingSubmodule hn_mem hnorm)))
     (Int.natCast_dvd_natCast.mp ((zsmul_mem_carrier_iff_dvd_of_exact_order L hn_pos hn_mem hmin
       _).mp ((hiff _).mpr dvd_rfl).1))
+
 /-- When `L` is unimodular and `n` is the exact order of `β` modulo `L.carrier`, `[L : L_β] = n`. -/
 theorem relIndex_kerPairingSubmodule_left (hL : L.IsUnimodular) :
     (kerPairingSubmodule L β).toAddSubgroup.relIndex L.carrier.toAddSubgroup = n := by
@@ -554,6 +608,7 @@ theorem relIndex_kerPairingSubmodule_left (hL : L.IsUnimodular) :
   exact Nat.dvd_antisymm (Int.natCast_dvd_natCast.mp ((hiff n).mp hn_mem))
     (Int.natCast_dvd_natCast.mp ((zsmul_mem_carrier_iff_dvd_of_exact_order L hn_pos hn_mem hmin
       _).mp ((hiff _).mpr dvd_rfl)))
+
 /-- When `L` is unimodular, `L.form β β ∈ ℤ`, and `n` is the exact order of `β` mod `L.carrier`,
 `vectorNeighbor L β hnorm` is a Kneser `n`-neighbor of `L`. -/
 theorem isNeighbor_vectorNeighbor (hL : L.IsUnimodular) (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) :
@@ -565,6 +620,7 @@ theorem isNeighbor_vectorNeighbor (hL : L.IsUnimodular) (hnorm : ∃ m : ℤ, (m
   relIndex_inf_right := by
     rw [vectorNeighbor_carrier, carrier_inf_vectorNeighborCarrier hn_pos hn_mem hmin hnorm]
     exact relIndex_kerPairingSubmodule_right hn_pos hn_mem hmin hnorm
+
 /-- The Kneser vector neighbor of a unimodular lattice is unimodular. -/
 theorem isUnimodular_vectorNeighbor (hL : L.IsUnimodular)
     (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) : (vectorNeighbor L β hnorm).IsUnimodular :=
@@ -591,6 +647,7 @@ noncomputable def vectorNeighborIsometry (L : IntegralLattice V) (τ : Isometry 
           by rw [hz, ← τ.symm.map_app x β, hβ']⟩, τ.apply_symm_apply x⟩⟩
     rw [vectorNeighbor_carrier, vectorNeighborCarrier_def, Submodule.map_sup, hker,
       Submodule.map_span, Set.image_singleton]; simp [hβ]
+
 @[simp] theorem vectorNeighborIsometry_apply (L : IntegralLattice V) (τ : Isometry L L) {β : V}
     (hβ : τ β = β) (hnorm : ∃ m : ℤ, (m : ℚ) = L.form β β) (x : V) :
     vectorNeighborIsometry L τ hβ hnorm x = τ x := (rfl)
@@ -603,21 +660,27 @@ instance instIsFullLatticeKerPairingSupSpan :
   Submodule.IsFullLattice.of_le_of_fg ℚ (M := kerPairingSubmodule F β) le_sup_left
     ((Submodule.IsLattice.fg ℚ (kerPairingSubmodule F β)).sup
       (Submodule.fg_span_singleton _))
+
 instance instIsLatticeKerPairingSupSpan :
     (kerPairingSubmodule F β ⊔ Submodule.span ℤ {(ℓ : ℤ) • β}).IsLattice ℚ :=
   (instIsFullLatticeKerPairingSupSpan F β ℓ).toIsLattice
+
 /-- The integral lattice `F_β + ℤ (ℓ β)` inside `(V, F.form)` when `ℓ * F.form β β ∈ ℤ`. -/
 noncomputable def kerPairingSupSpanLattice : IntegralLattice V :=
   ofSubmodule (kerPairingSubmodule F β ⊔ Submodule.span ℤ {(ℓ : ℤ) • β}) F.form F.isSymm
     (kerPairing_sup_span_integral F β ℓ hnorm)
+
 @[simp] theorem kerPairingSupSpanLattice_carrier :
     (kerPairingSupSpanLattice F β ℓ hnorm).carrier =
       kerPairingSubmodule F β ⊔ Submodule.span ℤ {(ℓ : ℤ) • β} := ofSubmodule_carrier ..
+
 @[simp] theorem kerPairingSupSpanLattice_form :
     (kerPairingSupSpanLattice F β ℓ hnorm).form = F.form := ofSubmodule_form ..
+
 instance instIsNondegenerateKerPairingSupSpanLattice [F.IsNondegenerate] :
     (kerPairingSupSpanLattice F β ℓ hnorm).IsNondegenerate :=
   ⟨by rw [kerPairingSupSpanLattice_form]; exact F.form_nondegenerate⟩
+
 /-- Exact description of the dual carrier of `kerPairingSupSpanLattice F β ℓ hnorm`. -/
 theorem dualCarrier_kerPairingSupSpanLattice [F.IsNondegenerate] :
     (kerPairingSupSpanLattice F β ℓ hnorm).dualCarrier =
@@ -648,6 +711,7 @@ theorem apply_restrictMap_fixedSubmodule (L : IntegralLattice V) (τ : Isometry 
     τ (L.restrictMap (fixedSubmodule L τ) β') = L.restrictMap (fixedSubmodule L τ) β' :=
   apply_eq_self_of_mem_ambientSpan_fixedSubmodule L τ
     (L.range_restrictMap_eq_ambientSpan (fixedSubmodule L τ) ▸ LinearMap.mem_range_self _ β')
+
 /-- Integrality of the squared norm transfers from `fixedLattice L τ` to `L` along `restrictMap`. -/
 theorem exists_int_form_restrictMap (L : IntegralLattice V) (τ : Isometry L L)
     (β' : ℚ ⊗[ℤ] fixedSubmodule L τ) (h : ∃ m : ℤ, (m : ℚ) = (fixedLattice L τ).form β' β') :
@@ -699,6 +763,7 @@ private noncomputable def fixedLatticeVectorNeighborIsometryAux (L : IntegralLat
     rw [← N.form_restrictMap (fixedSubmodule N τ'), hMf, hNf]
     simp only [coe_restrictCarrierEquiv_apply, restrictMap_tmul, one_smul]
     exact L.form_restrictMap (fixedSubmodule L τ) a.1 b.1
+
 /-- The fixed sublattice of `vectorNeighbor L (L.restrictMap _ β')` is isometric to
 `vectorNeighbor (fixedLattice L τ) β' hnorm_F`. -/
 noncomputable def fixedLatticeVectorNeighborIsometry (L : IntegralLattice V) (τ : Isometry L L)
@@ -724,6 +789,7 @@ include hnorm in
 norm integrality of `φ β` in `F`. -/
 theorem exists_int_form_isometry_scaledDual : ∃ m : ℤ, (m : ℚ) = F.form (φ β) (φ β) := by
   simpa only [φ.map_app, scaledDual_form, LinearMap.smul_apply, smul_eq_mul] using hnorm
+
 /-- `φ : scaledDual F ℓ hint ≃ F` maps `(F_β + ℤ (ℓ β))*` onto
 `vectorNeighborCarrier F (φ β)`. -/
 theorem map_dualCarrier_kerPairingSupSpanLattice :
@@ -754,6 +820,7 @@ theorem map_dualCarrier_kerPairingSupSpanLattice :
         rw [eq_intCast, map_zsmul, map_zsmul, zsmul_eq_mul, zsmul_eq_mul]; push_cast
         rw [hz, ← hpair]⟩
   · rw [Submodule.map_span, Set.image_singleton]; rfl
+
 include φ in
 /-- The `ℓ`-scaled form on `(F_β + ℤ (ℓ β))*` is integer-valued whenever `scaledDual F ℓ ≃ F`. -/
 theorem scaledDual_kerPairingSupSpanLattice_integral :
@@ -770,6 +837,7 @@ theorem scaledDual_kerPairingSupSpanLattice_integral :
   rw [eq_intCast] at hz; refine ⟨z, ?_⟩; rw [kerPairingSupSpanLattice_form]
   simpa only [vectorNeighbor_form, φ.map_app, scaledDual_form, LinearMap.smul_apply,
     smul_eq_mul] using hz
+
 /-- **Abstract `ℓ`-duality isometry on the fixed space**: `φ` induces an isometry from
 `scaledDual (kerPairingSupSpanLattice F β ℓ hnorm) ℓ _` onto `vectorNeighbor F (φ β) _`. -/
 noncomputable def scaledDualKerPairingSupSpanLatticeIsometry :
@@ -808,6 +876,7 @@ theorem zsmul_restrictMap_isometry_mem_carrier_iff (m : ℤ) :
     rw [← hs, restrictMap_tmul, one_smul]; exact s.1.2
   rw [hmem_F, ← map_zsmul, φ.apply_mem_carrier_iff, scaledDual_carrier]
   exact zsmul_mem_dualCarrier_iff_relIndex_kerPairingSubmodule_dvd (fixedLattice L τ) β m
+
 /-- **Abstract `ℓ`-duality neighbor theorem**: identifies `√ℓ (F_β + ℤ (ℓ β))*` isometrically
 with the fixed sublattice of the vector neighbor along
 `L.restrictMap (fixedSubmodule L τ) (φ β)`. -/
@@ -894,12 +963,15 @@ private theorem isModular_unitLattice_fin_two_one : IsModular (unitLattice (Fin 
   obtain ⟨z, hz⟩ := Submodule.mem_one.mp
     ((unitLattice (Fin 2)).form_mem_one ⟨x, hu ▸ hx⟩ ⟨y, hu ▸ hy⟩)
   exact ⟨z, by simpa only [Nat.cast_one, one_mul, eq_intCast] using hz⟩
+
 private theorem not_isModular_unitLattice_fin_two_two : ¬ IsModular (unitLattice (Fin 2)) 2 :=
   fun h ↦ by
     have hsq := h.discriminant_sq_eq; simp at hsq
+
 private theorem isModular_two_smul_unitLattice_fin_two :
     IsModular ((2 : ℤ) • unitLattice (Fin 2)) 4 :=
   isModular_unitLattice_fin_two_one.smul (by decide : (2 : ℕ) ≠ 0)
+
 private noncomputable def unitLatticeFinTwoSwap :
     Isometry (unitLattice (Fin 2)) (unitLattice (Fin 2)) where
   toIsometryEquiv :=
@@ -916,8 +988,10 @@ private noncomputable def unitLatticeFinTwoSwap :
       LinearMap.restrictScalars_apply, mem_unitLattice_carrier_iff]
     exact ⟨fun ⟨_, hy, h⟩ i ↦ h ▸ hy (Equiv.swap 0 1 i),
       fun hx ↦ ⟨fun i ↦ x (Equiv.swap 0 1 i), fun i ↦ hx (Equiv.swap 0 1 i), by ext i; simp⟩⟩
+
 private theorem unitLatticeFinTwoSwap_apply (x : Fin 2 → ℚ) (i : Fin 2) :
     unitLatticeFinTwoSwap x i = x (Equiv.swap (0 : Fin 2) 1 i) := (rfl)
+
 private theorem finrank_fixedLattice_unitLatticeFinTwoSwap :
     Module.finrank ℤ (fixedLattice (unitLattice (Fin 2)) unitLatticeFinTwoSwap) = 1 := by
   set L := unitLattice (Fin 2); set S := fixedSubmodule L unitLatticeFinTwoSwap
@@ -936,11 +1010,13 @@ private theorem finrank_fixedLattice_unitLatticeFinTwoSwap :
     fun h0 ↦ by have h := congrFun (congrArg (fun u : S ↦ (u.1 : Fin 2 → ℚ)) h0) 0; simp [d] at h)
     (by simpa only [Set.range_const] using hspan.ge)
   rw [Module.finrank_eq_card_basis b, Fintype.card_unit]
+
 private theorem finrank_coinvariantLattice_unitLatticeFinTwoSwap :
     Module.finrank ℤ (coinvariantLattice (unitLattice (Fin 2)) unitLatticeFinTwoSwap) = 1 := by
   have h := finrank_fixedLattice_add_finrank_coinvariantLattice
     (unitLattice (Fin 2)) unitLatticeFinTwoSwap
   rw [finrank_fixedLattice_unitLatticeFinTwoSwap, finrank_unitLattice, Fintype.card_fin] at h; omega
+
 private theorem root_divisibility_witness_two_smul_unitLattice_fin_one :
     let K := (2 : ℤ) • unitLattice (Fin 1); let v : Fin 1 → ℚ := Pi.basisFun ℚ (Fin 1) 0
     ∀ x ∈ K.carrier, ∃! p : ℤ × (Fin 1 → ℚ),

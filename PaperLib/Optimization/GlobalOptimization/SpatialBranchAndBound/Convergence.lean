@@ -90,14 +90,18 @@ section AdaptiveTolerance
 boxes. -/
 def adaptiveNodeTol (εMin εMax ubNode ubStar : ℝ) : ℝ :=
   max εMin (min εMax (ubNode - ubStar))
+
 theorem adaptiveNodeTol_def (εMin εMax ubNode ubStar : ℝ) :
     adaptiveNodeTol εMin εMax ubNode ubStar = max εMin (min εMax (ubNode - ubStar)) := by rfl
+
 /-- The clipped adaptive node tolerance is always at least `εMin`. -/
 theorem le_adaptiveNodeTol (εMin εMax ubNode ubStar : ℝ) :
     εMin ≤ adaptiveNodeTol εMin εMax ubNode ubStar := le_max_left _ _
+
 /-- When `εMin ≤ εMax`, the clipped adaptive node tolerance is at most `εMax`. -/
 theorem adaptiveNodeTol_le_of_le {εMin εMax ubNode ubStar : ℝ} (h : εMin ≤ εMax) :
     adaptiveNodeTol εMin εMax ubNode ubStar ≤ εMax := max_le h (min_le_left _ _)
+
 /-- When `εMin ≤ εMax`, the clipped adaptive node tolerance lies in `[εMin, εMax]`. -/
 theorem adaptiveNodeTol_mem_Icc {εMin εMax ubNode ubStar : ℝ} (h : εMin ≤ εMax) :
     adaptiveNodeTol εMin εMax ubNode ubStar ∈ Set.Icc εMin εMax :=
@@ -244,8 +248,10 @@ variable {D : ℕ}
 every active node has lower bound at least `s.bestVal - ε`. -/
 def IsTerminated (s : SBBState D) (ε : ℝ) : Prop :=
   s.active = [] ∨ ∀ n ∈ s.active, s.bestVal - ε ≤ n.lb
+
 theorem isTerminated_def (s : SBBState D) (ε : ℝ) :
     s.IsTerminated ε ↔ s.active = [] ∨ ∀ n ∈ s.active, s.bestVal - ε ≤ n.lb := Iff.rfl
+
 @[grind =]
 theorem isTerminated_iff (s : SBBState D) (ε : ℝ) :
     s.IsTerminated ε ↔ s.active = [] ∨ ∀ n ∈ s.active, s.bestVal - ε ≤ n.lb := Iff.rfl
@@ -298,9 +304,11 @@ variable {D : ℕ}
 `root.toSet` and `root.toSet` is contained in their union. -/
 def IsBoxCover (root : Hyperrectangle D) (boxes : List (Hyperrectangle D)) : Prop :=
   (∀ B ∈ boxes, B.toSet ⊆ root.toSet) ∧ root.toSet ⊆ ⋃ B ∈ boxes, B.toSet
+
 theorem isBoxCover_def (root : Hyperrectangle D) (boxes : List (Hyperrectangle D)) :
     IsBoxCover root boxes ↔
       (∀ B ∈ boxes, B.toSet ⊆ root.toSet) ∧ root.toSet ⊆ ⋃ B ∈ boxes, B.toSet := Iff.rfl
+
 @[grind =]
 theorem isBoxCover_iff (root : Hyperrectangle D) (boxes : List (Hyperrectangle D)) :
     IsBoxCover root boxes ↔
@@ -313,11 +321,13 @@ def IsExhaustiveSplit (split : Hyperrectangle D → List (Hyperrectangle D)) : P
   (∀ B, IsBoxCover B (split B)) ∧
     ∀ seq : ℕ → Hyperrectangle D, (∀ k, seq (k + 1) ∈ split (seq k)) →
       Filter.Tendsto (fun k ↦ Metric.diam (seq k).toSet) Filter.atTop (nhds 0)
+
 theorem isExhaustiveSplit_def (split : Hyperrectangle D → List (Hyperrectangle D)) :
     IsExhaustiveSplit split ↔
       (∀ B, IsBoxCover B (split B)) ∧
         ∀ seq : ℕ → Hyperrectangle D, (∀ k, seq (k + 1) ∈ split (seq k)) →
           Filter.Tendsto (fun k ↦ Metric.diam (seq k).toSet) Filter.atTop (nhds 0) := Iff.rfl
+
 @[grind =]
 theorem isExhaustiveSplit_iff (split : Hyperrectangle D → List (Hyperrectangle D)) :
     IsExhaustiveSplit split ↔
@@ -352,6 +362,7 @@ def IsSBBInit (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D)
   (∀ n ∈ initNodes, s₀.bestVal ≤ f n.incumbent) ∧
   (∀ m ∈ s₀.active, m ∈ initNodes) ∧
   (∀ m ∈ initNodes, m ∈ s₀.active ∨ s₀.bestVal - ε ≤ m.lb)
+
 theorem isSBBInit_def (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D) (ε : ℝ)
     (initNodes : List (SBBNode D)) (s₀ : SBBState D) :
     IsSBBInit f root ε initNodes s₀ ↔
@@ -361,6 +372,7 @@ theorem isSBBInit_def (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrect
       (∀ n ∈ initNodes, s₀.bestVal ≤ f n.incumbent) ∧
       (∀ m ∈ s₀.active, m ∈ initNodes) ∧
       (∀ m ∈ initNodes, m ∈ s₀.active ∨ s₀.bestVal - ε ≤ m.lb) := Iff.rfl
+
 @[grind =]
 theorem isSBBInit_iff (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D) (ε : ℝ)
     (initNodes : List (SBBNode D)) (s₀ : SBBState D) :
@@ -393,6 +405,7 @@ def IsSBBStep (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D)
       (∀ m ∈ s₂.active, (m ∈ s₁.active ∧ m ≠ node) ∨ m ∈ created) ∧
       (∀ m ∈ s₁.active, m ≠ node → m ∈ s₂.active ∨ s₂.bestVal - ε ≤ m.lb) ∧
       (∀ c ∈ created, c ∈ s₂.active ∨ s₂.bestVal - ε ≤ c.lb))
+
 theorem isSBBStep_def (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D)
     (split : Hyperrectangle D → List (Hyperrectangle D)) (ε : ℝ)
     (s₁ s₂ : SBBState D) (expanded : Option (SBBNode D)) (created : List (SBBNode D)) :
@@ -409,6 +422,7 @@ theorem isSBBStep_def (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrect
           (∀ m ∈ s₂.active, (m ∈ s₁.active ∧ m ≠ node) ∨ m ∈ created) ∧
           (∀ m ∈ s₁.active, m ≠ node → m ∈ s₂.active ∨ s₂.bestVal - ε ≤ m.lb) ∧
           (∀ c ∈ created, c ∈ s₂.active ∨ s₂.bestVal - ε ≤ c.lb)) := Iff.rfl
+
 @[grind =]
 theorem isSBBStep_iff (f : EuclideanSpace ℝ (Fin D) → ℝ) (root : Hyperrectangle D)
     (split : Hyperrectangle D → List (Hyperrectangle D)) (ε : ℝ)

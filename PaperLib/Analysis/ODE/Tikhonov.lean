@@ -50,22 +50,29 @@ def IsAutonomousSolIn (g : E → E) (K : Set E) (y₀ : E) (y : ℝ → E) : Pro
 theorem isAutonomousSolIn_def (g : E → E) (K : Set E) (y₀ : E) (y : ℝ → E) :
     IsAutonomousSolIn g K y₀ y = (ContinuousOn y (Ici 0) ∧ y 0 = y₀ ∧ (∀ s ≥ 0, y s ∈ K) ∧
       ∀ s ≥ 0, HasDerivWithinAt y (g (y s)) (Ici 0) s) := rfl
+
 @[simp, grind =]
 theorem isAutonomousSolIn_iff {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E} :
     IsAutonomousSolIn g K y₀ y ↔ ContinuousOn y (Ici 0) ∧ y 0 = y₀ ∧ (∀ s ≥ 0, y s ∈ K) ∧
       ∀ s ≥ 0, HasDerivWithinAt y (g (y s)) (Ici 0) s := Iff.rfl
+
 theorem IsAutonomousSolIn.continuousOn {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g K y₀ y) : ContinuousOn y (Ici 0) := hy.1
+
 theorem IsAutonomousSolIn.apply_zero {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g K y₀ y) : y 0 = y₀ := hy.2.1
+
 theorem IsAutonomousSolIn.mem {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g K y₀ y) {s : ℝ} (hs : 0 ≤ s) : y s ∈ K := hy.2.2.1 s hs
+
 theorem IsAutonomousSolIn.hasDerivWithinAt {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g K y₀ y) {s : ℝ} (hs : 0 ≤ s) :
     HasDerivWithinAt y (g (y s)) (Ici 0) s := hy.2.2.2 s hs
+
 theorem IsAutonomousSolIn.hasDerivAt {g : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g K y₀ y) {s : ℝ} (hs : 0 < s) : HasDerivAt y (g (y s)) s :=
   (hy.hasDerivWithinAt hs.le).hasDerivAt (Ici_mem_nhds hs)
+
 theorem IsAutonomousSolIn.congr_on {g₁ g₂ : E → E} {K : Set E} {y₀ : E} {y : ℝ → E}
     (hy : IsAutonomousSolIn g₁ K y₀ y) (h : ∀ x ∈ K, g₁ x = g₂ x) :
     IsAutonomousSolIn g₂ K y₀ y :=
@@ -104,6 +111,7 @@ theorem isAsymptoticallyStableIn_def (g : E → E) (K : Set E) (x₀ : E) :
         ∀ y, IsAutonomousSolIn g K y₀ y → ∀ s ≥ 0, ‖y s - x₀‖ < r) ∧
       (∃ δ₀ > 0, ∀ y₀ ∈ K, ‖y₀ - x₀‖ ≤ δ₀ →
         ∀ y, IsAutonomousSolIn g K y₀ y → Tendsto y atTop (𝓝 x₀))) := rfl
+
 @[simp, grind =]
 theorem isAsymptoticallyStableIn_iff {g : E → E} {K : Set E} {x₀ : E} :
     IsAsymptoticallyStableIn g K x₀ ↔ x₀ ∈ K ∧ g x₀ = 0 ∧
@@ -111,14 +119,18 @@ theorem isAsymptoticallyStableIn_iff {g : E → E} {K : Set E} {x₀ : E} :
         ∀ y, IsAutonomousSolIn g K y₀ y → ∀ s ≥ 0, ‖y s - x₀‖ < r) ∧
       (∃ δ₀ > 0, ∀ y₀ ∈ K, ‖y₀ - x₀‖ ≤ δ₀ →
         ∀ y, IsAutonomousSolIn g K y₀ y → Tendsto y atTop (𝓝 x₀)) := Iff.rfl
+
 theorem IsAsymptoticallyStableIn.mem {g : E → E} {K : Set E} {x₀ : E}
     (h : IsAsymptoticallyStableIn g K x₀) : x₀ ∈ K := h.1
+
 theorem IsAsymptoticallyStableIn.eq_zero {g : E → E} {K : Set E} {x₀ : E}
     (h : IsAsymptoticallyStableIn g K x₀) : g x₀ = 0 := h.2.1
+
 theorem IsAsymptoticallyStableIn.lyapunov_stable {g : E → E} {K : Set E} {x₀ : E}
     (h : IsAsymptoticallyStableIn g K x₀) {r : ℝ} (hr : 0 < r) :
     ∃ ρ > 0, ∀ y₀ ∈ K, ‖y₀ - x₀‖ ≤ ρ →
       ∀ y, IsAutonomousSolIn g K y₀ y → ∀ s ≥ 0, ‖y s - x₀‖ < r := h.2.2.1 r hr
+
 theorem IsAsymptoticallyStableIn.attracting {g : E → E} {K : Set E} {x₀ : E}
     (h : IsAsymptoticallyStableIn g K x₀) :
     ∃ δ₀ > 0, ∀ y₀ ∈ K, ‖y₀ - x₀‖ ≤ δ₀ →
@@ -133,10 +145,12 @@ def basinOfAttractionIn (g : E → E) (K : Set E) (x₀ : E) : Set E :=
 theorem basinOfAttractionIn_def (g : E → E) (K : Set E) (x₀ : E) :
     basinOfAttractionIn g K x₀ =
       {y₀ ∈ K | ∃ y, IsAutonomousSolIn g K y₀ y ∧ Tendsto y atTop (𝓝 x₀)} := rfl
+
 @[simp, grind =]
 theorem mem_basinOfAttractionIn_iff {g : E → E} {K : Set E} {x₀ y₀ : E} :
     y₀ ∈ basinOfAttractionIn g K x₀ ↔
       y₀ ∈ K ∧ ∃ y, IsAutonomousSolIn g K y₀ y ∧ Tendsto y atTop (𝓝 x₀) := Iff.rfl
+
 theorem IsAsymptoticallyStableIn.mem_basinOfAttractionIn {g : E → E} {K : Set E} {x₀ : E}
     (h : IsAsymptoticallyStableIn g K x₀) : x₀ ∈ basinOfAttractionIn g K x₀ :=
   ⟨h.mem, fun _ ↦ x₀, isAutonomousSolIn_const h.mem h.eq_zero, tendsto_const_nhds⟩
@@ -1356,6 +1370,7 @@ private theorem isAsymptoticallyStableIn_neg_sub_real {K : Set ℝ} {x₀ : ℝ}
     exact (by simpa using (hexp.const_mul (y₀ - x₀)).const_add x₀ :
       Tendsto (fun s : ℝ ↦ x₀ + (y₀ - x₀) * Real.exp (-s)) atTop (𝓝 x₀)).congr'
       (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs; linarith [hdecay y₀ y hy s hs])
+
 private theorem mem_basinOfAttractionIn_neg_sub_real {K : Set ℝ} {x₀ y₀ : ℝ}
     (hconv : Convex ℝ K) (hx₀ : x₀ ∈ K) (hy₀ : y₀ ∈ K) :
     y₀ ∈ basinOfAttractionIn (fun y : ℝ ↦ -(y - x₀)) K x₀ := by

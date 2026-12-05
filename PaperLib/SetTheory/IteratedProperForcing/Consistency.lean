@@ -10,12 +10,12 @@ import PaperLib.SetTheory.IteratedProperForcing.SolovayTennenbaum
 import PaperLib.SetTheory.IteratedProperForcing.PFAIteration
 
 /-!
-# Fundamental Theorem of Forcing, Laver Guessing, and Consistency of `MA`, `PFA`, and `MM`
+# Fundamental Theorem of Forcing, Laver Guessing, and Consistency of `MA` and `PFA`
 
-Canonical proved $\mathrm{ZFC}$ megatheorem pillars and `@[megatheorem_corollary]` consequences for
-Cohen's Fundamental Theorem of Forcing, Solovay–Tennenbaum iterated ccc forcing (`MA` and `SH` +
-`¬ CH`), Laver's universal guessing function for supercompact cardinals, Baumgartner–Shelah
-relative consistency of `PFA`, and Foreman–Magidor–Shelah relative consistency of `MM`:
+Canonical proved $\mathrm{ZFC}$ megatheorem pillars and standard consequences for Cohen's
+Fundamental Theorem of Forcing, Solovay–Tennenbaum iterated ccc forcing (`MA` and `SH` + `¬ CH`),
+Laver's universal guessing function for supercompact cardinals, and Baumgartner–Shelah relative
+consistency of `PFA`:
 
 1. **Base cases and hypothesis-sharpness counterexamples (under standard Lean axioms, unmarked,
    zero `.megatheoremAx`)**:
@@ -38,10 +38,7 @@ relative consistency of `PFA`, and Foreman–Magidor–Shelah relative consisten
    - `ZFClass.baumgartnerShelah_pfa_consistency` (Baumgartner 1984; Shelah 1998): countable-support
      Laver-bookkeeping proper iteration from a supercompact cardinal yielding `PFA`, `SH`,
      $(\omega_2)^{M[G]} = \kappa$, and $(2^{\aleph_0})^{M[G]} = \kappa$.
-   - `ZFClass.foremanMagidorShelah_mm_consistency` (Foreman–Magidor–Shelah 1988): revised
-     countable-support semiproper iteration from a supercompact cardinal yielding `MM`, `PFA`,
-     `SH`, $(\omega_2)^{M[G]} = \kappa$, and $(2^{\aleph_0})^{M[G]} = \kappa$.
-3. **Standard `@[megatheorem_corollary]` consequences**:
+3. **Standard consequences**:
    Definability/Truth Lemma projection (`ZFClass.cohen_truth_lemma`), generic-extension ZFC
    preservation and minimality (`ZFClass.isZFCModel_genericExtension`,
    `ZFClass.genericExtension_minimal`), $\kappa$-cc and ccc cardinal preservation
@@ -51,8 +48,7 @@ relative consistency of `PFA`, and Foreman–Magidor–Shelah relative consisten
    corollaries (`ZFClass.exists_countable_genericExtension_ma`,
    `ZFClass.exists_countable_genericExtension_ma_aleph_two`,
    `ZFClass.exists_countable_genericExtension_suslin_not_ch`,
-   `ZFClass.exists_countable_genericExtension_pfa`,
-   `ZFClass.exists_countable_genericExtension_mm`), and Laver embedding specialization
+   `ZFClass.exists_countable_genericExtension_pfa`), and Laver embedding specialization
    (`Cardinal.exists_laver_guess_embedding`).
 
 ## Main declarations
@@ -64,8 +60,7 @@ relative consistency of `PFA`, and Foreman–Magidor–Shelah relative consisten
   `Cardinal.not_exists_isLaverFunction_aleph_one`,
   `Cardinal.not_isModelSupercompact_univ_aleph_one`.
 - `ZFClass.cohen_fundamental_forcing`, `ZFClass.solovayTennenbaum_ma_consistency`,
-  `Cardinal.laver_exists_isLaverFunction`, `ZFClass.baumgartnerShelah_pfa_consistency`,
-  `ZFClass.foremanMagidorShelah_mm_consistency`.
+  `Cardinal.laver_exists_isLaverFunction`, `ZFClass.baumgartnerShelah_pfa_consistency`.
 - `ZFClass.cohen_truth_lemma`, `ZFClass.isZFCModel_genericExtension`,
   `ZFClass.genericExtension_minimal`,
   `ZFClass.preserves_cardinals_and_regular_of_hasModelChainCondition`,
@@ -75,7 +70,6 @@ relative consistency of `PFA`, and Foreman–Magidor–Shelah relative consisten
   `ZFClass.exists_countable_genericExtension_ma_aleph_two`,
   `ZFClass.exists_countable_genericExtension_suslin_not_ch`,
   `ZFClass.exists_countable_genericExtension_pfa`,
-  `ZFClass.exists_countable_genericExtension_mm`,
   `Cardinal.exists_laver_guess_embedding`.
 -/
 
@@ -155,8 +149,8 @@ theorem not_exists_isLaverFunction_aleph_one :
     ¬ ∃ ℓ : Ordinal.{u} → ZFSet.{u}, IsLaverFunction (Cardinal.aleph 1 : Cardinal.{u}) ℓ :=
   fun ⟨_, hℓ⟩ ↦ not_isSupercompact_aleph_one hℓ.1
 
-/-- Sharpness (under standard Lean axioms) witness for `baumgartnerShelah_pfa_consistency` and
-`foremanMagidorShelah_mm_consistency`: at `κ = ℵ₁`, `Set.univ` fails `IsModelSupercompact`. -/
+/-- Sharpness (under standard Lean axioms) witness for `baumgartnerShelah_pfa_consistency`:
+at `κ = ℵ₁`, `Set.univ` fails `IsModelSupercompact`. -/
 theorem not_isModelSupercompact_univ_aleph_one :
     ¬ ZFClass.IsModelSupercompact (Set.univ : ZFClass.{u}) (Cardinal.aleph 1 : Cardinal.{u}).ord :=
   fun h ↦ not_isSupercompact_aleph_one (ZFClass.isModelSupercompact_univ_iff.mp h)
@@ -310,7 +304,7 @@ theorem laver_exists_isLaverFunction {κ : Cardinal.{u}} (hκ : κ.IsSupercompac
 
 end Cardinal
 
-/-! ### 3. Standard `@[megatheorem_corollary]` Consequences -/
+/-! ### 3. Standard Consequences -/
 
 namespace ZFClass
 

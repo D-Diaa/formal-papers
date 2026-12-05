@@ -75,49 +75,61 @@ section HalfSpaceDefs
 /-- The integer half-space `ℍ_n = {x : Fin d → ℤ | -(n : ℤ) ≤ x 0}` for `d ≥ 1` (`[NeZero d]`). -/
 def latticeHalfSpace (d : ℕ) [NeZero d] (n : ℕ) : Set (Fin d → ℤ) :=
   {x | -(n : ℤ) ≤ x 0}
+
 /-- Definitional expansion of `latticeHalfSpace`. -/
 theorem latticeHalfSpace_def (d : ℕ) [NeZero d] (n : ℕ) :
     latticeHalfSpace d n = {x : Fin d → ℤ | -(n : ℤ) ≤ x 0} := (rfl)
+
 /-- Membership characterization for `latticeHalfSpace d n`. -/
 @[simp, grind =]
 theorem mem_latticeHalfSpace_iff {d : ℕ} [NeZero d] {n : ℕ} {x : Fin d → ℤ} :
     x ∈ latticeHalfSpace d n ↔ -(n : ℤ) ≤ x 0 := Iff.rfl
+
 /-- The origin `0 : Fin d → ℤ` belongs to every half-space `latticeHalfSpace d n`. -/
 theorem zero_mem_latticeHalfSpace (d : ℕ) [NeZero d] (n : ℕ) :
     (0 : Fin d → ℤ) ∈ latticeHalfSpace d n := by
   simp
+
 /-- First exit time of `ω : ℕ → Fin d → ℤ` from the half-space `latticeHalfSpace d n`. -/
 def halfSpaceExitTime (d : ℕ) [NeZero d] (n : ℕ) (ω : ℕ → Fin d → ℤ) : ℕ∞ :=
   boxExitTime (latticeHalfSpace d n) ω
+
 /-- Definitional expansion of `halfSpaceExitTime`. -/
 theorem halfSpaceExitTime_def (d : ℕ) [NeZero d] (n : ℕ) (ω : ℕ → Fin d → ℤ) :
     halfSpaceExitTime d n ω = boxExitTime (latticeHalfSpace d n) ω := (rfl)
+
 /-- Characterization of `(ℓ : ℕ∞) < halfSpaceExitTime d n ω`: `ω` remains in `ℍ_n` up to `ℓ`. -/
 theorem lt_halfSpaceExitTime_iff {d : ℕ} [NeZero d] {n : ℕ} {ω : ℕ → Fin d → ℤ} {ℓ : ℕ} :
     (ℓ : ℕ∞) < halfSpaceExitTime d n ω ↔ ∀ k ≤ ℓ, -(n : ℤ) ≤ ω k 0 := by
   rw [halfSpaceExitTime_def, lt_boxExitTime_iff]
   rfl
+
 /-- Characterization of `halfSpaceExitTime d n ω = ⊤`: `ω` stays in `ℍ_n` at all times. -/
 theorem halfSpaceExitTime_eq_top_iff {d : ℕ} [NeZero d] {n : ℕ} {ω : ℕ → Fin d → ℤ} :
     halfSpaceExitTime d n ω = ⊤ ↔ ∀ k : ℕ, -(n : ℤ) ≤ ω k 0 := by
   rw [halfSpaceExitTime_def, boxExitTime_eq_top_iff]
   rfl
+
 /-- Extended-real half-space Green function of `latticeWalk d` in `ℍ_n` from `x` to `y`, defined as
 `∑' ℓ : ℕ, ℙ_x(ω ℓ = y ∧ ℓ < halfSpaceExitTime d n ω)`. -/
 def halfSpaceGreenENN (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) : ℝ≥0∞ :=
   ∑' ℓ : ℕ, markovChainLaw (Measure.dirac x) (latticeWalk d)
     {ω | ω ℓ = y ∧ (ℓ : ℕ∞) < halfSpaceExitTime d n ω}
+
 /-- Definitional expansion of `halfSpaceGreenENN`. -/
 theorem halfSpaceGreenENN_def (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     halfSpaceGreenENN d n x y =
       ∑' ℓ : ℕ, markovChainLaw (Measure.dirac x) (latticeWalk d)
         {ω | ω ℓ = y ∧ (ℓ : ℕ∞) < halfSpaceExitTime d n ω} := (rfl)
+
 /-- Real-valued half-space Green function of `latticeWalk d` in `ℍ_n` from `x` to `y`. -/
 def halfSpaceGreen (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) : ℝ :=
   (halfSpaceGreenENN d n x y).toReal
+
 /-- Definitional expansion of `halfSpaceGreen`. -/
 theorem halfSpaceGreen_def (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     halfSpaceGreen d n x y = (halfSpaceGreenENN d n x y).toReal := (rfl)
+
 /-- Nonnegativity of `halfSpaceGreen d n x y`. -/
 theorem halfSpaceGreen_nonneg (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     0 ≤ halfSpaceGreen d n x y :=
@@ -130,9 +142,11 @@ end HalfSpaceDefs
 section WordCountingAndAPI
 private def wordPos {d ℓ : ℕ} (x : Fin d → ℤ) (w : Fin ℓ → Fin d × Bool) (k : ℕ) : Fin d → ℤ :=
   x + ∑ t : Fin ℓ, if t.1 < k then latticeSignedBasis d (w t) else 0
+
 private lemma wordPos_zero {d ℓ : ℕ} (x : Fin d → ℤ) (w : Fin ℓ → Fin d × Bool) :
     wordPos x w 0 = x := by
   simp [wordPos]
+
 private lemma wordPos_succ {d ℓ : ℕ} (x : Fin d → ℤ) (w : Fin ℓ → Fin d × Bool)
     {k : ℕ} (hk : k < ℓ) :
     wordPos x w (k + 1) = wordPos x w k + latticeSignedBasis d (w ⟨k, hk⟩) := by
@@ -154,12 +168,14 @@ private lemma wordPos_succ {d ℓ : ℕ} (x : Fin d → ℤ) (w : Fin ℓ → Fi
         simp [hlt, heq, hnot]
   simp_rw [hdiff, Finset.sum_add_distrib, Finset.sum_ite_eq']
   simp
+
 private lemma wordPos_last {d ℓ : ℕ} (x : Fin d → ℤ) (w : Fin ℓ → Fin d × Bool) :
     wordPos x w ℓ = x + ∑ t : Fin ℓ, latticeSignedBasis d (w t) := by
   dsimp only [wordPos]
   congr 1
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   simp [t.2]
+
 private lemma wordPos_injective {d ℓ : ℕ} (x : Fin d → ℤ) :
     Function.Injective (fun (w : Fin ℓ → Fin d × Bool) (k : Fin (ℓ + 1)) ↦ wordPos x w k.1) := by
   intro w₁ w₂ h
@@ -170,6 +186,7 @@ private lemma wordPos_injective {d ℓ : ℕ} (x : Fin d → ℤ) :
     congrFun h ⟨t.1, by omega⟩
   rw [wordPos_succ x w₁ t.2, wordPos_succ x w₂ t.2, h0] at h1
   exact latticeSignedBasis_injective d (add_left_cancel h1)
+
 private lemma latticeWalk_apply_singleton_of_not_signedBasis {d : ℕ} [NeZero d]
     {x y : Fin d → ℤ} (h : ∀ p : Fin d × Bool, y ≠ x + latticeSignedBasis d p) :
     latticeWalk d x {y} = 0 := by
@@ -185,10 +202,13 @@ private lemma latticeWalk_apply_singleton_of_not_signedBasis {d : ℕ} [NeZero d
   have h2 : x - Pi.single i 1 ≠ y := fun heq ↦
     h (i, false) (by simpa [sub_eq_add_neg] using heq.symm)
   simp [h1, h2]
+
 private lemma two_mul_natCast_ne_zero (d : ℕ) [NeZero d] : 2 * (d : ℝ≥0∞) ≠ 0 :=
   mul_ne_zero two_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne d))
+
 private lemma two_mul_natCast_ne_top (d : ℕ) : 2 * (d : ℝ≥0∞) ≠ ⊤ :=
   ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.natCast_ne_top d)
+
 private lemma markovChainLaw_prefix_set_eq_word_card (d : ℕ) [NeZero d] (ℓ : ℕ)
     (x : Fin d → ℤ) (P : (Fin (ℓ + 1) → Fin d → ℤ) → Prop) [DecidablePred P] :
     markovChainLaw (Measure.dirac x) (latticeWalk d)
@@ -284,6 +304,7 @@ private lemma markovChainLaw_prefix_set_eq_word_card (d : ℕ) [NeZero d] (ℓ :
     ENNReal.ofReal_pow (by positivity),
     ENNReal.ofReal_inv_of_pos (by positivity : (0 : ℝ) < 2 * (d : ℝ)),
     ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, ENNReal.ofReal_natCast]
+
 /-- Exact finite-word counting representation of `halfSpaceGreenENN d n x y`: summing over step
 lengths `ℓ : ℕ`, the measure of length-`ℓ` lattice paths from `x` to `y` staying inside `ℍ_n`
 equals `(2d)⁻¹ ^ ℓ` times the number of step words `w : Fin ℓ → Fin d × Bool` whose partial sums
@@ -313,6 +334,7 @@ theorem halfSpaceGreenENN_eq_tsum_card_words (d : ℕ) [NeZero d] (n : ℕ) (x y
   congr 3
   exact_mod_cast Fintype.card_congr (Equiv.subtypeEquivRight fun w ↦ by
     dsimp only; rw [Fin.val_last, wordPos_last]; rfl)
+
 /-- `halfSpaceGreenENN d n x y` vanishes whenever either endpoint lies outside `ℍ_n`. -/
 theorem halfSpaceGreenENN_eq_zero_of_notMem {d : ℕ} [NeZero d] {n : ℕ} {x y : Fin d → ℤ}
     (h : x ∉ latticeHalfSpace d n ∨ y ∉ latticeHalfSpace d n) :
@@ -336,11 +358,13 @@ theorem halfSpaceGreenENN_eq_zero_of_notMem {d : ℕ} [NeZero d] {n : ℕ} {x y 
       rw [hsum, hwy] at hlast
       exact hy hlast
   rw [Fintype.card_eq_zero, Nat.cast_zero, mul_zero, ENNReal.ofReal_zero]
+
 /-- `halfSpaceGreen d n x y` vanishes whenever either endpoint lies outside `ℍ_n`. -/
 theorem halfSpaceGreen_eq_zero_of_notMem {d : ℕ} [NeZero d] {n : ℕ} {x y : Fin d → ℤ}
     (h : x ∉ latticeHalfSpace d n ∨ y ∉ latticeHalfSpace d n) :
     halfSpaceGreen d n x y = 0 := by
   rw [halfSpaceGreen_def, halfSpaceGreenENN_eq_zero_of_notMem h, ENNReal.toReal_zero]
+
 /-- Pointwise domination of `halfSpaceGreenENN d n x y` by the full-space transition series
 `∑' ℓ, (latticeWalk d ^ ℓ) 0 {y - x}`. -/
 theorem halfSpaceGreenENN_le_tsum_latticeWalk (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
@@ -359,6 +383,7 @@ theorem halfSpaceGreenENN_le_tsum_latticeWalk (d : ℕ) [NeZero d] (n : ℕ) (x 
     _ = (latticeWalk d ^ ℓ) 0 {y - x} := by
         have h := latticeWalk_pow_add_right d ℓ 0 (y - x) x
         simpa [zero_add, sub_add_cancel] using h
+
 /-- For `3 ≤ d`, `halfSpaceGreenENN d n x y` is finite (`≠ ⊤`). -/
 theorem halfSpaceGreenENN_ne_top {d : ℕ} (hd : 3 ≤ d) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     halfSpaceGreenENN d n x y ≠ ⊤ := by
@@ -372,6 +397,7 @@ theorem halfSpaceGreenENN_ne_top {d : ℕ} (hd : 3 ≤ d) [NeZero d] (n : ℕ) (
     rw [hof]
     exact ENNReal.ofReal_lt_top
   exact ne_top_of_le_ne_top hlt.ne (halfSpaceGreenENN_le_tsum_latticeWalk d n x y)
+
 /-- For `3 ≤ d`, `halfSpaceGreen d n x y ≤ latticeGreen d (y - x)`. -/
 theorem halfSpaceGreen_le_latticeGreen {d : ℕ} (hd : 3 ≤ d) [NeZero d] (n : ℕ)
     (x y : Fin d → ℤ) :
@@ -385,6 +411,7 @@ theorem halfSpaceGreen_le_latticeGreen {d : ℕ} (hd : 3 ≤ d) [NeZero d] (n : 
   rw [halfSpaceGreen_def]
   exact ENNReal.toReal_le_of_le_ofReal (latticeGreen_nonneg d (y - x))
     (hof ▸ halfSpaceGreenENN_le_tsum_latticeWalk d n x y)
+
 /-- Shift relation identifying `halfSpaceGreenENN d n x y` in `ℍ_n` with `halfSpaceGreenENN d 0`
 at the shifted points `x + n e_0` and `y + n e_0`. -/
 theorem halfSpaceGreenENN_shift (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
@@ -408,11 +435,13 @@ theorem halfSpaceGreenENN_shift (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → 
     · have hk := hall k
       simp only [Pi.add_apply, Pi.single_eq_same, Nat.cast_zero, neg_zero] at hk ⊢
       omega
+
 /-- Real-valued shift relation for `halfSpaceGreen`. -/
 theorem halfSpaceGreen_shift (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     halfSpaceGreen d n x y =
       halfSpaceGreen d 0 (x + Pi.single 0 (n : ℤ)) (y + Pi.single 0 (n : ℤ)) := by
   rw [halfSpaceGreen_def, halfSpaceGreen_def, halfSpaceGreenENN_shift]
+
 /-- Hyperplane translation invariance of `halfSpaceGreenENN d n`: shifting both endpoints by any
 vector `z` with `z 0 = 0` leaves `halfSpaceGreenENN d n` unchanged. -/
 theorem halfSpaceGreenENN_add_hyperplane {d : ℕ} [NeZero d] (n : ℕ) (x y z : Fin d → ℤ)
@@ -436,11 +465,13 @@ theorem halfSpaceGreenENN_add_hyperplane {d : ℕ} [NeZero d] (n : ℕ) (x y z :
     have hk := hall k
     simp only [Pi.add_apply, hz, add_zero] at hk ⊢
     exact hk
+
 /-- Hyperplane translation invariance of `halfSpaceGreen d n`. -/
 theorem halfSpaceGreen_add_hyperplane {d : ℕ} [NeZero d] (n : ℕ) (x y z : Fin d → ℤ)
     (hz : z 0 = 0) :
     halfSpaceGreen d n (x + z) (y + z) = halfSpaceGreen d n x y := by
   rw [halfSpaceGreen_def, halfSpaceGreen_def, halfSpaceGreenENN_add_hyperplane n x y z hz]
+
 /-- Spatial symmetry of `halfSpaceGreenENN d n`: reversing step words maps walks from `x` to `y`
 staying in `ℍ_n` bijectively to walks from `y` to `x` staying in `ℍ_n`. -/
 theorem halfSpaceGreenENN_symm (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
@@ -515,6 +546,7 @@ theorem halfSpaceGreenENN_symm (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → �
       invFun := fun ⟨w, hw⟩ ↦ ⟨revWord w, hpres y x w hw⟩
       left_inv := fun ⟨w, _⟩ ↦ Subtype.ext (revWord.left_inv w)
       right_inv := fun ⟨w, _⟩ ↦ Subtype.ext (revWord.right_inv w) }
+
 /-- Spatial symmetry of `halfSpaceGreen d n`. -/
 theorem halfSpaceGreen_symm (d : ℕ) [NeZero d] (n : ℕ) (x y : Fin d → ℤ) :
     halfSpaceGreen d n x y = halfSpaceGreen d n y x := by
@@ -536,6 +568,7 @@ private lemma intLInfNorm_le_latticeNorm {d : ℕ} (x : Fin d → ℤ) :
       rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs, sq_abs]
     rw [hsq]
     exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (x j : ℝ)) (Finset.mem_univ i)
+
 /-- **Global full-space Green function decay bound (`3 ≤ d`)**: there exists `C > 0` depending
 only on `d` such that `latticeGreen d x ≤ C / (max 1 (intLInfNorm x) : ℝ) ^ (d - 2)` for every
 lattice point `x : Fin d → ℤ`. -/
@@ -631,6 +664,7 @@ private lemma integral_latticeWalk_apply (d : ℕ) [NeZero d] (z : Fin d → ℤ
   simp only [integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp)),
     integral_dirac, smul_eq_mul, ENNReal.toReal_inv, ENNReal.toReal_mul, ENNReal.toReal_ofNat,
     ENNReal.toReal_natCast]
+
 private lemma latticeWalk_pow_apply_add_nat_smul_ge (d : ℕ) [NeZero d] (N : ℕ) (z : Fin d → ℤ) :
     ((2 * (d : ℝ≥0∞))⁻¹) ^ N ≤ (latticeWalk d ^ N) z {z + (N : ℤ) • Pi.single 0 1} := by
   rw [latticeWalk_pow_apply_singleton, ENNReal.div_eq_inv_mul, ENNReal.inv_pow]
@@ -649,6 +683,7 @@ private lemma latticeWalk_pow_apply_add_nat_smul_ge (d : ℕ) [NeZero d] (N : �
         (#{w : Fin N → Fin d × Bool |
           z + ∑ t : Fin N, latticeSignedBasis d (w t) = z + (N : ℤ) • Pi.single 0 1} : ℝ≥0∞) :=
         mul_le_mul_right (by exact_mod_cast hcard) _
+
 private lemma maxHittingTail_latticeWalk_slab_lt_one (d : ℕ) [NeZero d] (n M : ℕ) :
     ∃ m : ℕ, 0 < m ∧
       (latticeWalk d).maxHittingTail
@@ -709,6 +744,7 @@ private lemma maxHittingTail_latticeWalk_slab_lt_one (d : ℕ) [NeZero d] (n M :
           prob_compl_eq_one_sub MeasurableSet.of_discrete
       _ ≤ 1 - ((2 * (d : ℝ≥0∞))⁻¹) ^ N :=
           tsub_le_tsub_left (latticeWalk_pow_apply_add_nat_smul_ge d N z) 1
+
 private lemma latticeWalk_hittingAfter_slab_ne_top (d : ℕ) [NeZero d] (n M : ℕ)
     (z : Fin d → ℤ) :
     markovChainLaw (Measure.dirac z) (latticeWalk d)
@@ -722,6 +758,7 @@ private lemma latticeWalk_hittingAfter_slab_ne_top (d : ℕ) [NeZero d] (n M : �
         MeasurableSet.of_discrete hm hq)).ne
   exact (latticeWalk d).hittingAfter_ne_top_of_meanSetHittingTime_ne_top
     MeasurableSet.of_discrete hmean
+
 /-- **Exact Gambler's ruin on a half-space slab**: for any `d ≥ 1` (`[NeZero d]`), `n M : ℕ`,
 and starting point `x : Fin d → ℤ` with `-(n : ℤ) ≤ x 0` and `x 0 ≤ (M : ℤ)`, the probability
 that `latticeWalk d` hits `{z | (M : ℤ) ≤ z 0}` strictly before leaving `ℍ_n` is
@@ -802,6 +839,7 @@ theorem latticeWalk_gamblerRuin_slab (d : ℕ) [NeZero d] (n M : ℕ) {x : Fin d
       dsimp only [u]; rw [ite_eq_right hnot, ite_eq_left hz])
     hu_harm x
   rw [← heq, hu_eq x (by omega) hx_hi]
+
 /-- Specialization of `latticeWalk_gamblerRuin_slab` to `n = 0`, `x = 0`: the probability of
 reaching `{z | (k : ℤ) ≤ z 0}` before leaving `ℍ_0` equals `1 / (k + 1)`. -/
 theorem latticeWalk_gamblerRuin_zero (d : ℕ) [NeZero d] (k : ℕ) :
@@ -810,6 +848,7 @@ theorem latticeWalk_gamblerRuin_zero (d : ℕ) [NeZero d] (k : ℕ) :
       1 / ((k : ℝ) + 1) := by
   have h := latticeWalk_gamblerRuin_slab d 0 k (x := 0) (by simp) (by simp)
   simpa [Int.cast_add, Int.cast_natCast, Int.cast_one] using h
+
 /-- **Almost-sure finite exit from any half-space**: for every
 `d ≥ 1` (`[NeZero d]`), `n : ℕ`, and `x ∈ ℍ_n`, `latticeWalk d` started at `x` exits `ℍ_n` in
 finite time with probability `1`. -/
@@ -878,6 +917,7 @@ theorem latticeWalk_halfSpaceExitTime_lt_top (d : ℕ) [NeZero d] (n : ℕ) {x :
   have hmeas := measurableSet_hittingAfter_coord_ne_top (s := C) MeasurableSet.of_discrete 0
   rw [← prob_compl_eq_zero_iff hmeas]
   simpa only [Set.compl_ofPred, not_not] using hzero
+
 private lemma ae_nearest_neighbor_steps (d : ℕ) [NeZero d] (x : Fin d → ℤ) :
     ∀ᵐ ω ∂markovChainLaw (Measure.dirac x) (latticeWalk d),
       ω 0 = x ∧ ∀ ℓ : ℕ, ∃ p : Fin d × Bool, ω (ℓ + 1) = ω ℓ + latticeSignedBasis d p := by
@@ -905,6 +945,7 @@ private lemma ae_nearest_neighbor_steps (d : ℕ) [NeZero d] (x : Fin d → ℤ)
     have h2 : z - Pi.single i 1 ∈ Prod.mk z ⁻¹' s := ⟨(i, false), by simp [sub_eq_add_neg]⟩
     simp [h1, h2]
   simp_rw [Set.preimage_compl, hzero, lintegral_zero]
+
 /-- **Unit boundary exit flux identity**: for every `d ≥ 1`
 (`[NeZero d]`) and `n : ℕ`,
 `∑' y : Fin d → ℤ, (if y 0 = -(n : ℤ) then halfSpaceGreenENN d n 0 y * (2d)⁻¹ else 0) = 1`. -/
@@ -1236,6 +1277,7 @@ private lemma card_first_hit_words_mul_le (d : ℕ) [NeZero d] (k : ℕ) (x : Fi
         ENNReal.tsum_mul_right
     _ ≤ (latticeWalk d).ennrealHitBeforeProb B C 0 * M :=
         mul_le_mul_left hsum_FH_le M
+
 /-- **Half-space Green function decay estimate from the origin**: for every `3 ≤ d`, there exists
 `C > 0` depending only on `d` such that for all `x ∈ ℍ_0`,
 `halfSpaceGreen d 0 0 x ≤ C / (max 1 (x 0).natAbs : ℝ) ^ (d - 1)`. -/
@@ -1350,6 +1392,7 @@ theorem exists_halfSpaceGreen_zero_le {d : ℕ} [NeZero d] (hd : 3 ≤ d) :
       _ ≤ C / (m : ℝ) ^ (d - 1) :=
           div_le_div_of_nonneg_right
             (mul_le_mul_of_nonneg_left (le_max_right _ _) hC₁.le) (by positivity)
+
 /-- **Half-space boundary Green function decay estimate**: for every `3 ≤ d`, there exists `C > 0`
 depending only on `d` such that for all `n : ℕ` and all boundary points `x : Fin d → ℤ` with
 `x 0 = -(n : ℤ)`, `halfSpaceGreen d n 0 x ≤ C / (max 1 n : ℝ) ^ (d - 1)`. -/
@@ -1402,6 +1445,7 @@ theorem one_le_halfSpaceGreen_three_zero : 1 ≤ halfSpaceGreen 3 0 0 0 := by
     rw [measure_congr hset, measure_univ]
   rw [halfSpaceGreen_def]
   exact ENNReal.toReal_mono (halfSpaceGreenENN_ne_top (by omega) 0 0 0) h0
+
 /-- Concrete `d = 3` negative witness: `halfSpaceGreen 3 0 0 (fun _ ↦ -1) = 0`. -/
 theorem halfSpaceGreen_three_zero_neg_one :
     halfSpaceGreen 3 0 0 (fun _ ↦ -1) = 0 :=

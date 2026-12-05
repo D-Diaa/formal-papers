@@ -62,32 +62,40 @@ namespace UnitaryShimura.OrbitalFourier
 /-- The standard additive character $e(t) = \exp(2\pi i t)$ on $\mathbb{R}$
 (\label{def:us-of-std-add-char}). -/
 def stdAddChar (t : ℝ) : ℂ := Complex.exp (2 * Real.pi * Complex.I * t)
+
 @[simp] theorem stdAddChar_zero : stdAddChar 0 = 1 := by simp [stdAddChar]
+
 theorem stdAddChar_add (s t : ℝ) : stdAddChar (s + t) = stdAddChar s * stdAddChar t := by
   simp only [stdAddChar, ofReal_add]
   rw [← Complex.exp_add]
   ring_nf
+
 theorem stdAddChar_neg (t : ℝ) : stdAddChar (-t) = (stdAddChar t)⁻¹ := by
   simp only [stdAddChar, ofReal_neg, mul_neg, Complex.exp_neg]
+
 @[simp] theorem stdAddChar_intCast (k : ℤ) : stdAddChar (k : ℝ) = 1 := by
   simp only [stdAddChar, ofReal_intCast]
   rw [show (2 : ℂ) * ↑Real.pi * Complex.I * ↑k = ↑k * (2 * ↑Real.pi * Complex.I) by ring]
   exact Complex.exp_int_mul_two_pi_mul_I k
+
 @[simp] theorem norm_stdAddChar (t : ℝ) : ‖stdAddChar t‖ = 1 := by
   have h : (2 : ℂ) * ↑Real.pi * Complex.I * ↑t = ↑(2 * Real.pi * t) * Complex.I := by
     push_cast
     ring
   rw [stdAddChar, h]
   exact Complex.norm_exp_ofReal_mul_I (2 * Real.pi * t)
+
 theorem continuous_stdAddChar : Continuous stdAddChar := by
   unfold stdAddChar
   fun_prop
+
 /-- Concrete evaluation $e(1 / 2) = -1$ at the half-period. -/
 theorem stdAddChar_half : stdAddChar (1 / 2 : ℝ) = -1 := by
   have h : (2 : ℂ) * ↑Real.pi * Complex.I * ↑(1 / 2 : ℝ) = ↑Real.pi * Complex.I := by
     push_cast
     ring
   rw [stdAddChar, h, Complex.exp_pi_mul_I]
+
 /-- Concrete evaluation $e(1 / 4) = i$ at the quarter-period. -/
 theorem stdAddChar_quarter : stdAddChar (1 / 4 : ℝ) = Complex.I := by
   have h : (2 : ℂ) * ↑Real.pi * Complex.I * ↑(1 / 4 : ℝ) = ↑(Real.pi / 2) * Complex.I := by
@@ -141,25 +149,32 @@ theorem stdAddChar_quarter : stdAddChar (1 / 4 : ℝ) = Complex.I := by
 /-- The unit unipotent cube $[0, 1]^\iota \subseteq \mathbb{R}^\iota$
 (\label{def:us-of-multi-unipotent-char}). -/
 def unitCube (ι : Type*) : Set (ι → ℝ) := Set.univ.pi fun _ => Set.Icc (0 : ℝ) 1
+
 @[simp] theorem mem_unitCube_iff {ι : Type*} {b : ι → ℝ} :
     b ∈ unitCube ι ↔ ∀ i : ι, 0 ≤ b i ∧ b i ≤ 1 := by
   simp only [unitCube, Set.mem_univ_pi, Set.mem_Icc]
+
 theorem zero_mem_unitCube (ι : Type*) : (0 : ι → ℝ) ∈ unitCube ι :=
   mem_unitCube_iff.mpr fun _ => ⟨le_rfl, zero_le_one⟩
+
 theorem const_half_mem_unitCube (ι : Type*) : (fun _ : ι => (1 / 2 : ℝ)) ∈ unitCube ι :=
   mem_unitCube_iff.mpr fun _ => ⟨by norm_num, by norm_num⟩
+
 @[simp] theorem volume_unitCube (ι : Type*) [Fintype ι] : volume (unitCube ι) = 1 := by
   have heq : unitCube ι = Set.Icc (0 : ι → ℝ) 1 := by
     ext b
     simp [mem_unitCube_iff, Pi.le_def, forall_and]
   rw [heq, Real.volume_Icc_pi]
   simp
+
 /-- The multivariable unipotent additive character $e_\iota(m, b) = e(\sum_i m_i b_i)$
 (\label{def:us-of-multi-unipotent-char}). -/
 def multiUnipotentChar {ι : Type*} [Fintype ι] (m : ι → ℤ) (b : ι → ℝ) : ℂ :=
   stdAddChar (∑ i : ι, (m i : ℝ) * b i)
+
 @[simp] theorem multiUnipotentChar_zero_left {ι : Type*} [Fintype ι] (b : ι → ℝ) :
     multiUnipotentChar (0 : ι → ℤ) b = 1 := by simp [multiUnipotentChar]
+
 @[simp] theorem norm_multiUnipotentChar {ι : Type*} [Fintype ι] (m : ι → ℤ) (b : ι → ℝ) :
     ‖multiUnipotentChar m b‖ = 1 := norm_stdAddChar _
 
@@ -1042,8 +1057,11 @@ local instance instFactGaussNoRatSqrtNegOne : Fact (∀ r : ℚ, r ^ 2 ≠ (-1 :
 abbrev QuadGauss : Type := QuadraticAlgebra ℚ (-1 : ℚ) 0
 
 @[simp] private lemma qg_zero_re : (0 : QuadGauss).re = 0 := rfl
+
 @[simp] private lemma qg_zero_im : (0 : QuadGauss).im = 0 := rfl
+
 @[simp] private lemma qg_one_re : (1 : QuadGauss).re = 1 := rfl
+
 @[simp] private lemma qg_one_im : (1 : QuadGauss).im = 0 := rfl
 
 /-- Complex conjugation $a + b i \mapsto a - b i$ on $\mathbb{Q}(i)$
@@ -1058,6 +1076,7 @@ def conjGauss : QuadGauss ≃ₐ[ℚ] QuadGauss where
   commutes' q := QuadraticAlgebra.ext rfl (by simp)
 
 @[simp] theorem conjGauss_re (z : QuadGauss) : (conjGauss z).re = z.re := rfl
+
 @[simp] theorem conjGauss_im (z : QuadGauss) : (conjGauss z).im = -z.im := rfl
 
 theorem conjGauss_involutive : Function.Involutive conjGauss := fun z => conjGauss.left_inv z

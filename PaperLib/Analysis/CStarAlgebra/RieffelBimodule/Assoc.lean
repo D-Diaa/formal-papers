@@ -456,18 +456,24 @@ def ofFinLat {p q n : ℕ} (h : 2 * p + q = n) (k : Fin n → ℤ) : Fin (2 * p)
 
 @[simp] lemma ofFinLat_apply {p q n : ℕ} (h : 2 * p + q = n) (k : Fin n → ℤ)
     (i : Fin (2 * p) ⊕ Fin q) : ofFinLat h k i = k (blockFinEquiv h i) := rfl
+
 @[simp] lemma ofFinLat_toFinLat {p q n : ℕ} (h : 2 * p + q = n)
     (l : Fin (2 * p) ⊕ Fin q → ℤ) : ofFinLat h (toFinLat h l) = l := by
   ext i; simp [ofFinLat, toFinLat]
+
 @[simp] lemma toFinLat_ofFinLat {p q n : ℕ} (h : 2 * p + q = n) (k : Fin n → ℤ) :
     toFinLat h (ofFinLat h k) = k := by
   ext i; simp [ofFinLat, toFinLat]
+
 @[simp] lemma ofFinLat_zero {p q n : ℕ} (h : 2 * p + q = n) :
     ofFinLat h (0 : Fin n → ℤ) = 0 := rfl
+
 @[simp] lemma ofFinLat_add {p q n : ℕ} (h : 2 * p + q = n) (k₁ k₂ : Fin n → ℤ) :
     ofFinLat h (k₁ + k₂) = ofFinLat h k₁ + ofFinLat h k₂ := rfl
+
 @[simp] lemma ofFinLat_neg {p q n : ℕ} (h : 2 * p + q = n) (k : Fin n → ℤ) :
     ofFinLat h (-k) = -ofFinLat h k := rfl
+
 @[simp] lemma ofFinLat_sub {p q n : ℕ} (h : 2 * p + q = n) (k₁ k₂ : Fin n → ℤ) :
     ofFinLat h (k₁ - k₂) = ofFinLat h k₁ - ofFinLat h k₂ := rfl
 

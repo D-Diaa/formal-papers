@@ -147,10 +147,13 @@ def swap (P : PolarizedSatakePair R n) : PolarizedSatakePair R n where
     rwa [Equiv.apply_symm_apply] at h
 
 @[scoped simp] theorem swap_alpha (P : PolarizedSatakePair R n) : P.swap.alpha = P.alphaConj := rfl
+
 @[scoped simp] theorem swap_alphaConj (P : PolarizedSatakePair R n) :
     P.swap.alphaConj = P.alpha := rfl
+
 @[scoped simp] theorem swap_similitude (P : PolarizedSatakePair R n) :
     P.swap.similitude = P.similitude := rfl
+
 @[scoped simp] theorem swap_perm (P : PolarizedSatakePair R n) : P.swap.perm = P.perm.symm := rfl
 
 /-- Swapping conjugate split places twice is the identity on `PolarizedSatakePair R n`. -/
@@ -168,6 +171,7 @@ def swapEquiv : PolarizedSatakePair R n ≃ PolarizedSatakePair R n where
 
 @[scoped simp] theorem swapEquiv_apply (P : PolarizedSatakePair R n) :
     swapEquiv R n P = P.swap := rfl
+
 @[scoped simp] theorem swapEquiv_symm : (swapEquiv R n).symm = swapEquiv R n := rfl
 
 /-- Reindexing `alpha` by `σ` and `alphaConj` by `τ` in the Weyl group `Equiv.Perm (Fin n)`
@@ -184,8 +188,10 @@ def reindex (σ τ : Equiv.Perm (Fin n)) (P : PolarizedSatakePair R n) :
 
 @[scoped simp] theorem reindex_alpha (σ τ : Equiv.Perm (Fin n)) (P : PolarizedSatakePair R n)
     (i : Fin n) : (P.reindex σ τ).alpha i = P.alpha (σ i) := rfl
+
 @[scoped simp] theorem reindex_alphaConj (σ τ : Equiv.Perm (Fin n)) (P : PolarizedSatakePair R n)
     (i : Fin n) : (P.reindex σ τ).alphaConj i = P.alphaConj (τ i) := rfl
+
 @[scoped simp] theorem reindex_similitude (σ τ : Equiv.Perm (Fin n)) (P : PolarizedSatakePair R n) :
     (P.reindex σ τ).similitude = P.similitude := rfl
 
@@ -207,11 +213,14 @@ def map {S : Type*} [CommRing S] (f : R →+* S) (P : PolarizedSatakePair R n) :
 
 @[scoped simp] theorem val_map_alpha {S : Type*} [CommRing S] (f : R →+* S)
     (P : PolarizedSatakePair R n) (i : Fin n) : ((P.map f).alpha i : S) = f (P.alpha i : R) := rfl
+
 @[scoped simp] theorem val_map_alphaConj {S : Type*} [CommRing S] (f : R →+* S)
     (P : PolarizedSatakePair R n) (i : Fin n) :
     ((P.map f).alphaConj i : S) = f (P.alphaConj i : R) := rfl
+
 @[scoped simp] theorem val_map_similitude {S : Type*} [CommRing S] (f : R →+* S)
     (P : PolarizedSatakePair R n) : ((P.map f).similitude : S) = f (P.similitude : R) := rfl
+
 @[scoped simp] theorem map_perm {S : Type*} [CommRing S] (f : R →+* S)
     (P : PolarizedSatakePair R n) : (P.map f).perm = P.perm := rfl
 
@@ -245,10 +254,13 @@ def baseChange (P : PolarizedSatakePair R n) (r : ℕ) : PolarizedSatakePair R n
 
 @[scoped simp] theorem baseChange_alpha (P : PolarizedSatakePair R n) (r : ℕ) (i : Fin n) :
     (P.baseChange r).alpha i = P.alpha i ^ r := rfl
+
 @[scoped simp] theorem baseChange_alphaConj (P : PolarizedSatakePair R n) (r : ℕ) (i : Fin n) :
     (P.baseChange r).alphaConj i = P.alphaConj i ^ r := rfl
+
 @[scoped simp] theorem baseChange_similitude (P : PolarizedSatakePair R n) (r : ℕ) :
     (P.baseChange r).similitude = P.similitude ^ r := rfl
+
 @[scoped simp] theorem baseChange_perm (P : PolarizedSatakePair R n) (r : ℕ) :
     (P.baseChange r).perm = P.perm := rfl
 
@@ -288,10 +300,13 @@ def zpow (P : PolarizedSatakePair R n) (m : ℤ) : PolarizedSatakePair R n where
 
 @[scoped simp] theorem zpow_alpha (P : PolarizedSatakePair R n) (m : ℤ) (i : Fin n) :
     (P.zpow m).alpha i = P.alpha i ^ m := rfl
+
 @[scoped simp] theorem zpow_alphaConj (P : PolarizedSatakePair R n) (m : ℤ) (i : Fin n) :
     (P.zpow m).alphaConj i = P.alphaConj i ^ m := rfl
+
 @[scoped simp] theorem zpow_similitude (P : PolarizedSatakePair R n) (m : ℤ) :
     (P.zpow m).similitude = P.similitude ^ m := rfl
+
 @[scoped simp] theorem zpow_perm (P : PolarizedSatakePair R n) (m : ℤ) :
     (P.zpow m).perm = P.perm := rfl
 
@@ -316,10 +331,13 @@ def contragredient (P : PolarizedSatakePair R n) : PolarizedSatakePair R n where
 
 @[scoped simp] theorem contragredient_alpha (P : PolarizedSatakePair R n) (i : Fin n) :
     P.contragredient.alpha i = (P.alpha i)⁻¹ := rfl
+
 @[scoped simp] theorem contragredient_alphaConj (P : PolarizedSatakePair R n) (i : Fin n) :
     P.contragredient.alphaConj i = (P.alphaConj i)⁻¹ := rfl
+
 @[scoped simp] theorem contragredient_similitude (P : PolarizedSatakePair R n) :
     P.contragredient.similitude = P.similitude⁻¹ := rfl
+
 @[scoped simp] theorem contragredient_perm (P : PolarizedSatakePair R n) :
     P.contragredient.perm = P.perm := rfl
 
@@ -349,10 +367,13 @@ def twist (P : PolarizedSatakePair R n) (χ χConj : Rˣ) : PolarizedSatakePair 
 
 @[scoped simp] theorem twist_alpha (P : PolarizedSatakePair R n) (χ χConj : Rˣ) (i : Fin n) :
     (P.twist χ χConj).alpha i = χ * P.alpha i := rfl
+
 @[scoped simp] theorem twist_alphaConj (P : PolarizedSatakePair R n) (χ χConj : Rˣ) (i : Fin n) :
     (P.twist χ χConj).alphaConj i = χConj * P.alphaConj i := rfl
+
 @[scoped simp] theorem twist_similitude (P : PolarizedSatakePair R n) (χ χConj : Rˣ) :
     (P.twist χ χConj).similitude = (χ * χConj) * P.similitude := rfl
+
 @[scoped simp] theorem twist_perm (P : PolarizedSatakePair R n) (χ χConj : Rˣ) :
     (P.twist χ χConj).perm = P.perm := rfl
 
@@ -372,10 +393,13 @@ def twistUnit (P : PolarizedSatakePair R n) (χ : Rˣ) : PolarizedSatakePair R n
 
 @[scoped simp] theorem twistUnit_alpha (P : PolarizedSatakePair R n) (χ : Rˣ) (i : Fin n) :
     (P.twistUnit χ).alpha i = χ * P.alpha i := rfl
+
 @[scoped simp] theorem twistUnit_alphaConj (P : PolarizedSatakePair R n) (χ : Rˣ) (i : Fin n) :
     (P.twistUnit χ).alphaConj i = χ⁻¹ * P.alphaConj i := rfl
+
 @[scoped simp] theorem twistUnit_similitude (P : PolarizedSatakePair R n) (χ : Rˣ) :
     (P.twistUnit χ).similitude = P.similitude := rfl
+
 @[scoped simp] theorem twistUnit_perm (P : PolarizedSatakePair R n) (χ : Rˣ) :
     (P.twistUnit χ).perm = P.perm := rfl
 
@@ -415,6 +439,7 @@ def det (P : PolarizedSatakePair R n) : Rˣ := ∏ i : Fin n, P.alpha i
 def detConj (P : PolarizedSatakePair R n) : Rˣ := ∏ i : Fin n, P.alphaConj i
 
 @[scoped simp] theorem swap_det (P : PolarizedSatakePair R n) : P.swap.det = P.detConj := rfl
+
 @[scoped simp] theorem swap_detConj (P : PolarizedSatakePair R n) : P.swap.detConj = P.det := rfl
 
 /-- **Taylor–Shin Determinant Multiplier Law**: the product of the split-place Satake parameters
@@ -538,6 +563,7 @@ noncomputable def eulerFactorConj (P : PolarizedSatakePair R n) : Polynomial R :
 
 @[scoped simp] theorem swap_eulerFactor (P : PolarizedSatakePair R n) :
     P.swap.eulerFactor = P.eulerFactorConj := rfl
+
 @[scoped simp] theorem swap_eulerFactorConj (P : PolarizedSatakePair R n) :
     P.swap.eulerFactorConj = P.eulerFactor := rfl
 

@@ -194,11 +194,15 @@ namespace WhittakerPosModule
 variable {K} {k : ℕ} {S : Finset ℕ} {lam : ℕ → K}
 
 noncomputable instance : Zero (WhittakerPosModule K k S lam) := ⟨⟨0⟩⟩
+
 noncomputable instance : Add (WhittakerPosModule K k S lam) := ⟨fun a b ↦ ⟨a.quot + b.quot⟩⟩
+
 noncomputable instance : Neg (WhittakerPosModule K k S lam) := ⟨fun a ↦ ⟨-a.quot⟩⟩
+
 noncomputable instance : Sub (WhittakerPosModule K k S lam) := ⟨fun a b ↦ ⟨a.quot - b.quot⟩⟩
 
 @[simp] theorem quot_zero : (0 : WhittakerPosModule K k S lam).quot = 0 := by rfl
+
 @[simp] theorem quot_add (a b : WhittakerPosModule K k S lam) :
     (a + b).quot = a.quot + b.quot := by rfl
 

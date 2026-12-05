@@ -48,6 +48,7 @@ section JensenUniqueness
 private lemma analyticOnNhd_univ_bargmannFock {α : ℝ} [Fact (0 < α)] (f : BargmannFockSpace α) :
     AnalyticOnNhd ℂ (f : ℂ → ℂ) univ :=
   f.differentiable.differentiableOn.analyticOnNhd isOpen_univ
+
 private lemma analyticOrderAt_ne_top_of_ne_zero {α : ℝ} [Fact (0 < α)] {f : BargmannFockSpace α}
     (hf : f ≠ 0) (z : ℂ) : analyticOrderAt (f : ℂ → ℂ) z ≠ ⊤ := by
   intro htop
@@ -55,6 +56,7 @@ private lemma analyticOrderAt_ne_top_of_ne_zero {α : ℝ} [Fact (0 < α)] {f : 
   have hzero := han.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_univ
     (mem_univ z) (analyticOrderAt_eq_top.mp htop)
   exact hf (RKHS.ext fun w ↦ by simpa using hzero (mem_univ w))
+
 private lemma one_le_divisor_closedBall_of_zero {α : ℝ} [Fact (0 < α)]
     {f : BargmannFockSpace α} (hf : f ≠ 0) {r : ℝ} {u : ℂ} (hu_zero : f u = 0)
     (hu_mem : u ∈ closedBall (0 : ℂ) r) :
@@ -174,6 +176,7 @@ theorem isCoboundedUnder_ge_ncard_closedBall_zero_of_subset_zeroSet {α : ℝ} [
     IsCoboundedUnder (· ≥ ·) Filter.atTop
       (fun r : ℝ ↦ (Set.ncard (Λ ∩ Metric.closedBall (0 : ℂ) r) : ℝ) / (Real.pi * r ^ 2)) :=
   (isBoundedUnder_le_ncard_closedBall_zero_of_subset_zeroSet hf hΛ).isCobounded_flip
+
 /-- Four-way `Filter.atTop` boundedness and coboundedness guard for `#(Λ ∩ closedBall 0 r) / (π r²)`
 when `Λ` lies in the zero set of a nonzero `f : BargmannFockSpace α`. -/
 theorem ncard_closedBall_zero_ratio_bounded_of_subset_zeroSet {α : ℝ} [Fact (0 < α)]
@@ -477,6 +480,7 @@ theorem lowerBeurlingDensity_le_div_pi_of_subset_zeroSet {α : ℝ} [Fact (0 < �
     lowerBeurlingDensity Λ ≤ α / Real.pi :=
   (lowerBeurlingDensity_le_liminf_closedBall_zero hB).2.2.2.2.trans
     (liminf_ncard_closedBall_zero_le_div_pi hf hΛ)
+
 /-- **Uniqueness sets above the critical density**: if `Λ ⊆ ℂ` has bounded closed-disk counts and
 `α / π < lowerBeurlingDensity Λ`, then any `f : BargmannFockSpace α` vanishing on `Λ` is zero. -/
 theorem eq_zero_of_div_pi_lt_lowerBeurlingDensity {α : ℝ} [Fact (0 < α)] {Λ : Set ℂ}
@@ -498,6 +502,7 @@ private lemma isSamplingSet_bargmannFock_iff {α : ℝ} [Fact (0 < α)] {Λ : Se
       fun x : Λ ↦ fockNormKernel α x := funext fun x ↦ normKerFun_bargmannFockSpace α x
   rw [RKHS.isSamplingSet_iff_isHilbertFrame (fun z _ ↦ scalarKer_bargmannFockSpace_ne_zero α z),
     hfun]
+
 private lemma norm_sq_sub_norm_sub_sq_le_starProjection {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (U : Submodule ℂ H) [U.HasOrthogonalProjection] {x u : H}
     (hu : u ∈ U) : ‖x‖ ^ 2 - ‖x - u‖ ^ 2 ≤ ‖U.starProjection x‖ ^ 2 := by
@@ -525,6 +530,7 @@ private lemma lp_sum_single_apply {ι : Type*} [DecidableEq ι] (F : Finset ι)
     by_cases hxa : x = a
     · subst hxa; simp [has]
     · simp [hxa]
+
 private lemma lp_norm_sub_sum_single_sq {ι : Type*} [DecidableEq ι] (F : Finset ι)
     (c : lp (fun _ : ι ↦ ℂ) 2) :
     ‖c - ∑ x ∈ F, lp.single 2 x (c x)‖ ^ 2 =
@@ -538,10 +544,12 @@ private lemma lp_norm_sub_sum_single_sq {ι : Type*} [DecidableEq ι] (F : Finse
     ((∑ y ∈ F, lp.single 2 y (c y) : lp (fun _ : ι ↦ ℂ) 2) : ι → ℂ) x from rfl,
     lp_sum_single_apply]
   split_ifs <;> simp
+
 private lemma finite_subtype_closedBall {Λ : Set ℂ} (hB : HasBoundedDiskCounts Λ) (z : ℂ)
     (r : ℝ) : {x : Λ | (x : ℂ) ∈ closedBall z r}.Finite :=
   ((hB.finite_inter_closedBall z r).preimage Subtype.val_injective.injOn).subset
     fun x hx ↦ ⟨x.2, hx⟩
+
 private lemma card_subtype_closedBall {Λ : Set ℂ} (hB : HasBoundedDiskCounts Λ) (z : ℂ) (r : ℝ) :
     (finite_subtype_closedBall hB z r).toFinset.card = (Λ ∩ closedBall z r).ncard := by
   classical
@@ -551,6 +559,7 @@ private lemma card_subtype_closedBall {Λ : Set ℂ} (hB : HasBoundedDiskCounts 
   congr 1; ext u
   simp only [F, Finset.mem_image, Finite.mem_toFinset, mem_ofPred_eq, mem_inter_iff]
   exact ⟨fun ⟨x, hx, hxu⟩ ↦ hxu ▸ ⟨x.2, hx⟩, fun ⟨huΛ, hur⟩ ↦ ⟨⟨u, huΛ⟩, hur, rfl⟩⟩
+
 private lemma tendsto_exp_neg_mul_sq_atTop {c : ℝ} (hc : 0 < c) :
     Tendsto (fun ρ : ℝ ↦ Real.exp (-c * ρ ^ 2)) atTop (𝓝 0) := by
   have h1 : Tendsto (fun ρ : ℝ ↦ c * ρ ^ 2) atTop atTop :=
@@ -558,10 +567,12 @@ private lemma tendsto_exp_neg_mul_sq_atTop {c : ℝ} (hc : 0 < c) :
   have h2 : Tendsto (fun ρ : ℝ ↦ -c * ρ ^ 2) atTop atBot := by
     simpa [Function.comp_def, neg_mul] using tendsto_neg_atTop_atBot.comp h1
   exact Real.tendsto_exp_atBot.comp h2
+
 private lemma volume_real_closedBall_complex {r : ℝ} (hr : 0 ≤ r) (z : ℂ) :
     volume.real (closedBall z r) = π * r ^ 2 := by
   rw [Measure.real_def, Complex.volume_closedBall, ENNReal.toReal_mul, ENNReal.toReal_pow,
     ENNReal.toReal_ofReal hr, ENNReal.coe_toReal, NNReal.coe_real_pi, mul_comm]
+
 private lemma integrable_exp_neg_mul_norm_sub_sq {α : ℝ} (hα : 0 < α) (x : ℂ) :
     Integrable (fun w : ℂ ↦ Real.exp (-α * ‖w - x‖ ^ 2)) volume := by
   have h1 := (integrable_gaussianPlanarMeasure_iff hα.le).mp
@@ -935,6 +946,7 @@ theorem beurlingDensity_eq_div_pi_of_sampling_and_interpolating {α : ℝ} [Fact
   have hmid := lowerBeurlingDensity_le_upperBeurlingDensity
     (hasBoundedDiskCounts_of_isSamplingSet_bargmannFock hs)
   exact ⟨le_antisymm (hmid.trans hupp) hlow, le_antisymm hupp (hlow.trans hmid)⟩
+
 /-- **Critical Beurling density of coherent-state Riesz bases**: if `(fockNormKernel α x)_{x ∈ Λ}`
 is an `(A, B)`-Riesz basis of `BargmannFockSpace α`, then
 `lowerBeurlingDensity Λ = α / π` and `upperBeurlingDensity Λ = α / π`. -/

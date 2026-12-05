@@ -1125,18 +1125,24 @@ namespace UnimodularParacontactAlgebra
 
 @[simp] private theorem coord_zero' {κ : ℝ} (i : Fin 3) :
     (0 : UnimodularParacontactAlgebra κ).coord i = 0 := rfl
+
 @[simp] private theorem coord_add' {κ : ℝ} (a b : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (a + b).coord i = a.coord i + b.coord i := rfl
+
 @[simp] private theorem coord_neg' {κ : ℝ} (a : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (-a).coord i = -a.coord i := rfl
+
 @[simp] private theorem coord_sub' {κ : ℝ} (a b : UnimodularParacontactAlgebra κ) (i : Fin 3) :
     (a - b).coord i = a.coord i - b.coord i := rfl
+
 @[simp] private theorem coord_smul' {κ : ℝ} (r : ℝ) (a : UnimodularParacontactAlgebra κ)
     (i : Fin 3) : (r • a).coord i = r * a.coord i := rfl
+
 @[simp] private theorem coord_lie' {κ : ℝ} (a b : UnimodularParacontactAlgebra κ) :
     ⁅a, b⁆.coord = ![κ * (a.coord 2 * b.coord 0 - a.coord 0 * b.coord 2),
       -κ * (a.coord 2 * b.coord 1 - a.coord 1 * b.coord 2),
       -2 * (a.coord 0 * b.coord 1 - a.coord 1 * b.coord 0)] := rfl
+
 @[simp] private theorem lie_real' {κ : ℝ} (a : UnimodularParacontactAlgebra κ) (r : ℝ) :
     ⁅a, r⁆ = 0 := rfl
 
@@ -1236,17 +1242,22 @@ def toPi (α : ℝ) : CurvedParaSasakianAlgebra α ≃ (Fin 3 → ℝ) where
   right_inv _ := rfl
 
 instance instAddCommGroup : AddCommGroup (CurvedParaSasakianAlgebra α) := (toPi α).addCommGroup
+
 instance instModule : Module ℝ (CurvedParaSasakianAlgebra α) :=
   AddEquiv.module ℝ ⟨toPi α, fun _ _ ↦ rfl⟩
 
 @[simp] private theorem coord_zero (i : Fin 3) :
     (0 : CurvedParaSasakianAlgebra α).coord i = 0 := rfl
+
 @[simp] private theorem coord_add (a b : CurvedParaSasakianAlgebra α) (i : Fin 3) :
     (a + b).coord i = a.coord i + b.coord i := rfl
+
 @[simp] private theorem coord_neg (a : CurvedParaSasakianAlgebra α) (i : Fin 3) :
     (-a).coord i = -a.coord i := rfl
+
 @[simp] private theorem coord_sub (a b : CurvedParaSasakianAlgebra α) (i : Fin 3) :
     (a - b).coord i = a.coord i - b.coord i := rfl
+
 @[simp] private theorem coord_smul (r : ℝ) (a : CurvedParaSasakianAlgebra α) (i : Fin 3) :
     (r • a).coord i = r * a.coord i := rfl
 

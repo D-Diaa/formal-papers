@@ -57,8 +57,10 @@ theorem isCorrelativeSparsityDecompOn_def (V : Set σ) (T : SimpleGraph ι) (I :
 
 theorem IsCorrelativeSparsityDecompOn.isTree {V : Set σ} {T : SimpleGraph ι} {I : ι → Finset σ}
     (h : IsCorrelativeSparsityDecompOn V T I) : T.IsTree := h.1
+
 theorem IsCorrelativeSparsityDecompOn.iUnion_eq {V : Set σ} {T : SimpleGraph ι} {I : ι → Finset σ}
     (h : IsCorrelativeSparsityDecompOn V T I) : (⋃ a : ι, (I a : Set σ)) = V := h.2.1
+
 theorem IsCorrelativeSparsityDecompOn.preconnected {V : Set σ} {T : SimpleGraph ι}
     {I : ι → Finset σ} (h : IsCorrelativeSparsityDecompOn V T I) (v : σ) :
     (T.induce {a : ι | v ∈ I a}).Preconnected := h.2.2 v
@@ -79,6 +81,7 @@ theorem isCorrelativeSparsityDecomp_def (T : SimpleGraph ι) (I : ι → Finset 
 
 theorem isCorrelativeSparsityDecomp_iff_on {T : SimpleGraph ι} {I : ι → Finset σ} :
     IsCorrelativeSparsityDecomp T I ↔ IsCorrelativeSparsityDecompOn Set.univ T I := Iff.rfl
+
 theorem IsCorrelativeSparsityDecomp.on_univ {T : SimpleGraph ι} {I : ι → Finset σ}
     (h : IsCorrelativeSparsityDecomp T I) : IsCorrelativeSparsityDecompOn Set.univ T I := h
 
@@ -88,13 +91,16 @@ noncomputable def cliqueLift (I : ι → Finset σ) (a : ι) :
 
 theorem cliqueLift_def (I : ι → Finset σ) (a : ι) :
     cliqueLift I a = MvPolynomial.rename Subtype.val := rfl
+
 theorem cliqueLift_injective (I : ι → Finset σ) (a : ι) :
     Function.Injective (cliqueLift I a) := MvPolynomial.rename_injective _ Subtype.val_injective
 
 theorem cliqueLift_C (I : ι → Finset σ) (a : ι) (r : ℝ) :
     cliqueLift I a (C r) = C r := by simp [cliqueLift_def]
+
 @[simp] theorem cliqueLift_X (I : ι → Finset σ) (a : ι) (v : I a) :
     cliqueLift I a (X v) = X v.1 := by simp [cliqueLift_def]
+
 @[simp, grind =] theorem eval_cliqueLift (I : ι → Finset σ) (a : ι)
     (p : MvPolynomial (I a) ℝ) (x : σ → ℝ) :
     eval x (cliqueLift I a p) = eval (fun v : I a ↦ x v.1) p := by
@@ -105,6 +111,7 @@ theorem vars_cliqueLift_subset (I : ι → Finset σ) (a : ι) (p : MvPolynomial
     ((cliqueLift I a p).vars : Set σ) ⊆ (I a : Set σ) := by
   rw [MvPolynomial.coe_vars_subset_iff]
   exact ⟨p, rfl⟩
+
 theorem totalDegree_cliqueLift_le (I : ι → Finset σ) (a : ι) (p : MvPolynomial (I a) ℝ) :
     (cliqueLift I a p).totalDegree ≤ p.totalDegree :=
   MvPolynomial.totalDegree_rename_le Subtype.val p
@@ -128,6 +135,7 @@ def IsCliqueArchimedean {I : ι → Finset σ} {J : ι → Type*}
 theorem isCliqueArchimedean_def {I : ι → Finset σ} {J : ι → Type*}
     (g : ∀ a : ι, J a → MvPolynomial (I a) ℝ) : IsCliqueArchimedean g = ∀ a : ι,
       (AddSubmonoid.quadraticModuleClosure (Set.range (g a))).IsArchimedeanQuadraticModule := rfl
+
 @[simp, grind =] theorem isCliqueArchimedean_iff {I : ι → Finset σ} {J : ι → Type*}
     {g : ∀ a : ι, J a → MvPolynomial (I a) ℝ} : IsCliqueArchimedean g ↔ ∀ a : ι,
       (AddSubmonoid.quadraticModuleClosure (Set.range (g a))).IsArchimedeanQuadraticModule :=
@@ -141,6 +149,7 @@ def sparseFeasible (I : ι → Finset σ) {J : ι → Type*}
 theorem sparseFeasible_def (I : ι → Finset σ) {J : ι → Type*}
     (g : ∀ a : ι, J a → MvPolynomial (I a) ℝ) :
     sparseFeasible I g = {x : σ → ℝ | ∀ a j, 0 ≤ eval (fun v : I a ↦ x v.1) (g a j)} := rfl
+
 @[simp, grind =] theorem mem_sparseFeasible_iff {I : ι → Finset σ} {J : ι → Type*}
     {g : ∀ a : ι, J a → MvPolynomial (I a) ℝ} {x : σ → ℝ} :
     x ∈ sparseFeasible I g ↔ ∀ a j, 0 ≤ eval (fun v : I a ↦ x v.1) (g a j) := Iff.rfl
@@ -678,10 +687,12 @@ theorem mem_quadraticModuleClosure_union_neg_iff {σ J H : Type*}
 def sparseEqFeasible {σ ι : Type*} (I : ι → Finset σ) {J H : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ) : Set (σ → ℝ) :=
   {x : σ → ℝ | x ∈ sparseFeasible I g ∧ ∀ a e, eval (fun v : I a ↦ x v.1) (h a e) = 0}
+
 theorem sparseEqFeasible_def {σ ι : Type*} (I : ι → Finset σ) {J H : ι → Type*}
     (g : ∀ a, J a → MvPolynomial (I a) ℝ) (h : ∀ a, H a → MvPolynomial (I a) ℝ) :
     sparseEqFeasible I g h = {x : σ → ℝ | x ∈ sparseFeasible I g ∧
       ∀ a e, eval (fun v : I a ↦ x v.1) (h a e) = 0} := rfl
+
 @[simp, grind =] theorem mem_sparseEqFeasible_iff {σ ι : Type*} {I : ι → Finset σ} {J H : ι → Type*}
     {g : ∀ a, J a → MvPolynomial (I a) ℝ} {h : ∀ a, H a → MvPolynomial (I a) ℝ} {x : σ → ℝ} :
     x ∈ sparseEqFeasible I g h ↔
@@ -760,11 +771,13 @@ section Witnesses
 
 /-- Standard 2-clique path decomposition `{0, 1}, {1, 2}` on `Fin 3`. -/
 def boxCliques23 : Fin 2 → Finset (Fin 3) := ![{0, 1}, {1, 2}]
+
 theorem boxCliques23_def : boxCliques23 = ![{0, 1}, {1, 2}] := rfl
 
 /-- Coordinate unit-interval constraints `1 - X_v^2` on `boxCliques23` cutting out `[-1, 1]^3`. -/
 noncomputable def boxCliqueConstraints23 (a : Fin 2) :
     boxCliques23 a → MvPolynomial (boxCliques23 a) ℝ := fun v ↦ 1 - X v ^ 2
+
 theorem boxCliqueConstraints23_def (a : Fin 2) :
     boxCliqueConstraints23 a = fun v : boxCliques23 a ↦ 1 - X v ^ 2 := rfl
 

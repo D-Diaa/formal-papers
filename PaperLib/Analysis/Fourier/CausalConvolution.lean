@@ -126,23 +126,29 @@ variable [Semiring 𝕜] [TopologicalSpace E] [AddCommMonoid E] [Module 𝕜 E]
 sequence `u : ℕ → E`: `(causalCLMConv K u) n = ∑ j ∈ Finset.range (n + 1), K j (u (n - j))`. -/
 def causalCLMConv (K : ℕ → E →L[𝕜] F) (u : ℕ → E) (n : ℕ) : F :=
   ∑ j ∈ Finset.range (n + 1), K j (u (n - j))
+
 /-- Definitional formula for `causalCLMConv K u n`. -/
 theorem causalCLMConv_def (K : ℕ → E →L[𝕜] F) (u : ℕ → E) (n : ℕ) :
     causalCLMConv K u n = ∑ j ∈ Finset.range (n + 1), K j (u (n - j)) := (rfl)
+
 /-- At `n = 0`, `causalCLMConv K u 0 = K 0 (u 0)`. -/
 @[simp, grind =] theorem causalCLMConv_zero_apply (K : ℕ → E →L[𝕜] F) (u : ℕ → E) :
     causalCLMConv K u 0 = K 0 (u 0) := by simp [causalCLMConv_def]
+
 /-- `causalCLMConv` with the zero operator kernel vanishes identically. -/
 @[simp] theorem causalCLMConv_zero_left (u : ℕ → E) :
     causalCLMConv (0 : ℕ → E →L[𝕜] F) u = 0 := by ext n; simp [causalCLMConv_def]
+
 /-- `causalCLMConv` applied to the zero sequence vanishes identically. -/
 @[simp] theorem causalCLMConv_zero_right (K : ℕ → E →L[𝕜] F) :
     causalCLMConv K (0 : ℕ → E) = 0 := by ext n; simp [causalCLMConv_def]
+
 /-- `causalCLMConv` is additive in the operator-sequence kernel `K` when `F` has continuous
 addition. -/
 theorem causalCLMConv_add_left [ContinuousAdd F] (K₁ K₂ : ℕ → E →L[𝕜] F) (u : ℕ → E) :
     causalCLMConv (K₁ + K₂) u = causalCLMConv K₁ u + causalCLMConv K₂ u := by
   ext n; simp [causalCLMConv_def, Finset.sum_add_distrib]
+
 /-- `causalCLMConv` is additive in the input sequence `u`. -/
 theorem causalCLMConv_add_right (K : ℕ → E →L[𝕜] F) (u₁ u₂ : ℕ → E) :
     causalCLMConv K (u₁ + u₂) = causalCLMConv K u₁ + causalCLMConv K u₂ := by
@@ -157,6 +163,7 @@ variable [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E] [NormedSpace 
 theorem norm_causalCLMConv_le_sum (K : ℕ → E →L[𝕜] F) (u : ℕ → E) (n : ℕ) :
     ‖causalCLMConv K u n‖ ≤ ∑ j ∈ Finset.range (n + 1), ‖K j‖ * ‖u (n - j)‖ :=
   (norm_sum_le _ _).trans <| Finset.sum_le_sum fun j _ ↦ (K j).le_opNorm (u (n - j))
+
 /-- If `∑' k, ‖K k‖ < ∞` and `‖u j‖ ≤ B` for all `j ≤ n`, then
 `‖causalCLMConv K u n‖ ≤ (∑' k, ‖K k‖) * B`. -/
 theorem norm_causalCLMConv_le_of_le {K : ℕ → E →L[𝕜] F} (hK : Summable fun k : ℕ ↦ ‖K k‖)
@@ -172,6 +179,7 @@ theorem norm_causalCLMConv_le_of_le {K : ℕ → E →L[𝕜] F} (hK : Summable 
     _ = (∑ j ∈ Finset.range (n + 1), ‖K j‖) * B := (Finset.sum_mul _ _ B).symm
     _ ≤ (∑' k : ℕ, ‖K k‖) * B :=
         mul_le_mul_of_nonneg_right (hK.sum_le_tsum _ fun _ _ ↦ norm_nonneg _) hB0
+
 /-- Uniform causal $\ell^1$--$\ell^\infty$ bound: if `∑' k, ‖K k‖ < ∞`, then
 `‖causalCLMConv K u n‖ ≤ (∑' k : ℕ, ‖K k‖) * max_{j ≤ n} ‖u j‖`. -/
 theorem norm_causalCLMConv_le {K : ℕ → E →L[𝕜] F} (hK : Summable fun k : ℕ ↦ ‖K k‖)
@@ -180,6 +188,7 @@ theorem norm_causalCLMConv_le {K : ℕ → E →L[𝕜] F} (hK : Summable fun k 
       (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one (fun j ↦ ‖u j‖) :=
   norm_causalCLMConv_le_of_le hK fun j hj ↦
     Finset.le_sup' (fun i ↦ ‖u i‖) (b := j) (Finset.mem_range.2 (Nat.lt_succ_of_le hj))
+
 /-- **Causal $\ell^1 * c_0 \subseteq c_0$ decay for operator sequences.** If
 `∑' k, ‖K k‖ < ∞` and `u n → 0` as `n → ∞`, then `causalCLMConv K u n → 0` as `n → ∞`. -/
 theorem tendsto_causalCLMConv_zero {K : ℕ → E →L[𝕜] F} (hK : Summable fun k : ℕ ↦ ‖K k‖)
@@ -260,9 +269,11 @@ variable [AddCommMonoid E] [SMul 𝕜 E]
 `(causalSMulConv a u) n = ∑ j ∈ Finset.range (n + 1), a j • u (n - j)`. -/
 def causalSMulConv (a : ℕ → 𝕜) (u : ℕ → E) (n : ℕ) : E :=
   ∑ j ∈ Finset.range (n + 1), a j • u (n - j)
+
 /-- Definitional formula for `causalSMulConv a u n`. -/
 theorem causalSMulConv_def (a : ℕ → 𝕜) (u : ℕ → E) (n : ℕ) :
     causalSMulConv a u n = ∑ j ∈ Finset.range (n + 1), a j • u (n - j) := (rfl)
+
 /-- At `n = 0`, `causalSMulConv a u 0 = a 0 • u 0`. -/
 @[simp, grind =] theorem causalSMulConv_zero_apply (a : ℕ → 𝕜) (u : ℕ → E) :
     causalSMulConv a u 0 = a 0 • u 0 := by simp [causalSMulConv_def]
@@ -274,13 +285,16 @@ variable [Semiring 𝕜] [AddCommMonoid E] [Module 𝕜 E]
 /-- `causalSMulConv` with the zero scalar kernel vanishes identically. -/
 @[simp] theorem causalSMulConv_zero_left (u : ℕ → E) :
     causalSMulConv (0 : ℕ → 𝕜) u = 0 := by ext n; simp [causalSMulConv_def]
+
 /-- `causalSMulConv` applied to the zero vector sequence vanishes identically. -/
 @[simp] theorem causalSMulConv_zero_right (a : ℕ → 𝕜) :
     causalSMulConv a (0 : ℕ → E) = 0 := by ext n; simp [causalSMulConv_def]
+
 /-- `causalSMulConv` is additive in the scalar kernel `a`. -/
 theorem causalSMulConv_add_left (a₁ a₂ : ℕ → 𝕜) (u : ℕ → E) :
     causalSMulConv (a₁ + a₂) u = causalSMulConv a₁ u + causalSMulConv a₂ u := by
   ext n; simp [causalSMulConv_def, add_smul, Finset.sum_add_distrib]
+
 /-- `causalSMulConv` is additive in the vector sequence `u`. -/
 theorem causalSMulConv_add_right (a : ℕ → 𝕜) (u₁ u₂ : ℕ → E) :
     causalSMulConv a (u₁ + u₂) = causalSMulConv a u₁ + causalSMulConv a u₂ := by
@@ -295,10 +309,12 @@ operators `j ↦ ContinuousLinearMap.lsmul 𝕜 𝕜 (a j)`. -/
 theorem causalSMulConv_eq_causalCLMConv (a : ℕ → 𝕜) (u : ℕ → E) :
     causalSMulConv a u =
       causalCLMConv (fun j ↦ (ContinuousLinearMap.lsmul 𝕜 𝕜 (a j) : E →L[𝕜] E)) u := (rfl)
+
 /-- Pointwise finite triangle bound on `causalSMulConv a u n`. -/
 theorem norm_causalSMulConv_le_sum (a : ℕ → 𝕜) (u : ℕ → E) (n : ℕ) :
     ‖causalSMulConv a u n‖ ≤ ∑ j ∈ Finset.range (n + 1), ‖a j‖ * ‖u (n - j)‖ :=
   (norm_sum_le _ _).trans <| Finset.sum_le_sum fun j _ ↦ (norm_smul (a j) (u (n - j))).le
+
 /-- If `∑' k, ‖a k‖ < ∞` and `‖u j‖ ≤ B` for all `j ≤ n`, then
 `‖causalSMulConv a u n‖ ≤ (∑' k, ‖a k‖) * B`. -/
 theorem norm_causalSMulConv_le_of_le {a : ℕ → 𝕜} (ha : Summable fun k : ℕ ↦ ‖a k‖)
@@ -314,6 +330,7 @@ theorem norm_causalSMulConv_le_of_le {a : ℕ → 𝕜} (ha : Summable fun k : �
     _ = (∑ j ∈ Finset.range (n + 1), ‖a j‖) * B := (Finset.sum_mul _ _ B).symm
     _ ≤ (∑' k : ℕ, ‖a k‖) * B :=
         mul_le_mul_of_nonneg_right (ha.sum_le_tsum _ fun _ _ ↦ norm_nonneg _) hB0
+
 /-- Uniform scalar causal $\ell^1$--$\ell^\infty$ bound: if `∑' k, ‖a k‖ < ∞`, then
 `‖causalSMulConv a u n‖ ≤ (∑' k : ℕ, ‖a k‖) * max_{j ≤ n} ‖u j‖`. -/
 theorem norm_causalSMulConv_le {a : ℕ → 𝕜} (ha : Summable fun k : ℕ ↦ ‖a k‖)

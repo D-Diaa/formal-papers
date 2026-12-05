@@ -828,6 +828,7 @@ theorem boolEmbed_injective (e : ExternalJoin B C) : Function.Injective (boolEmb
   fun _ _ h ↦ (mk_eq_mk_iff.mp h).1
 
 lemma boolEmbed_bot (e : ExternalJoin B C) : boolEmbed e ⊥ = 0 := rfl
+
 @[simp, grind =] lemma boolEmbed_top (e : ExternalJoin B C) : boolEmbed e ⊤ = 1 := rfl
 
 @[simp, grind =] lemma boolEmbed_inf (e : ExternalJoin B C) (b₁ b₂ : B) :

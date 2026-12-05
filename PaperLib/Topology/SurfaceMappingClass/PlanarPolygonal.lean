@@ -229,48 +229,64 @@ namespace PolygonalPath
 
 /-- The number of segments of a polygonal path. -/
 abbrev numSegments (P : PolygonalPath) : ℕ := P.pts.length - 1
+
 /-- Every polygonal path has at least one segment. -/
 theorem numSegments_pos (P : PolygonalPath) : 0 < P.numSegments := by
   have := P.two_le_length; dsimp only [numSegments]; omega
+
 /-- The starting vertex of a polygonal path. -/
 abbrev start (P : PolygonalPath) : ℂ := P.pts[0]'(by have := P.two_le_length; omega)
+
 /-- The ending vertex of a polygonal path. -/
 abbrev finish (P : PolygonalPath) : ℂ :=
   P.pts[P.pts.length - 1]'(by have := P.two_le_length; omega)
+
 /-- Every segment index `i : Fin P.numSegments` satisfies `i.1 + 1 < P.pts.length`. -/
 theorem lt_pts_length_succ (P : PolygonalPath) (i : Fin P.numSegments) :
     i.1 + 1 < P.pts.length := by
   have := i.2; dsimp only [numSegments] at this; omega
+
 /-- The `i`-th closed segment of a polygonal path. -/
 noncomputable def seg (P : PolygonalPath) (i : Fin P.numSegments) : Set ℂ :=
   segment ℝ (P.pts[i.1]'(Nat.lt_of_succ_lt (P.lt_pts_length_succ i)))
     (P.pts[i.1 + 1]'(P.lt_pts_length_succ i))
+
 /-- Unfolding lemma for `PolygonalPath.seg`. -/
 theorem seg_def (P : PolygonalPath) (i : Fin P.numSegments) :
     P.seg i = segment ℝ (P.pts[i.1]'(Nat.lt_of_succ_lt (P.lt_pts_length_succ i)))
       (P.pts[i.1 + 1]'(P.lt_pts_length_succ i)) := by rfl
+
 /-- The geometric trace of a polygonal path: the union of its closed segments. -/
 noncomputable def trace (P : PolygonalPath) : Set ℂ := ⋃ i : Fin P.numSegments, P.seg i
+
 /-- Unfolding lemma for `PolygonalPath.trace`. -/
 theorem trace_def (P : PolygonalPath) : P.trace = ⋃ i : Fin P.numSegments, P.seg i := by rfl
+
 /-- The two-vertex polygonal path consisting of a single segment `[a, b]`. -/
 abbrev ofPair (a b : ℂ) : PolygonalPath := ⟨[a, b], le_rfl⟩
+
 @[simp] theorem start_ofPair (a b : ℂ) : (ofPair a b).start = a := rfl
+
 @[simp] theorem finish_ofPair (a b : ℂ) : (ofPair a b).finish = b := rfl
+
 @[simp] theorem trace_ofPair (a b : ℂ) : (ofPair a b).trace = segment ℝ a b := by
   ext z; simp only [trace_def, mem_iUnion, seg_def]
   exact ⟨by rintro ⟨⟨i, hi⟩, hz⟩; simp only [numSegments, List.length_cons, List.length_nil] at hi
             have hi0 : i = 0 := by omega
             subst hi0; exact hz,
     fun hz ↦ ⟨⟨0, by simp [numSegments]⟩, hz⟩⟩
+
 /-- Prepending a vertex `a` to a polygonal path `P`. -/
 abbrev cons (a : ℂ) (P : PolygonalPath) : PolygonalPath :=
   ⟨a :: P.pts, by have := P.two_le_length; simp; omega⟩
+
 @[simp] theorem start_cons (a : ℂ) (P : PolygonalPath) : (P.cons a).start = a := rfl
+
 @[simp] theorem finish_cons (a : ℂ) (P : PolygonalPath) : (P.cons a).finish = P.finish := by
   have hlen := P.two_le_length
   have hidx : P.pts.length + 1 - 1 = (P.pts.length - 1) + 1 := by omega
   simp [finish, hidx]
+
 @[simp] theorem trace_cons (a : ℂ) (P : PolygonalPath) :
     (P.cons a).trace = segment ℝ a P.start ∪ P.trace := by
   ext z; simp only [trace_def, mem_union, mem_iUnion, seg_def]

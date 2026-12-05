@@ -66,14 +66,20 @@ open scoped ENNReal NNReal Topology Real BigOperators Polynomial InnerProductSpa
 namespace ProbabilityTheory
 
 private lemma q_pos {q : ℕ} (hq : 2 ≤ q) : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
+
 private lemma one_lt_q {q : ℕ} (hq : 2 ≤ q) : (1 : ℝ) < q := by exact_mod_cast (by omega : 1 < q)
+
 private lemma log_q_pos {q : ℕ} (hq : 2 ≤ q) : 0 < Real.log q := Real.log_pos (one_lt_q hq)
+
 private lemma q_rpow_neg_nat {q : ℕ} (hq : 2 ≤ q) (k : ℕ) :
     (q : ℝ) ^ (-(k : ℝ)) = ((q : ℝ)⁻¹) ^ k := by
   rw [Real.rpow_neg (q_pos hq).le, Real.rpow_natCast, inv_pow]
+
 private abbrev eI (α : ℝ) : ℂ := Complex.exp ((α : ℂ) * Complex.I)
+
 private lemma eI_add (α β : ℝ) : eI α * eI β = eI (α + β) := by
   simp only [eI, ← Complex.exp_add]; congr 1; push_cast; ring
+
 private lemma eI_conj (α : ℝ) : starRingEnd ℂ (eI α) = eI (-α) := by
   simp only [eI, ← Complex.exp_conj, map_mul, Complex.conj_ofReal, Complex.conj_I]
   congr 1; push_cast; ring

@@ -459,15 +459,20 @@ theorem map_transition (x : InverseLimitMod π) {m m' : ℕ} (h : m ≤ m') : π
   x.2 h
 
 instance instZero : Zero (InverseLimitMod π) := ⟨⟨0, fun _ _ h ↦ map_zero (π h)⟩⟩
+
 instance instAdd : Add (InverseLimitMod π) :=
   ⟨fun x y ↦ ⟨x.1 + y.1, fun _ _ h ↦ by simp [x.2 h, y.2 h]⟩⟩
+
 instance instSMul : SMul S (InverseLimitMod π) :=
   ⟨fun c x ↦ ⟨c • x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instSMulNat : SMul ℕ (InverseLimitMod π) :=
   ⟨fun n x ↦ ⟨n • x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
 
 @[simp] theorem zero_apply (m : ℕ) : (0 : InverseLimitMod π) m = 0 := rfl
+
 @[simp] theorem add_apply (x y : InverseLimitMod π) (m : ℕ) : (x + y) m = x m + y m := rfl
+
 @[simp] theorem smul_apply (s : S) (x : InverseLimitMod π) (m : ℕ) : (s • x) m = s • x m := rfl
 
 instance instAddCommMonoid : AddCommMonoid (InverseLimitMod π) :=
@@ -488,12 +493,15 @@ variable {R₀ : Type*} [Ring R₀] {M : ℕ → Type*} [∀ m, AddCommGroup (M 
 variable {π : ∀ ⦃m m' : ℕ⦄, m ≤ m' → M m' →ₗ[R₀] M m}
 
 instance instNeg : Neg (InverseLimitMod π) := ⟨fun x ↦ ⟨-x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instSub : Sub (InverseLimitMod π) :=
   ⟨fun x y ↦ ⟨x.1 - y.1, fun _ _ h ↦ by simp [x.2 h, y.2 h]⟩⟩
+
 instance instSMulInt : SMul ℤ (InverseLimitMod π) :=
   ⟨fun z x ↦ ⟨z • x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
 
 @[simp] theorem neg_apply (x : InverseLimitMod π) (m : ℕ) : (-x) m = -x m := rfl
+
 @[simp] theorem sub_apply (x y : InverseLimitMod π) (m : ℕ) : (x - y) m = x m - y m := rfl
 
 instance instAddCommGroup : AddCommGroup (InverseLimitMod π) :=
@@ -753,26 +761,39 @@ theorem map_transition (r : InverseLimitRing ρ) {m m' : ℕ} (h : m ≤ m') : �
   r.2 h
 
 instance instZero : Zero (InverseLimitRing ρ) := ⟨⟨0, fun _ _ h ↦ map_zero (ρ h)⟩⟩
+
 instance instOne : One (InverseLimitRing ρ) := ⟨⟨1, fun _ _ h ↦ map_one (ρ h)⟩⟩
+
 instance instAdd : Add (InverseLimitRing ρ) :=
   ⟨fun x y ↦ ⟨x.1 + y.1, fun _ _ h ↦ by simp [x.2 h, y.2 h]⟩⟩
+
 instance instMul : Mul (InverseLimitRing ρ) :=
   ⟨fun x y ↦ ⟨x.1 * y.1, fun _ _ h ↦ by simp [x.2 h, y.2 h]⟩⟩
+
 instance instNeg : Neg (InverseLimitRing ρ) := ⟨fun x ↦ ⟨-x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instSub : Sub (InverseLimitRing ρ) :=
   ⟨fun x y ↦ ⟨x.1 - y.1, fun _ _ h ↦ by simp [x.2 h, y.2 h]⟩⟩
+
 instance instSMulNat : SMul ℕ (InverseLimitRing ρ) :=
   ⟨fun n x ↦ ⟨n • x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instSMulInt : SMul ℤ (InverseLimitRing ρ) :=
   ⟨fun z x ↦ ⟨z • x.1, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instPowNat : Pow (InverseLimitRing ρ) ℕ :=
   ⟨fun x n ↦ ⟨x.1 ^ n, fun _ _ h ↦ by simp [x.2 h]⟩⟩
+
 instance instNatCast : NatCast (InverseLimitRing ρ) := ⟨fun n ↦ ⟨n, fun _ _ _ ↦ by simp⟩⟩
+
 instance instIntCast : IntCast (InverseLimitRing ρ) := ⟨fun z ↦ ⟨z, fun _ _ _ ↦ by simp⟩⟩
 
 @[simp] theorem zero_apply (m : ℕ) : (0 : InverseLimitRing ρ) m = 0 := rfl
+
 @[simp] theorem one_apply (m : ℕ) : (1 : InverseLimitRing ρ) m = 1 := rfl
+
 @[simp] theorem add_apply (r₁ r₂ : InverseLimitRing ρ) (m : ℕ) : (r₁ + r₂) m = r₁ m + r₂ m := rfl
+
 @[simp] theorem mul_apply (r₁ r₂ : InverseLimitRing ρ) (m : ℕ) : (r₁ * r₂) m = r₁ m * r₂ m := rfl
 
 instance instRing : Ring (InverseLimitRing ρ) :=

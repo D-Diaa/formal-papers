@@ -134,8 +134,10 @@ def depth : {h : ℕ} → PerfectBinaryTreeVertex h → ℕ
   | _, .right u => u.depth + 1
 
 @[simp] theorem depth_root {h : ℕ} : (.root : PerfectBinaryTreeVertex h).depth = 0 := rfl
+
 @[simp] theorem depth_left {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.left u).depth = u.depth + 1 := rfl
+
 @[simp] theorem depth_right {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.right u).depth = u.depth + 1 := rfl
 
@@ -168,8 +170,10 @@ def branchSide : {h : ℕ} → PerfectBinaryTreeVertex (h + 1) → ℤ
 
 @[simp] theorem branchSide_root {h : ℕ} :
     (.root : PerfectBinaryTreeVertex (h + 1)).branchSide = 0 := rfl
+
 @[simp] theorem branchSide_left {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.left u).branchSide = -1 := rfl
+
 @[simp] theorem branchSide_right {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.right u).branchSide = 1 := rfl
 
@@ -181,8 +185,10 @@ def parent : {h : ℕ} → PerfectBinaryTreeVertex h → PerfectBinaryTreeVertex
 
 @[simp] theorem parent_root {h : ℕ} :
     (.root : PerfectBinaryTreeVertex h).parent = .root := rfl
+
 @[simp] theorem parent_left_root {h : ℕ} :
     (PerfectBinaryTreeVertex.left (.root : PerfectBinaryTreeVertex h)).parent = .root := rfl
+
 @[simp] theorem parent_right_root {h : ℕ} :
     (PerfectBinaryTreeVertex.right (.root : PerfectBinaryTreeVertex h)).parent = .root := rfl
 
@@ -226,8 +232,11 @@ def rightmostLeaf : (h : ℕ) → PerfectBinaryTreeVertex h
   | h + 1 => .right (rightmostLeaf h)
 
 @[simp] theorem leftmostLeaf_zero : leftmostLeaf 0 = .root := rfl
+
 @[simp] theorem leftmostLeaf_succ (h : ℕ) : leftmostLeaf (h + 1) = .left (leftmostLeaf h) := rfl
+
 @[simp] theorem rightmostLeaf_zero : rightmostLeaf 0 = .root := rfl
+
 @[simp] theorem rightmostLeaf_succ (h : ℕ) : rightmostLeaf (h + 1) = .right (rightmostLeaf h) := rfl
 
 /-- The leftmost leaf of $BT_h$ lies at depth $h$. -/
@@ -259,14 +268,19 @@ def treeDist : {h : ℕ} → PerfectBinaryTreeVertex h → PerfectBinaryTreeVert
 
 @[simp] theorem treeDist_root_left {h : ℕ} (v : PerfectBinaryTreeVertex h) :
     (.root : PerfectBinaryTreeVertex h).treeDist v = v.depth := by cases v <;> rfl
+
 @[simp] theorem treeDist_root_right {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     u.treeDist .root = u.depth := by cases u <;> rfl
+
 @[simp] theorem treeDist_left_left {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.left u).treeDist (.left v) = u.treeDist v := rfl
+
 @[simp] theorem treeDist_right_right {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.right u).treeDist (.right v) = u.treeDist v := rfl
+
 @[simp] theorem treeDist_left_right {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.left u).treeDist (.right v) = u.depth + v.depth + 2 := rfl
+
 @[simp] theorem treeDist_right_left {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (PerfectBinaryTreeVertex.right u).treeDist (.left v) = u.depth + v.depth + 2 := rfl
 
@@ -394,21 +408,28 @@ instance instDecidableRelPerfectBinaryTreeAdj :
   | _ + 1, .right _, .left _ => isFalse id
 
 @[simp] theorem perfectBinaryTree_zero : perfectBinaryTree 0 = ⊥ := rfl
+
 @[simp] theorem perfectBinaryTree_adj_root_iff {h : ℕ} {v : PerfectBinaryTreeVertex (h + 1)} :
     (perfectBinaryTree (h + 1)).Adj .root v ↔ v = .left .root ∨ v = .right .root := by
   cases v <;> simp [perfectBinaryTree]
+
 @[simp] theorem perfectBinaryTree_adj_left_root {h : ℕ} {u : PerfectBinaryTreeVertex h} :
     (perfectBinaryTree (h + 1)).Adj (.left u) .root ↔ u = .root := Iff.rfl
+
 @[simp] theorem perfectBinaryTree_adj_right_root {h : ℕ} {u : PerfectBinaryTreeVertex h} :
     (perfectBinaryTree (h + 1)).Adj (.right u) .root ↔ u = .root := Iff.rfl
+
 @[simp] theorem perfectBinaryTree_adj_left_left {h : ℕ} {u v : PerfectBinaryTreeVertex h} :
     (perfectBinaryTree (h + 1)).Adj (.left u) (.left v) ↔ (perfectBinaryTree h).Adj u v :=
   Iff.rfl
+
 @[simp] theorem perfectBinaryTree_adj_right_right {h : ℕ} {u v : PerfectBinaryTreeVertex h} :
     (perfectBinaryTree (h + 1)).Adj (.right u) (.right v) ↔ (perfectBinaryTree h).Adj u v :=
   Iff.rfl
+
 @[simp] theorem not_perfectBinaryTree_adj_left_right {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     ¬ (perfectBinaryTree (h + 1)).Adj (.left u) (.right v) := id
+
 @[simp] theorem not_perfectBinaryTree_adj_right_left {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     ¬ (perfectBinaryTree (h + 1)).Adj (.right u) (.left v) := id
 
@@ -480,10 +501,13 @@ def swapBranchesIso (h : ℕ) :
   map_rel_iff' := by intro u v; cases u <;> cases v <;> simp
 
 @[simp] theorem swapBranchesIso_root (h : ℕ) : swapBranchesIso h .root = .root := rfl
+
 @[simp] theorem swapBranchesIso_left (h : ℕ) (u : PerfectBinaryTreeVertex h) :
     swapBranchesIso h (.left u) = .right u := rfl
+
 @[simp] theorem swapBranchesIso_right (h : ℕ) (u : PerfectBinaryTreeVertex h) :
     swapBranchesIso h (.right u) = .left u := rfl
+
 @[simp] theorem swapBranchesIso_symm (h : ℕ) :
     (swapBranchesIso h).symm = swapBranchesIso h := rfl
 
@@ -506,14 +530,19 @@ def perfectBinaryTreeOneIsoPathGraph : perfectBinaryTree 1 ≃g pathGraph 3 wher
 
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_left_root :
     perfectBinaryTreeOneIsoPathGraph (.left .root) = 0 := rfl
+
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_root :
     perfectBinaryTreeOneIsoPathGraph .root = 1 := rfl
+
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_right_root :
     perfectBinaryTreeOneIsoPathGraph (.right .root) = 2 := rfl
+
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_symm_zero :
     perfectBinaryTreeOneIsoPathGraph.symm 0 = .left .root := rfl
+
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_symm_one :
     perfectBinaryTreeOneIsoPathGraph.symm 1 = .root := rfl
+
 @[simp] theorem perfectBinaryTreeOneIsoPathGraph_symm_two :
     perfectBinaryTreeOneIsoPathGraph.symm 2 = .right .root := rfl
 
@@ -649,21 +678,27 @@ theorem dist_perfectBinaryTree {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
 @[simp] theorem dist_perfectBinaryTree_root {h : ℕ} (v : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree h).dist .root v = v.depth := by
   rw [dist_perfectBinaryTree, PerfectBinaryTreeVertex.treeDist_root_left]
+
 @[simp] theorem dist_perfectBinaryTree_root_right {h : ℕ} (u : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree h).dist u .root = u.depth := by
   rw [dist_perfectBinaryTree, PerfectBinaryTreeVertex.treeDist_root_right]
+
 @[simp] theorem dist_perfectBinaryTree_left_left {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree (h + 1)).dist (.left u) (.left v) = (perfectBinaryTree h).dist u v := by
   simp [dist_perfectBinaryTree]
+
 @[simp] theorem dist_perfectBinaryTree_right_right {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree (h + 1)).dist (.right u) (.right v) = (perfectBinaryTree h).dist u v := by
   simp [dist_perfectBinaryTree]
+
 @[simp] theorem dist_perfectBinaryTree_left_right {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree (h + 1)).dist (.left u) (.right v) = u.depth + v.depth + 2 := by
   simp [dist_perfectBinaryTree]
+
 @[simp] theorem dist_perfectBinaryTree_right_left {h : ℕ} (u v : PerfectBinaryTreeVertex h) :
     (perfectBinaryTree (h + 1)).dist (.right u) (.left v) = u.depth + v.depth + 2 := by
   simp [dist_perfectBinaryTree]
+
 @[simp] theorem dist_perfectBinaryTree_leftmostLeaf_rightmostLeaf (h : ℕ) :
     (perfectBinaryTree h).dist (PerfectBinaryTreeVertex.leftmostLeaf h)
       (PerfectBinaryTreeVertex.rightmostLeaf h) = 2 * h := by

@@ -44,6 +44,7 @@ namespace ProbabilityTheory
 section HaarSVD
 
 private abbrev SqMat (s : ℕ) := Matrix (Fin s) (Fin s) ℝ
+
 private abbrev Orth (s : ℕ) := Matrix.orthogonalGroup (Fin s) ℝ
 
 private lemma frobenius_norm_eq_euclideanSpace_norm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :

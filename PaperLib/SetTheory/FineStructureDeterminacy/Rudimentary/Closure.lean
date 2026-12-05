@@ -50,19 +50,23 @@ namespace ZFSet
 noncomputable def delta0Indicator {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     (xs : Fin n → ZFSet.{u}) : ZFSet.{u} := by
   classical exact if φ.Realize Empty.elim xs then ({∅} : ZFSet.{u}) else ∅
+
 /-- Conditional `{∅}`/`∅` characterization of `ZFSet.delta0Indicator`. -/
 theorem delta0Indicator_def {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
     (xs : Fin n → ZFSet.{u}) [Decidable (φ.Realize Empty.elim xs)] :
     delta0Indicator φ xs = if φ.Realize Empty.elim xs then ({∅} : ZFSet.{u}) else ∅ := by
   classical dsimp only [delta0Indicator]; congr
+
 @[simp, grind =] theorem delta0Indicator_of_realize {n : ℕ}
     {φ : Language.set.BoundedFormula Empty n} {xs : Fin n → ZFSet.{u}}
     (h : φ.Realize Empty.elim xs) : delta0Indicator φ xs = {∅} := by
   classical simp [delta0Indicator, h]
+
 @[simp, grind =] theorem delta0Indicator_of_not_realize {n : ℕ}
     {φ : Language.set.BoundedFormula Empty n} {xs : Fin n → ZFSet.{u}}
     (h : ¬ φ.Realize Empty.elim xs) : delta0Indicator φ xs = ∅ := by
   classical simp [delta0Indicator, h]
+
 @[simp] theorem delta0Indicator_eq_singleton_empty_iff {n : ℕ}
     {φ : Language.set.BoundedFormula Empty n} {xs : Fin n → ZFSet.{u}} :
     delta0Indicator φ xs = {∅} ↔ φ.Realize Empty.elim xs := by
@@ -70,16 +74,20 @@ theorem delta0Indicator_def {n : ℕ} (φ : Language.set.BoundedFormula Empty n)
   · simp [h]
   · simp only [delta0Indicator_of_not_realize h, h, iff_false]
     exact fun heq ↦ not_nonempty_empty (heq ▸ singleton_nonempty ∅)
+
 private lemma term_eq_var_fin {n : ℕ} (t : Language.set.Term (Empty ⊕ Fin n)) :
     ∃ i : Fin n, t = Term.var (Sum.inr i) := by
   cases t with
   | var x => rcases x with e | i; · exact e.elim
              exact ⟨i, rfl⟩
   | func f _ => exact isEmptyElim f
+
 private def snocPerm (n : ℕ) : Fin (n + 1) → Fin (n + 1) := Fin.lastCases 0 Fin.succ
+
 private lemma fin_snoc_eq_cons_comp {n : ℕ} {α : Type*} (xs : Fin n → α) (a : α) :
     Fin.snoc xs a = Fin.cons a xs ∘ snocPerm n :=
   funext (Fin.lastCases (by simp [snocPerm]) fun _ ↦ by simp [snocPerm])
+
 /-- **Jensen's Bounded Separation Theorem (Part 1: $\Delta_0$ Indicators)**: for every $\Delta_0$
 formula `φ`, its $\{0, 1\}$-valued characteristic indicator `delta0Indicator φ` is rudimentary. -/
 theorem isRudimentary_delta0Indicator {n : ℕ} {φ : Language.set.BoundedFormula Empty n}
@@ -160,6 +168,7 @@ theorem isRudimentary_delta0Indicator {n : ℕ} {φ : Language.set.BoundedFormul
         ext u; simp only [mem_iUnion, notMem_empty, iff_false, not_exists]; intro a hu
         rw [delta0Indicator_of_not_realize (hall a.1 a.2)] at hu; exact notMem_empty _ hu
       rw [hemp, rudNonemptyInd_empty]
+
 /-- **Jensen's Bounded Separation Theorem (Part 2: $\Delta_0$ Separation Operator)**: for every
 $\Delta_0$ formula `ψ`, the bounded separation operator
 `xs ↦ (xs 0).sep (fun z ↦ ψ.Realize Empty.elim (Fin.cons z (xs ∘ Fin.succ)))` is rudimentary. -/
@@ -182,6 +191,7 @@ theorem isRudimentary_sep_of_isDelta0 {m : ℕ} {ψ : Language.set.BoundedFormul
   · rintro ⟨hux, hψu⟩; refine ⟨⟨u, hux⟩, ?_⟩
     change u ∈ rudGuard (delta0Indicator ψ (Fin.cons u (xs ∘ Fin.succ))) u
     rw [delta0Indicator_of_realize hψu, rudGuard_singleton_empty, mem_singleton]
+
 /-- Every rudimentarily closed set `m` is closed under bounded separation for any $\Delta_0$
 formula `ψ` with domain `y ∈ m` and parameters `ps : Fin k → ZFSet.{u}` in `m`. -/
 theorem IsRudClosedSet.sep_mem_of_isDelta0 {m y : ZFSet.{u}} {k : ℕ}
@@ -195,10 +205,12 @@ theorem IsRudClosedSet.sep_mem_of_isDelta0 {m y : ZFSet.{u}} {k : ℕ}
 /-- The *rudimentary closure* `rudClosure u` ($\mathrm{rud}(u)$) of a ZFC set `u`. -/
 noncomputable def rudClosure (u : ZFSet.{u}) : ZFSet.{u} :=
   range fun p : Σ n : ℕ, RudCode n × (Fin n → u) ↦ p.2.1.eval (Subtype.val ∘ p.2.2)
+
 /-- Definitional unfolding of `ZFSet.rudClosure`. -/
 theorem rudClosure_def (u : ZFSet.{u}) :
     rudClosure u =
       range fun p : Σ n : ℕ, RudCode n × (Fin n → u) ↦ p.2.1.eval (Subtype.val ∘ p.2.2) := rfl
+
 /-- Syntactic membership characterization for `ZFSet.rudClosure` via `RudCode`. -/
 theorem mem_rudClosure_iff_exists_rudCode {u z : ZFSet.{u}} :
     z ∈ rudClosure u ↔
@@ -207,6 +219,7 @@ theorem mem_rudClosure_iff_exists_rudCode {u z : ZFSet.{u}} :
   rw [rudClosure_def, mem_range]
   exact ⟨fun ⟨⟨n, c, xs⟩, hz⟩ ↦ ⟨n, c, Subtype.val ∘ xs, fun i ↦ (xs i).2, hz⟩,
     fun ⟨n, c, xs, hxs, hz⟩ ↦ ⟨⟨n, c, fun i ↦ ⟨xs i, hxs i⟩⟩, hz⟩⟩
+
 /-- Semantic membership characterization for `ZFSet.rudClosure` in terms of `IsRudimentary`. -/
 @[simp, grind =] theorem mem_rudClosure_iff {u z : ZFSet.{u}} :
     z ∈ rudClosure u ↔
@@ -215,12 +228,15 @@ theorem mem_rudClosure_iff_exists_rudCode {u z : ZFSet.{u}} :
   rw [mem_rudClosure_iff_exists_rudCode]
   exact ⟨fun ⟨n, c, xs, hxs, hz⟩ ↦ ⟨n, c.eval, c.isRudimentary_eval, xs, hxs, hz⟩,
     fun ⟨n, _, ⟨c, hc⟩, xs, hxs, hz⟩ ↦ ⟨n, c, xs, hxs, (hc xs).trans hz⟩⟩
+
 /-- Every set `u` is a subset of its rudimentary closure `rudClosure u`. -/
 theorem subset_rudClosure (u : ZFSet.{u}) : u ⊆ rudClosure u := fun a ha ↦
   mem_rudClosure_iff_exists_rudCode.mpr ⟨1, .proj 0, ![a], Fin.forall_fin_one.mpr ha, rfl⟩
+
 /-- The empty set belongs to `rudClosure u` for every set `u`. -/
 theorem empty_mem_rudClosure (u : ZFSet.{u}) : (∅ : ZFSet.{u}) ∈ rudClosure u :=
   mem_rudClosure_iff_exists_rudCode.mpr ⟨0, .empty, finZeroElim, fun i ↦ Fin.elim0 i, rfl⟩
+
 private lemma tuple_concat {k : ℕ} (ns : Fin k → ℕ) {α : Type*}
     (vs : ∀ j : Fin k, Fin (ns j) → α) :
     ∃ (N : ℕ) (bs : Fin N → α) (πs : ∀ j : Fin k, Fin (ns j) → Fin N),
@@ -232,6 +248,7 @@ private lemma tuple_concat {k : ℕ} (ns : Fin k → ℕ) {α : Type*}
     refine ⟨ns 0 + N', Fin.append (vs 0) bs',
       Fin.cases (Fin.castAdd N') (fun j i ↦ Fin.natAdd (ns 0) (πs' j i)), fun j ↦ ?_⟩
     exact Fin.cases (fun i ↦ by simp [Fin.append_left]) (fun _ i ↦ by simp [Fin.append_right, h']) j
+
 /-- For every set `u`, `rudClosure u` is rudimentarily closed. -/
 theorem isRudClosedSet_rudClosure (u : ZFSet.{u}) : (rudClosure u).IsRudClosedSet := by
   refine isRudClosedSet_iff.mpr fun k g ys hys ↦ ?_
@@ -247,22 +264,27 @@ theorem isRudClosedSet_rudClosure (u : ZFSet.{u}) : (rudClosure u).IsRudClosedSe
   refine congrArg g.eval (funext fun j ↦ ?_)
   rw [show (Subtype.val ∘ bs) ∘ πs j = Subtype.val ∘ ass j from
     funext fun i ↦ congrArg Subtype.val (hπs j i), hass j]
+
 /-- Minimality of `rudClosure`: if `m` is rudimentarily closed and `u ⊆ m`, then
 `rudClosure u ⊆ m`. -/
 theorem rudClosure_subset {u m : ZFSet.{u}} (hm : m.IsRudClosedSet) (hum : u ⊆ m) :
     rudClosure u ⊆ m := fun _ hz ↦
   let ⟨_, _, hF, xs, hxs, h⟩ := mem_rudClosure_iff.mp hz; h ▸ hm hF xs fun i ↦ hum (hxs i)
+
 /-- Monotonicity of `rudClosure` with respect to subset inclusion. -/
 @[gcongr] theorem rudClosure_mono {u v : ZFSet.{u}} (huv : u ⊆ v) :
     rudClosure u ⊆ rudClosure v :=
   rudClosure_subset (isRudClosedSet_rudClosure v) (huv.trans (subset_rudClosure v))
+
 /-- Idempotence of `rudClosure`: $\mathrm{rud}(\mathrm{rud}(u)) = \mathrm{rud}(u)$. -/
 @[simp] theorem rudClosure_idem (u : ZFSet.{u}) : rudClosure (rudClosure u) = rudClosure u :=
   subset_antisymm (rudClosure_subset (isRudClosedSet_rudClosure u) subset_rfl) (subset_rudClosure _)
+
 /-- A set `m` is rudimentarily closed if and only if `rudClosure m = m`. -/
 theorem rudClosure_eq_self_iff {m : ZFSet.{u}} : rudClosure m = m ↔ m.IsRudClosedSet :=
   ⟨fun h ↦ h ▸ isRudClosedSet_rudClosure m,
     fun hm ↦ subset_antisymm (rudClosure_subset hm subset_rfl) (subset_rudClosure m)⟩
+
 private lemma transitiveClosure_eval_subset_of_isRudClosedSet {m : ZFSet.{u}}
     (hm : m.IsRudClosedSet) {n : ℕ} (c : RudCode n) :
     ∀ {xs : Fin n → ZFSet.{u}}, (∀ i, xs i ∈ m) → (∀ i, (xs i).transitiveClosure ⊆ m) →
@@ -298,6 +320,7 @@ private lemma transitiveClosure_eval_subset_of_isRudClosedSet {m : ZFSet.{u}}
       (Fin.cases ((transitiveClosure_subset (isTransitive_transitiveClosure (xs 0))
         ((isTransitive_transitiveClosure (xs 0)).subset_of_mem hztc)).trans (htc 0))
         fun j ↦ htc j.succ) hwz
+
 /-- **Preservation of Transitivity under Rudimentary Closure**: if `u` is transitive, then
 `rudClosure u` is transitive. -/
 theorem IsTransitive.isTransitive_rudClosure {u : ZFSet.{u}} (hu : u.IsTransitive) :
@@ -307,15 +330,18 @@ theorem IsTransitive.isTransitive_rudClosure {u : ZFSet.{u}} (hu : u.IsTransitiv
     (fun i ↦ subset_rudClosure u (hxs i))
     (fun i ↦ (transitiveClosure_subset hu (hu.subset_of_mem (hxs i))).trans (subset_rudClosure u))
     (subset_transitiveClosure _ hwy)
+
 private lemma isTransitive_insert_self_local {u : ZFSet.{u}} (hu : u.IsTransitive) :
     (insert u u).IsTransitive := fun _ hy _ hzy ↦
   (mem_insert_iff.mp hy).elim (fun h ↦ mem_insert_of_mem _ (h ▸ hzy))
     fun hyu ↦ mem_insert_of_mem u (hu.mem_trans hzy hyu)
+
 /-- If `u` is transitive, then `rudClosure (insert u u)` ($\mathrm{rud}(u \cup \{u\})$) is
 transitive. -/
 theorem IsTransitive.isTransitive_rudClosure_insert {u : ZFSet.{u}} (hu : u.IsTransitive) :
     (rudClosure (insert u u)).IsTransitive :=
   (isTransitive_insert_self_local hu).isTransitive_rudClosure
+
 private def boundAllQuantifiers {α : Type*} {n : ℕ} :
     Language.set.BoundedFormula α n → Language.set.BoundedFormula (Unit ⊕ α) n
   | .falsum => .falsum
@@ -324,6 +350,7 @@ private def boundAllQuantifiers {α : Type*} {n : ℕ} :
       (ts 0 |>.relabel (Sum.map Sum.inr id)).bdMem (ts 1 |>.relabel (Sum.map Sum.inr id))
   | .imp φ₁ φ₂ => (boundAllQuantifiers φ₁).imp (boundAllQuantifiers φ₂)
   | .all ψ => BoundedFormula.bdAll (Term.var (Sum.inl (Sum.inl ()))) (boundAllQuantifiers ψ)
+
 private lemma isDelta0_boundAllQuantifiers {α : Type*} :
     ∀ {n : ℕ} (φ : Language.set.BoundedFormula α n), (boundAllQuantifiers φ).IsDelta0
   | _, .falsum => .falsum
@@ -331,6 +358,7 @@ private lemma isDelta0_boundAllQuantifiers {α : Type*} :
   | _, .rel .mem _ => .mem _ _
   | _, .imp φ₁ φ₂ => (isDelta0_boundAllQuantifiers φ₁).imp (isDelta0_boundAllQuantifiers φ₂)
   | _, .all ψ => .bdAll _ (isDelta0_boundAllQuantifiers ψ)
+
 private lemma realize_term_relabel_inr {u : ZFSet.{u}} {k n : ℕ}
     (t : Language.set.Term (Fin k ⊕ Fin n))
     (ps : Fin k → (u : ZFClass.{u})) (xs : Fin n → (u : ZFClass.{u})) :
@@ -340,6 +368,7 @@ private lemma realize_term_relabel_inr {u : ZFSet.{u}} {k n : ℕ}
   cases t with
   | var x => rcases x with _ | _ <;> simp
   | func f _ => exact isEmptyElim f
+
 private lemma realize_boundAllQuantifiers {u : ZFSet.{u}} {k : ℕ}
     (ps : Fin k → (u : ZFClass.{u})) :
     ∀ {n : ℕ} (φ : Language.set.BoundedFormula (Fin k) n) (xs : Fin n → (u : ZFClass.{u})),
@@ -369,6 +398,7 @@ private lemma realize_boundAllQuantifiers {u : ZFSet.{u}} {k : ℕ}
       · let a_sub : (u : ZFClass.{u}) := ⟨a, ha⟩
         have h' := (realize_boundAllQuantifiers ps ψ (Fin.snoc xs a_sub)).mpr (h a_sub)
         rwa [Fin.comp_snoc] at h'
+
 /-- **Definable Powerset Inclusion in Rudimentary Closure**: for every ZFC set `u`,
 `u.definablePowerset ⊆ rudClosure (insert u u)`
 ($\mathrm{Def}(u) \subseteq \mathrm{rud}(u \cup \{u\})$).
@@ -448,6 +478,7 @@ theorem definablePowerset_subset_rudClosure_insert (u : ZFSet.{u}) :
     · rw [delta0Indicator_of_realize hz, rudGuard_singleton_empty, mem_singleton] at hwz
       exact hwz ▸ (hθ_rel z).mp hz
     · rw [delta0Indicator_of_not_realize hz, rudGuard_empty] at hwz; exact (notMem_empty _ hwz).elim
+
 /-- **Cardinal Bound for Rudimentary Closure**: `(rudClosure u).card ≤ max ℵ₀ u.card`. -/
 theorem card_rudClosure_le (u : ZFSet.{u}) :
     (rudClosure u).card ≤ max Cardinal.aleph0 u.card := by
@@ -486,6 +517,7 @@ theorem card_rudClosure_le (u : ZFSet.{u}) :
   refine hsum.trans ?_
   rw [Cardinal.mk_uLift, Cardinal.mk_nat, Cardinal.lift_aleph0]
   exact (mul_le_mul' hκ_inf le_rfl).trans (Cardinal.mul_eq_self hκ_inf).le
+
 /-- **Foundation-Rank Bound for Rudimentary Closure**:
 `(rudClosure u).rank ≤ u.rank + Ordinal.omega0`. -/
 theorem rank_rudClosure_le (u : ZFSet.{u}) :
@@ -494,6 +526,7 @@ theorem rank_rudClosure_le (u : ZFSet.{u}) :
     let ⟨_, c, _, hxs, h⟩ := mem_rudClosure_iff_exists_rudCode.mp hz
     h ▸ (c.eval_rank_le fun i ↦ (rank_lt_of_mem (hxs i)).le).trans_lt
       ((add_lt_add_iff_left u.rank).mpr (Ordinal.natCast_lt_omega0 c.rankBound))
+
 /-- Stage `vonNeumann Ordinal.omega0` ($V_\omega$) is rudimentarily closed as a ZFC set. -/
 theorem isRudClosedSet_vonNeumann_omega0 :
     (vonNeumann (Ordinal.omega0 : Ordinal.{u})).IsRudClosedSet := by
@@ -506,6 +539,7 @@ theorem isRudClosedSet_vonNeumann_omega0 :
     (hks i).trans (Nat.cast_le.mpr (Finset.le_sup (Finset.mem_univ i)))
   refine mem_vonNeumann.mpr ((c.eval_rank_le hK).trans_lt ?_)
   rw [← Nat.cast_add]; exact Ordinal.natCast_lt_omega0 (K + c.rankBound)
+
 /-- **Hereditarily Finite Evaluation of Rudimentary Closure**: $\mathrm{rud}(\emptyset) = V_\omega$.
 -/
 @[simp] theorem rudClosure_empty :
@@ -534,6 +568,7 @@ theorem isRudClosedSet_vonNeumann_omega0 :
       obtain ⟨w, hwM, hw⟩ := hset Set.univ (Set.toFinite _)
       exact (show y = w by ext z; simp [hw]) ▸ hwM
   exact fun y hy ↦ hrec y (mem_hereditarilyLT_iff.mp hy).2
+
 /-- The rudimentary closure of `∅` also coincides with Gödel's constructible stage $L_\omega$. -/
 theorem rudClosure_empty_eq_constructible_omega0 :
     rudClosure (∅ : ZFSet.{u}) = constructible (Ordinal.omega0 : Ordinal.{u}) := by

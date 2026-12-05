@@ -70,18 +70,24 @@ theorem offDiagPart_eq_sub_diagonal_diag (A : Matrix ι ι ℝ) :
 
 @[simp, grind =] theorem offDiagPart_zero : (0 : Matrix ι ι ℝ).offDiagPart = 0 := by
   ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem offDiagPart_diagonal (d : ι → ℝ) :
     (diagonal d).offDiagPart = 0 := by ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem offDiagPart_add (A B : Matrix ι ι ℝ) :
     (A + B).offDiagPart = A.offDiagPart + B.offDiagPart := by
   ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem offDiagPart_neg (A : Matrix ι ι ℝ) :
     (-A).offDiagPart = -A.offDiagPart := by ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem offDiagPart_sub (A B : Matrix ι ι ℝ) :
     (A - B).offDiagPart = A.offDiagPart - B.offDiagPart := by
   ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem offDiagPart_smul (c : ℝ) (A : Matrix ι ι ℝ) :
     (c • A).offDiagPart = c • A.offDiagPart := by ext i j; by_cases hij : i = j <;> simp [hij]
+
 @[simp, grind =] theorem transpose_offDiagPart (A : Matrix ι ι ℝ) :
     A.offDiagPartᵀ = Aᵀ.offDiagPart := by
   ext i j; by_cases hij : i = j; · subst hij; simp
@@ -90,15 +96,18 @@ theorem offDiagPart_eq_sub_diagonal_diag (A : Matrix ι ι ℝ) :
 /-- Decomposition of any square real matrix into its diagonal part and `A.offDiagPart`. -/
 theorem diagonal_diag_add_offDiagPart (A : Matrix ι ι ℝ) : diagonal A.diag + A.offDiagPart = A := by
   rw [offDiagPart_eq_sub_diagonal_diag, add_sub_cancel]
+
 /-- `A.offDiagPart = 0` holds if and only if `A` equals `diagonal A.diag`. -/
 theorem offDiagPart_eq_zero_iff {A : Matrix ι ι ℝ} : A.offDiagPart = 0 ↔ A = diagonal A.diag := by
   rw [offDiagPart_eq_sub_diagonal_diag, sub_eq_zero]
+
 /-- Entrywise characterization of `A.offDiagPart = 0`: every off-diagonal entry vanishes. -/
 theorem offDiagPart_eq_zero_iff_forall_ne {A : Matrix ι ι ℝ} :
     A.offDiagPart = 0 ↔ ∀ i j, i ≠ j → A i j = 0 := by
   refine ⟨fun h i j hij ↦ by simpa [hij] using congr_fun (congr_fun h i) j, fun h ↦ ?_⟩
   ext i j; by_cases hij : i = j; · subst hij; simp
   · simp [hij, h i j hij]
+
 /-- The off-diagonal part of a symmetric real matrix is symmetric. -/
 theorem isSymm_offDiagPart {A : Matrix ι ι ℝ} (hA : A.IsSymm) : A.offDiagPart.IsSymm := by
   rw [IsSymm, transpose_offDiagPart, hA.eq]
@@ -116,30 +125,38 @@ noncomputable def orthDiagEigenvalues (C A : Matrix ι ι ℝ) : ι → ℝ :=
 
 theorem orthDiagEigenvalues_def (C A : Matrix ι ι ℝ) :
     orthDiagEigenvalues C A = diag ((1 / 2 : ℝ) • (C * (A + Aᵀ) * Cᵀ)) := rfl
+
 private lemma mul_transpose_mul_transpose_eq (C A : Matrix ι ι ℝ) :
     C * Aᵀ * Cᵀ = (C * A * Cᵀ)ᵀ := by simp [Matrix.mul_assoc]
+
 @[simp, grind =] theorem orthDiagEigenvalues_apply (C A : Matrix ι ι ℝ) (i : ι) :
     orthDiagEigenvalues C A i = (C * A * Cᵀ) i i := by
   rw [orthDiagEigenvalues_def, diag_apply, Matrix.mul_add, Matrix.add_mul,
     mul_transpose_mul_transpose_eq]; dsimp; ring
+
 /-- `orthDiagEigenvalues C A` agrees as a function with `(C * A * Cᵀ).diag`. -/
 theorem orthDiagEigenvalues_eq_diag (C A : Matrix ι ι ℝ) :
     orthDiagEigenvalues C A = (C * A * Cᵀ).diag := funext (orthDiagEigenvalues_apply C A)
 
 @[simp, grind =] theorem orthDiagEigenvalues_zero (C : Matrix ι ι ℝ) :
     orthDiagEigenvalues C 0 = 0 := funext fun i ↦ by simp
+
 @[simp, grind =] theorem orthDiagEigenvalues_transpose (C A : Matrix ι ι ℝ) :
     orthDiagEigenvalues C Aᵀ = orthDiagEigenvalues C A := funext fun i ↦ by
   rw [orthDiagEigenvalues_apply, orthDiagEigenvalues_apply, mul_transpose_mul_transpose_eq,
     transpose_apply]
+
 @[simp, grind =] theorem orthDiagEigenvalues_add (C A B : Matrix ι ι ℝ) :
     orthDiagEigenvalues C (A + B) = orthDiagEigenvalues C A + orthDiagEigenvalues C B :=
   funext fun i ↦ by simp [Matrix.mul_add, Matrix.add_mul]
+
 @[simp, grind =] theorem orthDiagEigenvalues_neg (C A : Matrix ι ι ℝ) :
     orthDiagEigenvalues C (-A) = -orthDiagEigenvalues C A := funext fun i ↦ by simp
+
 @[simp, grind =] theorem orthDiagEigenvalues_sub (C A B : Matrix ι ι ℝ) :
     orthDiagEigenvalues C (A - B) = orthDiagEigenvalues C A - orthDiagEigenvalues C B :=
   funext fun i ↦ by simp [Matrix.mul_sub, Matrix.sub_mul]
+
 @[simp, grind =] theorem orthDiagEigenvalues_smul (C : Matrix ι ι ℝ) (r : ℝ) (A : Matrix ι ι ℝ) :
     orthDiagEigenvalues C (r • A) = r • orthDiagEigenvalues C A := funext fun i ↦ by simp
 end OrthDiagEigenvalues
@@ -151,10 +168,12 @@ private lemma mul_transpose_of_mem_unitaryGroup {C : Matrix ι ι ℝ} (hC : C �
     C * Cᵀ = 1 := by
   simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using
     mem_unitaryGroup_iff.mp hC
+
 private lemma transpose_mul_of_mem_unitaryGroup {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ) :
     Cᵀ * C = 1 := by
   simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using
     mem_unitaryGroup_iff'.mp hC
+
 private lemma transpose_mem_unitaryGroup {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ) :
     Cᵀ ∈ unitaryGroup ι ℝ := by
   simpa only [star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial] using
@@ -174,33 +193,43 @@ theorem orthDiagEigenvalues_conj_diagonal {C : Matrix ι ι ℝ} (hC : C ∈ uni
 /-- Orthogonal-conjugate diagonal preconditioner `Cᵀ * diagonal (orthDiagEigenvalues C A) * C`. -/
 noncomputable def orthDiagApprox (C A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Cᵀ * diagonal (orthDiagEigenvalues C A) * C
+
 theorem orthDiagApprox_def (C A : Matrix ι ι ℝ) :
     orthDiagApprox C A = Cᵀ * diagonal (orthDiagEigenvalues C A) * C := rfl
+
 @[simp, grind =] theorem orthDiagApprox_zero (C : Matrix ι ι ℝ) :
     orthDiagApprox C 0 = 0 := by simp [orthDiagApprox_def]
+
 @[simp, grind =] theorem orthDiagApprox_transpose (C A : Matrix ι ι ℝ) :
     orthDiagApprox C Aᵀ = orthDiagApprox C A := by simp [orthDiagApprox_def]
+
 @[simp, grind =] theorem orthDiagApprox_add (C A B : Matrix ι ι ℝ) :
     orthDiagApprox C (A + B) = orthDiagApprox C A + orthDiagApprox C B := by
   simp only [orthDiagApprox_def, orthDiagEigenvalues_add, Pi.add_def, ← diagonal_add,
     Matrix.mul_add, Matrix.add_mul]
+
 @[simp, grind =] theorem orthDiagApprox_neg (C A : Matrix ι ι ℝ) :
     orthDiagApprox C (-A) = -orthDiagApprox C A := by
   simp only [orthDiagApprox_def, orthDiagEigenvalues_neg, Pi.neg_def, ← diagonal_neg,
     Matrix.mul_neg, Matrix.neg_mul]
+
 @[simp, grind =] theorem orthDiagApprox_sub (C A B : Matrix ι ι ℝ) :
     orthDiagApprox C (A - B) = orthDiagApprox C A - orthDiagApprox C B := by
   simp only [orthDiagApprox_def, orthDiagEigenvalues_sub, Pi.sub_def, ← diagonal_sub,
     Matrix.mul_sub, Matrix.sub_mul]
+
 @[simp, grind =] theorem orthDiagApprox_smul (C : Matrix ι ι ℝ) (r : ℝ) (A : Matrix ι ι ℝ) :
     orthDiagApprox C (r • A) = r • orthDiagApprox C A := by simp [orthDiagApprox_def, diagonal_smul]
+
 @[simp, grind =] theorem transpose_orthDiagApprox (C A : Matrix ι ι ℝ) :
     (orthDiagApprox C A)ᵀ = orthDiagApprox C A := by
   rw [orthDiagApprox_def, transpose_mul, transpose_mul, transpose_transpose, diagonal_transpose,
     Matrix.mul_assoc]
+
 /-- For every `C` and `A`, `orthDiagApprox C A` is symmetric. -/
 theorem isSymm_orthDiagApprox (C A : Matrix ι ι ℝ) : (orthDiagApprox C A).IsSymm :=
   transpose_orthDiagApprox C A
+
 /-- Conjugating `orthDiagApprox C A` by `C ∈ unitaryGroup ι ℝ` yields
 `diagonal (orthDiagEigenvalues C A)`. -/
 theorem mul_orthDiagApprox_mul_transpose {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
@@ -208,14 +237,17 @@ theorem mul_orthDiagApprox_mul_transpose {C : Matrix ι ι ℝ} (hC : C ∈ unit
   rw [orthDiagApprox_def, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
     mul_transpose_of_mem_unitaryGroup hC, Matrix.one_mul, Matrix.mul_assoc,
     mul_transpose_of_mem_unitaryGroup hC, Matrix.mul_one]
+
 /-- Every `Cᵀ * diagonal d * C` is fixed by `orthDiagApprox C` when `C ∈ unitaryGroup ι ℝ`. -/
 theorem orthDiagApprox_conj_diagonal {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ) (d : ι → ℝ) :
     orthDiagApprox C (Cᵀ * diagonal d * C) = Cᵀ * diagonal d * C := by
   rw [orthDiagApprox_def, orthDiagEigenvalues_conj_diagonal hC]
+
 /-- Idempotence of `orthDiagApprox C` when `C ∈ unitaryGroup ι ℝ`. -/
 theorem orthDiagApprox_idem {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ) (A : Matrix ι ι ℝ) :
     orthDiagApprox C (orthDiagApprox C A) = orthDiagApprox C A :=
   orthDiagApprox_def C A ▸ orthDiagApprox_conj_diagonal hC (orthDiagEigenvalues C A)
+
 /-- For `C ∈ unitaryGroup ι ℝ`, `orthDiagApprox C A = A` iff `offDiagPart (C * A * Cᵀ) = 0`. -/
 theorem orthDiagApprox_eq_self_iff {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
     (A : Matrix ι ι ℝ) : orthDiagApprox C A = A ↔ offDiagPart (C * A * Cᵀ) = 0 := by
@@ -266,6 +298,7 @@ theorem frobenius_norm_mul_mul_transpose {C : Matrix ι ι ℝ} (hC : C ∈ unit
             simp only [transpose_mul, transpose_transpose, Matrix.mul_assoc]
       _ = C * (Mᵀ * M) * Cᵀ := by rw [hCtC, Matrix.mul_one]; simp only [Matrix.mul_assoc]
   rw [hprod, trace_mul_cycle, hCtC, Matrix.one_mul]
+
 /-- Orthogonal conjugation `M ↦ Cᵀ * M * C` preserves the Frobenius norm. -/
 theorem frobenius_norm_transpose_mul_mul {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
     (M : Matrix ι ι ℝ) : ‖Cᵀ * M * C‖ = ‖M‖ := by
@@ -281,6 +314,7 @@ theorem frobenius_norm_orthDiagApprox_sub_eq_offDiagPart {C : Matrix ι ι ℝ}
     rw [Matrix.mul_sub, Matrix.sub_mul, mul_orthDiagApprox_mul_transpose hC,
       orthDiagEigenvalues_eq_diag, offDiagPart_eq_sub_diagonal_diag, neg_sub]
   rw [hconj, norm_neg]
+
 /-- Squared Frobenius residual `‖orthDiagApprox C A - A‖ ^ 2 = ‖offDiagPart (C * A * Cᵀ)‖ ^ 2`. -/
 theorem frobenius_norm_sq_orthDiagApprox_sub_eq_offDiagPart {C : Matrix ι ι ℝ}
     (hC : C ∈ unitaryGroup ι ℝ) (A : Matrix ι ι ℝ) :
@@ -324,6 +358,7 @@ theorem frobenius_norm_orthDiagApprox_sub_le {C : Matrix ι ι ℝ} (hC : C ∈ 
   refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [frobenius_norm_sq_conj_diagonal_sub hC A d]
   linarith [sq_nonneg ‖diagonal d - diagonal (orthDiagEigenvalues C A)‖]
+
 /-- Uniqueness of the Frobenius best `C`-diagonal preconditioner:
 `‖Cᵀ * diagonal d * C - A‖ = ‖orthDiagApprox C A - A‖ ↔ d = orthDiagEigenvalues C A`. -/
 theorem frobenius_norm_conj_diagonal_sub_eq_iff {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
@@ -398,6 +433,7 @@ private lemma l2_opNorm_le_one_of_mem_unitaryGroup {U : Matrix ι ι ℝ} (hU : 
       transpose_mul_of_mem_unitaryGroup hU, ← diagonal_one, l2_opNorm_diagonal]
     exact (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun _ ↦ by simp
   nlinarith [norm_nonneg U]
+
 private lemma l2_opNorm_mul_mul_transpose_le {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
     (M : Matrix ι ι ℝ) : ‖C * M * Cᵀ‖ ≤ ‖M‖ :=
   ((l2_opNorm_mul (C * M) Cᵀ).trans (mul_le_of_le_one_right (norm_nonneg _)
@@ -416,6 +452,7 @@ theorem l2_opNorm_mul_mul_transpose {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGr
         = (Cᵀ * C) * M * (Cᵀ * C) := by simp only [transpose_transpose, Matrix.mul_assoc]
       _ = M := by rw [hCtC, Matrix.one_mul, Matrix.mul_one]
   rwa [hid] at hrev
+
 /-- Orthogonal conjugation `M ↦ Cᵀ * M * C` preserves the Euclidean operator norm. -/
 theorem l2_opNorm_transpose_mul_mul {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
     (M : Matrix ι ι ℝ) : ‖Cᵀ * M * C‖ = ‖M‖ := by
@@ -432,6 +469,7 @@ theorem l2_opNorm_diagonal_eq_sup' [Nonempty ι] (d : ι → ℝ) :
   refine (pi_norm_le_iff_of_nonneg ((abs_nonneg (d i₀)).trans
     (Finset.le_sup' (fun i ↦ |d i|) (Finset.mem_univ i₀)))).mpr fun i ↦ ?_
   simpa only [Real.norm_eq_abs] using Finset.le_sup' (fun j ↦ |d j|) (Finset.mem_univ i)
+
 /-- Exact spectral-norm perturbation identity for `orthDiagApprox C`. -/
 theorem l2_opNorm_orthDiagApprox_sub {C : Matrix ι ι ℝ} (hC : C ∈ unitaryGroup ι ℝ)
     (A₁ A₂ : Matrix ι ι ℝ) :
@@ -439,6 +477,7 @@ theorem l2_opNorm_orthDiagApprox_sub {C : Matrix ι ι ℝ} (hC : C ∈ unitaryG
       ‖diagonal (orthDiagEigenvalues C A₁ - orthDiagEigenvalues C A₂)‖ := by
   rw [← orthDiagApprox_sub, orthDiagApprox_def, l2_opNorm_transpose_mul_mul hC,
     orthDiagEigenvalues_sub]
+
 /-- On a nonempty finite type `ι`, `‖orthDiagApprox C A₁ - orthDiagApprox C A₂‖` equals the
 maximum absolute difference of their `C`-conjugate diagonal spectra. -/
 theorem l2_opNorm_orthDiagApprox_sub_eq_sup' [Nonempty ι] {C : Matrix ι ι ℝ}
@@ -458,20 +497,25 @@ open scoped InnerProductSpace
 /-- The `N × N` 1D Neumann DCT-II orthogonal matrix with rows `SimpleGraph.pathLaplacianBasis N`. -/
 noncomputable def dct2Matrix (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun k x ↦ SimpleGraph.pathLaplacianBasis N k x
+
 theorem dct2Matrix_def (N : ℕ) :
     dct2Matrix N = Matrix.of fun k x ↦ SimpleGraph.pathLaplacianBasis N k x := rfl
+
 @[simp, grind =] theorem dct2Matrix_apply (N : ℕ) (k x : Fin N) :
     dct2Matrix N k x = SimpleGraph.pathLaplacianBasis N k x := rfl
+
 /-- Explicit cosine formula for `dct2Matrix N k x`. -/
 theorem dct2Matrix_apply_eq_ite (N : ℕ) (k x : Fin N) :
     dct2Matrix N k x = if k.val = 0 then 1 / Real.sqrt (N : ℝ)
       else Real.sqrt (2 / (N : ℝ)) *
         Real.cos (Real.pi * (k : ℝ) * (2 * (x : ℝ) + 1) / (2 * (N : ℝ))) := by
   rw [dct2Matrix_apply, SimpleGraph.pathLaplacianBasis_apply]
+
 /-- The `0`-th row of `dct2Matrix N` is constant equal to `1 / √N`. -/
 theorem dct2Matrix_zero_apply {N : ℕ} [NeZero N] (x : Fin N) :
     dct2Matrix N 0 x = 1 / Real.sqrt (N : ℝ) := by
   rw [dct2Matrix_apply, SimpleGraph.pathLaplacianBasis_zero_const]
+
 /-- Row orthonormality of the 1D DCT-II matrix: `dct2Matrix N * (dct2Matrix N)ᵀ = 1`. -/
 theorem dct2Matrix_mul_transpose (N : ℕ) : dct2Matrix N * (dct2Matrix N)ᵀ = 1 := by
   ext j k
@@ -479,9 +523,11 @@ theorem dct2Matrix_mul_transpose (N : ℕ) : dct2Matrix N * (dct2Matrix N)ᵀ = 
   rw [PiLp.inner_apply] at horth; rw [Matrix.mul_apply, Matrix.one_apply]
   simpa only [dct2Matrix_apply, transpose_apply, RCLike.inner_apply, conj_trivial, eq_comm]
     using horth
+
 /-- The 1D Neumann DCT-II matrix belongs to `unitaryGroup (Fin N) ℝ`. -/
 theorem dct2Matrix_mem_unitaryGroup (N : ℕ) : dct2Matrix N ∈ unitaryGroup (Fin N) ℝ :=
   mem_unitaryGroup_iff.mpr (by simpa [star_eq_conjTranspose] using dct2Matrix_mul_transpose N)
+
 /-- Column orthonormality of the 1D DCT-II matrix: `(dct2Matrix N)ᵀ * dct2Matrix N = 1`. -/
 theorem dct2Matrix_transpose_mul (N : ℕ) : (dct2Matrix N)ᵀ * dct2Matrix N = 1 :=
   transpose_mul_of_mem_unitaryGroup (dct2Matrix_mem_unitaryGroup N)
@@ -489,20 +535,25 @@ theorem dct2Matrix_transpose_mul (N : ℕ) : (dct2Matrix N)ᵀ * dct2Matrix N = 
 /-- The two-dimensional separable Neumann DCT-II matrix on `Fin N × Fin N`. -/
 noncomputable def dct2Matrix2D (N : ℕ) : Matrix (Fin N × Fin N) (Fin N × Fin N) ℝ :=
   Matrix.of fun l p ↦ dct2Matrix N l.1 p.1 * dct2Matrix N l.2 p.2
+
 theorem dct2Matrix2D_def (N : ℕ) :
     dct2Matrix2D N = Matrix.of fun l p ↦ dct2Matrix N l.1 p.1 * dct2Matrix N l.2 p.2 := rfl
+
 @[simp, grind =] theorem dct2Matrix2D_apply (N : ℕ) (l p : Fin N × Fin N) :
     dct2Matrix2D N l p = dct2Matrix N l.1 p.1 * dct2Matrix N l.2 p.2 := rfl
+
 /-- Bridge between `dct2Matrix2D N` and `SimpleGraph.boxPowerPathLaplacianBasis 2 N`. -/
 theorem dct2Matrix2D_apply_eq_boxPowerPathLaplacianBasis (N : ℕ) (l p : Fin N × Fin N) :
     dct2Matrix2D N l p = SimpleGraph.boxPowerPathLaplacianBasis 2 N ![l.1, l.2] ![p.1, p.2] := by
   rw [SimpleGraph.boxPowerPathLaplacianBasis_apply, Fin.prod_univ_two]; rfl
+
 /-- At frequency `(0, 0)`, `dct2Matrix2D N (0, 0) p = (1 / √N) ^ 2`. -/
 theorem dct2Matrix2D_zero_apply {N : ℕ} [NeZero N] (p : Fin N × Fin N) :
     dct2Matrix2D N (0, 0) p = (1 / Real.sqrt (N : ℝ)) ^ 2 := by
   rw [dct2Matrix2D_apply_eq_boxPowerPathLaplacianBasis,
     show (![(0 : Fin N), 0] : Fin 2 → Fin N) = 0 by ext i; fin_cases i <;> rfl,
     SimpleGraph.boxPowerPathLaplacianBasis_zero_const]
+
 /-- Row orthonormality of the 2D DCT-II matrix: `dct2Matrix2D N * (dct2Matrix2D N)ᵀ = 1`. -/
 theorem dct2Matrix2D_mul_transpose (N : ℕ) : dct2Matrix2D N * (dct2Matrix2D N)ᵀ = 1 := by
   ext l m; rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type]
@@ -514,10 +565,12 @@ theorem dct2Matrix2D_mul_transpose (N : ℕ) : dct2Matrix2D N * (dct2Matrix2D N)
       simp only [dct2Matrix2D_apply, transpose_apply]; ring
   rw [hfact, dct2Matrix_mul_transpose, Matrix.one_apply, Matrix.one_apply]
   simp only [Prod.ext_iff]; split_ifs <;> simp_all
+
 /-- The 2D Neumann DCT-II matrix belongs to `unitaryGroup (Fin N × Fin N) ℝ`. -/
 theorem dct2Matrix2D_mem_unitaryGroup (N : ℕ) :
     dct2Matrix2D N ∈ unitaryGroup (Fin N × Fin N) ℝ :=
   mem_unitaryGroup_iff.mpr (by simpa [star_eq_conjTranspose] using dct2Matrix2D_mul_transpose N)
+
 /-- Column orthonormality of the 2D DCT-II matrix: `(dct2Matrix2D N)ᵀ * dct2Matrix2D N = 1`. -/
 theorem dct2Matrix2D_transpose_mul (N : ℕ) : (dct2Matrix2D N)ᵀ * dct2Matrix2D N = 1 :=
   transpose_mul_of_mem_unitaryGroup (dct2Matrix2D_mem_unitaryGroup N)
@@ -534,6 +587,7 @@ theorem dct2Matrix_origin_pos {N : ℕ} [NeZero N] (k : Fin N) : 0 < dct2Matrix 
     · simp only [Fin.val_zero, CharP.cast_eq_zero, mul_zero, zero_add, mul_one]
       rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
       have hk_lt : (k : ℝ) < (N : ℝ) := Nat.cast_lt.mpr k.isLt; nlinarith [Real.pi_pos]
+
 /-- Every entry in the `(0, 0)`-column of `dct2Matrix2D N` (`N ≥ 1`) is strictly positive. -/
 theorem dct2Matrix2D_origin_pos {N : ℕ} [NeZero N] (l : Fin N × Fin N) :
     0 < dct2Matrix2D N l (0, 0) :=
@@ -549,6 +603,7 @@ theorem dct2Matrix_eigenvalue_eq_div_origin {N : ℕ} [NeZero N]
   rw [show ((dct2Matrix N * A) *ᵥ Pi.single 0 1) k = d k * dct2Matrix N k 0 by
     rw [hCA]; simp [mulVec_single, diagonal_mul],
     mul_div_cancel_right₀ _ (dct2Matrix_origin_pos k).ne']
+
 /-- First-column eigenvalue formula in 2D for `A` diagonalized by `dct2Matrix2D N`. -/
 theorem dct2Matrix2D_eigenvalue_eq_div_origin {N : ℕ} [NeZero N]
     {A : Matrix (Fin N × Fin N) (Fin N × Fin N) ℝ} {d : Fin N × Fin N → ℝ}
@@ -568,6 +623,7 @@ def reflIdx (N : ℕ) [NeZero N] (t : ℤ) : Fin N :=
     have hr : r < 2 * N := Int.ofNat_lt.mp
       ((Int.toNat_of_nonneg (Int.emod_nonneg t hpos.ne')).trans_lt (Int.emod_lt_of_pos t hpos))
     omega⟩
+
 theorem reflIdx_def (N : ℕ) [NeZero N] (t : ℤ) :
     reflIdx N t = let r : ℕ := (t % (2 * (N : ℤ))).toNat
       if h : r < N then ⟨r, h⟩ else ⟨2 * N - 1 - r, by
@@ -575,10 +631,12 @@ theorem reflIdx_def (N : ℕ) [NeZero N] (t : ℤ) :
         have hr : r < 2 * N := Int.ofNat_lt.mp
           ((Int.toNat_of_nonneg (Int.emod_nonneg t hpos.ne')).trans_lt (Int.emod_lt_of_pos t hpos))
         omega⟩ := rfl
+
 /-- Underlying natural-number value of `reflIdx N t`. -/
 theorem val_reflIdx (N : ℕ) [NeZero N] (t : ℤ) :
     (reflIdx N t).val = let r : ℕ := (t % (2 * (N : ℤ))).toNat
       if r < N then r else 2 * N - 1 - r := by rw [reflIdx_def]; dsimp; split_ifs <;> rfl
+
 /-- On interior indices `x : Fin N`, `reflIdx N (x : ℤ)` equals `x`. -/
 @[simp, grind =] theorem reflIdx_coe (N : ℕ) [NeZero N] (x : Fin N) : reflIdx N (x : ℤ) = x := by
   ext; rw [val_reflIdx]
@@ -616,11 +674,13 @@ theorem cos_reflIdx_int (N : ℕ) [NeZero N] (k t : ℤ) :
         -(Real.pi * (k : ℝ) * (2 * (r : ℝ) + 1) / (2 * (N : ℝ))) +
           (k : ℝ) * (2 * Real.pi) := by field_simp; ring
     rw [harg, Real.cos_add_int_mul_two_pi, Real.cos_neg]
+
 /-- Half-sample cosine folding identity for natural-number frequency `k : ℕ` and shift `t : ℤ`. -/
 theorem cos_reflIdx (N : ℕ) [NeZero N] (k : ℕ) (t : ℤ) :
     Real.cos (Real.pi * (k : ℝ) * (2 * (reflIdx N t : ℝ) + 1) / (2 * (N : ℝ))) =
       Real.cos (Real.pi * (k : ℝ) * (2 * (t : ℝ) + 1) / (2 * (N : ℝ))) := by
   simpa using cos_reflIdx_int N (k : ℤ) t
+
 /-- Evaluating `dct2Matrix N k` at `reflIdx N t` unfolds directly to the integer cosine argument. -/
 theorem dct2Matrix_reflIdx (N : ℕ) [NeZero N] (k : Fin N) (t : ℤ) :
     dct2Matrix N k (reflIdx N t) = if k.val = 0 then 1 / Real.sqrt (N : ℝ)
@@ -628,6 +688,7 @@ theorem dct2Matrix_reflIdx (N : ℕ) [NeZero N] (k : Fin N) (t : ℤ) :
         Real.cos (Real.pi * (k : ℝ) * (2 * (t : ℝ) + 1) / (2 * (N : ℝ))) := by
   rw [dct2Matrix_apply_eq_ite]; split_ifs with hk; · rfl
   · rw [cos_reflIdx N k.val t]
+
 /-- Symmetric-pair 1D DCT-II eigenfunction identity for `dct2Matrix N`. -/
 theorem dct2Matrix_reflIdx_sub_add_reflIdx_add (N : ℕ) [NeZero N] (k x : Fin N) (u : ℤ) :
     dct2Matrix N k (reflIdx N ((x : ℤ) - u)) + dct2Matrix N k (reflIdx N ((x : ℤ) + u)) =
@@ -648,13 +709,16 @@ noncomputable def reflConvMatrix2D (N : ℕ) [NeZero N] (S : Finset (ℤ × ℤ)
     Matrix (Fin N × Fin N) (Fin N × Fin N) ℝ :=
   Matrix.of fun p q ↦ ∑ uv ∈ S,
     if (reflIdx N ((p.1 : ℤ) - uv.1), reflIdx N ((p.2 : ℤ) - uv.2)) = q then w uv else 0
+
 theorem reflConvMatrix2D_def (N : ℕ) [NeZero N] (S : Finset (ℤ × ℤ)) (w : ℤ × ℤ → ℝ) :
     reflConvMatrix2D N S w = Matrix.of fun p q ↦ ∑ uv ∈ S,
       if (reflIdx N ((p.1 : ℤ) - uv.1), reflIdx N ((p.2 : ℤ) - uv.2)) = q then w uv else 0 := rfl
+
 @[simp, grind =] theorem reflConvMatrix2D_apply (N : ℕ) [NeZero N] (S : Finset (ℤ × ℤ))
     (w : ℤ × ℤ → ℝ) (p q : Fin N × Fin N) :
     reflConvMatrix2D N S w p q = ∑ uv ∈ S,
       if (reflIdx N ((p.1 : ℤ) - uv.1), reflIdx N ((p.2 : ℤ) - uv.2)) = q then w uv else 0 := rfl
+
 /-- Action of `reflConvMatrix2D N S w` on `x : Fin N × Fin N → ℝ` at grid point `p`. -/
 theorem reflConvMatrix2D_mulVec (N : ℕ) [NeZero N] (S : Finset (ℤ × ℤ)) (w : ℤ × ℤ → ℝ)
     (x : Fin N × Fin N → ℝ) (p : Fin N × Fin N) :
@@ -674,17 +738,21 @@ noncomputable def reflConvEigenvalues (N : ℕ) (S : Finset (ℤ × ℤ)) (w : �
     Fin N × Fin N → ℝ := fun l ↦ ∑ uv ∈ S,
   w uv * Real.cos (Real.pi * (l.1 : ℝ) * (uv.1 : ℝ) / (N : ℝ)) *
     Real.cos (Real.pi * (l.2 : ℝ) * (uv.2 : ℝ) / (N : ℝ))
+
 theorem reflConvEigenvalues_def (N : ℕ) (S : Finset (ℤ × ℤ)) (w : ℤ × ℤ → ℝ) :
     reflConvEigenvalues N S w = fun l ↦ ∑ uv ∈ S,
       w uv * Real.cos (Real.pi * (l.1 : ℝ) * (uv.1 : ℝ) / (N : ℝ)) *
         Real.cos (Real.pi * (l.2 : ℝ) * (uv.2 : ℝ) / (N : ℝ)) := rfl
+
 @[simp, grind =] theorem reflConvEigenvalues_apply (N : ℕ) (S : Finset (ℤ × ℤ)) (w : ℤ × ℤ → ℝ)
     (l : Fin N × Fin N) : reflConvEigenvalues N S w l = ∑ uv ∈ S,
       w uv * Real.cos (Real.pi * (l.1 : ℝ) * (uv.1 : ℝ) / (N : ℝ)) *
         Real.cos (Real.pi * (l.2 : ℝ) * (uv.2 : ℝ) / (N : ℝ)) := rfl
+
 /-- At zero frequency `(0, 0)`, `reflConvEigenvalues N S w (0, 0) = ∑ uv ∈ S, w uv`. -/
 theorem reflConvEigenvalues_zero (N : ℕ) [NeZero N] (S : Finset (ℤ × ℤ)) (w : ℤ × ℤ → ℝ) :
     reflConvEigenvalues N S w (0, 0) = ∑ uv ∈ S, w uv := by simp
+
 /-- For nonnegative weights on `S`, `|reflConvEigenvalues N S w l| ≤ ∑ uv ∈ S, w uv`. -/
 theorem abs_reflConvEigenvalues_le (N : ℕ) {S : Finset (ℤ × ℤ)} {w : ℤ × ℤ → ℝ}
     (hw : ∀ uv ∈ S, 0 ≤ w uv) (l : Fin N × Fin N) :
@@ -767,6 +835,7 @@ theorem isSymm_reflConvMatrix2D (N : ℕ) [NeZero N] {S : Finset (ℤ × ℤ)} {
     (reflConvMatrix2D N S w).IsSymm := by
   rw [reflConvMatrix2D_eq_dct2Matrix2D_conj_diagonal N hS₁ hS₂ hw₁ hw₂, IsSymm, transpose_mul,
     transpose_mul, transpose_transpose, diagonal_transpose, Matrix.mul_assoc]
+
 /-- Under double symmetry of `(S, w)`, `orthDiagEigenvalues (dct2Matrix2D N)` recovers
 `reflConvEigenvalues N S w`. -/
 theorem orthDiagEigenvalues_dct2Matrix2D_reflConvMatrix2D
@@ -776,6 +845,7 @@ theorem orthDiagEigenvalues_dct2Matrix2D_reflConvMatrix2D
     orthDiagEigenvalues (dct2Matrix2D N) (reflConvMatrix2D N S w) = reflConvEigenvalues N S w := by
   rw [reflConvMatrix2D_eq_dct2Matrix2D_conj_diagonal N hS₁ hS₂ hw₁ hw₂]
   exact orthDiagEigenvalues_conj_diagonal (dct2Matrix2D_mem_unitaryGroup N) _
+
 /-- Under double symmetry of `(S, w)`, `orthDiagApprox (dct2Matrix2D N)` fixes
 `reflConvMatrix2D N S w`. -/
 theorem orthDiagApprox_dct2Matrix2D_reflConvMatrix2D
@@ -785,6 +855,7 @@ theorem orthDiagApprox_dct2Matrix2D_reflConvMatrix2D
     orthDiagApprox (dct2Matrix2D N) (reflConvMatrix2D N S w) = reflConvMatrix2D N S w := by
   rw [reflConvMatrix2D_eq_dct2Matrix2D_conj_diagonal N hS₁ hS₂ hw₁ hw₂]
   exact orthDiagApprox_conj_diagonal (dct2Matrix2D_mem_unitaryGroup N) _
+
 /-- Doubly symmetric reflexive convolution matrices with nonnegative weights summing to `1` are
 doubly stochastic. -/
 theorem reflConvMatrix2D_mem_doublyStochastic
@@ -845,6 +916,7 @@ theorem exists_orthDiagApprox_eq_self_fin_two :
       show C 0 1 = 1 / Real.sqrt 2 from dct2Matrix_zero_apply (N := 2) 1]
     field_simp; rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   linarith
+
 /-- Concrete `Fin 2` negative witness: `C = 1` and `A` with `A 0 1 = 3`, `A 1 0 = 1`,
 `A 0 0 = A 1 1 = 0` have both symmetrized off-diagonal and skew-symmetric errors nonzero, so
 `orthDiagApprox C A ≠ A`. -/
@@ -906,6 +978,7 @@ theorem exists_reflConvMatrix2D_doublyStochastic_fin_two :
     (fun uv huv ↦ by split_ifs; · exact hw_nn uv huv
                      · exact le_rfl) (by simp [S] : ((-1 : ℤ), (0 : ℤ)) ∈ S)
   rw [hhit] at hle; linarith
+
 /-- Concrete `Fin 2 × Fin 2` negative sharpness witness: `S = {(1, 0)}` with `w = 1` satisfies
 `w ≥ 0` and `∑ uv ∈ S, w uv = 1`, yet `reflConvMatrix2D 2 S w` is not symmetric. -/
 theorem exists_reflConvMatrix2D_not_isSymm_fin_two :

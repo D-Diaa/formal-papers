@@ -48,14 +48,17 @@ noncomputable def eulerQInvSeries (d : ℕ) (a : R) : PowerSeries R :=
 /-- At `d = 0`, `eulerQInvSeries R 0 a` evaluates to `1`. -/
 @[scoped simp] theorem eulerQInvSeries_zero (a : R) : eulerQInvSeries R 0 a = 1 := by
   simp [eulerQInvSeries]
+
 /-- For `0 < d`, `eulerQInvSeries R d a` is given by divisor-quotient powers of `a`. -/
 theorem eulerQInvSeries_of_pos {d : ℕ} (hd : 0 < d) (a : R) :
     eulerQInvSeries R d a = PowerSeries.mk fun n => if d ∣ n then a ^ (n / d) else 0 := by
   rw [eulerQInvSeries, ite_eq_right hd.ne']
+
 /-- Coefficient formula for `eulerQInvSeries R d a` when `0 < d`. -/
 theorem coeff_eulerQInvSeries_of_pos {d : ℕ} (hd : 0 < d) (a : R) (n : ℕ) :
     PowerSeries.coeff n (eulerQInvSeries R d a) = if d ∣ n then a ^ (n / d) else 0 := by
   rw [eulerQInvSeries_of_pos R hd a, PowerSeries.coeff_mk]
+
 /-- The constant coefficient of `eulerQInvSeries R d a` is always `1`. -/
 @[scoped simp] theorem constantCoeff_eulerQInvSeries (d : ℕ) (a : R) :
     PowerSeries.constantCoeff (eulerQInvSeries R d a) = 1 := by
@@ -63,6 +66,7 @@ theorem coeff_eulerQInvSeries_of_pos {d : ℕ} (hd : 0 < d) (a : R) (n : ℕ) :
   · simp
   · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_eulerQInvSeries_of_pos R hd a 0]
     simp
+
 /-- Strictly positive coefficients of `eulerQInvSeries R d a` below degree `d` vanish. -/
 theorem coeff_eulerQInvSeries_eq_zero_of_lt {d n : ℕ} (hn : 0 < n) (hnd : n < d) (a : R) :
     PowerSeries.coeff n (eulerQInvSeries R d a) = 0 := by
@@ -77,6 +81,7 @@ theorem eulerQInvSeries_eq_expand_geom {d : ℕ} (hd : d ≠ 0) (a : R) :
   split_ifs with hdn
   · rw [PowerSeries.coeff_mk]
   · rfl
+
 /-- Degree-`1` geometric-series identity `(1 - a • X) * ∑_{m ≥ 0} a ^ m X ^ m = 1`. -/
 theorem one_sub_smul_X_mul_geom (a : R) :
     (1 - a • PowerSeries.X : PowerSeries R) * (PowerSeries.mk fun m => a ^ m) = 1 := by
@@ -88,6 +93,7 @@ theorem one_sub_smul_X_mul_geom (a : R) :
     rw [map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mk,
       PowerSeries.coeff_mk, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero m), pow_succ',
       sub_self]
+
 /-- Right-inverse identity `(1 - a • X ^ d) * eulerQInvSeries R d a = 1` for `0 < d`. -/
 theorem one_sub_smul_X_pow_mul_eulerQInvSeries {d : ℕ} (hd : 0 < d) (a : R) :
     (1 - a • PowerSeries.X ^ d : PowerSeries R) * eulerQInvSeries R d a = 1 := by
@@ -96,6 +102,7 @@ theorem one_sub_smul_X_pow_mul_eulerQInvSeries {d : ℕ} (hd : 0 < d) (a : R) :
       PowerSeries.expand d hd.ne' (1 - a • PowerSeries.X) := by
     rw [map_sub, map_one, PowerSeries.expand_smul, PowerSeries.expand_X]
   rw [hexp, ← map_mul, one_sub_smul_X_mul_geom R a, map_one]
+
 /-- Left-inverse identity `eulerQInvSeries R d a * (1 - a • X ^ d) = 1` for `0 < d`. -/
 theorem eulerQInvSeries_mul_one_sub_smul_X_pow {d : ℕ} (hd : 0 < d) (a : R) :
     eulerQInvSeries R d a * (1 - a • PowerSeries.X ^ d : PowerSeries R) = 1 := by
@@ -114,10 +121,12 @@ noncomputable def eulerQFactor (d : ℕ) (a : R) : (PowerSeries R)ˣ :=
 /-- At `d = 0`, `eulerQFactor R 0 a` is `1`. -/
 @[scoped simp] theorem eulerQFactor_zero_left (a : R) : eulerQFactor R 0 a = 1 := by
   simp [eulerQFactor]
+
 /-- For `0 < d`, `(eulerQFactor R d a : PowerSeries R) = 1 - a • X ^ d`. -/
 theorem val_eulerQFactor {d : ℕ} (hd : 0 < d) (a : R) :
     ((eulerQFactor R d a : (PowerSeries R)ˣ) : PowerSeries R) = 1 - a • PowerSeries.X ^ d := by
   simp [eulerQFactor, hd.ne']
+
 /-- The underlying inverse series of `eulerQFactor R d a` is `eulerQInvSeries R d a`. -/
 @[scoped simp] theorem val_inv_eulerQFactor (d : ℕ) (a : R) :
     (((eulerQFactor R d a)⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) = eulerQInvSeries R d a := by
@@ -125,6 +134,7 @@ theorem val_eulerQFactor {d : ℕ} (hd : 0 < d) (a : R) :
   · simp
   · rw [eulerQFactor, dite_eq_right hd.ne']
     rfl
+
 /-- At `a = 0`, `eulerQFactor R d 0 = 1` for every `d : ℕ`. -/
 @[scoped simp] theorem eulerQFactor_zero_right (d : ℕ) : eulerQFactor R d 0 = 1 := by
   ext1
@@ -132,6 +142,7 @@ theorem val_eulerQFactor {d : ℕ} (hd : 0 < d) (a : R) :
   · simp
   · rw [val_eulerQFactor R hd 0]
     simp
+
 /-- Every `eulerQFactor R d a` has constant coefficient `1`. -/
 @[scoped simp] theorem constantCoeff_eulerQFactor (d : ℕ) (a : R) :
     PowerSeries.constantCoeff (eulerQFactor R d a : PowerSeries R) = 1 := by
@@ -139,6 +150,7 @@ theorem val_eulerQFactor {d : ℕ} (hd : 0 < d) (a : R) :
   · simp
   · rw [val_eulerQFactor R hd a, map_sub, map_one, PowerSeries.constantCoeff_smul, map_pow,
       PowerSeries.constantCoeff_X, zero_pow hd.ne', smul_zero, sub_zero]
+
 /-- Explicit coefficient formula for `eulerQFactor R d a` when `0 < d`. -/
 theorem coeff_eulerQFactor_of_pos {d : ℕ} (hd : 0 < d) (a : R) (n : ℕ) :
     PowerSeries.coeff n (eulerQFactor R d a : PowerSeries R) =
@@ -151,10 +163,12 @@ theorem coeff_eulerQFactor_of_pos {d : ℕ} (hd : 0 < d) (a : R) (n : ℕ) :
     split_ifs with hnd
     · ring
     · ring
+
 /-- Strictly positive coefficients of `eulerQFactor R d a` below degree `d` vanish. -/
 theorem coeff_eulerQFactor_eq_zero_of_lt {d n : ℕ} (hn : 0 < n) (hnd : n < d) (a : R) :
     PowerSeries.coeff n (eulerQFactor R d a : PowerSeries R) = 0 := by
   rw [coeff_eulerQFactor_of_pos R (hn.trans hnd) a n, ite_eq_right hn.ne', ite_eq_right hnd.ne]
+
 /-- Functoriality of `eulerQFactor` along any ring homomorphism `φ : R →+* S`. -/
 theorem map_eulerQFactor {S : Type*} [CommRing S] (φ : R →+* S) (d : ℕ) (a : R) :
     Units.map (PowerSeries.map φ : PowerSeries R →* PowerSeries S) (eulerQFactor R d a) =
@@ -179,28 +193,34 @@ variable {R : Type*} [CommRing R]
 /-- Logarithmic $q$-derivative `X * (d/dX u) * u⁻¹` of a unit `u : (PowerSeries R)ˣ`. -/
 noncomputable def qLogDeriv (u : (PowerSeries R)ˣ) : PowerSeries R :=
   PowerSeries.X * PowerSeries.derivative (u : PowerSeries R) * u.inv
+
 /-- Unfolding `qLogDeriv u` in terms of `((u⁻¹ : (PowerSeries R)ˣ) : PowerSeries R)`. -/
 theorem qLogDeriv_def (u : (PowerSeries R)ˣ) :
     qLogDeriv u = PowerSeries.X * PowerSeries.derivative (u : PowerSeries R) *
       ((u⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) := rfl
+
 /-- Clearing `u⁻¹` in `qLogDeriv u` recovers `X * derivative u`. -/
 theorem qLogDeriv_mul_val (u : (PowerSeries R)ˣ) :
     qLogDeriv u * (u : PowerSeries R) =
       PowerSeries.X * PowerSeries.derivative (u : PowerSeries R) := by
   rw [qLogDeriv_def, mul_assoc, Units.inv_mul, mul_one]
+
 /-- The constant term of `qLogDeriv u` vanishes for every `u : (PowerSeries R)ˣ`. -/
 @[scoped simp] theorem constantCoeff_qLogDeriv (u : (PowerSeries R)ˣ) :
     PowerSeries.constantCoeff (qLogDeriv u) = 0 := by
   rw [qLogDeriv_def, map_mul, map_mul, PowerSeries.constantCoeff_X, zero_mul, zero_mul]
+
 /-- Shifted coefficient formula for `qLogDeriv u` at `n + 1`. -/
 theorem coeff_succ_qLogDeriv (u : (PowerSeries R)ˣ) (n : ℕ) :
     PowerSeries.coeff (n + 1) (qLogDeriv u) = PowerSeries.coeff n
       (PowerSeries.derivative (u : PowerSeries R) *
         ((u⁻¹ : (PowerSeries R)ˣ) : PowerSeries R)) := by
   rw [qLogDeriv_def, mul_assoc, PowerSeries.coeff_succ_X_mul]
+
 /-- `qLogDeriv` maps `1` to `0`. -/
 @[scoped simp] theorem qLogDeriv_one : qLogDeriv (1 : (PowerSeries R)ˣ) = 0 := by
   rw [qLogDeriv_def, Units.val_one, PowerSeries.derivative_one, mul_zero, zero_mul]
+
 /-- Multiplicative-to-additive law `qLogDeriv (u * v) = qLogDeriv u + qLogDeriv v`. -/
 theorem qLogDeriv_mul (u v : (PowerSeries R)ˣ) :
     qLogDeriv (u * v) = qLogDeriv u + qLogDeriv v := by
@@ -221,6 +241,7 @@ noncomputable def qLogDerivAddHom (R : Type*) [CommRing R] :
   toFun u := qLogDeriv (Additive.toMul u)
   map_zero' := qLogDeriv_one
   map_add' u v := qLogDeriv_mul (Additive.toMul u) (Additive.toMul v)
+
 /-- Bundled multiplicative homomorphism `(PowerSeries R)ˣ →* Multiplicative (PowerSeries R)`. -/
 noncomputable def qLogDerivMulHom (R : Type*) [CommRing R] :
     (PowerSeries R)ˣ →* Multiplicative (PowerSeries R) :=
@@ -233,21 +254,27 @@ variable {R : Type*} [CommRing R]
 /-- Evaluating `qLogDerivAddHom R` on `Additive.ofMul u` yields `qLogDeriv u`. -/
 @[scoped simp] theorem qLogDerivAddHom_ofMul (u : (PowerSeries R)ˣ) :
     qLogDerivAddHom R (Additive.ofMul u) = qLogDeriv u := rfl
+
 /-- Unwrapping `qLogDerivMulHom R u` yields `qLogDeriv u`. -/
 @[scoped simp] theorem toAdd_qLogDerivMulHom (u : (PowerSeries R)ˣ) :
     Multiplicative.toAdd (qLogDerivMulHom R u) = qLogDeriv u := rfl
+
 /-- Inversion law `qLogDeriv u⁻¹ = -qLogDeriv u`. -/
 @[scoped simp] theorem qLogDeriv_inv (u : (PowerSeries R)ˣ) : qLogDeriv u⁻¹ = -qLogDeriv u :=
   map_neg (qLogDerivAddHom R) (Additive.ofMul u)
+
 /-- Division law `qLogDeriv (u / v) = qLogDeriv u - qLogDeriv v`. -/
 theorem qLogDeriv_div (u v : (PowerSeries R)ˣ) : qLogDeriv (u / v) = qLogDeriv u - qLogDeriv v :=
   map_sub (qLogDerivAddHom R) (Additive.ofMul u) (Additive.ofMul v)
+
 /-- Natural-number power rule `qLogDeriv (u ^ n) = n • qLogDeriv u`. -/
 theorem qLogDeriv_npow (u : (PowerSeries R)ˣ) (n : ℕ) : qLogDeriv (u ^ n) = n • qLogDeriv u :=
   map_nsmul (qLogDerivAddHom R) n (Additive.ofMul u)
+
 /-- Integer power rule `qLogDeriv (u ^ m) = m • qLogDeriv u` for all `m : ℤ`. -/
 theorem qLogDeriv_zpow (u : (PowerSeries R)ˣ) (m : ℤ) : qLogDeriv (u ^ m) = m • qLogDeriv u :=
   map_zsmul (qLogDerivAddHom R) m (Additive.ofMul u)
+
 /-- Finite-product rule for `qLogDeriv` over any `Finset`. -/
 theorem qLogDeriv_prod {ι : Type*} (s : Finset ι) (f : ι → (PowerSeries R)ˣ) :
     qLogDeriv (∏ i ∈ s, f i) = ∑ i ∈ s, qLogDeriv (f i) := by
@@ -255,6 +282,7 @@ theorem qLogDeriv_prod {ι : Type*} (s : Finset ι) (f : ι → (PowerSeries R)�
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s his ih => rw [Finset.prod_insert his, qLogDeriv_mul, ih, Finset.sum_insert his]
+
 /-- Naturality of `qLogDeriv` under coefficientwise ring homomorphisms `φ : R →+* S`. -/
 theorem map_qLogDeriv {S : Type*} [CommRing S] (φ : R →+* S) (u : (PowerSeries R)ˣ) :
     PowerSeries.map φ (qLogDeriv u) =
@@ -300,6 +328,7 @@ theorem qLogDeriv_eulerQFactor_eq_smul_sub (R : Type*) [CommRing R] {d : ℕ} (h
           ring
     _ = -(d : R) • (eulerQInvSeries R d a - 1) := by
       rw [hgeom, ← PowerSeries.smul_eq_C_mul, neg_smul]
+
 /-- Explicit `PowerSeries.mk` divisor-power expansion of `qLogDeriv (eulerQFactor R d a)`. -/
 theorem qLogDeriv_eulerQFactor_eq_mk (R : Type*) [CommRing R] {d : ℕ} (hd : 0 < d) (a : R) :
     qLogDeriv (eulerQFactor R d a) = -PowerSeries.mk fun n =>
@@ -314,6 +343,7 @@ theorem qLogDeriv_eulerQFactor_eq_mk (R : Type*) [CommRing R] {d : ℕ} (hd : 0 
     split_ifs with hdn
     · ring
     · ring
+
 /-- Positive-degree `n`-th coefficient formula for `qLogDeriv (eulerQFactor R d a)`. -/
 theorem coeff_qLogDeriv_eulerQFactor (R : Type*) [CommRing R] {d n : ℕ} (hd : 0 < d)
     (hn : 0 < n) (a : R) :
@@ -323,12 +353,14 @@ theorem coeff_qLogDeriv_eulerQFactor (R : Type*) [CommRing R] {d n : ℕ} (hd : 
   split_ifs with hdn
   · ring
   · ring
+
 /-- Divisor-multiple `(m * d)`-th coefficient formula for `qLogDeriv (eulerQFactor R d a)`. -/
 theorem coeff_mul_qLogDeriv_eulerQFactor (R : Type*) [CommRing R] {d m : ℕ} (hd : 0 < d)
     (hm : 0 < m) (a : R) :
     PowerSeries.coeff (m * d) (qLogDeriv (eulerQFactor R d a)) = -(d : R) * a ^ m := by
   rw [coeff_qLogDeriv_eulerQFactor R hd (Nat.mul_pos hm hd) a, ite_eq_left (dvd_mul_left d m),
     Nat.mul_div_cancel m hd]
+
 /-- Non-divisible coefficients of `qLogDeriv (eulerQFactor R d a)` vanish. -/
 theorem coeff_qLogDeriv_eulerQFactor_of_not_dvd (R : Type*) [CommRing R] {d n : ℕ} (hd : 0 < d)
     (hnd : ¬ d ∣ n) (a : R) :
@@ -357,26 +389,34 @@ theorem ext {g h : FormalQUnit R} (hord : g.ord = h.ord) (hu : g.oneUnit = h.one
   cases g
   cases h
   congr
+
 /-- Equality of `FormalQUnit R` elements reduces to equality of `ord` and `oneUnit`. -/
 theorem ext_iff {g h : FormalQUnit R} : g = h ↔ g.ord = h.ord ∧ g.oneUnit = h.oneUnit :=
   ⟨fun h => h ▸ ⟨rfl, rfl⟩, fun ⟨hord, hu⟩ => ext hord hu⟩
+
 /-- Identity element `(0, 1)` of `FormalQUnit R`. -/
 noncomputable scoped instance instOneFormalQUnit : One (FormalQUnit R) := ⟨⟨0, 1⟩⟩
+
 /-- Multiplication `(m₁ + m₂, u₁ * u₂)` on `FormalQUnit R`. -/
 noncomputable scoped instance instMulFormalQUnit : Mul (FormalQUnit R) :=
   ⟨fun g h => ⟨g.ord + h.ord, g.oneUnit * h.oneUnit⟩⟩
+
 /-- Inversion `(-m, u⁻¹)` on `FormalQUnit R`. -/
 noncomputable scoped instance instInvFormalQUnit : Inv (FormalQUnit R) :=
   ⟨fun g => ⟨-g.ord, g.oneUnit⁻¹⟩⟩
+
 /-- Division `(m₁ - m₂, u₁ / u₂)` on `FormalQUnit R`. -/
 noncomputable scoped instance instDivFormalQUnit : Div (FormalQUnit R) :=
   ⟨fun g h => ⟨g.ord - h.ord, g.oneUnit / h.oneUnit⟩⟩
+
 /-- Natural-number power `(n • m, u ^ n)` on `FormalQUnit R`. -/
 noncomputable scoped instance instPowNatFormalQUnit : Pow (FormalQUnit R) ℕ :=
   ⟨fun g n => ⟨n • g.ord, g.oneUnit ^ n⟩⟩
+
 /-- Integer power `(k • m, u ^ k)` on `FormalQUnit R`. -/
 noncomputable scoped instance instPowIntFormalQUnit : Pow (FormalQUnit R) ℤ :=
   ⟨fun g k => ⟨k • g.ord, g.oneUnit ^ k⟩⟩
+
 /-- Abelian group structure on `FormalQUnit R` representing Laurent $q$-units `q ^ ord · u`. -/
 noncomputable scoped instance instCommGroupFormalQUnit : CommGroup (FormalQUnit R) where
   mul_assoc a b c := ext (add_assoc a.ord b.ord c.ord) (mul_assoc a.oneUnit b.oneUnit c.oneUnit)
@@ -403,19 +443,30 @@ noncomputable scoped instance instCommGroupFormalQUnit : CommGroup (FormalQUnit 
   div_eq_mul_inv a b := ext (sub_eq_add_neg a.ord b.ord) (div_eq_mul_inv a.oneUnit b.oneUnit)
 
 @[scoped simp] theorem ord_one : (1 : FormalQUnit R).ord = 0 := rfl
+
 @[scoped simp] theorem oneUnit_one : (1 : FormalQUnit R).oneUnit = 1 := rfl
+
 @[scoped simp] theorem ord_mul (g h : FormalQUnit R) : (g * h).ord = g.ord + h.ord := rfl
+
 @[scoped simp]
 theorem oneUnit_mul (g h : FormalQUnit R) : (g * h).oneUnit = g.oneUnit * h.oneUnit := rfl
+
 @[scoped simp] theorem ord_inv (g : FormalQUnit R) : g⁻¹.ord = -g.ord := rfl
+
 @[scoped simp] theorem oneUnit_inv (g : FormalQUnit R) : g⁻¹.oneUnit = g.oneUnit⁻¹ := rfl
+
 @[scoped simp] theorem ord_div (g h : FormalQUnit R) : (g / h).ord = g.ord - h.ord := rfl
+
 @[scoped simp]
 theorem oneUnit_div (g h : FormalQUnit R) : (g / h).oneUnit = g.oneUnit / h.oneUnit := rfl
+
 @[scoped simp] theorem ord_npow (g : FormalQUnit R) (n : ℕ) : (g ^ n).ord = n • g.ord := rfl
+
 @[scoped simp]
 theorem oneUnit_npow (g : FormalQUnit R) (n : ℕ) : (g ^ n).oneUnit = g.oneUnit ^ n := rfl
+
 @[scoped simp] theorem ord_zpow (g : FormalQUnit R) (k : ℤ) : (g ^ k).ord = k • g.ord := rfl
+
 @[scoped simp]
 theorem oneUnit_zpow (g : FormalQUnit R) (k : ℤ) : (g ^ k).oneUnit = g.oneUnit ^ k := rfl
 
@@ -426,12 +477,15 @@ noncomputable def ofOneUnit (R : Type*) [CommRing R] : (PowerSeries R)ˣ →* Fo
   toFun u := ⟨0, u⟩
   map_one' := rfl
   map_mul' _ _ := ext (zero_add 0).symm rfl
+
 /-- Pure monomial $q$-power `q ^ m` in `FormalQUnit R`. -/
 noncomputable def qMonomial (R : Type*) [CommRing R] (m : ℤ) : FormalQUnit R := ⟨m, 1⟩
+
 /-- Every `g : FormalQUnit R` decomposes as `qMonomial R g.ord * ofOneUnit R g.oneUnit`. -/
 theorem eq_qMonomial_mul_ofOneUnit {R : Type*} [CommRing R] (g : FormalQUnit R) :
     g = qMonomial R g.ord * ofOneUnit R g.oneUnit :=
   ext (add_zero g.ord).symm (one_mul g.oneUnit).symm
+
 /-- Coefficientwise base-change homomorphism `FormalQUnit R →* FormalQUnit S`. -/
 noncomputable def map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) :
     FormalQUnit R →* FormalQUnit S where
@@ -450,18 +504,22 @@ variable {R : Type*} [CommRing R]
 /-- Weight-$2$ Eisenstein logarithmic $q$-series `C g.ord + qLogDeriv g.oneUnit`. -/
 noncomputable def eisensteinQSeries (g : FormalQUnit R) : PowerSeries R :=
   PowerSeries.C (g.ord : R) + qLogDeriv g.oneUnit
+
 /-- The constant coefficient of `eisensteinQSeries g` recovers `(g.ord : R)`. -/
 @[scoped simp] theorem constantCoeff_eisensteinQSeries (g : FormalQUnit R) :
     PowerSeries.constantCoeff (eisensteinQSeries g) = (g.ord : R) := by
   rw [eisensteinQSeries, map_add, PowerSeries.constantCoeff_C, constantCoeff_qLogDeriv, add_zero]
+
 /-- For `0 < n`, `coeff n (eisensteinQSeries g) = coeff n (qLogDeriv g.oneUnit)`. -/
 theorem coeff_eisensteinQSeries_of_pos (g : FormalQUnit R) {n : ℕ} (hn : 0 < n) :
     PowerSeries.coeff n (eisensteinQSeries g) = PowerSeries.coeff n (qLogDeriv g.oneUnit) := by
   rw [eisensteinQSeries, map_add, PowerSeries.coeff_C_of_ne_zero hn.ne', zero_add]
+
 /-- `eisensteinQSeries` maps `1` to `0`. -/
 @[scoped simp] theorem eisensteinQSeries_one : eisensteinQSeries (1 : FormalQUnit R) = 0 := by
   rw [eisensteinQSeries, FormalQUnit.ord_one, Int.cast_zero, map_zero, FormalQUnit.oneUnit_one,
     qLogDeriv_one, add_zero]
+
 /-- `eisensteinQSeries` converts multiplication in `FormalQUnit R` into addition. -/
 theorem eisensteinQSeries_mul (g h : FormalQUnit R) :
     eisensteinQSeries (g * h) = eisensteinQSeries g + eisensteinQSeries h := by
@@ -477,6 +535,7 @@ noncomputable def eisensteinQSeriesAddHom (R : Type*) [CommRing R] :
   toFun g := eisensteinQSeries (Additive.toMul g)
   map_zero' := eisensteinQSeries_one
   map_add' g h := eisensteinQSeries_mul (Additive.toMul g) (Additive.toMul h)
+
 /-- Bundled multiplicative homomorphism `FormalQUnit R →* Multiplicative (PowerSeries R)`. -/
 noncomputable def eisensteinQSeriesMulHom (R : Type*) [CommRing R] :
     FormalQUnit R →* Multiplicative (PowerSeries R) :=
@@ -490,10 +549,12 @@ variable {R : Type*} [CommRing R]
 @[scoped simp] theorem eisensteinQSeries_inv (g : FormalQUnit R) :
     eisensteinQSeries g⁻¹ = -eisensteinQSeries g :=
   map_neg (eisensteinQSeriesAddHom R) (Additive.ofMul g)
+
 /-- `eisensteinQSeries` converts integer powers `g ^ m` into `m • eisensteinQSeries g`. -/
 theorem eisensteinQSeries_zpow (g : FormalQUnit R) (m : ℤ) :
     eisensteinQSeries (g ^ m) = m • eisensteinQSeries g :=
   map_zsmul (eisensteinQSeriesAddHom R) m (Additive.ofMul g)
+
 /-- Finite-product rule for `eisensteinQSeries` over any `Finset`. -/
 theorem eisensteinQSeries_prod {ι : Type*} (s : Finset ι) (f : ι → FormalQUnit R) :
     eisensteinQSeries (∏ i ∈ s, f i) = ∑ i ∈ s, eisensteinQSeries (f i) := by
@@ -502,6 +563,7 @@ theorem eisensteinQSeries_prod {ι : Type*} (s : Finset ι) (f : ι → FormalQU
   | empty => simp
   | insert i s his ih =>
     rw [Finset.prod_insert his, eisensteinQSeries_mul, ih, Finset.sum_insert his]
+
 /-- Base-change naturality of `eisensteinQSeries` under `φ : R →+* S`. -/
 theorem map_eisensteinQSeries {S : Type*} [CommRing S] (φ : R →+* S) (g : FormalQUnit R) :
     PowerSeries.map φ (eisensteinQSeries g) = eisensteinQSeries (FormalQUnit.map φ g) := by
@@ -525,10 +587,12 @@ noncomputable def upSeries (p : ℕ) : PowerSeries R →ₗ[R] PowerSeries R whe
   map_smul' _ _ := by
     ext n
     simp
+
 /-- Coefficient formula for `upSeries p f`. -/
 @[scoped simp] theorem coeff_upSeries (p : ℕ) (f : PowerSeries R) (n : ℕ) :
     PowerSeries.coeff n (upSeries p f) = PowerSeries.coeff (p * n) f :=
   PowerSeries.coeff_mk n (fun k => PowerSeries.coeff (p * k) f)
+
 /-- The constant coefficient is preserved by `upSeries p`. -/
 @[scoped simp] theorem constantCoeff_upSeries (p : ℕ) (f : PowerSeries R) :
     PowerSeries.constantCoeff (upSeries p f) = PowerSeries.constantCoeff f := by
@@ -541,23 +605,28 @@ noncomputable def vpSeries (p : ℕ) : PowerSeries R →ₐ[R] PowerSeries R :=
     { toRingHom := PowerSeries.C.comp PowerSeries.constantCoeff
       commutes' := fun _ => rfl }
   else PowerSeries.expand p hp
+
 /-- For `0 < p`, `vpSeries p` coincides with `PowerSeries.expand p hp.ne'`. -/
 theorem vpSeries_of_pos {p : ℕ} (hp : 0 < p) (f : PowerSeries R) :
     vpSeries p f = PowerSeries.expand p hp.ne' f := by simp [vpSeries, hp.ne']
+
 /-- Coefficient of `vpSeries p f` at `p * n` when `0 < p`. -/
 theorem coeff_vpSeries_mul {p : ℕ} (hp : 0 < p) (f : PowerSeries R) (n : ℕ) :
     PowerSeries.coeff (p * n) (vpSeries p f) = PowerSeries.coeff n f := by
   rw [vpSeries_of_pos hp f, PowerSeries.coeff_expand_mul]
+
 /-- Coefficient of `vpSeries p f` vanishes when `¬ p ∣ n` and `0 < p`. -/
 theorem coeff_vpSeries_of_not_dvd {p n : ℕ} (hp : 0 < p) (hnp : ¬ p ∣ n) (f : PowerSeries R) :
     PowerSeries.coeff n (vpSeries p f) = 0 := by
   rw [vpSeries_of_pos hp f]
   exact PowerSeries.coeff_expand_of_not_dvd p hp.ne' f hnp
+
 /-- Left-inverse relation `U_p (V_p f) = f` on `PowerSeries R` for `0 < p`. -/
 @[scoped simp] theorem upSeries_vpSeries {p : ℕ} (hp : 0 < p) (f : PowerSeries R) :
     upSeries p (vpSeries p f) = f := by
   ext n
   rw [coeff_upSeries, coeff_vpSeries_mul hp f n]
+
 /-- Frobenius projection identity `U_p (V_p f * g) = f * U_p g` on `PowerSeries R` for `0 < p`. -/
 theorem upSeries_vpSeries_mul {p : ℕ} (hp : 0 < p) (f g : PowerSeries R) :
     upSeries p (vpSeries p f * g) = f * upSeries p g := by
@@ -596,9 +665,11 @@ theorem upSeries_vpSeries_mul {p : ℕ} (hp : 0 < p) (f g : PowerSeries R) :
 /-- Multiplicative endomorphism `vpSeriesUnit p` on `(PowerSeries R)ˣ` induced by `vpSeries p`. -/
 noncomputable def vpSeriesUnit (p : ℕ) : (PowerSeries R)ˣ →* (PowerSeries R)ˣ :=
   Units.map (vpSeries (R := R) p).toMonoidHom
+
 /-- Coercion of `vpSeriesUnit p u` to `PowerSeries R` equals `vpSeries p u`. -/
 @[scoped simp] theorem val_vpSeriesUnit (p : ℕ) (u : (PowerSeries R)ˣ) :
     ((vpSeriesUnit p u : (PowerSeries R)ˣ) : PowerSeries R) = vpSeries p (u : PowerSeries R) := rfl
+
 /-- Action of `vpSeriesUnit p` (`0 < p`) on `eulerQFactor R d a`. -/
 theorem vpSeriesUnit_eulerQFactor {p : ℕ} (hp : 0 < p) (d : ℕ) (a : R) :
     vpSeriesUnit p (eulerQFactor R d a) = eulerQFactor R (p * d) a := by
@@ -608,6 +679,7 @@ theorem vpSeriesUnit_eulerQFactor {p : ℕ} (hp : 0 < p) (d : ℕ) (a : R) :
   · rw [val_vpSeriesUnit, val_eulerQFactor R hd a, val_eulerQFactor R (Nat.mul_pos hp hd) a,
       vpSeries_of_pos hp, map_sub, map_one, PowerSeries.expand_smul, map_pow, PowerSeries.expand_X,
       ← pow_mul]
+
 /-- Intertwining law `qLogDeriv (vpSeriesUnit p u) = p • vpSeries p (qLogDeriv u)`. -/
 theorem qLogDeriv_vpSeriesUnit (p : ℕ) (u : (PowerSeries R)ˣ) :
     qLogDeriv (vpSeriesUnit p u) = p • vpSeries p (qLogDeriv u) := by
@@ -644,12 +716,14 @@ theorem qLogDeriv_vpSeriesUnit (p : ℕ) (u : (PowerSeries R)ˣ) :
       _ = (p : PowerSeries R) * (vpSeries p PowerSeries.X * du * iu) := by
         rw [hXpow]
         ring
+
 /-- Frobenius substitution `q ↦ q ^ p` on `FormalQUnit R`. -/
 noncomputable def vpFormalQUnit (p : ℕ) : FormalQUnit R →* FormalQUnit R where
   toFun g := ⟨(p : ℤ) * g.ord, vpSeriesUnit p g.oneUnit⟩
   map_one' := FormalQUnit.ext (mul_zero _) (map_one _)
   map_mul' g h :=
     FormalQUnit.ext (mul_add (p : ℤ) g.ord h.ord) (map_mul (vpSeriesUnit p) g.oneUnit h.oneUnit)
+
 /-- Intertwining of `eisensteinQSeries` with `vpFormalQUnit p`. -/
 theorem eisensteinQSeries_vpFormalQUnit (p : ℕ) (g : FormalQUnit R) :
     eisensteinQSeries (vpFormalQUnit p g) = p • vpSeries p (eisensteinQSeries g) := by
@@ -671,11 +745,13 @@ end HeckeAndSmoothing
 noncomputable def smoothedEulerQFactor (R : Type*) [CommRing R] (c d : ℕ) (a : R) :
     (PowerSeries R)ˣ :=
   eulerQFactor R d a ^ (c ^ 2) * (eulerQFactor R (c * d) (a ^ c))⁻¹
+
 /-- Logarithmic $q$-derivative decomposition of `smoothedEulerQFactor R c d a`. -/
 theorem qLogDeriv_smoothedEulerQFactor (R : Type*) [CommRing R] (c d : ℕ) (a : R) :
     qLogDeriv (smoothedEulerQFactor R c d a) =
       (c ^ 2) • qLogDeriv (eulerQFactor R d a) - qLogDeriv (eulerQFactor R (c * d) (a ^ c)) := by
   rw [smoothedEulerQFactor, qLogDeriv_mul, qLogDeriv_npow, qLogDeriv_inv, sub_eq_add_neg]
+
 /-- Exact Fourier-coefficient formula for `qLogDeriv (smoothedEulerQFactor R c d a)`. -/
 theorem coeff_qLogDeriv_smoothedEulerQFactor (R : Type*) [CommRing R] {c d n : ℕ}
     (hc : 0 < c) (hd : 0 < d) (hn : 0 < n) (a : R) :
@@ -703,6 +779,7 @@ theorem coeff_qLogDeriv_smoothedEulerQFactor (R : Type*) [CommRing R] {c d n : �
 noncomputable def eulerTruncQUnit (R : Type*) [CommRing R] (b : ℕ → R) (M : ℕ) :
     (PowerSeries R)ˣ :=
   ∏ d ∈ Finset.Icc 1 M, eulerQFactor R d (b d)
+
 private theorem eulerTruncQUnit_succ (R : Type*) [CommRing R] (b : ℕ → R) (M : ℕ) :
     eulerTruncQUnit R b (M + 1) =
       eulerTruncQUnit R b M * eulerQFactor R (M + 1) (b (M + 1)) := by
@@ -713,6 +790,7 @@ private theorem eulerTruncQUnit_succ (R : Type*) [CommRing R] (b : ℕ → R) (M
     omega
   rw [hIcc, Finset.prod_insert (by simp)]
   exact mul_comm _ _
+
 private theorem coeff_mul_eq_of_lt {R : Type*} [CommRing R] {f g : PowerSeries R} {d n : ℕ}
     (hnd : n < d) (hg0 : PowerSeries.constantCoeff g = 1)
     (hglt : ∀ k, 0 < k → k < d → PowerSeries.coeff k g = 0) :
@@ -727,6 +805,7 @@ private theorem coeff_mul_eq_of_lt {R : Type*} [CommRing R] {f g : PowerSeries R
     rw [hglt j hj0 (by omega), mul_zero]
   · intro hnot
     exact (hnot (Finset.mem_antidiagonal.mpr (add_zero n))).elim
+
 /-- Degree stabilization of `eulerTruncQUnit R b M` for `n ≤ M`. -/
 theorem coeff_val_eulerTruncQUnit_eq_of_le (R : Type*) [CommRing R] (b : ℕ → R) {n M : ℕ}
     (hnM : n ≤ M) :
@@ -739,6 +818,7 @@ theorem coeff_val_eulerTruncQUnit_eq_of_le (R : Type*) [CommRing R] (b : ℕ →
       coeff_mul_eq_of_lt (Nat.lt_succ_of_le hnk) (constantCoeff_eulerQFactor R (k + 1) _)]
     · exact ih
     · exact fun j hj0 hjk => coeff_eulerQFactor_eq_zero_of_lt R hj0 hjk (b (k + 1))
+
 /-- Degree stabilization of `(eulerTruncQUnit R b M)⁻¹` for `n ≤ M`. -/
 theorem coeff_inv_eulerTruncQUnit_eq_of_le (R : Type*) [CommRing R] (b : ℕ → R) {n M : ℕ}
     (hnM : n ≤ M) :
@@ -755,6 +835,7 @@ theorem coeff_inv_eulerTruncQUnit_eq_of_le (R : Type*) [CommRing R] (b : ℕ →
       (constantCoeff_eulerQInvSeries R (k + 1) (b (k + 1)))]
     · exact ih
     · exact fun j hj0 hjk => coeff_eulerQInvSeries_eq_zero_of_lt R hj0 hjk (b (k + 1))
+
 /-- Right-inverse identity for the coefficientwise-stabilized infinite Euler--Siegel series. -/
 theorem eulerInfinite_val_mul_inv (R : Type*) [CommRing R] (b : ℕ → R) :
     (PowerSeries.mk fun n => PowerSeries.coeff n (eulerTruncQUnit R b n : PowerSeries R)) *
@@ -788,6 +869,7 @@ noncomputable def eulerInfiniteQUnit (R : Type*) [CommRing R] (b : ℕ → R) :
     PowerSeries.coeff n (((eulerTruncQUnit R b n)⁻¹ : (PowerSeries R)ˣ) : PowerSeries R)
   val_inv := eulerInfinite_val_mul_inv R b
   inv_val := (mul_comm _ _).trans (eulerInfinite_val_mul_inv R b)
+
 /-- Up to degree `M`, `eulerInfiniteQUnit R b` agrees with `eulerTruncQUnit R b M`. -/
 theorem coeff_eulerInfiniteQUnit_eq_trunc (R : Type*) [CommRing R] (b : ℕ → R) {n M : ℕ}
     (hnM : n ≤ M) :
@@ -795,6 +877,7 @@ theorem coeff_eulerInfiniteQUnit_eq_trunc (R : Type*) [CommRing R] (b : ℕ → 
       PowerSeries.coeff n (eulerTruncQUnit R b M : PowerSeries R) := by
   rw [eulerInfiniteQUnit, Units.val_mk, PowerSeries.coeff_mk]
   exact (coeff_val_eulerTruncQUnit_eq_of_le R b hnM).symm
+
 /-- Up to degree `M`, `(eulerInfiniteQUnit R b)⁻¹` agrees with `(eulerTruncQUnit R b M)⁻¹`. -/
 theorem coeff_inv_eulerInfiniteQUnit_eq_trunc (R : Type*) [CommRing R] (b : ℕ → R) {n M : ℕ}
     (hnM : n ≤ M) :
@@ -802,6 +885,7 @@ theorem coeff_inv_eulerInfiniteQUnit_eq_trunc (R : Type*) [CommRing R] (b : ℕ 
       PowerSeries.coeff n (((eulerTruncQUnit R b M)⁻¹ : (PowerSeries R)ˣ) : PowerSeries R) := by
   rw [eulerInfiniteQUnit, Units.inv_mk, PowerSeries.coeff_mk]
   exact (coeff_inv_eulerTruncQUnit_eq_of_le R b hnM).symm
+
 /-- At degree `n`, `qLogDeriv (eulerInfiniteQUnit R b)` matches `eulerTruncQUnit R b n`. -/
 theorem coeff_qLogDeriv_eulerInfiniteQUnit_eq_trunc (R : Type*) [CommRing R] (b : ℕ → R) (n : ℕ) :
     PowerSeries.coeff n (qLogDeriv (eulerInfiniteQUnit R b)) =
@@ -920,10 +1004,12 @@ private theorem natDegree_prod_X_sub_C_le {A : Type*} [CommRing A] (f : ℕ → 
     rw [Finset.prod_range_succ]
     exact Polynomial.natDegree_mul_le.trans
       (Nat.add_le_add ih (Polynomial.natDegree_X_sub_C_le (f k)))
+
 private theorem reflect_one_X_sub_C {A : Type*} [CommRing A] (c : A) :
     Polynomial.reflect 1 (Polynomial.X - Polynomial.C c) = 1 - Polynomial.C c * Polynomial.X := by
   rw [sub_eq_add_neg, Polynomial.reflect_add, Polynomial.reflect_one_X, ← map_neg Polynomial.C c,
     Polynomial.reflect_C (-c) 1, pow_one, map_neg Polynomial.C c, neg_mul, ← sub_eq_add_neg]
+
 private theorem reflect_prod_X_sub_C {A : Type*} [CommRing A] (f : ℕ → A) (m : ℕ) :
     Polynomial.reflect m (∏ j ∈ Finset.range m, (Polynomial.X - Polynomial.C (f j))) =
       ∏ j ∈ Finset.range m, (1 - Polynomial.C (f j) * Polynomial.X) := by
@@ -989,6 +1075,7 @@ theorem prod_eulerQFactor_primitiveRoot {A : Type*} [CommRing A] [IsDomain A] {p
     have hX : φ Polynomial.X = a • PowerSeries.X ^ d := Polynomial.eval₂_X _ _
     rw [hX, smul_pow, ← pow_mul, mul_comm d p] at heval
     exact heval
+
 /-- Cyclotomic norm compatibility for Kato's $c$-smoothed factors when `Nat.Coprime c p`. -/
 theorem prod_smoothedEulerQFactor_primitiveRoot {A : Type*} [CommRing A] [IsDomain A] {c p : ℕ}
     (hp : 0 < p) (hcp : Nat.Coprime c p) {ζ : A} (hζ : IsPrimitiveRoot ζ p) (d : ℕ) (a : A) :
@@ -1009,6 +1096,7 @@ theorem prod_smoothedEulerQFactor_primitiveRoot {A : Type*} [CommRing A] [IsDoma
   have hmul : p * (c * d) = c * (p * d) := by ring
   have hpow : (a ^ c) ^ p = (a ^ p) ^ c := by rw [← pow_mul, mul_comm c p, pow_mul]
   rw [hmul, hpow]
+
 /-- Logarithmic $q$-derivative trace form of Kato's Proposition 2.3. -/
 theorem sum_qLogDeriv_eulerQFactor_primitiveRoot {A : Type*} [CommRing A] [IsDomain A] {p : ℕ}
     (hp : 0 < p) {ζ : A} (hζ : IsPrimitiveRoot ζ p) (d : ℕ) (a : A) :
@@ -1028,6 +1116,7 @@ def siegelSmoothedOrdNum (c N r : ℕ) : ℤ :=
   let r' : ℤ := ((c * r) % N : ℕ)
   6 * ((c : ℤ) ^ 2 * (r : ℤ) ^ 2 - r' ^ 2) -
     6 * (N : ℤ) * ((c : ℤ) ^ 2 * (r : ℤ) - r') + ((c : ℤ) ^ 2 - 1) * (N : ℤ) ^ 2
+
 /-- Integer cuspidal $q_N$-adic order of Kato's $c$-smoothed Siegel unit ${}_c g_{r/N, 0}$. -/
 def siegelSmoothedOrd (c N r : ℕ) : ℤ :=
   if N = 0 then 0 else siegelSmoothedOrdNum c N r / (12 * (N : ℤ))
@@ -1081,10 +1170,12 @@ theorem twelve_dvd_sq_sub_one_iff_coprime_six (c : ℕ) :
     · refine ⟨3 * (q : ℤ) ^ 2 + 5 * (q : ℤ) + 2, ?_⟩
       push_cast
       ring
+
 private theorem even_mul_pred_int (x : ℤ) : (2 : ℤ) ∣ x * (x - 1) := by
   rcases Int.even_or_odd x with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · exact ⟨k * (k + k - 1), by ring⟩
   · exact ⟨k * (2 * k + 1), by ring⟩
+
 /-- `siegelSmoothedOrdNum c N r - (c^2 - 1) * N^2` is always divisible by `12 * N`. -/
 theorem twelve_mul_dvd_siegelSmoothedOrdNum_sub (c N r : ℕ) :
     (12 * (N : ℤ)) ∣ (siegelSmoothedOrdNum c N r - ((c : ℤ) ^ 2 - 1) * (N : ℤ) ^ 2) := by
@@ -1112,6 +1203,7 @@ theorem twelve_mul_dvd_siegelSmoothedOrdNum_sub (c N r : ℕ) :
       rw [hc2, add_mul, hdiv]
     rw [hc2r2, hc2r]
     linear_combination 6 * (N : ℤ) ^ 2 * hk2
+
 /-- Whenever `Nat.Coprime c 6`, `12 * N` divides `siegelSmoothedOrdNum c N r`. -/
 theorem twelve_mul_dvd_siegelSmoothedOrdNum {c N r : ℕ} (hc : Nat.Coprime c 6) :
     (12 * (N : ℤ)) ∣ siegelSmoothedOrdNum c N r := by
@@ -1125,6 +1217,7 @@ theorem twelve_mul_dvd_siegelSmoothedOrdNum {c N r : ℕ} (hc : Nat.Coprime c 6)
 noncomputable def siegelOneUnit (R : Type*) [CommRing R] (N r : ℕ) : (PowerSeries R)ˣ :=
   eulerInfiniteQUnit R (fun d => if d % N = r then 1 else 0) *
     eulerInfiniteQUnit R (fun d => if d % N = N - r then 1 else 0)
+
 /-- Kato's level-$N$ $c$-smoothed Siegel formal $q_N$-unit `${}_c g_{r/N, 0} ∈ FormalQUnit R`. -/
 noncomputable def smoothedSiegelQUnit (R : Type*) [CommRing R] (c N r : ℕ) : FormalQUnit R where
   ord := siegelSmoothedOrd c N r
@@ -1132,12 +1225,15 @@ noncomputable def smoothedSiegelQUnit (R : Type*) [CommRing R] (c N r : ℕ) : F
 
 /-- **Concrete Producer 1**: Integral $(c = 7, N = 5, r = 1)$ Siegel unit in `FormalQUnit ℤ`. -/
 noncomputable def integralSiegelQUnitC7N5 : FormalQUnit ℤ := smoothedSiegelQUnit ℤ 7 5 1
+
 /-- The cuspidal $q_5$-adic order of `integralSiegelQUnitC7N5` equals `1`. -/
 theorem ord_integralSiegelQUnitC7N5 : integralSiegelQUnitC7N5.ord = 1 := by decide
+
 /-- Non-zero constant Fourier coefficient (`1`) of `eisensteinQSeries integralSiegelQUnitC7N5`. -/
 theorem constantCoeff_eisenstein_integralSiegelQUnitC7N5 :
     PowerSeries.constantCoeff (eisensteinQSeries integralSiegelQUnitC7N5) = 1 := by
   rw [constantCoeff_eisensteinQSeries, ord_integralSiegelQUnitC7N5, Int.cast_one]
+
 /-- Explicit non-zero $q_5^1$ Fourier coefficient (`-49`) of `integralSiegelQUnitC7N5`. -/
 theorem coeff_one_eisenstein_integralSiegelQUnitC7N5 :
     PowerSeries.coeff 1 (eisensteinQSeries integralSiegelQUnitC7N5) = -49 := by
@@ -1150,6 +1246,7 @@ theorem coeff_one_eisenstein_integralSiegelQUnitC7N5 :
     coeff_qLogDeriv_eulerInfiniteQUnit ℤ _ Nat.one_pos,
     coeff_qLogDeriv_eulerInfiniteQUnit ℤ _ Nat.one_pos, Nat.divisors_one]
   norm_num
+
 /-- Explicit non-zero $q_5^2$ Fourier coefficient (`-47`) of `integralSiegelQUnitC7N5`. -/
 theorem coeff_two_eisenstein_integralSiegelQUnitC7N5 :
     PowerSeries.coeff 2 (eisensteinQSeries integralSiegelQUnitC7N5) = -47 := by
@@ -1166,23 +1263,29 @@ theorem coeff_two_eisenstein_integralSiegelQUnitC7N5 :
 
 /-- Degree-$2$ cyclotomic extension `ℚ[X] / (Φ₃(X))` generated by a primitive cube root. -/
 abbrev CyclotomicThreeField : Type := AdjoinRoot (Polynomial.cyclotomic 3 ℚ)
+
 /-- Canonical primitive cube root of unity `ζ₃` in `CyclotomicThreeField`. -/
 noncomputable def zetaThree : CyclotomicThreeField := AdjoinRoot.root (Polynomial.cyclotomic 3 ℚ)
+
 /-- The $3$-rd cyclotomic polynomial over `ℚ` has exact degree `2`. -/
 theorem degree_cyclotomic_three_rat : (Polynomial.cyclotomic 3 ℚ).degree = 2 := by
   rw [Polynomial.degree_cyclotomic, show Nat.totient 3 = 2 by decide]
   rfl
+
 private theorem degree_cyclotomic_three_rat_pos : 0 < (Polynomial.cyclotomic 3 ℚ).degree := by
   rw [degree_cyclotomic_three_rat]
   decide
+
 private theorem injective_algebraMap_cyclotomicThreeField :
     Function.Injective (algebraMap ℚ CyclotomicThreeField) :=
   AdjoinRoot.of.injective_of_monic_of_degree_pos (Polynomial.cyclotomic.monic 3 ℚ)
     degree_cyclotomic_three_rat_pos
+
 /-- `CyclotomicThreeField = AdjoinRoot (cyclotomic 3 ℚ)` is an integral domain. -/
 theorem isDomain_cyclotomicThreeField : IsDomain CyclotomicThreeField :=
   (AdjoinRoot.isField_iff_irreducible.mpr
     (Polynomial.cyclotomic.irreducible_rat (by decide))).isDomain
+
 /-- `zetaThree` is a primitive $3$-rd root of unity in `CyclotomicThreeField`. -/
 theorem isPrimitiveRoot_zetaThree : IsPrimitiveRoot zetaThree 3 := by
   have hdom : IsDomain CyclotomicThreeField := isDomain_cyclotomicThreeField
@@ -1201,6 +1304,7 @@ noncomputable def cyclotomicThreeQUnit (j : ℕ) (a : CyclotomicThreeField) :
     FormalQUnit CyclotomicThreeField where
   ord := 1
   oneUnit := smoothedEulerQFactor CyclotomicThreeField 7 1 (zetaThree ^ j * a)
+
 /-- $3$-fold cyclotomic norm compatibility in `FormalQUnit CyclotomicThreeField`. -/
 theorem prod_cyclotomicThreeQUnit_eq_vpFormalQUnit (a : CyclotomicThreeField) :
     ∏ j ∈ Finset.range 3, cyclotomicThreeQUnit j a =
@@ -1228,6 +1332,7 @@ theorem prod_cyclotomicThreeQUnit_eq_vpFormalQUnit (a : CyclotomicThreeField) :
     have h3 : 0 < 3 := by decide
     simp only [smoothedEulerQFactor, map_mul, map_pow, map_inv]
     rw [vpSeriesUnit_eulerQFactor h3 1 (a ^ 3), vpSeriesUnit_eulerQFactor h3 7 ((a ^ 3) ^ 7)]
+
 /-- Non-vanishing $q^1$ Fourier coefficient of `eisensteinQSeries (cyclotomicThreeQUnit 1 1)`. -/
 theorem coeff_one_eisenstein_cyclotomicThreeQUnit_ne_zero :
     PowerSeries.coeff 1 (eisensteinQSeries (cyclotomicThreeQUnit 1 1)) ≠ 0 := by
@@ -1260,10 +1365,12 @@ theorem not_isUnit_two_sub_X_int : ¬ IsUnit (2 - PowerSeries.X : PowerSeries �
     rw [map_sub, map_ofNat, PowerSeries.constantCoeff_X, sub_zero]
   rw [hconst, Int.isUnit_iff]
   omega
+
 /-- Equivalent unit-carrier sharpness: no `u : (PowerSeries ℤ)ˣ` has underlying series `2 - X`. -/
 theorem forall_val_unit_ne_two_sub_X_int (u : (PowerSeries ℤ)ˣ) :
     (u : PowerSeries ℤ) ≠ 2 - PowerSeries.X :=
   fun heq => not_isUnit_two_sub_X_int (heq ▸ u.isUnit)
+
 /-- **Sharpness 2a**: Without $c$-smoothing, the valuation `1 / 12 : ℚ` is non-integral. -/
 theorem forall_intCast_ne_one_div_twelve (m : ℤ) : (m : ℚ) ≠ (1 : ℚ) / 12 := by
   intro hm
@@ -1272,6 +1379,7 @@ theorem forall_intCast_ne_one_div_twelve (m : ℤ) : (m : ℚ) ≠ (1 : ℚ) / 1
     norm_num
   have hint : 12 * m = 1 := by exact_mod_cast h12
   omega
+
 /-- **Sharpness 2b**: When `¬ Nat.Coprime c 6` and `Nat.Coprime N 6` (`0 < N`), `12 * N` fails to
 divide `siegelSmoothedOrdNum c N r`. -/
 theorem not_twelve_mul_dvd_siegelSmoothedOrdNum_of_not_coprime_six {c N r : ℕ}
@@ -1292,6 +1400,7 @@ theorem not_twelve_mul_dvd_siegelSmoothedOrdNum_of_not_coprime_six {c N r : ℕ}
       Nat.Coprime.isCoprime (Nat.Coprime.coprime_dvd_left (by decide : 2 ∣ 6) hN6.symm)
     simpa [show (2 : ℤ) * 6 = 12 by norm_num] using IsCoprime.mul_left h2 h6
   exact hc ((twelve_dvd_sq_sub_one_iff_coprime_six c).mp (hcop12.dvd_of_dvd_mul_left hdvd12N))
+
 /-- Concrete level-$5$ sharpness at `c = 2` and `c = 3`: `60` divides neither numerator. -/
 theorem not_sixty_dvd_siegelSmoothedOrdNum_two_and_three :
     ¬ ((60 : ℤ) ∣ siegelSmoothedOrdNum 2 5 1) ∧ ¬ ((60 : ℤ) ∣ siegelSmoothedOrdNum 3 5 1) :=

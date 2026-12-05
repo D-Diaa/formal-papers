@@ -56,8 +56,10 @@ namespace NumericalAnalysis
 /-- Centered second-order discrete Laplacian `(u (m + 1) - 2 * u m + u (m - 1)) / (dx ^ 2 : ℂ)`. -/
 noncomputable def delfourDiscreteLaplacian (dx : ℝ) (u : ℤ → ℂ) (m : ℤ) : ℂ :=
   (u (m + 1) - 2 * u m + u (m - 1)) / (dx ^ 2 : ℂ)
+
 theorem delfourDiscreteLaplacian_def (dx : ℝ) (u : ℤ → ℂ) :
     delfourDiscreteLaplacian dx u = fun m ↦ (u (m + 1) - 2 * u m + u (m - 1)) / (dx ^ 2 : ℂ) := rfl
+
 @[simp, grind =] theorem delfourDiscreteLaplacian_apply (dx : ℝ) (u : ℤ → ℂ) (m : ℤ) :
     delfourDiscreteLaplacian dx u m = (u (m + 1) - 2 * u m + u (m - 1)) / (dx ^ 2 : ℂ) := rfl
 
@@ -74,8 +76,10 @@ theorem delfourDiscreteLaplacian_eq_div_abs_sq (dx : ℝ) (u : ℤ → ℂ) (m :
 /-- Forward discrete spatial gradient `(u (m + 1) - u m) / (dx : ℂ)` on `u : ℤ → ℂ`. -/
 noncomputable def delfourDiscreteGrad (dx : ℝ) (u : ℤ → ℂ) (m : ℤ) : ℂ :=
   (u (m + 1) - u m) / (dx : ℂ)
+
 theorem delfourDiscreteGrad_def (dx : ℝ) (u : ℤ → ℂ) :
     delfourDiscreteGrad dx u = fun m ↦ (u (m + 1) - u m) / (dx : ℂ) := rfl
+
 @[simp, grind =] theorem delfourDiscreteGrad_apply (dx : ℝ) (u : ℤ → ℂ) (m : ℤ) :
     delfourDiscreteGrad dx u m = (u (m + 1) - u m) / (dx : ℂ) := rfl
 
@@ -84,11 +88,13 @@ def IsDelfourNLSStep (V : ℝ → ℝ) (dt dx : ℝ) (u v : ℤ → ℂ) : Prop 
   ∀ m : ℤ, Complex.I * ((v m - u m) / (dt : ℂ)) =
     -(1 / 4 : ℂ) * (delfourDiscreteLaplacian dx v m + delfourDiscreteLaplacian dx u m) +
     (((V ((m : ℝ) * dx) : ℝ) : ℂ) - (((‖v m‖ ^ 2 + ‖u m‖ ^ 2) / 2 : ℝ) : ℂ)) * ((v m + u m) / 2)
+
 theorem isDelfourNLSStep_def (V : ℝ → ℝ) (dt dx : ℝ) (u v : ℤ → ℂ) :
     IsDelfourNLSStep V dt dx u v = ∀ m : ℤ, Complex.I * ((v m - u m) / (dt : ℂ)) =
       -(1 / 4 : ℂ) * (delfourDiscreteLaplacian dx v m + delfourDiscreteLaplacian dx u m) +
       (((V ((m : ℝ) * dx) : ℝ) : ℂ) - (((‖v m‖ ^ 2 + ‖u m‖ ^ 2) / 2 : ℝ) : ℂ)) *
         ((v m + u m) / 2) := rfl
+
 @[simp, grind =] theorem isDelfourNLSStep_iff (V : ℝ → ℝ) (dt dx : ℝ) (u v : ℤ → ℂ) :
     IsDelfourNLSStep V dt dx u v ↔ ∀ m : ℤ, Complex.I * ((v m - u m) / (dt : ℂ)) =
       -(1 / 4 : ℂ) * (delfourDiscreteLaplacian dx v m + delfourDiscreteLaplacian dx u m) +
@@ -101,8 +107,10 @@ theorem isDelfourNLSStep_zero (V : ℝ → ℝ) (dt dx : ℝ) : IsDelfourNLSStep
 /-- Multi-step trajectory predicate for the Delfour–Fortin–Payre Crank–Nicolson scheme on `ℤ`. -/
 def IsDelfourNLSSolution (V : ℝ → ℝ) (dt dx : ℝ) (u : ℕ → ℤ → ℂ) : Prop :=
   ∀ n : ℕ, IsDelfourNLSStep V dt dx (u n) (u (n + 1))
+
 theorem isDelfourNLSSolution_def (V : ℝ → ℝ) (dt dx : ℝ) (u : ℕ → ℤ → ℂ) :
     IsDelfourNLSSolution V dt dx u = ∀ n : ℕ, IsDelfourNLSStep V dt dx (u n) (u (n + 1)) := rfl
+
 @[simp, grind =] theorem isDelfourNLSSolution_iff (V : ℝ → ℝ) (dt dx : ℝ) (u : ℕ → ℤ → ℂ) :
     IsDelfourNLSSolution V dt dx u ↔ ∀ n : ℕ, IsDelfourNLSStep V dt dx (u n) (u (n + 1)) := Iff.rfl
 
@@ -112,7 +120,9 @@ theorem isDelfourNLSSolution_zero (V : ℝ → ℝ) (dt dx : ℝ) :
 
 /-- Discrete `L²` mass `∑' m : ℤ, ‖u m‖ ^ 2 * dx` of a whole-line grid profile `u : ℤ → ℂ`. -/
 noncomputable def delfourMass (dx : ℝ) (u : ℤ → ℂ) : ℝ := ∑' m : ℤ, ‖u m‖ ^ 2 * dx
+
 theorem delfourMass_def (dx : ℝ) (u : ℤ → ℂ) : delfourMass dx u = ∑' m : ℤ, ‖u m‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourMass_zero (dx : ℝ) : delfourMass dx 0 = 0 := by
   simp [delfourMass_def]
 
@@ -123,33 +133,41 @@ theorem delfourMass_nonneg {dx : ℝ} (hdx : 0 ≤ dx) (u : ℤ → ℂ) : 0 ≤
 /-- Discrete kinetic energy `(1 / 4) * ∑' m : ℤ, ‖delfourDiscreteGrad dx u m‖ ^ 2 * dx`. -/
 noncomputable def delfourKineticEnergy (dx : ℝ) (u : ℤ → ℂ) : ℝ :=
   (1 / 4) * ∑' m : ℤ, ‖delfourDiscreteGrad dx u m‖ ^ 2 * dx
+
 theorem delfourKineticEnergy_def (dx : ℝ) (u : ℤ → ℂ) :
     delfourKineticEnergy dx u = (1 / 4) * ∑' m : ℤ, ‖delfourDiscreteGrad dx u m‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourKineticEnergy_zero (dx : ℝ) : delfourKineticEnergy dx 0 = 0 := by
   simp [delfourKineticEnergy_def]
 
 /-- Discrete external potential energy `(1 / 2) * ∑' m : ℤ, V (m * dx) * ‖u m‖ ^ 2 * dx`. -/
 noncomputable def delfourPotentialEnergy (V : ℝ → ℝ) (dx : ℝ) (u : ℤ → ℂ) : ℝ :=
   (1 / 2) * ∑' m : ℤ, V ((m : ℝ) * dx) * ‖u m‖ ^ 2 * dx
+
 theorem delfourPotentialEnergy_def (V : ℝ → ℝ) (dx : ℝ) (u : ℤ → ℂ) :
     delfourPotentialEnergy V dx u = (1 / 2) * ∑' m : ℤ, V ((m : ℝ) * dx) * ‖u m‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourPotentialEnergy_zero (V : ℝ → ℝ) (dx : ℝ) :
     delfourPotentialEnergy V dx 0 = 0 := by simp [delfourPotentialEnergy_def]
 
 /-- Discrete focusing quartic interaction energy `(1 / 4) * ∑' m : ℤ, ‖u m‖ ^ 4 * dx`. -/
 noncomputable def delfourQuarticEnergy (dx : ℝ) (u : ℤ → ℂ) : ℝ :=
   (1 / 4) * ∑' m : ℤ, ‖u m‖ ^ 4 * dx
+
 theorem delfourQuarticEnergy_def (dx : ℝ) (u : ℤ → ℂ) :
     delfourQuarticEnergy dx u = (1 / 4) * ∑' m : ℤ, ‖u m‖ ^ 4 * dx := rfl
+
 @[simp, grind =] theorem delfourQuarticEnergy_zero (dx : ℝ) : delfourQuarticEnergy dx 0 = 0 := by
   simp [delfourQuarticEnergy_def]
 
 /-- Total discrete energy `E_kin + E_pot - E_quart` for the focusing 1D cubic NLS on `ℤ`. -/
 noncomputable def delfourEnergy (V : ℝ → ℝ) (dx : ℝ) (u : ℤ → ℂ) : ℝ :=
   delfourKineticEnergy dx u + delfourPotentialEnergy V dx u - delfourQuarticEnergy dx u
+
 theorem delfourEnergy_def (V : ℝ → ℝ) (dx : ℝ) (u : ℤ → ℂ) :
     delfourEnergy V dx u =
       delfourKineticEnergy dx u + delfourPotentialEnergy V dx u - delfourQuarticEnergy dx u := rfl
+
 @[simp, grind =] theorem delfourEnergy_zero (V : ℝ → ℝ) (dx : ℝ) : delfourEnergy V dx 0 = 0 := by
   simp [delfourEnergy_def]
 
@@ -157,9 +175,11 @@ theorem delfourEnergy_def (V : ℝ → ℝ) (dx : ℝ) (u : ℤ → ℂ) :
 
 private lemma norm_sq_eq_re_add_im (z : ℂ) : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+
 private lemma re_sub_mul_conj_add (z w : ℂ) : ((z - w) * conj (z + w)).re = ‖z‖ ^ 2 - ‖w‖ ^ 2 := by
   simp only [norm_sq_eq_re_add_im, Complex.mul_re, Complex.sub_re, Complex.sub_im, map_add,
     Complex.add_re, Complex.add_im, Complex.conj_re, Complex.conj_im]; ring
+
 private lemma re_add_mul_conj_sub (z w : ℂ) : ((z + w) * conj (z - w)).re = ‖z‖ ^ 2 - ‖w‖ ^ 2 := by
   simp only [norm_sq_eq_re_add_im, Complex.mul_re, map_sub, Complex.sub_re, Complex.sub_im,
     Complex.add_re, Complex.add_im, Complex.conj_re, Complex.conj_im]; ring
@@ -182,8 +202,10 @@ theorem im_delfourPotNonlin_mul_conj_add (V : ℝ → ℝ) (dx : ℝ) (u v : ℤ
 /-- Spatial mass-conservation flux `-(1 / (4 * dx ^ 2)) * Im (w (m + 1) * conj (w m))`. -/
 noncomputable def delfourMassFlux (dx : ℝ) (w : ℤ → ℂ) (m : ℤ) : ℝ :=
   -(1 / (4 * dx ^ 2)) * (w (m + 1) * conj (w m)).im
+
 theorem delfourMassFlux_def (dx : ℝ) (w : ℤ → ℂ) :
     delfourMassFlux dx w = fun m ↦ -(1 / (4 * dx ^ 2)) * (w (m + 1) * conj (w m)).im := rfl
+
 @[simp, grind =] theorem delfourMassFlux_apply (dx : ℝ) (w : ℤ → ℂ) (m : ℤ) :
     delfourMassFlux dx w m = -(1 / (4 * dx ^ 2)) * (w (m + 1) * conj (w m)).im := rfl
 
@@ -203,17 +225,21 @@ theorem im_delfourDiscreteLaplacian_mul_conj (dx : ℝ) (w : ℤ → ℂ) (m : �
 
 private lemma summable_shift_add_one {f : ℤ → ℝ} (hf : Summable f) :
     Summable (fun m : ℤ ↦ f (m + 1)) := (Equiv.addRight (1 : ℤ)).summable_iff.mpr hf
+
 private lemma summable_shift_sub_one {f : ℤ → ℝ} (hf : Summable f) :
     Summable (fun m : ℤ ↦ f (m - 1)) := (Equiv.subRight (1 : ℤ)).summable_iff.mpr hf
+
 private lemma tsum_sub_shift_sub_one {F : ℤ → ℝ} (hF : Summable F) :
     (∑' m : ℤ, (F m - F (m - 1))) = 0 := by
   have hshift : (∑' m : ℤ, F (m - 1)) = ∑' m : ℤ, F m := (Equiv.subRight (1 : ℤ)).tsum_eq F
   rw [hF.tsum_sub (summable_shift_sub_one hF), hshift, sub_self]
+
 private lemma summable_norm_add_sq {u v : ℤ → ℂ} (hu : Summable (fun m : ℤ ↦ ‖u m‖ ^ 2))
     (hv : Summable (fun m : ℤ ↦ ‖v m‖ ^ 2)) : Summable (fun m : ℤ ↦ ‖u m + v m‖ ^ 2) := by
   refine Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) (fun m ↦ ?_) ((hu.add hv).mul_left 2)
   nlinarith [pow_le_pow_left₀ (norm_nonneg _) (norm_add_le (u m) (v m)) 2,
     sq_nonneg (‖u m‖ - ‖v m‖)]
+
 private lemma summable_delfourMassFlux (dx : ℝ) {w : ℤ → ℂ}
     (hw : Summable (fun m : ℤ ↦ ‖w m‖ ^ 2)) : Summable (delfourMassFlux dx w) := by
   refine Summable.of_norm_bounded
@@ -269,6 +295,7 @@ private lemma summable_norm_sub_sq {u v : ℤ → ℂ} (hu : Summable (fun m : �
     (hv : Summable (fun m : ℤ ↦ ‖v m‖ ^ 2)) : Summable (fun m : ℤ ↦ ‖u m - v m‖ ^ 2) := by
   simpa only [sub_eq_add_neg] using
     summable_norm_add_sq hu (by simpa only [norm_neg] using hv : Summable fun m ↦ ‖-v m‖ ^ 2)
+
 private lemma summable_norm_diff_sq {u : ℤ → ℂ} (hu : Summable (fun m : ℤ ↦ ‖u m‖ ^ 2)) :
     Summable (fun m : ℤ ↦ ‖u (m + 1) - u m‖ ^ 2) :=
   summable_norm_sub_sq (summable_shift_add_one hu) hu
@@ -283,6 +310,7 @@ theorem summable_norm_delfourDiscreteGrad_sq (dx : ℝ) {u : ℤ → ℂ}
 private noncomputable def delfourEnergyFlux (dx : ℝ) (u v : ℤ → ℂ) (m : ℤ) : ℝ :=
   -(1 / (4 * dx ^ 2)) *
     (((v (m + 1) - v m) + (u (m + 1) - u m)) * conj (v (m + 1) - u (m + 1))).re
+
 private lemma re_delfourDiscreteLaplacian_mul_conj_sub_eq (dx : ℝ) (u v : ℤ → ℂ) (m : ℤ) :
     (-(1 / 4 : ℂ) * (delfourDiscreteLaplacian dx v m + delfourDiscreteLaplacian dx u m) *
       conj (v m - u m)).re = (delfourEnergyFlux dx u v m - delfourEnergyFlux dx u v (m - 1)) +
@@ -305,6 +333,7 @@ private lemma re_delfourDiscreteLaplacian_mul_conj_sub_eq (dx : ℝ) (u v : ℤ 
       Complex.add_re, Complex.add_im, Complex.re_ofNat, Complex.im_ofNat, Complex.conj_re,
       Complex.conj_im]; ring
   rw [hnum]; ring
+
 private lemma summable_delfourEnergyFlux (dx : ℝ) {u v : ℤ → ℂ}
     (hu : Summable (fun m : ℤ ↦ ‖u m‖ ^ 2)) (hv : Summable (fun m : ℤ ↦ ‖v m‖ ^ 2)) :
     Summable (delfourEnergyFlux dx u v) := by
@@ -438,8 +467,10 @@ theorem delfourEnergy_conserved_of_bdd {V : ℝ → ℝ} {dt dx : ℝ} {u : ℕ 
 /-- Complex `K × K` homogeneous Dirichlet 1D discrete Laplacian matrix `-(1 / dx ^ 2) • T_K`. -/
 noncomputable def delfourDirichletLaplacian (K : ℕ) (dx : ℝ) : Matrix (Fin K) (Fin K) ℂ :=
   (-(1 / (dx ^ 2 : ℂ))) • (Matrix.poissonTridiag K).map Complex.ofReal
+
 theorem delfourDirichletLaplacian_def (K : ℕ) (dx : ℝ) : delfourDirichletLaplacian K dx =
     (-(1 / (dx ^ 2 : ℂ))) • (Matrix.poissonTridiag K).map Complex.ofReal := rfl
+
 @[simp, grind =] theorem delfourDirichletLaplacian_apply (K : ℕ) (dx : ℝ) (i j : Fin K) :
     delfourDirichletLaplacian K dx i j =
       -(1 / (dx ^ 2 : ℂ)) * (Matrix.poissonTridiag K i j : ℂ) := rfl
@@ -462,10 +493,12 @@ theorem isHermitian_delfourDirichletLaplacian (K : ℕ) (dx : ℝ) :
 noncomputable def delfourLinearLhs (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) : Matrix (Fin K) (Fin K) ℂ :=
   (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) +
     (1 / 4 : ℂ) • delfourDirichletLaplacian K dx - (1 / 2 : ℂ) • Matrix.diagonal (fun k ↦ (v k : ℂ))
+
 theorem delfourLinearLhs_def (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
     delfourLinearLhs K dt dx v = (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) +
       (1 / 4 : ℂ) • delfourDirichletLaplacian K dx -
       (1 / 2 : ℂ) • Matrix.diagonal (fun k ↦ (v k : ℂ)) := rfl
+
 @[simp, grind =] theorem delfourLinearLhs_apply (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) (i j : Fin K) :
     delfourLinearLhs K dt dx v i j = (Complex.I / (dt : ℂ)) * (1 : Matrix (Fin K) (Fin K) ℂ) i j +
       (1 / 4 : ℂ) * delfourDirichletLaplacian K dx i j -
@@ -475,10 +508,12 @@ theorem delfourLinearLhs_def (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
 noncomputable def delfourLinearRhs (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) : Matrix (Fin K) (Fin K) ℂ :=
   (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) -
     (1 / 4 : ℂ) • delfourDirichletLaplacian K dx + (1 / 2 : ℂ) • Matrix.diagonal (fun k ↦ (v k : ℂ))
+
 theorem delfourLinearRhs_def (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
     delfourLinearRhs K dt dx v = (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) -
       (1 / 4 : ℂ) • delfourDirichletLaplacian K dx +
       (1 / 2 : ℂ) • Matrix.diagonal (fun k ↦ (v k : ℂ)) := rfl
+
 @[simp, grind =] theorem delfourLinearRhs_apply (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) (i j : Fin K) :
     delfourLinearRhs K dt dx v i j = (Complex.I / (dt : ℂ)) * (1 : Matrix (Fin K) (Fin K) ℂ) i j -
       (1 / 4 : ℂ) * delfourDirichletLaplacian K dx i j +
@@ -487,8 +522,10 @@ theorem delfourLinearRhs_def (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
 /-- Averaged focusing cubic nonlinearity `-(1 / 4) * (‖w k‖ ^ 2 + ‖u k‖ ^ 2) * (w k + u k)`. -/
 noncomputable def delfourCubicNonlinearity {K : ℕ} (u w : Fin K → ℂ) (k : Fin K) : ℂ :=
   -(1 / 4 : ℂ) * (((‖w k‖ ^ 2 + ‖u k‖ ^ 2 : ℝ) : ℂ) * (w k + u k))
+
 theorem delfourCubicNonlinearity_def {K : ℕ} (u w : Fin K → ℂ) : delfourCubicNonlinearity u w =
     fun k ↦ -(1 / 4 : ℂ) * (((‖w k‖ ^ 2 + ‖u k‖ ^ 2 : ℝ) : ℂ) * (w k + u k)) := rfl
+
 @[simp, grind =] theorem delfourCubicNonlinearity_apply {K : ℕ} (u w : Fin K → ℂ) (k : Fin K) :
     delfourCubicNonlinearity u w k =
       -(1 / 4 : ℂ) * (((‖w k‖ ^ 2 + ‖u k‖ ^ 2 : ℝ) : ℂ) * (w k + u k)) := rfl
@@ -501,6 +538,7 @@ theorem delfourCubicNonlinearity_self {K : ℕ} {u w : Fin K → ℂ} {k : Fin K
 private lemma isHermitian_ofReal_smul {ι : Type*} {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
     (r : ℝ) : ((r : ℂ) • H).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, hH.eq]
+
 private lemma I_div_smul_one_sub_I_smul {ι : Type*} [DecidableEq ι] {dt : ℝ} (hdt : dt ≠ 0)
     (H : Matrix ι ι ℂ) :
     (Complex.I / (dt : ℂ)) • ((1 : Matrix ι ι ℂ) - Complex.I • ((dt : ℂ) • H)) =
@@ -510,6 +548,7 @@ private lemma I_div_smul_one_sub_I_smul {ι : Type*} [DecidableEq ι] {dt : ℝ}
       (Complex.I * Complex.I) * ((dt : ℂ) / (dt : ℂ)) by ring, Complex.I_mul_I,
       div_self (Complex.ofReal_ne_zero.mpr hdt), mul_one]
   rw [smul_sub, smul_smul, smul_smul, hsc, neg_one_smul, sub_neg_eq_add]
+
 private lemma I_div_smul_one_add_I_smul {ι : Type*} [DecidableEq ι] {dt : ℝ} (hdt : dt ≠ 0)
     (H : Matrix ι ι ℂ) :
     (Complex.I / (dt : ℂ)) • ((1 : Matrix ι ι ℂ) + Complex.I • ((dt : ℂ) • H)) =
@@ -556,6 +595,7 @@ theorem I_div_smul_one_add_inv_mul_sub_mem_unitaryGroup {ι : Type*} [Fintype ι
 private noncomputable def delfourSpatialHamiltonian (K : ℕ) (dx : ℝ) (v : Fin K → ℝ) :
     Matrix (Fin K) (Fin K) ℂ :=
   (1 / 4 : ℂ) • delfourDirichletLaplacian K dx - (1 / 2 : ℂ) • Matrix.diagonal (fun k ↦ (v k : ℂ))
+
 private lemma isHermitian_delfourSpatialHamiltonian (K : ℕ) (dx : ℝ) (v : Fin K → ℝ) :
     (delfourSpatialHamiltonian K dx v).IsHermitian := by
   have h1 : ((1 / 4 : ℂ) • delfourDirichletLaplacian K dx).IsHermitian := by
@@ -563,10 +603,12 @@ private lemma isHermitian_delfourSpatialHamiltonian (K : ℕ) (dx : ℝ) (v : Fi
   have hdiag : (Matrix.diagonal (fun k : Fin K ↦ (v k : ℂ))).IsHermitian := by
     ext i j; by_cases hij : i = j <;> simp [hij, Ne.symm]
   exact h1.sub (by simpa using isHermitian_ofReal_smul hdiag (1 / 2))
+
 private lemma delfourLinearLhs_eq_add_hamiltonian (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
     delfourLinearLhs K dt dx v = (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) +
       delfourSpatialHamiltonian K dx v := by
   rw [delfourLinearLhs_def, delfourSpatialHamiltonian]; abel
+
 private lemma delfourLinearRhs_eq_sub_hamiltonian (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) :
     delfourLinearRhs K dt dx v = (Complex.I / (dt : ℂ)) • (1 : Matrix (Fin K) (Fin K) ℂ) -
       delfourSpatialHamiltonian K dx v := by
@@ -582,9 +624,11 @@ theorem isUnit_delfourLinearLhs (K : ℕ) {dt : ℝ} (hdt : dt ≠ 0) (dx : ℝ)
 noncomputable def delfourPicardStep (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ)
     (u w : Fin K → ℂ) : Fin K → ℂ :=
   (delfourLinearLhs K dt dx v)⁻¹ *ᵥ (delfourLinearRhs K dt dx v *ᵥ u + delfourCubicNonlinearity u w)
+
 theorem delfourPicardStep_def (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) (u w : Fin K → ℂ) :
     delfourPicardStep K dt dx v u w = (delfourLinearLhs K dt dx v)⁻¹ *ᵥ
       (delfourLinearRhs K dt dx v *ᵥ u + delfourCubicNonlinearity u w) := rfl
+
 @[simp, grind =] theorem delfourPicardStep_apply (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ)
     (u w : Fin K → ℂ) (k : Fin K) :
     delfourPicardStep K dt dx v u w k = ((delfourLinearLhs K dt dx v)⁻¹ *ᵥ
@@ -632,12 +676,15 @@ theorem sum_norm_sq_delfourLinearPropagator (K : ℕ) {dt : ℝ} (hdt : dt ≠ 0
 /-- Homogeneous Dirichlet zero-extension of `u : Fin K → ℂ` to `ℤ → ℂ` (`0` outside `[0, K)`). -/
 def zeroExtendDirichlet (K : ℕ) (u : Fin K → ℂ) (m : ℤ) : ℂ :=
   if hm : 0 ≤ m ∧ m < (K : ℤ) then u ⟨m.toNat, by omega⟩ else 0
+
 theorem zeroExtendDirichlet_def (K : ℕ) (u : Fin K → ℂ) : zeroExtendDirichlet K u =
     fun m ↦ if hm : 0 ≤ m ∧ m < (K : ℤ) then u ⟨m.toNat, by omega⟩ else 0 := rfl
+
 @[simp, grind =] theorem zeroExtendDirichlet_natCast (K : ℕ) (u : Fin K → ℂ) (k : Fin K) :
     zeroExtendDirichlet K u (k : ℤ) = u k := by
   simp [zeroExtendDirichlet_def, show 0 ≤ ((k : ℕ) : ℤ) ∧ ((k : ℕ) : ℤ) < (K : ℤ) from
     ⟨by positivity, by exact_mod_cast k.2⟩]
+
 @[simp, grind =] theorem zeroExtendDirichlet_zero (K : ℕ) (m : ℤ) :
     zeroExtendDirichlet K 0 m = 0 := by simp [zeroExtendDirichlet_def]
 
@@ -655,10 +702,12 @@ private lemma zeroExtendDirichlet_eq_zero_of_not_mem {K : ℕ} (u : Fin K → �
     (hm : ¬(0 ≤ m ∧ m < (K : ℤ))) : zeroExtendDirichlet K u m = 0 :=
   (not_and_or.mp hm).elim (fun h0 ↦ zeroExtendDirichlet_of_neg u (not_le.mp h0))
     (fun hK ↦ zeroExtendDirichlet_of_le u (not_lt.mp hK))
+
 private lemma summable_norm_sq_zeroExtendDirichlet (K : ℕ) (u : Fin K → ℂ) :
     Summable (fun m : ℤ ↦ ‖zeroExtendDirichlet K u m‖ ^ 2) :=
   summable_of_ne_finset_zero (s := Finset.Ico 0 (K : ℤ)) fun m hm ↦ by
     simp [zeroExtendDirichlet_eq_zero_of_not_mem u (by simpa [Finset.mem_Ico] using hm)]
+
 private lemma tsum_support_fin (K : ℕ) (f : ℤ → ℝ)
     (hout : ∀ m : ℤ, ¬(0 ≤ m ∧ m < (K : ℤ)) → f m = 0) :
     (∑' m : ℤ, f m) = ∑ k : Fin K, f (k : ℤ) := by
@@ -669,6 +718,7 @@ private lemma tsum_support_fin (K : ℕ) (f : ℤ → ℝ)
   · rw [Finset.mem_Ico] at hm₁ hm₂; have hval := congrArg Fin.val h; dsimp at hval; omega
   · exact ⟨(k : ℤ), Finset.mem_Ico.mpr ⟨by positivity, by exact_mod_cast k.2⟩, by simp⟩
   · rw [Finset.mem_Ico] at hm; exact congrArg f (Int.toNat_of_nonneg hm.1).symm
+
 private lemma sum_ite_intCast_eq_zeroExtendDirichlet (K : ℕ) (u : Fin K → ℂ) (m : ℤ) :
     (∑ j : Fin K, if (j : ℤ) = m then u j else 0) = zeroExtendDirichlet K u m := by
   by_cases hm : 0 ≤ m ∧ m < (K : ℤ)
@@ -723,8 +773,10 @@ theorem delfourMatrixEq_iff_stencil (K : ℕ) (dt dx : ℝ) (v : Fin K → ℝ) 
 /-- Finite-domain discrete mass `∑ k : Fin K, ‖u k‖ ^ 2 * dx`. -/
 noncomputable def delfourFiniteMass {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) : ℝ :=
   ∑ k : Fin K, ‖u k‖ ^ 2 * dx
+
 theorem delfourFiniteMass_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) :
     delfourFiniteMass dx u = ∑ k : Fin K, ‖u k‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourFiniteMass_zero (K : ℕ) (dx : ℝ) :
     delfourFiniteMass dx (0 : Fin K → ℂ) = 0 := by simp [delfourFiniteMass_def]
 
@@ -732,9 +784,11 @@ theorem delfourFiniteMass_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) :
 noncomputable def delfourFiniteGrad {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) (j : Fin (K + 1)) : ℂ :=
   ((if h1 : j.1 < K then u ⟨j.1, h1⟩ else 0) -
     (if h0 : 0 < j.1 then u ⟨j.1 - 1, by omega⟩ else 0)) / (dx : ℂ)
+
 theorem delfourFiniteGrad_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) :
     delfourFiniteGrad dx u = fun j : Fin (K + 1) ↦ ((if h1 : j.1 < K then u ⟨j.1, h1⟩ else 0) -
       (if h0 : 0 < j.1 then u ⟨j.1 - 1, by omega⟩ else 0)) / (dx : ℂ) := rfl
+
 @[simp, grind =] theorem delfourFiniteGrad_zero (K : ℕ) (dx : ℝ) (j : Fin (K + 1)) :
     delfourFiniteGrad dx (0 : Fin K → ℂ) j = 0 := by simp [delfourFiniteGrad_def]
 
@@ -753,17 +807,21 @@ private lemma delfourFiniteGrad_eq_discreteGrad_zeroExtend {K : ℕ} (dx : ℝ) 
 /-- Finite-domain discrete kinetic energy `(1 / 4) * ∑ j : Fin (K + 1), ‖D^+ u_j‖ ^ 2 * dx`. -/
 noncomputable def delfourFiniteKineticEnergy {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) : ℝ :=
   (1 / 4) * ∑ j : Fin (K + 1), ‖delfourFiniteGrad dx u j‖ ^ 2 * dx
+
 theorem delfourFiniteKineticEnergy_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) :
     delfourFiniteKineticEnergy dx u =
       (1 / 4) * ∑ j : Fin (K + 1), ‖delfourFiniteGrad dx u j‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourFiniteKineticEnergy_zero (K : ℕ) (dx : ℝ) :
     delfourFiniteKineticEnergy dx (0 : Fin K → ℂ) = 0 := by simp [delfourFiniteKineticEnergy_def]
 
 /-- Finite-domain discrete potential energy `(1 / 2) * ∑ k : Fin K, v k * ‖u k‖ ^ 2 * dx`. -/
 noncomputable def delfourFinitePotentialEnergy {K : ℕ} (v : Fin K → ℝ) (dx : ℝ)
     (u : Fin K → ℂ) : ℝ := (1 / 2) * ∑ k : Fin K, v k * ‖u k‖ ^ 2 * dx
+
 theorem delfourFinitePotentialEnergy_def {K : ℕ} (v : Fin K → ℝ) (dx : ℝ) (u : Fin K → ℂ) :
     delfourFinitePotentialEnergy v dx u = (1 / 2) * ∑ k : Fin K, v k * ‖u k‖ ^ 2 * dx := rfl
+
 @[simp, grind =] theorem delfourFinitePotentialEnergy_zero {K : ℕ} (v : Fin K → ℝ) (dx : ℝ) :
     delfourFinitePotentialEnergy v dx (0 : Fin K → ℂ) = 0 := by
   simp [delfourFinitePotentialEnergy_def]
@@ -771,8 +829,10 @@ theorem delfourFinitePotentialEnergy_def {K : ℕ} (v : Fin K → ℝ) (dx : ℝ
 /-- Finite-domain discrete quartic energy `(1 / 4) * ∑ k : Fin K, ‖u k‖ ^ 4 * dx`. -/
 noncomputable def delfourFiniteQuarticEnergy {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) : ℝ :=
   (1 / 4) * ∑ k : Fin K, ‖u k‖ ^ 4 * dx
+
 theorem delfourFiniteQuarticEnergy_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) :
     delfourFiniteQuarticEnergy dx u = (1 / 4) * ∑ k : Fin K, ‖u k‖ ^ 4 * dx := rfl
+
 @[simp, grind =] theorem delfourFiniteQuarticEnergy_zero (K : ℕ) (dx : ℝ) :
     delfourFiniteQuarticEnergy dx (0 : Fin K → ℂ) = 0 := by simp [delfourFiniteQuarticEnergy_def]
 
@@ -780,9 +840,11 @@ theorem delfourFiniteQuarticEnergy_def {K : ℕ} (dx : ℝ) (u : Fin K → ℂ) 
 noncomputable def delfourFiniteEnergy {K : ℕ} (v : Fin K → ℝ) (dx : ℝ) (u : Fin K → ℂ) : ℝ :=
   delfourFiniteKineticEnergy dx u + delfourFinitePotentialEnergy v dx u -
     delfourFiniteQuarticEnergy dx u
+
 theorem delfourFiniteEnergy_def {K : ℕ} (v : Fin K → ℝ) (dx : ℝ) (u : Fin K → ℂ) :
     delfourFiniteEnergy v dx u = delfourFiniteKineticEnergy dx u +
       delfourFinitePotentialEnergy v dx u - delfourFiniteQuarticEnergy dx u := rfl
+
 @[simp, grind =] theorem delfourFiniteEnergy_zero {K : ℕ} (v : Fin K → ℝ) (dx : ℝ) :
     delfourFiniteEnergy v dx (0 : Fin K → ℂ) = 0 := by simp [delfourFiniteEnergy_def]
 

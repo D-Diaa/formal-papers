@@ -85,7 +85,9 @@ private lemma not_sq_mod_of_isNonSqMod {a p z : ℕ} (hp : 0 < p) (heq : (z ^ 2)
   exact hne (by rw [← Nat.mul_mod, ← sq, heq])
 
 private abbrev Ring17 := QuadraticAlgebra ℤ 4 1
+
 private def pi17 : Ring17 := ⟨2, 1⟩
+
 private def eps17 : Ring17 := ⟨3, 2⟩
 
 private lemma norm_ring17_eq (x : Ring17) : x.norm = x.re ^ 2 + x.re * x.im - 4 * x.im ^ 2 := by

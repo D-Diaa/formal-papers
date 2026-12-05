@@ -49,42 +49,58 @@ variable (K k : ℝ → ℝ) (s c : ℝ) (u w : ℝ → ℝ) (ϑ x : ℝ)
 /-- Forward shift-invariant upper-limit Volterra backstepping transformation anchored at `s`. -/
 @[expose]
 noncomputable def shiftVolterraFwd : ℝ := u x - (∫ σ in x..s, K (x - σ) * u σ) - K (x - s) * ϑ
+
 theorem shiftVolterraFwd_def : shiftVolterraFwd K s u ϑ =
     fun y ↦ u y - (∫ σ in y..s, K (y - σ) * u σ) - K (y - s) * ϑ := rfl
+
 @[simp, grind =] theorem shiftVolterraFwd_apply : shiftVolterraFwd K s u ϑ x =
     u x - (∫ σ in x..s, K (x - σ) * u σ) - K (x - s) * ϑ := rfl
+
 theorem shiftVolterraFwd_self : shiftVolterraFwd K s u ϑ s = u s - K 0 * ϑ := by
   simp
+
 theorem shiftVolterraFwd_zero_kernel : shiftVolterraFwd 0 s u ϑ x = u x := by simp
+
 theorem shiftVolterraFwd_zero_state : shiftVolterraFwd K s 0 0 x = 0 := by simp
+
 theorem shiftVolterraFwd_smul :
     shiftVolterraFwd K s (c • u) (c * ϑ) x = c * shiftVolterraFwd K s u ϑ x := by
   rw [shiftVolterraFwd_apply, shiftVolterraFwd_apply, Pi.smul_apply, smul_eq_mul,
     show (fun σ ↦ K (x - σ) * (c • u) σ) = fun σ ↦ c * (K (x - σ) * u σ) from
       funext fun _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring,
     intervalIntegral.integral_const_mul]; ring
+
 theorem shiftVolterraFwd_neg :
     shiftVolterraFwd K s (-u) (-ϑ) x = -shiftVolterraFwd K s u ϑ x := by
   simpa [neg_one_smul] using shiftVolterraFwd_smul K s (-1) u ϑ x
+
 /-- Inverse shift-invariant upper-limit Volterra backstepping transformation anchored at `s`. -/
 @[expose]
 noncomputable def shiftVolterraInv : ℝ := w x + (∫ σ in x..s, k (x - σ) * w σ) + k (x - s) * ϑ
+
 theorem shiftVolterraInv_def : shiftVolterraInv k s w ϑ =
     fun y ↦ w y + (∫ σ in y..s, k (y - σ) * w σ) + k (y - s) * ϑ := rfl
+
 @[simp, grind =] theorem shiftVolterraInv_apply : shiftVolterraInv k s w ϑ x =
     w x + (∫ σ in x..s, k (x - σ) * w σ) + k (x - s) * ϑ := rfl
+
 /-- Sign-duality bridge: `shiftVolterraInv k` equals `shiftVolterraFwd (-k)`. -/
 theorem shiftVolterraInv_eq_fwd_neg : shiftVolterraInv k s w ϑ x = shiftVolterraFwd (-k) s w ϑ x :=
   by rw [shiftVolterraInv_apply, shiftVolterraFwd_apply, Pi.neg_apply,
     show (fun σ ↦ (-k) (x - σ) * w σ) = fun σ ↦ -(k (x - σ) * w σ) from funext fun _ ↦ by simp,
     intervalIntegral.integral_neg]; ring
+
 theorem shiftVolterraInv_self : shiftVolterraInv k s w ϑ s = w s + k 0 * ϑ := by
   simp
+
 theorem shiftVolterraInv_zero_kernel : shiftVolterraInv 0 s w ϑ x = w x := by simp
+
 theorem shiftVolterraInv_zero_state : shiftVolterraInv k s 0 0 x = 0 := by simp
+
 theorem shiftVolterraInv_smul :
     shiftVolterraInv k s (c • w) (c * ϑ) x = c * shiftVolterraInv k s w ϑ x := by
   simpa only [shiftVolterraInv_eq_fwd_neg] using shiftVolterraFwd_smul (-k) s c w ϑ x
+
 theorem shiftVolterraInv_neg :
     shiftVolterraInv k s (-w) (-ϑ) x = -shiftVolterraInv k s w ϑ x := by
   simpa only [shiftVolterraInv_eq_fwd_neg] using shiftVolterraFwd_neg (-k) s w ϑ x
@@ -99,6 +115,7 @@ theorem shiftVolterraFwd_add (h₁ : IntervalIntegrable (fun σ ↦ K (x - σ) *
   rw [shiftVolterraFwd_apply, shiftVolterraFwd_apply, shiftVolterraFwd_apply, Pi.add_apply,
     show (fun σ ↦ K (x - σ) * (u₁ + u₂) σ) = fun σ ↦ K (x - σ) * u₁ σ + K (x - σ) * u₂ σ from
       funext fun _ ↦ mul_add _ _ _, intervalIntegral.integral_add h₁ h₂]; ring
+
 theorem shiftVolterraFwd_sub (h₁ : IntervalIntegrable (fun σ ↦ K (x - σ) * u₁ σ) volume x s)
     (h₂ : IntervalIntegrable (fun σ ↦ K (x - σ) * u₂ σ) volume x s) :
     shiftVolterraFwd K s (u₁ - u₂) (ϑ₁ - ϑ₂) x =
@@ -106,27 +123,32 @@ theorem shiftVolterraFwd_sub (h₁ : IntervalIntegrable (fun σ ↦ K (x - σ) *
   rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg, shiftVolterraFwd_add h₁
     ((show (fun σ ↦ K (x - σ) * (-u₂) σ) = -fun σ ↦ K (x - σ) * u₂ σ from
       funext fun _ ↦ mul_neg _ _) ▸ h₂.neg), shiftVolterraFwd_neg]
+
 theorem shiftVolterraFwd_congr_eqOn (h : EqOn u₁ u₂ (uIcc x s)) :
     shiftVolterraFwd K s u₁ ϑ x = shiftVolterraFwd K s u₂ ϑ x := by
   rw [shiftVolterraFwd_apply, shiftVolterraFwd_apply, h left_mem_uIcc,
     integral_congr fun _ hσ ↦ by rw [h hσ]]
+
 private lemma intervalIntegrable_neg_kernel {w : ℝ → ℝ}
     (h : IntervalIntegrable (fun σ ↦ k (x - σ) * w σ) volume x s) :
     IntervalIntegrable (fun σ ↦ (-k) (x - σ) * w σ) volume x s :=
   (show (fun σ ↦ (-k) (x - σ) * w σ) = -fun σ ↦ k (x - σ) * w σ from
     funext fun _ ↦ neg_mul _ _) ▸ h.neg
+
 theorem shiftVolterraInv_add (h₁ : IntervalIntegrable (fun σ ↦ k (x - σ) * w₁ σ) volume x s)
     (h₂ : IntervalIntegrable (fun σ ↦ k (x - σ) * w₂ σ) volume x s) :
     shiftVolterraInv k s (w₁ + w₂) (ϑ₁ + ϑ₂) x =
       shiftVolterraInv k s w₁ ϑ₁ x + shiftVolterraInv k s w₂ ϑ₂ x := by
   simpa only [shiftVolterraInv_eq_fwd_neg] using
     shiftVolterraFwd_add (intervalIntegrable_neg_kernel h₁) (intervalIntegrable_neg_kernel h₂)
+
 theorem shiftVolterraInv_sub (h₁ : IntervalIntegrable (fun σ ↦ k (x - σ) * w₁ σ) volume x s)
     (h₂ : IntervalIntegrable (fun σ ↦ k (x - σ) * w₂ σ) volume x s) :
     shiftVolterraInv k s (w₁ - w₂) (ϑ₁ - ϑ₂) x =
       shiftVolterraInv k s w₁ ϑ₁ x - shiftVolterraInv k s w₂ ϑ₂ x := by
   simpa only [shiftVolterraInv_eq_fwd_neg] using
     shiftVolterraFwd_sub (intervalIntegrable_neg_kernel h₁) (intervalIntegrable_neg_kernel h₂)
+
 theorem shiftVolterraInv_congr_eqOn (h : EqOn w₁ w₂ (uIcc x s)) :
     shiftVolterraInv k s w₁ ϑ x = shiftVolterraInv k s w₂ ϑ x := by
   simpa only [shiftVolterraInv_eq_fwd_neg] using shiftVolterraFwd_congr_eqOn (K := -k) h
@@ -134,6 +156,7 @@ end ShiftOpsLin
 private lemma intervalIntegrable_shift_mul {K u : ℝ → ℝ} (hK : Continuous K) {x s : ℝ}
     (hu : ContinuousOn u (uIcc x s)) : IntervalIntegrable (fun σ ↦ K (x - σ) * u σ) volume x s :=
   ((hK.comp (continuous_const.sub continuous_id)).continuousOn.mul hu).intervalIntegrable
+
 private lemma continuousOn_shift_integral {K u : ℝ → ℝ} {a b s : ℝ} (hK : Continuous K)
     (hs : s ∈ Icc a b) (hu : ContinuousOn u (Icc a b)) :
     ContinuousOn (fun x ↦ ∫ σ in x..s, K (x - σ) * u σ) (Icc a b) :=
@@ -141,15 +164,18 @@ private lemma continuousOn_shift_integral {K u : ℝ → ℝ} {a b s : ℝ} (hK 
     ((hK.comp (continuous_snd.sub continuous_fst)).continuousOn.mul
       (hu.comp continuousOn_fst fun _ hp ↦ hp.1))
     continuousOn_id continuousOn_const (mapsTo_id _) fun _ _ ↦ hs
+
 theorem continuousOn_shiftVolterraFwd {K u : ℝ → ℝ} {a b s : ℝ} (hK : Continuous K)
     (hs : s ∈ Icc a b) (hu : ContinuousOn u (Icc a b)) (ϑ : ℝ) :
     ContinuousOn (shiftVolterraFwd K s u ϑ) (Icc a b) :=
   (hu.sub (continuousOn_shift_integral hK hs hu)).sub
     ((hK.comp (continuous_id.sub continuous_const)).mul continuous_const).continuousOn
+
 theorem continuousOn_shiftVolterraInv {k w : ℝ → ℝ} {a b s : ℝ} (hk : Continuous k)
     (hs : s ∈ Icc a b) (hw : ContinuousOn w (Icc a b)) (ϑ : ℝ) :
     ContinuousOn (shiftVolterraInv k s w ϑ) (Icc a b) :=
   (continuousOn_shiftVolterraFwd hk.neg hs hw ϑ).congr fun _ _ ↦ shiftVolterraInv_eq_fwd_neg ..
+
 private lemma intervalIntegral_triangular_swap_le {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℝ → ℝ}
     (hg : ContinuousOn (Function.uncurry g) (Icc a b ×ˢ Icc a b)) :
     (∫ σ in a..b, ∫ τ in σ..b, g σ τ) = ∫ τ in a..b, ∫ σ in a..τ, g σ τ := by
@@ -179,6 +205,7 @@ private lemma intervalIntegral_triangular_swap_le {a b : ℝ} (hab : a ≤ b) {g
       exact setIntegral_congr_ae measurableSet_Ioc (ae_of_all _ fun σ hσ ↦ by
         by_cases hle : σ ≤ τ <;> simp [H, hle, hσ.1]))
   rw [← hL, ← hR, intervalIntegral_intervalIntegral_swap (F := H) hH_int]
+
 private lemma intervalIntegral_triangular_swap_uIcc {x s : ℝ} {g : ℝ → ℝ → ℝ}
     (hg : ContinuousOn (Function.uncurry g) (uIcc x s ×ˢ uIcc x s)) :
     (∫ σ in x..s, ∫ τ in σ..s, g σ τ) = ∫ τ in x..s, ∫ σ in x..τ, g σ τ := by
@@ -192,6 +219,7 @@ private lemma intervalIntegral_triangular_swap_uIcc {x s : ℝ} {g : ℝ → ℝ
         continuous_swap.continuousOn fun _ hp ↦ ⟨hp.2, hp.1⟩)).symm,
       integral_symm x s, ← intervalIntegral.integral_neg]
     exact integral_congr fun τ _ ↦ by rw [integral_symm x τ, neg_neg]
+
 private lemma integral_mul_shiftVolterraFwd {a b u : ℝ → ℝ} {s x ϑ : ℝ}
     (ha : Continuous a) (hb : Continuous b) (hu : ContinuousOn u (uIcc x s)) :
     (∫ σ in x..s, a (x - σ) * shiftVolterraFwd b s u ϑ σ) = (∫ σ in x..s, a (x - σ) * u σ) -
@@ -220,27 +248,34 @@ private lemma integral_mul_shiftVolterraFwd {a b u : ℝ → ℝ} {s x ϑ : ℝ}
     show (∫ σ in x..s, a (x - σ) * (b (σ - s) * ϑ)) = (∫ σ in x..s, a (x - σ) * b (σ - s)) * ϑ
       from (integral_congr (g := fun σ ↦ (a (x - σ) * b (σ - s)) * ϑ) fun _ _ ↦
         (mul_assoc _ _ _).symm).trans (intervalIntegral.integral_mul_const ϑ _)]
+
 /-- Shift-invariant Volterra resolvent inverse pair `(K, k)`. -/
 @[expose]
 def IsShiftVolterraInversePair (K k : ℝ → ℝ) : Prop :=
   ∀ z : ℝ, K z - k z = ∫ τ in (0 : ℝ)..z, K τ * k (z - τ)
+
 theorem isShiftVolterraInversePair_def (K k : ℝ → ℝ) : IsShiftVolterraInversePair K k =
     (∀ z : ℝ, K z - k z = ∫ τ in (0 : ℝ)..z, K τ * k (z - τ)) := rfl
+
 @[grind =] theorem isShiftVolterraInversePair_iff {K k : ℝ → ℝ} :
     IsShiftVolterraInversePair K k ↔ ∀ z : ℝ, K z - k z = ∫ τ in (0 : ℝ)..z, K τ * k (z - τ) :=
   Iff.rfl
+
 theorem isShiftVolterraInversePair_zero : IsShiftVolterraInversePair 0 0 := fun _ ↦ by simp
+
 /-- Commutativity of shift-invariant convolution `∫ τ in 0..z, K τ * k (z - τ)`. -/
 theorem integral_shift_conv_comm (K k : ℝ → ℝ) (z : ℝ) :
     (∫ τ in (0 : ℝ)..z, K τ * k (z - τ)) = ∫ τ in (0 : ℝ)..z, k τ * K (z - τ) := by
   have h := integral_comp_sub_left (fun r ↦ K r * k (z - r)) z (a := 0) (b := z)
   simp only [sub_zero, sub_self, sub_sub_cancel] at h
   rw [← h]; exact integral_congr fun _ _ ↦ mul_comm _ _
+
 /-- Sign-reversal symmetry of `IsShiftVolterraInversePair`: `(K, k) → (-k, -K)`. -/
 theorem IsShiftVolterraInversePair.symm_neg {K k : ℝ → ℝ} (h : IsShiftVolterraInversePair K k) :
     IsShiftVolterraInversePair (-k) (-K) := fun z ↦ by
   have hz := h z; have hc := integral_shift_conv_comm K k z
   simp only [Pi.neg_apply, neg_mul, mul_neg, neg_neg, sub_neg_eq_add]; linarith
+
 private lemma integral_kernel_conv_sub {K k : ℝ → ℝ} (h : IsShiftVolterraInversePair K k)
     (x t : ℝ) : (∫ σ in x..t, k (x - σ) * K (σ - t)) = k (x - t) - K (x - t) := by
   have hsub := integral_comp_sub_right (fun r ↦ k ((x - t) - r) * K r) t (a := x) (b := t)
@@ -262,6 +297,7 @@ theorem shiftVolterraInv_shiftVolterraFwd {s : ℝ} {u : ℝ → ℝ} (ϑ : ℝ)
         rw [← intervalIntegral.integral_sub (intervalIntegrable_shift_mul hk hu)
           (intervalIntegrable_shift_mul hK hu)]
         exact integral_congr fun τ _ ↦ by rw [integral_kernel_conv_sub hpair x τ]; ring]; ring
+
 /-- Right-after-left inversion for a continuous inverse pair `(K, k)` and continuous `w`. -/
 theorem shiftVolterraFwd_shiftVolterraInv {s : ℝ} {w : ℝ → ℝ} (ϑ : ℝ) {x : ℝ}
     (hw : ContinuousOn w (uIcc x s)) : shiftVolterraFwd K s (shiftVolterraInv k s w ϑ) ϑ x = w x :=
@@ -269,6 +305,7 @@ theorem shiftVolterraFwd_shiftVolterraInv {s : ℝ} {w : ℝ → ℝ} (ϑ : ℝ)
      rwa [show shiftVolterraFwd (-k) s w ϑ = shiftVolterraInv k s w ϑ from
        funext fun y ↦ (shiftVolterraInv_eq_fwd_neg k s w ϑ y).symm,
        shiftVolterraInv_eq_fwd_neg, neg_neg] at h
+
 /-- Mutual equivalence on `[a, b]` (`s ∈ [a, b]`) between forward and inverse Volterra relations. -/
 theorem eqOn_shiftVolterraFwd_iff {a b s : ℝ} (hs : s ∈ Icc a b) {u w : ℝ → ℝ}
     (hu : ContinuousOn u (Icc a b)) (hw : ContinuousOn w (Icc a b)) (ϑ : ℝ) :
@@ -288,26 +325,39 @@ variable (Kbar z : ℝ)
 /-- Linear shift-invariant Volterra kernel `K(z) = Kbar * z`. -/
 @[expose]
 def linearVolterraKernel : ℝ := Kbar * z
+
 theorem linearVolterraKernel_def : linearVolterraKernel Kbar = fun y ↦ Kbar * y := rfl
+
 @[simp, grind =] theorem linearVolterraKernel_apply : linearVolterraKernel Kbar z = Kbar * z := rfl
+
 theorem linearVolterraKernel_zero : linearVolterraKernel Kbar 0 = 0 := by simp
+
 theorem linearVolterraKernel_zero_gain : linearVolterraKernel 0 z = 0 := by simp
+
 theorem continuous_linearVolterraKernel : Continuous (linearVolterraKernel Kbar) :=
   continuous_const.mul continuous_id
+
 theorem hasDerivAt_linearVolterraKernel : HasDerivAt (linearVolterraKernel Kbar) Kbar z := by
   simpa [linearVolterraKernel_def] using (hasDerivAt_id z).const_mul Kbar
+
 @[simp, grind =] theorem deriv_linearVolterraKernel : deriv (linearVolterraKernel Kbar) z = Kbar :=
   (hasDerivAt_linearVolterraKernel Kbar z).deriv
+
 /-- Harmonic inverse backstepping kernel `k(z) = √Kbar * sin(√Kbar * z)` (`0 ≤ Kbar`). -/
 @[expose]
 noncomputable def harmonicVolterraKernel : ℝ := Real.sqrt Kbar * Real.sin (Real.sqrt Kbar * z)
+
 theorem harmonicVolterraKernel_def :
     harmonicVolterraKernel Kbar = fun y ↦ Real.sqrt Kbar * Real.sin (Real.sqrt Kbar * y) := rfl
+
 @[simp, grind =] theorem harmonicVolterraKernel_apply :
     harmonicVolterraKernel Kbar z = Real.sqrt Kbar * Real.sin (Real.sqrt Kbar * z) := rfl
+
 theorem harmonicVolterraKernel_zero : harmonicVolterraKernel 0 z = 0 := by simp
+
 theorem harmonicVolterraKernel_eval_zero : harmonicVolterraKernel Kbar 0 = 0 := by
   simp
+
 theorem continuous_harmonicVolterraKernel : Continuous (harmonicVolterraKernel Kbar) :=
   continuous_const.mul (Real.continuous_sin.comp (continuous_const.mul continuous_id))
 end Kernels
@@ -322,9 +372,11 @@ theorem hasDerivAt_harmonicVolterraKernel (z : ℝ) :
     HasDerivAt (harmonicVolterraKernel Kbar) (Kbar * Real.cos (Real.sqrt Kbar * z)) z :=
   (((hasDerivAt_id' z).const_mul (Real.sqrt Kbar)).sin.const_mul (Real.sqrt Kbar)).congr_deriv (by
     linear_combination Real.cos (Real.sqrt Kbar * z) * Real.mul_self_sqrt hK)
+
 theorem deriv_harmonicVolterraKernel (z : ℝ) :
     deriv (harmonicVolterraKernel Kbar) z = Kbar * Real.cos (Real.sqrt Kbar * z) :=
   (hasDerivAt_harmonicVolterraKernel hK z).deriv
+
 /-- Second derivative of `PaperLib.MeasureTheory.harmonicVolterraKernel` for `0 ≤ Kbar`. -/
 theorem hasDerivAt_deriv_harmonicVolterraKernel (z : ℝ) :
     HasDerivAt (deriv (harmonicVolterraKernel Kbar)) (-Kbar * harmonicVolterraKernel Kbar z) z := by
@@ -332,6 +384,7 @@ theorem hasDerivAt_deriv_harmonicVolterraKernel (z : ℝ) :
     funext (deriv_harmonicVolterraKernel hK)]
   exact (((hasDerivAt_id' z).const_mul (Real.sqrt Kbar)).cos.const_mul Kbar).congr_deriv (by
     rw [harmonicVolterraKernel_apply]; ring)
+
 /-- Two-sided IVP characterization of `PaperLib.MeasureTheory.harmonicVolterraKernel` for
 `0 ≤ Kbar`. -/
 theorem eq_harmonicVolterraKernel_iff_gain_ode {φ φ' : ℝ → ℝ} :
@@ -350,6 +403,7 @@ theorem eq_harmonicVolterraKernel_iff_gain_ode {φ φ' : ℝ → ℝ} :
       fun z ↦ by simpa [Real.sq_sqrt hK] using hasDerivAt_deriv_harmonicVolterraKernel hK z,
       harmonicVolterraKernel_eval_zero Kbar, by simp [deriv_harmonicVolterraKernel hK]⟩
   exact ⟨hEq, funext fun z ↦ (hEq ▸ hφ z).unique (hasDerivAt_harmonicVolterraKernel hK z)⟩
+
 /-- Moving-boundary integral identity for `deriv (harmonicVolterraKernel Kbar)` (`0 ≤ Kbar`). -/
 theorem deriv_harmonicVolterraKernel_sub_eq_gain_mul (x s : ℝ) :
     deriv (harmonicVolterraKernel Kbar) (x - s) =
@@ -362,10 +416,12 @@ theorem deriv_harmonicVolterraKernel_sub_eq_gain_mul (x s : ℝ) :
       (continuous_harmonicVolterraKernel Kbar).comp
         (continuous_const.sub continuous_id)).intervalIntegrable x s)]
   simp only [sub_self, mul_zero, Real.cos_zero]; ring
+
 theorem mul_cos_sub_eq_gain_mul_integral_harmonic (x s : ℝ) :
     Kbar * Real.cos (Real.sqrt Kbar * (x - s)) =
       Kbar * (1 + ∫ σ in x..s, harmonicVolterraKernel Kbar (x - σ)) := by
   rw [← deriv_harmonicVolterraKernel hK, deriv_harmonicVolterraKernel_sub_eq_gain_mul hK]
+
 /-- For `0 ≤ Kbar`, `(linearVolterraKernel Kbar, harmonicVolterraKernel Kbar)` is a resolvent pair.
 -/
 theorem isShiftVolterraInversePair_linear_harmonic :
@@ -394,6 +450,7 @@ theorem harmonicVolterraKernel_eq_mul_sqrt_one_div_sin {Kbar : ℝ} (hK : 0 < Kb
     Real.sqrt Kbar from mul_right_cancel₀ (Real.sqrt_pos.mpr hK).ne' (by
       rw [mul_assoc, inv_mul_cancel₀ (Real.sqrt_pos.mpr hK).ne', mul_one,
         Real.mul_self_sqrt hK.le])]
+
 /-- Sharpness: for `0 < Kbar`, `deriv (harmonicVolterraKernel Kbar)` is not identically `Kbar`. -/
 theorem not_forall_deriv_harmonicVolterraKernel_eq {Kbar : ℝ} (hK : 0 < Kbar) :
     ¬ ∀ x : ℝ, deriv (harmonicVolterraKernel Kbar) x = Kbar := fun hall ↦ by
@@ -408,11 +465,15 @@ variable {s : ℝ} (hs : 0 ≤ s) (f : C(Icc (0 : ℝ) s, ℝ))
 /-- Continuous clamping extension of `f ∈ C([0, s], ℝ)` (`0 ≤ s`) to `ℝ` via `Set.projIcc`. -/
 @[expose]
 noncomputable def extendIccZero (x : ℝ) : ℝ := f (Set.projIcc 0 s hs x)
+
 theorem extendIccZero_def : extendIccZero hs f = fun x ↦ f (Set.projIcc 0 s hs x) := rfl
+
 @[simp, grind =] theorem extendIccZero_apply (x : ℝ) :
     extendIccZero hs f x = f (Set.projIcc 0 s hs x) := rfl
+
 theorem extendIccZero_of_mem {x : ℝ} (hx : x ∈ Icc 0 s) : extendIccZero hs f x = f ⟨x, hx⟩ := by
   rw [extendIccZero_apply, Set.projIcc_of_mem hs hx]
+
 theorem continuous_extendIccZero : Continuous (extendIccZero hs f) :=
   f.continuous.comp continuous_projIcc
 end ExtendIcc
@@ -457,11 +518,14 @@ variable {K k : ℝ → ℝ} (hp : IsShiftVolterraInversePair K k) (hK : Continu
   (hk : Continuous k) {s : ℝ} (hs : 0 ≤ s) (p q : C(Icc (0 : ℝ) s, ℝ) × ℝ) (x : Icc (0 : ℝ) s)
 @[simp, grind =] theorem IsShiftVolterraInversePair.linearEquiv_fst_apply :
     (hp.linearEquiv hK hk hs p).1 x = shiftVolterraFwd K s (extendIccZero hs p.1) p.2 x.1 := rfl
+
 @[simp, grind =] theorem IsShiftVolterraInversePair.linearEquiv_snd_apply :
     (hp.linearEquiv hK hk hs p).2 = p.2 := rfl
+
 @[simp, grind =] theorem IsShiftVolterraInversePair.linearEquiv_symm_fst_apply :
     ((hp.linearEquiv hK hk hs).symm q).1 x = shiftVolterraInv k s (extendIccZero hs q.1) q.2 x.1 :=
   rfl
+
 @[simp, grind =] theorem IsShiftVolterraInversePair.linearEquiv_symm_snd_apply :
     ((hp.linearEquiv hK hk hs).symm q).2 = q.2 := rfl
 end LinearEquivSimp
@@ -477,13 +541,17 @@ variable {Kbar s : ℝ} (hK : 0 ≤ Kbar) (hs : 0 ≤ s) (p q : C(Icc (0 : ℝ) 
 theorem shiftVolterraLinearEquiv_def : shiftVolterraLinearEquiv hK hs =
     (isShiftVolterraInversePair_linear_harmonic hK).linearEquiv
       (continuous_linearVolterraKernel Kbar) (continuous_harmonicVolterraKernel Kbar) hs := rfl
+
 @[simp, grind =] theorem shiftVolterraLinearEquiv_apply_fst : (shiftVolterraLinearEquiv hK hs p).1 x
     = shiftVolterraFwd (linearVolterraKernel Kbar) s (extendIccZero hs p.1) p.2 x.1 := rfl
+
 @[simp, grind =] theorem shiftVolterraLinearEquiv_apply_snd :
     (shiftVolterraLinearEquiv hK hs p).2 = p.2 := rfl
+
 @[simp, grind =] theorem shiftVolterraLinearEquiv_symm_apply_fst :
     ((shiftVolterraLinearEquiv hK hs).symm q).1 x =
       shiftVolterraInv (harmonicVolterraKernel Kbar) s (extendIccZero hs q.1) q.2 x.1 := rfl
+
 @[simp, grind =] theorem shiftVolterraLinearEquiv_symm_apply_snd :
     ((shiftVolterraLinearEquiv hK hs).symm q).2 = q.2 := rfl
 end ShiftLinearEquivSimp
@@ -495,24 +563,31 @@ variable (Kbar s : ℝ) (u ux w wx : ℝ → ℝ) (ϑ x : ℝ)
 /-- Spatial first-derivative profile of the forward linear Volterra transform. -/
 @[expose]
 noncomputable def shiftVolterraFwdLinearX : ℝ := ux x - Kbar * (∫ σ in x..s, u σ) - Kbar * ϑ
+
 theorem shiftVolterraFwdLinearX_def : shiftVolterraFwdLinearX Kbar s u ux ϑ =
     fun y ↦ ux y - Kbar * (∫ σ in y..s, u σ) - Kbar * ϑ := rfl
+
 @[simp, grind =] theorem shiftVolterraFwdLinearX_apply :
     shiftVolterraFwdLinearX Kbar s u ux ϑ x = ux x - Kbar * (∫ σ in x..s, u σ) - Kbar * ϑ := rfl
+
 theorem shiftVolterraFwdLinearX_self :
     shiftVolterraFwdLinearX Kbar s u ux ϑ s = ux s - Kbar * ϑ := by simp
+
 /-- Spatial first-derivative profile of the inverse harmonic Volterra transform. -/
 @[expose]
 noncomputable def shiftVolterraInvHarmonicX : ℝ :=
   wx x + Kbar * (∫ σ in x..s, Real.cos (Real.sqrt Kbar * (x - σ)) * w σ) +
     Kbar * Real.cos (Real.sqrt Kbar * (x - s)) * ϑ
+
 theorem shiftVolterraInvHarmonicX_def : shiftVolterraInvHarmonicX Kbar s w wx ϑ = fun y ↦
     wx y + Kbar * (∫ σ in y..s, Real.cos (Real.sqrt Kbar * (y - σ)) * w σ) +
       Kbar * Real.cos (Real.sqrt Kbar * (y - s)) * ϑ := rfl
+
 @[simp, grind =] theorem shiftVolterraInvHarmonicX_apply :
     shiftVolterraInvHarmonicX Kbar s w wx ϑ x =
       wx x + Kbar * (∫ σ in x..s, Real.cos (Real.sqrt Kbar * (x - σ)) * w σ) +
         Kbar * Real.cos (Real.sqrt Kbar * (x - s)) * ϑ := rfl
+
 theorem shiftVolterraInvHarmonicX_self :
     shiftVolterraInvHarmonicX Kbar s w wx ϑ s = wx s + Kbar * ϑ := by simp
 end ShiftDerivs
@@ -521,12 +596,14 @@ theorem continuousOn_shiftVolterraFwdLinearX (Kbar : ℝ) {s : ℝ} (hs : 0 ≤ 
     ContinuousOn (shiftVolterraFwdLinearX Kbar s u ux ϑ) (Icc 0 s) :=
   (hux.sub (continuousOn_const.mul ((continuousOn_shift_integral (K := fun _ ↦ (1 : ℝ))
     continuous_const ⟨hs, le_rfl⟩ hu).congr fun _ _ ↦ by simp))).sub continuousOn_const
+
 theorem continuousOn_shiftVolterraInvHarmonicX (Kbar : ℝ) {s : ℝ} (hs : 0 ≤ s) {w wx : ℝ → ℝ}
     (hw : ContinuousOn w (Icc 0 s)) (hwx : ContinuousOn wx (Icc 0 s)) (ϑ : ℝ) :
     ContinuousOn (shiftVolterraInvHarmonicX Kbar s w wx ϑ) (Icc 0 s) :=
   (hwx.add (continuousOn_const.mul (continuousOn_shift_integral (continuous_cos_mul_sqrt Kbar)
     ⟨hs, le_rfl⟩ hw))).add ((continuous_const.mul ((continuous_cos_mul_sqrt Kbar).comp
       (continuous_id.sub continuous_const))).mul continuous_const).continuousOn
+
 private lemma integral_cos_mul_sub_eq {Kbar : ℝ} (hK : 0 ≤ Kbar) (x t : ℝ) :
     Kbar * (∫ σ in x..t, Real.cos (Real.sqrt Kbar * (x - σ)) * (σ - t)) =
       Real.cos (Real.sqrt Kbar * (x - t)) - 1 := by
@@ -543,6 +620,7 @@ private lemma integral_cos_mul_sub_eq {Kbar : ℝ} (hK : 0 ≤ Kbar) (x t : ℝ)
       continuous_const.mul (((continuous_cos_mul_sqrt Kbar).comp (continuous_const.sub
         continuous_id)).mul (continuous_id.sub continuous_const))).intervalIntegrable x t)]
   simp [ω]
+
 /-- Exact algebraic inversion of derivative profiles (forward-then-inverse) for `0 ≤ Kbar`. -/
 theorem shiftVolterraInvHarmonicX_shiftVolterraFwd_linear {Kbar : ℝ} (hK : 0 ≤ Kbar) {s : ℝ}
     {u ux : ℝ → ℝ} (ϑ : ℝ) {x : ℝ} (hu : ContinuousOn u (uIcc x s)) :
@@ -564,6 +642,7 @@ theorem shiftVolterraInvHarmonicX_shiftVolterraFwd_linear {Kbar : ℝ} (hK : 0 �
         rw [← intervalIntegral.integral_sub
           (intervalIntegrable_shift_mul (continuous_cos_mul_sqrt Kbar) hu) hu.intervalIntegrable]
         exact integral_congr fun τ _ ↦ by rw [hconv τ]; ring]; ring
+
 /-- Exact algebraic inversion of derivative profiles (inverse-then-forward) for `0 ≤ Kbar`. -/
 theorem shiftVolterraFwdLinearX_shiftVolterraInv_harmonic {Kbar : ℝ} (hK : 0 ≤ Kbar) {s : ℝ}
     {w wx : ℝ → ℝ} (ϑ : ℝ) {x : ℝ} (hw : ContinuousOn w (uIcc x s)) :
@@ -593,10 +672,12 @@ theorem shiftVolterraFwdLinearX_shiftVolterraInv_harmonic {Kbar : ℝ} (hK : 0 �
             ((intervalIntegrable_shift_mul (continuous_cos_mul_sqrt Kbar) hw).const_mul Kbar)
             (hw.intervalIntegrable.const_mul Kbar)]
         exact integral_congr fun τ _ ↦ by rw [← mul_assoc, hconv τ]; ring]; ring
+
 private lemma hasDerivAt_shift_sub {K : ℝ → ℝ} {d s x : ℝ} (h : HasDerivAt K d (x - s)) :
     HasDerivAt (fun y ↦ K (y - s)) d x :=
   ((h.comp x ((hasDerivAt_id' x).sub_const s)).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun _ ↦ rfl)).congr_deriv (mul_one d)
+
 private lemma hasDerivWithinAt_shift_integral {K K' v : ℝ → ℝ} {s x : ℝ}
     (hK : Continuous K) (hK' : Continuous K') (hd : ∀ z, HasDerivAt K (K' z) z)
     (hv : ContinuousOn v (Icc 0 s)) (hx : x ∈ Icc 0 s) :
@@ -621,11 +702,13 @@ theorem hasDerivWithinAt_shiftVolterraFwd_linear (hx : x ∈ Icc 0 s)
     continuous_const (hasDerivAt_linearVolterraKernel Kbar) hu hx)).sub
     ((hasDerivAt_shift_sub (hasDerivAt_linearVolterraKernel Kbar (x - s))).mul_const
       ϑ).hasDerivWithinAt).congr_deriv (by simp [intervalIntegral.integral_const_mul])
+
 theorem hasDerivAt_shiftVolterraFwd_linear (hx : x ∈ Ioo 0 s) (hux : HasDerivAt u (ux x) x)
     (ϑ : ℝ) : HasDerivAt (shiftVolterraFwd (linearVolterraKernel Kbar) s u ϑ)
       (shiftVolterraFwdLinearX Kbar s u ux ϑ x) x :=
   (hasDerivWithinAt_shiftVolterraFwd_linear Kbar hu (Ioo_subset_Icc_self hx)
     hux.hasDerivWithinAt ϑ).hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+
 /-- Relative spatial second derivative of the forward linear transform on `[0, s]`. -/
 theorem hasDerivWithinAt_shiftVolterraFwdX_linear (hx : x ∈ Icc 0 s)
     (huxx : HasDerivWithinAt ux (uxx x) (Icc 0 s) x) (ϑ : ℝ) :
@@ -635,6 +718,7 @@ theorem hasDerivWithinAt_shiftVolterraFwdX_linear (hx : x ∈ Icc 0 s)
       (fun _ _ ↦ by simp) (by simp)).congr_deriv (by simp) :
     HasDerivWithinAt (fun y ↦ ∫ σ in y..s, u σ) (-u x) (Icc 0 s) x).const_mul Kbar)).sub_const
     (Kbar * ϑ)).congr_deriv (by ring)
+
 theorem hasDerivAt_shiftVolterraFwdX_linear (hx : x ∈ Ioo 0 s) (huxx : HasDerivAt ux (uxx x) x)
     (ϑ : ℝ) : HasDerivAt (shiftVolterraFwdLinearX Kbar s u ux ϑ) (uxx x + Kbar * u x) x :=
   (hasDerivWithinAt_shiftVolterraFwdX_linear Kbar hu (Ioo_subset_Icc_self hx)
@@ -659,11 +743,13 @@ theorem hasDerivWithinAt_shiftVolterraInv_harmonic (hx : x ∈ Icc 0 s)
       fun σ ↦ Kbar * (Real.cos (Real.sqrt Kbar * (x - σ)) * w σ) from funext fun _ ↦ mul_assoc ..]
   simp only [harmonicVolterraKernel_eval_zero, neg_zero, zero_mul, zero_add,
     intervalIntegral.integral_const_mul, shiftVolterraInvHarmonicX_apply]
+
 theorem hasDerivAt_shiftVolterraInv_harmonic (hx : x ∈ Ioo 0 s) (hwx : HasDerivAt w (wx x) x)
     (ϑ : ℝ) : HasDerivAt (shiftVolterraInv (harmonicVolterraKernel Kbar) s w ϑ)
       (shiftVolterraInvHarmonicX Kbar s w wx ϑ x) x :=
   (hasDerivWithinAt_shiftVolterraInv_harmonic hK hw (Ioo_subset_Icc_self hx)
     hwx.hasDerivWithinAt ϑ).hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+
 /-- Relative spatial second derivative of the inverse harmonic transform on `[0, s]` (`0 ≤ Kbar`).
 -/
 theorem hasDerivWithinAt_shiftVolterraInvX_harmonic (hx : x ∈ Icc 0 s)
@@ -689,11 +775,13 @@ theorem hasDerivWithinAt_shiftVolterraInvX_harmonic (hx : x ∈ Icc 0 s)
       -Kbar * ∫ σ in x..s, harmonicVolterraKernel Kbar (x - σ) * w σ from by
         rw [← intervalIntegral.integral_const_mul]; exact integral_congr fun _ _ ↦ by ring,
     shiftVolterraInv_apply]; ring
+
 theorem hasDerivAt_shiftVolterraInvX_harmonic (hx : x ∈ Ioo 0 s) (hwxx : HasDerivAt wx (wxx x) x)
     (ϑ : ℝ) : HasDerivAt (shiftVolterraInvHarmonicX Kbar s w wx ϑ)
       (wxx x - Kbar * shiftVolterraInv (harmonicVolterraKernel Kbar) s w ϑ x) x :=
   (hasDerivWithinAt_shiftVolterraInvX_harmonic hK hw (Ioo_subset_Icc_self hx)
     hwxx.hasDerivWithinAt ϑ).hasDerivAt (Icc_mem_nhds hx.1 hx.2)
+
 /-- Interior second derivative of `shiftVolterraInv (harmonicVolterraKernel Kbar)` via `deriv`. -/
 theorem hasDerivAt_deriv_shiftVolterraInv_harmonic
     (hw' : ∀ y ∈ Ioo 0 s, HasDerivAt w (wx y) y) (hx : x ∈ Ioo 0 s)
@@ -713,16 +801,21 @@ variable (ρ s : ℝ) (u ux : ℝ → ℝ) (ϑ : ℝ)
 @[expose]
 noncomputable def coupledH1Energy : ℝ :=
   (∫ x in (0 : ℝ)..s, u x ^ 2) + (∫ x in (0 : ℝ)..s, ux x ^ 2) + ϑ ^ 2
+
 @[grind =] theorem coupledH1Energy_def : coupledH1Energy s u ux ϑ =
     (∫ x in (0 : ℝ)..s, u x ^ 2) + (∫ x in (0 : ℝ)..s, ux x ^ 2) + ϑ ^ 2 := rfl
+
 theorem coupledH1Energy_zero_length : coupledH1Energy 0 u ux ϑ = ϑ ^ 2 := by
   simp [coupledH1Energy_def]
+
 /-- Weighted coupled `H¹([0, s]) × ℝ` squared energy. -/
 @[expose]
 noncomputable def weightedCoupledH1Energy : ℝ :=
   (∫ x in (0 : ℝ)..s, u x ^ 2) + (∫ x in (0 : ℝ)..s, ux x ^ 2) + ρ * ϑ ^ 2
+
 @[grind =] theorem weightedCoupledH1Energy_def : weightedCoupledH1Energy ρ s u ux ϑ =
     (∫ x in (0 : ℝ)..s, u x ^ 2) + (∫ x in (0 : ℝ)..s, ux x ^ 2) + ρ * ϑ ^ 2 := rfl
+
 theorem weightedCoupledH1Energy_one :
     weightedCoupledH1Energy 1 s u ux ϑ = coupledH1Energy s u ux ϑ := by
   simp [coupledH1Energy_def, weightedCoupledH1Energy_def]
@@ -733,22 +826,27 @@ section EnergyProps
 variable {ρ s : ℝ} (u ux : ℝ → ℝ) (ϑ : ℝ)
 theorem coupledH1Energy_nonneg (hs : 0 ≤ s) : 0 ≤ coupledH1Energy s u ux ϑ :=
   add_nonneg (add_nonneg (integral_sq_nonneg hs u) (integral_sq_nonneg hs ux)) (sq_nonneg ϑ)
+
 theorem coupledH1Energy_congr_eqOn {u₁ u₂ ux₁ ux₂ : ℝ → ℝ} (hu : EqOn u₁ u₂ (uIcc 0 s))
     (hux : EqOn ux₁ ux₂ (uIcc 0 s)) : coupledH1Energy s u₁ ux₁ ϑ = coupledH1Energy s u₂ ux₂ ϑ := by
   simp only [coupledH1Energy_def, integral_congr fun _ hx ↦ congrArg (· ^ 2) (hu hx),
     integral_congr fun _ hx ↦ congrArg (· ^ 2) (hux hx)]
+
 theorem weightedCoupledH1Energy_nonneg (hρ : 0 ≤ ρ) (hs : 0 ≤ s) :
     0 ≤ weightedCoupledH1Energy ρ s u ux ϑ :=
   add_nonneg (add_nonneg (integral_sq_nonneg hs u) (integral_sq_nonneg hs ux))
     (mul_nonneg hρ (sq_nonneg ϑ))
+
 theorem weightedCoupledH1Energy_mono_weight {ρ₁ ρ₂ : ℝ} (hρ : ρ₁ ≤ ρ₂) :
     weightedCoupledH1Energy ρ₁ s u ux ϑ ≤ weightedCoupledH1Energy ρ₂ s u ux ϑ := by
   simp only [weightedCoupledH1Energy_def]; nlinarith [sq_nonneg ϑ]
+
 theorem min_mul_coupledH1Energy_le_weighted (hs : 0 ≤ s) :
     min 1 ρ * coupledH1Energy s u ux ϑ ≤ weightedCoupledH1Energy ρ s u ux ϑ := by
   simp only [coupledH1Energy_def, weightedCoupledH1Energy_def]
   nlinarith [integral_sq_nonneg hs u, integral_sq_nonneg hs ux,
     min_le_left (1 : ℝ) ρ, min_le_right (1 : ℝ) ρ, sq_nonneg ϑ]
+
 theorem weightedCoupledH1Energy_le_max_mul (hs : 0 ≤ s) :
     weightedCoupledH1Energy ρ s u ux ϑ ≤ max 1 ρ * coupledH1Energy s u ux ϑ := by
   simp only [coupledH1Energy_def, weightedCoupledH1Energy_def]
@@ -759,17 +857,23 @@ end EnergyProps
 @[expose]
 def linearHarmonicFwdConst (Kbar sMax : ℝ) : ℝ :=
   3 + 3 * Kbar ^ 2 * (sMax ^ 4 + sMax ^ 3 + sMax ^ 2 + sMax)
+
 theorem linearHarmonicFwdConst_def (Kbar sMax : ℝ) : linearHarmonicFwdConst Kbar sMax =
     3 + 3 * Kbar ^ 2 * (sMax ^ 4 + sMax ^ 3 + sMax ^ 2 + sMax) := rfl
+
 theorem linearHarmonicFwdConst_pos (Kbar : ℝ) {sMax : ℝ} (hsMax : 0 ≤ sMax) :
     0 < linearHarmonicFwdConst Kbar sMax := by rw [linearHarmonicFwdConst_def]; positivity
+
 /-- Explicit positive constant bounding `coupledH1Energy` across the inverse harmonic transform. -/
 @[expose]
 def linearHarmonicInvConst (Kbar sMax : ℝ) : ℝ := 3 + 3 * (Kbar + Kbar ^ 2) * (sMax ^ 2 + sMax)
+
 theorem linearHarmonicInvConst_def (Kbar sMax : ℝ) : linearHarmonicInvConst Kbar sMax =
     3 + 3 * (Kbar + Kbar ^ 2) * (sMax ^ 2 + sMax) := rfl
+
 theorem linearHarmonicInvConst_pos {Kbar sMax : ℝ} (hK : 0 ≤ Kbar) (hsMax : 0 ≤ sMax) :
     0 < linearHarmonicInvConst Kbar sMax := by rw [linearHarmonicInvConst_def]; positivity
+
 private lemma sq_intervalIntegral_le {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
     (hf : ContinuousOn f (Icc a b)) : (∫ σ in a..b, f σ) ^ 2 ≤ (b - a) * ∫ σ in a..b, f σ ^ 2 := by
   rcases eq_or_lt_of_le hab with rfl | hlt
@@ -787,6 +891,7 @@ private lemma sq_intervalIntegral_le {a b : ℝ} (hab : a ≤ b) {f : ℝ → �
         (hfi.const_mul _), intervalIntegral.integral_const_mul,
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul] at hnn
     nlinarith [sub_pos.mpr hlt]
+
 private lemma integral_sq_shift_op_le {s M ϑ : ℝ} (hs : 0 ≤ s) (hM : 0 ≤ M) {base u K : ℝ → ℝ}
     (hbase : ContinuousOn base (Icc 0 s)) (hu : ContinuousOn u (Icc 0 s)) (hK : Continuous K)
     (hK_bd : ∀ z ∈ Icc (-s) 0, K z ^ 2 ≤ M) :
@@ -833,6 +938,7 @@ private lemma integral_sq_shift_op_le {s M ϑ : ℝ} (hs : 0 ≤ s) (hM : 0 ≤ 
     intervalIntegral.integral_add hb_i hc1, intervalIntegral.integral_const,
     intervalIntegral.integral_const] at h
   simp only [sub_zero, smul_eq_mul] at h; exact h.trans_eq (by ring)
+
 private lemma integral_sq_shift_op_add_le {s M ϑ : ℝ} (hs : 0 ≤ s) (hM : 0 ≤ M) {base u K : ℝ → ℝ}
     (hbase : ContinuousOn base (Icc 0 s)) (hu : ContinuousOn u (Icc 0 s)) (hK : Continuous K)
     (hK_bd : ∀ z ∈ Icc (-s) 0, K z ^ 2 ≤ M) :
@@ -843,10 +949,12 @@ private lemma integral_sq_shift_op_add_le {s M ϑ : ℝ} (hs : 0 ≤ s) (hM : 0 
     (ϑ := ϑ) hs hM hbase hu hK.neg fun z hz ↦ by simpa [Pi.neg_apply] using hK_bd z hz)
   simp only [Pi.neg_apply, show (fun σ ↦ -K (x - σ) * u σ) = fun σ ↦ -(K (x - σ) * u σ) from
     funext fun _ ↦ neg_mul _ _, intervalIntegral.integral_neg]; ring_nf
+
 private lemma energy_combine {A B C U Ux θ2 cU cT : ℝ} (hU : 0 ≤ U) (hUx : 0 ≤ Ux) (hθ : 0 ≤ θ2)
     (h1 : A + B + θ2 ≤ cU * U + 3 * Ux + cT * θ2) (hcU : cU ≤ C) (h3 : 3 ≤ C) (hcT : cT ≤ C) :
     A + B + θ2 ≤ C * (U + Ux + θ2) := by
   linarith [show cU * U + 3 * Ux + cT * θ2 ≤ C * U + C * Ux + C * θ2 by gcongr]
+
 /-- Uniform `H¹([0, s]) × ℝ` energy bound for the forward linear transform (`0 ≤ s ≤ sMax`). -/
 theorem coupledH1Energy_shiftVolterraFwd_linear_le {Kbar s sMax : ℝ} (hs : 0 ≤ s)
     (hsMax : s ≤ sMax) {u ux : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 s))
@@ -874,6 +982,7 @@ theorem coupledH1Energy_shiftVolterraFwd_linear_le {Kbar s sMax : ℝ} (hs : 0 �
     (by nlinarith [sq_nonneg Kbar, pow_nonneg hsM 3])
     (by linarith [show 0 ≤ 3 * Kbar ^ 2 * (sMax ^ 4 + sMax ^ 3 + sMax ^ 2 + sMax) by positivity])
     (by nlinarith [sq_nonneg Kbar, pow_nonneg hsM 4, pow_nonneg hsM 2])
+
 /-- Uniform `H¹([0, s]) × ℝ` energy bound for the inverse harmonic transform. -/
 theorem coupledH1Energy_shiftVolterraInv_harmonic_le {Kbar s sMax : ℝ} (hK : 0 ≤ Kbar)
     (hs : 0 ≤ s) (hsMax : s ≤ sMax) {w wx : ℝ → ℝ} (hw : ContinuousOn w (Icc 0 s))
@@ -913,6 +1022,7 @@ theorem coupledH1Energy_shiftVolterraInv_harmonic_le {Kbar s sMax : ℝ} (hK : 0
       have hKnn : 0 ≤ 3 * (Kbar + Kbar ^ 2) := by positivity
       linarith [mul_le_mul_of_nonneg_left
         (show s ≤ sMax ^ 2 + sMax by nlinarith [sq_nonneg sMax]) hKnn])
+
 /-- Reverse energy bound recovering `coupledH1Energy s u ux ϑ` from the forward linear transform. -/
 theorem coupledH1Energy_le_mul_shiftVolterraFwd_linear {Kbar s sMax : ℝ} (hK : 0 ≤ Kbar)
     (hs : 0 ≤ s) (hsMax : s ≤ sMax) {u ux : ℝ → ℝ} (hu : ContinuousOn u (Icc 0 s))
@@ -929,6 +1039,7 @@ theorem coupledH1Energy_le_mul_shiftVolterraFwd_linear {Kbar s sMax : ℝ} (hK :
   exact coupledH1Energy_shiftVolterraInv_harmonic_le hK hs hsMax
     (continuousOn_shiftVolterraFwd (continuous_linearVolterraKernel Kbar) ⟨hs, le_rfl⟩ hu ϑ)
     (continuousOn_shiftVolterraFwdLinearX Kbar hs hu hux ϑ) ϑ
+
 /-- Exponential decay transfer from weighted target `H¹([0, s]) × ℝ` energy to unweighted energy. -/
 theorem coupledH1Energy_decay_transfer_of_weighted {Kbar ρ s₀ s sMax C m t : ℝ}
     (hK : 0 ≤ Kbar) (hρ : 0 < ρ) (hs₀ : 0 ≤ s₀) (hs₀_le : s₀ ≤ sMax) (hs : 0 ≤ s)
@@ -992,6 +1103,7 @@ example :
         (congrArg Prod.snd hep)
       norm_num at h10,
     hval, e.symm_apply_apply p⟩
+
 /-- Negative witness: `IsShiftVolterraInversePair` fails for `(linearVolterraKernel 1, 0)`. -/
 theorem not_isShiftVolterraInversePair_linear_zero :
     ¬ IsShiftVolterraInversePair (linearVolterraKernel 1) 0 := fun h ↦ by

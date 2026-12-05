@@ -615,19 +615,27 @@ lemma hexagonGram_def (a₁ a₂ a₃ : ℝ) :
       | 2, 0 => -Real.cosh a₂ | 2, 1 => -Real.cosh a₁ | 2, 2 => 1 := rfl
 
 @[simp, grind =] theorem hexagonGram_zero_zero (a₁ a₂ a₃ : ℝ) : hexagonGram a₁ a₂ a₃ 0 0 = 1 := rfl
+
 @[simp, grind =] theorem hexagonGram_zero_one (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 0 1 = -Real.cosh a₃ := rfl
+
 @[simp, grind =] theorem hexagonGram_zero_two (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 0 2 = -Real.cosh a₂ := rfl
+
 @[simp, grind =] theorem hexagonGram_one_zero (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 1 0 = -Real.cosh a₃ := rfl
+
 @[simp, grind =] theorem hexagonGram_one_one (a₁ a₂ a₃ : ℝ) : hexagonGram a₁ a₂ a₃ 1 1 = 1 := rfl
+
 @[simp, grind =] theorem hexagonGram_one_two (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 1 2 = -Real.cosh a₁ := rfl
+
 @[simp, grind =] theorem hexagonGram_two_zero (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 2 0 = -Real.cosh a₂ := rfl
+
 @[simp, grind =] theorem hexagonGram_two_one (a₁ a₂ a₃ : ℝ) :
     hexagonGram a₁ a₂ a₃ 2 1 = -Real.cosh a₁ := rfl
+
 @[simp, grind =] theorem hexagonGram_two_two (a₁ a₂ a₃ : ℝ) : hexagonGram a₁ a₂ a₃ 2 2 = 1 := rfl
 
 /-- First leading principal minor `M₁ = 1 > 0` of `hexagonGram`. -/
@@ -694,8 +702,10 @@ lemma hexagonCuffNormal_def (a₁ a₂ a₃ : ℝ) (i : Fin 3) :
 
 @[simp, grind =] theorem hexagonCuffNormal_zero (a₁ a₂ a₃ : ℝ) :
     hexagonCuffNormal a₁ a₂ a₃ 0 = (0, WithLp.toLp 2 ![1, 0]) := rfl
+
 @[simp, grind =] theorem hexagonCuffNormal_one (a₁ a₂ a₃ : ℝ) :
     hexagonCuffNormal a₁ a₂ a₃ 1 = (Real.sinh a₃, WithLp.toLp 2 ![-Real.cosh a₃, 0]) := rfl
+
 @[simp, grind =] theorem hexagonCuffNormal_two (a₁ a₂ a₃ : ℝ) :
     hexagonCuffNormal a₁ a₂ a₃ 2 =
       (Real.cosh a₂ * (Real.cosh a₃ / Real.sinh a₃) + Real.cosh a₁ / Real.sinh a₃,
@@ -769,10 +779,12 @@ lemma hexagonSeamNormal_def (a₁ a₂ a₃ : ℝ) (i : Fin 3) :
     hexagonSeamNormal a₁ a₂ a₃ 0 =
       (Real.sinh a₁)⁻¹ • lorentzCross (hexagonCuffNormal a₁ a₂ a₃ 1)
         (hexagonCuffNormal a₁ a₂ a₃ 2) := rfl
+
 @[simp, grind =] theorem hexagonSeamNormal_one (a₁ a₂ a₃ : ℝ) :
     hexagonSeamNormal a₁ a₂ a₃ 1 =
       (Real.sinh a₂)⁻¹ • lorentzCross (hexagonCuffNormal a₁ a₂ a₃ 2)
         (hexagonCuffNormal a₁ a₂ a₃ 0) := rfl
+
 @[simp, grind =] theorem hexagonSeamNormal_two (a₁ a₂ a₃ : ℝ) :
     hexagonSeamNormal a₁ a₂ a₃ 2 =
       (Real.sinh a₃)⁻¹ • lorentzCross (hexagonCuffNormal a₁ a₂ a₃ 0)

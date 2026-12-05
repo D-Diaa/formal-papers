@@ -932,6 +932,7 @@ def toLp : ConfinedW12 E →L[ℂ] Lp ℂ 2 (volume : Measure E) :=
   lpTopₗᵢ.toContinuousLinearMap.comp (ComplexW12.toLp.comp toComplexW12)
 
 theorem toComplexW12_apply (u : ConfinedW12 E) : toComplexW12 u = WithLp.fst u.1 := (rfl)
+
 theorem weightMul_apply (u : ConfinedW12 E) : weightMul u = WithLp.snd u.1 := (rfl)
 
 /-- Almost-everywhere identification of `ConfinedW12.toLp u` with

@@ -828,8 +828,11 @@ def pathSampleSignal : Fin 4 → ℝ := ![0, 2, 1, 3]
 
 /-- Coordinate evaluations of `AlgebraicTopology.pathSampleSignal`. -/
 @[simp] lemma pathSampleSignal_zero : pathSampleSignal 0 = 0 := by simp [pathSampleSignal]
+
 @[simp] lemma pathSampleSignal_one : pathSampleSignal 1 = 2 := by simp [pathSampleSignal]
+
 @[simp] lemma pathSampleSignal_two : pathSampleSignal 2 = 1 := by simp [pathSampleSignal]
+
 @[simp] lemma pathSampleSignal_three : pathSampleSignal 3 = 3 := by simp [pathSampleSignal]
 
 private lemma pathSampleSignal_eval :
@@ -975,8 +978,10 @@ noncomputable def pathMonotoneSampleSignal : Fin 3 → ℝ := ![1 / 2, 1, 3 / 2]
 /-- Coordinate evaluations of `AlgebraicTopology.pathMonotoneSampleSignal`. -/
 @[simp] lemma pathMonotoneSampleSignal_zero : pathMonotoneSampleSignal 0 = 1 / 2 := by
   simp [pathMonotoneSampleSignal]
+
 @[simp] lemma pathMonotoneSampleSignal_one : pathMonotoneSampleSignal 1 = 1 := by
   simp [pathMonotoneSampleSignal]
+
 @[simp] lemma pathMonotoneSampleSignal_two : pathMonotoneSampleSignal 2 = 3 / 2 := by
   simp [pathMonotoneSampleSignal]
 

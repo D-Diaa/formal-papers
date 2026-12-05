@@ -116,11 +116,16 @@ def gradingCLM (α : GradedCStarAction G A) : A →L[ℂ] A :=
 
 @[simp] lemma ofCStarAction_toCStarAction (α : CStarAction G A) :
     (ofCStarAction α).toCStarAction = α := rfl
+
 @[simp] lemma ofCStarAction_grading (α : CStarAction G A) (a : A) :
     (ofCStarAction α).grading a = a := rfl
+
 @[simp] lemma trivial_toCStarAction : (trivial G A).toCStarAction = CStarAction.trivial := rfl
+
 @[simp] lemma trivial_grading (a : A) : (trivial G A).grading a = a := rfl
+
 @[simp] lemma trivialGroup_grading (a : A) : (trivialGroup A).grading a = a := rfl
+
 @[simp] lemma gradingCLM_apply (α : GradedCStarAction G A) (a : A) :
     α.gradingCLM a = α.grading a := rfl
 
@@ -280,8 +285,10 @@ theorem isSigmaUnitalCStarAlgebra_of_separableSpace (B : Type*) [NonUnitalCStarA
 
 /-- Discrete topology on `DiscreteReal`. -/
 instance instTopologicalSpaceDiscreteReal : TopologicalSpace DiscreteReal := ⊥
+
 /-- Discrete topology witness on `DiscreteReal`. -/
 instance instDiscreteTopologyDiscreteReal : DiscreteTopology DiscreteReal := ⟨rfl⟩
+
 /-- Spectral partial order on `C₀(DiscreteReal, ℂ)`. -/
 noncomputable instance instPartialOrderZeroAtInftyDiscreteReal :
     PartialOrder C₀(DiscreteReal, ℂ) := CStarAlgebra.spectralOrder C₀(DiscreteReal, ℂ)
@@ -328,26 +335,33 @@ abbrev PUnitComplex.{u'} : Type u' := ULift.{u'} ℂ
 
 /-- Star involution on `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instStarPUnitComplex : Star PUnitComplex.{u} where star z := ULift.up (star z.down)
+
 /-- Star-ring structure on `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instStarRingPUnitComplex : StarRing PUnitComplex.{u} where
   star_involutive z := ULift.ext (star_star z.down)
   star_mul x y := ULift.ext (star_mul x.down y.down)
   star_add x y := ULift.ext (star_add x.down y.down)
+
 /-- Star-module structure on `PUnitComplex.{u}` over `ℂ`. -/
 instance instStarModulePUnitComplex : StarModule ℂ PUnitComplex.{u} where
   star_smul c z := ULift.ext (star_smul c z.down)
+
 /-- `C*`-ring norm identity on `PUnitComplex.{u}`. -/
 instance instCStarRingPUnitComplex : CStarRing PUnitComplex.{u} where
   norm_mul_self_le x := CStarRing.norm_mul_self_le x.down
+
 /-- Completeness of `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instCompleteSpacePUnitComplex : CompleteSpace PUnitComplex.{u} :=
   (UniformEquiv.ulift (α := ℂ)).completeSpace_iff.mpr inferInstance
+
 /-- Unital `C*`-algebra structure on `PUnitComplex.{u}`. -/
 noncomputable instance instCStarAlgebraPUnitComplex : CStarAlgebra PUnitComplex.{u} where
   star_smul c z := ULift.ext (star_smul c z.down)
+
 /-- Partial order on `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instPartialOrderPUnitComplex : PartialOrder PUnitComplex.{u} :=
   PartialOrder.lift ULift.down ULift.down_injective
+
 /-- Star-ordered ring structure on `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instStarOrderedRingPUnitComplex : StarOrderedRing PUnitComplex.{u} :=
   StarOrderedRing.of_nonneg_iff
@@ -359,6 +373,7 @@ instance instStarOrderedRingPUnitComplex : StarOrderedRing PUnitComplex.{u} :=
       fun hx ↦ AddSubmonoid.closure_induction
         (by rintro _ ⟨s, rfl⟩; exact star_mul_self_nonneg s.down) le_rfl
         (fun _ _ _ _ h₁ h₂ ↦ show (0 : ℂ) ≤ _ + _ from add_nonneg h₁ h₂) hx⟩
+
 /-- Separability of `PUnitComplex.{u}` lifted from `ℂ`. -/
 instance instSeparableSpacePUnitComplex : TopologicalSpace.SeparableSpace PUnitComplex.{u} :=
   ⟨⟨ULift.up '' Set.range (TopologicalSpace.denseSeq ℂ), (Set.countable_range _).image _, fun x ↦ by

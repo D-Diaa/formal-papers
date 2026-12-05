@@ -894,11 +894,14 @@ private noncomputable def rotEquiv (θ : ℝ) :
 
 private lemma rotEquiv_apply_zero (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rotEquiv θ x 0 = inner ℝ x (PlanarRect.dirVec θ) := rfl
+
 private lemma rotEquiv_apply_one (θ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     rotEquiv θ x 1 = inner ℝ x (PlanarRect.perpVec θ) := rfl
+
 private lemma inner_dirVec_zero (y : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ y (PlanarRect.dirVec 0) = y 0 := by
   rw [PlanarRect.inner_dirVec_eq, Real.cos_zero, Real.sin_zero]; ring
+
 private lemma inner_perpVec_zero (y : EuclideanSpace ℝ (Fin 2)) :
     inner ℝ y (PlanarRect.perpVec 0) = y 1 := by
   rw [PlanarRect.inner_perpVec_eq, Real.cos_zero, Real.sin_zero]; ring

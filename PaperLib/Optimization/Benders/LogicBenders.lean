@@ -79,10 +79,12 @@ domains `Dx`, `Dy`, single-group constraints `C₁`, `C₂`, and coupling constr
 def IsLBBDFullFeasible (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (x : X) (y : Y) : Prop :=
   x ∈ Dx ∧ y ∈ Dy ∧ C₁ x ∧ C₂ y ∧ C₃ x y
+
 lemma isLBBDFullFeasible_def (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (x : X) (y : Y) :
     IsLBBDFullFeasible Dx Dy C₁ C₂ C₃ x y =
       (x ∈ Dx ∧ y ∈ Dy ∧ C₁ x ∧ C₂ y ∧ C₃ x y) := rfl
+
 @[simp, grind =] lemma isLBBDFullFeasible_iff {Dx : Set X} {Dy : Set Y}
     {C₁ : X → Prop} {C₂ : Y → Prop} {C₃ : X → Y → Prop} {x : X} {y : Y} :
     IsLBBDFullFeasible Dx Dy C₁ C₂ C₃ x y ↔
@@ -92,17 +94,21 @@ lemma isLBBDFullFeasible_def (Dx : Set X) (Dy : Set Y)
 def lbbdFullSet (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) : Set (X × Y) :=
   {p | IsLBBDFullFeasible Dx Dy C₁ C₂ C₃ p.1 p.2}
+
 lemma lbbdFullSet_def (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) :
     lbbdFullSet Dx Dy C₁ C₂ C₃ = {p | IsLBBDFullFeasible Dx Dy C₁ C₂ C₃ p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_lbbdFullSet_iff {Dx : Set X} {Dy : Set Y}
     {C₁ : X → Prop} {C₂ : Y → Prop} {C₃ : X → Y → Prop} {p : X × Y} :
     p ∈ lbbdFullSet Dx Dy C₁ C₂ C₃ ↔ IsLBBDFullFeasible Dx Dy C₁ C₂ C₃ p.1 p.2 := Iff.rfl
 
 /-- Separable objective `a p.1 + b p.2` of the full two-group LBBD problem. -/
 def lbbdFullObj (a : X → ℝ) (b : Y → ℝ) (p : X × Y) : ℝ := a p.1 + b p.2
+
 lemma lbbdFullObj_def (a : X → ℝ) (b : Y → ℝ) (p : X × Y) :
     lbbdFullObj a b p = a p.1 + b p.2 := rfl
+
 @[simp, grind =] lemma lbbdFullObj_apply (a : X → ℝ) (b : Y → ℝ) (p : X × Y) :
     lbbdFullObj a b p = a p.1 + b p.2 := rfl
 
@@ -111,10 +117,12 @@ LBBD problem. -/
 noncomputable def lbbdFullOpt (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (a : X → ℝ) (b : Y → ℝ) : ℝ :=
   sInf (lbbdFullObj a b '' lbbdFullSet Dx Dy C₁ C₂ C₃)
+
 lemma lbbdFullOpt_def (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (a : X → ℝ) (b : Y → ℝ) :
     lbbdFullOpt Dx Dy C₁ C₂ C₃ a b =
       sInf (lbbdFullObj a b '' lbbdFullSet Dx Dy C₁ C₂ C₃) := rfl
+
 @[simp, grind =] lemma lbbdFullOpt_apply (Dx : Set X) (Dy : Set Y)
     (C₁ : X → Prop) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (a : X → ℝ) (b : Y → ℝ) :
     lbbdFullOpt Dx Dy C₁ C₂ C₃ a b =
@@ -124,8 +132,10 @@ lemma lbbdFullOpt_def (Dx : Set X) (Dy : Set Y)
 `x ∈ Dx ∧ C₁ x ∧ a x ≤ z`. -/
 def IsLBBDMasterFeasible (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) (x : X) (z : ℝ) : Prop :=
   x ∈ Dx ∧ C₁ x ∧ a x ≤ z
+
 lemma isLBBDMasterFeasible_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) (x : X) (z : ℝ) :
     IsLBBDMasterFeasible Dx C₁ a x z = (x ∈ Dx ∧ C₁ x ∧ a x ≤ z) := rfl
+
 @[simp, grind =] lemma isLBBDMasterFeasible_iff {Dx : Set X} {C₁ : X → Prop} {a : X → ℝ}
     {x : X} {z : ℝ} :
     IsLBBDMasterFeasible Dx C₁ a x z ↔ x ∈ Dx ∧ C₁ x ∧ a x ≤ z := Iff.rfl
@@ -133,8 +143,10 @@ lemma isLBBDMasterFeasible_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) 
 /-- Feasible set of the initial LBBD master relaxation as a subset of `X × ℝ`. -/
 def lbbdMasterSet (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) : Set (X × ℝ) :=
   {p | IsLBBDMasterFeasible Dx C₁ a p.1 p.2}
+
 lemma lbbdMasterSet_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
     lbbdMasterSet Dx C₁ a = {p | IsLBBDMasterFeasible Dx C₁ a p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_lbbdMasterSet_iff {Dx : Set X} {C₁ : X → Prop} {a : X → ℝ}
     {p : X × ℝ} :
     p ∈ lbbdMasterSet Dx C₁ a ↔ IsLBBDMasterFeasible Dx C₁ a p.1 p.2 := Iff.rfl
@@ -143,8 +155,10 @@ lemma lbbdMasterSet_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
 relaxation. -/
 noncomputable def lbbdMasterOpt (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) : ℝ :=
   sInf (Prod.snd '' lbbdMasterSet Dx C₁ a)
+
 lemma lbbdMasterOpt_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
     lbbdMasterOpt Dx C₁ a = sInf (Prod.snd '' lbbdMasterSet Dx C₁ a) := rfl
+
 @[simp, grind =] lemma lbbdMasterOpt_apply (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
     lbbdMasterOpt Dx C₁ a = sInf (Prod.snd '' lbbdMasterSet Dx C₁ a) := rfl
 
@@ -153,9 +167,11 @@ lemma lbbdMasterOpt_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
 def IsLBBDSubFeasible (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop)
     (xBar : X) (y : Y) : Prop :=
   y ∈ Dy ∧ C₂ y ∧ C₃ xBar y
+
 lemma isLBBDSubFeasible_def (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop)
     (xBar : X) (y : Y) :
     IsLBBDSubFeasible Dy C₂ C₃ xBar y = (y ∈ Dy ∧ C₂ y ∧ C₃ xBar y) := rfl
+
 @[simp, grind =] lemma isLBBDSubFeasible_iff {Dy : Set Y} {C₂ : Y → Prop} {C₃ : X → Y → Prop}
     {xBar : X} {y : Y} :
     IsLBBDSubFeasible Dy C₂ C₃ xBar y ↔ y ∈ Dy ∧ C₂ y ∧ C₃ xBar y := Iff.rfl
@@ -163,8 +179,10 @@ lemma isLBBDSubFeasible_def (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y →
 /-- Feasible set `{y | IsLBBDSubFeasible Dy C₂ C₃ xBar y}` of the LBBD subproblem at `xBar`. -/
 def lbbdSubSet (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (xBar : X) : Set Y :=
   {y | IsLBBDSubFeasible Dy C₂ C₃ xBar y}
+
 lemma lbbdSubSet_def (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (xBar : X) :
     lbbdSubSet Dy C₂ C₃ xBar = {y | IsLBBDSubFeasible Dy C₂ C₃ xBar y} := rfl
+
 @[simp, grind =] lemma mem_lbbdSubSet_iff {Dy : Set Y} {C₂ : Y → Prop} {C₃ : X → Y → Prop}
     {xBar : X} {y : Y} :
     y ∈ lbbdSubSet Dy C₂ C₃ xBar ↔ IsLBBDSubFeasible Dy C₂ C₃ xBar y := Iff.rfl
@@ -174,10 +192,12 @@ LBBD subproblem at `xBar`. -/
 noncomputable def lbbdSubOpt (a : X → ℝ) (b : Y → ℝ)
     (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (xBar : X) : ℝ :=
   sInf ((fun y ↦ a xBar + b y) '' lbbdSubSet Dy C₂ C₃ xBar)
+
 lemma lbbdSubOpt_def (a : X → ℝ) (b : Y → ℝ)
     (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (xBar : X) :
     lbbdSubOpt a b Dy C₂ C₃ xBar =
       sInf ((fun y ↦ a xBar + b y) '' lbbdSubSet Dy C₂ C₃ xBar) := rfl
+
 @[simp, grind =] lemma lbbdSubOpt_apply (a : X → ℝ) (b : Y → ℝ)
     (Dy : Set Y) (C₂ : Y → Prop) (C₃ : X → Y → Prop) (xBar : X) :
     lbbdSubOpt a b Dy C₂ C₃ xBar =
@@ -358,15 +378,19 @@ variable {X : Type*}
 
 /-- Point-specific logic optimality cut `x = xBar → ζBar ≤ z` for an LBBD master pair `(x, z)`. -/
 def IsLogicOptCut (xBar : X) (ζBar : ℝ) (x : X) (z : ℝ) : Prop := x = xBar → ζBar ≤ z
+
 lemma isLogicOptCut_def (xBar : X) (ζBar : ℝ) (x : X) (z : ℝ) :
     IsLogicOptCut xBar ζBar x z = (x = xBar → ζBar ≤ z) := rfl
+
 @[simp, grind =] lemma isLogicOptCut_iff {xBar : X} {ζBar : ℝ} {x : X} {z : ℝ} :
     IsLogicOptCut xBar ζBar x z ↔ (x = xBar → ζBar ≤ z) := Iff.rfl
 
 /-- Point-specific logic feasibility (no-good) cut `x ≠ xBar` excluding an infeasible trial
 master assignment `xBar`. -/
 def IsLogicFeasCut (xBar : X) (x : X) : Prop := x ≠ xBar
+
 lemma isLogicFeasCut_def (xBar : X) (x : X) : IsLogicFeasCut xBar x = (x ≠ xBar) := rfl
+
 @[simp, grind =] lemma isLogicFeasCut_iff {xBar : X} {x : X} :
     IsLogicFeasCut xBar x ↔ x ≠ xBar := Iff.rfl
 
@@ -396,18 +420,21 @@ def IsLBBDMasterCutFeasible (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
   IsLBBDMasterFeasible Dx C₁ a x z ∧
     (∀ c ∈ optCuts, IsLogicOptCut c.1 c.2 x z) ∧
     (∀ xBar ∈ feasCuts, IsLogicFeasCut xBar x)
+
 lemma isLBBDMasterCutFeasible_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) (x : X) (z : ℝ) :
     IsLBBDMasterCutFeasible Dx C₁ a optCuts feasCuts x z =
       (IsLBBDMasterFeasible Dx C₁ a x z ∧
         (∀ c ∈ optCuts, IsLogicOptCut c.1 c.2 x z) ∧
         (∀ xBar ∈ feasCuts, IsLogicFeasCut xBar x)) := rfl
+
 @[simp, grind =] lemma isLBBDMasterCutFeasible_iff {Dx : Set X} {C₁ : X → Prop} {a : X → ℝ}
     {optCuts : Set (X × ℝ)} {feasCuts : Set X} {x : X} {z : ℝ} :
     IsLBBDMasterCutFeasible Dx C₁ a optCuts feasCuts x z ↔
       IsLBBDMasterFeasible Dx C₁ a x z ∧
         (∀ c ∈ optCuts, IsLogicOptCut c.1 c.2 x z) ∧
         (∀ xBar ∈ feasCuts, IsLogicFeasCut xBar x) := Iff.rfl
+
 /-- With empty optimality and feasibility cut sets, cut-augmented master feasibility reduces to
 `IsLBBDMasterFeasible`. -/
 lemma isLBBDMasterCutFeasible_empty {Dx : Set X} {C₁ : X → Prop} {a : X → ℝ}
@@ -419,14 +446,17 @@ lemma isLBBDMasterCutFeasible_empty {Dx : Set X} {C₁ : X → Prop} {a : X → 
 def lbbdMasterCutSet (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) : Set (X × ℝ) :=
   {p | IsLBBDMasterCutFeasible Dx C₁ a optCuts feasCuts p.1 p.2}
+
 lemma lbbdMasterCutSet_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) :
     lbbdMasterCutSet Dx C₁ a optCuts feasCuts =
       {p | IsLBBDMasterCutFeasible Dx C₁ a optCuts feasCuts p.1 p.2} := rfl
+
 @[simp, grind =] lemma mem_lbbdMasterCutSet_iff {Dx : Set X} {C₁ : X → Prop} {a : X → ℝ}
     {optCuts : Set (X × ℝ)} {feasCuts : Set X} {p : X × ℝ} :
     p ∈ lbbdMasterCutSet Dx C₁ a optCuts feasCuts ↔
       IsLBBDMasterCutFeasible Dx C₁ a optCuts feasCuts p.1 p.2 := Iff.rfl
+
 @[simp] lemma lbbdMasterCutSet_empty (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ) :
     lbbdMasterCutSet Dx C₁ a ∅ ∅ = lbbdMasterSet Dx C₁ a := by ext p; simp
 
@@ -435,10 +465,12 @@ cut-augmented LBBD master problem. -/
 noncomputable def lbbdMasterCutOpt (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) : ℝ :=
   sInf (Prod.snd '' lbbdMasterCutSet Dx C₁ a optCuts feasCuts)
+
 lemma lbbdMasterCutOpt_def (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) :
     lbbdMasterCutOpt Dx C₁ a optCuts feasCuts =
       sInf (Prod.snd '' lbbdMasterCutSet Dx C₁ a optCuts feasCuts) := rfl
+
 @[simp, grind =] lemma lbbdMasterCutOpt_apply (Dx : Set X) (C₁ : X → Prop) (a : X → ℝ)
     (optCuts : Set (X × ℝ)) (feasCuts : Set X) :
     lbbdMasterCutOpt Dx C₁ a optCuts feasCuts =

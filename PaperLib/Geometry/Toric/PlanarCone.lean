@@ -57,9 +57,13 @@ variable {R : Type*} [Ring R]
 def finTwoDet (u v : Fin 2 → R) : R := u 0 * v 1 - u 1 * v 0
 
 lemma finTwoDet_def : finTwoDet (R := R) = fun u v ↦ u 0 * v 1 - u 1 * v 0 := rfl
+
 @[grind =] lemma finTwoDet_apply (u v : Fin 2 → R) : finTwoDet u v = u 0 * v 1 - u 1 * v 0 := rfl
+
 @[simp] lemma finTwoDet_zero_left (v : Fin 2 → R) : finTwoDet 0 v = 0 := by simp [finTwoDet_apply]
+
 @[simp] lemma finTwoDet_zero_right (u : Fin 2 → R) : finTwoDet u 0 = 0 := by simp [finTwoDet_apply]
+
 @[simp] lemma finTwoDet_vecCons (a b c d : R) : finTwoDet ![a, b] ![c, d] = a * d - b * c := rfl
 
 lemma finTwoDet_add_left (u₁ u₂ v : Fin 2 → R) :
@@ -88,6 +92,7 @@ def finTwoDetLeftHom (u : Fin 2 → R) : (Fin 2 → R) →+ R where
 
 lemma finTwoDetLeftHom_def (u : Fin 2 → R) :
     (finTwoDetLeftHom u : (Fin 2 → R) → R) = finTwoDet u := rfl
+
 @[simp, grind =] lemma finTwoDetLeftHom_apply (u x : Fin 2 → R) :
     finTwoDetLeftHom u x = finTwoDet u x := rfl
 
@@ -99,6 +104,7 @@ def finTwoDetRightHom (v : Fin 2 → R) : (Fin 2 → R) →+ R where
 
 lemma finTwoDetRightHom_def (v : Fin 2 → R) :
     (finTwoDetRightHom v : (Fin 2 → R) → R) = fun x ↦ finTwoDet x v := rfl
+
 @[simp, grind =] lemma finTwoDetRightHom_apply (v x : Fin 2 → R) :
     finTwoDetRightHom v x = finTwoDet x v := rfl
 end Ring
@@ -107,6 +113,7 @@ section CommRing
 variable {R : Type*} [CommRing R]
 
 @[simp] lemma finTwoDet_self (u : Fin 2 → R) : finTwoDet u u = 0 := by rw [finTwoDet_apply]; ring
+
 lemma finTwoDet_swap (u v : Fin 2 → R) : finTwoDet v u = -finTwoDet u v := by
   rw [finTwoDet_apply, finTwoDet_apply]; ring
 
@@ -129,6 +136,7 @@ section IntCastVec
 def intCastVec {d : ℕ} : (Fin d → ℤ) →+ (Fin d → ℝ) := (Int.castAddHom ℝ).compLeft (Fin d)
 
 lemma intCastVec_def {d : ℕ} : intCastVec (d := d) = (Int.castAddHom ℝ).compLeft (Fin d) := rfl
+
 @[simp, grind =] lemma intCastVec_apply {d : ℕ} (w : Fin d → ℤ) (i : Fin d) :
     intCastVec w i = (w i : ℝ) := rfl
 
@@ -138,10 +146,13 @@ theorem intCastVec_injective {d : ℕ} : Function.Injective (intCastVec (d := d)
 
 @[simp] lemma intCastVec_inj {d : ℕ} {u v : Fin d → ℤ} : intCastVec u = intCastVec v ↔ u = v :=
   intCastVec_injective.eq_iff
+
 @[simp] lemma intCastVec_eq_zero_iff {d : ℕ} {w : Fin d → ℤ} : intCastVec w = 0 ↔ w = 0 := by
   rw [← map_zero intCastVec, intCastVec_inj]
+
 lemma intCastVec_nsmul {d : ℕ} (n : ℕ) (w : Fin d → ℤ) :
     intCastVec (n • w) = (n : ℝ) • intCastVec w := by ext i; simp
+
 lemma intCastVec_zsmul {d : ℕ} (k : ℤ) (w : Fin d → ℤ) :
     intCastVec (k • w) = (k : ℝ) • intCastVec w := by ext i; simp
 
@@ -172,6 +183,7 @@ theorem planarTwoRayCone_comm (u v : Fin 2 → ℝ) : planarTwoRayCone u v = pla
 
 @[simp] lemma fst_mem_planarTwoRayCone (u v : Fin 2 → ℝ) : u ∈ planarTwoRayCone u v :=
   PointedCone.subset_hull (by simp)
+
 @[simp] lemma snd_mem_planarTwoRayCone (u v : Fin 2 → ℝ) : v ∈ planarTwoRayCone u v :=
   PointedCone.subset_hull (by simp)
 
@@ -452,6 +464,7 @@ theorem planarTwoRayMonoid_comm (u v : Fin 2 → ℤ) :
 
 lemma fst_mem_planarTwoRayMonoid (u v : Fin 2 → ℤ) : u ∈ planarTwoRayMonoid u v :=
   fst_mem_planarTwoRayCone (intCastVec u) (intCastVec v)
+
 lemma snd_mem_planarTwoRayMonoid (u v : Fin 2 → ℤ) : v ∈ planarTwoRayMonoid u v :=
   snd_mem_planarTwoRayCone (intCastVec u) (intCastVec v)
 

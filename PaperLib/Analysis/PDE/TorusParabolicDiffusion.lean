@@ -48,91 +48,114 @@ open scoped NNReal ContDiff
 /-- Periodic lift of a real-valued function on $\mathbb{T}^d$ to `EuclideanSpace ℝ (Fin d)`. -/
 @[expose] noncomputable def torusLiftReal (d : ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin d) → ℝ := fun x ↦ F (Dynamics.toUnitAddTorus x)
+
 /-- Evaluation of `torusLiftReal` at a point. -/
 @[simp] theorem torusLiftReal_apply (d : ℕ) (F : UnitAddTorus (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : torusLiftReal d F x = F (Dynamics.toUnitAddTorus x) := rfl
+
 /-- Every periodic lift `torusLiftReal d F` is $\mathbb{Z}^d$-lattice periodic. -/
 theorem isLatticePeriodic_torusLiftReal (d : ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     Dynamics.IsLatticePeriodic (torusLiftReal d F) := by
   rw [Dynamics.isLatticePeriodic_iff]
   intro x k; simp [torusLiftReal_apply, Dynamics.toUnitAddTorus_intShift]
+
 /-- Coordinate partial derivative $\partial_{x_j} F$ on $\mathbb{T}^d$, recalling
 `ProbabilityTheory.torusPartialDeriv`. -/
 noncomputable abbrev torusPartial {d : ℕ} (j : Fin d) (F : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) : ℝ :=
   ProbabilityTheory.torusPartialDeriv j F x
+
 /-- Evaluation of `torusPartial` at a point. -/
 theorem torusPartial_apply {d : ℕ} (j : Fin d) (F : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) : torusPartial j F x =
       deriv (fun s : ℝ ↦ F (Function.update x j (x j + (s : AddCircle (1 : ℝ))))) 0 := rfl
+
 /-- Coordinate partial derivative of a constant function vanishes. -/
 theorem torusPartial_const {d : ℕ} (j : Fin d) (c : ℝ) (x : UnitAddTorus (Fin d)) :
     torusPartial j (fun _ ↦ c) x = 0 :=
   ProbabilityTheory.torusPartialDeriv_const j c x
+
 /-- Iterated coordinate partial derivative $\partial_{x_j}^m F$ on $\mathbb{T}^d$. -/
 @[expose] noncomputable def torusIterPartial {d : ℕ} (j : Fin d) :
     ℕ → (UnitAddTorus (Fin d) → ℝ) → UnitAddTorus (Fin d) → ℝ
   | 0, F => F
   | m + 1, F => torusPartial j (torusIterPartial j m F)
+
 /-- Zeroth iterated coordinate partial derivative is the identity. -/
 @[simp] theorem torusIterPartial_zero {d : ℕ} (j : Fin d) (F : UnitAddTorus (Fin d) → ℝ) :
     torusIterPartial j 0 F = F := rfl
+
 /-- Successor step of `torusIterPartial`. -/
 @[simp] theorem torusIterPartial_succ {d : ℕ} (j : Fin d) (m : ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     torusIterPartial j (m + 1) F = torusPartial j (torusIterPartial j m F) := rfl
+
 /-- First iterated coordinate partial derivative agrees with `torusPartial`. -/
 @[simp] theorem torusIterPartial_one {d : ℕ} (j : Fin d) (F : UnitAddTorus (Fin d) → ℝ) :
     torusIterPartial j 1 F = torusPartial j F := rfl
+
 /-- Positive-order iterated partial derivative of a constant function vanishes. -/
 @[simp] theorem torusIterPartial_const_succ {d : ℕ} (j : Fin d) (m : ℕ) (c : ℝ)
     (x : UnitAddTorus (Fin d)) : torusIterPartial j (m + 1) (fun _ ↦ c) x = 0 := by
   induction m generalizing x with
   | zero => simp
   | succ m ih => rw [torusIterPartial_succ, funext ih, torusPartial_const]
+
 /-- Multi-index partial derivative $\partial_{x_1}^{\alpha_1}\cdots\partial_{x_d}^{\alpha_d} F$. -/
 @[expose] noncomputable def torusMultiPartial {d : ℕ} (α : Fin d → ℕ)
     (F : UnitAddTorus (Fin d) → ℝ) : UnitAddTorus (Fin d) → ℝ :=
   (List.finRange d).foldr (fun j G ↦ torusIterPartial j (α j) G) F
+
 /-- Unfolding formula for `torusMultiPartial`. -/
 theorem torusMultiPartial_def {d : ℕ} (α : Fin d → ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     torusMultiPartial α F = (List.finRange d).foldr (fun j G ↦ torusIterPartial j (α j) G) F :=
   rfl
+
 /-- Multi-index partial derivative of order zero is the identity. -/
 @[simp] theorem torusMultiPartial_zero {d : ℕ} (F : UnitAddTorus (Fin d) → ℝ) :
     torusMultiPartial (0 : Fin d → ℕ) F = F := by
   have h : ∀ l : List (Fin d), l.foldr (fun j G ↦ torusIterPartial j 0 G) F = F := fun l ↦ by
     induction l with | nil => rfl | cons _ _ _ => simp [List.foldr]
   exact h (List.finRange d)
+
 /-- Membership in $C^k(\mathbb{T}^d)$ via $C^k$ regularity of the periodic lift. -/
 @[expose] def IsTorusCk {d : ℕ} (k : ℕ) (F : UnitAddTorus (Fin d) → ℝ) : Prop :=
   ContDiff ℝ k (torusLiftReal d F)
+
 /-- Characterization of `IsTorusCk`. -/
 @[simp] theorem isTorusCk_iff {d : ℕ} {k : ℕ} {F : UnitAddTorus (Fin d) → ℝ} :
     IsTorusCk k F ↔ ContDiff ℝ k (torusLiftReal d F) := Iff.rfl
+
 /-- Constant functions on $\mathbb{T}^d$ are $C^k$ for every $k \in \mathbb{N}$. -/
 theorem isTorusCk_const {d : ℕ} (k : ℕ) (c : ℝ) :
     IsTorusCk k (fun _ : UnitAddTorus (Fin d) ↦ c) := contDiff_const
+
 /-- The $C^k(\mathbb{T}^d)$ norm: sum of supremum norms of multi-index partials up to order $k$. -/
 @[expose] noncomputable def torusCkNorm {d : ℕ} (k : ℕ) (F : UnitAddTorus (Fin d) → ℝ) : ℝ :=
   ∑ α ∈ (Finset.univ : Finset (Fin d → Fin (k + 1))).filter (fun α ↦ ∑ i, (α i).val ≤ k),
     ⨆ x : UnitAddTorus (Fin d), |torusMultiPartial (fun i ↦ (α i).val) F x|
+
 /-- Unfolding formula for `torusCkNorm`. -/
 theorem torusCkNorm_def {d : ℕ} (k : ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     torusCkNorm k F =
       ∑ α ∈ (Finset.univ : Finset (Fin d → Fin (k + 1))).filter (fun α ↦ ∑ i, (α i).val ≤ k),
         ⨆ x : UnitAddTorus (Fin d), |torusMultiPartial (fun i ↦ (α i).val) F x| := rfl
+
 /-- The $C^k(\mathbb{T}^d)$ norm is nonnegative. -/
 theorem torusCkNorm_nonneg {d : ℕ} (k : ℕ) (F : UnitAddTorus (Fin d) → ℝ) :
     0 ≤ torusCkNorm k F := Finset.sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ abs_nonneg _
+
 /-- Space-time norm $\|F\|_{T,p} = \sup_{0 \le t \le T} \|F(t, \cdot)\|_{C^p(\mathbb{T}^d)}$. -/
 @[expose] noncomputable def torusTimeSpaceNorm {d : ℕ} (T : ℝ) (p : ℕ)
     (F : ℝ → UnitAddTorus (Fin d) → ℝ) : ℝ := ⨆ t : Set.Icc (0 : ℝ) T, torusCkNorm p (F t.1)
+
 /-- Unfolding formula for `torusTimeSpaceNorm`. -/
 theorem torusTimeSpaceNorm_def {d : ℕ} (T : ℝ) (p : ℕ) (F : ℝ → UnitAddTorus (Fin d) → ℝ) :
     torusTimeSpaceNorm T p F = ⨆ t : Set.Icc (0 : ℝ) T, torusCkNorm p (F t.1) := rfl
+
 /-- The space-time norm $\|F\|_{T,p}$ is nonnegative. -/
 theorem torusTimeSpaceNorm_nonneg {d : ℕ} (T : ℝ) (p : ℕ) (F : ℝ → UnitAddTorus (Fin d) → ℝ) :
     0 ≤ torusTimeSpaceNorm T p F := Real.iSup_nonneg fun t ↦ torusCkNorm_nonneg p (F t.1)
+
 /-- Membership in $C^{j,k}([0,T] \times \mathbb{T}^d)$: time derivatives up to order $j$ and
 spatial derivatives up to order $k$ exist and are jointly continuous on $[0,T]\times\mathbb{T}^d$.
 -/
@@ -144,6 +167,7 @@ spatial derivatives up to order $k$ exist and are jointly continuous on $[0,T]\t
     Continuous (fun p : Set.Icc (0 : ℝ) T × UnitAddTorus (Fin d) ↦
       torusMultiPartial α
         (fun x ↦ iteratedDerivWithin m (fun s ↦ F s x) (Set.Icc 0 T) p.1.1) p.2))
+
 /-- Characterization of `IsTorusCjk`. -/
 theorem isTorusCjk_iff {d : ℕ} {j k : ℕ} {T : ℝ} {F : ℝ → UnitAddTorus (Fin d) → ℝ} :
     IsTorusCjk j k T F ↔
@@ -155,12 +179,14 @@ theorem isTorusCjk_iff {d : ℕ} {j k : ℕ} {T : ℝ} {F : ℝ → UnitAddTorus
           torusMultiPartial α
             (fun x ↦ iteratedDerivWithin m (fun s ↦ F s x) (Set.Icc 0 T) p.1.1) p.2)) :=
   Iff.rfl
+
 /-- Periodic spatial Hölder space $H^{p+\beta}(\mathbb{T}^d)$ compatible with
 `TauCeti.CkHolderSpace.ofContDiff`. -/
 @[expose] def MemTorusHolder {d : ℕ} (p : ℕ) (β : ℝ≥0) (u₀ : UnitAddTorus (Fin d) → ℝ) : Prop :=
   0 < β ∧ β < 1 ∧ ContDiff ℝ p (torusLiftReal d u₀) ∧
   (∀ i ≤ p, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i (torusLiftReal d u₀) x‖ ≤ C) ∧
   MemHolder β (iteratedFDeriv ℝ p (torusLiftReal d u₀))
+
 /-- Characterization of `MemTorusHolder`. -/
 theorem memTorusHolder_iff {d p : ℕ} {β : ℝ≥0} {u₀ : UnitAddTorus (Fin d) → ℝ} :
     MemTorusHolder p β u₀ ↔
@@ -168,16 +194,19 @@ theorem memTorusHolder_iff {d p : ℕ} {β : ℝ≥0} {u₀ : UnitAddTorus (Fin 
       (∀ i ≤ p, ∃ C, ∀ x, ‖iteratedFDeriv ℝ i (torusLiftReal d u₀) x‖ ≤ C) ∧
       MemHolder β (iteratedFDeriv ℝ p (torusLiftReal d u₀)) :=
   Iff.rfl
+
 /-- Realize a function in `MemTorusHolder p β u₀` as an element of `TauCeti.CkHolderSpace`. -/
 noncomputable def MemTorusHolder.toCkHolderSpace {d p : ℕ} {β : ℝ≥0}
     {u₀ : UnitAddTorus (Fin d) → ℝ} (hu : MemTorusHolder p β u₀) :
     TauCeti.CkHolderSpace p β (EuclideanSpace ℝ (Fin d)) ℝ :=
   TauCeti.CkHolderSpace.ofContDiff (torusLiftReal d u₀) hu.2.2.1 hu.2.2.2.1 hu.2.2.2.2
+
 /-- Evaluation of `MemTorusHolder.toCkHolderSpace`. -/
 @[simp] theorem MemTorusHolder.toCkHolderSpace_apply {d p : ℕ} {β : ℝ≥0}
     {u₀ : UnitAddTorus (Fin d) → ℝ} (hu : MemTorusHolder p β u₀)
     (x : EuclideanSpace ℝ (Fin d)) : hu.toCkHolderSpace x = torusLiftReal d u₀ x :=
   congrFun (TauCeti.CkHolderSpace.coe_ofContDiff _ hu.2.2.1 hu.2.2.2.1 hu.2.2.2.2) x
+
 /-- Periodic parabolic Hölder space $H^{1+\beta/2, 2+\beta}([0,T] \times \mathbb{T}^d)$ realized
 via `TauCeti.ParabolicC2HolderSpace`. -/
 @[expose] def MemTorusParabolicHolder {d : ℕ} (β : ℝ≥0) {T : ℝ} (hT : 0 < T)
@@ -186,6 +215,7 @@ via `TauCeti.ParabolicC2HolderSpace`. -/
   ∃ U : TauCeti.ParabolicC2HolderSpace β (EuclideanSpace ℝ (Fin d)) ℝ hT,
     ∀ (x : EuclideanSpace ℝ (Fin d)) (t : Set.Icc (0 : ℝ) T),
       U (TauCeti.ParabolicSpaceTime.slabMk x t) = torusLiftReal d (u t.1) x
+
 /-- Characterization of `MemTorusParabolicHolder`. -/
 theorem memTorusParabolicHolder_iff {d : ℕ} {β : ℝ≥0} {T : ℝ} {hT : 0 < T}
     {u : ℝ → UnitAddTorus (Fin d) → ℝ} :
@@ -205,6 +235,7 @@ private lemma toUnitAddTorus_add_smul_single {d : ℕ} (x : EuclideanSpace ℝ (
   ext i; by_cases hij : i = j
   · subst hij; simp [Dynamics.toUnitAddTorus_apply, EuclideanSpace.single]
   · simp [Dynamics.toUnitAddTorus_apply, EuclideanSpace.single, hij]
+
 private lemma contDiff_coordSlice {d k : ℕ} {F : UnitAddTorus (Fin d) → ℝ}
     (hF : IsTorusCk k F) (j : Fin d) (x : UnitAddTorus (Fin d)) :
     ContDiff ℝ k (fun s : ℝ ↦ F (Function.update x j (x j + (s : AddCircle (1 : ℝ))))) := by
@@ -214,6 +245,7 @@ private lemma contDiff_coordSlice {d k : ℕ} {F : UnitAddTorus (Fin d) → ℝ}
     rw [torusLiftReal_apply, toUnitAddTorus_add_smul_single,
       Dynamics.toUnitAddTorus_torusToFundamental]]
   exact hF.comp (contDiff_const.add (contDiff_id.smul contDiff_const))
+
 private lemma iteratedDeriv_coordSlice {d : ℕ} (j : Fin d) (m : ℕ)
     (F : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) (s : ℝ) :
     iteratedDeriv m (fun t : ℝ ↦ F (Function.update x j (x j + (t : AddCircle (1 : ℝ))))) s =
@@ -230,6 +262,7 @@ private lemma iteratedDeriv_coordSlice {d : ℕ} (j : Fin d) (m : ℕ)
           torusIterPartial j m F (Function.update x j (x j + (t : AddCircle (1 : ℝ))))) s 0).symm,
       torusIterPartial_succ, torusPartial_apply]
     congr 1; ext h; simp [Function.update_idem, add_assoc]
+
 /-- Classical periodic solution of $\partial_t u = \sum_{j=1}^d \partial_{x_j}^2 \Phi_j(u)$
 with $u(0, \cdot) = u_0$ and $\Phi_j' = D_j$. -/
 @[expose] def IsHydrodynamicDiffusionSol {d : ℕ} (T : ℝ) (Φ D : Fin d → ℝ → ℝ)
@@ -238,6 +271,7 @@ with $u(0, \cdot) = u_0$ and $\Phi_j' = D_j$. -/
   (∀ t ∈ Set.Icc (0 : ℝ) T, ∀ x, HasDerivWithinAt (fun s ↦ u s x)
     (∑ j : Fin d, torusIterPartial j 2 (fun y ↦ Φ j (u t y)) x) (Set.Icc (0 : ℝ) T) t) ∧
   (∀ j α, HasDerivAt (Φ j) (D j α) α)
+
 /-- Characterization of `IsHydrodynamicDiffusionSol`. -/
 theorem isHydrodynamicDiffusionSol_iff {d : ℕ} {T : ℝ} {Φ D : Fin d → ℝ → ℝ}
     {u₀ : UnitAddTorus (Fin d) → ℝ} {u : ℝ → UnitAddTorus (Fin d) → ℝ} :
@@ -247,6 +281,7 @@ theorem isHydrodynamicDiffusionSol_iff {d : ℕ} {T : ℝ} {Φ D : Fin d → ℝ
         (∑ j : Fin d, torusIterPartial j 2 (fun y ↦ Φ j (u t y)) x) (Set.Icc (0 : ℝ) T) t) ∧
       (∀ j α, HasDerivAt (Φ j) (D j α) α) :=
   Iff.rfl
+
 /-- First-order chain rule on the torus: $\partial_{x_j}(\Phi \circ v) = D(v) \partial_{x_j} v$. -/
 theorem torusPartial_comp_eq {d : ℕ} (j : Fin d) {Φ D : ℝ → ℝ}
     (hΦ : ∀ α, HasDerivAt Φ (D α) α) {v : UnitAddTorus (Fin d) → ℝ}
@@ -257,6 +292,7 @@ theorem torusPartial_comp_eq {d : ℕ} (j : Fin d) {Φ D : ℝ → ℝ}
     ((contDiff_coordSlice hv j x).differentiable (by decide) 0).hasDerivAt
   exact (by simpa [g, Function.comp_def] using (hΦ (g 0)).comp (0 : ℝ) hhas :
     HasDerivAt (fun s ↦ Φ (g s)) (D (v x) * torusPartial j v x) (0 : ℝ)).deriv
+
 /-- Divergence-form chain-rule equivalence on the torus:
 $\partial_{x_j}^2 \Phi(v) = \partial_{x_j}(D(v) \partial_{x_j} v)$ for $v \in C^2(\mathbb{T}^d)$
 and $\Phi' = D$. -/
@@ -267,15 +303,18 @@ theorem torusIterPartial_two_comp_eq {d : ℕ} (j : Fin d) {Φ D : ℝ → ℝ}
       torusPartial j (fun y ↦ D (v y) * torusPartial j v y) x := by
   simp [torusIterPartial_succ,
     funext fun y ↦ torusPartial_comp_eq j hΦ (hv.of_le (by decide)) y]
+
 /-- Linearized elliptic operator
 $(\mathcal{A}_t F)(x) = \sum_{j=1}^d D_j(u(x)) \partial_{x_j}^2 F(x)$. -/
 @[expose] noncomputable def linearEllipticOp {d : ℕ} (D : Fin d → ℝ → ℝ)
     (u F : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) : ℝ :=
   ∑ j : Fin d, D j (u x) * torusIterPartial j 2 F x
+
 /-- Evaluation of `linearEllipticOp` at a point. -/
 @[simp] theorem linearEllipticOp_apply {d : ℕ} (D : Fin d → ℝ → ℝ)
     (u F : UnitAddTorus (Fin d) → ℝ) (x : UnitAddTorus (Fin d)) :
     linearEllipticOp D u F x = ∑ j : Fin d, D j (u x) * torusIterPartial j 2 F x := rfl
+
 /-- Backward evolution semigroup $(P_{s,t})_{0 \le s \le t \le T}$ solving
 $\partial_s P_{s,t} F = -\mathcal{A}_s P_{s,t} F$ with $P_{t,t} F = F$. -/
 @[expose] def IsBackwardEvolutionSemigroup {d : ℕ} (T : ℝ) (D : Fin d → ℝ → ℝ)
@@ -288,6 +327,7 @@ $\partial_s P_{s,t} F = -\mathcal{A}_s P_{s,t} F$ with $P_{t,t} F = F$. -/
     (∀ s ∈ Set.Icc (0 : ℝ) t, ∀ x,
       HasDerivWithinAt (fun τ ↦ P τ t F x)
         (-linearEllipticOp D (u s) (P s t F) x) (Set.Icc (0 : ℝ) t) s))
+
 /-- Characterization of `IsBackwardEvolutionSemigroup`. -/
 theorem isBackwardEvolutionSemigroup_iff {d : ℕ} {T : ℝ} {D : Fin d → ℝ → ℝ}
     {u : ℝ → UnitAddTorus (Fin d) → ℝ}
@@ -306,9 +346,11 @@ theorem isBackwardEvolutionSemigroup_iff {d : ℕ} {T : ℝ} {D : Fin d → ℝ 
 /-- Canonical embedding of $\mathbb{T}_n^d = (\mathbb{Z}/n\mathbb{Z})^d$ into $\mathbb{T}^d$. -/
 @[expose] noncomputable def discreteTorusPoint (d n : ℕ) (x : Fin d → ZMod n) :
     UnitAddTorus (Fin d) := fun i ↦ (((x i).val : ℝ) / (n : ℝ) : AddCircle (1 : ℝ))
+
 /-- Coordinate evaluation of `discreteTorusPoint`. -/
 @[simp] theorem discreteTorusPoint_apply (d n : ℕ) (x : Fin d → ZMod n) (i : Fin d) :
     discreteTorusPoint d n x i = (((x i).val : ℝ) / (n : ℝ) : AddCircle (1 : ℝ)) := rfl
+
 /-- Discrete second-order difference operator along coordinate $j$:
 $(\Delta_j^n F)(x) = n^2 [F(x + e_j/n) + F(x - e_j/n) - 2 F(x)]$. -/
 @[expose] noncomputable def discreteLaplacian {d : ℕ} (n : ℕ) (j : Fin d)
@@ -316,11 +358,13 @@ $(\Delta_j^n F)(x) = n^2 [F(x + e_j/n) + F(x - e_j/n) - 2 F(x)]$. -/
   (n : ℝ) ^ 2 *
     (F (Function.update x j (x j + ((1 / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)))) +
      F (Function.update x j (x j - ((1 / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)))) - 2 * F x)
+
 /-- Evaluation of `discreteLaplacian` at a point. -/
 @[simp] theorem discreteLaplacian_apply {d : ℕ} (n : ℕ) (j : Fin d) (F : UnitAddTorus (Fin d) → ℝ)
     (x : UnitAddTorus (Fin d)) : discreteLaplacian n j F x = (n : ℝ) ^ 2 *
       (F (Function.update x j (x j + ((1 / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)))) +
        F (Function.update x j (x j - ((1 / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)))) - 2 * F x) := rfl
+
 private lemma zmod_add_one_div_coe {n : ℕ} [NeZero n] (a : ZMod n) :
     ((((a + 1 : ZMod n).val : ℝ) / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)) =
       (((a.val : ℝ) / (n : ℝ) : ℝ) : AddCircle (1 : ℝ)) +
@@ -339,6 +383,7 @@ private lemma zmod_add_one_div_coe {n : ℕ} [NeZero n] (a : ZMod n) :
   rw [QuotientAddGroup.eq_iff_sub_mem, AddSubgroup.mem_zmultiples_iff]
   refine ⟨(((a.val + 1) / n : ℕ) : ℤ), ?_⟩
   rw [hval, zsmul_eq_mul, mul_one, Int.cast_natCast]; field_simp; linarith
+
 private lemma discreteTorusPoint_add_single {d n : ℕ} [NeZero n] (j : Fin d)
     (x : Fin d → ZMod n) : discreteTorusPoint d n (x + Pi.single j (1 : ZMod n)) =
       Function.update (discreteTorusPoint d n x) j
@@ -346,6 +391,7 @@ private lemma discreteTorusPoint_add_single {d n : ℕ} [NeZero n] (j : Fin d)
   ext i; by_cases hij : i = j
   · subst hij; simpa [discreteTorusPoint_apply] using zmod_add_one_div_coe (x i)
   · simp [discreteTorusPoint_apply, Function.update_of_ne hij, Pi.single_eq_of_ne hij]
+
 private lemma discreteTorusPoint_sub_single {d n : ℕ} [NeZero n] (j : Fin d)
     (x : Fin d → ZMod n) : discreteTorusPoint d n (x - Pi.single j (1 : ZMod n)) =
       Function.update (discreteTorusPoint d n x) j
@@ -356,6 +402,7 @@ private lemma discreteTorusPoint_sub_single {d n : ℕ} [NeZero n] (j : Fin d)
   · subst hij; have hi := congrFun h i
     simp only [Function.update_self] at hi ⊢; exact eq_sub_of_add_eq hi.symm
   · simp [discreteTorusPoint_apply, Function.update_of_ne hij, Pi.single_eq_of_ne hij]
+
 /-- Discrete summation by parts on $\mathbb{T}_n^d$: $\Delta_j^n$ is symmetric on the grid. -/
 theorem sum_mul_discreteLaplacian_eq {d n : ℕ} [NeZero n] (j : Fin d)
     (F G : UnitAddTorus (Fin d) → ℝ) :
@@ -388,6 +435,7 @@ theorem sum_mul_discreteLaplacian_eq {d n : ℕ} [NeZero n] (j : Fin d)
           rw [hcomb]; refine Finset.sum_congr rfl fun x _ ↦ ?_
           simp only [discreteLaplacian_apply, ← discreteTorusPoint_add_single,
             ← discreteTorusPoint_sub_single, f, g, e]; ring
+
 /-- Sharp fourth-order Taylor approximation bound for $\Delta_j^n$ on $C^4(\mathbb{T}^d)$:
 $|\Delta_j^n F(x) - \partial_{x_j}^2 F(x)| \le M / (12 n^2)$ whenever
 $\|\partial_{x_j}^4 F\|_\infty \le M$. -/
@@ -448,16 +496,19 @@ theorem abs_discreteLaplacian_sub_secondPartial_le {d n : ℕ} (hn : 1 ≤ n) (j
 /-! ## Section 4: Negative Sobolev Spaces, Fluctuation Fields, and Weak Evolution -/
 /-- Real-order periodic Sobolev space $\mathcal{H}_r(\mathbb{T}^d)$ on `UnitAddTorus (Fin d)`. -/
 abbrev TorusSobolevSpace (d : ℕ) (r : ℝ) : Type := TorusRealSobolev (Fin d) r
+
 /-- Bochner space $L^1(0, T; \mathcal{H}_{-r}(\mathbb{T}^d))$ for fluctuation trajectories. -/
 abbrev TorusFluctuationL1 (d : ℕ) (T r : ℝ) : Type :=
   MeasureTheory.Lp (TorusRealSobolev (Fin d) (-r)) 1
     (MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) T))
+
 /-- Discrete fluctuation field evaluation functional $X^n(F)$. -/
 @[expose] noncomputable def fluctuationFieldEval {d n : ℕ} [NeZero n]
     (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ)
     (F : UnitAddTorus (Fin d) → ℝ) : ℝ :=
   ((n : ℝ) ^ ((d : ℝ) / 2))⁻¹ * ∑ x : Fin d → ZMod n,
     F (discreteTorusPoint d n x) * ((if η x then (1 : ℝ) else 0) - ρ (discreteTorusPoint d n x))
+
 /-- Unfolding formula for `fluctuationFieldEval`. -/
 theorem fluctuationFieldEval_def {d n : ℕ} [NeZero n]
     (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ)
@@ -465,12 +516,14 @@ theorem fluctuationFieldEval_def {d n : ℕ} [NeZero n]
     fluctuationFieldEval η ρ F = ((n : ℝ) ^ ((d : ℝ) / 2))⁻¹ * ∑ x : Fin d → ZMod n,
       F (discreteTorusPoint d n x) *
         ((if η x then (1 : ℝ) else 0) - ρ (discreteTorusPoint d n x)) := rfl
+
 /-- Periodic distribution induced by the discrete fluctuation field on $\mathbb{T}_n^d$. -/
 @[expose] noncomputable def fluctuationFieldDist {d n : ℕ} [NeZero n]
     (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ) : TorusDistribution (Fin d) :=
   ((((n : ℝ) ^ ((d : ℝ) / 2))⁻¹ : ℝ) : ℂ) • ∑ x : Fin d → ZMod n,
     (((if η x then (1 : ℝ) else 0) - ρ (discreteTorusPoint d n x) : ℝ) : ℂ) •
       TorusDistribution.dirac (discreteTorusPoint d n x)
+
 /-- Evaluation of `fluctuationFieldDist` on a smooth test function. -/
 @[simp] theorem fluctuationFieldDist_apply {d n : ℕ} [NeZero n] (η : (Fin d → ZMod n) → Bool)
     (ρ : UnitAddTorus (Fin d) → ℝ) (φ : TauCeti.UnitAddTorus.smoothFunctions (Fin d)) :
@@ -480,6 +533,7 @@ theorem fluctuationFieldEval_def {d n : ℕ} [NeZero n]
           (φ : UnitAddTorus (Fin d) → ℂ) (discreteTorusPoint d n x) := by
   simp [fluctuationFieldDist, TorusDistribution.smul_apply, TorusDistribution.sum_apply,
     TorusDistribution.dirac_apply]
+
 /-- Every Dirac delta distribution on $\mathbb{T}^d$ lies in $\mathcal{H}_{-r}(\mathbb{T}^d)$
 whenever $r > d/2$. -/
 theorem memTorusRealSobolev_dirac {d : Type*} [Fintype d] {r : ℝ}
@@ -488,6 +542,7 @@ theorem memTorusRealSobolev_dirac {d : Type*} [Fintype d] {r : ℝ}
   rw [memTorusRealSobolev_iff]
   simp_rw [TorusDistribution.fourierCoeff_dirac, UnitAddTorus.norm_mFourier_apply, one_pow, mul_one]
   exact summable_torusJapaneseBracket_rpow_of_lt (by linarith)
+
 /-- The discrete fluctuation distribution lies in $\mathcal{H}_{-r}(\mathbb{T}^d)$ for $r > d/2$. -/
 theorem memTorusRealSobolev_fluctuationFieldDist {d n : ℕ} [NeZero n] {r : ℝ}
     (hr : (d : ℝ) / 2 < r) (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ) :
@@ -503,15 +558,18 @@ theorem memTorusRealSobolev_fluctuationFieldDist {d n : ℕ} [NeZero n] {r : ℝ
       rw [Finset.sum_insert ha]
       exact ((memTorusRealSobolev_dirac (by simpa using hr) _).smul _).add ih
   exact hsum Finset.univ
+
 /-- Discrete fluctuation field as an element of $\mathcal{H}_{-r}(\mathbb{T}^d)$ for $r > d/2$. -/
 @[expose] noncomputable def fluctuationFieldSobolev {d n : ℕ} [NeZero n] {r : ℝ}
     (hr : (d : ℝ) / 2 < r) (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ) :
     TorusRealSobolev (Fin d) (-r) :=
   ⟨fluctuationFieldDist η ρ, memTorusRealSobolev_fluctuationFieldDist hr η ρ⟩
+
 /-- Underlying distribution of `fluctuationFieldSobolev`. -/
 @[simp] theorem fluctuationFieldSobolev_val {d n : ℕ} [NeZero n] {r : ℝ} (hr : (d : ℝ) / 2 < r)
     (η : (Fin d → ZMod n) → Bool) (ρ : UnitAddTorus (Fin d) → ℝ) :
     (fluctuationFieldSobolev hr η ρ).val = fluctuationFieldDist η ρ := rfl
+
 /-- Pairing `fluctuationFieldSobolev` with a real-valued smooth test function agrees with
 `fluctuationFieldEval`. -/
 theorem fluctuationFieldSobolev_dualPairing_ofSmooth {d n : ℕ} [NeZero n] {r : ℝ}
@@ -523,17 +581,21 @@ theorem fluctuationFieldSobolev_dualPairing_ofSmooth {d n : ℕ} [NeZero n] {r :
   rw [TorusRealSobolev.dualPairing_ofSmooth, fluctuationFieldSobolev_val,
     fluctuationFieldDist_apply, fluctuationFieldEval]
   push_cast; congr 1; exact Finset.sum_congr rfl fun x _ ↦ by rw [hφ]; ring
+
 /-- Regularity threshold $\mathtt{r}^\star = \max(6 + (3d + 1)/2, r_0 + d + 4)$. -/
 @[expose] noncomputable def fluctuationRegularityThreshold (d : ℕ) (r₀ : ℝ) : ℝ :=
   max (6 + (3 * (d : ℝ) + 1) / 2) (r₀ + (d : ℝ) + 4)
+
 /-- Unfolding formula for `fluctuationRegularityThreshold`. -/
 theorem fluctuationRegularityThreshold_def (d : ℕ) (r₀ : ℝ) :
     fluctuationRegularityThreshold d r₀ =
       max (6 + (3 * (d : ℝ) + 1) / 2) (r₀ + (d : ℝ) + 4) := rfl
+
 /-- The regularity threshold strictly exceeds $d/2$. -/
 theorem half_dim_lt_fluctuationRegularityThreshold (d : ℕ) (r₀ : ℝ) :
     (d : ℝ) / 2 < fluctuationRegularityThreshold d r₀ :=
   lt_of_lt_of_le (by have := Nat.cast_nonneg (α := ℝ) d; linarith) (le_max_left _ _)
+
 /-- Weak linear evolution predicate on $\mathcal{H}_{-r}(\mathbb{T}^d)$ driven by $\mathcal{A}_s$
 and increment $M_t(\varphi)$: for every $t \in [0, T]$ and real-valued smooth $\varphi$,
 there exists a representation $A(s) \in \mathcal{H}_r(\mathbb{T}^d)$ of $\mathcal{A}_s F$
@@ -553,6 +615,7 @@ $X_t(\varphi) - X_0(\varphi) - \int_0^t \langle X_s, A(s)\rangle\,ds = M_t(\varp
       TorusRealSobolev.dualPairing (X t) (TorusRealSobolev.ofSmooth r φ) -
         TorusRealSobolev.dualPairing (X 0) (TorusRealSobolev.ofSmooth r φ) -
         ∫ s in Set.Icc (0 : ℝ) t, TorusRealSobolev.dualPairing (X s) (A s) = M t φ
+
 /-- Characterization of `IsWeakLinearTorusEvolution`. -/
 theorem isWeakLinearTorusEvolution_iff {d : ℕ} {T r : ℝ} {D : Fin d → ℝ → ℝ}
     {u : ℝ → UnitAddTorus (Fin d) → ℝ} {X : ℝ → TorusRealSobolev (Fin d) (-r)}
@@ -589,6 +652,7 @@ where $P_{0,t} F$ is represented in $\mathcal{H}_{r_0}(\mathbb{T}^d)$. -/
         P₀F.val = TorusDistribution.ofIntegrable _ hP) ∧
       TorusRealSobolev.dualPairing (Y t) (TorusRealSobolev.ofSmooth r φ) =
         TorusRealSobolev.dualPairing X₀ P₀F + M t φ
+
 /-- Characterization of `IsMildLinearTorusEvolution`. -/
 theorem isMildLinearTorusEvolution_iff {d : ℕ} {T r₀ r : ℝ}
     {P : ℝ → ℝ → (UnitAddTorus (Fin d) → ℝ) → (UnitAddTorus (Fin d) → ℝ)}
@@ -613,6 +677,7 @@ theorem isHydrodynamicDiffusionSol_const {d : ℕ} (T : ℝ) (Φ D : Fin d → �
     IsHydrodynamicDiffusionSol T Φ D (fun _ ↦ α) (fun _ _ ↦ α) :=
   ⟨fun _ _ ↦ isTorusCk_const 2 α, fun _ ↦ rfl,
     fun t _ _ ↦ by simpa using hasDerivWithinAt_const t (Set.Icc (0 : ℝ) T) α, hΦ⟩
+
 private lemma torusMultiPartial_const_eq {d : ℕ} (β : Fin d → ℕ) (c : ℝ)
     (x : UnitAddTorus (Fin d)) :
     torusMultiPartial β (fun _ ↦ c) x =
@@ -633,6 +698,7 @@ private lemma torusMultiPartial_const_eq {d : ℕ} (β : Fin d → ℕ) (c : ℝ
       · rfl
       · exact torusIterPartial_const_succ j _ _ y
   exact h (List.finRange d) x
+
 /-- Constant space-time functions belong to $C^{j,k}([0,T] \times \mathbb{T}^d)$. -/
 theorem isTorusCjk_const {d : ℕ} (j k : ℕ) (T : ℝ) (α : ℝ) :
     IsTorusCjk j k T (fun _ (_ : UnitAddTorus (Fin d)) ↦ α) := by
@@ -650,6 +716,7 @@ theorem isTorusCjk_const {d : ℕ} (j k : ℕ) (T : ℝ) (α : ℝ) :
       simp only [iteratedDerivWithin_const, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
         torusMultiPartial_const_eq]
       exact continuous_const
+
 /-- For zero diffusion coefficients $D_j \equiv 0$, the identity family $P_{s,t} F = F$ is a
 backward evolution semigroup on $\mathbb{T}^d$. -/
 theorem isBackwardEvolutionSemigroup_id_zero {d : ℕ} (T : ℝ)
@@ -658,6 +725,7 @@ theorem isBackwardEvolutionSemigroup_id_zero {d : ℕ} (T : ℝ)
   ⟨fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ _ _ ↦ rfl, fun t _ _ hF ↦
     ⟨fun _ _ ↦ hF,
       fun s _ x ↦ by simpa [linearEllipticOp_apply] using hasDerivWithinAt_const s (Set.Icc 0 t) _⟩⟩
+
 /-- Constant functions belong to the periodic spatial Hölder space $H^{p+\beta}(\mathbb{T}^d)$. -/
 theorem memTorusHolder_const {d p : ℕ} {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : β < 1) (α : ℝ) :
     MemTorusHolder p β (fun _ : UnitAddTorus (Fin d) ↦ α) := by
@@ -669,17 +737,21 @@ theorem memTorusHolder_const {d p : ℕ} {β : ℝ≥0} (hβ0 : 0 < β) (hβ1 : 
   · rw [hconst]; cases p with
     | zero => exact ⟨0, fun _ _ ↦ by simp [iteratedFDeriv_zero_eq_comp]⟩
     | succ p => exact ⟨0, fun _ _ ↦ by simp [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero p)]⟩
+
 /-- Constant profiles belong to $H^{1+\beta/2, 2+\beta}([0,T] \times \mathbb{T}^d)$. -/
 theorem memTorusParabolicHolder_const {d : ℕ} {β : ℝ≥0} {T : ℝ} (hT : 0 < T)
     (hβ0 : 0 < β) (hβ1 : β < 1) (α : ℝ) :
     MemTorusParabolicHolder β hT (fun _ (_ : UnitAddTorus (Fin d)) ↦ α) :=
   ⟨hβ0, hβ1, TauCeti.ParabolicC2HolderSpace.const α, fun _ _ ↦ by simp [torusLiftReal_apply]⟩
+
 /-- Non-constant smooth test function $\cos(2\pi x_0)$ on $\mathbb{T}^1$. -/
 @[expose] noncomputable def cosTorusTest (x : UnitAddTorus (Fin 1)) : ℝ :=
   (UnitAddTorus.mFourier (fun _ : Fin 1 ↦ (1 : ℤ)) x).re
+
 /-- Evaluation of `cosTorusTest` at a point. -/
 @[simp] theorem cosTorusTest_apply (x : UnitAddTorus (Fin 1)) :
     cosTorusTest x = (UnitAddTorus.mFourier (fun _ : Fin 1 ↦ (1 : ℤ)) x).re := rfl
+
 private lemma mFourier_oneDim_coe (k : ℤ) (θ : ℝ) :
     mFourier (fun _ : Fin 1 ↦ k) (fun _ : Fin 1 ↦ (θ : UnitAddCircle)) =
       Complex.exp (↑(2 * Real.pi * (k : ℝ) * θ) * Complex.I) := by
@@ -690,18 +762,21 @@ private lemma mFourier_oneDim_coe (k : ℤ) (θ : ℝ) :
   rw [hm]; simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
     Pi.zero_apply, mul_zero, Complex.ofReal_zero, Complex.exp_zero, mul_one]
   congr 1; push_cast; ring
+
 private lemma torusLiftReal_cosTorusTest (x : EuclideanSpace ℝ (Fin 1)) :
     torusLiftReal 1 cosTorusTest x = Real.cos (2 * Real.pi * x 0) := by
   rw [torusLiftReal_apply, cosTorusTest_apply,
     show Dynamics.toUnitAddTorus x = fun _ : Fin 1 ↦ (x 0 : UnitAddCircle) by
       ext i; fin_cases i; simp [Dynamics.toUnitAddTorus_apply], mFourier_oneDim_coe]
   simpa using Complex.exp_ofReal_mul_I_re (2 * Real.pi * x 0)
+
 /-- The test function $\cos(2\pi x_0)$ is in $C^4(\mathbb{T}^1)$. -/
 theorem isTorusCk_four_cosTorusTest : IsTorusCk 4 cosTorusTest := by
   rw [isTorusCk_iff, show torusLiftReal 1 cosTorusTest = fun x : EuclideanSpace ℝ (Fin 1) ↦
     Real.cos (2 * Real.pi * x 0) from funext torusLiftReal_cosTorusTest]
   exact Real.contDiff_cos.comp (contDiff_const.mul
     (EuclideanSpace.proj (0 : Fin 1) : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ).contDiff)
+
 /-- Explicit second derivative $\partial_{x_0}^2 \cos(2\pi x_0) = -(2\pi)^2 \cos(2\pi x_0)$. -/
 theorem torusIterPartial_two_cosTorusTest (x : UnitAddTorus (Fin 1)) :
     torusIterPartial 0 2 cosTorusTest x = -(2 * Real.pi) ^ 2 * cosTorusTest x := by
@@ -724,6 +799,7 @@ theorem torusIterPartial_two_cosTorusTest (x : UnitAddTorus (Fin 1)) :
   rw [← hid, hslice, iteratedDeriv_succ, iteratedDeriv_one, h1d, h2d]
   have hval := torusLiftReal_cosTorusTest x₀
   rw [torusLiftReal_apply, hx] at hval; dsimp only; rw [add_zero, ← hval]
+
 /-- Explicit fourth-order Taylor approximation bound for $\cos(2\pi x_0)$. -/
 theorem abs_discreteLaplacian_cosTorusTest_le {n : ℕ} (hn : 1 ≤ n) (x : UnitAddTorus (Fin 1)) :
     |discreteLaplacian n 0 cosTorusTest x - torusIterPartial 0 2 cosTorusTest x| ≤
@@ -745,6 +821,7 @@ theorem abs_discreteLaplacian_cosTorusTest_le {n : ℕ} (hn : 1 ≤ n) (x : Unit
     rw [torusLiftReal_apply, Dynamics.toUnitAddTorus_torusToFundamental] at h1
     rw [h1]; exact Real.abs_cos_le_one _
   nlinarith [show (0 : ℝ) ≤ (2 * Real.pi) ^ 4 by positivity]
+
 /-- Positive witness: non-zero `fluctuationFieldSobolev` for $d = 1$, $n = 2$, $r = 1$,
 $\eta(0) = \mathrm{true}$, $\eta(1) = \mathrm{false}$, and $\rho \equiv 1/2$. -/
 theorem fluctuationFieldSobolev_witness_ne_zero :
@@ -790,6 +867,7 @@ theorem fluctuationFieldSobolev_witness_ne_zero :
       mFourier (-(fun _ : Fin 1 ↦ (1 : ℤ))) (discreteTorusPoint 1 2 (fun _ ↦ (1 : ZMod 2))) = 0
     at hfin2
   rw [hm0, hm1] at hfin2; norm_num at hfin2
+
 /-- Negative witness: the spatially constant linear-in-time profile $u(t, x) = t$ is not a
 solution of `IsHydrodynamicDiffusionSol` when $T > 0$. -/
 theorem not_isHydrodynamicDiffusionSol_time_linear {d : ℕ} {T : ℝ} (hT : 0 < T)

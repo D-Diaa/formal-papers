@@ -59,6 +59,7 @@ variable {R : Type*} [CommSemiring R]
 
 private lemma coeff_add_apply (a b : R[T;T⁻¹]) (m : ℤ) : (a + b).coeff m = a.coeff m + b.coeff m :=
   rfl
+
 private lemma invert_ne_zero {P : R[T;T⁻¹]} (hP : P ≠ 0) : invert P ≠ 0 :=
   fun h ↦ hP (invert.injective (by simpa using h))
 
@@ -133,6 +134,7 @@ private lemma T_mul_ne_zero (s : ℤ) {h : R[T;T⁻¹]} (hh : h ≠ 0) : T s * h
   hh <| by
     have h1 := congrArg (T (-s) * ·) h0
     rwa [← mul_assoc, ← T_add, neg_add_cancel, T_zero, one_mul, mul_zero] at h1
+
 private lemma maxExp_T_mul (s : ℤ) {h : R[T;T⁻¹]} (hh : h ≠ 0) :
     maxExp (T s * h) = maxExp h + s := by rw [T_mul, maxExp_mul_T hh s]
 
@@ -182,9 +184,11 @@ theorem symmetricTriFactorPoly_def (k ℓ : ℕ) :
 private lemma symBin_ne {k : ℕ} (hk : 1 ≤ k) {h : R[T;T⁻¹]} (hh : h ≠ 0) :
     (T (k : ℤ) + T (-(k : ℤ))) * h ≠ 0 := by
   rw [add_comm]; exact T_add_T_mul_ne_zero (by omega : -(k : ℤ) < k) hh
+
 private lemma symBin_max {k : ℕ} (hk : 1 ≤ k) {h : R[T;T⁻¹]} (hh : h ≠ 0) :
     maxExp ((T (k : ℤ) + T (-(k : ℤ))) * h) = maxExp h + k := by
   rw [add_comm]; exact maxExp_T_add_T_mul (by omega : -(k : ℤ) < k) hh
+
 private lemma symBin_min {k : ℕ} (hk : 1 ≤ k) {h : R[T;T⁻¹]} (hh : h ≠ 0) :
     minExp ((T (k : ℤ) + T (-(k : ℤ))) * h) = minExp h - k := by
   rw [add_comm, minExp_T_add_T_mul (by omega : -(k : ℤ) < k) hh, sub_eq_add_neg]
@@ -564,15 +568,20 @@ theorem offDiagMatrix_def {A : Type*} [Zero A] (a b : A) :
 
 @[simp, grind =] theorem offDiagMatrix_apply_zero_zero {A : Type*} [Zero A] (a b : A) :
     offDiagMatrix a b 0 0 = 0 := by simp [offDiagMatrix_def]
+
 @[simp, grind =] theorem offDiagMatrix_apply_zero_one {A : Type*} [Zero A] (a b : A) :
     offDiagMatrix a b 0 1 = a := by simp [offDiagMatrix_def]
+
 @[simp, grind =] theorem offDiagMatrix_apply_one_zero {A : Type*} [Zero A] (a b : A) :
     offDiagMatrix a b 1 0 = b := by simp [offDiagMatrix_def]
+
 @[simp, grind =] theorem offDiagMatrix_apply_one_one {A : Type*} [Zero A] (a b : A) :
     offDiagMatrix a b 1 1 = 0 := by simp [offDiagMatrix_def]
+
 @[simp, grind =] theorem offDiagMatrix_mulVec_zero {A : Type*} [NonUnitalNonAssocSemiring A]
     (a b : A) (v : Fin 2 → A) : (offDiagMatrix a b).mulVec v 0 = a * v 1 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 @[simp, grind =] theorem offDiagMatrix_mulVec_one {A : Type*} [NonUnitalNonAssocSemiring A]
     (a b : A) (v : Fin 2 → A) : (offDiagMatrix a b).mulVec v 1 = b * v 0 := by
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
@@ -708,10 +717,13 @@ theorem skewDiffMatrix_def (k : ℕ) :
 
 @[simp, grind =] theorem skewDiffMatrix_apply_zero_zero (k : ℕ) :
     skewDiffMatrix (R := R) k 0 0 = 0 := by simp [skewDiffMatrix_def]
+
 @[simp, grind =] theorem skewDiffMatrix_apply_zero_one (k : ℕ) :
     skewDiffMatrix (R := R) k 0 1 = (k : R[T;T⁻¹]) * (1 - T (-1)) := by simp [skewDiffMatrix_def]
+
 @[simp, grind =] theorem skewDiffMatrix_apply_one_zero (k : ℕ) :
     skewDiffMatrix (R := R) k 1 0 = -((k : R[T;T⁻¹]) * (1 - T (-1))) := by simp [skewDiffMatrix_def]
+
 @[simp, grind =] theorem skewDiffMatrix_apply_one_one (k : ℕ) :
     skewDiffMatrix (R := R) k 1 1 = 0 := by simp [skewDiffMatrix_def]
 

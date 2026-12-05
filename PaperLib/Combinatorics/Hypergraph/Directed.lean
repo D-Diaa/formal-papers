@@ -68,18 +68,24 @@ variable {V : Type*}
 
 /-- The total cardinality `|tail| + |head|` of a directed hyperedge. -/
 def size (e : DirectedHyperedge V) : ℕ := e.tail.card + e.head.card
+
 theorem size_def (e : DirectedHyperedge V) : e.size = e.tail.card + e.head.card := rfl
 
 /-- The reversal of a directed hyperedge, swapping its tail and head vertex sets. -/
 def reverse (e : DirectedHyperedge V) : DirectedHyperedge V :=
   ⟨e.head, e.tail, e.head_nonempty, e.tail_nonempty, e.disjoint.symm⟩
+
 theorem reverse_def (e : DirectedHyperedge V) :
     e.reverse = ⟨e.head, e.tail, e.head_nonempty, e.tail_nonempty, e.disjoint.symm⟩ := rfl
+
 @[simp, grind =] theorem reverse_tail (e : DirectedHyperedge V) : e.reverse.tail = e.head := rfl
+
 @[simp, grind =] theorem reverse_head (e : DirectedHyperedge V) : e.reverse.head = e.tail := rfl
+
 /-- Reversal of a directed hyperedge is involutive. -/
 @[simp, grind =] theorem reverse_reverse (e : DirectedHyperedge V) : e.reverse.reverse = e := by
   ext <;> rfl
+
 /-- Reversal preserves the size of a directed hyperedge. -/
 @[simp, grind =] theorem size_reverse (e : DirectedHyperedge V) : e.reverse.size = e.size :=
   Nat.add_comm e.head.card e.tail.card
@@ -90,29 +96,38 @@ def reverseEquiv : DirectedHyperedge V ≃ DirectedHyperedge V where
   invFun := reverse
   left_inv := reverse_reverse
   right_inv := reverse_reverse
+
 theorem reverseEquiv_def :
     (reverseEquiv : DirectedHyperedge V → DirectedHyperedge V) = reverse := rfl
+
 @[simp, grind =] theorem reverseEquiv_apply (e : DirectedHyperedge V) :
     reverseEquiv e = e.reverse := rfl
+
 @[simp, grind =] theorem reverseEquiv_symm_apply (e : DirectedHyperedge V) :
     reverseEquiv.symm e = e.reverse := rfl
+
 @[simp] theorem reverseEquiv_symm : (reverseEquiv (V := V)).symm = reverseEquiv := rfl
 
 /-- A directed hyperedge is a *B-hyperedge* (backward hyperarc) if its head is a singleton. -/
 def IsBHyperedge (e : DirectedHyperedge V) : Prop := e.head.card = 1
+
 theorem isBHyperedge_def (e : DirectedHyperedge V) : e.IsBHyperedge = (e.head.card = 1) := rfl
+
 @[simp, grind =] theorem isBHyperedge_iff (e : DirectedHyperedge V) :
     e.IsBHyperedge ↔ e.head.card = 1 := .rfl
 
 /-- A directed hyperedge is an *F-hyperedge* (forward hyperarc) if its tail is a singleton. -/
 def IsFHyperedge (e : DirectedHyperedge V) : Prop := e.tail.card = 1
+
 theorem isFHyperedge_def (e : DirectedHyperedge V) : e.IsFHyperedge = (e.tail.card = 1) := rfl
+
 @[simp, grind =] theorem isFHyperedge_iff (e : DirectedHyperedge V) :
     e.IsFHyperedge ↔ e.tail.card = 1 := .rfl
 
 /-- Reversal swaps B-hyperedges and F-hyperedges. -/
 theorem isBHyperedge_reverse_iff (e : DirectedHyperedge V) :
     e.reverse.IsBHyperedge ↔ e.IsFHyperedge := .rfl
+
 /-- Reversal swaps F-hyperedges and B-hyperedges. -/
 theorem isFHyperedge_reverse_iff (e : DirectedHyperedge V) :
     e.reverse.IsFHyperedge ↔ e.IsBHyperedge := .rfl
@@ -131,46 +146,59 @@ variable {V : Type*}
 /-- The reversal of a directed hypergraph, reversing every directed hyperedge. -/
 def reverse (H : DirectedHypergraph V) : DirectedHypergraph V :=
   ⟨DirectedHyperedge.reverse ⁻¹' H.edges⟩
+
 theorem reverse_def (H : DirectedHypergraph V) :
     H.reverse = ⟨DirectedHyperedge.reverse ⁻¹' H.edges⟩ := rfl
+
 @[simp, grind =] theorem mem_reverse_iff (H : DirectedHypergraph V) (e : DirectedHyperedge V) :
     e ∈ H.reverse.edges ↔ e.reverse ∈ H.edges := .rfl
+
 /-- Reversal of a directed hypergraph is involutive. -/
 @[simp, grind =] theorem reverse_reverse (H : DirectedHypergraph V) : H.reverse.reverse = H := by
   ext e; simp
 
 /-- A directed hypergraph is a *B-hypergraph* if every directed hyperedge is a B-hyperedge. -/
 def IsBHypergraph (H : DirectedHypergraph V) : Prop := ∀ e ∈ H.edges, e.IsBHyperedge
+
 theorem isBHypergraph_def (H : DirectedHypergraph V) :
     H.IsBHypergraph = ∀ e ∈ H.edges, e.IsBHyperedge := rfl
+
 @[simp, grind =] theorem isBHypergraph_iff (H : DirectedHypergraph V) :
     H.IsBHypergraph ↔ ∀ e ∈ H.edges, e.IsBHyperedge := .rfl
 
 /-- A directed hypergraph is an *F-hypergraph* if every directed hyperedge is an F-hyperedge. -/
 def IsFHypergraph (H : DirectedHypergraph V) : Prop := ∀ e ∈ H.edges, e.IsFHyperedge
+
 theorem isFHypergraph_def (H : DirectedHypergraph V) :
     H.IsFHypergraph = ∀ e ∈ H.edges, e.IsFHyperedge := rfl
+
 @[simp, grind =] theorem isFHypergraph_iff (H : DirectedHypergraph V) :
     H.IsFHypergraph ↔ ∀ e ∈ H.edges, e.IsFHyperedge := .rfl
 
 /-- A directed hypergraph is *`k`-uniform* if every directed hyperedge has total size `k`. -/
 def IsUniform (H : DirectedHypergraph V) (k : ℕ) : Prop := ∀ e ∈ H.edges, e.size = k
+
 theorem isUniform_def (H : DirectedHypergraph V) (k : ℕ) :
     H.IsUniform k = ∀ e ∈ H.edges, e.size = k := rfl
+
 @[simp, grind =] theorem isUniform_iff (H : DirectedHypergraph V) (k : ℕ) :
     H.IsUniform k ↔ ∀ e ∈ H.edges, e.size = k := .rfl
 
 /-- A directed hypergraph is *`m`-tail-uniform* if every directed hyperedge has tail size `m`. -/
 def IsTailUniform (H : DirectedHypergraph V) (m : ℕ) : Prop := ∀ e ∈ H.edges, e.tail.card = m
+
 theorem isTailUniform_def (H : DirectedHypergraph V) (m : ℕ) :
     H.IsTailUniform m = ∀ e ∈ H.edges, e.tail.card = m := rfl
+
 @[simp, grind =] theorem isTailUniform_iff (H : DirectedHypergraph V) (m : ℕ) :
     H.IsTailUniform m ↔ ∀ e ∈ H.edges, e.tail.card = m := .rfl
 
 /-- A directed hypergraph is *`m`-head-uniform* if every directed hyperedge has head size `m`. -/
 def IsHeadUniform (H : DirectedHypergraph V) (m : ℕ) : Prop := ∀ e ∈ H.edges, e.head.card = m
+
 theorem isHeadUniform_def (H : DirectedHypergraph V) (m : ℕ) :
     H.IsHeadUniform m = ∀ e ∈ H.edges, e.head.card = m := rfl
+
 @[simp, grind =] theorem isHeadUniform_iff (H : DirectedHypergraph V) (m : ℕ) :
     H.IsHeadUniform m ↔ ∀ e ∈ H.edges, e.head.card = m := .rfl
 
@@ -179,21 +207,25 @@ theorem isBHypergraph_reverse_iff (H : DirectedHypergraph V) :
     H.reverse.IsBHypergraph ↔ H.IsFHypergraph :=
   ⟨fun h e he ↦ by simpa using h e.reverse (by simpa using he),
     fun h e he ↦ by simpa using h e.reverse he⟩
+
 /-- Reversal swaps F-hypergraphs and B-hypergraphs. -/
 theorem isFHypergraph_reverse_iff (H : DirectedHypergraph V) :
     H.reverse.IsFHypergraph ↔ H.IsBHypergraph :=
   ⟨fun h e he ↦ by simpa using h e.reverse (by simpa using he),
     fun h e he ↦ by simpa using h e.reverse he⟩
+
 /-- Reversal preserves `k`-uniformity. -/
 theorem isUniform_reverse_iff (H : DirectedHypergraph V) (k : ℕ) :
     H.reverse.IsUniform k ↔ H.IsUniform k :=
   ⟨fun h e he ↦ by simpa using h e.reverse (by simpa using he),
     fun h e he ↦ by simpa using h e.reverse he⟩
+
 /-- Reversal swaps tail-uniformity and head-uniformity. -/
 theorem isTailUniform_reverse_iff (H : DirectedHypergraph V) (m : ℕ) :
     H.reverse.IsTailUniform m ↔ H.IsHeadUniform m :=
   ⟨fun h e he ↦ by simpa using h e.reverse (by simpa using he),
     fun h e he ↦ by simpa using h e.reverse he⟩
+
 /-- Reversal swaps head-uniformity and tail-uniformity. -/
 theorem isHeadUniform_reverse_iff (H : DirectedHypergraph V) (m : ℕ) :
     H.reverse.IsHeadUniform m ↔ H.IsTailUniform m :=
@@ -211,15 +243,19 @@ section BlockSwapAndTranspose
 `Fin.natAdd b i` and `Fin.natAdd a j` to `Fin.castAdd a j`. -/
 def blockSwapEquiv (a b : ℕ) : Fin (a + b) ≃ Fin (b + a) :=
   (finSumFinEquiv.symm.trans (Equiv.sumComm (Fin a) (Fin b))).trans finSumFinEquiv
+
 theorem blockSwapEquiv_def (a b : ℕ) :
     blockSwapEquiv a b =
       (finSumFinEquiv.symm.trans (Equiv.sumComm (Fin a) (Fin b))).trans finSumFinEquiv := rfl
+
 @[simp, grind =] theorem blockSwapEquiv_castAdd (a b : ℕ) (i : Fin a) :
     blockSwapEquiv a b (Fin.castAdd b i) = Fin.natAdd b i := by
   simp [blockSwapEquiv_def, ← finSumFinEquiv_apply_left, ← finSumFinEquiv_apply_right]
+
 @[simp, grind =] theorem blockSwapEquiv_natAdd (a b : ℕ) (j : Fin b) :
     blockSwapEquiv a b (Fin.natAdd a j) = Fin.castAdd a j := by
   simp [blockSwapEquiv_def, ← finSumFinEquiv_apply_left, ← finSumFinEquiv_apply_right]
+
 /-- The inverse of `blockSwapEquiv a b` is `blockSwapEquiv b a`. -/
 @[simp, grind =] theorem blockSwapEquiv_symm (a b : ℕ) :
     (blockSwapEquiv a b).symm = blockSwapEquiv b a := by
@@ -235,14 +271,18 @@ private lemma blockSwapEquiv_blockSwapEquiv (a b : ℕ) (k : Fin (a + b)) :
 `finCongr (Nat.add_comm b a)`. -/
 def blockSwapPerm (a b : ℕ) : Equiv.Perm (Fin (a + b)) :=
   (blockSwapEquiv a b).trans (finCongr (Nat.add_comm b a))
+
 theorem blockSwapPerm_def (a b : ℕ) :
     blockSwapPerm a b = (blockSwapEquiv a b).trans (finCongr (Nat.add_comm b a)) := rfl
+
 @[simp, grind =] theorem blockSwapPerm_castAdd (a b : ℕ) (i : Fin a) :
     blockSwapPerm a b (Fin.castAdd b i) = finCongr (Nat.add_comm b a) (Fin.natAdd b i) := by
   simp [blockSwapPerm_def]
+
 @[simp, grind =] theorem blockSwapPerm_natAdd (a b : ℕ) (j : Fin b) :
     blockSwapPerm a b (Fin.natAdd a j) = finCongr (Nat.add_comm b a) (Fin.castAdd a j) := by
   simp [blockSwapPerm_def]
+
 @[simp, grind =] theorem blockSwapPerm_symm_apply (a b : ℕ) (k : Fin (a + b)) :
     (blockSwapPerm a b).symm k = blockSwapEquiv b a (finCongr (Nat.add_comm a b) k) := by
   simp [blockSwapPerm_def]
@@ -251,17 +291,21 @@ theorem blockSwapPerm_def (a b : ℕ) :
 hypermatrix `(blockTranspose a b T) m = T (m ∘ blockSwapEquiv a b)`. -/
 def blockTranspose {V R : Type*} (a b : ℕ) (T : Hypermatrix (a + b) V R) :
     Hypermatrix (b + a) V R := fun m ↦ T (m ∘ blockSwapEquiv a b)
+
 theorem blockTranspose_def {V R : Type*} (a b : ℕ) (T : Hypermatrix (a + b) V R) :
     blockTranspose a b T = fun m ↦ T (m ∘ blockSwapEquiv a b) := rfl
+
 @[simp, grind =] theorem blockTranspose_apply {V R : Type*} (a b : ℕ)
     (T : Hypermatrix (a + b) V R) (m : Fin (b + a) → V) :
     blockTranspose a b T m = T (m ∘ blockSwapEquiv a b) := rfl
+
 /-- Applying `(b, a)`-block transposition after `(a, b)`-block transposition recovers `T`. -/
 @[simp, grind =] theorem blockTranspose_blockTranspose {V R : Type*} (a b : ℕ)
     (T : Hypermatrix (a + b) V R) :
     blockTranspose b a (blockTranspose a b T) = T := funext fun m ↦ by
   rw [blockTranspose_apply, blockTranspose_apply]
   exact congrArg T (funext fun k ↦ congrArg m (blockSwapEquiv_blockSwapEquiv a b k))
+
 /-- Block transposition preserves and reflects entrywise nonnegativity. -/
 theorem blockTranspose_isNonneg_iff {V R : Type*} [Zero R] [LE R] (a b : ℕ)
     (T : Hypermatrix (a + b) V R) :
@@ -270,6 +314,7 @@ theorem blockTranspose_isNonneg_iff {V R : Type*} [Zero R] [LE R] (a b : ℕ)
   have hcomp : (m ∘ blockSwapEquiv b a) ∘ blockSwapEquiv a b = m :=
     funext fun k ↦ congrArg m (blockSwapEquiv_blockSwapEquiv a b k)
   simpa [blockTranspose_apply, hcomp] using h (m ∘ blockSwapEquiv b a)
+
 /-- Block transposition preserves the homogeneous degree-`(a + b)` evaluation form. -/
 theorem eval_blockTranspose {V R : Type*} [Fintype V] [CommSemiring R] (a b : ℕ)
     (T : Hypermatrix (a + b) V R) (x : V → R) :
@@ -313,11 +358,13 @@ modes by `τ : Equiv.Perm (Fin b)`. -/
 def IsBlockSymmetric {V R : Type*} (a b : ℕ) (T : Hypermatrix (a + b) V R) : Prop :=
   ∀ (σ : Equiv.Perm (Fin a)) (τ : Equiv.Perm (Fin b)) (m : Fin (a + b) → V),
     T (Fin.append (fun i ↦ m (Fin.castAdd b (σ i))) (fun j ↦ m (Fin.natAdd a (τ j)))) = T m
+
 theorem isBlockSymmetric_def {V R : Type*} (a b : ℕ) (T : Hypermatrix (a + b) V R) :
     T.IsBlockSymmetric a b =
       ∀ (σ : Equiv.Perm (Fin a)) (τ : Equiv.Perm (Fin b)) (m : Fin (a + b) → V),
         T (Fin.append (fun i ↦ m (Fin.castAdd b (σ i))) (fun j ↦ m (Fin.natAdd a (τ j)))) = T m :=
   rfl
+
 @[simp, grind =] theorem isBlockSymmetric_iff {V R : Type*} (a b : ℕ)
     (T : Hypermatrix (a + b) V R) :
     T.IsBlockSymmetric a b ↔
@@ -371,6 +418,7 @@ noncomputable def blockAdjTensor (H : DirectedHypergraph V) (a b : ℕ) :
         Function.Injective (fun j : Fin b ↦ m (Fin.natAdd a j)) ∧
         Finset.univ.image (fun j : Fin b ↦ m (Fin.natAdd a j)) = e.head
       then 1 else 0
+
 theorem blockAdjTensor_def (H : DirectedHypergraph V) (a b : ℕ) :
     H.blockAdjTensor a b = fun m ↦ by
       classical
@@ -380,6 +428,7 @@ theorem blockAdjTensor_def (H : DirectedHypergraph V) (a b : ℕ) :
           Function.Injective (fun j : Fin b ↦ m (Fin.natAdd a j)) ∧
           Finset.univ.image (fun j : Fin b ↦ m (Fin.natAdd a j)) = e.head
         then 1 else 0 := rfl
+
 @[simp, grind =] theorem blockAdjTensor_apply (H : DirectedHypergraph V) (a b : ℕ)
     (m : Fin (a + b) → V) :
     H.blockAdjTensor a b m = by
@@ -504,14 +553,18 @@ variable {V : Type*}
 vertices `i : Fin mB → V` into a multi-index of order `(m' + 1) + mB`. -/
 def headTailIndex (m' mB : ℕ) (j : V) (y : Fin m' → V) (i : Fin mB → V) :
     Fin ((m' + 1) + mB) → V := Fin.append (Fin.cons j y) i
+
 theorem headTailIndex_def (m' mB : ℕ) (j : V) (y : Fin m' → V) (i : Fin mB → V) :
     headTailIndex m' mB j y i = Fin.append (Fin.cons j y) i := rfl
+
 @[simp, grind =] theorem headTailIndex_castAdd_zero (m' mB : ℕ) (j : V) (y : Fin m' → V)
     (i : Fin mB → V) : headTailIndex m' mB j y i (Fin.castAdd mB 0) = j := by
   simp [headTailIndex_def]
+
 @[simp, grind =] theorem headTailIndex_castAdd_succ (m' mB : ℕ) (j : V) (y : Fin m' → V)
     (i : Fin mB → V) (k : Fin m') :
     headTailIndex m' mB j y i (Fin.castAdd mB k.succ) = y k := by simp [headTailIndex_def]
+
 @[simp, grind =] theorem headTailIndex_natAdd (m' mB : ℕ) (j : V) (y : Fin m' → V)
     (i : Fin mB → V) (k : Fin mB) :
     headTailIndex m' mB j y i (Fin.natAdd (m' + 1) k) = i k := by simp [headTailIndex_def]
@@ -525,12 +578,14 @@ noncomputable def bUniformReductionTensor [Fintype V] (H : DirectedHypergraph V)
     ∑ y : Fin m' → V,
       Hypermatrix.blockTranspose mB (m' + 1) (H.blockAdjTensor mB (m' + 1))
         (headTailIndex m' mB (x 0) y (Fin.tail x))
+
 theorem bUniformReductionTensor_def [Fintype V] (H : DirectedHypergraph V) (mB mF : ℕ) :
     H.bUniformReductionTensor mB mF =
       fun x ↦ ∑ m' ∈ Finset.range mF, ((m'.factorial : ℝ)⁻¹) *
         ∑ y : Fin m' → V,
           Hypermatrix.blockTranspose mB (m' + 1) (H.blockAdjTensor mB (m' + 1))
             (headTailIndex m' mB (x 0) y (Fin.tail x)) := rfl
+
 @[simp, grind =] theorem bUniformReductionTensor_apply [Fintype V] (H : DirectedHypergraph V)
     (mB mF : ℕ) (x : Fin (mB + 1) → V) :
     H.bUniformReductionTensor mB mF x =
@@ -814,6 +869,7 @@ F-hyperedge `({2}, {0, 1})`, witnessing both hyperarc types and reversal duality
 def mixedFinThree : DirectedHypergraph (Fin 3) :=
   ⟨{⟨{0, 1}, {2}, by decide, by decide, by decide⟩,
     ⟨{2}, {0, 1}, by decide, by decide, by decide⟩}⟩
+
 theorem mixedFinThree_def :
     mixedFinThree =
       ⟨{⟨{0, 1}, {2}, by decide, by decide, by decide⟩,
@@ -854,6 +910,7 @@ def tailUniformFinFour : DirectedHypergraph (Fin 4) :=
     ⟨{1, 2}, {0}, by decide, by decide, by decide⟩,
     ⟨{2, 3}, {1}, by decide, by decide, by decide⟩,
     ⟨{3, 0}, {2}, by decide, by decide, by decide⟩}⟩
+
 theorem tailUniformFinFour_def :
     tailUniformFinFour =
       ⟨{⟨{0, 1}, {2, 3}, by decide, by decide, by decide⟩,

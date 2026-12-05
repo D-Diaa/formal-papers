@@ -67,6 +67,7 @@ variable {t : PermutationTriple m} {s : PermutationTriple n}
 instance instFunLikeHom : FunLike (Hom t s) (Fin m) (Fin n) where
   coe f := f.toFun
   coe_injective := by rintro ⟨f, _, _⟩ ⟨g, _, _⟩ h; congr
+
 /-- The `toFun` field of a covering morphism coincides with its function coercion. -/
 @[simp] theorem Hom.toFun_eq_coe (f : Hom t s) : f.toFun = (f : Fin m → Fin n) := rfl
 
@@ -210,6 +211,7 @@ instance instDecidableEqIso : DecidableEq (Iso t s) := (Iso.equivSubtype t s).de
 /-- Every covering morphism intertwines all three indexed branch-point components. -/
 @[simp] theorem Hom.map_component (f : Hom t s) (i : Fin 3) (x : Fin m) :
     f (t.component i x) = s.component i (f x) := by fin_cases i <;> simp
+
 /-- Every covering isomorphism intertwines the inverse monodromy around `0`. -/
 @[simp, grind =] theorem Iso.map_σ0_symm (e : Iso t s) (x : Fin m) :
     e (t.σ0.symm x) = s.σ0.symm (e x) := e.toHom.map_σ0_symm x
@@ -398,6 +400,7 @@ packaged as a covering morphism onto `t.blockQuotient B e`. -/
     (hB : IsBlock t.monodromyGroup B) (hBne : B.Nonempty) (e : orbit t.monodromyGroup B ≃ Fin n) :
     Hom t (t.blockQuotient B e) :=
   ⟨blockIndex ht hB hBne e, blockIndex_σ0 e ht hB hBne, blockIndex_σ1 e ht hB hBne⟩
+
 /-- Defining formula for the underlying map of `Hom.ofBlockIndex`. -/
 theorem Hom.ofBlockIndex_def (ht : IsPretransitive t.monodromyGroup (Fin m))
     (hB : IsBlock t.monodromyGroup B) (hBne : B.Nonempty) (e : orbit t.monodromyGroup B ≃ Fin n) :
@@ -608,6 +611,7 @@ theorem card_hom_le_of_isConnected (ht : t.IsConnected) : Fintype.card (Hom t s)
    fun z ↦ ⟨t.σ0.symm z.1, by rw [f.map_σ0_symm, z.2, symm_apply_apply]⟩,
    fun x ↦ Subtype.ext (t.σ0.symm_apply_apply x.1),
    fun z ↦ Subtype.ext (t.σ0.apply_symm_apply z.1)⟩
+
 /-- Underlying sheet image of `f.fiberEquivσ0 y x` is `t.σ0 x.1`. -/
 @[simp, grind =] theorem Hom.coe_fiberEquivσ0_apply (f : Hom t s) (y : Fin n)
     (x : {x : Fin m // f x = y}) : (f.fiberEquivσ0 y x : Fin m) = t.σ0 x.1 := rfl
@@ -721,6 +725,7 @@ theorem Hom.bijective_of_isConnected (ht : t.IsConnected) (f : Hom t t) : Functi
   invFun f := ⟨Equiv.ofBijective f (f.bijective_of_isConnected ht), f.map_σ0, f.map_σ1⟩
   left_inv _ := Iso.ext fun _ ↦ rfl
   right_inv f := Hom.ext fun x ↦ Equiv.ofBijective_apply f (f.bijective_of_isConnected ht) x
+
 /-- Forward evaluation of `Iso.toHomEquivOfIsConnected ht` sends `e` to `e.toHom`. -/
 @[simp] theorem Iso.toHomEquivOfIsConnected_apply (ht : t.IsConnected) (e : Iso t t) :
     Iso.toHomEquivOfIsConnected ht e = e.toHom := rfl
@@ -847,6 +852,7 @@ variable {n : ℕ}
       exact ⟨fun ⟨τ, hτ⟩ ↦ ⟨τ * σ, by simpa only [mul_smul, Perm.mul_apply] using hτ⟩,
         fun ⟨τ, hτ⟩ ↦ ⟨τ * σ⁻¹, by
           rw [mul_smul, inv_smul_smul, Perm.mul_apply, Perm.inv_def, symm_apply_apply]; exact hτ⟩⟩
+
 /-- The diagonal relabeling orbit of `mk t i` is the image of `(t, i)` under `Perm (Fin n)`. -/
 @[simp] theorem orbitFinset_mk (t : ConnectedTriple n) (i : Fin n) :
     (mk t i).orbitFinset = (Finset.univ : Finset (Perm (Fin n))).image (fun τ ↦ (τ • t, τ i)) :=
@@ -937,6 +943,7 @@ noncomputable def forgetFiberEquiv (t : ConnectedTriple n) :
     {μ : MarkedIsoClass n // μ.forget = ConnectedIsoClass.mk t} ≃
       orbitRel.Quotient t.1.automorphismGroup (Fin n) :=
   (Equiv.ofBijective (forgetFiberMap t) (forgetFiberMap_bijective t)).symm
+
 /-- `(forgetFiberEquiv t).symm` sends the deck orbit of `i` to the marked class `mk t i`. -/
 @[simp] theorem forgetFiberEquiv_symm_mk (t : ConnectedTriple n) (i : Fin n) :
     (forgetFiberEquiv t).symm (Quotient.mk'' i) = ⟨mk t i, forget_mk t i⟩ :=

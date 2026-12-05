@@ -214,6 +214,7 @@ private noncomputable def primeLogWeight (p : ℕ) : ℝ := Real.log ((p : ℝ) 
 private lemma primeLogWeight_nonneg {p : ℕ} (hp : p.Prime) : 0 ≤ primeLogWeight p := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   exact Real.log_nonneg ((one_le_div (by linarith)).mpr (by linarith))
+
 private lemma primeLogWeight_le_inv_sub_one {p : ℕ} (hp : p.Prime) :
     primeLogWeight p ≤ 1 / ((p : ℝ) - 1) := by
   have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
@@ -223,14 +224,18 @@ private lemma primeLogWeight_le_inv_sub_one {p : ℕ} (hp : p.Prime) :
 
 private noncomputable def truncLogTotient (K n : ℕ) : ℝ :=
   ∑ p ∈ (Nat.primesLE K).filter (· ∣ n), primeLogWeight p
+
 private lemma truncLogTotient_nonneg (K n : ℕ) : 0 ≤ truncLogTotient K n :=
   sum_nonneg fun _ hp ↦ primeLogWeight_nonneg (prime_of_mem_primesLE (mem_filter.mp hp).1)
+
 private lemma truncLogTotient_one_left (n : ℕ) : truncLogTotient 1 n = 0 :=
   sum_eq_zero fun _ hp ↦ False.elim <| by
     have h := mem_primesLE.mp (mem_filter.mp hp).1; have := h.2.two_le; omega
+
 private lemma dvd_mod_iff_of_dvd {p M : ℕ} (hpM : p ∣ M) (n : ℕ) : p ∣ (n % M) ↔ p ∣ n := by
   conv_rhs => rw [← Nat.div_add_mod n M]
   exact (Nat.dvd_add_right (dvd_mul_of_dvd_left hpM (n / M))).symm
+
 private lemma truncLogTotient_mod_primorial (K n : ℕ) :
     truncLogTotient K (n % primorial K) = truncLogTotient K n := by
   dsimp only [truncLogTotient]; congr 1; ext p; simp only [mem_filter]
@@ -240,17 +245,21 @@ private lemma truncLogTotient_mod_primorial (K n : ℕ) :
 private noncomputable def periodicTail (K : ℕ) (u : ℝ) : ℝ :=
   (((Finset.range (primorial K)).filter (fun m ↦ u ≤ truncLogTotient K m)).card : ℝ) /
     (primorial K : ℝ)
+
 private lemma periodicTail_nonneg (K : ℕ) (u : ℝ) : 0 ≤ periodicTail K u :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+
 private lemma antitone_periodicTail (K : ℕ) : Antitone (periodicTail K) := fun _ _ huv ↦
   div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card fun _ hm ↦
     mem_filter.mpr ⟨(mem_filter.mp hm).1, huv.trans (mem_filter.mp hm).2⟩)) (Nat.cast_nonneg _)
+
 private lemma periodicTail_of_nonpos (K : ℕ) {u : ℝ} (hu : u ≤ 0) : periodicTail K u = 1 := by
   have hpos : (0 : ℝ) < primorial K := Nat.cast_pos.mpr (primorial_pos K)
   have hflt : (Finset.range (primorial K)).filter (fun m ↦ u ≤ truncLogTotient K m) =
       Finset.range (primorial K) :=
     filter_true_of_mem fun m _ ↦ hu.trans (truncLogTotient_nonneg K m)
   dsimp only [periodicTail]; rw [hflt, card_range, div_self hpos.ne']
+
 private lemma periodicTail_one_of_pos {u : ℝ} (hu : 0 < u) : periodicTail 1 u = 0 := by
   have hflt : (Finset.range (primorial 1)).filter (fun m ↦ u ≤ truncLogTotient 1 m) = ∅ := by
     ext m; simp only [mem_filter, truncLogTotient_one_left, notMem_empty, iff_false, not_and]
@@ -615,19 +624,24 @@ private lemma cauchySeq_periodicTail (u : ℝ) : CauchySeq (fun K ↦ periodicTa
 
 private noncomputable def logTailLim (u : ℝ) : ℝ :=
   (cauchySeq_tendsto_of_complete (cauchySeq_periodicTail u)).choose
+
 private lemma tendsto_periodicTail (u : ℝ) :
     Tendsto (fun K ↦ periodicTail K u) atTop (𝓝 (logTailLim u)) :=
   (cauchySeq_tendsto_of_complete (cauchySeq_periodicTail u)).choose_spec
+
 private lemma logTailLim_of_nonpos {u : ℝ} (hu : u ≤ 0) : logTailLim u = 1 :=
   tendsto_nhds_unique (tendsto_periodicTail u)
     (by simp_rw [periodicTail_of_nonpos _ hu]; exact tendsto_const_nhds)
+
 private lemma antitone_logTailLim : Antitone logTailLim := fun u v huv ↦
   le_of_tendsto_of_tendsto (tendsto_periodicTail v) (tendsto_periodicTail u)
     (Eventually.of_forall fun K ↦ antitone_periodicTail K huv)
+
 private lemma logTailLim_le_periodicTail_add {K' : ℕ} (hK' : 1 ≤ K') (u : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     logTailLim u ≤ periodicTail K' (u - δ) + 1 / ((K' : ℝ) * δ) :=
   le_of_tendsto (tendsto_periodicTail u)
     (Eventually.of_forall fun K ↦ periodicTail_le_periodicTail_add K hK' u hδ)
+
 private lemma logTailLim_le_one_div {u : ℝ} (hu : 0 < u) : logTailLim u ≤ 1 / u := by
   have hcont : Tendsto (fun δ : ℝ ↦ 1 / δ) (𝓝[<] u) (𝓝 (1 / u)) :=
     (continuousAt_const.div continuousAt_id hu.ne').mono_left inf_le_left
@@ -721,6 +735,7 @@ private lemma tendsto_card_Icc_aux (t : ℝ) :
     congr 3; refine filter_congr fun n hn ↦ ?_
     rw [← totientRatio_def, ← Real.log_le_log_iff (zero_lt_one.trans ht)
       (zero_lt_one.trans_le (one_le_totientRatio (mem_Icc.mp hn).1))]
+
 private lemma hasAsymptoticDensity_aux (t : ℝ) :
     ProbabilityTheory.HasAsymptoticDensity (totientRatioUpperTail t)
       (if t ≤ 1 then 1 else logTailLim (Real.log t)) := by
@@ -862,6 +877,7 @@ theorem tendsto_totientDistribution_atTop : Tendsto totientDistribution atTop (�
     (Eventually.of_forall totientDistribution_nonneg) ?_
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with t ht
   exact totientDistribution_le_one_div_log ht
+
 private lemma abs_log_max_one_sub_le (x y : ℝ) :
     |Real.log (max 1 x) - Real.log (max 1 y)| ≤ |x - y| := by
   have hlog_lip : ∀ {a b : ℝ}, 1 ≤ a → a ≤ b → Real.log b - Real.log a ≤ b - a :=

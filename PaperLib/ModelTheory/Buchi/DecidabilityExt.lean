@@ -95,10 +95,13 @@ instance instComputableLanguageBuchi : ComputableLanguage Language.buchi :=
 
 @[simp] theorem encodeFunc_buchi_zero :
     ComputableLanguage.encodeFunc (L := Language.buchi) buchiFunc.zero = 0 := by rfl
+
 @[simp] theorem encodeFunc_buchi_succ :
     ComputableLanguage.encodeFunc (L := Language.buchi) buchiFunc.succ = 1 := by rfl
+
 @[simp] theorem encodeFunc_buchi_add :
     ComputableLanguage.encodeFunc (L := Language.buchi) buchiFunc.add = 2 := by rfl
+
 @[simp] theorem encodeFunc_buchi_vp :
     ComputableLanguage.encodeFunc (L := Language.buchi) buchiFunc.vp = 3 := by rfl
 
@@ -132,15 +135,19 @@ def termTableDFA (p k : ℕ) : Language.buchi.Term (Empty ⊕ Fin k) → TableDF
 
 @[simp, grind =] theorem termTableDFA_var (p k : ℕ) (i : Fin k) :
     termTableDFA p k (.var (.inr i)) = TableDFA.eqCoord p k i.val := by rfl
+
 @[simp, grind =] theorem termTableDFA_func_zero (p k : ℕ)
     (ts : Fin 0 → Language.buchi.Term (Empty ⊕ Fin k)) :
     termTableDFA p k (.func .zero ts) = TableDFA.zeroLast p k := by rfl
+
 @[simp, grind =] theorem termTableDFA_func_succ (p k : ℕ)
     (ts : Fin 1 → Language.buchi.Term (Empty ⊕ Fin k)) :
     termTableDFA p k (.func .succ ts) = TableDFA.unarySucc p k (termTableDFA p k (ts 0)) := by rfl
+
 @[simp, grind =] theorem termTableDFA_func_vp (p k : ℕ)
     (ts : Fin 1 → Language.buchi.Term (Empty ⊕ Fin k)) :
     termTableDFA p k (.func .vp ts) = TableDFA.unaryVp p k (termTableDFA p k (ts 0)) := by rfl
+
 @[simp, grind =] theorem termTableDFA_func_add (p k : ℕ)
     (ts : Fin 2 → Language.buchi.Term (Empty ⊕ Fin k)) :
     termTableDFA p k (.func .add ts) =
@@ -231,15 +238,18 @@ def formulaTableDFA (p : ℕ) : ∀ {k : ℕ}, Language.buchi.BoundedFormula Emp
 @[simp, grind =] theorem formulaTableDFA_falsum (p k : ℕ) :
     formulaTableDFA p (.falsum : Language.buchi.BoundedFormula Empty k) =
       TableDFA.falsum p k := by rfl
+
 @[simp, grind =] theorem formulaTableDFA_equal (p k : ℕ)
     (t₁ t₂ : Language.buchi.Term (Empty ⊕ Fin k)) :
     formulaTableDFA p (t₁ =' t₂) =
       TableDFA.projectLast p k
         (TableDFA.prodInter p (k + 1) (termTableDFA p k t₁) (termTableDFA p k t₂)) := by rfl
+
 @[simp, grind =] theorem formulaTableDFA_imp (p k : ℕ)
     (φ ψ : Language.buchi.BoundedFormula Empty k) :
     formulaTableDFA p (φ.imp ψ) =
       TableDFA.impProd p k (formulaTableDFA p φ) (formulaTableDFA p ψ) := by rfl
+
 @[simp, grind =] theorem formulaTableDFA_all (p k : ℕ)
     (φ : Language.buchi.BoundedFormula Empty (k + 1)) :
     formulaTableDFA p φ.all =

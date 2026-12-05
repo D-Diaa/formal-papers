@@ -109,6 +109,7 @@ theorem normHeckeCoeff_def (f : Newform N (k : ℤ)) (n : ℕ) :
 
 @[simp, grind =] theorem normHeckeCoeff_zero (f : Newform N (k : ℤ)) : normHeckeCoeff f 0 = 0 := by
   simp [normHeckeCoeff]
+
 @[simp, grind =] theorem normHeckeCoeff_one (f : Newform N (k : ℤ)) : normHeckeCoeff f 1 = 1 := by
   simp [normHeckeCoeff, f.qExpansion_coeff_one]
 
@@ -646,7 +647,9 @@ theorem LSeriesSummable_sym2Coeff_of_two_le_weight (hk : 2 ≤ k) (f : Newform N
 
 private noncomputable def satakePowerSum (u v : ℂ) (n : ℕ) : ℂ :=
   ∑ j ∈ range (n + 1), u ^ j * v ^ (n - j)
+
 private lemma satakePowerSum_zero (u v : ℂ) : satakePowerSum u v 0 = 1 := by simp [satakePowerSum]
+
 private lemma satakePowerSum_one (u v : ℂ) : satakePowerSum u v 1 = u + v := by
   rw [satakePowerSum, sum_range_succ, sum_range_one]; simp [add_comm]
 

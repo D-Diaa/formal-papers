@@ -758,36 +758,55 @@ variable {R : Type*} [CommRing R]
 
 /-- Zero element `(0, 0, 0)` of `QuadNovikov3 R`. -/
 instance instZero : Zero (QuadNovikov3 R) := ⟨⟨0, 0, 0⟩⟩
+
 /-- Inhabited instance on `QuadNovikov3 R` given by `0`. -/
 instance instInhabited : Inhabited (QuadNovikov3 R) := ⟨0⟩
+
 /-- Componentwise addition on `QuadNovikov3 R`. -/
 instance instAdd : Add (QuadNovikov3 R) :=
   ⟨fun a b ↦ ⟨a.x₁ + b.x₁, a.x₂ + b.x₂, a.x₃ + b.x₃⟩⟩
+
 /-- Componentwise negation on `QuadNovikov3 R`. -/
 instance instNeg : Neg (QuadNovikov3 R) := ⟨fun a ↦ ⟨-a.x₁, -a.x₂, -a.x₃⟩⟩
+
 /-- Componentwise subtraction on `QuadNovikov3 R`. -/
 instance instSub : Sub (QuadNovikov3 R) :=
   ⟨fun a b ↦ ⟨a.x₁ - b.x₁, a.x₂ - b.x₂, a.x₃ - b.x₃⟩⟩
+
 /-- Componentwise scalar action on `QuadNovikov3 R`. -/
 instance instSMul {S : Type*} [SMul S R] : SMul S (QuadNovikov3 R) :=
   ⟨fun s a ↦ ⟨s • a.x₁, s • a.x₂, s • a.x₃⟩⟩
 
 @[simp, grind =] theorem zero_x₁ : (0 : QuadNovikov3 R).x₁ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₂ : (0 : QuadNovikov3 R).x₂ = 0 := rfl
+
 @[simp, grind =] theorem zero_x₃ : (0 : QuadNovikov3 R).x₃ = 0 := rfl
+
 @[simp, grind =] theorem add_x₁ (a b : QuadNovikov3 R) : (a + b).x₁ = a.x₁ + b.x₁ := rfl
+
 @[simp, grind =] theorem add_x₂ (a b : QuadNovikov3 R) : (a + b).x₂ = a.x₂ + b.x₂ := rfl
+
 @[simp, grind =] theorem add_x₃ (a b : QuadNovikov3 R) : (a + b).x₃ = a.x₃ + b.x₃ := rfl
+
 @[simp, grind =] theorem neg_x₁ (a : QuadNovikov3 R) : (-a).x₁ = -a.x₁ := rfl
+
 @[simp, grind =] theorem neg_x₂ (a : QuadNovikov3 R) : (-a).x₂ = -a.x₂ := rfl
+
 @[simp, grind =] theorem neg_x₃ (a : QuadNovikov3 R) : (-a).x₃ = -a.x₃ := rfl
+
 @[simp, grind =] theorem sub_x₁ (a b : QuadNovikov3 R) : (a - b).x₁ = a.x₁ - b.x₁ := rfl
+
 @[simp, grind =] theorem sub_x₂ (a b : QuadNovikov3 R) : (a - b).x₂ = a.x₂ - b.x₂ := rfl
+
 @[simp, grind =] theorem sub_x₃ (a b : QuadNovikov3 R) : (a - b).x₃ = a.x₃ - b.x₃ := rfl
+
 @[simp, grind =] theorem smul_x₁ {R S : Type*} [SMul S R] (s : S) (a : QuadNovikov3 R) :
     (s • a).x₁ = s • a.x₁ := rfl
+
 @[simp, grind =] theorem smul_x₂ {R S : Type*} [SMul S R] (s : S) (a : QuadNovikov3 R) :
     (s • a).x₂ = s • a.x₂ := rfl
+
 @[simp, grind =] theorem smul_x₃ {R S : Type*} [SMul S R] (s : S) (a : QuadNovikov3 R) :
     (s • a).x₃ = s • a.x₃ := rfl
 
@@ -813,19 +832,29 @@ instance instNontrivial [Nontrivial R] : Nontrivial (QuadNovikov3 R) :=
 
 /-- First standard basis vector `e₁ = (1, 0, 0)` of `QuadNovikov3 R`. -/
 def e₁ : QuadNovikov3 R := ⟨1, 0, 0⟩
+
 /-- Second standard basis vector `e₂ = (0, 1, 0)` of `QuadNovikov3 R`. -/
 def e₂ : QuadNovikov3 R := ⟨0, 1, 0⟩
+
 /-- Third standard basis vector `e₃ = (0, 0, 1)` of `QuadNovikov3 R`. -/
 def e₃ : QuadNovikov3 R := ⟨0, 0, 1⟩
 
 @[simp] theorem e₁_x₁ : (e₁ : QuadNovikov3 R).x₁ = 1 := rfl
+
 @[simp] theorem e₁_x₂ : (e₁ : QuadNovikov3 R).x₂ = 0 := rfl
+
 @[simp] theorem e₁_x₃ : (e₁ : QuadNovikov3 R).x₃ = 0 := rfl
+
 @[simp] theorem e₂_x₁ : (e₂ : QuadNovikov3 R).x₁ = 0 := rfl
+
 @[simp] theorem e₂_x₂ : (e₂ : QuadNovikov3 R).x₂ = 1 := rfl
+
 @[simp] theorem e₂_x₃ : (e₂ : QuadNovikov3 R).x₃ = 0 := rfl
+
 @[simp] theorem e₃_x₁ : (e₃ : QuadNovikov3 R).x₁ = 0 := rfl
+
 @[simp] theorem e₃_x₂ : (e₃ : QuadNovikov3 R).x₂ = 0 := rfl
+
 @[simp] theorem e₃_x₃ : (e₃ : QuadNovikov3 R).x₃ = 1 := rfl
 
 /-- Canonical `R`-linear coordinate equivalence `QuadNovikov3 R ≃ₗ[R] (Fin 3 → R)`. -/
@@ -855,8 +884,10 @@ theorem basis_repr_apply (a : QuadNovikov3 R) : ⇑(basis.repr a) = ![a.x₁, a.
 
 @[simp] theorem basis_zero : (basis : Module.Basis (Fin 3) R (QuadNovikov3 R)) 0 = e₁ := by
   ext <;> simp [basis]
+
 @[simp] theorem basis_one : (basis : Module.Basis (Fin 3) R (QuadNovikov3 R)) 1 = e₂ := by
   ext <;> simp [basis]
+
 @[simp] theorem basis_two : (basis : Module.Basis (Fin 3) R (QuadNovikov3 R)) 2 = e₃ := by
   ext <;> simp [basis]
 
@@ -891,7 +922,9 @@ instance instMul : Mul (QuadNovikov3 R) where
   mul a b := ⟨0, a.x₁ * b.x₁, -2 * a.x₁ * b.x₂ + a.x₂ * b.x₁⟩
 
 @[simp, grind =] theorem mul_x₁ (a b : QuadNovikov3 R) : (a * b).x₁ = 0 := rfl
+
 @[simp, grind =] theorem mul_x₂ (a b : QuadNovikov3 R) : (a * b).x₂ = a.x₁ * b.x₁ := rfl
+
 @[simp, grind =] theorem mul_x₃ (a b : QuadNovikov3 R) :
     (a * b).x₃ = -2 * a.x₁ * b.x₂ + a.x₂ * b.x₁ := rfl
 
@@ -925,10 +958,15 @@ instance instLeftNovikovAlgebra : LeftNovikovAlgebra R (QuadNovikov3 R) where
   smul_comm r x y := (mul_smul_comm r x y).symm
 
 @[simp] theorem e₁_mul_e₁ : (e₁ : QuadNovikov3 R) * e₁ = e₂ := by ext <;> simp
+
 @[simp] theorem e₁_mul_e₂ : (e₁ : QuadNovikov3 R) * e₂ = (-2 : R) • e₃ := by ext <;> simp
+
 @[simp] theorem e₂_mul_e₁ : (e₂ : QuadNovikov3 R) * e₁ = e₃ := by ext <;> simp
+
 @[simp] theorem e₂_mul_e₂ : (e₂ : QuadNovikov3 R) * e₂ = 0 := by ext <;> simp
+
 @[simp] theorem e₃_mul (a : QuadNovikov3 R) : (e₃ : QuadNovikov3 R) * a = 0 := by ext <;> simp
+
 @[simp] theorem mul_e₃ (a : QuadNovikov3 R) : a * (e₃ : QuadNovikov3 R) = 0 := by ext <;> simp
 
 /-- Explicit associator on `(e₁, e₁, e₁)`: `associator e₁ e₁ e₁ = (3 : R) • e₃`. -/

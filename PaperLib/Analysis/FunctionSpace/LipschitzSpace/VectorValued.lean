@@ -116,7 +116,9 @@ instance instContinuousMapClass : ContinuousMapClass (LipschitzMap M E) M E wher
   map_continuous f := f.isLipschitz'.continuous
 
 @[simp] theorem toFun_eq_coe (f : LipschitzMap M E) : f.toFun = f := rfl
+
 theorem coe_mk (f : M → E) (hf : Metric.IsLipschitz f) : ⇑(mk f hf) = f := rfl
+
 @[simp, grind =] theorem mk_apply (f : M → E) (hf : Metric.IsLipschitz f) (x : M) :
     mk f hf x = f x := rfl
 
@@ -128,25 +130,34 @@ theorem isLipschitz (f : LipschitzMap M E) : Metric.IsLipschitz (f : M → E) :=
 
 /-- Constant Lipschitz mapping `x ↦ c`. -/
 @[expose] def const (c : E) : LipschitzMap M E := ⟨fun _ ↦ c, Metric.isLipschitz_const c⟩
+
 theorem const_def (c : E) : const (M := M) c = ⟨fun _ ↦ c, Metric.isLipschitz_const c⟩ := rfl
+
 @[simp, grind =] theorem const_apply (c : E) (x : M) : const (M := M) c x = c := rfl
 
 /-- Identity Lipschitz mapping on `M`. -/
 @[expose] protected def id : LipschitzMap M M := ⟨_root_.id, Metric.isLipschitz_id⟩
+
 theorem id_def : LipschitzMap.id (M := M) = ⟨_root_.id, Metric.isLipschitz_id⟩ := rfl
+
 @[simp, grind =] theorem id_apply (x : M) : LipschitzMap.id (M := M) x = x := rfl
 
 /-- Composition of bundled Lipschitz mappings. -/
 @[expose] def comp (g : LipschitzMap N P) (f : LipschitzMap M N) : LipschitzMap M P :=
   ⟨g ∘ f, g.isLipschitz.comp f.isLipschitz⟩
+
 theorem comp_def (g : LipschitzMap N P) (f : LipschitzMap M N) :
     g.comp f = ⟨g ∘ f, g.isLipschitz.comp f.isLipschitz⟩ := rfl
+
 @[simp, grind =] theorem comp_apply (g : LipschitzMap N P) (f : LipschitzMap M N) (x : M) :
     g.comp f x = g (f x) := rfl
+
 @[simp] theorem id_comp (f : LipschitzMap M N) : (LipschitzMap.id (M := N)).comp f = f := by
   ext x; rfl
+
 @[simp] theorem comp_id (f : LipschitzMap M N) : f.comp (LipschitzMap.id (M := M)) = f := by
   ext x; rfl
+
 theorem comp_assoc {Q : Type*} [PseudoMetricSpace Q] (h : LipschitzMap P Q)
     (g : LipschitzMap N P) (f : LipschitzMap M N) : (h.comp g).comp f = h.comp (g.comp f) := by
   ext x; rfl
@@ -154,8 +165,10 @@ theorem comp_assoc {Q : Type*} [PseudoMetricSpace Q] (h : LipschitzMap P Q)
 /-- Construct a `LipschitzMap` from a function satisfying `LipschitzWith K f`. -/
 @[expose] def ofLipschitzWith {K : ℝ≥0} (f : M → E) (hf : LipschitzWith K f) : LipschitzMap M E :=
   ⟨f, hf.isLipschitz⟩
+
 theorem ofLipschitzWith_def {K : ℝ≥0} (f : M → E) (hf : LipschitzWith K f) :
     ofLipschitzWith f hf = ⟨f, hf.isLipschitz⟩ := rfl
+
 @[simp, grind =] theorem ofLipschitzWith_apply {K : ℝ≥0} (f : M → E) (hf : LipschitzWith K f)
     (x : M) : ofLipschitzWith f hf x = f x := rfl
 
@@ -210,17 +223,28 @@ instance instSMulInt : SMul ℤ (LipschitzMap M E) where
       exact heq ▸ ((k + 1) • f).isLipschitz.neg⟩
 
 theorem coe_zero : ⇑(0 : LipschitzMap M E) = 0 := rfl
+
 @[simp, grind =] theorem zero_apply (x : M) : (0 : LipschitzMap M E) x = 0 := rfl
+
 theorem coe_add (f g : LipschitzMap M E) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp, grind =] theorem add_apply (f g : LipschitzMap M E) (x : M) : (f + g) x = f x + g x := rfl
+
 theorem coe_neg (f : LipschitzMap M E) : ⇑(-f) = -⇑f := rfl
+
 @[simp, grind =] theorem neg_apply (f : LipschitzMap M E) (x : M) : (-f) x = -f x := rfl
+
 theorem coe_sub (f g : LipschitzMap M E) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp, grind =] theorem sub_apply (f g : LipschitzMap M E) (x : M) : (f - g) x = f x - g x := rfl
+
 theorem coe_nsmul (n : ℕ) (f : LipschitzMap M E) : ⇑(n • f) = n • ⇑f := rfl
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (f : LipschitzMap M E) (x : M) : (n • f) x = n • f x :=
   rfl
+
 theorem coe_zsmul (n : ℤ) (f : LipschitzMap M E) : ⇑(n • f) = n • ⇑f := rfl
+
 @[simp, grind =] theorem zsmul_apply (n : ℤ) (f : LipschitzMap M E) (x : M) : (n • f) x = n • f x :=
   rfl
 
@@ -318,6 +342,7 @@ instance instSMul : SMul 𝕜 (LipschitzMap M E) where
         _ = (‖c‖ * ‖f‖) * dist x y := (mul_assoc _ _ _).symm⟩⟩
 
 theorem coe_smul (c : 𝕜) (f : LipschitzMap M E) : ⇑(c • f) = c • ⇑f := rfl
+
 @[simp, grind =] theorem smul_apply (c : 𝕜) (f : LipschitzMap M E) (x : M) : (c • f) x = c • f x :=
   rfl
 
@@ -409,7 +434,9 @@ instance instZeroHomClass : ZeroHomClass (PointedLipschitzMap M E) M E where
   map_zero f := f.map_zero'
 
 @[simp] theorem toFun_eq_coe (f : PointedLipschitzMap M E) : f.toFun = f := rfl
+
 theorem coe_mk (f : M → E) (hf : Metric.IsLipschitz f) (h0 : f 0 = 0) : ⇑(mk f hf h0) = f := rfl
+
 @[simp, grind =] theorem mk_apply (f : M → E) (hf : Metric.IsLipschitz f) (h0 : f 0 = 0) (x : M) :
     mk f hf h0 x = f x := rfl
 
@@ -426,30 +453,39 @@ theorem isLipschitz (f : PointedLipschitzMap M E) : Metric.IsLipschitz (f : M �
 
 /-- Identity pointed Lipschitz mapping on a seminormed group `E`. -/
 @[expose] protected def id : PointedLipschitzMap E E := ⟨_root_.id, Metric.isLipschitz_id, rfl⟩
+
 theorem id_def : PointedLipschitzMap.id (E := E) = ⟨_root_.id, Metric.isLipschitz_id, rfl⟩ := rfl
+
 @[simp, grind =] theorem id_apply (x : E) : PointedLipschitzMap.id (E := E) x = x := rfl
 
 /-- Composition of pointed Lipschitz mappings. -/
 @[expose] def comp {F : Type*} [SeminormedAddCommGroup F] (g : PointedLipschitzMap F E)
     (f : PointedLipschitzMap M F) : PointedLipschitzMap M E :=
   ⟨g ∘ f, g.isLipschitz.comp f.isLipschitz, by simp⟩
+
 theorem comp_def {F : Type*} [SeminormedAddCommGroup F] (g : PointedLipschitzMap F E)
     (f : PointedLipschitzMap M F) :
     g.comp f = ⟨g ∘ f, g.isLipschitz.comp f.isLipschitz, by simp⟩ := rfl
+
 @[simp, grind =] theorem comp_apply {F : Type*} [SeminormedAddCommGroup F]
     (g : PointedLipschitzMap F E) (f : PointedLipschitzMap M F) (x : M) :
     g.comp f x = g (f x) := rfl
+
 @[simp] theorem id_comp (f : PointedLipschitzMap M E) :
     (PointedLipschitzMap.id (E := E)).comp f = f := by ext x; rfl
+
 @[simp] theorem comp_id {F : Type*} [SeminormedAddCommGroup F] (f : PointedLipschitzMap E F) :
     f.comp (PointedLipschitzMap.id (E := E)) = f := by ext x; rfl
 
 /-- Forgetful coercion from `PointedLipschitzMap M E` to `LipschitzMap M E`. -/
 @[expose] def toLipschitzMap (f : PointedLipschitzMap M E) : LipschitzMap M E := ⟨f, f.isLipschitz⟩
+
 theorem toLipschitzMap_def (f : PointedLipschitzMap M E) : f.toLipschitzMap = ⟨f, f.isLipschitz⟩ :=
   rfl
+
 @[simp, grind =] theorem toLipschitzMap_apply (f : PointedLipschitzMap M E) (x : M) :
     f.toLipschitzMap x = f x := rfl
+
 theorem toLipschitzMap_injective : Injective (toLipschitzMap (M := M) (E := E)) := fun _ _ h ↦
   ext fun x ↦ DFunLike.congr_fun h x
 
@@ -482,19 +518,30 @@ instance instSMulInt : SMul ℤ (PointedLipschitzMap M E) where
   smul n f := ⟨fun x ↦ n • f x, (n • f.toLipschitzMap).isLipschitz, by simp⟩
 
 theorem coe_zero : ⇑(0 : PointedLipschitzMap M E) = 0 := rfl
+
 @[simp, grind =] theorem zero_apply (x : M) : (0 : PointedLipschitzMap M E) x = 0 := rfl
+
 theorem coe_add (f g : PointedLipschitzMap M E) : ⇑(f + g) = ⇑f + ⇑g := rfl
+
 @[simp, grind =] theorem add_apply (f g : PointedLipschitzMap M E) (x : M) :
     (f + g) x = f x + g x := rfl
+
 theorem coe_neg (f : PointedLipschitzMap M E) : ⇑(-f) = -⇑f := rfl
+
 @[simp, grind =] theorem neg_apply (f : PointedLipschitzMap M E) (x : M) : (-f) x = -f x := rfl
+
 theorem coe_sub (f g : PointedLipschitzMap M E) : ⇑(f - g) = ⇑f - ⇑g := rfl
+
 @[simp, grind =] theorem sub_apply (f g : PointedLipschitzMap M E) (x : M) :
     (f - g) x = f x - g x := rfl
+
 theorem coe_nsmul (n : ℕ) (f : PointedLipschitzMap M E) : ⇑(n • f) = n • ⇑f := rfl
+
 @[simp, grind =] theorem nsmul_apply (n : ℕ) (f : PointedLipschitzMap M E) (x : M) :
     (n • f) x = n • f x := rfl
+
 theorem coe_zsmul (n : ℤ) (f : PointedLipschitzMap M E) : ⇑(n • f) = n • ⇑f := rfl
+
 @[simp, grind =] theorem zsmul_apply (n : ℤ) (f : PointedLipschitzMap M E) (x : M) :
     (n • f) x = n • f x := rfl
 
@@ -728,6 +775,7 @@ instance instContinuousMapClass : ContinuousMapClass (LipschitzEquiv M N) M N wh
   map_continuous e := e.isLipschitz_toFun.continuous
 
 @[simp] theorem coe_toEquiv (e : LipschitzEquiv M N) : ⇑e.toEquiv = e := rfl
+
 @[simp, grind =] theorem mk_apply (e : M ≃ N) (h₁ : Metric.IsLipschitz e)
     (h₂ : Metric.IsLipschitz e.symm) (x : M) : (⟨e, h₁, h₂⟩ : LipschitzEquiv M N) x = e x := rfl
 
@@ -739,27 +787,37 @@ theorem isLipschitz (e : LipschitzEquiv M N) : Metric.IsLipschitz (e : M → N) 
   e.isLipschitz_toFun
 
 protected theorem bijective (e : LipschitzEquiv M N) : Bijective e := EquivLike.bijective e
+
 protected theorem injective (e : LipschitzEquiv M N) : Injective e := EquivLike.injective e
+
 protected theorem surjective (e : LipschitzEquiv M N) : Surjective e := EquivLike.surjective e
 
 variable (M) in
 /-- Identity bi-Lipschitz equivalence on `M`. -/
 @[expose] def refl : LipschitzEquiv M M :=
   ⟨Equiv.refl M, Metric.isLipschitz_id, Metric.isLipschitz_id⟩
+
 theorem refl_def : refl M = ⟨Equiv.refl M, Metric.isLipschitz_id, Metric.isLipschitz_id⟩ := rfl
+
 @[simp, grind =] theorem refl_apply (x : M) : refl M x = x := rfl
 
 /-- Inverse of a bi-Lipschitz equivalence. -/
 @[expose] def symm (e : LipschitzEquiv M N) : LipschitzEquiv N M :=
   ⟨e.toEquiv.symm, e.isLipschitz_invFun, e.isLipschitz_toFun⟩
+
 theorem symm_def (e : LipschitzEquiv M N) :
     e.symm = ⟨e.toEquiv.symm, e.isLipschitz_invFun, e.isLipschitz_toFun⟩ := rfl
+
 @[simp] theorem symm_symm (e : LipschitzEquiv M N) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl M).symm = refl M := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : LipschitzEquiv M N) (x : M) : e.symm (e x) = x :=
   e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : LipschitzEquiv M N) (y : N) : e (e.symm y) = y :=
   e.right_inv y
+
 @[simp, grind =] theorem symm_mk_apply (e : M ≃ N) (h₁ : Metric.IsLipschitz e)
     (h₂ : Metric.IsLipschitz e.symm) (y : N) :
     (⟨e, h₁, h₂⟩ : LipschitzEquiv M N).symm y = e.symm y := rfl
@@ -768,19 +826,24 @@ theorem symm_def (e : LipschitzEquiv M N) :
 @[expose] def trans (e₁ : LipschitzEquiv M N) (e₂ : LipschitzEquiv N P) : LipschitzEquiv M P :=
   ⟨e₁.toEquiv.trans e₂.toEquiv, e₂.isLipschitz_toFun.comp e₁.isLipschitz_toFun,
     e₁.isLipschitz_invFun.comp e₂.isLipschitz_invFun⟩
+
 theorem trans_def (e₁ : LipschitzEquiv M N) (e₂ : LipschitzEquiv N P) :
     e₁.trans e₂ = ⟨e₁.toEquiv.trans e₂.toEquiv,
       e₂.isLipschitz_toFun.comp e₁.isLipschitz_toFun,
       e₁.isLipschitz_invFun.comp e₂.isLipschitz_invFun⟩ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : LipschitzEquiv M N) (e₂ : LipschitzEquiv N P) (x : M) :
     e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem symm_trans (e₁ : LipschitzEquiv M N) (e₂ : LipschitzEquiv N P) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := rfl
 
 /-- Underlying forward `LipschitzMap` of a `LipschitzEquiv`. -/
 @[expose] def toLipschitzMap (e : LipschitzEquiv M N) : LipschitzMap M N := ⟨e, e.isLipschitz_toFun⟩
+
 theorem toLipschitzMap_def (e : LipschitzEquiv M N) :
     e.toLipschitzMap = ⟨e, e.isLipschitz_toFun⟩ := rfl
+
 @[simp, grind =] theorem toLipschitzMap_apply (e : LipschitzEquiv M N) (x : M) :
     e.toLipschitzMap x = e x := rfl
 
@@ -930,10 +993,14 @@ theorem symm_def (e : PointedLipschitzEquiv M N) :
 
 @[simp, grind =] theorem toLipschitzEquiv_symm (e : PointedLipschitzEquiv M N) :
     e.symm.toLipschitzEquiv = e.toLipschitzEquiv.symm := rfl
+
 @[simp] theorem symm_symm (e : PointedLipschitzEquiv M N) : e.symm.symm = e := rfl
+
 @[simp] theorem symm_refl : (refl M).symm = refl M := rfl
+
 @[simp, grind =] theorem symm_apply_apply (e : PointedLipschitzEquiv M N) (x : M) :
     e.symm (e x) = x := e.left_inv x
+
 @[simp, grind =] theorem apply_symm_apply (e : PointedLipschitzEquiv M N) (y : N) :
     e (e.symm y) = y := e.right_inv y
 
@@ -941,10 +1008,13 @@ theorem symm_def (e : PointedLipschitzEquiv M N) :
 @[expose] def trans (e₁ : PointedLipschitzEquiv M N) (e₂ : PointedLipschitzEquiv N P) :
     PointedLipschitzEquiv M P :=
   ⟨e₁.toLipschitzEquiv.trans e₂.toLipschitzEquiv, by simp⟩
+
 theorem trans_def (e₁ : PointedLipschitzEquiv M N) (e₂ : PointedLipschitzEquiv N P) :
     e₁.trans e₂ = ⟨e₁.toLipschitzEquiv.trans e₂.toLipschitzEquiv, by simp⟩ := rfl
+
 @[simp, grind =] theorem trans_apply (e₁ : PointedLipschitzEquiv M N)
     (e₂ : PointedLipschitzEquiv N P) (x : M) : e₁.trans e₂ x = e₂ (e₁ x) := rfl
+
 @[simp] theorem symm_trans (e₁ : PointedLipschitzEquiv M N) (e₂ : PointedLipschitzEquiv N P) :
     (e₁.trans e₂).symm = e₂.symm.trans e₁.symm := rfl
 

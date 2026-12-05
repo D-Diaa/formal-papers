@@ -54,18 +54,24 @@ def discreteSymmInterval (m : ℤ) (N : ℕ) : Finset ℤ := Finset.Icc (m - N) 
 
 theorem discreteSymmInterval_def (m : ℤ) (N : ℕ) :
     discreteSymmInterval m N = Finset.Icc (m - N) (m + N) := rfl
+
 @[simp, grind =] theorem mem_discreteSymmInterval {m k : ℤ} {N : ℕ} :
     k ∈ discreteSymmInterval m N ↔ m - N ≤ k ∧ k ≤ m + N := by simp [discreteSymmInterval]
+
 theorem mem_discreteSymmInterval_iff_abs {m k : ℤ} {N : ℕ} :
     k ∈ discreteSymmInterval m N ↔ |k - m| ≤ (N : ℤ) := by
   rw [mem_discreteSymmInterval, abs_le]; omega
+
 theorem self_mem_discreteSymmInterval (m : ℤ) (N : ℕ) :
     m ∈ discreteSymmInterval m N := by rw [mem_discreteSymmInterval]; omega
+
 @[simp] theorem discreteSymmInterval_zero (m : ℤ) :
     discreteSymmInterval m 0 = {m} := by simp [discreteSymmInterval]
+
 /-- Cardinality of the symmetric discrete interval `S_{m,N}`: `|S_{m,N}| = 2N + 1`. -/
 @[simp] theorem card_discreteSymmInterval (m : ℤ) (N : ℕ) :
     (discreteSymmInterval m N).card = 2 * N + 1 := by rw [discreteSymmInterval, Int.card_Icc]; omega
+
 @[simp] theorem discreteSymmInterval_nonempty (m : ℤ) (N : ℕ) :
     (discreteSymmInterval m N).Nonempty := ⟨m, self_mem_discreteSymmInterval m N⟩
 
@@ -115,21 +121,27 @@ def discreteSymmCube {d : ℕ} (m : Fin d → ℤ) (N : ℕ) : Finset (Fin d →
 
 theorem discreteSymmCube_def {d : ℕ} (m : Fin d → ℤ) (N : ℕ) :
     discreteSymmCube m N = Fintype.piFinset fun i ↦ discreteSymmInterval (m i) N := rfl
+
 @[simp, grind =] theorem mem_discreteSymmCube {d : ℕ} {m k : Fin d → ℤ} {N : ℕ} :
     k ∈ discreteSymmCube m N ↔ ∀ i, k i ∈ discreteSymmInterval (m i) N := by
   simp [discreteSymmCube]
+
 theorem mem_discreteSymmCube_iff_abs {d : ℕ} {m k : Fin d → ℤ} {N : ℕ} :
     k ∈ discreteSymmCube m N ↔ ∀ i, |k i - m i| ≤ (N : ℤ) := by
   rw [mem_discreteSymmCube]; exact forall_congr' fun _ ↦ mem_discreteSymmInterval_iff_abs
+
 theorem self_mem_discreteSymmCube {d : ℕ} (m : Fin d → ℤ) (N : ℕ) :
     m ∈ discreteSymmCube m N :=
   mem_discreteSymmCube.mpr fun i ↦ self_mem_discreteSymmInterval (m i) N
+
 /-- Cardinality of the `d`-dimensional symmetric discrete cube `S_{m,N}`: `(2N + 1)^d`. -/
 @[simp] theorem card_discreteSymmCube {d : ℕ} (m : Fin d → ℤ) (N : ℕ) :
     (discreteSymmCube m N).card = (2 * N + 1) ^ d := by
   rw [discreteSymmCube, Fintype.card_piFinset]; simp
+
 @[simp] theorem discreteSymmCube_nonempty {d : ℕ} (m : Fin d → ℤ) (N : ℕ) :
     (discreteSymmCube m N).Nonempty := ⟨m, self_mem_discreteSymmCube m N⟩
+
 @[simp] theorem discreteSymmCube_zero {d : ℕ} (m : Fin d → ℤ) :
     discreteSymmCube m 0 = {m} := by ext k; simp [funext_iff]
 
@@ -182,15 +194,18 @@ theorem discreteDyadicParentIndex_def (j : ℤ) :
 @[simp, grind =] theorem mem_discreteDyadicInterval {N : ℕ} {j k : ℤ} :
     k ∈ discreteDyadicInterval N j ↔ (j - 1) * (2 ^ N : ℤ) + 1 ≤ k ∧ k ≤ j * (2 ^ N : ℤ) := by
   simp [discreteDyadicInterval]
+
 @[simp] theorem card_discreteDyadicInterval (N : ℕ) (j : ℤ) :
     (discreteDyadicInterval N j).card = 2 ^ N := by
   rw [discreteDyadicInterval, Int.card_Icc]
   have h : j * (2 ^ N : ℤ) + 1 - ((j - 1) * (2 ^ N : ℤ) + 1) = ((2 ^ N : ℕ) : ℤ) := by
     push_cast; ring
   rw [h, Int.toNat_natCast]
+
 @[simp] theorem discreteDyadicInterval_nonempty (N : ℕ) (j : ℤ) :
     (discreteDyadicInterval N j).Nonempty := by
   rw [← Finset.card_pos, card_discreteDyadicInterval]; positivity
+
 @[simp] theorem discreteDyadicInterval_zero (j : ℤ) :
     discreteDyadicInterval 0 j = {j} := by
   ext k; simp only [mem_discreteDyadicInterval, pow_zero, mul_one, Finset.mem_singleton]; omega
@@ -303,29 +318,37 @@ def discreteDyadicSymmDilate (n N : ℕ) (j : ℤ) : Finset ℤ :=
 theorem discreteDyadicLeftDilate_def (n N : ℕ) (j : ℤ) :
     discreteDyadicLeftDilate n N j =
       Finset.Icc ((j - n) * (2 ^ N : ℤ) + 1) (j * (2 ^ N : ℤ)) := rfl
+
 theorem discreteDyadicRightDilate_def (n N : ℕ) (j : ℤ) :
     discreteDyadicRightDilate n N j =
       Finset.Icc ((j - 1) * (2 ^ N : ℤ) + 1) ((j + n - 1) * (2 ^ N : ℤ)) := rfl
+
 theorem discreteDyadicSymmDilate_def (n N : ℕ) (j : ℤ) :
     discreteDyadicSymmDilate n N j =
       Finset.Icc ((j - n) * (2 ^ N : ℤ) + 1) ((j + n - 1) * (2 ^ N : ℤ)) := rfl
+
 @[simp, grind =] theorem mem_discreteDyadicLeftDilate {n N : ℕ} {j k : ℤ} :
     k ∈ discreteDyadicLeftDilate n N j ↔
       (j - n) * (2 ^ N : ℤ) + 1 ≤ k ∧ k ≤ j * (2 ^ N : ℤ) := by simp [discreteDyadicLeftDilate]
+
 @[simp, grind =] theorem mem_discreteDyadicRightDilate {n N : ℕ} {j k : ℤ} :
     k ∈ discreteDyadicRightDilate n N j ↔
       (j - 1) * (2 ^ N : ℤ) + 1 ≤ k ∧ k ≤ (j + n - 1) * (2 ^ N : ℤ) := by
   simp [discreteDyadicRightDilate]
+
 @[simp, grind =] theorem mem_discreteDyadicSymmDilate {n N : ℕ} {j k : ℤ} :
     k ∈ discreteDyadicSymmDilate n N j ↔
       (j - n) * (2 ^ N : ℤ) + 1 ≤ k ∧ k ≤ (j + n - 1) * (2 ^ N : ℤ) := by
   simp [discreteDyadicSymmDilate]
+
 @[simp] theorem discreteDyadicLeftDilate_one (N : ℕ) (j : ℤ) :
     discreteDyadicLeftDilate 1 N j = discreteDyadicInterval N j := by
   simp [discreteDyadicLeftDilate, discreteDyadicInterval]
+
 @[simp] theorem discreteDyadicRightDilate_one (N : ℕ) (j : ℤ) :
     discreteDyadicRightDilate 1 N j = discreteDyadicInterval N j := by
   simp [discreteDyadicRightDilate, discreteDyadicInterval]
+
 @[simp] theorem discreteDyadicSymmDilate_one (N : ℕ) (j : ℤ) :
     discreteDyadicSymmDilate 1 N j = discreteDyadicInterval N j := by
   simp [discreteDyadicSymmDilate, discreteDyadicInterval]
@@ -425,30 +448,39 @@ def IsDiscreteInterval (J : Finset ℤ) : Prop := ∃ a b : ℤ, a ≤ b ∧ J =
 
 theorem isDiscreteInterval_iff {J : Finset ℤ} :
     IsDiscreteInterval J ↔ ∃ a b : ℤ, a ≤ b ∧ J = Finset.Icc a b := Iff.rfl
+
 theorem IsDiscreteInterval.nonempty {J : Finset ℤ} (hJ : IsDiscreteInterval J) : J.Nonempty := by
   rcases hJ with ⟨a, _, hab, rfl⟩; exact ⟨a, Finset.left_mem_Icc.mpr hab⟩
+
 theorem IsDiscreteInterval.card_pos {J : Finset ℤ} (hJ : IsDiscreteInterval J) : 0 < J.card :=
   Finset.card_pos.mpr hJ.nonempty
+
 theorem isDiscreteInterval_Icc {a b : ℤ} (hab : a ≤ b) : IsDiscreteInterval (Finset.Icc a b) :=
   ⟨a, b, hab, rfl⟩
+
 @[simp] theorem isDiscreteInterval_singleton (a : ℤ) : IsDiscreteInterval ({a} : Finset ℤ) :=
   ⟨a, a, le_rfl, by simp⟩
+
 @[simp] theorem isDiscreteInterval_discreteSymmInterval (m : ℤ) (N : ℕ) :
     IsDiscreteInterval (discreteSymmInterval m N) := ⟨m - N, m + N, by omega, rfl⟩
+
 @[simp] theorem isDiscreteInterval_discreteDyadicInterval (N : ℕ) (j : ℤ) :
     IsDiscreteInterval (discreteDyadicInterval N j) := by
   have h2 : (0 : ℤ) < (2 ^ N : ℤ) := by positivity
   exact ⟨(j - 1) * (2 ^ N : ℤ) + 1, j * (2 ^ N : ℤ), by nlinarith, rfl⟩
+
 theorem isDiscreteInterval_discreteDyadicLeftDilate {n : ℕ} (hn : 1 ≤ n) (N : ℕ) (j : ℤ) :
     IsDiscreteInterval (discreteDyadicLeftDilate n N j) := by
   have h2 : (0 : ℤ) < (2 ^ N : ℤ) := by positivity
   have hn' : (1 : ℤ) ≤ (n : ℤ) := by exact_mod_cast hn
   exact ⟨(j - n) * (2 ^ N : ℤ) + 1, j * (2 ^ N : ℤ), by nlinarith, rfl⟩
+
 theorem isDiscreteInterval_discreteDyadicRightDilate {n : ℕ} (hn : 1 ≤ n) (N : ℕ) (j : ℤ) :
     IsDiscreteInterval (discreteDyadicRightDilate n N j) := by
   have h2 : (0 : ℤ) < (2 ^ N : ℤ) := by positivity
   have hn' : (1 : ℤ) ≤ (n : ℤ) := by exact_mod_cast hn
   exact ⟨(j - 1) * (2 ^ N : ℤ) + 1, (j + n - 1) * (2 ^ N : ℤ), by nlinarith, rfl⟩
+
 theorem isDiscreteInterval_discreteDyadicSymmDilate {n : ℕ} (hn : 1 ≤ n) (N : ℕ) (j : ℤ) :
     IsDiscreteInterval (discreteDyadicSymmDilate n N j) := by
   have h2 : (0 : ℤ) < (2 ^ N : ℤ) := by positivity
@@ -470,12 +502,16 @@ def IsNatDiscreteInterval (J : Finset ℕ) : Prop := ∃ a b : ℕ, a ≤ b ∧ 
 
 theorem isNatDiscreteInterval_iff {J : Finset ℕ} :
     IsNatDiscreteInterval J ↔ ∃ a b : ℕ, a ≤ b ∧ J = Finset.Icc a b := Iff.rfl
+
 theorem IsNatDiscreteInterval.nonempty {J : Finset ℕ} (hJ : IsNatDiscreteInterval J) :
     J.Nonempty := by rcases hJ with ⟨a, _, hab, rfl⟩; exact ⟨a, Finset.left_mem_Icc.mpr hab⟩
+
 theorem IsNatDiscreteInterval.card_pos {J : Finset ℕ} (hJ : IsNatDiscreteInterval J) :
     0 < J.card := Finset.card_pos.mpr hJ.nonempty
+
 theorem isNatDiscreteInterval_Icc {a b : ℕ} (hab : a ≤ b) :
     IsNatDiscreteInterval (Finset.Icc a b) := ⟨a, b, hab, rfl⟩
+
 @[simp] theorem isNatDiscreteInterval_singleton (a : ℕ) :
     IsNatDiscreteInterval ({a} : Finset ℕ) := ⟨a, a, le_rfl, by simp⟩
 
@@ -494,11 +530,15 @@ theorem not_isNatDiscreteInterval_pair : ¬ IsNatDiscreteInterval ({0, 2} : Fins
 def IsDiscreteWeight (ω : ℤ → ℝ) : Prop := ∀ k : ℤ, 0 < ω k
 
 theorem isDiscreteWeight_def {ω : ℤ → ℝ} : IsDiscreteWeight ω ↔ ∀ k : ℤ, 0 < ω k := Iff.rfl
+
 theorem IsDiscreteWeight.pos {ω : ℤ → ℝ} (hω : IsDiscreteWeight ω) (k : ℤ) : 0 < ω k := hω k
+
 theorem IsDiscreteWeight.nonneg {ω : ℤ → ℝ} (hω : IsDiscreteWeight ω) (k : ℤ) : 0 ≤ ω k :=
   (hω k).le
+
 theorem IsDiscreteWeight.ne_zero {ω : ℤ → ℝ} (hω : IsDiscreteWeight ω) (k : ℤ) : ω k ≠ 0 :=
   (hω k).ne'
+
 @[simp] theorem isDiscreteWeight_const_one : IsDiscreteWeight (fun _ : ℤ ↦ (1 : ℝ)) :=
   fun _ ↦ zero_lt_one
 
@@ -510,11 +550,15 @@ theorem not_isDiscreteWeight_zero : ¬ IsDiscreteWeight (fun _ : ℤ ↦ (0 : �
 def IsNatDiscreteWeight (ω : ℕ → ℝ) : Prop := ∀ k : ℕ, 0 < ω k
 
 theorem isNatDiscreteWeight_def {ω : ℕ → ℝ} : IsNatDiscreteWeight ω ↔ ∀ k : ℕ, 0 < ω k := Iff.rfl
+
 theorem IsNatDiscreteWeight.pos {ω : ℕ → ℝ} (hω : IsNatDiscreteWeight ω) (k : ℕ) : 0 < ω k := hω k
+
 theorem IsNatDiscreteWeight.nonneg {ω : ℕ → ℝ} (hω : IsNatDiscreteWeight ω) (k : ℕ) : 0 ≤ ω k :=
   (hω k).le
+
 theorem IsNatDiscreteWeight.ne_zero {ω : ℕ → ℝ} (hω : IsNatDiscreteWeight ω) (k : ℕ) : ω k ≠ 0 :=
   (hω k).ne'
+
 @[simp] theorem isNatDiscreteWeight_const_one : IsNatDiscreteWeight (fun _ : ℕ ↦ (1 : ℝ)) :=
   fun _ ↦ zero_lt_one
 
@@ -527,29 +571,39 @@ def discreteWeightSum (ω : ℤ → ℝ) (J : Finset ℤ) : ℝ := ∑ k ∈ J, 
 
 theorem discreteWeightSum_def (ω : ℤ → ℝ) (J : Finset ℤ) :
     discreteWeightSum ω J = ∑ k ∈ J, ω k := rfl
+
 @[simp] theorem discreteWeightSum_empty (ω : ℤ → ℝ) : discreteWeightSum ω ∅ = 0 := by
   simp [discreteWeightSum]
+
 @[simp] theorem discreteWeightSum_singleton (ω : ℤ → ℝ) (k : ℤ) :
     discreteWeightSum ω {k} = ω k := by simp [discreteWeightSum]
+
 theorem discreteWeightSum_union_of_disjoint (ω : ℤ → ℝ) {J₁ J₂ : Finset ℤ} (h : Disjoint J₁ J₂) :
     discreteWeightSum ω (J₁ ∪ J₂) = discreteWeightSum ω J₁ + discreteWeightSum ω J₂ :=
   Finset.sum_union h
+
 theorem discreteWeightSum_mono {ω : ℤ → ℝ} {J₁ J₂ : Finset ℤ}
     (hω : ∀ k ∈ J₂, 0 ≤ ω k) (hsub : J₁ ⊆ J₂) :
     discreteWeightSum ω J₁ ≤ discreteWeightSum ω J₂ :=
   Finset.sum_le_sum_of_subset_of_nonneg hsub fun k hk _ ↦ hω k hk
+
 theorem discreteWeightSum_nonneg {ω : ℤ → ℝ} {J : Finset ℤ} (hω : ∀ k ∈ J, 0 ≤ ω k) :
     0 ≤ discreteWeightSum ω J := Finset.sum_nonneg hω
+
 theorem discreteWeightSum_pos {ω : ℤ → ℝ} {J : Finset ℤ}
     (hω : ∀ k ∈ J, 0 < ω k) (hJ : J.Nonempty) : 0 < discreteWeightSum ω J := Finset.sum_pos hω hJ
+
 theorem IsDiscreteWeight.discreteWeightSum_nonneg {ω : ℤ → ℝ}
     (hω : IsDiscreteWeight ω) (J : Finset ℤ) : 0 ≤ discreteWeightSum ω J :=
   MeasureTheory.discreteWeightSum_nonneg fun k _ ↦ hω.nonneg k
+
 theorem IsDiscreteWeight.discreteWeightSum_pos {ω : ℤ → ℝ}
     (hω : IsDiscreteWeight ω) {J : Finset ℤ} (hJ : J.Nonempty) : 0 < discreteWeightSum ω J :=
   MeasureTheory.discreteWeightSum_pos (fun k _ ↦ hω.pos k) hJ
+
 @[simp] theorem discreteWeightSum_const_one (J : Finset ℤ) :
     discreteWeightSum (fun _ : ℤ ↦ (1 : ℝ)) J = (J.card : ℝ) := by simp [discreteWeightSum]
+
 theorem discreteWeightSum_smul (c : ℝ) (ω : ℤ → ℝ) (J : Finset ℤ) :
     discreteWeightSum (fun k ↦ c * ω k) J = c * discreteWeightSum ω J := by
   simp [discreteWeightSum, Finset.mul_sum]
@@ -559,32 +613,42 @@ def natDiscreteWeightSum (ω : ℕ → ℝ) (J : Finset ℕ) : ℝ := ∑ k ∈ 
 
 theorem natDiscreteWeightSum_def (ω : ℕ → ℝ) (J : Finset ℕ) :
     natDiscreteWeightSum ω J = ∑ k ∈ J, ω k := rfl
+
 @[simp] theorem natDiscreteWeightSum_empty (ω : ℕ → ℝ) : natDiscreteWeightSum ω ∅ = 0 := by
   simp [natDiscreteWeightSum]
+
 @[simp] theorem natDiscreteWeightSum_singleton (ω : ℕ → ℝ) (k : ℕ) :
     natDiscreteWeightSum ω {k} = ω k := by simp [natDiscreteWeightSum]
+
 theorem natDiscreteWeightSum_union_of_disjoint (ω : ℕ → ℝ) {J₁ J₂ : Finset ℕ}
     (h : Disjoint J₁ J₂) :
     natDiscreteWeightSum ω (J₁ ∪ J₂) = natDiscreteWeightSum ω J₁ + natDiscreteWeightSum ω J₂ :=
   Finset.sum_union h
+
 theorem natDiscreteWeightSum_mono {ω : ℕ → ℝ} {J₁ J₂ : Finset ℕ}
     (hω : ∀ k ∈ J₂, 0 ≤ ω k) (hsub : J₁ ⊆ J₂) :
     natDiscreteWeightSum ω J₁ ≤ natDiscreteWeightSum ω J₂ :=
   Finset.sum_le_sum_of_subset_of_nonneg hsub fun k hk _ ↦ hω k hk
+
 theorem natDiscreteWeightSum_nonneg {ω : ℕ → ℝ} {J : Finset ℕ} (hω : ∀ k ∈ J, 0 ≤ ω k) :
     0 ≤ natDiscreteWeightSum ω J := Finset.sum_nonneg hω
+
 theorem natDiscreteWeightSum_pos {ω : ℕ → ℝ} {J : Finset ℕ}
     (hω : ∀ k ∈ J, 0 < ω k) (hJ : J.Nonempty) : 0 < natDiscreteWeightSum ω J :=
   Finset.sum_pos hω hJ
+
 theorem IsNatDiscreteWeight.natDiscreteWeightSum_nonneg {ω : ℕ → ℝ}
     (hω : IsNatDiscreteWeight ω) (J : Finset ℕ) : 0 ≤ natDiscreteWeightSum ω J :=
   MeasureTheory.natDiscreteWeightSum_nonneg fun k _ ↦ hω.nonneg k
+
 theorem IsNatDiscreteWeight.natDiscreteWeightSum_pos {ω : ℕ → ℝ}
     (hω : IsNatDiscreteWeight ω) {J : Finset ℕ} (hJ : J.Nonempty) :
     0 < natDiscreteWeightSum ω J :=
   MeasureTheory.natDiscreteWeightSum_pos (fun k _ ↦ hω.pos k) hJ
+
 @[simp] theorem natDiscreteWeightSum_const_one (J : Finset ℕ) :
     natDiscreteWeightSum (fun _ : ℕ ↦ (1 : ℝ)) J = (J.card : ℝ) := by simp [natDiscreteWeightSum]
+
 theorem natDiscreteWeightSum_smul (c : ℝ) (ω : ℕ → ℝ) (J : Finset ℕ) :
     natDiscreteWeightSum (fun k ↦ c * ω k) J = c * natDiscreteWeightSum ω J := by
   simp [natDiscreteWeightSum, Finset.mul_sum]

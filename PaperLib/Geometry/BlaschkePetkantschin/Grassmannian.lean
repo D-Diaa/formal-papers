@@ -51,69 +51,86 @@ variable (n : ℕ)
 scoped instance instSecondCountableTopologySpecialOrthogonalGroup :
     SecondCountableTopology (Matrix.specialOrthogonalGroup (Fin n) ℝ) :=
   TopologicalSpace.secondCountableTopology_induced _ (Matrix (Fin n) (Fin n) ℝ) Subtype.val
+
 /-- `Matrix.specialOrthogonalGroup (Fin n) ℝ` carries the subspace Borel `σ`-algebra. -/
 scoped instance instBorelSpaceSpecialOrthogonalGroup :
     BorelSpace (Matrix.specialOrthogonalGroup (Fin n) ℝ) := Subtype.borelSpace _
+
 /-- Multiplication on `Matrix.specialOrthogonalGroup (Fin n) ℝ` is jointly Borel measurable. -/
 scoped instance instMeasurableMul₂SpecialOrthogonalGroup :
     MeasurableMul₂ (Matrix.specialOrthogonalGroup (Fin n) ℝ) := ContinuousMul.measurableMul₂
+
 /-- Inversion on `Matrix.specialOrthogonalGroup (Fin n) ℝ` is Borel measurable. -/
 scoped instance instMeasurableInvSpecialOrthogonalGroup :
     MeasurableInv (Matrix.specialOrthogonalGroup (Fin n) ℝ) := ⟨continuous_inv.measurable⟩
+
 /-- Normalized Haar probability measure on `Matrix.specialOrthogonalGroup (Fin n) ℝ`. -/
 @[expose] def specialOrthogonalHaarProbMeasure :
     Measure (Matrix.specialOrthogonalGroup (Fin n) ℝ) :=
   Measure.haarMeasure
     (⊤ : TopologicalSpace.PositiveCompacts (Matrix.specialOrthogonalGroup (Fin n) ℝ))
+
 /-- Definitional unfolding of `MeasureTheory.specialOrthogonalHaarProbMeasure`. -/
 theorem specialOrthogonalHaarProbMeasure_def :
     specialOrthogonalHaarProbMeasure n = Measure.haarMeasure
       (⊤ : TopologicalSpace.PositiveCompacts (Matrix.specialOrthogonalGroup (Fin n) ℝ)) := rfl
+
 /-- `specialOrthogonalHaarProbMeasure n` is a Haar measure on $\mathrm{SO}(n)$. -/
 instance instIsHaarMeasureSpecialOrthogonalHaarProbMeasure :
     (specialOrthogonalHaarProbMeasure n).IsHaarMeasure := by
   rw [specialOrthogonalHaarProbMeasure_def]; infer_instance
+
 /-- `specialOrthogonalHaarProbMeasure n` is a probability measure on $\mathrm{SO}(n)$. -/
 instance instIsProbabilityMeasureSpecialOrthogonalHaarProbMeasure :
     IsProbabilityMeasure (specialOrthogonalHaarProbMeasure n) where
   measure_univ := by
     rw [specialOrthogonalHaarProbMeasure_def, ← TopologicalSpace.PositiveCompacts.coe_top
       (α := Matrix.specialOrthogonalGroup (Fin n) ℝ)]; exact Measure.haarMeasure_self
+
 /-- `specialOrthogonalHaarProbMeasure n` is left-invariant on $\mathrm{SO}(n)$. -/
 instance instIsMulLeftInvariantSpecialOrthogonalHaarProbMeasure :
     (specialOrthogonalHaarProbMeasure n).IsMulLeftInvariant := inferInstance
+
 /-- `specialOrthogonalHaarProbMeasure n` is right-invariant on $\mathrm{SO}(n)$. -/
 instance instIsMulRightInvariantSpecialOrthogonalHaarProbMeasure :
     (specialOrthogonalHaarProbMeasure n).IsMulRightInvariant :=
   Measure.isMulRightInvariant_of_isHaarMeasure_of_isFiniteMeasure _
+
 /-- `specialOrthogonalHaarProbMeasure n` is inversion-invariant on $\mathrm{SO}(n)$. -/
 instance instIsInvInvariantSpecialOrthogonalHaarProbMeasure :
     (specialOrthogonalHaarProbMeasure n).IsInvInvariant :=
   Measure.isInvInvariant_of_isHaarMeasure_of_isFiniteMeasure _
+
 /-- Any left-invariant probability measure on $\mathrm{SO}(n)$ equals
 `specialOrthogonalHaarProbMeasure n`. -/
 theorem eq_specialOrthogonalHaarProbMeasure_of_isMulLeftInvariant
     (ν : Measure (Matrix.specialOrthogonalGroup (Fin n) ℝ))
     [ν.IsMulLeftInvariant] [IsProbabilityMeasure ν] : ν = specialOrthogonalHaarProbMeasure n :=
   Measure.isMulLeftInvariant_eq_of_measure_univ_eq ν (specialOrthogonalHaarProbMeasure n) (by simp)
+
 /-- Subgroup inclusion homomorphism $\mathrm{SO}(n) \to \mathrm{O}(n)$. -/
 @[expose] def specialOrthogonalToOrthogonal :
     Matrix.specialOrthogonalGroup (Fin n) ℝ →* Matrix.orthogonalGroup (Fin n) ℝ :=
   ⟨⟨fun g ↦ ⟨g.1, g.2.1⟩, rfl⟩, fun _ _ ↦ rfl⟩
+
 /-- Definitional unfolding of `MeasureTheory.specialOrthogonalToOrthogonal`. -/
 theorem specialOrthogonalToOrthogonal_def (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     specialOrthogonalToOrthogonal n g = ⟨g.1, g.2.1⟩ := rfl
+
 @[simp, grind =] theorem coe_specialOrthogonalToOrthogonal
     (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     ((specialOrthogonalToOrthogonal n g : Matrix.orthogonalGroup (Fin n) ℝ) :
       Matrix (Fin n) (Fin n) ℝ) = g := rfl
+
 /-- `specialOrthogonalToOrthogonal n` is injective. -/
 theorem specialOrthogonalToOrthogonal_injective :
     Function.Injective (specialOrthogonalToOrthogonal n) := fun _ _ h ↦
   Subtype.ext (congrArg (Subtype.val : Matrix.orthogonalGroup (Fin n) ℝ → _) h)
+
 /-- `specialOrthogonalToOrthogonal n` is continuous. -/
 @[continuity, fun_prop] theorem continuous_specialOrthogonalToOrthogonal :
     Continuous (specialOrthogonalToOrthogonal n) := continuous_induced_rng.2 continuous_subtype_val
+
 /-- `specialOrthogonalToOrthogonal n` is Borel measurable. -/
 @[fun_prop] theorem measurable_specialOrthogonalToOrthogonal :
     Measurable (specialOrthogonalToOrthogonal n) :=
@@ -129,15 +146,18 @@ associated with `g ∈ Matrix.specialOrthogonalGroup (Fin n) ℝ`. -/
     Matrix.specialOrthogonalGroup (Fin n) ℝ →*
       (EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) :=
   orthToLinearIsometryEquiv.comp (specialOrthogonalToOrthogonal n)
+
 /-- Definitional unfolding of `MeasureTheory.specialOrthogonalToLinearIsometryEquiv`. -/
 theorem specialOrthogonalToLinearIsometryEquiv_def (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     specialOrthogonalToLinearIsometryEquiv g =
       orthToLinearIsometryEquiv (specialOrthogonalToOrthogonal n g) := rfl
+
 @[simp, grind =] theorem specialOrthogonalToLinearIsometryEquiv_apply
     (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     specialOrthogonalToLinearIsometryEquiv g x =
       WithLp.toLp 2 ((g : Matrix (Fin n) (Fin n) ℝ) *ᵥ x.ofLp) :=
   orthToLinearIsometryEquiv_apply (specialOrthogonalToOrthogonal n g) x
+
 /-- Continuity of `g ↦ (specialOrthogonalToLinearIsometryEquiv g).toContinuousLinearMap`. -/
 @[continuity, fun_prop] theorem continuous_specialOrthogonalToLinearIsometryEquiv (n : ℕ) :
     Continuous fun g : Matrix.specialOrthogonalGroup (Fin n) ℝ ↦
@@ -176,10 +196,13 @@ theorem toSubmodule_injective (n q : ℕ) :
 instance instSetLike (n q : ℕ) : SetLike (Grassmannian n q) (EuclideanSpace ℝ (Fin n)) where
   coe L := (L.toSubmodule : Set (EuclideanSpace ℝ (Fin n)))
   coe_injective := fun _ _ h ↦ Grassmannian.ext (SetLike.coe_injective h)
+
 @[simp, grind =] theorem mem_toSubmodule (L : Grassmannian n q) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ L.toSubmodule ↔ x ∈ L := Iff.rfl
+
 @[simp, grind =] theorem coe_toSubmodule (L : Grassmannian n q) :
     (L.toSubmodule : Set (EuclideanSpace ℝ (Fin n))) = (L : Set (EuclideanSpace ℝ (Fin n))) := rfl
+
 @[simp] theorem finrank_toSubmodule (L : Grassmannian n q) : Module.finrank ℝ L.toSubmodule = q :=
   L.finrank_eq
 
@@ -190,19 +213,23 @@ theorem le_dim (L : Grassmannian n q) : q ≤ n := by
 /-- Standard coordinate $q$-plane in `Grassmannian n q`. -/
 @[expose] def stdCoord (n q : ℕ) (hq : q ≤ n) : Grassmannian n q :=
   ⟨MeasureTheory.stdCoordSubspace n q hq, MeasureTheory.finrank_stdCoordSubspace n q hq⟩
+
 /-- Definitional unfolding of `Grassmannian.stdCoord`. -/
 theorem stdCoord_def (n q : ℕ) (hq : q ≤ n) : stdCoord n q hq =
     ⟨MeasureTheory.stdCoordSubspace n q hq, MeasureTheory.finrank_stdCoordSubspace n q hq⟩ := rfl
+
 @[simp, grind =] theorem toSubmodule_stdCoord (n q : ℕ) (hq : q ≤ n) :
     (stdCoord n q hq).toSubmodule = MeasureTheory.stdCoordSubspace n q hq := rfl
 
 /-- `Grassmannian n q` is nonempty if and only if `q ≤ n`. -/
 @[simp] theorem nonempty_iff : Nonempty (Grassmannian n q) ↔ q ≤ n :=
   ⟨fun ⟨L⟩ ↦ L.le_dim, fun hq ↦ ⟨stdCoord n q hq⟩⟩
+
 /-- Rank-zero Grassmannian `Grassmannian n 0` is a subsingleton (`{⊥}`). -/
 theorem subsingleton_zero (n : ℕ) : Subsingleton (Grassmannian n 0) :=
   ⟨fun L₁ L₂ ↦ Grassmannian.ext <|
     (Submodule.finrank_eq_zero.mp L₁.2).trans (Submodule.finrank_eq_zero.mp L₂.2).symm⟩
+
 /-- Top-rank Grassmannian `Grassmannian n n` is a subsingleton (`{⊤}`). -/
 theorem subsingleton_self (n : ℕ) : Subsingleton (Grassmannian n n) :=
   ⟨fun L₁ L₂ ↦ Grassmannian.ext <|
@@ -219,27 +246,34 @@ variable {n q : ℕ}
 /-- Orthogonal projection continuous linear operator onto `L.toSubmodule`. -/
 @[expose] def starProjection (L : Grassmannian n q) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) := L.toSubmodule.starProjection
+
 /-- Definitional unfolding of `Grassmannian.starProjection`. -/
 theorem starProjection_def (L : Grassmannian n q) :
     L.starProjection = L.toSubmodule.starProjection := rfl
+
 @[simp] theorem range_starProjection (L : Grassmannian n q) :
     LinearMap.range L.starProjection.toLinearMap = L.toSubmodule :=
   Submodule.range_starProjection L.toSubmodule
+
 /-- `L.starProjection` lies in `projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q`. -/
 theorem starProjection_mem_projectionGrassmannian (L : Grassmannian n q) :
     L.starProjection ∈ MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q :=
   MeasureTheory.starProjection_mem_projectionGrassmannian_iff.mpr L.finrank_eq
+
 /-- Bundled orthogonal projection of `L` in
 `MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q`. -/
 @[expose] def toProjectionGrassmannian (L : Grassmannian n q) :
     MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q :=
   ⟨L.starProjection, L.starProjection_mem_projectionGrassmannian⟩
+
 /-- Definitional unfolding of `Grassmannian.toProjectionGrassmannian`. -/
 theorem toProjectionGrassmannian_def (L : Grassmannian n q) : L.toProjectionGrassmannian =
     ⟨L.starProjection, L.starProjection_mem_projectionGrassmannian⟩ := rfl
+
 @[simp, grind =] theorem coe_toProjectionGrassmannian (L : Grassmannian n q) :
     (L.toProjectionGrassmannian :
       EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) = L.starProjection := rfl
+
 @[simp] theorem toProjectionGrassmannian_stdCoord (n q : ℕ) (hq : q ≤ n) :
     (stdCoord n q hq).toProjectionGrassmannian = MeasureTheory.stdCoordProj n q hq :=
   Subtype.ext (MeasureTheory.coe_stdCoordProj n q hq).symm
@@ -257,30 +291,37 @@ variable (n q : ℕ)
   left_inv L := Grassmannian.ext (Submodule.range_starProjection L.toSubmodule)
   right_inv P := Subtype.ext
     (MeasureTheory.starProjection_range_eq_self_of_mem_projectionGrassmannian P.2)
+
 @[simp, grind =] theorem equivProjectionGrassmannian_apply (L : Grassmannian n q) :
     equivProjectionGrassmannian n q L = L.toProjectionGrassmannian := rfl
+
 @[simp, grind =] theorem toSubmodule_equivProjectionGrassmannian_symm_apply
     (P : MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q) :
     ((equivProjectionGrassmannian n q).symm P).toSubmodule = LinearMap.range P.1.toLinearMap := rfl
+
 /-- Operator-norm metric space structure on `Grassmannian n q`, induced via
 `toProjectionGrassmannian`. -/
 instance instMetricSpace : MetricSpace (Grassmannian n q) :=
   MetricSpace.induced toProjectionGrassmannian (equivProjectionGrassmannian n q).injective
     inferInstance
+
 /-- Distance in `Grassmannian n q` is the operator-norm distance between orthogonal projections. -/
 theorem dist_eq {n q : ℕ} (L₁ L₂ : Grassmannian n q) :
     dist L₁ L₂ = ‖L₁.starProjection - L₂.starProjection‖ :=
   dist_eq_norm L₁.starProjection L₂.starProjection
+
 /-- `toProjectionGrassmannian` is continuous. -/
 @[continuity, fun_prop] theorem continuous_toProjectionGrassmannian :
     Continuous (toProjectionGrassmannian :
       Grassmannian n q → MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q) :=
   continuous_induced_dom
+
 /-- `starProjection` is continuous into bounded operators. -/
 @[continuity, fun_prop] theorem continuous_starProjection :
     Continuous (starProjection :
       Grassmannian n q → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :=
   continuous_subtype_val.comp (continuous_toProjectionGrassmannian n q)
+
 /-- Homeomorphism `Grassmannian n q ≃ₜ projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q`. -/
 @[expose] def homeomorphProjectionGrassmannian :
     Grassmannian n q ≃ₜ MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q where
@@ -288,37 +329,47 @@ theorem dist_eq {n q : ℕ} (L₁ L₂ : Grassmannian n q) :
   continuous_toFun := continuous_induced_dom
   continuous_invFun := continuous_induced_rng.2 <|
     continuous_id.congr fun P ↦ ((equivProjectionGrassmannian n q).apply_symm_apply P).symm
+
 @[simp, grind =] theorem coe_homeomorphProjectionGrassmannian :
     ⇑(homeomorphProjectionGrassmannian n q) = toProjectionGrassmannian := rfl
+
 /-- `Grassmannian n q` is compact. -/
 instance instCompactSpace : CompactSpace (Grassmannian n q) :=
   have := isCompact_iff_compactSpace.mp
     (MeasureTheory.isCompact_projectionGrassmannian (E := EuclideanSpace ℝ (Fin n)) (k := q))
   (homeomorphProjectionGrassmannian n q).symm.compactSpace
+
 /-- `Grassmannian n q` is second-countable. -/
 instance instSecondCountableTopology : SecondCountableTopology (Grassmannian n q) :=
   (homeomorphProjectionGrassmannian n q).secondCountableTopology
+
 /-- Canonical Borel measurable space on `Grassmannian n q`. -/
 instance instMeasurableSpace : MeasurableSpace (Grassmannian n q) := borel (Grassmannian n q)
+
 /-- `Grassmannian n q` is a `BorelSpace`. -/
 instance instBorelSpace : BorelSpace (Grassmannian n q) := ⟨rfl⟩
+
 /-- Borel measurable equivalence between `Grassmannian n q` and
 `MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q`. -/
 @[expose] def measurableEquivProjectionGrassmannian :
     Grassmannian n q ≃ᵐ MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q :=
   (homeomorphProjectionGrassmannian n q).toMeasurableEquiv
+
 @[simp, grind =] theorem coe_measurableEquivProjectionGrassmannian :
     ⇑(measurableEquivProjectionGrassmannian n q) = toProjectionGrassmannian := rfl
+
 /-- `toProjectionGrassmannian` is Borel measurable. -/
 @[fun_prop] theorem measurable_toProjectionGrassmannian :
     Measurable (toProjectionGrassmannian :
       Grassmannian n q → MeasureTheory.projectionGrassmannian (EuclideanSpace ℝ (Fin n)) q) :=
   (continuous_toProjectionGrassmannian n q).measurable
+
 /-- `starProjection` is Borel measurable. -/
 @[fun_prop] theorem measurable_starProjection :
     Measurable (starProjection :
       Grassmannian n q → EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :=
   (continuous_starProjection n q).measurable
+
 /-- Planar lines `Grassmannian 2 1` form a nontrivial Grassmannian. -/
 instance instNontrivialTwoOne : Nontrivial (Grassmannian 2 1) :=
   have := MeasureTheory.nontrivial_projectionGrassmannian_fin_two_one
@@ -331,6 +382,7 @@ section Actions
 private lemma starProjection_apply_mem {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (W : Submodule ℝ E) (x : E) : W.starProjection x ∈ W :=
   (Submodule.range_starProjection W).le (LinearMap.mem_range_self W.starProjection.toLinearMap x)
+
 private lemma starProjection_map_linearIsometry {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -346,6 +398,7 @@ private lemma starProjection_map_linearIsometry {E F : Type*}
       ⟪W.starProjection (Φ.adjoint x), w⟫_ℝ from φ.inner_map_map _ _,
     ← inner_sub_left, real_inner_comm]
   exact (Submodule.mem_orthogonal W _).mp (Submodule.sub_starProjection_mem_orthogonal _) w hw
+
 private lemma starProjection_map_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -357,6 +410,7 @@ private lemma starProjection_map_linearIsometryEquiv {E F : Type*}
     rw [ContinuousLinearMap.adjoint_inner_left]; change ⟪x, U y⟫_ℝ = ⟪U.symm x, y⟫_ℝ
     rw [real_inner_comm, U.inner_map_eq_flip, real_inner_comm]
   rwa [hadj] at h
+
 private lemma map_orthogonal_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (U : E ≃ₗᵢ[ℝ] F) (W : Submodule ℝ E) : (W.map U.toLinearMap)ᗮ = Wᗮ.map U.toLinearMap := by
@@ -364,6 +418,7 @@ private lemma map_orthogonal_linearIsometryEquiv {E F : Type*}
   refine ⟨fun hy ↦ ⟨U.symm y, fun w hw ↦ ?_, U.apply_symm_apply y⟩, ?_⟩
   · rw [← U.inner_map_map w (U.symm y), U.apply_symm_apply]; exact hy (U w) ⟨w, hw, rfl⟩
   · rintro ⟨x, hx, rfl⟩ _ ⟨w, hw, rfl⟩; change ⟪U w, U x⟫_ℝ = 0; rw [U.inner_map_map]; exact hx w hw
+
 private lemma finrank_orthogonal_eq {n : ℕ} (W : Submodule ℝ (EuclideanSpace ℝ (Fin n))) :
     Module.finrank ℝ Wᗮ = n - Module.finrank ℝ W := by
   have h := Submodule.finrank_add_finrank_orthogonal W; rw [finrank_euclideanSpace_fin] at h; omega
@@ -386,11 +441,14 @@ $L \mapsto L^\perp$. -/
   continuous_invFun := continuous_induced_rng.2 <| continuous_induced_rng.2 <|
     (continuous_const.sub (continuous_starProjection n (n - q))).congr fun L ↦
       ContinuousLinearMap.starProjection_orthCompl L.toSubmodule
+
 @[simp, grind =] theorem toSubmodule_orthComplEquiv (hq : q ≤ n) (L : Grassmannian n q) :
     (orthComplEquiv hq L).toSubmodule = L.toSubmoduleᗮ := rfl
+
 @[simp] theorem starProjection_orthComplEquiv (hq : q ≤ n) (L : Grassmannian n q) :
     (orthComplEquiv hq L).starProjection = L.starProjection.orthCompl :=
   (ContinuousLinearMap.starProjection_orthCompl L.toSubmodule).symm
+
 theorem toProjectionGrassmannian_orthComplEquiv (hq : q ≤ n) (L : Grassmannian n q) :
     (orthComplEquiv hq L).toProjectionGrassmannian =
       MeasureTheory.orthComplProjEquiv n q hq L.toProjectionGrassmannian :=
@@ -411,9 +469,11 @@ def mapLinearIsometryEquiv (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] Euclid
   continuous_invFun := continuous_induced_rng.2 <| continuous_induced_rng.2 <|
     (continuous_const.mul ((continuous_starProjection n q).mul continuous_const)).congr fun L ↦
       (starProjection_map_linearIsometryEquiv U.symm L.toSubmodule).symm
+
 @[simp, grind =] theorem toSubmodule_mapLinearIsometryEquiv
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) (L : Grassmannian n q) :
     (mapLinearIsometryEquiv U L).toSubmodule = L.toSubmodule.map U.toLinearMap := rfl.symm
+
 @[simp, grind =] theorem mapLinearIsometryEquiv_symm
     (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n)) :
     (mapLinearIsometryEquiv (q := q) U).symm = mapLinearIsometryEquiv U.symm := rfl.symm
@@ -421,30 +481,38 @@ def mapLinearIsometryEquiv (U : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] Euclid
 /-- Canonical action of `Q ∈ Matrix.orthogonalGroup (Fin n) ℝ` on `Grassmannian n q`. -/
 @[expose] def orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ) (L : Grassmannian n q) :
     Grassmannian n q := mapLinearIsometryEquiv (MeasureTheory.orthToLinearIsometryEquiv Q) L
+
 /-- Definitional unfolding of `Grassmannian.orthAct`. -/
 theorem orthAct_def (Q : Matrix.orthogonalGroup (Fin n) ℝ) (L : Grassmannian n q) :
     orthAct Q L = mapLinearIsometryEquiv (MeasureTheory.orthToLinearIsometryEquiv Q) L := rfl
+
 @[simp, grind =] theorem toSubmodule_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : (orthAct Q L).toSubmodule =
       L.toSubmodule.map (MeasureTheory.orthToLinearIsometryEquiv Q).toLinearMap := rfl.symm
+
 @[simp, grind =] theorem toProjectionGrassmannian_orthAct (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : (orthAct Q L).toProjectionGrassmannian =
       MeasureTheory.orthConjProj Q L.toProjectionGrassmannian :=
   Subtype.ext (starProjection_map_linearIsometryEquiv _ L.toSubmodule)
+
 @[simp, grind =] theorem orthAct_one (L : Grassmannian n q) :
     orthAct (1 : Matrix.orthogonalGroup (Fin n) ℝ) L = L :=
   (equivProjectionGrassmannian n q).injective (by simp)
+
 @[simp, grind =] theorem orthAct_mul (Q₁ Q₂ : Matrix.orthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : orthAct (Q₁ * Q₂) L = orthAct Q₁ (orthAct Q₂ L) :=
   (equivProjectionGrassmannian n q).injective (by simp)
+
 /-- `MulAction` of `Matrix.orthogonalGroup (Fin n) ℝ` on `Grassmannian n q`. -/
 instance instMulActionOrthogonalGroup (n q : ℕ) :
     MulAction (Matrix.orthogonalGroup (Fin n) ℝ) (Grassmannian n q) :=
   { smul := orthAct, one_smul := orthAct_one, mul_smul := orthAct_mul }
+
 /-- $\mathrm{O}(n)$-equivariance of `orthComplEquiv`. -/
 theorem orthComplEquiv_orthAct (hq : q ≤ n) (Q : Matrix.orthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : orthComplEquiv hq (orthAct Q L) = orthAct Q (orthComplEquiv hq L) :=
   Grassmannian.ext (map_orthogonal_linearIsometryEquiv _ L.toSubmodule)
+
 /-- Joint continuity of `(Q, L) ↦ orthAct Q L`. -/
 @[continuity, fun_prop] theorem continuous_orthAct (n q : ℕ) :
     Continuous fun p : Matrix.orthogonalGroup (Fin n) ℝ × Grassmannian n q ↦ orthAct p.1 p.2 :=
@@ -452,13 +520,16 @@ theorem orthComplEquiv_orthAct (hq : q ≤ n) (Q : Matrix.orthogonalGroup (Fin n
     ((MeasureTheory.continuous_orthConjProj n q).comp
       (continuous_fst.prodMk ((continuous_toProjectionGrassmannian n q).comp continuous_snd))).congr
       fun p ↦ (toProjectionGrassmannian_orthAct p.1 p.2).symm
+
 /-- Joint Borel measurability of `(Q, L) ↦ orthAct Q L`. -/
 @[fun_prop] theorem measurable_orthAct (n q : ℕ) :
     Measurable fun p : Matrix.orthogonalGroup (Fin n) ℝ × Grassmannian n q ↦ orthAct p.1 p.2 :=
   (continuous_orthAct n q).measurable
+
 private lemma measurable_orthAct_right (Q : Matrix.orthogonalGroup (Fin n) ℝ) :
     Measurable (orthAct Q : Grassmannian n q → Grassmannian n q) :=
   ((continuous_orthAct n q).comp (continuous_const.prodMk continuous_id)).measurable
+
 private lemma measurable_orthAct_left (L : Grassmannian n q) :
     Measurable fun Q : Matrix.orthogonalGroup (Fin n) ℝ ↦ orthAct Q L :=
   ((continuous_orthAct n q).comp (continuous_id.prodMk continuous_const)).measurable
@@ -474,33 +545,41 @@ theorem exists_orthAct_eq (L₁ L₂ : Grassmannian n q) :
 `Grassmannian n q`. -/
 @[expose] def rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (L : Grassmannian n q) :
     Grassmannian n q := orthAct (MeasureTheory.specialOrthogonalToOrthogonal n g) L
+
 /-- Definitional unfolding of `Grassmannian.rotAct`. -/
 theorem rotAct_def (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) (L : Grassmannian n q) :
     rotAct g L = orthAct (MeasureTheory.specialOrthogonalToOrthogonal n g) L := rfl
+
 @[simp, grind =] theorem toSubmodule_rotAct (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : (rotAct g L).toSubmodule =
       L.toSubmodule.map (MeasureTheory.specialOrthogonalToLinearIsometryEquiv g).toLinearMap :=
   rfl.symm
+
 @[simp, grind =] theorem rotAct_one (L : Grassmannian n q) :
     rotAct (1 : Matrix.specialOrthogonalGroup (Fin n) ℝ) L = L := by
   rw [rotAct_def, map_one, orthAct_one]
+
 @[simp, grind =] theorem rotAct_mul (g₁ g₂ : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : rotAct (g₁ * g₂) L = rotAct g₁ (rotAct g₂ L) := by
   rw [rotAct_def, map_mul, orthAct_mul]; rfl
+
 /-- `MulAction` of `Matrix.specialOrthogonalGroup (Fin n) ℝ` on `Grassmannian n q`. -/
 instance instMulActionSpecialOrthogonalGroup (n q : ℕ) :
     MulAction (Matrix.specialOrthogonalGroup (Fin n) ℝ) (Grassmannian n q) :=
   { smul := rotAct, one_smul := rotAct_one, mul_smul := rotAct_mul }
+
 /-- $\mathrm{SO}(n)$-equivariance of `orthComplEquiv`. -/
 theorem orthComplEquiv_rotAct (hq : q ≤ n) (g : Matrix.specialOrthogonalGroup (Fin n) ℝ)
     (L : Grassmannian n q) : orthComplEquiv hq (rotAct g L) = rotAct g (orthComplEquiv hq L) :=
   orthComplEquiv_orthAct hq _ L
+
 /-- Joint continuity of `(g, L) ↦ rotAct g L`. -/
 @[continuity, fun_prop] theorem continuous_rotAct (n q : ℕ) :
     Continuous fun p : Matrix.specialOrthogonalGroup (Fin n) ℝ × Grassmannian n q ↦
       rotAct p.1 p.2 := (continuous_orthAct n q).comp
     (((MeasureTheory.continuous_specialOrthogonalToOrthogonal n).comp continuous_fst).prodMk
       continuous_snd)
+
 /-- Joint Borel measurability of `(g, L) ↦ rotAct g L`. -/
 @[fun_prop] theorem measurable_rotAct (n q : ℕ) :
     Measurable fun p : Matrix.specialOrthogonalGroup (Fin n) ℝ × Grassmannian n q ↦
@@ -569,10 +648,12 @@ variable {n q : ℕ}
 /-- Canonical $\mathrm{O}(n)$-invariant Haar probability measure on `Grassmannian n q`. -/
 @[expose] def probMeasure (n q : ℕ) (hq : q ≤ n) : Measure (Grassmannian n q) :=
   (MeasureTheory.grassmannianMeasure n q hq).map (measurableEquivProjectionGrassmannian n q).symm
+
 /-- Definitional unfolding of `Grassmannian.probMeasure`. -/
 theorem probMeasure_def (n q : ℕ) (hq : q ≤ n) : probMeasure n q hq =
     (MeasureTheory.grassmannianMeasure n q hq).map
       (measurableEquivProjectionGrassmannian n q).symm := rfl
+
 /-- `probMeasure n q hq` is a probability measure. -/
 instance instIsProbabilityMeasureProbMeasure (n q : ℕ) (hq : q ≤ n) :
     IsProbabilityMeasure (probMeasure n q hq) :=
@@ -612,10 +693,12 @@ theorem measurePreserving_orthAct (hq : q ≤ n) (Q : Matrix.orthogonalGroup (Fi
         funext fun R ↦ (orthAct_mul Q R L₀).symm,
       ← Measure.map_map (measurable_orthAct_left L₀) (measurable_const_mul Q),
       MeasureTheory.map_mul_left_eq_self]
+
 /-- `rotAct g` preserves `probMeasure n q hq` for every `g ∈ SO(n)`. -/
 theorem measurePreserving_rotAct (hq : q ≤ n) (g : Matrix.specialOrthogonalGroup (Fin n) ℝ) :
     MeasurePreserving (rotAct g) (probMeasure n q hq) (probMeasure n q hq) :=
   measurePreserving_orthAct hq (MeasureTheory.specialOrthogonalToOrthogonal n g)
+
 /-- Every linear isometry equivalence `U` of `EuclideanSpace ℝ (Fin n)` preserves
 `probMeasure n q hq`. -/
 theorem measurePreserving_mapLinearIsometryEquiv (hq : q ≤ n)

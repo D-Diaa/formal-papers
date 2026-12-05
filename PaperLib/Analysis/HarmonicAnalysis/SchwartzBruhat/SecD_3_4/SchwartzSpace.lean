@@ -249,22 +249,33 @@ instance instSMulReal : SMul ℝ (SchwartzFun M) :=
   ⟨fun r ϕ ↦ (r : ℂ) • ϕ⟩
 
 @[simp] theorem zero_apply (g : G) : (0 : SchwartzFun M) g = 0 := rfl
+
 @[simp] theorem add_apply (ϕ₁ ϕ₂ : SchwartzFun M) (g : G) : (ϕ₁ + ϕ₂) g = ϕ₁ g + ϕ₂ g := rfl
+
 @[simp] theorem neg_apply (ϕ : SchwartzFun M) (g : G) : (-ϕ) g = -ϕ g := rfl
+
 @[simp] theorem sub_apply (ϕ₁ ϕ₂ : SchwartzFun M) (g : G) : (ϕ₁ - ϕ₂) g = ϕ₁ g - ϕ₂ g := rfl
+
 @[simp] theorem smul_apply (z : ℂ) (ϕ : SchwartzFun M) (g : G) : (z • ϕ) g = z * ϕ g := rfl
+
 @[simp] theorem real_smul_apply (r : ℝ) (ϕ : SchwartzFun M) (g : G) :
     (r • ϕ) g = (r : ℂ) * ϕ g := rfl
 
 @[simp] theorem toSmoothFun_apply (ϕ : SchwartzFun M) (g : G) : ϕ.toSmoothFun g = ϕ g := rfl
+
 @[simp] theorem toSmoothFun_zero : (0 : SchwartzFun M).toSmoothFun = 0 := rfl
+
 @[simp] theorem toSmoothFun_add (ϕ₁ ϕ₂ : SchwartzFun M) :
     (ϕ₁ + ϕ₂).toSmoothFun = ϕ₁.toSmoothFun + ϕ₂.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_neg (ϕ : SchwartzFun M) : (-ϕ).toSmoothFun = -ϕ.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_sub (ϕ₁ ϕ₂ : SchwartzFun M) :
     (ϕ₁ - ϕ₂).toSmoothFun = ϕ₁.toSmoothFun - ϕ₂.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_smul (z : ℂ) (ϕ : SchwartzFun M) :
     (z • ϕ).toSmoothFun = z • ϕ.toSmoothFun := rfl
+
 @[simp] theorem toSmoothFun_real_smul (r : ℝ) (ϕ : SchwartzFun M) :
     (r • ϕ).toSmoothFun = (r : ℂ) • ϕ.toSmoothFun := rfl
 

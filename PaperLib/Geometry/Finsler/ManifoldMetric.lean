@@ -71,65 +71,83 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
 /-- A functional `f : TangentSpace (𝓡 n) x → ℝ` is a *Minkowski norm* on `T_x M`. -/
 def IsTangentMinkowskiNorm {x : M} (f : TangentSpace (𝓡 n) x → ℝ) : Prop :=
   IsMinkowskiNorm (f ∘ (tangentSpaceCastModel (𝓡 n) x).symm)
+
 theorem isTangentMinkowskiNorm_def {x : M} (f : TangentSpace (𝓡 n) x → ℝ) :
     IsTangentMinkowskiNorm f =
       IsMinkowskiNorm (f ∘ (tangentSpaceCastModel (𝓡 n) x).symm) := by rfl
+
 @[simp, grind =] theorem isTangentMinkowskiNorm_iff {x : M} {f : TangentSpace (𝓡 n) x → ℝ} :
     IsTangentMinkowskiNorm f ↔
       IsMinkowskiNorm (f ∘ (tangentSpaceCastModel (𝓡 n) x).symm) := by rfl
+
 /-- A tangent Minkowski norm is everywhere nonnegative. -/
 theorem IsTangentMinkowskiNorm.nonneg {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) (y : TangentSpace (𝓡 n) x) : 0 ≤ f y := by
   exact hf.1 (tangentSpaceCastModel (𝓡 n) x y)
+
 /-- A tangent Minkowski norm vanishes at `0`. -/
 theorem IsTangentMinkowskiNorm.map_zero {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) : f 0 = 0 := by simpa using IsMinkowskiNorm.map_zero hf
+
 /-- A tangent Minkowski norm is strictly positive on nonzero tangent vectors. -/
 theorem IsTangentMinkowskiNorm.pos_of_ne_zero {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) {y : TangentSpace (𝓡 n) x} (hy : y ≠ 0) : 0 < f y := by
   exact IsMinkowskiNorm.pos_of_ne_zero hf fun h0 ↦
     hy ((tangentSpaceCastModel (𝓡 n) x).map_eq_zero_iff.mp h0)
+
 /-- A tangent Minkowski norm vanishes if and only if the tangent vector is zero. -/
 theorem IsTangentMinkowskiNorm.eq_zero_iff {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) {y : TangentSpace (𝓡 n) x} : f y = 0 ↔ y = 0 :=
   ⟨fun h0 ↦ by_contra fun hy ↦ (hf.pos_of_ne_zero hy).ne' h0, fun h ↦ h ▸ hf.map_zero⟩
+
 /-- Positive `1`-homogeneity of a tangent Minkowski norm for `0 < t`. -/
 theorem IsTangentMinkowskiNorm.smul_pos {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) {t : ℝ} (ht : 0 < t) (y : TangentSpace (𝓡 n) x) :
     f (t • y) = t * f y := by
   simpa using IsMinkowskiNorm.smul_pos hf ht (tangentSpaceCastModel (𝓡 n) x y)
+
 /-- Nonnegative `1`-homogeneity of a tangent Minkowski norm for `0 ≤ t`. -/
 theorem IsTangentMinkowskiNorm.smul_nonneg {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) {t : ℝ} (ht : 0 ≤ t) (y : TangentSpace (𝓡 n) x) :
     f (t • y) = t * f y := by
   simpa using IsMinkowskiNorm.smul_nonneg hf ht (tangentSpaceCastModel (𝓡 n) x y)
+
 /-- Subadditivity of a tangent Minkowski norm. -/
 theorem IsTangentMinkowskiNorm.add_le {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) (u v : TangentSpace (𝓡 n) x) : f (u + v) ≤ f u + f v := by
   simpa using IsMinkowskiNorm.add_le hf
     (tangentSpaceCastModel (𝓡 n) x u) (tangentSpaceCastModel (𝓡 n) x v)
+
 /-- Negating vectors preserves the tangent Minkowski norm property. -/
 theorem IsTangentMinkowskiNorm.neg {x : M} {f : TangentSpace (𝓡 n) x → ℝ}
     (hf : IsTangentMinkowskiNorm f) : IsTangentMinkowskiNorm (fun y ↦ f (-y)) := by
   let L : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) := -ContinuousLinearMap.id ℝ _
   simpa [IsTangentMinkowskiNorm, Function.comp_def, L] using
     hf.comp_continuousLinearMap (L := L) neg_injective
+
 /-- The *reverse Finsler metric* `reverseFinsler F x y = F x (-y)` negating tangent vectors. -/
 noncomputable def reverseFinsler (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (x : M) (y : TangentSpace (𝓡 n) x) : ℝ := F x (-y)
+
 theorem reverseFinsler_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) :
     reverseFinsler F = fun x y ↦ F x (-y) := by rfl
+
 @[simp, grind =] theorem reverseFinsler_apply (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (x : M) (y : TangentSpace (𝓡 n) x) : reverseFinsler F x y = F x (-y) := by rfl
+
 @[simp, grind =] theorem reverseFinsler_reverseFinsler (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) :
     reverseFinsler (reverseFinsler F) = F := by ext x y; simp [reverseFinsler]
+
 /-- A tangent-bundle functional `F` is *reversible* if `F x (-y) = F x y` for all `x` and `y`. -/
 def IsReversibleStructure (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) : Prop :=
   ∀ (x : M) (y : TangentSpace (𝓡 n) x), F x (-y) = F x y
+
 theorem isReversibleStructure_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) :
     IsReversibleStructure F = ∀ (x : M) (y : TangentSpace (𝓡 n) x), F x (-y) = F x y := by rfl
+
 @[simp, grind =] theorem isReversibleStructure_iff {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} :
     IsReversibleStructure F ↔ ∀ (x : M) (y : TangentSpace (𝓡 n) x), F x (-y) = F x y := by rfl
+
 /-- For a reversible Finsler functional, `reverseFinsler F` equals `F`. -/
 theorem IsReversibleStructure.reverseFinsler_eq {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsReversibleStructure F) : reverseFinsler F = F := by ext x y; exact hF x y
@@ -143,10 +161,12 @@ def IsFinslerStructure (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) : Prop :=
   (∀ x : M, IsTangentMinkowskiNorm (F x)) ∧
     ContMDiffOn (𝓡 n).tangent 𝓘(ℝ) ∞ (fun p : TangentBundle (𝓡 n) M ↦ F p.proj p.snd)
       {p : TangentBundle (𝓡 n) M | p.snd ≠ 0}
+
 theorem isFinslerStructure_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) :
     IsFinslerStructure n F = ((∀ x : M, IsTangentMinkowskiNorm (F x)) ∧
       ContMDiffOn (𝓡 n).tangent 𝓘(ℝ) ∞ (fun p : TangentBundle (𝓡 n) M ↦ F p.proj p.snd)
         {p : TangentBundle (𝓡 n) M | p.snd ≠ 0}) := by rfl
+
 /-- Local chart pullback of `F` on `(extChartAt (𝓡 n) α).target` via `trivializationAt`. -/
 noncomputable def chartFinsler (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (α : M)
     (u v : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -162,14 +182,17 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
     IsFinslerStructure n F ↔ (∀ x : M, IsTangentMinkowskiNorm (F x)) ∧
       ContMDiffOn (𝓡 n).tangent 𝓘(ℝ) ∞ (fun p : TangentBundle (𝓡 n) M ↦ F p.proj p.snd)
         {p : TangentBundle (𝓡 n) M | p.snd ≠ 0} := by rfl
+
 /-- Each fiber norm of a smooth Finsler structure is a tangent Minkowski norm. -/
 theorem IsFinslerStructure.isTangentMinkowskiNorm {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) (x : M) : IsTangentMinkowskiNorm (F x) := by exact hF.1 x
+
 /-- A smooth Finsler structure is `C^∞` on the slit tangent bundle. -/
 theorem IsFinslerStructure.contMDiffOn {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) :
     ContMDiffOn (𝓡 n).tangent 𝓘(ℝ) ∞ (fun p : TangentBundle (𝓡 n) M ↦ F p.proj p.snd)
       {p : TangentBundle (𝓡 n) M | p.snd ≠ 0} := by exact hF.2
+
 /-- The slit tangent bundle `{p : TangentBundle (𝓡 n) M | p.snd ≠ 0}` is open. -/
 theorem isOpen_tangentBundle_snd_ne_zero : IsOpen {p : TangentBundle (𝓡 n) M | p.snd ≠ 0} := by
   rw [isOpen_iff_mem_nhds]; intro p hp
@@ -184,15 +207,18 @@ theorem isOpen_tangentBundle_snd_ne_zero : IsOpen {p : TangentBundle (𝓡 n) M 
   filter_upwards [e.open_source.mem_nhds hp_src, hev] with q hq hq_ne hq0
   exact hq_ne (show (e ⟨q.proj, q.snd⟩).2 = 0 by
     rw [hq0]; exact (e.linear ℝ (e.mem_source.mp hq)).map_zero)
+
 theorem chartFinsler_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (α : M) :
     chartFinsler n F α = fun u v ↦ F ((extChartAt (𝓡 n) α).symm u)
       ((trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace (𝓡 n)) α).symm
         ((extChartAt (𝓡 n) α).symm u) v) := by rfl
+
 @[simp, grind =] theorem chartFinsler_apply (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (α : M)
     (u v : EuclideanSpace ℝ (Fin n)) :
     chartFinsler n F α u v = F ((extChartAt (𝓡 n) α).symm u)
       ((trivializationAt (EuclideanSpace ℝ (Fin n)) (TangentSpace (𝓡 n)) α).symm
         ((extChartAt (𝓡 n) α).symm u) v) := by rfl
+
 /-- Reading `y : TangentSpace (𝓡 n) x` in the chart at `α` recovers `F x y`. -/
 theorem chartFinsler_extChartAt_apply (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) {α x : M}
     (hx : x ∈ (chartAt (EuclideanSpace ℝ (Fin n)) α).source) (y : TangentSpace (𝓡 n) x) :
@@ -206,6 +232,7 @@ theorem chartFinsler_extChartAt_apply (F : Π x : M, TangentSpace (𝓡 n) x →
   generalize hz : (extChartAt (𝓡 n) α).symm (extChartAt (𝓡 n) α x) = z
   obtain rfl : z = x := hz.symm.trans ((extChartAt (𝓡 n) α).left_inv hxe)
   exact congrArg (F z) hsymm
+
 /-- At the chart center `α`, `chartFinsler` agrees with the model-space cast of `F α`. -/
 theorem chartFinsler_extChartAt_self (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (α : M)
     (v : EuclideanSpace ℝ (Fin n)) :
@@ -219,6 +246,7 @@ theorem chartFinsler_extChartAt_self (F : Π x : M, TangentSpace (𝓡 n) x → 
       ).continuousLinearMapAt_apply_of_mem (R := ℝ) hx]
     exact TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self α _
   rwa [h2] at h1
+
 /-- Chart-invariance of `IsTangentMinkowskiNorm` on `(extChartAt (𝓡 n) α).target`. -/
 theorem isMinkowskiNorm_chartFinsler_iff (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (α : M)
     {u : EuclideanSpace ℝ (Fin n)} (hu : u ∈ (extChartAt (𝓡 n) α).target) :
@@ -256,16 +284,19 @@ private theorem contMDiff_tangentBundle_neg : ContMDiff (𝓡 n).tangent (𝓡 n
     (((e.contMDiffOn_iff (mapsTo_id _)).mp
       (contMDiffOn_id (I := (𝓡 n).tangent) (n := ∞))).2).neg.congr fun p hp ↦
         (e.linear ℝ (e.mem_source.mp hp)).map_neg p.snd⟩).contMDiffAt (e.open_source.mem_nhds hp₀)
+
 /-- Reversing a smooth Finsler structure yields a smooth Finsler structure. -/
 theorem IsFinslerStructure.reverse {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) : IsFinslerStructure n (reverseFinsler F) := by
   exact ⟨fun x ↦ (hF.1 x).neg, hF.2.comp contMDiff_tangentBundle_neg.contMDiffOn
     fun _ hp ↦ neg_ne_zero.mpr hp⟩
+
 /-- At any nonzero tangent vector `p`, `F` is `C^∞` on `TangentBundle (𝓡 n) M`. -/
 theorem IsFinslerStructure.contMDiffAt {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) {p : TangentBundle (𝓡 n) M} (hp : p.snd ≠ 0) :
     ContMDiffAt (𝓡 n).tangent 𝓘(ℝ) ∞ (fun q : TangentBundle (𝓡 n) M ↦ F q.proj q.snd) p := by
   exact hF.2.contMDiffAt (isOpen_tangentBundle_snd_ne_zero.mem_nhds hp)
+
 /-- Pulling back a smooth Finsler structure `F` to `(extChartAt (𝓡 n) α).target` yields a smooth
 Euclidean Finsler metric `IsSmoothFinslerMetricOn`. -/
 theorem IsFinslerStructure.isSmoothFinslerMetricOn_chartFinsler
@@ -291,6 +322,7 @@ theorem IsFinslerStructure.isSmoothFinslerMetricOn_chartFinsler
   exact ⟨contMDiffOn_iff_contDiffOn.mp (contMDiffOn_prod_modelWithCornersSelf_iff.mp
       (hF.2.comp hΨ_smooth hΨ_slit)),
     fun _ hu ↦ (isMinkowskiNorm_chartFinsler_iff F α hu).mpr (hF.1 _)⟩
+
 /-- **Local Bi-Lipschitz Euclidean Comparison** on compact `K ⊆ (extChartAt (𝓡 n) α).target`. -/
 theorem IsFinslerStructure.exists_chartFinsler_norm_bounds_of_isCompact
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F) (α : M)
@@ -440,10 +472,12 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
 noncomputable def finslerCoMetric (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M)
     (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) : ℝ :=
   sSup ((fun y : TangentSpace (𝓡 n) x ↦ ξ y / F x y) '' ({0}ᶜ))
+
 theorem finslerCoMetric_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M)
     (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
     finslerCoMetric F x ξ =
       sSup ((fun y : TangentSpace (𝓡 n) x ↦ ξ y / F x y) '' ({0}ᶜ)) := by rfl
+
 /-- The Finsler co-metric vanishes at the zero covector. -/
 @[simp, grind =] theorem finslerCoMetric_zero (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M) :
     finslerCoMetric F x 0 = 0 := by
@@ -455,6 +489,7 @@ theorem finslerCoMetric_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x :
       ext r; simp only [mem_image, zero_apply, zero_div, mem_singleton_iff]
       exact ⟨fun ⟨_, _, hr⟩ ↦ hr.symm, fun hr ↦ ⟨hne.some, hne.some_mem, hr.symm⟩⟩
     rw [himg, csSup_singleton]
+
 /-- Reversing the Finsler metric negates covectors in `finslerCoMetric`. -/
 @[simp, grind =] theorem finslerCoMetric_reverseFinsler (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (x : M) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
@@ -462,6 +497,7 @@ theorem finslerCoMetric_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x :
   rw [finslerCoMetric_def, finslerCoMetric_def]; congr 1; ext r
   exact ⟨fun ⟨y, hy, hr⟩ ↦ ⟨-y, neg_ne_zero.mpr hy, by simpa [reverseFinsler] using hr⟩,
     fun ⟨y, hy, hr⟩ ↦ ⟨-y, neg_ne_zero.mpr hy, by simpa [reverseFinsler] using hr⟩⟩
+
 private theorem finslerCoMetric_eq_dualNorm_of_equiv {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {x : M} (e : TangentSpace (𝓡 n) x ≃L[ℝ] EuclideanSpace ℝ (Fin n))
     (hFx : IsMinkowskiNorm (F x ∘ e.symm)) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
@@ -477,6 +513,7 @@ private theorem finslerCoMetric_eq_dualNorm_of_equiv {F : Π x : M, TangentSpace
       dsimp only [Function.comp_apply]; rwa [hw (e y), e.symm_apply_apply]⟩,
     fun ⟨v, hv, hr⟩ ↦ ⟨e.symm v, fun h0 ↦ hv (e.symm.map_eq_zero_iff.mp h0), by
       dsimp only [Function.comp_apply] at hr ⊢; rwa [← hw v]⟩⟩
+
 /-- Bridge from `finslerCoMetric` to `FinslerGeometry.dualNorm` via `InnerProductSpace.toDual`. -/
 theorem finslerCoMetric_eq_dualNorm {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
@@ -484,6 +521,7 @@ theorem finslerCoMetric_eq_dualNorm {F : Π x : M, TangentSpace (𝓡 n) x → �
       ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm
         (ξ.comp (tangentSpaceCastModel (𝓡 n) x).symm.toContinuousLinearMap)) := by
   exact finslerCoMetric_eq_dualNorm_of_equiv (tangentSpaceCastModel (𝓡 n) x) hFx ξ
+
 /-- Coordinate-chart bridge from `finslerCoMetric` to `dualNorm` of `chartFinsler`. -/
 theorem finslerCoMetric_eq_dualNorm_chartFinsler [IsManifold (𝓡 n) 1 M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {α x : M}
@@ -509,11 +547,13 @@ theorem finslerCoMetric_eq_dualNorm_chartFinsler [IsManifold (𝓡 n) 1 M]
       triv.symmL ℝ x := by ext v; exact (triv.symmL_apply (R := ℝ) hx v).symm
   rw [hfun, ← hclm]
   exact finslerCoMetric_eq_dualNorm_of_equiv (triv.continuousLinearEquivAt ℝ x hx) hchart ξ
+
 /-- The Finsler co-metric is nonnegative on every covector. -/
 theorem finslerCoMetric_nonneg {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
     0 ≤ finslerCoMetric F x ξ := by
   rw [finslerCoMetric_eq_dualNorm hFx]; exact IsMinkowskiNorm.dualNorm_nonneg hFx _
+
 /-- The Finsler co-metric is strictly positive on every nonzero covector. -/
 theorem finslerCoMetric_pos_of_ne_zero {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) {ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ} (hξ : ξ ≠ 0) :
@@ -522,12 +562,14 @@ theorem finslerCoMetric_pos_of_ne_zero {F : Π x : M, TangentSpace (𝓡 n) x �
   refine IsMinkowskiNorm.dualNorm_pos_of_ne_zero hFx fun hw ↦ hξ ?_
   have hcomp := (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm.map_eq_zero_iff.mp hw
   ext y; simpa using DFunLike.congr_fun hcomp (tangentSpaceCastModel (𝓡 n) x y)
+
 /-- The Finsler co-metric vanishes if and only if the covector is zero. -/
 theorem finslerCoMetric_eq_zero_iff {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) {ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ} :
     finslerCoMetric F x ξ = 0 ↔ ξ = 0 :=
   ⟨fun h0 ↦ by_contra fun hne ↦ (finslerCoMetric_pos_of_ne_zero hFx hne).ne' h0,
     fun h ↦ h ▸ finslerCoMetric_zero F x⟩
+
 /-- Nonnegative `1`-homogeneity of the Finsler co-metric (`0 ≤ t`). -/
 theorem finslerCoMetric_smul_nonneg {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) {t : ℝ} (ht : 0 ≤ t)
@@ -537,6 +579,7 @@ theorem finslerCoMetric_smul_nonneg {F : Π x : M, TangentSpace (𝓡 n) x → �
   have hsmul : (t • ξ).comp (tangentSpaceCastModel (𝓡 n) x).symm.toContinuousLinearMap =
       t • (ξ.comp (tangentSpaceCastModel (𝓡 n) x).symm.toContinuousLinearMap) := rfl
   rw [hsmul, map_smul]; exact IsMinkowskiNorm.dualNorm_smul_nonneg hFx ht _
+
 /-- Triangle inequality (subadditivity) for the Finsler co-metric. -/
 theorem finslerCoMetric_add_le {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) (ξ η : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
@@ -547,6 +590,7 @@ theorem finslerCoMetric_add_le {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {
       ξ.comp (tangentSpaceCastModel (𝓡 n) x).symm.toContinuousLinearMap +
         η.comp (tangentSpaceCastModel (𝓡 n) x).symm.toContinuousLinearMap := rfl
   rw [hadd, map_add]; exact IsMinkowskiNorm.dualNorm_add_le hFx _ _
+
 /-- **Finsler Cauchy--Schwarz Inequality on Tangent Fibers.** -/
 theorem apply_le_finslerCoMetric_mul {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} {x : M}
     (hFx : IsTangentMinkowskiNorm (F x)) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ)
@@ -568,10 +612,12 @@ variable (n : ℕ) {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
 noncomputable def finslerCurveELength (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (γ : ℝ → M) (a b : ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Set.Icc a b, ENNReal.ofReal (F (γ t) (mfderiv 𝓘(ℝ, ℝ) (𝓡 n) γ t 1))
+
 /-- Asymmetric extended Finsler distance from `x₁` to `x₂` over `C^1` curves on `[0, 1]`. -/
 noncomputable def finslerEDist (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x₁ x₂ : M) : ℝ≥0∞ :=
   ⨅ (γ : ℝ → M) (_ : ContMDiffOn 𝓘(ℝ, ℝ) (𝓡 n) 1 γ (Set.Icc 0 1))
     (_ : γ 0 = x₁) (_ : γ 1 = x₂), finslerCurveELength n F γ 0 1
+
 /-- Real-valued asymmetric Finsler distance `(finslerEDist n F x₁ x₂).toReal`. -/
 noncomputable def finslerDist (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x₁ x₂ : M) : ℝ :=
   (finslerEDist n F x₁ x₂).toReal
@@ -582,26 +628,33 @@ variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
 theorem finslerCurveELength_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (γ : ℝ → M) (a b : ℝ) :
     finslerCurveELength n F γ a b =
       ∫⁻ t in Set.Icc a b, ENNReal.ofReal (F (γ t) (mfderiv 𝓘(ℝ, ℝ) (𝓡 n) γ t 1)) := by rfl
+
 theorem finslerEDist_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x₁ x₂ : M) :
     finslerEDist n F x₁ x₂ = ⨅ (γ : ℝ → M) (_ : ContMDiffOn 𝓘(ℝ, ℝ) (𝓡 n) 1 γ (Set.Icc 0 1))
       (_ : γ 0 = x₁) (_ : γ 1 = x₂), finslerCurveELength n F γ 0 1 := by rfl
+
 theorem finslerDist_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x₁ x₂ : M) :
     finslerDist n F x₁ x₂ = (finslerEDist n F x₁ x₂).toReal := by rfl
+
 /-- `finslerDist` is everywhere nonnegative. -/
 theorem finslerDist_nonneg (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x₁ x₂ : M) :
     0 ≤ finslerDist n F x₁ x₂ := by exact ENNReal.toReal_nonneg
+
 @[simp] theorem finslerCurveELength_self (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (γ : ℝ → M) (a : ℝ) : finslerCurveELength n F γ a a = 0 := by simp [finslerCurveELength_def]
+
 /-- `finslerEDist` is bounded above by the forward length of any `C^1` curve from `x₁` to `x₂`. -/
 theorem finslerEDist_le_finslerCurveELength {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {γ : ℝ → M} {x₁ x₂ : M} (hγ : ContMDiffOn 𝓘(ℝ, ℝ) (𝓡 n) 1 γ (Set.Icc 0 1))
     (h0 : γ 0 = x₁) (h1 : γ 1 = x₂) :
     finslerEDist n F x₁ x₂ ≤ finslerCurveELength n F γ 0 1 := by
   rw [finslerEDist_def]; exact iInf₂_le_of_le γ hγ (iInf₂_le h0 h1)
+
 private theorem finslerCurveELength_eq_Ioo (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (γ : ℝ → M) (a b : ℝ) : finslerCurveELength n F γ a b =
       ∫⁻ t in Set.Ioo a b, ENNReal.ofReal (F (γ t) (mfderiv 𝓘(ℝ, ℝ) (𝓡 n) γ t 1)) := by
   rw [finslerCurveELength_def, restrict_Ioo_eq_restrict_Icc]
+
 private theorem finslerCurveELength_eq_mfderivWithin_Icc
     (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (γ : ℝ → M) (a b : ℝ) :
     finslerCurveELength n F γ a b = ∫⁻ t in Set.Icc a b,
@@ -609,6 +662,7 @@ private theorem finslerCurveELength_eq_mfderivWithin_Icc
   rw [finslerCurveELength_eq_Ioo, ← restrict_Ioo_eq_restrict_Icc]
   exact setLIntegral_congr_fun measurableSet_Ioo fun t ht ↦ by
     rw [mfderivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2)]
+
 private theorem finslerCurveELength_congr_Ioo {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {γ γ' : ℝ → M} {a b : ℝ} (h : EqOn γ γ' (Set.Ioo a b)) :
     finslerCurveELength n F γ a b = finslerCurveELength n F γ' a b := by
@@ -619,6 +673,7 @@ private theorem finslerCurveELength_congr_Ioo {F : Π x : M, TangentSpace (𝓡 
   set v := mfderiv 𝓘(ℝ, ℝ) (𝓡 n) γ' t 1; clear_value v
   generalize hx : γ t = x, hy : γ' t = y at *
   obtain rfl : x = y := hx.symm.trans ((h ht).trans hy); rfl
+
 /-- Additivity of `finslerCurveELength` over adjacent intervals `[a, b]` and `[b, c]`. -/
 theorem finslerCurveELength_add (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (γ : ℝ → M)
     {a b c : ℝ} (hab : a ≤ b) (hbc : b ≤ c) :
@@ -628,6 +683,7 @@ theorem finslerCurveELength_add (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) 
     lintegral_union measurableSet_Ioc
       (disjoint_iff_forall_ne.mpr fun _ hu _ hv ↦ (hu.2.trans_lt hv.1).ne),
     restrict_Ioc_eq_restrict_Icc, ← finslerCurveELength_def, ← finslerCurveELength_def]
+
 private theorem mfderivWithin_comp_Icc_apply_one {γ : ℝ → M} {f : ℝ → ℝ} {a b : ℝ} {J : Set ℝ}
     (hlt : a < b) (f_im : f '' Set.Icc a b = J) (h'f : DifferentiableOn ℝ f (Set.Icc a b))
     (hγ : MDifferentiableOn 𝓘(ℝ, ℝ) (𝓡 n) γ J) {t : ℝ} (ht : t ∈ Set.Icc a b) :
@@ -649,6 +705,7 @@ private theorem mfderivWithin_comp_Icc_apply_one {γ : ℝ → M} {f : ℝ → �
       ContinuousLinearEquiv.apply_symm_apply, map_smul, ← fderivWithin_derivWithin, smul_eq_mul,
       h1, mul_one]
   rw [hcomp, ContinuousLinearMap.comp_apply, hdf1, map_smul]
+
 /-- Monotone `C^1` reparameterizations preserve forward `finslerCurveELength`. -/
 theorem finslerCurveELength_comp_of_monotoneOn {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : ∀ x, IsTangentMinkowskiNorm (F x)) {γ : ℝ → M} {f : ℝ → ℝ} {a b : ℝ}
@@ -666,6 +723,7 @@ theorem finslerCurveELength_comp_of_monotoneOn {F : Π x : M, TangentSpace (𝓡
   dsimp only [Function.comp_apply]
   rw [f_im, mfderivWithin_comp_Icc_apply_one hlt f_im h'f hγ ht,
     (hF (γ (f t))).smul_nonneg hd_nn, ENNReal.ofReal_mul hd_nn]
+
 /-- Antitone `C^1` reparameterizations swap `finslerCurveELength` with `reverseFinsler`. -/
 theorem finslerCurveELength_reverseFinsler_comp_of_antitoneOn
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : ∀ x, IsTangentMinkowskiNorm (F x))
@@ -685,6 +743,7 @@ theorem finslerCurveELength_reverseFinsler_comp_of_antitoneOn
   dsimp only [Function.comp_apply]
   rw [f_im, reverseFinsler_apply, mfderivWithin_comp_Icc_apply_one hlt f_im h'f hγ ht,
     ← neg_smul, (hF (γ (f t))).smul_nonneg hd_nn, ENNReal.ofReal_mul hd_nn]
+
 private theorem exists_contMDiff_finslerCurveELength_eq
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : ∀ x, IsTangentMinkowskiNorm (F x))
     {γ : ℝ → M} (hγ : ContMDiffOn 𝓘(ℝ, ℝ) (𝓡 n) 1 γ (Set.Icc 0 1)) :
@@ -721,6 +780,7 @@ theorem finslerEDist_self {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
   refine le_antisymm ((finslerEDist_le_finslerCurveELength contMDiffOn_const rfl rfl).trans ?_)
     bot_le
   simp [finslerCurveELength_def, (hF.1 x).map_zero]
+
 /-- **Triangle Inequality for Asymmetric Extended Finsler Distance.** -/
 theorem finslerEDist_triangle {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) (x₁ x₂ x₃ : M) :
@@ -766,6 +826,7 @@ theorem finslerEDist_triangle {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
   rw [← finslerCurveELength_add F η (by norm_num) (by norm_num : (1 / 2 : ℝ) ≤ 1),
     hleft, hright, hαlen, hβlen]
   exact (ENNReal.add_lt_add hlen₁ hlen₂).trans huv
+
 /-- Reversing the Finsler metric reverses the arguments of `finslerEDist`. -/
 theorem finslerEDist_reverseFinsler {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) (x₁ x₂ : M) :
@@ -789,15 +850,18 @@ theorem finslerEDist_reverseFinsler {F : Π x : M, TangentSpace (𝓡 n) x → �
   refine le_antisymm (aux F hF.1 x₂ x₁) ?_
   simpa only [reverseFinsler_reverseFinsler] using
     aux (reverseFinsler F) (fun x ↦ (hF.1 x).neg) x₁ x₂
+
 /-- The real-valued Finsler distance from any point to itself is zero. -/
 theorem finslerDist_self {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) (x : M) : finslerDist n F x x = 0 := by
   rw [finslerDist_def, finslerEDist_self hF, ENNReal.toReal_zero]
+
 /-- Reversing the Finsler metric reverses the arguments of `finslerDist`. -/
 theorem finslerDist_reverseFinsler {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) (x₁ x₂ : M) :
     finslerDist n (reverseFinsler F) x₁ x₂ = finslerDist n F x₂ x₁ := by
   rw [finslerDist_def, finslerDist_def, finslerEDist_reverseFinsler hF]
+
 /-- Pointwise reversibility bound `F x (-y) ≤ Λ * F x y` (`0 ≤ Λ`) transfers to `finslerDist`. -/
 theorem finslerDist_symm_le_of_reversibility_bound {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     (hF : IsFinslerStructure n F) {Λ : ℝ} (hΛ : 0 ≤ Λ)
@@ -1107,22 +1171,27 @@ variable (n : ℕ) {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpac
 /-- Forward Finsler open ball `{z : M | finslerDist n F x z < r}` centered at `x`. -/
 def finslerForwardBall (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M) (r : ℝ) : Set M :=
   {z : M | finslerDist n F x z < r}
+
 /-- Backward Finsler open ball `{z : M | finslerDist n F z x < r}` centered at `x`. -/
 def finslerBackwardBall (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M) (r : ℝ) : Set M :=
   {z : M | finslerDist n F z x < r}
+
 /-- Forward `r`-thickening `{x | ⨅ z ∈ A, ofReal (finslerDist n F z x) < ofReal r}` of `A`. -/
 def finslerForwardThickening (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) : Set M :=
   {x : M | ⨅ z ∈ A, ENNReal.ofReal (finslerDist n F z x) < ENNReal.ofReal r}
+
 /-- Backward `r`-thickening `{x | ⨅ z ∈ A, ofReal (finslerDist n F x z) < ofReal r}` of `A`. -/
 def finslerBackwardThickening (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) : Set M :=
   {x : M | ⨅ z ∈ A, ENNReal.ofReal (finslerDist n F x z) < ENNReal.ofReal r}
+
 /-- Forward exterior Minkowski boundary content `liminf_{ε → 0⁺} (𝔪(E_ε⁺) - 𝔪(E)) / ε`. -/
 noncomputable def finslerForwardMinkowskiContent [MeasurableSpace M]
     (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (𝔪 : MeasureTheory.Measure M) (E : Set M) : ℝ≥0∞ :=
   Filter.liminf
     (fun ε : ℝ ↦ (𝔪 (finslerForwardThickening n F E ε) - 𝔪 E) / ENNReal.ofReal ε) (𝓝[>] 0)
+
 /-- Backward exterior Minkowski boundary content `liminf_{ε → 0⁺} (𝔪(E_ε⁻) - 𝔪(E)) / ε`. -/
 noncomputable def finslerBackwardMinkowskiContent [MeasurableSpace M]
     (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (𝔪 : MeasureTheory.Measure M) (E : Set M) : ℝ≥0∞ :=
@@ -1134,18 +1203,24 @@ section BallsAndThickenings
 variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
 theorem finslerForwardBall_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M) (r : ℝ) :
     finslerForwardBall n F x r = {z : M | finslerDist n F x z < r} := by rfl
+
 @[simp, grind =] theorem mem_finslerForwardBall {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {x z : M} {r : ℝ} : z ∈ finslerForwardBall n F x r ↔ finslerDist n F x z < r := by rfl
+
 theorem finslerBackwardBall_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (x : M) (r : ℝ) :
     finslerBackwardBall n F x r = {z : M | finslerDist n F z x < r} := by rfl
+
 @[simp, grind =] theorem mem_finslerBackwardBall {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {x z : M} {r : ℝ} : z ∈ finslerBackwardBall n F x r ↔ finslerDist n F z x < r := by rfl
+
 theorem finslerForwardThickening_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) : finslerForwardThickening n F A r =
       {x : M | ⨅ z ∈ A, ENNReal.ofReal (finslerDist n F z x) < ENNReal.ofReal r} := by rfl
+
 theorem finslerBackwardThickening_def (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) : finslerBackwardThickening n F A r =
       {x : M | ⨅ z ∈ A, ENNReal.ofReal (finslerDist n F x z) < ENNReal.ofReal r} := by rfl
+
 private theorem infi_ofReal_lt_iff {α : Type*} {A : Set α} {f : α → ℝ} (hf : ∀ z, 0 ≤ f z)
     {r : ℝ} : ⨅ z ∈ A, ENNReal.ofReal (f z) < ENNReal.ofReal r ↔ ∃ z ∈ A, f z < r := by
   rcases le_or_gt r 0 with hr | hr
@@ -1153,59 +1228,70 @@ private theorem infi_ofReal_lt_iff {α : Type*} {A : Set α} {f : α → ℝ} (h
     exact ⟨fun h ↦ False.elim (not_lt_zero h),
       fun ⟨z, _, hz⟩ ↦ False.elim ((hf z).not_gt (hz.trans_le hr))⟩
   · simp [iInf_lt_iff, ENNReal.ofReal_lt_ofReal_iff hr]
+
 /-- Membership in `finslerForwardThickening n F A r` iff some `z ∈ A` has `d_F(z, x) < r`. -/
 @[simp, grind =] theorem mem_finslerForwardThickening_iff {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {A : Set M} {r : ℝ} {x : M} :
     x ∈ finslerForwardThickening n F A r ↔ ∃ z ∈ A, finslerDist n F z x < r := by
   exact infi_ofReal_lt_iff fun z ↦ finslerDist_nonneg F z x
+
 /-- Membership in `finslerBackwardThickening n F A r` iff some `z ∈ A` has `d_F(x, z) < r`. -/
 @[simp, grind =] theorem mem_finslerBackwardThickening_iff {F : Π x : M, TangentSpace (𝓡 n) x → ℝ}
     {A : Set M} {r : ℝ} {x : M} :
     x ∈ finslerBackwardThickening n F A r ↔ ∃ z ∈ A, finslerDist n F x z < r := by
   exact infi_ofReal_lt_iff fun z ↦ finslerDist_nonneg F x z
+
 /-- Forward `r`-thickening expressed as the union of forward open `r`-balls around `A`. -/
 theorem finslerForwardThickening_eq_biUnion (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) :
     finslerForwardThickening n F A r = ⋃ z ∈ A, finslerForwardBall n F z r := by ext x; simp
+
 /-- Backward `r`-thickening expressed as the union of backward open `r`-balls around `A`. -/
 theorem finslerBackwardThickening_eq_biUnion (F : Π x : M, TangentSpace (𝓡 n) x → ℝ)
     (A : Set M) (r : ℝ) :
     finslerBackwardThickening n F A r = ⋃ z ∈ A, finslerBackwardBall n F z r := by ext x; simp
+
 /-- Every set `A` is contained in its forward `r`-thickening for `0 < r`. -/
 theorem subset_finslerForwardThickening [IsManifold (𝓡 n) 1 M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F)
     (A : Set M) {r : ℝ} (hr : 0 < r) : A ⊆ finslerForwardThickening n F A r := by
   intro x hx; exact mem_finslerForwardThickening_iff.mpr ⟨x, hx, by rwa [finslerDist_self hF]⟩
+
 /-- Backward `r`-thickening under `F` equals forward `r`-thickening under `reverseFinsler F`. -/
 theorem finslerBackwardThickening_eq_forwardThickening_reverseFinsler [IsManifold (𝓡 n) 1 M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F)
     (A : Set M) (r : ℝ) :
     finslerBackwardThickening n F A r = finslerForwardThickening n (reverseFinsler F) A r := by
   ext x; simp [finslerDist_reverseFinsler hF]
+
 /-- Forward Finsler balls are open on a preconnected smooth manifold. -/
 theorem isOpen_finslerForwardBall [IsManifold (𝓡 n) ∞ M] [PreconnectedSpace M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F) (x : M) (r : ℝ) :
     IsOpen (finslerForwardBall n F x r) := by
   exact isOpen_Iio.preimage
     ((continuous_finslerDist hF).comp (continuous_const.prodMk continuous_id))
+
 /-- Backward Finsler balls are open on a preconnected smooth manifold. -/
 theorem isOpen_finslerBackwardBall [IsManifold (𝓡 n) ∞ M] [PreconnectedSpace M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F) (x : M) (r : ℝ) :
     IsOpen (finslerBackwardBall n F x r) := by
   exact isOpen_Iio.preimage
     ((continuous_finslerDist hF).comp (continuous_id.prodMk continuous_const))
+
 /-- Forward Finsler thickenings are open on a preconnected smooth manifold. -/
 theorem isOpen_finslerForwardThickening [IsManifold (𝓡 n) ∞ M] [PreconnectedSpace M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F) (A : Set M) (r : ℝ) :
     IsOpen (finslerForwardThickening n F A r) := by
   rw [finslerForwardThickening_eq_biUnion]
   exact isOpen_biUnion fun z _ ↦ isOpen_finslerForwardBall hF z r
+
 /-- Backward Finsler thickenings are open on a preconnected smooth manifold. -/
 theorem isOpen_finslerBackwardThickening [IsManifold (𝓡 n) ∞ M] [PreconnectedSpace M]
     {F : Π x : M, TangentSpace (𝓡 n) x → ℝ} (hF : IsFinslerStructure n F) (A : Set M) (r : ℝ) :
     IsOpen (finslerBackwardThickening n F A r) := by
   rw [finslerBackwardThickening_eq_biUnion]
   exact isOpen_biUnion fun z _ ↦ isOpen_finslerBackwardBall hF z r
+
 /-- **Semigroup Inclusion for Forward Finsler Thickenings.** -/
 theorem finslerForwardThickening_finslerForwardThickening_subset
     [IsManifold (𝓡 n) ∞ M] [PreconnectedSpace M]
@@ -1218,16 +1304,19 @@ theorem finslerForwardThickening_finslerForwardThickening_subset
   obtain ⟨z, hz, hzy⟩ := mem_finslerForwardThickening_iff.mp hy
   exact mem_finslerForwardThickening_iff.mpr
     ⟨z, hz, (finslerDist_triangle hF z y x).trans_lt (add_lt_add hzy hyx)⟩
+
 theorem finslerForwardMinkowskiContent_def [MeasurableSpace M]
     (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (𝔪 : MeasureTheory.Measure M) (E : Set M) :
     finslerForwardMinkowskiContent n F 𝔪 E = Filter.liminf
       (fun ε : ℝ ↦ (𝔪 (finslerForwardThickening n F E ε) - 𝔪 E) /
         ENNReal.ofReal ε) (𝓝[>] 0) := by rfl
+
 theorem finslerBackwardMinkowskiContent_def [MeasurableSpace M]
     (F : Π x : M, TangentSpace (𝓡 n) x → ℝ) (𝔪 : MeasureTheory.Measure M) (E : Set M) :
     finslerBackwardMinkowskiContent n F 𝔪 E = Filter.liminf
       (fun ε : ℝ ↦ (𝔪 (finslerBackwardThickening n F E ε) - 𝔪 E) /
         ENNReal.ofReal ε) (𝓝[>] 0) := by rfl
+
 /-- Reversing `F` converts backward Minkowski boundary content into forward Minkowski content. -/
 theorem finslerBackwardMinkowskiContent_eq_forward_reverseFinsler
     [MeasurableSpace M] [IsManifold (𝓡 n) 1 M]
@@ -1252,11 +1341,14 @@ section RiemannianSpecialization
 variable {n : ℕ} {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
   [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace (𝓡 n) x)]
 theorem riemannianFinsler_def : riemannianFinsler n (M := M) = fun _ v ↦ ‖v‖ := by rfl
+
 @[simp, grind =] theorem riemannianFinsler_apply (x : M) (v : TangentSpace (𝓡 n) x) :
     riemannianFinsler n x v = ‖v‖ := by rfl
+
 /-- Every Riemannian Finsler functional is reversible. -/
 theorem isReversibleStructure_riemannianFinsler :
     IsReversibleStructure (riemannianFinsler n (M := M)) := by intro _ v; exact norm_neg v
+
 /-- Every smooth Riemannian metric on `M` defines a smooth `riemannianFinsler` structure. -/
 theorem isFinslerStructure_riemannianFinsler [IsManifold (𝓡 n) ∞ M]
     [IsContMDiffRiemannianBundle (𝓡 n) ∞ (EuclideanSpace ℝ (Fin n))
@@ -1274,6 +1366,7 @@ theorem isFinslerStructure_riemannianFinsler [IsManifold (𝓡 n) ∞ M]
     contMDiffAt_iff_contDiffAt.mpr (Real.contDiffAt_sqrt (real_inner_self_pos.mpr hp).ne')
   refine (hsqrt.comp p (hinner_smooth p)).contMDiffWithinAt.congr (fun _ _ ↦ ?_) ?_ <;>
     simp only [Function.comp_apply, riemannianFinsler_apply, norm_eq_sqrt_real_inner]
+
 /-- For `riemannianFinsler n`, `finslerCoMetric` coincides with the dual operator norm `‖ξ‖`. -/
 @[simp] theorem finslerCoMetric_riemannianFinsler (x : M) (ξ : TangentSpace (𝓡 n) x →L[ℝ] ℝ) :
     finslerCoMetric (riemannianFinsler n) x ξ = ‖ξ‖ := by
@@ -1300,12 +1393,14 @@ theorem isFinslerStructure_riemannianFinsler [IsManifold (𝓡 n) ∞ M]
       exact (le_abs_self _).trans (ξ.le_opNorm y)
     rw [finslerCoMetric_def]
     exact le_antisymm (csSup_le ⟨‖ξ‖, hmem⟩ hle) (le_csSup ⟨‖ξ‖, hle⟩ hmem)
+
 /-- Curve length under `riemannianFinsler n` equals `Manifold.pathELength (𝓡 n)`. -/
 theorem finslerCurveELength_riemannianFinsler_eq (γ : ℝ → M) (a b : ℝ) :
     finslerCurveELength n (riemannianFinsler n) γ a b = Manifold.pathELength (𝓡 n) γ a b := by
   rw [finslerCurveELength_def, Manifold.pathELength_eq_lintegral_mfderiv_Icc]
   exact setLIntegral_congr_fun measurableSet_Icc fun _ _ ↦ by
     rw [riemannianFinsler_apply, ofReal_norm]
+
 /-- On any Riemannian manifold, `finslerEDist n (riemannianFinsler n)` coincides with
 `Manifold.riemannianEDist (𝓡 n)`. -/
 theorem finslerEDist_riemannianFinsler_eq (x₁ x₂ : M) :
@@ -1326,13 +1421,16 @@ noncomputable def euclideanFinsler {n : ℕ}
     (G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (v : TangentSpace (𝓡 n) x) : ℝ :=
   G x (NormedSpace.fromTangentSpace x v)
+
 theorem euclideanFinsler_def {n : ℕ}
     (G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ) :
     euclideanFinsler G = fun x v ↦ G x (NormedSpace.fromTangentSpace x v) := by rfl
+
 @[simp, grind =] theorem euclideanFinsler_apply {n : ℕ}
     (G : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (v : TangentSpace (𝓡 n) x) :
     euclideanFinsler G x v = G x (NormedSpace.fromTangentSpace x v) := by rfl
+
 /-- Every global smooth Finsler metric `IsSmoothFinslerMetric G` on `EuclideanSpace ℝ (Fin n)`
 induces a manifold `IsFinslerStructure n (euclideanFinsler G)`. -/
 theorem IsSmoothFinslerMetric.isFinslerStructure {n : ℕ}
@@ -1352,14 +1450,17 @@ theorem IsSmoothFinslerMetric.isFinslerStructure {n : ℕ}
       contMDiffOn_prod_modelWithCornersSelf_iff.mpr (contMDiffOn_iff_contDiffOn.mpr hG.1)
     exact hG_cmd.comp htoPair.contMDiffOn fun p hp ↦
       ⟨mem_univ p.proj, fun h0 ↦ hp ((NormedSpace.fromTangentSpace p.proj).map_eq_zero_iff.mp h0)⟩
+
 /-- Concrete non-reversible Randers Finsler structure on `EuclideanSpace ℝ (Fin 2)` with drift
 covector `(1 / 2) e₀`. -/
 noncomputable def randersPlaneFinsler
     (x : EuclideanSpace ℝ (Fin 2)) (v : TangentSpace (𝓡 2) x) : ℝ :=
   euclideanFinsler
     (fun _ ↦ alphaBetaNorm 1 (EuclideanSpace.single 0 (1 / 2 : ℝ)) (fun s ↦ 1 + s)) x v
+
 theorem randersPlaneFinsler_def : randersPlaneFinsler = euclideanFinsler
     (fun _ ↦ alphaBetaNorm 1 (EuclideanSpace.single 0 (1 / 2 : ℝ)) (fun s ↦ 1 + s)) := by rfl
+
 /-- `randersPlaneFinsler` is a genuine smooth Finsler structure on `EuclideanSpace ℝ (Fin 2)`. -/
 theorem isFinslerStructure_randersPlaneFinsler : IsFinslerStructure 2 randersPlaneFinsler := by
   let b : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 / 2 : ℝ)
@@ -1368,6 +1469,7 @@ theorem isFinslerStructure_randersPlaneFinsler : IsFinslerStructure 2 randersPla
     isRegularGenAlphaBetaProfile_randers (by rw [hq]; norm_num) (by rw [hq]; norm_num)
   exact (isSmoothFinslerMetric_const.mpr
     (isMinkowskiNorm_alphaBetaNorm_one_of_isRegularGenAlphaBetaProfile hprof)).isFinslerStructure
+
 /-- Non-reversibility witness: `randersPlaneFinsler` is NOT reversible on `ℝ²`. -/
 theorem not_isReversibleStructure_randersPlaneFinsler :
     ¬ IsReversibleStructure randersPlaneFinsler := by

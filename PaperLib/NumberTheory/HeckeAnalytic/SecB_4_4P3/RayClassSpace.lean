@@ -309,14 +309,19 @@ instance instSMulInt : SMul ℤ (RayClassTestSpace K 𝔪) where
 
 @[simp] theorem zero_apply (r : RayClassGroup 𝔪) (u : ℝ) :
     (0 : RayClassTestSpace K 𝔪) r u = 0 := rfl
+
 @[simp] theorem add_apply (φ₁ φ₂ : RayClassTestSpace K 𝔪) (r : RayClassGroup 𝔪) (u : ℝ) :
     (φ₁ + φ₂) r u = φ₁ r u + φ₂ r u := rfl
+
 @[simp] theorem neg_apply (φ : RayClassTestSpace K 𝔪) (r : RayClassGroup 𝔪) (u : ℝ) :
     (-φ) r u = -φ r u := rfl
+
 @[simp] theorem sub_apply (φ₁ φ₂ : RayClassTestSpace K 𝔪) (r : RayClassGroup 𝔪) (u : ℝ) :
     (φ₁ - φ₂) r u = φ₁ r u - φ₂ r u := rfl
+
 @[simp] theorem smul_apply (c : ℂ) (φ : RayClassTestSpace K 𝔪) (r : RayClassGroup 𝔪) (u : ℝ) :
     (c • φ) r u = c * φ r u := rfl
+
 @[simp] theorem real_smul_apply (c : ℝ) (φ : RayClassTestSpace K 𝔪) (r : RayClassGroup 𝔪)
     (u : ℝ) : (c • φ) r u = (c : ℂ) * φ r u := rfl
 

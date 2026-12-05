@@ -32,6 +32,7 @@ open Filter TopologicalSpace
 namespace CStarAlgebra
 
 private abbrev Espace (d : ℕ) := EuclideanSpace ℂ (Fin d)
+
 private abbrev EndE (d : ℕ) := Espace d →L[ℂ] Espace d
 
 /-! ### Shared Algebraic Helpers -/

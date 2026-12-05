@@ -15,20 +15,19 @@ import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat
 import TauCeti.CategoryTheory.Sites.SheafCohomology.Cech.Ordered.HomotopyEquiv
 
 /-!
-# Exact Component Evaluation of `valSnapperSheaf` on Top Special-Fiber Points
+# Special-Fiber Global Section Lifting and Forward-Difference Utilities
 
-For a projective flat `Spec K°`-model `(𝒳, j)` of an integral proper `K`-variety `X` of
-dimension `d` and a canonical biproduct decomposition `𝒬 ≃ ⨁ ξ, 𝒬_ξ` over
-`topSpecialFiberPoints K X 𝒳 h𝒳`:
-1. Proves global-section lifting `Γ(𝒳, M ⊗ ℋ^m) ↠ Γ(𝒳_s, fst^* (M ⊗ ℋ^m))`
-   for `m ≫ 0` when `ℋ` is very ample over `K°`.
-2. Constructs component-isolating sections `(M ξ, F ξ)` for `topSpecialFiberPoints`.
-3. Proves the lower bound and hence exact equality
-   `valSnapperSheaf K 𝒳 d 𝒬_ξ ht_ξ ℒs`
-   `= (-Real.log ‖π‖) * mult(ξ) * specialFiberPtSnapper K 𝒳 hξ d ℒs`,
-   first on very-ample diagonals via composition series of `𝒪_{𝒳_s, z_ξ}` and then on all
-   tuples `ℒs : Fin d → InvertibleSheaf 𝒳` via
-   `ValLocalization.symmetric_multilinear_eq_of_eq_on_veryAmple_diag`.
+For a projective flat `Spec K°`-scheme `𝒳` over the valuation ring `K°` of an ultrametric
+normed field `K`, this file establishes:
+- Forward-difference comparison lemmas (`fwdDiff`,
+  `nonneg_of_fwdDiff_const_of_eventually_nonneg`, `le_of_fwdDiff_const_of_eventually_le`) for
+  sequences `ℕ → ℝ`.
+- Global-section lifting from the special fiber `𝒳_s`:
+  `surjective_pullbackSections_specialFiber_of_subsingleton_cohomology_one` shows that
+  `Γ(𝒳, ℒ) ↠ Γ(𝒳_s, fst^* ℒ)` whenever `H¹(𝒳, ℒ) = 0` for an invertible sheaf `ℒ`, and
+  `surjective_pullbackSections_specialFiber_of_isVeryAmple` deduces via Serre vanishing that
+  `Γ(𝒳, M ⊗ ℋ^m) ↠ Γ(𝒳_s, fst^* (M ⊗ ℋ^m))` for all sufficiently large `m` when `ℋ` is very
+  ample over `K°`.
 -/
 
 public section

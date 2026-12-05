@@ -563,8 +563,10 @@ private def pts10LeBool (x y : Fin 10) : Bool :=
 
 private lemma pts10_c1 (x : Fin 10) : ((pts10Vec x).fst : ℕ) = (pts10Coords x).1 := by
   fin_cases x <;> rfl
+
 private lemma pts10_c2 (x : Fin 10) : ((pts10Vec x).snd : ℕ) = (pts10Coords x).2.1 := by
   fin_cases x <;> rfl
+
 private lemma pts10_c3 (x : Fin 10) : ((pts10Vec x).layer : ℕ) = (pts10Coords x).2.2 := by
   fin_cases x <;> rfl
 
@@ -635,13 +637,17 @@ private def w1Int : Fin 10 → Fin 7 → ℤ :=
      ![21, 35, 29, 76, 12, 73, 2] ]
 
 private lemma w5Int_sum1 : ∀ s : Fin 7, ∑ x : Fin 10, w5Int x s = 0 := by decide
+
 private lemma w5Int_sum2 :
     ∀ s : Fin 7, ∑ x : Fin 10, (if (x : ℕ) < 5 then 0 else (1 : ℤ)) * w5Int x s = 0 := by
   decide
+
 private lemma w5Int_bound : ∀ (x : Fin 10) (s : Fin 7), |w5Int x s| ≤ 200 := by decide
+
 private lemma w5Int_C_bool :
     ∀ x y : Fin 10, pts10LtBool x y = true → ∑ s : Fin 7, w5Int x s * w5Int y s ≤ -40 := by
   decide
+
 private lemma w5Int_I_bool :
     ∀ x y : Fin 10, pts10IncompBool x y = true → 31 ≤ ∑ s : Fin 7, w5Int x s * w5Int y s := by
   decide
@@ -649,13 +655,17 @@ private lemma w5Int_I_bool :
 private lemma w1Int_sum1 :
     ∀ s : Fin 7, ∑ x : Fin 10, (if (x : ℕ) < 5 ∨ x = 8 then (1 : ℤ) else 0) * w1Int x s = 0 := by
   decide
+
 private lemma w1Int_sum2 :
     ∀ s : Fin 7, ∑ x : Fin 10, (if (x : ℕ) < 5 then 0 else (1 : ℤ)) * w1Int x s = 0 := by
   decide
+
 private lemma w1Int_bound : ∀ (x : Fin 10) (s : Fin 7), |w1Int x s| ≤ 200 := by decide
+
 private lemma w1Int_C_bool :
     ∀ x y : Fin 10, pts10LtBool x y = true → ∑ s : Fin 7, w1Int x s * w1Int y s ≤ -77 := by
   decide
+
 private lemma w1Int_I_bool :
     ∀ x y : Fin 10, pts10IncompBool x y = true → 31 ≤ ∑ s : Fin 7, w1Int x s * w1Int y s := by
   decide

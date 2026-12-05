@@ -58,9 +58,11 @@ namespace MeasureTheory
 def fractionalKernelConst (d : ℕ) (α : ℝ) : ℝ :=
   α * (2 : ℝ) ^ (α - 1) * Real.Gamma (((d : ℝ) + α) / 2) /
     (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (1 - α / 2))
+
 lemma fractionalKernelConst_def (d : ℕ) (α : ℝ) : fractionalKernelConst d α =
     α * (2 : ℝ) ^ (α - 1) * Real.Gamma (((d : ℝ) + α) / 2) /
       (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (1 - α / 2)) := rfl
+
 /-- For every `d : ℕ` and `0 < α < 2`, `fractionalKernelConst d α` is strictly positive. -/
 theorem fractionalKernelConst_pos (d : ℕ) {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2) :
     0 < fractionalKernelConst d α := by
@@ -69,12 +71,14 @@ theorem fractionalKernelConst_pos (d : ℕ) {α : ℝ} (hα0 : 0 < α) (hα2 : �
   have := Real.Gamma_pos_of_pos (by linarith : 0 < 1 - α / 2)
   have := Real.rpow_pos_of_pos Real.pi_pos ((d : ℝ) / 2)
   have := Real.rpow_pos_of_pos two_pos (α - 1); positivity
+
 private lemma aemeasurable_div_norm_sub_rpow {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     [BorelSpace E] [SecondCountableTopology E] {ν : Measure E} {F : E × E → ℝ}
     (hF : AEStronglyMeasurable F (ν.prod ν)) (s : ℝ) :
     AEStronglyMeasurable (fun z : E × E ↦ F z / ‖z.1 - z.2‖ ^ s) (ν.prod ν) :=
   (hF.aemeasurable.div ((continuous_fst.sub
     continuous_snd).norm.measurable.pow_const s).aemeasurable).aestronglyMeasurable
+
 private lemma sub_norm_le_norm_sub {E : Type*} [SeminormedAddCommGroup E] (x y : E) :
     ‖y‖ - ‖x‖ ≤ ‖x - y‖ :=
   (le_abs_self _).trans ((abs_norm_sub_norm_le y x).trans_eq (norm_sub_rev y x))
@@ -85,44 +89,57 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace
 def fractionalDirichletForm (ν : Measure E) (α : ℝ) (f g : E → ℝ) : ℝ :=
   (1 / 2) * fractionalKernelConst (Module.finrank ℝ E) α * ∫ z : E × E,
     (f z.1 - f z.2) * (g z.1 - g z.2) / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α) ∂(ν.prod ν)
+
 lemma fractionalDirichletForm_def (ν : Measure E) (α : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α f g = (1 / 2) * fractionalKernelConst (Module.finrank ℝ E) α *
       ∫ z : E × E, (f z.1 - f z.2) * (g z.1 - g z.2) /
         ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α) ∂(ν.prod ν) := rfl
+
 lemma fractionalDirichletForm_self_eq (ν : Measure E) (α : ℝ) (f : E → ℝ) :
     fractionalDirichletForm ν α f f = (1 / 2) * fractionalKernelConst (Module.finrank ℝ E) α *
       ∫ z : E × E, (f z.1 - f z.2) ^ 2 /
         ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α) ∂(ν.prod ν) := by
   simp only [fractionalDirichletForm_def, sq]
+
 /-- Membership in the extended domain of the fractional Dirichlet form of order `α`. -/
 def MemFractionalDirichletDomain (ν : Measure E) (α : ℝ) (f : E → ℝ) : Prop :=
   AEStronglyMeasurable f ν ∧ Integrable (fun z : E × E ↦
     (f z.1 - f z.2) ^ 2 / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) (ν.prod ν)
+
 @[simp, grind =] lemma memFractionalDirichletDomain_iff (ν : Measure E) (α : ℝ) (f : E → ℝ) :
     MemFractionalDirichletDomain ν α f ↔ AEStronglyMeasurable f ν ∧ Integrable (fun z : E × E ↦
       (f z.1 - f z.2) ^ 2 / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) (ν.prod ν) := Iff.rfl
+
 lemma MemFractionalDirichletDomain.aestronglyMeasurable {ν : Measure E} {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) : AEStronglyMeasurable f ν := hf.1
+
 lemma MemFractionalDirichletDomain.integrable_energy {ν : Measure E} {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) : Integrable (fun z : E × E ↦
       (f z.1 - f z.2) ^ 2 / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) (ν.prod ν) := hf.2
+
 @[simp] lemma fractionalDirichletForm_zero_left (ν : Measure E) (α : ℝ) (g : E → ℝ) :
     fractionalDirichletForm ν α 0 g = 0 := by simp [fractionalDirichletForm_def]
+
 @[simp] lemma fractionalDirichletForm_zero_right (ν : Measure E) (α : ℝ) (f : E → ℝ) :
     fractionalDirichletForm ν α f 0 = 0 := by simp [fractionalDirichletForm_def]
+
 @[simp] lemma fractionalDirichletForm_const_left (ν : Measure E) (α c : ℝ) (g : E → ℝ) :
     fractionalDirichletForm ν α (fun _ ↦ c) g = 0 := by simp [fractionalDirichletForm_def]
+
 @[simp] lemma fractionalDirichletForm_const_right (ν : Measure E) (α c : ℝ) (f : E → ℝ) :
     fractionalDirichletForm ν α f (fun _ ↦ c) = 0 := by simp [fractionalDirichletForm_def]
+
 /-- Symmetry of the fractional Dirichlet form: `D(f, g) = D(g, f)`. -/
 theorem fractionalDirichletForm_comm (ν : Measure E) (α : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α f g = fractionalDirichletForm ν α g f := by
   simp only [fractionalDirichletForm_def, mul_comm (f _ - f _)]
+
 /-- Nonnegativity of `D(f, f)` for `0 < α < 2`. -/
 theorem fractionalDirichletForm_self_nonneg (ν : Measure E) {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2)
     (f : E → ℝ) : 0 ≤ fractionalDirichletForm ν α f f :=
   mul_nonneg (by have := fractionalKernelConst_pos (Module.finrank ℝ E) hα0 hα2; positivity)
     (integral_nonneg fun z ↦ div_nonneg (mul_self_nonneg _) (Real.rpow_nonneg (norm_nonneg _) _))
+
 lemma fractionalDirichletForm_const_smul_left (ν : Measure E) (α c : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α (c • f) g = c * fractionalDirichletForm ν α f g := by
   rw [fractionalDirichletForm_def, fractionalDirichletForm_def,
@@ -130,25 +147,33 @@ lemma fractionalDirichletForm_const_smul_left (ν : Measure E) (α c : ℝ) (f g
         ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) = fun z ↦
         c * ((f z.1 - f z.2) * (g z.1 - g z.2) / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) by
       ext z; simp only [Pi.smul_apply, smul_eq_mul]; ring, integral_const_mul]; ring
+
 lemma fractionalDirichletForm_const_smul_right (ν : Measure E) (α c : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α f (c • g) = c * fractionalDirichletForm ν α f g := by
   rw [fractionalDirichletForm_comm, fractionalDirichletForm_const_smul_left,
     fractionalDirichletForm_comm]
+
 lemma fractionalDirichletForm_const_smul_self (ν : Measure E) (α c : ℝ) (f : E → ℝ) :
     fractionalDirichletForm ν α (c • f) (c • f) = c ^ 2 * fractionalDirichletForm ν α f f := by
   rw [fractionalDirichletForm_const_smul_left, fractionalDirichletForm_const_smul_right]; ring
+
 @[simp] lemma fractionalDirichletForm_neg_left (ν : Measure E) (α : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α (-f) g = -fractionalDirichletForm ν α f g := by
   simpa using fractionalDirichletForm_const_smul_left ν α (-1) f g
+
 @[simp] lemma fractionalDirichletForm_neg_right (ν : Measure E) (α : ℝ) (f g : E → ℝ) :
     fractionalDirichletForm ν α f (-g) = -fractionalDirichletForm ν α f g := by
   simpa using fractionalDirichletForm_const_smul_right ν α (-1) f g
+
 lemma fractionalDirichletForm_neg_self (ν : Measure E) (α : ℝ) (f : E → ℝ) :
     fractionalDirichletForm ν α (-f) (-f) = fractionalDirichletForm ν α f f := by simp
+
 lemma MemFractionalDirichletDomain.zero (ν : Measure E) (α : ℝ) :
     MemFractionalDirichletDomain ν α 0 := ⟨aestronglyMeasurable_zero, by simp⟩
+
 lemma MemFractionalDirichletDomain.const (ν : Measure E) (α c : ℝ) :
     MemFractionalDirichletDomain ν α (fun _ ↦ c) := ⟨aestronglyMeasurable_const, by simp⟩
+
 lemma MemFractionalDirichletDomain.const_smul {ν : Measure E} {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) (c : ℝ) :
     MemFractionalDirichletDomain ν α (c • f) := ⟨hf.1.const_smul c, by
@@ -156,9 +181,11 @@ lemma MemFractionalDirichletDomain.const_smul {ν : Measure E} {α : ℝ} {f : E
         ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) = fun z ↦
         c ^ 2 * ((f z.1 - f z.2) ^ 2 / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α)) by
       ext z; simp only [Pi.smul_apply, smul_eq_mul]; ring]; exact hf.2.const_mul (c ^ 2)⟩
+
 lemma MemFractionalDirichletDomain.neg {ν : Measure E} {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) : MemFractionalDirichletDomain ν α (-f) := by
   simpa using hf.const_smul (-1)
+
 /-- For functions in the fractional Dirichlet domain, the bilinear integrand is integrable. -/
 theorem MemFractionalDirichletDomain.integrable_bilinear {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f g : E → ℝ}
@@ -174,6 +201,7 @@ theorem MemFractionalDirichletDomain.integrable_bilinear {ν : Measure E} [Borel
     ((f z.1 - f z.2) ^ 2 + (g z.1 - g z.2) ^ 2) / 2 by
       nlinarith [sq_nonneg (|f z.1 - f z.2| - |g z.1 - g z.2|), sq_abs (f z.1 - f z.2),
         sq_abs (g z.1 - g z.2)]) hk).trans_eq (by simp only [Pi.add_apply]; ring)
+
 /-- The fractional Dirichlet domain is closed under addition. -/
 theorem MemFractionalDirichletDomain.add {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f g : E → ℝ}
@@ -189,11 +217,13 @@ theorem MemFractionalDirichletDomain.add {ν : Measure E} [BorelSpace E]
     2 * ((f z.1 - f z.2) ^ 2 + (g z.1 - g z.2) ^ 2) by
       simp only [Pi.add_apply]; nlinarith [sq_nonneg ((f z.1 - f z.2) - (g z.1 - g z.2))])
     hk).trans_eq (by simp only [Pi.add_apply]; ring)
+
 /-- The fractional Dirichlet domain is closed under subtraction. -/
 theorem MemFractionalDirichletDomain.sub {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f g : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) (hg : MemFractionalDirichletDomain ν α g) :
     MemFractionalDirichletDomain ν α (f - g) := by simpa [sub_eq_add_neg] using hf.add hg.neg
+
 /-- Markovian contraction: `f ∈ MemFractionalDirichletDomain ν α` implies `|f|` is too. -/
 theorem MemFractionalDirichletDomain.abs {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f : E → ℝ} (hf : MemFractionalDirichletDomain ν α f) :
@@ -206,6 +236,7 @@ theorem MemFractionalDirichletDomain.abs {ν : Measure E} [BorelSpace E]
   exact div_le_div_of_nonneg_right (by
     rw [← sq_abs (|f z.1| - |f z.2|), ← sq_abs (f z.1 - f z.2)]
     exact pow_le_pow_left₀ (abs_nonneg _) (abs_abs_sub_abs_le_abs_sub (f z.1) (f z.2)) 2) hk
+
 /-- Left additivity of the fractional Dirichlet form on its domain. -/
 theorem fractionalDirichletForm_add_left {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f₁ f₂ g : E → ℝ}
@@ -219,6 +250,7 @@ theorem fractionalDirichletForm_add_left {ν : Measure E} [BorelSpace E]
         (f₂ z.1 - f₂ z.2) * (g z.1 - g z.2) / ‖z.1 - z.2‖ ^ ((Module.finrank ℝ E : ℝ) + α) by
       ext z; simp only [Pi.add_apply]; ring,
     integral_add (hf₁.integrable_bilinear hg) (hf₂.integrable_bilinear hg)]; ring
+
 /-- Right additivity of the fractional Dirichlet form on its domain. -/
 theorem fractionalDirichletForm_add_right {ν : Measure E} [BorelSpace E]
     [SecondCountableTopology E] {α : ℝ} {f g₁ g₂ : E → ℝ}
@@ -227,6 +259,7 @@ theorem fractionalDirichletForm_add_right {ν : Measure E} [BorelSpace E]
       fractionalDirichletForm ν α f g₁ + fractionalDirichletForm ν α f g₂ := by
   rw [fractionalDirichletForm_comm, fractionalDirichletForm_add_left hg₁ hg₂ hf,
     fractionalDirichletForm_comm, fractionalDirichletForm_comm ν α g₂ f]
+
 /-- Parallelogram upper bound for sums: `D(f + g, f + g) ≤ 2 (D(f, f) + D(g, g))`. -/
 theorem fractionalDirichletForm_add_le {ν : Measure E} [BorelSpace E] [SecondCountableTopology E]
     {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2) {f g : E → ℝ}
@@ -242,6 +275,7 @@ theorem fractionalDirichletForm_add_le {ν : Measure E} [BorelSpace E] [SecondCo
       fractionalDirichletForm_comm ν α h f]; ring
   have h1 := hexp g hg; have h2 := hexp (-g) hg.neg
   rw [fractionalDirichletForm_neg_right, fractionalDirichletForm_neg_self] at h2; linarith
+
 /-- Parallelogram upper bound for differences: `D(f - g, f - g) ≤ 2 (D(f, f) + D(g, g))`. -/
 theorem fractionalDirichletForm_sub_le {ν : Measure E} [BorelSpace E] [SecondCountableTopology E]
     {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2) {f g : E → ℝ}
@@ -259,6 +293,7 @@ private lemma norm_sub_rpow_inv_smul {E : Type*} [NormedAddCommGroup E] [NormedS
       rw [← smul_sub, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr.le),
         ← mul_assoc, mul_inv_cancel₀ hr.ne', one_mul],
     Real.mul_rpow hr.le (norm_nonneg _), mul_inv, Real.rpow_neg hr.le]
+
 private lemma prod_inv_smul_measurableEmbedding {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] {r : ℝ} (hr : 0 < r) :
     MeasurableEmbedding (Prod.map (r⁻¹ • · : E → E) (r⁻¹ • · : E → E)) :=
@@ -281,6 +316,7 @@ theorem fractionalDirichletForm_comp_sub (α : ℝ) (f g : E → ℝ) (x₀ : E)
       by ext ⟨x, y⟩; simp [Φ, sub_sub_sub_cancel_right]]
   exact ((measurePreserving_sub_right ν x₀).prod (measurePreserving_sub_right ν x₀)).integral_comp
     ((MeasurableEquiv.subRight x₀).prodCongr (MeasurableEquiv.subRight x₀)).measurableEmbedding Φ
+
 /-- Translation invariance of the fractional Dirichlet domain under an additive Haar measure. -/
 theorem MemFractionalDirichletDomain.comp_sub {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) (x₀ : E) :
@@ -294,6 +330,7 @@ theorem MemFractionalDirichletDomain.comp_sub {α : ℝ} {f : E → ℝ}
     (hmp1.prod hmp1).integrable_comp_emb
       ((MeasurableEquiv.subRight x₀).prodCongr (MeasurableEquiv.subRight x₀)).measurableEmbedding]
   exact hf.2
+
 private lemma map_prod_inv_smul_addHaar (ν : Measure E) [ν.IsAddHaarMeasure] {r : ℝ} (hr : 0 < r) :
     (ν.prod ν).map (Prod.map (r⁻¹ • ·) (r⁻¹ • ·)) =
       ENNReal.ofReal (r ^ (2 * Module.finrank ℝ E)) • (ν.prod ν) := by
@@ -303,6 +340,7 @@ private lemma map_prod_inv_smul_addHaar (ν : Measure E) [ν.IsAddHaarMeasure] {
   rw [← Measure.map_prod_map ν ν (measurable_const_smul r⁻¹) (measurable_const_smul r⁻¹),
     hmap1, Measure.prod_smul_left, Measure.prod_smul_right, smul_smul,
     ← ENNReal.ofReal_mul (pow_nonneg hr.le _), ← pow_add, two_mul]
+
 /-- Exact dilation scaling: for `r > 0`, `D(f(r⁻¹ • ·), g(r⁻¹ • ·)) = r^{d - α} D(f, g)`. -/
 theorem fractionalDirichletForm_comp_smul (α : ℝ) (f g : E → ℝ) {r : ℝ} (hr : 0 < r) :
     fractionalDirichletForm ν α (fun x ↦ f (r⁻¹ • x)) (fun x ↦ g (r⁻¹ • x)) =
@@ -323,12 +361,14 @@ theorem fractionalDirichletForm_comp_smul (α : ℝ) (f g : E → ℝ) {r : ℝ}
         ((1 / 2) * fractionalKernelConst d α * ∫ w, Φ w ∂(ν.prod ν)) by ring,
     ← Real.rpow_natCast r (2 * d), ← Real.rpow_add hr]
   congr 2; push_cast; ring
+
 /-- Forward dilation scaling: for `r > 0`, `D(f(r • ·), g(r • ·)) = r^{α - d} D(f, g)`. -/
 theorem fractionalDirichletForm_comp_pos_smul (α : ℝ) (f g : E → ℝ) {r : ℝ} (hr : 0 < r) :
     fractionalDirichletForm ν α (fun x ↦ f (r • x)) (fun x ↦ g (r • x)) =
       r ^ (α - (Module.finrank ℝ E : ℝ)) * fractionalDirichletForm ν α f g := by
   have h := fractionalDirichletForm_comp_smul (ν := ν) α f g (inv_pos.mpr hr)
   simp only [inv_inv] at h; rw [h, Real.inv_rpow hr.le, ← Real.rpow_neg hr.le, neg_sub]
+
 /-- Dilation invariance of the fractional Dirichlet domain under `x ↦ r⁻¹ • x` (`r > 0`). -/
 theorem MemFractionalDirichletDomain.comp_inv_smul {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) {r : ℝ} (hr : 0 < r) :
@@ -344,11 +384,13 @@ theorem MemFractionalDirichletDomain.comp_inv_smul {α : ℝ} {f : E → ℝ}
   refine Integrable.const_mul (((prod_inv_smul_measurableEmbedding hr).integrable_map_iff
     (g := Ψ)).mp ?_) _
   rw [map_prod_inv_smul_addHaar ν hr]; exact hf.2.smul_measure ENNReal.ofReal_ne_top
+
 /-- Dilation invariance of the fractional Dirichlet domain under `x ↦ r • x` (`r > 0`). -/
 theorem MemFractionalDirichletDomain.comp_smul {α : ℝ} {f : E → ℝ}
     (hf : MemFractionalDirichletDomain ν α f) {r : ℝ} (hr : 0 < r) :
     MemFractionalDirichletDomain ν α (fun x ↦ f (r • x)) := by
   simpa using hf.comp_inv_smul (inv_pos.mpr hr)
+
 /-- Non-tautology witness: `x ↦ ‖x‖` is not in `MemFractionalDirichletDomain ν α` (`0 < α ≤ 2`). -/
 theorem not_memFractionalDirichletDomain_norm [Nontrivial E] {α : ℝ} (hα0 : 0 < α) (hα2 : α ≤ 2) :
     ¬ MemFractionalDirichletDomain ν α (fun x ↦ ‖x‖) := by
@@ -378,32 +420,42 @@ section RadialCutoff
 /-- Radial piecewise-linear cutoff `max 0 (min 1 (2 - ‖x‖ / l))` (`1` on `closedBall 0 l`, `0`
 outside `ball 0 (2 * l)`). -/
 def radialCutoff {E : Type*} [Norm E] (l : ℝ) (x : E) : ℝ := max 0 (min 1 (2 - ‖x‖ / l))
+
 lemma radialCutoff_def {E : Type*} [Norm E] (l : ℝ) (x : E) :
     radialCutoff l x = max 0 (min 1 (2 - ‖x‖ / l)) := rfl
+
 @[simp] lemma radialCutoff_nonneg {E : Type*} [Norm E] (l : ℝ) (x : E) : 0 ≤ radialCutoff l x :=
   le_max_left _ _
+
 @[simp] lemma radialCutoff_le_one {E : Type*} [Norm E] (l : ℝ) (x : E) : radialCutoff l x ≤ 1 :=
   max_le zero_le_one (min_le_left _ _)
+
 lemma radialCutoff_eq_one_of_norm_le {E : Type*} [Norm E] {l : ℝ} (hl : 0 < l)
     {x : E} (hx : ‖x‖ ≤ l) : radialCutoff l x = 1 := by
   rw [radialCutoff_def, min_eq_left (by linarith [(div_le_one hl).mpr hx]),
     max_eq_right zero_le_one]
+
 lemma radialCutoff_eq_one_of_mem_ball {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (hl : 0 < l)
     {x : E} (hx : x ∈ ball (0 : E) l) : radialCutoff l x = 1 :=
   radialCutoff_eq_one_of_norm_le hl (mem_ball_zero_iff.mp hx).le
+
 lemma radialCutoff_eq_zero_of_le_norm {E : Type*} [Norm E] {l : ℝ} (hl : 0 < l)
     {x : E} (hx : 2 * l ≤ ‖x‖) : radialCutoff l x = 0 :=
   max_eq_left ((min_le_right _ _).trans (by linarith [(le_div_iff₀ hl).mpr hx]))
+
 lemma radialCutoff_eq_zero_of_notMem_ball {E : Type*} [SeminormedAddCommGroup E]
     {l : ℝ} (hl : 0 < l) {x : E} (hx : x ∉ ball (0 : E) (2 * l)) : radialCutoff l x = 0 :=
   radialCutoff_eq_zero_of_le_norm hl (by rwa [mem_ball_zero_iff, not_lt] at hx)
+
 lemma radialCutoff_eq_of_mem_annulus {E : Type*} [Norm E] {l : ℝ} (hl : 0 < l) {x : E}
     (hlo : l ≤ ‖x‖) (hhi : ‖x‖ ≤ 2 * l) : radialCutoff l x = 2 - ‖x‖ / l := by
   rw [radialCutoff_def, min_eq_right (by linarith [(one_le_div hl).mpr hlo]),
     max_eq_right (by linarith [(div_le_iff₀ hl).mpr hhi])]
+
 lemma sub_div_le_radialCutoff {E : Type*} [Norm E] {l : ℝ} (hl : 0 < l) {x : E}
     (hlo : l ≤ ‖x‖) (hhi : ‖x‖ ≤ 2 * l) : 2 - ‖x‖ / l ≤ radialCutoff l x :=
   (radialCutoff_eq_of_mem_annulus hl hlo hhi).ge
+
 lemma radialCutoff_mono_radius {E : Type*} [Norm E] {l₁ l₂ : ℝ}
     (hl₁ : 0 < l₁) (h : l₁ ≤ l₂) (x : E) : radialCutoff l₁ x ≤ radialCutoff l₂ x := by
   rcases le_or_gt 0 ‖x‖ with hx | hx
@@ -412,17 +464,21 @@ lemma radialCutoff_mono_radius {E : Type*} [Norm E] {l₁ l₂ : ℝ}
   · rw [radialCutoff_def, radialCutoff_def,
       min_eq_left (by linarith [div_neg_of_neg_of_pos hx hl₁]),
       min_eq_left (by linarith [div_neg_of_neg_of_pos hx (hl₁.trans_le h)])]
+
 lemma radialCutoff_scale {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {l : ℝ} (hl : 0 < l) (x : E) : radialCutoff l x = radialCutoff 1 (l⁻¹ • x) := by
   simp only [radialCutoff_def, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hl.le), div_one,
     inv_mul_eq_div]
+
 lemma radialCutoff_comp_smul {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {l r : ℝ} (hr : 0 < r) (x : E) : radialCutoff l (r • x) = radialCutoff (l / r) x := by
   simp only [radialCutoff_def, norm_smul, Real.norm_of_nonneg hr.le, div_div_eq_mul_div,
     mul_comm r ‖x‖]
+
 lemma radialCutoff_mul_smul {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     {c l : ℝ} (hc : 0 < c) (x : E) : radialCutoff (c * l) (c • x) = radialCutoff l x := by
   rw [radialCutoff_comp_smul hc, mul_div_cancel_left₀ l hc.ne']
+
 lemma abs_radialCutoff_sub_le {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (hl : 0 < l)
     (x y : E) : |radialCutoff l x - radialCutoff l y| ≤ ‖x - y‖ / l := by
   have h1 : |radialCutoff l x - radialCutoff l y| ≤
@@ -437,24 +493,29 @@ lemma abs_radialCutoff_sub_le {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (
   rw [show (2 - ‖x‖ / l) - (2 - ‖y‖ / l) = -(‖x‖ - ‖y‖) / l by ring, abs_div, abs_neg,
     abs_of_pos hl]
   exact div_le_div_of_nonneg_right (abs_norm_sub_norm_le x y) hl.le
+
 /-- `radialCutoff l` is `l⁻¹`-Lipschitz for every `l > 0`. -/
 theorem lipschitzWith_radialCutoff {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (hl : 0 < l) :
     LipschitzWith (Real.toNNReal l⁻¹) (radialCutoff (E := E) l) :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [Real.dist_eq, dist_eq_norm, Real.coe_toNNReal _ (inv_nonneg.mpr hl.le), inv_mul_eq_div]
     exact abs_radialCutoff_sub_le hl x y
+
 lemma continuous_radialCutoff {E : Type*} [SeminormedAddCommGroup E] (l : ℝ) :
     Continuous (radialCutoff (E := E) l) :=
   continuous_const.max (continuous_const.min (continuous_const.sub (continuous_norm.div_const l)))
+
 /-- On a proper space, `radialCutoff l` has compact support for every `l > 0`. -/
 theorem hasCompactSupport_radialCutoff {E : Type*} [SeminormedAddCommGroup E] [ProperSpace E]
     {l : ℝ} (hl : 0 < l) : HasCompactSupport (radialCutoff (E := E) l) :=
   HasCompactSupport.of_support_subset_isCompact (isCompact_closedBall (0 : E) (2 * l)) fun x hx ↦
     by_contra fun h ↦ hx (radialCutoff_eq_zero_of_le_norm hl
       (not_le.mp (by rwa [mem_closedBall_zero_iff] at h)).le)
+
 lemma radialCutoff_le_indicator_ball {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (hl : 0 < l)
     (x : E) : radialCutoff l x ≤ (ball (0 : E) (2 * l)).indicator (fun _ ↦ (1 : ℝ)) x := by
   by_cases hx : x ∈ ball (0 : E) (2 * l) <;> simp [hx, radialCutoff_eq_zero_of_notMem_ball hl]
+
 lemma indicator_ball_le_radialCutoff {E : Type*} [SeminormedAddCommGroup E] {l : ℝ} (hl : 0 < l)
     (x : E) : (ball (0 : E) l).indicator (fun _ ↦ (1 : ℝ)) x ≤ radialCutoff l x := by
   by_cases hx : x ∈ ball (0 : E) l <;> simp [hx, radialCutoff_eq_one_of_mem_ball hl]
@@ -560,18 +621,21 @@ theorem memFractionalDirichletDomain_of_lipschitzWith_of_hasCompactSupport [Nont
   · simp [show (x, y) ∈ S from ⟨hx, trivial⟩, show (y, x) ∉ S from fun h ↦ hy h.1]
   · simp [show (x, y) ∉ S from fun h ↦ hx h.1, show (y, x) ∈ S from ⟨hy, trivial⟩, hΦ_sym]
   · simp [S, hx, hy, Φ, hf_zero x hx, hf_zero y hy]
+
 /-- Compactly supported `C^n` (`n ≠ 0`, e.g. `C^1` or `C^∞`) functions lie in the domain. -/
 theorem memFractionalDirichletDomain_of_contDiff_of_hasCompactSupport [Nontrivial E]
     {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2) {n : WithTop ℕ∞} (hn : n ≠ 0) {f : E → ℝ}
     (hf : ContDiff ℝ n f) (hsupp : HasCompactSupport f) : MemFractionalDirichletDomain ν α f :=
   let ⟨_, hK⟩ := hf.lipschitzWith_of_hasCompactSupport hsupp hn
   memFractionalDirichletDomain_of_lipschitzWith_of_hasCompactSupport hα0 hα2 hK hsupp
+
 /-- `radialCutoff l` (`l > 0`) lies in `MemFractionalDirichletDomain ν α` (`0 < α < 2`). -/
 theorem memFractionalDirichletDomain_radialCutoff [Nontrivial E]
     {α l : ℝ} (hα0 : 0 < α) (hα2 : α < 2) (hl : 0 < l) :
     MemFractionalDirichletDomain ν α (radialCutoff l) :=
   memFractionalDirichletDomain_of_lipschitzWith_of_hasCompactSupport hα0 hα2
     (lipschitzWith_radialCutoff hl) (hasCompactSupport_radialCutoff hl)
+
 /-- Exact energy scaling: `D(radialCutoff l, radialCutoff l) = l^{d - α} D(radialCutoff 1, ·)`. -/
 theorem fractionalDirichletForm_radialCutoff_eq (α : ℝ) {l : ℝ} (hl : 0 < l) :
     fractionalDirichletForm ν α (radialCutoff l) (radialCutoff l) = l ^ ((Module.finrank ℝ E : ℝ) -
@@ -579,6 +643,7 @@ theorem fractionalDirichletForm_radialCutoff_eq (α : ℝ) {l : ℝ} (hl : 0 < l
   rw [show radialCutoff (E := E) l = fun x ↦ radialCutoff 1 (l⁻¹ • x) from
     funext (radialCutoff_scale hl),
     fractionalDirichletForm_comp_smul α (radialCutoff 1) (radialCutoff 1) hl]
+
 /-- On a nontrivial space, `radialCutoff 1` has strictly positive fractional Dirichlet energy for
 `0 < α < 2`. -/
 theorem fractionalDirichletForm_radialCutoff_one_pos [Nontrivial E]
@@ -628,21 +693,26 @@ constant `C_H` on a function domain `𝒟`. -/
 def SatisfiesFractionalHardy (ν : Measure E) (α : ℝ) (𝒟 : Set (E → ℝ)) (C_H : ℝ) : Prop :=
   ∀ f ∈ 𝒟, Integrable (fun x ↦ f x ^ 2 / ‖x‖ ^ α) ν ∧
     ∫ x, f x ^ 2 / ‖x‖ ^ α ∂ν ≤ C_H * fractionalDirichletForm ν α f f
+
 lemma satisfiesFractionalHardy_def (ν : Measure E) (α : ℝ) (𝒟 : Set (E → ℝ)) (C_H : ℝ) :
     SatisfiesFractionalHardy ν α 𝒟 C_H = (∀ f ∈ 𝒟, Integrable (fun x ↦ f x ^ 2 / ‖x‖ ^ α) ν ∧
       ∫ x, f x ^ 2 / ‖x‖ ^ α ∂ν ≤ C_H * fractionalDirichletForm ν α f f) := rfl
+
 @[simp, grind =] lemma satisfiesFractionalHardy_iff (ν : Measure E) (α : ℝ)
     (𝒟 : Set (E → ℝ)) (C_H : ℝ) :
     SatisfiesFractionalHardy ν α 𝒟 C_H ↔ ∀ f ∈ 𝒟, Integrable (fun x ↦ f x ^ 2 / ‖x‖ ^ α) ν ∧
       ∫ x, f x ^ 2 / ‖x‖ ^ α ∂ν ≤ C_H * fractionalDirichletForm ν α f f := Iff.rfl
+
 lemma SatisfiesFractionalHardy.mono_domain {ν : Measure E} {α C_H : ℝ}
     {𝒟₁ 𝒟₂ : Set (E → ℝ)} (h : SatisfiesFractionalHardy ν α 𝒟₂ C_H) (hsub : 𝒟₁ ⊆ 𝒟₂) :
     SatisfiesFractionalHardy ν α 𝒟₁ C_H := fun f hf ↦ h f (hsub hf)
+
 lemma SatisfiesFractionalHardy.mono_const {ν : Measure E} {α C₁ C₂ : ℝ} {𝒟 : Set (E → ℝ)}
     (hα0 : 0 < α) (hα2 : α < 2) (h : SatisfiesFractionalHardy ν α 𝒟 C₁) (hle : C₁ ≤ C₂) :
     SatisfiesFractionalHardy ν α 𝒟 C₂ := fun f hf ↦
   ⟨(h f hf).1, (h f hf).2.trans (mul_le_mul_of_nonneg_right hle
     (fractionalDirichletForm_self_nonneg ν hα0 hα2 f))⟩
+
 /-- Predicate asserting that `ν` satisfies the fractional Sobolev inequality of order `α` with
 constant `C_S` on a function domain `𝒟`. -/
 def SatisfiesFractionalSobolev (ν : Measure E) (α : ℝ) (𝒟 : Set (E → ℝ)) (C_S : ℝ) : Prop :=
@@ -651,6 +721,7 @@ def SatisfiesFractionalSobolev (ν : Measure E) (α : ℝ) (𝒟 : Set (E → �
     (∫ x, |f x| ^ (2 * (Module.finrank ℝ E : ℝ) / ((Module.finrank ℝ E : ℝ) - α)) ∂ν) ^
       (((Module.finrank ℝ E : ℝ) - α) / (Module.finrank ℝ E : ℝ)) ≤
       C_S * fractionalDirichletForm ν α f f
+
 lemma satisfiesFractionalSobolev_def (ν : Measure E) (α : ℝ) (𝒟 : Set (E → ℝ)) (C_S : ℝ) :
     SatisfiesFractionalSobolev ν α 𝒟 C_S =
       (∀ f ∈ 𝒟, Integrable (fun x ↦ |f x| ^ (2 * (Module.finrank ℝ E : ℝ) /
@@ -658,6 +729,7 @@ lemma satisfiesFractionalSobolev_def (ν : Measure E) (α : ℝ) (𝒟 : Set (E 
         (∫ x, |f x| ^ (2 * (Module.finrank ℝ E : ℝ) / ((Module.finrank ℝ E : ℝ) - α)) ∂ν) ^
           (((Module.finrank ℝ E : ℝ) - α) / (Module.finrank ℝ E : ℝ)) ≤
           C_S * fractionalDirichletForm ν α f f) := rfl
+
 @[simp, grind =] lemma satisfiesFractionalSobolev_iff (ν : Measure E) (α : ℝ)
     (𝒟 : Set (E → ℝ)) (C_S : ℝ) :
     SatisfiesFractionalSobolev ν α 𝒟 C_S ↔ ∀ f ∈ 𝒟,
@@ -666,9 +738,11 @@ lemma satisfiesFractionalSobolev_def (ν : Measure E) (α : ℝ) (𝒟 : Set (E 
         (∫ x, |f x| ^ (2 * (Module.finrank ℝ E : ℝ) / ((Module.finrank ℝ E : ℝ) - α)) ∂ν) ^
           (((Module.finrank ℝ E : ℝ) - α) / (Module.finrank ℝ E : ℝ)) ≤
           C_S * fractionalDirichletForm ν α f f := Iff.rfl
+
 lemma SatisfiesFractionalSobolev.mono_domain {ν : Measure E} {α C_S : ℝ}
     {𝒟₁ 𝒟₂ : Set (E → ℝ)} (h : SatisfiesFractionalSobolev ν α 𝒟₂ C_S) (hsub : 𝒟₁ ⊆ 𝒟₂) :
     SatisfiesFractionalSobolev ν α 𝒟₁ C_S := fun f hf ↦ h f (hsub hf)
+
 lemma SatisfiesFractionalSobolev.mono_const {ν : Measure E} {α C₁ C₂ : ℝ} {𝒟 : Set (E → ℝ)}
     (hα0 : 0 < α) (hα2 : α < 2) (h : SatisfiesFractionalSobolev ν α 𝒟 C₁) (hle : C₁ ≤ C₂) :
     SatisfiesFractionalSobolev ν α 𝒟 C₂ := fun f hf ↦
@@ -826,6 +900,7 @@ private lemma integral_pos_of_one_le_ball {E : Type*} [NormedAddCommGroup E] [No
       ν.real (ball (0 : E) 1) = ∫ _ in ball (0 : E) 1, (1 : ℝ) ∂ν).trans_le
         (setIntegral_mono_ae_restrict (integrableOn_const measure_ball_lt_top.ne)
           hg.integrableOn h1)).trans (setIntegral_le_integral hg hnn))
+
 private lemma ae_one_le_div_norm_rpow_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] {ν : Measure E}
     [ν.IsAddHaarMeasure] {α : ℝ} (hα0 : 0 < α) :
@@ -834,6 +909,7 @@ private lemma ae_one_le_div_norm_rpow_ball {E : Type*} [NormedAddCommGroup E] [N
     ae_restrict_of_ae (compl_mem_ae_iff.mpr (measure_singleton (μ := ν) (0 : E)))] with x hx hx0
   exact (one_le_div (Real.rpow_pos_of_pos (norm_pos_iff.mpr hx0) _)).mpr
     (Real.rpow_le_one (norm_nonneg x) (mem_ball_zero_iff.mp hx).le hα0.le)
+
 private lemma integral_radialCutoff_one_sq_pos {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {ν : Measure E}
     [ν.IsAddHaarMeasure] : 0 < ∫ x, radialCutoff (1 : ℝ) x ^ 2 ∂ν :=
@@ -879,6 +955,7 @@ theorem exists_satisfiesFractionalHardy_radialCutoffSpan
         ext x; simp only [Pi.smul_apply, smul_eq_mul]; ring,
     integral_const_mul, fractionalDirichletForm_const_smul_self]
   exact ⟨h1_int.const_mul (c ^ 2), by rw [mul_left_comm, div_mul_cancel₀ _ hDpos.ne']⟩
+
 /-- Positive witness: `SatisfiesFractionalSobolev` holds on `span {radialCutoff 1}` (`C_S > 0`). -/
 theorem exists_satisfiesFractionalSobolev_radialCutoffSpan
     {α : ℝ} (hα0 : 0 < α) (hα2 : α < 2) (hαd : α < (Module.finrank ℝ E : ℝ)) :
@@ -909,6 +986,7 @@ theorem exists_satisfiesFractionalSobolev_radialCutoffSpan
   rw [Real.mul_rpow (Real.rpow_nonneg (abs_nonneg _) _) hIpos.le, ← Real.rpow_mul (abs_nonneg c),
     show s * ((d - α) / d) = 2 by simp only [s]; field_simp, Real.rpow_two, sq_abs,
     mul_left_comm, div_mul_cancel₀ _ hDpos.ne']
+
 /-- Negative witness: no constant satisfies `SatisfiesFractionalHardy` if `(fun _ ↦ 1) ∈ 𝒟`. -/
 theorem not_satisfiesFractionalHardy_of_const_mem {𝒟 : Set (E → ℝ)} {α C_H : ℝ} (hα0 : 0 < α)
     (h1 : (fun _ ↦ (1 : ℝ)) ∈ 𝒟) : ¬ SatisfiesFractionalHardy ν α 𝒟 C_H := fun hH ↦ by
@@ -916,6 +994,7 @@ theorem not_satisfiesFractionalHardy_of_const_mem {𝒟 : Set (E → ℝ)} {α C
   linarith [integral_pos_of_one_le_ball hint
     (ae_of_all _ fun x ↦ div_nonneg (sq_nonneg _) (Real.rpow_nonneg (norm_nonneg _) _))
     ((ae_one_le_div_norm_rpow_ball hα0).mono fun _ h ↦ by simpa using h)]
+
 /-- Negative witness: no `C_H ≤ 0` satisfies `SatisfiesFractionalHardy` if `radialCutoff 1 ∈ 𝒟`. -/
 theorem not_satisfiesFractionalHardy_of_nonpos {𝒟 : Set (E → ℝ)} {α C_H : ℝ} (hα0 : 0 < α)
     (hα2 : α < 2) (h1 : radialCutoff (1 : ℝ) ∈ 𝒟) (hC : C_H ≤ 0) :
@@ -927,6 +1006,7 @@ theorem not_satisfiesFractionalHardy_of_nonpos {𝒟 : Set (E → ℝ)} {α C_H 
       filter_upwards [ae_restrict_mem measurableSet_ball, ae_one_le_div_norm_rpow_ball hα0]
         with x hx hdiv; rwa [radialCutoff_eq_one_of_mem_ball one_pos hx, one_pow])
   nlinarith
+
 /-- Negative witness: no `C_S ≤ 0` satisfies `SatisfiesFractionalSobolev` when
 `radialCutoff 1 ∈ 𝒟`. -/
 theorem not_satisfiesFractionalSobolev_of_nonpos {𝒟 : Set (E → ℝ)} {α C_S : ℝ} (hα0 : 0 < α)
@@ -1012,6 +1092,7 @@ theorem exists_fractionalCKN_pos_weight {α γ τ : ℝ} (hα0 : 0 < α) (hα2 :
           Real.rpow_one, div_mul_cancel₀ M hω_pow.ne']
     _ ≤ (∫ x, (‖x‖ ^ γ * |f x|) ^ τ ∂ν) ^ (2 / τ) := Real.rpow_le_rpow
         (mul_nonneg (Real.rpow_nonneg hR_sub.le _) hω.le) hlow_ball (by positivity)
+
 /-- **Sharp `C_c^∞` counterexample to unrestricted fractional CKN at the scaling exponent.** -/
 theorem not_fractionalCKN_of_pos_weight {α γ : ℝ} (hα0 : 0 < α) (hα2 : α < 2)
     (hαd : α < (Module.finrank ℝ E : ℝ)) (hγ0 : 0 < γ)
@@ -1121,6 +1202,7 @@ theorem weightedNash_of_fractionalSobolev {ν : Measure E} {𝒟 : Set (E → �
     show 2 * (τ - 2) / τ = 2 * α / d by rw [hτ2]; simp only [τ]; field_simp] at hnash
   exact ⟨hint, hnash.trans (by simpa [τ, d] using mul_le_mul_of_nonneg_right hSle (Real.rpow_nonneg
     (integral_nonneg_of_ae (hψ_nn.mono fun x hx ↦ mul_nonneg (abs_nonneg _) hx)) _))⟩
+
 /-- **Weighted Nash inequality from the fractional Caffarelli–Kohn–Nirenberg inequality.** -/
 theorem weightedNash_of_fractionalCKN {ν : Measure E} {𝒟 : Set (E → ℝ)} {α γ τ C_H C_S : ℝ}
     (hα0 : 0 < α) (hαd : α < (Module.finrank ℝ E : ℝ)) (hγ_lo : -α / 2 ≤ γ) (hγ_hi : γ ≤ 0)

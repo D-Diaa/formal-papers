@@ -1125,10 +1125,15 @@ structure SwapIntPair where
 namespace SwapIntPair
 
 instance : Zero SwapIntPair := ⟨⟨0, 0⟩⟩
+
 instance : One SwapIntPair := ⟨⟨1, 1⟩⟩
+
 instance : Add SwapIntPair := ⟨fun p q ↦ ⟨p.fst + q.fst, p.snd + q.snd⟩⟩
+
 instance : Neg SwapIntPair := ⟨fun p ↦ ⟨-p.fst, -p.snd⟩⟩
+
 instance : Sub SwapIntPair := ⟨fun p q ↦ ⟨p.fst - q.fst, p.snd - q.snd⟩⟩
+
 instance : Mul SwapIntPair := ⟨fun p q ↦ ⟨p.fst * q.fst, p.snd * q.snd⟩⟩
 
 instance instCommRing : CommRing SwapIntPair where

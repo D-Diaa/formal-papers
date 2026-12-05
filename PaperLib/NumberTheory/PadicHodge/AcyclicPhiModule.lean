@@ -69,16 +69,20 @@ variable [CommSemiring K] [AddCommMonoid V] [Module K V]
 /-- Orthogonal dual filtration $\mathrm{Fil}_\perp^i V^* = (\mathrm{Fil}^{1 - i} V)^\perp$. -/
 def orthZFiltration (Fil : ℤ → Submodule K V) : ℤ → Submodule K (Module.Dual K V) :=
   fun i ↦ (Fil (1 - i)).dualAnnihilator
+
 /-- Unfolded definition of `Submodule.orthZFiltration`. -/
 theorem orthZFiltration_def (Fil : ℤ → Submodule K V) :
     orthZFiltration Fil = fun i ↦ (Fil (1 - i)).dualAnnihilator := rfl
+
 /-- Evaluation of `Submodule.orthZFiltration` at degree $i \in \mathbb{Z}$. -/
 @[simp, grind =] theorem orthZFiltration_apply (Fil : ℤ → Submodule K V) (i : ℤ) :
     orthZFiltration Fil i = (Fil (1 - i)).dualAnnihilator := rfl
+
 /-- Membership criterion for `Submodule.orthZFiltration`. -/
 @[grind =] theorem mem_orthZFiltration_iff {Fil : ℤ → Submodule K V} {i : ℤ}
     {φ : Module.Dual K V} : φ ∈ orthZFiltration Fil i ↔ ∀ v ∈ Fil (1 - i), φ v = 0 :=
   Submodule.mem_dualAnnihilator φ
+
 /-- Antitonicity of `orthZFiltration Fil`. -/
 theorem _root_.Antitone.orthZFiltration {Fil : ℤ → Submodule K V} (hFil : Antitone Fil) :
     Antitone (orthZFiltration Fil) := fun _ _ hij ↦ Submodule.dualAnnihilator_anti (hFil (by omega))
@@ -162,12 +166,15 @@ variable [Semiring K] [AddCommMonoid V] [Module K V]
 /-- Replace the degree-$i_0$ step of `Fil` by `H`. -/
 def shrinkZFiltration (Fil : ℤ → Submodule K V) (i₀ : ℤ) (H : Submodule K V) :
     ℤ → Submodule K V := fun i ↦ if i = i₀ then H else Fil i
+
 /-- Unfolded definition of `Submodule.shrinkZFiltration`. -/
 theorem shrinkZFiltration_def (Fil : ℤ → Submodule K V) (i₀ : ℤ) (H : Submodule K V) :
     shrinkZFiltration Fil i₀ H = fun i ↦ if i = i₀ then H else Fil i := rfl
+
 /-- Evaluation of `Submodule.shrinkZFiltration` at degree $i \in \mathbb{Z}$. -/
 @[simp, grind =] theorem shrinkZFiltration_apply (Fil : ℤ → Submodule K V) (i₀ : ℤ)
     (H : Submodule K V) (i : ℤ) : shrinkZFiltration Fil i₀ H i = if i = i₀ then H else Fil i := rfl
+
 /-- Pointwise containment `shrinkZFiltration Fil i₀ H i ≤ Fil i` when `H ≤ Fil i₀`. -/
 theorem shrinkZFiltration_le {Fil : ℤ → Submodule K V} {i₀ : ℤ} {H : Submodule K V}
     (hhi : H ≤ Fil i₀) (i : ℤ) : shrinkZFiltration Fil i₀ H i ≤ Fil i := by
@@ -282,6 +289,7 @@ def dualFrobenius (φ : D ≃ₛₗ[σ.toRingHom] D) :
 /-- Evaluation of `dualFrobenius φ μ v`. -/
 @[simp, grind =] theorem dualFrobenius_apply (φ : D ≃ₛₗ[σ.toRingHom] D)
     (μ : Module.Dual K₀ D) (v : D) : dualFrobenius φ μ v = σ (μ (φ.symm v)) := rfl
+
 /-- Evaluation of `(dualFrobenius φ).symm μ v`. -/
 @[simp, grind =] theorem dualFrobenius_symm_apply (φ : D ≃ₛₗ[σ.toRingHom] D)
     (μ : Module.Dual K₀ D) (v : D) : (dualFrobenius φ).symm μ v = σ.symm (μ (φ v)) := rfl
@@ -326,9 +334,11 @@ noncomputable def dual (M : FilteredPhiNModule p K₀ σ K D) :
 /-- The Frobenius bijection on `M.dual`. -/
 @[simp] theorem dual_frobenius (M : FilteredPhiNModule p K₀ σ K D) :
     M.dual.frobenius = dualFrobenius M.frobenius := rfl
+
 /-- The monodromy operator on `M.dual`. -/
 @[simp] theorem dual_monodromy (M : FilteredPhiNModule p K₀ σ K D) :
     M.dual.monodromy = -M.monodromy.dualMap := rfl
+
 /-- The Hodge filtration on `M.dual`. -/
 @[simp] theorem dual_filtration (M : FilteredPhiNModule p K₀ σ K D) :
     M.dual.filtration = Submodule.pullbackZFiltration
@@ -433,16 +443,20 @@ variable {p : ℕ} {K₀ : Type*} [Field K₀] {σ : K₀ ≃+* K₀}
 $\deg_{\mathrm{FF}}(\underline{D}) = t_H(\underline{D}) - t_{N, v}(\underline{D})$. -/
 noncomputable def ffDeg (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) : ℤ :=
   M.hodgeEndpoint - M.newtonEndpoint v
+
 /-- Unfolded definition of `FilteredPhiNModule.ffDeg`. -/
 theorem ffDeg_def (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) :
     M.ffDeg v = M.hodgeEndpoint - M.newtonEndpoint v := rfl
+
 /-- Fargues–Fontaine slope
 $\mu_{\mathrm{FF}}(\underline{D}) = \deg_{\mathrm{FF}}(\underline{D}) / \dim_{K_0} D$. -/
 noncomputable def ffSlope (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) :
     ℚ := (M.ffDeg v : ℚ) / (Module.finrank K₀ D : ℚ)
+
 /-- Unfolded definition of `FilteredPhiNModule.ffSlope`. -/
 theorem ffSlope_def (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) :
     M.ffSlope v = (M.ffDeg v : ℚ) / (Module.finrank K₀ D : ℚ) := rfl
+
 /-- On a zero-dimensional module, `ffSlope` equals $0$. -/
 theorem ffSlope_of_finrank_eq_zero (M : FilteredPhiNModule p K₀ σ K D)
     (v : AddValuation K₀ (WithTop ℤ)) (h0 : Module.finrank K₀ D = 0) : M.ffSlope v = 0 := by
@@ -560,11 +574,13 @@ noncomputable def quotient (M : FilteredPhiNModule p K₀ σ K D) (D' : Submodul
     (D' : Submodule K₀ D) (hD' : M.IsPhiNStable D') (x : D) :
     (M.quotient D' hD').frobenius (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (M.frobenius x) := rfl
+
 /-- Action of `(M.quotient D' hD').monodromy` on quotient classes. -/
 @[simp, grind =] theorem quotient_monodromy_mk (M : FilteredPhiNModule p K₀ σ K D)
     (D' : Submodule K₀ D) (hD' : M.IsPhiNStable D') (x : D) :
     (M.quotient D' hD').monodromy (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (M.monodromy x) := rfl
+
 /-- The Hodge filtration on `M.quotient D' hD'`. -/
 @[simp] theorem quotient_filtration (M : FilteredPhiNModule p K₀ σ K D) (D' : Submodule K₀ D)
     (hD' : M.IsPhiNStable D') : (M.quotient D' hD').filtration =
@@ -611,19 +627,23 @@ theorem ffDeg_subobject_add_quotient (M : FilteredPhiNModule p K₀ σ K D)
 /-- **Acyclicity**: $\deg_{\mathrm{FF}}(D') \le \deg_{\mathrm{FF}}(M)$ for all stable $D' \le D$. -/
 def IsAcyclic (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) : Prop :=
   ∀ (D' : Submodule K₀ D) (hD' : M.IsPhiNStable D'), (M.subobject D' hD').ffDeg v ≤ M.ffDeg v
+
 /-- Unfolded definition of `FilteredPhiNModule.IsAcyclic`. -/
 theorem isAcyclic_def (M : FilteredPhiNModule p K₀ σ K D) (v : AddValuation K₀ (WithTop ℤ)) :
     M.IsAcyclic v = (∀ (D' : Submodule K₀ D) (hD' : M.IsPhiNStable D'),
       (M.subobject D' hD').ffDeg v ≤ M.ffDeg v) := rfl
+
 /-- Equivalence characterization of `FilteredPhiNModule.IsAcyclic`. -/
 @[simp, grind =] theorem isAcyclic_iff {M : FilteredPhiNModule p K₀ σ K D}
     {v : AddValuation K₀ (WithTop ℤ)} : M.IsAcyclic v ↔
       ∀ (D' : Submodule K₀ D) (hD' : M.IsPhiNStable D'),
         (M.subobject D' hD').ffDeg v ≤ M.ffDeg v := Iff.rfl
+
 /-- An acyclic module has $\deg_{\mathrm{FF}}(M) \ge 0$. -/
 theorem IsAcyclic.ffDeg_nonneg {M : FilteredPhiNModule p K₀ σ K D}
     {v : AddValuation K₀ (WithTop ℤ)} (hA : M.IsAcyclic v) : 0 ≤ M.ffDeg v := by
   have h := hA ⊥ M.isPhiNStable_bot; rwa [M.ffDeg_subobject_bot v] at h
+
 /-- An acyclic module has $\mu_{\mathrm{FF}}(M) \ge 0$. -/
 theorem IsAcyclic.ffSlope_nonneg {M : FilteredPhiNModule p K₀ σ K D}
     {v : AddValuation K₀ (WithTop ℤ)} (hA : M.IsAcyclic v) : 0 ≤ M.ffSlope v := by
@@ -645,6 +665,7 @@ theorem isWeaklyAdmissible_iff_isAcyclic_and_ffDeg_eq_zero
 theorem IsWeaklyAdmissible.isAcyclic {M : FilteredPhiNModule p K₀ σ K D}
     {v : AddValuation K₀ (WithTop ℤ)} (hWA : M.IsWeaklyAdmissible v) : M.IsAcyclic v :=
   ((isWeaklyAdmissible_iff_isAcyclic_and_ffDeg_eq_zero M v).mp hWA).1
+
 /-- Every weakly admissible module has Fargues–Fontaine slope $0$. -/
 theorem IsWeaklyAdmissible.ffSlope_eq_zero {M : FilteredPhiNModule p K₀ σ K D}
     {v : AddValuation K₀ (WithTop ℤ)} (hWA : M.IsWeaklyAdmissible v) : M.ffSlope v = 0 := by

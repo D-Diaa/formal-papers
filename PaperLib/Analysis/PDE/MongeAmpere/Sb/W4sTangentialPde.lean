@@ -10,10 +10,12 @@ import TauCeti.MeasureTheory.Function.Jacobian
 import TauCeti.Topology.Instances.Matrix
 
 /-!
-# Twice-Differentiated Chart Monge–Ampère PDE and RHS Bounds
+# Twice-Differentiated Chart Monge–Ampère PDE
 
-Proves the twice-differentiated flat-chart Monge–Ampère PDE identity and explicit uniform and
-difference bounds for its right-hand side on `halfBall 0 0 r` (`r < c.R`).
+Establishes compact-ball `C⁴` derivative bounds for the boundary chart `c.Φ`, directional
+derivatives of the chart Hessian, and the twice-differentiated flat-chart tangential
+Monge–Ampère PDE identity (`tangential_mongeAmpere_twice_pde_identity`) together with its
+explicit lower-order right-hand side (`tangentialTwiceRhsLow`).
 -/
 
 open PaperLib.PDE (det_mongeAmpereHessian mongeAmpereDet mongeAmpereHessian

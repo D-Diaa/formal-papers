@@ -332,6 +332,7 @@ namespace DetachedTopUnitInterval
 lemma val_mk (x : Set.Icc (0 : ℝ) 1) : (DetachedTopUnitInterval.mk x).val = x := rfl
 
 instance : Zero DetachedTopUnitInterval := ⟨⟨⟨0, Set.left_mem_Icc.mpr zero_le_one⟩⟩⟩
+
 instance : One DetachedTopUnitInterval := ⟨⟨⟨1, Set.right_mem_Icc.mpr zero_le_one⟩⟩⟩
 
 /-- Real value of `0 : DetachedTopUnitInterval`. -/

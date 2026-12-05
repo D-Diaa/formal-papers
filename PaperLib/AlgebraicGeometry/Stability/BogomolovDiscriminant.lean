@@ -89,26 +89,33 @@ variable {N : Type*} [AddCommGroup N] [Module ℤ N]
 /-- The polarized degree `c₁ · H = B(H, c₁)` of a first Chern class `c₁ : N` with respect to an
 intersection form `B` and polarization class `H`. -/
 def surfacePolarizedDegree (B : LinearMap.BilinForm ℤ N) (H c₁ : N) : ℤ := B H c₁
+
 /-- Definitional unfolding of `surfacePolarizedDegree`. -/
 theorem surfacePolarizedDegree_def (B : LinearMap.BilinForm ℤ N) (H c₁ : N) :
     surfacePolarizedDegree B H c₁ = B H c₁ := by rfl
+
 @[simp, grind =] theorem surfacePolarizedDegree_zero (B : LinearMap.BilinForm ℤ N) (H : N) :
     surfacePolarizedDegree B H 0 = 0 := by simp [surfacePolarizedDegree]
+
 @[simp, grind =] theorem surfacePolarizedDegree_add (B : LinearMap.BilinForm ℤ N) (H c₁ c₂ : N) :
     surfacePolarizedDegree B H (c₁ + c₂) =
       surfacePolarizedDegree B H c₁ + surfacePolarizedDegree B H c₂ := by
   simp [surfacePolarizedDegree]
+
 @[simp, grind =] theorem surfacePolarizedDegree_neg (B : LinearMap.BilinForm ℤ N) (H c₁ : N) :
     surfacePolarizedDegree B H (-c₁) = -surfacePolarizedDegree B H c₁ := by
   simp [surfacePolarizedDegree]
+
 @[simp, grind =] theorem surfacePolarizedDegree_sub (B : LinearMap.BilinForm ℤ N) (H c₁ c₂ : N) :
     surfacePolarizedDegree B H (c₁ - c₂) =
       surfacePolarizedDegree B H c₁ - surfacePolarizedDegree B H c₂ := by
   simp [surfacePolarizedDegree]
+
 @[simp, grind =] theorem surfacePolarizedDegree_zsmul (B : LinearMap.BilinForm ℤ N)
     (H c₁ : N) (n : ℤ) :
     surfacePolarizedDegree B H (n • c₁) = n * surfacePolarizedDegree B H c₁ := by
   simp [surfacePolarizedDegree]
+
 @[simp, grind =] theorem surfacePolarizedDegree_nsmul (B : LinearMap.BilinForm ℤ N)
     (H c₁ : N) (n : ℕ) :
     surfacePolarizedDegree B H (n • c₁) = (n : ℤ) * surfacePolarizedDegree B H c₁ := by
@@ -117,11 +124,14 @@ theorem surfacePolarizedDegree_def (B : LinearMap.BilinForm ℤ N) (H c₁ : N) 
 /-- The polarized slope `μ_H(r, c₁) = (c₁ · H) / r` in `ℚ`. -/
 def surfacePolarizedSlope (B : LinearMap.BilinForm ℤ N) (H : N) (r : ℕ) (c₁ : N) : ℚ :=
   (surfacePolarizedDegree B H c₁ : ℚ) / (r : ℚ)
+
 /-- Definitional unfolding of `surfacePolarizedSlope`. -/
 theorem surfacePolarizedSlope_def (B : LinearMap.BilinForm ℤ N) (H : N) (r : ℕ) (c₁ : N) :
     surfacePolarizedSlope B H r c₁ = (B H c₁ : ℚ) / (r : ℚ) := by rfl
+
 @[simp, grind =] theorem surfacePolarizedSlope_zero_rank (B : LinearMap.BilinForm ℤ N)
     (H c₁ : N) : surfacePolarizedSlope B H 0 c₁ = 0 := by simp [surfacePolarizedSlope]
+
 @[simp, grind =] theorem surfacePolarizedSlope_zero_class (B : LinearMap.BilinForm ℤ N)
     (H : N) (r : ℕ) : surfacePolarizedSlope B H r 0 = 0 := by simp [surfacePolarizedSlope]
 
@@ -688,11 +698,13 @@ section HNPolygon
 def hnPolygonLine {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (i : Fin f.length) (t : ℚ) : ℚ :=
   (deg (f i.castSucc) : ℚ) + hnStepSlope rk deg f i * (t - (rk (f i.castSucc) : ℚ))
+
 /-- Definitional unfolding of `hnPolygonLine`. -/
 theorem hnPolygonLine_def {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (i : Fin f.length) (t : ℚ) :
     hnPolygonLine rk deg f i t =
       (deg (f i.castSucc) : ℚ) + hnStepSlope rk deg f i * (t - (rk (f i.castSucc) : ℚ)) := by rfl
+
 @[simp, grind =] theorem hnPolygonLine_left {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (i : Fin f.length) :
     hnPolygonLine rk deg f i (rk (f i.castSucc) : ℚ) = (deg (f i.castSucc) : ℚ) := by
@@ -715,15 +727,18 @@ envelope of its supporting affine lines. -/
 def hnPolygon {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (hf : 0 < f.length) (t : ℚ) : ℚ :=
   Finset.univ.inf' ⟨⟨0, hf⟩, Finset.mem_univ _⟩ (fun i ↦ hnPolygonLine rk deg f i t)
+
 /-- Definitional unfolding of `hnPolygon`. -/
 theorem hnPolygon_def {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (hf : 0 < f.length) (t : ℚ) :
     hnPolygon rk deg f hf t =
       Finset.univ.inf' ⟨⟨0, hf⟩, Finset.mem_univ _⟩ (fun i ↦ hnPolygonLine rk deg f i t) := by rfl
+
 theorem hnPolygon_le_line {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (hf : 0 < f.length) (i : Fin f.length) (t : ℚ) :
     hnPolygon rk deg f hf t ≤ hnPolygonLine rk deg f i t :=
   Finset.inf'_le (fun j ↦ hnPolygonLine rk deg f j t) (Finset.mem_univ i)
+
 theorem le_hnPolygon_iff {L : Type*} [Preorder L] (rk : L → ℕ) (deg : L → ℤ)
     (f : LTSeries L) (hf : 0 < f.length) (t y : ℚ) :
     y ≤ hnPolygon rk deg f hf t ↔ ∀ i : Fin f.length, y ≤ hnPolygonLine rk deg f i t := by
@@ -906,11 +921,14 @@ variable {N : Type*} [AddCommGroup N] [Module ℤ N]
 intersection form `B : LinearMap.BilinForm ℤ N`. -/
 def surfaceBogomolovDisc (B : LinearMap.BilinForm ℤ N) (r : ℕ) (c₁ : N) (c₂ : ℤ) : ℤ :=
   2 * (r : ℤ) * c₂ - ((r : ℤ) - 1) * B c₁ c₁
+
 /-- Definitional unfolding of `surfaceBogomolovDisc`. -/
 theorem surfaceBogomolovDisc_def (B : LinearMap.BilinForm ℤ N) (r : ℕ) (c₁ : N) (c₂ : ℤ) :
     surfaceBogomolovDisc B r c₁ c₂ = 2 * (r : ℤ) * c₂ - ((r : ℤ) - 1) * B c₁ c₁ := by rfl
+
 @[simp, grind =] theorem surfaceBogomolovDisc_zero (B : LinearMap.BilinForm ℤ N)
     (c₁ : N) (c₂ : ℤ) : surfaceBogomolovDisc B 0 c₁ c₂ = B c₁ c₁ := by simp [surfaceBogomolovDisc]
+
 @[simp, grind =] theorem surfaceBogomolovDisc_one (B : LinearMap.BilinForm ℤ N)
     (c₁ : N) (c₂ : ℤ) : surfaceBogomolovDisc B 1 c₁ c₂ = 2 * c₂ := by simp [surfaceBogomolovDisc]
 
@@ -918,10 +936,12 @@ theorem surfaceBogomolovDisc_def (B : LinearMap.BilinForm ℤ N) (r : ℕ) (c₁
 `c₂(E ⊗ L) = c₂ + (r - 1) B(c₁, L) + (r (r - 1) / 2) B(L, L)`. -/
 def twistedSurfaceSecondChern (B : LinearMap.BilinForm ℤ N) (r : ℕ) (c₁ L : N) (c₂ : ℤ) : ℤ :=
   c₂ + ((r : ℤ) - 1) * B c₁ L + (r : ℤ) * ((r : ℤ) - 1) / 2 * B L L
+
 /-- Definitional unfolding of `twistedSurfaceSecondChern`. -/
 theorem twistedSurfaceSecondChern_def (B : LinearMap.BilinForm ℤ N) (r : ℕ) (c₁ L : N) (c₂ : ℤ) :
     twistedSurfaceSecondChern B r c₁ L c₂ =
       c₂ + ((r : ℤ) - 1) * B c₁ L + (r : ℤ) * ((r : ℤ) - 1) / 2 * B L L := by rfl
+
 @[simp, grind =] theorem twistedSurfaceSecondChern_zero (B : LinearMap.BilinForm ℤ N)
     (r : ℕ) (c₁ : N) (c₂ : ℤ) : twistedSurfaceSecondChern B r c₁ 0 c₂ = c₂ := by
   simp [twistedSurfaceSecondChern]
@@ -965,6 +985,7 @@ classes `c₁ : Fin m → N` and `c₂ : Fin m → ℤ`:
 def whitneySecondChern (B : LinearMap.BilinForm ℤ N) {m : ℕ}
     (c₁ : Fin m → N) (c₂ : Fin m → ℤ) : ℤ :=
   ∑ i : Fin m, c₂ i + ∑ i : Fin m, ∑ j : Fin m with i < j, B (c₁ i) (c₁ j)
+
 /-- Definitional unfolding of `whitneySecondChern`. -/
 theorem whitneySecondChern_def (B : LinearMap.BilinForm ℤ N) {m : ℕ}
     (c₁ : Fin m → N) (c₂ : Fin m → ℤ) :

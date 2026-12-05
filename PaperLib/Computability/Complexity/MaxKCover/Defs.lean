@@ -83,10 +83,13 @@ namespace MaxKCoverInstance
 
 /-- An instance `I` has distinct sets if the map `i ↦ I.sets i` is injective on `Fin I.m`. -/
 @[expose] def HasDistinctSets (I : MaxKCoverInstance) : Prop := Function.Injective I.sets
+
 lemma hasDistinctSets_def (I : MaxKCoverInstance) :
     I.HasDistinctSets = Function.Injective I.sets := by rfl
+
 @[simp, grind =] lemma hasDistinctSets_iff (I : MaxKCoverInstance) :
     I.HasDistinctSets ↔ Function.Injective I.sets := by rfl
+
 /-- Decidability of `MaxKCoverInstance.HasDistinctSets`. -/
 instance instDecidableHasDistinctSets (I : MaxKCoverInstance) : Decidable I.HasDistinctSets :=
   inferInstanceAs (Decidable (Function.Injective I.sets))
@@ -95,13 +98,17 @@ instance instDecidableHasDistinctSets (I : MaxKCoverInstance) : Decidable I.HasD
 and `J.card ≤ I.k`. -/
 @[expose] def IsFeasible (I : MaxKCoverInstance) (J : Finset ℕ) : Prop :=
   (∀ i ∈ J, i < I.m) ∧ J.card ≤ I.k
+
 lemma isFeasible_def (I : MaxKCoverInstance) (J : Finset ℕ) :
     I.IsFeasible J = ((∀ i ∈ J, i < I.m) ∧ J.card ≤ I.k) := by rfl
+
 @[grind =] lemma isFeasible_iff (I : MaxKCoverInstance) (J : Finset ℕ) :
     I.IsFeasible J ↔ (∀ i ∈ J, i < I.m) ∧ J.card ≤ I.k := by rfl
+
 /-- The empty index set is feasible for every `MaxKCoverInstance`. -/
 lemma isFeasible_empty (I : MaxKCoverInstance) : I.IsFeasible ∅ := by
   exact ⟨by simp, Nat.zero_le I.k⟩
+
 /-- Decidability of `MaxKCoverInstance.IsFeasible`. -/
 instance instDecidablePredIsFeasible (I : MaxKCoverInstance) : DecidablePred I.IsFeasible :=
   fun J ↦ inferInstanceAs (Decidable ((∀ i ∈ J, i < I.m) ∧ J.card ≤ I.k))
@@ -110,12 +117,16 @@ instance instDecidablePredIsFeasible (I : MaxKCoverInstance) : DecidablePred I.I
 set `J : Finset ℕ`. -/
 @[expose] def coverSet (I : MaxKCoverInstance) (J : Finset ℕ) : Finset (Fin I.n) :=
   (Finset.univ.filter fun i : Fin I.m ↦ i.1 ∈ J).biUnion I.sets
+
 lemma coverSet_def (I : MaxKCoverInstance) (J : Finset ℕ) :
     I.coverSet J = (Finset.univ.filter fun i : Fin I.m ↦ i.1 ∈ J).biUnion I.sets := by rfl
+
 @[grind =] lemma mem_coverSet_iff (I : MaxKCoverInstance) (J : Finset ℕ) (j : Fin I.n) :
     j ∈ I.coverSet J ↔ ∃ i : Fin I.m, i.1 ∈ J ∧ j ∈ I.sets i := by simp [coverSet_def]
+
 @[simp, grind =] lemma coverSet_empty (I : MaxKCoverInstance) : I.coverSet ∅ = ∅ := by
   ext j; simp [mem_coverSet_iff]
+
 @[simp] lemma coverSet_union (I : MaxKCoverInstance) (J₁ J₂ : Finset ℕ) :
     I.coverSet (J₁ ∪ J₂) = I.coverSet J₁ ∪ I.coverSet J₂ := by
   ext j; simp only [mem_coverSet_iff, Finset.mem_union]
@@ -138,13 +149,17 @@ lemma coverSet_mono (I : MaxKCoverInstance) {J₁ J₂ : Finset ℕ} (h : J₁ �
 
 /-- Coverage cardinality $|\mathrm{Cov}_I(J)|$ of an index selection `J : Finset ℕ`. -/
 @[expose] def coverCard (I : MaxKCoverInstance) (J : Finset ℕ) : ℕ := (I.coverSet J).card
+
 lemma coverCard_def (I : MaxKCoverInstance) (J : Finset ℕ) :
     I.coverCard J = (I.coverSet J).card := by rfl
+
 @[simp, grind =] lemma coverCard_empty (I : MaxKCoverInstance) : I.coverCard ∅ = 0 := by
   simp [coverCard_def]
+
 /-- Every index selection covers at most `I.n` ground elements. -/
 lemma coverCard_le_n (I : MaxKCoverInstance) (J : Finset ℕ) : I.coverCard J ≤ I.n := by
   simpa [coverCard_def] using (I.coverSet J).card_le_univ
+
 /-- Monotonicity of `MaxKCoverInstance.coverCard` with respect to index-set inclusion. -/
 lemma coverCard_mono (I : MaxKCoverInstance) {J₁ J₂ : Finset ℕ} (h : J₁ ⊆ J₂) :
     I.coverCard J₁ ≤ I.coverCard J₂ := by exact Finset.card_le_card (I.coverSet_mono h)
@@ -153,14 +168,18 @@ lemma coverCard_mono (I : MaxKCoverInstance) {J₁ J₂ : Finset ℕ} (h : J₁ 
 $|J| \le k$. -/
 def feasibleFinsets (I : MaxKCoverInstance) : Finset (Finset ℕ) :=
   (Finset.range I.m).powerset.filter fun J ↦ J.card ≤ I.k
+
 lemma feasibleFinsets_def (I : MaxKCoverInstance) :
     I.feasibleFinsets = (Finset.range I.m).powerset.filter fun J ↦ J.card ≤ I.k := by rfl
+
 @[simp, grind =] lemma mem_feasibleFinsets_iff (I : MaxKCoverInstance) (J : Finset ℕ) :
     J ∈ I.feasibleFinsets ↔ I.IsFeasible J := by
   simp [feasibleFinsets_def, isFeasible_iff, Finset.subset_iff]
+
 /-- The empty index set belongs to `I.feasibleFinsets`. -/
 lemma empty_mem_feasibleFinsets (I : MaxKCoverInstance) : ∅ ∈ I.feasibleFinsets := by
   simp [isFeasible_empty]
+
 /-- The finite family `I.feasibleFinsets` is always nonempty. -/
 lemma feasibleFinsets_nonempty (I : MaxKCoverInstance) : I.feasibleFinsets.Nonempty :=
   ⟨∅, I.empty_mem_feasibleFinsets⟩
@@ -169,23 +188,28 @@ lemma feasibleFinsets_nonempty (I : MaxKCoverInstance) : I.feasibleFinsets.Nonem
 \mathrm{coverCard}_I(J)$. -/
 def opt (I : MaxKCoverInstance) : ℕ :=
   I.feasibleFinsets.sup' I.feasibleFinsets_nonempty I.coverCard
+
 lemma opt_def (I : MaxKCoverInstance) :
     I.opt = I.feasibleFinsets.sup' I.feasibleFinsets_nonempty I.coverCard := by rfl
+
 /-- Every feasible index selection has coverage cardinality at most `I.opt`. -/
 lemma coverCard_le_opt (I : MaxKCoverInstance) {J : Finset ℕ} (hJ : I.IsFeasible J) :
     I.coverCard J ≤ I.opt := by
   exact Finset.le_sup' I.coverCard ((I.mem_feasibleFinsets_iff J).mpr hJ)
+
 /-- Upper-bound characterization of `I.opt` against any threshold `t : ℕ`. -/
 lemma opt_le_iff (I : MaxKCoverInstance) (t : ℕ) :
     I.opt ≤ t ↔ ∀ J, I.IsFeasible J → I.coverCard J ≤ t := by
   exact ⟨fun h _ hJ ↦ (I.coverCard_le_opt hJ).trans h,
    fun h ↦ Finset.sup'_le I.feasibleFinsets_nonempty I.coverCard fun J hJ ↦
      h J ((I.mem_feasibleFinsets_iff J).mp hJ)⟩
+
 /-- Every `MaxKCoverInstance` admits a feasible index selection attaining `I.opt`. -/
 lemma exists_isFeasible_coverCard_eq_opt (I : MaxKCoverInstance) :
     ∃ J, I.IsFeasible J ∧ I.coverCard J = I.opt := by
   obtain ⟨J, hJ, heq⟩ := Finset.exists_mem_eq_sup' I.feasibleFinsets_nonempty I.coverCard
   exact ⟨J, (I.mem_feasibleFinsets_iff J).mp hJ, heq.symm⟩
+
 /-- The optimal coverage value `I.opt` never exceeds the universe size `I.n`. -/
 lemma opt_le_n (I : MaxKCoverInstance) : I.opt ≤ I.n :=
   (I.opt_le_iff I.n).mpr fun J _ ↦ I.coverCard_le_n J
@@ -194,10 +218,13 @@ lemma opt_le_n (I : MaxKCoverInstance) : I.opt ≤ I.n :=
 and `c * (I.opt : ℝ) ≤ (I.coverCard J : ℝ)`. -/
 def IsApprox (I : MaxKCoverInstance) (c : ℝ) (J : Finset ℕ) : Prop :=
   I.IsFeasible J ∧ c * (I.opt : ℝ) ≤ (I.coverCard J : ℝ)
+
 lemma isApprox_def (I : MaxKCoverInstance) (c : ℝ) (J : Finset ℕ) :
     I.IsApprox c J = (I.IsFeasible J ∧ c * (I.opt : ℝ) ≤ (I.coverCard J : ℝ)) := by rfl
+
 @[simp, grind =] lemma isApprox_iff (I : MaxKCoverInstance) (c : ℝ) (J : Finset ℕ) :
     I.IsApprox c J ↔ I.IsFeasible J ∧ c * (I.opt : ℝ) ≤ (I.coverCard J : ℝ) := by rfl
+
 /-- Monotonicity of `MaxKCoverInstance.IsApprox` under weakening the approximation ratio
 `c₁ ≤ c₂`. -/
 lemma isApprox_of_le (I : MaxKCoverInstance) {c₁ c₂ : ℝ} {J : Finset ℕ}
@@ -208,8 +235,10 @@ end MaxKCoverInstance
 
 /-- The Max-$k$-Cover decision language: pairs `(I, t)` where `t ≤ I.opt`. -/
 def maxKCoverDecisionLanguage : Set (MaxKCoverInstance × ℕ) := {p | p.2 ≤ p.1.opt}
+
 lemma maxKCoverDecisionLanguage_def :
     maxKCoverDecisionLanguage = {p : MaxKCoverInstance × ℕ | p.2 ≤ p.1.opt} := by rfl
+
 @[simp, grind =] lemma mem_maxKCoverDecisionLanguage_iff (p : MaxKCoverInstance × ℕ) :
     p ∈ maxKCoverDecisionLanguage ↔ p.2 ≤ p.1.opt := by rfl
 
@@ -374,6 +403,7 @@ variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ
 
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
 

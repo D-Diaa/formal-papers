@@ -64,6 +64,7 @@ private lemma nat_div_eq_iff {a b c : ℕ} (hb : 0 < b) :
 $\lceil (k + 1) q / p \rceil = \lceil k q / p \rceil$ and $U V$ otherwise. -/
 def christoffelStep (U V : SL(2, S)) (q p k : ℕ) : SL(2, S) :=
   if ((k + 1) * q + p - 1) / p = (k * q + p - 1) / p then V else U * V
+
 lemma christoffelStep_def (U V : SL(2, S)) (q p k : ℕ) :
     christoffelStep U V q p k =
       if ((k + 1) * q + p - 1) / p = (k * q + p - 1) / p then V else U * V := by
@@ -73,8 +74,10 @@ lemma christoffelStep_def (U V : SL(2, S)) (q p k : ℕ) :
 def christoffelPrefix (U V : SL(2, S)) (q p : ℕ) : ℕ → SL(2, S)
   | 0 => 1
   | k + 1 => christoffelPrefix U V q p k * christoffelStep U V q p k
+
 @[simp, grind =] lemma christoffelPrefix_zero (U V : SL(2, S)) (q p : ℕ) :
     christoffelPrefix U V q p 0 = 1 := by rw [christoffelPrefix]
+
 @[simp, grind =] lemma christoffelPrefix_succ (U V : SL(2, S)) (q p k : ℕ) :
     christoffelPrefix U V q p (k + 1) =
       christoffelPrefix U V q p k * christoffelStep U V q p k := by rw [christoffelPrefix]
@@ -260,21 +263,28 @@ variable {F : Type*} [Field F]
 
 private def negOneSL2 : SL(2, F) :=
   ⟨Matrix.of ![![(-1 : F), 0], ![0, -1]], by rw [Matrix.det_fin_two_of]; ring⟩
+
 private lemma coe_negOneSL2 : (negOneSL2 (F := F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [negOneSL2]
+
 private lemma negOneSL2_sq : (negOneSL2 (F := F)) * negOneSL2 = 1 := by
   ext i j; simp [Matrix.SpecialLinearGroup.coe_mul, coe_negOneSL2]
+
 private lemma negOneSL2_inv : (negOneSL2 (F := F))⁻¹ = negOneSL2 :=
   inv_eq_of_mul_eq_one_left negOneSL2_sq
+
 private lemma negOneSL2_mul_comm (M : SL(2, F)) : negOneSL2 * M = M * negOneSL2 := by
   ext i j; simp [Matrix.SpecialLinearGroup.coe_mul, coe_negOneSL2]
+
 private lemma coe_negOneSL2_mul (M : SL(2, F)) :
     ((negOneSL2 * M : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -(M : Matrix (Fin 2) (Fin 2) F) := by
   simp [Matrix.SpecialLinearGroup.coe_mul, coe_negOneSL2]
+
 private lemma sign_mul_closed {s₁ s₂ : SL(2, F)}
     (h₁ : s₁ = 1 ∨ s₁ = negOneSL2) (h₂ : s₂ = 1 ∨ s₂ = negOneSL2) :
     s₁ * s₂ = 1 ∨ s₁ * s₂ = negOneSL2 := by
   rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl <;> simp [negOneSL2_sq]
+
 private lemma sign_mul_comm {s : SL(2, F)} (hs : s = 1 ∨ s = negOneSL2) (M : SL(2, F)) :
     s * M = M * s := by
   rcases hs with rfl | rfl
@@ -287,9 +297,11 @@ private lemma coe_add_coe_inv (M : SL(2, F)) :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
       add_comm]
+
 private lemma trace_inv_sl2 (M : SL(2, F)) :
     ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace = (M : Matrix (Fin 2) (Fin 2) F).trace := by
   simp [Matrix.trace_fin_two, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, add_comm]
+
 private lemma trace_rileyH_mul_rileyG (m : Fˣ) (u : F) :
     ((Riley.rileyH m u * Riley.rileyG m : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace =
       2 + u + ((m : F) - (↑m⁻¹ : F)) ^ 2 := by
@@ -297,6 +309,7 @@ private lemma trace_rileyH_mul_rileyG (m : Fˣ) (u : F) :
     Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one]
   linear_combination 2 * Units.mul_inv m
+
 private lemma det_one_sub_sl2 (M : SL(2, F)) :
     ((1 : Matrix (Fin 2) (Fin 2) F) - (M : Matrix (Fin 2) (Fin 2) F)).det =
       2 - (M : Matrix (Fin 2) (Fin 2) F).trace := by
@@ -306,6 +319,7 @@ private lemma det_one_sub_sl2 (M : SL(2, F)) :
   rw [Matrix.det_fin_two, Matrix.trace_fin_two]
   simp only [Matrix.sub_apply, Matrix.one_apply, ↓reduceIte, Fin.isValue, zero_ne_one, one_ne_zero]
   linear_combination hdet
+
 private lemma one_sub_mul_one_sub_inv (M : SL(2, F)) :
     ((1 : Matrix (Fin 2) (Fin 2) F) - (M : Matrix (Fin 2) (Fin 2) F)) *
       (1 - ((M⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) =
@@ -318,6 +332,7 @@ private lemma one_sub_mul_one_sub_inv (M : SL(2, F)) :
         noncomm_ring
     _ = (2 - (M : Matrix (Fin 2) (Fin 2) F).trace) • (1 : Matrix (Fin 2) (Fin 2) F) := by
         rw [hmul, coe_add_coe_inv, sub_smul, two_smul]
+
 private lemma one_sub_sq_sl2 (M : SL(2, F)) :
     ((1 : Matrix (Fin 2) (Fin 2) F) - (M : Matrix (Fin 2) (Fin 2) F)) *
       (1 - (M : Matrix (Fin 2) (Fin 2) F)) =
@@ -333,6 +348,7 @@ private lemma one_sub_sq_sl2 (M : SL(2, F)) :
         noncomm_ring
     _ = ((M : Matrix (Fin 2) (Fin 2) F).trace - 2) • (M : Matrix (Fin 2) (Fin 2) F) := by
         rw [h1, ← neg_smul, neg_sub]
+
 private lemma sl2_sandwich_one_sub {P Q : SL(2, F)}
     (htr : (P : Matrix (Fin 2) (Fin 2) F).trace = (Q : Matrix (Fin 2) (Fin 2) F).trace) :
     (P : Matrix (Fin 2) (Fin 2) F) *
@@ -355,18 +371,21 @@ private lemma sl2_sandwich_one_sub {P Q : SL(2, F)}
   calc Pm * (1 - Pi * Qi) * Pm = (Pm - (Pm * Pi) * Qi) * Pm := by noncomm_ring
     _ = (Qm - Pi) * Pm := by rw [hPPi, Matrix.one_mul, hdiff]
     _ = -(1 - Qm * Pm) := by rw [Matrix.sub_mul, hPiP]; abel
+
 private def auxV (m : Fˣ) (u w : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2)
     (hw0 : w ≠ 0) : SL(2, F) :=
   ⟨w⁻¹ • (1 - ((Riley.rileyH m u * Riley.rileyG m : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)), by
     rw [Matrix.det_smul, Fintype.card_fin, det_one_sub_sl2, trace_rileyH_mul_rileyG,
       show 2 - (2 + u + ((m : F) - (↑m⁻¹ : F)) ^ 2) = w ^ 2 by linear_combination -hw,
       inv_pow, inv_mul_cancel₀ (pow_ne_zero 2 hw0)]⟩
+
 private def auxJ0 (u z : F) (hz : z ^ 2 = u) (hz0 : z ≠ 0) : SL(2, F) :=
   ⟨z⁻¹ • J u, by
     rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_fin_two, J_apply_00, J_apply_11,
       J_apply_01, J_apply_10]
     simp only [mul_zero, one_mul, zero_sub, neg_neg, ← hz, inv_pow,
       inv_mul_cancel₀ (pow_ne_zero 2 hz0)]⟩
+
 private lemma auxV_sq (m : Fˣ) (u w : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2)
     (hw0 : w ≠ 0) :
     auxV m u w hw hw0 * auxV m u w hw hw0 = negOneSL2 * (Riley.rileyH m u * Riley.rileyG m) := by
@@ -376,6 +395,7 @@ private lemma auxV_sq (m : Fˣ) (u w : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, one_sub_sq_sl2, trace_rileyH_mul_rileyG,
     show 2 + u + ((m : F) - (↑m⁻¹ : F)) ^ 2 - 2 = -(w ^ 2) by linear_combination hw,
     smul_smul, show w⁻¹ * w⁻¹ * -(w ^ 2) = -1 by field_simp [hw0]]; simp
+
 private lemma coe_auxV_inv (m : Fˣ) (u w : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2)
     (hw0 : w ≠ 0) :
     (((auxV m u w hw hw0)⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
@@ -399,6 +419,7 @@ private lemma coe_auxV_inv (m : Fˣ) (u w : F) (hw : w ^ 2 = -u - ((m : F) - (�
     _ = w⁻¹ • (1 - (((Riley.rileyG m)⁻¹ * (Riley.rileyH m u)⁻¹ : SL(2, F)) :
           Matrix (Fin 2) (Fin 2) F)) := by
         rw [← Matrix.mul_assoc, hL, Matrix.one_mul, show M⁻¹ = _ from mul_inv_rev _ _]
+
 private lemma auxJ0_sq (u z : F) (hz : z ^ 2 = u) (hz0 : z ≠ 0) :
     auxJ0 u z hz hz0 * auxJ0 u z hz hz0 = negOneSL2 := by
   ext i j; rw [Matrix.SpecialLinearGroup.coe_mul, coe_negOneSL2]
@@ -406,12 +427,14 @@ private lemma auxJ0_sq (u z : F) (hz : z ^ 2 = u) (hz0 : z ≠ 0) :
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, ← hz] <;> field_simp [hz0]
+
 private lemma auxJ0_conj {u z : F} {hz : z ^ 2 = u} {hz0 : z ≠ 0} {M N : SL(2, F)}
     (h : J u * (M : Matrix (Fin 2) (Fin 2) F) = (N : Matrix (Fin 2) (Fin 2) F) * J u) :
     auxJ0 u z hz hz0 * M = N * auxJ0 u z hz hz0 := by
   apply Subtype.ext; simp only [Matrix.SpecialLinearGroup.coe_mul]
   change z⁻¹ • J u * (M : Matrix (Fin 2) (Fin 2) F) = (N : Matrix (Fin 2) (Fin 2) F) * (z⁻¹ • J u)
   rw [Matrix.smul_mul, Matrix.mul_smul, h]
+
 private lemma auxJ0_mul_auxV (m : Fˣ) (u w z : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2)
     (hz : z ^ 2 = u) (hw0 : w ≠ 0) (hz0 : z ≠ 0) :
     auxJ0 u z hz hz0 * auxV m u w hw hw0 = (auxV m u w hw hw0)⁻¹ * auxJ0 u z hz hz0 := by
@@ -430,6 +453,7 @@ private lemma auxJ0_mul_auxV (m : Fˣ) (u w z : F) (hw : w ^ 2 = -u - ((m : F) -
       (w⁻¹ • (1 - ((Riley.rileyH m u * Riley.rileyG m : SL(2, F)) : Matrix (Fin 2) (Fin 2) F))) = _
   rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
     Matrix.one_mul, h1m]
+
 private lemma automaton_traces (m : Fˣ) (u w z : F)
     (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2) (hz : z ^ 2 = u)
     (hw0 : w ≠ 0) (hz0 : z ≠ 0) :
@@ -474,12 +498,14 @@ private lemma automaton_traces (m : Fˣ) (u w z : F)
       Fin.isValue, ↓reduceIte, zero_ne_one, one_ne_zero]
     linear_combination u * Units.mul_inv m
   exact ⟨htrX0, (trace_inv_sl2 V).trans htrV, by rw [show X0 * Y0 = Z by simp [X0, Y0]]; exact htrZ⟩
+
 private def automatonState (m : Fˣ) (u w z : F) (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2)
     (hz : z ^ 2 = u) (hw0 : w ≠ 0) (hz0 : z ≠ 0) : Bool → Bool → SL(2, F)
   | false, false => 1
   | true, true => auxJ0 u z hz hz0
   | false, true => (Riley.rileyH m u)⁻¹ * auxJ0 u z hz hz0 * (auxV m u w hw hw0)⁻¹
   | true, false => Riley.rileyG m * (auxV m u w hw hw0)⁻¹
+
 private lemma automaton_step (m : Fˣ) (u w z : F)
     (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2) (hz : z ^ 2 = u)
     (hw0 : w ≠ 0) (hz0 : z ≠ 0) (b c d : Bool) :
@@ -562,6 +588,7 @@ private lemma automaton_step (m : Fˣ) (u w z : F)
     change J0 * Y0 = 1 * B ^ (1 : ℤ) * (B⁻¹ * J0 * Y0); rw [zpow_one]; group
   · refine ⟨1, Or.inl rfl, ?_⟩
     change J0 * Z = 1 * B ^ (-1 : ℤ) * 1; rw [zpow_neg_one, one_mul, mul_one]; exact hJ0_Z
+
 private lemma ceilDiv_eq_div_add_one {q p i : ℕ} (hcop : Nat.Coprime q p)
     (hi1 : 1 ≤ i) (hip : i < p) : (i * q + p - 1) / p = (i * q) / p + 1 := by
   have hr_pos : 0 < (i * q) % p := Nat.pos_of_ne_zero fun h0 ↦
@@ -573,6 +600,7 @@ private lemma ceilDiv_eq_div_add_one {q p i : ℕ} (hcop : Nat.Coprime q p)
   have h1 : ((i * q) / p + 1) * p = ((i * q) / p) * p + p := by ring
   have h2 : ((i * q) / p + 1 + 1) * p = ((i * q) / p) * p + 2 * p := by ring
   rw [nat_div_eq_iff (by omega)]; omega
+
 private lemma ceilDiv_step_le_one {q p k : ℕ} (hp : 0 < p) (hqp : q < p) :
     ((k + 1) * q + p - 1) / p = (k * q + p - 1) / p ∨
       ((k + 1) * q + p - 1) / p = (k * q + p - 1) / p + 1 := by
@@ -584,6 +612,7 @@ private lemma ceilDiv_step_le_one {q p k : ℕ} (hp : 0 < p) (hqp : q < p) :
   · right; rw [nat_div_eq_iff hp]
     have hsucc : (y₀ + 1 + 1) * p = (y₀ + 1) * p + p := by ring
     omega
+
 private lemma christoffelPrefix_eq_pm_schubert {q p : ℕ} (hq : Odd q) (hp : Odd p)
     (hcop : Nat.Coprime q p) (hq0 : 0 < q) (hqp : q < p) (m : Fˣ) (u w z : F)
     (hw : w ^ 2 = -u - ((m : F) - (↑m⁻¹ : F)) ^ 2) (hz : z ^ 2 = u)
@@ -674,6 +703,7 @@ private lemma christoffelPrefix_eq_pm_schubert {q p : ℕ} (hq : Odd q) (hp : Od
   calc s₁ * (W * (s₂ * Riley.rileyG m * auxJ0 u z hz hz0))
       = s₁ * ((W * s₂) * (Riley.rileyG m * auxJ0 u z hz hz0)) := by group
     _ = s₁ * s₂ * (W * Riley.rileyG m * auxJ0 u z hz hz0) := by rw [← hcomm]; group
+
 private lemma rat_num_den_of_coprime {q p : ℕ} (hp : 0 < p) (hcop : Nat.Coprime q p) :
     ((q : ℚ) / p).num = q ∧ ((q : ℚ) / p).den = p := by
   set r : ℚ := (q : ℚ) / p
@@ -770,6 +800,7 @@ substituting $w^2 = 2 + y - x^2$ and $z^2 = 2 - y$. -/
 noncomputable def twoBridgeIrredPoly (q p : ℕ) : MvPolynomial (Fin 2) ℤ :=
   MvPolynomial.aeval ![2 + MvPolynomial.X 1 - MvPolynomial.X 0 ^ 2, 2 - MvPolynomial.X 1]
     (Farey.fareyT0Poly (((q : ℚ) / p : ℚ) : WithTop ℚ))
+
 lemma twoBridgeIrredPoly_def (q p : ℕ) :
     twoBridgeIrredPoly q p =
       MvPolynomial.aeval ![2 + MvPolynomial.X 1 - MvPolynomial.X 0 ^ 2, 2 - MvPolynomial.X 1]

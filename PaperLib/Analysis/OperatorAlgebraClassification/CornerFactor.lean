@@ -42,16 +42,20 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The fixed-point (corner) subspace $p H = \ker(1 - p)$ of an operator $p \in \mathcal{B}(H)$. -/
 def cornerSubspace (p : H →L[ℂ] H) : Submodule ℂ H := LinearMap.ker (1 - p).toLinearMap
+
 /-- Definitional unfolding of `VonNeumannAlgebra.cornerSubspace`. -/
 theorem cornerSubspace_def (p : H →L[ℂ] H) : cornerSubspace p = LinearMap.ker (1 - p).toLinearMap :=
   rfl
+
 /-- Membership characterization for `VonNeumannAlgebra.cornerSubspace`. -/
 @[simp, grind =] theorem mem_cornerSubspace_iff {p : H →L[ℂ] H} {x : H} :
     x ∈ cornerSubspace p ↔ p x = x := by
   change (1 - p) x = 0 ↔ p x = x; rw [sub_apply, one_apply_eq_self, sub_eq_zero, eq_comm]
+
 /-- The corner subspace $\ker(1 - p)$ is norm-closed in $H$. -/
 theorem isClosed_cornerSubspace (p : H →L[ℂ] H) : IsClosed (cornerSubspace p : Set H) :=
   isClosed_singleton.preimage (1 - p : H →L[ℂ] H).continuous
+
 /-- When `H` is separable, every corner subspace $\ker(1 - p)$ is separable. -/
 theorem separableSpace_cornerSubspace [SeparableSpace H] (p : H →L[ℂ] H) :
     SeparableSpace (cornerSubspace p) := inferInstance
@@ -61,10 +65,12 @@ variable [CompleteSpace H]
 /-- The corner subspace $\ker(1 - p)$ is a Hilbert space. -/
 instance instCompleteSpaceCornerSubspace (p : H →L[ℂ] H) : CompleteSpace (cornerSubspace p) :=
   (isClosed_cornerSubspace p).completeSpace_coe
+
 /-- The corner subspace $\ker(1 - p)$ admits an orthogonal projection. -/
 instance instHasOrthogonalProjectionCornerSubspace (p : H →L[ℂ] H) :
     (cornerSubspace p).HasOrthogonalProjection :=
   Submodule.HasOrthogonalProjection.ofCompleteSpace (cornerSubspace p)
+
 /-- For a $*$-projection $p$, the orthogonal projection onto `cornerSubspace p` equals $p$. -/
 theorem starProjection_cornerSubspace_eq {p : H →L[ℂ] H} (hp : IsStarProjection p) :
     (cornerSubspace p).starProjection = p := by
@@ -78,54 +84,68 @@ theorem starProjection_cornerSubspace_eq {p : H →L[ℂ] H} (hp : IsStarProject
 /-- Compression $T \mapsto P_{p H} \circ T \circ \iota_{p H}$ of an operator to $p H$. -/
 noncomputable def compressOp (p T : H →L[ℂ] H) : cornerSubspace p →L[ℂ] cornerSubspace p :=
   (cornerSubspace p).orthogonalProjectionOnto.comp (T.comp (cornerSubspace p).subtypeL)
+
 /-- Definitional unfolding of `VonNeumannAlgebra.compressOp`. -/
 theorem compressOp_def (p T : H →L[ℂ] H) : compressOp p T =
     (cornerSubspace p).orthogonalProjectionOnto.comp (T.comp (cornerSubspace p).subtypeL) := rfl
+
 /-- Pointwise evaluation of `VonNeumannAlgebra.compressOp`. -/
 @[simp, grind =] theorem compressOp_apply (p T : H →L[ℂ] H) (x : cornerSubspace p) :
     compressOp p T x = (cornerSubspace p).orthogonalProjectionOnto (T x.1) := rfl
+
 /-- Lifting $S \mapsto \iota_{p H} \circ S \circ P_{p H}$ of a corner operator back to $H$. -/
 noncomputable def liftCornerOp (p : H →L[ℂ] H) (S : cornerSubspace p →L[ℂ] cornerSubspace p) :
     H →L[ℂ] H :=
   (cornerSubspace p).subtypeL.comp (S.comp (cornerSubspace p).orthogonalProjectionOnto)
+
 /-- Definitional unfolding of `VonNeumannAlgebra.liftCornerOp`. -/
 theorem liftCornerOp_def (p : H →L[ℂ] H) (S : cornerSubspace p →L[ℂ] cornerSubspace p) :
     liftCornerOp p S = (cornerSubspace p).subtypeL.comp
       (S.comp (cornerSubspace p).orthogonalProjectionOnto) := rfl
+
 /-- Pointwise evaluation of `VonNeumannAlgebra.liftCornerOp`. -/
 @[simp, grind =] theorem liftCornerOp_apply (p : H →L[ℂ] H)
     (S : cornerSubspace p →L[ℂ] cornerSubspace p) (x : H) :
     liftCornerOp p S x = (S ((cornerSubspace p).orthogonalProjectionOnto x) : H) := rfl
+
 /-- Compressing a lifted corner operator recovers the original operator. -/
 @[simp] theorem compressOp_liftCornerOp (p : H →L[ℂ] H)
     (S : cornerSubspace p →L[ℂ] cornerSubspace p) : compressOp p (liftCornerOp p S) = S := by
   ext x; simp [Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
+
 /-- Lifting the compression of `T` to a $*$-projection corner equals $p T p$. -/
 theorem liftCornerOp_compressOp {p : H →L[ℂ] H} (hp : IsStarProjection p) (T : H →L[ℂ] H) :
     liftCornerOp p (compressOp p T) = p * T * p := by
   ext x; change (cornerSubspace p).starProjection (T ((cornerSubspace p).starProjection x)) = _
   rw [starProjection_cornerSubspace_eq hp]; rfl
+
 /-- Lifting the identity on `cornerSubspace p` recovers $p$ when $p$ is a $*$-projection. -/
 theorem liftCornerOp_one {p : H →L[ℂ] H} (hp : IsStarProjection p) : liftCornerOp p 1 = p := by
   ext x; change (cornerSubspace p).starProjection x = p x; rw [starProjection_cornerSubspace_eq hp]
+
 /-- Compressing an operator $p$ to its own fixed-point corner gives `1`. -/
 @[simp] theorem compressOp_self (p : H →L[ℂ] H) : compressOp p p = 1 := by
   ext x; change ((cornerSubspace p).orthogonalProjectionOnto (p x.1) : H) = x.1
   rw [mem_cornerSubspace_iff.mp x.2, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
+
 /-- Lifting `0` gives `0`. -/
 @[simp] theorem liftCornerOp_zero (p : H →L[ℂ] H) : liftCornerOp p 0 = 0 := by ext x; simp
+
 /-- Lifting preserves addition. -/
 @[simp] theorem liftCornerOp_add (p : H →L[ℂ] H) (S₁ S₂ : cornerSubspace p →L[ℂ] cornerSubspace p) :
     liftCornerOp p (S₁ + S₂) = liftCornerOp p S₁ + liftCornerOp p S₂ := by ext x; simp
+
 /-- Lifting preserves scalar multiplication. -/
 @[simp] theorem liftCornerOp_smul (p : H →L[ℂ] H) (c : ℂ)
     (S : cornerSubspace p →L[ℂ] cornerSubspace p) :
     liftCornerOp p (c • S) = c • liftCornerOp p S := by ext x; simp
+
 /-- Lifting preserves operator multiplication. -/
 @[simp] theorem liftCornerOp_mul (p : H →L[ℂ] H) (S₁ S₂ : cornerSubspace p →L[ℂ] cornerSubspace p) :
     liftCornerOp p (S₁ * S₂) = liftCornerOp p S₁ * liftCornerOp p S₂ := by
   ext x; exact congrArg (fun y ↦ (S₁ y : H))
     (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self _).symm
+
 /-- Lifting preserves the adjoint involution. -/
 @[simp] theorem liftCornerOp_star (p : H →L[ℂ] H) (S : cornerSubspace p →L[ℂ] cornerSubspace p) :
     liftCornerOp p (star S) = star (liftCornerOp p S) := by
@@ -194,6 +214,7 @@ noncomputable def cornerVonNeumannAlgebra (M : VonNeumannAlgebra H) {p : H →L[
 @[simp, grind =] theorem mem_cornerVonNeumannAlgebra_iff {M : VonNeumannAlgebra H} {p : H →L[ℂ] H}
     {hpM : p ∈ M} {hp : IsStarProjection p} {S : cornerSubspace p →L[ℂ] cornerSubspace p} :
     S ∈ cornerVonNeumannAlgebra M hpM hp ↔ liftCornerOp p S ∈ M := Iff.rfl
+
 /-- Compression of any $T \in M$ belongs to the corner von Neumann algebra $p M p$. -/
 theorem compressOp_mem_cornerVonNeumannAlgebra {M : VonNeumannAlgebra H} {p : H →L[ℂ] H}
     (hpM : p ∈ M) (hp : IsStarProjection p) {T : H →L[ℂ] H} (hT : T ∈ M) :
@@ -585,6 +606,7 @@ theorem murrayVonNeumannSubequiv_or_of_isProjectionCentral {M : VonNeumannAlgebr
 noncomputable def cornerDimension {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) {p : M}
     (hp : IsStarProjection p) (x : cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp)) :
     ℝ≥0∞ := (D p)⁻¹ * D ⟨liftCornerOp p.1 x.1, x.2⟩
+
 /-- Definitional unfolding of `VonNeumannAlgebra.cornerDimension`. -/
 theorem cornerDimension_def {M : VonNeumannAlgebra H} (D : M → ℝ≥0∞) {p : M}
     (hp : IsStarProjection p) (x : cornerVonNeumannAlgebra M p.2 (isStarProjection_coe hp)) :

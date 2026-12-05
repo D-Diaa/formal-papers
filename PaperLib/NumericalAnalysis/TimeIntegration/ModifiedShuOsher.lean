@@ -1099,36 +1099,53 @@ lemma shuOsherRK3Modified_def : shuOsherRK3Modified =
 @[simp, grind =] lemma shuOsherRK3Modified_alpha_of_le {i j : Fin 3} (hij : i ≤ j) :
     shuOsherRK3Modified.alpha i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [shuOsherRK3Modified]
+
 @[simp, grind =] lemma shuOsherRK3Modified_beta_of_le {i j : Fin 3} (hij : i ≤ j) :
     shuOsherRK3Modified.beta i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [shuOsherRK3Modified]
+
 @[simp, grind =] lemma shuOsherRK3Modified_alpha_one_zero :
     shuOsherRK3Modified.alpha 1 0 = 1 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_alpha_two_zero :
     shuOsherRK3Modified.alpha 2 0 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_alpha_two_one :
     shuOsherRK3Modified.alpha 2 1 = 1 / 4 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_beta_one_zero :
     shuOsherRK3Modified.beta 1 0 = 1 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_beta_two_zero :
     shuOsherRK3Modified.beta 2 0 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_beta_two_one :
     shuOsherRK3Modified.beta 2 1 = 1 / 4 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_v_zero : shuOsherRK3Modified.v 0 = 1 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_v_one : shuOsherRK3Modified.v 1 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_v_two : shuOsherRK3Modified.v 2 = 3 / 4 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outAlpha_zero :
     shuOsherRK3Modified.outAlpha 0 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outAlpha_one :
     shuOsherRK3Modified.outAlpha 1 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outAlpha_two :
     shuOsherRK3Modified.outAlpha 2 = 2 / 3 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outBeta_zero :
     shuOsherRK3Modified.outBeta 0 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outBeta_one :
     shuOsherRK3Modified.outBeta 1 = 0 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outBeta_two :
     shuOsherRK3Modified.outBeta 2 = 2 / 3 := rfl
+
 @[simp, grind =] lemma shuOsherRK3Modified_outV : shuOsherRK3Modified.outV = 1 / 3 := rfl
 
 /-- `shuOsherRK3Modified` is explicit. -/

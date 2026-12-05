@@ -107,6 +107,7 @@ lemma isAtom_def {α : Type u} (w : HWList α) :
   cases w <;> rfl
 
 @[simp, grind =] lemma isAtom_atom {α : Type u} (a : α) : (HWList.atom a).isAtom = true := by rfl
+
 @[simp, grind =] lemma isAtom_list {α : Type u} (ws : List (HWList α)) :
     (HWList.list ws).isAtom = false := by rfl
 
@@ -121,6 +122,7 @@ lemma isList_def {α : Type u} (w : HWList α) :
   cases w <;> rfl
 
 @[simp, grind =] lemma isList_atom {α : Type u} (a : α) : (HWList.atom a).isList = false := by rfl
+
 @[simp, grind =] lemma isList_list {α : Type u} (ws : List (HWList α)) :
     (HWList.list ws).isList = true := by rfl
 
@@ -141,8 +143,10 @@ lemma isNil_def {α : Type u} (w : HWList α) :
   | list ws => cases ws <;> rfl
 
 @[simp, grind =] lemma isNil_atom {α : Type u} (a : α) : (HWList.atom a).isNil = false := by rfl
+
 @[simp, grind =] lemma isNil_list_nil {α : Type u} :
     (HWList.list ([] : List (HWList α))).isNil = true := by rfl
+
 @[simp, grind =] lemma isNil_list_cons {α : Type u} (x : HWList α) (xs : List (HWList α)) :
     (HWList.list (x :: xs)).isNil = false := by rfl
 
@@ -163,6 +167,7 @@ lemma children_def {α : Type u} (w : HWList α) :
 
 @[simp, grind =] lemma children_atom {α : Type u} (a : α) :
     (HWList.atom a).children = [] := by rfl
+
 @[simp, grind =] lemma children_list {α : Type u} (ws : List (HWList α)) :
     (HWList.list ws).children = ws := by rfl
 
@@ -177,6 +182,7 @@ lemma arity_def {α : Type u} (w : HWList α) :
   cases w <;> rfl
 
 @[simp, grind =] lemma arity_atom {α : Type u} (a : α) : (HWList.atom a).arity = 0 := by rfl
+
 @[simp, grind =] lemma arity_list {α : Type u} (ws : List (HWList α)) :
     (HWList.list ws).arity = ws.length := by rfl
 
@@ -198,8 +204,10 @@ lemma headD_def {α : Type u} (d w : HWList α) :
 
 @[simp, grind =] lemma headD_atom {α : Type u} (d : HWList α) (a : α) :
     headD d (HWList.atom a) = d := by rfl
+
 @[simp, grind =] lemma headD_list_nil {α : Type u} (d : HWList α) :
     headD d (HWList.list []) = d := by rfl
+
 @[simp, grind =] lemma headD_list_cons {α : Type u} (d x : HWList α) (xs : List (HWList α)) :
     headD d (HWList.list (x :: xs)) = x := by rfl
 
@@ -217,8 +225,10 @@ lemma tail_def {α : Type u} (w : HWList α) :
 
 @[simp, grind =] lemma tail_atom {α : Type u} (a : α) :
     (HWList.atom a).tail = HWList.list [] := by rfl
+
 @[simp, grind =] lemma tail_list_nil {α : Type u} :
     (HWList.list ([] : List (HWList α))).tail = HWList.list [] := by rfl
+
 @[simp, grind =] lemma tail_list_cons {α : Type u} (x : HWList α) (xs : List (HWList α)) :
     (HWList.list (x :: xs)).tail = HWList.list xs := by rfl
 
@@ -235,6 +245,7 @@ lemma cons_def {α : Type u} (x w : HWList α) :
 
 @[simp, grind =] lemma cons_atom {α : Type u} (x : HWList α) (a : α) :
     cons x (HWList.atom a) = HWList.list [x] := by rfl
+
 @[simp, grind =] lemma cons_list {α : Type u} (x : HWList α) (ws : List (HWList α)) :
     cons x (HWList.list ws) = HWList.list (x :: ws) := by rfl
 
@@ -290,8 +301,10 @@ lemma rank_def {α : Type u} (w : HWList α) :
   | list ws => exact rankListAux_eq_foldr ws
 
 @[simp, grind =] lemma rank_atom {α : Type u} (a : α) : (HWList.atom a).rank = 0 := by rfl
+
 @[simp, grind =] lemma rank_list_nil {α : Type u} :
     (HWList.list ([] : List (HWList α))).rank = 0 := by rfl
+
 @[simp, grind =] lemma rank_list_cons {α : Type u} (u : HWList α) (ws : List (HWList α)) :
     (HWList.list (u :: ws)).rank = max (u.rank + 1) (HWList.list ws).rank := by rfl
 
@@ -361,8 +374,10 @@ lemma subnodeCount_def {α : Type u} (w : HWList α) :
 
 @[simp, grind =] lemma subnodeCount_atom {α : Type u} (a : α) :
     (HWList.atom a).subnodeCount = 1 := by rfl
+
 @[simp, grind =] lemma subnodeCount_list_nil {α : Type u} :
     (HWList.list ([] : List (HWList α))).subnodeCount = 1 := by rfl
+
 @[simp, grind =] lemma subnodeCount_list_cons {α : Type u} (u : HWList α) (ws : List (HWList α)) :
     (HWList.list (u :: ws)).subnodeCount = u.subnodeCount + (HWList.list ws).subnodeCount := by
   change 1 + (u.subnodeCount + subnodeCountListAux ws) =
@@ -652,47 +667,59 @@ section PolyHWListHelpers
 private lemma pfst {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd {α β αΓ βΓ : Type} [Finite αΓ] [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst {α β αΓ βΓ : Type} [Finite αΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma psub {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x - g x) :=
   (hf.prodMk hg).comp computableInPolyTime_sub_unary
+
 private lemma pmul {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x * g x) :=
   (hf.prodMk hg).comp computableInPolyTime_mul_unary
+
 private lemma pdiv {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x / g x) :=
   (hf.prodMk hg).comp computableInPolyTime_div_unary
+
 private lemma peq {α αΓ : Type} {ea : α → List αΓ} {f g : α → ℕ}
     (hf : ComputableInPolyTime ea unaryUnit f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x = g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_eq_unary
+
 private lemma pgetD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool} {g : α → ℕ}
     (hf : ComputableInPolyTime ea id f) (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).getD (g x) false) :=
   (hf.prodMk hg).comp computableInPolyTime_list_getD
+
 private lemma pheadD {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea id f) :
     ComputableInPolyTime ea encodeBool (fun x ↦ (f x).headD false) :=
   hf.comp computableInPolyTime_list_headD
+
 private lemma ptail {α αΓ : Type} {ea : α → List αΓ} {f : α → List Bool}
     (hf : ComputableInPolyTime ea id f) :
     ComputableInPolyTime ea id (fun x ↦ (f x).tail) := hf.comp computableInPolyTime_list_tail
+
 private lemma pappend {α αΓ : Type} {ea : α → List αΓ} {f g : α → List Bool}
     (hf : ComputableInPolyTime ea id f) (hg : ComputableInPolyTime ea id g) :
     ComputableInPolyTime ea id (fun x ↦ f x ++ g x) :=
   (hf.prodMk hg).comp computableInPolyTime_list_append
+
 private lemma pcons {α αΓ : Type} {ea : α → List αΓ} {hb : α → Bool} {hl : α → List Bool}
     (h1 : ComputableInPolyTime ea encodeBool hb) (h2 : ComputableInPolyTime ea id hl) :
     ComputableInPolyTime ea id (fun x ↦ hb x :: hl x) :=

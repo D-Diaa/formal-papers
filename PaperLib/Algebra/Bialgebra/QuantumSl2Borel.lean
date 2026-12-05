@@ -51,10 +51,12 @@ $e_{n, m} = b_+^n \kappa^m$ for all $(n, m) \in \mathbb{N} \times \mathbb{Z}$. -
 def IsPosQuantumSl2BorelModel (q : kˣ) (κ : Aˣ) (bPos : A) (e : Module.Basis (ℕ × ℤ) k A) : Prop :=
   IsPosBraidedSkewPrimitive (q : k) (κ : A) bPos ∧
     ∀ nm : ℕ × ℤ, e nm = bPos ^ nm.1 * ((κ ^ nm.2 : Aˣ) : A)
+
 /-- Definitional unfolding of `Bialgebra.IsPosQuantumSl2BorelModel`. -/
 theorem isPosQuantumSl2BorelModel_def (q : kˣ) (κ : Aˣ) (bPos : A) (e : Module.Basis (ℕ × ℤ) k A) :
     IsPosQuantumSl2BorelModel q κ bPos e = (IsPosBraidedSkewPrimitive (q : k) (κ : A) bPos ∧
       ∀ nm : ℕ × ℤ, e nm = bPos ^ nm.1 * ((κ ^ nm.2 : Aˣ) : A)) := rfl
+
 /-- Characterization of `Bialgebra.IsPosQuantumSl2BorelModel` by its generator and basis axioms. -/
 theorem isPosQuantumSl2BorelModel_iff (q : kˣ) (κ : Aˣ) (bPos : A)
     (e : Module.Basis (ℕ × ℤ) k A) : IsPosQuantumSl2BorelModel q κ bPos e ↔
@@ -65,6 +67,7 @@ theorem isPosQuantumSl2BorelModel_iff (q : kˣ) (κ : Aˣ) (bPos : A)
 theorem IsPosQuantumSl2BorelModel.isPosBraidedSkewPrimitive {q : kˣ} {κ : Aˣ} {bPos : A}
     {e : Module.Basis (ℕ × ℤ) k A} (h : IsPosQuantumSl2BorelModel q κ bPos e) :
     IsPosBraidedSkewPrimitive (q : k) (κ : A) bPos := h.1
+
 /-- Ordered PBW monomial factorization $e_{n, m} = b_+^n \kappa^m$ in a positive Borel model. -/
 theorem IsPosQuantumSl2BorelModel.basis_eq {q : kˣ} {κ : Aˣ} {bPos : A}
     {e : Module.Basis (ℕ × ℤ) k A} (h : IsPosQuantumSl2BorelModel q κ bPos e) (n : ℕ) (m : ℤ) :
@@ -79,11 +82,13 @@ def IsNegQuantumSl2BorelModel (q : kˣ) (lam : Bˣ) (bNeg : B)
     (f : Module.Basis (ℕ × ℤ) k B) : Prop :=
   IsNegBraidedSkewPrimitive (q : k) (lam : B) bNeg ∧
     ∀ nm : ℕ × ℤ, f nm = ((lam ^ nm.2 : Bˣ) : B) * bNeg ^ nm.1
+
 /-- Definitional unfolding of `Bialgebra.IsNegQuantumSl2BorelModel`. -/
 theorem isNegQuantumSl2BorelModel_def (q : kˣ) (lam : Bˣ) (bNeg : B)
     (f : Module.Basis (ℕ × ℤ) k B) : IsNegQuantumSl2BorelModel q lam bNeg f =
       (IsNegBraidedSkewPrimitive (q : k) (lam : B) bNeg ∧
         ∀ nm : ℕ × ℤ, f nm = ((lam ^ nm.2 : Bˣ) : B) * bNeg ^ nm.1) := rfl
+
 /-- Characterization of `Bialgebra.IsNegQuantumSl2BorelModel` by its generator and basis axioms. -/
 theorem isNegQuantumSl2BorelModel_iff (q : kˣ) (lam : Bˣ) (bNeg : B)
     (f : Module.Basis (ℕ × ℤ) k B) : IsNegQuantumSl2BorelModel q lam bNeg f ↔
@@ -94,6 +99,7 @@ theorem isNegQuantumSl2BorelModel_iff (q : kˣ) (lam : Bˣ) (bNeg : B)
 theorem IsNegQuantumSl2BorelModel.isNegBraidedSkewPrimitive {q : kˣ} {lam : Bˣ} {bNeg : B}
     {f : Module.Basis (ℕ × ℤ) k B} (h : IsNegQuantumSl2BorelModel q lam bNeg f) :
     IsNegBraidedSkewPrimitive (q : k) (lam : B) bNeg := h.1
+
 /-- Ordered PBW monomial factorization $f_{n, m} = \lambda^m b_-^n$ in a negative Borel model. -/
 theorem IsNegQuantumSl2BorelModel.basis_eq {q : kˣ} {lam : Bˣ} {bNeg : B}
     {f : Module.Basis (ℕ × ℤ) k B} (h : IsNegQuantumSl2BorelModel q lam bNeg f) (n : ℕ) (m : ℤ) :
@@ -109,6 +115,7 @@ def IsPairedQuantumSl2BorelSystem (P : A →ₗ[k] B →ₗ[k] k) (q : kˣ)
     (lam : Bˣ) (bNeg : B) (f : Module.Basis (ℕ × ℤ) k B) : Prop :=
   IsPosQuantumSl2BorelModel q κ bPos e ∧ IsNegQuantumSl2BorelModel q lam bNeg f ∧
     IsPairedQuantumSl2SkewPrimitive P (q : k) (κ : A) bPos (lam : B) bNeg ∧ P bPos bNeg ≠ 0
+
 /-- Definitional unfolding of `Bialgebra.IsPairedQuantumSl2BorelSystem`. -/
 theorem isPairedQuantumSl2BorelSystem_def (P : A →ₗ[k] B →ₗ[k] k) (q : kˣ) (κ : Aˣ) (bPos : A)
     (e : Module.Basis (ℕ × ℤ) k A) (lam : Bˣ) (bNeg : B) (f : Module.Basis (ℕ × ℤ) k B) :
@@ -116,6 +123,7 @@ theorem isPairedQuantumSl2BorelSystem_def (P : A →ₗ[k] B →ₗ[k] k) (q : k
       (IsPosQuantumSl2BorelModel q κ bPos e ∧ IsNegQuantumSl2BorelModel q lam bNeg f ∧
         IsPairedQuantumSl2SkewPrimitive P (q : k) (κ : A) bPos (lam : B) bNeg ∧
         P bPos bNeg ≠ 0) := rfl
+
 /-- Characterization of `Bialgebra.IsPairedQuantumSl2BorelSystem` by its defining components. -/
 @[grind =] theorem isPairedQuantumSl2BorelSystem_iff (P : A →ₗ[k] B →ₗ[k] k) (q : kˣ)
     (κ : Aˣ) (bPos : A) (e : Module.Basis (ℕ × ℤ) k A) (lam : Bˣ) (bNeg : B)
@@ -131,14 +139,17 @@ variable {P : A →ₗ[k] B →ₗ[k] k} {q : kˣ} {κ : Aˣ} {bPos : A} {e : Mo
 theorem IsPairedQuantumSl2BorelSystem.isPosQuantumSl2BorelModel
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) :
     IsPosQuantumSl2BorelModel q κ bPos e := h.1
+
 /-- Negative Laurent Borel model of a paired quantum $\mathfrak{sl}_2$ Borel system. -/
 theorem IsPairedQuantumSl2BorelSystem.isNegQuantumSl2BorelModel
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) :
     IsNegQuantumSl2BorelModel q lam bNeg f := h.2.1
+
 /-- Paired skew-primitive generator tuple of a paired quantum $\mathfrak{sl}_2$ Borel system. -/
 theorem IsPairedQuantumSl2BorelSystem.isPairedQuantumSl2SkewPrimitive
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) :
     IsPairedQuantumSl2SkewPrimitive P (q : k) (κ : A) bPos (lam : B) bNeg := h.2.2.1
+
 /-- Nonvanishing generator pairing $P(b_+, b_-) \neq 0$ in a paired Laurent Borel system. -/
 theorem IsPairedQuantumSl2BorelSystem.pair_ne_zero
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) : P bPos bNeg ≠ 0 := h.2.2.2
@@ -280,12 +291,15 @@ variable {q : kˣ} {κ : Aˣ} {bPos : A} {e : Module.Basis (ℕ × ℤ) k A}
 /-- Unit basis identity $e_{0, 0} = 1$ in a positive Laurent Borel model. -/
 theorem IsPosQuantumSl2BorelModel.basis_zero_zero (h : IsPosQuantumSl2BorelModel q κ bPos e) :
     e (0, 0) = 1 := by simp [h.basis_eq 0 0]
+
 /-- Raising generator basis identity $e_{1, 0} = b_+$ in a positive Laurent Borel model. -/
 theorem IsPosQuantumSl2BorelModel.basis_one_zero (h : IsPosQuantumSl2BorelModel q κ bPos e) :
     e (1, 0) = bPos := by simp [h.basis_eq 1 0]
+
 /-- Cartan generator basis identity $e_{0, 1} = \kappa$ in a positive Laurent Borel model. -/
 theorem IsPosQuantumSl2BorelModel.basis_zero_one (h : IsPosQuantumSl2BorelModel q κ bPos e) :
     e (0, 1) = (κ : A) := by simp [h.basis_eq 0 1]
+
 /-- Cartan Laurent monomial identity $e_{0, m} = \kappa^m$ in a positive Laurent Borel model. -/
 theorem IsPosQuantumSl2BorelModel.basis_zero_zpow (h : IsPosQuantumSl2BorelModel q κ bPos e)
     (m : ℤ) : e (0, m) = ((κ ^ m : Aˣ) : A) := by simp [h.basis_eq 0 m]
@@ -358,12 +372,15 @@ variable {q : kˣ} {lam : Bˣ} {bNeg : B} {f : Module.Basis (ℕ × ℤ) k B}
 /-- Unit basis identity $f_{0, 0} = 1$ in a negative Laurent Borel model. -/
 theorem IsNegQuantumSl2BorelModel.basis_zero_zero (h : IsNegQuantumSl2BorelModel q lam bNeg f) :
     f (0, 0) = 1 := by simp [h.basis_eq 0 0]
+
 /-- Lowering generator basis identity $f_{1, 0} = b_-$ in a negative Laurent Borel model. -/
 theorem IsNegQuantumSl2BorelModel.basis_one_zero (h : IsNegQuantumSl2BorelModel q lam bNeg f) :
     f (1, 0) = bNeg := by simp [h.basis_eq 1 0]
+
 /-- Cartan generator basis identity $f_{0, 1} = \lambda$ in a negative Laurent Borel model. -/
 theorem IsNegQuantumSl2BorelModel.basis_zero_one (h : IsNegQuantumSl2BorelModel q lam bNeg f) :
     f (0, 1) = (lam : B) := by simp [h.basis_eq 0 1]
+
 /-- Cartan Laurent monomial identity $f_{0, m} = \lambda^m$ in a negative Laurent Borel model. -/
 theorem IsNegQuantumSl2BorelModel.basis_zero_zpow (h : IsNegQuantumSl2BorelModel q lam bNeg f)
     (m : ℤ) : f (0, m) = ((lam ^ m : Bˣ) : B) := by simp [h.basis_eq 0 m]
@@ -449,28 +466,33 @@ noncomputable def posQuantumSl2BorelBialgEquiv (h₁ : IsPosQuantumSl2BorelModel
     map_comp_comul := e₁.ext fun ⟨n, m⟩ ↦ by simp [L, h₁.comul_basis n m, h₂.comul_basis n m]
     map_mul' := linearEquiv_map_mul_of_basis e₁ L fun ⟨n, m⟩ ⟨n', m'⟩ ↦ by
       simp [L, h₁.basis_mul_basis n n' m m', h₂.basis_mul_basis n n' m m'] }
+
 /-- Definitional underlying $k$-linear equivalence of `posQuantumSl2BorelBialgEquiv`. -/
 theorem posQuantumSl2BorelBialgEquiv_def (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁)
     (h₂ : IsPosQuantumSl2BorelModel q κ₂ bPos₂ e₂) :
     (posQuantumSl2BorelBialgEquiv h₁ h₂).toAlgEquiv.toLinearEquiv =
       e₁.equiv e₂ (Equiv.refl (ℕ × ℤ)) := rfl
+
 /-- The isomorphism `posQuantumSl2BorelBialgEquiv h₁ h₂` maps the PBW basis `e₁` to `e₂`. -/
 @[simp, grind =] theorem posQuantumSl2BorelBialgEquiv_basis
     (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁) (h₂ : IsPosQuantumSl2BorelModel q κ₂ bPos₂ e₂)
     (nm : ℕ × ℤ) : posQuantumSl2BorelBialgEquiv h₁ h₂ (e₁ nm) = e₂ nm := by
   change e₁.equiv e₂ (Equiv.refl (ℕ × ℤ)) (e₁ nm) = e₂ nm; simp
+
 /-- `posQuantumSl2BorelBialgEquiv` maps the raising generator $b_{+, 1}$ to $b_{+, 2}$. -/
 theorem posQuantumSl2BorelBialgEquiv_bPos (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁)
     (h₂ : IsPosQuantumSl2BorelModel q κ₂ bPos₂ e₂) :
     posQuantumSl2BorelBialgEquiv h₁ h₂ bPos₁ = bPos₂ :=
   (congrArg (posQuantumSl2BorelBialgEquiv h₁ h₂) h₁.basis_one_zero.symm).trans
     (by rw [posQuantumSl2BorelBialgEquiv_basis, h₂.basis_one_zero])
+
 /-- `posQuantumSl2BorelBialgEquiv` maps $\kappa_1^m$ to $\kappa_2^m$ for all $m \in \mathbb{Z}$. -/
 theorem posQuantumSl2BorelBialgEquiv_kappa_zpow (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁)
     (h₂ : IsPosQuantumSl2BorelModel q κ₂ bPos₂ e₂) (m : ℤ) :
     posQuantumSl2BorelBialgEquiv h₁ h₂ ((κ₁ ^ m : A₁ˣ) : A₁) = ((κ₂ ^ m : A₂ˣ) : A₂) :=
   (congrArg (posQuantumSl2BorelBialgEquiv h₁ h₂) (h₁.basis_zero_zpow m).symm).trans
     (by rw [posQuantumSl2BorelBialgEquiv_basis, h₂.basis_zero_zpow m])
+
 /-- Any $k$-linear map $A_1 \to_k A_2$ sending $e_{n, m}^{(1)} \mapsto e_{n, m}^{(2)}$ coincides
 with the underlying linear map of `posQuantumSl2BorelBialgEquiv h₁ h₂`. -/
 theorem posQuantumSl2BorelBialgEquiv_toLinearMap_unique
@@ -478,6 +500,7 @@ theorem posQuantumSl2BorelBialgEquiv_toLinearMap_unique
     {g : A₁ →ₗ[k] A₂} (hg : ∀ nm : ℕ × ℤ, g (e₁ nm) = e₂ nm) :
     g = (posQuantumSl2BorelBialgEquiv h₁ h₂ : A₁ →ₐc[k] A₂).toAlgHom.toLinearMap :=
   e₁.ext fun nm ↦ (hg nm).trans (posQuantumSl2BorelBialgEquiv_basis h₁ h₂ nm).symm
+
 /-- Uniqueness of $\Phi^{\ge}$: any $k$-bialgebra equivalence $\Phi : A_1 \simeq_{\mathrm{bialg}}
 A_2$ sending $e_{n, m}^{(1)} \mapsto e_{n, m}^{(2)}$ equals `posQuantumSl2BorelBialgEquiv h₁ h₂`. -/
 theorem posQuantumSl2BorelBialgEquiv_unique (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁)
@@ -485,12 +508,14 @@ theorem posQuantumSl2BorelBialgEquiv_unique (h₁ : IsPosQuantumSl2BorelModel q 
     (hΦ : ∀ nm : ℕ × ℤ, Φ (e₁ nm) = e₂ nm) : Φ = posQuantumSl2BorelBialgEquiv h₁ h₂ :=
   DFunLike.ext _ _ <| LinearMap.congr_fun <|
     posQuantumSl2BorelBialgEquiv_toLinearMap_unique h₁ h₂ hΦ
+
 /-- The canonical positive Borel isomorphism from a model to itself is `BialgEquiv.refl k A₁`. -/
 @[simp, grind =] theorem posQuantumSl2BorelBialgEquiv_refl
     (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁) :
     posQuantumSl2BorelBialgEquiv h₁ h₁ = BialgEquiv.refl k A₁ := by
   refine DFunLike.ext _ _ (LinearMap.congr_fun <| e₁.ext fun nm ↦ ?_)
   change posQuantumSl2BorelBialgEquiv h₁ h₁ (e₁ nm) = e₁ nm; simp
+
 /-- Inverting `posQuantumSl2BorelBialgEquiv h₁ h₂` yields `posQuantumSl2BorelBialgEquiv h₂ h₁`. -/
 @[simp, grind =] theorem posQuantumSl2BorelBialgEquiv_symm
     (h₁ : IsPosQuantumSl2BorelModel q κ₁ bPos₁ e₁) (h₂ : IsPosQuantumSl2BorelModel q κ₂ bPos₂ e₂) :
@@ -500,6 +525,7 @@ theorem posQuantumSl2BorelBialgEquiv_unique (h₁ : IsPosQuantumSl2BorelModel q 
     posQuantumSl2BorelBialgEquiv h₂ h₁ (e₂ nm)
   rw [posQuantumSl2BorelBialgEquiv_basis, ← posQuantumSl2BorelBialgEquiv_basis h₁ h₂ nm,
     BialgEquiv.symm_apply_apply]
+
 /-- Composing canonical positive Borel isomorphisms `h₁ → h₂` and `h₂ → h₃` yields the
 canonical isomorphism `h₁ → h₃`. -/
 @[simp, grind =] theorem posQuantumSl2BorelBialgEquiv_trans
@@ -522,29 +548,34 @@ noncomputable def negQuantumSl2BorelBialgEquiv (h₁ : IsNegQuantumSl2BorelModel
     map_comp_comul := f₁.ext fun ⟨n, m⟩ ↦ by simp [L, h₁.comul_basis n m, h₂.comul_basis n m]
     map_mul' := linearEquiv_map_mul_of_basis f₁ L fun ⟨n, m⟩ ⟨n', m'⟩ ↦ by
       simp [L, h₁.basis_mul_basis n n' m m', h₂.basis_mul_basis n n' m m'] }
+
 /-- Definitional underlying $k$-linear equivalence of `negQuantumSl2BorelBialgEquiv`. -/
 theorem negQuantumSl2BorelBialgEquiv_def (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
     (h₂ : IsNegQuantumSl2BorelModel q lam₂ bNeg₂ f₂) :
     (negQuantumSl2BorelBialgEquiv h₁ h₂).toAlgEquiv.toLinearEquiv =
       f₁.equiv f₂ (Equiv.refl (ℕ × ℤ)) := rfl
+
 /-- The isomorphism `negQuantumSl2BorelBialgEquiv h₁ h₂` maps the PBW basis `f₁` to `f₂`. -/
 @[simp, grind =] theorem negQuantumSl2BorelBialgEquiv_basis
     (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
     (h₂ : IsNegQuantumSl2BorelModel q lam₂ bNeg₂ f₂) (nm : ℕ × ℤ) :
     negQuantumSl2BorelBialgEquiv h₁ h₂ (f₁ nm) = f₂ nm := by
   change f₁.equiv f₂ (Equiv.refl (ℕ × ℤ)) (f₁ nm) = f₂ nm; simp
+
 /-- `negQuantumSl2BorelBialgEquiv` maps the lowering generator $b_{-, 1}$ to $b_{-, 2}$. -/
 theorem negQuantumSl2BorelBialgEquiv_bNeg (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
     (h₂ : IsNegQuantumSl2BorelModel q lam₂ bNeg₂ f₂) :
     negQuantumSl2BorelBialgEquiv h₁ h₂ bNeg₁ = bNeg₂ :=
   (congrArg (negQuantumSl2BorelBialgEquiv h₁ h₂) h₁.basis_one_zero.symm).trans
     (by rw [negQuantumSl2BorelBialgEquiv_basis, h₂.basis_one_zero])
+
 /-- `negQuantumSl2BorelBialgEquiv` maps $\lambda_1^m$ to $\lambda_2^m$ for $m \in \mathbb{Z}$. -/
 theorem negQuantumSl2BorelBialgEquiv_lam_zpow (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
     (h₂ : IsNegQuantumSl2BorelModel q lam₂ bNeg₂ f₂) (m : ℤ) :
     negQuantumSl2BorelBialgEquiv h₁ h₂ ((lam₁ ^ m : B₁ˣ) : B₁) = ((lam₂ ^ m : B₂ˣ) : B₂) :=
   (congrArg (negQuantumSl2BorelBialgEquiv h₁ h₂) (h₁.basis_zero_zpow m).symm).trans
     (by rw [negQuantumSl2BorelBialgEquiv_basis, h₂.basis_zero_zpow m])
+
 /-- Any $k$-linear map $B_1 \to_k B_2$ sending $f_{n, m}^{(1)} \mapsto f_{n, m}^{(2)}$ coincides
 with the underlying linear map of `negQuantumSl2BorelBialgEquiv h₁ h₂`. -/
 theorem negQuantumSl2BorelBialgEquiv_toLinearMap_unique
@@ -553,6 +584,7 @@ theorem negQuantumSl2BorelBialgEquiv_toLinearMap_unique
     (hg : ∀ nm : ℕ × ℤ, g (f₁ nm) = f₂ nm) :
     g = (negQuantumSl2BorelBialgEquiv h₁ h₂ : B₁ →ₐc[k] B₂).toAlgHom.toLinearMap :=
   f₁.ext fun nm ↦ (hg nm).trans (negQuantumSl2BorelBialgEquiv_basis h₁ h₂ nm).symm
+
 /-- Uniqueness of $\Phi^{\le}$: any $k$-bialgebra equivalence $\Phi : B_1 \simeq_{\mathrm{bialg}}
 B_2$ sending $f_{n, m}^{(1)} \mapsto f_{n, m}^{(2)}$ equals `negQuantumSl2BorelBialgEquiv h₁ h₂`. -/
 theorem negQuantumSl2BorelBialgEquiv_unique (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
@@ -560,12 +592,14 @@ theorem negQuantumSl2BorelBialgEquiv_unique (h₁ : IsNegQuantumSl2BorelModel q 
     (hΦ : ∀ nm : ℕ × ℤ, Φ (f₁ nm) = f₂ nm) : Φ = negQuantumSl2BorelBialgEquiv h₁ h₂ :=
   DFunLike.ext _ _ <| LinearMap.congr_fun <|
     negQuantumSl2BorelBialgEquiv_toLinearMap_unique h₁ h₂ hΦ
+
 /-- The canonical negative Borel isomorphism from a model to itself is `BialgEquiv.refl k B₁`. -/
 @[simp, grind =] theorem negQuantumSl2BorelBialgEquiv_refl
     (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁) :
     negQuantumSl2BorelBialgEquiv h₁ h₁ = BialgEquiv.refl k B₁ := by
   refine DFunLike.ext _ _ (LinearMap.congr_fun <| f₁.ext fun nm ↦ ?_)
   change negQuantumSl2BorelBialgEquiv h₁ h₁ (f₁ nm) = f₁ nm; simp
+
 /-- Inverting `negQuantumSl2BorelBialgEquiv h₁ h₂` yields `negQuantumSl2BorelBialgEquiv h₂ h₁`. -/
 @[simp, grind =] theorem negQuantumSl2BorelBialgEquiv_symm
     (h₁ : IsNegQuantumSl2BorelModel q lam₁ bNeg₁ f₁)
@@ -576,6 +610,7 @@ theorem negQuantumSl2BorelBialgEquiv_unique (h₁ : IsNegQuantumSl2BorelModel q 
     negQuantumSl2BorelBialgEquiv h₂ h₁ (f₂ nm)
   rw [negQuantumSl2BorelBialgEquiv_basis, ← negQuantumSl2BorelBialgEquiv_basis h₁ h₂ nm,
     BialgEquiv.symm_apply_apply]
+
 /-- Composing canonical negative Borel isomorphisms `h₁ → h₂` and `h₂ → h₃` yields the
 canonical isomorphism `h₁ → h₃`. -/
 @[simp, grind =] theorem negQuantumSl2BorelBialgEquiv_trans
@@ -605,15 +640,18 @@ noncomputable def IsPairedQuantumSl2BorelSystem.cartanPairUnit
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) : kˣ :=
   h.isPairedQuantumSl2SkewPrimitive.isSkewPairing.pairUnits κ lam
     h.isNegQuantumSl2BorelModel.isNegBraidedSkewPrimitive.isGroupLikeElem
+
 /-- Explicit `IsSkewPairing.pairUnits` definition of `cartanPairUnit`. -/
 theorem IsPairedQuantumSl2BorelSystem.cartanPairUnit_def
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) : h.cartanPairUnit =
       h.isPairedQuantumSl2SkewPrimitive.isSkewPairing.pairUnits κ lam
         h.isNegQuantumSl2BorelModel.isNegBraidedSkewPrimitive.isGroupLikeElem := rfl
+
 /-- Underlying scalar of the Cartan pairing unit `h.cartanPairUnit` is `P κ lam`. -/
 @[simp, grind =] theorem IsPairedQuantumSl2BorelSystem.val_cartanPairUnit
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) :
     (h.cartanPairUnit : k) = P (κ : A) (lam : B) := rfl
+
 /-- Underlying scalar of the inverse Cartan pairing unit `h.cartanPairUnit⁻¹` is `P ↑κ⁻¹ lam`. -/
 @[simp, grind =] theorem IsPairedQuantumSl2BorelSystem.val_inv_cartanPairUnit
     (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f) :
@@ -631,6 +669,7 @@ private lemma pair_kappa_zpow_lam (h : IsPairedQuantumSl2BorelSystem P q κ bPos
     rw [zpow_negSucc, zpow_negSucc, ← inv_pow, ← inv_pow, Units.val_pow_eq_pow_val,
       Units.val_pow_eq_pow_val, hP.pair_pow_left_of_isGroupLikeElem hlam,
       h.val_inv_cartanPairUnit]
+
 private lemma pair_kappa_zpow_lam_zpow (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f)
     (r s : ℤ) :
     P ((κ ^ r : Aˣ) : A) ((lam ^ s : Bˣ) : B) = ((h.cartanPairUnit ^ (r * s) : kˣ) : k) := by
@@ -648,6 +687,7 @@ private lemma pair_kappa_zpow_lam_zpow (h : IsPairedQuantumSl2BorelSystem P q κ
     rw [zpow_negSucc, ← inv_pow, Units.val_pow_eq_pow_val,
       hP.pair_pow_right_of_isGroupLikeElem hκr, hinv, ← Units.val_pow_eq_pow_val, ← zpow_natCast,
       ← zpow_mul, Int.negSucc_eq, mul_neg, ← neg_mul, Nat.cast_add, Nat.cast_one]
+
 private lemma pair_bPos_pow_lam_zpow (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f)
     {j : ℕ} (hj : 1 ≤ j) (s : ℤ) : P (bPos ^ j) ((lam ^ s : Bˣ) : B) = 0 := by
   have hP := h.isPairedQuantumSl2SkewPrimitive.isSkewPairing
@@ -674,6 +714,7 @@ private lemma pair_bPos_pow_lam_zpow (h : IsPairedQuantumSl2BorelSystem P q κ b
     have hmul : (((lam ^ (-(m : ℤ) - 1) : Bˣ) : B) * (lam : B)) = ((lam ^ (-(m : ℤ)) : Bˣ) : B) :=
       by rw [zpow_sub_one, Units.val_mul, mul_assoc, Units.inv_mul, mul_one]
     rw [← hstep, hmul, ih]
+
 private lemma pair_kappa_zpow_bNeg (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f)
     (m : ℤ) : P ((κ ^ m : Aˣ) : A) bNeg = 0 := by
   have hP := h.isPairedQuantumSl2SkewPrimitive.isSkewPairing
@@ -695,6 +736,7 @@ private lemma pair_kappa_zpow_bNeg (h : IsPairedQuantumSl2BorelSystem P q κ bPo
       h.isPosQuantumSl2BorelModel.isPosBraidedSkewPrimitive.counit_pow_left s, mul_one,
       h.isPairedQuantumSl2SkewPrimitive.pair_pow_bNeg s, mul_zero, add_zero] at h1
     exact h1
+
 private lemma pair_pos_basis_bNeg_pow (h : IsPairedQuantumSl2BorelSystem P q κ bPos e lam bNeg f)
     (n n' : ℕ) (m : ℤ) : P (e (n, m)) (bNeg ^ n') = P (bPos ^ n) (bNeg ^ n') := by
   have hP := h.isPairedQuantumSl2SkewPrimitive.isSkewPairing
@@ -843,9 +885,11 @@ noncomputable section ScaledRatModels
 @[expose]
 def scaledPosRatLaurentBorelBasis (c : ℚˣ) : Module.Basis (ℕ × ℤ) ℚ PosRatLaurentBorel :=
   PosRatLaurentBorel.basis.unitsSMul fun nm ↦ c ^ nm.1
+
 /-- Explicit `Module.Basis.unitsSMul` definition of `scaledPosRatLaurentBorelBasis`. -/
 theorem scaledPosRatLaurentBorelBasis_def (c : ℚˣ) :
     scaledPosRatLaurentBorelBasis c = PosRatLaurentBorel.basis.unitsSMul fun nm ↦ c ^ nm.1 := rfl
+
 /-- The $(n, m)$ element of `scaledPosRatLaurentBorelBasis c` is
 $c^n \cdot \mathrm{basis}(n, m)$. -/
 @[simp, grind =] theorem scaledPosRatLaurentBorelBasis_apply (c : ℚˣ) (n : ℕ) (m : ℤ) :
@@ -858,10 +902,12 @@ $c^n \cdot \mathrm{basis}(n, m)$. -/
 @[expose]
 def scaledNegRatLaurentBorelBasis (c : ℚˣ) : Module.Basis (ℕ × ℤ) ℚ NegRatLaurentBorel :=
   NegRatLaurentBorel.basis.unitsSMul fun nm ↦ c⁻¹ ^ nm.1
+
 /-- Explicit `Module.Basis.unitsSMul` definition of `scaledNegRatLaurentBorelBasis`. -/
 theorem scaledNegRatLaurentBorelBasis_def (c : ℚˣ) :
     scaledNegRatLaurentBorelBasis c =
       NegRatLaurentBorel.basis.unitsSMul fun nm ↦ c⁻¹ ^ nm.1 := rfl
+
 /-- The $(n, m)$ element of `scaledNegRatLaurentBorelBasis c` is
 $c^{-n} \cdot \mathrm{basis}(n, m)$. -/
 @[simp, grind =] theorem scaledNegRatLaurentBorelBasis_apply (c : ℚˣ) (n : ℕ) (m : ℤ) :

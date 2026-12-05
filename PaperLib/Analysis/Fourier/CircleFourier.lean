@@ -245,6 +245,7 @@ namespace MeasureTheory
 local instance instFactTwoPiPosCircleFourier : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev S1 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1
 
 /-- Normalized arc-length surface measure on the planar unit circle

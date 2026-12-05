@@ -56,12 +56,15 @@ private lemma ascPochhammer_eval_eq_prod_range {R : Type*} [CommSemiring R] (k :
   induction k with
   | zero => simp
   | succ k ih => rw [ascPochhammer_succ_eval, ih, prod_range_succ]
+
 private lemma map_ascPochhammer_eval {R S : Type*} [Semiring R] [Semiring S]
     (f : R →+* S) (k : ℕ) (a : R) :
     f ((ascPochhammer R k).eval a) = (ascPochhammer S k).eval (f a) := by
   rw [← eval_map_apply, ascPochhammer_map]
+
 private lemma poly_eval_sum {R ι : Type*} [CommSemiring R] (s : Finset ι) (p : ι → R[X]) (x : R) :
     (∑ k ∈ s, p k).eval x = ∑ k ∈ s, (p k).eval x := map_sum (evalRingHom x) p s
+
 private lemma complex_gamma_add_nat_eq_mul_ascPochhammer {w : ℂ} (k : ℕ)
     (hw : ∀ n < k, w + (n : ℂ) ≠ 0) :
     Complex.Gamma (w + k) = Complex.Gamma w * (ascPochhammer ℂ k).eval w := by
@@ -79,6 +82,7 @@ variable {K : Type*} [Field K] {p q : ℕ}
 noncomputable def generalizedCoeff (a : Fin p → K) (b : Fin q → K) (z : K) (k : ℕ) : K :=
   ((∏ i : Fin p, (ascPochhammer K k).eval (a i)) * z ^ k) /
     ((k.factorial : K) * ∏ j : Fin q, (ascPochhammer K k).eval (b j))
+
 /-- Definitional expansion of `Hypergeometric.generalizedCoeff`. -/
 theorem generalizedCoeff_def (a : Fin p → K) (b : Fin q → K) (z : K) (k : ℕ) :
     generalizedCoeff a b z k = ((∏ i : Fin p, (ascPochhammer K k).eval (a i)) * z ^ k) /
@@ -177,6 +181,7 @@ theorem generalizedCoeff_two_one_eq_ordinaryHypergeometricCoefficient (a₀ a₁
 /-- Degree-`m` partial sum `∑ k ∈ range (m + 1), generalizedCoeff a b z k` of `ₚF_q(a; b; z)`. -/
 noncomputable def terminatingGeneralized (m : ℕ) (a : Fin p → K) (b : Fin q → K) (z : K) : K :=
   ∑ k ∈ range (m + 1), generalizedCoeff a b z k
+
 /-- Definitional expansion of `Hypergeometric.terminatingGeneralized`. -/
 theorem terminatingGeneralized_def (m : ℕ) (a : Fin p → K) (b : Fin q → K) (z : K) :
     terminatingGeneralized m a b z = ∑ k ∈ range (m + 1), generalizedCoeff a b z k := rfl
@@ -216,6 +221,7 @@ theorem terminatingGeneralized_comp_perm_lower (m : ℕ) (a : Fin p → K) (b : 
 /-- The terminating unit-argument `₄F₃(-m, a₁, a₂, a₃; b₁, b₂, b₃; 1)` hypergeometric sum. -/
 noncomputable def terminating4F3One (m : ℕ) (a₁ a₂ a₃ b₁ b₂ b₃ : K) : K :=
   terminatingGeneralized m ![-(m : K), a₁, a₂, a₃] ![b₁, b₂, b₃] 1
+
 /-- Definitional expansion of `Hypergeometric.terminating4F3One`. -/
 theorem terminating4F3One_def (m : ℕ) (a₁ a₂ a₃ b₁ b₂ b₃ : K) :
     terminating4F3One m a₁ a₂ a₃ b₁ b₂ b₃ =
@@ -267,6 +273,7 @@ theorem map_terminating4F3One {K L : Type*} [Field K] [Field L] (f : K →+* L)
 /-- The generalized hypergeometric series `ₚF_q(a; b; z) = ∑' k, generalizedCoeff a b z k`. -/
 noncomputable def generalized {K : Type*} [Field K] [TopologicalSpace K] {p q : ℕ}
     (a : Fin p → K) (b : Fin q → K) (z : K) : K := ∑' k : ℕ, generalizedCoeff a b z k
+
 /-- Definitional expansion of `Hypergeometric.generalized`. -/
 theorem generalized_def {K : Type*} [Field K] [TopologicalSpace K] {p q : ℕ}
     (a : Fin p → K) (b : Fin q → K) (z : K) :
@@ -332,6 +339,7 @@ def secondOrderDiffOp (B D : ℤ → R) : (ℤ → R) →ₗ[R] (ℤ → R) wher
   toFun f n := B n * (f (n + 1) - f n) + D n * (f (n - 1) - f n)
   map_add' f g := by ext n; simp only [Pi.add_apply]; ring
   map_smul' r f := by ext n; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring
+
 /-- Definitional expansion of `Hypergeometric.secondOrderDiffOp`. -/
 theorem secondOrderDiffOp_def (B D : ℤ → R) (f : ℤ → R) :
     secondOrderDiffOp B D f = fun n ↦ B n * (f (n + 1) - f n) + D n * (f (n - 1) - f n) := rfl
@@ -428,6 +436,7 @@ theorem secondOrderDiffOp_sum_eq_smul_of_bidiagonal {R : Type*} [CommRing R]
     secondOrderDiffOp B D (∑ k ∈ range (m + 1), c k • φ k) =
       eig m • ∑ k ∈ range (m + 1), c k • φ k :=
   map_sum_eq_smul_of_bidiagonal (secondOrderDiffOp B D) φ eig sub c m h0 hstep hrec
+
 private lemma eq_zero_of_secondOrderDiffOp_eq {R : Type*} [CommRing R] [IsDomain R]
     {B D w : ℤ → R} {μ : R} {M : ℕ} (h0 : w 0 = 0) (h1 : w 1 = 0)
     (hB : ∀ n : ℕ, 1 ≤ n → n < M → B (n : ℤ) ≠ 0)
@@ -475,6 +484,7 @@ section QuadraticLattice
 variable {R : Type*} [CommRing R]
 /-- The quadratic lattice map `Λ(t) = t * (t + 1)` over a commutative ring `R`. -/
 def quadLattice (t : R) : R := t * (t + 1)
+
 /-- Definitional expansion of `Hypergeometric.quadLattice`. -/
 theorem quadLattice_def (t : R) : quadLattice t = t * (t + 1) := rfl
 
@@ -495,6 +505,7 @@ theorem quadLattice_sub_quadLattice (t u : R) :
 
 /-- The quadratic falling Newton basis `∏ j ∈ range k, (Λ(t) - Λ(j))` over `R`. -/
 def quadFallingBasis (k : ℕ) (t : R) : R := ∏ j ∈ range k, (quadLattice t - quadLattice (j : R))
+
 /-- Definitional expansion of `Hypergeometric.quadFallingBasis`. -/
 theorem quadFallingBasis_def (k : ℕ) (t : R) :
     quadFallingBasis k t = ∏ j ∈ range k, (quadLattice t - quadLattice (j : R)) := rfl
@@ -555,6 +566,7 @@ theorem quadFallingBasis_eq_mul_pred {k : ℕ} (hk : 1 ≤ k) (t : R) :
 
 /-- The `(2t + 1)`-weighted quadratic Newton basis `φ_k(t) = (2 * t + 1) * quadFallingBasis k t`. -/
 def weightedQuadBasis (k : ℕ) (t : R) : R := (2 * t + 1) * quadFallingBasis k t
+
 /-- Definitional expansion of `Hypergeometric.weightedQuadBasis`. -/
 theorem weightedQuadBasis_def (k : ℕ) (t : R) :
     weightedQuadBasis k t = (2 * t + 1) * quadFallingBasis k t := rfl
@@ -686,6 +698,7 @@ noncomputable def racahPolynomial (m : ℕ) (α β γ δ : K) : Polynomial K :=
       ((k.factorial : K) * (ascPochhammer K k).eval (α + 1) *
         (ascPochhammer K k).eval (β + δ + 1) * (ascPochhammer K k).eval (γ + 1))) *
     ∏ j ∈ range k, (Polynomial.X - Polynomial.C ((j : K) * ((j : K) + γ + δ + 1)))
+
 /-- Definitional expansion of `Hypergeometric.racahPolynomial`. -/
 theorem racahPolynomial_def (m : ℕ) (α β γ δ : K) :
     racahPolynomial m α β γ δ = ∑ k ∈ range (m + 1),

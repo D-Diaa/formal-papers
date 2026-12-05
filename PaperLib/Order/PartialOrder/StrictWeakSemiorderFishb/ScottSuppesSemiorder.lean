@@ -608,6 +608,7 @@ private def isClosedPNWalk (lt : α → α → Prop) : List (α × StepKind) →
   | (v, k) :: rest => isPNChain lt ((v, k) :: rest) v
 
 private def pCount (ks : List StepKind) : ℕ := ks.count StepKind.P
+
 private def qCount (ks : List StepKind) : ℕ := ks.count StepKind.N
 
 private theorem pCount_add_qCount (ks : List StepKind) : pCount ks + qCount ks = ks.length := by

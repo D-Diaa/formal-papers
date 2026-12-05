@@ -82,6 +82,7 @@ namespace AssociationScheme
 
 private lemma ite_pos {α : Type*} {c : Prop} [Decidable c] (h : c) (a b : α) :
     (if c then a else b) = a := ite_eq_left_iff.mpr fun h' ↦ absurd h h'
+
 private lemma ite_neg {α : Type*} {c : Prop} [Decidable c] (h : ¬ c) (a b : α) :
     (if c then a else b) = b := ite_eq_right_iff.mpr fun h' ↦ absurd h' h
 
@@ -123,6 +124,7 @@ private lemma choose_two_succ' (n : ℕ) : (n + 1).choose 2 = n + n.choose 2 := 
   rw [Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
 
 private lemma choose_zero_two : Nat.choose 0 2 = 0 := rfl
+
 private lemma choose_one_two : Nat.choose 1 2 = 0 := rfl
 
 private lemma choose_two_add (a b : ℕ) :

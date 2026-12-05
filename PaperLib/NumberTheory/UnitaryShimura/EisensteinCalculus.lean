@@ -70,31 +70,49 @@ def so2ComplexUnit (k : SL(2, ℝ)) : ℂ := (k 0 0 : ℂ) + I * (k 0 1 : ℂ)
 
 theorem iwasawaN_def (b : ℝ) : (iwasawaN b : Matrix (Fin 2) (Fin 2) ℝ) =
     Matrix.of fun i j ↦ match i, j with | 0, 0 => 1 | 0, 1 => b | 1, 0 => 0 | 1, 1 => 1 := by rfl
+
 theorem iwasawaM_def (a : ℝ) (ha : a ≠ 0) : (iwasawaM a ha : Matrix (Fin 2) (Fin 2) ℝ) =
     Matrix.of fun i j ↦ match i, j with | 0, 0 => a | 0, 1 => 0 | 1, 0 => 0 | 1, 1 => a⁻¹ := by rfl
+
 theorem gTau_def (τ : ℍ) :
     gTau τ = iwasawaN τ.re * iwasawaM (Real.sqrt τ.im) (Real.sqrt_pos.mpr τ.im_pos).ne' := by rfl
+
 theorem so2ComplexUnit_def (k : SL(2, ℝ)) :
     so2ComplexUnit k = (k 0 0 : ℂ) + I * (k 0 1 : ℂ) := by rfl
+
 @[simp] theorem so2ComplexUnit_one : so2ComplexUnit 1 = 1 := by simp [so2ComplexUnit]
+
 private lemma iN00 (b : ℝ) : iwasawaN b 0 0 = 1 := rfl
+
 private lemma iN01 (b : ℝ) : iwasawaN b 0 1 = b := rfl
+
 private lemma iN10 (b : ℝ) : iwasawaN b 1 0 = 0 := rfl
+
 private lemma iN11 (b : ℝ) : iwasawaN b 1 1 = 1 := rfl
+
 private lemma iM00 (a : ℝ) (h : a ≠ 0) : iwasawaM a h 0 0 = a := rfl
+
 private lemma iM01 (a : ℝ) (h : a ≠ 0) : iwasawaM a h 0 1 = 0 := rfl
+
 private lemma iM10 (a : ℝ) (h : a ≠ 0) : iwasawaM a h 1 0 = 0 := rfl
+
 private lemma iM11 (a : ℝ) (h : a ≠ 0) : iwasawaM a h 1 1 = a⁻¹ := rfl
+
 private lemma gT00 (τ : ℍ) : gTau τ 0 0 = Real.sqrt τ.im := by
   simp [gTau, Matrix.mul_apply, Fin.sum_univ_two, iN00, iN01, iM00, iM10]
+
 private lemma gT01 (τ : ℍ) : gTau τ 0 1 = τ.re * (Real.sqrt τ.im)⁻¹ := by
   simp [gTau, Matrix.mul_apply, Fin.sum_univ_two, iN00, iN01, iM01, iM11]
+
 private lemma gT10 (τ : ℍ) : gTau τ 1 0 = 0 := by
   simp [gTau, Matrix.mul_apply, Fin.sum_univ_two, iN10, iN11, iM00, iM10]
+
 private lemma gT11 (τ : ℍ) : gTau τ 1 1 = (Real.sqrt τ.im)⁻¹ := by
   simp [gTau, Matrix.mul_apply, Fin.sum_univ_two, iN10, iN11, iM01, iM11]
+
 private lemma sl_det_val (γ : SL(2, ℝ)) : ((γ : GL (Fin 2) ℝ)).det.val = 1 := by
   rw [Matrix.GeneralLinearGroup.val_det_apply]; simp
+
 private lemma sl_det_pos (γ : SL(2, ℝ)) : 0 < ((γ : GL (Fin 2) ℝ)).det.val := by
   rw [sl_det_val]; exact zero_lt_one
 
@@ -123,6 +141,7 @@ theorem so2ComplexUnit_mul {k₁ k₂ : SL(2, ℝ)}
     simp [Matrix.mul_apply, Fin.sum_univ_two, h11₂]
   rw [so2ComplexUnit, so2ComplexUnit, so2ComplexUnit, hm00, hm01]
   push_cast; linear_combination -(k₁ 0 1 : ℂ) * (k₂ 0 1 : ℂ) * I_sq
+
 /-- Every element of `SO(2, ℝ)` has unit-norm complex unit `‖so2ComplexUnit k‖ = 1`. -/
 theorem norm_so2ComplexUnit {k : SL(2, ℝ)}
     (hk : (k : Matrix (Fin 2) (Fin 2) ℝ) ∈ Matrix.specialOrthogonalGroup (Fin 2) ℝ) :
@@ -133,10 +152,12 @@ theorem norm_so2ComplexUnit {k : SL(2, ℝ)}
     simp only [add_re, ofReal_re, mul_re, I_re, zero_mul, I_im, ofReal_im, mul_zero, sub_self,
       add_zero, add_im, mul_im, one_mul, zero_add]; nlinarith
   nlinarith [norm_nonneg (so2ComplexUnit k)]
+
 private lemma sl_smul_eq_toGL_smul (γ : SL(2, ℝ)) (τ : ℍ) : γ • τ = (γ : GL (Fin 2) ℝ) • τ := by
   apply UpperHalfPlane.ext
   rw [UpperHalfPlane.coe_smul_of_det_pos (sl_det_pos γ), UpperHalfPlane.specialLinearGroup_apply]
   rfl
+
 /-- The Iwasawa representative `gTau τ` maps `UpperHalfPlane.I` to `τ`. -/
 theorem gTau_smul_I (τ : ℍ) : gTau τ • UpperHalfPlane.I = τ := by
   apply UpperHalfPlane.ext
@@ -149,10 +170,12 @@ theorem gTau_smul_I (τ : ℍ) : gTau τ • UpperHalfPlane.I = τ := by
   rw [gT00, gT01, gT10, gT11]; push_cast
   have hτ : (τ : ℂ) = (τ.re : ℂ) + (τ.im : ℂ) * I := (Complex.re_add_im (τ : ℂ)).symm
   rw [hτ]; field_simp [hsc]; linear_combination I * hsq
+
 /-- The automorphy factor of `gTau τ` at `i` is `(√(Im τ))⁻¹`. -/
 theorem denom_gTau_I (τ : ℍ) :
     UpperHalfPlane.denom (gTau τ) UpperHalfPlane.I = ((Real.sqrt τ.im)⁻¹ : ℂ) := by
   change (gTau τ 1 0 : ℂ) * I + (gTau τ 1 1 : ℂ) = ((Real.sqrt τ.im)⁻¹ : ℂ); rw [gT10, gT11]; simp
+
 private lemma norm_denom_SL_pos (γ : SL(2, ℝ)) (τ : ℍ) :
     0 < ‖UpperHalfPlane.denom γ τ‖ := norm_pos_iff.mpr (UpperHalfPlane.denom_ne_zero γ τ)
 
@@ -245,13 +268,16 @@ theorem exists_iwasawa_mul_gTau (γ : SL(2, ℝ)) (τ : ℍ) :
 def archStdSection (ℓ : ℤ) (g : SL(2, ℝ)) (s : ℂ) : ℂ :=
   ((‖UpperHalfPlane.denom g UpperHalfPlane.I‖ : ℂ) ^ (-(2 * s + 1 - (ℓ : ℂ)))) *
     UpperHalfPlane.denom g UpperHalfPlane.I ^ (-ℓ)
+
 theorem archStdSection_def (ℓ : ℤ) (g : SL(2, ℝ)) (s : ℂ) : archStdSection ℓ g s =
     ((‖UpperHalfPlane.denom g UpperHalfPlane.I‖ : ℂ) ^ (-(2 * s + 1 - (ℓ : ℂ)))) *
       UpperHalfPlane.denom g UpperHalfPlane.I ^ (-ℓ) := by rfl
+
 @[simp] theorem archStdSection_one (ℓ : ℤ) (s : ℂ) : archStdSection ℓ 1 s = 1 := by
   have hden : UpperHalfPlane.denom ((1 : SL(2, ℝ)) : GL (Fin 2) ℝ) UpperHalfPlane.I = 1 := by
     change ((1 : SL(2, ℝ)) 1 0 : ℂ) * I + ((1 : SL(2, ℝ)) 1 1 : ℂ) = 1; simp
   rw [archStdSection, hden]; simp
+
 /-- Left `N`-invariance of `archStdSection`. -/
 theorem archStdSection_iwasawaN_mul (ℓ : ℤ) (b : ℝ) (g : SL(2, ℝ)) (s : ℂ) :
     archStdSection ℓ (iwasawaN b * g) s = archStdSection ℓ g s := by
@@ -260,6 +286,7 @@ theorem archStdSection_iwasawaN_mul (ℓ : ℤ) (b : ℝ) (g : SL(2, ℝ)) (s : 
     change ((iwasawaN b * g) 1 0 : ℂ) * I + ((iwasawaN b * g) 1 1 : ℂ) =
       (g 1 0 : ℂ) * I + (g 1 1 : ℂ); simp [Matrix.mul_apply, Fin.sum_univ_two, iN10, iN11]
   rw [archStdSection, archStdSection, hd]
+
 /-- Left `M`-scaling of `archStdSection` for `a > 0`: `Φ_∞(m(a) g, s) = a^{2s + 1} Φ_∞(g, s)`. -/
 theorem archStdSection_iwasawaM_mul (ℓ : ℤ) {a : ℝ} (ha : 0 < a) (g : SL(2, ℝ)) (s : ℂ) :
     archStdSection ℓ (iwasawaM a ha.ne' * g) s = (a : ℂ) ^ (2 * s + 1) * archStdSection ℓ g s := by
@@ -282,6 +309,7 @@ theorem archStdSection_iwasawaM_mul (ℓ : ℤ) {a : ℝ} (ha : 0 < a) (g : SL(2
   rw [h1]
   linear_combination (‖UpperHalfPlane.denom (g : GL (Fin 2) ℝ) UpperHalfPlane.I‖ : ℂ) ^
     (-(2 * s + 1 - (ℓ : ℂ))) * UpperHalfPlane.denom (g : GL (Fin 2) ℝ) UpperHalfPlane.I ^ (-ℓ) * h2
+
 /-- Right `SO(2, ℝ)`-equivariance of `archStdSection`. -/
 theorem archStdSection_mul_so2 (ℓ : ℤ) (g k : SL(2, ℝ))
     (hk : (k : Matrix (Fin 2) (Fin 2) ℝ) ∈ Matrix.specialOrthogonalGroup (Fin 2) ℝ) (s : ℂ) :
@@ -304,6 +332,7 @@ theorem archStdSection_mul_so2 (ℓ : ℤ) (g k : SL(2, ℝ))
     rw [_root_.zpow_neg, ← _root_.inv_zpow, inv_eq_of_mul_eq_one_left hunit]
   rw [archStdSection, archStdSection, hd, norm_mul, norm_star, hnorm, mul_one, mul_zpow, hstar_inv]
   ring
+
 /-- Archimedean standard section formula on `γ * gTau τ`:
 `Φ_∞(γ g_τ, s) = j(g_τ, i)^{-ℓ} * Im(γ τ)^{s + (1 - ℓ)/2} * j(γ, τ)^{-ℓ}`. -/
 theorem archStdSection_mul_gTau (ℓ : ℤ) (γ : SL(2, ℝ)) (τ : ℍ) (s : ℂ) :
@@ -350,6 +379,7 @@ theorem archStdSection_mul_gTau (ℓ : ℤ) (γ : SL(2, ℝ)) (τ : ℍ) (s : �
   rw [hk_zpow, hcpow_im, hinv_sv, hdiv_pow]
   linear_combination -((Real.sqrt τ.im / r : ℝ) : ℂ) ^ (2 * s + 1) *
     UpperHalfPlane.denom γ τ ^ (-ℓ) * (r : ℂ) ^ ℓ * mul_inv_cancel₀ (zpow_ne_zero ℓ hsv0)
+
 /-- Summed archimedean standard section identity factoring out `j(g_τ, i)^{-ℓ}`. -/
 theorem tsum_archStdSection_mul_gTau {ι : Type*} (ℓ : ℤ) (γ : ι → SL(2, ℝ))
     (Φ_f : ι → ℂ) (τ : ℍ) (s : ℂ) :
@@ -364,9 +394,11 @@ theorem tsum_archStdSection_mul_gTau {ι : Type*} (ℓ : ℤ) (γ : ι → SL(2,
 /-- The classical Eisenstein summand `Im(γ τ)^{s + (1 - ℓ)/2} * j(γ, τ)^{-ℓ}` on `ℍ`. -/
 def eisensteinSummand (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) (τ : ℍ) : ℂ :=
   (((γ • τ).im : ℂ) ^ (s + (1 - (ℓ : ℂ)) / 2)) * UpperHalfPlane.denom γ τ ^ (-ℓ)
+
 theorem eisensteinSummand_def (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) (τ : ℍ) :
     eisensteinSummand ℓ s γ τ =
       (((γ • τ).im : ℂ) ^ (s + (1 - (ℓ : ℂ)) / 2)) * UpperHalfPlane.denom γ τ ^ (-ℓ) := by rfl
+
 private lemma isC1OnUpperHalfPlane_im_cpow (α : ℂ) :
     IsC1OnUpperHalfPlane (fun z : ℍ ↦ (z.im : ℂ) ^ α) := by
   rw [isC1OnUpperHalfPlane_iff]
@@ -384,6 +416,7 @@ private lemma isC1OnUpperHalfPlane_im_cpow (α : ℂ) :
   refine (hexp.comp_contDiffOn hprod).congr fun w hw ↦ ?_
   simp only [Function.comp_apply, UpperHalfPlane.ofComplex_apply_of_im_pos hw]
   exact Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (ne_of_gt hw)) α
+
 private lemma wirtinger_im_cpow (α : ℂ) (τ : ℍ) :
     dbarUpperHalfPlane (fun z : ℍ ↦ (z.im : ℂ) ^ α) τ =
       (2 : ℂ)⁻¹ * I * α * (τ.im : ℂ) ^ (α - 1) ∧
@@ -402,6 +435,7 @@ private lemma wirtinger_im_cpow (α : ℂ) (τ : ℍ) :
     Complex.deriv_ofReal_cpow_const α τ.im_pos.ne'
   exact ⟨by rw [dbarUpperHalfPlane_def, hx, deriv_const, zero_add, hy_ev.deriv_eq, hy_d]; ring,
     by rw [dUpperHalfPlane_def, hx, deriv_const, hy_ev.deriv_eq, hy_d]; ring⟩
+
 private lemma eisensteinSummand_eq_slash (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) :
     eisensteinSummand ℓ s γ =
       (fun z : ℍ ↦ (z.im : ℂ) ^ (s + (1 - (ℓ : ℂ)) / 2)) ∣[ℓ] (γ : GL (Fin 2) ℝ) := by
@@ -409,6 +443,7 @@ private lemma eisensteinSummand_eq_slash (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ))
   rw [ModularForm.slash_apply, UpperHalfPlane.σ, ite_eq_left (sl_det_pos γ),
     ContinuousAlgEquiv.refl_apply, sl_det_val, abs_one, ofReal_one, _root_.one_zpow, mul_one,
     eisensteinSummand_def, sl_smul_eq_toGL_smul]
+
 /-- Maass lowering on Eisenstein summands shifts the weight by `-2` with factor `s + (1 - ℓ)/2`. -/
 theorem maassLowering_eisensteinSummand (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) (τ : ℍ) :
     maassLowering (eisensteinSummand ℓ s γ) τ =
@@ -429,6 +464,7 @@ theorem maassLowering_eisensteinSummand (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) 
       (z.im : ℂ) ^ (s + (1 - (ℓ : ℂ)) / 2 - 1) * I_sq
   rw [hfun, ModularForm.smul_slash, UpperHalfPlane.σ, ite_eq_left (sl_det_pos γ),
     ContinuousAlgEquiv.refl_apply, Pi.smul_apply, smul_eq_mul, ← eisensteinSummand_eq_slash]
+
 /-- Maass raising on Eisenstein summands shifts the weight by `+2` with factor `s + (1 + ℓ)/2`. -/
 theorem maassRaising_eisensteinSummand (ℓ : ℤ) (s : ℂ) (γ : SL(2, ℝ)) (τ : ℍ) :
     maassRaising (ℓ : ℂ) (eisensteinSummand ℓ s γ) τ =
@@ -457,19 +493,24 @@ def vecDbarUpperHalfPlane (f : ℍ → V) (τ : ℍ) : V :=
   ((2 : ℂ)⁻¹) •
     (deriv (fun x : ℝ ↦ (f ∘ UpperHalfPlane.ofComplex) ((x : ℂ) + (τ.im : ℂ) * I)) τ.re +
       I • deriv (fun y : ℝ ↦ (f ∘ UpperHalfPlane.ofComplex) ((τ.re : ℂ) + (y : ℂ) * I)) τ.im)
+
 /-- Vector-valued Maass lowering operator `L f (τ) = -2 i (Im τ)² ∂f / ∂τ̄`. -/
 def vecMaassLowering (f : ℍ → V) (τ : ℍ) : V :=
   (-2 * I * (τ.im : ℂ) ^ 2) • vecDbarUpperHalfPlane f τ
+
 theorem vecDbarUpperHalfPlane_def (f : ℍ → V) (τ : ℍ) : vecDbarUpperHalfPlane f τ =
     ((2 : ℂ)⁻¹) •
       (deriv (fun x : ℝ ↦ (f ∘ UpperHalfPlane.ofComplex) ((x : ℂ) + (τ.im : ℂ) * I)) τ.re +
         I • deriv (fun y : ℝ ↦ (f ∘ UpperHalfPlane.ofComplex) ((τ.re : ℂ) + (y : ℂ) * I)) τ.im) :=
   by rfl
+
 theorem vecMaassLowering_def (f : ℍ → V) (τ : ℍ) :
     vecMaassLowering f τ = (-2 * I * (τ.im : ℂ) ^ 2) • vecDbarUpperHalfPlane f τ := by rfl
+
 @[simp] theorem vecMaassLowering_complex (f : ℍ → ℂ) (τ : ℍ) :
     vecMaassLowering f τ = maassLowering f τ := by
   simp [vecMaassLowering, vecDbarUpperHalfPlane, maassLowering_def, dbarUpperHalfPlane_def]
+
 /-- If `L(E s)(τ) = (s - s₀) • F s τ` identically, then `E s₀` is annihilated by Maass lowering. -/
 theorem vecMaassLowering_at_base_eq_zero {E F : ℂ → ℍ → V} {s₀ : ℂ}
     (hL : ∀ s τ, vecMaassLowering (E s) τ = (s - s₀) • F s τ) (τ : ℍ) :
@@ -596,19 +637,25 @@ end VectorMaass
 
 /-- The constant-term logarithmic coefficient `κ = 2` for `n = 1` and `κ = 1` for `n > 1`. -/
 def siegelWeilKappa (n : ℕ) : ℝ := if n = 1 then 2 else 1
+
 theorem siegelWeilKappa_def (n : ℕ) : siegelWeilKappa n = if n = 1 then 2 else 1 := by rfl
+
 @[simp] theorem siegelWeilKappa_one : siegelWeilKappa 1 = 2 := by rfl
+
 /-- For `n > 1`, `siegelWeilKappa n = 1`. -/
 theorem siegelWeilKappa_of_one_lt {n : ℕ} (hn : 1 < n) : siegelWeilKappa n = 1 := by
   simp [siegelWeilKappa, hn.ne']
+
 /-- The constant-term family `B(0, μ; s, v) = δ_{μ,0} v^{s+1/2-n/2} + B0(s) v^{-s+1/2-n/2}`. -/
 def constTermCoeff (n : ℕ) (isZeroMu : Bool) (B0 : ℂ → ℂ) (s : ℂ) (v : ℝ) : ℂ :=
   (if isZeroMu then (1 : ℂ) else 0) * (v : ℂ) ^ (s + 1 / 2 - (n : ℂ) / 2) +
     B0 s * (v : ℂ) ^ (-s + 1 / 2 - (n : ℂ) / 2)
+
 theorem constTermCoeff_def (n : ℕ) (isZeroMu : Bool) (B0 : ℂ → ℂ) (s : ℂ) (v : ℝ) :
     constTermCoeff n isZeroMu B0 s v =
       (if isZeroMu then (1 : ℂ) else 0) * (v : ℂ) ^ (s + 1 / 2 - (n : ℂ) / 2) +
         B0 s * (v : ℂ) ^ (-s + 1 / 2 - (n : ℂ) / 2) := by rfl
+
 /-- Exact derivative of the constant term `B(0, μ; s, v)` in `s` at `s₀ = (n - 1) / 2`. -/
 theorem hasDerivAt_constTermCoeff (n : ℕ) (isZeroMu : Bool) {B0 : ℂ → ℂ} {B0' : ℂ}
     (hB0 : HasDerivAt B0 B0' (((n : ℂ) - 1) / 2)) {v : ℝ} (hv : 0 < v) :
@@ -633,6 +680,7 @@ theorem hasDerivAt_constTermCoeff (n : ℕ) (isZeroMu : Bool) {B0 : ℂ → ℂ}
   rw [show s₀ + 1 / 2 - (n : ℂ) / 2 = 0 by dsimp only [s₀]; ring,
     show -s₀ + 1 / 2 - (n : ℂ) / 2 = -((n : ℂ) - 1) by dsimp only [s₀]; ring,
     Complex.cpow_zero, (Complex.ofReal_log hv.le).symm]; ring
+
 /-- Constant-term asymptotic limit as `v → ∞` after subtracting `κ * δ_{μ,0} * log v`. -/
 theorem tendsto_constTerm_sub_kappa_log {n : ℕ} (hn : 1 ≤ n) (isZeroMu : Bool)
     {B0 : ℂ → ℂ} {B0' : ℂ} (hB0 : HasDerivAt B0 B0' (((n : ℂ) - 1) / 2))
@@ -664,6 +712,7 @@ theorem tendsto_constTerm_sub_kappa_log {n : ℕ} (hn : 1 ≤ n) (isZeroMu : Boo
         rw [show (-((n : ℂ) - 1)) = ((-((n : ℝ) - 1) : ℝ) : ℂ) by push_cast; ring,
           Complex.ofReal_cpow hv.le]]
     push_cast; ring
+
 /-- Four-regime `v → ∞` asymptotic limit for the central derivative of Fourier coefficients. -/
 theorem tendsto_eisensteinCoeffDeriv_sub_kappa_log
     {n : ℕ} (hn : 1 ≤ n) (m : ℝ) (isZeroMu : Bool) (B : ℂ → ℂ) (W : ℂ → ℝ → ℂ)
@@ -904,10 +953,12 @@ theorem archStdSection_mul_gTau_witness : archStdSection 2 (1 * gTau UpperHalfPl
   rw [archStdSection_mul_gTau, one_smul, denom_gTau_I, UpperHalfPlane.I_im, Real.sqrt_one]
   rw [show UpperHalfPlane.denom ((1 : SL(2, ℝ)) : GL (Fin 2) ℝ) UpperHalfPlane.I = 1 by
     change ((1 : SL(2, ℝ)) 1 0 : ℂ) * I + ((1 : SL(2, ℝ)) 1 1 : ℂ) = 1; simp]; simp
+
 /-- Positive witness for `maassLowering_eisensteinSummand` at `ℓ = 4`, `s = 3/2`, `γ = 1`. -/
 theorem maassLowering_eisensteinSummand_witness :
     maassLowering (eisensteinSummand 4 (3 / 2 : ℂ) 1) UpperHalfPlane.I = 0 := by
   rw [maassLowering_eisensteinSummand]; norm_num
+
 /-- Positive witness for `exists_int_dual_mem_annihilator_ne_zero` on `M = ℚ × ℚ`. -/
 theorem exists_int_dual_mem_annihilator_ne_zero_witness :
     let S : Submodule ℚ (ℚ × ℚ) := LinearMap.ker (LinearMap.snd ℚ ℚ ℚ)

@@ -979,6 +979,7 @@ instance instPartialOrder : PartialOrder (Skeleton L) :=
   PartialOrder.lift ((↑) : Skeleton L → L) coe_injective
 
 @[simp, norm_cast] theorem coe_le_coe {a b : Skeleton L} : (a : L) ≤ b ↔ a ≤ b := Iff.rfl
+
 @[simp, norm_cast] theorem coe_lt_coe {a b : Skeleton L} : (a : L) < b ↔ a < b := Iff.rfl
 
 /-- Bottom element `⊥` of `Skeleton L`. -/
@@ -1001,6 +1002,7 @@ instance instSup : Max (Skeleton L) :=
 instance instCompl : Compl (Skeleton L) := ⟨fun a ↦ ⟨(a : L)ᶜ, isRegular_compl _⟩⟩
 
 @[simp, norm_cast] theorem coe_bot : ((⊥ : Skeleton L) : L) = ⊥ := rfl
+
 @[simp, norm_cast] theorem coe_top : ((⊤ : Skeleton L) : L) = (⊥ : L)ᶜ := rfl
 
 /-- When `L` carries `[OrderTop L]`, the top element of `Skeleton L` coerces to `⊤ : L`. -/
@@ -1230,9 +1232,13 @@ instance instCompl : Compl _root_.PentagonN5 :=
 lemma compl_def (x : _root_.PentagonN5) : xᶜ = complFun x := rfl
 
 @[simp, grind =] theorem compl_bot : (_root_.PentagonN5.bot)ᶜ = .top := rfl
+
 @[simp, grind =] theorem compl_a : (_root_.PentagonN5.a)ᶜ = .c := rfl
+
 @[simp, grind =] theorem compl_b : (_root_.PentagonN5.b)ᶜ = .c := rfl
+
 @[simp, grind =] theorem compl_c : (_root_.PentagonN5.c)ᶜ = .b := rfl
+
 @[simp, grind =] theorem compl_top : (_root_.PentagonN5.top)ᶜ = .bot := rfl
 
 /-- The five-element non-modular pentagon lattice `PentagonN5` is a pseudocomplemented lattice. -/

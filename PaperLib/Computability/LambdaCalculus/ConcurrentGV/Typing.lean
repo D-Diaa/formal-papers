@@ -97,6 +97,7 @@ private lemma dlookup_map_entries {Name : Type u} {Label : Type v} [DecidableEq 
   | H s =>
     simp only [mapGVEnv, Finmap.liftOn_toFinmap, Finmap.lookup_toFinmap]
     exact dlookup_map_entries f s.entries x
+
 /-- Membership in `mapGVEnv f Γ` coincides with membership in `Γ`. -/
 @[simp] theorem mem_mapGVEnv {Name : Type u} {Label : Type v}
     {f : GVType Label → GVType Label} {Γ : GVEnv Name Label} {x : Name} :
@@ -107,17 +108,20 @@ private lemma dlookup_map_entries {Name : Type u} {Label : Type v} [DecidableEq 
   have h₂ : x ∈ Γ ↔ Γ.lookup x ≠ none := by rw [ne_eq, Finmap.lookup_eq_none, not_not]
   rw [h₁, h₂, lookup_mapGVEnv]
   cases Γ.lookup x <;> simp
+
 /-- `mapGVEnv` preserves the key finset of an environment. -/
 @[simp] theorem keys_mapGVEnv {Name : Type u} {Label : Type v}
     (f : GVType Label → GVType Label) (Γ : GVEnv Name Label) : (mapGVEnv f Γ).keys = Γ.keys := by
   classical
   ext x
   simp only [Finmap.mem_keys, mem_mapGVEnv]
+
 /-- Mapping over the empty environment returns the empty environment. -/
 @[simp] theorem mapGVEnv_empty {Name : Type u} {Label : Type v}
     (f : GVType Label → GVType Label) : mapGVEnv f (∅ : GVEnv Name Label) = ∅ := by
   classical
   exact Finmap.ext_lookup fun x ↦ by simp
+
 /-- Mapping over a singleton environment applies `f` to the single entry. -/
 @[simp] theorem mapGVEnv_singleton {Name : Type u} {Label : Type v}
     (f : GVType Label → GVType Label) (x : Name) (T : GVType Label) :
@@ -125,16 +129,19 @@ private lemma dlookup_map_entries {Name : Type u} {Label : Type v} [DecidableEq 
   classical
   exact Finmap.ext_lookup fun y ↦ by
     by_cases h : y = x <;> [subst h; skip] <;> simp [Finmap.lookup_eq_none.mpr, *]
+
 /-- `mapGVEnv` commutes with environment insertion. -/
 @[simp] theorem mapGVEnv_insert {Name : Type u} {Label : Type v} [DecidableEq Name]
     (f : GVType Label → GVType Label) (x : Name) (T : GVType Label) (Γ : GVEnv Name Label) :
     mapGVEnv f (Γ.insert x T) = (mapGVEnv f Γ).insert x (f T) :=
   Finmap.ext_lookup fun y ↦ by by_cases h : y = x <;> [subst h; skip] <;> simp [*]
+
 /-- `mapGVEnv` distributes over environment union. -/
 @[simp] theorem mapGVEnv_union {Name : Type u} {Label : Type v} [DecidableEq Name]
     (f : GVType Label → GVType Label) (Γ₁ Γ₂ : GVEnv Name Label) :
     mapGVEnv f (Γ₁ ∪ Γ₂) = mapGVEnv f Γ₁ ∪ mapGVEnv f Γ₂ :=
   Finmap.ext_lookup fun y ↦ by by_cases h : y ∈ Γ₁ <;> simp [h]
+
 /-- `mapGVEnv` commutes with environment erasure. -/
 @[simp] theorem mapGVEnv_erase {Name : Type u} {Label : Type v} [DecidableEq Name]
     (f : GVType Label → GVType Label) (x : Name) (Γ : GVEnv Name Label) :
@@ -143,17 +150,20 @@ private lemma dlookup_map_entries {Name : Type u} {Label : Type v} [DecidableEq 
   by_cases h : y = x
   · subst h; simp
   · simp [Finmap.lookup_erase_ne h]
+
 /-- Environment disjointness is invariant under `mapGVEnv`. -/
 @[simp] theorem disjoint_mapGVEnv_iff {Name : Type u} {Label : Type v}
     (f g : GVType Label → GVType Label) (Γ₁ Γ₂ : GVEnv Name Label) :
     (mapGVEnv f Γ₁).Disjoint (mapGVEnv g Γ₂) ↔ Γ₁.Disjoint Γ₂ := by
   classical
   simp [Finmap.Disjoint]
+
 /-- Mapping the identity function fixes every typing environment. -/
 @[simp] theorem mapGVEnv_id {Name : Type u} {Label : Type v} (Γ : GVEnv Name Label) :
     mapGVEnv id Γ = Γ := by
   classical
   exact Finmap.ext_lookup fun x ↦ by simp
+
 /-- Pointwise environment mapping composes functorially. -/
 theorem mapGVEnv_comp {Name : Type u} {Label : Type v}
     (g f : GVType Label → GVType Label) (Γ : GVEnv Name Label) :
@@ -368,56 +378,69 @@ theorem TermDeriv.ind
 /-- Constructor lemma for `HasTermType` corresponding to `T-Var`. -/
 theorem HasTermType.var (x : Name) (T : GVType Label) :
     HasTermType (Finmap.singleton x T) (.var x) T := ⟨.var x T⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Abs`. -/
 theorem HasTermType.abs {Γ : GVEnv Name Label} (x : Name) (hx : x ∉ Γ) (T U : GVType Label)
     {M : Term Name Label} (h : HasTermType (Γ.insert x T) M U) :
     HasTermType Γ (.lam x M) (.lolli T U) := h.elim fun d ↦ ⟨.abs x hx T U d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-App`. -/
 theorem HasTermType.app {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M N : Term Name Label} {T U : GVType Label}
     (hM : HasTermType Γ M (.lolli T U)) (hN : HasTermType Δ N T) :
     HasTermType (Γ ∪ Δ) (.app M N) U := hM.elim fun dM ↦ hN.elim fun dN ↦ ⟨.app hdisj dM dN⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Unit`. -/
 theorem HasTermType.unit : HasTermType (∅ : GVEnv Name Label) .unit .unit := ⟨.unit⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Pair`. -/
 theorem HasTermType.pair {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M N : Term Name Label} {T U : GVType Label}
     (hM : HasTermType Γ M T) (hN : HasTermType Δ N U) :
     HasTermType (Γ ∪ Δ) (.pair M N) (.prod T U) :=
       hM.elim fun dM ↦ hN.elim fun dN ↦ ⟨.pair hdisj dM dN⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Split`. -/
 theorem HasTermType.split {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x y : Name)
     (hxy : x ≠ y) (hx : x ∉ Δ) (hy : y ∉ Δ) {M N : Term Name Label} {T T' U : GVType Label}
     (hM : HasTermType Γ M (.prod T T')) (hN : HasTermType ((Δ.insert x T).insert y T') N U) :
     HasTermType (Γ ∪ Δ) (.letPair x y M N) U :=
   hM.elim fun dM ↦ hN.elim fun dN ↦ ⟨.split hdisj x y hxy hx hy dM dN⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-New`. -/
 theorem HasTermType.newChan (S : GVSessionType Label) :
     HasTermType (∅ : GVEnv Name Label) .newChan (.prod (.session S) (.session S.dual)) :=
   ⟨.newChan S⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Spawn`. -/
 theorem HasTermType.spawn {Γ : GVEnv Name Label} {M : Term Name Label} {T : GVType Label}
     (h : HasTermType Γ M (.prod .unit T)) : HasTermType Γ (.spawn M) T := h.elim fun d ↦ ⟨.spawn d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-EndL`. -/
 theorem HasTermType.endL {Γ : GVEnv Name Label} (x : Name) (hx : x ∉ Γ)
     {M : Term Name Label} {T : GVType Label} (h : HasTermType Γ M T) :
     HasTermType (Γ.insert x (.session .sessEnd)) M T := h.elim fun d ↦ ⟨.endL x hx d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-EndR`. -/
 theorem HasTermType.endR (x : Name) :
     HasTermType (∅ : GVEnv Name Label) (.var x) (.session .sessEnd) := ⟨.endR x⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Send`. -/
 theorem HasTermType.send {Γ : GVEnv Name Label} {M : Term Name Label} {T : GVType Label}
     {S : GVSessionType Label} (h : HasTermType Γ M (.prod T (.session (.send T S)))) :
     HasTermType Γ (.send M) (.session S) := h.elim fun d ↦ ⟨.send d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Recv`. -/
 theorem HasTermType.recv {Γ : GVEnv Name Label} {M : Term Name Label} {T : GVType Label}
     {S : GVSessionType Label} (h : HasTermType Γ M (.session (.recv T S))) :
     HasTermType Γ (.recv M) (.prod T (.session S)) := h.elim fun d ↦ ⟨.recv d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Select`. -/
 theorem HasTermType.select {Γ : GVEnv Name Label} (j : Label) {Sⱼ : GVSessionType Label}
     (bs : List (Label × GVSessionType Label)) (hj : (j, Sⱼ) ∈ bs)
     {M : Term Name Label} (h : HasTermType Γ M (.session (.select bs))) :
     HasTermType Γ (.select j M) (.session Sⱼ) := h.elim fun d ↦ ⟨.select j bs hj d⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Case` from nonempty `CaseDerivs`. -/
 theorem HasTermType.case {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M : Term Name Label} {bsS : List (Label × GVSessionType Label)}
@@ -425,6 +448,7 @@ theorem HasTermType.case {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     (hM : HasTermType Γ M (.session (.branch bsS)))
     (hbs : Nonempty (CaseDerivs Δ U bsS bsM)) :
     HasTermType (Γ ∪ Δ) (.case M bsM) U := hM.elim fun dM ↦ hbs.elim fun dbs ↦ ⟨.case hdisj dM dbs⟩
+
 /-- Derived `T-Case` rule for `HasTermType` taking a `List.Forall₂` branch premise. -/
 theorem HasTermType.case_of_forall₂ {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M : Term Name Label} {bsS : List (Label × GVSessionType Label)}
@@ -434,12 +458,14 @@ theorem HasTermType.case_of_forall₂ {Γ Δ : GVEnv Name Label} (hdisj : Γ.Dis
       (fun bS bM ↦ bS.1 = bM.1 ∧ HasTermType Δ bM.2 (.lolli (.session bS.2) U)) bsS bsM) :
     HasTermType (Γ ∪ Δ) (.case M bsM) U :=
   HasTermType.case hdisj hM (nonempty_caseDerivs_iff_forall₂.mpr hbs)
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Sub`. -/
 theorem HasTermType.sub {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x : Name)
     (hxΓ : x ∉ Γ) (hxΔ : x ∉ Δ) {M N : Term Name Label} {T U : GVType Label}
     (hM : HasTermType (Γ.insert x T) M U) (hN : HasTermType Δ N T) :
     HasTermType (Γ ∪ Δ) (.esub M N x) U :=
       hM.elim fun dM ↦ hN.elim fun dN ↦ ⟨.sub hdisj x hxΓ hxΔ dM dN⟩
+
 /-- Constructor lemma for `HasTermType` corresponding to `T-Send'`. -/
 theorem HasTermType.sendp {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M N : Term Name Label} {T : GVType Label} {S : GVSessionType Label}
@@ -565,12 +591,14 @@ theorem hasBufType_def (Γ : GVEnv Name Label) (ms : List (Msg Name Label))
 /-- Constructor lemma for `HasBufType` corresponding to `T-Buf`. -/
 theorem HasBufType.empty (S' : GVSessionType Label) :
     HasBufType (∅ : GVEnv Name Label) [] S' S' := ⟨.empty S'⟩
+
 /-- Constructor lemma for `HasBufType` corresponding to `T-BufSend`. -/
 theorem HasBufType.send {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ)
     {M : Term Name Label} {ms : List (Msg Name Label)} {T : GVType Label}
     {S' S : GVSessionType Label} (hM : HasTermType Γ M T) (hms : HasBufType Δ ms S' S) :
     HasBufType (Γ ∪ Δ) (ms ++ [.term M]) S' (.send T S) :=
   hM.elim fun dM ↦ hms.elim fun dms ↦ ⟨.send hdisj dM dms⟩
+
 /-- Constructor lemma for `HasBufType` corresponding to `T-BufSelect`. -/
 theorem HasBufType.select {Γ : GVEnv Name Label} {ms : List (Msg Name Label)}
     {S' : GVSessionType Label} (j : Label) {Sⱼ : GVSessionType Label}
@@ -675,29 +703,35 @@ variable {Name : Type u} {Label : Type v} [DecidableEq Name]
 theorem hasConfType_def (Γ : GVEnv Name Label) (φ : Marker) (C : Conf Name Label)
     (T : GVType Label) :
     HasConfType Γ φ C T = Nonempty (ConfDeriv Γ φ C T) := by rw [HasConfType]
+
 /-- Characterization of `ConcurrentGV.HasConfType` as nonemptiness of `ConfDeriv`. -/
 @[simp] theorem hasConfType_iff (Γ : GVEnv Name Label) (φ : Marker) (C : Conf Name Label)
     (T : GVType Label) :
     HasConfType Γ φ C T ↔ Nonempty (ConfDeriv Γ φ C T) := by rw [hasConfType_def]
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-Main`. -/
 theorem HasConfType.main {Γ : GVEnv Name Label} {M : Term Name Label} {T : GVType Label}
     (h : HasTermType Γ M T) : HasConfType Γ .main (.thread .main M) T := h.elim fun d ↦ ⟨.main d⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-Child`. -/
 theorem HasConfType.child {Γ : GVEnv Name Label} {M : Term Name Label}
     (h : HasTermType Γ M .unit) : HasConfType Γ .child (.thread .child M) .unit :=
   h.elim fun d ↦ ⟨.child d⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-ParL`. -/
 theorem HasConfType.parL {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) {φ φ' : Marker}
     (hadd : Marker.Add .child φ φ') {C D : Conf Name Label} {T : GVType Label}
     (hC : HasConfType Γ .child C .unit) (hD : HasConfType Δ φ D T) :
     HasConfType (Γ ∪ Δ) φ' (.par C D) T :=
   hC.elim fun dC ↦ hD.elim fun dD ↦ ⟨.parL hdisj hadd dC dD⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-ParR`. -/
 theorem HasConfType.parR {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) {φ φ' : Marker}
     (hadd : Marker.Add φ .child φ') {C D : Conf Name Label} {T : GVType Label}
     (hC : HasConfType Γ φ C T) (hD : HasConfType Δ .child D .unit) :
     HasConfType (Γ ∪ Δ) φ' (.par C D) T :=
   hC.elim fun dC ↦ hD.elim fun dD ↦ ⟨.parR hdisj hadd dC dD⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-Res`. -/
 theorem HasConfType.res {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x y : Name)
     (hxy : x ≠ y) (hxΓ : x ∉ Γ) (hyΓ : y ∉ Γ) (hxΔ : x ∉ Δ) (hyΔ : y ∉ Δ)
@@ -706,6 +740,7 @@ theorem HasConfType.res {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x y
     (hC : HasConfType ((Δ.insert x (.session S')).insert y (.session S.dual)) φ C T) :
     HasConfType (Γ ∪ Δ) φ (.res x y ms C) T :=
   hB.elim fun dB ↦ hC.elim fun dC ↦ ⟨.res hdisj x y hxy hxΓ hyΓ hxΔ hyΔ dB dC⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-ResBuf`. -/
 theorem HasConfType.resBuf {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x y : Name)
     (hxy : x ≠ y) (hxΓ : x ∉ Γ) (hyΓ : y ∉ Γ) (hxΔ : x ∉ Δ) (hyΔ : y ∉ Δ)
@@ -715,6 +750,7 @@ theorem HasConfType.resBuf {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (
     (hC : HasConfType (Δ.insert x (.session S')) φ C T) :
     HasConfType (Γ ∪ Δ) φ (.res x y ms C) T :=
   hB.elim fun dB ↦ hC.elim fun dC ↦ ⟨.resBuf hdisj x y hxy hxΓ hyΓ hxΔ hyΔ dB dC⟩
+
 /-- Constructor lemma for `HasConfType` corresponding to `T-ConfSub`. -/
 theorem HasConfType.confSub {Γ Δ : GVEnv Name Label} (hdisj : Γ.Disjoint Δ) (x : Name)
     (hxΓ : x ∉ Γ) (hxΔ : x ∉ Δ) {C : Conf Name Label} {M : Term Name Label} {φ : Marker}
@@ -802,13 +838,17 @@ section Witnesses
 
 private lemma disjoint_empty_left {Name : Type u} {Label : Type v} (Γ : GVEnv Name Label) :
     (∅ : GVEnv Name Label).Disjoint Γ := fun _ h _ ↦ Finmap.notMem_empty h
+
 private lemma disjoint_empty_right {Name : Type u} {Label : Type v} (Γ : GVEnv Name Label) :
     Γ.Disjoint (∅ : GVEnv Name Label) := fun _ _ h ↦ Finmap.notMem_empty h
+
 private lemma empty_union_eq {Name : Type u} {Label : Type v} [DecidableEq Name]
     (Γ : GVEnv Name Label) : (∅ : GVEnv Name Label) ∪ Γ = Γ := Finmap.ext_lookup fun _ ↦ by simp
+
 private lemma union_empty_eq {Name : Type u} {Label : Type v} [DecidableEq Name]
     (Γ : GVEnv Name Label) : Γ ∪ (∅ : GVEnv Name Label) = Γ :=
   Finmap.ext_lookup fun y ↦ by by_cases h : y ∈ Γ <;> simp [h, Finmap.lookup_eq_none.mpr]
+
 private lemma insert_empty_eq_singleton {Name : Type u} {Label : Type v} [DecidableEq Name]
     (x : Name) (T : GVType Label) : ((∅ : GVEnv Name Label).insert x T) = Finmap.singleton x T :=
   Finmap.ext_lookup fun y ↦ by

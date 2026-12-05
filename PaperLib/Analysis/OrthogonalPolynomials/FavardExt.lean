@@ -192,8 +192,10 @@ lemma favardOffDiag_def (m : ℤ) :
 
 @[simp, grind =] lemma favardOffDiag_apply_natCast (k : ℕ) :
     favardOffDiag a ha_bdd (k : ℤ) = Real.sqrt (a (k + 1)) := by simp [favardOffDiag_def]
+
 @[simp, grind =] lemma favardOffDiag_apply_zero :
     favardOffDiag a ha_bdd 0 = Real.sqrt (a 1) := favardOffDiag_apply_natCast a ha_bdd 0
+
 @[simp, grind =] lemma favardOffDiag_apply_neg {m : ℤ} (hm : m < 0) :
     favardOffDiag a ha_bdd m = 0 := by
   rw [favardOffDiag_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_le.mpr hm)
@@ -228,8 +230,10 @@ lemma favardDiag_def (m : ℤ) : favardDiag b hb m = if 0 ≤ m then b m.natAbs 
 
 @[simp, grind =] lemma favardDiag_apply_natCast (k : ℕ) :
     favardDiag b hb (k : ℤ) = b k := by simp [favardDiag_def]
+
 @[simp, grind =] lemma favardDiag_apply_zero :
     favardDiag b hb 0 = b 0 := favardDiag_apply_natCast b hb 0
+
 @[simp, grind =] lemma favardDiag_apply_neg {m : ℤ} (hm : m < 0) : favardDiag b hb m = 0 := by
   rw [favardDiag_def, ite_eq_right_iff]; exact fun h ↦ absurd h (not_le.mpr hm)
 
@@ -723,8 +727,10 @@ lemma assocUltrasphericalPoly_def (n : ℕ) :
 
 @[simp, grind =] lemma assocUltrasphericalPoly_zero :
     assocUltrasphericalPoly K ν c₀ 0 = 1 := by rfl
+
 @[simp, grind =] lemma assocUltrasphericalPoly_one :
     assocUltrasphericalPoly K ν c₀ 1 = C (2 * (ν + c₀) / (2 * ν + c₀)) * X := by rfl
+
 /-- Recursive step for `Polynomial.assocUltrasphericalPoly`. -/
 lemma assocUltrasphericalPoly_add_two (n : ℕ) :
     assocUltrasphericalPoly K ν c₀ (n + 2) =

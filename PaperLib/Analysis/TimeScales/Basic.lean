@@ -62,21 +62,30 @@ section Carrier
 instance instSetLike : SetLike TimeScale ℝ where
   coe := TimeScale.carrier
   coe_injective s t h := by cases s; cases t; congr
+
 @[simp] theorem mem_carrier {𝕋 : TimeScale} {t : ℝ} : t ∈ 𝕋.carrier ↔ t ∈ 𝕋 := Iff.rfl
+
 @[simp] theorem coe_mk (s : Set ℝ) (hne : s.Nonempty) (hc : IsClosed s) :
     ((⟨s, hne, hc⟩ : TimeScale) : Set ℝ) = s := rfl
+
 @[simp] theorem mem_mk {s : Set ℝ} {hne : s.Nonempty} {hc : IsClosed s} {t : ℝ} :
     t ∈ (⟨s, hne, hc⟩ : TimeScale) ↔ t ∈ s := Iff.rfl
+
 /-- Definitional identification of `𝕋.carrier` with `(𝕋 : Set ℝ)`. -/
 theorem carrier_eq_coe (𝕋 : TimeScale) : 𝕋.carrier = (𝕋 : Set ℝ) := rfl
+
 /-- Every time scale is nonempty as a subset of `ℝ`. -/
 theorem nonempty (𝕋 : TimeScale) : (𝕋 : Set ℝ).Nonempty := 𝕋.nonempty'
+
 /-- Every time scale is closed in `ℝ`. -/
 theorem isClosed (𝕋 : TimeScale) : IsClosed (𝕋 : Set ℝ) := 𝕋.isClosed'
+
 /-- Every time scale is Borel measurable in `ℝ`. -/
 theorem measurableSet (𝕋 : TimeScale) : MeasurableSet (𝕋 : Set ℝ) := 𝕋.isClosed.measurableSet
+
 /-- Every time scale is nonempty as a subtype of `ℝ`. -/
 theorem nonempty_type (𝕋 : TimeScale) : Nonempty 𝕋 := 𝕋.nonempty.to_subtype
+
 /-- `Nonempty` typeclass instance on the subtype `𝕋` of a time scale. -/
 instance instNonemptyCoe (𝕋 : TimeScale) : Nonempty 𝕋 := 𝕋.nonempty_type
 end Carrier
@@ -85,45 +94,64 @@ section Intervals
 variable (𝕋 : TimeScale) (a b : ℝ)
 /-- The closed time-scale interval `[a, b] ∩ 𝕋`. -/
 def Icc : Set ℝ := Set.Icc a b ∩ 𝕋
+
 /-- The half-open time-scale interval `[a, b) ∩ 𝕋`. -/
 def Ico : Set ℝ := Set.Ico a b ∩ 𝕋
+
 /-- The half-open time-scale interval `(a, b] ∩ 𝕋`. -/
 def Ioc : Set ℝ := Set.Ioc a b ∩ 𝕋
+
 /-- The open time-scale interval `(a, b) ∩ 𝕋`. -/
 def Ioo : Set ℝ := Set.Ioo a b ∩ 𝕋
+
 theorem Icc_def : 𝕋.Icc a b = Set.Icc a b ∩ 𝕋 := rfl
+
 theorem Ico_def : 𝕋.Ico a b = Set.Ico a b ∩ 𝕋 := rfl
+
 theorem Ioc_def : 𝕋.Ioc a b = Set.Ioc a b ∩ 𝕋 := rfl
+
 theorem Ioo_def : 𝕋.Ioo a b = Set.Ioo a b ∩ 𝕋 := rfl
 variable {𝕋 a b}
 @[simp, grind =] theorem mem_Icc {t : ℝ} :
     t ∈ 𝕋.Icc a b ↔ a ≤ t ∧ t ≤ b ∧ t ∈ 𝕋 := by simp [Icc_def, and_assoc]
+
 @[simp, grind =] theorem mem_Ico {t : ℝ} :
     t ∈ 𝕋.Ico a b ↔ a ≤ t ∧ t < b ∧ t ∈ 𝕋 := by simp [Ico_def, and_assoc]
+
 @[simp, grind =] theorem mem_Ioc {t : ℝ} :
     t ∈ 𝕋.Ioc a b ↔ a < t ∧ t ≤ b ∧ t ∈ 𝕋 := by simp [Ioc_def, and_assoc]
+
 @[simp, grind =] theorem mem_Ioo {t : ℝ} :
     t ∈ 𝕋.Ioo a b ↔ a < t ∧ t < b ∧ t ∈ 𝕋 := by simp [Ioo_def, and_assoc]
 variable (𝕋 a b)
 /-- Closed time-scale intervals `𝕋.Icc a b` are closed in `ℝ`. -/
 theorem isClosed_Icc : IsClosed (𝕋.Icc a b) := _root_.isClosed_Icc.inter 𝕋.isClosed
+
 /-- Closed time-scale intervals `𝕋.Icc a b` are compact in `ℝ`. -/
 theorem isCompact_Icc : IsCompact (𝕋.Icc a b) :=
   CompactIccSpace.isCompact_Icc.inter_right 𝕋.isClosed
+
 /-- Closed time-scale intervals `𝕋.Icc a b` are Borel measurable. -/
 theorem measurableSet_Icc : MeasurableSet (𝕋.Icc a b) := (𝕋.isClosed_Icc a b).measurableSet
+
 /-- Half-open time-scale intervals `𝕋.Ico a b` are Borel measurable. -/
 theorem measurableSet_Ico : MeasurableSet (𝕋.Ico a b) :=
   _root_.measurableSet_Ico.inter 𝕋.measurableSet
+
 /-- Half-open time-scale intervals `𝕋.Ioc a b` are Borel measurable. -/
 theorem measurableSet_Ioc : MeasurableSet (𝕋.Ioc a b) :=
   _root_.measurableSet_Ioc.inter 𝕋.measurableSet
+
 /-- Open time-scale intervals `𝕋.Ioo a b` are Borel measurable. -/
 theorem measurableSet_Ioo : MeasurableSet (𝕋.Ioo a b) :=
   _root_.measurableSet_Ioo.inter 𝕋.measurableSet
+
 theorem Icc_subset_carrier : 𝕋.Icc a b ⊆ 𝕋 := Set.inter_subset_right
+
 theorem Ico_subset_carrier : 𝕋.Ico a b ⊆ 𝕋 := Set.inter_subset_right
+
 theorem Ioc_subset_carrier : 𝕋.Ioc a b ⊆ 𝕋 := Set.inter_subset_right
+
 theorem Ioo_subset_carrier : 𝕋.Ioo a b ⊆ 𝕋 := Set.inter_subset_right
 end Intervals
 
@@ -134,34 +162,48 @@ section JumpAndGraininess
 when `t` is an upper bound of `𝕋`. -/
 noncomputable def sigma (𝕋 : TimeScale) (t : ℝ) : ℝ :=
   @ite _ (∃ s ∈ 𝕋, t < s) (Classical.propDecidable _) (sInf {s ∈ 𝕋 | t < s}) t
+
 /-- The backward jump operator $\rho(t) = \sup \{s \in \mathbb{T} : s < t\}$, defaulting to `t`
 when `t` is a lower bound of `𝕋`. -/
 noncomputable def rho (𝕋 : TimeScale) (t : ℝ) : ℝ :=
   @ite _ (∃ s ∈ 𝕋, s < t) (Classical.propDecidable _) (sSup {s ∈ 𝕋 | s < t}) t
+
 /-- The forward graininess function $\mu(t) = \sigma(t) - t$. -/
 noncomputable def mu (𝕋 : TimeScale) (t : ℝ) : ℝ := 𝕋.sigma t - t
+
 /-- The backward graininess function $\nu(t) = t - \rho(t)$. -/
 noncomputable def nu (𝕋 : TimeScale) (t : ℝ) : ℝ := t - 𝕋.rho t
+
 theorem sigma_def (𝕋 : TimeScale) (t : ℝ) :
     𝕋.sigma t =
       @ite _ (∃ s ∈ 𝕋, t < s) (Classical.propDecidable _) (sInf {s ∈ 𝕋 | t < s}) t := rfl
+
 theorem rho_def (𝕋 : TimeScale) (t : ℝ) :
     𝕋.rho t =
       @ite _ (∃ s ∈ 𝕋, s < t) (Classical.propDecidable _) (sSup {s ∈ 𝕋 | s < t}) t := rfl
+
 theorem mu_def (𝕋 : TimeScale) (t : ℝ) : 𝕋.mu t = 𝕋.sigma t - t := rfl
+
 theorem nu_def (𝕋 : TimeScale) (t : ℝ) : 𝕋.nu t = t - 𝕋.rho t := rfl
+
 theorem sigma_eq_sInf_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, t < s) :
     𝕋.sigma t = sInf {s ∈ 𝕋 | t < s} := by rw [sigma_def, ite_eq_left h]
+
 theorem sigma_eq_self_of_not_exists {𝕋 : TimeScale} {t : ℝ} (h : ¬ ∃ s ∈ 𝕋, t < s) :
     𝕋.sigma t = t := by rw [sigma_def, ite_eq_right h]
+
 theorem sigma_eq_self_of_forall_le {𝕋 : TimeScale} {t : ℝ} (h : ∀ s ∈ 𝕋, s ≤ t) :
     𝕋.sigma t = t := sigma_eq_self_of_not_exists fun ⟨s, hs, hts⟩ ↦ not_le_of_gt hts (h s hs)
+
 theorem rho_eq_sSup_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, s < t) :
     𝕋.rho t = sSup {s ∈ 𝕋 | s < t} := by rw [rho_def, ite_eq_left h]
+
 theorem rho_eq_self_of_not_exists {𝕋 : TimeScale} {t : ℝ} (h : ¬ ∃ s ∈ 𝕋, s < t) :
     𝕋.rho t = t := by rw [rho_def, ite_eq_right h]
+
 theorem rho_eq_self_of_forall_le {𝕋 : TimeScale} {t : ℝ} (h : ∀ s ∈ 𝕋, t ≤ s) :
     𝕋.rho t = t := rho_eq_self_of_not_exists fun ⟨s, hs, hst⟩ ↦ not_le_of_gt hst (h s hs)
+
 /-- If some point of `𝕋` lies strictly above `t`, then `𝕋.sigma t ∈ 𝕋`. -/
 theorem sigma_mem_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, t < s) : 𝕋.sigma t ∈ 𝕋 := by
   rw [sigma_eq_sInf_of_exists h]
@@ -169,6 +211,7 @@ theorem sigma_mem_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, t 
   exact SetLike.mem_coe.mp <| 𝕋.isClosed.closure_eq ▸
     closure_mono (s := {s | s ∈ 𝕋 ∧ t < s}) (t := (𝕋 : Set ℝ)) (fun _ hs ↦ hs.1)
       (csInf_mem_closure hne ⟨t, fun _ hs ↦ hs.2.le⟩)
+
 /-- If some point of `𝕋` lies strictly below `t`, then `𝕋.rho t ∈ 𝕋`. -/
 theorem rho_mem_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, s < t) : 𝕋.rho t ∈ 𝕋 := by
   rw [rho_eq_sSup_of_exists h]
@@ -176,50 +219,65 @@ theorem rho_mem_of_exists {𝕋 : TimeScale} {t : ℝ} (h : ∃ s ∈ 𝕋, s < 
   exact SetLike.mem_coe.mp <| 𝕋.isClosed.closure_eq ▸
     closure_mono (s := {s | s ∈ 𝕋 ∧ s < t}) (t := (𝕋 : Set ℝ)) (fun _ hs ↦ hs.1)
       (csSup_mem_closure hne ⟨t, fun _ hs ↦ hs.2.le⟩)
+
 /-- The forward jump of a point in `𝕋` remains in `𝕋`. -/
 theorem sigma_mem {𝕋 : TimeScale} {t : ℝ} (ht : t ∈ 𝕋) : 𝕋.sigma t ∈ 𝕋 := by
   by_cases h : ∃ s ∈ 𝕋, t < s; · exact sigma_mem_of_exists h
   rwa [sigma_eq_self_of_not_exists h]
+
 /-- The backward jump of a point in `𝕋` remains in `𝕋`. -/
 theorem rho_mem {𝕋 : TimeScale} {t : ℝ} (ht : t ∈ 𝕋) : 𝕋.rho t ∈ 𝕋 := by
   by_cases h : ∃ s ∈ 𝕋, s < t; · exact rho_mem_of_exists h
   rwa [rho_eq_self_of_not_exists h]
+
 /-- Every real number satisfies `t ≤ 𝕋.sigma t`. -/
 theorem le_sigma (𝕋 : TimeScale) (t : ℝ) : t ≤ 𝕋.sigma t := by
   by_cases h : ∃ s ∈ 𝕋, t < s
   · rw [sigma_eq_sInf_of_exists h]; exact le_csInf h fun _ hs ↦ hs.2.le
   · rw [sigma_eq_self_of_not_exists h]
+
 /-- Every real number satisfies `𝕋.rho t ≤ t`. -/
 theorem rho_le (𝕋 : TimeScale) (t : ℝ) : 𝕋.rho t ≤ t := by
   by_cases h : ∃ s ∈ 𝕋, s < t
   · rw [rho_eq_sSup_of_exists h]; exact csSup_le h fun _ hs ↦ hs.2.le
   · rw [rho_eq_self_of_not_exists h]
+
 /-- Forward graininess `𝕋.mu t` is nonnegative everywhere. -/
 theorem mu_nonneg (𝕋 : TimeScale) (t : ℝ) : 0 ≤ 𝕋.mu t := sub_nonneg.mpr (𝕋.le_sigma t)
+
 /-- Backward graininess `𝕋.nu t` is nonnegative everywhere. -/
 theorem nu_nonneg (𝕋 : TimeScale) (t : ℝ) : 0 ≤ 𝕋.nu t := sub_nonneg.mpr (𝕋.rho_le t)
+
 /-- Any element `s ∈ 𝕋` with `t < s` satisfies `𝕋.sigma t ≤ s`. -/
 theorem sigma_le_of_mem_of_lt {𝕋 : TimeScale} {t s : ℝ} (hs : s ∈ 𝕋) (hts : t < s) :
     𝕋.sigma t ≤ s := by
   rw [sigma_eq_sInf_of_exists ⟨s, hs, hts⟩]; exact csInf_le ⟨t, fun _ hu ↦ hu.2.le⟩ ⟨hs, hts⟩
+
 /-- Any element `s ∈ 𝕋` with `s < t` satisfies `s ≤ 𝕋.rho t`. -/
 theorem le_rho_of_mem_of_lt {𝕋 : TimeScale} {t s : ℝ} (hs : s ∈ 𝕋) (hst : s < t) :
     s ≤ 𝕋.rho t := by
   rw [rho_eq_sSup_of_exists ⟨s, hs, hst⟩]; exact le_csSup ⟨t, fun _ hu ↦ hu.2.le⟩ ⟨hs, hst⟩
+
 theorem exists_lt_of_lt_sigma {𝕋 : TimeScale} {t : ℝ} (h : t < 𝕋.sigma t) : ∃ s ∈ 𝕋, t < s := by
   by_contra hne; exact absurd h (by rw [sigma_eq_self_of_not_exists hne]; exact lt_irrefl t)
+
 theorem exists_lt_of_rho_lt {𝕋 : TimeScale} {t : ℝ} (h : 𝕋.rho t < t) : ∃ s ∈ 𝕋, s < t := by
   by_contra hne; exact absurd h (by rw [rho_eq_self_of_not_exists hne]; exact lt_irrefl t)
+
 /-- The open interval `(t, 𝕋.sigma t)` is disjoint from `𝕋`. -/
 theorem Ioo_self_sigma_disjoint (𝕋 : TimeScale) (t : ℝ) : Disjoint (Set.Ioo t (𝕋.sigma t)) 𝕋 :=
   Set.disjoint_left.mpr fun _ hu huT ↦ not_lt_of_ge (sigma_le_of_mem_of_lt huT hu.1) hu.2
+
 /-- The open interval `(𝕋.rho t, t)` is disjoint from `𝕋`. -/
 theorem Ioo_rho_self_disjoint (𝕋 : TimeScale) (t : ℝ) : Disjoint (Set.Ioo (𝕋.rho t) t) 𝕋 :=
   Set.disjoint_left.mpr fun _ hu huT ↦ not_lt_of_ge (le_rho_of_mem_of_lt huT hu.2) hu.1
+
 theorem notMem_of_lt_lt_sigma {𝕋 : TimeScale} {t u : ℝ} (htu : t < u) (hus : u < 𝕋.sigma t) :
     u ∉ 𝕋 := Set.disjoint_left.mp (𝕋.Ioo_self_sigma_disjoint t) ⟨htu, hus⟩
+
 theorem notMem_of_rho_lt_lt {𝕋 : TimeScale} {t u : ℝ} (hru : 𝕋.rho t < u) (hut : u < t) :
     u ∉ 𝕋 := Set.disjoint_left.mp (𝕋.Ioo_rho_self_disjoint t) ⟨hru, hut⟩
+
 /-- The forward jump operator `𝕋.sigma` is monotone on `ℝ`. -/
 theorem sigma_mono (𝕋 : TimeScale) : Monotone 𝕋.sigma := fun t₁ t₂ h₁₂ ↦ by
   by_cases h₂ : ∃ s ∈ 𝕋, t₂ < s
@@ -233,6 +291,7 @@ theorem sigma_mono (𝕋 : TimeScale) : Monotone 𝕋.sigma := fun t₁ t₂ h�
     · obtain ⟨s, hs, hts⟩ := h₁
       exact (sigma_le_of_mem_of_lt hs hts).trans (not_lt.mp fun hlt ↦ h₂ ⟨s, hs, hlt⟩)
     · rwa [sigma_eq_self_of_not_exists h₁]
+
 /-- The backward jump operator `𝕋.rho` is monotone on `ℝ`. -/
 theorem rho_mono (𝕋 : TimeScale) : Monotone 𝕋.rho := fun t₁ t₂ h₁₂ ↦ by
   by_cases h₁ : ∃ s ∈ 𝕋, s < t₁
@@ -253,39 +312,58 @@ section Classification
 variable (𝕋 : TimeScale)
 /-- A point `t ∈ 𝕋` is *right-scattered* if `t < 𝕋.sigma t`. -/
 def IsRightScattered (t : ℝ) : Prop := t ∈ 𝕋 ∧ t < 𝕋.sigma t
+
 /-- A point `t ∈ 𝕋` is *left-scattered* if `𝕋.rho t < t`. -/
 def IsLeftScattered (t : ℝ) : Prop := t ∈ 𝕋 ∧ 𝕋.rho t < t
+
 /-- A point `t ∈ 𝕋` is *right-dense* if `t` is not an upper bound of `𝕋` and `𝕋.sigma t = t`. -/
 def IsRightDense (t : ℝ) : Prop := t ∈ 𝕋 ∧ (∃ s ∈ 𝕋, t < s) ∧ 𝕋.sigma t = t
+
 /-- A point `t ∈ 𝕋` is *left-dense* if `t` is not a lower bound of `𝕋` and `𝕋.rho t = t`. -/
 def IsLeftDense (t : ℝ) : Prop := t ∈ 𝕋 ∧ (∃ s ∈ 𝕋, s < t) ∧ 𝕋.rho t = t
+
 /-- The set of all right-scattered points of `𝕋`. -/
 def rightScatteredSet : Set ℝ := {t : ℝ | 𝕋.IsRightScattered t}
+
 /-- The set of all left-scattered points of `𝕋`. -/
 def leftScatteredSet : Set ℝ := {t : ℝ | 𝕋.IsLeftScattered t}
 variable {𝕋}
 @[simp, grind =] theorem isRightScattered_iff {t : ℝ} :
     𝕋.IsRightScattered t ↔ t ∈ 𝕋 ∧ t < 𝕋.sigma t := Iff.rfl
+
 @[simp, grind =] theorem isLeftScattered_iff {t : ℝ} :
     𝕋.IsLeftScattered t ↔ t ∈ 𝕋 ∧ 𝕋.rho t < t := Iff.rfl
+
 @[simp, grind =] theorem isRightDense_iff {t : ℝ} :
     𝕋.IsRightDense t ↔ t ∈ 𝕋 ∧ (∃ s ∈ 𝕋, t < s) ∧ 𝕋.sigma t = t := Iff.rfl
+
 @[simp, grind =] theorem isLeftDense_iff {t : ℝ} :
     𝕋.IsLeftDense t ↔ t ∈ 𝕋 ∧ (∃ s ∈ 𝕋, s < t) ∧ 𝕋.rho t = t := Iff.rfl
+
 @[simp, grind =] theorem mem_rightScatteredSet_iff {t : ℝ} :
     t ∈ 𝕋.rightScatteredSet ↔ 𝕋.IsRightScattered t := Iff.rfl
+
 @[simp, grind =] theorem mem_leftScatteredSet_iff {t : ℝ} :
     t ∈ 𝕋.leftScatteredSet ↔ 𝕋.IsLeftScattered t := Iff.rfl
+
 theorem IsRightScattered.mu_pos {t : ℝ} (ht : 𝕋.IsRightScattered t) : 0 < 𝕋.mu t := sub_pos.mpr ht.2
+
 theorem IsLeftScattered.nu_pos {t : ℝ} (ht : 𝕋.IsLeftScattered t) : 0 < 𝕋.nu t := sub_pos.mpr ht.2
+
 theorem IsRightDense.exists_gt {t : ℝ} (ht : 𝕋.IsRightDense t) : ∃ s ∈ 𝕋, t < s := ht.2.1
+
 theorem IsRightDense.sigma_eq {t : ℝ} (ht : 𝕋.IsRightDense t) : 𝕋.sigma t = t := ht.2.2
+
 theorem IsRightDense.mu_eq_zero {t : ℝ} (ht : 𝕋.IsRightDense t) : 𝕋.mu t = 0 := by
   rw [mu_def, ht.sigma_eq, sub_self]
+
 theorem IsLeftDense.exists_lt {t : ℝ} (ht : 𝕋.IsLeftDense t) : ∃ s ∈ 𝕋, s < t := ht.2.1
+
 theorem IsLeftDense.rho_eq {t : ℝ} (ht : 𝕋.IsLeftDense t) : 𝕋.rho t = t := ht.2.2
+
 theorem IsLeftDense.nu_eq_zero {t : ℝ} (ht : 𝕋.IsLeftDense t) : 𝕋.nu t = 0 := by
   rw [nu_def, ht.rho_eq, sub_self]
+
 /-- At a right-scattered point `t`, `𝕋.rho (𝕋.sigma t) = t`. -/
 theorem IsRightScattered.rho_sigma {t : ℝ} (ht : 𝕋.IsRightScattered t) :
     𝕋.rho (𝕋.sigma t) = t := by
@@ -293,9 +371,11 @@ theorem IsRightScattered.rho_sigma {t : ℝ} (ht : 𝕋.IsRightScattered t) :
   refine le_antisymm ?_ (le_rho_of_mem_of_lt ht.1 ht.2)
   rw [rho_eq_sSup_of_exists hex]
   exact csSup_le hex fun s hs ↦ not_lt.mp fun hts ↦ 𝕋.notMem_of_lt_lt_sigma hts hs.2 hs.1
+
 /-- The forward jump of a right-scattered point is left-scattered. -/
 theorem IsRightScattered.isLeftScattered_sigma {t : ℝ} (ht : 𝕋.IsRightScattered t) :
     𝕋.IsLeftScattered (𝕋.sigma t) := ⟨sigma_mem ht.1, ht.rho_sigma.symm ▸ ht.2⟩
+
 /-- At a left-scattered point `t`, `𝕋.sigma (𝕋.rho t) = t`. -/
 theorem IsLeftScattered.sigma_rho {t : ℝ} (ht : 𝕋.IsLeftScattered t) :
     𝕋.sigma (𝕋.rho t) = t := by
@@ -303,9 +383,11 @@ theorem IsLeftScattered.sigma_rho {t : ℝ} (ht : 𝕋.IsLeftScattered t) :
   refine le_antisymm (sigma_le_of_mem_of_lt ht.1 ht.2) ?_
   rw [sigma_eq_sInf_of_exists hex]
   exact le_csInf hex fun s hs ↦ not_lt.mp fun hst ↦ 𝕋.notMem_of_rho_lt_lt hs.2 hst hs.1
+
 /-- The backward jump of a left-scattered point is right-scattered. -/
 theorem IsLeftScattered.isRightScattered_rho {t : ℝ} (ht : 𝕋.IsLeftScattered t) :
     𝕋.IsRightScattered (𝕋.rho t) := ⟨rho_mem ht.1, ht.sigma_rho.symm ▸ ht.2⟩
+
 /-- Characterization of right-density via arbitrarily close points of `𝕋` to the right of `t`. -/
 theorem isRightDense_iff_forall_exists {t : ℝ} :
     𝕋.IsRightDense t ↔ t ∈ 𝕋 ∧ ∀ ε > 0, ∃ s ∈ 𝕋, t < s ∧ s < t + ε := by
@@ -318,6 +400,7 @@ theorem isRightDense_iff_forall_exists {t : ℝ} :
     refine ⟨ht, ⟨s₀, hs₀, hts₀⟩, le_antisymm ?_ (𝕋.le_sigma t)⟩
     refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
     obtain ⟨s, hs, hts, hsε⟩ := hfor ε hε; exact lt_of_le_of_lt (sigma_le_of_mem_of_lt hs hts) hsε
+
 /-- Characterization of left-density via arbitrarily close points of `𝕋` to the left of `t`. -/
 theorem isLeftDense_iff_forall_exists {t : ℝ} :
     𝕋.IsLeftDense t ↔ t ∈ 𝕋 ∧ ∀ ε > 0, ∃ s ∈ 𝕋, t - ε < s ∧ s < t := by
@@ -342,6 +425,7 @@ theorem pairwiseDisjoint_Ioo_sigma (𝕋 : TimeScale) :
     · exact not_lt_of_ge (sigma_le_of_mem_of_lt ht₂.1 hlt) (hx₂.1.trans hx₁.2)
     · exact h rfl
     · exact not_lt_of_ge (sigma_le_of_mem_of_lt ht₁.1 hgt) (hx₁.1.trans hx₂.2)
+
 /-- Backward jump-gap intervals `(𝕋.rho t, t)` for `t ∈ 𝕋.leftScatteredSet` are pairwise
 disjoint. -/
 theorem pairwiseDisjoint_Ioo_rho (𝕋 : TimeScale) :
@@ -351,6 +435,7 @@ theorem pairwiseDisjoint_Ioo_rho (𝕋 : TimeScale) :
     · exact not_lt_of_ge (le_rho_of_mem_of_lt ht₁.1 hlt) (hx₂.1.trans hx₁.2)
     · exact h rfl
     · exact not_lt_of_ge (le_rho_of_mem_of_lt ht₂.1 hgt) (hx₁.1.trans hx₂.2)
+
 private lemma countable_of_pairwiseDisjoint_Ioo {S : Set ℝ} {lo hi : ℝ → ℝ}
     (hlt : ∀ t ∈ S, lo t < hi t)
     (hdisj : S.PairwiseDisjoint fun t ↦ Set.Ioo (lo t) (hi t)) : S.Countable := by
@@ -364,28 +449,35 @@ private lemma countable_of_pairwiseDisjoint_Ioo {S : Set ℝ} {lo hi : ℝ → �
     rw [heq] at h₁; by_contra hne
     exact Set.disjoint_left.mp (hdisj t₁.2 t₂.2 (fun h ↦ hne (Subtype.ext h))) h₁ h₂
   exact Set.countable_coe_iff.mp hq_inj.countable
+
 /-- The set of right-scattered points of any time scale is countable. -/
 theorem countable_rightScatteredSet (𝕋 : TimeScale) : 𝕋.rightScatteredSet.Countable :=
   countable_of_pairwiseDisjoint_Ioo (fun _ ht ↦ ht.2) 𝕋.pairwiseDisjoint_Ioo_sigma
+
 /-- Typeclass `Countable` instance on `𝕋.rightScatteredSet`. -/
 instance instCountableRightScatteredSet (𝕋 : TimeScale) : Countable 𝕋.rightScatteredSet :=
   𝕋.countable_rightScatteredSet.to_subtype
+
 /-- The set of left-scattered points of any time scale is countable. -/
 theorem countable_leftScatteredSet (𝕋 : TimeScale) : 𝕋.leftScatteredSet.Countable :=
   countable_of_pairwiseDisjoint_Ioo (fun _ ht ↦ ht.2) 𝕋.pairwiseDisjoint_Ioo_rho
+
 /-- Typeclass `Countable` instance on `𝕋.leftScatteredSet`. -/
 instance instCountableLeftScatteredSet (𝕋 : TimeScale) : Countable 𝕋.leftScatteredSet :=
   𝕋.countable_leftScatteredSet.to_subtype
+
 /-- Each forward jump gap `(t, 𝕋.sigma t)` for `t ∈ 𝕋.rightScatteredSet ∩ [a, b)` lies in
 `[a, b)` provided `b ∈ 𝕋`. -/
 theorem Ioo_sigma_subset_Ico {𝕋 : TimeScale} {a b t : ℝ} (hb : b ∈ 𝕋)
     (ht : t ∈ 𝕋.rightScatteredSet ∩ Set.Ico a b) : Set.Ioo t (𝕋.sigma t) ⊆ Set.Ico a b :=
   fun _ hx ↦ ⟨(ht.2.1.trans_lt hx.1).le, hx.2.trans_le (sigma_le_of_mem_of_lt hb ht.2.2)⟩
+
 /-- Each backward jump gap `(𝕋.rho t, t)` for `t ∈ 𝕋.leftScatteredSet ∩ (a, b]` lies in
 `(a, b]` provided `a ∈ 𝕋`. -/
 theorem Ioo_rho_subset_Ioc {𝕋 : TimeScale} {a b t : ℝ} (ha : a ∈ 𝕋)
     (ht : t ∈ 𝕋.leftScatteredSet ∩ Set.Ioc a b) : Set.Ioo (𝕋.rho t) t ⊆ Set.Ioc a b :=
   fun _ hx ↦ ⟨(le_rho_of_mem_of_lt ha ht.2.1).trans_lt hx.1, (hx.2.trans_le ht.2.2).le⟩
+
 /-- Partition of `[a, b) \ 𝕋` as the union of open forward jump intervals `(t, 𝕋.sigma t)` over
 `t ∈ 𝕋.rightScatteredSet ∩ [a, b)` when `a, b ∈ 𝕋`. -/
 theorem Ico_diff_carrier_eq_biUnion {𝕋 : TimeScale} {a b : ℝ} (ha : a ∈ 𝕋) (hb : b ∈ 𝕋) :
@@ -408,6 +500,7 @@ theorem Ico_diff_carrier_eq_biUnion {𝕋 : TimeScale} {a b : ℝ} (ha : a ∈ �
       hxT (h ▸ by have := sigma_mem htT; rwa [sigma_eq_sInf_of_exists hex] at this)
     exact not_lt_of_ge (le_rho_of_mem_of_lt hu.1 hux) hu.2
   exact ⟨t, ⟨⟨htT, htx.trans hxs⟩, le_rho_of_mem_of_lt ha hax_lt, htx.trans hxb⟩, htx, hxs⟩
+
 /-- Partition of `(a, b] \ 𝕋` as the union of open backward jump intervals `(𝕋.rho t, t)` over
 `t ∈ 𝕋.leftScatteredSet ∩ (a, b]` when `a, b ∈ 𝕋`. -/
 theorem Ioc_diff_carrier_eq_biUnion {𝕋 : TimeScale} {a b : ℝ} (ha : a ∈ 𝕋) (hb : b ∈ 𝕋) :
@@ -430,6 +523,7 @@ theorem Ioc_diff_carrier_eq_biUnion {𝕋 : TimeScale} {a b : ℝ} (ha : a ∈ �
       hxT (h.symm ▸ by have := rho_mem htT; rwa [rho_eq_sSup_of_exists hex] at this)
     exact not_lt_of_ge (sigma_le_of_mem_of_lt hu.1 hxu) hu.2
   exact ⟨t, ⟨⟨htT, hrx.trans hxt⟩, hax.trans hxt, sigma_le_of_mem_of_lt hb hxb_lt⟩, hrx, hxt⟩
+
 /-- At most one right-scattered point of `𝕋` in `[a, b]` can jump strictly past `b`. -/
 theorem eq_of_b_lt_sigma {𝕋 : TimeScale} {a b : ℝ} :
     ∀ {t₁ t₂}, t₁ ∈ 𝕋.rightScatteredSet ∩ Set.Icc a b →
@@ -439,6 +533,7 @@ theorem eq_of_b_lt_sigma {𝕋 : TimeScale} {a b : ℝ} :
     · exact absurd ((sigma_le_of_mem_of_lt ht₂.1.1 hlt).trans ht₂.2.2) (not_le_of_gt hb₁)
     · rfl
     · exact absurd ((sigma_le_of_mem_of_lt ht₁.1.1 hgt).trans ht₁.2.2) (not_le_of_gt hb₂)
+
 /-- At most one left-scattered point of `𝕋` in `[a, b]` can jump strictly below `a`. -/
 theorem eq_of_rho_lt_a {𝕋 : TimeScale} {a b : ℝ} :
     ∀ {t₁ t₂}, t₁ ∈ 𝕋.leftScatteredSet ∩ Set.Icc a b →
@@ -457,28 +552,39 @@ variable (𝕋 : TimeScale)
 /-- The upper Hilger cap $\mathbb{T}^\kappa$, consisting of points of `𝕋` that either are not the
 maximum of `𝕋` or are left-dense. -/
 def kappaTop : Set ℝ := {t ∈ 𝕋 | (∃ s ∈ 𝕋, t < s) ∨ 𝕋.IsLeftDense t}
+
 /-- The lower Hilger cap $\mathbb{T}_\kappa$, consisting of points of `𝕋` that either are not the
 minimum of `𝕋` or are right-dense. -/
 def kappaBot : Set ℝ := {t ∈ 𝕋 | (∃ s ∈ 𝕋, s < t) ∨ 𝕋.IsRightDense t}
 variable {𝕋}
 @[simp, grind =] theorem mem_kappaTop_iff {t : ℝ} :
     t ∈ 𝕋.kappaTop ↔ t ∈ 𝕋 ∧ ((∃ s ∈ 𝕋, t < s) ∨ 𝕋.IsLeftDense t) := Iff.rfl
+
 @[simp, grind =] theorem mem_kappaBot_iff {t : ℝ} :
     t ∈ 𝕋.kappaBot ↔ t ∈ 𝕋 ∧ ((∃ s ∈ 𝕋, s < t) ∨ 𝕋.IsRightDense t) := Iff.rfl
+
 theorem kappaTop_subset_carrier : 𝕋.kappaTop ⊆ 𝕋 := fun _ h ↦ h.1
+
 theorem kappaBot_subset_carrier : 𝕋.kappaBot ⊆ 𝕋 := fun _ h ↦ h.1
+
 theorem IsRightScattered.mem_kappaTop {t : ℝ} (ht : 𝕋.IsRightScattered t) : t ∈ 𝕋.kappaTop :=
   ⟨ht.1, Or.inl (exists_lt_of_lt_sigma ht.2)⟩
+
 theorem IsRightDense.mem_kappaTop {t : ℝ} (ht : 𝕋.IsRightDense t) : t ∈ 𝕋.kappaTop :=
   ⟨ht.1, Or.inl ht.2.1⟩
+
 theorem IsLeftDense.mem_kappaTop {t : ℝ} (ht : 𝕋.IsLeftDense t) :
     t ∈ 𝕋.kappaTop := ⟨ht.1, Or.inr ht⟩
+
 theorem IsLeftScattered.mem_kappaBot {t : ℝ} (ht : 𝕋.IsLeftScattered t) : t ∈ 𝕋.kappaBot :=
   ⟨ht.1, Or.inl (exists_lt_of_rho_lt ht.2)⟩
+
 theorem IsLeftDense.mem_kappaBot {t : ℝ} (ht : 𝕋.IsLeftDense t) : t ∈ 𝕋.kappaBot :=
   ⟨ht.1, Or.inl ht.2.1⟩
+
 theorem IsRightDense.mem_kappaBot {t : ℝ} (ht : 𝕋.IsRightDense t) :
     t ∈ 𝕋.kappaBot := ⟨ht.1, Or.inr ht⟩
+
 /-- When `m` is a left-scattered maximum of `𝕋`, `𝕋.kappaTop = (𝕋 : Set ℝ) \ {m}`. -/
 theorem kappaTop_eq_sdiff_singleton {m : ℝ} (hm_max : IsGreatest (𝕋 : Set ℝ) m)
     (hm_ls : 𝕋.IsLeftScattered m) : 𝕋.kappaTop = (𝕋 : Set ℝ) \ {m} := by
@@ -487,6 +593,7 @@ theorem kappaTop_eq_sdiff_singleton {m : ℝ} (hm_max : IsGreatest (𝕋 : Set �
     fun ⟨ht, hne⟩ ↦ ⟨ht, Or.inl ⟨m, hm_max.1, lt_of_le_of_ne (hm_max.2 ht) hne⟩⟩⟩
   subst htm; exact h.elim (fun ⟨_, hs, hms⟩ ↦ not_lt_of_ge (hm_max.2 hs) hms)
     fun hld ↦ ne_of_lt hm_ls.2 hld.2.2
+
 /-- When `m` is a right-scattered minimum of `𝕋`, `𝕋.kappaBot = (𝕋 : Set ℝ) \ {m}`. -/
 theorem kappaBot_eq_sdiff_singleton {m : ℝ} (hm_min : IsLeast (𝕋 : Set ℝ) m)
     (hm_rs : 𝕋.IsRightScattered m) : 𝕋.kappaBot = (𝕋 : Set ℝ) \ {m} := by
@@ -495,10 +602,12 @@ theorem kappaBot_eq_sdiff_singleton {m : ℝ} (hm_min : IsLeast (𝕋 : Set ℝ)
     fun ⟨ht, hne⟩ ↦ ⟨ht, Or.inl ⟨m, hm_min.1, lt_of_le_of_ne (hm_min.2 ht) (Ne.symm hne)⟩⟩⟩
   subst htm; exact h.elim (fun ⟨_, hs, hsm⟩ ↦ not_lt_of_ge (hm_min.2 hs) hsm)
     fun hrd ↦ ne_of_gt hm_rs.2 hrd.2.2
+
 private lemma exists_ne_of_nontrivial (𝕋 : TimeScale) [Nontrivial 𝕋] (t : ℝ) : ∃ s ∈ 𝕋, s ≠ t := by
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩, huv⟩ := ‹Nontrivial 𝕋›.exists_pair_ne
   exact if hut : u = t then ⟨v, hv, fun hvt ↦ huv (Subtype.ext (hut.trans hvt.symm))⟩
     else ⟨u, hu, hut⟩
+
 /-- When `𝕋` is nontrivial and no greatest element is left-scattered, `𝕋.kappaTop = 𝕋`. -/
 theorem kappaTop_eq_carrier (𝕋 : TimeScale) [Nontrivial 𝕋]
     (h : ∀ m ∈ 𝕋, IsGreatest (𝕋 : Set ℝ) m → ¬ 𝕋.IsLeftScattered m) : 𝕋.kappaTop = 𝕋 := by
@@ -508,6 +617,7 @@ theorem kappaTop_eq_carrier (𝕋 : TimeScale) [Nontrivial 𝕋]
   obtain ⟨s, hs, hst⟩ := exists_ne_of_nontrivial 𝕋 t
   exact Or.inr ⟨ht, ⟨s, hs, lt_of_le_of_ne (hmax.2 hs) hst⟩,
     le_antisymm (𝕋.rho_le t) (not_lt.mp fun hr ↦ h t ht hmax ⟨ht, hr⟩)⟩
+
 /-- When `𝕋` is nontrivial and no least element is right-scattered, `𝕋.kappaBot = 𝕋`. -/
 theorem kappaBot_eq_carrier (𝕋 : TimeScale) [Nontrivial 𝕋]
     (h : ∀ m ∈ 𝕋, IsLeast (𝕋 : Set ℝ) m → ¬ 𝕋.IsRightScattered m) : 𝕋.kappaBot = 𝕋 := by
@@ -524,10 +634,12 @@ section DynamicDerivatives
 def HasDeltaDerivAt (𝕋 : TimeScale) (f : ℝ → ℝ) (f' t : ℝ) : Prop :=
   t ∈ 𝕋.kappaTop ∧ ∀ ε > 0, ∃ δ > 0, ∀ s ∈ 𝕋, |s - t| < δ →
     |f (𝕋.sigma t) - f s - f' * (𝕋.sigma t - s)| ≤ ε * |𝕋.sigma t - s|
+
 /-- `f : ℝ → ℝ` has nabla derivative `f'` at `t` on `𝕋` (`t ∈ 𝕋.kappaBot`). -/
 def HasNablaDerivAt (𝕋 : TimeScale) (f : ℝ → ℝ) (f' t : ℝ) : Prop :=
   t ∈ 𝕋.kappaBot ∧ ∀ ε > 0, ∃ δ > 0, ∀ s ∈ 𝕋, |s - t| < δ →
     |f (𝕋.rho t) - f s - f' * (𝕋.rho t - s)| ≤ ε * |𝕋.rho t - s|
+
 /-- `f : ℝ → ℝ` has diamond-alpha derivative `f'` of weight `α` at `t` on `𝕋`
 (`t ∈ 𝕋.kappaTop ∩ 𝕋.kappaBot`). -/
 def HasDiamondAlphaDerivAt (𝕋 : TimeScale) (α : ℝ) (f : ℝ → ℝ) (f' t : ℝ) : Prop :=
@@ -535,25 +647,31 @@ def HasDiamondAlphaDerivAt (𝕋 : TimeScale) (α : ℝ) (f : ℝ → ℝ) (f' t
     |α * (f (𝕋.sigma t) - f s) * (𝕋.rho t - s) +
       (1 - α) * (f (𝕋.rho t) - f s) * (𝕋.sigma t - s) -
       f' * ((𝕋.sigma t - s) * (𝕋.rho t - s))| ≤ ε * |(𝕋.sigma t - s) * (𝕋.rho t - s)|
+
 /-- The delta derivative `f^Δ(t)` of `f` at `t` on `𝕋`, defaulting to `0` if undefined. -/
 noncomputable def deltaDeriv (𝕋 : TimeScale) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   @dite _ (∃ f', 𝕋.HasDeltaDerivAt f f' t) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ 0)
+
 /-- The nabla derivative `f^∇(t)` of `f` at `t` on `𝕋`, defaulting to `0` if undefined. -/
 noncomputable def nablaDeriv (𝕋 : TimeScale) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   @dite _ (∃ f', 𝕋.HasNablaDerivAt f f' t) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ 0)
+
 /-- The diamond-alpha derivative `f^{⋄_α}(t)` of `f` at `t` on `𝕋`, defaulting to `0` if
 undefined. -/
 noncomputable def diamondAlphaDeriv (𝕋 : TimeScale) (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   @dite _ (∃ f', 𝕋.HasDiamondAlphaDerivAt α f f' t) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ 0)
+
 theorem hasDeltaDerivAt_def (𝕋 : TimeScale) (f : ℝ → ℝ) (f' t : ℝ) :
     𝕋.HasDeltaDerivAt f f' t = (t ∈ 𝕋.kappaTop ∧ ∀ ε > 0, ∃ δ > 0, ∀ s ∈ 𝕋, |s - t| < δ →
       |f (𝕋.sigma t) - f s - f' * (𝕋.sigma t - s)| ≤ ε * |𝕋.sigma t - s|) := rfl
+
 theorem hasNablaDerivAt_def (𝕋 : TimeScale) (f : ℝ → ℝ) (f' t : ℝ) :
     𝕋.HasNablaDerivAt f f' t = (t ∈ 𝕋.kappaBot ∧ ∀ ε > 0, ∃ δ > 0, ∀ s ∈ 𝕋, |s - t| < δ →
       |f (𝕋.rho t) - f s - f' * (𝕋.rho t - s)| ≤ ε * |𝕋.rho t - s|) := rfl
+
 theorem hasDiamondAlphaDerivAt_def (𝕋 : TimeScale) (α : ℝ) (f : ℝ → ℝ) (f' t : ℝ) :
     𝕋.HasDiamondAlphaDerivAt α f f' t = (t ∈ 𝕋.kappaTop ∩ 𝕋.kappaBot ∧
       ∀ ε > 0, ∃ δ > 0, ∀ s ∈ 𝕋, |s - t| < δ →
@@ -561,12 +679,16 @@ theorem hasDiamondAlphaDerivAt_def (𝕋 : TimeScale) (α : ℝ) (f : ℝ → �
           (1 - α) * (f (𝕋.rho t) - f s) * (𝕋.sigma t - s) -
           f' * ((𝕋.sigma t - s) * (𝕋.rho t - s))| ≤
           ε * |(𝕋.sigma t - s) * (𝕋.rho t - s)|) := rfl
+
 theorem HasDeltaDerivAt.mem_kappaTop {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDeltaDerivAt f f' t) : t ∈ 𝕋.kappaTop := h.1
+
 theorem HasNablaDerivAt.mem_kappaBot {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasNablaDerivAt f f' t) : t ∈ 𝕋.kappaBot := h.1
+
 theorem HasDiamondAlphaDerivAt.mem_kappaTop {𝕋 : TimeScale} {α : ℝ} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDiamondAlphaDerivAt α f f' t) : t ∈ 𝕋.kappaTop := h.1.1
+
 theorem HasDiamondAlphaDerivAt.mem_kappaBot {𝕋 : TimeScale} {α : ℝ} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDiamondAlphaDerivAt α f f' t) : t ∈ 𝕋.kappaBot := h.1.2
 
@@ -636,10 +758,12 @@ private lemma eq_of_approx_mul_le {𝕋 : TimeScale} {t f₁' f₂' : ℝ} {val 
 theorem HasDeltaDerivAt.eq {𝕋 : TimeScale} {f : ℝ → ℝ} {f₁' f₂' t : ℝ}
     (h₁ : 𝕋.HasDeltaDerivAt f f₁' t) (h₂ : 𝕋.HasDeltaDerivAt f f₂' t) : f₁' = f₂' :=
   eq_of_approx_mul_le (exists_mem_abs_sub_lt_sigma_ne h₁.1) h₁.2 h₂.2
+
 /-- Uniqueness of the nabla derivative on `𝕋.kappaBot`. -/
 theorem HasNablaDerivAt.eq {𝕋 : TimeScale} {f : ℝ → ℝ} {f₁' f₂' t : ℝ}
     (h₁ : 𝕋.HasNablaDerivAt f f₁' t) (h₂ : 𝕋.HasNablaDerivAt f f₂' t) : f₁' = f₂' :=
   eq_of_approx_mul_le (exists_mem_abs_sub_lt_rho_ne h₁.1) h₁.2 h₂.2
+
 /-- Uniqueness of the diamond-alpha derivative on `𝕋.kappaTop ∩ 𝕋.kappaBot`. -/
 theorem HasDiamondAlphaDerivAt.eq {𝕋 : TimeScale} {α : ℝ} {f : ℝ → ℝ} {f₁' f₂' t : ℝ}
     (h₁ : 𝕋.HasDiamondAlphaDerivAt α f f₁' t) (h₂ : 𝕋.HasDiamondAlphaDerivAt α f f₂' t) :
@@ -655,24 +779,31 @@ private lemma choose_eq_of_unique {P : ℝ → Prop} {x : ℝ} (hx : P x)
 theorem HasDeltaDerivAt.deltaDeriv {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDeltaDerivAt f f' t) : 𝕋.deltaDeriv f t = f' :=
   choose_eq_of_unique h fun _ hg ↦ hg.eq h
+
 /-- If `𝕋.HasNablaDerivAt f f' t`, then `𝕋.nablaDeriv f t = f'`. -/
 theorem HasNablaDerivAt.nablaDeriv {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasNablaDerivAt f f' t) : 𝕋.nablaDeriv f t = f' :=
   choose_eq_of_unique h fun _ hg ↦ hg.eq h
+
 /-- If `𝕋.HasDiamondAlphaDerivAt α f f' t`, then `𝕋.diamondAlphaDeriv α f t = f'`. -/
 theorem HasDiamondAlphaDerivAt.diamondAlphaDeriv {𝕋 : TimeScale} {α : ℝ} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDiamondAlphaDerivAt α f f' t) : 𝕋.diamondAlphaDeriv α f t = f' :=
   choose_eq_of_unique h fun _ hg ↦ hg.eq h
+
 theorem deltaDeriv_eq_zero_of_not_exists {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (h : ¬ ∃ f', 𝕋.HasDeltaDerivAt f f' t) : 𝕋.deltaDeriv f t = 0 := dite_eq_right h
+
 theorem nablaDeriv_eq_zero_of_not_exists {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (h : ¬ ∃ f', 𝕋.HasNablaDerivAt f f' t) : 𝕋.nablaDeriv f t = 0 := dite_eq_right h
+
 theorem diamondAlphaDeriv_eq_zero_of_not_exists {𝕋 : TimeScale} {α : ℝ} {f : ℝ → ℝ} {t : ℝ}
     (h : ¬ ∃ f', 𝕋.HasDiamondAlphaDerivAt α f f' t) :
     𝕋.diamondAlphaDeriv α f t = 0 := dite_eq_right h
+
 theorem deltaDeriv_eq_zero_of_notMem_kappaTop {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (ht : t ∉ 𝕋.kappaTop) : 𝕋.deltaDeriv f t = 0 :=
   deltaDeriv_eq_zero_of_not_exists fun ⟨_, h⟩ ↦ ht h.1
+
 theorem nablaDeriv_eq_zero_of_notMem_kappaBot {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (ht : t ∉ 𝕋.kappaBot) : 𝕋.nablaDeriv f t = 0 :=
   nablaDeriv_eq_zero_of_not_exists fun ⟨_, h⟩ ↦ ht h.1
@@ -716,6 +847,7 @@ private lemma continuousWithinAt_of_jump_approx {𝕋 : TimeScale} {f : ℝ → 
 theorem HasDeltaDerivAt.continuousWithinAt {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasDeltaDerivAt f f' t) : ContinuousWithinAt f (𝕋 : Set ℝ) t :=
   continuousWithinAt_of_jump_approx h.1.1 h.2
+
 /-- Nabla-differentiability at `t` implies continuity within `𝕋` at `t`. -/
 theorem HasNablaDerivAt.continuousWithinAt {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (h : 𝕋.HasNablaDerivAt f f' t) : ContinuousWithinAt f (𝕋 : Set ℝ) t :=
@@ -759,6 +891,7 @@ theorem hasDeltaDerivAt_iff_of_isRightScattered {𝕋 : TimeScale} {f : ℝ → 
       rw [abs_of_pos (sub_pos.mpr ht.2), abs_of_pos (sub_pos.mpr hts)] at hlt; linarith
     rw [abs_of_pos (sub_pos.mpr ht.2), abs_of_nonneg (by linarith [ht.2])]; linarith
   rw [hasDeltaDerivAt_def, mu_def, hiff]; exact and_iff_right ht.mem_kappaTop
+
 /-- At a left-scattered point, `HasNablaDerivAt` is equivalent to continuity within `𝕋` at `t`
 together with `f' = (f t - f (𝕋.rho t)) / 𝕋.nu t`. -/
 theorem hasNablaDerivAt_iff_of_isLeftScattered {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
@@ -772,11 +905,13 @@ theorem hasNablaDerivAt_iff_of_isLeftScattered {𝕋 : TimeScale} {f : ℝ → �
   rw [hasNablaDerivAt_def, hiff, show (f (𝕋.rho t) - f t) / (𝕋.rho t - t) =
     (f t - f (𝕋.rho t)) / 𝕋.nu t by rw [nu_def, ← neg_sub (f t), ← neg_sub t _, neg_div_neg_eq]]
   exact and_iff_right ht.mem_kappaBot
+
 /-- Scattered evaluation of `𝕋.deltaDeriv` for functions continuous within `𝕋` at `t`. -/
 theorem deltaDeriv_of_isRightScattered {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (ht : 𝕋.IsRightScattered t) (hc : ContinuousWithinAt f (𝕋 : Set ℝ) t) :
     𝕋.deltaDeriv f t = (f (𝕋.sigma t) - f t) / 𝕋.mu t :=
   ((hasDeltaDerivAt_iff_of_isRightScattered ht).mpr ⟨hc, rfl⟩).deltaDeriv
+
 /-- Scattered evaluation of `𝕋.nablaDeriv` for functions continuous within `𝕋` at `t`. -/
 theorem nablaDeriv_of_isLeftScattered {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (ht : 𝕋.IsLeftScattered t) (hc : ContinuousWithinAt f (𝕋 : Set ℝ) t) :
@@ -815,6 +950,7 @@ theorem deltaDeriv_of_isRightScattered_of_not_isLeftDense {𝕋 : TimeScale} {f 
     𝕋.deltaDeriv f t = (f (𝕋.sigma t) - f t) / 𝕋.mu t :=
   deltaDeriv_of_isRightScattered ht <| continuousWithinAt_of_not_isRightDense_of_not_isLeftDense
     ht.1 (fun hrd ↦ ne_of_gt ht.2 hrd.2.2) hnl
+
 /-- At an isolated left-scattered point, `𝕋.nablaDeriv f t` equals `(f t - f (𝕋.rho t)) / 𝕋.nu t`
 without any continuity hypothesis. -/
 theorem nablaDeriv_of_isLeftScattered_of_not_isRightDense {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
@@ -845,6 +981,7 @@ theorem hasDeltaDerivAt_iff_hasDerivWithinAt {𝕋 : TimeScale} {f : ℝ → ℝ
     (ht : t ∈ 𝕋.kappaTop) (hs : 𝕋.sigma t = t) :
     𝕋.HasDeltaDerivAt f f' t ↔ HasDerivWithinAt f f' (𝕋 : Set ℝ) t := by
   rw [hasDeltaDerivAt_def, hs, hasDerivWithinAt_iff_eps_delta]; exact and_iff_right ht
+
 /-- Equivalence between `HasNablaDerivAt` and `HasDerivWithinAt` on `𝕋` when `t ∈ 𝕋.kappaBot`
 and `𝕋.rho t = t`. -/
 theorem hasNablaDerivAt_iff_hasDerivWithinAt {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
@@ -868,16 +1005,19 @@ theorem deltaDeriv_eq_derivWithin_of_sigma_eq {𝕋 : TimeScale} {f : ℝ → �
     𝕋.deltaDeriv f t = derivWithin f (𝕋 : Set ℝ) t :=
   derivWithin_eq_of_iff (fun _ _ ↦ HasDeltaDerivAt.eq)
     fun _ ↦ hasDeltaDerivAt_iff_hasDerivWithinAt ht hs
+
 /-- When `t ∈ 𝕋.kappaBot` and `𝕋.rho t = t`, `𝕋.nablaDeriv f t = derivWithin f (𝕋 : Set ℝ) t`. -/
 theorem nablaDeriv_eq_derivWithin_of_rho_eq {𝕋 : TimeScale} {f : ℝ → ℝ} {t : ℝ}
     (ht : t ∈ 𝕋.kappaBot) (hr : 𝕋.rho t = t) :
     𝕋.nablaDeriv f t = derivWithin f (𝕋 : Set ℝ) t :=
   derivWithin_eq_of_iff (fun _ _ ↦ HasNablaDerivAt.eq)
     fun _ ↦ hasNablaDerivAt_iff_hasDerivWithinAt ht hr
+
 /-- At a right-dense point `t`, `HasDeltaDerivAt` coincides with `HasDerivWithinAt` on `𝕋`. -/
 theorem hasDeltaDerivAt_of_isRightDense {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (ht : 𝕋.IsRightDense t) : 𝕋.HasDeltaDerivAt f f' t ↔ HasDerivWithinAt f f' (𝕋 : Set ℝ) t :=
   hasDeltaDerivAt_iff_hasDerivWithinAt ht.mem_kappaTop ht.sigma_eq
+
 /-- At a left-dense point `t`, `HasNablaDerivAt` coincides with `HasDerivWithinAt` on `𝕋`. -/
 theorem hasNablaDerivAt_of_isLeftDense {𝕋 : TimeScale} {f : ℝ → ℝ} {f' t : ℝ}
     (ht : 𝕋.IsLeftDense t) : 𝕋.HasNablaDerivAt f f' t ↔ HasDerivWithinAt f f' (𝕋 : Set ℝ) t :=
@@ -929,34 +1069,48 @@ end DynamicDerivatives
 section CanonicalInstances
 /-- The continuous real time scale $\mathbb{R}$. -/
 def real : TimeScale := ⟨Set.univ, Set.univ_nonempty, isClosed_univ⟩
+
 @[simp] theorem coe_real : (TimeScale.real : Set ℝ) = Set.univ := rfl
+
 @[simp] theorem mem_real (t : ℝ) : t ∈ TimeScale.real := trivial
+
 @[simp] theorem real_sigma (t : ℝ) : TimeScale.real.sigma t = t := by
   rw [sigma_eq_sInf_of_exists ⟨t + 1, mem_real _, lt_add_one t⟩,
     show {s | s ∈ TimeScale.real ∧ t < s} = Set.Ioi t by ext s; simp, csInf_Ioi]
+
 @[simp] theorem real_rho (t : ℝ) : TimeScale.real.rho t = t := by
   rw [rho_eq_sSup_of_exists ⟨t - 1, mem_real _, sub_one_lt t⟩,
     show {s | s ∈ TimeScale.real ∧ s < t} = Set.Iio t by ext s; simp, csSup_Iio]
+
 @[simp] theorem real_mu (t : ℝ) : TimeScale.real.mu t = 0 := by rw [mu_def, real_sigma, sub_self]
+
 @[simp] theorem real_nu (t : ℝ) : TimeScale.real.nu t = 0 := by rw [nu_def, real_rho, sub_self]
+
 @[simp] theorem real_rightScatteredSet : TimeScale.real.rightScatteredSet = ∅ := by ext t; simp
+
 @[simp] theorem real_leftScatteredSet : TimeScale.real.leftScatteredSet = ∅ := by ext t; simp
+
 @[simp] theorem real_kappaTop : TimeScale.real.kappaTop = Set.univ := by
   ext t; exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨trivial, Or.inl ⟨t + 1, trivial, lt_add_one t⟩⟩⟩
+
 @[simp] theorem real_kappaBot : TimeScale.real.kappaBot = Set.univ := by
   ext t; exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨trivial, Or.inl ⟨t - 1, trivial, sub_one_lt t⟩⟩⟩
+
 /-- On `TimeScale.real`, `HasDeltaDerivAt` is equivalent to Mathlib's `HasDerivAt`. -/
 theorem hasDeltaDerivAt_real_iff {f : ℝ → ℝ} {f' t : ℝ} :
     TimeScale.real.HasDeltaDerivAt f f' t ↔ HasDerivAt f f' t := by
   rw [hasDeltaDerivAt_iff_hasDerivWithinAt (by simp) (real_sigma t), coe_real,
     hasDerivWithinAt_univ]
+
 /-- On `TimeScale.real`, `HasNablaDerivAt` is equivalent to Mathlib's `HasDerivAt`. -/
 theorem hasNablaDerivAt_real_iff {f : ℝ → ℝ} {f' t : ℝ} :
     TimeScale.real.HasNablaDerivAt f f' t ↔ HasDerivAt f f' t := by
   rw [hasNablaDerivAt_iff_hasDerivWithinAt (by simp) (real_rho t), coe_real, hasDerivWithinAt_univ]
+
 /-- On `TimeScale.real`, `deltaDeriv` equals Mathlib's `deriv`. -/
 theorem deltaDeriv_real_eq (f : ℝ → ℝ) (t : ℝ) : TimeScale.real.deltaDeriv f t = deriv f t := by
   rw [deltaDeriv_eq_derivWithin_of_sigma_eq (by simp) (real_sigma t), coe_real, derivWithin_univ]
+
 /-- On `TimeScale.real`, `nablaDeriv` equals Mathlib's `deriv`. -/
 theorem nablaDeriv_real_eq (f : ℝ → ℝ) (t : ℝ) : TimeScale.real.nablaDeriv f t = deriv f t := by
   rw [nablaDeriv_eq_derivWithin_of_rho_eq (by simp) (real_rho t), coe_real, derivWithin_univ]
@@ -964,43 +1118,57 @@ theorem nablaDeriv_real_eq (f : ℝ → ℝ) (t : ℝ) : TimeScale.real.nablaDer
 /-- The discrete integer time scale $\mathbb{Z} \subset \mathbb{R}$. -/
 def int : TimeScale := ⟨Set.range (Int.cast : ℤ → ℝ), ⟨0, 0, Int.cast_zero⟩,
   Real.isClosed_range_intCast⟩
+
 theorem mem_int_iff {t : ℝ} : t ∈ TimeScale.int ↔ ∃ n : ℤ, (n : ℝ) = t := Iff.rfl
+
 @[simp] theorem intCast_mem_int (n : ℤ) : (n : ℝ) ∈ TimeScale.int := ⟨n, rfl⟩
+
 @[simp] theorem int_sigma (n : ℤ) : TimeScale.int.sigma (n : ℝ) = (n : ℝ) + 1 := by
   have hex : ∃ s ∈ TimeScale.int, (n : ℝ) < s :=
     ⟨((n + 1 : ℤ) : ℝ), intCast_mem_int _, by push_cast; linarith⟩
   refine le_antisymm (sigma_le_of_mem_of_lt (by simpa using intCast_mem_int (n + 1)) (by linarith))
     (by rw [sigma_eq_sInf_of_exists hex]; refine le_csInf hex ?_
         rintro _ ⟨⟨m, rfl⟩, hnm⟩; exact_mod_cast Int.add_one_le_iff.mpr (Int.cast_lt.mp hnm))
+
 @[simp] theorem int_rho (n : ℤ) : TimeScale.int.rho (n : ℝ) = (n : ℝ) - 1 := by
   have hex : ∃ s ∈ TimeScale.int, s < (n : ℝ) :=
     ⟨((n - 1 : ℤ) : ℝ), intCast_mem_int _, by push_cast; linarith⟩
   refine le_antisymm ?_ (le_rho_of_mem_of_lt (by simpa using intCast_mem_int (n - 1)) (by linarith))
   rw [rho_eq_sSup_of_exists hex]; refine csSup_le hex ?_
   rintro _ ⟨⟨m, rfl⟩, hmn⟩; exact_mod_cast Int.le_sub_one_iff.mpr (Int.cast_lt.mp hmn)
+
 @[simp] theorem int_mu (n : ℤ) : TimeScale.int.mu (n : ℝ) = 1 := by rw [mu_def, int_sigma]; ring
+
 @[simp] theorem int_nu (n : ℤ) : TimeScale.int.nu (n : ℝ) = 1 := by rw [nu_def, int_rho]; ring
+
 private lemma int_isRS (n : ℤ) : TimeScale.int.IsRightScattered (n : ℝ) :=
   ⟨intCast_mem_int n, by rw [int_sigma]; linarith⟩
+
 private lemma int_isLS (n : ℤ) : TimeScale.int.IsLeftScattered (n : ℝ) :=
   ⟨intCast_mem_int n, by rw [int_rho]; linarith⟩
+
 @[simp] theorem int_rightScatteredSet : TimeScale.int.rightScatteredSet = TimeScale.int := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases mem_int_iff.mp ht with ⟨n, rfl⟩; exact int_isRS n
+
 @[simp] theorem int_leftScatteredSet : TimeScale.int.leftScatteredSet = TimeScale.int := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases mem_int_iff.mp ht with ⟨n, rfl⟩; exact int_isLS n
+
 @[simp] theorem int_kappaTop : TimeScale.int.kappaTop = TimeScale.int := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases mem_int_iff.mp ht with ⟨n, rfl⟩; exact (int_isRS n).mem_kappaTop
+
 @[simp] theorem int_kappaBot : TimeScale.int.kappaBot = TimeScale.int := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases mem_int_iff.mp ht with ⟨n, rfl⟩; exact (int_isLS n).mem_kappaBot
+
 /-- Exact forward-difference formula for `TimeScale.int.deltaDeriv`. -/
 theorem deltaDeriv_int_eq (f : ℝ → ℝ) (n : ℤ) :
     TimeScale.int.deltaDeriv f (n : ℝ) = f ((n : ℝ) + 1) - f (n : ℝ) := by
   rw [deltaDeriv_of_isRightScattered_of_not_isLeftDense (int_isRS n)
       (fun h ↦ by linarith [h.rho_eq, int_rho n]), int_sigma, int_mu, div_one]
+
 /-- Exact backward-difference formula for `TimeScale.int.nablaDeriv`. -/
 theorem nablaDeriv_int_eq (f : ℝ → ℝ) (n : ℤ) :
     TimeScale.int.nablaDeriv f (n : ℝ) = f (n : ℝ) - f ((n : ℝ) - 1) := by
@@ -1024,10 +1192,13 @@ def quantum (q : ℝ) (hq : 1 < q) : TimeScale where
         simp only [F, Finset.mem_coe, Finset.mem_image, Finset.mem_range]; exact ⟨n, hn, rfl⟩)
     · simp only [F, Finset.mem_coe, Finset.mem_image, Finset.mem_range] at hm
       rcases hm with ⟨n, _, rfl⟩; exact hx ⟨n, rfl⟩
+
 theorem mem_quantum_iff {q : ℝ} (hq : 1 < q) {t : ℝ} :
     t ∈ TimeScale.quantum q hq ↔ ∃ n : ℕ, q ^ n = t := Iff.rfl
+
 @[simp] theorem pow_mem_quantum {q : ℝ} (hq : 1 < q) (n : ℕ) : q ^ n ∈ TimeScale.quantum q hq :=
   ⟨n, rfl⟩
+
 @[simp] theorem quantum_sigma {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).sigma (q ^ n) = q ^ (n + 1) := by
   have hlt := pow_lt_pow_right₀ hq (Nat.lt_succ_self n)
@@ -1035,8 +1206,10 @@ theorem mem_quantum_iff {q : ℝ} (hq : 1 < q) {t : ℝ} :
   refine le_antisymm (sigma_le_of_mem_of_lt (pow_mem_quantum hq (n + 1)) hlt) ?_
   rw [sigma_eq_sInf_of_exists hex]; refine le_csInf hex ?_; rintro _ ⟨⟨m, rfl⟩, hnm⟩
   exact pow_le_pow_right₀ hq.le (Nat.succ_le_of_lt ((pow_lt_pow_iff_right₀ hq).mp hnm))
+
 @[simp] theorem quantum_rho_one {q : ℝ} (hq : 1 < q) : (TimeScale.quantum q hq).rho 1 = 1 :=
   rho_eq_self_of_forall_le fun _ ⟨_, hn⟩ ↦ hn ▸ one_le_pow₀ hq.le
+
 @[simp] theorem quantum_rho_succ {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).rho (q ^ (n + 1)) = q ^ n := by
   have hlt := pow_lt_pow_right₀ hq (Nat.lt_succ_self n)
@@ -1044,26 +1217,33 @@ theorem mem_quantum_iff {q : ℝ} (hq : 1 < q) {t : ℝ} :
   refine le_antisymm ?_ (le_rho_of_mem_of_lt (pow_mem_quantum hq n) hlt)
   rw [rho_eq_sSup_of_exists hex]; refine csSup_le hex ?_; rintro _ ⟨⟨m, rfl⟩, hmn⟩
   exact pow_le_pow_right₀ hq.le (Nat.lt_succ_iff.mp ((pow_lt_pow_iff_right₀ hq).mp hmn))
+
 @[simp] theorem quantum_mu {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).mu (q ^ n) = (q - 1) * q ^ n := by
   rw [mu_def, quantum_sigma hq n, pow_succ']; ring
+
 @[simp] theorem quantum_nu_one {q : ℝ} (hq : 1 < q) : (TimeScale.quantum q hq).nu 1 = 0 := by
   rw [nu_def, quantum_rho_one hq, sub_self]
+
 @[simp] theorem quantum_nu_succ {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).nu (q ^ (n + 1)) = (q - 1) * q ^ n := by
   rw [nu_def, quantum_rho_succ hq n, pow_succ']; ring
+
 private lemma quantum_isRS {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).IsRightScattered (q ^ n) :=
   ⟨pow_mem_quantum hq n,
     by rw [quantum_sigma hq n]; exact pow_lt_pow_right₀ hq (Nat.lt_succ_self n)⟩
+
 private lemma quantum_isLS {q : ℝ} (hq : 1 < q) (n : ℕ) :
     (TimeScale.quantum q hq).IsLeftScattered (q ^ (n + 1)) :=
   ⟨pow_mem_quantum hq _,
     by rw [quantum_rho_succ hq n]; exact pow_lt_pow_right₀ hq (Nat.lt_succ_self n)⟩
+
 @[simp] theorem quantum_rightScatteredSet {q : ℝ} (hq : 1 < q) :
     (TimeScale.quantum q hq).rightScatteredSet = TimeScale.quantum q hq := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases (mem_quantum_iff hq).mp ht with ⟨n, rfl⟩; exact quantum_isRS hq n
+
 @[simp] theorem quantum_leftScatteredSet {q : ℝ} (hq : 1 < q) :
     (TimeScale.quantum q hq).leftScatteredSet = (TimeScale.quantum q hq : Set ℝ) \ {1} := by
   ext t; simp only [mem_leftScatteredSet_iff, isLeftScattered_iff, Set.mem_sdiff,
@@ -1073,14 +1253,17 @@ private lemma quantum_isLS {q : ℝ} (hq : 1 < q) (n : ℕ) :
   · rcases (mem_quantum_iff hq).mp ht with ⟨_ | k, rfl⟩
     · exact absurd (pow_zero q) hne
     · exact quantum_isLS hq k
+
 @[simp] theorem quantum_kappaTop {q : ℝ} (hq : 1 < q) :
     (TimeScale.quantum q hq).kappaTop = TimeScale.quantum q hq := by
   ext t; refine ⟨fun ht ↦ ht.1, fun ht ↦ ?_⟩
   rcases (mem_quantum_iff hq).mp ht with ⟨n, rfl⟩; exact (quantum_isRS hq n).mem_kappaTop
+
 @[simp] theorem quantum_kappaBot {q : ℝ} (hq : 1 < q) :
     (TimeScale.quantum q hq).kappaBot = (TimeScale.quantum q hq : Set ℝ) \ {1} := by
   refine kappaBot_eq_sdiff_singleton ⟨by rw [← pow_zero q]; exact pow_mem_quantum hq 0,
     fun t ⟨n, hn⟩ ↦ hn ▸ one_le_pow₀ hq.le⟩ (by simpa [pow_zero] using quantum_isRS hq 0)
+
 /-- Exact $q$-difference formula for `(TimeScale.quantum q hq).deltaDeriv`. -/
 theorem deltaDeriv_quantum_eq {q : ℝ} (hq : 1 < q) (f : ℝ → ℝ) (n : ℕ) :
     (TimeScale.quantum q hq).deltaDeriv f (q ^ n) =
@@ -1095,6 +1278,7 @@ theorem deltaDeriv_quantum_eq {q : ℝ} (hq : 1 < q) (f : ℝ → ℝ) (n : ℕ)
       exact ne_of_lt (pow_lt_pow_right₀ hq (Nat.lt_succ_self k)) hrho
   rw [deltaDeriv_of_isRightScattered_of_not_isLeftDense (quantum_isRS hq n) hnld,
     quantum_sigma hq n, quantum_mu hq n]
+
 /-- Exact backward $q$-difference formula for `(TimeScale.quantum q hq).nablaDeriv` at
 `q ^ (n + 1)`. -/
 theorem nablaDeriv_quantum_succ_eq {q : ℝ} (hq : 1 < q) (f : ℝ → ℝ) (n : ℕ) :

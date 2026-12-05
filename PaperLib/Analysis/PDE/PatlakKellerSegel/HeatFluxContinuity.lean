@@ -69,6 +69,7 @@ open Filter _root_.MeasureTheory Module _root_.PatlakKellerSegel Real Set Topolo
 open scoped Convolution ENNReal NNReal
 
 private abbrev E2 := EuclideanSpace ℝ (Fin 2)
+
 private abbrev μ2 : Measure (E2 × E2) := volume.prod volume
 
 /-! ### 1. Hardy–Littlewood–Sobolev $L^{4/3} \to L^4$ Flux Estimates -/

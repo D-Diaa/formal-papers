@@ -421,9 +421,11 @@ private lemma neg_I_sub_cayleyInv_inv {w : ℂ} (hu : w * star w = 1) (hw : w �
 private def cayleySubalgebra {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (_hV : PairwiseStronglyCommute V) : StarSubalgebra ℂ (H →L[ℂ] H) :=
   (StarAlgebra.adjoin ℂ (Set.range fun j : Fin m ↦ (V j).cayley)).topologicalClosure
+
 private instance isClosed_cayleySubalgebra {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : _root_.IsClosed (cayleySubalgebra hV : Set (H →L[ℂ] H)) :=
   StarSubalgebra.isClosed_topologicalClosure _
+
 private lemma isMulCommutative_cayleySubalgebra {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : IsMulCommutative (cayleySubalgebra hV) := by
   have hadj : IsMulCommutative (StarAlgebra.adjoin ℂ (Set.range fun j : Fin m ↦ (V j).cayley)) :=
@@ -431,9 +433,11 @@ private lemma isMulCommutative_cayleySubalgebra {m : ℕ} {V : Fin m → H →�
       (by rintro _ ⟨j, rfl⟩; exact (hV.isSelfAdjoint j).isStarNormal_cayley)
       (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _; exact hV.commute_cayley i j)
   exact StarSubalgebra.isMulCommutative_topologicalClosure _
+
 private def cayleyGen {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H} (hV : PairwiseStronglyCommute V)
     (j : Fin m) : cayleySubalgebra hV :=
   ⟨(V j).cayley, StarSubalgebra.le_topologicalClosure _ (StarAlgebra.subset_adjoin ℂ _ ⟨j, rfl⟩)⟩
+
 private lemma cayleyGen_mul_star {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) (j : Fin m) : cayleyGen hV j * star (cayleyGen hV j) = 1 :=
   Subtype.ext (Unitary.mul_star_self_of_mem (hV.isSelfAdjoint j).cayley_mem_unitary)
@@ -442,24 +446,29 @@ open scoped IsMulCommutative in
 private def cayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : Type _ :=
   have := isMulCommutative_cayleySubalgebra hV; characterSpace ℂ (cayleySubalgebra hV)
+
 open scoped IsMulCommutative in
 private instance instTopologicalSpaceCayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : TopologicalSpace (cayleyCharSpace hV) := by
   have := isMulCommutative_cayleySubalgebra hV
   exact inferInstanceAs (TopologicalSpace (characterSpace ℂ (cayleySubalgebra hV)))
+
 open scoped IsMulCommutative in
 private instance instCompactSpaceCayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : CompactSpace (cayleyCharSpace hV) := by
   have := isMulCommutative_cayleySubalgebra hV
   exact inferInstanceAs (CompactSpace (characterSpace ℂ (cayleySubalgebra hV)))
+
 open scoped IsMulCommutative in
 private instance instT2SpaceCayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : T2Space (cayleyCharSpace hV) := by
   have := isMulCommutative_cayleySubalgebra hV
   exact inferInstanceAs (T2Space (characterSpace ℂ (cayleySubalgebra hV)))
+
 private instance instMeasurableSpaceCayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : MeasurableSpace (cayleyCharSpace hV) :=
   borel (cayleyCharSpace hV)
+
 private instance instBorelSpaceCayleyCharSpace {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : BorelSpace (cayleyCharSpace hV) := ⟨rfl⟩
 
@@ -469,15 +478,18 @@ private def cayleyCharRep {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
   have := isMulCommutative_cayleySubalgebra hV
   (cayleySubalgebra hV).subtype.comp
     (gelfandStarTransform (cayleySubalgebra hV)).symm.toStarAlgHom
+
 open scoped IsMulCommutative in
 private def cayleyCharPVM {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : ProjValMeasure (cayleyCharSpace hV) H :=
   ProjValMeasure.ofRepresentation (cayleyCharRep hV)
+
 open scoped IsMulCommutative in
 private def cayleyCoordCont {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) (j : Fin m) : C(cayleyCharSpace hV, ℂ) :=
   have := isMulCommutative_cayleySubalgebra hV
   gelfandStarTransform (cayleySubalgebra hV) (cayleyGen hV j)
+
 open scoped IsMulCommutative in
 private lemma cayleyCharRep_coord {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) (j : Fin m) :
@@ -486,6 +498,7 @@ private lemma cayleyCharRep_coord {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
   change ((cayleySubalgebra hV).subtype ((gelfandStarTransform (cayleySubalgebra hV)).symm
     (gelfandStarTransform (cayleySubalgebra hV) (cayleyGen hV j)))) = (V j).cayley
   rw [StarAlgEquiv.symm_apply_apply]; rfl
+
 open scoped IsMulCommutative in
 private lemma cayleyCoordCont_mul_star {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) (j : Fin m) (χ : cayleyCharSpace hV) :
@@ -520,6 +533,7 @@ private lemma cayleyCharPVM_proj_eq_one_zero {m : ℕ} {V : Fin m → H →ₗ.[
 private def cayleyTupleMap {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) (χ : cayleyCharSpace hV) : Fin m → ℝ :=
   fun j ↦ cayleyInv (cayleyCoordCont hV j χ)
+
 private lemma measurable_cayleyTupleMap {m : ℕ} {V : Fin m → H →ₗ.[ℂ] H}
     (hV : PairwiseStronglyCommute V) : Measurable (cayleyTupleMap hV) :=
   measurable_pi_iff.mpr fun j ↦

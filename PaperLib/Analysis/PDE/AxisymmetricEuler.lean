@@ -92,15 +92,21 @@ def cylBasisPhi (x : Vec3) : Vec3 :=
 def cylBasisZ : Vec3 := WithLp.toLp 2 ![0, 0, 1]
 
 @[simp, grind =] theorem cylBasisRho_zero (x : Vec3) : cylBasisRho x 0 = x 0 / cylRadius x := rfl
+
 @[simp, grind =] theorem cylBasisRho_one (x : Vec3) : cylBasisRho x 1 = x 1 / cylRadius x := rfl
+
 @[simp, grind =] theorem cylBasisRho_two (x : Vec3) : cylBasisRho x 2 = 0 := rfl
 
 @[simp, grind =] theorem cylBasisPhi_zero (x : Vec3) : cylBasisPhi x 0 = -x 1 / cylRadius x := rfl
+
 @[simp, grind =] theorem cylBasisPhi_one (x : Vec3) : cylBasisPhi x 1 = x 0 / cylRadius x := rfl
+
 @[simp, grind =] theorem cylBasisPhi_two (x : Vec3) : cylBasisPhi x 2 = 0 := rfl
 
 @[simp, grind =] theorem cylBasisZ_zero : cylBasisZ 0 = 0 := rfl
+
 @[simp, grind =] theorem cylBasisZ_one : cylBasisZ 1 = 0 := rfl
+
 @[simp, grind =] theorem cylBasisZ_two : cylBasisZ 2 = 1 := rfl
 
 private lemma inner_vec3_eq (u v : Vec3) : ⟪u, v⟫ = u 0 * v 0 + u 1 * v 1 + u 2 * v 2 := by

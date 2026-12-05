@@ -56,6 +56,7 @@ private theorem isCompactOperator_proj_sandwich {H : Type*} [NormedAddCommGroup 
     IsCompactOperator ⇑((Q.codRestrict (LinearMap.range (Q : H →ₗ[ℂ] H)) (fun x ↦ ⟨x, rfl⟩)).comp
       (K.comp U.subtypeL)) :=
   ((hK.comp_clm U.subtypeL).clm_comp Q).codRestrict _ (IsIdempotentElem.isClosed_range hQ)
+
 private lemma isStarProjection_half_add {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {T : H →L[ℂ] H} (hsa : IsSelfAdjoint T) (hsq : T * T = 1) :
     IsStarProjection ((2 : ℂ)⁻¹ • (T + 1)) := by
@@ -90,10 +91,12 @@ private def orthoRangeEquiv {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ 
       refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
       · change P (R ((x : H) + (y : H))) = (x : H); rw [hsum, map_add, hPx, hPy, add_zero]
       · change Q (R ((x : H) + (y : H))) = (y : H); rw [hsum, map_add, hQx, hQy, zero_add])
+
 private lemma coe_orthoRangeEquiv_fst {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     {R P Q : H →L[ℂ] H} (hR : R = P + Q) (hP : IsIdempotentElem P) (hQ : IsIdempotentElem Q)
     (hPQ : P * Q = 0) (hQP : Q * P = 0) (z : LinearMap.range (R : H →ₗ[ℂ] H)) :
     ((orthoRangeEquiv hR hP hQ hPQ hQP z).1 : H) = P z := (rfl)
+
 private lemma coe_orthoRangeEquiv_snd {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
     {R P Q : H →L[ℂ] H} (hR : R = P + Q) (hP : IsIdempotentElem P) (hQ : IsIdempotentElem Q)
     (hPQ : P * Q = 0) (hQP : Q * P = 0) (z : LinearMap.range (R : H →ₗ[ℂ] H)) :
@@ -110,6 +113,7 @@ private def rangeEquivOfMutualInverse {H H' : Type*} [NormedAddCommGroup H] [Nor
     ((W.comp (LinearMap.range (P : H →ₗ[ℂ] H)).subtypeL).codRestrict _ hWP)
     ((W'.comp (LinearMap.range (Q : H' →ₗ[ℂ] H')).subtypeL).codRestrict _ hW'Q)
     (fun x ↦ Subtype.ext (hleft x)) (fun y ↦ Subtype.ext (hright y))
+
 @[local simp] private lemma coe_rangeEquivOfMutualInverse_apply {H H' : Type*}
     [NormedAddCommGroup H] [NormedSpace ℂ H] [NormedAddCommGroup H'] [NormedSpace ℂ H']
     {P : H →L[ℂ] H} {Q : H' →L[ℂ] H'}
@@ -134,6 +138,7 @@ private def rangeEquivOfIntertwining {H : Type*} [NormedAddCommGroup H] [NormedS
     (fun y ↦ by
       have hy := IsIdempotentElem.apply_coe_range hQ y
       simpa only [mul_apply_eq_comp, hy] using DFunLike.congr_fun hright (y : H))
+
 private lemma coe_rangeEquivOfIntertwining_apply {H : Type*} [NormedAddCommGroup H]
   [NormedSpace ℂ H] {P Q W W' : H →L[ℂ] H} (hP : IsIdempotentElem P) (hQ : IsIdempotentElem Q) (hW :
   Q * W = W * P) (hW' : P * W' = W' * Q) (hleft : W' * W * P = P) (hright : W * W' * Q = Q) (x :
@@ -178,15 +183,19 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Positive grading eigenprojection $\Gamma_+ = \frac{1}{2}(1 + \gamma)$ on $H$. -/
 def posGradingProj (M : EvenFredholmModule A H) : H →L[ℂ] H := (2 : ℂ)⁻¹ • (1 + M.grading)
+
 theorem posGradingProj_def (M : EvenFredholmModule A H) :
     M.posGradingProj = (2 : ℂ)⁻¹ • (1 + M.grading) := (rfl)
+
 @[simp, grind =] theorem posGradingProj_apply (M : EvenFredholmModule A H) (x : H) :
     M.posGradingProj x = (2 : ℂ)⁻¹ • (x + M.grading x) := by simp [posGradingProj_def]
 
 /-- Negative grading eigenprojection $\Gamma_- = \frac{1}{2}(1 - \gamma)$ on $H$. -/
 def negGradingProj (M : EvenFredholmModule A H) : H →L[ℂ] H := (2 : ℂ)⁻¹ • (1 - M.grading)
+
 theorem negGradingProj_def (M : EvenFredholmModule A H) :
     M.negGradingProj = (2 : ℂ)⁻¹ • (1 - M.grading) := (rfl)
+
 @[simp, grind =] theorem negGradingProj_apply (M : EvenFredholmModule A H) (x : H) :
     M.negGradingProj x = (2 : ℂ)⁻¹ • (x - M.grading x) := by simp [negGradingProj_def]
 
@@ -201,9 +210,11 @@ theorem isStarProjection_negGradingProj (M : EvenFredholmModule A H) :
     IsStarProjection M.negGradingProj := by
   rw [negGradingProj_def, sub_eq_neg_add]; exact isStarProjection_half_add
     M.isSelfAdjoint_grading.neg (by rw [neg_mul_neg, M.grading_mul_grading])
+
 /-- `M.posGradingProj` commutes with the representation `M.rep a`. -/
 theorem commute_posGradingProj_rep (M : EvenFredholmModule A H) (a : A) : Commute M.posGradingProj
   (M.rep a) := ((Commute.one_left (M.rep a)).add_left (M.commute_grading_rep a)).smul_left _
+
 /-- `M.negGradingProj` commutes with the representation `M.rep a`. -/
 theorem commute_negGradingProj_rep (M : EvenFredholmModule A H) (a : A) : Commute M.negGradingProj
   (M.rep a) := ((Commute.one_left (M.rep a)).sub_left (M.commute_grading_rep a)).smul_left _
@@ -219,24 +230,30 @@ theorem posGradingProj_mul_of_anticommute (M : EvenFredholmModule A H) {T : H �
     M.grading * T = -(T * M.grading)) : M.posGradingProj * T = T * M.negGradingProj := by
   simp only [negGradingProj_def, posGradingProj_def, smul_mul_assoc, mul_smul_comm, add_mul,
     mul_sub, one_mul, mul_one, hT, ← sub_eq_add_neg]
+
 /-- `M.operator` intertwines `M.posGradingProj` and `M.negGradingProj`. -/
 theorem negGradingProj_mul_operator (M : EvenFredholmModule A H) : M.negGradingProj * M.operator =
   M.operator * M.posGradingProj := M.negGradingProj_mul_of_anticommute M.grading_mul_operator
+
 /-- `M.operator` intertwines `M.negGradingProj` and `M.posGradingProj`. -/
 theorem posGradingProj_mul_operator (M : EvenFredholmModule A H) : M.posGradingProj * M.operator =
   M.operator * M.negGradingProj := M.posGradingProj_mul_of_anticommute M.grading_mul_operator
 
 /-- Positive graded projection $P_+ = \pi(p) \Gamma_+$ on $H$ for $p \in A$. -/
 def repPosProj (M : EvenFredholmModule A H) (p : A) : H →L[ℂ] H := M.rep p * M.posGradingProj
+
 theorem repPosProj_def (M : EvenFredholmModule A H) (p : A) :
     M.repPosProj p = M.rep p * M.posGradingProj := (rfl)
+
 @[simp, grind =] theorem repPosProj_apply (M : EvenFredholmModule A H) (p : A) (x : H) :
     M.repPosProj p x = M.rep p (M.posGradingProj x) := (rfl)
 
 /-- Negative graded projection $P_- = \pi(p) \Gamma_-$ on $H$ for $p \in A$. -/
 def repNegProj (M : EvenFredholmModule A H) (p : A) : H →L[ℂ] H := M.rep p * M.negGradingProj
+
 theorem repNegProj_def (M : EvenFredholmModule A H) (p : A) :
     M.repNegProj p = M.rep p * M.negGradingProj := (rfl)
+
 @[simp, grind =] theorem repNegProj_apply (M : EvenFredholmModule A H) (p : A) (x : H) :
     M.repNegProj p x = M.rep p (M.negGradingProj x) := (rfl)
 
@@ -252,9 +269,11 @@ abbrev negSubspace (M : EvenFredholmModule A H) (p : A) : Submodule ℂ H :=
 def chiralPlus (M : EvenFredholmModule A H) (p : A) : M.posSubspace p →L[ℂ] M.negSubspace p :=
   ((M.repNegProj p).codRestrict (M.negSubspace p) (fun x ↦ ⟨x, rfl⟩)).comp (M.operator.comp
   (M.posSubspace p).subtypeL)
+
 theorem chiralPlus_def (M : EvenFredholmModule A H) (p : A) : M.chiralPlus p = ((M.repNegProj
   p).codRestrict (M.negSubspace p) (fun x ↦ ⟨x, rfl⟩)).comp (M.operator.comp (M.posSubspace
   p).subtypeL) := (rfl)
+
 @[simp, grind =] theorem coe_chiralPlus_apply (M : EvenFredholmModule A H) (p : A) (x :
   M.posSubspace p) : (M.chiralPlus p x : H) = M.repNegProj p (M.operator x) := (rfl)
 
@@ -262,14 +281,17 @@ theorem chiralPlus_def (M : EvenFredholmModule A H) (p : A) : M.chiralPlus p = (
 def chiralMinus (M : EvenFredholmModule A H) (p : A) : M.negSubspace p →L[ℂ] M.posSubspace p :=
   ((M.repPosProj p).codRestrict (M.posSubspace p) (fun x ↦ ⟨x, rfl⟩)).comp (M.operator.comp
   (M.negSubspace p).subtypeL)
+
 theorem chiralMinus_def (M : EvenFredholmModule A H) (p : A) : M.chiralMinus p = ((M.repPosProj
   p).codRestrict (M.posSubspace p) (fun x ↦ ⟨x, rfl⟩)).comp (M.operator.comp (M.negSubspace
   p).subtypeL) := (rfl)
+
 @[simp, grind =] theorem coe_chiralMinus_apply (M : EvenFredholmModule A H) (p : A) (x :
   M.negSubspace p) : (M.chiralMinus p x : H) = M.repPosProj p (M.operator x) := (rfl)
 
 /-- Even chiral index pairing $\mathrm{ind}(D_p^+(\pi, F, \gamma)) \in \mathbb{Z}$. -/
 def evenIndexPairing (M : EvenFredholmModule A H) (p : A) : ℤ := index (M.chiralPlus p)
+
 theorem evenIndexPairing_def (M : EvenFredholmModule A H) (p : A) :
     M.evenIndexPairing p = index (M.chiralPlus p) := (rfl)
 
@@ -309,6 +331,7 @@ theorem adjoint_chiralPlus (M : EvenFredholmModule A H) {p : A} (hp : IsStarProj
     IsIdempotentElem.apply_coe_range (M.isStarProjection_repPosProj hp).isIdempotentElem x,
     IsIdempotentElem.apply_coe_range (M.isStarProjection_repNegProj hp).isIdempotentElem y,
     ← adjoint_inner_right M.operator, M.isSelfAdjoint_operator.adjoint_eq]
+
 private lemma isCompactOperator_chiral_comp_sub_one (M : EvenFredholmModule A H) {p : A} (hp :
     IsStarProjection p) {G₁ G₂ : H →L[ℂ] H} (hG₁ : G₁ * G₁ = G₁) (hc₁ : G₁ * M.rep p = M.rep p * G₁)
     (hFG : G₂ * M.operator = M.operator * G₁) (hP₁ : IsIdempotentElem (M.rep p * G₁))

@@ -93,18 +93,25 @@ namespace MetricTriple
 instance instCoeSort : CoeSort MetricTriple.{u} (Type u) := ⟨MetricTriple.carrier⟩
 
 instance instMetricSpace (τ : MetricTriple.{u}) : MetricSpace τ := τ.metricSpace
+
 instance instCompleteSpace (τ : MetricTriple.{u}) : CompleteSpace τ := τ.completeSpace
+
 instance instSeparableSpace (τ : MetricTriple.{u}) : TopologicalSpace.SeparableSpace τ :=
   τ.separableSpace
+
 instance instMeasurableSpace (τ : MetricTriple.{u}) : MeasurableSpace τ :=
   τ.measurableSpace
+
 instance instBorelSpace (τ : MetricTriple.{u}) : BorelSpace τ := τ.borelSpace
+
 instance instIsProbabilityMeasure (τ : MetricTriple.{u}) :
     IsProbabilityMeasure τ.measure :=
   τ.isProbabilityMeasure
+
 instance instNullSingletonClass (τ : MetricTriple.{u}) :
     NullSingletonClass τ.measure :=
   τ.nullSingletonClass
+
 instance instIsOpenPosMeasure (τ : MetricTriple.{u}) :
     Measure.IsOpenPosMeasure τ.measure :=
   τ.isOpenPosMeasure

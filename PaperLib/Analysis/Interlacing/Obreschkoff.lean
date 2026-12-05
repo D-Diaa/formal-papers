@@ -74,11 +74,14 @@ private lemma not_common_root_of_isCoprime {f g : ℝ[X]} (hcop : IsCoprime f g)
 
 private lemma neg_one_pow_mul_self (k : ℕ) : (-1 : ℝ) ^ k * (-1 : ℝ) ^ k = 1 := by
   rw [← pow_add, ← two_mul, pow_mul]; norm_num
+
 private lemma neg_one_pow_mul_succ (k : ℕ) : (-1 : ℝ) ^ k * (-1 : ℝ) ^ (k + 1) = -1 := by
   rw [pow_succ, ← mul_assoc, neg_one_pow_mul_self, one_mul]
+
 private lemma leadingCoeff_pos_of_monic_mul {d p q : ℝ[X]} (hd : d.Monic)
     (heq : p = d * q) (hp : 0 < p.leadingCoeff) : 0 < q.leadingCoeff := by
   rwa [heq, leadingCoeff_mul, hd.leadingCoeff, one_mul] at hp
+
 /-- Factoring out the monic greatest common divisor `d = normalize (EuclideanDomain.gcd f g)` of
 two positive-leading real-rooted polynomials yields coprime positive-leading real-rooted
 quotients `f₀, g₀` with `f = d * f₀` and `g = d * g₀`. -/
@@ -108,12 +111,15 @@ theorem exists_isCoprime_factor_of_isPosLeadRealRooted {f g : ℝ[X]}
             (normUnit raw : ℝ[X]) := by ring
       rw [h1, ← hf₀_eq, ← hg₀_eq, ← EuclideanDomain.gcd_eq_gcd_ab f g, mul_one]; rfl⟩,
     hf₀_eq, hg₀_eq⟩
+
 private lemma prod_fin_ite_neg_one {L k : ℕ} (hk : k ≤ L) :
     (∏ i : Fin L, if i.val < k then (-1 : ℝ) else 1) = (-1 : ℝ) ^ k := by
   rw [Finset.prod_ite, Finset.prod_const_one, mul_one, Finset.prod_const, card_fin_filter_lt hk]
+
 private lemma list_prod_map_eq_fin_prod {α : Type*} [CommMonoid α] (l : List ℝ)
     (φ : ℝ → α) : (l.map φ).prod = ∏ i : Fin l.length, φ l[i.val] := by
   rw [← List.prod_ofFn]; congr 1; exact List.ext_getElem (by simp) fun _ _ _ ↦ by simp
+
 private lemma sign_mul_eval_nonneg_of_split {f : ℝ[X]} (hf : f.IsPosLeadRealRooted)
     {x : ℝ} {k : ℕ} (hk : k ≤ f.sortedRootsDesc.length)
     (hgt : ∀ (i : ℕ) (hi : i < f.sortedRootsDesc.length), i < k → x ≤ f.sortedRootsDesc[i])
@@ -130,6 +136,7 @@ private lemma sign_mul_eval_nonneg_of_split {f : ℝ[X]} (hf : f.IsPosLeadRealRo
   split_ifs with hi
   · linarith [hgt i.val i.isLt hi]
   · linarith [hlt i.val i.isLt (Nat.le_of_not_lt hi)]
+
 /-- If `f ≪ g` for positive-leading real-rooted `f, g`, then `(-1)^k * f(b_k) ≥ 0` at every
 descending root `b_k` of `g`. -/
 theorem eval_sortedRootsDesc_sign_nonneg_of_brandenInterlaces {f g : ℝ[X]}
@@ -141,6 +148,7 @@ theorem eval_sortedRootsDesc_sign_nonneg_of_brandenInterlaces {f g : ℝ[X]}
     (fun i hi hik ↦
       (sortedRootsDesc_antitone (by omega) hk (by omega)).trans (hint.2.2 i hi (by omega)))
     (fun i hi hki ↦ (hint.2.1 i hi (by omega)).trans (sortedRootsDesc_antitone hk (by omega) hki))
+
 /-- If `f ≪ g` for coprime positive-leading real-rooted `f, g`, then `(-1)^k * f(b_k) > 0` at
 every descending root `b_k` of `g`. -/
 theorem eval_sortedRootsDesc_sign_pos_of_brandenInterlaces_of_isCoprime {f g : ℝ[X]}
@@ -151,6 +159,7 @@ theorem eval_sortedRootsDesc_sign_pos_of_brandenInterlaces_of_isCoprime {f g : �
     not_common_root_of_isCoprime hcop g.sortedRootsDesc[k]
       ((mul_eq_zero.mp heq.symm).resolve_left (pow_ne_zero k (by norm_num)))
       ((mem_roots hg.ne_zero).mp (mem_sortedRootsDesc.mp (List.getElem_mem hk)))
+
 /-- If `f ≪ g` for coprime positive-leading real-rooted `f, g`, then `(-1)^(k+1) * g(a_k) > 0`
 at every descending root `a_k` of `f`. -/
 theorem eval_sortedRootsDesc_right_sign_pos_of_brandenInterlaces_of_isCoprime {f g : ℝ[X]}
@@ -167,6 +176,7 @@ theorem eval_sortedRootsDesc_right_sign_pos_of_brandenInterlaces_of_isCoprime {f
   exact lt_of_le_of_ne hnn fun heq ↦ not_common_root_of_isCoprime hcop f.sortedRootsDesc[k]
     ((mem_roots hf.ne_zero).mp (mem_sortedRootsDesc.mp (List.getElem_mem hk)))
     ((mul_eq_zero.mp heq.symm).resolve_left (pow_ne_zero (k + 1) (by norm_num)))
+
 private lemma eq_X_sub_C_mul_prod_erase {g : ℝ[X]} (hg : g.Splits)
     (i : Fin g.sortedRootsDesc.length) :
     g = (X - C g.sortedRootsDesc[i.val]) *
@@ -177,6 +187,7 @@ private lemma eq_X_sub_C_mul_prod_erase {g : ℝ[X]} (hg : g.Splits)
     simp only [Multiset.map_coe, Multiset.prod_coe, list_prod_map_eq_fin_prod]
   conv_lhs => rw [hprod, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
   ring
+
 private lemma eval_derivative_sortedRootsDesc {g : ℝ[X]} (hg : g.Splits)
     (i : Fin g.sortedRootsDesc.length) :
     g.derivative.eval g.sortedRootsDesc[i.val] =
@@ -185,6 +196,7 @@ private lemma eval_derivative_sortedRootsDesc {g : ℝ[X]} (hg : g.Splits)
   have hd := congrArg derivative (eq_X_sub_C_mul_prod_erase hg i)
   simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul] at hd
   simp [hd, eval_prod]
+
 /-- At the `k`-th descending simple root `b_k` of a positive-leading real-rooted polynomial `g`,
 the derivative satisfies `(-1)^k * g'(b_k) > 0`. -/
 theorem eval_derivative_sortedRootsDesc_sign_pos {g : ℝ[X]} (hg : g.IsPosLeadRealRooted)
@@ -211,6 +223,7 @@ theorem eval_derivative_sortedRootsDesc_sign_pos {g : ℝ[X]} (hg : g.IsPosLeadR
   split_ifs with hlt
   · linarith [sortedRootsDesc_strictAnti_of_nodup hnd j.isLt hk hlt]
   · linarith [sortedRootsDesc_strictAnti_of_nodup hnd hk j.isLt (by omega)]
+
 private lemma le_roots_of_strictAnti_roots {f : ℝ[X]} (hf0 : f ≠ 0) {rs : List ℝ}
     (hanti : rs.Pairwise (· > ·)) (hroots : ∀ r ∈ rs, f.eval r = 0) :
     (rs : Multiset ℝ) ≤ f.roots := by
@@ -221,6 +234,7 @@ private lemma le_roots_of_strictAnti_roots {f : ℝ[X]} (hf0 : f ≠ 0) {rs : Li
       rw [Multiset.coe_count, List.Nodup.count hnd, ite_eq_left_iff.mpr fun h ↦ (h hr).elim]
     have := Multiset.one_le_count_iff_mem.mpr ((mem_roots hf0).mpr (hroots r hr)); omega
   · rw [Multiset.coe_count, List.count_eq_zero.mpr hr]; exact Nat.zero_le _
+
 private lemma eq_of_list_strictAnti_roots {f : ℝ[X]} (hf0 : f ≠ 0) {rs : List ℝ}
     (hanti : rs.Pairwise (· > ·)) (hroots : ∀ r ∈ rs, f.eval r = 0)
     (hlen : rs.length = f.natDegree) : f.Splits ∧ f.sortedRootsDesc = rs := by
@@ -233,6 +247,7 @@ private lemma eq_of_list_strictAnti_roots {f : ℝ[X]} (hf0 : f ≠ 0) {rs : Lis
   exact ⟨splits_iff_card_roots.mpr hcard,
     hperm.eq_of_pairwise (fun _ _ _ _ h1 h2 ↦ le_antisymm h2 h1)
       (pairwise_ge_sortedRootsDesc f) (hanti.imp fun h ↦ le_of_lt h)⟩
+
 private lemma exists_root_Ioo_of_mul_neg {f : ℝ[X]} {u v : ℝ} (huv : u < v)
     (hneg : f.eval u * f.eval v < 0) : ∃ r, u < r ∧ r < v ∧ f.eval r = 0 := by
   rcases lt_or_gt_of_ne (left_ne_zero_of_mul hneg.ne) with hu | hu
@@ -240,6 +255,7 @@ private lemma exists_root_Ioo_of_mul_neg {f : ℝ[X]} {u v : ℝ} (huv : u < v)
       ⟨r, ⟨hr1, hr2⟩, hfr⟩; exact ⟨r, hr1, hr2, hfr⟩
   · rcases intermediate_value_Ioo' huv.le f.continuous.continuousOn ⟨by nlinarith, hu⟩ with
       ⟨r, ⟨hr1, hr2⟩, hfr⟩; exact ⟨r, hr1, hr2, hfr⟩
+
 private lemma exists_eval_pos_of_gt {f : ℝ[X]} (hlead : 0 < f.leadingCoeff) (B : ℝ) :
     ∃ x > B, 0 < f.eval x := by
   by_cases hdeg : f.natDegree = 0
@@ -250,6 +266,7 @@ private lemma exists_eval_pos_of_gt {f : ℝ[X]} (hlead : 0 < f.leadingCoeff) (B
         (Filter.eventually_gt_atTop (0 : ℝ))).and
       (Filter.eventually_gt_atTop B)).exists with ⟨x, hfx, hxB⟩
     exact ⟨x, hxB, hfx⟩
+
 private lemma exists_sign_mul_eval_pos_of_lt {f : ℝ[X]} (hlead : 0 < f.leadingCoeff) (B : ℝ) :
     ∃ x < B, 0 < (-1 : ℝ) ^ f.natDegree * f.eval x := by
   set p : ℝ[X] := C ((-1 : ℝ) ^ f.natDegree) * f.comp (-X)
@@ -259,6 +276,7 @@ private lemma exists_sign_mul_eval_pos_of_lt {f : ℝ[X]} (hlead : 0 < f.leading
     rwa [leadingCoeff_mul, leadingCoeff_C, hcomp, ← mul_assoc, neg_one_pow_mul_self, one_mul]
   rcases exists_eval_pos_of_gt hp_lead (-B) with ⟨t, ht, hpt⟩
   exact ⟨-t, by linarith, by simpa [p, eval_mul, eval_C, eval_comp, eval_neg, eval_X] using hpt⟩
+
 private lemma exists_strictAnti_mid_roots {f g : ℝ[X]} (hnd : g.roots.Nodup)
     (hsign : ∀ (k : ℕ) (hk : k < g.sortedRootsDesc.length),
       0 < (-1 : ℝ) ^ k * f.eval g.sortedRootsDesc[k]) :
@@ -280,6 +298,7 @@ private lemma exists_strictAnti_mid_roots {f g : ℝ[X]} (hnd : g.roots.Nodup)
   simp only [rs, List.length_ofFn] at hi hj; simp only [rs, List.getElem_ofFn]
   exact lt_trans (hlt j (by omega))
     (lt_of_le_of_lt (sortedRootsDesc_antitone (by omega) (by omega) (by omega)) (hgt i (by omega)))
+
 /-- Sign-alternation criterion for `f ≪ g`: if `g` is positive-leading real-rooted with simple
 roots `b_0 > ⋯ > b_{n-1}`, `f` has positive leading coefficient with
 `deg g ∈ {deg f, deg f + 1}`, and `(-1)^k * f(b_k) > 0` for all `k < n`, then `f` is
@@ -335,6 +354,7 @@ theorem brandenInterlaces_of_eval_sortedRootsDesc_sign {f g : ℝ[X]}
         simp only [hsort]
         exact (hrm_bd i (hsort ▸ hi) (by rw [hsort, hrm_len] at hi; omega)).2.le,
       fun i hi hi' ↦ by simp only [hsort]; exact (hrm_bd i (hsort ▸ hi) hi').1.le⟩)⟩
+
 /-- Dual sign-alternation criterion for `g ≪ f`: if `g` is positive-leading real-rooted with
 simple roots `b_0 > ⋯ > b_{n-1}`, `f` has positive leading coefficient with
 `deg f ∈ {deg g, deg g + 1}`, and `(-1)^(k+1) * f(b_k) > 0` for all `k < n`, then `f` is
@@ -381,6 +401,7 @@ theorem brandenInterlaces_right_of_eval_sortedRootsDesc_sign {f g : ℝ[X]}
       hint.2.2 i hi' (by rw [hg₁_sort, List.length_cons]; omega)
   · simpa only [hg₁_sort, List.getElem_cons_succ] using
       hint.2.1 (i + 1) hi' (by rw [hg₁_sort, List.length_cons]; omega)
+
 private lemma index_eq_card_filter_gt_of_nodup {g : ℝ[X]} (hnd : g.roots.Nodup) {k : ℕ}
     (hk : k < g.sortedRootsDesc.length) :
     k = (g.roots.filter fun x ↦ g.sortedRootsDesc[k] < x).card := by
@@ -392,6 +413,7 @@ private lemma index_eq_card_filter_gt_of_nodup {g : ℝ[X]} (hnd : g.roots.Nodup
         by_contra hge; push Not at hge; linarith [sortedRootsDesc_antitone hk j.isLt hge],
       fun hjk ↦ sortedRootsDesc_strictAnti_of_nodup hnd j.isLt hk hjk⟩,
     card_fin_filter_lt hk.le]
+
 /-- Weak sign-alternation criterion (`≥ 0`) for `f ≪ g`: allows `f` and `g` to share simple
 roots of `g` by factoring out the common linear factors first. -/
 theorem brandenInterlaces_of_eval_sortedRootsDesc_sign_nonneg {f g : ℝ[X]}
@@ -462,31 +484,39 @@ theorem brandenInterlaces_of_eval_sortedRootsDesc_sign_nonneg {f g : ℝ[X]}
 `Polynomial.wronskian`. -/
 noncomputable def interlacingWronskian {R : Type*} [CommRing R] (g f : R[X]) : R[X] :=
   g.derivative * f - g * f.derivative
+
 lemma interlacingWronskian_def {R : Type*} [CommRing R] (g f : R[X]) :
     interlacingWronskian g f = g.derivative * f - g * f.derivative := rfl
+
 /-- `Polynomial.interlacingWronskian` equals `Polynomial.wronskian` with swapped arguments. -/
 lemma interlacingWronskian_eq_wronskian_swap {R : Type*} [CommRing R] (f g : R[X]) :
     f.interlacingWronskian g = g.wronskian f := by
   simp only [interlacingWronskian, wronskian]; ring
+
 /-- `Polynomial.interlacingWronskian` is the negation of `Polynomial.wronskian`. -/
 lemma interlacingWronskian_eq_neg_wronskian {R : Type*} [CommRing R] (f g : R[X]) :
     f.interlacingWronskian g = -f.wronskian g := by
   simp only [interlacingWronskian, wronskian]; ring
+
 @[simp, grind =] lemma eval_interlacingWronskian {R : Type*} [CommRing R] (g f : R[X]) (x : R) :
     (interlacingWronskian g f).eval x =
       g.derivative.eval x * f.eval x - g.eval x * f.derivative.eval x := by
   simp [interlacingWronskian]
+
 @[simp] lemma interlacingWronskian_self {R : Type*} [CommRing R] (g : R[X]) :
     interlacingWronskian g g = 0 := by
   rw [interlacingWronskian, mul_comm, sub_self]
+
 /-- The interlacing Wronskian is additive in its second argument. -/
 lemma interlacingWronskian_add_right {R : Type*} [CommRing R] (g f₁ f₂ : R[X]) :
     interlacingWronskian g (f₁ + f₂) = interlacingWronskian g f₁ + interlacingWronskian g f₂ := by
   simp only [interlacingWronskian, derivative_add]; ring
+
 /-- The interlacing Wronskian is scalar-homogeneous in its second argument. -/
 lemma interlacingWronskian_C_mul_right {R : Type*} [CommRing R] (g f : R[X]) (c : R) :
     interlacingWronskian g (C c * f) = C c * interlacingWronskian g f := by
   simp only [interlacingWronskian, derivative_mul, derivative_C, zero_mul, zero_add]; ring
+
 /-- The interlacing Wronskian distributes over finite sums in its second argument. -/
 lemma interlacingWronskian_sum_right {R ι : Type*} [CommRing R] (g : R[X]) (s : Finset ι)
     (f : ι → R[X]) :
@@ -496,11 +526,13 @@ lemma interlacingWronskian_sum_right {R ι : Type*} [CommRing R] (g : R[X]) (s :
   | empty => simp [interlacingWronskian]
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, interlacingWronskian_add_right, ih]
+
 /-- Scaling both arguments by a common polynomial `d` scales the interlacing Wronskian by
 `d ^ 2`. -/
 lemma interlacingWronskian_mul_common {R : Type*} [CommRing R] (d g f : R[X]) :
     interlacingWronskian (d * g) (d * f) = d ^ 2 * interlacingWronskian g f := by
   simp only [interlacingWronskian, derivative_mul]; ring
+
 /-- Partial-fraction sum-of-squares identity for the interlacing Wronskian `W(g, f)` when `g` is
 positive-leading real-rooted with simple roots and `deg f ≤ deg g`. -/
 theorem interlacingWronskian_eq_sum_sq_of_nodup {f g : ℝ[X]} (hg : g.IsPosLeadRealRooted)
@@ -581,6 +613,7 @@ theorem interlacingWronskian_eq_sum_sq_of_nodup {f g : ℝ[X]} (hg : g.IsPosLead
   rw [interlacingWronskian_add_right, interlacingWronskian_C_mul_right, interlacingWronskian_self,
     mul_zero, zero_add, interlacingWronskian_sum_right]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [interlacingWronskian_C_mul_right, hq_wron i]
+
 /-- For coprime positive-leading real-rooted `f ≪ g` with `deg g > 0`, the interlacing Wronskian
 `W(g, f)(x)` is strictly positive for all `x ∈ ℝ`. -/
 theorem interlacingWronskian_eval_pos_of_brandenInterlaces_of_isCoprime {f g : ℝ[X]}
@@ -616,6 +649,7 @@ theorem interlacingWronskian_eval_pos_of_brandenInterlaces_of_isCoprime {f g : �
       simp only [coe_evalRingHom, eval_mul, eval_C, eval_pow, eval_prod, eval_sub, eval_X]
       exact mul_pos (hcp i₀) (sq_pos_of_ne_zero (mul_ne_zero hg.leadingCoeff_pos.ne'
         (Finset.prod_ne_zero_iff.mpr fun j hj ↦ sub_ne_zero.mpr (hi₀ j hj))))⟩
+
 /-- For any positive-leading real-rooted `f ≪ g`, the interlacing Wronskian `W(g, f)(x)` is
 nonnegative for all `x ∈ ℝ`. -/
 theorem interlacingWronskian_eval_nonneg_of_brandenInterlaces {f g : ℝ[X]}
@@ -632,6 +666,7 @@ theorem interlacingWronskian_eval_nonneg_of_brandenInterlaces {f g : ℝ[X]}
     simp [interlacingWronskian]
   · exact (interlacingWronskian_eval_pos_of_brandenInterlaces_of_isCoprime
       hf₀ hg₀ hcop h₀ hdeg_pos x).le
+
 /-- Interlacing Wronskian nonnegativity criterion for `f ≪ g` when `g` has simple roots. -/
 theorem brandenInterlaces_of_interlacingWronskian_eval_nonneg {f g : ℝ[X]}
     (hg : g.IsPosLeadRealRooted) (hnd : g.roots.Nodup) (hlead : 0 < f.leadingCoeff)
@@ -666,6 +701,7 @@ private lemma eval_linearCombination_sign_pos {f g : ℝ[X]}
     simp only [eval_add, eval_mul, eval_C, hgb, mul_zero, add_zero]; ring]
   exact mul_pos hα
     (eval_sortedRootsDesc_sign_pos_of_brandenInterlaces_of_isCoprime hf hg hcop h hk)
+
 /-- Positive-cone interlacing: if `f ≪ g` for positive-leading real-rooted `f, g` and
 `α, β ≥ 0` with `α + β > 0`, then `α f + β g` is positive-leading real-rooted and
 `f ≪ α f + β g ≪ g`. -/
@@ -725,6 +761,7 @@ theorem brandenInterlaces_linearCombination_of_nonneg {f g : ℝ[X]}
       exact mul_pos hβ_pos (eval_sortedRootsDesc_right_sign_pos_of_brandenInterlaces_of_isCoprime
         hf₀ hg₀ hcop h₀ hk)
   exact ⟨hright.1, hleft.2, hright.2⟩
+
 /-- Forward direction of Obreschkoff's theorem: if `f ≪ g` for positive-leading real-rooted
 `f, g`, then every real linear combination `α f + β g` splits over `ℝ`. -/
 theorem splits_linearCombination_of_brandenInterlaces {f g : ℝ[X]}
@@ -763,6 +800,7 @@ theorem splits_linearCombination_of_brandenInterlaces {f g : ℝ[X]}
     have := Multiset.card_le_card (le_roots_of_strictAnti_roots hlin0 hanti hroots)
     rw [Multiset.coe_card] at this
     exact splits_iff_card_roots.mpr (le_antisymm (card_roots' hlin) (by omega))
+
 private lemma aeval_complex_ne_zero_of_splits_of_im_pos {p : ℝ[X]} (hp0 : p ≠ 0)
     (hp : p.Splits) {z : ℂ} (hz : 0 < z.im) : aeval z p ≠ 0 := by
   rw [hp.eq_prod_roots, map_mul, map_multiset_prod, aeval_C]
@@ -772,12 +810,15 @@ private lemma aeval_complex_ne_zero_of_splits_of_im_pos {p : ℝ[X]} (hp0 : p �
   rcases Multiset.mem_map.mp hq with ⟨_, _, rfl⟩
   simp only [map_sub, aeval_X, aeval_C] at hq0
   have := congrArg Complex.im hq0; simp at this; linarith
+
 private lemma aeval_complex_ofReal (p : ℝ[X]) (r : ℝ) :
     aeval (r : ℂ) p = ((Polynomial.eval r p : ℝ) : ℂ) := by
   induction p using Polynomial.induction_on' with
   | add _ _ hp hq => simp [hp, hq]
   | monomial _ _ => simp
+
 private lemma ofReal_mul_im (c : ℝ) (z : ℂ) : ((c : ℂ) * z).im = c * z.im := by simp
+
 private lemma tendsto_aeval_div_pow_atTop (p : ℝ[X]) (u : ℂ) :
     Filter.Tendsto (fun R : ℝ ↦ aeval ((R : ℂ) * u) p / (R : ℂ) ^ p.natDegree)
       Filter.atTop (nhds ((p.leadingCoeff : ℂ) * u ^ p.natDegree)) := by
@@ -810,6 +851,7 @@ private lemma tendsto_aeval_div_pow_atTop (p : ℝ[X]) (u : ℂ) :
             (tendsto_inv_atTop_zero.pow (p.natDegree - m))
       simpa [Finset.sum_range_succ] using (ih (by omega)).add (tendsto_const_nhds.mul hinv)
   simpa using (hsum p.natDegree le_rfl).add tendsto_const_nhds
+
 private lemma exists_upper_unit_pow_im {k : ℕ} (hk : 1 ≤ k) :
     (∃ u : ℂ, 0 < u.im ∧ (u ^ k).im = 1 ∧ ((u ^ k)⁻¹).im = -1) ∧
     (2 ≤ k → ∃ u : ℂ, 0 < u.im ∧ ((u ^ k)⁻¹).im = 1) := by
@@ -841,6 +883,7 @@ private lemma exists_upper_unit_pow_im {k : ℕ} (hk : 1 ≤ k) :
     rw [show (k : ℝ) * (3 * Real.pi / (2 * k)) = Real.pi / 2 + Real.pi by
         field_simp [hk_pos.ne']; ring, Real.sin_add_pi, Real.sin_pi_div_two] at h
     exact ⟨_, h.1, by linarith [h.2.2]⟩
+
 private lemma brandenInterlaces_of_im_div_neg {f g : ℝ[X]}
     (hf : f.IsPosLeadRealRooted) (hg : g.IsPosLeadRealRooted) (hcop : IsCoprime f g)
     (him : ∀ z : ℂ, 0 < z.im → (aeval z f / aeval z g).im < 0) : f.BrandenInterlaces g := by
@@ -944,6 +987,7 @@ private lemma brandenInterlaces_of_im_div_neg {f g : ℝ[X]}
     (div_ne_zero hfr_ne (hqr_eq ▸ hqr_ne)).symm) hd_pos
   rwa [show f.eval r / g.derivative.eval r * ((-1 : ℝ) ^ j * g.derivative.eval r) =
     (-1 : ℝ) ^ j * f.eval r by field_simp [hqr_eq ▸ hqr_ne]] at hmul
+
 /-- Converse direction of Obreschkoff's theorem: if every real linear combination `α f + β g` of
 positive-leading real-rooted polynomials `f, g` splits over `ℝ`, then `f ≪ g` or `g ≪ f`. -/
 theorem brandenInterlaces_or_of_splits_linearCombination {f g : ℝ[X]}
@@ -1013,6 +1057,7 @@ theorem brandenInterlaces_or_of_splits_linearCombination {f g : ℝ[X]}
     exact div_neg_of_neg_of_pos (neg_lt_zero.mpr hw_pos) (Complex.normSq_pos.mpr (div_ne_zero
       (aeval_complex_ne_zero_of_splits_of_im_pos hf₀.ne_zero hf₀.splits hz)
       (aeval_complex_ne_zero_of_splits_of_im_pos hg₀.ne_zero hg₀.splits hz)))
+
 /-- Obreschkoff's theorem (positive-leading form): for positive-leading real-rooted polynomials
 `f, g ∈ ℝ[X]`, every real linear combination `α f + β g` splits over `ℝ` iff `f ≪ g` or
 `g ≪ f`. -/
@@ -1023,6 +1068,7 @@ theorem splits_linearCombination_iff_brandenInterlaces_or {f g : ℝ[X]}
   ⟨brandenInterlaces_or_of_splits_linearCombination hf hg, fun h α β ↦
     h.elim (fun hfg ↦ splits_linearCombination_of_brandenInterlaces hf hg hfg α β) fun hgf ↦
       by rw [add_comm]; exact splits_linearCombination_of_brandenInterlaces hg hf hgf β α⟩
+
 /-- Obreschkoff's theorem (general nonzero split form): for nonzero real polynomials `f, g`
 that split over `ℝ`, every real linear combination `α f + β g` splits over `ℝ` if and only if
 `f.HasInterlacingRoots g` or `g.HasInterlacingRoots f`. -/

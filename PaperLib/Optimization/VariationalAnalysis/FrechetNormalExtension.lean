@@ -44,7 +44,9 @@ namespace VariationalAnalysis
 section ExactFrechetExtension
 
 private abbrev QPos := {q : ℚ // 0 < q}
+
 private abbrev ScaleTriple := QPos × QPos × QPos
+
 private abbrev FrechetParam := List ScaleTriple × QPos × QPos × QPos × QPos
 
 private structure FrechetWit (Z : Type*) [NormedAddCommGroup Z] (L : List ScaleTriple) where

@@ -46,13 +46,16 @@ def subspaceDistribMulAction {G H : Type*} [Group G] [AddCommGroup H] [Module �
   mul_smul g₁ g₂ x := Subtype.ext (mul_smul g₁ g₂ x.1)
   smul_zero g := Subtype.ext (smul_zero g)
   smul_add g x y := Subtype.ext (smul_add g x.1 y.1)
+
 theorem coe_subspaceDistribMulAction_smul {G H : Type*} [Group G] [AddCommGroup H] [Module ℝ H]
     [DistribMulAction G H] {U : Submodule ℝ H}
     (hinv : ∀ (g : G) (x : H), x ∈ U → g • x ∈ U) (g : G) (x : U) :
     ((subspaceDistribMulAction hinv).smul g x : H) = g • (x : H) := rfl
+
 private lemma norm_smul_eq_of_isIsometricSMul {G H : Type*} [Group G] [NormedAddCommGroup H]
     [DistribMulAction G H] [IsIsometricSMul G H] (g : G) (x : H) : ‖g • x‖ = ‖x‖ := by
   simpa only [dist_zero_right, smul_zero] using dist_smul g x (0 : H)
+
 private lemma inner_smul_smul_of_isIsometricSMul {G H : Type*} [Group G] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [DistribMulAction G H] [IsIsometricSMul G H] (g : G) (x y : H) :
     ⟪g • x, g • y⟫ = ⟪x, y⟫ := by
@@ -88,45 +91,67 @@ variable {G H : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℝ H
   [DistribMulAction G H] (S : EquivariantGalerkinScheme G H)
 instance instFiniteDimensionalSubspace (n : ℕ) : FiniteDimensional ℝ (S.subspace n) :=
   S.finiteDimensional n
+
 instance instCompleteSpaceSubspace (n : ℕ) : CompleteSpace (S.subspace n) :=
   FiniteDimensional.completeSpace ℝ (S.subspace n)
+
 instance instHasOrthogonalProjectionSubspace (n : ℕ) : (S.subspace n).HasOrthogonalProjection :=
   Submodule.HasOrthogonalProjection.ofCompleteSpace (S.subspace n)
+
 instance instDistribMulActionSubspace (n : ℕ) : DistribMulAction G (S.subspace n) :=
   subspaceDistribMulAction (S.invariant n)
+
 @[simp, grind =] theorem coe_smul_subspace (n : ℕ) (g : G) (x : S.subspace n) :
     ((g • x : S.subspace n) : H) = g • (x : H) := rfl
+
 instance instSMulCommClassSubspace [SMulCommClass G ℝ H] (n : ℕ) :
     SMulCommClass G ℝ (S.subspace n) := ⟨fun g r x ↦ Subtype.ext (smul_comm g r x.1)⟩
+
 instance instIsIsometricSMulSubspace [IsIsometricSMul G H] (n : ℕ) :
     IsIsometricSMul G (S.subspace n) := ⟨fun g x y ↦ edist_smul_left g x.1 y.1⟩
+
 /-- The ambient orthogonal projection $P_n : H \to H$ onto `S.subspace n`. -/
 noncomputable def proj (n : ℕ) : H →L[ℝ] H := (S.subspace n).starProjection
+
 theorem proj_def (n : ℕ) : S.proj n = (S.subspace n).starProjection := rfl
+
 /-- The orthogonal projection $P_n : H \to \mathscr{H}_n$ into `S.subspace n`. -/
 noncomputable def projSub (n : ℕ) : H →L[ℝ] S.subspace n := (S.subspace n).orthogonalProjectionOnto
+
 theorem projSub_def (n : ℕ) : S.projSub n = (S.subspace n).orthogonalProjectionOnto := rfl
+
 @[simp, grind =] theorem coe_projSub_apply (n : ℕ) (x : H) : (S.projSub n x : H) = S.proj n x :=
   rfl
+
 theorem proj_apply_mem (n : ℕ) (x : H) : S.proj n x ∈ S.subspace n :=
   (S.subspace n).starProjection_apply_mem x
+
 theorem proj_eq_self_of_mem (n : ℕ) {x : H} (hx : x ∈ S.subspace n) : S.proj n x = x :=
   Submodule.starProjection_eq_self_iff.mpr hx
+
 @[simp] theorem proj_idem (n : ℕ) (x : H) : S.proj n (S.proj n x) = S.proj n x :=
   S.proj_eq_self_of_mem n (S.proj_apply_mem n x)
+
 theorem proj_comp_self (n : ℕ) : S.proj n ∘L S.proj n = S.proj n :=
   ContinuousLinearMap.ext fun x ↦ S.proj_idem n x
+
 theorem proj_norm_le_one (n : ℕ) : ‖S.proj n‖ ≤ 1 := (S.subspace n).starProjection_norm_le
+
 theorem norm_proj_apply_le (n : ℕ) (x : H) : ‖S.proj n x‖ ≤ ‖x‖ :=
   (S.subspace n).norm_starProjection_apply_le x
+
 theorem subspace_mono : Monotone S.subspace := monotone_nat_of_le_succ S.monotone
+
 theorem proj_comp_succ (n : ℕ) : S.proj n ∘L S.proj (n + 1) = S.proj n :=
   Submodule.starProjection_comp_starProjection_of_le (S.monotone n)
+
 theorem proj_succ_comp (n : ℕ) : S.proj (n + 1) ∘L S.proj n = S.proj n :=
   ContinuousLinearMap.ext fun x ↦
     S.proj_eq_self_of_mem (n + 1) (S.monotone n (S.proj_apply_mem n x))
+
 theorem tendsto_proj_apply (x : H) : Filter.Tendsto (fun n ↦ S.proj n x) Filter.atTop (𝓝 x) :=
   S.tendsto_proj x
+
 /-- Under an isometric $G$-action, each orthogonal projection `S.proj n` is $G$-equivariant. -/
 theorem proj_isEquivariant [IsIsometricSMul G H] (n : ℕ) : MulAction.IsEquivariant G (S.proj n) :=
   by
@@ -137,10 +162,12 @@ theorem proj_isEquivariant [IsIsometricSMul G H] (n : ℕ) : MulAction.IsEquivar
         = ⟪g • (x - S.proj n x), g • (g⁻¹ • w)⟫ := by rw [smul_sub, smul_inv_smul]
       _ = ⟪x - S.proj n x, g⁻¹ • w⟫ := inner_smul_smul_of_isIsometricSMul g _ _
       _ = 0 := Submodule.starProjection_inner_eq_zero x (g⁻¹ • w) (S.invariant n g⁻¹ w hw)
+
 /-- Under an isometric $G$-action, each subtype projection `S.projSub n` is $G$-equivariant. -/
 theorem projSub_isEquivariant [IsIsometricSMul G H] (n : ℕ) :
     MulAction.IsEquivariant G (S.projSub n) :=
   fun g x ↦ Subtype.ext (MulAction.isEquivariant_iff.mp (S.proj_isEquivariant n) g x)
+
 /-- The index-shifted Galerkin scheme $n \mapsto \mathscr{H}_{n+1}$. -/
 def shift : EquivariantGalerkinScheme G H where
   subspace n := S.subspace (n + 1)
@@ -148,13 +175,16 @@ def shift : EquivariantGalerkinScheme G H where
   invariant n := S.invariant (n + 1)
   monotone n := S.monotone (n + 1)
   tendsto_proj x := (S.tendsto_proj x).comp (Filter.tendsto_add_atTop_nat 1)
+
 @[simp, grind =] theorem shift_subspace (n : ℕ) : S.shift.subspace n = S.subspace (n + 1) := rfl
+
 private lemma norm_sub_starProjection_le_of_le {U W : Submodule ℝ H}
     [U.HasOrthogonalProjection] [W.HasOrthogonalProjection] (hUW : U ≤ W) (x : H) :
     ‖x - W.starProjection x‖ ≤ ‖x - U.starProjection x‖ := by
   rw [W.starProjection_minimal x]
   exact ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ ↦ norm_nonneg _⟩
     (⟨U.starProjection x, hUW (U.starProjection_apply_mem x)⟩ : W)
+
 /-- Join of two $G$-equivariant Galerkin schemes, with subspaces
 $n \mapsto S_1.\mathrm{subspace}(n) \sqcup S_2.\mathrm{subspace}(n)$. -/
 def sup (S₁ S₂ : EquivariantGalerkinScheme G H) : EquivariantGalerkinScheme G H where
@@ -174,10 +204,13 @@ def sup (S₁ S₂ : EquivariantGalerkinScheme G H) : EquivariantGalerkinScheme 
     have : (S₁.subspace n ⊔ S₂.subspace n).HasOrthogonalProjection :=
       Submodule.HasOrthogonalProjection.ofCompleteSpace _
     exact norm_sub_starProjection_le_of_le _root_.le_sup_left x
+
 @[simp, grind =] theorem sup_subspace (S₁ S₂ : EquivariantGalerkinScheme G H) (n : ℕ) :
     (S₁.sup S₂).subspace n = S₁.subspace n ⊔ S₂.subspace n := rfl
+
 theorem le_sup_left (S₁ S₂ : EquivariantGalerkinScheme G H) (n : ℕ) :
     S₁.subspace n ≤ (S₁.sup S₂).subspace n := _root_.le_sup_left
+
 theorem le_sup_right (S₁ S₂ : EquivariantGalerkinScheme G H) (n : ℕ) :
     S₂.subspace n ≤ (S₁.sup S₂).subspace n := _root_.le_sup_right
 end EquivariantGalerkinScheme
@@ -191,45 +224,60 @@ section SingleScheme
 variable (S : EquivariantGalerkinScheme G H)
 /-- The slice $\Omega_n := \Omega \cap \mathscr{H}_n$ as a subset of `S.subspace n`. -/
 def slice (n : ℕ) (Ω : Set H) : Set (S.subspace n) := (Subtype.val : S.subspace n → H) ⁻¹' Ω
+
 theorem slice_def (n : ℕ) (Ω : Set H) : S.slice n Ω = (Subtype.val : S.subspace n → H) ⁻¹' Ω := rfl
+
 @[simp, grind =] theorem mem_slice_iff (n : ℕ) {Ω : Set H} {x : S.subspace n} :
     x ∈ S.slice n Ω ↔ (x : H) ∈ Ω := Iff.rfl
+
 @[simp] theorem slice_empty (n : ℕ) : S.slice n (∅ : Set H) = ∅ := rfl
+
 theorem isOpen_slice (n : ℕ) {Ω : Set H} (hΩ : IsOpen Ω) : IsOpen (S.slice n Ω) :=
   hΩ.preimage continuous_subtype_val
+
 theorem isBounded_slice (n : ℕ) {Ω : Set H} (hΩ : Bornology.IsBounded Ω) :
     Bornology.IsBounded (S.slice n Ω) := by
   rw [Metric.isBounded_iff_subset_closedBall (0 : S.subspace n)]
   rcases (Metric.isBounded_iff_subset_closedBall (0 : H)).mp hΩ with ⟨R, hR⟩
   exact ⟨R, fun x hx ↦ hR hx⟩
+
 theorem isInvariantSet_slice (n : ℕ) {Ω : Set H} (hΩ : PaperLib.MulAction.IsInvariantSet G Ω) :
     PaperLib.MulAction.IsInvariantSet G (S.slice n Ω) := fun g _ hx ↦ hΩ g hx
+
 theorem closure_slice_subset (n : ℕ) (Ω : Set H) : closure (S.slice n Ω) ⊆ S.slice n (closure Ω) :=
   continuous_subtype_val.closure_preimage_subset Ω
+
 /-- The topological frontier of a slice of an open set $\Omega$ maps into $\partial \Omega$. -/
 theorem frontier_slice_subset (n : ℕ) {Ω : Set H} (hΩ : IsOpen Ω) {x : S.subspace n}
     (hx : x ∈ frontier (S.slice n Ω)) : (x : H) ∈ frontier Ω := by
   have hx_not : x ∉ S.slice n Ω := (S.isOpen_slice n hΩ).interior_eq ▸ hx.2
   exact ⟨S.closure_slice_subset n Ω hx.1, hΩ.interior_eq.symm ▸ hx_not⟩
+
 /-- The $n$-th Galerkin approximation map $x \mapsto x - P_n K(x)$ on `S.subspace n`. -/
 noncomputable def galerkinMap (n : ℕ) (K : H → H) (x : S.subspace n) : S.subspace n :=
   x - S.projSub n (K x)
+
 theorem galerkinMap_def (n : ℕ) (K : H → H) :
     S.galerkinMap n K = fun x : S.subspace n ↦ x - S.projSub n (K x) := rfl
+
 @[simp, grind =] theorem galerkinMap_apply (n : ℕ) (K : H → H) (x : S.subspace n) :
     S.galerkinMap n K x = x - S.projSub n (K x) := rfl
+
 theorem coe_galerkinMap_apply (n : ℕ) (K : H → H) (x : S.subspace n) :
     (S.galerkinMap n K x : H) = (x : H) - S.proj n (K x) := rfl
+
 theorem galerkinMap_isEquivariant [IsIsometricSMul G H] (n : ℕ) {K : H → H}
     (hK : MulAction.IsEquivariant G K) : MulAction.IsEquivariant G (S.galerkinMap n K) := by
   rw [MulAction.isEquivariant_iff]; intro g x; apply Subtype.ext
   simp only [coe_galerkinMap_apply, coe_smul_subspace, smul_sub]
   rw [MulAction.isEquivariant_iff.mp hK g x.1,
     MulAction.isEquivariant_iff.mp (S.proj_isEquivariant n) g (K x.1)]
+
 theorem galerkinMap_continuousOn (n : ℕ) {K : H → H} {Ω : Set H}
     (hK : ContinuousOn K (closure Ω)) : ContinuousOn (S.galerkinMap n K) (closure (S.slice n Ω)) :=
   continuousOn_id.sub ((S.projSub n).continuous.comp_continuousOn
     (hK.comp continuous_subtype_val.continuousOn fun _ hx ↦ S.closure_slice_subset n Ω hx))
+
 private lemma tendsto_proj_of_tendsto {m : ℕ → ℕ} {u : ℕ → H} {x₀ : H}
     (hm : Filter.Tendsto m Filter.atTop Filter.atTop) (hu : Filter.Tendsto u Filter.atTop (𝓝 x₀)) :
     Filter.Tendsto (fun k ↦ S.proj (m k) (u k)) Filter.atTop (𝓝 x₀) := by
@@ -275,6 +323,7 @@ private lemma eventually_ne_zero_convex_proj_param (S₁ S₂ : EquivariantGaler
       (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (ht_lim.prodMk_nhds hx_lim)
         (Filter.Eventually.of_forall fun k ↦ ⟨ht (ψ k), (hx (ψ k)).1⟩))
   exact hfree t₀ ht₀ x₀ hx₀_fr (sub_eq_zero.mpr (tendsto_nhds_unique hK_lim hKx₀))
+
 private lemma eventually_ne_zero_convex_proj (S₁ S₂ : EquivariantGalerkinScheme G H)
     {K : H → H} {Ω : Set H} (hK_cont : ContinuousOn K (closure Ω))
     (hK_comp : HasCompactImageClosure K (frontier Ω)) (hfree : ∀ x ∈ frontier Ω, x - K x ≠ 0) :
@@ -284,6 +333,7 @@ private lemma eventually_ne_zero_convex_proj (S₁ S₂ : EquivariantGalerkinSch
     (hK_cont.comp continuousOn_snd fun _ hp ↦ hp.2) ?_ (fun _ _ ↦ hfree)
   refine hK_comp.of_isClosed_subset isClosed_closure (closure_mono ?_)
   rintro _ ⟨⟨_, x⟩, ⟨_, hx⟩, rfl⟩; exact ⟨x, hx, rfl⟩
+
 /-- For sufficiently large $n$, `S.galerkinMap n K` has no zeros on `S.subspace n ∩ frontier Ω`. -/
 theorem eventually_galerkinMap_ne_zero_on_frontier (S : EquivariantGalerkinScheme G H)
     {K : H → H} {Ω : Set H} (hK_cont : ContinuousOn K (closure Ω))
@@ -292,6 +342,7 @@ theorem eventually_galerkinMap_ne_zero_on_frontier (S : EquivariantGalerkinSchem
   filter_upwards [eventually_ne_zero_convex_proj S S hK_cont hK_comp hfree] with n hn x hx h0
   have h1 := hn 1 ⟨zero_le_one, le_rfl⟩ x.1 hx
   simp only [one_smul, sub_self, zero_smul, sub_zero] at h1; exact h1 (congr_arg Subtype.val h0)
+
 /-- Eventual $G$-admissibility of the finite-dimensional Galerkin approximations
 $(x \mapsto x - P_n K(x),\, \Omega_n)$. -/
 theorem eventually_isAdmissibleGPair_galerkin [IsIsometricSMul G H]
@@ -318,10 +369,13 @@ variable (S S' : EquivariantGalerkinScheme G H) (hle : ∀ n, S.subspace n ≤ S
 def inclOfLe (n : ℕ) : S.subspace n →L[ℝ] S'.subspace n where
   toLinearMap := Submodule.inclusion (hle n)
   cont := continuous_subtype_val.subtype_mk _
+
 theorem inclOfLe_def (n : ℕ) :
     S.inclOfLe S' hle n = ⟨Submodule.inclusion (hle n), continuous_subtype_val.subtype_mk _⟩ := rfl
+
 @[simp, grind =] theorem coe_inclOfLe_apply (n : ℕ) (x : S.subspace n) :
     (S.inclOfLe S' hle n x : H) = (x : H) := rfl
+
 theorem inclOfLe_isEquivariant (n : ℕ) : MulAction.IsEquivariant G (S.inclOfLe S' hle n) :=
   fun _ _ ↦ rfl
 end TwoSchemes
@@ -329,16 +383,23 @@ section SingleStep
 variable (S : EquivariantGalerkinScheme G H)
 /-- Continuous linear inclusion $\mathscr{H}_n \hookrightarrow \mathscr{H}_{n+1}$. -/
 def inclSucc (n : ℕ) : S.subspace n →L[ℝ] S.subspace (n + 1) := S.inclOfLe S.shift S.monotone n
+
 theorem inclSucc_def (n : ℕ) : S.inclSucc n = S.inclOfLe S.shift S.monotone n := rfl
+
 @[simp, grind =] theorem coe_inclSucc_apply (n : ℕ) (x : S.subspace n) :
     (S.inclSucc n x : H) = (x : H) := rfl
+
 theorem inclSucc_isEquivariant (n : ℕ) : MulAction.IsEquivariant G (S.inclSucc n) :=
   S.inclOfLe_isEquivariant S.shift S.monotone n
+
 /-- The orthogonal step complement $\mathscr{H}_n^\perp \cap \mathscr{H}_{n+1} \le H$. -/
 noncomputable def complement (n : ℕ) : Submodule ℝ H := (S.subspace n)ᗮ ⊓ S.subspace (n + 1)
+
 theorem complement_def (n : ℕ) : S.complement n = (S.subspace n)ᗮ ⊓ S.subspace (n + 1) := rfl
+
 @[simp, grind =] theorem mem_complement_iff (n : ℕ) {w : H} :
     w ∈ S.complement n ↔ w ∈ (S.subspace n)ᗮ ∧ w ∈ S.subspace (n + 1) := Iff.rfl
+
 /-- Under an isometric $G$-action, `S.complement n` is $G$-invariant. -/
 theorem complement_invariant [IsIsometricSMul G H] (n : ℕ) (g : G) (w : H)
     (hw : w ∈ S.complement n) : g • w ∈ S.complement n := by
@@ -346,12 +407,16 @@ theorem complement_invariant [IsIsometricSMul G H] (n : ℕ) (g : G) (w : H)
   calc ⟪u, g • w⟫ = ⟪g • (g⁻¹ • u), g • w⟫ := by rw [smul_inv_smul]
     _ = ⟪g⁻¹ • u, w⟫ := inner_smul_smul_of_isIsometricSMul g _ _
     _ = 0 := (Submodule.mem_orthogonal _ _).mp hw.1 (g⁻¹ • u) (S.invariant n g⁻¹ u hu)
+
 instance instFiniteDimensionalComplement (n : ℕ) : FiniteDimensional ℝ (S.complement n) :=
   Submodule.finiteDimensional_of_le (inf_le_right : S.complement n ≤ S.subspace (n + 1))
+
 noncomputable instance instDistribMulActionComplement [IsIsometricSMul G H] (n : ℕ) :
     DistribMulAction G (S.complement n) := subspaceDistribMulAction (S.complement_invariant n)
+
 @[simp, grind =] theorem coe_smul_complement [IsIsometricSMul G H] (n : ℕ) (g : G)
     (w : S.complement n) : ((g • w : S.complement n) : H) = g • (w : H) := rfl
+
 /-- Orthogonal splitting equivalence
 $\mathscr{H}_{n+1} \simeq_L \mathscr{H}_n \times (\mathscr{H}_n^\perp \cap \mathscr{H}_{n+1})$. -/
 noncomputable def splitSuccEquiv (n : ℕ) :
@@ -378,13 +443,17 @@ noncomputable def splitSuccEquiv (n : ℕ) :
     ((continuous_subtype_val.sub ((S.proj n).continuous.comp continuous_subtype_val)).subtype_mk _)
   continuous_invFun := ((continuous_subtype_val.comp continuous_fst).add
     (continuous_subtype_val.comp continuous_snd)).subtype_mk _
+
 @[simp, grind =] theorem splitSuccEquiv_apply_fst (n : ℕ) (x : S.subspace (n + 1)) :
     (S.splitSuccEquiv n x).1 = S.projSub n x.1 := rfl
+
 @[simp, grind =] theorem coe_splitSuccEquiv_apply_snd (n : ℕ) (x : S.subspace (n + 1)) :
     ((S.splitSuccEquiv n x).2 : H) = (x : H) - S.proj n x.1 := rfl
+
 @[simp, grind =] theorem coe_splitSuccEquiv_symm_apply (n : ℕ)
     (p : S.subspace n × S.complement n) :
     ((S.splitSuccEquiv n).symm p : H) = (p.1 : H) + (p.2 : H) := rfl
+
 /-- Under an isometric $G$-action, `S.splitSuccEquiv n` is $G$-equivariant. -/
 theorem splitSuccEquiv_isEquivariant [IsIsometricSMul G H] (n : ℕ) :
     MulAction.IsEquivariant G (S.splitSuccEquiv n) := fun g x ↦
@@ -399,17 +468,22 @@ $\mathfrak{h}_n(t, x) = x - t P_{S, n} K(x) - (1 - t) P_{S', n} K(x)$. -/
 noncomputable def galerkinRefinement (n : ℕ) (K : H → H) (t : ℝ) (x : S'.subspace n) :
     S'.subspace n :=
   x - t • S.inclOfLe S' hle n (S.projSub n (K x)) - (1 - t) • S'.projSub n (K x)
+
 theorem galerkinRefinement_def (n : ℕ) (K : H → H) :
     S.galerkinRefinement S' hle n K = fun (t : ℝ) (x : S'.subspace n) ↦
       x - t • S.inclOfLe S' hle n (S.projSub n (K x)) - (1 - t) • S'.projSub n (K x) := rfl
+
 @[simp, grind =] theorem galerkinRefinement_apply (n : ℕ) (K : H → H) (t : ℝ) (x : S'.subspace n) :
     S.galerkinRefinement S' hle n K t x =
       x - t • S.inclOfLe S' hle n (S.projSub n (K x)) - (1 - t) • S'.projSub n (K x) := rfl
+
 theorem coe_galerkinRefinement_apply (n : ℕ) (K : H → H) (t : ℝ) (x : S'.subspace n) :
     (S.galerkinRefinement S' hle n K t x : H) =
       (x : H) - t • S.proj n (K x) - (1 - t) • S'.proj n (K x) := rfl
+
 @[simp] theorem galerkinRefinement_zero (n : ℕ) (K : H → H) :
     S.galerkinRefinement S' hle n K 0 = S'.galerkinMap n K := by ext x; simp
+
 theorem galerkinRefinement_one_apply (n : ℕ) (K : H → H) (x : S'.subspace n) :
     S.galerkinRefinement S' hle n K 1 x = x - S.inclOfLe S' hle n (S.projSub n (K x)) := by simp
 end TwoSchemeRefinement
@@ -419,21 +493,27 @@ variable (S : EquivariantGalerkinScheme G H)
 $\mathfrak{h}_n(t, x) = x - t P_n K(x) - (1 - t) P_{n+1} K(x)$. -/
 noncomputable def galerkinTransition (n : ℕ) (K : H → H) (t : ℝ) (x : S.subspace (n + 1)) :
     S.subspace (n + 1) := S.galerkinRefinement S.shift S.monotone n K t x
+
 theorem galerkinTransition_def (n : ℕ) (K : H → H) :
     S.galerkinTransition n K = fun (t : ℝ) (x : S.subspace (n + 1)) ↦
       x - t • S.inclSucc n (S.projSub n (K x)) - (1 - t) • S.projSub (n + 1) (K x) := rfl
+
 @[simp, grind =] theorem galerkinTransition_apply (n : ℕ) (K : H → H) (t : ℝ)
     (x : S.subspace (n + 1)) : S.galerkinTransition n K t x =
       x - t • S.inclSucc n (S.projSub n (K x)) - (1 - t) • S.projSub (n + 1) (K x) := rfl
+
 theorem coe_galerkinTransition_apply (n : ℕ) (K : H → H) (t : ℝ) (x : S.subspace (n + 1)) :
     (S.galerkinTransition n K t x : H) =
       (x : H) - t • S.proj n (K x) - (1 - t) • S.proj (n + 1) (K x) := rfl
+
 @[simp] theorem galerkinTransition_zero (n : ℕ) (K : H → H) :
     S.galerkinTransition n K 0 = S.galerkinMap (n + 1) K :=
   S.galerkinRefinement_zero S.shift S.monotone n K
+
 theorem galerkinTransition_one_apply (n : ℕ) (K : H → H) (x : S.subspace (n + 1)) :
     S.galerkinTransition n K 1 x = x - S.inclSucc n (S.projSub n (K x)) :=
   S.galerkinRefinement_one_apply S.shift S.monotone n K x
+
 /-- Under `S.splitSuccEquiv n`, `S.galerkinTransition n K 1` acts as the identity on
 `S.complement n` and as $u \mapsto u - P_n K(u + w)$ on `S.subspace n`. -/
 theorem splitSuccEquiv_galerkinTransition_one (n : ℕ) (K : H → H) (x : S.subspace (n + 1)) :
@@ -444,6 +524,7 @@ theorem splitSuccEquiv_galerkinTransition_one (n : ℕ) (K : H → H) (x : S.sub
   · rw [coe_splitSuccEquiv_apply_snd, coe_splitSuccEquiv_apply_snd, galerkinTransition_one_apply]
     simp only [AddSubgroupClass.coe_sub, coe_inclSucc_apply, coe_projSub_apply, map_sub, proj_idem]
     abel
+
 /-- Along $\mathscr{H}_n \times \{0\}$, `S.galerkinTransition n K 1` equals
 `(S.galerkinMap n K u, 0)` under `S.splitSuccEquiv n`. -/
 theorem splitSuccEquiv_galerkinTransition_one_inclSucc (n : ℕ) (K : H → H) (u : S.subspace n) :
@@ -452,13 +533,17 @@ theorem splitSuccEquiv_galerkinTransition_one_inclSucc (n : ℕ) (K : H → H) (
     rw [splitSuccEquiv_galerkinTransition_one]
     exact Prod.ext (Subtype.ext (by simp [S.proj_eq_self_of_mem n u.2]))
       (Subtype.ext (by simp [S.proj_eq_self_of_mem n u.2]))
+
 /-- The decoupled suspension map $x \mapsto x - P_n K(P_n x)$ on `S.subspace (n + 1)`. -/
 noncomputable def galerkinSuspended (n : ℕ) (K : H → H) (x : S.subspace (n + 1)) :
     S.subspace (n + 1) := x - S.inclSucc n (S.projSub n (K (S.proj n x)))
+
 theorem galerkinSuspended_def (n : ℕ) (K : H → H) : S.galerkinSuspended n K =
     fun x : S.subspace (n + 1) ↦ x - S.inclSucc n (S.projSub n (K (S.proj n x))) := rfl
+
 @[simp, grind =] theorem galerkinSuspended_apply (n : ℕ) (K : H → H) (x : S.subspace (n + 1)) :
     S.galerkinSuspended n K x = x - S.inclSucc n (S.projSub n (K (S.proj n x))) := rfl
+
 /-- Under `S.splitSuccEquiv n`, `S.galerkinSuspended n K` is `Prod.map (S.galerkinMap n K) id`. -/
 theorem splitSuccEquiv_galerkinSuspended (n : ℕ) (K : H → H) (p : S.subspace n × S.complement n) :
     S.splitSuccEquiv n (S.galerkinSuspended n K ((S.splitSuccEquiv n).symm p)) =
@@ -473,6 +558,7 @@ theorem splitSuccEquiv_galerkinSuspended (n : ℕ) (K : H → H) (p : S.subspace
       coe_projSub_apply, hproj, map_sub, proj_idem]
     change (p.1 : H) + (p.2 : H) - S.proj n (K p.1) - ((p.1 : H) - S.proj n (K p.1)) = (p.2 : H)
     abel
+
 /-- Zeros of `S.galerkinTransition n K 1` are precisely images under `S.inclSucc n` of zeros of
 `S.galerkinMap n K`. -/
 theorem galerkinTransition_one_eq_zero_iff (n : ℕ) (K : H → H) (x : S.subspace (n + 1)) :
@@ -520,6 +606,7 @@ theorem eventually_isAdmissibleGHomotopy_refinement [SMulCommClass G ℝ H] [IsI
   rw [MulAction.isEquivariant_iff.mp hK_eq g x.1,
     MulAction.isEquivariant_iff.mp (S.proj_isEquivariant n) g (K x.1),
     MulAction.isEquivariant_iff.mp (S'.proj_isEquivariant n) g (K x.1)]
+
 /-- Eventual admissibility of the Galerkin transition homotopy `S.galerkinTransition n K` on
 `S.slice (n + 1) Ω`. -/
 theorem eventually_isAdmissibleGHomotopy_galerkin [SMulCommClass G ℝ H] [IsIsometricSMul G H]
@@ -532,6 +619,7 @@ theorem eventually_isAdmissibleGHomotopy_galerkin [SMulCommClass G ℝ H] [IsIso
       IsAdmissibleGHomotopy G (S.galerkinTransition n K) (S.slice (n + 1) Ω) :=
   S.eventually_isAdmissibleGHomotopy_refinement S.shift S.monotone
     hΩ_open hΩ_bdd hΩ_inv hK_eq hK_cont hK_comp hfree
+
 /-- Eventual admissibility of $(t, x) \mapsto x - P_n K(t, x)$ for a one-parameter compact
 $G$-equivariant homotopy $K : \mathbb{R} \to H \to H$. -/
 theorem eventually_isAdmissibleGHomotopy_galerkin_param [IsIsometricSMul G H]
@@ -607,10 +695,12 @@ variable {G H R : Type*} [Group G] [NormedAddCommGroup H] [InnerProductSpace ℝ
 noncomputable def GalerkinDegreeFamily.degAt (S : EquivariantGalerkinScheme G H) (n : ℕ)
     (K : H → H) (Ω : Set H) : R :=
   D.deg (S.subspace n) (S.invariant n) (S.galerkinMap n K) (S.slice n Ω)
+
 theorem GalerkinDegreeFamily.degAt_def (S : EquivariantGalerkinScheme G H) (n : ℕ) (K : H → H)
     (Ω : Set H) :
     D.degAt S n K Ω = D.deg (S.subspace n) (S.invariant n) (S.galerkinMap n K) (S.slice n Ω) :=
   rfl
+
 private lemma degAt_eq_of_le {S S' : EquivariantGalerkinScheme G H}
     (hle : ∀ n, S.subspace n ≤ S'.subspace n) {K : H → H} {Ω : Set H} {n : ℕ}
     (hadm : IsAdmissibleGPair G (S.galerkinMap n K) (S.slice n Ω))
@@ -629,6 +719,7 @@ private lemma degAt_eq_of_le {S S' : EquivariantGalerkinScheme G H}
   have h2 := D.homotopy (S'.subspace n) (S'.invariant n) (S.galerkinRefinement S' hle n K)
     (S'.slice n Ω) hhom 1 ⟨zero_le_one, le_rfl⟩ 0 ⟨le_rfl, zero_le_one⟩
   rw [EquivariantGalerkinScheme.galerkinRefinement_zero] at h2; exact h1.trans h2
+
 /-- Stabilization: for sufficiently large $n$, `D.degAt S n K Ω` is constant. -/
 theorem eventuallyConst_degAt [SMulCommClass G ℝ H] [IsIsometricSMul G H]
     (S : EquivariantGalerkinScheme G H) {K : H → H} {Ω : Set H}
@@ -652,15 +743,18 @@ theorem eventuallyConst_degAt [SMulCommClass G ℝ H] [IsIsometricSMul G H]
   have : Nonempty R := ⟨D.degAt S N K Ω⟩
   exact Filter.eventuallyConst_iff_exists_eventuallyEq.mpr
     ⟨D.degAt S N K Ω, Filter.eventually_atTop.mpr ⟨N, hconst⟩⟩
+
 /-- The stabilized Galerkin degree of $x \mapsto x - K(x)$ on $\Omega$. -/
 noncomputable def galerkinDegree [Zero R] (S : EquivariantGalerkinScheme G H) (K : H → H)
     (Ω : Set H) : R := by
   classical
   exact if h : ∃ d : R, ∀ᶠ n in Filter.atTop, D.degAt S n K Ω = d then h.choose else 0
+
 theorem galerkinDegree_def [Zero R] (S : EquivariantGalerkinScheme G H) (K : H → H) (Ω : Set H) :
     galerkinDegree D S K Ω =
       @dite R (∃ d : R, ∀ᶠ n in Filter.atTop, D.degAt S n K Ω = d) (Classical.propDecidable _)
         (fun h ↦ h.choose) (fun _ ↦ 0) := rfl
+
 /-- If `D.degAt S n K Ω` eventually equals $d$, then `galerkinDegree D S K Ω = d`. -/
 theorem galerkinDegree_eq_of_eventually [Zero R] (S : EquivariantGalerkinScheme G H) {K : H → H}
     {Ω : Set H} {d : R} (h : ∀ᶠ n in Filter.atTop, D.degAt S n K Ω = d) :
@@ -669,6 +763,7 @@ theorem galerkinDegree_eq_of_eventually [Zero R] (S : EquivariantGalerkinScheme 
   have hex : ∃ c : R, ∀ᶠ n in Filter.atTop, D.degAt S n K Ω = c := ⟨d, h⟩
   rw [galerkinDegree]; simp only [hex, ↓reduceDIte]
   obtain ⟨n, hn₁, hn₂⟩ := (hex.choose_spec.and h).exists; exact hn₁.symm.trans hn₂
+
 /-- Under admissibility hypotheses, `D.degAt S n K Ω` eventually equals `galerkinDegree D S K Ω`.
 -/
 theorem eventually_degAt_eq_galerkinDegree [Zero R] [SMulCommClass G ℝ H] [IsIsometricSMul G H]
@@ -681,6 +776,7 @@ theorem eventually_degAt_eq_galerkinDegree [Zero R] [SMulCommClass G ℝ H] [IsI
   obtain ⟨d, hd⟩ := Filter.eventuallyConst_iff_exists_eventuallyEq.mp
     (eventuallyConst_degAt D S hΩ_open hΩ_bdd hΩ_inv hK_eq hK_cont hK_comp hfree)
   rwa [galerkinDegree_eq_of_eventually D S hd]
+
 /-- Scheme independence: `galerkinDegree D S K Ω` is independent of the choice of scheme $S$. -/
 theorem galerkinDegree_eq_of_schemes [Zero R] [SMulCommClass G ℝ H] [IsIsometricSMul G H]
     (S₁ S₂ : EquivariantGalerkinScheme G H) {K : H → H} {Ω : Set H}
@@ -703,6 +799,7 @@ theorem galerkinDegree_eq_of_schemes [Zero R] [SMulCommClass G ℝ H] [IsIsometr
     rw [← hn₁, ← hn₂, degAt_eq_of_le D (S₁.le_sup_left S₂) ha₁ hh₁,
       ← degAt_eq_of_le D (S₁.le_sup_right S₂) ha₂ hh₂]
   exact hev.exists.choose_spec
+
 /-- Homotopy invariance of the Galerkin degree along a compact $G$-equivariant homotopy $K$. -/
 theorem galerkinDegree_homotopy [Zero R] [SMulCommClass G ℝ H] [IsIsometricSMul G H]
     (S : EquivariantGalerkinScheme G H) {K : ℝ → H → H} {Ω : Set H}
@@ -731,6 +828,7 @@ theorem galerkinDegree_homotopy [Zero R] [SMulCommClass G ℝ H] [IsIsometricSMu
     exact D.homotopy (S.subspace n) (S.invariant n)
       (fun t x ↦ S.galerkinMap n (K t) x) (S.slice n Ω) hh t₁ ht₁ t₂ ht₂
   exact hev.exists.choose_spec
+
 /-- Sequential-compactness fixed-point existence lemma: if a closed set $C \subseteq H$ contains
 zeros of `S.galerkinMap n K` inside `S.slice n Ω` for arbitrarily large $n$, then $K$ has a fixed
 point in $\Omega \cap C$. -/
@@ -757,6 +855,7 @@ theorem exists_fixedPoint_of_frequently_galerkin_zero (S : EquivariantGalerkinSc
     hfix⟩
   by_contra hnotΩ
   exact hfree x₀ ⟨hx₀_cl, hΩ_open.interior_eq.symm ▸ hnotΩ⟩ (sub_eq_zero.mpr hfix.symm)
+
 /-- Additivity of the Galerkin degree on disjoint open $G$-invariant subsets
 $\Omega_1, \Omega_2 \subseteq \Omega$ covering all fixed points of $K$ in $\Omega$. -/
 theorem galerkinDegree_additivity [AddCommMonoid R] [SMulCommClass G ℝ H] [IsIsometricSMul G H]
@@ -802,6 +901,7 @@ theorem galerkinDegree_additivity [AddCommMonoid R] [SMulCommClass G ℝ H] [IsI
       (S.slice n Ω₂) (hdisj.preimage Subtype.val) (Set.preimage_mono hsub₁)
       (Set.preimage_mono hsub₂) hc
   exact hev.exists.choose_spec
+
 /-- Equivariant $H_0$-fixed-point existence property for the Galerkin degree. -/
 theorem exists_fixedPoint_fixedPointsSet_of_galerkinDegree [Zero R] [SMulCommClass G ℝ H]
     [IsIsometricSMul G H] (H₀ : Subgroup G) (P : R → Prop)
@@ -824,6 +924,7 @@ theorem exists_fixedPoint_fixedPointsSet_of_galerkinDegree [Zero R] [SMulCommCla
       (hK_comp.mono frontier_subset_closure) hfree).mono fun n hn ↦
         hex (S.subspace n) (S.invariant n) (S.galerkinMap n K) (S.slice n Ω)
           (by rwa [← D.degAt_def, hn])).frequently
+
 /-- Existence property for the Galerkin degree: if `galerkinDegree D S K Ω ≠ 0` and $D$ satisfies
 finite-dimensional zero existence, then $K$ has a fixed point $x \in \Omega$. -/
 theorem exists_fixedPoint_of_galerkinDegree_ne_zero [Zero R] [SMulCommClass G ℝ H]
@@ -852,11 +953,13 @@ private lemma isIsometricSMul_unitsInt (E : Type*) [NormedAddCommGroup E] :
   rcases Int.units_eq_one_or g with rfl | rfl
   · simp
   · simp [Units.smul_def, edist_neg_neg]⟩
+
 private lemma unitsInt_smul_mem_submodule {E : Type*} [AddCommGroup E] [Module ℝ E]
     (U : Submodule ℝ E) (g : ℤˣ) (x : E) (hx : x ∈ U) : g • x ∈ U := by
   rcases Int.units_eq_one_or g with rfl | rfl
   · simpa using hx
   · simpa [Units.smul_def] using U.neg_mem hx
+
 /-- Concrete strictly nested $\mathbb{Z}^\times$-equivariant Galerkin scheme on $\mathbb{R}^2$
 with $\mathscr{H}_0 = \mathrm{span}\{e_0\}$ and $\mathscr{H}_{n+1} = \mathbb{R}^2$. -/
 noncomputable def unitsIntFin2GalerkinScheme : EquivariantGalerkinScheme ℤˣ E₂ where
@@ -869,6 +972,7 @@ noncomputable def unitsIntFin2GalerkinScheme : EquivariantGalerkinScheme ℤˣ E
   tendsto_proj x := tendsto_const_nhds.congr' (Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
     exact (Submodule.starProjection_eq_self_iff.mpr trivial).symm⟩)
+
 /-- The initial subspace of `unitsIntFin2GalerkinScheme` is strictly smaller than the next. -/
 theorem unitsIntFin2GalerkinScheme_subspace_strict_lt :
     unitsIntFin2GalerkinScheme.subspace 0 < unitsIntFin2GalerkinScheme.subspace 1 := by
@@ -878,6 +982,7 @@ theorem unitsIntFin2GalerkinScheme_subspace_strict_lt :
       unitsIntFin2GalerkinScheme.subspace 1)
   rcases Submodule.mem_span_singleton.mp hmem with ⟨c, hc⟩
   simpa [EuclideanSpace.single] using congr_arg (fun v : E₂ ↦ v 1) hc
+
 /-- Positive witness: for $K = 0$ on the unit ball of $\mathbb{R}^2$, the Galerkin maps of
 `unitsIntFin2GalerkinScheme` are eventually $\mathbb{Z}^\times$-admissible. -/
 theorem eventually_isAdmissibleGPair_unitsIntFin2_zero :
@@ -895,6 +1000,7 @@ theorem eventually_isAdmissibleGPair_unitsIntFin2_zero :
       isClosed_closure (closure_minimal (by rintro _ ⟨_, _, rfl⟩; rfl) isClosed_singleton)
   · intro x hx h0; rw [sub_zero] at h0
     exact hx.2 (by rw [Metric.isOpen_ball.interior_eq, h0]; exact Metric.mem_ball_self zero_lt_one)
+
 /-- Negative witness: for $K = \mathrm{id}$ on the unit ball of $\mathbb{R}^2$, the Galerkin maps
 of `unitsIntFin2GalerkinScheme` are not eventually $\mathbb{Z}^\times$-admissible. -/
 theorem not_eventually_isAdmissibleGPair_unitsIntFin2_id :
@@ -912,6 +1018,7 @@ theorem not_eventually_isAdmissibleGPair_unitsIntFin2_id :
   have hdom : unitsIntFin2GalerkinScheme.slice (N + 1) (Metric.ball (0 : E₂) 1) =
       Metric.ball 0 1 := by ext x; simp [Metric.mem_ball, dist_zero_right]
   rw [hmap, hdom] at hadm; exact not_isAdmissibleGPair_const_ball hadm
+
 private lemma fixedPointsSet_top_unitsInt_subspace {U : Submodule ℝ E₂}
     (hinv : ∀ (g : ℤˣ) (x : E₂), x ∈ U → g • x ∈ U) :
     ∀ v ∈ @MulAction.fixedPointsSet ℤˣ _ (⊤ : Subgroup ℤˣ) U
@@ -925,6 +1032,7 @@ private lemma fixedPointsSet_top_unitsInt_subspace {U : Submodule ℝ E₂}
   apply Subtype.ext
   have h2 : (2 : ℝ) • (v : E₂) = 0 := by rw [two_smul]; nth_rw 2 [← hval]; exact add_neg_cancel _
   exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+
 private lemma mark_invZero_subspace_eq {U : Submodule ℝ E₂}
     (hU : ∀ (g : ℤˣ) (x : E₂), x ∈ U → g • x ∈ U) {f : U → U} {D : Set U}
     (hf0 : f 0 = 0) (oL : OrbitType ℤˣ) :
@@ -941,6 +1049,7 @@ private lemma mark_invZero_subspace_eq {U : Submodule ℝ E₂}
     exact @mark_invariantZeroDegree_of_notMem ℤˣ _ _ U _ (subspaceDistribMulAction hU).toMulAction
       oL f D (fun h ↦ h0 ((@zero_mem_invariantZeroSet_iff ℤˣ _ U _
         (subspaceDistribMulAction hU) f D).mp h).1)
+
 /-- Concrete `GalerkinDegreeFamily` on $\mathbb{R}^2$ with $\mathbb{Z}^\times$ reflection action
 and values in $A(\mathbb{Z}^\times)$, realized by `invariantZeroDegree ℤˣ`. -/
 noncomputable def invariantZeroGalerkinDegreeFamily :
@@ -966,6 +1075,7 @@ noncomputable def invariantZeroGalerkinDegreeFamily :
       Subtype.ext (by simpa using congr_arg Subtype.val hU0)
     refine BurnsideRing.mark_injective fun oL ↦ ?_
     rw [mark_invZero_subspace_eq hU hU0 oL, mark_invZero_subspace_eq hV hV0 oL]; rfl
+
 /-- Evaluating `galerkinDegree` for `invariantZeroGalerkinDegreeFamily` and
 `unitsIntFin2GalerkinScheme` on the unit ball with $K = 0$ yields $1 \in A(\mathbb{Z}^\times)$. -/
 theorem galerkinDegree_invariantZero_ball_zero :

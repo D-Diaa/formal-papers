@@ -76,9 +76,11 @@ variable {I R : Type*} [CommRing R]
 def braidedAdjoint (q : Matrix I I R) (i : I) : FreeAlgebra R I →ₗ[R] FreeAlgebra R I :=
   LinearMap.mulLeft R (FreeAlgebra.ι R i) -
     (LinearMap.mulRight R (FreeAlgebra.ι R i)).comp (rowTwist q i).toLinearMap
+
 theorem braidedAdjoint_def (q : Matrix I I R) (i : I) : braidedAdjoint q i =
     LinearMap.mulLeft R (FreeAlgebra.ι R i) -
       (LinearMap.mulRight R (FreeAlgebra.ι R i)).comp (rowTwist q i).toLinearMap := rfl
+
 @[simp, grind =] theorem braidedAdjoint_apply (q : Matrix I I R) (i : I) (u : FreeAlgebra R I) :
     braidedAdjoint q i u = FreeAlgebra.ι R i * u - rowTwist q i u * FreeAlgebra.ι R i := rfl
 
@@ -100,6 +102,7 @@ theorem braidedAdjoint_ι (q : Matrix I I R) (i j : I) : braidedAdjoint q i (Fre
 theorem braidedAdjoint_ι_self (q : Matrix I I R) (i : I) :
     braidedAdjoint q i (FreeAlgebra.ι R i) = (1 - q i i) • (FreeAlgebra.ι R i ^ 2) := by
   rw [braidedAdjoint_ι, sub_smul, one_smul, sq]
+
 /-- Every element in the image of `braidedAdjoint q i` lies in `ker(algebraMapInv)`. -/
 @[grind =] theorem algebraMapInv_braidedAdjoint (q : Matrix I I R) (i : I) (u : FreeAlgebra R I) :
     FreeAlgebra.algebraMapInv (braidedAdjoint q i u) = 0 := by
@@ -151,8 +154,10 @@ theorem rowTwist_iterate_braidedAdjoint_of_eq_smul {q : Matrix I I R} {i : I}
 `FreeAlgebra R I`. -/
 def rootVector (q : Matrix I I R) (i j : I) (m : ℕ) : FreeAlgebra R I :=
   (braidedAdjoint q i)^[m] (FreeAlgebra.ι R j)
+
 theorem rootVector_def (q : Matrix I I R) (i j : I) (m : ℕ) :
     rootVector q i j m = (braidedAdjoint q i)^[m] (FreeAlgebra.ι R j) := rfl
+
 @[simp, grind =] theorem rootVector_zero (q : Matrix I I R) (i j : I) :
     rootVector q i j 0 = FreeAlgebra.ι R j := rfl
 
@@ -172,6 +177,7 @@ theorem rootVector_one (q : Matrix I I R) (i j : I) : rootVector q i j 1 =
   cases m with
   | zero => simp [FreeAlgebra.algebraMapInv]
   | succ m => rw [rootVector_succ, algebraMapInv_braidedAdjoint]
+
 @[simp, grind =] theorem rowTwist_rootVector_apply (q : Matrix I I R) (k i j : I) (m : ℕ) :
     rowTwist q k (rootVector q i j m) = (q k i ^ m * q k j) • rootVector q i j m := by
   rw [rootVector_def, rowTwist_iterate_braidedAdjoint, rowTwist_ι, ← pow_apply_eq_iterate,
@@ -224,6 +230,7 @@ noncomputable def nicholsBraidedAdjoint (q : Matrix I I R) (i : I) :
   map_add' x y := by rw [mul_add, map_add, add_mul]; abel
   map_smul' r x := by
     simp only [RingHom.id_apply, Algebra.mul_smul_comm, map_smul, Algebra.smul_mul_assoc, smul_sub]
+
 @[simp, grind =]
 theorem nicholsBraidedAdjoint_apply (q : Matrix I I R) (i : I) (x : NicholsAlgebra q) :
     nicholsBraidedAdjoint q i x = ι q i * x - nicholsRowTwist q i x * ι q i := rfl
@@ -244,8 +251,10 @@ theorem mk_iterate_braidedAdjoint (q : Matrix I I R) (i : I) (m : ℕ) (u : Free
 `NicholsAlgebra q`. -/
 noncomputable def nicholsRootVector (q : Matrix I I R) (i j : I) (m : ℕ) : NicholsAlgebra q :=
   (nicholsBraidedAdjoint q i)^[m] (ι q j)
+
 theorem nicholsRootVector_def (q : Matrix I I R) (i j : I) (m : ℕ) :
     nicholsRootVector q i j m = (nicholsBraidedAdjoint q i)^[m] (ι q j) := rfl
+
 @[simp, grind =] theorem nicholsRootVector_zero (q : Matrix I I R) (i j : I) :
     nicholsRootVector q i j 0 = ι q j := rfl
 
@@ -261,14 +270,17 @@ theorem nicholsRootVector_one (q : Matrix I I R) (i j : I) :
     nicholsRootVector q i j 1 = ι q i * ι q j - q i j • (ι q j * ι q i) := by
   rw [nicholsRootVector_succ, nicholsRootVector_zero, nicholsBraidedAdjoint_apply,
     nicholsRowTwist_ι, Algebra.smul_mul_assoc]
+
 @[simp, grind =] theorem mk_rootVector (q : Matrix I I R) (i j : I) (m : ℕ) :
     mk q (rootVector q i j m) = nicholsRootVector q i j m := by
   rw [rootVector_def, mk_iterate_braidedAdjoint, mk_ι, nicholsRootVector_def]
+
 @[simp, grind =]
 theorem nicholsRowTwist_nicholsRootVector (q : Matrix I I R) (k i j : I) (m : ℕ) :
     nicholsRowTwist q k (nicholsRootVector q i j m) =
       (q k i ^ m * q k j) • nicholsRootVector q i j m := by
   rw [← mk_rootVector, nicholsRowTwist_mk, rowTwist_rootVector_apply, map_smul, mk_rootVector]
+
 @[simp, grind =]
 theorem nicholsColTwist_nicholsRootVector (q : Matrix I I R) (k i j : I) (m : ℕ) :
     nicholsColTwist q k (nicholsRootVector q i j m) =
@@ -361,8 +373,10 @@ variable {I R : Type*} [CommRing R]
 (1 - q_{i,i}^m q_{i,j} q_{j,i})$ in `R`. -/
 def serreFactor (q : Matrix I I R) (i j : I) (m : ℕ) : R :=
   QAnalogue.qInt (q i i) (m + 1) * (1 - q i i ^ m * mutualBraiding q i j)
+
 theorem serreFactor_def (q : Matrix I I R) (i j : I) (m : ℕ) : serreFactor q i j m =
     QAnalogue.qInt (q i i) (m + 1) * (1 - q i i ^ m * mutualBraiding q i j) := rfl
+
 @[simp, grind =] theorem serreFactor_zero (q : Matrix I I R) (i j : I) :
     serreFactor q i j 0 = 1 - mutualBraiding q i j := by
   rw [serreFactor_def, QAnalogue.qInt_one_right, pow_zero, one_mul, one_mul]
@@ -375,8 +389,10 @@ theorem IsTwistEquiv.serreFactor_eq {q q' : Matrix I I R} (h : IsTwistEquiv q q'
 /-- Cumulative Serre product $\Gamma_{i,j}^{(m)}(q) = \prod_{s = 0}^m \gamma_{i,j}^{(s)}(q)$. -/
 def serreProd (q : Matrix I I R) (i j : I) (m : ℕ) : R :=
   ∏ s ∈ Finset.range (m + 1), serreFactor q i j s
+
 theorem serreProd_def (q : Matrix I I R) (i j : I) (m : ℕ) :
     serreProd q i j m = ∏ s ∈ Finset.range (m + 1), serreFactor q i j s := rfl
+
 @[simp, grind =] theorem serreProd_zero (q : Matrix I I R) (i j : I) :
     serreProd q i j 0 = 1 - mutualBraiding q i j := by
   rw [serreProd_def, Finset.range_one, Finset.prod_singleton, serreFactor_zero]
@@ -566,8 +582,10 @@ theorem mul_ι_eq_smul_comm_iff (q : Matrix I I R) {i j : I} (hij : i ≠ j) :
 /-- `q : Matrix I I R` is `i`-admissible at `j` when `i = j` or `∃ m, serreFactor q i j m = 0`. -/
 def IsAdmissibleAt (q : Matrix I I R) (i j : I) : Prop :=
   i = j ∨ ∃ m : ℕ, serreFactor q i j m = 0
+
 theorem isAdmissibleAt_def (q : Matrix I I R) (i j : I) :
     IsAdmissibleAt q i j = (i = j ∨ ∃ m : ℕ, serreFactor q i j m = 0) := rfl
+
 @[simp, grind =] theorem isAdmissibleAt_iff {q : Matrix I I R} {i j : I} :
     IsAdmissibleAt q i j ↔ i = j ∨ ∃ m : ℕ, serreFactor q i j m = 0 := Iff.rfl
 
@@ -588,6 +606,7 @@ with `serreFactor q i j m = 0` when `i ≠ j` and `IsAdmissibleAt q i j`, and `0
 noncomputable def rootStringLen (q : Matrix I I R) (i j : I) : ℕ := by
   classical
   exact if h : i ≠ j ∧ ∃ m : ℕ, serreFactor q i j m = 0 then Nat.find h.2 else 0
+
 @[simp, grind =] theorem rootStringLen_self (q : Matrix I I R) (i : I) :
     rootStringLen q i i = 0 := by classical simp [rootStringLen]
 
@@ -645,6 +664,7 @@ theorem IsTwistEquiv.rootStringLen_eq {q q' : Matrix I I R} (h : IsTwistEquiv q 
 noncomputable def braidedCartanInt (q : Matrix I I R) (i j : I) : ℤ := by
   classical
   exact if i = j then 2 else -(rootStringLen q i j : ℤ)
+
 @[simp, grind =] theorem braidedCartanInt_self (q : Matrix I I R) (i : I) :
     braidedCartanInt q i i = 2 := by classical simp [braidedCartanInt]
 
@@ -671,8 +691,10 @@ theorem IsTwistEquiv.braidedCartanInt_eq {q q' : Matrix I I R} (h : IsTwistEquiv
 /-- Braided Cartan matrix $C(q) = (c_{i,j}(q))_{i,j \in I} \in \mathbb{Z}^{I \times I}$. -/
 noncomputable def braidedCartanMatrix (q : Matrix I I R) : Matrix I I ℤ :=
   Matrix.of (braidedCartanInt q)
+
 theorem braidedCartanMatrix_def (q : Matrix I I R) :
     braidedCartanMatrix q = Matrix.of (braidedCartanInt q) := rfl
+
 @[simp, grind =] theorem braidedCartanMatrix_apply (q : Matrix I I R) (i j : I) :
     braidedCartanMatrix q i j = braidedCartanInt q i j := rfl
 
@@ -757,8 +779,10 @@ along an integer row `c : I → ℤ`, defined entrywise by
 `q j k * q i i ^ (c j * c k) * (q i k) ^ (-c j) * (q j i) ^ (-c k)`. -/
 def reflectBraiding (i : I) (c : I → ℤ) (q : Matrix I I G) : Matrix I I G :=
   Matrix.of fun j k ↦ q j k * q i i ^ (c j * c k) * (q i k) ^ (-c j) * (q j i) ^ (-c k)
+
 theorem reflectBraiding_def (i : I) (c : I → ℤ) (q : Matrix I I G) : reflectBraiding i c q =
     Matrix.of fun j k ↦ q j k * q i i ^ (c j * c k) * (q i k) ^ (-c j) * (q j i) ^ (-c k) := rfl
+
 @[simp, grind =]
 theorem reflectBraiding_apply (i : I) (c : I → ℤ) (q : Matrix I I G) (j k : I) :
     reflectBraiding i c q j k =
@@ -864,8 +888,10 @@ $\mathcal{R}_i^{(c)}(\mathcal{R}_i^{(c)}(q)) = q$. -/
 \tau_{j,i}^{-c_k}$. -/
 def reflectTwist (i : I) (c : I → ℤ) (τ : Matrix I I G) : Matrix I I G :=
   Matrix.of fun j k ↦ τ j k * (τ i k) ^ (-c j) * (τ j i) ^ (-c k)
+
 theorem reflectTwist_def (i : I) (c : I → ℤ) (τ : Matrix I I G) : reflectTwist i c τ =
     Matrix.of fun j k ↦ τ j k * (τ i k) ^ (-c j) * (τ j i) ^ (-c k) := rfl
+
 @[simp, grind =] theorem reflectTwist_apply (i : I) (c : I → ℤ) (τ : Matrix I I G) (j k : I) :
     reflectTwist i c τ j k = τ j k * (τ i k) ^ (-c j) * (τ j i) ^ (-c k) := rfl
 

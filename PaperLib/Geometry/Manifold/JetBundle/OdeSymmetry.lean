@@ -41,20 +41,27 @@ section Helpers
 open ContinuousLinearMap (fst snd proj)
 private abbrev j1X (m : ℕ) : (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] (Fin m → ℝ) :=
   (fst ℝ (Fin m → ℝ) (Fin m → ℝ)).comp (snd ℝ ℝ _)
+
 private abbrev j1V (m : ℕ) : (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] (Fin m → ℝ) :=
   (snd ℝ (Fin m → ℝ) (Fin m → ℝ)).comp (snd ℝ ℝ _)
+
 private abbrev j1Base (m : ℕ) : (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] (ℝ × (Fin m → ℝ)) :=
   (fst ℝ ℝ _).prod (j1X m)
+
 private abbrev j1VCoord {m : ℕ} (μ : Fin m) : (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] ℝ :=
   (proj (R := ℝ) (φ := fun _ : Fin m ↦ ℝ) μ).comp (j1V m)
+
 private abbrev j1InrX (m : ℕ) : (Fin m → ℝ) →L[ℝ] (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) :=
   (0 : _ →L[ℝ] ℝ).prod ((ContinuousLinearMap.id ℝ _).prod (0 : _ →L[ℝ] _))
+
 private abbrev j1InrV (m : ℕ) : (Fin m → ℝ) →L[ℝ] (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) :=
   (0 : _ →L[ℝ] ℝ).prod ((0 : _ →L[ℝ] _).prod (ContinuousLinearMap.id ℝ _))
+
 private abbrev j2ToJ1 (m : ℕ) :
     (ℝ × (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] (ℝ × (Fin m → ℝ) × (Fin m → ℝ)) :=
   (fst ℝ ℝ _).prod (((fst ℝ (Fin m → ℝ) _).comp (snd ℝ ℝ _)).prod
     (((fst ℝ (Fin m → ℝ) _).comp (snd ℝ (Fin m → ℝ) _)).comp (snd ℝ ℝ _)))
+
 private abbrev j2ACoord {m : ℕ} (α : Fin m) :
     (ℝ × (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ)) →L[ℝ] ℝ :=
   (proj (R := ℝ) (φ := fun _ : Fin m ↦ ℝ) α).comp
@@ -64,6 +71,7 @@ private theorem eventuallyEq_of_open {m : ℕ} {F G : ℝ × (Fin m → ℝ) →
     {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U)
     (h : ∀ s' : ℝ, ∀ y ∈ U, F (s', y) = G (s', y)) : F =ᶠ[𝓝 (s, x)] G :=
   eventually_of_mem ((isOpen_univ.prod hU).mem_nhds ⟨trivial, hx⟩) fun p hp ↦ h p.1 p.2 hp.2
+
 private theorem fderiv_const_mul_uncond {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ℝ) (f : E → ℝ) (z : E) : fderiv ℝ (fun p ↦ c * f p) z = c • fderiv ℝ f z := by
   by_cases hc : c = 0
@@ -74,12 +82,14 @@ private theorem fderiv_const_mul_uncond {E : Type*} [NormedAddCommGroup E] [Norm
         hf ((funext fun p ↦ by field_simp : (fun p ↦ c⁻¹ * (c * f p)) = f) ▸ h.const_mul c⁻¹)
       rw [fderiv_zero_of_not_differentiableAt hcf, fderiv_zero_of_not_differentiableAt hf,
         smul_zero]
+
 private theorem hasDerivAt_stateLine {m : ℕ} (μ : Fin m) (s : ℝ) (x : Fin m → ℝ) :
     HasDerivAt (fun τ : ℝ ↦ (s, x + τ • Pi.single μ (1 : ℝ))) (0, Pi.single μ (1 : ℝ)) 0 := by
   have hx : HasDerivAt (fun τ : ℝ ↦ x + τ • Pi.single μ (1 : ℝ)) (Pi.single μ (1 : ℝ)) 0 := by
     simpa only [id_eq, one_smul] using
       ((hasDerivAt_id (0 : ℝ)).smul_const (Pi.single μ 1)).const_add x
   exact (hasDerivAt_const (0 : ℝ) s).prodMk hx
+
 private theorem decomp_prod_coord {m : ℕ} (δs : ℝ) (δx : Fin m → ℝ) :
     (δs, δx) = δs • ((1 : ℝ), (0 : Fin m → ℝ)) +
       ∑ μ : Fin m, δx μ • ((0 : ℝ), Pi.single μ (1 : ℝ)) := by
@@ -88,6 +98,7 @@ private theorem decomp_prod_coord {m : ℕ} (δs : ℝ) (δx : Fin m → ℝ) :
   · simp only [Prod.snd_add, Prod.smul_snd, smul_zero, zero_add, Prod.snd_sum, Pi.smul_apply,
       smul_eq_mul, Finset.sum_apply, Pi.single_apply, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_ite_eq Finset.univ]; simp
+
 private theorem hasFDerivAt_coord_sq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : E →L[ℝ] ℝ) (z : E) : HasFDerivAt (fun p : E ↦ (L p) ^ 2) ((2 * L z) • L) z := by
   have hm := (L.hasFDerivAt (x := z)).fun_mul (L.hasFDerivAt (x := z))
@@ -104,21 +115,34 @@ private theorem hasFDerivAt_coord_sq {E : Type*} [NormedAddCommGroup E] [NormedS
 namespace PointVectorField
 variable {m : ℕ}
 instance instZero : Zero (PointVectorField m) := ⟨⟨0, 0⟩⟩
+
 instance instAdd : Add (PointVectorField m) := ⟨fun X Y ↦ ⟨X.xi + Y.xi, X.eta + Y.eta⟩⟩
+
 instance instNeg : Neg (PointVectorField m) := ⟨fun X ↦ ⟨-X.xi, -X.eta⟩⟩
+
 instance instSub : Sub (PointVectorField m) := ⟨fun X Y ↦ ⟨X.xi - Y.xi, X.eta - Y.eta⟩⟩
+
 instance instSMul : SMul ℝ (PointVectorField m) := ⟨fun c X ↦ ⟨c • X.xi, c • X.eta⟩⟩
 section Simp
 variable (c : ℝ) (X Y : PointVectorField m) (s : ℝ) (x : Fin m → ℝ)
 lemma zero_xi : (0 : PointVectorField m).xi s x = 0 := by rfl
+
 lemma zero_eta : (0 : PointVectorField m).eta s x = 0 := by rfl
+
 lemma add_xi : (X + Y).xi s x = X.xi s x + Y.xi s x := by rfl
+
 lemma add_eta : (X + Y).eta s x = X.eta s x + Y.eta s x := by rfl
+
 lemma neg_xi : (-X).xi s x = -X.xi s x := by rfl
+
 lemma neg_eta : (-X).eta s x = -X.eta s x := by rfl
+
 lemma sub_xi : (X - Y).xi s x = X.xi s x - Y.xi s x := by rfl
+
 lemma sub_eta : (X - Y).eta s x = X.eta s x - Y.eta s x := by rfl
+
 lemma smul_xi : (c • X).xi s x = c * X.xi s x := by rfl
+
 lemma smul_eta : (c • X).eta s x = c • X.eta s x := by rfl
 attribute [simp] zero_xi zero_eta add_xi add_eta neg_xi neg_eta sub_xi sub_eta smul_xi smul_eta
 end Simp
@@ -131,6 +155,7 @@ instance instAddCommGroup : AddCommGroup (PointVectorField m) where
   add_comm _ _ := by ext <;> simp [add_comm]
   neg_add_cancel _ := by ext <;> simp
   sub_eq_add_neg _ _ := by ext <;> simp [sub_eq_add_neg]
+
 /-- Pointwise `ℝ`-vector space structure on `PointVectorField m`. -/
 instance instModule : Module ℝ (PointVectorField m) where
   one_smul _ := by ext <;> simp
@@ -139,31 +164,44 @@ instance instModule : Module ℝ (PointVectorField m) where
   smul_add _ _ _ := by ext <;> simp [mul_add]
   add_smul _ _ _ := by ext <;> simp [add_mul]
   zero_smul _ := by ext <;> simp
+
 @[simp] lemma sum_xi {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m) (s : ℝ)
     (x : Fin m → ℝ) : (∑ i ∈ t, f i).xi s x = ∑ i ∈ t, (f i).xi s x := by
   induction t using Finset.cons_induction with
   | empty => simp | cons _ _ _ ih => simp [Finset.sum_cons, ih]
+
 @[simp] lemma sum_eta {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m) (s : ℝ)
     (x : Fin m → ℝ) : (∑ i ∈ t, f i).eta s x = ∑ i ∈ t, (f i).eta s x := by
   induction t using Finset.cons_induction with
   | empty => simp | cons _ _ _ ih => simp [Finset.sum_cons, ih]
+
 /-- Autonomous vertical (spatial) vector field `∑ μ, V^μ(x) ∂_{x^μ}` with `ξ = 0`. -/
 def spatial (V : (Fin m → ℝ) → (Fin m → ℝ)) : PointVectorField m := ⟨fun _ _ ↦ 0, fun _ x ↦ V x⟩
+
 /-- Parameter-translation generator `∂_s`. -/
 def paramTrans (m : ℕ) : PointVectorField m := ⟨fun _ _ ↦ 1, fun _ _ ↦ 0⟩
+
 /-- Parameter-scaling generator `s ∂_s`. -/
 def paramScale (m : ℕ) : PointVectorField m := ⟨fun s _ ↦ s, fun _ _ ↦ 0⟩
+
 /-- Coordinate basis vector field `∂_{x^μ}`. -/
 def coordBasis (μ : Fin m) : PointVectorField m := ⟨fun _ _ ↦ 0, fun _ _ ↦ Pi.single μ 1⟩
 section Generators
 variable (V : (Fin m → ℝ) → (Fin m → ℝ)) (μ : Fin m) (s : ℝ) (x : Fin m → ℝ)
 lemma spatial_xi : (spatial V).xi s x = 0 := by rfl
+
 lemma spatial_eta : (spatial V).eta s x = V x := by rfl
+
 lemma paramTrans_xi : (paramTrans m).xi s x = 1 := by rfl
+
 lemma paramTrans_eta : (paramTrans m).eta s x = 0 := by rfl
+
 lemma paramScale_xi : (paramScale m).xi s x = s := by rfl
+
 lemma paramScale_eta : (paramScale m).eta s x = 0 := by rfl
+
 lemma coordBasis_xi : (coordBasis μ).xi s x = 0 := by rfl
+
 lemma coordBasis_eta : (coordBasis μ).eta s x = Pi.single μ 1 := by rfl
 attribute [simp] spatial_xi spatial_eta paramTrans_xi paramTrans_eta paramScale_xi paramScale_eta
   coordBasis_xi coordBasis_eta
@@ -176,24 +214,34 @@ variable {m : ℕ}
 /-- Partial derivative `∂_s F(s, x)` with respect to the independent parameter `s`. -/
 noncomputable def paramPartial (F : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x : Fin m → ℝ) : ℝ :=
   deriv (fun τ : ℝ ↦ F (τ, x)) s
+
 /-- Partial derivative `∂_{x^μ} F(s, x)` with respect to the `μ`-th state coordinate. -/
 noncomputable def statePartial (μ : Fin m) (F : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x : Fin m → ℝ) : ℝ :=
   deriv (fun τ : ℝ ↦ F (s, x + τ • Pi.single μ (1 : ℝ))) 0
 section Basic
 variable (μ : Fin m) (c : ℝ) (F : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x : Fin m → ℝ)
 lemma paramPartial_def : paramPartial F s x = deriv (fun τ : ℝ ↦ F (τ, x)) s := by rfl
+
 lemma statePartial_def :
     statePartial μ F s x = deriv (fun τ : ℝ ↦ F (s, x + τ • Pi.single μ (1 : ℝ))) 0 := by rfl
+
 lemma paramPartial_zero : paramPartial (0 : ℝ × (Fin m → ℝ) → ℝ) s x = 0 := by
   simp [paramPartial_def]
+
 lemma paramPartial_const : paramPartial (fun _ ↦ c) s x = 0 := by simp [paramPartial_def]
+
 lemma paramPartial_neg : paramPartial (fun p ↦ -F p) s x = -paramPartial F s x := deriv.neg
+
 lemma paramPartial_smul : paramPartial (fun p ↦ c * F p) s x = c * paramPartial F s x :=
   deriv_const_mul_field c
+
 lemma statePartial_zero : statePartial μ (0 : ℝ × (Fin m → ℝ) → ℝ) s x = 0 := by
   simp [statePartial_def]
+
 lemma statePartial_const : statePartial μ (fun _ ↦ c) s x = 0 := by simp [statePartial_def]
+
 lemma statePartial_neg : statePartial μ (fun p ↦ -F p) s x = -statePartial μ F s x := deriv.neg
+
 lemma statePartial_smul : statePartial μ (fun p ↦ c * F p) s x = c * statePartial μ F s x :=
   deriv_const_mul_field c
 attribute [simp] paramPartial_zero paramPartial_const paramPartial_neg paramPartial_smul
@@ -203,14 +251,18 @@ variable {F G : ℝ × (Fin m → ℝ) → ℝ} {s : ℝ} {x : Fin m → ℝ}
 lemma paramPartial_of_hasFDerivAt {L : ℝ × (Fin m → ℝ) →L[ℝ] ℝ} (hF : HasFDerivAt F L (s, x)) :
     paramPartial F s x = L (1, 0) :=
   (hF.comp_hasDerivAt s (TauCeti.hasDerivAt_prodMk_left s x)).deriv
+
 lemma paramPartial_eq_fderiv (hF : DifferentiableAt ℝ F (s, x)) :
     paramPartial F s x = fderiv ℝ F (s, x) (1, 0) := paramPartial_of_hasFDerivAt hF.hasFDerivAt
+
 lemma statePartial_of_hasFDerivAt {L : ℝ × (Fin m → ℝ) →L[ℝ] ℝ} (μ : Fin m)
     (hF : HasFDerivAt F L (s, x)) : statePartial μ F s x = L (0, Pi.single μ 1) :=
   (hF.comp_hasDerivAt_of_eq (0 : ℝ) (hasDerivAt_stateLine μ s x) (by simp)).deriv
+
 lemma statePartial_eq_fderiv (μ : Fin m) (hF : DifferentiableAt ℝ F (s, x)) :
     statePartial μ F s x = fderiv ℝ F (s, x) (0, Pi.single μ 1) :=
   statePartial_of_hasFDerivAt μ hF.hasFDerivAt
+
 /-- Coordinate expansion of the Fréchet derivative on `ℝ × (Fin m → ℝ)`. -/
 theorem fderiv_eq_coord_sum (hF : DifferentiableAt ℝ F (s, x)) (δs : ℝ) (δx : Fin m → ℝ) :
     fderiv ℝ F (s, x) (δs, δx) =
@@ -219,62 +271,75 @@ theorem fderiv_eq_coord_sum (hF : DifferentiableAt ℝ F (s, x)) (δs : ℝ) (δ
   rw [map_add, map_sum]
   simp only [map_smul, smul_eq_mul, paramPartial_eq_fderiv hF,
     statePartial_eq_fderiv _ hF, mul_comm]
+
 lemma paramPartial_add (hF : DifferentiableAt ℝ F (s, x)) (hG : DifferentiableAt ℝ G (s, x)) :
     paramPartial (fun p ↦ F p + G p) s x = paramPartial F s x + paramPartial G s x := by
   rw [paramPartial_eq_fderiv (hF.fun_add hG), paramPartial_eq_fderiv hF,
     paramPartial_eq_fderiv hG, fderiv_fun_add hF hG, add_apply]
+
 lemma paramPartial_sub (hF : DifferentiableAt ℝ F (s, x)) (hG : DifferentiableAt ℝ G (s, x)) :
     paramPartial (fun p ↦ F p - G p) s x = paramPartial F s x - paramPartial G s x := by
   rw [paramPartial_eq_fderiv (hF.fun_sub hG), paramPartial_eq_fderiv hF,
     paramPartial_eq_fderiv hG, fderiv_fun_sub hF hG, sub_apply]
+
 lemma statePartial_add (μ : Fin m) (hF : DifferentiableAt ℝ F (s, x))
     (hG : DifferentiableAt ℝ G (s, x)) :
     statePartial μ (fun p ↦ F p + G p) s x = statePartial μ F s x + statePartial μ G s x := by
   rw [statePartial_eq_fderiv μ (hF.fun_add hG), statePartial_eq_fderiv μ hF,
     statePartial_eq_fderiv μ hG, fderiv_fun_add hF hG, add_apply]
+
 lemma statePartial_sub (μ : Fin m) (hF : DifferentiableAt ℝ F (s, x))
     (hG : DifferentiableAt ℝ G (s, x)) :
     statePartial μ (fun p ↦ F p - G p) s x = statePartial μ F s x - statePartial μ G s x := by
   rw [statePartial_eq_fderiv μ (hF.fun_sub hG), statePartial_eq_fderiv μ hF,
     statePartial_eq_fderiv μ hG, fderiv_fun_sub hF hG, sub_apply]
+
 lemma paramPartial_sum {ι : Type*} (t : Finset ι) (H : ι → ℝ × (Fin m → ℝ) → ℝ)
     (hH : ∀ i ∈ t, DifferentiableAt ℝ (H i) (s, x)) :
     paramPartial (fun p ↦ ∑ i ∈ t, H i p) s x = ∑ i ∈ t, paramPartial (H i) s x := by
   rw [paramPartial_eq_fderiv (DifferentiableAt.fun_sum hH), fderiv_fun_sum hH, sum_apply]
   exact Finset.sum_congr rfl fun i hi ↦ (paramPartial_eq_fderiv (hH i hi)).symm
+
 lemma statePartial_sum {ι : Type*} (μ : Fin m) (t : Finset ι) (H : ι → ℝ × (Fin m → ℝ) → ℝ)
     (hH : ∀ i ∈ t, DifferentiableAt ℝ (H i) (s, x)) :
     statePartial μ (fun p ↦ ∑ i ∈ t, H i p) s x = ∑ i ∈ t, statePartial μ (H i) s x := by
   rw [statePartial_eq_fderiv μ (DifferentiableAt.fun_sum hH), fderiv_fun_sum hH, sum_apply]
   exact Finset.sum_congr rfl fun i hi ↦ (statePartial_eq_fderiv μ (hH i hi)).symm
+
 lemma paramPartial_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U)
     (h : ∀ s' : ℝ, ∀ y ∈ U, F (s', y) = G (s', y)) : paramPartial F s x = paramPartial G s x :=
   ((eventuallyEq_of_open hU hx h).comp_tendsto
     (TauCeti.hasDerivAt_prodMk_left s x).continuousAt.tendsto).deriv_eq
+
 lemma statePartial_congr_open (μ : Fin m) {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U)
     (h : ∀ s' : ℝ, ∀ y ∈ U, F (s', y) = G (s', y)) : statePartial μ F s x = statePartial μ G s x :=
   ((eventuallyEq_of_open hU hx h).comp_tendsto
     (by simpa using (hasDerivAt_stateLine μ s x).continuousAt.tendsto)).deriv_eq
+
 private lemma contDiffAt_fderiv_dir (hF : ContDiffAt ℝ 2 F (s, x)) (e : ℝ × (Fin m → ℝ)) :
     ContDiffAt ℝ 1 (fun p : ℝ × (Fin m → ℝ) ↦ fderiv ℝ F p e) (s, x) :=
   (hF.fderiv_right (m := 1) (by norm_num)).clm_apply contDiffAt_const
+
 /-- If `F` is `C²` at `(s, x)`, then `paramPartial F` is `C¹` at `(s, x)`. -/
 theorem contDiffAt_paramPartial (hF : ContDiffAt ℝ 2 F (s, x)) :
     ContDiffAt ℝ 1 (fun p ↦ paramPartial F p.1 p.2) (s, x) :=
   (contDiffAt_fderiv_dir hF (1, 0)).congr_of_eventuallyEq ((hF.eventually (by norm_num)).mono
     fun _ hp ↦ paramPartial_eq_fderiv (hp.differentiableAt (by norm_num)))
+
 /-- If `F` is `C²` at `(s, x)`, then `statePartial μ F` is `C¹` at `(s, x)`. -/
 theorem contDiffAt_statePartial (μ : Fin m) (hF : ContDiffAt ℝ 2 F (s, x)) :
     ContDiffAt ℝ 1 (fun p ↦ statePartial μ F p.1 p.2) (s, x) :=
   (contDiffAt_fderiv_dir hF (0, Pi.single μ 1)).congr_of_eventuallyEq
     ((hF.eventually (by norm_num)).mono fun _ hp ↦
       statePartial_eq_fderiv μ (hp.differentiableAt (by norm_num)))
+
 /-- If `F` is `C²` on `Set.univ ×ˢ U` (`U` open), `paramPartial F` is differentiable there. -/
 theorem differentiableOn_paramPartial {U : Set (Fin m → ℝ)} (hU : IsOpen U)
     (hF : ContDiffOn ℝ 2 F (Set.univ ×ˢ U)) :
     DifferentiableOn ℝ (fun p ↦ paramPartial F p.1 p.2) (Set.univ ×ˢ U) := fun _ hp ↦
   (contDiffAt_paramPartial (hF.contDiffAt ((isOpen_univ.prod hU).mem_nhds hp))).differentiableAt
     (by norm_num) |>.differentiableWithinAt
+
 /-- If `F` is `C²` on `Set.univ ×ˢ U` (`U` open), `statePartial μ F` is differentiable there. -/
 theorem differentiableOn_statePartial (μ : Fin m) {U : Set (Fin m → ℝ)} (hU : IsOpen U)
     (hF : ContDiffOn ℝ 2 F (Set.univ ×ˢ U)) :
@@ -291,12 +356,16 @@ noncomputable def actionBase (X : PointVectorField m) (F : ℝ × (Fin m → ℝ
 section ActionSimp
 variable (c : ℝ) (X Y : PointVectorField m) (F : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x : Fin m → ℝ)
 lemma actionBase_def : X.actionBase F s x = fderiv ℝ F (s, x) (X.xi s x, X.eta s x) := by rfl
+
 lemma actionBase_zero_left : (0 : PointVectorField m).actionBase F s x = 0 := by
   rw [actionBase_def, zero_xi, zero_eta]; exact map_zero _
+
 lemma actionBase_add_left : (X + Y).actionBase F s x = X.actionBase F s x + Y.actionBase F s x := by
   simp only [actionBase_def, add_xi, add_eta, ← Prod.mk_add_mk, map_add]
+
 lemma actionBase_smul_left : (c • X).actionBase F s x = c * X.actionBase F s x := by
   simp only [actionBase_def, smul_xi, smul_eta, ← smul_eq_mul, ← Prod.smul_mk, map_smul]
+
 lemma actionBase_smul_right : X.actionBase (fun p ↦ c * F p) s x = c * X.actionBase F s x := by
   simp only [actionBase_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
 attribute [simp] actionBase_zero_left actionBase_add_left actionBase_smul_left actionBase_smul_right
@@ -307,10 +376,12 @@ theorem actionBase_eq_coord_sum (X : PointVectorField m) (hF : DifferentiableAt 
     X.actionBase F s x =
       X.xi s x * paramPartial F s x + ∑ μ : Fin m, X.eta s x μ * statePartial μ F s x := by
   rw [actionBase_def, fderiv_eq_coord_sum hF]; simp only [mul_comm]
+
 lemma actionBase_add_right (X : PointVectorField m) (hF : DifferentiableAt ℝ F (s, x))
     (hG : DifferentiableAt ℝ G (s, x)) :
     X.actionBase (fun p ↦ F p + G p) s x = X.actionBase F s x + X.actionBase G s x := by
   rw [actionBase_def, fderiv_fun_add hF hG, add_apply]; rfl
+
 /-- Lie bracket `[X, Y]` of two point vector fields on `ℝ × (Fin m → ℝ)`. -/
 noncomputable def lieBracket (X Y : PointVectorField m) : PointVectorField m where
   xi s x := X.actionBase (fun p ↦ Y.xi p.1 p.2) s x - Y.actionBase (fun p ↦ X.xi p.1 p.2) s x
@@ -320,21 +391,27 @@ section LieSimp
 variable (c : ℝ) (X Y : PointVectorField m) (s : ℝ) (x : Fin m → ℝ) (μ : Fin m)
 lemma lieBracket_xi : (X.lieBracket Y).xi s x =
     X.actionBase (fun p ↦ Y.xi p.1 p.2) s x - Y.actionBase (fun p ↦ X.xi p.1 p.2) s x := by rfl
+
 lemma lieBracket_eta : (X.lieBracket Y).eta s x μ =
     X.actionBase (fun p ↦ Y.eta p.1 p.2 μ) s x -
       Y.actionBase (fun p ↦ X.eta p.1 p.2 μ) s x := by rfl
 attribute [simp] lieBracket_xi lieBracket_eta
 /-- Skew-symmetry of the Lie bracket: `[X, Y] = -[Y, X]`. -/
 theorem lieBracket_skew : X.lieBracket Y = -(Y.lieBracket X) := by ext s x <;> simp [neg_sub]
+
 lemma lieBracket_self : X.lieBracket X = 0 := by ext s x <;> simp
+
 lemma lieBracket_zero_left : (0 : PointVectorField m).lieBracket Y = 0 := by
   ext s x
   · rw [lieBracket_xi, zero_xi, actionBase_zero_left]; simp [actionBase_def]
   · rw [lieBracket_eta, zero_eta, Pi.zero_apply, actionBase_zero_left]; simp [actionBase_def]
+
 lemma lieBracket_zero_right : X.lieBracket 0 = 0 := by
   rw [lieBracket_skew, lieBracket_zero_left, neg_zero]
+
 lemma lieBracket_smul_left : (c • X).lieBracket Y = c • (X.lieBracket Y) := by
   ext s x <;> simp [mul_sub]
+
 lemma lieBracket_smul_right : X.lieBracket (c • Y) = c • (X.lieBracket Y) := by
   rw [lieBracket_skew, lieBracket_smul_left, ← smul_neg, ← lieBracket_skew]
 attribute [simp] lieBracket_self lieBracket_zero_left lieBracket_zero_right
@@ -351,6 +428,7 @@ theorem lieBracket_add_left
     rw [actionBase_add_right Z (hXxi (s, x)) (hYxi (s, x))]; ring
   · simp only [lieBracket_eta, add_eta, Pi.add_apply, actionBase_add_left]
     rw [actionBase_add_right Z (hXeta _ (s, x)) (hYeta _ (s, x))]; ring
+
 theorem lieBracket_add_right
     (hYxi : Differentiable ℝ (fun p : ℝ × (Fin m → ℝ) ↦ Y.xi p.1 p.2))
     (hZxi : Differentiable ℝ (fun p : ℝ × (Fin m → ℝ) ↦ Z.xi p.1 p.2))
@@ -359,6 +437,7 @@ theorem lieBracket_add_right
     X.lieBracket (Y + Z) = X.lieBracket Y + X.lieBracket Z := by
   rw [lieBracket_skew, lieBracket_add_left hYxi hZxi hYeta hZeta, neg_add, ← lieBracket_skew,
     ← lieBracket_skew]
+
 lemma lieBracket_xi_eq_coord_sum (hX : DifferentiableAt ℝ (fun p ↦ X.xi p.1 p.2) (s, x))
     (hY : DifferentiableAt ℝ (fun p ↦ Y.xi p.1 p.2) (s, x)) : (X.lieBracket Y).xi s x =
       (X.xi s x * paramPartial (fun p ↦ Y.xi p.1 p.2) s x +
@@ -366,6 +445,7 @@ lemma lieBracket_xi_eq_coord_sum (hX : DifferentiableAt ℝ (fun p ↦ X.xi p.1 
       (Y.xi s x * paramPartial (fun p ↦ X.xi p.1 p.2) s x +
         ∑ μ : Fin m, Y.eta s x μ * statePartial μ (fun p ↦ X.xi p.1 p.2) s x) := by
   rw [lieBracket_xi, actionBase_eq_coord_sum X hY, actionBase_eq_coord_sum Y hX]
+
 lemma lieBracket_eta_eq_coord_sum (ν : Fin m)
     (hX : DifferentiableAt ℝ (fun p ↦ X.eta p.1 p.2 ν) (s, x))
     (hY : DifferentiableAt ℝ (fun p ↦ Y.eta p.1 p.2 ν) (s, x)) : (X.lieBracket Y).eta s x ν =
@@ -382,6 +462,7 @@ variable {m : ℕ}
 /-- First-order total derivative `D_s A(s, x, v) = dA_(s, x)(1, v)`. -/
 noncomputable def totalDeriv1 (A : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x v : Fin m → ℝ) : ℝ :=
   fderiv ℝ A (s, x) (1, v)
+
 /-- Second-order total derivative `D_s H(s, x, v, a) = dH_(s, x, v)(1, v, a)`. -/
 noncomputable def totalDeriv2 (H : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ)
     (s : ℝ) (x v a : Fin m → ℝ) : ℝ := fderiv ℝ H (s, x, v) (1, v, a)
@@ -389,16 +470,23 @@ section TotalSimp
 variable (c : ℝ) (A : ℝ × (Fin m → ℝ) → ℝ) (H : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ)
   (s : ℝ) (x v a : Fin m → ℝ)
 lemma totalDeriv1_def : totalDeriv1 A s x v = fderiv ℝ A (s, x) (1, v) := by rfl
+
 lemma totalDeriv1_zero : totalDeriv1 (0 : ℝ × (Fin m → ℝ) → ℝ) s x v = 0 := by
   simp [totalDeriv1_def]
+
 lemma totalDeriv1_const : totalDeriv1 (fun _ ↦ c) s x v = 0 := by simp [totalDeriv1_def]
+
 lemma totalDeriv1_smul : totalDeriv1 (fun p ↦ c * A p) s x v = c * totalDeriv1 A s x v := by
   simp only [totalDeriv1_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 lemma totalDeriv2_def : totalDeriv2 H s x v a = fderiv ℝ H (s, x, v) (1, v, a) := by rfl
+
 lemma totalDeriv2_zero : totalDeriv2 (0 : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) s x v a = 0 := by
   simp [totalDeriv2_def]
+
 lemma totalDeriv2_const : totalDeriv2 (fun _ : ℝ × (Fin m → ℝ) × (Fin m → ℝ) ↦ c) s x v a = 0 := by
   simp [totalDeriv2_def]
+
 lemma totalDeriv2_smul : totalDeriv2 (fun q ↦ c * H q) s x v a = c * totalDeriv2 H s x v a := by
   simp only [totalDeriv2_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
 attribute [simp] totalDeriv1_zero totalDeriv1_const totalDeriv1_smul
@@ -410,18 +498,23 @@ variable {A B : ℝ × (Fin m → ℝ) → ℝ} {H K : ℝ × (Fin m → ℝ) ×
 theorem totalDeriv1_eq_coord_sum (hA : DifferentiableAt ℝ A (s, x)) :
     totalDeriv1 A s x v = paramPartial A s x + ∑ μ : Fin m, statePartial μ A s x * v μ := by
   rw [totalDeriv1_def, fderiv_eq_coord_sum hA, mul_one]
+
 lemma totalDeriv1_add (hA : DifferentiableAt ℝ A (s, x)) (hB : DifferentiableAt ℝ B (s, x)) :
     totalDeriv1 (fun p ↦ A p + B p) s x v = totalDeriv1 A s x v + totalDeriv1 B s x v := by
   rw [totalDeriv1_def, fderiv_fun_add hA hB, add_apply]; rfl
+
 lemma totalDeriv1_sum {ι : Type*} (t : Finset ι) (F : ι → ℝ × (Fin m → ℝ) → ℝ)
     (hF : ∀ i ∈ t, DifferentiableAt ℝ (F i) (s, x)) :
     totalDeriv1 (fun p ↦ ∑ i ∈ t, F i p) s x v = ∑ i ∈ t, totalDeriv1 (F i) s x v := by
   rw [totalDeriv1_def, fderiv_fun_sum hF, sum_apply]; rfl
+
 lemma totalDeriv1_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U)
     (h : ∀ s' : ℝ, ∀ y ∈ U, A (s', y) = B (s', y)) : totalDeriv1 A s x v = totalDeriv1 B s x v := by
   simp only [totalDeriv1_def, (eventuallyEq_of_open hU hx h).fderiv_eq]
+
 lemma totalDeriv2_congr_nhds (h : H =ᶠ[𝓝 (s, x, v)] K) :
     totalDeriv2 H s x v a = totalDeriv2 K s x v a := by simp only [totalDeriv2_def, h.fderiv_eq]
+
 /-- Differentiability and closed-form second total derivative of `totalDeriv1 A` for `C²` `A`. -/
 theorem hasFDerivAt_totalDeriv1 (hA : ContDiffAt ℝ 2 A (s, x)) :
     DifferentiableAt ℝ (fun q ↦ totalDeriv1 A q.1 q.2.1 q.2.2) (s, x, v) ∧
@@ -439,11 +532,13 @@ theorem hasFDerivAt_totalDeriv1 (hA : ContDiffAt ℝ 2 A (s, x)) :
   rw [totalDeriv2_def]; simp_rw [totalDeriv1_def]; rw [(h1.clm_apply h2).fderiv]
   simp only [add_apply, comp_apply, flip_apply, ContinuousLinearMap.prod_apply, zero_apply,
     coe_fst', coe_snd']; ring
+
 private lemma totalDeriv1_fst (s : ℝ) (x v : Fin m → ℝ) :
     totalDeriv1 (fun p : ℝ × (Fin m → ℝ) ↦ p.1) s x v = 1 := by
   have hf : HasFDerivAt (fun p : ℝ × (Fin m → ℝ) ↦ p.1)
       (ContinuousLinearMap.fst ℝ ℝ (Fin m → ℝ)) (s, x) := hasFDerivAt_fst
   simp [totalDeriv1_def, hf.fderiv]
+
 private lemma fderiv_eta_apply {X : PointVectorField m}
     (heta : DifferentiableAt ℝ (fun p ↦ X.eta p.1 p.2) (s, x)) (ν : Fin m) :
     fderiv ℝ (fun p ↦ X.eta p.1 p.2) (s, x) (1, v) ν =
@@ -459,15 +554,18 @@ variable {m : ℕ}
 noncomputable def prolong1Coeff (X : PointVectorField m) (s : ℝ) (x v : Fin m → ℝ) (ν : Fin m) :
     ℝ :=
   totalDeriv1 (fun p ↦ X.eta p.1 p.2 ν) s x v - v ν * totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v
+
 /-- First prolongation action `X^{[1]}(L)(s, x, v) = dL_(s, x, v)(ξ, η, η^{[1]})`. -/
 noncomputable def prolong1Action (X : PointVectorField m)
     (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) (s : ℝ) (x v : Fin m → ℝ) : ℝ :=
   fderiv ℝ L (s, x, v) (X.xi s x, X.eta s x, X.prolong1Coeff s x v)
+
 /-- Second prolongation coefficient `η^{[2]ν}(s, x, v, a) = D_s(η^{[1]ν}) - a^ν D_s(ξ)`. -/
 noncomputable def prolong2Coeff (X : PointVectorField m) (s : ℝ) (x v a : Fin m → ℝ) (ν : Fin m) :
     ℝ :=
   totalDeriv2 (fun q ↦ X.prolong1Coeff q.1 q.2.1 q.2.2 ν) s x v a -
     a ν * totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v
+
 /-- Second prolongation action `X^{[2]}(Φ)(s, x, v, a) = dΦ(ξ, η, η^{[1]}, η^{[2]})`. -/
 noncomputable def prolong2Action (X : PointVectorField m)
     (Φ : ℝ × (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) (s : ℝ) (x v a : Fin m → ℝ) : ℝ :=
@@ -478,34 +576,46 @@ variable (c : ℝ) (X : PointVectorField m) (L : ℝ × (Fin m → ℝ) × (Fin 
   (Φ : ℝ × (Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) (s : ℝ) (x v a : Fin m → ℝ) (μ ν : Fin m)
 lemma prolong1Coeff_def : X.prolong1Coeff s x v ν = totalDeriv1 (fun p ↦ X.eta p.1 p.2 ν) s x v -
     v ν * totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v := by rfl
+
 lemma prolong1Coeff_zero : (0 : PointVectorField m).prolong1Coeff s x v ν = 0 := by
   simp [prolong1Coeff_def]
+
 lemma prolong1Coeff_smul : (c • X).prolong1Coeff s x v ν = c * X.prolong1Coeff s x v ν := by
   simp only [prolong1Coeff_def, smul_eta, smul_xi, Pi.smul_apply, smul_eq_mul, totalDeriv1_smul]
   ring
+
 lemma prolong1Coeff_paramTrans : (paramTrans m).prolong1Coeff s x v ν = 0 := by
   simp [prolong1Coeff_def]
+
 lemma prolong1Coeff_coordBasis : (coordBasis μ).prolong1Coeff s x v ν = 0 := by
   simp [prolong1Coeff_def]
+
 lemma prolong1Coeff_paramScale : (paramScale m).prolong1Coeff s x v ν = -v ν := by
   simp [prolong1Coeff_def, totalDeriv1_fst]
+
 lemma prolong1Action_def : X.prolong1Action L s x v =
     fderiv ℝ L (s, x, v) (X.xi s x, X.eta s x, X.prolong1Coeff s x v) := by rfl
+
 lemma prolong1Action_zero_left : (0 : PointVectorField m).prolong1Action L s x v = 0 := by
   have hc : (0 : PointVectorField m).prolong1Coeff s x v = 0 := funext fun _ ↦ prolong1Coeff_zero ..
   rw [prolong1Action_def, zero_xi, zero_eta, hc]; exact map_zero _
+
 lemma prolong1Action_zero_right :
     X.prolong1Action (0 : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) s x v = 0 := by
   simp [prolong1Action_def]
+
 lemma prolong1Action_const : X.prolong1Action (fun _ ↦ c) s x v = 0 := by simp [prolong1Action_def]
+
 lemma prolong1Action_smul_left : (c • X).prolong1Action L s x v = c * X.prolong1Action L s x v := by
   have hc : (c • X).prolong1Coeff s x v = c • X.prolong1Coeff s x v :=
     funext fun ν ↦ prolong1Coeff_smul c X s x v ν
   rw [prolong1Action_def, prolong1Action_def, smul_xi, smul_eta, hc]
   exact (map_smul (fderiv ℝ L (s, x, v)) c (X.xi s x, X.eta s x, X.prolong1Coeff s x v)).trans rfl
+
 lemma prolong1Action_smul_right :
     X.prolong1Action (fun q ↦ c * L q) s x v = c * X.prolong1Action L s x v := by
   simp only [prolong1Action_def, fderiv_const_mul_uncond, smul_apply, smul_eq_mul]
+
 lemma prolong2Coeff_def : X.prolong2Coeff s x v a ν =
     totalDeriv2 (fun q ↦ X.prolong1Coeff q.1 q.2.1 q.2.2 ν) s x v a -
       a ν * totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v := by rfl
@@ -514,18 +624,23 @@ attribute [simp] prolong1Coeff_zero prolong1Coeff_smul prolong1Coeff_paramTrans
   prolong1Action_zero_right prolong1Action_const prolong1Action_smul_left prolong1Action_smul_right
 lemma prolong2Coeff_zero : (0 : PointVectorField m).prolong2Coeff s x v a ν = 0 := by
   simp [prolong2Coeff_def]
+
 lemma prolong2Coeff_smul : (c • X).prolong2Coeff s x v a ν = c * X.prolong2Coeff s x v a ν := by
   simp only [prolong2Coeff_def, prolong1Coeff_smul, totalDeriv2_smul, smul_xi, totalDeriv1_smul]
   ring
+
 lemma prolong2Coeff_paramTrans : (paramTrans m).prolong2Coeff s x v a ν = 0 := by
   simp [prolong2Coeff_def]
+
 lemma prolong2Coeff_coordBasis : (coordBasis μ).prolong2Coeff s x v a ν = 0 := by
   simp [prolong2Coeff_def]
+
 lemma prolong2Coeff_paramScale : (paramScale m).prolong2Coeff s x v a ν = -2 * a ν := by
   rw [prolong2Coeff_def]; simp only [prolong1Coeff_paramScale, paramScale_xi, totalDeriv1_fst]
   have h1 : HasFDerivAt (fun q : ℝ × (Fin m → ℝ) × (Fin m → ℝ) ↦ -q.2.2 ν) (-(j1VCoord ν))
       (s, x, v) := (j1VCoord ν).hasFDerivAt.fun_neg
   rw [totalDeriv2_def, h1.fderiv]; simp only [neg_apply, comp_apply, proj_apply, coe_snd']; ring
+
 lemma prolong2Action_def : X.prolong2Action Φ s x v a = fderiv ℝ Φ (s, x, v, a)
     (X.xi s x, X.eta s x, X.prolong1Coeff s x v, X.prolong2Coeff s x v a) := by rfl
 attribute [simp] prolong2Coeff_zero prolong2Coeff_smul prolong2Coeff_paramTrans
@@ -545,6 +660,7 @@ theorem prolong1Coeff_eq_coord_sum (X : PointVectorField m) (ν : Fin m)
     mul_add, Finset.mul_sum, Finset.sum_congr rfl fun μ _ ↦
       show v ν * (statePartial μ (fun p ↦ X.xi p.1 p.2) s x * v μ) =
         statePartial μ (fun p ↦ X.xi p.1 p.2) s x * v μ * v ν by ring]; ring
+
 lemma prolong1Coeff_add (ν : Fin m)
     (hXxi : DifferentiableAt ℝ (fun p ↦ X.xi p.1 p.2) (s, x))
     (hYxi : DifferentiableAt ℝ (fun p ↦ Y.xi p.1 p.2) (s, x))
@@ -553,12 +669,14 @@ lemma prolong1Coeff_add (ν : Fin m)
     (X + Y).prolong1Coeff s x v ν = X.prolong1Coeff s x v ν + Y.prolong1Coeff s x v ν := by
   simp only [prolong1Coeff_def, add_eta, add_xi, Pi.add_apply]
   rw [totalDeriv1_add hXeta hYeta, totalDeriv1_add hXxi hYxi]; ring
+
 lemma prolong1Coeff_sum {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m) (ν : Fin m)
     (hxi : ∀ i ∈ t, DifferentiableAt ℝ (fun p ↦ (f i).xi p.1 p.2) (s, x))
     (heta : ∀ i ∈ t, DifferentiableAt ℝ (fun p ↦ (f i).eta p.1 p.2 ν) (s, x)) :
     (∑ i ∈ t, f i).prolong1Coeff s x v ν = ∑ i ∈ t, (f i).prolong1Coeff s x v ν := by
   simp only [prolong1Coeff_def, sum_eta, sum_xi, Finset.sum_apply]
   rw [totalDeriv1_sum t _ heta, totalDeriv1_sum t _ hxi, Finset.mul_sum, Finset.sum_sub_distrib]
+
 lemma prolong1Coeff_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U) (ν : Fin m)
     (hxi : ∀ s' : ℝ, ∀ y ∈ U, X.xi s' y = Y.xi s' y)
     (heta : ∀ s' : ℝ, ∀ y ∈ U, X.eta s' y ν = Y.eta s' y ν) :
@@ -566,6 +684,7 @@ lemma prolong1Coeff_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x
   rw [prolong1Coeff_def, prolong1Coeff_def,
     totalDeriv1_congr_open (A := fun p ↦ X.eta p.1 p.2 ν) (B := fun p ↦ Y.eta p.1 p.2 ν) hU hx heta,
     totalDeriv1_congr_open (A := fun p ↦ X.xi p.1 p.2) (B := fun p ↦ Y.xi p.1 p.2) hU hx hxi]
+
 lemma prolong1Coeff_spatial (V : (Fin m → ℝ) → (Fin m → ℝ)) (s : ℝ) (x v : Fin m → ℝ) (ν : Fin m)
     (hV : DifferentiableAt ℝ (fun y ↦ V y ν) x) :
     (spatial V).prolong1Coeff s x v ν = fderiv ℝ (fun y ↦ V y ν) x v := by
@@ -574,6 +693,7 @@ lemma prolong1Coeff_spatial (V : (Fin m → ℝ) → (Fin m → ℝ)) (s : ℝ) 
   have hsnd : HasFDerivAt (Prod.snd : ℝ × (Fin m → ℝ) → Fin m → ℝ)
       (ContinuousLinearMap.snd ℝ ℝ (Fin m → ℝ)) (s, x) := hasFDerivAt_snd
   simpa [Function.comp_def] using congrArg (· (1, v)) (hV.hasFDerivAt.comp (s, x) hsnd).fderiv
+
 lemma prolong1Action_add_left (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ)
     (hXxi : DifferentiableAt ℝ (fun p ↦ X.xi p.1 p.2) (s, x))
     (hYxi : DifferentiableAt ℝ (fun p ↦ Y.xi p.1 p.2) (s, x))
@@ -585,6 +705,7 @@ lemma prolong1Action_add_left (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) →
       ((differentiableAt_pi.mp hXeta) ν) ((differentiableAt_pi.mp hYeta) ν)
   rw [prolong1Action_def, prolong1Action_def, prolong1Action_def, add_xi, add_eta, hc,
     ← Prod.mk_add_mk, ← Prod.mk_add_mk, map_add]
+
 lemma prolong1Action_sum_left {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m)
     (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ)
     (hxi : ∀ i ∈ t, DifferentiableAt ℝ (fun p ↦ (f i).xi p.1 p.2) (s, x))
@@ -597,11 +718,13 @@ lemma prolong1Action_sum_left {ι : Type*} (t : Finset ι) (f : ι → PointVect
       ∑ i ∈ t, ((f i).xi s x, (f i).eta s x, (f i).prolong1Coeff s x v) := by
     ext <;> simp [Prod.fst_sum, Prod.snd_sum]
   rw [prolong1Action_def, sum_xi, sum_eta, hc, hmk, map_sum]; rfl
+
 lemma prolong1Action_add_right (X : PointVectorField m) {L₁ L₂ : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ}
     (h₁ : DifferentiableAt ℝ L₁ (s, x, v)) (h₂ : DifferentiableAt ℝ L₂ (s, x, v)) :
     X.prolong1Action (fun q ↦ L₁ q + L₂ q) s x v =
       X.prolong1Action L₁ s x v + X.prolong1Action L₂ s x v := by
   rw [prolong1Action_def, fderiv_fun_add h₁ h₂, add_apply]; rfl
+
 lemma prolong1Action_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U)
     (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) (hx : x ∈ U)
     (hxi : ∀ s' : ℝ, ∀ y ∈ U, X.xi s' y = Y.xi s' y)
@@ -610,6 +733,7 @@ lemma prolong1Action_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U)
   have hc : X.prolong1Coeff s x v = Y.prolong1Coeff s x v :=
     funext fun ν ↦ prolong1Coeff_congr_open hU hx ν hxi fun s' y hy ↦ congrFun (heta s' y hy) ν
   rw [prolong1Action_def, prolong1Action_def, hxi s x hx, heta s x hx, hc]
+
 /-- Bridge to `TauCeti.lagrangianVariation` for vertical vector fields (`X.xi = 0`). -/
 theorem prolong1Action_eq_lagrangianVariation {L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ}
     (hxi : X.xi = 0) (hL : DifferentiableAt ℝ L (s, x, v))
@@ -623,6 +747,7 @@ theorem prolong1Action_eq_lagrangianVariation {L : ℝ × (Fin m → ℝ) × (Fi
   rw [prolong1Action_def, hxi, Pi.zero_apply, Pi.zero_apply, hc, TauCeti.lagrangianVariation_apply]
   change fderiv ℝ L (s, x, v) (0, X.eta s x, _) = _
   rw [TauCeti.fderiv_slice_right (a := s) (b := (x, v)) hL]; rfl
+
 /-- Closed-form `C²` formula for `prolong2Coeff`. -/
 theorem prolong2Coeff_eq_of_contDiffAt (ν : Fin m)
     (hxi : ContDiffAt ℝ 2 (fun p ↦ X.xi p.1 p.2) (s, x))
@@ -645,6 +770,7 @@ theorem prolong2Coeff_eq_of_contDiffAt (ν : Fin m)
       totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v * a ν) -
     a ν * totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v = _
   rw [h1.2 a, h2.2 a, totalDeriv1_def]; ring
+
 private lemma fderiv_snd_add {f g : ℝ × (Fin m → ℝ) → ℝ}
     (hf : ContDiffAt ℝ 2 f (s, x)) (hg : ContDiffAt ℝ 2 g (s, x)) (u w : ℝ × (Fin m → ℝ)) :
     fderiv ℝ (fderiv ℝ (fun p ↦ f p + g p)) (s, x) u w =
@@ -655,6 +781,7 @@ private lemma fderiv_snd_add {f g : ℝ × (Fin m → ℝ) → ℝ}
   rw [hev.fderiv_eq, fderiv_fun_add
     ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))
     ((hg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num))]; rfl
+
 theorem prolong2Coeff_add (ν : Fin m)
     (hXxi : ContDiffAt ℝ 2 (fun p ↦ X.xi p.1 p.2) (s, x))
     (hYxi : ContDiffAt ℝ 2 (fun p ↦ Y.xi p.1 p.2) (s, x))
@@ -669,6 +796,7 @@ theorem prolong2Coeff_add (ν : Fin m)
     fderiv_fun_add (hXeta.differentiableAt (by norm_num)) (hYeta.differentiableAt (by norm_num)),
     fderiv_fun_add (hXxi.differentiableAt (by norm_num)) (hYxi.differentiableAt (by norm_num))]
   simp only [add_apply]; ring
+
 theorem prolong2Coeff_sum {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m) (ν : Fin m)
     (hxi : ∀ i ∈ t, ContDiffAt ℝ 2 (fun p ↦ (f i).xi p.1 p.2) (s, x))
     (heta : ∀ i ∈ t, ContDiffAt ℝ 2 (fun p ↦ (f i).eta p.1 p.2 ν) (s, x)) :
@@ -684,6 +812,7 @@ theorem prolong2Coeff_sum {ι : Type*} (t : Finset ι) (f : ι → PointVectorFi
         ContDiffAt.sum fun i hi ↦ heta i (Finset.mem_cons_of_mem hi))).trans ?_
     rw [ih (fun i hi ↦ hxi i (Finset.mem_cons_of_mem hi))
       (fun i hi ↦ heta i (Finset.mem_cons_of_mem hi))]
+
 lemma prolong2Coeff_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x ∈ U) (ν : Fin m)
     (hxi : ∀ s' : ℝ, ∀ y ∈ U, X.xi s' y = Y.xi s' y)
     (heta : ∀ s' : ℝ, ∀ y ∈ U, X.eta s' y ν = Y.eta s' y ν) :
@@ -694,6 +823,7 @@ lemma prolong2Coeff_congr_open {U : Set (Fin m → ℝ)} (hU : IsOpen U) (hx : x
       fun _ hq ↦ prolong1Coeff_congr_open hU hq.2.1 ν hxi heta
   rw [prolong2Coeff_def, prolong2Coeff_def, totalDeriv2_congr_nhds hev,
     totalDeriv1_congr_open (A := fun p ↦ X.xi p.1 p.2) (B := fun p ↦ Y.xi p.1 p.2) hU hx hxi]
+
 /-- Second prolongation coefficient of a `C²` spatial vector field `V(x) ∂_x`. -/
 theorem prolong2Coeff_spatial {V : (Fin m → ℝ) → (Fin m → ℝ)} (ν : Fin m)
     (hV : ContDiffAt ℝ 2 (fun y ↦ V y ν) x) :
@@ -725,17 +855,21 @@ def IsNoetherPointSymmetryOn (U : Set (Fin m → ℝ)) (X : PointVectorField m)
   ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ,
     X.prolong1Action L s x v + totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v * L (s, x, v) =
       totalDeriv1 A s x v
+
 lemma isNoetherPointSymmetryOn_iff : IsNoetherPointSymmetryOn U X L A ↔
     ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ,
       X.prolong1Action L s x v + totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v * L (s, x, v) =
         totalDeriv1 A s x v := by rfl
+
 /-- Strict (zero-gauge) Noether point symmetry on `U`: `X^{[1]}(L) + D_s(ξ) · L = 0`. -/
 def IsStrictNoetherPointSymmetryOn (U : Set (Fin m → ℝ)) (X : PointVectorField m)
     (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) : Prop := IsNoetherPointSymmetryOn U X L 0
+
 lemma isStrictNoetherPointSymmetryOn_iff : IsStrictNoetherPointSymmetryOn U X L ↔
     ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ,
       X.prolong1Action L s x v + totalDeriv1 (fun p ↦ X.xi p.1 p.2) s x v * L (s, x, v) = 0 := by
   simp only [IsStrictNoetherPointSymmetryOn, IsNoetherPointSymmetryOn, totalDeriv1_zero]
+
 lemma IsNoetherPointSymmetryOn.congr_open (hU : IsOpen U) (hX : IsNoetherPointSymmetryOn U X L A)
     (hxi : ∀ s : ℝ, ∀ x ∈ U, X.xi s x = Y.xi s x) (heta : ∀ s : ℝ, ∀ x ∈ U, X.eta s x = Y.eta s x)
     (hAB : ∀ s : ℝ, ∀ x ∈ U, A (s, x) = B (s, x)) : IsNoetherPointSymmetryOn U Y L B :=
@@ -743,14 +877,17 @@ lemma IsNoetherPointSymmetryOn.congr_open (hU : IsOpen U) (hX : IsNoetherPointSy
     rw [← PointVectorField.prolong1Action_congr_open (s := s) (v := v) hU L hx hxi heta,
       ← totalDeriv1_congr_open (A := fun p ↦ X.xi p.1 p.2) (B := fun p ↦ Y.xi p.1 p.2) hU hx hxi,
       ← totalDeriv1_congr_open (s := s) (v := v) hU hx hAB]; exact hX s x hx v
+
 lemma isStrictNoetherPointSymmetryOn_zero (U : Set (Fin m → ℝ))
     (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) : IsStrictNoetherPointSymmetryOn U 0 L := by
   rw [isStrictNoetherPointSymmetryOn_iff]; intro s x _ v; simp
+
 lemma IsStrictNoetherPointSymmetryOn.smul (hX : IsStrictNoetherPointSymmetryOn U X L) (c : ℝ) :
     IsStrictNoetherPointSymmetryOn U (c • X) L := by
   rw [isStrictNoetherPointSymmetryOn_iff] at hX ⊢; intro s x hx v
   simp only [PointVectorField.prolong1Action_smul_left, PointVectorField.smul_xi, totalDeriv1_smul]
   linear_combination c * hX s x hx v
+
 theorem IsStrictNoetherPointSymmetryOn.add
     (hX : IsStrictNoetherPointSymmetryOn U X L) (hY : IsStrictNoetherPointSymmetryOn U Y L)
     (hXxi : ∀ s : ℝ, ∀ x ∈ U, DifferentiableAt ℝ (fun p ↦ X.xi p.1 p.2) (s, x))
@@ -763,6 +900,7 @@ theorem IsStrictNoetherPointSymmetryOn.add
     (hXeta s x hx) (hYeta s x hx)]
   simp only [PointVectorField.add_xi]; rw [totalDeriv1_add (hXxi s x hx) (hYxi s x hx)]
   linear_combination hX s x hx v + hY s x hx v
+
 theorem isStrictNoetherPointSymmetryOn_sum {ι : Type*} (t : Finset ι)
     (f : ι → PointVectorField m) (hf : ∀ i ∈ t, IsStrictNoetherPointSymmetryOn U (f i) L)
     (hxi : ∀ i ∈ t, ∀ s : ℝ, ∀ x ∈ U, DifferentiableAt ℝ (fun p ↦ (f i).xi p.1 p.2) (s, x))
@@ -774,21 +912,25 @@ theorem isStrictNoetherPointSymmetryOn_sum {ι : Type*} (t : Finset ι)
   simp only [PointVectorField.sum_xi]
   rw [totalDeriv1_sum t _ (fun i hi ↦ hxi i hi s x hx), Finset.sum_mul, ← Finset.sum_add_distrib]
   exact Finset.sum_eq_zero fun i hi ↦ isStrictNoetherPointSymmetryOn_iff.mp (hf i hi) s x hx v
+
 /-- Generalized Noether current (allowing `ξ ≠ 0`). -/
 noncomputable def noetherCurrent (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ)
     (X : PointVectorField m) (A : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x v : Fin m → ℝ) : ℝ :=
   L (s, x, v) * X.xi s x +
     fderiv ℝ (fun w ↦ L (s, x, w)) v (X.eta s x - X.xi s x • v) - A (s, x)
+
 lemma noetherCurrent_def (L : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → ℝ) (X : PointVectorField m)
     (A : ℝ × (Fin m → ℝ) → ℝ) (s : ℝ) (x v : Fin m → ℝ) :
     noetherCurrent L X A s x v = L (s, x, v) * X.xi s x +
       fderiv ℝ (fun w ↦ L (s, x, w)) v (X.eta s x - X.xi s x • v) - A (s, x) := by rfl
+
 /-- Bridge to `TauCeti.noetherCharge` when `X.xi s x = 0`. -/
 theorem noetherCurrent_eq_noetherCharge {s : ℝ} {x v : Fin m → ℝ} (hxi : X.xi s x = 0) :
     noetherCurrent L X A s x v =
       TauCeti.noetherCharge (fun t qv ↦ L (t, qv.1, qv.2))
         (fun p ↦ X.eta p.1 p.2) A s (x, v) := by
   simp [noetherCurrent_def, TauCeti.noetherCharge_apply, hxi]
+
 private lemma fderiv_L_split {s : ℝ} {x v : Fin m → ℝ} (hL : DifferentiableAt ℝ L (s, x, v))
     (δs : ℝ) (δx δv : Fin m → ℝ) : fderiv ℝ L (s, x, v) (δs, δx, δv) =
       δs * fderiv ℝ L (s, x, v) (1, 0, 0) + fderiv ℝ (fun y ↦ L (s, y, v)) x δx +
@@ -805,6 +947,7 @@ private lemma fderiv_L_split {s : ℝ} {x v : Fin m → ℝ} (hL : Differentiabl
     simpa [Function.comp_def] using congrArg (· δv) (hL.hasFDerivAt.comp v hv_m).fderiv
   conv_lhs => rw [h1]
   rw [map_add, map_add, map_smul, smul_eq_mul, hx, hv]
+
 /-- **Generalized Noether's theorem** (pointwise in time) along a curve `γ`. -/
 theorem hasDerivAt_noetherCurrent_eq_zero {γ : ℝ → (Fin m → ℝ)} {t : ℝ}
     (hγ : DifferentiableAt ℝ γ t) (hγ' : DifferentiableAt ℝ (deriv γ) t)
@@ -842,6 +985,7 @@ theorem hasDerivAt_noetherCurrent_eq_zero {γ : ℝ → (Fin m → ℝ)} {t : �
     fderiv_L_split hL (X.xi t (γ t)) (X.eta t (γ t)) (X.prolong1Coeff t (γ t) v),
     fderiv_L_split hL 1 v a]
   simp only [one_mul, map_sub, map_smul, smul_eq_mul]; ring
+
 /-- **Generalized Noether's theorem** on an open preconnected set of times `I`. -/
 theorem noetherCurrent_eq_of_eulerLagrange {I : Set ℝ} (hI : IsOpen I) (hIc : IsPreconnected I)
     {γ : ℝ → (Fin m → ℝ)} (hsym : IsNoetherPointSymmetryOn U X L A) (hmem : ∀ t ∈ I, γ t ∈ U)
@@ -859,6 +1003,7 @@ theorem noetherCurrent_eq_of_eulerLagrange {I : Set ℝ} (hI : IsOpen I) (hIc : 
   hI.is_const_of_deriv_eq_zero hIc
     (fun t ht ↦ (hd t ht).differentiableAt.differentiableWithinAt)
     (fun t ht ↦ (hd t ht).deriv) h₀ h₁
+
 /-- Pointwise 2-jet version of generalized Noether's theorem. -/
 theorem totalDeriv2_noetherCurrent_eq_zero {s : ℝ} {x v a : Fin m → ℝ}
     (hL : ContDiffAt ℝ 2 L (s, x, v))
@@ -925,9 +1070,11 @@ def IsSecondOrderOdeSymmetryOn (U : Set (Fin m → ℝ)) (X : PointVectorField m
     (F : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → (Fin m → ℝ)) : Prop :=
   ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ, ∀ α : Fin m,
     X.prolong2Coeff s x v (F (s, x, v)) α = X.prolong1Action (fun q ↦ F q α) s x v
+
 lemma isSecondOrderOdeSymmetryOn_iff : IsSecondOrderOdeSymmetryOn U X F ↔
     ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ, ∀ α : Fin m,
       X.prolong2Coeff s x v (F (s, x, v)) α = X.prolong1Action (fun q ↦ F q α) s x v := by rfl
+
 /-- Evaluation of the second prolongation action on `a^α - F^α(s, x, v)`. -/
 theorem prolong2Action_sub_eq (X : PointVectorField m) {s : ℝ} {x v a : Fin m → ℝ} (α : Fin m)
     (hF : DifferentiableAt ℝ (fun q ↦ F q α) (s, x, v)) :
@@ -941,6 +1088,7 @@ theorem prolong2Action_sub_eq (X : PointVectorField m) {s : ℝ} {x v a : Fin m 
     (j2ACoord α).hasFDerivAt.fun_sub hcomp
   rw [PointVectorField.prolong2Action_def, hsub.fderiv, PointVectorField.prolong1Action_def]
   simp only [sub_apply, comp_apply, proj_apply, ContinuousLinearMap.prod_apply, coe_fst', coe_snd']
+
 /-- `IsSecondOrderOdeSymmetryOn` is equivalent to `X^{[2]}(a^α - F^α) = 0` on `a = F(s, x, v)`. -/
 theorem isSecondOrderOdeSymmetryOn_iff_prolong2Action
     (hF : ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ, DifferentiableAt ℝ F (s, x, v)) :
@@ -952,25 +1100,30 @@ theorem isSecondOrderOdeSymmetryOn_iff_prolong2Action
     fun h s x hx v α ↦ sub_eq_zero.mp <|
       (prolong2Action_sub_eq X α ((differentiableAt_pi.mp (hF s x hx v)) α)).symm.trans
         (h s x hx v α)⟩
+
 lemma IsSecondOrderOdeSymmetryOn.congr_open (hU : IsOpen U) (hX : IsSecondOrderOdeSymmetryOn U X F)
     (hxi : ∀ s : ℝ, ∀ x ∈ U, X.xi s x = Y.xi s x) (heta : ∀ s : ℝ, ∀ x ∈ U, X.eta s x = Y.eta s x) :
     IsSecondOrderOdeSymmetryOn U Y F := fun s x hx v α ↦ by
   rw [← PointVectorField.prolong2Coeff_congr_open hU hx α hxi
       (fun s' y hy ↦ congrFun (heta s' y hy) α),
     ← PointVectorField.prolong1Action_congr_open hU _ hx hxi heta]; exact hX s x hx v α
+
 lemma isSecondOrderOdeSymmetryOn_zero (U : Set (Fin m → ℝ))
     (F : ℝ × (Fin m → ℝ) × (Fin m → ℝ) → (Fin m → ℝ)) :
     IsSecondOrderOdeSymmetryOn U 0 F := fun _ _ _ _ _ ↦ by simp
+
 lemma IsSecondOrderOdeSymmetryOn.smul (hX : IsSecondOrderOdeSymmetryOn U X F) (c : ℝ) :
     IsSecondOrderOdeSymmetryOn U (c • X) F := fun s x hx v α ↦ by
   simp only [PointVectorField.prolong2Coeff_smul, PointVectorField.prolong1Action_smul_left,
     hX s x hx v α]
+
 private lemma contDiffAt_proj_eta {s : ℝ} {x : Fin m → ℝ} (α : Fin m)
     (h : ContDiffAt ℝ 2 (fun p ↦ X.eta p.1 p.2) (s, x)) :
     ContDiffAt ℝ 2 (fun p ↦ X.eta p.1 p.2 α) (s, x) := by
   simpa [Function.comp_def] using
     ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m ↦ ℝ) α).contDiff.contDiffAt).comp
       (s, x) h
+
 theorem IsSecondOrderOdeSymmetryOn.add
     (hX : IsSecondOrderOdeSymmetryOn U X F) (hY : IsSecondOrderOdeSymmetryOn U Y F)
     (hXxi : ∀ s : ℝ, ∀ x ∈ U, ContDiffAt ℝ 2 (fun p ↦ X.xi p.1 p.2) (s, x))
@@ -983,6 +1136,7 @@ theorem IsSecondOrderOdeSymmetryOn.add
     PointVectorField.prolong1Action_add_left _ ((hXxi s x hx).differentiableAt (by norm_num))
       ((hYxi s x hx).differentiableAt (by norm_num)) ((hXeta s x hx).differentiableAt (by norm_num))
       ((hYeta s x hx).differentiableAt (by norm_num)), hX s x hx v α, hY s x hx v α]
+
 theorem isSecondOrderOdeSymmetryOn_sum {ι : Type*} (t : Finset ι) (f : ι → PointVectorField m)
     (hf : ∀ i ∈ t, IsSecondOrderOdeSymmetryOn U (f i) F)
     (hxi : ∀ i ∈ t, ∀ s : ℝ, ∀ x ∈ U, ContDiffAt ℝ 2 (fun p ↦ (f i).xi p.1 p.2) (s, x))
@@ -994,6 +1148,7 @@ theorem isSecondOrderOdeSymmetryOn_sum {ι : Type*} (t : Finset ι) (f : ι → 
       (fun i hi ↦ (hxi i hi s x hx).differentiableAt (by norm_num))
       (fun i hi ↦ (heta i hi s x hx).differentiableAt (by norm_num))]
   exact Finset.sum_congr rfl fun i hi ↦ hf i hi s x hx v α
+
 private lemma fderiv_autonomous_param_zero {s : ℝ} {x v : Fin m → ℝ} (α : Fin m)
     (haut : ∀ τ : ℝ, F (τ, x, v) = F (0, x, v))
     (hF : DifferentiableAt ℝ (fun q ↦ F q α) (s, x, v)) :
@@ -1006,6 +1161,7 @@ private lemma fderiv_autonomous_param_zero {s : ℝ} {x v : Fin m → ℝ} (α :
   have hconst : (fun τ : ℝ ↦ F (τ, x, v) α) = fun _ ↦ F (0, x, v) α :=
     funext fun τ ↦ congrFun (haut τ) α
   rw [hconst] at hc; exact hc.unique (hasDerivAt_const s (F (0, x, v) α))
+
 /-- **Universal parameter-translation symmetry** for autonomous differentiable `x'' = F(x, x')`. -/
 theorem isSecondOrderOdeSymmetryOn_paramTrans
     (haut : ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ, F (s, x, v) = F (0, x, v))
@@ -1016,6 +1172,7 @@ theorem isSecondOrderOdeSymmetryOn_paramTrans
     PointVectorField.paramTrans_xi, PointVectorField.paramTrans_eta, hz,
     fderiv_autonomous_param_zero α (fun τ ↦ haut τ x hx v)
       ((differentiableAt_pi.mp (hF s x hx v)) α)]
+
 /-- **Universal parameter-scaling symmetry** for autonomous quadratic sprays `x'' = F(x, x')`. -/
 theorem isSecondOrderOdeSymmetryOn_paramScale
     (haut : ∀ s : ℝ, ∀ x ∈ U, ∀ v : Fin m → ℝ, F (s, x, v) = F (0, x, v))
@@ -1051,11 +1208,14 @@ end SecondOrderOde
 section Witnesses
 /-- Free particle kinetic Lagrangian `L(s, x, v) = (v 0)^2` on `ℝ × (Fin 1 → ℝ)`. -/
 def freeParticleLagrangian (q : ℝ × (Fin 1 → ℝ) × (Fin 1 → ℝ)) : ℝ := (q.2.2 0) ^ 2
+
 lemma freeParticleLagrangian_def (q : ℝ × (Fin 1 → ℝ) × (Fin 1 → ℝ)) :
     freeParticleLagrangian q = (q.2.2 0) ^ 2 := by rfl
+
 private lemma hasFDerivAt_free (s : ℝ) (x v : Fin 1 → ℝ) :
     HasFDerivAt freeParticleLagrangian ((2 * v 0) • j1VCoord (0 : Fin 1)) (s, x, v) :=
   hasFDerivAt_coord_sq (j1VCoord (0 : Fin 1)) (s, x, v)
+
 /-- Positive witness: `∂_s` is a strict Noether point symmetry of `L(s, x, v) = (v 0)^2`. -/
 theorem isStrictNoetherPointSymmetryOn_paramTrans_free :
     IsStrictNoetherPointSymmetryOn (Set.univ : Set (Fin 1 → ℝ))
@@ -1064,6 +1224,7 @@ theorem isStrictNoetherPointSymmetryOn_paramTrans_free :
   have hz : (PointVectorField.paramTrans 1).prolong1Coeff s x v = 0 := funext fun _ ↦ by simp
   rw [PointVectorField.prolong1Action_def, (hasFDerivAt_free s x v).fderiv,
     PointVectorField.paramTrans_xi, PointVectorField.paramTrans_eta, hz]; simp [totalDeriv1_const]
+
 /-- Negative witness: `s ∂_s` is not a strict Noether point symmetry of `L(s, x, v) = (v 0)^2`. -/
 theorem not_isStrictNoetherPointSymmetryOn_paramScale_free :
     ¬ IsStrictNoetherPointSymmetryOn (Set.univ : Set (Fin 1 → ℝ))
@@ -1076,21 +1237,25 @@ theorem not_isStrictNoetherPointSymmetryOn_paramScale_free :
   simp only [PointVectorField.paramScale_xi, PointVectorField.paramScale_eta, hc,
     totalDeriv1_fst, freeParticleLagrangian_def] at h0
   norm_num at h0
+
 /-- Positive witness: `∂_s` is a Lie point symmetry of `x'' = 0` on `m = 1`. -/
 theorem isSecondOrderOdeSymmetryOn_paramTrans_zero :
     IsSecondOrderOdeSymmetryOn (Set.univ : Set (Fin 1 → ℝ)) (PointVectorField.paramTrans 1) 0 :=
   isSecondOrderOdeSymmetryOn_paramTrans (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ differentiableAt_const _)
+
 /-- Positive witness: `s ∂_s` is a Lie point symmetry of `x'' = 0` on `m = 1`. -/
 theorem isSecondOrderOdeSymmetryOn_paramScale_zero :
     IsSecondOrderOdeSymmetryOn (Set.univ : Set (Fin 1 → ℝ)) (PointVectorField.paramScale 1) 0 :=
   isSecondOrderOdeSymmetryOn_paramScale (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ by simp)
     (fun _ _ _ _ ↦ differentiableAt_const _)
+
 private lemma snd_fderiv_coord_sq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : E →L[ℝ] ℝ) (z u : E) :
     fderiv ℝ (fderiv ℝ (fun p : E ↦ (L p) ^ 2)) z u u = 2 * (L u) ^ 2 := by
   have heq : fderiv ℝ (fun p : E ↦ (L p) ^ 2) = fun p ↦ (2 * L p) • L :=
     funext fun p ↦ (hasFDerivAt_coord_sq L p).fderiv
   rw [heq, (((L.hasFDerivAt (x := z)).const_mul 2).smul_const L).fderiv]; simp [pow_two]; ring
+
 /-- Negative witness: `s² ∂_x` is not a Lie point symmetry of `x'' = 0` on `m = 1`. -/
 theorem not_isSecondOrderOdeSymmetryOn_paramSq_zero :
     ¬ IsSecondOrderOdeSymmetryOn (Set.univ : Set (Fin 1 → ℝ))
@@ -1104,6 +1269,7 @@ theorem not_isSecondOrderOdeSymmetryOn_paramSq_zero :
   have h2 := snd_fderiv_coord_sq ps (0, 0) (1, 0); simp only [ps, coe_fst'] at h2
   have hz : fderiv ℝ (fun p : ℝ × (Fin 1 → ℝ) ↦ p.1 ^ 2) (0, 0) (0, 0) = 0 := map_zero _
   simp [h2, hz] at h0'
+
 /-- Negative witness: `x² ∂_s` is not a Lie point symmetry of `x'' = 0` on `m = 1`. -/
 theorem not_isSecondOrderOdeSymmetryOn_stateSq_zero :
     ¬ IsSecondOrderOdeSymmetryOn (Set.univ : Set (Fin 1 → ℝ))

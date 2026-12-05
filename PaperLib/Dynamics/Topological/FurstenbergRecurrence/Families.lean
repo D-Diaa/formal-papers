@@ -43,8 +43,10 @@ section FurstenbergFamilies
 
 /-- A Furstenberg family on $\mathbb{N}$ is an upper set under `⊆` not containing `∅`. -/
 def IsFurstenbergFamily (𝒜 : Set (Set ℕ)) : Prop := IsUpperSet 𝒜 ∧ ∅ ∉ 𝒜
+
 lemma isFurstenbergFamily_def (𝒜 : Set (Set ℕ)) :
     IsFurstenbergFamily 𝒜 = (IsUpperSet 𝒜 ∧ ∅ ∉ 𝒜) := rfl
+
 @[simp, grind =] lemma isFurstenbergFamily_iff {𝒜 : Set (Set ℕ)} :
     IsFurstenbergFamily 𝒜 ↔ IsUpperSet 𝒜 ∧ ∅ ∉ 𝒜 := Iff.rfl
 
@@ -62,7 +64,9 @@ theorem IsFurstenbergFamily.ne_univ {𝒜 : Set (Set ℕ)} (h𝒜 : IsFurstenber
 
 /-- The Furstenberg family $\mathcal{A}_{\infty}$ of infinite subsets of $\mathbb{N}$. -/
 def furstenbergInfinite : Set (Set ℕ) := {A : Set ℕ | A.Infinite}
+
 lemma furstenbergInfinite_def : furstenbergInfinite = {A : Set ℕ | A.Infinite} := rfl
+
 @[simp, grind =]
 lemma mem_furstenbergInfinite_iff {A : Set ℕ} : A ∈ furstenbergInfinite ↔ A.Infinite := Iff.rfl
 
@@ -72,7 +76,9 @@ theorem isFurstenbergFamily_furstenbergInfinite : IsFurstenbergFamily furstenber
 
 /-- The Furstenberg family $\mathcal{A}_{\mathrm{cf}}$ of cofinite subsets of $\mathbb{N}$. -/
 def furstenbergCofinite : Set (Set ℕ) := {A : Set ℕ | Aᶜ.Finite}
+
 lemma furstenbergCofinite_def : furstenbergCofinite = {A : Set ℕ | Aᶜ.Finite} := rfl
+
 @[simp, grind =]
 lemma mem_furstenbergCofinite_iff {A : Set ℕ} : A ∈ furstenbergCofinite ↔ Aᶜ.Finite := Iff.rfl
 
@@ -84,8 +90,10 @@ theorem isFurstenbergFamily_furstenbergCofinite : IsFurstenbergFamily furstenber
 /-- The Furstenberg family $\mathcal{A}_{\mathrm{th}}$ of thick subsets of $\mathbb{N}$. -/
 def furstenbergThick : Set (Set ℕ) :=
   {A : Set ℕ | ∀ ℓ : ℕ, 0 < ℓ → ∃ n ∈ A, Set.Icc n (n + ℓ) ⊆ A}
+
 lemma furstenbergThick_def :
     furstenbergThick = {A : Set ℕ | ∀ ℓ : ℕ, 0 < ℓ → ∃ n ∈ A, Set.Icc n (n + ℓ) ⊆ A} := rfl
+
 @[simp, grind =] lemma mem_furstenbergThick_iff {A : Set ℕ} :
     A ∈ furstenbergThick ↔ ∀ ℓ : ℕ, 0 < ℓ → ∃ n ∈ A, Set.Icc n (n + ℓ) ⊆ A := Iff.rfl
 
@@ -132,8 +140,10 @@ variable {X : Type*}
 \emptyset\}$ of $U \subseteq X$ under $f : X \to X$. -/
 def returnTimesL (f : X → X) (ℓ : ℕ) (U : Set X) : Set ℕ :=
   {n : ℕ | (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty}
+
 lemma returnTimesL_def (f : X → X) (ℓ : ℕ) (U : Set X) :
     returnTimesL f ℓ U = {n : ℕ | (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty} := rfl
+
 @[simp, grind =] lemma mem_returnTimesL_iff {f : X → X} {ℓ : ℕ} {U : Set X} {n : ℕ} :
     n ∈ returnTimesL f ℓ U ↔ (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty := Iff.rfl
 
@@ -183,9 +193,11 @@ variable {X : Type*} [TopologicalSpace X]
 $\ell$ $U \in \mathcal{A}$ for every nonempty open $U \subseteq X$. -/
 def IsTopologicallyLARecurrent (f : X → X) (ℓ : ℕ) (𝒜 : Set (Set ℕ)) : Prop :=
   ∀ U : Set X, IsOpen U → U.Nonempty → returnTimesL f ℓ U ∈ 𝒜
+
 lemma isTopologicallyLARecurrent_def (f : X → X) (ℓ : ℕ) (𝒜 : Set (Set ℕ)) :
     IsTopologicallyLARecurrent f ℓ 𝒜 =
       (∀ U : Set X, IsOpen U → U.Nonempty → returnTimesL f ℓ U ∈ 𝒜) := rfl
+
 @[simp, grind =] lemma isTopologicallyLARecurrent_iff {f : X → X} {ℓ : ℕ} {𝒜 : Set (Set ℕ)} :
     IsTopologicallyLARecurrent f ℓ 𝒜 ↔
       ∀ U : Set X, IsOpen U → U.Nonempty → returnTimesL f ℓ U ∈ 𝒜 := Iff.rfl
@@ -212,8 +224,10 @@ theorem IsTopologicallyLARecurrent.anti_level {f : X → X} {ℓ₁ ℓ₂ : ℕ
 $f^{[n]}(U) \cap U \neq \emptyset$ for some $n > 0$. -/
 def IsTopologicallyRecurrent (f : X → X) : Prop :=
   ∀ U : Set X, IsOpen U → U.Nonempty → ∃ n : ℕ, 0 < n ∧ (f^[n] '' U ∩ U).Nonempty
+
 lemma isTopologicallyRecurrent_def (f : X → X) : IsTopologicallyRecurrent f =
     ∀ U : Set X, IsOpen U → U.Nonempty → ∃ n : ℕ, 0 < n ∧ (f^[n] '' U ∩ U).Nonempty := rfl
+
 @[simp, grind =] lemma isTopologicallyRecurrent_iff {f : X → X} : IsTopologicallyRecurrent f ↔
     ∀ U : Set X, IsOpen U → U.Nonempty → ∃ n : ℕ, 0 < n ∧ (f^[n] '' U ∩ U).Nonempty := Iff.rfl
 
@@ -258,9 +272,11 @@ for some $n > 0$. -/
 def IsMultiplyRecurrentSystem (f : X → X) : Prop :=
   ∀ ℓ : ℕ, 0 < ℓ → ∀ U : Set X, IsOpen U → U.Nonempty →
     ∃ n : ℕ, 0 < n ∧ (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty
+
 lemma isMultiplyRecurrentSystem_def (f : X → X) : IsMultiplyRecurrentSystem f =
     (∀ ℓ : ℕ, 0 < ℓ → ∀ U : Set X, IsOpen U → U.Nonempty →
       ∃ n : ℕ, 0 < n ∧ (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty) := rfl
+
 @[simp, grind =] lemma isMultiplyRecurrentSystem_iff {f : X → X} : IsMultiplyRecurrentSystem f ↔
     ∀ ℓ : ℕ, 0 < ℓ → ∀ U : Set X, IsOpen U → U.Nonempty →
       ∃ n : ℕ, 0 < n ∧ (⋂ j ≤ ℓ, f^[j * n] ⁻¹' U).Nonempty := Iff.rfl
@@ -279,8 +295,10 @@ theorem isMultiplyRecurrentSystem_iff_forall_infinite {f : X → X} (hf : Contin
 nonempty open $U \subseteq X$. -/
 def IsTopologicallyARecurrent (f : X → X) (𝒜 : Set (Set ℕ)) : Prop :=
   ∀ U : Set X, IsOpen U → U.Nonempty → hittingTimes f U U ∈ 𝒜
+
 lemma isTopologicallyARecurrent_def (f : X → X) (𝒜 : Set (Set ℕ)) : IsTopologicallyARecurrent f 𝒜 =
     (∀ U : Set X, IsOpen U → U.Nonempty → hittingTimes f U U ∈ 𝒜) := rfl
+
 @[simp, grind =] lemma isTopologicallyARecurrent_iff {f : X → X} {𝒜 : Set (Set ℕ)} :
     IsTopologicallyARecurrent f 𝒜 ↔
       ∀ U : Set X, IsOpen U → U.Nonempty → hittingTimes f U U ∈ 𝒜 := Iff.rfl
@@ -323,9 +341,12 @@ theorem isTopologicallyLARecurrent_iff_of_homeomorph {X Y : Type*} [TopologicalS
 
 /-- The $N$-fold coordinatewise product map $f_{(N)}(x)_i = f(x_i)$ on `Fin N → X`. -/
 def prodMap {X : Type*} (f : X → X) (N : ℕ) : (Fin N → X) → (Fin N → X) := fun x i ↦ f (x i)
+
 lemma prodMap_def {X : Type*} (f : X → X) (N : ℕ) : prodMap f N = fun x i ↦ f (x i) := rfl
+
 @[simp, grind =] lemma prodMap_apply {X : Type*} (f : X → X) (N : ℕ) (x : Fin N → X)
     (i : Fin N) : prodMap f N x i = f (x i) := rfl
+
 @[simp, grind =] theorem prodMap_iterate {X : Type*} (f : X → X) (N n : ℕ) (x : Fin N → X) :
     (prodMap f N)^[n] x = fun i ↦ f^[n] (x i) := by
   induction n generalizing x with
@@ -419,6 +440,7 @@ private lemma mem_iInter_le_zero {X : Type*} {f : X → X} {ℓ m : ℕ} {a x : 
     (hx : x ∈ ⋂ j ≤ ℓ, f^[j * m] ⁻¹' {a}) : x = a := by
   simpa only [mem_preimage, zero_mul, Function.iterate_zero, id_eq, mem_singleton_iff] using
     (mem_iInter₂.mp hx) 0 (Nat.zero_le ℓ)
+
 private lemma mem_iInter_le_one {X : Type*} {f : X → X} {ℓ m : ℕ} (hℓ : 1 ≤ ℓ) {a x : X}
     (hx : x ∈ ⋂ j ≤ ℓ, f^[j * m] ⁻¹' {a}) : f^[m] x = a := by
   simpa only [mem_preimage, one_mul, mem_singleton_iff] using (mem_iInter₂.mp hx) 1 hℓ

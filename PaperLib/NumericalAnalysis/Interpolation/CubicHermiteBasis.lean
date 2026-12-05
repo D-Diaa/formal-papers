@@ -57,95 +57,125 @@ namespace NumericalAnalysis
 
 /-- First value basis function $H_{00}(\tau) = 2\tau^3 - 3\tau^2 + 1$ on $[0, 1]$. -/
 def hermiteH00 (τ : ℝ) : ℝ := 2 * τ ^ 3 - 3 * τ ^ 2 + 1
+
 /-- Function-level unfolding of `hermiteH00`. -/
 theorem hermiteH00_def : hermiteH00 = fun τ ↦ 2 * τ ^ 3 - 3 * τ ^ 2 + 1 := rfl
+
 /-- Pointwise evaluation of `hermiteH00`. -/
 @[simp, grind =] theorem hermiteH00_apply (τ : ℝ) : hermiteH00 τ = 2 * τ ^ 3 - 3 * τ ^ 2 + 1 := rfl
 
 /-- First derivative basis function $H_{10}(\tau) = \tau^3 - 2\tau^2 + \tau$ on $[0, 1]$. -/
 def hermiteH10 (τ : ℝ) : ℝ := τ ^ 3 - 2 * τ ^ 2 + τ
+
 /-- Function-level unfolding of `hermiteH10`. -/
 theorem hermiteH10_def : hermiteH10 = fun τ ↦ τ ^ 3 - 2 * τ ^ 2 + τ := rfl
+
 /-- Pointwise evaluation of `hermiteH10`. -/
 @[simp, grind =] theorem hermiteH10_apply (τ : ℝ) : hermiteH10 τ = τ ^ 3 - 2 * τ ^ 2 + τ := rfl
 
 /-- Second value basis function $H_{01}(\tau) = -2\tau^3 + 3\tau^2$ on $[0, 1]$. -/
 def hermiteH01 (τ : ℝ) : ℝ := -2 * τ ^ 3 + 3 * τ ^ 2
+
 /-- Function-level unfolding of `hermiteH01`. -/
 theorem hermiteH01_def : hermiteH01 = fun τ ↦ -2 * τ ^ 3 + 3 * τ ^ 2 := rfl
+
 /-- Pointwise evaluation of `hermiteH01`. -/
 @[simp, grind =] theorem hermiteH01_apply (τ : ℝ) : hermiteH01 τ = -2 * τ ^ 3 + 3 * τ ^ 2 := rfl
 
 /-- Second derivative basis function $H_{11}(\tau) = \tau^3 - \tau^2$ on $[0, 1]$. -/
 def hermiteH11 (τ : ℝ) : ℝ := τ ^ 3 - τ ^ 2
+
 /-- Function-level unfolding of `hermiteH11`. -/
 theorem hermiteH11_def : hermiteH11 = fun τ ↦ τ ^ 3 - τ ^ 2 := rfl
+
 /-- Pointwise evaluation of `hermiteH11`. -/
 @[simp, grind =] theorem hermiteH11_apply (τ : ℝ) : hermiteH11 τ = τ ^ 3 - τ ^ 2 := rfl
 
 /-- Analytic first derivative $H_{00}'(\tau) = 6\tau^2 - 6\tau$ of `hermiteH00`. -/
 def hermiteH00Deriv (τ : ℝ) : ℝ := 6 * τ ^ 2 - 6 * τ
+
 /-- Function-level unfolding of `hermiteH00Deriv`. -/
 theorem hermiteH00Deriv_def : hermiteH00Deriv = fun τ ↦ 6 * τ ^ 2 - 6 * τ := rfl
+
 /-- Pointwise evaluation of `hermiteH00Deriv`. -/
 @[simp, grind =] theorem hermiteH00Deriv_apply (τ : ℝ) :
     hermiteH00Deriv τ = 6 * τ ^ 2 - 6 * τ := rfl
 
 /-- Analytic first derivative $H_{10}'(\tau) = 3\tau^2 - 4\tau + 1$ of `hermiteH10`. -/
 def hermiteH10Deriv (τ : ℝ) : ℝ := 3 * τ ^ 2 - 4 * τ + 1
+
 /-- Function-level unfolding of `hermiteH10Deriv`. -/
 theorem hermiteH10Deriv_def : hermiteH10Deriv = fun τ ↦ 3 * τ ^ 2 - 4 * τ + 1 := rfl
+
 /-- Pointwise evaluation of `hermiteH10Deriv`. -/
 @[simp, grind =] theorem hermiteH10Deriv_apply (τ : ℝ) :
     hermiteH10Deriv τ = 3 * τ ^ 2 - 4 * τ + 1 := rfl
 
 /-- Analytic first derivative $H_{01}'(\tau) = -6\tau^2 + 6\tau$ of `hermiteH01`. -/
 def hermiteH01Deriv (τ : ℝ) : ℝ := -6 * τ ^ 2 + 6 * τ
+
 /-- Function-level unfolding of `hermiteH01Deriv`. -/
 theorem hermiteH01Deriv_def : hermiteH01Deriv = fun τ ↦ -6 * τ ^ 2 + 6 * τ := rfl
+
 /-- Pointwise evaluation of `hermiteH01Deriv`. -/
 @[simp, grind =] theorem hermiteH01Deriv_apply (τ : ℝ) :
     hermiteH01Deriv τ = -6 * τ ^ 2 + 6 * τ := rfl
 
 /-- Analytic first derivative $H_{11}'(\tau) = 3\tau^2 - 2\tau$ of `hermiteH11`. -/
 def hermiteH11Deriv (τ : ℝ) : ℝ := 3 * τ ^ 2 - 2 * τ
+
 /-- Function-level unfolding of `hermiteH11Deriv`. -/
 theorem hermiteH11Deriv_def : hermiteH11Deriv = fun τ ↦ 3 * τ ^ 2 - 2 * τ := rfl
+
 /-- Pointwise evaluation of `hermiteH11Deriv`. -/
 @[simp, grind =] theorem hermiteH11Deriv_apply (τ : ℝ) :
     hermiteH11Deriv τ = 3 * τ ^ 2 - 2 * τ := rfl
 
 /-- Value of `hermiteH00` at `0`. -/
 theorem hermiteH00_zero : hermiteH00 0 = 1 := by norm_num
+
 /-- Value of `hermiteH00` at `1`. -/
 theorem hermiteH00_one : hermiteH00 1 = 0 := by norm_num
+
 /-- Value of `hermiteH10` at `0`. -/
 theorem hermiteH10_zero : hermiteH10 0 = 0 := by norm_num
+
 /-- Value of `hermiteH10` at `1`. -/
 theorem hermiteH10_one : hermiteH10 1 = 0 := by norm_num
+
 /-- Value of `hermiteH01` at `0`. -/
 theorem hermiteH01_zero : hermiteH01 0 = 0 := by norm_num
+
 /-- Value of `hermiteH01` at `1`. -/
 theorem hermiteH01_one : hermiteH01 1 = 1 := by norm_num
+
 /-- Value of `hermiteH11` at `0`. -/
 theorem hermiteH11_zero : hermiteH11 0 = 0 := by norm_num
+
 /-- Value of `hermiteH11` at `1`. -/
 theorem hermiteH11_one : hermiteH11 1 = 0 := by norm_num
 
 /-- Value of `hermiteH00Deriv` at `0`. -/
 theorem hermiteH00Deriv_zero : hermiteH00Deriv 0 = 0 := by norm_num
+
 /-- Value of `hermiteH00Deriv` at `1`. -/
 theorem hermiteH00Deriv_one : hermiteH00Deriv 1 = 0 := by norm_num
+
 /-- Value of `hermiteH10Deriv` at `0`. -/
 theorem hermiteH10Deriv_zero : hermiteH10Deriv 0 = 1 := by norm_num
+
 /-- Value of `hermiteH10Deriv` at `1`. -/
 theorem hermiteH10Deriv_one : hermiteH10Deriv 1 = 0 := by norm_num
+
 /-- Value of `hermiteH01Deriv` at `0`. -/
 theorem hermiteH01Deriv_zero : hermiteH01Deriv 0 = 0 := by norm_num
+
 /-- Value of `hermiteH01Deriv` at `1`. -/
 theorem hermiteH01Deriv_one : hermiteH01Deriv 1 = 0 := by norm_num
+
 /-- Value of `hermiteH11Deriv` at `0`. -/
 theorem hermiteH11Deriv_zero : hermiteH11Deriv 0 = 0 := by norm_num
+
 /-- Value of `hermiteH11Deriv` at `1`. -/
 theorem hermiteH11Deriv_one : hermiteH11Deriv 1 = 1 := by norm_num
 
@@ -162,6 +192,7 @@ theorem deriv_hermiteH00 (τ : ℝ) : deriv hermiteH00 τ = 6 * τ ^ 2 - 6 * τ 
 
 /-- Endpoint derivative `deriv hermiteH00 0 = 0`. -/
 @[simp] theorem deriv_hermiteH00_zero : deriv hermiteH00 0 = 0 := by rw [deriv_hermiteH00]; norm_num
+
 /-- Endpoint derivative `deriv hermiteH00 1 = 0`. -/
 @[simp] theorem deriv_hermiteH00_one : deriv hermiteH00 1 = 0 := by rw [deriv_hermiteH00]; norm_num
 
@@ -177,6 +208,7 @@ theorem deriv_hermiteH10 (τ : ℝ) : deriv hermiteH10 τ = 3 * τ ^ 2 - 4 * τ 
 
 /-- Endpoint derivative `deriv hermiteH10 0 = 1`. -/
 @[simp] theorem deriv_hermiteH10_zero : deriv hermiteH10 0 = 1 := by rw [deriv_hermiteH10]; norm_num
+
 /-- Endpoint derivative `deriv hermiteH10 1 = 0`. -/
 @[simp] theorem deriv_hermiteH10_one : deriv hermiteH10 1 = 0 := by rw [deriv_hermiteH10]; norm_num
 
@@ -192,6 +224,7 @@ theorem deriv_hermiteH01 (τ : ℝ) : deriv hermiteH01 τ = -6 * τ ^ 2 + 6 * τ
 
 /-- Endpoint derivative `deriv hermiteH01 0 = 0`. -/
 @[simp] theorem deriv_hermiteH01_zero : deriv hermiteH01 0 = 0 := by rw [deriv_hermiteH01]; norm_num
+
 /-- Endpoint derivative `deriv hermiteH01 1 = 0`. -/
 @[simp] theorem deriv_hermiteH01_one : deriv hermiteH01 1 = 0 := by rw [deriv_hermiteH01]; norm_num
 
@@ -206,30 +239,38 @@ theorem deriv_hermiteH11 (τ : ℝ) : deriv hermiteH11 τ = 3 * τ ^ 2 - 2 * τ 
 
 /-- Endpoint derivative `deriv hermiteH11 0 = 0`. -/
 @[simp] theorem deriv_hermiteH11_zero : deriv hermiteH11 0 = 0 := by rw [deriv_hermiteH11]; norm_num
+
 /-- Endpoint derivative `deriv hermiteH11 1 = 1`. -/
 @[simp] theorem deriv_hermiteH11_one : deriv hermiteH11 1 = 1 := by rw [deriv_hermiteH11]; norm_num
 
 /-- Smoothness of `hermiteH00` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH00 (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH00 := by
   rw [hermiteH00_def]; fun_prop
+
 /-- Smoothness of `hermiteH10` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH10 (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH10 := by
   rw [hermiteH10_def]; fun_prop
+
 /-- Smoothness of `hermiteH01` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH01 (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH01 := by
   rw [hermiteH01_def]; fun_prop
+
 /-- Smoothness of `hermiteH11` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH11 (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH11 := by
   rw [hermiteH11_def]; fun_prop
+
 /-- Smoothness of `hermiteH00Deriv` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH00Deriv (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH00Deriv := by
   rw [hermiteH00Deriv_def]; fun_prop
+
 /-- Smoothness of `hermiteH10Deriv` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH10Deriv (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH10Deriv := by
   rw [hermiteH10Deriv_def]; fun_prop
+
 /-- Smoothness of `hermiteH01Deriv` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH01Deriv (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH01Deriv := by
   rw [hermiteH01Deriv_def]; fun_prop
+
 /-- Smoothness of `hermiteH11Deriv` of arbitrary order `n`. -/
 @[fun_prop] theorem contDiff_hermiteH11Deriv (n : WithTop ℕ∞) : ContDiff ℝ n hermiteH11Deriv := by
   rw [hermiteH11Deriv_def]; fun_prop

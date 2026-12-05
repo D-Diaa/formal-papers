@@ -642,11 +642,14 @@ private def oneLoopPrefunctor (f : ModuleCat.of ℚ (Fin 2 → ℚ) ⟶ ModuleCa
 
 private noncomputable def nilpotentOneLoopRep : QuiverRep.{0, 0, 0, 0} ℚ TauCeti.Quiver.OneLoop :=
   Paths.lift (oneLoopPrefunctor (ModuleCat.ofHom nilpotentShift))
+
 private noncomputable def idOneLoopRep : QuiverRep.{0, 0, 0, 0} ℚ TauCeti.Quiver.OneLoop :=
   Paths.lift (oneLoopPrefunctor (𝟙 _))
+
 private noncomputable abbrev nilpotentVertexEquiv :
     vertexSpace ℚ TauCeti.Quiver.OneLoop nilpotentOneLoopRep .vertex ≃ₗ[ℚ] (Fin 2 → ℚ) :=
   LinearEquiv.refl ℚ (Fin 2 → ℚ)
+
 private noncomputable abbrev idVertexEquiv :
     vertexSpace ℚ TauCeti.Quiver.OneLoop idOneLoopRep .vertex ≃ₗ[ℚ] (Fin 2 → ℚ) :=
   LinearEquiv.refl ℚ (Fin 2 → ℚ)

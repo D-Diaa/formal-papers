@@ -110,12 +110,16 @@ theorem seqDen_def (b : ℕ → R) (n : ℕ) :
   | succ k => cases k <;> rfl
 
 @[simp, grind =] theorem seqNum_zero (b : ℕ → R) : seqNum b 0 = b 0 := by rfl
+
 @[simp, grind =] theorem seqNum_one (b : ℕ → R) : seqNum b 1 = b 1 * b 0 + 1 := by rfl
+
 @[simp, grind =] theorem seqNum_add_two (b : ℕ → R) (n : ℕ) :
     seqNum b (n + 2) = b (n + 2) * seqNum b (n + 1) + seqNum b n := by rfl
 
 @[simp, grind =] theorem seqDen_zero (b : ℕ → R) : seqDen b 0 = 1 := by rfl
+
 @[simp, grind =] theorem seqDen_one (b : ℕ → R) : seqDen b 1 = b 1 := by rfl
+
 @[simp, grind =] theorem seqDen_add_two (b : ℕ → R) (n : ℕ) :
     seqDen b (n + 2) = b (n + 2) * seqDen b (n + 1) + seqDen b n := by rfl
 

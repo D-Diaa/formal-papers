@@ -545,12 +545,19 @@ end ExclSlicesAndFibers
 section SameRowSameSym
 
 private alias pb_eq := pullback_eq_card_le
+
 private alias pb_mem_finset := pullback_mem_finset_card_le
+
 private alias pb_excl_row := pullback_excl_row_card_le
+
 private alias pb_excl_col := pullback_excl_col_card_le
+
 private alias pb_excl_sym := pullback_excl_sym_card_le
+
 private alias pb_A_cell := pullback_avoid_cell_card_le
+
 private alias pb_A_rowSym := pullback_avoid_rowSym_card_le
+
 private alias pb_A_colSym := pullback_avoid_colSym_card_le
 
 private def shearSnd {D : ℕ} (f : (Fin D → ZMod 2) → (Fin D → ZMod 2)) :

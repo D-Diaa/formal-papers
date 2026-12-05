@@ -59,6 +59,7 @@ section FrobeniusRingCarrier
 /-- Copy `R_{[p^n]}` of `R` indexed by `p, n : ℕ`, carrying the left `a ↦ a ^ p ^ n` action on `R`
 and the right `algebraMap R S` action on any `R`-algebra `S` without typeclass diamonds. -/
 def FrobeniusRing (R : Type*) : ℕ → ℕ → Type _ := Function.const ℕ (Function.const ℕ R)
+
 theorem frobeniusRing_def (R : Type*) (p n : ℕ) : FrobeniusRing R p n = R := rfl
 
 /-- Canonical `CommSemiring` structure on `FrobeniusRing R p n` inherited from `R`. -/
@@ -89,10 +90,12 @@ instance instExpCharFrobeniusRing [ExpChar R p] : ExpChar (FrobeniusRing R p n) 
 
 /-- The canonical semiring isomorphism `R ≃+* FrobeniusRing R p n` into `R_{[p^n]}`. -/
 def toFrobeniusRing : R ≃+* FrobeniusRing R p n := RingEquiv.refl R
+
 theorem toFrobeniusRing_def : toFrobeniusRing R p n = RingEquiv.refl R := rfl
 
 /-- The canonical semiring isomorphism `FrobeniusRing R p n ≃+* R` unwrapping `R_{[p^n]}`. -/
 def ofFrobeniusRing : FrobeniusRing R p n ≃+* R := RingEquiv.refl R
+
 theorem ofFrobeniusRing_def : ofFrobeniusRing R p n = RingEquiv.refl R := rfl
 
 variable {R} in
@@ -104,6 +107,7 @@ variable {R} in
     toFrobeniusRing R p n (ofFrobeniusRing R p n x) = x := rfl
 
 @[simp] theorem symm_toFrobeniusRing : (toFrobeniusRing R p n).symm = ofFrobeniusRing R p n := rfl
+
 @[simp] theorem symm_ofFrobeniusRing : (ofFrobeniusRing R p n).symm = toFrobeniusRing R p n := rfl
 
 /-- Left `FrobeniusRing R p n`-algebra structure on `R` via `iterateFrobenius R p n`. -/
@@ -138,6 +142,7 @@ variable (R : Type*) [CommSemiring R] (p n : ℕ) [ExpChar R p]
 
 /-- The `n`-th Frobenius twist `S^{(p^n)} := R ⊗[FrobeniusRing R p n] S` of an `R`-algebra `S`. -/
 def FrobeniusTwist : Type _ := R ⊗[FrobeniusRing R p n] S
+
 theorem frobeniusTwist_def : FrobeniusTwist R p n S = (R ⊗[FrobeniusRing R p n] S) := rfl
 
 /-- Commutative semiring structure on `FrobeniusTwist R p n S`. -/
@@ -167,6 +172,7 @@ variable (R : Type*) [CommSemiring R] (p n : ℕ) [ExpChar R p]
 
 /-- Pure tensor `r ⊗ s` in the `n`-th Frobenius twist `FrobeniusTwist R p n S`. -/
 def FrobeniusTwist.tmul (r : R) (s : S) : FrobeniusTwist R p n S := r ⊗ₜ[FrobeniusRing R p n] s
+
 theorem FrobeniusTwist.tmul_def (r : R) (s : S) :
     FrobeniusTwist.tmul R p n r s = (r ⊗ₜ[FrobeniusRing R p n] s) := rfl
 
@@ -180,28 +186,36 @@ theorem FrobeniusTwist.tmul_smul_eq_pow_mul_tmul (r₁ a : R) (s : S) :
 
 @[simp] theorem FrobeniusTwist.algebraMap_apply (r : R) :
     algebraMap R (FrobeniusTwist R p n S) r = FrobeniusTwist.tmul R p n r 1 := rfl
+
 @[simp, grind =] theorem FrobeniusTwist.smul_tmul (a r : R) (s : S) :
     a • FrobeniusTwist.tmul R p n r s = FrobeniusTwist.tmul R p n (a * r) s :=
   TensorProduct.smul_tmul' a r s
+
 @[simp, grind =] theorem FrobeniusTwist.tmul_mul_tmul (r₁ r₂ : R) (s₁ s₂ : S) :
     FrobeniusTwist.tmul R p n r₁ s₁ * FrobeniusTwist.tmul R p n r₂ s₂ =
       FrobeniusTwist.tmul R p n (r₁ * r₂) (s₁ * s₂) :=
   Algebra.TensorProduct.tmul_mul_tmul r₁ r₂ s₁ s₂
+
 @[simp, grind =] theorem FrobeniusTwist.tmul_pow (r : R) (s : S) (k : ℕ) :
     FrobeniusTwist.tmul R p n r s ^ k = FrobeniusTwist.tmul R p n (r ^ k) (s ^ k) :=
   Algebra.TensorProduct.tmul_pow r s k
+
 @[simp, grind =] theorem FrobeniusTwist.tmul_add (r : R) (s₁ s₂ : S) :
     FrobeniusTwist.tmul R p n r (s₁ + s₂) =
       FrobeniusTwist.tmul R p n r s₁ + FrobeniusTwist.tmul R p n r s₂ :=
   TensorProduct.tmul_add r s₁ s₂
+
 @[simp, grind =] theorem FrobeniusTwist.add_tmul (r₁ r₂ : R) (s : S) :
     FrobeniusTwist.tmul R p n (r₁ + r₂) s =
       FrobeniusTwist.tmul R p n r₁ s + FrobeniusTwist.tmul R p n r₂ s :=
   TensorProduct.add_tmul r₁ r₂ s
+
 @[simp, grind =] theorem FrobeniusTwist.tmul_zero (r : R) :
     FrobeniusTwist.tmul R p n r (0 : S) = 0 := TensorProduct.tmul_zero S r
+
 @[simp, grind =] theorem FrobeniusTwist.zero_tmul (s : S) :
     FrobeniusTwist.tmul R p n (0 : R) s = 0 := TensorProduct.zero_tmul R s
+
 theorem FrobeniusTwist.one_def : (1 : FrobeniusTwist R p n S) = FrobeniusTwist.tmul R p n 1 1 := rfl
 
 variable {R p n} in
@@ -300,12 +314,14 @@ noncomputable def iterRelFrobenius : FrobeniusTwist R p n S →ₐ[R] S :=
 
 /-- The single-step relative Frobenius `R`-algebra homomorphism `F_{S/R} := F_{S/R}^{(1)}`. -/
 noncomputable def relFrobenius : FrobeniusTwist R p 1 S →ₐ[R] S := iterRelFrobenius R p 1 S
+
 theorem relFrobenius_def : relFrobenius R p S = iterRelFrobenius R p 1 S := rfl
 
 /-- Right companion semiring homomorphism `ψ_{S/R}^{(n)} : S →+* FrobeniusTwist R p n S`. -/
 def frobeniusTwistRightHom : S →+* FrobeniusTwist R p n S :=
   (Algebra.TensorProduct.includeRight :
     S →ₐ[FrobeniusRing R p n] R ⊗[FrobeniusRing R p n] S).toRingHom
+
 theorem frobeniusTwistRightHom_def : frobeniusTwistRightHom R p n S =
     (Algebra.TensorProduct.includeRight : S →ₐ[FrobeniusRing R p n] _).toRingHom := rfl
 
@@ -313,10 +329,12 @@ variable {S}
 
 @[simp, grind =] theorem iterRelFrobenius_tmul (r : R) (s : S) :
     iterRelFrobenius R p n S (FrobeniusTwist.tmul R p n r s) = r • s ^ p ^ n := rfl
+
 @[simp, grind =] theorem relFrobenius_tmul (r : R) (s : S) :
     relFrobenius R p S (FrobeniusTwist.tmul R p 1 r s) = r • s ^ p := by
   change iterRelFrobenius R p 1 S (FrobeniusTwist.tmul R p 1 r s) = r • s ^ p
   rw [iterRelFrobenius_tmul, pow_one]
+
 @[simp, grind =] theorem frobeniusTwistRightHom_apply (s : S) :
     frobeniusTwistRightHom R p n S s = FrobeniusTwist.tmul R p n 1 s := rfl
 
@@ -395,13 +413,17 @@ theorem FrobeniusTwist.congr_def (e : S ≃ₐ[R] T) :
       (FrobeniusTwist.map R p n e.symm.toAlgHom)
       (by rw [← FrobeniusTwist.map_comp, e.comp_symm, FrobeniusTwist.map_id])
       (by rw [← FrobeniusTwist.map_comp, e.symm_comp, FrobeniusTwist.map_id]) := rfl
+
 @[simp, grind =] theorem FrobeniusTwist.congr_apply (e : S ≃ₐ[R] T) (z : FrobeniusTwist R p n S) :
     FrobeniusTwist.congr R p n e z = FrobeniusTwist.map R p n e.toAlgHom z := rfl
+
 @[simp] theorem FrobeniusTwist.congr_symm (e : S ≃ₐ[R] T) :
     (FrobeniusTwist.congr R p n e).symm = FrobeniusTwist.congr R p n e.symm := rfl
+
 variable (S) in
 @[simp] theorem FrobeniusTwist.congr_refl :
     FrobeniusTwist.congr R p n (AlgEquiv.refl : S ≃ₐ[R] S) = AlgEquiv.refl := by ext z; simp
+
 /-- `FrobeniusTwist.congr` respects composition of `R`-algebra equivalences. -/
 theorem FrobeniusTwist.congr_trans (e₁ : S ≃ₐ[R] T) (e₂ : T ≃ₐ[R] U) :
     FrobeniusTwist.congr R p n (e₁.trans e₂) =
@@ -412,6 +434,7 @@ theorem FrobeniusTwist.congr_trans (e₁ : S ≃ₐ[R] T) (e₂ : T ≃ₐ[R] U)
 theorem iterRelFrobenius_comp_map (g : S →ₐ[R] T) :
     (iterRelFrobenius R p n T).comp (FrobeniusTwist.map R p n g) =
       g.comp (iterRelFrobenius R p n S) := by ext s; simp
+
 @[simp, grind =] theorem iterRelFrobenius_map_apply (g : S →ₐ[R] T) (z : FrobeniusTwist R p n S) :
     iterRelFrobenius R p n T (FrobeniusTwist.map R p n g z) = g (iterRelFrobenius R p n S z) :=
   DFunLike.congr_fun (iterRelFrobenius_comp_map R p n g) z
@@ -449,8 +472,10 @@ noncomputable def frobeniusTwistZeroEquiv : FrobeniusTwist R p 0 S ≃ₐ[R] S :
 variable (S) in
 theorem frobeniusTwistZeroEquiv_def :
     (frobeniusTwistZeroEquiv R p S).toAlgHom = iterRelFrobenius R p 0 S := rfl
+
 @[simp, grind =] theorem frobeniusTwistZeroEquiv_apply (z : FrobeniusTwist R p 0 S) :
     frobeniusTwistZeroEquiv R p S z = iterRelFrobenius R p 0 S z := rfl
+
 @[simp, grind =] theorem frobeniusTwistZeroEquiv_symm_apply (s : S) :
     (frobeniusTwistZeroEquiv R p S).symm s = FrobeniusTwist.tmul R p 0 1 s := rfl
 
@@ -491,9 +516,11 @@ theorem iterRelFrobeniusPrimeHomeomorph_def :
     (iterRelFrobeniusPrimeHomeomorph R p n S :
       PrimeSpectrum S → PrimeSpectrum (FrobeniusTwist R p n S)) =
       PrimeSpectrum.comap (iterRelFrobenius R p n S).toRingHom := rfl
+
 @[simp, grind =] theorem iterRelFrobeniusPrimeHomeomorph_apply (q : PrimeSpectrum S) :
     iterRelFrobeniusPrimeHomeomorph R p n S q =
       PrimeSpectrum.comap (iterRelFrobenius R p n S).toRingHom q := rfl
+
 @[simp, grind =]
 theorem iterRelFrobeniusPrimeHomeomorph_symm_apply (P : PrimeSpectrum (FrobeniusTwist R p n S)) :
     (iterRelFrobeniusPrimeHomeomorph R p n S).symm P =
@@ -520,8 +547,10 @@ noncomputable def frobeniusTwistOneCharEquiv : FrobeniusTwist R 1 n S ≃ₐ[R] 
 variable (S) in
 theorem frobeniusTwistOneCharEquiv_def :
     (frobeniusTwistOneCharEquiv R n S).toAlgHom = iterRelFrobenius R 1 n S := rfl
+
 @[simp, grind =] theorem frobeniusTwistOneCharEquiv_apply (z : FrobeniusTwist R 1 n S) :
     frobeniusTwistOneCharEquiv R n S z = iterRelFrobenius R 1 n S z := rfl
+
 @[simp, grind =] theorem frobeniusTwistOneCharEquiv_symm_apply (s : S) :
     (frobeniusTwistOneCharEquiv R n S).symm s = FrobeniusTwist.tmul R 1 n 1 s := rfl
 
@@ -697,6 +726,7 @@ theorem Etale.bijective_relFrobenius [Algebra.Etale R S] :
 noncomputable def Etale.iterRelFrobeniusEquiv [Algebra.Etale R S] :
     FrobeniusTwist R p n S ≃ₐ[R] S :=
   AlgEquiv.ofBijective (iterRelFrobenius R p n S) (Etale.bijective_iterRelFrobenius R p n S)
+
 theorem Etale.iterRelFrobeniusEquiv_def [Algebra.Etale R S] : Etale.iterRelFrobeniusEquiv R p n S =
     AlgEquiv.ofBijective (iterRelFrobenius R p n S) (Etale.bijective_iterRelFrobenius R p n S) :=
   rfl
@@ -704,6 +734,7 @@ theorem Etale.iterRelFrobeniusEquiv_def [Algebra.Etale R S] : Etale.iterRelFrobe
 /-- Canonical `R`-algebra isomorphism `FrobeniusTwist R p 1 S ≃ₐ[R] S` for étale `S`. -/
 noncomputable def Etale.relFrobeniusEquiv [Algebra.Etale R S] : FrobeniusTwist R p 1 S ≃ₐ[R] S :=
   Etale.iterRelFrobeniusEquiv R p 1 S
+
 theorem Etale.relFrobeniusEquiv_def [Algebra.Etale R S] :
     Etale.relFrobeniusEquiv R p S = Etale.iterRelFrobeniusEquiv R p 1 S := rfl
 
@@ -712,14 +743,17 @@ variable {S}
 @[simp, grind =] theorem Etale.iterRelFrobeniusEquiv_apply [Algebra.Etale R S]
     (z : FrobeniusTwist R p n S) :
     Etale.iterRelFrobeniusEquiv R p n S z = iterRelFrobenius R p n S z := rfl
+
 @[simp, grind =] theorem Etale.iterRelFrobeniusEquiv_symm_apply_pow [Algebra.Etale R S] (s : S) :
     (Etale.iterRelFrobeniusEquiv R p n S).symm (s ^ p ^ n) = FrobeniusTwist.tmul R p n 1 s :=
   (Etale.iterRelFrobeniusEquiv R p n S).injective <| by
     rw [AlgEquiv.apply_symm_apply, Etale.iterRelFrobeniusEquiv_apply, iterRelFrobenius_tmul,
       one_smul]
+
 @[simp, grind =] theorem Etale.relFrobeniusEquiv_apply [Algebra.Etale R S]
     (z : FrobeniusTwist R p 1 S) :
     Etale.relFrobeniusEquiv R p S z = relFrobenius R p S z := rfl
+
 @[simp, grind =] theorem Etale.relFrobeniusEquiv_symm_apply_pow [Algebra.Etale R S] (s : S) :
     (Etale.relFrobeniusEquiv R p S).symm (s ^ p) = FrobeniusTwist.tmul R p 1 1 s :=
   (Etale.relFrobeniusEquiv R p S).injective <| by
@@ -825,9 +859,11 @@ theorem iterRelFrobeniusEquiv_def (M : Submonoid R) (S : Type*) [CommSemiring S]
     [IsLocalization M S] : IsLocalization.iterRelFrobeniusEquiv R p n M S =
       AlgEquiv.ofBijective (Algebra.iterRelFrobenius R p n S)
         (IsLocalization.bijective_iterRelFrobenius R p n M S) := rfl
+
 @[simp, grind =] theorem iterRelFrobeniusEquiv_apply (M : Submonoid R) {S : Type*} [CommSemiring S]
     [Algebra R S] [IsLocalization M S] (z : Algebra.FrobeniusTwist R p n S) :
     IsLocalization.iterRelFrobeniusEquiv R p n M S z = Algebra.iterRelFrobenius R p n S z := rfl
+
 @[simp, grind =] theorem iterRelFrobeniusEquiv_symm_apply_pow (M : Submonoid R) {S : Type*}
     [CommSemiring S] [Algebra R S] [IsLocalization M S] (s : S) :
     (IsLocalization.iterRelFrobeniusEquiv R p n M S).symm (s ^ p ^ n) =

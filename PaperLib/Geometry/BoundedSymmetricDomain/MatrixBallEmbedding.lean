@@ -46,11 +46,15 @@ local notation "φ2" => matrixTwoPotential
 
 private lemma tr_conj_mul_self (Z : Mat2) : ((m2 Z)ᴴ * m2 Z).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [← tr_m2, inner_self_eq_norm_sq_to_K]; push_cast; rfl
+
 private lemma tr_mul_conj_self (Z : Mat2) : (m2 Z * (m2 Z)ᴴ).trace = ((‖Z‖ ^ 2 : ℝ) : ℂ) := by
   rw [trace_mul_comm, tr_conj_mul_self]
+
 /-! ### Part B.5: `2 × 2` SVD Spectral Tripotent Frame and Rank Bound -/
+
 private noncomputable def perpVecTwo (u : Vec2) : Vec2 := WithLp.toLp 2 ![-conj (u.ofLp 1), conj
     (u.ofLp 0)]
+
 private lemma perpVecTwo_orthonormal {u : Vec2} (hu : ‖u‖ = 1) : ‖perpVecTwo u‖ = 1 ∧ inner ℂ u
     (perpVecTwo u) = 0 := by
   have hu2 : ‖u.ofLp 0‖ ^ 2 + ‖u.ofLp 1‖ ^ 2 = 1 := by
@@ -61,6 +65,7 @@ private lemma perpVecTwo_orthonormal {u : Vec2} (hu : ‖u‖ = 1) : ‖perpVecT
   refine ⟨by nlinarith [norm_nonneg (perpVecTwo u)], ?_⟩
   rw [PiLp.inner_apply, Fin.sum_univ_two]
   simp only [perpVecTwo, cons_val_zero, cons_val_one, RCLike.inner_apply]; ring
+
 private lemma orthonormal_pair_of_orth (w₀ w₁ : Vec2) (horth : inner ℂ w₀ w₁ = 0) : ∃ u₀ u₁ : Vec2,
     ‖u₀‖ = 1 ∧ ‖u₁‖ = 1 ∧ inner ℂ u₀ u₁ = 0 ∧ w₀ = (‖w₀‖ : ℂ) • u₀ ∧ w₁ = (‖w₁‖ : ℂ) • u₁ := by
   have hunit {w : Vec2} (hw : w ≠ 0) : ‖((‖w‖⁻¹ : ℝ) : ℂ) • w‖ = 1 ∧ w = (‖w‖ : ℂ) • (((‖w‖⁻¹ : ℝ) :
@@ -82,6 +87,7 @@ private lemma orthonormal_pair_of_orth (w₀ w₁ : Vec2) (horth : inner ℂ w�
     exact ⟨_, perpVecTwo _, hu₀, hp, ho, hw₀, by simp [h1]⟩
   · obtain ⟨hu₀, hw₀⟩ := hunit h0; obtain ⟨hu₁, hw₁⟩ := hunit h1
     exact ⟨_, _, hu₀, hu₁, by rw [inner_smul_left, inner_smul_right, horth]; simp, hw₀, hw₁⟩
+
 /-- Spectral SVD tripotent decomposition on `matrixTwoBall`. -/
 theorem exists_matrixTwoBall_svd_tripotents {Z : Mat2} (hZ : Z ∈ matrixTwoBall) : ∃ (E₁ E₂ : Mat2)
     (ζ₁ ζ₂ : ℂ), ‖ζ₁‖ < 1 ∧ ‖ζ₂‖ < 1 ∧ Z = ζ₁ • E₁ + ζ₂ • E₂ ∧ ‖E₁‖ = 1 ∧ ‖E₂‖ = 1 ∧ toMatrixTwo E₁
@@ -186,6 +192,7 @@ theorem exists_matrixTwoBall_svd_tripotents {Z : Mat2} (hZ : Z ∈ matrixTwoBall
   have hUdet : Umat.det * Umatᴴ.det = 1 := by rw [← det_mul, hU_UH, det_one]
   rw [matrixTwoGenericNorm_def, hC, hCC, det_mul, det_mul, mul_right_comm Umat.det, hUdet, one_mul,
     det_diagonal, Fin.prod_univ_two]; rfl
+
 /-- Rank bound `m ≤ 2` for pairwise Peirce-orthogonal unit tripotents in `Mat2`. -/
 theorem matrixTwo_tripotent_rank_le_two {m : ℕ} (E : Fin m → Mat2) (hnorm : ∀ i, ‖E i‖ = 1) (htrip :
     ∀ i, toMatrixTwo (E i) * (toMatrixTwo (E i))ᴴ * toMatrixTwo (E i) = toMatrixTwo (E i)) (horth :
@@ -228,6 +235,7 @@ theorem matrixTwo_tripotent_rank_le_two {m : ℕ} (E : Fin m → Mat2) (hnorm : 
 `matrixTwoBall`, sending `z` to `![![z / √2, z ^ 2 / 2], ![0, z / √2]]`. -/
 noncomputable def mokNonstandardDiskToMatrixTwo (z : ℂ) : Mat2 := toMatrixTwo.symm (Matrix.of ![![z
     / (Real.sqrt 2 : ℂ), z ^ 2 / 2], ![0, z / (Real.sqrt 2 : ℂ)]])
+
 /-- Unfolding equation for `mokNonstandardDiskToMatrixTwo`. -/
 theorem mokNonstandardDiskToMatrixTwo_def (z : ℂ) : mokNonstandardDiskToMatrixTwo z =
     toMatrixTwo.symm
@@ -237,8 +245,10 @@ local notation "mokF" => mokNonstandardDiskToMatrixTwo
     (mokNonstandardDiskToMatrixTwo z) = Matrix.of ![![z / (Real.sqrt 2 : ℂ), z ^ 2 / 2], ![0, z /
     (Real.sqrt 2 : ℂ)]] := by
   simp [mokNonstandardDiskToMatrixTwo_def]
+
 @[simp] theorem mokNonstandardDiskToMatrixTwo_zero : mokNonstandardDiskToMatrixTwo 0 = 0 := by
   ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;> simp [mokNonstandardDiskToMatrixTwo_def]
+
 /-- `mokNonstandardDiskToMatrixTwo` is `C^n` over `ℂ`. -/
 theorem contDiff_mokNonstandardDiskToMatrixTwo {n : WithTop ℕ∞} : ContDiff ℂ n
     mokNonstandardDiskToMatrixTwo := by
@@ -249,10 +259,12 @@ theorem contDiff_mokNonstandardDiskToMatrixTwo {n : WithTop ℕ∞} : ContDiff �
   have hl : ContDiff ℂ n (fun z : ℂ ↦ z / (Real.sqrt 2 : ℂ)) := contDiff_id.div_const _
   exact ((hl.smul contDiff_const).add (((contDiff_id.pow 2).div_const _).smul contDiff_const)).add
     (hl.smul contDiff_const)
+
 /-- `mokNonstandardDiskToMatrixTwo` is complex differentiable on `ℂ`. -/
 theorem differentiable_mokNonstandardDiskToMatrixTwo : Differentiable ℂ
     mokNonstandardDiskToMatrixTwo := (contDiff_mokNonstandardDiskToMatrixTwo (n :=
     1)).differentiable one_ne_zero
+
 private lemma mok_nsq_det (z : ℂ) : ‖mokF z‖ ^ 2 = ‖z‖ ^ 2 + ‖z‖ ^ 4 / 4 ∧ (m2 (mokF z)).det = z ^ 2
     / 2 := by
   have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
@@ -265,6 +277,7 @@ private lemma mok_nsq_det (z : ℂ) : ‖mokF z‖ ^ 2 = ‖z‖ ^ 2 + ‖z‖ ^
   simp only [Fin.sum_univ_two, mokNonstandardDiskToMatrixTwo_def, ofLp_toMatrixTwo_symm,
     Matrix.of_apply, cons_val_zero, cons_val_one, norm_div, norm_pow, norm_zero, norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg 2), Complex.norm_ofNat, div_pow, hsq2]; ring
+
 /-- Exact generic-norm pullback identity `matrixTwoGenericNorm (F z) (F z) = 1 - ‖z‖ ^ 2`. -/
 @[simp] theorem matrixTwoGenericNorm_mokNonstandardDiskToMatrixTwo (z : ℂ) : matrixTwoGenericNorm
     (mokNonstandardDiskToMatrixTwo z) (mokNonstandardDiskToMatrixTwo z) = 1 - (‖z‖ ^ 2 : ℂ) := by
@@ -272,6 +285,7 @@ private lemma mok_nsq_det (z : ℂ) : ‖mokF z‖ ^ 2 = ‖z‖ ^ 2 + ‖z‖ ^
   have hdn : ‖(m2 (mokF z)).det‖ ^ 2 = ‖z‖ ^ 4 / 4 := by
     rw [hdet, norm_div, norm_pow, Complex.norm_ofNat, div_pow]; ring
   rw [matrixTwoGenericNorm_self, hnorm, hdn]; push_cast; ring
+
 /-- Mok's nonstandard embedding maps `Metric.ball (0 : ℂ) 1` into `matrixTwoBall`. -/
 theorem mokNonstandardDiskToMatrixTwo_mem_matrixTwoBall {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     mokNonstandardDiskToMatrixTwo z ∈ matrixTwoBall := by
@@ -281,6 +295,7 @@ theorem mokNonstandardDiskToMatrixTwo_mem_matrixTwoBall {z : ℂ} (hz : z ∈ Me
   have hz2 : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
   have hz4 : ‖z‖ ^ 4 < 1 := by nlinarith [sq_nonneg (‖z‖ ^ 2)]
   rw [mem_matrixTwoBall_iff, hnorm, hdn]; exact ⟨by linarith, by linarith⟩
+
 /-- Kähler metric pullback equality for Mok's nonstandard embedding on `Metric.ball (0 : ℂ) 1`. -/
 theorem leviForm_matrixTwoPotential_mokNonstandardDiskToMatrixTwo {z : ℂ} (hz : z ∈ Metric.ball (0 :
     ℂ) 1) (u v : ℂ) : TauCeti.leviForm matrixTwoPotential (mokNonstandardDiskToMatrixTwo z) (fderiv
@@ -293,6 +308,7 @@ theorem leviForm_matrixTwoPotential_mokNonstandardDiskToMatrixTwo {z : ℂ} (hz 
     show φ2 ∘ mokF = unitBallPotential by
       ext w; simp [Function.comp_apply, matrixTwoPotential_def, unitBallPotential_def,
         matrixTwoGenericNorm_mokNonstandardDiskToMatrixTwo, ← ofReal_pow]]
+
 /-- Mok's nonstandard embedding has nonzero second derivative `D²F(0)(1, 1) ≠ 0` at the origin. -/
 theorem fderiv_fderiv_mokNonstandardDiskToMatrixTwo_zero_ne_zero : fderiv ℂ (fderiv ℂ
     mokNonstandardDiskToMatrixTwo) 0 1 1 ≠ 0 := by

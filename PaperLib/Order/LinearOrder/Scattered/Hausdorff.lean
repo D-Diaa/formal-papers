@@ -313,6 +313,7 @@ theorem IsHausdorffConstructible.minimal {P : OrderType.{u} → Prop} (hone : P 
 /-- The singleton order type `1` is Hausdorff-constructible. -/
 @[simp high] theorem isHausdorffConstructible_one :
     IsHausdorffConstructible (1 : OrderType.{u}) := .one
+
 /-- The empty order type `0` is Hausdorff-constructible as the empty `Fin 0`-indexed sum. -/
 @[simp high] theorem isHausdorffConstructible_zero :
     IsHausdorffConstructible (0 : OrderType.{u}) := by
@@ -408,12 +409,14 @@ private lemma card_natCast_lt_aleph0 (k : ℕ) : (k : OrderType.{u}).card < Card
   have heq : sum (fun _ : ℕ ↦ (1 : OrderType.{u})) = omega0 := by
     rw [sum_const_one_uzero, type_nat, lift_omega0]
   rw [← heq]; exact .sum_nat fun _ ↦ .one
+
 /-- The reverse-natural order type `ω*` is Hausdorff-constructible. -/
 @[simp high] theorem isHausdorffConstructible_omegaStar :
     IsHausdorffConstructible (omegaStar : OrderType.{u}) := by
   have heq : sum (fun _ : ℕᵒᵈ ↦ (1 : OrderType.{u})) = omegaStar := by
     rw [sum_const_one_uzero, type_nat_dual, lift_omegaStar]
   rw [← heq]; exact .sum_nat_dual fun _ ↦ .one
+
 /-- The integer order type `ζ = ω* + ω` is Hausdorff-constructible. -/
 @[simp high] theorem isHausdorffConstructible_zeta :
     IsHausdorffConstructible (zeta : OrderType.{u}) := by
@@ -501,16 +504,19 @@ theorem IsVeryDiscreteAt.isHausdorffConstructible {α : Ordinal.{u}} {o : OrderT
 theorem IsVeryDiscrete.isHausdorffConstructible {o : OrderType.{u}} (ho : IsVeryDiscrete o) :
     IsHausdorffConstructible o :=
   let ⟨_, _, h⟩ := ho; h.isHausdorffConstructible
+
 /-- Equivalence of Hausdorff constructibility and very discreteness on `OrderType`: `o ∈ 𝓒` if and
 only if `o ∈ VD = ⋃_{α < ω₁} VD_α`. -/
 theorem isHausdorffConstructible_iff_isVeryDiscrete {o : OrderType.{u}} :
     IsHausdorffConstructible o ↔ IsVeryDiscrete o :=
   ⟨IsHausdorffConstructible.isVeryDiscrete, IsVeryDiscrete.isHausdorffConstructible⟩
+
 /-- Universe lifting preserves `PaperLib.OrderType.IsHausdorffConstructible`. -/
 @[grind =] theorem isHausdorffConstructible_lift {o : OrderType.{v}} :
     IsHausdorffConstructible (lift.{u} o) ↔ IsHausdorffConstructible o := by
   rw [isHausdorffConstructible_iff_isVeryDiscrete, isHausdorffConstructible_iff_isVeryDiscrete,
     isVeryDiscrete_lift]
+
 /-- Forward universe lifting preserves `PaperLib.OrderType.IsHausdorffConstructible`. -/
 theorem IsHausdorffConstructible.lift {o : OrderType.{v}} (ho : IsHausdorffConstructible o) :
     IsHausdorffConstructible (_root_.OrderType.lift.{u} o) :=
@@ -539,24 +545,30 @@ theorem IsHausdorffConstructible.sum_of_finite {ι : Type v} [LinearOrder ι] [F
 theorem IsHausdorffConstructible.of_le {o₁ o₂ : OrderType.{u}}
     (ho₂ : IsHausdorffConstructible o₂) (hle : o₁ ≤ o₂) : IsHausdorffConstructible o₁ :=
   (ho₂.isVeryDiscrete.of_le hle).isHausdorffConstructible
+
 /-- Every Hausdorff-constructible order type has cardinality at most `ℵ₀`. -/
 theorem IsHausdorffConstructible.card_le_aleph0 {o : OrderType.{u}}
     (ho : IsHausdorffConstructible o) : o.card ≤ Cardinal.aleph0 :=
   ho.isVeryDiscrete.card_le_aleph0
+
 /-- Every Hausdorff-constructible order type is scattered. -/
 theorem IsHausdorffConstructible.isScattered {o : OrderType.{u}}
     (ho : IsHausdorffConstructible o) : IsScattered o :=
   ho.isVeryDiscrete.isScattered
+
 /-- Every finite power `ω^n` (`PaperLib.OrderType.omegaPow n`) is Hausdorff-constructible. -/
 @[simp] theorem isHausdorffConstructible_omegaPow (n : ℕ) :
     IsHausdorffConstructible (omegaPow n : OrderType.{u}) :=
   (isVeryDiscrete_omegaPow n).isHausdorffConstructible
+
 /-- `OrderType.eta` (`type ℚ`) is not Hausdorff-constructible. -/
 @[simp high] theorem not_isHausdorffConstructible_eta_uzero : ¬ IsHausdorffConstructible eta :=
   fun h ↦ not_isVeryDiscrete_eta_uzero h.isVeryDiscrete
+
 /-- `lift.{u} OrderType.eta` is not Hausdorff-constructible. -/
 theorem not_isHausdorffConstructible_eta : ¬ IsHausdorffConstructible (lift.{u} eta) :=
   fun h ↦ not_isVeryDiscrete_eta h.isVeryDiscrete
+
 /-- `OrderType.theta` (`type ℝ`) is not Hausdorff-constructible. -/
 @[simp high] theorem not_isHausdorffConstructible_theta : ¬ IsHausdorffConstructible theta :=
   fun h ↦ not_isVeryDiscrete_theta h.isVeryDiscrete
@@ -576,20 +588,24 @@ belongs to Hausdorff's constructive closure class `𝓒`. -/
 class IsHausdorffConstructible (L : Type u) [LinearOrder L] : Prop where
   /-- The order type of `L` belongs to `PaperLib.OrderType.IsHausdorffConstructible`. -/
   isHausdorffConstructible_type : OrderType.IsHausdorffConstructible (_root_.OrderType.type L)
+
 /-- Definitional expansion of `PaperLib.Order.IsHausdorffConstructible`. -/
 theorem isHausdorffConstructible_def (L : Type u) [LinearOrder L] :
     IsHausdorffConstructible L ↔ OrderType.IsHausdorffConstructible (_root_.OrderType.type L) :=
   ⟨fun h ↦ h.isHausdorffConstructible_type, fun h ↦ ⟨h⟩⟩
+
 /-- Characterization of `PaperLib.Order.IsHausdorffConstructible` via `OrderType.type`. -/
 @[grind =] theorem isHausdorffConstructible_iff {L : Type u} [LinearOrder L] :
     IsHausdorffConstructible L ↔ OrderType.IsHausdorffConstructible (_root_.OrderType.type L) :=
   isHausdorffConstructible_def L
+
 /-- Equivalence of `PaperLib.Order.IsHausdorffConstructible` and `PaperLib.Order.IsVeryDiscrete`
 for any linear order. -/
 theorem isHausdorffConstructible_iff_isVeryDiscrete {L : Type u} [LinearOrder L] :
     IsHausdorffConstructible L ↔ IsVeryDiscrete L := by
   rw [isHausdorffConstructible_iff, isVeryDiscrete_iff,
     OrderType.isHausdorffConstructible_iff_isVeryDiscrete]
+
 /-- Order isomorphisms preserve `PaperLib.Order.IsHausdorffConstructible`, even across universe
 levels. -/
 theorem OrderIso.isHausdorffConstructible_iff {L₁ : Type u} {L₂ : Type v}
@@ -597,6 +613,7 @@ theorem OrderIso.isHausdorffConstructible_iff {L₁ : Type u} {L₂ : Type v}
     IsHausdorffConstructible L₁ ↔ IsHausdorffConstructible L₂ := by
   rw [isHausdorffConstructible_iff_isVeryDiscrete, isHausdorffConstructible_iff_isVeryDiscrete,
     OrderIso.isVeryDiscrete_iff e]
+
 /-- `PaperLib.Order.IsHausdorffConstructible` pulls back along any order embedding, even across
 universe levels. -/
 theorem IsHausdorffConstructible.of_orderEmbedding {L₁ : Type u} {L₂ : Type v}
@@ -604,27 +621,32 @@ theorem IsHausdorffConstructible.of_orderEmbedding {L₁ : Type u} {L₂ : Type 
     IsHausdorffConstructible L₁ := by
   have : IsVeryDiscrete L₂ := isHausdorffConstructible_iff_isVeryDiscrete.mp hL₂
   exact isHausdorffConstructible_iff_isVeryDiscrete.mpr (IsVeryDiscrete.of_orderEmbedding f)
+
 /-- Every subtype of a Hausdorff-constructible linear order is Hausdorff-constructible. -/
 instance instIsHausdorffConstructibleSubtype {L : Type u} [LinearOrder L]
     [IsHausdorffConstructible L] (s : Set L) : IsHausdorffConstructible ↥s :=
   IsHausdorffConstructible.of_orderEmbedding (OrderEmbedding.subtype (· ∈ s))
+
 /-- Subsets of a linear order inherit Hausdorff constructibility along inclusion. -/
 theorem IsHausdorffConstructible.subset {L : Type u} [LinearOrder L] {s t : Set L}
     (ht : IsHausdorffConstructible ↥t) (hst : s ⊆ t) : IsHausdorffConstructible ↥s :=
   @IsHausdorffConstructible.of_orderEmbedding ↥s ↥t _ _ ht
     (OrderEmbedding.ofStrictMono (Set.inclusion hst) fun _ _ h ↦ h)
+
 /-- Reversing a Hausdorff-constructible linear order yields a Hausdorff-constructible linear
 order. -/
 instance instIsHausdorffConstructibleOrderDual {L : Type u} [LinearOrder L]
     [h : IsHausdorffConstructible L] : IsHausdorffConstructible Lᵒᵈ := by
   rw [isHausdorffConstructible_def, ← OrderType.dual_type]
   exact h.isHausdorffConstructible_type.dual
+
 /-- Binary lexicographic sums preserve `PaperLib.Order.IsHausdorffConstructible`. -/
 instance instIsHausdorffConstructibleSumLex {L₁ L₂ : Type u} [LinearOrder L₁] [LinearOrder L₂]
     [h₁ : IsHausdorffConstructible L₁] [h₂ : IsHausdorffConstructible L₂] :
     IsHausdorffConstructible (L₁ ⊕ₗ L₂) := by
   rw [isHausdorffConstructible_def, _root_.OrderType.type_lex_sum]
   exact h₁.isHausdorffConstructible_type.add h₂.isHausdorffConstructible_type
+
 /-- Finite-indexed lexicographic dependent sums preserve
 `PaperLib.Order.IsHausdorffConstructible`. -/
 instance instIsHausdorffConstructibleSigmaLexOfFinite {ι : Type v} [LinearOrder ι] [Finite ι]
@@ -633,12 +655,14 @@ instance instIsHausdorffConstructibleSigmaLexOfFinite {ι : Type v} [LinearOrder
   rw [isHausdorffConstructible_def, ← OrderType.sum_type]
   exact OrderType.IsHausdorffConstructible.sum_of_finite
     fun i ↦ (hL i).isHausdorffConstructible_type
+
 /-- `ℕ`-indexed lexicographic dependent sums preserve
 `PaperLib.Order.IsHausdorffConstructible`. -/
 instance instIsHausdorffConstructibleSigmaLexNat {L : ℕ → Type u} [∀ n, LinearOrder (L n)]
     [hL : ∀ n, IsHausdorffConstructible (L n)] : IsHausdorffConstructible (Σₗ n : ℕ, L n) := by
   rw [isHausdorffConstructible_def, ← OrderType.sum_type]
   exact OrderType.IsHausdorffConstructible.sum_nat fun n ↦ (hL n).isHausdorffConstructible_type
+
 /-- `ℕᵒᵈ`-indexed lexicographic dependent sums preserve
 `PaperLib.Order.IsHausdorffConstructible`. -/
 instance instIsHausdorffConstructibleSigmaLexNatDual {L : ℕᵒᵈ → Type u} [∀ n, LinearOrder (L n)]
@@ -646,12 +670,14 @@ instance instIsHausdorffConstructibleSigmaLexNatDual {L : ℕᵒᵈ → Type u} 
   rw [isHausdorffConstructible_def, ← OrderType.sum_type]
   exact OrderType.IsHausdorffConstructible.sum_nat_dual
     fun n ↦ (hL n).isHausdorffConstructible_type
+
 /-- `ℤ`-indexed lexicographic dependent sums preserve
 `PaperLib.Order.IsHausdorffConstructible`. -/
 instance instIsHausdorffConstructibleSigmaLexInt {L : ℤ → Type u} [∀ z, LinearOrder (L z)]
     [hL : ∀ z, IsHausdorffConstructible (L z)] : IsHausdorffConstructible (Σₗ z : ℤ, L z) := by
   rw [isHausdorffConstructible_def, ← OrderType.sum_type]
   exact OrderType.IsHausdorffConstructible.sum_int fun z ↦ (hL z).isHausdorffConstructible_type
+
 /-- Basic-indexed lexicographic dependent sums preserve
 `PaperLib.Order.IsHausdorffConstructible`. -/
 theorem IsHausdorffConstructible.sigmaLex {ι : Type u} [LinearOrder ι]
@@ -661,26 +687,32 @@ theorem IsHausdorffConstructible.sigmaLex {ι : Type u} [LinearOrder ι]
   rw [isHausdorffConstructible_def, ← OrderType.sum_type]
   exact OrderType.IsHausdorffConstructible.sum_of_isBasicIndex hι
     fun i ↦ (hL i).isHausdorffConstructible_type
+
 /-- Every Hausdorff-constructible linear order is countable. -/
 theorem IsHausdorffConstructible.countable {L : Type u} [LinearOrder L]
     (h : IsHausdorffConstructible L) : Countable L :=
   (isHausdorffConstructible_iff_isVeryDiscrete.mp h).countable
+
 /-- Every Hausdorff-constructible linear order is scattered. -/
 theorem IsHausdorffConstructible.isScattered {L : Type u} [LinearOrder L]
     (h : IsHausdorffConstructible L) : IsScattered L :=
   (isHausdorffConstructible_iff_isVeryDiscrete.mp h).isScattered
+
 /-- Every finite linear order is Hausdorff-constructible. -/
 instance instIsHausdorffConstructibleOfFinite (L : Type u) [LinearOrder L] [Finite L] :
     IsHausdorffConstructible L :=
   isHausdorffConstructible_iff_isVeryDiscrete.mpr inferInstance
+
 /-- `ℕ` is Hausdorff-constructible. -/
 instance instIsHausdorffConstructibleNat : IsHausdorffConstructible ℕ := by
   rw [isHausdorffConstructible_def, _root_.OrderType.type_nat]
   exact OrderType.isHausdorffConstructible_omega0
+
 /-- `ℕᵒᵈ` is Hausdorff-constructible. -/
 instance instIsHausdorffConstructibleNatDual : IsHausdorffConstructible ℕᵒᵈ := by
   rw [isHausdorffConstructible_def, OrderType.type_nat_dual]
   exact OrderType.isHausdorffConstructible_omegaStar
+
 /-- `ℤ` is a `[Nontrivial]` Hausdorff-constructible linear order. -/
 instance instIsHausdorffConstructibleInt : IsHausdorffConstructible ℤ := by
   rw [isHausdorffConstructible_def, OrderType.type_int]
@@ -696,26 +728,32 @@ section VeryDiscreteCondensation
 when the unordered closed interval `Set.uIcc x y` is very discrete. -/
 def VeryDiscreteIntervalRel (L : Type u) [LinearOrder L] (x y : L) : Prop :=
   IsVeryDiscrete ↥(Set.uIcc x y)
+
 /-- Definitional expansion of `PaperLib.Order.VeryDiscreteIntervalRel`. -/
 theorem veryDiscreteIntervalRel_def (L : Type u) [LinearOrder L] (x y : L) :
     VeryDiscreteIntervalRel L x y ↔ IsVeryDiscrete ↥(Set.uIcc x y) := Iff.rfl
+
 /-- `PaperLib.Order.VeryDiscreteIntervalRel L x y` holds iff `↥(Set.uIcc x y)` is very
 discrete. -/
 @[simp, grind =] theorem veryDiscreteIntervalRel_iff {L : Type u} [LinearOrder L] {x y : L} :
     VeryDiscreteIntervalRel L x y ↔ IsVeryDiscrete ↥(Set.uIcc x y) := Iff.rfl
+
 /-- When `x ≤ y`, `PaperLib.Order.VeryDiscreteIntervalRel L x y` holds iff `Set.Icc x y` is very
 discrete. -/
 theorem veryDiscreteIntervalRel_iff_Icc {L : Type u} [LinearOrder L] {x y : L} (hxy : x ≤ y) :
     VeryDiscreteIntervalRel L x y ↔ IsVeryDiscrete ↥(Set.Icc x y) := by
   rw [veryDiscreteIntervalRel_iff, Set.uIcc_of_le hxy]
+
 /-- `PaperLib.Order.VeryDiscreteIntervalRel L` is reflexive. -/
 theorem veryDiscreteIntervalRel_refl (L : Type u) [LinearOrder L] (x : L) :
     VeryDiscreteIntervalRel L x x := by
   rw [veryDiscreteIntervalRel_iff, Set.uIcc_self]; infer_instance
+
 /-- `PaperLib.Order.VeryDiscreteIntervalRel L` is symmetric. -/
 theorem veryDiscreteIntervalRel_symm {L : Type u} [LinearOrder L] {x y : L}
     (h : VeryDiscreteIntervalRel L x y) : VeryDiscreteIntervalRel L y x := by
   rwa [veryDiscreteIntervalRel_iff, Set.uIcc_comm]
+
 /-- Symmetry of `PaperLib.Order.VeryDiscreteIntervalRel L` as a biconditional. -/
 theorem veryDiscreteIntervalRel_comm {L : Type u} [LinearOrder L] {x y : L} :
     VeryDiscreteIntervalRel L x y ↔ VeryDiscreteIntervalRel L y x :=
@@ -830,13 +868,16 @@ def veryDiscreteCondensationSetoid (L : Type u) [LinearOrder L] : Setoid L where
   r := VeryDiscreteIntervalRel L
   iseqv := ⟨veryDiscreteIntervalRel_refl L, veryDiscreteIntervalRel_symm,
     veryDiscreteIntervalRel_trans⟩
+
 /-- Definitional relation of `PaperLib.Order.veryDiscreteCondensationSetoid`. -/
 theorem veryDiscreteCondensationSetoid_def (L : Type u) [LinearOrder L] (x y : L) :
     (veryDiscreteCondensationSetoid L).r x y ↔ VeryDiscreteIntervalRel L x y := Iff.rfl
+
 /-- Equivalence in `PaperLib.Order.veryDiscreteCondensationSetoid L` reduces to
 `PaperLib.Order.VeryDiscreteIntervalRel`. -/
 @[simp, grind =] theorem veryDiscreteCondensationSetoid_rel {L : Type u} [LinearOrder L]
     {x y : L} : (veryDiscreteCondensationSetoid L).r x y ↔ VeryDiscreteIntervalRel L x y := Iff.rfl
+
 /-- Hausdorff's very-discrete condensation quotient `L / ≡` of a linear order `L` by the convex
 equivalence relation `x ≡ y ↔ PaperLib.Order.IsVeryDiscrete ↥(Set.uIcc x y)`. -/
 @[expose] def VeryDiscreteCondensation (L : Type u) [LinearOrder L] : Type u :=
@@ -879,23 +920,28 @@ variable {L : Type u} [LinearOrder L]
 /-- Canonical quotient projection from `L` to `PaperLib.Order.VeryDiscreteCondensation L`. -/
 @[expose] def mk (x : L) : VeryDiscreteCondensation L :=
   Quotient.mk (veryDiscreteCondensationSetoid L) x
+
 /-- Quotient induction for `PaperLib.Order.VeryDiscreteCondensation L`. -/
 @[elab_as_elim] theorem inductionOn {motive : VeryDiscreteCondensation L → Prop}
     (c : VeryDiscreteCondensation L) (h : ∀ x : L, motive (mk x)) : motive c :=
   Quotient.inductionOn c h
+
 /-- Binary quotient induction for `PaperLib.Order.VeryDiscreteCondensation L`. -/
 @[elab_as_elim] theorem inductionOn₂
     {motive : VeryDiscreteCondensation L → VeryDiscreteCondensation L → Prop}
     (c₁ c₂ : VeryDiscreteCondensation L) (h : ∀ x y : L, motive (mk x) (mk y)) : motive c₁ c₂ :=
   Quotient.inductionOn₂ c₁ c₂ h
+
 /-- Two elements have the same very-discrete condensation class iff the closed interval between
 them is very discrete. -/
 @[simp, grind =] theorem mk_eq_mk_iff {x y : L} : mk x = mk y ↔ VeryDiscreteIntervalRel L x y :=
   Quotient.eq
+
 /-- Quotient comparison `mk x ≤ mk y` holds iff `x ≤ y` or `x` and `y` lie in the same
 very-discrete condensation class. -/
 @[simp, grind =] theorem mk_le_mk_iff {x y : L} :
     mk x ≤ mk y ↔ x ≤ y ∨ VeryDiscreteIntervalRel L x y := Iff.rfl
+
 /-- Strict quotient comparison `mk x < mk y` holds iff `x < y` and `Set.uIcc x y` is not very
 discrete. -/
 @[simp, grind =] theorem mk_lt_mk_iff {x y : L} :
@@ -908,15 +954,19 @@ discrete. -/
     hnyx (Or.inr (veryDiscreteIntervalRel_symm hrel))
   exact ⟨lt_of_le_of_ne (hxy.resolve_right hn)
     (fun heq ↦ hn (heq ▸ veryDiscreteIntervalRel_refl L x)), hn⟩
+
 /-- The fiber of `PaperLib.Order.VeryDiscreteCondensation L` over `c`, consisting of all `x : L`
 with `mk x = c`. -/
 abbrev Fiber (c : VeryDiscreteCondensation L) : Type u := {x : L // mk x = c}
+
 /-- Definitional expansion of `PaperLib.Order.VeryDiscreteCondensation.Fiber`. -/
 theorem fiber_def (c : VeryDiscreteCondensation L) :
     c.Fiber = {x : L // (⟦x⟧ : VeryDiscreteCondensation L) = c} := rfl
+
 /-- Every condensation fiber `c.Fiber` is nonempty. -/
 instance instNonemptyFiber (c : VeryDiscreteCondensation L) : Nonempty c.Fiber :=
   inductionOn c fun x ↦ ⟨⟨x, rfl⟩⟩
+
 /-- When `L` is countable, every condensation fiber `c.Fiber` is very discrete. -/
 instance instIsVeryDiscreteFiber [Countable L] (c : VeryDiscreteCondensation L) :
     IsVeryDiscrete c.Fiber :=
@@ -933,10 +983,12 @@ noncomputable def repOrderEmbedding (L : Type u) [LinearOrder L] :
     have h₁ : mk (Classical.arbitrary c₁.Fiber).1 = c₁ := (Classical.arbitrary c₁.Fiber).2
     have h₂ : mk (Classical.arbitrary c₂.Fiber).1 = c₂ := (Classical.arbitrary c₂.Fiber).2
     rw [← h₁, ← h₂, mk_lt_mk_iff] at hlt; exact hlt.1
+
 /-- Evaluation of `PaperLib.Order.VeryDiscreteCondensation.repOrderEmbedding` returns the chosen
 representative of the fiber `c.Fiber`. -/
 theorem repOrderEmbedding_apply {L : Type u} [LinearOrder L] (c : VeryDiscreteCondensation L) :
     repOrderEmbedding L c = (Classical.arbitrary c.Fiber).1 := by rfl
+
 /-- Projecting `repOrderEmbedding L c` back to `VeryDiscreteCondensation L` recovers `c`. -/
 @[simp, grind =] theorem mk_repOrderEmbedding_apply {L : Type u} [LinearOrder L]
     (c : VeryDiscreteCondensation L) : mk (repOrderEmbedding L c) = c :=

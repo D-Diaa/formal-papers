@@ -93,6 +93,7 @@ namespace SimpleGraph
 
 /-- For `3 ≤ n` and `k : Fin n`, the dual Chvátal index `n - 2 - k.val` lies strictly below `n`. -/
 theorem sub_two_sub_val_lt {n : ℕ} (hn : 3 ≤ n) (k : Fin n) : n - 2 - k.val < n := by omega
+
 /-- If `2 * (k.val + 1) = n - 1` for `k : Fin n`, then `k.val + 1 < n`. -/
 theorem val_add_one_lt_of_two_mul_eq_sub_one {n : ℕ} {k : Fin n} (hk : 2 * (k.val + 1) = n - 1) :
     k.val + 1 < n := by omega
@@ -339,35 +340,44 @@ theorem bondyChvatalClosure_apply_eq_sInf (G : SimpleGraph V) :
 /-- For every graph `G`, `bondyChvatalClosure G` is Bondy–Chvátal closed. -/
 @[simp] theorem isBondyChvatalClosed_bondyChvatalClosure (G : SimpleGraph V) :
     (bondyChvatalClosure G).IsBondyChvatalClosed := bondyChvatalClosure.isClosed_closure G
+
 /-- Extensivity of the Bondy–Chvátal closure: `G ≤ bondyChvatalClosure G`. -/
 theorem le_bondyChvatalClosure (G : SimpleGraph V) : G ≤ bondyChvatalClosure G :=
   bondyChvatalClosure.le_closure G
+
 /-- Minimality of the Bondy–Chvátal closure among Bondy–Chvátal closed supergraphs of `G`. -/
 theorem bondyChvatalClosure_le_of_isBondyChvatalClosed {G H : SimpleGraph V} (hGH : G ≤ H)
     (hH : H.IsBondyChvatalClosed) : bondyChvatalClosure G ≤ H :=
   bondyChvatalClosure.closure_min hGH hH
+
 /-- Universal property of `bondyChvatalClosure` with respect to Bondy–Chvátal closed graphs. -/
 theorem bondyChvatalClosure_le_iff {G H : SimpleGraph V} (hH : H.IsBondyChvatalClosed) :
     bondyChvatalClosure G ≤ H ↔ G ≤ H := ClosureOperator.IsClosed.closure_le_iff hH
+
 /-- Monotonicity of `bondyChvatalClosure`. -/
 @[gcongr, mono] theorem bondyChvatalClosure_mono {G₁ G₂ : SimpleGraph V} (h : G₁ ≤ G₂) :
     bondyChvatalClosure G₁ ≤ bondyChvatalClosure G₂ := bondyChvatalClosure.monotone h
+
 /-- Idempotence of `bondyChvatalClosure` (`simp` normalizes via `ClosureOperator.idempotent`). -/
 theorem bondyChvatalClosure_idem (G : SimpleGraph V) :
     bondyChvatalClosure (bondyChvatalClosure G) = bondyChvatalClosure G :=
   bondyChvatalClosure.idempotent G
+
 /-- A graph equals its Bondy–Chvátal closure if and only if it is Bondy–Chvátal closed. -/
 @[simp] theorem bondyChvatalClosure_eq_self_iff (G : SimpleGraph V) :
     bondyChvatalClosure G = G ↔ G.IsBondyChvatalClosed :=
   (bondyChvatalClosure.isClosed_iff (x := G)).symm
+
 /-- The Bondy–Chvátal closure of `⊤` is `⊤` (`ClosureOperator.closure_top` is `@[simp]`). -/
 theorem bondyChvatalClosure_top : bondyChvatalClosure (⊤ : SimpleGraph V) = ⊤ :=
   bondyChvatalClosure.closure_top
+
 /-- One step of Bondy–Chvátal augmentation stays inside the Bondy–Chvátal closure. -/
 theorem bondyChvatalStep_le_bondyChvatalClosure (G : SimpleGraph V) :
     G.bondyChvatalStep ≤ bondyChvatalClosure G :=
   (bondyChvatalStep_mono (le_bondyChvatalClosure G)).trans_eq
     ((bondyChvatalStep_eq_self_iff _).mpr (isBondyChvatalClosed_bondyChvatalClosure G))
+
 /-- Applying `bondyChvatalClosure` after `bondyChvatalStep` yields the same closure. -/
 @[simp] theorem bondyChvatalClosure_bondyChvatalStep (G : SimpleGraph V) :
     bondyChvatalClosure G.bondyChvatalStep = bondyChvatalClosure G :=
@@ -862,11 +872,14 @@ theorem k23Graph_def : k23Graph = SimpleGraph.mk
 /-- Adjacency characterization of `SimpleGraph.k23Graph`. -/
 @[simp, grind =] theorem k23Graph_adj (u v : Fin 5) :
     k23Graph.Adj u v ↔ (u.val < 2 ∧ 2 ≤ v.val) ∨ (2 ≤ u.val ∧ v.val < 2) := Iff.rfl
+
 /-- Decidable adjacency instance for `SimpleGraph.k23Graph`. -/
 instance instDecidableRelK23Graph : DecidableRel k23Graph.Adj := fun u v ↦
   inferInstanceAs (Decidable ((u.val < 2 ∧ 2 ≤ v.val) ∨ (2 ≤ u.val ∧ v.val < 2)))
+
 /-- Every vertex of `k23Graph` has degree at least `2`. -/
 theorem two_le_degree_k23Graph : ∀ v : Fin 5, 2 ≤ k23Graph.degree v := by decide
+
 /-- `k23Graph` attains minimum degree `2` (so `2 * δ(k23Graph) = 4 < 5`). -/
 theorem exists_degree_eq_two_k23Graph : ∃ v : Fin 5, k23Graph.degree v = 2 := ⟨2, by decide⟩
 
@@ -884,11 +897,14 @@ private def splitK23Graph : SimpleGraph (Fin 5) where
   Adj u v := u ≠ v ∧ (u.val < 2 ∨ v.val < 2)
   symm.symm _ _ h := ⟨h.1.symm, h.2.symm⟩
   loopless.irrefl _ h := h.1 rfl
+
 private instance instDecidableRelSplitK23Graph : DecidableRel splitK23Graph.Adj := fun u v ↦
   inferInstanceAs (Decidable (u ≠ v ∧ (u.val < 2 ∨ v.val < 2)))
+
 private lemma bondyChvatalStep_k23Graph_eq : k23Graph.bondyChvatalStep = splitK23Graph := by
   ext u v; rw [bondyChvatalStep_adj_iff_degree]
   change _ ↔ u ≠ v ∧ (u.val < 2 ∨ v.val < 2); revert u v; decide
+
 private lemma isBondyChvatalClosed_splitK23Graph : splitK23Graph.IsBondyChvatalClosed := by
   rw [isBondyChvatalClosed_iff_degree]; decide
 
@@ -935,17 +951,21 @@ theorem chvatalFiveGraph_def : chvatalFiveGraph = SimpleGraph.fromEdgeSet
     (s(u, v) = s(0, 3) ∨ s(u, v) = s(0, 4) ∨ s(u, v) = s(1, 2) ∨ s(u, v) = s(1, 4) ∨
       s(u, v) = s(2, 3) ∨ s(u, v) = s(2, 4) ∨ s(u, v) = s(3, 4)) ∧ u ≠ v := by
   simp [chvatalFiveGraph]
+
 /-- Decidable adjacency instance for `SimpleGraph.chvatalFiveGraph`. -/
 instance instDecidableRelChvatalFiveGraph : DecidableRel chvatalFiveGraph.Adj := fun u v ↦
   decidable_of_iff
     ((s(u, v) = s(0, 3) ∨ s(u, v) = s(0, 4) ∨ s(u, v) = s(1, 2) ∨ s(u, v) = s(1, 4) ∨
       s(u, v) = s(2, 3) ∨ s(u, v) = s(2, 4) ∨ s(u, v) = s(3, 4)) ∧ u ≠ v)
     (chvatalFiveGraph_adj u v).symm
+
 /-- Vertices `0` and `1` are non-adjacent in `chvatalFiveGraph`. -/
 theorem not_adj_chvatalFiveGraph_zero_one : ¬ chvatalFiveGraph.Adj 0 1 := by decide
+
 /-- The non-adjacent vertices `0` and `1` in `chvatalFiveGraph` have degree sum `4 < 5`. -/
 theorem degree_zero_add_degree_one_chvatalFiveGraph :
     chvatalFiveGraph.degree 0 + chvatalFiveGraph.degree 1 = 4 := by decide
+
 /-- `chvatalFiveGraph` violates Dirac's minimum-degree hypothesis `5 ≤ 2 * G.degree v`. -/
 theorem not_dirac_chvatalFiveGraph :
     ¬ ∀ v : Fin 5, Fintype.card (Fin 5) ≤ 2 * chvatalFiveGraph.degree v := by decide
@@ -967,12 +987,15 @@ private def chvatalFiveStepOne : SimpleGraph (Fin 5) where
   Adj u v := u ≠ v ∧ s(u, v) ≠ s(0, 1)
   symm.symm _ _ h := ⟨h.1.symm, by rw [Sym2.eq_swap]; exact h.2⟩
   loopless.irrefl _ h := h.1 rfl
+
 private instance instDecidableRelChvatalFiveStepOne : DecidableRel chvatalFiveStepOne.Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧ s(u, v) ≠ s(0, 1)))
+
 private lemma bondyChvatalStep_chvatalFiveGraph_eq :
     chvatalFiveGraph.bondyChvatalStep = chvatalFiveStepOne := by
   ext u v; rw [bondyChvatalStep_adj_iff_degree]
   change _ ↔ u ≠ v ∧ s(u, v) ≠ s(0, 1); revert u v; decide
+
 private lemma bondyChvatalStep_chvatalFiveStepOne_eq_top :
     chvatalFiveStepOne.bondyChvatalStep = ⊤ := by
   rw [eq_top_iff_forall_ne_adj]; intro u v _; rw [bondyChvatalStep_adj_iff_degree]

@@ -20,13 +20,19 @@ open scoped ContDiff Distributions ENNReal NNReal Topology InnerProductSpace
 /-! ### Section 1: Bent Coefficients, Weak Formulation, and Tangential IBP -/
 section BentSetup
 private abbrev μHs : Measure Euclid3 := volume.restrict halfSpace3
+
 private abbrev pQ (q : ℝ) : ℝ≥0∞ := ENNReal.ofReal q
+
 private abbrev e3 (k : Fin 3) : Euclid3 := EuclideanSpace.single k 1
+
 private abbrev e2 (α : Fin 2) : Euc2 := EuclideanSpace.single α 1
+
 private abbrev halfSpaceOpens : Opens Euclid3 := ⟨halfSpace3, isOpen_halfSpace3⟩
+
 /-- Tangential slope component $\partial_\alpha \psi(u')$ pulled back to $\mathbb{R}^3$. -/
 @[expose] def bentSlope (ψ : Euc2 → ℝ) (α : Fin 2) (u : Euclid3) : ℝ :=
   fderiv ℝ ψ (tangentialCoord u) (EuclideanSpace.single α 1)
+
 /-- Symmetric perturbation matrix $B(\nabla'\psi)$ arising from flattening a graph $y_3 = \psi(y')$
 in the weak Neumann Dirichlet form $\int (I + B)\nabla v \cdot \nabla \varphi$. -/
 @[expose] def bentCoeff (ψ : Euc2 → ℝ) (j k : Fin 3) (u : Euclid3) : ℝ :=
@@ -37,6 +43,7 @@ in the weak Neumann Dirichlet form $\int (I + B)\nabla v \cdot \nabla \varphi$. 
   | 2, 1 => -bentSlope ψ 1 u
   | 2, 2 => (bentSlope ψ 0 u) ^ 2 + (bentSlope ψ 1 u) ^ 2
   | _, _ => 0
+
 /-- Weak variational formulation of the bent half-space Neumann resolvent problem on
 $\mathbb{R}^3_+$ with metric perturbation $I + B(\nabla'\psi)$ and Neumann data $(G, DG)$.
 Because test functions $\varphi \in C_c^\infty(\mathbb{R}^3)$ need not vanish at $\{x_3 = 0\}$,
@@ -51,35 +58,44 @@ integrability on $\mathbb{R}^3_+$ is supplied alongside this predicate via `MemL
           (bentCoeff ψ j k x : ℂ) * Dv x k * (partialDerivReal j φ x : ℂ)) =
     ∫ x in halfSpace3,
       (F x * (φ x : ℂ) + DG x 2 * (φ x : ℂ) + G x * (partialDerivReal 2 φ x : ℂ))
+
 @[simp] lemma bentSlope_zero (α : Fin 2) (u : Euclid3) : bentSlope 0 α u = 0 := by
   simp [bentSlope]
+
 @[simp] lemma bentCoeff_zero (j k : Fin 3) (u : Euclid3) : bentCoeff 0 j k u = 0 := by
   fin_cases j <;> fin_cases k <;> simp [bentCoeff]
+
 @[simp] lemma isBentHalfSpaceNeumann_zero (ψ : Euc2 → ℝ) (lam : ℝ) :
     IsBentHalfSpaceNeumann ψ lam 0 0 0 0 0 :=
   ⟨fun _ ↦ ⟨hasMultiIndexWeakDeriv_zero_fun _ _, hasMultiIndexWeakDeriv_zero_fun _ _⟩,
     fun _ ↦ ⟨hasMultiIndexWeakDeriv_zero_fun _ _, hasMultiIndexWeakDeriv_zero_fun _ _⟩,
     fun _ _ ↦ by simp⟩
+
 private lemma ofReal_q_gt_one {q : ℝ} (hq : 1 < q) : (1 : ℝ≥0∞) < pQ q := by
   rw [← ENNReal.ofReal_one]; exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr hq
+
 private lemma fact_pQ_ge_one {q : ℝ} (hq : 1 < q) : Fact (1 ≤ pQ q) :=
   ⟨(ofReal_q_gt_one hq).le⟩
+
 private lemma memLp_coord {ι : Type*} [Fintype ι] {p : ℝ≥0∞} {μ : Measure Euclid3}
     {f : Euclid3 → EuclideanSpace ℂ ι} (hf : MemLp f p μ) (i : ι) : MemLp (fun x ↦ f x i) p μ :=
   hf.norm.mono' ((PiLp.continuous_apply 2 (fun _ : ι ↦ ℂ) i).comp_aestronglyMeasurable
     hf.aestronglyMeasurable) (Eventually.of_forall fun x ↦ by
       simpa only [Real.norm_of_nonneg (norm_nonneg _)] using PiLp.norm_apply_le (f x) i)
+
 private lemma lpNorm_coord_le {ι : Type*} [Fintype ι] {p : ℝ≥0∞} {μ : Measure Euclid3}
     {f : Euclid3 → EuclideanSpace ℂ ι} (hf : MemLp f p μ) (i : ι) :
     lpNorm (fun x ↦ f x i) p μ ≤ lpNorm f p μ := by
   rw [lpNorm, lpNorm]; exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne
     (eLpNorm_mono (memLp_coord hf i).aestronglyMeasurable fun x ↦ PiLp.norm_apply_le (f x) i)
+
 private lemma euclid_norm_le_sum {ι : Type*} [Fintype ι] (v : EuclideanSpace ℂ ι) :
     ‖v‖ ≤ ∑ i : ι, ‖v i‖ := by
   rw [EuclideanSpace.norm_eq]
   refine Real.sqrt_le_iff.mpr ⟨Finset.sum_nonneg fun _ _ ↦ norm_nonneg _, ?_⟩
   simpa only [Real.norm_eq_abs, sq_abs] using Finset.sum_sq_le_sq_sum_of_nonneg
     (s := Finset.univ) (f := fun i : ι ↦ ‖v i‖) (fun _ _ ↦ norm_nonneg _)
+
 private lemma memLp_toLp_c {ι : Type*} [Fintype ι] {p : ℝ≥0∞} {μ : Measure Euclid3}
     {g : ι → Euclid3 → ℂ} (hg : ∀ i, MemLp (g i) p μ) :
     MemLp (fun x ↦ WithLp.toLp 2 fun i ↦ g i x) p μ := by
@@ -90,21 +106,25 @@ private lemma memLp_toLp_c {ι : Type*} [Fintype ι] {p : ℝ≥0∞} {μ : Meas
       (hg i).aestronglyMeasurable.smul_const (b i)).congr (Eventually.of_forall fun x ↦ by
         ext j; simp [b, Pi.single_apply]))
     (Eventually.of_forall fun x ↦ euclid_norm_le_sum (WithLp.toLp 2 fun i ↦ g i x))
+
 private lemma lpNorm_add_le' {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞} (hp : 1 ≤ p)
     {μ : Measure Euclid3} {f g : Euclid3 → E} (hf : MemLp f p μ) (hg : MemLp g p μ) :
     lpNorm (fun x ↦ f x + g x) p μ ≤ lpNorm f p μ + lpNorm g p μ := by
   rw [lpNorm, lpNorm, lpNorm, ← ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩)
     (eLpNorm_add_le (f := f) (g := g) hp)
+
 private lemma lpNorm_sub_le' {E : Type*} [NormedAddCommGroup E] {p : ℝ≥0∞} (hp : 1 ≤ p)
     {μ : Measure Euclid3} {f g : Euclid3 → E} (hf : MemLp f p μ) (hg : MemLp g p μ) :
     lpNorm (fun x ↦ f x - g x) p μ ≤ lpNorm f p μ + lpNorm g p μ := by
   simpa only [sub_eq_add_neg, Pi.neg_apply, lpNorm, eLpNorm_neg] using lpNorm_add_le' hp hf hg.neg
+
 private lemma lpNorm_mono_ae' {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     {p : ℝ≥0∞} {μ : Measure Euclid3} {f : Euclid3 → E} {g : Euclid3 → F}
     (hf : AEStronglyMeasurable f μ) (hg : MemLp g p μ) (hle : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖g x‖) :
     lpNorm f p μ ≤ lpNorm g p μ :=
   ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_ae hf hle)
+
 private lemma lpNorm_mul_le_const {p : ℝ≥0∞} {μ : Measure Euclid3} {C : ℝ} (hC : 0 ≤ C)
     {a : Euclid3 → ℝ} {u : Euclid3 → ℂ} (ha_m : AEStronglyMeasurable a μ)
     (ha_bd : ∀ᵐ x ∂μ, |a x| ≤ C) (hu : MemLp u p μ) :
@@ -120,11 +140,13 @@ private lemma lpNorm_mul_le_const {p : ℝ≥0∞} {μ : Measure Euclid3} {C : �
   refine ⟨hmem, (lpNorm_mono_ae' hm (hu.const_smul C) hle).trans_eq ?_⟩
   rw [lpNorm, lpNorm, eLpNorm_const_smul, ENNReal.toReal_mul, ← ofReal_norm,
     Real.norm_of_nonneg hC, ENNReal.toReal_ofReal hC]
+
 private lemma memLp_cc_ofReal_hs (q : ℝ) {φ : Euclid3 → ℝ}
     (hφ : IsSmoothCompactSupportedOn Set.univ φ) :
     MemLp (fun x : Euclid3 ↦ (φ x : ℂ)) (pQ q) μHs :=
   ((Complex.continuous_ofReal.comp hφ.2.1.continuous).memLp_of_hasCompactSupport
     (hφ.1.comp_left Complex.ofReal_zero)).restrict halfSpace3
+
 private lemma integrable_mul_cc_hs {q : ℝ} (hq : 1 < q) {u : Euclid3 → ℂ}
     (hu : MemLp u (pQ q) μHs) {φ : Euclid3 → ℝ} (hφ : IsSmoothCompactSupportedOn Set.univ φ) :
     Integrable (fun x : Euclid3 ↦ u x * (φ x : ℂ)) μHs ∧
@@ -144,6 +166,7 @@ private lemma integrable_mul_cc_hs {q : ℝ} (hq : 1 < q) {u : Euclid3 → ℂ}
     eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_halfSpace3.nullMeasurableSet,
     eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_halfSpace3.nullMeasurableSet] at hi
   exact hi.2
+
 /-- **Tangential integration by parts on $\mathbb{R}^3_+$**: for $k \in \{0, 1\}$ (tangential to
 $\{x_3 = 0\}$) and any smooth compactly supported $\varphi \in C_c^\infty(\mathbb{R}^3)$ (not
 required to vanish at $x_3 = 0$), $\int_{\mathbb{R}^3_+} h\,\partial_k \varphi =
@@ -228,6 +251,7 @@ theorem integral_halfSpace_tangential_ibp {q : ℝ} (hq : 1 < q) {k : Fin 3} (hk
       exact tendsto_const_nhds.congr' (hχ1.mono fun n hn ↦ by simp [hn])
   exact tendsto_nhds_unique (hlim h hh (partialDerivReal k φ) (hφ.partialDerivReal k))
     (((hlim dh hdh φ hφ).neg).congr fun n ↦ (hstep n).symm)
+
 /-- Weak derivative Leibniz rule for a globally Lipschitz real factor multiplying a complex
 weakly differentiable function on any open set $U \subseteq \mathbb{R}^3$. -/
 theorem hasComplexWeakDeriv_lipschitz_mul_on {U : Set Euclid3} (hU : IsOpen U)
@@ -282,6 +306,7 @@ theorem hasComplexWeakDeriv_lipschitz_mul_on {U : Set Euclid3} (hU : IsOpen U)
       Complex.add_re] using hreal h.1
   · simpa only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
       Complex.add_im] using hreal h.2
+
 private lemma abs_lineDeriv_le_of_lipschitzWith {a : Euclid3 → ℝ} {K : ℝ≥0}
     (ha : LipschitzWith K a) (x : Euclid3) (k : Fin 3) : |lineDeriv ℝ a x (e3 k)| ≤ (K : ℝ) := by
   let g : ℝ → ℝ := fun t ↦ a (x + t • e3 k)
@@ -326,8 +351,10 @@ private lemma bentSlope_bounds {ε M : ℝ} (hε : 0 < ε) (hM : 0 < M) {ψ : Eu
             show tangentialCoord a - tangentialCoord b = tangentialCoord (a - b) by
               ext j; fin_cases j <;> simp [tangentialCoord_apply]]
           exact mul_le_mul_of_nonneg_left (norm_tangentialCoord_le (a - b)) hM.le
+
 private def bentSq (ψ : Euc2 → ℝ) (u : Euclid3) : ℝ :=
   (bentSlope ψ 0 u) ^ 2 + (bentSlope ψ 1 u) ^ 2
+
 private lemma bentSq_bounds {ε M : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hM : 0 < M) {ψ : Euc2 → ℝ}
     (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖) :
@@ -359,6 +386,7 @@ private lemma bentSq_bounds {ε M : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hM : 
           ((bentSlope ψ 1 a) ^ 2 - (bentSlope ψ 1 b) ^ 2) := by unfold bentSq; ring
     rw [heq]; linarith [abs_add_le ((bentSlope ψ 0 a) ^ 2 - (bentSlope ψ 0 b) ^ 2)
       ((bentSlope ψ 1 a) ^ 2 - (bentSlope ψ 1 b) ^ 2), hd 0 h0b h0l, hd 1 h1b h1l]
+
 private lemma bentCoeff_bound {ε M : ℝ} (hε : 0 < ε) (hM : 0 < M) {ψ : Euc2 → ℝ}
     (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖) (j k : Fin 3) :
@@ -381,8 +409,10 @@ private lemma bentCoeff_bound {ε M : ℝ} (hε : 0 < ε) (hM : 0 < M) {ψ : Euc
       have s0 := sq_le_sq' (by linarith [(abs_le.mp (h0b x)).1]) (abs_le.mp (h0b x)).2
       have s1 := sq_le_sq' (by linarith [(abs_le.mp (h1b x)).1]) (abs_le.mp (h1b x)).2
       linarith⟩
+
 private def bentG (ψ : Euc2 → ℝ) (Dv : Euclid3 → Vec3C) (x : Euclid3) : ℂ :=
   (bentSlope ψ 0 x : ℂ) * Dv x 0 + (bentSlope ψ 1 x : ℂ) * Dv x 1 - (bentSq ψ x : ℂ) * Dv x 2
+
 private def bentDG (ψ : Euc2 → ℝ) (Dv : Euclid3 → Vec3C) (D2v : Euclid3 → Mat3C)
     (x : Euclid3) : Vec3C :=
   WithLp.toLp 2 fun l : Fin 3 ↦
@@ -392,6 +422,7 @@ private def bentDG (ψ : Euc2 → ℝ) (Dv : Euclid3 → Vec3C) (D2v : Euclid3 �
         ((lineDeriv ℝ (bentSlope ψ 1) x (e3 l) : ℝ) : ℂ) * Dv x 1) -
       ((bentSq ψ x : ℂ) * D2v x (2, l) +
         ((lineDeriv ℝ (bentSq ψ) x (e3 l) : ℝ) : ℂ) * Dv x 2)
+
 private def bentF (ψ : Euc2 → ℝ) (Dv : Euclid3 → Vec3C) (D2v : Euclid3 → Mat3C)
     (x : Euclid3) : ℂ :=
   -((bentSlope ψ 0 x : ℂ) * D2v x (2, 0) +
@@ -399,6 +430,7 @@ private def bentF (ψ : Euc2 → ℝ) (Dv : Euclid3 → Vec3C) (D2v : Euclid3 �
     ((bentSlope ψ 1 x : ℂ) * D2v x (2, 1) +
       ((lineDeriv ℝ (bentSlope ψ 1) x (e3 1) : ℝ) : ℂ) * Dv x 2) -
     bentDG ψ Dv D2v x 2
+
 private lemma bentPerturb_props {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hε1 : ε ≤ 1) (hM : 0 < M)
     {ψ : Euc2 → ℝ} (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖)
@@ -512,6 +544,7 @@ private lemma bentPerturb_props {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hε1
     have b0 := (ht0 2 0).2.2.2; have b1 := (ht1 2 1).2.2.2
     rw [Real.coe_toNNReal M hM.le] at b0 b1; linarith [h1, h2, hneg, b0, b1, (hDG_c 2).2]
   exact ⟨hwdG, hG_m, hDG_m, hF_m, hG_b, hDG_b, hF_b⟩
+
 private lemma isBentHalfSpaceNeumann_iff_flat {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hM : 0 < M) {ψ : Euc2 → ℝ} (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖)
@@ -695,6 +728,7 @@ private lemma bent_contraction_est {q C_hs ε M lam : ℝ} (hq : 1 < q) (hC : 0 
           mul_le_mul_of_nonneg_right hcoeff hnDv
       _ = (1 / 2) * (Real.sqrt lam * lpNorm Dv (pQ q) μHs) := by ring
   nlinarith [mul_le_mul_of_nonneg_left hcomb hC.le, hC1, hC2, mul_nonneg hlam.le hnv]
+
 private lemma bent_apriori_core {q C_hs ε M lam : ℝ} (hq : 1 < q) (hC : 0 < C_hs)
     (hap : ∀ (lam' : ℝ), 0 < lam' →
       ∀ (f G_N : Euclid3 → ℂ) (DG_N : Euclid3 → Vec3C)
@@ -748,6 +782,7 @@ private lemma bent_apriori_core {q C_hs ε M lam : ℝ} (hq : 1 < q) (hC : 0 < C
     hDv hD2v hwd2
   have hCtri := mul_le_mul_of_nonneg_left htri hC.le
   linarith
+
 /-- **Bent half-space Neumann resolvent $W^{2,q}$ a priori estimate** for small slope $\varepsilon$
 and sufficiently large spectral parameter $\lambda \ge \lambda_0(q, M)$. -/
 theorem exists_bentHalfSpace_neumann_apriori {q : ℝ} (hq : 1 < q) :
@@ -781,6 +816,7 @@ theorem exists_bentHalfSpace_neumann_apriori {q : ℝ} (hq : 1 < q) :
     fun ψ _ hDψ_bd hDψ_lip lam hlam F G DG v Dv D2v hF hG hDG hv hDv hD2v hwd2 hwd_v2 hsol ↦
       bent_apriori_core hq hC_pos hap hε₀ le_rfl hM hlam hDψ_bd hDψ_lip hF hG hDG hv hDv hD2v
         hwd2 hwd_v2 hsol⟩⟩
+
 private lemma tendsto_integral_mul_cc_hs {q : ℝ} (hq : 1 < q) {gn : ℕ → Euclid3 → ℂ}
     {g : Euclid3 → ℂ} (hgm : ∀ n, MemLp (gn n) (pQ q) μHs) (hg : MemLp g (pQ q) μHs)
     (hgl : Tendsto (fun n ↦ lpNorm (fun x ↦ gn n x - g x) (pQ q) μHs) atTop (𝓝 0))
@@ -809,6 +845,7 @@ private lemma tendsto_integral_mul_cc_hs {q : ℝ} (hq : 1 < q) {gn : ℕ → Eu
         mul_le_mul_of_nonneg_left (by linarith) ENNReal.toReal_nonneg
     _ < (δ / B) * B := mul_lt_mul_of_pos_right hdn hB
     _ = δ := div_mul_cancel₀ δ hB.ne'
+
 private lemma hasComplexWeakDeriv_of_lpNorm_tendsto_hs {q : ℝ} (hq : 1 < q) {α : Fin 3 → ℕ}
     {un dun : ℕ → Euclid3 → ℂ} {u du : Euclid3 → ℂ}
     (hu : ∀ n, MemLp (un n) (pQ q) μHs) (hdu : ∀ n, MemLp (dun n) (pQ q) μHs)
@@ -854,6 +891,7 @@ private lemma hasComplexWeakDeriv_of_lpNorm_tendsto_hs {q : ℝ} (hq : 1 < q) {�
       (fun c z ↦ by simp [Complex.mul_re]) (fun c z ↦ by simp [Complex.mul_re]),
     hpart Complex.imCLM
       (fun c z ↦ by simp [Complex.mul_im]) (fun c z ↦ by simp [Complex.mul_im])⟩
+
 private lemma exists_limit_of_geom_lpNorm_hs {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     {q : ℝ} (hq : 1 < q) {fn : ℕ → Euclid3 → E} (hfm : ∀ n, MemLp (fn n) (pQ q) μHs) {C : ℝ}
     (hgeom : ∀ n, lpNorm (fun x ↦ fn (n + 1) x - fn n x) (pQ q) μHs ≤ C * (1 / 2 : ℝ) ^ n) :
@@ -875,6 +913,7 @@ private lemma exists_limit_of_geom_lpNorm_hs {E : Type*} [NormedAddCommGroup E] 
   · refine (hfL.norm).congr' (Eventually.of_forall fun n ↦ ?_) |>.trans
       (by rw [Lp.norm_def, lpNorm])
     rw [Lp.norm_def, lpNorm]; exact congrArg ENNReal.toReal (eLpNorm_congr_ae (hfm n).coeFn_toLp)
+
 private lemma bentHalfSpace_picard_core {q C_hs ε M lam : ℝ} (hq : 1 < q) (hC : 0 < C_hs)
     (hsolve : ∀ (lam' : ℝ), 0 < lam' →
       ∀ (f G_N : Euclid3 → ℂ) (DG_N : Euclid3 → Vec3C),
@@ -1226,6 +1265,7 @@ private lemma bentHalfSpace_picard_core {q C_hs ε M lam : ℝ} (hq : 1 < q) (hC
     fun n ↦ ⟨(seq n).2.1, (seq n).2.2.2.1⟩,
     htv, htDv, htD2v, hwd_v, hwd_2, hwd_v2, mv, mDv, mD2v,
     hsol_bent, by simpa only [N, R₀, mul_assoc] using hbd_lim⟩
+
 /-- **Bent half-space Neumann resolvent $W^{2,q}$ existence** for small slope $\varepsilon$ and
 sufficiently large $\lambda \ge \lambda_0(q, M)$. -/
 theorem exists_bentHalfSpace_neumann_resolvent {q : ℝ} (hq : 1 < q) :
@@ -1262,6 +1302,7 @@ theorem exists_bentHalfSpace_neumann_resolvent {q : ℝ} (hq : 1 < q) :
   obtain ⟨_, _, _, v, Dv, D2v, _, _, _, _, _, _, _, _, _, h1, h2, h3, m1, m2, m3, hsol, hbd⟩ :=
     bentHalfSpace_picard_core hq hC_pos hsolve hε₀ le_rfl hM hlam hDψ_bd hDψ_lip hF hG hDG hwdG
   exact ⟨v, Dv, D2v, h1, h2, h3, m1, m2, m3, hsol, hbd⟩
+
 private lemma integrable_bent_lhs {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hM : 0 < M)
     {ψ : Euc2 → ℝ} (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖)
@@ -1279,6 +1320,7 @@ private lemma integrable_bent_lhs {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hM
   obtain ⟨B, hB, hc, hbd⟩ := bentCoeff_bound hε hM hDψ_bd hDψ_lip j k
   exact (integrable_mul_cc_hs hq (lpNorm_mul_le_const hB hc.aestronglyMeasurable
     (Eventually.of_forall hbd) (memLp_coord hDu k)).1 (hφ.partialDerivReal j)).1
+
 private lemma isBentHalfSpaceNeumann_sub_zero {q ε M : ℝ} (hq : 1 < q) (hε : 0 < ε) (hM : 0 < M)
     {ψ : Euc2 → ℝ} (hDψ_bd : ∀ y' : Euc2, ‖fderiv ℝ ψ y'‖ ≤ ε)
     (hDψ_lip : ∀ a b : Euc2, ‖fderiv ℝ ψ a - fderiv ℝ ψ b‖ ≤ M * ‖a - b‖)
@@ -1297,6 +1339,7 @@ private lemma isBentHalfSpaceNeumann_sub_zero {q ε M : ℝ} (hq : 1 < q) (hε :
   simpa only [Pi.zero_apply, WithLp.ofLp_zero, zero_mul, add_zero, integral_zero] using
     (integral_congr_ae (Eventually.of_forall fun x ↦ by
       simp only [Fin.sum_univ_three, PiLp.sub_apply]; ring)).trans hsub
+
 private lemma ae_eq_of_lpNorm_tendsto_hs {E : Type*} [NormedAddCommGroup E] {p r : ℝ}
     (hp : 1 < p) (hr : 1 < r) {un wn : ℕ → Euclid3 → E} {u w : Euclid3 → E}
     (hum : ∀ n, MemLp (un n) (pQ p) μHs) (hwm : ∀ n, MemLp (wn n) (pQ r) μHs)
@@ -1319,6 +1362,7 @@ private lemma ae_eq_of_lpNorm_tendsto_hs {E : Type*} [NormedAddCommGroup E] {p r
   filter_upwards [ae_all_iff.mpr heq, hφ_ae, hψ_ae] with x hEq h1 h2
   exact tendsto_nhds_unique (h1.comp hψ.tendsto_atTop)
     (h2.congr fun k ↦ (hEq (φ (ψ k))).symm)
+
 /-- **Bent half-space Neumann $W^{2,p} \to W^{2,r}$ compatibility / regularity transfer**: if data
 lie in both $L^p \times W^{1,p}$ and $L^r \times W^{1,r}$, any $W^{2,p}$ solution automatically
 lies in $W^{2,r}(\mathbb{R}^3_+)$ for small slope and large $\lambda$. -/

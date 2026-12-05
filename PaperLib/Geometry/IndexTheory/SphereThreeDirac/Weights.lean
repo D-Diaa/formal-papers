@@ -144,6 +144,7 @@ private lemma circle_zpow_eq_one_iff (c : ℤ) : (∀ u : Circle, (u : ℂ) ^ c 
     linarith [hre ▸ hge]
 
 private def monoDeg₁ (s : (Fin 2 ⊕ Fin 2) →₀ ℕ) : ℤ := (s (Sum.inr 0) : ℤ) - s (Sum.inl 0)
+
 private def monoDeg₂ (s : (Fin 2 ⊕ Fin 2) →₀ ℕ) : ℤ := (s (Sum.inr 1) : ℤ) - s (Sum.inl 1)
 
 private lemma torusScalarPolyAct_coeff_weight (u v : Circle) (p : Poly4)

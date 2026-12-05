@@ -50,6 +50,10 @@ nontrivial maximal planar arcs and the non-power-of-two upper bound on `maxProje
      not of the form `(2 ^ e, 2 ^ h)`, `maxProjectiveArcSize F 3 s ≤ (s + 1) * (q + 1) - 1`.
    * `exists_isMaximalProjectiveArc_fin_three_iff_exists_pow_two`: complete classification of
      nontrivial maximal arcs (`0 < s < q - 2`) in `PG(2, q)`.
+   * `mult_le_one_of_isProjectiveMultiArc_fin_three`,
+     `isProjectiveArc_of_isProjectiveMultiArc_fin_three`,
+     `card_le_of_isProjectiveMultiArc_fin_three_of_not_exists_pow_two`: multiplicity-one reduction
+     and Barlotti–Ball–Blokhuis–Mazzocca upper bound for planar `(n, r)`-multi-arcs.
 
 ## Main results
 
@@ -72,6 +76,11 @@ nontrivial maximal planar arcs and the non-power-of-two upper bound on `maxProje
   `PaperLib.Projectivization.exists_isMaximalProjectiveArc_fin_three_iff_exists_pow_two`:
   odd-order nonexistence, extremal size bound, and complete power-of-two classification under
   standard Lean axioms.
+* `PaperLib.Projectivization.mult_le_one_of_isProjectiveMultiArc_fin_three`,
+  `PaperLib.Projectivization.isProjectiveArc_of_isProjectiveMultiArc_fin_three`,
+  `PaperLib.Projectivization.card_le_of_isProjectiveMultiArc_fin_three_of_not_exists_pow_two`:
+  multiplicity-one reduction and Barlotti–Ball–Blokhuis–Mazzocca bound for planar
+  `(n, r)`-multi-arcs under standard Lean axioms.
 
 ## References
 
@@ -1333,5 +1342,97 @@ theorem exists_isMaximalProjectiveArc_fin_three_iff_exists_pow_two
     exact exists_isMaximalProjectiveArc_fin_three_of_pow_two hs_pos hs_lt.le hs_pow hq_pow
 
 end BallBlokhuisMazzoccaPillar
+
+section MultiArcExtension
+
+/-- **Multiplicity-one reduction for large planar multi-arcs**: if `M` is an `(n, r)`-multi-arc in
+`ℙ F (Fin 3 → F)` over a finite field `F` of cardinality `q = Nat.card F` with `2 ≤ r` and
+`(r - 1) * (q + 1) ≤ n`, then `M P ≤ 1` for every point `P`. -/
+theorem mult_le_one_of_isProjectiveMultiArc_fin_three
+    {F : Type*} [Field F] [Finite F] [Fintype (ℙ F (Fin 3 → F))]
+    {M : TauCeti.PointMultiset F (Fin 3 → F)} {n r : ℕ}
+    (hr : 2 ≤ r) (hM : IsProjectiveMultiArc M n r)
+    (hn : (r - 1) * (Nat.card F + 1) ≤ n) (P : ℙ F (Fin 3 → F)) :
+    M P ≤ 1 := by
+  have : Finite (Fin 3 → F) := Module.finite_of_finite F
+  have hq : 2 ≤ Nat.card F := Finite.one_lt_card
+  have hW : Module.finrank F P.submodule + 2 = Module.finrank F (Fin 3 → F) := by
+    rw [P.finrank_submodule, Module.finrank_fin_fun]
+  have heval : M.evalSubspace P.submodule = M P := by
+    classical
+    rw [TauCeti.PointMultiset.evalSubspace_def, Finset.sum_eq_single P]
+    · simp
+    · intro Q _ hne
+      have hnot : ¬ Q.submodule ≤ P.submodule := fun hle ↦ hne <| submodule_injective <|
+        Submodule.eq_of_le_of_finrank_eq hle
+          (Q.finrank_submodule.trans P.finrank_submodule.symm)
+      simp [hnot]
+    · intro hmem
+      exact absurd (Finset.mem_univ P) hmem
+  have hM' := isProjectiveMultiArc_iff.mp hM
+  have hcount := card_add_card_mul_evalSubspace_le_of_forall_hyperplane_le M hM'.2.2.2.1 hW
+  rw [hM'.2.2.1, heval] at hcount
+  have hmul : (r - 1) * (Nat.card F + 1) + Nat.card F * M P ≤
+      (r - 1) * (Nat.card F + 1) + (Nat.card F + 1) := by
+    have hr1 : (r - 1 + 1) * (Nat.card F + 1) = (r - 1) * (Nat.card F + 1) + (Nat.card F + 1) := by
+      ring
+    rw [show r = r - 1 + 1 by omega] at hcount
+    rw [← hr1]
+    nlinarith
+  have hle : Nat.card F * M P ≤ Nat.card F + 1 := by omega
+  nlinarith
+
+/-- Every `(n, r)`-multi-arc `M` in `ℙ F (Fin 3 → F)` satisfying `2 ≤ r` and
+`(r - 1) * (Nat.card F + 1) ≤ n` is the indicator multiset `pointMultisetOfSet K` of the simple
+`(n, r)`-arc `K = {P | M P = 1}`. -/
+theorem isProjectiveArc_of_isProjectiveMultiArc_fin_three
+    {F : Type*} [Field F] [Finite F] [Fintype (ℙ F (Fin 3 → F))]
+    {M : TauCeti.PointMultiset F (Fin 3 → F)} {n r : ℕ}
+    (hr : 2 ≤ r) (hM : IsProjectiveMultiArc M n r)
+    (hn : (r - 1) * (Nat.card F + 1) ≤ n) :
+    IsProjectiveArc {P : ℙ F (Fin 3 → F) | M P = 1} n r ∧
+      M = pointMultisetOfSet {P : ℙ F (Fin 3 → F) | M P = 1} := by
+  have hle : ∀ P : ℙ F (Fin 3 → F), M P ≤ 1 :=
+    mult_le_one_of_isProjectiveMultiArc_fin_three hr hM hn
+  have hMeq : M = pointMultisetOfSet {P : ℙ F (Fin 3 → F) | M P = 1} := by
+    ext P
+    classical
+    rw [pointMultisetOfSet_apply]
+    have hP := hle P
+    simp only [Set.mem_ofPred_eq]
+    split_ifs with h <;> omega
+  refine ⟨isProjectiveMultiArc_pointMultisetOfSet_iff.mp ?_, hMeq⟩
+  rwa [← hMeq]
+
+/-- **Barlotti–Ball–Blokhuis–Mazzocca bound for planar `(n, r)`-multi-arcs**: over a finite
+field `F` of cardinality `q = Nat.card F`, if `2 < r < q` and `(r, q)` is not of the form
+`(2 ^ e, 2 ^ h)`, then every `(n, r)`-multi-arc in `ℙ F (Fin 3 → F)` satisfies
+`n ≤ (r - 1) * (q + 1) - 1`. -/
+theorem card_le_of_isProjectiveMultiArc_fin_three_of_not_exists_pow_two
+    {F : Type*} [Field F] [Finite F] [Fintype (ℙ F (Fin 3 → F))]
+    {M : TauCeti.PointMultiset F (Fin 3 → F)} {n r : ℕ}
+    (hr_gt : 2 < r) (hr_lt : r < Nat.card F)
+    (hnot : ¬ ∃ e h : ℕ, r = 2 ^ e ∧ Nat.card F = 2 ^ h)
+    (hM : IsProjectiveMultiArc M n r) :
+    n ≤ (r - 1) * (Nat.card F + 1) - 1 := by
+  by_contra hgt
+  have hq : 2 ≤ Nat.card F := Finite.one_lt_card
+  have hpos : 1 ≤ (r - 1) * (Nat.card F + 1) := Nat.mul_pos (by omega) (by omega)
+  have hn : (r - 1) * (Nat.card F + 1) ≤ n := by omega
+  have harc := (isProjectiveArc_of_isProjectiveMultiArc_fin_three (by omega) hM hn).1
+  set s := r - 2
+  have hs_pos : 0 < s := by omega
+  have hs_lt : s < Nat.card F - 2 := by omega
+  have hr_eq : 3 + s - 1 = r := by omega
+  have hs_eq : s + 2 = r := by omega
+  have hnot' : ¬ ∃ e h : ℕ, s + 2 = 2 ^ e ∧ Nat.card F = 2 ^ h := by
+    rwa [hs_eq]
+  have hle_m := le_maxProjectiveArcSize_of_isProjectiveArc (by omega : 2 ≤ 3) (hr_eq.symm ▸ harc)
+  have hm_le := maxProjectiveArcSize_le_of_not_exists_pow_two hs_pos hs_lt hnot'
+  have hbound : (s + 1) * (Nat.card F + 1) - 1 = (r - 1) * (Nat.card F + 1) - 1 := by
+    rw [show s + 1 = r - 1 by omega]
+  omega
+
+end MultiArcExtension
 
 end PaperLib.Projectivization

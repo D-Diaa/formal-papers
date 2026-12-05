@@ -54,12 +54,15 @@ def invFormHodgeStar (hkl : k + l = Module.finrank ℝ V) :
 
 theorem invFormHodgeStar_def (hkl : k + l = Module.finrank ℝ V) :
     invFormHodgeStar o hkl = (o.formHodgeStar hkl).symm := (rfl)
+
 @[simp] theorem invFormHodgeStar_formHodgeStar (hkl : k + l = Module.finrank ℝ V)
     (α : V [⋀^Fin k]→L[ℝ] ℝ) : invFormHodgeStar o hkl (o.formHodgeStar hkl α) = α :=
   (o.formHodgeStar hkl).symm_apply_apply α
+
 @[simp] theorem formHodgeStar_invFormHodgeStar (hkl : k + l = Module.finrank ℝ V)
     (β : V [⋀^Fin l]→L[ℝ] ℝ) : o.formHodgeStar hkl (invFormHodgeStar o hkl β) = β :=
   (o.formHodgeStar hkl).apply_symm_apply β
+
 @[simp] theorem invFormHodgeStar_symm (hkl : k + l = Module.finrank ℝ V) :
     (invFormHodgeStar o hkl).symm = o.formHodgeStar hkl := (rfl)
 
@@ -80,6 +83,7 @@ theorem invFormHodgeStar_eq_smul_formHodgeStar (hkl : k + l = Module.finrank ℝ
   have h := o.alternatingFormInner_formHodgeStar hkl
     (invFormHodgeStar o hkl α) (invFormHodgeStar o hkl β)
   simpa only [formHodgeStar_invFormHodgeStar] using h.symm
+
 @[simp] theorem invFormHodgeStar_neg_orientation (hkl : k + l = Module.finrank ℝ V)
     (β : V [⋀^Fin l]→L[ℝ] ℝ) : invFormHodgeStar (-o) hkl β = -invFormHodgeStar o hkl β := by
   rw [invFormHodgeStar_eq_smul_formHodgeStar, invFormHodgeStar_eq_smul_formHodgeStar,
@@ -92,17 +96,23 @@ def topFormCoeff (hm : m = Module.finrank ℝ V) (α : V [⋀^Fin m]→L[ℝ] �
 theorem topFormCoeff_def (hm : m = Module.finrank ℝ V) (α : V [⋀^Fin m]→L[ℝ] ℝ) :
     topFormCoeff o hm α =
       o.formHodgeStar (show m + 0 = Module.finrank ℝ V by omega) α Fin.elim0 := (rfl)
+
 @[simp] theorem topFormCoeff_zero (hm : m = Module.finrank ℝ V) : topFormCoeff o hm 0 = 0 := by
   simp [topFormCoeff]
+
 @[simp] theorem topFormCoeff_add (hm : m = Module.finrank ℝ V) (α β : V [⋀^Fin m]→L[ℝ] ℝ) :
     topFormCoeff o hm (α + β) = topFormCoeff o hm α + topFormCoeff o hm β := by simp [topFormCoeff]
+
 @[simp] theorem topFormCoeff_smul (hm : m = Module.finrank ℝ V) (c : ℝ)
     (α : V [⋀^Fin m]→L[ℝ] ℝ) : topFormCoeff o hm (c • α) = c * topFormCoeff o hm α := by
   simp [topFormCoeff]
+
 @[simp] theorem topFormCoeff_neg (hm : m = Module.finrank ℝ V) (α : V [⋀^Fin m]→L[ℝ] ℝ) :
     topFormCoeff o hm (-α) = -topFormCoeff o hm α := by simp [topFormCoeff]
+
 @[simp] theorem topFormCoeff_sub (hm : m = Module.finrank ℝ V) (α β : V [⋀^Fin m]→L[ℝ] ℝ) :
     topFormCoeff o hm (α - β) = topFormCoeff o hm α - topFormCoeff o hm β := by simp [topFormCoeff]
+
 @[simp] theorem topFormCoeff_neg_orientation (hm : m = Module.finrank ℝ V)
     (α : V [⋀^Fin m]→L[ℝ] ℝ) : topFormCoeff (-o) hm α = -topFormCoeff o hm α := by
   simp [topFormCoeff]
@@ -246,18 +256,25 @@ def wedge (ω : DiffForm V k) (μ : DiffForm V l) : DiffForm V (k + l) := fun x 
 
 theorem wedge_def (ω : DiffForm V k) (μ : DiffForm V l) :
     DiffForm.wedge ω μ = fun x ↦ (ω x).wedge (μ x) := (rfl)
+
 @[simp] theorem wedge_apply (ω : DiffForm V k) (μ : DiffForm V l) (x : V) :
     DiffForm.wedge ω μ x = (ω x).wedge (μ x) := (rfl)
+
 @[simp] theorem wedge_add_left (ω₁ ω₂ : DiffForm V k) (μ : DiffForm V l) :
     DiffForm.wedge (ω₁ + ω₂) μ = DiffForm.wedge ω₁ μ + DiffForm.wedge ω₂ μ := by ext x v; simp
+
 @[simp] theorem wedge_add_right (ω : DiffForm V k) (μ₁ μ₂ : DiffForm V l) :
     DiffForm.wedge ω (μ₁ + μ₂) = DiffForm.wedge ω μ₁ + DiffForm.wedge ω μ₂ := by ext x v; simp
+
 @[simp] theorem wedge_smul_left (c : ℝ) (ω : DiffForm V k) (μ : DiffForm V l) :
     DiffForm.wedge (c • ω) μ = c • DiffForm.wedge ω μ := by ext x v; simp
+
 @[simp] theorem wedge_smul_right (c : ℝ) (ω : DiffForm V k) (μ : DiffForm V l) :
     DiffForm.wedge ω (c • μ) = c • DiffForm.wedge ω μ := by ext x v; simp
+
 @[simp] theorem wedge_zero_left (μ : DiffForm V l) : DiffForm.wedge (0 : DiffForm V k) μ = 0 := by
   simpa only [zero_smul] using wedge_smul_left (0 : ℝ) (0 : DiffForm V k) μ
+
 @[simp] theorem wedge_zero_right (ω : DiffForm V k) : DiffForm.wedge ω (0 : DiffForm V l) = 0 := by
   simpa only [zero_smul] using wedge_smul_right (0 : ℝ) ω (0 : DiffForm V l)
 
@@ -271,24 +288,32 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDim
 /-- Pointwise Hodge star of a differential `k`-form. -/
 def hodgeStar (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) : DiffForm V l :=
   fun x ↦ o.formHodgeStar hkl (ω x)
+
 /-- Pointwise inverse Hodge star of a differential `l`-form. -/
 def invHodgeStar (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V l) : DiffForm V k :=
   fun x ↦ invFormHodgeStar o hkl (ω x)
 
 theorem hodgeStar_def (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) :
     DiffForm.hodgeStar o hkl ω = fun x ↦ o.formHodgeStar hkl (ω x) := (rfl)
+
 theorem invHodgeStar_def (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V l) :
     DiffForm.invHodgeStar o hkl ω = fun x ↦ invFormHodgeStar o hkl (ω x) := (rfl)
+
 @[simp] theorem hodgeStar_apply (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) (x : V) :
     DiffForm.hodgeStar o hkl ω x = o.formHodgeStar hkl (ω x) := (rfl)
+
 @[simp] theorem invHodgeStar_apply (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V l) (x : V) :
     DiffForm.invHodgeStar o hkl ω x = invFormHodgeStar o hkl (ω x) := (rfl)
+
 @[simp] theorem invHodgeStar_hodgeStar (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) :
     DiffForm.invHodgeStar o hkl (DiffForm.hodgeStar o hkl ω) = ω := by ext x v; simp
+
 @[simp] theorem hodgeStar_invHodgeStar (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V l) :
     DiffForm.hodgeStar o hkl (DiffForm.invHodgeStar o hkl ω) = ω := by ext x v; simp
+
 @[simp] theorem hodgeStar_neg_orientation (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) :
     DiffForm.hodgeStar (-o) hkl ω = -DiffForm.hodgeStar o hkl ω := by funext x; simp
+
 @[simp] theorem invHodgeStar_neg_orientation (hkl : k + l = Module.finrank ℝ V)
     (ω : DiffForm V l) : DiffForm.invHodgeStar (-o) hkl ω = -DiffForm.invHodgeStar o hkl ω := by
   funext x; simp
@@ -312,10 +337,13 @@ def invHodgeStarL (hkl : k + l = Module.finrank ℝ V) : DiffForm V l ≃ₗ[ℝ
 
 @[simp] theorem hodgeStarL_apply (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V k) :
     DiffForm.hodgeStarL o hkl ω = DiffForm.hodgeStar o hkl ω := (rfl)
+
 @[simp] theorem invHodgeStarL_apply (hkl : k + l = Module.finrank ℝ V) (ω : DiffForm V l) :
     DiffForm.invHodgeStarL o hkl ω = DiffForm.invHodgeStar o hkl ω := (rfl)
+
 @[simp] theorem hodgeStarL_symm (hkl : k + l = Module.finrank ℝ V) :
     (DiffForm.hodgeStarL o hkl).symm = DiffForm.invHodgeStarL o hkl := (rfl)
+
 @[simp] theorem invHodgeStarL_symm (hkl : k + l = Module.finrank ℝ V) :
     (DiffForm.invHodgeStarL o hkl).symm = DiffForm.hodgeStarL o hkl := (rfl)
 
@@ -338,18 +366,24 @@ def formL2Inner (k : ℕ) (ω μ : DiffForm V k) : ℝ :=
 
 theorem formL2Inner_def (k : ℕ) (ω μ : DiffForm V k) :
     formL2Inner U k ω μ = ∫ x in U, alternatingFormInner V k (ω x) (μ x) ∂volume := (rfl)
+
 @[simp] theorem formL2Inner_zero_left (k : ℕ) (μ : DiffForm V k) : formL2Inner U k 0 μ = 0 := by
   simp [formL2Inner]
+
 @[simp] theorem formL2Inner_zero_right (k : ℕ) (ω : DiffForm V k) : formL2Inner U k ω 0 = 0 := by
   simp [formL2Inner]
+
 @[simp] theorem formL2Inner_smul_left (k : ℕ) (c : ℝ) (ω μ : DiffForm V k) :
     formL2Inner U k (c • ω) μ = c * formL2Inner U k ω μ := by
   simp [formL2Inner, integral_const_mul]
+
 @[simp] theorem formL2Inner_smul_right (k : ℕ) (c : ℝ) (ω μ : DiffForm V k) :
     formL2Inner U k ω (c • μ) = c * formL2Inner U k ω μ := by
   simp [formL2Inner, integral_const_mul]
+
 @[simp] theorem formL2Inner_neg_left (k : ℕ) (ω μ : DiffForm V k) :
     formL2Inner U k (-ω) μ = -formL2Inner U k ω μ := by simp [formL2Inner, integral_neg]
+
 @[simp] theorem formL2Inner_neg_right (k : ℕ) (ω μ : DiffForm V k) :
     formL2Inner U k ω (-μ) = -formL2Inner U k ω μ := by simp [formL2Inner, integral_neg]
 
@@ -389,19 +423,25 @@ def formIntegral (hm : m = Module.finrank ℝ V) (α : DiffForm V m) : ℝ :=
 
 theorem formIntegral_def (hm : m = Module.finrank ℝ V) (α : DiffForm V m) :
     formIntegral o U hm α = ∫ x in U, topFormCoeff o hm (α x) ∂volume := (rfl)
+
 @[simp] theorem formIntegral_zero (hm : m = Module.finrank ℝ V) : formIntegral o U hm 0 = 0 := by
   simp [formIntegral]
+
 @[simp] theorem formIntegral_smul (hm : m = Module.finrank ℝ V) (c : ℝ) (α : DiffForm V m) :
     formIntegral o U hm (c • α) = c * formIntegral o U hm α := by
   simp [formIntegral, integral_const_mul]
+
 @[simp] theorem formIntegral_neg (hm : m = Module.finrank ℝ V) (α : DiffForm V m) :
     formIntegral o U hm (-α) = -formIntegral o U hm α := by simp [formIntegral, integral_neg]
+
 @[simp] theorem formIntegral_neg_orientation (hm : m = Module.finrank ℝ V) (α : DiffForm V m) :
     formIntegral (-o) U hm α = -formIntegral o U hm α := by simp [formIntegral, integral_neg]
+
 @[simp] theorem formL2Inner_hodgeStar (hkl : k + l = Module.finrank ℝ V) (ω μ : DiffForm V k) :
     formL2Inner U l (DiffForm.hodgeStar o hkl ω) (DiffForm.hodgeStar o hkl μ) =
       formL2Inner U k ω μ := by
   simp only [formL2Inner, DiffForm.hodgeStar_apply, Orientation.alternatingFormInner_formHodgeStar]
+
 @[simp] theorem formL2Inner_invHodgeStar (hkl : k + l = Module.finrank ℝ V) (ω μ : DiffForm V l) :
     formL2Inner U k (DiffForm.invHodgeStar o hkl ω) (DiffForm.invHodgeStar o hkl μ) =
       formL2Inner U l ω μ := by
@@ -546,8 +586,10 @@ def formL2Riesz (hX : IsL2Admissible U X) : (X →ₗ[ℝ] ℝ) ≃ₗ[ℝ] X :=
 theorem formL2Riesz_def (hX : IsL2Admissible U X) :
     formL2Riesz U hX =
       (LinearEquiv.ofBijective (formL2Gram U hX) (formL2Gram_bijective U hX)).symm := (rfl)
+
 @[simp] theorem formL2Riesz_symm_apply (hX : IsL2Admissible U X) (ω μ : X) :
     (formL2Riesz U hX).symm ω μ = formL2Inner U l ω.1 μ.1 := (rfl)
+
 @[simp] theorem formL2Inner_formL2Riesz (hX : IsL2Admissible U X) (L : X →ₗ[ℝ] ℝ) (μ : X) :
     formL2Inner U l (formL2Riesz U hX L : DiffForm V l) μ.1 = L μ :=
   LinearMap.congr_fun
@@ -590,9 +632,11 @@ theorem formL2Proj_eq_self_of_mem (hX : IsL2Admissible U X) {ω : DiffForm V l} 
     (formL2Proj U hX ω : DiffForm V l) = ω :=
   congrArg Subtype.val (eq_formL2Proj_of_forall_formL2Inner U hX (η := ⟨ω, hω⟩)
     (hX.integrableOn ω hω) fun _ _ ↦ rfl).symm
+
 @[simp] theorem formL2Proj_idempotent (hX : IsL2Admissible U X) (ω : DiffForm V l) :
     formL2Proj U hX (formL2Proj U hX ω : DiffForm V l) = formL2Proj U hX ω :=
   Subtype.ext (formL2Proj_eq_self_of_mem U hX (formL2Proj U hX ω).2)
+
 @[simp] theorem formL2Proj_zero (hX : IsL2Admissible U X) : formL2Proj U hX 0 = 0 :=
   Subtype.ext (formL2Proj_eq_self_of_mem U hX X.zero_mem)
 
@@ -688,15 +732,18 @@ def rieszWedgeSolve (hkl : k + l = Module.finrank ℝ V) (hY : IsL2Admissible U 
 theorem rieszWedgeSolve_def (hkl : k + l = Module.finrank ℝ V) (hY : IsL2Admissible U Y) :
     rieszWedgeSolve o U hkl hY =
       (formL2Riesz U hY).trans ((DiffForm.invHodgeStarL o hkl).submoduleMap Y) := (rfl)
+
 theorem coe_rieszWedgeSolve (hkl : k + l = Module.finrank ℝ V)
     (hY : IsL2Admissible U Y) (L : Y →ₗ[ℝ] ℝ) :
     ((rieszWedgeSolve o U hkl hY L : Y.map (DiffForm.invHodgeStarL o hkl).toLinearMap) :
         DiffForm V k) =
       DiffForm.invHodgeStar o hkl (formL2Riesz U hY L : DiffForm V l) := (rfl)
+
 @[simp] theorem formIntegral_rieszWedgeSolve_wedge (hkl : k + l = Module.finrank ℝ V)
     (hY : IsL2Admissible U Y) (L : Y →ₗ[ℝ] ℝ) (μ : Y) :
     formIntegral o U hkl (DiffForm.wedge (rieszWedgeSolve o U hkl hY L).1 μ.1) = L μ := by
   rw [coe_rieszWedgeSolve, formIntegral_invHodgeStar_wedge_eq_inner, formL2Inner_formL2Riesz]
+
 @[simp] theorem rieszWedgeSolve_symm_apply (hkl : k + l = Module.finrank ℝ V)
     (hY : IsL2Admissible U Y) (ω : Y.map (DiffForm.invHodgeStarL o hkl).toLinearMap) (μ : Y) :
     (rieszWedgeSolve o U hkl hY).symm ω μ = formIntegral o U hkl (DiffForm.wedge ω.1 μ.1) := by

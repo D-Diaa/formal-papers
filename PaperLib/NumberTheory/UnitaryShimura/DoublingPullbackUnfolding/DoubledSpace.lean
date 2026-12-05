@@ -226,21 +226,26 @@ instance instFunLike (H : HermitianSpace K σ V) : FunLike (UnitaryAut H) V V wh
 
 @[scoped simp] theorem coe_equiv {H : HermitianSpace K σ V} (g : UnitaryAut H) (v : V) :
     g.equiv v = g v := rfl
+
 @[scoped simp] theorem mk_apply {H : HermitianSpace K σ V} (e : V ≃ₗ[K] V)
     (he : ∀ x y : V, H.form (e x) (e y) = H.form x y) (v : V) : (UnitaryAut.mk e he) v = e v := rfl
+
 /-- Every $g \in \mathrm{U}(H)$ preserves the Hermitian form $H.\mathrm{form}$. -/
 @[scoped simp] theorem map_form {H : HermitianSpace K σ V} (g : UnitaryAut H) (x y : V) :
     H.form (g x) (g y) = H.form x y := g.map_form' x y
 
 instance instOne (H : HermitianSpace K σ V) : One (UnitaryAut H) where
   one := { equiv := LinearEquiv.refl K V, map_form' := fun _ _ ↦ rfl }
+
 instance instInhabited (H : HermitianSpace K σ V) : Inhabited (UnitaryAut H) where default := 1
+
 instance instMul (H : HermitianSpace K σ V) : Mul (UnitaryAut H) where
   mul g₁ g₂ :=
     { equiv := g₂.equiv.trans g₁.equiv
       map_form' := fun x y ↦ by
         change H.form (g₁ (g₂ x)) (g₁ (g₂ y)) = H.form x y
         rw [g₁.map_form, g₂.map_form] }
+
 instance instInv (H : HermitianSpace K σ V) : Inv (UnitaryAut H) where
   inv g :=
     { equiv := g.equiv.symm
@@ -252,14 +257,19 @@ instance instInv (H : HermitianSpace K σ V) : Inv (UnitaryAut H) where
 
 @[scoped simp]
 theorem one_apply {H : HermitianSpace K σ V} (v : V) : (1 : UnitaryAut H) v = v := rfl
+
 @[scoped simp] theorem mul_apply {H : HermitianSpace K σ V} (g₁ g₂ : UnitaryAut H) (v : V) :
     (g₁ * g₂) v = g₁ (g₂ v) := rfl
+
 @[scoped simp] theorem inv_apply {H : HermitianSpace K σ V} (g : UnitaryAut H) (v : V) :
     g⁻¹ v = g.equiv.symm v := rfl
+
 @[scoped simp] theorem one_equiv (H : HermitianSpace K σ V) :
     (1 : UnitaryAut H).equiv = LinearEquiv.refl K V := rfl
+
 @[scoped simp] theorem mul_equiv {H : HermitianSpace K σ V} (g₁ g₂ : UnitaryAut H) :
     (g₁ * g₂).equiv = g₂.equiv.trans g₁.equiv := rfl
+
 @[scoped simp] theorem inv_equiv {H : HermitianSpace K σ V} (g : UnitaryAut H) :
     (g⁻¹).equiv = g.equiv.symm := rfl
 
@@ -748,6 +758,7 @@ private lemma siegelUnipotentLinear_sub_coords (H : HermitianSpace K σ V) (S : 
   rw [siegelUnipotentLinear_apply]
   dsimp only
   abel
+
 private lemma siegelUnipotentLinear_add_coords (H : HermitianSpace K σ V) (S : V →ₗ[K] V)
     (x : V × V) :
     (siegelUnipotentLinear H S x).1 + (siegelUnipotentLinear H S x).2 =
@@ -757,6 +768,7 @@ private lemma siegelUnipotentLinear_add_coords (H : HermitianSpace K σ V) (S : 
   rw [show (x.1 + (2 : K)⁻¹ • S (x.1 - x.2)) + (x.2 + (2 : K)⁻¹ • S (x.1 - x.2)) =
     (x.1 + x.2) + ((2 : K)⁻¹ • S (x.1 - x.2) + (2 : K)⁻¹ • S (x.1 - x.2)) by abel]
   rw [half_add_half_smul K]
+
 private lemma siegelUnipotentLinear_comp (H : HermitianSpace K σ V) (S₁ S₂ : V →ₗ[K] V)
     (x : V × V) :
     siegelUnipotentLinear H S₁ (siegelUnipotentLinear H S₂ x) =
@@ -775,6 +787,7 @@ private lemma siegelUnipotentLinear_comp (H : HermitianSpace K σ V) (S₁ S₂ 
     rw [hsub, siegelUnipotentLinear_apply, smul_add]
     dsimp only
     abel
+
 private lemma siegelUnipotentLinear_zero_apply (H : HermitianSpace K σ V) (x : V × V) :
     siegelUnipotentLinear H 0 x = x := by
   rw [siegelUnipotentLinear_apply]

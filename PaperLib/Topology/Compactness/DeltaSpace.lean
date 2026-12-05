@@ -98,6 +98,7 @@ def IsStronglySigmaScattered (X : Type*) [TopologicalSpace X] : Prop :=
 
 theorem isStronglySigmaScattered_def (X : Type*) [TopologicalSpace X] : IsStronglySigmaScattered X =
     ∃ F : ℕ → Set X, (∀ n, IsClosed (F n) ∧ IsScatteredSpace (F n)) ∧ (⋃ n, F n) = Set.univ := rfl
+
 @[simp, grind =] theorem isStronglySigmaScattered_iff {X : Type*} [TopologicalSpace X] :
     IsStronglySigmaScattered X ↔
       ∃ F : ℕ → Set X, (∀ n, IsClosed (F n) ∧ IsScatteredSpace (F n)) ∧ (⋃ n, F n) = Set.univ :=
@@ -112,6 +113,7 @@ def IsDeltaSpace (X : Type*) [TopologicalSpace X] : Prop :=
 theorem isDeltaSpace_def (X : Type*) [TopologicalSpace X] : IsDeltaSpace X = ∀ A : ℕ → Set X,
     Pairwise (Disjoint on A) → ∃ U : ℕ → Set X, (∀ n, IsOpen (U n) ∧ A n ⊆ U n) ∧ PointFinite U :=
   rfl
+
 @[simp, grind =] theorem isDeltaSpace_iff {X : Type*} [TopologicalSpace X] :
     IsDeltaSpace X ↔ ∀ A : ℕ → Set X, Pairwise (Disjoint on A) →
       ∃ U : ℕ → Set X, (∀ n, IsOpen (U n) ∧ A n ⊆ U n) ∧ PointFinite U := Iff.rfl
@@ -125,6 +127,7 @@ def IsDelta1Space (X : Type*) [TopologicalSpace X] : Prop :=
 theorem isDelta1Space_def (X : Type*) [TopologicalSpace X] : IsDelta1Space X = ∀ A : ℕ → Set X,
     (∀ n, (A n).Countable) → Pairwise (Disjoint on A) →
       ∃ U : ℕ → Set X, (∀ n, IsOpen (U n) ∧ A n ⊆ U n) ∧ PointFinite U := rfl
+
 @[simp, grind =] theorem isDelta1Space_iff {X : Type*} [TopologicalSpace X] :
     IsDelta1Space X ↔ ∀ A : ℕ → Set X, (∀ n, (A n).Countable) → Pairwise (Disjoint on A) →
       ∃ U : ℕ → Set X, (∀ n, IsOpen (U n) ∧ A n ⊆ U n) ∧ PointFinite U := Iff.rfl
@@ -141,6 +144,7 @@ theorem hasPropertyKappa_def (X : Type*) [TopologicalSpace X] : HasPropertyKappa
     ∀ K : ℕ → Finset X, Pairwise (Disjoint on fun n ↦ (K n : Set X)) →
       ∃ (φ : ℕ → ℕ) (U : ℕ → Set X),
         StrictMono φ ∧ (∀ j, IsOpen (U j) ∧ (K (φ j) : Set X) ⊆ U j) ∧ PointFinite U := rfl
+
 @[simp, grind =] theorem hasPropertyKappa_iff {X : Type*} [TopologicalSpace X] :
     HasPropertyKappa X ↔ ∀ K : ℕ → Finset X, Pairwise (Disjoint on fun n ↦ (K n : Set X)) →
       ∃ (φ : ℕ → ℕ) (U : ℕ → Set X),
@@ -177,8 +181,10 @@ noncomputable def cbDeriv (X : Type u) [TopologicalSpace X] (α : Ordinal.{u}) :
 
 @[simp] lemma cbDeriv_zero (X : Type u) [TopologicalSpace X] : cbDeriv X 0 = Set.univ :=
   Ordinal.limitRecOn_zero ..
+
 lemma cbDeriv_succ (X : Type u) [TopologicalSpace X] (α : Ordinal.{u}) :
     cbDeriv X (α + 1) = cbDerivSet X (cbDeriv X α) := Ordinal.limitRecOn_add_one ..
+
 lemma cbDeriv_limit (X : Type u) [TopologicalSpace X] {α : Ordinal.{u}}
     (hα : Order.IsSuccLimit α) : cbDeriv X α = ⋂ β : {β : Ordinal // β < α}, cbDeriv X β.1 :=
   Ordinal.limitRecOn_limit (motive := fun _ ↦ Set X) α Set.univ
@@ -263,14 +269,17 @@ theorem IsScatteredSpace.isStronglySigmaScattered {X : Type*} [TopologicalSpace 
     (hX : IsScatteredSpace X) : IsStronglySigmaScattered X :=
   ⟨fun _ ↦ Set.univ, fun _ ↦ ⟨isClosed_univ, (Homeomorph.Set.univ X).isScatteredSpace_iff.mpr hX⟩,
     Set.iUnion_const Set.univ⟩
+
 /-- Every $\Delta$-space is a $\Delta_1$-space. -/
 theorem IsDeltaSpace.isDelta1Space {X : Type*} [TopologicalSpace X] (hX : IsDeltaSpace X) :
     IsDelta1Space X := fun A _ hdisj ↦ hX A hdisj
+
 /-- Every $\Delta_1$-space has property $(\kappa)$. -/
 theorem IsDelta1Space.hasPropertyKappa {X : Type*} [TopologicalSpace X] (hX : IsDelta1Space X) :
     HasPropertyKappa X := fun K hdisj ↦
   let ⟨U, hU⟩ := hX (fun n ↦ (K n : Set X)) (fun n ↦ (K n).finite_toSet.countable) hdisj
   ⟨id, U, strictMono_id, hU⟩
+
 /-- Every countable $\Delta_1$-space is a $\Delta$-space. -/
 theorem IsDeltaSpace.of_countable {X : Type*} [TopologicalSpace X] [Countable X]
     (hX : IsDelta1Space X) : IsDeltaSpace X := fun A hdisj ↦ hX A (fun n ↦ (A n).to_countable) hdisj
@@ -408,6 +417,7 @@ theorem IsStronglySigmaScattered.isDelta1Space {X : Type*} [TopologicalSpace X] 
     (hX : IsStronglySigmaScattered X) : IsDelta1Space X :=
   let ⟨F, hF, hcov⟩ := hX
   IsDelta1Space.of_countable_isClosed_cover F (fun m ↦ (hF m).1) hcov fun m ↦ (hF m).2.isDelta1Space
+
 /-- The rational line $\mathbb{Q}$ is strongly $\sigma$-scattered. -/
 theorem IsStronglySigmaScattered.rat : IsStronglySigmaScattered ℚ := by
   obtain ⟨e, he⟩ := exists_surjective_nat ℚ
@@ -419,9 +429,11 @@ theorem IsStronglySigmaScattered.rat : IsStronglySigmaScattered ℚ := by
         (Set.mem_singleton_iff.mp (hT hxT)).symm, fun hzx ↦ hzx ▸ hxT⟩⟩
   · ext q; simp only [Set.mem_iUnion, Set.mem_singleton_iff, Set.mem_univ, iff_true]
     obtain ⟨n, hn⟩ := he q; exact ⟨n, hn.symm⟩
+
 /-- The rational line $\mathbb{Q}$ is a $\Delta$-space (and $\Delta_1$-space). -/
 theorem isDeltaSpace_rat : IsDeltaSpace ℚ :=
   IsDeltaSpace.of_countable IsStronglySigmaScattered.rat.isDelta1Space
+
 /-- The one-point compactification $\mathrm{OnePoint}\,\mathbb{N}$ is a $\Delta$-space. -/
 theorem isDeltaSpace_onePoint_nat : IsDeltaSpace (OnePoint ℕ) :=
   have : Countable (OnePoint ℕ) :=
@@ -429,6 +441,7 @@ theorem isDeltaSpace_onePoint_nat : IsDeltaSpace (OnePoint ℕ) :=
       fun x ↦ by induction x using OnePoint.rec <;> rfl,
       fun o ↦ by cases o <;> rfl⟩ : OnePoint ℕ ≃ Option ℕ).countable_iff.mpr inferInstance
   IsDeltaSpace.of_countable isScatteredSpace_onePoint_discrete.isDelta1Space
+
 /-- The rational line $\mathbb{Q}$ is not scattered. -/
 theorem not_isScatteredSpace_rat : ¬ IsScatteredSpace ℚ := by
   refine not_isScatteredSpace_of_perfect_nonempty fun q hopen ↦ ?_
@@ -517,8 +530,10 @@ theorem not_hasPropertyKappa_real : ¬ HasPropertyKappa ℝ := by
 
 theorem not_isDelta1Space_real : ¬ IsDelta1Space ℝ :=
   fun h ↦ not_hasPropertyKappa_real h.hasPropertyKappa
+
 theorem not_isDeltaSpace_real : ¬ IsDeltaSpace ℝ :=
   fun h ↦ not_isDelta1Space_real h.isDelta1Space
+
 theorem not_isStronglySigmaScattered_real : ¬ IsStronglySigmaScattered ℝ :=
   fun h ↦ not_isDelta1Space_real h.isDelta1Space
 
@@ -630,6 +645,7 @@ def IsLargeSubspace (Y : Type*) (E : Set (Y → ℝ)) : Prop :=
 theorem isLargeSubspace_def (Y : Type*) (E : Set (Y → ℝ)) :
     IsLargeSubspace Y E = ∀ g : Y → ℝ, ∃ A ⊆ E,
       (∀ y : Y, Bornology.IsBounded ((fun h : Y → ℝ ↦ h y) '' A)) ∧ g ∈ closure A := rfl
+
 @[simp, grind =] theorem isLargeSubspace_iff {Y : Type*} {E : Set (Y → ℝ)} :
     IsLargeSubspace Y E ↔ ∀ g : Y → ℝ, ∃ A ⊆ E,
       (∀ y : Y, Bornology.IsBounded ((fun h : Y → ℝ ↦ h y) '' A)) ∧ g ∈ closure A := Iff.rfl
@@ -1314,6 +1330,7 @@ theorem isDelta1Space_of_surjective_continuousLinearMap {X Y : Type*} [Topologic
     (hT : Function.Surjective T) (hX : IsDelta1Space X) : IsDelta1Space Y :=
   isDelta1Space_of_supportExpansion (evalCLMComp T) (fun f ↦ (T f).continuous)
     (bump_of_surjective_clm T hT) hX
+
 /-- Continuous linear surjections $C_p(X, \mathbb{R}) \twoheadrightarrow C_p(Y, \mathbb{R})$ between
 Tychonoff spaces preserve `HasPropertyKappa`. -/
 theorem hasPropertyKappa_of_surjective_continuousLinearMap {X Y : Type*} [TopologicalSpace X]
@@ -1322,6 +1339,7 @@ theorem hasPropertyKappa_of_surjective_continuousLinearMap {X Y : Type*} [Topolo
     (hT : Function.Surjective T) (hX : HasPropertyKappa X) : HasPropertyKappa Y :=
   hasPropertyKappa_of_supportExpansion (evalCLMComp T) (fun f ↦ (T f).continuous)
     (bump_of_surjective_clm T hT) hX
+
 /-- Continuous linear surjections $C_p(X, \mathbb{R}) \twoheadrightarrow C_p(Y, \mathbb{R})$ between
 Tychonoff spaces preserve `IsStronglySigmaScattered`. -/
 theorem isStronglySigmaScattered_of_surjective_continuousLinearMap
@@ -1353,6 +1371,7 @@ theorem IsLargeSubspace.image_of_continuousLinearMap {X Y : Type*}
     (totallyBounded_pi_iff_forall_isBounded (Th '' A)).mp
       (((totallyBounded_pi_iff_forall_isBounded A).mpr hA_bdd).image Th.uniformContinuous) y,
     image_closure_subset_closure_image Th.continuous ⟨φ, hφ_clos, rfl⟩⟩
+
 /-- **Preservation of $\Delta$-spaces under large-subspace continuous linear surjections**. -/
 theorem isDeltaSpace_of_largeSubspace_image {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [T35Space Y] {EX : Submodule ℝ (PointwiseContinuousMap X ℝ)}
@@ -1369,6 +1388,7 @@ theorem isDeltaSpace_of_largeSubspace_image {X Y : Type*} [TopologicalSpace X] [
     (fun ⟨g, _⟩ ↦ let ⟨f, hf⟩ := hT g; ⟨f, Subtype.ext hf⟩)
   exact (isLargeSubspace_iff_isDeltaSpace Y).mp (hLargeEX.image_of_continuousLinearMap Th hTh_surj
     (by rintro _ ⟨_, ⟨f, rfl⟩, rfl⟩; exact ⟨T f, (hTh_ext f).symm⟩))
+
 /-- Continuous linear surjections $C_p(X, \mathbb{R}) \twoheadrightarrow C_p(Y, \mathbb{R})$ between
 Tychonoff spaces preserve `IsDeltaSpace`. -/
 theorem isDeltaSpace_of_surjective_continuousLinearMap {X Y : Type*} [TopologicalSpace X]
@@ -1387,6 +1407,7 @@ theorem isDeltaSpace_of_surjective_continuousLinearMap {X Y : Type*} [Topologica
     ⟨⟨⟨fun f ↦ T f.1, fun f g ↦ T.map_add f.1 g.1⟩, fun r f ↦ T.map_smul r f.1⟩,
       T.continuous.comp continuous_subtype_val⟩
     (fun g ↦ let ⟨f, hf⟩ := hT g; ⟨⟨f, Submodule.mem_top⟩, hf⟩)
+
 private lemma isLargeSubspace_image_of_uniformEquiv {X Y : Type*}
     (Th : (X → ℝ) ≃ᵤ (Y → ℝ)) {EX : Set (X → ℝ)}
     (hLX : IsLargeSubspace X EX) : IsLargeSubspace Y (Th '' EX) := by
@@ -1394,6 +1415,7 @@ private lemma isLargeSubspace_image_of_uniformEquiv {X Y : Type*}
   exact ⟨Th '' S, Set.image_mono hS_sub, fun b ↦ (totallyBounded_pi_iff_forall_isBounded _).mp
     (((totallyBounded_pi_iff_forall_isBounded S).mpr hS_bdd).image Th.uniformContinuous) b,
     image_closure_subset_closure_image Th.continuous ⟨Th.symm g, hg_clos, Th.apply_symm_apply g⟩⟩
+
 /-- Uniform equivalences `Th : (X → ℝ) ≃ᵤ (Y → ℝ)` preserve `IsLargeSubspace`. -/
 theorem IsLargeSubspace.iff_of_uniformEquiv {X Y : Type*}
     (Th : (X → ℝ) ≃ᵤ (Y → ℝ)) (EX : Set (X → ℝ)) :
@@ -1401,6 +1423,7 @@ theorem IsLargeSubspace.iff_of_uniformEquiv {X Y : Type*}
   ⟨isLargeSubspace_image_of_uniformEquiv Th, fun hLY ↦ by
     have h := isLargeSubspace_image_of_uniformEquiv Th.symm hLY
     rwa [show Th.symm '' (Th '' EX) = EX by ext; simp] at h⟩
+
 /-- Uniform equivalences between $C_p(X, \mathbb{R})$ (or $C_p^*(X)$) and $C_p(Y, \mathbb{R})$
 (or $C_p^*(Y)$) preserve `IsDeltaSpace`. -/
 theorem isDeltaSpace_iff_of_uniformEquiv_functionSpaceSubmodule

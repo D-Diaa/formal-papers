@@ -376,6 +376,7 @@ lemma isCSL_def (L : Set (ClosedSubmodule 𝕜 H)) :
     IsCSL L ↔ IsSubspaceLattice L ∧ ∀ P ∈ L, ∀ Q ∈ L, Commute P.proj Q.proj := Iff.rfl
 
 lemma IsCSL.isSubspaceLattice (hL : IsCSL L) : IsSubspaceLattice L := hL.1
+
 lemma IsCSL.commute (hL : IsCSL L) (hP : P ∈ L) (hQ : Q ∈ L) : Commute P.proj Q.proj :=
   hL.2 P hP Q hQ
 

@@ -79,29 +79,36 @@ noncomputable def discreteDyadicMaximal (a : ℤ → ℝ) (m : ℤ) : ℝ :=
 
 private noncomputable def familyMaximalENorm {ι : Type*} (I : ι → Finset ℤ) (a : ℤ → ℝ) :
     ℝ≥0∞ := ⨆ i : ι, ENNReal.ofReal ((∑ k ∈ I i, |a k|) / ((I i).card : ℝ))
+
 private lemma familyMaximalENorm_eq_iSup_fracAvg {ι : Type*} (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) (a : ℤ → ℝ) :
     familyMaximalENorm I a = ⨆ i : ι, ENNReal.ofReal (discreteFracAvg 0 a (I i)) :=
   iSup_congr fun i ↦ by rw [discreteFracAvg_zero_alpha a (hI i)]
+
 private lemma ofReal_fracAvg_le_familyMaximalENorm {ι : Type*} (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) (a : ℤ → ℝ) (i : ι) :
     ENNReal.ofReal (discreteFracAvg 0 a (I i)) ≤ familyMaximalENorm I a := by
   rw [familyMaximalENorm_eq_iSup_fracAvg I hI]
   exact le_iSup (fun j : ι ↦ ENNReal.ofReal (discreteFracAvg 0 a (I j))) i
+
 private lemma familyMaximalENorm_le_fracAvg {ι : Type*} (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) {a : ℤ → ℝ} {C : ℝ≥0∞}
     (h : ∀ i, ENNReal.ofReal (discreteFracAvg 0 a (I i)) ≤ C) : familyMaximalENorm I a ≤ C := by
   rw [familyMaximalENorm_eq_iSup_fracAvg I hI]; exact iSup_le h
+
 private lemma lt_familyMaximalENorm_iff {ι : Type*} (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) {a : ℤ → ℝ} {C : ℝ≥0∞} :
     C < familyMaximalENorm I a ↔ ∃ i : ι, C < ENNReal.ofReal (discreteFracAvg 0 a (I i)) := by
   rw [familyMaximalENorm_eq_iSup_fracAvg I hI, lt_iSup_iff]
+
 private lemma ofReal_lt_familyMaximalENorm_iff {ι : Type*} (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) {a : ℤ → ℝ} {t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < familyMaximalENorm I a ↔ ∃ i : ι, t < discreteFracAvg 0 a (I i) := by
   simp only [lt_familyMaximalENorm_iff I hI, ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht]
+
 private lemma familyMaximalENorm_zero {ι : Type*} (I : ι → Finset ℤ) :
     familyMaximalENorm I 0 = 0 := le_antisymm (iSup_le fun _ ↦ by simp) bot_le
+
 private lemma familyMaximalENorm_const {ι : Type*} [Nonempty ι] (I : ι → Finset ℤ)
     (hI : ∀ i, (I i).Nonempty) (c : ℝ) :
     familyMaximalENorm I (fun _ ↦ c) = ENNReal.ofReal |c| := by
@@ -111,11 +118,13 @@ private lemma familyMaximalENorm_const {ι : Type*} [Nonempty ι] (I : ι → Fi
   · obtain ⟨i₀⟩ := ‹Nonempty ι›; refine le_iSup_of_le i₀ (le_of_eq ?_)
     rw [Finset.sum_const, nsmul_eq_mul, mul_div_cancel_left₀ _
       (Nat.cast_pos.mpr (hI i₀).card_pos).ne']
+
 private lemma familyMaximalENorm_smul {ι : Type*} (I : ι → Finset ℤ) (c : ℝ) (a : ℤ → ℝ) :
     familyMaximalENorm I (c • a) = ENNReal.ofReal |c| * familyMaximalENorm I a := by
   rw [familyMaximalENorm, familyMaximalENorm, ENNReal.mul_iSup]; refine iSup_congr fun i ↦ ?_
   rw [← ENNReal.ofReal_mul (abs_nonneg c)]; congr 1
   simp only [Pi.smul_apply, smul_eq_mul, abs_mul, ← Finset.mul_sum, mul_div_assoc]
+
 private lemma familyMaximalENorm_add_le {ι : Type*} (I : ι → Finset ℤ) (a b : ℤ → ℝ) :
     familyMaximalENorm I (a + b) ≤ familyMaximalENorm I a + familyMaximalENorm I b := by
   refine iSup_le fun i ↦ (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right
@@ -125,17 +134,20 @@ private lemma familyMaximalENorm_add_le {ι : Type*} (I : ι → Finset ℤ) (a 
     fun _ _ ↦ abs_nonneg _) (Nat.cast_nonneg _))]
   exact add_le_add (le_iSup (fun j : ι ↦ ENNReal.ofReal ((∑ k ∈ I j, |a k|) / ((I j).card : ℝ)))
     i) (le_iSup (fun j : ι ↦ ENNReal.ofReal ((∑ k ∈ I j, |b k|) / ((I j).card : ℝ))) i)
+
 private lemma familyMaximalENorm_mono_abs {ι : Type*} (I : ι → Finset ℤ)
     {a b : ℤ → ℝ} (hab : ∀ k, |a k| ≤ |b k|) : familyMaximalENorm I a ≤ familyMaximalENorm I b := by
   rw [familyMaximalENorm, familyMaximalENorm]; refine iSup_le fun i ↦ ?_
   exact (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right
     (Finset.sum_le_sum fun k _ ↦ hab k) (Nat.cast_nonneg _))).trans
     (le_iSup (fun j : ι ↦ ENNReal.ofReal ((∑ k ∈ I j, |b k|) / ((I j).card : ℝ))) i)
+
 private lemma familyMaximalENorm_le_of_bdd {ι : Type*} (I : ι → Finset ℤ) (hI : ∀ i, (I i).Nonempty)
     {a : ℤ → ℝ} {C : ℝ} (ha : ∀ k, |a k| ≤ C) : familyMaximalENorm I a ≤ ENNReal.ofReal C :=
   iSup_le fun i ↦ ENNReal.ofReal_le_ofReal <| (div_le_iff₀ (Nat.cast_pos.mpr
     (hI i).card_pos)).mpr <| (Finset.sum_le_sum fun k _ ↦ ha k).trans_eq (by
       rw [Finset.sum_const, nsmul_eq_mul, mul_comm])
+
 private lemma discreteUncenteredMaximalENorm_eq_family (a : ℤ → ℝ) (m : ℤ) :
     discreteUncenteredMaximalENorm a m =
       familyMaximalENorm (fun J : {J : Finset ℤ // IsDiscreteInterval J ∧ m ∈ J} ↦ J.1) a := by
@@ -144,6 +156,7 @@ private lemma discreteUncenteredMaximalENorm_eq_family (a : ℤ → ℝ) (m : �
     exact le_iSup (fun K : {K : Finset ℤ // IsDiscreteInterval K ∧ m ∈ K} ↦
       ENNReal.ofReal ((∑ k ∈ K.1, |a k|) / (K.1.card : ℝ))) ⟨J, hJ, hm⟩
   · exact iSup_le fun K ↦ le_iSup_of_le K.1 (le_iSup_of_le K.2.1 (le_iSup_of_le K.2.2 le_rfl))
+
 private instance instNonemptyDiscreteIntervalAt (m : ℤ) :
     Nonempty {J : Finset ℤ // IsDiscreteInterval J ∧ m ∈ J} :=
   ⟨⟨{m}, isDiscreteInterval_singleton m, Finset.mem_singleton_self m⟩⟩
@@ -154,43 +167,56 @@ theorem discreteCenteredPosMaximalENorm_def (a : ℤ → ℝ) (m : ℤ) :
     discreteCenteredPosMaximalENorm a m = ⨆ r : ℕ, ENNReal.ofReal
       ((∑ k ∈ discreteSymmInterval m (r + 1), |a k|) /
         ((discreteSymmInterval m (r + 1)).card : ℝ)) := rfl
+
 theorem discreteCenteredPosMaximal_def (a : ℤ → ℝ) (m : ℤ) :
     discreteCenteredPosMaximal a m = (discreteCenteredPosMaximalENorm a m).toReal := rfl
+
 theorem discreteCenteredPosMaximal_nonneg (a : ℤ → ℝ) (m : ℤ) :
     0 ≤ discreteCenteredPosMaximal a m := ENNReal.toReal_nonneg
+
 theorem ofReal_discreteFracAvg_le_discreteCenteredPosMaximalENorm (a : ℤ → ℝ) (m : ℤ) (r : ℕ) :
     ENNReal.ofReal (discreteFracAvg 0 a (discreteSymmInterval m (r + 1))) ≤
       discreteCenteredPosMaximalENorm a m :=
   ofReal_fracAvg_le_familyMaximalENorm _ (fun n ↦ discreteSymmInterval_nonempty m (n + 1)) a r
+
 theorem discreteCenteredPosMaximalENorm_le {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞}
     (h : ∀ r : ℕ, ENNReal.ofReal (discreteFracAvg 0 a (discreteSymmInterval m (r + 1))) ≤ C) :
     discreteCenteredPosMaximalENorm a m ≤ C :=
   familyMaximalENorm_le_fracAvg _ (fun r ↦ discreteSymmInterval_nonempty m (r + 1)) h
+
 theorem lt_discreteCenteredPosMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞} :
     C < discreteCenteredPosMaximalENorm a m ↔
       ∃ r : ℕ, C < ENNReal.ofReal (discreteFracAvg 0 a (discreteSymmInterval m (r + 1))) :=
   lt_familyMaximalENorm_iff _ (fun r ↦ discreteSymmInterval_nonempty m (r + 1))
+
 theorem ofReal_lt_discreteCenteredPosMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteCenteredPosMaximalENorm a m ↔
       ∃ r : ℕ, t < discreteFracAvg 0 a (discreteSymmInterval m (r + 1)) :=
   ofReal_lt_familyMaximalENorm_iff _ (fun r ↦ discreteSymmInterval_nonempty m (r + 1)) ht
+
 @[simp] theorem discreteCenteredPosMaximalENorm_zero (m : ℤ) :
     discreteCenteredPosMaximalENorm 0 m = 0 := familyMaximalENorm_zero _
+
 @[simp] theorem discreteCenteredPosMaximal_zero (m : ℤ) :
     discreteCenteredPosMaximal 0 m = 0 := by simp [discreteCenteredPosMaximal_def]
+
 @[simp] theorem discreteCenteredPosMaximalENorm_const (c : ℝ) (m : ℤ) :
     discreteCenteredPosMaximalENorm (fun _ ↦ c) m = ENNReal.ofReal |c| :=
   familyMaximalENorm_const _ (fun r ↦ discreteSymmInterval_nonempty m (r + 1)) c
+
 theorem discreteCenteredPosMaximalENorm_smul (c : ℝ) (a : ℤ → ℝ) (m : ℤ) :
     discreteCenteredPosMaximalENorm (c • a) m =
       ENNReal.ofReal |c| * discreteCenteredPosMaximalENorm a m := familyMaximalENorm_smul _ c a
+
 theorem discreteCenteredPosMaximalENorm_add_le (a b : ℤ → ℝ) (m : ℤ) :
     discreteCenteredPosMaximalENorm (a + b) m ≤
       discreteCenteredPosMaximalENorm a m + discreteCenteredPosMaximalENorm b m :=
   familyMaximalENorm_add_le _ a b
+
 theorem discreteCenteredPosMaximalENorm_mono_abs {a b : ℤ → ℝ} (hab : ∀ k, |a k| ≤ |b k|)
     (m : ℤ) : discreteCenteredPosMaximalENorm a m ≤ discreteCenteredPosMaximalENorm b m :=
   familyMaximalENorm_mono_abs _ hab
+
 theorem discreteCenteredPosMaximalENorm_le_of_bdd {a : ℤ → ℝ} {C : ℝ} (ha : ∀ k, |a k| ≤ C)
     (m : ℤ) : discreteCenteredPosMaximalENorm a m ≤ ENNReal.ofReal C :=
   familyMaximalENorm_le_of_bdd _ (fun r ↦ discreteSymmInterval_nonempty m (r + 1)) ha
@@ -198,10 +224,13 @@ theorem discreteCenteredPosMaximalENorm_le_of_bdd {a : ℤ → ℝ} {C : ℝ} (h
 theorem discreteUncenteredMaximalENorm_def (a : ℤ → ℝ) (m : ℤ) :
     discreteUncenteredMaximalENorm a m = ⨆ (J : Finset ℤ) (_ : IsDiscreteInterval J) (_ : m ∈ J),
       ENNReal.ofReal ((∑ k ∈ J, |a k|) / (J.card : ℝ)) := rfl
+
 theorem discreteUncenteredMaximal_def (a : ℤ → ℝ) (m : ℤ) :
     discreteUncenteredMaximal a m = (discreteUncenteredMaximalENorm a m).toReal := rfl
+
 theorem discreteUncenteredMaximal_nonneg (a : ℤ → ℝ) (m : ℤ) :
     0 ≤ discreteUncenteredMaximal a m := ENNReal.toReal_nonneg
+
 theorem ofReal_discreteFracAvg_le_discreteUncenteredMaximalENorm {a : ℤ → ℝ} {J : Finset ℤ}
     (hJ : IsDiscreteInterval J) {m : ℤ} (hm : m ∈ J) :
     ENNReal.ofReal (discreteFracAvg 0 a J) ≤ discreteUncenteredMaximalENorm a m := by
@@ -209,12 +238,14 @@ theorem ofReal_discreteFracAvg_le_discreteUncenteredMaximalENorm {a : ℤ → �
   exact ofReal_fracAvg_le_familyMaximalENorm
     (fun K : {K : Finset ℤ // IsDiscreteInterval K ∧ m ∈ K} ↦ K.1)
     (fun K ↦ K.2.1.nonempty) a ⟨J, hJ, hm⟩
+
 theorem discreteUncenteredMaximalENorm_le {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞}
     (h : ∀ J : Finset ℤ, IsDiscreteInterval J → m ∈ J →
       ENNReal.ofReal (discreteFracAvg 0 a J) ≤ C) :
     discreteUncenteredMaximalENorm a m ≤ C := by
   rw [discreteUncenteredMaximalENorm_eq_family]
   exact familyMaximalENorm_le_fracAvg _ (fun K ↦ K.2.1.nonempty) fun K ↦ h K.1 K.2.1 K.2.2
+
 theorem lt_discreteUncenteredMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞} :
     C < discreteUncenteredMaximalENorm a m ↔
       ∃ J : Finset ℤ, IsDiscreteInterval J ∧ m ∈ J ∧
@@ -222,30 +253,38 @@ theorem lt_discreteUncenteredMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {C : �
   rw [discreteUncenteredMaximalENorm_eq_family,
     lt_familyMaximalENorm_iff _ (fun K ↦ K.2.1.nonempty)]
   exact ⟨fun ⟨K, hK⟩ ↦ ⟨K.1, K.2.1, K.2.2, hK⟩, fun ⟨J, hJ, hm, h⟩ ↦ ⟨⟨J, hJ, hm⟩, h⟩⟩
+
 theorem ofReal_lt_discreteUncenteredMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteUncenteredMaximalENorm a m ↔
       ∃ J : Finset ℤ, IsDiscreteInterval J ∧ m ∈ J ∧ t < discreteFracAvg 0 a J := by
   simp only [lt_discreteUncenteredMaximalENorm_iff, ENNReal.ofReal_lt_ofReal_iff_of_nonneg ht]
+
 @[simp] theorem discreteUncenteredMaximalENorm_zero (m : ℤ) :
     discreteUncenteredMaximalENorm 0 m = 0 := by
   rw [discreteUncenteredMaximalENorm_eq_family]; exact familyMaximalENorm_zero _
+
 @[simp] theorem discreteUncenteredMaximal_zero (m : ℤ) :
     discreteUncenteredMaximal 0 m = 0 := by simp [discreteUncenteredMaximal_def]
+
 @[simp] theorem discreteUncenteredMaximalENorm_const (c : ℝ) (m : ℤ) :
     discreteUncenteredMaximalENorm (fun _ ↦ c) m = ENNReal.ofReal |c| := by
   rw [discreteUncenteredMaximalENorm_eq_family]
   exact familyMaximalENorm_const _ (fun J ↦ J.2.1.nonempty) c
+
 theorem discreteUncenteredMaximalENorm_smul (c : ℝ) (a : ℤ → ℝ) (m : ℤ) :
     discreteUncenteredMaximalENorm (c • a) m =
       ENNReal.ofReal |c| * discreteUncenteredMaximalENorm a m := by
   simp only [discreteUncenteredMaximalENorm_eq_family, familyMaximalENorm_smul]
+
 theorem discreteUncenteredMaximalENorm_add_le (a b : ℤ → ℝ) (m : ℤ) :
     discreteUncenteredMaximalENorm (a + b) m ≤
       discreteUncenteredMaximalENorm a m + discreteUncenteredMaximalENorm b m := by
   simp only [discreteUncenteredMaximalENorm_eq_family]; exact familyMaximalENorm_add_le _ a b
+
 theorem discreteUncenteredMaximalENorm_mono_abs {a b : ℤ → ℝ} (hab : ∀ k, |a k| ≤ |b k|)
     (m : ℤ) : discreteUncenteredMaximalENorm a m ≤ discreteUncenteredMaximalENorm b m := by
   simp only [discreteUncenteredMaximalENorm_eq_family]; exact familyMaximalENorm_mono_abs _ hab
+
 theorem discreteUncenteredMaximalENorm_le_of_bdd {a : ℤ → ℝ} {C : ℝ} (ha : ∀ k, |a k| ≤ C)
     (m : ℤ) : discreteUncenteredMaximalENorm a m ≤ ENNReal.ofReal C := by
   rw [discreteUncenteredMaximalENorm_eq_family]
@@ -255,10 +294,13 @@ theorem discreteDyadicMaximalPosENorm_def (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalPosENorm a m = ⨆ N : ℕ, ENNReal.ofReal
       ((∑ k ∈ discreteDyadicInterval (N + 1) (discreteDyadicIndex (N + 1) m), |a k|) /
         ((discreteDyadicInterval (N + 1) (discreteDyadicIndex (N + 1) m)).card : ℝ)) := rfl
+
 theorem discreteDyadicMaximalPos_def (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalPos a m = (discreteDyadicMaximalPosENorm a m).toReal := rfl
+
 theorem discreteDyadicMaximalPos_nonneg (a : ℤ → ℝ) (m : ℤ) :
     0 ≤ discreteDyadicMaximalPos a m := ENNReal.toReal_nonneg
+
 theorem ofReal_discreteFracAvg_le_discreteDyadicMaximalPosENorm (a : ℤ → ℝ) {N : ℕ}
     (hN : 1 ≤ N) {j m : ℤ} (hm : m ∈ discreteDyadicInterval N j) :
     ENNReal.ofReal (discreteFracAvg 0 a (discreteDyadicInterval N j)) ≤
@@ -268,19 +310,23 @@ theorem ofReal_discreteFracAvg_le_discreteDyadicMaximalPosENorm (a : ℤ → ℝ
   exact ofReal_fracAvg_le_familyMaximalENorm
     (fun n : ℕ ↦ discreteDyadicInterval (n + 1) (discreteDyadicIndex (n + 1) m))
     (fun n ↦ discreteDyadicInterval_nonempty (n + 1) _) a k
+
 theorem discreteDyadicMaximalPosENorm_le {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞}
     (h : ∀ N : ℕ, ENNReal.ofReal (discreteFracAvg 0 a
       (discreteDyadicInterval (N + 1) (discreteDyadicIndex (N + 1) m))) ≤ C) :
     discreteDyadicMaximalPosENorm a m ≤ C :=
   familyMaximalENorm_le_fracAvg _ (fun N ↦ discreteDyadicInterval_nonempty (N + 1) _) h
+
 theorem lt_discreteDyadicMaximalPosENorm_iff {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞} :
     C < discreteDyadicMaximalPosENorm a m ↔ ∃ N : ℕ, C < ENNReal.ofReal
       (discreteFracAvg 0 a (discreteDyadicInterval (N + 1) (discreteDyadicIndex (N + 1) m))) :=
   lt_familyMaximalENorm_iff _ (fun N ↦ discreteDyadicInterval_nonempty (N + 1) _)
+
 theorem ofReal_lt_discreteDyadicMaximalPosENorm_iff {a : ℤ → ℝ} {m : ℤ} {t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteDyadicMaximalPosENorm a m ↔ ∃ N : ℕ,
       t < discreteFracAvg 0 a (discreteDyadicInterval (N + 1) (discreteDyadicIndex (N + 1) m)) :=
   ofReal_lt_familyMaximalENorm_iff _ (fun N ↦ discreteDyadicInterval_nonempty (N + 1) _) ht
+
 private lemma ofReal_lt_discreteDyadicMaximalPosENorm_iff_exists {a : ℤ → ℝ} {m : ℤ} {t : ℝ}
     (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteDyadicMaximalPosENorm a m ↔ ∃ N : ℕ, 1 ≤ N ∧ ∃ j : ℤ,
@@ -290,23 +336,30 @@ private lemma ofReal_lt_discreteDyadicMaximalPosENorm_iff_exists {a : ℤ → �
     mem_discreteDyadicInterval_self (N + 1) m, hN⟩, ?_⟩
   rintro ⟨N, hN, j, hm, hlt⟩; obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hN
   rw [← mem_discreteDyadicInterval_iff_index_eq.mp hm] at hlt; exact ⟨k, hlt⟩
+
 @[simp] theorem discreteDyadicMaximalPosENorm_zero (m : ℤ) :
     discreteDyadicMaximalPosENorm 0 m = 0 := familyMaximalENorm_zero _
+
 @[simp] theorem discreteDyadicMaximalPos_zero (m : ℤ) :
     discreteDyadicMaximalPos 0 m = 0 := by simp [discreteDyadicMaximalPos_def]
+
 @[simp] theorem discreteDyadicMaximalPosENorm_const (c : ℝ) (m : ℤ) :
     discreteDyadicMaximalPosENorm (fun _ ↦ c) m = ENNReal.ofReal |c| :=
   familyMaximalENorm_const _ (fun N ↦ discreteDyadicInterval_nonempty (N + 1) _) c
+
 theorem discreteDyadicMaximalPosENorm_smul (c : ℝ) (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalPosENorm (c • a) m =
       ENNReal.ofReal |c| * discreteDyadicMaximalPosENorm a m := familyMaximalENorm_smul _ c a
+
 theorem discreteDyadicMaximalPosENorm_add_le (a b : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalPosENorm (a + b) m ≤
       discreteDyadicMaximalPosENorm a m + discreteDyadicMaximalPosENorm b m :=
   familyMaximalENorm_add_le _ a b
+
 theorem discreteDyadicMaximalPosENorm_mono_abs {a b : ℤ → ℝ} (hab : ∀ k, |a k| ≤ |b k|)
     (m : ℤ) : discreteDyadicMaximalPosENorm a m ≤ discreteDyadicMaximalPosENorm b m :=
   familyMaximalENorm_mono_abs _ hab
+
 theorem discreteDyadicMaximalPosENorm_le_of_bdd {a : ℤ → ℝ} {C : ℝ} (ha : ∀ k, |a k| ≤ C)
     (m : ℤ) : discreteDyadicMaximalPosENorm a m ≤ ENNReal.ofReal C :=
   familyMaximalENorm_le_of_bdd _ (fun N ↦ discreteDyadicInterval_nonempty (N + 1) _) ha
@@ -315,10 +368,13 @@ theorem discreteDyadicMaximalENorm_def (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalENorm a m = ⨆ N : ℕ, ENNReal.ofReal
       ((∑ k ∈ discreteDyadicInterval N (discreteDyadicIndex N m), |a k|) /
         ((discreteDyadicInterval N (discreteDyadicIndex N m)).card : ℝ)) := rfl
+
 theorem discreteDyadicMaximal_def (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximal a m = (discreteDyadicMaximalENorm a m).toReal := rfl
+
 theorem discreteDyadicMaximal_nonneg (a : ℤ → ℝ) (m : ℤ) :
     0 ≤ discreteDyadicMaximal a m := ENNReal.toReal_nonneg
+
 theorem ofReal_discreteFracAvg_le_discreteDyadicMaximalENorm (a : ℤ → ℝ) (N : ℕ)
     {j m : ℤ} (hm : m ∈ discreteDyadicInterval N j) :
     ENNReal.ofReal (discreteFracAvg 0 a (discreteDyadicInterval N j)) ≤
@@ -327,19 +383,23 @@ theorem ofReal_discreteFracAvg_le_discreteDyadicMaximalENorm (a : ℤ → ℝ) (
   exact ofReal_fracAvg_le_familyMaximalENorm
     (fun n : ℕ ↦ discreteDyadicInterval n (discreteDyadicIndex n m))
     (fun n ↦ discreteDyadicInterval_nonempty n _) a N
+
 theorem discreteDyadicMaximalENorm_le {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞}
     (h : ∀ N : ℕ, ENNReal.ofReal
       (discreteFracAvg 0 a (discreteDyadicInterval N (discreteDyadicIndex N m))) ≤ C) :
     discreteDyadicMaximalENorm a m ≤ C :=
   familyMaximalENorm_le_fracAvg _ (fun N ↦ discreteDyadicInterval_nonempty N _) h
+
 theorem lt_discreteDyadicMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {C : ℝ≥0∞} :
     C < discreteDyadicMaximalENorm a m ↔ ∃ N : ℕ, C < ENNReal.ofReal
       (discreteFracAvg 0 a (discreteDyadicInterval N (discreteDyadicIndex N m))) :=
   lt_familyMaximalENorm_iff _ (fun N ↦ discreteDyadicInterval_nonempty N _)
+
 theorem ofReal_lt_discreteDyadicMaximalENorm_iff {a : ℤ → ℝ} {m : ℤ} {t : ℝ} (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteDyadicMaximalENorm a m ↔ ∃ N : ℕ,
       t < discreteFracAvg 0 a (discreteDyadicInterval N (discreteDyadicIndex N m)) :=
   ofReal_lt_familyMaximalENorm_iff _ (fun N ↦ discreteDyadicInterval_nonempty N _) ht
+
 private lemma ofReal_lt_discreteDyadicMaximalENorm_iff_exists {a : ℤ → ℝ} {m : ℤ} {t : ℝ}
     (ht : 0 ≤ t) :
     ENNReal.ofReal t < discreteDyadicMaximalENorm a m ↔ ∃ N : ℕ, ∃ j : ℤ,
@@ -348,23 +408,30 @@ private lemma ofReal_lt_discreteDyadicMaximalENorm_iff_exists {a : ℤ → ℝ} 
   refine ⟨fun ⟨N, hN⟩ ↦ ⟨N, discreteDyadicIndex N m, mem_discreteDyadicInterval_self N m, hN⟩, ?_⟩
   rintro ⟨N, j, hm, hlt⟩
   rw [← mem_discreteDyadicInterval_iff_index_eq.mp hm] at hlt; exact ⟨N, hlt⟩
+
 @[simp] theorem discreteDyadicMaximalENorm_zero (m : ℤ) :
     discreteDyadicMaximalENorm 0 m = 0 := familyMaximalENorm_zero _
+
 @[simp] theorem discreteDyadicMaximal_zero (m : ℤ) :
     discreteDyadicMaximal 0 m = 0 := by simp [discreteDyadicMaximal_def]
+
 @[simp] theorem discreteDyadicMaximalENorm_const (c : ℝ) (m : ℤ) :
     discreteDyadicMaximalENorm (fun _ ↦ c) m = ENNReal.ofReal |c| :=
   familyMaximalENorm_const _ (fun N ↦ discreteDyadicInterval_nonempty N _) c
+
 theorem discreteDyadicMaximalENorm_smul (c : ℝ) (a : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalENorm (c • a) m = ENNReal.ofReal |c| * discreteDyadicMaximalENorm a m :=
   familyMaximalENorm_smul _ c a
+
 theorem discreteDyadicMaximalENorm_add_le (a b : ℤ → ℝ) (m : ℤ) :
     discreteDyadicMaximalENorm (a + b) m ≤
       discreteDyadicMaximalENorm a m + discreteDyadicMaximalENorm b m :=
   familyMaximalENorm_add_le _ a b
+
 theorem discreteDyadicMaximalENorm_mono_abs {a b : ℤ → ℝ} (hab : ∀ k, |a k| ≤ |b k|) (m : ℤ) :
     discreteDyadicMaximalENorm a m ≤ discreteDyadicMaximalENorm b m :=
   familyMaximalENorm_mono_abs _ hab
+
 theorem discreteDyadicMaximalENorm_le_of_bdd {a : ℤ → ℝ} {C : ℝ} (ha : ∀ k, |a k| ≤ C) (m : ℤ) :
     discreteDyadicMaximalENorm a m ≤ ENNReal.ofReal C :=
   familyMaximalENorm_le_of_bdd _ (fun N ↦ discreteDyadicInterval_nonempty N _) ha

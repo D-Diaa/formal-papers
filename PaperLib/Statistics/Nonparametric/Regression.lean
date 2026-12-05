@@ -41,14 +41,18 @@ variable {κ : Type*} [Fintype κ]
 
 /-- Finite-sample linear smoother $\hat{m}_{\mathrm{lin}}(w, y) = \sum_{i \in \kappa} w_i y_i$. -/
 def linearSmoother (w y : κ → ℝ) : ℝ := ∑ i, w i * y i
+
 /-- Unfolding lemma for `linearSmoother`. -/
 lemma linearSmoother_def (w : κ → ℝ) : linearSmoother w = fun y ↦ ∑ i, w i * y i := rfl
+
 /-- Pointwise evaluation of `linearSmoother`. -/
 @[simp, grind =] lemma linearSmoother_apply (w y : κ → ℝ) : linearSmoother w y = ∑ i, w i * y i :=
   rfl
+
 /-- Reindexing weights and responses along an equivalence preserves `linearSmoother`. -/
 lemma linearSmoother_comp_equiv {κ' : Type*} [Fintype κ'] (e : κ' ≃ κ) (w y : κ → ℝ) :
     linearSmoother (w ∘ e) (y ∘ e) = linearSmoother w y := e.sum_comp fun i ↦ w i * y i
+
 /-- Over an empty index set, `linearSmoother` evaluates to $0$. -/
 @[grind =] lemma linearSmoother_of_isEmpty [IsEmpty κ] (w y : κ → ℝ) : linearSmoother w y = 0 := by
   simp
@@ -61,12 +65,15 @@ variable {α κ : Type*} [PseudoMetricSpace α] [Fintype κ]
 $h \in \mathbb{R}$. -/
 noncomputable def nadarayaWatsonDenom (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) : ℝ :=
   ∑ i, K (dist z (x i) / h)
+
 /-- Unfolding lemma for `nadarayaWatsonDenom`. -/
 lemma nadarayaWatsonDenom_def (K : ℝ → ℝ) (h : ℝ) (x : κ → α) :
     nadarayaWatsonDenom K h x = fun z ↦ ∑ i, K (dist z (x i) / h) := rfl
+
 /-- Pointwise evaluation of `nadarayaWatsonDenom`. -/
 @[simp, grind =] lemma nadarayaWatsonDenom_apply (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) :
     nadarayaWatsonDenom K h x z = ∑ i, K (dist z (x i) / h) := rfl
+
 /-- Reindexing design points along an equivalence preserves `nadarayaWatsonDenom`. -/
 lemma nadarayaWatsonDenom_comp_equiv {κ' : Type*} [Fintype κ'] (e : κ' ≃ κ)
     (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) :
@@ -78,18 +85,22 @@ $S_{K, h}(x; z) = 0$. -/
 noncomputable def nadarayaWatsonWeight (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) (i : κ) : ℝ :=
   if nadarayaWatsonDenom K h x z = 0 then 0
   else K (dist z (x i) / h) / nadarayaWatsonDenom K h x z
+
 /-- Unfolding lemma for `nadarayaWatsonWeight`. -/
 lemma nadarayaWatsonWeight_def (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) :
     nadarayaWatsonWeight K h x z = fun i ↦ if nadarayaWatsonDenom K h x z = 0 then 0
       else K (dist z (x i) / h) / nadarayaWatsonDenom K h x z := rfl
+
 /-- Pointwise evaluation of `nadarayaWatsonWeight`. -/
 @[grind =] lemma nadarayaWatsonWeight_apply (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (z : α) (i : κ) :
     nadarayaWatsonWeight K h x z i = if nadarayaWatsonDenom K h x z = 0 then 0
       else K (dist z (x i) / h) / nadarayaWatsonDenom K h x z := rfl
+
 /-- When `nadarayaWatsonDenom K h x z = 0`, every `nadarayaWatsonWeight` vanishes. -/
 lemma nadarayaWatsonWeight_of_eq_zero {K : ℝ → ℝ} {h : ℝ} {x : κ → α} {z : α}
     (h0 : nadarayaWatsonDenom K h x z = 0) (i : κ) :
     nadarayaWatsonWeight K h x z i = 0 := by rw [nadarayaWatsonWeight_apply, h0]; simp
+
 /-- When `nadarayaWatsonDenom K h x z ≠ 0`, `nadarayaWatsonWeight` equals the normalized ratio. -/
 lemma nadarayaWatsonWeight_of_ne_zero {K : ℝ → ℝ} {h : ℝ} {x : κ → α} {z : α}
     (hne : nadarayaWatsonDenom K h x z ≠ 0) (i : κ) :
@@ -99,13 +110,16 @@ lemma nadarayaWatsonWeight_of_ne_zero {K : ℝ → ℝ} {h : ℝ} {x : κ → α
 /-- Metric-space Nadaraya--Watson estimator $\sum_i W_{K, h, i}(x; z) y_i$. -/
 noncomputable def nadarayaWatsonEstimator (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (y : κ → ℝ) (z : α) :
     ℝ := linearSmoother (nadarayaWatsonWeight K h x z) y
+
 /-- Unfolding lemma for `nadarayaWatsonEstimator`. -/
 lemma nadarayaWatsonEstimator_def (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (y : κ → ℝ) :
     nadarayaWatsonEstimator K h x y = fun z ↦ linearSmoother (nadarayaWatsonWeight K h x z) y :=
   rfl
+
 /-- Pointwise evaluation of `nadarayaWatsonEstimator`. -/
 @[grind =] lemma nadarayaWatsonEstimator_apply (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (y : κ → ℝ) (z : α) :
     nadarayaWatsonEstimator K h x y z = linearSmoother (nadarayaWatsonWeight K h x z) y := rfl
+
 /-- Reindexing covariates and responses along an equivalence preserves `nadarayaWatsonEstimator`. -/
 lemma nadarayaWatsonEstimator_comp_equiv {κ' : Type*} [Fintype κ'] (e : κ' ≃ κ)
     (K : ℝ → ℝ) (h : ℝ) (x : κ → α) (y : κ → ℝ) (z : α) :
@@ -306,6 +320,7 @@ def IsStoneWeightSeq {α : Type*} [PseudoMetricSpace α] {κ : ℕ → Type*} [�
     (∀ δ > 0, Tendsto
       (fun n ↦ ∑ i, {u : α | δ ≤ dist z u}.indicator (fun _ ↦ w n i) (x n i)) atTop (𝓝 0)) ∧
     Tendsto (fun n ↦ ∑ i, w n i ^ 2) atTop (𝓝 0)
+
 /-- Unfolding lemma for `IsStoneWeightSeq`. -/
 lemma isStoneWeightSeq_def {α : Type*} [PseudoMetricSpace α] {κ : ℕ → Type*} [∀ n, Fintype (κ n)]
     (x : ∀ n, κ n → α) (w : ∀ n, κ n → ℝ) (z : α) :
@@ -313,6 +328,7 @@ lemma isStoneWeightSeq_def {α : Type*} [PseudoMetricSpace α] {κ : ℕ → Typ
       (∀ δ > 0, Tendsto
         (fun n ↦ ∑ i, {u : α | δ ≤ dist z u}.indicator (fun _ ↦ w n i) (x n i)) atTop (𝓝 0)) ∧
       Tendsto (fun n ↦ ∑ i, w n i ^ 2) atTop (𝓝 0)) := rfl
+
 /-- Characterization of `IsStoneWeightSeq`. -/
 @[simp, grind =] lemma isStoneWeightSeq_iff {α : Type*} [PseudoMetricSpace α] {κ : ℕ → Type*}
     [∀ n, Fintype (κ n)] {x : ∀ n, κ n → α} {w : ∀ n, κ n → ℝ} {z : α} :
@@ -325,13 +341,16 @@ variable {α : Type*} [PseudoMetricSpace α] {κ : ℕ → Type*} [∀ n, Fintyp
   {x : ∀ n, κ n → α} {w : ∀ n, κ n → ℝ} {z : α}
 /-- Nonnegativity of weights in an `IsStoneWeightSeq` sequence. -/
 lemma IsStoneWeightSeq.nonneg (h : IsStoneWeightSeq x w z) (n : ℕ) (i : κ n) : 0 ≤ w n i := h.1 n i
+
 /-- Asymptotic unit total weight $\sum_i w_{n, i} \to 1$ under `IsStoneWeightSeq`. -/
 lemma IsStoneWeightSeq.tendsto_sum (h : IsStoneWeightSeq x w z) :
     Tendsto (fun n ↦ ∑ i, w n i) atTop (𝓝 1) := h.2.1
+
 /-- Vanishing distant weight mass outside open ball $B(z, \delta)$ under `IsStoneWeightSeq`. -/
 lemma IsStoneWeightSeq.tendsto_tail (h : IsStoneWeightSeq x w z) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun n ↦ ∑ i, {u : α | δ ≤ dist z u}.indicator (fun _ ↦ w n i) (x n i))
       atTop (𝓝 0) := h.2.2.1 δ hδ
+
 /-- Asymptotic vanishing of squared weights $\sum_i w_{n, i}^2 \to 0$ under `IsStoneWeightSeq`. -/
 lemma IsStoneWeightSeq.tendsto_sum_sq (h : IsStoneWeightSeq x w z) :
     Tendsto (fun n ↦ ∑ i, w n i ^ 2) atTop (𝓝 0) := h.2.2.2
@@ -517,8 +536,10 @@ variable {Ω κ : Type*} [Fintype κ]
 
 /-- Event count $N(\omega) = \sum_{i \in \kappa} \mathbf{1}_{A_i}(\omega) \in \mathbb{N}$. -/
 noncomputable def eventCount (A : κ → Set Ω) (ω : Ω) : ℕ := ∑ i, (A i).indicator 1 ω
+
 /-- Unfolding lemma for `eventCount`. -/
 lemma eventCount_def (A : κ → Set Ω) : eventCount A = fun ω ↦ ∑ i, (A i).indicator 1 ω := rfl
+
 /-- Pointwise evaluation of `eventCount`. -/
 @[simp, grind =] lemma eventCount_apply (A : κ → Set Ω) (ω : Ω) :
     eventCount A ω = ∑ i, (A i).indicator 1 ω := rfl
@@ -526,19 +547,24 @@ lemma eventCount_def (A : κ → Set Ω) : eventCount A = fun ω ↦ ∑ i, (A i
 /-- Guarded reciprocal $R(\omega)$ of `eventCount A ω` ($0$ when `eventCount A ω = 0`). -/
 noncomputable def eventCountRecip (A : κ → Set Ω) (ω : Ω) : ℝ :=
   if eventCount A ω = 0 then 0 else (eventCount A ω : ℝ)⁻¹
+
 /-- Unfolding lemma for `eventCountRecip`. -/
 lemma eventCountRecip_def (A : κ → Set Ω) :
     eventCountRecip A = fun ω ↦ if eventCount A ω = 0 then 0 else (eventCount A ω : ℝ)⁻¹ := rfl
+
 /-- Pointwise evaluation of `eventCountRecip`. -/
 @[grind =] lemma eventCountRecip_apply (A : κ → Set Ω) (ω : Ω) :
     eventCountRecip A ω = if eventCount A ω = 0 then 0 else (eventCount A ω : ℝ)⁻¹ := rfl
+
 /-- When `eventCount A ω = 0`, `eventCountRecip A ω = 0`. -/
 lemma eventCountRecip_of_eq_zero {A : κ → Set Ω} {ω : Ω} (h0 : eventCount A ω = 0) :
     eventCountRecip A ω = 0 := by rw [eventCountRecip_apply, h0]; simp
+
 /-- When `eventCount A ω ≠ 0`, `eventCountRecip A ω = (eventCount A ω : ℝ)⁻¹`. -/
 lemma eventCountRecip_of_ne_zero {A : κ → Set Ω} {ω : Ω} (hne : eventCount A ω ≠ 0) :
     eventCountRecip A ω = (eventCount A ω : ℝ)⁻¹ := by
   rw [eventCountRecip_apply]; exact ite_eq_right_iff.mpr fun h0 ↦ absurd h0 hne
+
 private lemma eventCountRecip_le_one (A : κ → Set Ω) (ω : Ω) : eventCountRecip A ω ≤ 1 := by
   rw [eventCountRecip_apply]; split_ifs with h0
   · exact zero_le_one
@@ -620,12 +646,15 @@ variable {α κ : Type*} [PseudoMetricSpace α] [Fintype κ]
 /-- Local closed-ball sample count $\sum_{i \in \kappa} \mathbf{1}_{\overline{B}(z, \rho)}(x_i)$. -/
 noncomputable def localBallCount (z : α) (ρ : ℝ) (x : κ → α) : ℕ :=
   ∑ i, (Metric.closedBall z ρ).indicator 1 (x i)
+
 /-- Unfolding lemma for `localBallCount`. -/
 lemma localBallCount_def (z : α) (ρ : ℝ) :
     localBallCount (κ := κ) z ρ = fun x ↦ ∑ i, (Metric.closedBall z ρ).indicator 1 (x i) := rfl
+
 /-- Pointwise evaluation of `localBallCount`. -/
 @[simp, grind =] lemma localBallCount_apply (z : α) (ρ : ℝ) (x : κ → α) :
     localBallCount z ρ x = ∑ i, (Metric.closedBall z ρ).indicator 1 (x i) := rfl
+
 /-- Expresses `localBallCount` as `eventCount` of coordinate closed-ball preimages. -/
 lemma localBallCount_eq_eventCount (z : α) (ρ : ℝ) (x : κ → α) :
     localBallCount z ρ x =
@@ -636,14 +665,17 @@ lemma localBallCount_eq_eventCount (z : α) (ρ : ℝ) (x : κ → α) :
 /-- Guarded reciprocal $R_\rho(x)$ of `localBallCount z ρ x` ($0$ when $N_\rho(x) = 0$). -/
 noncomputable def localBallCountRecip (z : α) (ρ : ℝ) (x : κ → α) : ℝ :=
   if localBallCount z ρ x = 0 then 0 else (localBallCount z ρ x : ℝ)⁻¹
+
 /-- Unfolding lemma for `localBallCountRecip`. -/
 lemma localBallCountRecip_def (z : α) (ρ : ℝ) :
     localBallCountRecip (κ := κ) z ρ =
       fun x ↦ if localBallCount z ρ x = 0 then 0 else (localBallCount z ρ x : ℝ)⁻¹ := rfl
+
 /-- Pointwise evaluation of `localBallCountRecip`. -/
 @[grind =] lemma localBallCountRecip_apply (z : α) (ρ : ℝ) (x : κ → α) :
     localBallCountRecip z ρ x =
       if localBallCount z ρ x = 0 then 0 else (localBallCount z ρ x : ℝ)⁻¹ := rfl
+
 /-- Expresses `localBallCountRecip` as `eventCountRecip` of coordinate closed-ball preimages. -/
 lemma localBallCountRecip_eq_eventCountRecip (z : α) (ρ : ℝ) (x : κ → α) :
     localBallCountRecip z ρ x =

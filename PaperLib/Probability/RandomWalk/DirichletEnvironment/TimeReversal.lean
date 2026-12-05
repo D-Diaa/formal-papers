@@ -276,6 +276,7 @@ private lemma exists_arrowWalk_of_transGen {D : Digraph V} {u v : V}
   induction h with
   | @single z huz => exact ⟨(TauCeti.ArrowWalk.nil u).cons ⟨huz⟩⟩
   | @tail b c _ hbc ih => obtain ⟨p⟩ := ih; exact ⟨p.cons ⟨hbc⟩⟩
+
 omit [Fintype V] [DecidableEq V] in
 private lemma measurable_walkProd {D : Digraph V} {u v : V}
     (w : TauCeti.ArrowWalk D.AdjHom u v) : Measurable fun q : Env D ↦ walkProd D q w := by
@@ -285,12 +286,14 @@ private lemma measurable_walkProd {D : Digraph V} {u v : V}
     let eo : D.OutEdge b := ⟨⟨(b, c), hbc.down⟩, rfl⟩
     exact ih.mul (((measurable_pi_apply eo).comp
       (WithLp.measurable_ofLp 2 (D.OutEdge b → ℝ))).comp (measurable_pi_apply b))
+
 private lemma walkProd_pos_of_mem_posSimplexEnv {D : Digraph V} [DecidableRel D.Adj] {q : Env D}
     (hq : q ∈ posSimplexEnv D) {u v : V} (w : TauCeti.ArrowWalk D.AdjHom u v) :
     0 < walkProd D q w := by
   induction w with
   | nil => exact zero_lt_one
   | @cons b c p hbc ih => exact mul_pos ih (hq.1 b ⟨⟨(b, c), hbc.down⟩, rfl⟩)
+
 private lemma walkProd_le_one_of_mem_posSimplexEnv {D : Digraph V} [DecidableRel D.Adj] {q : Env D}
     (hq : q ∈ posSimplexEnv D) {u v : V} (w : TauCeti.ArrowWalk D.AdjHom u v) :
     walkProd D q w ≤ 1 := by
@@ -300,13 +303,16 @@ private lemma walkProd_le_one_of_mem_posSimplexEnv {D : Digraph V} [DecidableRel
     have heo : q b ⟨⟨(b, c), hbc.down⟩, rfl⟩ ≤ 1 :=
       hq.2 b ▸ Finset.single_le_sum (fun e _ ↦ (hq.1 b e).le) (mem_univ _)
     exact (mul_le_mul ih heo (hq.1 b _).le zero_le_one).trans_eq (one_mul 1)
+
 private lemma sum_eq_add_sum_subtype_ne (x₀ : V) (f : V → ℝ) :
     ∑ z : V, f z = f x₀ + ∑ u : {y : V // y ≠ x₀}, f u.1 := by
   rw [← Finset.add_sum_erase univ f (mem_univ x₀)]; congr 1
   exact Finset.sum_subtype (univ.erase x₀) (fun y ↦ by simp only [mem_erase, mem_univ, and_true]) f
+
 private noncomputable def cycleAuxMatrix {D : Digraph V} [DecidableRel D.Adj]
     (c : (V ⊕ D.Edge) → ℝ) : Matrix V V ℝ :=
   Matrix.of fun y z ↦ if h : D.Adj y z then c (Sum.inr ⟨(y, z), h⟩) / c (Sum.inl z) else 0
+
 omit [Fintype V] [DecidableEq V] in
 private lemma measurable_cycleAuxMatrix {D : Digraph V} [DecidableRel D.Adj] :
     Measurable (cycleAuxMatrix (D := D)) := by
@@ -316,19 +322,23 @@ private lemma measurable_cycleAuxMatrix {D : Digraph V} [DecidableRel D.Adj] :
     simp only [cycleAuxMatrix, Matrix.of_apply, h, ↓reduceDIte]
     exact (measurable_pi_apply (Sum.inr e)).div (measurable_pi_apply (Sum.inl z))
   · simp only [cycleAuxMatrix, Matrix.of_apply, h, ↓reduceDIte]; exact measurable_const
+
 private noncomputable def cycleSubmatrix {D : Digraph V} [DecidableRel D.Adj] (x₀ : V)
     (c : (V ⊕ D.Edge) → ℝ) : Matrix {y : V // y ≠ x₀} {y : V // y ≠ x₀} ℝ :=
   (1 - cycleAuxMatrix c).submatrix Subtype.val Subtype.val
+
 omit [Fintype V] in
 private lemma measurable_cycleSubmatrix {D : Digraph V} [DecidableRel D.Adj] (x₀ : V) :
     Measurable (cycleSubmatrix (D := D) x₀) := by
   rw [Matrix.measurable_iff]; intro u v
   simp only [cycleSubmatrix, Matrix.submatrix_apply, Matrix.sub_apply, Matrix.one_apply]
   exact measurable_const.sub ((Matrix.measurable_iff.mp measurable_cycleAuxMatrix) u.1 v.1)
+
 private noncomputable def cycleRecGauge {D : Digraph V} [DecidableRel D.Adj] (x₀ : V)
     (c : (V ⊕ D.Edge) → ℝ) (y : V) : ℝ :=
   if hy : y = x₀ then 1
   else ((cycleSubmatrix x₀ c)⁻¹ *ᵥ fun u : {z : V // z ≠ x₀} ↦ cycleAuxMatrix c u.1 x₀) ⟨y, hy⟩
+
 private lemma measurable_cycleRecGauge {D : Digraph V} [DecidableRel D.Adj] (x₀ : V) (y : V) :
     Measurable fun c : (V ⊕ D.Edge) → ℝ ↦ cycleRecGauge x₀ c y := by
   by_cases hy : y = x₀
@@ -338,10 +348,12 @@ private lemma measurable_cycleRecGauge {D : Digraph V} [DecidableRel D.Adj] (x�
       (TauCeti.measurable_matrix_inv.comp (measurable_cycleSubmatrix (D := D) x₀))
     have hM := Matrix.measurable_iff.mp (measurable_cycleAuxMatrix (D := D))
     exact Finset.measurable_sum univ fun u _ ↦ (hinv ⟨y, hy⟩ u).mul (hM u.1 x₀)
+
 private noncomputable def cycleLeftInv {D : Digraph V} [DecidableRel D.Adj] (x₀ : V)
     (c : (V ⊕ D.Edge) → ℝ) : Env D :=
   fun y ↦ WithLp.toLp 2 fun eo ↦
     (cycleRecGauge x₀ c eo.1.1.2 / cycleRecGauge x₀ c y) * cycleAuxMatrix c y eo.1.1.2
+
 private lemma measurable_cycleLeftInv {D : Digraph V} [DecidableRel D.Adj] (x₀ : V) :
     Measurable (cycleLeftInv (D := D) x₀) := by
   have hM := Matrix.measurable_iff.mp (measurable_cycleAuxMatrix (D := D))
@@ -815,15 +827,18 @@ used to witness sharpness of the zero-divergence hypothesis in
 `map_timeRevEnv_dirichletEnvMeasure`. -/
 def unbalancedWitnessDigraph : Digraph (Fin 3) where
   Adj i j := (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0)
+
 /-- Definitional unfolding of `ProbabilityTheory.unbalancedWitnessDigraph`. -/
 lemma unbalancedWitnessDigraph_def :
     unbalancedWitnessDigraph =
       ⟨fun i j : Fin 3 ↦ (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0)⟩ :=
   rfl
+
 /-- Adjacency characterization for `unbalancedWitnessDigraph`. -/
 @[simp, grind =] theorem unbalancedWitnessDigraph_adj (i j : Fin 3) :
     unbalancedWitnessDigraph.Adj i j ↔
       (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) := Iff.rfl
+
 /-- Decidable adjacency on `unbalancedWitnessDigraph`. -/
 instance instDecidableRelUnbalancedWitnessDigraphAdj :
     DecidableRel unbalancedWitnessDigraph.Adj :=

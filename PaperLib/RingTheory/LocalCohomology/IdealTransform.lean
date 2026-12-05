@@ -58,16 +58,19 @@ with respect to an ideal `J : Ideal R`, formed as the direct limit along ideal-p
     [Module R M] : Type max u v :=
   Module.DirectLimit (fun n : ℕ ↦ (J ^ n : Ideal R) →ₗ[R] M)
     (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h)))
+
 /-- Equational unfolding of `Ideal.idealTransform` as a `Module.DirectLimit`. -/
 theorem idealTransform_def (J : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] :
     J.idealTransform M = Module.DirectLimit (fun n : ℕ ↦ (J ^ n : Ideal R) →ₗ[R] M)
       (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h))) := rfl
+
 /-- The `AddCommGroup` structure on `J.idealTransform M` inherited from `Module.DirectLimit`. -/
 noncomputable instance instAddCommGroupIdealTransform (J : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] : AddCommGroup (J.idealTransform M) :=
   inferInstanceAs <| AddCommGroup <| Module.DirectLimit
     (fun n : ℕ ↦ (J ^ n : Ideal R) →ₗ[R] M)
     (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h)))
+
 /-- The `R`-module structure on `J.idealTransform M` inherited from `Module.DirectLimit`. -/
 noncomputable instance instModuleIdealTransform (J : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] : Module R (J.idealTransform M) :=
@@ -86,14 +89,17 @@ private instance directedSystem :
       (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h))) where
   map_self _ _ := rfl
   map_map _ _ _ _ _ _ := rfl
+
 /-- Canonical `n`-th stage inclusion `Hom_R(J^n, M) →ₗ[R] D_J(M)` into the ideal transform. -/
 @[expose] noncomputable def of (n : ℕ) : ((J ^ n : Ideal R) →ₗ[R] M) →ₗ[R] J.idealTransform M :=
   Module.DirectLimit.of R ℕ (fun k : ℕ ↦ (J ^ k : Ideal R) →ₗ[R] M)
     (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h))) n
+
 /-- Equational unfolding of `Ideal.idealTransform.of`. -/
 theorem of_def (n : ℕ) :
     of J M n = Module.DirectLimit.of R ℕ (fun k : ℕ ↦ (J ^ k : Ideal R) →ₗ[R] M)
       (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h))) n := rfl
+
 /-- Restricting `φ : J^n →ₗ[R] M` along `J^m ≤ J^n` (`n ≤ m`) yields the same element of
 `J.idealTransform M`. -/
 @[simp] theorem of_comp_inclusion {n m : ℕ} (h : n ≤ m) (φ : (J ^ n : Ideal R) →ₗ[R] M) :
@@ -101,14 +107,17 @@ theorem of_def (n : ℕ) :
   Module.DirectLimit.of_f (R := R) (ι := ℕ) (G := fun k : ℕ ↦ (J ^ k : Ideal R) →ₗ[R] M)
     (f := fun _ _ hij ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right hij)))
     (hij := h) (x := φ)
+
 /-- Every element of `J.idealTransform M` is represented by some `φ : J^n →ₗ[R] M`. -/
 theorem exists_of (z : J.idealTransform M) :
     ∃ (n : ℕ) (φ : (J ^ n : Ideal R) →ₗ[R] M), of J M n φ = z :=
   Module.DirectLimit.exists_of z
+
 /-- Any two elements of `J.idealTransform M` have representatives at a common power `J^n`. -/
 theorem exists_of₂ (z w : J.idealTransform M) :
     ∃ (n : ℕ) (φ ψ : (J ^ n : Ideal R) →ₗ[R] M), of J M n φ = z ∧ of J M n ψ = w :=
   Module.DirectLimit.exists_of₂ z w
+
 /-- `of J M n φ = 0` iff `φ` vanishes on `J^m` for some `m ≥ n`. -/
 theorem of_eq_zero_iff {n : ℕ} {φ : (J ^ n : Ideal R) →ₗ[R] M} :
     of J M n φ = 0 ↔
@@ -116,6 +125,7 @@ theorem of_eq_zero_iff {n : ℕ} {φ : (J ^ n : Ideal R) →ₗ[R] M} :
   refine ⟨fun h0 ↦ ?_, fun ⟨m, hnm, hm⟩ ↦ ?_⟩
   · have := directedSystem J M; exact Module.DirectLimit.of.zero_exact h0
   · rw [← of_comp_inclusion J M hnm φ, hm, _root_.map_zero]
+
 /-- Two stage representatives `of J M n₁ φ₁` and `of J M n₂ φ₂` coincide in `J.idealTransform M`
 iff their restrictions agree on `J^m` for some `m ≥ max n₁ n₂`. -/
 theorem of_eq_of_iff {n₁ n₂ : ℕ} {φ₁ : (J ^ n₁ : Ideal R) →ₗ[R] M}
@@ -131,11 +141,13 @@ theorem of_eq_of_iff {n₁ n₂ : ℕ} {φ₁ : (J ^ n₁ : Ideal R) →ₗ[R] M
     obtain ⟨m, hkm, hm⟩ := Module.DirectLimit.exists_eq_of_of_eq heq
     exact ⟨m, (le_max_left n₁ n₂).trans hkm, (le_max_right n₁ n₂).trans hkm, hm⟩
   · rw [← of_comp_inclusion J M h₁ φ₁, ← of_comp_inclusion J M h₂ φ₂, hm]
+
 /-- Induction principle for elements of `J.idealTransform M` via stage representatives. -/
 @[elab_as_elim] protected theorem induction_on {C : J.idealTransform M → Prop}
     (z : J.idealTransform M) (ih : ∀ (n : ℕ) (φ : (J ^ n : Ideal R) →ₗ[R] M), C (of J M n φ)) :
     C z :=
   Module.DirectLimit.induction_on z ih
+
 /-- Universal property of `J.idealTransform M`: a compatible family of linear maps
 `g n : Hom_R(J^n, M) →ₗ[R] P` descends uniquely to `J.idealTransform M →ₗ[R] P`. -/
 noncomputable def lift {P : Type w} [AddCommMonoid P] [Module R P]
@@ -146,6 +158,7 @@ noncomputable def lift {P : Type w} [AddCommMonoid P] [Module R P]
   Module.DirectLimit.lift R ℕ (fun k : ℕ ↦ (J ^ k : Ideal R) →ₗ[R] M)
     (fun _ _ h ↦ LinearMap.lcomp R M (Submodule.inclusion (Ideal.pow_le_pow_right h))) g
     (fun _ _ h φ ↦ hg h φ)
+
 /-- Evaluating `lift J M g hg` on a stage representative `of J M n φ` yields `g n φ`. -/
 @[simp] theorem lift_of {P : Type w} [AddCommMonoid P] [Module R P]
     (g : ∀ n : ℕ, ((J ^ n : Ideal R) →ₗ[R] M) →ₗ[R] P)
@@ -154,6 +167,7 @@ noncomputable def lift {P : Type w} [AddCommMonoid P] [Module R P]
     (n : ℕ) (φ : (J ^ n : Ideal R) →ₗ[R] M) :
     lift J M g hg (of J M n φ) = g n φ :=
   Module.DirectLimit.lift_of g (fun _ _ h ψ ↦ hg h ψ) φ
+
 /-- Two linear maps out of `J.idealTransform M` agree if they agree after precomposition with every
 stage map `of J M n`. -/
 @[ext] theorem hom_ext {P : Type w} [AddCommMonoid P] [Module R P]
@@ -172,32 +186,39 @@ noncomputable def map {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     J.idealTransform M →ₗ[R] J.idealTransform N :=
   lift J M (fun n ↦ (of J N n).comp (LinearMap.llcomp R (J ^ n : Ideal R) M N f))
     (fun _ _ h φ ↦ of_comp_inclusion J N h (f.comp φ))
+
 /-- Action of `Ideal.idealTransform.map` on a stage representative `of J M n φ`. -/
 @[simp] theorem map_of {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) (n : ℕ) (φ : (J ^ n : Ideal R) →ₗ[R] M) :
     map J f (of J M n φ) = of J N n (f.comp φ) :=
   lift_of J M _ _ n φ
+
 /-- `Ideal.idealTransform.map` preserves the identity linear map. -/
 @[simp] theorem map_id (M : Type v) [AddCommGroup M] [Module R M] :
     map J (LinearMap.id (R := R) (M := M)) = LinearMap.id := by
   ext n φ; simp
+
 /-- `Ideal.idealTransform.map` preserves composition of linear maps. -/
 @[simp] theorem map_comp {M : Type v} {N : Type w} {P : Type*} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P] (g : N →ₗ[R] P) (f : M →ₗ[R] N) :
     map J (g.comp f) = (map J g).comp (map J f) := by
   ext n φ; simp [LinearMap.comp_assoc]
+
 /-- `Ideal.idealTransform.map` sends the zero linear map to zero. -/
 @[simp] theorem map_zero {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] : map J (0 : M →ₗ[R] N) = 0 := by
   ext n φ; simp
+
 /-- `Ideal.idealTransform.map` is additive in the linear map. -/
 @[simp] theorem map_add {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f g : M →ₗ[R] N) : map J (f + g) = map J f + map J g := by
   ext n φ; simp [LinearMap.add_comp]
+
 /-- `Ideal.idealTransform.map` is `R`-homogeneous in the linear map. -/
 @[simp] theorem map_smul {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (r : R) (f : M →ₗ[R] N) : map J (r • f) = r • map J f := by
   ext n φ; simp [LinearMap.smul_comp]
+
 /-- `Ideal.idealTransform.map` preserves injectivity. -/
 theorem map_injective {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] {f : M →ₗ[R] N} (hf : Function.Injective f) :
@@ -209,6 +230,7 @@ theorem map_injective {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
   refine ⟨m, hnm, LinearMap.ext fun x ↦ hf ?_⟩
   have hx := LinearMap.congr_fun hm x
   rw [LinearMap.zero_apply, _root_.map_zero]; exact hx
+
 /-- **Left exactness of `Ideal.idealTransform.map`.** If `f` is injective and `f, g` is exact at
 `M₂`, then `map J f, map J g` is exact at `J.idealTransform M₂`. -/
 theorem exact_map {M₁ : Type v} {M₂ : Type w} {M₃ : Type*} [AddCommGroup M₁] [Module R M₁]
@@ -244,6 +266,7 @@ variable {R : Type u} [CommRing R] (J : Ideal R)
   map f := ModuleCat.ofHom (idealTransform.map J f.hom)
   map_id M := ModuleCat.hom_ext (idealTransform.map_id J M)
   map_comp f g := ModuleCat.hom_ext (idealTransform.map_comp J g.hom f.hom)
+
 /-- Equational unfolding of `Ideal.idealTransformFunctor`. -/
 theorem idealTransformFunctor_def :
     J.idealTransformFunctor =
@@ -251,22 +274,28 @@ theorem idealTransformFunctor_def :
         map := fun f ↦ ModuleCat.ofHom (idealTransform.map J f.hom)
         map_id := fun M ↦ ModuleCat.hom_ext (idealTransform.map_id J M)
         map_comp := fun f g ↦ ModuleCat.hom_ext (idealTransform.map_comp J g.hom f.hom) } := rfl
+
 /-- Object evaluation of `Ideal.idealTransformFunctor`. -/
 theorem idealTransformFunctor_obj (M : ModuleCat.{u} R) :
     J.idealTransformFunctor.obj M = ModuleCat.of R (J.idealTransform M) := rfl
+
 /-- Morphism evaluation of `Ideal.idealTransformFunctor`. -/
 theorem idealTransformFunctor_map {M N : ModuleCat.{u} R} (f : M ⟶ N) :
     J.idealTransformFunctor.map f = ModuleCat.ofHom (idealTransform.map J f.hom) := rfl
+
 /-- Pointwise evaluation of `J.idealTransformFunctor.map f`. -/
 @[simp] theorem idealTransformFunctor_map_apply {M N : ModuleCat.{u} R} (f : M ⟶ N)
     (z : J.idealTransform M) : (J.idealTransformFunctor.map f) z = idealTransform.map J f.hom z :=
   rfl
+
 /-- `Ideal.idealTransformFunctor` is an additive endofunctor on `ModuleCat.{u} R`. -/
 instance instAdditiveIdealTransformFunctor : J.idealTransformFunctor.Additive where
   map_add {_ _} f g := ModuleCat.hom_ext (idealTransform.map_add J f.hom g.hom)
+
 /-- `Ideal.idealTransformFunctor` is an `R`-linear endofunctor on `ModuleCat.{u} R`. -/
 instance instLinearIdealTransformFunctor : J.idealTransformFunctor.Linear R where
   map_smul {_ _} f r := ModuleCat.hom_ext (idealTransform.map_smul J r f.hom)
+
 /-- `Ideal.idealTransformFunctor` preserves all finite limits on `ModuleCat.{u} R`. -/
 noncomputable instance instPreservesFiniteLimitsIdealTransformFunctor :
     PreservesFiniteLimits J.idealTransformFunctor := by
@@ -296,15 +325,18 @@ variable {R : Type u} [CommRing R] (J : Ideal R)
   map_smul' a m := by
     rw [RingHom.id_apply, ← _root_.map_smul]; congr 1; ext r
     exact smul_comm (r : R) a m
+
 /-- Pointwise definition of `Ideal.idealTransform.toIdealTransform`. -/
 theorem toIdealTransform_apply (M : Type v) [AddCommGroup M] [Module R M] (m : M) :
     toIdealTransform J M m =
       of J M 0 ((LinearMap.toSpanSingleton R M m).comp (J ^ 0).subtype) := rfl
+
 /-- At any stage `n : ℕ`, `toIdealTransform J M m` is represented by `r ↦ (r : R) • m` on `J^n`. -/
 theorem toIdealTransform_eq_of (M : Type v) [AddCommGroup M] [Module R M] (n : ℕ) (m : M) :
     toIdealTransform J M m =
       of J M n ((LinearMap.toSpanSingleton R M m).comp (J ^ n).subtype) := by
   rw [toIdealTransform_apply, ← of_comp_inclusion J M (Nat.zero_le n)]; rfl
+
 /-- Naturality of `toIdealTransform` as a composition of linear maps. -/
 theorem map_comp_toIdealTransform {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) :
@@ -313,19 +345,23 @@ theorem map_comp_toIdealTransform {M : Type v} {N : Type w} [AddCommGroup M] [Mo
   change map J f (of J M 0 ((LinearMap.toSpanSingleton R M m).comp (J ^ 0).subtype)) =
     of J N 0 ((LinearMap.toSpanSingleton R N (f m)).comp (J ^ 0).subtype)
   rw [map_of]; congr 1; ext r; exact _root_.map_smul f (r : R) m
+
 /-- Pointwise naturality of `toIdealTransform`. -/
 @[simp] theorem map_toIdealTransform {M : Type v} {N : Type w} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) (m : M) :
     map J f (toIdealTransform J M m) = toIdealTransform J N (f m) :=
   LinearMap.congr_fun (map_comp_toIdealTransform J f) m
+
 /-- Natural transformation `τ : 𝟭 (ModuleCat.{u} R) ⟶ J.idealTransformFunctor`. -/
 @[expose] noncomputable def toIdealTransformNatTrans :
     𝟭 (ModuleCat.{u} R) ⟶ J.idealTransformFunctor where
   app M := ModuleCat.ofHom (toIdealTransform J M)
   naturality _ _ f := ModuleCat.hom_ext (map_comp_toIdealTransform J f.hom).symm
+
 /-- Component of `Ideal.idealTransform.toIdealTransformNatTrans` at `M`. -/
 @[simp] theorem toIdealTransformNatTrans_app (M : ModuleCat.{u} R) :
     (toIdealTransformNatTrans J).app M = ModuleCat.ofHom (toIdealTransform J M) := rfl
+
 /-- The kernel of `toIdealTransform J M : M →ₗ[R] D_J(M)` is `J.powerTorsion M`. -/
 theorem ker_toIdealTransform (M : Type v) [AddCommGroup M] [Module R M] :
     LinearMap.ker (toIdealTransform J M) = J.powerTorsion M := by
@@ -337,10 +373,12 @@ theorem ker_toIdealTransform (M : Type v) [AddCommGroup M] [Module R M] :
   · ext ⟨a, ha⟩
     simpa only [LinearMap.comp_apply, Submodule.inclusion_apply, Submodule.coe_subtype,
       LinearMap.toSpanSingleton_apply, LinearMap.zero_apply] using hn a ha
+
 /-- An element `m : M` maps to `0` under `toIdealTransform J M` iff `m ∈ J.powerTorsion M`. -/
 theorem toIdealTransform_eq_zero_iff {M : Type v} [AddCommGroup M] [Module R M] {m : M} :
     toIdealTransform J M m = 0 ↔ m ∈ J.powerTorsion M := by
   rw [← LinearMap.mem_ker, ker_toIdealTransform]
+
 /-- On any injective `R`-module `I` (with `[Small.{v} R]`), `toIdealTransform J I` is surjective. -/
 theorem surjective_toIdealTransform_of_injective (I : Type v) [Small.{v} R]
     [AddCommGroup I] [Module R I] [Module.Injective R I] :
@@ -368,6 +406,7 @@ theorem mem_powerTorsion_of_lift (J : Ideal R) {S : ShortComplex (ModuleCat.{u} 
     ← map_comp]
   have hcomp : S.g.hom.comp S.f.hom = 0 := by rw [← ModuleCat.hom_comp, S.zero, ModuleCat.hom_zero]
   rw [hcomp, map_zero, LinearMap.zero_apply]
+
 private lemma δ_symm_eq_of_lift_eq (J : Ideal R) {S : ShortComplex (ModuleCat.{u} R)}
     (hS : S.ShortExact) {z : J.idealTransform S.X₁} {y₁ y₂ : S.X₂}
     (hy₁ : toIdealTransform J S.X₂ y₁ = map J S.f.hom z)
@@ -396,6 +435,7 @@ private lemma δ_symm_eq_of_lift_eq (J : Ideal R) {S : ShortComplex (ModuleCat.{
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
       LinearMap.zero_apply] using hc
   rw [hmap, _root_.map_sub, sub_eq_zero] at hzero; exact hzero
+
 private noncomputable def toLocalCohomologyOneOfShortExact (J : Ideal R)
     {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) [Injective S.X₂] :
     ModuleCat.of R (J.idealTransform S.X₁) ⟶ (localCohomology J 1).obj S.X₁ := by
@@ -425,6 +465,7 @@ private noncomputable def toLocalCohomologyOneOfShortExact (J : Ideal R)
             r • ⟨S.g (liftY z), mem_powerTorsion_of_lift J (hliftY z)⟩ :=
           Subtype.ext (_root_.map_smul S.g.hom r (liftY z))
         rw [hsub, _root_.map_smul, _root_.map_smul] }
+
 private lemma toLocalCohomologyOneOfShortExact_apply (J : Ideal R)
     {S : ShortComplex (ModuleCat.{u} R)} (hS : S.ShortExact) [Injective S.X₂]
     (z : J.idealTransform S.X₁) (y : S.X₂) (hy : toIdealTransform J S.X₂ y = map J S.f.hom z) :
@@ -435,6 +476,7 @@ private lemma toLocalCohomologyOneOfShortExact_apply (J : Ideal R)
   have : Module.Injective R S.X₂ := Module.injective_module_of_injective_object R S.X₂
   exact δ_symm_eq_of_lift_eq J hS
     ((surjective_toIdealTransform_of_injective J S.X₂ (map J S.f.hom z)).choose_spec) hy
+
 private lemma toLocalCohomologyOneOfShortExact_naturality (J : Ideal R)
     {S₁ S₂ : ShortComplex (ModuleCat.{u} R)} (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact)
     [Injective S₁.X₂] [Injective S₂.X₂] (f : S₁.X₁ ⟶ S₂.X₁) :
@@ -472,10 +514,12 @@ private lemma toLocalCohomologyOneOfShortExact_naturality (J : Ideal R)
   change S₂.g (g y) = h ((localCohomology.zeroObjLinearEquiv J S₁.X₃ _ : S₁.X₃))
   rw [LinearEquiv.apply_symm_apply]
   exact LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hh.symm) y
+
 private noncomputable abbrev injectiveShortComplex (M : ModuleCat.{u} R) :
     ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk (Injective.ι M) (ModuleCat.ofHom (LinearMap.range (Injective.ι M).hom).mkQ)
     (by ext m; exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨m, rfl⟩)
+
 private lemma injectiveShortComplex_shortExact (M : ModuleCat.{u} R) :
     (injectiveShortComplex M).ShortExact :=
   ModuleCat.shortComplex_shortExact _
@@ -490,6 +534,7 @@ variable (J : Ideal R)
 noncomputable def toLocalCohomologyOne (M : ModuleCat.{u} R) :
     ModuleCat.of R (J.idealTransform M) ⟶ (localCohomology J 1).obj M :=
   toLocalCohomologyOneOfShortExact J (injectiveShortComplex_shortExact M)
+
 /-- Presentation-independent characterization of `Ideal.idealTransform.toLocalCohomologyOne`:
 for any short exact sequence `0 → M →[S.f] S.X₂ →[S.g] S.X₃ → 0` with `S.X₂` injective and any
 `y : S.X₂` lifting `map J S.f.hom z` along `toIdealTransform J S.X₂`,
@@ -510,25 +555,30 @@ theorem toLocalCohomologyOne_eq_δ {S : ShortComplex (ModuleCat.{u} R)} (hS : S.
   rw [hid, Category.id_comp] at hnat
   exact (LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hnat.symm) z).trans
     (toLocalCohomologyOneOfShortExact_apply J hS z y hy)
+
 /-- **Naturality of `Ideal.idealTransform.toLocalCohomologyOne`** in `ModuleCat.{u} R`. -/
 @[reassoc] theorem toLocalCohomologyOne_naturality {M N : ModuleCat.{u} R} (f : M ⟶ N) :
     ModuleCat.ofHom (map J f.hom) ≫ toLocalCohomologyOne J N =
       toLocalCohomologyOne J M ≫ (localCohomology J 1).map f :=
   toLocalCohomologyOneOfShortExact_naturality J
     (injectiveShortComplex_shortExact M) (injectiveShortComplex_shortExact N) f
+
 /-- Pointwise naturality of `Ideal.idealTransform.toLocalCohomologyOne`. -/
 theorem toLocalCohomologyOne_map {M N : ModuleCat.{u} R} (f : M ⟶ N) (z : J.idealTransform M) :
     toLocalCohomologyOne J N (map J f.hom z) =
       ((localCohomology J 1).map f) (toLocalCohomologyOne J M z) :=
   LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp (toLocalCohomologyOne_naturality J f)) z
+
 /-- Natural transformation `J.idealTransformFunctor ⟶ localCohomology J 1`. -/
 @[expose] noncomputable def toLocalCohomologyOneNatTrans :
     J.idealTransformFunctor ⟶ localCohomology J 1 where
   app M := toLocalCohomologyOne J M
   naturality _ _ f := toLocalCohomologyOne_naturality J f
+
 /-- Component of `Ideal.idealTransform.toLocalCohomologyOneNatTrans` at `M`. -/
 @[simp] theorem toLocalCohomologyOneNatTrans_app (M : ModuleCat.{u} R) :
     (toLocalCohomologyOneNatTrans J).app M = toLocalCohomologyOne J M := rfl
+
 /-- `Ideal.idealTransform.toLocalCohomologyOne J M` is surjective for every
 `M : ModuleCat.{u} R`. -/
 theorem toLocalCohomologyOne_surjective (M : ModuleCat.{u} R) :
@@ -555,6 +605,7 @@ theorem toLocalCohomologyOne_surjective (M : ModuleCat.{u} R) :
   have hsub : (⟨S.g y, mem_powerTorsion_of_lift J hz.symm⟩ : J.powerTorsion S.X₃) =
       localCohomology.zeroObjLinearEquiv J S.X₃ u := Subtype.ext hy
   rw [hsub, LinearEquiv.symm_apply_apply]; exact hu
+
 /-- Composition `M →[τ_M] D_J(M) → H^1_J(M)` vanishes pointwise. -/
 @[simp] theorem toLocalCohomologyOne_toIdealTransform (M : ModuleCat.{u} R) (m : M) :
     toLocalCohomologyOne J M (toIdealTransform J M m) = 0 := by
@@ -570,6 +621,7 @@ theorem toLocalCohomologyOne_surjective (M : ModuleCat.{u} R) :
     simpa only [Submodule.coe_zero, ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
       LinearMap.zero_apply] using hc
   rw [h0, _root_.map_zero, _root_.map_zero]
+
 /-- The kernel of `toLocalCohomologyOne J M` equals the image of `toIdealTransform J M`. -/
 theorem ker_toLocalCohomologyOne (M : ModuleCat.{u} R) :
     LinearMap.ker (toLocalCohomologyOne J M).hom = LinearMap.range (toIdealTransform J M) := by
@@ -599,10 +651,12 @@ theorem ker_toLocalCohomologyOne (M : ModuleCat.{u} R) :
     rw [map_toIdealTransform, hm, _root_.map_sub, hy,
       (toIdealTransform_eq_zero_iff J).mpr hy₀_mem, sub_zero]
   · rw [LinearMap.mem_ker, ← hm]; exact toLocalCohomologyOne_toIdealTransform J M m
+
 /-- **Exactness at `D_J(M)`** in `0 → Γ_J(M) → M →[τ_M] D_J(M) → H^1_J(M) → 0`. -/
 theorem exact_toIdealTransform_toLocalCohomologyOne (M : ModuleCat.{u} R) :
     Function.Exact (toIdealTransform J M) (toLocalCohomologyOne J M).hom :=
   LinearMap.exact_iff.mpr (ker_toLocalCohomologyOne J M)
+
 /-- Canonical `R`-linear isomorphism `D_J(M) ⧸ range(τ_M) ≃ₗ[R] H^1_J(M)`. -/
 @[expose] noncomputable def cokerToIdealTransformEquivLocalCohomologyOne (M : ModuleCat.{u} R) :
     (J.idealTransform M ⧸ LinearMap.range (toIdealTransform J M)) ≃ₗ[R]
@@ -610,24 +664,28 @@ theorem exact_toIdealTransform_toLocalCohomologyOne (M : ModuleCat.{u} R) :
   (Submodule.quotEquivOfEq _ _ (ker_toLocalCohomologyOne J M).symm).trans
     (LinearMap.quotKerEquivOfSurjective (toLocalCohomologyOne J M).hom
       (toLocalCohomologyOne_surjective J M))
+
 /-- Equational unfolding of `cokerToIdealTransformEquivLocalCohomologyOne`. -/
 theorem cokerToIdealTransformEquivLocalCohomologyOne_def (M : ModuleCat.{u} R) :
     cokerToIdealTransformEquivLocalCohomologyOne J M =
       (Submodule.quotEquivOfEq _ _ (ker_toLocalCohomologyOne J M).symm).trans
         (LinearMap.quotKerEquivOfSurjective (toLocalCohomologyOne J M).hom
           (toLocalCohomologyOne_surjective J M)) := rfl
+
 /-- Evaluating `cokerToIdealTransformEquivLocalCohomologyOne` on a coset `mk z` yields
 `toLocalCohomologyOne J M z`. -/
 @[simp] theorem cokerToIdealTransformEquivLocalCohomologyOne_apply (M : ModuleCat.{u} R)
     (z : J.idealTransform M) :
     cokerToIdealTransformEquivLocalCohomologyOne J M (Submodule.Quotient.mk z) =
       toLocalCohomologyOne J M z := rfl
+
 /-- `map J f` sends `range (toIdealTransform J M)` into `range (toIdealTransform J N)`. -/
 theorem range_toIdealTransform_le_comap_map {M : Type v} {N : Type w}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) :
     LinearMap.range (toIdealTransform J M) ≤
       (LinearMap.range (toIdealTransform J N)).comap (map J f) := by
   rintro _ ⟨m, rfl⟩; exact ⟨f m, (map_toIdealTransform J f m).symm⟩
+
 /-- Naturality of `cokerToIdealTransformEquivLocalCohomologyOne` with respect to `f : M ⟶ N`. -/
 theorem cokerToIdealTransformEquivLocalCohomologyOne_map {M N : ModuleCat.{u} R} (f : M ⟶ N)
     (q : J.idealTransform M ⧸ LinearMap.range (toIdealTransform J M)) :
@@ -638,6 +696,7 @@ theorem cokerToIdealTransformEquivLocalCohomologyOne_map {M N : ModuleCat.{u} R}
   rw [Submodule.mapQ_apply, cokerToIdealTransformEquivLocalCohomologyOne_apply,
     cokerToIdealTransformEquivLocalCohomologyOne_apply]
   exact toLocalCohomologyOne_map J f z
+
 /-- `toIdealTransform J M : M →ₗ[R] D_J(M)` is bijective iff `Γ_J(M) = ⊥` and `H^1_J(M) = 0`. -/
 theorem toIdealTransform_bijective_iff (M : ModuleCat.{u} R) :
     Function.Bijective (toIdealTransform J M) ↔
@@ -665,6 +724,7 @@ theorem smul_pow_of_eq_toIdealTransform {x : R} (hx : x ∈ J) (n : ℕ)
   rw [← _root_.map_smul, toIdealTransform_eq_of J M n]; congr 1; ext ⟨a, ha⟩
   change x ^ n • φ ⟨a, ha⟩ = a • φ ⟨x ^ n, Ideal.pow_mem_pow hx n⟩
   rw [← _root_.map_smul, ← _root_.map_smul]; congr 1; exact Subtype.ext (mul_comm (x ^ n) a)
+
 /-- Localization away from any `x ∈ J` turns `τ_M : M →ₗ[R] D_J(M)` into a bijection
 `M_x →ₗ[R] (D_J(M))_x`. -/
 theorem localizedToIdealTransform_bijective {x : R} (hx : x ∈ J) :
@@ -692,10 +752,12 @@ theorem localizedToIdealTransform_bijective {x : R} (hx : x ∈ J) :
     refine ⟨1, ?_⟩
     simp only [one_smul, Submonoid.smul_def, Submonoid.coe_mul]
     rw [← smul_pow_of_eq_toIdealTransform J hx n φ, mul_smul, smul_comm]
+
 /-- Canonical `R`-linear equivalence `M_x ≃ₗ[R] (D_J(M))_x` for `x ∈ J`. -/
 @[expose] noncomputable def localizedEquivLocalizedIdealTransform {x : R} (hx : x ∈ J) :
     LocalizedModule (.powers x) M ≃ₗ[R] LocalizedModule (.powers x) (J.idealTransform M) :=
   LinearEquiv.ofBijective _ (localizedToIdealTransform_bijective J hx)
+
 /-- Equational characterization of `localizedEquivLocalizedIdealTransform`. -/
 theorem localizedEquivLocalizedIdealTransform_def {x : R} (hx : x ∈ J) :
     (localizedEquivLocalizedIdealTransform J (M := M) hx).toLinearMap =
@@ -703,12 +765,14 @@ theorem localizedEquivLocalizedIdealTransform_def {x : R} (hx : x ∈ J) :
         (LocalizedModule.mkLinearMap (.powers x) M)
         (LocalizedModule.mkLinearMap (.powers x) (J.idealTransform M))
         (toIdealTransform J M) := rfl
+
 /-- Evaluating `localizedEquivLocalizedIdealTransform` on a fraction `mk m s`. -/
 @[simp] theorem localizedEquivLocalizedIdealTransform_apply_mk {x : R} (hx : x ∈ J) (m : M)
     (s : Submonoid.powers x) :
     localizedEquivLocalizedIdealTransform J hx (LocalizedModule.mk m s) =
       LocalizedModule.mk (toIdealTransform J M m) s :=
   IsLocalizedModule.map_LocalizedModules (.powers x) (toIdealTransform J M) m s
+
 /-- Evaluating the inverse of `localizedEquivLocalizedIdealTransform` on `mk (of J M n φ) s`. -/
 @[simp] theorem localizedEquivLocalizedIdealTransform_symm_apply_of {x : R} (hx : x ∈ J) (n : ℕ)
     (φ : (J ^ n : Ideal R) →ₗ[R] M) (s : Submonoid.powers x) :
@@ -743,6 +807,7 @@ private noncomputable def mulEquivPowSpanSingleton {x : R} (hx : IsSMulRegular R
   refine ⟨⟨x ^ n * r, by
     rw [Ideal.span_singleton_pow]; exact Ideal.mem_span_singleton.mpr ⟨r, rfl⟩⟩, Subtype.ext ?_⟩
   change x * (x ^ n * r) = b.1; rw [← mul_assoc, ← pow_succ', ← hr]
+
 /-- For a nonzerodivisor `x : R` (`IsSMulRegular R x`), `toIdealTransform (Ideal.span {x}) M`
 realizes `(Ideal.span {x}).idealTransform M` as the localization of `M` away from `x`. -/
 theorem isLocalizedModule_away_span_singleton {x : R} (hx : IsSMulRegular R x)
@@ -781,6 +846,7 @@ theorem isLocalizedModule_away_span_singleton {x : R} (hx : IsSMulRegular R x)
   · intro m hm; rw [toIdealTransform_eq_zero_iff, Ideal.mem_powerTorsion_iff] at hm
     obtain ⟨n, hn⟩ := hm
     exact ⟨n, hn (x ^ n) (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self x) n)⟩
+
 /-- Canonical `R`-linear equivalence `(Ideal.span {x}).idealTransform M ≃ₗ[R] M_x` for any
 nonzerodivisor `x : R` (`IsSMulRegular R x`). -/
 @[expose] noncomputable def spanSingletonEquivLocalizedAway {x : R} (hx : IsSMulRegular R x)
@@ -788,6 +854,7 @@ nonzerodivisor `x : R` (`IsSMulRegular R x`). -/
     (Ideal.span {x}).idealTransform M ≃ₗ[R] LocalizedModule (.powers x) M :=
   have := isLocalizedModule_away_span_singleton hx M
   (IsLocalizedModule.iso (.powers x) (toIdealTransform (Ideal.span {x}) M)).symm
+
 /-- Equational unfolding of `spanSingletonEquivLocalizedAway`. -/
 theorem spanSingletonEquivLocalizedAway_def {x : R} (hx : IsSMulRegular R x)
     (M : Type v) [AddCommGroup M] [Module R M] :
@@ -795,6 +862,7 @@ theorem spanSingletonEquivLocalizedAway_def {x : R} (hx : IsSMulRegular R x)
       let : IsLocalizedModule (.powers x) (toIdealTransform (Ideal.span {x}) M) :=
         isLocalizedModule_away_span_singleton hx M
       (IsLocalizedModule.iso (.powers x) (toIdealTransform (Ideal.span {x}) M)).symm := rfl
+
 /-- `spanSingletonEquivLocalizedAway` sends `toIdealTransform (Ideal.span {x}) M m` to
 `LocalizedModule.mk m 1`. -/
 @[simp] theorem spanSingletonEquivLocalizedAway_toIdealTransform {x : R} (hx : IsSMulRegular R x)
@@ -812,11 +880,13 @@ private def toAddEquivOfLinearEquiv {R A B : Type*} {s : Semiring R}
     (e : @LinearEquiv R R s s (RingHom.id R) (RingHom.id R) _ _ A B a₁ a₂ m₁ m₂) :
     @AddEquiv A B a₁.toAdd a₂.toAdd :=
   ⟨⟨e.1.1.1, e.2, e.3, e.4⟩, e.1.1.2⟩
+
 /-- Concrete `ℤ`-linear equivalence `D_{(2)}(ℤ) ≃ₗ[ℤ] ℤ[1/2]`. -/
 noncomputable def spanTwoIntEquivLocalized :
     (Ideal.span {(2 : ℤ)}).idealTransform ℤ ≃ₗ[ℤ] LocalizedModule (.powers (2 : ℤ)) ℤ :=
   AddEquiv.toIntLinearEquiv <| toAddEquivOfLinearEquiv <|
     spanSingletonEquivLocalizedAway (mul_right_injective₀ (by norm_num : (2 : ℤ) ≠ 0)) ℤ
+
 /-- On `ℤ` at `(2)`, `toIdealTransform` is injective. -/
 theorem injective_toIdealTransform_span_two_int :
     Function.Injective (toIdealTransform (Ideal.span {(2 : ℤ)}) ℤ) := by
@@ -825,9 +895,11 @@ theorem injective_toIdealTransform_span_two_int :
   have hpow : (2 : ℤ) ^ n * m = 0 :=
     hn ((2 : ℤ) ^ n) (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self (2 : ℤ)) n)
   exact (mul_eq_zero.mp hpow).resolve_left (pow_ne_zero n (by norm_num : (2 : ℤ) ≠ 0))
+
 /-- Non-vacuity witness: `(Ideal.span {(2 : ℤ)}).idealTransform ℤ` is nontrivial. -/
 theorem nontrivial_span_two_int : Nontrivial ((Ideal.span {(2 : ℤ)}).idealTransform ℤ) :=
   injective_toIdealTransform_span_two_int.nontrivial
+
 /-- On `ℤ` at `(2)`, `toIdealTransform` is not surjective (reflecting `H^1_{(2)}(ℤ) ≠ 0`). -/
 theorem not_surjective_toIdealTransform_span_two_int :
     ¬ Function.Surjective (toIdealTransform (Ideal.span {(2 : ℤ)}) ℤ) := by
@@ -838,6 +910,7 @@ theorem not_surjective_toIdealTransform_span_two_int :
     ((toIdealTransform_bijective_iff (Ideal.span {(2 : ℤ)}) (ModuleCat.of ℤ ℤ)).mp hbij).2
   exact not_subsingleton_iff_nontrivial.mpr localCohomology.nontrivial_one_span_two_int
     (ModuleCat.isZero_iff_subsingleton.mp hzero)
+
 /-- Contrasting torsion witness: `(Ideal.span {(2 : ℤ)}).idealTransform (ℤ ⧸ (4))` vanishes. -/
 theorem subsingleton_span_two_quotient_four_int :
     Subsingleton ((Ideal.span {(2 : ℤ)}).idealTransform (ℤ ⧸ Ideal.span {(4 : ℤ)})) := by

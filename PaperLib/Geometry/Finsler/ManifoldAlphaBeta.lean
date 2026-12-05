@@ -45,6 +45,7 @@ variable {E₁ E₂ : Type*} [AddCommGroup E₁] [Module ℝ E₁] [AddCommGroup
   rw [isReversible_iff, isReversible_iff]
   refine ⟨fun h y ↦ ?_, fun h x ↦ by dsimp only [Function.comp_apply]; rw [map_neg, h]⟩
   simpa only [Function.comp_apply, map_neg, e.apply_symm_apply] using h (e.symm y)
+
 /-- Precomposing `F : E₂ → ℝ` with `e : E₁ ≃ₗ[ℝ] E₂` preserves `reversibility`. -/
 @[simp, grind =] theorem reversibility_comp_linearEquiv (F : E₂ → ℝ) (e : E₁ ≃ₗ[ℝ] E₂) :
     reversibility (F ∘ e) = reversibility F := by
@@ -71,33 +72,45 @@ variable (I) (B : Π x : M, TangentSpace I x) (Φ : ℝ → ℝ → ℝ) (nBar :
   (x : M) (y : TangentSpace I x)
 /-- Manifold generalized `(α, β)`-metric `F_x(y) = ‖y‖_g * Φ(‖B x‖_g², ⟪B x, y⟫_g / ‖y‖_g)`. -/
 noncomputable def manifoldGenAlphaBetaMetric : ℝ := fiberGenAlphaBetaNorm (B x) Φ y
+
 theorem manifoldGenAlphaBetaMetric_def :
     manifoldGenAlphaBetaMetric I B Φ x = fiberGenAlphaBetaNorm (B x) Φ := rfl
+
 @[grind =] theorem manifoldGenAlphaBetaMetric_apply :
     manifoldGenAlphaBetaMetric I B Φ x y = fiberGenAlphaBetaNorm (B x) Φ y := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaMetric_zero :
     manifoldGenAlphaBetaMetric I B Φ x 0 = 0 := fiberGenAlphaBetaNorm_zero (B x) Φ
+
 @[simp] theorem manifoldGenAlphaBetaMetric_const_one :
     manifoldGenAlphaBetaMetric I B (fun _ _ ↦ (1 : ℝ)) x y = ‖y‖ :=
   fiberGenAlphaBetaNorm_const_one (B x) y
+
 /-- Dual-profile bundle coefficient `ψ(‖B x‖², ⟪B x, nBar x⟫)`. -/
 noncomputable def manifoldGenAlphaBetaPsi : ℝ :=
   genAlphaBetaDualProfile Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x))
+
 theorem manifoldGenAlphaBetaPsi_def : manifoldGenAlphaBetaPsi I B Φ nBar x =
     genAlphaBetaDualProfile Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaPsi_apply : manifoldGenAlphaBetaPsi I B Φ nBar x =
     genAlphaBetaDualProfile Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 /-- Angular partial-derivative bundle coefficient `ψ_r(‖B x‖², ⟪B x, nBar x⟫)`. -/
 noncomputable def manifoldGenAlphaBetaPsiR : ℝ :=
   deriv (genAlphaBetaDualProfile Φ (‖B x‖ ^ 2)) (inner ℝ (B x) (nBar x))
+
 theorem manifoldGenAlphaBetaPsiR_def : manifoldGenAlphaBetaPsiR I B Φ nBar x =
     deriv (genAlphaBetaDualProfile Φ (‖B x‖ ^ 2)) (inner ℝ (B x) (nBar x)) := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaPsiR_apply : manifoldGenAlphaBetaPsiR I B Φ nBar x =
     deriv (genAlphaBetaDualProfile Φ (‖B x‖ ^ 2)) (inner ℝ (B x) (nBar x)) := rfl
+
 /-- Finsler unit normal field `n_F(x) = ℒ_{F_x}⁻¹(ψ(x)⁻¹ • ⟪nBar(x), ·⟫_g)`. -/
 noncomputable def manifoldGenAlphaBetaUnitNormal : TangentSpace I x :=
   fiberLegendreInv (manifoldGenAlphaBetaMetric I B Φ x)
     ((manifoldGenAlphaBetaPsi I B Φ nBar x)⁻¹ • innerSL ℝ (nBar x))
+
 theorem manifoldGenAlphaBetaUnitNormal_def : manifoldGenAlphaBetaUnitNormal I B Φ nBar x =
     fiberLegendreInv (manifoldGenAlphaBetaMetric I B Φ x)
       ((manifoldGenAlphaBetaPsi I B Φ nBar x)⁻¹ • innerSL ℝ (nBar x)) := rfl
@@ -107,6 +120,7 @@ end ExplicitMetricDefs
     (Φ : ℝ → ℝ → ℝ) (x : M) {y : TangentSpace I x} (hy : y ≠ 0) :
     manifoldGenAlphaBetaMetric I B Φ x y = ‖y‖ * Φ (‖B x‖ ^ 2) (inner ℝ (B x) y / ‖y‖) :=
   fiberGenAlphaBetaNorm_of_ne_zero (B x) Φ hy
+
 /-- Strict positivity of `manifoldGenAlphaBetaPsi` along `‖nBar x‖ = 1` when `Φ` is regular. -/
 theorem manifoldGenAlphaBetaPsi_pos {B nBar : Π x : M, TangentSpace I x} {Φ : ℝ → ℝ → ℝ} {x : M}
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) (hnBar : ‖nBar x‖ = 1) :
@@ -121,24 +135,32 @@ variable (vol : FinslerVolumeChoice) {E : Type*} [NormedAddCommGroup E] [NormedS
 /-- Hypersurface volume conversion coefficient `Λ(q(x), r(x)) = ρ_vol(q(x)) * ψ(q(x), r(x))`. -/
 noncomputable def manifoldGenAlphaBetaLambda : ℝ :=
   genAlphaBetaLambda vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x))
+
 theorem manifoldGenAlphaBetaLambda_def : manifoldGenAlphaBetaLambda vol I B Φ nBar x =
     genAlphaBetaLambda vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaLambda_apply :
     manifoldGenAlphaBetaLambda vol I B Φ nBar x =
       genAlphaBetaLambda vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 /-- Right-sided `q`-partial derivative bundle coefficient `Λ_q(q(x), r(x))` on `(M, I)`. -/
 noncomputable def manifoldGenAlphaBetaLambdaQ : ℝ :=
   genAlphaBetaLambdaQ vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x))
+
 theorem manifoldGenAlphaBetaLambdaQ_def : manifoldGenAlphaBetaLambdaQ vol I B Φ nBar x =
     genAlphaBetaLambdaQ vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaLambdaQ_apply :
     manifoldGenAlphaBetaLambdaQ vol I B Φ nBar x =
       genAlphaBetaLambdaQ vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 /-- Angular `r`-partial derivative bundle coefficient `Λ_r(q(x), r(x))` on `(M, I)`. -/
 noncomputable def manifoldGenAlphaBetaLambdaR : ℝ :=
   genAlphaBetaLambdaR vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x))
+
 theorem manifoldGenAlphaBetaLambdaR_def : manifoldGenAlphaBetaLambdaR vol I B Φ nBar x =
     genAlphaBetaLambdaR vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
+
 @[simp, grind =] theorem manifoldGenAlphaBetaLambdaR_apply :
     manifoldGenAlphaBetaLambdaR vol I B Φ nBar x =
       genAlphaBetaLambdaR vol (Module.finrank ℝ E) Φ (‖B x‖ ^ 2) (inner ℝ (B x) (nBar x)) := rfl
@@ -149,6 +171,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [Top
 private instance instFiniteDimensionalTangentSpace [FiniteDimensional ℝ E] (x : M) :
     FiniteDimensional ℝ (TangentSpace I x) :=
   (tangentSpaceCastModel I x).symm.toLinearEquiv.finiteDimensional
+
 private lemma mvfderiv_comp_hasDerivWithinAt_Ici {g : ℝ → ℝ} {g' : ℝ} {q : M → ℝ} {x : M}
     (hg : HasDerivWithinAt g g' (Set.Ici 0) (q x)) (hq : MDifferentiableAt I 𝓘(ℝ) q x)
     (hnn : ∀ y, 0 ≤ q y) : MDifferentiableAt I 𝓘(ℝ) (g ∘ q) x ∧
@@ -166,19 +189,24 @@ theorem manifoldGenAlphaBetaLambda_pos (vol : FinslerVolumeChoice) (hn : 2 ≤ M
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) (hnBar : ‖nBar x‖ = 1) :
     0 < manifoldGenAlphaBetaLambda vol I B Φ nBar x :=
   genAlphaBetaLambda_pos vol hn hΦ (inner_mem_Icc_sqrt_norm_sq hnBar)
+
 variable (I) in
 /-- **Manifold Zermelo Randers Navigation Metric** solving `‖y / F_x(y) - W_x‖_g = 1`. -/
 noncomputable def manifoldRandersNavMetric (W : Π x : M, TangentSpace I x) (x : M)
     (y : TangentSpace I x) : ℝ := manifoldGenAlphaBetaMetric I W randersNavProfile x y
+
 theorem manifoldRandersNavMetric_def (W : Π x : M, TangentSpace I x) :
     manifoldRandersNavMetric I W = manifoldGenAlphaBetaMetric I W randersNavProfile := rfl
+
 @[simp, grind =] theorem manifoldRandersNavMetric_apply (W : Π x : M, TangentSpace I x) (x : M)
     (y : TangentSpace I x) :
     manifoldRandersNavMetric I W x y = manifoldGenAlphaBetaMetric I W randersNavProfile x y := rfl
+
 /-- Dual profile `ψ_ZR(x) = 1 + ⟪B x, nBar x⟫` of `randersNavProfile` for `‖B x‖² < 1`. -/
 theorem manifoldGenAlphaBetaPsi_randersNavProfile (hB : ‖B x‖ ^ 2 < 1) (hnBar : ‖nBar x‖ = 1) :
     manifoldGenAlphaBetaPsi I B randersNavProfile nBar x = 1 + inner ℝ (B x) (nBar x) :=
   genAlphaBetaDualProfile_randersNavProfile (sq_nonneg _) hB (inner_mem_Icc_sqrt_norm_sq hnBar)
+
 /-- Constant angular derivative `ψ_{ZR,r}(x) = 1` of `randersNavProfile` for `‖B x‖² < 1`. -/
 theorem manifoldGenAlphaBetaPsiR_randersNavProfile (hB : ‖B x‖ ^ 2 < 1) (hnBar : ‖nBar x‖ = 1) :
     manifoldGenAlphaBetaPsiR I B randersNavProfile nBar x = 1 :=
@@ -215,12 +243,14 @@ theorem isFiberMinkowskiNorm_manifoldGenAlphaBetaMetric
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) :
     IsFiberMinkowskiNorm (manifoldGenAlphaBetaMetric I B Φ x) :=
   isFiberMinkowskiNorm_fiberGenAlphaBetaNorm hΦ
+
 /-- Dual-norm formula `F_x*(ξ) = ‖ξ‖_g * ψ(‖B x‖², ξ(B x) / ‖ξ‖_g)` for `ξ ≠ 0`. -/
 theorem fiberDualNorm_manifoldGenAlphaBetaMetric (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2))
     {ξ : TangentSpace I x →L[ℝ] ℝ} (hξ : ξ ≠ 0) :
     fiberDualNorm (manifoldGenAlphaBetaMetric I B Φ x) ξ =
       ‖ξ‖ * genAlphaBetaDualProfile Φ (‖B x‖ ^ 2) (ξ (B x) / ‖ξ‖) :=
   fiberDualNorm_fiberGenAlphaBetaNorm hΦ hξ
+
 /-- Factorization `ρ_vol(F_x) = ρ_vol(‖B x‖²)` of `manifoldAmbientDensity` for `finrank ℝ E ≥ 2`. -/
 theorem manifoldAmbientDensity_manifoldGenAlphaBetaMetric (vol : FinslerVolumeChoice)
     (hn : 2 ≤ Module.finrank ℝ E) (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) :
@@ -229,12 +259,14 @@ theorem manifoldAmbientDensity_manifoldGenAlphaBetaMetric (vol : FinslerVolumeCh
   have hnx : 2 ≤ Module.finrank ℝ (TangentSpace I x) := by rwa [TauCeti.finrank_tangentSpace]
   rw [manifoldAmbientDensity_apply, manifoldGenAlphaBetaMetric_def,
     densityRatio_fiberGenAlphaBetaNorm vol hnx hΦ, TauCeti.finrank_tangentSpace]
+
 /-- Strict positivity of `manifoldAmbientDensity` for `finrank ℝ E ≥ 2`. -/
 theorem manifoldAmbientDensity_manifoldGenAlphaBetaMetric_pos (vol : FinslerVolumeChoice)
     (hn : 2 ≤ Module.finrank ℝ E) (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) :
     0 < manifoldAmbientDensity vol (manifoldGenAlphaBetaMetric I B Φ) x :=
   (manifoldAmbientDensity_manifoldGenAlphaBetaMetric vol hn hΦ).symm ▸
     hΦ.genAlphaBetaDensity_pos vol hn
+
 /-- Tangential-normal decomposition `n_F(x) = ψ(x) • nBar(x) + ψ_r(x) • B^⊤(x)`. -/
 theorem manifoldGenAlphaBetaUnitNormal_eq (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2))
     (hnBar : ‖nBar x‖ = 1) : manifoldGenAlphaBetaUnitNormal I B Φ nBar x =
@@ -243,6 +275,7 @@ theorem manifoldGenAlphaBetaUnitNormal_eq (hΦ : IsRegularGenAlphaBetaProfile Φ
   simpa only [manifoldGenAlphaBetaUnitNormal_def, manifoldGenAlphaBetaMetric_def,
     manifoldGenAlphaBetaPsi_apply, manifoldGenAlphaBetaPsiR_apply, real_inner_comm (nBar x) (B x)]
     using (fiber_genAlphaBeta_conormal_normal_comparison hΦ hnBar).2.1
+
 /-- Density-weighted normal decomposition `ρ(x) • n_F(x) = Λ(x) • nBar(x) + Λ_r(x) • B^⊤(x)`. -/
 theorem manifoldAmbientDensity_smul_manifoldGenAlphaBetaUnitNormal (vol : FinslerVolumeChoice)
     (hn : 2 ≤ Module.finrank ℝ E) (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2))
@@ -254,6 +287,7 @@ theorem manifoldAmbientDensity_smul_manifoldGenAlphaBetaUnitNormal (vol : Finsle
     manifoldGenAlphaBetaUnitNormal_eq hΦ hnBar, smul_add, smul_smul, smul_smul,
     manifoldGenAlphaBetaLambda_apply, manifoldGenAlphaBetaLambdaR_apply, genAlphaBetaLambda_apply,
     genAlphaBetaLambdaR_apply, manifoldGenAlphaBetaPsi_apply, manifoldGenAlphaBetaPsiR_apply]
+
 /-- **Manifold Fiberwise Normal, Hypersurface Volume, and Flux Comparison.** -/
 theorem manifold_genAlphaBeta_normal_volume_flux_comparison (vol : FinslerVolumeChoice) {m : ℕ}
     (hm : 1 ≤ m) (hdim : Module.finrank ℝ E = m + 1)
@@ -285,16 +319,19 @@ theorem manifold_genAlphaBeta_normal_volume_flux_comparison (vol : FinslerVolume
       manifoldGenAlphaBetaLambda_apply, hdim, real_inner_comm (nBar x) (B x)]; exact hf.2.2.2.1
   · rw [hν, manifoldGenAlphaBetaLambda_apply, hdim, real_inner_comm (nBar x) (B x),
       manifoldAmbientDensity_apply, manifoldGenAlphaBetaMetric_def]; exact hf.2.2.2.2 X
+
 /-- Fiberwise strong convexity of `manifoldRandersNavMetric` for `‖W x‖² < 1`. -/
 theorem isFiberMinkowskiNorm_manifoldRandersNavMetric (hW : ‖W x‖ ^ 2 < 1) :
     IsFiberMinkowskiNorm (manifoldRandersNavMetric I W x) :=
   isFiberMinkowskiNorm_manifoldGenAlphaBetaMetric
     (isSmoothGenAlphaBetaProfile_randersNavProfile (sq_nonneg _) hW).toIsRegularGenAlphaBetaProfile
+
 /-- Exact Randers dual norm `F_x*(ξ) = ‖ξ‖_g + ξ(W x)` for `‖W x‖² < 1`. -/
 theorem fiberDualNorm_manifoldRandersNavMetric (hW : ‖W x‖ ^ 2 < 1)
     (ξ : TangentSpace I x →L[ℝ] ℝ) :
     fiberDualNorm (manifoldRandersNavMetric I W x) ξ = ‖ξ‖ + ξ (W x) :=
   fiberDualNorm_randersNavProfile hW ξ
+
 /-- Unit Busemann--Hausdorff density `ρ_BH(F_x) = 1` of `manifoldRandersNavMetric`. -/
 theorem manifoldAmbientDensity_manifoldRandersNavMetric (hn : 1 ≤ Module.finrank ℝ E)
     (hW : ‖W x‖ ^ 2 < 1) :
@@ -303,6 +340,7 @@ theorem manifoldAmbientDensity_manifoldRandersNavMetric (hn : 1 ≤ Module.finra
   rw [manifoldAmbientDensity_apply, FinslerVolumeChoice.densityRatio_busemannHausdorff,
     manifoldRandersNavMetric_def, manifoldGenAlphaBetaMetric_def]
   exact fiberBusemannHausdorffRatio_randersNavProfile hnx hW
+
 /-- Zermelo wind superposition `n_F(x) = nBar(x) + W(x)` for `randersNavProfile`. -/
 theorem manifoldGenAlphaBetaUnitNormal_randersNavProfile (hW : ‖W x‖ ^ 2 < 1)
     (hnBar : ‖nBar x‖ = 1) :
@@ -318,6 +356,7 @@ private lemma pos_and_unit_of_mvfderiv_ne_zero (hreg : mvfderiv I f x ≠ 0)
   have hg_pos : 0 < ‖mgradient I f x‖ := norm_pos_iff.mpr (mt mgradient_eq_zero_iff.mp hreg)
   exact ⟨hg_pos, by rw [hnBar, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hg_pos.le),
     inv_mul_cancel₀ hg_pos.ne']⟩
+
 /-- At noncritical `mvfderiv I f x ≠ 0`, `F_x*(df_x) = ‖grad f(x)‖_g * ψ(x)` along unit `grad f`. -/
 theorem fiberDualNorm_mvfderiv_manifoldGenAlphaBetaMetric
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) (hreg : mvfderiv I f x ≠ 0)
@@ -330,6 +369,7 @@ theorem fiberDualNorm_mvfderiv_manifoldGenAlphaBetaMetric
     rw [hnorm_eq, hnBar, real_inner_smul_right, inner_mgradient_right, div_eq_inv_mul]
   rw [fiberDualNorm_manifoldGenAlphaBetaMetric hΦ hreg, hr_eq, hnorm_eq,
     manifoldGenAlphaBetaPsi_apply]
+
 /-- At any noncritical point `mvfderiv I f x ≠ 0`, `∇_F f(x) = (‖grad f(x)‖_g * ψ(x)) • n_F(x)`. -/
 theorem manifoldFinslerGrad_manifoldGenAlphaBetaMetric
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) (hreg : mvfderiv I f x ≠ 0)
@@ -345,6 +385,7 @@ theorem manifoldFinslerGrad_manifoldGenAlphaBetaMetric
       inner_mgradient, smul_eq_mul]; field_simp [hg_pos.ne', hψ_pos.ne']
   rw [manifoldFinslerGrad_def, hcov, (isFiberMinkowskiNorm_manifoldGenAlphaBetaMetric
     hΦ).fiberLegendreInv_pos_smul (mul_pos hg_pos hψ_pos), manifoldGenAlphaBetaUnitNormal_def]
+
 /-- Agreement of `manifoldFinslerUnitNormal` and `manifoldGenAlphaBetaUnitNormal` for `df_x ≠ 0`. -/
 theorem manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric
     (hΦ : IsRegularGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) (hreg : mvfderiv I f x ≠ 0)
@@ -356,6 +397,7 @@ theorem manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric
   rw [manifoldFinslerUnitNormal_def, fiberDualNorm_mvfderiv_manifoldGenAlphaBetaMetric hΦ hreg
     hnBar, manifoldFinslerGrad_manifoldGenAlphaBetaMetric hΦ hreg hnBar, smul_smul,
     inv_mul_cancel₀ (mul_pos hg_pos hψ_pos).ne', one_smul]
+
 /-- Level-set Finsler unit normal `n_F(x) = ‖grad f(x)‖⁻¹ • grad f(x) + W(x)` for navigation. -/
 theorem manifoldFinslerUnitNormal_manifoldRandersNavMetric (hreg : mvfderiv I f x ≠ 0)
     (hW : ‖W x‖ ^ 2 < 1) : manifoldFinslerUnitNormal I (manifoldRandersNavMetric I W) f x =
@@ -376,6 +418,7 @@ private lemma mdiffAt_norm_sq_section (hB : MDiffAt (T% B) x) :
   have h : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ inner ℝ (B y) (B y)) x :=
     mdifferentiableAt_inner hB hB
   simpa only [real_inner_self_eq_norm_sq] using h
+
 private lemma mdiffAt_comp_Ici_prod_univ {G : ℝ × ℝ → ℝ}
     (hG : ContDiffWithinAt ℝ ∞ G (Set.Ici 0 ×ˢ Set.univ) (‖B x‖ ^ 2, inner ℝ (B x) (nBar x)))
     (hB : MDiffAt (T% B) x) (hnBar : MDiffAt (T% nBar) x) :
@@ -386,6 +429,7 @@ private lemma mdiffAt_comp_Ici_prod_univ {G : ℝ × ℝ → ℝ}
   have hmaps : Set.univ ⊆ (fun y ↦ (‖B y‖ ^ 2, inner ℝ (B y) (nBar y))) ⁻¹'
       (Set.Ici 0 ×ˢ Set.univ) := fun y _ ↦ ⟨sq_nonneg _, Set.mem_univ _⟩
   exact mdifferentiableWithinAt_univ.mp (hGd.mdifferentiableWithinAt.comp x hpair hmaps)
+
 /-- Differentiability of `manifoldAmbientDensity` across `{B x = 0}` for `finrank ℝ E ≥ 2`. -/
 theorem mdiffAt_manifoldAmbientDensity_manifoldGenAlphaBetaMetric [FiniteDimensional ℝ E]
     (vol : FinslerVolumeChoice) (hn : 2 ≤ Module.finrank ℝ E) (hB : MDiffAt (T% B) x)
@@ -396,18 +440,21 @@ theorem mdiffAt_manifoldAmbientDensity_manifoldGenAlphaBetaMetric [FiniteDimensi
     (hΦ.hasDerivWithinAt_genAlphaBetaDensity vol (Module.finrank ℝ E))
     (mdiffAt_norm_sq_section hB) (fun y ↦ sq_nonneg (‖B y‖))).1.congr_of_eventuallyEq
     (hreg.mono fun _ hy ↦ manifoldAmbientDensity_manifoldGenAlphaBetaMetric vol hn hy)
+
 /-- Differentiability of `manifoldGenAlphaBetaPsi` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaPsi (hB : MDiffAt (T% B) x) (hnBar : MDiffAt (T% nBar) x)
     (hunit : ‖nBar x‖ = 1) (hΦ : IsSmoothGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) :
     MDiffAt (manifoldGenAlphaBetaPsi I B Φ nBar) x :=
   mdiffAt_comp_Ici_prod_univ (hΦ.contDiffAt_uncurry_genAlphaBetaDualProfile
     (inner_mem_Icc_sqrt_norm_sq hunit)).contDiffWithinAt hB hnBar
+
 /-- Differentiability of `manifoldGenAlphaBetaPsiR` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaPsiR (hB : MDiffAt (T% B) x) (hnBar : MDiffAt (T% nBar) x)
     (hunit : ‖nBar x‖ = 1) (hΦ : IsSmoothGenAlphaBetaProfile Φ (‖B x‖ ^ 2)) :
     MDiffAt (manifoldGenAlphaBetaPsiR I B Φ nBar) x :=
   mdiffAt_comp_Ici_prod_univ (hΦ.contDiffAt_deriv_snd_genAlphaBetaDualProfile
     (inner_mem_Icc_sqrt_norm_sq hunit)).contDiffWithinAt hB hnBar
+
 /-- Differentiability of `manifoldGenAlphaBetaLambda` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice) (hB : MDiffAt (T% B) x)
     (hnBar : MDiffAt (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -415,6 +462,7 @@ theorem mdiffAt_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice) (hB : MDi
     MDiffAt (manifoldGenAlphaBetaLambda vol I B Φ nBar) x :=
   mdiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambda vol (Module.finrank ℝ E)
     hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- Differentiability of `manifoldGenAlphaBetaLambdaQ` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaLambdaQ (vol : FinslerVolumeChoice) (hB : MDiffAt (T% B) x)
     (hnBar : MDiffAt (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -422,6 +470,7 @@ theorem mdiffAt_manifoldGenAlphaBetaLambdaQ (vol : FinslerVolumeChoice) (hB : MD
     MDiffAt (manifoldGenAlphaBetaLambdaQ vol I B Φ nBar) x :=
   mdiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambdaQ vol (Module.finrank ℝ E)
     hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- Differentiability of `manifoldGenAlphaBetaLambdaR` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaLambdaR (vol : FinslerVolumeChoice) (hB : MDiffAt (T% B) x)
     (hnBar : MDiffAt (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -429,6 +478,7 @@ theorem mdiffAt_manifoldGenAlphaBetaLambdaR (vol : FinslerVolumeChoice) (hB : MD
     MDiffAt (manifoldGenAlphaBetaLambdaR vol I B Φ nBar) x :=
   mdiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambdaR vol (Module.finrank ℝ E)
     hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- **Manifold Chain Rule for `manifoldGenAlphaBetaLambda` Across `{B x = 0}`.** -/
 theorem mvfderiv_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice) (hB : MDiffAt (T% B) x)
     (hnBar : MDiffAt (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -480,6 +530,7 @@ theorem mvfderiv_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice) (hB : MD
     manifoldGenAlphaBetaLambdaQ_apply, manifoldGenAlphaBetaLambdaR_apply,
     genAlphaBetaLambdaQ_apply, genAlphaBetaLambdaR_apply]
   dsimp only [Function.comp_apply, manifoldGenAlphaBetaPsi_apply, qf, rf, n]; ring
+
 /-- Differentiability of `T% (manifoldGenAlphaBetaUnitNormal I B Φ nBar)` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldGenAlphaBetaUnitNormal [FiniteDimensional ℝ E] (hB : MDiffAt (T% B) x)
     (hnBar : MDiffAt (T% nBar) x) (hunit : ∀ᶠ y in 𝓝 x, ‖nBar y‖ = 1)
@@ -503,6 +554,7 @@ private lemma contMDiffAt_norm_sq_section (hB : ContMDiffAt I I.tangent ∞ (T% 
     ContMDiffAt.inner_bundle (IB := I) (F := E) (E := fun y : M ↦ TangentSpace I y) (b := id)
       hB hB
   simpa only [real_inner_self_eq_norm_sq] using h
+
 private lemma contMDiffAt_comp_Ici_prod_univ {G : ℝ × ℝ → ℝ}
     (hG : ContDiffWithinAt ℝ ∞ G (Set.Ici 0 ×ˢ Set.univ) (‖B x‖ ^ 2, inner ℝ (B x) (nBar x)))
     (hB : ContMDiffAt I I.tangent ∞ (T% B) x) (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x) :
@@ -513,6 +565,7 @@ private lemma contMDiffAt_comp_Ici_prod_univ {G : ℝ × ℝ → ℝ}
   have hmaps : Set.MapsTo (fun y ↦ (‖B y‖ ^ 2, inner ℝ (B y) (nBar y))) Set.univ
       (Set.Ici 0 ×ˢ Set.univ) := fun y _ ↦ ⟨sq_nonneg _, Set.mem_univ _⟩
   exact contMDiffWithinAt_univ.mp (hG.contMDiffWithinAt.comp x hpair hmaps)
+
 /-- Smoothness (`C^∞`) of `manifoldAmbientDensity` across `{B x = 0}` for `finrank ℝ E ≥ 2`. -/
 theorem contMDiffAt_manifoldAmbientDensity_manifoldGenAlphaBetaMetric [FiniteDimensional ℝ E]
     (vol : FinslerVolumeChoice) (hn : 2 ≤ Module.finrank ℝ E)
@@ -526,6 +579,7 @@ theorem contMDiffAt_manifoldAmbientDensity_manifoldGenAlphaBetaMetric [FiniteDim
       (Module.finrank ℝ E)).contMDiffWithinAt.comp x hq (fun y _ ↦ sq_nonneg (‖B y‖)))
   exact hcomp.congr_of_eventuallyEq
     (hreg.mono fun _ hy ↦ manifoldAmbientDensity_manifoldGenAlphaBetaMetric vol hn hy)
+
 /-- Smoothness (`C^∞`) of `manifoldGenAlphaBetaPsi` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaPsi (hB : ContMDiffAt I I.tangent ∞ (T% B) x)
     (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -533,6 +587,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaPsi (hB : ContMDiffAt I I.tangent ∞ (T
     ContMDiffAt I 𝓘(ℝ) ∞ (manifoldGenAlphaBetaPsi I B Φ nBar) x :=
   contMDiffAt_comp_Ici_prod_univ (hΦ.contDiffAt_uncurry_genAlphaBetaDualProfile
     (inner_mem_Icc_sqrt_norm_sq hunit)).contDiffWithinAt hB hnBar
+
 /-- Smoothness (`C^∞`) of `manifoldGenAlphaBetaPsiR` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaPsiR (hB : ContMDiffAt I I.tangent ∞ (T% B) x)
     (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x) (hunit : ‖nBar x‖ = 1)
@@ -540,6 +595,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaPsiR (hB : ContMDiffAt I I.tangent ∞ (
     ContMDiffAt I 𝓘(ℝ) ∞ (manifoldGenAlphaBetaPsiR I B Φ nBar) x :=
   contMDiffAt_comp_Ici_prod_univ (hΦ.contDiffAt_deriv_snd_genAlphaBetaDualProfile
     (inner_mem_Icc_sqrt_norm_sq hunit)).contDiffWithinAt hB hnBar
+
 /-- Smoothness (`C^∞`) of `manifoldGenAlphaBetaLambda` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice)
     (hB : ContMDiffAt I I.tangent ∞ (T% B) x) (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x)
@@ -547,6 +603,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaLambda (vol : FinslerVolumeChoice)
     ContMDiffAt I 𝓘(ℝ) ∞ (manifoldGenAlphaBetaLambda vol I B Φ nBar) x :=
   contMDiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambda vol
     (Module.finrank ℝ E) hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- Smoothness (`C^∞`) of `manifoldGenAlphaBetaLambdaQ` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaLambdaQ (vol : FinslerVolumeChoice)
     (hB : ContMDiffAt I I.tangent ∞ (T% B) x) (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x)
@@ -554,6 +611,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaLambdaQ (vol : FinslerVolumeChoice)
     ContMDiffAt I 𝓘(ℝ) ∞ (manifoldGenAlphaBetaLambdaQ vol I B Φ nBar) x :=
   contMDiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambdaQ vol
     (Module.finrank ℝ E) hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- Smoothness (`C^∞`) of `manifoldGenAlphaBetaLambdaR` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaLambdaR (vol : FinslerVolumeChoice)
     (hB : ContMDiffAt I I.tangent ∞ (T% B) x) (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x)
@@ -561,6 +619,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaLambdaR (vol : FinslerVolumeChoice)
     ContMDiffAt I 𝓘(ℝ) ∞ (manifoldGenAlphaBetaLambdaR vol I B Φ nBar) x :=
   contMDiffAt_comp_Ici_prod_univ (contDiffWithinAt_uncurry_genAlphaBetaLambdaR vol
     (Module.finrank ℝ E) hΦ (inner_mem_Icc_sqrt_norm_sq hunit)) hB hnBar
+
 /-- Smoothness (`C^∞`) of `T% (manifoldGenAlphaBetaUnitNormal I B Φ nBar)` across `{B x = 0}`. -/
 theorem contMDiffAt_manifoldGenAlphaBetaUnitNormal [FiniteDimensional ℝ E]
     (hB : ContMDiffAt I I.tangent ∞ (T% B) x) (hnBar : ContMDiffAt I I.tangent ∞ (T% nBar) x)
@@ -576,6 +635,7 @@ theorem contMDiffAt_manifoldGenAlphaBetaUnitNormal [FiniteDimensional ℝ E]
     (hψr.smul_section (hB.sub_section (hin.smul_section hnBar)))).congr_of_eventuallyEq ?_
   filter_upwards [hreg, hunit] with y hy_reg hy_unit
   exact congrArg (TotalSpace.mk' E y) (manifoldGenAlphaBetaUnitNormal_eq hy_reg hy_unit)
+
 /-- Smoothness (`C^∞`) of `manifoldFinslerUnitNormal` across `{B x = 0}` where `df_x ≠ 0`. -/
 theorem contMDiffAt_manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric [FiniteDimensional ℝ E]
     (hf : ContMDiffAt I 𝓘(ℝ) ∞ f x) (hf_reg : mvfderiv I f x ≠ 0)
@@ -590,6 +650,7 @@ theorem contMDiffAt_manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric [Finite
                                     exact congrArg (TotalSpace.mk' E y)
                                       (manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric hy_reg
                                         (mt mgradient_eq_zero_iff.mpr hy_g) rfl))
+
 /-- Smoothness (`C^∞`) of `manifoldFinslerGrad` across `{B x = 0}` where `mvfderiv I f x ≠ 0`. -/
 theorem contMDiffAt_manifoldFinslerGrad_manifoldGenAlphaBetaMetric [FiniteDimensional ℝ E]
     (hf : ContMDiffAt I 𝓘(ℝ) ∞ f x) (hf_reg : mvfderiv I f x ≠ 0)
@@ -625,6 +686,7 @@ theorem mdiffAt_manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric
   filter_upwards [hreg, hg_ev] with y hy_reg hy_g
   exact congrArg (TotalSpace.mk' E y) (manifoldFinslerUnitNormal_manifoldGenAlphaBetaMetric
     hy_reg (mt mgradient_eq_zero_iff.mpr hy_g) rfl)
+
 /-- Differentiability (`MDiffAt`) of `T% (manifoldFinslerGrad ...)` across `{B x = 0}`. -/
 theorem mdiffAt_manifoldFinslerGrad_manifoldGenAlphaBetaMetric
     (hf : ContMDiffAt I 𝓘(ℝ) 2 f x) (hf_reg : mvfderiv I f x ≠ 0) (hB : MDiffAt (T% B) x)
@@ -642,6 +704,7 @@ theorem mdiffAt_manifoldFinslerGrad_manifoldGenAlphaBetaMetric
   filter_upwards [hreg, hg_ev] with y hy_reg hy_g
   exact congrArg (TotalSpace.mk' E y) (manifoldFinslerGrad_manifoldGenAlphaBetaMetric
     hy_reg (mt mgradient_eq_zero_iff.mpr hy_g) rfl)
+
 /-- **Unconditional General Manifold Mean-Curvature Comparison** across `{B x = 0}`. -/
 theorem manifold_genAlphaBeta_general_meanCurvature_comparison (vol : FinslerVolumeChoice)
     (hn : 2 ≤ Module.finrank ℝ E) (hB : MDiffAt (T% B) x) (hnBar : MDiffAt (T% nBar) x)
@@ -663,6 +726,7 @@ theorem manifold_genAlphaBeta_general_meanCurvature_comparison (vol : FinslerVol
     (by filter_upwards [hreg, hunit] with y hy_reg hy_unit
         exact manifoldAmbientDensity_smul_manifoldGenAlphaBetaUnitNormal vol hn hy_reg hy_unit)
     (mvfderiv_manifoldGenAlphaBetaLambda vol hB hnBar hunit.self_of_nhds hΦ (nBar x))
+
 /-- **Unconditional Geodesic-Normal Reduced Mean-Curvature Comparison** when `∇_{nBar} nBar = 0`. -/
 theorem manifold_genAlphaBeta_reduced_meanCurvature_comparison (vol : FinslerVolumeChoice)
     (hn : 2 ≤ Module.finrank ℝ E) (hB : MDiffAt (T% B) x) (hnBar : MDiffAt (T% nBar) x)
@@ -706,6 +770,7 @@ theorem manifold_genAlphaBeta_reduced_meanCurvature_comparison (vol : FinslerVol
     rw [manifoldGenAlphaBetaLambdaR_apply, genAlphaBetaLambdaR_apply,
       manifoldAmbientDensity_manifoldGenAlphaBetaMetric vol hn hy_reg,
       manifoldGenAlphaBetaPsiR_apply]
+
 private lemma mdiffAt_grad_on_open_of_transnormal {U : Set M} {aF : ℝ → ℝ} (hU : IsOpen U)
     (hf : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 f x) (hB : ∀ x ∈ U, MDiffAt (T% B) x)
     (hΦ : ∀ x ∈ U, IsSmoothGenAlphaBetaProfile Φ (‖B x‖ ^ 2))
@@ -722,6 +787,7 @@ private lemma mdiffAt_grad_on_open_of_transnormal {U : Set M} {aF : ℝ → ℝ}
   exact mdiffAt_manifoldFinslerGrad_manifoldGenAlphaBetaMetric (hf x hx)
     ((fiberDualNorm_mvfderiv_pos_iff (hF x hx) f).mp (hd_eq.symm ▸ ha_pos)) (hB x hx) (hΦ x hx)
     (Filter.eventually_of_mem (hU.mem_nhds hx) fun y hy ↦ (hΦ y hy).toIsRegularGenAlphaBetaProfile)
+
 /-- **Manifold Generalized `(α, β)` Transnormal--CMC Characterization** across `{B x = 0}`. -/
 theorem manifold_genAlphaBeta_transnormal_cmc_characterization (ρ : M → ℝ) {U : Set M} {aF : ℝ → ℝ}
     (hU : IsOpen U) (hf : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 f x) (hB : ∀ x ∈ U, MDiffAt (T% B) x)
@@ -755,6 +821,7 @@ theorem manifold_genAlphaBeta_transnormal_cmc_characterization (ρ : M → ℝ) 
       (Filter.eventually_of_mem (hU.mem_nhds hx) fun y hy ↦
         manifoldFinslerGrad_comp (hF y hy) (hχ_nn y hy) (hχ1 y hy) (hf_md y hy))
       (by rw [mvfderiv_apply_manifoldFinslerGrad (hF x hx), (htrans' x hx).2])⟩
+
 /-- **Manifold Generalized `(α, β)` Isoparametric Reparametrization Invariance.** -/
 theorem manifold_genAlphaBeta_isFinslerIsoparametricOn_reparametrization (ρ : M → ℝ)
     {U : Set M} {aF bF χ : ℝ → ℝ} (hU : IsOpen U) (hf : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ) 2 f x)
@@ -773,6 +840,7 @@ theorem manifold_genAlphaBeta_isFinslerIsoparametricOn_reparametrization (ρ : M
     ((isFinslerIsoparametricOn_iff _ _ _ U f aF bF).mp hiso).1
   manifold_isFinslerIsoparametricOn_reparametrization ρ hU hF hiso hf_md hgrad hχ1 hχ2 hχ_pos
     hχ_inj
+
 /-- **Zermelo Randers Navigation Mean-Curvature Formula (`H_F = H_g - div W`).** -/
 theorem weightedMeanCurvature_manifoldRandersNavMetric (hn : 1 ≤ Module.finrank ℝ E)
     (hnBar : MDiffAt (T% nBar) x) (hW : MDiffAt (T% W) x)
@@ -841,6 +909,7 @@ private lemma radial_unitNormal_euclideanTwo :
   exact ⟨hx₀_norm, hnBar_md, hunit_x₀, by
     rw [(riemannianMeanCurvature_and_geodesicNormal_radial_euclideanTwo hx₀_ne).1, hx₀_norm,
       inv_one]⟩
+
 /-- **Witness 1 (Non-Randers Generalized `(α, β)`-Metric Across `{B x = 0}` on `ℝ²`).** -/
 theorem manifold_genAlphaBeta_one_add_sq_euclideanTwo_witness :
     let Φ : ℝ → ℝ → ℝ := fun _ s ↦ 1 + s ^ 2
@@ -888,6 +957,7 @@ theorem manifold_genAlphaBeta_one_add_sq_euclideanTwo_witness :
       ((hB_sm x₀).mdifferentiableAt (by simp)) hnBar_md hunit_x₀ (hreg_ball x₀ hx₀_ball)
       (Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds hx₀_ball) fun y hy ↦
         (hreg_ball y hy).toIsRegularGenAlphaBetaProfile)⟩
+
 /-- **Witness 2 (Zermelo Randers Navigation in Homothetic Radial Wind on `ℝ²`).** -/
 theorem manifold_randersNav_homothetic_euclideanTwo_witness :
     let W : ℝ → Π x : E2, TangentSpace I2 x := fun k₀ x ↦

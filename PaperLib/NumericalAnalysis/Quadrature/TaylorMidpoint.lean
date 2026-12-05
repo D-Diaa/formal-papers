@@ -68,10 +68,13 @@ open PaperLib.Approximation
 $a + (j + 1/2)(b - a)/L$. -/
 def midpointNode (a b : ℝ) (L j : ℕ) : ℝ :=
   a + ((j : ℝ) + 1 / 2) * ((b - a) / L)
+
 theorem midpointNode_def (a b : ℝ) (L j : ℕ) :
     midpointNode a b L j = a + ((j : ℝ) + 1 / 2) * ((b - a) / L) := rfl
+
 @[simp] theorem midpointNode_self (a : ℝ) (L j : ℕ) :
     midpointNode a a L j = a := by simp [midpointNode_def]
+
 @[simp] theorem midpointNode_zero_steps (a b : ℝ) (j : ℕ) :
     midpointNode a b 0 j = a := by simp [midpointNode_def]
 
@@ -174,26 +177,34 @@ theorem taylorMidpoint_eq_evenTaylorMidpoint (f : ℝ → ℝ) (a b : ℝ) (L M 
 
 @[simp] theorem evenTaylorMidpoint_zero_order (f : ℝ → ℝ) (a b : ℝ) (L : ℕ) :
     evenTaylorMidpoint f a b L 0 = compositeMidpointSum f a b L := by simp [evenTaylorMidpoint_def]
+
 @[simp] theorem taylorMidpoint_zero_order (f : ℝ → ℝ) (a b : ℝ) (L : ℕ) :
     taylorMidpoint f a b L 0 = compositeMidpointSum f a b L := by
   simp [taylorMidpoint_eq_evenTaylorMidpoint]
+
 @[simp] theorem taylorMidpoint_one_order (f : ℝ → ℝ) (a b : ℝ) (L : ℕ) :
     taylorMidpoint f a b L 1 = compositeMidpointSum f a b L := by
   simp [taylorMidpoint_eq_evenTaylorMidpoint]
+
 @[simp] theorem evenTaylorMidpoint_zero_steps (f : ℝ → ℝ) (a b : ℝ) (K : ℕ) :
     evenTaylorMidpoint f a b 0 K = 0 := by simp [evenTaylorMidpoint_def]
+
 @[simp] theorem taylorMidpoint_zero_steps (f : ℝ → ℝ) (a b : ℝ) (M : ℕ) :
     taylorMidpoint f a b 0 M = 0 := by simp [taylorMidpoint_eq_evenTaylorMidpoint]
+
 @[simp] theorem evenTaylorMidpoint_self (f : ℝ → ℝ) (a : ℝ) (L K : ℕ) :
     evenTaylorMidpoint f a a L K = 0 := by simp [evenTaylorMidpoint_def]
+
 @[simp] theorem taylorMidpoint_self (f : ℝ → ℝ) (a : ℝ) (L M : ℕ) :
     taylorMidpoint f a a L M = 0 := by simp [taylorMidpoint_eq_evenTaylorMidpoint]
+
 @[simp] theorem evenTaylorMidpoint_zero (a b : ℝ) (L K : ℕ) :
     evenTaylorMidpoint (fun _ ↦ 0) a b L K = 0 := by
   rw [evenTaylorMidpoint_def]
   exact Finset.sum_eq_zero fun k _ ↦ by
     rw [show iteratedDeriv (2 * k) (fun _ : ℝ ↦ (0 : ℝ)) = fun _ ↦ 0 from
       funext fun _ ↦ iteratedDeriv_const_zero, compositeMidpointSum_zero, mul_zero]
+
 @[simp] theorem taylorMidpoint_zero (a b : ℝ) (L M : ℕ) :
     taylorMidpoint (fun _ ↦ 0) a b L M = 0 := by simp [taylorMidpoint_eq_evenTaylorMidpoint]
 
@@ -213,6 +224,7 @@ theorem taylorMidpoint_smul (c : ℝ) (f : ℝ → ℝ) (a b : ℝ) (L M : ℕ) 
 @[simp] theorem evenTaylorMidpoint_neg (f : ℝ → ℝ) (a b : ℝ) (L K : ℕ) :
     evenTaylorMidpoint (fun x ↦ -f x) a b L K = -evenTaylorMidpoint f a b L K := by
   simpa using evenTaylorMidpoint_smul (-1) f a b L K
+
 @[simp] theorem taylorMidpoint_neg (f : ℝ → ℝ) (a b : ℝ) (L M : ℕ) :
     taylorMidpoint (fun x ↦ -f x) a b L M = -taylorMidpoint f a b L M := by
   simp only [taylorMidpoint_eq_evenTaylorMidpoint, evenTaylorMidpoint_neg]
@@ -369,9 +381,11 @@ theorem taylorMidpoint_eq_sum_integral_approxTaylorPoly (f : ℝ → ℝ) (a b :
 private lemma panel_left_eq (a b : ℝ) (L j : ℕ) :
     midpointNode a b L j - (b - a) / (2 * L) = a + (j : ℝ) * ((b - a) / L) := by
   rw [midpointNode_def]; ring
+
 private lemma panel_right_eq (a b : ℝ) (L j : ℕ) :
     midpointNode a b L j + (b - a) / (2 * L) = a + ((j + 1 : ℕ) : ℝ) * ((b - a) / L) := by
   rw [midpointNode_def]; push_cast; ring
+
 private lemma panel_bounds {a b : ℝ} {L j : ℕ} (hab : a ≤ b) (hj : j < L) :
     a ≤ midpointNode a b L j - (b - a) / (2 * L) ∧
       midpointNode a b L j - (b - a) / (2 * L) ≤ midpointNode a b L j + (b - a) / (2 * L) ∧
@@ -383,10 +397,12 @@ private lemma panel_bounds {a b : ℝ} {L j : ℕ} (hab : a ≤ b) (hj : j < L) 
   refine ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) j], by push_cast; nlinarith, ?_⟩
   have hle : a + ((j + 1 : ℕ) : ℝ) * ((b - a) / L) ≤ a + (L : ℝ) * ((b - a) / L) := by nlinarith
   rw [mul_div_cancel₀ _ hL0] at hle; linarith
+
 private lemma panel_Icc_subset {a b : ℝ} {L j : ℕ} (hab : a ≤ b) (hj : j < L) :
     Icc (midpointNode a b L j - (b - a) / (2 * L))
       (midpointNode a b L j + (b - a) / (2 * L)) ⊆ Icc a b :=
   let ⟨h1, _, h3⟩ := panel_bounds hab hj; Icc_subset_Icc h1 h3
+
 private lemma panel_Ioo_subset {a b : ℝ} {L j : ℕ} (hab : a ≤ b) (hj : j < L) :
     Ioo (midpointNode a b L j - (b - a) / (2 * L))
       (midpointNode a b L j + (b - a) / (2 * L)) ⊆ Ioo a b :=

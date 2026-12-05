@@ -155,21 +155,29 @@ namespace bunchOfFLeChain
 variable {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L]
 
 lemma skeleton_eq : (bunchOfFLeChain L).Skeleton = FLeAlgebra.Skeleton L := rfl
+
 lemma group_eq (u : FLeAlgebra.Skeleton L) :
     (bunchOfFLeChain L).Group u = FLeAlgebra.LayerGroup L u := rfl
+
 lemma transition_eq (u v : FLeAlgebra.Skeleton L) (huv : u ≤ v) :
     (bunchOfFLeChain L).transition u v huv = FLeAlgebra.layerTransition u v huv := rfl
+
 @[simp] lemma transition_apply (u v : FLeAlgebra.Skeleton L) (huv : u ≤ v)
     (x : FLeAlgebra.LayerGroup L u) :
     (bunchOfFLeChain L).transition u v huv x = FLeAlgebra.layerTransition u v huv x := rfl
+
 @[simp] lemma isKappaO_iff (u : FLeAlgebra.Skeleton L) :
     (bunchOfFLeChain L).isKappaO u ↔ FLeAlgebra.isKappaO u := Iff.rfl
+
 @[simp] lemma isKappaJ_iff (u : FLeAlgebra.Skeleton L) :
     (bunchOfFLeChain L).isKappaJ u ↔ FLeAlgebra.isKappaJ u := Iff.rfl
+
 @[simp] lemma isKappaI_iff (u : FLeAlgebra.Skeleton L) :
     (bunchOfFLeChain L).isKappaI u ↔ FLeAlgebra.isKappaI u := Iff.rfl
+
 lemma subgroup_eq (u : FLeAlgebra.Skeleton L) (hu : FLeAlgebra.isKappaI u) :
     (bunchOfFLeChain L).subgroup u hu = FLeAlgebra.layerSubgroup u hu := rfl
+
 @[simp] lemma mem_subgroup (u : FLeAlgebra.Skeleton L) (hu : FLeAlgebra.isKappaI u)
     (x : FLeAlgebra.LayerGroup L u) :
     x ∈ (bunchOfFLeChain L).subgroup u hu ↔ FLeAlgebra.inLayerH u x.1 := Iff.rfl
@@ -207,8 +215,11 @@ instance instFunLike : FunLike (FLeHom L₁ L₂) L₁ L₂ where
   DFunLike.ext f g h
 
 @[simp] lemma map_mul (f : FLeHom L₁ L₂) (a b : L₁) : f (a * b) = f a * f b := f.map_mul' a b
+
 @[simp] lemma map_himp (f : FLeHom L₁ L₂) (a b : L₁) : f (a ⇨ b) = f a ⇨ f b := f.map_himp' a b
+
 @[simp] lemma map_one (f : FLeHom L₁ L₂) : f 1 = 1 := f.map_one'
+
 @[simp] lemma map_falsum (f : FLeHom L₁ L₂) :
     f FLeAlgebra.falsum = FLeAlgebra.falsum := f.map_falsum'
 
@@ -226,6 +237,7 @@ instance instFunLike : FunLike (FLeHom L₁ L₂) L₁ L₂ where
   map_falsum' := by rw [f.map_falsum, g.map_falsum]
 
 @[simp] lemma id_apply (L : Type*) [FLeAlgebra L] (x : L) : FLeHom.id L x = x := rfl
+
 @[simp] lemma comp_apply (g : FLeHom L₂ L₃) (f : FLeHom L₁ L₂) (x : L₁) :
     g.comp f x = g (f x) := rfl
 
@@ -333,28 +345,42 @@ instance instEquivLike : EquivLike (FLeIso L₁ L₂) L₁ L₂ where
   map_mul' := f.map_mul; map_himp' := f.map_himp; map_one' := f.map_one; map_falsum' := f.map_falsum
 
 @[simp] lemma refl_apply (L : Type*) [FLeAlgebra L] (x : L) : FLeIso.refl L x = x := rfl
+
 @[simp] lemma toFLeHom_apply (f : FLeIso L₁ L₂) (x : L₁) : f.toFLeHom x = f x := rfl
+
 @[simp] lemma apply_symm_apply (f : FLeIso L₁ L₂) (y : L₂) : f (f.symm y) = y :=
   f.toEquiv.apply_symm_apply y
+
 @[simp] lemma symm_apply_apply (f : FLeIso L₁ L₂) (x : L₁) : f.symm (f x) = x :=
   f.toEquiv.symm_apply_apply x
+
 @[simp] lemma trans_apply (f : FLeIso L₁ L₂) (g : FLeIso L₂ L₃) (x : L₁) :
     (f.trans g) x = g (f x) := rfl
+
 @[simp] lemma ofBijective_apply [Std.Total (α := L₁) (· ≤ ·)]
     (f : FLeHom L₁ L₂) (hf : Function.Bijective f) (x : L₁) :
     ofBijective f hf x = f x := rfl
+
 @[simp] lemma map_le_map_iff (f : FLeIso L₁ L₂) {a b : L₁} : f a ≤ f b ↔ a ≤ b := f.map_le_map_iff'
+
 @[simp] lemma map_lt_map_iff (f : FLeIso L₁ L₂) {a b : L₁} : f a < f b ↔ a < b :=
   lt_iff_lt_of_le_iff_le' f.map_le_map_iff f.map_le_map_iff
+
 @[simp] lemma map_mul (f : FLeIso L₁ L₂) (a b : L₁) : f (a * b) = f a * f b := f.map_mul' a b
+
 @[simp] lemma map_himp (f : FLeIso L₁ L₂) (a b : L₁) : f (a ⇨ b) = f a ⇨ f b := f.map_himp' a b
+
 @[simp] lemma map_one (f : FLeIso L₁ L₂) : f 1 = 1 := f.map_one'
+
 @[simp] lemma map_falsum (f : FLeIso L₁ L₂) :
     f FLeAlgebra.falsum = FLeAlgebra.falsum := f.map_falsum'
+
 @[simp] lemma map_rneg (f : FLeIso L₁ L₂) (a : L₁) :
     f (FLeAlgebra.rneg a) = FLeAlgebra.rneg (f a) := f.toFLeHom.map_rneg a
+
 @[simp] lemma map_inf [Std.Total (α := L₁) (· ≤ ·)] (f : FLeIso L₁ L₂) (a b : L₁) :
     f (a ⊓ b) = f a ⊓ f b := f.toFLeHom.map_inf a b
+
 @[simp] lemma map_sup [Std.Total (α := L₁) (· ≤ ·)] (f : FLeIso L₁ L₂) (a b : L₁) :
     f (a ⊔ b) = f a ⊔ f b := f.toFLeHom.map_sup a b
 end
@@ -490,10 +516,13 @@ lemma comm_transition_symm_aux (φ : LayerGroupBunchIso G₁ G₂)
 
 @[simp] lemma refl_skeletonIso (G : LayerGroupBunch.{u, v}) :
     (refl G).skeletonIso = OrderIso.refl G.Skeleton := rfl
+
 @[simp] lemma refl_groupIso (G : LayerGroupBunch.{u, v}) (u : G.Skeleton) :
     (refl G).groupIso u = OrderMonoidIso.refl (G.Group u) := rfl
+
 @[simp] lemma trans_skeletonIso (φ : LayerGroupBunchIso G₁ G₂) (ψ : LayerGroupBunchIso G₂ G₃) :
     (φ.trans ψ).skeletonIso = φ.skeletonIso.trans ψ.skeletonIso := rfl
+
 @[simp] lemma trans_groupIso (φ : LayerGroupBunchIso G₁ G₂) (ψ : LayerGroupBunchIso G₂ G₃)
     (u : G₁.Skeleton) :
     (φ.trans ψ).groupIso u = (φ.groupIso u).trans (ψ.groupIso (φ.skeletonIso u)) := rfl
@@ -995,10 +1024,12 @@ groups. -/
     (u : (bunchOfFLeChain (ReconstructedChain G)).Skeleton) :
     (bunchOfReconstructedIso G).skeletonIso u = (bunchSkeletonOf u : ReconstructedChain G).1 :=
   (Eq.refl _).trans rfl
+
 @[simp] lemma bunchOfReconstructedIso_skeletonIso_symm_val (G : LayerGroupBunch.{u, v})
     (s : G.Skeleton) :
     (bunchSkeletonOf ((bunchOfReconstructedIso G).skeletonIso.symm s) : ReconstructedChain G) =
       ⟨s, .grp 1⟩ := rfl
+
 @[simp] lemma bunchOfReconstructedIso_groupIso_apply (G : LayerGroupBunch.{u, v})
     (u : (bunchOfFLeChain (ReconstructedChain G)).Skeleton)
     (g : G.Group (bunchSkeletonOf u : ReconstructedChain G).1)
@@ -1007,6 +1038,7 @@ groups. -/
     (bunchOfReconstructedIso G).groupIso u
       ⟨⟨(bunchSkeletonOf u : ReconstructedChain G).1, .grp g⟩, hg⟩ = g :=
   reconstructedGroupIso_grp G (bunchSkeletonOf u) g hg
+
 @[simp] lemma bunchOfReconstructedIso_groupIso_symm_apply (G : LayerGroupBunch.{u, v})
     (u : (bunchOfFLeChain (ReconstructedChain G)).Skeleton)
     (g : G.Group (bunchSkeletonOf u : ReconstructedChain G).1) :
@@ -1028,6 +1060,7 @@ section ReconstructedOfBunch
 @[simp] lemma fiberToFLe_grp {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : (bunchOfFLeChain L).Skeleton) (x : (bunchOfFLeChain L).Group u) :
     fiberToFLe u (.grp x) = (bunchLayerGroupOf x : L) := rfl
+
 @[simp] lemma fiberToFLe_dot {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : (bunchOfFLeChain L).Skeleton) (hu : (bunchOfFLeChain L).isKappaI u)
     (a : (bunchOfFLeChain L).subgroup u hu) :
@@ -1044,6 +1077,7 @@ section ReconstructedOfBunch
     reconstructedToFLe L ⟨u, z⟩ = fiberToFLe u z := rfl
 
 private abbrev skelOf {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L] := @bunchSkeletonOf L _ _
+
 private abbrev grpOf {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L] := @bunchLayerGroupOf L _ _
 
 private lemma fiberToFLe_himp_self {L : Type u} [FLeAlgebra L] [IsOddOrEvenFLeChain L]
@@ -1359,21 +1393,26 @@ for any odd or even involutive $\mathbf{FL}_e$-chain `L`. -/
 @[simp] lemma reconstructedOfBunchIso_apply_grp (L : Type u) [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : FLeAlgebra.Skeleton L) (x : FLeAlgebra.LayerGroup L u) :
     reconstructedOfBunchIso L ⟨u, .grp x⟩ = (x : L) := rfl
+
 @[simp] lemma reconstructedOfBunchIso_apply_dot (L : Type u) [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : FLeAlgebra.Skeleton L) (hu : FLeAlgebra.isKappaI u) (a : FLeAlgebra.layerSubgroup u hu) :
     reconstructedOfBunchIso L ⟨u, .dot hu a⟩ = (a.1 : L) * FLeAlgebra.rneg (u : L) := rfl
+
 @[simp] lemma reconstructedOfBunchIso_symm_grp (L : Type u) [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : FLeAlgebra.Skeleton L) (x : FLeAlgebra.LayerGroup L u) :
     (reconstructedOfBunchIso L).symm (x : L) = ⟨u, .grp x⟩ := by
   rw [← reconstructedOfBunchIso_apply_grp L u x, (reconstructedOfBunchIso L).symm_apply_apply]
+
 @[simp] lemma reconstructedOfBunchIso_symm_skeleton (L : Type u) [FLeAlgebra L]
     [IsOddOrEvenFLeChain L] (u : FLeAlgebra.Skeleton L) :
     (reconstructedOfBunchIso L).symm (u : L) = ⟨u, .grp (1 : FLeAlgebra.LayerGroup L u)⟩ :=
   reconstructedOfBunchIso_symm_grp L u 1
+
 @[simp] lemma reconstructed_grp_mul_rneg_one {G : LayerGroupBunch.{u, v}} {s : G.Skeleton}
     (hs : G.isKappaI s) (a : G.subgroup s hs) :
     (⟨s, .grp a.1⟩ : ReconstructedChain G) * ReconstructedChain.rneg ⟨s, .grp 1⟩ =
       ⟨s, .dot hs a⟩ := reconstructed_grp_mul_rneg_one_of_mem hs a.2
+
 lemma reconstructedOfBunchIso_symm_dot (L : Type u) [FLeAlgebra L] [IsOddOrEvenFLeChain L]
     (u : FLeAlgebra.Skeleton L) (hu : FLeAlgebra.isKappaI u) (a : FLeAlgebra.layerSubgroup u hu) :
     (reconstructedOfBunchIso L).symm ((a.1 : L) * FLeAlgebra.rneg (u : L)) = ⟨u, .dot hu a⟩ := by
@@ -1441,11 +1480,14 @@ inductive Fiber (G : StoredLayerGroupBunch.{u, v}) (u : G.Skeleton) : Type v
 
 @[simp] lemma equivReconstructed_grp (G : StoredLayerGroupBunch.{u, v})
     (u : G.Skeleton) (x : G.Group u) : G.equivReconstructed ⟨u, .grp x⟩ = ⟨u, .grp x⟩ := rfl
+
 @[simp] lemma equivReconstructed_dot (G : StoredLayerGroupBunch.{u, v})
     (u : G.Skeleton) (hu : G.isKappaI u) (d : G.dottedCopy u hu) :
     G.equivReconstructed ⟨u, .dot hu d⟩ = ⟨u, .dot hu ((G.dottedEquiv u hu).symm d)⟩ := rfl
+
 @[simp] lemma equivReconstructed_symm_grp (G : StoredLayerGroupBunch.{u, v})
     (u : G.Skeleton) (x : G.Group u) : G.equivReconstructed.symm ⟨u, .grp x⟩ = ⟨u, .grp x⟩ := rfl
+
 @[simp] lemma equivReconstructed_symm_dot (G : StoredLayerGroupBunch.{u, v})
     (u : G.Skeleton) (hu : G.isKappaI u) (a : G.subgroup u hu) :
     G.equivReconstructed.symm ⟨u, .dot hu a⟩ = ⟨u, .dot hu (G.dottedEquiv u hu a)⟩ := rfl

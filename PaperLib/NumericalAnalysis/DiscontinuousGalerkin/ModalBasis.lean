@@ -67,8 +67,10 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Volume-normalized continuous $L^2$ inner product `(μ.real K)⁻¹ * ∫ x in K, f x * g x ∂μ`. -/
 noncomputable def normalizedL2Inner (μ : Measure X) (K : Set X) (f g : X → ℝ) : ℝ :=
   (μ.real K)⁻¹ * ∫ x in K, f x * g x ∂μ
+
 theorem normalizedL2Inner_def (μ : Measure X) (K : Set X) :
     normalizedL2Inner μ K = fun f g ↦ (μ.real K)⁻¹ * ∫ x in K, f x * g x ∂μ := rfl
+
 @[simp, grind =] theorem normalizedL2Inner_apply (μ : Measure X) (K : Set X) (f g : X → ℝ) :
     normalizedL2Inner μ K f g = (μ.real K)⁻¹ * ∫ x in K, f x * g x ∂μ := rfl
 
@@ -81,31 +83,37 @@ theorem normalizedL2Inner_eq_setAverage (μ : Measure X) (K : Set X) (f g : X �
 theorem normalizedL2Inner_comm (μ : Measure X) (K : Set X) (f g : X → ℝ) :
     normalizedL2Inner μ K f g = normalizedL2Inner μ K g f := by
   simp only [normalizedL2Inner_apply, mul_comm]
+
 /-- Left scalar linearity of `normalizedL2Inner`. -/
 theorem normalizedL2Inner_smul_left (μ : Measure X) (K : Set X) (a : ℝ) (f g : X → ℝ) :
     normalizedL2Inner μ K (fun x ↦ a * f x) g = a * normalizedL2Inner μ K f g := by
   simp only [normalizedL2Inner_apply, mul_assoc, integral_const_mul]; ring
+
 /-- Right scalar linearity of `normalizedL2Inner`. -/
 theorem normalizedL2Inner_smul_right (μ : Measure X) (K : Set X) (a : ℝ) (f g : X → ℝ) :
     normalizedL2Inner μ K f (fun x ↦ a * g x) = a * normalizedL2Inner μ K f g := by
   rw [normalizedL2Inner_comm, normalizedL2Inner_smul_left, normalizedL2Inner_comm]
+
 /-- Left additivity of `normalizedL2Inner` for integrable products on `K`. -/
 theorem normalizedL2Inner_add_left {μ : Measure X} {K : Set X} {f₁ f₂ g : X → ℝ}
     (hf₁ : IntegrableOn (fun x ↦ f₁ x * g x) K μ) (hf₂ : IntegrableOn (fun x ↦ f₂ x * g x) K μ) :
     normalizedL2Inner μ K (fun x ↦ f₁ x + f₂ x) g =
       normalizedL2Inner μ K f₁ g + normalizedL2Inner μ K f₂ g := by
   simp only [normalizedL2Inner_apply, add_mul]; rw [integral_add hf₁ hf₂, mul_add]
+
 /-- Right additivity of `normalizedL2Inner` for integrable products on `K`. -/
 theorem normalizedL2Inner_add_right {μ : Measure X} {K : Set X} {f g₁ g₂ : X → ℝ}
     (hg₁ : IntegrableOn (fun x ↦ f x * g₁ x) K μ) (hg₂ : IntegrableOn (fun x ↦ f x * g₂ x) K μ) :
     normalizedL2Inner μ K f (fun x ↦ g₁ x + g₂ x) =
       normalizedL2Inner μ K f g₁ + normalizedL2Inner μ K f g₂ := by
   simp only [normalizedL2Inner_apply, mul_add]; rw [integral_add hg₁ hg₂, mul_add]
+
 /-- Self-nonnegativity `0 ≤ normalizedL2Inner μ K f f`. -/
 theorem normalizedL2Inner_self_nonneg (μ : Measure X) (K : Set X) (f : X → ℝ) :
     0 ≤ normalizedL2Inner μ K f f :=
   mul_nonneg (inv_nonneg.mpr ENNReal.toReal_nonneg)
     (integral_nonneg fun x ↦ mul_self_nonneg (f x))
+
 /-- Under volume normalization, `1` has unit norm on every cell `K` with `0 < μ.real K`. -/
 theorem normalizedL2Inner_const_one {μ : Measure X} {K : Set X} (hK : 0 < μ.real K) :
     normalizedL2Inner μ K (fun _ ↦ 1) (fun _ ↦ 1) = 1 := by
@@ -130,8 +138,10 @@ section ModalExpansion
 /-- Modal basis expansion `x ↦ ∑ k, φ k x • c k` with scalar modes `φ` and coefficients `c`. -/
 def modalExpansion {ι X E : Type*} [Fintype ι] [AddCommMonoid E] [Module ℝ E]
     (φ : ι → X → ℝ) (c : ι → E) (x : X) : E := ∑ k, φ k x • c k
+
 theorem modalExpansion_def {ι X E : Type*} [Fintype ι] [AddCommMonoid E] [Module ℝ E]
     (φ : ι → X → ℝ) (c : ι → E) : modalExpansion φ c = fun x ↦ ∑ k, φ k x • c k := rfl
+
 @[simp, grind =] theorem modalExpansion_apply {ι X E : Type*} [Fintype ι] [AddCommMonoid E]
     [Module ℝ E] (φ : ι → X → ℝ) (c : ι → E) (x : X) :
     modalExpansion φ c x = ∑ k, φ k x • c k := rfl
@@ -189,9 +199,11 @@ variable {Q X : Type*} [Fintype Q]
 volume-normalized $L^2$ inner product over a cell of volume `vol`. -/
 noncomputable def discreteNormalizedInner (vol : ℝ) (w : Q → ℝ) (pts : Q → X)
     (f g : X → ℝ) : ℝ := vol⁻¹ * ∑ q, w q * f (pts q) * g (pts q)
+
 theorem discreteNormalizedInner_def (vol : ℝ) (w : Q → ℝ) (pts : Q → X) :
     discreteNormalizedInner vol w pts =
       fun f g ↦ vol⁻¹ * ∑ q, w q * f (pts q) * g (pts q) := rfl
+
 @[simp, grind =] theorem discreteNormalizedInner_apply (vol : ℝ) (w : Q → ℝ) (pts : Q → X)
     (f g : X → ℝ) :
     discreteNormalizedInner vol w pts f g = vol⁻¹ * ∑ q, w q * f (pts q) * g (pts q) := rfl
@@ -200,18 +212,21 @@ theorem discreteNormalizedInner_def (vol : ℝ) (w : Q → ℝ) (pts : Q → X) 
 theorem discreteNormalizedInner_comm (vol : ℝ) (w : Q → ℝ) (pts : Q → X) (f g : X → ℝ) :
     discreteNormalizedInner vol w pts f g = discreteNormalizedInner vol w pts g f :=
   congrArg (vol⁻¹ * ·) (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 /-- Left additivity of `discreteNormalizedInner`. -/
 theorem discreteNormalizedInner_add_left (vol : ℝ) (w : Q → ℝ) (pts : Q → X) (f₁ f₂ g : X → ℝ) :
     discreteNormalizedInner vol w pts (fun x ↦ f₁ x + f₂ x) g =
       discreteNormalizedInner vol w pts f₁ g + discreteNormalizedInner vol w pts f₂ g := by
   simp only [discreteNormalizedInner_apply, ← mul_add, ← Finset.sum_add_distrib]
   exact congrArg (vol⁻¹ * ·) (Finset.sum_congr rfl fun _ _ ↦ by ring)
+
 /-- Right additivity of `discreteNormalizedInner`. -/
 theorem discreteNormalizedInner_add_right (vol : ℝ) (w : Q → ℝ) (pts : Q → X) (f g₁ g₂ : X → ℝ) :
     discreteNormalizedInner vol w pts f (fun x ↦ g₁ x + g₂ x) =
       discreteNormalizedInner vol w pts f g₁ + discreteNormalizedInner vol w pts f g₂ := by
   rw [discreteNormalizedInner_comm, discreteNormalizedInner_add_left,
     discreteNormalizedInner_comm vol w pts g₁, discreteNormalizedInner_comm vol w pts g₂]
+
 /-- Left scalar linearity of `discreteNormalizedInner`. -/
 theorem discreteNormalizedInner_smul_left (vol : ℝ) (w : Q → ℝ) (pts : Q → X) (a : ℝ)
     (f g : X → ℝ) :
@@ -222,18 +237,21 @@ theorem discreteNormalizedInner_smul_left (vol : ℝ) (w : Q → ℝ) (pts : Q �
       = vol⁻¹ * ∑ q, a * (w q * f (pts q) * g (pts q)) :=
         congrArg (vol⁻¹ * ·) (Finset.sum_congr rfl fun _ _ ↦ by ring)
     _ = a * (vol⁻¹ * ∑ q, w q * f (pts q) * g (pts q)) := by rw [← Finset.mul_sum]; ring
+
 /-- Right scalar linearity of `discreteNormalizedInner`. -/
 theorem discreteNormalizedInner_smul_right (vol : ℝ) (w : Q → ℝ) (pts : Q → X) (a : ℝ)
     (f g : X → ℝ) :
     discreteNormalizedInner vol w pts f (fun x ↦ a * g x) =
       a * discreteNormalizedInner vol w pts f g := by
   rw [discreteNormalizedInner_comm, discreteNormalizedInner_smul_left, discreteNormalizedInner_comm]
+
 /-- Self-nonnegativity of `discreteNormalizedInner` for nonnegative volume and weights. -/
 theorem discreteNormalizedInner_self_nonneg {vol : ℝ} {w : Q → ℝ} (hvol : 0 ≤ vol)
     (hw : ∀ q, 0 ≤ w q) (pts : Q → X) (f : X → ℝ) :
     0 ≤ discreteNormalizedInner vol w pts f f := by
   refine mul_nonneg (inv_nonneg.mpr hvol) (Finset.sum_nonneg fun q _ ↦ ?_)
   rw [mul_assoc]; exact mul_nonneg (hw q) (mul_self_nonneg (f (pts q)))
+
 /-- When `0 < vol` and `∑ q, w q = vol`, the constant function `1` has unit discrete norm. -/
 theorem discreteNormalizedInner_const_one {vol : ℝ} {w : Q → ℝ} (hvol : 0 < vol)
     (hw : ∑ q, w q = vol) (pts : Q → X) :
@@ -286,13 +304,17 @@ noncomputable def unitSqBasis (k : Fin 3) (y : Fin 2 → ℝ) : ℝ :=
   match k with
   | ⟨0, _⟩ => 1 | ⟨1, _⟩ => 2 * Real.sqrt 3 * (y 0 - 1 / 2)
   | ⟨_ + 2, _⟩ => 2 * Real.sqrt 3 * (y 1 - 1 / 2)
+
 theorem unitSqBasis_def (k : Fin 3) (y : Fin 2 → ℝ) :
     unitSqBasis k y = match k with
       | ⟨0, _⟩ => 1 | ⟨1, _⟩ => 2 * Real.sqrt 3 * (y 0 - 1 / 2)
       | ⟨_ + 2, _⟩ => 2 * Real.sqrt 3 * (y 1 - 1 / 2) := rfl
+
 @[simp, grind =] theorem unitSqBasis_zero (y : Fin 2 → ℝ) : unitSqBasis 0 y = 1 := rfl
+
 @[simp, grind =] theorem unitSqBasis_one (y : Fin 2 → ℝ) :
     unitSqBasis 1 y = 2 * Real.sqrt 3 * (y 0 - 1 / 2) := rfl
+
 @[simp, grind =] theorem unitSqBasis_two (y : Fin 2 → ℝ) :
     unitSqBasis 2 y = 2 * Real.sqrt 3 * (y 1 - 1 / 2) := rfl
 
@@ -302,15 +324,19 @@ noncomputable def unitSqMvBasis (k : Fin 3) : MvPolynomial (Fin 2) ℝ :=
   | ⟨0, _⟩ => 1
   | ⟨1, _⟩ => MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 0 - MvPolynomial.C (1 / 2))
   | ⟨_ + 2, _⟩ => MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 1 - MvPolynomial.C (1 / 2))
+
 theorem unitSqMvBasis_def (k : Fin 3) :
     unitSqMvBasis k = match k with
       | ⟨0, _⟩ => 1
       | ⟨1, _⟩ => MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 0 - MvPolynomial.C (1 / 2))
       | ⟨_ + 2, _⟩ =>
           MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 1 - MvPolynomial.C (1 / 2)) := rfl
+
 @[simp, grind =] theorem unitSqMvBasis_zero : unitSqMvBasis 0 = 1 := rfl
+
 @[simp, grind =] theorem unitSqMvBasis_one : unitSqMvBasis 1 =
     MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 0 - MvPolynomial.C (1 / 2)) := rfl
+
 @[simp, grind =] theorem unitSqMvBasis_two : unitSqMvBasis 2 =
     MvPolynomial.C (2 * Real.sqrt 3) * (MvPolynomial.X 1 - MvPolynomial.C (1 / 2)) := rfl
 
@@ -435,6 +461,7 @@ noncomputable def unitSqRestrictTotalDegreeBasis :
     Module.Basis (Fin 3) ℝ (MvPolynomial.restrictTotalDegree (Fin 2) ℝ 1) :=
   basisOfLinearIndependentOfCardEqFinrank linearIndependent_unitSqMvBasis_subtype
     (by rw [finrank_restrictTotalDegree_fin2, Fintype.card_fin])
+
 @[simp] theorem coe_unitSqRestrictTotalDegreeBasis_apply (k : Fin 3) :
     ((unitSqRestrictTotalDegreeBasis k : MvPolynomial.restrictTotalDegree (Fin 2) ℝ 1) :
       MvPolynomial (Fin 2) ℝ) = unitSqMvBasis k := by simp [unitSqRestrictTotalDegreeBasis]
@@ -446,24 +473,30 @@ section VandermondeQR
 /-- Generalized Vandermonde matrix `V_{q, k} = P k (ξ q)` evaluating `P` at nodes `ξ`. -/
 def vandermondeMatrix {Q B Y : Type*} (P : B → Y → ℝ) (ξ : Q → Y) : Matrix Q B ℝ :=
   Matrix.of fun q k ↦ P k (ξ q)
+
 theorem vandermondeMatrix_def {Q B Y : Type*} (P : B → Y → ℝ) (ξ : Q → Y) :
     vandermondeMatrix P ξ = Matrix.of fun q k ↦ P k (ξ q) := rfl
+
 @[simp, grind =] theorem vandermondeMatrix_apply {Q B Y : Type*} (P : B → Y → ℝ) (ξ : Q → Y)
     (q : Q) (k : B) : vandermondeMatrix P ξ q k = P k (ξ q) := rfl
 
 /-- Diagonal square-root quadrature weight matrix `diag(√(ω_q))`. -/
 noncomputable def sqrtWeightDiag {Q : Type*} [DecidableEq Q] (ω : Q → ℝ) : Matrix Q Q ℝ :=
   Matrix.diagonal fun q ↦ Real.sqrt (ω q)
+
 theorem sqrtWeightDiag_def {Q : Type*} [DecidableEq Q] (ω : Q → ℝ) :
     sqrtWeightDiag ω = Matrix.diagonal fun q ↦ Real.sqrt (ω q) := rfl
+
 @[simp, grind =] theorem sqrtWeightDiag_apply {Q : Type*} [DecidableEq Q] (ω : Q → ℝ) (q r : Q) :
     sqrtWeightDiag ω q r = if q = r then Real.sqrt (ω q) else 0 := Matrix.diagonal_apply _ q r
 
 /-- Diagonal inverse square-root quadrature weight matrix `diag((√(ω_q))⁻¹)`. -/
 noncomputable def invSqrtWeightDiag {Q : Type*} [DecidableEq Q] (ω : Q → ℝ) : Matrix Q Q ℝ :=
   Matrix.diagonal fun q ↦ (Real.sqrt (ω q))⁻¹
+
 theorem invSqrtWeightDiag_def {Q : Type*} [DecidableEq Q] (ω : Q → ℝ) :
     invSqrtWeightDiag ω = Matrix.diagonal fun q ↦ (Real.sqrt (ω q))⁻¹ := rfl
+
 @[simp, grind =] theorem invSqrtWeightDiag_apply {Q : Type*} [DecidableEq Q] (ω : Q → ℝ)
     (q r : Q) : invSqrtWeightDiag ω q r = if q = r then (Real.sqrt (ω q))⁻¹ else 0 :=
   Matrix.diagonal_apply _ q r
@@ -615,9 +648,11 @@ theorem exists_weighted_vandermonde_qr {m n : ℕ} {Y : Type*} (hmn : n ≤ m)
 /-- QR-orthonormalized modal basis `φ_k(y) = ∑ j, P j y * Rmat⁻¹ j k`. -/
 noncomputable def qrModalBasis {B Y : Type*} [Fintype B] [DecidableEq B]
     (P : B → Y → ℝ) (Rmat : Matrix B B ℝ) (k : B) (y : Y) : ℝ := ∑ j, P j y * Rmat⁻¹ j k
+
 theorem qrModalBasis_def {B Y : Type*} [Fintype B] [DecidableEq B]
     (P : B → Y → ℝ) (Rmat : Matrix B B ℝ) (k : B) :
     qrModalBasis P Rmat k = fun y ↦ ∑ j, P j y * Rmat⁻¹ j k := rfl
+
 @[simp, grind =] theorem qrModalBasis_apply {B Y : Type*} [Fintype B] [DecidableEq B]
     (P : B → Y → ℝ) (Rmat : Matrix B B ℝ) (k : B) (y : Y) :
     qrModalBasis P Rmat k y = ∑ j, P j y * Rmat⁻¹ j k := rfl
@@ -642,8 +677,10 @@ theorem vandermondeMatrix_qrModalBasis_eq_nodal {Q B Y : Type*} [Fintype Q] [Dec
 /-- Reference bounding-box affine coordinate map `(x, y) ↦ ![(x - xMin) / dx, (y - yMin) / dy]`. -/
 noncomputable def bboxMap (xMin yMin dx dy : ℝ) (p : ℝ × ℝ) : Fin 2 → ℝ :=
   ![(p.1 - xMin) / dx, (p.2 - yMin) / dy]
+
 theorem bboxMap_def (xMin yMin dx dy : ℝ) :
     bboxMap xMin yMin dx dy = fun p ↦ ![(p.1 - xMin) / dx, (p.2 - yMin) / dy] := rfl
+
 @[simp, grind =] theorem bboxMap_apply (xMin yMin dx dy : ℝ) (p : ℝ × ℝ) :
     bboxMap xMin yMin dx dy p = ![(p.1 - xMin) / dx, (p.2 - yMin) / dy] := rfl
 
@@ -738,14 +775,17 @@ section PointwisePositivityLimiter
 equals `1` if `ε ≤ g v`, and `(g ubar - ε) / (g ubar - g v)` otherwise. -/
 noncomputable def singlePositivityParam {E : Type*} (g : E → ℝ) (ubar : E) (ε : ℝ) (v : E) : ℝ :=
   if ε ≤ g v then 1 else (g ubar - ε) / (g ubar - g v)
+
 theorem singlePositivityParam_def {E : Type*} (g : E → ℝ) (ubar : E) (ε : ℝ) (v : E) :
     singlePositivityParam g ubar ε v = if ε ≤ g v then 1 else (g ubar - ε) / (g ubar - g v) := rfl
+
 private lemma singlePositivityParam_mem_Icc {E : Type*} {g : E → ℝ} {ubar : E} {ε : ℝ}
     (hε : ε ≤ g ubar) (v : E) : singlePositivityParam g ubar ε v ∈ Icc (0 : ℝ) 1 := by
   rw [singlePositivityParam_def]; split_ifs with hv
   · exact ⟨zero_le_one, le_rfl⟩
   · push Not at hv; have hden : 0 < g ubar - g v := by linarith
     exact ⟨div_nonneg (sub_nonneg.mpr hε) hden.le, (div_le_one hden).mpr (by linarith)⟩
+
 /-- **Zhang–Shu pointwise positivity-preserving scaling limiter parameter** over an evaluation-point
 family `pts : Q → X`, defined as `⨅ q : Q, singlePositivityParam g ubar ε (u (pts q))` when `Q` is
 nonempty and `1` when `Q` is empty. -/
@@ -753,27 +793,32 @@ noncomputable def pointwisePositivityParam {Q X E : Type*} (g : E → ℝ) (ubar
     (pts : Q → X) (u : X → E) : ℝ :=
   have := Classical.propDecidable (Nonempty Q)
   if Nonempty Q then ⨅ q : Q, singlePositivityParam g ubar ε (u (pts q)) else 1
+
 theorem pointwisePositivityParam_def {Q X E : Type*} (g : E → ℝ) (ubar : E) (ε : ℝ)
     (pts : Q → X) (u : X → E) :
     pointwisePositivityParam g ubar ε pts u =
       have := Classical.propDecidable (Nonempty Q)
       if Nonempty Q then ⨅ q : Q, singlePositivityParam g ubar ε (u (pts q)) else 1 := rfl
+
 /-- When `Q` is nonempty, `pointwisePositivityParam` equals the infimum of single-point ratios. -/
 theorem pointwisePositivityParam_eq_iInf {Q X E : Type*} [Nonempty Q] (g : E → ℝ) (ubar : E)
     (ε : ℝ) (pts : Q → X) (u : X → E) :
     pointwisePositivityParam g ubar ε pts u =
       ⨅ q : Q, singlePositivityParam g ubar ε (u (pts q)) := by
   simp only [pointwisePositivityParam_def, ‹Nonempty Q›, ↓reduceIte]
+
 @[simp, grind =] theorem pointwisePositivityParam_of_isEmpty {Q X E : Type*} [IsEmpty Q]
     (g : E → ℝ) (ubar : E) (ε : ℝ) (pts : Q → X) (u : X → E) :
     pointwisePositivityParam g ubar ε pts u = 1 := by
   simp only [pointwisePositivityParam_def, not_nonempty_iff.mpr ‹IsEmpty Q›, ↓reduceIte]
+
 private lemma pointwisePositivityParam_le_single {Q X E : Type*} {g : E → ℝ} {ubar : E} {ε : ℝ}
     (hε : ε ≤ g ubar) (pts : Q → X) (u : X → E) (q : Q) :
     pointwisePositivityParam g ubar ε pts u ≤ singlePositivityParam g ubar ε (u (pts q)) := by
   have : Nonempty Q := ⟨q⟩; rw [pointwisePositivityParam_eq_iInf]
   exact ciInf_le
     ⟨0, forall_mem_range.mpr fun r ↦ (singlePositivityParam_mem_Icc hε (u (pts r))).1⟩ q
+
 /-- **(1) Unit-interval bound**: when `ε ≤ g ubar`, `pointwisePositivityParam` lies in `[0, 1]`. -/
 theorem pointwisePositivityParam_mem_Icc {Q X E : Type*} {g : E → ℝ} {ubar : E} {ε : ℝ}
     (hε : ε ≤ g ubar) (pts : Q → X) (u : X → E) :
@@ -786,12 +831,14 @@ theorem pointwisePositivityParam_mem_Icc {Q X E : Type*} {g : E → ℝ} {ubar :
     exact le_ciInf fun q ↦ (singlePositivityParam_mem_Icc hε (u (pts q))).1
   · have : IsEmpty Q := not_nonempty_iff.mp hQ
     rw [pointwisePositivityParam_of_isEmpty]; exact ⟨zero_le_one, le_rfl⟩
+
 /-- **(2) Convex invariant-domain preservation** along `entropyScalingPath` at `pts q`. -/
 theorem entropyScalingPath_pointwisePositivityParam_mem {Q X E : Type*} [AddCommGroup E]
     [Module ℝ E] {B : Set E} {g : E → ℝ} {ubar : E} {ε : ℝ} {pts : Q → X} {u : X → E}
     (hB : Convex ℝ B) (hubar : ubar ∈ B) (hu : ∀ q, u (pts q) ∈ B) (hε : ε ≤ g ubar) (q : Q) :
     entropyScalingPath ubar u (pointwisePositivityParam g ubar ε pts u) (pts q) ∈ B :=
   entropyScalingPath_mem hB hubar (hu q) (pointwisePositivityParam_mem_Icc hε pts u)
+
 /-- **(3) Pointwise concave positivity**: `ε ≤ g (entropyScalingPath ubar u θ (pts q))`. -/
 theorem le_pointwisePositivity_entropyScalingPath {Q X E : Type*} [AddCommGroup E] [Module ℝ E]
     {B : Set E} {g : E → ℝ} {ubar : E} {ε : ℝ} {pts : Q → X} {u : X → E}
@@ -810,6 +857,7 @@ theorem le_pointwisePositivity_entropyScalingPath {Q X E : Type*} [AddCommGroup 
   · linarith [mul_le_mul_of_nonneg_left hε (sub_nonneg.mpr hθ_mem.2),
       mul_le_mul_of_nonneg_left hv hθ_mem.1]
   · push Not at hv; linarith [(le_div_iff₀ (show 0 < g ubar - g (u (pts q)) by linarith)).mp hθ_le]
+
 /-- **(4) Exact cell-average conservation** under `pointwisePositivityParam`. -/
 theorem setAverage_entropyScalingPath_pointwisePositivityParam {Q X E : Type*}
     [MeasurableSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -819,6 +867,7 @@ theorem setAverage_entropyScalingPath_pointwisePositivityParam {Q X E : Type*}
     ⨍ x in K, entropyScalingPath ubar u
       (pointwisePositivityParam g ubar ε pts u) x ∂μ = ubar := by
   rw [← hubar]; exact setAverage_entropyScalingPath hK0 hKtop hu _
+
 /-- **(5) Consistency / non-activation**: if `∀ q, ε ≤ g (u (pts q))`, then `θ = 1`. -/
 theorem pointwisePositivityParam_eq_one_of_forall_le {Q X E : Type*} {g : E → ℝ} {ubar : E}
     {ε : ℝ} {pts : Q → X} {u : X → E} (h : ∀ q, ε ≤ g (u (pts q))) :
@@ -830,6 +879,7 @@ theorem pointwisePositivityParam_eq_one_of_forall_le {Q X E : Type*} {g : E → 
     rw [heq, ciInf_const]
   · have : IsEmpty Q := not_nonempty_iff.mp hQ
     exact pointwisePositivityParam_of_isEmpty g ubar ε pts u
+
 /-- **Combined specification of the Zhang–Shu pointwise concave positivity limiter**. -/
 theorem pointwisePositivityLimiter_spec {Q X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -894,11 +944,13 @@ theorem pointwisePositivityParam_witness_fin2 :
     hθ, ⟨by linarith, by linarith⟩, fun q ↦ ?_, ?_⟩
   · rw [hθ]; fin_cases q <;> norm_num [entropyScalingPath_apply, g, ubar, u]
   · rw [hθ, setAverage_count_univ_fin2_prod]; ext <;> norm_num [entropyScalingPath_apply, ubar, u]
+
 /-- **Unactivated `[Nontrivial]` witness for `pointwisePositivityParam` on `ℝ × ℝ`**. -/
 theorem pointwisePositivityParam_unactivated_witness_fin2 :
     let g : ℝ × ℝ → ℝ := fun z ↦ z.1 - z.2 ^ 2 / 2
     pointwisePositivityParam g (1, 0) (1 / 2) id ![(1, -1 / 2), (1, 1 / 2)] = 1 :=
   pointwisePositivityParam_eq_one_of_forall_le fun q ↦ by fin_cases q <;> norm_num
+
 /-- **Negative witness (concavity is essential)**: for convex `g(x) = x ^ 2` on `ℝ` with `ubar = 1`,
 `ε = 1 / 2 ≤ g ubar`, and `u = ![-1/2, 5/2]`, `θ = 2 / 3` gives `g (u^θ 0) = 0 < 1 / 2`. -/
 theorem pointwisePositivityParam_nonconcave_counterexample :
@@ -916,6 +968,7 @@ theorem pointwisePositivityParam_nonconcave_counterexample :
       (le_ciInf fun q ↦ ?_) <;>
       (fin_cases q <;> simp only [Fin.zero_eta, Fin.mk_one, h0, h1] <;> norm_num)
   exact ⟨by norm_num [g], hθ, by rw [hθ]; norm_num [entropyScalingPath_apply, g, u]⟩
+
 /-- **Concrete `[Nontrivial]` witness for weighted Vandermonde–QR on `Fin 2`**. -/
 theorem vandermonde_qr_witness_fin2 :
     let ω : Fin 2 → ℝ := ![1 / 2, 1 / 2]; let P : Fin 2 → ℝ → ℝ := ![fun _ ↦ 1, fun x ↦ x]

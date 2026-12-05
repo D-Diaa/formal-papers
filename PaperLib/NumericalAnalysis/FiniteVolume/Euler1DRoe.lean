@@ -142,12 +142,16 @@ theorem euler1DIsPhysical_def :
     euler1DIsPhysical γ Q ↔ 1 < γ ∧ 0 < Q 0 ∧ 0 < euler1DPressure γ Q := Iff.rfl
 
 @[simp, grind =] theorem euler1DPrimToCons_zero : euler1DPrimToCons γ V 0 = V 0 := rfl
+
 @[simp, grind =] theorem euler1DPrimToCons_one : euler1DPrimToCons γ V 1 = V 0 * V 1 := rfl
+
 @[simp, grind =] theorem euler1DPrimToCons_two :
     euler1DPrimToCons γ V 2 = V 2 / (γ - 1) + V 0 * (V 1) ^ 2 / 2 := rfl
 
 @[simp, grind =] theorem euler1DConsToPrim_zero : euler1DConsToPrim γ Q 0 = Q 0 := rfl
+
 @[simp, grind =] theorem euler1DConsToPrim_one : euler1DConsToPrim γ Q 1 = Q 1 / Q 0 := rfl
+
 @[simp, grind =] theorem euler1DConsToPrim_two :
     euler1DConsToPrim γ Q 2 = euler1DPressure γ Q := rfl
 end
@@ -228,10 +232,15 @@ conservative state $(\rho, \rho u, 0, 0, \rho E)$. -/
 section
 variable (Q : Fin 3 → ℝ)
 theorem embed1DTo3D_def : embed1DTo3D Q = ![Q 0, Q 1, 0, 0, Q 2] := rfl
+
 @[simp, grind =] theorem embed1DTo3D_zero : embed1DTo3D Q 0 = Q 0 := rfl
+
 @[simp, grind =] theorem embed1DTo3D_one : embed1DTo3D Q 1 = Q 1 := rfl
+
 @[simp, grind =] theorem embed1DTo3D_two : embed1DTo3D Q 2 = 0 := rfl
+
 @[simp, grind =] theorem embed1DTo3D_three : embed1DTo3D Q 3 = 0 := rfl
+
 @[simp, grind =] theorem embed1DTo3D_four : embed1DTo3D Q 4 = Q 2 := rfl
 end
 
@@ -474,8 +483,10 @@ theorem euler1DRoeWaveSpeeds_def :
 @[simp, grind =] theorem euler1DRoeWaveSpeeds_zero :
     euler1DRoeWaveSpeeds γ qL qR 0 =
       euler1DRoeSpeed qL qR - euler1DRoeSoundSpeed γ qL qR := rfl
+
 @[simp, grind =] theorem euler1DRoeWaveSpeeds_one :
     euler1DRoeWaveSpeeds γ qL qR 1 = euler1DRoeSpeed qL qR := rfl
+
 @[simp, grind =] theorem euler1DRoeWaveSpeeds_two :
     euler1DRoeWaveSpeeds γ qL qR 2 =
       euler1DRoeSpeed qL qR + euler1DRoeSoundSpeed γ qL qR := rfl
@@ -493,9 +504,11 @@ theorem euler1DRoeRightEigenvectors_def :
     euler1DRoeRightEigenvectors γ qL qR 0 =
       ![1, euler1DRoeSpeed qL qR - euler1DRoeSoundSpeed γ qL qR,
         euler1DRoeEnthalpy γ qL qR - euler1DRoeSpeed qL qR * euler1DRoeSoundSpeed γ qL qR] := rfl
+
 @[simp, grind =] theorem euler1DRoeRightEigenvectors_one :
     euler1DRoeRightEigenvectors γ qL qR 1 =
       ![1, euler1DRoeSpeed qL qR, (euler1DRoeSpeed qL qR) ^ 2 / 2] := rfl
+
 @[simp, grind =] theorem euler1DRoeRightEigenvectors_two :
     euler1DRoeRightEigenvectors γ qL qR 2 =
       ![1, euler1DRoeSpeed qL qR + euler1DRoeSoundSpeed γ qL qR,

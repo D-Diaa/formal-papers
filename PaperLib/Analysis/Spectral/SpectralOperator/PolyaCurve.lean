@@ -155,6 +155,7 @@ def f₁ (z : ℂ) : ℂ :=
   (1 + I) / 2 + ((1 - I) / 2) * star z
 
 private lemma f₀_def (z : ℂ) : f₀ z = (-1 + I) / 2 + ((1 + I) / 2) * star z := rfl
+
 private lemma f₁_def (z : ℂ) : f₁ z = (1 + I) / 2 + ((1 - I) / 2) * star z := rfl
 
 @[simp] theorem f₀_re (z : ℂ) : (f₀ z).re = (z.re + z.im - 1) / 2 := by
@@ -443,6 +444,7 @@ theorem curve_of_one_le {t : ℝ} (ht : 1 ≤ t) : curve t = 1 :=
     (tendsto_const_nhds.congr fun n ↦ (approxCurve_of_one_le n ht).symm)
 
 @[simp] theorem curve_zero : curve 0 = -1 := curve_of_nonpos le_rfl
+
 @[simp] theorem curve_one : curve 1 = 1 := curve_of_one_le le_rfl
 
 /-- Left self-similarity `curve t = f₀ (curve (2 * t))` for `t ≤ 1 / 2`. -/

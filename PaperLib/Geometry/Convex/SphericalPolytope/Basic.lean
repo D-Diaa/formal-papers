@@ -229,51 +229,67 @@ instance : SetLike (SphericalPolytope E j) E where
 /-- Two spherical `j`-polytopes are equal iff they have the same points. -/
 @[ext] theorem ext {P Q : SphericalPolytope E j} (h : ∀ x, x ∈ P ↔ x ∈ Q) : P = Q :=
   SetLike.ext h
+
 /-- The underlying set of `P : SphericalPolytope E j` satisfies `IsSphericalPolytope j`. -/
 theorem isSphericalPolytope (P : SphericalPolytope E j) : IsSphericalPolytope j (P : Set E) :=
   P.isSphericalPolytope'
+
 /-- The defining pointed cone `PointedCone.hull ℝ (P : Set E)` of `P`. -/
 def cone (P : SphericalPolytope E j) : PointedCone ℝ E := PointedCone.hull ℝ (P : Set E)
+
 /-- Definitional unfolding of `SphericalPolytope.cone`. -/
 theorem cone_def (P : SphericalPolytope E j) : P.cone = PointedCone.hull ℝ (P : Set E) := rfl
+
 /-- The cone `P.cone` of a spherical polytope `P` is salient. -/
 theorem cone_salient (P : SphericalPolytope E j) : (P.cone : ConvexCone ℝ E).Salient :=
   P.isSphericalPolytope.cone_salient
+
 /-- The cone `P.cone` of a spherical polytope `P` is finitely generated. -/
 theorem cone_fg (P : SphericalPolytope E j) : P.cone.FG := P.isSphericalPolytope.cone_fg
+
 /-- The linear span of `P.cone` has dimension `j + 1`. -/
 theorem finrank_span_cone (P : SphericalPolytope E j) :
     Module.finrank ℝ (Submodule.span ℝ (P.cone : Set E)) = j + 1 :=
   P.isSphericalPolytope.finrank_span_cone
+
 /-- The cone `P.cone` is nonzero. -/
 theorem cone_ne_bot (P : SphericalPolytope E j) : P.cone ≠ ⊥ := P.isSphericalPolytope.cone_ne_bot
+
 /-- `P` equals the intersection of the unit sphere with `P.cone`. -/
 theorem coe_eq_sphere_inter_cone (P : SphericalPolytope E j) :
     (P : Set E) = Metric.sphere (0 : E) 1 ∩ (P.cone : Set E) :=
   P.isSphericalPolytope.eq_sphere_inter_hull
+
 /-- Membership in `P` is equivalent to having norm `1` and belonging to `P.cone`. -/
 theorem mem_iff_norm_one_and_mem_cone (P : SphericalPolytope E j) {x : E} :
     x ∈ P ↔ ‖x‖ = 1 ∧ x ∈ P.cone := by
   change x ∈ (P : Set E) ↔ _; rw [P.coe_eq_sphere_inter_cone]
   simp only [Set.mem_inter_iff, Metric.mem_sphere, dist_zero_right, SetLike.mem_coe]
+
 /-- Every point of `P` lies on `Metric.sphere (0 : E) 1`. -/
 theorem subset_sphere (P : SphericalPolytope E j) : (P : Set E) ⊆ Metric.sphere (0 : E) 1 :=
   P.isSphericalPolytope.subset_sphere
+
 /-- Every point of `P` has norm `1`. -/
 theorem norm_eq_one_of_mem {P : SphericalPolytope E j} {x : E} (hx : x ∈ P) : ‖x‖ = 1 :=
   (P.mem_iff_norm_one_and_mem_cone.mp hx).1
+
 /-- Every point of `P` is nonzero. -/
 theorem ne_zero_of_mem {P : SphericalPolytope E j} {x : E} (hx : x ∈ P) : x ≠ 0 := fun h0 ↦ by
   have h1 := P.norm_eq_one_of_mem hx; rw [h0, norm_zero] at h1; exact zero_ne_one h1
+
 /-- Every point of `P` belongs to `P.cone`. -/
 theorem mem_cone_of_mem {P : SphericalPolytope E j} {x : E} (hx : x ∈ P) : x ∈ P.cone :=
   (P.mem_iff_norm_one_and_mem_cone.mp hx).2
+
 /-- Every spherical polytope is nonempty. -/
 theorem nonempty (P : SphericalPolytope E j) : (P : Set E).Nonempty :=
   P.isSphericalPolytope.nonempty
+
 /-- Every spherical polytope is compact. -/
 theorem isCompact [FiniteDimensional ℝ E] (P : SphericalPolytope E j) : IsCompact (P : Set E) :=
   P.isSphericalPolytope.isCompact
+
 /-- Every spherical polytope is closed. -/
 theorem isClosed [FiniteDimensional ℝ E] (P : SphericalPolytope E j) : IsClosed (P : Set E) :=
   P.isSphericalPolytope.isClosed
@@ -308,18 +324,26 @@ def ofCone (C : PointedCone ℝ E) (hSal : (C : ConvexCone ℝ E).Salient) (hFG 
 /-- The **antipode** `P.neg` of a spherical `j`-polytope `P`, given by negation `-P`. -/
 def neg (P : SphericalPolytope E j) : SphericalPolytope E j :=
   ⟨-(P : Set E), P.isSphericalPolytope.neg⟩
+
 /-- Definitional unfolding of `SphericalPolytope.neg`. -/
 theorem neg_def (P : SphericalPolytope E j) : (P.neg : Set E) = -(P : Set E) := rfl
+
 @[simp, norm_cast] theorem coe_neg (P : SphericalPolytope E j) :
     ((P.neg : SphericalPolytope E j) : Set E) = -(P : Set E) := rfl
+
 @[simp, grind =] theorem mem_neg (P : SphericalPolytope E j) {x : E} : x ∈ P.neg ↔ -x ∈ P := Iff.rfl
+
 @[simp] theorem cone_neg (P : SphericalPolytope E j) : P.neg.cone = -P.cone := by
   rw [cone_def, coe_neg, hull_neg_eq_neg_hull, ← cone_def]
+
 @[simp] theorem neg_neg (P : SphericalPolytope E j) : P.neg.neg = P := by ext x; simp
+
 /-- The antipodal map `SphericalPolytope.neg` is an involution. -/
 theorem neg_involutive : Function.Involutive (neg (E := E) (j := j)) := neg_neg
+
 /-- The antipodal map `SphericalPolytope.neg` is injective. -/
 theorem neg_injective : Function.Injective (neg (E := E) (j := j)) := neg_involutive.injective
+
 /-- No spherical polytope equals its own antipode (by salience of `P.cone`). -/
 theorem neg_ne_self (P : SphericalPolytope E j) : P.neg ≠ P := fun heq ↦ by
   obtain ⟨x, hx⟩ := P.nonempty
@@ -339,10 +363,12 @@ for some nonzero face `D` of `PointedCone.hull ℝ P`. -/
 def IsSphericalFace (P F : Set E) : Prop :=
   ∃ D : PointedCone ℝ E, D.IsFaceOf (PointedCone.hull ℝ P) ∧ D ≠ ⊥ ∧
     F = Metric.sphere (0 : E) 1 ∩ (D : Set E)
+
 /-- Definitional unfolding of `Convex.IsSphericalFace`. -/
 theorem isSphericalFace_def (P F : Set E) :
     IsSphericalFace P F = (∃ D : PointedCone ℝ E, D.IsFaceOf (PointedCone.hull ℝ P) ∧ D ≠ ⊥ ∧
       F = Metric.sphere (0 : E) 1 ∩ (D : Set E)) := rfl
+
 /-- Characterization of `Convex.IsSphericalFace`. -/
 theorem isSphericalFace_iff {P F : Set E} :
     IsSphericalFace P F ↔ ∃ D : PointedCone ℝ E, D.IsFaceOf (PointedCone.hull ℝ P) ∧ D ≠ ⊥ ∧
@@ -354,6 +380,7 @@ def IsSphericalFacet (P F : Set E) : Prop :=
   IsSphericalFace P F ∧ F ≠ P ∧
     Module.finrank ℝ (Submodule.span ℝ (PointedCone.hull ℝ F : Set E)) + 1 =
       Module.finrank ℝ (Submodule.span ℝ (PointedCone.hull ℝ P : Set E))
+
 /-- Definitional unfolding of `Convex.IsSphericalFacet`. -/
 theorem isSphericalFacet_def (P F : Set E) :
     IsSphericalFacet P F = (IsSphericalFace P F ∧ F ≠ P ∧
@@ -363,14 +390,17 @@ theorem isSphericalFacet_def (P F : Set E) :
 /-- Every spherical face is nonempty. -/
 theorem IsSphericalFace.nonempty {P F : Set E} (hF : IsSphericalFace P F) : F.Nonempty := by
   obtain ⟨D, -, hDne, hEq⟩ := hF; rw [hEq]; exact sphere_inter_cone_nonempty_iff.mpr hDne
+
 /-- The conic hull of a spherical face `F` of `P` is a face of `PointedCone.hull ℝ P`. -/
 theorem IsSphericalFace.cone_isFaceOf {P F : Set E} (hF : IsSphericalFace P F) :
     (PointedCone.hull ℝ F).IsFaceOf (PointedCone.hull ℝ P) := by
   obtain ⟨D, hD, -, hEq⟩ := hF; rwa [hull_eq_of_eq_sphere_inter_cone hEq]
+
 /-- The conic hull of a spherical face `F` of `P` is nonzero. -/
 theorem IsSphericalFace.cone_ne_bot {P F : Set E} (hF : IsSphericalFace P F) :
     PointedCone.hull ℝ F ≠ ⊥ := by
   obtain ⟨D, -, hDne, hEq⟩ := hF; rwa [hull_eq_of_eq_sphere_inter_cone hEq]
+
 /-- For a spherical polytope `P`, every spherical face `F` of `P` is a subset of `P`. -/
 theorem IsSphericalFace.subset {j : ℕ} {P F : Set E} (hP : IsSphericalPolytope j P)
     (hF : IsSphericalFace P F) : F ⊆ P := by
@@ -558,15 +588,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `Metric.sphere (0 : E) 1 ∩ intrinsicInterior ℝ (PointedCone.hull ℝ P : Set E)`. -/
 def sphericalRelint (P : Set E) : Set E :=
   Metric.sphere (0 : E) 1 ∩ intrinsicInterior ℝ (PointedCone.hull ℝ P : Set E)
+
 /-- Definitional unfolding of `Convex.sphericalRelint`. -/
 theorem sphericalRelint_def (P : Set E) :
     sphericalRelint P =
       Metric.sphere (0 : E) 1 ∩ intrinsicInterior ℝ (PointedCone.hull ℝ P : Set E) := rfl
+
 /-- Membership characterization of `Convex.sphericalRelint`. -/
 @[simp, grind =] theorem mem_sphericalRelint_iff {P : Set E} {x : E} :
     x ∈ sphericalRelint P ↔
       x ∈ Metric.sphere (0 : E) 1 ∧ x ∈ intrinsicInterior ℝ (PointedCone.hull ℝ P : Set E) :=
   Iff.rfl
+
 /-- For a spherical polytope `P`, `sphericalRelint P ⊆ P`. -/
 theorem sphericalRelint_subset {j : ℕ} {P : Set E} (hP : IsSphericalPolytope j P) :
     sphericalRelint P ⊆ P := fun _ hx ↦

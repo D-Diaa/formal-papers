@@ -107,67 +107,83 @@ section MidpointAndScalarYoung
     leftItoSum g (X₁ + X₂) τ = leftItoSum g X₁ τ + leftItoSum g X₂ τ := by
   rw [leftItoSum_def, leftItoSum_def, leftItoSum_def, ← sum_add_distrib]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.add_apply]; ring
+
 @[simp] theorem leftItoSum_smul_right {ι : Type*} {n : ℕ} (c : ℝ) (g X : ι → ℝ)
     (τ : Fin (n + 1) → ι) : leftItoSum g (c • X) τ = c * leftItoSum g X τ := by
   rw [leftItoSum_def, leftItoSum_def, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 @[simp] theorem leftItoSum_sub_left {ι : Type*} {n : ℕ} (g₁ g₂ X : ι → ℝ) (τ : Fin (n + 1) → ι) :
     leftItoSum (g₁ - g₂) X τ = leftItoSum g₁ X τ - leftItoSum g₂ X τ := by
   rw [leftItoSum_def, leftItoSum_def, leftItoSum_def, ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.sub_apply]; ring
+
 @[simp] theorem leftItoSum_sub_right {ι : Type*} {n : ℕ} (g X₁ X₂ : ι → ℝ) (τ : Fin (n + 1) → ι) :
     leftItoSum g (X₁ - X₂) τ = leftItoSum g X₁ τ - leftItoSum g X₂ τ := by
   rw [leftItoSum_def, leftItoSum_def, leftItoSum_def, ← sum_sub_distrib]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.sub_apply]; ring
+
 /-- Symmetric midpoint Riemann–Stieltjes sum of `Y` against `X` along `π : Fin (n + 1) → ℝ`. -/
 noncomputable def midpointRiemannSum (Y X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) : ℝ :=
   ∑ i : Fin n, Y ((π i.castSucc + π i.succ) / 2) * (X (π i.succ) - X (π i.castSucc))
+
 /-- Explicit equational unfolding of `PaperLib.ProbabilityTheory.midpointRiemannSum`. -/
 theorem midpointRiemannSum_def (Y X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     midpointRiemannSum Y X π =
       ∑ i : Fin n, Y ((π i.castSucc + π i.succ) / 2) * (X (π i.succ) - X (π i.castSucc)) := by
   rfl
+
 @[simp, grind =] theorem midpointRiemannSum_zero (Y X : ℝ → ℝ) (π : Fin 1 → ℝ) :
     midpointRiemannSum Y X π = 0 := by simp [midpointRiemannSum_def]
+
 @[simp] theorem midpointRiemannSum_add_left (Y₁ Y₂ X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     midpointRiemannSum (Y₁ + Y₂) X π = midpointRiemannSum Y₁ X π + midpointRiemannSum Y₂ X π := by
   rw [midpointRiemannSum_def, midpointRiemannSum_def, midpointRiemannSum_def, ← sum_add_distrib]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.add_apply]; ring
+
 @[simp] theorem midpointRiemannSum_smul_left (c : ℝ) (Y X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     midpointRiemannSum (c • Y) X π = c * midpointRiemannSum Y X π := by
   rw [midpointRiemannSum_def, midpointRiemannSum_def, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 @[simp] theorem midpointRiemannSum_add_right (Y X₁ X₂ : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     midpointRiemannSum Y (X₁ + X₂) π = midpointRiemannSum Y X₁ π + midpointRiemannSum Y X₂ π := by
   rw [midpointRiemannSum_def, midpointRiemannSum_def, midpointRiemannSum_def, ← sum_add_distrib]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.add_apply]; ring
+
 @[simp] theorem midpointRiemannSum_smul_right (c : ℝ) (Y X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     midpointRiemannSum Y (c • X) π = c * midpointRiemannSum Y X π := by
   rw [midpointRiemannSum_def, midpointRiemannSum_def, mul_sum]
   exact sum_congr rfl fun _ _ ↦ by simp only [Pi.smul_apply, smul_eq_mul]; ring
+
 /-- Scalar Young integral increment $\int_s^t Y_u\,\mathrm{d}X_u$ via `RoughPath.youngIntegral`. -/
 noncomputable def scalarYoungIntegral (Y X : ℝ → ℝ) (s t : ℝ) : ℝ :=
   RoughPath.youngIntegral
     (fun u ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (Y u)) X (s, t)
+
 /-- Explicit equational unfolding of `PaperLib.ProbabilityTheory.scalarYoungIntegral`. -/
 theorem scalarYoungIntegral_def (Y X : ℝ → ℝ) : scalarYoungIntegral Y X = fun s t ↦
     RoughPath.youngIntegral
       (fun u ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (Y u)) X (s, t) := by
   rfl
+
 @[grind =] theorem scalarYoungIntegral_apply (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral Y X s t = RoughPath.youngIntegral
       (fun u ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (Y u)) X (s, t) := by
   rfl
+
 /-- Bridge identifying `leftItoSum Y X π` with `RoughPath.partitionGermSum` of `youngGerm`. -/
 theorem leftItoSum_eq_partitionGermSum_youngGerm (Y X : ℝ → ℝ) {n : ℕ} (π : Fin (n + 1) → ℝ) :
     leftItoSum Y X π = RoughPath.partitionGermSum (RoughPath.youngGerm
       (fun u ↦ ContinuousLinearMap.smulRight (ContinuousLinearMap.id ℝ ℝ) (Y u)) X) π := by
   rw [leftItoSum_def, RoughPath.partitionGermSum_def]
   exact sum_congr rfl fun i _ ↦ (youngGerm_scalarCLM_apply Y X _ _).symm
+
 private lemma norm_scalarCLM (z : ℝ) : ‖scalarCLM z‖ = |z| := by
   refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg z) fun x ↦ ?_) ?_
   · simp [scalarCLM, mul_comm]
   · simp [scalarCLM]
+
 private lemma holder_scalarCLM {a b β C_Y : ℝ} {Y : ℝ → ℝ}
     (hY : ∀ ⦃u v : ℝ⦄, u ∈ Icc a b → v ∈ Icc a b → |Y v - Y u| ≤ C_Y * |v - u| ^ β) :
     ∀ ⦃u v : ℝ⦄, u ∈ Icc a b → v ∈ Icc a b → ‖scalarCLM (Y v) - scalarCLM (Y u)‖ ≤
@@ -175,6 +191,7 @@ private lemma holder_scalarCLM {a b β C_Y : ℝ} {Y : ℝ → ℝ}
   have heq : scalarCLM (Y v) - scalarCLM (Y u) = scalarCLM (Y v - Y u) := by
     ext; simp [scalarCLM, mul_sub]
   rw [heq, norm_scalarCLM]; exact hY hu hv
+
 private lemma coboundary_scalar_youngGerm_le {a b β γ C_Y C_X s u t : ℝ} {Y X : ℝ → ℝ}
     (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hCY : 0 ≤ C_Y) (hCX : 0 ≤ C_X)
     (hY : ∀ ⦃u v : ℝ⦄, u ∈ Icc a b → v ∈ Icc a b → |Y v - Y u| ≤ C_Y * |v - u| ^ β)
@@ -186,6 +203,7 @@ private lemma coboundary_scalar_youngGerm_le {a b β γ C_Y C_X s u t : ℝ} {Y 
   exact RoughPath.norm_germCoboundary_youngGerm_le hγ hβ hCX hCY
     (fun _ _ hp hq ↦ by simpa only [Real.norm_eq_abs] using hX hp hq)
     (holder_scalarCLM hY) hs hu ht hsu hut
+
 /-- Diagonal vanishing $\int_t^t Y_u\,\mathrm{d}X_u = 0$ for all paths `Y, X` and `t : ℝ`. -/
 @[simp, grind =] theorem scalarYoungIntegral_self (Y X : ℝ → ℝ) (t : ℝ) :
     scalarYoungIntegral Y X t t = 0 := by
@@ -199,6 +217,7 @@ private lemma coboundary_scalar_youngGerm_le {a b β γ C_Y C_X s u t : ℝ} {Y 
       rw [RoughPath.dyadicInterpNode_apply]; ring
     rw [hnode, hnode, youngGerm_scalarCLM_apply, sub_self, mul_zero]
   simp_rw [hzero]; exact tendsto_const_nhds
+
 /-- Endpoint antisymmetry $\int_t^s Y_u\,\mathrm{d}X_u = -\int_s^t Y_u\,\mathrm{d}X_u$. -/
 theorem scalarYoungIntegral_swap (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral Y X t s = -scalarYoungIntegral Y X s t := by
@@ -208,6 +227,7 @@ theorem scalarYoungIntegral_swap (Y X : ℝ → ℝ) (s t : ℝ) :
   · simp
   · rw [scalarYoungIntegral_apply, scalarYoungIntegral_apply, RoughPath.youngIntegral_apply,
       RoughPath.youngIntegral_apply, RoughPath.sewingMap_swap_of_lt _ hts, neg_neg]
+
 /-- Constant integrand evaluation $\int_s^t c\,\mathrm{d}X_u = c (X(t) - X(s))$. -/
 @[simp] theorem scalarYoungIntegral_const_left (c : ℝ) (X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral (fun _ ↦ c) X s t = c * (X t - X s) := by
@@ -216,6 +236,7 @@ theorem scalarYoungIntegral_swap (Y X : ℝ → ℝ) (s t : ℝ) :
       RoughPath.chordalIncrement (fun u ↦ c * X u) := by
     ext ⟨u, v⟩; rw [youngGerm_scalarCLM_apply, RoughPath.chordalIncrement_apply]; ring
   rw [hgerm, RoughPath.sewingMap_chordalIncrement]; ring
+
 /-- Constant driver evaluation $\int_s^t Y_u\,\mathrm{d}c = 0$. -/
 @[simp] theorem scalarYoungIntegral_const_right (Y : ℝ → ℝ) (c s t : ℝ) :
     scalarYoungIntegral Y (fun _ ↦ c) s t = 0 := by
@@ -224,6 +245,7 @@ theorem scalarYoungIntegral_swap (Y X : ℝ → ℝ) (s t : ℝ) :
       RoughPath.chordalIncrement (fun _ ↦ (0 : ℝ)) := by
     ext ⟨u, v⟩; simp [RoughPath.chordalIncrement_apply]
   rw [hgerm, RoughPath.sewingMap_chordalIncrement, sub_self]
+
 private lemma sewingMap_const_smul (c : ℝ) (Ξ : ℝ × ℝ → ℝ) (s t : ℝ) :
     RoughPath.sewingMap (c • Ξ) (s, t) = c * RoughPath.sewingMap Ξ (s, t) := by
   have hle : ∀ {p q : ℝ}, p ≤ q →
@@ -245,6 +267,7 @@ private lemma sewingMap_const_smul (c : ℝ) (Ξ : ℝ × ℝ → ℝ) (s t : �
   · exact hle hst
   · rw [RoughPath.sewingMap_swap_of_lt _ hts, RoughPath.sewingMap_swap_of_lt _ hts, hle hts.le,
       mul_neg]
+
 @[simp] theorem scalarYoungIntegral_smul_left (c : ℝ) (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral (c • Y) X s t = c * scalarYoungIntegral Y X s t := by
   rw [scalarYoungIntegral_apply, scalarYoungIntegral_apply, RoughPath.youngIntegral_apply,
@@ -253,9 +276,11 @@ private lemma sewingMap_const_smul (c : ℝ) (Ξ : ℝ × ℝ → ℝ) (s t : �
       c • RoughPath.youngGerm (fun u ↦ scalarCLM (Y u)) X := by
     ext ⟨u, v⟩; simp only [Pi.smul_apply, youngGerm_scalarCLM_apply, smul_eq_mul]; ring
   rw [hgerm, sewingMap_const_smul]
+
 @[simp] theorem scalarYoungIntegral_neg_left (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral (-Y) X s t = -scalarYoungIntegral Y X s t := by
   simpa using scalarYoungIntegral_smul_left (-1) Y X s t
+
 @[simp] theorem scalarYoungIntegral_smul_right (c : ℝ) (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral Y (c • X) s t = c * scalarYoungIntegral Y X s t := by
   rw [scalarYoungIntegral_apply, scalarYoungIntegral_apply, RoughPath.youngIntegral_apply,
@@ -264,9 +289,11 @@ private lemma sewingMap_const_smul (c : ℝ) (Ξ : ℝ × ℝ → ℝ) (s t : �
       c • RoughPath.youngGerm (fun u ↦ scalarCLM (Y u)) X := by
     ext ⟨u, v⟩; simp only [youngGerm_scalarCLM_apply, Pi.smul_apply, smul_eq_mul]; ring
   rw [hgerm, sewingMap_const_smul]
+
 @[simp] theorem scalarYoungIntegral_neg_right (Y X : ℝ → ℝ) (s t : ℝ) :
     scalarYoungIntegral Y (-X) s t = -scalarYoungIntegral Y X s t := by
   simpa using scalarYoungIntegral_smul_right (-1) Y X s t
+
 private lemma sewingMap_add_of_timeControl {a b θ₁ θ₂ K₁ K₂ s t : ℝ} {Ξ₁ Ξ₂ : ℝ × ℝ → ℝ}
     (hθ₁ : 1 < θ₁) (hθ₂ : 1 < θ₂) (hK₁ : 0 ≤ K₁) (hK₂ : 0 ≤ K₂)
     (hcob₁ : ∀ ⦃p u q : ℝ⦄, p ∈ Icc a b → u ∈ Icc a b → q ∈ Icc a b → p ≤ u → u ≤ q →
@@ -302,6 +329,7 @@ theorem scalarYoungIntegral_add_adjacent (hβ : 0 < β) (hγ : 0 < γ) (hβγ : 
   (RoughPath.isChaslesAdditiveOn_youngIntegral hγ hβ (by linarith : 1 < γ + β) hCX hCY
     (fun _ _ hp hq ↦ by simpa only [Real.norm_eq_abs] using hX hp hq)
     (holder_scalarCLM hY) hs hu ht).symm
+
 /-- Additivity of `scalarYoungIntegral` in the integrand across $Y_1 \in C^{\beta_1}$ and
 $Y_2 \in C^{\beta_2}$. -/
 theorem scalarYoungIntegral_add_left (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hγ : 0 < γ)
@@ -321,6 +349,7 @@ theorem scalarYoungIntegral_add_left (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (
   exact hgerm ▸ sewingMap_add_of_timeControl hβ₁γ hβ₂γ (mul_nonneg hCY₁ hCX) (mul_nonneg hCY₂ hCX)
     (fun _ _ _ ↦ coboundary_scalar_youngGerm_le hβ₁.le hγ.le hCY₁ hCX hY₁ hX)
     (fun _ _ _ ↦ coboundary_scalar_youngGerm_le hβ₂.le hγ.le hCY₂ hCX hY₂ hX) hs ht
+
 /-- Subtraction linearity of `scalarYoungIntegral` in the integrand argument. -/
 theorem scalarYoungIntegral_sub_left (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hγ : 0 < γ)
     (hβ₁γ : 1 < β₁ + γ) (hβ₂γ : 1 < β₂ + γ) (hCY₁ : 0 ≤ C_Y₁) (hCY₂ : 0 ≤ C_Y₂) (hCX : 0 ≤ C_X)
@@ -335,6 +364,7 @@ theorem scalarYoungIntegral_sub_left (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (
     simpa only [Pi.neg_apply, neg_sub_neg, abs_sub_comm] using hY₂ hu hv
   rw [sub_eq_add_neg, scalarYoungIntegral_add_left hβ₁ hβ₂ hγ hβ₁γ hβ₂γ hCY₁ hCY₂ hCX
     hY₁ hY₂_neg hX hs ht, scalarYoungIntegral_neg_left, ← sub_eq_add_neg]
+
 /-- Additivity of `scalarYoungIntegral` in the driver across $X_1 \in C^{\gamma_1}$ and
 $X_2 \in C^{\gamma_2}$. -/
 theorem scalarYoungIntegral_add_right (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hγ₂ : 0 < γ₂)
@@ -354,6 +384,7 @@ theorem scalarYoungIntegral_add_right (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hγ�
   exact hgerm ▸ sewingMap_add_of_timeControl hβγ₁ hβγ₂ (mul_nonneg hCY hCX₁) (mul_nonneg hCY hCX₂)
     (fun _ _ _ ↦ coboundary_scalar_youngGerm_le hβ.le hγ₁.le hCY hCX₁ hY hX₁)
     (fun _ _ _ ↦ coboundary_scalar_youngGerm_le hβ.le hγ₂.le hCY hCX₂ hY hX₂) hs ht
+
 /-- Subtraction linearity of `scalarYoungIntegral` in the driving path argument. -/
 theorem scalarYoungIntegral_sub_right (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hγ₂ : 0 < γ₂)
     (hβγ₁ : 1 < β + γ₁) (hβγ₂ : 1 < β + γ₂) (hCY : 0 ≤ C_Y) (hCX₁ : 0 ≤ C_X₁) (hCX₂ : 0 ≤ C_X₂)
@@ -368,6 +399,7 @@ theorem scalarYoungIntegral_sub_right (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hγ�
     simpa only [Pi.neg_apply, neg_sub_neg, abs_sub_comm] using hX₂ hu hv
   rw [sub_eq_add_neg, scalarYoungIntegral_add_right hβ hγ₁ hγ₂ hβγ₁ hβγ₂ hCY hCX₁ hCX₂
     hY hX₁ hX₂_neg hs ht, scalarYoungIntegral_neg_right, ← sub_eq_add_neg]
+
 /-- Local sewing remainder bound for `scalarYoungIntegral` over $s \le t$ in $[a, b]$. -/
 theorem abs_scalarYoungIntegral_sub_mul_sub_le (hβ : 0 < β) (hγ : 0 < γ) (hβγ : 1 < β + γ)
     (hCY : 0 ≤ C_Y) (hCX : 0 ≤ C_X)
@@ -382,6 +414,7 @@ theorem abs_scalarYoungIntegral_sub_mul_sub_le (hβ : 0 < β) (hγ : 0 < γ) (h�
   simpa only [scalarYoungIntegral_apply, scalarCLM, ContinuousLinearMap.smulRight_apply,
     ContinuousLinearMap.id_apply, smul_eq_mul, Real.norm_eq_abs, mul_comm (X t - X s) (Y s),
     show 1 - γ - β = 1 - β - γ by ring, add_comm γ β] using hb
+
 /-- Total increment bound for `scalarYoungIntegral` over $s \le t$ in $[a, b]$. -/
 theorem abs_scalarYoungIntegral_le (hβ : 0 < β) (hγ : 0 < γ) (hβγ : 1 < β + γ)
     (hCY : 0 ≤ C_Y) (hCX : 0 ≤ C_X)
@@ -406,6 +439,7 @@ theorem scalarYoungIntegral_add_adjacent_of_holderOnWith (hβ : 0 < β) (hγ : 0
     scalarYoungIntegral Y X s u + scalarYoungIntegral Y X u t = scalarYoungIntegral Y X s t :=
   scalarYoungIntegral_add_adjacent (NNReal.coe_pos.mpr hβ) (NNReal.coe_pos.mpr hγ) hβγ
     C_Y.coe_nonneg C_X.coe_nonneg (holderOnWith_abs_sub_le hY) (holderOnWith_abs_sub_le hX) hs hu ht
+
 /-- `HolderOnWith` companion to `abs_scalarYoungIntegral_sub_mul_sub_le`. -/
 theorem abs_scalarYoungIntegral_sub_mul_sub_le_of_holderOnWith (hβ : 0 < β) (hγ : 0 < γ)
     (hβγ : 1 < (β : ℝ) + (γ : ℝ)) (hY : HolderOnWith C_Y β Y (Icc a b))
@@ -417,6 +451,7 @@ theorem abs_scalarYoungIntegral_sub_mul_sub_le_of_holderOnWith (hβ : 0 < β) (h
   abs_scalarYoungIntegral_sub_mul_sub_le (NNReal.coe_pos.mpr hβ) (NNReal.coe_pos.mpr hγ) hβγ
     C_Y.coe_nonneg C_X.coe_nonneg (holderOnWith_abs_sub_le hY) (holderOnWith_abs_sub_le hX)
     hs ht hst
+
 /-- `HolderOnWith` companion to `abs_scalarYoungIntegral_le`. -/
 theorem abs_scalarYoungIntegral_le_of_holderOnWith (hβ : 0 < β) (hγ : 0 < γ)
     (hβγ : 1 < (β : ℝ) + (γ : ℝ)) (hY : HolderOnWith C_Y β Y (Icc a b))
@@ -439,6 +474,7 @@ private lemma continuousOn_of_holder_bound {S : Set ℝ} (hγ : 0 < γ) (hC : 0 
   (HolderOnWith.of_dist_le (C := Real.toNNReal C) (r := Real.toNNReal γ) fun _ hv _ hu ↦ by
     simpa only [Real.dist_eq, Real.coe_toNNReal C hC, Real.coe_toNNReal γ hγ.le] using
       hA hu hv).continuousOn (Real.toNNReal_pos.mpr hγ)
+
 private lemma clipped_real_mesh {n : ℕ} {π : Fin (n + 1) → ℝ} (hmono : Monotone π)
     (hmesh : ∀ i : Fin n, π i.succ - π i.castSucc ≤ δ) (t : ℝ) (i : Fin n) :
     min (π i.succ) t - min (π i.castSucc) t ≤ δ := by
@@ -448,6 +484,7 @@ private lemma clipped_real_mesh {n : ℕ} {π : Fin (n + 1) → ℝ} (hmono : Mo
   · rw [min_eq_left h₁, min_eq_left (hle.trans h₁)]
   · rcases le_total (π i.castSucc) t with h₂ | h₂ <;>
       [rw [min_eq_right h₁, min_eq_left h₂]; rw [min_eq_right h₁, min_eq_right h₂]] <;> linarith
+
 /-- Explicit quadratic-variation bound `covariationSum A A π ≤ C ^ 2 * (b - a) * δ ^ (2 * γ - 1)`
 for $\gamma$-Hölder paths with $\gamma > 1 / 2$ along a monotone partition `π` of `[a, b]`. -/
 theorem covariationSum_self_le_of_holder {n : ℕ} {π : Fin (n + 1) → ℝ} (hγ : 1 / 2 < γ)
@@ -477,6 +514,7 @@ theorem covariationSum_self_le_of_holder {n : ℕ} {π : Fin (n + 1) → ℝ} (h
     exact hsq.trans ((mul_le_mul_of_nonneg_left hrpow (sq_nonneg C)).trans_eq (by ring))
   exact (sum_le_sum fun i _ ↦ hterm i).trans_eq
     (by rw [← sum_mul, ← mul_sum, Fin.sum_univ_succ_sub_castSucc, hlast, h0])
+
 /-- Vanishing of `covariationSum A A (τ k)` along any vanishing-mesh monotone partition family of
 `[a, b]` when `A` is $\gamma$-Hölder with $\gamma > 1 / 2$. -/
 theorem tendsto_covariationSum_self_of_holder (hγ : 1 / 2 < γ)
@@ -490,6 +528,7 @@ theorem tendsto_covariationSum_self_of_holder (hγ : 1 / 2 < γ)
       (hτ_mono k) (hτ_zero k) (hτ_last k) fun i ↦ (hmesh k i).trans (le_max_left _ _))
     (by simpa only [mul_zero] using
       (tendsto_max_zero_rpow (by linarith : 0 < 2 * γ - 1) hδ).const_mul (C ^ 2 * (b - a)))
+
 /-- Vanishing of clipped prefix quadratic variation `covariationSum A A (fun i ↦ min (τ k i) t)`
 for $t \in [a, b]$ when `A` is $\gamma$-Hölder with $\gamma > 1 / 2$. -/
 theorem tendsto_clipped_covariationSum_self_of_holder (hγ : 1 / 2 < γ)
@@ -504,6 +543,7 @@ theorem tendsto_clipped_covariationSum_self_of_holder (hγ : 1 / 2 < γ)
     (fun k _ _ hij ↦ min_le_min_right t (hτ_mono k hij))
     (fun k ↦ by rw [hτ_zero k, min_eq_left ht.1]) (fun k ↦ by rw [hτ_last k, min_eq_right ht.2])
     (fun k i ↦ clipped_real_mesh (hτ_mono k) (hmesh k) t i) hδ
+
 /-- Any continuous path `A` on `[a, b]` with `covariationSum A A (τ k) → 0` along a vanishing-mesh
 monotone partition family has zero Föllmer pathwise quadratic variation. -/
 theorem hasPathwiseQuadVarAlong_const_zero_of_tendsto_zero (hA_cont : ContinuousOn A (Icc a b))
@@ -526,6 +566,7 @@ theorem hasPathwiseQuadVarAlong_const_zero_of_tendsto_zero (hA_cont : Continuous
   exact mul_le_mul_of_nonneg_right
     ((by simpa only [Real.norm_eq_abs] using hM _ (hmem k i.castSucc) :
       |h (τ k i.castSucc)| ≤ M).trans (le_max_left _ _)) (sq_nonneg _)
+
 /-- Every $\gamma$-Hölder path on `[a, b]` with $\gamma > 1 / 2$ has zero Föllmer pathwise quadratic
 variation (`StieltjesFunction.const ℝ 0`) along any vanishing-mesh monotone partition family. -/
 theorem hasPathwiseQuadVarAlong_const_zero_of_holder (hγ : 1 / 2 < γ) (hC : 0 ≤ C)
@@ -537,6 +578,7 @@ theorem hasPathwiseQuadVarAlong_const_zero_of_holder (hγ : 1 / 2 < γ) (hC : 0 
   hasPathwiseQuadVarAlong_const_zero_of_tendsto_zero
     (continuousOn_of_holder_bound (by linarith) hC hA) hτ_mono hτ_zero hτ_last hmesh hδ
     (tendsto_covariationSum_self_of_holder hγ hA hτ_mono hτ_zero hτ_last hmesh hδ)
+
 /-- `HolderOnWith` wrapper for `hasPathwiseQuadVarAlong_const_zero_of_holder`. -/
 theorem hasPathwiseQuadVarAlong_const_zero_of_holderOnWith {γ' C' : ℝ≥0}
     (hγ : (1 / 2 : ℝ) < (γ' : ℝ)) (hA : HolderOnWith C' γ' A (Icc a b))
@@ -556,6 +598,7 @@ private lemma tendsto_zero_of_sq_le_mul {κ : Type*} {l : Filter κ} {f g r : κ
   have hsq : Tendsto (fun k ↦ f k ^ 2) l (𝓝 0) := squeeze_zero (fun _ ↦ sq_nonneg _) hf hprod
   exact tendsto_zero_iff_norm_tendsto_zero.mpr
     (by simpa only [Real.norm_eq_abs, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using hsq.sqrt)
+
 /-- Discrete Kunita–Watanabe / Cauchy–Schwarz vanishing of `covariationSum X A (τ k)`. -/
 theorem tendsto_covariationSum_of_zero_quadVar_right {ι κ : Type*} {l : Filter κ} {N : κ → ℕ}
     {X A : ι → ℝ} {τ : ∀ k, Fin (N k + 1) → ι} {L : ℝ}
@@ -592,6 +635,7 @@ private lemma exists_clipped_self_bound {f : ℝ → ℝ} (hf : ContinuousOn f (
           show ¬ (τ k i.castSucc ≤ t ∧ t < τ k i.succ) from fun hc ↦ not_lt_of_ge hc.1 h₂]
   exact hstrad.trans (add_le_add_right
     (sum_straddle_le (hτ_mono k) (hB_nn k) (fun i ↦ ⟨sq_nonneg _, hB_bd k i⟩) t) _)
+
 /-- Clipped prefix quadratic variation `covariationSum A A (fun i ↦ min (τ k i) t)` converges to `0`
 for $t \in [a, b]$ whenever `A` is continuous on `[a, b]` and `covariationSum A A (τ k) → 0`. -/
 theorem tendsto_clipped_covariationSum_self_of_zero_quadVar (hA_cont : ContinuousOn A (Icc a b))
@@ -604,6 +648,7 @@ theorem tendsto_clipped_covariationSum_self_of_zero_quadVar (hA_cont : Continuou
     exists_clipped_self_bound hA_cont hτ_mono hτ_zero hτ_last hmesh hδ ht
   exact squeeze_zero (fun _ ↦ covariationSum_self_nonneg A _) hB_le
     (by simpa only [add_zero] using hAA.add hB_lim)
+
 /-- Clipped prefix cross-covariation `covariationSum X A (fun i ↦ min (τ k i) t)` vanishes for
 $t \in [a, b]$ whenever `HasPathwiseQuadVarAlong X V a b l τ`, `A` is continuous, and
 `covariationSum A A (τ k) → 0`. -/
@@ -620,6 +665,7 @@ theorem HasPathwiseQuadVarAlong.tendsto_clipped_covariationSum_zero
     (mul_le_mul_of_nonneg_right (hB_le k) (covariationSum_self_nonneg A _))) (htot.add hB_lim)
     (tendsto_clipped_covariationSum_self_of_zero_quadVar hA_cont hτ_mono hτ_zero hτ_last
       hmesh hδ hAA ht)
+
 /-- **Perturbation invariance of Föllmer pathwise quadratic variation**: if
 `HasPathwiseQuadVarAlong X V a b l τ` ($a \le b$), `A` is continuous on `[a, b]`, and
 `covariationSum A A (τ k) → 0`, then `HasPathwiseQuadVarAlong (X + A) V a b l τ`. -/
@@ -666,6 +712,7 @@ theorem HasPathwiseQuadVarAlong.add_of_tendsto_covariationSum_zero
           (A (τ k i.succ) - A (τ k i.castSucc)) ^ 2)) := by
     rw [← sum_add_distrib]; exact sum_congr rfl fun _ _ ↦ by simp only [Pi.add_apply]; ring
   simp_rw [hsplit]; simpa only [add_zero] using (hqv h hh).add herr
+
 /-- Perturbation invariance of `HasPathwiseQuadVarAlong` under adding any $\gamma$-Hölder path `A`
 on `[a, b]` with $\gamma > 1 / 2$. -/
 theorem HasPathwiseQuadVarAlong.add_of_holder {γ C : ℝ}
@@ -677,6 +724,7 @@ theorem HasPathwiseQuadVarAlong.add_of_holder {γ C : ℝ}
   exact HasPathwiseQuadVarAlong.add_of_tendsto_covariationSum_zero hX hab
     (continuousOn_of_holder_bound (by linarith) hC hA)
     (tendsto_covariationSum_self_of_holder hγ hA hτ_mono hτ_zero hτ_last hmesh hδ)
+
 /-- `HolderOnWith` companion to `HasPathwiseQuadVarAlong.add_of_holder`. -/
 theorem HasPathwiseQuadVarAlong.add_of_holderOnWith {γ C : ℝ≥0}
     (hX : HasPathwiseQuadVarAlong X V a b l τ) (hab : a ≤ b)
@@ -738,6 +786,7 @@ theorem abs_midpointRiemannSum_sub_leftItoSum_le {n : ℕ} {π : Fin (n + 1) →
       _ = (2 : ℝ) ^ (-β) * C_Y * C_X * dt * δ ^ (β + γ - 1) := by ring
   exact ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ ↦ hterm i)).trans_eq
     (by rw [← sum_mul, ← mul_sum, Fin.sum_univ_succ_sub_castSucc, hlast, h0])
+
 /-- Convergence of `leftItoSum Y X (π_k k)` to `scalarYoungIntegral Y X s t` along any
 vanishing-mesh monotone partition family of `[s, t] ⊆ [a, b]` when $\beta + \gamma > 1$. -/
 theorem tendsto_leftItoSum_scalarYoungIntegral (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
@@ -757,6 +806,7 @@ theorem tendsto_leftItoSum_scalarYoungIntegral (hs : s ∈ Icc a b) (ht : t ∈ 
     (fun _ _ _ ↦ coboundary_scalar_youngGerm_le hβ.le hγ.le hCY hCX hY hX)
     hs ht hst hmono h0 hlast fun ε hε ↦ ?_
   filter_upwards [hδ.eventually (Iio_mem_nhds hε)] with k hk i; exact (hmesh k i).trans hk.le
+
 /-- Convergence of `midpointRiemannSum Y X (π_k k)` to `scalarYoungIntegral Y X s t` along any
 vanishing-mesh monotone partition family of `[s, t] ⊆ [a, b]` when $\beta + \gamma > 1$. -/
 theorem tendsto_midpointRiemannSum_scalarYoungIntegral (hs : s ∈ Icc a b) (ht : t ∈ Icc a b)
@@ -779,6 +829,7 @@ theorem tendsto_midpointRiemannSum_scalarYoungIntegral (hs : s ∈ Icc a b) (ht 
       rw [Real.norm_eq_abs]; exact abs_midpointRiemannSum_sub_leftItoSum_le hs ht hβ hβγ hCY hCX
         hY hX (hmono k) (h0 k) (hlast k) fun i ↦ (hmesh k i).trans (le_max_left _ _)) hK0
   simpa only [zero_add, sub_add_cancel] using herr.add hleft
+
 /-- `HolderOnWith` companion to `tendsto_leftItoSum_scalarYoungIntegral`. -/
 theorem tendsto_leftItoSum_scalarYoungIntegral_of_holderOnWith {β' γ' C_Y' C_X' : ℝ≥0}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (hβ : 0 < β') (hγ : 0 < γ')
@@ -791,6 +842,7 @@ theorem tendsto_leftItoSum_scalarYoungIntegral_of_holderOnWith {β' γ' C_Y' C_X
   tendsto_leftItoSum_scalarYoungIntegral hs ht hst (NNReal.coe_pos.mpr hβ) (NNReal.coe_pos.mpr hγ)
     hβγ C_Y'.coe_nonneg C_X'.coe_nonneg (holderOnWith_abs_sub_le hY) (holderOnWith_abs_sub_le hX)
     hmono h0 hlast hmesh hδ
+
 /-- `HolderOnWith` companion to `tendsto_midpointRiemannSum_scalarYoungIntegral`. -/
 theorem tendsto_midpointRiemannSum_scalarYoungIntegral_of_holderOnWith {β' γ' C_Y' C_X' : ℝ≥0}
     (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) (hβ : 0 < β') (hγ : 0 < γ')
@@ -803,6 +855,7 @@ theorem tendsto_midpointRiemannSum_scalarYoungIntegral_of_holderOnWith {β' γ' 
   tendsto_midpointRiemannSum_scalarYoungIntegral hs ht hst (NNReal.coe_pos.mpr hβ)
     (NNReal.coe_pos.mpr hγ) hβγ C_Y'.coe_nonneg C_X'.coe_nonneg
     (holderOnWith_abs_sub_le hY) (holderOnWith_abs_sub_le hX) hmono h0 hlast hmesh hδ
+
 private lemma lipschitz_deriv_on_Icc (hF : ContDiff ℝ 2 F) (c d : ℝ) :
     ∃ L ≥ 0, ∀ x ∈ Icc c d, ∀ y ∈ Icc c d, |deriv F y - deriv F x| ≤ L * |y - x| := by
   have hF' : ContDiff ℝ 1 (deriv F) := (show ContDiff ℝ ((1 : ℕ) + 1) F from hF).deriv'
@@ -825,6 +878,7 @@ private lemma lipschitz_deriv_on_Icc (hF : ContDiff ℝ 2 F) (c d : ℝ) :
   · simpa only [abs_of_nonneg (sub_nonneg.mpr hxy.le)] using hmvt hx hy hxy
   · simp
   · rw [abs_sub_comm, abs_sub_comm y x, abs_of_nonneg (sub_nonneg.mpr hyx.le)]; exact hmvt hy hx hyx
+
 /-- **Smooth first-order Young chain rule**: for $F \in C^2(\mathbb{R})$ and $\gamma$-Hölder `X` on
 `[a, b]` with $\gamma > 1 / 2$, $\int_s^t F'(X_u)\,\mathrm{d}X_u = F(X_t) - F(X_s)$ for
 $s, t \in [a, b]$. -/
@@ -865,6 +919,7 @@ theorem scalarYoungIntegral_deriv_comp (hF : ContDiff ℝ 2 F) (hγ : 1 / 2 < γ
   rcases le_or_gt s t with hst | hts
   · exact hle hs ht hst
   · rw [scalarYoungIntegral_swap _ X t s, hle ht hs hts.le]; ring
+
 /-- `HolderOnWith` companion to `scalarYoungIntegral_deriv_comp`. -/
 theorem scalarYoungIntegral_deriv_comp_of_holderOnWith {γ' C_X' : ℝ≥0}
     (hF : ContDiff ℝ 2 F) (hγ : (1 / 2 : ℝ) < (γ' : ℝ)) (hX : HolderOnWith C_X' γ' X (Icc a b))
@@ -885,6 +940,7 @@ private lemma abs_sub_rpow_le_mul_rpow {α κ u v : ℝ} (hκ : 0 < κ) (hκα :
     rw [Real.rpow_add hpos]
     exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hpos.le hvu_le (sub_nonneg.mpr hκα))
       (Real.rpow_nonneg hpos.le _)
+
 private lemma abs_le_abs_left_add_rpow {α C : ℝ} {f : ℝ → ℝ} (hα : 0 ≤ α) (hC : 0 ≤ C)
     (hf : ∀ ⦃u v : ℝ⦄, u ∈ Icc a b → v ∈ Icc a b → |f v - f u| ≤ C * |v - u| ^ α)
     {p : ℝ} (hp : p ∈ Icc a b) : |f p| ≤ |f a| + C * (b - a) ^ α := by
@@ -894,6 +950,7 @@ private lemma abs_le_abs_left_add_rpow {α C : ℝ} {f : ℝ → ℝ} (hα : 0 �
   rw [abs_of_nonneg (sub_nonneg.mpr hp.1)]
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow (sub_nonneg.mpr hp.1) (by linarith [hp.2]) hα) hC
+
 /-- Explicit $\gamma$-Hölder regularity of $u \mapsto \int_a^u Y_r\,\mathrm{d}X_r$ on `[a, b]` when
 $\beta, \gamma > 0$ and $\beta + \gamma > 1$. -/
 theorem holder_indefinite_scalarYoungIntegral (hab : a ≤ b) (hβ : 0 < β) (hγ : 0 < γ)
@@ -929,6 +986,7 @@ theorem holder_indefinite_scalarYoungIntegral (hab : a ≤ b) (hβ : 0 < β) (h�
   intro u v hu hv; rcases le_total u v with huv | hvu
   · simpa only [abs_of_nonneg (sub_nonneg.mpr huv)] using hord hu hv huv
   · rw [abs_sub_comm, abs_sub_comm v u, abs_of_nonneg (sub_nonneg.mpr hvu)]; exact hord hv hu hvu
+
 /-- `HolderOnWith` companion to `holder_indefinite_scalarYoungIntegral`. -/
 theorem holderOnWith_indefinite_scalarYoungIntegral {β' γ' C_Y' C_X' : ℝ≥0} (hab : a ≤ b)
     (hβ : 0 < β') (hγ : 0 < γ') (hβγ : 1 < (β' : ℝ) + (γ' : ℝ))
@@ -941,6 +999,7 @@ theorem holderOnWith_indefinite_scalarYoungIntegral {β' γ' C_Y' C_X' : ℝ≥0
     ((C_Y' : ℝ) * (C_X' : ℝ) / (1 - (2 : ℝ) ^ (1 - (β' : ℝ) - (γ' : ℝ)))) * (b - a) ^ (β' : ℝ)
   refine ⟨Real.toNNReal C₀, HolderOnWith.of_dist_le fun _ hv _ hu ↦ ?_⟩
   simpa only [Real.dist_eq, Real.coe_toNNReal C₀ hC0] using hbd hu hv
+
 /-- Continuity of $u \mapsto \int_a^u Y_r\,\mathrm{d}X_r$ on `[a, b]` when $\beta + \gamma > 1$. -/
 theorem continuousOn_indefinite_scalarYoungIntegral (hβ : 0 < β) (hγ : 0 < γ) (hβγ : 1 < β + γ)
     (hCY : 0 ≤ C_Y) (hCX : 0 ≤ C_X)
@@ -951,6 +1010,7 @@ theorem continuousOn_indefinite_scalarYoungIntegral (hβ : 0 < β) (hγ : 0 < γ
   · obtain ⟨hC0, hbd⟩ := holder_indefinite_scalarYoungIntegral hab hβ hγ hβγ hCY hCX hY hX
     exact continuousOn_of_holder_bound hγ hC0 hbd
   · rw [Icc_eq_empty_of_lt hba]; exact continuousOn_empty _
+
 /-- Explicit $\min(\beta, \delta)$-Hölder bound for `u ↦ Z u * Y u` on `[a, b]`. -/
 theorem holder_mul_on_Icc (hab : a ≤ b) (hβ : 0 < β) (hδ : 0 < δ) (hCZ : 0 ≤ C_Z) (hCY : 0 ≤ C_Y)
     (hZ : ∀ ⦃u v : ℝ⦄, u ∈ Icc a b → v ∈ Icc a b → |Z v - Z u| ≤ C_Z * |v - u| ^ δ)
@@ -980,6 +1040,7 @@ theorem holder_mul_on_Icc (hab : a ≤ b) (hβ : 0 < β) (hδ : 0 < δ) (hCZ : 0
       (by positivity))).trans_eq (by ring)
   rw [show Z v * Y v - Z u * Y u = (Z v - Z u) * Y v + Z u * (Y v - Y u) by ring]
   exact ((abs_add_le _ _).trans (add_le_add h1 h2)).trans_eq (by ring)
+
 /-- `HolderOnWith` companion to `holder_mul_on_Icc`. -/
 theorem holderOnWith_mul_on_Icc {β' δ' C_Z' C_Y' : ℝ≥0} (hab : a ≤ b) (hβ : 0 < β') (hδ : 0 < δ')
     (hZ : HolderOnWith C_Z' δ' Z (Icc a b)) (hY : HolderOnWith C_Y' β' Y (Icc a b)) :
@@ -992,6 +1053,7 @@ theorem holderOnWith_mul_on_Icc {β' δ' C_Z' C_Y' : ℝ≥0} (hab : a ≤ b) (h
       (b - a) ^ ((β' : ℝ) - min (β' : ℝ) (δ' : ℝ))
   refine ⟨Real.toNNReal C₀, HolderOnWith.of_dist_le fun _ hv _ hu ↦ ?_⟩
   simpa only [Real.dist_eq, Real.coe_toNNReal C₀ hC0, NNReal.coe_min] using hbd hu hv
+
 /-- **Young substitution (associativity)**: $\int_s^t Z_u\,\mathrm{d}(\int_a^\bullet Y_v\,
 \mathrm{d}X_v)_u = \int_s^t Z_u Y_u\,\mathrm{d}X_u$ for $s, t \in [a, b]$. -/
 theorem scalarYoungIntegral_indefinite_eq_mul (hβ : 0 < β) (hγ : 0 < γ) (hδ : 0 < δ)
@@ -1068,6 +1130,7 @@ theorem scalarYoungIntegral_indefinite_eq_mul (hβ : 0 < β) (hγ : 0 < γ) (hδ
   · change J₁ (s, t) = J₂ (s, t); dsimp only [J₁, J₂]
     rw [scalarYoungIntegral_swap Z I_Y t s, scalarYoungIntegral_swap _ X t s]
     exact congrArg Neg.neg (hord_eq ht hs hts.le)
+
 /-- `HolderOnWith` companion to `scalarYoungIntegral_indefinite_eq_mul`. -/
 theorem scalarYoungIntegral_indefinite_eq_mul_of_holderOnWith {β' γ' δ' C_X' C_Y' C_Z' : ℝ≥0}
     (hβ : 0 < β') (hγ : 0 < γ') (hδ : 0 < δ')
@@ -1091,6 +1154,7 @@ theorem holderOnWith_rpow_three_quarters_unit :
   refine HolderOnWith.of_dist_le fun x hx y hy ↦ ?_
   simpa only [Real.norm_eq_abs, abs_of_nonneg hx.1, abs_of_nonneg hy.1, NNReal.coe_div,
     NNReal.coe_ofNat] using hnorm.dist_le hx hy
+
 /-- **Positive persistent-regime witness ($\gamma = 3 / 4 > 1 / 2$)**: $x \mapsto x^{3 / 4}$ has
 zero Föllmer pathwise quadratic variation along `uniformGrid 1` on `[0, 1]`. -/
 theorem hasPathwiseQuadVarAlong_rpow_three_quarters_const_zero :
@@ -1101,6 +1165,7 @@ theorem hasPathwiseQuadVarAlong_rpow_three_quarters_const_zero :
     (monotone_uniformGrid zero_le_one) (uniformGrid_zero_index 1) (uniformGrid_last 1)
     (fun m i ↦ (uniformGrid_succ_sub_castSucc 1 m i).trans_le (one_div_pow (2 : ℝ) m).symm.le)
     (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
+
 /-- **Positive Young chain-rule witness**: $\int_0^1 x^{3 / 4}\,\mathrm{d}(x^{3 / 4}) = 1 / 2$
 without any second-order Itô correction. -/
 theorem scalarYoungIntegral_rpow_three_quarters_self_zero_one :
@@ -1116,6 +1181,7 @@ theorem scalarYoungIntegral_rpow_three_quarters_self_zero_one :
     holderOnWith_rpow_three_quarters_unit ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩
   simp only [hderiv, F] at hchain
   rw [hchain, Real.one_rpow, Real.zero_rpow (by norm_num)]; norm_num
+
 /-- **Critical Brownian-threshold sharpness witness on `[0, 1]`**: there exists a continuous
 trajectory `X : ℝ → ℝ` with unit Föllmer pathwise quadratic variation `StieltjesFunction.id` along
 `uniformGrid 1` (failing zero quadratic variation `StieltjesFunction.const ℝ 0`, with left

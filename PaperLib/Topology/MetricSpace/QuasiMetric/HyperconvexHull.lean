@@ -428,8 +428,10 @@ lemma isAmplePair_iff {d : X → X → ℝ} {f : (X → ℝ) × (X → ℝ)} :
 
 lemma IsAmplePair.fst_nonneg {d : X → X → ℝ} {f : (X → ℝ) × (X → ℝ)} (hf : IsAmplePair d f)
     (x : X) : 0 ≤ f.1 x := hf.1 x
+
 lemma IsAmplePair.snd_nonneg {d : X → X → ℝ} {f : (X → ℝ) × (X → ℝ)} (hf : IsAmplePair d f)
     (x : X) : 0 ≤ f.2 x := hf.2.1 x
+
 lemma IsAmplePair.le_add {d : X → X → ℝ} {f : (X → ℝ) × (X → ℝ)} (hf : IsAmplePair d f)
     (x y : X) : d x y ≤ f.2 x + f.1 y := hf.2.2 x y
 
@@ -622,17 +624,24 @@ variable {X : Type u} {d : X → X → ℝ}
 
 lemma isAmplePair (f : QuasiHyperconvexHull d) : IsAmplePair d (f.fst, f.snd) :=
   f.isMinimalAmple.isAmplePair
+
 lemma fst_nonneg (f : QuasiHyperconvexHull d) (x : X) : 0 ≤ f.fst x := f.isAmplePair.fst_nonneg x
+
 lemma snd_nonneg (f : QuasiHyperconvexHull d) (x : X) : 0 ≤ f.snd x := f.isAmplePair.snd_nonneg x
+
 lemma le_add (f : QuasiHyperconvexHull d) (x y : X) : d x y ≤ f.snd x + f.fst y :=
   f.isAmplePair.le_add x y
+
 lemma fst_eq_extremalFirst (f : QuasiHyperconvexHull d) (x : X) :
     f.fst x = extremalFirst d f.snd x := f.isMinimalAmple.fst_eq_extremalFirst x
+
 lemma snd_eq_extremalSecond (f : QuasiHyperconvexHull d) (x : X) :
     f.snd x = extremalSecond d f.fst x := f.isMinimalAmple.snd_eq_extremalSecond x
+
 lemma max_fst_sub_le (hd : QuasiUniformity.IsQuasiPseudometric d)
     (f : QuasiHyperconvexHull d) (x y : X) : max (f.fst y - f.fst x) 0 ≤ d x y :=
   f.isMinimalAmple.max_fst_sub_le hd x y
+
 lemma max_snd_sub_le (hd : QuasiUniformity.IsQuasiPseudometric d)
     (f : QuasiHyperconvexHull d) (x y : X) : max (f.snd y - f.snd x) 0 ≤ d y x :=
   f.isMinimalAmple.max_snd_sub_le hd x y

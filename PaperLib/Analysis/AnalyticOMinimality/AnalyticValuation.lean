@@ -37,12 +37,16 @@ private noncomputable abbrev L_anStar : Language := realExpansion anStarFamily
 
 private lemma fin_snoc1_0 {α : Type*} (x a : α) :
     @Fin.snoc 1 (fun _ ↦ α) ![x] a 0 = x := rfl
+
 private lemma fin_snoc1_1 {α : Type*} (x a : α) :
     @Fin.snoc 1 (fun _ ↦ α) ![x] a 1 = a := rfl
+
 private lemma fin_snoc12_0 {α : Type*} (x a b : α) :
     @Fin.snoc 2 (fun _ ↦ α) (@Fin.snoc 1 (fun _ ↦ α) ![x] a) b 0 = x := rfl
+
 private lemma fin_snoc12_1 {α : Type*} (x a b : α) :
     @Fin.snoc 2 (fun _ ↦ α) (@Fin.snoc 1 (fun _ ↦ α) ![x] a) b 1 = a := rfl
+
 private lemma fin_snoc12_2 {α : Type*} (x a b : α) :
     @Fin.snoc 2 (fun _ ↦ α) (@Fin.snoc 1 (fun _ ↦ α) ![x] a) b 2 = b := rfl
 

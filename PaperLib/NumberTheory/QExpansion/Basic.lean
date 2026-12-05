@@ -45,37 +45,55 @@ variable {m : ℕ}
 
 /-- Reflects a finite digit word `w : List (Fin (m + 1))` letterwise via `Fin.rev`. -/
 @[expose] def wordReflect (w : List (Fin (m + 1))) : List (Fin (m + 1)) := w.map Fin.rev
+
 theorem wordReflect_def (w : List (Fin (m + 1))) : wordReflect w = w.map Fin.rev := rfl
+
 @[simp, grind =] theorem wordReflect_length (w : List (Fin (m + 1))) :
     (wordReflect w).length = w.length := List.length_map _
+
 @[simp, grind =] theorem wordReflect_wordReflect (w : List (Fin (m + 1))) :
     wordReflect (wordReflect w) = w := by simp [wordReflect, List.map_map, Function.comp_def]
+
 theorem wordReflect_involutive : Function.Involutive (@wordReflect m) := wordReflect_wordReflect
+
 @[simp, grind =] theorem wordReflect_append (v w : List (Fin (m + 1))) :
     wordReflect (v ++ w) = wordReflect v ++ wordReflect w := List.map_append
+
 @[simp, grind =] theorem wordReflect_cons (a : Fin (m + 1)) (w : List (Fin (m + 1))) :
     wordReflect (a :: w) = a.rev :: wordReflect w := rfl
+
 @[simp, grind =] theorem wordReflect_nil : wordReflect ([] : List (Fin (m + 1))) = [] := rfl
+
 theorem wordReflect_getElem (w : List (Fin (m + 1))) {i : ℕ} (hi : i < (wordReflect w).length) :
     (wordReflect w)[i] = (w[i]'(wordReflect_length w ▸ hi)).rev := by simp [wordReflect]
 
 /-- Digitwise reflection `c i ↦ (c i).rev` on `ℕ → Fin (m + 1)`. -/
 @[expose] def qReflect (c : ℕ → Fin (m + 1)) : ℕ → Fin (m + 1) := fun i ↦ (c i).rev
+
 theorem qReflect_def (c : ℕ → Fin (m + 1)) : qReflect c = fun i ↦ (c i).rev := rfl
+
 @[simp, grind =] theorem qReflect_apply (c : ℕ → Fin (m + 1)) (i : ℕ) :
     qReflect c i = (c i).rev := rfl
+
 @[simp, grind =] theorem qReflect_qReflect (c : ℕ → Fin (m + 1)) :
     qReflect (qReflect c) = c := by ext i; simp
+
 theorem qReflect_involutive : Function.Involutive (@qReflect m) := qReflect_qReflect
+
 theorem qReflect_injective : Function.Injective (@qReflect m) := qReflect_involutive.injective
+
 @[simp] theorem qReflect_inj {a b : ℕ → Fin (m + 1)} : qReflect a = qReflect b ↔ a = b :=
   qReflect_injective.eq_iff
+
 @[simp] theorem qReflect_const_zero :
     qReflect (fun _ : ℕ ↦ (0 : Fin (m + 1))) = fun _ ↦ Fin.last m := by ext i; simp
+
 @[simp] theorem qReflect_const_last :
     qReflect (fun _ : ℕ ↦ Fin.last m) = fun _ ↦ (0 : Fin (m + 1)) := by ext i; simp
+
 theorem qReflect_shift (c : ℕ → Fin (m + 1)) :
     qReflect (PiNat.shift c) = PiNat.shift (qReflect c) := by ext i; simp [PiNat.shift_apply]
+
 theorem qReflect_prependWord (w : List (Fin (m + 1))) (c : ℕ → Fin (m + 1)) :
     qReflect (PiNat.prependWord w c) = PiNat.prependWord (wordReflect w) (qReflect c) := by
   ext i; rcases lt_or_ge i w.length with hi | hi
@@ -86,6 +104,7 @@ theorem qReflect_prependWord (w : List (Fin (m + 1))) (c : ℕ → Fin (m + 1)) 
 
 private lemma toLex_lt_iff {a b : ℕ → Fin (m + 1)} :
     toLex a < toLex b ↔ ∃ k : ℕ, (∀ i < k, a i = b i) ∧ a k < b k := Iff.rfl
+
 theorem toLex_lt_of_eq_lt {a b : ℕ → Fin (m + 1)} {k : ℕ}
     (heq : ∀ i < k, a i = b i) (hlt : a k < b k) : toLex a < toLex b := ⟨k, heq, hlt⟩
 
@@ -145,19 +164,24 @@ theorem toLex_lt_of_firstDiff_lt {a b c d : ℕ → Fin (m + 1)} {k : ℕ}
 @[expose] def wordInc (w : List (Fin (m + 1))) : List (Fin (m + 1)) :=
   if hw : w = [] then []
   else if w.getLast hw < Fin.last m then w.dropLast ++ [w.getLast hw + 1] else w
+
 theorem wordInc_def (w : List (Fin (m + 1))) : wordInc w = if hw : w = [] then []
     else if w.getLast hw < Fin.last m then w.dropLast ++ [w.getLast hw + 1] else w := rfl
+
 @[simp, grind =] theorem wordInc_nil : wordInc ([] : List (Fin (m + 1))) = [] := rfl
+
 @[simp, grind =] theorem wordInc_length (w : List (Fin (m + 1))) :
     (wordInc w).length = w.length := by
   rw [wordInc_def]; split_ifs with hw
   · simp [hw]
   · have := List.length_pos_of_ne_nil hw; simp [List.length_dropLast]; omega
   · rfl
+
 @[simp] theorem wordInc_append_singleton (w : List (Fin (m + 1))) (a : Fin (m + 1)) :
     wordInc (w ++ [a]) = if a < Fin.last m then w ++ [a + 1] else w ++ [a] := by
   rw [wordInc_def, dite_eq_right (List.append_ne_nil_of_right_ne_nil w (List.cons_ne_nil a []))]
   simp
+
 theorem wordInc_ne_nil {w : List (Fin (m + 1))} (hw : w ≠ []) : wordInc w ≠ [] := fun h0 ↦
   hw (List.length_eq_zero_iff.mp (by simpa [wordInc_length] using congrArg List.length h0))
 
@@ -165,19 +189,24 @@ theorem wordInc_ne_nil {w : List (Fin (m + 1))} (hw : w ≠ []) : wordInc w ≠ 
 @[expose] def wordDec (w : List (Fin (m + 1))) : List (Fin (m + 1)) :=
   if hw : w = [] then []
   else if 0 < w.getLast hw then w.dropLast ++ [w.getLast hw - 1] else w
+
 theorem wordDec_def (w : List (Fin (m + 1))) : wordDec w = if hw : w = [] then []
     else if 0 < w.getLast hw then w.dropLast ++ [w.getLast hw - 1] else w := rfl
+
 @[simp, grind =] theorem wordDec_nil : wordDec ([] : List (Fin (m + 1))) = [] := rfl
+
 @[simp, grind =] theorem wordDec_length (w : List (Fin (m + 1))) :
     (wordDec w).length = w.length := by
   rw [wordDec_def]; split_ifs with hw
   · simp [hw]
   · have := List.length_pos_of_ne_nil hw; simp [List.length_dropLast]; omega
   · rfl
+
 @[simp] theorem wordDec_append_singleton (w : List (Fin (m + 1))) (a : Fin (m + 1)) :
     wordDec (w ++ [a]) = if 0 < a then w ++ [a - 1] else w ++ [a] := by
   rw [wordDec_def, dite_eq_right (List.append_ne_nil_of_right_ne_nil w (List.cons_ne_nil a []))]
   simp
+
 theorem wordDec_ne_nil {w : List (Fin (m + 1))} (hw : w ≠ []) : wordDec w ≠ [] := fun h0 ↦
   hw (List.length_eq_zero_iff.mp (by simpa [wordDec_length] using congrArg List.length h0))
 
@@ -310,41 +339,51 @@ variable {m : ℕ}
 
 /-- A sequence `c : ℕ → Fin (m + 1)` is *infinite* if it has infinitely many nonzero digits. -/
 @[expose] def IsInfiniteSeq (c : ℕ → Fin (m + 1)) : Prop := ∀ N : ℕ, ∃ n ≥ N, c n ≠ 0
+
 theorem isInfiniteSeq_def (c : ℕ → Fin (m + 1)) :
     IsInfiniteSeq c = ∀ N : ℕ, ∃ n ≥ N, c n ≠ 0 := rfl
+
 theorem isInfiniteSeq_iff {c : ℕ → Fin (m + 1)} :
     IsInfiniteSeq c ↔ ∀ N : ℕ, ∃ n ≥ N, c n ≠ 0 := Iff.rfl
 
 /-- A sequence `c : ℕ → Fin (m + 1)` is *finite* if it is eventually zero. -/
 @[expose] def IsFiniteSeq (c : ℕ → Fin (m + 1)) : Prop := ∃ N : ℕ, ∀ n ≥ N, c n = 0
+
 theorem isFiniteSeq_def (c : ℕ → Fin (m + 1)) :
     IsFiniteSeq c = ∃ N : ℕ, ∀ n ≥ N, c n = 0 := rfl
+
 theorem isFiniteSeq_iff {c : ℕ → Fin (m + 1)} :
     IsFiniteSeq c ↔ ∃ N : ℕ, ∀ n ≥ N, c n = 0 := Iff.rfl
 
 /-- A sequence `c` is *doubly infinite* if both `c` and `qReflect c` are infinite. -/
 @[expose] def IsDoublyInfinite (c : ℕ → Fin (m + 1)) : Prop :=
   IsInfiniteSeq c ∧ IsInfiniteSeq (qReflect c)
+
 theorem isDoublyInfinite_def (c : ℕ → Fin (m + 1)) :
     IsDoublyInfinite c = (IsInfiniteSeq c ∧ IsInfiniteSeq (qReflect c)) := rfl
+
 theorem isDoublyInfinite_iff {c : ℕ → Fin (m + 1)} :
     IsDoublyInfinite c ↔ IsInfiniteSeq c ∧ IsInfiniteSeq (qReflect c) := Iff.rfl
 
 theorem not_isInfiniteSeq_iff_isFiniteSeq {c : ℕ → Fin (m + 1)} :
     ¬ IsInfiniteSeq c ↔ IsFiniteSeq c := by
   simp only [isInfiniteSeq_iff, isFiniteSeq_iff, not_forall, not_exists, not_and, not_not]
+
 theorem isInfiniteSeq_shift_iff {c : ℕ → Fin (m + 1)} :
     IsInfiniteSeq (PiNat.shift c) ↔ IsInfiniteSeq c := by
   simp only [isInfiniteSeq_iff, PiNat.shift_apply]
   refine ⟨fun h N ↦ let ⟨n, _, hne⟩ := h N; ⟨n + 1, by omega, hne⟩, fun h N ↦ ?_⟩
   obtain ⟨n, _, hne⟩ := h (N + 1); exact ⟨n - 1, by omega, by rwa [show n - 1 + 1 = n by omega]⟩
+
 theorem isFiniteSeq_shift_iff {c : ℕ → Fin (m + 1)} :
     IsFiniteSeq (PiNat.shift c) ↔ IsFiniteSeq c := by
   rw [← not_isInfiniteSeq_iff_isFiniteSeq, ← not_isInfiniteSeq_iff_isFiniteSeq,
     isInfiniteSeq_shift_iff]
+
 theorem isDoublyInfinite_shift_iff {c : ℕ → Fin (m + 1)} :
     IsDoublyInfinite (PiNat.shift c) ↔ IsDoublyInfinite c := by
   simp only [isDoublyInfinite_iff, isInfiniteSeq_shift_iff, qReflect_shift]
+
 theorem isInfiniteSeq_prependWord_iff (w : List (Fin (m + 1))) {c : ℕ → Fin (m + 1)} :
     IsInfiniteSeq (PiNat.prependWord w c) ↔ IsInfiniteSeq c := by
   simp only [isInfiniteSeq_iff]; constructor
@@ -352,20 +391,26 @@ theorem isInfiniteSeq_prependWord_iff (w : List (Fin (m + 1))) {c : ℕ → Fin 
     exact ⟨n - w.length, by omega, by rwa [PiNat.prependWord_apply_of_le (by omega)] at hne⟩
   · intro h N; obtain ⟨n, _, hne⟩ := h N
     exact ⟨w.length + n, by omega, by rwa [PiNat.prependWord_apply_length_add]⟩
+
 theorem isFiniteSeq_prependWord_iff (w : List (Fin (m + 1))) {c : ℕ → Fin (m + 1)} :
     IsFiniteSeq (PiNat.prependWord w c) ↔ IsFiniteSeq c := by
   rw [← not_isInfiniteSeq_iff_isFiniteSeq, ← not_isInfiniteSeq_iff_isFiniteSeq,
     isInfiniteSeq_prependWord_iff]
+
 theorem isDoublyInfinite_prependWord_iff (w : List (Fin (m + 1))) {c : ℕ → Fin (m + 1)} :
     IsDoublyInfinite (PiNat.prependWord w c) ↔ IsDoublyInfinite c := by
   simp only [isDoublyInfinite_iff, qReflect_prependWord, isInfiniteSeq_prependWord_iff]
+
 theorem isDoublyInfinite_qReflect_iff {c : ℕ → Fin (m + 1)} :
     IsDoublyInfinite (qReflect c) ↔ IsDoublyInfinite c := by
   simp only [isDoublyInfinite_iff, qReflect_qReflect, and_comm]
+
 theorem isInfiniteSeq_const_of_ne_zero {d : Fin (m + 1)} (hd : d ≠ 0) :
     IsInfiniteSeq (fun _ : ℕ ↦ d) := fun N ↦ ⟨N, le_rfl, hd⟩
+
 theorem not_isInfiniteSeq_const_zero : ¬ IsInfiniteSeq (fun _ : ℕ ↦ (0 : Fin (m + 1))) :=
   fun h ↦ let ⟨_, _, hne⟩ := h 0; hne rfl
+
 theorem isFiniteSeq_prependWord_const_zero (w : List (Fin (m + 1))) :
     IsFiniteSeq (PiNat.prependWord w fun _ ↦ 0) :=
   ⟨w.length, fun _ hn ↦ PiNat.prependWord_apply_of_le hn⟩
@@ -393,13 +438,16 @@ section QEval
 
 /-- The closed interval `[0, m / (q - 1)]` of real $q$-expansions over `{0, ..., m}`. -/
 @[expose] noncomputable def qInterval (m : ℕ) (q : ℝ) : Set ℝ := Set.Icc 0 ((m : ℝ) / (q - 1))
+
 theorem qInterval_def (m : ℕ) (q : ℝ) : qInterval m q = Set.Icc 0 ((m : ℝ) / (q - 1)) := rfl
+
 @[simp, grind =] theorem mem_qInterval_iff {m : ℕ} {q x : ℝ} :
     x ∈ qInterval m q ↔ 0 ≤ x ∧ x ≤ (m : ℝ) / (q - 1) := Iff.rfl
 
 /-- Evaluation of `c : ℕ → Fin (m + 1)` in base `q`: `∑' i : ℕ, (c i : ℝ) / q ^ (i + 1)`. -/
 @[expose] noncomputable def qEval (m : ℕ) (q : ℝ) (c : ℕ → Fin (m + 1)) : ℝ :=
   ∑' i : ℕ, (c i : ℝ) / q ^ (i + 1)
+
 theorem qEval_def (m : ℕ) (q : ℝ) (c : ℕ → Fin (m + 1)) :
     qEval m q c = ∑' i : ℕ, (c i : ℝ) / q ^ (i + 1) := rfl
 
@@ -415,18 +463,23 @@ theorem summable_qEval {q : ℝ} (hq : 1 < q) (c : ℕ → Fin (m + 1)) :
 
 theorem hasSum_qEval {q : ℝ} (hq : 1 < q) (c : ℕ → Fin (m + 1)) :
     HasSum (fun i : ℕ ↦ (c i : ℝ) / q ^ (i + 1)) (qEval m q c) := (summable_qEval hq c).hasSum
+
 theorem qEval_nonneg {q : ℝ} (hq : 1 < q) (c : ℕ → Fin (m + 1)) : 0 ≤ qEval m q c :=
   (hasSum_qEval hq c).nonneg fun _ ↦
     div_nonneg (Nat.cast_nonneg _) (pow_nonneg (zero_lt_one.trans hq).le _)
+
 theorem qEval_le {q : ℝ} (hq : 1 < q) (c : ℕ → Fin (m + 1)) : qEval m q c ≤ (m : ℝ) / (q - 1) := by
   rw [qEval_def, ← tsum_const_div_pow hq (m : ℝ)]
   exact (summable_qEval hq c).tsum_le_tsum (fun i ↦ div_le_div_of_nonneg_right
     (by exact_mod_cast Nat.le_of_lt_succ (c i).isLt) (pow_nonneg (zero_lt_one.trans hq).le _))
     (summable_const_div_pow hq (m : ℝ))
+
 theorem qEval_mem_qInterval {q : ℝ} (hq : 1 < q) (c : ℕ → Fin (m + 1)) :
     qEval m q c ∈ qInterval m q := ⟨qEval_nonneg hq c, qEval_le hq c⟩
+
 @[simp] theorem qEval_const_zero (q : ℝ) : qEval m q (fun _ : ℕ ↦ (0 : Fin (m + 1))) = 0 := by
   simp [qEval_def]
+
 theorem qEval_const_last {q : ℝ} (hq : 1 < q) :
     qEval m q (fun _ : ℕ ↦ Fin.last m) = (m : ℝ) / (q - 1) := by
   simp [qEval_def, tsum_const_div_pow hq (m : ℝ)]
@@ -556,6 +609,7 @@ theorem continuousOn_qEval_prod :
 theorem continuous_qEval {q : ℝ} (hq : 1 < q) : Continuous (qEval m q) :=
   continuousOn_qEval_prod.comp_continuous (continuous_const.prodMk continuous_id)
     fun _ ↦ ⟨hq, trivial⟩
+
 theorem continuousOn_qEval_base (c : ℕ → Fin (m + 1)) :
     ContinuousOn (fun q : ℝ ↦ qEval m q c) (Set.Ioi 1) :=
   continuousOn_qEval_prod.comp (continuousOn_id.prodMk continuousOn_const)
@@ -622,21 +676,27 @@ section QDist
 @[expose] noncomputable def qDist (m : ℕ) (a b : ℕ → Fin (m + 1)) : ℝ :=
   @ite ℝ (a = b) (Classical.propDecidable (a = b)) 0
     (((m : ℝ) + 1) ^ (-((PiNat.firstDiff a b : ℤ) + 1)))
+
 theorem qDist_def (m : ℕ) (a b : ℕ → Fin (m + 1)) : qDist m a b =
     @ite ℝ (a = b) (Classical.propDecidable (a = b)) 0
       (((m : ℝ) + 1) ^ (-((PiNat.firstDiff a b : ℤ) + 1))) := rfl
+
 @[simp, grind =] theorem qDist_self (m : ℕ) (a : ℕ → Fin (m + 1)) : qDist m a a = 0 := by
   rw [qDist_def, ite_eq_left rfl]
+
 theorem qDist_of_ne {m : ℕ} {a b : ℕ → Fin (m + 1)} (h : a ≠ b) :
     qDist m a b = ((m : ℝ) + 1) ^ (-((PiNat.firstDiff a b : ℤ) + 1)) := by
   rw [qDist_def, ite_eq_right h]
+
 theorem qDist_nonneg (m : ℕ) (a b : ℕ → Fin (m + 1)) : 0 ≤ qDist m a b := by
   by_cases h : a = b; · subst h; simp
   · rw [qDist_of_ne h]; positivity
+
 @[simp, grind =] theorem qDist_eq_zero {m : ℕ} {a b : ℕ → Fin (m + 1)} :
     qDist m a b = 0 ↔ a = b := by
   refine ⟨fun h0 ↦ ?_, fun h ↦ h ▸ qDist_self m a⟩; by_contra hne; rw [qDist_of_ne hne] at h0
   exact (zpow_pos (by positivity : (0 : ℝ) < (m : ℝ) + 1) _).ne' h0
+
 theorem qDist_comm (m : ℕ) (a b : ℕ → Fin (m + 1)) : qDist m a b = qDist m b a := by
   by_cases h : a = b; · subst h; simp
   · rw [qDist_of_ne h, qDist_of_ne (Ne.symm h), PiNat.firstDiff_comm]

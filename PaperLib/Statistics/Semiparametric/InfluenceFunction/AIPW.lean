@@ -51,6 +51,7 @@ theorem trtInd_def (z : 𝒲 × Bool × ℝ) : trtInd z = if z.2.1 then 1 else 0
 
 /-- Evaluation of `trtInd` on a treated observation (`true`). -/
 @[simp, grind =] theorem trtInd_true (w : 𝒲) (y : ℝ) : trtInd (w, true, y) = 1 := rfl
+
 /-- Evaluation of `trtInd` on an untreated observation (`false`). -/
 @[simp, grind =] theorem trtInd_false (w : 𝒲) (y : ℝ) : trtInd (w, false, y) = 0 := rfl
 

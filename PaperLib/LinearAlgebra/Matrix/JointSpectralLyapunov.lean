@@ -82,8 +82,11 @@ section VecNorm
 variable {ι : Type*} [Fintype ι]
 
 private noncomputable def eucNorm (x : ι → ℝ) : ℝ := ‖(WithLp.equiv 2 (ι → ℝ)).symm x‖
+
 private lemma eucNorm_def (x : ι → ℝ) : eucNorm x = ‖(WithLp.equiv 2 (ι → ℝ)).symm x‖ := rfl
+
 private lemma eucNorm_nonneg (x : ι → ℝ) : 0 ≤ eucNorm x := norm_nonneg _
+
 private lemma eucNorm_zero : eucNorm (0 : ι → ℝ) = 0 := by simp [eucNorm_def]
 
 private lemma eucNorm_smul (c : ℝ) (x : ι → ℝ) : eucNorm (c • x) = |c| * eucNorm x := by

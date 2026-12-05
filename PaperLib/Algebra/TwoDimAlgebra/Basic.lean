@@ -67,8 +67,10 @@ variable {R A B : Type*} [Semiring R] [NonUnitalNonAssocSemiring A] [NonUnitalNo
 def toLinearEquiv (e : A ≃ₙₐ[R] B) : A ≃ₗ[R] B where
   toFun := e; invFun := e.symm; left_inv := e.symm_apply_apply; right_inv := e.apply_symm_apply
   map_add' := map_add e; map_smul' := map_smul e
+
 @[simp, grind =] theorem toLinearEquiv_apply (e : A ≃ₙₐ[R] B) (a : A) :
     toLinearEquiv e a = e a := rfl
+
 @[simp, grind =] theorem toLinearEquiv_symm_apply (e : A ≃ₙₐ[R] B) (b : B) :
     (toLinearEquiv e).symm b = e.symm b := rfl
 end LinearEquivHelper
@@ -78,6 +80,7 @@ variable (R A : Type*) [CommSemiring R] [NonUnitalNonAssocSemiring A] [Module R 
   [IsScalarTower R A A] [SMulCommClass R A A]
 /-- The set of proper nonzero non-unital `R`-subalgebras of `A`. -/
 def nontrivialSubalgebras : Set (NonUnitalSubalgebra R A) := {S | S ≠ ⊥ ∧ S ≠ ⊤}
+
 theorem nontrivialSubalgebras_def :
     nontrivialSubalgebras R A = {S : NonUnitalSubalgebra R A | S ≠ ⊥ ∧ S ≠ ⊤} := rfl
 variable {R A}
@@ -112,10 +115,12 @@ def nontrivialSubalgebrasEquiv (e : A ≃ₙₐ[R] B) :
 @[simp, grind =] theorem nontrivialSubalgebrasEquiv_apply (e : A ≃ₙₐ[R] B)
     (S : nontrivialSubalgebras R A) :
     (nontrivialSubalgebrasEquiv e S : NonUnitalSubalgebra R B) = S.1.map e.toNonUnitalAlgHom := rfl
+
 @[simp, grind =] theorem nontrivialSubalgebrasEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (T : nontrivialSubalgebras R B) :
     ((nontrivialSubalgebrasEquiv e).symm T : NonUnitalSubalgebra R A) =
       T.1.map e.symm.toNonUnitalAlgHom := rfl
+
 /-- Isomorphic algebras have the same extended cardinality of nontrivial subalgebras. -/
 theorem encard_nontrivialSubalgebras_congr (e : A ≃ₙₐ[R] B) :
     (nontrivialSubalgebras R A).encard = (nontrivialSubalgebras R B).encard :=
@@ -128,14 +133,19 @@ section NonzeroIdempotents
 variable {A : Type*} [Mul A] [Zero A]
 /-- An element `u` is a nonzero idempotent if `u ≠ 0` and `u * u = u`. -/
 def IsNonzeroIdempotent (u : A) : Prop := u ≠ 0 ∧ u * u = u
+
 theorem isNonzeroIdempotent_def (u : A) : IsNonzeroIdempotent u = (u ≠ 0 ∧ u * u = u) := rfl
+
 @[simp, grind =] theorem isNonzeroIdempotent_iff (u : A) :
     IsNonzeroIdempotent u ↔ u ≠ 0 ∧ u * u = u := Iff.rfl
+
 variable (A) in
 /-- The set of nonzero idempotents of `A`. -/
 def nonzeroIdempotents : Set A := {u | IsNonzeroIdempotent u}
+
 variable (A) in
 theorem nonzeroIdempotents_def : nonzeroIdempotents A = {u : A | IsNonzeroIdempotent u} := rfl
+
 @[simp, grind =] theorem mem_nonzeroIdempotents_iff (u : A) :
     u ∈ nonzeroIdempotents A ↔ IsNonzeroIdempotent u := Iff.rfl
 end NonzeroIdempotents
@@ -147,13 +157,17 @@ theorem isNonzeroIdempotent_map_iff (e : A ≃ₙₐ[R] B) (u : A) :
     IsNonzeroIdempotent (e u) ↔ IsNonzeroIdempotent u := by
   simp only [isNonzeroIdempotent_iff, ← map_mul e, ne_eq, map_eq_zero_iff e e.injective,
     EmbeddingLike.apply_eq_iff_eq]
+
 /-- Transport of nonzero idempotents along `e : A ≃ₙₐ[R] B`. -/
 def nonzeroIdempotentsEquiv (e : A ≃ₙₐ[R] B) : nonzeroIdempotents A ≃ nonzeroIdempotents B :=
   Equiv.subtypeEquiv e.toEquiv fun u ↦ (isNonzeroIdempotent_map_iff e u).symm
+
 @[simp, grind =] theorem nonzeroIdempotentsEquiv_apply (e : A ≃ₙₐ[R] B)
     (u : nonzeroIdempotents A) : (nonzeroIdempotentsEquiv e u : B) = e u.1 := rfl
+
 @[simp, grind =] theorem nonzeroIdempotentsEquiv_symm_apply (e : A ≃ₙₐ[R] B)
     (v : nonzeroIdempotents B) : ((nonzeroIdempotentsEquiv e).symm v : A) = e.symm v.1 := rfl
+
 /-- Isomorphic non-unital algebras have the same extended cardinality of nonzero idempotents. -/
 theorem encard_nonzeroIdempotents_congr (e : A ≃ₙₐ[R] B) :
     (nonzeroIdempotents A).encard = (nonzeroIdempotents B).encard :=
@@ -166,45 +180,62 @@ section IdealSubmodules
 variable (R : Type*) {A : Type*} [Semiring R] [NonUnitalNonAssocSemiring A] [Module R A]
 /-- A submodule `I` of `A` is a left ideal submodule if `a * x ∈ I` for all `a : A`, `x ∈ I`. -/
 def IsLeftIdealSubmodule (I : Submodule R A) : Prop := ∀ a : A, ∀ x ∈ I, a * x ∈ I
+
 /-- A submodule `I` of `A` is a right ideal submodule if `x * a ∈ I` for all `x ∈ I`, `a : A`. -/
 def IsRightIdealSubmodule (I : Submodule R A) : Prop := ∀ x ∈ I, ∀ a : A, x * a ∈ I
+
 /-- A submodule `I` of `A` is a two-sided ideal submodule if it is both left and right. -/
 def IsTwoSidedIdealSubmodule (I : Submodule R A) : Prop :=
   IsLeftIdealSubmodule R I ∧ IsRightIdealSubmodule R I
+
 theorem isLeftIdealSubmodule_def (I : Submodule R A) :
     IsLeftIdealSubmodule R I = (∀ a : A, ∀ x ∈ I, a * x ∈ I) := rfl
+
 theorem isRightIdealSubmodule_def (I : Submodule R A) :
     IsRightIdealSubmodule R I = (∀ x ∈ I, ∀ a : A, x * a ∈ I) := rfl
+
 theorem isTwoSidedIdealSubmodule_def (I : Submodule R A) :
     IsTwoSidedIdealSubmodule R I = (IsLeftIdealSubmodule R I ∧ IsRightIdealSubmodule R I) := rfl
+
 @[simp, grind =] theorem isLeftIdealSubmodule_iff (I : Submodule R A) :
     IsLeftIdealSubmodule R I ↔ ∀ a : A, ∀ x ∈ I, a * x ∈ I := Iff.rfl
+
 @[simp, grind =] theorem isRightIdealSubmodule_iff (I : Submodule R A) :
     IsRightIdealSubmodule R I ↔ ∀ x ∈ I, ∀ a : A, x * a ∈ I := Iff.rfl
+
 @[simp, grind =] theorem isTwoSidedIdealSubmodule_iff (I : Submodule R A) :
     IsTwoSidedIdealSubmodule R I ↔ IsLeftIdealSubmodule R I ∧ IsRightIdealSubmodule R I := Iff.rfl
+
 theorem isLeftIdealSubmodule_bot : IsLeftIdealSubmodule R (⊥ : Submodule R A) :=
   fun _ _ hx ↦ by simp [(Submodule.mem_bot R).mp hx]
+
 theorem isLeftIdealSubmodule_top : IsLeftIdealSubmodule R (⊤ : Submodule R A) :=
   fun _ _ _ ↦ Submodule.mem_top
+
 theorem isRightIdealSubmodule_bot : IsRightIdealSubmodule R (⊥ : Submodule R A) :=
   fun _ hx _ ↦ by simp [(Submodule.mem_bot R).mp hx]
+
 theorem isRightIdealSubmodule_top : IsRightIdealSubmodule R (⊤ : Submodule R A) :=
   fun _ _ _ ↦ Submodule.mem_top
+
 theorem isTwoSidedIdealSubmodule_bot : IsTwoSidedIdealSubmodule R (⊥ : Submodule R A) :=
   ⟨isLeftIdealSubmodule_bot R, isRightIdealSubmodule_bot R⟩
+
 theorem isTwoSidedIdealSubmodule_top : IsTwoSidedIdealSubmodule R (⊤ : Submodule R A) :=
   ⟨isLeftIdealSubmodule_top R, isRightIdealSubmodule_top R⟩
+
 theorem isLeftIdealSubmodule_span_singleton_iff [SMulCommClass R A A] (v : A) :
     IsLeftIdealSubmodule R (Submodule.span R {v}) ↔ ∀ a : A, a * v ∈ Submodule.span R {v} :=
   ⟨fun h a ↦ h a v (Submodule.subset_span (Set.mem_singleton v)), fun h a x hx ↦ by
     rcases Submodule.mem_span_singleton.mp hx with ⟨r, rfl⟩
     rw [mul_smul_comm]; exact Submodule.smul_mem _ r (h a)⟩
+
 theorem isRightIdealSubmodule_span_singleton_iff [IsScalarTower R A A] (v : A) :
     IsRightIdealSubmodule R (Submodule.span R {v}) ↔ ∀ a : A, v * a ∈ Submodule.span R {v} :=
   ⟨fun h a ↦ h v (Submodule.subset_span (Set.mem_singleton v)) a, fun h x hx a ↦ by
     rcases Submodule.mem_span_singleton.mp hx with ⟨r, rfl⟩
     rw [smul_mul_assoc]; exact Submodule.smul_mem _ r (h a)⟩
+
 theorem isTwoSidedIdealSubmodule_span_singleton_iff
     [IsScalarTower R A A] [SMulCommClass R A A] (v : A) :
     IsTwoSidedIdealSubmodule R (Submodule.span R {v}) ↔
@@ -214,26 +245,33 @@ theorem isTwoSidedIdealSubmodule_span_singleton_iff
 variable (A)
 /-- The set of proper nonzero left ideal submodules of `A`. -/
 def nontrivialLeftIdeals : Set (Submodule R A) := {I | IsLeftIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤}
+
 /-- The set of proper nonzero right ideal submodules of `A`. -/
 def nontrivialRightIdeals : Set (Submodule R A) :=
   {I | IsRightIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤}
+
 /-- The set of proper nonzero two-sided ideal submodules of `A`. -/
 def nontrivialTwoSidedIdeals : Set (Submodule R A) :=
   {I | IsTwoSidedIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤}
+
 theorem nontrivialLeftIdeals_def :
     nontrivialLeftIdeals R A = {I : Submodule R A | IsLeftIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤} :=
   rfl
+
 theorem nontrivialRightIdeals_def :
     nontrivialRightIdeals R A = {I : Submodule R A | IsRightIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤} :=
   rfl
+
 theorem nontrivialTwoSidedIdeals_def :
     nontrivialTwoSidedIdeals R A =
       {I : Submodule R A | IsTwoSidedIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤} := rfl
 variable {R A}
 @[simp, grind =] theorem mem_nontrivialLeftIdeals_iff {I : Submodule R A} :
     I ∈ nontrivialLeftIdeals R A ↔ IsLeftIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤ := Iff.rfl
+
 @[simp, grind =] theorem mem_nontrivialRightIdeals_iff {I : Submodule R A} :
     I ∈ nontrivialRightIdeals R A ↔ IsRightIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤ := Iff.rfl
+
 @[simp, grind =] theorem mem_nontrivialTwoSidedIdeals_iff {I : Submodule R A} :
     I ∈ nontrivialTwoSidedIdeals R A ↔ IsTwoSidedIdealSubmodule R I ∧ I ≠ ⊥ ∧ I ≠ ⊤ := Iff.rfl
 end IdealSubmodules
@@ -251,6 +289,7 @@ theorem isLeftIdealSubmodule_map_iff (e : A ≃ₙₐ[R] B) (I : Submodule R A) 
     fun hI b y hy ↦ by
       rcases Submodule.mem_map.mp hy with ⟨x, hx, rfl⟩
       exact Submodule.mem_map.mpr ⟨e.symm b * x, hI (e.symm b) x hx, by simp [map_mul]⟩⟩
+
 theorem isRightIdealSubmodule_map_iff (e : A ≃ₙₐ[R] B) (I : Submodule R A) :
     IsRightIdealSubmodule R (I.map (toLinearEquiv e).toLinearMap) ↔ IsRightIdealSubmodule R I :=
   ⟨fun hI x hx a ↦ by
@@ -260,6 +299,7 @@ theorem isRightIdealSubmodule_map_iff (e : A ≃ₙₐ[R] B) (I : Submodule R A)
     fun hI y hy b ↦ by
       rcases Submodule.mem_map.mp hy with ⟨x, hx, rfl⟩
       exact Submodule.mem_map.mpr ⟨x * e.symm b, hI x hx (e.symm b), by simp [map_mul]⟩⟩
+
 theorem isTwoSidedIdealSubmodule_map_iff (e : A ≃ₙₐ[R] B) (I : Submodule R A) :
     IsTwoSidedIdealSubmodule R (I.map (toLinearEquiv e).toLinearMap) ↔
       IsTwoSidedIdealSubmodule R I := by
@@ -272,6 +312,7 @@ def nontrivialLeftIdealsEquiv (e : A ≃ₙₐ[R] B) :
   Equiv.subtypeEquiv (Submodule.orderIsoMapComap (toLinearEquiv e)).toEquiv fun _ ↦ by
     simp only [mem_nontrivialLeftIdeals_iff, OrderIso.coe_toEquiv, Submodule.orderIsoMapComap_apply,
       isLeftIdealSubmodule_map_iff, ne_eq, Submodule.map_eq_bot_iff, Submodule.map_eq_top_iff]
+
 /-- Transport of nontrivial right ideal submodules along `e : A ≃ₙₐ[R] B`. -/
 def nontrivialRightIdealsEquiv (e : A ≃ₙₐ[R] B) :
     nontrivialRightIdeals R A ≃ nontrivialRightIdeals R B :=
@@ -279,6 +320,7 @@ def nontrivialRightIdealsEquiv (e : A ≃ₙₐ[R] B) :
     simp only [mem_nontrivialRightIdeals_iff, OrderIso.coe_toEquiv,
       Submodule.orderIsoMapComap_apply, isRightIdealSubmodule_map_iff, ne_eq,
       Submodule.map_eq_bot_iff, Submodule.map_eq_top_iff]
+
 /-- Transport of nontrivial two-sided ideal submodules along `e : A ≃ₙₐ[R] B`. -/
 def nontrivialTwoSidedIdealsEquiv (e : A ≃ₙₐ[R] B) :
     nontrivialTwoSidedIdeals R A ≃ nontrivialTwoSidedIdeals R B :=
@@ -290,21 +332,26 @@ def nontrivialTwoSidedIdealsEquiv (e : A ≃ₙₐ[R] B) :
 @[simp, grind =] theorem nontrivialLeftIdealsEquiv_apply (e : A ≃ₙₐ[R] B)
     (I : nontrivialLeftIdeals R A) :
     (nontrivialLeftIdealsEquiv e I : Submodule R B) = I.1.map (toLinearEquiv e).toLinearMap := rfl
+
 @[simp, grind =] theorem nontrivialRightIdealsEquiv_apply (e : A ≃ₙₐ[R] B)
     (I : nontrivialRightIdeals R A) :
     (nontrivialRightIdealsEquiv e I : Submodule R B) = I.1.map (toLinearEquiv e).toLinearMap := rfl
+
 @[simp, grind =] theorem nontrivialTwoSidedIdealsEquiv_apply (e : A ≃ₙₐ[R] B)
     (I : nontrivialTwoSidedIdeals R A) :
     (nontrivialTwoSidedIdealsEquiv e I : Submodule R B) =
       I.1.map (toLinearEquiv e).toLinearMap := rfl
+
 /-- Isomorphic algebras have the same extended cardinality of nontrivial left ideals. -/
 theorem encard_nontrivialLeftIdeals_congr (e : A ≃ₙₐ[R] B) :
     (nontrivialLeftIdeals R A).encard = (nontrivialLeftIdeals R B).encard :=
   ENat.card_congr (nontrivialLeftIdealsEquiv e)
+
 /-- Isomorphic algebras have the same extended cardinality of nontrivial right ideals. -/
 theorem encard_nontrivialRightIdeals_congr (e : A ≃ₙₐ[R] B) :
     (nontrivialRightIdeals R A).encard = (nontrivialRightIdeals R B).encard :=
   ENat.card_congr (nontrivialRightIdealsEquiv e)
+
 /-- Isomorphic algebras have the same extended cardinality of nontrivial two-sided ideals. -/
 theorem encard_nontrivialTwoSidedIdeals_congr (e : A ≃ₙₐ[R] B) :
     (nontrivialTwoSidedIdeals R A).encard = (nontrivialTwoSidedIdeals R B).encard :=
@@ -316,8 +363,10 @@ end IdealSubmodulesEquiv
 section Simple
 /-- A magma with zero has nonzero multiplication if there exist `x, y` with `x * y ≠ 0`. -/
 def IsNonZeroMul (A : Type*) [Mul A] [Zero A] : Prop := ∃ x y : A, x * y ≠ 0
+
 theorem isNonZeroMul_def (A : Type*) [Mul A] [Zero A] :
     IsNonZeroMul A = (∃ x y : A, x * y ≠ 0) := rfl
+
 @[simp, grind =] theorem isNonZeroMul_iff (A : Type*) [Mul A] [Zero A] :
     IsNonZeroMul A ↔ ∃ x y : A, x * y ≠ 0 := Iff.rfl
 
@@ -325,9 +374,11 @@ theorem isNonZeroMul_def (A : Type*) [Mul A] [Zero A] :
 ideal submodules are `⊥` and `⊤`. -/
 def IsSimple (R A : Type*) [Semiring R] [NonUnitalNonAssocSemiring A] [Module R A] : Prop :=
   IsNonZeroMul A ∧ ∀ I : Submodule R A, IsTwoSidedIdealSubmodule R I → I = ⊥ ∨ I = ⊤
+
 theorem isSimple_def (R A : Type*) [Semiring R] [NonUnitalNonAssocSemiring A] [Module R A] :
     IsSimple R A =
       (IsNonZeroMul A ∧ ∀ I : Submodule R A, IsTwoSidedIdealSubmodule R I → I = ⊥ ∨ I = ⊤) := rfl
+
 @[simp, grind =] theorem isSimple_iff (R A : Type*) [Semiring R] [NonUnitalNonAssocSemiring A]
     [Module R A] :
     IsSimple R A ↔
@@ -392,15 +443,20 @@ variable {A : Type*} [NonUnitalNonAssocRing A]
 /-- An element `e` is a left quasiunit if `e * (u * v) = (e * u) * v + u * (e * v) - u * v`. -/
 def IsLeftQuasiunit (e : A) : Prop :=
   ∀ u v : A, e * (u * v) = (e * u) * v + u * (e * v) - u * v
+
 theorem isLeftQuasiunit_def (e : A) :
     IsLeftQuasiunit e = (∀ u v : A, e * (u * v) = (e * u) * v + u * (e * v) - u * v) := rfl
+
 @[simp, grind =] theorem isLeftQuasiunit_iff (e : A) :
     IsLeftQuasiunit e ↔ ∀ u v : A, e * (u * v) = (e * u) * v + u * (e * v) - u * v := Iff.rfl
+
 variable (A) in
 /-- The set of left quasiunits of `A`. -/
 def leftQuasiunits : Set A := {e | IsLeftQuasiunit e}
+
 variable (A) in
 theorem leftQuasiunits_def : leftQuasiunits A = {e : A | IsLeftQuasiunit e} := rfl
+
 @[simp, grind =] theorem mem_leftQuasiunits_iff (e : A) :
     e ∈ leftQuasiunits A ↔ IsLeftQuasiunit e := Iff.rfl
 variable {R B : Type*} [NonUnitalNonAssocRing B] [SMul R A] [SMul R B]
@@ -412,17 +468,22 @@ theorem isLeftQuasiunit_map_iff (e : A ≃ₙₐ[R] B) (x : A) :
     fun hx u v ↦ by
       simpa only [map_mul, map_add, map_sub, NonUnitalAlgEquiv.coe_toRingEquiv,
         NonUnitalAlgEquiv.apply_symm_apply] using congrArg e (hx (e.symm u) (e.symm v))⟩
+
 /-- Transport of left quasiunits along `e : A ≃ₙₐ[R] B`. -/
 def leftQuasiunitsEquiv (e : A ≃ₙₐ[R] B) : leftQuasiunits A ≃ leftQuasiunits B :=
   Equiv.subtypeEquiv e.toEquiv fun x ↦ (isLeftQuasiunit_map_iff e x).symm
+
 @[simp, grind =] theorem leftQuasiunitsEquiv_apply (e : A ≃ₙₐ[R] B) (x : leftQuasiunits A) :
     (leftQuasiunitsEquiv e x : B) = e x.1 := rfl
+
 @[simp, grind =] theorem leftQuasiunitsEquiv_symm_apply (e : A ≃ₙₐ[R] B) (y : leftQuasiunits B) :
     ((leftQuasiunitsEquiv e).symm y : A) = e.symm y.1 := rfl
+
 /-- Isomorphic non-unital rings have the same extended cardinality of left quasiunits. -/
 theorem encard_leftQuasiunits_congr (e : A ≃ₙₐ[R] B) :
     (leftQuasiunits A).encard = (leftQuasiunits B).encard :=
   ENat.card_congr (leftQuasiunitsEquiv e)
+
 /-- Existence of a left quasiunit is invariant under non-unital algebra equivalence. -/
 theorem nonempty_leftQuasiunits_congr (e : A ≃ₙₐ[R] B) :
     (leftQuasiunits A).Nonempty ↔ (leftQuasiunits B).Nonempty :=
@@ -455,9 +516,13 @@ def kronPairVec {R : Type*} [Mul R] (u v : Fin 2 → R) : Fin 4 → R :=
 section Kron
 variable {R : Type*} [Mul R] (u v : Fin 2 → R)
 theorem kronPairVec_def : kronPairVec u v = ![u 0 * v 0, u 0 * v 1, u 1 * v 0, u 1 * v 1] := rfl
+
 @[simp, grind =] theorem kronPairVec_zero : kronPairVec u v 0 = u 0 * v 0 := rfl
+
 @[simp, grind =] theorem kronPairVec_one : kronPairVec u v 1 = u 0 * v 1 := rfl
+
 @[simp, grind =] theorem kronPairVec_two : kronPairVec u v 2 = u 1 * v 0 := rfl
+
 @[simp, grind =] theorem kronPairVec_three : kronPairVec u v 3 = u 1 * v 1 := rfl
 end Kron
 
@@ -465,6 +530,7 @@ namespace StructMatrix
 
 /-- The zero structure-constants matrix. -/
 def zero (R : Type*) [Zero R] : StructMatrix R := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
+
 /-- The `2 × 4` matrix of structure constants of `M`. -/
 def toMatrix2x4 {R : Type*} (M : StructMatrix R) : Matrix (Fin 2) (Fin 4) R :=
   Matrix.of fun i j ↦ match i, j with
@@ -479,30 +545,48 @@ structure Alg {R : Type*} (M : StructMatrix R) where
 
 /-- Construct an element of `M.Alg` from coordinates `(x, y)`. -/
 def mkVec {R : Type*} (M : StructMatrix R) (x y : R) : M.Alg := ⟨x, y⟩
+
 /-- Coordinate vector `![u.fst, u.snd]` of an element `u : M.Alg`. -/
 def coords {R : Type*} (M : StructMatrix R) (u : M.Alg) : Fin 2 → R := ![u.fst, u.snd]
+
 /-- First standard basis vector `(1, 0)` of `M.Alg`. -/
 def e₁ {R : Type*} [Zero R] [One R] (M : StructMatrix R) : M.Alg := M.mkVec 1 0
+
 /-- Second standard basis vector `(0, 1)` of `M.Alg`. -/
 def e₂ {R : Type*} [Zero R] [One R] (M : StructMatrix R) : M.Alg := M.mkVec 0 1
 
 section BasicAPI
 variable {R : Type*} (M : StructMatrix R)
 @[simp, grind =] theorem toMatrix2x4_0_0 : M.toMatrix2x4 0 0 = M.α₁ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_0_1 : M.toMatrix2x4 0 1 = M.α₂ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_0_2 : M.toMatrix2x4 0 2 = M.α₃ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_0_3 : M.toMatrix2x4 0 3 = M.α₄ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_1_0 : M.toMatrix2x4 1 0 = M.β₁ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_1_1 : M.toMatrix2x4 1 1 = M.β₂ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_1_2 : M.toMatrix2x4 1 2 = M.β₃ := rfl
+
 @[simp, grind =] theorem toMatrix2x4_1_3 : M.toMatrix2x4 1 3 = M.β₄ := rfl
+
 @[simp, grind =] theorem mkVec_fst (x y : R) : (M.mkVec x y).fst = x := rfl
+
 @[simp, grind =] theorem mkVec_snd (x y : R) : (M.mkVec x y).snd = y := rfl
+
 @[simp, grind =] theorem coords_zero (u : M.Alg) : M.coords u 0 = u.fst := rfl
+
 @[simp, grind =] theorem coords_one (u : M.Alg) : M.coords u 1 = u.snd := rfl
+
 @[simp, grind =] theorem e₁_fst [Zero R] [One R] : M.e₁.fst = 1 := rfl
+
 @[simp, grind =] theorem e₁_snd [Zero R] [One R] : M.e₁.snd = 0 := rfl
+
 @[simp, grind =] theorem e₂_fst [Zero R] [One R] : M.e₂.fst = 0 := rfl
+
 @[simp, grind =] theorem e₂_snd [Zero R] [One R] : M.e₂.snd = 1 := rfl
 end BasicAPI
 
@@ -511,12 +595,16 @@ variable {R : Type*} [CommRing R] (M : StructMatrix R)
 
 /-- Zero element of `M.Alg`. -/
 instance instZeroAlg : Zero M.Alg := ⟨⟨0, 0⟩⟩
+
 /-- Addition on `M.Alg`. -/
 instance instAddAlg : Add M.Alg := ⟨fun u v ↦ ⟨u.fst + v.fst, u.snd + v.snd⟩⟩
+
 /-- Negation on `M.Alg`. -/
 instance instNegAlg : Neg M.Alg := ⟨fun u ↦ ⟨-u.fst, -u.snd⟩⟩
+
 /-- Subtraction on `M.Alg`. -/
 instance instSubAlg : Sub M.Alg := ⟨fun u v ↦ ⟨u.fst - v.fst, u.snd - v.snd⟩⟩
+
 /-- Bilinear multiplication on `M.Alg` determined by `M`. -/
 instance instMulAlg : Mul M.Alg :=
   ⟨fun u v ↦
@@ -524,22 +612,34 @@ instance instMulAlg : Mul M.Alg :=
       M.α₃ * (u.snd * v.fst) + M.α₄ * (u.snd * v.snd),
      M.β₁ * (u.fst * v.fst) + M.β₂ * (u.fst * v.snd) +
       M.β₃ * (u.snd * v.fst) + M.β₄ * (u.snd * v.snd)⟩⟩
+
 /-- Scalar multiplication by `R` on `M.Alg`. -/
 instance instSMulAlg : SMul R M.Alg := ⟨fun r u ↦ ⟨r * u.fst, r * u.snd⟩⟩
 
 @[simp, grind =] theorem zero_fst : (0 : M.Alg).fst = 0 := rfl
+
 @[simp, grind =] theorem zero_snd : (0 : M.Alg).snd = 0 := rfl
+
 @[simp, grind =] theorem add_fst (u v : M.Alg) : (u + v).fst = u.fst + v.fst := rfl
+
 @[simp, grind =] theorem add_snd (u v : M.Alg) : (u + v).snd = u.snd + v.snd := rfl
+
 @[simp, grind =] theorem neg_fst (u : M.Alg) : (-u).fst = -u.fst := rfl
+
 @[simp, grind =] theorem neg_snd (u : M.Alg) : (-u).snd = -u.snd := rfl
+
 @[simp, grind =] theorem sub_fst (u v : M.Alg) : (u - v).fst = u.fst - v.fst := rfl
+
 @[simp, grind =] theorem sub_snd (u v : M.Alg) : (u - v).snd = u.snd - v.snd := rfl
+
 @[simp, grind =] theorem smul_fst (r : R) (u : M.Alg) : (r • u).fst = r * u.fst := rfl
+
 @[simp, grind =] theorem smul_snd (r : R) (u : M.Alg) : (r • u).snd = r * u.snd := rfl
+
 @[simp, grind =] theorem mul_fst (u v : M.Alg) :
     (u * v).fst = M.α₁ * (u.fst * v.fst) + M.α₂ * (u.fst * v.snd) +
       M.α₃ * (u.snd * v.fst) + M.α₄ * (u.snd * v.snd) := rfl
+
 @[simp, grind =] theorem mul_snd (u v : M.Alg) :
     (u * v).snd = M.β₁ * (u.fst * v.fst) + M.β₂ * (u.fst * v.snd) +
       M.β₃ * (u.snd * v.fst) + M.β₄ * (u.snd * v.snd) := rfl
@@ -557,6 +657,7 @@ instance instNonUnitalNonAssocRingAlg : NonUnitalNonAssocRing M.Alg where
   right_distrib _ _ _ := by ext <;> simp <;> ring
   zero_mul _ := by ext <;> simp
   mul_zero _ := by ext <;> simp
+
 /-- `R`-module structure on `M.Alg`. -/
 instance instModuleAlg : Module R M.Alg where
   one_smul _ := by ext <;> simp
@@ -565,19 +666,25 @@ instance instModuleAlg : Module R M.Alg where
   smul_add _ _ _ := by ext <;> simp [mul_add]
   add_smul _ _ _ := by ext <;> simp [add_mul]
   zero_smul _ := by ext <;> simp
+
 /-- Left scalar associativity on `M.Alg`. -/
 instance instIsScalarTowerAlg : IsScalarTower R M.Alg M.Alg where
   smul_assoc _ _ _ := by ext <;> simp <;> ring
+
 /-- Right scalar commutativity on `M.Alg`. -/
 instance instSMulCommClassAlg : SMulCommClass R M.Alg M.Alg where
   smul_comm _ _ _ := by ext <;> simp <;> ring
+
 /-- `M.Alg` is nontrivial whenever `R` is nontrivial. -/
 instance instNontrivialAlg [Nontrivial R] : Nontrivial M.Alg :=
   ⟨⟨M.e₁, 0, by simp [Alg.ext_iff]⟩⟩
 
 @[simp, grind =] theorem e₁_mul_e₁ : M.e₁ * M.e₁ = M.mkVec M.α₁ M.β₁ := by ext <;> simp
+
 @[simp, grind =] theorem e₁_mul_e₂ : M.e₁ * M.e₂ = M.mkVec M.α₂ M.β₂ := by ext <;> simp
+
 @[simp, grind =] theorem e₂_mul_e₁ : M.e₂ * M.e₁ = M.mkVec M.α₃ M.β₃ := by ext <;> simp
+
 @[simp, grind =] theorem e₂_mul_e₂ : M.e₂ * M.e₂ = M.mkVec M.α₄ M.β₄ := by ext <;> simp
 
 /-- Matrix-vector formula for multiplication in `M.Alg`. -/
@@ -593,11 +700,15 @@ noncomputable def stdBasis : Module.Basis (Fin 2) R M.Alg :=
       right_inv := fun _ ↦ by ext i; fin_cases i <;> simp
       map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp
       map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp }
+
 @[simp, grind =] theorem stdBasis_zero : M.stdBasis 0 = M.e₁ := by
   ext <;> simp [stdBasis, Module.Basis.ofEquivFun]
+
 @[simp, grind =] theorem stdBasis_one : M.stdBasis 1 = M.e₂ := by
   ext <;> simp [stdBasis, Module.Basis.ofEquivFun]
+
 @[simp, grind =] theorem stdBasis_repr_zero (u : M.Alg) : M.stdBasis.repr u 0 = u.fst := rfl
+
 @[simp, grind =] theorem stdBasis_repr_one (u : M.Alg) : M.stdBasis.repr u 1 = u.snd := rfl
 
 /-- `M.Alg` has nonzero multiplication iff at least one structure constant is nonzero. -/
@@ -622,44 +733,62 @@ theorem isCommutative_alg_iff :
 
 /-- The vertical line submodule `R · e₂` in `M.Alg`. -/
 def spanE2 : Submodule R M.Alg := Submodule.span R {M.e₂}
+
 /-- The sloped line submodule `R · (1, y)` in `M.Alg`. -/
 def spanVec (y : R) : Submodule R M.Alg := Submodule.span R {M.mkVec 1 y}
+
 @[simp, grind =] theorem mem_spanE2_iff (u : M.Alg) : u ∈ M.spanE2 ↔ u.fst = 0 := by
   rw [spanE2, Submodule.mem_span_singleton]
   exact ⟨fun ⟨_, hr⟩ ↦ by rw [← hr]; simp, fun h ↦ ⟨u.snd, by ext <;> simp [h]⟩⟩
+
 @[simp, grind =] theorem mem_spanVec_iff (y : R) (u : M.Alg) :
     u ∈ M.spanVec y ↔ u.snd = y * u.fst := by
   rw [spanVec, Submodule.mem_span_singleton]
   exact ⟨fun ⟨_, hr⟩ ↦ by rw [← hr]; simp [mul_comm],
     fun h ↦ ⟨u.fst, by ext <;> simp [h, mul_comm]⟩⟩
+
 theorem spanE2_ne_bot [Nontrivial R] : M.spanE2 ≠ ⊥ := fun h ↦
   one_ne_zero (congrArg Alg.snd ((Submodule.mem_bot R).mp (h ▸ (by simp : M.e₂ ∈ M.spanE2))))
+
 theorem spanE2_ne_top [Nontrivial R] : M.spanE2 ≠ ⊤ := fun h ↦
   one_ne_zero ((mem_spanE2_iff M M.e₁).mp (h ▸ Submodule.mem_top))
+
 theorem spanVec_ne_bot [Nontrivial R] (y : R) : M.spanVec y ≠ ⊥ := fun h ↦
   one_ne_zero (congrArg Alg.fst
     ((Submodule.mem_bot R).mp (h ▸ (by simp : M.mkVec 1 y ∈ M.spanVec y))))
+
 theorem spanVec_ne_top [Nontrivial R] (y : R) : M.spanVec y ≠ ⊤ := fun h ↦ by
   have hmem : M.e₂ ∈ M.spanVec y := h ▸ Submodule.mem_top; simp at hmem
+
 theorem spanE2_ne_spanVec [Nontrivial R] (y : R) : M.spanE2 ≠ M.spanVec y := fun h ↦ by
   have hmem : M.e₂ ∈ M.spanVec y := h ▸ (by simp); simp at hmem
+
 theorem spanVec_injective : Function.Injective M.spanVec := fun y₁ y₂ h ↦ by
   have hmem : M.mkVec 1 y₁ ∈ M.spanVec y₂ := h ▸ (by simp); simpa using hmem
 
 /-- First component of the left trace vector `tr(L_{e₁}) = α₁ + β₂`. -/
 def leftTrace₁ : R := M.α₁ + M.β₂
+
 /-- Second component of the left trace vector `tr(L_{e₂}) = α₃ + β₄`. -/
 def leftTrace₂ : R := M.α₃ + M.β₄
+
 /-- First component of the right trace vector `tr(R_{e₁}) = α₁ + β₃`. -/
 def rightTrace₁ : R := M.α₁ + M.β₃
+
 /-- Second component of the right trace vector `tr(R_{e₂}) = α₂ + β₄`. -/
 def rightTrace₂ : R := M.α₂ + M.β₄
+
 /-- Determinant of the `2 × 2` matrix formed by the left and right trace vectors. -/
 def traceDet : R := M.leftTrace₁ * M.rightTrace₂ - M.leftTrace₂ * M.rightTrace₁
+
 theorem leftTrace₁_def : M.leftTrace₁ = M.α₁ + M.β₂ := rfl
+
 theorem leftTrace₂_def : M.leftTrace₂ = M.α₃ + M.β₄ := rfl
+
 theorem rightTrace₁_def : M.rightTrace₁ = M.α₁ + M.β₃ := rfl
+
 theorem rightTrace₂_def : M.rightTrace₂ = M.α₂ + M.β₄ := rfl
+
 theorem traceDet_def :
     M.traceDet = M.leftTrace₁ * M.rightTrace₂ - M.leftTrace₂ * M.rightTrace₁ := rfl
 end CommRing
@@ -672,8 +801,10 @@ variable {F : Type*} [Field F] (M : StructMatrix F)
 /-- Every structure-constants algebra `M.Alg` over a field `F` has dimension `2`. -/
 theorem finrank_alg : Module.finrank F M.Alg = 2 := by
   rw [Module.finrank_eq_card_basis M.stdBasis, Fintype.card_fin]
+
 theorem finrank_spanE2 : Module.finrank F M.spanE2 = 1 :=
   finrank_span_singleton (by simp [Alg.ext_iff])
+
 theorem finrank_spanVec (y : F) : Module.finrank F (M.spanVec y) = 1 :=
   finrank_span_singleton (by simp [Alg.ext_iff])
 
@@ -737,10 +868,13 @@ noncomputable def ofBasisAlgEquiv : A ≃ₙₐ[F] (ofBasis b).Alg where
       simp only [ofBasis]; ring
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
+
 @[simp, grind =] theorem ofBasisAlgEquiv_apply_fst (a : A) :
     (ofBasisAlgEquiv b a).fst = b.repr a 0 := rfl
+
 @[simp, grind =] theorem ofBasisAlgEquiv_apply_snd (a : A) :
     (ofBasisAlgEquiv b a).snd = b.repr a 1 := rfl
+
 @[simp, grind =] theorem ofBasisAlgEquiv_symm_apply (u : (ofBasis b).Alg) :
     (ofBasisAlgEquiv b).symm u = u.fst • b 0 + u.snd • b 1 := rfl
 end OfBasisEquiv
@@ -794,17 +928,25 @@ def gl2Mk (a b c d : F) (hdet : a * d - b * c ≠ 0) : GL (Fin 2) F where
 section GL2Entries
 variable (a b c d : F) (hdet : a * d - b * c ≠ 0)
 @[simp, grind =] theorem gl2Mk_0_0 : (gl2Mk a b c d hdet) 0 0 = a := rfl
+
 @[simp, grind =] theorem gl2Mk_0_1 : (gl2Mk a b c d hdet) 0 1 = b := rfl
+
 @[simp, grind =] theorem gl2Mk_1_0 : (gl2Mk a b c d hdet) 1 0 = c := rfl
+
 @[simp, grind =] theorem gl2Mk_1_1 : (gl2Mk a b c d hdet) 1 1 = d := rfl
+
 @[simp, grind =] theorem gl2Mk_inv_0_0 : (gl2Mk a b c d hdet)⁻¹ 0 0 = d * (a * d - b * c)⁻¹ := rfl
+
 @[simp, grind =] theorem gl2Mk_inv_0_1 : (gl2Mk a b c d hdet)⁻¹ 0 1 = -b * (a * d - b * c)⁻¹ := rfl
+
 @[simp, grind =] theorem gl2Mk_inv_1_0 : (gl2Mk a b c d hdet)⁻¹ 1 0 = -c * (a * d - b * c)⁻¹ := rfl
+
 @[simp, grind =] theorem gl2Mk_inv_1_1 : (gl2Mk a b c d hdet)⁻¹ 1 1 = a * (a * d - b * c)⁻¹ := rfl
 end GL2Entries
 
 private theorem gl2_det_ne_zero (g : GL (Fin 2) F) : g 0 0 * g 1 1 - g 0 1 * g 1 0 ≠ 0 := by
   simpa [Matrix.det_fin_two] using Matrix.GeneralLinearGroup.det_ne_zero g
+
 private theorem gl2_eq_gl2Mk (g : GL (Fin 2) F) :
     g = gl2Mk (g 0 0) (g 0 1) (g 1 0) (g 1 1) (gl2_det_ne_zero g) := by
   apply Units.ext; ext i j; fin_cases i <;> fin_cases j <;> rfl
@@ -817,6 +959,7 @@ theorem gl2_mul_inv_entries (g : GL (Fin 2) F) :
    by simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun g.mul_inv 0) 1,
    by simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun g.mul_inv 1) 0,
    by simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun g.mul_inv 1) 1⟩
+
 /-- Entrywise identities for `g⁻¹ * g = 1` in `GL (Fin 2) F`. -/
 theorem gl2_inv_mul_entries (g : GL (Fin 2) F) :
     (g⁻¹ 0 0 * g 0 0 + g⁻¹ 0 1 * g 1 0 = 1) ∧ (g⁻¹ 0 0 * g 0 1 + g⁻¹ 0 1 * g 1 1 = 0) ∧
@@ -875,11 +1018,14 @@ def changeBasisAlgEquiv (M : StructMatrix F) (g : GL (Fin 2) F) :
 
 @[simp, grind =] theorem changeBasisAlgEquiv_apply_fst (M : StructMatrix F) (g : GL (Fin 2) F)
     (u : M.Alg) : (M.changeBasisAlgEquiv g u).fst = g⁻¹ 0 0 * u.fst + g⁻¹ 0 1 * u.snd := rfl
+
 @[simp, grind =] theorem changeBasisAlgEquiv_apply_snd (M : StructMatrix F) (g : GL (Fin 2) F)
     (u : M.Alg) : (M.changeBasisAlgEquiv g u).snd = g⁻¹ 1 0 * u.fst + g⁻¹ 1 1 * u.snd := rfl
+
 @[simp, grind =] theorem changeBasisAlgEquiv_symm_apply_fst (M : StructMatrix F) (g : GL (Fin 2) F)
     (v : (M.changeBasis g).Alg) :
     ((M.changeBasisAlgEquiv g).symm v).fst = g 0 0 * v.fst + g 0 1 * v.snd := rfl
+
 @[simp, grind =] theorem changeBasisAlgEquiv_symm_apply_snd (M : StructMatrix F) (g : GL (Fin 2) F)
     (v : (M.changeBasis g).Alg) :
     ((M.changeBasisAlgEquiv g).symm v).snd = g 1 0 * v.fst + g 1 1 * v.snd := rfl
@@ -967,36 +1113,43 @@ theorem changeBasis_gl2Mk_α₁ : (M.changeBasis (gl2Mk a b c d hdet)).α₁ =
       b * (M.β₁ * a * a + M.β₂ * a * c + M.β₃ * c * a + M.β₄ * c * c)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_1_0, gl2Mk_inv_0_0, gl2Mk_inv_0_1, mul_fst, mul_snd,
     mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_α₂ : (M.changeBasis (gl2Mk a b c d hdet)).α₂ =
     (d * (M.α₁ * a * b + M.α₂ * a * d + M.α₃ * c * b + M.α₄ * c * d) -
       b * (M.β₁ * a * b + M.β₂ * a * d + M.β₃ * c * b + M.β₄ * c * d)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_0_1, gl2Mk_1_0, gl2Mk_1_1, gl2Mk_inv_0_0, gl2Mk_inv_0_1,
     mul_fst, mul_snd, mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_α₃ : (M.changeBasis (gl2Mk a b c d hdet)).α₃ =
     (d * (M.α₁ * b * a + M.α₂ * b * c + M.α₃ * d * a + M.α₄ * d * c) -
       b * (M.β₁ * b * a + M.β₂ * b * c + M.β₃ * d * a + M.β₄ * d * c)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_0_1, gl2Mk_1_0, gl2Mk_1_1, gl2Mk_inv_0_0, gl2Mk_inv_0_1,
     mul_fst, mul_snd, mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_α₄ : (M.changeBasis (gl2Mk a b c d hdet)).α₄ =
     (d * (M.α₁ * b * b + M.α₂ * b * d + M.α₃ * d * b + M.α₄ * d * d) -
       b * (M.β₁ * b * b + M.β₂ * b * d + M.β₃ * d * b + M.β₄ * d * d)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_1, gl2Mk_1_1, gl2Mk_inv_0_0, gl2Mk_inv_0_1, mul_fst, mul_snd,
     mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_β₁ : (M.changeBasis (gl2Mk a b c d hdet)).β₁ =
     (-c * (M.α₁ * a * a + M.α₂ * a * c + M.α₃ * c * a + M.α₄ * c * c) +
       a * (M.β₁ * a * a + M.β₂ * a * c + M.β₃ * c * a + M.β₄ * c * c)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_1_0, gl2Mk_inv_1_0, gl2Mk_inv_1_1, mul_fst, mul_snd,
     mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_β₂ : (M.changeBasis (gl2Mk a b c d hdet)).β₂ =
     (-c * (M.α₁ * a * b + M.α₂ * a * d + M.α₃ * c * b + M.α₄ * c * d) +
       a * (M.β₁ * a * b + M.β₂ * a * d + M.β₃ * c * b + M.β₄ * c * d)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_0_1, gl2Mk_1_0, gl2Mk_1_1, gl2Mk_inv_1_0, gl2Mk_inv_1_1,
     mul_fst, mul_snd, mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_β₃ : (M.changeBasis (gl2Mk a b c d hdet)).β₃ =
     (-c * (M.α₁ * b * a + M.α₂ * b * c + M.α₃ * d * a + M.α₄ * d * c) +
       a * (M.β₁ * b * a + M.β₂ * b * c + M.β₃ * d * a + M.β₄ * d * c)) * (a * d - b * c)⁻¹ := by
   simp only [changeBasis, gl2Mk_0_0, gl2Mk_0_1, gl2Mk_1_0, gl2Mk_1_1, gl2Mk_inv_1_0, gl2Mk_inv_1_1,
     mul_fst, mul_snd, mkVec_fst, mkVec_snd]; ring
+
 theorem changeBasis_gl2Mk_β₄ : (M.changeBasis (gl2Mk a b c d hdet)).β₄ =
     (-c * (M.α₁ * b * b + M.α₂ * b * d + M.α₃ * d * b + M.α₄ * d * d) +
       a * (M.β₁ * b * b + M.β₂ * b * d + M.β₃ * d * b + M.β₄ * d * d)) * (a * d - b * c)⁻¹ := by
@@ -1013,6 +1166,7 @@ theorem leftTrace₁_changeBasis :
   conv_lhs => arg 1; rw [gl2_eq_gl2Mk g]
   simp only [leftTrace₁, leftTrace₂, changeBasis_gl2Mk_α₁, changeBasis_gl2Mk_β₂, add_mul,
     mul_assoc, inv_mul_cancel₀ hd, mul_one]; ring
+
 /-- Covariance of `leftTrace₂` under `GL (Fin 2) F` change of basis. -/
 theorem leftTrace₂_changeBasis :
     (M.changeBasis g).leftTrace₂ = g 0 1 * M.leftTrace₁ + g 1 1 * M.leftTrace₂ := by
@@ -1020,6 +1174,7 @@ theorem leftTrace₂_changeBasis :
   conv_lhs => arg 1; rw [gl2_eq_gl2Mk g]
   simp only [leftTrace₁, leftTrace₂, changeBasis_gl2Mk_α₃, changeBasis_gl2Mk_β₄, add_mul,
     mul_assoc, inv_mul_cancel₀ hd, mul_one]; ring
+
 /-- Covariance of `rightTrace₁` under `GL (Fin 2) F` change of basis. -/
 theorem rightTrace₁_changeBasis :
     (M.changeBasis g).rightTrace₁ = g 0 0 * M.rightTrace₁ + g 1 0 * M.rightTrace₂ := by
@@ -1027,6 +1182,7 @@ theorem rightTrace₁_changeBasis :
   conv_lhs => arg 1; rw [gl2_eq_gl2Mk g]
   simp only [rightTrace₁, rightTrace₂, changeBasis_gl2Mk_α₁, changeBasis_gl2Mk_β₃, add_mul,
     mul_assoc, inv_mul_cancel₀ hd, mul_one]; ring
+
 /-- Covariance of `rightTrace₂` under `GL (Fin 2) F` change of basis. -/
 theorem rightTrace₂_changeBasis :
     (M.changeBasis g).rightTrace₂ = g 0 1 * M.rightTrace₁ + g 1 1 * M.rightTrace₂ := by
@@ -1034,17 +1190,21 @@ theorem rightTrace₂_changeBasis :
   conv_lhs => arg 1; rw [gl2_eq_gl2Mk g]
   simp only [rightTrace₁, rightTrace₂, changeBasis_gl2Mk_α₂, changeBasis_gl2Mk_β₄, add_mul,
     mul_assoc, inv_mul_cancel₀ hd, mul_one]; ring
+
 /-- The trace determinant transforms by multiplication by `det g` under `changeBasis`. -/
 theorem traceDet_changeBasis :
     (M.changeBasis g).traceDet = (g 0 0 * g 1 1 - g 0 1 * g 1 0) * M.traceDet := by
   simp only [traceDet, leftTrace₁_changeBasis, leftTrace₂_changeBasis,
     rightTrace₁_changeBasis, rightTrace₂_changeBasis]; ring
+
 /-- Nonvanishing of `traceDet` (Stratum I) is invariant under `changeBasis`. -/
 theorem traceDet_ne_zero_iff_of_changeBasis : (M.changeBasis g).traceDet ≠ 0 ↔ M.traceDet ≠ 0 := by
   rw [traceDet_changeBasis, mul_ne_zero_iff]; exact and_iff_right (gl2_det_ne_zero g)
+
 /-- Vanishing of `traceDet` is invariant under `changeBasis`. -/
 theorem traceDet_eq_zero_iff_of_changeBasis : (M.changeBasis g).traceDet = 0 ↔ M.traceDet = 0 := by
   rw [← not_iff_not]; exact traceDet_ne_zero_iff_of_changeBasis M g
+
 /-- Simultaneous vanishing of both trace vectors (Stratum III) is invariant under `changeBasis`. -/
 theorem traces_eq_zero_iff_of_changeBasis :
     ((M.changeBasis g).leftTrace₁ = 0 ∧ (M.changeBasis g).leftTrace₂ = 0 ∧
@@ -1067,6 +1227,7 @@ theorem traceDet_ne_zero_congr {M N : StructMatrix F} (e : M.Alg ≃ₙₐ[F] N.
     M.traceDet ≠ 0 ↔ N.traceDet ≠ 0 := by
   obtain ⟨g, rfl⟩ := (nonempty_algEquiv_iff_exists_changeBasis M N).mp ⟨e⟩
   exact (traceDet_ne_zero_iff_of_changeBasis M g).symm
+
 /-- Simultaneous vanishing of all four trace entries is invariant under isomorphism. -/
 theorem traces_eq_zero_congr {M N : StructMatrix F} (e : M.Alg ≃ₙₐ[F] N.Alg) :
     (M.leftTrace₁ = 0 ∧ M.leftTrace₂ = 0 ∧ M.rightTrace₁ = 0 ∧ M.rightTrace₂ = 0) ↔
@@ -1084,10 +1245,12 @@ namespace NonAssocAlgebra
 
 /-- Positive witness for `IsNonZeroMul` on `ℚ`. -/
 theorem isNonZeroMul_rat : IsNonZeroMul ℚ := ⟨1, 1, by norm_num⟩
+
 /-- Negative witness for `IsNonZeroMul` on the zero-multiplication 2D algebra over `ℚ`. -/
 theorem not_isNonZeroMul_zeroAlg_rat :
     ¬ IsNonZeroMul (TwoDimAlgebra.StructMatrix.zero ℚ).Alg := by
   rw [TwoDimAlgebra.StructMatrix.isNonZeroMul_alg_iff]; simp [TwoDimAlgebra.StructMatrix.zero]
+
 /-- Positive witness for `IsSimple` on `ℚ`. -/
 theorem isSimple_rat : IsSimple ℚ ℚ := by
   refine ⟨isNonZeroMul_rat, fun I _ ↦ ?_⟩
@@ -1097,20 +1260,24 @@ theorem isSimple_rat : IsSimple ℚ ℚ := by
     rw [Submodule.eq_top_iff']; intro y
     exact (show (y * x⁻¹) • x = y by simp [smul_eq_mul, inv_mul_cancel_right₀ hx0]) ▸
       I.smul_mem (y * x⁻¹) hxI
+
 /-- Positive witness for `IsTwoSidedIdealSubmodule` on `ℚ · (1, 0) ⊆ ℚ × ℚ`. -/
 theorem isTwoSidedIdealSubmodule_fst_ratProd :
     IsTwoSidedIdealSubmodule ℚ (Submodule.span ℚ {((1, 0) : ℚ × ℚ)}) := by
   rw [isTwoSidedIdealSubmodule_span_singleton_iff]
   exact ⟨fun a ↦ Submodule.mem_span_singleton.mpr ⟨a.1, by ext <;> simp⟩,
     fun a ↦ Submodule.mem_span_singleton.mpr ⟨a.1, by ext <;> simp⟩⟩
+
 /-- Positive witness for `IsLeftIdealSubmodule` on `ℚ × ℚ`. -/
 theorem isLeftIdealSubmodule_fst_ratProd :
     IsLeftIdealSubmodule ℚ (Submodule.span ℚ {((1, 0) : ℚ × ℚ)}) :=
   isTwoSidedIdealSubmodule_fst_ratProd.1
+
 /-- Positive witness for `IsRightIdealSubmodule` on `ℚ × ℚ`. -/
 theorem isRightIdealSubmodule_fst_ratProd :
     IsRightIdealSubmodule ℚ (Submodule.span ℚ {((1, 0) : ℚ × ℚ)}) :=
   isTwoSidedIdealSubmodule_fst_ratProd.2
+
 /-- Negative witness for `IsSimple` on `ℚ × ℚ`. -/
 theorem not_isSimple_ratProd : ¬ IsSimple ℚ (ℚ × ℚ) := fun hS ↦ by
   rcases hS.2 _ isTwoSidedIdealSubmodule_fst_ratProd with hbot | htop
@@ -1119,6 +1286,7 @@ theorem not_isSimple_ratProd : ¬ IsSimple ℚ (ℚ × ℚ) := fun hS ↦ by
   · rcases Submodule.mem_span_singleton.mp
         (show ((0, 1) : ℚ × ℚ) ∈ _ by rw [htop]; exact Submodule.mem_top) with ⟨r, hr⟩
     have h0 := congrArg Prod.snd hr; simp at h0
+
 /-- Negative witness for `IsLeftIdealSubmodule` on `ℚ · (1, 1) ⊆ ℚ × ℚ`. -/
 theorem not_isLeftIdealSubmodule_diag_ratProd :
     ¬ IsLeftIdealSubmodule ℚ (Submodule.span ℚ {((1, 1) : ℚ × ℚ)}) := fun h ↦ by
@@ -1126,6 +1294,7 @@ theorem not_isLeftIdealSubmodule_diag_ratProd :
       (h (1, 0) (1, 1) (Submodule.subset_span (Set.mem_singleton _))) with ⟨r, hr⟩
   exact one_ne_zero ((by simpa using congrArg Prod.fst hr : r = 1).symm.trans
     (by simpa using congrArg Prod.snd hr : r = 0))
+
 /-- Negative witness for `IsRightIdealSubmodule` on `ℚ · (1, 1) ⊆ ℚ × ℚ`. -/
 theorem not_isRightIdealSubmodule_diag_ratProd :
     ¬ IsRightIdealSubmodule ℚ (Submodule.span ℚ {((1, 1) : ℚ × ℚ)}) := fun h ↦ by
@@ -1133,17 +1302,22 @@ theorem not_isRightIdealSubmodule_diag_ratProd :
       (h (1, 1) (Submodule.subset_span (Set.mem_singleton _)) (1, 0)) with ⟨r, hr⟩
   exact one_ne_zero ((by simpa using congrArg Prod.fst hr : r = 1).symm.trans
     (by simpa using congrArg Prod.snd hr : r = 0))
+
 /-- Negative witness for `IsTwoSidedIdealSubmodule` on `ℚ × ℚ`. -/
 theorem not_isTwoSidedIdealSubmodule_diag_ratProd :
     ¬ IsTwoSidedIdealSubmodule ℚ (Submodule.span ℚ {((1, 1) : ℚ × ℚ)}) :=
   fun h ↦ not_isLeftIdealSubmodule_diag_ratProd h.1
+
 /-- Positive witness for `IsNonzeroIdempotent` on `ℚ`. -/
 theorem isNonzeroIdempotent_one_rat : IsNonzeroIdempotent (1 : ℚ) := ⟨one_ne_zero, one_mul 1⟩
+
 /-- Negative witness for `IsNonzeroIdempotent` on `ℚ`. -/
 theorem not_isNonzeroIdempotent_two_rat : ¬ IsNonzeroIdempotent (2 : ℚ) :=
   fun ⟨_, h⟩ ↦ by norm_num at h
+
 /-- Positive witness for `IsLeftQuasiunit` on `ℚ`. -/
 theorem isLeftQuasiunit_one_rat : IsLeftQuasiunit (1 : ℚ) := fun _ _ ↦ by ring
+
 /-- Negative witness for `IsLeftQuasiunit` on `ℚ`. -/
 theorem not_isLeftQuasiunit_zero_rat : ¬ IsLeftQuasiunit (0 : ℚ) :=
   fun h ↦ by have h1 := h 1 1; norm_num at h1

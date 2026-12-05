@@ -44,8 +44,10 @@ section NonnegOffDiag
 variable {S : Type*}
 /-- Off-diagonal nonnegativity of a transition rate kernel $Q : S \to S \to \mathbb{R}$. -/
 def IsNonnegOffDiag (Q : S → S → ℝ) : Prop := ∀ s t, s ≠ t → 0 ≤ Q s t
+
 lemma isNonnegOffDiag_def (Q : S → S → ℝ) :
     IsNonnegOffDiag Q = ∀ s t, s ≠ t → 0 ≤ Q s t := (rfl)
+
 @[simp, grind =] lemma isNonnegOffDiag_iff (Q : S → S → ℝ) :
     IsNonnegOffDiag Q ↔ ∀ s t, s ≠ t → 0 ≤ Q s t := Iff.rfl
 end NonnegOffDiag
@@ -55,8 +57,10 @@ variable {S : Type*} [Fintype S]
 /-- Row-stochasticity of a finite-state transition kernel $P : S \to S \to \mathbb{R}$. -/
 def IsRowStochasticKernel (P : S → S → ℝ) : Prop :=
   (∀ s t, 0 ≤ P s t) ∧ ∀ s, ∑ t : S, P s t = 1
+
 lemma isRowStochasticKernel_def (P : S → S → ℝ) :
     IsRowStochasticKernel P = ((∀ s t, 0 ≤ P s t) ∧ ∀ s, ∑ t : S, P s t = 1) := (rfl)
+
 @[simp, grind =] lemma isRowStochasticKernel_iff (P : S → S → ℝ) :
     IsRowStochasticKernel P ↔ (∀ s t, 0 ≤ P s t) ∧ ∀ s, ∑ t : S, P s t = 1 := Iff.rfl
 end RowStochastic
@@ -65,49 +69,65 @@ section Uniformization
 variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- Total outgoing transition rate $\sum_{t \neq s} Q(s, t)$ from state $s$. -/
 def outgoingRate (Q : S → S → ℝ) (s : S) : ℝ := ∑ t ∈ Finset.univ.erase s, Q s t
+
 lemma outgoingRate_def (Q : S → S → ℝ) (s : S) :
     outgoingRate Q s = ∑ t ∈ Finset.univ.erase s, Q s t := (rfl)
+
 /-- If $Q$ has nonnegative off-diagonal entries, then `outgoingRate Q s` is nonnegative. -/
 lemma outgoingRate_nonneg {Q : S → S → ℝ} (hQ : IsNonnegOffDiag Q) (s : S) :
     0 ≤ outgoingRate Q s := Finset.sum_nonneg fun t ht ↦ hQ s t (Finset.ne_of_mem_erase ht).symm
+
 /-- Additivity of `outgoingRate` in the transition rate kernel. -/
 lemma outgoingRate_add (Q₁ Q₂ : S → S → ℝ) (s : S) :
     outgoingRate (fun u t ↦ Q₁ u t + Q₂ u t) s = outgoingRate Q₁ s + outgoingRate Q₂ s := by
   simp only [outgoingRate_def, Finset.sum_add_distrib]
+
 /-- Maximum outgoing rate $\max_{s \in S} \sum_{t \neq s} Q(s, t)$ on a nonempty finite space. -/
 def maxOutgoingRate [Nonempty S] (Q : S → S → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (outgoingRate Q)
+
 lemma maxOutgoingRate_def [Nonempty S] (Q : S → S → ℝ) :
     maxOutgoingRate Q = Finset.univ.sup' Finset.univ_nonempty (outgoingRate Q) := (rfl)
+
 /-- Every state's outgoing rate is bounded above by `maxOutgoingRate Q`. -/
 lemma outgoingRate_le_maxOutgoingRate [Nonempty S] (Q : S → S → ℝ) (s : S) :
     outgoingRate Q s ≤ maxOutgoingRate Q := Finset.le_sup' (outgoingRate Q) (Finset.mem_univ s)
+
 /-- Some state attains `maxOutgoingRate Q` on a nonempty finite state space. -/
 lemma exists_outgoingRate_eq_maxOutgoingRate [Nonempty S] (Q : S → S → ℝ) :
     ∃ s : S, outgoingRate Q s = maxOutgoingRate Q := by
   obtain ⟨s, -, hs⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (outgoingRate Q)
   exact ⟨s, hs.symm⟩
+
 /-- A real number $\nu$ is a uniformization bound for $Q$ if $\nu > 0$ and every state has
 outgoing rate at most $\nu$. -/
 def IsUniformizationBound (Q : S → S → ℝ) (ν : ℝ) : Prop := 0 < ν ∧ ∀ s, outgoingRate Q s ≤ ν
+
 lemma isUniformizationBound_def (Q : S → S → ℝ) (ν : ℝ) :
     IsUniformizationBound Q ν = (0 < ν ∧ ∀ s, outgoingRate Q s ≤ ν) := (rfl)
+
 @[simp, grind =] lemma isUniformizationBound_iff (Q : S → S → ℝ) (ν : ℝ) :
     IsUniformizationBound Q ν ↔ 0 < ν ∧ ∀ s, outgoingRate Q s ≤ ν := Iff.rfl
+
 /-- Whenever `maxOutgoingRate Q` is strictly positive, it is a valid uniformization bound. -/
 lemma isUniformizationBound_maxOutgoingRate [Nonempty S] {Q : S → S → ℝ}
     (hpos : 0 < maxOutgoingRate Q) : IsUniformizationBound Q (maxOutgoingRate Q) :=
   ⟨hpos, outgoingRate_le_maxOutgoingRate Q⟩
+
 /-- Uniformized discrete-time transition matrix at rate $\nu$: off-diagonal entries $Q(s, t)/\nu$
 and diagonal self-transition probability $1 - \mathrm{outgoingRate}(Q, s)/\nu$. -/
 def uniformizedMatrix (Q : S → S → ℝ) (ν : ℝ) (s t : S) : ℝ :=
   if s = t then 1 - outgoingRate Q s / ν else Q s t / ν
+
 lemma uniformizedMatrix_def (Q : S → S → ℝ) (ν : ℝ) (s t : S) :
     uniformizedMatrix Q ν s t = if s = t then 1 - outgoingRate Q s / ν else Q s t / ν := (rfl)
+
 @[simp, grind =] lemma uniformizedMatrix_diag (Q : S → S → ℝ) (ν : ℝ) (s : S) :
     uniformizedMatrix Q ν s s = 1 - outgoingRate Q s / ν := by simp [uniformizedMatrix_def]
+
 @[simp, grind =] lemma uniformizedMatrix_of_ne (Q : S → S → ℝ) (ν : ℝ) {s t : S}
     (hst : s ≠ t) : uniformizedMatrix Q ν s t = Q s t / ν := by simp [uniformizedMatrix_def, hst]
+
 /-- When a state's outgoing rate equals a nonzero $\nu$, its self-transition entry vanishes. -/
 lemma uniformizedMatrix_diag_eq_zero_of_outgoingRate_eq {Q : S → S → ℝ} {ν : ℝ} {s : S}
     (hEq : outgoingRate Q s = ν) (hν : ν ≠ 0) : uniformizedMatrix Q ν s s = 0 := by
@@ -138,8 +158,10 @@ variable {S : Type*} [Fintype S]
 
 /-- A real-valued weight vector $\mu : S \to \mathbb{R}$ is a probability distribution on $S$. -/
 def IsProbWeight (μ : S → ℝ) : Prop := (∀ s, 0 ≤ μ s) ∧ ∑ s : S, μ s = 1
+
 lemma isProbWeight_def (μ : S → ℝ) :
     IsProbWeight μ = ((∀ s, 0 ≤ μ s) ∧ ∑ s : S, μ s = 1) := (rfl)
+
 @[simp, grind =] lemma isProbWeight_iff (μ : S → ℝ) :
     IsProbWeight μ ↔ (∀ s, 0 ≤ μ s) ∧ ∑ s : S, μ s = 1 := Iff.rfl
 
@@ -147,8 +169,10 @@ lemma isProbWeight_def (μ : S → ℝ) :
 $\sum_{s \in S} \mu(s)\,P(s, t) = \mu(t)$ for all $t \in S$. -/
 def IsDTMCStationary (P : S → S → ℝ) (μ : S → ℝ) : Prop :=
   IsProbWeight μ ∧ ∀ t, ∑ s : S, μ s * P s t = μ t
+
 lemma isDTMCStationary_def (P : S → S → ℝ) (μ : S → ℝ) :
     IsDTMCStationary P μ = (IsProbWeight μ ∧ ∀ t, ∑ s : S, μ s * P s t = μ t) := (rfl)
+
 @[simp, grind =] lemma isDTMCStationary_iff (P : S → S → ℝ) (μ : S → ℝ) :
     IsDTMCStationary P μ ↔ IsProbWeight μ ∧ ∀ t, ∑ s : S, μ s * P s t = μ t := Iff.rfl
 
@@ -156,9 +180,11 @@ lemma isDTMCStationary_def (P : S → S → ℝ) (μ : S → ℝ) :
 $\sum_{s \neq t} \mu(s)\,Q(s, t) = \mu(t)\,\mathrm{outgoingRate}(Q, t)$ for all $t \in S$. -/
 def IsCTMCGlobalBalance [DecidableEq S] (Q : S → S → ℝ) (μ : S → ℝ) : Prop :=
   IsProbWeight μ ∧ ∀ t, ∑ s ∈ Finset.univ.erase t, μ s * Q s t = μ t * outgoingRate Q t
+
 lemma isCTMCGlobalBalance_def [DecidableEq S] (Q : S → S → ℝ) (μ : S → ℝ) :
     IsCTMCGlobalBalance Q μ = (IsProbWeight μ ∧
       ∀ t, ∑ s ∈ Finset.univ.erase t, μ s * Q s t = μ t * outgoingRate Q t) := (rfl)
+
 @[simp, grind =] lemma isCTMCGlobalBalance_iff [DecidableEq S] (Q : S → S → ℝ) (μ : S → ℝ) :
     IsCTMCGlobalBalance Q μ ↔ IsProbWeight μ ∧
       ∀ t, ∑ s ∈ Finset.univ.erase t, μ s * Q s t = μ t * outgoingRate Q t := Iff.rfl
@@ -188,22 +214,27 @@ theorem isDTMCStationary_uniformizedMatrix_iff_isCTMCGlobalBalance [DecidableEq 
 
 /-- Stationary average cost $\sum_{s \in S} \mu(s)\,c(s)$ under state distribution $\mu$. -/
 def stationaryAverageCost (μ : S → ℝ) (cost : S → ℝ) : ℝ := ∑ s : S, μ s * cost s
+
 lemma stationaryAverageCost_def (μ : S → ℝ) (cost : S → ℝ) :
     stationaryAverageCost μ cost = ∑ s : S, μ s * cost s := (rfl)
+
 /-- Monotonicity of `stationaryAverageCost` under a nonnegative weight vector $\mu$. -/
 lemma stationaryAverageCost_mono {μ c₁ c₂ : S → ℝ} (hμ : ∀ s, 0 ≤ μ s) (hc : ∀ s, c₁ s ≤ c₂ s) :
     stationaryAverageCost μ c₁ ≤ stationaryAverageCost μ c₂ :=
   Finset.sum_le_sum fun s _ ↦ mul_le_mul_of_nonneg_left (hc s) (hμ s)
+
 /-- Additivity of `stationaryAverageCost` in the state cost function. -/
 lemma stationaryAverageCost_add (μ c₁ c₂ : S → ℝ) :
     stationaryAverageCost μ (fun s ↦ c₁ s + c₂ s) =
       stationaryAverageCost μ c₁ + stationaryAverageCost μ c₂ := by
   simp only [stationaryAverageCost_def, mul_add, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `stationaryAverageCost` in the state cost function. -/
 lemma stationaryAverageCost_const_mul (μ cost : S → ℝ) (r : ℝ) :
     stationaryAverageCost μ (fun s ↦ r * cost s) = r * stationaryAverageCost μ cost := by
   simp only [stationaryAverageCost_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Under a probability weight $\mu$, a constant state cost $c$ has stationary average cost $c$. -/
 lemma stationaryAverageCost_const {μ : S → ℝ} (hμ : IsProbWeight μ) (c : ℝ) :
     stationaryAverageCost μ (fun _ ↦ c) = c := by
@@ -216,8 +247,10 @@ variable {Pol : Type*}
 
 /-- A policy $\pi^*$ is cost-optimal for `costFn` if `costFn πStar ≤ costFn π` for every $\pi$. -/
 def IsOptimalCostPolicy (costFn : Pol → ℝ) (πStar : Pol) : Prop := ∀ π, costFn πStar ≤ costFn π
+
 lemma isOptimalCostPolicy_def (costFn : Pol → ℝ) (πStar : Pol) :
     IsOptimalCostPolicy costFn πStar = ∀ π, costFn πStar ≤ costFn π := (rfl)
+
 @[simp, grind =] lemma isOptimalCostPolicy_iff (costFn : Pol → ℝ) (πStar : Pol) :
     IsOptimalCostPolicy costFn πStar ↔ ∀ π, costFn πStar ≤ costFn π := Iff.rfl
 
@@ -242,10 +275,12 @@ $J + V(s) = c(s) + \inf_{a \in A} \sum_t P(t \mid s, a)\,V(t)$. -/
 def IsDiscreteAvgBellmanSol (cost : S → ℝ) (P_act : S → A → S → ℝ) (J : ℝ) (V : S → ℝ) : Prop :=
   ∀ s, BddBelow (Set.range fun a ↦ ∑ t : S, P_act s a t * V t) ∧
     J + V s = cost s + ⨅ a : A, ∑ t : S, P_act s a t * V t
+
 lemma isDiscreteAvgBellmanSol_def (cost : S → ℝ) (P_act : S → A → S → ℝ) (J : ℝ) (V : S → ℝ) :
     IsDiscreteAvgBellmanSol cost P_act J V =
       ∀ s, BddBelow (Set.range fun a ↦ ∑ t : S, P_act s a t * V t) ∧
         J + V s = cost s + ⨅ a : A, ∑ t : S, P_act s a t * V t := (rfl)
+
 @[simp, grind =] lemma isDiscreteAvgBellmanSol_iff (cost : S → ℝ) (P_act : S → A → S → ℝ)
     (J : ℝ) (V : S → ℝ) :
     IsDiscreteAvgBellmanSol cost P_act J V ↔
@@ -302,16 +337,20 @@ variable {S A : Type*} [Fintype S] [DecidableEq S]
 $\sum_{t \neq s} Q(s, t)\,(V(t) - V(s))$ at state $s$. -/
 def rateDiffSum (Q : S → S → ℝ) (V : S → ℝ) (s : S) : ℝ :=
   ∑ t ∈ Finset.univ.erase s, Q s t * (V t - V s)
+
 lemma rateDiffSum_def (Q : S → S → ℝ) (V : S → ℝ) (s : S) :
     rateDiffSum Q V s = ∑ t ∈ Finset.univ.erase s, Q s t * (V t - V s) := (rfl)
+
 /-- Splitting `rateDiffSum Q V s` into incoming-value sum minus `outgoingRate Q s * V s`. -/
 lemma rateDiffSum_eq_sum_sub (Q : S → S → ℝ) (V : S → ℝ) (s : S) :
     rateDiffSum Q V s = (∑ t ∈ Finset.univ.erase s, Q s t * V t) - outgoingRate Q s * V s := by
   simp only [rateDiffSum_def, outgoingRate_def, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+
 /-- Additivity of `rateDiffSum` in the transition rate kernel. -/
 lemma rateDiffSum_add_kernel (Q₁ Q₂ : S → S → ℝ) (V : S → ℝ) (s : S) :
     rateDiffSum (fun u t ↦ Q₁ u t + Q₂ u t) V s = rateDiffSum Q₁ V s + rateDiffSum Q₂ V s := by
   simp only [rateDiffSum_def, add_mul, Finset.sum_add_distrib]
+
 /-- Scalar homogeneity of `rateDiffSum` in the relative value function $V$. -/
 lemma rateDiffSum_smul_val (Q : S → S → ℝ) (r : ℝ) (V : S → ℝ) (s : S) :
     rateDiffSum Q (r • V) s = r * rateDiffSum Q V s := by
@@ -362,10 +401,12 @@ theorem sum_uniformizedMatrix_mul (Q : S → S → ℝ) {ν : ℝ} (hν : ν ≠
 def IsRateDiffAvgBellmanSol (cost : S → ℝ) (Q_act : S → A → S → ℝ) (J : ℝ) (V : S → ℝ) : Prop :=
   ∀ s, BddBelow (Set.range fun a ↦ rateDiffSum (fun u t ↦ Q_act u a t) V s) ∧
     J = cost s + ⨅ a : A, rateDiffSum (fun u t ↦ Q_act u a t) V s
+
 lemma isRateDiffAvgBellmanSol_def (cost : S → ℝ) (Q_act : S → A → S → ℝ) (J : ℝ) (V : S → ℝ) :
     IsRateDiffAvgBellmanSol cost Q_act J V =
       ∀ s, BddBelow (Set.range fun a ↦ rateDiffSum (fun u t ↦ Q_act u a t) V s) ∧
         J = cost s + ⨅ a : A, rateDiffSum (fun u t ↦ Q_act u a t) V s := (rfl)
+
 @[simp, grind =] lemma isRateDiffAvgBellmanSol_iff (cost : S → ℝ) (Q_act : S → A → S → ℝ)
     (J : ℝ) (V : S → ℝ) :
     IsRateDiffAvgBellmanSol cost Q_act J V ↔
@@ -376,8 +417,10 @@ lemma isRateDiffAvgBellmanSol_def (cost : S → ℝ) (Q_act : S → A → S → 
 $c(s) + V(s) + \mathrm{rateDiffSum}(Q_{\mathrm{arr}}, V, s)$. -/
 def arrivalBellmanOp (cost : S → ℝ) (Q_arr : S → S → ℝ) (V : S → ℝ) (s : S) : ℝ :=
   cost s + V s + rateDiffSum Q_arr V s
+
 lemma arrivalBellmanOp_def (cost : S → ℝ) (Q_arr : S → S → ℝ) (V : S → ℝ) (s : S) :
     arrivalBellmanOp cost Q_arr V s = cost s + V s + rateDiffSum Q_arr V s := (rfl)
+
 /-- Expanded uniformized-style form of `arrivalBellmanOp`. -/
 theorem arrivalBellmanOp_eq (cost : S → ℝ) (Q_arr : S → S → ℝ) (V : S → ℝ) (s : S) :
     arrivalBellmanOp cost Q_arr V s =
@@ -388,6 +431,7 @@ theorem arrivalBellmanOp_eq (cost : S → ℝ) (Q_arr : S → S → ℝ) (V : S 
 $\inf_{a \in A} \sum_{t \neq s} Q_{\mathrm{dep}}(t \mid s, a)\,(V(t) - V(s))$. -/
 def departureBellmanOp (Q_dep : S → A → S → ℝ) (V : S → ℝ) (s : S) : ℝ :=
   ⨅ a : A, rateDiffSum (fun u t ↦ Q_dep u a t) V s
+
 lemma departureBellmanOp_def (Q_dep : S → A → S → ℝ) (V : S → ℝ) (s : S) :
     departureBellmanOp Q_dep V s = ⨅ a : A, rateDiffSum (fun u t ↦ Q_dep u a t) V s := (rfl)
 
@@ -396,11 +440,13 @@ def IsDecomposedAvgBellmanSol (cost : S → ℝ) (Q_arr : S → S → ℝ) (Q_de
     (J : ℝ) (V : S → ℝ) : Prop :=
   ∀ s, BddBelow (Set.range fun a ↦ rateDiffSum (fun u t ↦ Q_dep u a t) V s) ∧
     J + V s = arrivalBellmanOp cost Q_arr V s + departureBellmanOp Q_dep V s
+
 lemma isDecomposedAvgBellmanSol_def (cost : S → ℝ) (Q_arr : S → S → ℝ) (Q_dep : S → A → S → ℝ)
     (J : ℝ) (V : S → ℝ) :
     IsDecomposedAvgBellmanSol cost Q_arr Q_dep J V =
       ∀ s, BddBelow (Set.range fun a ↦ rateDiffSum (fun u t ↦ Q_dep u a t) V s) ∧
         J + V s = arrivalBellmanOp cost Q_arr V s + departureBellmanOp Q_dep V s := (rfl)
+
 @[simp, grind =] lemma isDecomposedAvgBellmanSol_iff (cost : S → ℝ) (Q_arr : S → S → ℝ)
     (Q_dep : S → A → S → ℝ) (J : ℝ) (V : S → ℝ) :
     IsDecomposedAvgBellmanSol cost Q_arr Q_dep J V ↔
@@ -556,11 +602,14 @@ $s \mapsto T V(s) - T V(s_0)$. -/
 def pinnedValueIter (T : (S → ℝ) → (S → ℝ)) (s₀ : S) : ℕ → (S → ℝ) → (S → ℝ)
   | 0, V => V
   | n + 1, V => fun s ↦ T (pinnedValueIter T s₀ n V) s - T (pinnedValueIter T s₀ n V) s₀
+
 lemma pinnedValueIter_def (T : (S → ℝ) → (S → ℝ)) (s₀ : S) (n : ℕ) (V : S → ℝ) :
     pinnedValueIter T s₀ (n + 1) V =
       fun s ↦ T (pinnedValueIter T s₀ n V) s - T (pinnedValueIter T s₀ n V) s₀ := (rfl)
+
 @[simp, grind =] lemma pinnedValueIter_zero (T : (S → ℝ) → (S → ℝ)) (s₀ : S) (V : S → ℝ) :
     pinnedValueIter T s₀ 0 V = V := (rfl)
+
 @[simp, grind =] lemma pinnedValueIter_succ (T : (S → ℝ) → (S → ℝ)) (s₀ : S) (n : ℕ)
     (V : S → ℝ) (s : S) : pinnedValueIter T s₀ (n + 1) V s =
       T (pinnedValueIter T s₀ n V) s - T (pinnedValueIter T s₀ n V) s₀ := (rfl)
@@ -593,28 +642,36 @@ variable {S : Type*} [Fintype S] [Nonempty S]
 finite state space. -/
 def supNormDist (V W : S → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun s ↦ |V s - W s|)
+
 lemma supNormDist_def (V W : S → ℝ) :
     supNormDist V W = Finset.univ.sup' Finset.univ_nonempty (fun s ↦ |V s - W s|) := (rfl)
+
 /-- Pointwise absolute differences are bounded above by `supNormDist`. -/
 lemma abs_sub_le_supNormDist (V W : S → ℝ) (s : S) : |V s - W s| ≤ supNormDist V W :=
   Finset.le_sup' (fun u ↦ |V u - W u|) (Finset.mem_univ s)
+
 /-- Upper-bound characterization of `supNormDist`. -/
 lemma supNormDist_le_iff (V W : S → ℝ) (c : ℝ) : supNormDist V W ≤ c ↔ ∀ s, |V s - W s| ≤ c :=
   ⟨fun h s ↦ (abs_sub_le_supNormDist V W s).trans h,
     fun h ↦ Finset.sup'_le Finset.univ_nonempty _ fun s _ ↦ h s⟩
+
 /-- `supNormDist` is nonnegative. -/
 lemma supNormDist_nonneg (V W : S → ℝ) : 0 ≤ supNormDist V W := by
   obtain ⟨s⟩ := ‹Nonempty S›; exact (abs_nonneg _).trans (abs_sub_le_supNormDist V W s)
+
 @[simp] lemma supNormDist_self (V : S → ℝ) : supNormDist V V = 0 :=
   le_antisymm ((supNormDist_le_iff V V 0).mpr fun s ↦ by simp) (supNormDist_nonneg V V)
+
 /-- Symmetry of `supNormDist`. -/
 lemma supNormDist_comm (V W : S → ℝ) : supNormDist V W = supNormDist W V :=
   Finset.sup'_congr Finset.univ_nonempty rfl fun s _ ↦ abs_sub_comm (V s) (W s)
+
 /-- Triangle inequality for `supNormDist`. -/
 lemma supNormDist_triangle (U V W : S → ℝ) :
     supNormDist U W ≤ supNormDist U V + supNormDist V W :=
   (supNormDist_le_iff ..).mpr fun s ↦ (abs_sub_le (U s) (V s) (W s)).trans
     (add_le_add (abs_sub_le_supNormDist U V s) (abs_sub_le_supNormDist V W s))
+
 /-- Definiteness of `supNormDist`: `supNormDist V W = 0` if and only if `V = W`. -/
 lemma supNormDist_eq_zero_iff (V W : S → ℝ) : supNormDist V W = 0 ↔ V = W :=
   ⟨fun h ↦ funext fun s ↦ sub_eq_zero.mp (abs_nonpos_iff.mp (h ▸ abs_sub_le_supNormDist V W s)),
@@ -628,16 +685,21 @@ section ConcaveAllocation
 
 /-- Equal-share allocation `totalCores / n` for $n > 0$, totalized to $0$ when $n = 0$. -/
 def equiShare (totalCores : ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else totalCores / (n : ℝ)
+
 lemma equiShare_def (totalCores : ℝ) (n : ℕ) :
     equiShare totalCores n = if n = 0 then 0 else totalCores / (n : ℝ) := (rfl)
+
 @[simp, grind =] lemma equiShare_zero (totalCores : ℝ) : equiShare totalCores 0 = 0 := by
   simp [equiShare_def]
+
 /-- For $n > 0$, `equiShare totalCores n` equals `totalCores / n`. -/
 lemma equiShare_of_pos (totalCores : ℝ) {n : ℕ} (hn : 0 < n) :
     equiShare totalCores n = totalCores / (n : ℝ) := by simp [equiShare_def, hn.ne']
+
 /-- Nonnegativity of `equiShare` for a nonnegative resource budget. -/
 lemma equiShare_nonneg {totalCores : ℝ} (hC : 0 ≤ totalCores) (n : ℕ) :
     0 ≤ equiShare totalCores n := by rw [equiShare_def]; split_ifs <;> positivity
+
 /-- For $n > 0$, $n$ equal shares sum back to the total resource budget. -/
 lemma mul_equiShare_eq (totalCores : ℝ) {n : ℕ} (hn : 0 < n) :
     (n : ℝ) * equiShare totalCores n = totalCores := by
@@ -753,6 +815,7 @@ end ConcaveAllocation
 section Witnesses
 
 private def twoStateFlipRate (s t : Fin 2) : ℝ := if s = t then 0 else 1
+
 private lemma outgoingRate_twoStateFlipRate (s : Fin 2) :
     outgoingRate twoStateFlipRate s = 1 := by
   fin_cases s <;> simp [outgoingRate_def, twoStateFlipRate]
@@ -760,48 +823,59 @@ private lemma outgoingRate_twoStateFlipRate (s : Fin 2) :
 /-- Positive witness for `IsNonnegOffDiag` on `Fin 2`. -/
 theorem exists_isNonnegOffDiag_fin_two : ∃ Q : Fin 2 → Fin 2 → ℝ, IsNonnegOffDiag Q :=
   ⟨twoStateFlipRate, fun s t hst ↦ by simp [twoStateFlipRate, hst]⟩
+
 /-- Negative witness for `IsNonnegOffDiag` on `Fin 2`. -/
 theorem exists_not_isNonnegOffDiag_fin_two : ∃ Q : Fin 2 → Fin 2 → ℝ, ¬ IsNonnegOffDiag Q :=
   ⟨fun s t ↦ if s = t then 0 else -1, fun h ↦ by have := h 0 1 (by decide); simp at this; linarith⟩
+
 /-- Positive witness for `IsUniformizationBound` on `Fin 2`. -/
 theorem exists_isUniformizationBound_fin_two :
     ∃ (Q : Fin 2 → Fin 2 → ℝ) (ν : ℝ), IsUniformizationBound Q ν :=
   ⟨twoStateFlipRate, 1, zero_lt_one, fun s ↦ by rw [outgoingRate_twoStateFlipRate]⟩
+
 /-- Negative witness for `IsUniformizationBound` on `Fin 2`. -/
 theorem exists_not_isUniformizationBound_fin_two :
     ∃ (Q : Fin 2 → Fin 2 → ℝ) (ν : ℝ), ¬ IsUniformizationBound Q ν :=
   ⟨twoStateFlipRate, 0, fun h ↦ lt_irrefl 0 h.1⟩
+
 /-- Positive witness for `IsRowStochasticKernel` on `Fin 2`. -/
 theorem exists_isRowStochasticKernel_fin_two : ∃ P : Fin 2 → Fin 2 → ℝ, IsRowStochasticKernel P :=
   ⟨uniformizedMatrix twoStateFlipRate 1,
     isRowStochasticKernel_uniformizedMatrix (fun s t hst ↦ by simp [twoStateFlipRate, hst])
       ⟨zero_lt_one, fun s ↦ by rw [outgoingRate_twoStateFlipRate]⟩⟩
+
 /-- Negative witness for `IsRowStochasticKernel` on `Fin 2`. -/
 theorem exists_not_isRowStochasticKernel_fin_two :
     ∃ P : Fin 2 → Fin 2 → ℝ, ¬ IsRowStochasticKernel P :=
   ⟨fun _ _ ↦ 0, fun h ↦ by have h0 := h.2 0; simp at h0⟩
+
 /-- Positive witness for `IsProbWeight` on `Fin 2`. -/
 theorem exists_isProbWeight_fin_two : ∃ μ : Fin 2 → ℝ, IsProbWeight μ :=
   ⟨fun _ ↦ 1 / 2, fun _ ↦ by norm_num, by simp⟩
+
 /-- Negative witness for `IsProbWeight` on `Fin 2`. -/
 theorem exists_not_isProbWeight_fin_two : ∃ μ : Fin 2 → ℝ, ¬ IsProbWeight μ :=
   ⟨fun _ ↦ 0, fun h ↦ by have hsum := h.2; simp at hsum⟩
+
 /-- Positive witness for `IsCTMCGlobalBalance` on `Fin 2`. -/
 theorem exists_isCTMCGlobalBalance_fin_two :
     ∃ (Q : Fin 2 → Fin 2 → ℝ) (μ : Fin 2 → ℝ), IsCTMCGlobalBalance Q μ :=
   ⟨twoStateFlipRate, fun _ ↦ 1 / 2, ⟨fun _ ↦ by norm_num, by simp⟩,
     fun t ↦ by rw [outgoingRate_twoStateFlipRate]; fin_cases t <;> simp [twoStateFlipRate]⟩
+
 /-- Negative witness for `IsCTMCGlobalBalance` on `Fin 2`. -/
 theorem exists_not_isCTMCGlobalBalance_fin_two :
     ∃ (Q : Fin 2 → Fin 2 → ℝ) (μ : Fin 2 → ℝ), ¬ IsCTMCGlobalBalance Q μ :=
   ⟨twoStateFlipRate, fun s ↦ if s = 0 then 1 else 0, fun h ↦ by
     have h0 := h.2 0; rw [outgoingRate_twoStateFlipRate] at h0; simp [twoStateFlipRate] at h0⟩
+
 /-- Positive witness for `IsDTMCStationary` on `Fin 2`. -/
 theorem exists_isDTMCStationary_fin_two :
     ∃ (P : Fin 2 → Fin 2 → ℝ) (μ : Fin 2 → ℝ), IsDTMCStationary P μ := by
   obtain ⟨Q, μ, hbal⟩ := exists_isCTMCGlobalBalance_fin_two
   exact ⟨uniformizedMatrix Q 1, μ,
     (isDTMCStationary_uniformizedMatrix_iff_isCTMCGlobalBalance Q one_ne_zero μ).mpr hbal⟩
+
 /-- Negative witness for `IsDTMCStationary` on `Fin 2`. -/
 theorem exists_not_isDTMCStationary_fin_two :
     ∃ (P : Fin 2 → Fin 2 → ℝ) (μ : Fin 2 → ℝ), ¬ IsDTMCStationary P μ :=
@@ -809,36 +883,43 @@ theorem exists_not_isDTMCStationary_fin_two :
     have hbal := (isDTMCStationary_uniformizedMatrix_iff_isCTMCGlobalBalance
       twoStateFlipRate one_ne_zero _).mp h
     have h0 := hbal.2 0; rw [outgoingRate_twoStateFlipRate] at h0; simp [twoStateFlipRate] at h0⟩
+
 /-- Positive witness for `IsOptimalCostPolicy` on `Fin 2`. -/
 theorem exists_isOptimalCostPolicy_fin_two :
     ∃ (costFn : Fin 2 → ℝ) (πStar : Fin 2), IsOptimalCostPolicy costFn πStar :=
   ⟨fun i ↦ (i : ℝ), 0, fun i ↦ by fin_cases i <;> norm_num⟩
+
 /-- Negative witness for `IsOptimalCostPolicy` on `Fin 2`. -/
 theorem exists_not_isOptimalCostPolicy_fin_two :
     ∃ (costFn : Fin 2 → ℝ) (πStar : Fin 2), ¬ IsOptimalCostPolicy costFn πStar :=
   ⟨fun i ↦ (i : ℝ), 1, fun h ↦ by have h0 := h 0; norm_num at h0⟩
+
 /-- Positive witness for `IsDiscreteAvgBellmanSol` on `Fin 2`. -/
 theorem exists_isDiscreteAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (P_act : Fin 2 → Fin 2 → Fin 2 → ℝ) (J : ℝ) (V : Fin 2 → ℝ),
       IsDiscreteAvgBellmanSol cost P_act J V :=
   ⟨fun _ ↦ 1, fun s _ t ↦ uniformizedMatrix twoStateFlipRate 1 s t, 1, fun _ ↦ 0, fun _ ↦ by simp⟩
+
 /-- Negative witness for `IsDiscreteAvgBellmanSol` on `Fin 2`. -/
 theorem exists_not_isDiscreteAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (P_act : Fin 2 → Fin 2 → Fin 2 → ℝ) (J : ℝ) (V : Fin 2 → ℝ),
       ¬ IsDiscreteAvgBellmanSol cost P_act J V :=
   ⟨fun _ ↦ 1, fun s _ t ↦ uniformizedMatrix twoStateFlipRate 1 s t, 0, fun _ ↦ 0,
     fun h ↦ by have h0 := (h 0).2; simp at h0⟩
+
 /-- Positive witness for `IsRateDiffAvgBellmanSol` on `Fin 2`. -/
 theorem exists_isRateDiffAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (Q_act : Fin 2 → Fin 2 → Fin 2 → ℝ) (J : ℝ) (V : Fin 2 → ℝ),
       IsRateDiffAvgBellmanSol cost Q_act J V :=
   ⟨fun _ ↦ 1, fun s _ t ↦ twoStateFlipRate s t, 1, fun _ ↦ 0, fun _ ↦ by simp [rateDiffSum_def]⟩
+
 /-- Negative witness for `IsRateDiffAvgBellmanSol` on `Fin 2`. -/
 theorem exists_not_isRateDiffAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (Q_act : Fin 2 → Fin 2 → Fin 2 → ℝ) (J : ℝ) (V : Fin 2 → ℝ),
       ¬ IsRateDiffAvgBellmanSol cost Q_act J V :=
   ⟨fun _ ↦ 1, fun s _ t ↦ twoStateFlipRate s t, 0, fun _ ↦ 0,
     fun h ↦ by have h0 := (h 0).2; simp [rateDiffSum_def] at h0⟩
+
 /-- Positive witness for `IsDecomposedAvgBellmanSol` on `Fin 2`. -/
 theorem exists_isDecomposedAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (Q_arr : Fin 2 → Fin 2 → ℝ) (Q_dep : Fin 2 → Fin 2 → Fin 2 → ℝ)
@@ -846,6 +927,7 @@ theorem exists_isDecomposedAvgBellmanSol_fin_two :
   ⟨fun _ ↦ 1, fun s t ↦ if s = 0 ∧ t = 1 then 1 else 0,
     fun s _ t ↦ if s = 1 ∧ t = 0 then 1 else 0, 1, fun _ ↦ 0,
     fun _ ↦ by simp [arrivalBellmanOp_def, departureBellmanOp_def, rateDiffSum_def]⟩
+
 /-- Negative witness for `IsDecomposedAvgBellmanSol` on `Fin 2`. -/
 theorem exists_not_isDecomposedAvgBellmanSol_fin_two :
     ∃ (cost : Fin 2 → ℝ) (Q_arr : Fin 2 → Fin 2 → ℝ) (Q_dep : Fin 2 → Fin 2 → Fin 2 → ℝ)

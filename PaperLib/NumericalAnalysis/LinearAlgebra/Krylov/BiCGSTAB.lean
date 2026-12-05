@@ -77,6 +77,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- BiCG step length $\alpha = \langle r, \tilde{r} \rangle / \langle A p, \tilde{r} \rangle$. -/
 noncomputable def bicgstabAlpha (A : H →L[ℝ] H) (st : BiCGSTABState H) : ℝ :=
   ⟪st.r, st.rTilde⟫_ℝ / ⟪A st.p, st.rTilde⟫_ℝ
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabAlpha`. -/
 theorem bicgstabAlpha_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabAlpha A st = ⟪st.r, st.rTilde⟫_ℝ / ⟪A st.p, st.rTilde⟫_ℝ := by rfl
@@ -84,12 +85,14 @@ theorem bicgstabAlpha_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
 /-- BiCG intermediate vector $s = r - \alpha A p$ at state `st`. -/
 noncomputable def bicgstabHalfVec (A : H →L[ℝ] H) (st : BiCGSTABState H) : H :=
   st.r - bicgstabAlpha A st • A st.p
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabHalfVec`. -/
 theorem bicgstabHalfVec_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabHalfVec A st = st.r - bicgstabAlpha A st • A st.p := by rfl
 
 /-- Steepest-descent stabilization $\omega = \langle A s, s \rangle / \langle A s, A s \rangle$. -/
 noncomputable def bicgstabOmega (A : H →L[ℝ] H) (s : H) : ℝ := ⟪A s, s⟫_ℝ / ⟪A s, A s⟫_ℝ
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabOmega`. -/
 theorem bicgstabOmega_def (A : H →L[ℝ] H) (s : H) :
     bicgstabOmega A s = ⟪A s, s⟫_ℝ / ⟪A s, A s⟫_ℝ := by rfl
@@ -105,6 +108,7 @@ theorem bicgstabOmega_def (A : H →L[ℝ] H) (s : H) :
 /-- Next approximate solution $x_{\mathrm{next}} = x + \alpha p + \omega s$ at state `st`. -/
 noncomputable def bicgstabNextIterate (A : H →L[ℝ] H) (st : BiCGSTABState H) : H :=
   st.x + bicgstabAlpha A st • st.p + bicgstabOmega A (bicgstabHalfVec A st) • bicgstabHalfVec A st
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabNextIterate`. -/
 theorem bicgstabNextIterate_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabNextIterate A st = st.x + bicgstabAlpha A st • st.p +
@@ -113,6 +117,7 @@ theorem bicgstabNextIterate_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
 /-- Next residual $r_{\mathrm{next}} = s - \omega A s$ at state `st`. -/
 noncomputable def bicgstabNextResidual (A : H →L[ℝ] H) (st : BiCGSTABState H) : H :=
   bicgstabHalfVec A st - bicgstabOmega A (bicgstabHalfVec A st) • A (bicgstabHalfVec A st)
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabNextResidual`. -/
 theorem bicgstabNextResidual_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabNextResidual A st = bicgstabHalfVec A st -
@@ -123,6 +128,7 @@ theorem bicgstabNextResidual_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
 noncomputable def bicgstabBeta (A : H →L[ℝ] H) (st : BiCGSTABState H) : ℝ :=
   (bicgstabAlpha A st / bicgstabOmega A (bicgstabHalfVec A st)) *
     (⟪bicgstabNextResidual A st, st.rTilde⟫_ℝ / ⟪st.r, st.rTilde⟫_ℝ)
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabBeta`. -/
 theorem bicgstabBeta_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabBeta A st = (bicgstabAlpha A st / bicgstabOmega A (bicgstabHalfVec A st)) *
@@ -133,6 +139,7 @@ at state `st`. -/
 noncomputable def bicgstabNextDir (A : H →L[ℝ] H) (st : BiCGSTABState H) : H :=
   bicgstabNextResidual A st +
     bicgstabBeta A st • (st.p - bicgstabOmega A (bicgstabHalfVec A st) • A st.p)
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabNextDir`. -/
 theorem bicgstabNextDir_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     bicgstabNextDir A st = bicgstabNextResidual A st +
@@ -141,16 +148,21 @@ theorem bicgstabNextDir_def (A : H →L[ℝ] H) (st : BiCGSTABState H) :
 /-- One unrestarted BiCGSTAB step preserving the shadow residual `st.rTilde`. -/
 noncomputable def bicgstabStep (A : H →L[ℝ] H) (st : BiCGSTABState H) : BiCGSTABState H :=
   ⟨bicgstabNextIterate A st, bicgstabNextResidual A st, bicgstabNextDir A st, st.rTilde⟩
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabStep`. -/
 theorem bicgstabStep_def (A : H →L[ℝ] H) (st : BiCGSTABState H) : bicgstabStep A st =
     ⟨bicgstabNextIterate A st, bicgstabNextResidual A st, bicgstabNextDir A st, st.rTilde⟩ := by
   rfl
+
 @[simp, grind =] theorem bicgstabStep_x (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     (bicgstabStep A st).x = bicgstabNextIterate A st := by rfl
+
 @[simp, grind =] theorem bicgstabStep_r (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     (bicgstabStep A st).r = bicgstabNextResidual A st := by rfl
+
 @[simp, grind =] theorem bicgstabStep_p (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     (bicgstabStep A st).p = bicgstabNextDir A st := by rfl
+
 @[simp, grind =] theorem bicgstabStep_rTilde (A : H →L[ℝ] H) (st : BiCGSTABState H) :
     (bicgstabStep A st).rTilde = st.rTilde := by rfl
 
@@ -163,6 +175,7 @@ noncomputable def bicgstabRestartedStep (A : H →L[ℝ] H) (eps0 : ℝ) (st : B
       bicgstabNextResidual A st, bicgstabNextResidual A st⟩
   else
     ⟨bicgstabNextIterate A st, bicgstabNextResidual A st, bicgstabNextDir A st, st.rTilde⟩
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabRestartedStep`. -/
 theorem bicgstabRestartedStep_def (A : H →L[ℝ] H) (eps0 : ℝ) (st : BiCGSTABState H) :
     bicgstabRestartedStep A eps0 st =
@@ -186,15 +199,20 @@ theorem bicgstabRestartedStep_def (A : H →L[ℝ] H) (eps0 : ℝ) (st : BiCGSTA
 /-- Initial BiCGSTAB state for `A x = b` with initial guess `x0` and shadow residual `b - A x0`. -/
 def bicgstabInit (A : H →L[ℝ] H) (b x0 : H) : BiCGSTABState H :=
   ⟨x0, b - A x0, b - A x0, b - A x0⟩
+
 /-- Definitional expansion of `NumericalAnalysis.bicgstabInit`. -/
 theorem bicgstabInit_def (A : H →L[ℝ] H) (b x0 : H) :
     bicgstabInit A b x0 = ⟨x0, b - A x0, b - A x0, b - A x0⟩ := by rfl
+
 @[simp, grind =] theorem bicgstabInit_x (A : H →L[ℝ] H) (b x0 : H) :
     (bicgstabInit A b x0).x = x0 := by rfl
+
 @[simp, grind =] theorem bicgstabInit_r (A : H →L[ℝ] H) (b x0 : H) :
     (bicgstabInit A b x0).r = b - A x0 := by rfl
+
 @[simp, grind =] theorem bicgstabInit_p (A : H →L[ℝ] H) (b x0 : H) :
     (bicgstabInit A b x0).p = b - A x0 := by rfl
+
 @[simp, grind =] theorem bicgstabInit_rTilde (A : H →L[ℝ] H) (b x0 : H) :
     (bicgstabInit A b x0).rTilde = b - A x0 := by rfl
 
@@ -205,6 +223,7 @@ noncomputable def bicgstabIterate (A : H →L[ℝ] H) (b x0 : H) : ℕ → BiCGS
 
 @[simp, grind =] theorem bicgstabIterate_zero (A : H →L[ℝ] H) (b x0 : H) :
     bicgstabIterate A b x0 0 = bicgstabInit A b x0 := by rfl
+
 @[simp, grind =] theorem bicgstabIterate_succ (A : H →L[ℝ] H) (b x0 : H) (k : ℕ) :
     bicgstabIterate A b x0 (k + 1) = bicgstabStep A (bicgstabIterate A b x0 k) := by rfl
 
@@ -222,6 +241,7 @@ noncomputable def bicgstabRestartedIterate (A : H →L[ℝ] H) (eps0 : ℝ) (b x
 
 @[simp, grind =] theorem bicgstabRestartedIterate_zero (A : H →L[ℝ] H) (eps0 : ℝ) (b x0 : H) :
     bicgstabRestartedIterate A eps0 b x0 0 = bicgstabInit A b x0 := by rfl
+
 @[simp, grind =] theorem bicgstabRestartedIterate_succ (A : H →L[ℝ] H) (eps0 : ℝ) (b x0 : H)
     (k : ℕ) : bicgstabRestartedIterate A eps0 b x0 (k + 1) =
       bicgstabRestartedStep A eps0 (bicgstabRestartedIterate A eps0 b x0 k) := by rfl
@@ -496,22 +516,28 @@ noncomputable def bicgstabOmegaList (A : H →L[ℝ] H) (b x0 : H) : ℕ → Lis
 
 @[simp, grind =] theorem bicgstabResidualPoly_zero (A : H →L[ℝ] H) (b x0 : H) :
     bicgstabResidualPoly A b x0 0 = 1 := by rfl
+
 @[simp, grind =] theorem bicgstabResidualPoly_succ (A : H →L[ℝ] H) (b x0 : H) (k : ℕ) :
     bicgstabResidualPoly A b x0 (k + 1) = bicgstabResidualPoly A b x0 k -
       Polynomial.C (bicgstabAlpha A (bicgstabIterate A b x0 k)) * Polynomial.X *
         bicgstabDirPoly A b x0 k := by rfl
+
 @[simp, grind =] theorem bicgstabDirPoly_zero (A : H →L[ℝ] H) (b x0 : H) :
     bicgstabDirPoly A b x0 0 = 1 := by rfl
+
 @[simp, grind =] theorem bicgstabDirPoly_succ (A : H →L[ℝ] H) (b x0 : H) (k : ℕ) :
     bicgstabDirPoly A b x0 (k + 1) = bicgstabResidualPoly A b x0 (k + 1) +
       Polynomial.C (bicgstabBeta A (bicgstabIterate A b x0 k)) *
         bicgstabDirPoly A b x0 k := by rfl
+
 @[simp, grind =] theorem bicgstabOmegaList_zero (A : H →L[ℝ] H) (b x0 : H) :
     bicgstabOmegaList A b x0 0 = [] := by rfl
+
 @[simp, grind =] theorem bicgstabOmegaList_succ (A : H →L[ℝ] H) (b x0 : H) (k : ℕ) :
     bicgstabOmegaList A b x0 (k + 1) =
       bicgstabOmega A (bicgstabHalfVec A (bicgstabIterate A b x0 k)) ::
         bicgstabOmegaList A b x0 k := by rfl
+
 @[simp, grind =] theorem bicgstabOmegaList_length (A : H →L[ℝ] H) (b x0 : H) (k : ℕ) :
     (bicgstabOmegaList A b x0 k).length = k := by
   induction k with | zero => rfl | succ k ih => simp [ih]
@@ -1232,6 +1258,7 @@ end ContractionBounds
 section L2Witnesses
 
 private def l2RightShiftFun (f : ℕ → ℝ) : ℕ → ℝ | 0 => 0 | n + 1 => f n
+
 private lemma memℓp_l2RightShiftFun (f : lp (fun _ : ℕ ↦ ℝ) 2) : Memℓp (l2RightShiftFun f) 2 := by
   have hp : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
   rw [memℓp_gen_iff hp]; exact (summable_nat_add_iff 1).mp ((lp.memℓp f).summable hp)
@@ -1276,9 +1303,11 @@ private lemma l2_inner_single (i j : ℕ) :
     ⟪(lp.single 2 i (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2),
       (lp.single 2 j (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2)⟫_ℝ = if i = j then 1 else 0 := by
   rw [lp.inner_single_left]; simp [lp.single_apply, Pi.single_apply]
+
 private lemma l2_inner_single_self (i : ℕ) :
     ⟪(lp.single 2 i (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2),
       (lp.single 2 i (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2)⟫_ℝ = 1 := by rw [l2_inner_single]; simp
+
 private lemma l2_inner_single_ne {i j : ℕ} (hij : i ≠ j) :
     ⟪(lp.single 2 i (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2),
       (lp.single 2 j (1 : ℝ) : lp (fun _ : ℕ ↦ ℝ) 2)⟫_ℝ = 0 := by rw [l2_inner_single]; simp [hij]
@@ -1297,6 +1326,7 @@ theorem not_finiteDimensional_l2Nat : ¬ FiniteDimensional ℝ (lp (fun _ : ℕ 
   rw [Fintype.card_fin] at hcard; omega
 
 private def l2TailProjFun (f : ℕ → ℝ) : ℕ → ℝ | 0 => 0 | n + 1 => f (n + 1)
+
 private lemma memℓp_l2TailProjFun (f : lp (fun _ : ℕ ↦ ℝ) 2) : Memℓp (l2TailProjFun f) 2 := by
   have hp : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
   rw [memℓp_gen_iff hp]
@@ -1319,6 +1349,7 @@ noncomputable def l2TailProj : lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : 
 
 private lemma l2TailProj_apply (f : lp (fun _ : ℕ ↦ ℝ) 2) (n : ℕ) :
     (l2TailProj f) n = l2TailProjFun f n := by rw [l2TailProj, LinearMap.mkContinuous_apply]; rfl
+
 private lemma l2ShiftOp_apply (δ : ℝ) (x : lp (fun _ : ℕ ↦ ℝ) 2) :
     (ContinuousLinearMap.id ℝ (lp (fun _ : ℕ ↦ ℝ) 2) + δ • l2RightShift) x =
       x + δ • l2RightShift x := rfl

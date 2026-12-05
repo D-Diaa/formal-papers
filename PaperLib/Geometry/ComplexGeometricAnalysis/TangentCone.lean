@@ -49,30 +49,39 @@ namespace Metric
 
 /-- Type synonym for `X` with metric rescaled by $s > 0$: $d_{X_s}(x, y) = s \, d_X(x, y)$. -/
 @[nolint unusedArguments] def WithScaledDist.{u} (_s : ℝ) (X : Type u) : Type u := X
+
 /-- Canonical equivalence from `X` to `Metric.WithScaledDist s X`. -/
 @[implicit_reducible] def toWithScaledDist {s : ℝ} {X : Type*} : X ≃ WithScaledDist s X :=
   Equiv.refl _
+
 /-- Canonical equivalence from `Metric.WithScaledDist s X` to `X`. -/
 @[implicit_reducible] def ofWithScaledDist {s : ℝ} {X : Type*} : WithScaledDist s X ≃ X :=
   Equiv.refl _
+
 /-- The inverse of `toWithScaledDist` is `ofWithScaledDist`. -/
 @[simp] lemma toWithScaledDist_symm_eq {s : ℝ} {X : Type*} :
     (@toWithScaledDist s X).symm = ofWithScaledDist := rfl
+
 /-- The inverse of `ofWithScaledDist` is `toWithScaledDist`. -/
 @[simp] lemma ofWithScaledDist_symm_eq {s : ℝ} {X : Type*} :
     (@ofWithScaledDist s X).symm = toWithScaledDist := rfl
+
 /-- Round-trip cancellation `ofWithScaledDist (toWithScaledDist x) = x`. -/
 @[simp, grind =] lemma ofWithScaledDist_toWithScaledDist {s : ℝ} {X : Type*} (x : X) :
     ofWithScaledDist (toWithScaledDist (s := s) x) = x := rfl
+
 /-- Round-trip cancellation `toWithScaledDist (ofWithScaledDist x) = x`. -/
 @[simp, grind =] lemma toWithScaledDist_ofWithScaledDist {s : ℝ} {X : Type*}
     (x : WithScaledDist s X) : toWithScaledDist (ofWithScaledDist x) = x := rfl
+
 /-- Injectivity of `toWithScaledDist`. -/
 lemma toWithScaledDist_inj {s : ℝ} {X : Type*} {x y : X} :
     toWithScaledDist (s := s) x = toWithScaledDist (s := s) y ↔ x = y := Iff.rfl
+
 /-- Injectivity of `ofWithScaledDist`. -/
 lemma ofWithScaledDist_inj {s : ℝ} {X : Type*} {x y : WithScaledDist s X} :
     ofWithScaledDist x = ofWithScaledDist y ↔ x = y := Iff.rfl
+
 /-- Extensionality for elements of `Metric.WithScaledDist s X`. -/
 @[ext] lemma WithScaledDist.ext {s : ℝ} {X : Type*} {x y : WithScaledDist s X}
     (h : ofWithScaledDist x = ofWithScaledDist y) : x = y := h
@@ -80,19 +89,25 @@ lemma ofWithScaledDist_inj {s : ℝ} {X : Type*} {x y : WithScaledDist s X} :
 /-- `Metric.WithScaledDist s X` inherits nonemptiness from `X`. -/
 instance instNonemptyWithScaledDist {s : ℝ} {X : Type*} [Nonempty X] :
     Nonempty (WithScaledDist s X) := toWithScaledDist.symm.nonempty
+
 /-- `Metric.WithScaledDist s X` inherits `Subsingleton` from `X`. -/
 instance instSubsingletonWithScaledDist {s : ℝ} {X : Type*} [Subsingleton X] :
     Subsingleton (WithScaledDist s X) := ofWithScaledDist.subsingleton
+
 /-- `Metric.WithScaledDist s X` inherits `Nontrivial` from `X`. -/
 instance instNontrivialWithScaledDist {s : ℝ} {X : Type*} [Nontrivial X] :
     Nontrivial (WithScaledDist s X) := toWithScaledDist.symm.nontrivial
+
 /-- `Metric.WithScaledDist s X` inherits `Inhabited` from `X`. -/
 instance instInhabitedWithScaledDist {s : ℝ} {X : Type*} [Inhabited X] :
     Inhabited (WithScaledDist s X) := ⟨toWithScaledDist default⟩
+
 /-- Positivity witness `0 < (1 : ℝ)` for unit-scale `Metric.WithScaledDist`. -/
 scoped instance instFactOnePosReal : Fact (0 < (1 : ℝ)) := ⟨one_pos⟩
+
 /-- Positivity of the reciprocal `s⁻¹` from `[Fact (0 < s)]`. -/
 scoped instance instFactInvPosReal {s : ℝ} [Fact (0 < s)] : Fact (0 < s⁻¹) := ⟨inv_pos.mpr Fact.out⟩
+
 /-- Positivity of the product `s₂ * s₁` from `[Fact (0 < s₁)]` and `[Fact (0 < s₂)]`. -/
 scoped instance instFactMulPosReal {s₁ s₂ : ℝ} [Fact (0 < s₁)] [Fact (0 < s₂)] :
     Fact (0 < s₂ * s₁) := ⟨mul_pos Fact.out Fact.out⟩
@@ -113,21 +128,25 @@ instance instPseudoMetricSpaceWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)
 @[simp, grind =] lemma dist_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSpace X]
     (x y : WithScaledDist s X) :
     dist x y = s * dist (ofWithScaledDist x) (ofWithScaledDist y) := rfl
+
 /-- Distance between images under `toWithScaledDist` scales $d_X$ by $s > 0$. -/
 @[grind =] lemma dist_toWithScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSpace X]
     (x y : X) :
     dist (toWithScaledDist (s := s) x) (toWithScaledDist (s := s) y) = s * dist x y := rfl
+
 /-- Extended distance on `Metric.WithScaledDist s X` scales `edist` by `ENNReal.ofReal s`. -/
 @[simp, grind =] lemma edist_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSpace X]
     (x y : WithScaledDist s X) :
     edist x y = ENNReal.ofReal s * edist (ofWithScaledDist x) (ofWithScaledDist y) := by
   rw [edist_dist, dist_withScaledDist, ENNReal.ofReal_mul (Fact.out : 0 < s).le, ← edist_dist]
+
 /-- Nonnegative distance on `Metric.WithScaledDist s X` scales `nndist` by `Real.toNNReal s`. -/
 @[simp, grind =] lemma nndist_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] (x y : WithScaledDist s X) :
     nndist x y = Real.toNNReal s * nndist (ofWithScaledDist x) (ofWithScaledDist y) :=
   NNReal.eq (by rw [coe_nndist, dist_withScaledDist, NNReal.coe_mul,
     Real.coe_toNNReal s (Fact.out : 0 < s).le, coe_nndist])
+
 /-- Membership characterization for open balls in `Metric.WithScaledDist s X`. -/
 @[grind =] lemma mem_ball_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] {x y : WithScaledDist s X} {R : ℝ} :
@@ -136,6 +155,7 @@ instance instPseudoMetricSpaceWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)
   exact ⟨fun h ↦ by
       simpa [inv_mul_cancel_left₀ hs.ne'] using mul_lt_mul_of_pos_left h (inv_pos.mpr hs),
     fun h ↦ by simpa [mul_inv_cancel_left₀ hs.ne'] using mul_lt_mul_of_pos_left h hs⟩
+
 /-- Open balls in `Metric.WithScaledDist s X` satisfy $B_{X_s}(x, R) = B_X(x, s^{-1} R)$. -/
 theorem ball_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSpace X]
     (x : WithScaledDist s X) (R : ℝ) :
@@ -143,6 +163,7 @@ theorem ball_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSp
   ext y; simp only [mem_ball_withScaledDist, Set.mem_image]
   exact ⟨fun hy ↦ ⟨ofWithScaledDist y, hy, toWithScaledDist_ofWithScaledDist y⟩,
     by rintro ⟨z, hz, rfl⟩; simpa using hz⟩
+
 /-- Membership characterization for closed balls in `Metric.WithScaledDist s X`. -/
 @[grind =] lemma mem_closedBall_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] {x y : WithScaledDist s X} {R : ℝ} :
@@ -151,6 +172,7 @@ theorem ball_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSp
   exact ⟨fun h ↦ by
       simpa [inv_mul_cancel_left₀ hs.ne'] using mul_le_mul_of_nonneg_left h (inv_pos.mpr hs).le,
     fun h ↦ by simpa [mul_inv_cancel_left₀ hs.ne'] using mul_le_mul_of_nonneg_left h hs.le⟩
+
 /-- Closed balls in `Metric.WithScaledDist s X` equal $\overline{B}_X(x, s^{-1} R)$. -/
 theorem closedBall_withScaledDist {s : ℝ} {X : Type*} [Fact (0 < s)] [PseudoMetricSpace X]
     (x : WithScaledDist s X) (R : ℝ) :
@@ -164,6 +186,7 @@ theorem lipschitzWith_toWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)] [Pse
     LipschitzWith (Real.toNNReal s) (toWithScaledDist (s := s) (X := X)) := fun x y ↦ by
   rw [edist_withScaledDist, ofWithScaledDist_toWithScaledDist, ofWithScaledDist_toWithScaledDist]
   exact le_rfl
+
 /-- The canonical map `toWithScaledDist : X → WithScaledDist s X` is `s⁻¹`-anti-Lipschitz. -/
 theorem antilipschitzWith_toWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)]
     [PseudoMetricSpace X] :
@@ -175,10 +198,12 @@ theorem antilipschitzWith_toWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)]
     change ENNReal.ofReal s⁻¹ * ENNReal.ofReal s = 1
     rw [← ENNReal.ofReal_mul (inv_nonneg.mpr hs.le), inv_mul_cancel₀ hs.ne', ENNReal.ofReal_one]
   rw [hmul, one_mul]
+
 /-- The canonical map `ofWithScaledDist : WithScaledDist s X → X` is `s⁻¹`-Lipschitz. -/
 theorem lipschitzWith_ofWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     LipschitzWith (Real.toNNReal s⁻¹) (ofWithScaledDist (s := s) (X := X)) :=
   fun x y ↦ antilipschitzWith_toWithScaledDist s X (ofWithScaledDist x) (ofWithScaledDist y)
+
 /-- The canonical map `ofWithScaledDist : WithScaledDist s X → X` is `s`-anti-Lipschitz. -/
 theorem antilipschitzWith_ofWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)]
     [PseudoMetricSpace X] :
@@ -190,14 +215,17 @@ def withScaledDistUniformEquiv (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetri
     X ≃ᵤ WithScaledDist s X :=
   ⟨toWithScaledDist, (lipschitzWith_toWithScaledDist s X).uniformContinuous,
     (lipschitzWith_ofWithScaledDist s X).uniformContinuous⟩
+
 /-- Definitional unfolding of `Metric.withScaledDistUniformEquiv`. -/
 lemma withScaledDistUniformEquiv_def (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     withScaledDistUniformEquiv s X = ⟨toWithScaledDist,
       (lipschitzWith_toWithScaledDist s X).uniformContinuous,
       (lipschitzWith_ofWithScaledDist s X).uniformContinuous⟩ := rfl
+
 /-- Pointwise evaluation of `Metric.withScaledDistUniformEquiv`. -/
 @[simp, grind =] lemma withScaledDistUniformEquiv_apply {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] (x : X) : withScaledDistUniformEquiv s X x = toWithScaledDist x := rfl
+
 /-- Pointwise evaluation of `(Metric.withScaledDistUniformEquiv s X).symm`. -/
 @[simp, grind =] lemma withScaledDistUniformEquiv_symm_apply {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] (x : WithScaledDist s X) :
@@ -206,15 +234,19 @@ lemma withScaledDistUniformEquiv_def (s : ℝ) (X : Type*) [Fact (0 < s)] [Pseud
 /-- Canonical homeomorphism $X \simeq_t X_s$ between $X$ and `Metric.WithScaledDist s X`. -/
 def withScaledDistHomeomorph (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     X ≃ₜ WithScaledDist s X := (withScaledDistUniformEquiv s X).toHomeomorph
+
 /-- Definitional unfolding of `Metric.withScaledDistHomeomorph`. -/
 lemma withScaledDistHomeomorph_def (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     withScaledDistHomeomorph s X = (withScaledDistUniformEquiv s X).toHomeomorph := rfl
+
 /-- Underlying equivalence of `Metric.withScaledDistHomeomorph`. -/
 @[simp] lemma withScaledDistHomeomorph_toEquiv (s : ℝ) (X : Type*) [Fact (0 < s)]
     [PseudoMetricSpace X] : (withScaledDistHomeomorph s X).toEquiv = toWithScaledDist := rfl
+
 /-- Pointwise evaluation of `Metric.withScaledDistHomeomorph`. -/
 @[simp, grind =] lemma withScaledDistHomeomorph_apply {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] (x : X) : withScaledDistHomeomorph s X x = toWithScaledDist x := rfl
+
 /-- Pointwise evaluation of `(Metric.withScaledDistHomeomorph s X).symm`. -/
 @[simp, grind =] lemma withScaledDistHomeomorph_symm_apply {s : ℝ} {X : Type*} [Fact (0 < s)]
     [PseudoMetricSpace X] (x : WithScaledDist s X) :
@@ -225,6 +257,7 @@ theorem induced_toWithScaledDist_eq (s : ℝ) (X : Type*) [Fact (0 < s)] [Pseudo
     TopologicalSpace.induced (toWithScaledDist (s := s) (X := X)) inferInstance =
       (inferInstance : TopologicalSpace X) :=
   (withScaledDistHomeomorph s X).isInducing.eq_induced.symm
+
 /-- Pulling back the uniformity of `Metric.WithScaledDist s X` recovers the uniformity on `X`. -/
 theorem comap_toWithScaledDist_eq (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     UniformSpace.comap (toWithScaledDist (s := s) (X := X)) inferInstance =
@@ -235,25 +268,30 @@ theorem comap_toWithScaledDist_eq (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMe
 instance instCompactSpaceWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X]
     [CompactSpace X] : CompactSpace (WithScaledDist s X) :=
   (withScaledDistHomeomorph s X).compactSpace
+
 /-- `Metric.WithScaledDist s X` is compact if and only if `X` is compact. -/
 theorem compactSpace_withScaledDist_iff (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     CompactSpace (WithScaledDist s X) ↔ CompactSpace X :=
   ⟨fun h ↦ @Homeomorph.compactSpace _ _ _ _ h (withScaledDistHomeomorph s X).symm,
     fun _ ↦ inferInstance⟩
+
 /-- `Metric.WithScaledDist s X` preserves uniform/metric completeness. -/
 instance instCompleteSpaceWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X]
     [CompleteSpace X] : CompleteSpace (WithScaledDist s X) :=
   (UniformEquiv.completeSpace_iff (withScaledDistUniformEquiv s X)).mp inferInstance
+
 /-- `Metric.WithScaledDist s X` is complete if and only if `X` is complete. -/
 theorem completeSpace_withScaledDist_iff (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     CompleteSpace (WithScaledDist s X) ↔ CompleteSpace X :=
   (UniformEquiv.completeSpace_iff (withScaledDistUniformEquiv s X)).symm
+
 /-- `Metric.WithScaledDist s X` preserves properness (compactness of closed balls). -/
 instance instProperSpaceWithScaledDist (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X]
     [ProperSpace X] : ProperSpace (WithScaledDist s X) where
   isCompact_closedBall x R := by
     rw [closedBall_withScaledDist]
     exact (isCompact_closedBall _ _).image (withScaledDistHomeomorph s X).continuous
+
 /-- `Metric.WithScaledDist s X` is proper if and only if `X` is proper. -/
 theorem properSpace_withScaledDist_iff (s : ℝ) (X : Type*) [Fact (0 < s)] [PseudoMetricSpace X] :
     ProperSpace (WithScaledDist s X) ↔ ProperSpace X := by
@@ -279,28 +317,34 @@ section IteratedScaling
 /-- Unit-scale isometric equivalence $X_1 \simeq_{\mathrm{iso}} X$. -/
 def withScaledDistOneIsometryEquiv (X : Type*) [PseudoMetricSpace X] :
     WithScaledDist 1 X ≃ᵢ X := ⟨ofWithScaledDist, Isometry.of_dist_eq fun _ _ ↦ by simp⟩
+
 /-- Pointwise evaluation of `Metric.withScaledDistOneIsometryEquiv`. -/
 @[simp, grind =] lemma withScaledDistOneIsometryEquiv_apply {X : Type*} [PseudoMetricSpace X]
     (x : WithScaledDist 1 X) : withScaledDistOneIsometryEquiv X x = ofWithScaledDist x := rfl
+
 /-- Pointwise evaluation of `(Metric.withScaledDistOneIsometryEquiv X).symm`. -/
 @[simp, grind =] lemma withScaledDistOneIsometryEquiv_symm_apply {X : Type*} [PseudoMetricSpace X]
     (x : X) : (withScaledDistOneIsometryEquiv X).symm x = toWithScaledDist x := rfl
+
 /-- Iterated scaling isometry $(X_{s_1})_{s_2} \simeq_{\mathrm{iso}} X_{s_2 s_1}$. -/
 def withScaledDistMulIsometryEquiv (s₂ s₁ : ℝ) (X : Type*) [Fact (0 < s₁)] [Fact (0 < s₂)]
     [PseudoMetricSpace X] :
     WithScaledDist s₂ (WithScaledDist s₁ X) ≃ᵢ WithScaledDist (s₂ * s₁) X :=
   ⟨ofWithScaledDist.trans (ofWithScaledDist.trans toWithScaledDist),
     Isometry.of_dist_eq fun _ _ ↦ by simp [mul_assoc]⟩
+
 /-- Pointwise evaluation of `Metric.withScaledDistMulIsometryEquiv`. -/
 @[simp, grind =] lemma withScaledDistMulIsometryEquiv_apply {s₁ s₂ : ℝ} {X : Type*} [Fact (0 < s₁)]
     [Fact (0 < s₂)] [PseudoMetricSpace X] (x : WithScaledDist s₂ (WithScaledDist s₁ X)) :
     withScaledDistMulIsometryEquiv s₂ s₁ X x =
       toWithScaledDist (ofWithScaledDist (ofWithScaledDist x)) := rfl
+
 /-- Pointwise evaluation of `(Metric.withScaledDistMulIsometryEquiv s₂ s₁ X).symm`. -/
 @[simp, grind =] lemma withScaledDistMulIsometryEquiv_symm_apply {s₁ s₂ : ℝ} {X : Type*}
     [Fact (0 < s₁)] [Fact (0 < s₂)] [PseudoMetricSpace X] (x : WithScaledDist (s₂ * s₁) X) :
     (withScaledDistMulIsometryEquiv s₂ s₁ X).symm x =
       toWithScaledDist (toWithScaledDist (ofWithScaledDist x)) := rfl
+
 /-- Commuted iterated scaling isometry $(X_{s_1})_{s_2} \simeq_{\mathrm{iso}} X_{s_1 s_2}$. -/
 def withScaledDistMulCommIsometryEquiv (s₁ s₂ : ℝ) (X : Type*) [Fact (0 < s₁)] [Fact (0 < s₂)]
     [PseudoMetricSpace X] :
@@ -309,12 +353,14 @@ def withScaledDistMulCommIsometryEquiv (s₁ s₂ : ℝ) (X : Type*) [Fact (0 < 
     Isometry.of_dist_eq fun _ _ ↦ by
       simp only [Equiv.toFun_as_coe, Equiv.trans_apply, dist_withScaledDist,
         ofWithScaledDist_toWithScaledDist]; ring⟩
+
 /-- Pointwise evaluation of `Metric.withScaledDistMulCommIsometryEquiv`. -/
 @[simp, grind =] lemma withScaledDistMulCommIsometryEquiv_apply {s₁ s₂ : ℝ} {X : Type*}
     [Fact (0 < s₁)] [Fact (0 < s₂)] [PseudoMetricSpace X]
     (x : WithScaledDist s₂ (WithScaledDist s₁ X)) :
     withScaledDistMulCommIsometryEquiv s₁ s₂ X x =
       toWithScaledDist (ofWithScaledDist (ofWithScaledDist x)) := rfl
+
 /-- Pointwise evaluation of `(Metric.withScaledDistMulCommIsometryEquiv s₁ s₂ X).symm`. -/
 @[simp, grind =] lemma withScaledDistMulCommIsometryEquiv_symm_apply {s₁ s₂ : ℝ} {X : Type*}
     [Fact (0 < s₁)] [Fact (0 < s₂)] [PseudoMetricSpace X] (x : WithScaledDist (s₁ * s₂) X) :
@@ -331,16 +377,20 @@ section ScalingHomogeneity
 def withScaledDistProdEquiv (s : ℝ) (X Y : Type*) :
     X × Y ≃ WithScaledDist s X × WithScaledDist s Y :=
   toWithScaledDist.prodCongr toWithScaledDist
+
 /-- Definitional unfolding of `GromovHausdorff.withScaledDistProdEquiv`. -/
 lemma withScaledDistProdEquiv_def (s : ℝ) (X Y : Type*) :
     withScaledDistProdEquiv s X Y = toWithScaledDist.prodCongr toWithScaledDist := rfl
+
 /-- Pointwise evaluation of `GromovHausdorff.withScaledDistProdEquiv`. -/
 @[simp, grind =] lemma withScaledDistProdEquiv_apply {s : ℝ} {X Y : Type*} (p : X × Y) :
     withScaledDistProdEquiv s X Y p = (toWithScaledDist p.1, toWithScaledDist p.2) := rfl
+
 /-- Pointwise evaluation of `(GromovHausdorff.withScaledDistProdEquiv s X Y).symm`. -/
 @[simp, grind =] lemma withScaledDistProdEquiv_symm_apply {s : ℝ} {X Y : Type*}
     (p : WithScaledDist s X × WithScaledDist s Y) :
     (withScaledDistProdEquiv s X Y).symm p = (ofWithScaledDist p.1, ofWithScaledDist p.2) := rfl
+
 /-- Transport along `withScaledDistProdEquiv` preserves and reflects metric correspondences. -/
 @[simp, grind =] lemma isMetricCorrespondence_withScaledDist_iff {s : ℝ} {X Y : Type*}
     {R : Set (X × Y)} :
@@ -481,6 +531,7 @@ def IsTangentConeAlong (X : Type*) [MetricSpace X] (p : X) (r : ℕ → ℝ) (hr
   Tendsto r atTop (𝓝 0) ∧
     let _ : ∀ k, Fact (0 < (r k)⁻¹) := fun k ↦ ⟨inv_pos.mpr (hr k)⟩
     TendstoPointedGH (fun k ↦ WithScaledDist (r k)⁻¹ X) (fun _ ↦ toWithScaledDist p) o
+
 /-- Definitional unfolding of `GromovHausdorff.IsTangentConeAlong`. -/
 lemma isTangentConeAlong_def (X : Type*) [MetricSpace X] (p : X) (r : ℕ → ℝ) (hr : ∀ k, 0 < r k)
     (C : Type*) [MetricSpace C] (o : C) :
@@ -488,6 +539,7 @@ lemma isTangentConeAlong_def (X : Type*) [MetricSpace X] (p : X) (r : ℕ → �
       (Tendsto r atTop (𝓝 0) ∧
         let _ : ∀ k, Fact (0 < (r k)⁻¹) := fun k ↦ ⟨inv_pos.mpr (hr k)⟩
         TendstoPointedGH (fun k ↦ WithScaledDist (r k)⁻¹ X) (fun _ ↦ toWithScaledDist p) o) := rfl
+
 /-- Equivalence unfolding of `GromovHausdorff.IsTangentConeAlong`. -/
 @[simp, grind =] lemma isTangentConeAlong_iff {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C : Type*} [MetricSpace C] {o : C} :
@@ -496,22 +548,26 @@ lemma isTangentConeAlong_def (X : Type*) [MetricSpace X] (p : X) (r : ℕ → �
         let _ : ∀ k, Fact (0 < (r k)⁻¹) := fun k ↦ ⟨inv_pos.mpr (hr k)⟩
         TendstoPointedGH (fun k ↦ WithScaledDist (r k)⁻¹ X) (fun _ ↦ toWithScaledDist p) o :=
   Iff.rfl
+
 /-- The blow-up scale sequence of `IsTangentConeAlong` tends to `0`. -/
 lemma IsTangentConeAlong.tendsto_zero {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C : Type*} [MetricSpace C] {o : C}
     (h : IsTangentConeAlong X p r hr C o) : Tendsto r atTop (𝓝 0) := h.1
+
 /-- The rescaled spaces in `IsTangentConeAlong` converge in the pointed GH sense to `(C, o)`. -/
 lemma IsTangentConeAlong.tendstoPointedGH {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C : Type*} [MetricSpace C] {o : C}
     (h : IsTangentConeAlong X p r hr C o) :
     let _ : ∀ k, Fact (0 < (r k)⁻¹) := fun k ↦ ⟨inv_pos.mpr (hr k)⟩
     TendstoPointedGH (fun k ↦ WithScaledDist (r k)⁻¹ X) (fun _ ↦ toWithScaledDist p) o := h.2
+
 /-- Transporting a pointed tangent cone along a right-hand isometry equivalence `e : C₁ ≃ᵢ C₂`. -/
 lemma IsTangentConeAlong.congr_right {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C₁ C₂ : Type*} [MetricSpace C₁] [MetricSpace C₂] {o₁ : C₁}
     (e : C₁ ≃ᵢ C₂) (h : IsTangentConeAlong X p r hr C₁ o₁) :
     IsTangentConeAlong X p r hr C₂ (e o₁) :=
   let _ : ∀ k, Fact (0 < (r k)⁻¹) := fun k ↦ ⟨inv_pos.mpr (hr k)⟩; ⟨h.1, h.2.congr_right e⟩
+
 /-- Passing to a subsequence preserves `IsTangentConeAlong`. -/
 lemma IsTangentConeAlong.comp_tendsto {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C : Type*} [MetricSpace C] {o : C}
@@ -525,18 +581,22 @@ $(X_{r_k^{-1}}, p) \to (C, o)$ in the pointed GH sense along some $r_k > 0$ with
 def IsMetricTangentCone (X : Type*) [MetricSpace X] (p : X) (C : Type*) [MetricSpace C]
     (o : C) : Prop :=
   ∃ (r : ℕ → ℝ) (hr : ∀ k, 0 < r k), IsTangentConeAlong X p r hr C o
+
 /-- Definitional unfolding of `GromovHausdorff.IsMetricTangentCone`. -/
 lemma isMetricTangentCone_def (X : Type*) [MetricSpace X] (p : X) (C : Type*) [MetricSpace C]
     (o : C) : IsMetricTangentCone X p C o =
       ∃ (r : ℕ → ℝ) (hr : ∀ k, 0 < r k), IsTangentConeAlong X p r hr C o := rfl
+
 /-- Equivalence unfolding of `GromovHausdorff.IsMetricTangentCone`. -/
 @[simp, grind =] lemma isMetricTangentCone_iff {X : Type*} [MetricSpace X] {p : X} {C : Type*}
     [MetricSpace C] {o : C} : IsMetricTangentCone X p C o ↔
       ∃ (r : ℕ → ℝ) (hr : ∀ k, 0 < r k), IsTangentConeAlong X p r hr C o := Iff.rfl
+
 /-- Any tangent cone along a specific sequence `r` is a sequential metric tangent cone. -/
 lemma IsTangentConeAlong.isMetricTangentCone {X : Type*} [MetricSpace X] {p : X} {r : ℕ → ℝ}
     {hr : ∀ k, 0 < r k} {C : Type*} [MetricSpace C] {o : C}
     (h : IsTangentConeAlong X p r hr C o) : IsMetricTangentCone X p C o := ⟨r, hr, h⟩
+
 /-- Transporting a metric tangent cone along a right-hand isometry equivalence `e : C₁ ≃ᵢ C₂`. -/
 lemma IsMetricTangentCone.congr_right {X : Type*} [MetricSpace X] {p : X}
     {C₁ C₂ : Type*} [MetricSpace C₁] [MetricSpace C₂] {o₁ : C₁}
@@ -557,14 +617,17 @@ noncomputable def normedSpaceBlowUpIsometryEquiv (E : Type*) [NormedAddCommGroup
   isometry_toFun := Isometry.of_dist_eq fun x y ↦ by
     rw [dist_eq_norm, ← smul_sub, sub_sub_sub_cancel_right, norm_smul,
       Real.norm_of_nonneg (Fact.out : 0 < r⁻¹).le, ← dist_eq_norm, dist_withScaledDist]
+
 /-- Pointwise evaluation of `GromovHausdorff.normedSpaceBlowUpIsometryEquiv`. -/
 @[simp, grind =] lemma normedSpaceBlowUpIsometryEquiv_apply {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (p : E) (r : ℝ) [Fact (0 < r⁻¹)] (x : WithScaledDist r⁻¹ E) :
     normedSpaceBlowUpIsometryEquiv E p r x = r⁻¹ • (ofWithScaledDist x - p) := rfl
+
 /-- Pointwise evaluation of `(GromovHausdorff.normedSpaceBlowUpIsometryEquiv E p r).symm`. -/
 @[simp, grind =] lemma normedSpaceBlowUpIsometryEquiv_symm_apply {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (p : E) (r : ℝ) [Fact (0 < r⁻¹)] (y : E) :
     (normedSpaceBlowUpIsometryEquiv E p r).symm y = toWithScaledDist (p + r • y) := rfl
+
 /-- `GromovHausdorff.normedSpaceBlowUpIsometryEquiv` sends the basepoint `p` to `0`. -/
 @[grind =] lemma normedSpaceBlowUpIsometryEquiv_basepoint {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (p : E) (r : ℝ) [Fact (0 < r⁻¹)] :
@@ -580,6 +643,7 @@ theorem isTangentConeAlong_normedSpace (E : Type*) [NormedAddCommGroup E] [Norme
   rw [tendstoPointedGH_iff]; intro R _ ε hε; refine Eventually.of_forall fun k ↦ ?_
   let e := normedSpaceBlowUpIsometryEquiv E p (r k)
   exact ⟨e, by simpa [e] using e.isPointedGHApprox R hε (toWithScaledDist p)⟩
+
 /-- **Self-Similarity of Real Normed Spaces**: $(E, 0)$ is a pointed metric tangent cone of $(E, p)$
 for every real normed vector space $E$ and $p \in E$. -/
 theorem isMetricTangentCone_normedSpace (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -587,6 +651,7 @@ theorem isMetricTangentCone_normedSpace (E : Type*) [NormedAddCommGroup E] [Norm
   ⟨fun k ↦ (1 / 2 : ℝ) ^ k, fun _ ↦ by positivity,
     isTangentConeAlong_normedSpace E p (fun _ ↦ by positivity)
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num))⟩
+
 /-- **Uniqueness of Proper Tangent Cones Along a Common Blow-Up Sequence**: proper pointed metric
 tangent cones $(C_1, o_1)$ and $(C_2, o_2)$ of $(X, p)$ along the same sequence $r$ are pointed
 isometric. -/
@@ -607,31 +672,37 @@ def ConvergesInGHSpace {T : Type*} (F : T → Type*) [∀ t, MetricSpace (F t)]
     [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] (l : Filter T)
     (W : Type*) [MetricSpace W] [CompactSpace W] [Nonempty W] : Prop :=
   Tendsto (fun t ↦ toGHSpace (F t)) l (𝓝 (toGHSpace W))
+
 /-- Definitional unfolding of `GromovHausdorff.ConvergesInGHSpace`. -/
 lemma convergesInGHSpace_def {T : Type*} (F : T → Type*) [∀ t, MetricSpace (F t)]
     [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] (l : Filter T)
     (W : Type*) [MetricSpace W] [CompactSpace W] [Nonempty W] :
     ConvergesInGHSpace F l W = Tendsto (fun t ↦ toGHSpace (F t)) l (𝓝 (toGHSpace W)) := rfl
+
 /-- Equivalence unfolding of `GromovHausdorff.ConvergesInGHSpace`. -/
 @[simp, grind =] lemma convergesInGHSpace_iff {T : Type*} {F : T → Type*} [∀ t, MetricSpace (F t)]
     [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] {l : Filter T}
     {W : Type*} [MetricSpace W] [CompactSpace W] [Nonempty W] :
     ConvergesInGHSpace F l W ↔ Tendsto (fun t ↦ toGHSpace (F t)) l (𝓝 (toGHSpace W)) := Iff.rfl
+
 /-- Characterization of `GromovHausdorff.ConvergesInGHSpace` via $d_{\mathrm{GH}}(F_t, W) \to 0$. -/
 theorem convergesInGHSpace_iff_tendsto_ghDist_zero {T : Type*} {F : T → Type*}
     [∀ t, MetricSpace (F t)] [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] {l : Filter T}
     {W : Type*} [MetricSpace W] [CompactSpace W] [Nonempty W] :
     ConvergesInGHSpace F l W ↔ Tendsto (fun t ↦ ghDist (F t) W) l (𝓝 0) :=
   tendsto_iff_dist_tendsto_zero
+
 /-- Every constant family of nonempty compact metric spaces converges to itself in `GHSpace`. -/
 theorem convergesInGHSpace_const {T : Type*} (l : Filter T) (W : Type*) [MetricSpace W]
     [CompactSpace W] [Nonempty W] : ConvergesInGHSpace (fun _ : T ↦ W) l W := tendsto_const_nhds
+
 /-- Pulling back `ConvergesInGHSpace` along a filter-tending map `φ : T₁ → T₂`. -/
 lemma ConvergesInGHSpace.comp_tendsto {T₁ T₂ : Type*} {F : T₂ → Type*}
     [∀ t, MetricSpace (F t)] [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)]
     {l₁ : Filter T₁} {l₂ : Filter T₂} {W : Type*} [MetricSpace W] [CompactSpace W] [Nonempty W]
     (h : ConvergesInGHSpace F l₂ W) {φ : T₁ → T₂} (hφ : Tendsto φ l₁ l₂) :
     ConvergesInGHSpace (fun s ↦ F (φ s)) l₁ W := h.comp hφ
+
 /-- Transporting a `GHSpace` limit along a right-hand isometry equivalence `e : W₁ ≃ᵢ W₂`. -/
 lemma ConvergesInGHSpace.congr_right {T : Type*} {F : T → Type*} [∀ t, MetricSpace (F t)]
     [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] {l : Filter T}
@@ -639,6 +710,7 @@ lemma ConvergesInGHSpace.congr_right {T : Type*} {F : T → Type*} [∀ t, Metri
     [MetricSpace W₂] [CompactSpace W₂] [Nonempty W₂]
     (e : W₁ ≃ᵢ W₂) (h : ConvergesInGHSpace F l W₁) : ConvergesInGHSpace F l W₂ := by
   rwa [convergesInGHSpace_iff, ← toGHSpace_eq_toGHSpace_iff_isometryEquiv.mpr ⟨e⟩]
+
 /-- Positive metric rescaling preserves `GromovHausdorff.ConvergesInGHSpace`. -/
 theorem ConvergesInGHSpace.withScaledDist {T : Type*} {F : T → Type*} [∀ t, MetricSpace (F t)]
     [∀ t, CompactSpace (F t)] [∀ t, Nonempty (F t)] {l : Filter T}
@@ -647,6 +719,7 @@ theorem ConvergesInGHSpace.withScaledDist {T : Type*} {F : T → Type*} [∀ t, 
     ConvergesInGHSpace (fun t ↦ WithScaledDist s (F t)) l (WithScaledDist s W) := by
   rw [convergesInGHSpace_iff_tendsto_ghDist_zero] at h ⊢
   simpa [ghDist_withScaledDist] using h.const_mul s
+
 /-- Isometric uniqueness of Polish `GHSpace` limits for eventually isometric families. -/
 theorem isometryEquiv_of_convergesInGHSpace_eventually {T : Type*} {l : Filter T} [l.NeBot]
     {F₁ : T → Type*} [∀ t, MetricSpace (F₁ t)] [∀ t, CompactSpace (F₁ t)] [∀ t, Nonempty (F₁ t)]
@@ -657,6 +730,7 @@ theorem isometryEquiv_of_convergesInGHSpace_eventually {T : Type*} {l : Filter T
     (hisom : ∀ᶠ t in l, Nonempty (F₁ t ≃ᵢ F₂ t)) : Nonempty (W₁ ≃ᵢ W₂) :=
   toGHSpace_eq_toGHSpace_iff_isometryEquiv.mp (tendsto_nhds_unique
     (h₁.congr' (hisom.mono fun _ ht ↦ toGHSpace_eq_toGHSpace_iff_isometryEquiv.mpr ht)) h₂)
+
 /-- **Uniqueness of Polish `GHSpace` Limits**: if $(F_t)_{t \in T}$ converges in `GHSpace` along a
 nontrivial filter $l$ to both $W_1$ and $W_2$, then $W_1 \simeq_{\mathrm{iso}} W_2$. -/
 theorem isometryEquiv_of_convergesInGHSpace {T : Type*} {l : Filter T} [l.NeBot]
@@ -689,6 +763,7 @@ theorem isOrbitSpecializationClosed_of_gh_continuity {G U : Type*} [Group G] [Mu
       GromovHausdorff.toGHSpace_eq_toGHSpace_iff_isometryEquiv]
     exact ⟨fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩⟩
   rw [heq]; exact isClosed_eq (hcont.comp continuous_fst) (hcont.comp continuous_snd)
+
 /-- Filter-limit orbit uniqueness under GH continuity and orbit-to-isometry rigidity. -/
 theorem orbitRel_of_tendsto_of_gh_continuity {G U T : Type*} [Group G] [MulAction G U]
     [TopologicalSpace U] {F : U → Type*} [∀ u, MetricSpace (F u)] [∀ u, CompactSpace (F u)]
@@ -700,6 +775,7 @@ theorem orbitRel_of_tendsto_of_gh_continuity {G U T : Type*} [Group G] [MulActio
     (hrel : ∀ᶠ t in l, ∃ g : G, g • u₂ t = u₁ t) : ∃ g : G, g • x₂ = x₁ :=
   orbitRel_of_tendsto_of_isOrbitSpecializationClosed
     (isOrbitSpecializationClosed_of_gh_continuity hcont horb) hx₁ hx₂ hrel
+
 /-- **Hausdorff Coarse Moduli Descent from Gromov–Hausdorff Continuity**: if $q : U \to M$ is an
 open geometric quotient for $G \curvearrowright U$ carrying nonempty compact metric fibers
 $(F_u)_{u \in U}$ with $u \mapsto [F_u]_{\mathrm{GH}}$ continuous and
@@ -721,8 +797,10 @@ open scoped Metric
 
 /-- Positivity witness `0 < (2 : ℝ)` for scale-`2` metric rescalings. -/
 scoped instance instFactTwoPosReal : Fact (0 < (2 : ℝ)) := ⟨two_pos⟩
+
 /-- Nonemptiness witness for the compact interval $[0, 2] \subset \mathbb{R}$. -/
 scoped instance instNonemptyIccZeroTwo : Nonempty (Icc (0 : ℝ) 2) := ⟨⟨0, le_rfl, zero_le_two⟩⟩
+
 /-- Positivity witness for the shrinking scale sequence $1 + (k + 1)^{-1}$. -/
 scoped instance instFactOneAddInvPos (k : ℕ) : Fact (0 < 1 + 1 / ((k : ℝ) + 1)) := ⟨by positivity⟩
 
@@ -739,6 +817,7 @@ noncomputable def withScaledDistTwoIccOneEquiv :
     change |(2 : ℝ) * (ofWithScaledDist x).1 - 2 * (ofWithScaledDist y).1| =
       2 * |(ofWithScaledDist x).1 - (ofWithScaledDist y).1|
     rw [← mul_sub, abs_mul, abs_of_pos two_pos]
+
 private lemma le_of_isometryEquiv_withScaledDist_icc (a b : ℝ) [Fact (0 < a)] [Fact (0 < b)]
     (φ : WithScaledDist a (Icc (0 : ℝ) 1) ≃ᵢ WithScaledDist b (Icc (0 : ℝ) 1)) : a ≤ b := by
   have hb : 0 ≤ b := (Fact.out : 0 < b).le
@@ -753,6 +832,7 @@ private lemma le_of_isometryEquiv_withScaledDist_icc (a b : ℝ) [Fact (0 < a)] 
         by linarith [(ofWithScaledDist (φ p₀)).2.2, (ofWithScaledDist (φ p₁)).2.1]⟩
     simpa using mul_le_mul_of_nonneg_left hsub hb
   rw [φ.dist_eq p₀ p₁, hd_a] at hd_b; exact hd_b
+
 /-- Positive rescalings of $[0, 1]$ are isometric if and only if their scale factors coincide. -/
 theorem nonempty_isometryEquiv_withScaledDist_icc_iff (s₁ s₂ : ℝ) [Fact (0 < s₁)] [Fact (0 < s₂)] :
     Nonempty (WithScaledDist s₁ (Icc (0 : ℝ) 1) ≃ᵢ WithScaledDist s₂ (Icc (0 : ℝ) 1)) ↔
@@ -760,6 +840,7 @@ theorem nonempty_isometryEquiv_withScaledDist_icc_iff (s₁ s₂ : ℝ) [Fact (0
   refine ⟨fun ⟨e⟩ ↦ le_antisymm (le_of_isometryEquiv_withScaledDist_icc s₁ s₂ e)
     (le_of_isometryEquiv_withScaledDist_icc s₂ s₁ e.symm), fun h ↦ ?_⟩
   subst h; exact ⟨IsometryEquiv.refl _⟩
+
 /-- `[Nontrivial]` separation witness: $[0, 1]$ and $[0, 2]$ are not isometric. -/
 theorem not_nonempty_isometryEquiv_icc_one_two :
     ¬ Nonempty (Icc (0 : ℝ) 1 ≃ᵢ Icc (0 : ℝ) 2) := by
@@ -767,6 +848,7 @@ theorem not_nonempty_isometryEquiv_icc_one_two :
   have h12 : Nonempty (WithScaledDist 1 (Icc (0 : ℝ) 1) ≃ᵢ WithScaledDist 2 (Icc (0 : ℝ) 1)) :=
     ⟨(withScaledDistOneIsometryEquiv _).trans (e.trans withScaledDistTwoIccOneEquiv.symm)⟩
   have heq := (nonempty_isometryEquiv_withScaledDist_icc_iff 1 2).mp h12; norm_num at heq
+
 /-- `[Nontrivial]` positive witness: `WithScaledDist (1 + 1 / (k + 1)) [0, 1]` converges in
 `GHSpace` to `[0, 1]`. -/
 theorem convergesInGHSpace_withScaledDist_icc_inv :
@@ -787,19 +869,23 @@ theorem convergesInGHSpace_withScaledDist_icc_inv :
   rw [hgh]
   refine (ghDist_withScaledDist_le (1 + 1 / ((k : ℝ) + 1)) 1 (Icc (0 : ℝ) 1)).trans ?_
   rw [add_sub_cancel_left, abs_of_nonneg (by positivity : 0 ≤ 1 / ((k : ℝ) + 1))]
+
 /-- `[Nontrivial]` negative witness: the constant family $[0, 1]$ does not converge to $[0, 2]$. -/
 theorem not_convergesInGHSpace_icc_one_two :
     ¬ ConvergesInGHSpace (fun _ : ℕ ↦ Icc (0 : ℝ) 1) atTop (Icc (0 : ℝ) 2) :=
   fun h ↦ not_nonempty_isometryEquiv_icc_one_two
     (isometryEquiv_of_convergesInGHSpace (convergesInGHSpace_const atTop (Icc (0 : ℝ) 1)) h)
+
 /-- `[Nontrivial]` positive witness for `IsTangentConeAlong` on $(\mathbb{R}, 0)$ along $2^{-k}$. -/
 theorem isTangentConeAlong_real_halves :
     IsTangentConeAlong ℝ (0 : ℝ) (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k) (fun _ ↦ by positivity) ℝ 0 :=
   isTangentConeAlong_normedSpace ℝ 0 (fun _ ↦ by positivity)
     (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num))
+
 /-- `[Nontrivial]` positive witness for `IsMetricTangentCone` on $(\mathbb{R}, 0)$. -/
 theorem isMetricTangentCone_real_zero : IsMetricTangentCone ℝ (0 : ℝ) ℝ 0 :=
   isMetricTangentCone_normedSpace ℝ 0
+
 /-- `[Nontrivial]` negative witness: $([0, 1], 0)$ is not a tangent cone of $(\mathbb{R}, 0)$. -/
 theorem not_isMetricTangentCone_real_icc :
     ¬ IsMetricTangentCone ℝ (0 : ℝ) (Icc (0 : ℝ) 1) ⟨0, le_rfl, zero_le_one⟩ := by
@@ -811,6 +897,7 @@ theorem not_isMetricTangentCone_real_icc :
     change |(φ 0).1 - (φ 2).1| ≤ 1
     exact abs_le.2 ⟨by linarith [(φ 0).2.1, (φ 2).2.2], by linarith [(φ 0).2.2, (φ 2).2.1]⟩
   linarith
+
 /-- `[Nontrivial]` negative witness: $(\mathbb{R}, 0)$ is not a tangent cone of $([0, 1], 0)$. -/
 theorem not_isMetricTangentCone_icc_zero_real :
     ¬ IsMetricTangentCone (Icc (0 : ℝ) 1) ⟨0, le_rfl, zero_le_one⟩ ℝ 0 := by
@@ -847,6 +934,7 @@ attribute [local instance] zmodTwoSignMulAction
 
 /-- Positivity witness `0 < |u| + 1` for the scale family on $\mathbb{R}$. -/
 scoped instance instFactAbsAddOnePos (u : ℝ) : Fact (0 < |u| + 1) := ⟨by positivity⟩
+
 private lemma zmodTwoSign_orbit_iff_isometryEquiv (u u' : ℝ) :
     u' ∈ orbit (Multiplicative (ZMod 2)) u ↔
       Nonempty (Metric.WithScaledDist (|u| + 1) (Set.Icc (0 : ℝ) 1) ≃ᵢ
@@ -860,6 +948,7 @@ private lemma zmodTwoSign_orbit_iff_isometryEquiv (u u' : ℝ) :
     · refine ⟨Multiplicative.ofAdd 1, ?_⟩; change zmodTwoSignAct (Multiplicative.ofAdd 1) u = u'
       have h10 : (1 : ZMod 2) ≠ 0 := by decide
       simp [zmodTwoSignAct_apply, h10, hneg]
+
 /-- `[Nontrivial]` witness: `MulAction.isOrbitSpecializationClosed_of_gh_continuity` and
 `MulAction.IsGeometricQuotient.t2Space_of_gh_continuity` certify orbit-specialization
 closedness and Hausdorff ($T_2$) quotient separation of $\mathbb{R} / (\mathbb{Z}/2\mathbb{Z})$

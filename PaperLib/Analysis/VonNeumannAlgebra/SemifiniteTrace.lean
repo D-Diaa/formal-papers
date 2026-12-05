@@ -117,19 +117,26 @@ namespace IsNormalFaithfulSemifiniteTrace
 variable {M : VonNeumannAlgebra H} {τ : M → ℝ≥0∞}
 
 lemma map_zero (hτ : IsNormalFaithfulSemifiniteTrace M τ) : τ 0 = 0 := hτ.1
+
 lemma map_add (hτ : IsNormalFaithfulSemifiniteTrace M τ) {x y : M} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     τ (x + y) = τ x + τ y := hτ.2.1 hx hy
+
 lemma map_smul (hτ : IsNormalFaithfulSemifiniteTrace M τ) (r : ℝ≥0) {x : M} (hx : 0 ≤ x) :
     τ ((r : ℂ) • x) = (r : ℝ≥0∞) * τ x := hτ.2.2.1 r hx
+
 lemma tracial (hτ : IsNormalFaithfulSemifiniteTrace M τ) (x : M) :
     τ (star x * x) = τ (x * star x) := hτ.2.2.2.1 x
+
 lemma faithful (hτ : IsNormalFaithfulSemifiniteTrace M τ) {x : M} (hx : 0 ≤ x) (h0 : τ x = 0) :
     x = 0 := hτ.2.2.2.2.1 hx h0
+
 lemma normal (hτ : IsNormalFaithfulSemifiniteTrace M τ) (S : Set M) (x : M)
     (hne : S.Nonempty) (hpos : ∀ s ∈ S, 0 ≤ s) (hdir : DirectedOn (· ≤ ·) S) (hlub : IsLUB S x) :
     τ x = ⨆ s : S, τ s.1 := hτ.2.2.2.2.2.1 S x hne hpos hdir hlub
+
 lemma semifinite (hτ : IsNormalFaithfulSemifiniteTrace M τ) {x : M} (hx : 0 ≤ x) (hne : x ≠ 0) :
     ∃ y : M, 0 ≤ y ∧ y ≤ x ∧ y ≠ 0 ∧ τ y < ⊤ := hτ.2.2.2.2.2.2 hx hne
+
 lemma map_mul_star_self_eq (hτ : IsNormalFaithfulSemifiniteTrace M τ) (x : M) :
     τ (x * star x) = τ (star x * x) := (hτ.tracial x).symm
 

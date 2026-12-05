@@ -126,9 +126,11 @@ attribute [simp, grind =] gmul_add_left gmul_add_mid gmul_add_right
 /-- Zero absorption in the left $M$-slot: $0\alpha y = 0$. -/
 @[simp, grind =] theorem zero_gmul (α : Γ) (y : M) : gmul 0 α y = 0 := by
   have h := gmul_add_left (0 : M) 0 α y; rw [zero_add] at h; exact left_eq_add.mp h
+
 /-- Zero absorption in the middle $\Gamma$-slot: $x 0 y = 0$. -/
 @[simp, grind =] theorem gmul_zero_mid (x : M) (y : M) : gmul x (0 : Γ) y = 0 := by
   have h := gmul_add_mid x (0 : Γ) 0 y; rw [zero_add] at h; exact left_eq_add.mp h
+
 /-- Zero absorption in the right $M$-slot: $x\alpha 0 = 0$. -/
 @[simp, grind =] theorem gmul_zero_right (x : M) (α : Γ) : gmul x α 0 = 0 := by
   have h := gmul_add_right x α 0 0; rw [zero_add] at h; exact left_eq_add.mp h
@@ -164,9 +166,11 @@ theorem gmulAddHom_def :
 /-- Negation commutes with $\Gamma$-multiplication in the left $M$-slot. -/
 @[simp, grind =] theorem neg_gmul (x : M) (α : Γ) (y : M) : gmul (-x) α y = -gmul x α y :=
   (((gmulAddHom (M := M) (Γ := Γ)).flip α).flip y).map_neg x
+
 /-- Negation commutes with $\Gamma$-multiplication in the middle $\Gamma$-slot. -/
 @[simp, grind =] theorem gmul_neg_mid (x : M) (α : Γ) (y : M) : gmul x (-α) y = -gmul x α y :=
   ((gmulAddHom x).flip y).map_neg α
+
 /-- Negation commutes with $\Gamma$-multiplication in the right $M$-slot. -/
 @[simp, grind =] theorem gmul_neg_right (x : M) (α : Γ) (y : M) : gmul x α (-y) = -gmul x α y :=
   (gmulAddHom x α).map_neg y
@@ -175,10 +179,12 @@ theorem gmulAddHom_def :
 @[simp, grind =] theorem sub_gmul (x₁ x₂ : M) (α : Γ) (y : M) :
     gmul (x₁ - x₂) α y = gmul x₁ α y - gmul x₂ α y :=
   (((gmulAddHom (M := M) (Γ := Γ)).flip α).flip y).map_sub x₁ x₂
+
 /-- Subtraction distributes over $\Gamma$-multiplication in the middle $\Gamma$-slot. -/
 @[simp, grind =] theorem gmul_sub_mid (x : M) (α₁ α₂ : Γ) (y : M) :
     gmul x (α₁ - α₂) y = gmul x α₁ y - gmul x α₂ y :=
   ((gmulAddHom x).flip y).map_sub α₁ α₂
+
 /-- Subtraction distributes over $\Gamma$-multiplication in the right $M$-slot. -/
 @[simp, grind =] theorem gmul_sub_right (x : M) (α : Γ) (y₁ y₂ : M) :
     gmul x α (y₁ - y₂) = gmul x α y₁ - gmul x α y₂ :=
@@ -188,10 +194,12 @@ theorem gmulAddHom_def :
 @[simp, grind =] theorem nsmul_gmul (n : ℕ) (x : M) (α : Γ) (y : M) :
     gmul (n • x) α y = n • gmul x α y :=
   (((gmulAddHom (M := M) (Γ := Γ)).flip α).flip y).map_nsmul n x
+
 /-- Natural-number scalar multiples commute with $\Gamma$-multiplication in the $\Gamma$-slot. -/
 @[simp, grind =] theorem gmul_nsmul_mid (x : M) (n : ℕ) (α : Γ) (y : M) :
     gmul x (n • α) y = n • gmul x α y :=
   ((gmulAddHom x).flip y).map_nsmul n α
+
 /-- Natural-number scalar multiples commute with $\Gamma$-multiplication in the right $M$-slot. -/
 @[simp, grind =] theorem gmul_nsmul_right (x : M) (α : Γ) (n : ℕ) (y : M) :
     gmul x α (n • y) = n • gmul x α y :=
@@ -201,10 +209,12 @@ theorem gmulAddHom_def :
 @[simp, grind =] theorem zsmul_gmul (n : ℤ) (x : M) (α : Γ) (y : M) :
     gmul (n • x) α y = n • gmul x α y :=
   (((gmulAddHom (M := M) (Γ := Γ)).flip α).flip y).map_zsmul n x
+
 /-- Integer scalar multiples commute with $\Gamma$-multiplication in the middle $\Gamma$-slot. -/
 @[simp, grind =] theorem gmul_zsmul_mid (x : M) (n : ℤ) (α : Γ) (y : M) :
     gmul x (n • α) y = n • gmul x α y :=
   ((gmulAddHom x).flip y).map_zsmul n α
+
 /-- Integer scalar multiples commute with $\Gamma$-multiplication in the right $M$-slot. -/
 @[simp, grind =] theorem gmul_zsmul_right (x : M) (α : Γ) (n : ℤ) (y : M) :
     gmul x α (n • y) = n • gmul x α y :=
@@ -214,10 +224,12 @@ theorem gmulAddHom_def :
 @[simp, grind =] theorem sum_gmul {ι : Type*} (s : Finset ι) (f : ι → M) (α : Γ) (y : M) :
     gmul (∑ i ∈ s, f i) α y = ∑ i ∈ s, gmul (f i) α y :=
   map_sum (((gmulAddHom (M := M) (Γ := Γ)).flip α).flip y) f s
+
 /-- Finite sums distribute over $\Gamma$-multiplication in the middle $\Gamma$-slot. -/
 @[simp, grind =] theorem gmul_sum_mid {ι : Type*} (x : M) (s : Finset ι) (f : ι → Γ) (y : M) :
     gmul x (∑ i ∈ s, f i) y = ∑ i ∈ s, gmul x (f i) y :=
   map_sum ((gmulAddHom x).flip y) f s
+
 /-- Finite sums distribute over $\Gamma$-multiplication in the right $M$-slot. -/
 @[simp, grind =] theorem gmul_sum_right {ι : Type*} (x : M) (α : Γ) (s : Finset ι) (f : ι → M) :
     gmul x α (∑ i ∈ s, f i) = ∑ i ∈ s, gmul x α (f i) :=
@@ -303,9 +315,11 @@ def dualGammaRing : GammaRing Γ M where
 /-- Zero absorption in the left $\Gamma$-slot of `NobusawaGammaRing.gmulDual`. -/
 @[simp, grind =] theorem zero_gmulDual (x : M) (β : Γ) : gmulDual (0 : Γ) x β = 0 :=
   @GammaRing.zero_gmul Γ M _ _ dualGammaRing x β
+
 /-- Zero absorption in the middle $M$-slot of `NobusawaGammaRing.gmulDual`. -/
 @[simp, grind =] theorem gmulDual_zero_mid (α β : Γ) : gmulDual α (0 : M) β = 0 :=
   @GammaRing.gmul_zero_mid Γ M _ _ dualGammaRing α β
+
 /-- Zero absorption in the right $\Gamma$-slot of `NobusawaGammaRing.gmulDual`. -/
 @[simp, grind =] theorem gmulDual_zero_right (α : Γ) (x : M) : gmulDual α x 0 = 0 :=
   @GammaRing.gmul_zero_right Γ M _ _ dualGammaRing α x
@@ -356,14 +370,17 @@ def gmulSeq : ∀ (n : ℕ), (Fin n → M) → (Fin (n - 1) → Γ) → M
 /-- Base case of `GammaRing.gmulChain` for a single element of $M$. -/
 @[simp, grind =] theorem gmulChain_zero (x : Fin 1 → M) (γ : Fin 0 → Γ) : gmulChain 0 x γ = x 0 :=
   by rfl
+
 /-- Recursive unfolding of `GammaRing.gmulChain` at $m + 1$ via `Fin.init` and `Fin.last`. -/
 theorem gmulChain_succ {m : ℕ} (x : Fin (m + 2) → M) (γ : Fin (m + 1) → Γ) :
     gmulChain (m + 1) x γ =
       gmul (gmulChain m (Fin.init x) (Fin.init γ)) (γ (Fin.last m)) (x (Fin.last (m + 1))) := by
   rfl
+
 /-- Empty-tuple value of `GammaRing.gmulSeq` at $n = 0$. -/
 @[simp, grind =] theorem gmulSeq_zero (x : Fin 0 → M) (γ : Fin 0 → Γ) :
     gmulSeq 0 x γ = 0 := by rfl
+
 /-- Successor reduction of `GammaRing.gmulSeq` at $m + 1$ to `GammaRing.gmulChain`. -/
 @[simp, grind =] theorem gmulSeq_succ {m : ℕ} (x : Fin (m + 1) → M) (γ : Fin m → Γ) :
     gmulSeq (m + 1) x γ = gmulChain m x γ := by rfl
@@ -371,8 +388,10 @@ theorem gmulChain_succ {m : ℕ} (x : Fin (m + 2) → M) (γ : Fin (m + 1) → �
 /-- Binary-step evaluation of `GammaRing.gmulChain` at $m = 1$. -/
 theorem gmulChain_one (x : Fin 2 → M) (γ : Fin 1 → Γ) :
     gmulChain 1 x γ = gmul (x 0) (γ 0) (x 1) := by rfl
+
 /-- Singleton evaluation of `GammaRing.gmulSeq` at $n = 1$. -/
 theorem gmulSeq_one (x : Fin 1 → M) (γ : Fin 0 → Γ) : gmulSeq 1 x γ = x 0 := by rfl
+
 /-- Ternary evaluation of `GammaRing.gmulSeq` at $n = 2$. -/
 theorem gmulSeq_two (x : Fin 2 → M) (γ : Fin 1 → Γ) :
     gmulSeq 2 x γ = gmul (x 0) (γ 0) (x 1) := by rfl
@@ -456,6 +475,7 @@ theorem gmulSeq_update_add {n : ℕ} (x : Fin n → M) (γ : Fin (n - 1) → Γ)
 @[simp, grind =] theorem gmulChain_update_zero {m : ℕ} (x : Fin (m + 1) → M) (γ : Fin m → Γ)
     (i : Fin (m + 1)) : gmulChain m (Function.update x i 0) γ = 0 :=
   gmulChain_eq_zero_of_eq_zero γ (Function.update_self i 0 x)
+
 /-- Updating any $M$-slot of `GammaRing.gmulSeq` to $0$ yields $0$. -/
 @[simp, grind =] theorem gmulSeq_update_zero {n : ℕ} (x : Fin n → M) (γ : Fin (n - 1) → Γ)
     (i : Fin n) : gmulSeq n (Function.update x i 0) γ = 0 := by
@@ -467,6 +487,7 @@ theorem gmulSeq_update_add {n : ℕ} (x : Fin n → M) (γ : Fin (n - 1) → Γ)
     gmulChain m (Function.update x i (-a)) γ = -gmulChain m (Function.update x i a) γ := by
   refine eq_neg_of_add_eq_zero_left ?_
   rw [← gmulChain_update_add, neg_add_cancel, gmulChain_update_zero]
+
 /-- Coordinatewise negation of `GammaRing.gmulSeq` under `Function.update` in any $M$-slot. -/
 @[simp, grind =] theorem gmulSeq_update_neg {n : ℕ} (x : Fin n → M) (γ : Fin (n - 1) → Γ)
     (i : Fin n) (a : M) :
@@ -479,6 +500,7 @@ theorem gmulChain_update_sub {m : ℕ} (x : Fin (m + 1) → M) (γ : Fin m → �
     gmulChain m (Function.update x i (a - b)) γ =
       gmulChain m (Function.update x i a) γ - gmulChain m (Function.update x i b) γ := by
   rw [sub_eq_add_neg, gmulChain_update_add, gmulChain_update_neg, ← sub_eq_add_neg]
+
 /-- Coordinatewise subtraction of `GammaRing.gmulSeq` under `Function.update` in any $M$-slot. -/
 theorem gmulSeq_update_sub {n : ℕ} (x : Fin n → M) (γ : Fin (n - 1) → Γ) (i : Fin n) (a b : M) :
     gmulSeq n (Function.update x i (a - b)) γ =
@@ -490,6 +512,7 @@ theorem gmulChain_cons_add {m : ℕ} (u v : M) (x : Fin m → M) (γ : Fin m →
     gmulChain m (Fin.cons (u + v) x) γ =
       gmulChain m (Fin.cons u x) γ + gmulChain m (Fin.cons v x) γ := by
   simpa only [Fin.update_cons_zero] using gmulChain_update_add (Fin.cons u x) γ 0 u v
+
 /-- Subtraction in the head entry of `Fin.cons` for `GammaRing.gmulChain`. -/
 theorem gmulChain_cons_sub {m : ℕ} (u v : M) (x : Fin m → M) (γ : Fin m → Γ) :
     gmulChain m (Fin.cons (u - v) x) γ =
@@ -501,6 +524,7 @@ theorem gmulChain_snoc_add {m : ℕ} (x : Fin m → M) (u v : M) (γ : Fin m →
     gmulChain m (Fin.snoc x (u + v)) γ =
       gmulChain m (Fin.snoc x u) γ + gmulChain m (Fin.snoc x v) γ := by
   simpa only [Fin.update_snoc_last] using gmulChain_update_add (Fin.snoc x u) γ (Fin.last m) u v
+
 /-- Subtraction in the final entry of `Fin.snoc` for `GammaRing.gmulChain`. -/
 theorem gmulChain_snoc_sub {m : ℕ} (x : Fin m → M) (u v : M) (γ : Fin m → Γ) :
     gmulChain m (Fin.snoc x (u - v)) γ =
@@ -523,15 +547,18 @@ def IsGammaUnity (γ : Γ) (u : M) : Prop :=
 /-- Definitional unfolding of `GammaRing.IsGammaUnity`. -/
 theorem isGammaUnity_def (γ : Γ) (u : M) :
     IsGammaUnity γ u = (u ≠ 0 ∧ ∀ x : M, gmul u γ x = x ∧ gmul x γ u = x) := by rfl
+
 /-- Logical characterization of `GammaRing.IsGammaUnity`. -/
 @[grind =] theorem isGammaUnity_iff {γ : Γ} {u : M} :
     IsGammaUnity γ u ↔ u ≠ 0 ∧ ∀ x : M, gmul u γ x = x ∧ gmul x γ u = x := Iff.rfl
 
 /-- A $\gamma$-unity is nonzero. -/
 theorem IsGammaUnity.ne_zero {γ : Γ} {u : M} (hu : IsGammaUnity γ u) : u ≠ 0 := hu.1
+
 /-- Left multiplication by a $\gamma$-unity via $\gamma$ is the identity on $M$. -/
 theorem IsGammaUnity.gmul_left {γ : Γ} {u : M} (hu : IsGammaUnity γ u) (x : M) :
     gmul u γ x = x := (hu.2 x).1
+
 /-- Right multiplication by a $\gamma$-unity via $\gamma$ is the identity on $M$. -/
 theorem IsGammaUnity.gmul_right {γ : Γ} {u : M} (hu : IsGammaUnity γ u) (x : M) :
     gmul x γ u = x := (hu.2 x).2
@@ -540,8 +567,10 @@ theorem IsGammaUnity.gmul_right {γ : Γ} {u : M} (hu : IsGammaUnity γ u) (x : 
 theorem IsGammaUnity.gamma_ne_zero {γ : Γ} {u : M} (hu : IsGammaUnity γ u) : γ ≠ 0 := by
   intro hγ; apply hu.ne_zero
   have h := hu.gmul_left u; rw [hγ, gmul_zero_mid] at h; exact h.symm
+
 /-- Zero is never a $\gamma$-unity. -/
 theorem not_isGammaUnity_zero (γ : Γ) : ¬ IsGammaUnity γ (0 : M) := fun h ↦ h.ne_zero rfl
+
 /-- For a fixed parameter $\gamma \in \Gamma$, a $\gamma$-unity in $M$ is unique when it exists. -/
 theorem IsGammaUnity.eq_of_isGammaUnity {γ : Γ} {u v : M} (hu : IsGammaUnity γ u)
     (hv : IsGammaUnity γ v) : u = v :=
@@ -555,21 +584,26 @@ def IsGammaIdempotent (γ : Γ) (e : M) : Prop :=
 /-- Definitional unfolding of `GammaRing.IsGammaIdempotent`. -/
 theorem isGammaIdempotent_def (γ : Γ) (e : M) :
     IsGammaIdempotent γ e = (e ≠ 0 ∧ gmul e γ e = e) := by rfl
+
 /-- Logical characterization of `GammaRing.IsGammaIdempotent`. -/
 @[simp, grind =] theorem isGammaIdempotent_iff {γ : Γ} {e : M} :
     IsGammaIdempotent γ e ↔ e ≠ 0 ∧ gmul e γ e = e := Iff.rfl
 
 /-- A $\gamma$-idempotent is nonzero. -/
 theorem IsGammaIdempotent.ne_zero {γ : Γ} {e : M} (he : IsGammaIdempotent γ e) : e ≠ 0 := he.1
+
 /-- A $\gamma$-idempotent satisfies $e\gamma e = e$. -/
 theorem IsGammaIdempotent.gmul_self {γ : Γ} {e : M} (he : IsGammaIdempotent γ e) :
     gmul e γ e = e := he.2
+
 /-- The parameter $\gamma$ of any $\gamma$-idempotent is nonzero. -/
 theorem IsGammaIdempotent.gamma_ne_zero {γ : Γ} {e : M} (he : IsGammaIdempotent γ e) : γ ≠ 0 := by
   intro hγ; apply he.ne_zero
   have h := he.gmul_self; rw [hγ, gmul_zero_mid] at h; exact h.symm
+
 /-- Zero is never a $\gamma$-idempotent. -/
 theorem not_isGammaIdempotent_zero (γ : Γ) : ¬ IsGammaIdempotent γ (0 : M) := fun h ↦ h.ne_zero rfl
+
 /-- Every $\gamma$-unity is a $\gamma$-idempotent. -/
 theorem IsGammaUnity.isGammaIdempotent {γ : Γ} {u : M} (hu : IsGammaUnity γ u) :
     IsGammaIdempotent γ u := ⟨hu.ne_zero, hu.gmul_left u⟩
@@ -582,6 +616,7 @@ def IsNontrivialGammaIdempotent (γ : Γ) (e : M) : Prop :=
 /-- Definitional unfolding of `GammaRing.IsNontrivialGammaIdempotent`. -/
 theorem isNontrivialGammaIdempotent_def (γ : Γ) (e : M) :
     IsNontrivialGammaIdempotent γ e = (IsGammaIdempotent γ e ∧ ¬ IsGammaUnity γ e) := by rfl
+
 /-- Logical characterization of `GammaRing.IsNontrivialGammaIdempotent`. -/
 @[simp, grind =] theorem isNontrivialGammaIdempotent_iff {γ : Γ} {e : M} :
     IsNontrivialGammaIdempotent γ e ↔ IsGammaIdempotent γ e ∧ ¬ IsGammaUnity γ e := Iff.rfl
@@ -589,12 +624,15 @@ theorem isNontrivialGammaIdempotent_def (γ : Γ) (e : M) :
 /-- Underlying $\gamma$-idempotency of a nontrivial $\gamma$-idempotent. -/
 theorem IsNontrivialGammaIdempotent.isGammaIdempotent {γ : Γ} {e : M}
     (he : IsNontrivialGammaIdempotent γ e) : IsGammaIdempotent γ e := he.1
+
 /-- A nontrivial $\gamma$-idempotent is not a $\gamma$-unity. -/
 theorem IsNontrivialGammaIdempotent.not_isGammaUnity {γ : Γ} {e : M}
     (he : IsNontrivialGammaIdempotent γ e) : ¬ IsGammaUnity γ e := he.2
+
 /-- A nontrivial $\gamma$-idempotent is nonzero. -/
 theorem IsNontrivialGammaIdempotent.ne_zero {γ : Γ} {e : M}
     (he : IsNontrivialGammaIdempotent γ e) : e ≠ 0 := he.1.ne_zero
+
 /-- A nontrivial $\gamma$-idempotent satisfies $e\gamma e = e$. -/
 theorem IsNontrivialGammaIdempotent.gmul_self {γ : Γ} {e : M}
     (he : IsNontrivialGammaIdempotent γ e) : gmul e γ e = e := he.1.gmul_self
@@ -784,10 +822,12 @@ instance instGammaRing [GammaRing M₁ Γ₁] [GammaRing M₂ Γ₂] :
 @[simp, grind =] theorem fst_gmul [GammaRing M₁ Γ₁] [GammaRing M₂ Γ₂]
     (x : M₁ × M₂) (α : Γ₁ × Γ₂) (y : M₁ × M₂) :
     (GammaRing.gmul x α y).1 = GammaRing.gmul x.1 α.1 y.1 := rfl
+
 /-- Second projection of `GammaRing.gmul` on a Cartesian product of $\Gamma$-rings. -/
 @[simp, grind =] theorem snd_gmul [GammaRing M₁ Γ₁] [GammaRing M₂ Γ₂]
     (x : M₁ × M₂) (α : Γ₁ × Γ₂) (y : M₁ × M₂) :
     (GammaRing.gmul x α y).2 = GammaRing.gmul x.2 α.2 y.2 := rfl
+
 /-- Pairwise evaluation of `GammaRing.gmul` on explicit pairs in a product $\Gamma$-ring. -/
 @[simp, grind =] theorem mk_gmul_mk [GammaRing M₁ Γ₁] [GammaRing M₂ Γ₂]
     (x₁ : M₁) (x₂ : M₂) (α₁ : Γ₁) (α₂ : Γ₂) (y₁ : M₁) (y₂ : M₂) :
@@ -813,10 +853,12 @@ instance instNobusawaGammaRing [NobusawaGammaRing M₁ Γ₁] [NobusawaGammaRing
 @[simp, grind =] theorem fst_gmulDual [NobusawaGammaRing M₁ Γ₁] [NobusawaGammaRing M₂ Γ₂]
     (α : Γ₁ × Γ₂) (x : M₁ × M₂) (β : Γ₁ × Γ₂) :
     (NobusawaGammaRing.gmulDual α x β).1 = NobusawaGammaRing.gmulDual α.1 x.1 β.1 := rfl
+
 /-- Second projection of `NobusawaGammaRing.gmulDual` on a product Nobusawa $\Gamma$-ring. -/
 @[simp, grind =] theorem snd_gmulDual [NobusawaGammaRing M₁ Γ₁] [NobusawaGammaRing M₂ Γ₂]
     (α : Γ₁ × Γ₂) (x : M₁ × M₂) (β : Γ₁ × Γ₂) :
     (NobusawaGammaRing.gmulDual α x β).2 = NobusawaGammaRing.gmulDual α.2 x.2 β.2 := rfl
+
 /-- Pairwise evaluation of `NobusawaGammaRing.gmulDual` on explicit pairs. -/
 @[simp, grind =] theorem mk_gmulDual_mk [NobusawaGammaRing M₁ Γ₁] [NobusawaGammaRing M₂ Γ₂]
     (α₁ : Γ₁) (α₂ : Γ₂) (x₁ : M₁) (x₂ : M₂) (β₁ : Γ₁) (β₂ : Γ₂) :

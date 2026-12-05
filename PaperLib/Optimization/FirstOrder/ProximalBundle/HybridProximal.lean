@@ -98,6 +98,7 @@ theorem isApproxSubdiffAHPEStep_def (φ : H → EReal) (σ lam : ℝ) (zTil wTil
     IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η =
       (0 < lam ∧ u ∈ TauCeti.epsSubdifferential (innerₗ H) φ η wTil ∧
         ‖lam • u + wTil - zTil‖ ^ 2 + 2 * lam * η ≤ σ * ‖zTil - wTil‖ ^ 2) := by rfl
+
 /-- Characterization of `IsApproxSubdiffAHPEStep` as an explicit conjunction. -/
 @[grind =] theorem isApproxSubdiffAHPEStep_iff :
     IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η ↔
@@ -107,27 +108,34 @@ theorem isApproxSubdiffAHPEStep_def (φ : H → EReal) (σ lam : ℝ) (zTil wTil
 /-- Positivity of the proximal stepsize `lam` in `IsApproxSubdiffAHPEStep`. -/
 theorem IsApproxSubdiffAHPEStep.lam_pos (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     0 < lam := h.1
+
 /-- Approximate-subdifferential membership in `IsApproxSubdiffAHPEStep`. -/
 theorem IsApproxSubdiffAHPEStep.mem_approxSubdifferential
     (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     u ∈ TauCeti.epsSubdifferential (innerₗ H) φ η wTil := h.2.1
+
 /-- Relative-error proximal residual bound in `IsApproxSubdiffAHPEStep`. -/
 theorem IsApproxSubdiffAHPEStep.norm_sq_add_le (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     ‖lam • u + wTil - zTil‖ ^ 2 + 2 * lam * η ≤ σ * ‖zTil - wTil‖ ^ 2 := h.2.2
+
 /-- Nonnegativity of the subgradient tolerance `η` in `IsApproxSubdiffAHPEStep`. -/
 theorem IsApproxSubdiffAHPEStep.eta_nonneg (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     0 ≤ η := TauCeti.nonneg_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- Monotonicity of `IsApproxSubdiffAHPEStep` in the relative-error parameter `σ`. -/
 theorem IsApproxSubdiffAHPEStep.mono_sigma (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η)
     (hσ : σ ≤ σ') : IsApproxSubdiffAHPEStep φ σ' lam zTil wTil u η :=
   ⟨h.lam_pos, h.mem_approxSubdifferential,
     h.norm_sq_add_le.trans (mul_le_mul_of_nonneg_right hσ (sq_nonneg _))⟩
+
 /-- The objective `φ` does not take `⊥` at `wTil`. -/
 theorem IsApproxSubdiffAHPEStep.wTil_ne_bot (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     φ wTil ≠ ⊥ := TauCeti.ne_bot_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- The trial point `wTil` belongs to the effective domain `φ wTil ≠ ⊤`. -/
 theorem IsApproxSubdiffAHPEStep.wTil_ne_top (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η) :
     φ wTil ≠ ⊤ := TauCeti.ne_top_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- Any objective admitting an `IsApproxSubdiffAHPEStep` never takes the value `⊥`. -/
 theorem IsApproxSubdiffAHPEStep.apply_ne_bot (h : IsApproxSubdiffAHPEStep φ σ lam zTil wTil u η)
     (x : H) : φ x ≠ ⊥ :=
@@ -239,12 +247,15 @@ theorem ahpeCumWeight_def (lam : ℝ) (k : ℕ) :
       | n + 1 =>
         ahpeCumWeight lam n + (lam + Real.sqrt (lam ^ 2 + 4 * lam * ahpeCumWeight lam n)) / 2 := by
   cases k <;> rfl
+
 /-- Initial cumulative weight `ahpeCumWeight lam 0 = 0`. -/
 @[simp, grind =] theorem ahpeCumWeight_zero (lam : ℝ) : ahpeCumWeight lam 0 = 0 := by rfl
+
 /-- Definitional unfolding of `ahpeStepWeight`. -/
 theorem ahpeStepWeight_def (lam : ℝ) (k : ℕ) :
     ahpeStepWeight lam k = (lam + Real.sqrt (lam ^ 2 + 4 * lam * ahpeCumWeight lam k)) / 2 := by
   rfl
+
 /-- One-step recurrence `ahpeCumWeight lam (k + 1) = ahpeCumWeight lam k + ahpeStepWeight lam k`. -/
 @[simp, grind =] theorem ahpeCumWeight_succ (lam : ℝ) (k : ℕ) :
     ahpeCumWeight lam (k + 1) = ahpeCumWeight lam k + ahpeStepWeight lam k := by rfl
@@ -252,13 +263,16 @@ theorem ahpeStepWeight_def (lam : ℝ) (k : ℕ) :
 /-- Nonnegativity of `ahpeStepWeight lam k` for `0 ≤ lam`. -/
 theorem ahpeStepWeight_nonneg {lam : ℝ} (hlam : 0 ≤ lam) (k : ℕ) : 0 ≤ ahpeStepWeight lam k := by
   rw [ahpeStepWeight_def]; positivity
+
 /-- Strict positivity of `ahpeStepWeight lam k` for `0 < lam`. -/
 theorem ahpeStepWeight_pos {lam : ℝ} (hlam : 0 < lam) (k : ℕ) : 0 < ahpeStepWeight lam k := by
   rw [ahpeStepWeight_def]; linarith [Real.sqrt_nonneg (lam ^ 2 + 4 * lam * ahpeCumWeight lam k)]
+
 /-- Nonnegativity of `ahpeCumWeight lam k` for `0 ≤ lam`. -/
 theorem ahpeCumWeight_nonneg {lam : ℝ} (hlam : 0 ≤ lam) : ∀ k : ℕ, 0 ≤ ahpeCumWeight lam k
   | 0 => le_rfl
   | k + 1 => add_nonneg (ahpeCumWeight_nonneg hlam k) (ahpeStepWeight_nonneg hlam k)
+
 /-- Strict positivity of `ahpeCumWeight lam k` for `0 < lam` and `0 < k`. -/
 theorem ahpeCumWeight_pos_of_pos {lam : ℝ} (hlam : 0 < lam) {k : ℕ} (hk : 0 < k) :
     0 < ahpeCumWeight lam k := by
@@ -324,6 +338,7 @@ theorem isApproxSubdiffAHPEExecution_def (φ : H → EReal) (σ lam : ℝ)
         z (k + 1) = z k - ahpeStepWeight lam k • u (k + 1) ∧
         (w (k + 1) = w k ∨ w (k + 1) = wTil (k + 1)) ∧
         φ (w (k + 1)) ≤ φ (w k) ∧ φ (w (k + 1)) ≤ φ (wTil (k + 1))) := by rfl
+
 /-- Characterization of `IsApproxSubdiffAHPEExecution` as an explicit conjunction. -/
 theorem isApproxSubdiffAHPEExecution_iff :
     IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η ↔
@@ -338,41 +353,51 @@ theorem isApproxSubdiffAHPEExecution_iff :
 /-- Initial primal iterate feasibility `φ (w 0) ≠ ⊤` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.w_zero_ne_top
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) : φ (w 0) ≠ ⊤ := h.1
+
 /-- Never-`⊥` property `φ x ≠ ⊥` along `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.apply_ne_bot
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (x : H) : φ x ≠ ⊥ := h.2.1 x
+
 /-- Initial dual-center equality `z 0 = w 0` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.z_zero_eq
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) : z 0 = w 0 := h.2.2.1
+
 /-- Convex-combination formula for `zTil (k + 1)` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.zTil_succ
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     zTil (k + 1) = (ahpeCumWeight lam k / ahpeCumWeight lam (k + 1)) • w k +
       (ahpeStepWeight lam k / ahpeCumWeight lam (k + 1)) • z k := (h.2.2.2 k).1
+
 /-- Per-iteration `IsApproxSubdiffAHPEStep` certificate in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.step
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     IsApproxSubdiffAHPEStep φ σ lam (zTil (k + 1)) (wTil (k + 1)) (u (k + 1)) (η (k + 1)) :=
   (h.2.2.2 k).2.1
+
 /-- Dual-center update `z (k + 1) = z k - b_k • u (k + 1)` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.z_succ
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     z (k + 1) = z k - ahpeStepWeight lam k • u (k + 1) := (h.2.2.2 k).2.2.1
+
 /-- Primal iterate selection `w (k + 1) ∈ {w k, wTil (k + 1)}` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.w_succ_eq_or
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     w (k + 1) = w k ∨ w (k + 1) = wTil (k + 1) := (h.2.2.2 k).2.2.2.1
+
 /-- Monotone descent `φ (w (k + 1)) ≤ φ (w k)` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.apply_w_succ_le_w
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     φ (w (k + 1)) ≤ φ (w k) := (h.2.2.2 k).2.2.2.2.1
+
 /-- Trial-point domination `φ (w (k + 1)) ≤ φ (wTil (k + 1))` in `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.apply_w_succ_le_wTil
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) (k : ℕ) :
     φ (w (k + 1)) ≤ φ (wTil (k + 1)) := (h.2.2.2 k).2.2.2.2.2
+
 /-- Strict positivity of `lam` along any `IsApproxSubdiffAHPEExecution`. -/
 theorem IsApproxSubdiffAHPEExecution.lam_pos
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) : 0 < lam := (h.step 0).lam_pos
+
 /-- Every primal iterate `w k` of an `IsApproxSubdiffAHPEExecution` satisfies `φ (w k) ≠ ⊤`. -/
 theorem IsApproxSubdiffAHPEExecution.w_ne_top
     (h : IsApproxSubdiffAHPEExecution φ σ lam w z zTil wTil u η) : ∀ k : ℕ, φ (w k) ≠ ⊤
@@ -575,6 +600,7 @@ theorem isAdditiveHPEStep_def (φ : H → EReal) (lam δ : ℝ) (wPrev wNext wTi
       (0 < lam ∧ u ∈ TauCeti.epsSubdifferential (innerₗ H) φ η wTil ∧
         ‖lam • u + wTil - wPrev‖ ^ 2 + 2 * lam * η ≤ 2 * lam * δ ∧ wNext = wPrev - lam • u) := by
   rfl
+
 /-- Characterization of `IsAdditiveHPEStep` as an explicit conjunction. -/
 @[grind =] theorem isAdditiveHPEStep_iff :
     IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η ↔
@@ -585,34 +611,43 @@ theorem isAdditiveHPEStep_def (φ : H → EReal) (lam δ : ℝ) (wPrev wNext wTi
 /-- Positivity of the proximal stepsize `lam` in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.lam_pos (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     0 < lam := h.1
+
 /-- Approximate-subdifferential membership in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.mem_approxSubdifferential
     (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     u ∈ TauCeti.epsSubdifferential (innerₗ H) φ η wTil := h.2.1
+
 /-- Additive proximal residual bound in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.norm_sq_add_le (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     ‖lam • u + wTil - wPrev‖ ^ 2 + 2 * lam * η ≤ 2 * lam * δ := h.2.2.1
+
 /-- Extragradient update `wNext = wPrev - lam • u` in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.wNext_eq (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     wNext = wPrev - lam • u := h.2.2.2
+
 /-- Nonnegativity of the subgradient tolerance `η` in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.eta_nonneg (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     0 ≤ η := TauCeti.nonneg_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- The objective `φ` does not take `⊥` at `wTil` in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.wTil_ne_bot (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     φ wTil ≠ ⊥ := TauCeti.ne_bot_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- Effective-domain membership `φ wTil ≠ ⊤` in `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.wTil_ne_top (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     φ wTil ≠ ⊤ := TauCeti.ne_top_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential
+
 /-- Any objective admitting an `IsAdditiveHPEStep` never takes `⊥`. -/
 theorem IsAdditiveHPEStep.apply_ne_bot (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η)
     (x : H) : φ x ≠ ⊥ :=
   TauCeti.apply_ne_bot_of_mem_epsSubdifferential (innerₗ H) h.mem_approxSubdifferential x
+
 /-- Monotonicity of `IsAdditiveHPEStep` in the additive tolerance `δ`. -/
 theorem IsAdditiveHPEStep.mono_delta (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η)
     (hδ : δ ≤ δ') : IsAdditiveHPEStep φ lam δ' wPrev wNext wTil u η :=
   ⟨h.lam_pos, h.mem_approxSubdifferential,
     h.norm_sq_add_le.trans (mul_le_mul_of_nonneg_left hδ (by linarith [h.lam_pos])), h.wNext_eq⟩
+
 /-- Nonnegativity of the additive error tolerance `δ` in any `IsAdditiveHPEStep`. -/
 theorem IsAdditiveHPEStep.delta_nonneg (h : IsAdditiveHPEStep φ lam δ wPrev wNext wTil u η) :
     0 ≤ δ := by
@@ -655,6 +690,7 @@ theorem isAdditiveHPEExecution_def (φ : H → EReal) (lam δ : ℝ) (w wTil u :
     IsAdditiveHPEExecution φ lam δ w wTil u η =
       (∀ k, IsAdditiveHPEStep φ lam δ (w k) (w (k + 1)) (wTil (k + 1)) (u (k + 1)) (η (k + 1))) :=
   by rfl
+
 /-- Characterization of `IsAdditiveHPEExecution` as universal step validity. -/
 @[grind =] theorem isAdditiveHPEExecution_iff {w wTil u : ℕ → H} {η : ℕ → ℝ} :
     IsAdditiveHPEExecution φ lam δ w wTil u η ↔
@@ -665,15 +701,19 @@ theorem isAdditiveHPEExecution_def (φ : H → EReal) (lam δ : ℝ) (w wTil u :
 theorem IsAdditiveHPEExecution.step {w wTil u : ℕ → H} {η : ℕ → ℝ}
     (h : IsAdditiveHPEExecution φ lam δ w wTil u η) (k : ℕ) :
     IsAdditiveHPEStep φ lam δ (w k) (w (k + 1)) (wTil (k + 1)) (u (k + 1)) (η (k + 1)) := h k
+
 /-- Strict positivity of `lam` along `IsAdditiveHPEExecution`. -/
 theorem IsAdditiveHPEExecution.lam_pos {w wTil u : ℕ → H} {η : ℕ → ℝ}
     (h : IsAdditiveHPEExecution φ lam δ w wTil u η) : 0 < lam := (h 0).lam_pos
+
 /-- Nonnegativity of `δ` along `IsAdditiveHPEExecution`. -/
 theorem IsAdditiveHPEExecution.delta_nonneg {w wTil u : ℕ → H} {η : ℕ → ℝ}
     (h : IsAdditiveHPEExecution φ lam δ w wTil u η) : 0 ≤ δ := (h 0).delta_nonneg
+
 /-- Never-`⊥` property `φ x ≠ ⊥` along `IsAdditiveHPEExecution`. -/
 theorem IsAdditiveHPEExecution.apply_ne_bot {w wTil u : ℕ → H} {η : ℕ → ℝ}
     (h : IsAdditiveHPEExecution φ lam δ w wTil u η) (x : H) : φ x ≠ ⊥ := (h 0).apply_ne_bot x
+
 /-- Effective-domain membership `φ (wTil (k + 1)) ≠ ⊤` along `IsAdditiveHPEExecution`. -/
 theorem IsAdditiveHPEExecution.wTil_succ_ne_top {w wTil u : ℕ → H} {η : ℕ → ℝ}
     (h : IsAdditiveHPEExecution φ lam δ w wTil u η) (k : ℕ) : φ (wTil (k + 1)) ≠ ⊤ :=

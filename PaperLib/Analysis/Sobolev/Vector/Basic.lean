@@ -240,25 +240,34 @@ theorem W1pVec.gradient_apply_ae (u : W1pVec mu Omega p N) :
 
 @[simp] theorem W1pVec.value_add (u v : W1pVec mu Omega p N) :
     W1pVec.value (u + v) = W1pVec.value u + W1pVec.value v := map_add W1pVec.valueL u v
+
 @[simp] theorem W1pVec.value_sub (u v : W1pVec mu Omega p N) :
     W1pVec.value (u - v) = W1pVec.value u - W1pVec.value v := map_sub W1pVec.valueL u v
+
 @[simp] theorem W1pVec.value_neg (u : W1pVec mu Omega p N) :
     W1pVec.value (-u) = -W1pVec.value u := map_neg W1pVec.valueL u
+
 @[simp] theorem W1pVec.value_smul (c : ℝ) (u : W1pVec mu Omega p N) :
     W1pVec.value (c • u) = c • W1pVec.value u := map_smul W1pVec.valueL c u
+
 @[simp] theorem W1pVec.value_zero :
     W1pVec.value (0 : W1pVec mu Omega p N) = 0 := map_zero W1pVec.valueL
+
 @[simp] theorem W1pVec.gradient_add (u v : W1pVec mu Omega p N) :
     W1pVec.gradient (u + v) = W1pVec.gradient u + W1pVec.gradient v :=
   map_add (W1pVec.gradientL (E := E)) u v
+
 @[simp] theorem W1pVec.gradient_sub (u v : W1pVec mu Omega p N) :
     W1pVec.gradient (u - v) = W1pVec.gradient u - W1pVec.gradient v :=
   map_sub (W1pVec.gradientL (E := E)) u v
+
 @[simp] theorem W1pVec.gradient_neg (u : W1pVec mu Omega p N) :
     W1pVec.gradient (-u) = -W1pVec.gradient u := map_neg (W1pVec.gradientL (E := E)) u
+
 @[simp] theorem W1pVec.gradient_smul (c : ℝ) (u : W1pVec mu Omega p N) :
     W1pVec.gradient (c • u) = c • W1pVec.gradient u :=
   map_smul (W1pVec.gradientL (E := E)) c u
+
 @[simp] theorem W1pVec.gradient_zero :
     W1pVec.gradient (0 : W1pVec mu Omega p N) = 0 := map_zero (W1pVec.gradientL (E := E))
 
@@ -436,6 +445,7 @@ theorem W1pVec.isCompact_closure_toWeakSpace (hp : 1 < p) (hp_top : p ≠ ∞)
     IsCompact (closure (toWeakSpace ℝ (W1pVec mu Omega p N) '' s)) :=
   TauCeti.isCompact_closure_toWeakSpace_of_isBounded
     (W1pVec.surjective_inclusionInDoubleDual hp hp_top) hs
+
 /-- Weak sequential compactness of `W^{1,p}(Ω; ℝ^N)` (`1 < p < ∞`): every norm-bounded sequence
 admits a weakly convergent subsequence in `W^{1,p}(Ω; ℝ^N)`. -/
 theorem W1pVec.exists_subseq_tendsto_toWeakSpace (hp : 1 < p) (hp_top : p ≠ ∞)
@@ -445,12 +455,14 @@ theorem W1pVec.exists_subseq_tendsto_toWeakSpace (hp : 1 < p) (hp_top : p ≠ �
         atTop (𝓝 (toWeakSpace ℝ (W1pVec mu Omega p N) x)) :=
   TauCeti.tendsto_subseq_toWeakSpace_of_isCompact_closure (𝕜 := ℝ) (E := W1pVec mu Omega p N)
     (W1pVec.isCompact_closure_toWeakSpace hp hp_top hu) (fun n ↦ mem_range_self n)
+
 /-- Every norm-bounded subset of `W^{1,p}_0(Ω; ℝ^N)` (`1 < p < ∞`) has weakly compact closure. -/
 theorem W1p0Vec.isCompact_closure_toWeakSpace (hp : 1 < p) (hp_top : p ≠ ∞)
     {s : Set (W1p0Vec mu Omega p N)} (hs : IsBounded s) :
     IsCompact (closure (toWeakSpace ℝ (W1p0Vec mu Omega p N) '' s)) :=
   TauCeti.isCompact_closure_toWeakSpace_of_isBounded (𝕜 := ℝ) (E := W1p0Vec mu Omega p N)
     (W1p0Vec.surjective_inclusionInDoubleDual hp hp_top) hs
+
 /-- Weak sequential compactness of `W^{1,p}_0(Ω; ℝ^N)` (`1 < p < ∞`): every norm-bounded sequence
 admits a weakly convergent subsequence in `W^{1,p}_0(Ω; ℝ^N)`. -/
 theorem W1p0Vec.exists_subseq_tendsto_toWeakSpace (hp : 1 < p) (hp_top : p ≠ ∞)
@@ -466,6 +478,7 @@ norm-closed. -/
 theorem W1pVec.isClosed_add_w1p0VecSubmodule (u : W1pVec mu Omega p N) :
     IsClosed {v : W1pVec mu Omega p N | v - u ∈ w1p0VecSubmodule mu Omega p N} :=
   (w1p0VecSubmodule mu Omega p N).isClosed.preimage (continuous_id.sub continuous_const)
+
 /-- The affine Dirichlet subspace `{v ∈ W^{1,p}(Ω; ℝ^N) | v - u ∈ W^{1,p}_0(Ω; ℝ^N)}` is convex. -/
 theorem W1pVec.convex_add_w1p0VecSubmodule (u : W1pVec mu Omega p N) :
     Convex ℝ {v : W1pVec mu Omega p N | v - u ∈ w1p0VecSubmodule mu Omega p N} := by
@@ -474,12 +487,14 @@ theorem W1pVec.convex_add_w1p0VecSubmodule (u : W1pVec mu Omega p N) :
     rw [smul_sub, smul_sub, sub_add_sub_comm, ← add_smul, hab, one_smul]
   rw [mem_ofPred_eq, heq]
   exact Submodule.add_mem _ (Submodule.smul_mem _ a hv₁) (Submodule.smul_mem _ b hv₂)
+
 /-- The affine Dirichlet subspace `{v ∈ W^{1,p}(Ω; ℝ^N) | v - u ∈ W^{1,p}_0(Ω; ℝ^N)}` is
 sequentially weakly closed by Mazur's lemma. -/
 theorem W1pVec.isWeakSeqClosed_add_w1p0VecSubmodule (u : W1pVec mu Omega p N) :
     IsWeakSeqClosed {v : W1pVec mu Omega p N | v - u ∈ w1p0VecSubmodule mu Omega p N} :=
   (W1pVec.isClosed_add_w1p0VecSubmodule u).isWeakSeqClosed_of_convex
     (W1pVec.convex_add_w1p0VecSubmodule u)
+
 /-- A weak sequential limit of functions in `u + W^{1,p}_0(Ω; ℝ^N)` remains in
 `u + W^{1,p}_0(Ω; ℝ^N)`. -/
 theorem W1pVec.mem_add_w1p0VecSubmodule_of_tendsto_toWeakSpace {u : W1pVec mu Omega p N}
@@ -610,22 +625,28 @@ theorem memLpLocOn_def (μ : Measure E) (p : ℝ≥0∞) (U : Set E) (f : E → 
 
 theorem MemLpLocOn.mono_set (hf : MemLpLocOn μ p U f) (hVU : V ⊆ U) : MemLpLocOn μ p V f :=
   fun K hK hc ↦ hf K (hK.trans hVU) hc
+
 theorem MemLpLocOn.mono_measure (hf : MemLpLocOn μ p U f) (hνμ : ν ≤ μ) : MemLpLocOn ν p U f :=
   fun K hK hc ↦ (hf K hK hc).mono_measure (Measure.restrict_mono le_rfl hνμ)
+
 theorem MemLpLocOn.mono_exponent [IsFiniteMeasureOnCompacts μ] (hf : MemLpLocOn μ p U f)
     (hqp : q ≤ p) : MemLpLocOn μ q U f := fun K hK hc ↦ by
   have : IsFiniteMeasure (μ.restrict K) := ⟨by simpa using hc.measure_lt_top⟩
   exact (hf K hK hc).mono_exponent hqp
+
 theorem MemLpLocOn.congr_ae (hf : MemLpLocOn μ p U f) (hfg : f =ᵐ[μ.restrict U] g) :
     MemLpLocOn μ p U g :=
   fun K hK hc ↦ (hf K hK hc).ae_eq (ae_mono (Measure.restrict_mono hK le_rfl) hfg)
+
 /-- Local `L^p` membership on `U` yields global `L^p` membership on any set `W` whose closure is
 compact and contained in `U`. -/
 theorem MemLpLocOn.memLp_of_isCompact_closure (hf : MemLpLocOn μ p U f) {W : Set E}
     (hWc : IsCompact (closure W)) (hWU : closure W ⊆ U) : MemLp f p (μ.restrict W) :=
   (hf (closure W) hWU hWc).mono_measure (Measure.restrict_mono subset_closure le_rfl)
+
 theorem memLpLocOn_of_memLp (hf : MemLp f p (μ.restrict U)) :
     MemLpLocOn μ p U f := fun _ hK _ ↦ hf.mono_measure (Measure.restrict_mono hK le_rfl)
+
 /-- A locally `L^p` function on a locally closed set is locally integrable when `1 ≤ p` and `μ` is
 finite on compact sets. -/
 theorem MemLpLocOn.locallyIntegrableOn [LocallyCompactSpace E] [IsFiniteMeasureOnCompacts μ]
@@ -633,25 +654,34 @@ theorem MemLpLocOn.locallyIntegrableOn [LocallyCompactSpace E] [IsFiniteMeasureO
     LocallyIntegrableOn f U μ :=
   (locallyIntegrableOn_iff hU).2 fun K hK hc ↦
     memLp_one_iff_integrable.1 ((hf.mono_exponent hp) K hK hc)
+
 @[simp] theorem memLpLocOn_zero : MemLpLocOn μ p U (0 : E → F) := fun _ _ _ ↦ MemLp.zero
+
 theorem MemLpLocOn.add (hf : MemLpLocOn μ p U f) (hg : MemLpLocOn μ p U g) :
     MemLpLocOn μ p U (f + g) := fun K hK hc ↦ (hf K hK hc).add (hg K hK hc)
+
 theorem MemLpLocOn.neg (hf : MemLpLocOn μ p U f) : MemLpLocOn μ p U (-f) :=
   fun K hK hc ↦ (hf K hK hc).neg
+
 theorem MemLpLocOn.sub (hf : MemLpLocOn μ p U f) (hg : MemLpLocOn μ p U g) :
     MemLpLocOn μ p U (f - g) := fun K hK hc ↦ (hf K hK hc).sub (hg K hK hc)
+
 theorem MemLpLocOn.const_smul [NormedSpace ℝ F] (hf : MemLpLocOn μ p U f) (c : ℝ) :
     MemLpLocOn μ p U (c • f) := fun K hK hc ↦ (hf K hK hc).const_smul c
+
 theorem MemLpLocOn.clm_comp [NormedSpace ℝ F] [NormedSpace ℝ G] (hf : MemLpLocOn μ p U f)
     (A : F →L[ℝ] G) : MemLpLocOn μ p U (fun x ↦ A (f x)) :=
   fun K hK hc ↦ A.comp_memLp' (hf K hK hc)
+
 theorem memLpLocOn_of_continuousOn [T2Space E] [OpensMeasurableSpace E]
     [IsFiniteMeasureOnCompacts μ] (hf : ContinuousOn f U) : MemLpLocOn μ p U f :=
   fun _ hK hc ↦ (hf.mono hK).memLp_restrict_of_subset_isCompact
     hc hc.isClosed.measurableSet subset_rfl p
+
 @[simp] theorem memLpLocOn_const [T2Space E] [OpensMeasurableSpace E]
     [IsFiniteMeasureOnCompacts μ] (c : F) : MemLpLocOn μ p U (fun _ ↦ c) :=
   memLpLocOn_of_continuousOn continuousOn_const
+
 theorem memLpLocOn_piLp_iff {ι : Type*} [Fintype ι] {q : ℝ≥0∞} [Fact (1 ≤ q)]
     {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)] {h : E → PiLp q H} :
     MemLpLocOn μ p U h ↔ ∀ i, MemLpLocOn μ p U (fun x ↦ h x i) := by
@@ -686,17 +716,21 @@ theorem hasWeakGradOn_def (μ : Measure E) (Ω : Opens E) (u : E → EuclideanSp
 theorem HasWeakGradOn.hasWeakFDerivOn {u : E → EuclideanSpace ℝ (Fin N)}
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du) (α : Fin N) :
     HasWeakFDerivOn μ Ω (fun x ↦ u x α) (fun x ↦ innerSL ℝ (Du x α)) := h α
+
 theorem HasWeakGradOn.mono {u : E → EuclideanSpace ℝ (Fin N)}
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du) (hΩ : Ω' ≤ Ω) :
     HasWeakGradOn μ Ω' u Du := fun α ↦ (h α).mono hΩ
+
 theorem HasWeakGradOn.congr_ae {u v : E → EuclideanSpace ℝ (Fin N)}
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du)
     (huv : u =ᵐ[μ.restrict Ω] v) : HasWeakGradOn μ Ω v Du := fun α ↦
   (h α).congr_ae (huv.mono fun _ hx ↦ congrArg (fun z : EuclideanSpace ℝ (Fin N) ↦ z α) hx)
+
 theorem HasWeakGradOn.congr_ae_deriv {u : E → EuclideanSpace ℝ (Fin N)}
     {Du Dv : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du)
     (hD : Du =ᵐ[μ.restrict Ω] Dv) : HasWeakGradOn μ Ω u Dv :=
   fun α ↦ (h α).congr_ae_deriv (hD.mono fun _ hx ↦ by simp only [hx])
+
 /-- Almost-everywhere uniqueness of weak gradients on `Ω`. -/
 theorem HasWeakGradOn.ae_eq [FiniteDimensional ℝ E] [BorelSpace E]
     {u : E → EuclideanSpace ℝ (Fin N)} {Du₁ Du₂ : E → PiLp 2 (fun _ : Fin N ↦ E)}
@@ -705,15 +739,18 @@ theorem HasWeakGradOn.ae_eq [FiniteDimensional ℝ E] [BorelSpace E]
   have hcoord : ∀ α : Fin N, (fun x ↦ Du₁ x α) =ᵐ[μ.restrict Ω] (fun x ↦ Du₂ x α) := fun α ↦ by
     filter_upwards [(h₁ α).ae_eq (h₂ α)] with x hx; exact innerSL_inj.mp hx
   filter_upwards [ae_all_iff.mpr hcoord] with x hx; exact PiLp.ext hx
+
 @[simp] theorem hasWeakGradOn_zero :
     HasWeakGradOn μ Ω (0 : E → EuclideanSpace ℝ (Fin N)) 0 := fun _ ↦ by
   convert hasWeakFDerivOn_zero (μ := μ) (Ω := Ω) (E := E) (F := ℝ) using 1 <;> (funext x; simp)
+
 theorem HasWeakGradOn.const_smul {u : E → EuclideanSpace ℝ (Fin N)}
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du) (c : ℝ) :
     HasWeakGradOn μ Ω (c • u) (c • Du) := fun α ↦ by
   convert (h α).const_smul c using 1
   · funext x; simp [smul_eq_mul]
   · funext x; simp [PiLp.smul_apply, map_smul]
+
 theorem HasWeakGradOn.neg {u : E → EuclideanSpace ℝ (Fin N)}
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (h : HasWeakGradOn μ Ω u Du) :
     HasWeakGradOn μ Ω (-u) (-Du) := fun α ↦ by
@@ -726,6 +763,7 @@ theorem HasWeakGradOn.add {u₁ u₂ : E → EuclideanSpace ℝ (Fin N)}
     (h₁ : HasWeakGradOn μ Ω u₁ Du₁) (h₂ : HasWeakGradOn μ Ω u₂ Du₂) :
     HasWeakGradOn μ Ω (u₁ + u₂) (Du₁ + Du₂) := fun α ↦ by
   convert (h₁ α).add (h₂ α) using 1 <;> (funext x; simp)
+
 theorem HasWeakGradOn.sub {u₁ u₂ : E → EuclideanSpace ℝ (Fin N)}
     {Du₁ Du₂ : E → PiLp 2 (fun _ : Fin N ↦ E)}
     (h₁ : HasWeakGradOn μ Ω u₁ Du₁) (h₂ : HasWeakGradOn μ Ω u₂ Du₂) :
@@ -766,31 +804,39 @@ theorem memW1pLoc_def (μ : Measure E) (Ω : Opens E) (p : ℝ≥0∞)
 
 theorem MemW1pLoc.memLpLocOn {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) : MemLpLocOn μ p Ω u := hu.1
+
 theorem MemW1pLoc.exists_hasWeakGradOn {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) :
     ∃ Du : E → PiLp 2 (fun _ : Fin N ↦ E), HasWeakGradOn μ Ω u Du ∧ MemLpLocOn μ p Ω Du := hu.2
+
 /-- Every weak gradient of a function in `W^{1,p}_{loc}(Ω, μ; ℝ^N)` is locally `L^p` on `Ω`. -/
 theorem MemW1pLoc.memLpLocOn_of_hasWeakGradOn [FiniteDimensional ℝ E] [BorelSpace E]
     {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)} (hu : MemW1pLoc μ Ω p u)
     {Du : E → PiLp 2 (fun _ : Fin N ↦ E)} (hD : HasWeakGradOn μ Ω u Du) :
     MemLpLocOn μ p Ω Du := by
   obtain ⟨Du', hD', hD'p⟩ := hu.exists_hasWeakGradOn; exact hD'p.congr_ae (hD'.ae_eq hD)
+
 theorem MemW1pLoc.mono {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) (hΩ : Ω' ≤ Ω) : MemW1pLoc μ Ω' p u :=
   let ⟨hLp, Du, hD, hDLp⟩ := hu; ⟨hLp.mono_set hΩ, Du, hD.mono hΩ, hDLp.mono_set hΩ⟩
+
 theorem MemW1pLoc.mono_exponent [IsFiniteMeasureOnCompacts μ] {p q : ℝ≥0∞}
     {u : E → EuclideanSpace ℝ (Fin N)} (hu : MemW1pLoc μ Ω p u) (hqp : q ≤ p) :
     MemW1pLoc μ Ω q u :=
   let ⟨hLp, Du, hD, hDLp⟩ := hu; ⟨hLp.mono_exponent hqp, Du, hD, hDLp.mono_exponent hqp⟩
+
 theorem MemW1pLoc.congr_ae {p : ℝ≥0∞} {u v : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) (huv : u =ᵐ[μ.restrict Ω] v) : MemW1pLoc μ Ω p v :=
   let ⟨hLp, Du, hD, hDLp⟩ := hu; ⟨hLp.congr_ae huv, Du, hD.congr_ae huv, hDLp⟩
+
 @[simp] theorem memW1pLoc_zero {p : ℝ≥0∞} :
     MemW1pLoc μ Ω p (0 : E → EuclideanSpace ℝ (Fin N)) :=
   ⟨memLpLocOn_zero, 0, hasWeakGradOn_zero, memLpLocOn_zero⟩
+
 theorem MemW1pLoc.const_smul {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) (c : ℝ) : MemW1pLoc μ Ω p (c • u) :=
   let ⟨hLp, Du, hD, hDLp⟩ := hu; ⟨hLp.const_smul c, c • Du, hD.const_smul c, hDLp.const_smul c⟩
+
 theorem MemW1pLoc.neg {p : ℝ≥0∞} {u : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) : MemW1pLoc μ Ω p (-u) :=
   let ⟨hLp, Du, hD, hDLp⟩ := hu; ⟨hLp.neg, -Du, hD.neg, hDLp.neg⟩
@@ -801,6 +847,7 @@ theorem MemW1pLoc.add {p : ℝ≥0∞} {u v : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) (hv : MemW1pLoc μ Ω p v) : MemW1pLoc μ Ω p (u + v) :=
   let ⟨huLp, Du, hDu, hDuLp⟩ := hu; let ⟨hvLp, Dv, hDv, hDvLp⟩ := hv
   ⟨huLp.add hvLp, Du + Dv, hDu.add hDv, hDuLp.add hDvLp⟩
+
 theorem MemW1pLoc.sub {p : ℝ≥0∞} {u v : E → EuclideanSpace ℝ (Fin N)}
     (hu : MemW1pLoc μ Ω p u) (hv : MemW1pLoc μ Ω p v) : MemW1pLoc μ Ω p (u - v) :=
   let ⟨huLp, Du, hDu, hDuLp⟩ := hu; let ⟨hvLp, Dv, hDv, hDvLp⟩ := hv

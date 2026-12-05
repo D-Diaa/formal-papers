@@ -55,19 +55,24 @@ section Helpers
 
 private lemma mp_add (μ ν : Measure ℝ) :
     MeasurePreserving (fun p : ℝ × ℝ ↦ p.1 + p.2) (μ.prod ν) (μ ∗ ν) := ⟨measurable_add, rfl⟩
+
 private lemma l2_inner_eq_integral_mul {α : Type*} [MeasurableSpace α] {m : Measure α}
     {u v : Lp ℝ 2 m} {U V : α → ℝ} (hu : (u : α → ℝ) =ᵐ[m] U) (hv : (v : α → ℝ) =ᵐ[m] V) :
     ⟪u, v⟫_ℝ = ∫ x, U x * V x ∂m := by
   rw [L2.inner_def]
   refine integral_congr_ae ((hu.and hv).mono fun x ⟨hx, hy⟩ ↦ ?_)
   dsimp only; rw [hx, hy, RCLike.inner_apply, conj_trivial, mul_comm]
+
 private noncomputable def pullSumL2 (μ ν : Measure ℝ) : Lp ℝ 2 (μ ∗ ν) →ₗ[ℝ] Lp ℝ 2 (μ.prod ν) :=
   Lp.compMeasurePreservingₗ (E := ℝ) (p := 2) ℝ (fun p : ℝ × ℝ ↦ p.1 + p.2) (mp_add μ ν)
+
 private lemma coeFn_pullSumL2 {μ ν : Measure ℝ} (f : Lp ℝ 2 (μ ∗ ν)) :
     (pullSumL2 μ ν f : ℝ × ℝ → ℝ) =ᵐ[μ.prod ν] fun p ↦ f (p.1 + p.2) :=
   Lp.coeFn_compMeasurePreserving f (mp_add μ ν)
+
 private lemma norm_pullSumL2 {μ ν : Measure ℝ} (f : Lp ℝ 2 (μ ∗ ν)) :
     ‖pullSumL2 μ ν f‖ = ‖f‖ := Lp.norm_compMeasurePreserving f (mp_add μ ν)
+
 private lemma prod_fst_sub_pullSum_ae_eq {μ ν : Measure ℝ} [IsProbabilityMeasure ν]
     (h2 : MemLp id 2 μ) (q : Lp ℝ 2 (μ ∗ ν)) :
     ((Lp.compMeasurePreserving Prod.fst measurePreserving_fst (h2.toLp id) -
@@ -79,11 +84,13 @@ private lemma prod_fst_sub_pullSum_ae_eq {μ ν : Measure ℝ} [IsProbabilityMea
       (measurePreserving_fst.quasiMeasurePreserving.ae_eq_comp h2.coeFn_toLp)
   filter_upwards [Lp.coeFn_sub _ (pullSumL2 μ ν q), hX, coeFn_pullSumL2 q] with p hsub hx hq
   rw [hsub, Pi.sub_apply, hx, hq]
+
 /-- Almost-everywhere equality on `μ ∗ ν` pulls back along `(p.1, p.2) ↦ p.1 + p.2` to
 `μ.prod ν`. -/
 theorem ae_eq_comp_add_prod {μ ν : Measure ℝ} {f g : ℝ → ℝ} (hfg : f =ᵐ[μ ∗ ν] g) :
     (fun p : ℝ × ℝ ↦ f (p.1 + p.2)) =ᵐ[μ.prod ν] fun p : ℝ × ℝ ↦ g (p.1 + p.2) :=
   (mp_add μ ν).quasiMeasurePreserving.ae_eq_comp hfg
+
 /-- Integrability of `p ↦ f (p.1 + p.2) * g p.1` on `μ.prod ν` for `f ∈ L²(μ ∗ ν)` and
 `g ∈ L²(μ)` when `ν` is a probability measure. -/
 theorem integrable_add_mul_fst {μ : Measure ℝ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
@@ -91,6 +98,7 @@ theorem integrable_add_mul_fst {μ : Measure ℝ} (ν : Measure ℝ) [IsProbabil
     Integrable (fun p : ℝ × ℝ ↦ f (p.1 + p.2) * g p.1) (μ.prod ν) :=
   ((Lp.memLp f).comp_measurePreserving (mp_add μ ν)).integrable_mul
     ((Lp.memLp g).comp_measurePreserving measurePreserving_fst)
+
 /-- Cauchy–Schwarz bound `|∫ p, f (p.1 + p.2) * g p.1 ∂(μ.prod ν)| ≤ ‖g‖ * ‖f‖` for
 `f ∈ L²(μ ∗ ν)` and `g ∈ L²(μ)` when `ν` is a probability measure. -/
 theorem abs_integral_add_mul_fst_le {μ : Measure ℝ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
@@ -123,6 +131,7 @@ noncomputable def convLocationScoreLinearMap {μ : Measure ℝ} (ν : Measure �
       show (c • f) (p.1 + p.2) * g p.1 = c * (f (p.1 + p.2) * g p.1) by
         dsimp only at hp; rw [hp, Pi.smul_apply, smul_eq_mul, mul_assoc]),
       integral_const_mul, RingHom.id_apply, smul_eq_mul]
+
 /-- Continuous linear functional `f ↦ ∫ p, f (p.1 + p.2) * ρ_μ p.1 ∂(μ.prod ν)` on
 `Lp ℝ 2 (μ ∗ ν)` associated to a Stein location score `hμ : HasLocationScore μ ρ_μ`. -/
 noncomputable def convLocationScoreDual {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
@@ -131,6 +140,7 @@ noncomputable def convLocationScoreDual {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
   (convLocationScoreLinearMap ν ρ_μ).mkContinuous √(locationFisherInfo μ).toReal fun f ↦ by
     rw [hμ.toReal_locationFisherInfo, Real.sqrt_sq (norm_nonneg ρ_μ), Real.norm_eq_abs]
     exact abs_integral_add_mul_fst_le ν f ρ_μ
+
 /-- Definitional unfolding of `convLocationScoreDual`. -/
 lemma convLocationScoreDual_def {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
@@ -138,23 +148,27 @@ lemma convLocationScoreDual_def {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
       (convLocationScoreLinearMap ν ρ_μ).mkContinuous √(locationFisherInfo μ).toReal fun f ↦ by
         rw [hμ.toReal_locationFisherInfo, Real.sqrt_sq (norm_nonneg ρ_μ), Real.norm_eq_abs]
         exact abs_integral_add_mul_fst_le ν f ρ_μ := by rfl
+
 /-- Pointwise evaluation of `convLocationScoreDual hμ ν` on `f : Lp ℝ 2 (μ ∗ ν)`. -/
 @[simp]
 theorem convLocationScoreDual_apply {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (f : Lp ℝ 2 (μ ∗ ν)) :
     convLocationScoreDual hμ ν f = ∫ p : ℝ × ℝ, f (p.1 + p.2) * ρ_μ p.1 ∂(μ.prod ν) := by rfl
+
 /-- The Stein location score of an additive convolution `μ ∗ ν` in `Lp ℝ 2 (μ ∗ ν)`,
 constructed via Fréchet–Riesz representation of
 `f ↦ ∫ p, f (p.1 + p.2) * ρ_μ p.1 ∂(μ.prod ν)`. -/
 noncomputable def convLocationScore {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] : Lp ℝ 2 (μ ∗ ν) :=
   (InnerProductSpace.toDual ℝ (Lp ℝ 2 (μ ∗ ν))).symm (convLocationScoreDual hμ ν)
+
 /-- Definitional unfolding of `convLocationScore`. -/
 lemma convLocationScore_def {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     convLocationScore hμ ν =
       (InnerProductSpace.toDual ℝ (Lp ℝ 2 (μ ∗ ν))).symm (convLocationScoreDual hμ ν) := by rfl
+
 /-- Adjoint projection identity for `convLocationScore`: for every `f ∈ L²(μ ∗ ν)`,
 `∫ z, f z * convLocationScore hμ ν z ∂(μ ∗ ν)` equals
 `∫ p, f (p.1 + p.2) * ρ_μ p.1 ∂(μ.prod ν)`. -/
@@ -170,6 +184,7 @@ theorem integral_mul_convLocationScore {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
   simp_rw [mul_comm (convLocationScore hμ ν _) (f _)] at hin
   rw [← hin, convLocationScore_def, InnerProductSpace.toDual_symm_apply,
     convLocationScoreDual_apply]
+
 /-- Convolution preserves Stein location scores on the left: if `μ` has Stein score `ρ_μ`
 and `ν` is a probability measure on `ℝ`, then `μ ∗ ν` has Stein score `convLocationScore hμ ν`. -/
 theorem HasLocationScore.conv {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
@@ -209,6 +224,7 @@ theorem HasLocationScore.conv {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     _ = ∫ z, φ z * convLocationScore hμ ν z ∂(μ ∗ ν) :=
         integral_congr_ae (hφ_lp.coeFn_toLp.mono fun z hz ↦
           show f z * convLocationScore hμ ν z = φ z * convLocationScore hμ ν z by rw [hz])
+
 /-- Symmetric right Stein location score of `μ ∗ ν` when `μ` is a probability measure and `ν`
 has Stein location score `ρ_ν`, transported from `ν ∗ μ` along `Measure.conv_comm`. -/
 noncomputable def convLocationScoreRight (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -216,6 +232,7 @@ noncomputable def convLocationScoreRight (μ : Measure ℝ) [IsProbabilityMeasur
   let _ := hν.isProbabilityMeasure
   Lp.compMeasurePreserving id ⟨measurable_id, Measure.map_id.trans (Measure.conv_comm μ ν)⟩
     (convLocationScore hν μ)
+
 /-- Definitional unfolding of `convLocationScoreRight`. -/
 lemma convLocationScoreRight_def (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {ν : Measure ℝ} {ρ_ν : Lp ℝ 2 ν} (hν : HasLocationScore ν ρ_ν) :
@@ -223,6 +240,7 @@ lemma convLocationScoreRight_def (μ : Measure ℝ) [IsProbabilityMeasure μ]
       let _ := hν.isProbabilityMeasure
       Lp.compMeasurePreserving id ⟨measurable_id, Measure.map_id.trans (Measure.conv_comm μ ν)⟩
         (convLocationScore hν μ) := by rfl
+
 /-- Almost-everywhere agreement of `convLocationScoreRight μ hν` with `convLocationScore hν μ`. -/
 theorem convLocationScoreRight_ae_eq (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {ν : Measure ℝ} {ρ_ν : Lp ℝ 2 ν} (hν : HasLocationScore ν ρ_ν) :
@@ -230,6 +248,7 @@ theorem convLocationScoreRight_ae_eq (μ : Measure ℝ) [IsProbabilityMeasure μ
   let _ := hν.isProbabilityMeasure
   exact Lp.coeFn_compMeasurePreserving (convLocationScore hν μ)
     ⟨measurable_id, Measure.map_id.trans (Measure.conv_comm μ ν)⟩
+
 /-- Convolution preserves Stein location scores on the right: if `μ` is a probability measure on
 `ℝ` and `ν` has Stein score `ρ_ν`, then `μ ∗ ν` has Stein score `convLocationScoreRight μ hν`. -/
 theorem HasLocationScore.conv_right (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -240,18 +259,21 @@ theorem HasLocationScore.conv_right (μ : Measure ℝ) [IsProbabilityMeasure μ]
   rw [integral_congr_ae ((convLocationScoreRight_ae_eq μ hν).mono fun z hz ↦
     show φ z * convLocationScoreRight μ hν z = φ z * convLocationScore hν μ z by rw [hz])]
   rw [Measure.conv_comm μ ν]; exact (hν.conv μ).integral_deriv_eq hφ hA hB
+
 /-- Unique existence of the Stein location score of `μ ∗ ν` when `μ` admits a Stein score and
 `ν` is a probability measure. -/
 theorem existsUnique_hasLocationScore_conv {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     ∃! ρ : Lp ℝ 2 (μ ∗ ν), HasLocationScore (μ ∗ ν) ρ :=
   ⟨convLocationScore hμ ν, hμ.conv ν, fun _ hρ ↦ hρ.unique (hμ.conv ν)⟩
+
 /-- Left adjoint projection identity for any Stein location score `ρ_conv` of `μ ∗ ν`. -/
 theorem HasLocationScore.integral_mul_conv_left {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) {ν : Measure ℝ} [IsProbabilityMeasure ν]
     {ρ_conv : Lp ℝ 2 (μ ∗ ν)} (hconv : HasLocationScore (μ ∗ ν) ρ_conv) (f : Lp ℝ 2 (μ ∗ ν)) :
     ∫ z, f z * ρ_conv z ∂(μ ∗ ν) = ∫ p, f (p.1 + p.2) * ρ_μ p.1 ∂(μ.prod ν) := by
   rw [hconv.unique (hμ.conv ν), integral_mul_convLocationScore]
+
 /-- Right adjoint projection identity for any Stein location score `ρ_conv` of `μ ∗ ν`. -/
 theorem HasLocationScore.integral_mul_conv_right {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {ν : Measure ℝ} {ρ_ν : Lp ℝ 2 ν} (hν : HasLocationScore ν ρ_ν)
@@ -287,6 +309,7 @@ theorem HasLocationScore.integral_mul_conv_right {μ : Measure ℝ} [IsProbabili
             measurable_swap.aemeasurable hmeas_prod.aestronglyMeasurable]
         rfl
     _ = ∫ p : ℝ × ℝ, f (p.1 + p.2) * ρ_ν p.2 ∂(μ.prod ν) := by simp_rw [add_comm]
+
 /-- Exact Pythagorean variance decomposition for any Stein score `ρ_conv` of `μ ∗ ν`. -/
 theorem HasLocationScore.norm_conv_sq_add_integral_sub_sq {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) {ν : Measure ℝ} [IsProbabilityMeasure ν]
@@ -314,12 +337,14 @@ theorem HasLocationScore.norm_conv_sq_add_integral_sub_sq {μ : Measure ℝ} {ρ
   rw [hsub_sq, Lp.norm_compMeasurePreserving ρ_μ measurePreserving_fst,
     norm_pullSumL2 ρ_conv, hinner] at hexp
   linarith
+
 /-- Exact Pythagorean variance decomposition for `convLocationScore hμ ν`. -/
 theorem norm_convLocationScore_sq_add_integral_sub_sq {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
     ‖convLocationScore hμ ν‖ ^ 2 +
       ∫ p, (ρ_μ p.1 - convLocationScore hμ ν (p.1 + p.2)) ^ 2 ∂(μ.prod ν) = ‖ρ_μ‖ ^ 2 :=
   hμ.norm_conv_sq_add_integral_sub_sq (hμ.conv ν)
+
 /-- Contraction of the `L²` Stein score norm under convolution with a probability measure. -/
 theorem norm_convLocationScore_le {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
     (hμ : HasLocationScore μ ρ_μ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
@@ -329,6 +354,7 @@ theorem norm_convLocationScore_le {μ : Measure ℝ} {ρ_μ : Lp ℝ 2 μ}
       integral_nonneg (μ := μ.prod ν)
         fun p : ℝ × ℝ ↦ sq_nonneg (ρ_μ p.1 - convLocationScore hμ ν (p.1 + p.2))]
   exact nonneg_le_nonneg_of_sq_le_sq (norm_nonneg _) (by simpa [sq] using hsq)
+
 /-- Unconditional left monotonicity of nonparametric location Fisher information under additive
 convolution with any probability measure `ν` on `ℝ`: `J(μ ∗ ν) ≤ J(μ)`. -/
 theorem locationFisherInfo_conv_le_left (μ ν : Measure ℝ) [IsProbabilityMeasure ν] :
@@ -339,6 +365,7 @@ theorem locationFisherInfo_conv_le_left (μ ν : Measure ℝ) [IsProbabilityMeas
     exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (norm_nonneg _)
       (norm_convLocationScore_le hμ ν) 2)
   · rw [locationFisherInfo_of_not_exists_hasLocationScore h]; exact le_top
+
 /-- Unconditional right monotonicity of nonparametric location Fisher information under additive
 convolution with any probability measure `μ` on `ℝ`: `J(μ ∗ ν) ≤ J(ν)`. -/
 theorem locationFisherInfo_conv_le_right (μ ν : Measure ℝ) [IsProbabilityMeasure μ] :
@@ -410,6 +437,7 @@ theorem HasLocationScore.toReal_locationFisherInfo_conv_add_integral_sq {μ ν :
   rw [hconv.toReal_locationFisherInfo, hμ.toReal_locationFisherInfo,
     hν.toReal_locationFisherInfo]
   linarith
+
 /-- Harmonic-mean form of the **Blachman–Stam Fisher information inequality**: when `μ` and `ν`
 admit Stein location scores, `J(μ ∗ ν) ≤ J(μ) J(ν) / (J(μ) + J(ν))`. -/
 theorem HasLocationScore.toReal_locationFisherInfo_conv_le {μ ν : Measure ℝ}
@@ -427,6 +455,7 @@ theorem HasLocationScore.toReal_locationFisherInfo_conv_le {μ ν : Measure ℝ}
       (J₁ * J₂) / (J₁ + J₂) := by field_simp [hsum_pos.ne']; ring
   linarith [integral_nonneg (μ := μ.prod ν) fun p : ℝ × ℝ ↦ sq_nonneg ((J₂ / (J₁ + J₂)) * ρ_μ p.1 +
     (1 - J₂ / (J₁ + J₂)) * ρ_ν p.2 - convLocationScore hμ ν (p.1 + p.2))]
+
 /-- Reciprocal superadditivity form of the **Blachman–Stam Fisher information inequality** in
 `ℝ`: when `μ` and `ν` admit Stein location scores, `J(μ)⁻¹ + J(ν)⁻¹ ≤ J(μ ∗ ν)⁻¹`. -/
 theorem HasLocationScore.inv_add_inv_le_inv_toReal_locationFisherInfo_conv {μ ν : Measure ℝ}
@@ -440,6 +469,7 @@ theorem HasLocationScore.inv_add_inv_le_inv_toReal_locationFisherInfo_conv {μ �
     (hμ.toReal_locationFisherInfo_conv_le hν)
   rwa [inv_div, add_div, div_mul_cancel_left₀ h₁.ne', div_mul_cancel_right₀ h₂.ne',
     add_comm] at hinv
+
 /-- Equality characterization in the harmonic-mean **Blachman–Stam inequality**: equality holds
 if and only if `ρ_conv (x + y)` agrees `(μ ⊗ ν)`-almost everywhere with the
 inverse-Fisher-weighted convex combination of `ρ_μ x` and `ρ_ν y`. -/
@@ -478,6 +508,7 @@ theorem HasLocationScore.toReal_locationFisherInfo_conv_eq_iff {μ ν : Measure 
   · have h0 := sub_eq_zero.mp (sq_eq_zero_iff.mp hp); rw [← h1w]; linarith
   · change (w * ρ_μ p.1 + (1 - w) * ρ_ν p.2 - ρ_conv (p.1 + p.2)) ^ 2 = 0
     rw [h1w, hp, sub_self, sq_eq_zero_iff]
+
 /-- Equality characterization in the reciprocal **Blachman–Stam inequality**. -/
 theorem HasLocationScore.inv_toReal_locationFisherInfo_conv_eq_iff {μ ν : Measure ℝ}
     {ρ_μ : Lp ℝ 2 μ} {ρ_ν : Lp ℝ 2 ν} {ρ_conv : Lp ℝ 2 (μ ∗ ν)}
@@ -496,6 +527,7 @@ theorem HasLocationScore.inv_toReal_locationFisherInfo_conv_eq_iff {μ ν : Meas
         ((locationFisherInfo μ).toReal + (locationFisherInfo ν).toReal))⁻¹ := by
     rw [inv_div, add_div, div_mul_cancel_left₀ h₁.ne', div_mul_cancel_right₀ h₂.ne', add_comm]
   rw [hsum, inv_inj, hμ.toReal_locationFisherInfo_conv_eq_iff hν hconv]
+
 /-- Unconditional **Blachman–Stam Fisher information inequality** in `ℝ≥0∞` for arbitrary
 probability measures `μ` and `ν` on `ℝ`:
 `(locationFisherInfo μ)⁻¹ + (locationFisherInfo ν)⁻¹ ≤ (locationFisherInfo (μ ∗ ν))⁻¹`. -/
@@ -517,6 +549,7 @@ theorem inv_add_inv_le_inv_locationFisherInfo_conv (μ ν : Measure ℝ)
       exact ENNReal.inv_le_inv.mpr (locationFisherInfo_conv_le_left μ ν)
   · rw [locationFisherInfo_of_not_exists_hasLocationScore hμ, ENNReal.inv_top, zero_add]
     exact ENNReal.inv_le_inv.mpr (locationFisherInfo_conv_le_right μ ν)
+
 /-- **Blachman–Stam inequality** for the sum of independent real random variables `X` and `Y` on
 a probability space `(Ω, P)`:
 `(locationFisherInfo (P.map X))⁻¹ + (locationFisherInfo (P.map Y))⁻¹ ≤
@@ -532,6 +565,7 @@ theorem inv_add_inv_le_inv_locationFisherInfo_map_add {Ω : Type*} [MeasurableSp
     rw [Measure.map_apply_of_aemeasurable hY MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
   rw [hXY.map_add_eq_map_conv_map₀ hX hY]
   exact inv_add_inv_le_inv_locationFisherInfo_conv (P.map X) (P.map Y)
+
 /-- Gaussian equality in the `ℝ≥0∞` Blachman–Stam inequality for all `m₁, m₂ : ℝ` and
 `v₁, v₂ : ℝ≥0`. -/
 theorem inv_locationFisherInfo_gaussianReal_conv (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
@@ -541,6 +575,7 @@ theorem inv_locationFisherInfo_gaussianReal_conv (m₁ m₂ : ℝ) (v₁ v₂ : 
   rw [gaussianReal_conv_gaussianReal, locationFisherInfo_gaussianReal,
     locationFisherInfo_gaussianReal, locationFisherInfo_gaussianReal, inv_inv, inv_inv, inv_inv,
     ENNReal.coe_add]
+
 /-- Reciprocal `.toReal` Gaussian equality in the Blachman–Stam inequality. -/
 theorem inv_toReal_locationFisherInfo_gaussianReal_conv (m₁ m₂ : ℝ) (v₁ v₂ : ℝ≥0) :
     ((locationFisherInfo (gaussianReal m₁ v₁ ∗ gaussianReal m₂ v₂)).toReal)⁻¹ =
@@ -550,6 +585,7 @@ theorem inv_toReal_locationFisherInfo_gaussianReal_conv (m₁ m₂ : ℝ) (v₁ 
     locationFisherInfo_gaussianReal, locationFisherInfo_gaussianReal, ENNReal.toReal_inv,
     ENNReal.toReal_inv, ENNReal.toReal_inv, inv_inv, inv_inv, inv_inv,
     ENNReal.coe_toReal, ENNReal.coe_toReal, ENNReal.coe_toReal, NNReal.coe_add]
+
 /-- Harmonic-mean `.toReal` Gaussian equality in the Blachman–Stam inequality for nondegenerate
 variances `v₁ ≠ 0` and `v₂ ≠ 0`. -/
 theorem toReal_locationFisherInfo_gaussianReal_conv (m₁ m₂ : ℝ) {v₁ v₂ : ℝ≥0}
@@ -577,26 +613,31 @@ theorem locationFisherInfo_conv_gaussianReal_le (μ : Measure ℝ) [IsProbabilit
     (t : ℝ≥0) : locationFisherInfo (μ ∗ gaussianReal 0 t) ≤ (t : ℝ≥0∞)⁻¹ :=
   (locationFisherInfo_conv_le_right μ (gaussianReal 0 t)).trans_eq
     (locationFisherInfo_gaussianReal 0 t)
+
 /-- Any probability measure `μ` on `ℝ` convolved with `gaussianReal 0 t` (`t ≠ 0`) has strictly
 finite location Fisher information. -/
 theorem locationFisherInfo_conv_gaussianReal_lt_top (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {t : ℝ≥0} (ht : t ≠ 0) : locationFisherInfo (μ ∗ gaussianReal 0 t) < ∞ :=
   (locationFisherInfo_conv_gaussianReal_le μ t).trans_lt
     (ENNReal.inv_lt_top.mpr (ENNReal.coe_pos.mpr (pos_iff_ne_zero.mpr ht)))
+
 /-- The canonical Stein location score of the Gaussian-smoothed measure `μ ∗ gaussianReal 0 t` in
 `Lp ℝ 2 (μ ∗ gaussianReal 0 t)` for `t ≠ 0`. -/
 noncomputable def gaussianSmoothedScore (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {t : ℝ≥0} (ht : t ≠ 0) : Lp ℝ 2 (μ ∗ gaussianReal 0 t) :=
   convLocationScoreRight μ (hasLocationScore_gaussianReal 0 ht)
+
 /-- Definitional unfolding of `gaussianSmoothedScore`. -/
 lemma gaussianSmoothedScore_def (μ : Measure ℝ) [IsProbabilityMeasure μ] {t : ℝ≥0} (ht : t ≠ 0) :
     gaussianSmoothedScore μ ht = convLocationScoreRight μ (hasLocationScore_gaussianReal 0 ht) :=
   by rfl
+
 /-- `gaussianSmoothedScore μ ht` is the Stein location score of `μ ∗ gaussianReal 0 t`. -/
 theorem hasLocationScore_gaussianSmoothedScore (μ : Measure ℝ) [IsProbabilityMeasure μ]
     {t : ℝ≥0} (ht : t ≠ 0) :
     HasLocationScore (μ ∗ gaussianReal 0 t) (gaussianSmoothedScore μ ht) :=
   (hasLocationScore_gaussianReal 0 ht).conv_right μ
+
 /-- Convolving a probability measure `μ` having finite second moment (`MemLp id 2 μ`) with
 `gaussianReal 0 t` preserves finite second moment. -/
 theorem memLp_id_two_conv_gaussianReal {μ : Measure ℝ} [IsProbabilityMeasure μ]
@@ -604,16 +645,19 @@ theorem memLp_id_two_conv_gaussianReal {μ : Measure ℝ} [IsProbabilityMeasure 
   rw [Measure.conv, memLp_map_measure_iff aestronglyMeasurable_id measurable_add.aemeasurable]
   exact (h2.comp_measurePreserving measurePreserving_fst).add
     ((memLp_id_gaussianReal' 2 (by norm_num)).comp_measurePreserving measurePreserving_snd)
+
 /-- **Tweedie's Bayes estimator** `ŷ_t(y) = y - t ρ_{μ_t}(y)` in
 `Lp ℝ 2 (μ ∗ gaussianReal 0 t)` for a prior `μ` with finite second moment and `t ≠ 0`. -/
 noncomputable def tweedieEstimator (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) : Lp ℝ 2 (μ ∗ gaussianReal 0 t) :=
   (memLp_id_two_conv_gaussianReal h2 t).toLp id - (t : ℝ) • gaussianSmoothedScore μ ht
+
 /-- Definitional unfolding of `tweedieEstimator`. -/
 lemma tweedieEstimator_def (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) :
     tweedieEstimator μ h2 ht =
       (memLp_id_two_conv_gaussianReal h2 t).toLp id - (t : ℝ) • gaussianSmoothedScore μ ht := by rfl
+
 /-- Almost-everywhere pointwise formula `y ↦ y - t * gaussianSmoothedScore μ ht y` for
 `tweedieEstimator μ h2 ht`. -/
 theorem tweedieEstimator_ae_eq (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -626,6 +670,7 @@ theorem tweedieEstimator_ae_eq (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (memLp_id_two_conv_gaussianReal h2 t).coeFn_toLp,
     Lp.coeFn_smul (t : ℝ) (gaussianSmoothedScore μ ht)] with y hsub hid hsmul
   rw [hsub, Pi.sub_apply, hid, id_eq, hsmul, Pi.smul_apply, smul_eq_mul]
+
 private lemma tweedieResidual_eq_sub_noise (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) :
     Lp.compMeasurePreserving Prod.fst measurePreserving_fst (h2.toLp id) -
@@ -648,6 +693,7 @@ private lemma tweedieResidual_eq_sub_noise (μ : Measure ℝ) [IsProbabilityMeas
   change tweedieEstimator μ h2 ht (p.1 + p.2) =
     (p.1 + p.2) - (t : ℝ) * gaussianSmoothedScore μ ht (p.1 + p.2) at htw
   rw [hlhs, hsub₂, Pi.sub_apply, hsm, Pi.smul_apply, smul_eq_mul, hSρ, hZ, htw]; ring
+
 /-- `L²` posterior-mean orthogonality identity for `tweedieEstimator`: for every
 `g ∈ L²(μ ∗ gaussianReal 0 t)`, the residual `p.1 - tweedieEstimator μ h2 ht (p.1 + p.2)` is
 orthogonal to `g (p.1 + p.2)` in `L²(μ.prod (gaussianReal 0 t))`. -/
@@ -685,21 +731,25 @@ theorem integral_sub_tweedieEstimator_mul_eq_zero (μ : Measure ℝ) [IsProbabil
   rw [← l2_inner_eq_integral_mul (prod_fst_sub_pullSum_ae_eq h2 (tweedieEstimator μ h2 ht))
       (coeFn_pullSumL2 g), tweedieResidual_eq_sub_noise μ h2 ht,
     inner_sub_left, inner_smul_left, conj_trivial, hSρ_Sg, mul_inv_cancel_left₀ ht_ne, sub_self]
+
 /-- The **Gaussian minimum mean-square error** `MMSE(μ, t)` of estimating `X ~ μ` from
 `Y = X + Z` (`Z ~ N(0, t)` independent of `X`), defined as the `L²(μ ⊗ N(0, t))` risk of
 `tweedieEstimator μ h2 ht`. -/
 noncomputable def gaussianMMSE (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) : ℝ :=
   ∫ p, (p.1 - tweedieEstimator μ h2 ht (p.1 + p.2)) ^ 2 ∂(μ.prod (gaussianReal 0 t))
+
 /-- Definitional unfolding of `gaussianMMSE`. -/
 lemma gaussianMMSE_def (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) :
     gaussianMMSE μ h2 ht =
       ∫ p, (p.1 - tweedieEstimator μ h2 ht (p.1 + p.2)) ^ 2 ∂(μ.prod (gaussianReal 0 t)) := by rfl
+
 /-- Nonnegativity of `gaussianMMSE`. -/
 theorem gaussianMMSE_nonneg (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (h2 : MemLp id 2 μ) {t : ℝ≥0} (ht : t ≠ 0) : 0 ≤ gaussianMMSE μ h2 ht :=
   integral_nonneg fun _ ↦ sq_nonneg _
+
 /-- Exact Pythagorean Bayes risk decomposition: for every `f ∈ L²(μ ∗ gaussianReal 0 t)`,
 `∫ p, (p.1 - f (p.1 + p.2))² ∂(μ.prod (gaussianReal 0 t)) =
 gaussianMMSE μ h2 ht + ‖tweedieEstimator μ h2 ht - f‖ ^ 2`. -/
@@ -726,6 +776,7 @@ theorem integral_sub_sq_eq_gaussianMMSE_add_norm_sq (μ : Measure ℝ) [IsProbab
   rw [← hsq f, gaussianMMSE_def, ← hsq xhat, hsplit, norm_add_sq_real, horth,
     norm_pullSumL2 (xhat - f)]
   ring
+
 /-- Bayes optimality of `tweedieEstimator`: `gaussianMMSE μ h2 ht` lower-bounds the quadratic risk
 of every square-integrable estimator `f ∈ L²(μ ∗ gaussianReal 0 t)`. -/
 theorem gaussianMMSE_le_integral_sub_sq (μ : Measure ℝ) [IsProbabilityMeasure μ]
@@ -733,6 +784,7 @@ theorem gaussianMMSE_le_integral_sub_sq (μ : Measure ℝ) [IsProbabilityMeasure
     gaussianMMSE μ h2 ht ≤ ∫ p, (p.1 - f (p.1 + p.2)) ^ 2 ∂(μ.prod (gaussianReal 0 t)) := by
   rw [integral_sub_sq_eq_gaussianMMSE_add_norm_sq μ h2 ht f]
   linarith [sq_nonneg ‖tweedieEstimator μ h2 ht - f‖]
+
 /-- **Brown's Fisher–MMSE identity**: for any probability measure `μ` on `ℝ` with finite second
 moment and any `t ≠ 0`,
 `gaussianMMSE μ h2 ht = t - t² * (locationFisherInfo (μ ∗ gaussianReal 0 t)).toReal`. -/
@@ -785,12 +837,14 @@ theorem gaussianMMSE_dirac (m : ℝ) {t : ℝ≥0} (ht : t ≠ 0) :
     gaussianReal_map_const_add, locationFisherInfo_gaussianReal, ENNReal.toReal_inv,
     ENNReal.coe_toReal]
   field_simp [ht_ne]; ring
+
 /-- Explicit evaluation `gaussianMMSE (Measure.dirac 0) _ ht = 0`. -/
 @[simp]
 theorem gaussianMMSE_dirac_zero {t : ℝ≥0} (ht : t ≠ 0) :
     gaussianMMSE (Measure.dirac 0)
       ((memLp_two_iff_integrable_sq aestronglyMeasurable_id).mpr (integrable_dirac (by simp)))
       ht = 0 := gaussianMMSE_dirac 0 ht
+
 /-- Closed-form Gaussian MMSE for a Gaussian prior `gaussianReal m v`:
 `gaussianMMSE (gaussianReal m v) _ ht = (v * t) / (v + t)`. -/
 theorem gaussianMMSE_gaussianReal (m : ℝ) (v : ℝ≥0) {t : ℝ≥0} (ht : t ≠ 0) :
@@ -801,11 +855,13 @@ theorem gaussianMMSE_gaussianReal (m : ℝ) (v : ℝ≥0) {t : ℝ≥0} (ht : t 
   rw [gaussianMMSE_eq_sub_sq_mul_locationFisherInfo, gaussianReal_conv_gaussianReal,
     locationFisherInfo_gaussianReal, ENNReal.toReal_inv, ENNReal.coe_toReal, NNReal.coe_add]
   field_simp [hsum_pos.ne']; ring
+
 /-- Explicit evaluation `gaussianMMSE (gaussianReal 0 1) _ one_ne_zero = 1 / 2`. -/
 theorem gaussianMMSE_gaussianReal_zero_one :
     gaussianMMSE (gaussianReal 0 1) (memLp_id_gaussianReal' 2 (by norm_num))
       (one_ne_zero : (1 : ℝ≥0) ≠ 0) = 1 / 2 := by
   rw [gaussianMMSE_gaussianReal]; norm_num
+
 /-- Strict inequality in the Gaussian smoothing bound `J(μ ∗ N(0, t)) ≤ t⁻¹` witnessed by
 `bimodalGaussianMixture` at `t = 1`. -/
 theorem locationFisherInfo_bimodalGaussianMixture_conv_gaussianReal_lt :
@@ -820,6 +876,7 @@ theorem locationFisherInfo_bimodalGaussianMixture_conv_gaussianReal_lt :
     (zero_add ((1 : ℝ≥0) : ℝ≥0∞)).symm.trans_lt
       ((ENNReal.add_lt_add_right ENNReal.coe_ne_top hpos).trans_le hstam)
   exact ENNReal.inv_lt_inv.mp (by simpa using hlt)
+
 /-- Strict inequality in the **Blachman–Stam Fisher information inequality** witnessed on `ℝ` by
 `bimodalGaussianMixture` and `gaussianReal 0 1`. -/
 theorem inv_add_inv_lt_inv_toReal_locationFisherInfo_bimodalGaussianMixture_conv :
@@ -901,6 +958,7 @@ theorem inv_add_inv_lt_inv_toReal_locationFisherInfo_bimodalGaussianMixture_conv
     have hid := hμ.integral_sub_linear_sq_eq h2; rw [hdef0] at hid
     dsimp only [J₁, v]; rw [sub_eq_zero.mp hid.symm, inv_mul_cancel₀ hv_pos.ne']
   exact (one_lt_locationFisherInfo_mul_variance_bimodalGaussianMixture).ne' hcr_eq
+
 /-- Nontrivial separation witness on `ℝ` achieving equality in the Blachman–Stam inequality. -/
 theorem exists_hasLocationScore_inv_toReal_locationFisherInfo_conv_eq :
     ∃ (μ ν : Measure ℝ) (ρ_μ : Lp ℝ 2 μ) (ρ_ν : Lp ℝ 2 ν),
@@ -910,6 +968,7 @@ theorem exists_hasLocationScore_inv_toReal_locationFisherInfo_conv_eq :
   ⟨gaussianReal 0 1, gaussianReal 0 1, gaussianLocationScore 0 1, gaussianLocationScore 0 1,
     hasLocationScore_gaussianReal 0 one_ne_zero, hasLocationScore_gaussianReal 0 one_ne_zero,
     inv_toReal_locationFisherInfo_gaussianReal_conv 0 0 1 1⟩
+
 /-- Nontrivial separation witness on `ℝ` achieving strict inequality in the Blachman–Stam
 inequality. -/
 theorem exists_hasLocationScore_inv_add_inv_lt_inv_toReal_locationFisherInfo_conv :

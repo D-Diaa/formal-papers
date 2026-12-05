@@ -186,8 +186,11 @@ section RankOneBraid
 variable {K : Type v} [Field K]
 
 private abbrev sE (q : K) := e sl2Datum q ()
+
 private abbrev sF (q : K) := f sl2Datum q ()
+
 private abbrev sK (q : K) := k sl2Datum q ()
+
 private abbrev sKI (q : K) := kInv sl2Datum q ()
 
 /-- Rank-one Lusztig braid endomorphism $T_q : U_q(\mathfrak{sl}_2) \to U_q(\mathfrak{sl}_2)$

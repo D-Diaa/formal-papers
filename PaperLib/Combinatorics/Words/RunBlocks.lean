@@ -142,6 +142,7 @@ private lemma length_filter_of_mem_wordsWithCount {s : Finset α} {c : α → �
 
 private def shiftDownFinset {n : ℕ} (P : Finset (Fin (n + 1))) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦ j.succ ∈ P
+
 private lemma mem_shiftDownFinset {n : ℕ} {P : Finset (Fin (n + 1))} {j : Fin n} :
     j ∈ shiftDownFinset P ↔ j.succ ∈ P := by simp [shiftDownFinset]
 
@@ -159,11 +160,14 @@ private lemma card_fin_succ_eq {n : ℕ} (P : Finset (Fin (n + 1))) :
 
 private def posFinset (a : α) (n : ℕ) (L : List α) : Finset (Fin n) :=
   Finset.univ.filter fun j : Fin n ↦ L[j.1]? = some a
+
 private lemma zero_mem_posFinset_cons (a x : α) (n : ℕ) (xs : List α) :
     (0 : Fin (n + 1)) ∈ posFinset a (n + 1) (x :: xs) ↔ x = a := by simp [posFinset]
+
 private lemma shiftDownFinset_posFinset_cons (a x : α) (n : ℕ) (xs : List α) :
     shiftDownFinset (posFinset a (n + 1) (x :: xs)) = posFinset a n xs := by
   ext j; simp [mem_shiftDownFinset, posFinset]
+
 private lemma card_posFinset (a : α) :
     ∀ {n : ℕ} (L : List α), L.length = n → (posFinset a n L).card = L.count a
   | 0, [], _ => by simp [posFinset]
@@ -318,10 +322,14 @@ lemma runsOf_def (b : α) (w : List α) :
             else 1 :: runsOf b xs
           | [] => [1]
         else runsOf b xs := by cases w <;> rfl
+
 @[simp, grind =] lemma runsOf_nil (b : α) : runsOf b [] = [] := rfl
+
 @[simp, grind =] lemma runsOf_singleton_self (b : α) : runsOf b [b] = [1] := by simp [runsOf]
+
 @[simp, grind =] lemma runsOf_cons_of_ne {x b : α} (h : x ≠ b) (xs : List α) :
     runsOf b (x :: xs) = runsOf b xs := by simp [runsOf, h]
+
 @[simp, grind =] lemma runsOf_cons_self_cons_of_ne {a b : α} (h : a ≠ b) (xs : List α) :
     runsOf b (b :: a :: xs) = 1 :: runsOf b xs := by simp [runsOf, h]
 
@@ -475,14 +483,20 @@ lemma mem_runsOf_longestRun {b : α} {w : List α} (hb : b ∈ w) : longestRun b
 
 /-- The length of the maximal suffix of `w` consisting entirely of copies of `b`. -/
 def trailingRun (b : α) (w : List α) : ℕ := leadingRun b w.reverse
+
 lemma trailingRun_def (b : α) (w : List α) : trailingRun b w = leadingRun b w.reverse := rfl
+
 @[simp, grind =] lemma trailingRun_nil (b : α) : trailingRun b [] = 0 := rfl
+
 @[simp, grind =] lemma trailingRun_replicate (b : α) (n : ℕ) :
     trailingRun b (replicate n b) = n := by simp [trailingRun]
+
 @[simp, grind =] lemma trailingRun_append_singleton_self (b : α) (w : List α) :
     trailingRun b (w ++ [b]) = trailingRun b w + 1 := by simp [trailingRun]
+
 lemma trailingRun_append_singleton_of_ne {a b : α} (ha : a ≠ b) (w : List α) :
     trailingRun b (w ++ [a]) = 0 := by simp [trailingRun, leadingRun_cons_of_ne ha]
+
 lemma trailingRun_le_length (b : α) (w : List α) : trailingRun b w ≤ w.length := by
   simpa [trailingRun] using leadingRun_le_length b w.reverse
 
@@ -522,12 +536,16 @@ private def nonoverlapRunRem (b : α) (k cur : ℕ) : List α → ℕ
 /-- Feller's nonoverlapping order-`k` `b`-run count on a finite word `w` (`0` when `k = 0`). -/
 def nonoverlapRunCount (b : α) (k : ℕ) (w : List α) : ℕ :=
   if k = 0 then 0 else nonoverlapRunCountAux b k 0 w
+
 lemma nonoverlapRunCount_def (b : α) (k : ℕ) (w : List α) :
     nonoverlapRunCount b k w = if k = 0 then 0 else nonoverlapRunCountAux b k 0 w := rfl
+
 @[simp, grind =] lemma nonoverlapRunCount_nil (b : α) (k : ℕ) :
     nonoverlapRunCount b k [] = 0 := by simp [nonoverlapRunCount, nonoverlapRunCountAux]
+
 @[simp, grind =] lemma nonoverlapRunCount_zero (b : α) (w : List α) :
     nonoverlapRunCount b 0 w = 0 := rfl
+
 @[simp, grind =] lemma nonoverlapRunCount_cons_of_ne {x b : α} (h : x ≠ b) (k : ℕ) (xs : List α) :
     nonoverlapRunCount b k (x :: xs) = nonoverlapRunCount b k xs := by
   by_cases hk : k = 0 <;> simp [nonoverlapRunCount, nonoverlapRunCountAux, hk, h]
@@ -650,17 +668,22 @@ theorem nonoverlapRunCount_eq_sum_runsOf_div (b : α) (k : ℕ) (w : List α) :
 
 /-- Mood's count of maximal contiguous `b`-runs of exact length `k` in `w`. -/
 def exactRunCount (b : α) (k : ℕ) (w : List α) : ℕ := (runsOf b w).count k
+
 lemma exactRunCount_def (b : α) (k : ℕ) (w : List α) :
     exactRunCount b k w = (runsOf b w).count k := rfl
+
 @[simp, grind =] lemma exactRunCount_nil (b : α) (k : ℕ) : exactRunCount b k [] = 0 := rfl
+
 @[simp, grind =] lemma exactRunCount_zero (b : α) (w : List α) : exactRunCount b 0 w = 0 :=
   count_eq_zero.mpr fun h0 ↦ (pos_of_mem_runsOf h0).ne' rfl
 
 /-- The length of the shortest maximal contiguous `b`-run in `w` (`0` when `b ∉ w`). -/
 def shortestRun (b : α) (w : List α) : ℕ :=
   match runsOf b w with | [] => 0 | r :: rs => rs.foldr min r
+
 lemma shortestRun_def (b : α) (w : List α) :
     shortestRun b w = match runsOf b w with | [] => 0 | r :: rs => rs.foldr min r := rfl
+
 @[simp, grind =] lemma shortestRun_nil (b : α) : shortestRun b [] = 0 := rfl
 
 private lemma foldr_min_le_of_mem (r : ℕ) :
@@ -720,9 +743,11 @@ lemma shortestRun_le_longestRun (b : α) (w : List α) : shortestRun b w ≤ lon
 /-- Multiplicity of the longest maximal `b`-run length in `w` (`0` when `b ∉ w`). -/
 def longestRunFreq (b : α) (w : List α) : ℕ :=
   if longestRun b w = 0 then 0 else exactRunCount b (longestRun b w) w
+
 lemma longestRunFreq_def (b : α) (w : List α) :
     longestRunFreq b w =
       if longestRun b w = 0 then 0 else exactRunCount b (longestRun b w) w := rfl
+
 lemma longestRunFreq_eq_exactRunCount (b : α) (w : List α) :
     longestRunFreq b w = exactRunCount b (longestRun b w) w := by
   rw [longestRunFreq_def]; split_ifs with h <;> simp [h]
@@ -730,9 +755,11 @@ lemma longestRunFreq_eq_exactRunCount (b : α) (w : List α) :
 /-- Multiplicity of the shortest maximal `b`-run length in `w` (`0` when `b ∉ w`). -/
 def shortestRunFreq (b : α) (w : List α) : ℕ :=
   if shortestRun b w = 0 then 0 else exactRunCount b (shortestRun b w) w
+
 lemma shortestRunFreq_def (b : α) (w : List α) :
     shortestRunFreq b w =
       if shortestRun b w = 0 then 0 else exactRunCount b (shortestRun b w) w := rfl
+
 lemma shortestRunFreq_eq_exactRunCount (b : α) (w : List α) :
     shortestRunFreq b w = exactRunCount b (shortestRun b w) w := by
   rw [shortestRunFreq_def]; split_ifs with h <;> simp [h]
@@ -749,11 +776,14 @@ variable {α : Type*}
 (each encoding `replicate r b ++ [a]`) followed by a trailing block `replicate i b`. -/
 def reconstructFromTokens (b : α) (tokens : List (ℕ × {a : α // a ≠ b})) (i : ℕ) : List α :=
   (tokens.flatMap fun p ↦ replicate p.1 b ++ [p.2.1]) ++ replicate i b
+
 lemma reconstructFromTokens_def (b : α) (tokens : List (ℕ × {a : α // a ≠ b})) (i : ℕ) :
     reconstructFromTokens b tokens i =
       (tokens.flatMap fun p ↦ replicate p.1 b ++ [p.2.1]) ++ replicate i b := rfl
+
 @[simp, grind =] lemma reconstructFromTokens_nil (b : α) (i : ℕ) :
     reconstructFromTokens b [] i = replicate i b := rfl
+
 @[simp, grind =] lemma reconstructFromTokens_cons (b : α) (p : ℕ × {a : α // a ≠ b})
     (tokens : List (ℕ × {a : α // a ≠ b})) (i : ℕ) :
     reconstructFromTokens b (p :: tokens) i =
@@ -804,8 +834,10 @@ def separatorTokensAux (b : α) (cur : ℕ) : List α → List (ℕ × {a : α /
 
 /-- The canonical sequence of separator-terminated `b`-run tokens of a finite word `w`. -/
 def separatorTokens (b : α) (w : List α) : List (ℕ × {a : α // a ≠ b}) := separatorTokensAux b 0 w
+
 lemma separatorTokens_def (b : α) (w : List α) :
     separatorTokens b w = separatorTokensAux b 0 w := rfl
+
 @[simp, grind =] lemma separatorTokens_nil (b : α) : separatorTokens b [] = [] := rfl
 
 private lemma separatorTokensAux_replicate_append (b : α) :
@@ -879,6 +911,7 @@ def separatorTokenEquiv (b : α) : List α ≃ List (ℕ × {a : α // a ≠ b})
 
 @[simp, grind =] lemma separatorTokenEquiv_apply (b : α) (w : List α) :
     separatorTokenEquiv b w = (separatorTokens b w, trailingRun b w) := rfl
+
 @[simp, grind =] lemma separatorTokenEquiv_symm_apply (b : α)
     (ti : List (ℕ × {a : α // a ≠ b}) × ℕ) :
     (separatorTokenEquiv b).symm ti = reconstructFromTokens b ti.1 ti.2 := rfl
@@ -1013,21 +1046,26 @@ trailing block `replicate i.1 b` (`i : Fin k`). -/
 def reconstructOrderK (b : α) {k : ℕ} (tokens : List (OrderKToken α b k)) (i : Fin k) : List α :=
   (tokens.flatMap fun | none => replicate k b | some (rem, a) => replicate rem.1 b ++ [a.1]) ++
     replicate i.1 b
+
 lemma reconstructOrderK_def (b : α) {k : ℕ} (tokens : List (OrderKToken α b k)) (i : Fin k) :
     reconstructOrderK b tokens i =
       (tokens.flatMap fun | none => replicate k b | some (rem, a) => replicate rem.1 b ++ [a.1]) ++
         replicate i.1 b := rfl
+
 @[simp, grind =] lemma reconstructOrderK_nil (b : α) {k : ℕ} (i : Fin k) :
     reconstructOrderK b [] i = replicate i.1 b := rfl
+
 @[simp, grind =] lemma reconstructOrderK_cons_none (b : α) {k : ℕ}
     (tokens : List (OrderKToken α b k)) (i : Fin k) :
     reconstructOrderK b (none :: tokens) i = replicate k b ++ reconstructOrderK b tokens i := by
   simp [reconstructOrderK, append_assoc]
+
 @[simp, grind =] lemma reconstructOrderK_cons_some (b : α) {k : ℕ} (rem : Fin k)
     (a : {x : α // x ≠ b}) (tokens : List (OrderKToken α b k)) (i : Fin k) :
     reconstructOrderK b (some (rem, a) :: tokens) i =
       replicate rem.1 b ++ a.1 :: reconstructOrderK b tokens i := by
   simp [reconstructOrderK, append_assoc]
+
 lemma reconstructOrderK_append (b : α) {k : ℕ} (hk : 0 < k)
     (t₁ t₂ : List (OrderKToken α b k)) (i : Fin k) :
     reconstructOrderK b (t₁ ++ t₂) i =
@@ -1078,6 +1116,7 @@ def encodeOrderK (b : α) {k : ℕ} (hk : 0 < k) (w : List α) :
       (fun p ↦ replicate (p.1 / k) none ++ [some (⟨p.1 % k, Nat.mod_lt p.1 hk⟩, p.2)]) ++
     replicate (trailingRun b w / k) none,
     ⟨trailingRun b w % k, Nat.mod_lt (trailingRun b w) hk⟩)
+
 lemma encodeOrderK_def (b : α) {k : ℕ} (hk : 0 < k) (w : List α) :
     encodeOrderK b hk w =
       ((separatorTokens b w).flatMap
@@ -1163,6 +1202,7 @@ def orderKTokenEquiv (b : α) {k : ℕ} (hk : 0 < k) :
 
 @[simp, grind =] lemma orderKTokenEquiv_apply (b : α) {k : ℕ} (hk : 0 < k) (w : List α) :
     orderKTokenEquiv b hk w = encodeOrderK b hk w := rfl
+
 @[simp, grind =] lemma orderKTokenEquiv_symm_apply (b : α) {k : ℕ} (hk : 0 < k)
     (ti : List (OrderKToken α b k) × Fin k) :
     (orderKTokenEquiv b hk).symm ti = reconstructOrderK b ti.1 ti.2 := rfl
@@ -1226,6 +1266,7 @@ equals the multiplicity `tokens.count none` of the pure block token `none`. -/
 def FinishesRthRunAtEnd (b : α) (k r : ℕ) (w : List α) : Prop :=
   nonoverlapRunCount b k w = r ∧
     ∀ u : List α, u <+: w → u.length < w.length → nonoverlapRunCount b k u < r
+
 lemma finishesRthRunAtEnd_def (b : α) (k r : ℕ) (w : List α) :
     FinishesRthRunAtEnd b k r w ↔
       nonoverlapRunCount b k w = r ∧

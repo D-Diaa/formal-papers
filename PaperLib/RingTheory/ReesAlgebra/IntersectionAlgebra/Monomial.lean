@@ -95,8 +95,10 @@ private def vecAddTwo {α : Type*} {n : ℕ} (x y : α) (z : Fin n → α) : Fin
 
 private lemma vecAddTwo_zero {α : Type*} {n : ℕ} (x y : α) (z : Fin n → α) :
     vecAddTwo x y z 0 = x := rfl
+
 private lemma vecAddTwo_one {α : Type*} {n : ℕ} (x y : α) (z : Fin n → α) :
     vecAddTwo x y z 1 = y := rfl
+
 private lemma vecAddTwo_addNat {α : Type*} {n : ℕ} (x y : α) (z : Fin n → α) (i : Fin n) :
     vecAddTwo x y z (Fin.addNat i 2) = z i := by rcases i with ⟨k, hk⟩; rfl
 
@@ -417,8 +419,10 @@ theorem coord_nonneg_of_mem_monomialIntersectionRealCone {n : ℕ} {a b : Fin n 
   · exact le_trans (mul_nonneg (Nat.cast_nonneg _) hv.1) (hv.2.2 i).1
 
 private def intVecToReal {n : ℕ} (u : Fin (n + 2) → ℤ) : Fin (n + 2) → ℝ := fun j ↦ (u j : ℝ)
+
 private def liftZ {n : ℕ} (a b : Fin n → ℕ) (p q : ℕ) : Fin (n + 2) → ℤ :=
   vecAddTwo (p : ℤ) (q : ℤ) (fun i ↦ max ((a i : ℤ) * p) ((b i : ℤ) * q))
+
 private def liftR {n : ℕ} (a b : Fin n → ℕ) (x y : ℝ) : Fin (n + 2) → ℝ :=
   vecAddTwo x y (fun i ↦ max ((a i : ℝ) * x) ((b i : ℝ) * y))
 
@@ -667,17 +671,22 @@ theorem monomialIntersectionVec_mem_iff {n : ℕ} (a b : Fin n → ℕ) (e : Fin
 
 private noncomputable def unpackBideg {n : ℕ} (w : Fin (n + 2) → ℤ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 (w 0).toNat + Finsupp.single 1 (w 1).toNat
+
 private noncomputable def unpackExp {n : ℕ} (w : Fin (n + 2) → ℤ) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun i ↦ (w (Fin.addNat i 2)).toNat)
 
 private lemma unpackBideg_zero {n : ℕ} (w : Fin (n + 2) → ℤ) :
     unpackBideg w 0 = (w 0).toNat := by simp [unpackBideg]
+
 private lemma unpackBideg_one {n : ℕ} (w : Fin (n + 2) → ℤ) :
     unpackBideg w 1 = (w 1).toNat := by simp [unpackBideg]
+
 private lemma unpackExp_apply {n : ℕ} (w : Fin (n + 2) → ℤ) (i : Fin n) :
     unpackExp w i = (w (Fin.addNat i 2)).toNat := rfl
+
 private lemma unpackBideg_pack {n : ℕ} (e : Fin 2 →₀ ℕ) (d : Fin n →₀ ℕ) :
     unpackBideg (monomialIntersectionVec e d) = e := by ext j; fin_cases j <;> simp [unpackBideg]
+
 private lemma unpackExp_pack {n : ℕ} (e : Fin 2 →₀ ℕ) (d : Fin n →₀ ℕ) :
     unpackExp (monomialIntersectionVec e d) = d := by ext i; simp [unpackExp]
 

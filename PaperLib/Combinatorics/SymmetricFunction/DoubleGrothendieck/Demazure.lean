@@ -179,40 +179,49 @@ theorem shiftedBetaDemazure_eq_iff (β : S) (i : ℕ) {f g : MvPolynomial ℕ S}
 @[simp, grind =] theorem betaDemazure_one (β : S) (i : ℕ) :
     betaDemazure S β i 1 = -MvPolynomial.C β := by
   rw [betaDemazure_eq_iff, map_one]; ring
+
 /-- Evaluation of $\pi_i$ on scalar constants: $\pi_i(c) = -\beta c$. -/
 @[simp, grind =] theorem betaDemazure_C (β c : S) (i : ℕ) :
     betaDemazure S β i (MvPolynomial.C c) = -MvPolynomial.C (β * c) := by
   rw [betaDemazure_eq_iff, permAlgHom_C, map_mul]; ring
+
 /-- Evaluation of $\widehat{\pi}_i$ at $1$: $\widehat{\pi}_i(1) = 0$. -/
 @[simp, grind =] theorem shiftedBetaDemazure_one (β : S) (i : ℕ) :
     shiftedBetaDemazure S β i 1 = 0 := by
   rw [shiftedBetaDemazure_eq_mul_adjNatDivDiff, adjNatDivDiff_one, mul_zero]
+
 /-- Evaluation of $\widehat{\pi}_i$ on scalar constants: $\widehat{\pi}_i(c) = 0$. -/
 @[simp, grind =] theorem shiftedBetaDemazure_C (β c : S) (i : ℕ) :
     shiftedBetaDemazure S β i (MvPolynomial.C c) = 0 := by
   rw [shiftedBetaDemazure_eq_mul_adjNatDivDiff, adjNatDivDiff_C, mul_zero]
+
 /-- Action of $\pi_i$ on $x_i$: $\pi_i(x_i) = 1$. -/
 @[simp, grind =] theorem betaDemazure_X_self (β : S) (i : ℕ) :
     betaDemazure S β i (MvPolynomial.X i) = 1 := by
   rw [betaDemazure_eq_iff, permAlgHom_X, simpleReflection_apply_self]; ring
+
 /-- Action of $\pi_i$ on $x_{i+1}$: $\pi_i(x_{i+1}) = -(1 + \beta(x_i + x_{i+1}))$. -/
 theorem betaDemazure_X_succ (β : S) (i : ℕ) :
     betaDemazure S β i (MvPolynomial.X (i + 1)) =
       -(1 + MvPolynomial.C β * (MvPolynomial.X i + MvPolynomial.X (i + 1))) := by
   rw [betaDemazure_eq_iff, permAlgHom_X, simpleReflection_apply_succ]; ring
+
 /-- Action of $\pi_i$ on $x_k$ for $k \notin \{i, i + 1\}$: $\pi_i(x_k) = -\beta x_k$. -/
 theorem betaDemazure_X_of_ne (β : S) {i k : ℕ} (hki : k ≠ i) (hki1 : k ≠ i + 1) :
     betaDemazure S β i (MvPolynomial.X k) = -MvPolynomial.C β * MvPolynomial.X k := by
   rw [betaDemazure_eq_iff, permAlgHom_X, simpleReflection_apply_of_ne hki hki1]; ring
+
 /-- Action of $\widehat{\pi}_i$ on $x_i$: $\widehat{\pi}_i(x_i) = 1 + \beta x_i$. -/
 theorem shiftedBetaDemazure_X_self (β : S) (i : ℕ) :
     shiftedBetaDemazure S β i (MvPolynomial.X i) = 1 + MvPolynomial.C β * MvPolynomial.X i := by
   rw [shiftedBetaDemazure_eq_mul_adjNatDivDiff, adjNatDivDiff_X_self, mul_one]
+
 /-- Action of $\widehat{\pi}_i$ on $x_{i+1}$: $\widehat{\pi}_i(x_{i+1}) = -(1 + \beta x_i)$. -/
 theorem shiftedBetaDemazure_X_succ (β : S) (i : ℕ) :
     shiftedBetaDemazure S β i (MvPolynomial.X (i + 1)) =
       -(1 + MvPolynomial.C β * MvPolynomial.X i) := by
   rw [shiftedBetaDemazure_eq_mul_adjNatDivDiff, adjNatDivDiff_X_succ, mul_neg, mul_one]
+
 /-- Action of $\widehat{\pi}_i$ on $x_k$ for $k \notin \{i, i + 1\}$ vanishes. -/
 theorem shiftedBetaDemazure_X_of_ne (β : S) {i k : ℕ} (hki : k ≠ i) (hki1 : k ≠ i + 1) :
     shiftedBetaDemazure S β i (MvPolynomial.X k) = 0 := by
@@ -245,17 +254,20 @@ theorem betaDemazure_of_permAlgHom_eq {β : S} {i : ℕ} {f : MvPolynomial ℕ S
     (hf : permAlgHom S (simpleReflection i) f = f) :
     betaDemazure S β i f = -MvPolynomial.C β * f := by
   rw [betaDemazure_eq_iff, hf]; ring
+
 /-- On $s_i$-invariant polynomials, $\widehat{\pi}_i(f) = 0$. -/
 theorem shiftedBetaDemazure_of_permAlgHom_eq {β : S} {i : ℕ} {f : MvPolynomial ℕ S}
     (hf : permAlgHom S (simpleReflection i) f = f) :
     shiftedBetaDemazure S β i f = 0 := by
   rw [shiftedBetaDemazure_eq_iff, mul_zero, hf, sub_self, mul_zero]
+
 /-- If neither $i$ nor $i + 1$ occurs in `f.vars`, then $\pi_i(f) = -\beta f$. -/
 theorem betaDemazure_of_notMem_vars (β : S) {i : ℕ} {f : MvPolynomial ℕ S}
     (hi : i ∉ f.vars) (hi1 : i + 1 ∉ f.vars) :
     betaDemazure S β i f = -MvPolynomial.C β * f :=
   betaDemazure_of_permAlgHom_eq <| permAlgHom_eq_self_of_notMem_vars fun _ hk ↦
     simpleReflection_apply_of_ne (fun h ↦ hi (h ▸ hk)) (fun h ↦ hi1 (h ▸ hk))
+
 /-- If neither $i$ nor $i + 1$ occurs in `f.vars`, then $\widehat{\pi}_i(f) = 0$. -/
 theorem shiftedBetaDemazure_eq_zero_of_notMem_vars (β : S) {i : ℕ} {f : MvPolynomial ℕ S}
     (hi : i ∉ f.vars) (hi1 : i + 1 ∉ f.vars) :
@@ -314,6 +326,7 @@ theorem betaDemazure_mul_of_permAlgHom_eq (β : S) {i : ℕ} {f : MvPolynomial �
   rw [betaDemazure_mul_right,
     (adjNatDivDiff_eq_zero_iff i).mpr (by rwa [← permAlgHom_simpleReflection]),
     mul_zero, zero_mul, add_zero]
+
 /-- Symmetric-factor linearity for $\widehat{\pi}_i$: if $s_i(f) = f$, then
 $\widehat{\pi}_i(f g) = f \widehat{\pi}_i(g)$. -/
 theorem shiftedBetaDemazure_mul_of_permAlgHom_eq (β : S) {i : ℕ} {f : MvPolynomial ℕ S}
@@ -326,6 +339,7 @@ theorem betaDemazure_betaDemazure_self (β : S) (i : ℕ) (f : MvPolynomial ℕ 
     betaDemazure S β i (betaDemazure S β i f) = (-β) • betaDemazure S β i f := by
   rw [betaDemazure_of_permAlgHom_eq (permAlgHom_simpleReflection_betaDemazure β i f),
     neg_smul, MvPolynomial.smul_eq_C_mul, neg_mul]
+
 /-- Operator $0$-Hecke quadratic relation $\pi_i \circ \pi_i = (-\beta) \pi_i$. -/
 theorem betaDemazure_mul_self (β : S) (i : ℕ) :
     betaDemazure S β i * betaDemazure S β i = (-β) • betaDemazure S β i :=
@@ -339,6 +353,7 @@ theorem shiftedBetaDemazure_shiftedBetaDemazure_self (β : S) (i : ℕ) (f : MvP
   simp only [shiftedBetaDemazure_apply, map_add, map_smul]
   simp only [betaDemazure_betaDemazure_self, neg_smul, MvPolynomial.smul_eq_C_mul]
   ring
+
 /-- Operator $0$-Hecke quadratic relation
 $\widehat{\pi}_i \circ \widehat{\pi}_i = \beta \widehat{\pi}_i$. -/
 theorem shiftedBetaDemazure_mul_self (β : S) (i : ℕ) :
@@ -403,6 +418,7 @@ theorem shiftedBetaDemazure_comm_apply (β : S) {i j : ℕ} (h : i + 2 ≤ j ∨
   simp only [shiftedBetaDemazure_apply, map_add, map_smul]
   simp only [betaDemazure_comm_apply β h, MvPolynomial.smul_eq_C_mul]
   ring
+
 /-- Distant shifted $\beta$-Demazure operators ($|i - j| \ge 2$) commute. -/
 theorem shiftedBetaDemazure_comm (β : S) {i j : ℕ} (h : i + 2 ≤ j ∨ j + 2 ≤ i) :
     shiftedBetaDemazure S β i * shiftedBetaDemazure S β j =
@@ -520,6 +536,7 @@ theorem shiftedBetaDemazure_braid_apply (β : S) (i : ℕ) (f : MvPolynomial ℕ
   simp only [betaDemazure_betaDemazure_self, betaDemazure_braid_apply β i, neg_smul,
     MvPolynomial.smul_eq_C_mul]
   ring
+
 /-- Operator Yang–Baxter braid relation $\widehat{\pi}_i \circ \widehat{\pi}_{i+1} \circ
 \widehat{\pi}_i = \widehat{\pi}_{i+1} \circ \widehat{\pi}_i \circ \widehat{\pi}_{i+1}$. -/
 theorem shiftedBetaDemazure_braid (β : S) (i : ℕ) :
@@ -532,6 +549,7 @@ theorem shiftedBetaDemazure_braid (β : S) (i : ℕ) :
 @[simp, grind =] theorem betaDemazure_zero (i : ℕ) :
     betaDemazure S 0 i = adjNatDivDiff S i :=
   LinearMap.ext fun f ↦ by simp [betaDemazure_apply]
+
 /-- Specialization of $\widehat{\pi}_i$ at $\beta = 0$ recovers $\partial^{s_i}$. -/
 @[simp, grind =] theorem shiftedBetaDemazure_zero (i : ℕ) :
     shiftedBetaDemazure S 0 i = adjNatDivDiff S i := by
@@ -545,6 +563,7 @@ theorem map_betaDemazure {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂]
   rw [betaDemazure_apply, map_adjNatDivDiff, (MvPolynomial.map ψ).map_mul,
     (MvPolynomial.map ψ).map_add, (MvPolynomial.map ψ).map_one, (MvPolynomial.map ψ).map_mul,
     MvPolynomial.map_C, MvPolynomial.map_X, ← betaDemazure_apply]
+
 /-- Base change commutes with `shiftedBetaDemazure`. -/
 theorem map_shiftedBetaDemazure {S₁ S₂ : Type*} [CommRing S₁] [CommRing S₂]
     (ψ : S₁ →+* S₂) (β : S₁) (i : ℕ) (f : MvPolynomial ℕ S₁) :
@@ -665,16 +684,19 @@ theorem shiftedBetaDemazurePerm_eq_prod_of_reduced (β : S) {w : SymmInf} {L : L
 /-- At $w = 1$, $\pi_1 = \mathrm{id}$. -/
 @[simp, grind =] theorem betaDemazurePerm_one (β : S) : betaDemazurePerm S β 1 = 1 := by
   rw [betaDemazurePerm_eq_prod_of_reduced β (L := []) wordProd_nil coxeterLength_one.symm]; rfl
+
 /-- At $w = 1$, $\widehat{\pi}_1 = \mathrm{id}$. -/
 @[simp, grind =] theorem shiftedBetaDemazurePerm_one (β : S) :
     shiftedBetaDemazurePerm S β 1 = 1 := by
   rw [shiftedBetaDemazurePerm_eq_prod_of_reduced β (L := []) wordProd_nil coxeterLength_one.symm]
   rfl
+
 /-- At a simple reflection $s_i$, $\pi_{s_i} = \pi_i$. -/
 @[simp, grind =] theorem betaDemazurePerm_simpleReflection (β : S) (i : ℕ) :
     betaDemazurePerm S β (simpleReflection i) = betaDemazure S β i := by
   rw [betaDemazurePerm_eq_prod_of_reduced β (L := [i]) (wordProd_singleton i)
     (by simp [coxeterLength_simpleReflection]), List.map_singleton, List.prod_singleton]
+
 /-- At a simple reflection $s_i$, $\widehat{\pi}_{s_i} = \widehat{\pi}_i$. -/
 @[simp, grind =] theorem shiftedBetaDemazurePerm_simpleReflection (β : S) (i : ℕ) :
     shiftedBetaDemazurePerm S β (simpleReflection i) = shiftedBetaDemazure S β i := by
@@ -692,6 +714,7 @@ theorem betaDemazurePerm_mul_of_length_add (β : S) {u v : SymmInf}
     betaDemazurePerm_eq_prod_of_reduced β (L := L₁ ++ L₂)
       (by rw [wordProd_append, hp₁, hp₂]) (by rw [List.length_append, hl₁, hl₂, h]),
     List.map_append, List.prod_append]
+
 /-- Pointwise form of `betaDemazurePerm_mul_of_length_add`. -/
 theorem betaDemazurePerm_mul_of_length_add_apply (β : S) {u v : SymmInf}
     (h : coxeterLength (u * v) = coxeterLength u + coxeterLength v) (f : MvPolynomial ℕ S) :
@@ -710,6 +733,7 @@ theorem shiftedBetaDemazurePerm_mul_of_length_add (β : S) {u v : SymmInf}
     shiftedBetaDemazurePerm_eq_prod_of_reduced β (L := L₁ ++ L₂)
       (by rw [wordProd_append, hp₁, hp₂]) (by rw [List.length_append, hl₁, hl₂, h]),
     List.map_append, List.prod_append]
+
 /-- Pointwise form of `shiftedBetaDemazurePerm_mul_of_length_add`. -/
 theorem shiftedBetaDemazurePerm_mul_of_length_add_apply (β : S) {u v : SymmInf}
     (h : coxeterLength (u * v) = coxeterLength u + coxeterLength v) (f : MvPolynomial ℕ S) :
@@ -726,6 +750,7 @@ theorem betaDemazurePerm_mul_betaDemazure_of_lt (β : S) {w : SymmInf} {i : ℕ}
   rw [coxeterLength_simpleReflection] at hle
   rw [← betaDemazurePerm_simpleReflection,
     betaDemazurePerm_mul_of_length_add β (by rw [coxeterLength_simpleReflection]; omega)]
+
 /-- Pointwise form of `betaDemazurePerm_mul_betaDemazure_of_lt`. -/
 theorem betaDemazurePerm_mul_betaDemazure_of_lt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (w * simpleReflection i)) (f : MvPolynomial ℕ S) :
@@ -743,6 +768,7 @@ theorem betaDemazurePerm_mul_betaDemazure_of_gt (β : S) {w : SymmInf} {i : ℕ}
   have hw := (betaDemazurePerm_mul_betaDemazure_of_lt β hlt).symm
   rw [mul_assoc, simpleReflection_mul_self, mul_one] at hw
   rw [hw, mul_assoc, betaDemazure_mul_self, mul_smul_comm]
+
 /-- Pointwise form of `betaDemazurePerm_mul_betaDemazure_of_gt`. -/
 theorem betaDemazurePerm_mul_betaDemazure_of_gt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength (w * simpleReflection i) < coxeterLength w) (f : MvPolynomial ℕ S) :
@@ -758,6 +784,7 @@ theorem betaDemazure_mul_betaDemazurePerm_of_lt (β : S) {w : SymmInf} {i : ℕ}
   rw [coxeterLength_simpleReflection] at hle
   rw [← betaDemazurePerm_simpleReflection,
     betaDemazurePerm_mul_of_length_add β (by rw [coxeterLength_simpleReflection]; omega)]
+
 /-- Pointwise form of `betaDemazure_mul_betaDemazurePerm_of_lt`. -/
 theorem betaDemazure_mul_betaDemazurePerm_of_lt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (simpleReflection i * w)) (f : MvPolynomial ℕ S) :
@@ -775,6 +802,7 @@ theorem betaDemazure_mul_betaDemazurePerm_of_gt (β : S) {w : SymmInf} {i : ℕ}
   have hw := (betaDemazure_mul_betaDemazurePerm_of_lt β hlt).symm
   rw [← mul_assoc, simpleReflection_mul_self, one_mul] at hw
   rw [hw, ← mul_assoc, betaDemazure_mul_self, smul_mul_assoc]
+
 /-- Pointwise form of `betaDemazure_mul_betaDemazurePerm_of_gt`. -/
 theorem betaDemazure_mul_betaDemazurePerm_of_gt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength (simpleReflection i * w) < coxeterLength w) (f : MvPolynomial ℕ S) :
@@ -791,6 +819,7 @@ theorem shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_lt (β : S) {w : Symm
   rw [coxeterLength_simpleReflection] at hle
   rw [← shiftedBetaDemazurePerm_simpleReflection,
     shiftedBetaDemazurePerm_mul_of_length_add β (by rw [coxeterLength_simpleReflection]; omega)]
+
 /-- Pointwise form of `shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_lt`. -/
 theorem shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_lt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (w * simpleReflection i)) (f : MvPolynomial ℕ S) :
@@ -810,6 +839,7 @@ theorem shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_gt (β : S) {w : Symm
   have hw := (shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_lt β hlt).symm
   rw [mul_assoc, simpleReflection_mul_self, mul_one] at hw
   rw [hw, mul_assoc, shiftedBetaDemazure_mul_self, mul_smul_comm]
+
 /-- Pointwise form of `shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_gt`. -/
 theorem shiftedBetaDemazurePerm_mul_shiftedBetaDemazure_of_gt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength (w * simpleReflection i) < coxeterLength w) (f : MvPolynomial ℕ S) :
@@ -827,6 +857,7 @@ theorem shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_lt (β : S) {w : Symm
   rw [coxeterLength_simpleReflection] at hle
   rw [← shiftedBetaDemazurePerm_simpleReflection,
     shiftedBetaDemazurePerm_mul_of_length_add β (by rw [coxeterLength_simpleReflection]; omega)]
+
 /-- Pointwise form of `shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_lt`. -/
 theorem shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_lt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength w < coxeterLength (simpleReflection i * w)) (f : MvPolynomial ℕ S) :
@@ -846,6 +877,7 @@ theorem shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_gt (β : S) {w : Symm
   have hw := (shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_lt β hlt).symm
   rw [← mul_assoc, simpleReflection_mul_self, one_mul] at hw
   rw [hw, ← mul_assoc, shiftedBetaDemazure_mul_self, smul_mul_assoc]
+
 /-- Pointwise form of `shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_gt`. -/
 theorem shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_gt_apply (β : S) {w : SymmInf} {i : ℕ}
     (h : coxeterLength (simpleReflection i * w) < coxeterLength w) (f : MvPolynomial ℕ S) :
@@ -859,6 +891,7 @@ theorem shiftedBetaDemazure_mul_shiftedBetaDemazurePerm_of_gt_apply (β : S) {w 
   obtain ⟨L, hp, hl⟩ := exists_reduced_word w
   rw [betaDemazurePerm_eq_prod_of_reduced 0 hp hl, divDiff_eq_prod_of_reduced hp hl,
     show betaDemazure S 0 = adjNatDivDiff S from funext betaDemazure_zero]
+
 /-- Specialization of $\widehat{\pi}_w$ at $\beta = 0$ recovers $\partial^w$. -/
 @[simp, grind =] theorem shiftedBetaDemazurePerm_zero (w : SymmInf) :
     shiftedBetaDemazurePerm S 0 w = divDiff S w := by
@@ -1098,6 +1131,7 @@ theorem vars_betaDemazurePerm_subset_range (β : S) {N : ℕ} {w : SymmInf}
   obtain ⟨L, hp, hl, hbd⟩ := exists_reduced_word_of_mem_symmSubgroup hw
   rw [betaDemazurePerm_eq_prod_of_reduced β hp hl]
   exact (prod_betaDemazure_staircase β L hbd hvars hdeg).1
+
 /-- Staircase degree preservation under `betaDemazurePerm` for $w \in S_N$. -/
 theorem degreeOf_betaDemazurePerm_lt (β : S) {N : ℕ} {w : SymmInf}
     (hw : w ∈ symmSubgroup N) {F : MvPolynomial ℕ S}
@@ -1106,6 +1140,7 @@ theorem degreeOf_betaDemazurePerm_lt (β : S) {N : ℕ} {w : SymmInf}
   obtain ⟨L, hp, hl, hbd⟩ := exists_reduced_word_of_mem_symmSubgroup hw
   rw [betaDemazurePerm_eq_prod_of_reduced β hp hl]
   exact (prod_betaDemazure_staircase β L hbd hvars hdeg).2
+
 /-- Staircase variable-support preservation under `shiftedBetaDemazurePerm` for $w \in S_N$. -/
 theorem vars_shiftedBetaDemazurePerm_subset_range (β : S) {N : ℕ} {w : SymmInf}
     (hw : w ∈ symmSubgroup N) {F : MvPolynomial ℕ S}
@@ -1114,6 +1149,7 @@ theorem vars_shiftedBetaDemazurePerm_subset_range (β : S) {N : ℕ} {w : SymmIn
   obtain ⟨L, hp, hl, hbd⟩ := exists_reduced_word_of_mem_symmSubgroup hw
   rw [shiftedBetaDemazurePerm_eq_prod_of_reduced β hp hl]
   exact (prod_shiftedBetaDemazure_staircase β L hbd hvars hdeg).1
+
 /-- Staircase degree preservation under `shiftedBetaDemazurePerm` for $w \in S_N$. -/
 theorem degreeOf_shiftedBetaDemazurePerm_lt (β : S) {N : ℕ} {w : SymmInf}
     (hw : w ∈ symmSubgroup N) {F : MvPolynomial ℕ S}
@@ -1166,14 +1202,18 @@ theorem shiftedBetaDemazurePerm_eq_zero_of_not_mem_symmSubgroup (β : S) {N : �
 
 private def IsLinearFactorProd (β : S) (P : MvPolynomial ℕ S) : Prop :=
   ∃ M : List ℕ, P = (M.map fun m ↦ 1 + MvPolynomial.C β * MvPolynomial.X m).prod
+
 private lemma isLinearFactorProd_one (β : S) : IsLinearFactorProd β (1 : MvPolynomial ℕ S) :=
   ⟨[], rfl⟩
+
 private lemma isLinearFactorProd_single (β : S) (i : ℕ) :
     IsLinearFactorProd β (1 + MvPolynomial.C β * MvPolynomial.X i) := ⟨[i], by simp⟩
+
 private lemma isLinearFactorProd_mul {β : S} {P Q : MvPolynomial ℕ S}
     (hP : IsLinearFactorProd β P) (hQ : IsLinearFactorProd β Q) :
     IsLinearFactorProd β (P * Q) := by
   obtain ⟨M₁, rfl⟩ := hP; obtain ⟨M₂, rfl⟩ := hQ; exact ⟨M₁ ++ M₂, by simp⟩
+
 private lemma isLinearFactorProd_permAlgHom {β : S} (w : SymmInf) {P : MvPolynomial ℕ S}
     (hP : IsLinearFactorProd β P) : IsLinearFactorProd β (permAlgHom S w P) := by
   obtain ⟨M, rfl⟩ := hP; refine ⟨M.map (w : Equiv.Perm ℕ), ?_⟩

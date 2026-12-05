@@ -334,42 +334,52 @@ variable (w : W) (v : α → M.domain w) (σ : Fin n → M.domain w)
 /-- `falsum` is never forced at any world. -/
 @[simp, grind =] theorem forces_falsum :
     M.Forces w v σ (IntBoundedFormula.falsum : L.IntBoundedFormula α n) ↔ False := Iff.rfl
+
 /-- `⊥` is never forced at any world. -/
 @[simp, grind =] theorem forces_bot :
     M.Forces w v σ (⊥ : L.IntBoundedFormula α n) ↔ False := Iff.rfl
+
 /-- Atomic forcing clause for `IntBoundedFormula.rel R ts`. -/
 @[simp, grind =] theorem forces_rel {l : ℕ} (R : L.Relations l)
     (ts : Fin l → L.Term (α ⊕ Fin n)) :
     M.Forces w v σ (IntBoundedFormula.rel R ts) ↔
       @Structure.RelMap L (M.domain w) (M.struct w) l R fun i ↦ M.realizeTerm w v σ (ts i) :=
   Iff.rfl
+
 /-- Conjunction forcing clause for `φ.and ψ`. -/
 @[simp, grind =] theorem forces_and (φ ψ : L.IntBoundedFormula α n) :
     M.Forces w v σ (φ.and ψ) ↔ M.Forces w v σ φ ∧ M.Forces w v σ ψ := Iff.rfl
+
 /-- Disjunction forcing clause for `φ.or ψ`. -/
 @[simp, grind =] theorem forces_or (φ ψ : L.IntBoundedFormula α n) :
     M.Forces w v σ (φ.or ψ) ↔ M.Forces w v σ φ ∨ M.Forces w v σ ψ := Iff.rfl
+
 /-- Implication forcing clause for `φ.imp ψ`. -/
 @[simp, grind =] theorem forces_imp (φ ψ : L.IntBoundedFormula α n) :
     M.Forces w v σ (φ.imp ψ) ↔ ∀ ⦃u : W⦄ (hwu : w ≤ u),
       M.Forces u (M.trans hwu ∘ v) (M.trans hwu ∘ σ) φ →
         M.Forces u (M.trans hwu ∘ v) (M.trans hwu ∘ σ) ψ := Iff.rfl
+
 /-- Universal quantifier forcing clause for `φ.all`. -/
 @[simp, grind =] theorem forces_all (φ : L.IntBoundedFormula α (n + 1)) :
     M.Forces w v σ φ.all ↔ ∀ ⦃u : W⦄ (hwu : w ≤ u) (a : M.domain u),
       M.Forces u (M.trans hwu ∘ v) (Fin.snoc (M.trans hwu ∘ σ) a) φ := Iff.rfl
+
 /-- Existential quantifier forcing clause for `φ.ex`. -/
 @[simp, grind =] theorem forces_ex (φ : L.IntBoundedFormula α (n + 1)) :
     M.Forces w v σ φ.ex ↔ ∃ a : M.domain w, M.Forces w v (Fin.snoc σ a) φ := Iff.rfl
+
 /-- Verum `IntBoundedFormula.top` is forced at every world. -/
 @[simp, grind =] theorem forces_top :
     M.Forces w v σ (IntBoundedFormula.top : L.IntBoundedFormula α n) ↔ True := by
   rw [IntBoundedFormula.top_def, forces_imp]; exact iff_true_intro fun _ _ h ↦ h
+
 /-- Negation forcing clause for `φ.neg`. -/
 @[simp, grind =] theorem forces_neg (φ : L.IntBoundedFormula α n) :
     M.Forces w v σ φ.neg ↔ ∀ ⦃u : W⦄ (hwu : w ≤ u),
       ¬ M.Forces u (M.trans hwu ∘ v) (M.trans hwu ∘ σ) φ := by
   rw [IntBoundedFormula.neg_def, forces_imp]; rfl
+
 /-- Bi-implication forcing clause for `φ.biimp ψ`. -/
 @[simp, grind =] theorem forces_biimp (φ ψ : L.IntBoundedFormula α n) :
     M.Forces w v σ (φ.biimp ψ) ↔ ∀ ⦃u : W⦄ (hwu : w ≤ u),
@@ -378,6 +388,7 @@ variable (w : W) (v : α → M.domain w) (σ : Fin n → M.domain w)
   rw [IntBoundedFormula.biimp_def, forces_and, forces_imp, forces_imp]
   exact ⟨fun ⟨h₁, h₂⟩ _ hwu ↦ ⟨h₁ hwu, h₂ hwu⟩,
     fun h ↦ ⟨fun _ hwu ↦ (h hwu).mp, fun _ hwu ↦ (h hwu).mpr⟩⟩
+
 /-- Dummett prelinearity forcing clause for `dummettFormula φ ψ`. -/
 @[simp, grind =] theorem forces_dummettFormula (φ ψ : L.IntBoundedFormula α n) :
     M.Forces w v σ (IntBoundedFormula.dummettFormula φ ψ) ↔
@@ -668,25 +679,32 @@ theorem forces_openVar {M : IntKripkeCarrier L W} [IsIntKripke M] {α : Type u'}
 
 private lemma abstractIdx_falsum {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α) :
     (IntBoundedFormula.falsum : L.IntBoundedFormula α n).abstractIdx hk x = .falsum := rfl
+
 private lemma abstractIdx_rel {α : Type u'} [DecidableEq α] {k n l : ℕ} (hk : k ≤ n) (x : α)
     (R : L.Relations l) (ts : Fin l → L.Term (α ⊕ Fin n)) :
     (IntBoundedFormula.rel R ts).abstractIdx hk x =
       .rel R fun i ↦ (ts i).relabel (IntBoundedFormula.abstractIdxVar hk x) := rfl
+
 private lemma abstractIdx_and {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α)
     (φ₁ φ₂ : L.IntBoundedFormula α n) :
     (φ₁.and φ₂).abstractIdx hk x = (φ₁.abstractIdx hk x).and (φ₂.abstractIdx hk x) := rfl
+
 private lemma abstractIdx_or {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α)
     (φ₁ φ₂ : L.IntBoundedFormula α n) :
     (φ₁.or φ₂).abstractIdx hk x = (φ₁.abstractIdx hk x).or (φ₂.abstractIdx hk x) := rfl
+
 private lemma abstractIdx_imp {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α)
     (φ₁ φ₂ : L.IntBoundedFormula α n) :
     (φ₁.imp φ₂).abstractIdx hk x = (φ₁.abstractIdx hk x).imp (φ₂.abstractIdx hk x) := rfl
+
 private lemma abstractIdx_all {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α)
     (φ : L.IntBoundedFormula α (n + 1)) :
     φ.all.abstractIdx hk x = (φ.abstractIdx (hk.trans (Nat.le_succ n)) x).all := rfl
+
 private lemma abstractIdx_ex {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x : α)
     (φ : L.IntBoundedFormula α (n + 1)) :
     φ.ex.abstractIdx hk x = (φ.abstractIdx (hk.trans (Nat.le_succ n)) x).ex := rfl
+
 private lemma abstractIdxVar_inl {α : Type u'} [DecidableEq α] {k n : ℕ} (hk : k ≤ n) (x a : α) :
     IntBoundedFormula.abstractIdxVar hk x (Sum.inl a) =
       if a = x then Sum.inr ⟨k, Nat.lt_succ_of_le hk⟩ else Sum.inl a := rfl

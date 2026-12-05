@@ -69,19 +69,23 @@ private noncomputable def lpCountEquiv {α β : Type*} [MeasurableSpace α] [Dis
     Lp ℝ 2 (count : Measure β) ≃ₗᵢ[ℝ] Lp ℝ 2 (count : Measure α) :=
   Lp.compMeasurePreservingₗᵢEquiv ℝ (measurePreserving_count_equiv e)
     (measurePreserving_count_equiv e.symm) (.of_forall fun y ↦ e.apply_symm_apply y)
+
 private lemma coeFn_lpCountEquiv {α β : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α]
     [MeasurableSpace β] [DiscreteMeasurableSpace β] (e : α ≃ β) (f : Lp ℝ 2 (count : Measure β))
     (x : α) : (lpCountEquiv e f : α → ℝ) x = (f : β → ℝ) (e x) :=
   ae_count_iff.mp (Lp.coeFn_compMeasurePreservingₗᵢEquiv ℝ (measurePreserving_count_equiv e)
     (measurePreserving_count_equiv e.symm) (.of_forall fun y ↦ e.apply_symm_apply y) f) x
+
 private lemma hasSum_inner_count {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α]
     (ξ η : Lp ℝ 2 (count : Measure α)) :
     HasSum (fun x : α ↦ (ξ : α → ℝ) x * (η : α → ℝ) x) ⟪ξ, η⟫_ℝ := by
   have h := hasSum_integral_measure (L2.integrable_inner (𝕜 := ℝ) ξ η)
   simp only [integral_dirac] at h; exact h.congr_fun fun x ↦ by simp [mul_comm]
+
 private lemma hasSum_norm_sq_count {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α]
     (ξ : Lp ℝ 2 (count : Measure α)) : HasSum (fun x : α ↦ ((ξ : α → ℝ) x) ^ 2) (‖ξ‖ ^ 2) := by
   simpa only [sq, real_inner_self_eq_norm_sq] using hasSum_inner_count ξ ξ
+
 private lemma opNorm_conj_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (e : E ≃ₗᵢ[ℝ] F) (T : E →L[ℝ] E) (U : F →L[ℝ] F) (hconj : ∀ x : E, U (e x) = e (T x)) :
@@ -90,6 +94,7 @@ private lemma opNorm_conj_linearIsometryEquiv {E F : Type*}
     (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg U) fun x ↦ ?_)
   · rw [← e.apply_symm_apply y, hconj, e.norm_map, e.norm_map]; exact T.le_opNorm _
   · rw [← e.norm_map (T x), ← hconj, ← e.norm_map x]; exact U.le_opNorm _
+
 private noncomputable def finsetLp {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α]
     (F : Finset α) (f : α → ℝ) : Lp ℝ 2 (count : Measure α) :=
   ∑ x ∈ F, f x • indicatorConstLp 2 (measurableSet_singleton x) (by simp) (1 : ℝ)

@@ -85,20 +85,24 @@ coordinates $z_0, \dots, z_{n-1}$. -/
 @[expose]
 def fourConcatHead {n : ℕ} (z : Fin (n + 2) → ZMod 2) : Fin n → ZMod 2 :=
   fun i ↦ z (Fin.castAdd 2 i)
+
 lemma fourConcatHead_def {n : ℕ} (z : Fin (n + 2) → ZMod 2) :
     fourConcatHead z = fun i ↦ z (Fin.castAdd 2 i) := rfl
+
 @[simp, grind =] lemma fourConcatHead_apply {n : ℕ} (z : Fin (n + 2) → ZMod 2) (i : Fin n) :
     fourConcatHead z i = z (Fin.castAdd 2 i) := rfl
 
 /-- Penultimate coordinate projection $\mathbb{F}_2^{n+2} \to \mathbb{F}_2$ extracting $z_n$. -/
 @[expose]
 def fourConcatBit1 {n : ℕ} (z : Fin (n + 2) → ZMod 2) : ZMod 2 := z (Fin.natAdd n 0)
+
 lemma fourConcatBit1_def {n : ℕ} (z : Fin (n + 2) → ZMod 2) :
     fourConcatBit1 z = z (Fin.natAdd n 0) := rfl
 
 /-- Final coordinate projection $\mathbb{F}_2^{n+2} \to \mathbb{F}_2$ extracting $z_{n+1}$. -/
 @[expose]
 def fourConcatBit2 {n : ℕ} (z : Fin (n + 2) → ZMod 2) : ZMod 2 := z (Fin.natAdd n 1)
+
 lemma fourConcatBit2_def {n : ℕ} (z : Fin (n + 2) → ZMod 2) :
     fourConcatBit2 z = z (Fin.natAdd n 1) := rfl
 
@@ -107,20 +111,26 @@ lemma fourConcatBit2_def {n : ℕ} (z : Fin (n + 2) → ZMod 2) :
 @[expose]
 def fourConcatVec {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) : Fin (n + 2) → ZMod 2 :=
   Fin.addCases x ![z₁, z₂]
+
 lemma fourConcatVec_def {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatVec x z₁ z₂ = Fin.addCases x ![z₁, z₂] := rfl
 
 @[simp, grind =] lemma fourConcatVec_castAdd {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2)
     (i : Fin n) : fourConcatVec x z₁ z₂ (Fin.castAdd 2 i) = x i := by simp [fourConcatVec_def]
+
 @[simp, grind =] lemma fourConcatVec_natAdd_zero {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatVec x z₁ z₂ (Fin.natAdd n 0) = z₁ := by simp [fourConcatVec_def]
+
 @[simp, grind =] lemma fourConcatVec_natAdd_one {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatVec x z₁ z₂ (Fin.natAdd n 1) = z₂ := by simp [fourConcatVec_def]
+
 @[simp, grind =] lemma fourConcatHead_fourConcatVec {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatHead (fourConcatVec x z₁ z₂) = x := by ext i; simp
+
 @[simp, grind =] lemma fourConcatBit1_fourConcatVec {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatBit1 (fourConcatVec x z₁ z₂) = z₁ := by
   rw [fourConcatBit1_def, fourConcatVec_natAdd_zero]
+
 @[simp, grind =] lemma fourConcatBit2_fourConcatVec {n : ℕ} (x : Fin n → ZMod 2) (z₁ z₂ : ZMod 2) :
     fourConcatBit2 (fourConcatVec x z₁ z₂) = z₂ := by
   rw [fourConcatBit2_def, fourConcatVec_natAdd_one]
@@ -134,14 +144,19 @@ recovers the vector. -/
 
 @[simp, grind =] lemma fourConcatHead_zero {n : ℕ} :
     fourConcatHead (0 : Fin (n + 2) → ZMod 2) = 0 := rfl
+
 lemma fourConcatHead_add {n : ℕ} (z w : Fin (n + 2) → ZMod 2) :
     fourConcatHead (z + w) = fourConcatHead z + fourConcatHead w := rfl
+
 @[simp, grind =] lemma fourConcatBit1_zero {n : ℕ} :
     fourConcatBit1 (0 : Fin (n + 2) → ZMod 2) = 0 := rfl
+
 lemma fourConcatBit1_add {n : ℕ} (z w : Fin (n + 2) → ZMod 2) :
     fourConcatBit1 (z + w) = fourConcatBit1 z + fourConcatBit1 w := rfl
+
 @[simp, grind =] lemma fourConcatBit2_zero {n : ℕ} :
     fourConcatBit2 (0 : Fin (n + 2) → ZMod 2) = 0 := rfl
+
 lemma fourConcatBit2_add {n : ℕ} (z w : Fin (n + 2) → ZMod 2) :
     fourConcatBit2 (z + w) = fourConcatBit2 z + fourConcatBit2 w := rfl
 
@@ -184,6 +199,7 @@ def fourConcatEquiv (n : ℕ) :
 
 @[simp, grind =] lemma fourConcatEquiv_apply {n : ℕ} (p : (Fin n → ZMod 2) × ZMod 2 × ZMod 2) :
     fourConcatEquiv n p = fourConcatVec p.1 p.2.1 p.2.2 := rfl
+
 @[simp, grind =] lemma fourConcatEquiv_symm_apply {n : ℕ} (z : Fin (n + 2) → ZMod 2) :
     (fourConcatEquiv n).symm z = (fourConcatHead z, fourConcatBit1 z, fourConcatBit2 z) := rfl
 
@@ -268,6 +284,7 @@ $f_1, f_2, f_3, f_4 : \mathbb{F}_2^n \to \mathbb{F}_2$. -/
 def fourConcat {n : ℕ} (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2)
     (z : Fin (n + 2) → ZMod 2) : ZMod 2 :=
   vecFourConcat f₁ f₂ f₃ f₄ z
+
 lemma fourConcat_def {n : ℕ} (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2)
     (z : Fin (n + 2) → ZMod 2) :
     fourConcat f₁ f₂ f₃ f₄ z = vecFourConcat f₁ f₂ f₃ f₄ z := rfl
@@ -280,12 +297,15 @@ lemma fourConcat_eq_vecFourConcat {n : ℕ} (f₁ f₂ f₃ f₄ : (Fin n → ZM
 @[simp, grind =] lemma vecFourConcat_fourConcatVec_zero_zero {n : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin n → ZMod 2) → W) (x : Fin n → ZMod 2) :
     vecFourConcat σ₁ σ₂ σ₃ σ₄ (fourConcatVec x 0 0) = σ₁ x := by simp [vecFourConcat_def]
+
 @[simp, grind =] lemma vecFourConcat_fourConcatVec_zero_one {n : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin n → ZMod 2) → W) (x : Fin n → ZMod 2) :
     vecFourConcat σ₁ σ₂ σ₃ σ₄ (fourConcatVec x 0 1) = σ₂ x := by simp [vecFourConcat_def]
+
 @[simp, grind =] lemma vecFourConcat_fourConcatVec_one_zero {n : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin n → ZMod 2) → W) (x : Fin n → ZMod 2) :
     vecFourConcat σ₁ σ₂ σ₃ σ₄ (fourConcatVec x 1 0) = σ₃ x := by simp [vecFourConcat_def]
+
 @[simp, grind =] lemma vecFourConcat_fourConcatVec_one_one {n : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin n → ZMod 2) → W) (x : Fin n → ZMod 2) :
     vecFourConcat σ₁ σ₂ σ₃ σ₄ (fourConcatVec x 1 1) = σ₄ x := by simp [vecFourConcat_def]
@@ -293,12 +313,15 @@ lemma fourConcat_eq_vecFourConcat {n : ℕ} (f₁ f₂ f₃ f₄ : (Fin n → ZM
 @[simp, grind =] lemma fourConcat_fourConcatVec_zero_zero {n : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) (x : Fin n → ZMod 2) :
     fourConcat f₁ f₂ f₃ f₄ (fourConcatVec x 0 0) = f₁ x := by simp [fourConcat_def]
+
 @[simp, grind =] lemma fourConcat_fourConcatVec_zero_one {n : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) (x : Fin n → ZMod 2) :
     fourConcat f₁ f₂ f₃ f₄ (fourConcatVec x 0 1) = f₂ x := by simp [fourConcat_def]
+
 @[simp, grind =] lemma fourConcat_fourConcatVec_one_zero {n : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) (x : Fin n → ZMod 2) :
     fourConcat f₁ f₂ f₃ f₄ (fourConcatVec x 1 0) = f₃ x := by simp [fourConcat_def]
+
 @[simp, grind =] lemma fourConcat_fourConcatVec_one_one {n : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) (x : Fin n → ZMod 2) :
     fourConcat f₁ f₂ f₃ f₄ (fourConcatVec x 1 1) = f₄ x := by simp [fourConcat_def]
@@ -509,6 +532,7 @@ theorem firstDeriv_fourConcat_zero_zero (a : Fin n → ZMod 2)
     firstDeriv (fourConcatVec a 0 0) (fourConcat f₁ f₂ f₃ f₄) =
       fourConcat (firstDeriv a f₁) (firstDeriv a f₂) (firstDeriv a f₃) (firstDeriv a f₄) :=
   firstDeriv_vecFourConcat_zero_zero a f₁ f₂ f₃ f₄
+
 /-- Horizontal second-order directional derivative of `BooleanFunction.fourConcat`. -/
 theorem secondDeriv_fourConcat_zero_zero (a b : Fin n → ZMod 2)
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) :
@@ -516,6 +540,7 @@ theorem secondDeriv_fourConcat_zero_zero (a b : Fin n → ZMod 2)
       fourConcat (secondDeriv a b f₁) (secondDeriv a b f₂)
         (secondDeriv a b f₃) (secondDeriv a b f₄) :=
   secondDeriv_vecFourConcat_zero_zero a b f₁ f₂ f₃ f₄
+
 /-- First-order directional derivative of `BooleanFunction.fourConcat` along $(a, 0, 1)$. -/
 theorem firstDeriv_fourConcat_zero_one (a : Fin n → ZMod 2)
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) :
@@ -523,6 +548,7 @@ theorem firstDeriv_fourConcat_zero_one (a : Fin n → ZMod 2)
       fourConcat (fun x ↦ f₂ (x + a) + f₁ x) (fun x ↦ f₁ (x + a) + f₂ x)
         (fun x ↦ f₄ (x + a) + f₃ x) (fun x ↦ f₃ (x + a) + f₄ x) :=
   firstDeriv_vecFourConcat_zero_one a f₁ f₂ f₃ f₄
+
 /-- First-order directional derivative of `BooleanFunction.fourConcat` along $(a, 1, 0)$. -/
 theorem firstDeriv_fourConcat_one_zero (a : Fin n → ZMod 2)
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) :
@@ -530,6 +556,7 @@ theorem firstDeriv_fourConcat_one_zero (a : Fin n → ZMod 2)
       fourConcat (fun x ↦ f₃ (x + a) + f₁ x) (fun x ↦ f₄ (x + a) + f₂ x)
         (fun x ↦ f₁ (x + a) + f₃ x) (fun x ↦ f₂ (x + a) + f₄ x) :=
   firstDeriv_vecFourConcat_one_zero a f₁ f₂ f₃ f₄
+
 /-- First-order directional derivative of `BooleanFunction.fourConcat` along $(a, 1, 1)$. -/
 theorem firstDeriv_fourConcat_one_one (a : Fin n → ZMod 2)
     (f₁ f₂ f₃ f₄ : (Fin n → ZMod 2) → ZMod 2) :
@@ -537,6 +564,7 @@ theorem firstDeriv_fourConcat_one_one (a : Fin n → ZMod 2)
       fourConcat (fun x ↦ f₄ (x + a) + f₁ x) (fun x ↦ f₃ (x + a) + f₂ x)
         (fun x ↦ f₂ (x + a) + f₃ x) (fun x ↦ f₁ (x + a) + f₄ x) :=
   firstDeriv_vecFourConcat_one_one a f₁ f₂ f₃ f₄
+
 /-- Mixed second-order directional derivative of `BooleanFunction.fourConcat` along $(v, 0, 0)$ and
 $(a, 0, 1)$. -/
 theorem secondDeriv_fourConcat_zero_zero_zero_one (v a : Fin n → ZMod 2)
@@ -547,6 +575,7 @@ theorem secondDeriv_fourConcat_zero_zero_zero_one (v a : Fin n → ZMod 2)
         (fun x ↦ firstDeriv v f₄ (x + a) + firstDeriv v f₃ x)
         (fun x ↦ firstDeriv v f₃ (x + a) + firstDeriv v f₄ x) :=
   secondDeriv_vecFourConcat_zero_zero_zero_one v a f₁ f₂ f₃ f₄
+
 /-- Mixed second-order directional derivative of `BooleanFunction.fourConcat` along $(v, 0, 0)$ and
 $(a, 1, 0)$. -/
 theorem secondDeriv_fourConcat_zero_zero_one_zero (v a : Fin n → ZMod 2)
@@ -557,6 +586,7 @@ theorem secondDeriv_fourConcat_zero_zero_one_zero (v a : Fin n → ZMod 2)
         (fun x ↦ firstDeriv v f₁ (x + a) + firstDeriv v f₃ x)
         (fun x ↦ firstDeriv v f₂ (x + a) + firstDeriv v f₄ x) :=
   secondDeriv_vecFourConcat_zero_zero_one_zero v a f₁ f₂ f₃ f₄
+
 /-- Mixed second-order directional derivative of `BooleanFunction.fourConcat` along $(v, 0, 0)$ and
 $(a, 1, 1)$. -/
 theorem secondDeriv_fourConcat_zero_zero_one_one (v a : Fin n → ZMod 2)
@@ -567,6 +597,7 @@ theorem secondDeriv_fourConcat_zero_zero_one_one (v a : Fin n → ZMod 2)
         (fun x ↦ firstDeriv v f₂ (x + a) + firstDeriv v f₃ x)
         (fun x ↦ firstDeriv v f₁ (x + a) + firstDeriv v f₄ x) :=
   secondDeriv_vecFourConcat_zero_zero_one_one v a f₁ f₂ f₃ f₄
+
 /-- Pointwise evaluation of $D_{(a, 0, 1)} D_{(b, 1, 0)}(f_1 \parallel f_2 \parallel f_3 \parallel
 f_4)$ at $(x, z_1, z_2) \in \mathbb{F}_2^n \times \mathbb{F}_2^2$. -/
 theorem secondDeriv_fourConcat_zero_one_one_zero_apply (a b : Fin n → ZMod 2)
@@ -576,6 +607,7 @@ theorem secondDeriv_fourConcat_zero_one_one_zero_apply (a b : Fin n → ZMod 2)
       f₁ (x + z₂ • a + z₁ • b) + f₂ (x + z₂ • a + z₁ • b + a) +
         f₃ (x + z₂ • a + z₁ • b + b) + f₄ (x + z₂ • a + z₁ • b + a + b) :=
   secondDeriv_vecFourConcat_zero_one_one_zero_apply a b f₁ f₂ f₃ f₄ x z₁ z₂
+
 /-- Evaluation of $D_{(a, 0, 1)} D_{(b, 1, 0)}(f_1 \parallel f_2 \parallel f_3 \parallel f_4)$ at
 $(x, 0, 0)$. -/
 theorem secondDeriv_fourConcat_zero_one_one_zero_zero_zero (a b : Fin n → ZMod 2)
@@ -605,6 +637,7 @@ $\mathbb{F}_2^{2m} \times \mathbb{F}_2 \times \mathbb{F}_2 \to \mathbb{F}_2^{2(m
 def evenFourConcatVec {m : ℕ} (x : Fin (2 * m) → ZMod 2) (z₁ z₂ : ZMod 2) :
     Fin (2 * (m + 1)) → ZMod 2 :=
   fun i ↦ fourConcatVec x z₁ z₂ (Fin.cast (by omega) i)
+
 lemma evenFourConcatVec_def {m : ℕ} (x : Fin (2 * m) → ZMod 2) (z₁ z₂ : ZMod 2) :
     evenFourConcatVec x z₁ z₂ = fun i ↦ fourConcatVec x z₁ z₂ (Fin.cast (by omega) i) := rfl
 
@@ -615,6 +648,7 @@ W$. -/
 def evenVecFourConcat {m : ℕ} {W : Type*} (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W)
     (z : Fin (2 * (m + 1)) → ZMod 2) : W :=
   vecFourConcat σ₁ σ₂ σ₃ σ₄ (fun i ↦ z (Fin.cast (by omega) i))
+
 lemma evenVecFourConcat_def {m : ℕ} {W : Type*} (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W)
     (z : Fin (2 * (m + 1)) → ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ z =
@@ -626,6 +660,7 @@ $f_1 \parallel f_2 \parallel f_3 \parallel f_4 : \mathbb{F}_2^{2(m+1)} \to \math
 def evenFourConcat {m : ℕ} (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2)
     (z : Fin (2 * (m + 1)) → ZMod 2) : ZMod 2 :=
   evenVecFourConcat f₁ f₂ f₃ f₄ z
+
 lemma evenFourConcat_def {m : ℕ} (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2)
     (z : Fin (2 * (m + 1)) → ZMod 2) :
     evenFourConcat f₁ f₂ f₃ f₄ z = evenVecFourConcat f₁ f₂ f₃ f₄ z := rfl
@@ -640,6 +675,7 @@ lemma evenVecFourConcat_evenFourConcatVec {m : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W) (x : Fin (2 * m) → ZMod 2) (z₁ z₂ : ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ (evenFourConcatVec x z₁ z₂) =
       vecFourConcat σ₁ σ₂ σ₃ σ₄ (fourConcatVec x z₁ z₂) := rfl
+
 lemma evenFourConcat_evenFourConcatVec {m : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2) (x : Fin (2 * m) → ZMod 2)
     (z₁ z₂ : ZMod 2) :
@@ -650,14 +686,17 @@ lemma evenFourConcat_evenFourConcatVec {m : ℕ}
     (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W) (x : Fin (2 * m) → ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ (evenFourConcatVec x 0 0) = σ₁ x :=
   vecFourConcat_fourConcatVec_zero_zero σ₁ σ₂ σ₃ σ₄ x
+
 @[simp, grind =] lemma evenVecFourConcat_evenFourConcatVec_zero_one {m : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W) (x : Fin (2 * m) → ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ (evenFourConcatVec x 0 1) = σ₂ x :=
   vecFourConcat_fourConcatVec_zero_one σ₁ σ₂ σ₃ σ₄ x
+
 @[simp, grind =] lemma evenVecFourConcat_evenFourConcatVec_one_zero {m : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W) (x : Fin (2 * m) → ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ (evenFourConcatVec x 1 0) = σ₃ x :=
   vecFourConcat_fourConcatVec_one_zero σ₁ σ₂ σ₃ σ₄ x
+
 @[simp, grind =] lemma evenVecFourConcat_evenFourConcatVec_one_one {m : ℕ} {W : Type*}
     (σ₁ σ₂ σ₃ σ₄ : (Fin (2 * m) → ZMod 2) → W) (x : Fin (2 * m) → ZMod 2) :
     evenVecFourConcat σ₁ σ₂ σ₃ σ₄ (evenFourConcatVec x 1 1) = σ₄ x :=
@@ -667,14 +706,17 @@ lemma evenFourConcat_evenFourConcatVec {m : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2) (x : Fin (2 * m) → ZMod 2) :
     evenFourConcat f₁ f₂ f₃ f₄ (evenFourConcatVec x 0 0) = f₁ x :=
   fourConcat_fourConcatVec_zero_zero f₁ f₂ f₃ f₄ x
+
 @[simp, grind =] lemma evenFourConcat_evenFourConcatVec_zero_one {m : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2) (x : Fin (2 * m) → ZMod 2) :
     evenFourConcat f₁ f₂ f₃ f₄ (evenFourConcatVec x 0 1) = f₂ x :=
   fourConcat_fourConcatVec_zero_one f₁ f₂ f₃ f₄ x
+
 @[simp, grind =] lemma evenFourConcat_evenFourConcatVec_one_zero {m : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2) (x : Fin (2 * m) → ZMod 2) :
     evenFourConcat f₁ f₂ f₃ f₄ (evenFourConcatVec x 1 0) = f₃ x :=
   fourConcat_fourConcatVec_one_zero f₁ f₂ f₃ f₄ x
+
 @[simp, grind =] lemma evenFourConcat_evenFourConcatVec_one_one {m : ℕ}
     (f₁ f₂ f₃ f₄ : (Fin (2 * m) → ZMod 2) → ZMod 2) (x : Fin (2 * m) → ZMod 2) :
     evenFourConcat f₁ f₂ f₃ f₄ (evenFourConcatVec x 1 1) = f₄ x :=
@@ -690,10 +732,12 @@ lemma evenFourConcat_evenFourConcatVec {m : ℕ}
 
 @[simp, grind =] lemma evenFourConcatVec_zero {m : ℕ} :
     evenFourConcatVec (0 : Fin (2 * m) → ZMod 2) 0 0 = 0 := by ext i; simp [evenFourConcatVec_def]
+
 lemma evenFourConcatVec_add {m : ℕ} (x x' : Fin (2 * m) → ZMod 2) (z₁ z₁' z₂ z₂' : ZMod 2) :
     evenFourConcatVec (x + x') (z₁ + z₁') (z₂ + z₂') =
       evenFourConcatVec x z₁ z₂ + evenFourConcatVec x' z₁' z₂' := by
   ext i; simp [evenFourConcatVec_def, fourConcatVec_add]
+
 @[simp, grind =] lemma add_evenFourConcatVec {m : ℕ} (x x' : Fin (2 * m) → ZMod 2)
     (z₁ z₁' z₂ z₂' : ZMod 2) :
     evenFourConcatVec x z₁ z₂ + evenFourConcatVec x' z₁' z₂' =

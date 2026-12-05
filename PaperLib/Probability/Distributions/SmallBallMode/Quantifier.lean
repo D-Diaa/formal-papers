@@ -57,18 +57,25 @@ structure SmallBallQuantifier where
 
 /-- Universal quantifier over positive null sequences of radii. -/
 abbrev qForallNs : SmallBallQuantifier := ⟨.forall_, .ns⟩
+
 /-- Existential quantifier over positive null sequences of radii. -/
 abbrev qExistsNs : SmallBallQuantifier := ⟨.exists_, .ns⟩
+
 /-- Universal quantifier over approximating sequences of `u`. -/
 abbrev qForallAs : SmallBallQuantifier := ⟨.forall_, .as⟩
+
 /-- Existential quantifier over approximating sequences of `u`. -/
 abbrev qExistsAs : SmallBallQuantifier := ⟨.exists_, .as⟩
+
 /-- Universal quantifier over comparison points `v ≠ u`. -/
 abbrev qForallCp : SmallBallQuantifier := ⟨.forall_, .cp⟩
+
 /-- Existential quantifier over comparison points `v ≠ u`. -/
 abbrev qExistsCp : SmallBallQuantifier := ⟨.exists_, .cp⟩
+
 /-- Universal quantifier over approximating sequences of `v`. -/
 abbrev qForallCs : SmallBallQuantifier := ⟨.forall_, .cs⟩
+
 /-- Existential quantifier over approximating sequences of `v`. -/
 abbrev qExistsCs : SmallBallQuantifier := ⟨.exists_, .cs⟩
 
@@ -221,64 +228,77 @@ variable (μ : Measure X) (u : X) (r? : Option (ℕ → ℝ)) (uSeq? : Option (�
 /-- Evaluating `[]` without a bound null sequence yields `False`. -/
 @[simp] theorem evalQuantifiers_nil_none :
     evalQuantifiers μ u none uSeq? v? vSeq? [] ↔ False := by rw [evalQuantifiers]
+
 /-- Evaluating `[]` with no comparison point uses `supBallMassRatio`. -/
 @[simp] theorem evalQuantifiers_nil_some_none_none (r : ℕ → ℝ) :
     evalQuantifiers μ u (some r) uSeq? none none [] ↔
       1 ≤ Filter.liminf (fun n ↦ supBallMassRatio μ (uSeq?.getD (fun _ ↦ u) n) (r n)) atTop := by
   rw [evalQuantifiers]
+
 /-- Evaluating `[]` with a comparison point `v` and no comparison sequence uses `ballMassRatio`. -/
 @[simp] theorem evalQuantifiers_nil_some_some_none (r : ℕ → ℝ) (v : X) :
     evalQuantifiers μ u (some r) uSeq? (some v) none [] ↔
       1 ≤ Filter.liminf (fun n ↦ ballMassRatio μ (uSeq?.getD (fun _ ↦ u) n) v (r n)) atTop := by
   rw [evalQuantifiers]
+
 /-- Evaluating `[]` with a comparison sequence `vSeq` uses `ballMassRatio` against `vSeq`. -/
 @[simp] theorem evalQuantifiers_nil_some_some (r : ℕ → ℝ) (vSeq : ℕ → X) :
     evalQuantifiers μ u (some r) uSeq? v? (some vSeq) [] ↔
       1 ≤ Filter.liminf (fun n ↦ ballMassRatio μ (uSeq?.getD (fun _ ↦ u) n) (vSeq n) (r n))
         atTop := by rw [evalQuantifiers]
+
 /-- Evaluation step for `∀ ns`. -/
 @[simp] theorem evalQuantifiers_cons_forall_ns :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.forall_, .ns⟩ :: rest) ↔
       ∀ r : ℕ → ℝ, IsNullSeq r → evalQuantifiers μ u (some r) uSeq? v? vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∃ ns`. -/
 @[simp] theorem evalQuantifiers_cons_exists_ns :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.exists_, .ns⟩ :: rest) ↔
       ∃ r : ℕ → ℝ, IsNullSeq r ∧ evalQuantifiers μ u (some r) uSeq? v? vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∀ as`. -/
 @[simp] theorem evalQuantifiers_cons_forall_as :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.forall_, .as⟩ :: rest) ↔
       ∀ uSeq : ℕ → X, IsApproxSeq u uSeq → evalQuantifiers μ u r? (some uSeq) v? vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∃ as`. -/
 @[simp] theorem evalQuantifiers_cons_exists_as :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.exists_, .as⟩ :: rest) ↔
       ∃ uSeq : ℕ → X, IsApproxSeq u uSeq ∧ evalQuantifiers μ u r? (some uSeq) v? vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∀ cp`. -/
 @[simp] theorem evalQuantifiers_cons_forall_cp :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.forall_, .cp⟩ :: rest) ↔
       ∀ v : X, v ≠ u → evalQuantifiers μ u r? uSeq? (some v) vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∃ cp`. -/
 @[simp] theorem evalQuantifiers_cons_exists_cp :
     evalQuantifiers μ u r? uSeq? v? vSeq? (⟨.exists_, .cp⟩ :: rest) ↔
       ∃ v : X, v ≠ u ∧ evalQuantifiers μ u r? uSeq? (some v) vSeq? rest := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∀ cs` when no comparison point is bound. -/
 @[simp] theorem evalQuantifiers_cons_forall_cs_none :
     evalQuantifiers μ u r? uSeq? none vSeq? (⟨.forall_, .cs⟩ :: rest) ↔ False := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∀ cs` when a comparison point `v` is bound. -/
 @[simp] theorem evalQuantifiers_cons_forall_cs_some (v : X) :
     evalQuantifiers μ u r? uSeq? (some v) vSeq? (⟨.forall_, .cs⟩ :: rest) ↔
       ∀ vSeq : ℕ → X, IsApproxSeq v vSeq →
         evalQuantifiers μ u r? uSeq? (some v) (some vSeq) rest := by rw [evalQuantifiers]
+
 /-- Evaluation step for `∃ cs` when no comparison point is bound. -/
 @[simp] theorem evalQuantifiers_cons_exists_cs_none :
     evalQuantifiers μ u r? uSeq? none vSeq? (⟨.exists_, .cs⟩ :: rest) ↔ False := by
   rw [evalQuantifiers]
+
 /-- Evaluation step for `∃ cs` when a comparison point `v` is bound. -/
 @[simp] theorem evalQuantifiers_cons_exists_cs_some (v : X) :
     evalQuantifiers μ u r? uSeq? (some v) vSeq? (⟨.exists_, .cs⟩ :: rest) ↔
@@ -486,32 +506,41 @@ def MeaningfulSmallBallMode.toQuantifiers : MeaningfulSmallBallMode → List Sma
 /-- Quantifier list for strong modes (`s`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_s :
     MeaningfulSmallBallMode.s.toQuantifiers = [qForallNs] := by rw [toQuantifiers]
+
 /-- Quantifier list for generalized strong modes (`gs`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_gs :
     MeaningfulSmallBallMode.gs.toQuantifiers = [qForallNs, qExistsAs] := by rw [toQuantifiers]
+
 /-- Quantifier list for partial strong modes (`ps`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_ps :
     MeaningfulSmallBallMode.ps.toQuantifiers = [qExistsNs] := by rw [toQuantifiers]
+
 /-- Quantifier list for partial generalized strong modes (`pgs`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_pgs :
     MeaningfulSmallBallMode.pgs.toQuantifiers = [qExistsNs, qExistsAs] := by rw [toQuantifiers]
+
 /-- Quantifier list for exotic modes (`e`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_e :
     MeaningfulSmallBallMode.e.toQuantifiers = [qForallCp, qForallCs, qExistsAs, qForallNs] := by
   rw [toQuantifiers]
+
 /-- Quantifier list for weak modes (`w`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_w :
     MeaningfulSmallBallMode.w.toQuantifiers = [qForallNs, qForallCp] := by rw [toQuantifiers]
+
 /-- Quantifier list for partial weak modes (`pw`). -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_pw :
     MeaningfulSmallBallMode.pw.toQuantifiers = [qExistsNs, qForallCp] := by rw [toQuantifiers]
+
 /-- Quantifier list for `wp` modes. -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_wp :
     MeaningfulSmallBallMode.wp.toQuantifiers = [qForallCp, qExistsNs] := by rw [toQuantifiers]
+
 /-- Quantifier list for `gwap` modes. -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_gwap :
     MeaningfulSmallBallMode.gwap.toQuantifiers =
       [qExistsAs, qForallCp, qForallCs, qExistsNs] := by rw [toQuantifiers]
+
 /-- Quantifier list for `wgap` modes. -/
 @[simp] theorem MeaningfulSmallBallMode.toQuantifiers_wgap :
     MeaningfulSmallBallMode.wgap.toQuantifiers =
@@ -545,42 +574,50 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] (μ : Measure X) (u : X
 theorem isStructuredMode_s_iff :
     IsStructuredMode MeaningfulSmallBallMode.s.toQuantifiers μ u ↔ IsStrongMode μ u := by
   simp [isStructuredMode_def, isStrongMode_def]
+
 /-- Exact characterization of the canonical `gs` structured mode as `IsGenStrongMode`. -/
 theorem isStructuredMode_gs_iff :
     IsStructuredMode MeaningfulSmallBallMode.gs.toQuantifiers μ u ↔ IsGenStrongMode μ u := by
   simp [isStructuredMode_def, isGenStrongMode_def]
+
 /-- Exact quantifier characterization of the canonical `ps` structured mode. -/
 theorem isStructuredMode_ps_iff :
     IsStructuredMode MeaningfulSmallBallMode.ps.toQuantifiers μ u ↔
       ∃ r : ℕ → ℝ, IsNullSeq r ∧
         1 ≤ Filter.liminf (fun n ↦ supBallMassRatio μ u (r n)) atTop := by
   simp [isStructuredMode_def]
+
 /-- Exact quantifier characterization of the canonical `pgs` structured mode. -/
 theorem isStructuredMode_pgs_iff :
     IsStructuredMode MeaningfulSmallBallMode.pgs.toQuantifiers μ u ↔
       ∃ r : ℕ → ℝ, IsNullSeq r ∧ ∃ uSeq : ℕ → X, IsApproxSeq u uSeq ∧
         1 ≤ Filter.liminf (fun n ↦ supBallMassRatio μ (uSeq n) (r n)) atTop := by
   simp [isStructuredMode_def]
+
 /-- Exact characterization of the canonical `e` structured mode as `IsExoticMode`. -/
 theorem isStructuredMode_e_iff :
     IsStructuredMode MeaningfulSmallBallMode.e.toQuantifiers μ u ↔ IsExoticMode μ u := by
   simp [isStructuredMode_def, isExoticMode_def]
+
 /-- Exact characterization of the canonical `w` structured mode as `IsWeakMode`. -/
 theorem isStructuredMode_w_iff :
     IsStructuredMode MeaningfulSmallBallMode.w.toQuantifiers μ u ↔ IsWeakMode μ u := by
   simp [isStructuredMode_def, isWeakMode_def]
+
 /-- Exact quantifier characterization of the canonical `pw` structured mode. -/
 theorem isStructuredMode_pw_iff :
     IsStructuredMode MeaningfulSmallBallMode.pw.toQuantifiers μ u ↔
       ∃ r : ℕ → ℝ, IsNullSeq r ∧ ∀ v : X, v ≠ u →
         1 ≤ Filter.liminf (fun n ↦ ballMassRatio μ u v (r n)) atTop := by
   simp [isStructuredMode_def]
+
 /-- Exact quantifier characterization of the canonical `wp` structured mode. -/
 theorem isStructuredMode_wp_iff :
     IsStructuredMode MeaningfulSmallBallMode.wp.toQuantifiers μ u ↔
       ∀ v : X, v ≠ u → ∃ r : ℕ → ℝ, IsNullSeq r ∧
         1 ≤ Filter.liminf (fun n ↦ ballMassRatio μ u v (r n)) atTop := by
   simp [isStructuredMode_def]
+
 /-- Exact quantifier characterization of the canonical `gwap` structured mode. -/
 theorem isStructuredMode_gwap_iff :
     IsStructuredMode MeaningfulSmallBallMode.gwap.toQuantifiers μ u ↔
@@ -589,6 +626,7 @@ theorem isStructuredMode_gwap_iff :
           ∃ r : ℕ → ℝ, IsNullSeq r ∧
             1 ≤ Filter.liminf (fun n ↦ ballMassRatio μ (uSeq n) (vSeq n) (r n)) atTop := by
   simp [isStructuredMode_def]
+
 /-- Exact quantifier characterization of the canonical `wgap` structured mode. -/
 theorem isStructuredMode_wgap_iff :
     IsStructuredMode MeaningfulSmallBallMode.wgap.toQuantifiers μ u ↔
@@ -605,11 +643,13 @@ theorem strongModeMap_eq_toModeMap_s.{u} :
     strongModeMap.{u} = MeaningfulSmallBallMode.s.toModeMap.{u} := by
   funext X _ _ _ _ μ _; ext u
   rw [mem_strongModeMap_iff, MeaningfulSmallBallMode.mem_toModeMap_iff, isStructuredMode_s_iff]
+
 /-- The classical generalized strong mode map coincides with the `gs` canonical mode map. -/
 theorem genStrongModeMap_eq_toModeMap_gs.{u} :
     genStrongModeMap.{u} = MeaningfulSmallBallMode.gs.toModeMap.{u} := by
   funext X _ _ _ _ μ _; ext u
   rw [mem_genStrongModeMap_iff, MeaningfulSmallBallMode.mem_toModeMap_iff, isStructuredMode_gs_iff]
+
 /-- The classical weak mode map coincides with the `w` canonical mode map. -/
 theorem weakModeMap_eq_toModeMap_w.{u} :
     weakModeMap.{u} = MeaningfulSmallBallMode.w.toModeMap.{u} := by

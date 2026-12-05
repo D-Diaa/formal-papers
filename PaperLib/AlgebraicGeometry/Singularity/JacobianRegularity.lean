@@ -59,15 +59,18 @@ in a local ring `A`, defined as the image of `I ⊓ 𝔪_A` under `IsLocalRing.t
 @[expose] noncomputable def idealCotangentSubmodule (I : Ideal A) :
     Submodule (ResidueField A) (CotangentSpace A) :=
   (Submodule.comap (maximalIdeal A).subtype I).map (toCotangentSpace A)
+
 /-- Definitional expansion of `IsLocalRing.idealCotangentSubmodule`. -/
 theorem idealCotangentSubmodule_def (I : Ideal A) :
     idealCotangentSubmodule I =
       (Submodule.comap (maximalIdeal A).subtype I).map (toCotangentSpace A) := rfl
+
 /-- Membership characterization for `IsLocalRing.idealCotangentSubmodule`: `v` lies in the
 submodule iff it is the cotangent class of some `x ∈ maximalIdeal A` with `x.1 ∈ I`. -/
 @[grind =] theorem mem_idealCotangentSubmodule_iff {I : Ideal A} {v : CotangentSpace A} :
     v ∈ idealCotangentSubmodule I ↔
       ∃ x : maximalIdeal A, x.1 ∈ I ∧ (maximalIdeal A).toCotangent x = v := Iff.rfl
+
 /-- `idealCotangentSubmodule I = ⊥` holds iff `I ⊓ maximalIdeal A ≤ maximalIdeal A ^ 2`. -/
 theorem idealCotangentSubmodule_eq_bot_iff {I : Ideal A} :
     idealCotangentSubmodule I = ⊥ ↔ I ⊓ maximalIdeal A ≤ maximalIdeal A ^ 2 := by
@@ -79,12 +82,14 @@ theorem idealCotangentSubmodule_eq_bot_iff {I : Ideal A} :
   · obtain ⟨⟨x, hxm⟩, hxI, rfl⟩ := hv
     rw [Submodule.mem_bot, toCotangentSpace_apply, Ideal.toCotangent_eq_zero]
     exact h ⟨hxI, hxm⟩
+
 /-- If `I ≤ maximalIdeal A`, then `A ⧸ I` is a local ring. -/
 theorem isLocalRing_quotient_of_le_maximalIdeal {I : Ideal A} (hI : I ≤ maximalIdeal A) :
     IsLocalRing (A ⧸ I) := by
   have hne : I ≠ ⊤ := ne_top_of_le_ne_top (maximalIdeal.isMaximal A).ne_top hI
   have : Nontrivial (A ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hne
   exact IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
+
 /-- Canonical ring isomorphism `ResidueField A ≃+* ResidueField (A ⧸ I)` when `A ⧸ I` is local. -/
 noncomputable def residueFieldQuotientRingEquiv (I : Ideal A) [IsLocalRing (A ⧸ I)] :
     ResidueField A ≃+* ResidueField (A ⧸ I) :=
@@ -94,6 +99,7 @@ noncomputable def residueFieldQuotientRingEquiv (I : Ideal A) [IsLocalRing (A �
     obtain ⟨q, rfl⟩ := residue_surjective y
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective q
     exact ⟨residue A a, ResidueField.map_residue (Ideal.Quotient.mk I) a⟩⟩
+
 /-- Action of `IsLocalRing.residueFieldQuotientRingEquiv I` on residue classes `residue A a`. -/
 @[simp, grind =]
 theorem residueFieldQuotientRingEquiv_residue (I : Ideal A) [IsLocalRing (A ⧸ I)] (a : A) :
@@ -101,6 +107,7 @@ theorem residueFieldQuotientRingEquiv_residue (I : Ideal A) [IsLocalRing (A ⧸ 
   have : IsLocalHom (Ideal.Quotient.mk I) :=
     IsLocalHom.of_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
   ResidueField.map_residue (Ideal.Quotient.mk I) a
+
 /-- Cotangent dimension additivity for local quotients: over a Noetherian local ring `A` and ideal
 `I ≤ maximalIdeal A`, `finrank κ(A ⧸ I) (CotangentSpace (A ⧸ I)) +
 finrank κ(A) (idealCotangentSubmodule I) = finrank κ(A) (CotangentSpace A)`. -/
@@ -171,6 +178,7 @@ theorem isLocalization_quotient_map_atPrime [(p.map (Ideal.Quotient.mk J)).IsPri
     simp [Algebra.algebraMapSubmonoid, Ideal.Quotient.algebraMap_eq, hp]
   rw [hsub]
   infer_instance
+
 /-- Canonical `(R ⧸ J)`-algebra isomorphism
 `Localization.AtPrime (p.map (Ideal.Quotient.mk J)) ≃ₐ[R ⧸ J] (R_p ⧸ J R_p)` for `J ≤ p`. -/
 noncomputable def localizationQuotientAlgEquiv [(p.map (Ideal.Quotient.mk J)).IsPrime]
@@ -179,6 +187,7 @@ noncomputable def localizationQuotientAlgEquiv [(p.map (Ideal.Quotient.mk J)).Is
       (Localization.AtPrime p ⧸ J.map (algebraMap R (Localization.AtPrime p))) :=
   have := isLocalization_quotient_map_atPrime J p hJp
   IsLocalization.algEquiv (p.map (Ideal.Quotient.mk J)).primeCompl _ _
+
 /-- Equivalence of `IsRegularLocalRing` between `(R ⧸ J)_{p ⧸ J}` and `R_p ⧸ J R_p` when `J ≤ p`. -/
 theorem isRegularLocalRing_localization_quotient_iff [(p.map (Ideal.Quotient.mk J)).IsPrime]
     (hJp : J ≤ p) :
@@ -195,19 +204,23 @@ variable {R : Type u} [CommRing R] (J p : Ideal R) [p.IsPrime]
 `p ≥ J`. -/
 @[expose] def quotientSpecPoint (hJp : J ≤ p) : Spec (.of (R ⧸ J)) :=
   ⟨p.map (Ideal.Quotient.mk J), Ideal.isPrime_map_quotientMk_of_isPrime hJp⟩
+
 /-- Definitional expansion of `AlgebraicGeometry.quotientSpecPoint`. -/
 theorem quotientSpecPoint_def (hJp : J ≤ p) :
     quotientSpecPoint J p hJp =
       ⟨p.map (Ideal.Quotient.mk J), Ideal.isPrime_map_quotientMk_of_isPrime hJp⟩ := rfl
+
 /-- The underlying prime ideal of `AlgebraicGeometry.quotientSpecPoint J p hJp` is
 `p.map (Ideal.Quotient.mk J)`. -/
 @[simp, grind =] theorem quotientSpecPoint_asIdeal (hJp : J ≤ p) :
     (quotientSpecPoint J p hJp).asIdeal = p.map (Ideal.Quotient.mk J) := rfl
+
 /-- Applying the closed immersion `Spec (.of (R ⧸ J)) ⟶ Spec (.of R)` to `quotientSpecPoint J p hJp`
 recovers `⟨p, ‹_›⟩`. -/
 @[simp] theorem specMap_quotientMk_quotientSpecPoint (hJp : J ≤ p) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) (quotientSpecPoint J p hJp) =
       (⟨p, ‹_›⟩ : Spec (.of R)) := PrimeSpectrum.ext (Ideal.comap_map_mk hJp)
+
 /-- Closed-subscheme stalk ring equivalence
 `𝒪_{Spec(R ⧸ J), p̄} ≃+* Localization.AtPrime p ⧸ J.map (algebraMap R (Localization.AtPrime p))`. -/
 noncomputable def quotientSpecStalkRingEquiv (hJp : J ≤ p) :
@@ -216,6 +229,7 @@ noncomputable def quotientSpecStalkRingEquiv (hJp : J ≤ p) :
   have : (p.map (Ideal.Quotient.mk J)).IsPrime := Ideal.isPrime_map_quotientMk_of_isPrime hJp
   (Spec.stalkIso (.of (R ⧸ J)) (quotientSpecPoint J p hJp)).commRingCatIsoToRingEquiv.trans
     (Ideal.localizationQuotientAlgEquiv J p hJp).toRingEquiv
+
 /-- `quotientSpecPoint J p hJp` lies in `(Spec (.of (R ⧸ J))).regularLocus` if and only if
 `Localization.AtPrime p ⧸ J.map (algebraMap R (Localization.AtPrime p))` is a regular local ring. -/
 theorem mem_regularLocus_quotientSpecPoint_iff (hJp : J ≤ p) :
@@ -236,6 +250,7 @@ variable {K σ ι : Type*} [CommRing K] (p : Ideal (MvPolynomial σ K)) [p.IsPri
 private lemma ker_algebraMap_residueField_localization :
     RingHom.ker (algebraMap (Localization.AtPrime p) p.ResidueField) =
       maximalIdeal (Localization.AtPrime p) := by rw [ResidueField.algebraMap_eq, ker_residue]
+
 private lemma algebraMap_residueField_localization_surjective :
     Function.Surjective (algebraMap (Localization.AtPrime p) p.ResidueField) := by
   rw [ResidueField.algebraMap_eq]; exact residue_surjective
@@ -254,6 +269,7 @@ noncomputable def localizedKaehlerCoordEquiv :
     (AlgebraTensorModule.cancelBaseChange (MvPolynomial σ K) (Localization.AtPrime p)
       p.ResidueField p.ResidueField Ω[MvPolynomial σ K⁄K])).trans
     (kaehlerBaseChangeEquiv p.ResidueField)
+
 /-- Definitional expansion of `MvPolynomial.localizedKaehlerCoordEquiv`. -/
 theorem localizedKaehlerCoordEquiv_def :
     localizedKaehlerCoordEquiv p =
@@ -266,6 +282,7 @@ theorem localizedKaehlerCoordEquiv_def :
           p.ResidueField p.ResidueField Ω[MvPolynomial σ K⁄K])).trans
         (kaehlerBaseChangeEquiv p.ResidueField) := by
   rfl
+
 /-- Action of `MvPolynomial.localizedKaehlerCoordEquiv p` on `1 ⊗ₜ D (algebraMap g)`: the `j`-th
 coordinate is the image of `pderiv j g` in `p.ResidueField`. -/
 @[simp, grind =]
@@ -280,6 +297,7 @@ theorem localizedKaehlerCoordEquiv_one_tmul_D_algebraMap (g : MvPolynomial σ K)
     LinearEquiv.baseChange_tmul,
     KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
     AlgebraTensorModule.cancelBaseChange_tmul, one_smul, kaehlerBaseChangeEquiv_tmul_D, one_mul]
+
 /-- The localized Kähler-to-cotangent coordinate map
 `Θ_p : CotangentSpace (Localization.AtPrime p) →ₗ[p.ResidueField] (σ → p.ResidueField)`. -/
 noncomputable def localizedCotangentToCoord :
@@ -288,6 +306,7 @@ noncomputable def localizedCotangentToCoord :
     ((KaehlerDifferential.kerCotangentToTensor K (Localization.AtPrime p) p.ResidueField ∘ₗ
       (Ideal.Cotangent.equivOfEq _ _ (ker_algebraMap_residueField_localization p).symm).toLinearMap)
         |>.extendScalarsOfSurjective (algebraMap_residueField_localization_surjective p))
+
 /-- Definitional expansion of `MvPolynomial.localizedCotangentToCoord`. -/
 theorem localizedCotangentToCoord_def :
     localizedCotangentToCoord p =
@@ -300,6 +319,7 @@ theorem localizedCotangentToCoord_def :
             |>.extendScalarsOfSurjective
               (by rw [ResidueField.algebraMap_eq]; exact residue_surjective)) := by
   rfl
+
 /-- Coordinate action of `MvPolynomial.localizedCotangentToCoord` on the cotangent class of
 `algebraMap _ (Localization.AtPrime p) g` for `g ∈ p`. -/
 @[simp, grind =]
@@ -319,6 +339,7 @@ theorem localizedCotangentToCoord_toCotangent (g : MvPolynomial σ K) (hg : g �
               exact (IsLocalization.AtPrime.to_map_mem_maximal_iff _ p g).mpr hg⟩)) := rfl
   rw [hstep, KaehlerDifferential.kerCotangentToTensor_toCotangent]
   exact localizedKaehlerCoordEquiv_one_tmul_D_algebraMap p g j
+
 /-- For any polynomial family `f : ι → MvPolynomial σ K` with `Ideal.span (Set.range f) ≤ p` and
 ideal `J` locally generated by `f` at `p`, `localizedCotangentToCoord p` maps
 `idealCotangentSubmodule (J.map algebraMap)` onto `jacobianCotangentSubmodule p.ResidueField f`. -/
@@ -398,6 +419,7 @@ private lemma height_add_ringKrullDim_quotient_of_isRegularLocalRing {A : Type*}
       (Ideal.Quotient.factor_surjective hQ.1.2)
   rw [← hcm.height_add_ringKrullDim_quotient Q, hhtQ]
   gcongr
+
 private lemma height_map_localization_atPrime_ne_top {R : Type*} [CommRing R] [IsNoetherianRing R]
     {p J : Ideal R} [p.IsPrime] (hJp : J ≤ p) :
     (J.map (algebraMap R (Localization.AtPrime p))).height ≠ ⊤ := by
@@ -416,6 +438,7 @@ theorem localizedCotangentToCoord_injective [Fintype σ] (p : Ideal (MvPolynomia
     (algebraMap_residueField_localization_surjective p)
   exact (localizedKaehlerCoordEquiv p).injective.comp
     (hinj.comp (Ideal.Cotangent.equivOfEq _ _ _).injective)
+
 /-- Over a perfect field `K`, if `f : m → MvPolynomial σ K` locally generates `J` at `p`, then
 `finrank p.ResidueField (idealCotangentSubmodule (J R_p))` equals
 `(jacobianMatrixOver p.ResidueField f).rank`. -/
@@ -436,6 +459,7 @@ theorem finrank_idealCotangentSubmodule_eq_rank_jacobianMatrixOver [Fintype σ] 
       (LinearEquiv.ofEq _ _ (by rw [LinearMap.range_comp, Submodule.range_subtype]))
   rw [e.finrank_eq, map_localizedCotangentToCoord_eq_jacobianCotangentSubmodule p f hfp hgen,
     jacobianCotangentSubmodule_eq_range_transpose_mulVecLin, ← Matrix.rank, Matrix.rank_transpose]
+
 private lemma quotient_localization_dim_data [Fintype σ] [Finite m]
     (p : Ideal (MvPolynomial σ K)) [p.IsPrime] (f : m → MvPolynomial σ K)
     {J : Ideal (MvPolynomial σ K)} (hfp : Ideal.span (Set.range f) ≤ p) (hJp : J ≤ p)
@@ -487,6 +511,7 @@ private lemma quotient_localization_dim_data [Fintype σ] [Finite m]
   rw [hdB] at hB_le
   norm_cast at hA_reg hcat hB_le
   exact ⟨dB, hJ_n, hdB, hhJ_n.symm, hB_le, by rw [hcot_add, hA_reg, ← hcat]⟩
+
 /-- Universal Jacobian rank bound over a perfect field `K`: for any `f : m → MvPolynomial σ K`
 locally generating `J ≤ p` at `p`,
 `((jacobianMatrixOver p.ResidueField f).rank : ℕ∞) ≤ (J.map algebraMap).height`. -/
@@ -499,6 +524,7 @@ theorem rank_jacobianMatrixOver_le_height [Fintype σ] [Finite m]
       (J.map (algebraMap (MvPolynomial σ K) (Localization.AtPrime p))).height := by
   obtain ⟨dB, hJ_n, -, hhJ, hle, hsum⟩ := quotient_localization_dim_data p f hfp hJp hgen
   rw [hhJ]; norm_cast; omega
+
 /-- Kunz's local Jacobian regularity equivalence over `[PerfectField K]`: `R_p ⧸ J R_p` is a
 regular local ring if and only if
 `((jacobianMatrixOver p.ResidueField f).rank : ℕ∞) = (J R_p).height`. -/
@@ -519,6 +545,7 @@ theorem isRegularLocalRing_quotient_localization_iff_rank_eq [Fintype σ] [Finit
   obtain ⟨dB, hJ_n, hdB, hhJ, hle, hsum⟩ := quotient_localization_dim_data p f hfp hJp hgen
   rw [IsRegularLocalRing.iff_finrank_cotangentSpace, hdB, hhJ]
   norm_cast; omega
+
 /-- **Kunz's Jacobian Regularity Criterion** (`List.TFAE`): over a perfect field `K` on a finite
 variable set `σ`, for any prime `p` of `R = MvPolynomial σ K` and family `f : m → R` locally
 generating `J ≤ p` at `p`, the following four conditions are equivalent:
@@ -542,6 +569,7 @@ theorem kunz_jacobian_regularity_tfae [Fintype σ] [Finite m]
   tfae_have 3 ↔ 2 := mem_regularLocus_quotientSpecPoint_iff J p hJp
   tfae_have 2 ↔ 4 := isRegularLocalRing_quotient_localization_iff_rank_eq p f hfp hJp hgen
   tfae_finish
+
 /-- Explicit Jacobian description of `(affineZeroScheme f).regularLocus` over `[PerfectField K]`. -/
 theorem regularLocus_affineZeroScheme_eq [Fintype σ] [Finite m] (f : m → MvPolynomial σ K) :
     (affineZeroScheme f).regularLocus =
@@ -577,6 +605,7 @@ section TranscendenceDegreeAndSyzygyBounds
   Ideal.span (Set.range f) ≤ P ∧
     (Ideal.span (Set.range f)).map (algebraMap (MvPolynomial σ K) (Localization.AtPrime P)) =
       maximalIdeal (Localization.AtPrime P)
+
 /-- Definitional characterization of `MvPolynomial.IsLocallyGeneratedAtPrime`. -/
 @[grind =]
 theorem isLocallyGeneratedAtPrime_iff {K σ ι : Type*} [CommRing K] (f : ι → MvPolynomial σ K)
@@ -585,6 +614,7 @@ theorem isLocallyGeneratedAtPrime_iff {K σ ι : Type*} [CommRing K] (f : ι →
       Ideal.span (Set.range f) ≤ P ∧
         (Ideal.span (Set.range f)).map (algebraMap (MvPolynomial σ K) (Localization.AtPrime P)) =
           maximalIdeal (Localization.AtPrime P) := Iff.rfl
+
 /-- The pair `(f, P)` satisfies *Eisenbud's Jacobian transcendence-degree identity* if `f` locally
 generates `P` at `P` and `Algebra.trdeg K P.ResidueField = card σ - rank(J_{κ(P)}(f))`. -/
 @[expose] def HasJacobianTrdegIdentity {K σ ι : Type*} [CommRing K] [Fintype σ]
@@ -592,6 +622,7 @@ generates `P` at `P` and `Algebra.trdeg K P.ResidueField = card σ - rank(J_{κ(
   IsLocallyGeneratedAtPrime f P ∧
     Algebra.trdeg K P.ResidueField =
       ((Fintype.card σ - (jacobianMatrixOver P.ResidueField f).rank : ℕ) : Cardinal)
+
 /-- Definitional characterization of `MvPolynomial.HasJacobianTrdegIdentity`. -/
 @[grind =]
 theorem hasJacobianTrdegIdentity_iff {K σ ι : Type*} [CommRing K] [Fintype σ]
@@ -600,6 +631,7 @@ theorem hasJacobianTrdegIdentity_iff {K σ ι : Type*} [CommRing K] [Fintype σ]
       IsLocallyGeneratedAtPrime f P ∧
         Algebra.trdeg K P.ResidueField =
           ((Fintype.card σ - (jacobianMatrixOver P.ResidueField f).rank : ℕ) : Cardinal) := Iff.rfl
+
 /-- **Eisenbud's Jacobian Transcendence-Degree Identity**: over a perfect field `K` and finite `σ`,
 if `f : m → MvPolynomial σ K` locally generates `p` at `p`, then
 `Algebra.trdeg K p.ResidueField = Fintype.card σ - (jacobianMatrixOver p.ResidueField f).rank`. -/
@@ -641,11 +673,13 @@ theorem trdeg_residueField_eq_sub_rank {K σ m : Type*} [Field K] [PerfectField 
       Fintype.card σ - (jacobianMatrixOver p.ResidueField f).rank := by
     norm_cast at hsum; omega
   rw [← hnat, Cardinal.cast_toNat_of_lt_aleph0 hfin]
+
 /-- Over `[PerfectField K]`, any `f` locally generating `p` satisfies `HasJacobianTrdegIdentity`. -/
 theorem HasJacobianTrdegIdentity.of_perfectField {K σ m : Type*} [Field K] [PerfectField K]
     [Fintype σ] [Finite m] {p : Ideal (MvPolynomial σ K)} [p.IsPrime] {f : m → MvPolynomial σ K}
     (hgen : IsLocallyGeneratedAtPrime f p) : HasJacobianTrdegIdentity f p :=
   ⟨hgen, trdeg_residueField_eq_sub_rank hgen⟩
+
 /-- Jacobian row-syzygy rank lower bound over a perfect field `K`: if `f : m → MvPolynomial σ K`
 locally generates `J ≤ p` at `p`, then `Fintype.card m - (J R_p).height.toNat` is at most the
 `(MvPolynomial σ K ⧸ p)`-finrank of `(jacobianMatrixOver _ f).rowSyzygySubmodule`. -/
@@ -681,8 +715,10 @@ variable (K : Type*) [CommRing K] {σ : Type*} (S : Set σ)
 /-- The *coordinate ideal* `𝔓_S = Ideal.span (X '' S)` in `MvPolynomial σ K` associated to a subset
 `S : Set σ`. -/
 @[expose] noncomputable def coordPrimeIdeal : Ideal (MvPolynomial σ K) := Ideal.span (X '' S)
+
 /-- Definitional expansion of `MvPolynomial.coordPrimeIdeal`. -/
 theorem coordPrimeIdeal_def : coordPrimeIdeal K S = Ideal.span (X '' S) := rfl
+
 /-- Monomial coefficient criterion for `MvPolynomial.coordPrimeIdeal`: `F ∈ coordPrimeIdeal K S`
 if and only if `F.coeff m = 0` for every multi-index `m` vanishing on `S`. -/
 theorem mem_coordPrimeIdeal_iff_coeff {F : MvPolynomial σ K} :
@@ -694,6 +730,7 @@ theorem mem_coordPrimeIdeal_iff_coeff {F : MvPolynomial σ K} :
     exact hmj (hm j hj)
   · by_contra! hall
     exact mem_support_iff.mp hm (h m hall)
+
 /-- `coordPrimeIdeal K S` equals the kernel of `killCompl` onto `{j : σ // j ∉ S}`. -/
 theorem ker_killCompl_eq_coordPrimeIdeal :
     RingHom.ker (killCompl (R := K) (Subtype.val_injective (p := (· ∉ S)))).toRingHom =
@@ -718,10 +755,12 @@ theorem ker_killCompl_eq_coordPrimeIdeal :
     rw [coeff_killCompl, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     exact hm _ fun j hjS ↦
       Finsupp.mapDomain_of_notMem_range s j (by rintro ⟨⟨k, hk⟩, rfl⟩; exact hk hjS)
+
 /-- Over an integral domain `K`, `coordPrimeIdeal K S` is a prime ideal. -/
 instance instIsPrimeCoordPrimeIdeal [IsDomain K] : (coordPrimeIdeal K S).IsPrime := by
   rw [← ker_killCompl_eq_coordPrimeIdeal K S]
   exact RingHom.ker_isPrime _
+
 /-- Over a field `k` and finite variable set `σ`, `coordPrimeIdeal k S` has height
 `Nat.card {j : σ // j ∈ S}`. -/
 theorem height_coordPrimeIdeal {k : Type*} [Field k] [Finite σ] :
@@ -771,6 +810,7 @@ private theorem pderiv_notMem_coordPrimeIdeal_iff_of_mem {K σ : Type*} [CommRin
   push Not
   refine exists_congr fun u ↦ and_congr_right fun hu ↦ ?_
   rw [coeff_pderiv, hu ζ hζ, Nat.cast_zero, zero_add, mul_one]
+
 private theorem pderiv_mem_coordPrimeIdeal_of_notMem {K σ : Type*} [CommRing K] {S : Set σ}
     {ζ : σ} (hζ : ζ ∉ S) {F : MvPolynomial σ K} (hF : F ∈ coordPrimeIdeal K S) :
     pderiv ζ F ∈ coordPrimeIdeal K S := by
@@ -781,6 +821,7 @@ private theorem pderiv_mem_coordPrimeIdeal_of_notMem {K σ : Type*} [CommRing K]
     have hne : j ≠ ζ := fun h ↦ hζ (h ▸ hj)
     simp [hu j hj, hne]
   rw [coeff_pderiv, hF _ hu', zero_mul]
+
 /-- Nonzero Jacobian column criterion modulo `MvPolynomial.coordPrimeIdeal`: over an integral
 domain `K`, if `Ideal.span (Set.range f) ≤ coordPrimeIdeal K S`, then the `ζ`-column of
 `jacobianMatrixOver (coordPrimeIdeal K S).ResidueField f` is nonzero if and only if `ζ ∈ S` and
@@ -849,13 +890,16 @@ universe u
 /-- The plane-cusp polynomial `X 1 ^ 2 - X 0 ^ 3 : MvPolynomial (Fin 2) K`. -/
 @[expose] noncomputable def cuspPoly (K : Type u) [CommRing K] : MvPolynomial (Fin 2) K :=
   X 1 ^ 2 - X 0 ^ 3
+
 /-- Definitional expansion of `MvPolynomial.cuspPoly`. -/
 theorem cuspPoly_def (K : Type u) [CommRing K] :
     cuspPoly K = (X 1 ^ 2 - X 0 ^ 3 : MvPolynomial (Fin 2) K) := rfl
+
 /-- The ideal spanned by `cuspPoly K` is contained in `pointVanishingIdeal 0`. -/
 theorem span_cuspPoly_le_origin (K : Type u) [Field K] :
     Ideal.span (Set.range fun _ : Fin 1 ↦ cuspPoly K) ≤ pointVanishingIdeal (0 : Fin 2 → K) := by
   rw [Ideal.span_le]; rintro _ ⟨_, rfl⟩; simp [cuspPoly_def]
+
 /-- Over any field `K` (including imperfect fields), the origin of the plane cusp
 `affineZeroScheme (fun _ : Fin 1 ↦ cuspPoly K)` lies outside `Scheme.regularLocus`. -/
 theorem origin_notMem_regularLocus_cusp (K : Type u) [Field K] :
@@ -891,6 +935,7 @@ theorem origin_notMem_regularLocus_cusp (K : Type u) [Field K] :
     rw [← Localization.AtPrime.map_eq_maximalIdeal, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ hmem_sq
   exact IsRegularLocalRing.not_isRegularLocalRing_quotient_of_le_sq hbot hsq
+
 /-- Over any field `K`, the origin of the coordinate line
 `affineZeroScheme (fun _ : Fin 1 ↦ (X 0 : MvPolynomial (Fin 2) K))` belongs to
 `Scheme.regularLocus`. -/
@@ -901,6 +946,7 @@ theorem origin_mem_regularLocus_coordLine (K : Type u) [Field K] :
       (affineZeroScheme (fun _ : Fin 1 ↦ (X 0 : MvPolynomial (Fin 2) K))).regularLocus := by
   rw [regularLocus_affineZeroScheme_coordHyperplane K 1]
   exact Set.mem_univ _
+
 private theorem height_map_span_singleton_localization_eq_one {K σ : Type*} [Field K] [Finite σ]
     (p : Ideal (MvPolynomial σ K)) [p.IsPrime] (f : Fin 1 → MvPolynomial σ K)
     (hmem : f 0 ∈ p) (hne0 : f 0 ≠ 0) :
@@ -920,6 +966,7 @@ private theorem height_map_span_singleton_localization_eq_one {K σ : Type*} [Fi
   rw [hmap]
   exact Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors
     (mem_nonZeroDivisors_of_ne_zero hgA_ne0) hgA_not_unit
+
 /-- Imperfect-field counterexample to Kunz's converse: if `¬ PerfectField K`, there exist a prime
 `q`, an element `a : K` with `∀ b, b ^ q ≠ a`, and `f = fun _ : Fin 1 ↦ X 0 ^ q - C a` in
 `MvPolynomial (Fin 1) K` cutting out a maximal ideal `P = Ideal.span (Set.range f)` such that
@@ -993,6 +1040,7 @@ theorem exists_regular_jacobianRank_zero_of_not_perfectField {K : Type u} [Field
       norm_cast at hdim0
     exact ⟨q, a, P, hP_max.isPrime, hprime, ha, hP_max, rfl, ⟨le_rfl, hmap_max⟩, hreg, hreg_sch,
       hht_loc, hrank0, hnot_tr⟩
+
 /-- Sharp converse characterization of `PerfectField`: a field `K` is perfect if and only if every
 locally generated prime ideal in finitely many variables over `K` satisfies
 `MvPolynomial.HasJacobianTrdegIdentity`. -/

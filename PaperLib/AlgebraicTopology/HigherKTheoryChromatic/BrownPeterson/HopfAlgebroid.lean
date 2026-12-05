@@ -48,8 +48,10 @@ open MvPolynomial
 
 /-- The **Brown–Peterson cooperation algebra** $BP_* BP = BP_*[t_1, t_2, \dots]$. -/
 abbrev BrownPetersonCoopRing (p : ℕ) [Fact p.Prime] : Type := MvPolynomial ℕ+ (BrownPetersonRing p)
+
 /-- The **rational Brown–Peterson coefficient algebra** $BP_* \otimes \mathbb{Q}$. -/
 abbrev BrownPetersonRatRing : Type := MvPolynomial ℕ+ ℚ
+
 /-- The **rational Brown–Peterson cooperation algebra** $(BP_* BP) \otimes \mathbb{Q}$. -/
 abbrev BrownPetersonRatCoopRing : Type := MvPolynomial ℕ+ BrownPetersonRatRing
 
@@ -58,61 +60,88 @@ variable (p : ℕ) [Fact p.Prime]
 
 /-- `BrownPetersonCoopRing p` is nontrivial for every prime $p$. -/
 theorem nontrivial_brownPetersonCoopRing : Nontrivial (BrownPetersonCoopRing p) := inferInstance
+
 /-- The **left unit** $\eta_L^{BP} \colon BP_* \to BP_* BP$, embedding $BP_*$ as constants. -/
 noncomputable def bpLeftUnit : BrownPetersonRing p →+* BrownPetersonCoopRing p := C
+
 theorem bpLeftUnit_def :
     bpLeftUnit p = (C : BrownPetersonRing p →+* BrownPetersonCoopRing p) := by rw [bpLeftUnit]
+
 @[simp, grind =] theorem bpLeftUnit_apply (x) : bpLeftUnit p x = C x := by rw [bpLeftUnit_def]
+
 /-- The **counit** $\varepsilon^{BP} \colon BP_* BP \to BP_*$, sending $t_j \mapsto 0$. -/
 noncomputable def bpCounit : BrownPetersonCoopRing p →+* BrownPetersonRing p :=
   eval₂Hom (RingHom.id (BrownPetersonRing p)) (fun _ ↦ 0)
+
 theorem bpCounit_def :
     bpCounit p = eval₂Hom (RingHom.id (BrownPetersonRing p)) (fun _ ↦ 0) := by rw [bpCounit]
+
 @[simp, grind =] theorem bpCounit_C (x) : bpCounit p (C x) = x := by simp [bpCounit_def]
+
 @[simp, grind =] theorem bpCounit_X (j : ℕ+) : bpCounit p (X j) = 0 := by simp [bpCounit_def]
+
 /-- The counit retracts the left unit: $\varepsilon^{BP} \circ \eta_L^{BP} = \mathrm{id}_{BP_*}$. -/
 @[simp, grind =] theorem bpCounit_comp_bpLeftUnit :
     (bpCounit p).comp (bpLeftUnit p) = RingHom.id (BrownPetersonRing p) :=
   RingHom.ext fun _ ↦ by simp
+
 /-- The **base augmentation** $BP_* \to \mathbb{Z}_{(p)}$ sending every $v_i \mapsto 0$. -/
 noncomputable def bpBaseAugmentation : BrownPetersonRing p →+* IntLocalAtPrime p :=
   eval (fun _ ↦ (0 : IntLocalAtPrime p))
+
 theorem bpBaseAugmentation_def :
     bpBaseAugmentation p = eval (fun _ ↦ (0 : IntLocalAtPrime p)) := by rw [bpBaseAugmentation]
+
 @[simp, grind =] theorem bpBaseAugmentation_C (r) :
     bpBaseAugmentation p (C r) = r := by simp [bpBaseAugmentation_def]
+
 @[simp, grind =] theorem bpBaseAugmentation_X (i : ℕ+) :
     bpBaseAugmentation p (X i) = 0 := by simp [bpBaseAugmentation_def]
+
 /-- The **augmentation** $BP_* BP \to \mathbb{Z}_{(p)}$ sending $v_i, t_j \mapsto 0$. -/
 noncomputable def bpAugmentation : BrownPetersonCoopRing p →+* IntLocalAtPrime p :=
   eval₂Hom (bpBaseAugmentation p) (fun _ ↦ 0)
+
 theorem bpAugmentation_def :
     bpAugmentation p = eval₂Hom (bpBaseAugmentation p) (fun _ ↦ 0) := by rw [bpAugmentation]
+
 @[simp, grind =] theorem bpAugmentation_C (x) :
     bpAugmentation p (C x) = bpBaseAugmentation p x := by simp [bpAugmentation_def]
+
 @[simp, grind =] theorem bpAugmentation_X (j : ℕ+) :
     bpAugmentation p (X j) = 0 := by simp [bpAugmentation_def]
+
 /-- The **augmentation ideal** $I = \ker(BP_* BP \to \mathbb{Z}_{(p)}) \trianglelefteq BP_* BP$. -/
 noncomputable def bpAugIdeal : Ideal (BrownPetersonCoopRing p) := RingHom.ker (bpAugmentation p)
+
 theorem bpAugIdeal_def : bpAugIdeal p = RingHom.ker (bpAugmentation p) := by rw [bpAugIdeal]
+
 @[simp, grind =] theorem mem_bpAugIdeal_iff {x : BrownPetersonCoopRing p} :
     x ∈ bpAugIdeal p ↔ bpAugmentation p x = 0 := by rw [bpAugIdeal_def, RingHom.mem_ker]
+
 theorem bpLeftUnit_X_mem_bpAugIdeal (n : ℕ+) : bpLeftUnit p (X n) ∈ bpAugIdeal p := by simp
+
 theorem X_mem_bpAugIdeal (n : ℕ+) : (X n : BrownPetersonCoopRing p) ∈ bpAugIdeal p := by simp
+
 /-- The **base augmentation ideal** $I_{BP} = \ker(BP_* \to \mathbb{Z}_{(p)})$. -/
 noncomputable def bpBaseAugIdeal : Ideal (BrownPetersonRing p) :=
   RingHom.ker (bpBaseAugmentation p)
+
 theorem bpBaseAugIdeal_def :
     bpBaseAugIdeal p = RingHom.ker (bpBaseAugmentation p) := by rw [bpBaseAugIdeal]
+
 @[simp, grind =] theorem mem_bpBaseAugIdeal_iff {x : BrownPetersonRing p} :
     x ∈ bpBaseAugIdeal p ↔ bpBaseAugmentation p x = 0 := by rw [bpBaseAugIdeal_def, RingHom.mem_ker]
+
 /-- Canonical embedding $\mathbb{Z}_{(p)} \hookrightarrow \mathbb{Q}$. -/
 noncomputable def intLocalAtPrimeToRat : IntLocalAtPrime p →+* ℚ :=
   IsLocalization.lift (M := (Ideal.span {(p : ℤ)}).primeCompl) (g := Int.castRingHom ℚ)
     fun ⟨_, hy⟩ ↦ isUnit_iff_ne_zero.mpr (Int.cast_ne_zero.mpr fun h0 ↦ hy (h0 ▸ Ideal.zero_mem _))
+
 @[grind =] theorem intLocalAtPrimeToRat_algebraMap (a : ℤ) :
     intLocalAtPrimeToRat p (algebraMap ℤ (IntLocalAtPrime p) a) = (a : ℚ) := by
   simp [intLocalAtPrimeToRat]
+
 theorem intLocalAtPrimeToRat_injective : Function.Injective (intLocalAtPrimeToRat p) := by
   rw [injective_iff_map_eq_zero]; intro x hx
   obtain ⟨⟨a, b⟩, h⟩ := IsLocalization.surj (Ideal.span {(p : ℤ)}).primeCompl x
@@ -120,23 +149,33 @@ theorem intLocalAtPrimeToRat_injective : Function.Injective (intLocalAtPrimeToRa
     have := congrArg (intLocalAtPrimeToRat p) h; simp [hx] at this; exact this.symm
   exact (IsLocalization.map_units (IntLocalAtPrime p) b).mul_left_eq_zero.mp
     (by simpa [Int.cast_eq_zero.mp hq] using h)
+
 /-- Canonical embedding $BP_* \hookrightarrow BP_* \otimes \mathbb{Q}$. -/
 noncomputable def bpToRat : BrownPetersonRing p →+* BrownPetersonRatRing :=
   map (intLocalAtPrimeToRat p)
+
 theorem bpToRat_def : bpToRat p = map (intLocalAtPrimeToRat p) := by rw [bpToRat]
+
 theorem bpToRat_injective : Function.Injective (bpToRat p) := by
   rw [bpToRat_def]; exact map_injective _ (intLocalAtPrimeToRat_injective p)
+
 @[simp, grind =] theorem bpToRat_X (i : ℕ+) : bpToRat p (X i) = X i := by simp [bpToRat_def]
+
 @[simp, grind =] theorem bpToRat_C (r) :
     bpToRat p (C r) = C (intLocalAtPrimeToRat p r) := by simp [bpToRat_def]
+
 /-- Canonical embedding $BP_* BP \hookrightarrow (BP_* BP) \otimes \mathbb{Q}$. -/
 noncomputable def bpCoopToRat : BrownPetersonCoopRing p →+* BrownPetersonRatCoopRing :=
   map (bpToRat p)
+
 theorem bpCoopToRat_def : bpCoopToRat p = map (bpToRat p) := by rw [bpCoopToRat]
+
 theorem bpCoopToRat_injective : Function.Injective (bpCoopToRat p) := by
   rw [bpCoopToRat_def]; exact map_injective _ (bpToRat_injective p)
+
 @[simp, grind =] theorem bpCoopToRat_X (j : ℕ+) : bpCoopToRat p (X j) = X j := by
   simp [bpCoopToRat_def]
+
 @[simp, grind =] theorem bpCoopToRat_C (x) :
     bpCoopToRat p (C x) = C (bpToRat p x) := by simp [bpCoopToRat_def]
 
@@ -147,12 +186,16 @@ end BasicStructure
 /-- Hazewinkel's $n$-th rational logarithm coefficient $\ell_n \in \mathbb{Q}[v_1, v_2, \dots]$. -/
 noncomputable def bpLogCoeff (p n : ℕ) : BrownPetersonRatRing :=
   TauCeti.hazewinkelLogCoeff p (X : ℕ+ → BrownPetersonRatRing) n
+
 theorem bpLogCoeff_def (p n : ℕ) :
     bpLogCoeff p n = TauCeti.hazewinkelLogCoeff p (X : ℕ+ → BrownPetersonRatRing) n := by
   rw [bpLogCoeff]
+
 @[simp, grind =] theorem bpLogCoeff_zero (p : ℕ) : bpLogCoeff p 0 = 1 := by simp [bpLogCoeff_def]
+
 @[simp, grind =] theorem bpLogCoeff_one (p : ℕ) :
     bpLogCoeff p 1 = (p : ℚ)⁻¹ • (X 1 : BrownPetersonRatRing) := by simp [bpLogCoeff_def]
+
 /-- **Ravenel–Hazewinkel logarithm recursion**:
 $p \ell_{n + 1} = \sum_{i = 0}^{n} \ell_i v_{n + 1 - i}^{p^i}$. -/
 theorem natCast_mul_bpLogCoeff_succ (p : ℕ) [Fact p.Prime] (n : ℕ) :
@@ -160,27 +203,37 @@ theorem natCast_mul_bpLogCoeff_succ (p : ℕ) [Fact p.Prime] (n : ℕ) :
       ∑ i ∈ Finset.range (n + 1), bpLogCoeff p i * X (n - i).succPNat ^ p ^ i := by
   simpa only [bpLogCoeff_def] using TauCeti.natCast_mul_hazewinkelLogCoeff_succ
     (X : ℕ+ → BrownPetersonRatRing) (Fact.out : p.Prime).ne_zero n
+
 /-- Cooperation monomial generator $t_k \in (BP_* BP) \otimes \mathbb{Q}$ with $t_0 = 1$. -/
 noncomputable def bpRatCoopGen (k : ℕ) : BrownPetersonRatCoopRing :=
   if h : 0 < k then X ⟨k, h⟩ else 1
+
 theorem bpRatCoopGen_def (k : ℕ) :
     bpRatCoopGen k = if h : 0 < k then X ⟨k, h⟩ else 1 := by rw [bpRatCoopGen]
+
 @[simp, grind =] theorem bpRatCoopGen_zero : bpRatCoopGen 0 = 1 := by simp [bpRatCoopGen_def]
+
 @[simp, grind =] theorem bpRatCoopGen_pnat (k : ℕ+) : bpRatCoopGen (k : ℕ) = X k := by
   rw [bpRatCoopGen_def, dite_eq_left k.pos]; rfl
+
 @[simp, grind =] theorem bpRatCoopGen_succ (k : ℕ) : bpRatCoopGen (k + 1) = X k.succPNat := by
   simpa [Nat.succPNat_coe] using bpRatCoopGen_pnat k.succPNat
+
 /-- Ravenel's $n$-th target logarithm coefficient $\sum_{i = 0}^n \ell_i t_{n - i}^{p^i}$. -/
 noncomputable def bpRightLogCoeff (p n : ℕ) : BrownPetersonRatCoopRing :=
   ∑ i ∈ Finset.range (n + 1), C (bpLogCoeff p i) * bpRatCoopGen (n - i) ^ p ^ i
+
 theorem bpRightLogCoeff_def (p n : ℕ) : bpRightLogCoeff p n =
     ∑ i ∈ Finset.range (n + 1), C (bpLogCoeff p i) * bpRatCoopGen (n - i) ^ p ^ i := by
   rw [bpRightLogCoeff]
+
 @[simp, grind =] theorem bpRightLogCoeff_zero (p : ℕ) : bpRightLogCoeff p 0 = 1 := by
   simp [bpRightLogCoeff_def]
+
 theorem bpRightLogCoeff_one (p : ℕ) : bpRightLogCoeff p 1 = X 1 + C (bpLogCoeff p 1) := by
   rw [bpRightLogCoeff_def, Finset.sum_range_succ, Finset.sum_range_one]
   simp [show (0 : ℕ).succPNat = 1 from PNat.eq (Nat.succPNat_coe 0)]
+
 /-- **Ravenel's rational right unit**
 $\eta_{R, \mathbb{Q}}^{BP} \colon BP_* \otimes \mathbb{Q} \to (BP_* BP) \otimes \mathbb{Q}$,
 formalized as a `RingHom` fixing $\mathbb{Q}$ and characterized by
@@ -189,8 +242,10 @@ noncomputable def bpRatRightUnit (p : ℕ) [Fact p.Prime] :
     BrownPetersonRatRing →+* BrownPetersonRatCoopRing :=
   eval₂Hom (C.comp C) (TauCeti.exists_hazewinkelLogCoeff_eq (p := p) (ℓ := bpRightLogCoeff p)
     (Fact.out : p.Prime).ne_zero (bpRightLogCoeff_zero p)).choose
+
 @[simp, grind =] theorem bpRatRightUnit_C (p : ℕ) [Fact p.Prime] (q : ℚ) :
     bpRatRightUnit p (C q) = C (C q) := by rw [bpRatRightUnit]; simp
+
 /-- **Ravenel's logarithm identity**: $\eta_{R, \mathbb{Q}}^{BP}(\ell_n) =
 \sum_{i = 0}^n \ell_i t_{n - i}^{p^i}$ for all $n \in \mathbb{N}$. -/
 @[simp, grind =] theorem map_bpRatRightUnit_bpLogCoeff (p : ℕ) [Fact p.Prime] (n : ℕ) :
@@ -200,6 +255,7 @@ noncomputable def bpRatRightUnit (p : ℕ) [Fact p.Prime] :
       rw [Function.comp_apply, bpRatRightUnit, eval₂Hom_X']]
   exact congrFun (TauCeti.exists_hazewinkelLogCoeff_eq (p := p) (ℓ := bpRightLogCoeff p)
     (Fact.out : p.Prime).ne_zero (bpRightLogCoeff_zero p)).choose_spec n
+
 /-- Explicit recursion for `bpRatRightUnit p (X n.succPNat)`. -/
 theorem bpRatRightUnit_X_succ (p : ℕ) [Fact p.Prime] (n : ℕ) :
     bpRatRightUnit p (X n.succPNat) = (p : BrownPetersonRatCoopRing) * bpRightLogCoeff p (n + 1) -
@@ -210,6 +266,7 @@ theorem bpRatRightUnit_X_succ (p : ℕ) [Fact p.Prime] (n : ℕ) :
   simp only [map_mul, map_pow, bpLogCoeff_zero, one_mul, Nat.sub_zero, pow_zero, pow_one,
     map_bpRatRightUnit_bpLogCoeff] at hrec
   exact eq_sub_of_add_eq' hrec.symm
+
 /-- **Uniqueness of Ravenel's rational right unit**. -/
 theorem bpRatRightUnit_unique (p : ℕ) [Fact p.Prime]
     (φ : BrownPetersonRatRing →+* BrownPetersonRatCoopRing)
@@ -232,6 +289,7 @@ theorem bpRatRightUnit_unique (p : ℕ) [Fact p.Prime]
 private noncomputable def bpRatCoopFrob (p : ℕ) :
     BrownPetersonRatCoopRing →+* BrownPetersonRatCoopRing :=
   (mapAlgHom (expand p)).toRingHom.comp (expand p).toRingHom
+
 private lemma bpRatCoopFrob_pow_C (p k : ℕ) (f : BrownPetersonRatRing) :
     (bpRatCoopFrob p ^ k) (C f) = C (((expand p :
       BrownPetersonRatRing →ₐ[ℚ] BrownPetersonRatRing).toRingHom ^ k) f) := by
@@ -240,6 +298,7 @@ private lemma bpRatCoopFrob_pow_C (p k : ℕ) (f : BrownPetersonRatRing) :
   | succ k ih =>
     rw [pow_succ', RingHom.mul_def, RingHom.comp_apply, ih, pow_succ', RingHom.mul_def,
       RingHom.comp_apply]; simp [bpRatCoopFrob]
+
 private lemma bpRatCoopFrob_pow_bpRatCoopGen (p k m : ℕ) :
     (bpRatCoopFrob p ^ k) (bpRatCoopGen m) = bpRatCoopGen m ^ p ^ k := by
   have hX (j : ℕ+) : (bpRatCoopFrob p ^ k) (X j) = X j ^ p ^ k := by
@@ -250,6 +309,7 @@ private lemma bpRatCoopFrob_pow_bpRatCoopGen (p k m : ℕ) :
         show bpRatCoopFrob p (X j) = X j ^ p by simp [bpRatCoopFrob, expand_X],
         ← pow_mul, ← pow_succ']
   rw [bpRatCoopGen_def]; split_ifs <;> [exact hX _; simp]
+
 private lemma lifts_frobenius_mvPolynomial {R σ : Type*} [CommRing R] (p : ℕ) [Fact p.Prime]
     (φ : R →+* R) (hφ : ∀ r : R, ∃ s : R, φ r - r ^ p = (p : R) * s) (F : MvPolynomial σ R) :
     ∃ G : MvPolynomial σ R,
@@ -272,6 +332,7 @@ private lemma lifts_frobenius_mvPolynomial {R σ : Type*} [CommRing R] (p : ℕ)
     obtain ⟨G, hG⟩ := ih; refine ⟨G * X i ^ p, ?_⟩
     simp only [map_mul, RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, expand_X,
       map_pow, map_X, mul_pow]; linear_combination hG * X i ^ p
+
 private lemma bpRatCoopFrob_lifts_frobenius (p : ℕ) [Fact p.Prime] :
     ∀ a ∈ (bpCoopToRat p).range,
       ∃ b ∈ (bpCoopToRat p).range, bpRatCoopFrob p a - a ^ p = p * b := by
@@ -298,6 +359,7 @@ private lemma bpRatCoopFrob_lifts_frobenius (p : ℕ) [Fact p.Prime] :
   have hcomm := RingHom.congr_fun hσA_comm F
   simp only [RingHom.comp_apply] at hcomm
   rw [← hcomm, ← map_pow, ← map_sub, hG, map_mul, map_natCast]
+
 private lemma bpRightLogCoeff_sub_functionalEquationSum (p : ℕ) [Fact p.Prime] (n : ℕ) :
     bpRightLogCoeff p n - ∑ i ∈ Finset.Icc 1 n,
       TauCeti.hazewinkelFunctionalCoeff (K := BrownPetersonRatCoopRing) p
@@ -368,6 +430,7 @@ private lemma bpRightLogCoeff_sub_functionalEquationSum (p : ℕ) [Fact p.Prime]
     rw [← Finset.Ico_succ_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Order.succ_eq_add_one,
       show n + 1 - 1 = n by omega]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [Nat.add_comm 1 i], add_sub_cancel_left]
+
 private lemma satisfiesFunctionalEquation_bpRightLog (p : ℕ) [Fact p.Prime] :
     TauCeti.SatisfiesFunctionalEquation p (bpRatCoopFrob p)
       (TauCeti.hazewinkelFunctionalCoeff p (C ∘ (X : ℕ+ → BrownPetersonRatRing)))
@@ -407,6 +470,7 @@ private lemma satisfiesFunctionalEquation_bpRightLog (p : ℕ) [Fact p.Prime] :
       · rw [TauCeti.coeff_hazewinkelLog_eq_zero, map_zero, mul_zero]
         exact fun m hm ↦ hpow (m + i) (by rw [pow_add, hm, Nat.div_mul_cancel hdvd])
       · rw [mul_zero]
+
 /-- One-variable $p$-series integrality step: if Hazewinkel parameter sequences `w` and `u` agree
 below `n + 1` with `u (n + 1) = 0` and their $p$-series `nsmulSeries p` both have degree-$p^{n+1}$
 coefficient in $BP_* BP$, then $(1 - p^{p^{n+1} - 1}) w_{n+1} \in BP_* BP$ and hence
@@ -536,6 +600,7 @@ private lemma hazewinkel_param_mem_of_nsmul_coeff_mem (p : ℕ) [Fact p.Prime]
         bpCoopToRat p (C (C (↑uUnit : IntLocalAtPrime p))) by rw [huUnit]; simp,
       ← map_mul, ← map_mul, ← map_mul, Units.inv_mul, map_one, map_one, map_one],
     one_mul] at hinv_mem; exact hinv_mem
+
 /-- **Key integrality theorem**: every rational right-unit image $\eta_{R, \mathbb{Q}}^{BP}(v_j)$
 lies in the integral subring $(BP_* BP) \hookrightarrow (BP_* BP) \otimes \mathbb{Q}$, proved via
 Hazewinkel's functional equation lemma and strong induction on the one-variable $p$-series
@@ -601,19 +666,24 @@ $\mathbb{Z}_{(p)}$-algebra homomorphism). -/
 noncomputable def bpRightUnit (p : ℕ) [Fact p.Prime] :
     BrownPetersonRing p →+* BrownPetersonCoopRing p :=
   eval₂Hom (C.comp C) (fun j : ℕ+ ↦ (bpRatRightUnit_X_mem_range p j).choose)
+
 theorem bpRightUnit_def (p : ℕ) [Fact p.Prime] :
     bpRightUnit p = eval₂Hom (C.comp C) (fun j : ℕ+ ↦ (bpRatRightUnit_X_mem_range p j).choose) :=
   by rw [bpRightUnit]
+
 @[simp, grind =] theorem bpRightUnit_C (p : ℕ) [Fact p.Prime] (r : IntLocalAtPrime p) :
     bpRightUnit p (C r) = C (C r) := by simp [bpRightUnit_def]
+
 /-- **Rational compatibility of `bpRightUnit`**. -/
 @[simp, grind =] theorem bpCoopToRat_comp_bpRightUnit (p : ℕ) [Fact p.Prime] :
     (bpCoopToRat p).comp (bpRightUnit p) = (bpRatRightUnit p).comp (bpToRat p) :=
   ringHom_ext (fun _ ↦ by simp [bpRightUnit_def, bpCoopToRat_def, bpToRat_def])
     fun j ↦ by simpa [bpRightUnit_def] using (bpRatRightUnit_X_mem_range p j).choose_spec
+
 @[simp, grind =] theorem bpCoopToRat_bpRightUnit (p : ℕ) [Fact p.Prime] (x) :
     bpCoopToRat p (bpRightUnit p x) = bpRatRightUnit p (bpToRat p x) :=
   RingHom.congr_fun (bpCoopToRat_comp_bpRightUnit p) x
+
 /-- **Counit retraction of the right unit**: $\varepsilon^{BP} \circ \eta_R^{BP} =
 \mathrm{id}_{BP_*}$. -/
 @[simp, grind =] theorem bpCounit_comp_bpRightUnit (p : ℕ) [Fact p.Prime] :
@@ -642,8 +712,10 @@ theorem bpRightUnit_def (p : ℕ) [Fact p.Prime] :
   have h1 := RingHom.congr_fun hcomm (bpRightUnit p x)
   simp only [RingHom.comp_apply, bpCoopToRat_bpRightUnit] at h1
   rw [RingHom.comp_apply, h1]; exact RingHom.congr_fun hrat_counit (bpToRat p x)
+
 @[simp, grind =] theorem bpCounit_bpRightUnit (p : ℕ) [Fact p.Prime] (x) :
     bpCounit p (bpRightUnit p x) = x := RingHom.congr_fun (bpCounit_comp_bpRightUnit p) x
+
 /-- **Exact formula at $n = 1$**: $\eta_R^{BP}(v_1) = \eta_L^{BP}(v_1) + p \cdot t_1$. -/
 @[simp, grind =] theorem bpRightUnit_X_one (p : ℕ) [Fact p.Prime] :
     bpRightUnit p (X 1) = bpLeftUnit p (X 1) + (p : BrownPetersonCoopRing p) * X 1 := by
@@ -662,7 +734,9 @@ theorem bpRightUnit_def (p : ℕ) [Fact p.Prime] :
 
 private noncomputable def bpRatAug : BrownPetersonRatCoopRing →+* ℚ :=
   eval₂Hom (eval (fun _ ↦ (0 : ℚ))) (fun _ ↦ 0)
+
 private noncomputable def bpRatAugIdeal : Ideal BrownPetersonRatCoopRing := RingHom.ker bpRatAug
+
 private lemma mem_nested_augIdeal_sq_iff {R : Type*} [CommRing R]
     (f : MvPolynomial ℕ+ (MvPolynomial ℕ+ R)) :
     f ∈ (RingHom.ker (eval₂Hom (eval (fun _ : ℕ+ ↦ (0 : R))) (fun _ : ℕ+ ↦ (0 : R)))) ^ 2 ↔
@@ -744,6 +818,7 @@ private lemma mem_nested_augIdeal_sq_iff {R : Type*} [CommRing R]
           rw [X, X, monomial_mul_monomial, monomial_mul_monomial, one_mul, one_mul, hd], pow_two]
         exact Ideal.mul_mem_mul ((hmemJ _).mpr (by simp))
           (Ideal.mul_mem_right _ _ ((hmemJ _).mpr (by simp)))
+
 private lemma mem_bpAugIdeal_sq_iff_rat (p : ℕ) [Fact p.Prime] (x : BrownPetersonCoopRing p) :
     x ∈ bpAugIdeal p ^ 2 ↔ bpCoopToRat p x ∈ bpRatAugIdeal ^ 2 := by
   have hinj (r : IntLocalAtPrime p) : intLocalAtPrimeToRat p r = 0 ↔ r = 0 :=
@@ -753,6 +828,7 @@ private lemma mem_bpAugIdeal_sq_iff_rat (p : ℕ) [Fact p.Prime] (x : BrownPeter
         rw [bpAugIdeal_def, bpAugmentation_def, bpBaseAugmentation_def],
     mem_nested_augIdeal_sq_iff, bpRatAugIdeal, bpRatAug, mem_nested_augIdeal_sq_iff]
   simp only [bpCoopToRat_def, bpToRat_def, coeff_map, hinj]
+
 private lemma bpLogCoeff_mem_bpRatAugIdeal_and_linear (p : ℕ) [Fact p.Prime] (n : ℕ) :
     C (bpLogCoeff p (n + 1)) ∈ bpRatAugIdeal ∧
       (p : BrownPetersonRatCoopRing) * C (bpLogCoeff p (n + 1)) - C (X n.succPNat) ∈
@@ -777,6 +853,7 @@ private lemma bpLogCoeff_mem_bpRatAugIdeal_and_linear (p : ℕ) [Fact p.Prime] (
     have h0 : bpRatAug ((p : BrownPetersonRatCoopRing) * C (bpLogCoeff p (n + 1))) = 0 := hpmem
     rw [map_mul, map_natCast] at h0
     exact (mul_eq_zero.mp h0).resolve_left (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
+
 /-- **Exact modulo-$I^2$ congruence for the Brown–Peterson right unit**: for every prime $p$ and
 every $n \in \mathbb{N}_+$, $\eta_R^{BP}(v_n) - (\eta_L^{BP}(v_n) + p t_n) \in I^2$ in $BP_* BP$. -/
 theorem bpRightUnit_X_sub_mem_sq (p : ℕ) [Fact p.Prime] (n : ℕ+) :
@@ -825,6 +902,7 @@ theorem bpRightUnit_X_sub_mem_sq (p : ℕ) [Fact p.Prime] (n : ℕ+) :
   exact Ideal.sub_mem _ hRL_lin (Ideal.sum_mem _ fun i _ ↦ by
     rw [pow_two]; exact Ideal.mul_mem_mul (hRL_mem i)
       (Ideal.pow_mem_of_mem _ (hRU_mem _) _ (Nat.one_le_pow _ _ hp.pos)))
+
 /-- The integral right unit sends `bpBaseAugIdeal p` into `bpAugIdeal p`. -/
 theorem bpBaseAugIdeal_le_comap_bpRightUnit (p : ℕ) [Fact p.Prime] :
     bpBaseAugIdeal p ≤ (bpAugIdeal p).comap (bpRightUnit p) := by
@@ -839,13 +917,16 @@ theorem bpBaseAugIdeal_le_comap_bpRightUnit (p : ℕ) [Fact p.Prime] :
   rw [Ideal.mem_comap, mem_bpAugIdeal_iff]
   simpa [RingHom.comp_apply] using
     (RingHom.congr_fun haug x).trans ((mem_bpBaseAugIdeal_iff p).mp hx)
+
 /-- `bpRightUnit p` as a $\mathbb{Z}_{(p)}$-algebra homomorphism $BP_* \to BP_* BP$. -/
 noncomputable def bpRightUnitAlgHom (p : ℕ) [Fact p.Prime] :
     BrownPetersonRing p →ₐ[IntLocalAtPrime p] BrownPetersonCoopRing p where
   __ := bpRightUnit p
   commutes' r := bpRightUnit_C p r
+
 @[simp, grind =] theorem bpRightUnitAlgHom_apply (p : ℕ) [Fact p.Prime] (x) :
     bpRightUnitAlgHom p x = bpRightUnit p x := by rw [bpRightUnitAlgHom]; rfl
+
 /-- The **induced cotangent-space right unit**
 $\overline{\eta_R^{BP}} \colon I_{BP} / I_{BP}^2 \to_{\mathbb{Z}_{(p)}} I / I^2$. -/
 noncomputable def bpRightUnitCotangent (p : ℕ) [Fact p.Prime] :
@@ -854,6 +935,7 @@ noncomputable def bpRightUnitCotangent (p : ℕ) [Fact p.Prime] :
     (fun x hx ↦ by
       rw [Ideal.mem_comap]; change bpRightUnitAlgHom p x ∈ bpAugIdeal p
       rw [bpRightUnitAlgHom_apply]; exact bpBaseAugIdeal_le_comap_bpRightUnit p hx)
+
 theorem bpRightUnitCotangent_def (p : ℕ) [Fact p.Prime] :
     bpRightUnitCotangent p =
       Ideal.mapCotangent (bpBaseAugIdeal p) (bpAugIdeal p) (bpRightUnitAlgHom p)
@@ -861,6 +943,7 @@ theorem bpRightUnitCotangent_def (p : ℕ) [Fact p.Prime] :
           rw [Ideal.mem_comap]; change bpRightUnitAlgHom p x ∈ bpAugIdeal p
           rw [bpRightUnitAlgHom_apply]; exact bpBaseAugIdeal_le_comap_bpRightUnit p hx) := by
   rw [bpRightUnitCotangent]
+
 /-- **Cotangent formula for the Brown–Peterson right unit**: on $I / I^2$,
 $\overline{\eta_R^{BP}}(\bar{v}_n) = \bar{v}_n + p \cdot \bar{t}_n$. -/
 @[simp, grind =] theorem bpRightUnitCotangent_toCotangent_X (p : ℕ) [Fact p.Prime] (n : ℕ+) :
@@ -883,6 +966,7 @@ private lemma eval_zero_C_bpLogCoeff (p : ℕ) [Fact p.Prime] (f : ℕ+ → ℚ)
   have h0 : bpRatAug (C (bpLogCoeff p (k + 1))) = 0 :=
     (bpLogCoeff_mem_bpRatAugIdeal_and_linear p k).1
   simpa [bpRatAug] using h0
+
 /-- **Non-degeneracy of the $I^2$ remainder at $n = 2$**:
 $\eta_R^{BP}(v_2) \ne \eta_L^{BP}(v_2) + p t_2$ in $BP_* BP$. -/
 theorem bpRightUnit_X_two_ne_linear (p : ℕ) [Fact p.Prime] :
@@ -914,6 +998,7 @@ theorem bpRightUnit_X_two_ne_linear (p : ℕ) [Fact p.Prime] :
   have h2_lin : ev (bpRatRightUnit p (X 2)) = 0 := by
     rw [hrat, map_add, map_mul, map_natCast]; simp [ev]
   exact pow_ne_zero p (Nat.cast_ne_zero.mpr hp.ne_zero) (neg_eq_zero.mp (h2_rec.symm.trans h2_lin))
+
 /-- **Lower-bound index sharpness witness**: at $n = 1$,
 $\sum_{i \in \mathrm{Ico}\,1\,1} \ell_i v_{1 - i}^{p^i} = 0 \ne p \ell_1$. -/
 theorem bpLogCoeff_source_typo_one (p : ℕ) [Fact p.Prime] :
@@ -922,6 +1007,7 @@ theorem bpLogCoeff_source_typo_one (p : ℕ) [Fact p.Prime] :
   rw [Finset.Ico_self, Finset.sum_empty, bpLogCoeff_one, mul_smul_comm,
     TauCeti.inv_natCast_smul_natCast_mul (Fact.out : p.Prime).ne_zero]
   intro h0; have h1 := congrArg (eval (fun _ ↦ (1 : ℚ))) h0; simp at h1
+
 /-- **Exponent sharpness witness**: at $n = 2$, replacing the exponent $p^i$ in
 $\sum_{i = 0}^2 \ell_i t_{2 - i}^{p^i}$ by $p^2$ yields a distinct element. -/
 theorem bpRightLogCoeff_source_typo_two (p : ℕ) [Fact p.Prime] :

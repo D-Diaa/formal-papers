@@ -524,11 +524,15 @@ instance : Module R (TraceExtendedFilippov R n L f) :=
     zero_smul := fun _ ↦ ext (zero_smul R _) }
 
 @[simp] theorem val_zero : (0 : TraceExtendedFilippov R n L f).val = 0 := by rfl
+
 @[simp] theorem val_add (a b : TraceExtendedFilippov R n L f) : (a + b).val = a.val + b.val := by
   rfl
+
 @[simp] theorem val_neg (a : TraceExtendedFilippov R n L f) : (-a).val = -a.val := by rfl
+
 @[simp] theorem val_sub (a b : TraceExtendedFilippov R n L f) : (a - b).val = a.val - b.val := by
   rfl
+
 @[simp] theorem val_smul (c : R) (a : TraceExtendedFilippov R n L f) : (c • a).val = c • a.val :=
   by rfl
 

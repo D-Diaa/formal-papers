@@ -116,36 +116,51 @@ theorem partialTransposeFst_comm_partialTransposeSnd (M : Matrix (m × n) (m × 
 
 @[simp] theorem partialTransposeFst_zero [Zero R] :
     partialTransposeFst (0 : Matrix (m × n) (m × n) R) = 0 := rfl
+
 @[simp] theorem partialTransposeSnd_zero [Zero R] :
     partialTransposeSnd (0 : Matrix (m × n) (m × n) R) = 0 := rfl
+
 @[simp] theorem partialTransposeFst_add [Add R] (A B : Matrix (m × n) (m × n) R) :
     partialTransposeFst (A + B) = partialTransposeFst A + partialTransposeFst B := rfl
+
 @[simp] theorem partialTransposeSnd_add [Add R] (A B : Matrix (m × n) (m × n) R) :
     partialTransposeSnd (A + B) = partialTransposeSnd A + partialTransposeSnd B := rfl
+
 @[simp] theorem partialTransposeFst_sub [Sub R] (A B : Matrix (m × n) (m × n) R) :
     partialTransposeFst (A - B) = partialTransposeFst A - partialTransposeFst B := rfl
+
 @[simp] theorem partialTransposeSnd_sub [Sub R] (A B : Matrix (m × n) (m × n) R) :
     partialTransposeSnd (A - B) = partialTransposeSnd A - partialTransposeSnd B := rfl
+
 @[simp] theorem partialTransposeFst_neg [Neg R] (A : Matrix (m × n) (m × n) R) :
     partialTransposeFst (-A) = -partialTransposeFst A := rfl
+
 @[simp] theorem partialTransposeSnd_neg [Neg R] (A : Matrix (m × n) (m × n) R) :
     partialTransposeSnd (-A) = -partialTransposeSnd A := rfl
+
 @[simp] theorem partialTransposeFst_smul {S : Type*} [SMul S R] (c : S)
     (A : Matrix (m × n) (m × n) R) :
     partialTransposeFst (c • A) = c • partialTransposeFst A := rfl
+
 @[simp] theorem partialTransposeSnd_smul {S : Type*} [SMul S R] (c : S)
     (A : Matrix (m × n) (m × n) R) :
     partialTransposeSnd (c • A) = c • partialTransposeSnd A := rfl
+
 @[simp] theorem partialTransposeFst_kronecker [Mul R] (A : Matrix m m R) (B : Matrix n n R) :
     partialTransposeFst (A ⊗ₖ B) = Aᵀ ⊗ₖ B := by ext ⟨_, _⟩ ⟨_, _⟩; rfl
+
 @[simp] theorem partialTransposeSnd_kronecker [Mul R] (A : Matrix m m R) (B : Matrix n n R) :
     partialTransposeSnd (A ⊗ₖ B) = A ⊗ₖ Bᵀ := by ext ⟨_, _⟩ ⟨_, _⟩; rfl
+
 @[simp] theorem trace_partialTransposeFst [Fintype m] [Fintype n] [AddCommMonoid R]
     (M : Matrix (m × n) (m × n) R) : M.partialTransposeFst.trace = M.trace := rfl
+
 @[simp] theorem trace_partialTransposeSnd [Fintype m] [Fintype n] [AddCommMonoid R]
     (M : Matrix (m × n) (m × n) R) : M.partialTransposeSnd.trace = M.trace := rfl
+
 @[simp] theorem conjTranspose_partialTransposeFst [Star R] (M : Matrix (m × n) (m × n) R) :
     M.partialTransposeFstᴴ = Mᴴ.partialTransposeFst := rfl
+
 @[simp] theorem conjTranspose_partialTransposeSnd [Star R] (M : Matrix (m × n) (m × n) R) :
     M.partialTransposeSndᴴ = Mᴴ.partialTransposeSnd := rfl
 
@@ -390,22 +405,28 @@ variable [Fintype β] [NonUnitalNonAssocSemiring R]
 
 @[simp] theorem linkProduct_zero_left (B : Matrix (β × γ) (β × γ) R) :
     linkProduct (0 : Matrix (α × β) (α × β) R) B = 0 := by ext ⟨_, _⟩ ⟨_, _⟩; simp
+
 @[simp] theorem linkProduct_zero_right (A : Matrix (α × β) (α × β) R) :
     linkProduct A (0 : Matrix (β × γ) (β × γ) R) = 0 := by ext ⟨_, _⟩ ⟨_, _⟩; simp
+
 theorem linkProduct_add_left (A₁ A₂ : Matrix (α × β) (α × β) R) (B : Matrix (β × γ) (β × γ) R) :
     linkProduct (A₁ + A₂) B = linkProduct A₁ B + linkProduct A₂ B := by
   ext ⟨_, _⟩ ⟨_, _⟩; simp [add_mul, Finset.sum_add_distrib]
+
 theorem linkProduct_add_right (A : Matrix (α × β) (α × β) R) (B₁ B₂ : Matrix (β × γ) (β × γ) R) :
     linkProduct A (B₁ + B₂) = linkProduct A B₁ + linkProduct A B₂ := by
   ext ⟨_, _⟩ ⟨_, _⟩; simp [mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem linkProduct_smul_left {S : Type*} [DistribSMul S R] [IsScalarTower S R R]
     (c : S) (A : Matrix (α × β) (α × β) R) (B : Matrix (β × γ) (β × γ) R) :
     linkProduct (c • A) B = c • linkProduct A B := by
   ext ⟨_, _⟩ ⟨_, _⟩; simp [smul_mul_assoc, Finset.smul_sum]
+
 @[simp] theorem linkProduct_smul_right {S : Type*} [DistribSMul S R] [SMulCommClass S R R]
     (c : S) (A : Matrix (α × β) (α × β) R) (B : Matrix (β × γ) (β × γ) R) :
     linkProduct A (c • B) = c • linkProduct A B := by
   ext ⟨_, _⟩ ⟨_, _⟩; simp [mul_smul_comm, Finset.smul_sum]
+
 theorem linkProduct_sum_left {ι : Type*} (s : Finset ι)
     (F : ι → Matrix (α × β) (α × β) R) (B : Matrix (β × γ) (β × γ) R) :
     linkProduct (∑ i ∈ s, F i) B = ∑ i ∈ s, linkProduct (F i) B := by
@@ -413,6 +434,7 @@ theorem linkProduct_sum_left {ι : Type*} (s : Finset ι)
   simp only [linkProduct_apply, Matrix.sum_apply, Finset.sum_mul]
   conv_lhs => arg 2; ext b₁; rw [Finset.sum_comm]
   exact Finset.sum_comm
+
 theorem linkProduct_sum_right {ι : Type*} (s : Finset ι)
     (A : Matrix (α × β) (α × β) R) (G : ι → Matrix (β × γ) (β × γ) R) :
     linkProduct A (∑ i ∈ s, G i) = ∑ i ∈ s, linkProduct A (G i) := by
@@ -420,38 +442,50 @@ theorem linkProduct_sum_right {ι : Type*} (s : Finset ι)
   simp only [linkProduct_apply, Matrix.sum_apply, Finset.mul_sum]
   conv_lhs => arg 2; ext b₁; rw [Finset.sum_comm]
   exact Finset.sum_comm
+
 @[simp] theorem linkProductLeft_zero_left (B : Matrix (β × γ) (β × γ) R) :
     linkProductLeft (0 : Matrix β β R) B = 0 := by ext _ _; simp
+
 @[simp] theorem linkProductLeft_zero_right (A : Matrix β β R) :
     linkProductLeft A (0 : Matrix (β × γ) (β × γ) R) = 0 := by ext _ _; simp
+
 theorem linkProductLeft_add_left (A₁ A₂ : Matrix β β R) (B : Matrix (β × γ) (β × γ) R) :
     linkProductLeft (A₁ + A₂) B = linkProductLeft A₁ B + linkProductLeft A₂ B := by
   ext _ _; simp [add_mul, Finset.sum_add_distrib]
+
 theorem linkProductLeft_add_right (A : Matrix β β R) (B₁ B₂ : Matrix (β × γ) (β × γ) R) :
     linkProductLeft A (B₁ + B₂) = linkProductLeft A B₁ + linkProductLeft A B₂ := by
   ext _ _; simp [mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem linkProductLeft_smul_left {S : Type*} [DistribSMul S R] [IsScalarTower S R R]
     (c : S) (A : Matrix β β R) (B : Matrix (β × γ) (β × γ) R) :
     linkProductLeft (c • A) B = c • linkProductLeft A B := by
   ext _ _; simp [smul_mul_assoc, Finset.smul_sum]
+
 @[simp] theorem linkProductLeft_smul_right {S : Type*} [DistribSMul S R] [SMulCommClass S R R]
     (c : S) (A : Matrix β β R) (B : Matrix (β × γ) (β × γ) R) :
     linkProductLeft A (c • B) = c • linkProductLeft A B := by
   ext _ _; simp [mul_smul_comm, Finset.smul_sum]
+
 @[simp] theorem linkProductRight_zero_left (B : Matrix β β R) :
     linkProductRight (0 : Matrix (α × β) (α × β) R) B = 0 := by ext _ _; simp
+
 @[simp] theorem linkProductRight_zero_right (A : Matrix (α × β) (α × β) R) :
     linkProductRight A (0 : Matrix β β R) = 0 := by ext _ _; simp
+
 theorem linkProductRight_add_left (A₁ A₂ : Matrix (α × β) (α × β) R) (B : Matrix β β R) :
     linkProductRight (A₁ + A₂) B = linkProductRight A₁ B + linkProductRight A₂ B := by
   ext _ _; simp [add_mul, Finset.sum_add_distrib]
+
 theorem linkProductRight_add_right (A : Matrix (α × β) (α × β) R) (B₁ B₂ : Matrix β β R) :
     linkProductRight A (B₁ + B₂) = linkProductRight A B₁ + linkProductRight A B₂ := by
   ext _ _; simp [mul_add, Finset.sum_add_distrib]
+
 @[simp] theorem linkProductRight_smul_left {S : Type*} [DistribSMul S R] [IsScalarTower S R R]
     (c : S) (A : Matrix (α × β) (α × β) R) (B : Matrix β β R) :
     linkProductRight (c • A) B = c • linkProductRight A B := by
   ext _ _; simp [smul_mul_assoc, Finset.smul_sum]
+
 @[simp] theorem linkProductRight_smul_right {S : Type*} [DistribSMul S R] [SMulCommClass S R R]
     (c : S) (A : Matrix (α × β) (α × β) R) (B : Matrix β β R) :
     linkProductRight A (c • B) = c • linkProductRight A B := by
@@ -798,11 +832,14 @@ theorem choiOperator_eq_blockNonUnitalStarAlgEquiv {n k : Type*} [Fintype n] [Fi
 @[simp, grind =] theorem choiOperator_apply {n k : Type*} [DecidableEq n]
     (Φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix k k ℂ) (p q : n × k) :
     choiOperator Φ p q = Φ (CStarMatrix.stdBasis p.1 q.1) p.2 q.2 := rfl
+
 @[simp] theorem choiOperator_zero {n k : Type*} [DecidableEq n] :
     choiOperator (0 : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix k k ℂ) = 0 := rfl
+
 @[simp] theorem choiOperator_add {n k : Type*} [DecidableEq n]
     (Φ Ψ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix k k ℂ) :
     choiOperator (Φ + Ψ) = choiOperator Φ + choiOperator Ψ := rfl
+
 @[simp] theorem choiOperator_smul {n k : Type*} [DecidableEq n] (c : ℂ)
     (Φ : CStarMatrix n n ℂ →ₗ[ℂ] CStarMatrix k k ℂ) :
     choiOperator (c • Φ) = c • choiOperator Φ := rfl

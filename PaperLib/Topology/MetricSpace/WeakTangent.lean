@@ -56,6 +56,7 @@ private lemma ediam_closedBall_le_two_mul {Z : Type*} [MetricSpace Z] (z : Z) (�
   exact (add_le_add (ENNReal.ofReal_le_ofReal (mem_closedBall.mp ha))
     (ENNReal.ofReal_le_ofReal (mem_closedBall.mp hb))).trans_eq
     (by rw [ENNReal.ofReal_coe_nnreal, two_mul])
+
 private lemma exists_countable_cover_of_dimH_lt {X : Type*} [MetricSpace X] {A : Set X} {s' : ℝ≥0}
     (hs' : dimH A < (s' : ℝ≥0∞)) {δ η : ℝ≥0} (hδ : 0 < δ) (hη : 0 < η) :
     ∃ U : ℕ → Set X, A ⊆ ⋃ n, U n ∧ (∀ n, ediam (U n) ≤ (δ : ℝ≥0∞)) ∧
@@ -71,6 +72,7 @@ private lemma exists_countable_cover_of_dimH_lt {X : Type*} [MetricSpace X] {A :
       (ENNReal.coe_pos.mpr hη)
   simp only [iInf_lt_iff, exists_prop] at hlt; rcases hlt with ⟨U, hAU, hdU, hsum⟩
   exact ⟨U, hAU, hdU, hsum⟩
+
 private lemma exists_pos_radius_of_nonempty_ediam_le {X : Type*} [MetricSpace X] {U : Set X}
     (hne : U.Nonempty) {s' s δ η : ℝ≥0} (hs's : s' ≤ s) (hs : 0 < s) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
     (hη : 0 < η) (hd : ediam U ≤ ((δ / 2 : ℝ≥0) : ℝ≥0∞)) (n : ℕ) :
@@ -106,6 +108,7 @@ private lemma exists_pos_radius_of_nonempty_ediam_le {X : Type*} [MetricSpace X]
       exact ENNReal.toReal_le_coe_of_le_coe ((edist_le_ediam_of_mem hx ha).trans_eq hd_coe.symm)
     · exact ((ENNReal.rpow_le_rpow_of_exponent_ge (ENNReal.coe_le_coe.mpr (hd_half.trans hhalf_one))
         (NNReal.coe_le_coe.mpr hs's)).trans (by rw [ciSup_pos ⟨a, ha⟩, hd_coe])).trans le_self_add
+
 private lemma dimH_prod_le_of_dimH_lt_of_hasBoxScaling {X Y : Type*} [MetricSpace X] [MetricSpace Y]
     {A : Set X} {B : Set Y} {s' s C t : ℝ≥0} (hs'A : dimH A < (s' : ℝ≥0∞)) (hs's : s' ≤ s)
     (hs : 0 < s) (hB : HasBoxScaling C t B) : dimH (A ×ˢ B) ≤ ((s + t : ℝ≥0) : ℝ≥0∞) := by
@@ -484,6 +487,7 @@ private lemma externalCoveringNumber_ne_top_and_toNat_le {C s : ℝ≥0} {K : Se
   rw [← ENat.natCast_toNat hfin, ENat.toENNReal_coe, ← ENNReal.coe_natCast, ENNReal.coe_le_coe,
     ← NNReal.coe_le_coe] at hcov
   exact ⟨hfin, by exact_mod_cast hcov⟩
+
 private lemma externalCoveringNumber_le_mul_two_mul {M : ℕ} (hM : IsDoublingWith M X)
     (hM_pos : 0 < M) (S : Set X) {r : ℝ≥0} (hr : 0 < r) :
     externalCoveringNumber r S ≤ (M : ℕ∞) * externalCoveringNumber (2 * r) S := by
@@ -514,12 +518,16 @@ private lemma externalCoveringNumber_le_mul_two_mul {M : ℕ} (hM : IsDoublingWi
     _ ≤ (M : ℕ∞) * D.encard := (Nat.cast_le.mpr hcard).trans_eq
         (by rw [Nat.cast_mul, hD_fin.encard_eq_coe_toFinset_card])
     _ ≤ (M : ℕ∞) * externalCoveringNumber (2 * r) S := mul_le_mul_of_nonneg_left hD_le zero_le
+
 private noncomputable abbrev rpowRatio (R r β : ℝ≥0) : ℝ := ((R / r : ℝ≥0) : ℝ) ^ (β : ℝ)
+
 private def scaleRatios (K : Set X) (β : ℝ≥0) (m : ℕ) : Set ℝ :=
   {q : ℝ | ∃ x ∈ K, ∃ r R : ℝ≥0, 0 < r ∧ r ≤ R ∧ R / r ≤ (2 : ℝ≥0) ^ m ∧
     q = ((externalCoveringNumber r (K ∩ closedBall x R)).toNat : ℝ) / rpowRatio R r β}
+
 private noncomputable def maxScaleRatio (K : Set X) (β : ℝ≥0) (m : ℕ) : ℝ :=
   sSup (scaleRatios K β m)
+
 private lemma maxScaleRatio_props {M₀ : ℕ} {s₀ β : ℝ≥0} {K : Set X} (hne : K.Nonempty)
     (hK_hom : IsAssouadHomogeneous M₀ s₀ K) (hβ_lt : (β : ℝ≥0∞) < assouadDim K) :
     (∀ m : ℕ, 1 ≤ maxScaleRatio K β m) ∧
@@ -579,6 +587,7 @@ private lemma maxScaleRatio_props {M₀ : ℕ} {s₀ β : ℝ≥0} {K : Set X} (
     exists_lt_of_lt_csSup hne_sr (half_lt_self (zero_lt_one.trans_le (h1_le m)))
   exact ⟨m, hm, x, hxK, r, R, hr, hrR, hRr_m, ((lt_div_iff₀
     (Real.rpow_pos_of_pos (NNReal.coe_pos.mpr (div_pos (hr.trans_le hrR) hr)) _)).mp hq_gt).le⟩
+
 private lemma card_filter_maximalSeparatedSet_le {M₀ m : ℕ} {s₀ β r R ρ : ℝ≥0} {Q : ℝ} {K : Set X}
     (hQ_pos : 0 < Q) (hK_hom : IsAssouadHomogeneous M₀ s₀ K)
     (hQ_pt : ∀ z ∈ K, ∀ ⦃r' R' : ℝ≥0⦄, 0 < r' → r' ≤ R' → R' / r' ≤ (2 : ℝ≥0) ^ m →
@@ -743,6 +752,7 @@ private lemma exists_rescaled_net_probabilityMeasure [CompactSpace ↥(closedBal
     rw [ENNReal.ofReal_div_of_pos (Nat.cast_pos.mpr hFS_pos), ENNReal.ofReal_natCast,
       ENNReal.ofReal_natCast, div_eq_mul_inv, mul_comm]
   exact hν_eq ▸ ENNReal.ofReal_le_ofReal hdiv
+
 private lemma exists_nonempty_isWeakTangent_le_dimH_of_lt_assouadDim [FiniteDimensional ℝ E]
     {K : Set E} (hK : IsCompact K) (hne : K.Nonempty) {β : ℝ≥0}
     (hβ_lt : (β : ℝ≥0∞) < assouadDim K) :

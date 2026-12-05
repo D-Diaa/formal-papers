@@ -43,36 +43,46 @@ open Computability PaperLib.Computability.Complexity.MaxKCover
 
 section PolyTimeHelpers
 private abbrev idB : List Bool → List Bool := id
+
 private abbrev PackInst := ExtremalKnapsackInstance
+
 private abbrev encPack : PackInst → List Bool := encodeExtremalKnapsackTuple
 
 variable {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
 private lemma pfst [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) ea Prod.fst := computableInPolyTime_fst ea eb
+
 private lemma psnd [Finite αΓ] [Finite βΓ] :
     ComputableInPolyTime (encodeProdList ea eb) eb Prod.snd := computableInPolyTime_snd ea eb
+
 private lemma pconst [Finite αΓ] (b : β) :
     ComputableInPolyTime ea eb (fun _ ↦ b) := computableInPolyTime_const ea eb b
+
 private lemma padd {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea unaryUnit (fun x ↦ f x + g x) :=
   (hf.prodMk hg).comp computableInPolyTime_add_unary
+
 private lemma plt {f g : α → ℕ} (hf : ComputableInPolyTime ea unaryUnit f)
     (hg : ComputableInPolyTime ea unaryUnit g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ decide (f x < g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_lt_unary
+
 private lemma pbinAdd {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binAdd (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binAdd
+
 private lemma pbinLe {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea encodeBool (fun x ↦ binLe (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binLe
+
 private lemma pbinSub {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binSub (f x) (g x)) :=
   (hf.prodMk hg).comp computableInPolyTime_binSub
+
 private lemma pbinDiv {f g : α → List Bool} (hf : ComputableInPolyTime ea idB f)
     (hg : ComputableInPolyTime ea idB g) :
     ComputableInPolyTime ea idB (fun x ↦ binDiv (f x) (g x)) :=

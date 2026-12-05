@@ -584,7 +584,9 @@ private lemma mem_orthogonal_eq_smul_of_finrank_eq_one
     _ = _ := by ring
 
 private abbrev EAmb (n : ℕ) := EuclideanSpace ℝ (Fin (n + 1))
+
 private abbrev SUnit (n : ℕ) := Metric.sphere (0 : EAmb n) 1
+
 private abbrev IAmb (n : ℕ) := 𝓘(ℝ, EAmb n)
 
 section SphereWitness

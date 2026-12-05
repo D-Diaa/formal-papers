@@ -283,8 +283,11 @@ private def elemAlpha : MulAut (FreeGroup (Fin 2)) :=
     (ext_hom _ _ fun i ↦ by fin_cases i <;> simp) (ext_hom _ _ fun i ↦ by fin_cases i <;> simp)
 
 @[simp] private lemma elemAlpha_of_zero : elemAlpha (of 0) = of 0 := by simp [elemAlpha]
+
 @[simp] private lemma elemAlpha_of_one : elemAlpha (of 1) = of 0 * of 1 := by simp [elemAlpha]
+
 @[simp] private lemma elemAlpha_symm_of_zero : elemAlpha.symm (of 0) = of 0 := by simp [elemAlpha]
+
 @[simp] private lemma elemAlpha_symm_of_one : elemAlpha.symm (of 1) = (of 0)⁻¹ * of 1 := by
   simp [elemAlpha]
 
@@ -294,9 +297,12 @@ private def elemBeta : MulAut (FreeGroup (Fin 2)) :=
     (ext_hom _ _ fun i ↦ by fin_cases i <;> simp) (ext_hom _ _ fun i ↦ by fin_cases i <;> simp)
 
 @[simp] private lemma elemBeta_of_zero : elemBeta (of 0) = of 0 * (of 1)⁻¹ := by simp [elemBeta]
+
 @[simp] private lemma elemBeta_of_one : elemBeta (of 1) = of 1 := by simp [elemBeta]
+
 @[simp] private lemma elemBeta_symm_of_zero : elemBeta.symm (of 0) = of 0 * of 1 := by
   simp [elemBeta]
+
 @[simp] private lemma elemBeta_symm_of_one : elemBeta.symm (of 1) = of 1 := by simp [elemBeta]
 
 private lemma elemAlpha_braid_elemBeta :
@@ -313,16 +319,21 @@ private def braid3ToAut : TauCeti.BraidGroup 3 →* MulAut (FreeGroup (Fin 2)) :
 
 @[simp] private lemma braid3ToAut_sigma_zero :
     braid3ToAut (TauCeti.BraidGroup.sigma (0 : Fin (3 - 1))) = elemAlpha := by simp [braid3ToAut]
+
 @[simp] private lemma braid3ToAut_sigma_one :
     braid3ToAut (TauCeti.BraidGroup.sigma (1 : Fin (3 - 1))) = elemBeta := by simp [braid3ToAut]
 
 private def rotAut : MulAut (FreeGroup (Fin 2)) := signedPermAut (Equiv.swap 0 1) ![false, true]
+
 @[simp] private lemma rotAut_of_zero : rotAut (of 0) = (of 1)⁻¹ := by simp [rotAut, mk_singleton_eq]
+
 @[simp] private lemma rotAut_of_one : rotAut (of 1) = of 0 := by simp [rotAut, mk_singleton_eq]
 
 private def reflAut : MulAut (FreeGroup (Fin 2)) :=
   signedPermAut (Equiv.refl (Fin 2)) ![true, false]
+
 @[simp] private lemma reflAut_of_zero : reflAut (of 0) = of 0 := by simp [reflAut, mk_singleton_eq]
+
 @[simp] private lemma reflAut_of_one : reflAut (of 1) = (of 1)⁻¹ := by
   simp [reflAut, mk_singleton_eq]
 

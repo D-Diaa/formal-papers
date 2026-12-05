@@ -50,9 +50,11 @@ variable (F : Type*) [Field F] [NumberField F] {n : ℕ}
 
 theorem canonicalHermitianNormSq_def (v : Fin n → F) :
     canonicalHermitianNormSq F v = ∑ σ : (F →+* ℂ), ∑ i : Fin n, Complex.normSq (σ (v i)) := rfl
+
 theorem canonicalHermitianRealInner_def (v w : Fin n → F) :
     canonicalHermitianRealInner F v w =
       ∑ σ : (F →+* ℂ), ∑ i : Fin n, (σ (v i) * star (σ (w i))).re := rfl
+
 theorem canonicalHermitianNorm_def (v : Fin n → F) :
     canonicalHermitianNorm F v = Real.sqrt (canonicalHermitianNormSq F v) := rfl
 
@@ -1030,6 +1032,7 @@ theorem canonicalHermitianRealInner_rat_eq {n : ℕ} (v w : Fin n → ℚ) :
     rw [hσ (v i), hσ (w i)]
     simp [Complex.mul_re]
   simp only [hconst, Finset.sum_const, Finset.card_univ, hcard, one_smul]
+
 @[simp]
 theorem canonicalHermitianNormSq_rat_eq {n : ℕ} (v : Fin n → ℚ) :
     canonicalHermitianNormSq ℚ v = ∑ i : Fin n, (v i : ℝ) ^ 2 := by

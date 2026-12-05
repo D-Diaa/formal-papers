@@ -61,6 +61,7 @@ theorem nontrivial_lp_real_volume (p : ℝ≥0∞) : Nontrivial (Lp ℝ p (volum
     rw [measure_eq_zero_iff_ae_notMem]; filter_upwards [hind] with x hx hxmem
     simp [indicator_of_mem hxmem] at hx
   simp [Real.volume_Ioc] at hnull
+
 /-- Standard `Nontrivial` instance on `Lp ℝ p (volume : Measure ℝ)`. -/
 scoped instance instNontrivialLpRealVolume (p : ℝ≥0∞) : Nontrivial (Lp ℝ p (volume : Measure ℝ)) :=
   nontrivial_lp_real_volume p
@@ -88,23 +89,28 @@ def lpShiftGroup (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ) :
       (by dsimp only [φ, Function.uncurry_apply_pair, ContinuousMap.coe_mk]; fun_prop)
     exact (continuousAt_const : ContinuousAt (fun _ : ℝ ↦ f) 0).compMeasurePreservingLp
       hφ.continuousAt (fun t ↦ measurePreserving_sub_right volume (g * t)) hp
+
 theorem lpShiftGroup_apply_def (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ) :
     lpShiftGroup p hp g t = (Lp.compMeasurePreservingₗᵢ ℝ (fun x : ℝ ↦ x - g * t)
       (measurePreserving_sub_right volume (g * t))).toContinuousLinearMap := by
   rw [lpShiftGroup]; rfl
+
 /-- `lpShiftGroup p hp g t f` agrees almost everywhere with `x ↦ f (x - g * t)`. -/
 theorem coeFn_lpShiftGroup (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ)
     (f : Lp ℝ p (volume : Measure ℝ)) :
     (lpShiftGroup p hp g t f : ℝ → ℝ) =ᵐ[volume] fun x ↦ (f : ℝ → ℝ) (x - g * t) :=
   Lp.coeFn_compMeasurePreserving f (measurePreserving_sub_right volume (g * t))
+
 /-- Each operator of `lpShiftGroup` is an isometry on `Lp ℝ p volume`. -/
 @[simp, grind =] theorem norm_lpShiftGroup_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ)
     (f : Lp ℝ p (volume : Measure ℝ)) : ‖lpShiftGroup p hp g t f‖ = ‖f‖ :=
   (Lp.compMeasurePreservingₗᵢ ℝ (fun x : ℝ ↦ x - g * t)
     (measurePreserving_sub_right volume (g * t))).norm_map f
+
 /-- Every operator in `lpShiftGroup` has exact operator norm `1`. -/
 @[simp, grind =] theorem norm_lpShiftGroup (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ) :
     ‖lpShiftGroup p hp g t‖ = 1 := LinearIsometry.norm_toContinuousLinearMap _
+
 /-- `lpShiftGroup` has the isometric two-sided growth bound `(0, 1)`. -/
 theorem lpShiftGroup_hasGrowthBound (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ) :
     (lpShiftGroup p hp g).HasGrowthBound 0 1 :=
@@ -117,11 +123,13 @@ theorem lpShiftGroup_hasGrowthBound (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p �
 def HasLocallyACDerivLp (p : ℝ≥0∞) (f f' : Lp ℝ p (volume : Measure ℝ)) : Prop :=
   ∃ F : ℝ → ℝ, (∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval F a b) ∧
     (f : ℝ → ℝ) =ᵐ[volume] F ∧ ∀ a b : ℝ, F b - F a = ∫ y in a..b, (f' : ℝ → ℝ) y
+
 theorem hasLocallyACDerivLp_def (p : ℝ≥0∞) (f f' : Lp ℝ p (volume : Measure ℝ)) :
     HasLocallyACDerivLp p f f' =
       ∃ F : ℝ → ℝ, (∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval F a b) ∧
         (f : ℝ → ℝ) =ᵐ[volume] F ∧ ∀ a b : ℝ, F b - F a = ∫ y in a..b, (f' : ℝ → ℝ) y := by
   rw [HasLocallyACDerivLp]
+
 theorem hasLocallyACDerivLp_iff (p : ℝ≥0∞) (f f' : Lp ℝ p (volume : Measure ℝ)) :
     HasLocallyACDerivLp p f f' ↔
       ∃ F : ℝ → ℝ, (∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval F a b) ∧
@@ -134,6 +142,7 @@ private lemma continuous_of_forall_ac {F : ℝ → ℝ}
   have hcont : ContinuousOn F (Icc (x - 1) (x + 1)) := by
     rw [← uIcc_of_le (by linarith)]; exact (hAC (x - 1) (x + 1) (by linarith)).continuousOn
   exact hcont.continuousAt (Icc_mem_nhds (by linarith) (by linarith))
+
 /-- Two locally absolutely continuous representatives of the same `Lp` class `f` agree on `ℝ`. -/
 theorem HasLocallyACDerivLp.representative_unique {p : ℝ≥0∞} {f : Lp ℝ p (volume : Measure ℝ)}
     {F₁ F₂ : ℝ → ℝ} (hAC₁ : ∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval F₁ a b)
@@ -149,6 +158,7 @@ private lemma intervalIntegrable_coeFn_lp {p : ℝ≥0∞} [Fact (1 ≤ p)] (w :
   have : IsFiniteMeasure (volume.restrict (uIoc a b)) :=
     isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
   exact ((Lp.memLp w).restrict (uIoc a b)).integrable Fact.out
+
 /-- Any `F` with `F b - F a = ∫ y in a..b, f' y` (`f' : Lp ℝ p volume`, `1 ≤ p`) has derivative
 `f' x` at almost every `x : ℝ`. -/
 theorem HasLocallyACDerivLp.ae_hasDerivAt {p : ℝ≥0∞} [Fact (1 ≤ p)]
@@ -167,6 +177,7 @@ theorem HasLocallyACDerivLp.ae_hasDerivAt {p : ℝ≥0∞} [Fact (1 ≤ p)]
     rw [hF_eq]; exact (hx (uIcc_of_le hab ▸ Ioo_subset_Icc_self hxmem) 0 h0mem).const_add (F 0)
   filter_upwards [ae_all_iff.mpr hall] with x hx; obtain ⟨n, hn⟩ := exists_nat_gt |x|
   exact hx n ⟨by linarith [(abs_lt.mp hn).1], by linarith [(abs_lt.mp hn).2]⟩
+
 /-- The `Lp` derivative `f'` in `HasLocallyACDerivLp p f f'` is unique. -/
 theorem HasLocallyACDerivLp.deriv_unique {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f f₁' f₂' : Lp ℝ p (volume : Measure ℝ)}
@@ -189,6 +200,7 @@ private lemma ae_setIntegral_Ioc_shift_congr {φ ψ : ℝ → ℝ} (hφψ : φ =
     exact hN0
   filter_upwards [hcomm] with x hx
   exact integral_congr_ae (hx.mono fun s hs ↦ Classical.not_not.mp fun hne ↦ hs (hNsub hne))
+
 private lemma integrable_uncurry_shift_on_prod (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ)
     (w : LpR p) {w₀ : ℝ → ℝ} (hw₀_meas : Measurable w₀) (hw_ae : (w : ℝ → ℝ) =ᵐ[volume] w₀)
     {A : Set ℝ} (hA : volume A < ∞) : Integrable (Function.uncurry fun s x ↦ w₀ (x - g * s))
@@ -215,6 +227,7 @@ private lemma integrable_uncurry_shift_on_prod (p : ℝ≥0∞) [Fact (1 ≤ p)]
     rw [L1.norm_eq_integral_norm]; exact integral_congr_ae ((hslice_ae s).fun_comp norm)
   rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _), hnorm_eq]
   exact (R.le_opNorm _).trans_eq (by rw [norm_lpShiftGroup_apply])
+
 /-- **Bochner–Fubini representation of `lpShiftGroup` orbit integrals** (`1 ≤ p < ∞`, `0 ≤ t`). -/
 theorem coeFn_integral_Ioc_lpShiftGroup (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ)
     {t : ℝ} (ht : 0 ≤ t) (w : Lp ℝ p (volume : Measure ℝ)) :
@@ -251,6 +264,7 @@ private lemma integral_shift_line_eq {φ : ℝ → ℝ} (g x t : ℝ) :
   rw [show (fun s : ℝ ↦ (-g) * φ (x - g * s)) = fun s : ℝ ↦ (-g) * φ (x + -g * s) by
       funext s; ring_nf, intervalIntegral.integral_const_mul, ← smul_eq_mul, h1, h2]
   simp [sub_eq_add_neg]
+
 private lemma tendsto_lpShiftGroup_quot_of_hasLocallyACDerivLp
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ) {f f' : LpR p}
     (hf : HasLocallyACDerivLp p f f') :
@@ -272,11 +286,13 @@ private lemma tendsto_lpShiftGroup_quot_of_hasLocallyACDerivLp
   dsimp only [Pi.sub_apply, Function.comp_apply] at h1 h2 ⊢
   rw [hxR, hxC, ← intervalIntegral.integral_of_le ht.le, integral_shift_line_eq,
     ← hFTC x (x - g * t), h1, h2, h3]
+
 /-- Every `f` satisfying `HasLocallyACDerivLp p f f'` lies in `(lpShiftGroup p hp g).domain`. -/
 theorem HasLocallyACDerivLp.mem_lpShiftGroup_domain {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ)
     {f f' : Lp ℝ p (volume : Measure ℝ)} (hf : HasLocallyACDerivLp p f f') :
     f ∈ (lpShiftGroup p hp g).domain := ((lpShiftGroup p hp g).mem_domain_iff_tendsto f).mpr
       ⟨-g • f', tendsto_lpShiftGroup_quot_of_hasLocallyACDerivLp p hp g hf⟩
+
 /-- **Generator evaluation on `L^p(ℝ)`**: `(lpShiftGroup p hp g).generator f = -g • f'`. -/
 theorem lpShiftGroup_generator_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (g : ℝ)
     {f f' : Lp ℝ p (volume : Measure ℝ)} (hf : HasLocallyACDerivLp p f f') :
@@ -297,6 +313,7 @@ private lemma ae_eq_const_of_forall_shift_ae_eq {u : ℝ → ℝ} (hu : Measurab
     rw [hrew]; exact (measurePreserving_add_left volume x₀).comp (Measure.measurePreserving_neg _)
   refine ⟨u x₀, ?_⟩; filter_upwards [hmp.quasiMeasurePreserving.ae_eq_comp hx₀] with z hz
   dsimp only [Function.comp_apply] at hz; rwa [sub_sub_cancel] at hz
+
 /-- **Exact generator domain characterization on `L^p(ℝ)` (`1 ≤ p < ∞`, `g ≠ 0`)**. -/
 theorem mem_lpShiftGroup_domain_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) {g : ℝ}
     (hg : g ≠ 0) (f : Lp ℝ p (volume : Measure ℝ)) : f ∈ (lpShiftGroup p hp g).domain ↔
@@ -352,6 +369,7 @@ theorem mem_lpShiftGroup_domain_iff (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p �
     (LipschitzWith.const c).lipschitzOnWith.absolutelyContinuousOnInterval, ?_, fun a b ↦ ?_⟩
   · filter_upwards [hf₀_ae, hc] with x hx1 hx2; dsimp only [u, Pi.add_apply] at hx2 ⊢; linarith
   · simp only [Pi.add_apply, add_sub_add_right_eq_sub, hH_sub]
+
 /-- Specialization of `mem_lpShiftGroup_domain_iff` to positive transport speed `0 < g`. -/
 theorem mem_lpShiftGroup_domain_iff_of_pos (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) {g : ℝ}
     (hg : 0 < g) (f : Lp ℝ p (volume : Measure ℝ)) : f ∈ (lpShiftGroup p hp g).domain ↔
@@ -367,6 +385,7 @@ theorem HasLocallyACDerivLp.eq_zero_of_nonpos {p : ℝ≥0∞} {f : Lp ℝ p (vo
   Measure.eqOn_of_ae_eq (Filter.EventuallyEq.trans (ae_restrict_of_ae hfF.symm) hf_nonpos)
     (continuous_of_forall_ac hAC).continuousOn continuousOn_const
     (by rw [interior_Iic, closure_Iio]) hx
+
 /-- Any locally AC representative `F` of `f` vanishing a.e. on `(-∞, 0]` satisfies `F 0 = 0`. -/
 theorem HasLocallyACDerivLp.apply_zero_eq_zero {p : ℝ≥0∞} {f : Lp ℝ p (volume : Measure ℝ)}
     {F : ℝ → ℝ} (hAC : ∀ a b : ℝ, a ≤ b → AbsolutelyContinuousOnInterval F a b)
@@ -387,6 +406,7 @@ private lemma eq_zero_of_integrable_tendsto_atTop {F : ℝ → ℝ} (hF : Integr
     · rw [setLIntegral_const, Real.volume_Ioi, ENNReal.mul_top (by positivity)]
     · rw [Real.eNorm_eq_ofReal_abs, ← Real.norm_eq_abs]; exact ENNReal.ofReal_le_ofReal (hR x hx.le)
   exact hF.integrableOn.2.ne hinf
+
 private lemma hasLocallyACDerivLp_l1_tail_eq {f f' : LpR 1} {F : ℝ → ℝ}
     (hfF : (f : ℝ → ℝ) =ᵐ[volume] F) (hFTC : ∀ a b : ℝ, F b - F a = ∫ y in a..b, (f' : ℝ → ℝ) y) :
     (F 0 + ∫ y in Ioi (0 : ℝ), (f' : ℝ → ℝ) y = 0) ∧
@@ -405,16 +425,19 @@ private lemma hasLocallyACDerivLp_l1_tail_eq {f f' : LpR 1} {F : ℝ → ℝ}
   have h0top := eq_zero_of_integrable_tendsto_atTop hF_int htop
   have h0bot := eq_zero_of_integrable_tendsto_atTop hF_int.comp_neg
     (hbot.comp tendsto_neg_atTop_atBot); exact ⟨h0top, h0bot, h0top ▸ htop, h0bot ▸ hbot⟩
+
 /-- Any witness `F` of `HasLocallyACDerivLp 1 f f'` vanishes at `+∞`. -/
 theorem HasLocallyACDerivLp.tendsto_atTop_zero {f f' : Lp ℝ 1 (volume : Measure ℝ)} {F : ℝ → ℝ}
     (hfF : (f : ℝ → ℝ) =ᵐ[volume] F)
     (hFTC : ∀ a b : ℝ, F b - F a = ∫ y in a..b, (f' : ℝ → ℝ) y) : Tendsto F atTop (𝓝 0) :=
   (hasLocallyACDerivLp_l1_tail_eq hfF hFTC).2.2.1
+
 /-- Any witness `F` of `HasLocallyACDerivLp 1 f f'` vanishes at `-∞`. -/
 theorem HasLocallyACDerivLp.tendsto_atBot_zero {f f' : Lp ℝ 1 (volume : Measure ℝ)} {F : ℝ → ℝ}
     (hfF : (f : ℝ → ℝ) =ᵐ[volume] F)
     (hFTC : ∀ a b : ℝ, F b - F a = ∫ y in a..b, (f' : ℝ → ℝ) y) : Tendsto F atBot (𝓝 0) :=
   (hasLocallyACDerivLp_l1_tail_eq hfF hFTC).2.2.2
+
 /-- For `f, f' : Lp ℝ 1 volume` with `HasLocallyACDerivLp 1 f f'`, `∫ x, f' x = 0`. -/
 theorem HasLocallyACDerivLp.integral_deriv_eq_zero {f f' : Lp ℝ 1 (volume : Measure ℝ)}
     (hf : HasLocallyACDerivLp 1 f f') : ∫ x, (f' : ℝ → ℝ) x = 0 := by
@@ -440,10 +463,12 @@ private def mkLpEndCLM {p : ℝ≥0∞} [Fact (1 ≤ p)] (Φ : LpR p → ℝ →
           Lp.coeFn_smul r ((hmem f).toLp (Φ f)), (hmem f).coeFn_toLp, hsmul r f] with x h1 h2 h3 h4
         dsimp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply] at h2 ⊢; rw [h1, h2, h3, h4] } C
     (fun f ↦ by dsimp only [LinearMap.coe_mk, AddHom.coe_mk]; rw [Lp.norm_toLp]; exact hbound f)
+
 private lemma quasiMeasurePreserving_mul_left_real {α : ℝ} (hα : 0 < α) :
     QuasiMeasurePreserving (fun x : ℝ ↦ α * x) volume volume := ⟨by fun_prop, by
   rw [show (fun x : ℝ ↦ α * x) = fun x : ℝ ↦ α • x from rfl, Measure.map_addHaar_smul volume hα.ne']
   exact Measure.smul_absolutelyContinuous⟩
+
 private lemma eLpNorm_comp_mul_left_real {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
     {α : ℝ} (hα : 0 < α) {g : ℝ → ℝ} (hg : AEStronglyMeasurable g volume) :
     eLpNorm (fun x : ℝ ↦ g (α * x)) p volume =
@@ -464,11 +489,13 @@ private lemma eLpNorm_comp_mul_left_real {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp :
       abs_of_pos (inv_pos.mpr hα), lintegral_smul_measure, smul_eq_mul]
   rw [hmap, ENNReal.mul_rpow_of_nonneg _ _ (by positivity),
     ENNReal.ofReal_rpow_of_pos (inv_pos.mpr hα), Real.inv_rpow hα.le, ← Real.rpow_neg hα.le]
+
 private lemma memLp_scale_real (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ) (hα : 0 < α)
     (f : LpR p) : MemLp (fun x : ℝ ↦ c * (f : ℝ → ℝ) (α * x)) p volume := by
   refine (?_ : MemLp (fun x : ℝ ↦ (f : ℝ → ℝ) (α * x)) p volume).const_mul c
   rw [memLp_iff, eLpNorm_comp_mul_left_real hp hα (Lp.aestronglyMeasurable f)]
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (Lp.eLpNorm_lt_top f)
+
 private lemma norm_scale_real_eq (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ) (hα : 0 < α)
     (f : LpR p) : (eLpNorm (fun x : ℝ ↦ c * (f : ℝ → ℝ) (α * x)) p volume).toReal =
       |c| * α ^ (-(1 / p.toReal)) * ‖f‖ := by
@@ -489,17 +516,20 @@ def lpScaleCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ) (
       filter_upwards [(quasiMeasurePreserving_mul_left_real hα).ae_eq_comp (Lp.coeFn_smul r f)]
         with x hx; dsimp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul] at hx; rw [hx]
       ring) (|c| * α ^ (-(1 / p.toReal))) (fun f ↦ (norm_scale_real_eq p hp c α hα f).le)
+
 /-- `lpScaleCLM p hp c α hα f` agrees almost everywhere with `x ↦ c * f (α * x)`. -/
 theorem coeFn_lpScaleCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ) (hα : 0 < α)
     (f : Lp ℝ p (volume : Measure ℝ)) :
     (lpScaleCLM p hp c α hα f : ℝ → ℝ) =ᵐ[volume] fun x ↦ c * (f : ℝ → ℝ) (α * x) :=
   (memLp_scale_real p hp c α hα f).coeFn_toLp
+
 /-- Exact vector norm identity `‖lpScaleCLM p hp c α hα f‖ = |c| * α ^ (-(1 / p.toReal)) * ‖f‖`. -/
 @[simp, grind =] theorem norm_lpScaleCLM_apply (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ)
     (hα : 0 < α) (f : Lp ℝ p (volume : Measure ℝ)) :
     ‖lpScaleCLM p hp c α hα f‖ = |c| * α ^ (-(1 / p.toReal)) * ‖f‖ := by
   rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_lpScaleCLM p hp c α hα f),
     norm_scale_real_eq p hp c α hα f]
+
 /-- Exact operator norm `‖lpScaleCLM p hp c α hα‖ = |c| * α ^ (-(1 / p.toReal))`. -/
 @[simp, grind =] theorem norm_lpScaleCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c α : ℝ)
     (hα : 0 < α) : ‖lpScaleCLM p hp c α hα‖ = |c| * α ^ (-(1 / p.toReal)) := by
@@ -507,10 +537,12 @@ theorem coeFn_lpScaleCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) (c �
     (norm_lpScaleCLM_apply p hp c α hα f).le) ?_
   obtain ⟨f, hf⟩ := exists_ne (0 : LpR p); have hle := (lpScaleCLM p hp c α hα).le_opNorm f
   rw [norm_lpScaleCLM_apply] at hle; exact le_of_mul_le_mul_right hle (norm_pos_iff.mpr hf)
+
 /-- Specialization of `norm_lpScaleCLM` to `p = 1`: `‖lpScaleCLM 1 _ c α hα‖ = |c| * α⁻¹`. -/
 theorem norm_l1ScaleCLM (c α : ℝ) (hα : 0 < α) :
     ‖lpScaleCLM 1 ENNReal.one_ne_top c α hα‖ = |c| * α⁻¹ := by
   rw [norm_lpScaleCLM, ENNReal.toReal_one, div_one, Real.rpow_neg_one]
+
 /-- Change-of-variables mass identity for `lpScaleCLM` on `L¹(ℝ)` (`0 < α`). -/
 theorem integral_l1ScaleCLM (c α : ℝ) (hα : 0 < α) (f : Lp ℝ 1 (volume : Measure ℝ)) :
     ∫ x, (lpScaleCLM 1 ENNReal.one_ne_top c α hα f : ℝ → ℝ) x = c * α⁻¹ * ∫ x, (f : ℝ → ℝ) x := by
@@ -522,31 +554,40 @@ theorem integral_l1ScaleCLM (c α : ℝ) (hα : 0 < α) (f : Lp ℝ 1 (volume : 
 
 /-- The nonnegative cone `{f : Lp ℝ p volume | 0 ≤ f}` on `Lp ℝ p volume`. -/
 def lpNonnegCone (p : ℝ≥0∞) : Set (Lp ℝ p (volume : Measure ℝ)) := {f | 0 ≤ f}
+
 theorem lpNonnegCone_def (p : ℝ≥0∞) :
     lpNonnegCone p = {f : Lp ℝ p (volume : Measure ℝ) | 0 ≤ f} := by rw [lpNonnegCone]
+
 @[simp, grind =] theorem mem_lpNonnegCone_iff {p : ℝ≥0∞} (f : Lp ℝ p (volume : Measure ℝ)) :
     f ∈ lpNonnegCone p ↔ 0 ≤ f := by rw [lpNonnegCone, Set.mem_ofPred_eq]
+
 theorem mem_lpNonnegCone_iff_ae {p : ℝ≥0∞} (f : Lp ℝ p (volume : Measure ℝ)) :
     f ∈ lpNonnegCone p ↔ 0 ≤ᵐ[volume] (f : ℝ → ℝ) := by rw [mem_lpNonnegCone_iff, ← Lp.coeFn_nonneg]
+
 /-- The zero function belongs to `lpNonnegCone p`. -/
 theorem zero_mem_lpNonnegCone (p : ℝ≥0∞) :
     (0 : Lp ℝ p (volume : Measure ℝ)) ∈ lpNonnegCone p := by rw [mem_lpNonnegCone_iff]
+
 /-- `lpNonnegCone p` is closed in `Lp ℝ p volume`. -/
 theorem isClosed_lpNonnegCone (p : ℝ≥0∞) [Fact (1 ≤ p)] : IsClosed (lpNonnegCone p) := by
   rw [lpNonnegCone_def]; exact isClosed_Ici
+
 /-- `lpNonnegCone p` is closed under addition. -/
 theorem add_mem_lpNonnegCone {p : ℝ≥0∞} {f g : Lp ℝ p (volume : Measure ℝ)}
     (hf : f ∈ lpNonnegCone p) (hg : g ∈ lpNonnegCone p) : f + g ∈ lpNonnegCone p := by
   rw [mem_lpNonnegCone_iff] at hf hg ⊢; exact add_nonneg hf hg
+
 /-- `lpNonnegCone p` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_lpNonnegCone {p : ℝ≥0∞} {r : ℝ} (hr : 0 ≤ r)
     {f : Lp ℝ p (volume : Measure ℝ)} (hf : f ∈ lpNonnegCone p) : r • f ∈ lpNonnegCone p := by
   rw [mem_lpNonnegCone_iff_ae] at hf ⊢; filter_upwards [Lp.coeFn_smul r f, hf] with x hx1 hx2
   dsimp only [Pi.zero_apply, Pi.smul_apply, smul_eq_mul] at hx1 hx2 ⊢
   rw [hx1]; exact mul_nonneg hr hx2
+
 /-- `lpNonnegCone p` is convex over `ℝ`. -/
 theorem convex_lpNonnegCone (p : ℝ≥0∞) : Convex ℝ (lpNonnegCone p) := fun _ hf _ hg _ _ ha hb _ ↦
   add_mem_lpNonnegCone (smul_mem_lpNonnegCone ha hf) (smul_mem_lpNonnegCone hb hg)
+
 /-- `lpShiftGroup` preserves `lpNonnegCone p` at every real time `t`. -/
 theorem lpShiftGroup_mem_lpNonnegCone {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) (g t : ℝ)
     {f : Lp ℝ p (volume : Measure ℝ)} (hf : f ∈ lpNonnegCone p) :
@@ -554,6 +595,7 @@ theorem lpShiftGroup_mem_lpNonnegCone {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p 
   rw [mem_lpNonnegCone_iff_ae] at hf ⊢; filter_upwards [coeFn_lpShiftGroup p hp g t f,
     (measurePreserving_sub_right volume (g * t)).quasiMeasurePreserving.tendsto_ae.eventually hf]
     with x hx1 hx2; simpa only [Pi.zero_apply, hx1] using hx2
+
 /-- `lpScaleCLM` preserves `lpNonnegCone p` when `0 ≤ c` and `0 < α`. -/
 theorem lpScaleCLM_mem_lpNonnegCone {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) {c α : ℝ}
     (hc : 0 ≤ c) (hα : 0 < α) {f : Lp ℝ p (volume : Measure ℝ)} (hf : f ∈ lpNonnegCone p) :
@@ -574,10 +616,12 @@ def lpSupportIciZeroSubmodule (p : ℝ≥0∞) : Submodule ℝ (Lp ℝ p (volume
     rw [Set.mem_ofPred_eq] at hf ⊢; filter_upwards [ae_restrict_of_ae (Lp.coeFn_smul r f), hf]
       with x hx1 hx2; dsimp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hx1 hx2 ⊢
     rw [hx1, hx2, mul_zero]
+
 @[simp, grind =] theorem mem_lpSupportIciZeroSubmodule_iff {p : ℝ≥0∞}
     (f : Lp ℝ p (volume : Measure ℝ)) :
     f ∈ lpSupportIciZeroSubmodule p ↔ (f : ℝ → ℝ) =ᵐ[volume.restrict (Iic 0)] 0 := by
   rw [lpSupportIciZeroSubmodule]; rfl
+
 /-- `lpSupportIciZeroSubmodule p` is closed in `Lp ℝ p volume`. -/
 theorem isClosed_lpSupportIciZeroSubmodule (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     IsClosed (lpSupportIciZeroSubmodule p : Set (Lp ℝ p (volume : Measure ℝ))) := by
@@ -588,6 +632,7 @@ theorem isClosed_lpSupportIciZeroSubmodule (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     have h0 := Lp.coeFn_zero ℝ p (volume.restrict (Iic (0 : ℝ)))
     exact ⟨fun hf ↦ hR.trans (hf.trans h0.symm), fun hf ↦ hR.symm.trans (hf.trans h0)⟩
   rw [heq]; exact isClosed_singleton.preimage R.continuous
+
 /-- Right shifts `lpShiftGroup p hp g t` (`0 ≤ g`, `0 ≤ t`) preserve `lpSupportIciZeroSubmodule`. -/
 theorem lpShiftGroup_mem_lpSupportIciZeroSubmodule {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
     {g t : ℝ} (hg : 0 ≤ g) (ht : 0 ≤ t) {f : Lp ℝ p (volume : Measure ℝ)}
@@ -600,6 +645,7 @@ theorem lpShiftGroup_mem_lpSupportIciZeroSubmodule {p : ℝ≥0∞} [Fact (1 ≤
     (measurePreserving_sub_right volume (g * t)).quasiMeasurePreserving.tendsto_ae.eventually hae]
     with x hx1 hx2 hx_le
   rw [hx1]; exact hx2 (by linarith [mem_Iic.mp hx_le, mul_nonneg hg ht])
+
 /-- Dilation `lpScaleCLM p hp c α hα` (`0 < α`) preserves `lpSupportIciZeroSubmodule p`. -/
 theorem lpScaleCLM_mem_lpSupportIciZeroSubmodule {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
     (c : ℝ) {α : ℝ} (hα : 0 < α) {f : Lp ℝ p (volume : Measure ℝ)}
@@ -628,22 +674,26 @@ def lpZeroNonposCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] :
       · simp [h]) 1 (fun f ↦ by
       rw [one_mul, Lp.norm_def]; exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f)
         (eLpNorm_indicator_le (f : ℝ → ℝ) measurableSet_Ioi.nullMeasurableSet))
+
 /-- `lpZeroNonposCLM p f` agrees almost everywhere with `(Ioi 0).indicator f`. -/
 theorem coeFn_lpZeroNonposCLM (p : ℝ≥0∞) [Fact (1 ≤ p)] (f : Lp ℝ p (volume : Measure ℝ)) :
     (lpZeroNonposCLM p f : ℝ → ℝ) =ᵐ[volume] (Ioi (0 : ℝ)).indicator (f : ℝ → ℝ) :=
   (MemLp.indicator measurableSet_Ioi.nullMeasurableSet (Lp.memLp f)).coeFn_toLp
+
 /-- `lpZeroNonposCLM p` is contractive (`‖lpZeroNonposCLM p‖ ≤ 1`). -/
 theorem norm_lpZeroNonposCLM_le (p : ℝ≥0∞) [Fact (1 ≤ p)] : ‖lpZeroNonposCLM p‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by
     rw [one_mul, Lp.norm_def, eLpNorm_congr_ae (coeFn_lpZeroNonposCLM p f), Lp.norm_def]
     exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f)
       (eLpNorm_indicator_le (f : ℝ → ℝ) measurableSet_Ioi.nullMeasurableSet)
+
 /-- `lpZeroNonposCLM p` maps every `f` into `lpSupportIciZeroSubmodule p`. -/
 theorem lpZeroNonposCLM_mem_lpSupportIciZeroSubmodule (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (f : Lp ℝ p (volume : Measure ℝ)) : lpZeroNonposCLM p f ∈ lpSupportIciZeroSubmodule p := by
   rw [mem_lpSupportIciZeroSubmodule_iff, EventuallyEq, ae_restrict_iff' measurableSet_Iic]
   filter_upwards [coeFn_lpZeroNonposCLM p f] with x hx hx_le
   rw [hx, indicator_of_notMem (not_lt.mpr hx_le)]; rfl
+
 /-- `lpZeroNonposCLM p` preserves nonnegativity (`lpNonnegCone p`). -/
 theorem lpZeroNonposCLM_mem_lpNonnegCone {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : Lp ℝ p (volume : Measure ℝ)} (hf : f ∈ lpNonnegCone p) :
@@ -651,6 +701,7 @@ theorem lpZeroNonposCLM_mem_lpNonnegCone {p : ℝ≥0∞} [Fact (1 ≤ p)]
   rw [mem_lpNonnegCone_iff_ae] at hf ⊢
   filter_upwards [coeFn_lpZeroNonposCLM p f, hf] with x hx1 hx2
   dsimp only [Pi.zero_apply] at hx2 ⊢; rw [hx1]; exact indicator_nonneg (fun _ _ ↦ hx2) x
+
 /-- `lpZeroNonposCLM p` acts as the identity on `lpSupportIciZeroSubmodule p`. -/
 theorem lpZeroNonposCLM_eq_self_of_mem {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {f : Lp ℝ p (volume : Measure ℝ)} (hf : f ∈ lpSupportIciZeroSubmodule p) :
@@ -661,6 +712,7 @@ theorem lpZeroNonposCLM_eq_self_of_mem {p : ℝ≥0∞} [Fact (1 ≤ p)]
   rcases lt_or_ge 0 x with hxpos | hxle
   · exact indicator_of_mem hxpos _
   · rw [indicator_of_notMem (not_lt.mpr hxle), hx2 hxle]
+
 @[simp, grind =] theorem lpZeroNonposCLM_idem (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (f : Lp ℝ p (volume : Measure ℝ)) :
     lpZeroNonposCLM p (lpZeroNonposCLM p f) = lpZeroNonposCLM p f :=
@@ -672,9 +724,12 @@ theorem lpZeroNonposCLM_eq_self_of_mem {p : ℝ≥0∞} [Fact (1 ≤ p)]
 functions (`BoundedContinuousFunction.uniformContinuousSubmodule ℝ ℝ ℝ`). -/
 abbrev BoundedUniformContinuousFun : Type :=
   BoundedContinuousFunction.uniformContinuousSubmodule ℝ ℝ ℝ
+
 private def bucConstOne : BoundedUniformContinuousFun :=
   ⟨1, (BoundedContinuousFunction.mem_uniformContinuousSubmodule 1).mpr uniformContinuous_const⟩
+
 private lemma norm_bucConstOne : ‖bucConstOne‖ = 1 := norm_one (α := ℝ →ᵇ ℝ)
+
 /-- Standard `Nontrivial` instance on `BoundedUniformContinuousFun`. -/
 scoped instance instNontrivialBoundedUniformContinuousFun :
     Nontrivial BoundedUniformContinuousFun :=
@@ -685,24 +740,30 @@ scoped instance instNontrivialBoundedUniformContinuousFun :
 def bucEvalCLM (x : ℝ) : BoundedUniformContinuousFun →L[ℝ] ℝ :=
   (BoundedContinuousFunction.evalCLM ℝ x).comp
     (BoundedContinuousFunction.uniformContinuousSubmodule ℝ ℝ ℝ).subtypeL
+
 theorem bucEvalCLM_def (x : ℝ) : bucEvalCLM x = (BoundedContinuousFunction.evalCLM ℝ x).comp
     (BoundedContinuousFunction.uniformContinuousSubmodule ℝ ℝ ℝ).subtypeL := by rw [bucEvalCLM]
+
 @[simp, grind =] theorem bucEvalCLM_apply (x : ℝ) (f : BoundedUniformContinuousFun) :
     bucEvalCLM x f = f.val x := by rw [bucEvalCLM]; rfl
+
 /-- Point evaluation on `BoundedUniformContinuousFun` has operator norm at most `1`. -/
 theorem norm_bucEvalCLM_le (x : ℝ) : ‖bucEvalCLM x‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun f ↦ by
     rw [one_mul, bucEvalCLM_apply]; exact f.val.norm_coe_le_norm x
+
 /-- Point evaluation commutes with Bochner integration in `BoundedUniformContinuousFun`. -/
 theorem bucEvalCLM_integral {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {F : α → BoundedUniformContinuousFun} (hF : Integrable F μ) (x : ℝ) :
     (∫ a, F a ∂μ).val x = ∫ a, (F a).val x ∂μ := by
   simpa only [bucEvalCLM_apply] using ((bucEvalCLM x).integral_comp_comm hF).symm
+
 /-- Point evaluation preserves `HasSum` in `BoundedUniformContinuousFun`. -/
 theorem bucEvalCLM_hasSum {ι : Type*} {F : ι → BoundedUniformContinuousFun}
     {f : BoundedUniformContinuousFun} (h : HasSum F f) (x : ℝ) :
     HasSum (fun i ↦ (F i).val x) (f.val x) := by
   simpa only [Function.comp_def, bucEvalCLM_apply] using (bucEvalCLM x).hasSum h
+
 /-- Point evaluation commutes with unconditionally convergent series `tsum`. -/
 theorem bucEvalCLM_tsum {ι : Type*} {F : ι → BoundedUniformContinuousFun}
     (h : Summable F) (x : ℝ) : (∑' i, F i).val x = ∑' i, (F i).val x :=
@@ -723,6 +784,7 @@ private def bucShiftLI (h : ℝ) :
           ⟨fun x ↦ x + h, by fun_prop⟩‖ := by congr 1; ext x; simp
       _ ≤ ‖f.val.compContinuous ⟨fun x ↦ x - h, by fun_prop⟩‖ :=
           BoundedContinuousFunction.norm_compContinuous_le _ _
+
 /-- Isometric right-shift $C_0$-group `((bucShiftGroup g t f).val) x = f.val (x - g * t)` on
 `BoundedUniformContinuousFun`. -/
 def bucShiftGroup (g : ℝ) : StronglyContinuousGroup BoundedUniformContinuousFun where
@@ -746,14 +808,18 @@ def bucShiftGroup (g : ℝ) : StronglyContinuousGroup BoundedUniformContinuousFu
     have hdx : dist (x - g * t) (x - g * 0) < η := by
       simpa only [Real.dist_eq, mul_zero, sub_zero, sub_sub_cancel_left, abs_neg] using hgt
     exact (huc hdx).le
+
 @[simp, grind =] theorem coe_bucShiftGroup_apply (g t : ℝ) (f : BoundedUniformContinuousFun)
     (x : ℝ) : (bucShiftGroup g t f).val x = f.val (x - g * t) := by rw [bucShiftGroup]; rfl
+
 /-- Each operator of `bucShiftGroup` is an isometry on `BoundedUniformContinuousFun`. -/
 @[grind =] theorem norm_bucShiftGroup_apply (g t : ℝ) (f : BoundedUniformContinuousFun) :
     ‖bucShiftGroup g t f‖ = ‖f‖ := (bucShiftLI (g * t)).norm_map f
+
 /-- Every operator in `bucShiftGroup` has exact operator norm `1`. -/
 @[simp, grind =] theorem norm_bucShiftGroup (g t : ℝ) : ‖bucShiftGroup g t‖ = 1 :=
   LinearIsometry.norm_toContinuousLinearMap _
+
 /-- `bucShiftGroup` has the isometric two-sided growth bound `(0, 1)`. -/
 theorem bucShiftGroup_hasGrowthBound (g : ℝ) : (bucShiftGroup g).HasGrowthBound 0 1 :=
   (bucShiftGroup g).hasGrowthBound_zero_one_iff.mpr fun t ↦ (norm_bucShiftGroup g t).le
@@ -786,12 +852,14 @@ private lemma tendsto_bucShiftGroup_quot_of_hasDerivAt (g : ℝ)
     change (bucShiftGroup g t f).val x - f.val x = _; rw [coe_bucShiftGroup_apply]
   rw [hsub_val, ← hftc]
   refine setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_; rw [coe_bucShiftGroup_apply]; rfl
+
 /-- Any `f : BoundedUniformContinuousFun` with classical derivative everywhere in
 `BoundedUniformContinuousFun` belongs to `(bucShiftGroup g).domain`. -/
 theorem mem_bucShiftGroup_domain_of_hasDerivAt (g : ℝ) {f f' : BoundedUniformContinuousFun}
     (hf' : ∀ x : ℝ, HasDerivAt (f.val : ℝ → ℝ) (f'.val x) x) : f ∈ (bucShiftGroup g).domain :=
   ((bucShiftGroup g).mem_domain_iff_tendsto f).mpr
     ⟨-g • f', tendsto_bucShiftGroup_quot_of_hasDerivAt g hf'⟩
+
 /-- **Generator evaluation on `C_{ub}(ℝ)`**: `(bucShiftGroup g).generator` maps `f` to `-g • f'`. -/
 theorem bucShiftGroup_generator_apply (g : ℝ) {f f' : BoundedUniformContinuousFun}
     (hf' : ∀ x : ℝ, HasDerivAt (f.val : ℝ → ℝ) (f'.val x) x) :
@@ -800,6 +868,7 @@ theorem bucShiftGroup_generator_apply (g : ℝ) {f f' : BoundedUniformContinuous
       exact mem_bucShiftGroup_domain_of_hasDerivAt g hf'⟩ = -g • f' :=
   (bucShiftGroup g).generator_eq_of_tendsto (mem_bucShiftGroup_domain_of_hasDerivAt g hf')
     (tendsto_bucShiftGroup_quot_of_hasDerivAt g hf')
+
 /-- **Exact $C^1_{\mathrm{ub}}(\mathbb{R})$ generator domain characterization (`g ≠ 0`)**. -/
 theorem mem_bucShiftGroup_domain_iff {g : ℝ} (hg : g ≠ 0) (f : BoundedUniformContinuousFun) :
     f ∈ (bucShiftGroup g).domain ↔
@@ -833,10 +902,13 @@ def bucScaleCLM (c α : ℝ) : BoundedUniformContinuousFun →L[ℝ] BoundedUnif
       change ‖c • f.val.compContinuous ⟨fun x ↦ α * x, _⟩‖ ≤ |c| * ‖f.val‖
       rw [norm_smul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_left (f.val.norm_compContinuous_le _) (abs_nonneg c))
+
 @[simp, grind =] theorem coe_bucScaleCLM_apply (c α : ℝ) (f : BoundedUniformContinuousFun) (x : ℝ) :
     (bucScaleCLM c α f).val x = c * f.val (α * x) := by rw [bucScaleCLM]; rfl
+
 private lemma norm_bucScaleCLM_le (c α : ℝ) : ‖bucScaleCLM c α‖ ≤ |c| :=
   LinearMap.mkContinuous_norm_le _ (abs_nonneg c) _
+
 /-- When `α ≠ 0`, `bucScaleCLM c α` scales the supremum norm of every `f` by `|c|`. -/
 theorem norm_bucScaleCLM_apply {α : ℝ} (c : ℝ) (hα : α ≠ 0) (f : BoundedUniformContinuousFun) :
     ‖bucScaleCLM c α f‖ = |c| * ‖f‖ := by
@@ -850,6 +922,7 @@ theorem norm_bucScaleCLM_apply {α : ℝ} (c : ℝ) (hα : α ≠ 0) (f : Bounde
     _ ≤ |1| * ‖bucScaleCLM c α f‖ :=
         (bucScaleCLM 1 α⁻¹).le_of_opNorm_le (norm_bucScaleCLM_le 1 α⁻¹) _
     _ = ‖bucScaleCLM c α f‖ := by simp
+
 /-- Exact operator norm `‖bucScaleCLM c α‖ = |c|` on `BoundedUniformContinuousFun`. -/
 @[simp, grind =] theorem norm_bucScaleCLM (c α : ℝ) : ‖bucScaleCLM c α‖ = |c| := by
   refine le_antisymm (norm_bucScaleCLM_le c α) ?_
@@ -862,32 +935,41 @@ theorem norm_bucScaleCLM_apply {α : ℝ} (c : ℝ) (hα : α ≠ 0) (f : Bounde
 
 /-- Closed convex cone `{f : BoundedUniformContinuousFun | ∀ x : ℝ, 0 ≤ f.val x}`. -/
 def bucNonnegCone : Set BoundedUniformContinuousFun := {f | ∀ x : ℝ, 0 ≤ f.val x}
+
 theorem bucNonnegCone_def :
     bucNonnegCone = {f : BoundedUniformContinuousFun | ∀ x : ℝ, 0 ≤ f.val x} := by
   rw [bucNonnegCone]
+
 @[simp, grind =] theorem mem_bucNonnegCone_iff (f : BoundedUniformContinuousFun) :
     f ∈ bucNonnegCone ↔ ∀ x : ℝ, 0 ≤ f.val x := by rw [bucNonnegCone, Set.mem_ofPred_eq]
+
 /-- The zero function belongs to `bucNonnegCone`. -/
 theorem zero_mem_bucNonnegCone : (0 : BoundedUniformContinuousFun) ∈ bucNonnegCone :=
   fun _ ↦ le_rfl
+
 /-- `bucNonnegCone` is closed in `BoundedUniformContinuousFun`. -/
 theorem isClosed_bucNonnegCone : IsClosed bucNonnegCone := by
   rw [show bucNonnegCone = ⋂ x : ℝ, bucEvalCLM x ⁻¹' Ici 0 by ext f; simp [mem_bucNonnegCone_iff]]
   exact isClosed_iInter fun x ↦ isClosed_Ici.preimage (bucEvalCLM x).continuous
+
 /-- `bucNonnegCone` is closed under addition. -/
 theorem add_mem_bucNonnegCone {f g : BoundedUniformContinuousFun}
     (hf : f ∈ bucNonnegCone) (hg : g ∈ bucNonnegCone) : f + g ∈ bucNonnegCone :=
   fun x ↦ add_nonneg (hf x) (hg x)
+
 /-- `bucNonnegCone` is closed under nonnegative scalar multiplication. -/
 theorem smul_mem_bucNonnegCone {r : ℝ} (hr : 0 ≤ r) {f : BoundedUniformContinuousFun}
     (hf : f ∈ bucNonnegCone) : r • f ∈ bucNonnegCone := fun x ↦ mul_nonneg hr (hf x)
+
 /-- `bucNonnegCone` is convex over `ℝ`. -/
 theorem convex_bucNonnegCone : Convex ℝ bucNonnegCone := fun _ hf _ hg _ _ ha hb _ ↦
   add_mem_bucNonnegCone (smul_mem_bucNonnegCone ha hf) (smul_mem_bucNonnegCone hb hg)
+
 /-- `bucShiftGroup` preserves `bucNonnegCone` at every real time `t`. -/
 theorem bucShiftGroup_mem_bucNonnegCone (g t : ℝ) {f : BoundedUniformContinuousFun}
     (hf : f ∈ bucNonnegCone) : bucShiftGroup g t f ∈ bucNonnegCone :=
   fun x ↦ by rw [coe_bucShiftGroup_apply]; exact hf (x - g * t)
+
 /-- `bucScaleCLM c α` preserves `bucNonnegCone` when `0 ≤ c`. -/
 theorem bucScaleCLM_mem_bucNonnegCone {c : ℝ} (hc : 0 ≤ c) (α : ℝ)
     {f : BoundedUniformContinuousFun} (hf : f ∈ bucNonnegCone) :
@@ -900,9 +982,11 @@ def bucSupportIciZeroSubmodule : Submodule ℝ BoundedUniformContinuousFun where
   zero_mem' _ _ := rfl
   add_mem' {f g} hf hg x hx := by change f.val x + g.val x = 0; rw [hf x hx, hg x hx, add_zero]
   smul_mem' r {f} hf x hx := by change r * f.val x = 0; rw [hf x hx, mul_zero]
+
 @[simp, grind =] theorem mem_bucSupportIciZeroSubmodule_iff (f : BoundedUniformContinuousFun) :
     f ∈ bucSupportIciZeroSubmodule ↔ ∀ x ≤ 0, f.val x = 0 := by
   rw [bucSupportIciZeroSubmodule]; rfl
+
 /-- By continuity at `0`, vanishing on `(-∞, 0]` is equivalent to vanishing on `(-∞, 0)`. -/
 theorem mem_bucSupportIciZeroSubmodule_iff_lt (f : BoundedUniformContinuousFun) :
     f ∈ bucSupportIciZeroSubmodule ↔ ∀ x < 0, f.val x = 0 := by
@@ -910,6 +994,7 @@ theorem mem_bucSupportIciZeroSubmodule_iff_lt (f : BoundedUniformContinuousFun) 
   have heq : EqOn (f.val : ℝ → ℝ) 0 (closure (Iio (0 : ℝ))) :=
     EqOn.closure (fun y hy ↦ hf y hy) f.val.continuous continuous_const
   rw [closure_Iio] at heq; exact heq hx
+
 /-- `bucSupportIciZeroSubmodule` is closed in `BoundedUniformContinuousFun`. -/
 theorem isClosed_bucSupportIciZeroSubmodule :
     IsClosed (bucSupportIciZeroSubmodule : Set BoundedUniformContinuousFun) := by
@@ -917,16 +1002,19 @@ theorem isClosed_bucSupportIciZeroSubmodule :
       ⋂ x : {x : ℝ // x ≤ 0}, bucEvalCLM x.1 ⁻¹' {0} by
     ext f; simp [mem_bucSupportIciZeroSubmodule_iff]]
   exact isClosed_iInter fun x ↦ isClosed_singleton.preimage (bucEvalCLM x.1).continuous
+
 /-- Every `f ∈ bucSupportIciZeroSubmodule` satisfies `f.val 0 = 0`. -/
 theorem apply_zero_of_mem_bucSupportIciZeroSubmodule {f : BoundedUniformContinuousFun}
     (hf : f ∈ bucSupportIciZeroSubmodule) : f.val 0 = 0 :=
   (mem_bucSupportIciZeroSubmodule_iff f).mp hf 0 le_rfl
+
 /-- Right shifts `bucShiftGroup g t` (`0 ≤ g`, `0 ≤ t`) preserve `bucSupportIciZeroSubmodule`. -/
 theorem bucShiftGroup_mem_bucSupportIciZeroSubmodule {g t : ℝ} (hg : 0 ≤ g) (ht : 0 ≤ t)
     {f : BoundedUniformContinuousFun} (hf : f ∈ bucSupportIciZeroSubmodule) :
     bucShiftGroup g t f ∈ bucSupportIciZeroSubmodule := by
   rw [mem_bucSupportIciZeroSubmodule_iff] at hf ⊢
   intro x hx; rw [coe_bucShiftGroup_apply]; exact hf (x - g * t) (by linarith [mul_nonneg hg ht])
+
 /-- Dilations `bucScaleCLM c α` (`0 ≤ α`) preserve `bucSupportIciZeroSubmodule`. -/
 theorem bucScaleCLM_mem_bucSupportIciZeroSubmodule (c : ℝ) {α : ℝ} (hα : 0 ≤ α)
     {f : BoundedUniformContinuousFun} (hf : f ∈ bucSupportIciZeroSubmodule) :
@@ -938,10 +1026,12 @@ theorem bucScaleCLM_mem_bucSupportIciZeroSubmodule (c : ℝ) {α : ℝ} (hα : 0
 -/
 theorem nonempty_image_abs_Ici_zero (f : BoundedUniformContinuousFun) :
     ((fun x : ℝ ↦ |f.val x|) '' Ici 0).Nonempty := ⟨|f.val 0|, 0, mem_Ici.mpr le_rfl, rfl⟩
+
 /-- The image `(fun x ↦ |f.val x|) '' Set.Ici 0` is bounded above by `‖f‖`. -/
 theorem bddAbove_image_abs_Ici_zero (f : BoundedUniformContinuousFun) :
     BddAbove ((fun x : ℝ ↦ |f.val x|) '' Ici 0) :=
   ⟨‖f‖, by rintro _ ⟨x, _, rfl⟩; exact f.val.norm_coe_le_norm x⟩
+
 /-- **Half-line supremum norm identity**: for `f ∈ bucSupportIciZeroSubmodule`,
 `‖f‖ = sSup ((fun x : ℝ ↦ |f.val x|) '' Set.Ici 0)`. -/
 theorem norm_eq_sSup_Ici_zero_of_mem_bucSupportIciZeroSubmodule {f : BoundedUniformContinuousFun}

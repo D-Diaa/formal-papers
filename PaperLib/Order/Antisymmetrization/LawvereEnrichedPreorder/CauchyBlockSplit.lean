@@ -72,13 +72,17 @@ section AntisymmetrizationReflector
 /-- Canonical monotone quotient map from a preorder to its antisymmetrization. -/
 def toAntisymmetrizationOrderHom (α : Type*) [Preorder α] :
     α →o Antisymmetrization α (· ≤ ·) := ⟨toAntisymmetrization (· ≤ ·), toAntisymmetrization_mono⟩
+
 theorem toAntisymmetrizationOrderHom_def (α : Type*) [Preorder α] :
     toAntisymmetrizationOrderHom α =
       ⟨toAntisymmetrization (· ≤ ·), toAntisymmetrization_mono⟩ := by rfl
+
 @[simp, grind =] theorem toAntisymmetrizationOrderHom_apply {α : Type*} [Preorder α] (a : α) :
     toAntisymmetrizationOrderHom α a = toAntisymmetrization (· ≤ ·) a := by rfl
+
 private theorem toAntisymmetrization_surjective (α : Type*) [Preorder α] :
     Function.Surjective (toAntisymmetrization (α := α) (· ≤ ·)) := Quotient.exists_rep
+
 theorem antisymmRel_ofAntisymmetrization_toAntisymmetrization {α : Type*} [Preorder α] (a : α) :
     AntisymmRel (· ≤ ·) (ofAntisymmetrization (· ≤ ·) (toAntisymmetrization (· ≤ ·) a)) a :=
   (toAntisymmetrization_eq (r := (· ≤ ·)) _ _).mp (toAntisymmetrization_ofAntisymmetrization _ _)
@@ -89,9 +93,11 @@ def antisymmetrizationOrderIsoOfPartialOrder (α : Type*) [PartialOrder α] :
   toFun := toAntisymmetrization (· ≤ ·); invFun q := Quotient.liftOn' q id fun _ _ h ↦ h.eq
   left_inv _ := rfl; right_inv q := Antisymmetrization.induction_on (· ≤ ·) q fun _ ↦ rfl
   map_rel_iff' := toAntisymmetrization_le_toAntisymmetrization_iff
+
 @[simp, grind =] theorem antisymmetrizationOrderIsoOfPartialOrder_apply {α : Type*}
     [PartialOrder α] (a : α) :
     antisymmetrizationOrderIsoOfPartialOrder α a = toAntisymmetrization (· ≤ ·) a := by rfl
+
 @[simp, grind =] theorem antisymmetrizationOrderIsoOfPartialOrder_symm_apply {α : Type*}
     [PartialOrder α] (a : α) :
     (antisymmetrizationOrderIsoOfPartialOrder α).symm (toAntisymmetrization (· ≤ ·) a) = a := by
@@ -102,20 +108,25 @@ def antisymmetrizationLift {α β : Type*} [Preorder α] [PartialOrder β] (f : 
     Antisymmetrization α (· ≤ ·) →o β where
   toFun q := Quotient.liftOn' q f fun _ _ h ↦ (AntisymmRel.image h f.monotone).eq
   monotone' a b := Quotient.inductionOn₂' a b fun _ _ h ↦ f.monotone h
+
 theorem antisymmetrizationLift_def {α β : Type*} [Preorder α] [PartialOrder β] (f : α →o β) :
     ⇑(antisymmetrizationLift f) =
       fun q ↦ Quotient.liftOn' q f fun _ _ h ↦ (AntisymmRel.image h f.monotone).eq := by rfl
+
 @[simp, grind =] theorem antisymmetrizationLift_apply_mk {α β : Type*} [Preorder α]
     [PartialOrder β] (f : α →o β) (a : α) :
     antisymmetrizationLift f (toAntisymmetrization (· ≤ ·) a) = f a := by rfl
+
 @[simp, grind =] theorem antisymmetrizationLift_comp {α β : Type*} [Preorder α] [PartialOrder β]
     (f : α →o β) : (antisymmetrizationLift f).comp (toAntisymmetrizationOrderHom α) = f :=
   OrderHom.ext _ _ rfl
+
 theorem existsUnique_antisymmetrization_factor {α β : Type*} [Preorder α] [PartialOrder β]
     (f : α →o β) :
     ∃! g : Antisymmetrization α (· ≤ ·) →o β, g.comp (toAntisymmetrizationOrderHom α) = f :=
   ⟨antisymmetrizationLift f, antisymmetrizationLift_comp f, fun _ hg ↦ OrderHom.ext _ _
     (funext fun q ↦ Antisymmetrization.induction_on (· ≤ ·) q (DFunLike.congr_fun hg))⟩
+
 theorem preordToPartOrd_essSurj : Functor.EssSurj preordToPartOrd.{u} :=
   ⟨fun Y ↦ ⟨(forget₂ PartOrd Preord).obj Y,
     ⟨(PartOrd.Iso.mk (antisymmetrizationOrderIsoOfPartialOrder Y)).symm⟩⟩⟩
@@ -123,8 +134,10 @@ theorem preordToPartOrd_essSurj : Functor.EssSurj preordToPartOrd.{u} :=
 /-- The forgetful functor `forget₂ PartOrd Preord` is fully faithful. -/
 def forget₂PartOrdPreordFullyFaithful : (forget₂ PartOrd.{u} Preord.{u}).FullyFaithful where
   preimage f := PartOrd.ofHom f.hom; map_preimage _ := rfl; preimage_map _ := rfl
+
 theorem forget₂_partOrd_preord_full : (forget₂ PartOrd.{u} Preord.{u}).Full :=
   forget₂PartOrdPreordFullyFaithful.full
+
 theorem forget₂_partOrd_preord_faithful : (forget₂ PartOrd.{u} Preord.{u}).Faithful :=
   forget₂PartOrdPreordFullyFaithful.faithful
 
@@ -164,17 +177,23 @@ section LawvereEnrichedCore
 /-- The `{0, ∞}`-valued Lawvere metric attached to a binary relation `≤`. -/
 noncomputable def preorderLawvereDist {α : Type*} [LE α] (x y : α) : ℝ≥0∞ := by
   classical exact if x ≤ y then 0 else ⊤
+
 theorem preorderLawvereDist_def {α : Type*} [LE α] (x y : α) :
     preorderLawvereDist x y = by classical exact if x ≤ y then 0 else ⊤ := by rfl
+
 theorem preorderLawvereDist_eq_ite {α : Type*} [LE α] [DecidableRel (· ≤ · : α → α → Prop)]
     (x y : α) : preorderLawvereDist x y = if x ≤ y then 0 else ⊤ := by
   classical simp only [preorderLawvereDist]; split_ifs <;> rfl
+
 @[simp, grind =] theorem preorderLawvereDist_of_le {α : Type*} [LE α] {x y : α} (h : x ≤ y) :
     preorderLawvereDist x y = 0 := by classical simp [preorderLawvereDist, h]
+
 @[simp, grind =] theorem preorderLawvereDist_of_not_le {α : Type*} [LE α] {x y : α}
     (h : ¬ x ≤ y) : preorderLawvereDist x y = ⊤ := by classical simp [preorderLawvereDist, h]
+
 @[simp, grind =] theorem preorderLawvereDist_eq_zero_iff {α : Type*} [LE α] {x y : α} :
     preorderLawvereDist x y = 0 ↔ x ≤ y := by by_cases h : x ≤ y <;> simp [h]
+
 @[simp, grind =] theorem preorderLawvereDist_eq_top_iff {α : Type*} [LE α] {x y : α} :
     preorderLawvereDist x y = ⊤ ↔ ¬ x ≤ y := by by_cases h : x ≤ y <;> simp [h]
 
@@ -202,6 +221,7 @@ theorem lawverePreorder_isSeparated_iff {α : Type*} [Preorder α] :
   isSeparated_iff.trans ⟨fun h ↦ ⟨fun _ _ hxy hyx ↦ h (preorderLawvereDist_of_le hxy)
       (preorderLawvereDist_of_le hyx)⟩, fun h _ _ hxy hyx ↦ h.antisymm _ _
       (preorderLawvereDist_eq_zero_iff.mp hxy) (preorderLawvereDist_eq_zero_iff.mp hyx)⟩
+
 theorem lawverePreorder_isSeparated_of_partialOrder {α : Type*} [PartialOrder α] :
     IsSeparated (preorderLawvereDist (α := α)) :=
   lawverePreorder_isSeparated_iff.mpr ⟨fun _ _ ↦ le_antisymm⟩
@@ -219,12 +239,15 @@ theorem lawverePreorder_antisymmetrization_isometry {α : Type*} [Preorder α] :
 /-- Canonical split-idempotent endomorphism `ofAntisymmetrization ∘ toAntisymmetrization`. -/
 noncomputable def antisymmetrizationIdempotent (α : Type*) [Preorder α] : α →o α :=
   (OrderEmbedding.ofAntisymmetrization (α := α)).toOrderHom.comp (toAntisymmetrizationOrderHom α)
+
 theorem antisymmetrizationIdempotent_def (α : Type*) [Preorder α] :
     antisymmetrizationIdempotent α = (OrderEmbedding.ofAntisymmetrization (α := α)).toOrderHom.comp
       (toAntisymmetrizationOrderHom α) := by rfl
+
 @[simp, grind =] theorem antisymmetrizationIdempotent_apply {α : Type*} [Preorder α] (a : α) :
     antisymmetrizationIdempotent α a =
       ofAntisymmetrization (· ≤ ·) (toAntisymmetrization (· ≤ ·) a) := by rfl
+
 theorem antisymmetrizationIdempotent_idem {α : Type*} [Preorder α] (a : α) :
     antisymmetrizationIdempotent α (antisymmetrizationIdempotent α a) =
       antisymmetrizationIdempotent α a := by
@@ -234,10 +257,12 @@ theorem antisymmetrizationIdempotent_idem {α : Type*} [Preorder α] (a : α) :
 def IsCauchyCoreRetraction {α : Type*} [Preorder α] (r : α →o α) : Prop :=
   (∀ a : α, r (r a) = r a) ∧ (∀ a : α, AntisymmRel (· ≤ ·) (r a) a) ∧
     (∀ x y : α, r x = x → r y = y → x ≤ y → y ≤ x → x = y)
+
 theorem isCauchyCoreRetraction_def {α : Type*} [Preorder α] (r : α →o α) :
     IsCauchyCoreRetraction r = ((∀ a : α, r (r a) = r a) ∧
       (∀ a : α, AntisymmRel (· ≤ ·) (r a) a) ∧
       (∀ x y : α, r x = x → r y = y → x ≤ y → y ≤ x → x = y)) := by rfl
+
 @[simp, grind =] theorem isCauchyCoreRetraction_iff {α : Type*} [Preorder α] {r : α →o α} :
     IsCauchyCoreRetraction r ↔ (∀ a : α, r (r a) = r a) ∧ (∀ a : α, AntisymmRel (· ≤ ·) (r a) a) ∧
       (∀ x y : α, r x = x → r y = y → x ≤ y → y ≤ x → x = y) := by rfl
@@ -287,6 +312,7 @@ theorem isLUB_image_toAntisymmetrization_iff {α : Type*} [Preorder α] {s : Set
    fun ⟨hub, hlub⟩ ↦ ⟨by rintro _ ⟨x, hx, rfl⟩; exact toAntisymmetrization_mono (hub hx),
     fun q hq ↦ Antisymmetrization.induction_on (· ≤ ·) q (fun _ hb ↦ toAntisymmetrization_mono
       (hlub fun x hx ↦ toAntisymmetrization_le_toAntisymmetrization_iff.mp (hb ⟨x, hx, rfl⟩))) hq⟩⟩
+
 theorem isGLB_image_toAntisymmetrization_iff {α : Type*} [Preorder α] {s : Set α} {a : α} :
     IsGLB (toAntisymmetrization (· ≤ ·) '' s) (toAntisymmetrization (· ≤ ·) a) ↔ IsGLB s a :=
   ⟨fun ⟨hlb, hglb⟩ ↦ ⟨fun x hx ↦ toAntisymmetrization_le_toAntisymmetrization_iff.mp
@@ -295,25 +321,30 @@ theorem isGLB_image_toAntisymmetrization_iff {α : Type*} [Preorder α] {s : Set
    fun ⟨hlb, hglb⟩ ↦ ⟨by rintro _ ⟨x, hx, rfl⟩; exact toAntisymmetrization_mono (hlb hx),
     fun q hq ↦ Antisymmetrization.induction_on (· ≤ ·) q (fun _ hb ↦ toAntisymmetrization_mono
       (hglb fun x hx ↦ toAntisymmetrization_le_toAntisymmetrization_iff.mp (hb ⟨x, hx, rfl⟩))) hq⟩⟩
+
 theorem isLUB_preimage_toAntisymmetrization_iff {α : Type*} [Preorder α]
     {S : Set (Antisymmetrization α (· ≤ ·))} {a : α} :
     IsLUB (toAntisymmetrization (· ≤ ·) ⁻¹' S) a ↔ IsLUB S (toAntisymmetrization (· ≤ ·) a) := by
   rw [← isLUB_image_toAntisymmetrization_iff,
     Set.image_preimage_eq S (toAntisymmetrization_surjective α)]
+
 theorem isGLB_preimage_toAntisymmetrization_iff {α : Type*} [Preorder α]
     {S : Set (Antisymmetrization α (· ≤ ·))} {a : α} :
     IsGLB (toAntisymmetrization (· ≤ ·) ⁻¹' S) a ↔ IsGLB S (toAntisymmetrization (· ≤ ·) a) := by
   rw [← isGLB_image_toAntisymmetrization_iff,
     Set.image_preimage_eq S (toAntisymmetrization_surjective α)]
+
 private theorem image_to_of_antisymmetrization {α : Type*} [Preorder α]
     (S : Set (Antisymmetrization α (· ≤ ·))) :
     toAntisymmetrization (· ≤ ·) '' (ofAntisymmetrization (· ≤ ·) '' S) = S := by
   ext r; simp [toAntisymmetrization_ofAntisymmetrization]
+
 theorem isLUB_image_ofAntisymmetrization_iff {α : Type*} [Preorder α]
     {S : Set (Antisymmetrization α (· ≤ ·))} {q : Antisymmetrization α (· ≤ ·)} :
     IsLUB (ofAntisymmetrization (· ≤ ·) '' S) (ofAntisymmetrization (· ≤ ·) q) ↔ IsLUB S q := by
   rw [← isLUB_image_toAntisymmetrization_iff, image_to_of_antisymmetrization,
     toAntisymmetrization_ofAntisymmetrization]
+
 theorem isGLB_image_ofAntisymmetrization_iff {α : Type*} [Preorder α]
     {S : Set (Antisymmetrization α (· ≤ ·))} {q : Antisymmetrization α (· ≤ ·)} :
     IsGLB (ofAntisymmetrization (· ≤ ·) '' S) (ofAntisymmetrization (· ≤ ·) q) ↔ IsGLB S q := by
@@ -408,9 +439,11 @@ noncomputable def lowerSetAntisymmetrizationOrderIso (α : Type*) [Preorder α] 
     exact ⟨fun h ↦ I.lower hrel.ge h, fun h ↦ I.lower hrel.le h⟩
   map_rel_iff' := ⟨fun h q hq ↦ by
     obtain ⟨a, rfl⟩ := toAntisymmetrization_surjective α q; exact h hq, fun h _ ha ↦ h ha⟩
+
 @[simp, grind =] theorem mem_lowerSetAntisymmetrizationOrderIso {α : Type*} [Preorder α]
     (J : LowerSet (Antisymmetrization α (· ≤ ·))) (a : α) :
     a ∈ lowerSetAntisymmetrizationOrderIso α J ↔ toAntisymmetrization (· ≤ ·) a ∈ J := by rfl
+
 @[simp, grind =] theorem mem_lowerSetAntisymmetrizationOrderIso_symm {α : Type*} [Preorder α]
     (I : LowerSet α) (q : Antisymmetrization α (· ≤ ·)) :
     q ∈ (lowerSetAntisymmetrizationOrderIso α).symm I ↔ ofAntisymmetrization (· ≤ ·) q ∈ I := by rfl
@@ -420,6 +453,7 @@ private theorem orderIso_map_himp {L M : Type*} [HeytingAlgebra L] [HeytingAlgeb
   le_antisymm (le_himp_iff.mpr (by rw [← map_inf]; exact e.monotone himp_inf_le))
     (e.symm_apply_le.mp (le_himp_iff.mpr (e.le_iff_le.mp (by
       rw [map_inf, e.apply_symm_apply]; exact himp_inf_le))))
+
 private theorem orderIso_map_sdiff {L M : Type*} [CoheytingAlgebra L] [CoheytingAlgebra M]
     (e : L ≃o M) (a b : L) : e (a \ b) = e a \ e b :=
   le_antisymm (e.le_symm_apply.mp (sdiff_le_iff.mpr (e.le_iff_le.mp (by
@@ -431,6 +465,7 @@ theorem lowerSetAntisymmetrizationOrderIso_map_himp {α : Type*} [Preorder α]
     lowerSetAntisymmetrizationOrderIso α (J₁ ⇨ J₂) =
       lowerSetAntisymmetrizationOrderIso α J₁ ⇨ lowerSetAntisymmetrizationOrderIso α J₂ :=
   orderIso_map_himp (lowerSetAntisymmetrizationOrderIso α) J₁ J₂
+
 theorem lowerSetAntisymmetrizationOrderIso_map_sdiff {α : Type*} [Preorder α]
     (J₁ J₂ : LowerSet (Antisymmetrization α (· ≤ ·))) :
     lowerSetAntisymmetrizationOrderIso α (J₁ \ J₂) =
@@ -443,6 +478,7 @@ noncomputable def lowerSetAntisymmetrizationHeytingHom (α : Type*) [Preorder α
   toFun := lowerSetAntisymmetrizationOrderIso α
   map_sup' := map_sup _; map_inf' := map_inf _; map_bot' := map_bot _
   map_himp' := lowerSetAntisymmetrizationOrderIso_map_himp
+
 /-- Bundled `BiheytingHom` on lower-set frames induced by antisymmetrization. -/
 noncomputable def lowerSetAntisymmetrizationBiheytingHom (α : Type*) [Preorder α] :
     BiheytingHom (LowerSet (Antisymmetrization α (· ≤ ·))) (LowerSet α) where
@@ -453,20 +489,25 @@ noncomputable def lowerSetAntisymmetrizationBiheytingHom (α : Type*) [Preorder 
 /-- Relative pseudocomplement predicate in an arbitrary preorder. -/
 def IsPreorderHImp {α : Type*} [Preorder α] (a b c : α) : Prop :=
   ∀ x : α, (∀ w : α, w ≤ x → w ≤ a → w ≤ b) ↔ x ≤ c
+
 theorem isPreorderHImp_def {α : Type*} [Preorder α] (a b c : α) :
     IsPreorderHImp a b c = (∀ x : α, (∀ w : α, w ≤ x → w ≤ a → w ≤ b) ↔ x ≤ c) := by rfl
+
 @[simp, grind =] theorem isPreorderHImp_iff {α : Type*} [Preorder α] {a b c : α} :
     IsPreorderHImp a b c ↔ ∀ x : α, (∀ w : α, w ≤ x → w ≤ a → w ≤ b) ↔ x ≤ c := by rfl
+
 theorem isPreorderHImp_iff_isGreatest {α : Type*} [Preorder α] {a b c : α} :
     IsPreorderHImp a b c ↔ IsGreatest {x : α | ∀ w : α, w ≤ x → w ≤ a → w ≤ b} c :=
   ⟨fun h ↦ ⟨(h c).mpr le_rfl, fun x hx ↦ (h x).mp hx⟩,
    fun ⟨hc, hmax⟩ _ ↦ ⟨fun hx ↦ hmax hx, fun hxc w hwx hwa ↦ hc w (hwx.trans hxc) hwa⟩⟩
+
 theorem isPreorderHImp_iff_eq_himp {α : Type*} [HeytingAlgebra α] {a b c : α} :
     IsPreorderHImp a b c ↔ c = a ⇨ b := by
   refine ⟨fun h ↦ le_antisymm (le_himp_iff.mpr ((h c).mpr le_rfl (c ⊓ a) inf_le_left
     inf_le_right)) ((h (a ⇨ b)).mp fun _ h1 h2 ↦ (le_inf h1 h2).trans himp_inf_le), fun h x ↦ ?_⟩
   subst h; rw [le_himp_iff]
   exact ⟨fun hx ↦ hx (x ⊓ a) inf_le_left inf_le_right, fun hx _ h1 h2 ↦ (le_inf h1 h2).trans hx⟩
+
 theorem isPreorderHImp_toAntisymmetrization_iff {α : Type*} [Preorder α] {a b c : α} :
     IsPreorderHImp (toAntisymmetrization (· ≤ ·) a) (toAntisymmetrization (· ≤ ·) b)
       (toAntisymmetrization (· ≤ ·) c) ↔ IsPreorderHImp a b c := by
@@ -489,9 +530,11 @@ theorem image_toAntisymmetrization_Icc {α : Type*} [Preorder α] (a b : α) :
   simp only [Set.mem_image, Set.mem_Icc, toAntisymmetrization_le_toAntisymmetrization_iff]
   exact ⟨fun ⟨y, ⟨hay, hyb⟩, hyx⟩ ↦ let hr := (toAntisymmetrization_eq (r := (· ≤ ·)) y x).mp hyx
     ⟨hay.trans hr.le, hr.ge.trans hyb⟩, fun h ↦ ⟨x, h, rfl⟩⟩
+
 theorem ordConnected_mem_of_antisymmRel {α : Type*} [Preorder α] {s : Set α}
     (hs : s.OrdConnected) {a b : α} (ha : a ∈ s) (hab : AntisymmRel (· ≤ ·) a b) : b ∈ s :=
   hs.out ha ha ⟨hab.le, hab.ge⟩
+
 theorem ordConnected_preimage_toAntisymmetrization_iff {α : Type*} [Preorder α]
     {T : Set (Antisymmetrization α (· ≤ ·))} :
     T.OrdConnected ↔ (toAntisymmetrization (· ≤ ·) ⁻¹' T).OrdConnected :=
@@ -502,6 +545,7 @@ theorem ordConnected_preimage_toAntisymmetrization_iff {α : Type*} [Preorder α
         Antisymmetrization.induction_on (· ≤ ·) r (fun _ hax hxb ↦
           hpre.out ha hb ⟨toAntisymmetrization_le_toAntisymmetrization_iff.mp hax,
             toAntisymmetrization_le_toAntisymmetrization_iff.mp hxb⟩) h₁ h₂) hq₂ h₂) hq₁ h₁⟩⟩
+
 theorem ordConnected_iff_image_and_saturated {α : Type*} [Preorder α] {s : Set α} :
     s.OrdConnected ↔ (toAntisymmetrizationOrderHom α '' s).OrdConnected ∧
       ∀ a ∈ s, ∀ b : α, AntisymmRel (· ≤ ·) a b → b ∈ s := by
@@ -553,29 +597,37 @@ section AutonomousModulesAndWreath
 order relations to all elements of `M`. -/
 def IsAutonomousModule {P : Type*} [Preorder P] (M : Set P) : Prop :=
   ∀ a ∈ M, ∀ b ∈ M, ∀ x ∉ M, (a ≤ x ↔ b ≤ x) ∧ (x ≤ a ↔ x ≤ b)
+
 theorem isAutonomousModule_def {P : Type*} [Preorder P] (M : Set P) :
     IsAutonomousModule M =
       (∀ a ∈ M, ∀ b ∈ M, ∀ x ∉ M, (a ≤ x ↔ b ≤ x) ∧ (x ≤ a ↔ x ≤ b)) := by rfl
+
 @[simp, grind =] theorem isAutonomousModule_iff {P : Type*} [Preorder P] {M : Set P} :
     IsAutonomousModule M ↔ ∀ a ∈ M, ∀ b ∈ M, ∀ x ∉ M, (a ≤ x ↔ b ≤ x) ∧ (x ≤ a ↔ x ≤ b) := by
   rfl
+
 theorem isAutonomousModule_empty {P : Type*} [Preorder P] :
     IsAutonomousModule (∅ : Set P) := fun _ ha ↦ ha.elim
+
 theorem isAutonomousModule_univ {P : Type*} [Preorder P] :
     IsAutonomousModule (Set.univ : Set P) := fun _ _ _ _ _ hx ↦ (hx trivial).elim
+
 theorem isAutonomousModule_singleton {P : Type*} [Preorder P] (a : P) :
     IsAutonomousModule ({a} : Set P) := fun _ hx _ hy _ _ ↦ by
   rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy]; exact ⟨Iff.rfl, Iff.rfl⟩
+
 theorem IsAutonomousModule.ordConnected {P : Type*} [PartialOrder P] {M : Set P}
     (hM : IsAutonomousModule M) : M.OrdConnected :=
   ⟨fun a ha b hb x ⟨hax, hxb⟩ ↦ by_contra fun hx ↦
     hx ((le_antisymm hxb ((hM a ha b hb x hx).1.mp hax)) ▸ hb)⟩
+
 theorem IsAutonomousModule.inter {P : Type*} [Preorder P] {M₁ M₂ : Set P}
     (h₁ : IsAutonomousModule M₁) (h₂ : IsAutonomousModule M₂) :
     IsAutonomousModule (M₁ ∩ M₂) := fun a ha b hb x hx ↦ by
   by_cases hx₁ : x ∈ M₁
   · exact h₂ a ha.2 b hb.2 x fun h ↦ hx ⟨hx₁, h⟩
   · exact h₁ a ha.1 b hb.1 x hx₁
+
 theorem IsAutonomousModule.union {P : Type*} [Preorder P] {M₁ M₂ : Set P}
     (h₁ : IsAutonomousModule M₁) (h₂ : IsAutonomousModule M₂) (hover : (M₁ ∩ M₂).Nonempty) :
     IsAutonomousModule (M₁ ∪ M₂) := by
@@ -584,6 +636,7 @@ theorem IsAutonomousModule.union {P : Type*} [Preorder P] {M₁ M₂ : Set P}
     (fun h ↦ h₁ u h c hc₁ x fun hx₁ ↦ hx (.inl hx₁))
       (fun h ↦ h₂ u h c hc₂ x fun hx₂ ↦ hx (.inr hx₂))
   exact ⟨(hrel a ha).1.trans (hrel b hb).1.symm, (hrel a ha).2.trans (hrel b hb).2.symm⟩
+
 theorem IsAutonomousModule.sdiff {P : Type*} [Preorder P] {M₁ M₂ : Set P}
     (h₁ : IsAutonomousModule M₁) (h₂ : IsAutonomousModule M₂) (hdiff : (M₂ \ M₁).Nonempty) :
     IsAutonomousModule (M₁ \ M₂) := by
@@ -594,12 +647,14 @@ theorem IsAutonomousModule.sdiff {P : Type*} [Preorder P] {M₁ M₂ : Set P}
     have hab := h₁ a ha.1 b hb.1 d hd₁
     exact ⟨hax.2.trans (hab.1.trans hbx.2.symm), hax.1.trans (hab.2.trans hbx.1.symm)⟩
   · exact h₁ a ha.1 b hb.1 x hx₁
+
 theorem isAutonomousModule_union_inter_sdiff_of_overlap {P : Type*} [Preorder P]
     {M₁ M₂ : Set P} (h₁ : IsAutonomousModule M₁) (h₂ : IsAutonomousModule M₂)
     (hover : (M₁ ∩ M₂).Nonempty) (h₁₂ : (M₁ \ M₂).Nonempty) (h₂₁ : (M₂ \ M₁).Nonempty) :
     IsAutonomousModule (M₁ ∪ M₂) ∧ IsAutonomousModule (M₁ ∩ M₂) ∧
       IsAutonomousModule (M₁ \ M₂) ∧ IsAutonomousModule (M₂ \ M₁) :=
   ⟨h₁.union h₂ hover, h₁.inter h₂, h₁.sdiff h₂ h₂₁, h₂.sdiff h₁ h₁₂⟩
+
 theorem OrderIso.isAutonomousModule_image_iff {P Q : Type*} [Preorder P] [Preorder Q]
     (e : P ≃o Q) {M : Set P} : IsAutonomousModule (e '' M) ↔ IsAutonomousModule M := by
   refine ⟨fun h a ha b hb x hx ↦ ?_, fun h _ hx₁ _ hy₁ z hz ↦ ?_⟩
@@ -622,12 +677,15 @@ modules and absorb `AntisymmRel (· ≤ ·)`. -/
 /-- Quotient of `P` by an autonomous block partition `B`. -/
 @[expose] def BlockQuotient {P : Type*} [Preorder P] (B : AutonomousBlockPartition P) : Type _ :=
   Quotient B.setoid
+
 /-- Projection onto `BlockQuotient B`. -/
 @[expose] def blockQuotientMk {P : Type*} [Preorder P] (B : AutonomousBlockPartition P) (x : P) :
     BlockQuotient B := Quotient.mk B.setoid x
+
 @[simp, grind =] theorem blockQuotientMk_eq_iff {P : Type*} [Preorder P]
     {B : AutonomousBlockPartition P} {x y : P} :
     blockQuotientMk B x = blockQuotientMk B y ↔ B.setoid.r x y := Quotient.eq (r := B.setoid)
+
 theorem blockQuotientMk_surjective {P : Type*} [Preorder P] (B : AutonomousBlockPartition P) :
     Function.Surjective (blockQuotientMk B) := Quotient.exists_rep
 
@@ -655,18 +713,22 @@ instance BlockQuotient.instPartialOrder {P : Type*} [Preorder P]
     · exact Or.inr (hxy.trans hyz)
   le_antisymm q₁ q₂ := Quotient.inductionOn₂ q₁ q₂ fun x y hxy hyx ↦ Quotient.sound <|
     hxy.elim id fun h1 ↦ hyx.elim B.setoid.symm fun h2 ↦ B.antisymm_compat ⟨h1, h2⟩
+
 @[simp, grind =] theorem blockQuotientMk_le_iff {P : Type*} [Preorder P]
     {B : AutonomousBlockPartition P} {x y : P} :
     blockQuotientMk B x ≤ blockQuotientMk B y ↔ B.setoid.r x y ∨ x ≤ y := Iff.rfl
+
 theorem blockQuotientMk_le_iff_of_ne {P : Type*} [Preorder P]
     {B : AutonomousBlockPartition P} {x y : P}
     (hne : blockQuotientMk B x ≠ blockQuotientMk B y) :
     blockQuotientMk B x ≤ blockQuotientMk B y ↔ x ≤ y := by
   simp [blockQuotientMk_le_iff, show ¬ B.setoid.r x y from mt blockQuotientMk_eq_iff.mpr hne]
+
 theorem blockQuotientMk_lt_iff {P : Type*} [Preorder P]
     {B : AutonomousBlockPartition P} {x y : P} :
     blockQuotientMk B x < blockQuotientMk B y ↔ ¬ B.setoid.r x y ∧ x ≤ y := by
   rw [lt_iff_le_and_ne, blockQuotientMk_le_iff, ne_eq, blockQuotientMk_eq_iff]; tauto
+
 theorem blockQuotientMk_mono {P : Type*} [Preorder P] (B : AutonomousBlockPartition P) :
     Monotone (blockQuotientMk B) := fun _ _ h ↦ blockQuotientMk_le_iff.mpr (Or.inr h)
 
@@ -684,15 +746,18 @@ noncomputable def blockQuotientEmb {P : Type*} [Preorder P] (B : AutonomousBlock
 /-- Subtype fiber of `P` over a quotient block `q`. -/
 abbrev BlockFiber {P : Type*} [Preorder P] (B : AutonomousBlockPartition P)
     (q : BlockQuotient B) : Type _ := {x : P // blockQuotientMk B x = q}
+
 theorem nonempty_blockFiber {P : Type*} [Preorder P] (B : AutonomousBlockPartition P)
     (q : BlockQuotient B) : Nonempty (BlockFiber B q) := Quotient.inductionOn q fun x ↦ ⟨⟨x, rfl⟩⟩
 
 /-- Lexicographic wreath inflation over a base order `Q`. -/
 abbrev WreathPreorder (Q : Type*) (F : Q → Type*) := Σₗ q : Q, F q
+
 private theorem sigmaLex_le_iff_lt_of_ne {Q : Type*} [PartialOrder Q] {F : Q → Type*}
     [∀ q, Preorder (F q)] {p₁ p₂ : Σₗ q : Q, F q} (hne : (ofLex p₁).1 ≠ (ofLex p₂).1) :
     p₁ ≤ p₂ ↔ (ofLex p₁).1 < (ofLex p₂).1 :=
   Sigma.Lex.le_def.trans ⟨fun h ↦ h.elim id fun ⟨heq, _⟩ ↦ (hne heq).elim, Or.inl⟩
+
 private theorem sigmaLex_le_iff_le_of_ne {Q : Type*} [PartialOrder Q] {F : Q → Type*}
     [∀ q, Preorder (F q)] {p₁ p₂ : Σₗ q : Q, F q} (hne : (ofLex p₁).1 ≠ (ofLex p₂).1) :
     p₁ ≤ p₂ ↔ (ofLex p₁).1 ≤ (ofLex p₂).1 :=
@@ -727,9 +792,11 @@ def blockPreorderWreathInflationOrderIso {P : Type*} [Preorder P]
     · intro hxy; by_cases heq : blockQuotientMk B x = blockQuotientMk B y
       · exact Or.inr ⟨heq, by change (heq ▸ (⟨x, rfl⟩ : BlockFiber B _)).1 ≤ y; rwa [hcast]⟩
       · exact Or.inl (blockQuotientMk_lt_iff.mpr ⟨fun h ↦ heq (blockQuotientMk_eq_iff.mpr h), hxy⟩)
+
 @[simp, grind =] theorem blockPreorderWreathInflationOrderIso_apply {P : Type*} [Preorder P]
     (B : AutonomousBlockPartition P) (x : P) :
     blockPreorderWreathInflationOrderIso B x = toLex ⟨blockQuotientMk B x, ⟨x, rfl⟩⟩ := by rfl
+
 @[simp, grind =] theorem blockPreorderWreathInflationOrderIso_symm_apply {P : Type*}
     [Preorder P] (B : AutonomousBlockPartition P)
     (p : WreathPreorder (BlockQuotient B) (BlockFiber B)) :
@@ -758,6 +825,7 @@ def antisymmBlockPartition (P : Type*) [Preorder P] : AutonomousBlockPartition P
     ⟨⟨fun h ↦ hab.ge.trans h, fun h ↦ hab.le.trans h⟩,
      ⟨fun h ↦ h.trans hab.le, fun h ↦ h.trans hab.ge⟩⟩
   antisymm_compat _ _ h := h
+
 /-- The antisymmetrization block quotient is order-isomorphic to `Antisymmetrization P (· ≤ ·)`. -/
 def antisymmBlockQuotientOrderIso (P : Type*) [Preorder P] :
     BlockQuotient (antisymmBlockPartition P) ≃o Antisymmetrization P (· ≤ ·) where
@@ -780,9 +848,11 @@ section GallaiModularDecomposition
 def IsMaximalProperModule {P : Type*} [PartialOrder P] (M : Set P) : Prop :=
   IsAutonomousModule M ∧ M.Nonempty ∧ M ≠ Set.univ ∧
     ∀ N : Set P, IsAutonomousModule N → N ≠ Set.univ → M ⊆ N → N = M
+
 theorem isMaximalProperModule_def {P : Type*} [PartialOrder P] (M : Set P) :
     IsMaximalProperModule M = (IsAutonomousModule M ∧ M.Nonempty ∧ M ≠ Set.univ ∧
       ∀ N : Set P, IsAutonomousModule N → N ≠ Set.univ → M ⊆ N → N = M) := by rfl
+
 @[simp, grind =] theorem isMaximalProperModule_iff {P : Type*} [PartialOrder P] {M : Set P} :
     IsMaximalProperModule M ↔ IsAutonomousModule M ∧ M.Nonempty ∧ M ≠ Set.univ ∧
       ∀ N : Set P, IsAutonomousModule N → N ≠ Set.univ → M ⊆ N → N = M := by rfl
@@ -846,9 +916,11 @@ decomposable, and admits only trivial autonomous modules. -/
 def IsModularPrime (P : Type*) [PartialOrder P] : Prop :=
   Nontrivial P ∧ ¬ IsSumDecomposable P ∧ ¬ IsOrdinalSumDecomposable P ∧
     ∀ M : Set P, IsAutonomousModule M → M = ∅ ∨ M.Subsingleton ∨ M = Set.univ
+
 theorem isModularPrime_def (P : Type*) [PartialOrder P] :
     IsModularPrime P = (Nontrivial P ∧ ¬ IsSumDecomposable P ∧ ¬ IsOrdinalSumDecomposable P ∧
       ∀ M : Set P, IsAutonomousModule M → M = ∅ ∨ M.Subsingleton ∨ M = Set.univ) := by rfl
+
 @[simp, grind =] theorem isModularPrime_iff {P : Type*} [PartialOrder P] :
     IsModularPrime P ↔ Nontrivial P ∧ ¬ IsSumDecomposable P ∧ ¬ IsOrdinalSumDecomposable P ∧
       ∀ M : Set P, IsAutonomousModule M → M = ∅ ∨ M.Subsingleton ∨ M = Set.univ := by rfl
@@ -864,9 +936,11 @@ private theorem isModularPrime_of_orderIso {A B : Type*} [PartialOrder A] [Parti
   · exact Or.inr (Or.inl fun y₁ hy₁ y₂ hy₂ ↦ f.symm.injective (h ⟨y₁, hy₁, rfl⟩ ⟨y₂, hy₂, rfl⟩))
   · right; right; ext y; obtain ⟨_, hz, hzy⟩ : f.symm y ∈ f.symm '' M := h ▸ Set.mem_univ _
     exact iff_of_true (f.symm.injective hzy ▸ hz) trivial
+
 theorem OrderIso.isModularPrime_iff {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     (e : P ≃o Q) : IsModularPrime P ↔ IsModularPrime Q :=
   ⟨isModularPrime_of_orderIso e, isModularPrime_of_orderIso e.symm⟩
+
 theorem not_isOrdinalSumDecomposable_of_isSumDecomposable {P : Type u} [PartialOrder P]
     (h : IsSumDecomposable P) : ¬ IsOrdinalSumDecomposable P := by
   obtain ⟨A, B, _, _, _, _, ⟨e⟩⟩ := isSumDecomposable_iff_exists_orderIso.mp h
@@ -1099,12 +1173,15 @@ inductive GallaiModularType
 noncomputable def gallaiModularType (P : Type*) [PartialOrder P] : GallaiModularType := by
   classical exact if IsSumDecomposable P then .parallel
     else if IsOrdinalSumDecomposable P then .series else .prime
+
 @[simp] theorem gallaiModularType_eq_parallel_iff {P : Type*} [PartialOrder P] :
     gallaiModularType P = .parallel ↔ IsSumDecomposable P := by
   classical unfold gallaiModularType; split_ifs <;> simp_all
+
 @[simp] theorem gallaiModularType_eq_series_iff {P : Type*} [PartialOrder P] :
     gallaiModularType P = .series ↔ ¬ IsSumDecomposable P ∧ IsOrdinalSumDecomposable P := by
   classical unfold gallaiModularType; split_ifs <;> simp_all
+
 @[simp] theorem gallaiModularType_eq_prime_iff {P : Type*} [PartialOrder P] :
     gallaiModularType P = .prime ↔ ¬ IsSumDecomposable P ∧ ¬ IsOrdinalSumDecomposable P := by
   classical unfold gallaiModularType; split_ifs <;> simp_all
@@ -1364,8 +1441,10 @@ theorem gallaiModularType_witnesses :
   /-- Underlying Boolean label. -/
   val : Bool
   deriving DecidableEq
+
 instance IndiscreteBool.instPreorder : Preorder IndiscreteBool where
   le _ _ := True; le_refl _ := trivial; le_trans _ _ _ _ _ := trivial
+
 @[simp] theorem indiscreteBool_le (x y : IndiscreteBool) : x ≤ y := trivial
 
 /-- Concrete non-poset preorder witness on `IndiscreteBool`. -/

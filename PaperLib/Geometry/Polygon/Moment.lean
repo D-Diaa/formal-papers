@@ -58,44 +58,56 @@ noncomputable def regularMoment (r a k : ℝ) : ℝ :=
   if 0 < r ∧ 0 < a ∧ 2 < k then (a ^ (r / 2 + 1) / (r / 2 + 1)) * (k * tan (π / k)) ^ (-r / 2) * ∫
     s in (0 : ℝ)..1, (1 + s ^ 2 * tan (π / k) ^ 2) ^ (r / 2)
   else 0
+
 /-- Definitional unfolding of `Polygon.regularMoment`. -/
 theorem regularMoment_def (r a k : ℝ) :
     regularMoment r a k =
       if 0 < r ∧ 0 < a ∧ 2 < k then (a ^ (r / 2 + 1) / (r / 2 + 1)) * (k * Real.tan (Real.pi / k))
         ^ (-r / 2) * ∫ s in (0 : ℝ)..1, (1 + s ^ 2 * Real.tan (Real.pi / k) ^ 2) ^ (r / 2)
       else 0 := by rfl
+
 /-- Evaluation of `Polygon.regularMoment` on its positive domain `0 < r`, `0 < a`, `2 < k`. -/
 theorem regularMoment_of_pos {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) : regularMoment r a
     k = (a ^ (r / 2 + 1) / (r / 2 + 1)) * (k * Real.tan (Real.pi / k)) ^ (-r / 2) * ∫ s in (0 :
     ℝ)..1, (1 + s ^ 2 * Real.tan (Real.pi / k) ^ 2) ^ (r / 2) := by
   rw [regularMoment_def, ite_eq_left_iff.mpr fun hc ↦ absurd ⟨hr, ha, hk⟩ hc]
+
 /-- Boundary value `regularMoment r a k = 0` when `r ≤ 0`. -/
 @[simp] theorem regularMoment_of_nonpos_left {r : ℝ} (hr : r ≤ 0) (a k : ℝ) :
     regularMoment r a k = 0 := by
   rw [regularMoment_def, ite_eq_right_iff.mpr fun h ↦ absurd h.1 (not_lt.mpr hr)]
+
 /-- Boundary value `regularMoment r a k = 0` when `a ≤ 0`. -/
 @[simp] theorem regularMoment_of_nonpos_area {a : ℝ} (ha : a ≤ 0) (r k : ℝ) :
     regularMoment r a k = 0 := by
   rw [regularMoment_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2.1 (not_lt.mpr ha)]
+
 /-- Boundary value `regularMoment r a k = 0` when `k ≤ 2`. -/
 @[simp] theorem regularMoment_of_le_two {k : ℝ} (hk : k ≤ 2) (r a : ℝ) :
     regularMoment r a k = 0 := by
   rw [regularMoment_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2.2 (not_lt.mpr hk)]
+
 private lemma pi_div_mem_Ioo_of_two_lt {k : ℝ} (hk : 2 < k) : π / k ∈ Ioo (0 : ℝ) (π / 2) :=
   ⟨div_pos pi_pos (by linarith), div_lt_div_of_pos_left pi_pos two_pos hk⟩
+
 private lemma tan_pi_div_pos_of_two_lt {k : ℝ} (hk : 2 < k) : 0 < tan (π / k) :=
   tan_pos_of_pos_of_lt_pi_div_two (pi_div_mem_Ioo_of_two_lt hk).1 (pi_div_mem_Ioo_of_two_lt hk).2
+
 private noncomputable def momentAuxJ (r t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, (1 + s ^ 2 * t ^ 2) ^ (r / 2)
+
 private lemma continuous_momentIntegrand (r t : ℝ) : Continuous (fun s : ℝ ↦ (1 + s ^ 2 * t ^ 2) ^
   (r / 2)) := Continuous.rpow_const (by fun_prop) fun _ ↦ Or.inl (by positivity)
+
 private lemma one_le_momentAuxJ {r : ℝ} (hr : 0 ≤ r) (t : ℝ) : 1 ≤ momentAuxJ r t := by
   rw [show (1 : ℝ) = ∫ _ in (0 : ℝ)..1, (1 : ℝ) by simp, momentAuxJ]; refine integral_mono_on
     zero_le_one (continuous_const.intervalIntegrable _ _) ((continuous_momentIntegrand r
     t).intervalIntegrable _ _) fun s _ ↦ ?_; simpa using rpow_le_rpow zero_le_one
     (by linarith [mul_nonneg (sq_nonneg s) (sq_nonneg t)]) (by positivity : 0 ≤ r / 2)
+
 private lemma momentAuxJ_pos {r : ℝ} (hr : 0 ≤ r) (t : ℝ) : 0 < momentAuxJ r t :=
   lt_of_lt_of_le zero_lt_one (one_le_momentAuxJ hr t)
+
 /-- Strict positivity of `Polygon.regularMoment` for `0 < r`, `0 < a`, and `2 < k`. -/
 theorem regularMoment_pos {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
     0 < regularMoment r a k := by
@@ -103,11 +115,13 @@ theorem regularMoment_pos {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
   have hkt : 0 < k * tan (π / k) := mul_pos (by linarith) (tan_pi_div_pos_of_two_lt hk)
   exact mul_pos (mul_pos (div_pos (rpow_pos_of_pos ha _) (by positivity))
     (rpow_pos_of_pos hkt _)) (momentAuxJ_pos hr.le _)
+
 /-- Nonnegativity of `Polygon.regularMoment` for all real arguments. -/
 theorem regularMoment_nonneg (r a k : ℝ) : 0 ≤ regularMoment r a k := by
   rw [regularMoment_def]; split_ifs with h
   · rw [← regularMoment_of_pos h.1 h.2.1 h.2.2]; exact (regularMoment_pos h.1 h.2.1 h.2.2).le
   · exact le_rfl
+
 /-- Homogeneous scaling of `Polygon.regularMoment` in the area variable `a`. -/
 theorem regularMoment_mul_area {r a k c : ℝ} (hc : 0 < c) :
     regularMoment r (c * a) k = c ^ (r / 2 + 1) * regularMoment r a k := by
@@ -117,10 +131,12 @@ theorem regularMoment_mul_area {r a k c : ℝ} (hc : 0 < c) :
   · have h' : ¬(0 < r ∧ 0 < c * a ∧ 2 < k) := fun ⟨hr, hca, hk⟩ ↦ h ⟨hr, (mul_pos_iff_of_pos_left
       hc).mp hca, hk⟩; rw [regularMoment_def, ite_eq_right_iff.mpr (fun hc' ↦ absurd hc' h'),
       regularMoment_def, ite_eq_right_iff.mpr (fun hc' ↦ absurd hc' h), mul_zero]
+
 /-- Area factorization `regularMoment r a k = a ^ (r / 2 + 1) * regularMoment r 1 k` for `0 < a`. -/
 theorem regularMoment_eq_mul_one {r a k : ℝ} (ha : 0 < a) :
     regularMoment r a k = a ^ (r / 2 + 1) * regularMoment r 1 k := by
   simpa using regularMoment_mul_area (r := r) (a := 1) (k := k) ha
+
 /-- Polar-angle integral representation of `Polygon.regularMoment` on `[0, π / k]`. -/
 theorem regularMoment_eq_polarIntegral {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
     regularMoment r a k = (k / (r / 2 + 1)) * (a / (k * Real.tan (Real.pi / k))) ^ (r / 2 + 1) *
@@ -166,6 +182,7 @@ private lemma momentAuxJ_mul_eq_integral (r t : ℝ) : t * momentAuxJ r t = ∫ 
     ^ 2) ^ (r / 2) := (by have h := mul_integral_comp_mul_right (a := (0 : ℝ)) (b := 1) (c := t) (f
                             := fun u : ℝ ↦ (1 + u ^ 2) ^ (r / 2)); simpa [momentAuxJ, mul_pow]
                             using h)
+
 private lemma hasDerivAt_momentAuxJ (r : ℝ) {t : ℝ} (ht : 0 < t) : HasDerivAt (momentAuxJ r) (((1 +
     t ^ 2) ^ (r / 2) - momentAuxJ r t) / t) t := by
   let F : ℝ → ℝ := fun u ↦ ∫ y in (0 : ℝ)..u, (1 + y ^ 2) ^ (r / 2)
@@ -178,9 +195,11 @@ private lemma hasDerivAt_momentAuxJ (r : ℝ) {t : ℝ} (ht : 0 < t) : HasDerivA
                             rw [← momentAuxJ_mul_eq_integral r u, mul_div_cancel_left₀ _ hu.ne'])
   refine ((hF.div (hasDerivAt_id t) ht.ne').congr_of_eventuallyEq hev.symm).congr_deriv ?_; dsimp
     only [F, id]; rw [← momentAuxJ_mul_eq_integral r t]; field_simp [ht.ne']
+
 private lemma contDiff_momentAuxJ (r : ℝ) : ContDiff ℝ ∞ (momentAuxJ r) :=
   (ContDiff.rpow_const_of_ne (n := (⊤ : ℕ∞)) (f := fun p : ℝ × ℝ ↦ 1 + p.2 ^ 2 * p.1 ^ 2)
     (by fun_prop) fun _ ↦ (by positivity)).parametric_intervalIntegral (μ := volume)
+
 /-- Smoothness (`C^∞`) of the unit-area regular moment `k ↦ regularMoment r 1 k` on `(2, ∞)`. -/
 theorem contDiffOn_regularMoment_one (r : ℝ) :
     ContDiffOn ℝ ∞ (fun k ↦ regularMoment r 1 k) (Ioi 2) := by
@@ -200,7 +219,9 @@ theorem contDiffOn_regularMoment_one (r : ℝ) :
     rw [regularMoment_of_pos hr zero_lt_one hk, one_rpow]; rfl
   · exact (contDiffOn_const (c := (0 : ℝ))).congr fun k _ ↦
       regularMoment_of_nonpos_left (not_lt.mp hr) 1 k
+
 private noncomputable def momentAuxQ (r t : ℝ) : ℝ := (1 + t ^ 2) ^ (r / 2 + 1) / momentAuxJ r t
+
 private lemma momentAuxJ_lt_rpow {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
     momentAuxJ r t < (1 + t ^ 2) ^ (r / 2) := by
   have hsplit := integral_add_adjacent_intervals (μ := volume)
@@ -218,11 +239,13 @@ private lemma momentAuxJ_lt_rpow {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
   have hlt : (1 + (1 / 4) * t ^ 2) ^ (r / 2) < (1 + 1 * t ^ 2) ^ (r / 2) :=
     rpow_lt_rpow (by positivity) (by nlinarith [sq_pos_of_pos ht]) (by positivity)
   rw [one_mul] at h2 hlt; rw [momentAuxJ, ← hsplit]; linarith
+
 private lemma one_add_sq_lt_momentAuxQ {r t : ℝ} (hr : 0 < r) (ht : 0 < t) : 1 + t ^ 2 < momentAuxQ
     r t := (by rw [momentAuxQ, lt_div_iff₀ (momentAuxJ_pos hr.le t), show (1 + t ^ 2) ^ (r / 2 + 1)
                  = (1 + t ^ 2) * (1 + t ^ 2) ^ (r / 2)
                  by rw [← rpow_one_add' (by positivity) (by positivity)]; congr 1; ring]; exact
                  mul_lt_mul_of_pos_left (momentAuxJ_lt_rpow hr ht) (by positivity))
+
 private lemma momentAuxQ_lt_upper {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
     momentAuxQ r t < 1 + (r + 1) * t ^ 2 := by
   let Φ : ℝ → ℝ := fun u ↦ (1 + (r + 1) * u ^ 2) * momentAuxJ r u - (1 + u ^ 2) ^ (r / 2 + 1)
@@ -263,12 +286,15 @@ private lemma momentAuxQ_lt_upper {r t : ℝ} (hr : 0 < r) (ht : 0 < t) :
     ℝ) ∈ Ici 0) ht.le ht; rw [dslope_same, hΦ_d0, dslope_of_ne _ ht.ne', slope_def_field, hΦ_zero,
     sub_zero, sub_zero, div_pos_iff_of_pos_right ht] at hpos_t; rw [momentAuxQ, div_lt_iff₀
     (momentAuxJ_pos hr.le t)]; linarith [hpos_t]
+
 private noncomputable def momentLogDerivAux (r γ : ℝ) : ℝ :=
   (r / 2) / γ + (momentAuxQ r (tan γ) - (r / 2 + 1) * (1 + tan γ ^ 2)) / tan γ
+
 private lemma hasDerivAt_tan_eq_one_add_sq {γ : ℝ} (hγ : γ ∈ Ioo (-(π / 2)) (π / 2)) : HasDerivAt
     tan (1 + tan γ ^ 2) γ := by
   have hc : 0 < cos γ := cos_pos_of_mem_Ioo hγ; refine (hasDerivAt_tan hc.ne').congr_deriv ?_
   rw [tan_eq_sin_div_cos, div_pow]; field_simp [hc.ne']; linarith [sin_sq_add_cos_sq γ]
+
 private lemma hasDerivAt_momentAuxQ_tan {r : ℝ} (hr : 0 < r) {γ : ℝ} (hγ : γ ∈ Ioo (0 : ℝ) (π / 2))
     : HasDerivAt (fun x ↦ momentAuxQ r (tan x)) (momentAuxQ r (tan γ) * (1 + (r + 3) * tan γ ^ 2 -
     momentAuxQ r (tan γ)) / tan γ) γ := by
@@ -290,9 +316,11 @@ private lemma hasDerivAt_momentAuxQ_tan {r : ℝ} (hr : 0 < r) {γ : ℝ} (hγ :
   rw [h1t, hQJ, show (1 + t ^ 2) ^ (r / 2) = Q * momentAuxJ r t / (1 + t ^ 2)
     by rw [← hQJ, mul_div_cancel_left₀ _ h1t_ne]]
   field_simp [ht.ne', hJ, h1t_ne]; dsimp only [t]; ring
+
 private lemma hasDerivAt_const_div (c : ℝ) {x : ℝ} (hx : x ≠ 0) : HasDerivAt (fun y : ℝ ↦ c / y)
   (-c / x ^ 2) x := (((hasDerivAt_inv hx).const_mul c).congr_deriv (by ring)).congr_of_eventuallyEq
   (Eventually.of_forall fun y ↦ div_eq_mul_inv c y)
+
 private lemma hasDerivAt_momentLogDerivAux {r : ℝ} (hr : 0 < r)
     {γ : ℝ} (hγ : γ ∈ Ioo (0 : ℝ) (π / 2)) :
     let t := tan γ; let Q := momentAuxQ r t
@@ -307,6 +335,7 @@ private lemma hasDerivAt_momentLogDerivAux {r : ℝ} (hr : 0 < r)
   refine ((hasDerivAt_const_div (r / 2) hγ.1.ne').add (((hasDerivAt_momentAuxQ_tan hr hγ).sub
     hsq_d).div htan_d ht.ne')).congr_deriv ?_; have htan_ne : tan γ ≠ 0 := ht.ne'; dsimp
     only [Pi.sub_apply, t, Q]; field_simp [hγ.1.ne', htan_ne]; ring
+
 private lemma momentLogDerivAux_quad_pos {r γ : ℝ} (hr : 0 < r)
     (hγ : γ ∈ Ioo (0 : ℝ) (π / 2)) :
     let t := tan γ; let Q := momentAuxQ r t; let L₁ := momentLogDerivAux r γ
@@ -320,6 +349,7 @@ private lemma momentLogDerivAux_quad_pos {r γ : ℝ} (hr : 0 < r)
   have h1 : 0 < 1 + (r + 1) * t ^ 2 - Q := sub_pos.mpr (momentAuxQ_lt_upper hr ht)
   have h2 : 0 < Q - (1 + t ^ 2) := sub_pos.mpr (one_add_sq_lt_momentAuxQ hr ht)
   have hγpos : 0 < γ := hγ.1; rw [hid]; positivity
+
 private lemma momentLogDerivAux_pos {r γ : ℝ} (hr : 0 < r)
     (hγ : γ ∈ Ioo (0 : ℝ) (π / 2)) : 0 < momentLogDerivAux r γ := by
   let ψ : ℝ → ℝ := fun x ↦ (r / 2) * x + (x * cos x / dslope sin 0 x) *
@@ -363,6 +393,7 @@ private lemma momentLogDerivAux_pos {r γ : ℝ} (hr : 0 < r)
   have hpos := strictMonoOn_of_deriv_pos (convex_Ico 0 (π / 2)) hψ_cont hψ_deriv ⟨le_rfl,
     by positivity⟩ ⟨hγ.1.le, hγ.2⟩ hγ.1; rw [show ψ 0 = 0 by simp [ψ], hψ_eq γ hγ] at hpos; exact
     (mul_pos_iff_of_pos_left (sq_pos_of_pos hγ.1)).mp hpos
+
 private lemma hasDerivAt_regularMoment_one {r k : ℝ} (hr : 0 < r) (hk : 2 < k) : HasDerivAt (fun x
     ↦ regularMoment r 1 x) (-regularMoment r 1 k * (π / k ^ 2) * momentLogDerivAux r (π / k)) k
     := by
@@ -395,11 +426,13 @@ private lemma hasDerivAt_regularMoment_one {r k : ℝ} (hr : 0 < r) (hk : 2 < k)
     Function.comp_apply]; have h1t_ne : (1 + tan (π / k) ^ 2 : ℝ) ≠ 0 := (by positivity)
   have hr2_ne : (r / 2 + 1 : ℝ) ≠ 0 := (by positivity); have ht_ne : tan (π / k) ≠ 0 := ht.ne'
   field_simp [hk_pos.ne', ht_ne, pi_pos.ne', h1t_ne, hr2_ne]; ring
+
 private lemma deriv_regularMoment_one_neg {r k : ℝ} (hr : 0 < r) (hk : 2 < k) : deriv (fun x ↦
     regularMoment r 1 x) k < 0 := by
   rw [(hasDerivAt_regularMoment_one hr hk).deriv]; linarith [mul_pos (mul_pos (regularMoment_pos hr
     zero_lt_one hk) (div_pos pi_pos (sq_pos_of_pos (by linarith)))) (momentLogDerivAux_pos hr
     (pi_div_mem_Ioo_of_two_lt hk))]
+
 /-- Strict decrease of `k ↦ regularMoment r a k` on `(2, ∞)` for `0 < r` and `0 < a`. -/
 theorem strictAntiOn_regularMoment_Ioi {r a : ℝ} (hr : 0 < r) (ha : 0 < a) :
     StrictAntiOn (regularMoment r a) (Ioi 2) := by
@@ -408,24 +441,31 @@ theorem strictAntiOn_regularMoment_Ioi {r a : ℝ} (hr : 0 < r) (ha : 0 < a) :
       (by rw [interior_Ioi]; exact fun k hk ↦ deriv_regularMoment_one_neg hr hk)
   intro k₁ hk₁ k₂ hk₂ hlt; rw [regularMoment_eq_mul_one ha, regularMoment_eq_mul_one ha]
   exact mul_lt_mul_of_pos_left (h1 hk₁ hk₂ hlt) (rpow_pos_of_pos ha _)
+
 /-- Strict decrease of `k ↦ regularMoment r a k` on `[3, ∞)` for `0 < r` and `0 < a`. -/
 theorem strictAntiOn_regularMoment {r a : ℝ} (hr : 0 < r) (ha : 0 < a) :
     StrictAntiOn (regularMoment r a) (Ici 3) :=
   (strictAntiOn_regularMoment_Ioi hr ha).mono fun _ (hk : 3 ≤ _) ↦ mem_Ioi.mpr (by linarith)
+
 /-- Strict increase of `a ↦ regularMoment r a k` on `(0, ∞)` for `0 < r` and `2 < k`. -/
 theorem strictMonoOn_regularMoment_area {r k : ℝ} (hr : 0 < r) (hk : 2 < k) :
     StrictMonoOn (fun a ↦ regularMoment r a k) (Ioi 0) := by
   intro a₁ (ha₁ : 0 < a₁) a₂ (ha₂ : 0 < a₂) hlt; dsimp only; rw [regularMoment_eq_mul_one ha₁,
     regularMoment_eq_mul_one ha₂]; exact mul_lt_mul_of_pos_right (rpow_lt_rpow ha₁.le hlt
     (by positivity)) (regularMoment_pos hr zero_lt_one hk)
+
 private noncomputable def momentHessianA (r k : ℝ) : ℝ :=
   (r / 2 + 1) * (r / 2) * regularMoment r 1 k
+
 private noncomputable def momentHessianB (r k : ℝ) : ℝ :=
   (r / 2 + 1) * deriv (fun x ↦ regularMoment r 1 x) k
+
 private noncomputable def momentHessianC (r k : ℝ) : ℝ :=
   deriv (deriv (fun x ↦ regularMoment r 1 x)) k
+
 private noncomputable def momentHessianDet (r k : ℝ) : ℝ :=
   momentHessianA r k * momentHessianC r k - momentHessianB r k ^ 2
+
 private lemma momentHessianDet_pos {r k : ℝ} (hr : 0 < r) (hk : 2 < k) : 0 < momentHessianDet r k
     := by
   have hk_pos : 0 < k := (by linarith); set γ := π / k; set t := tan γ; set Q := momentAuxQ r t
@@ -452,20 +492,24 @@ private lemma momentHessianDet_pos {r k : ℝ} (hr : 0 < r) (hk : 2 < k) : 0 < m
   have hM_pos : 0 < M k := regularMoment_pos hr zero_lt_one hk
   have hquad_pos := momentLogDerivAux_quad_pos hr hγ; have hγ_pos : 0 < γ := hγ.1; rw [hdet_eq];
     positivity
+
 private lemma momentHessianC_pos {r k : ℝ} (hr : 0 < r) (hk : 2 < k) : 0 < momentHessianC r k := by
   have hA : 0 < momentHessianA r k := mul_pos (by positivity) (regularMoment_pos hr zero_lt_one hk)
   have hD : 0 < momentHessianA r k * momentHessianC r k - momentHessianB r k ^ 2 :=
     momentHessianDet_pos hr hk
   exact (mul_pos_iff_of_pos_left hA).mp (by linarith [sq_nonneg (momentHessianB r k)])
+
 private lemma contDiffOn_deriv_regularMoment_one (r : ℝ) :
     ContDiffOn ℝ ∞ (deriv (fun k ↦ regularMoment r 1 k)) (Ioi 2) :=
   (contDiffOn_regularMoment_one r).deriv_of_isOpen isOpen_Ioi (by simp)
+
 /-- Smaller eigenvalue of the `2 × 2` Hessian matrix of `(a, k) ↦ regularMoment r a k`. -/
 noncomputable def hessianMinEig (r a k : ℝ) : ℝ :=
   let μ_aa := deriv (deriv (fun a' ↦ regularMoment r a' k)) a
   let μ_ak := deriv (fun k' ↦ deriv (fun a' ↦ regularMoment r a' k') a) k
   let μ_kk := deriv (deriv (fun k' ↦ regularMoment r a k')) k
   ((μ_aa + μ_kk) - sqrt ((μ_aa - μ_kk) ^ 2 + 4 * μ_ak ^ 2)) / 2
+
 /-- Definitional unfolding of `Polygon.hessianMinEig`. -/
 theorem hessianMinEig_def (r a k : ℝ) :
     hessianMinEig r a k =
@@ -473,6 +517,7 @@ theorem hessianMinEig_def (r a k : ℝ) :
       let μ_ak := deriv (fun k' ↦ deriv (fun a' ↦ regularMoment r a' k') a) k
       let μ_kk := deriv (deriv (fun k' ↦ regularMoment r a k')) k
       ((μ_aa + μ_kk) - sqrt ((μ_aa - μ_kk) ^ 2 + 4 * μ_ak ^ 2)) / 2 := by rfl
+
 private lemma partial_aa_regularMoment {r a k : ℝ} (ha : 0 < a) :
     deriv (deriv (fun a' ↦ regularMoment r a' k)) a = a ^ (r / 2 - 1) * momentHessianA r k := by
   have hd1 : ∀ x ∈ Ioi (0 : ℝ), HasDerivAt (fun a' ↦ regularMoment r a' k) ((r / 2 + 1) * x ^ (r /
@@ -487,6 +532,7 @@ private lemma partial_aa_regularMoment {r a k : ℝ} (ha : 0 < a) :
   have hd2 := (((Real.hasDerivAt_rpow_const (x := a) (p := r / 2) (Or.inl ha.ne')).const_mul
     (r / 2 + 1)).mul_const (regularMoment r 1 k)).congr_of_eventuallyEq hev1
   rw [hd2.deriv, momentHessianA]; ring
+
 private lemma partial_ak_regularMoment {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) : deriv
     (fun k' ↦ deriv (fun a' ↦ regularMoment r a' k') a) k = a ^ (r / 2) * momentHessianB r k := by
   have hd1 : ∀ k' : ℝ, deriv (fun a' ↦ regularMoment r a' k') a = (r / 2 + 1) * a ^ (r / 2) *
@@ -498,12 +544,14 @@ private lemma partial_ak_regularMoment {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (
       ).congr_of_eventuallyEq hev).deriv, show r / 2 + 1 - 1 = r / 2 by ring]); simp_rw [hd1]
   rw [((hasDerivAt_regularMoment_one hr hk).const_mul ((r / 2 + 1) * a ^ (r / 2))).deriv,
     momentHessianB, (hasDerivAt_regularMoment_one hr hk).deriv]; ring
+
 private lemma partial_kk_regularMoment {r a k : ℝ} (ha : 0 < a) : deriv (deriv (fun k' ↦
     regularMoment r a k')) k = a ^ (r / 2 + 1) * momentHessianC r k := by
   rw [show (fun k' ↦ regularMoment r a k') = fun k' ↦ a ^ (r / 2 + 1) * regularMoment r 1 k' from
     funext fun _ ↦ regularMoment_eq_mul_one ha, momentHessianC, show deriv (fun k' ↦ a ^ (r / 2 +
     1) * regularMoment r 1 k') = fun x ↦ a ^ (r / 2 + 1) * deriv (fun k' ↦ regularMoment r 1 k') x
     from funext fun _ ↦ deriv_const_mul_field _, deriv_const_mul_field]
+
 private lemma hessianMinEig_eq_rationalized {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
     hessianMinEig r a k = a ^ (r / 2 + 1) * (2 * momentHessianDet r k / ((momentHessianA r k + a ^
     2 * momentHessianC r k) + sqrt ((momentHessianA r k - a ^ 2 * momentHessianC r k) ^ 2 + 4 * a ^
@@ -522,6 +570,7 @@ private lemma hessianMinEig_eq_rationalized {r a k : ℝ} (hr : 0 < r) (ha : 0 <
   have hS_sq : S ^ 2 = (A - a ^ 2 * C) ^ 2 + 4 * a ^ 2 * B ^ 2 := sq_sqrt (by positivity)
   have hden_pos : 0 < (A + a ^ 2 * C) + S := (by positivity); rw [show momentHessianDet r k = A * C
     - B ^ 2 from rfl]; field_simp [hden_pos.ne', hc.ne']; linear_combination -hS_sq
+
 /-- Strict positivity of `Polygon.hessianMinEig` on `(0, ∞) × (2, ∞)` for `0 < r`. -/
 theorem hessianMinEig_pos {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
     0 < hessianMinEig r a k := by
@@ -530,6 +579,7 @@ theorem hessianMinEig_pos {r a k : ℝ} (hr : 0 < r) (ha : 0 < a) (hk : 2 < k) :
   have hC : 0 < momentHessianC r k := momentHessianC_pos hr hk
   have hD : 0 < momentHessianDet r k := momentHessianDet_pos hr hk
   have hapow : 0 < a ^ (r / 2 + 1) := rpow_pos_of_pos ha _; positivity
+
 /-- **Uniform Hessian minimum-eigenvalue scaling**: on `(0, ε_K) × [3, K]`, `hessianMinEig r a k`
 is uniformly comparable to `a ^ (r / 2 + 1)`. -/
 theorem exists_hessianMinEig_bounds {r K : ℝ} (hr : 0 < r) (hK : 3 ≤ K) : ∃ ε_K > 0, ∃ C_K > 0, ∃
@@ -570,6 +620,7 @@ theorem exists_hessianMinEig_bounds {r K : ℝ} (hr : 0 < r) (hK : 3 ≤ K) : �
   rw [hessianMinEig_eq_rationalized hr ha.1 (hm hp), show a ^ (r / 2 + 1) * φ (a, k) = φ (a, k) * a
     ^ (r / 2 + 1) by ring]; have hapow : 0 ≤ a ^ (r / 2 + 1) := rpow_nonneg ha.1.le _; exact
     ⟨mul_le_mul_of_nonneg_right (hmin hp) hapow, mul_le_mul_of_nonneg_right (hmax hp) hapow⟩
+
 private lemma quad_form_ge_minEig (u v w x y : ℝ) : (((u + w) - sqrt ((u - w) ^ 2 + 4 * v ^ 2)) /
     2) * (x ^ 2 + y ^ 2) ≤ u * x ^ 2 + 2 * v * x * y + w * y ^ 2 := by
   set S := sqrt ((u - w) ^ 2 + 4 * v ^ 2); have hS_nn : 0 ≤ S := Real.sqrt_nonneg _
@@ -585,6 +636,7 @@ private lemma quad_form_ge_minEig (u v w x y : ℝ) : (((u + w) - sqrt ((u - w) 
         (S - (u - w)) * y ^ 2) = ((S + (u - w)) * x + 2 * v * y) ^ 2 := by
       linear_combination y ^ 2 * hS_sq
     exact nonneg_of_mul_nonneg_right (by rw [hprod]; positivity) hpos
+
 private lemma hasDerivAt_segment_regularMoment {r a₀ k₀ da dk t : ℝ} (hr : 0 < r)
     (ha : 0 < a₀ + t * da) (hk : 2 < k₀ + t * dk) :
     let a_t := a₀ + t * da; let k_t := k₀ + t * dk
@@ -607,6 +659,7 @@ private lemma hasDerivAt_segment_regularMoment {r a₀ k₀ da dk t : ℝ} (hr :
     filter_upwards [hd_a.continuousAt.preimage_mem_nhds (Ioi_mem_nhds ha)] with s hs using
       regularMoment_eq_mul_one hs)
   exact ((hd_pow.mul hd_M).congr_of_eventuallyEq hev).congr_deriv (by ring)
+
 private lemma hasDerivAt_segment_deriv1 {r a₀ k₀ da dk t : ℝ} (hr : 0 < r)
     (ha : 0 < a₀ + t * da) (hk : 2 < k₀ + t * dk) :
     let a_t := a₀ + t * da; let k_t := k₀ + t * dk
@@ -639,6 +692,7 @@ private lemma hasDerivAt_segment_deriv1 {r a₀ k₀ da dk t : ℝ} (hr : 0 < r)
     hd_dM).mul_const dk)).congr_deriv ?_; dsimp only [μ_aa, μ_ak, μ_kk, dM]
   rw [partial_aa_regularMoment ha, partial_ak_regularMoment hr ha hk, partial_kk_regularMoment ha,
     momentHessianA, momentHessianB, momentHessianC]; ring
+
 private lemma regularMoment_ge_linear_add_quad {r a₀ k₀ a₁ k₁ c : ℝ} (hr : 0 < r) (hp₀ : 0 < a₀ ∧ 2
     < k₀) (hp₁ : 0 < a₁ ∧ 2 < k₁) (hc : ∀ t ∈ Icc (0 : ℝ) 1, c ≤ hessianMinEig r ((1 - t) * a₀ + t
     * a₁) ((1 - t) * k₀ + t * k₁)) : regularMoment r a₀ k₀ + (((r / 2 + 1) * a₀ ^ (r / 2) *
@@ -683,6 +737,7 @@ private lemma regularMoment_ge_linear_add_quad {r a₀ k₀ a₁ k₁ c : ℝ} (
       (a₀ ^ (r / 2 + 1) * deriv (fun x ↦ regularMoment r 1 x) k₀) * dk := by simp [dq]
   rw [sub_zero, div_one] at hξ_eq; dsimp [C, da, dk] at hq1 hdq0
   linarith [hξ_eq, hdq_le, hq1, hq0, hdq0]
+
 /-- Joint convexity of `(a, k) ↦ regularMoment r a k` on `(0, ∞) × (2, ∞)` for `0 < r`. -/
 theorem convexOn_regularMoment_Ioi {r : ℝ} (hr : 0 < r) :
     ConvexOn ℝ (Ioi 0 ×ˢ Ioi 2) (fun p : ℝ × ℝ ↦ regularMoment r p.1 p.2) := by
@@ -708,10 +763,12 @@ theorem convexOn_regularMoment_Ioi {r : ℝ} (hr : 0 < r) :
   linarith [hcomb, congrArg (· * regularMoment r pm.1 pm.2) hw,
     congrArg (((r / 2 + 1) * pm.1 ^ (r / 2) * regularMoment r 1 pm.2) * ·) hda,
     congrArg ((pm.1 ^ (r / 2 + 1) * deriv (fun x ↦ regularMoment r 1 x) pm.2) * ·) hdk]
+
 /-- Joint convexity of `(a, k) ↦ regularMoment r a k` on `(0, ∞) × [3, ∞)` for `0 < r`. -/
 theorem convexOn_regularMoment {r : ℝ} (hr : 0 < r) : ConvexOn ℝ (Ioi 0 ×ˢ Ici 3) (fun p : ℝ × ℝ ↦
   regularMoment r p.1 p.2) := (convexOn_regularMoment_Ioi hr).subset (fun _ hp ↦ ⟨hp.1, mem_Ioi.mpr
   (by linarith [mem_Ici.mp hp.2])⟩) ((convex_Ioi 0).prod (convex_Ici 3))
+
 /-- Perspective convexity of `(u, t) ↦ t * regularMoment r (u / t) (1 / t)` on
 `(0, ∞) × (0, 1 / 2)` for `0 < r`. -/
 theorem convexOn_perspective_regularMoment {r : ℝ} (hr : 0 < r) : ConvexOn ℝ (Ioi 0 ×ˢ Ioo 0 (1 /
@@ -740,6 +797,7 @@ theorem convexOn_perspective_regularMoment {r : ℝ} (hr : 0 < r) : ConvexOn ℝ
     regularMoment r (p₁.1 / p₁.2) (1 / p₁.2)) := (by dsimp [α, β]; field_simp [hT.ne']); simp
     only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hmul ⊢; rw [h1, h2] at hmul; exact
     hmul.trans_eq h3
+
 /-- **Second-order Taylor lower bound for finite sums of `Polygon.regularMoment`** around the
 empirical mean `(ā, k̄)` in `[a_min, a_max] × [3, K]`. -/
 theorem sum_regularMoment_ge_add_quad {ι : Type*} [Fintype ι] [Nonempty ι]

@@ -1113,7 +1113,9 @@ end VanTrees
 section Witnesses
 
 private def bern1 (t : ℝ) (b : Bool) : ℝ := if b then t else 1 - t
+
 private def bernProd (θ : Fin 2 → ℝ) (z : Bool × Bool) : ℝ := bern1 (θ 0) z.1 * bern1 (θ 1) z.2
+
 private def bernEst (z : Bool × Bool) : Fin 2 → ℝ :=
   fun i ↦ if i = 0 then (if z.1 then 1 else 0) else (if z.2 then 1 else 0)
 
@@ -1284,6 +1286,7 @@ theorem exists_multivariate_cramer_rao_attainment_boolProd :
     rw [bernProd_half_fisherInfoMat, hI_inv, hcov, sub_self]
 
 private noncomputable def quarticPrior (θ : ℝ) : ℝ := 960 * (θ - 1 / 4) ^ 2 * (3 / 4 - θ) ^ 2
+
 private theorem quarticPrior_hasDerivAt (θ : ℝ) :
     HasDerivAt quarticPrior (1920 * (θ - 1 / 4) * (3 / 4 - θ) * (1 - 2 * θ)) θ := by
   have ha : HasDerivAt (fun t : ℝ ↦ t - 1 / 4) 1 θ := (hasDerivAt_id θ).sub_const (1 / 4 : ℝ)

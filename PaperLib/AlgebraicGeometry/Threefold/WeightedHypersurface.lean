@@ -135,6 +135,7 @@ lemma weightedMonomialFinsetOfWeights_zero {n : ℕ} {w : Fin n → ℕ} (hw : �
     Finset.sum_eq_zero_iff]
   exact ⟨fun h ↦ funext fun i ↦ (Nat.mul_eq_zero.mp (h i (Finset.mem_univ i))).resolve_right
     (Nat.pos_iff_ne_zero.mp (hw i)), by rintro rfl i _; simp⟩
+
 /-- For positive weights $w_i \ge 1$, there is $1$ weighted monomial of degree $0$. -/
 lemma card_weightedMonomialFinsetOfWeights_zero {n : ℕ} {w : Fin n → ℕ}
     (hw : ∀ i : Fin n, 1 ≤ w i) : (weightedMonomialFinsetOfWeights w 0).card = 1 := by
@@ -263,6 +264,7 @@ namespace WeightedHypersurfaceThreefold
 def IsWellFormed (X : WeightedHypersurfaceThreefold) : Prop :=
   (∀ i : Fin 5, 1 ≤ X.w i) ∧ 1 ≤ X.d ∧ (∀ S : Finset (Fin 5), S.card = 4 → S.gcd X.w = 1) ∧
     ∀ S : Finset (Fin 5), S.card = 3 → S.gcd X.w ∣ X.d
+
 /-- Characterization of `WeightedHypersurfaceThreefold.IsWellFormed`. -/
 @[grind =] lemma isWellFormed_iff (X : WeightedHypersurfaceThreefold) :
     X.IsWellFormed ↔ (∀ i : Fin 5, 1 ≤ X.w i) ∧ 1 ≤ X.d ∧
@@ -297,8 +299,10 @@ def IsQuasiSmoothAtVertices (X : WeightedHypersurfaceThreefold) : Prop :=
 
 /-- Sum of the five ambient weights $\Sigma(w) = \sum_{i=0}^4 w_i$. -/
 def weightSum (X : WeightedHypersurfaceThreefold) : ℕ := ∑ i : Fin 5, X.w i
+
 /-- Product of the five ambient weights $\Pi(w) = \prod_{i=0}^4 w_i$. -/
 def weightProd (X : WeightedHypersurfaceThreefold) : ℕ := ∏ i : Fin 5, X.w i
+
 /-- Canonical amplitude $k_X = d - \sum_{i=0}^4 w_i \in \mathbb{Z}$. -/
 def canonicalAmplitude (X : WeightedHypersurfaceThreefold) : ℤ :=
   (X.d : ℤ) - ∑ i : Fin 5, (X.w i : ℤ)
@@ -332,6 +336,7 @@ lemma anticanonicalVolume_eq_neg_canonicalVolume (X : WeightedHypersurfaceThreef
 /-- Finite set $\mathcal{M}_X(D)$ of weighted degree-$D$ exponent $5$-tuples. -/
 def weightedMonomialFinset (X : WeightedHypersurfaceThreefold) (D : ℕ) : Finset (Fin 5 → ℕ) :=
   weightedMonomialFinsetOfWeights X.w D
+
 /-- Hilbert twist section count $h^0(X_d, \mathcal{O}_{X_d}(D)) \in \mathbb{Z}$. -/
 def h0Twist (X : WeightedHypersurfaceThreefold) (D : ℕ) : ℤ :=
   ((X.weightedMonomialFinset D).card : ℤ) -
@@ -376,18 +381,22 @@ def IsFano (X : WeightedHypersurfaceThreefold) : Prop := X.d < X.weightSum
 lemma IsWellFormed.weightSum_pos {X : WeightedHypersurfaceThreefold} (hX : X.IsWellFormed) :
     0 < X.weightSum :=
   Nat.lt_of_lt_of_le (by decide : 0 < ∑ _i : Fin 5, 1) (Finset.sum_le_sum fun i _ ↦ hX.w_pos i)
+
 /-- On any well-formed weighted hypersurface threefold, the product of the weights is positive. -/
 lemma IsWellFormed.weightProd_pos {X : WeightedHypersurfaceThreefold} (hX : X.IsWellFormed) :
     0 < X.weightProd :=
   Nat.lt_of_lt_of_le Nat.zero_lt_one (Finset.one_le_prod fun i _ ↦ hX.w_pos i)
+
 /-- A weighted hypersurface threefold $X_d$ is of general type iff $k_X > 0$. -/
 lemma canonicalAmplitude_pos_iff (X : WeightedHypersurfaceThreefold) :
     0 < X.canonicalAmplitude ↔ X.IsGeneralType := by
   rw [isGeneralType_iff, canonicalAmplitude_eq, sub_pos, Nat.cast_lt]
+
 /-- A weighted hypersurface threefold $X_d$ is Fano iff $k_X < 0$. -/
 lemma canonicalAmplitude_neg_iff (X : WeightedHypersurfaceThreefold) :
     X.canonicalAmplitude < 0 ↔ X.IsFano := by
   rw [isFano_iff, canonicalAmplitude_eq, sub_neg, Nat.cast_lt]
+
 /-- If a well-formed weighted hypersurface threefold $X_d$ is of general type, $K_{X_d}^3 > 0$. -/
 lemma IsWellFormed.canonicalVolume_pos {X : WeightedHypersurfaceThreefold}
     (hX : X.IsWellFormed) (hgen : X.IsGeneralType) : 0 < X.canonicalVolume := by
@@ -396,6 +405,7 @@ lemma IsWellFormed.canonicalVolume_pos {X : WeightedHypersurfaceThreefold}
     exact_mod_cast X.canonicalAmplitude_pos_iff.mpr hgen
   exact div_pos (mul_pos (pow_pos hk 3) (by exact_mod_cast hX.d_pos))
     (by exact_mod_cast hX.weightProd_pos)
+
 /-- If $\sum_{i=0}^4 w_i \le d$ on a well-formed weighted hypersurface, $K_{X_d}^3 \ge 0$. -/
 lemma canonicalVolume_nonneg {X : WeightedHypersurfaceThreefold} (hX : X.IsWellFormed)
     (hle : X.weightSum ≤ X.d) : 0 ≤ X.canonicalVolume := by
@@ -438,6 +448,7 @@ lemma h0Pluricanonical_eq_weightedMonomialCount {X : WeightedHypersurfaceThreefo
 lemma h0Twist_eq_card_of_lt (X : WeightedHypersurfaceThreefold) {D : ℕ} (hD : D < X.d) :
     X.h0Twist D = ((X.weightedMonomialFinset D).card : ℤ) := by
   rw [h0Twist, ite_eq_right_iff.mpr fun hle ↦ absurd hD (not_lt_of_ge hle), sub_zero]
+
 /-- For $D \ge d$, $h^0(X_d, \mathcal{O}(D)) = |\mathcal{M}_X(D)| - |\mathcal{M}_X(D - d)|$. -/
 lemma h0Twist_eq_sub_of_le (X : WeightedHypersurfaceThreefold) {D : ℕ} (hD : X.d ≤ D) :
     X.h0Twist D = ((X.weightedMonomialFinset D).card : ℤ) -
@@ -627,24 +638,28 @@ noncomputable def homogIdeal (K : Type u) [Field K] (X : WeightedHypersurfaceThr
   is_homogeneous' := Ideal.homogeneous_span _ _ fun y hy ↦ by
     rcases Set.mem_singleton_iff.mp hy with rfl
     exact ⟨X.d, (mem_weightedHomogeneousSubmodule K _ X.d y).mpr hF⟩
+
 /-- Closed subscheme $X_F = \mathrm{Proj}(K[X_0, \dots, X_4] / \langle F \rangle) \subseteq
 \mathbb{P}_K(w)$. -/
 noncomputable def subscheme (K : Type u) [Field K] (X : WeightedHypersurfaceThreefold)
     (F : MvPolynomial (ULift.{u} (Fin 5)) K)
     (hF : F.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 5) ↦ X.w i.down) X.d) : Scheme.{u} :=
   Proj (X.homogIdeal K F hF).quotientGrading
+
 /-- Canonical closed immersion $X_F \to \mathbb{P}_K(w_0, \dots, w_4)$. -/
 noncomputable def subschemeι (K : Type u) [Field K] (X : WeightedHypersurfaceThreefold)
     (F : MvPolynomial (ULift.{u} (Fin 5)) K)
     (hF : F.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 5) ↦ X.w i.down) X.d) :
     X.subscheme K F hF ⟶ weightedProjScheme K X.w :=
   weightedProjQuotientι K (X.homogIdeal K F hF)
+
 /-- `X.subschemeι K F hF` is a closed immersion of schemes. -/
 instance instIsClosedImmersionSubschemeι (K : Type u) [Field K] (X : WeightedHypersurfaceThreefold)
     (F : MvPolynomial (ULift.{u} (Fin 5)) K)
     (hF : F.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 5) ↦ X.w i.down) X.d) :
     IsClosedImmersion (X.subschemeι K F hF) :=
   instIsClosedImmersionWeightedProjQuotientι K (X.homogIdeal K F hF)
+
 /-- Canonical structure morphism $X_F \to \mathrm{Spec}(K)$. -/
 noncomputable def structureHom (K : Type u) [Field K] (X : WeightedHypersurfaceThreefold)
     (F : MvPolynomial (ULift.{u} (Fin 5)) K)
@@ -656,6 +671,7 @@ private lemma eval_canonicalVolume {X : WeightedHypersurfaceThreefold} {k : ℤ}
     (hk : X.canonicalAmplitude = k) (hp : X.weightProd = p)
     (hv : (k : ℚ) ^ 3 * (X.d : ℚ) / (p : ℚ) = v) : X.canonicalVolume = v := by
   rw [WeightedHypersurfaceThreefold.canonicalVolume_def, hk, hp, hv]
+
 private lemma eval_h0Pluricanonical_amp_one {X : WeightedHypersurfaceThreefold}
     (hX : X.IsWellFormed) (hk : X.canonicalAmplitude = 1) {m n : ℕ} (hm : m < X.d)
     (hcnt : weightedMonomialCount (List.ofFn X.w) m = n) : X.h0Pluricanonical m = n := by
@@ -950,6 +966,7 @@ def IsWellFormed (Y : WeightedCompleteIntersectionThreefold) : Prop :=
     (∀ S : Finset (Fin 6), S.card = 5 → S.gcd Y.w = 1) ∧
     (∀ S : Finset (Fin 6), S.card = 4 → S.gcd Y.w ∣ Y.d1 ∨ S.gcd Y.w ∣ Y.d2) ∧
     ∀ S : Finset (Fin 6), S.card = 3 → S.gcd Y.w ∣ Y.d1 ∧ S.gcd Y.w ∣ Y.d2
+
 /-- Characterization of `WeightedCompleteIntersectionThreefold.IsWellFormed`. -/
 @[grind =] lemma isWellFormed_iff (Y : WeightedCompleteIntersectionThreefold) :
     Y.IsWellFormed ↔ (∀ i : Fin 6, 1 ≤ Y.w i) ∧ 1 ≤ Y.d1 ∧ 1 ≤ Y.d2 ∧
@@ -981,11 +998,14 @@ lemma IsWellFormed.gcd_dvd_d2 {Y : WeightedCompleteIntersectionThreefold} (hY : 
 
 /-- Sum of the six ambient weights $\sum_{i=0}^5 w_i$. -/
 def weightSum (Y : WeightedCompleteIntersectionThreefold) : ℕ := ∑ i : Fin 6, Y.w i
+
 /-- Product of the six ambient weights $\prod_{i=0}^5 w_i$. -/
 def weightProd (Y : WeightedCompleteIntersectionThreefold) : ℕ := ∏ i : Fin 6, Y.w i
+
 /-- Canonical amplitude $k_Y = d_1 + d_2 - \sum_{i=0}^5 w_i \in \mathbb{Z}$. -/
 def canonicalAmplitude (Y : WeightedCompleteIntersectionThreefold) : ℤ :=
   (Y.d1 : ℤ) + (Y.d2 : ℤ) - ∑ i : Fin 6, (Y.w i : ℤ)
+
 /-- Orbifold ambient degree $\frac{d_1 d_2}{\prod_{i=0}^5 w_i} \in \mathbb{Q}$. -/
 def ambientDegree (Y : WeightedCompleteIntersectionThreefold) : ℚ :=
   (Y.d1 : ℚ) * (Y.d2 : ℚ) / (Y.weightProd : ℚ)
@@ -1101,12 +1121,14 @@ noncomputable def homogIdeal (K : Type u) [Field K] (Y : WeightedCompleteInterse
     · exact ⟨Y.d1, (mem_weightedHomogeneousSubmodule K _ Y.d1 y).mpr hF₁⟩
     · rcases Set.mem_singleton_iff.mp hy₂ with rfl
       exact ⟨Y.d2, (mem_weightedHomogeneousSubmodule K _ Y.d2 y).mpr hF₂⟩
+
 /-- `Scheme`-theoretic weighted complete intersection threefold closed subscheme $Y_{F_1, F_2}$. -/
 noncomputable def subscheme (K : Type u) [Field K] (Y : WeightedCompleteIntersectionThreefold)
     (F₁ F₂ : MvPolynomial (ULift.{u} (Fin 6)) K)
     (hF₁ : F₁.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 6) ↦ Y.w i.down) Y.d1)
     (hF₂ : F₂.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 6) ↦ Y.w i.down) Y.d2) : Scheme.{u} :=
   Proj (Y.homogIdeal K F₁ F₂ hF₁ hF₂).quotientGrading
+
 /-- Canonical closed immersion $Y_{F_1, F_2} \to \mathbb{P}_K(w_0, \dots, w_5)$. -/
 noncomputable def subschemeι (K : Type u) [Field K] (Y : WeightedCompleteIntersectionThreefold)
     (F₁ F₂ : MvPolynomial (ULift.{u} (Fin 6)) K)
@@ -1114,6 +1136,7 @@ noncomputable def subschemeι (K : Type u) [Field K] (Y : WeightedCompleteInters
     (hF₂ : F₂.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 6) ↦ Y.w i.down) Y.d2) :
     Y.subscheme K F₁ F₂ hF₁ hF₂ ⟶ weightedProjScheme K Y.w :=
   weightedProjQuotientι K (Y.homogIdeal K F₁ F₂ hF₁ hF₂)
+
 /-- `Y.subschemeι K F₁ F₂ hF₁ hF₂` is a closed immersion of schemes. -/
 instance instIsClosedImmersionSubschemeι (K : Type u) [Field K]
     (Y : WeightedCompleteIntersectionThreefold) (F₁ F₂ : MvPolynomial (ULift.{u} (Fin 6)) K)
@@ -1121,6 +1144,7 @@ instance instIsClosedImmersionSubschemeι (K : Type u) [Field K]
     (hF₂ : F₂.IsWeightedHomogeneous (fun i : ULift.{u} (Fin 6) ↦ Y.w i.down) Y.d2) :
     IsClosedImmersion (Y.subschemeι K F₁ F₂ hF₁ hF₂) :=
   instIsClosedImmersionWeightedProjQuotientι K (Y.homogIdeal K F₁ F₂ hF₁ hF₂)
+
 /-- Canonical structure morphism $Y_{F_1, F_2} \to \mathrm{Spec}(K)$. -/
 noncomputable def structureHom (K : Type u) [Field K]
     (Y : WeightedCompleteIntersectionThreefold) (F₁ F₂ : MvPolynomial (ULift.{u} (Fin 6)) K)
@@ -1135,6 +1159,7 @@ private lemma eval_wci_canonicalVolume {Y : WeightedCompleteIntersectionThreefol
     (hv : (k : ℚ) ^ 3 * ((Y.d1 : ℚ) * (Y.d2 : ℚ) / (p : ℚ)) = v) : Y.canonicalVolume = v := by
   rw [WeightedCompleteIntersectionThreefold.canonicalVolume_def, hk,
     WeightedCompleteIntersectionThreefold.ambientDegree_def, hp, hv]
+
 private lemma eval_wci_koszul {Y : WeightedCompleteIntersectionThreefold} (hY : Y.IsWellFormed)
     {D : ℕ} {v : ℤ} (hD1 : D < Y.d1) (hD2 : D < Y.d2)
     (hcnt : (weightedMonomialCount (List.ofFn Y.w) D : ℤ) = v) : Y.koszulHilbertTwist D = v := by

@@ -59,9 +59,11 @@ namespace ProbabilityTheory
 class IsNonDegenerateLaw (μ : Measure ℝ) : Prop extends IsProbabilityMeasure μ where
   /-- A non-degenerate law does not concentrate all its mass at any single real point. -/
   ne_dirac : ∀ c : ℝ, μ ≠ Measure.dirac c
+
 /-- Every non-degenerate law on `ℝ` is a probability measure. -/
 theorem IsNonDegenerateLaw.isProbabilityMeasure (μ : Measure ℝ) [IsNonDegenerateLaw μ] :
     IsProbabilityMeasure μ := inferInstance
+
 /-- Unfolds `IsNonDegenerateLaw μ` into probability measure and non-Dirac conditions. -/
 @[simp, grind =] theorem isNonDegenerateLaw_iff {μ : Measure ℝ} : IsNonDegenerateLaw μ ↔
     IsProbabilityMeasure μ ∧ ∀ c : ℝ, μ ≠ Measure.dirac c := ⟨fun h ↦ ⟨h.toIsProbabilityMeasure,
@@ -70,6 +72,7 @@ theorem IsNonDegenerateLaw.isProbabilityMeasure (μ : Measure ℝ) [IsNonDegener
 /-- The *right endpoint* `x*(μ) ∈ EReal` of `μ`, defined as `sup {(x : EReal) | cdf μ x < 1}`. -/
 noncomputable def rightEndpoint (μ : Measure ℝ) : EReal :=
   sSup ((fun x : ℝ ↦ (x : EReal)) '' {x : ℝ | cdf μ x < 1})
+
 /-- Definitional unfolding of `rightEndpoint`. -/
 @[grind =] theorem rightEndpoint_def (μ : Measure ℝ) :
     rightEndpoint μ = sSup ((fun x : ℝ ↦ (x : EReal)) '' {x : ℝ | cdf μ x < 1}) := (rfl)
@@ -78,12 +81,14 @@ noncomputable def rightEndpoint (μ : Measure ℝ) : EReal :=
 `atTop` when `rightEndpoint μ = ⊤` and `𝓝[<] x₀` when `rightEndpoint μ = (x₀ : EReal)`. -/
 noncomputable def rightEndpointLeftFilter (μ : Measure ℝ) : Filter ℝ :=
   comap ((↑) : ℝ → EReal) (𝓝[<] (rightEndpoint μ))
+
 /-- Definitional unfolding of `rightEndpointLeftFilter`. -/
 @[grind =] theorem rightEndpointLeftFilter_def (μ : Measure ℝ) :
     rightEndpointLeftFilter μ = comap ((↑) : ℝ → EReal) (𝓝[<] (rightEndpoint μ)) := (rfl)
 
 /-- `μ` and `ν` have the *same positive affine type* if `∃ a > 0, ∃ b, μ.map (b + a * ·) = ν`. -/
 def SamePosAffineType (μ ν : Measure ℝ) : Prop := ∃ a > 0, ∃ b : ℝ, μ.map (fun x ↦ b + a * x) = ν
+
 /-- Unfolds `SamePosAffineType μ ν` into existence of a positive affine pushforward `μ ↦ ν`. -/
 @[simp, grind =] theorem samePosAffineType_iff {μ ν : Measure ℝ} : SamePosAffineType μ ν ↔ ∃ a > 0,
     ∃ b : ℝ, μ.map (fun x ↦ b + a * x) = ν := Iff.rfl
@@ -93,6 +98,7 @@ class IsMaxStable (μ : Measure ℝ) : Prop extends IsNonDegenerateLaw μ where
   /-- Every positive integer power of `cdf μ` is a positive affine rescaling of `cdf μ`. -/
   exists_pos_affine_cdf_pow : ∀ n : ℕ, 0 < n → ∃ a > 0, ∃ b : ℝ, ∀ x : ℝ, cdf μ (b + a * x) ^ n =
     cdf μ x
+
 /-- Unfolds `IsMaxStable μ` into non-degeneracy and positive affine rescaling of CDF powers. -/
 @[simp, grind =] theorem isMaxStable_iff {μ : Measure ℝ} : IsMaxStable μ ↔ IsNonDegenerateLaw μ ∧ ∀
     n : ℕ, 0 < n → ∃ a > 0, ∃ b : ℝ, ∀ x : ℝ, cdf μ (b + a * x) ^ n = cdf μ x := ⟨fun h ↦
@@ -103,6 +109,7 @@ class IsMaxStable (μ : Measure ℝ) : Prop extends IsNonDegenerateLaw μ where
 def InMaxDomainOfAttractionAlong (μ ν : Measure ℝ) (a b : ℕ → ℝ) : Prop := IsProbabilityMeasure μ ∧
     IsProbabilityMeasure ν ∧ (∀ n ≥ 1, 0 < a n) ∧ ∀ x : ℝ, ContinuousAt (cdf ν) x → Tendsto (fun n :
     ℕ ↦ cdf μ (b n + a n * x) ^ n) atTop (𝓝 (cdf ν x))
+
 /-- Unfolds `InMaxDomainOfAttractionAlong μ ν a b` into its probability, scale, and CDF clauses. -/
 @[simp, grind =] theorem inMaxDomainOfAttractionAlong_iff {μ ν : Measure ℝ} {a b : ℕ → ℝ} :
     InMaxDomainOfAttractionAlong μ ν a b ↔ IsProbabilityMeasure μ ∧ IsProbabilityMeasure ν ∧ (∀ n ≥
@@ -112,9 +119,11 @@ def InMaxDomainOfAttractionAlong (μ ν : Measure ℝ) (a b : ℕ → ℝ) : Pro
 /-- Membership of `μ` in the *maximum domain of attraction* of `ν` along some `(a, b)`. -/
 def InMaxDomainOfAttraction (μ ν : Measure ℝ) : Prop := ∃ a b : ℕ → ℝ, InMaxDomainOfAttractionAlong
     μ ν a b
+
 /-- Unfolds `InMaxDomainOfAttraction μ ν` into existence of normalizing sequences `a, b`. -/
 @[simp, grind =] theorem inMaxDomainOfAttraction_iff {μ ν : Measure ℝ} : InMaxDomainOfAttraction μ ν
     ↔ ∃ a b : ℕ → ℝ, InMaxDomainOfAttractionAlong μ ν a b := Iff.rfl
+
 private theorem map_blockMax_sub_div (μ : Measure ℝ) (n : ℕ) [NeZero n] (a b : ℝ) : (Measure.pi fun
     _ : Fin n ↦ μ).map (fun y ↦ (Finset.univ.sup' Finset.univ_nonempty y - b) / a) = ((Measure.pi
     fun _ : Fin n ↦ μ).map (fun y ↦ Finset.univ.sup' Finset.univ_nonempty y)).map (fun z ↦ (z - b) /
@@ -122,23 +131,28 @@ private theorem map_blockMax_sub_div (μ : Measure ℝ) (n : ℕ) [NeZero n] (a 
   have hmax : Measurable (fun y : Fin n → ℝ ↦ Finset.univ.sup' Finset.univ_nonempty y) := by
     simp_rw [Finset.sup'_univ_eq_ciSup]; exact Measurable.iSup fun i ↦ measurable_pi_apply i
   exact (Measure.map_map (g := fun z : ℝ ↦ (z - b) / a) (by fun_prop) hmax).symm
+
 private theorem cdf_map_max_pi (μ : Measure ℝ) [IsProbabilityMeasure μ] (n : ℕ) [NeZero n] (x : ℝ) :
     cdf ((Measure.pi fun _ : Fin n ↦ μ).map (fun y ↦ Finset.univ.sup' Finset.univ_nonempty y)) x =
     cdf μ x ^ n := by
   have hi : iIndepFun (fun i (y : Fin n → ℝ) ↦ y i) (Measure.pi fun _ : Fin n ↦ μ) := iIndepFun_pi
     (X := fun _ ↦ (id : ℝ → ℝ)) fun _ ↦ aemeasurable_id
   simpa using cdf_max_iid hi (fun i ↦ (measurePreserving_eval (fun _ : Fin n ↦ μ) i).hasLaw) x
+
 private theorem map_sub_div_eq_map_affine (μ : Measure ℝ) {a : ℝ} (ha : 0 < a) (b : ℝ) : μ.map (fun
     x ↦ (x - b) / a) = μ.map (fun x ↦ -b / a + a⁻¹ * x) := by
   congr 1; ext x; field_simp [ha.ne']; ring
+
 /-- Cumulative distribution function of a location-scale standardized probability measure
 `μ.map (fun y ↦ (y - b) / a)` for `0 < a`. -/
 theorem cdf_map_sub_div_of_pos (μ : Measure ℝ) [IsProbabilityMeasure μ] {a : ℝ} (ha : 0 < a)
     (b x : ℝ) : cdf (μ.map (fun y ↦ (y - b) / a)) x = cdf μ (b + a * x) := by
   rw [map_sub_div_eq_map_affine μ ha b, cdf_map_affine_of_pos (inv_pos.mpr ha)]
   congr 1; field_simp [ha.ne']; ring
+
 private theorem dense_continuousAt_cdf (μ : Measure ℝ) : Dense {x | ContinuousAt (cdf μ) x} := by
   simpa [compl_ofPred] using (cdf μ).mono.countable_not_continuousAt.dense_compl ℝ
+
 /-- For `[IsNonDegenerateLaw μ]`, `IsMaxStable μ` iff `n`-fold maxima are positive affine images. -/
 theorem isMaxStable_iff_map_max_pi {μ : Measure ℝ} [hnd : IsNonDegenerateLaw μ] : IsMaxStable μ ↔ ∀
     (n : ℕ) [NeZero n], ∃ a > 0, ∃ b : ℝ, (Measure.pi fun _ : Fin n ↦ μ).map (fun x ↦
@@ -152,6 +166,7 @@ theorem isMaxStable_iff_map_max_pi {μ : Measure ℝ} [hnd : IsNonDegenerateLaw 
     change cdf _ (b + a * x) = cdf _ (b + a * x) at hcdf
     rw [cdf_map_max_pi, cdf_map_affine_of_pos ha] at hcdf
     rwa [show (b + a * x - b) / a = x by field_simp [ha.ne']; ring] at hcdf
+
 /-- `InMaxDomainOfAttractionAlong μ ν a b` iff normalized block maxima converge weakly to `ν`. -/
 theorem inMaxDomainOfAttractionAlong_iff_tendsto_blockMax {μ ν : Measure ℝ} [hμ :
     IsProbabilityMeasure μ] [hν : IsProbabilityMeasure ν] {a b : ℕ → ℝ} (ha : ∀ n ≥ 1, 0 < a n) :
@@ -171,6 +186,7 @@ theorem inMaxDomainOfAttractionAlong_iff_tendsto_blockMax {μ ν : Measure ℝ} 
   exact ⟨fun ⟨_, _, _, hlim⟩ x hx ↦ ((tendsto_add_atTop_iff_nat 1).mpr (hlim x hx)).congr fun n ↦
     (hcdf_eq n x).symm, fun hlim ↦ ⟨hμ, hν, ha, fun x hx ↦ (tendsto_add_atTop_iff_nat 1).mp ((hlim x
     hx).congr fun n ↦ hcdf_eq n x)⟩⟩
+
 private theorem tendsto_map_blockMax_of_along {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
     [hν : IsProbabilityMeasure ν] {a b : ℕ → ℝ} (h : InMaxDomainOfAttractionAlong μ ν a b) :
     Tendsto (β := ProbabilityMeasure ℝ) (fun n : ℕ ↦ (⟨((Measure.pi fun _ : Fin (n + 1) ↦ μ).map
@@ -201,6 +217,7 @@ theorem isNonDegenerateLaw_iff_exists_cdf_mem_Ioo {μ : Measure ℝ} [hμ : IsPr
       exact (not_le.mp hcy).not_ge (csInf_le hSbdd (le_antisymm (cdf_le_one μ y) (h01 y
         (lt_of_le_of_ne (cdf_nonneg μ y) hy0.symm))))
   · rw [hc, cdf_dirac] at hx0 hx1; split_ifs at hx0 hx1 <;> linarith
+
 /-- A Borel probability measure `μ` on `ℝ` is non-degenerate iff `μ.quantile` varies on `(0, 1)`. -/
 theorem isNonDegenerateLaw_iff_exists_quantile_lt {μ : Measure ℝ} [IsProbabilityMeasure μ] :
     IsNonDegenerateLaw μ ↔ ∃ u₁ ∈ Ioo (0 : ℝ) 1, ∃ u₂ ∈ Ioo (0 : ℝ) 1, u₁ < u₂ ∧ μ.quantile u₁ <
@@ -212,6 +229,7 @@ theorem isNonDegenerateLaw_iff_exists_quantile_lt {μ : Measure ℝ} [IsProbabil
     by linarith, lt_of_le_of_lt (b := x)
       ((Measure.quantile_le_iff μ (by linarith) (by linarith)).mpr (by linarith))
       ((Measure.lt_quantile_iff μ (by linarith) (by linarith)).mpr (by linarith))⟩
+
 /-- Every generalized extreme-value law with positive scale `0 < s` is non-degenerate. -/
 theorem isNonDegenerateLaw_generalizedExtremeValueMeasure {s : ℝ} (hs : 0 < s) (m ξ : ℝ) :
     IsNonDegenerateLaw (generalizedExtremeValueMeasure m s ξ) := by
@@ -222,30 +240,37 @@ theorem isNonDegenerateLaw_generalizedExtremeValueMeasure {s : ℝ} (hs : 0 < s)
     · simp [cdf_generalizedExtremeValueMeasure_eq hs hξ m m]
   exact isNonDegenerateLaw_iff_exists_cdf_mem_Ioo.mpr ⟨m, hcdf ▸ exp_pos _, hcdf ▸
     exp_lt_one_iff.mpr (by norm_num)⟩
+
 /-- Every generalized extreme-value law is atomless (absolutely continuous w.r.t. Lebesgue). -/
 instance nullSingletonClass_generalizedExtremeValueMeasure (m s ξ : ℝ) :
     NullSingletonClass (generalizedExtremeValueMeasure m s ξ) := by
   rw [generalizedExtremeValueMeasure_eq_withDensity]; infer_instance
+
 /-- For positive scale `0 < s`, the cumulative distribution function of
 `generalizedExtremeValueMeasure m s ξ` is continuous on `ℝ`. -/
 theorem continuous_cdf_generalizedExtremeValueMeasure {s : ℝ} (hs : 0 < s) (m ξ : ℝ) :
     Continuous (cdf (generalizedExtremeValueMeasure m s ξ)) := by
   let _ := isProbabilityMeasure_generalizedExtremeValueMeasure hs m ξ
   exact Measure.continuous_cdf_of_noAtoms _
+
 /-- Every Dirac measure `Measure.dirac c` on `ℝ` fails `IsNonDegenerateLaw`. -/
 theorem not_isNonDegenerateLaw_dirac (c : ℝ) : ¬ IsNonDegenerateLaw (Measure.dirac c) := fun h ↦
     h.ne_dirac c rfl
+
 /-- Non-vacuity witness for `IsNonDegenerateLaw`. -/
 theorem exists_isNonDegenerateLaw : ∃ μ : Measure ℝ, IsNonDegenerateLaw μ :=
     ⟨generalizedExtremeValueMeasure 0 1 0, isNonDegenerateLaw_generalizedExtremeValueMeasure
     zero_lt_one 0 0⟩
+
 /-- Non-tautology witness for `IsNonDegenerateLaw` among Borel probability measures on `ℝ`. -/
 theorem exists_isProbabilityMeasure_not_isNonDegenerateLaw : ∃ μ : Measure ℝ, IsProbabilityMeasure μ
     ∧ ¬ IsNonDegenerateLaw μ := ⟨Measure.dirac 0, inferInstance, not_isNonDegenerateLaw_dirac 0⟩
+
 /-- For every Borel measure `μ` on `ℝ`, `⊥ < rightEndpoint μ` (including every probability law). -/
 theorem bot_lt_rightEndpoint (μ : Measure ℝ) : ⊥ < rightEndpoint μ := by
   obtain ⟨x, hx⟩ := ((tendsto_cdf_atBot μ).eventually (eventually_lt_nhds (zero_lt_one' ℝ))).exists
   exact lt_sSup_iff.mpr ⟨(x : EReal), ⟨x, hx, rfl⟩, EReal.bot_lt_coe x⟩
+
 /-- For every Borel measure `μ` on `ℝ`, `(x : EReal) < rightEndpoint μ ↔ cdf μ x < 1`. -/
 theorem coe_lt_rightEndpoint_iff (μ : Measure ℝ) {x : ℝ} : (x : EReal) < rightEndpoint μ ↔ cdf μ x <
     1 := by
@@ -256,11 +281,13 @@ theorem coe_lt_rightEndpoint_iff (μ : Measure ℝ) {x : ℝ} : (x : EReal) < ri
   refine ⟨((x + δ / 2 : ℝ) : EReal), ⟨x + δ / 2, hsub ⟨?_, le_add_of_nonneg_right (half_pos hδ).le⟩,
     rfl⟩, EReal.coe_lt_coe_iff.mpr (by linarith)⟩
   rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hδ)]; linarith
+
 /-- For every Borel measure `μ` on `ℝ`, `rightEndpoint μ ≤ (x : EReal) ↔ cdf μ x = 1`. -/
 theorem rightEndpoint_le_coe_iff (μ : Measure ℝ) {x : ℝ} : rightEndpoint μ ≤ (x : EReal) ↔ cdf μ x =
     1 := by
   rw [← not_lt, coe_lt_rightEndpoint_iff]
   exact ⟨fun h ↦ le_antisymm (cdf_le_one μ x) (not_lt.mp h), fun h ↦ by linarith⟩
+
 /-- For every Borel measure `μ` on `ℝ`, `rightEndpoint μ = ⊤ ↔ ∀ x : ℝ, cdf μ x < 1`. -/
 theorem rightEndpoint_eq_top_iff (μ : Measure ℝ) : rightEndpoint μ = ⊤ ↔ ∀ x : ℝ, cdf μ x < 1 := by
   refine ⟨fun htop x ↦ (coe_lt_rightEndpoint_iff μ).mp (htop ▸ EReal.coe_lt_top x), fun hlt ↦ ?_⟩
@@ -269,6 +296,7 @@ theorem rightEndpoint_eq_top_iff (μ : Measure ℝ) : rightEndpoint μ = ⊤ ↔
   | bot => exact bot_lt_rightEndpoint μ
   | coe x => exact (coe_lt_rightEndpoint_iff μ).mpr (hlt x)
   | top => exact (lt_irrefl _ hb).elim
+
 /-- Characterization of a finite right endpoint `rightEndpoint μ = (c : EReal)` via `cdf μ c = 1`
 and `cdf μ x < 1` for all `x < c`. -/
 theorem rightEndpoint_eq_coe_of_cdf {μ : Measure ℝ} {c : ℝ} (hc : cdf μ c = 1)
@@ -278,34 +306,40 @@ theorem rightEndpoint_eq_coe_of_cdf {μ : Measure ℝ} {c : ℝ} (hc : cdf μ c 
   · exact bot_lt_rightEndpoint μ
   · lift z to ℝ using ⟨(hz.trans_le le_top).ne, hbot⟩ with x
     exact (coe_lt_rightEndpoint_iff μ).mpr (hlt x (EReal.coe_lt_coe_iff.mp hz))
+
 /-- When `rightEndpoint μ = ⊤`, `rightEndpointLeftFilter μ` coincides with `atTop`. -/
 theorem rightEndpointLeftFilter_of_eq_top {μ : Measure ℝ} (h : rightEndpoint μ = ⊤) :
     rightEndpointLeftFilter μ = atTop := by
   rw [rightEndpointLeftFilter_def, h]
   have hlt : 𝓝[<] (⊤ : EReal) = 𝓝[≠] (⊤ : EReal) := by congr 1; ext z; simp [lt_top_iff_ne_top]
   rw [hlt, EReal.nhdsWithin_top, comap_map EReal.coe_injective]
+
 /-- When `rightEndpoint μ = (x₀ : EReal)` is finite, `rightEndpointLeftFilter μ = 𝓝[<] x₀`. -/
 theorem rightEndpointLeftFilter_of_eq_coe {μ : Measure ℝ} {x₀ : ℝ} (h : rightEndpoint μ = (x₀ :
     EReal)) : rightEndpointLeftFilter μ = 𝓝[<] x₀ := by
   rw [rightEndpointLeftFilter_def, h, nhdsWithin, nhdsWithin, comap_inf, comap_principal,
     EReal.nhds_coe, comap_map EReal.coe_injective, EReal.preimage_coe_Iio]
+
 /-- The right-endpoint left filter of the zero measure is `𝓝[<] 0`. -/
 @[simp] theorem rightEndpointLeftFilter_zero : rightEndpointLeftFilter (0 : Measure ℝ) = 𝓝[<] 0 :=
   rightEndpointLeftFilter_of_eq_coe <| rightEndpoint_eq_coe_of_cdf
     (by rw [cdf_zero, ite_eq_left le_rfl])
     (fun x hx ↦ by rw [cdf_zero, ite_eq_right hx.not_ge]; exact zero_lt_one)
+
 /-- The right-endpoint left filter of `Measure.dirac c` is `𝓝[<] c`. -/
 @[simp] theorem rightEndpointLeftFilter_dirac (c : ℝ) :
     rightEndpointLeftFilter (Measure.dirac c) = 𝓝[<] c :=
   rightEndpointLeftFilter_of_eq_coe <| rightEndpoint_eq_coe_of_cdf
     (by rw [cdf_dirac, ite_eq_left le_rfl])
     (fun x hx ↦ by rw [cdf_dirac, ite_eq_right hx.not_ge]; exact zero_lt_one)
+
 /-- For every Borel measure `μ` on `ℝ`, `rightEndpointLeftFilter μ` is nontrivial (`NeBot`). -/
 instance neBot_rightEndpointLeftFilter (μ : Measure ℝ) : (rightEndpointLeftFilter μ).NeBot := by
   rcases eq_or_ne (rightEndpoint μ) ⊤ with htop | hntop
   · rw [rightEndpointLeftFilter_of_eq_top htop]; infer_instance
   · lift rightEndpoint μ to ℝ using ⟨hntop, (bot_lt_rightEndpoint μ).ne'⟩ with x₀ hx₀
     rw [rightEndpointLeftFilter_of_eq_coe hx₀.symm]; infer_instance
+
 /-- For every Borel measure `μ` on `ℝ`, `rightEndpointLeftFilter μ` is countably generated. -/
 instance isCountablyGenerated_rightEndpointLeftFilter (μ : Measure ℝ) :
     (rightEndpointLeftFilter μ).IsCountablyGenerated := by
@@ -313,11 +347,13 @@ instance isCountablyGenerated_rightEndpointLeftFilter (μ : Measure ℝ) :
   · rw [rightEndpointLeftFilter_of_eq_top htop]; infer_instance
   · lift rightEndpoint μ to ℝ using ⟨hntop, (bot_lt_rightEndpoint μ).ne'⟩ with x₀ hx₀
     rw [rightEndpointLeftFilter_of_eq_coe hx₀.symm]; infer_instance
+
 /-- Along `rightEndpointLeftFilter μ`, `cdf μ t < 1` holds eventually. -/
 theorem eventually_cdf_lt_one_rightEndpointLeftFilter (μ : Measure ℝ) : ∀ᶠ t in
     rightEndpointLeftFilter μ, cdf μ t < 1 := by
   rw [rightEndpointLeftFilter_def, eventually_comap]
   filter_upwards [self_mem_nhdsWithin] with z hz t rfl using (coe_lt_rightEndpoint_iff μ).mp hz
+
 /-- For any `x₀` strictly below `rightEndpoint μ`, `x₀ < t` holds eventually along
 `rightEndpointLeftFilter μ`. -/
 theorem eventually_gt_rightEndpointLeftFilter {μ : Measure ℝ} {x₀ : ℝ}
@@ -325,6 +361,7 @@ theorem eventually_gt_rightEndpointLeftFilter {μ : Measure ℝ} {x₀ : ℝ}
   rw [rightEndpointLeftFilter_def, eventually_comap]
   filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds hx₀)] with z hz t rfl
   exact EReal.coe_lt_coe_iff.mp hz
+
 /-- If `(g i : EReal) → rightEndpoint μ` and eventually `cdf μ (g i) < 1`, then `g` tends to
 `rightEndpointLeftFilter μ`. -/
 theorem tendsto_rightEndpointLeftFilter_of_tendsto_lt {ι : Type*} {l : Filter ι} {μ : Measure ℝ}
@@ -332,6 +369,7 @@ theorem tendsto_rightEndpointLeftFilter_of_tendsto_lt {ι : Type*} {l : Filter �
     (hlt : ∀ᶠ i in l, cdf μ (g i) < 1) : Tendsto g l (rightEndpointLeftFilter μ) := by
   rw [rightEndpointLeftFilter_def, tendsto_comap_iff]
   exact tendsto_nhdsWithin_iff.mpr ⟨hlim, hlt.mono fun _ hi ↦ (coe_lt_rightEndpoint_iff μ).mpr hi⟩
+
 /-- As `u ↑ 1`, `(μ.quantile u : EReal)` tends to `rightEndpoint μ` in `EReal`. -/
 theorem tendsto_quantile_nhdsLT_one_rightEndpoint (μ : Measure ℝ) [IsProbabilityMeasure μ] : Tendsto
     (fun u ↦ (μ.quantile u : EReal)) (𝓝[<] 1) (𝓝 (rightEndpoint μ)) := by
@@ -346,27 +384,33 @@ theorem tendsto_quantile_nhdsLT_one_rightEndpoint (μ : Measure ℝ) [IsProbabil
           μ.support ↦ (z.1 : EReal)) ⟨y, hy⟩).trans hlt.le)
       linarith [Measure.cdf_eq_one_of_ae_le μ hbound, show cdf μ x < 1 from hx]
   exact hsup ▸ Measure.tendsto_quantile_nhdsLT_one μ
+
 /-- `SamePosAffineType` is reflexive on `Measure ℝ`. -/
 theorem SamePosAffineType.refl (μ : Measure ℝ) : SamePosAffineType μ μ := ⟨1, zero_lt_one, 0, by
     simp⟩
+
 /-- `SamePosAffineType` is symmetric on `Measure ℝ`. -/
 theorem SamePosAffineType.symm {μ ν : Measure ℝ} (h : SamePosAffineType μ ν) : SamePosAffineType ν μ
     := by
   obtain ⟨a, ha, b, rfl⟩ := h; refine ⟨a⁻¹, inv_pos.mpr ha, -b / a, ?_⟩
   rw [map_affine_map_affine, show -b / a + a⁻¹ * b = 0 by field_simp [ha.ne']; ring,
     inv_mul_cancel₀ ha.ne']; simp
+
 /-- `SamePosAffineType` is transitive on `Measure ℝ`. -/
 theorem SamePosAffineType.trans {μ ν ρ : Measure ℝ} (h₁ : SamePosAffineType μ ν) (h₂ :
     SamePosAffineType ν ρ) : SamePosAffineType μ ρ := by
   obtain ⟨a₁, ha₁, b₁, rfl⟩ := h₁; obtain ⟨a₂, ha₂, b₂, rfl⟩ := h₂
   exact ⟨a₂ * a₁, mul_pos ha₂ ha₁, b₂ + a₂ * b₁, (map_affine_map_affine b₁ a₁ b₂ a₂).symm⟩
+
 /-- `SamePosAffineType` is an equivalence relation on `Measure ℝ`. -/
 theorem equivalence_samePosAffineType : Equivalence SamePosAffineType := ⟨SamePosAffineType.refl,
     SamePosAffineType.symm, SamePosAffineType.trans⟩
+
 /-- Positive affine equivalence preserves `IsProbabilityMeasure`. -/
 theorem SamePosAffineType.isProbabilityMeasure {μ ν : Measure ℝ} (h : SamePosAffineType μ ν)
     [IsProbabilityMeasure μ] : IsProbabilityMeasure ν := by
   obtain ⟨_, _, _, rfl⟩ := h; infer_instance
+
 /-- Positive affine equivalence preserves `IsNonDegenerateLaw`. -/
 theorem SamePosAffineType.isNonDegenerateLaw {μ ν : Measure ℝ} (h : SamePosAffineType μ ν)
     [IsNonDegenerateLaw μ] : IsNonDegenerateLaw ν := by
@@ -374,6 +418,7 @@ theorem SamePosAffineType.isNonDegenerateLaw {μ ν : Measure ℝ} (h : SamePosA
   refine isNonDegenerateLaw_iff.mpr ⟨inferInstance, fun c hc ↦ ?_⟩
   obtain ⟨a, _, b, hνμ⟩ := h.symm; exact IsNonDegenerateLaw.ne_dirac (b + a * c) (μ := μ) <| by
     rw [← hνμ, hc]; exact Measure.map_dirac' (f := fun x : ℝ ↦ b + a * x) (by fun_prop) c
+
 /-- Positive affine equivalence preserves `IsMaxStable`. -/
 theorem SamePosAffineType.isMaxStable {μ ν : Measure ℝ} (h : SamePosAffineType μ ν) [IsMaxStable μ]
     : IsMaxStable ν := by
@@ -384,6 +429,7 @@ theorem SamePosAffineType.isMaxStable {μ ν : Measure ℝ} (h : SamePosAffineTy
   rw [cdf_map_affine_of_pos hα, cdf_map_affine_of_pos hα,
     show (β * (1 - a) + α * b + a * y - β) / α = b + a * ((y - β) / α) by field_simp [hα.ne']; ring,
     hpow]
+
 /-- Positive affine pushforwards of a non-degenerate law `μ` determine `(a, b)` (`a > 0`) uniquely.
 -/
 theorem eq_and_eq_of_map_pos_affine_eq {μ : Measure ℝ} [IsNonDegenerateLaw μ] {a₁ a₂ b₁ b₂ : ℝ} (ha₁
@@ -528,6 +574,7 @@ theorem samePosAffineType_of_inMaxDomainOfAttraction {μ ν ν' : Measure ℝ} [
     ha₂_doa.2.2.1 (n + 1) (Nat.succ_le_succ (Nat.zero_le n))) (tendsto_map_blockMax_of_along
     ha₁_doa) (tendsto_map_blockMax_of_along ha₂_doa)
   exact ⟨c⁻¹, inv_pos.mpr hc, -d / c, (map_sub_div_eq_map_affine ν hc d).symm.trans heq.symm⟩
+
 /-- Closure of `InMaxDomainOfAttraction μ` under `SamePosAffineType`. -/
 theorem InMaxDomainOfAttraction.of_samePosAffineType {μ ν ν' : Measure ℝ} (h :
     InMaxDomainOfAttraction μ ν) (htype : SamePosAffineType ν ν') : InMaxDomainOfAttraction μ ν' :=
@@ -547,6 +594,7 @@ theorem InMaxDomainOfAttraction.of_samePosAffineType {μ ν ν' : Measure ℝ} (
       measurable_pi_apply i).sub_const _).div_const _)]
   congr 1; ext y; simp only [Function.comp_apply]
   field_simp [(hdoa.2.2.1 (n + 1) (Nat.succ_le_succ (Nat.zero_le n))).ne', hα.ne']; ring
+
 /-- Closure of `InMaxDomainOfAttraction · ν` under `SamePosAffineType` in the source law. -/
 theorem InMaxDomainOfAttraction.of_samePosAffineType_left {μ μ' ν : Measure ℝ}
     (h : InMaxDomainOfAttraction μ ν) (htype : SamePosAffineType μ μ') :
@@ -557,6 +605,7 @@ theorem InMaxDomainOfAttraction.of_samePosAffineType_left {μ μ' ν : Measure �
   refine ⟨fun n ↦ α * a n, fun n ↦ β + α * b n, inferInstance, hν,
     fun n hn ↦ mul_pos hα (ha_pos n hn), fun x hx ↦ (hlim x hx).congr fun n ↦ ?_⟩
   rw [cdf_map_affine_of_pos hα]; congr 2; field_simp [hα.ne']; ring
+
 /-- Under `InMaxDomainOfAttraction μ ν`, non-degenerate `ν'` is attracted by `μ` iff same type. -/
 theorem samePosAffineType_iff_inMaxDomainOfAttraction {μ ν ν' : Measure ℝ} [IsNonDegenerateLaw ν]
     [IsNonDegenerateLaw ν'] (h : InMaxDomainOfAttraction μ ν) : SamePosAffineType ν ν' ↔
@@ -600,6 +649,7 @@ theorem tendsto_pow_exp_neg_iff_tendsto_mul_one_sub {p : ℕ → ℝ} {τ : ℝ}
   · have hneg : Tendsto (fun n : ℕ ↦ (n : ℝ) * (p n - 1)) atTop (𝓝 (-τ)) :=
       hmul.neg.congr fun n ↦ by ring
     exact (Real.tendsto_one_add_pow_exp_of_tendsto hneg).congr fun n ↦ by ring_nf
+
 /-- For `p n ∈ [0, 1]` eventually, `p n ^ n → 0 ↔ (n : ℝ) * (1 - p n) → +∞`. -/
 theorem tendsto_pow_zero_iff_tendsto_mul_one_sub_atTop {p : ℕ → ℝ} (hp : ∀ᶠ n in atTop, p n ∈ Icc (0
     : ℝ) 1) : Tendsto (fun n : ℕ ↦ p n ^ n) atTop (𝓝 0) ↔ Tendsto (fun n : ℕ ↦ (n : ℝ) * (1 - p n))
@@ -626,6 +676,7 @@ theorem tendsto_pow_zero_iff_tendsto_mul_one_sub_atTop {p : ℕ → ℝ} (hp : �
       ↦ pow_nonneg hn.1 n) (hp.mono fun n hn ↦ ?_)
     have hle : p n ≤ exp (-(1 - p n)) := by simpa using add_one_le_exp (-(1 - p n))
     have hpow_le := pow_le_pow_left₀ hn.1 hle n; rwa [← exp_nat_mul, mul_neg] at hpow_le
+
 /-- Cumulative distribution Poisson-exponential equivalence when `0 < cdf ν x`. -/
 theorem tendsto_cdf_pow_iff_tendsto_mul_one_sub_cdf {μ ν : Measure ℝ} (a b : ℕ → ℝ) {x : ℝ} (hx : 0
     < cdf ν x) : Tendsto (fun n : ℕ ↦ cdf μ (b n + a n * x) ^ n) atTop (𝓝 (cdf ν x)) ↔ Tendsto (fun
@@ -633,6 +684,7 @@ theorem tendsto_cdf_pow_iff_tendsto_mul_one_sub_cdf {μ ν : Measure ℝ} (a b :
   have hexp : exp (- -log (cdf ν x)) = cdf ν x := by rw [neg_neg, exp_log hx]
   simpa only [hexp] using tendsto_pow_exp_neg_iff_tendsto_mul_one_sub (τ := -log (cdf ν x))
     (Eventually.of_forall fun _ ↦ ⟨cdf_nonneg μ _, cdf_le_one μ _⟩)
+
 /-- Cumulative distribution boundary Poisson-exponential equivalence when `cdf ν x = 0`. -/
 theorem tendsto_cdf_pow_zero_iff_tendsto_mul_one_sub_cdf_atTop {μ ν : Measure ℝ} (a b : ℕ → ℝ) {x :
     ℝ} (hx : cdf ν x = 0) : Tendsto (fun n : ℕ ↦ cdf μ (b n + a n * x) ^ n) atTop (𝓝 (cdf ν x)) ↔
@@ -661,11 +713,13 @@ private theorem additive_eq_mul_of_monotone_or_antitone {g : ℝ → ℝ} (hadd 
   exact hmono.elim (haux hadd) fun ha x ↦ by
     linarith [haux (h := fun y ↦ -g y) (fun u v ↦ by rw [hadd]; ring)
       (fun _ _ huv ↦ neg_le_neg (ha huv)) x]
+
 private theorem rpow_sub_one_div_strictMonoOn {γ : ℝ} (hγ : γ ≠ 0) : StrictMonoOn (fun s : ℝ ↦ (s ^
     γ - 1) / γ) (Ioi 0) := fun x hx _ _ hxy ↦ by
   rcases lt_or_gt_of_ne hγ with hneg | hpos
   · exact (div_lt_div_right_of_neg hneg).mpr (by linarith [Real.rpow_lt_rpow_of_neg hx hxy hneg])
   · exact div_lt_div_of_pos_right (by linarith [Real.rpow_lt_rpow hx.le hxy hpos]) hpos
+
 /-- Logarithmic branch (`A = 1`) of `ψ (t * s) = B t + ψ s` on `(0, ∞)` for monotone nonconstant
 `ψ`. -/
 theorem mul_affine_functional_eq_of_monotoneOn_const_scale {ψ B : ℝ → ℝ} (hmono : MonotoneOn ψ (Ioi
@@ -837,11 +891,13 @@ private theorem mul_affine_ext_of_nat {ψ : ℝ → ℝ} (hmono : MonotoneOn ψ 
   have h2 := hfe_all t ht (t⁻¹ * v₂) (mul_pos (inv_pos.mpr ht) hv₂)
   rw [← mul_assoc, mul_inv_cancel₀ ht.ne', one_mul, ← h0, zero_mul, add_zero] at h1 h2
   exact hψv_lt.ne (h1.trans h2.symm)
+
 private noncomputable def maxStableNorm (ν : Measure ℝ) [IsMaxStable ν] (n : ℕ) : ℝ × ℝ :=
   if hn : 0 < n then
     let ha := Classical.choose_spec (IsMaxStable.exists_pos_affine_cdf_pow (μ := ν) n hn)
     (Classical.choose (IsMaxStable.exists_pos_affine_cdf_pow (μ := ν) n hn), Classical.choose ha.2)
   else (1, 0)
+
 private theorem maxStableNorm_spec (ν : Measure ℝ) [IsMaxStable ν] {n : ℕ} (hn : 0 < n) : 0 <
     (maxStableNorm ν n).1 ∧ ∀ x : ℝ, cdf ν ((maxStableNorm ν n).2 + (maxStableNorm ν n).1 * x) ^ n =
     cdf ν x := by
@@ -849,6 +905,7 @@ private theorem maxStableNorm_spec (ν : Measure ℝ) [IsMaxStable ν] {n : ℕ}
   exact ⟨(Classical.choose_spec (IsMaxStable.exists_pos_affine_cdf_pow (μ := ν) n hn)).1,
     Classical.choose_spec (Classical.choose_spec (IsMaxStable.exists_pos_affine_cdf_pow (μ := ν) n
     hn)).2⟩
+
 /-- Every max-stable law belongs to its own maximum domain of attraction. -/
 theorem IsMaxStable.inMaxDomainOfAttraction_self (ν : Measure ℝ) [hν : IsMaxStable ν] :
     InMaxDomainOfAttraction ν ν := by
@@ -856,6 +913,7 @@ theorem IsMaxStable.inMaxDomainOfAttraction_self (ν : Measure ℝ) [hν : IsMax
   exact ⟨fun n ↦ (maxStableNorm ν n).1, fun n ↦ (maxStableNorm ν n).2, inferInstance, inferInstance,
     fun _ hn ↦ (maxStableNorm_spec ν hn).1, fun x _ ↦ tendsto_const_nhds.congr'
     ((eventually_gt_atTop 0).mono fun _ hn ↦ ((maxStableNorm_spec ν hn).2 x).symm)⟩
+
 /-- For `[IsNonDegenerateLaw ν]`, `IsMaxStable ν ↔ ∃ μ, InMaxDomainOfAttraction μ ν`. -/
 theorem isMaxStable_iff_exists_inMaxDomainOfAttraction {ν : Measure ℝ} [hν : IsNonDegenerateLaw ν] :
     IsMaxStable ν ↔ ∃ μ : Measure ℝ, InMaxDomainOfAttraction μ ν := by
@@ -911,6 +969,7 @@ theorem isMaxStable_iff_exists_inMaxDomainOfAttraction {ν : Measure ℝ} [hν :
   rw [hcdf_νk, cdf_map_sub_div_of_pos ν hαk] at hcdf_eq
   refine (congrArg (· ^ k) hcdf_eq.symm).trans ?_
   rw [← rpow_natCast _ k, ← rpow_mul (cdf_nonneg ν x), inv_mul_cancel₀ hkR.ne', rpow_one]
+
 /-- Every generalized extreme-value law with positive scale `0 < s` is max-stable. -/
 theorem isMaxStable_generalizedExtremeValueMeasure {s : ℝ} (hs : 0 < s) (m ξ : ℝ) : IsMaxStable
     (generalizedExtremeValueMeasure m s ξ) := by
@@ -926,12 +985,15 @@ theorem isMaxStable_generalizedExtremeValueMeasure {s : ℝ} (hs : 0 < s) (m ξ 
   congr 1; · dsimp only [b]; split_ifs with hξ; · subst hξ; simp only [rpow_zero]; ring
              · ring
   · ring
+
 /-- Every Dirac measure `Measure.dirac c` on `ℝ` fails `IsMaxStable`. -/
 theorem not_isMaxStable_dirac (c : ℝ) : ¬ IsMaxStable (Measure.dirac c) := fun h ↦
     not_isNonDegenerateLaw_dirac c h.toIsNonDegenerateLaw
+
 /-- Non-vacuity witness for `IsMaxStable`. -/
 theorem exists_isMaxStable : ∃ ν : Measure ℝ, IsMaxStable ν := ⟨generalizedExtremeValueMeasure 0 1
     0, isMaxStable_generalizedExtremeValueMeasure zero_lt_one 0 0⟩
+
 /-- Non-tautology witness for `IsMaxStable` among Borel probability measures on `ℝ`. -/
 theorem exists_isProbabilityMeasure_not_isMaxStable : ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧ ¬
     IsMaxStable ν := ⟨Measure.dirac 0, inferInstance, not_isMaxStable_dirac 0⟩
@@ -1033,6 +1095,7 @@ theorem eq_of_generalizedExtremeValueMeasure_eq {m₁ s₁ ξ₁ m₂ s₂ ξ₂
   have hξ_eq : ξ₁ = ξ₂ := mul_left_cancel₀ (log_pos one_lt_two).ne' <| exp_injective <| by
     simpa only [rpow_def_of_pos zero_lt_two] using hratio_eq
   subst hξ_eq; exact ⟨rfl, mul_right_cancel₀ hg_pos.ne' (hsg (inv_pos.mpr zero_lt_two)), rfl⟩
+
 /-- Positive-scale GEV laws have the same positive affine type iff `ξ₁ = ξ₂`. -/
 theorem samePosAffineType_generalizedExtremeValueMeasure_iff {m₁ s₁ ξ₁ m₂ s₂ ξ₂ : ℝ} (hs₁ : 0 < s₁)
     (hs₂ : 0 < s₂) : SamePosAffineType (generalizedExtremeValueMeasure m₁ s₁ ξ₁)
@@ -1043,6 +1106,7 @@ theorem samePosAffineType_generalizedExtremeValueMeasure_iff {m₁ s₁ ξ₁ m�
   · subst hξ; refine ⟨s₂ / s₁, div_pos hs₂ hs₁, m₂ - (s₂ / s₁) * m₁, ?_⟩
     rw [map_affine_generalizedExtremeValueMeasure (div_pos hs₂ hs₁)]; congr 1; · ring
     · exact div_mul_cancel₀ s₂ hs₁.ne'
+
 /-- Extremal types theorem: every non-degenerate maximum-domain limit `ν` is a unique GEV law. -/
 theorem exists_unique_generalizedExtremeValueMeasure_of_inMaxDomainOfAttraction {μ ν : Measure ℝ}
     [IsNonDegenerateLaw ν] (h : InMaxDomainOfAttraction μ ν) : ∃! p : (ℝ × ℝ) × ℝ, 0 < p.1.2 ∧ ν =

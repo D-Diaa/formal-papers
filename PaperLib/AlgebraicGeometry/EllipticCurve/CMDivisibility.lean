@@ -142,15 +142,20 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right topological-group uniform space on `K` for local power-series evaluation. -/
 local instance instUniformSpacePowerSeries : UniformSpace K :=
   IsTopologicalAddGroup.rightUniformSpace K
+
 local instance instIsUniformAddGroupPowerSeries : IsUniformAddGroup K :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Right topological-group uniform space on `𝒪[K]` for local power-series evaluation. -/
 local instance instUniformSpaceValRingPowerSeries : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValRingPowerSeries : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 local instance instIsLinearTopologyValRingPowerSeries : IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdealPowerSeries : Fact (IsAdic 𝓂[K]) :=
   ⟨TauCeti.isAdic_maximalIdeal K⟩
 
@@ -312,15 +317,20 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right topological-group uniform space on `K` in `StrengModuleFiltration`. -/
 local instance instUniformSpaceStreng : UniformSpace K :=
   IsTopologicalAddGroup.rightUniformSpace K
+
 local instance instIsUniformAddGroupStreng : IsUniformAddGroup K :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Right topological-group uniform space on `𝒪[K]` in `StrengModuleFiltration`. -/
 local instance instUniformSpaceValRingStreng : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValRingStreng : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 local instance instIsLinearTopologyValRingStreng : IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdealStreng : Fact (IsAdic 𝓂[K]) :=
   ⟨TauCeti.isAdic_maximalIdeal K⟩
 
@@ -645,15 +655,20 @@ variable {K : Type*} [Field K] [ValuativeRel K] [TopologicalSpace K]
 /-- Right additive-group uniform structure on a local field `K`. -/
 local instance instUniformSpaceLocalFieldVal : UniformSpace K :=
   IsTopologicalAddGroup.rightUniformSpace K
+
 local instance instIsUniformAddGroupLocalFieldVal : IsUniformAddGroup K :=
   isUniformAddGroup_of_addCommGroup
+
 /-- Right additive-group uniform structure on `𝒪[K]`. -/
 local instance instUniformSpaceValuationRingVal : UniformSpace 𝒪[K] :=
   IsTopologicalAddGroup.rightUniformSpace 𝒪[K]
+
 local instance instIsUniformAddGroupValuationRingVal : IsUniformAddGroup 𝒪[K] :=
   isUniformAddGroup_of_addCommGroup
+
 local instance instIsLinearTopologyValuationRingVal : IsLinearTopology 𝒪[K] 𝒪[K] :=
   (TauCeti.isAdic_maximalIdeal K).isLinearTopology
+
 local instance instFactIsAdicMaximalIdealVal : Fact (IsAdic 𝓂[K]) := ⟨TauCeti.isAdic_maximalIdeal K⟩
 
 /-- **Unconditional Taylor lower bound for `filtrationVal (φ.pointMap P)` on `E_1(K)`**:

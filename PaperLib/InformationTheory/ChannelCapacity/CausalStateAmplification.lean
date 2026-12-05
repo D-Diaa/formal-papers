@@ -31,23 +31,29 @@ namespace InformationTheory
 section Helpers
 private def prodArrEquiv (n : ℕ) (α β : Type*) : (Fin n → α × β) ≃ (Fin n → α) × (Fin n → β) :=
   ⟨fun w ↦ (fun t ↦ (w t).1, fun t ↦ (w t).2), fun p t ↦ (p.1 t, p.2 t), fun _ ↦ rfl, fun _ ↦ rfl⟩
+
 private def splitArr {ι₁ ι₂ ι α : Type*} (e : ι₁ ⊕ ι₂ ≃ ι) : (ι₁ → α) × (ι₂ → α) ≃ (ι → α) :=
   (Equiv.sumArrowEquivProdArrow ι₁ ι₂ α).symm.trans (Equiv.arrowCongr e (Equiv.refl α))
+
 private lemma splitArr_inl {ι₁ ι₂ ι α : Type*} (e : ι₁ ⊕ ι₂ ≃ ι) (f : ι₁ → α) (g : ι₂ → α)
     (i : ι₁) : splitArr e (f, g) (e (.inl i)) = f i := by
   change Sum.elim f g (e.symm (e (.inl i))) = _; rw [e.symm_apply_apply]; rfl
+
 private lemma splitArr_inr {ι₁ ι₂ ι α : Type*} (e : ι₁ ⊕ ι₂ ≃ ι) (f : ι₁ → α) (g : ι₂ → α)
     (j : ι₂) : splitArr e (f, g) (e (.inr j)) = g j := by
   change Sum.elim f g (e.symm (e (.inr j))) = _; rw [e.symm_apply_apply]; rfl
+
 private lemma pmf_map_equiv {α β : Type*} (q : PMF α) (e : α ≃ β) (b : β) :
     q.map e b = q (e.symm b) := by
   classical
   rw [PMF.map_apply, tsum_eq_single (e.symm b) (fun a ha ↦ ite_eq_right_iff.mpr fun h ↦
     absurd (e.eq_symm_apply.mpr h.symm) ha)]; simp
+
 private lemma pmf_map_fiber_sum {Ω Γ Δ : Type*} [Fintype Δ] (q : PMF Ω) (e : Ω ≃ Γ × Δ) (c : Γ) :
     q.map (fun ω ↦ (e ω).1) c = ∑ d : Δ, q (e.symm (c, d)) := by
   rw [show (fun ω ↦ (e ω).1) = Prod.fst ∘ e from rfl, ← PMF.map_comp, PMF.map_fst_apply_fintype]
   exact Finset.sum_congr rfl fun d _ ↦ pmf_map_equiv q e (c, d)
+
 private lemma sum_toReal_mul_comp {α β : Type*} [Fintype α] [Fintype β] (μ : PMF α) (g : α → β)
     (h : β → ℝ) : ∑ a : α, (μ a).toReal * h (g a) = ∑ b : β, ((μ.map g) b).toReal * h b := by
   classical
@@ -57,11 +63,13 @@ private lemma sum_toReal_mul_comp {α β : Type*} [Fintype α] [Fintype β] (μ 
         split_ifs <;> [exact μ.apply_ne_top a; exact ENNReal.zero_ne_top]]
       exact Finset.sum_congr rfl fun a _ ↦ by split_ifs <;> simp, Finset.sum_mul, ite_mul, zero_mul]
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun a _ ↦ by simp
+
 private lemma condMutualInfo_eq_sub_cond {Ω α β : Type*} [Fintype α] [Fintype β] (P : PMF Ω)
     (A : Ω → α) (B : Ω → β) : condMutualInfoRVBits P A B (fun _ ↦ ()) =
     entropyRVBits P A - condEntropyRVBits P A B := by
   rw [condMutualInfoRVBits_eq_cond_sub, condEntropyRVBits_unit_right,
     condEntropyRVBits_equiv_right P (Equiv.prodPUnit β) A _ B (fun _ ↦ rfl)]
+
 private lemma condEntropyRVBits_swap_chain {Ω α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (P : PMF Ω) (A : Ω → α) (B : Ω → β) (C : Ω → γ) : condEntropyRVBits P A C +
     condEntropyRVBits P B (fun ω ↦ (A ω, C ω)) =
@@ -69,6 +77,7 @@ private lemma condEntropyRVBits_swap_chain {Ω α β γ : Type*} [Fintype α] [F
   linarith [condEntropyRVBits_prod_left P A B C, condEntropyRVBits_prod_left P B A C,
     condEntropyRVBits_equiv_left P (Equiv.prodComm α β) (fun ω ↦ (A ω, B ω)) (fun ω ↦ (B ω, A ω))
       (fun _ ↦ rfl) C]
+
 private lemma condEntropyRVBits_le_one_add_error_mul_logb {Ω α β : Type*} [Fintype α] [Fintype β]
     (P : PMF Ω) (U : Ω → α) (V : Ω → β) (gHat : β → α) : condEntropyRVBits P U V ≤ 1 +
     (P.toOuterMeasure {ω | gHat (V ω) ≠ U ω}).toReal *
@@ -96,6 +105,7 @@ private lemma condEntropyRVBits_le_one_add_error_mul_logb {Ω α β : Type*} [Fi
     nlinarith [Real.logb_nonneg (b := 2) (by norm_num)
       (by exact_mod_cast le_max_left 1 (Fintype.card α) : (1 : ℝ) ≤ (max 1 (Fintype.card α) : ℕ)),
       ENNReal.toReal_nonneg (a := P.toOuterMeasure {ω | gHat (V ω) ≠ U ω})]
+
 private lemma condEntropyRVBits_eq_sum_of_factor {Ω α δ γ : Type*} [Fintype α] [Finite δ]
     [Fintype γ] (P : PMF Ω) (U : Ω → α) (W : Ω → γ) (pW : PMF γ) (Q : γ → PMF δ) (f : δ → α)
     (hUW : ∀ a w, (P.map fun ω ↦ (U ω, W ω)) (a, w) = pW w * (Q w).map f a) :
@@ -115,6 +125,7 @@ private lemma condEntropyRVBits_eq_sum_of_factor {Ω α δ γ : Type*} [Fintype 
     · rw [show (pW w).toReal / ((pW w).toReal * ((Q w).map f a).toReal) = 1 / ((Q w).map f
         a).toReal by field_simp [hw, ha], Real.log_div one_ne_zero ha, Real.log_one, zero_sub,
         Real.negMulLog_def]; ring
+
 private lemma condEntropyRVBits_pair_right_eq_sum_of_factor {Ω α β γ : Type*} [Fintype α]
     [Fintype β] [Fintype γ] (P : PMF Ω) (U : Ω → α) (V : Ω → β) (W : Ω → γ) (pW : PMF γ)
     (Q : γ → PMF (α × β))
@@ -136,6 +147,7 @@ private lemma condEntropyRVBits_pair_right_eq_sum_of_factor {Ω α β γ : Type*
   exact Finset.sum_congr rfl fun w _ ↦ by
     change (pW w).toReal * entropyRVBits (Q w) (fun z ↦ (z.1, z.2)) - _ = _
     rw [entropyRVBits_prod_eq_right (Q w) Prod.fst Prod.snd]; ring
+
 private lemma condMutualInfoRVBits_eq_sum_of_factor {Ω α β γ : Type*} [Fintype α] [Fintype β]
     [Fintype γ] (P : PMF Ω) (U : Ω → α) (V : Ω → β) (W : Ω → γ) (pW : PMF γ) (Q : γ → PMF (α × β))
     (hfac : ∀ a b w, (P.map fun ω ↦ ((U ω, V ω), W ω)) ((a, b), w) = pW w * Q w (a, b)) :
@@ -151,10 +163,12 @@ private lemma condMutualInfoRVBits_eq_sum_of_factor {Ω α β γ : Type*} [Finty
           Q w (a, b) from fun b ↦ hfac a b w, ← Finset.mul_sum, PMF.map_fst_apply_fintype],
     condEntropyRVBits_pair_right_eq_sum_of_factor P U V W pW Q hfac, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun w _ ↦ by rw [condMutualInfo_eq_sub_cond]; ring
+
 private lemma condMutualInfoRVBits_map {Ω Ω' α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (P : PMF Ω) (f : Ω → Ω') (U : Ω' → α) (V : Ω' → β) (W : Ω' → γ) :
     condMutualInfoRVBits (P.map f) U V W = condMutualInfoRVBits P (U ∘ f) (V ∘ f) (W ∘ f) := by
   simp only [condMutualInfoRVBits_def, condEntropyRVBits_def, PMF.map_comp]; rfl
+
 private lemma pmf_pi_indep_sum_sub_mean_sq {α : Type*} [Fintype α] :
     ∀ {n : ℕ} (q : Fin n → PMF α) (f : Fin n → α → ℝ),
       let μ : Fin n → ℝ := fun t ↦ ∑ a : α, (q t a).toReal * f t a
@@ -188,6 +202,7 @@ private lemma pmf_pi_indep_sum_sub_mean_sq {α : Type*} [Fintype α] :
       rw [pmf_pi_indep_sum_sub_mean_sq q' f'], Fin.sum_univ_succ, Finset.sum_add_distrib,
       Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul, ← Finset.mul_sum, hzero0,
       mul_zero, zero_mul, add_zero, (q 0).sum_toReal_eq_one, one_mul]
+
 private lemma condEntropyRVBits_pi_le_sum {Ω α β : Type*} [Fintype α] [Fintype β] (P : PMF Ω)
     (V : Ω → β) : ∀ (n : ℕ) (U : Fin n → Ω → α),
     condEntropyRVBits P (fun ω i ↦ U i ω) V ≤ ∑ i : Fin n, condEntropyRVBits P (U i) V
@@ -198,6 +213,7 @@ private lemma condEntropyRVBits_pi_le_sum {Ω α β : Type*} [Fintype α] [Finty
       condEntropyRVBits_prod_left P (U 0), Fin.sum_univ_succ]
     linarith [condEntropyRVBits_prod_right_le P (U 0) (fun ω (i : Fin n) ↦ U i.succ ω) V,
       condEntropyRVBits_pi_le_sum P V n (fun i ↦ U i.succ)]
+
 private lemma pmf_pi_chebyshev_lower {α : Type*} [Fintype α] {n : ℕ} (q : Fin n → PMF α)
     (f : Fin n → α → ℝ) (A : Set (Fin n → α)) {c : ℝ} (hc : 0 < c) (hdev : ∀ w ∈ A, (PMF.pi q
     w).toReal ≠ 0 → c ≤ |∑ t : Fin n, f t (w t) - ∑ t : Fin n, ∑ a : α, (q t a).toReal * f t a|) :
@@ -213,6 +229,7 @@ private lemma pmf_pi_chebyshev_lower {α : Type*} [Fintype α] {n : ℕ} (q : Fi
       rw [← sq_abs (∑ t : Fin n, f t (w t) - ∑ t : Fin n, ∑ a : α, (q t a).toReal * f t a)]
       exact pow_le_pow_left₀ hc.le (hdev w hw h0) 2
   · rw [Set.indicator_of_notMem hw, zero_mul]; exact mul_nonneg ENNReal.toReal_nonneg (sq_nonneg _)
+
 private lemma sum_logb_div_lt {n : ℕ} {a b : Fin n → ℝ} {τ : ℝ} (ha : ∀ t, 0 < a t)
     (hb : ∀ t, 0 < b t) (hlt : (∏ t, a t) / (∏ t, b t) < (2 : ℝ) ^ τ) :
     ∑ t : Fin n, Real.logb 2 (a t / b t) < τ := by
@@ -220,6 +237,7 @@ private lemma sum_logb_div_lt {n : ℕ} {a b : Fin n → ℝ} {τ : ℝ} (ha : �
     (Finset.prod_pos fun t _ ↦ hb t)) hlt
   rw [Real.logb_rpow (by norm_num) (by norm_num), ← Finset.prod_div_distrib, Real.logb,
     Real.log_prod fun t _ ↦ ne_of_gt (div_pos (ha t) (hb t)), Finset.sum_div] at h; exact h
+
 private lemma occCount_sum_ge_typical {U : Type*} [Fintype U] {pU : PMF U} {m : ℕ} {δ : ℝ}
     {u : Fin m → U} (hu : u ∈ stronglyTypicalSet pU m δ) (g : U → ℝ) (hg : ∀ a, 0 ≤ g a) :
     (1 - δ) * (m : ℝ) * (∑ a : U, (pU a).toReal * g a) ≤ ∑ t : Fin m, g (u t) := by
@@ -235,6 +253,7 @@ section ConcentrationAndHash
 variable {S U X Y : Type*} (pS : PMF S) (pX : U → S → PMF X) (pY : X → S → PMF Y)
 private def condStateOutPMF (u : U) : PMF (S × Y) :=
   pS.bind fun s ↦ (pX u s).bind fun x ↦ (pY x s).map fun y ↦ (s, y)
+
 private lemma condStateOutPMF_apply [Fintype X] (u : U) (s : S) (y : Y) :
     condStateOutPMF pS pX pY u (s, y) = pS s * ∑ x : X, pX u s x * pY x s y := by
   rw [condStateOutPMF, PMF.bind_apply, tsum_eq_single s]
@@ -242,14 +261,17 @@ private lemma condStateOutPMF_apply [Fintype X] (u : U) (s : S) (y : Y) :
     rw [PMF.map_apply, tsum_eq_single y (fun y' hy' ↦ by simp [hy'.symm])]; simp
   · intro s' hs'; rw [PMF.bind_apply, tsum_eq_zero_iff.mpr fun x' ↦ by
       rw [PMF.map_apply, tsum_eq_zero_iff.mpr fun y' ↦ by simp [hs'.symm], mul_zero], mul_zero]
+
 private lemma map_fst_condStateOutPMF (u : U) : (condStateOutPMF pS pX pY u).map Prod.fst = pS := by
   simp only [condStateOutPMF, PMF.map_bind, PMF.map_comp]
   simp_rw [show ∀ s x, PMF.map (Prod.fst ∘ fun y ↦ (s, y)) (pY x s) = PMF.pure s from fun s x ↦
     PMF.map_const _ _, PMF.bind_const, PMF.bind_pure]
+
 private lemma map_snd_condStateOutPMF (u : U) :
     (condStateOutPMF pS pX pY u).map Prod.snd = causalStateEffChannel pS pX pY u := by
   rw [condStateOutPMF, PMF.map_bind, causalStateEffChannel_def]; congr 1; funext s
   rw [PMF.map_bind]; congr 1; funext x; rw [PMF.map_comp]; exact PMF.map_id _
+
 private lemma causalStateJointPMF_factor_SYU [Finite X] (pU : PMF U) (s : S) (y : Y) (u : U) :
     ((causalStateJointPMF pS pU pX pY).map fun z ↦ ((z.1, z.2.2.2), z.2.1)) ((s, y), u) =
       pU u * condStateOutPMF pS pX pY u (s, y) := by
@@ -261,14 +283,17 @@ private lemma causalStateJointPMF_factor_SYU [Finite X] (pU : PMF U) (s : S) (y 
   simp_rw [show ∀ x : X, causalStateJointPMF pS pU pX pY (e.symm (((s, y), u), x)) = pS s * pU u *
     pX u s x * pY x s y from fun x ↦ causalStateJointPMF_apply pS pU pX pY s u x y,
     condStateOutPMF_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
 private lemma causalCondStateMutualInfoBits_eq_sum [Fintype S] [Fintype U] [Finite X] [Fintype Y]
     (pU : PMF U) : causalCondStateMutualInfoBits pS pU pX pY = ∑ u : U, (pU u).toReal *
       condMutualInfoRVBits (condStateOutPMF pS pX pY u) Prod.fst Prod.snd (fun _ ↦ ()) := by
   rw [causalCondStateMutualInfoBits_def]
   exact condMutualInfoRVBits_eq_sum_of_factor _ _ _ _ pU _
     (causalStateJointPMF_factor_SYU pS pX pY pU)
+
 private def causalCondStateEntropyBits [Fintype S] [Fintype U] [Fintype Y] (pU : PMF U) : ℝ :=
   condEntropyRVBits (causalStateJointPMF pS pU pX pY) (fun z ↦ z.1) (fun z ↦ (z.2.2.2, z.2.1))
+
 private lemma stateEntropy_eq_condStateMutualInfo_add_condStateEntropy [Fintype S] [Fintype U]
     [Finite X] [Fintype Y] (pU : PMF U) : entropyRVBits pS id =
     causalCondStateMutualInfoBits pS pU pX pY + causalCondStateEntropyBits pS pX pY pU := by
@@ -282,17 +307,22 @@ private lemma stateEntropy_eq_condStateMutualInfo_add_condStateEntropy [Fintype 
       show entropyRVBits (condStateOutPMF pS pX pY u) Prod.fst = entropyRVBits pS id by
         rw [entropyRVBits_def, entropyRVBits_def, map_fst_condStateOutPMF, PMF.map_id]]; ring,
     ← Finset.sum_mul, pU.sum_toReal_eq_one, one_mul]
+
 private def condStateSelfInfo (u : U) (p : S × Y) : ℝ :=
   Real.logb 2 (((condStateOutPMF pS pX pY u).map Prod.snd p.2).toReal /
     (condStateOutPMF pS pX pY u p).toReal)
+
 private def condStateSelfInfoVarBound [Fintype S] [Fintype U] [Fintype Y] : ℝ :=
   ∑ u : U, ∑ p : S × Y, (condStateOutPMF pS pX pY u p).toReal * (condStateSelfInfo pS pX pY u p -
     condEntropyRVBits (condStateOutPMF pS pX pY u) Prod.fst Prod.snd) ^ 2
+
 private def blockCondStateOutPMF {m : ℕ} (u : Fin m → U) : PMF ((Fin m → S) × (Fin m → Y)) :=
   (PMF.pi fun t : Fin m ↦ condStateOutPMF pS pX pY (u t)).map (prodArrEquiv m S Y)
+
 private lemma blockCondStateOutPMF_apply {m : ℕ} (u : Fin m → U) (s : Fin m → S) (y : Fin m → Y) :
     blockCondStateOutPMF pS pX pY u (s, y) = ∏ t, condStateOutPMF pS pX pY (u t) (s t, y t) := by
   rw [blockCondStateOutPMF, pmf_map_equiv _ (prodArrEquiv m S Y) (s, y), PMF.pi_apply]; rfl
+
 private lemma map_snd_blockCondStateOutPMF [Finite S] [Finite Y] {m : ℕ} (u : Fin m → U) :
     (blockCondStateOutPMF pS pX pY u).map Prod.snd =
       pmfBlockChannel m (causalStateEffChannel pS pX pY) u := by
@@ -426,13 +456,16 @@ end ConcentrationAndHash
 section EffCodes
 private def effJointPMF {X Y : Type*} (p : PMF X) (W : X → PMF Y) : PMF (X × Y) :=
   p.bind fun x ↦ (W x).map fun y ↦ (x, y)
+
 private lemma effJointPMF_apply {X Y : Type*} (p : PMF X) (W : X → PMF Y) (x : X) (y : Y) :
     effJointPMF p W (x, y) = p x * W x y := by
   rw [effJointPMF, PMF.bind_apply, tsum_eq_single x (fun x' hx' ↦ by
     rw [PMF.map_apply, tsum_eq_zero_iff.mpr fun _ ↦ by simp [hx'.symm], mul_zero]),
     PMF.map_apply, tsum_eq_single y (fun _ hy' ↦ by simp [hy'.symm])]; simp
+
 private def effMutualInfoBits {X Y : Type*} [Fintype X] [Fintype Y] (p : PMF X) (W : X → PMF Y) :
     ℝ := condMutualInfoRVBits (effJointPMF p W) Prod.fst Prod.snd (fun _ ↦ ())
+
 private lemma causalMessageMutualInfoBits_eq_effMutualInfoBits {S U X Y : Type*} [Fintype U]
     [Fintype Y] (pS : PMF S) (pU : PMF U) (pX : U → S → PMF X) (pY : X → S → PMF Y) :
     causalMessageMutualInfoBits pS pU pX pY =
@@ -527,10 +560,13 @@ variable {S U X Y : Type*}
 private def bmIdxEquiv (M_msg r : ℕ) : Fin M_msg × (Fin r → ZMod 2) ≃ Fin (M_msg * 2 ^ r) :=
   (Equiv.prodCongr (Equiv.refl _) (Fintype.equivFinOfCardEq (by simp [ZMod.card]))).trans
     finProdFinEquiv
+
 private def bmMsgEquiv (M_msg B : ℕ) : (Fin B → Fin M_msg) ≃ Fin (M_msg ^ B) :=
   Fintype.equivFinOfCardEq (by simp)
+
 private def bmSlice {α : Type*} {B m N : ℕ} (hN : (B + 1) * m ≤ N) (b : Fin (B + 1)) (x : Fin N →
     α) : Fin m → α := fun k ↦ x ⟨b.1 * m + k.1, by have := b.2; have := k.2; nlinarith⟩
+
 private def bmIdxRec [Fintype S] {B m M_msg r d : ℕ} (hM_msg : 1 ≤ M_msg) (hd : Fintype.card S ≤ 2
     ^ d) (A_mat : Fin (M_msg * 2 ^ r) → Matrix (Fin r) (Fin (m * d)) (ZMod 2)) (w : Fin B → Fin
     M_msg) : (b : ℕ) → (Fin (b * m) → S) → Fin (M_msg * 2 ^ r)
@@ -539,16 +575,19 @@ private def bmIdxRec [Fintype S] {B m M_msg r d : ℕ} (hM_msg : 1 ≤ M_msg) (h
       let j := bmIdxRec hM_msg hd A_mat w b (fun i ↦ s_past ⟨i.1, by have := i.2; nlinarith⟩)
       bmIdxEquiv M_msg r (if h : b + 1 < B then w ⟨b + 1, h⟩ else ⟨0, hM_msg⟩, linearHash (A_mat j)
         (blockBitVecEmbed m d hd fun k ↦ s_past ⟨b * m + k.1, by have := k.2; nlinarith⟩))
+
 private lemma bmIdxRec_congr [Fintype S] {B m M_msg r d : ℕ} (hM_msg : 1 ≤ M_msg) (hd :
     Fintype.card S ≤ 2 ^ d) (A_mat : Fin (M_msg * 2 ^ r) → Matrix (Fin r) (Fin (m * d)) (ZMod 2))
     (w : Fin B → Fin M_msg) {b₁ b₂ : ℕ} (hb : b₁ = b₂) {s₁ : Fin (b₁ * m) → S} {s₂ : Fin (b₂ * m) →
     S} (hs : ∀ i (hi : i < b₁ * m), s₁ ⟨i, hi⟩ = s₂ ⟨i, hb ▸ hi⟩) :
     bmIdxRec hM_msg hd A_mat w b₁ s₁ = bmIdxRec hM_msg hd A_mat w b₂ s₂ := by
   subst hb; congr 1; funext i; exact hs i.1 i.2
+
 private def bmIdxFull [Fintype S] {B m N M_msg r d : ℕ} (hN : (B + 1) * m ≤ N) (hM_msg : 1 ≤ M_msg)
     (hd : Fintype.card S ≤ 2 ^ d) (A_mat : Fin (M_msg * 2 ^ r) → Matrix (Fin r) (Fin (m * d))
     (ZMod 2)) (w : Fin B → Fin M_msg) (b : Fin (B + 1)) (s : Fin N → S) : Fin (M_msg * 2 ^ r) :=
   bmIdxRec hM_msg hd A_mat w b.1 (fun i ↦ s ⟨i.1, by have := b.2; have := i.2; nlinarith⟩)
+
 private def mkBlockMarkovCode [Fintype S] {B m N M_msg r d : ℕ} (hm : 1 ≤ m) (hN : (B + 1) * m ≤ N)
     (hM_msg : 1 ≤ M_msg) (hd : Fintype.card S ≤ 2 ^ d) (φ : U → S → X) (u₀ : U)
     (enc_U : Fin (M_msg * 2 ^ r) → (Fin m → U)) (dec_U : (Fin m → Y) → Fin (M_msg * 2 ^ r))

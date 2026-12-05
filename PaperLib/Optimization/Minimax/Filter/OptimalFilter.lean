@@ -76,11 +76,13 @@ section PrivateHelpers
 private lemma transpose_mulVec_dotProduct {n m : Type*} [Fintype n] [Fintype m]
     (M : Matrix n m ℝ) (x : n → ℝ) (y : m → ℝ) : Mᵀ *ᵥ x ⬝ᵥ y = x ⬝ᵥ (M *ᵥ y) := by
   rw [dotProduct_mulVec, ← vecMul_transpose, transpose_transpose]
+
 private lemma hasDerivAt_dotProduct {n : Type*} [Fintype n] {f g : ℝ → n → ℝ} {df dg : n → ℝ}
     {t : ℝ} (hf : HasDerivAt f df t) (hg : HasDerivAt g dg t) :
     HasDerivAt (fun τ ↦ f τ ⬝ᵥ g τ) (df ⬝ᵥ g t + f t ⬝ᵥ dg) t := by
   simpa only [dotProduct, Pi.mul_apply, Finset.sum_add_distrib] using
     HasDerivAt.fun_sum fun i _ ↦ (hasDerivAt_pi.mp hf i).mul (hasDerivAt_pi.mp hg i)
+
 private lemma isSymm_of_isSymm_mul_eq_one {k : Type*} [Fintype k] [DecidableEq k]
     {M MInv : Matrix k k ℝ} (hM : M.IsSymm) (hMul : M * MInv = 1) : MInv.IsSymm := by
   have h1 : MInvᵀ * M = 1 := by
@@ -90,24 +92,29 @@ private lemma isSymm_of_isSymm_mul_eq_one {k : Type*} [Fintype k] [DecidableEq k
   calc MInvᵀ = MInvᵀ * (M * MInv) := by rw [hMul, Matrix.mul_one]
     _ = (MInvᵀ * M) * MInv := (Matrix.mul_assoc _ _ _).symm
     _ = MInv := by rw [h1, Matrix.one_mul]
+
 private lemma quadForm_conj_eq {n p : Type*} [Fintype n] [Fintype p]
     (G : Matrix n p ℝ) (S : Matrix p p ℝ) (z : n → ℝ) :
     (Gᵀ *ᵥ z) ⬝ᵥ (S *ᵥ (Gᵀ *ᵥ z)) = z ⬝ᵥ ((G * S * Gᵀ) *ᵥ z) := by
   rw [transpose_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
+
 private lemma quadForm_self_energy {s : Type*} [Fintype s] [DecidableEq s]
     {RInv RCov : Matrix s s ℝ} (hInv : RInv * RCov = 1) (u : s → ℝ) (γ : ℝ) :
     (γ • (RCov *ᵥ u)) ⬝ᵥ (RInv *ᵥ (γ • (RCov *ᵥ u))) = γ ^ 2 * (u ⬝ᵥ (RCov *ᵥ u)) := by
   rw [mulVec_smul, smul_dotProduct, dotProduct_smul, mulVec_mulVec, hInv, one_mulVec,
     dotProduct_comm]; simp only [smul_eq_mul]; ring
+
 private lemma quadForm_aligned_energy {n p : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     {Q QInv : Matrix p p ℝ} (hQInv : Q * QInv = 1) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     (α • (QInv *ᵥ (Gᵀ *ᵥ z))) ⬝ᵥ (Q *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) =
       α ^ 2 * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [quadForm_self_energy hQInv (Gᵀ *ᵥ z) α, quadForm_conj_eq]
+
 private lemma quadForm_aligned_pairing {n p : Type*} [Fintype n] [Fintype p]
     (QInv : Matrix p p ℝ) (G : Matrix n p ℝ) (z : n → ℝ) (α : ℝ) :
     z ⬝ᵥ (G *ᵥ (α • (QInv *ᵥ (Gᵀ *ᵥ z)))) = α * (z ⬝ᵥ ((G * QInv * Gᵀ) *ᵥ z)) := by
   rw [mulVec_smul, dotProduct_smul, mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc, smul_eq_mul]
+
 private lemma model_cost_nonneg {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
     [DecidableEq m] [DecidableEq p] {Q₀ Q₀Inv : Matrix p p ℝ} {Q QInv : ℝ → Matrix m m ℝ}
     {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) (hQ₀ : Q₀.PosSemidef) (hQ₀Inv : Q₀ * Q₀Inv = 1)
@@ -118,6 +125,7 @@ private lemma model_cost_nonneg {n m p : Type*} [Fintype n] [Fintype m] [Fintype
   refine add_nonneg ?_ (intervalIntegral.integral_nonneg ht fun τ hτ ↦ ?_)
   · rw [← quadForm_conj_eq]; exact quadForm_inv_nonneg hQ₀ hQ₀Inv (G₀ᵀ *ᵥ z t₀)
   · rw [← quadForm_conj_eq]; exact quadForm_inv_nonneg (hQ τ hτ) (hQInv τ hτ) ((V τ)ᵀ *ᵥ z τ)
+
 private lemma aligned_model_pairing_eq {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
     {Q₀Inv : Matrix p p ℝ} {QInv : ℝ → Matrix m m ℝ} {t₀ t₁ : ℝ} (G₀ : Matrix n p ℝ)
     (V : ℝ → Matrix n m ℝ) (z : ℝ → n → ℝ) (α : ℝ) :
@@ -128,6 +136,7 @@ private lemma aligned_model_pairing_eq {n m p : Type*} [Fintype n] [Fintype m] [
   rw [quadForm_aligned_pairing Q₀Inv G₀ (z t₀) α, mul_add, ← intervalIntegral.integral_const_mul]
   exact congrArg (_ + ·) <| intervalIntegral.integral_congr fun τ _ ↦
     quadForm_aligned_pairing (QInv τ) (V τ) (z τ) α
+
 private lemma aligned_model_energy_eq {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
     [DecidableEq m] [DecidableEq p] {Q₀ Q₀Inv : Matrix p p ℝ} {Q QInv : ℝ → Matrix m m ℝ}
     {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) (G₀ : Matrix n p ℝ) (V : ℝ → Matrix n m ℝ) (z : ℝ → n → ℝ) (α : ℝ)
@@ -140,6 +149,7 @@ private lemma aligned_model_energy_eq {n m p : Type*} [Fintype n] [Fintype m] [F
   rw [quadForm_aligned_energy hQ₀Inv G₀ (z t₀) α, mul_add, ← intervalIntegral.integral_const_mul]
   exact congrArg (_ + ·) <| intervalIntegral.integral_congr fun τ hτ ↦
     quadForm_aligned_energy (hQInv τ (uIcc_of_le ht ▸ hτ)) (V τ) (z τ) α
+
 private lemma aligned_noise_energy_eq {s : Type*} [Fintype s] [DecidableEq s]
     {RCov RInv : ℝ → Matrix s s ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) (u : ℝ → s → ℝ) (γ : ℝ)
     (hRInvRCov : ∀ τ ∈ Icc t₀ t₁, RInv τ * RCov τ = 1) :
@@ -148,16 +158,19 @@ private lemma aligned_noise_energy_eq {s : Type*} [Fintype s] [DecidableEq s]
   rw [← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun τ hτ ↦
     quadForm_self_energy (hRInvRCov τ (uIcc_of_le ht ▸ hτ)) (u τ) γ
+
 private lemma scale_sq_mul {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     (if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) ^ 2 * x = if x = 0 then 0 else ρ := by
   by_cases hx0 : x = 0
   · simp [hx0]
   · simp [hx0, Real.sq_sqrt (div_nonneg hρ hx), div_mul_cancel₀ ρ hx0]
+
 private lemma scale_mul_sq {ρ x : ℝ} (hρ : 0 ≤ ρ) (hx : 0 ≤ x) :
     ((if x = 0 then (0 : ℝ) else Real.sqrt (ρ / x)) * x) ^ 2 = ρ * x := by
   by_cases hx0 : x = 0
   · simp [hx0]
   · simp only [hx0, ↓reduceIte, mul_pow, Real.sq_sqrt (div_nonneg hρ hx)]; field_simp [hx0]
+
 private lemma continuousOn_matrix_of_hasDerivAt {a b : Type*} [Finite a] [Finite b]
     {M dM : ℝ → Matrix a b ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hM : ∀ τ ∈ uIcc t₀ t₁, HasDerivAt M (dM τ) τ) : ContinuousOn M (Icc t₀ t₁) := by
@@ -165,12 +178,14 @@ private lemma continuousOn_matrix_of_hasDerivAt {a b : Type*} [Finite a] [Finite
   refine continuousOn_pi.mpr fun i ↦ continuousOn_pi.mpr fun j τ hτ ↦ ?_
   exact (hasDerivAt_pi.mp (hasDerivAt_pi.mp (hM τ (uIcc_of_le ht ▸ hτ)) i)
     j).continuousAt.continuousWithinAt
+
 private lemma aestronglyMeasurable_uIoc_of_continuousOn {k : Type*} [Finite k] {f : ℝ → k → ℝ}
     {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁) (hf : ContinuousOn f (Icc t₀ t₁)) :
     AEStronglyMeasurable f (volume.restrict (uIoc t₀ t₁)) := by
   have _ := Fintype.ofFinite k
   exact (hf.mono (uIoc_of_le ht ▸ Ioc_subset_Icc_self)).aestronglyMeasurable
     (uIoc_of_le ht ▸ measurableSet_Ioc)
+
 private lemma integrable_intervalIntegral_of_prod {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [SFinite μ] {f : ℝ → Ω → ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hprod : Integrable (Function.uncurry f) ((volume.restrict (uIoc t₀ t₁)).prod μ)) :
@@ -179,6 +194,7 @@ private lemma integrable_intervalIntegral_of_prod {Ω : Type*} [MeasurableSpace 
       fun ω ↦ ∫ τ, f τ ω ∂(volume.restrict (uIoc t₀ t₁)) := by
     ext ω; rw [intervalIntegral.integral_of_le ht, uIoc_of_le ht]
   exact hEq ▸ hprod.integral_prod_right
+
 private lemma intervalIntegrable_dotProduct_of_continuousOn {k : Type*} [Fintype k]
     {f g : ℝ → k → ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hf : ContinuousOn f (Icc t₀ t₁)) (hg : ContinuousOn g (Icc t₀ t₁)) :

@@ -57,6 +57,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 /-- Shorthand for complex `n × n` matrices `𝔤𝔩ₙ(ℂ)`. -/
 abbrev GlMat (n : ℕ) : Type := Matrix (Fin n) (Fin n) ℂ
+
 /-- Shorthand for the universal enveloping algebra `U(𝔤𝔩ₙ(ℂ))`. -/
 abbrev GlUEA (n : ℕ) : Type := UniversalEnvelopingAlgebra ℂ (Matrix (Fin n) (Fin n) ℂ)
 

@@ -60,6 +60,7 @@ private lemma exists_state_apply_eq_zero_of_infDist_ge_one {A : Type*}
   have hge : 1 ≤ ‖toStrongDual φ‖ := by simpa [hφ1] using (toStrongDual φ).le_opNorm (1 : A)
   refine ⟨φ, TauCeti.mem_stateSpace_iff_norm_eq_one_and_map_one.mpr ⟨le_antisymm hle hge, hφ1⟩, ?_⟩
   change ((d : ℂ)⁻¹ • f) b = 0; simp [hfM b hb]
+
 /-- For every spectral value `μ ∈ spectrum ℂ a` of an element `a` in a nontrivial unital
 $C^*$-algebra `A`, there exists a state `φ ∈ TauCeti.stateSpace A` with `φ a = μ`. -/
 theorem exists_mem_stateSpace_apply_eq_of_mem_spectrum {A : Type*}
@@ -87,6 +88,7 @@ theorem exists_mem_stateSpace_apply_eq_of_mem_spectrum {A : Type*}
   simp only [b, map_sub, Algebra.algebraMap_eq_smul_one, map_smul, smul_eq_mul] at h1
   change φ a - μ * φ 1 = 0 at h1
   exact ⟨φ, hφ, by rwa [TauCeti.map_one_of_mem_stateSpace hφ, mul_one, sub_eq_zero] at h1⟩
+
 /-- Isometric state-norm formula: for every self-adjoint element `x` of a unital $C^*$-algebra `A`,
 `‖x‖ = sup_{φ ∈ S(A)} ‖φ x‖`. -/
 theorem norm_eq_sSup_stateSpace_of_isSelfAdjoint {A : Type*}
@@ -133,42 +135,56 @@ variable {A : Type*} [NonUnitalSeminormedRing A] [Module ℂ A] [Star A]
 instance instFunLike : FunLike (ExtendedLipSeminorm A) A ℝ≥0∞ where
   coe L := L.toFun
   coe_injective L₁ L₂ h := by cases L₁; cases L₂; congr
+
 /-- Two extended Lip-seminorms on `A` are equal if they agree on every element of `A`. -/
 @[ext] theorem ext {L₁ L₂ : ExtendedLipSeminorm A} (h : ∀ a : A, L₁ a = L₂ a) : L₁ = L₂ :=
   DFunLike.ext L₁ L₂ h
+
 /-- The underlying function of `ExtendedLipSeminorm.mk f ...` is `f`. -/
 @[simp, grind =] theorem coe_mk (f : A → ℝ≥0∞) (h₀ h_add h_smul h_star) :
     ⇑(mk f h₀ h_add h_smul h_star) = f := rfl
+
 /-- Evaluating `ExtendedLipSeminorm.mk f ...` at `a` returns `f a`. -/
 @[grind =] theorem mk_apply (f : A → ℝ≥0∞) (h₀ h_add h_smul h_star) (a : A) :
     (mk f h₀ h_add h_smul h_star) a = f a := rfl
+
 /-- Every extended Lip-seminorm vanishes at `0`. -/
 @[simp, grind =] theorem map_zero (L : ExtendedLipSeminorm A) : L 0 = 0 := L.map_zero'
+
 /-- Every extended Lip-seminorm is invariant under the involution `star`. -/
 @[simp, grind =] theorem map_star (L : ExtendedLipSeminorm A) (a : A) : L (star a) = L a :=
   L.map_star' a
+
 /-- Complex scalar homogeneity `L (c • a) = ‖c‖₊ * L a` of an extended Lip-seminorm. -/
 @[simp, grind =] theorem map_smul (L : ExtendedLipSeminorm A) (c : ℂ) (a : A) :
     L (c • a) = (‖c‖₊ : ℝ≥0∞) * L a := L.map_smul_eq_mul' c a
+
 /-- Subadditivity `L (a + b) ≤ L a + L b` of an extended Lip-seminorm. -/
 theorem map_add_le (L : ExtendedLipSeminorm A) (a b : A) : L (a + b) ≤ L a + L b :=
   L.map_add_le' a b
+
 /-- Every extended Lip-seminorm is invariant under negation `L (-a) = L a`. -/
 @[simp, grind =] theorem map_neg (L : ExtendedLipSeminorm A) (a : A) : L (-a) = L a := by
   simpa using L.map_smul (-1 : ℂ) a
+
 /-- Subadditivity on differences `L (a - b) ≤ L a + L b`. -/
 theorem map_sub_le (L : ExtendedLipSeminorm A) (a b : A) : L (a - b) ≤ L a + L b := by
   simpa [sub_eq_add_neg] using L.map_add_le a (-b)
+
 /-- Symmetry on differences `L (a - b) = L (b - a)`. -/
 theorem map_sub_rev (L : ExtendedLipSeminorm A) (a b : A) : L (a - b) = L (b - a) := by
   rw [← neg_sub, L.map_neg]
+
 /-- The identically zero extended Lip-seminorm on `A`. -/
 instance instZero : Zero (ExtendedLipSeminorm A) where
   zero := ⟨0, rfl, fun _ _ ↦ by simp, fun _ _ ↦ by simp, fun _ ↦ rfl⟩
+
 /-- The zero extended Lip-seminorm evaluates to `0` at every element of `A`. -/
 @[simp, grind =] theorem zero_apply (a : A) : (0 : ExtendedLipSeminorm A) a = 0 := rfl
+
 /-- `ExtendedLipSeminorm A` is inhabited by `0`. -/
 instance instInhabited : Inhabited (ExtendedLipSeminorm A) := ⟨0⟩
+
 /-- The **Lipschitz domain** $\mathcal{A}_L = \{a \in A : L(a) < \infty\}$ as a
 $\mathbb{C}$-submodule. -/
 def lipschitzSubmodule (L : ExtendedLipSeminorm A) : Submodule ℂ A where
@@ -177,73 +193,95 @@ def lipschitzSubmodule (L : ExtendedLipSeminorm A) : Submodule ℂ A where
   add_mem' {a b} ha hb := (L.map_add_le a b).trans_lt (ENNReal.add_lt_top.mpr ⟨ha, hb⟩)
   smul_mem' c {a} ha := by
     rw [Set.mem_ofPred_eq, L.map_smul]; exact ENNReal.mul_lt_top ENNReal.coe_lt_top ha
+
 /-- Definitional characterization of the underlying set of `L.lipschitzSubmodule`. -/
 theorem lipschitzSubmodule_def (L : ExtendedLipSeminorm A) :
     (L.lipschitzSubmodule : Set A) = {a : A | L a < ⊤} := rfl
+
 /-- An element `a` belongs to `L.lipschitzSubmodule` if and only if `L a < ⊤`. -/
 @[simp, grind =] theorem mem_lipschitzSubmodule_iff {L : ExtendedLipSeminorm A} {a : A} :
     a ∈ L.lipschitzSubmodule ↔ L a < ⊤ := Iff.rfl
+
 /-- `L.lipschitzSubmodule` is closed under the involution `star`. -/
 @[grind =] theorem star_mem_lipschitzSubmodule_iff {L : ExtendedLipSeminorm A} {a : A} :
     star a ∈ L.lipschitzSubmodule ↔ a ∈ L.lipschitzSubmodule := by simp
+
 /-- The **closed Lip-unit ball** $\mathcal{B}_L = \{a \in A : L(a) \le 1\}$. -/
 def closedUnitBall (L : ExtendedLipSeminorm A) : Set A := {a : A | L a ≤ 1}
+
 /-- Definitional characterization of `L.closedUnitBall`. -/
 theorem closedUnitBall_def (L : ExtendedLipSeminorm A) :
     L.closedUnitBall = {a : A | L a ≤ 1} := rfl
+
 /-- An element `a` belongs to `L.closedUnitBall` if and only if `L a ≤ 1`. -/
 @[simp, grind =] theorem mem_closedUnitBall_iff {L : ExtendedLipSeminorm A} {a : A} :
     a ∈ L.closedUnitBall ↔ L a ≤ 1 := Iff.rfl
+
 /-- The zero element belongs to `L.closedUnitBall`. -/
 theorem zero_mem_closedUnitBall (L : ExtendedLipSeminorm A) : (0 : A) ∈ L.closedUnitBall :=
   by simp
+
 /-- Every element of the closed Lip-unit ball belongs to the Lipschitz domain. -/
 theorem closedUnitBall_subset_lipschitzSubmodule (L : ExtendedLipSeminorm A) :
     L.closedUnitBall ⊆ (L.lipschitzSubmodule : Set A) :=
   fun _ ha ↦ ha.trans_lt ENNReal.one_lt_top
+
 /-- The **self-adjoint Lip-unit ball**
 $\mathcal{B}_L^{\mathrm{sa}} = \{a \in A : a^* = a,\; L(a) \le 1\}$. -/
 def selfAdjointUnitBall (L : ExtendedLipSeminorm A) : Set A := {a : A | IsSelfAdjoint a ∧ L a ≤ 1}
+
 /-- Definitional characterization of `L.selfAdjointUnitBall`. -/
 theorem selfAdjointUnitBall_def (L : ExtendedLipSeminorm A) :
     L.selfAdjointUnitBall = {a : A | IsSelfAdjoint a ∧ L a ≤ 1} := rfl
+
 /-- An element `a` belongs to `L.selfAdjointUnitBall` if and only if `IsSelfAdjoint a ∧ L a ≤ 1`. -/
 @[simp, grind =] theorem mem_selfAdjointUnitBall_iff {L : ExtendedLipSeminorm A} {a : A} :
     a ∈ L.selfAdjointUnitBall ↔ IsSelfAdjoint a ∧ L a ≤ 1 := Iff.rfl
+
 /-- The **state-centered self-adjoint Lip-unit ball**
 $\mathcal{B}_{L,\mu}^{\mathrm{sa}} = \{a - \mu(a) 1_A : a \in \mathcal{B}_L^{\mathrm{sa}}\}$. -/
 def centeredSelfAdjointUnitBall [One A] (L : ExtendedLipSeminorm A) (μ : WeakDual ℂ A) : Set A :=
   (fun a : A ↦ a - μ a • (1 : A)) '' L.selfAdjointUnitBall
+
 /-- Definitional characterization of `L.centeredSelfAdjointUnitBall μ`. -/
 theorem centeredSelfAdjointUnitBall_def [One A] (L : ExtendedLipSeminorm A) (μ : WeakDual ℂ A) :
     L.centeredSelfAdjointUnitBall μ =
       (fun a : A ↦ a - μ a • (1 : A)) '' L.selfAdjointUnitBall := rfl
+
 /-- Membership characterization of the `μ`-centered self-adjoint Lip-unit ball. -/
 @[grind =] theorem mem_centeredSelfAdjointUnitBall_iff [One A] {L : ExtendedLipSeminorm A}
     {μ : WeakDual ℂ A} {b : A} :
     b ∈ L.centeredSelfAdjointUnitBall μ ↔
       ∃ a ∈ L.selfAdjointUnitBall, a - μ a • (1 : A) = b := Iff.rfl
+
 /-- An extended Lip-seminorm `L` satisfies the **Leibniz inequality** if
 `L (a * b) ≤ ‖a‖₊ * L b + L a * ‖b‖₊` for all `a, b : A`. -/
 def IsLeibniz (L : ExtendedLipSeminorm A) : Prop :=
   ∀ a b : A, L (a * b) ≤ (‖a‖₊ : ℝ≥0∞) * L b + L a * (‖b‖₊ : ℝ≥0∞)
+
 /-- Definitional characterization of `L.IsLeibniz`. -/
 theorem isLeibniz_def (L : ExtendedLipSeminorm A) :
     L.IsLeibniz = ∀ a b : A, L (a * b) ≤ (‖a‖₊ : ℝ≥0∞) * L b + L a * (‖b‖₊ : ℝ≥0∞) := rfl
+
 /-- Equivalence unfolding `L.IsLeibniz` to the pointwise Leibniz inequality. -/
 @[grind =] theorem isLeibniz_iff {L : ExtendedLipSeminorm A} :
     L.IsLeibniz ↔ ∀ a b : A, L (a * b) ≤ (‖a‖₊ : ℝ≥0∞) * L b + L a * (‖b‖₊ : ℝ≥0∞) := Iff.rfl
+
 /-- An extended Lip-seminorm on a unital carrier **vanishes on scalars** if `L 1 = 0`. -/
 def VanishesOnScalars [One A] (L : ExtendedLipSeminorm A) : Prop := L 1 = 0
+
 /-- Definitional characterization of `L.VanishesOnScalars`. -/
 theorem vanishesOnScalars_def [One A] (L : ExtendedLipSeminorm A) :
     L.VanishesOnScalars = (L 1 = 0) := rfl
+
 /-- An extended Lip-seminorm satisfies `L.VanishesOnScalars` if and only if `L 1 = 0`. -/
 @[simp, grind =] theorem vanishesOnScalars_iff [One A] {L : ExtendedLipSeminorm A} :
     L.VanishesOnScalars ↔ L 1 = 0 := Iff.rfl
+
 /-- If `L` vanishes on `1`, then `L (c • 1) = 0` for every complex scalar `c`. -/
 theorem map_smul_one_eq_zero [One A] {L : ExtendedLipSeminorm A}
     (hL : L.VanishesOnScalars) (c : ℂ) : L (c • (1 : A)) = 0 := by rw [L.map_smul, hL, mul_zero]
+
 /-- Adding a scalar multiple of `1` leaves `L` invariant when `L` vanishes on scalars. -/
 theorem map_add_smul_one [One A] {L : ExtendedLipSeminorm A}
     (hL : L.VanishesOnScalars) (a : A) (c : ℂ) : L (a + c • (1 : A)) = L a := by
@@ -251,15 +289,19 @@ theorem map_add_smul_one [One A] {L : ExtendedLipSeminorm A}
   calc L a = L ((a + c • (1 : A)) - c • (1 : A)) := by rw [add_sub_cancel_right]
     _ ≤ L (a + c • (1 : A)) + L (c • (1 : A)) := L.map_sub_le _ _
     _ = L (a + c • (1 : A)) := by rw [L.map_smul_one_eq_zero hL, add_zero]
+
 /-- Subtracting a scalar multiple of `1` leaves `L` invariant when `L` vanishes on scalars. -/
 theorem map_sub_smul_one [One A] {L : ExtendedLipSeminorm A}
     (hL : L.VanishesOnScalars) (a : A) (c : ℂ) : L (a - c • (1 : A)) = L a := by
   simpa [sub_eq_add_neg, neg_smul] using L.map_add_smul_one hL a (-c)
+
 /-- The **extended graph Lip-norm** `‖a‖_L = ‖a‖₊ + L a` valued in `ℝ≥0∞`. -/
 def lipGraphNNNorm (L : ExtendedLipSeminorm A) (a : A) : ℝ≥0∞ := (‖a‖₊ : ℝ≥0∞) + L a
+
 /-- Evaluation formula for the extended graph Lip-norm `L.lipGraphNNNorm a`. -/
 @[simp, grind =] theorem lipGraphNNNorm_apply (L : ExtendedLipSeminorm A) (a : A) :
     L.lipGraphNNNorm a = (‖a‖₊ : ℝ≥0∞) + L a := rfl
+
 /-- Under the Leibniz inequality, the graph Lip-norm `‖a‖_L = ‖a‖₊ + L a` is submultiplicative. -/
 theorem lipGraphNNNorm_mul_le {L : ExtendedLipSeminorm A} (hL : L.IsLeibniz) (a b : A) :
     L.lipGraphNNNorm (a * b) ≤ L.lipGraphNNNorm a * L.lipGraphNNNorm b := by
@@ -294,6 +336,7 @@ theorem map_realPart_le (L : ExtendedLipSeminorm A) (a : A) : L (ℜ a : A) ≤ 
       ≤ (2 : ℝ≥0∞)⁻¹ * (L a + L (star a)) := by gcongr; exact L.map_add_le a (star a)
     _ = (2 : ℝ≥0∞)⁻¹ * (2 * L a) := by rw [L.map_star, two_mul]
     _ = L a := by rw [← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by simp), one_mul]
+
 /-- An extended Lip-seminorm is contractive on the Cartesian imaginary part
 `ℑ a = (a - a^*) / (2 i)`. -/
 theorem map_imaginaryPart_le (L : ExtendedLipSeminorm A) (a : A) : L (ℑ a : A) ≤ L a := by
@@ -312,6 +355,7 @@ def lipschitzNonUnitalStarSubalgebra {L : ExtendedLipSeminorm A} (hL : L.IsLeibn
   mul_mem' {a b} ha hb := (hL a b).trans_lt (ENNReal.add_lt_top.mpr
     ⟨ENNReal.mul_lt_top ENNReal.coe_lt_top hb, ENNReal.mul_lt_top ha ENNReal.coe_lt_top⟩)
   star_mem' {a} ha := by simpa [lipschitzSubmodule] using ha
+
 /-- An element `a` belongs to `L.lipschitzNonUnitalStarSubalgebra hL` if and only if
 `L a < ⊤`. -/
 @[simp, grind =]
@@ -334,6 +378,7 @@ def lipschitzStarSubalgebra {L : ExtendedLipSeminorm A} (hL : L.IsLeibniz) (h1 :
     rw [Set.mem_ofPred_eq, Algebra.algebraMap_eq_smul_one, L.map_smul]
     exact ENNReal.mul_lt_top ENNReal.coe_lt_top h1
   star_mem' {a} ha := by simpa using ha
+
 /-- An element `a` belongs to `L.lipschitzStarSubalgebra hL h1` if and only if `L a < ⊤`. -/
 @[simp, grind =] theorem mem_lipschitzStarSubalgebra_iff {L : ExtendedLipSeminorm A}
     (hL : L.IsLeibniz) (h1 : L 1 < ⊤) {a : A} :
@@ -347,18 +392,22 @@ variable {A : Type*} [NonUnitalSeminormedRing A] [NormedSpace ℂ A] [Star A]
 $\rho_L(\varphi, \psi) = \sup\{|\varphi(a) - \psi(a)| : L(a) \le 1\}$ on `WeakDual ℂ A`. -/
 def mongeKantorovichEDist (L : ExtendedLipSeminorm A) (φ ψ : WeakDual ℂ A) : ℝ≥0∞ :=
   sSup ((fun a : A ↦ (‖φ a - ψ a‖₊ : ℝ≥0∞)) '' L.closedUnitBall)
+
 /-- Definitional characterization of `L.mongeKantorovichEDist φ ψ`. -/
 theorem mongeKantorovichEDist_def (L : ExtendedLipSeminorm A) (φ ψ : WeakDual ℂ A) :
     L.mongeKantorovichEDist φ ψ =
       sSup ((fun a : A ↦ (‖φ a - ψ a‖₊ : ℝ≥0∞)) '' L.closedUnitBall) := rfl
+
 /-- Evaluation differences on `L.closedUnitBall` are bounded by `L.mongeKantorovichEDist`. -/
 theorem nnnorm_sub_apply_le_mongeKantorovichEDist {L : ExtendedLipSeminorm A}
     {φ ψ : WeakDual ℂ A} {a : A} (ha : a ∈ L.closedUnitBall) :
     (‖φ a - ψ a‖₊ : ℝ≥0∞) ≤ L.mongeKantorovichEDist φ ψ := le_sSup ⟨a, ha, rfl⟩
+
 /-- Reflexivity $\rho_L(\varphi, \varphi) = 0$ of the Monge–Kantorovich extended pseudometric. -/
 @[simp, grind =] theorem mongeKantorovichEDist_self (L : ExtendedLipSeminorm A) (φ : WeakDual ℂ A) :
     L.mongeKantorovichEDist φ φ = 0 := by
   refine le_antisymm (sSup_le ?_) bot_le; rintro _ ⟨a, _, rfl⟩; simp
+
 /-- Symmetry $\rho_L(\varphi, \psi) = \rho_L(\psi, \varphi)$ of the Monge–Kantorovich extended
 pseudometric. -/
 theorem mongeKantorovichEDist_comm (L : ExtendedLipSeminorm A) (φ ψ : WeakDual ℂ A) :
@@ -366,6 +415,7 @@ theorem mongeKantorovichEDist_comm (L : ExtendedLipSeminorm A) (φ ψ : WeakDual
   have h : (fun a : A ↦ (‖φ a - ψ a‖₊ : ℝ≥0∞)) = (fun a : A ↦ (‖ψ a - φ a‖₊ : ℝ≥0∞)) := by
     ext a; rw [← nnNorm_neg, neg_sub]
   rw [mongeKantorovichEDist_def, mongeKantorovichEDist_def, h]
+
 /-- Triangle inequality $\rho_L(\varphi, \chi) \le \rho_L(\varphi, \psi) + \rho_L(\psi, \chi)$. -/
 theorem mongeKantorovichEDist_triangle (L : ExtendedLipSeminorm A) (φ ψ χ : WeakDual ℂ A) :
     L.mongeKantorovichEDist φ χ ≤
@@ -376,6 +426,7 @@ theorem mongeKantorovichEDist_triangle (L : ExtendedLipSeminorm A) (φ ψ χ : W
   exact (mod_cast h1 : (‖φ a - χ a‖₊ : ℝ≥0∞) ≤ _).trans
     (add_le_add (nnnorm_sub_apply_le_mongeKantorovichEDist ha)
       (nnnorm_sub_apply_le_mongeKantorovichEDist ha))
+
 /-- Translation invariance $\rho_L(\varphi + \eta, \psi + \eta) = \rho_L(\varphi, \psi)$. -/
 @[simp, grind =]
 theorem mongeKantorovichEDist_add_right (L : ExtendedLipSeminorm A) (φ ψ η : WeakDual ℂ A) :
@@ -385,6 +436,7 @@ theorem mongeKantorovichEDist_add_right (L : ExtendedLipSeminorm A) (φ ψ η : 
     ext a
     rw [show (φ + η) a - (ψ + η) a = φ a - ψ a from by change (φ a + η a) - (ψ a + η a) = _; ring]
   rw [mongeKantorovichEDist_def, mongeKantorovichEDist_def, h]
+
 /-- Complex scalar homogeneity $\rho_L(c \varphi, c \psi) = |c|\,\rho_L(\varphi, \psi)$. -/
 @[simp, grind =]
 theorem mongeKantorovichEDist_smul (L : ExtendedLipSeminorm A) (c : ℂ) (φ ψ : WeakDual ℂ A) :
@@ -402,6 +454,7 @@ theorem mongeKantorovichEDist_smul (L : ExtendedLipSeminorm A) (c : ℂ) (φ ψ 
       refine iSup₂_le fun x hx ↦ ?_
       rcases hx with ⟨a, ha, rfl⟩
       rw [← hfun a]; exact nnnorm_sub_apply_le_mongeKantorovichEDist ha
+
 /-- The Monge–Kantorovich extended pseudometric is lower semicontinuous on
 `WeakDual ℂ A × WeakDual ℂ A` with respect to the product weak-$*$ topology. -/
 theorem lowerSemicontinuous_mongeKantorovichEDist (L : ExtendedLipSeminorm A) :
@@ -414,6 +467,7 @@ theorem lowerSemicontinuous_mongeKantorovichEDist (L : ExtendedLipSeminorm A) :
   exact ENNReal.continuous_coe.comp <| continuous_nnNorm.comp <|
     ((WeakDual.eval_continuous x.1).comp continuous_fst).sub
       ((WeakDual.eval_continuous x.1).comp continuous_snd)
+
 /-- Dual Lipschitz pairing bound: for every `a` with `0 < L a < ⊤`,
 `‖φ a - ψ a‖₊ ≤ L a * ρ_L(φ, ψ)`. -/
 theorem nnnorm_sub_apply_le_mul_mongeKantorovichEDist (L : ExtendedLipSeminorm A)
@@ -433,6 +487,7 @@ theorem nnnorm_sub_apply_le_mul_mongeKantorovichEDist (L : ExtendedLipSeminorm A
     rw [hab, _root_.map_smul φ, _root_.map_smul ψ, smul_eq_mul, smul_eq_mul, mul_sub]
   rw [hmap, nnNorm_mul, hnorm_r, ENNReal.coe_mul, hr_coe]
   exact mul_le_mul_right (nnnorm_sub_apply_le_mongeKantorovichEDist hb) (L a)
+
 /-- If `L a = 0` and `ρ_L(φ, ψ) < ⊤`, then `φ a = ψ a`. -/
 theorem apply_eq_of_map_eq_zero (L : ExtendedLipSeminorm A) {φ ψ : WeakDual ℂ A}
     (hdist : L.mongeKantorovichEDist φ ψ < ⊤) {a : A} (ha : L a = 0) : φ a = ψ a := by
@@ -448,6 +503,7 @@ theorem apply_eq_of_map_eq_zero (L : ExtendedLipSeminorm A) {φ ψ : WeakDual �
     simp
   exact not_lt_of_ge (h1 ▸ hle)
     ((ENNReal.div_lt_iff (Or.inl hnn_ne) (Or.inl ENNReal.coe_ne_top)).mp hn)
+
 /-- When the Lipschitz domain $\mathcal{A}_L$ is norm-dense in `A`, the Monge–Kantorovich extended
 pseudometric separates points of `WeakDual ℂ A`: `ρ_L(φ, ψ) = 0 ↔ φ = ψ`. -/
 theorem mongeKantorovichEDist_eq_zero_iff {L : ExtendedLipSeminorm A}
@@ -482,6 +538,7 @@ def stateSpacePseudoEMetric (L : ExtendedLipSeminorm A) :
     (fun φ ↦ L.mongeKantorovichEDist_self φ.1)
     (fun φ ψ ↦ L.mongeKantorovichEDist_comm φ.1 ψ.1)
     (fun φ ψ χ ↦ L.mongeKantorovichEDist_triangle φ.1 ψ.1 χ.1)
+
 /-- When the Lipschitz domain $\mathcal{A}_L$ is norm-dense in `A`, the Monge–Kantorovich extended
 pseudometric defines an `EMetricSpace` structure on `TauCeti.stateSpace A`. -/
 @[instance_reducible]
@@ -489,11 +546,13 @@ def stateSpaceEMetric {L : ExtendedLipSeminorm A}
     (hdense : Dense (L.lipschitzSubmodule : Set A)) : EMetricSpace (TauCeti.stateSpace A) :=
   { L.stateSpacePseudoEMetric with
     eq_of_edist_eq_zero := fun h ↦ Subtype.ext ((L.mongeKantorovichEDist_eq_zero_iff hdense).mp h) }
+
 /-- The topology on `TauCeti.stateSpace A` induced by `L.mongeKantorovichEDist`. -/
 @[instance_reducible]
 def stateSpaceMetricTopology (L : ExtendedLipSeminorm A) :
     TopologicalSpace (TauCeti.stateSpace A) :=
   L.stateSpacePseudoEMetric.toUniformSpace.toTopologicalSpace
+
 /-- An extended Lip-seminorm `L` makes $(A, L)$ a **compact quantum metric space** in Rieffel's
 sense if `L.mongeKantorovichEDist` is finite on `TauCeti.stateSpace A × TauCeti.stateSpace A` and
 induces the relative weak-$*$ topology on `TauCeti.stateSpace A`. -/
@@ -501,6 +560,7 @@ def IsCompactQuantumMetric (L : ExtendedLipSeminorm A) : Prop :=
   (∀ φ ∈ TauCeti.stateSpace A, ∀ ψ ∈ TauCeti.stateSpace A,
     L.mongeKantorovichEDist φ ψ < ⊤) ∧
     L.stateSpaceMetricTopology = (inferInstance : TopologicalSpace (TauCeti.stateSpace A))
+
 /-- Definitional characterization of `L.IsCompactQuantumMetric`. -/
 theorem isCompactQuantumMetric_def (L : ExtendedLipSeminorm A) :
     L.IsCompactQuantumMetric =
@@ -508,6 +568,7 @@ theorem isCompactQuantumMetric_def (L : ExtendedLipSeminorm A) :
         L.mongeKantorovichEDist φ ψ < ⊤) ∧
         L.stateSpaceMetricTopology = (inferInstance : TopologicalSpace (TauCeti.stateSpace A))) :=
   rfl
+
 /-- Equivalence unfolding `L.IsCompactQuantumMetric` to finiteness of `L.mongeKantorovichEDist` on
 `TauCeti.stateSpace A` and agreement with the relative weak-$*$ topology. -/
 @[grind =] theorem isCompactQuantumMetric_iff {L : ExtendedLipSeminorm A} :
@@ -526,6 +587,7 @@ private lemma map_star_of_mem_stateSpace {φ : WeakDual ℂ A}
   StarHomClass.map_star
     (PositiveLinearMap.mk₀ (toStrongDual φ : A →ₗ[ℂ] ℂ) fun _ ↦
       TauCeti.map_nonneg_of_mem_stateSpace hφ) a
+
 private lemma apply_realPart_of_mem_stateSpace {φ : WeakDual ℂ A}
     (hφ : φ ∈ TauCeti.stateSpace A) (x : A) : φ (ℜ x : A) = ((φ x).re : ℂ) := by
   have h1 : (ℜ x : A) = ((2 : ℂ)⁻¹) • (x + star x) := by
@@ -533,15 +595,18 @@ private lemma apply_realPart_of_mem_stateSpace {φ : WeakDual ℂ A}
   rw [h1, _root_.map_smul, smul_eq_mul, map_add, map_star_of_mem_stateSpace hφ x,
     Complex.re_eq_add_conj, Complex.star_def]
   ring
+
 private lemma apply_eq_re_of_mem_stateSpace {φ : WeakDual ℂ A}
     (hφ : φ ∈ TauCeti.stateSpace A) {x : A} (hx : IsSelfAdjoint x) : φ x = ((φ x).re : ℂ) := by
   simpa [hx.coe_realPart] using apply_realPart_of_mem_stateSpace hφ x
+
 private lemma sub_apply_sub_smul_one {φ ψ : WeakDual ℂ A}
     (hφ : φ ∈ TauCeti.stateSpace A) (hψ : ψ ∈ TauCeti.stateSpace A) (a : A) (c : ℂ) :
     φ (a - c • (1 : A)) - ψ (a - c • (1 : A)) = φ a - ψ a := by
   rw [map_sub, map_sub, _root_.map_smul, _root_.map_smul, smul_eq_mul, smul_eq_mul,
     TauCeti.map_one_of_mem_stateSpace hφ, TauCeti.map_one_of_mem_stateSpace hψ]
   ring
+
 /-- Self-adjoint reduction: for states `φ, ψ ∈ TauCeti.stateSpace A` on a unital $C^*$-algebra `A`,
 the Monge–Kantorovich extended distance `L.mongeKantorovichEDist φ ψ` is already attained over the
 self-adjoint Lip-unit ball `L.selfAdjointUnitBall`. -/
@@ -576,6 +641,7 @@ theorem mongeKantorovichEDist_eq_sSup_selfAdjointUnitBall
       congr 1; ext; change ‖φ b - ψ b‖ = ‖z‖
       rw [hval, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg z)]
     exact hnn ▸ le_sSup ⟨b, hb_mem, rfl⟩
+
 /-- Quotient diameter bound: if every element `a ∈ L.selfAdjointUnitBall` lies within norm distance
 `R` of scalar multiples of `1`, then `L.mongeKantorovichEDist φ ψ ≤ ENNReal.ofReal (2 * R)` for
 all states `φ, ψ ∈ TauCeti.stateSpace A`. -/
@@ -602,6 +668,7 @@ theorem mongeKantorovichEDist_le_two_mul_of_quotient_bound (L : ExtendedLipSemin
           (TauCeti.norm_apply_le_of_mem_stateSpace hψ _)
     _ < (R + ε / 2) + (R + ε / 2) := add_lt_add hc hc
     _ = 2 * R + ε := by ring
+
 omit [StarOrderedRing A] in
 private lemma metricTopology_le_weakStar (L : ExtendedLipSeminorm A)
     (hdense : Dense (L.lipschitzSubmodule : Set A))
@@ -659,6 +726,7 @@ private lemma metricTopology_le_weakStar (L : ExtendedLipSeminorm A)
   obtain ⟨U, hU_open, rfl⟩ := isOpen_induced_iff.mp hs
   exact @IsOpen.preimage (TauCeti.stateSpace A) (WeakDual ℂ A) L.stateSpaceMetricTopology _
     Subtype.val hval U hU_open
+
 /-- Sufficiency in Rieffel's compact quantum metric space criterion: if `L.lipschitzSubmodule` is
 norm-dense in `A` and `L.centeredSelfAdjointUnitBall μ` is norm-totally bounded for a functional
 `μ : WeakDual ℂ A`, then `L.IsCompactQuantumMetric` holds and `L.mongeKantorovichEDist` is
@@ -725,6 +793,7 @@ theorem isCompactQuantumMetric_of_totallyBounded
   have h4 := (norm_sub_le (ψ.1 (b - b₀) + (ψ.1 b₀ - φ.1 b₀)) (φ.1 (b - b₀))).trans
     (add_le_add (norm_add_le _ _) le_rfl)
   linarith
+
 /-- Necessity in Rieffel's compact quantum metric space criterion: if `L.IsCompactQuantumMetric`
 holds on a unital $C^*$-algebra `A`, then for every state `ν ∈ TauCeti.stateSpace A` the
 `ν`-centered self-adjoint Lip-unit ball `L.centeredSelfAdjointUnitBall ν` is norm-totally bounded
@@ -854,6 +923,7 @@ theorem totallyBounded_of_isCompactQuantumMetric
       rw [image_univ, range_domRestrict]
       exact totallyBounded_closure.mp hcomp_cl.totallyBounded)
   simpa using htb_univ.image isUniformEmbedding_subtype_val.uniformContinuous
+
 /-- **Rieffel's Compact Quantum Metric Space Criterion**: for an extended Lip-seminorm `L` on a
 unital $C^*$-algebra `A` with norm-dense Lipschitz domain and a base state
 `μ ∈ TauCeti.stateSpace A`, `L.IsCompactQuantumMetric` holds if and only if the `μ`-centered
@@ -881,12 +951,15 @@ def twoPointLipSeminorm : ExtendedLipSeminorm (ℂ × ℂ) where
   map_smul_eq_mul' c p := by simp [← mul_sub, ENNReal.coe_mul]
   map_star' p := congrArg ENNReal.ofNNReal
     (show ‖star p.1 - star p.2‖₊ = ‖p.1 - p.2‖₊ by rw [← star_sub, nnNorm_star])
+
 /-- Evaluation formula for `twoPointLipSeminorm`. -/
 @[simp, grind =]
 theorem twoPointLipSeminorm_apply (p : ℂ × ℂ) : twoPointLipSeminorm p = (‖p.1 - p.2‖₊ : ℝ≥0∞) := rfl
+
 /-- `twoPointLipSeminorm` vanishes on the identity `(1, 1)` of `ℂ × ℂ`. -/
 theorem vanishesOnScalars_twoPointLipSeminorm : twoPointLipSeminorm.VanishesOnScalars := by
   simp
+
 /-- `twoPointLipSeminorm` satisfies the Leibniz inequality on `ℂ × ℂ`. -/
 theorem isLeibniz_twoPointLipSeminorm : twoPointLipSeminorm.IsLeibniz := by
   intro p q; simp only [twoPointLipSeminorm_apply]
@@ -896,26 +969,34 @@ theorem isLeibniz_twoPointLipSeminorm : twoPointLipSeminorm.IsLeibniz := by
       rw [norm_mul, norm_mul]
       exact add_le_add (mul_le_mul_of_nonneg_right (le_max_left ‖p.1‖ ‖p.2‖) (norm_nonneg _))
         (mul_le_mul_of_nonneg_left (le_max_right ‖q.1‖ ‖q.2‖) (norm_nonneg _))))
+
 /-- The Lipschitz domain of `twoPointLipSeminorm` is the entire algebra `ℂ × ℂ`, hence dense. -/
 theorem dense_lipschitzSubmodule_twoPointLipSeminorm :
     Dense (twoPointLipSeminorm.lipschitzSubmodule : Set (ℂ × ℂ)) := by
   refine dense_iff_closure_eq.mpr ?_
   rw [show (twoPointLipSeminorm.lipschitzSubmodule : Set (ℂ × ℂ)) = univ by
     ext p; simp [ENNReal.coe_lt_top], closure_univ]
+
 /-- The first coordinate projection state `(z, w) ↦ z` on `ℂ × ℂ`. -/
 def fstTwoPointState : WeakDual ℂ (ℂ × ℂ) := StrongDual.toWeakDual (.fst ℂ ℂ ℂ)
+
 /-- The second coordinate projection state `(z, w) ↦ w` on `ℂ × ℂ`. -/
 def sndTwoPointState : WeakDual ℂ (ℂ × ℂ) := StrongDual.toWeakDual (.snd ℂ ℂ ℂ)
+
 /-- Evaluation formula for `fstTwoPointState`. -/
 @[simp, grind =] theorem fstTwoPointState_apply (p : ℂ × ℂ) : fstTwoPointState p = p.1 := rfl
+
 /-- Evaluation formula for `sndTwoPointState`. -/
 @[simp, grind =] theorem sndTwoPointState_apply (p : ℂ × ℂ) : sndTwoPointState p = p.2 := rfl
+
 /-- `fstTwoPointState` belongs to `TauCeti.stateSpace (ℂ × ℂ)`. -/
 theorem fstTwoPointState_mem_stateSpace : fstTwoPointState ∈ TauCeti.stateSpace (ℂ × ℂ) :=
   TauCeti.mem_stateSpace_iff_map_one.mpr ⟨fun _ ha ↦ ha.1, rfl⟩
+
 /-- `sndTwoPointState` belongs to `TauCeti.stateSpace (ℂ × ℂ)`. -/
 theorem sndTwoPointState_mem_stateSpace : sndTwoPointState ∈ TauCeti.stateSpace (ℂ × ℂ) :=
   TauCeti.mem_stateSpace_iff_map_one.mpr ⟨fun _ ha ↦ ha.2, rfl⟩
+
 /-- The Monge–Kantorovich distance between the two coordinate states of `ℂ × ℂ` under
 `twoPointLipSeminorm` is `1`. -/
 theorem mongeKantorovichEDist_twoPointLipSeminorm_fst_snd :
@@ -925,6 +1006,7 @@ theorem mongeKantorovichEDist_twoPointLipSeminorm_fst_snd :
   · simpa using twoPointLipSeminorm.nnnorm_sub_apply_le_mongeKantorovichEDist
       (φ := fstTwoPointState) (ψ := sndTwoPointState)
       (show ((1 : ℂ), (0 : ℂ)) ∈ twoPointLipSeminorm.closedUnitBall by simp)
+
 /-- `twoPointLipSeminorm` makes `ℂ × ℂ` a compact quantum metric space (positive witness). -/
 theorem isCompactQuantumMetric_twoPointLipSeminorm :
     twoPointLipSeminorm.IsCompactQuantumMetric := by
@@ -938,6 +1020,7 @@ theorem isCompactQuantumMetric_twoPointLipSeminorm :
     Prod.norm_def, norm_zero, max_eq_right (norm_nonneg _), norm_sub_rev]
   rw [twoPointLipSeminorm_apply] at hp
   exact_mod_cast hp
+
 /-- The zero extended Lip-seminorm on `ℂ × ℂ` is **not** a compact quantum metric space, since
 its closed unit ball is all of `ℂ × ℂ` and the Monge–Kantorovich distance between distinct
 coordinate states is `⊤` (negative witness). -/
@@ -954,6 +1037,7 @@ theorem not_isCompactQuantumMetric_zero_twoPoint :
     (show p ∈ (0 : ExtendedLipSeminorm (ℂ × ℂ)).closedUnitBall by simp)
   rw [show (‖fstTwoPointState p - sndTwoPointState p‖₊ : ℝ≥0∞) = n by simp [p]] at hle
   exact not_lt_of_ge hle hn
+
 /-- The coordinate-sum extended Lip-seminorm `L (z, w) = ‖z + w‖₊` on the unital $C^*$-algebra
 `ℂ × ℂ`, witnessing that an extended Lip-seminorm need not be Leibniz or vanish on scalars. -/
 def sumTwoPointLipSeminorm : ExtendedLipSeminorm (ℂ × ℂ) where
@@ -964,10 +1048,12 @@ def sumTwoPointLipSeminorm : ExtendedLipSeminorm (ℂ × ℂ) where
   map_smul_eq_mul' c p := by simp [← mul_add, ENNReal.coe_mul]
   map_star' p := congrArg ENNReal.ofNNReal
     (show ‖star p.1 + star p.2‖₊ = ‖p.1 + p.2‖₊ by rw [← star_add, nnNorm_star])
+
 /-- Evaluation formula for `sumTwoPointLipSeminorm`. -/
 @[simp, grind =]
 theorem sumTwoPointLipSeminorm_apply (p : ℂ × ℂ) :
     sumTwoPointLipSeminorm p = (‖p.1 + p.2‖₊ : ℝ≥0∞) := rfl
+
 /-- `sumTwoPointLipSeminorm` does **not** satisfy the Leibniz inequality on `ℂ × ℂ`, evaluated at
 `a = b = (1, -1)` (negative witness). -/
 theorem not_isLeibniz_sumTwoPointLipSeminorm : ¬ sumTwoPointLipSeminorm.IsLeibniz := by
@@ -982,6 +1068,7 @@ theorem not_isLeibniz_sumTwoPointLipSeminorm : ¬ sumTwoPointLipSeminorm.IsLeibn
         sumTwoPointLipSeminorm ((1 : ℂ), (-1 : ℂ)) * (‖((1 : ℂ), (-1 : ℂ))‖₊ : ℝ≥0∞) = 0 := by
     simp
   exact not_lt_of_ge (hle.trans_eq hrhs) hpos
+
 /-- `sumTwoPointLipSeminorm` does **not** vanish on scalars, since it takes a nonzero value at the
 identity `(1, 1)` of `ℂ × ℂ` (negative witness). -/
 theorem not_vanishesOnScalars_sumTwoPointLipSeminorm :

@@ -98,17 +98,23 @@ variable {G X : Type*} [TopologicalSpace X]
 /-- Pushforward action of `g : G` on the Vietoris hyperspace `Compacts X` via `x ↦ g • x`. -/
 def smulMap [SMul G X] [ContinuousConstSMul G X] (g : G) (K : Compacts X) : Compacts X :=
   K.map (g • ·) (continuous_const_smul g)
+
 theorem smulMap_def [SMul G X] [ContinuousConstSMul G X] (g : G) (K : Compacts X) :
     smulMap g K = K.map (g • ·) (continuous_const_smul g) := by rfl
+
 @[simp, grind =] theorem coe_smulMap [SMul G X] [ContinuousConstSMul G X] (g : G)
     (K : Compacts X) : ((smulMap g K : Compacts X) : Set X) = (g • ·) '' (K : Set X) := by rfl
+
 @[simp, grind =] theorem mem_smulMap_iff [SMul G X] [ContinuousConstSMul G X]
     {g : G} {K : Compacts X} {y : X} : y ∈ smulMap g K ↔ ∃ x ∈ K, g • x = y := by
   rw [smulMap_def, mem_map_iff]
+
 @[simp] theorem smulMap_bot [SMul G X] [ContinuousConstSMul G X] (g : G) :
     smulMap g (⊥ : Compacts X) = ⊥ := by apply SetLike.coe_injective; simp
+
 @[simp] theorem smulMap_singleton [SMul G X] [ContinuousConstSMul G X] (g : G) (x : X) :
     smulMap g ({x} : Compacts X) = {g • x} := by rw [smulMap_def, Compacts.map_singleton]
+
 @[simp] theorem smulMap_sup [SMul G X] [ContinuousConstSMul G X] (g : G) (K L : Compacts X) :
     smulMap g (K ⊔ L) = smulMap g K ⊔ smulMap g L := by
   apply SetLike.coe_injective; simp [Set.image_union]
@@ -194,18 +200,24 @@ variable {G X Y : Type*}
 
 /-- The conjugate (inverse) action `(g, x) ↦ s (g • s x)` of an action `G ↷ X` by a self-map `s`. -/
 def involutiveConjSMul [SMul G X] (s : X → X) (g : G) (x : X) : X := s (g • s x)
+
 theorem involutiveConjSMul_def [SMul G X] (s : X → X) (g : G) (x : X) :
     involutiveConjSMul s g x = s (g • s x) := by rfl
+
 @[simp, grind =] theorem involutiveConjSMul_apply [SMul G X] (s : X → X) (g : G) (x : X) :
     involutiveConjSMul s g x = s (g • s x) := by rfl
+
 theorem involutiveConjSMul_one [Monoid G] [MulAction G X] {s : X → X}
     (hinv : Involutive s) (x : X) : involutiveConjSMul s (1 : G) x = x := by simp [hinv x]
+
 theorem involutiveConjSMul_mul [Monoid G] [MulAction G X] {s : X → X} (hinv : Involutive s)
     (g h : G) (x : X) : involutiveConjSMul s (g * h) x =
       involutiveConjSMul s g (involutiveConjSMul s h x) := by simp [mul_smul, hinv (h • s x)]
+
 theorem involutiveConjSMul_conj [SMul G X] {s : X → X} (hinv : Involutive s)
     (g : G) (x : X) : s (involutiveConjSMul s g (s x)) = g • x := by
   simp [hinv x, hinv (g • x)]
+
 theorem involutiveConjSMul_comm [SMul G X] [SMul G Y] {sX : X → X} {sY : Y → Y} {f : X → Y}
     (heq : ∀ g : G, ∀ x, f (g • x) = g • f x) (hs : ∀ x, f (sX x) = sY (f x)) (g : G) (x : X) :
     f (involutiveConjSMul sX g x) = involutiveConjSMul sY g (f x) := by simp [hs, heq g]
@@ -399,6 +411,7 @@ theorem relComp_assoc [T2Space Y] [T2Space Z]
 @[simp] theorem bot_relComp [T2Space Y] (S : Compacts (X × Y)) :
     (⊥ : Compacts (Y × Z)).relComp S = ⊥ := by
   refine SetLike.ext fun ⟨x, z⟩ ↦ ?_; simp [notMem_bot]
+
 @[simp] theorem relComp_bot [T2Space Y] (R : Compacts (Y × Z)) :
     R.relComp (⊥ : Compacts (X × Y)) = ⊥ := by
   refine SetLike.ext fun ⟨x, z⟩ ↦ ?_; simp [notMem_bot]
@@ -425,8 +438,10 @@ theorem relComp_mono [T2Space Y] {R₁ R₂ : Compacts (Y × Z)} {S₁ S₂ : Co
 /-- Converse `relSwap` is involutive on compact binary relations. -/
 @[simp] theorem relSwap_relSwap (R : Compacts (X × Y)) : relSwap (relSwap R) = R := by
   refine SetLike.ext fun ⟨x, y⟩ ↦ ?_; simp
+
 @[simp] theorem relSwap_bot : relSwap (⊥ : Compacts (X × Y)) = ⊥ := by
   apply SetLike.coe_injective; simp
+
 @[simp] theorem relSwap_relDiag [CompactSpace X] : relSwap (relDiag X) = relDiag X := by
   refine SetLike.ext fun ⟨x, y⟩ ↦ ?_; simp [eq_comm]
 
@@ -506,8 +521,10 @@ scoped[ClosedRelations] attribute [instance]
 
 open scoped ClosedRelations in
 theorem one_eq_relDiag [CompactSpace X] : (1 : Compacts (X × X)) = relDiag X := by rfl
+
 open scoped ClosedRelations in
 theorem mul_eq_relComp [T2Space X] (R S : Compacts (X × X)) : R * S = R.relComp S := by rfl
+
 open scoped ClosedRelations in
 theorem star_eq_relSwap (R : Compacts (X × X)) : star R = relSwap R := by rfl
 
@@ -991,6 +1008,7 @@ def graphMap {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [TopologicalSpa
 @[simp, grind =] theorem coe_graphMap
     {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [TopologicalSpace Y] (f : C(X, Y)) :
     ((graphMap f : Compacts (X × Y)) : Set (X × Y)) = {p : X × Y | p.2 = f p.1} := by rfl
+
 @[simp, grind =] theorem mem_graphMap_iff
     {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [TopologicalSpace Y]
     {f : C(X, Y)} {p : X × Y} : p ∈ graphMap f ↔ p.2 = f p.1 := by rfl
@@ -1088,9 +1106,11 @@ theorem isEmbedding_graphMap {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
 def actionToContinuousMap {G : Type*} (X : Type*) [TopologicalSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) : C(X, X) :=
   ⟨(g • ·), continuous_const_smul g⟩
+
 theorem actionToContinuousMap_def {G : Type*} (X : Type*) [TopologicalSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) :
     actionToContinuousMap X g = ⟨(g • ·), continuous_const_smul g⟩ := by rfl
+
 @[simp, grind =] theorem actionToContinuousMap_apply {G X : Type*} [TopologicalSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) (x : X) :
     actionToContinuousMap X g x = g • x := by rfl
@@ -1100,12 +1120,15 @@ compact space `X`. -/
 def graphRel {G X : Type*} [TopologicalSpace X] [CompactSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) : Compacts (X × X) :=
   graphMap (actionToContinuousMap X g)
+
 theorem graphRel_def {G X : Type*} [TopologicalSpace X] [CompactSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) :
     graphRel (X := X) g = graphMap (actionToContinuousMap X g) := by rfl
+
 @[simp, grind =] theorem coe_graphRel {G X : Type*} [TopologicalSpace X] [CompactSpace X]
     [SMul G X] [ContinuousConstSMul G X] (g : G) :
     ((graphRel g : Compacts (X × X)) : Set (X × X)) = {p : X × X | p.2 = g • p.1} := by rfl
+
 @[simp, grind =] theorem mem_graphRel_iff {G X : Type*} [TopologicalSpace X] [CompactSpace X]
     [SMul G X] [ContinuousConstSMul G X] {g : G} {p : X × X} :
     p ∈ graphRel (X := X) g ↔ p.2 = g • p.1 := by rfl

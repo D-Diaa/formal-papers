@@ -141,11 +141,14 @@ section OnePointSphere
 
 theorem onePointEquivHypSphere1_infty_zero :
     (onePointEquivHypSphere1 (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 = 1 := rfl
+
 theorem onePointEquivHypSphere1_infty_one :
     (onePointEquivHypSphere1 (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 = 0 := rfl
+
 theorem onePointEquivHypSphere1_coe_zero (t : ℝ) :
     (onePointEquivHypSphere1 (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 =
       (t ^ 2 - 1) / (t ^ 2 + 1) := rfl
+
 theorem onePointEquivHypSphere1_coe_one (t : ℝ) :
     (onePointEquivHypSphere1 (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 =
       2 * t / (t ^ 2 + 1) := rfl
@@ -191,11 +194,14 @@ sending `∞ ↦ (1, 0)` and `t ↦ ((t² - 1)/(t² + 1), 2t/(t² + 1))`. -/
 
 @[simp] theorem onePointToHypSphere1_infty_zero :
     (onePointToHypSphere1 (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 = 1 := rfl
+
 @[simp] theorem onePointToHypSphere1_infty_one :
     (onePointToHypSphere1 (∞ : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 = 0 := rfl
+
 @[simp] theorem onePointToHypSphere1_coe_zero (t : ℝ) :
     (onePointToHypSphere1 (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 0 =
       (t ^ 2 - 1) / (t ^ 2 + 1) := rfl
+
 @[simp] theorem onePointToHypSphere1_coe_one (t : ℝ) :
     (onePointToHypSphere1 (t : OnePoint ℝ) : EuclideanSpace ℝ (Fin 2)) 1 =
       2 * t / (t ^ 2 + 1) := rfl
@@ -216,14 +222,19 @@ theorem onePointToHypSphere1_symm_eq_infty_iff (θ : HypSphere 1) :
 
 theorem realToHypSphere1_def (x : ℝ) :
     realToHypSphere1 x = onePointToHypSphere1 (x : OnePoint ℝ) := by rfl
+
 @[simp] theorem realToHypSphere1_apply_zero (x : ℝ) :
     (realToHypSphere1 x : EuclideanSpace ℝ (Fin 2)) 0 = (x ^ 2 - 1) / (x ^ 2 + 1) := rfl
+
 @[simp] theorem realToHypSphere1_apply_one (x : ℝ) :
     (realToHypSphere1 x : EuclideanSpace ℝ (Fin 2)) 1 = 2 * x / (x ^ 2 + 1) := rfl
+
 theorem realToHypSphere1_continuous : Continuous realToHypSphere1 :=
   onePointToHypSphere1.continuous.comp OnePoint.continuous_coe
+
 theorem realToHypSphere1_injective : Function.Injective realToHypSphere1 :=
   onePointToHypSphere1.injective.comp OnePoint.coe_injective
+
 theorem realToHypSphere1_ne_infty (x : ℝ) :
     realToHypSphere1 x ≠ onePointToHypSphere1 (∞ : OnePoint ℝ) := fun h ↦
   OnePoint.coe_ne_infty x (onePointToHypSphere1.injective h)
@@ -239,6 +250,7 @@ theorem range_realToHypSphere1 :
 
 theorem isOpenEmbedding_realToHypSphere1 : Topology.IsOpenEmbedding realToHypSphere1 :=
   onePointToHypSphere1.isOpenEmbedding.comp OnePoint.isOpenEmbedding_coe
+
 theorem measurableEmbedding_realToHypSphere1 : MeasurableEmbedding realToHypSphere1 :=
   isOpenEmbedding_realToHypSphere1.measurableEmbedding
 
@@ -395,7 +407,9 @@ section RealMoebius
 def sl2RealDenom (A : SL(2, ℝ)) (x : ℝ) : ℝ := A 1 0 * x + A 1 1
 
 theorem sl2RealDenom_def (A : SL(2, ℝ)) (x : ℝ) : sl2RealDenom A x = A 1 0 * x + A 1 1 := by rfl
+
 @[simp] theorem sl2RealDenom_one (x : ℝ) : sl2RealDenom 1 x = 1 := by simp [sl2RealDenom_def]
+
 theorem sl2RealDenom_neg (A : SL(2, ℝ)) (x : ℝ) : sl2RealDenom (-A) x = -sl2RealDenom A x := by
   simp [sl2RealDenom_def]; ring
 
@@ -405,8 +419,10 @@ def sl2RealAction (A : SL(2, ℝ)) (x : ℝ) : ℝ :=
 
 theorem sl2RealAction_def (A : SL(2, ℝ)) (x : ℝ) :
     sl2RealAction A x = (A 0 0 * x + A 0 1) / (A 1 0 * x + A 1 1) := by rfl
+
 theorem sl2RealAction_eq_div (A : SL(2, ℝ)) (x : ℝ) :
     sl2RealAction A x = (A 0 0 * x + A 0 1) / sl2RealDenom A x := by rfl
+
 @[simp] theorem sl2RealAction_one (x : ℝ) : sl2RealAction 1 x = x := by simp [sl2RealAction_def]
 
 @[simp]
@@ -599,8 +615,11 @@ theorem inversionSL_def :
       | ⟨1, _⟩, ⟨0, _⟩ => -1 | ⟨1, _⟩, ⟨1, _⟩ => 0 := by rfl
 
 @[simp] theorem inversionSL_apply_zero_zero : inversionSL 0 0 = 0 := by rfl
+
 @[simp] theorem inversionSL_apply_zero_one : inversionSL 0 1 = 1 := by rfl
+
 @[simp] theorem inversionSL_apply_one_zero : inversionSL 1 0 = -1 := by rfl
+
 @[simp] theorem inversionSL_apply_one_one : inversionSL 1 1 = 0 := by rfl
 
 @[simp]
@@ -617,9 +636,12 @@ def transposeSL (A : SL(2, ℝ)) : SL(2, ℝ) := Matrix.SpecialLinearGroup.trans
 
 theorem transposeSL_def (A : SL(2, ℝ)) :
     transposeSL A = Matrix.SpecialLinearGroup.transpose A := by rfl
+
 @[simp] theorem transposeSL_apply (A : SL(2, ℝ)) (i j : Fin 2) : transposeSL A i j = A j i := by rfl
+
 @[simp] theorem transposeSL_transposeSL (A : SL(2, ℝ)) : transposeSL (transposeSL A) = A := by
   ext i j; rfl
+
 @[simp] theorem transposeSL_one : transposeSL 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
@@ -647,8 +669,10 @@ theorem transposeSL_eq_conj_inversionSL (A : SL(2, ℝ)) :
 
 theorem sl2RealDenom_inversionSL (x : ℝ) : sl2RealDenom inversionSL x = -x := by
   simp [sl2RealDenom_def]
+
 theorem sl2RealAction_inversionSL (x : ℝ) : sl2RealAction inversionSL x = -(x⁻¹) := by
   simp [sl2RealAction_def, div_neg]
+
 theorem sl2RealAction_transposeSL_zero (A : SL(2, ℝ)) :
     sl2RealAction (transposeSL A) 0 = A 1 0 / A 1 1 := by simp [sl2RealAction_def]
 

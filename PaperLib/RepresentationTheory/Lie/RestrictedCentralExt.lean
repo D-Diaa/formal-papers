@@ -131,13 +131,18 @@ namespace RestrictedCentralExt
 variable {p R L} {z : RestrictedTwoCocycle p R L}
 
 instance instZero : Zero (RestrictedCentralExt p R L z) := ⟨⟨0⟩⟩
+
 instance instAdd : Add (RestrictedCentralExt p R L z) :=
   ⟨fun u v ↦ ⟨u.toOfTwoCocycle + v.toOfTwoCocycle⟩⟩
+
 instance instNeg : Neg (RestrictedCentralExt p R L z) := ⟨fun u ↦ ⟨-u.toOfTwoCocycle⟩⟩
+
 instance instSub : Sub (RestrictedCentralExt p R L z) :=
   ⟨fun u v ↦ ⟨u.toOfTwoCocycle - v.toOfTwoCocycle⟩⟩
+
 instance instSMul : SMul R (RestrictedCentralExt p R L z) :=
   ⟨fun a u ↦ ⟨a • u.toOfTwoCocycle⟩⟩
+
 instance instBracket : Bracket (RestrictedCentralExt p R L z) (RestrictedCentralExt p R L z) :=
   ⟨fun u v ↦ ⟨⁅u.toOfTwoCocycle, v.toOfTwoCocycle⁆⟩⟩
 
@@ -324,6 +329,7 @@ def centralGen : RestrictedCentralExt p R L z := ofProd 0 1
 theorem centralGen_def : centralGen p R L z = ofProd 0 1 := (rfl)
 
 @[simp] theorem fst_centralGen : (centralGen p R L z).fst = 0 := fst_ofProd 0 1
+
 @[simp] theorem snd_centralGen : (centralGen p R L z).snd = 1 := snd_ofProd 0 1
 
 @[simp] theorem lie_centralGen (u : RestrictedCentralExt p R L z) :

@@ -114,9 +114,11 @@ def Iso.graphEndEquiv {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     congrArg Ray.toEnd (Subtype.ext (funext fun n ↦ e.symm_apply_apply (r.1 n)))
   right_inv ω' := ω'.ind fun r' ↦
     congrArg Ray.toEnd (Subtype.ext (funext fun n ↦ e.apply_symm_apply (r'.1 n)))
+
 /-- Definitional characterization of `PaperLib.SimpleGraph.Iso.graphEndEquiv` on ray ends. -/
 lemma Iso.graphEndEquiv_def {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (r : G.Ray) :
     Iso.graphEndEquiv e r.toEnd = (e.mapRay r).toEnd := by rfl
+
 @[simp, grind =] lemma Iso.graphEndEquiv_toEnd {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ≃g H) (r : G.Ray) : Iso.graphEndEquiv e r.toEnd = (e.mapRay r).toEnd := by rfl
 
@@ -172,16 +174,20 @@ abbrev RecursiveParentSeq : Type := ∀ n : ℕ, Fin (n + 1)
 /-- Step-`n` out-degree $\mathrm{deg}_n^+(\pi, m) = |\{k < n : \pi_k = m\}|$ of vertex `m`. -/
 def recursiveOutDegree (π : RecursiveParentSeq) (n m : ℕ) : ℕ :=
   ((Finset.range n).filter fun k ↦ (π k : ℕ) = m).card
+
 /-- Definitional unfolding of `recursiveOutDegree`. -/
 theorem recursiveOutDegree_def (π : RecursiveParentSeq) (n m : ℕ) :
     recursiveOutDegree π n m = ((Finset.range n).filter fun k ↦ (π k : ℕ) = m).card := by rfl
+
 @[simp, grind =] theorem recursiveOutDegree_zero (π : RecursiveParentSeq) (m : ℕ) :
     recursiveOutDegree π 0 m = 0 := by simp [recursiveOutDegree_def]
+
 @[simp, grind =] theorem recursiveOutDegree_succ (π : RecursiveParentSeq) (n m : ℕ) :
     recursiveOutDegree π (n + 1) m =
       recursiveOutDegree π n m + if (π n : ℕ) = m then 1 else 0 := by
   simp only [recursiveOutDegree_def, Finset.range_add_one, Finset.filter_insert]
   split_ifs <;> simp [Nat.add_comm]
+
 private lemma recursiveOutDegree_eq_zero_of_le (π : RecursiveParentSeq) {n m : ℕ} (h : n ≤ m) :
     recursiveOutDegree π n m = 0 := by
   rw [recursiveOutDegree_def, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
@@ -218,10 +224,12 @@ theorem sum_recursiveOutDegree_range_succ (π : RecursiveParentSeq) (n : ℕ) :
 /-- Step-`n` out-degree $\mathrm{deg}_n^+(p, m)$ computed from `p : ∀ k : Fin N, Fin (k.1 + 1)`. -/
 def recursivePrefixOutDegree {N : ℕ} (p : ∀ k : Fin N, Fin (k.1 + 1)) (n m : ℕ) : ℕ :=
   ((Finset.univ : Finset (Fin N)).filter fun k ↦ k.1 < n ∧ (p k : ℕ) = m).card
+
 /-- Definitional unfolding of `recursivePrefixOutDegree`. -/
 theorem recursivePrefixOutDegree_def {N : ℕ} (p : ∀ k : Fin N, Fin (k.1 + 1)) (n m : ℕ) :
     recursivePrefixOutDegree p n m =
       ((Finset.univ : Finset (Fin N)).filter fun k ↦ k.1 < n ∧ (p k : ℕ) = m).card := by rfl
+
 @[simp, grind =] theorem recursivePrefixOutDegree_zero {N : ℕ} (p : ∀ k : Fin N, Fin (k.1 + 1))
     (m : ℕ) : recursivePrefixOutDegree p 0 m = 0 := by simp [recursivePrefixOutDegree_def]
 
@@ -237,6 +245,7 @@ theorem recursiveOutDegree_eq_recursivePrefixOutDegree (π : RecursiveParentSeq)
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp hkr, hkm⟩
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
     exact ⟨k.1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk.1, hk.2⟩, rfl⟩
+
 private lemma recursivePrefixOutDegree_castSucc {N : ℕ} (p : ∀ k : Fin (N + 1), Fin (k.1 + 1))
     {n : ℕ} (hn : n ≤ N) (m : ℕ) :
     recursivePrefixOutDegree (fun k : Fin N ↦ p k.castSucc) n m =
@@ -258,6 +267,7 @@ theorem sum_recursivePrefixOutDegree_range_succ {N : ℕ} (p : ∀ k : Fin N, Fi
 /-- Asymptotic out-degree $\mathrm{deg}_\infty^+(\pi, m) = |\{k \in \mathbb{N} : \pi_k = m\}|$. -/
 def recursiveOutDegreeInf (π : RecursiveParentSeq) (m : ℕ) : ℕ∞ :=
   ENat.card {k : ℕ // (π k : ℕ) = m}
+
 /-- Definitional unfolding of `recursiveOutDegreeInf`. -/
 theorem recursiveOutDegreeInf_def (π : RecursiveParentSeq) (m : ℕ) :
     recursiveOutDegreeInf π m = ENat.card {k : ℕ // (π k : ℕ) = m} := by rfl
@@ -313,6 +323,7 @@ theorem recursiveOutDegreeInf_lt_top_iff (π : RecursiveParentSeq) (m : ℕ) :
   Adj a b := (∃ k < n, a.1 = (π k).1 ∧ b.1 = k + 1) ∨ (∃ k < n, b.1 = (π k).1 ∧ a.1 = k + 1)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨by rintro a (⟨k, _, _, _⟩ | ⟨k, _, _, _⟩) <;> { have := (π k).isLt; omega }⟩
+
 /-- Definitional unfolding of `recursiveTreeGraphFin`. -/
 theorem recursiveTreeGraphFin_def (π : RecursiveParentSeq) (n : ℕ) :
     recursiveTreeGraphFin π n =
@@ -320,9 +331,11 @@ theorem recursiveTreeGraphFin_def (π : RecursiveParentSeq) (n : ℕ) :
           (∃ k < n, a.1 = (π k).1 ∧ b.1 = k + 1) ∨ (∃ k < n, b.1 = (π k).1 ∧ a.1 = k + 1)
         symm := (recursiveTreeGraphFin π n).symm
         loopless := (recursiveTreeGraphFin π n).loopless } := rfl
+
 @[simp, grind =] theorem recursiveTreeGraphFin_adj (π : RecursiveParentSeq) (n : ℕ)
     (a b : Fin (n + 1)) : (recursiveTreeGraphFin π n).Adj a b ↔
       (∃ k < n, a.1 = (π k).1 ∧ b.1 = k + 1) ∨ (∃ k < n, b.1 = (π k).1 ∧ a.1 = k + 1) := Iff.rfl
+
 private def recursiveTreeGraphFinSuccHom (π : RecursiveParentSeq) (n : ℕ) :
     recursiveTreeGraphFin π n →g recursiveTreeGraphFin π (n + 1) where
   toFun := Fin.castSucc
@@ -360,15 +373,18 @@ theorem isTree_recursiveTreeGraphFin (π : RecursiveParentSeq) (n : ℕ) :
   Adj a b := (∃ k : ℕ, a = (π k).1 ∧ b = k + 1) ∨ (∃ k : ℕ, b = (π k).1 ∧ a = k + 1)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨by rintro a (⟨k, _, _⟩ | ⟨k, _, _⟩) <;> { have := (π k).isLt; omega }⟩
+
 /-- Definitional unfolding of `recursiveTreeGraph`. -/
 theorem recursiveTreeGraph_def (π : RecursiveParentSeq) :
     recursiveTreeGraph π =
       { Adj := fun a b ↦ (∃ k : ℕ, a = (π k).1 ∧ b = k + 1) ∨ (∃ k : ℕ, b = (π k).1 ∧ a = k + 1)
         symm := (recursiveTreeGraph π).symm
         loopless := (recursiveTreeGraph π).loopless } := rfl
+
 @[simp, grind =] theorem recursiveTreeGraph_adj (π : RecursiveParentSeq) (a b : ℕ) :
     (recursiveTreeGraph π).Adj a b ↔
       (∃ k : ℕ, a = (π k).1 ∧ b = k + 1) ∨ (∃ k : ℕ, b = (π k).1 ∧ a = k + 1) := Iff.rfl
+
 private def recursiveTreeGraphFinHom (π : RecursiveParentSeq) (n : ℕ) :
     recursiveTreeGraphFin π n →g recursiveTreeGraph π where
   toFun a := a.1
@@ -424,6 +440,7 @@ theorem neighborSet_recursiveTreeGraph_of_one_le (π : RecursiveParentSeq) {m : 
       insert (π (m - 1) : ℕ) ((fun k : ℕ ↦ k + 1) '' {k : ℕ | (π k : ℕ) = m}) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
   rw [Nat.add_comm 1 d, neighborSet_recursiveTreeGraph_succ]; rfl
+
 /-- `m` has finite neighborhood in `recursiveTreeGraph π` iff `{k | (π k : ℕ) = m}` is finite. -/
 theorem finite_neighborSet_recursiveTreeGraph_iff (π : RecursiveParentSeq) (m : ℕ) :
     ((recursiveTreeGraph π).neighborSet m).Finite ↔ {k : ℕ | (π k : ℕ) = m}.Finite := by
@@ -431,12 +448,14 @@ theorem finite_neighborSet_recursiveTreeGraph_iff (π : RecursiveParentSeq) (m :
   | zero => rw [neighborSet_recursiveTreeGraph_zero, Set.finite_image_iff Nat.succ_injective.injOn]
   | succ m => rw [neighborSet_recursiveTreeGraph_succ, Set.finite_insert,
       Set.finite_image_iff Nat.succ_injective.injOn]
+
 /-- `recursiveTreeGraph π` is locally finite iff every vertex has finite asymptotic out-degree. -/
 theorem nonempty_locallyFinite_recursiveTreeGraph_iff (π : RecursiveParentSeq) :
     Nonempty (recursiveTreeGraph π).LocallyFinite ↔ ∀ m : ℕ, recursiveOutDegreeInf π m < ⊤ := by
   rw [PaperLib.SimpleGraph.nonempty_locallyFinite_iff_forall_finite_neighborSet]
   exact forall_congr' fun m ↦ (finite_neighborSet_recursiveTreeGraph_iff π m).trans
     (recursiveOutDegreeInf_lt_top_iff π m).symm
+
 /-- `recursiveTreeGraph π` is locally finite iff it contains no infinite star subgraph. -/
 theorem nonempty_locallyFinite_recursiveTreeGraph_iff_not_exists_isStar_infinite
     (π : RecursiveParentSeq) : Nonempty (recursiveTreeGraph π).LocallyFinite ↔
@@ -450,15 +469,18 @@ theorem nonempty_locallyFinite_recursiveTreeGraph_iff_not_exists_isStar_infinite
   Adj u w := (∃ j : ℕ, w.1 = j :: u.1) ∨ (∃ j : ℕ, u.1 = j :: w.1)
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨by rintro u (⟨_, h⟩ | ⟨_, h⟩) <;> { have := congrArg List.length h; simp at this }⟩
+
 /-- Definitional unfolding of `cmjGenealogicalGraph`. -/
 theorem cmjGenealogicalGraph_def (V : Set (List ℕ)) :
     cmjGenealogicalGraph V =
       { Adj := fun u w ↦ (∃ j : ℕ, w.1 = j :: u.1) ∨ (∃ j : ℕ, u.1 = j :: w.1)
         symm := (cmjGenealogicalGraph V).symm
         loopless := (cmjGenealogicalGraph V).loopless } := rfl
+
 @[simp, grind =] theorem cmjGenealogicalGraph_adj {V : Set (List ℕ)} (u w : V) :
     (cmjGenealogicalGraph V).Adj u w ↔
       (∃ j : ℕ, w.1 = j :: u.1) ∨ (∃ j : ℕ, u.1 = j :: w.1) := Iff.rfl
+
 private lemma isAcyclic_cmjGenealogicalGraph (V : Set (List ℕ)) :
     (cmjGenealogicalGraph V).IsAcyclic :=
   SimpleGraph.isAcyclic_of_forall_adj_le_eq (fun v : V ↦ v.1.length) fun v u w hvu hvw h₁ h₂ ↦ by
@@ -481,6 +503,7 @@ theorem isTree_cmjGenealogicalGraph {V : Set (List ℕ)} (hroot : [] ∈ V)
       intro hju
       exact (ih (hsuf hju ⟨[j], rfl⟩)).trans (SimpleGraph.Adj.reachable (Or.inl ⟨j, rfl⟩))
   exact fun ⟨u, hu⟩ ⟨w, hw⟩ ↦ (hreach u hu).symm.trans (hreach w hw)
+
 private lemma finite_neighborSet_cmjGenealogicalGraph_iff {V : Set (List ℕ)} (u : V) :
     ((cmjGenealogicalGraph V).neighborSet u).Finite ↔ {j : ℕ | j :: u.1 ∈ V}.Finite := by
   let f : {j : ℕ | j :: u.1 ∈ V} → V := fun j ↦ ⟨j.1 :: u.1, j.2⟩
@@ -497,6 +520,7 @@ private lemma finite_neighborSet_cmjGenealogicalGraph_iff {V : Set (List ℕ)} (
       fun ⟨j, _, h⟩ ↦ ⟨j, (congrArg Subtype.val h).symm⟩⟩ Iff.rfl
   rw [hnei, Set.finite_union, and_iff_left hpar.finite, Set.finite_range_iff hfinj]
   exact ⟨fun h ↦ h, fun h ↦ h.to_subtype⟩
+
 /-- `cmjGenealogicalGraph V` is locally finite iff every `u ∈ V` has finitely many children. -/
 theorem nonempty_locallyFinite_cmjGenealogicalGraph_iff (V : Set (List ℕ)) :
     Nonempty (cmjGenealogicalGraph V).LocallyFinite ↔ ∀ u ∈ V, {j : ℕ | j :: u ∈ V}.Finite := by
@@ -519,6 +543,7 @@ theorem cmjGenealogicalGraph_isRay_exists_cons {V : Set (List ℕ)} {r : ℕ →
       ⟨j, hj⟩ | ⟨_, hj⟩
     · exact ⟨j, hj⟩
     · rw [hj₀] at hj; have := hr.1 (Subtype.ext (List.cons.inj hj).2); omega
+
 /-- Every ray `r` in `cmjGenealogicalGraph V` with `(r 0).1 = []` satisfies `(r k).1.length = k`. -/
 theorem cmjGenealogicalGraph_isRay_length {V : Set (List ℕ)} {r : ℕ → V}
     (hr : (cmjGenealogicalGraph V).IsRay r) (hr0 : (r 0).1 = []) (k : ℕ) :
@@ -526,6 +551,7 @@ theorem cmjGenealogicalGraph_isRay_length {V : Set (List ℕ)} {r : ℕ → V}
   induction k with
   | zero => simp [hr0]
   | succ k ih => obtain ⟨j, hj⟩ := cmjGenealogicalGraph_isRay_exists_cons hr hr0 k; simp [hj, ih]
+
 /-- Along a ray `r` with `(r 0).1 = []`, `(r (k + m)).1` prepends a length-`m` word to `(r k).1`. -/
 theorem cmjGenealogicalGraph_isRay_exists_append {V : Set (List ℕ)} {r : ℕ → V}
     (hr : (cmjGenealogicalGraph V).IsRay r) (hr0 : (r 0).1 = []) (k m : ℕ) :
@@ -535,11 +561,13 @@ theorem cmjGenealogicalGraph_isRay_exists_append {V : Set (List ℕ)} {r : ℕ �
   | succ m ih =>
     obtain ⟨u, hlen, hu⟩ := ih; obtain ⟨j, hj⟩ := cmjGenealogicalGraph_isRay_exists_cons hr hr0 _
     exact ⟨j :: u, by simp [hlen], by rw [Nat.add_succ, hj, hu, List.cons_append]⟩
+
 /-- Along a ray `r` in `cmjGenealogicalGraph V` with `(r 0).1 = []`, `(r k).1 <:+ (r (k + m)).1`. -/
 theorem cmjGenealogicalGraph_isRay_isSuffix_add {V : Set (List ℕ)} {r : ℕ → V}
     (hr : (cmjGenealogicalGraph V).IsRay r) (hr0 : (r 0).1 = []) (k m : ℕ) :
     (r k).1 <:+ (r (k + m)).1 := by
   obtain ⟨u, -, hu⟩ := cmjGenealogicalGraph_isRay_exists_append hr hr0 k m; exact ⟨u, hu.symm⟩
+
 /-- Kőnig's lemma for Ulam–Harris trees: infinite locally finite suffix-closed `V` has a ray. -/
 theorem exists_isRay_cmjGenealogicalGraph {V : Set (List ℕ)} (hroot : [] ∈ V)
     (hsuf : ∀ ⦃u w : List ℕ⦄, w ∈ V → u <:+ w → u ∈ V) (hinf : V.Infinite)
@@ -553,6 +581,7 @@ theorem exists_isRay_cmjGenealogicalGraph {V : Set (List ℕ)} (hroot : [] ∈ V
 
 private def paIicOutDegree {n : ℕ} (p : Π i : Finset.Iic n, Fin (i + 1)) (m : ℕ) : ℕ :=
   (Finset.univ.filter fun k : Finset.Iic n ↦ (p k : ℕ) = m).card
+
 private lemma paIicOutDegree_eq_recursivePrefixOutDegree {n : ℕ}
     (m : ∀ k : Fin (n + 2), Fin (k.1 + 1)) (j : ℕ) :
     paIicOutDegree (fun i : Finset.Iic n ↦ m ⟨i.1, Nat.lt_succ_of_le (Nat.le_succ_of_le
@@ -579,6 +608,7 @@ def preferentialAttachmentKernel (f : ℕ → ℝ) (n : ℕ) :
         Measure.dirac m
     else Measure.dirac 0
   measurable' := Measurable.of_discrete
+
 /-- Definitional unfolding of `preferentialAttachmentKernel`. -/
 theorem preferentialAttachmentKernel_def (f : ℕ → ℝ) (n : ℕ) (p : Π i : Finset.Iic n, Fin (i + 1)) :
     preferentialAttachmentKernel f n p =
@@ -588,6 +618,7 @@ theorem preferentialAttachmentKernel_def (f : ℕ → ℝ) (n : ℕ) (p : Π i :
           ∑ j : Fin (n + 2), f (Finset.univ.filter fun k : Finset.Iic n ↦ (p k : ℕ) = j.1).card) •
           Measure.dirac m
       else Measure.dirac 0 := by rfl
+
 /-- `preferentialAttachmentKernel f n` is unconditionally a Markov kernel. -/
 instance instIsMarkovKernelPreferentialAttachmentKernel (f : ℕ → ℝ) (n : ℕ) :
     IsMarkovKernel (preferentialAttachmentKernel f n) where
@@ -605,6 +636,7 @@ instance instIsMarkovKernelPreferentialAttachmentKernel (f : ℕ → ℝ) (n : �
       rw [hm, ← ENNReal.ofReal_sum_of_nonneg (fun m _ ↦ hnn m), ← Finset.sum_div,
         div_self hS.ne', ENNReal.ofReal_one]
     · simp
+
 /-- Exact singleton transition probability of `preferentialAttachmentKernel f n` when `f > 0`. -/
 theorem preferentialAttachmentKernel_apply_singleton {f : ℕ → ℝ} (hf : ∀ k, 0 < f k) (n : ℕ)
     (p : Π i : Finset.Iic n, Fin (i + 1)) (m : Fin (n + 2)) :
@@ -617,10 +649,12 @@ theorem preferentialAttachmentKernel_apply_singleton {f : ℕ → ℝ} (hf : ∀
 /-- Preferential attachment trajectory law $\mathbb{P}_f$ on `RecursiveParentSeq`. -/
 def preferentialAttachmentLaw (f : ℕ → ℝ) : Measure RecursiveParentSeq :=
   Kernel.trajMeasure (Measure.dirac (0 : Fin 1)) (preferentialAttachmentKernel f)
+
 /-- Definitional unfolding of `preferentialAttachmentLaw`. -/
 theorem preferentialAttachmentLaw_def (f : ℕ → ℝ) :
     preferentialAttachmentLaw f =
       Kernel.trajMeasure (Measure.dirac (0 : Fin 1)) (preferentialAttachmentKernel f) := by rfl
+
 /-- `preferentialAttachmentLaw f` is unconditionally a probability measure. -/
 instance instIsProbabilityMeasurePreferentialAttachmentLaw (f : ℕ → ℝ) :
     IsProbabilityMeasure (preferentialAttachmentLaw f) := by
@@ -633,6 +667,7 @@ theorem measurableSet_recursiveCylinder {N : ℕ} (m : ∀ n : Fin N, Fin (n.1 +
   have heq : {π : RecursiveParentSeq | ∀ n : Fin N, π n.1 = m n} =
       ⋂ n : Fin N, (fun π : RecursiveParentSeq ↦ π n.1) ⁻¹' {m n} := by ext π; simp
   exact heq ▸ MeasurableSet.iInter fun n ↦ (measurable_pi_apply n.1) (MeasurableSet.singleton _)
+
 /-- Measurability into `RecursiveParentSeq` from measurability of all finite-prefix cylinder
 preimages. -/
 theorem measurable_recursiveParentSeq_of_cylinder {α : Type*} [MeasurableSpace α]
@@ -653,6 +688,7 @@ theorem measurable_recursiveParentSeq_of_cylinder {α : Type*} [MeasurableSpace 
         fun ⟨_, hm, hall⟩ ↦ by simpa [hm] using hall (Fin.last n)⟩
     exact heq ▸ MeasurableSet.iUnion fun m ↦ h (n + 1) m.1
   · exact MeasurableSet.empty
+
 private lemma frestrictLe_preimage_singleton_eq_cylinder (M : ℕ)
     (m : ∀ n : Fin (M + 1), Fin (n.1 + 1)) :
     frestrictLe M ⁻¹' ({fun i : Finset.Iic M ↦ m ⟨i.1, Nat.lt_succ_of_le (Finset.mem_Iic.mp i.2)⟩} :
@@ -732,6 +768,7 @@ theorem preferentialAttachmentLaw_cylinder {f : ℕ → ℝ} (hf : ∀ k, 0 < f 
       refine Finset.prod_congr rfl fun n _ ↦ ?_
       have hcast := fun j ↦ recursivePrefixOutDegree_castSucc m (Nat.le_of_lt n.2) j
       simp only [m', Fin.val_castSucc, hcast]
+
 /-- Real-valued cylinder product formula `(preferentialAttachmentLaw f).real` when `f > 0`. -/
 theorem preferentialAttachmentLaw_real_cylinder {f : ℕ → ℝ} (hf : ∀ k, 0 < f k) (N : ℕ)
     (m : ∀ n : Fin N, Fin (n.1 + 1)) :
@@ -771,12 +808,14 @@ theorem ext_recursiveParentSeq_of_cylinder {μ ν : Measure RecursiveParentSeq} 
     fun n ↦ p ⟨n.1, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp n.2)⟩
   have hp : (fun i : Finset.Iic a ↦ mp ⟨i.1, Nat.lt_succ_of_le (Finset.mem_Iic.mp i.2)⟩) = p := rfl
   rw [← hp, frestrictLe_preimage_singleton_eq_cylinder a mp, h (a + 1) mp]
+
 /-- Finite measure agreeing with `preferentialAttachmentLaw f` on cylinders equals it. -/
 theorem eq_preferentialAttachmentLaw_of_cylinder_eq {f : ℕ → ℝ} {μ : Measure RecursiveParentSeq}
     [IsFiniteMeasure μ] (h : ∀ (N : ℕ) (m : ∀ n : Fin N, Fin (n.1 + 1)),
       μ {π : RecursiveParentSeq | ∀ n : Fin N, π n.1 = m n} =
         preferentialAttachmentLaw f {π : RecursiveParentSeq | ∀ n : Fin N, π n.1 = m n}) :
     μ = preferentialAttachmentLaw f := ext_recursiveParentSeq_of_cylinder h
+
 /-- **Uniqueness characterization of `preferentialAttachmentLaw f`** (`f > 0`). -/
 theorem eq_preferentialAttachmentLaw_of_cylinder_prod {f : ℕ → ℝ} (hf : ∀ k, 0 < f k)
     {μ : Measure RecursiveParentSeq} :
@@ -798,6 +837,7 @@ theorem not_nonempty_locallyFinite_recursiveTreeGraph_const_zero :
   rw [nonempty_locallyFinite_recursiveTreeGraph_iff]; intro h
   exact (by simpa using Set.infinite_univ : {k : ℕ | ((0 : Fin (k + 1)) : ℕ) = 0}.Infinite)
     ((recursiveOutDegreeInf_lt_top_iff (fun _ ↦ 0) 0).mp (h 0))
+
 /-- Linear trajectory `fun k ↦ Fin.last k` produces a locally finite one-ended recursive tree. -/
 theorem isOneEnded_recursiveTreeGraph_last :
     Nonempty (recursiveTreeGraph fun k ↦ Fin.last k).LocallyFinite ∧
@@ -825,6 +865,7 @@ theorem isOneEnded_recursiveTreeGraph_last :
   exact ⟨hlf, hray,
     PaperLib.SimpleGraph.IsTree.isOneEnded_of_existsUnique_isRay
       (isTree_recursiveTreeGraph π) hray⟩
+
 /-- Uniform recursive tree (`f = 1`): every length-`N` cylinder has probability `(N!)⁻¹`. -/
 theorem preferentialAttachmentLaw_real_cylinder_const_one (N : ℕ)
     (m : ∀ n : Fin N, Fin (n.1 + 1)) :

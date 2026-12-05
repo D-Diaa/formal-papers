@@ -74,10 +74,13 @@ def count {F : Type u} [Zero F] : LCRCircuit F → ℕ
 
 @[simp, grind =] theorem count_elem {F : Type u} [Zero F] (e : LCRElement F) :
     (LCRCircuit.elem e).count = 1 := by rfl
+
 @[simp, grind =] theorem count_series {F : Type u} [Zero F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.series c₁ c₂).count = c₁.count + c₂.count := by rfl
+
 @[simp, grind =] theorem count_parallel {F : Type u} [Zero F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.parallel c₁ c₂).count = c₁.count + c₂.count := by rfl
+
 @[simp, grind =] theorem count_wheatstone {F : Type u} [Zero F] (r₀ : F) (hr₀ : r₀ ≠ 0)
     (cb cL : LCRCircuit F) :
     (LCRCircuit.wheatstone r₀ hr₀ cb cL).count = 4 + 4 * cb.count + cL.count := by rfl
@@ -91,11 +94,14 @@ noncomputable def impedance {F : Type u} [Field F] : LCRCircuit F → RatFunc F
 
 @[simp, grind =] theorem impedance_elem {F : Type u} [Field F] (e : LCRElement F) :
     (LCRCircuit.elem e).impedance = e.impedance := by rfl
+
 @[simp, grind =] theorem impedance_series {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.series c₁ c₂).impedance = c₁.impedance + c₂.impedance := by rfl
+
 @[simp, grind =] theorem impedance_parallel {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.parallel c₁ c₂).impedance =
       (c₁.impedance * c₂.impedance) / (c₁.impedance + c₂.impedance) := by rfl
+
 @[simp, grind =] theorem impedance_wheatstone {F : Type u} [Field F] (r₀ : F) (hr₀ : r₀ ≠ 0)
     (cb cL : LCRCircuit F) : (LCRCircuit.wheatstone r₀ hr₀ cb cL).impedance =
       (cb.impedance / RatFunc.C r₀) ^ 2 * cL.impedance := by rfl
@@ -109,11 +115,14 @@ def ParallelNonzero {F : Type u} [Field F] : LCRCircuit F → Prop
 
 @[simp, grind =] theorem parallelNonzero_elem {F : Type u} [Field F] (e : LCRElement F) :
     (LCRCircuit.elem e).ParallelNonzero ↔ True := by rfl
+
 @[simp, grind =] theorem parallelNonzero_series {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.series c₁ c₂).ParallelNonzero ↔ c₁.ParallelNonzero ∧ c₂.ParallelNonzero := by rfl
+
 @[simp, grind =] theorem parallelNonzero_parallel {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.parallel c₁ c₂).ParallelNonzero ↔
       c₁.ParallelNonzero ∧ c₂.ParallelNonzero ∧ c₁.impedance + c₂.impedance ≠ 0 := by rfl
+
 @[simp, grind =] theorem parallelNonzero_wheatstone {F : Type u} [Field F] (r₀ : F) (hr₀ : r₀ ≠ 0)
     (cb cL : LCRCircuit F) :
     (LCRCircuit.wheatstone r₀ hr₀ cb cL).ParallelNonzero ↔
@@ -128,12 +137,15 @@ def IsSeriesParallel {F : Type u} [Zero F] : LCRCircuit F → Prop
 
 @[simp, grind =] theorem isSeriesParallel_elem {F : Type u} [Zero F] (e : LCRElement F) :
     (LCRCircuit.elem e).IsSeriesParallel ↔ True := by rfl
+
 @[simp, grind =] theorem isSeriesParallel_series {F : Type u} [Zero F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.series c₁ c₂).IsSeriesParallel ↔ c₁.IsSeriesParallel ∧ c₂.IsSeriesParallel := by
   rfl
+
 @[simp, grind =] theorem isSeriesParallel_parallel {F : Type u} [Zero F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.parallel c₁ c₂).IsSeriesParallel ↔
       c₁.IsSeriesParallel ∧ c₂.IsSeriesParallel := by rfl
+
 @[simp, grind =] theorem isSeriesParallel_wheatstone {F : Type u} [Zero F] (r₀ : F) (hr₀ : r₀ ≠ 0)
     (cb cL : LCRCircuit F) :
     (LCRCircuit.wheatstone r₀ hr₀ cb cL).IsSeriesParallel ↔ False := by rfl
@@ -147,12 +159,15 @@ def IsInvertible {F : Type u} [Field F] : LCRCircuit F → Prop
 
 @[simp, grind =] theorem isInvertible_elem {F : Type u} [Field F] (e : LCRElement F) :
     (LCRCircuit.elem e).IsInvertible ↔ e.IsInvertible := by rfl
+
 @[simp, grind =] theorem isInvertible_series {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.series c₁ c₂).IsInvertible ↔
       c₁.IsInvertible ∧ c₂.IsInvertible ∧ c₁.impedance + c₂.impedance ≠ 0 := by rfl
+
 @[simp, grind =] theorem isInvertible_parallel {F : Type u} [Field F] (c₁ c₂ : LCRCircuit F) :
     (LCRCircuit.parallel c₁ c₂).IsInvertible ↔
       c₁.IsInvertible ∧ c₂.IsInvertible ∧ c₁.impedance + c₂.impedance ≠ 0 := by rfl
+
 @[simp, grind =] theorem isInvertible_wheatstone {F : Type u} [Field F] (r₀ : F) (hr₀ : r₀ ≠ 0)
     (cb cL : LCRCircuit F) :
     (LCRCircuit.wheatstone r₀ hr₀ cb cL).IsInvertible ↔ cb.IsInvertible ∧ cL.IsInvertible := by rfl

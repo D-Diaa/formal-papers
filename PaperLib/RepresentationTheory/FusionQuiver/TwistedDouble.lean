@@ -703,11 +703,15 @@ instance instModuleHom (X Y : TwistedDoubleRep k G ω) : Module k (X ⟶ Y) wher
   add_smul _ _ _ := hom_ext (add_smul _ _ _); zero_smul _ := hom_ext (zero_smul _ _)
 
 @[simp] theorem zero_hom {X Y : TwistedDoubleRep k G ω} : (0 : X ⟶ Y).hom = 0 := rfl
+
 @[simp] theorem add_hom {X Y : TwistedDoubleRep k G ω} (φ ψ : X ⟶ Y) :
     (φ + ψ).hom = φ.hom + ψ.hom := rfl
+
 @[simp] theorem neg_hom {X Y : TwistedDoubleRep k G ω} (φ : X ⟶ Y) : (-φ).hom = -φ.hom := rfl
+
 @[simp] theorem sub_hom {X Y : TwistedDoubleRep k G ω} (φ ψ : X ⟶ Y) :
     (φ - ψ).hom = φ.hom - ψ.hom := rfl
+
 @[simp] theorem smul_hom {X Y : TwistedDoubleRep k G ω} (c : k) (φ : X ⟶ Y) :
     (c • φ).hom = c • φ.hom := rfl
 

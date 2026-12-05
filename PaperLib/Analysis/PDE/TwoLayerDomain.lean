@@ -49,41 +49,55 @@ open scoped ContDiff ENNReal InnerProductSpace
 section Domains
 /-- Lower reference flat strip $\mathcal{S}_- = \{(x, z) \in \mathbb{R}^2 : -1 < z < 0\}$. -/
 @[expose] def lowerStrip : Set (ℝ × ℝ) := {q | -1 < q.2 ∧ q.2 < 0}
+
 /-- Definitional formula for `lowerStrip`. -/
 theorem lowerStrip_def : lowerStrip = {q : ℝ × ℝ | -1 < q.2 ∧ q.2 < 0} := rfl
+
 /-- Membership characterization of `lowerStrip`. -/
 @[simp, grind =] theorem mem_lowerStrip {q : ℝ × ℝ} : q ∈ lowerStrip ↔ -1 < q.2 ∧ q.2 < 0 := Iff.rfl
+
 /-- Product-set identity `lowerStrip = Set.univ ×ˢ Set.Ioo (-1) 0`. -/
 theorem lowerStrip_eq_univ_prod : lowerStrip = Set.univ ×ˢ Set.Ioo (-1 : ℝ) 0 := by ext q; simp
+
 /-- `lowerStrip` is open in $\mathbb{R}^2$. -/
 theorem isOpen_lowerStrip : IsOpen lowerStrip :=
   (isOpen_lt continuous_const continuous_snd).inter (isOpen_lt continuous_snd continuous_const)
+
 /-- `lowerStrip` is Borel measurable in $\mathbb{R}^2$. -/
 theorem measurableSet_lowerStrip : MeasurableSet lowerStrip := isOpen_lowerStrip.measurableSet
 
 /-- Upper reference half-plane strip $\mathcal{S}_+ = \{(x, z) \in \mathbb{R}^2 : z > 0\}$. -/
 @[expose] def upperStrip : Set (ℝ × ℝ) := {q | 0 < q.2}
+
 /-- Definitional formula for `upperStrip`. -/
 theorem upperStrip_def : upperStrip = {q : ℝ × ℝ | 0 < q.2} := rfl
+
 /-- Membership characterization of `upperStrip`. -/
 @[simp, grind =] theorem mem_upperStrip {q : ℝ × ℝ} : q ∈ upperStrip ↔ 0 < q.2 := Iff.rfl
+
 /-- Product-set identity `upperStrip = Set.univ ×ˢ Set.Ioi 0`. -/
 theorem upperStrip_eq_univ_prod : upperStrip = Set.univ ×ˢ Set.Ioi (0 : ℝ) := by ext q; simp
+
 /-- `upperStrip` is open in $\mathbb{R}^2$. -/
 theorem isOpen_upperStrip : IsOpen upperStrip := isOpen_lt continuous_const continuous_snd
+
 /-- `upperStrip` is Borel measurable in $\mathbb{R}^2$. -/
 theorem measurableSet_upperStrip : MeasurableSet upperStrip := isOpen_upperStrip.measurableSet
 
 /-- Lower fluid domain $\Omega_-(\eta) = \{(x, y) \in \mathbb{R}^2 : -1 < y < \eta(x)\}$. -/
 @[expose] def lowerFluidDomain (η : ℝ → ℝ) : Set (ℝ × ℝ) := WaterWave.fluidDomain 1 η
+
 /-- Definitional formula for `lowerFluidDomain`. -/
 theorem lowerFluidDomain_def (η : ℝ → ℝ) : lowerFluidDomain η = WaterWave.fluidDomain 1 η := rfl
+
 /-- Membership characterization of `lowerFluidDomain`. -/
 @[simp, grind =] theorem mem_lowerFluidDomain {η : ℝ → ℝ} {q : ℝ × ℝ} :
     q ∈ lowerFluidDomain η ↔ -1 < q.2 ∧ q.2 < η q.1 := Iff.rfl
+
 /-- Openness of `lowerFluidDomain η` for continuous $\eta$. -/
 theorem isOpen_lowerFluidDomain {η : ℝ → ℝ} (hη : Continuous η) : IsOpen (lowerFluidDomain η) :=
   WaterWave.isOpen_fluidDomain hη
+
 /-- Measurability of `lowerFluidDomain η` for measurable $\eta$. -/
 theorem measurableSet_lowerFluidDomain {η : ℝ → ℝ} (hη : Measurable η) :
     MeasurableSet (lowerFluidDomain η) :=
@@ -92,14 +106,18 @@ theorem measurableSet_lowerFluidDomain {η : ℝ → ℝ} (hη : Measurable η) 
 
 /-- Upper fluid domain $\Omega_+(\eta) = \{(x, y) \in \mathbb{R}^2 : \eta(x) < y\}$. -/
 @[expose] def upperFluidDomain (η : ℝ → ℝ) : Set (ℝ × ℝ) := {q | η q.1 < q.2}
+
 /-- Definitional formula for `upperFluidDomain`. -/
 theorem upperFluidDomain_def (η : ℝ → ℝ) : upperFluidDomain η = {q : ℝ × ℝ | η q.1 < q.2} := rfl
+
 /-- Membership characterization of `upperFluidDomain`. -/
 @[simp, grind =] theorem mem_upperFluidDomain {η : ℝ → ℝ} {q : ℝ × ℝ} :
     q ∈ upperFluidDomain η ↔ η q.1 < q.2 := Iff.rfl
+
 /-- Openness of `upperFluidDomain η` for continuous $\eta$. -/
 theorem isOpen_upperFluidDomain {η : ℝ → ℝ} (hη : Continuous η) : IsOpen (upperFluidDomain η) :=
   isOpen_lt (hη.comp continuous_fst) continuous_snd
+
 /-- Measurability of `upperFluidDomain η` for measurable $\eta$. -/
 theorem measurableSet_upperFluidDomain {η : ℝ → ℝ} (hη : Measurable η) :
     MeasurableSet (upperFluidDomain η) :=
@@ -109,9 +127,11 @@ end Domains
 section Straightening
 /-- Lower straightening map $\Sigma_-(x, z) = (x, z(1 + \eta(x)) + \eta(x))$. -/
 @[expose] def lowerStraighten (η : ℝ → ℝ) (q : ℝ × ℝ) : ℝ × ℝ := (q.1, q.2 * (1 + η q.1) + η q.1)
+
 /-- Definitional formula for `lowerStraighten`. -/
 theorem lowerStraighten_def (η : ℝ → ℝ) :
     lowerStraighten η = fun q ↦ (q.1, q.2 * (1 + η q.1) + η q.1) := rfl
+
 /-- Pointwise evaluation of `lowerStraighten`. -/
 @[simp, grind =] theorem lowerStraighten_apply (η : ℝ → ℝ) (q : ℝ × ℝ) :
     lowerStraighten η q = (q.1, q.2 * (1 + η q.1) + η q.1) := rfl
@@ -119,26 +139,32 @@ theorem lowerStraighten_def (η : ℝ → ℝ) :
 /-- Inverse lower straightening map $\Sigma_-^{-1}(x, y) = (x, (y - \eta(x)) / (1 + \eta(x)))$. -/
 @[expose] def lowerStraightenInv (η : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1, (p.2 - η p.1) / (1 + η p.1))
+
 /-- Definitional formula for `lowerStraightenInv`. -/
 theorem lowerStraightenInv_def (η : ℝ → ℝ) :
     lowerStraightenInv η = fun p ↦ (p.1, (p.2 - η p.1) / (1 + η p.1)) := rfl
+
 /-- Pointwise evaluation of `lowerStraightenInv`. -/
 @[simp, grind =] theorem lowerStraightenInv_apply (η : ℝ → ℝ) (p : ℝ × ℝ) :
     lowerStraightenInv η p = (p.1, (p.2 - η p.1) / (1 + η p.1)) := rfl
 
 /-- Upper straightening map $\Sigma_+(x, z) = (x, z + \eta(x))$. -/
 @[expose] def upperStraighten (η : ℝ → ℝ) (q : ℝ × ℝ) : ℝ × ℝ := (q.1, q.2 + η q.1)
+
 /-- Definitional formula for `upperStraighten`. -/
 theorem upperStraighten_def (η : ℝ → ℝ) : upperStraighten η = fun q ↦ (q.1, q.2 + η q.1) := rfl
+
 /-- Pointwise evaluation of `upperStraighten`. -/
 @[simp, grind =] theorem upperStraighten_apply (η : ℝ → ℝ) (q : ℝ × ℝ) :
     upperStraighten η q = (q.1, q.2 + η q.1) := rfl
 
 /-- Inverse upper straightening map $\Sigma_+^{-1}(x, y) = (x, y - \eta(x))$. -/
 @[expose] def upperStraightenInv (η : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ := (p.1, p.2 - η p.1)
+
 /-- Definitional formula for `upperStraightenInv`. -/
 theorem upperStraightenInv_def (η : ℝ → ℝ) :
     upperStraightenInv η = fun p ↦ (p.1, p.2 - η p.1) := rfl
+
 /-- Pointwise evaluation of `upperStraightenInv`. -/
 @[simp, grind =] theorem upperStraightenInv_apply (η : ℝ → ℝ) (p : ℝ × ℝ) :
     upperStraightenInv η p = (p.1, p.2 - η p.1) := rfl
@@ -151,28 +177,35 @@ theorem mapsTo_lowerStraighten {η : ℝ → ℝ} (hη : ∀ x, -1 < η x) :
   have h1 : 0 < (z + 1) * (1 + η x) := mul_pos (by linarith) hp
   have h2 : z * (1 + η x) < 0 := mul_neg_of_neg_of_pos hz₂ hp
   exact ⟨by dsimp; linarith, by dsimp; linarith⟩
+
 /-- `lowerStraightenInv η` maps `lowerFluidDomain η` into `lowerStrip`. -/
 theorem mapsTo_lowerStraightenInv (η : ℝ → ℝ) :
     MapsTo (lowerStraightenInv η) (lowerFluidDomain η) lowerStrip := by
   rintro ⟨x, y⟩ ⟨hy₁, hy₂⟩; have hp : 0 < 1 + η x := by linarith
   exact ⟨by dsimp; rw [lt_div_iff₀ hp]; linarith, by dsimp; rw [div_lt_iff₀ hp]; linarith⟩
+
 /-- Global left-inverse property for `lowerStraightenInv η` when $1 + \eta \neq 0$. -/
 theorem lowerStraightenInv_lowerStraighten {η : ℝ → ℝ} (hη : ∀ x, 1 + η x ≠ 0) (q : ℝ × ℝ) :
     lowerStraightenInv η (lowerStraighten η q) = q := by ext <;> simp [hη q.1]
+
 /-- Global right-inverse property for `lowerStraightenInv η` when $1 + \eta \neq 0$. -/
 theorem lowerStraighten_lowerStraightenInv {η : ℝ → ℝ} (hη : ∀ x, 1 + η x ≠ 0) (p : ℝ × ℝ) :
     lowerStraighten η (lowerStraightenInv η p) = p := by
   ext <;> simp [div_mul_cancel₀ _ (hη p.1)]
+
 /-- `upperStraighten η` maps `upperStrip` into `upperFluidDomain η`. -/
 theorem mapsTo_upperStraighten (η : ℝ → ℝ) :
     MapsTo (upperStraighten η) upperStrip (upperFluidDomain η) := fun ⟨_, _⟩ hz ↦ by simpa using hz
+
 /-- `upperStraightenInv η` maps `upperFluidDomain η` into `upperStrip`. -/
 theorem mapsTo_upperStraightenInv (η : ℝ → ℝ) :
     MapsTo (upperStraightenInv η) (upperFluidDomain η) upperStrip :=
   fun ⟨_, _⟩ hy ↦ by simpa [sub_pos] using hy
+
 /-- Global left-inverse property for `upperStraightenInv η`. -/
 theorem upperStraightenInv_upperStraighten (η : ℝ → ℝ) (q : ℝ × ℝ) :
     upperStraightenInv η (upperStraighten η q) = q := by ext <;> simp
+
 /-- Global right-inverse property for `upperStraightenInv η`. -/
 theorem upperStraighten_upperStraightenInv (η : ℝ → ℝ) (p : ℝ × ℝ) :
     upperStraighten η (upperStraightenInv η p) = p := by ext <;> simp
@@ -181,11 +214,13 @@ theorem upperStraighten_upperStraightenInv (η : ℝ → ℝ) (p : ℝ × ℝ) :
 @[expose] def prodLinearOfMatrix (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   (M 0 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + M 0 1 • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
     (M 1 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + M 1 1 • ContinuousLinearMap.snd ℝ ℝ ℝ)
+
 /-- Definitional formula for `prodLinearOfMatrix`. -/
 theorem prodLinearOfMatrix_def (M : Matrix (Fin 2) (Fin 2) ℝ) :
     prodLinearOfMatrix M =
       (M 0 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + M 0 1 • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
         (M 1 0 • ContinuousLinearMap.fst ℝ ℝ ℝ + M 1 1 • ContinuousLinearMap.snd ℝ ℝ ℝ) := rfl
+
 /-- Pointwise action of `prodLinearOfMatrix M`. -/
 @[simp, grind =] theorem prodLinearOfMatrix_apply (M : Matrix (Fin 2) (Fin 2) ℝ) (v : ℝ × ℝ) :
     prodLinearOfMatrix M v = (M 0 0 * v.1 + M 0 1 * v.2, M 1 0 * v.1 + M 1 1 * v.2) := by
@@ -196,11 +231,13 @@ theorem prodLinearOfMatrix_def (M : Matrix (Fin 2) (Fin 2) ℝ) :
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then 1 else 0)
     else (if j = 0 then (q.2 + 1) * η' q.1 else 1 + η q.1)
+
 /-- Definitional formula for `lowerJacobianMatrix`. -/
 theorem lowerJacobianMatrix_def (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
     lowerJacobianMatrix η η' q = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then 1 else 0)
       else (if j = 0 then (q.2 + 1) * η' q.1 else 1 + η q.1) := rfl
+
 /-- Entry evaluation of `lowerJacobianMatrix`. -/
 @[simp, grind =] theorem lowerJacobianMatrix_apply (η η' : ℝ → ℝ) (q : ℝ × ℝ) (i j : Fin 2) :
     lowerJacobianMatrix η η' q i j = if i = 0 then (if j = 0 then 1 else 0)
@@ -209,10 +246,12 @@ theorem lowerJacobianMatrix_def (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
 /-- Jacobian matrix $D\Sigma_+(q)$ of `upperStraighten`. -/
 @[expose] def upperJacobianMatrix (η' : ℝ → ℝ) (q : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else 0) else (if j = 0 then η' q.1 else 1)
+
 /-- Definitional formula for `upperJacobianMatrix`. -/
 theorem upperJacobianMatrix_def (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     upperJacobianMatrix η' q = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then 1 else 0) else (if j = 0 then η' q.1 else 1) := rfl
+
 /-- Entry evaluation of `upperJacobianMatrix`. -/
 @[simp, grind =] theorem upperJacobianMatrix_apply (η' : ℝ → ℝ) (q : ℝ × ℝ) (i j : Fin 2) :
     upperJacobianMatrix η' q i j =
@@ -225,24 +264,29 @@ theorem hasFDerivAt_lowerStraighten {η η' : ℝ → ℝ} {q : ℝ × ℝ} (hη
   have h2 := (hasFDerivAt_snd.mul ((hasFDerivAt_const (1 : ℝ) q).add hη_p)).add hη_p
   refine (hasFDerivAt_fst.prodMk h2).congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
   ext <;> [simp; (simp [smul_eq_mul]; ring)]
+
 /-- Fréchet derivative of `upperStraighten η` at `q`. -/
 theorem hasFDerivAt_upperStraighten {η η' : ℝ → ℝ} {q : ℝ × ℝ} (hη : HasDerivAt η (η' q.1) q.1) :
     HasFDerivAt (upperStraighten η) (prodLinearOfMatrix (upperJacobianMatrix η' q)) q := by
   have h2 := hasFDerivAt_snd.add (hη.hasFDerivAt.comp q hasFDerivAt_fst)
   refine (hasFDerivAt_fst.prodMk h2).congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
   ext <;> simp [add_comm, mul_comm]
+
 /-- $C^n$ regularity of `lowerStraighten η` when $\eta$ is $C^n$. -/
 theorem contDiff_lowerStraighten {n : WithTop ℕ∞} {η : ℝ → ℝ} (hη : ContDiff ℝ n η) :
     ContDiff ℝ n (lowerStraighten η) :=
   let hc : ContDiff ℝ n (fun q : ℝ × ℝ ↦ η q.1) := hη.comp contDiff_fst
   contDiff_fst.prodMk ((contDiff_snd.mul (contDiff_const.add hc)).add hc)
+
 /-- $C^n$ regularity of `upperStraighten η` when $\eta$ is $C^n$. -/
 theorem contDiff_upperStraighten {n : WithTop ℕ∞} {η : ℝ → ℝ} (hη : ContDiff ℝ n η) :
     ContDiff ℝ n (upperStraighten η) :=
   contDiff_fst.prodMk (contDiff_snd.add (hη.comp contDiff_fst))
+
 /-- Determinant of `lowerJacobianMatrix η η' q` is $1 + \eta(q_1)$. -/
 @[simp] theorem det_lowerJacobianMatrix (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (lowerJacobianMatrix η η' q).det = 1 + η q.1 := by rw [Matrix.det_fin_two]; simp
+
 /-- Determinant of `upperJacobianMatrix η' q` is $1$. -/
 @[simp] theorem det_upperJacobianMatrix (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (upperJacobianMatrix η' q).det = 1 := by rw [Matrix.det_fin_two]; simp
@@ -255,12 +299,14 @@ section MetricMatrices
     if i = 0 then (if j = 0 then 1 + η q.1 else -(Real.sqrt μ * (q.2 + 1) * η' q.1))
     else (if j = 0 then -(Real.sqrt μ * (q.2 + 1) * η' q.1)
       else (1 + μ * (q.2 + 1) ^ 2 * (η' q.1) ^ 2) / (1 + η q.1))
+
 /-- Definitional formula for `lowerMetricMatrix`. -/
 theorem lowerMetricMatrix_def (μ : ℝ) (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
     lowerMetricMatrix μ η η' q = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then 1 + η q.1 else -(Real.sqrt μ * (q.2 + 1) * η' q.1))
       else (if j = 0 then -(Real.sqrt μ * (q.2 + 1) * η' q.1)
         else (1 + μ * (q.2 + 1) ^ 2 * (η' q.1) ^ 2) / (1 + η q.1)) := rfl
+
 /-- Entry evaluation of `lowerMetricMatrix`. -/
 @[simp, grind =] theorem lowerMetricMatrix_apply (μ : ℝ) (η η' : ℝ → ℝ) (q : ℝ × ℝ) (i j : Fin 2) :
     lowerMetricMatrix μ η η' q i j =
@@ -272,11 +318,13 @@ theorem lowerMetricMatrix_def (μ : ℝ) (η η' : ℝ → ℝ) (q : ℝ × ℝ)
 @[expose] def upperMetricMatrix (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then 1 else -(Real.sqrt μ * η' q.1))
     else (if j = 0 then -(Real.sqrt μ * η' q.1) else 1 + μ * (η' q.1) ^ 2)
+
 /-- Definitional formula for `upperMetricMatrix`. -/
 theorem upperMetricMatrix_def (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     upperMetricMatrix μ η' q = Matrix.of fun i j ↦
       if i = 0 then (if j = 0 then 1 else -(Real.sqrt μ * η' q.1))
       else (if j = 0 then -(Real.sqrt μ * η' q.1) else 1 + μ * (η' q.1) ^ 2) := rfl
+
 /-- Entry evaluation of `upperMetricMatrix`. -/
 @[simp, grind =] theorem upperMetricMatrix_apply (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) (i j : Fin 2) :
     upperMetricMatrix μ η' q i j = if i = 0 then (if j = 0 then 1 else -(Real.sqrt μ * η' q.1))
@@ -285,31 +333,38 @@ theorem upperMetricMatrix_def (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) :
 /-- Symmetry of `lowerMetricMatrix`. -/
 theorem isSymm_lowerMetricMatrix (μ : ℝ) (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (lowerMetricMatrix μ η η' q).IsSymm := by ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Symmetry of `upperMetricMatrix`. -/
 theorem isSymm_upperMetricMatrix (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (upperMetricMatrix μ η' q).IsSymm := by ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- Determinant of `lowerMetricMatrix` is $1$ when $\mu \ge 0$ and $1 + \eta(q_1) \neq 0$. -/
 theorem det_lowerMetricMatrix {μ : ℝ} (hμ : 0 ≤ μ) {η η' : ℝ → ℝ} {q : ℝ × ℝ}
     (hη : 1 + η q.1 ≠ 0) : (lowerMetricMatrix μ η η' q).det = 1 := by
   rw [Matrix.det_fin_two]; simp [mul_div_cancel₀ _ hη]
   linear_combination -((q.2 + 1) ^ 2 * η' q.1 ^ 2) * Real.mul_self_sqrt hμ
+
 /-- Determinant of `upperMetricMatrix` is $1$ when $\mu \ge 0$. -/
 theorem det_upperMetricMatrix {μ : ℝ} (hμ : 0 ≤ μ) (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (upperMetricMatrix μ η' q).det = 1 := by
   rw [Matrix.det_fin_two]; simp
   linear_combination -(η' q.1 ^ 2) * Real.mul_self_sqrt hμ
+
 /-- Trace of `lowerMetricMatrix`. -/
 theorem trace_lowerMetricMatrix (μ : ℝ) (η η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (lowerMetricMatrix μ η η' q).trace =
       (1 + η q.1) + (1 + μ * (q.2 + 1) ^ 2 * (η' q.1) ^ 2) / (1 + η q.1) := by
   rw [Matrix.trace_fin_two]; simp
+
 /-- Trace of `upperMetricMatrix`. -/
 theorem trace_upperMetricMatrix (μ : ℝ) (η' : ℝ → ℝ) (q : ℝ × ℝ) :
     (upperMetricMatrix μ η' q).trace = 2 + μ * (η' q.1) ^ 2 := by
   rw [Matrix.trace_fin_two]; simp; ring
+
 /-- At $\eta = 0$, $\eta' = 0$, `lowerMetricMatrix` equals $1$. -/
 @[simp] theorem lowerMetricMatrix_zero (μ : ℝ) (q : ℝ × ℝ) : lowerMetricMatrix μ 0 0 q = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
+
 /-- At $\eta' = 0$, `upperMetricMatrix` equals $1$. -/
 @[simp] theorem upperMetricMatrix_zero (μ : ℝ) (q : ℝ × ℝ) : upperMetricMatrix μ 0 q = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -480,14 +535,17 @@ section StripEllipticForm
 /-- Pointwise $2 \times 2$ bilinear form $\sum_{i, j} A_{ij} u_j v_i$ on `WithLp 2 (ℝ × ℝ)`. -/
 @[expose] def twoByTwoQuadBilin (A : Matrix (Fin 2) (Fin 2) ℝ) (u v : WithLp 2 (ℝ × ℝ)) : ℝ :=
   A 0 0 * u.fst * v.fst + A 0 1 * u.snd * v.fst + A 1 0 * u.fst * v.snd + A 1 1 * u.snd * v.snd
+
 /-- Definitional formula for `twoByTwoQuadBilin`. -/
 theorem twoByTwoQuadBilin_def (A : Matrix (Fin 2) (Fin 2) ℝ) (u v : WithLp 2 (ℝ × ℝ)) :
     twoByTwoQuadBilin A u v = A 0 0 * u.fst * v.fst + A 0 1 * u.snd * v.fst +
       A 1 0 * u.fst * v.snd + A 1 1 * u.snd * v.snd := rfl
+
 /-- Pointwise evaluation of `twoByTwoQuadBilin`. -/
 @[simp, grind =] theorem twoByTwoQuadBilin_apply (A : Matrix (Fin 2) (Fin 2) ℝ)
     (u v : WithLp 2 (ℝ × ℝ)) : twoByTwoQuadBilin A u v = A 0 0 * u.fst * v.fst +
       A 0 1 * u.snd * v.fst + A 1 0 * u.fst * v.snd + A 1 1 * u.snd * v.snd := rfl
+
 /-- Diagonal evaluation of `twoByTwoQuadBilin` for a symmetric matrix. -/
 theorem twoByTwoQuadBilin_self_of_isSymm {A : Matrix (Fin 2) (Fin 2) ℝ} (hA : A.IsSymm)
     (v : WithLp 2 (ℝ × ℝ)) : twoByTwoQuadBilin A v v =

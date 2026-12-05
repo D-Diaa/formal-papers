@@ -55,14 +55,17 @@ private lemma metricEntropy_rpow_eq_ofReal_sqrt_of_ne_top {S : Set Z} {ε : ℝ}
       ENNReal.ofReal (√(Real.log ((Metric.coveringNumber (Real.toNNReal ε) S).toNat : ℝ))) := by
   rw [metricEntropy_eq_ofReal_log h,
     ENNReal.ofReal_rpow_of_nonneg (Real.log_natCast_nonneg _) (by norm_num), Real.sqrt_eq_rpow]
+
 private lemma sqrt_add_le_sqrt_add_sqrt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     √(a + b) ≤ √a + √b := by
   rw [Real.sqrt_le_left (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))]
   nlinarith [Real.sq_sqrt ha, Real.sq_sqrt hb, Real.sqrt_nonneg a, Real.sqrt_nonneg b]
+
 private lemma sqrt_add_three_le_sum {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) :
     √(a + b + c) ≤ √a + √b + √c :=
   (sqrt_add_le_sqrt_add_sqrt (add_nonneg ha hb) hc).trans
     (add_le_add_left (sqrt_add_le_sqrt_add_sqrt ha hb) _)
+
 private lemma sqrt_four_eq : √(4 : ℝ) = 2 := by
   rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
 

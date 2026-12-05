@@ -42,6 +42,7 @@ namespace ProbabilityTheory
 
 section EquilateralTriangleGeometry
 private lemma sqrt3_pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+
 private lemma sqrt3_sq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
 
 /-- Top vertex $\tau = \frac{1}{2} + \frac{\sqrt{3}}{2}\mathrm{i}$ of the unit equilateral

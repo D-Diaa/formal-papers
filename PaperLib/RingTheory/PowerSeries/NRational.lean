@@ -359,11 +359,15 @@ def constantZero : NRationalExpr → Bool
   | .star _ => false
 
 @[simp] theorem constantZero_zero : constantZero .zero = true := by rfl
+
 @[simp] theorem constantZero_var : constantZero .var = true := by rfl
+
 @[simp] theorem constantZero_add (e₁ e₂ : NRationalExpr) :
     constantZero (.add e₁ e₂) = (e₁.constantZero && e₂.constantZero) := by rfl
+
 @[simp] theorem constantZero_mul (e₁ e₂ : NRationalExpr) :
     constantZero (.mul e₁ e₂) = (e₁.constantZero || e₂.constantZero) := by rfl
+
 @[simp] theorem constantZero_star (e : NRationalExpr) : constantZero (.star e) = false := by rfl
 
 /-- Well-formedness predicate for `NRationalExpr`, requiring every `star e` subexpression to have
@@ -376,11 +380,15 @@ def WellFormed : NRationalExpr → Prop
   | .star e => e.WellFormed ∧ e.constantZero = true
 
 @[simp] theorem wellFormed_zero : WellFormed .zero := by trivial
+
 @[simp] theorem wellFormed_var : WellFormed .var := by trivial
+
 @[simp] theorem wellFormed_add (e₁ e₂ : NRationalExpr) :
     WellFormed (.add e₁ e₂) ↔ e₁.WellFormed ∧ e₂.WellFormed := by rfl
+
 @[simp] theorem wellFormed_mul (e₁ e₂ : NRationalExpr) :
     WellFormed (.mul e₁ e₂) ↔ e₁.WellFormed ∧ e₂.WellFormed := by rfl
+
 @[simp] theorem wellFormed_star (e : NRationalExpr) :
     WellFormed (.star e) ↔ e.WellFormed ∧ e.constantZero = true := by rfl
 
@@ -409,11 +417,15 @@ noncomputable def eval : NRationalExpr → PowerSeries ℤ
   | .star e => Ring.inverse (1 - e.eval)
 
 @[simp] theorem eval_zero : eval .zero = 0 := by rfl
+
 @[simp] theorem eval_var : eval .var = PowerSeries.X := by rfl
+
 @[simp] theorem eval_add (e₁ e₂ : NRationalExpr) :
     eval (.add e₁ e₂) = e₁.eval + e₂.eval := by rfl
+
 @[simp] theorem eval_mul (e₁ e₂ : NRationalExpr) :
     eval (.mul e₁ e₂) = e₁.eval * e₂.eval := by rfl
+
 @[simp] theorem eval_star (e : NRationalExpr) :
     eval (.star e) = Ring.inverse (1 - e.eval) := by rfl
 
@@ -436,14 +448,18 @@ noncomputable def toPolyPair : NRationalExpr → Polynomial ℤ × Polynomial �
     (pq.2, pq.2 - pq.1)
 
 @[simp] theorem toPolyPair_zero : toPolyPair .zero = (0, 1) := by rfl
+
 @[simp] theorem toPolyPair_var : toPolyPair .var = (Polynomial.X, 1) := by rfl
+
 @[simp] theorem toPolyPair_add (e₁ e₂ : NRationalExpr) :
     toPolyPair (.add e₁ e₂) =
       (e₁.toPolyPair.1 * e₂.toPolyPair.2 + e₂.toPolyPair.1 * e₁.toPolyPair.2,
         e₁.toPolyPair.2 * e₂.toPolyPair.2) := by rfl
+
 @[simp] theorem toPolyPair_mul (e₁ e₂ : NRationalExpr) :
     toPolyPair (.mul e₁ e₂) =
       (e₁.toPolyPair.1 * e₂.toPolyPair.1, e₁.toPolyPair.2 * e₂.toPolyPair.2) := by rfl
+
 @[simp] theorem toPolyPair_star (e : NRationalExpr) :
     toPolyPair (.star e) = (e.toPolyPair.2, e.toPolyPair.2 - e.toPolyPair.1) := by rfl
 
@@ -605,6 +621,7 @@ def varPow : ℕ → NRationalExpr
   | k + 1 => .mul .var (varPow k)
 
 @[simp] theorem varPow_zero : varPow 0 = one := by rfl
+
 @[simp] theorem varPow_succ (k : ℕ) : varPow (k + 1) = .mul .var (varPow k) := by rfl
 
 @[simp] theorem wellFormed_varPow : ∀ k : ℕ, (varPow k).WellFormed
@@ -645,6 +662,7 @@ def ofNat : ℕ → NRationalExpr
   | n + 1 => .add (ofNat n) one
 
 @[simp] theorem ofNat_zero : ofNat 0 = .zero := by rfl
+
 @[simp] theorem ofNat_succ (n : ℕ) : ofNat (n + 1) = .add (ofNat n) one := by rfl
 
 @[simp] theorem wellFormed_ofNat : ∀ n : ℕ, (ofNat n).WellFormed
@@ -662,6 +680,7 @@ def listSum : List NRationalExpr → NRationalExpr
   | e :: es => .add e (listSum es)
 
 @[simp] theorem listSum_nil : listSum [] = .zero := by rfl
+
 @[simp] theorem listSum_cons (e : NRationalExpr) (es : List NRationalExpr) :
     listSum (e :: es) = .add e (listSum es) := by rfl
 
@@ -685,6 +704,7 @@ def listProd : List NRationalExpr → NRationalExpr
   | e :: es => .mul e (listProd es)
 
 @[simp] theorem listProd_nil : listProd [] = one := by rfl
+
 @[simp] theorem listProd_cons (e : NRationalExpr) (es : List NRationalExpr) :
     listProd (e :: es) = .mul e (listProd es) := by rfl
 

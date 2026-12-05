@@ -94,19 +94,28 @@ def sub (w₁ w₂ : PhiWeight) : PhiWeight := add w₁ (neg w₂)
 def smul (c : ℝ) (w : PhiWeight) : PhiWeight := ⟨w.terms.map fun t ↦ (c * t.1, t.2.1, t.2.2)⟩
 
 instance : Zero PhiWeight := ⟨zero⟩
+
 instance : Add PhiWeight := ⟨add⟩
+
 instance : Neg PhiWeight := ⟨neg⟩
+
 instance : Sub PhiWeight := ⟨sub⟩
+
 instance : SMul ℝ PhiWeight := ⟨smul⟩
 
 @[simp, grind =] theorem zero_terms : (0 : PhiWeight).terms = [] := rfl
+
 @[simp, grind =] theorem phi_terms (c : ℝ) (k : ℕ) (s : ℝ) : (phi c k s).terms = [(c, k, s)] := rfl
+
 @[simp, grind =] theorem add_terms (w₁ w₂ : PhiWeight) :
     (w₁ + w₂).terms = w₁.terms ++ w₂.terms := rfl
+
 @[simp, grind =] theorem neg_terms (w : PhiWeight) :
     (-w).terms = w.terms.map fun t ↦ (-t.1, t.2.1, t.2.2) := rfl
+
 @[simp, grind =] theorem sub_terms (w₁ w₂ : PhiWeight) :
     (w₁ - w₂).terms = w₁.terms ++ w₂.terms.map fun t ↦ (-t.1, t.2.1, t.2.2) := rfl
+
 @[simp, grind =] theorem smul_terms (c : ℝ) (w : PhiWeight) :
     (c • w).terms = w.terms.map fun t ↦ (c * t.1, t.2.1, t.2.2) := rfl
 
@@ -119,8 +128,10 @@ theorem scalarZero_def (w : PhiWeight) :
     w.scalarZero = (w.terms.map fun t ↦ t.1 * (t.2.1.factorial : ℝ)⁻¹).sum := rfl
 
 @[simp, grind =] theorem scalarZero_zero : (0 : PhiWeight).scalarZero = 0 := rfl
+
 @[simp, grind =] theorem scalarZero_phi (c : ℝ) (k : ℕ) (s : ℝ) :
     (phi c k s).scalarZero = c * (k.factorial : ℝ)⁻¹ := by simp [scalarZero_def]
+
 @[simp, grind =] theorem scalarZero_add (w₁ w₂ : PhiWeight) :
     (w₁ + w₂).scalarZero = w₁.scalarZero + w₂.scalarZero := by simp [scalarZero_def]
 
@@ -224,8 +235,10 @@ section EvalAlgebra
 variable {𝔸 : Type*} [Ring 𝔸] [Algebra ℝ 𝔸] [TopologicalSpace 𝔸]
 
 @[simp, grind =] theorem eval_zero (Z : 𝔸) : (0 : PhiWeight).eval Z = 0 := rfl
+
 @[simp, grind =] theorem eval_phi (c : ℝ) (k : ℕ) (s : ℝ) (Z : 𝔸) :
     (phi c k s).eval Z = c • phiSeries k (s • Z) := by simp [eval_def]
+
 @[simp, grind =] theorem eval_add (w₁ w₂ : PhiWeight) (Z : 𝔸) :
     (w₁ + w₂).eval Z = w₁.eval Z + w₂.eval Z := by simp [eval_def]
 
@@ -653,38 +666,57 @@ noncomputable def exprb53Tableau : ExpRosenbrockTableau 3 where
     PhiWeight.phi (-(250 / 81)) 3 + PhiWeight.phi (500 / 27) 4]
 
 @[simp, grind =] theorem rosenbrockEulerTableau_c_zero : rosenbrockEulerTableau.c 0 = 0 := rfl
+
 @[simp, grind =] theorem rosenbrockEulerTableau_a (i j : Fin 1) :
     rosenbrockEulerTableau.a i j = 0 := rfl
+
 @[simp, grind =] theorem rosenbrockEulerTableau_b_zero : rosenbrockEulerTableau.b 0 = 0 := rfl
 
 @[simp, grind =] theorem exprb42Tableau_c_zero : exprb42Tableau.c 0 = 0 := rfl
+
 @[simp, grind =] theorem exprb42Tableau_c_one : exprb42Tableau.c 1 = 3 / 4 := rfl
+
 @[simp, grind =] theorem exprb42Tableau_a (i j : Fin 2) : exprb42Tableau.a i j = 0 := rfl
+
 @[simp, grind =] theorem exprb42Tableau_b_zero : exprb42Tableau.b 0 = 0 := rfl
+
 @[simp, grind =] theorem exprb42Tableau_b_one :
     exprb42Tableau.b 1 = PhiWeight.phi (32 / 9) 3 := rfl
 
 @[simp, grind =] theorem pexprb43Tableau_c_zero : pexprb43Tableau.c 0 = 0 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_c_one : pexprb43Tableau.c 1 = 1 / 2 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_c_two : pexprb43Tableau.c 2 = 1 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_a (i j : Fin 3) : pexprb43Tableau.a i j = 0 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_b_zero : pexprb43Tableau.b 0 = 0 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_b_one :
     pexprb43Tableau.b 1 = PhiWeight.phi 16 3 + PhiWeight.phi (-48) 4 := rfl
+
 @[simp, grind =] theorem pexprb43Tableau_b_two :
     pexprb43Tableau.b 2 = PhiWeight.phi (-2) 3 + PhiWeight.phi 12 4 := rfl
 
 @[simp, grind =] theorem exprb53Tableau_c_zero : exprb53Tableau.c 0 = 0 := rfl
+
 @[simp, grind =] theorem exprb53Tableau_c_one : exprb53Tableau.c 1 = 1 / 2 := rfl
+
 @[simp, grind =] theorem exprb53Tableau_c_two : exprb53Tableau.c 2 = 9 / 10 := rfl
+
 @[simp, grind =] theorem exprb53Tableau_a_two_one :
     exprb53Tableau.a 2 1 =
       PhiWeight.phi (27 / 25) 3 (1 / 2) + PhiWeight.phi (729 / 125) 3 (9 / 10) := rfl
+
 @[simp, grind =] theorem exprb53Tableau_a_of_ne {i j : Fin 3} (h : ¬ (i = 2 ∧ j = 1)) :
     exprb53Tableau.a i j = 0 := by simp [exprb53Tableau, h]
+
 @[simp, grind =] theorem exprb53Tableau_b_zero : exprb53Tableau.b 0 = 0 := rfl
+
 @[simp, grind =] theorem exprb53Tableau_b_one :
     exprb53Tableau.b 1 = PhiWeight.phi 18 3 + PhiWeight.phi (-60) 4 := rfl
+
 @[simp, grind =] theorem exprb53Tableau_b_two :
     exprb53Tableau.b 2 = PhiWeight.phi (-(250 / 81)) 3 + PhiWeight.phi (500 / 27) 4 := rfl
 
@@ -893,8 +925,10 @@ noncomputable def epi3Trajectory (F : E → E) (h : ℝ) (u₀ u₁ : E) : ℕ �
 
 @[simp, grind =] theorem epi3Trajectory_zero (F : E → E) (h : ℝ) (u₀ u₁ : E) :
     epi3Trajectory F h u₀ u₁ 0 = u₀ := rfl
+
 @[simp, grind =] theorem epi3Trajectory_one (F : E → E) (h : ℝ) (u₀ u₁ : E) :
     epi3Trajectory F h u₀ u₁ 1 = u₁ := rfl
+
 @[simp, grind =] theorem epi3Trajectory_succ_succ (F : E → E) (h : ℝ) (u₀ u₁ : E) (n : ℕ) :
     epi3Trajectory F h u₀ u₁ (n + 2) =
       epi3Step F h (epi3Trajectory F h u₀ u₁ (n + 1)) (epi3Trajectory F h u₀ u₁ n) := rfl
@@ -911,6 +945,7 @@ theorem epi3WithEpi2Startup_def (F : E → E) (h : ℝ) (u₀ : E) :
 
 @[simp, grind =] theorem epi3WithEpi2Startup_zero (F : E → E) (h : ℝ) (u₀ : E) :
     epi3WithEpi2Startup F h u₀ 0 = u₀ := rfl
+
 @[simp, grind =] theorem epi3WithEpi2Startup_one (F : E → E) (h : ℝ) (u₀ : E) :
     epi3WithEpi2Startup F h u₀ 1 = rosenbrockEulerTableau.step F h u₀ := rfl
 

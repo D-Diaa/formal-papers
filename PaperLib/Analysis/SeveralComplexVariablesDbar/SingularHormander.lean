@@ -74,10 +74,13 @@ theorem hasWeakDelBar1D_iff {α g : ℂ → ℂ} :
         ∫ z : ℂ, α z * TauCeti.conjWirtingerDeriv η z 1 = -∫ z : ℂ, g z * η z := by rfl
 
 private noncomputable def fin1Meas : (Fin 1 → ℂ) ≃ᵐ ℂ := MeasurableEquiv.funUnique (Fin 1) ℂ
+
 private noncomputable def fin1Cont : (Fin 1 → ℂ) ≃L[ℝ] ℂ :=
   ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℂ
+
 private lemma fin_one_eq_const (z : Fin 1 → ℂ) : (fun _ : Fin 1 ↦ z 0) = z :=
   funext fun i ↦ by rw [Subsingleton.elim i 0]
+
 private lemma locallyIntegrable_comp_funUnique_iff {f : ℂ → ℂ} :
     LocallyIntegrable f volume ↔
       LocallyIntegrableOn (fun z : Fin 1 → ℂ ↦ f (z 0)) Set.univ volume := by
@@ -101,6 +104,7 @@ private lemma locallyIntegrable_comp_funUnique_iff {f : ℂ → ℂ} :
       rwa [← hxw]]
     exact ((hmp.symm fin1Meas).integrableOn_comp_preimage fin1Meas.symm.measurableEmbedding).2
       (hf.integrableOn_isCompact (hK.image fin1Cont.symm.continuous))
+
 private lemma conjWirtingerDeriv_funUnique_eq {ψ : (Fin 1 → ℂ) → ℂ} (hψ : ContDiff ℝ 1 ψ)
     (w : ℂ) :
     TauCeti.conjWirtingerDeriv (fun t : ℂ ↦ ψ (fun _ ↦ t)) w 1 =
@@ -232,6 +236,7 @@ private lemma exists_smooth_approx_hormander_1d {φ : ℂ → ℝ} (hφ_sm : Con
       rwa [show (fun z : Fin 1 → ℂ ↦ α (z 0)) = u from funext fun z ↦ by
         simp [α, fin_one_eq_const]]),
     (hmp.integrable_comp_emb fin1Meas.measurableEmbedding).1 hu_int, hu_le⟩
+
 private lemma weakLimit_hasWeakDelBar1D {ψ₀ : ℂ → ℝ} (hψ₀_cont : Continuous ψ₀)
     {g : ℂ → ℂ} (hg_loc : LocallyIntegrable g volume) {α_seq : ℕ → ℂ → ℂ}
     (hα_weak : ∀ k, HasWeakDelBar1D (α_seq k) g)
@@ -285,6 +290,7 @@ private lemma weakLimit_hasWeakDelBar1D {ψ₀ : ℂ → ℝ} (hψ₀_cont : Con
   rw [innerSL_apply_apply, Lp.ext hα_mem₀.coeFn_toLp.symm, hinner_eq _ hα_mem₀] at hlim_W
   exact tendsto_nhds_unique hlim_W (by
     simp [fun j ↦ (hinner_eq _ (hα_mem (τ j))).trans ((hα_weak (τ j)).2.2 η hη hηc)])
+
 private lemma weakLimit_ball_l2_bound {φ ψ : ℕ → ℂ → ℝ} (hφ_cont : ∀ m, Continuous (φ m))
     (hψ_cont : ∀ m, Continuous (ψ m)) (hψ_eq : ∀ m z, ψ m z = φ m z + 2 * Real.log (1 + ‖z‖ ^ 2))
     {α_seq : ℕ → ℂ → ℂ} {C_bound : ℝ} (hC_nn : 0 ≤ C_bound)

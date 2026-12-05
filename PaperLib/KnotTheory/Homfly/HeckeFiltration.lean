@@ -64,9 +64,11 @@ variable {n : ℕ}
 `Fin.castSuccEmb`, fixing `Fin.last (n + 1)`. -/
 def permStrandIncl : Equiv.Perm (Fin (n + 1)) →* Equiv.Perm (Fin (n + 2)) :=
   Equiv.Perm.viaEmbeddingHom Fin.castSuccEmb
+
 /-- Defining equation for `TauCeti.permStrandIncl`. -/
 theorem permStrandIncl_def :
     (permStrandIncl (n := n)) = Equiv.Perm.viaEmbeddingHom Fin.castSuccEmb := (rfl)
+
 /-- On the first `n + 1` strands `i.castSucc`, `permStrandIncl u` acts as `u`. -/
 @[simp, grind =] theorem permStrandIncl_apply_castSucc (u : Equiv.Perm (Fin (n + 1)))
     (i : Fin (n + 1)) : permStrandIncl u i.castSucc = (u i).castSucc :=
@@ -128,11 +130,13 @@ theorem mem_range_permStrandIncl_iff {w : Equiv.Perm (Fin (n + 2))} :
   ext x; refine Fin.lastCases ?_ (fun i ↦ ?_) x
   · rw [BraidGroup.permHom_strandIncl_last, permStrandIncl_apply_last]
   · rw [BraidGroup.permHom_strandIncl_castSucc, permStrandIncl_apply_castSucc]
+
 private theorem permStrandIncl_coxeterMatrix (i j : Fin n) :
     CoxeterMatrix.A (n + 1 - 1) i j =
       CoxeterMatrix.A (n + 2 - 1) (i.castSucc : Fin (n + 1)) (j.castSucc : Fin (n + 1)) := by
   rw [coxeterMatrixA_eq_coxeterMatrixAInfty, coxeterMatrixA_eq_coxeterMatrixAInfty,
     Fin.val_castSucc, Fin.val_castSucc]
+
 private theorem permStrandIncl_eq_parabolicHom :
     (permStrandIncl (n := n)) =
       (permCoxeterSystem (n + 1)).parabolicHom (permCoxeterSystem (n + 2))
@@ -194,6 +198,7 @@ product of the elementary positive braids `sigma i` along any reduced Coxeter wo
 def ofPerm (w : Equiv.Perm (Fin n)) : BraidGroup n :=
   (existsUnique_reducedWordLift (permCoxeterSystem n) (sigma (n := n))
     prod_map_sigma_braidWord).exists.choose w
+
 /-- Defining equation for `TauCeti.BraidGroup.ofPerm` via `TauCeti.existsUnique_reducedWordLift`. -/
 theorem ofPerm_def (w : Equiv.Perm (Fin n)) :
     ofPerm w = (existsUnique_reducedWordLift (permCoxeterSystem n) (sigma (n := n))
@@ -214,6 +219,7 @@ theorem eq_ofPerm_of_forall_isReduced {F : Equiv.Perm (Fin n) → BraidGroup n}
     F = ofPerm (n := n) :=
   (existsUnique_reducedWordLift (permCoxeterSystem n) (sigma (n := n))
     prod_map_sigma_braidWord).unique hF fun _ ↦ ofPerm_wordProd
+
 /-- Matsumoto's positive braid lift sends the identity permutation to `1`. -/
 @[simp, grind =] theorem ofPerm_one : ofPerm (1 : Equiv.Perm (Fin n)) = 1 := by
   simpa using ofPerm_wordProd (n := n) (ω := []) (by simp [CoxeterSystem.IsReduced])
@@ -250,6 +256,7 @@ theorem ofPerm_injective : Function.Injective (ofPerm (n := n)) :=
 theorem ofPerm_transposition_zero_ne_one :
     ofPerm (transposition (0 : Fin 1)) ≠ (1 : BraidGroup 2) := by
   rw [ofPerm_transposition]; exact sigma_ne_one (n := 2) (0 : Fin 1)
+
 private theorem writhe_prod_map_sigma (ω : List (Fin (n - 1))) :
     PaperLib.BraidGroup.writhe ((ω.map (sigma (n := n))).prod) = ω.length := by
   induction ω with
@@ -269,6 +276,7 @@ private theorem writhe_prod_map_sigma (ω : List (Fin (n - 1))) :
 @[simp, grind =] theorem componentCount_ofPerm (w : Equiv.Perm (Fin (n + 1))) :
     MarkovBraid.componentCount ⟨n, ofPerm w⟩ = orbitCount w := by
   rw [MarkovBraid.componentCount_eq_orbitCount, permHom_ofPerm]
+
 private theorem toBraid_map_pos (ω : List (Fin (n - 1))) :
     BraidWord.toBraid (ω.map fun i ↦ (i, (1 : ℤˣ))) = (ω.map (sigma (n := n))).prod := by
   induction ω with
@@ -341,12 +349,15 @@ private def descCosetPerm : (m : ℕ) → Fin (m + 1) → Equiv.Perm (Fin (m + 1
     if h : r.val < m + 1 then
       transposition (n := m + 2) (Fin.last m) * permStrandIncl (descCosetPerm m ⟨r.val, h⟩)
     else 1
+
 private theorem descCosetPerm_last (m : ℕ) : descCosetPerm m (Fin.last m) = 1 := by
   cases m <;> simp [descCosetPerm]
+
 private theorem descCosetPerm_castSucc (m : ℕ) (j : Fin (m + 1)) :
     descCosetPerm (m + 1) j.castSucc =
       transposition (n := m + 2) (Fin.last m) * permStrandIncl (descCosetPerm m j) := by
   simp [descCosetPerm, j.isLt]
+
 private theorem descCosetPerm_apply_self :
     ∀ (m : ℕ) (r : Fin (m + 1)), descCosetPerm m r r = Fin.last m
   | 0, _ => Fin.ext (by omega)
@@ -354,6 +365,7 @@ private theorem descCosetPerm_apply_self :
       rw [descCosetPerm_castSucc, Equiv.Perm.mul_apply, permStrandIncl_apply_castSucc,
         descCosetPerm_apply_self m j, transposition_eq_swap_castSucc_succ, Fin.succ_last,
         Equiv.swap_apply_left]) r
+
 private theorem descCosetPerm_apply_succAbove :
     ∀ (m : ℕ) (r : Fin (m + 1)) (x : Fin m), descCosetPerm m r (r.succAbove x) = x.castSucc
   | 0, _, x => x.elim0
@@ -371,6 +383,7 @@ private theorem descCosetPerm_apply_succAbove :
             permStrandIncl_apply_castSucc, descCosetPerm_apply_succAbove m j y,
             transposition_eq_swap_castSucc_succ, Fin.succ_last,
             Equiv.swap_apply_of_ne_of_ne hne (Fin.castSucc_ne_last _)]) x) r
+
 private theorem length_permStrandIncl_mul_descCosetPerm {n : ℕ}
     (u : Equiv.Perm (Fin (n + 1))) (r : Fin (n + 2)) :
     (permCoxeterSystem (n + 2)).length (permStrandIncl u * descCosetPerm (n + 1) r) =
@@ -399,11 +412,13 @@ private theorem length_permStrandIncl_mul_descCosetPerm {n : ℕ}
   rw [permCoxeterSystem_length_eq_card_inversion, permCoxeterSystem_length_eq_card_inversion,
     ← Finset.inversions_univ, ← Finset.inversions_univ,
     Finset.card_univ_inversions_eq_comp_succAbove σ r, hinv_sub, hright, hleft, add_zero]
+
 private theorem length_descCosetPerm :
     ∀ (m : ℕ) (r : Fin (m + 1)), (permCoxeterSystem (m + 1)).length (descCosetPerm m r) = m - r.val
   | 0, _ => by simp [descCosetPerm]
   | n + 1, r => by
     simpa using length_permStrandIncl_mul_descCosetPerm (1 : Equiv.Perm (Fin (n + 1))) r
+
 private theorem ofPerm_descCosetPerm_castSucc {n : ℕ} (j : Fin (n + 1)) :
     ofPerm (descCosetPerm (n + 1) j.castSucc) =
       sigma (n := n + 2) (Fin.last n) * strandIncl (ofPerm (descCosetPerm n j)) := by
@@ -516,6 +531,7 @@ variable {n : ℕ}
 /-- The Cayley reflection distance `d(w, π) = (n + 1) - orbitCount (w * π⁻¹)` between two
 permutations of `Fin (n + 1)`. -/
 def permReflectionDist (w π : Equiv.Perm (Fin (n + 1))) : ℕ := (n + 1) - orbitCount (w * π⁻¹)
+
 /-- Defining equation for `TauCeti.permReflectionDist`. -/
 theorem permReflectionDist_def (w π : Equiv.Perm (Fin (n + 1))) :
     permReflectionDist w π = (n + 1) - orbitCount (w * π⁻¹) := (rfl)
@@ -532,6 +548,7 @@ theorem orbitCount_mul_inv_add_permReflectionDist (w π : Equiv.Perm (Fin (n + 1
 theorem permReflectionDist_le (w π : Equiv.Perm (Fin (n + 1))) : permReflectionDist w π ≤ n := by
   have hpos : 0 < orbitCount (w * π⁻¹) := Equiv.Perm.orbitCount_pos (w * π⁻¹)
   have hsum := orbitCount_mul_inv_add_permReflectionDist w π; omega
+
 /-- The Cayley reflection distance from a permutation to itself is `0`. -/
 @[simp, grind =] theorem permReflectionDist_self (π : Equiv.Perm (Fin (n + 1))) :
     permReflectionDist π π = 0 := by
@@ -642,6 +659,7 @@ def reflectionFiltration (π : Equiv.Perm (Fin (n + 1))) :
   Submodule.span ℤ[X]
     {(Polynomial.X : ℤ[X]) ^ permReflectionDist w π •
         MonoidAlgebra.single (ofPerm w) (1 : ℤ[X]) | w : Equiv.Perm (Fin (n + 1))}
+
 /-- Defining equation for `TauCeti.BraidGroup.reflectionFiltration`. -/
 theorem reflectionFiltration_def (π : Equiv.Perm (Fin (n + 1))) :
     reflectionFiltration π =
@@ -684,6 +702,7 @@ theorem single_ofPerm_mem_reflectionFiltration (π : Equiv.Perm (Fin (n + 1))) :
     MonoidAlgebra.single (ofPerm π) (1 : ℤ[X]) ∈ reflectionFiltration π := by
   have h := X_pow_permReflectionDist_smul_mem_reflectionFiltration π π
   rwa [permReflectionDist_self, pow_zero, one_smul] at h
+
 private theorem single_ofPerm_mul_sigma_eq_add_heckeRelator
     (w : Equiv.Perm (Fin (n + 1))) (i : Fin n) :
     MonoidAlgebra.single (ofPerm w * sigma (n := n + 1) i) (1 : ℤ[X]) =
@@ -692,6 +711,7 @@ private theorem single_ofPerm_mul_sigma_eq_add_heckeRelator
         heckeRelator (ℤ[X]) Polynomial.X (ofPerm w) 1 i := by
   rw [heckeRelator_def, mul_one, mul_one, mul_one, MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
   abel
+
 private theorem single_ofPerm_mul_sigma_inv_eq_sub_heckeRelator
     (w : Equiv.Perm (Fin (n + 1))) (i : Fin n) :
     MonoidAlgebra.single (ofPerm w * (sigma (n := n + 1) i)⁻¹) (1 : ℤ[X]) =
@@ -700,6 +720,7 @@ private theorem single_ofPerm_mul_sigma_inv_eq_sub_heckeRelator
         heckeRelator (ℤ[X]) Polynomial.X (ofPerm w) 1 i := by
   rw [heckeRelator_def, mul_one, mul_one, mul_one, MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
   abel
+
 private theorem mul_single_mem_reflectionFiltration_sup_heckeSkein
     {π π' : Equiv.Perm (Fin (n + 1))} {b : BraidGroup (n + 1)}
     (hb : ∀ w : Equiv.Perm (Fin (n + 1)),
@@ -719,6 +740,7 @@ private theorem mul_single_mem_reflectionFiltration_sup_heckeSkein
       MonoidAlgebra.single_mul_single, one_mul]
     exact hb w
   exact hle hx
+
 private theorem generator_mem_reflectionFiltration_mul_transposition
     (w π : Equiv.Perm (Fin (n + 1))) (i : Fin n) :
     ((Polynomial.X : ℤ[X]) ^ permReflectionDist w π •
@@ -768,6 +790,7 @@ theorem mul_single_sigma_inv_mem_reflectionFiltration_sup_heckeSkein
     exact sub_mem (sub_mem (Submodule.mem_sup_left h₁) (Submodule.mem_sup_left h₂))
       (Submodule.mem_sup_right
         (Submodule.smul_mem _ _ (heckeRelator_mem_heckeSkein (ℤ[X]) Polynomial.X _ _ _)))
+
 private theorem single_toBraid_mem_reflectionFiltration_sup_heckeSkein (u : BraidWord (n + 1)) :
     MonoidAlgebra.single u.toBraid (1 : ℤ[X]) ∈
       reflectionFiltration (permHom (n + 1) u.toBraid) ⊔
@@ -810,6 +833,7 @@ def wordLengthFiltration (n L : ℕ) : Submodule ℤ (ℤ[X])[BraidGroup (n + 1)
     ∃ (w : Equiv.Perm (Fin (n + 1))) (p : ℕ),
       p + (permCoxeterSystem (n + 1)).length w ≤ L ∧
         x = MonoidAlgebra.single (ofPerm w) (Polynomial.X ^ p)}
+
 /-- Defining equation for `TauCeti.BraidGroup.wordLengthFiltration`. -/
 theorem wordLengthFiltration_def (n L : ℕ) :
     wordLengthFiltration n L = Submodule.span ℤ {x : (ℤ[X])[BraidGroup (n + 1)] |
@@ -852,6 +876,7 @@ theorem wordLengthFiltration_mono {n L₁ L₂ : ℕ} (h : L₁ ≤ L₂) :
     wordLengthFiltration n L₁ ≤ wordLengthFiltration n L₂ :=
   wordLengthFiltration_le_iff.mpr fun _ _ hle ↦
     single_ofPerm_X_pow_mem_wordLengthFiltration (hle.trans h)
+
 private theorem single_ofPerm_mul_sigma_X_pow_eq {n : ℕ}
     (w : Equiv.Perm (Fin (n + 1))) (i : Fin n) (p : ℕ) :
     MonoidAlgebra.single (ofPerm w * sigma (n := n + 1) i) ((Polynomial.X : ℤ[X]) ^ p) =
@@ -861,6 +886,7 @@ private theorem single_ofPerm_mul_sigma_X_pow_eq {n : ℕ}
   rw [heckeRelator_def, mul_one, mul_one, mul_one, smul_sub, smul_sub, MonoidAlgebra.smul_single,
     MonoidAlgebra.smul_single, MonoidAlgebra.smul_single, smul_eq_mul, mul_one, smul_eq_mul,
     ← pow_succ]; abel
+
 private theorem single_ofPerm_mul_sigma_inv_X_pow_eq {n : ℕ}
     (w : Equiv.Perm (Fin (n + 1))) (i : Fin n) (p : ℕ) :
     MonoidAlgebra.single (ofPerm w * (sigma (n := n + 1) i)⁻¹) ((Polynomial.X : ℤ[X]) ^ p) =
@@ -868,6 +894,7 @@ private theorem single_ofPerm_mul_sigma_inv_X_pow_eq {n : ℕ}
         MonoidAlgebra.single (ofPerm w) ((Polynomial.X : ℤ[X]) ^ (p + 1)) -
         ((Polynomial.X : ℤ[X]) ^ p) • heckeRelator (ℤ[X]) Polynomial.X (ofPerm w) 1 i := by
   rw [single_ofPerm_mul_sigma_X_pow_eq]; abel
+
 private theorem mul_single_mem_wordLengthFiltration_sup_heckeSkein {n L : ℕ}
     {b : BraidGroup (n + 1)}
     (hb : ∀ (w : Equiv.Perm (Fin (n + 1))) (p : ℕ),

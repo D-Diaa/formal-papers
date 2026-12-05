@@ -26,11 +26,9 @@ This module provides the local commutative-algebraic fiber theorems used by
 2. **3D point-blowup fiber classification (`k[X₀, X₁]`)**:
    - `exists_irreducible_span_of_height_one_mvPoly2`,
      `totalDegree_eq_one_and_eq_C_mul_pow_of_pow_dvd`, `ringEquiv_quotient_linear_mvPoly2`,
-     `exists_linForm_of_dehomogChart_eq_C_mul_pow`, `exists_smul_eq_of_linForm_pow_eq`,
-     `ringKrullDim_localization_pointBlowup_of_isMaximal`.
-3. **3D regular-curve-blowup fiber and 2D generic-point blowup classification**:
-   - `ringKrullDim_localization_curveBlowup_of_isMaximal`,
-     `curveBlowup_dim3_fiber_prime_notMem`, `curveBlowup_dim3_equimultiple_section_regular`.
+     `exists_linForm_of_dehomogChart_eq_C_mul_pow`, `exists_smul_eq_of_linForm_pow_eq`.
+3. **3D regular-curve section and 2D point-blowup fiber classification**:
+   - `curveBlowup_dim3_equimultiple_section_regular`.
    - `pointBlowupDim2FiberHom`, `pointBlowup_dim2_chart_classification`,
      `pointBlowup_dim2_cross_chart_ne_zero`.
 -/

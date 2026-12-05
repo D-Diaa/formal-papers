@@ -115,21 +115,29 @@ theorem ltMul_def [Semiring R] (A B : ℤ → ℤ → R) (i k : ℤ) :
 
 /-- The doubly infinite identity matrix `idMat i j = δ_{i, j}`. -/
 def idMat [Zero R] [One R] (i j : ℤ) : R := if i = j then 1 else 0
+
 /-- The doubly infinite lower shift matrix `shiftMat i j = δ_{i, j + 1}`. -/
 def shiftMat [Zero R] [One R] (i j : ℤ) : R := if i = j + 1 then 1 else 0
+
 /-- The `k`-th shift power matrix `shiftPowMat k i j = δ_{i, j + k}`. -/
 def shiftPowMat [Zero R] [One R] (k i j : ℤ) : R := if i = j + k then 1 else 0
+
 /-- The doubly infinite diagonal matrix `diagMat a i j = a i * δ_{i, j}`. -/
 def diagMat [Zero R] (a : ℤ → R) (i j : ℤ) : R := if i = j then a i else 0
+
 /-- The lower all-ones triangular matrix `psiMat i j = 1` if `j ≤ i` and `0` otherwise. -/
 def psiMat [Zero R] [One R] (i j : ℤ) : R := if j ≤ i then 1 else 0
+
 /-- The inverse difference matrix `psiInvMat i j = δ_{i, j} - δ_{i, j + 1}`. -/
 def psiInvMat [Ring R] (i j : ℤ) : R := if i = j then 1 else if i = j + 1 then -1 else 0
+
 /-- The bidiagonal transition matrix `bidiagMat a b = diagMat a + diagMat b · shiftMat`. -/
 def bidiagMat [Zero R] (a b : ℤ → R) (i j : ℤ) : R :=
   if i = j then a i else if i = j + 1 then b i else 0
+
 /-- Integer index in `[a, b - 1]` corresponding to `r : Fin m`. -/
 def midIdx (a : ℤ) {m : ℕ} (r : Fin m) : ℤ := a + (r.1 : ℤ)
+
 /-- Principal finite submatrix of `M : ℤ → ℤ → R` on the middle block `[a, b - 1]`. -/
 def block22 (a b : ℤ) (M : ℤ → ℤ → R) :
     Matrix (Fin (b - a).toNat) (Fin (b - a).toNat) R :=
@@ -137,20 +145,28 @@ def block22 (a b : ℤ) (M : ℤ → ℤ → R) :
 
 @[simp, grind =] theorem idMat_apply [Zero R] [One R] (i j : ℤ) :
     idMat (R := R) i j = if i = j then 1 else 0 := by rfl
+
 @[simp, grind =] theorem shiftMat_apply [Zero R] [One R] (i j : ℤ) :
     shiftMat (R := R) i j = if i = j + 1 then 1 else 0 := by rfl
+
 @[simp, grind =] theorem shiftPowMat_apply [Zero R] [One R] (k i j : ℤ) :
     shiftPowMat (R := R) k i j = if i = j + k then 1 else 0 := by rfl
+
 @[simp, grind =] theorem diagMat_apply [Zero R] (a : ℤ → R) (i j : ℤ) :
     diagMat a i j = if i = j then a i else 0 := by rfl
+
 @[simp, grind =] theorem psiMat_apply [Zero R] [One R] (i j : ℤ) :
     psiMat (R := R) i j = if j ≤ i then 1 else 0 := by rfl
+
 @[simp, grind =] theorem psiInvMat_apply [Ring R] (i j : ℤ) :
     psiInvMat (R := R) i j = if i = j then 1 else if i = j + 1 then -1 else 0 := by rfl
+
 @[simp, grind =] theorem bidiagMat_apply [Zero R] (a b : ℤ → R) (i j : ℤ) :
     bidiagMat a b i j = if i = j then a i else if i = j + 1 then b i else 0 := by rfl
+
 @[simp, grind =] theorem midIdx_apply (a : ℤ) {m : ℕ} (r : Fin m) :
     midIdx a r = a + (r.1 : ℤ) := by rfl
+
 @[simp, grind =] theorem block22_apply (a b : ℤ) (M : ℤ → ℤ → R) (r s : Fin (b - a).toNat) :
     block22 a b M r s = M (a + (r.1 : ℤ)) (a + (s.1 : ℤ)) := by rfl
 
@@ -413,6 +429,7 @@ def HasPolyGrowth (A : ℤ → ℤ → 𝕜) (C : ℝ) (d : ℕ) : Prop :=
 
 @[grind =] theorem hasExpDecay_iff {A : ℤ → ℤ → 𝕜} {R ρ : ℝ} :
     HasExpDecay A R ρ ↔ ∀ i j : ℤ, ‖A i j‖ ≤ R * ρ ^ (i - j).natAbs := Iff.rfl
+
 @[grind =] theorem hasPolyGrowth_iff {A : ℤ → ℤ → 𝕜} {C : ℝ} {d : ℕ} :
     HasPolyGrowth A C d ↔ ∀ i j : ℤ, ‖A i j‖ ≤ C * (1 + ((i - j).natAbs : ℝ)) ^ d := Iff.rfl
 

@@ -129,16 +129,21 @@ instance instSMulInt : SMul ℤ (RectFrobenius m n) := ⟨fun k A ↦ ⟨k • A
 instance instSMulReal : SMul ℝ (RectFrobenius m n) := ⟨fun r A ↦ ⟨r • A.toMatrix⟩⟩
 
 @[simp, grind =] lemma toMatrix_zero : (0 : RectFrobenius m n).toMatrix = 0 := rfl
+
 @[simp, grind =] lemma toMatrix_neg (A : RectFrobenius m n) : (-A).toMatrix = -A.toMatrix := rfl
 
 @[simp, grind =]
 lemma toMatrix_add (A B : RectFrobenius m n) : (A + B).toMatrix = A.toMatrix + B.toMatrix := rfl
+
 @[simp, grind =]
 lemma toMatrix_sub (A B : RectFrobenius m n) : (A - B).toMatrix = A.toMatrix - B.toMatrix := rfl
+
 @[simp, grind =]
 lemma toMatrix_nsmul (k : ℕ) (A : RectFrobenius m n) : (k • A).toMatrix = k • A.toMatrix := rfl
+
 @[simp, grind =]
 lemma toMatrix_zsmul (k : ℤ) (A : RectFrobenius m n) : (k • A).toMatrix = k • A.toMatrix := rfl
+
 @[simp, grind =]
 lemma toMatrix_smul (r : ℝ) (A : RectFrobenius m n) : (r • A).toMatrix = r • A.toMatrix := rfl
 
@@ -174,7 +179,9 @@ lemma ofMatrix_symm_def (A : RectFrobenius m n) : ofMatrix.symm A = A.toMatrix :
 
 @[simp, grind =]
 lemma toMatrix_ofMatrix (M : _root_.Matrix m n ℝ) : (ofMatrix M).toMatrix = M := rfl
+
 @[simp, grind =] lemma ofMatrix_toMatrix (A : RectFrobenius m n) : ofMatrix A.toMatrix = A := rfl
+
 @[simp, grind =] lemma ofMatrix_symm_apply (A : RectFrobenius m n) : ofMatrix.symm A = A.toMatrix :=
   rfl
 

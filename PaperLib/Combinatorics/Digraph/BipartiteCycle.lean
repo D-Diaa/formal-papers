@@ -78,44 +78,56 @@ lemma bipartiteGraph_def (D : Digraph V) (x y : V ⊕ V) :
       | .inl u, .inr v => u = v ∨ D.Adj u v
       | .inr v, .inl u => u = v ∨ D.Adj u v
       | _, _ => False := .rfl
+
 @[simp, grind =] theorem bipartiteGraph_adj_inl_inr (D : Digraph V) (u v : V) :
     D.bipartiteGraph.Adj (Sum.inl u) (Sum.inr v) ↔ u = v ∨ D.Adj u v := .rfl
+
 @[simp, grind =] theorem bipartiteGraph_adj_inr_inl (D : Digraph V) (v u : V) :
     D.bipartiteGraph.Adj (Sum.inr v) (Sum.inl u) ↔ u = v ∨ D.Adj u v := .rfl
+
 @[simp] theorem not_bipartiteGraph_adj_inl_inl (D : Digraph V) (u v : V) :
     ¬ D.bipartiteGraph.Adj (Sum.inl u) (Sum.inl v) := id
+
 @[simp] theorem not_bipartiteGraph_adj_inr_inr (D : Digraph V) (u v : V) :
     ¬ D.bipartiteGraph.Adj (Sum.inr u) (Sum.inr v) := id
+
 /-- Adjacency in `D.bipartiteGraph` is decidable when equality on `V` and `D.Adj` are decidable. -/
 instance instDecidableRelBipartiteGraphAdj (D : Digraph V) [DecidableEq V] [DecidableRel D.Adj] :
     DecidableRel D.bipartiteGraph.Adj
   | .inl u, .inr v => inferInstanceAs (Decidable (u = v ∨ D.Adj u v))
   | .inr v, .inl u => inferInstanceAs (Decidable (u = v ∨ D.Adj u v))
   | .inl _, .inl _ | .inr _, .inr _ => inferInstanceAs (Decidable False)
+
 /-- The Dulmage–Mendelsohn graph `D.bipartiteGraph` is bipartite with respect to the left and right
 summands of `V ⊕ V`. -/
 theorem bipartiteGraph_isBipartiteWith (D : Digraph V) :
     D.bipartiteGraph.IsBipartiteWith {w | w.isLeft} {w | w.isRight} where
   disjoint := Set.disjoint_left.mpr fun w hwL hwR ↦ by cases w <;> simp at hwL hwR
   mem_of_adj := by rintro (u | u) (v | v) h <;> simp at h ⊢
+
 /-- The Dulmage–Mendelsohn graph `D.bipartiteGraph` is bipartite (`Colorable 2`). -/
 theorem bipartiteGraph_isBipartite (D : Digraph V) : D.bipartiteGraph.IsBipartite :=
   D.bipartiteGraph_isBipartiteWith.isBipartite
 
 /-- The canonical matching edge `s(Sum.inl v, Sum.inr v)` associated to a vertex `v : V`. -/
 def matchingEdge (v : V) : Sym2 (V ⊕ V) := s(Sum.inl v, Sum.inr v)
+
 /-- Definitional unfolding of `Digraph.matchingEdge`. -/
 lemma matchingEdge_def (v : V) : matchingEdge v = s(Sum.inl v, Sum.inr v) := rfl
+
 /-- Distinct vertices yield distinct canonical matching edges. -/
 theorem matchingEdge_injective : Injective (matchingEdge (V := V)) := by
   intro u v h
   rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
   · exact Sum.inl.inj h1
   · exact (Sum.inl_ne_inr h1).elim
+
 @[simp] theorem matchingEdge_inj {u v : V} : matchingEdge u = matchingEdge v ↔ u = v :=
   matchingEdge_injective.eq_iff
+
 @[simp] theorem mem_matchingEdge_inl_iff {u v : V} : Sum.inl u ∈ matchingEdge v ↔ u = v := by
   simp [matchingEdge_def]
+
 @[simp] theorem mem_matchingEdge_inr_iff {u v : V} : Sum.inr u ∈ matchingEdge v ↔ u = v := by
   simp [matchingEdge_def]
 
@@ -123,13 +135,16 @@ theorem matchingEdge_injective : Injective (matchingEdge (V := V)) := by
 `s(Sum.inl v, Sum.inr v)` for `v : V`. -/
 def perfectMatching (D : Digraph V) : Set (Sym2 (V ⊕ V)) :=
   {e ∈ D.bipartiteGraph.edgeSet | ∃ v : V, e = matchingEdge v}
+
 /-- Definitional unfolding of `Digraph.perfectMatching`. -/
 lemma perfectMatching_def (D : Digraph V) :
     D.perfectMatching = {e ∈ D.bipartiteGraph.edgeSet | ∃ v : V, e = matchingEdge v} := rfl
+
 /-- Every canonical matching edge belongs to `D.bipartiteGraph.edgeSet`. -/
 theorem matchingEdge_mem_bipartiteGraph_edgeSet (D : Digraph V) (v : V) :
     matchingEdge v ∈ D.bipartiteGraph.edgeSet :=
   (D.bipartiteGraph.mem_edgeSet).mpr (.inl rfl)
+
 /-- `D.perfectMatching` equals `Set.range matchingEdge`. -/
 theorem perfectMatching_eq_range (D : Digraph V) :
     D.perfectMatching = Set.range (matchingEdge (V := V)) := by
@@ -137,9 +152,11 @@ theorem perfectMatching_eq_range (D : Digraph V) :
   refine ⟨fun ⟨_, v, hv⟩ ↦ ⟨v, hv.symm⟩, ?_⟩
   rintro ⟨v, rfl⟩
   exact ⟨D.matchingEdge_mem_bipartiteGraph_edgeSet v, v, rfl⟩
+
 @[simp, grind =] theorem mem_perfectMatching_iff {D : Digraph V} {e : Sym2 (V ⊕ V)} :
     e ∈ D.perfectMatching ↔ ∃ v : V, e = matchingEdge v := by
   rw [perfectMatching_eq_range]; exact ⟨fun ⟨v, hv⟩ ↦ ⟨v, hv.symm⟩, fun ⟨v, hv⟩ ↦ ⟨v, hv.symm⟩⟩
+
 /-- Every edge in `D.perfectMatching` is an edge of `D.bipartiteGraph`. -/
 theorem perfectMatching_subset_bipartiteGraph_edgeSet (D : Digraph V) :
     D.perfectMatching ⊆ D.bipartiteGraph.edgeSet :=
@@ -155,6 +172,7 @@ def perfectMatchingSubgraph (D : Digraph V) : D.bipartiteGraph.Subgraph where
   adj_sub := by rintro (u | u) (v | v) h <;> first | exact .inl h | exact h.elim
   edge_vert := fun _ ↦ Set.mem_univ _
   symm := ⟨by rintro (u | u) (v | v) h <;> exact h⟩
+
 /-- Definitional characterization of adjacency in `D.perfectMatchingSubgraph`. -/
 lemma perfectMatchingSubgraph_def (D : Digraph V) (x y : V ⊕ V) :
     D.perfectMatchingSubgraph.Adj x y ↔
@@ -162,6 +180,7 @@ lemma perfectMatchingSubgraph_def (D : Digraph V) (x y : V ⊕ V) :
       | .inl u, .inr v => u = v
       | .inr v, .inl u => u = v
       | _, _ => False := .rfl
+
 /-- The subgraph `D.perfectMatchingSubgraph` is a `SimpleGraph.Subgraph.IsPerfectMatching`. -/
 theorem isPerfectMatching_perfectMatchingSubgraph (D : Digraph V) :
     D.perfectMatchingSubgraph.IsPerfectMatching := by
@@ -183,11 +202,14 @@ theorem edgeSet_perfectMatchingSubgraph (D : Digraph V) :
 /-- The set of arc-induced edges `{s(Sum.inl u, Sum.inr v) | D.Adj u v}` in `D.bipartiteGraph`. -/
 def arcEdges (D : Digraph V) : Set (Sym2 (V ⊕ V)) :=
   {e | ∃ u v, D.Adj u v ∧ e = s(Sum.inl u, Sum.inr v)}
+
 /-- Definitional unfolding of `Digraph.arcEdges`. -/
 lemma arcEdges_def (D : Digraph V) :
     D.arcEdges = {e | ∃ u v, D.Adj u v ∧ e = s(Sum.inl u, Sum.inr v)} := rfl
+
 theorem mem_arcEdges_iff {D : Digraph V} {e : Sym2 (V ⊕ V)} :
     e ∈ D.arcEdges ↔ ∃ u v, D.Adj u v ∧ e = s(Sum.inl u, Sum.inr v) := .rfl
+
 @[simp] theorem mem_arcEdges_pair_iff {D : Digraph V} {u v : V} :
     s(Sum.inl u, Sum.inr v) ∈ D.arcEdges ↔ D.Adj u v := by
   refine ⟨?_, fun hadj ↦ ⟨u, v, hadj, rfl⟩⟩
@@ -195,6 +217,7 @@ theorem mem_arcEdges_iff {D : Digraph V} {e : Sym2 (V ⊕ V)} :
   rcases Sym2.eq_iff.mp heq with ⟨h1, h2⟩ | ⟨h1, _⟩
   · rw [Sum.inl.inj h1, Sum.inr.inj h2]; exact hadj
   · exact (Sum.inl_ne_inr h1).elim
+
 /-- Every arc-induced edge belongs to `D.bipartiteGraph.edgeSet`. -/
 theorem arcEdges_subset_bipartiteGraph_edgeSet (D : Digraph V) :
     D.arcEdges ⊆ D.bipartiteGraph.edgeSet := by
@@ -237,11 +260,13 @@ theorem existsUnique_mem_perfectMatching_incident (D : Digraph V) (w : V ⊕ V) 
     refine ⟨matchingEdge v, ⟨mem_perfectMatching_iff.mpr ⟨v, rfl⟩, by simp⟩, ?_⟩
     rintro e ⟨heM, hve⟩; obtain ⟨u, rfl⟩ := mem_perfectMatching_iff.mp heM
     simp only [mem_matchingEdge_inl_iff, mem_matchingEdge_inr_iff] at hve; subst hve; rfl
+
 /-- The canonical perfect matching of `D.bipartiteGraph` has cardinality `Fintype.card V`. -/
 theorem ncard_perfectMatching [Fintype V] (D : Digraph V) :
     D.perfectMatching.ncard = Fintype.card V := by
   rw [perfectMatching_eq_range, Set.ncard_range_of_injective matchingEdge_injective,
     Nat.card_eq_fintype_card]
+
 /-- The arc-edge set `D.arcEdges` has cardinality `D.arcCount`. -/
 theorem ncard_arcEdges [Fintype V] (D : Digraph V) :
     D.arcEdges.ncard = D.arcCount := by
@@ -256,6 +281,7 @@ theorem ncard_arcEdges [Fintype V] (D : Digraph V) :
     · exact Prod.ext (Sum.inl.inj h1) (Sum.inr.inj h2)
     · exact (Sum.inl_ne_inr h1).elim
   rw [himg, Set.ncard_image_of_injective _ hinj]
+
 /-- For a finite loopless digraph `D`, `D.bipartiteGraph` has `Fintype.card V + D.arcCount`
 undirected edges. -/
 theorem IsLoopless.ncard_edgeSet_bipartiteGraph [Fintype V] {D : Digraph V} (hD : D.IsLoopless) :
@@ -271,26 +297,34 @@ variable {V : Type*}
 
 private def finSuccMod {t : ℕ} (i : Fin t) : Fin t :=
   ⟨(i.val + 1) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
 private def finPredMod {t : ℕ} (i : Fin t) : Fin t :=
   ⟨(i.val + (t - 1)) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
 private def finRev {t : ℕ} (i : Fin t) : Fin t := ⟨t - 1 - i.val, by omega⟩
+
 private lemma finSuccMod_finPredMod {t : ℕ} (i : Fin t) : finSuccMod (finPredMod i) = i := by
   ext; change ((i.val + (t - 1)) % t + 1) % t = i.val; have hi := i.isLt
   rw [Nat.mod_add_mod, show i.val + (t - 1) + 1 = i.val + t by omega, Nat.add_mod_right,
     Nat.mod_eq_of_lt hi]
+
 private lemma finPredMod_finSuccMod {t : ℕ} (i : Fin t) : finPredMod (finSuccMod i) = i := by
   ext; change ((i.val + 1) % t + (t - 1)) % t = i.val; have hi := i.isLt
   rw [Nat.mod_add_mod, show i.val + 1 + (t - 1) = i.val + t by omega, Nat.add_mod_right,
     Nat.mod_eq_of_lt hi]
+
 private lemma finSuccMod_injective {t : ℕ} : Injective (finSuccMod (t := t)) :=
   LeftInverse.injective finPredMod_finSuccMod
+
 private lemma finSuccMod_ne_self {t : ℕ} (ht : 2 ≤ t) (i : Fin t) : finSuccMod i ≠ i := by
   intro h; have hval : (i.val + 1) % t = i.val := congrArg Fin.val h; have hi := i.isLt
   by_cases hlast : i.val + 1 < t
   · rw [Nat.mod_eq_of_lt hlast] at hval; omega
   · rw [show i.val + 1 = t by omega, Nat.mod_self] at hval; omega
+
 private lemma finRev_involutive {t : ℕ} : Involutive (finRev (t := t)) := by
   intro i; ext; change t - 1 - (t - 1 - i.val) = i.val; have := i.isLt; omega
+
 private lemma finSuccMod_finRev_finSuccMod {t : ℕ} (i : Fin t) :
     finSuccMod (finRev (finSuccMod i)) = finRev i := by
   ext; change (t - 1 - (i.val + 1) % t + 1) % t = t - 1 - i.val; have hi := i.isLt
@@ -317,11 +351,13 @@ structure IndexedCycle (D : Digraph V) (t : ℕ) where
 theorem IsLoopless.not_nonempty_indexedCycle_one {D : Digraph V} (hD : D.IsLoopless) :
     ¬ Nonempty (D.IndexedCycle 1) := by
   rintro ⟨C⟩; exact hD (C.vertex 0) (C.adj_step 0)
+
 /-- Every positive-length directed cycle in a loopless digraph has length at least `2`. -/
 theorem IsLoopless.two_le_of_indexedCycle {D : Digraph V} (hD : D.IsLoopless) {t : ℕ} (ht : 0 < t)
     (C : D.IndexedCycle t) : 2 ≤ t := by
   by_contra hlt; have h1 : t = 1 := by omega
   subst h1; exact hD.not_nonempty_indexedCycle_one ⟨C⟩
+
 /-- On a positive-length `IndexedCycle`, the base vertex reaches itself in `TransGen D.Adj`. -/
 theorem IndexedCycle.transGen_self {D : Digraph V} {t : ℕ} (ht : 0 < t) (C : D.IndexedCycle t) :
     TransGen D.Adj (C.vertex ⟨0, ht⟩) (C.vertex ⟨0, ht⟩) := by
@@ -338,6 +374,7 @@ theorem IndexedCycle.transGen_self {D : Digraph V} {t : ℕ} (ht : 0 < t) (C : D
           simpa [Nat.mod_eq_of_lt hlt] using ih (by omega) (by omega)
         exact hprev.tail (C.adj_step ⟨m, hlt⟩)
   simpa [Nat.mod_self] using hstep t ht le_rfl
+
 /-- A digraph admitting a positive-length `IndexedCycle` is not acyclic. -/
 theorem IndexedCycle.not_isAcyclic {D : Digraph V} {t : ℕ} (ht : 0 < t) (C : D.IndexedCycle t) :
     ¬ D.IsAcyclic :=
@@ -352,9 +389,11 @@ def Iso.indexedCycleEquiv {W : Type*} {D : Digraph V} {E : Digraph W} (φ : D.Is
       fun i ↦ φ.symm.map_rel_iff.mpr (C.adj_step i)⟩
   left_inv C := by ext i; exact φ.symm_apply_apply (C.vertex i)
   right_inv C := by ext i; exact φ.apply_symm_apply (C.vertex i)
+
 @[simp] theorem Iso.indexedCycleEquiv_apply_vertex {W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {t : ℕ} (C : D.IndexedCycle t) (i : Fin t) :
     (φ.indexedCycleEquiv t C).vertex i = φ (C.vertex i) := rfl
+
 @[simp] theorem Iso.indexedCycleEquiv_symm_apply_vertex {W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {t : ℕ} (C : E.IndexedCycle t) (i : Fin t) :
     ((φ.indexedCycleEquiv t).symm C).vertex i = φ.symm (C.vertex i) := rfl
@@ -378,6 +417,7 @@ def IsBipartiteMatchingCycle (D : Digraph V) {t : ℕ}
   Injective (Sum.elim (fun i : Fin t ↦ s(p.1 i, p.2 i))
     (fun i : Fin t ↦ s(p.2 i,
       p.1 ⟨(i.val + 1) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩)))
+
 /-- Definitional unfolding of `Digraph.IsBipartiteMatchingCycle`. -/
 lemma isBipartiteMatchingCycle_def (D : Digraph V) {t : ℕ}
     (p : (Fin t → V ⊕ V) × (Fin t → V ⊕ V)) :
@@ -391,6 +431,7 @@ lemma isBipartiteMatchingCycle_def (D : Digraph V) {t : ℕ}
       Injective (Sum.elim (fun i : Fin t ↦ s(p.1 i, p.2 i))
         (fun i : Fin t ↦ s(p.2 i,
           p.1 ⟨(i.val + 1) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩)))) := rfl
+
 @[grind =] theorem isBipartiteMatchingCycle_iff {D : Digraph V} {t : ℕ}
     {p : (Fin t → V ⊕ V) × (Fin t → V ⊕ V)} :
     D.IsBipartiteMatchingCycle p ↔
@@ -623,10 +664,12 @@ def indexedCycleEquivBipartiteMatchingCycle (D : Digraph V) {t : ℕ} (ht : 2 �
 @[simp] theorem indexedCycleEquivBipartiteMatchingCycle_apply_fst (D : Digraph V) {t : ℕ}
     (ht : 2 ≤ t) (C : D.IndexedCycle t) (i : Fin t) :
     (D.indexedCycleEquivBipartiteMatchingCycle ht C).1.1 i = Sum.inl (C.vertex i) := rfl
+
 @[simp] theorem indexedCycleEquivBipartiteMatchingCycle_apply_snd (D : Digraph V) {t : ℕ}
     (ht : 2 ≤ t) (C : D.IndexedCycle t) (i : Fin t) :
     (D.indexedCycleEquivBipartiteMatchingCycle ht C).1.2 i =
       Sum.inr (C.vertex ⟨(i.val + 1) % t, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩) := rfl
+
 @[simp] theorem indexedCycleEquivBipartiteMatchingCycle_symm_apply_vertex (D : Digraph V) {t : ℕ}
     (ht : 2 ≤ t) (p : {p : (Fin t → V ⊕ V) × (Fin t → V ⊕ V) // D.IsBipartiteMatchingCycle p})
     (i : Fin t) :
@@ -643,11 +686,14 @@ variable {V : Type*}
 to `Fintype.card V / l ≤ D.outDegree v` over `ℚ`, avoiding division by zero at `l = 0`. -/
 def HasMinOutDegreeRatio [Fintype V] (D : Digraph V) (l : ℕ) : Prop :=
   ∀ v : V, Fintype.card V ≤ l * D.outDegree v
+
 /-- Definitional unfolding of `Digraph.HasMinOutDegreeRatio`. -/
 lemma hasMinOutDegreeRatio_def [Fintype V] (D : Digraph V) (l : ℕ) :
     D.HasMinOutDegreeRatio l = ∀ v : V, Fintype.card V ≤ l * D.outDegree v := rfl
+
 @[grind =] theorem hasMinOutDegreeRatio_iff [Fintype V] {D : Digraph V} {l : ℕ} :
     D.HasMinOutDegreeRatio l ↔ ∀ v : V, Fintype.card V ≤ l * D.outDegree v := .rfl
+
 /-- For `1 ≤ l`, `D.HasMinOutDegreeRatio l` is equivalent to the rational outdegree lower bound
 `(Fintype.card V : ℚ) / (l : ℚ) ≤ (D.outDegree v : ℚ)` at every vertex `v`. -/
 theorem hasMinOutDegreeRatio_iff_div_le [Fintype V] {D : Digraph V} {l : ℕ} (hl : 1 ≤ l) :
@@ -657,10 +703,12 @@ theorem hasMinOutDegreeRatio_iff_div_le [Fintype V] {D : Digraph V} {l : ℕ} (h
   refine forall_congr' fun v ↦ ?_
   rw [div_le_iff₀ hlpos, mul_comm (D.outDegree v : ℚ) (l : ℚ)]
   exact_mod_cast Iff.rfl
+
 /-- `HasMinOutDegreeRatio` is monotone in the parameter `l`. -/
 theorem HasMinOutDegreeRatio.mono_right [Fintype V] {D : Digraph V} {l₁ l₂ : ℕ}
     (hle : l₁ ≤ l₂) (h : D.HasMinOutDegreeRatio l₁) : D.HasMinOutDegreeRatio l₂ :=
   fun v ↦ (h v).trans (Nat.mul_le_mul_right _ hle)
+
 /-- Digraph isomorphisms preserve and reflect `HasMinOutDegreeRatio`. -/
 theorem Iso.hasMinOutDegreeRatio_iff {W : Type*} [Fintype V] [Fintype W]
     {D : Digraph V} {E : Digraph W} (φ : D.Iso E) {l : ℕ} :
@@ -673,15 +721,19 @@ theorem Iso.hasMinOutDegreeRatio_iff {W : Type*} [Fintype V] [Fintype W]
 admitting an `IndexedCycle` of length `t`. -/
 def HasDirectedCycleOfLengthLe (D : Digraph V) (l : ℕ) : Prop :=
   ∃ t : ℕ, 1 ≤ t ∧ t ≤ l ∧ Nonempty (D.IndexedCycle t)
+
 /-- Definitional unfolding of `Digraph.HasDirectedCycleOfLengthLe`. -/
 lemma hasDirectedCycleOfLengthLe_def (D : Digraph V) (l : ℕ) :
     D.HasDirectedCycleOfLengthLe l = ∃ t : ℕ, 1 ≤ t ∧ t ≤ l ∧ Nonempty (D.IndexedCycle t) := rfl
+
 @[grind =] theorem hasDirectedCycleOfLengthLe_iff {D : Digraph V} {l : ℕ} :
     D.HasDirectedCycleOfLengthLe l ↔ ∃ t : ℕ, 1 ≤ t ∧ t ≤ l ∧ Nonempty (D.IndexedCycle t) := .rfl
+
 /-- `HasDirectedCycleOfLengthLe` is monotone in the length bound `l`. -/
 theorem HasDirectedCycleOfLengthLe.mono_right {D : Digraph V} {l₁ l₂ : ℕ}
     (hle : l₁ ≤ l₂) (h : D.HasDirectedCycleOfLengthLe l₁) : D.HasDirectedCycleOfLengthLe l₂ := by
   rcases h with ⟨t, h1, htl, hC⟩; exact ⟨t, h1, htl.trans hle, hC⟩
+
 /-- Digraph isomorphisms preserve and reflect `HasDirectedCycleOfLengthLe`. -/
 theorem Iso.hasDirectedCycleOfLengthLe_iff {W : Type*} {D : Digraph V} {E : Digraph W}
     (φ : D.Iso E) {l : ℕ} :
@@ -689,10 +741,12 @@ theorem Iso.hasDirectedCycleOfLengthLe_iff {W : Type*} {D : Digraph V} {E : Digr
   constructor <;> rintro ⟨t, h1, htl, ⟨C⟩⟩
   · exact ⟨t, h1, htl, ⟨φ.indexedCycleEquiv t C⟩⟩
   · exact ⟨t, h1, htl, ⟨(φ.indexedCycleEquiv t).symm C⟩⟩
+
 /-- Any digraph with a directed cycle of length at most `l` is not acyclic. -/
 theorem HasDirectedCycleOfLengthLe.not_isAcyclic {D : Digraph V} {l : ℕ}
     (h : D.HasDirectedCycleOfLengthLe l) : ¬ D.IsAcyclic := by
   rcases h with ⟨t, h1, -, ⟨C⟩⟩; exact C.not_isAcyclic h1
+
 /-- The empty digraph `⊥` contains no directed cycle of any length `l`. -/
 theorem not_hasDirectedCycleOfLengthLe_bot (l : ℕ) :
     ¬ (⊥ : Digraph V).HasDirectedCycleOfLengthLe l :=
@@ -704,22 +758,27 @@ of length at most `l`. -/
 def CaccettaHaggkvistConjectureAt (n l : ℕ) : Prop :=
   1 ≤ n → 1 ≤ l → ∀ (D : Digraph (Fin n)),
     D.IsLoopless → D.HasMinOutDegreeRatio l → D.HasDirectedCycleOfLengthLe l
+
 /-- Definitional unfolding of `Digraph.CaccettaHaggkvistConjectureAt`. -/
 lemma caccettaHaggkvistConjectureAt_def (n l : ℕ) :
     CaccettaHaggkvistConjectureAt n l =
       (1 ≤ n → 1 ≤ l → ∀ (D : Digraph (Fin n)),
         D.IsLoopless → D.HasMinOutDegreeRatio l → D.HasDirectedCycleOfLengthLe l) := rfl
+
 theorem caccettaHaggkvistConjectureAt_iff {n l : ℕ} :
     CaccettaHaggkvistConjectureAt n l ↔
       (1 ≤ n → 1 ≤ l → ∀ (D : Digraph (Fin n)),
         D.IsLoopless → D.HasMinOutDegreeRatio l → D.HasDirectedCycleOfLengthLe l) := .rfl
+
 /-- The **Caccetta–Häggkvist conjecture** (1978): for all `1 ≤ n` and `1 ≤ l`, every loopless
 digraph on `n` vertices with minimum outdegree at least `n / l` contains a directed cycle of
 length at most `l`. -/
 def CaccettaHaggkvistConjecture : Prop := ∀ n l : ℕ, CaccettaHaggkvistConjectureAt n l
+
 /-- Definitional unfolding of `Digraph.CaccettaHaggkvistConjecture`. -/
 lemma caccettaHaggkvistConjecture_def :
     CaccettaHaggkvistConjecture = ∀ n l : ℕ, CaccettaHaggkvistConjectureAt n l := rfl
+
 theorem caccettaHaggkvistConjecture_iff :
     CaccettaHaggkvistConjecture ↔ ∀ n l : ℕ, CaccettaHaggkvistConjectureAt n l := .rfl
 

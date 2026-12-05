@@ -188,7 +188,9 @@ theorem abs_sub_le_symmetrizeDist_add {d : X → X → ℝ} (hd : QuasiUniformit
 /-- Additive symmetrization $d^+(x, y) = d(x, y) + d(y, x)$ of $d : X \to X \to \mathbb{R}$. -/
 @[expose]
 def sumSymmetrizeDist (d : X → X → ℝ) (x y : X) : ℝ := d x y + d y x
+
 lemma sumSymmetrizeDist_def (d : X → X → ℝ) : sumSymmetrizeDist d = fun x y ↦ d x y + d y x := rfl
+
 @[simp, grind =] lemma sumSymmetrizeDist_apply (d : X → X → ℝ) (x y : X) :
     sumSymmetrizeDist d x y = d x y + d y x := rfl
 
@@ -245,9 +247,12 @@ def toSymm (d : X → X → ℝ) : X ≃ Symmetrized d := Equiv.refl X
 def ofSymm (d : X → X → ℝ) : Symmetrized d ≃ X := Equiv.refl X
 
 @[simp, grind =] lemma toSymm_symm (d : X → X → ℝ) : (toSymm d).symm = ofSymm d := rfl
+
 @[simp, grind =] lemma ofSymm_symm (d : X → X → ℝ) : (ofSymm d).symm = toSymm d := rfl
+
 @[simp, grind =] lemma toSymm_ofSymm (d : X → X → ℝ) (x : Symmetrized d) :
     toSymm d (ofSymm d x) = x := rfl
+
 @[simp, grind =] lemma ofSymm_toSymm (d : X → X → ℝ) (x : X) : ofSymm d (toSymm d x) = x := rfl
 
 /-- Nonemptiness transfers to `Metric.Symmetrized d`. -/
@@ -295,9 +300,11 @@ def isometryEquivSymmetrized [MetricSpace X] (d : X → X → ℝ) [IsT0QuasiMet
 @[simp] lemma isometryEquivSymmetrized_toEquiv [MetricSpace X] (d : X → X → ℝ) [IsT0QuasiMetric d]
     (h : ∀ x y : X, dist x y = symmetrizeDist d x y) :
     (isometryEquivSymmetrized d h).toEquiv = toSymm d := rfl
+
 @[simp] lemma isometryEquivSymmetrized_apply [MetricSpace X] (d : X → X → ℝ) [IsT0QuasiMetric d]
     (h : ∀ x y : X, dist x y = symmetrizeDist d x y) (x : X) :
     isometryEquivSymmetrized d h x = toSymm d x := rfl
+
 @[simp] lemma isometryEquivSymmetrized_symm_apply [MetricSpace X] (d : X → X → ℝ)
     [IsT0QuasiMetric d] (h : ∀ x y : X, dist x y = symmetrizeDist d x y) (x : Symmetrized d) :
     (isometryEquivSymmetrized d h).symm x = ofSymm d x := rfl
@@ -331,9 +338,12 @@ def toZeroDist (d : X → X → ℝ) : X ≃ ZeroDist d := Equiv.refl X
 def ofZeroDist (d : X → X → ℝ) : ZeroDist d ≃ X := Equiv.refl X
 
 @[simp, grind =] lemma toZeroDist_symm (d : X → X → ℝ) : (toZeroDist d).symm = ofZeroDist d := rfl
+
 @[simp, grind =] lemma ofZeroDist_symm (d : X → X → ℝ) : (ofZeroDist d).symm = toZeroDist d := rfl
+
 @[simp, grind =] lemma toZeroDist_ofZeroDist (d : X → X → ℝ) (x : ZeroDist d) :
     toZeroDist d (ofZeroDist d x) = x := rfl
+
 @[simp, grind =] lemma ofZeroDist_toZeroDist (d : X → X → ℝ) (x : X) :
     ofZeroDist d (toZeroDist d x) = x := rfl
 
@@ -380,8 +390,10 @@ $d_Y(F(x), F(y)) \le d_X(x, y)$ for all $x, y \in X$. -/
 @[expose]
 def IsQuasiNonexpansive (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) : Prop :=
   ∀ x y, dY (F x) (F y) ≤ dX x y
+
 lemma isQuasiNonexpansive_def (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) :
     IsQuasiNonexpansive dX dY F = ∀ x y, dY (F x) (F y) ≤ dX x y := rfl
+
 @[grind =] lemma isQuasiNonexpansive_iff {dX : X → X → ℝ} {dY : Y → Y → ℝ} {F : X → Y} :
     IsQuasiNonexpansive dX dY F ↔ ∀ x y, dY (F x) (F y) ≤ dX x y := Iff.rfl
 
@@ -439,8 +451,10 @@ $d_Y(F(x), F(y)) = d_X(x, y)$ for all $x, y \in X$. -/
 @[expose]
 def IsQuasiMetricEmbedding (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) : Prop :=
   ∀ x y, dY (F x) (F y) = dX x y
+
 lemma isQuasiMetricEmbedding_def (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) :
     IsQuasiMetricEmbedding dX dY F = ∀ x y, dY (F x) (F y) = dX x y := rfl
+
 @[grind =] lemma isQuasiMetricEmbedding_iff {dX : X → X → ℝ} {dY : Y → Y → ℝ} {F : X → Y} :
     IsQuasiMetricEmbedding dX dY F ↔ ∀ x y, dY (F x) (F y) = dX x y := Iff.rfl
 
@@ -478,8 +492,10 @@ bijective quasi-metric isometric embedding. -/
 @[expose]
 def IsQuasiMetricIsometry (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) : Prop :=
   Bijective F ∧ IsQuasiMetricEmbedding dX dY F
+
 lemma isQuasiMetricIsometry_def (dX : X → X → ℝ) (dY : Y → Y → ℝ) (F : X → Y) :
     IsQuasiMetricIsometry dX dY F = (Bijective F ∧ IsQuasiMetricEmbedding dX dY F) := rfl
+
 @[simp, grind =] lemma isQuasiMetricIsometry_iff {dX : X → X → ℝ} {dY : Y → Y → ℝ} {F : X → Y} :
     IsQuasiMetricIsometry dX dY F ↔ Bijective F ∧ IsQuasiMetricEmbedding dX dY F := Iff.rfl
 
@@ -517,6 +533,7 @@ instance instEquivLike : EquivLike (QuasiMetricEquiv dX dY) X Y where
   DFunLike.ext e₁ e₂ h
 
 @[simp] lemma coe_toEquiv (e : QuasiMetricEquiv dX dY) : ⇑e.toEquiv = e := rfl
+
 @[simp] lemma coe_mk (e : X ≃ Y) (h : ∀ x y, dY (e x) (e y) = dX x y) : ⇑(mk e h) = e := rfl
 
 /-- Pointwise preservation of directed distances by a `Metric.QuasiMetricEquiv`. -/
@@ -548,8 +565,10 @@ protected def symm (e : QuasiMetricEquiv dX dY) : QuasiMetricEquiv dY dX where
 
 @[simp] lemma symm_apply_apply (e : QuasiMetricEquiv dX dY) (x : X) : e.symm (e x) = x :=
   e.left_inv x
+
 @[simp] lemma apply_symm_apply (e : QuasiMetricEquiv dX dY) (y : Y) : e (e.symm y) = y :=
   e.right_inv y
+
 @[simp] lemma symm_symm (e : QuasiMetricEquiv dX dY) : e.symm.symm = e := rfl
 
 /-- Composition of `Metric.QuasiMetricEquiv` equivalences. -/
@@ -586,6 +605,7 @@ def toSymmIsometryEquiv [IsT0QuasiMetric dX] [IsT0QuasiMetric dY] (e : QuasiMetr
 @[simp] lemma toSymmIsometryEquiv_apply [IsT0QuasiMetric dX] [IsT0QuasiMetric dY]
     (e : QuasiMetricEquiv dX dY) (p : Symmetrized dX) :
     e.toSymmIsometryEquiv p = toSymm dY (e (ofSymm dX p)) := rfl
+
 @[simp] lemma toSymmIsometryEquiv_symm_apply [IsT0QuasiMetric dX] [IsT0QuasiMetric dY]
     (e : QuasiMetricEquiv dX dY) (q : Symmetrized dY) :
     e.toSymmIsometryEquiv.symm q = toSymm dX (e.symm (ofSymm dY q)) := rfl
@@ -602,6 +622,7 @@ def toZeroDistOrderIso [IsT0QuasiMetric dX] [IsT0QuasiMetric dY] (e : QuasiMetri
 @[simp] lemma toZeroDistOrderIso_apply [IsT0QuasiMetric dX] [IsT0QuasiMetric dY]
     (e : QuasiMetricEquiv dX dY) (p : ZeroDist dX) :
     e.toZeroDistOrderIso p = toZeroDist dY (e (ofZeroDist dX p)) := rfl
+
 @[simp] lemma toZeroDistOrderIso_symm_apply [IsT0QuasiMetric dX] [IsT0QuasiMetric dY]
     (e : QuasiMetricEquiv dX dY) (q : ZeroDist dY) :
     e.toZeroDistOrderIso.symm q = toZeroDist dX (e.symm (ofZeroDist dY q)) := rfl
@@ -615,8 +636,10 @@ $d(T(x), T(y)) \le c \, d(x, y)$ for all $x, y \in X$. -/
 @[expose]
 def IsQuasiContractionWith (d : X → X → ℝ) (c : ℝ) (T : X → X) : Prop :=
   ∀ x y, d (T x) (T y) ≤ c * d x y
+
 lemma isQuasiContractionWith_def (d : X → X → ℝ) (c : ℝ) (T : X → X) :
     IsQuasiContractionWith d c T = ∀ x y, d (T x) (T y) ≤ c * d x y := rfl
+
 @[grind =] lemma isQuasiContractionWith_iff {d : X → X → ℝ} {c : ℝ} {T : X → X} :
     IsQuasiContractionWith d c T ↔ ∀ x y, d (T x) (T y) ≤ c * d x y := Iff.rfl
 
@@ -632,8 +655,10 @@ such that `IsQuasiContractionWith d c T` holds. -/
 @[expose]
 def IsQuasiContraction (d : X → X → ℝ) (T : X → X) : Prop :=
   ∃ c, 0 < c ∧ c < 1 ∧ IsQuasiContractionWith d c T
+
 lemma isQuasiContraction_def (d : X → X → ℝ) (T : X → X) :
     IsQuasiContraction d T = ∃ c, 0 < c ∧ c < 1 ∧ IsQuasiContractionWith d c T := rfl
+
 @[grind =] lemma isQuasiContraction_iff {d : X → X → ℝ} {T : X → X} :
     IsQuasiContraction d T ↔ ∃ c, 0 < c ∧ c < 1 ∧ IsQuasiContractionWith d c T := Iff.rfl
 
@@ -666,8 +691,10 @@ variable {X : Type*}
 /-- Subspace restriction of $d : X \to X \to \mathbb{R}$ to a subset $A \subseteq X$. -/
 @[expose]
 def restrictQuasiMetric (d : X → X → ℝ) (A : Set X) (x y : A) : ℝ := d x.1 y.1
+
 lemma restrictQuasiMetric_def (d : X → X → ℝ) (A : Set X) :
     restrictQuasiMetric d A = fun x y : A ↦ d x.1 y.1 := rfl
+
 @[simp, grind =] lemma restrictQuasiMetric_apply (d : X → X → ℝ) (A : Set X) (x y : A) :
     restrictQuasiMetric d A x y = d x.1 y.1 := rfl
 
@@ -716,8 +743,10 @@ variable {X : Type u} {Y : Type v}
 @[expose]
 def IsBicomplete {X : Type*} (d : X → X → ℝ) [IsT0QuasiMetric d] : Prop :=
   CompleteSpace (Symmetrized d)
+
 lemma isBicomplete_def (d : X → X → ℝ) [IsT0QuasiMetric d] :
     IsBicomplete d = CompleteSpace (Symmetrized d) := rfl
+
 @[simp, grind =] lemma isBicomplete_iff {d : X → X → ℝ} [IsT0QuasiMetric d] :
     IsBicomplete d ↔ CompleteSpace (Symmetrized d) := Iff.rfl
 
@@ -773,6 +802,7 @@ abbrev Bicompletion (d : X → X → ℝ) [IsT0QuasiMetric d] : Type u :=
 @[expose]
 def bicompletionCoe (d : X → X → ℝ) [IsT0QuasiMetric d] (x : X) : Bicompletion d :=
   (toSymm d x : UniformSpace.Completion (Symmetrized d))
+
 lemma bicompletionCoe_def (d : X → X → ℝ) [IsT0QuasiMetric d] (x : X) :
     bicompletionCoe d x = (toSymm d x : UniformSpace.Completion (Symmetrized d)) := rfl
 
@@ -782,6 +812,7 @@ uniform completion of `Symmetrized d`. -/
 noncomputable def bicompletionDist (d : X → X → ℝ) [IsT0QuasiMetric d] :
     Bicompletion d → Bicompletion d → ℝ :=
   UniformSpace.Completion.extension₂ (fun x y : Symmetrized d ↦ d (ofSymm d x) (ofSymm d y))
+
 lemma bicompletionDist_def (d : X → X → ℝ) [IsT0QuasiMetric d] :
     bicompletionDist d = UniformSpace.Completion.extension₂
       (fun x y : Symmetrized d ↦ d (ofSymm d x) (ofSymm d y)) := rfl
@@ -958,6 +989,7 @@ instance instFunLike : FunLike (AsymmetricNorm E) E ℝ where
     | ⟨_, _, _, _, _⟩, ⟨_, _, _, _, _⟩, rfl => rfl
 
 @[ext] theorem ext ⦃p q : AsymmetricNorm E⦄ (h : ∀ v, p v = q v) : p = q := DFunLike.ext p q h
+
 @[simp] lemma coe_mk (f : E → ℝ) (h₁ h₂ h₃ h₄) : ⇑(mk f h₁ h₂ h₃ h₄) = f := rfl
 
 /-- Nonnegativity $0 \le p(v)$ of an asymmetric norm. -/
@@ -982,7 +1014,9 @@ theorem map_zero (p : AsymmetricNorm E) : p 0 = 0 := by
 /-- The symmetrized norm $\|v\|_p^s = \max(p(v), p(-v))$ associated to an asymmetric norm $p$. -/
 @[expose]
 def symmNorm (p : AsymmetricNorm E) (v : E) : ℝ := max (p v) (p (-v))
+
 lemma symmNorm_def (p : AsymmetricNorm E) : p.symmNorm = fun v ↦ max (p v) (p (-v)) := rfl
+
 @[simp, grind =] lemma symmNorm_apply (p : AsymmetricNorm E) (v : E) :
     p.symmNorm v = max (p v) (p (-v)) := rfl
 
@@ -991,6 +1025,7 @@ theorem symmNorm_nonneg (p : AsymmetricNorm E) (v : E) : 0 ≤ p.symmNorm v :=
   (p.nonneg v).trans (le_max_left _ _)
 
 lemma symmNorm_zero (p : AsymmetricNorm E) : p.symmNorm 0 = 0 := by simp [symmNorm_apply]
+
 lemma symmNorm_neg (p : AsymmetricNorm E) (v : E) : p.symmNorm (-v) = p.symmNorm v := by
   simp [symmNorm_apply, max_comm]
 
@@ -1045,7 +1080,9 @@ def toNormedSpace (p : AsymmetricNorm E) :
 $p$. -/
 @[expose]
 def quasiMetric (p : AsymmetricNorm E) (v w : E) : ℝ := p (w - v)
+
 lemma quasiMetric_def (p : AsymmetricNorm E) : p.quasiMetric = fun v w ↦ p (w - v) := rfl
+
 @[simp, grind =] lemma quasiMetric_apply (p : AsymmetricNorm E) (v w : E) :
     p.quasiMetric v w = p (w - v) := rfl
 
@@ -1096,7 +1133,9 @@ section CanonicalQuasiMetrics
 /-- Canonical *upper quasi-metric* $u(s, t) = \max(t - s, 0)$ on $\mathbb{R}$. -/
 @[expose]
 def upperQuasiMetric (s t : ℝ) : ℝ := max (t - s) 0
+
 lemma upperQuasiMetric_def : upperQuasiMetric = fun s t : ℝ ↦ max (t - s) 0 := rfl
+
 @[simp, grind =] lemma upperQuasiMetric_apply (s t : ℝ) : upperQuasiMetric s t = max (t - s) 0 :=
   rfl
 
@@ -1148,7 +1187,9 @@ def upperQuasiMetricZeroDistOrderIso : ℝ ≃o ZeroDist upperQuasiMetric where
 /-- Canonical *lower quasi-metric* $\ell(s, t) = \max(s - t, 0)$ on $\mathbb{R}$. -/
 @[expose]
 def lowerQuasiMetric (s t : ℝ) : ℝ := max (s - t) 0
+
 lemma lowerQuasiMetric_def : lowerQuasiMetric = fun s t : ℝ ↦ max (s - t) 0 := rfl
+
 @[simp, grind =] lemma lowerQuasiMetric_apply (s t : ℝ) : lowerQuasiMetric s t = max (s - t) 0 :=
   rfl
 
@@ -1183,8 +1224,10 @@ theorem isBicomplete_lowerQuasiMetric : IsBicomplete lowerQuasiMetric :=
 0)$ on $\mathbb{Z}$. -/
 @[expose]
 def upperQuasiMetricInt (m n : ℤ) : ℝ := max ((n : ℝ) - (m : ℝ)) 0
+
 lemma upperQuasiMetricInt_def :
     upperQuasiMetricInt = fun m n : ℤ ↦ max ((n : ℝ) - (m : ℝ)) 0 := rfl
+
 @[simp, grind =] lemma upperQuasiMetricInt_apply (m n : ℤ) :
     upperQuasiMetricInt m n = max ((n : ℝ) - (m : ℝ)) 0 := rfl
 
@@ -1214,8 +1257,10 @@ theorem isBicomplete_upperQuasiMetricInt : IsBicomplete upperQuasiMetricInt :=
 $u_{\times}((p_1, p_2), (q_1, q_2)) = \max(\max(q_1 - p_1, 0), \max(q_2 - p_2, 0))$. -/
 @[expose]
 def upperQuasiMetricProd (p q : ℝ × ℝ) : ℝ := max (max (q.1 - p.1) 0) (max (q.2 - p.2) 0)
+
 lemma upperQuasiMetricProd_def :
     upperQuasiMetricProd = fun p q : ℝ × ℝ ↦ max (max (q.1 - p.1) 0) (max (q.2 - p.2) 0) := rfl
+
 @[simp, grind =] lemma upperQuasiMetricProd_apply (p q : ℝ × ℝ) :
     upperQuasiMetricProd p q = max (max (q.1 - p.1) 0) (max (q.2 - p.2) 0) := rfl
 
@@ -1259,9 +1304,11 @@ $u_n(x, y) = \max_{i \in \mathrm{Fin}\,n} \max(y_i - x_i, 0)$ (equal to $0$ when
 @[expose]
 def upperQuasiMetricPi (n : ℕ) (x y : Fin n → ℝ) : ℝ :=
   Finset.univ.fold max 0 fun i ↦ max (y i - x i) 0
+
 lemma upperQuasiMetricPi_def (n : ℕ) :
     upperQuasiMetricPi n = fun x y : Fin n → ℝ ↦
       Finset.univ.fold max 0 fun i ↦ max (y i - x i) 0 := rfl
+
 @[simp, grind =] lemma upperQuasiMetricPi_apply (n : ℕ) (x y : Fin n → ℝ) :
     upperQuasiMetricPi n x y = Finset.univ.fold max 0 fun i ↦ max (y i - x i) 0 := rfl
 

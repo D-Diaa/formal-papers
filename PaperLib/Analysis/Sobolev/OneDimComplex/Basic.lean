@@ -432,26 +432,42 @@ namespace HkOpen1D
 variable {Ω : Opens ℝ} {k : ℕ}
 
 instance : Zero (HkOpen1D Ω k) := ⟨⟨0, 0⟩⟩
+
 instance : Add (HkOpen1D Ω k) := ⟨fun f g ↦ ⟨f.re + g.re, f.im + g.im⟩⟩
+
 instance : Neg (HkOpen1D Ω k) := ⟨fun f ↦ ⟨-f.re, -f.im⟩⟩
+
 instance : Sub (HkOpen1D Ω k) := ⟨fun f g ↦ ⟨f.re - g.re, f.im - g.im⟩⟩
+
 instance : SMul ℕ (HkOpen1D Ω k) := ⟨fun n f ↦ ⟨n • f.re, n • f.im⟩⟩
+
 instance : SMul ℤ (HkOpen1D Ω k) := ⟨fun n f ↦ ⟨n • f.re, n • f.im⟩⟩
+
 instance : SMul ℂ (HkOpen1D Ω k) :=
   ⟨fun c f ↦ ⟨c.re • f.re - c.im • f.im, c.im • f.re + c.re • f.im⟩⟩
 
 @[simp, grind =] theorem zero_re : (0 : HkOpen1D Ω k).re = 0 := rfl
+
 @[simp, grind =] theorem zero_im : (0 : HkOpen1D Ω k).im = 0 := rfl
+
 @[simp, grind =] theorem add_re (f g : HkOpen1D Ω k) : (f + g).re = f.re + g.re := rfl
+
 @[simp, grind =] theorem add_im (f g : HkOpen1D Ω k) : (f + g).im = f.im + g.im := rfl
+
 @[simp, grind =] theorem neg_re (f : HkOpen1D Ω k) : (-f).re = -f.re := rfl
+
 @[simp, grind =] theorem neg_im (f : HkOpen1D Ω k) : (-f).im = -f.im := rfl
+
 @[simp, grind =] theorem sub_re (f g : HkOpen1D Ω k) : (f - g).re = f.re - g.re := rfl
+
 @[simp, grind =] theorem sub_im (f g : HkOpen1D Ω k) : (f - g).im = f.im - g.im := rfl
+
 @[simp, grind =] theorem smul_re (c : ℂ) (f : HkOpen1D Ω k) :
     (c • f).re = c.re • f.re - c.im • f.im := rfl
+
 @[simp, grind =] theorem smul_im (c : ℂ) (f : HkOpen1D Ω k) :
     (c • f).im = c.im • f.re + c.re • f.im := rfl
+
 @[simp, grind =] theorem mk_re_im (f : HkOpen1D Ω k) : (⟨f.re, f.im⟩ : HkOpen1D Ω k) = f := rfl
 
 instance : AddCommGroup (HkOpen1D Ω k) :=

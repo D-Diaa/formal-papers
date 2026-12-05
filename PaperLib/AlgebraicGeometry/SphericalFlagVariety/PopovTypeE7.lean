@@ -58,11 +58,17 @@ section TypeE7
 /-! ### Section 1: `E_7` Shell Setup, Diagram Symmetry, and Generic Shell Helpers -/
 
 private abbrev e7I0 : Fin DynkinType.E7.rank := ⟨0, by decide⟩
+
 private abbrev e7I1 : Fin DynkinType.E7.rank := ⟨1, by decide⟩
+
 private abbrev e7I2 : Fin DynkinType.E7.rank := ⟨2, by decide⟩
+
 private abbrev e7I3 : Fin DynkinType.E7.rank := ⟨3, by decide⟩
+
 private abbrev e7I4 : Fin DynkinType.E7.rank := ⟨4, by decide⟩
+
 private abbrev e7I5 : Fin DynkinType.E7.rank := ⟨5, by decide⟩
+
 private abbrev e7I6 : Fin DynkinType.E7.rank := ⟨6, by decide⟩
 
 private def e7r (x0 x1 x2 x3 x4 x5 x6 : ℤ) : List ℤ :=
@@ -392,6 +398,7 @@ private def e7Neg2b : List (List ℤ) :=
     e7r 0 (-1) (-1) (-2) (-1) 0 0, e7r 0 (-1) (-1) (-1) (-1) (-1) (-1),
     e7r 0 (-1) (-1) (-1) (-1) (-1) 0, e7r 0 (-1) (-1) (-1) (-1) 0 0, e7r 0 (-1) (-1) (-1) 0 0 0,
     e7r 0 0 (-1) (-1) (-1) (-1) (-1), e7r 0 0 (-1) (-1) (-1) (-1) 0, e7r 0 0 (-1) (-1) (-1) 0 0 ]
+
 private def e7Neg2 : List (List ℤ) := e7NegCommon ++ e7Neg2b
 
 private def e7Neg3b : List (List ℤ) :=
@@ -405,6 +412,7 @@ private def e7Neg3b : List (List ℤ) :=
     e7r 0 (-1) (-1) (-1) (-1) (-1) (-1), e7r 0 (-1) (-1) (-1) (-1) (-1) 0,
     e7r 0 (-1) (-1) (-1) (-1) 0 0, e7r 0 (-1) (-1) (-1) 0 0 0, e7r 0 (-1) 0 (-1) (-1) (-1) (-1),
     e7r 0 (-1) 0 (-1) (-1) (-1) 0, e7r 0 (-1) 0 (-1) (-1) 0 0, e7r 0 (-1) 0 (-1) 0 0 0 ]
+
 private def e7Neg3 : List (List ℤ) := e7NegCommon ++ e7Neg3b
 
 private def e7Neg4b : List (List ℤ) :=
@@ -419,15 +427,19 @@ private def e7Neg4b : List (List ℤ) :=
     e7r 0 (-1) 0 (-1) (-1) (-1) (-1), e7r 0 (-1) 0 (-1) (-1) (-1) 0, e7r 0 (-1) 0 (-1) (-1) 0 0,
     e7r 0 0 (-1) (-1) (-1) (-1) (-1), e7r 0 0 (-1) (-1) (-1) (-1) 0, e7r 0 0 (-1) (-1) (-1) 0 0,
     e7r 0 0 0 (-1) (-1) (-1) (-1) ]
+
 private def e7Neg4 : List (List ℤ) := e7NegCommon ++ e7Neg4b
 
 private theorem e7_neg2_check : checkNegRootsList 7 2 e7Neg2 = true := by decide
+
 private theorem e7_neg3_check : checkNegRootsList 7 3 e7Neg3 = true := by decide
+
 private theorem e7_neg4_check : checkNegRootsList 7 4 e7Neg4 = true := by decide
 
 /-! ### Section 3: Node 0 (5-Grading with 1D `𝔤_2`) -/
 
 private def e7HighestRoot : List ℤ := e7r 2 2 3 4 3 2 1
+
 private def e7NegHighestRoot : List ℤ := e7r (-2) (-2) (-3) (-4) (-3) (-2) (-1)
 
 private def e7Node0W1 : List (List ℤ) :=
@@ -618,6 +630,7 @@ private theorem e7_node5_Y2_check :
     checkTriangular (e7Imgs 2 e7Node5Y2 e7Node5Y2Ord) e7Node5Y2Targets = true := by decide
 
 private theorem e7_node5_W1Ord_nodup : e7Node5W1Ord.Nodup := by decide
+
 private theorem e7_node5_Y2Ord_nodup : e7Node5Y2Ord.Nodup := by decide
 
 private def e7Node5FromU (u0 u1 u2 u3 u4 : ℤ) : List ℤ :=
@@ -804,6 +817,7 @@ private theorem e7_node1_ker_zero :
         (bracketSpec 7 (e7LinSpec e7Node1Y2) (e7LinSpec e7Node1Y0))))) = true := by decide
 
 private theorem e7_node1_G2_nodup : e7Node1G2.Nodup := by decide
+
 private theorem e7_node1_G2_cov : e7Node1G2.all (fun r ↦ decide (r ∈ e7Node1G2)) = true := by decide
 
 private def e7Bool01 (b : Bool) : ℤ := if b then 1 else 0
@@ -1134,10 +1148,14 @@ private theorem e7_node6_preimages_check :
         (scaleSpec 7 (-pr.1) (rootSpec 7 r)))) = true := by decide
 
 private theorem e7_node6_G1_nodup : e7Node6G1.Nodup := by decide
+
 private theorem e7_node6_Gm1_nodup : e7Node6Gm1.Nodup := by decide
+
 private theorem e7_node6_G1_cov : e7Node6G1.all (fun r ↦ decide (r ∈ e7Node6G1)) = true := by decide
+
 private theorem e7_node6_Gm1_cov :
     e7Node6Gm1.all (fun r ↦ decide (r ∈ e7Node6Gm1)) = true := by decide
+
 private theorem e7_node6_neg_mem :
     e7Node6G1.all (fun r ↦ decide (vecNeg 7 r ∈ e7Node6Gm1)) = true := by decide
 

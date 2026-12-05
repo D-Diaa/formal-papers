@@ -59,18 +59,22 @@ def starFrame (f : finiteFullRankFrame 𝕜 r N) : finiteFullRankFrame 𝕜 r N 
     convert f.2.map_of_surjective_injectiveₛ (starRingEnd 𝕜) e.toAddMonoidHom
       star_involutive.surjective e.injective e.map_smulₛₗ using 1
     rfl⟩
+
 /-- Matrix entries of `starFrame f` are the `star` conjugates of the entries of `f`. -/
 @[simp, grind =] theorem coe_starFrame (f : finiteFullRankFrame 𝕜 r N) :
     ((starFrame f : finiteFullRankFrame 𝕜 r N) : Fin r → Fin N → 𝕜) =
       fun i j ↦ star (f.1 i j) := by rfl
+
 /-- Applying `starFrame` twice returns the original frame. -/
 @[simp, grind =] theorem starFrame_starFrame (f : finiteFullRankFrame 𝕜 r N) :
     f.starFrame.starFrame = f :=
   Subtype.ext <| funext fun i ↦ funext fun j ↦ star_star (f.1 i j)
+
 /-- When `star` on `𝕜` is the identity, `starFrame` is the identity. -/
 @[simp] theorem starFrame_eq_self_of_trivialStar [TrivialStar 𝕜] (f : finiteFullRankFrame 𝕜 r N) :
     f.starFrame = f :=
   Subtype.ext <| funext fun i ↦ funext fun j ↦ star_trivial (f.1 i j)
+
 /-- Continuity of `starFrame` over any topological field with continuous `star`. -/
 @[fun_prop] theorem continuous_starFrame [TopologicalSpace 𝕜] [ContinuousStar 𝕜] :
     Continuous (starFrame : finiteFullRankFrame 𝕜 r N → finiteFullRankFrame 𝕜 r N) :=
@@ -91,18 +95,22 @@ private theorem linearIndependent_complex_of_real {f : Fin r → Fin N → ℝ}
   have him : ∑ k, (c k).im • f k = 0 := funext fun j ↦ by
     simpa [Complex.add_im, Complex.mul_im] using congrArg Complex.im (congrFun hc j)
   exact Complex.ext (hf (fun k ↦ (c k).re) hre i) (hf (fun k ↦ (c k).im) him i)
+
 /-- Real-to-complex frame inclusion sending a real full-rank `r`-frame in `Fin N → ℝ` to the same
 vectors viewed in `Fin N → ℂ`. -/
 def toComplex (f : finiteFullRankFrame ℝ r N) : finiteFullRankFrame ℂ r N :=
   ⟨fun i j ↦ (f.1 i j : ℂ), linearIndependent_complex_of_real f.2⟩
+
 /-- Matrix entries of `toComplex f` are the real entries of `f` coerced to `ℂ`. -/
 @[simp, grind =] theorem coe_toComplex (f : finiteFullRankFrame ℝ r N) :
     ((toComplex f : finiteFullRankFrame ℂ r N) : Fin r → Fin N → ℂ) =
       fun i j ↦ (f.1 i j : ℂ) := by rfl
+
 /-- Complex conjugation fixes frames obtained by `toComplex`. -/
 @[simp, grind =] theorem starFrame_toComplex (f : finiteFullRankFrame ℝ r N) :
     (toComplex f).starFrame = toComplex f :=
   Subtype.ext <| funext fun i ↦ funext fun j ↦ Complex.conj_ofReal (f.1 i j)
+
 /-- Continuity of `finiteFullRankFrame.toComplex`. -/
 @[fun_prop] theorem continuous_toComplex :
     Continuous (toComplex : finiteFullRankFrame ℝ r N → finiteFullRankFrame ℂ r N) :=
@@ -131,10 +139,12 @@ noncomputable def conjMap (V : finiteGrassmannian 𝕜 r N) : finiteGrassmannian
     have hrank := rank_eq_of_equiv_equiv (starRingEnd 𝕜) e.toAddEquiv
       star_involutive.bijective e.map_smulₛₗ
     exact (congrArg Cardinal.toNat hrank).symm.trans V.2⟩
+
 /-- Coordinatewise membership criterion for `conjMap`: `v ∈ (conjMap V).1 ↔ star v ∈ V.1`. -/
 @[simp, grind =] theorem mem_conjMap_iff (V : finiteGrassmannian 𝕜 r N) (v : Fin N → 𝕜) :
     v ∈ (conjMap V).1 ↔ star v ∈ V.1 :=
   Submodule.mem_map_equiv V.1 (e := (starLinearEquiv 𝕜 : (Fin N → 𝕜) ≃ₗ⋆[𝕜] (Fin N → 𝕜)))
+
 /-- Conjugation commutes with `frameSpan` and `finiteFullRankFrame.starFrame`. -/
 @[simp, grind =] theorem conjMap_frameSpan (f : finiteFullRankFrame 𝕜 r N) :
     conjMap (frameSpan f) = frameSpan f.starFrame := by
@@ -145,27 +155,34 @@ noncomputable def conjMap (V : finiteGrassmannian 𝕜 r N) : finiteGrassmannian
     ← Submodule.span_image_linearEquiv (starLinearEquiv 𝕜 : (Fin N → 𝕜) ≃ₗ⋆[𝕜] (Fin N → 𝕜)),
     ← Set.range_comp]
   rfl
+
 /-- `conjMap` is an involution: `conjMap (conjMap V) = V`. -/
 @[simp, grind =] theorem conjMap_conjMap (V : finiteGrassmannian 𝕜 r N) :
     conjMap (conjMap V) = V := by apply Subtype.ext; ext v; simp
+
 /-- `Function.Involutive` form of `conjMap_conjMap`. -/
 theorem conjMap_involutive :
     Function.Involutive (conjMap : finiteGrassmannian 𝕜 r N → finiteGrassmannian 𝕜 r N) :=
   conjMap_conjMap
+
 /-- `conjMap` is bijective on `finiteGrassmannian 𝕜 r N`. -/
 theorem conjMap_bijective :
     Function.Bijective (conjMap : finiteGrassmannian 𝕜 r N → finiteGrassmannian 𝕜 r N) :=
   conjMap_involutive.bijective
+
 /-- `conjMap` is injective on `finiteGrassmannian 𝕜 r N`. -/
 theorem conjMap_injective :
     Function.Injective (conjMap : finiteGrassmannian 𝕜 r N → finiteGrassmannian 𝕜 r N) :=
   conjMap_involutive.injective
+
 /-- Injectivity equivalence `conjMap V = conjMap W ↔ V = W`. -/
 @[simp] theorem conjMap_inj {V W : finiteGrassmannian 𝕜 r N} :
     conjMap V = conjMap W ↔ V = W := conjMap_injective.eq_iff
+
 /-- When the involution on `𝕜` is trivial, `conjMap` is the identity. -/
 @[simp] theorem conjMap_eq_self_of_trivialStar [TrivialStar 𝕜] (V : finiteGrassmannian 𝕜 r N) :
     conjMap V = V := by apply Subtype.ext; ext v; simp
+
 /-- Compatibility of `conjMap` with coordinate graphs: `conjMap (graph A) = graph (A.map star)`. -/
 @[simp, grind =] theorem conjMap_graph (A : Matrix (Fin r) (Fin q) 𝕜) :
     conjMap (graph A) = graph (A.map star) := by
@@ -173,16 +190,19 @@ theorem conjMap_injective :
   rw [mem_conjMap_iff, mem_graph_iff, mem_graph_iff]
   constructor <;> intro hv <;> ext k <;>
     simpa [vecMul, dotProduct, star_sum, star_mul'] using congrArg star (congrFun hv k)
+
 /-- Compatibility of `conjMap` with `ambientInclusion`. -/
 @[simp, grind =] theorem conjMap_ambientInclusion {M : ℕ} (h : N ≤ M)
     (V : finiteGrassmannian 𝕜 r N) :
     conjMap (ambientInclusion h V) = ambientInclusion h (conjMap V) := by
   apply Subtype.ext; ext v
   simp only [mem_conjMap_iff, mem_ambientInclusion, Pi.star_apply, star_eq_zero]; rfl
+
 /-- Compatibility of `conjMap` with one-step `ambientStabilization`. -/
 @[simp, grind =] theorem conjMap_ambientStabilization (V : finiteGrassmannian 𝕜 r N) :
     conjMap (ambientStabilization V) = ambientStabilization (conjMap V) := by
   rw [← ambientInclusion_succ, ← ambientInclusion_succ, conjMap_ambientInclusion]
+
 /-- Continuity of `conjMap` over any topological field with continuous `star`. -/
 @[fun_prop] theorem continuous_conjMap [TopologicalSpace 𝕜] [ContinuousStar 𝕜] :
     Continuous (conjMap : finiteGrassmannian 𝕜 r N → finiteGrassmannian 𝕜 r N) :=
@@ -207,9 +227,11 @@ variable {𝕜 r N}
 /-- Evaluation of `conjHomeomorph 𝕜 r N` is `conjMap`. -/
 @[simp, grind =] theorem conjHomeomorph_apply (V : finiteGrassmannian 𝕜 r N) :
     conjHomeomorph 𝕜 r N V = conjMap V := by rfl
+
 /-- `conjHomeomorph 𝕜 r N` is self-inverse. -/
 @[simp, grind =] theorem conjHomeomorph_symm :
     (conjHomeomorph 𝕜 r N).symm = conjHomeomorph 𝕜 r N := by rfl
+
 /-- When `star` on `𝕜` is trivial, `conjHomeomorph 𝕜 r N` is the identity homeomorphism. -/
 @[simp] theorem conjHomeomorph_eq_refl_of_trivialStar [TrivialStar 𝕜] :
     conjHomeomorph 𝕜 r N = Homeomorph.refl (finiteGrassmannian 𝕜 r N) := by
@@ -228,15 +250,19 @@ private noncomputable def euclideanConjRLIE :
   left_inv x := by ext j; simp
   right_inv x := by ext j; simp
   norm_map' x := by simp [EuclideanSpace.norm_eq]
+
 private theorem euclideanConjRLIE_involutive (x : EuclideanSpace 𝕜 (Fin N)) :
     euclideanConjRLIE (euclideanConjRLIE x) = x := by ext j; simp [euclideanConjRLIE]
+
 private theorem inner_euclideanConjRLIE (x y : EuclideanSpace 𝕜 (Fin N)) :
     ⟪euclideanConjRLIE x, euclideanConjRLIE y⟫_𝕜 = star ⟪x, y⟫_𝕜 := by
   simp [euclideanConjRLIE, PiLp.inner_apply, mul_comm]
+
 private theorem mem_toEuclidean_conjMap_iff (V : finiteGrassmannian 𝕜 r N)
     (x : EuclideanSpace 𝕜 (Fin N)) :
     x ∈ (conjMap V).toEuclidean ↔ euclideanConjRLIE x ∈ V.toEuclidean := by
   rw [mem_toEuclidean, mem_conjMap_iff, mem_toEuclidean]; rfl
+
 /-- Over `ℝ` or `ℂ`, conjugation commutes with taking orthogonal complements:
 `(conjMap V).orthogonal = conjMap V.orthogonal`. -/
 @[simp, grind =] theorem orthogonal_conjMap (V : finiteGrassmannian 𝕜 r N) :
@@ -257,6 +283,7 @@ private theorem mem_toEuclidean_conjMap_iff (V : finiteGrassmannian 𝕜 r N)
     rw [euclideanConjRLIE_involutive, euclideanConjRLIE_involutive,
       hy (euclideanConjRLIE x) hx, star_zero] at h1
     exact h1
+
 private theorem starProjectionMap_conjMap_apply (V : finiteGrassmannian 𝕜 r N)
     (x : EuclideanSpace 𝕜 (Fin N)) :
     starProjectionMap (conjMap V) (euclideanConjRLIE x) =
@@ -270,6 +297,7 @@ private theorem starProjectionMap_conjMap_apply (V : finiteGrassmannian 𝕜 r N
     have h0 : ⟪x - V.toEuclidean.starProjection x, euclideanConjRLIE w⟫_𝕜 = 0 := by
       rw [← inner_conj_symm, (Submodule.mem_orthogonal V.toEuclidean _).1 horth _ hw, map_zero]
     rw [← map_sub, ← euclideanConjRLIE_involutive w, inner_euclideanConjRLIE, h0, star_zero]
+
 /-- Over `ℝ` or `ℂ`, coordinatewise conjugation preserves the Kato projection-gap distance. -/
 @[simp, grind =] theorem gapDist_conjMap (V W : finiteGrassmannian 𝕜 r N) :
     gapDist (conjMap V) (conjMap W) = gapDist V W := by
@@ -306,12 +334,14 @@ private theorem map_finsuppStar_toInfinite (V : finiteGrassmannian 𝕜 k n) :
   rw [Submodule.mem_map_equiv (e := Finsupp.mapRange.linearEquiv (starLinearEquiv 𝕜 : 𝕜 ≃ₗ⋆[𝕜] 𝕜)),
     mem_toInfinite, mem_toInfinite]
   simp [finiteGrassmannian.mem_conjMap_iff, Pi.star_def]
+
 /-- Coordinatewise conjugation involution $\tau_{k, \infty} : \mathrm{Gr}_k(\mathbb{K}^\infty) \to
 \mathrm{Gr}_k(\mathbb{K}^\infty)$ on the infinite Grassmannian. -/
 noncomputable def conjMap (W : infiniteGrassmannian 𝕜 k) : infiniteGrassmannian 𝕜 k :=
   ⟨W.1.map (Finsupp.mapRange.linearEquiv (starLinearEquiv 𝕜 : 𝕜 ≃ₗ⋆[𝕜] 𝕜)).toLinearMap, by
     obtain ⟨n, V, rfl⟩ := exists_toInfinite_eq W
     rw [map_finsuppStar_toInfinite V]; exact (toInfinite (finiteGrassmannian.conjMap V)).2⟩
+
 /-- Coordinatewise membership criterion for `infiniteGrassmannian.conjMap`. -/
 @[simp, grind =] theorem mem_conjMap_iff (W : infiniteGrassmannian 𝕜 k) (w : ℕ →₀ 𝕜) :
     w ∈ (conjMap W).1 ↔ w.mapRange star (star_zero 𝕜) ∈ W.1 := by
@@ -319,33 +349,39 @@ noncomputable def conjMap (W : infiniteGrassmannian 𝕜 k) : infiniteGrassmanni
       (Finsupp.mapRange.linearEquiv (starLinearEquiv 𝕜 : 𝕜 ≃ₗ⋆[𝕜] 𝕜)).toLinearMap ↔ _
   rw [Submodule.mem_map_equiv (e := Finsupp.mapRange.linearEquiv (starLinearEquiv 𝕜 : 𝕜 ≃ₗ⋆[𝕜] 𝕜))]
   rfl
+
 /-- `infiniteGrassmannian.conjMap` is an involution. -/
 @[simp, grind =] theorem conjMap_conjMap (W : infiniteGrassmannian 𝕜 k) :
     conjMap (conjMap W) = W := by
   apply Subtype.ext; ext w; rw [mem_conjMap_iff, mem_conjMap_iff]
   have h : (w.mapRange star (star_zero 𝕜)).mapRange star (star_zero 𝕜) = w := by ext m; simp
   rw [h]
+
 /-- `Function.Involutive` form of `infiniteGrassmannian.conjMap_conjMap`. -/
 theorem conjMap_involutive :
     Function.Involutive (conjMap : infiniteGrassmannian 𝕜 k → infiniteGrassmannian 𝕜 k) :=
   conjMap_conjMap
+
 /-- Finite-stage inclusion `toInfinite` is equivariant with respect to `conjMap`. -/
 @[simp, grind =] theorem toInfinite_conjMap (V : finiteGrassmannian 𝕜 k n) :
     toInfinite (finiteGrassmannian.conjMap V) = conjMap (toInfinite V) := by
   apply Subtype.ext; ext w
   simp only [mem_toInfinite, finiteGrassmannian.mem_conjMap_iff, mem_conjMap_iff,
     Finsupp.mapRange_apply, Pi.star_def, star_eq_zero]
+
 /-- Conjugation fixes `infiniteGrassmannian.basepoint`. -/
 @[simp, grind =] theorem conjMap_basepoint : conjMap (basepoint 𝕜 k) = basepoint 𝕜 k := by
   apply Subtype.ext; ext w
   simp only [mem_conjMap_iff, coe_basepoint, Finsupp.mem_supported,
     Finsupp.support_mapRange_of_injective (star_zero 𝕜) w star_injective]
+
 /-- When `star` on `𝕜` is the identity, `infiniteGrassmannian.conjMap` is the identity. -/
 @[simp] theorem conjMap_eq_self_of_trivialStar [TrivialStar 𝕜] (W : infiniteGrassmannian 𝕜 k) :
     conjMap W = W := by
   apply Subtype.ext; ext w
   have h : w.mapRange star (star_zero 𝕜) = w := by ext m; simp
   rw [mem_conjMap_iff, h]
+
 /-- Continuity of `infiniteGrassmannian.conjMap` in the final stage topology. -/
 @[fun_prop] theorem continuous_conjMap [TopologicalSpace 𝕜] [ContinuousStar 𝕜] :
     Continuous (conjMap : infiniteGrassmannian 𝕜 k → infiniteGrassmannian 𝕜 k) :=
@@ -372,9 +408,11 @@ variable {𝕜 k}
 /-- Evaluation of `infiniteGrassmannian.conjHomeomorph 𝕜 k` is `conjMap`. -/
 @[simp, grind =] theorem conjHomeomorph_apply (W : infiniteGrassmannian 𝕜 k) :
     conjHomeomorph 𝕜 k W = conjMap W := by rfl
+
 /-- `infiniteGrassmannian.conjHomeomorph 𝕜 k` is self-inverse. -/
 @[simp, grind =] theorem conjHomeomorph_symm :
     (conjHomeomorph 𝕜 k).symm = conjHomeomorph 𝕜 k := by rfl
+
 /-- When `star` on `𝕜` is trivial, `infiniteGrassmannian.conjHomeomorph 𝕜 k` is the identity. -/
 @[simp] theorem conjHomeomorph_eq_refl_of_trivialStar [TrivialStar 𝕜] :
     conjHomeomorph 𝕜 k = Homeomorph.refl (infiniteGrassmannian 𝕜 k) := by
@@ -401,6 +439,7 @@ private def complexSubspaceOfReal (U : Submodule ℝ (Fin N → ℝ)) : Submodul
       funext fun j ↦ by simp [Complex.mul_im]
     exact ⟨hre ▸ U.sub_mem (U.smul_mem c.re hz.1) (U.smul_mem c.im hz.2),
       him ▸ U.add_mem (U.smul_mem c.re hz.2) (U.smul_mem c.im hz.1)⟩
+
 private theorem span_toComplex_eq_complexSubspaceOfReal (f : finiteFullRankFrame ℝ r N) :
     Submodule.span ℂ (Set.range f.toComplex.1) = complexSubspaceOfReal (frameSpan f).1 := by
   ext z; rw [Submodule.mem_span_range_iff_exists_fun]
@@ -416,6 +455,7 @@ private theorem span_toComplex_eq_complexSubspaceOfReal (f : finiteFullRankFrame
     refine ⟨fun i ↦ ⟨a i, b i⟩, funext fun j ↦ Complex.ext ?_ ?_⟩
     · simpa [Complex.mul_re] using congrFun ha j
     · simpa [Complex.mul_im] using congrFun hb j
+
 /-- Real-to-complex Grassmannian map $\iota_{\mathbb{R}, \mathbb{C}} : \mathrm{Gr}_r(\mathbb{R}^N)
 \to \mathrm{Gr}_r(\mathbb{C}^N)$ sending a real $r$-plane $V \subseteq \mathbb{R}^N$ to its
 complexification $V_{\mathbb{C}} = \{z \in \mathbb{C}^N \mid \mathrm{Re}(z) \in V \text{ and }
@@ -425,38 +465,46 @@ noncomputable def toComplex (V : finiteGrassmannian ℝ r N) : finiteGrassmannia
     obtain ⟨f, rfl⟩ := frameSpan_surjective V
     rw [← span_toComplex_eq_complexSubspaceOfReal f, ← coe_frameSpan]
     exact (frameSpan f.toComplex).2⟩
+
 /-- Real-imaginary coordinate characterization of membership in `toComplex V`. -/
 @[simp, grind =] theorem mem_toComplex_iff (V : finiteGrassmannian ℝ r N) (z : Fin N → ℂ) :
     z ∈ (toComplex V).1 ↔ (fun j ↦ (z j).re) ∈ V.1 ∧ (fun j ↦ (z j).im) ∈ V.1 := Iff.rfl
+
 /-- Complexification commutes with `frameSpan` and `finiteFullRankFrame.toComplex`. -/
 @[simp, grind =] theorem toComplex_frameSpan (f : finiteFullRankFrame ℝ r N) :
     toComplex (frameSpan f) = frameSpan f.toComplex := by
   apply Subtype.ext
   change complexSubspaceOfReal (frameSpan f).1 = (frameSpan f.toComplex).1
   rw [coe_frameSpan f.toComplex, span_toComplex_eq_complexSubspaceOfReal f]
+
 /-- Real vectors `x : Fin N → ℝ` cast to `Fin N → ℂ` lie in `toComplex V` iff `x ∈ V`. -/
 theorem ofReal_mem_toComplex_iff (V : finiteGrassmannian ℝ r N) (x : Fin N → ℝ) :
     (fun j ↦ (x j : ℂ)) ∈ (toComplex V).1 ↔ x ∈ V.1 := by
   rw [mem_toComplex_iff]; simp [show (fun _ : Fin N ↦ (0 : ℝ)) = 0 from rfl, V.1.zero_mem]
+
 /-- `toComplex` is injective on `finiteGrassmannian ℝ r N`. -/
 theorem toComplex_injective :
     Function.Injective (toComplex : finiteGrassmannian ℝ r N → finiteGrassmannian ℂ r N) := by
   intro V W h; apply Subtype.ext; ext x
   rw [← ofReal_mem_toComplex_iff V x, ← ofReal_mem_toComplex_iff W x, h]
+
 /-- Injectivity equivalence `toComplex V = toComplex W ↔ V = W`. -/
 @[simp] theorem toComplex_inj {V W : finiteGrassmannian ℝ r N} :
     toComplex V = toComplex W ↔ V = W := toComplex_injective.eq_iff
+
 /-- Continuity of `finiteGrassmannian.toComplex`. -/
 @[fun_prop] theorem continuous_toComplex :
     Continuous (toComplex : finiteGrassmannian ℝ r N → finiteGrassmannian ℂ r N) :=
   isQuotientMap_frameSpan.continuous_iff.2 <|
     (continuous_frameSpan.comp finiteFullRankFrame.continuous_toComplex).congr
       fun f ↦ (toComplex_frameSpan f).symm
+
 /-- `finiteGrassmannian.toComplex` is a closed topological embedding from the compact space
 `finiteGrassmannian ℝ r N` into the Hausdorff space `finiteGrassmannian ℂ r N`. -/
 theorem isClosedEmbedding_toComplex :
     IsClosedEmbedding (toComplex : finiteGrassmannian ℝ r N → finiteGrassmannian ℂ r N) :=
   continuous_toComplex.isClosedEmbedding toComplex_injective
+
 /-- Compatibility of `toComplex` with coordinate graphs:
 `toComplex (graph A) = graph (A.map Complex.ofReal)`. -/
 @[simp, grind =] theorem toComplex_graph (A : Matrix (Fin r) (Fin q) ℝ) :
@@ -470,6 +518,7 @@ theorem isClosedEmbedding_toComplex :
   · intro hz; refine ⟨funext fun k ↦ ?_, funext fun k ↦ ?_⟩
     · simpa [vecMul, dotProduct, Complex.mul_re] using congrArg Complex.re (congrFun hz k)
     · simpa [vecMul, dotProduct, Complex.mul_im] using congrArg Complex.im (congrFun hz k)
+
 /-- Compatibility of `toComplex` with `ambientInclusion`. -/
 @[simp, grind =] theorem toComplex_ambientInclusion (h : N ≤ M) (V : finiteGrassmannian ℝ r N) :
     toComplex (ambientInclusion h V) = ambientInclusion h (toComplex V) := by
@@ -479,42 +528,52 @@ theorem isClosedEmbedding_toComplex :
       ⟨⟨hre, him⟩, fun i hi ↦ Complex.ext (hzre i hi) (hzim i hi)⟩,
     fun ⟨⟨hre, him⟩, hz⟩ ↦
       ⟨⟨hre, fun i hi ↦ by simp [hz i hi]⟩, ⟨him, fun i hi ↦ by simp [hz i hi]⟩⟩⟩
+
 /-- Compatibility of `toComplex` with one-step `ambientStabilization`. -/
 @[simp, grind =] theorem toComplex_ambientStabilization (V : finiteGrassmannian ℝ r N) :
     toComplex (ambientStabilization V) = ambientStabilization (toComplex V) := by
   rw [← ambientInclusion_succ, ← ambientInclusion_succ, toComplex_ambientInclusion]
+
 /-- Complex conjugation fixes every complexified real subspace. -/
 @[simp, grind =] theorem conjMap_toComplex (V : finiteGrassmannian ℝ r N) :
     conjMap (toComplex V) = toComplex V := by
   obtain ⟨f, rfl⟩ := frameSpan_surjective V
   rw [toComplex_frameSpan, conjMap_frameSpan, finiteFullRankFrame.starFrame_toComplex]
+
 private def reLp (z : EuclideanSpace ℂ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 fun j ↦ (z.ofLp j).re
+
 private def imLp (z : EuclideanSpace ℂ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 fun j ↦ (z.ofLp j).im
+
 private def mkComplexLp (x y : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℂ (Fin N) :=
   WithLp.toLp 2 fun j ↦ (⟨x.ofLp j, y.ofLp j⟩ : ℂ)
+
 private theorem norm_sq_complexLp (z : EuclideanSpace ℂ (Fin N)) :
     ‖z‖ ^ 2 = ‖reLp z‖ ^ 2 + ‖imLp z‖ ^ 2 := by
   simp only [reLp, imLp, PiLp.norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+
 private theorem norm_sq_mkComplexLp (x y : EuclideanSpace ℝ (Fin N)) :
     ‖mkComplexLp x y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
   have hx : reLp (mkComplexLp x y) = x := by ext j; rfl
   have hy : imLp (mkComplexLp x y) = y := by ext j; rfl
   rw [norm_sq_complexLp, hx, hy]
+
 private theorem norm_mkComplexLp_zero (x : EuclideanSpace ℝ (Fin N)) :
     ‖mkComplexLp x 0‖ = ‖x‖ := by
   have hsq := norm_sq_mkComplexLp x 0
   rw [norm_zero, zero_pow two_ne_zero, add_zero] at hsq
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hsq
+
 private theorem inner_mkComplexLp_real (u x y : EuclideanSpace ℝ (Fin N)) :
     ⟪mkComplexLp u 0, mkComplexLp x y⟫_ℂ = (⟪u, x⟫_ℝ : ℂ) + (⟪u, y⟫_ℝ : ℂ) * Complex.I := by
   simp only [mkComplexLp, PiLp.inner_apply, RCLike.inner_apply]; push_cast
   rw [Finset.sum_mul, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   apply Complex.ext <;> simp [Complex.conj_re, Complex.conj_im, mul_comm]
+
 private theorem starProjectionMap_toComplex_apply (V : finiteGrassmannian ℝ r N)
     (z : EuclideanSpace ℂ (Fin N)) :
     starProjectionMap (toComplex V) z =
@@ -541,6 +600,7 @@ private theorem starProjectionMap_toComplex_apply (V : finiteGrassmannian ℝ r 
       inner_mkComplexLp_real, horth (reLp z) (reLp w) hw.1, horth (reLp z) (imLp w) hw.2,
       horth (imLp z) (reLp w) hw.1, horth (imLp z) (imLp w) hw.2]
     simp
+
 /-- Complexification commutes with orthogonal complements:
 `(toComplex V).orthogonal = toComplex V.orthogonal`. -/
 @[simp, grind =] theorem orthogonal_toComplex (V : finiteGrassmannian ℝ r N) :
@@ -552,6 +612,7 @@ private theorem starProjectionMap_toComplex_apply (V : finiteGrassmannian ℝ r 
     starProjectionMap_toComplex_apply, starProjectionMap_orthogonal]
   simp only [sub_apply, one_apply_eq_self]
   ext j; apply Complex.ext <;> simp [mkComplexLp, reLp, imLp]
+
 /-- `finiteGrassmannian.toComplex` preserves the Kato projection-gap metric:
 `gapDist (toComplex V) (toComplex W) = gapDist V W`. -/
 @[simp, grind =] theorem gapDist_toComplex (V W : finiteGrassmannian ℝ r N) :
@@ -580,6 +641,7 @@ private theorem starProjectionMap_toComplex_apply (V : finiteGrassmannian ℝ r 
 private noncomputable def realSliceSubmodule (U : Submodule ℂ (Fin N → ℂ)) :
     Submodule ℝ (Fin N → ℝ) :=
   (U.restrictScalars ℝ).comap (Complex.ofRealLI.toLinearMap.compLeft (Fin N))
+
 private theorem complexSubspaceOfReal_realSlice_of_conjMap_eq
     {U : finiteGrassmannian ℂ r N} (hU : conjMap U = U) :
     complexSubspaceOfReal (realSliceSubmodule U.1) = U.1 := by
@@ -602,6 +664,7 @@ private theorem complexSubspaceOfReal_realSlice_of_conjMap_eq
         (by simp [div_eq_mul_inv, Complex.conj_re, Complex.conj_im])
     exact ⟨hre_eq ▸ U.1.smul_mem _ (U.1.add_mem hz hzb),
       him_eq ▸ U.1.smul_mem _ (U.1.sub_mem hz hzb)⟩
+
 /-- The image of `toComplex` on `finiteGrassmannian ℝ r N` is precisely the fixed-point locus of
 `conjHomeomorph ℂ r N`. -/
 theorem range_toComplex_eq_fixedPoints_conjHomeomorph :
@@ -616,30 +679,36 @@ theorem range_toComplex_eq_fixedPoints_conjHomeomorph :
   have hd : Module.finrank ℝ Wsub = r := by
     have h1 := (toComplex W0).2; rw [hW0_coe, U.2] at h1; exact h1.symm
   exact ⟨⟨Wsub, hd⟩, Subtype.ext hceq⟩
+
 /-- Complexification of `V` lies in `Function.fixedPoints (conjHomeomorph ℂ r N)`. -/
 theorem toComplex_mem_fixedPoints_conjHomeomorph (V : finiteGrassmannian ℝ r N) :
     toComplex V ∈ Function.fixedPoints (conjHomeomorph ℂ r N) := by
   rw [← range_toComplex_eq_fixedPoints_conjHomeomorph]; exact mem_range_self V
+
 /-- Canonical homeomorphism between `finiteGrassmannian ℝ r N` and
 `Function.fixedPoints (conjHomeomorph ℂ r N)`. -/
 noncomputable def realHomeomorphFixedPointsConj (r N : ℕ) :
     finiteGrassmannian ℝ r N ≃ₜ Function.fixedPoints (conjHomeomorph ℂ r N) :=
   isClosedEmbedding_toComplex.isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr range_toComplex_eq_fixedPoints_conjHomeomorph)
+
 /-- Definitional formula for `realHomeomorphFixedPointsConj r N`. -/
 theorem realHomeomorphFixedPointsConj_def (r N : ℕ) :
     realHomeomorphFixedPointsConj r N =
       isClosedEmbedding_toComplex.isEmbedding.toHomeomorph.trans
         (Homeomorph.setCongr range_toComplex_eq_fixedPoints_conjHomeomorph) := by rfl
+
 /-- The underlying complex plane of `realHomeomorphFixedPointsConj r N V` is `toComplex V`. -/
 @[simp, grind =] theorem coe_realHomeomorphFixedPointsConj_apply (V : finiteGrassmannian ℝ r N) :
     (realHomeomorphFixedPointsConj r N V : finiteGrassmannian ℂ r N) = toComplex V := by rfl
+
 /-- The inverse of `realHomeomorphFixedPointsConj r N` recovers `V` from `toComplex V`. -/
 @[simp, grind =] theorem realHomeomorphFixedPointsConj_symm_toComplex
     (V : finiteGrassmannian ℝ r N) :
     (realHomeomorphFixedPointsConj r N).symm
       ⟨toComplex V, toComplex_mem_fixedPoints_conjHomeomorph V⟩ = V :=
   (realHomeomorphFixedPointsConj r N).injective <| Subtype.ext <| by simp
+
 /-- Explicit imaginary coordinate-graph plane in `finiteGrassmannian ℂ (r + 1) (r + 1 + (q + 1))`
 that is not fixed by complex conjugation. -/
 theorem graph_single_I_notMem_fixedPoints_conjHomeomorph :
@@ -653,12 +722,14 @@ theorem graph_single_I_notMem_fixedPoints_conjHomeomorph :
   simp only [Matrix.map_apply, Matrix.single_apply_same, RCLike.star_def, Complex.conj_I] at h00
   have him := congrArg Complex.im h00
   norm_num at him
+
 /-- Concrete witness on `finiteGrassmannian ℂ 1 2`: the complex line `graph (single 0 0 I)` is not
 fixed by `conjHomeomorph ℂ 1 2`. -/
 theorem graph_single_I_one_two_notMem_fixedPoints_conjHomeomorph :
     graph (Matrix.single (0 : Fin 1) (0 : Fin 1) Complex.I) ∉
       Function.fixedPoints (conjHomeomorph ℂ 1 2) :=
   graph_single_I_notMem_fixedPoints_conjHomeomorph (r := 0) (q := 0)
+
 /-- Sharp fixed-point locus dichotomy on finite complex Grassmannians:
 `Function.fixedPoints (conjHomeomorph ℂ r N) = Set.univ` holds if and only if `N < r`, `r = 0`, or
 `r = N`. -/
@@ -705,6 +776,7 @@ private def finsuppComplexOfReal (U : Submodule ℝ (ℕ →₀ ℝ)) : Submodul
           c.im • z.mapRange Complex.re Complex.zero_re := by ext m; simp [Complex.mul_im]
     exact ⟨hre ▸ U.sub_mem (U.smul_mem c.re hz.1) (U.smul_mem c.im hz.2),
       him ▸ U.add_mem (U.smul_mem c.re hz.2) (U.smul_mem c.im hz.1)⟩
+
 private theorem finsuppComplexOfReal_toInfinite (V : finiteGrassmannian ℝ k n) :
     finsuppComplexOfReal (toInfinite V).1 = (toInfinite (finiteGrassmannian.toComplex V)).1 := by
   ext z
@@ -716,21 +788,25 @@ private theorem finsuppComplexOfReal_toInfinite (V : finiteGrassmannian ℝ k n)
       ⟨⟨hre, him⟩, fun i hi ↦ Complex.ext (hzre i hi) (hzim i hi)⟩,
     fun ⟨⟨hre, him⟩, hz⟩ ↦
       ⟨⟨hre, fun i hi ↦ by simp [hz i hi]⟩, ⟨him, fun i hi ↦ by simp [hz i hi]⟩⟩⟩
+
 /-- Real-to-complex infinite Grassmannian map $\iota_{\mathbb{R}, \mathbb{C}}^\infty :
 \mathrm{Gr}_k(\mathbb{R}^\infty) \to \mathrm{Gr}_k(\mathbb{C}^\infty)$. -/
 noncomputable def toComplex (W : infiniteGrassmannian ℝ k) : infiniteGrassmannian ℂ k :=
   ⟨finsuppComplexOfReal W.1, by
     obtain ⟨n, V, rfl⟩ := exists_toInfinite_eq W
     rw [finsuppComplexOfReal_toInfinite V]; exact (toInfinite (finiteGrassmannian.toComplex V)).2⟩
+
 /-- Real-imaginary coordinate characterization of membership in `infiniteGrassmannian.toComplex W`.
 -/
 @[simp, grind =] theorem mem_toComplex_iff (W : infiniteGrassmannian ℝ k) (z : ℕ →₀ ℂ) :
     z ∈ (toComplex W).1 ↔ z.mapRange Complex.re Complex.zero_re ∈ W.1 ∧
       z.mapRange Complex.im Complex.zero_im ∈ W.1 := Iff.rfl
+
 /-- Compatibility of `infiniteGrassmannian.toComplex` with finite-stage inclusions `toInfinite`. -/
 @[simp, grind =] theorem toComplex_toInfinite (V : finiteGrassmannian ℝ k n) :
     toComplex (toInfinite V) = toInfinite (finiteGrassmannian.toComplex V) :=
   Subtype.ext (finsuppComplexOfReal_toInfinite V)
+
 /-- `infiniteGrassmannian.toComplex` sends the real `basepoint` to the complex `basepoint`. -/
 @[simp, grind =] theorem toComplex_basepoint :
     toComplex (basepoint ℝ k) = basepoint ℂ k := by
@@ -741,11 +817,13 @@ noncomputable def toComplex (W : infiniteGrassmannian ℝ k) : infiniteGrassmann
   have hbC : basepoint ℂ k = toInfinite topC := Subtype.ext <| by
     rw [coe_basepoint, coe_toInfinite, Submodule.map_top, Finsupp.range_coordinateInclusion]
   rw [hbR, hbC, toComplex_toInfinite]; congr 1; apply Subtype.ext; rw [coe_eq_top, coe_eq_top]
+
 /-- Complex conjugation fixes `infiniteGrassmannian.toComplex W`. -/
 @[simp, grind =] theorem conjMap_toComplex (W : infiniteGrassmannian ℝ k) :
     conjMap (toComplex W) = toComplex W := by
   obtain ⟨n, V, rfl⟩ := exists_toInfinite_eq W
   rw [toComplex_toInfinite, ← toInfinite_conjMap, finiteGrassmannian.conjMap_toComplex]
+
 /-- `infiniteGrassmannian.toComplex` is injective. -/
 theorem toComplex_injective :
     Function.Injective (toComplex : infiniteGrassmannian ℝ k → infiniteGrassmannian ℂ k) := by
@@ -757,9 +835,11 @@ theorem toComplex_injective :
   rw [toComplex_toInfinite, toComplex_toInfinite, toInfinite_inj,
     finiteGrassmannian.toComplex_inj] at h
   rw [h]
+
 /-- Injectivity equivalence `toComplex W₁ = toComplex W₂ ↔ W₁ = W₂` on infinite Grassmannians. -/
 @[simp] theorem toComplex_inj {W₁ W₂ : infiniteGrassmannian ℝ k} :
     toComplex W₁ = toComplex W₂ ↔ W₁ = W₂ := toComplex_injective.eq_iff
+
 /-- Continuity of `infiniteGrassmannian.toComplex` in the final stage topology. -/
 @[fun_prop] theorem continuous_toComplex :
     Continuous (toComplex : infiniteGrassmannian ℝ k → infiniteGrassmannian ℂ k) :=
@@ -768,6 +848,7 @@ theorem toComplex_injective :
         (toInfinite : finiteGrassmannian ℝ k n → _) = toInfinite ∘ finiteGrassmannian.toComplex :=
       funext toComplex_toInfinite
     rw [hcomp]; exact continuous_toInfinite.comp finiteGrassmannian.continuous_toComplex
+
 /-- Stagewise preimage formula for images under `infiniteGrassmannian.toComplex`:
 `(toInfinite (𝕜 := ℂ)) ⁻¹' (toComplex '' C) = finiteGrassmannian.toComplex '' (toInfinite ⁻¹' C)`.
 -/
@@ -785,6 +866,7 @@ theorem preimage_toInfinite_image_toComplex (C : Set (infiniteGrassmannian ℝ k
     obtain ⟨V, rfl⟩ := hmem
     exact ⟨V, toComplex_injective (hWU.trans (toComplex_toInfinite V).symm) ▸ hWC, rfl⟩
   · rintro ⟨V, hVC, rfl⟩; exact ⟨toInfinite V, hVC, toComplex_toInfinite V⟩
+
 /-- `infiniteGrassmannian.toComplex` is a closed topological embedding. -/
 theorem isClosedEmbedding_toComplex :
     IsClosedEmbedding (toComplex : infiniteGrassmannian ℝ k → infiniteGrassmannian ℂ k) :=
@@ -792,6 +874,7 @@ theorem isClosedEmbedding_toComplex :
     isClosed_iff.2 fun n ↦ by
       rw [preimage_toInfinite_image_toComplex]
       exact finiteGrassmannian.isClosedEmbedding_toComplex.isClosedMap _ (isClosed_iff.1 hC n)
+
 /-- The image of `infiniteGrassmannian.toComplex` equals the fixed-point locus of
 `infiniteGrassmannian.conjHomeomorph ℂ k`. -/
 theorem range_toComplex_eq_fixedPoints_conjHomeomorph :
@@ -807,30 +890,36 @@ theorem range_toComplex_eq_fixedPoints_conjHomeomorph :
     exact toInfinite_injective ((toInfinite_conjMap V).trans hU)
   obtain ⟨V₀, rfl⟩ := hmem
   exact ⟨toInfinite V₀, toComplex_toInfinite V₀⟩
+
 /-- Complexification of `W` lies in `Function.fixedPoints (conjHomeomorph ℂ k)`. -/
 theorem toComplex_mem_fixedPoints_conjHomeomorph (W : infiniteGrassmannian ℝ k) :
     toComplex W ∈ Function.fixedPoints (conjHomeomorph ℂ k) := by
   rw [← range_toComplex_eq_fixedPoints_conjHomeomorph]; exact mem_range_self W
+
 /-- Canonical homeomorphism between `infiniteGrassmannian ℝ k` and
 `Function.fixedPoints (conjHomeomorph ℂ k)`. -/
 noncomputable def realHomeomorphFixedPointsConj (k : ℕ) :
     infiniteGrassmannian ℝ k ≃ₜ Function.fixedPoints (conjHomeomorph ℂ k) :=
   isClosedEmbedding_toComplex.isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr range_toComplex_eq_fixedPoints_conjHomeomorph)
+
 /-- Definitional formula for `infiniteGrassmannian.realHomeomorphFixedPointsConj k`. -/
 theorem realHomeomorphFixedPointsConj_def (k : ℕ) :
     realHomeomorphFixedPointsConj k =
       isClosedEmbedding_toComplex.isEmbedding.toHomeomorph.trans
         (Homeomorph.setCongr range_toComplex_eq_fixedPoints_conjHomeomorph) := by rfl
+
 /-- The underlying complex plane of `realHomeomorphFixedPointsConj k W` is `toComplex W`. -/
 @[simp, grind =] theorem coe_realHomeomorphFixedPointsConj_apply (W : infiniteGrassmannian ℝ k) :
     (realHomeomorphFixedPointsConj k W : infiniteGrassmannian ℂ k) = toComplex W := by rfl
+
 /-- The inverse of `realHomeomorphFixedPointsConj k` recovers `W` from `toComplex W`. -/
 @[simp, grind =] theorem realHomeomorphFixedPointsConj_symm_toComplex
     (W : infiniteGrassmannian ℝ k) :
     (realHomeomorphFixedPointsConj k).symm
       ⟨toComplex W, toComplex_mem_fixedPoints_conjHomeomorph W⟩ = W :=
   (realHomeomorphFixedPointsConj k).injective <| Subtype.ext <| by simp
+
 /-- Explicit witness in `infiniteGrassmannian ℂ (k + 1)` not fixed by `conjHomeomorph ℂ (k + 1)`. -/
 theorem toInfinite_graph_single_I_notMem_fixedPoints_conjHomeomorph :
     toInfinite (graph (Matrix.single (0 : Fin (k + 1)) (0 : Fin 1) Complex.I)) ∉
@@ -840,6 +929,7 @@ theorem toInfinite_graph_single_I_notMem_fixedPoints_conjHomeomorph :
       (toInfinite (graph (Matrix.single (0 : Fin (k + 1)) (0 : Fin 1) Complex.I))) ≠ _
   rw [conjHomeomorph_apply, ← toInfinite_conjMap, ne_eq, toInfinite_inj]
   exact finiteGrassmannian.graph_single_I_notMem_fixedPoints_conjHomeomorph (r := k) (q := 0)
+
 /-- Sharp fixed-point locus dichotomy on infinite complex Grassmannians:
 `Function.fixedPoints (conjHomeomorph ℂ k) = Set.univ ↔ k = 0`. -/
 theorem fixedPoints_conjHomeomorph_complex_eq_univ_iff (k : ℕ) :

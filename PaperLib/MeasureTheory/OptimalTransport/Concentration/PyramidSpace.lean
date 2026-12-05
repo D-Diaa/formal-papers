@@ -34,12 +34,16 @@ namespace MetricMeasure
 
 theorem boxInfDist_def (X : MMClass) (A : Set MMClass) :
     boxInfDist X A = Metric.infDist X A := rfl
+
 theorem boxInfDist_nonneg {X : MMClass} {A : Set MMClass} : 0 ≤ boxInfDist X A :=
   Metric.infDist_nonneg
+
 theorem boxInfDist_le_dist_of_mem {X Y : MMClass} {A : Set MMClass} (hY : Y ∈ A) :
     boxInfDist X A ≤ dist X Y := Metric.infDist_le_dist_of_mem hY
+
 theorem boxInfDist_zero_of_mem {X : MMClass} {A : Set MMClass} (hX : X ∈ A) :
     boxInfDist X A = 0 := Metric.infDist_zero_of_mem hX
+
 theorem boxInfDist_le_one_of_point_mem {X : MMClass} {A : Set MMClass} (hp : MMClass.point ∈ A) :
     boxInfDist X A ≤ 1 :=
   (boxInfDist_le_dist_of_mem hp).trans (MMClass.boxDist_le_one X MMClass.point)
@@ -259,12 +263,17 @@ theorem toCloseds_injective : Function.Injective DownwardFamily.toCloseds := fun
   cases A; cases B; cases h; rfl
 
 @[simp] theorem coe_toCloseds (A : DownwardFamily) : (A.toCloseds : Set MMClass) = A := rfl
+
 @[simp] theorem mem_toCloseds {A : DownwardFamily} {X : MMClass} :
     X ∈ A.toCloseds ↔ X ∈ A := Iff.rfl
+
 theorem isClosed (A : DownwardFamily) : IsClosed (A : Set MMClass) := A.toCloseds.isClosed
+
 theorem nonempty (A : DownwardFamily) : (A : Set MMClass).Nonempty := A.toCloseds.nonempty
+
 theorem point_mem (A : DownwardFamily) : MMClass.point ∈ (A : Set MMClass) :=
   let ⟨_, hX⟩ := A.nonempty; A.downward hX (MMClass.point_le _)
+
 theorem downward_mem {A : DownwardFamily} {X Y : MMClass} (hX : X ∈ A) (hYX : Y ≤ X) :
     Y ∈ A := A.downward hX hYX
 
@@ -312,16 +321,23 @@ instance instSetLike : SetLike Pyramid MMClass where
 
 theorem toDownwardFamily_injective : Function.Injective Pyramid.toDownwardFamily := fun P Q h ↦ by
   cases P; cases Q; cases h; rfl
+
 theorem toCloseds_injective : Function.Injective (fun P : Pyramid ↦ P.toCloseds) := fun _ _ h ↦
   toDownwardFamily_injective (DownwardFamily.toCloseds_injective h)
 
 @[simp] theorem coe_toDownwardFamily (P : Pyramid) : (P.toDownwardFamily : Set MMClass) = P := rfl
+
 @[simp] theorem coe_toCloseds (P : Pyramid) : (P.toCloseds : Set MMClass) = P := rfl
+
 theorem isClosed (P : Pyramid) : IsClosed (P : Set MMClass) := P.toDownwardFamily.isClosed
+
 theorem nonempty (P : Pyramid) : (P : Set MMClass).Nonempty := P.toDownwardFamily.nonempty
+
 theorem point_mem (P : Pyramid) : MMClass.point ∈ (P : Set MMClass) := P.toDownwardFamily.point_mem
+
 theorem downward_mem {P : Pyramid} {X Y : MMClass} (hX : X ∈ P) (hYX : Y ≤ X) :
     Y ∈ P := P.downward hX hYX
+
 theorem directed_mem {P : Pyramid} {X Y : MMClass} (hX : X ∈ P) (hY : Y ∈ P) :
     ∃ Z ∈ P, X ≤ Z ∧ Y ≤ Z := P.directed hX hY
 
@@ -333,9 +349,12 @@ def associated (X : MMClass) : Pyramid where
   directed _ _ h₁ h₂ := ⟨X, X.mem_associatedPyramid_self, h₁, h₂⟩
 
 @[simp] theorem mem_associated_iff {X Y : MMClass} : Y ∈ associated X ↔ Y ≤ X := Iff.rfl
+
 theorem coe_associated (X : MMClass) : (associated X : Set MMClass) = X.associatedPyramid := by
   ext Y; simp
+
 theorem self_mem_associated (X : MMClass) : X ∈ associated X := mem_associated_iff.mpr le_rfl
+
 theorem associated_injective : Function.Injective associated := fun X Y h ↦
   le_antisymm (mem_associated_iff.mp (h ▸ self_mem_associated X))
     (mem_associated_iff.mp (h.symm ▸ self_mem_associated Y))
@@ -738,11 +757,14 @@ private lemma isEmbedding_cubeEval_top : Topology.IsClosedEmbedding cubeEval := 
 /-- `Pyramid` is metrizable in the weak topology. -/
 instance instMetrizableSpace : TopologicalSpace.MetrizableSpace Pyramid :=
   isEmbedding_cubeEval.metrizableSpace
+
 /-- `Pyramid` is Hausdorff in the weak topology. -/
 instance instT2Space : T2Space Pyramid := inferInstance
+
 /-- `Pyramid` is second countable in the weak topology. -/
 instance instSecondCountableTopology : SecondCountableTopology Pyramid :=
   isEmbedding_cubeEval.secondCountableTopology
+
 /-- `Pyramid` is compact in the weak topology. -/
 instance instCompactSpace : CompactSpace Pyramid :=
   isEmbedding_cubeEval_top.compactSpace

@@ -49,6 +49,7 @@ public section
 namespace Dynamics
 
 private abbrev SL2C := Matrix.SpecialLinearGroup (Fin 2) ℂ
+
 private abbrev Mat2C := Matrix (Fin 2) (Fin 2) ℂ
 
 section GeometricCases
